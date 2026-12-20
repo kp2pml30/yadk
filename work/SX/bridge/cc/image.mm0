@@ -13,6 +13,9 @@ theorem sxc_okvSet (Y: class) {a: set}: $ ws_isSet Y -> ws_isSet (bk_okv Y) $;
 theorem sxs_andH (X Y: class): $ sx_head (bool_and X Y) = sym_True <-> sx_head X = sym_True /\ sx_head Y = sym_True $;
 theorem sxs_notH (X: class): $ sx_head (bool_not X) = sym_True <-> ~ sx_head X = sym_True $;
 theorem sxs_boolHd (X: class): $ sx_isBool X -> (sx_head X = sym_True <-> X = sx_True) $;
+--| The reservation's end
+theorem sxc_p4_rend (G T N X: class): $ sxc_hyp G T -> sx_isNat N -> sx_isc_Data T X ->
+  sx_isNat (c_p4_rend N X) /\ natv (c_p4_rend N X) = p4_rend (natv N) (sxb_data G X) $;
 --| The reservation check `c_p4_resOk`: its end and `x_word` as below 2^64
 theorem sxc_p4_resOk (G T N X: class): $ sxc_hyp G T -> sx_isNat N -> sx_isc_Data T X ->
   sx_isBool (c_p4_resOk N X) /\ (sx_head (c_p4_resOk N X) = sym_True <-> p4_resOk (natv N) (sxb_data G X)) $;

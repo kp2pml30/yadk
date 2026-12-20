@@ -1,7 +1,7 @@
-import "image.mm0";
+import "pimage.mm0";
 import "../nat/shift.mm0";
 --| `X + 4095 = 4096 q + r`, `r` below 4096: `4096 q` is the page boundary from `X`
-theorem sxc_x_pageUp (X: class) {q: set}: $ sx_isNat X -> sx_isNat (c_x_pageUp X) /\ natv (c_x_pageUp X) = x_pageUp (natv X) $;
+theorem sxc_x_pageUp (X: class): $ sx_isNat X -> sx_isNat (c_x_pageUp X) /\ natv (c_x_pageUp X) = x_pageUp (natv X) $;
 --| The old body and the blob
 theorem sxc_p4_bodyLen (G T N X: class): $ sxc_hyp G T -> sx_isNat N -> sx_isc_Data T X -> p4_heapOk (sxb_data G X) ->
   sx_isNat (c_p4_bodyLen N X) /\ natv (c_p4_bodyLen N X) = p4_bodyLen (natv N) (sxb_data G X) $;
@@ -10,3 +10,9 @@ theorem sxc_p4_fileEnd (G T N X: class): $ sxc_hyp G T -> sx_isNat N -> sx_isc_D
 --| The mappings' address, the page boundary from the end of the file
 theorem sxc_p4_ma (G T N X: class): $ sxc_hyp G T -> sx_isNat N -> sx_isc_Data T X -> p4_heapOk (sxb_data G X) ->
   sx_isNat (c_p4_ma N X) /\ natv (c_p4_ma N X) = p4_ma (natv N) (sxb_data G X) $;
+--| At code values under `p4c_src`, whose data has `p4_heapOk`: the 3 numbers of the startup slots
+theorem sxc_stEqs (X1 X2: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+  p4c_src (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) ->
+  (natv (c_p4_ma (c_p4c_total X1) X2) = p4_ma (p4c_total (sxb_gl (sxb_blkG sxb_codeG) X1)) (sxb_data (sxb_cvG sxb_codeG) X2) /\
+    natv (c_p4_rend (c_p4c_total X1) X2) = p4_rend (p4c_total (sxb_gl (sxb_blkG sxb_codeG) X1)) (sxb_data (sxb_cvG sxb_codeG) X2)) /\
+  natv (c_p4_extent (c_p4c_total X1) X2) = p4_extent (p4c_total (sxb_gl (sxb_blkG sxb_codeG) X1)) (sxb_data (sxb_cvG sxb_codeG) X2) $;

@@ -75,15 +75,22 @@
 				`(Lmpd sx_isBoolInv (eord (exp (bithd ,hd anr))
 					(exp (binthd (mtbird (Lsyl Teqeq1 ,hd) (La1i ,neFT)) (mtbird (Lsyl Teqeq1 anr) (La1i (mt Teqcom sxa_neTF)))))))))
 		(define (natlit n) `(La1i (ax_mp sx_isNat_Z ,(sxb-natv n))))
+		# the reservation's end
+		(theorem F pub sxc_p4_rend ((G T N X class))
+			#"sxc_hyp G T -> sx_isNat N -> sx_isc_Data T X -> sx_isNat (c_p4_rend N X) /\ natv (c_p4_rend N X) = p4_rend (natv N) (sxb_data G X)"
+			(curried 3 (λ (h)
+				(lets ((hs (mp* 'sxc_p4_hstart (h 0) (h 1) (h 2) '(La1i sx_isNat_Z)))
+						(ms `(Lsyl (! sxc_p4_maxSum T G X) ,(h 2))))
+					`(iand (sylc nat_addTy ,(fst hs) ,(fst ms))
+						,(tr (mp* 'sxa_addV (fst hs) (fst ms))
+							`(sylc pAddEq ,(tr (snd hs) '(La1i (ax_mp natv_Z sxc_hstartEq))) ,(snd ms))))))))
 		# the reservation check `c_p4_resOk`: its end and `x_word` as below 2^64
 		(theorem F pub sxc_p4_resOk ((G T N X class))
 			#"sxc_hyp G T -> sx_isNat N -> sx_isc_Data T X -> sx_isBool (c_p4_resOk N X) /\ (sx_head (c_p4_resOk N X) = sym_True <-> p4_resOk (natv N) (sxb_data G X))"
 			(curried 3 (λ (h)
-				(lets ((hs (mp* 'sxc_p4_hstart (h 0) (h 1) (h 2) '(La1i sx_isNat_Z)))
-						(ms `(Lsyl (! sxc_p4_maxSum T G X) ,(h 2)))
-						(rT `(sylc nat_addTy ,(fst hs) ,(fst ms)))
-						(rv (tr (mp* 'sxa_addV (fst hs) (fst ms))
-							`(sylc pAddEq ,(tr (snd hs) '(La1i (ax_mp natv_Z sxc_hstartEq))) ,(snd ms))))
+				(lets ((re (mp* 'sxc_p4_rend (h 0) (h 1) (h 2)))
+						(rT (fst re))
+						(rv (snd re))
 						(ext (mp* 'sxc_p4_extent (h 0) (h 1) (h 2)))
 						(m64 (expt 2 64))
 						(t1 `(sylc nat_ltTy ,rT (La1i ,(sxb-isnat m64))))

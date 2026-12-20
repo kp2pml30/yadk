@@ -5,10 +5,10 @@
 # table cell and their types and from each heap's length. Untrusted: mm0-c judges the claim. The goals name L and D
 # by the defs, so the claim grows linearly with them
 # Usage: ya-elab -I work work/SX/cmd/bkprem.scm TERM.in DIR WORK
-# Exit 0 written; 1 a premise false: hJ, hT or hH (fewer entry values or cells than used, one not of its kind, a heap
-# not of its declared length) or hS (more entry values or cells than used: bk_dataOk wants exact counts); 2 bad
-# usage; 3 TERM.in not the blocks and data, a table not (tab H E CELLS), a heap not (heap H N MAX OCTETS), K not below
-# 32 with tables, or DIR not written
+# Exit 0 written; 1 a premise false: hJ, hT or hH (fewer entry values or cells than used, one not of its kind, more
+# than 1 heap or one of more octets than its length) or hS (more entry values or cells than used: bk_dataOk wants
+# exact counts); 2 bad usage; 3 TERM.in not the blocks and data, a table not (tab H E CELLS), a heap not (heap H N
+# MAX OCTETS), K not below 32 with tables, or DIR not written
 (import (owl toplevel) (ya sys) (only (SX lisp sx) sx-mangle))
 
 (define (text x) (cond ((string? x) x) ((symbol? x) (symbol->string x)) ((number? x) (number->string x 10)) (else (str x))))
@@ -107,8 +107,9 @@
 						# exact length, of both
 						(cond
 							((not (all heap-ok? (irl-items (caddr d)))) (err 3 (car args) ": a heap not (heap H N MAX OCTETS)"))
-							((not (all (λ (h) (= (sx-length (list-ref h 4)) (list-ref h 2))) (irl-items (caddr d))))
-								(err 1 "a heap not of its declared length: hH is false"))
+							((> heaps 1) (err 1 "more than 1 heap: hH is false"))
+							((not (all (λ (h) (<= (sx-length (list-ref h 4)) (list-ref h 2))) (irl-items (caddr d))))
+								(err 1 "a heap of more octets than its length: hH is false"))
 							((< (length dp) (length sig))
 								(err 1 "block 0 takes " (length sig) " values, the entry gives " (length dp) ": hJ is false"))
 							((not (all (λ (n) (kind (list-ref sig n) (list-ref dp n))) (iota 0 1 (length sig))))
@@ -143,8 +144,10 @@
 													(eqn 'sxy_nh `(c_p4_nh ,D) (term heaps)))
 												(map
 													(λ (n)
-														(list (name "sxy_hl" n) `(fact (wceq (list_len (c_p4_hbytes ,D ,(term n))) (c_p4_hlen ,D ,(term n))))
-															(string-append "list_len (c_p4_hbytes " Dn " " (mm (term n)) ") = c_p4_hlen " Dn " " (mm (term n)))))
+														(list (name "sxy_hl" n)
+															`(fact (wceq (nat_le (list_len (c_p4_hbytes ,D ,(term n))) (c_p4_hlen ,D ,(term n))) (sx_True)))
+															(string-append "nat_le (list_len (c_p4_hbytes " Dn " " (mm (term n)) ")) (c_p4_hlen " Dn " " (mm (term n))
+																") = sx_True")))
 													(iota 0 1 heaps))
 												(if (> nt 0) (list (eqn 'sxy_nc `(c_bk_ncell ,Old) (term ncell))) '())
 												(concat-map
@@ -205,11 +208,9 @@
 										(hH `(ax_mp
 											,(chain 'sxc_bkHB0 'sxc_bkHS
 												(λ (n)
-													`(ax_mp (!! ax_gen k (exp (mEqTrd (mEqTrd (Lsyl sxc_bkHk2 anr) (La1i (ax_mp ,(name "sxy_hl" n) natvEq)))
-														(Lsyl Teqcom (Lsyl sxc_bkHl2 anr)))))
-														(!! sxc_bkHIi k)))
+													`(ax_mp (!! ax_gen k (exp (mEqTrd (Lsyl sxc_bkHc anr) (La1i ,(name "sxy_hl" n))))) (!! sxc_bkHIi k)))
 												heaps)
-											(ax_mp sxy_nh (!! sxc_bkHn k))))
+											(ax_mp ,(if (= heaps 0) 'sxc_bkHu0 'sxc_bkHu1) (ax_mp sxy_nh (ax_mp sxy_tyD (!! sxc_bkHn k))))))
 										(proof `(ax_mp (iani (iani (iani (iani (ax_mp sxy_tyL sxy_cvL) (ax_mp sxy_tyD sxy_cvD)) ,hJ) ,hT) ,hH) sxy_cv))
 										# the literal statements to those at sxy_L and sxy_D and back, by unfolding
 										(conv
