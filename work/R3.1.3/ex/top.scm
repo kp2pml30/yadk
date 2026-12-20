@@ -30,7 +30,7 @@
 						(exp (mpbird (Lsyl fes_ltCongL (Taddeq2d (mEqTrd (Lsyl ws_costEq anr) (La1i ex_cost))))
 							(La1i (ordTrans (pAddNat ,n9 ,(ws-xnk 5)) (ax_mp tru (fgl_ltAdd (La1i ,n9) (La1i ,(ws-xnk 5)) (La1i ,(ws-xlt 5 9)))) fgxm_cap9))))))))))
 		(define nb 19)
-		(define slots (* nb 2097152))
+		(define slots (+ 21 (* nb 2097152)))
 		(define cells 2816)
 		(define page 65536)
 		(define imms '(ax_mp ex_room (ax_mp ex_valid r34_immsValid)))
@@ -41,11 +41,14 @@
 		(theorem F ex_declared () #"tm_declared ex_data" `(ax_mp ex_argsNat (ax_mp ,(bkM-nat 5) (ax_mp ex_valid r34_declsOk))))
 		(theorem F ex_small ((bound j set)) #"A. j (word_below (bk_nb (r34_blocks ex_mod)) j -> tm_small (r34_blocks ex_mod) j)"
 			`(ax_mp (ax_mp ex_declared (ax_mp ,imms (ax_mp ex_deep (ax_mp ex_valid (!! r34_templateOk j))))) (!! alimi j (imim2i anr))))
-		(theorem F ex_slotsLe () #"ws_le (p4c_total (r34_blocks ex_mod)) (pMul (Tb1 (Tb1 (Tb0 (Tb0 u1)))) u200000)"
-			(with-dummies () `(ax_mp tru (fgl_nLeTr (La1i p4cL_totalNat) (La1i (ax_mp ,(bkM-nat 2097152) (ax_mp bkL_lenNat pMulNat)))
-				(La1i (ax_mp (!! ex_small j) (ax_mp ex_srcOk tm_totalLe)))
-				(mpbird (sylc ws_leCong (Dmulcom (La1i bkL_lenNat) (La1i ,(bkM-nat 2097152))) (Dmulcom (La1i ,(bkM-nat nb)) (La1i ,(bkM-nat 2097152))))
-					(fgl_nLeMul (La1i bkL_lenNat) (La1i ,(bkM-nat nb)) (La1i ,(bkM-nat 2097152)) (La1i ex_blocks)))))))
+		(theorem F ex_slotsLe () #"ws_le (p4c_total (r34_blocks ex_mod)) (pAdd p4_k0 (pMul (Tb1 (Tb1 (Tb0 (Tb0 u1)))) u200000))"
+			(let ((k0 `(La1i ,(bkM-nat 21))))
+				(with-dummies () `(ax_mp tru (fgl_nLeTr (La1i p4cL_totalNat) (La1i (ax_mp ,(bkM-nat 21) bkS_TaddNat))
+					(La1i (ax_mp (!! ex_small j) (ax_mp ex_srcOk tm_totalLe)))
+					(tm_addLe ,k0 (La1i (ax_mp ,(bkM-nat 2097152) (ax_mp bkL_lenNat pMulNat))) ,k0
+						(La1i (ax_mp ,(bkM-nat 2097152) (ax_mp ,(bkM-nat nb) pMulNat))) (fgl_leId ,k0)
+						(mpbird (sylc ws_leCong (Dmulcom (La1i bkL_lenNat) (La1i ,(bkM-nat 2097152))) (Dmulcom (La1i ,(bkM-nat nb)) (La1i ,(bkM-nat 2097152))))
+							(fgl_nLeMul (La1i bkL_lenNat) (La1i ,(bkM-nat nb)) (La1i ,(bkM-nat 2097152)) (La1i ex_blocks)))))))))
 		# The data: 9 tables of 32 cells after 64 cells of the frame, and 1 page
 		(theorem F ex_parts () #"p4_old ex_data = r34_tabs ex_mod ws_xArgs fgxm_nine (Tb1 u2) /\ (p4_nh ex_data = ms mz /\ p4_hlen ex_data mz = u10000)"
 			`(ax_mp (ax_mp (iani (iani ex_valid ,(bkM-nat 5)) ex_argsNat) r34m_D)
@@ -68,8 +71,8 @@
 								(tm_addLe (La1i ,(car a)) (La1i ,(car b)) (La1i ,(bkM-nat (caddr a))) (La1i ,(bkM-nat (caddr b))) ,(cadr a) ,(cadr b)))
 							(+ (caddr a) (caddr b)))))
 					(code (list `(ax_mp p4cL_totalNat (ax_mp ,(bkM-nat 10) pMulNat))
-						`(mpbid (La1i (ordLtCongR (Tsuceq (mEqTr (Tmuleq2 ,(bkM-mul nb 2097152)) ,(bkM-mul 10 slots)))))
-							(fgl_nLeMul (La1i p4cL_totalNat) (La1i (ax_mp ,(bkM-nat 2097152) (ax_mp ,(bkM-nat nb) pMulNat))) (La1i ,(bkM-nat 10)) (La1i ex_slotsLe)))
+						`(mpbid (La1i (ordLtCongR (Tsuceq (mEqTr (Tmuleq2 (mEqTr (Taddeq2 ,(bkM-mul nb 2097152)) ,(bkM-add 21 (* nb 2097152)))) ,(bkM-mul 10 slots)))))
+							(fgl_nLeMul (La1i p4cL_totalNat) (La1i (ax_mp ,(bkM-nat 21) bkS_TaddNat)) (La1i ,(bkM-nat 10)) (La1i ex_slotsLe)))
 						(* 10 slots)))
 					(end (sum (is 'mEqId 4194304) (sum (is (bkM-add 120 10) 130) (sum (sum code (is 'ex_cellsLen cells)) (is 'ex_heapLen page)))))
 					(n (caddr end)) (top 2147483648))

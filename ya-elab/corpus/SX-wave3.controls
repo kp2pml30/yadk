@@ -22,8 +22,8 @@
 		],
 		[
 			"ok-bound-2-30",
-			"(c_p4c_ok L D = sx_True <-> paLT (x_addr (p4_extent (p4c_total Ld) (sxb_data G D))) u80000000) $;",
-			"(c_p4c_ok L D = sx_True <-> paLT (x_addr (p4_extent (p4c_total Ld) (sxb_data G D))) u40000000) $;"
+			"(c_p4c_ok L D = sx_True <-> paLT (x_addr (p4_extent (p4c_total Ld) (sxb_data G D))) u80000000 /\\ p4_resOk",
+			"(c_p4c_ok L D = sx_True <-> paLT (x_addr (p4_extent (p4c_total Ld) (sxb_data G D))) u40000000 /\\ p4_resOk"
 		],
 		[
 			"idx-drops-q",
@@ -98,8 +98,8 @@
 				],
 				[
 					"SX/cc/full/bk/image.mm0",
-					"(sx_B1 sx_Z)))))))))))))))))))))))))))))))) $;",
-					"(sx_B1 sx_Z))))))))))))))))))))))))))))))) $;"
+					"(sx_B1 sx_Z))))))))))))))))))))))))))))))))) (c_p4_resOk (c_p4c_total X1) X2) $;",
+					"(sx_B1 sx_Z)))))))))))))))))))))))))))))))) (c_p4_resOk (c_p4c_total X1) X2) $;"
 				]
 			],
 			"SX/bridge/cc/image",

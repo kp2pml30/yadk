@@ -164,12 +164,10 @@
 					((eq? f 'r34_tab)
 						(let ((t (nat (a 0))) (k (a 1)) (l (a 2)))
 							(fold (λ (acc i) (list 'K (if (< i t) k l) acc)) 0 (reverse (iota 0 1 (nat (a 3)))))))
-					# `relationClass i b (word_below (fe_hz M) i /\ b = fe_hval M i)` as (G b0 b1 ..)
+					# `ws_if (ws_fits M) (ws_data M) bytes_empty` as (G b0 b1 ..)
 					((eq? f 'r34_mem)
-						(let ((m (a 0)))
-							(cons 'G
-								(map (λ (i) (app 'fe_hval (list 'M i) (list (cons 'M m))))
-									(iota 0 1 (nat (app 'fe_hz (list 'M) (list (cons 'M m)))))))))
+						(let ((env (list (cons 'M (a 0)))))
+							(cons 'G (if (app 'ws_fits '(M) env) (seq-elems (app 'ws_data '(M) env)) '()))))
 					((eq? f 'sx_graph) (cons 'G (map (λ (x) (ev x env)) args)))
 					# the state `foldVal` reaches from `r34_z0` where `r34_done` holds
 					((eq? f 'r34_fin)
@@ -224,13 +222,14 @@
 				((eq? (car v) 'vHelper) (list 'ir_pair 'cz (to-old (cadr v))))
 				((eq? (car v) 'Some) (to-old (cadr v)))
 				((memq (car v) '(wordV codeV handleV)) (to-old (cadr v)))
-				# `ir_pair h (ir_pair Len Bytes)`, the octet list as its index graph
+				# `ir_pair h (ir_pair Len (ir_pair Max Bytes))`, the octet list as its index graph
 				((eq? (car v) 'heap)
 					(list 'ir_pair (to-old (cadr v))
 						(list 'ir_pair (to-old (caddr v))
-							(cons 'sx_graph
-								(let loop ((l (cadddr v)) (out '()))
-									(if (eq? l 'Nil) (reverse out) (loop (caddr l) (cons (to-old (cadr l)) out))))))))
+							(list 'ir_pair (to-old (cadddr v))
+								(cons 'sx_graph
+									(let loop ((l (list-ref v 4)) (out '()))
+										(if (eq? l 'Nil) (reverse out) (loop (caddr l) (cons (to-old (cadr l)) out)))))))))
 				# `ir_pair X (ir_pair .. Y)`
 				((memq (car v) '(tab old data))
 					(let loop ((xs (cdr v))) (if (null? (cdr xs)) (to-old (car xs)) (list 'ir_pair (to-old (car xs)) (loop (cdr xs))))))

@@ -81,22 +81,21 @@ grep -qF "theorem sxy_tyL: \$ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sx_pair
 	fail "bkprem: no sxy_premises last"
 "$lisp" -I work work/SX/cmd/bkprem.scm "$t/hello.yair" "$s" "$PWD/work" 2>/dev/null && fail "bkprem: took a .yair for a term"
 echo "ok: bkprem hello"
-# 2 heaps, hello's term with a second one (yair.scm writes at most 1, as R3's p4c_src wants; bkprem takes any): each
-# heap's length stated, and a heap shorter than declared refused
-h1='(pair (heap cz 2 (Cons 0 (Cons 0 Nil))) nil)'
+# hello's term with its heap replaced by HEAPS (yair.scm writes at most 1, as R3's p4c_src wants): a heap of octets
+# short of its length stated, and 2 heaps or 1 of more octets than its length refused
+h1='(pair (heap cz 2 4294967296 Nil) nil)'
 hello=$(<"$t/hello.term")
-[[ $hello == *"$h1"* ]] || fail "bkprem heap2: no heap in hello's term"
+[[ $hello == *"$h1"* ]] || fail "bkprem heaps: no heap in hello's term"
 heaps() {
 	mkdir -- "$s/$1"
-	printf '%s\n' "${hello/"$h1"/"(pair (heap cz 2 (Cons 0 (Cons 0 Nil))) (pair (heap (s cz) $2 (Cons 9 Nil)) nil))"}" >"$s/$1/term.in"
+	printf '%s\n' "${hello/"$h1"/"$2"}" >"$s/$1/term.in"
 	"$lisp" -I work work/SX/cmd/bkprem.scm "$s/$1/term.in" "$s/$1" "$PWD/work" 2>"$s/$1/err"
 }
-heaps heap2 1 || { cat "$s/heap2/err" >&2; fail "bkprem: heap2"; }
-grep -q '^theorem sxy_hl0: [$] list_len (c_p4_hbytes sxy_D sx_Z) = c_p4_hlen sxy_D sx_Z [$];$' "$s/heap2/claim.mm0" &&
-	grep -q '^theorem sxy_hl1: [$] list_len (c_p4_hbytes sxy_D (sx_B1 sx_Z)) = c_p4_hlen sxy_D (sx_B1 sx_Z) [$];$' "$s/heap2/claim.mm0" &&
-	grep -q '^theorem sxy_nh: [$] c_p4_nh sxy_D = sx_B0 (sx_B1 sx_Z) [$];$' "$s/heap2/claim.mm0" || fail "bkprem heap2: no 2 heaps' goals"
-echo "ok: bkprem heap2"
-# bad-heap NAME N STATUS REASON: the second heap declared of N octets, refused with STATUS for REASON
+heaps heap-short '(pair (heap cz 2 4294967296 (Cons 9 Nil)) nil)' || { cat "$s/heap-short/err" >&2; fail "bkprem: heap-short"; }
+grep -q '^theorem sxy_hl0: [$] nat_le (list_len (c_p4_hbytes sxy_D sx_Z)) (c_p4_hlen sxy_D sx_Z) = sx_True [$];$' "$s/heap-short/claim.mm0" &&
+	grep -q '^theorem sxy_nh: [$] c_p4_nh sxy_D = sx_B1 sx_Z [$];$' "$s/heap-short/claim.mm0" || fail "bkprem heap-short: no heap's goals"
+echo "ok: bkprem heap-short"
+# bad-heap NAME HEAPS STATUS REASON: refused with STATUS for REASON
 bad-heap() {
 	local status=0
 	heaps "$1" "$2" || status=$?
@@ -104,9 +103,10 @@ bad-heap() {
 	[[ ! -e $s/$1/claim.mm0 ]] || fail "bkprem $1: wrote a claim"
 	echo "ok: bkprem $1 refused"
 }
-bad-heap heap-short 2 1 'not of its declared length: hH is false'
-bad-heap heap-long 0 1 'not of its declared length: hH is false'
-bad-heap heap-shape x 3 'a heap not (heap H N OCTETS)'
+h9='(heap (s cz) 1 4294967296 (Cons 9 Nil))'
+bad-heap heap2 "(pair (heap cz 2 4294967296 Nil) (pair $h9 nil))" 1 'more than 1 heap: hH is false'
+bad-heap heap-long '(pair (heap cz 0 4294967296 (Cons 9 Nil)) nil)' 1 'of more octets than its length: hH is false'
+bad-heap heap-shape '(pair (heap cz x 4294967296 Nil) nil)' 3 'a heap not (heap H N MAX OCTETS)'
 # tab256.yair: its claim linear, the cells' goals naming sxy_D, so far below 256 times its data's text
 yair "$t/tab256.yair" "$s/tab256.in" || fail "tab256: refused"
 mkdir -- "$s/tab256"
@@ -209,10 +209,11 @@ untrue cells-more 'more than 1 cells: hS is false (bk_dataOk wants exact counts)
 e2e() {
 	work/SX/cmd/yaircc.sh "$t/$1.yair" "$s/$1.elf" >"$s/$1.e2e.log" 2>&1 || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: yaircc"; }
 	grep -q '^yaircc: theorem: theorem sx_cmd_result: \$ p4c_compile_cv ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: no theorem"; }
-	grep -q '^yaircc: premises proved: hL hD hJ hT hH, ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: premises not proved"; }
+	grep -q '^yaircc: premises proved: hL hD hJ hT hH, as sxy_premises: sxc_bkPrem L D ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: premises not proved"; }
 	grep -q '^yaircc: source check proved: ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: source check not proved"; }
-	[[ $(sed -n '/^yaircc: premises left:$/,/^yaircc: wrote /p' "$s/$1.e2e.log" | grep -c '^  - ') == 1 ]] &&
-		grep -q '^  - hV: ir_valid ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: not hV alone left"; }
+	local left
+	left=$(sed -n '/^yaircc: premises left:$/,/^yaircc: wrote /p' "$s/$1.e2e.log" | grep '^  - ' || true)
+	[[ $left == "  - hV: ir_valid "* && $left != *$'\n'* ]] || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: not hV alone left"; }
 	local status=0
 	"$s/$1.elf" || status=$?
 	(( status == 0 )) || fail "e2e $1: the ELF exited $status"

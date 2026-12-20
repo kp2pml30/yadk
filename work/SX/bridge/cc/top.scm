@@ -59,11 +59,12 @@
 		(theorem F pub sxc_cvGSet ((T K class) (bound g set)) #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"
 			'(La1i sxw_cvSet))
 		(theorem F pub sxb_heapSet ((X class)) #"sx_isc_Heap X -> ws_isSet (sxb_heap X)"
-			(lets ((inv (λ (p) `(Lsyl ,p sx_isc_HeapInv))) (hL (inv '(Lsyl anr (Lsyl anr anr)))))
+			(lets ((inv (λ (p) `(Lsyl ,p sx_isc_HeapInv))) (hL (inv '(Lsyl anr (Lsyl anr (Lsyl anr anr))))))
 				`(sylc ir_pairIsSet (Lsyl sxb_idxSet ,(inv '(Lsyl anl anr)))
 					(sylc ir_pairIsSet ,(natset (inv '(Lsyl anl (Lsyl anr anr))))
-						(sylc sxb_setEq (Lsyl (!! sxb_bytesIx i y z b a c d x l w v k) ,hL)
-							(Lsyl (!! sxb_bytesSet i y z b a c d x l w v sxb_natTE) ,hL))))))
+						(sylc ir_pairIsSet ,(natset (inv '(Lsyl anl (Lsyl anr (Lsyl anr anr)))))
+							(sylc sxb_setEq (Lsyl (!! sxb_bytesIx i y z b a c d x l w v k) ,hL)
+								(Lsyl (!! sxb_bytesSet i y z b a c d x l w v sxb_natTE) ,hL)))))))
 		# `r34-done` in the graph form of `sxtop_hDn`
 		(def F sxc_dnG ((M class) (dummy y set)) class #"sxb_fn y (c_r34_done M y)")
 		(theorem F sxc_dnGAt ((M U class)) #"sx_isc_Module M -> sx_isc_State U -> sxb_ap (sxc_dnG M) U = c_r34_done M U"

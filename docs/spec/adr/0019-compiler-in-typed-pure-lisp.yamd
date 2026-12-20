@@ -80,7 +80,7 @@ Accepted as a direction, 2026-12-19. Concerns #doc-ref("sx") and #doc-ref("ya-li
 		#item
 			#strong{ADR19.23} The trusted base of a run is mm0-c, ZF, the statements of the shipped #code{.mm0} files and a
 			small read-back of the output (SX7.7)
-		#item: #strong{ADR19.24} The cost of a certified compile grows with the steps of the run (SXD1, SXD2)
+		#item: #strong{ADR19.24} The cost of a certified compile grows with the steps of the run (SXD1)
 		#item
 			#strong{ADR19.25} Recursion is limited to what has a natural measure the export finds: structural on a
 			#code{Nat} or a value, or fuel; a worklist becomes a fuel loop whose fuel bound is a separate theorem

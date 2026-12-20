@@ -24,8 +24,9 @@
 			`(mEqTrd ,(case j
 					((1) `(Lsyl ws_fstEq (Lsyl sx_argsEq ,ye)))
 					((2) `(Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl sx_argsEq ,ye))))
-					(else `(Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl ws_sndEq (Lsyl sx_argsEq ,ye))))))
-				(La1i ,(case j ((1) 'sx_arg1Node) ((2) 'sx_arg2Node) (else 'sx_arg3Node)))))
+					((3) `(Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl ws_sndEq (Lsyl sx_argsEq ,ye)))))
+					(else `(Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl ws_sndEq (Lsyl ws_sndEq (Lsyl sx_argsEq ,ye)))))))
+				(La1i ,(case j ((1) 'sx_arg1Node) ((2) 'sx_arg2Node) ((3) 'sx_arg3Node) (else 'sx_arg4Node)))))
 		(define (hd ye) `(mEqTrd (Lsyl sx_headEq ,ye) (La1i sx_headNode)))
 		# `ws_if (sx_head Y = S1) A1 (ws_if (sx_head Y = S2) A2 .. D) = V` at head K: clauses ((S . proof of A = V) ..),
 		# `dflt` the proof of D = V

@@ -18,7 +18,7 @@
 				(lambda (bkR-ap %args)
 					(let* ((f (list-ref %args 0)) (h (list-ref %args 1)) (hs (list-tail %args 2)))
 						(foldl hs (list 'Lsyl f h) (lambda (acc x) (list 'Lmpd x acc)))))))
-		(define (bkR-anl k) (if (= k 0) 'Lid (if (= k 1) 'anl (list 'Lsyl 'anl (bkR-anl (- k 1))))))
+		(define (bkR-anl k) (if (< k 0) (error "bkR-anl: negative depth" k) (if (= k 0) 'Lid (if (= k 1) 'anl (list 'Lsyl 'anl (bkR-anl (- k 1)))))))
 		(define (bkR-h n i)
 			(let* ((d (- (- n 1) i))) (if (= i 0) (bkR-anl d) (if (= d 0) 'anr (list 'Lsyl 'anr (bkR-anl d))))))
 		(define (bkR-up k e) (if (= k 0) e (list 'Lsyl e (bkR-anl k))))

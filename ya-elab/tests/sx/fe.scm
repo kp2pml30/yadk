@@ -144,15 +144,14 @@
 			(λ (c) (apply (λ (m a b k) (call "r34_tabs" r34-tabs 'r34_tabs m a b k)) c))
 			(list (list ex-mod (seq (n 1)) (n 9) (n 5)) (list m-two 'SNil (n 0) (n 0)) (list m-i64 (seq (n 5) (n 6)) (n 3) (n 1))
 				(list m-none (seq (n 4294967295)) (n 18446744073709551615) (n 2))))
-		# `r34_mem` through the heap of `r34_data`: handle, `fe_hz M` and the octets' graph
+		# `r34_mem` through the heap of `r34_data`: handle, `fe_hz M`, `r34_hmax` and the octets' graph
 		(append-map
-			(λ (m) (same "r34_mem" `(heap cz ,(fe-hz m) ,(r34-mem m)) (list 'ir_pair 'cz (list 'ir_pair (list 'fe_hz (to-old m)) (list 'r34_mem (to-old m))))))
+			(λ (m) (same "r34_mem" `(heap cz ,(fe-hz m) ,(r34-hmax) ,(r34-mem m))
+				(list 'ir_pair 'cz (list 'ir_pair (list 'fe_hz (to-old m)) (list 'ir_pair 'r34_hmax (list 'r34_mem (to-old m)))))))
 			(list ex-mod m-flow m-unfit m-empty m-huge m-two `(Module ,(seq f-b) ,(n 1) ,(seq (n 4) (n 0) (n 77)))))
-		# 1 page, 65537 data octets: pointwise, the full graph is quadratic in the oracle
-		(let* ((m `(Module ,(seq f-b) ,(n 1) ,(fold (λ (acc _) (list 'SCons (n 3) acc)) 'SNil (iota 0 1 65537)))) (mem (r34-mem m)))
-			(cons (list "r34_mem unfit length" (nat->number (list-len mem)) 65536)
-				(append-map (λ (i) (same "r34_mem unfit" (list-nth-or mem (n i) '(B1 Z)) (list 'fe_hval (to-old m) i)))
-					'(0 1 65535))))
+		# 1 page, 65537 data octets: the data does not fit, no octets
+		(let ((m `(Module ,(seq f-b) ,(n 1) ,(fold (λ (acc _) (list 'SCons (n 3) acc)) 'SNil (iota 0 1 65537)))))
+			(list (list "r34_mem unfit length" (nat->number (list-len (r34-mem m))) 0)))
 		(append-map
 			(λ (c) (apply (λ (m a b k) (call "r34_data" r34-data 'r34_data m a b k)) c))
 			(list (list ex-mod (seq (n 1)) (n 9) (n 5)) (list m-flow 'SNil (n 2) (n 1)) (list m-unfit (seq (n 1)) (n 1) (n 0))

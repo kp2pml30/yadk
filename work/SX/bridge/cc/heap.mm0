@@ -1,4 +1,3 @@
 import "idx.mm0";
 import "len.mm0";
-theorem sxc_heapSized (X: class) {i y z w v x a b c: set}: $ sx_ind sxr_c_Heap X -> sx_sized X $;
 theorem sxc_heapAll (a: set): $ a ec. sxt_c_Heap -> sx_sized a $;

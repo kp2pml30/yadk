@@ -223,7 +223,7 @@ theorem c_src_bytesEq (X1: class) (Y1: class): $ X1 = Y1 -> c_src_bytes X1 = c_s
 theorem c_src_bytesSet (X1: class): $ ws_isSet X1 -> ws_isSet (c_src_bytes X1) $;
 theorem c_src_bytes_eq (X1: class): $ ws_isSet X1 -> c_src_bytes X1 = c_src_bytes__rc_step c_src_bytes__rc_G X1 $;
 theorem c_src_bytesTy (X1: class): $ sx_isList sxt_Nat X1 -> sx_isBool (c_src_bytes X1) $;
-def c_src_heaps (X1: class): class = $ ws_if (sx_head X1 = sym_nil) sx_True (bool_and (bool_and (c_idx_eq (sx_arg1 (sx_arg1 X1)) sx_cz) (nat_eq (list_len (sx_arg3 (sx_arg1 X1))) (sx_arg2 (sx_arg1 X1)))) (bool_and (c_src_bytes (sx_arg3 (sx_arg1 X1))) (ws_if (sx_head (sx_arg2 X1) = sym_nil) sx_True sx_False))) $;
+def c_src_heaps (X1: class): class = $ ws_if (sx_head X1 = sym_nil) sx_True (bool_and (bool_and (c_idx_eq (sx_arg1 (sx_arg1 X1)) sx_cz) (nat_le (list_len (sx_arg4 (sx_arg1 X1))) (sx_arg2 (sx_arg1 X1)))) (bool_and (c_src_bytes (sx_arg4 (sx_arg1 X1))) (ws_if (sx_head (sx_arg2 X1) = sym_nil) sx_True sx_False))) $;
 theorem c_src_heapsEq (X1: class) (Y1: class): $ X1 = Y1 -> c_src_heaps X1 = c_src_heaps Y1 $;
 theorem c_src_heapsSet (X1: class): $ ws_isSet X1 -> ws_isSet (c_src_heaps X1) $;
 theorem c_src_heapsTy (X1: class): $ sx_isc_IrList sxt_c_Heap X1 -> sx_isBool (c_src_heaps X1) $;

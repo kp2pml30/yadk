@@ -68,7 +68,7 @@
 				(match (c-src-tyOf l j m t x) (('Some u) (c-src-tyEq u y)) ('None 'False)))
 			# a declared heap of handle h
 			(define-fn (c-src-heapAt (hs (IrList Heap)) (h Idx)) Bool
-				(match hs ('nil 'False) (('pair ('heap g _ _) r) (if (c-idx-eq g h) 'True (c-src-heapAt r h)))))
+				(match hs ('nil 'False) (('pair ('heap g _ _ _) r) (if (c-idx-eq g h) 'True (c-src-heapAt r h)))))
 			# `p4c_direct`: x is defined by an `fMem` of a declared heap, without arguments
 			(define-fn (c-src-direct (l (IrList (Block c))) (d (Data c)) (j Nat) (m Nat) (t Nat) (x Idx)) Bool
 				(match (c-src-def l j m t x)
@@ -218,12 +218,13 @@
 							(c-src-tabs eqv (c-bk-dt o) l (c-bk-ncell o))))))
 			(define-fn (c-src-bytes (bs (List Nat))) Bool
 				(match bs ('Nil 'True) (('Cons b r) (if (nat-lt b 256) (c-src-bytes r) 'False))))
-			# `p4c_heapsOk`: every heap has handle `fe_hM` (`cz`), so there is at most 1, with its declared length of octets
+			# `p4c_heapsOk`: every heap has handle `fe_hM` (`cz`), so there is at most 1, with octets no more than its
+			# declared length
 			(define-fn (c-src-heaps (hs (IrList Heap))) Bool
 				(match hs
 					('nil 'True)
-					(('pair ('heap h n bs) r)
-						(bool-and (bool-and (c-idx-eq h 'cz) (nat-eq (list-len bs) n))
+					(('pair ('heap h n _ bs) r)
+						(bool-and (bool-and (c-idx-eq h 'cz) (nat-le (list-len bs) n))
 							(bool-and (c-src-bytes bs) (match r ('nil 'True) (_ 'False)))))))
 			# `p4c_src` but `ir_valid (bk_prog L)`
 			(define-fn (c-p4c-src? (eqv (-> c c Bool)) (l (IrList (Block c))) (d (Data c))) Bool

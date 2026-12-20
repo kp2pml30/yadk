@@ -54,8 +54,7 @@
 		(theorem F p4cLc_k_bsz_1 ((L Xc Yc class)) #"Xc = Yc -> p4c_bsz L Xc = p4c_bsz L Yc"
 			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong bkLc-tab 'p4c_bsz 1))))
 		(define bkLc-tab (bkLc-lemma bkLc-tab 'p4c_bsz mm1-undef 'p4cLc_k_bsz_1))
-		(theorem F p4cLc_k_bs_1 ((L Xc Yc class)) #"Xc = Yc -> p4c_bs L Xc = p4c_bs L Yc"
-			(mm1-proof (bkLc-cong bkLc-tab 'p4c_bs 1)))
+		(theorem F p4cLc_k_bs_1 ((L Xc Yc class)) #"Xc = Yc -> p4c_bs L Xc = p4c_bs L Yc" '(Taddeq2d xi_sCong))
 		(define bkLc-tab (bkLc-lemma bkLc-tab 'p4c_bs mm1-undef 'p4cLc_k_bs_1))
 		(theorem F p4cLc_k_idx_1 ((L M T Q Xc Yc class)) #"Xc = Yc -> p4c_idx L Xc M T Q = p4c_idx L Yc M T Q"
 			(mm1-proof

@@ -35,7 +35,7 @@
 					(err `(mEqTrd (Lsyl Teqcom ,acc) (mEqTrd (Lsyl Teqcom ,(r 1)) (Lsyl ws_ifF anr))))
 					(no `(sylc absurd (La1i bkM_okNe) ,err)))
 				(curry 5
-					`(iand (ibid (exp (Lsyl anr (Lsyl anl ,ok))) (exp (casesda anr ,no)))
+					`(iand (ibid (exp (Lsyl anl (Lsyl anr (Lsyl anl ,ok)))) (exp (casesda anr ,no)))
 						(exp (Lsyl anr ,ok))))))
 		# The main theorem: every exiting run of the accepted ELF emits nothing and exits 0 only when WASM returns, 1 only
 		# when it traps

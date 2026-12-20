@@ -275,15 +275,11 @@ start with #code{ya-elab/}
 	#list(style: "-")
 		#item
 			#strong{SXD1} Proof size per output octet: a run costs per evaluated call; #code{r34-data} on the octet example
-			is about 66000 calls, 13.9 MB of MMB and 713 s. The whole #code{c_r34_compile} of that example is not
-			certified yet: the last attempt ran out of memory at 4 GB. No bound per output octet is set
+			is about 66000 calls, 13.9 MB of MMB and 713 s. The whole #code{c_r34_compile} of that example, with the heap
+			zeros left to the startup's mappings, is 1140 s, 1.5 GB and 52.5 MB of MMB. No bound per output octet is set
 		#item
-			#strong{SXD2} The zero heap: #code{r34-data} writes every heap's zero octets as a list (#code{list-rep}), so the
-			cost grows with the declared memory, 64 KiB per page. The R3 backend is to map zeroed memory at startup and keep
-			only the data segments in the image; #code{r34-data} and its bridges follow once that lands
-		#item
-			#strong{SXD3} #code{memory.grow}: neither R3 nor SX grows a memory. The zeroed heap reserves each heap's declared
-			maximum and commits the initial pages, so growth is to be 1 more commit in place
+			#strong{SXD3} #code{memory.grow}: neither R3 nor SX grows a memory. The startup reserves the heap at its most
+			(#code{r34_hmax}, 4 GiB) and commits the initial pages, so growth is to be 1 more commit in place
 		#item
 			#strong{SXD4} Bridges still premises: #code{sxtop_final} takes the backend's slot facts (#code{p4c_E} against
 			#code{bk_at}) at the invocation's blocks and data, #code{sxc_e2e} the composite bridge from

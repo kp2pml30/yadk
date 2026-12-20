@@ -1,11 +1,10 @@
-# The initial heap `r34-mem`: `list_take_pad` of the data, or zeros, decodes to the octet graph `r34_mem`
+# The initial heap's data `r34-mem`: the module's data if it fits, else none, decodes to the octets `r34_mem`
 (define-library (SX bridge cc mem)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (SX bridge nat tac) an tr sym mp*)
-		(only (SX bridge nat lsum) lst-all)
-		(only (SX bridge nat arith) pr-E)
+		(only (SX bridge nat tac) tr sym)
+		(only (SX bridge bridge) sxb-natv)
 		(prefix (only (SX bridge cc front) F) SX/bridge/cc/front:)
 		(prefix (only (SX bridge cc data) F) SX/bridge/cc/data:)
 		(prefix (only (SX bridge cc list) F) SX/bridge/cc/list:)
@@ -24,117 +23,7 @@
 		(import-unit F SX/cc/full/top/data:F)
 		(import-unit F R3.1.3/top/dataDefs:F)
 		(define refl '(La1i mEqId))
-		(theorem F sxcm_natFin ((y set)) #"pNat y -> finiteNat y" '(!! eex n @ mpbid (Lsyl bFin (Lsyl (bi1i mSetEq) anr)) anl))
-		(theorem F sxcm_natCase ((N class) (bound k set))
-			#"pNat N -> N = mz \/ E. k (finiteNat k /\ N = ms k)"
-			'(!! interpInd x y (oreqd Teqeq1 (!! exeqd k @ aneq2d Teqeq1))
-				(oreqd Teqeq1 (!! exeqd k @ aneq2d Teqeq1)) (oreqd Teqeq1 (!! exeqd k @ aneq2d Teqeq1))
-				(oreqd Teqeq1 (!! exeqd k @ aneq2d Teqeq1)) (orl mEqId)
-				(a1d @ Lsyl orr @ !! put k @ exp @ iand
-					(mpbird (Lsyl opsFiniteEq anl) (Lsyl sxcm_natFin anr))
-					(mSuccEqd (Lsyl ir_eqcom (Lsyl (bi2i mSetEq) anl))))))
-		# the first `K` cells of `S`, `mz` past its end
-		(def F local sxcm_w ((S K class) (dummy i b set)) class #"relationClass i b (word_below K i /\ b = ws_at S i)")
-		(theorem F sxcm_wEq ((S T K L class)) #"S = T -> K = L -> sxcm_w S K = sxcm_w T L"
-			`(exp @ !! wrCode_relCong i b @ aneqd (aneq2d (Lsyl ordLtCongR anr)) (Lsyl Teqeq2 (sylc ws_atEq anl ,refl))))
-		(theorem F sxcm_wAt ((S K class) (i b set)) #"bytes_at (sxcm_w S K) i b <-> word_below K i /\ b = ws_at S i"
-			'(!! relationAt x y @ exp @ aneqd
-				(aneqd (Lsyl bFin anl) (Lsyl word_ltCongL (Lsyl (bi2i mSetEq) anl)))
-				(bitrd (Lsyl bEqSet1 anr) (Lsyl Teqeq2 (sylc ws_atEq (La1i mEqId) (Lsyl (bi2i mSetEq) anl))))))
-		(theorem F sxcm_atNil ((I class) (bound x i b set)) #"ws_at bytes_empty I = mz"
-			'(!! mAbsCong x (ibii (!! eex i (!! eex b (sylc absurd (La1i bytes_emptyAt) (Lsyl anr anl))))
-				(ax_mp (ax_mp mEqId (bi1i mSetEq)) absurdr))))
-		(theorem F sxcm_w0 ((S class)) #"sxcm_w S mz = seq_rep mz mz"
-			'(ax_mp tru @ !! wrCode_relCong i b @ aneq2da @
-				sylc absurd (Lsyl ordZeroLeast (Lsyl bNatCv (Lsyl anl anr))) (Lsyl anr anr)))
-		(theorem F sxcm_wZ ((S class)) #"sxcm_w S mz = bytes_empty" '(mEqTr sxcm_w0 ws_repZero))
-		(theorem F sxcm_wE ((K class)) #"sxcm_w bytes_empty K = seq_rep mz K"
-			'(ax_mp tru @ !! wrCode_relCong i b @ aneq2d @ La1i @ ax_mp (!! sxcm_atNil e1 e2 e3) Teqeq2))
-		# a cell in front: index 0 holds `X`, index `ms j` the cell `j` of `S`
-		(theorem F sxcm_wC ((S N V X K class) (bound i b j k set))
-			#"pNat K -> seq_of S N V -> ws_isSet X -> seq_cons X (sxcm_w S K) = sxcm_w (seq_cons X S) (ms K)"
-			(lets ((lhs `(bitrd (La1i (oreq1i bytes_oneAt)) (oreq2d (!! exeqd j (bitrd (La1i (aneq1i sxcm_wAt))
-						(aneq2da (Lsyl Teqeq1 (Dadd11 (Lsyl bNatCv (Lsyl anl (Lsyl anl anr)))))))))))
-					# context `G /\ (i = mz /\ b = X)`, G = `(pNat K /\ seq_of S N V) /\ ws_isSet X`
-					(pK1 '(Lsyl anll anl)) (eqi '(Lsyl anl anr))
-					(x1 `(iand (iand (Lsyl sxcm_natFin (mpbird (Lsyl bNatCong ,eqi) (La1i pZeroNat)))
-							(mpbird (Lsyl word_ltCongL ,eqi)
-								,(mp* 'ordLtOneLaw '(La1i pZeroNat) `(Lsyl pSuccNat ,pK1) `(Lsyl pPeano1 ,pK1) '(La1i (ax_mp pZeroNat ordLtSuccSelf)))))
-						,(tr '(Lsyl anr anr) (sym '(sylc ws_atCons0 (Lsyl anr anl) (Lsyl anlr anl))) `(sylc ws_atEq ,refl ,(sym eqi)))))
-					# context `G /\ ((word_below K j /\ b = ws_at S j) /\ ms j = i)`
-					(wj '(Lsyl anl (Lsyl anl anr))) (ej '(Lsyl anr anr))
-					(pj `(Lsyl bNatCv (Lsyl anl ,wj)))
-					(x2 `(iand (iand (Lsyl sxcm_natFin (mpbid (Lsyl bNatCong ,ej) (Lsyl pSuccNat ,pj)))
-							(mpbid (Lsyl word_ltCongL ,ej) (mpbird (sylc ordSucc ,pj (Lsyl anll anl)) (Lsyl anr ,wj))))
-						,(tr '(Lsyl anr (Lsyl anl anr)) (sym `(sylc ws_atConsS ,pj (Lsyl anlr anl))) `(sylc ws_atEq ,refl ,ej))))
-					(fwd `(eord (exp ,x1) (Lcom12 @ !! eex j @ Lcom12 @ exp ,x2)))
-					# context `(G /\ P) /\ i = mz` and `(G /\ P) /\ (finiteNat j /\ i = ms j)`
-					(sX '(Lsyl anr (Lsyl anl anl))) (sq '(Lsyl anlr (Lsyl anl anl))) (bi '(Lsyl anr (Lsyl anr anl)))
-					(d1 `(exp @ orld @ iand anr ,(tr bi `(sylc ws_atEq ,refl anr) `(sylc ws_atCons0 ,sX ,sq))))
-					(fj '(Lsyl anl anr)) (eij '(Lsyl anr anr)) (pj2 '(Lsyl bNatCv (Lsyl anl anr)))
-					(ltj `(mpbid (sylc ordSucc ,pj2 (Lsyl anll (Lsyl anl anl)))
-						(mpbid (Lsyl word_ltCongL ,eij) (Lsyl anr (Lsyl anl (Lsyl anr anl))))))
-					(bj (tr bi `(sylc ws_atEq ,refl ,eij) `(sylc ws_atConsS ,pj2 ,sq)))
-					(z2 `(iand (iand (iand ,fj ,ltj) ,bj) ,(sym eij)))
-					# renaming the witness `k` to `j`, in the context `j =s k /\ ..`
-					(ejk '(Lsyl (bi2i mSetEq) anl))
-					(cg `(aneqd (aneqd (aneqd (Lsyl bFin anl) (Lsyl word_ltCongL ,ejk)) (Lsyl Teqeq2 (sylc ws_atEq ,refl ,ejk)))
-						(Lsyl Teqeq1 (Lsyl Tsuceq ,ejk))))
-					(d2 `(Lcom12 @ !! eex k @ Lcom12 @ exp @ orrd @ !! put j @ exp @ mpbird ,cg (Lsyl ,z2 anr)))
-					(bwd `(exp @ Lmpd (Lsyl (!! sxcm_natCase k) (Lsyl bNatCv (Lsyl anl (Lsyl anl anr)))) (eord ,d1 ,d2))))
-				`(exp @ exp @ !! wrCode_relCong i b @ bitrd ,lhs (ibid ,fwd ,bwd))))
-		# `list_take_pad` at its step: the count's head test, the list's head test, the tail call as `list_take_pad`
-		(theorem F sxcm_tpStep ((L N D class))
-			#"sx_sized L -> ws_isSet L -> ws_isSet N -> ws_isSet D -> list_take_pad L N D = ws_if (sx_head N = sym_Z) sx_Nil (ws_if (sx_head L = sym_Nil) (list_rep N D) (sx_Cons (sx_arg1 L) (list_take_pad (sx_arg2 L) (nat_pred N) D)))"
-			(lets ((pN '(mEqTr (ax_mp ws_sndPr ws_fstEq) ws_fstPr))
-					(pD '(mEqTr (ax_mp ws_sndPr ws_sndEq) ws_sndPr))
-					(sized '(mpbird (La1i (ax_mp ws_fstPr sx_sizedEq)) (Lsyl anll anl)))
-					(hdN `(ax_mp (ax_mp ,pN sx_headEq) Teqeq1))
-					(hdL '(ax_mp (ax_mp ws_fstPr sx_headEq) Teqeq1))
-					(rep `(ax_mp ,pD (ax_mp ,pN list_repEq)))
-					(tail `(mEqTr list_take_pad__rc_app (ax_mp ,pD (ax_mp (ax_mp ,pN nat_predEq) (ax_mp (ax_mp ws_fstPr sxx_arg2Eq) list_take_padEq)))))
-					(cns `(ax_mp ,tail (ax_mp (ax_mp ws_fstPr sxx_arg1Eq) sx_Cons_eq)))
-					(inner `(ax_mp ,cns (ax_mp ,rep (ax_mp ,hdL ws_ifEq))))
-					(outer `(ax_mp ,inner (ax_mp mEqId (ax_mp ,hdN ws_ifEq)))))
-				`(exp @ exp @ exp @ mEqTrd (mEqTrd (sxn_syl3 list_take_pad_eq (Lsyl anlr anl) (Lsyl anr anl) anr) (Lsyl ws_ifT ,sized))
-					(La1i ,outer))))
-		(define (up p) `(Lsyl ,p anl))
 		(define bn '(!! sxb_bytesNCons e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11))
-		(define natSz '(Lsyl sx_natSized sxb_natTE))
-		# a zero count pads nothing: NY `sx_isNat Y`, HZ its head `sym_Z`, ST the step of `list_take_pad X Y sx_Z`
-		(define (tp-zero ny hz st)
-			(lets ((nv (tr `(Lsyl natvEq (sylc sxa_headZ ,ny ,hz)) '(La1i natv_Z))))
-				(tr `(Lsyl sxb_bytesEq (mEqTrd ,st (Lsyl ws_ifT ,hz))) '(La1i sxb_bytesNil)
-					(sym (tr `(sylc sxcm_wEq ,refl ,nv) '(La1i sxcm_wZ))))))
-		(define (tp-psi) '(wceq (sxb_bytes (list_take_pad (ws_fst (cv p)) (ws_snd (cv p)) (sx_Z)))
-			(sxcm_w (sxb_bytes (ws_fst (cv p))) (natv (ws_snd (cv p))))))
-		(theorem F sxcm_tp ((L N class))
-			#"sx_isList sxt_Nat L -> sx_isNat N -> sxb_bytes (list_take_pad L N sx_Z) = sxcm_w (sxb_bytes L) (natv N)"
-			(lets ((st0 (mp* 'sxcm_tpStep '(La1i sxa_nilSized) '(La1i sx_Nil_set) '(Lsyl sx_indSet Lid) '(La1i sx_Z_set)))
-					(nil-s (tr (up st0) '(Lsyl ws_ifF anr) '(Lsyl ws_ifT (La1i sx_headNode))))
-					(nil `(casesd (exp ,(tp-zero 'anl 'anr (up st0)))
-						(exp ,(tr `(Lsyl sxb_bytesEq ,nil-s) '(Lsyl anr (sylc sxc_listRep anl (La1i sx_isNat_Z))) '(La1i (ax_mp natv_Z sxb_repX))
-							(sym (tr `(sylc sxcm_wEq (La1i sxb_bytesNil) ,refl) '(La1i sxcm_wE)))))))
-					# context `((x ec. sxt_Nat /\ sx_isList sxt_Nat l) /\ IH) /\ sx_isNat y`
-					(xN `(Lsyl sxb_natTE ,(an 'l 'l 'l))) (lL (an 'l 'l 'r))
-					(consL `(sylc sx_isList_Cons (Lsyl sx_isNat_el ,xN) ,lL))
-					(st (mp* 'sxcm_tpStep `(Lsyl (!! sxa_lsized a ,natSz) ,consL) `(sylc sx_Cons_set (La1i ws_setSet) (Lsyl sx_indSet ,lL))
-						'(Lsyl sx_indSet anr) '(La1i sx_Z_set)))
-					# with `~ sx_head y = sym_Z`
-					(neNil '(La1i (mtbir (ax_mp sx_headNode Teqeq1) sym_Cons_ne_Nil)))
-					(e (tr (up st) '(Lsyl ws_ifF anr) `(Lsyl ws_ifF ,neNil)
-						`(sylc sx_Cons_eq (La1i sx_arg1Node) (sxn_syl3 list_take_padEq (La1i sx_arg2Node) ,refl ,refl))))
-					(py '(Lsyl nat_predTy (Lsyl anr anl)))
-					(tpT `(Lmpd (La1i sxt_NatSized) (Lmpd (La1i (ax_mp sx_isNat_Z sx_isNat_el)) (sylc list_take_padTy ,(up lL) ,py))))
-					(ih (pr-E (tp-psi) `(sylc sxa_allAt ,(up (an 'l 'r)) ,py)))
-					(seqL `(Lsyl (!! sxb_bytesSeq e1 e2 e3 e4 a e6 e7 e8 e9 e10 e11 sxb_natTE (Lsyl ws_univ (Lsyl ws_natSet (Lsyl natvNat sxb_natTE))))
-						,(up lL)))
-					(nzy '(Lmpd anr (con3d (La1i (mEqTrd (Lsyl sx_headEq Lid) (La1i sx_headNode))))))
-					(cs (tr `(Lsyl sxb_bytesEq ,e) `(sylc ,bn ,(up xN) ,tpT) `(sylc ws_consEq2 ,refl ,ih)
-						`(sxn_syl3 (!! sxcm_wC e1 e2 e3 e4) (Lsyl natvNat ,py) ,seqL (Lsyl ws_natSet (Lsyl natvNat ,(up xN))))
-						`(sylc sxcm_wEq ,(sym `(sylc ,bn ,(up xN) ,(up lL))) (sylc sxa_predV (Lsyl anr anl) ,nzy))))
-					(cns `(casesd (exp ,(tp-zero '(Lsyl anr anl) 'anr (up st))) (exp ,cs))))
-				(lst-all (tp-psi) '(sxt_Nat) nil cns)))
 		# `c_seq_list` turns a `Seq Nat` into the same sequence as a `List Nat`
 		(def F local sxcm_slq ((D class)) wff #"sxb_bytes (c_seq_list D) = sxb_nats D")
 		(theorem F sxcm_slqCong ((X Y class)) #"X = Y -> (sxcm_slq X <-> sxcm_slq Y)"
@@ -162,19 +51,12 @@
 		(theorem F pub sxc_r34_mem ((M class)) #"sx_isc_Module M -> sxb_ix (sxb_natl (c_r34_mem M)) = r34_mem (sxb_mod M)"
 			# context `sx_isc_Module M /\ fits`, either way
 			(lets ((ix (sym '(Lsyl (!! sxb_bytesIx e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12) (Lsyl c_r34_memTy anl))))
-					(hzT '(Lsyl c_fe_hzTy anl))
-					(hz '(aneq2d (Lsyl ordLtCongR (Lsyl sxc_fe_hz anl))))
-					(dT '(Lsyl c_mod_dataTy anl))
-					(atE (tr `(sylc ws_atEq ,(tr `(Lsyl sxcm_sl ,dT) '(Lsyl sxc_mod_data anl)) ,refl) (sym '(La1i sxc_wsAtImage))
+					(fits (tr ix '(Lsyl sxb_bytesEq (Lsyl ws_ifT anr)) '(Lsyl sxcm_sl (Lsyl c_mod_dataTy anl)) '(Lsyl sxc_mod_data anl)
 						(sym '(Lsyl ws_ifT (mpbid (Lsyl sxc_fits anl) anr)))))
-					(fits (tr ix `(Lsyl sxb_bytesEq (Lsyl ws_ifT anr))
-						`(sylc sxcm_tp (Lmpd (La1i sxt_NatSized) (Lsyl c_seq_listTy ,dT)) ,hzT)
-						`(!! wrCode_relCong i b @ aneqd ,hz (Lsyl Teqeq2 ,atE))))
-					(zv (tr '(La1i natv_Z) (sym '(Lsyl ws_ifF (mtbid (Lsyl sxc_fits anl) anr)))))
-					(nofits (tr ix `(Lsyl sxb_bytesEq (Lsyl ws_ifF anr)) `(Lsyl anr (sylc sxc_listRep ,hzT (La1i sx_isNat_Z)))
-						`(!! wrCode_relCong i b @ aneqd ,hz (Lsyl Teqeq2 ,zv)))))
+					(nofits (tr ix '(Lsyl sxb_bytesEq (Lsyl ws_ifF anr)) '(La1i sxb_bytesNil)
+						(sym '(Lsyl ws_ifF (mtbid (Lsyl sxc_fits anl) anr))))))
 				`(casesd (exp ,fits) (exp ,nofits))))
 		(theorem F pub sxc_r34_heap ((M class))
-			#"sx_isc_Module M -> sxb_heap (sx_heap c_fe_hM (c_fe_hz M) (c_r34_mem M)) = ir_pair fe_hM (ir_pair (fe_hz (sxb_mod M)) (r34_mem (sxb_mod M)))"
-			'(mEqTrd (La1i sxb_heapHeap) (sylc ir_pairEq (La1i sxc_fe_hM) (sylc ir_pairEq sxc_fe_hz sxc_r34_mem))))
-		))
+			#"sx_isc_Module M -> sxb_heap (sx_heap c_fe_hM (c_fe_hz M) c_r34_hmax (c_r34_mem M)) = ir_pair fe_hM (ir_pair (fe_hz (sxb_mod M)) (ir_pair r34_hmax (r34_mem (sxb_mod M))))"
+			`(mEqTrd (La1i sxb_heapHeap)
+				(sylc ir_pairEq (La1i sxc_fe_hM) (sylc ir_pairEq sxc_fe_hz (sylc ir_pairEq ,(sxb-natv 4294967296) sxc_r34_mem)))))))

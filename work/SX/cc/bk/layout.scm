@@ -9,11 +9,13 @@
 		c-idx-eq c-ir-l2? c-bk-isOp c-bk-isBr c-bk-isEnd c-bk-op1 c-bk-nb c-bk-at c-bk-sig c-bk-body c-bk-bv c-bk-k
 		c-bk-spine c-bk-tx c-bk-node c-bk-n c-bk-glen c-bk-gl c-bk-group c-bk-en c-bk-en-spine c-bk-op1-sum
 		c-bk-size c-p4c-unary? c-p4c-size c-p4c-size-sum c-p4c-ns c-p4c-gsz c-p4c-gs-spine c-p4c-gs c-p4c-bsz
-		c-p4c-bs-blocks c-p4c-bs c-p4c-total c-p4c-idx c-bk-blk c-bk-blk-go
-		c-p4-old c-p4-heaps c-p4-nh c-p4-heap c-p4-handle c-p4-hlen c-p4-hbytes c-p4-prefix c-p4-prefix-heaps
+		c-p4c-bs-blocks c-p4-k0 c-p4c-bs c-p4c-total c-p4c-idx c-bk-blk c-bk-blk-go
+		c-p4-old c-p4-heaps c-p4-nh c-p4-heap c-p4-handle c-p4-hlen c-p4-hmax c-p4-hbytes c-p4-prefix c-p4-prefix-heaps
+		c-p4-blobLen-heaps c-p4-blobLen c-p4-maxSum-heaps c-p4-maxSum
 		c-bk-dk c-bk-dp c-bk-dt c-bk-nt c-bk-tab c-bk-th c-bk-te c-bk-tc c-bk-ncell c-bk-ncells c-bk-tix c-bk-tix-go
 		c-p4c-hix c-p4c-hix-go c-bk-slotOf c-bk-T0 c-bk-Z0 c-bk-base c-bk-addr c-p4c-ca c-p4c-xa c-p4c-ta c-p4c-cv
-		c-p4-slotsLen c-p4-cellsLen c-p4-oldLen c-p4-entryEnd c-p4-hstart c-p4-extent c-p4c-ha)
+		c-p4-slotsLen c-p4-cellsLen c-p4-oldLen c-p4-entryEnd c-p4-hstart c-p4-extent c-p4-bodyLen c-p4-fileEnd c-p4-ma
+		c-p4-rend c-p4-resOk c-p4c-ha)
 	(begin
 		(define-sx sx-cc-bk-layout (sx-cc-bk-emit sx-cc-yair)
 			(define-fn (c-idx-eq (a Idx) (b Idx)) Bool (sx-equal? a b))
@@ -130,8 +132,10 @@
 				(match l
 					('nil 0)
 					(('pair b r) (match j ('Z 0) (_ (nat-add (c-p4c-bsz b) (c-p4c-bs-blocks r (nat-pred j))))))))
-			# DESC `bk_sum (p4c_bszG L) J`
-			(define-fn (c-p4c-bs (l (IrList (Block c))) (j Nat)) Nat (c-p4c-bs-blocks l j))
+			# `Tb1 (Tb0 (Tb1 u2))`, the startup's slots
+			(define-fn (c-p4-k0) Nat 21)
+			# DESC `pAdd p4_k0 (bk_sum (p4c_bszG L) J)`
+			(define-fn (c-p4c-bs (l (IrList (Block c))) (j Nat)) Nat (nat-add (c-p4-k0) (c-p4c-bs-blocks l j)))
 			(define-fn (c-p4c-total (l (IrList (Block c)))) Nat (c-p4c-bs l (c-bk-nb l)))
 			(define-fn (c-p4c-idx (l (IrList (Block c))) (j Nat) (m Nat) (t Nat) (q Nat)) Nat
 				(let ((gn (match (c-bk-body l j)
@@ -155,16 +159,25 @@
 			(define-fn (c-p4-old (d (Data c))) (Old c) (match d (('data o _) o)))
 			(define-fn (c-p4-heaps (d (Data c))) (IrList Heap) (match d (('data _ h) h)))
 			(define-fn (c-p4-nh (d (Data c))) Nat (irl-len (c-p4-heaps d)))
-			(define-fn (c-p4-heap (d (Data c)) (r Nat)) Heap (irl-nth-or (c-p4-heaps d) r '(heap cz 0 Nil)))
-			(define-fn (c-p4-handle (d (Data c)) (r Nat)) Idx (match (c-p4-heap d r) (('heap h _ _) h)))
-			(define-fn (c-p4-hlen (d (Data c)) (r Nat)) Nat (match (c-p4-heap d r) (('heap _ n _) n)))
-			(define-fn (c-p4-hbytes (d (Data c)) (r Nat)) (List Nat) (match (c-p4-heap d r) (('heap _ _ b) b)))
+			(define-fn (c-p4-heap (d (Data c)) (r Nat)) Heap (irl-nth-or (c-p4-heaps d) r '(heap cz 0 0 Nil)))
+			(define-fn (c-p4-handle (d (Data c)) (r Nat)) Idx (match (c-p4-heap d r) (('heap h _ _ _) h)))
+			(define-fn (c-p4-hlen (d (Data c)) (r Nat)) Nat (match (c-p4-heap d r) (('heap _ n _ _) n)))
+			(define-fn (c-p4-hmax (d (Data c)) (r Nat)) Nat (match (c-p4-heap d r) (('heap _ _ x _) x)))
+			(define-fn (c-p4-hbytes (d (Data c)) (r Nat)) (List Nat) (match (c-p4-heap d r) (('heap _ _ _ b) b)))
 			(define-fn (c-p4-prefix-heaps (hs (IrList Heap)) (r Nat)) Nat
 				(match hs
 					('nil 0)
-					(('pair h rest) (match r ('Z 0) (_ (match h (('heap _ n _) (nat-add n (c-p4-prefix-heaps rest (nat-pred r))))))))))
+					(('pair h rest) (match r ('Z 0) (_ (match h (('heap _ n _ _) (nat-add n (c-p4-prefix-heaps rest (nat-pred r))))))))))
 			# DESC `bk_sum (p4_lengths D) R`
 			(define-fn (c-p4-prefix (d (Data c)) (r Nat)) Nat (c-p4-prefix-heaps (c-p4-heaps d) r))
+			(define-fn (c-p4-blobLen-heaps (hs (IrList Heap))) Nat
+				(match hs ('nil 0) (('pair h rest) (match h (('heap _ _ _ b) (nat-add (list-len b) (c-p4-blobLen-heaps rest)))))))
+			# DESC `bk_sum (p4_dlens D) (p4_nh D)`
+			(define-fn (c-p4-blobLen (d (Data c))) Nat (c-p4-blobLen-heaps (c-p4-heaps d)))
+			(define-fn (c-p4-maxSum-heaps (hs (IrList Heap))) Nat
+				(match hs ('nil 0) (('pair h rest) (match h (('heap _ _ x _) (nat-add x (c-p4-maxSum-heaps rest)))))))
+			# DESC `bk_sum (p4_hmaxs D) (p4_nh D)`
+			(define-fn (c-p4-maxSum (d (Data c))) Nat (c-p4-maxSum-heaps (c-p4-heaps d)))
 			(define-fn (c-bk-dk (o (Old c))) Nat (match o (('old k _ _) k)))
 			(define-fn (c-bk-dp (o (Old c))) (IrList (Val c)) (match o (('old _ p _) p)))
 			(define-fn (c-bk-dt (o (Old c))) (IrList (Tab c)) (match o (('old _ _ t) t)))
@@ -192,7 +205,7 @@
 					('nil found)
 					(('pair x rest)
 						(match x
-							(('heap g _ _)
+							(('heap g _ _ _)
 								(if (c-idx-eq g h)
 									(match found ('None (c-p4c-hix-go rest h (nat-inc r) `(Some ,r))) (('Some _) 'None))
 									(c-p4c-hix-go rest h (nat-inc r) found)))))))
@@ -220,4 +233,11 @@
 			(define-fn (c-p4-hstart (t Nat) (d (Data c)) (r Nat)) Nat
 				(nat-add (c-p4-entryEnd) (nat-add (c-p4-oldLen t d) (c-p4-prefix d r))))
 			(define-fn (c-p4-extent (t Nat) (d (Data c))) Nat (c-p4-hstart t d (c-p4-nh d)))
+			(define-fn (c-p4-bodyLen (t Nat) (d (Data c))) Nat (nat-add (c-p4-oldLen t d) (c-p4-blobLen d)))
+			(define-fn (c-p4-fileEnd (t Nat) (d (Data c))) Nat (nat-add (c-p4-entryEnd) (c-p4-bodyLen t d)))
+			(define-fn (c-p4-ma (t Nat) (d (Data c))) Nat (c-x-addr (c-x-pageUp (c-p4-fileEnd t d))))
+			(define-fn (c-p4-rend (t Nat) (d (Data c))) Nat (nat-add (c-p4-hstart t d 0) (c-p4-maxSum d)))
+			# `p4_resOk`, `x_word` as below 2^64
+			(define-fn (c-p4-resOk (t Nat) (d (Data c))) Bool
+				(bool-and (nat-lt (c-p4-rend t d) 18446744073709551616) (bool-not (nat-lt (c-p4-rend t d) (c-p4-extent t d)))))
 			(define-fn (c-p4c-ha (tot Nat) (d (Data c)) (r Nat)) Nat (c-x-addr (c-p4-hstart tot d r))))))

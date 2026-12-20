@@ -33,8 +33,8 @@
 			(define-type (Tab c) (or ('tab Idx Ty (IrList (Val c)))))
 			# `ir_pair K (ir_pair P Tb)`: cells per table `2^K`, entry values of block 0, tables
 			(define-type (Old c) (or ('old Nat (IrList (Val c)) (IrList (Tab c)))))
-			# `ir_pair h (ir_pair Len Bytes)`, Bytes a function class of octets, here their list
-			(define-type Heap (or ('heap Idx Nat (List Nat))))
+			# `ir_pair h (ir_pair Len (ir_pair Max Bytes))`, Bytes the octets the image keeps, a prefix of the heap
+			(define-type Heap (or ('heap Idx Nat Nat (List Nat))))
 			# `ir_pair Old Heaps`
 			(define-type (Data c) (or ('data (Old c) (IrList Heap))))
 			# `bk_okv Y` (`ir_pair u1 Y`), `bk_error` (`ir_pair mz mz`)
