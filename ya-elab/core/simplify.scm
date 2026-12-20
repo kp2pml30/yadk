@@ -50,6 +50,10 @@
 					(and (tuple? 3 out) (memq (car out) '(wi im))
 						(uncurry (cdr ps) (cons (cadr out) es) (caddr out)))))
 			(and (all first-order? (caddr thm))
+				# With repeated binder names, the signature match need not be a bijection.
+				(let distinct? ((xs names))
+					(or (null? xs)
+						(and (not (memq (car xs) (cdr xs))) (distinct? (cdr xs)))))
 				(let ((hyps (map cadr (cadddr thm))))
 					(and (<= (length hyps) (length premises))
 						(uncurry (list-tail premises (length hyps)) (reverse hyps) (list-ref thm 4))))))

@@ -131,6 +131,19 @@ done <<'EOF'
 (unfold wb simp_fst)|unfold definition projects a parameter; use a rewrite theorem for simp_fst
 EOF
 
+# A generated theorem can have duplicate binder names. Its apparent symmetry signature
+# must not reach explicit instantiation during a right-side unfold.
+cat >"$s/badsym.scm" <<'EOF'
+		(generate F (lambda (env param)
+			'((local (theorem badsym ((reg a wff ()) (reg a wff ()))
+				((h (wb a (wtru)))) (wb (wtru) a)) (bicom h)))))
+EOF
+sed -e "/(import-unit F logic:F)/r $s/badsym.scm" \
+	-e 's/(wb Lbiid bicom bitr)/(wb Lbiid badsym bitr)/' "$fixtures/setup.scm" >"$tree/t/setup.scm"
+cp "$fixtures/consumer.scm" "$tree/t/consumer.scm"
+reject duplicate_binders
+error syntax generate 'simplify: wrong signature for proof combinator badsym'
+
 # oreqi is a real congruence for disjunction, but does not justify lifting through wn.
 sed 's/(wb wn noteqi wb)/(wb wn oreqi wb)/' "$s/unused.scm" >"$tree/t/setup.scm"
 reject congruence
