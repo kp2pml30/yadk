@@ -339,7 +339,9 @@
 			(with-dummies (y)
 				(lets ((inv '(Lsyl anr sx_isc_HeapInv))
 						(sI `(Lsyl sxb_idxSet (Lsyl anl ,inv)))
-						(sP `(sylc ir_pairIsSet (Lsyl ws_natSet (Lsyl natvNat (Lsyl anl (Lsyl anr ,inv)))) (Lsyl sxc_natlS (Lsyl anr (Lsyl anr ,inv))))))
+						(sXB `(sylc ir_pairIsSet (Lsyl ws_natSet (Lsyl natvNat (Lsyl anl (Lsyl anr (Lsyl anr ,inv)))))
+							(Lsyl sxc_natlS (Lsyl anr (Lsyl anr (Lsyl anr ,inv))))))
+						(sP `(sylc ir_pairIsSet (Lsyl ws_natSet (Lsyl natvNat (Lsyl anl (Lsyl anr ,inv)))) ,sXB)))
 					(tr `(Lsyl sxf_fstEq (sylc (sxb_apFn sxc_heapEq) sx_indSet (sylc ir_pairIsSet ,sI ,sP))) `(sylc sxb_fstPr ,sI ,sP)))))
 		(theorem F sxf_blkFst ((X class))
 			#"sx_isc_Block sxt_c_CodeVal X -> bk_fst (sxb_ap (sxb_blkG sxb_codeG) X) = sxb_ap (sxb_cvG sxb_codeG) (c_bk_bv X)"

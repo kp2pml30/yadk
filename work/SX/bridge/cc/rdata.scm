@@ -17,8 +17,10 @@
 		(define a1 '(Lsyl ws_fstEq (Lsyl sx_argsEq Lid)))
 		(define a2 '(Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl sx_argsEq Lid))))
 		(define a3 '(Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl ws_sndEq (Lsyl sx_argsEq Lid)))))
+		(define a4 '(Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl ws_sndEq (Lsyl ws_sndEq (Lsyl sx_argsEq Lid))))))
 		(theorem F sxc_heapCg ((X Y class)) #"X = Y -> sxb_heap X = sxb_heap Y"
-			`(sylc ir_pairEq (Lsyl sxb_idxEq ,a1) (sylc ir_pairEq (Lsyl natvEq ,a2) (Lsyl sxb_ixEq (Lsyl sxb_spEq ,a3)))))
+			`(sylc ir_pairEq (Lsyl sxb_idxEq ,a1)
+				(sylc ir_pairEq (Lsyl natvEq ,a2) (sylc ir_pairEq (Lsyl natvEq ,a3) (Lsyl sxb_ixEq (Lsyl sxb_spEq ,a4))))))
 		(theorem F pub sxc_heapGAt ((X class)) #"sx_isc_Heap X -> sxb_ap sxb_heapG X = sxb_heap X"
 			(with-dummies (y) '(sylc (sxb_apFn sxc_heapCg) sx_indSet sxb_heapSet)))
 		(theorem F sxc_oldCg ((G X Y class)) #"X = Y -> sxb_old G X = sxb_old G Y"
@@ -33,7 +35,7 @@
 		(theorem F pub sxc_r34_data ((M A B K class))
 			#"sx_isc_Module M -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat K -> sxb_data (sxb_cvG sxb_codeG) (c_r34_data M A B K) = r34_data (sxb_mod M) (sxb_nats A) (natv B) (natv K)"
 			(lets ((hK 'anr) (hB '(Lsyl anr anl)) (hA '(Lsyl anr (Lsyl anl anl))) (hM '(Lsyl anl (Lsyl anl anl)))
-					(hpTy (app 'sx_isc_Heap_heap '(La1i c_fe_hMTy) `(Lsyl c_fe_hzTy ,hM) `(Lsyl c_r34_memTy ,hM)))
+					(hpTy (app 'sx_isc_Heap_heap '(La1i c_fe_hMTy) `(Lsyl c_fe_hzTy ,hM) '(La1i c_r34_hmaxTy) `(Lsyl c_r34_memTy ,hM)))
 					(at `(Lsyl sxc_heapGAt ,hpTy))
 					(apSet `(sylc sxb_setEq ,(sym at) (Lsyl sxb_heapSet ,hpTy)))
 					(gl `(mEqTrd ,(app 'sxb_glCons `(Lsyl sx_isc_Heap_el ,hpTy) '(La1i sx_isc_IrList_nil) apSet)

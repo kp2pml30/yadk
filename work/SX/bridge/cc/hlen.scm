@@ -16,7 +16,7 @@
 		(define (curried n f) (fold (λ (p _) `(exp ,p)) (f (λ (k) (proj k n))) (iota 1 1 n)))
 		(define (up p n) (if (= n 0) p `(Lsyl ,(up p (- n 1)) anl)))
 		# the claim at `(L, R)`, for every Nat `r`, with the sizedness of `L`
-		(define dh "(sx_heap sx_cz sx_Z sx_Nil)")
+		(define dh "(sx_heap sx_cz sx_Z sx_Z sx_Nil)")
 		(def F local sxh_R ((L R class)) wff
 			(string-append "natv (sx_arg2 (c_irl_nth_or L R " dh ")) = sxc_hl (sxb_gl sxb_heapG L) (natv R)"))
 		(theorem F sxh_RCong ((L A B class)) #"A = B -> (sxh_R L A <-> sxh_R L B)" '(:steps (by cong)))
@@ -34,7 +34,7 @@
 		(theorem F sxh_AIB ((X K class) (bound r set)) #"sxh_A X -> sx_isNat K -> sxh_R X K" '(!! sxh_RI r))
 		(theorem F sxh_QA ((X K class)) #"sxh_Q X -> sx_isNat K -> sxh_R X K"
 			(with-dummies (r1) '(exp (sylc sxh_AIB (Lsyl anr anl) anr))))
-		(define sD '(ax_mp sx_Nil_set (ax_mp sx_Z_set (ax_mp sx_cz_set sx_heap_set))))
+		(define sD '(ax_mp sx_Nil_set (ax_mp sx_Z_set (ax_mp sx_Z_set (ax_mp sx_cz_set sx_heap_set)))))
 		(define dh-len '(La1i (mEqTr (ax_mp sx_arg2Node natvEq) natv_Z)))
 		(theorem F sxh_Q0B ((bound r set)) #"sxh_Q sx_nil"
 			(let ((c (mp* 'sxa_irlNthN '(La1i sxc_nilSized) 'sx_indSet `(La1i ,sD))))
