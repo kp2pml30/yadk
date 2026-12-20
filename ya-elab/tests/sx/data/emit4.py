@@ -157,6 +157,9 @@ def compile_blocks(blocks, tables, heaps=(), kb=KB, alias=None):
 
     heap = {}
     end = ta(NT)
+    # the octets are packed unpadded, so only 1 heap may be short of its length
+    if len(heaps) > 1:
+        raise ValueError('more than 1 heap')
     for h, length, _, data in heaps:
         if h in heap or type(data) is not bytes or len(data) > length:
             raise ValueError('duplicate handle or invalid packed bytes')
@@ -259,7 +262,7 @@ def image(blocks, tables, budget, heaps=(), kb=KB, rows=None, entry=(1, 0, 0, 0)
     def enc(v):
         return CODE + 10 * (K0 + idx[codes[v], 0, 0]) if type(v) is str else v
 
-    # entry index i < K0 is frame cell K0 - 1 - i, the other frame cells 0
+    # entry index i < k0 is frame cell k0 - 1 - i, the other frame cells 0
     frame = list(reversed(entry[:k0])) + [0] * (FS - k0)
     cells = [enc(x if i < t else y) for t, x, y in rows for i in range(2 ** kb)]
     data = b''.join(struct.pack('<Q', v) for v in frame + cells)

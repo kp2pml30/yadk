@@ -24,6 +24,7 @@
 				(check "data cells" (nat->number (list-len (c-p4c-DV cv-eq blocks data))) (+ 64 (* 9 32)))
 				(check "extent over 2^31" (c-p4c-compile cv-eq blocks (heap (expt 2 31) (expt 2 31))) 'err)
 				(check "reservation below the extent" (c-p4c-compile cv-eq blocks (heap 16 8)) 'err)
+				(check "reservation the extent" (car (c-p4c-compile cv-eq blocks (heap 16 16))) 'ok)
 				(check "reservation past 2^64" (c-p4c-compile cv-eq blocks (heap 16 (expt 2 64))) 'err)
 				(check "reservation" (car (c-p4c-compile cv-eq blocks (heap 16 (expt 2 63)))) 'ok)
 				(check "ok" (car (c-p4c-compile cv-eq blocks data)) 'ok))

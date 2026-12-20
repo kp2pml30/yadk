@@ -278,8 +278,8 @@ start with #code{ya-elab/}
 			is about 66000 calls, 13.9 MB of MMB and 713 s. The whole #code{c_r34_compile} of that example, with the heap
 			zeros left to the startup's mappings, is 1140 s, 1.5 GB and 52.5 MB of MMB. No bound per output octet is set
 		#item
-			#strong{SXD3} #code{memory.grow}: neither R3 nor SX grows a memory. The zeroed heap reserves #code{r34_hmax}, 4 GiB,
-			and commits the initial pages, so growth is to be 1 more commit in place
+			#strong{SXD3} #code{memory.grow}: neither R3 nor SX grows a memory. The startup reserves the heap at its most
+			(#code{r34_hmax}, 4 GiB) and commits the initial pages, so growth is to be 1 more commit in place
 		#item
 			#strong{SXD4} Bridges still premises: #code{sxtop_final} takes the backend's slot facts (#code{p4c_E} against
 			#code{bk_at}) at the invocation's blocks and data, #code{sxc_e2e} the composite bridge from
