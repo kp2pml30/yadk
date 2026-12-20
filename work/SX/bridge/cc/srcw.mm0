@@ -1,0 +1,21 @@
+import "../../cc/full/bk/src.mm0";
+theorem sxf_blkAtNil (L V S: class): $ ws_isSet L -> ws_isSet V -> ws_isSet S -> sx_sized L -> sx_head L = sym_nil ->
+  c_src_blockAt__at_cv_eq L V S = sx_False $;
+theorem sxf_blkAtHit (L V S: class): $ ws_isSet L -> ws_isSet V -> ws_isSet S -> sx_sized L -> ~ sx_head L = sym_nil ->
+  sx_arg1 (sx_arg1 L) = V -> sx_arg2 (sx_arg1 L) = S -> c_src_blockAt__at_cv_eq L V S = sx_True $;
+theorem sxf_blkAtMiss1 (L V S: class): $ ws_isSet L -> ws_isSet V -> ws_isSet S -> sx_sized L -> ~ sx_head L = sym_nil ->
+  sx_arg1 (sx_arg1 L) = V -> ~ sx_arg2 (sx_arg1 L) = S -> c_src_blockAt__at_cv_eq L V S = c_src_blockAt__at_cv_eq (sx_arg2 L) V S $;
+theorem sxf_blkAtMiss2 (L V S: class): $ ws_isSet L -> ws_isSet V -> ws_isSet S -> sx_sized L -> ~ sx_head L = sym_nil ->
+  ~ sx_arg1 (sx_arg1 L) = V -> sx_arg2 (sx_arg1 L) = S -> c_src_blockAt__at_cv_eq L V S = c_src_blockAt__at_cv_eq (sx_arg2 L) V S $;
+theorem sxf_blkAtMiss3 (L V S: class): $ ws_isSet L -> ws_isSet V -> ws_isSet S -> sx_sized L -> ~ sx_head L = sym_nil ->
+  ~ sx_arg1 (sx_arg1 L) = V -> ~ sx_arg2 (sx_arg1 L) = S -> c_src_blockAt__at_cv_eq L V S = c_src_blockAt__at_cv_eq (sx_arg2 L) V S $;
+theorem sxf_tabAtNil (L H E: class): $ ws_isSet L -> ws_isSet H -> ws_isSet E -> sx_sized L -> sx_head L = sym_nil ->
+  c_src_tableAt L H E = sx_False $;
+theorem sxf_tabAtHit (L H E: class): $ ws_isSet L -> ws_isSet H -> ws_isSet E -> sx_sized L -> ~ sx_head L = sym_nil ->
+  c_idx_eq (sx_arg1 (sx_arg1 L)) H = sx_True -> sx_arg2 (sx_arg1 L) = E -> c_src_tableAt L H E = sx_True $;
+theorem sxf_tabAtMiss1 (L H E: class): $ ws_isSet L -> ws_isSet H -> ws_isSet E -> sx_sized L -> ~ sx_head L = sym_nil ->
+  c_idx_eq (sx_arg1 (sx_arg1 L)) H = sx_True -> ~ sx_arg2 (sx_arg1 L) = E -> c_src_tableAt L H E = c_src_tableAt (sx_arg2 L) H E $;
+theorem sxf_tabAtMiss2 (L H E: class): $ ws_isSet L -> ws_isSet H -> ws_isSet E -> sx_sized L -> ~ sx_head L = sym_nil ->
+  ~ sx_head (c_idx_eq (sx_arg1 (sx_arg1 L)) H) = sym_True -> sx_arg2 (sx_arg1 L) = E -> c_src_tableAt L H E = c_src_tableAt (sx_arg2 L) H E $;
+theorem sxf_tabAtMiss3 (L H E: class): $ ws_isSet L -> ws_isSet H -> ws_isSet E -> sx_sized L -> ~ sx_head L = sym_nil ->
+  ~ sx_head (c_idx_eq (sx_arg1 (sx_arg1 L)) H) = sym_True -> ~ sx_arg2 (sx_arg1 L) = E -> c_src_tableAt L H E = c_src_tableAt (sx_arg2 L) H E $;

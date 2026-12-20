@@ -32,6 +32,7 @@ mm0_jobs() {
 	echo $((n < 1 ? 1 : n))
 }
 jobs=${YA_CORPUS_JOBS:-$(mm0_jobs)}
+[[ $jobs =~ ^[1-9][0-9]*$ ]] || { echo "corpus: YA_CORPUS_JOBS is $jobs, not a positive integer" >&2; exit 2; }
 start=$SECONDS
 # shellcheck disable=SC2016
 xargs -0 -P "$jobs" -I{} sh -c 'mm0-rs compile "$1" "$2/$1.mmb" >"$2/$1.log" 2>&1 || true' _ {} "$out/mmb" <"$out/files"

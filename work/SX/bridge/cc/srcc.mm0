@@ -1,0 +1,5 @@
+import "srca.mm0";
+theorem sxs_tableAt (D H E: class) {r: set}: $ sx_isc_Data sxt_c_CodeVal D -> sx_isc_Idx H -> ws_isSet E ->
+  sx_head (c_src_tableAt (c_bk_dt (c_p4_old D)) H E) = sym_True ->
+  E. r (word_below (bk_nt (p4_old (sxb_data (sxb_cvG sxb_codeG) D))) r /\
+    (bk_th (p4_old (sxb_data (sxb_cvG sxb_codeG) D)) r = sxb_idx H /\ bk_te (p4_old (sxb_data (sxb_cvG sxb_codeG) D)) r = sxb_ty E)) $;

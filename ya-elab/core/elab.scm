@@ -461,6 +461,12 @@
 					(lets ((c st (add-frozen S (ctx-put c 'env (cdr (car ps))) st (car (car ps)))))
 						(loop (cdr ps) c st)))))
 
+		# --progress N: run's progress (N . SAY), SAY a message thunk's text to stderr; reports only
+		(define (progress run text)
+			(let ((p (opt run 'progress))) (if p ((cdr p) (text)))))
+		(define (progress-every run k text)
+			(let ((p (opt run 'progress))) (if (and p (= 0 (remainder k (car p)))) ((cdr p) (text)))))
+
 		# A run makes pieces of its format, mmu or mmb: chunks of MMU, or objects of (out mmb), which are
 		# linked to the file. A maker of pieces (MAKE ST FAIL VIS D X P) gives those of declaration D:
 		# (values PIECES SHARED ST). X is its frozen item or #false, P a theorem's outcome, else #false;
@@ -676,7 +682,9 @@
 								(let ((r (generated (proof (ctx-get ctx 'env) (opt run 'param)))))
 									(if (string? r)
 										(stop (decl-error run 'syntax 'generate r))
-										(loop (append r (cdr ds)) ctx st outs pubs))))
+										(begin
+											(progress run (λ () (msg "generated " (length r) " declarations")))
+											(loop (append r (cdr ds)) ctx st outs pubs)))))
 							((and (string? text) (string-prefix? "!" text))
 								(stop (decl-error run 'syntax name (substring text 1 (string-length text)))))
 							((not (memq vis (case kind ((def) '(pub local abstract)) ((theorem) '(pub local)) (else '(pub)))))
@@ -713,8 +721,14 @@
 																	(out steps st world (prove run S st ctx d proof))
 																	(ctx (if world (pipe ctx (ctx-put 'world world) (ctx-put 'dirty #t)) ctx))
 																	(out ctx (if (opt run 'objects) (early-object ctx pubs vis d out) (values out ctx)))
-																	(info st (thm-info S st ctx d)))
-																(next (ctx-add-thm ctx name info) st (cons (list name out steps (public d vis) d) outs) pubs)))))
+																	(info st (thm-info S st ctx d))
+																	(ctx (ctx-add-thm ctx name info))
+																	(ctx (if (opt run 'progress)
+																			(let ((done (+ 1 (or (ctx-get ctx 'proven) 0))))
+																				(progress-every run done (λ () (msg done " theorems proven, the last " name)))
+																				(ctx-put ctx 'proven done))
+																			ctx)))
+																(next ctx st (cons (list name out steps (public d vis) d) outs) pubs)))))
 													(else (loop (cdr ds) ctx st outs pubs))))))))))))))
 
 		# (values outcomes entries prof), prof as tick keeps it or #false

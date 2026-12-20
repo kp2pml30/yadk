@@ -1,0 +1,13 @@
+import "srcj.mm0";
+
+--| `p4c_src` of a True run from the mid nodes' bridge of each group of each block
+theorem sxs_srcG (L D: class) {n p r: set}: $
+  sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_Data sxt_c_CodeVal D ->
+  ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) L)) -> p4c_src_cv L D = sx_True ->
+  A. n (sx_isNat n -> paLT (natv n) (bk_nb (sxb_gl (sxb_blkG sxb_codeG) L)) ->
+    A. p (sx_isNat p -> paLT (natv p) (natv (c_bk_n L n)) ->
+      A. r (sx_isNat r ->
+        paLT (natv r) (ms (natv (list_len (c_bk_en_spine_g (c_bk_spine (sx_arg1 (c_bk_body L n))) p)))) ->
+        sx_head (c_src_mid__at_cv_eq L D n p r) = sym_True ->
+        p4c_midOk (sxb_gl (sxb_blkG sxb_codeG) L) (sxb_data (sxb_cvG sxb_codeG) D) (natv n) (natv p) (natv r)))) ->
+  p4c_src (sxb_gl (sxb_blkG sxb_codeG) L) (sxb_data (sxb_cvG sxb_codeG) D) $;

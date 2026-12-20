@@ -197,6 +197,10 @@ start with #code{ya-elab/}
 			its helpers local; #code{OPTIONS} an alist of #code{intros}, #code{rules}, #code{equations}, #code{congs},
 			#code{ctors}, #code{nes}, and #code{(mutation . M)}, a negative control
 		#item: #strong{SX5.5} Values deeper than 256 in a statement are tied to theirs by #code{PREFIX_bN}, for mm0-c's stack
+		#item
+			#strong{SX5.6} Lazy branches: in a call whose arguments are all ground, the parameters its definition uses only
+			in branches of its #code{ws_if} are not evaluated before it is unfolded, so only the branch taken runs; such
+			calls are memoized as calls on values are. Other calls are by value (SXD7)
 
 #section{Bridges}
 	#list(style: "-")
@@ -288,3 +292,7 @@ start with #code{ya-elab/}
 		#item
 			#strong{SXD6} Descriptions that cannot run (least closed sets, #code{the y with ...}) are met by the code only
 			through the R3 bridges; a direct theorem per description is not written
+		#item
+			#strong{SXD7} The export lifts a #code{match} with recursive calls in its arms into a helper that takes both arms
+			as arguments (#code{c_p4c_E_spine__1__at_cv_eq}), so by value both run and the work doubles per step; SX5.6
+			avoids it. The export could keep such arms in the helper's body instead

@@ -13,7 +13,7 @@
 # a negative control (stage.scm), for gates; --cold as for ya-prove; --strip writes the MMB without its
 # index (names for debuggers), which mm0-c judges the same; --unit PATH, a path under RUNNER's work/
 # without extension, writes the claim and its proof as the unit PATH (unit.sh) once OUT is written. It needs
-# ya-elab and mm0-c
+# ya-elab and mm0-c. YA_PROVE_PROGRESS=N reports to prove.log each N theorems proven (check --progress)
 set -euo pipefail
 here=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
 runtime=${runtime:-$here}
@@ -83,6 +83,7 @@ prove() {
 	local opts=()
 	[[ -z $cache ]] || opts+=(--cache "$cache")
 	[[ -z $strip ]] || opts+=(--strip)
+	[[ -z ${YA_PROVE_PROGRESS:-} ]] || opts+=(--progress "$YA_PROVE_PROGRESS")
 	"$lisp" -I "$libraries" -I "$work" -I "$s" -I "$runtime" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
 }
 judge() {
