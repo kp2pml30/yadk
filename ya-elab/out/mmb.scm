@@ -137,9 +137,10 @@
 
 		# --Hash-consing. A node is a list: (var I), (dummy NAME SORT), (term T KID ...), (hyp I EXPR),
 		# (thm T NARGS CONCL ARG ... SUBPROOF ...), (conv TARGET CONV PROOF), (refl EXPR), (sym CONV),
-		# (cong T CONV ...), (unfold T LHS UNFOLDED CONV ARG ...); a dedup is (KEYS NODES SHARED NEXT),
-		# ids from 0, the variables first. KEYS is a trie: a node's elements in order lead to its id, and
-		# none is a prefix of another, the first 2 fixing the length
+		# (cong T CONV ...), (unfold T LHS UNFOLDED CONV ARG ...); a dedup is (KEYS NODES SHARED NEXT SEEN
+		# CLOSED), ids from 0, the variables first. KEYS is a trie: a node's elements in order lead to its
+		# id, and none is a prefix of another, the first 2 fixing the length. SEEN is the id of each
+		# argument list of the proof added, by identity; CLOSED the ids whose every node reached is shared
 
 		(define (key-id row xs) (if (and row (pair? xs)) (key-id (get row (car xs) #f) (cdr xs)) row))
 
@@ -150,7 +151,8 @@
 
 		(define (shared? de id) (get (caddr de) id #f))
 
-		(define (reuse de id) (if (shared? de id) de (list (car de) (cadr de) (put (caddr de) id #t) (cadddr de))))
+		(define (reuse de id)
+			(if (shared? de id) de (cons (car de) (cons (cadr de) (cons (put (caddr de) id #t) (cdddr de))))))
 
 		# the id of node key, shared when it was there
 		(define (add de key)
@@ -158,10 +160,18 @@
 				(if old
 					(values old (reuse de old))
 					(let ((id (cadddr de)))
-						(values id (list (key-put (car de) key id) (put (cadr de) id key) (caddr de) (+ id 1)))))))
+						(values id (append (list (key-put (car de) key id) (put (cadr de) id key) (caddr de) (+ id 1)) (list-tail de 4)))))))
+
+		# de with all that id reaches shared, as adding its expression again does
+		(define (reuse-all de id)
+			(if (get (list-ref de 5) id #f)
+				de
+				(lets ((n (node de id)) (de (reuse de id))
+						(de (if (eq? (car n) 'term) (fold reuse-all de (cddr n)) de)))
+					(list (car de) (cadr de) (caddr de) (cadddr de) (list-ref de 4) (put (list-ref de 5) id #t)))))
 
 		(define (dedup nargs)
-			(let loop ((i 0) (de (list empty empty empty 0)))
+			(let loop ((i 0) (de (list empty empty empty 0 empty empty)))
 				(if (= i nargs)
 					de
 					(lets ((id de (add de (list 'var i)))) (loop (+ i 1) (reuse de id))))))
@@ -253,10 +263,12 @@
 			(cond
 				((symbol? p) (expr cx vars dummies de p))
 				((not (and (pair? p) (symbol? (car p)) (list? p) (not (memq (car p) '(:conv :sym :unfold :let))))) (fail cx "not a proof: " p))
+				((get (list-ref de 4) p #f) => (λ (id) (values id (reuse-all de id))))
 				(else
 					(lets ((t (term-info cx (car p))) (kids de (add-all (λ (de x) (argument cx vars dummies de x)) de (cdr p))))
 						(if (not (= (length kids) (car t))) (fail cx "not a proof: " p))
-						(add de (cons 'term (cons (car p) kids)))))))
+						(lets ((id de (add de (cons 'term (cons (car p) kids)))))
+							(values id (list (car de) (cadr de) (caddr de) (cadddr de) (put (list-ref de 4) p id) (list-ref de 5))))))))
 
 		# subproof p, ty proof, or conversion p, ty conv
 		(define (proof env de p ty)

@@ -175,7 +175,12 @@ own x-abbrev-args 'def sxy_A (A: class): class = $ A $;'
 sed '$s/^theorem sxy_premises: [$] sxc_bkPrem .* [$];$/theorem sxy_premises: $ sxc_bkPrem sxy_L sxy_D $;/' "$s/tab/claim.mm0" >"$c/x-defs.mm0"
 grep -q '^theorem sxy_premises: [$] sxc_bkPrem sxy_L sxy_D [$];$' "$c/x-defs.mm0" || fail "check x-defs: unchanged"
 "$lisp" ya-elab/mm0-join.scm "$c/x-defs.mm0" "$c/x-defs.joined.mm0"
-refuse x-defs 'sxy_premises is not sxc_bkPrem' "$c/x-defs.joined.mm0" "$c/x-defs.mm0" "$PWD/work" "$c/bk.mm0"
+refuse x-defs 'sxy_premises names sxy_L or sxy_D' "$c/x-defs.joined.mm0" "$c/x-defs.mm0" "$PWD/work" "$c/bk.mm0"
+# sxy_L without a value
+sed 's/^def sxy_L: class = [$] .* [$];$/def sxy_L: class;/' "$s/tab/claim.mm0" >"$c/x-novalue.mm0"
+grep -q '^def sxy_L: class;$' "$c/x-novalue.mm0" || fail "check x-novalue: unchanged"
+"$lisp" ya-elab/mm0-join.scm "$c/x-novalue.mm0" "$c/x-novalue.joined.mm0"
+refuse x-novalue "its own declarations are not a claim's" "$c/x-novalue.joined.mm0" "$c/x-novalue.mm0" "$PWD/work" "$c/bk.mm0"
 five='(sx_wordV (sx_B1 (sx_B0 (sx_B1 sx_Z))))'
 [[ $args == *"$five"* ]] || fail "check: no entry value 5 in tab's term"
 bk "${args/"$five"/(sx_wordV (sx_B0 (sx_B0 (sx_B1 sx_Z))))}" x-args.mm0

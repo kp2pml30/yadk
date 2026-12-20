@@ -8,7 +8,8 @@
 # evaluator, checked by mm0-c against the shipped .mm0 files beside ya-prove's runtime, and read back by
 # bkprem-check.scm (ZF's axioms, the pinned defs, the claim's own only the defs sxy_L, sxy_D and closed theorems)
 # when bkprem.scm has a proof (none when a premise is false); else, or with --no-prem, they are printed
-# as left with hS. A failed premises proof fails the run.
+# as left with hS. The premises are proved beside the backend run (they need only L and D), the read-back after it.
+# A failed premises proof fails the run.
 # Usage: yaircc.sh IN.yair OUT.elf [--keep DIR] [--no-prem]
 # DIR (default OUT.proof) gets term.in (the translated L and D, to audit), bk/ (claim.mm0, joined.mm0, proof.mmb,
 # logs) and prem/ (the same for sxy_premises). Nothing is written unless all succeeds. Exit 1 IN refused, 2 usage,
@@ -45,13 +46,48 @@ runtime=${YA_RUNTIME:-$(sed -n 's/^runtime=//p' "$prove")}
 spec=$(realpath -- "$runtime/../work")
 cache=$(realpath -m -- "${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}")
 s=$(mktemp -d "$keep.XXXXXX")
-trap 'rm -rf -- "$s"' EXIT
+pid=
+# the premises job is a process group of its own (set -m), so an early exit ends it with all it started
+trap 'if [[ -n $pid ]]; then kill -- -"$pid" 2>/dev/null; wait "$pid" || true; fi; rm -rf -- "$s"' EXIT
+
+# hL hD hJ hT hH at L and D, in $s/prem: exit 0 proved and judged by mm0-c, 10 not proved (why in $s/prem/why), 3
+# failed (the reason on stderr)
+prem-prove() {
+	local status=0
+	"$lisp" -I work work/SX/cmd/bkprem.scm "$s/term.in" "$s/prem" "$root/work" 2>"$s/prem/why" || status=$?
+	((status <= 1)) || { cat "$s/prem/why" >&2; err "bkprem.scm failed ($status)" 3; }
+	((status == 0)) || exit 10
+	RUST_MIN_STACK=67108864 "$lisp" -I ya-elab -I work -I "$s/prem" "$s/prem/proof.scm" check --base "$s/prem" --errors line \
+		--out "$s/prem/proof.mmb" --cache "$cache" >"$s/prem/prove.log" 2>&1 ||
+		{ tail -n 30 "$s/prem/prove.log" >&2; err "the evaluator did not prove the premises" 3; }
+	# judged against the shipped files, as ya-prove sx-prem does: the claim's imports moved to them
+	local claim
+	claim=$(<"$s/prem/claim.mm0")
+	printf '%s\n' "${claim//\"$root\/work\//\"$spec/}" >"$s/prem/trusted.mm0"
+	"$lisp" "$runtime/mm0-join.scm" "$s/prem/trusted.mm0" "$s/prem/joined.mm0" || err "cannot join the premises' claim" 3
+	"$mm0c" "$s/prem/proof.mmb" <"$s/prem/joined.mm0" >"$s/prem/judge.log" 2>&1 ||
+		{ cat "$s/prem/judge.log" >&2; err "mm0-c rejects the premises' proof" 3; }
+}
 
 "$lisp" -I work work/SX/cmd/yair.scm "$in" "$s/term.in" || exit 1
-if ! "$prove" sx work/SX/cmd/bk.scm "$s/term.in" "$s/out.elf" --keep "$s/bk" >"$s/bk.log" 2>&1; then
-	tail -n 30 "$s/bk.log" >&2
-	err "ya-prove sx refused the backend run" 3
+if [[ -n $prem ]]; then
+	mkdir -- "$s/prem"
+	set -m
+	(prem-prove) >"$s/prem/out" 2>"$s/prem/err" &
+	pid=$!
+	set +m
 fi
+bk=0
+"$prove" sx work/SX/cmd/bk.scm "$s/term.in" "$s/out.elf" --keep "$s/bk" >"$s/bk.log" 2>&1 || bk=$?
+pst=0
+if [[ -n $pid ]]; then
+	wait "$pid" || pst=$?
+	pid=
+fi
+# the backend's failure first, then the premises', each with its own log
+((bk == 0)) || { tail -n 30 "$s/bk.log" >&2; echo "$me: error: ya-prove sx refused the backend run" >&2; }
+((pst == 0 || pst == 10)) || cat "$s/prem/out" "$s/prem/err" >&2
+((bk == 0)) && ((pst == 0 || pst == 10)) || exit 3
 theorem=$(grep '^theorem sx_cmd_result: ' "$s/bk/joined.mm0") || err "no sx_cmd_result in the judged .mm0" 3
 [[ $theorem == "theorem sx_cmd_result: \$ p4c_compile_cv "* ]] || err "the theorem is not about p4c_compile_cv" 3
 # the premises of sxc_bk_e2e but its hc, which the theorem above is
@@ -61,22 +97,9 @@ premises=$(awk '/^theorem sxc_bk_e2e /{on=1} on{printf "%s ", $0} on&&/[$];$/{ex
 # hL hD hJ hT hH at the theorem's blocks and data: proved, else why not
 proved= why="--no-prem"
 if [[ -n $prem ]]; then
-	mkdir -- "$s/prem"
-	status=0
-	"$lisp" -I work work/SX/cmd/bkprem.scm "$s/term.in" "$s/prem" "$root/work" 2>"$s/prem/why" || status=$?
-	((status <= 1)) || { cat "$s/prem/why" >&2; err "bkprem.scm failed ($status)" 3; }
-	if ((status == 1)); then
+	if ((pst == 10)); then
 		why=$(sed 's/^bkprem: //' "$s/prem/why")
 	else
-		RUST_MIN_STACK=67108864 "$lisp" -I ya-elab -I work -I "$s/prem" "$s/prem/proof.scm" check --base "$s/prem" --errors line \
-			--out "$s/prem/proof.mmb" --cache "$cache" >"$s/prem/prove.log" 2>&1 ||
-			{ tail -n 30 "$s/prem/prove.log" >&2; err "the evaluator did not prove the premises" 3; }
-		# judged against the shipped files, as ya-prove sx-prem does: the claim's imports moved to them
-		claim=$(<"$s/prem/claim.mm0")
-		printf '%s\n' "${claim//\"$root\/work\//\"$spec/}" >"$s/prem/trusted.mm0"
-		"$lisp" "$runtime/mm0-join.scm" "$s/prem/trusted.mm0" "$s/prem/joined.mm0" || err "cannot join the premises' claim" 3
-		"$mm0c" "$s/prem/proof.mmb" <"$s/prem/joined.mm0" >"$s/prem/judge.log" 2>&1 ||
-			{ cat "$s/prem/judge.log" >&2; err "mm0-c rejects the premises' proof" 3; }
 		# what mm0-c judged: the shipped files with ZF's axioms and the pinned defs, then closed sxy_ theorems, the
 		# last sxc_bkPrem at the backend theorem's L D
 		"$lisp" -I "$runtime" work/SX/cmd/bkprem-check.scm "$s/prem/joined.mm0" "$s/prem/trusted.mm0" "$spec" \
