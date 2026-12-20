@@ -47,7 +47,8 @@ spec=$(realpath -- "$runtime/../work")
 cache=$(realpath -m -- "${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}")
 s=$(mktemp -d "$keep.XXXXXX")
 pid=
-trap 'if [[ -n $pid ]]; then wait "$pid" || true; fi; rm -rf -- "$s"' EXIT
+# the premises job is a process group of its own (set -m), so an early exit ends it with all it started
+trap 'if [[ -n $pid ]]; then kill -- -"$pid" 2>/dev/null; wait "$pid" || true; fi; rm -rf -- "$s"' EXIT
 
 # hL hD hJ hT hH at L and D, in $s/prem: exit 0 proved and judged by mm0-c, 10 not proved (why in $s/prem/why), 3
 # failed (the reason on stderr)
@@ -71,8 +72,10 @@ prem-prove() {
 "$lisp" -I work work/SX/cmd/yair.scm "$in" "$s/term.in" || exit 1
 if [[ -n $prem ]]; then
 	mkdir -- "$s/prem"
-	(prem-prove) 2>"$s/prem/err" &
+	set -m
+	(prem-prove) >"$s/prem/out" 2>"$s/prem/err" &
 	pid=$!
+	set +m
 fi
 bk=0
 "$prove" sx work/SX/cmd/bk.scm "$s/term.in" "$s/out.elf" --keep "$s/bk" >"$s/bk.log" 2>&1 || bk=$?
@@ -83,7 +86,7 @@ if [[ -n $pid ]]; then
 fi
 # the backend's failure first, then the premises', each with its own log
 ((bk == 0)) || { tail -n 30 "$s/bk.log" >&2; echo "$me: error: ya-prove sx refused the backend run" >&2; }
-((pst == 0 || pst == 10)) || cat "$s/prem/err" >&2
+((pst == 0 || pst == 10)) || cat "$s/prem/out" "$s/prem/err" >&2
 ((bk == 0)) && ((pst == 0 || pst == 10)) || exit 3
 theorem=$(grep '^theorem sx_cmd_result: ' "$s/bk/joined.mm0") || err "no sx_cmd_result in the judged .mm0" 3
 [[ $theorem == "theorem sx_cmd_result: \$ p4c_compile_cv "* ]] || err "the theorem is not about p4c_compile_cv" 3
