@@ -42,6 +42,8 @@ word bytes_join(const word *args);
 word bytes_uint_le(const word *args);
 word bytes_utf8_room(const word *args);
 word bytes_utf8(const word *args);
+word string_join_room(const word *args);
+word string_join(const word *args);
 word ext_raw(uint type, word len);  /* a raw object for len bytes, its padding cleared */
 word *ext_alloc(word words);        /* uninitialized words; the caller writes the header */
 word ext_describe(const word *args);
