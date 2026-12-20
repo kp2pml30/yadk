@@ -8,6 +8,8 @@
 		(only (SX bridge nat arith) pr-E)
 		(only (SX bridge cc srcv) hyp curry up hdIs ex-case)
 		(only (SX bridge cc srcn) body-term spine-at not-none)
+		(only (SX bridge cc cases) hd pj wrap node tm-cases tm-info)
+		(only (SX enc gen) sx-sym-ne)
 		(prefix (only (SX bridge cc srcj) F) SX/bridge/cc/srcj:))
 	(export F)
 	(begin
@@ -66,6 +68,34 @@
 					(pG `(mpbird (Lsyl bNatCong ,lenG)
 						(Lsyl natvNat (sylc list_lenTy (sylc c_bk_txTy ,xt ,hsT) (La1i (ax_mp sxt_c_CodeValSized sxt_c_TermSized)))))))
 				(curry 7 (mp* 'ordTrans `(Lsyl natvNat ,(h 4)) lt1 `(Lsyl ordLtSuccSelf ,pG)))))
+		# a term of head `br` decodes by its parts
+		(define (Pb x . gs)
+			(let ((G (if (null? gs) "G" (car gs))) (T (if (null? gs) "T" "sxt_c_CodeVal")))
+				(s "(sx_head " x " = sym_br -> (sx_isc_Idx (sx_arg1 " x ") /\\ (sx_isc_Term " T " (sx_arg2 " x ") /\\ sx_isc_Term " T " (sx_arg3 " x "))) /\\ sxb_tm "
+					G " " x " = ir_br (sxb_idx (sx_arg1 " x ")) (sxb_tm " G " (sx_arg2 " x ")) (sxb_tm " G " (sx_arg3 " x ")))")))
+		(theorem F sxs_trmTCg ((T A B class)) "A = B -> (sx_isc_Term T A <-> sx_isc_Term T B)" '(:steps (by cong)))
+		(theorem F sxs_brCg1 ((A B C D class)) "A = B -> ir_br A C D = ir_br B C D" '(:steps (by cong)))
+		(theorem F sxs_brCg2 ((A B C D class)) "A = B -> ir_br C A D = ir_br C B D" '(:steps (by cong)))
+		(theorem F sxs_brCg3 ((A B C D class)) "A = B -> ir_br C D A = ir_br C D B" '(:steps (by cong)))
+		(theorem F sxs_tmBrCg ((T G X1 X2 class)) (s "X1 = X2 -> (" (Pb "X1") " <-> " (Pb "X2") ")")
+			'(imeqd (Lsyl Teqeq1 sx_headEq) (aneqd (aneqd (Lsyl sxs_idxTCg sxx_arg1Eq) (aneqd (Lsyl sxs_trmTCg sxx_arg2Eq) (Lsyl sxs_trmTCg sxx_arg3Eq)))
+				(Teqeqd (Lsyl sxs_tmCgG Lid) (mEqTrd (Lsyl sxs_brCg1 (Lsyl sxb_idxEq sxx_arg1Eq))
+					(mEqTrd (Lsyl sxs_brCg2 (Lsyl sxs_tmCgG sxx_arg2Eq)) (Lsyl sxs_brCg3 (Lsyl sxs_tmCgG sxx_arg3Eq))))))))
+		(define (br-case h n i)
+			(if (eq? h 'br)
+				(lets ((q (λ (j) (up (pj n j) 1))) (e (up (car i) 1))
+						(a1 '(La1i sx_arg1Node)) (a2 '(La1i sx_arg2Node)) (a3 '(La1i sx_arg3Node)))
+					`(exp (iand (iand (mpbird (Lsyl sxs_idxTCg ,a1) ,(q 1)) (iand (mpbird (Lsyl sxs_trmTCg ,a2) ,(q 2)) (mpbird (Lsyl sxs_trmTCg ,a3) ,(q 4))))
+						,(tr e (sym `(Lsyl sxs_brCg1 (Lsyl sxb_idxEq ,a1))) (sym `(Lsyl sxs_brCg2 (Lsyl sxs_tmCgG ,a2))) (sym `(Lsyl sxs_brCg3 (Lsyl sxs_tmCgG ,a3)))))))
+				`(exp (sylc absurd (La1i ,(sx-sym-ne h 'br)) ,(tr (sym hd) 'anr)))))
+		(theorem F sxs_tmBr ((T G X class) (bound a b c x v g set) (hG #"g ec. T -> ws_isSet (sxb_ap G g)"))
+			(s "sx_isc_Term T X -> " (Pb "X"))
+			`(Lsyl (!! sx_abE x v sxs_tmBrCg) (!! sx_isc_TermInd a b c
+				,@(map (λ (c) (lets ((h (car c)) (n (cadr c)) (i (tm-info h n)))
+						(wrap n `(sylc (!! sx_abI x v sxs_tmBrCg) ,(node h (list-ref i 4)) ,(br-case h n i)))))
+					tm-cases))))
+		(theorem F sxs_tmBrC ((X class) (bound a b c x v g set)) (s "sx_isc_Term sxt_c_CodeVal X -> " (Pb "X" "(sxb_cvG sxb_codeG)"))
+			'(!! sxs_tmBr a b c x v g (a1i sxw_cvSet)))
 		# a True `c-src-end` or `c-src-mid` has a Some node
 		(theorem F sxs_ifSome ((q r wff) (A B X class))
 			"sx_head (ws_if (X = sym_Some /\\ q) A (ws_if (X = sym_Some /\\ r) B sx_False)) = sym_True -> X = sym_Some"
