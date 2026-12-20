@@ -19,6 +19,11 @@
 			"srcE-group-zero-only",
 			"        (natv n) m)) ->",
 			"        (natv n) mz)) ->"
+		],
+		[
+			"srcG-mid-zero-only",
+			"(natv n) (natv p) (natv r)))) ->",
+			"(natv n) (natv p) mz))) ->"
 		]
 	],
 	"source": [

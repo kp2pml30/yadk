@@ -1,0 +1,6 @@
+import "srcx.mm0";
+import "srcw.mm0";
+theorem sxs_blockAt (L V S: class) {j b: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> ws_isSet V -> ws_isSet S ->
+  sx_head (c_src_blockAt__at_cv_eq L V S) = sym_True ->
+  E. j E. b (word_below (bk_nb (sxb_gl (sxb_blkG sxb_codeG) L)) j /\
+    bk_at (sxb_gl (sxb_blkG sxb_codeG) L) j = ir_block (sxb_ap (sxb_cvG sxb_codeG) V) (sxb_ty S) b) $;
