@@ -13,8 +13,8 @@
 	#"G -> E. q (pNat q /\ x_pageUp X = pMul u1000 q)"
 	(wn-page-fact 'nx 'q 'aligned))
 
-(theorem F pub wn_page_le ((G wff) (X class) (nx #"G -> pNat X"))
-	#"G -> word_le X (x_pageUp X)"
+(theorem F pub wn_page_le ((G wff) (X class) (bound k set) (nx #"G -> pNat X"))
+	#"G -> E. k (finiteNat k /\ pAdd X k = x_pageUp X)"
 	(wn-page-fact 'nx 'q 'le))
 
 (theorem F pub wn_layout_pages
