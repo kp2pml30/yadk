@@ -1,0 +1,6 @@
+import "srck.mm0";
+
+--| A `True` heap search finds a heap below `p4_nh` with the index's handle
+theorem sxs_heapAt (T G D H: class) {r: set}: $
+  sx_isc_Data T D -> sx_isc_Idx H -> sx_head (c_src_heapAt (c_p4_heaps D) H) = sym_True ->
+  E. r (word_below (p4_nh (sxb_data G D)) r /\ p4_handle (sxb_data G D) r = sxb_idx H) $;
