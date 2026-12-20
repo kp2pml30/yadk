@@ -848,6 +848,18 @@
 		(define (has-meta? e)
 			(if (pair? e) (any has-meta? (cdr e)) (meta-symbol? e)))
 
+		# has-meta? of e, free an ff of the lists known to have none, which shared parts are found in
+		# again: (values HAS FREE)
+		(define (meta-in e free)
+			(cond
+				((not (pair? e)) (values (meta-symbol? e) free))
+				((get free e #f) (values #f free))
+				(else
+					(let loop ((xs (cdr e)) (free free))
+						(if (null? xs)
+							(values #f (put free e #t))
+							(lets ((m free (meta-in (car xs) free))) (if m (values #t free) (loop (cdr xs) free))))))))
+
 		# the variables of the declaration as MM0 binders, dummies as .x: SORT
 		(define (var-texts s)
 			(define (sym x) (symbol->string x))
@@ -957,8 +969,9 @@
 										(r st ((store-resolve S) (state-get s 'st) t))
 										(e memo (unbuild-memo S st ctx r (state-get s 'names) (λ (i) (get (state-get s 'mnames) i #f))
 												(or (state-get s 'extract-memo) empty)))
-										(s (state-put (with-st s st) 'extract-memo memo)))
-									(if (has-meta? e)
+										(m free (meta-in e (or (state-get s 'extract-free) empty)))
+										(s (pipe (with-st s st) (put 'extract-memo memo) (put 'extract-free free))))
+									(if m
 										(k (fail-at s 'unsolved (msg "a metavariable has no value: " (math s e)) path 'metas (meta-notes s (shown-metas s (list e)))))
 										(values e s))))
 							# a node refine shared, or a have's proof used again, is 1 proof again: 'extract-walk maps
