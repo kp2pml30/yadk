@@ -84,4 +84,9 @@
 				(curry 2 `(!! iald n (exp (exp (!! iald p (exp (exp (!! iald r (exp (exp (exp ,one)))))))))))))
 		(theorem F pub sxs_mids ((L D class) (bound n p r set)) mids
 			(with-dummies (a1 b1 c1 x1 v1 g1 k1 w1 i1 n4 m1 y1 q1 t1 o1 f1 l1 e1 z1 h1 r4 r5 s1 j1 x3 l3 w3) 'sxs_midsB))
+		# the source fragment of a typed run: a True check and the old validity
+		(theorem F pub sxs_src ((L D class) (bound n p r set))
+			(s irlT " L -> sx_isc_Data sxt_c_CodeVal D -> ir_valid (bk_prog " Ld ") -> p4c_src_cv L D = sx_True -> p4c_src " Ld " " Dd)
+			(let ((h (λ (k) (hyp 4 k))))
+				(curry 4 (mp* '(!! sxs_srcG n p r) (h 1) (h 2) (h 3) (h 4) (mp* '(!! sxs_mids n p r) (h 1) (h 2))))))
 		))
