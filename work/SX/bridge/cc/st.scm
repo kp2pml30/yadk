@@ -12,13 +12,15 @@
 		(only (R3.1.3 bk table) p4cL-stTree)
 		(prefix (only (SX bridge cc pe) F) SX/bridge/cc/pe:)
 		(prefix (only (SX bridge cc emitw) F) SX/bridge/cc/emitw:)
-		(prefix (only (R3.1.3 bk table) F) R3.1.3/bk/table:))
+		(prefix (only (R3.1.3 bk table) F) R3.1.3/bk/table:)
+		(prefix (only (R3.1.3 top auto) F) R3.1.3/top/auto:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/st"))
 		(import-unit F SX/bridge/cc/pe:F)
 		(import-unit F SX/bridge/cc/emitw:F)
 		(import-unit F R3.1.3/bk/table:F)
+		(import-unit F R3.1.3/top/auto:F)
 		(define refl '(La1i mEqId))
 		(define (pj n i) (cond ((= n 1) 'Lid) ((= i n) 'anr) (else `(Lsyl ,(pj (- n 1) i) anl))))
 		(define (exps n x) (if (<= n 0) x `(exp ,(exps (- n 1) x))))
@@ -37,12 +39,20 @@
 			`(mEqTr ,(lit 50) (ax_mp (Teqtr (Taddeq2 ,(bkM-add 16 2)) ,(bkM-add 32 18)) Teqcom)))
 		(theorem F sxst_movCg ((A B C E class)) #"A = B -> C = E -> bk_eMovI A C = bk_eMovI B E"
 			'(exp (mEqTrd (Lsyl bkLc_k_bk_eMovI_0 anl) (Lsyl bkLc_k_bk_eMovI_1 anr))))
-		(theorem F sxst_subCg ((A B C E class)) #"A = B -> C = E -> bk_eSub A C = bk_eSub B E" '(:steps (by cong)))
-		(theorem F sxst_e2Cg ((A B C E class)) #"A = B -> C = E -> bk_e2 A C = bk_e2 B E" '(:steps (by cong)))
+		(theorem F sxst_subCgA ((A B C class)) #"A = B -> bk_eSub A C = bk_eSub B C" '(:steps (by cong)))
+		(theorem F sxst_subCgC ((A C E class)) #"C = E -> bk_eSub A C = bk_eSub A E" '(:steps (by cong)))
+		(theorem F sxst_subCg ((A B C E class)) #"A = B -> C = E -> bk_eSub A C = bk_eSub B E"
+			'(exp (mEqTrd (Lsyl sxst_subCgA anl) (Lsyl sxst_subCgC anr))))
+		(theorem F sxst_e2CgA ((A B C class)) #"A = B -> bk_e2 A C = bk_e2 B C" '(:steps (by cong)))
+		(theorem F sxst_e2CgC ((A C E class)) #"C = E -> bk_e2 A C = bk_e2 A E" '(:steps (by cong)))
+		(theorem F sxst_e2Cg ((A B C E class)) #"A = B -> C = E -> bk_e2 A C = bk_e2 B E"
+			'(exp (mEqTrd (Lsyl sxst_e2CgA anl) (Lsyl sxst_e2CgC anr))))
 		(theorem F sxst_jzCg ((A B class)) #"A = B -> bk_eJrcxz A = bk_eJrcxz B" '(:steps (by cong)))
+		(theorem F sxst_ecEq ((T A class) (u set)) #"u = A -> (u ec. T <-> A e. T)"
+			'(bitrd (ibid (a1i sx_elOf) (a1i sx_elAt)) (Lsyl sxx_elEq Lid)))
 		(theorem F sxst_dAt ((Ed V class) (bound a u set) (hD #"a ec. sxt_List sxt_Nat -> sxb_ap Ed a = sxb_bytes a"))
 			#"V e. sxt_List sxt_Nat -> sxb_ap Ed V = sxb_bytes V"
-			(lets ((cg '(imeqd (Lsyl sxx_elEq Lid) (Teqeqd (sylc sxb_apEq (La1i mEqId) Lid) (Lsyl sxb_bytesEq Lid)))))
+			(lets ((cg '(imeqd sxst_ecEq (Teqeqd (sylc sxb_apEq (La1i mEqId) Lid) (Lsyl sxb_bytesEq Lid)))))
 				`(Lmpd Lid (sylc (!! sxbt_alI a u ,cg) (Lsyl sx_elSet Lid) (La1i (!! ax_gen a hD))))))
 		# a slot of an append past its first element, and its first slot
 		(define LN "(sxt_List sxt_Nat)")

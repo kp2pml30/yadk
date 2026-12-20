@@ -47,10 +47,10 @@
 		# premise 10 of `sxtop_final` at `Lb := sxc_lbG`, `Bf := sxc_bfG`, `Dd := sxc_ddG`
 		(theorem F pub sxc_cvEq ((M A B N V class) (bound k a c set))
 			(lets ((L "(sx_pair (c_r34_entry M) (sxb_ap sxc_bfG V))") (D "(c_r34_data M A B N)"))
-				(cat (list "sx_isc_Module M -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat N -> sx_isc_State V -> " (left L D)
-					(goal L D "(r34_blocks (sxb_mod M))" "(r34_data (sxb_mod M) (sxb_nats A) (natv B) (natv N))"))))
-			(curried 10 (λ (h)
-				(lets ((eT `(Lsyl c_r34_entryTy ,(h 0))) (bT `(Lsyl c_r34_BTy ,(h 4)))
-						(LT `(sylc sx_isc_IrList_pair (Lsyl sx_isc_Block_el ,eT) (mpbird (Lsyl sx_indCong (Lsyl sxc_bfGAt ,(h 4))) ,bT)))
-						(DT (app 'c_r34_dataTy (h 0) (h 1) (h 2) (h 3))))
-					(app '(!! sxc_cvEqG k a c) LT DT (h 5) (h 6) `(Lsyl sxpb_hOkData ,(h 0)) (h 7) (h 8) (h 9))))))))
+				(cat (list "sx_isc_Module M -> ws_valid (sxb_mod M) -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat N -> sx_isc_State V -> "
+					(left L D) (goal L D "(r34_blocks (sxb_mod M))" "(r34_data (sxb_mod M) (sxb_nats A) (natv B) (natv N))"))))
+			(curried 11 (λ (h)
+				(lets ((eT `(Lsyl c_r34_entryTy ,(h 0))) (bT `(Lsyl c_r34_BTy ,(h 5)))
+						(LT `(sylc sx_isc_IrList_pair (Lsyl sx_isc_Block_el ,eT) (mpbird (Lsyl sx_indCong (Lsyl sxc_bfGAt ,(h 5))) ,bT)))
+						(DT (app 'c_r34_dataTy (h 0) (h 2) (h 3) (h 4))))
+					(app '(!! sxc_cvEqG k a c) LT DT (h 6) (h 7) (app 'sxpb_hOkData (h 0) (h 1)) (h 8) (h 9) (h 10))))))))

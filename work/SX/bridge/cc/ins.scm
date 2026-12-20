@@ -9,13 +9,15 @@
 		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-tab bkLc-lemma bkLc-cong)
 		(prefix (only (SX bridge cc codes) F) SX/bridge/cc/codes:)
 		(prefix (only (SX bridge cc range) F) SX/bridge/cc/range:)
-		(prefix (only (SX cc full bk cv) F) SX/cc/full/bk/cv:))
+		(prefix (only (SX cc full bk cv) F) SX/cc/full/bk/cv:)
+		(prefix (only (R3.1.3 bk bkLcong) F) R3.1.3/bk/bkLcong:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/ins"))
 		(import-unit F SX/bridge/cc/range:F)
 		(import-unit F SX/bridge/cc/codes:F)
 		(import-unit F SX/cc/full/bk/cv:F)
+		(import-unit F R3.1.3/bk/bkLcong:F)
 		(define (c name args rhs . hyps)
 			(λ (env) (sxn-case env name 'c_p4c_ins__at_cv_eq args (if (pair? hyps) (car hyps) '()) rhs '() #t)))
 		(define (is X s) (list 'wceq (list 'sx_head X) (list s)))
@@ -926,8 +928,7 @@
 		(theorem F sxbi_rCCg ((L N V V2 Q E class)) #"V = V2 -> (sxbi_rC L N V Q E <-> sxbi_rC L N V2 Q E)"
 			'(oreq1d (aneq2d (Lsyl Teqeq2 bkLc_k_bk_eMovI_1))))
 		(define tab (bkLc-lemma bkLc-tab 'p4c_ca mm1-undef 'sxbj_caCg))
-		(theorem F sxbi_cvCg ((L X Y class)) #"X = Y -> p4c_cv L X = p4c_cv L Y"
-			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong tab 'p4c_cv 1))))
+		(theorem F sxbi_cvCg ((L X Y class)) #"X = Y -> p4c_cv L X = p4c_cv L Y" 'p4cLc_k_cv_1)
 		(theorem F sxbi_taCg ((L D X Y class)) #"X = Y -> p4c_ta L D X = p4c_ta L D Y" '(Lsyl sxbj_caCg (Lsyl Taddeq2 Tmuleq1)))
 		(theorem F sxbi_haCg ((L D X Y class)) #"X = Y -> p4c_ha L D X = p4c_ha L D Y"
 			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12) (bkLc-cong tab 'p4c_ha 2))))
