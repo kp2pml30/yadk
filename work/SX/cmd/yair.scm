@@ -171,7 +171,9 @@
 							(init (let ((c (assq 'init clauses))) (if c (cdr c) '()))))
 						(for-each (λ (o) (if (not (word? o 8)) (fail "memory " name ": not an octet: " o))) init)
 						(if (> (length init) size) (fail "memory " name ": " (length init) " octets for size " size))
-						(list 'heap 'cz (number->nat size) (sx-list (map number->nat (append init (count (- size (length init)) 0)))))))
+						# no grow: its most is its size
+						(list 'heap 'cz (number->nat size) (number->nat size)
+							(sx-list (map number->nat (append init (count (- size (length init)) 0)))))))
 				mems))
 
 		(define (global-kind x)

@@ -109,7 +109,7 @@ theorem c_p4c_E_blocks__at_cv_eqEq (X1: class) (X2: class) (X3: class) (X4: clas
 theorem c_p4c_E_blocks__at_cv_eqSet (X1: class) (X2: class) (X3: class) (X4: class) (X5: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet X3 -> ws_isSet X4 -> ws_isSet X5 -> ws_isSet (c_p4c_E_blocks__at_cv_eq X1 X2 X3 X4 X5) $;
 theorem c_p4c_E_blocks__at_cv_eq_eq (X1: class) (X2: class) (X3: class) (X4: class) (X5: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet X3 -> ws_isSet X4 -> ws_isSet X5 -> c_p4c_E_blocks__at_cv_eq X1 X2 X3 X4 X5 = c_p4c_E_blocks__at_cv_eq__rc_step c_p4c_E_blocks__at_cv_eq__rc_G (ws_pr X1 (ws_pr X2 (ws_pr X3 (ws_pr X4 X5)))) $;
 theorem c_p4c_E_blocks__at_cv_eqTy (X1: class) (X2: class) (X3: class) (X4: class) (X5: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 -> sx_isNat X3 -> sx_isNat X4 -> sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X5 -> sx_isList (sxt_List sxt_Nat) (c_p4c_E_blocks__at_cv_eq X1 X2 X3 X4 X5) $;
-def c_p4c_E__at_cv_eq (X1: class) (X2: class): class = $ c_p4c_E_blocks__at_cv_eq X1 X2 (c_p4c_total X1) sx_Z X1 $;
+def c_p4c_E__at_cv_eq (X1: class) (X2: class): class = $ list_append (c_p4_st (c_p4c_total X1) X2) (c_p4c_E_blocks__at_cv_eq X1 X2 (c_p4c_total X1) sx_Z X1) $;
 theorem c_p4c_E__at_cv_eqEq (X1: class) (X2: class) (Y1: class) (Y2: class): $ X1 = Y1 -> X2 = Y2 -> c_p4c_E__at_cv_eq X1 X2 = c_p4c_E__at_cv_eq Y1 Y2 $;
 theorem c_p4c_E__at_cv_eqSet (X1: class) (X2: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet (c_p4c_E__at_cv_eq X1 X2) $;
 theorem c_p4c_E__at_cv_eqTy (X1: class) (X2: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 -> sx_isList (sxt_List sxt_Nat) (c_p4c_E__at_cv_eq X1 X2) $;

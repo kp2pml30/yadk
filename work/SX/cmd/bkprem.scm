@@ -7,7 +7,7 @@
 # Usage: ya-elab -I work work/SX/cmd/bkprem.scm TERM.in DIR WORK
 # Exit 0 written; 1 a premise false: hJ, hT or hH (fewer entry values or cells than used, one not of its kind, a heap
 # not of its declared length) or hS (more entry values or cells than used: bk_dataOk wants exact counts); 2 bad
-# usage; 3 TERM.in not the blocks and data, a table not (tab H E CELLS), a heap not (heap H N OCTETS), K not below
+# usage; 3 TERM.in not the blocks and data, a table not (tab H E CELLS), a heap not (heap H N MAX OCTETS), K not below
 # 32 with tables, or DIR not written
 (import (owl toplevel) (ya sys) (only (SX lisp sx) sx-mangle))
 
@@ -62,7 +62,8 @@
 		((and (list? v) (= (length v) 3) (eq? (car v) 'Cons)) (let ((n (sx-length (caddr v)))) (and n (+ n 1))))
 		(else #false)))
 (define (heap-ok? h)
-	(and (list? h) (= (length h) 4) (eq? (car h) 'heap) (integer? (list-ref h 2)) (>= (list-ref h 2) 0) (sx-length (list-ref h 3))))
+	(and (list? h) (= (length h) 5) (eq? (car h) 'heap) (integer? (list-ref h 2)) (>= (list-ref h 2) 0)
+		(integer? (list-ref h 3)) (>= (list-ref h 3) 0) (sx-length (list-ref h 4))))
 
 # the length of an (IrList T), #false if not one
 (define (irl-length v)
@@ -105,8 +106,8 @@
 						# more entry values or cells than used leave hJ and hT true but hS false: R3's bk_dataOk takes bk_list, an
 						# exact length, of both
 						(cond
-							((not (all heap-ok? (irl-items (caddr d)))) (err 3 (car args) ": a heap not (heap H N OCTETS)"))
-							((not (all (λ (h) (= (sx-length (list-ref h 3)) (list-ref h 2))) (irl-items (caddr d))))
+							((not (all heap-ok? (irl-items (caddr d)))) (err 3 (car args) ": a heap not (heap H N MAX OCTETS)"))
+							((not (all (λ (h) (= (sx-length (list-ref h 4)) (list-ref h 2))) (irl-items (caddr d))))
 								(err 1 "a heap not of its declared length: hH is false"))
 							((< (length dp) (length sig))
 								(err 1 "block 0 takes " (length sig) " values, the entry gives " (length dp) ": hJ is false"))
