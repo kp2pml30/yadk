@@ -2,8 +2,8 @@
 	"spec": [
 		[
 			"src-check-false",
-			"ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) L)) -> p4c_src_cv L D = sx_True ->\n  p4c_src",
-			"ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) L)) -> p4c_src_cv L D = sx_False ->\n  p4c_src"
+			"theorem sxs_src (L D: class) {n p r: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_Data sxt_c_CodeVal D ->\n  ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) L)) -> p4c_src_cv L D = sx_True ->",
+			"theorem sxs_src (L D: class) {n p r: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_Data sxt_c_CodeVal D ->\n  ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) L)) -> p4c_src_cv L D = sx_False ->"
 		],
 		[
 			"mids-node-zero-only",
