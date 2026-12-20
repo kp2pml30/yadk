@@ -38,7 +38,9 @@ rows per table, 30 by default. A timer samples every millisecond of each VM
 thread's CPU time (`c/prof.c`): self is the definition whose code runs, total
 the definitions running or waiting in a continuation, both in percent and
 samples, by self and by total; collections, allocation, declared C functions
-(`NAME (C)`) and `par-map` jobs are counted too. Lambdas and continuations count
+(`NAME (C)`) and `par-map` jobs are counted too. `# heap:` has the largest heap
+and its live words by type at the peak after a full collection (a walk each time
+that grows by an eighth); the term store's C memory is not in it. Lambdas and continuations count
 as the definition they are in: while profiling, the code compiled for a
 definition ends with its label, `name (library)` (`owl/load.scm`), so the
 libraries load from their sources or from `profile/` of the library cache, never

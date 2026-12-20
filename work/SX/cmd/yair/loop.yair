@@ -1,0 +1,31 @@
+# A loop and a call by continuation: sum adds 5, 4, .. 1 in a loop (a jump to itself), then returns the 15 through the
+# code value k that main passed; done exits 0 when it got 15, else 1
+(dialect int)
+
+(block main
+	()
+	(let n (const 64 5))
+	(let z (const 64 0))
+	(let k (addr done))
+	(jump sum (n z k)))
+
+(block sum
+	((n (bv 64)) (acc (bv 64)) (k (code (bv 64))))
+	(let zero (const 64 0))
+	(let fin (int_eq n zero))
+	(branch fin
+		((jump-indirect k (acc)))
+		((let one (const 64 1))
+			(let acc2 (int_add acc n))
+			(let n2 (int_sub n one))
+			(jump sum (n2 acc2 k)))))
+
+(block done
+	((r (bv 64)))
+	(let want (const 64 15))
+	(let same (int_eq r want))
+	(branch same
+		((let ok (const 1 0))
+			(exit ok))
+		((let bad (const 1 1))
+			(exit bad))))

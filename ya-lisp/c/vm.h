@@ -22,6 +22,7 @@ struct vm {
    word *entry;        /* the image's entry and its argument list, until vm_run */
    word args;
    word collections;   /* collections so far: while it stays, no object has moved */
+   word full;          /* full collections so far */
    const char *error;  /* a declared function's failure, see ext_fail */
    word culprit;
    uint64_t temp_seq;  /* of the names of temporary files */

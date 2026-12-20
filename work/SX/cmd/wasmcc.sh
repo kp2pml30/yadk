@@ -66,6 +66,12 @@ trap 'rm -rf -- "$s"' EXIT
 code=0
 "$lisp" "$root/work/SX/cmd/wasm.scm" "$wasm" "$s/term.in" "$budget" "$k" "${args[@]}" >&2 || code=$?
 ((code == 0)) || error "$((code == 2 ? 2 : 1))" "$wasm refused"
+# the decoder is untrusted: the compile run's Args B K must be the ones the premise runs get
+want=SNil
+for ((i = ${#args[@]} - 1; i >= 0; i--)); do want="(SCons ${args[i]} $want)"; done
+want="$want $budget $k"
+[[ $(tail -n 1 -- "$s/term.in") == "$want" ]] ||
+	error 1 "the decoder's Args B K line is not \"$want\": $(tail -n 1 -- "$s/term.in" | head -c 300)"
 head -n -1 -- "$s/term.in" >"$s/module.sxv"
 decs=(sxp_decMod sxp_decArgs sxp_decB sxp_decK)
 tys=(sxp_tyMod sxp_tyArgs sxp_tyB sxp_tyK)
@@ -92,13 +98,27 @@ mv -T -- "$s" "$keep" || error 3 "cannot write $keep"
 trap 'rm -rf -- "$keep"' EXIT
 mv -- "$keep/out.elf" "$out" || error 3 "cannot write $out"
 trap - EXIT
-clip() { if ((${#1} > 300)); then echo "${1:0:300} ..."; else echo "$1"; fi; }
+# the theorem with only its first argument, the module, cut to 60 characters: Args, B, K and the result in full
+short() {
+	awk '{
+		i = index($0, "c_r34_compile ") + 14; d = 0; n = 0
+		for (j = i; j <= length($0); j++) {
+			c = substr($0, j, 1)
+			if (c == "(") d++; else if (c == ")") d--
+			else if (c == " " && d == 0) { n = j; break }
+		}
+		if (n == 0) { print; next }
+		m = substr($0, i, n - i)
+		if (length(m) > 60) m = substr(m, 1, 60) " ..(" length(m) " characters)"
+		print substr($0, 1, i - 1) m substr($0, n)
+	}' <<<"$1"
+}
 echo "wasmcc: term: $keep/term.in (M, Args, B, K of the theorems are its terms, not $wasm's bytes: audit it)"
-echo "wasmcc: theorem: $(clip "$thm")"
+echo "wasmcc: theorem: $(short "$thm")"
 echo "wasmcc:   checked by: mm0-c $keep/cc/proof.mmb < $keep/cc/joined.mm0"
 echo "wasmcc: premises proved: ok (sx_head (c_r34_compile M Args B K) = sym_ok), as sx_cmd_result above"
 if [[ -n $prem ]]; then
-	echo "wasmcc: premises proved: valid room stk K, as $(clip "${pthm#theorem }") in $keep/prem/joined.mm0"
+	echo "wasmcc: premises proved: valid room stk K, as ${pthm#theorem } in $keep/prem/joined.mm0"
 	echo "wasmcc:   checked by: mm0-c $keep/prem/proof.mmb < $keep/prem/joined.mm0"
 	echo "wasmcc: premises proved: typing ${tys[*]}, decode ${decs[*]} (sxb_mod M = sxp_mod's literal, sxb_nats Args, natv B, natv K their numerals), in $keep/dec/joined.mm0"
 	echo "wasmcc:   checked by: mm0-c $keep/dec/proof.mmb < $keep/dec/joined.mm0"

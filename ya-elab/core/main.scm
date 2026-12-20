@@ -534,6 +534,10 @@
 					(begin (write-stderr sys (string-append run "\n")) 2)
 					(lets ((memo (and (not (opt run 'only)) (not (opt run 'variants)) (not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)) (opt run 'cache)))
 							(run (open-run sys f run (car cl) memo))
+							# MMB objects made as theorems are proven, their proofs dropped, unless an output reads them
+							(run (put run 'objects
+									(and (eq? (opt run 'format) 'mmb) (or (opt run 'out) memo) (not (opt run 'only)) (not (opt run 'variants))
+										(not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)))))
 							(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
 							(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) (opt run 'model-build) mm0-path))
 							(run (pipe run
