@@ -11,7 +11,7 @@
 		(define (word-literal? n) (and (integer? n) (<= 0 n) (< n mod64)))
 		(define zero-key '(lit 0))
 		(define zero-nat '(La1i pZeroNat))
-		(define (wn-atom key nat) (list 'atom key nat))
+		(define (wn-atom key nat) (and nat (list 'atom key nat)))
 		(define (wn-zero key eq) (and eq (list 'zero key eq)))
 		(define (wn-lit n) (and (word-literal? n) (list 'lit n)))
 		(define (wn-add l r) (and l r (list 'add l r)))
@@ -40,7 +40,7 @@
 			(and e
 				(case (car e)
 					((atom) (caddr e))
-					((zero) `(mpbid (Lsyl bNatCong ,(caddr e)) ,zero-nat))
+					((zero) `(mpbird (Lsyl bNatCong ,(caddr e)) ,zero-nat))
 					((lit) `(La1i ,(nat (cadr e))))
 					((add) (nat-add (wn-nat (cadr e) nat) (wn-nat (caddr e) nat)))
 					((page) (wn-page-fact (wn-nat (cadr e) nat) (caddr e) 'nat)))))
@@ -99,23 +99,29 @@
 					(!! opsElim _ (exp (mpbird
 						(Lsyl word_remCongR (Lsyl bkM_wrapEq (iand (Lsyl indNatCv anrl) anrr))) anrr))))
 				,n))
-		(define (wn-cancel64 nb ws wt eq)
-			(and nb ws wt eq
+		# Optional rem/nat preterms replace the two inline lemmas as a pair.
+		# rem proves pNat X -> paRem X word_mod64 (a64_wrap X); nat proves
+		# G -> pNat (a64_wrap (pAdd B S)). The inline proof leaves three set
+		# metavariables for the caller to name with with-dummies.
+		(define (wn-cancel64 nb ws wt eq . lemmas)
+			(and nb ws wt eq (or (null? lemmas) (and (= (length lemmas) 2) (cadr lemmas) (car lemmas)))
 				(let* ((ns `(Lsyl anl ,ws)) (nt `(Lsyl anl ,wt)) (bs (nat-add nb ns)) (bt (nat-add nb nt))
-						(ms `(word_modSym (word_modRem ,mod64-nat ,bs ,(wrap-rem bs))))
-						(mt `(word_modRem ,mod64-nat ,bt (mpbird (Lsyl word_remCongR ,eq) ,(wrap-rem bt)))))
+						(rem (if (null? lemmas) wrap-rem (lambda (n) `(Lsyl ,(car lemmas) ,n))))
+						(nw (if (null? lemmas) '(La1i pTheNat) (cadr lemmas)))
+						(ms `(word_modSym (word_modRem ,mod64-nat ,bs ,(rem bs))))
+						(mt `(word_modRem ,mod64-nat ,bt (mpbird (Lsyl word_remCongR ,eq) ,(rem bt)))))
 					`(word_canon ,mod64-nat ,ns ,nt (Lsyl anr ,ws) (Lsyl anr ,wt)
 						(bkS_smodCancel ,mod64-nat ,nb ,ns ,nt
-							(word_modTr ,mod64-nat ,bs (La1i pTheNat) ,bt ,ms ,mt))))))
-		(define (wn-cancel64-zero nb wv eq)
+							(word_modTr ,mod64-nat ,bs ,nw ,bt ,ms ,mt))))))
+		(define (wn-cancel64-zero nb wv eq . lemmas)
 			(and nb wv eq
-				(wn-cancel64 nb wv '(La1i (iani pZeroNat word_m64Positive))
-					(chain eq (wn-wrap-cong `(opsSym (Dadd02 ,nb)))))))
-		(define (wn-cancel64-suffix nb ws wt eq)
+				(apply wn-cancel64 (append (list nb wv '(La1i (iani pZeroNat word_m64Positive))
+					(chain eq (wn-wrap-cong `(opsSym (Dadd02 ,nb))))) lemmas))))
+		(define (wn-cancel64-suffix nb ws wt eq . lemmas)
 			(and nb ws wt eq
-				(wn-cancel64 nb ws wt
+				(apply wn-cancel64 (append (list nb ws wt
 					(chain (wn-wrap-cong `(Daddcom ,nb (Lsyl anl ,ws)))
-						(chain eq (wn-wrap-cong `(Daddcom (Lsyl anl ,wt) ,nb)))))))
+						(chain eq (wn-wrap-cong `(Daddcom (Lsyl anl ,wt) ,nb))))) lemmas))))
 
 		# Compute a candidate rounded literal, then prove alignment and both bounds.
 		# Input is a word-sized natural; the rounded result need not fit in a word.
