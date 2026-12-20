@@ -113,10 +113,10 @@ def main():
     rows = [row(irl(t[3])) for t in tabs]
     assert all(len(irl(t[3])) == 2**k for t in tabs)
     tables = {idx(t[1]): i for i, t in enumerate(tabs)}
-    hs = [(idx(h[1]), h[2], bytes(lst(h[3]))) for h in irl(heaps)]
+    hs = [(idx(h[1]), h[2], h[3], bytes(lst(h[4]))) for h in irl(heaps)]
     img, _ = emit4.image(bl, tables, None, hs, k, rows, tuple(val(v) for v in irl(entry)))
     Path(out_elf).write_bytes(img)
-    lines, at = [], 0
+    lines, at = [], emit4.K0
     for j, m, t, node, n in emit4.nodes_of(bl):
         lines.append(f'({j} {m} {t} {n} {at} {emit4.size(node)})')
         at += emit4.size(node)

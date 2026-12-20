@@ -48,7 +48,7 @@
 							(fact
 								(sx_isc_Data (sxt_c_CodeVal)
 									(sx_data (sx_old (sx_Z) (sx_nil) (sx_nil))
-										(sx_pair (sx_heap (sx_cz) (sx_B0 (sx_B1 (sx_Z))) (sx_Cons (sx_Z) (sx_Cons (sx_Z) (sx_Nil)))) (sx_nil)))))))
+										(sx_pair (sx_heap (sx_cz) (sx_B0 (sx_B1 (sx_Z))) (sx_B0 (sx_B1 (sx_Z))) (sx_Cons (sx_Z) (sx_Cons (sx_Z) (sx_Nil)))) (sx_nil)))))))
 					(list
 						(cons 'intros (map string->symbol (filter intro? (map symbol->string (caddr (env-names env))))))
 						'(ctors ws_pr sxt_c_Block sxt_c_CodeVal)))))))
