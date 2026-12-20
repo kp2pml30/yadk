@@ -45,6 +45,30 @@
 			],
 			"SX/bridge/cc/srcz",
 			"sxs_opMemD"
+		],
+		[
+			"mem-as-shift",
+			[
+				[
+					"SX/bridge/cc/srcz1.scm",
+					"(iand ,(up (h 7) 3) (orld (orld (orld ,c)))))))",
+					"(iand ,(up (h 7) 3) (orld (orld (orrd ,c)))))))"
+				]
+			],
+			"SX/bridge/cc/srcz1",
+			"sxsz_memEx"
+		],
+		[
+			"store-as-load",
+			[
+				[
+					"SX/bridge/cc/srcz1.scm",
+					"(curry 12 `(Lsyl orr (Lsyl orr ,(ex-fak h",
+					"(curry 12 `(Lsyl orr (Lsyl orl ,(ex-fak h"
+				]
+			],
+			"SX/bridge/cc/srcz1",
+			"sxsz_stEx"
 		]
 	]
 }
