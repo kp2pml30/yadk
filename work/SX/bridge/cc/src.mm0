@@ -1,7 +1,5 @@
 import "pimage.mm0";
 import "../../cc/full/bk/src.mm0";
-theorem sxs_andH (X Y: class): $ sx_head (bool_and X Y) = sym_True <-> sx_head X = sym_True /\ sx_head Y = sym_True $;
-theorem sxs_boolHd (X: class): $ sx_isBool X -> (sx_head X = sym_True <-> X = sx_True) $;
 --| A `True` run split into the top clauses: the block count positive, blocks, code values, data, heaps
 theorem sxs_split (L D: class): $ p4c_src_cv L D = sx_True -> sx_head (nat_lt sx_Z (c_bk_nb L)) = sym_True /\
   ((sx_head (c_src_blocks__at_cv_eq (nat_range (c_bk_nb L)) L D) = sym_True /\ sx_head (c_src_bvs__at_cv_eq L) = sym_True) /\

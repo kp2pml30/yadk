@@ -1,0 +1,156 @@
+# The bridge of `c_p4_maxSum`: the sum of the heaps' most octets against R3.1.3's `p4_maxSum`, a `bk_sum` over the
+# graph of a field of the decoded heaps (`sxhs_mh`, the most octets, at each index), by induction on the heap list as
+# `cc/prefix`'s `sxc_pre0`, with the old side's first term split off the sum over a cons
+(define-library (SX bridge cc hsum)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(SX bridge nat tac)
+		(prefix (only (SX bridge cc hyp) F) SX/bridge/cc/hyp:))
+	(export F)
+	(begin
+		(define F (unit "SX/bridge/cc/hsum"))
+		(import-unit F SX/bridge/cc/hyp:F)
+		(define (proj k n) (if (= n 1) 'Lid (apply an (if (= k (- n 1)) '(r) (append (map (λ (_) 'l) (iota 0 1 (- n 1 k))) (if (= k 0) '() '(r)))))))
+		(define (curried n f) (fold (λ (p _) `(exp ,p)) (f (λ (k) (proj k n))) (iota 1 1 n)))
+		(define (up p n) (if (= n 0) p `(Lsyl ,(up p (- n 1)) anl)))
+		(define heap-all '(La1i sxt_c_HeapSized))
+		# the most octets at index I of a heap chain L, and the graph of all of them (`p4_hmaxs` at `p4_heaps D`)
+		(def F local sxhs_mh ((L I class)) class #"bk_fst (bk_snd (bk_snd (bk_at L I)))")
+		(def F local sxhs_ml ((L class) (dummy i n set)) class #"relationClass i n (n = sxhs_mh L i)")
+		(theorem F sxhs_mhEq ((L A B class)) #"A = B -> sxhs_mh L A = sxhs_mh L B" '(:steps (by cong)))
+		(theorem F sxhs_mhEqL ((L K A class)) #"L = K -> sxhs_mh L A = sxhs_mh K A" '(:steps (by cong)))
+		(theorem F sxhs_mlEq ((L K class)) #"L = K -> sxhs_ml L = sxhs_ml K" '(:steps (by cong)))
+		(theorem F sxhs_xatB ((L class) (i set) (bound c e t s set)) #"x_at (sxhs_ml L) i = sxhs_mh L i"
+			'(ax_mp (!! ax_gen c (!! relationAt t s (exp (Teqeqd (Lsyl (bi2i mSetEq) anr) (Lsyl sxhs_mhEq (Lsyl (bi2i mSetEq) anl))))))
+				(ax_mp r34t_fstS (!! xi_xatSet c e))))
+		(theorem F sxhs_xatNB ((L I class) (bound x set)) #"pNat I -> x_at (sxhs_ml L) I = sxhs_mh L I"
+			(with-dummies (c1 e1 t1 s1)
+				`(!! opsUseNat x Lid (mEqTrd (Lsyl x_atCong (Lsyl Teqcom ,(an 'r 'r)))
+					(mEqTrd (La1i sxhs_xatB) (Lsyl sxhs_mhEq ,(an 'r 'r)))))))
+		(theorem F sxhs_xatN ((L I class)) #"pNat I -> x_at (sxhs_ml L) I = sxhs_mh L I" (with-dummies (x1) 'sxhs_xatNB))
+		(theorem F sxhs_mhCzB ((I class) (bound x set)) #"sxhs_mh cz I = mz"
+			(with-dummies (z1 x1 a1 b1 z2 x2 a2 b2 z3 x3 a3 b3)
+				'(mEqTr (ax_mp (ax_mp (ax_mp (ax_mp (!! sxc_noNthCz x) (!! sxc_atNone x)) bkS_fsndCong) bkS_fsndCong) bkS_ffstCong)
+					(mEqTr (ax_mp (ax_mp sxc_sndMzB bkS_fsndCong) bkS_ffstCong) (mEqTr (ax_mp sxc_sndMzB bkS_ffstCong) sxc_fstMzB)))))
+		(theorem F sxhs_mhCz ((I class)) #"sxhs_mh cz I = mz" (with-dummies (x1) 'sxhs_mhCzB))
+		(theorem F sxhs_mhS ((A B N class))
+			#"ir_isSet A -> ir_isSet B -> pNat N -> sxhs_mh (ir_pair A B) (ms N) = sxhs_mh B N"
+			(with-dummies (x1)
+				(curried 3 (λ (h) `(Lsyl bkS_ffstCong (Lsyl bkS_fsndCong (Lsyl bkS_fsndCong ,(mp* 'sxc_atS (h 0) (h 1) (h 2)))))))))
+		(theorem F sxhs_mh0 ((A B class)) #"ir_isSet A -> ir_isSet B -> sxhs_mh (ir_pair A B) mz = bk_fst (bk_snd (bk_snd A))"
+			'(exp (Lsyl bkS_ffstCong (Lsyl bkS_fsndCong (Lsyl bkS_fsndCong (Lsyl sxc_atIs (sylc r34t_nthHead anl anr)))))))
+		# every index of L has a natural field
+		(def F local sxhs_natsP ((L class) (dummy i set)) wff #"A. i (pNat i -> pNat (sxhs_mh L i))")
+		(theorem F sxhs_natsIB ((L I class) (bound x set)) #"sxhs_natsP L -> pNat I -> pNat (sxhs_mh L I)"
+			(let ((xI (an 'r 'r)))
+				`(exp (!! opsUseNat x anr (mpbid (Lsyl bNatCong (Lsyl sxhs_mhEq ,xI))
+					(Lmpd (mpbird (Lsyl bNatCong ,xI) (Lsyl anr anl)) (Lsyl (!! eal x) (Lsyl anl anl))))))))
+		(theorem F sxhs_natsI ((L I class)) #"sxhs_natsP L -> pNat I -> pNat (sxhs_mh L I)" (with-dummies (x1) 'sxhs_natsIB))
+		# the first term off a sum over a cons
+		(def F local sxhs_splitP ((A B K class)) wff
+			#"bk_sum (sxhs_ml (ir_pair A B)) (ms K) = pAdd (sxhs_mh (ir_pair A B) mz) (bk_sum (sxhs_ml B) K)")
+		(theorem F sxhs_splitPCong ((A B X Y class)) #"X = Y -> (sxhs_splitP A B X <-> sxhs_splitP A B Y)" '(:steps (by cong)))
+		(theorem F sxhs_splitB ((A B K class) (bound x y set))
+			#"ir_isSet A -> ir_isSet B -> pNat (sxhs_mh (ir_pair A B) mz) -> sxhs_natsP B -> pNat K -> sxhs_splitP A B K"
+			(lets ((g (λ (k) `(Lsyl ,(proj k 4) (Lsyl anl anl))))
+					(ny '(Lsyl anr anl))
+					(h0 (proj 2 4))
+					(b `(mEqTrd (Lsyl bkS_sumSucc (La1i pZeroNat)) (mEqTrd (Taddeqd (La1i bkS_sumZero) (La1i (sxhs_xatN pZeroNat)))
+						(mEqTrd (Dadd01 ,h0) (mEqTrd (Lsyl Teqcom (Dadd02 ,h0)) (Taddeq2d (La1i (ax_mp bkS_sumZero Teqcom))))))))
+					(s `(exp ,(tr '(Lsyl bkS_sumSucc (Lsyl pSuccNat (Lsyl anr anl)))
+						`(Taddeqd anr (mEqTrd (Lsyl sxhs_xatN (Lsyl pSuccNat ,ny)) ,(mp* 'sxhs_mhS (g 0) (g 1) ny)))
+						`(Daddass ,(g 2) (La1i bkS_sumNat) (sylc sxhs_natsI ,(g 3) ,ny))
+						`(Taddeq2d (Lsyl Teqcom (mEqTrd (Lsyl bkS_sumSucc ,ny) (Taddeq2d (Lsyl sxhs_xatN ,ny))))))))
+					(ind `(!! interpIndD x y sxhs_splitPCong sxhs_splitPCong sxhs_splitPCong sxhs_splitPCong ,b ,s)))
+				(curried 5 (λ (h) `(sylc ,ind (iand (iand (iand ,(h 0) ,(h 1)) ,(h 2)) ,(h 3)) ,(h 4))))))
+		(theorem F sxhs_split ((A B K class))
+			#"ir_isSet A -> ir_isSet B -> pNat (sxhs_mh (ir_pair A B) mz) -> sxhs_natsP B -> pNat K -> sxhs_splitP A B K"
+			(with-dummies (x1 y1) 'sxhs_splitB))
+		# a decoded heap is a set whose most octets are the SX one's
+		(theorem F sxhs_heapDB ((X class) (bound y set))
+			#"sx_isc_Heap X -> ws_isSet (sxb_ap sxb_heapG X) /\ bk_fst (bk_snd (bk_snd (sxb_ap sxb_heapG X))) = natv (sx_arg3 X)"
+			(lets ((inv '(Lsyl anr sx_isc_HeapInv))
+					(sI `(Lsyl sxb_idxSet (Lsyl anl ,inv)))
+					(sN `(Lsyl ws_natSet (Lsyl natvNat (Lsyl anl (Lsyl anr ,inv)))))
+					(sX `(Lsyl ws_natSet (Lsyl natvNat (Lsyl anl (Lsyl anr (Lsyl anr ,inv))))))
+					(sB `(Lsyl sxc_natlS (Lsyl anr (Lsyl anr (Lsyl anr ,inv)))))
+					(sXB `(sylc ir_pairIsSet ,sX ,sB))
+					(sP `(sylc ir_pairIsSet ,sN ,sXB))
+					(sH `(sylc ir_pairIsSet ,sI ,sP))
+					(ap `(sylc (!! sxb_apFn y sxc_heapEq) sx_indSet ,sH)))
+				`(iand (sylc sxb_setEq (Lsyl Teqcom ,ap) ,sH)
+					,(tr `(Lsyl bkS_ffstCong (Lsyl bkS_fsndCong (Lsyl bkS_fsndCong ,ap))) `(Lsyl bkS_ffstCong (Lsyl bkS_fsndCong (sylc r34t_fsnd ,sI ,sP)))
+						`(Lsyl bkS_ffstCong (sylc r34t_fsnd ,sN ,sXB)) `(sylc r34t_ffst ,sX ,sB)))))
+		(theorem F sxhs_heapD ((X class))
+			#"sx_isc_Heap X -> ws_isSet (sxb_ap sxb_heapG X) /\ bk_fst (bk_snd (bk_snd (sxb_ap sxb_heapG X))) = natv (sx_arg3 X)"
+			(with-dummies (y1) 'sxhs_heapDB))
+		# the case equations of `c_p4_maxSum_heaps`
+		(theorem F sxhs_sumNil () #"c_p4_maxSum_heaps sx_nil = sx_Z"
+			'(mEqTr (ax_mp sx_nil_set c_p4_maxSum_heaps_eq) (mEqTr (ax_mp sxc_nilSized ws_ifT) (ax_mp sx_headNode ws_ifT))))
+		(theorem F sxhs_sumPair ((H L class))
+			#"ws_isSet H -> ws_isSet L -> sx_sized (sx_pair H L) -> c_p4_maxSum_heaps (sx_pair H L) = nat_add (sx_arg3 H) (c_p4_maxSum_heaps L)"
+			(curried 3 (λ (h)
+				(tr `(Lsyl c_p4_maxSum_heaps_eq (sylc sx_pair_set ,(h 0) ,(h 1)))
+					`(Lsyl ws_ifT ,(h 2))
+					'(La1i (ax_mp (mtbir (ax_mp sx_headNode Teqeq1) sym_pair_ne_nil) ws_ifF))
+					'(La1i (ax_mp (mEqTr c_p4_maxSum_heaps__rc_app (ax_mp sx_arg2Node c_p4_maxSum_heaps__rcEq))
+						(ax_mp (ax_mp sx_arg1Node sxx_arg3Eq) nat_addEq)))))))
+		# the induction on the heap list
+		(def F local sxhs_R ((L class)) wff
+			#"sx_isNat (c_p4_maxSum_heaps L) /\ natv (c_p4_maxSum_heaps L) = bk_sum (sxhs_ml (sxb_gl sxb_heapG L)) (natv (c_irl_len L))")
+		(def F local sxhs_Q ((X class)) wff #"sx_sized X /\ (sxhs_natsP (sxb_gl sxb_heapG X) /\ sxhs_R X)")
+		(theorem F sxhs_QCong ((A B class)) #"A = B -> (sxhs_Q A <-> sxhs_Q B)" '(:steps (by cong)))
+		(define len0 '(mEqTr (ax_mp (ax_mp sxa_irNilSized sxa_irlLenN) natvEq) natv_Z))
+		(theorem F sxhs_Q0B ((bound i set)) #"sxhs_Q sx_nil"
+			`(iani sxc_nilSized (iani
+				(!! ax_gen i (a1i (mpbir (ax_mp (mEqTr (ax_mp sxb_glNil sxhs_mhEqL) sxhs_mhCz) bNatCong) pZeroNat)))
+				(iani (mpbir (ax_mp sxhs_sumNil sx_indCong) sx_isNat_Z)
+					(mEqTr (ax_mp sxhs_sumNil natvEq) (mEqTr natv_Z (mEqTr (ax_mp bkS_sumZero Teqcom) (ax_mp (ax_mp ,len0 Teqcom) bkS_ucong))))))))
+		(theorem F sxhs_Q0 () #"sxhs_Q sx_nil" (with-dummies (i1) 'sxhs_Q0B))
+		(theorem F sxhs_QSB ((H L class) (bound i k set))
+			#"sx_isc_Heap H -> sx_isc_IrList sxt_c_Heap L -> sxhs_Q L -> sxhs_Q (sx_pair H L)"
+			(curried 3 (λ (h)
+				(lets ((setH `(Lsyl sx_indSet ,(h 0))) (setL `(Lsyl sx_indSet ,(h 1)))
+						(szP (mp* 'sxc_pairSized setH setL `(Lsyl sxc_heapSz ,(h 0)) `(Lsyl anl ,(h 2))))
+						(natsL `(Lsyl anl (Lsyl anr ,(h 2)))) (ih `(Lsyl anr (Lsyl anr ,(h 2))))
+						(dec `(Lsyl sxhs_heapD ,(h 0))) (setHd `(Lsyl anl ,dec))
+						(nA3 `(Lsyl anl (Lsyl anr (Lsyl anr (Lsyl anr (Lsyl sx_isc_HeapInv ,(h 0)))))))
+						(setTl `(Lsyl sxb_glSet ,(h 1)))
+						(glC (mp* 'sxb_glCons `(Lsyl sx_isc_Heap_el ,(h 0)) (h 1) setHd))
+						(hm0b (tr (mp* 'sxhs_mh0 setHd setTl) `(Lsyl anr ,dec)))
+						(hm0 (tr `(Lsyl sxhs_mhEqL ,glC) hm0b))
+						# indices: C /\ pNat i, then i = mz or i = ms k
+						(cz `(exp (mpbird (Lsyl bNatCong ,(tr '(Lsyl sxhs_mhEq anr) (up hm0 2))) (Lsyl natvNat ,(up nA3 2)))))
+						(cs (lets ((pk (quote (Lsyl sxc_finNat (Lsyl anl anl)))) (ik '(Lsyl anr anl)) (c2 (λ (p) `(Lsyl ,p (Lsyl anl anr)))))
+							`(Lcom12 (!! eex k (exp (mpbird (Lsyl bNatCong ,(tr `(Lsyl sxhs_mhEqL ,(c2 glC)) `(Lsyl sxhs_mhEq ,ik)
+									(mp* 'sxhs_mhS (c2 setHd) (c2 setTl) pk)))
+								(sylc sxhs_natsI ,(c2 natsL) ,pk)))))))
+						(nats `(!! iald i (exp (Lmpd (Lsyl r34t_natCase anr) (eord ,cz ,cs)))))
+						(c (mp* 'sxhs_sumPair setH setL szP))
+						(nl `(sylc c_irl_lenTy ,(h 1) ,heap-all))
+						(lv (tr `(Lsyl natvEq ,(mp* 'sxa_irlLenC setH setL szP)) `(Lsyl sxa_incV ,nl)))
+						(pnH `(mpbird (Lsyl bNatCong ,hm0b) (Lsyl natvNat ,nA3)))
+						(sp (mp* 'sxhs_split setHd setTl pnH natsL `(Lsyl natvNat ,nl)))
+						(r `(iand (mpbird (Lsyl sx_indCong ,c) (sylc nat_addTy ,nA3 (Lsyl anl ,ih)))
+							,(tr `(Lsyl natvEq ,c) `(sylc sxa_addV ,nA3 (Lsyl anl ,ih)) `(Taddeq2d (Lsyl anr ,ih))
+								`(sylc pAddEq ,(sym hm0b) (La1i mEqId)) (sym sp)
+								`(Lsyl bkS_ucong ,(sym lv))
+								`(Lsyl bkLc_k_bk_sum_0 (Lsyl sxhs_mlEq ,(sym glC)))))))
+					`(iand ,szP (iand ,nats ,r))))))
+		(theorem F sxhs_QS ((H L class)) #"sx_isc_Heap H -> sx_isc_IrList sxt_c_Heap L -> sxhs_Q L -> sxhs_Q (sx_pair H L)"
+			(with-dummies (i1 k1) 'sxhs_QSB))
+		(theorem F sxhs_allB ((X class) (bound a b w v set)) #"sx_isc_IrList sxt_c_Heap X -> sxhs_Q X"
+			(let ((ab '(!! sx_abI w v sxhs_QCong)) (ae '(!! sx_abE w v sxhs_QCong)))
+				`(Lsyl ,ae (!! sx_isc_IrListInd a b (ax_mp sxhs_Q0 (ax_mp sx_nil_set ,ab))
+					(exp (exp (sylc ,ab (sylc sx_pair_set (La1i ws_setSet) (Lsyl sx_indSet (Lsyl anr anl)))
+						,(mp* 'sxhs_QS '(Lsyl sx_isc_Heap_elE (Lsyl sx_elOf (Lsyl anl anl))) '(Lsyl anr anl) `(Lsyl ,ae (Lsyl sx_elOf anr))))))))))
+		(theorem F sxhs_all ((X class)) #"sx_isc_IrList sxt_c_Heap X -> sxhs_Q X" (with-dummies (a1 b1 w1 v1) 'sxhs_allB))
+		(theorem F pub sxc_p4_maxSum ((T G X class))
+			#"sx_isc_Data T X -> sx_isNat (c_p4_maxSum X) /\ natv (c_p4_maxSum X) = p4_maxSum (sxb_data G X)"
+			(lets ((hT '(Lsyl c_p4_heapsTy Lid))
+					(r `(Lsyl anr (Lsyl anr (Lsyl sxhs_all ,hT))))
+					(len (mp* 'sxc_len '(La1i sxc_hHeapsP) hT))
+					(nh (tr `(Lsyl anr ,len) '(Lsyl bkL_lenCong (Lsyl sxc_p4_heaps Lid)))))
+				`(iand (Lsyl anl ,r)
+					,(tr `(Lsyl anr ,r) `(Lsyl bkS_ucong ,nh) '(Lsyl bkLc_k_bk_sum_0 (Lsyl sxhs_mlEq (Lsyl sxc_p4_heaps Lid)))))))))

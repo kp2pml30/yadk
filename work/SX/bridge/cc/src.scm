@@ -14,17 +14,7 @@
 		(import-unit F SX/bridge/cc/pimage:F)
 		(import-unit F SX/cc/full/bk/src:F)
 		(define (s . l) (apply string-append l))
-		(define neFT '(mt Teqcom sym_True_ne_False))
 		(define hdT '(mEqTrd (Lsyl sx_headEq Lid) (La1i sx_headNode)))
-		(theorem F pub sxs_andH ((X Y class))
-			#"sx_head (bool_and X Y) = sym_True <-> sx_head X = sym_True /\ sx_head Y = sym_True"
-			`(cases (bitrd (Lsyl Teqeq1 (Lsyl sx_headEq ws_ifT)) (bicomd bian1))
-				(binthd (mtbird (Lsyl Teqeq1 (mEqTrd (Lsyl sx_headEq ws_ifF) (La1i sx_headNode))) (La1i ,neFT))
-					(ax_mp anl con3))))
-		(theorem F pub sxs_boolHd ((X class)) #"sx_isBool X -> (sx_head X = sym_True <-> X = sx_True)"
-			(lets ((hd '(mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode))))
-				`(Lmpd sx_isBoolInv (eord (exp (bithd ,hd anr))
-					(exp (binthd (mtbird (Lsyl Teqeq1 ,hd) (La1i ,neFT)) (mtbird (Lsyl Teqeq1 anr) (La1i (mt Teqcom sxa_neTF)))))))))
 		(define Ld "(sxb_gl (sxb_blkG sxb_codeG) L)")
 		(define Dd "(sxb_data (sxb_cvG sxb_codeG) D)")
 		(define (hd x) (s "sx_head " x " = sym_True"))

@@ -1,0 +1,3 @@
+import "hyp.mm0";
+--| The sum of the heaps' most octets
+theorem sxc_p4_maxSum (T G X: class): $ sx_isc_Data T X -> sx_isNat (c_p4_maxSum X) /\ natv (c_p4_maxSum X) = p4_maxSum (sxb_data G X) $;
