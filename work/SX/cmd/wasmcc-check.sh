@@ -4,8 +4,9 @@
 # fg2 give the terms of ya-elab/tests/sx/data/prem (whose annotated peaks sx-prem proves); each feature outside the
 # subset is refused with its name; every truncation of the example and every octet of it set to 0xff, 0x80 or
 # 0x00, and garbage, are refused or decoded, never a crash; the untrusted compiler on the decoded example gives the
-# pinned ELF, which exits 0. With WASMCC_E2E=1 also the whole compiler on the octet
-# example (heavy: c_r34_compile's proof, many GB and hours, see SX-pilot): the ELF is the pinned one and exits 0
+# pinned ELF, which exits 0; wasmcc.sh refuses a decoder output whose Args B K are not its own. With WASMCC_E2E=1
+# also the whole compiler on the octet example (heavy: c_r34_compile's proof, many GB and hours, see SX-pilot): the
+# ELF is the pinned one and exits 0
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 lisp=${YA_LISP:-$(command -v ya-lisp || echo "$(nix build --no-link --print-out-paths .#ya-lisp)/bin/ya-lisp")}
@@ -141,6 +142,20 @@ head -n -1 "$s/ex.in" >"$s/ex.sxv"
 chmod +x "$s/untrusted.elf"
 "$s/untrusted.elf" || fail "untrusted: the ELF exits $?"
 echo "ok: untrusted compile"
+
+# wasmcc.sh on a decoder whose Args B K line is not the command's (B 9 made 8): refused before any prover runs,
+# nothing written
+printf '#!/usr/bin/env bash\n"%s" "$@" || exit\nsed -i "$ s/ 9 5$/ 8 5/" "$3"\n' "$lisp" >"$s/tamper"
+printf '#!/usr/bin/env bash\necho "prover reached" >&2\nexit 9\n' >"$s/noprove"
+chmod +x "$s/tamper" "$s/noprove"
+code=0
+YA_LISP=$s/tamper YA_PROVE=$s/noprove bash $t/wasmcc.sh "$s/ex.wasm" "$s/tamper.elf" --args 1 --budget 9 --k 5 \
+	>"$s/tamper.log" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -qF "the decoder's Args B K line is not \"(SCons 1 SNil) 9 5\": (SCons 1 SNil) 8 5" "$s/tamper.log" ||
+	{ cat "$s/tamper.log" >&2; fail "tampered Args B K: exit $code"; }
+[[ ! -e $s/tamper.elf && ! -e $s/tamper.elf.proof ]] || fail "tampered Args B K: wrote its output"
+ls "$s" | grep -q '^tamper\.elf\.proof\.' && fail "tampered Args B K: left its scratch directory"
+echo "ok: control tampered Args B K refused"
 
 # (d) end to end
 if [[ -n ${WASMCC_E2E:-} ]]; then
