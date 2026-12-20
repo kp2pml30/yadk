@@ -86,12 +86,37 @@ fi
 [[ -s $s/out.elf ]] || error 3 "ya-prove wrote no ELF"
 thm=$(grep -m1 '^theorem sx_cmd_result: [$] c_r34_compile ' "$s/cc/joined.mm0") ||
 	error 3 "the judged theorem is not about c_r34_compile"
+# args HEAD N: the N arguments after HEAD in the statement on stdin, 1 a line, `(c)` written `c`
+args() {
+	sed -e ':a' -e 's/(\([A-Za-z0-9_.]*\))/\1/g' -e 'ta' -e 's/  */ /g' | awk -v head="$1 " -v n="$2" '{
+		i = index($0, head); if (!i) exit 1
+		i += length(head); d = 0; k = 0; a = ""
+		for (j = i; j <= length($0) && k < n; j++) {
+			c = substr($0, j, 1)
+			if (d == 0 && (c == " " || c == ")")) {
+				print a; a = ""; k++
+				if (c == ")") break
+				continue
+			}
+			if (c == "(") d++; else if (c == ")") d--
+			a = a c
+		}
+		if (k < n) exit 1
+	}'
+}
 pthm=
 if [[ -n $prem ]]; then
 	pthm=$(grep -m1 '^theorem sxp_premises: ' "$s/prem/joined.mm0") || error 3 "no sxp_premises judged"
 	for t in "${decs[@]}" "${tys[@]}"; do
 		grep -q "^theorem $t: " "$s/dec/joined.mm0" || error 3 "no $t judged"
 	done
+	# the compile theorem's M Args B K are the terms whose types and decoders were proved
+	got=$(args c_r34_compile 4 <<<"$thm") || error 3 "cannot read the arguments of sx_cmd_result"
+	typed=$(for p in "sxp_tyMod sx_isc_Module 1" "sxp_tyArgs sx_isc_Seq 2" "sxp_tyB sx_isNat 1" "sxp_tyK sx_isNat 1"; do
+		read -r t h n <<<"$p"
+		grep -m1 "^theorem $t: " "$s/dec/joined.mm0" | args "$h" "$n" | tail -n 1
+	done) || error 3 "cannot read the terms of the typing theorems"
+	[[ $got == "$typed" ]] || error 3 "sx_cmd_result is not about the M Args B K of sxp_tyMod, sxp_tyArgs, sxp_tyB, sxp_tyK"
 fi
 size=$(wc -c <"$s/out.elf")
 mv -T -- "$s" "$keep" || error 3 "cannot write $keep"
