@@ -107,6 +107,13 @@ mkdir -- "$s/tab256"
 size=$(wc -c <"$s/tab256/claim.mm0") data=$(sed -n 's/^def sxy_D: class = [$] \(.*\) [$];$/\1/p' "$s/tab256/claim.mm0" | wc -c)
 ((size < 16 * data)) || fail "bkprem tab256: claim $size B, its data $data B"
 echo "ok: bkprem tab256, claim $size B"
+# loop.yair and rec.yair: translated, their premises stated (a code parameter, a code table of continuations)
+for m in loop rec; do
+	yair "$t/$m.yair" "$s/$m.in" || fail "$m: refused"
+	mkdir -- "$s/$m"
+	"$lisp" -I work work/SX/cmd/bkprem.scm "$s/$m.in" "$s/$m" "$PWD/work" || fail "bkprem: $m"
+done
+echo "ok: bkprem loop, rec"
 # tab.yair's entry values (a code value first, sig and entry reversed) and its 2 cells, each by its kind
 yair "$t/tab.yair" "$s/tab.in" || fail "tab: refused"
 mkdir -- "$s/tab"
@@ -200,5 +207,8 @@ if [[ ${1-} == --e2e ]]; then
 	e2e hello
 	e2e load
 	e2e tab
+	# a loop with a call by continuation, and a recursion with its stack in the memory and a code table
+	e2e loop
+	e2e rec
 fi
 echo OK
