@@ -262,8 +262,10 @@ Strings
                   #false)
                (else (car def)))))
 
+      # ASCII leaves fitting 1 leaf are joined in C, the same string the bytes make
       (define (string-concatenate lst)
-         (bytes->string (foldr render-string #n lst)))
+         (or (ext "string-join-ascii" lst #f #f)
+            (bytes->string (foldr render-string #n lst))))
 
       (define (string-append . lst)
          (string-concatenate lst))

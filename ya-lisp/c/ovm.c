@@ -595,6 +595,43 @@ word bytes_join(const word *args) {
    return result;
 }
 
+/* the size of the ASCII string leaves of parts joined, else STRING_JOIN_NONE */
+#define STRING_JOIN_LEAF 4096 /* the largest leaf (owl string) makes */
+#define STRING_JOIN_NONE (STRING_JOIN_LEAF + 1)
+static word ascii_joined_size(word parts) {
+   word n = 0;
+   for (; pairp(parts); parts = G(parts, 2)) {
+      word s = G(parts, 1), len;
+      if (!allocp(s) || !rawp(V(s)) || !is_type(V(s), TSTRING) || (len = payl_len(V(s))) > STRING_JOIN_LEAF - n)
+         return STRING_JOIN_NONE;
+      for (word i = 0; i < len; i++)
+         if (((byte *)s + W)[i] >= 0x80)
+            return STRING_JOIN_NONE;
+      n += len;
+   }
+   return parts == INULL ? n : STRING_JOIN_NONE;
+}
+
+word string_join_room(const word *args) {
+   word n = ascii_joined_size(args[0]);
+   return n < STRING_JOIN_NONE ? raw_words(n) : 0;
+}
+
+/* the 1 leaf joining ASCII string leaves, as (owl string) makes it, else #false */
+word string_join(const word *args) {
+   word n = ascii_joined_size(args[0]);
+   if (n == STRING_JOIN_NONE)
+      return IFALSE;
+   word result = mkraw(cur_vm, TSTRING, n);
+   byte *dst = (byte *)result + W;
+   for (word p = args[0]; pairp(p); p = G(p, 2)) {
+      word s = G(p, 1), len = payl_len(V(s));
+      memcpy(dst, (byte *)s + W, len);
+      dst += len;
+   }
+   return result;
+}
+
 word bytes_uint_le(const word *a) {
    word x = a[0], width = immval(a[1]);
    uint64_t value = 0;
