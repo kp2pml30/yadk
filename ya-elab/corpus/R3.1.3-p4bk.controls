@@ -24,6 +24,31 @@
 			"compare-boundary",
 			"E = bk_eMovI x_rax Z)",
 			"E = bk_eMovI x_rax (ms Z))"
+		],
+		[
+			"commit-file-end",
+			"E = bk_eMovI x_rsi (p4_extent T D)",
+			"E = bk_eMovI x_rsi (p4_fileEnd T D)"
+		],
+		[
+			"commit-check-offset",
+			"(Q = Tb1 (Tb1 u4) /\\ E = bk_eJrcxz (Tb0 (Tb1 u4)))",
+			"(Q = Tb1 (Tb1 u4) /\\ E = bk_eJrcxz (Tb1 (Tb1 u4)))"
+		],
+		[
+			"commit-reserve-flags",
+			"E = bk_eMovI x_r10 x_mapCommit",
+			"E = bk_eMovI x_r10 x_mapReserve"
+		],
+		[
+			"grown-no-zero-tail",
+			"(paLT i (x_len M) -> x_at M2 i = x_at M i) /\\ (~ paLT i (x_len M) -> x_at M2 i = mz))",
+			"(paLT i (x_len M) -> x_at M2 i = x_at M i))"
+		],
+		[
+			"step-no-mmap",
+			"((m2 = m /\\ E. b E. z E. d E. e (x_emitStep m p r p2 r2 b z d e /\\ zOp e t2 t)) \\/\n      (t2 = t /\\ x_mmapStep m p r p2 r2 m2))",
+			"(m2 = m /\\ E. b E. z E. d E. e (x_emitStep m p r p2 r2 b z d e /\\ zOp e t2 t))"
 		]
 	],
 	"source": [

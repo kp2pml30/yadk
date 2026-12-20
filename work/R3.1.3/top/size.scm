@@ -109,9 +109,12 @@
 					(iand (La1i (iani ,(bkM-nat 32768) (pSuccNat pTheNat))) (!! iald m @ exp @ tm_capEq (Lsyl p4cL_gszAt (word_belowNat anr)) bkS_sumNat tm_groupLe))
 					,n64 (mpbird (sylc ordSucc (La1i pTheNat) (La1i ,n64)) (Lsyl anl anlr)) ,(bkM-mul 64 32768)))))
 		(def F local tm_smalls ((L class) (dummy j set)) wff #"A. j (word_below (bk_nb L) j -> tm_small L j)")
-		(theorem F tm_totalCap ((L D class)) #"p4c_src L D -> tm_smalls L -> ws_le (p4c_total L) (pMul (bk_nb L) u200000)"
-			(with-dummies () `(exp @ Lsyl tm_sumLe @ iand (La1i (iani ,(bkM-nat 2097152) bkL_lenNat)) (!! iald j @ exp @ tm_capEq (Lsyl p4cL_bszAt (word_belowNat anr)) bkS_sumNat
-				(Lsyl tm_blockLe (iand (iand anll (Lmpd anr (Lsyl (!! eal j) anlr))) anr))))))
-		# A supported block list with fewer than 64 nodes in every group and spine has at most `2^21` slots in a block
-		(theorem F pub tm_totalLe ((L D class) (bound j set)) #"p4c_src L D -> A. j (word_below (bk_nb L) j -> tm_small L j) -> ws_le (p4c_total L) (pMul (bk_nb L) u200000)"
+		(theorem F tm_totalCap ((L D class)) #"p4c_src L D -> tm_smalls L -> ws_le (p4c_total L) (pAdd p4_k0 (pMul (bk_nb L) u200000))"
+			(let ((k0 `(La1i ,(bkM-nat 21))))
+				(with-dummies () `(exp @ tm_addLe ,k0 (La1i bkS_sumNat) ,k0 (La1i (ax_mp ,(bkM-nat 2097152) (ax_mp bkL_lenNat pMulNat))) (fgl_leId ,k0)
+					(Lsyl tm_sumLe @ iand (La1i (iani ,(bkM-nat 2097152) bkL_lenNat)) (!! iald j @ exp @ tm_capEq (Lsyl p4cL_bszAt (word_belowNat anr)) bkS_sumNat
+						(Lsyl tm_blockLe (iand (iand anll (Lmpd anr (Lsyl (!! eal j) anlr))) anr))))))))
+		# A supported block list with fewer than 64 nodes in every group and spine has at most `2^21` slots in a block, after
+		# the startup's
+		(theorem F pub tm_totalLe ((L D class) (bound j set)) #"p4c_src L D -> A. j (word_below (bk_nb L) j -> tm_small L j) -> ws_le (p4c_total L) (pAdd p4_k0 (pMul (bk_nb L) u200000))"
 			'tm_totalCap)))

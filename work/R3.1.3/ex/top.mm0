@@ -18,7 +18,8 @@ theorem ex_returns (p r tr bit: set): $ a64_start ex_image p -> x_state ex_image
   zEmpty tr /\ bit = mz $;
 theorem ex_input: $ r34b_input ex_mod ws_xArgs fgxm_nine (Tb1 u2) $;
 theorem ex_cap: $ r34b_cap ex_mod fgxm_nine (Tb1 u2) $;
---| Every run of its image from a loaded start is silent and makes the Linux `exit` call with status 0
+--| Every run of its image from a loaded start is silent and, unless it faults at startup, makes the Linux `exit` call
+--| with status 0
 theorem ex_must (p r bit: set): $ a64_start ex_image p -> x_state ex_image p r -> bit = mz ->
   r34b_must ex_image p r bit $;
 --| Some silent run of its image exits 0
