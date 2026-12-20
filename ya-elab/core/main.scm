@@ -360,6 +360,11 @@
 			(let ((parts (split-char (symbol->string u) #\/)))
 				(string->symbol (if (null? (cdr parts)) (symbol->string u) (car parts)))))
 
+		# a theorem's name without its trailing digits, as generated helpers are numbered
+		(define (stem name)
+			(let loop ((cs (reverse (string->list (symbol->string name)))))
+				(if (and (pair? cs) (pair? (cdr cs)) (char<=? #\0 (car cs)) (char<=? (car cs) #\9)) (loop (cdr cs)) (string->symbol (list->string (reverse cs))))))
+
 		# --profile: where the time of the run went, in ms
 		(define (print-profile sys run prof t1 t2 t3)
 			(lets ((kinds (caddr prof)) (units (cadddr prof)) (thms (list-ref prof 4))
@@ -373,11 +378,6 @@
 				(lets ((stems (ff-fold (λ (ff k t) (let* ((s (stem k)) (c (get ff s '(0 . 0)))) (put ff s (cons (+ 1 (car c)) (+ t (cdr c)))))) empty thms))
 						(times (ff-map (λ (s c) (cdr c)) stems)))
 					(for-each (λ (x) (say sys "profile: stem " (car x) " " (car (get stems (car x) #f)) " theorems " (ms (cdr x)) " ms")) (largest times 15)))))
-
-		# a theorem's name without its trailing digits, as generated helpers are numbered
-		(define (stem name)
-			(let loop ((cs (reverse (string->list (symbol->string name)))))
-				(if (and (pair? cs) (pair? (cdr cs)) (char<=? #\0 (car cs)) (char<=? (car cs) #\9)) (loop (cdr cs)) (string->symbol (list->string (reverse cs))))))
 
 		# elaborate per run; → exit status
 		(define (check-file sys f run)
