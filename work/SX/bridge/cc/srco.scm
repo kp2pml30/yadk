@@ -23,7 +23,6 @@
 			" = ir_fShl32) /\\ " t " = ir_tWord ir_w64) \\/ E. h (" f " = ir_fMem h /\\ " t " = ir_tMem ir_w64))"))
 		(theorem F sxs_DrCg ((A B T class) (bound l v s h e set)) (s "A = B -> (" (Dres "A" "T") " <-> " (Dres "B" "T") ")") '(:steps (by cong)))
 		(theorem F sxs_DxCg ((A B T class) (bound h set)) (s "A = B -> (" (Dext "A" "T") " <-> " (Dext "B" "T") ")") '(:steps (by cong)))
-		(theorem F sxs_rtyCg1 ((A B C class)) "A = B -> (bk_resTy A C <-> bk_resTy B C)" '(:steps (by cong)))
 		(theorem F sxs_rtyCg2 ((A B C class)) "A = B -> (bk_resTy C A <-> bk_resTy C B)" '(:steps (by cong)))
 		(theorem F sxs_xtyCg1 ((A B C class)) "A = B -> (p4c_extraTy A C <-> p4c_extraTy B C)" '(:steps (by cong)))
 		(theorem F sxs_xtyCg2 ((A B C class)) "A = B -> (p4c_extraTy C A <-> p4c_extraTy C B)" '(:steps (by cong)))
