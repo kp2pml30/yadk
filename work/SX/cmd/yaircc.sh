@@ -91,6 +91,8 @@ if [[ -n $prem ]]; then
 fi
 bk=0
 "$prove" sx work/SX/cmd/bk.scm "$s/term.in" "$s/out.elf" --keep "$s/bk" >"$s/bk.log" 2>&1 || bk=$?
+# without the backend's theorem the other 2 jobs are moot: the EXIT trap ends them
+((bk == 0)) || { tail -n 30 "$s/bk.log" >&2; err "ya-prove sx refused the backend run" 3; }
 sst=0
 if [[ -n $spid ]]; then
 	wait "$spid" || sst=$?
@@ -107,11 +109,10 @@ if [[ -n $pid ]]; then
 	[[ ! -e $s/prem/unproved ]] || ((++outcomes))
 	((pst == 0 && outcomes == 1)) || pok=
 fi
-# the backend's failure first, then the source check's and the premises', each with its own log
-((bk == 0)) || { tail -n 30 "$s/bk.log" >&2; echo "$me: error: ya-prove sx refused the backend run" >&2; }
+# the source check's failure, then the premises', each with its own log
 ((sst == 0)) || { tail -n 30 "$s/src.log" >&2; echo "$me: error: ya-prove sx refused the source check" >&2; }
 [[ -n $pok ]] || { cat "$s/prem/out" "$s/prem/err" >&2; echo "$me: error: the premises step failed (exit $pst)" >&2; }
-((bk == 0 && sst == 0)) && [[ -n $pok ]] || exit 3
+((sst == 0)) && [[ -n $pok ]] || exit 3
 theorem=$(grep '^theorem sx_cmd_result: ' "$s/bk/joined.mm0") || err "no sx_cmd_result in the judged .mm0" 3
 [[ $theorem == "theorem sx_cmd_result: \$ p4c_compile_cv "* ]] || err "the theorem is not about p4c_compile_cv" 3
 # the source check's theorem, at the backend theorem's blocks and data: True or False
