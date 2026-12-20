@@ -12,7 +12,8 @@
 		(prefix (only (SX bridge cc enc) F) SX/bridge/cc/enc:)
 		(prefix (only (SX bridge cc cv) F) SX/bridge/cc/cv:)
 		(prefix (only (SX bridge cc hyp) F) SX/bridge/cc/hyp:)
-		(prefix (only (SX bridge cc jcode) F) SX/bridge/cc/jcode:))
+		(prefix (only (SX bridge cc jcode) F) SX/bridge/cc/jcode:)
+		(prefix (only (R3.1.3 bk bkLcong) F) R3.1.3/bk/bkLcong:))
 	(export F str bsz-s pf pt L0 D0)
 	(begin
 		(define F (unit "SX/bridge/cc/encv"))
@@ -20,6 +21,7 @@
 		(import-unit F SX/bridge/cc/cv:F)
 		(import-unit F SX/bridge/cc/hyp:F)
 		(import-unit F SX/bridge/cc/jcode:F)
+		(import-unit F R3.1.3/bk/bkLcong:F)
 		(define (c . xs) (λ (env) (apply sxn-case (append (cons env xs) (list '() #t)))))
 		(generate F
 			(λ (env m)
@@ -128,8 +130,7 @@
 					(bh `(exp (iand (iand ,(ctr (fl 'sym_wordV_ne_handleV)) ,(ctr (fl 'sym_codeV_ne_handleV))) ,own))))
 				`(Lmpd (Lsyl sx_isc_ValInv Lid) (eord (eord ,bw ,bc) ,bh))))
 		(define tab (bkLc-lemma bkLc-tab 'p4c_ca mm1-undef 'sxbj_caCg))
-		(theorem F sxbv_cvCg ((L X Y class)) #"X = Y -> p4c_cv L X = p4c_cv L Y"
-			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong tab 'p4c_cv 1))))
+		(theorem F sxbv_cvCg ((L X Y class)) #"X = Y -> p4c_cv L X = p4c_cv L Y" 'p4cLc_k_cv_1)
 		(theorem F sxbv_taCg ((L D X Y class)) #"X = Y -> p4c_ta L D X = p4c_ta L D Y" '(Lsyl sxbj_caCg (Lsyl Taddeq2 Tmuleq1)))
 		(theorem F sxbv_haCg ((L D X Y class)) #"X = Y -> p4c_ha L D X = p4c_ha L D Y"
 			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12) (bkLc-cong tab 'p4c_ha 2))))

@@ -3,7 +3,7 @@
 (define-library (SX cc top data)
 	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl)
 		(SX cc fe front))
-	(export sx-top-data seq-list list-irl fg-word r34-tab r34-p0 r34-arg r34-row r34-tabs r34-mem r34-data)
+	(export sx-top-data seq-list list-irl fg-word r34-tab r34-p0 r34-arg r34-row r34-tabs r34-mem r34-hmax r34-data)
 	(begin
 		(define-sx sx-top-data (sx-fe-front)
 			(define-fn (seq-list (s (Seq t))) (List t) (match s ('SNil 'Nil) (('SCons x r) `(Cons ,x ,(seq-list r)))))
@@ -37,8 +37,9 @@
 												(pair ,(r34-row (fe-hC1) c 0 e e k)
 													(pair ,(r34-row (fe-hC2) c 0 e e k)
 														(pair ,(r34-row (fe-hBT) w 1 `(wordV ,b) z k) nil))))))))))))
-			# DESC graph: `graph (r34-mem M) = r34_mem M`, octet `i` is `fe_hval M i` below `fe_hz M`
-			(define-fn (r34-mem (m Module)) (List Nat)
-				(if (fits m) (list-take-pad (seq-list (mod-data m)) (fe-hz m) 0) (list-rep (fe-hz m) 0)))
+			# the data if it fits, else none: `to_bytes (r34-mem M) = r34_mem M`
+			(define-fn (r34-mem (m Module)) (List Nat) (if (fits m) (seq-list (mod-data m)) 'Nil))
+			# `u100000000`, 65536 pages
+			(define-fn (r34-hmax) Nat 4294967296)
 			(define-fn (r34-data (m Module) (args (Seq Nat)) (b Nat) (k Nat)) (Data CodeVal)
-				`(data ,(r34-tabs m args b k) (pair (heap ,(fe-hM) ,(fe-hz m) ,(r34-mem m)) nil))))))
+				`(data ,(r34-tabs m args b k) (pair (heap ,(fe-hM) ,(fe-hz m) ,(r34-hmax) ,(r34-mem m)) nil))))))

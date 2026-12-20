@@ -5,6 +5,7 @@ import "../bridge/cc/rdata.mm0";
 import "../bridge/cc/pcong.mm0";
 import "../bridge/cc/pej3.mm0";
 import "../bridge/cc/bun.mm0";
+import "../bridge/cc/stn.mm0";
 import "../cc/full/top/compile.mm0";
 --| The decoder of the compiler's results as a graph
 def sxtop_outG (.x: set): class = $ sxb_fn x (sxc_out x) $;

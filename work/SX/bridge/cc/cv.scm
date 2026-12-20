@@ -24,6 +24,6 @@
 			(curried 4 (λ (h)
 				(lets ((nb `(sylc c_bk_blk__at_cv_eqTy ,(h 0) ,(h 1)))
 						(bs (mp* '(!! sxa_p4cBs k) nb (h 2) (h 3) (mp* '(!! sxf_blkLt j) (h 0) (h 1))))
-						(ad `(Lsyl sxc_bk_addr ,(mp* 'sxa_bsTy (h 2) nb)))
+						(ad `(Lsyl sxc_bk_addr ,(mp* 'sxa_p4cBsTy (h 2) nb)))
 						(blk (mp* '(!! sxf_bk_blk j) (h 0) (h 1))))
 					(tr `(Lsyl anr ,ad) `(Lsyl sxr_addrEq ,(tr bs `(Lsyl sxr_bsEq ,blk))))))))))

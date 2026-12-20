@@ -134,7 +134,7 @@ dec "$s/leb.wasm" "$s/leb.in" 9 5 2>"$s/leb.log" || code=$?
 echo "ok: garbage"
 
 # the untrusted compiler (work/SX/cc/top/main.scm) on the decoded example: the pinned ELF, which returns
-want=9d2f7c9f4f0e62933f2e67e5560cb8a7c66b306cf85e14394275ab6e0646228a
+want=8eb90be2a8908010fec407f906db89a8fed7b3e988a344806778fd88b53a8d13
 elab=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
 head -n -1 "$s/ex.in" >"$s/ex.sxv"
 "$elab" -I work work/SX/cc/top/main.scm "$s/ex.sxv" "$s/untrusted.elf" 9 5 1 || fail "untrusted compile"

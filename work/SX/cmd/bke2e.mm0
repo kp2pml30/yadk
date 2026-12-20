@@ -2,6 +2,7 @@ import "../bridge/cc/pimage.mm0";
 import "../bridge/cc/bun.mm0";
 import "../bridge/cc/pej3.mm0";
 import "../bridge/cc/srcs.mm0";
+import "../bridge/cc/stn.mm0";
 import "../cc/full/bk/cv.mm0";
 import "../../R3.1.3/bk/main.mm0";
 --| sxc_bk_e2e's hT without tables
@@ -101,18 +102,20 @@ def sxc_bkOI (Di C N: class) {.s: set}: wff = $ A. s (sx_isNat s -> s = N ->
   c_irl_len (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)) = C /\ sxc_bkCB Di s C) $;
 theorem sxc_bkOB0 (Di C: class): $ sxc_bkOB Di C sx_Z $;
 theorem sxc_bkOS (Di C N M: class): $ sx_isNat N -> nat_inc N = M -> sxc_bkOB Di C N -> sxc_bkOI Di C N -> sxc_bkOB Di C M $;
---| The same for the heaps below N, each of its declared length (H); hH from their count
+--| The same for the heaps below N, each of no more octets than its length (H); hH from their count, at most 1
 def sxc_bkHB (Di N: class) {.k: set}: wff = $ A. k (sx_isNat k -> paLT (natv k) (natv N) ->
-  natv (list_len (c_p4_hbytes Di k)) = natv (c_p4_hlen Di k)) $;
+  nat_le (list_len (c_p4_hbytes Di k)) (c_p4_hlen Di k) = sx_True) $;
 def sxc_bkHI (Di N: class) {.k: set}: wff = $ A. k (sx_isNat k -> k = N ->
-  natv (list_len (c_p4_hbytes Di k)) = natv (c_p4_hlen Di k)) $;
+  nat_le (list_len (c_p4_hbytes Di k)) (c_p4_hlen Di k) = sx_True) $;
 theorem sxc_bkHIi (Di N: class) {k: set}: $ A. k (sx_isNat k -> k = N ->
-  natv (list_len (c_p4_hbytes Di k)) = natv (c_p4_hlen Di k)) -> sxc_bkHI Di N $;
+  nat_le (list_len (c_p4_hbytes Di k)) (c_p4_hlen Di k) = sx_True) -> sxc_bkHI Di N $;
 theorem sxc_bkHB0 (Di: class): $ sxc_bkHB Di sx_Z $;
 theorem sxc_bkHS (Di N M: class): $ sx_isNat N -> nat_inc N = M -> sxc_bkHB Di N -> sxc_bkHI Di N -> sxc_bkHB Di M $;
-theorem sxc_bkHk2 (X K N: class): $ K = N -> natv (list_len (c_p4_hbytes X K)) = natv (list_len (c_p4_hbytes X N)) $;
-theorem sxc_bkHl2 (X K N: class): $ K = N -> natv (c_p4_hlen X K) = natv (c_p4_hlen X N) $;
-theorem sxc_bkHn (Di N: class) {k: set}: $ c_p4_nh Di = N -> sxc_bkHB Di N -> sxpb_hOk Di $;
+theorem sxc_bkHc (X K N: class): $ K = N ->
+  nat_le (list_len (c_p4_hbytes X K)) (c_p4_hlen X K) = nat_le (list_len (c_p4_hbytes X N)) (c_p4_hlen X N) $;
+theorem sxc_bkHu0: $ paLT (natv sx_Z) u2 $;
+theorem sxc_bkHu1: $ paLT (natv (sx_B1 sx_Z)) u2 $;
+theorem sxc_bkHn (Di N: class) {k: set}: $ sx_isc_Data sxt_c_CodeVal Di -> c_p4_nh Di = N -> paLT (natv N) u2 -> sxc_bkHB Di N -> sxpb_hOk Di $;
 --| hJ from block 0's K parameters and K entry values, each of its parameter's kind
 theorem sxc_bkJn (Li Di K: class) {j: set}: $ c_bk_k Li sx_Z = K -> c_irl_len (c_bk_dp (c_p4_old Di)) = K -> sxc_bkJB Li Di K ->
   A. j (sx_isNat j -> paLT (natv j) (natv (c_bk_k Li sx_Z)) -> paLT (natv j) (natv (c_irl_len (c_bk_dp (c_p4_old Di)))) /\

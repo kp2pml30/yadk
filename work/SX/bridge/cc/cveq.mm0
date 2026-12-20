@@ -18,7 +18,7 @@ theorem sxc_cvEqG (L D Lo Do: class) {k a c: set}:
 --| Premise 10 of `sxtop_final` at `Lb := sxc_lbG`, `Bf := sxc_bfG`, `Dd := sxc_ddG`: the slots and the data cells are
 --| left
 theorem sxc_cvEq (M A B N V: class) {k a c: set}:
-  $ sx_isc_Module M -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat N -> sx_isc_State V ->
+  $ sx_isc_Module M -> ws_valid (sxb_mod M) -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat N -> sx_isc_State V ->
     A. k (word_below (p4c_total (sxb_gl (sxb_blkG sxb_codeG) (sx_pair (c_r34_entry M) (sxb_ap sxc_bfG V)))) k ->
       x_at (p4c_E (sxb_gl (sxb_blkG sxb_codeG) (sx_pair (c_r34_entry M) (sxb_ap sxc_bfG V)))
         (sxb_data (sxb_cvG sxb_codeG) (c_r34_data M A B N))) k =

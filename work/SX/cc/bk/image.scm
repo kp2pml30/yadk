@@ -7,7 +7,7 @@
 		(SX cc bk emit) (SX cc bk layout))
 	(export sx-cc-bk-image
 		c-bk-ltCode c-p4c-mcode c-p4c-jcode c-p4c-jcode-in c-p4c-jcode-out c-p4c-ureg c-p4c-uop c-p4c-ucode c-p4c-gcode
-		c-p4c-direct c-p4c-ins c-p4c-node-slots c-p4c-group c-p4c-E-spine c-p4c-E-blocks c-p4c-E c-p4c-enc
+		c-p4c-direct c-p4c-ins c-p4c-node-slots c-p4c-group c-p4c-E-spine c-p4c-E-blocks c-p4-eUd2 c-p4-st c-p4c-E c-p4c-enc
 		c-p4c-frame c-p4c-cells c-p4c-tabs c-p4c-DV c-bk-slot c-xg-pre c-xg-dpre c-p4-blob c-p4-oldBody c-p4-body
 		c-bk-patch c-p4-image c-p4c-image c-p4c-ok c-p4c-compile)
 	(begin
@@ -159,10 +159,21 @@
 								(let ((k (irl-len s)))
 									(list-append (c-p4c-E-spine eqv l d tot j 0 k (list-rep k 'None) (c-bk-spine t))
 										(c-p4c-E-blocks eqv l d tot (nat-inc j) r))))))))
-			# DESC index graph with 4 nested `E.` (block, group, node, phase), in their order:
-			# `p4c_E (to L) (to D) = graph (c_p4c_E L D)`, slot `p4c_idx L j m t q` the q-th of node (j, m, t)
+			(define-fn (c-p4-eUd2) (List Nat) (c-bk-e2 (c-x-escape) (c-x-ud2b)))
+			# DESC slot graph, Q = 0 .. 20: `nth Q (c_p4_st T D) = E <-> p4_st T D Q E`
+			(define-fn (c-p4-st (t Nat) (d (Data c))) (List (List Nat))
+				`(Cons ,(c-bk-eMovI (c-x-rax) (c-x-mmapNr)) (Cons ,(c-bk-eMovI (c-x-rdi) (c-p4-ma t d))
+					(Cons ,(c-bk-eMovI (c-x-rsi) (c-p4-rend t d)) (Cons ,(c-bk-eMovI (c-x-rdx) 0)
+					(Cons ,(c-bk-eMovI (c-x-r10) (c-x-mapReserve)) (Cons ,(c-bk-eMovI (c-x-r9) 0) (Cons ,(c-bk-eSys)
+					(Cons ,(c-bk-eMovI (c-x-rcx) (c-p4-ma t d)) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 18)
+					(Cons ,(c-p4-eUd2) (Cons ,(c-bk-eMovI (c-x-rax) (c-x-mmapNr)) (Cons ,(c-bk-eMovI (c-x-rsi) (c-p4-extent t d))
+					(Cons ,(c-bk-eMovI (c-x-rdx) (c-x-protRW)) (Cons ,(c-bk-eMovI (c-x-r10) (c-x-mapCommit)) (Cons ,(c-bk-eSys)
+					(Cons ,(c-bk-eMovI (c-x-r11) 0) (Cons ,(c-bk-eMovI (c-x-rcx) (c-p4-ma t d)) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx))
+					(Cons ,(c-bk-eJrcxz 18) (Cons ,(c-p4-eUd2) Nil))))))))))))))))))))))
+			# DESC index graph: the startup's `p4_k0` slots, then 4 nested `E.` (block, group, node, phase), in their
+			# order: `p4c_E (to L) (to D) = graph (c_p4c_E L D)`, slot `p4c_idx L j m t q` the q-th of node (j, m, t)
 			(define-fn (c-p4c-E (eqv (-> c c Bool)) (l (IrList (Block c))) (d (Data c))) (List (List Nat))
-				(c-p4c-E-blocks eqv l d (c-p4c-total l) 0 l))
+				(list-append (c-p4-st (c-p4c-total l) d) (c-p4c-E-blocks eqv l d (c-p4c-total l) 0 l)))
 			(define-fn (c-p4c-enc (eqv (-> c c Bool)) (l (IrList (Block c))) (d (Data c)) (tot Nat) (y Ty) (x (Val c))) Nat
 				(match y
 					(('tCode _) (match x (('codeV v) (c-p4c-cv eqv l v)) (_ 0)))
@@ -217,8 +228,9 @@
 					(('pair h rest)
 						(match r
 							('Z 'Nil)
-							(_ (match h (('heap _ n b) (list-append (list-take-pad b n 0) (c-p4-blob-heaps rest (nat-pred r))))))))))
-			# DESC index graph with `E. k j`: `to_bytes (c_p4_blob D R) = p4_blob (to D) (natv R)`
+							(_ (match h (('heap _ _ _ b) (list-append b (c-p4-blob-heaps rest (nat-pred r))))))))))
+			# DESC index graph with `E. k j`: `to_bytes (c_p4_blob D R) = p4_blob (to D) (natv R)` where every heap
+			# keeps at most its length of octets, all of them but the last exactly that
 			(define-fn (c-p4-blob (d (Data c)) (r Nat)) (List Nat) (c-p4-blob-heaps (c-p4-heaps d) r))
 			(define-fn (c-p4-oldBody (e (List (List Nat))) (t Nat) (v (List Nat)) (d (Data c))) (List Nat)
 				(list-append (c-xg-pre e t) (c-xg-dpre v (c-bk-ncells (c-p4-old d)))))
@@ -237,7 +249,7 @@
 				(c-p4-image (c-p4c-E eqv l d) (c-p4c-total l) (c-p4c-DV eqv l d) d))
 			# the decidable part of `p4c_ok`; `p4c_src` is the bridge's hypothesis
 			(define-fn (c-p4c-ok (l (IrList (Block c))) (d (Data c))) Bool
-				(nat-lt (c-x-addr (c-p4-extent (c-p4c-total l) d)) #x80000000))
+				(bool-and (nat-lt (c-x-addr (c-p4-extent (c-p4c-total l) d)) #x80000000) (c-p4-resOk (c-p4c-total l) d)))
 			# `p4c_src (to L) (to D) -> to_Out (c_p4c_compile L D) = p4c_compile (to L) (to D)`
 			(define-fn (c-p4c-compile (eqv (-> c c Bool)) (l (IrList (Block c))) (d (Data c))) Out
 				(if (c-p4c-ok l d) `(ok ,(c-p4c-image eqv l d)) 'err)))))

@@ -48,10 +48,12 @@ theorem sxbt_grpLen (X1 X2 X3 X4 X5 A B W: class): $ sx_isc_IrList (sxt_c_Block 
 theorem sxbt_spnLen (X1 X2 X3 X4 A B C W: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
   sx_isNat X3 -> sx_isNat X4 -> sx_isList (sxt_c_Term sxt_c_CodeVal) W -> sx_isNat A -> sx_isNat B -> sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal)) C ->
   natv (list_len (c_p4c_E_spine__at_cv_eq X1 X2 X3 X4 A B C W)) = natv (c_p4c_gs_spine W) $;
---| The blocks loop's length is its blocks' sizes from any block index; the slot list's is the total
+--| The blocks loop's length is its blocks' sizes from any block index; the startup's has `p4_k0` slots; the slot
+--| list's is the total
 theorem sxbt_blkLen (X1 X2 X3 A W: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 -> sx_isNat X3 ->
   sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) W -> sx_isNat A ->
   natv (list_len (c_p4c_E_blocks__at_cv_eq X1 X2 X3 A W)) = natv (c_p4c_bs_blocks W (c_irl_len W)) $;
+theorem sxbt_stLen (T D: class): $ sx_isNat T -> sx_isc_Data sxt_c_CodeVal D -> natv (list_len (c_p4_st T D)) = p4_k0 $;
 theorem sxbt_ELenV (X1 X2: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
   natv (list_len (c_p4c_E__at_cv_eq X1 X2)) = natv (c_p4c_total X1) $;
 --| The same against the old total, given `sxa_p4cTotal`'s block count and block sizes

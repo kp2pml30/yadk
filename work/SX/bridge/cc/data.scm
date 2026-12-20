@@ -56,11 +56,13 @@
 		(def F sxb_tab ((G X class)) class #"ir_pair (sxb_idx (sx_arg1 X)) (ir_pair (sxb_ty (sx_arg2 X)) (sxb_vl G (sx_arg3 X)))")
 		(def F sxb_tabG ((G class) (dummy x set)) class #"sxb_fn x (sxb_tab G x)")
 		(def F sxb_old ((G X class)) class #"ir_pair (natv (sx_arg1 X)) (ir_pair (sxb_vl G (sx_arg2 X)) (sxb_gl (sxb_tabG G) (sx_arg3 X)))")
-		(def F sxb_heap ((X class)) class #"ir_pair (sxb_idx (sx_arg1 X)) (ir_pair (natv (sx_arg2 X)) (sxb_ix (sxb_natl (sx_arg3 X))))")
+		(def F sxb_heap ((X class)) class
+			#"ir_pair (sxb_idx (sx_arg1 X)) (ir_pair (natv (sx_arg2 X)) (ir_pair (natv (sx_arg3 X)) (sxb_ix (sxb_natl (sx_arg4 X)))))")
 		(def F sxb_heapG ((dummy x set)) class #"sxb_fn x (sxb_heap x)")
 		(def F sxb_data ((G X class)) class #"ir_pair (sxb_old G (sx_arg1 X)) (sxb_gl sxb_heapG (sx_arg2 X))")
 		(define a2 (sxc-arg 2 refl))
 		(define a3 (sxc-arg 3 refl))
+		(define a4 (sxc-arg 4 refl))
 		(theorem F pub sxb_tabTab ((G I E C class)) #"sxb_tab G (sx_tab I E C) = ir_pair (sxb_idx I) (ir_pair (sxb_ty E) (sxb_vl G C))"
 			`(ax_mp ir_czIsSet ,(p `(Lsyl sxb_spEq ,a1) (p `(Lsyl sxb_trEq ,a2) `(Lsyl sxb_spEq ,a3)))))
 		(theorem F pub sxb_oldOld ((G K P B class))
@@ -69,8 +71,9 @@
 		(theorem F sxb_oldCg ((G X Y class)) #"X = Y -> sxb_old G X = sxb_old G Y"
 			(p `(Lsyl natvEq ,(aq 1 'Lid)) (p `(Lsyl sxb_spEq ,(aq 2 'Lid)) `(Lsyl sxb_spEq ,(aq 3 'Lid)))))
 		(theorem F sxb_ixCg ((L M class)) #"L = M -> sxb_ix L = sxb_ix M" '(!! wrCode_relCong i b (Lsyl sxb_nthEq Lid)))
-		(theorem F pub sxb_heapHeap ((H N B class)) #"sxb_heap (sx_heap H N B) = ir_pair (sxb_idx H) (ir_pair (natv N) (sxb_ix (sxb_natl B)))"
-			`(ax_mp ir_czIsSet ,(p `(Lsyl sxb_spEq ,a1) (p `(Lsyl natvEq ,a2) `(Lsyl sxb_ixCg (Lsyl sxb_spEq ,a3))))))
+		(theorem F pub sxb_heapHeap ((H N X B class))
+			#"sxb_heap (sx_heap H N X B) = ir_pair (sxb_idx H) (ir_pair (natv N) (ir_pair (natv X) (sxb_ix (sxb_natl B))))"
+			`(ax_mp ir_czIsSet ,(p `(Lsyl sxb_spEq ,a1) (p `(Lsyl natvEq ,a2) (p `(Lsyl natvEq ,a3) `(Lsyl sxb_ixCg (Lsyl sxb_spEq ,a4)))))))
 		(theorem F pub sxb_dataData ((G O H class)) #"sxb_data G (sx_data O H) = ir_pair (sxb_old G O) (sxb_gl sxb_heapG H)"
 			`(ax_mp ir_czIsSet ,(p `(Lsyl sxb_oldCg ,a1) `(Lsyl sxb_spEq ,a2))))
 		# the arguments' typings of a typed node, by the type's induction: `ind` the induction, `set` the sethood of the

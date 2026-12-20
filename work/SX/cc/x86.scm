@@ -4,7 +4,8 @@
 (define-library (SX cc x86)
 	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base))
 	(export sx-cc-x86
-		c-x-movRax c-x-syscall c-x-rexW c-x-escape c-x-lenMov c-x-rax c-x-rcx c-x-rdx c-x-rdi c-x-exitNr c-x-elfF
+		c-x-movRax c-x-syscall c-x-rexW c-x-escape c-x-lenMov c-x-rax c-x-rcx c-x-rdx c-x-rsi c-x-rdi c-x-exitNr c-x-r9 c-x-r10
+		c-x-r11 c-x-mmapNr c-x-protRW c-x-mapReserve c-x-mapCommit c-x-ud2b c-x-pageUp c-x-elfF
 		c-x-elf78 c-x-addr c-x-digit c-a64-modrm c-a64-rex c-a64-pow2)
 	(begin
 		(define-sx sx-cc-x86 (sx-cc-base)
@@ -26,10 +27,30 @@
 			(define-fn (c-x-rcx) Nat 1)
 			# `u2`
 			(define-fn (c-x-rdx) Nat 2)
+			# `Tb0 (Tb1 u1)`
+			(define-fn (c-x-rsi) Nat 6)
 			# `Tb1 (Tb1 u1)`
 			(define-fn (c-x-rdi) Nat 7)
 			# `Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))`
 			(define-fn (c-x-exitNr) Nat 60)
+			# `Tb1 u4`
+			(define-fn (c-x-r9) Nat 9)
+			# `Tb0 (Tb1 (Tb0 u1))`
+			(define-fn (c-x-r10) Nat 10)
+			# `Tb1 (Tb1 u2)`
+			(define-fn (c-x-r11) Nat 11)
+			# `Tb1 u4`
+			(define-fn (c-x-mmapNr) Nat 9)
+			# `Tb1 u1`
+			(define-fn (c-x-protRW) Nat 3)
+			# `pAdd u100000 (pAdd u4000 (pAdd u20 u2))`
+			(define-fn (c-x-mapReserve) Nat #x104022)
+			# `pAdd u20 (pAdd u10 u2)`
+			(define-fn (c-x-mapCommit) Nat #x32)
+			# `Tb1 (Tb1 (Tb0 u1))`
+			(define-fn (c-x-ud2b) Nat #x0B)
+			# DESC `pThe` of the least multiple of 4096 not below X
+			(define-fn (c-x-pageUp (x Nat)) Nat (nat-shl (nat-shr (nat-add x 4095) 12) 12))
 			# `Tb1 (Tb1 (Tb1 u1))`
 			(define-fn (c-x-elfF) Nat 15)
 			# `Tb0 (Tb0 (Tb0 x_elfF))`

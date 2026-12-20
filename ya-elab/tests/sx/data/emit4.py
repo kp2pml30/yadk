@@ -16,10 +16,13 @@ BASE = 0x400000
 ENTRY = BASE + 0x78
 CODE = ENTRY + 10
 NOP = 0x90
-RAX, RCX, RDX, RDI = 0, 1, 2, 7
+RAX, RCX, RDX, RSI, RDI, R9, R10, R11 = 0, 1, 2, 6, 7, 9, 10, 11
 FS = 64
 KB = 4
 NT = 9
+# the startup's slots before the code: reserve, then commit, each checked, a failed one stopping on UD2
+K0 = 21
+MMAP, PROT_RW, MAP_RESERVE, MAP_COMMIT = 9, 3, 0x104022, 0x32
 
 
 def ld(g, a):
@@ -34,7 +37,7 @@ def st(g, a):
 
 def movI(g, x):
     assert 0 <= x < 2 ** 64
-    return bytes([0x48, 0xB8 + g]) + struct.pack('<Q', x)
+    return bytes([0x48 + (g >> 3), 0xB8 + (g & 7)]) + struct.pack('<Q', x)
 
 
 def movR(s, d):
@@ -55,6 +58,7 @@ def jrcxz(b):
 
 JMP = bytes([0xFF, 0xE1])
 SYS = bytes([0x0F, 0x05])
+UD2 = bytes([0x0F, 0x0B])
 LDX = bytes([0x48, 0x8B, 0x04, 0xCA])
 STX = bytes([0x48, 0x89, 0x04, 0xCA])
 
@@ -139,7 +143,7 @@ def compile_blocks(blocks, tables, heaps=(), kb=KB, alias=None):
         idx[j, m, t] = at
         at += size(node)
     total = at
-    db = CODE + 10 * total
+    db = CODE + 10 * (K0 + total)
 
     def fa(s):
         assert 0 <= s < FS, s
@@ -149,12 +153,12 @@ def compile_blocks(blocks, tables, heaps=(), kb=KB, alias=None):
         return db + 8 * (FS + r * 2 ** kb)
 
     def addr(k):
-        return CODE + 10 * k
+        return CODE + 10 * (K0 + k)
 
     heap = {}
     end = ta(NT)
-    for h, length, data in heaps:
-        if h in heap or type(data) is not bytes or len(data) != length:
+    for h, length, _, data in heaps:
+        if h in heap or type(data) is not bytes or len(data) > length:
             raise ValueError('duplicate handle or invalid packed bytes')
         heap[h] = end, length
         end = heap_end(end, [length])
@@ -251,17 +255,29 @@ def image(blocks, tables, budget, heaps=(), kb=KB, rows=None, entry=(1, 0, 0, 0)
     k0 = len(blocks[0][1])
     assert len(rows) == NT and len(entry) >= k0
     slots, db, codes, idx = compile_blocks(blocks, tables, heaps, kb, alias)
-    code = b''.join(pad(s) for s in slots)
 
     def enc(v):
-        return CODE + 10 * idx[codes[v], 0, 0] if type(v) is str else v
+        return CODE + 10 * (K0 + idx[codes[v], 0, 0]) if type(v) is str else v
 
     # entry index i < K0 is frame cell K0 - 1 - i, the other frame cells 0
     frame = list(reversed(entry[:k0])) + [0] * (FS - k0)
     cells = [enc(x if i < t else y) for t, x, y in rows for i in range(2 ** kb)]
     data = b''.join(struct.pack('<Q', v) for v in frame + cells)
-    data += b''.join(payload for _, _, payload in heaps)
-    size = 0x78 + 10 + len(code) + len(data)
+    data += b''.join(payload for _, _, _, payload in heaps)
+    size = 0x78 + 10 + 10 * (K0 + len(slots)) + len(data)
+    # offsets: the heaps start after the tables, the reservation reaches past every heap at its most
+    h0 = db + 8 * (FS + NT * 2 ** kb) - BASE
+    extent = h0 + sum(length for _, length, _, _ in heaps)
+    rend = h0 + sum(mx for _, _, mx, _ in heaps)
+    if not extent <= rend < 2 ** 64:
+        raise ValueError('reservation does not hold the heaps')
+    ma = BASE + (size + 4095) // 4096 * 4096
+    start = [movI(RAX, MMAP), movI(RDI, ma), movI(RSI, rend), movI(RDX, 0), movI(R10, MAP_RESERVE), movI(R9, 0), SYS,
+             movI(RCX, ma), sub(RAX, RCX), jrcxz(18), UD2,
+             movI(RAX, MMAP), movI(RSI, extent), movI(RDX, PROT_RW), movI(R10, MAP_COMMIT), SYS, movI(R11, 0),
+             movI(RCX, ma), sub(RAX, RCX), jrcxz(18), UD2]
+    assert len(start) == K0
+    code = b''.join(pad(s) for s in start + slots)
     ident = b'\x7fELF' + bytes([2, 1, 1, 0]) + bytes(8)
     ehdr = ident + struct.pack('<HHIQQQIHHHHHH', 2, 0x3E, 1, ENTRY, 64, 0, 0, 64, 56, 1, 0, 0, 0)
     phdr = struct.pack('<IIQQQQQQ', 1, 7, 0, BASE, BASE, size, size, 0x1000)

@@ -18,12 +18,14 @@
 		(import-unit F R3.1.3/stagebe/R3.2.3/bk/image:F)
 		# A declared heap: its octets, its handle, and its place between the cells and the end of the image
 		(theorem F p4cH_octets ((D class) (r set))
-			#"p4c_heapsOk D -> word_below (p4_nh D) r -> bytes_seq (p4_hbytes D r) (p4_hlen D r)"
-			(with-dummies (aux1) '(Lsyl (!! get i @ bi1d @ imeqd xBelowIdx @ bitrd (Lsyl wrW_seqCongM (Lsyl p4_hbytesCong (bi2i mSetEq)))
-					(Lsyl xSqCong (Lsyl p4_hlenCong (bi2i mSetEq))))
-				(Lsyl anr (Lsyl anl anl)))))
+			#"p4c_heapsOk D -> word_below (p4_nh D) r -> x_seq (p4_hbytes D r) /\ (pNat (p4_hlen D r) /\ ~ paLT (p4_hlen D r) (p4_dlen D r))"
+			(let ((hb '(Lsyl p4_hbytesCong (bi2i mSetEq))) (hl '(Lsyl p4_hlenCong (bi2i mSetEq))))
+				(with-dummies (aux1)
+					`(Lsyl (!! get i @ bi1d @ imeqd xBelowIdx @ aneqd (bitrd (Lsyl wrW_seqCongM ,hb) (Lsyl xSqCong (bkM_lenD ,hb))) @ aneqd (Lsyl bNatCong ,hl) @ noteqd @ bitrd
+							(Lsyl word_ltCongL ,hl) (Lsyl ordLtCongR (bkM_lenD ,hb)))
+						(Lsyl anr (Lsyl anr (Lsyl anl anl)))))))
 		(theorem F p4cH_lenNat ((D class) (r set)) #"p4c_heapsOk D -> word_below (p4_nh D) r -> pNat (p4_hlen D r)"
-			'(exp @ Lsyl bytes_nat (imp p4cH_octets)))
+			'(exp @ Lsyl anrl (imp p4cH_octets)))
 		(theorem F p4cH_handle ((D class) (r set)) #"p4c_heapsOk D -> word_below (p4_nh D) r -> p4_handle D r = fe_hM"
 			'(Lsyl (!! get i @ bi1d @ imeqd xBelowIdx @ Lsyl Teqeq1 (Lsyl p4cL_handleCong (bi2i mSetEq))) anr))
 		(theorem F p4cH_one ((D class) (r s set))
@@ -61,7 +63,7 @@
 						`(exp @ !! opsUse t (sylc p4cH_fits ,hp anr) @ bkS_Tsyl3 bkL_leLt (anwl ,na)
 							(sylc bkL_addLe (anwl ,na) ,nt)
 							(mpbird (Lsyl word_ltCongL (mEqTrd (Lsyl Taddeq1 (Daddass ,b ,hs (anwl ,hl))) @ mEqTrd
-										(Daddass ,b (sylc pAddNat ,hs (anwl ,hl)) ,nt) (Taddeq2d anrr))) (Lsyl anr anll)))))))
+										(Daddass ,b (sylc pAddNat ,hs (anwl ,hl)) ,nt) (Taddeq2d anrr))) (Lsyl anrl anll)))))))
 		(theorem F p4cH_haNat ((L D R class)) #"pNat (p4c_ha L D R)"
 			'(pAddNat tu400000 p4cH_hstartNat))
 		(theorem F p4cH_haWord ((L D class) (r set)) #"p4c_ok L D -> word_below (p4_nh D) r -> x_word (p4c_ha L D r)"

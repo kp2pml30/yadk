@@ -9,3 +9,6 @@ theorem r34_initHeap (M Args B K L: class) (c w: set): $ ws_valid M -> pNat K ->
 --| The data of an invocation is supported
 theorem r34_dataOkC (M D Args B K: class): $ ws_valid M -> fg_deep M D -> fg_stk (ws_params (fe_fn M mz)) Args ->
   ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) -> pNat K -> paLT K u20 -> ws_w64 B -> p4c_dataOk (r34_blocks M) (r34_data M Args B K) $;
+--| The reservation of an invocation is a word and holds the heap, given the extent bound
+theorem r34_resOk (M Args B K T: class): $ ws_valid M -> pNat K -> pNat (ws_len Args) -> pNat T ->
+  paLT (x_addr (p4_extent T (r34_data M Args B K))) u80000000 -> p4_resOk T (r34_data M Args B K) $;

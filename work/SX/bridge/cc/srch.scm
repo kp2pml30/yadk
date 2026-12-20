@@ -1,5 +1,5 @@
 # The heaps clause of `sxs_srcFrom`: a `True` `c_src_heaps` gives R3.1.3's `p4c_heapsOk` at the decoded data. The
-# check admits no heap or 1 of handle `cz` whose octets are below 256 and as many as its length
+# check admits no heap or 1 of handle `cz` whose octets are below 256 and no more than its length
 (define-library (SX bridge cc srch)
 	(import (owl toplevel)
 		(core file)
@@ -43,6 +43,18 @@
 					(!! aleqd i (!! aleqd b (imeq2d (aneq1d ,wb))))) biidd))))
 		(theorem F sxs_bsCg ((B C N M class)) #"B = C -> N = M -> (bytes_seq B N <-> bytes_seq C M)"
 			'(exp (bitrd (Lsyl sxs_bsCgB anl) (Lsyl sxs_bsCgN anr))))
+		(theorem F sxs_ltL ((A B C class)) #"A = B -> (paLT A C <-> paLT B C)" '(:steps (by cong)))
+		(theorem F sxs_ltC ((A B C D class)) #"A = B -> C = D -> (paLT A C <-> paLT B D)"
+			'(exp (bitrd (Lsyl sxs_ltL anl) (Lsyl ordLtCongR anr))))
+		(theorem F sxs_xsCg ((A B class)) #"A = B -> (x_seq A <-> x_seq B)" '(:steps (by cong)))
+		(theorem F sxs_xlCg ((A B class)) #"A = B -> x_len A = x_len B" '(:steps (by cong)))
+		# a heap's octets are a sequence no longer than its length
+		(theorem F sxs_hwCg ((A B class))
+			#"A = B -> (x_seq (bk_snd (bk_snd (bk_snd A))) /\ (pNat (bk_fst (bk_snd A)) /\ ~ paLT (bk_fst (bk_snd A)) (x_len (bk_snd (bk_snd (bk_snd A))))) <-> x_seq (bk_snd (bk_snd (bk_snd B))) /\ (pNat (bk_fst (bk_snd B)) /\ ~ paLT (bk_fst (bk_snd B)) (x_len (bk_snd (bk_snd (bk_snd B))))))"
+			'(:steps (by cong)))
+		(theorem F sxs_lt1 () #"paLT (ms mz) u2"
+			'(mpbir (ax_mp (mEqTr sxb_u2 (ax_mp sxb_u1 Tsuceq)) ordLtCongR) (ax_mp (ax_mp pZeroNat pSuccNat) ordLtSuccSelf)))
+		(theorem F sxs_lt0 () #"paLT mz u2" '(ax_mp sxs_lt1 (ax_mp (ax_mp pZeroNat ordLtSuccSelf) (ax_mp pZeroNat ordTrans))))
 		# R3.1.3's side: no heap, or 1 of handle `cz` and well-formed octets
 		(define len-cz '(ax_mp sxbl_list0 bkS_listLen))
 		(theorem F sxs_nh0 ((D class)) #"p4_heaps D = cz -> p4_nh D = mz" `(mEqTrd (Lsyl sxs_lenCg Lid) (La1i ,len-cz)))
@@ -51,7 +63,8 @@
 				(mpbid (Lsyl ordLtCongR (Lsyl sxs_nh0 anl)) (Lsyl anr anr)))))
 		(theorem F sxs_hOk0 ((D class) (bound i r s set)) #"p4_heaps D = cz -> p4c_heapsOk D"
 			(let ((list '(mpbird (bitrd (Lsyl sxbl_listCongL Lid) (Lsyl sxbl_listCongN (Lsyl sxs_nh0 Lid))) (La1i sxbl_list0))))
-				`(iand (iand (iand ,list (!! iald i sxs_wb0)) (!! iald r (!! iald s sxs_wb0))) (!! iald r sxs_wb0))))
+				`(iand (iand (iand ,list (iand (mpbird (Lsyl sxs_ltL (Lsyl sxs_nh0 Lid)) (La1i sxs_lt0)) (!! iald i sxs_wb0)))
+					(!! iald r (!! iald s sxs_wb0))) (!! iald r sxs_wb0))))
 		(define c0 `(mpbir (ax_mp ,len-cz sxbl_listCongN) sxbl_list0))
 		(define lp `(Lmpd (La1i ,c0) (sylc sxbl_lenP anr (La1i ir_czIsSet))))
 		(theorem F sxs_nh1 ((D A class)) #"p4_heaps D = ir_pair A cz -> ir_isSet A -> p4_nh D = ms mz"
@@ -64,23 +77,26 @@
 		(theorem F sxs_at1 ((D A class)) #"p4_heaps D = ir_pair A cz -> ir_isSet A -> bk_at (p4_heaps D) mz = A"
 			'(exp (mEqTrd (Lsyl sxs_atCg anl) (Lsyl sxc_atIs (sylc r34t_nthHead anr (La1i ir_czIsSet))))))
 		(theorem F sxs_hOk1 ((D A class) (bound i r s set))
-			#"p4_heaps D = ir_pair A cz -> ir_isSet A -> bk_fst A = cz -> bytes_seq (bk_snd (bk_snd A)) (bk_fst (bk_snd A)) -> p4c_heapsOk D"
+			#"p4_heaps D = ir_pair A cz -> ir_isSet A -> bk_fst A = cz -> x_seq (bk_snd (bk_snd (bk_snd A))) /\ (pNat (bk_fst (bk_snd A)) /\ ~ paLT (bk_fst (bk_snd A)) (x_len (bk_snd (bk_snd (bk_snd A))))) -> p4c_heapsOk D"
 			(lets ((h (λ (i) (hyp 4 i)))
 					(at (λ (k w) `(mEqTrd (Lsyl sxs_atCgJ ,(mp* 'sxs_wbZ (up (h 1) k) (up (h 2) k) w)) (sylc sxs_at1 ,(up (h 1) k) ,(up (h 2) k)))))
 					(list `(sylc sxs_list1 ,(h 1) ,(h 2)))
+					(lt `(mpbird (Lsyl sxs_ltL (sylc sxs_nh1 ,(h 1) ,(h 2))) (La1i sxs_lt1)))
 					(aI (at 1 'anr))
-					(bytes `(mpbird (sylc sxs_bsCg (Lsyl bkS_fsndCong (Lsyl bkS_fsndCong ,aI)) (Lsyl bkS_ffstCong (Lsyl bkS_fsndCong ,aI)))
-						(Lsyl ,(h 4) anl)))
+					(bytes `(mpbird (Lsyl sxs_hwCg ,aI) (Lsyl ,(h 4) anl)))
 					(z (λ (w) (mp* 'sxs_wbZ (up (h 1) 3) (up (h 2) 3) w)))
 					(uniq `(!! iald r (!! iald s (exp (exp (exp (mEqTrd ,(z '(Lsyl anr (Lsyl anl anl))) (Lsyl Teqcom ,(z '(Lsyl anr anl))))))))))
 					(hnd `(!! iald r (exp (mEqTrd (Lsyl bkS_ffstCong ,(at 1 'anr)) (Lsyl ,(h 3) anl))))))
-				(curry 4 `(iand (iand (iand ,list (!! iald i (exp ,bytes))) ,uniq) ,hnd))))
+				(curry 4 `(iand (iand (iand ,list (iand ,lt (!! iald i (exp ,bytes)))) ,uniq) ,hnd))))
 		# the SX side
 		(theorem F sxs_idxCz ((X class)) #"sx_head (c_idx_eq X sx_cz) = sym_True -> X = sx_cz"
 			`(casesd (exp anr) (exp ,(tf 'anl (hdIs '(Lsyl ws_ifF anr))))))
 		(theorem F sxs_eqN ((X Y class)) #"sx_isNat X -> sx_isNat Y -> sx_head (nat_eq X Y) = sym_True -> X = Y"
 			(let ((h (λ (i) (hyp 3 i))))
 				(curry 3 `(mpbid (bitrd (Lsyl sxs_boolHd (sylc nat_eqTy ,(h 1) ,(h 2))) (sylc sxa_eqV ,(h 1) ,(h 2))) ,(h 3)))))
+		(theorem F sxs_leN ((X Y class)) #"sx_isNat X -> sx_isNat Y -> sx_head (nat_le X Y) = sym_True -> ~ paLT (natv Y) (natv X)"
+			(let ((h (λ (i) (hyp 3 i))))
+				(curry 3 `(mpbid (bitrd (Lsyl sxs_boolHd (sylc nat_leTy ,(h 1) ,(h 2))) (sylc sxa_leV ,(h 1) ,(h 2))) ,(h 3)))))
 		(theorem F sxs_nilOf ((T R class)) #"sx_isc_IrList T R -> sx_head (ws_if (sx_head R = sym_nil) sx_True sx_False) = sym_True -> R = sx_nil"
 			(let ((nN '(mtbird (Lsyl Teqeq1 (Lsyl anl anr)) (La1i sym_pair_ne_nil))))
 				`(exp (Lmpd (Lsyl sx_isc_IrListInv anl) (eord (exp anr) (exp ,(tf '(Lsyl anr anl) (hdIs `(Lsyl ws_ifF ,nN)))))))))
@@ -153,19 +169,24 @@
 					(hBy `(Lsyl anl (Lsyl anr ,sp))) (hNR `(Lsyl anr (Lsyl anr ,sp)))
 					(rN `(sylc sxs_nilOf ,tR ,hNR))
 					(inv `(Lsyl sx_isc_HeapInv ,hH))
-					(iI `(Lsyl anl (Lsyl anr ,inv))) (iN `(Lsyl anl (Lsyl anr (Lsyl anr ,inv)))) (iB `(Lsyl anr (Lsyl anr (Lsyl anr ,inv))))
-					(lenEq (mp* 'sxs_eqN `(sylc list_lenTy ,iB (La1i sxt_NatSized)) iN hN))
-					(bseq (mp* 'sxs_bytesSeq iB hBy lenEq))
+					(iI `(Lsyl anl (Lsyl anr ,inv))) (iN `(Lsyl anl (Lsyl anr (Lsyl anr ,inv))))
+					(iX `(Lsyl anl (Lsyl anr (Lsyl anr (Lsyl anr ,inv))))) (iB `(Lsyl anr (Lsyl anr (Lsyl anr (Lsyl anr ,inv)))))
+					(le (mp* 'sxs_leN `(sylc list_lenTy ,iB (La1i sxt_NatSized)) iN hN))
+					(bseq (mp* 'sxs_bytesSeq iB hBy '(La1i mEqId)))
 					(sI `(Lsyl sxb_idxSet ,iI)) (sN `(Lsyl ws_natSet (Lsyl natvNat ,iN))) (sB `(Lsyl sxc_natlS ,iB))
-					(sP `(sylc ir_pairIsSet ,sN ,sB)) (sH `(sylc ir_pairIsSet ,sI ,sP))
+					(sX `(Lsyl ws_natSet (Lsyl natvNat ,iX))) (sXB `(sylc ir_pairIsSet ,sX ,sB))
+					(sP `(sylc ir_pairIsSet ,sN ,sXB)) (sH `(sylc ir_pairIsSet ,sI ,sP))
 					(apH `(sylc (!! sxb_apFn y sxc_heapEq) (Lsyl sx_indSet ,hH) ,sH))
 					(sA `(sylc sxb_setEq (Lsyl Teqcom ,apH) ,sH))
 					(eQ (tr `(Lsyl ,eP anl) `(Lsyl sxb_glEq ,xe) (mp* 'sxb_glCons `(Lsyl sx_isc_Heap_el ,hH) tR sA)
 						`(sylc ir_pairEq (La1i mEqId) (mEqTrd (Lsyl sxb_glEq ,rN) (La1i sxb_glNil)))))
 					(fC (tr `(Lsyl bkS_ffstCong ,apH) `(sylc r34t_ffst ,sI ,sP) `(Lsyl sxb_idxEq (Lsyl sxs_idxCz ,hI)) '(La1i sxb_idxZ)))
 					(sndA (tr `(Lsyl bkS_fsndCong ,apH) `(sylc r34t_fsnd ,sI ,sP)))
-					(bb (tr `(Lsyl bkS_fsndCong ,sndA) `(sylc r34t_fsnd ,sN ,sB)))
-					(bf (tr `(Lsyl bkS_ffstCong ,sndA) `(sylc r34t_ffst ,sN ,sB)))
-					(c1 `(exp ,(mp* 'sxs_hOk1 eQ sA fC `(mpbird (sylc sxs_bsCg ,bb ,bf) ,bseq)))))
+					(bb (tr `(Lsyl bkS_fsndCong (Lsyl bkS_fsndCong ,sndA)) `(Lsyl bkS_fsndCong (sylc r34t_fsnd ,sN ,sXB)) `(sylc r34t_fsnd ,sX ,sB)))
+					(bf (tr `(Lsyl bkS_ffstCong ,sndA) `(sylc r34t_ffst ,sN ,sXB)))
+					(xl (tr `(Lsyl sxs_xlCg ,bb) `(Lsyl x_seqLength ,bseq)))
+					(hw `(iand (mpbird (Lsyl sxs_xsCg ,bb) (Lsyl x_seqView ,bseq))
+						(iand (mpbird (Lsyl bNatCong ,bf) (Lsyl natvNat ,iN)) (mtbird (sylc sxs_ltC ,bf ,xl) ,le))))
+					(c1 `(exp ,(mp* 'sxs_hOk1 eQ sA fC hw))))
 				(with-dummies (i1 r1 s1 i2 r2 s2) `(exp (Lmpd (Lsyl sxs_hlInv ,tyX) (eord ,c0 ,c1))))))
 		))

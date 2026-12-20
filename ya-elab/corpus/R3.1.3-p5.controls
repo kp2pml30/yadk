@@ -42,67 +42,47 @@
 				],
 				[
 					"R3.1.3/bk/defs.scm",
-					"(p4_extent (p4c_total L) D)) u80000000\")",
-					"(p4_extent (p4c_total L) D)) u100000000\")"
+					"(p4_extent (p4c_total L) D)) u80000000 /\\ p4_resOk",
+					"(p4_extent (p4c_total L) D)) u100000000 /\\ p4_resOk"
 				],
 				[
 					"R3.1.3/bk/defs.mm0",
-					"(p4_extent (p4c_total L) D)) u80000000 $;",
-					"(p4_extent (p4c_total L) D)) u100000000 $;"
+					"(p4_extent (p4c_total L) D)) u80000000 /\\ p4_resOk",
+					"(p4_extent (p4c_total L) D)) u100000000 /\\ p4_resOk"
 				]
 			],
 			"R3.1.3/p5",
 			"p4c_okLayout"
 		],
 		[
-			"heap-zeros",
+			"mem-keeps-no-data",
 			[
 				[
 					"R3.1.3/top/dataDefs.scm",
-					"(word_below (fe_hz M) i /\\ b = fe_hval M i)",
-					"(word_below (fe_hz M) i /\\ b = mz)"
+					"#\"ws_if (ws_fits M) (ws_data M) bytes_empty\"",
+					"#\"ws_if (ws_fits M) bytes_empty bytes_empty\""
 				],
 				[
 					"R3.1.3/top/dataDefs.mm0",
-					"(word_below (fe_hz M) i /\\ b = fe_hval M i)",
-					"(word_below (fe_hz M) i /\\ b = mz)"
-				],
-				[
-					"R3.1.3/top/heap.scm",
-					"word_below (fe_hz M) i /\\ b = fe_hval M i\"\n\t\t\t'(!! relationAt x y @ exp @ aneqd (Lsyl xBelowIdx anl) (Teqeqd (Lsyl (bi2i mSetEq) anr) (Lsyl fem_hvalEq (Lsyl (bi2i mSetEq) anl)))))",
-					"word_below (fe_hz M) i /\\ b = mz\"\n\t\t\t'(!! relationAt x y @ exp @ aneqd (Lsyl xBelowIdx anl) (Teqeqd (Lsyl (bi2i mSetEq) anr) (La1i mEqId))))"
-				],
-				[
-					"R3.1.3/top/heap.scm",
-					"(cv_bLit (Lsyl anl (Lmpd (Lsyl anl anr) (Lsyl (!! eal i) anll))) (Lsyl anr (Lmpd (Lsyl anl anr) (Lsyl (!! eal i) anll))) (Lsyl anr anr))",
-					"(cv_bLit (La1i pZeroNat) (La1i fem_zLt8) (Lsyl anr anr))"
-				],
-				[
-					"R3.1.3/top/heap.scm",
-					"Lmpd (Lsyl ws_natSet (Lsyl anl ,oc)) @ !! eximd b",
-					"Lmpd (La1i (ws_natSet pZeroNat)) @ !! eximd b"
-				],
-				[
-					"R3.1.3/top/heap.scm",
-					"x_at (r34_mem M) i = fe_hval M i\"\n\t\t\t'(exp @ sylc (!! xi_xatSet c e) (Lsyl ws_natSet (Lsyl anl (Lmpd anr (Lsyl (!! eal i) anl)))) @",
-					"x_at (r34_mem M) i = mz\"\n\t\t\t'(exp @ sylc (!! xi_xatSet c e) (La1i (ws_natSet pZeroNat)) @"
+					"$ ws_if (ws_fits M) (ws_data M) bytes_empty $;",
+					"$ ws_if (ws_fits M) bytes_empty bytes_empty $;"
 				]
 			],
 			"R3.1.3/p5",
-			"r34_initHeap"
+			"r34m_read"
 		],
 		[
 			"heap-longer-than-memory",
 			[
 				[
 					"R3.1.3/top/dataDefs.scm",
-					"(ir_pair (fe_hz M) (r34_mem M))",
-					"(ir_pair (ms (fe_hz M)) (r34_mem M))"
+					"(ir_pair (fe_hz M) (ir_pair r34_hmax (r34_mem M)))",
+					"(ir_pair (ms (fe_hz M)) (ir_pair r34_hmax (r34_mem M)))"
 				],
 				[
 					"R3.1.3/top/dataDefs.mm0",
-					"(ir_pair (fe_hz M) (r34_mem M))",
-					"(ir_pair (ms (fe_hz M)) (r34_mem M))"
+					"(ir_pair (fe_hz M) (ir_pair r34_hmax (r34_mem M)))",
+					"(ir_pair (ms (fe_hz M)) (ir_pair r34_hmax (r34_mem M)))"
 				],
 				[
 					"R3.1.3/top/heap.scm",
@@ -121,7 +101,7 @@
 				]
 			],
 			"R3.1.3/p5",
-			"r34_heapsOk"
+			"r34_initHeap"
 		],
 		[
 			"witness-missing-code",

@@ -35,7 +35,7 @@ for f in "$mods"/*.sxv; do
 	cmp -s "$s/$m.elf" "$s/$m.mirror.elf" || fail "$m: ELF differs from the mirror's"
 done
 
-want=9d2f7c9f4f0e62933f2e67e5560cb8a7c66b306cf85e14394275ab6e0646228a
+want=8eb90be2a8908010fec407f906db89a8fed7b3e988a344806778fd88b53a8d13
 got=$(sha256sum "$s/ex.elf" | cut -d' ' -f1)
 [[ $got == "$want" ]] || fail "ELF of the octet example: sha256 $got, expected $want"
 

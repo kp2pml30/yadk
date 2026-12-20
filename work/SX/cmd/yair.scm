@@ -8,7 +8,7 @@
 #   (dialect int)                       the int_* ops below; no other dialect
 #   (memory NAME 64 (size N) [(init O ...)])
 #                                       at most 1 (R3: every heap has handle fe_hM = cz); N octets, the first
-#                                       ones O ..., the rest 0
+#                                       ones O ..., the rest 0 and not written
 #   (table NAME 64 TYPE [(init V ...)] [(fill V)])
 #                                       handles cz, (s cz), .. in order; 2^K cells: the init values, then fill (0
 #                                       for words; a code table shorter than 2^K needs it)
@@ -171,7 +171,8 @@
 							(init (let ((c (assq 'init clauses))) (if c (cdr c) '()))))
 						(for-each (λ (o) (if (not (word? o 8)) (fail "memory " name ": not an octet: " o))) init)
 						(if (> (length init) size) (fail "memory " name ": " (length init) " octets for size " size))
-						(list 'heap 'cz (number->nat size) (sx-list (map number->nat (append init (count (- size (length init)) 0)))))))
+						# as the frontend's heap: its most R3's r34_hmax, its octets the init ones, the rest the startup's zero pages
+						(list 'heap 'cz (number->nat size) (number->nat 4294967296) (sx-list (map number->nat init)))))
 				mems))
 
 		(define (global-kind x)

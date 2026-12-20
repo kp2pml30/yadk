@@ -11,6 +11,7 @@
 		(prefix (only (SX bridge cc pcong) F) SX/bridge/cc/pcong:)
 		(prefix (only (SX bridge cc pej3) F) SX/bridge/cc/pej3:)
 		(prefix (only (SX bridge cc bun) F) SX/bridge/cc/bun:)
+		(prefix (only (SX bridge cc stn) F) SX/bridge/cc/stn:)
 		(prefix (only (SX cc full top compile) F) SX/cc/full/top/compile:))
 	(export F)
 	(begin
@@ -22,6 +23,7 @@
 		(import-unit F SX/bridge/cc/pcong:F)
 		(import-unit F SX/bridge/cc/pej3:F)
 		(import-unit F SX/bridge/cc/bun:F)
+		(import-unit F SX/bridge/cc/stn:F)
 		(import-unit F SX/cc/full/top/compile:F)
 		(define (app f h . hs) (fold (λ (acc h) (list 'Lmpd h acc)) (list 'Lsyl f h) hs))
 		(define (hyp n i) (if (= i n) (if (= n 1) 'Lid 'anr) (list 'Lsyl (hyp (- n 1) i) 'anl)))
@@ -97,9 +99,11 @@
 		(theorem F sxtop_glEq ((G X Y class)) #"X = Y -> sxb_gl G X = sxb_gl G Y" '(:steps (by cong)))
 		(theorem F sxtop_dataEq ((G X Y class)) #"X = Y -> sxb_data G X = sxb_data G Y" '(:steps (by cong)))
 		(theorem F sxtop_hOkEq ((X Y class)) #"X = Y -> (sxpb_hOk X <-> sxpb_hOk Y)"
-			'(!! aleqd k (imeq2d (imeqd (Lsyl ordLtCongR (Lsyl natvEq (Lsyl c_p4_nhEq Lid)))
-				(Teqeqd (Lsyl natvEq (Lsyl list_lenEq (sylc c_p4_hbytesEq Lid (La1i mEqId))))
-					(Lsyl natvEq (sylc c_p4_hlenEq Lid (La1i mEqId))))))))
+			(let ((nh '(Lsyl natvEq (Lsyl c_p4_nhEq Lid))))
+				`(aneqd (Lsyl word_ltCongL ,nh)
+					(!! aleqd k (imeq2d (imeqd (Lsyl ordLtCongR ,nh)
+						(noteqd (bitrd (Lsyl word_ltCongL (Lsyl natvEq (sylc c_p4_hlenEq Lid (La1i mEqId))))
+							(Lsyl ordLtCongR (Lsyl natvEq (Lsyl list_lenEq (sylc c_p4_hbytesEq Lid (La1i mEqId)))))))))))))
 		(define (sxtop-stmt El . eq)
 			(s (apply pre (append (list "sx_isc_Module m" "sx_isc_Seq sxt_Nat args" "sx_isNat bb" "sx_isNat kk"
 						(s "ws_valid " M) (s "fg_room " M " (natv bb) (r34_depth " M ")")
@@ -134,10 +138,13 @@
 							(src `(mpbird (Lsyl sxc_pc_p4c_src_0 ,glW) (mpbird (Lsyl sxc_pc_p4c_src_1 ,dW) anr)))
 							(hBc '(ax_mp sxtop_wDTy (ax_mp sxtop_wLTy
 								(!! sxc_bunTy n3 u3 s3 g3 j3 m3 t3 ga3 gb3 q3 o3 r3 x3 y3 z3 a3 b3 c3 v3))))
-							(slot `(!! iald k ,(app `(!! sxbt_E k a2 j2 m2 t2 q2 (!! sxc_bytesGSet a2) ,hBc p4c_EAt)
-								'(La1i sxtop_wLTy) '(La1i sxtop_wDTy) src)))
+							(st (app 'sxc_stEqs '(La1i sxtop_wLTy) '(La1i sxtop_wDTy) src))
+							(slot `(!! iald k ,(app `(!! sxbt_E k a2 j2 m2 t2 q2 (!! sxc_bytesGSet a2)
+									(Lsyl sxc_bytesGAt (Lsyl sx_isList_elE sx_elOf)) ,hBc p4c_EAt)
+								'(La1i sxtop_wLTy) '(La1i sxtop_wDTy) `(Lsyl anl (Lsyl anl ,st)) `(Lsyl anr (Lsyl anl ,st))
+								`(Lsyl anr ,st) src)))
 							(blW `(mEqTrd ,bl (Lsyl sxtop_someEq (Lsyl Teqcom ,eL))))
-							(ok `(mpbird (Lsyl sxtop_hOkEq ,eD) (Lsyl sxpb_hOkData ,(w 1))))
+							(ok `(mpbird (Lsyl sxtop_hOkEq ,eD) (sylc sxpb_hOkData ,(w 1) ,(w 6))))
 							(top (app 'sxc_p4c_compileTop (w 1) (w 2) (w 3) (w 4) eD blW slot ok src))
 							(cvE `(Lsyl sxtop_outEq (sylc c_p4c_compile__at_cv_eqEq (Lsyl Teqcom ,eL) (Lsyl Teqcom ,eD)))))
 						`(exp (exp (exp (mEqTrd ,cvE (mEqTrd ,top

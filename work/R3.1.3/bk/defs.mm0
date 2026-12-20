@@ -4,10 +4,11 @@ import "../backend/packedWriter.mm0";
 import "../backend/refMem.mm0";
 --| The backend of R3.2.3 for byte memory. Data `D = <D0, Hs>`: R3.2.3's data `D0 = p4_old D`, then the declared heaps,
 --| each `<handle, <length, initial octets>>`. What a heap does not change keeps its `bk_` definition, at `p4_old D`
---| Runs with the byte instructions of `p4_ins` besides those of R3.2.3
+--| Runs with the byte instructions of `p4_ins` besides those of R3.2.3, and silent `mmap` calls
 def p4c_step (.u .w .p .r .m .t .p2 .r2 .m2 .t2 .b .z .d .e: set): class =
   $ relationClass u w (E. p E. r E. m E. t E. p2 E. r2 E. m2 E. t2 ((a64_cfg p r m t u /\ a64_cfg p2 r2 m2 t2 w) /\
-    ((t2 = t /\ p4_ins m p r p2 r2 m2) \/ (m2 = m /\ E. b E. z E. d E. e (x_emitStep m p r p2 r2 b z d e /\ zOp e t2 t))))) $;
+    ((t2 = t /\ p4_ins m p r p2 r2 m2) \/ ((m2 = m /\ E. b E. z E. d E. e (x_emitStep m p r p2 r2 b z d e /\ zOp e t2 t)) \/
+      (t2 = t /\ x_mmapStep m p r p2 r2 m2))))) $;
 def p4c_reach (M: class) (p r tr n w .m .c: set): wff = $ E. m E. c ((m = M /\ a64_cfg p r m tr c) /\ foldVal c p4c_step n w) $;
 --| A run from the loaded image that emits exactly `tr` and then makes the Linux `exit` call with status `bit`
 def p4c_run (M: class) (p r tr bit .n .w .q .s .m .t: set): wff =
@@ -149,8 +150,9 @@ def p4c_ins1 (L D J M T Q E: class) (.f .a .k .h .x .y .z .r: set): wff =
     (p4c_direct L D J M T x r /\ (p4c_gcode (p4c_xa L (bk_en L J M T) x) (p4c_xa L (bk_en L J M T) y) (p4_hlen D r) Q E \/
       (Q = u10 /\ E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) z)) \/ (Q = Tb1 u8 /\ E = p4_eStore8)))))) $;
 def p4c_ins (L D J M T Q E: class): wff = $ p4c_ins0 L D J M T Q E \/ p4c_ins1 L D J M T Q E $;
---| The slot table, and the initial values of the frame and table cells
-def p4c_E (L D: class) (.i .e .j .m .t .q: set): class = $ relationClass i e (E. j E. m E. t E. q ((i = p4c_idx L j m t q /\
+--| The slot table: the startup, then the blocks; and the initial values of the frame and table cells
+def p4c_E (L D: class) (.i .e .j .m .t .q: set): class = $ relationClass i e ((word_below p4_k0 i /\ p4_st (p4c_total L) D i e) \/
+  E. j E. m E. t E. q ((i = p4c_idx L j m t q /\
   ((word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) m) /\ (word_below (bk_gl L j m) t /\ word_below (p4c_size L j m t) q))) /\
   p4c_ins L D j m t q e)) $;
 def p4c_dcell (L D C V: class) (.i .r: set): wff =
@@ -160,9 +162,11 @@ def p4c_dcell (L D C V: class) (.i .r: set): wff =
       (C = pAdd bk_fs (pAdd (pMul r (bk_ncell (p4_old D))) i) /\
         V = p4c_enc L D (bk_te (p4_old D) r) (bk_at (bk_tc (p4_old D) r) i))) $;
 def p4c_DV (L D: class) (.c .v: set): class = $ relationClass c v (p4c_dcell L D c v) $;
---| The ELF: the slots, the cells, then the heaps' octets. Accepted: the fragment, and every octet below `2^31`
+--| The ELF: the slots, the cells, then the heaps' data. Accepted: the fragment, every octet below `2^31`, and a
+--| reservation that is a word and holds the commit
 def p4c_image (L D: class): class = $ p4_image (p4c_E L D) (p4c_total L) (p4c_DV L D) D $;
-def p4c_ok (L D: class): wff = $ p4c_src L D /\ paLT (x_addr (p4_extent (p4c_total L) D)) u80000000 $;
+def p4c_ok (L D: class): wff = $ p4c_src L D /\
+  (paLT (x_addr (p4_extent (p4c_total L) D)) u80000000 /\ p4_resOk (p4c_total L) D) $;
 def p4c_compile (L D: class): class = $ wr_ite (p4c_ok L D) (bk_okv (p4c_image L D)) bk_error $;
 --| The source start: as `bk_init`, and every declared heap holds its declared octets and no others
 def p4c_init (L D: class) (c0 w .r .i: set): wff = $ bk_init L (p4_old D) c0 w /\
