@@ -720,9 +720,13 @@
 																	(ctx (if world (pipe ctx (ctx-put 'world world) (ctx-put 'dirty #t)) ctx))
 																	(out ctx (if (opt run 'objects) (early-object ctx pubs vis d out) (values out ctx)))
 																	(info st (thm-info S st ctx d))
-																	(done (+ 1 (or (ctx-get ctx 'proven) 0))))
-																(progress-every run done (λ () (msg done " theorems proven, the last " name)))
-																(next (ctx-put (ctx-add-thm ctx name info) 'proven done) st (cons (list name out steps (public d vis) d) outs) pubs)))))
+																	(ctx (ctx-add-thm ctx name info))
+																	(ctx (if (opt run 'progress)
+																			(let ((done (+ 1 (or (ctx-get ctx 'proven) 0))))
+																				(progress-every run done (λ () (msg done " theorems proven, the last " name)))
+																				(ctx-put ctx 'proven done))
+																			ctx)))
+																(next ctx st (cons (list name out steps (public d vis) d) outs) pubs)))))
 													(else (loop (cdr ds) ctx st outs pubs))))))))))))))
 
 		# (values outcomes entries prof), prof as tick keeps it or #false
