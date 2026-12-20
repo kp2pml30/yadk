@@ -20,6 +20,26 @@
 			(proof (by simplify :cert ((left () anidm)))))
 		(theorem F incomplete ((a wff)) #"a /\ a <-> a \/ a"
 			(proof (by simplify :cert ((left () anidm)))))
+		(theorem F discover_unfold ((a wff)) #"~(simp_twice a /\ T.) <-> ~(a /\ simp_truth)"
+			(proof (by simplify)))
+		(theorem F unfold_expanding ((a wff)) #"simp_twice (simp_twice a) <-> a"
+			(proof (by simplify)))
+		(theorem F unfold_malformed ((a wff)) #"simp_twice a <-> a"
+			(proof (by simplify :cert ((left () (unfold wb))))))
+		(theorem F unfold_reversed ((a wff)) #"simp_twice a <-> a"
+			(proof (by simplify :cert ((left () (rev (unfold wb simp_twice)))))))
+		(theorem F unfold_disabled ((a b wff)) #"a /\ b <-> ~(a -> ~b)"
+			(proof (by simplify :cert ((left () (unfold wb wa))))))
+		(theorem F unfold_mismatch ((a wff)) #"simp_twice a <-> a"
+			(proof (by simplify :cert ((left () (unfold wb simp_swap))))))
+		(theorem F unfold_incomplete ((a wff)) #"simp_twice a <-> a"
+			(proof (by simplify :cert ((left () (unfold wb simp_twice))))))
+		(theorem F unfold_opaque_parent ((a b p wff)) #"(simp_swap a b <-> p) <-> ((b /\ a) <-> p)"
+			(proof (by simplify :cert ((left (1) (unfold wb simp_swap))))))
+		(theorem F unfold_extra ((a wff)) #"simp_twice a <-> a"
+			(proof (by simplify (unfold wb simp_twice))))
+		(theorem F unfold_shadow ((a b wff) (Lbiid #"a")) #"b /\ a <-> simp_swap a b"
+			(proof (by simplify :cert ((right () (unfold wb simp_swap))))))
 		(theorem F loop ((a b set) (h #"a =s b")) #"a =s b"
 			(proof (by simplify h (rev h))))
 		(theorem F missing ((a b c set) (h #"a =s b")) #"(a es. c) <-> (b es. c)"

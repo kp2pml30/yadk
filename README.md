@@ -108,23 +108,27 @@ Use `(by simplify ...)` to close an equality or biconditional by rewriting both 
 			(make-simplify
 				'((wb Lbiid bicom bitr) (weq eqid eqcomi eqtr))
 				'((wb wn noteqi wb) (wb wa aneq wb wb) (wb weq eqeq weq weq))
-				'(anidm oridm (rev notnot))
+				'(anidm oridm (rev notnot) (unfold wb wa))
 				32))
 		(generate F check-simplify)
 		(tactic F simplify run-simplify)
 		(theorem F simplify_example ((a wff)) #"~ (a /\ a) <-> ~ (a \/ a)"
-			(proof (by simplify :cert ((left (1) anidm) (right (1) oridm)))))))
+			(proof (by simplify :cert ((left (1) anidm) (right (1) oridm)))))
+		(theorem F simplify_unfold ((a b wff)) #"~((a /\ a) /\ b) <-> ~~(a -> ~b)"
+			(proof (by simplify :cert ((left (1 1) anidm) (left (1) (unfold wb wa))))))))
 ```
 
 Each relation entry names its head, reflexivity, symmetry and transitivity proofs. Each congruence entry names the output relation, term head, proof and one relation per argument. For example, `noteqi` lifts `wb` through `wn`, and `eqeq` lifts two `weq` proofs to a `wb` proof. The imported logic's `extra-args` option lets the tactic apply helpers such as `bitr` whose premises are written as implications. `(generate F check-simplify)` checks the configuration against the declarations in scope there even if no theorem calls the tactic; the check returns `'()` on success or an error string.
 
-The rule list is ordinary Scheme data: export it and use `append` to extend it in another unit. Configured rules are unconditional first-order rewrites inferred from the named statements. After orientation, the left side cannot be a bare variable and must determine every binder. Rules and congruences do not support bound or dependent binders or term constructors that take binders.
+The rule list is ordinary Scheme data: export it and use `append` to extend it in another unit. Configured theorem rules are unconditional first-order rewrites inferred from the named statements. After orientation, the left side cannot be a bare variable and must determine every binder. Rules and congruences do not support bound or dependent binders or term constructors that take binders.
+
+A configured entry `(unfold REL HEAD)` expands one application of `HEAD` under `REL`, substituting the actual arguments into the definition body. `REL` must be configured on the definition's return sort. The definition must be transparent in this unit, with no dummies and only first-order arguments and body. Nullary definitions are allowed. Unfolding is forward-only and cannot be passed as a tactic argument. Each step uses the relation's checked reflexivity proof by definitional equality; unfolding underneath another term still needs a configured congruence. The example uses `anidm` under two congruences before unfolding `wa` under one.
 
 Tactic arguments can name global theorems, local hypotheses or earlier proof steps. A name uses its stated direction; `(rev NAME)` reverses it, in both the configuration and the tactic arguments. Local facts match literally, while global theorems match as patterns. Argument rules follow the configured rules in argument order. A local fact cannot shadow any configured proof name or `ax_mp`, which the logic library's `refine-extra-args` hook uses to apply curried proofs.
 
 To discover a certificate, omit `:cert`. Search normalizes the left side, then the right, bottom-up and left-to-right, descending only through registered congruences. At each node it takes the first rule that changes the term and normalizes the replacement again. The two sides share a limit on the number of rewrites (`32` here), not on term or proof size. Avoid rules that expand terms. If successful search rewrites anything, `error[uncertified]` has the certificate, which `ya-prove fix` writes into the proof; no certificate is needed when there are no rewrites.
 
-Each certificate entry names the side, the one-based argument path (`()` is the root), and the exact oriented rule name. In the example both rewrites are at the first argument of `~`. Replay applies just those steps and checks that the resulting sides are equal, without searching or requiring the current rule priorities. A failed replay reports a stale certificate. The tactic builds an ordinary proof; `mm0-c` is unchanged. See [the simplify tests](ya-elab/tests/simplify/) for more examples.
+Each certificate entry names the side, the one-based argument path (`()` is the root), and the exact rule label (`NAME`, `(rev NAME)`, or `(unfold REL HEAD)`). Replay applies just those steps and checks that the resulting sides are equal, without searching or requiring the current rule priorities. A failed replay reports a stale certificate. The tactic builds an ordinary proof; `mm0-c` is unchanged. See [the simplify tests](ya-elab/tests/simplify/) for more examples.
 
 ### Naming dummies
 
