@@ -90,4 +90,17 @@
 					`(iand ,(tr (up nodeEq 1) `(Lsyl sxs_exitCg ,(sym 'anr))) (iand (mpbird (Lsyl sxs_p4argXCg anr) ,(up argW 1)) ,(up nOld 1)))))))
 		(theorem F sxs_endL ((L J M T class) (bound x set)) (s end-ex " -> p4c_endOk " Ld " " old)
 			(with-dummies (a s t i y u) '(Lsyl orl Lid)))
+		# the jump case, still a premise: `c-src-jmp` against the old jump clause
+		(define e1 "(c_src_end__1 L J M T)")
+		(define e2 "(c_src_end__2 L J M T)")
+		(define jmp-case (s "(sx_head " e1 " = sym_Some /\\ sx_head (sx_arg1 " e1 ") = sym_jmp) /\\ sx_head (ws_if (sx_head " e2 " = sym_Some /\\ sx_head (sx_arg1 " e2
+			") = sym_tCode) (c_src_jmp L J M T (c_src_end_e L J M T) (sx_arg2 (sx_arg1 " e1 ")) (sx_arg1 (sx_arg1 " e2 "))) sx_False) = sym_True"))
+		(theorem F sxs_end ((L J M T class) (bound x k x1 g a b w v i n m y q t o set))
+			(s en-hyps "sx_head (c_src_end L J M T) = sym_True -> p4c_endOk " Ld " " old " \\/ (" jmp-case ")")
+			(lets ((h (λ (i) (up (hyp 8 i) 1)))
+					(hX (tr (sym '(Lsyl sx_headEq (Lsyl ws_ifT anr))) (h 8)))
+					(ex `(Lsyl (!! sxs_endL x) ,(apply mp* (cons '(!! sxs_endX x k x1 g a b w v i n m y q t o)
+						(append (map h (iota 1 1 8)) (list '(Lsyl anl anr) '(Lsyl anr anr) hX))))))
+					(hJ (tr (sym '(Lsyl sx_headEq (Lsyl ws_ifF anr))) (h 8))))
+				(curry 8 `(casesd (exp (orld ,ex)) (exp (orrd (Lsyl sxs_ifTF ,hJ)))))))
 		))
