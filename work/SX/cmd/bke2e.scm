@@ -12,6 +12,7 @@
 		(prefix (only (SX bridge cc pimage) F) SX/bridge/cc/pimage:)
 		(prefix (only (SX bridge cc bun) F) SX/bridge/cc/bun:)
 		(prefix (only (SX bridge cc pej3) F) SX/bridge/cc/pej3:)
+		(prefix (only (SX bridge cc srcs) F) SX/bridge/cc/srcs:)
 		(prefix (only (SX cc full bk cv) F) SX/cc/full/bk/cv:)
 		(prefix (only (R3.1.3 bk main) F) R3.1.3/bk/main:))
 	(export F)
@@ -20,6 +21,7 @@
 		(import-unit F SX/bridge/cc/pimage:F)
 		(import-unit F SX/bridge/cc/bun:F)
 		(import-unit F SX/bridge/cc/pej3:F)
+		(import-unit F SX/bridge/cc/srcs:F)
 		(import-unit F SX/cc/full/bk/cv:F)
 		(import-unit F R3.1.3/bk/main:F)
 		(define (proj k n) (if (= n 1) 'Lid (apply an (if (= k (- n 1)) '(r) (append (map (λ (_) 'l) (iota 0 1 (- n 1 k))) (if (= k 0) '() '(r)))))))
@@ -91,6 +93,17 @@
 				"yRun (ir_machine word_V (bk_prog " Lo ")) c o) /\\ yExit word_V o bit)")
 			(lets ((p (λ (path) `(ax_mp (ax_mp hP (!! sxc_bkPremE j s t)) ,path))))
 				`(!! sxc_bk_e2e k a c o j s t hc ,(p (an 'l 'l 'l 'l)) ,(p (an 'l 'l 'l 'r)) ,(p (an 'l 'l 'r)) ,(p (an 'l 'r)) ,(p 'anr) hS)))
+			(theorem F pub sxc_bk_e2eV ((Li Di O class) (c0 w p r tr bit set) (bound k a c o j s t set)
+					(hc #"p4c_compile_cv Li Di = sx_ok O")
+					(hP #"sxc_bkPrem Li Di")
+					(hs #"p4c_src_cv Li Di = sx_True")
+					(hV #"ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))"))
+				(string-append "p4c_init " Lo " " Do " c0 w -> a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> "
+					"p4c_run (sxb_bytes O) p r tr bit -> zEmpty tr /\\ E. c E. o ((yReach (ir_machine word_V (bk_prog " Lo ")) c0 c /\\ "
+					"yRun (ir_machine word_V (bk_prog " Lo ")) c o) /\\ yExit word_V o bit)")
+				(lets ((p (λ (path) `(ax_mp (ax_mp hP (!! sxc_bkPremE j s t)) ,path))))
+					`(!! sxc_bk_e2eP k a c o j s t hc hP
+						(ax_mp hs (ax_mp hV (ax_mp ,(p (an 'l 'l 'l 'r)) (ax_mp ,(p (an 'l 'l 'l 'l)) (!! sxs_src k a c))))))))
 		# hJ and hT with entry values and tables, a run giving each value's and type's head: sxbv_kd from heads, a
 		# bound A. j (j < N -> ph) from N's to N + 1's, and the assembly at the counts
 		(define kd-body
