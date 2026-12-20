@@ -227,8 +227,8 @@
 			(let ((n (get st 'progress #f)) (k (get st 'evals 0)))
 				(if (and n (= 0 (remainder k n)))
 					(debug-print "sx-eval: " k " evals, " (get st 'n 0) " helpers, " (get st 'ifs 0) " ifs; "
-						(let ((xs (sort (λ (a b) (> (cdr a) (cdr b))) (ff->list (get st 'applies empty)))))
-							(if (> (length xs) 24) (take xs 24) xs))))
+						(let ((top (λ (f) (let ((xs (sort (λ (a b) (> (cdr a) (cdr b))) (ff->list (get st f empty))))) (if (> (length xs) 24) (take xs 24) xs)))))
+							(list 'applied (top 'applies) 'computed (top 'computed)))))
 				st))
 
 		(define (env-of st) (get st 'env #f))
@@ -577,6 +577,26 @@
 						(if (not (open-body? d)) (error "sx-eval: no equation and no body without dummies for" h))
 						(values #f '() '() (subst (def-value d) (zip cons (def-args d) vs)))))))
 
+		# (values IS ST): the positions of the parameters of def h, a body without dummies and no equation, that
+		# occur only in the branches of a ws_if of it; '() for any other head
+		(define (lazy-of st h)
+			(let ((m (memo st 'lazy h)))
+				(if m
+					(values m st)
+					(let* ((d (and (not (ctor? st h)) (not (equation st h)) (def-of (env-of st) h)))
+							(is (if (and d (open-body? d))
+									(let* ((xs (def-args d))
+											(strict (let walk ((t (def-value d)) (in #f) (acc '()))
+														(cond
+															((symbol? t) (if (and (not in) (memq t xs)) (cons t acc) acc))
+															((not (pair? t)) acc)
+															((and (eq? (car t) 'ws_if) (= (length t) 4))
+																(walk (cadddr t) #t (walk (caddr t) #t (walk (cadr t) in acc))))
+															(else (fold (λ (acc x) (walk x in acc)) acc (cdr t)))))))
+										(filter (λ (i) (not (memq (list-ref xs i) strict))) (iota 0 1 (length xs))))
+									'())))
+						(values is (remember st 'lazy h is))))))
+
 		# (values PROOF ST), PROOF of ~ a = b, or #false when a and b are not values known to differ;
 		# PREFIX_nN once per pair of ground values. facts is all-facts of sx-eval, kept out of its group
 		# as the compile time of a group grows faster than its size
@@ -762,8 +782,23 @@
 							(else (lets ((r pr st (rewrite st e all-facts))) (if r (lets ((v q st (sx-eval st r))) (values v (tr pr q) st)) (apply-head st e)))))))
 
 				(define (apply-head st e)
+					(lets ((h (car e)) (st (remember st 'applies h (+ 1 (or (memo st 'applies h) 0)))) (lz st (lazy-of st h)))
+						(if (any (λ (i) (let ((x (list-ref (cdr e) i))) (and (pair? x) (pair? (cdr x)) (not (value? st x)) (not (opaque? st x))))) lz)
+							(apply-lazy st e lz)
+							(apply-strict st e))))
+
+				# a def whose parameters at lz occur only in branches of its ws_if: those arguments are not
+				# evaluated, the body is, so only the branch taken is; call by value would evaluate both
+				(define (apply-lazy st e lz)
+					(lets ((h (car e)) (d (def-of (env-of st) h))
+							(vps st (gather st (λ (st ix) (if (memv (car ix) lz) (values (cons (cdr ix) #f) st) (lets ((v p st (sx-eval st (cdr ix)))) (values (cons v p) st))))
+										(zip cons (iota 0 1 (length (cdr e))) (cdr e))))
+							(c st (cong st h (map cdr vps)))
+							(w q st (sx-eval st (subst (def-value d) (zip cons (def-args d) (map car vps))))))
+						(values w (tr c q) st)))
+
+				(define (apply-strict st e)
 					(lets ((h (car e))
-							(st (remember st 'applies h (+ 1 (or (memo st 'applies h) 0))))
 							(vps st (gather st (λ (st x) (lets ((v p st (sx-eval st x))) (values (cons v p) st))) (cdr e)))
 							(vs (map car vps))
 							(c st (cong st h (map cdr vps)))
@@ -807,7 +842,8 @@
 							((and m (eq? (car m) 'inline)) (emit-call st k e (caddr m) (cadr m)))
 							(m (values (cdr m) (car m) st))
 							(else
-								(lets ((start body st (if (any (λ (v) (compound st v)) vs) (by-lemma st h vs) (values #f #f st)))
+								(lets ((st (remember st 'computed h (+ 1 (or (memo st 'computed h) 0))))
+										(start body st (if (any (λ (v) (compound st v)) vs) (by-lemma st h vs) (values #f #f st)))
 										(start body st (if body (values start body st) (open st h vs)))
 										(w q st (sx-eval st body))
 										(p (or (tr start q) 'mEqId)))
