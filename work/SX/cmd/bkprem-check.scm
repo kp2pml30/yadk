@@ -13,8 +13,12 @@
 
 (define (closed? d) (and (eq? (decl-kind d) 'theorem) (null? (caddr d)) (null? (cadddr d))))
 
-# the abbreviations sxy_L, sxy_D: nullary class defs, conservative, which sxy_premises does not name
-(define (abbrev? d) (and (eq? (decl-kind d) 'def) (memq (decl-name d) '(sxy_L sxy_D)) (null? (caddr d)) (equal? (cadddr d) '(class ()))))
+# the abbreviations sxy_L, sxy_D: nullary class defs with a value, conservative, which sxy_premises does not name
+(define (abbrev? d)
+	(and (eq? (decl-kind d) 'def) (memq (decl-name d) '(sxy_L sxy_D)) (null? (caddr d)) (equal? (cadddr d) '(class ()))
+		(list-ref d 5)))
+
+(define (names? e x) (or (eq? e x) (and (pair? e) (or (names? (car e) x) (names? (cdr e) x)))))
 
 (define (own? ds)
 	(and (pair? ds) (eq? (decl-name (last ds #f)) 'sxy_premises)
@@ -40,6 +44,7 @@
 							((not (and (list? result) (= (length result) 3) (eq? (car result) 'wceq) (list? (cadr result))
 									(= (length (cadr result)) 3) (eq? (car (cadr result)) 'p4c_compile_cv)))
 								(fail "sx_cmd_result is not p4c_compile_cv L D = O"))
+							((or (names? premises 'sxy_L) (names? premises 'sxy_D)) (fail "sxy_premises names sxy_L or sxy_D"))
 							((not (equal? premises (cons 'sxc_bkPrem (cdr (cadr result)))))
 								(fail "sxy_premises is not sxc_bkPrem at sx_cmd_result's blocks and data"))
 							(else (say sys "bkprem check: sxy_premises is sxc_bkPrem at sx_cmd_result's L D") 0))))))))
