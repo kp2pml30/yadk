@@ -11,12 +11,14 @@
 # as left with hS. `ya-prove sx work/SX/cmd/src.scm` proves the source check `sx_cmd_result: p4c_src_cv L D = sx_True`
 # at the same L and D; with sxy_premises, bke2e's `sxc_bk_e2eV` takes both and leaves only hV, `ir_valid` of the
 # blocks. The premises and the source check are proved beside the backend run (they need only L and D), the
-# read-back after it. A failed premises proof or source check run fails the run; a False source check leaves hS.
+# read-back after it. A failed premises proof or source check run fails the run; a False source check leaves hS;
+# --no-prem skips both.
 # Usage: yaircc.sh IN.yair OUT.elf [--keep DIR] [--no-prem]
 # DIR (default OUT.proof) gets term.in (the translated L and D, to audit), bk/ (claim.mm0, joined.mm0, proof.mmb,
-# logs), src/ (the same for the source check) and prem/ (for sxy_premises). Nothing is written unless all succeeds. Exit 1 IN refused, 2 usage,
-# 3 the prover or mm0-c refused, or an internal check failed. YA_ELAB, YA_PROVE, MM0_C: the ya-elab, ya-prove and
-# mm0-c to run, else the flake's; YA_RUNTIME the ya-elab runtime with the shipped work/ beside it, else ya-prove's
+# logs), src/ and src.out (the same and the value for the source check) and prem/ (for sxy_premises). Nothing is
+# written unless all succeeds. Exit 1 IN refused, 2 usage, 3 the prover or mm0-c refused, or an internal check failed.
+# YA_ELAB, YA_PROVE, MM0_C: the ya-elab, ya-prove and mm0-c to run, else the flake's; YA_RUNTIME the ya-elab runtime
+# with the shipped work/ beside it, else ya-prove's
 set -euo pipefail
 me=yaircc
 usage() { echo "usage: $me.sh IN.yair OUT.elf [--keep DIR] [--no-prem]" >&2; exit 2; }
@@ -51,7 +53,7 @@ s=$(mktemp -d "$keep.XXXXXX")
 pid= spid=
 # the premises and source check jobs are process groups of their own (set -m), so an early exit ends each with all
 # it started
-stop() { [[ -z $1 ]] || { kill -- -"$1" 2>/dev/null; wait "$1" || true; }; }
+stop() { [[ -z $1 ]] || { kill -- -"$1" 2>/dev/null || true; wait "$1" || true; }; }
 trap 'stop "$pid"; stop "$spid"; rm -rf -- "$s"' EXIT
 
 # hL hD hJ hT hH at L and D, in $s/prem: the outcome is the file it ends with, `proved` (judged by mm0-c) or
@@ -164,8 +166,12 @@ else
 	echo "$me: premises not proved here: $why"
 fi
 if [[ -n $srcok ]]; then
-	echo "$me: source check proved: p4c_src_cv L D = sx_True (hs; with hV, hS by sxs_src) in $keep/src/joined.mm0"
-	[[ -z $proved ]] || echo "$me:   so sxc_bk_e2eV applies, its hc hP hs proved"
+	echo "$me: source check proved: p4c_src_cv L D = sx_True (hs) in $keep/src/joined.mm0"
+	if [[ -n $proved ]]; then
+		echo "$me:   so sxc_bk_e2eV applies, its hc hP hs proved"
+	else
+		echo "$me:   with hL hD and hV it gives hS by sxs_src"
+	fi
 elif [[ -n $prem ]]; then
 	echo "$me: source check False: p4c_src_cv L D = sx_False in $keep/src/joined.mm0, hS left"
 fi
