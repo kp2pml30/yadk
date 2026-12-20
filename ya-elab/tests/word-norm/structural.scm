@@ -1,0 +1,27 @@
+(import (core word-norm))
+
+# The callbacks and hypothesis names stand in for proofs here. These tests check the
+# generator's decisions; the separate proof fixtures check the emitted terms.
+(define (nat n) (list 'nat n))
+(define (expect ok label) (unless ok (error "word-norm:" label)))
+
+(define (main sys)
+	(let* ((a (wn-atom 'A 'na)) (b (wn-atom 'B 'nb)) (c (wn-atom 'C 'nc))
+			(z (wn-zero 'Z 'ez)) (zero (wn-lit 0))
+			(lhs (wn-add (wn-add (wn-add a z) b) c))
+			(rhs (wn-add a (wn-add b c)))
+			(p (wn-eq lhs rhs nat)))
+		(expect (pair? p) 'rebracket-and-drop-explicit-zero)
+		(expect (equal? p (wn-eq lhs rhs nat)) 'deterministic-preterm)
+		(expect (pair? (wn-eq (wn-add zero a) a nat)) 'drop-literal-zero)
+		(expect (not (wn-eq lhs (wn-add b (wn-add a c)) nat)) 'does-not-commute)
+		(expect (not (wn-eq (wn-add (wn-atom 'Z 'nz) a) a nat)) 'does-not-guess-zero)
+		(expect (not (wn-lit -1)) 'negative-literal)
+		(expect (not (wn-lit 18446744073709551616)) 'oversized-literal)
+		(expect (not (wn-wrap-id 'nt #f)) 'no-whole-sum-bound)
+		(expect (not (wn-cancel64-zero 'nb #f 'eq)) 'no-word-offset-proof)
+		(let ((unused (lambda args (error "word-norm: invalid input reached an arithmetic callback" args))))
+			(expect (not (wn-wrap-add 18446744073709551616 0 unused unused unused unused)) 'nonword-wrap-input)
+			(expect (not (wn-wrap-add 0 -1 unused unused unused unused)) 'negative-wrap-input)
+			(expect (not (wn-page-round -1 'q 'a unused unused unused unused)) 'negative-page-input)))
+	0)

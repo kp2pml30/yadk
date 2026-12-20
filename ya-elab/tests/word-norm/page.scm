@@ -1,0 +1,36 @@
+(import (core file) (core main) (core word-norm)
+	(prefix (only (R3.1.3 backend sys) F) sys:)
+	(prefix (only (R3.1.3 stagebe R3.2.3 bk flow) F) flow:)
+	(only (R3.2.3 a64 sem) bkM-nat bkM-add bkM-mul bkM-lt))
+
+(define F (proof-file "page.mm0"))
+(import-unit F sys:F)
+(import-unit F flow:F)
+
+(def F wn_4095 () class #"Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))")
+
+(theorem F pub wn_page_aligned
+	((G wff) (X class) (bound q set) (nx #"G -> pNat X"))
+	#"G -> E. q (pNat q /\ x_pageUp X = pMul u1000 q)"
+	(wn-page-fact 'nx 'q 'aligned))
+
+(theorem F pub wn_page_le ((G wff) (X class) (nx #"G -> pNat X"))
+	#"G -> word_le X (x_pageUp X)"
+	(wn-page-fact 'nx 'q 'le))
+
+(theorem F pub wn_layout_pages
+	((G wff) (H X Y class) (nh #"G -> pNat H") (nx #"G -> pNat X") (ny #"G -> pNat Y"))
+	#"G -> pAdd (pAdd H (x_pageUp X)) (x_pageUp Y) = pAdd H (pAdd (x_pageUp X) (x_pageUp Y))"
+	(let ((h (wn-atom 'H 'nh)) (x (wn-page (wn-atom 'X 'nx) 'q)) (y (wn-page (wn-atom 'Y 'ny) 'r)))
+		(wn-eq (wn-add (wn-add h x) y) (wn-add h (wn-add x y)) bkM-nat)))
+
+(theorem F pub wn_page_4095 ((G wff)) #"G -> x_pageUp wn_4095 = u1000"
+	(wn-page-round 4095 'q 'a bkM-nat bkM-add bkM-mul bkM-lt))
+
+(theorem F pub wn_page_4096 ((G wff)) #"G -> x_pageUp u1000 = u1000"
+	(wn-page-round 4096 'q 'a bkM-nat bkM-add bkM-mul bkM-lt))
+
+(theorem F pub wn_page_4097 ((G wff)) #"G -> x_pageUp (Tb1 u800) = u2000"
+	(wn-page-round 4097 'q 'a bkM-nat bkM-add bkM-mul bkM-lt))
+
+(define main (proof-main F))
