@@ -209,7 +209,7 @@ untrue cells-more 'more than 1 cells: hS is false (bk_dataOk wants exact counts)
 e2e() {
 	work/SX/cmd/yaircc.sh "$t/$1.yair" "$s/$1.elf" >"$s/$1.e2e.log" 2>&1 || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: yaircc"; }
 	grep -q '^yaircc: theorem: theorem sx_cmd_result: \$ p4c_compile_cv ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: no theorem"; }
-	grep -q '^yaircc: premises proved: hL hD hJ hT hH, ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: premises not proved"; }
+	grep -q '^yaircc: premises proved: hL hD hJ hT hH, as sxy_premises: sxc_bkPrem L D ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: premises not proved"; }
 	grep -q '^yaircc: source check proved: ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: source check not proved"; }
 	[[ $(sed -n '/^yaircc: premises left:$/,/^yaircc: wrote /p' "$s/$1.e2e.log" | grep -c '^  - ') == 1 ]] &&
 		grep -q '^  - hV: ir_valid ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: not hV alone left"; }
