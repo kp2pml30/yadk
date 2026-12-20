@@ -4,8 +4,9 @@
 # fg2 give the terms of ya-elab/tests/sx/data/prem (whose annotated peaks sx-prem proves); each feature outside the
 # subset is refused with its name; every truncation of the example and every octet of it set to 0xff, 0x80 or
 # 0x00, and garbage, are refused or decoded, never a crash; the untrusted compiler on the decoded example gives the
-# pinned ELF, which exits 0. With WASMCC_E2E=1 also the whole compiler on the octet
-# example (heavy: c_r34_compile's proof, many GB and hours, see SX-pilot): the ELF is the pinned one and exits 0
+# pinned ELF, which exits 0; wasmcc.sh refuses a decoder output whose Args B K are not its own. With WASMCC_E2E=1
+# also the whole compiler on the octet example (heavy: c_r34_compile's proof, many GB and hours, see SX-pilot): the
+# ELF is the pinned one and exits 0
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 lisp=${YA_LISP:-$(command -v ya-lisp || echo "$(nix build --no-link --print-out-paths .#ya-lisp)/bin/ya-lisp")}
@@ -141,6 +142,51 @@ head -n -1 "$s/ex.in" >"$s/ex.sxv"
 chmod +x "$s/untrusted.elf"
 "$s/untrusted.elf" || fail "untrusted: the ELF exits $?"
 echo "ok: untrusted compile"
+
+# wasmcc.sh on a decoder whose Args B K line is not the command's (B 9 made 8): refused before any prover runs,
+# nothing written
+printf '#!/usr/bin/env bash\n"%s" "$@" || exit\nsed -i "$ s/ 9 5$/ 8 5/" "$3"\n' "$lisp" >"$s/tamper"
+printf '#!/usr/bin/env bash\necho "prover reached" >&2\nexit 9\n' >"$s/noprove"
+chmod +x "$s/tamper" "$s/noprove"
+code=0
+YA_LISP=$s/tamper YA_PROVE=$s/noprove bash $t/wasmcc.sh "$s/ex.wasm" "$s/tamper.elf" --args 1 --budget 9 --k 5 \
+	>"$s/tamper.log" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -qF "the decoder's Args B K line is not \"(SCons 1 SNil) 9 5\": (SCons 1 SNil) 8 5" "$s/tamper.log" ||
+	{ cat "$s/tamper.log" >&2; fail "tampered Args B K: exit $code"; }
+[[ ! -e $s/tamper.elf && ! -e $s/tamper.elf.proof ]] || fail "tampered Args B K: wrote its output"
+ls "$s" | grep -q '^tamper\.elf\.proof\.' && fail "tampered Args B K: left its scratch directory"
+echo "ok: control tampered Args B K refused"
+
+# wasmcc.sh's checks across the judged files, with a stand-in prover writing the statements of ex's real runs
+# (wasm/ex.theorems: sx_cmd_result as stage.scm writes it, its result cut; sxp_premises; sxp_dec*, sxp_ty* as prem.scm
+# writes them): accepted; with sx_cmd_result about another K, refused before anything is written
+printf '%s\n' '#!/usr/bin/env bash' 'th=$WASMCC_THEOREMS' \
+	'if [[ $1 == sx ]]; then mkdir -p "$6"; sed -n 1p "$th" | sed "$WASMCC_EDIT" >"$6/joined.mm0"; cp "$WASMCC_ELF" "$4"; exit; fi' \
+	'for a; do [[ $p == --keep ]] && d=$a; p=$a; done' \
+	'mkdir -p "$d"; if [[ " $* " == *" --decoders "* ]]; then sed -n "3,\$p" "$th"; else sed -n 2p "$th"; fi >"$d/joined.mm0"' \
+	>"$s/standin"
+chmod +x "$s/standin"
+standin() {
+	WASMCC_THEOREMS=$t/wasm/ex.theorems WASMCC_ELF=$s/untrusted.elf WASMCC_EDIT=$1 YA_PROVE=$s/standin \
+		bash $t/wasmcc.sh "$s/ex.wasm" "$s/$2.elf" --args 1 --budget 9 --k 5 >"$s/$2.log" 2>&1
+}
+standin '' standin || { cat "$s/standin.log" >&2; fail "stand-in: refused"; }
+grep -qF 'wasmcc: theorem: theorem sx_cmd_result: $ c_r34_compile (sx_Module' "$s/standin.log" &&
+	grep -qF '(sx_SCons (sx_B1 sx_Z) sx_SNil) (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) (sx_B1 (sx_B0 (sx_B1 sx_Z))) = sx_cmd_o0 $;' \
+		"$s/standin.log" || { cat "$s/standin.log" >&2; fail "stand-in: Args B K not printed in full"; }
+echo "ok: stand-in judged files accepted"
+code=0
+standin 's/ (sx_B1 (sx_B0 (sx_B1 sx_Z))) = / (sx_B0 (sx_B1 sx_Z)) = /' standin-k || code=$?
+[[ $code == 3 ]] && grep -qF 'sx_cmd_result is not about the M Args B K of sxp_tyMod' "$s/standin-k.log" ||
+	{ cat "$s/standin-k.log" >&2; fail "stand-in with another K: exit $code"; }
+[[ ! -e $s/standin-k.elf && ! -e $s/standin-k.elf.proof ]] || fail "stand-in with another K: wrote its output"
+echo "ok: control sx_cmd_result about another K refused"
+code=0
+standin 's/(sx_CCons (sx_C32 sx_Z) /(sx_CCons (sx_C32 (sx_B1 sx_Z)) /' standin-m || code=$?
+[[ $code == 3 ]] && grep -qF 'sx_cmd_result is not about the M Args B K of sxp_tyMod' "$s/standin-m.log" ||
+	{ cat "$s/standin-m.log" >&2; fail "stand-in with another module: exit $code"; }
+[[ ! -e $s/standin-m.elf && ! -e $s/standin-m.elf.proof ]] || fail "stand-in with another module: wrote its output"
+echo "ok: control sx_cmd_result about another module refused"
 
 # (d) end to end
 if [[ -n ${WASMCC_E2E:-} ]]; then

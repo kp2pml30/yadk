@@ -10,9 +10,9 @@
 # B is the budget, K the table exponent, ARG... function 0's arguments. --keep DIR keeps the files in DIR, 1 run at
 # a time; --control claim|row is a negative control (prem.scm), for gates: refused by the prover, then judged by
 # mm0-c: claim, the honest run's MMB against the control's claim; row, the control's proof with the honest proofs of
-# the theorems that fail (by MMU: the first such run is cold). --decoders proves the decoders on the inputs instead
-# of the premises (prem.scm), apart as their units are of another world (SX/eval/lemmas); control claim only. --unit
-# PATH, a path under work/ without extension, writes the claim and its proof as the unit PATH (unit.sh). It needs
+# the theorems that fail (by MMU: the first such run is cold). --decoders proves the decoders on the inputs and their
+# types instead of the premises (prem.scm), apart as their units are of another world (SX/eval/lemmas); control claim
+# only. --unit PATH, a path under work/ without extension, writes the claim and its proof as the unit PATH (unit.sh). It needs
 # ya-elab, mm0-c and the proof libraries under work/: WORK, else the first above the current directory, else next
 # to ya-elab
 set -euo pipefail
@@ -82,7 +82,7 @@ timed() {
 # the steps run where set -e does not hold (timed's caller tests them): each status is tested
 # gen DIR CONTROL: the claim and the proof program into DIR
 gen() { "$lisp" -I "$here" "$s/gen.scm" "$module" "$1" "$work" "$2" "${decoders:--}" "$b" "$k" ${args[@]+"${args[@]}"} || return 1; }
-if [[ -n $decoders ]]; then roots=sxp_decMod,sxp_decArgs,sxp_decB,sxp_decK; else roots=sxp_premises; fi
+if [[ -n $decoders ]]; then roots=sxp_decMod,sxp_decArgs,sxp_decB,sxp_decK,sxp_tyMod,sxp_tyArgs,sxp_tyB,sxp_tyK; else roots=sxp_premises; fi
 # check_ DIR OUT [OPTION...]: the proof program of DIR checked, written to OUT
 check_() {
 	local dir=$1 out=$2 opts=()

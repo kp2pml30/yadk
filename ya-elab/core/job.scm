@@ -168,7 +168,7 @@
 					# the job units of i's closure, each of whose jobs gives it only its own steps
 					(deps (λ (i) (reverse (ff-fold (λ (out k v) (if (get job k #f) (cons k out) out)) '() (get closure i empty)))))
 					(js (filter (λ (i) (get job i #f)) is))
-					(jrun (fold (λ (ff k) (put ff k (opt run k))) (put empty 'proofs (proofs? run)) result-options))
+					(jrun (fold (λ (ff k) (put ff k (opt run k))) (put (put empty 'proofs (proofs? run)) 'objects (opt run 'objects)) result-options))
 					(rs (zip cons js (if (null? js) '() (par-dag (λ (i rs) (unit-job jrun S table i rs)) (map (λ (i) (cons i (deps i))) js) job-share))))
 					# an entry is of a run in which no import changed its Lisp world, which its key, of
 					# the interfaces of the imports, does not say

@@ -24,7 +24,8 @@
 # term, or def that cannot be opened (a graph), stands for itself. Else a head is, in this order: a rule; ws_if,
 # decided by proving its condition or its negation; sx_head, sx_argK;
 # a constructor def (body sx_node sym_S (ws_pr X1 .. mz)); a function: H_eq (premises -> H X.. = R) if
-# the environment has it, else a def without dummies, unfolded. Each call of a function on values is
+# the environment has it, else a def without dummies, unfolded; such a def's arguments it uses only in
+# branches of its ws_if are not evaluated before, so only the branch taken is. Each call of a function on values is
 # proved once, as PREFIX_cN: H VALUES = VALUE, and referred to after, so proofs are DAGs. Arguments
 # that are no values are evaluated first and rewritten by congruence: HEq or H_eq of that shape
 # (A = B -> .. -> H A.. = H B..), or H_cong (hypotheses), if the environment has it, else PREFIX_kN,
@@ -166,20 +167,24 @@
 			(fold (λ (m r) (let ((h (car (list-ref r 4)))) (put m h (append (get m h '()) (list r))))) empty
 				(filter (λ (r) (pair? (list-ref r 4))) rs)))
 
-		# the argument intros are indexed by: the class of X e. T, as X is mostly a variable; else the first
-		(define (intro-arg pred args)
-			(cond ((null? args) #f) ((and (eq? pred 'wcel) (pair? (cdr args))) (cadr args)) (else (car args))))
+		# an intro is indexed by PRED/I/HEAD, its conclusion's first argument I that is no variable and its
+		# head; by PRED/* when all are variables, tried after the others as such a rule fits any fact
+		(define (intro-key pred args vars)
+			(let loop ((as args) (i 0))
+				(cond
+					((null? as) (sym pred "/*"))
+					((pair? (car as)) (sym pred "/" i "/" (car (car as))))
+					((not (memq (car as) vars)) (sym pred "/" i "/" (car as)))
+					(else (loop (cdr as) (+ i 1))))))
 
-		# PRED/HEAD of a fact: its predicate and the head of its intro-arg, * for a variable or none
-		(define (intro-key pred a vars)
-			(sym pred "/" (cond ((pair? a) (car a)) ((and a (not (memq a vars))) a) (else "*"))))
-
-		# intros by intro-key of their conclusion: ((POSITION . NAME) ...), in their order
-		(define (intro-index env names)
+		# intros by intro-key of their conclusion: ((POSITION . NAME) ...), in their order; of the first LEAD
+		# names, those that fit any fact are PRED/^, tried with the keyed ones
+		(define (intro-index env names lead)
 			(fold
 				(λ (m in)
 					(lets ((t (env-thm env (cdr in))) (c (cdr (premises (list-ref t 4))))
-							(k (intro-key (car c) (intro-arg (car c) (cdr c)) (map binder-name (caddr t)))))
+							(k (intro-key (car c) (cdr c) (map binder-name (caddr t))))
+							(k (if (and (eq? k (sym (car c) "/*")) (< (car in) lead)) (sym (car c) "/^") k)))
 						(put m k (append (get m k '()) (list in)))))
 				empty (zip cons (iota 0 1 (length names)) names)))
 
@@ -201,7 +206,7 @@
 						(cons 'sdefs (fold (λ (m n) (if (sym-def? env n) (put m n #t) m)) empty (cadr (env-names env))))
 						(cons 'intros
 							(let ((have (λ (ns) (filter (λ (n) (and (env-thm env n) (not (memq n (opt 'intros))))) ns))))
-								(intro-index env (append (have sized-first) (opt 'intros) (have sized-intros)))))
+								(intro-index env (append (have sized-first) (opt 'intros) (have sized-intros)) (length (have sized-first)))))
 						(cons 'ctors (opt 'ctors))
 						(cons 'rules (by-lhs (map (λ (n) (rule-of env n)) (opt 'rules))))
 						(cons 'nerules (by-lhs (map (λ (n) (rule-of env n)) (opt 'nes))))
@@ -215,7 +220,17 @@
 											((part-form env h n) => (λ (is) (list 'part n is)))
 											(else (error "sx-eval: no congruence:" n)))))))
 						(cons 'calls empty) (cons 'nes empty) (cons 'facts empty) (cons 'vals empty) (cons 'vnames empty)
-						(cons 'ifs 0) (cons 'evals 0)))))
+						(cons 'ifs 0) (cons 'evals 0)
+						(cons 'progress (let ((x (assq 'progress o))) (and x (cdr x))))))))
+
+		# option (progress . N): every N evaluations the counts and the most applied heads to stderr; reports only
+		(define (report st)
+			(let ((n (get st 'progress #f)) (k (get st 'evals 0)))
+				(if (and n (= 0 (remainder k n)))
+					(debug-print "sx-eval: " k " evals, " (get st 'n 0) " helpers, " (get st 'ifs 0) " ifs; "
+						(let ((top (λ (f) (let ((xs (sort (λ (a b) (> (cdr a) (cdr b))) (ff->list (get st f empty))))) (if (> (length xs) 24) (take xs 24) xs)))))
+							(list 'applied (top 'applies) 'computed (top 'computed)))))
+				st))
 
 		(define (env-of st) (get st 'env #f))
 
@@ -563,6 +578,26 @@
 						(if (not (open-body? d)) (error "sx-eval: no equation and no body without dummies for" h))
 						(values #f '() '() (subst (def-value d) (zip cons (def-args d) vs)))))))
 
+		# (values IS ST): the positions of the parameters of def h, a body without dummies and no equation, that
+		# occur only in the branches of a ws_if of it; '() for any other head
+		(define (lazy-of st h)
+			(let ((m (memo st 'lazy h)))
+				(if m
+					(values m st)
+					(let* ((d (and (not (ctor? st h)) (not (equation st h)) (def-of (env-of st) h)))
+							(is (if (and d (open-body? d))
+									(let* ((xs (def-args d))
+											(strict (let walk ((t (def-value d)) (in #f) (acc '()))
+														(cond
+															((symbol? t) (if (and (not in) (memq t xs)) (cons t acc) acc))
+															((not (pair? t)) acc)
+															((and (eq? (car t) 'ws_if) (= (length t) 4))
+																(walk (cadddr t) #t (walk (caddr t) #t (walk (cadr t) in acc))))
+															(else (fold (λ (acc x) (walk x in acc)) acc (cdr t)))))))
+										(filter (λ (i) (not (memq (list-ref xs i) strict))) (iota 0 1 (length xs))))
+									'())))
+						(values is (remember st 'lazy h is))))))
+
 		# (values PROOF ST), PROOF of ~ a = b, or #false when a and b are not values known to differ;
 		# PREFIX_nN once per pair of ground values. facts is all-facts of sx-eval, kept out of its group
 		# as the compile time of a group grows faster than its size
@@ -647,16 +682,23 @@
 
 				rewrite))
 
-		# the names of the intros that may conclude w, in their order: those of the head of w's first
-		# argument, of that head's body when it is a constructor or symbol, and of any argument
+		# the names of the intros that may conclude w: in their order those of PRED/^ and those keyed by an
+		# argument of w, its head or that head's body when it is a constructor or symbol; then those of PRED/*
 		(define (intros-for st w)
 			(lets ((idx (get st 'intros empty)) (env (env-of st))
-					(a (let ((x (intro-arg (car w) (cdr w)))) (if (pair? x) (view st x) x)))
-					(d (and (pair? a) (or (ctor? st (car a)) (sdef? st (car a))) (def-of env (car a))))
-					(b (and (open-body? d) (pair? (def-value d)) (car (def-value d))))
-					(keys (filter (λ (x) x) (list (and (pair? a) (car a)) (and b (not (eq? b (car a))) b) "*")))
-					(ins (apply append (map (λ (h) (get idx (sym (car w) "/" h) '())) keys))))
-				(map cdr (sort (λ (x y) (< (car x) (car y))) ins))))
+					(heads
+						(λ (x)
+							(lets ((a (if (pair? x) (view st x) x))
+									(d (and (pair? a) (or (ctor? st (car a)) (sdef? st (car a))) (def-of env (car a))))
+									(b (and (open-body? d) (pair? (def-value d)) (car (def-value d)))))
+								(cond ((not (pair? a)) '()) ((and b (not (eq? b (car a)))) (list (car a) b)) (else (list (car a)))))))
+					(keyed
+						(let loop ((as (cdr w)) (i 0) (acc '()))
+							(if (null? as)
+								acc
+								(loop (cdr as) (+ i 1) (append acc (apply append (map (λ (h) (get idx (sym (car w) "/" i "/" h) '())) (heads (car as)))))))))
+					(order (λ (ins) (map cdr (sort (λ (x y) (< (car x) (car y))) ins)))))
+				(append (order (append (get idx (sym (car w) "/^") '()) keyed)) (order (get idx (sym (car w) "/*") '())))))
 
 		# (values PROOF ST) of fact w by the first intro rule whose premises have proofs, PROOF #false if none
 		(define (by-intros st w facts)
@@ -723,7 +765,7 @@
 		(define sx-eval+condition
 			(let ()
 				(define (sx-eval st e)
-					(let ((env (env-of st)) (st (bump st 'evals)))
+					(let ((env (env-of st)) (st (report (bump st 'evals))))
 						(cond
 							((svar? st e) (values e #f st))
 							((not (pair? e)) (error "sx-eval: a variable in a closed term:" e))
@@ -741,9 +783,32 @@
 							(else (lets ((r pr st (rewrite st e all-facts))) (if r (lets ((v q st (sx-eval st r))) (values v (tr pr q) st)) (apply-head st e)))))))
 
 				(define (apply-head st e)
+					(lets ((h (car e)) (st (remember st 'applies h (+ 1 (or (memo st 'applies h) 0)))) (lz st (lazy-of st h)))
+						(if (and (any (λ (i) (let ((x (list-ref (cdr e) i))) (and (pair? x) (pair? (cdr x)) (not (value? st x)) (not (opaque? st x))))) lz)
+								(all (λ (i) (ground? st (list-ref (cdr e) i))) lz))
+							(apply-lazy st e lz)
+							(apply-strict st e '()))))
+
+				# a def whose parameters at lz occur only in branches of its ws_if, called on ground values: those
+				# arguments are not evaluated, the body is, so only the branch taken is; call by value would
+				# evaluate both. On other values the call is strict, as case lemmas need it
+				(define (apply-lazy st e lz)
+					(lets ((h (car e)) (d (def-of (env-of st) h)) (ixs (zip cons (iota 0 1 (length (cdr e))) (cdr e)))
+							(sps st (gather st (λ (st ix) (if (memv (car ix) lz) (values #f st) (lets ((v p st (sx-eval st (cdr ix)))) (values (cons v p) st)))) ixs))
+							(vps (map (λ (q) (or (cdr q) (cons (cdar q) #f))) (zip cons ixs sps))))
+						(if (not (all (λ (vp) (ground? st (car vp))) vps))
+							(apply-strict st e sps)
+							(lets ((c st (cong st h (map cdr vps))) (k (key (cons h (map car vps)))) (m (memo st 'lcalls k)))
+								(if m
+									(values (car m) (tr c (cdr m)) st)
+									(lets ((w q st (sx-eval st (subst (def-value d) (zip cons (def-args d) (map car vps))))))
+										(values w (tr c q) (remember st 'lcalls k (cons w q)))))))))
+
+				# pre: per argument its (VALUE . PROOF) when already evaluated, else #false; '() for none
+				(define (apply-strict st e pre)
 					(lets ((h (car e))
-							(st (remember st 'applies h (+ 1 (or (memo st 'applies h) 0))))
-							(vps st (gather st (λ (st x) (lets ((v p st (sx-eval st x))) (values (cons v p) st))) (cdr e)))
+							(vps st (gather st (λ (st xp) (if (cdr xp) (values (cdr xp) st) (lets ((v p st (sx-eval st (car xp)))) (values (cons v p) st))))
+										(zip cons (cdr e) (if (null? pre) (map (λ (x) #f) (cdr e)) pre))))
 							(vs (map car vps))
 							(c st (cong st h (map cdr vps)))
 							(r pr st (rewrite-again st h vps)))
@@ -786,7 +851,8 @@
 							((and m (eq? (car m) 'inline)) (emit-call st k e (caddr m) (cadr m)))
 							(m (values (cdr m) (car m) st))
 							(else
-								(lets ((start body st (if (any (λ (v) (compound st v)) vs) (by-lemma st h vs) (values #f #f st)))
+								(lets ((st (remember st 'computed h (+ 1 (or (memo st 'computed h) 0))))
+										(start body st (if (any (λ (v) (compound st v)) vs) (by-lemma st h vs) (values #f #f st)))
 										(start body st (if body (values start body st) (open st h vs)))
 										(w q st (sx-eval st body))
 										(p (or (tr start q) 'mEqId)))

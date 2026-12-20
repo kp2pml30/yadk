@@ -10,9 +10,10 @@
 #   4. read   the output back from the judged .mm0 (extract.scm, which checks it against the shipped
 #             files itself) and write OUT, by a rename
 # --keep DIR keeps claim.mm0, joined.mm0, proof.mmb and the logs in DIR, 1 run at a time; --control C is
-# a negative control (stage.scm), for gates; --cold as for ya-prove; --unit PATH, a path under RUNNER's work/
+# a negative control (stage.scm), for gates; --cold as for ya-prove; --strip writes the MMB without its
+# index (names for debuggers), which mm0-c judges the same; --unit PATH, a path under RUNNER's work/
 # without extension, writes the claim and its proof as the unit PATH (unit.sh) once OUT is written. It needs
-# ya-elab and mm0-c
+# ya-elab and mm0-c. YA_PROVE_PROGRESS=N reports to prove.log each N theorems proven (check --progress)
 set -euo pipefail
 here=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
 runtime=${runtime:-$here}
@@ -20,7 +21,7 @@ libraries=${libraries:-$runtime}
 spec=$(realpath -m -- "$here/../work")
 
 usage() {
-	echo 'usage: ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--control out|result|differ|input] [--unit PATH]' >&2
+	echo 'usage: ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--strip] [--control out|result|differ|input] [--unit PATH]' >&2
 	exit 2
 }
 (($# >= 3)) || usage
@@ -29,9 +30,10 @@ in=$(realpath -e -- "$2")
 out=$(realpath -m -- "$3")
 shift 3
 cache=$(realpath -m -- "${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}")
-keep= control= unit=
+keep= control= unit= strip=
 while (($#)); do
 	case $1 in
+	--strip) strip=--strip ;;
 	--keep) (($# >= 2)) || usage; keep=$(realpath -m -- "$2"); shift ;;
 	--unit) (($# >= 2)) || usage; unit=$(realpath -m -- "$2"); shift ;;
 	--cold) cache= ;;
@@ -80,6 +82,8 @@ run() { "$lisp" -I "$runtime" -I "$work" "$s/stage.scm" "$in" "$s" "$work" ${con
 prove() {
 	local opts=()
 	[[ -z $cache ]] || opts+=(--cache "$cache")
+	[[ -z $strip ]] || opts+=(--strip)
+	[[ -z ${YA_PROVE_PROGRESS:-} ]] || opts+=(--progress "$YA_PROVE_PROGRESS")
 	"$lisp" -I "$libraries" -I "$work" -I "$s" -I "$runtime" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
 }
 judge() {
@@ -99,6 +103,7 @@ join_trusted() {
 control_judge() {
 	local opts=()
 	[[ -z $cache ]] || opts+=(--cache "$cache")
+	[[ -z $strip ]] || opts+=(--strip)
 	mkdir -p -- "$s/honest" || return 1
 	"$lisp" -I "$runtime" -I "$work" "$s/stage.scm" "$in" "$s/honest" "$work" || return 1
 	"$lisp" -I "$libraries" -I "$work" -I "$s/honest" -I "$runtime" "$s/honest/proof.scm" check --base "$s/honest" --errors line --out "$s/honest/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/honest/prove.log" 2>&1 || { cat "$s/honest/prove.log" >&2; return 1; }

@@ -24,6 +24,7 @@
 #   proof goal    the term refine works on and the goal it is for, for errors
 #   scope         that goal's (HYPS . INSIDE), which the goals refine makes take
 #   shared        the parts of its term refine has proved: part → ((TARGET . NODE) ...)
+#   unbound       the metavariables elab-proof has made that were unbound when last looked at
 #   step          the step of a proof form being proved (core steps), the first of an error's path, or
 #                 #false
 #   taken         names of a proof form that no auxN takes, #false in other proofs
@@ -584,22 +585,31 @@
 						(xs st (instances S st (cdr templates) terms)))
 					(values (cons x xs) st))))
 
+		(define (metas-made s) (caddr ((store-stats (state-get s 'S)) (state-get s 'st))))
+
 		# pre against tgt at path: ok with a proof node. virtual: pre was made by
 		# refine-extra-args, so its parts have no place in the source but where (:at PATH P) says; made
 		# when a tactic of a proof form made it, and then no part of it has
 		(define (elab-proof pre tgt path virtual s)
 			(define (inner virtual) (and (eq? virtual 'made) virtual))
-			# a part used again (eq?) at the same target is its node again, unless it left goals or
-			# metavariables it made without a value, which each use has its own of (with-dummies counts
-			# them): 'shared maps each part to its (target . node)s, by the targets resolved, as
-			# unification only binds more
-			(define (metas-made s) (caddr ((store-stats (state-get s 'S)) (state-get s 'st))))
-			(define (bound-since? s from)
-				(lets ((S (state-get s 'S)) (st (state-get s 'st)) (mterms (or (state-get s 'mterms) empty)))
-					(let loop ((i from) (to (metas-made s)))
-						(or (>= i to)
-							(let ((m (get mterms i #f)))
-								(and m (lets ((kind x ts ((store-view S) st ((store-deref S) st m)))) (not (eq? kind 'meta))) (loop (+ i 1) to)))))))
+			# a part used again (eq?) at the same target is its node again, unless it left goals or made
+			# metavariables still unbound: each use needs its own of those, as with-dummies counts them.
+			# 'shared maps each part to its (target . node)s by resolved target, as unification only binds
+			# more
+			# 'unbound is (FLOOR SCANNED . IS): of the metavariables FLOOR up to SCANNED, IS those unbound
+			# when last looked at, the latest first. A bound one stays bound, so a look goes on from
+			# SCANNED and drops the ones bound since: (values bound? s)
+			(define (bound-since s from)
+				(lets ((S (state-get s 'S)) (st (state-get s 'st)) (mterms (or (state-get s 'mterms) empty))
+						(to (metas-made s))
+						(c (state-get s 'unbound))
+						(c (if (and c (<= (car c) from) (<= (cadr c) to)) c (list from from))))
+					(define (unbound? i)
+						(let ((m (get mterms i #f)))
+							(or (not m) (lets ((kind x ts ((store-view S) st ((store-deref S) st m)))) (eq? kind 'meta)))))
+					(lets ((is (let loop ((i (cadr c)) (is (cddr c))) (if (>= i to) is (loop (+ i 1) (if (unbound? i) (cons i is) is)))))
+							(is (let loop ((is is)) (if (and (pair? is) (>= (car is) from) (not (unbound? (car is)))) (loop (cdr is)) is))))
+						(values (not (and (pair? is) (>= (car is) from))) (state-put s 'unbound (cons (car c) (cons to is)))))))
 			(define (proof pre tgt path virtual s)
 				(if (pair? pre)
 					(lets ((S (state-get s 'S))
@@ -610,11 +620,13 @@
 						(if seen
 							(ok (cdr seen) s)
 							(let* ((m0 (metas-made s)) (r (proof-of pre tgt path virtual s)))
-								(if (and (result-ok? r) (eq? (state-get (result-state r) 'pending) (state-get s 'pending)) (bound-since? (result-state r) m0))
-									(lets ((s (result-state r))
-											(t st ((store-resolve S) (state-get s 'st) tgt))
-											(memo (or (state-get s 'shared) empty)))
-										(ok (result-value r) (state-put (with-st s st) 'shared (put memo pre (cons (cons t (result-value r)) (get memo pre '()))))))
+								(if (and (result-ok? r) (eq? (state-get (result-state r) 'pending) (state-get s 'pending)))
+									(lets ((bound s (bound-since (result-state r) m0)))
+										(if bound
+											(lets ((t st ((store-resolve S) (state-get s 'st) tgt))
+													(memo (or (state-get s 'shared) empty)))
+												(ok (result-value r) (state-put (with-st s st) 'shared (put memo pre (cons (cons t (result-value r)) (get memo pre '()))))))
+											(ok (result-value r) s)))
 									r))))
 					(proof-of pre tgt path virtual s)))
 			(define (proof-of pre tgt path virtual s)
@@ -710,7 +722,8 @@
 						(fail-at s 'arity "more arguments than hypotheses, and no refine-extra-args" (child path virtual (caar args)))
 						(let ((pre (hook (list ':verb node ty) (map (λ (a) (list ':at (child path virtual (car a)) (cdr a))) args))))
 							((traced (list 'refine-extra-args (cadr node) (map cdr args)) (λ (s) (proof pre tgt path (or (inner virtual) #t) s))) s)))))
-			(proof pre tgt path virtual s))
+			(lets ((m (metas-made s)) (r (proof pre tgt path virtual (state-put s 'unbound (list m m)))))
+				(make-result (result-ok? r) (result-value r) (state-put (result-state r) 'unbound (state-get s 'unbound)))))
 
 		# MM1's (f x @ g y) is (f x (g y)); transpiled proofs keep the @ their source wrote. A list with
 		# head data stays as it is. A part used again (eq?) is desugared once, and a part with no @ is
@@ -835,6 +848,18 @@
 		(define (has-meta? e)
 			(if (pair? e) (any has-meta? (cdr e)) (meta-symbol? e)))
 
+		# has-meta? of e, free an ff of the lists known to have none, which shared parts are found in
+		# again: (values HAS FREE)
+		(define (meta-in e free)
+			(cond
+				((not (pair? e)) (values (meta-symbol? e) free))
+				((get free e #f) (values #f free))
+				(else
+					(let loop ((xs (cdr e)) (free free))
+						(if (null? xs)
+							(values #f (put free e #t))
+							(lets ((m free (meta-in (car xs) free))) (if m (values #t free) (loop (cdr xs) free))))))))
+
 		# the variables of the declaration as MM0 binders, dummies as .x: SORT
 		(define (var-texts s)
 			(define (sym x) (symbol->string x))
@@ -944,8 +969,9 @@
 										(r st ((store-resolve S) (state-get s 'st) t))
 										(e memo (unbuild-memo S st ctx r (state-get s 'names) (λ (i) (get (state-get s 'mnames) i #f))
 												(or (state-get s 'extract-memo) empty)))
-										(s (state-put (with-st s st) 'extract-memo memo)))
-									(if (has-meta? e)
+										(m free (meta-in e (or (state-get s 'extract-free) empty)))
+										(s (pipe (with-st s st) (put 'extract-memo memo) (put 'extract-free free))))
+									(if m
 										(k (fail-at s 'unsolved (msg "a metavariable has no value: " (math s e)) path 'metas (meta-notes s (shown-metas s (list e)))))
 										(values e s))))
 							# a node refine shared, or a have's proof used again, is 1 proof again: 'extract-walk maps

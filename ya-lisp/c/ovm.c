@@ -180,6 +180,7 @@ static word *gc(struct vm *v, word size, word *regs) {
    nfree = v->memend - regs;
    if (v->genstart == v->memstart) {
       intptr_t heapsize = v->memend - v->memstart;
+      v->full++;
       intptr_t nused = heapsize - nfree;
       intptr_t cap = nused / 8 > HEADROOM ? nused / 8 : HEADROOM;
       intptr_t want = nused / 2 < cap ? nused / 2 : cap;

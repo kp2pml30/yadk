@@ -64,9 +64,18 @@ rejected sqrt-out 'error[statement] in sx_cmd_result' "$prove" sx "$t/sqrt.scm" 
 judged sqrt-out 'error[statement] in sx_cmd_result'
 rejected input "the theorem's arguments are not the values of" "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/input.out" --control input
 mm0c=$(nix build --no-link --print-out-paths .#mm0-c)/bin/mm0-c
+# --strip: the MMB without its index, which mm0-c accepts against the claim and, as spec-strip below,
+# rejects against a wrong one
+printf '20\n' >"$s/strip.in"
+"$prove" sx "$t/demo.scm" "$s/strip.in" "$s/strip.out" --keep "$s/strip" --strip >"$s/strip.log" 2>&1 || { cat "$s/strip.log" >&2; fail strip; }
+[[ $(<"$s/strip.out") == 5 ]] || fail "strip: $(<"$s/strip.out"), not 5"
+[[ $(wc -c <"$s/strip/proof.mmb") -lt $(wc -c <"$s/demo/proof.mmb") ]] || fail "strip: an MMB no smaller than with the index"
+"$mm0c" "$s/strip/proof.mmb" <"$s/strip/joined.mm0" >/dev/null || fail "strip: mm0-c rejects the stripped MMB"
+echo "ok: strip, $(wc -c <"$s/strip/proof.mmb") of $(wc -c <"$s/demo/proof.mmb") bytes"
 sed 's|^\(theorem sx_cmd_result: .*\) = .* \$;$|\1 = sx_B0 (sx_B1 sx_Z) $;|' "$s/demo/joined.mm0" >"$s/spec.mm0"
 ! cmp -s "$s/demo/joined.mm0" "$s/spec.mm0" || fail "spec control unchanged"
 rejected spec 'at sx_cmd_result: expression mismatch' "$mm0c" "$s/demo/proof.mmb" <"$s/spec.mm0"
+rejected spec-strip 'expression mismatch' "$mm0c" "$s/strip/proof.mmb" <"$s/spec.mm0"
 # a piece of the result one bit off
 sed '/^def sx_cmd_o0: /s/sx_B0 (/sx_B1 (/' "$s/demo-deep/joined.mm0" >"$s/piece.mm0"
 ! cmp -s "$s/demo-deep/joined.mm0" "$s/piece.mm0" || fail "piece control unchanged"
@@ -83,7 +92,8 @@ rejected ax-weak 'at ax_mp: hypothesis number mismatch' "$mm0c" "$s/sqrt/proof.m
 # the extractor on its own: the .mm0 it reads must be the shipped files' and the claim's, with ZF's axioms
 # and the expected numerals and pairs
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
-root=$PWD/work
+# the shipped files are the work/ next to the ya-elab sources ya-prove runs (sx.sh), not this checkout's
+root=$(realpath -e -- "$(sed -n 's/^runtime=//p' "$prove")/../work")
 mapfile -t request <"$s/sqrt/request"
 extract() { "$lisp" -I ya-elab ya-elab/sx-cmd/extract.scm "$1" "$2" "$3" "${request[0]}" "${request[1]}" "$s/sqrt.in" "$s/sqrt/untrusted.out" "$s/$4.out"; }
 extract "$s/sqrt/joined.mm0" "$s/sqrt/trusted.mm0" "$root" x-ok >"$s/x-ok.log" || { cat "$s/x-ok.log" >&2; fail x-ok; }
@@ -110,6 +120,15 @@ find "$s/x-pinned" -name '*.mm0' -exec sed -i 's/^def Tb0 (A:class): class = \$ 
 "$lisp" ya-elab/mm0-join.scm "$s/x-pinned.mm0" "$s/x-pinned.joined.mm0"
 grep -q '^def Tb0 (A:class): class = \$ pAdd A (ms A) \$;$' "$s/x-pinned.joined.mm0" || fail "x-pinned: unchanged"
 rejected x-pinned 'def Tb0 is not the expected one' extract "$s/x-pinned.joined.mm0" "$s/x-pinned.mm0" "$s/x-pinned" x-pinned
+# the end to end theorems the commands rest on: sxc_e2e (sx-prem's premises to R3), sxc_bk_e2e (yaircc's)
+for u in e2e bke2e; do
+	"$prove" "$t/$u.scm" "$t/$u.mm0" >"$s/$u.log" 2>&1 || { cat "$s/$u.log" >&2; fail "$u"; }
+	echo "ok: $u"
+done
+# prem/check.sh: sx-prem's premises, decoders and controls
+YA_ELAB=$lisp YA_PROVE=$prove bash "$t/prem/check.sh"
 # wasmcc.sh: its decoder; its end to end run with WASMCC_E2E=1
 YA_PROVE=$prove bash "$t/wasmcc-check.sh"
+# yaircc.sh: its translation and refusals; its end to end runs with YAIRCC_E2E=1
+YA_ELAB=$lisp YA_PROVE=$prove bash "$t/yair/check.sh" ${YAIRCC_E2E:+--e2e}
 echo OK

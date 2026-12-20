@@ -288,7 +288,7 @@
 						(and (all number? path) (memq field '(expected actual))
 							(list (if (eq? field 'expected) 'expected-term 'actual-term) field path))))))
 
-		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--profile] [--emit FILE] [--out FILE.mmu | --out FILE.mmb [--strip] [--prune NAME,...]] [--cache DIR] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING] [--negative-control FILE.mmu]")
+		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--profile] [--progress N] [--emit FILE] [--out FILE.mmu | --out FILE.mmb [--strip] [--prune NAME,...]] [--cache DIR] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING] [--negative-control FILE.mmu]")
 
 		# run with its format, that of --out's file, MMB when there is none; or a message
 		(define (with-format run)
@@ -319,6 +319,7 @@
 									((equal? k "--errors") (if (member v '("line" "sexp")) (loop more (put run 'errors (string->symbol v))) usage))
 									((equal? k "--fuel") (let ((n (string->number v 10))) (if (and n (>= n 0)) (loop more (put run 'fuel n)) usage)))
 									((equal? k "--repeat") (let ((n (string->number v 10))) (if (and n (>= n 0)) (loop more (put run 'repeat n)) usage)))
+									((equal? k "--progress") (let ((n (string->number v 10))) (if (and n (> n 0)) (loop more (put run 'every n)) usage)))
 									((equal? k "--emit") (loop more (put run 'emit v)))
 									((equal? k "--out") (loop more (put run 'out v)))
 									((equal? k "--prune")
@@ -359,6 +360,11 @@
 			(let ((parts (split-char (symbol->string u) #\/)))
 				(string->symbol (if (null? (cdr parts)) (symbol->string u) (car parts)))))
 
+		# a theorem's name without its trailing digits, as generated helpers are numbered
+		(define (stem name)
+			(let loop ((cs (reverse (string->list (symbol->string name)))))
+				(if (and (pair? cs) (pair? (cdr cs)) (char<=? #\0 (car cs)) (char<=? (car cs) #\9)) (loop (cdr cs)) (string->symbol (list->string (reverse cs))))))
+
 		# --profile: where the time of the run went, in ms
 		(define (print-profile sys run prof t1 t2 t3)
 			(lets ((kinds (caddr prof)) (units (cadddr prof)) (thms (list-ref prof 4))
@@ -368,7 +374,10 @@
 				(for-each (λ (x) (say sys "profile: kind " (car x) " " (ms (cdr x)) " ms")) (largest kinds 20))
 				(for-each (λ (x) (say sys "profile: task " (car x) " " (ms (cdr x)) " ms")) (largest tasks 30))
 				(for-each (λ (x) (say sys "profile: unit " (car x) " " (ms (cdr x)) " ms")) (largest units 15))
-				(for-each (λ (x) (say sys "profile: theorem " (car x) " " (ms (cdr x)) " ms")) (largest thms 15))))
+				(for-each (λ (x) (say sys "profile: theorem " (car x) " " (ms (cdr x)) " ms")) (largest thms 15))
+				(lets ((stems (ff-fold (λ (ff k t) (let* ((s (stem k)) (c (get ff s '(0 . 0)))) (put ff s (cons (+ 1 (car c)) (+ t (cdr c)))))) empty thms))
+						(times (ff-map (λ (s c) (cdr c)) stems)))
+					(for-each (λ (x) (say sys "profile: stem " (car x) " " (car (get stems (car x) #f)) " theorems " (ms (cdr x)) " ms")) (largest times 15)))))
 
 		# elaborate per run; → exit status
 		(define (check-file sys f run)
@@ -525,11 +534,18 @@
 					(begin (write-stderr sys (string-append run "\n")) 2)
 					(lets ((memo (and (not (opt run 'only)) (not (opt run 'variants)) (not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)) (opt run 'cache)))
 							(run (open-run sys f run (car cl) memo))
+							# MMB objects made as theorems are proven, their proofs dropped, unless an output reads them
+							(run (put run 'objects
+									(and (eq? (opt run 'format) 'mmb) (or (opt run 'out) memo) (not (opt run 'only)) (not (opt run 'variants))
+										(not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)))))
 							(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
 							(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) (opt run 'model-build) mm0-path))
 							(run (pipe run
 									(put 't0 t0)
 									(put 'clock (and (opt run 'profile) (λ () (sys-clock sys))))
+									(put 'progress
+										(let ((n (opt run 'every)))
+											(and n (cons n (λ (text) (write-stderr sys (msg "progress: " (ms (- (sys-clock sys) t0)) " ms: " text "\n")))))))
 									(put 'mm0-path mm0-path)
 									(put 'mm0-loaded loaded)
 									(put 'mm0-flat flat)
