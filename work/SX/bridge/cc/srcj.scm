@@ -187,4 +187,12 @@
 		(theorem F sxs_endAll ((L class) (bound x a s t i y u k x1 g a1 b1 w v i1 n n1 m y1 q1 t1 o x2 l2 w2 v2 k2 m2 k3 m3 q set))
 			(s irlT " L -> A. n (sx_isNat n -> paLT (natv n) " nbL " -> " (end-br "n") ")")
 			`(!! iald n ,(cons '!! (cons 'sxs_endAt end-bs))))
+		(define Dd "(sxb_data (sxb_cvG sxb_codeG) D)")
+		(define grp-br (s "(sx_head (c_src_grps__at_cv_eq (nat_range (c_bk_n L n)) L D n) = sym_True -> A. m (word_below (bk_n "
+			Ld " (natv n)) m -> p4c_grpOk " Ld " " Dd " (natv n) m))"))
+		(theorem F pub sxs_srcE ((L D class) (bound n m set))
+			(s "A. n (sx_isNat n -> paLT (natv n) " nbL " -> " grp-br ") -> " irlT " L -> sx_isc_Data sxt_c_CodeVal D -> ir_valid (bk_prog " Ld
+				") -> p4c_src_cv L D = sx_True -> p4c_src " Ld " " Dd)
+			(lets ((h (λ (k) (hyp 5 k))))
+				(curry 5 (mp* '(!! sxs_srcParts n m) `(Lsyl (!! sxs_endAll x a s t i y u k x1 g a1 b1 w v i1 n n1 m y1 q1 t1 o x2 l2 w2 v2 k2 m2 k3 m3 q) ,(h 2)) (h 1) (h 2) (h 3) (h 4) (h 5)))))
 		))
