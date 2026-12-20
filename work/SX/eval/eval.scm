@@ -784,23 +784,31 @@
 
 				(define (apply-head st e)
 					(lets ((h (car e)) (st (remember st 'applies h (+ 1 (or (memo st 'applies h) 0)))) (lz st (lazy-of st h)))
-						(if (any (λ (i) (let ((x (list-ref (cdr e) i))) (and (pair? x) (pair? (cdr x)) (not (value? st x)) (not (opaque? st x))))) lz)
+						(if (and (any (λ (i) (let ((x (list-ref (cdr e) i))) (and (pair? x) (pair? (cdr x)) (not (value? st x)) (not (opaque? st x))))) lz)
+								(all (λ (i) (ground? st (list-ref (cdr e) i))) lz))
 							(apply-lazy st e lz)
-							(apply-strict st e))))
+							(apply-strict st e '()))))
 
-				# a def whose parameters at lz occur only in branches of its ws_if: those arguments are not
-				# evaluated, the body is, so only the branch taken is; call by value would evaluate both
+				# a def whose parameters at lz occur only in branches of its ws_if, called on ground values: those
+				# arguments are not evaluated, the body is, so only the branch taken is; call by value would
+				# evaluate both. On other values the call is strict, as case lemmas need it
 				(define (apply-lazy st e lz)
-					(lets ((h (car e)) (d (def-of (env-of st) h))
-							(vps st (gather st (λ (st ix) (if (memv (car ix) lz) (values (cons (cdr ix) #f) st) (lets ((v p st (sx-eval st (cdr ix)))) (values (cons v p) st))))
-										(zip cons (iota 0 1 (length (cdr e))) (cdr e))))
-							(c st (cong st h (map cdr vps)))
-							(w q st (sx-eval st (subst (def-value d) (zip cons (def-args d) (map car vps))))))
-						(values w (tr c q) st)))
+					(lets ((h (car e)) (d (def-of (env-of st) h)) (ixs (zip cons (iota 0 1 (length (cdr e))) (cdr e)))
+							(sps st (gather st (λ (st ix) (if (memv (car ix) lz) (values #f st) (lets ((v p st (sx-eval st (cdr ix)))) (values (cons v p) st)))) ixs))
+							(vps (map (λ (q) (or (cdr q) (cons (cdar q) #f))) (zip cons ixs sps))))
+						(if (not (all (λ (vp) (ground? st (car vp))) vps))
+							(apply-strict st e sps)
+							(lets ((c st (cong st h (map cdr vps))) (k (key (cons h (map car vps)))) (m (memo st 'lcalls k)))
+								(if m
+									(values (car m) (tr c (cdr m)) st)
+									(lets ((w q st (sx-eval st (subst (def-value d) (zip cons (def-args d) (map car vps))))))
+										(values w (tr c q) (remember st 'lcalls k (cons w q)))))))))
 
-				(define (apply-strict st e)
+				# pre: per argument its (VALUE . PROOF) when already evaluated, else #false; '() for none
+				(define (apply-strict st e pre)
 					(lets ((h (car e))
-							(vps st (gather st (λ (st x) (lets ((v p st (sx-eval st x))) (values (cons v p) st))) (cdr e)))
+							(vps st (gather st (λ (st xp) (if (cdr xp) (values (cdr xp) st) (lets ((v p st (sx-eval st (car xp)))) (values (cons v p) st))))
+										(zip cons (cdr e) (if (null? pre) (map (λ (x) #f) (cdr e)) pre))))
 							(vs (map car vps))
 							(c st (cong st h (map cdr vps)))
 							(r pr st (rewrite-again st h vps)))
