@@ -8,11 +8,13 @@
 # evaluator, checked by mm0-c against the shipped .mm0 files beside ya-prove's runtime, and read back by
 # bkprem-check.scm (ZF's axioms, the pinned defs, the claim's own only the defs sxy_L, sxy_D and closed theorems)
 # when bkprem.scm has a proof (none when a premise is false); else, or with --no-prem, they are printed
-# as left with hS. The premises are proved beside the backend run (they need only L and D), the read-back after it.
-# A failed premises proof fails the run.
+# as left with hS. `ya-prove sx work/SX/cmd/src.scm` proves the source check `sx_cmd_result: p4c_src_cv L D = sx_True`
+# at the same L and D; with sxy_premises, bke2e's `sxc_bk_e2eV` takes both and leaves only hV, `ir_valid` of the
+# blocks. The premises and the source check are proved beside the backend run (they need only L and D), the
+# read-back after it. A failed premises proof or source check run fails the run; a False source check leaves hS.
 # Usage: yaircc.sh IN.yair OUT.elf [--keep DIR] [--no-prem]
 # DIR (default OUT.proof) gets term.in (the translated L and D, to audit), bk/ (claim.mm0, joined.mm0, proof.mmb,
-# logs) and prem/ (the same for sxy_premises). Nothing is written unless all succeeds. Exit 1 IN refused, 2 usage,
+# logs), src/ (the same for the source check) and prem/ (for sxy_premises). Nothing is written unless all succeeds. Exit 1 IN refused, 2 usage,
 # 3 the prover or mm0-c refused, or an internal check failed. YA_ELAB, YA_PROVE, MM0_C: the ya-elab, ya-prove and
 # mm0-c to run, else the flake's; YA_RUNTIME the ya-elab runtime with the shipped work/ beside it, else ya-prove's
 set -euo pipefail
@@ -46,9 +48,11 @@ runtime=${YA_RUNTIME:-$(sed -n 's/^runtime=//p' "$prove")}
 spec=$(realpath -- "$runtime/../work")
 cache=$(realpath -m -- "${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}")
 s=$(mktemp -d "$keep.XXXXXX")
-pid=
-# the premises job is a process group of its own (set -m), so an early exit ends it with all it started
-trap 'if [[ -n $pid ]]; then kill -- -"$pid" 2>/dev/null; wait "$pid" || true; fi; rm -rf -- "$s"' EXIT
+pid= spid=
+# the premises and source check jobs are process groups of their own (set -m), so an early exit ends each with all
+# it started
+stop() { [[ -z $1 ]] || { kill -- -"$1" 2>/dev/null; wait "$1" || true; }; }
+trap 'stop "$pid"; stop "$spid"; rm -rf -- "$s"' EXIT
 
 # hL hD hJ hT hH at L and D, in $s/prem: the outcome is the file it ends with, `proved` (judged by mm0-c) or
 # `unproved` (why in $s/prem/why), with exit 0; any other exit, or neither file, is a failure (the reason on stderr)
@@ -79,10 +83,17 @@ if [[ -n $prem ]]; then
 	set -m
 	(prem-prove) >"$s/prem/out" 2>"$s/prem/err" &
 	pid=$!
+	"$prove" sx work/SX/cmd/src.scm "$s/term.in" "$s/src.out" --keep "$s/src" >"$s/src.log" 2>&1 &
+	spid=$!
 	set +m
 fi
 bk=0
 "$prove" sx work/SX/cmd/bk.scm "$s/term.in" "$s/out.elf" --keep "$s/bk" >"$s/bk.log" 2>&1 || bk=$?
+sst=0
+if [[ -n $spid ]]; then
+	wait "$spid" || sst=$?
+	spid=
+fi
 pok=1
 if [[ -n $pid ]]; then
 	pst=0
@@ -94,12 +105,25 @@ if [[ -n $pid ]]; then
 	[[ ! -e $s/prem/unproved ]] || ((++outcomes))
 	((pst == 0 && outcomes == 1)) || pok=
 fi
-# the backend's failure first, then the premises', each with its own log
+# the backend's failure first, then the source check's and the premises', each with its own log
 ((bk == 0)) || { tail -n 30 "$s/bk.log" >&2; echo "$me: error: ya-prove sx refused the backend run" >&2; }
+((sst == 0)) || { tail -n 30 "$s/src.log" >&2; echo "$me: error: ya-prove sx refused the source check" >&2; }
 [[ -n $pok ]] || { cat "$s/prem/out" "$s/prem/err" >&2; echo "$me: error: the premises step failed (exit $pst)" >&2; }
-((bk == 0)) && [[ -n $pok ]] || exit 3
+((bk == 0 && sst == 0)) && [[ -n $pok ]] || exit 3
 theorem=$(grep '^theorem sx_cmd_result: ' "$s/bk/joined.mm0") || err "no sx_cmd_result in the judged .mm0" 3
 [[ $theorem == "theorem sx_cmd_result: \$ p4c_compile_cv "* ]] || err "the theorem is not about p4c_compile_cv" 3
+# the source check's theorem, at the backend theorem's blocks and data: True or False
+srcok=
+if [[ -n $prem ]]; then
+	srcthm=$(grep '^theorem sx_cmd_result: ' "$s/src/joined.mm0") || err "no sx_cmd_result in the source check's judged .mm0" 3
+	args=${theorem#"theorem sx_cmd_result: \$ p4c_compile_cv "}
+	args=${args% = sx_ok *}
+	case $srcthm in
+	"theorem sx_cmd_result: \$ p4c_src_cv $args = sx_True \$;") srcok=1 ;;
+	"theorem sx_cmd_result: \$ p4c_src_cv $args = sx_False \$;") ;;
+	*) err "the source check's theorem is not p4c_src_cv at the backend theorem's blocks and data" 3 ;;
+	esac
+fi
 # the premises of sxc_bk_e2e but its hc, which the theorem above is
 premises=$(awk '/^theorem sxc_bk_e2e /{on=1} on{printf "%s ", $0} on&&/[$];$/{exit}' "$spec/SX/cmd/bke2e.mm0" | tr -s ' ' |
 	grep -o '(h[A-Za-z]*: [$][^$]*[$])' | grep -v '^(hc:' | sed 's/^(\(h[A-Za-z]*\): [$] \(.*\) [$])$/  - \1: \2/') ||
@@ -117,9 +141,16 @@ if [[ -n $prem ]]; then
 			{ cat "$s/prem/check.log" >&2; err "the premises' judged .mm0 is not sxc_bkPrem over the shipped files" 3; }
 		proved=1
 		premises=$(grep '^  - hS: ' <<<"$premises") || err "no hS among the premises of sxc_bk_e2e" 3
+		if [[ -n $srcok ]]; then
+			# hS from the source check: sxc_bk_e2eV's hV is all that is left
+			premises=$(awk '/^theorem sxc_bk_e2eV /{on=1} on{printf "%s ", $0} on&&/[$];$/{exit}' "$spec/SX/cmd/bke2e.mm0" |
+				tr -s ' ' | grep -o '(hV: [$][^$]*[$])' | sed 's/^(hV: [$] \(.*\) [$])$/  - hV: \1/') ||
+				err "no hV among the premises of sxc_bk_e2eV in $spec/SX/cmd/bke2e.mm0" 3
+		fi
 	fi
 fi
 mv -- "$s/bk.log" "$s/bk/ya-prove.log"
+[[ -z $prem ]] || mv -- "$s/src.log" "$s/src/ya-prove.log"
 chmod +x "$s/out.elf"
 mv -T -- "$s/out.elf" "$out"
 mv -T -- "$s" "$keep"
@@ -131,6 +162,12 @@ if [[ -n $proved ]]; then
 	echo "$me:   checked by: mm0-c $keep/prem/proof.mmb < $keep/prem/joined.mm0, read back in $keep/prem/check.log"
 else
 	echo "$me: premises not proved here: $why"
+fi
+if [[ -n $srcok ]]; then
+	echo "$me: source check proved: p4c_src_cv L D = sx_True (hs; with hV, hS by sxs_src) in $keep/src/joined.mm0"
+	[[ -z $proved ]] || echo "$me:   so sxc_bk_e2eV applies, its hc hP hs proved"
+elif [[ -n $prem ]]; then
+	echo "$me: source check False: p4c_src_cv L D = sx_False in $keep/src/joined.mm0, hS left"
 fi
 echo "$me: premises left:"
 echo "$premises"
