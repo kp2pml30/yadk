@@ -219,7 +219,17 @@
 											((part-form env h n) => (λ (is) (list 'part n is)))
 											(else (error "sx-eval: no congruence:" n)))))))
 						(cons 'calls empty) (cons 'nes empty) (cons 'facts empty) (cons 'vals empty) (cons 'vnames empty)
-						(cons 'ifs 0) (cons 'evals 0)))))
+						(cons 'ifs 0) (cons 'evals 0)
+						(cons 'progress (let ((x (assq 'progress o))) (and x (cdr x))))))))
+
+		# option (progress . N): every N evaluations the counts and the most applied heads to stderr; reports only
+		(define (report st)
+			(let ((n (get st 'progress #f)) (k (get st 'evals 0)))
+				(if (and n (= 0 (remainder k n)))
+					(debug-print "sx-eval: " k " evals, " (get st 'n 0) " helpers, " (get st 'ifs 0) " ifs; "
+						(let ((xs (sort (λ (a b) (> (cdr a) (cdr b))) (ff->list (get st 'applies empty)))))
+							(if (> (length xs) 24) (take xs 24) xs))))
+				st))
 
 		(define (env-of st) (get st 'env #f))
 
@@ -734,7 +744,7 @@
 		(define sx-eval+condition
 			(let ()
 				(define (sx-eval st e)
-					(let ((env (env-of st)) (st (bump st 'evals)))
+					(let ((env (env-of st)) (st (report (bump st 'evals))))
 						(cond
 							((svar? st e) (values e #f st))
 							((not (pair? e)) (error "sx-eval: a variable in a closed term:" e))
