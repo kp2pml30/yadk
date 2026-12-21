@@ -10,7 +10,7 @@ hello-quote fast none example/hello/quote/quote example/hello/quote/quote.mm0
 hello-lower fast none example/hello/lower/all example/hello/lower/all.mm0
 wasm-extended fast none model/wasm/extended/all model/wasm/extended/all.mm0
 wasm-extended-sound fast none model/wasm/extended/sound/safety model/wasm/extended/sound/safety.mm0
-R2.3.4 fast none R2.3.4/yair/verified R2.3.4/yair/verified.mm0
+yair-any fast none model/yair/any/verified model/yair/any/verified.mm0
 yair fast none model/yair/all model/yair/all.mm0
 hello fast none example/hello/m1 example/hello/m1.mm0
 SX-enc fast none bootstrap/sx/enc/check bootstrap/sx/enc/check.mm0
