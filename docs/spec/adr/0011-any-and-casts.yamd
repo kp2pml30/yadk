@@ -3,7 +3,7 @@
 
 #section{ADR11: A Top Opaque Type With Checked And Unchecked Casts}::
 
-Accepted, 2026-12-05. Concerns #doc-ref("yair"); builds on ADR2, ADR5, ADR6 and ADR7; closes WFD6
+Accepted, 2026-12-05. Concerns #doc-ref("yair/core"); builds on ADR2, ADR5, ADR6 and ADR7; closes WFD6
 
 #section{Context}
 	#list(style: "-")

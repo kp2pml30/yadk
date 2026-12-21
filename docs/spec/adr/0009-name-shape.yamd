@@ -3,7 +3,7 @@
 
 #section{ADR9: Shape Of Names}::
 
-Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair"); narrows ADR8
+Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair/core"); narrows ADR8
 
 #section{Context}
 	#list(style: "-")

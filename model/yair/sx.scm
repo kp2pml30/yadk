@@ -1,4 +1,4 @@
-# The dialect `sx` of YAIR (docs/spec/yair.yamd Y10): opaque references to immutable trees, a tree a tag and its fields,
+# The dialect `sx` of YAIR (docs/spec/yair/core.yamd Y10): opaque references to immutable trees, a tree a tag and its fields,
 # and a stack of call frames. Data types only, in SX; a transition per operation comes with the proofs. The terms are
 # YAIR's (de Bruijn indices, a block's last parameter is index 0) with the operations and the types as parameters
 

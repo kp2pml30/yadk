@@ -1,13 +1,13 @@
 #use(std/code)
 #use(std/xref)
 
-#section{YAIR}::
+#section{YAIR Core}::
 
 The core language: frontends compile into it, backends compile it into machine code
 
 #section{Principles}
 	#list(style: "-")
-		#item: #strong{Y0.1} Minimal core; integers, floats, atomics, host calls are dialects
+		#item: #strong{Y0.1} Minimal core; integers, floats, memory, references, atomics, host calls are dialects
 		#item: #strong{Y0.2} Every obligation is proven explicitly: an op that can go wrong has a proof slot, nothing is inferred
 		#item: #strong{Y0.3} No own logic (P1): a proposition is an MM0 formula, a proof is an MM0 theorem
 		#item: #strong{Y0.4} No hidden state: no call stack, no frames, no pointer kinds, no provenance
@@ -20,7 +20,7 @@ The core language: frontends compile into it, backends compile it into machine c
 			#strong{Y1.2} Checked program: every slot is filled; checking yields the MM0 theorem #code{safe p}: UB is reached
 			only through a false #code{assume}, and every block keeps its contract
 		#item
-			#strong{Y1.3} A frontend is certifying or verified (ADR13, A2)
+			#strong{Y1.3} A frontend is certifying or verified (A2)
 			#list(style: "-")
 				#item
 					certifying: emits a checked program per source program, every slot filled; its lowering is the definition
@@ -29,6 +29,9 @@ The core language: frontends compile into it, backends compile it into machine c
 					verified: the source has its own semantics; #code{safe (compile w)} and refinement are proven once for
 					all #code{w}, and no slot is filled
 		#item: #strong{Y1.4} Backends consume a raw program plus #code{safe p}
+		#item
+			#strong{Y1.6} The lowering templates of a certifying frontend are the ops of a dialect of that frontend and
+			are kept with it
 		#item
 			#strong{Y1.5} Validation comes before both layers and needs no proofs: every name is defined, every operand
 			and every jump argument has the type its position asks for; a program that fails it is rejected and has no
@@ -39,44 +42,36 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			#strong{Y2.1} Values: words and opaque values
 			#list(style: "-")
-				#item: #code{(bv n)}: a word of #code{n ≥ 1} bits; addresses are words
+				#item: #code{(bv n)}: a word of #code{n ≥ 1} bits
 				#item
 					opaque: #code{(code t ...)}, a block to jump to whose parameters have the types #code{t ...} (Y6.2);
-					#code{(mem w)}, a handle of a memory of address width #code{w}; #code{(table w t)}, a handle of a table
-					(Y2.6); types added by dialects (Y10.1)
-				#item: #code{any}: every opaque value is also an #code{any} (Y6.10, ADR11); words are not
+					types added by dialects (Y10.1)
+				#item: #code{any}: every opaque value is also an #code{any} (Y6.10); words are not
 				#item: an opaque value has no equality and no conversion to or from bits
 		#item
-			#strong{Y2.2} Memories: each has an address width
-			#list(style: "-")
-				#item: state of a memory: a partial map from address to octet; the mapped set is part of the state
-				#item: a handle names a memory; the content lives in the state, so copying a handle is aliasing
-				#item: handles are not linear
-				#item: a pointer is an address used with a handle given to the op, nothing else
+			#strong{Y2.2} The core has no memory. The address space of a process is the state of the dialect
+			#doc-ref("yair/mem_raw"); a memory of WASM is a value of #doc-ref("yair/wasm-mem"); a program that uses
+			neither has none
 		#item: #strong{Y2.3} Thread: the current block and the values of its parameters
 		#item: #strong{Y2.4} Ghost state: exists only in the logic, erased from the machine (permissions, Y9.2)
-		#item: #strong{Y2.5} Trace: the events emitted so far by dialect ops
 		#item
-			#strong{Y2.6} Tables: each has an index width #code{w} and an element type #code{t}, which is opaque
-			#list(style: "-")
-				#item: state of a table: a partial map from index to a value of #code{t}
-				#item: a handle names a table exactly as a handle names a memory (Y2.2); it is not linear
-				#item: the only place besides block parameters where an opaque value is kept
+			#strong{Y2.5} Trace: the events emitted so far, by dialect ops and by calls to unlinked imports
+		#item
+			#strong{Y2.6} An opaque value is kept in a block parameter, or in a slot of an object of the dialect of
+			references (#doc-ref("yair/ref")); the core has no other place for one
 
 #section{Syntax}
 	#list(style: "-")
-		#item: #strong{Y3.1} S-expressions as read by the Lisp reader (ADR17): a comment starts with #code{#} and a space, a word in hexadecimal is #code{#xff}; a formula is a raw string #code{#"..."}, which has no escapes and ends at the next #code{"} (ADR16)
+		#item: #strong{Y3.1} S-expressions as read by the Lisp reader: a comment starts with #code{#} and a space, a word in hexadecimal is #code{#xff}; a formula is a raw string #code{#"..."}, which has no escapes and ends at the next #code{"}
 		#item
 			#strong{Y3.2} Inside a formula
 			#list(style: "-")
 				#item: a parameter or #code{let} name is its value
-				#item: a name of a memory handle is the content of the memory it names at this program point (YD16)
-				#item: a name of a table handle is the content of that table, likewise
 				#item: everything else is MM0 notation of the logic library; the notation in this file is illustrative until R0.2
 				#item: conjunction is #code{/\}, disjunction #code{\/}; a formula does not contain #code{"}
 		#item
 			#strong{Y3.3} A name is an MM0 identifier: a letter or #code{_}, then letters, digits and #code{_}; it is used
-			in MM0 as written (ADR10)
+			in MM0 as written
 			#list(style: "-")
 				#item
 					by convention #code{_} separates namespaces and camel case is used inside one: #code{int_add},
@@ -84,14 +79,10 @@ The core language: frontends compile into it, backends compile it into machine c
 
 #section{Module}
 	#list(style: "-")
-		#item
-			#strong{Y4.1} #code{(memory name width)}: declares a memory; #code{name} is its handle, a #code{(mem width)}
-			value in scope of every block (YD6)
 		#item: #strong{Y4.2} #code{(block name ...)}, see Y5
 		#item: #strong{Y4.3} #code{(import name ...)}: a block contract without a body
 		#item: #strong{Y4.4} #code{(export name)}
 		#item: #strong{Y4.5} #code{(dialect name)}: makes the ops #code{name_*} available
-		#item: #strong{Y4.6} #code{(table name width type)}: declares a table; #code{name} is its handle, as in Y4.1
 
 #section{Blocks}
 	#code(lang: "plain")
@@ -132,15 +123,6 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item: it has no address at this level: no op and no axiom yields one
 				#item: no axiom says that the #code{code} values of 2 blocks differ, so a backend may give them 1 address
 		#item
-			#strong{Y6.3} #code{(load m a k ord thm)}: #code{k} octets at address #code{a} of the memory named by the handle
-			#code{m}, little endian
-			#list(style: "-")
-				#item: obligation: #code{readable m a k}
-		#item
-			#strong{Y6.4} #code{(store m a k v ord thm)}: changes the memory named by the handle #code{m}; no result
-			#list(style: "-")
-				#item: obligation: #code{writable m a k}
-		#item
 			#strong{Y6.5} #code{(assume #"P")}: no obligation; UB when #code{P} is false; the only source of UB in a checked
 			program
 		#item: #strong{Y6.6} #code{(have #"P" thm)}: no effect; obligation #code{P}, kept as a hypothesis
@@ -149,14 +131,6 @@ The core language: frontends compile into it, backends compile it into machine c
 			source of nondeterminism in the core
 			#list(style: "-")
 				#item: obligation: #code{∃ x, P}
-		#item
-			#strong{Y6.8} #code{(table-get t i thm)}: the value at index #code{i} of the table named by the handle #code{t}
-			#list(style: "-")
-				#item: obligation: #code{present t i}, the table has a value there
-		#item
-			#strong{Y6.9} #code{(table-set t i v thm)}: changes the table named by the handle #code{t}; no result
-			#list(style: "-")
-				#item: obligation: #code{settable t i}
 		#item
 			#strong{Y6.10} #code{(to-any v)}: the opaque value #code{v} as an #code{any}; #code{v} itself if it is an
 			#code{any}
@@ -168,7 +142,6 @@ The core language: frontends compile into it, backends compile it into machine c
 			#list(style: "-")
 				#item: obligation: #code{v} came from a value of type #code{t}
 				#item: checked cast: #code{is}, #code{branch}, then #code{cast} in the arm under #code{c = 1}
-		#item: #code{ord} is #code{na} in sequential code, see Y9.3
 
 #section{Terminators}
 	#list(style: "-")
@@ -187,11 +160,11 @@ The core language: frontends compile into it, backends compile it into machine c
 					#code{Q}, does not reach UB
 		#item
 			#strong{Y7.3} #code{(branch c body body)}: #code{c} is a #code{(bv 1)}; the 1st body runs under the hypothesis
-			#code{c = 1}, the 2nd under #code{c = 0}
+			#code{c = 1}, the 2nd under #code{c = 0}. There is no terminator of more ways: such a branch is nested ones
 		#item
-			#strong{Y7.4} #code{(exit errored)}: ends the thread; #code{errored} is a #code{(bv 1)}
-			#list(style: "-")
-				#item: the outcome carries this bit only, no memory and no other value; results leave through events (Y2.5)
+			#strong{Y7.4} No terminator ends a program. An instance ends by a jump to #code{proc.trap} of
+			#doc-ref("yart/index"), an import whose contract has no continuation; the call is the last event of the
+			trace (Y2.5)
 
 #section{Conventions Built On The Core}
 	#list(style: "-")
@@ -200,10 +173,10 @@ The core language: frontends compile into it, backends compile it into machine c
 			#list(style: "-")
 				#item: the callee states #code{code ret Q} in its #code{pre}, see Example
 		#item
-			#strong{Y8.2} Stack: a memory and a word pointing into it, both ordinary
+			#strong{Y8.2} Stack: a range of #code{mem_raw} and a word pointing into it, both ordinary; or frame objects
 			#list(style: "-")
-				#item: it holds octets only: a saved continuation is a #code{code} value and goes into a table (Y2.6)
-				#item: "needs at most #code{n} octets of stack" is the #code{pre} formula #code{writable stack (sp - n) n}
+				#item: a range holds octets only: a saved continuation is a #code{code} value and goes into a slot of an object (Y2.6)
+				#item: "needs at most #code{n} octets of stack" is the #code{pre} formula #code{writable (sp - n) n}
 				#item: recursion error: compare #code{sp} with the limit, jump to the error path
 				#item: frames are not a concept; a frontend wanting a frame count passes a counter
 				#item: the layout is chosen by the frontend, so the bound and the point of exhaustion are the same on every backend
@@ -217,7 +190,7 @@ The core language: frontends compile into it, backends compile it into machine c
 			elsewhere
 			#list(style: "-")
 				#item: a frontend may pass a separate handler continuation instead; both are plain jumps
-				#item: a WASM trap is a jump to a block that does #code{(exit 1)}
+				#item: a WASM trap is a jump to #code{proc.trap} with an outcome of failure (Y7.4)
 		#item
 			#strong{Y8.5} UB of C: the frontend emits #code{assume}; the WASM frontend emits none, so its output has no UB
 			syntactically
@@ -226,32 +199,29 @@ The core language: frontends compile into it, backends compile it into machine c
 			canonicalizes right after
 		#item
 			#strong{Y8.7} Refined types: a word plus a named MM0 predicate in #code{pre}, such as #code{aligned4 a}
-			(ADR14)
 			#list(style: "-")
-				#item: alignment is asked by no core op; a language that requires it states the predicate or an #code{assume}
-				#item: address 0 is an ordinary address
-				#item
-					a fact about the value always holds, a fact about the mapped set survives a #code{store}, a fact about
-					the content survives only a #code{store} proven not to overlap (YD22)
+				#item: alignment is asked by no op; a language that requires it states the predicate or an #code{assume}
+				#item: a fact about a value always holds; which facts about memory survive a store is said by its dialect
 		#item
 			#strong{Y8.8} Backtrace: a walk over the frames the frontend keeps (Y8.2), given their layout; a frame records
 			an id of its function, since a #code{code} value has no address
 		#item
-			#strong{Y8.9} Collected heap: references are opaque values of a dialect; around a call every live reference is
-			in a table, so tables are the root set and no stack map exists (ADR15)
+			#strong{Y8.9} Collected heap: references are opaque values of a dialect; every live reference is in a block
+			parameter or reached from one, so block parameters are the root set and no stack map exists
 
 #section{Concurrency}
 	#list(style: "-")
 		#item
-			#strong{Y9.1} State becomes a set of threads over shared memories; #code{thread_spawn} is a dialect op taking a
-			#code{code} value
+			#strong{Y9.1} State becomes a set of threads over 1 state of the dialects; #code{thread_spawn} is a dialect op
+			taking a #code{code} value
 		#item
 			#strong{Y9.2} Permissions are ghost state: per octet, #code{excl t}, #code{shared ts} or #code{atomic}
 			#list(style: "-")
 				#item: #code{readable} and #code{writable} are formulas over it, not kinds of pointer
 				#item: ghost ops move permissions; a thread gives away only what it holds
 		#item
-			#strong{Y9.3} #code{ord}: #code{na}, #code{rlx}, #code{acq}, #code{rel}, #code{sc}
+			#strong{Y9.3} #code{ord}, an operand of every access of a memory dialect: #code{na}, #code{rlx}, #code{acq},
+			#code{rel}, #code{sc}; #code{na} in sequential code
 			#list(style: "-")
 				#item: #code{na} needs a held permission, so it is race free and behaves sequentially
 				#item: the others need #code{atomic} and follow the weak memory model
@@ -274,10 +244,12 @@ The core language: frontends compile into it, backends compile it into machine c
 			#strong{Y10.2} A backend supports a dialect by giving, per op, a lowering and a theorem that the lowering refines
 			the transition, and per opaque type a representation
 		#item: #strong{Y10.3} The compiler correctness theorem is parametric over the dialects in use
-		#item: #strong{Y10.4} Planned: #code{int}, #code{float}, #code{thread}, #code{sys} (host and syscalls, the only source of events)
+		#item
+			#strong{Y10.4} Planned: #code{int}, #code{float}, #code{thread}, #code{mem_raw}, #code{wasm_mem}, #code{ref},
+			#code{span}, and 1 dialect of system calls per platform
 		#item
 			#strong{Y10.5} Instead of Y10.2, a dialect may come with a proven YAIR to YAIR lowering into other dialects and
-			runtime code; no backend then knows it (ADR15). Planned this way: garbage collection
+			runtime code; no backend then knows it. Planned this way: garbage collection
 
 #section{Linking}
 	#list(style: "-")
@@ -291,20 +263,20 @@ The core language: frontends compile into it, backends compile it into machine c
 #section{Example}
 	#code(lang: "plain")
 		(dialect int)
-		(memory heap 64)
+		(dialect mem_raw)
 
 		# acc + sum of n octets at p, returned to ret
 		(block sum
 			((p (bv 64)) (n (bv 64)) (acc (bv 64)) (ret (code (bv 64))))
 			(ghost)
-			(pre #"readable heap p n /\ code ret (r => true)")
+			(pre #"readable p n /\ code ret (r => true)")
 			(let zero (const 64 0))
 			(let done (int_eq n zero))
 			(branch done
 				(
 					(jump-indirect ret (acc) sum_done))
 				(
-					(let x (load heap p 1 na sum_load))
+					(let x (mem_raw_load p 1 na sum_load))
 					(let wide (int_zext 64 x))
 					(let acc2 (int_add acc wide))
 					(let one (const 64 1))
@@ -313,8 +285,8 @@ The core language: frontends compile into it, backends compile it into machine c
 					(jump sum (p2 n2 acc2 ret) () sum_step))))
 
 	#list(style: "-")
-		#item: #code{sum_load}: #code{pre /\ done = 0 -> readable heap p 1}
-		#item: #code{sum_step}: #code{pre /\ done = 0 -> readable heap p2 n2 /\ code ret (r => true)}
+		#item: #code{sum_load}: #code{pre /\ done = 0 -> readable p 1}
+		#item: #code{sum_step}: #code{pre /\ done = 0 -> readable p2 n2 /\ code ret (r => true)}
 		#item: #code{sum_done}: #code{pre /\ done = 1 -> code ret (r => true)}
 
 #section{Backends}
@@ -323,20 +295,13 @@ The core language: frontends compile into it, backends compile it into machine c
 			#strong{Y13.1} Values live in registers and in a scratch area; a block has no loops, so the area has a static size
 			per thread and is not the stack of Y8.2
 		#item: #strong{Y13.2} Native: #code{jump} is a jump; recognizing Y8.1 and emitting #code{call} / #code{ret} is an optimization
-		#item: #strong{Y13.3} WASM: see #doc-ref("wasm-backend")
-		#item: #strong{Y13.4} Native: each memory is a disjoint address range
+		#item: #strong{Y13.3} WASM: not specified
 		#item
 			#strong{Y13.5} Opaque values: the representation is chosen by the backend; a #code{code} value is a code address
-			on native and a table index on WASM
-		#item
-			#strong{Y13.6} Planned: a lower IR before instruction selection, without memories, tables and opaque values:
-			words, pointers and what an assembly language has; a #code{code} value is a pointer there (ADR15, YD24)
+			on native
 
 #section{Open}
 	#list(style: "-")
-		#item
-			#strong{YD1} Jumps only, or a #code{call} op as well: jumps cost return prediction on native, tail calls on WASM,
-			and put #code{code} contracts into every signature
 		#item
 			#strong{YD2} #code{code} contracts whose #code{Q} mentions #code{code}: circular, needs step indexing or a
 			restriction
@@ -347,40 +312,10 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item: #strong{YD3} Reasoning about shared state (Y9.5): global invariant, rely / guarantee, or protocols
 		#item: #strong{YD4} Which weak memory model exactly, and whether load buffering is allowed
 		#item: #strong{YD5} Ghost ops of Y9.2: their list and obligations
-		#item
-			#strong{YD6} Memories: static only or created at run time by an op yielding a handle; growth; address space
-			layout on native
-			#list(style: "-")
-				#item: leaning: memories and tables are both created at run time
-		#item: #strong{YD7} Endianness: little only, or per memory
-		#item: #strong{YD8} Slots: theorem names only, or inline MM1
 		#item: #strong{YD9} Size of the state terms of Y5.8 for long blocks (R0.3)
-		#item: #strong{YD11} Multi-way branch: core terminator or nested #code{branch}
 		#item
 			#strong{YD13} #code{choose} over an arbitrary formula has no generic lowering, a backend needs a way to compute a
 			witness: allow it only inside dialect op transitions, or attach an erased realizer
 		#item
-			#strong{YD16} Formulas about memory contents
-			#list(style: "-")
-				#item: 2 handles may name 1 memory, so a store through one changes what the other reads
-				#item: where a proof gets that 2 handles differ: #code{pre}, permissions (Y9.2), or distinct declarations
-				#item: how a formula names the content at an earlier program point
-		#item: #strong{YD17} Ghost arguments of Y7.1: their syntax
-		#item
-			#strong{YD19} Tables: created at run time or declared only; growth; the meaning of #code{present} and
-			#code{settable} under permissions (Y9.2); access by several threads
-			#list(style: "-")
-				#item: leaning: created at run time, as memories (YD6)
-				#item
-					a table whose element type mentions the table type itself, or 2 table types mentioning each other, is
-					not settled
-		#item
 			#strong{YD22} Content facts (Y8.7) proven instead of assumed: ownership and framing in contracts, what a block
 			leaves untouched across a jump; needed for a language whose types guarantee memory safety
-		#item: #strong{YD23} Sugar attaching a predicate to a parameter, expanding into #code{pre} (ADR14)
-		#item
-			#strong{YD24} The lower IR of Y13.6: its name, values, semantics, and whether the direct YAIR to amd64 proof is
-			kept, split in 2, or redone through it
-		#item
-			#strong{YD25} Where the lowering templates of a certifying frontend live: they are the specification of its
-			language (ADR13.11), as frontend code or as YAIR-level macros

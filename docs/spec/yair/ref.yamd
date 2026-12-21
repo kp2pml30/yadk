@@ -1,0 +1,118 @@
+#use(std/code)
+#use(std/xref)
+
+#section{Dialect ref}::
+
+References to objects: the place where a program keeps opaque values, and the heap of a language that has no raw
+memory. A direction; nothing here is implemented, and items marked as proposed were not agreed. Terms are those of
+#doc-ref("yair/core")
+
+#section{Purpose}
+	#list(style: "-")
+		#item
+			#strong{YR1.1} An opaque value lives in a block parameter or in a slot of an object, nowhere else. Tables,
+			which held them before, are gone
+		#item
+			#strong{YR1.2} A language with objects, such as Java or JavaScript, gets creation, reference fields beside
+			plain data, and a collector from this dialect, and declares no data model of its own to YAIR
+		#item: #strong{YR1.3} A language without raw memory needs no memory dialect: this one is its heap
+
+#section{Object}
+	#list(style: "-")
+		#item
+			#strong{YR2.1} An object has #code{r} slots and #code{b} octets, both fixed when it is made. The slots come
+			first and are never mixed with the octets
+		#item: #strong{YR2.2} A slot holds an #code{any} (Y6.10); the octets hold plain data
+		#item: #strong{YR2.3} An object does not grow. What must grow is reached through a slot and replaced
+		#item
+			#strong{YR2.4} A #code{ref} is an opaque value that names an object. Copying it is aliasing; it has no
+			equality, no null and no conversion to or from bits (Y2.1)
+		#item
+			#strong{YR2.5} A collector reads the count of slots of an object and scans them; it needs no type of the
+			object and no map of a frame
+
+#section{Ops}
+	Proposed, in their latest form
+
+	#list(style: "-")
+		#item
+			#strong{YR3.1} #code{(ref_new r b v)}: a #code{ref} to a new object of #code{r} slots, each holding the
+			#code{any} value #code{v}, and #code{b} octets, each 0
+		#item
+			#strong{YR3.2} #code{(ref_slots o)}, #code{(ref_bytes o)}: the 2 counts, as words. They are facts about the
+			value: no op changes them
+		#item
+			#strong{YR3.3} #code{(ref_get o i thm)}: the #code{any} in slot #code{i}; obligation #code{i < ref_slots o}.
+			#code{(ref_set o i v thm)} likewise
+		#item
+			#strong{YR3.4} #code{(ref_load n o a thm)}: #code{n} bits at octet #code{a}, little endian; obligation
+			#code{a + n/8 <= ref_bytes o}. #code{(ref_store n o a v thm)} likewise
+		#item
+			#strong{YR3.5} No span is made over an object and no address of one appears at this level, so an object may
+			move. Octets that a call borrows live where nothing moves (#doc-ref("yair/span")); those of an object reach
+			such a call by a copy
+		#item
+			#strong{YR3.6} A value taken out of a slot is an #code{any}; its type comes back by #code{is} and
+			#code{cast} (Y6.11, Y6.12), checked or proven
+		#item: #strong{YR3.7} A slot holds no word: a number is in the octets, of this object or of one a slot names
+
+#section{Use}
+	#list(style: "-")
+		#item
+			#strong{YR4.1} Context: a block takes 1 object as its first parameter, by convention, and reaches globals,
+			thread locals and its frames through it. It is an ordinary parameter, pinned to no register
+		#item
+			#strong{YR4.2} A saved continuation is a #code{code} value in a slot of a frame object; returning takes it
+			out, casts it with a proof from the invariant of the frame, and jumps
+		#item
+			#strong{YR4.3} A jump of many ways is a #code{code} value taken from a slot by its number
+		#item
+			#strong{YR4.4} A set of values handed to a program is 1 object with them in its slots: the outcomes of
+			#code{proc.entrypoint} in #doc-ref("yart/index") are such an object, slot 0 being success
+		#item
+			#strong{YR4.5} Java: slot 0 is the class object, whose slots hold #code{code} values; a field goes to the
+			slots or to the octets; a pointer into an object is a #code{ref} and an offset
+		#item
+			#strong{YR4.6} JavaScript, Python: a typed array is the octets; an object or an array starts with some slots
+			and moves into a hash map held in another object when it grows
+		#item: #strong{YR4.7} WASM table: a #code{ref} to an object of slots only, replaced by a larger one on growth
+		#item
+			#strong{YR4.8} Identity and null belong to the frontend: an identity is a word in the octets, and the null of
+			a language is an #code{any} that is not a #code{ref}
+
+#section{Lowering}
+	#list(style: "-")
+		#item
+			#strong{YR5.1} The dialect is implemented by proven passes from YAIR to YAIR into #code{mem_raw} with runtime
+			code (Y10.5); no backend knows it. A #code{ref} becomes an address, an access to a slot or to octets 1 move
+		#item
+			#strong{YR5.2} First lowering, no collector: objects are cut from an arena by a pointer that only grows; a
+			full arena is a trap
+		#item
+			#strong{YR5.3} Later lowering, with a collector that moves objects: the roots are the block parameters of
+			every thread. No span names an object (YR3.5), so nothing but a #code{ref} is corrected
+		#item: #strong{YR5.4} The 2 lowerings are of 1 dialect: a program does not change between them
+		#item
+			#strong{YR5.5} A plain access to a slot or to octets by 2 threads is a race and UB, as for memory; a
+			frontend proves the access or assumes it
+
+#section{Open}
+	#list(style: "-")
+		#item: #strong{YRD1} The unit of #code{b}: octets as written here, or words
+		#item
+			#strong{YRD2} Whether #code{any}, #code{to-any}, #code{is} and #code{cast} move from the core into this
+			dialect, since a slot is the only place that needs them
+		#item
+			#strong{YRD3} Facts about what a slot holds, for a certifying frontend: an invariant of the heap, an
+			#code{assume}, or a check
+		#item: #strong{YRD4} #code{new} when memory is out: a trap, or a result that every site tests
+		#item
+			#strong{YRD5} A language whose slot holds a number or a reference, as JavaScript: an object per number, or
+			some cheaper way that brings no data model into this dialect
+		#item: #strong{YRD6} A frame object per call, unless a lowering proves that frames obey a stack
+		#item: #strong{YRD7} Entry from a host: where the context comes from, a root outside YAIR
+		#item: #strong{YRD8} Atomic access to slots and octets, and a compare and swap of a slot
+		#item: #strong{YRD9} Weak references and finalizers
+		#item
+			#strong{YRD10} A sealed type of a module over a #code{ref}: whether the check of an #code{any} that holds one
+			needs more than the type

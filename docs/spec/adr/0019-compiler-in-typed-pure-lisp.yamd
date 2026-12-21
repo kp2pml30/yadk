@@ -3,7 +3,7 @@
 
 #section{ADR19: The Compiler Is Written In Typed Pure Lisp}::
 
-Accepted as a direction, 2026-12-19. Concerns #doc-ref("sx") and #doc-ref("ya-lisp"); builds on ADR13
+Accepted as a direction, 2026-12-19. Concerns #doc-ref("frontend/sx") and #doc-ref("frontend/lisp"); builds on ADR13
 
 #section{Context}
 	#list(style: "-")

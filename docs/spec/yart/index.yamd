@@ -1,0 +1,13 @@
+#use(std/code)
+#use(std/xref)
+
+#section{yart}::
+
+The contracts between a program and the platform it runs on. #code{yart} holds no code: a program is proven
+against it, and #code{yart-impl} of a platform is proven to provide it. Nothing here is specified yet
+
+#list(style: "-")
+	#item: #code{proc.entrypoint}: what a program provides; it takes the outcomes and the standard sinks and sources
+	#item: #code{proc.trap}: ends the instance with an outcome; no continuation
+	#item: #code{io}: a sink with #code{write} and #code{flush}, a source with #code{read}, over spans
+	#item: #code{yart-impl}: per platform, the bodies of the above and the startup; #code{linux-amd64} first

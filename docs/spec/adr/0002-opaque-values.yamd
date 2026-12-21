@@ -3,7 +3,7 @@
 
 #section{ADR2: Opaque Value Types}::
 
-Accepted, 2026-11-26. Concerns #doc-ref("yair")
+Accepted, 2026-11-26. Concerns #doc-ref("yair/core")
 
 #section{Context}
 	#list(style: "-")

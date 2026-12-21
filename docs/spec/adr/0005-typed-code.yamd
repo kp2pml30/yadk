@@ -3,7 +3,7 @@
 
 #section{ADR5: Code Values Carry A Signature, Mismatches Are Rejected}::
 
-Accepted, 2026-11-26. Concerns #doc-ref("yair"); builds on ADR2 and ADR3
+Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on ADR2 and ADR3
 
 #section{Context}
 	#list(style: "-")

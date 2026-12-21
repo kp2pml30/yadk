@@ -3,7 +3,7 @@
 
 #section{ADR14: Refinements Are Predicates}::
 
-Accepted, 2026-12-09. Concerns #doc-ref("yair"); builds on ADR13
+Accepted, 2026-12-09. Concerns #doc-ref("yair/core"); builds on ADR13
 
 #section{Context}
 	#list(style: "-")

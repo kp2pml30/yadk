@@ -1,5 +1,5 @@
 # The passes of the SX compiler (frontend/sx, bootstrap/arena) can be exported to MM0 with their typing theorems
-# (docs/spec/sx.yamd SX4): the declarations are made and dropped, no proof is checked
+# (docs/spec/frontend/sx.yamd SX4): the declarations are made and dropped, no proof is checked
 # Usage: ya-elab -I . -I elab THIS
 
 (import (owl toplevel) (ya sys) (mm0 lex) (mm0 error) (mm0 env) (mm0 load) (only (bootstrap sx export export) sx-export-items)

@@ -3,9 +3,9 @@
 
 #section{SX}::
 
-The compiler written once, in a typed pure subset of #doc-ref("ya-lisp"): it runs as ya-lisp, its types and functions
+The compiler written once, in a typed pure subset of #doc-ref("frontend/lisp"): it runs as ya-lisp, its types and functions
 are exported to MM0 definitions, a proof-producing evaluator proves what a run computed, and bridges connect the
-exported definitions to the hand-written ones of R3 (ADR19). Paths below are relative to #code{bootstrap/sx/} unless they
+exported definitions to the hand-written ones of R3. Paths below are relative to #code{bootstrap/sx/} unless they
 start with the name of a root of #code{elab/roots} or #code{elab/}
 
 #section{Principles}

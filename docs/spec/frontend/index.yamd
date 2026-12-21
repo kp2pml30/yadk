@@ -1,0 +1,14 @@
+#use(std/code)
+#use(std/toctree)
+#use(std/xref)
+
+#section{Frontends}::
+
+A frontend turns a program of a source language into a YAIR program whose events are calls to unlinked imports, by
+default the contracts of #doc-ref("yart/index"), with a theorem that the YAIR program does what the source says. SX is the subset of
+ya-lisp that the first compiler is written in
+
+#toctree(depth: 1)
+	wasm.yamd
+	sx.yamd
+	lisp.yamd

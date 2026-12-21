@@ -31,13 +31,13 @@ language is what this document lists. Paths below are relative to #code{bootstra
 	#list(style: "-")
 		#item: #strong{L1.1} The reader is #code{owl/sexp.scm}; source text is UTF-8
 		#item
-			#strong{L1.2} Raw string (ADR16): #code{#"}, then any characters, then #code{"}
+			#strong{L1.2} Raw string: #code{#"}, then any characters, then #code{"}
 			#list(style: "-")
 				#item: no escapes: #code{\} is an ordinary character; a newline is an ordinary character
 				#item: the value is an ordinary string, equal to the #code{"..."} literal with the same characters
 				#item: it cannot contain #code{"}; a missing closing #code{"} is a read error
 		#item
-			#strong{L1.3} Comment (ADR17): #code{#} followed by a space or by the end of a line, running to the end of
+			#strong{L1.3} Comment: #code{#} followed by a space or by the end of a line, running to the end of
 			that line; the end of a line is a newline, a carriage return or the end of input. It needs no white space
 			before it: #code{foo# x} reads #code{foo}, then a comment
 		#item: #strong{L1.4} #code{#} followed by a tab does not start a comment and is a read error

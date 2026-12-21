@@ -1,0 +1,17 @@
+#use(std/code)
+#use(std/toctree)
+#use(std/xref)
+
+#section{YAIR}::
+
+The IR between every frontend and every backend: a core, dialects over it, and passes from YAIR to YAIR that keep
+the trace of a program. A program is linked against the contracts of #doc-ref("yart/index"). A dialect gets
+1 document
+
+#toctree(depth: 1)
+	core.yamd
+	mem_raw.yamd
+	wasm-mem.yamd
+	ref.yamd
+	span.yamd
+	untrusted.yamd

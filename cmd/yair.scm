@@ -1,4 +1,4 @@
-# YAIR text (docs/spec/yair.yamd, S-expressions) to the input of the SX backend `p4c-compile-cv L D`
+# YAIR text (docs/spec/yair/core.yamd, S-expressions) to the input of the SX backend `p4c-compile-cv L D`
 # (bootstrap/sx-compiler/src/bk/cv.scm): the blocks L, a `(IrList (Block CodeVal))`, and the data D, a `(Data CodeVal)`, written
 # to OUT as 2 datums with numerals for Nats, as `ya-prove sx cmd/bk.scm` reads them. Untrusted.
 # Usage: ya-elab -I . cmd/yair.scm IN.yair OUT

@@ -3,7 +3,7 @@
 
 #section{ADR17: YAIR Is Read By The Lisp Reader}::
 
-Accepted, 2026-12-10. Concerns #doc-ref("yair"); builds on ADR16
+Accepted, 2026-12-10. Concerns #doc-ref("yair/core"); builds on ADR16
 
 #section{Context}
 	#list(style: "-")
