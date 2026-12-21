@@ -39,8 +39,8 @@
 			[
 				[
 					"bootstrap/sx-compiler/bridge/srcz.scm",
-					"(define op-heads '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fGet fAddr))",
-					"(define op-heads '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fGet))"
+					"(define op-heads '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fLoad64 fGet fAddr))",
+					"(define op-heads '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fLoad64 fGet))"
 				]
 			],
 			"bootstrap/sx-compiler/bridge/srcz",
