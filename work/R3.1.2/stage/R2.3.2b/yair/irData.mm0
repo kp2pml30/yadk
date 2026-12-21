@@ -1,4 +1,0 @@
-import "irDefs.mm0";
-theorem ir_pairOp (a b p: set): $ zOp a b p <-> p = ir_pair a b $;
-theorem ir_pairEq (A B C D: class): $ A = C -> B = D -> ir_pair A B = ir_pair C D $;
-theorem ir_pairInj (a b c d: set): $ ir_pair a b = ir_pair c d -> a =s c /\ b =s d $;

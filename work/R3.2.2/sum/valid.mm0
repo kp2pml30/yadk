@@ -1,5 +1,0 @@
-import "prog.mm0";
-import "../bk/src.mm0";
-import "../stage/R2.3.2b/yair/sumValid.mm0";
---| The listed blocks of `sum` pass the R2.3.2b type machine
-theorem sx_valid: $ ir_valid (bk_prog sx_L) $;

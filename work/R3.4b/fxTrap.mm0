@@ -1,8 +1,0 @@
-import "r34bTerm.mm0";
-import "../R3.4a/fixL.mm0";
---| R3.4a's fixture invocation (active data out of bounds, budget 0, exponent 0) is an input of the revised image
-theorem r34x_trapInput: $ r34b_input r34f_mod bytes_empty mz mz $;
-theorem r34x_trapCap: $ r34b_cap r34f_mod mz mz $;
---| Fixture 2 (entry bounds trap): from the loaded start the revised image exits with status 1 and no event
-theorem r34x_trap {p r bit: set}: $ E. p E. r E. bit ((p = x_entry /\ r = mz /\ bit = u1) /\
-  bkB_nativeExit (r34b_y r34f_mod bytes_empty mz mz) p r bit) $;

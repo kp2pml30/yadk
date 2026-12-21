@@ -1,5 +1,0 @@
-import "fixRFetch.mm0";
-def r34fr_r0: class = $ x_put mz x_rax mz $;
-def r34fr_r1: class = $ x_put r34fr_r0 x_rax u1 $;
-def r34fr_r2: class = $ x_put r34fr_r1 x_rdi u1 $;
-def r34fr_r3: class = $ x_put r34fr_r2 x_rax x_exitNr $;

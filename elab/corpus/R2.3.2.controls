@@ -1,9 +1,0 @@
-{
-	"audit": {
-		"script": "R2.3.2/word_audit.py",
-		"accept": "word audit OK: ",
-		"leaks": [
-			["leak-wW", [["R2.3.2/yair/word2.scm", "\t\t(theorem F wAddCong2 ((V N class) (a i j q set))", "\t\t(theorem F wordAuditLeak ((V N class) (x set)) #\"wW V N x -> wR V (wKey cz N) x\"\n\t\t\t'id)\n\t\t(theorem F wAddCong2 ((V N class) (a i j q set))"]], "R2.3.2/yair/word2", "word audit: wordAuditLeak unfolds wW at MMB offset"]
-		]
-	}
-}

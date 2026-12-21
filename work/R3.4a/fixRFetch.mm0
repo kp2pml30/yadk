@@ -1,3 +1,0 @@
-import "fixRCode.mm0";
-import "a64fwdRun.mm0";
-def r34fr_pc (J: class): class = $ pAdd x_entry J $;

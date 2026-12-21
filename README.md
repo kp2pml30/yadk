@@ -39,7 +39,7 @@ All 3 give the same bytes but for the index, which holds names and is the same f
 
 In the YADK checkout, both modes read the working copies of **tracked proof libraries**. Add new `.scm` files to the Git index before importing them; uncommitted edits to tracked files need no staging. Standalone `ya-prove` trees need not be Git repositories. For speed, the default reads model/data imports in place; the corpus regression gate instead snapshots the tracked data of those directories for reproducibility. An untracked model dependency is therefore not evidence the regression gate will pass
 
-By default each gate checks the selected proof against **the `.mm0` currently in the tree**, including the primitive allowlist. For example, `elab/corpus/check.sh R2.2-zf.1b` does not detect an intentional weakening of the model if the proof still satisfies it
+By default each gate checks the selected proof against **the `.mm0` currently in the tree**, including the primitive allowlist. For example, `elab/corpus/check.sh R2.2-zf.2a` does not detect an intentional weakening of the model if the proof still satisfies it
 
 Run `elab/r111/check.sh --test`, `elab/hello/check.sh --test`, and `elab/corpus/check.sh --test` for the full regression gates. Only `--test` checks the verdict and MMB pins (`r111/verdict.sha256`, hello pins, `corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and R1.1.1's `audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
 

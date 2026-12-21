@@ -1,6 +1,0 @@
-import "sCtlD.mm0";
---| Label types of a label context are type lists
-def fgc_ltys (G: class) (.i .f: set): wff = $ fg_isSeq G /\ A. i A. f (ws_nth G i f -> ws_tys f) $;
-def fgc_ltysR (.a .b: set): class = $ relationClass a b (fgc_ltys (ws_fst (ws_snd b))) $;
-theorem fg_sBr (M B D S I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d ->
-  ws_code S = ws_cons (ws_inst ws_tBr I) R -> fg_ok M B D S d $;

@@ -1,7 +1,0 @@
-import "fixW.mm0";
-import "main.mm0";
-import "stage/R3.1.2/fg/xreC.mm0";
-import "stage/R3.2.3/x/xsLib.mm0";
-theorem r34f_args: $ fg_stk (ws_params (fe_fn r34f_mod mz)) bytes_empty $;
-theorem r34f_room (H: class) (h: $ pNat H $): $ fg_room r34f_mod mz H $;
-theorem r34f_noMem: $ fe_noMem r34f_mod $;

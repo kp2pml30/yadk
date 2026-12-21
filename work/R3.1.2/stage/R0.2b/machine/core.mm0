@@ -1,3 +1,0 @@
-import "../basis/set.mm0";
-def mz {.x: set}: class = $ {x | ~ x =s x} $;
-def ms (A: class) {.x: set}: class = $ {x | x ec. A \/ x = A} $;

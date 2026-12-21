@@ -1,5 +1,0 @@
-import "valid.mm0";
-import "xcompile.mm0";
-import "xblocks.mm0";
---| The written-out example program passes validation
-theorem fe_xValid: $ ir_valid fe_xProg $;

@@ -1,9 +1,0 @@
-import "fixA.mm0";
-theorem r34f_trap: $ fe_wTrap r34f_mod mz bytes_empty $;
-theorem r34f_refinesIf (p r tr bit: set) {c0 w c o: set} (layout: $ r34f_fits $)
-  (hp: $ p = x_entry $) (hr: $ r = mz $) (hb: $ bit = u1 $):
-  $ a64_run r34f_image p r tr bit -> zEmpty tr /\ E. c0 E. w
-    ((bk_init r34f_blocks r34f_data c0 w /\ fe_entry r34f_mod bytes_empty c0 w) /\
-    (ySafeAt (ir_machine word_V (fe_prog r34f_mod)) (ir_dom (fe_prog r34f_mod)) c0 /\ E. c E. o
-      ((yReach (ir_machine word_V (fe_prog r34f_mod)) c0 c /\ yRun (ir_machine word_V (fe_prog r34f_mod)) c o /\ yExit word_V o bit) /\
-      (bit = u1 /\ fe_wTrap r34f_mod mz bytes_empty)))) $;

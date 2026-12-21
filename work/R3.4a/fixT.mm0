@@ -1,8 +1,0 @@
-import "fixP.mm0";
-import "fixF.mm0";
-def r34f_b0: class = $ ir_pair r34t_hz (ir_pair r34t_hc (ir_pair r34t_hr cz)) $;
-def r34f_b1: class = $ ir_pair (r34_blk r34f_mod fe_cInvoke) r34f_b0 $;
-def r34f_b2: class = $ ir_pair (r34_blk r34f_mod mz) r34f_b1 $;
-def r34f_b3: class = $ ir_pair (r34_blk r34f_mod fe_cRet) r34f_b2 $;
-def r34f_wr: class = $ ir_pair fe_cRet cz $;
-theorem r34f_listing: $ r34_blocks r34f_mod = ir_pair (r34_entry r34f_mod) r34f_b3 $;

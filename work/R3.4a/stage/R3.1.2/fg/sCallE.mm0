@@ -1,5 +1,0 @@
-import "sCallD.mm0";
---| A zero-filled world exists (induction on the count)
-def fgk_zw (M B T N: class) (w: set) (.e .j: set): wff = $ E. e (fe_world word_V (fe_prog M) B e /\ fg_same w e T N /\
-  A. j (word_below N j -> fe_cl e fe_hOS (pAdd T j) mz)) $;
-theorem fg_okZf (M B D S: class) (d: set): $ fg_hyp M B D -> fg_zf M B D S d -> fg_ok M B D S d $;
