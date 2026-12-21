@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (model amd64 mem sem) bkM-ne bkM-add)
+		(only (model amd64 mem sem) bkM-nat bkM-ne bkM-add)
 		(prefix (only (model amd64 ins) F) model/amd64/ins:))
 	(export F)
 	(begin
@@ -105,4 +105,33 @@
 			(quad-inv 137))
 		(theorem F pub abp_addInv ((V P R K N S K2 class) (bound a x set))
 			#"a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x03 -> cpu_ins V P R K N S K2 -> E. a E. x ((cpu_rm V P R cpu_x03 a N /\ mem_raw_loadRel K a u8 x) /\ (a64_arith R S x_rax (a64_wrap (pAdd (x_reg R x_rax) x)) /\ K2 = K))"
-			(quad-inv 3))))
+			(quad-inv 3))
+		# ModRM 0x43, `[rbx + disp8]`: the address and the next rip
+		(theorem F pub abp_rm43 ((V P R O A N class) (bound d set))
+			#"a64_at V P u2 (Tb1 (Tb1 u10)) -> cpu_rm V P R O A N -> E. d (cpu_sx (x_codeAt V P (pAdd u2 u1)) u80 d /\ (A = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u1)))"
+			(let* ((far `(mEqTrd (Taddeq2d (mEqTrd (Lsyl Taddeq1 (La1i (Tmul0 ,(bkM-nat 8)))) (La1i (Tadd01 ,(bkM-nat 3))))) (La1i ,(bkM-add 128 3))))
+					(c2 `(Lsyl (absurd ,(bkM-ne 67 131))
+						(mEqTrd (sylc Teqtr3 (Lsyl anr ,(pth '(anl anl anl anl))) (Lsyl anr ,(pth '(anr anr)))) ,far)))
+					(ca `(iand ,(pth '(anr anr anr))
+						(iand ,(pth '(anl anl anr anr anl))
+							(mEqTrd ,(pth '(anl anl anl anr anr)) (Taddeq2d (mEqTrd ,(pth '(anl anl anr anr anr)) (Taddeq2d ,(pth '(anl anr anl)))))))))
+					(cb `(Lsyl (absurd ,(bkM-ne 1 4)) (sylc Teqtr3 ,(pth '(anl anr anl)) ,(pth '(anr anl)))))
+					(c1 `(Lmpd ,(pth '(anl anr anl anr)) (eord (exp ,ca) (exp ,cb))))
+					(x2 `(Lmpd ,(pth '(anr anl anl)) (eord (exp ,c1) (exp ,c2))))
+					(x1 `(Lmpd ,(pth '(anr anl)) (Lcom12 (!! eex w (Lcom12 (!! eximd d (exp ,x2))))))))
+				`(exp (Lmpd ,(pth '(anr anr)) (Lcom12 (!! eex j (Lcom12 (exp ,x1))))))))
+		# INV, then ModRM 0x43 in the branch: RM the path to `cpu_rm` in it, REST the rest of the conclusion
+		(define (step inv rm rest)
+			`(exp (Lmpd (sylc ,inv (Lsyl anl anl) anr) (!! eximd a (!! eximd x (exp
+				(Lmpd (sylc abp_rm43 ,(pth '(anl anl anr)) ,(pth (cons 'anr rm)))
+					(!! eximd d (exp (iand anr ,rest))))))))))
+		(define load-rest `(iand ,(pth '(anl anr anl anr)) ,(pth '(anl anr anr))))
+		(theorem F pub abp_ldStep ((V P R K N S K2 class) (bound a x d set))
+			#"(a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x8B) /\ a64_at V P u2 (Tb1 (Tb1 u10)) -> cpu_ins V P R K N S K2 -> E. a E. x E. d ((cpu_sx (x_codeAt V P (pAdd u2 u1)) u80 d /\ (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u1))) /\ (mem_raw_loadRel K a u8 x /\ (x_movEffect R S x_rax x /\ K2 = K)))"
+			(step 'abp_ldInv '(anl anl) load-rest))
+		(theorem F pub abp_addStep ((V P R K N S K2 class) (bound a x d set))
+			#"(a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x03) /\ a64_at V P u2 (Tb1 (Tb1 u10)) -> cpu_ins V P R K N S K2 -> E. a E. x E. d ((cpu_sx (x_codeAt V P (pAdd u2 u1)) u80 d /\ (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u1))) /\ (mem_raw_loadRel K a u8 x /\ (a64_arith R S x_rax (a64_wrap (pAdd (x_reg R x_rax) x)) /\ K2 = K)))"
+			(step 'abp_addInv '(anl anl) load-rest))
+		(theorem F pub abp_stStep ((V P R K N S K2 class) (bound a x d set))
+			#"(a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x89) /\ a64_at V P u2 (Tb1 (Tb1 u10)) -> cpu_ins V P R K N S K2 -> E. a E. x E. d ((cpu_sx (x_codeAt V P (pAdd u2 u1)) u80 d /\ (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u1))) /\ (mem_raw_storeRel K a u8 (x_reg R x_rax) K2 /\ S = R))"
+			(step 'abp_stInv '(anl) (pth '(anl anr anr))))))

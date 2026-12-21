@@ -1,7 +1,24 @@
 import "../../../model/amd64/ins.mm0";
+--| From the first 2 octets of a form, `cpu_ins` is that form
 theorem abp_ldInv (V P R K N S K2: class) {a x: set}: $ a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x8B -> cpu_ins V P R K N S K2 ->
   E. a E. x ((cpu_rm V P R cpu_x8B a N /\ mem_raw_loadRel K a u8 x) /\ (x_movEffect R S x_rax x /\ K2 = K)) $;
 theorem abp_stInv (V P R K N S K2: class) {a x: set}: $ a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x89 -> cpu_ins V P R K N S K2 ->
   E. a E. x (cpu_rm V P R cpu_x89 a N /\ (mem_raw_storeRel K a u8 (x_reg R x_rax) K2 /\ S = R)) $;
 theorem abp_addInv (V P R K N S K2: class) {a x: set}: $ a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x03 -> cpu_ins V P R K N S K2 ->
   E. a E. x ((cpu_rm V P R cpu_x03 a N /\ mem_raw_loadRel K a u8 x) /\ (a64_arith R S x_rax (a64_wrap (pAdd (x_reg R x_rax) x)) /\ K2 = K)) $;
+--| ModRM `0x43`, `[rbx + disp8]`: the address and the next rip
+theorem abp_rm43 (V P R O A N: class) {d: set}: $ a64_at V P u2 (Tb1 (Tb1 u10)) -> cpu_rm V P R O A N ->
+  E. d (cpu_sx (x_codeAt V P (pAdd u2 u1)) u80 d /\ (A = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u1))) $;
+--| The steps of `MOV rax, [rbx + disp8]`, `ADD rax, [rbx + disp8]` and `MOV [rbx + disp8], rax`
+theorem abp_ldStep (V P R K N S K2: class) {a x d: set}:
+  $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x8B) /\ a64_at V P u2 (Tb1 (Tb1 u10)) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. d ((cpu_sx (x_codeAt V P (pAdd u2 u1)) u80 d /\ (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u1))) /\
+    (mem_raw_loadRel K a u8 x /\ (x_movEffect R S x_rax x /\ K2 = K))) $;
+theorem abp_addStep (V P R K N S K2: class) {a x d: set}:
+  $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x03) /\ a64_at V P u2 (Tb1 (Tb1 u10)) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. d ((cpu_sx (x_codeAt V P (pAdd u2 u1)) u80 d /\ (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u1))) /\
+    (mem_raw_loadRel K a u8 x /\ (a64_arith R S x_rax (a64_wrap (pAdd (x_reg R x_rax) x)) /\ K2 = K))) $;
+theorem abp_stStep (V P R K N S K2: class) {a x d: set}:
+  $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x89) /\ a64_at V P u2 (Tb1 (Tb1 u10)) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. d ((cpu_sx (x_codeAt V P (pAdd u2 u1)) u80 d /\ (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u1))) /\
+    (mem_raw_storeRel K a u8 (x_reg R x_rax) K2 /\ S = R)) $;
