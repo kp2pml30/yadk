@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stagebe R3.2.3 x xiLib) F) R3.1.3/stagebe/R3.2.3/x/xiLib:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 x xiLib) xic-tab) xiLib:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.2.2 stage R2.3.2b yair irData) ir_numNe)
 		(only (R3.2.2 stage R2.3.2b yair irSem) sem-unfold)
 		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-suc)

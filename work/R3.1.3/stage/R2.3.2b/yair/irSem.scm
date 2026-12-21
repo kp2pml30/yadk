@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stage R2.3.2b yair irWalk) F) R3.1.3/stage/R2.3.2b/yair/irWalk:)
-		(only (R0.2b library logic) foldl))
+		(only (logic zf logic) foldl))
 	(export F sem-find sem-has sem-hasl sem-var sem-lemma sem-atom sem-directl sem-direct? sem-assq sem-subst sem-app sem-atoms sem-fresh-from sem-fresh sem-expand-from sem-expand sem-unfold-from sem-unfold sem-body sem-with sem-tab sem-cong sem-ccong sem-cong1 sem-sr sem-r1 sem-r2 sem-r3 sem-r4 sem-rn sem-ex5vs sem-ln sem-strip sem-vs5 sem-at sem-nS sem-S2 sem-S3 sem-tKO sem-tKE sem-tKJ sem-numne sem-flip sem-inj3 sem-injK sem-len sem-init sem-last sem-wrap sem-none sem-pick sem-order sem-idx sem-ne sem-bne sem-stepD sem-termD sem-ref sem-refs sem-dj sem-B sem-vsj sem-vsm sem-drop sem-sv sem-d1 sem-j sem-d1J sem-shape sem-noshape sem-step sem-term)
 	(begin
 		(define F (unit "R3.1.3/stage/R2.3.2b/yair/irSem"))

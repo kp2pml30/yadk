@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R2.2-zf.3 sound vals) F) R2.2-zf.3/sound/vals:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R2.2-zf.3 core cong) ws-cw ws-unfold)
 		(only (R2.2-zf.3 validation validation) ws-cat ws-fstName ws-upto))
 	(export F ws-cd-map ws-cd-sndn ws-cd-field ws-cd-conj)

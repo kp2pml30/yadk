@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk stepOp) F) R3.1.3/stagebe/R3.2.3/bk/stepOp:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk stepMem) F) R3.1.3/stagebe/R3.2.3/bk/stepMem:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk stepCtl) F) R3.1.3/stagebe/R3.2.3/bk/stepCtl:)
-		(only (R0.2b library logic) foldl))
+		(only (logic zf logic) foldl))
 	(export F bkR-ap bkR-anl bkR-h bkR-up)
 	(begin
 		(define F (unit "R3.1.3/stagebe/R3.2.3/bk/run"))

@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fe vocab) F) R3.1.3/stage/R3.1.2/fe/vocab:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-unfold)
 		(only (R3.1.1 stage R2.2-zf.1b run step) ws-ne)
 		(only (R3.1.3 stage R2.3.2b yair irData) ir_numNe)

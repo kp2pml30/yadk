@@ -1,6 +1,6 @@
 import "../../../R2.3.2/yair/word.mm0";
-import "../../../R0.2c/transport/ring.mm0";
-import "../../../R0.2c/word/graph.mm0";
+import "../../../../logic/nat/peano/transport/ring.mm0";
+import "../../../../logic/nat/peano/graph.mm0";
 theorem word_tag0Nat: $ pNat cz $;
 theorem word_tag0Set {x:set}: $ E. x x = cz $;
 theorem word_tag1Nat: $ pNat c1 $;

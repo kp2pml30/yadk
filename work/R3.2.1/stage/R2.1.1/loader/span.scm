@@ -4,13 +4,13 @@
 		(core file)
 		(prefix (only (R3.2.1 stage R2.1.1 cpu host) F) R3.2.1/stage/R2.1.1/cpu/host:)
 		(prefix (only (R3.2.1 stage R2.1.1 loader loader) F) R3.2.1/stage/R2.1.1/loader/loader:)
-		(prefix (only (R1.2.1 bytes slice) F) R1.2.1/bytes/slice:))
+		(prefix (only (logic bytes slice) F) logic/bytes/slice:))
 	(export F)
 	(begin
 		(define F (unit "R3.2.1/stage/R2.1.1/loader/span"))
 		(import-unit F R3.2.1/stage/R2.1.1/cpu/host:F)
 		(import-unit F R3.2.1/stage/R2.1.1/loader/loader:F)
-		(import-unit F R1.2.1/bytes/slice:F)
+		(import-unit F logic/bytes/slice:F)
 		(theorem F spanBump
 			((G wff) (X Y class) (nx #"G -> pNat X") (ny #"G -> pNat Y") (lt #"G -> paLT X Y"))
 			#"G -> paLT X (Tb0 Y)"

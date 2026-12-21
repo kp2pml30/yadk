@@ -99,7 +99,7 @@ Use `(by simplify ...)` to close an equality or biconditional by rewriting both 
 (define-library (example)
 	(import (owl toplevel) (core file)
 		(only (core simplify) make-simplify)
-		(prefix (only (R0.2b library logic) F) logic:))
+		(prefix (only (logic zf logic) F) logic:))
 	(export F)
 	(begin
 		(define F (unit "example"))

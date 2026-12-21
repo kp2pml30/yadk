@@ -8,8 +8,8 @@
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk dcell) F) R3.1.3/stagebe/R3.2.3/bk/dcell:)
 		(prefix (only (R3.1.3 fe valid) F) R3.1.3/fe/valid:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg ty) F) R3.1.3/stage/R3.1.2/fg/ty:)
-		(prefix (only (R1.1.1 order order) F) R1.1.1/order/order:)
-		(only (R0.2b library logic) foldl)
+		(prefix (only (logic word order order) F) logic/word/order/order:)
+		(only (logic zf logic) foldl)
 		(only (R3.1.3 fe valid) fev-by))
 	(export F r34h-ms r34h-nat r34h-sucs r34h-addR r34h-addL r34h-leS r34h-h r34h-st r34h-lift r34h-cat r34h-exps r34h-app)
 	(begin
@@ -20,7 +20,7 @@
 		(import-unit F R3.1.3/stagebe/R3.2.3/bk/dcell:F)
 		(import-unit F R3.1.3/fe/valid:F)
 		(import-unit F R3.1.3/stage/R3.1.2/fg/ty:F)
-		(import-unit F R1.1.1/order/order:F)
+		(import-unit F logic/word/order/order:F)
 		# Arithmetic on `word_le`
 		(theorem F r34h_natSet ((A class)) #"pNat A -> ir_isSet A"
 			'(!! eximi n anr))

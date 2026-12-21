@@ -5,14 +5,14 @@
 		(prefix (only (R2.3.2-hello stage R2.4.1 sys event) F) R2.3.2-hello/stage/R2.4.1/sys/event:)
 		(prefix (only (R2.3.2-hello stage R2.4.1 sysmem physical) F) R2.3.2-hello/stage/R2.4.1/sysmem/physical:)
 		(prefix (only (R2.4.1 host contract) F) R2.4.1/host/contract:)
-		(prefix (only (R1.2.1 sets sets) F) R1.2.1/sets/sets:))
+		(prefix (only (logic bytes sets) F) logic/bytes/sets:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.2-hello/stage/R2.4.1/sys/write"))
 		(import-unit F R2.3.2-hello/stage/R2.4.1/sys/event:F)
 		(import-unit F R2.3.2-hello/stage/R2.4.1/sysmem/physical:F)
 		(import-unit F R2.4.1/host/contract:F)
-		(import-unit F R1.2.1/sets/sets:F)
+		(import-unit F logic/bytes/sets:F)
 		(def F sys_write1 ((s h a n s2 set) (B R D class) (e set)) wff
 			#"sys_request s h a n B /\ sys_response B n R D /\ s2 =s s /\ sys_writeEvent c1 B R D e")
 		(theorem F pub sys_preservesWorld ((s h a n s2 set) (B R D class) (e set))

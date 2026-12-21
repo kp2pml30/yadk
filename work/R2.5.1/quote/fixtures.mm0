@@ -1,5 +1,5 @@
 import "env.mm0";
-import "../../R1.2.1/length/length.mm0";
+import "../../../logic/bytes/length.mm0";
 --| `hello.yair`: memory `heap` (name 0) holds `hello world\n`; `let off: word = 0`, `let len: word = 12`,
 --| `let ok: bit = 0`, `sys_write1(heap, off, len)`, `exit ok`
 def quote_helloG1: class = $ quote_let quote_noLets (quote_bind mz quote_tyWord mz) $;

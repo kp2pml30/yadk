@@ -18,7 +18,7 @@ def canonical(s):
 
 build = Path(sys.argv[1])
 flat = text(build / 'model.flat.mm0')
-basis = text(Path('../R0.2b/basis/set.mm0'))
+basis = text(Path('../../logic/zf/set.mm0'))
 upstream = text(Path('../../third-party/mm0/examples/set.mm0'))
 axioms = lambda s: list(map(canonical, declarations(s, 'axiom')))
 assert axioms(flat) == axioms(basis) == [a for a in axioms(upstream) if not a.startswith('axiom ax_ac ')]

@@ -4,7 +4,7 @@ import "../stagebe/R3.2.3/bk/sSrc.mm0";
 import "../stagebe/R3.2.3/bk/dcell.mm0";
 import "../fe/valid.mm0";
 import "../stage/R3.1.2/fg/ty.mm0";
-import "../stage/R1.1.1/order/order.mm0";
+import "../../../logic/word/order/order.mm0";
 def r34h_k5: class = $ ms (ms (ms (ms (ms mz)))) $;
 --| Potential
 def r34h_T (N U: class): class = $ pAdd N (bk_len (r34_W U)) $;

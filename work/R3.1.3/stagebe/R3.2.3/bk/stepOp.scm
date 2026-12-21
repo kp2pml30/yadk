@@ -8,7 +8,7 @@
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk exec) F) R3.1.3/stagebe/R3.2.3/bk/exec:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk stepK) F) R3.1.3/stagebe/R3.2.3/bk/stepK:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk stepMem) F) R3.1.3/stagebe/R3.2.3/bk/stepMem:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.2.2 stage R2.3.2b yair irSem) sem-app)
 		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-ne bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-cong)

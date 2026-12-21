@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 fixtures=elab/tests/simplify
 tree=$s/tree
 mkdir -p "$tree/t"
-ln -s "$PWD"/elab/{core,mm0,out} "$PWD/work/R0.2b" "$tree/"
+ln -s "$PWD"/elab/{core,mm0,out} "$PWD/logic" "$tree/"
 cp "$fixtures/main.scm" "$tree/main.scm"
 cp "$fixtures/setup.scm" "$tree/t/setup.scm"
 cp "$fixtures/consumer.scm" "$tree/t/consumer.scm"
@@ -45,7 +45,7 @@ cmp "$s/cold.mmb" "$s/edited.mmb" || fail 'edited MMB differs'
 check ref --store ref --out "$s/ref.mmb"
 [[ $code == 0 ]] || fail "ref: exit $code" "$(<"$log")"
 cmp "$s/cold.mmb" "$s/ref.mmb" || fail 'ref MMB differs'
-mm0-c "$s/cold.mmb" <"$tree/R0.2b/basis/set.mm0" >"$s/mm0-c.log" 2>&1 || fail "mm0-c: exit $?" "$(<"$s/mm0-c.log")"
+mm0-c "$s/cold.mmb" <"$tree/logic/zf/set.mm0" >"$s/mm0-c.log" 2>&1 || fail "mm0-c: exit $?" "$(<"$s/mm0-c.log")"
 
 # Every failed proof/configuration must remove a preexisting output file.
 reject() {

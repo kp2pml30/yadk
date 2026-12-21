@@ -7,7 +7,7 @@
 		(prefix (only (R3.1.3 fwd walk) F) walk:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk table) bkLc-tab) table:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 x xiLib) xic-tab) xiLib:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-nat)
 		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-cong)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sCat sEexs sElim sExps sH sIexs sUp)

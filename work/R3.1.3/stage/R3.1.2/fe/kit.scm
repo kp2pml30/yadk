@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fe vocab) F) R3.1.3/stage/R3.1.2/fe/vocab:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.1.3 stage R2.3.2b yair irData) ir_numNe)
 		(only (R3.1.3 stage R2.3.2b yair sumDen) nth))
 	(export F fek_acc fek_n6 fek_n2 fek_no fek_no%m fek_case fek_cell)

@@ -1,0 +1,5 @@
+import "../zf/pair.mm0";
+import "omega.mm0";
+
+def zUnionElt (i d .w: set): wff = $ E. w (i es. w /\ w es. d) $;
+theorem successorExists (a: set) {b: set}: $ E. b zSucc a b $;

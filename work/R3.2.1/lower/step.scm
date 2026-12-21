@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.2.1 lower defs) F) R3.2.1/lower/defs:)
-		(only (R0.2b library logic) foldl))
+		(only (logic zf logic) foldl))
 	(export F lwS-ap lwS-pj lwS-exp lwS-step lwS-base lwS-tags lwS-lt lwS-natT lwS-ne lwS-or4 lwS-or4%m lwS-and4 lwS-and4%m lwS-up)
 	(begin
 		(define F (unit "R3.2.1/lower/step"))

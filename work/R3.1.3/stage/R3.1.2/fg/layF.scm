@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fg defs) F) R3.1.3/fg/defs:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg ty) F) R3.1.3/stage/R3.1.2/fg/ty:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-chain ws-cong-add ws-cong-table ws-has ws-other ws-subst ws-unfold)
 		(only (R3.1.1 stage R2.2-zf.1b validation validation) ws-proj)
 		(only (R3.1.3 stage R2.3.2b yair sumDen) nth))

@@ -3,12 +3,12 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R2.4.1 host admit) F) R2.4.1/host/admit:)
-		(prefix (only (R1.2.1 sets sets) F) R1.2.1/sets/sets:))
+		(prefix (only (logic bytes sets) F) logic/bytes/sets:))
 	(export F)
 	(begin
 		(define F (unit "R2.4.1/host/delivery"))
 		(import-unit F R2.4.1/host/admit:F)
-		(import-unit F R1.2.1/sets/sets:F)
+		(import-unit F logic/bytes/sets:F)
 		(theorem F pub sys_atEq ((A B class) (i b set)) #"A = B -> (bytes_at A i b <-> bytes_at B i b)"
 			'(!! exeqd t @ aneq2d (!! eal t)))
 		(theorem F sys_seqEq ((A B N class)) #"A = B -> (bytes_seq A N <-> bytes_seq B N)"

@@ -1,0 +1,4 @@
+import "../seq.mm0";
+import "../../word/order/order.mm0";
+theorem bytes_oneSeqC (L:class): $ pNat L -> paLT L word_mod8 -> bytes_seq (bytes_one L) (ms mz) $;
+theorem bytes_oneSeq (L:class) (b:set): $ word_below word_mod8 b -> b = L -> bytes_seq (bytes_one L) (ms mz) $;

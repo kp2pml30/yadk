@@ -7,7 +7,7 @@
 		(prefix (only (R3.1.3 bk main) F) R3.1.3/bk/main:)
 		(prefix (only (R3.1.3 bk exec) F) R3.1.3/bk/exec:)
 		(prefix (only (R3.1.3 top auto) F) R3.1.3/top/auto:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.2.3 a64 sem) bkM-exp bkM-pj))
 	(export F af-intro af-elim af-use af-and af-p af-left)
 	(begin

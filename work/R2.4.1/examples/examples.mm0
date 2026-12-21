@@ -1,7 +1,7 @@
 import "../sys/write.mm0";
 import "../sysmem/examples.mm0";
-import "../../R1.2.1/bytes/closure.mm0";
-import "../../R1.2.1/literals/sample.mm0";
+import "../../../logic/bytes/closure.mm0";
+import "../../../logic/bytes/literal/sample.mm0";
 
 def sys_hdrRuns (s h z n .e: set): wff = $
   sys_request s h z n lit_hdr /\ paLT mz u1 /\ paLT u1 n /\

@@ -4,12 +4,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R2.5.1 quote env) F) R2.5.1/quote/env:)
-		(prefix (only (R1.2.1 length length) F) R1.2.1/length/length:))
+		(prefix (only (logic bytes length) F) logic/bytes/length:))
 	(export F)
 	(begin
 		(define F (unit "R2.5.1/quote/fixtures"))
 		(import-unit F R2.5.1/quote/env:F)
-		(import-unit F R1.2.1/length/length:F)
+		(import-unit F logic/bytes/length:F)
 		(theorem F quote_wordSet () #"quote_isSet quote_tyWord"
 			'(quote_natIsSet quote_nat64))
 		(theorem F quote_twoSet () #"quote_isSet (Tb0 (Tb1 mz))"

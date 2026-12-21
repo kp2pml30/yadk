@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top templates) F) R3.1.3/top/templates:)
 		(prefix (only (R3.1.3 top main) F) R3.1.3/top/main:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.1.3 top tmplLib) tm-proj))
 	(export F)
 	(begin

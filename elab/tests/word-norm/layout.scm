@@ -1,5 +1,5 @@
 (import (core file) (core main) (core word-norm)
-	(prefix (only (R0.2c transport ring) F) ring:))
+	(prefix (only (logic nat peano transport ring) F) ring:))
 
 (define F (proof-file "layout.mm0"))
 (import-unit F ring:F)

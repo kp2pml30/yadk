@@ -2,13 +2,13 @@
 (define-library (R1.1.1 yair base)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R0.2b pairs pairfun) F) R0.2b/pairs/pairfun:)
-		(prefix (only (R0.2b pairs insert) F) R0.2b/pairs/insert:))
+		(prefix (only (logic nat pairfun) F) logic/nat/pairfun:)
+		(prefix (only (logic nat insert) F) logic/nat/insert:))
 	(export F)
 	(begin
 		(define F (unit "R1.1.1/yair/base"))
-		(import-unit F R0.2b/pairs/pairfun:F)
-		(import-unit F R0.2b/pairs/insert:F)
+		(import-unit F logic/nat/pairfun:F)
+		(import-unit F logic/nat/insert:F)
 		(theorem F elemEq2 ((a b c set)) #"a =s b -> (c es. a <-> c es. b)"
 			'(ibid ax_9 memberFrom))
 		(theorem F upCongU ((a b u w set)) #"u =s w -> (upair a b u <-> upair a b w)"

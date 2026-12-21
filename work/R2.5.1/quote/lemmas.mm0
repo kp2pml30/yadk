@@ -1,3 +1,3 @@
 import "reach.mm0";
-import "../../R1.2.1/bytes/closure.mm0";
-import "../../R1.2.1/literals/sample.mm0";
+import "../../../logic/bytes/closure.mm0";
+import "../../../logic/bytes/literal/sample.mm0";

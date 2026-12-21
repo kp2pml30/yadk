@@ -3,14 +3,14 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R3.2.2 stage R2.1.1 loader loader) F) R3.2.2/stage/R2.1.1/loader/loader:)
-		(prefix (only (R1.2.1 bytes closure) F) R1.2.1/bytes/closure:)
-		(prefix (only (R1.2.1 literals helpers) F) R1.2.1/literals/helpers:))
+		(prefix (only (logic bytes closure) F) logic/bytes/closure:)
+		(prefix (only (logic bytes literal helpers) F) logic/bytes/literal/helpers:))
 	(export F)
 	(begin
 		(define F (unit "R3.2.2/stage/R2.1.1/fixture/helpers"))
 		(import-unit F R3.2.2/stage/R2.1.1/loader/loader:F)
-		(import-unit F R1.2.1/bytes/closure:F)
-		(import-unit F R1.2.1/literals/helpers:F)
+		(import-unit F logic/bytes/closure:F)
+		(import-unit F logic/bytes/literal/helpers:F)
 		(theorem F fxRead
 			((M N I V class) (s #"bytes_seq M N") (iN #"pNat I") (vN #"pNat V") (h #"lit_hit M I V"))
 			#"x_at M I = V"

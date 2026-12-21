@@ -6,7 +6,7 @@
 		(prefix (only (R2.3.3 yair sumDefs) F) R2.3.3/yair/sumDefs:)
 		(prefix (only (R2.3.3 yair stateCore) F) R2.3.3/yair/stateCore:)
 		(prefix (only (R2.3.3 yair progress) F) R2.3.3/yair/progress:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R2.3.3 yair slots) ealN pj pjL))
 	(export F app2 law item conjL ek hw h5 lay hk one-w rdk arm2pf)
 	(begin

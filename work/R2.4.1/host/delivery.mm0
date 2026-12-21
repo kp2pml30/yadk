@@ -1,5 +1,5 @@
 import "admit.mm0";
-import "../../R1.2.1/sets/sets.mm0";
+import "../../../logic/bytes/sets.mm0";
 theorem sys_atEq (A B:class) (i b:set): $ A = B -> (bytes_at A i b <-> bytes_at B i b) $;
 theorem sys_prefixSeq (B N R:class): $ bytes_seq B N -> sys_count N R -> bytes_seq (bytes_slice B mz R) R $;
 theorem sys_prefixAt (B R:class) (i b:set): $ bytes_at (bytes_slice B mz R) i b <-> word_below R i /\ bytes_at B i b $;

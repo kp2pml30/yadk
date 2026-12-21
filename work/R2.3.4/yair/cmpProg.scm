@@ -3,12 +3,12 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R2.3.4 yair irDefs) F) R2.3.4/yair/irDefs:)
-		(prefix (only (R1.1.1 widths) F) R1.1.1/widths:))
+		(prefix (only (logic word widths) F) logic/word/widths:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.4/yair/cmpProg"))
 		(import-unit F R2.3.4/yair/irDefs:F)
-		(import-unit F R1.1.1/widths:F)
+		(import-unit F logic/word/widths:F)
 		# `x = 257; t = trunc8 x; y = zext8 t; c = ltu64 y x; exit c`: truncation drops bit 8, so the exit code is 1
 		(def F cmp_lit () class #"Tb1 u80")
 		(def F cmp_body () class

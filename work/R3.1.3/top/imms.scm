@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top tmpl) F) R3.1.3/top/tmpl:)
 		(prefix (only (R3.1.3 top deep) F) R3.1.3/top/deep:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.1.3 stage R3.1.2 fg ty) fgt-ccw fgt-ne fgt-sdis)
 		(only (R3.2.2 stage R2.3.2b yair irTyping) irt-app irt-expn irt-iands irt-pj)
 		(only (R3.1.3 top coverC) r34c-imm r34c-op))

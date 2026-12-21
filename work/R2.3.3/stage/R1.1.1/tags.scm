@@ -3,14 +3,14 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R2.3.3 yair word) F) R2.3.3/yair/word:)
-		(prefix (only (R0.2c transport ring) F) R0.2c/transport/ring:)
-		(prefix (only (R0.2c word graph) F) R0.2c/word/graph:))
+		(prefix (only (logic nat peano transport ring) F) logic/nat/peano/transport/ring:)
+		(prefix (only (logic nat peano graph) F) logic/nat/peano/graph:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.3/stage/R1.1.1/tags"))
 		(import-unit F R2.3.3/yair/word:F)
-		(import-unit F R0.2c/transport/ring:F)
-		(import-unit F R0.2c/word/graph:F)
+		(import-unit F logic/nat/peano/transport/ring:F)
+		(import-unit F logic/nat/peano/graph:F)
 		(theorem F word_setOfNat ((A class) (bound x set) (h #"pNat A")) #"E. x x = A"
 			'(!! eximi x anr h))
 		(theorem F word_neSucc ((A B class) (ha #"pNat A") (hb #"pNat B") (ne #"~ A = B")) #"~ ms A = ms B"

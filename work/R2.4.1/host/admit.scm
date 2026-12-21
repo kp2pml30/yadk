@@ -3,12 +3,12 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R2.4.1 host ground) F) R2.4.1/host/ground:)
-		(prefix (only (R1.2.1 bytes slice) F) R1.2.1/bytes/slice:))
+		(prefix (only (logic bytes slice) F) logic/bytes/slice:))
 	(export F)
 	(begin
 		(define F (unit "R2.4.1/host/admit"))
 		(import-unit F R2.4.1/host/ground:F)
-		(import-unit F R1.2.1/bytes/slice:F)
+		(import-unit F logic/bytes/slice:F)
 		(theorem F pub sys_fitsWord ((N class)) #"sys_fits N -> paLT N word_mod64"
 			'(Lmpd (La1i sys_capWord) (sylc ordTrans anl anr)))
 		(theorem F pub sys_countI ((B N R class))

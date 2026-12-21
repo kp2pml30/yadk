@@ -1,0 +1,7 @@
+import "seq.mm0";
+import "../nat/infinity/identify.mm0";
+import "../nat/pairfun.mm0";
+
+theorem bytes_materialize (B N: class) {s: set}: $ bytes_seq B N -> E. s s = B $;
+theorem bytes_ext (A N B M: class) {i b: set}: $ bytes_seq A N -> bytes_seq B M ->
+  (A. i A. b (bytes_at A i b <-> bytes_at B i b)) -> A = B $;

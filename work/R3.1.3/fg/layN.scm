@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fg defs) F) R3.1.3/fg/defs:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-chain ws-cw)
 		(only (R3.1.1 stage R2.2-zf.1b validation validation) ws-proj)
 		(only (R3.1.3 stage R2.3.2b yair irData) ir_numNe))

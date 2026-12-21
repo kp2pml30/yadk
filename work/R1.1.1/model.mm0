@@ -1,5 +1,5 @@
 import "laws/laws.mm0";
-import "powproof/proof.mm0";
+import "../../logic/word/power-law.mm0";
 import "encoding/empty.mm0";
 theorem word_sumSafe (asum aret: set) (hne: $ ~ asum =s aret $):
   $ ySafe (sumPc word_V asum aret) (sumD asum aret) (sumC word_V asum aret) $;

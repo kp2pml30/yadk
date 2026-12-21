@@ -3,12 +3,12 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R2.3.2-hello source span) F) R2.3.2-hello/source/span:)
-		(prefix (only (R1.2.1 bytes slice) F) R1.2.1/bytes/slice:))
+		(prefix (only (logic bytes slice) F) logic/bytes/slice:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.2-hello/source/readSpan"))
 		(import-unit F R2.3.2-hello/source/span:F)
-		(import-unit F R1.2.1/bytes/slice:F)
+		(import-unit F logic/bytes/slice:F)
 		(def F src_heapSpan ((s h m a n set) (L class)) wff
 			#"sys_mem s h m /\ bytes_seq m L /\ word_below word_mod64 a /\ word_below word_mod64 n /\ (pAdd a n = L \/ paLT (pAdd a n) L) /\ (L = word_mod64 \/ paLT L word_mod64)")
 		(theorem F src_spanWord

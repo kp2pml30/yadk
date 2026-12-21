@@ -5,13 +5,13 @@
 		(core mm1)
 		(prefix (only (R2.3.2-hello source trace) F) R2.3.2-hello/source/trace:)
 		(prefix (only (R2.3.2-hello source fixtureTraces) F) R2.3.2-hello/source/fixtureTraces:)
-		(prefix (only (R1.2.1 literals one) F) R1.2.1/literals/one:))
+		(prefix (only (logic bytes literal one) F) logic/bytes/literal/one:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.2-hello/source/fixtureRules"))
 		(import-unit F R2.3.2-hello/source/trace:F)
 		(import-unit F R2.3.2-hello/source/fixtureTraces:F)
-		(import-unit F R1.2.1/literals/one:F)
+		(import-unit F logic/bytes/literal/one:F)
 		(theorem F fix_push
 			((bound o t set) (G wff) (K (wff o t)) (Q (wff o)) (k #"G -> E. o E. t K") (p #"G -> K -> Q"))
 			#"G -> E. o Q"

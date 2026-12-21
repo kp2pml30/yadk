@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Default: ya-prove. With --test, the E8.8 gate on R1.1.1's committed ya-lisp sources (work/R1.1.1, its source since its switch;
 # the corpus gate pins its MMB and checked its statements against mm0-rs's once, at the switch):
-# ya-elab proves every declaration from the axioms up, on work/'s committed R0.2b and R0.2c; mm0-c
+# ya-elab proves every declaration from the axioms up, on the committed libraries of logic/; mm0-c
 # judges the output against R1.1.1's own model.mm0, joined by elab/mm0-join.scm.
 # - ya-elab proves every declaration (r111-model.scm --out) on the result cache (none with --cold), and on the reference store with no cache, the same output byte for byte; its
 #   count is that of expect.txt. The output is MMB, with YA_MMB=ours or mm0-rs MMU (proof-gate.sh)

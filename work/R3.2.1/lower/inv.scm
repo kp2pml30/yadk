@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.2.1 lower table) F) R3.2.1/lower/table:)
 		(prefix (only (R3.2.1 lower step) F) R3.2.1/lower/step:)
-		(only (R0.2b library logic) foldl))
+		(only (logic zf logic) foldl))
 	(export F lwI-ap lwI-path lwI-movCase lwI-offNat lwI-anl lwI-pj lwI-at lwI-tag lwI-tOff lwI-split lwI-split%m lwI-up lwI-cond lwI-tagOf lwI-nth lwI-wok lwI-kk lwI-cfg lwI-pq lwI-st lwI-rg lwI-ins4 lwI-liveCase lwI-liveW4 lwI-liveE2)
 	(begin
 		(define F (unit "R3.2.1/lower/inv"))

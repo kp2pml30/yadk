@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R1.1.1 yair int) F) R1.1.1/yair/int:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R1.1.1 yair slots) ealN pj pjL))
 	(export F app2 law item conjL ek hw h5 lay hk one-w rdk arm2pf)
 	(begin

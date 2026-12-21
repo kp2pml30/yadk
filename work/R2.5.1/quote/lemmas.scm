@@ -4,14 +4,14 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R2.5.1 quote reach) F) R2.5.1/quote/reach:)
-		(prefix (only (R1.2.1 bytes closure) F) R1.2.1/bytes/closure:)
-		(prefix (only (R1.2.1 literals sample) F) R1.2.1/literals/sample:))
+		(prefix (only (logic bytes closure) F) logic/bytes/closure:)
+		(prefix (only (logic bytes literal sample) F) logic/bytes/literal/sample:))
 	(export F)
 	(begin
 		(define F (unit "R2.5.1/quote/lemmas"))
 		(import-unit F R2.5.1/quote/reach:F)
-		(import-unit F R1.2.1/bytes/closure:F)
-		(import-unit F R1.2.1/literals/sample:F)
+		(import-unit F logic/bytes/closure:F)
+		(import-unit F logic/bytes/literal/sample:F)
 		(theorem F quote_use2
 			((bound x y set) (G Q wff) (P (wff x y)) (n #"G -> E. x E. y P") (h #"G /\ P -> Q"))
 			#"G -> Q"

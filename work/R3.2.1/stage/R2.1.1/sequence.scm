@@ -4,12 +4,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R2.3.2-hello stage R1.1.1 model) F) R2.3.2-hello/stage/R1.1.1/model:)
-		(prefix (only (R1.2.1 bytes seq) F) R1.2.1/bytes/seq:))
+		(prefix (only (logic bytes seq) F) logic/bytes/seq:))
 	(export F)
 	(begin
 		(define F (unit "R3.2.1/stage/R2.1.1/sequence"))
 		(import-unit F R2.3.2-hello/stage/R1.1.1/model:F)
-		(import-unit F R1.2.1/bytes/seq:F)
+		(import-unit F logic/bytes/seq:F)
 		(def F x_len ((M class) (dummy n set)) class #"pThe (pAb n (bytes_seq M n))")
 		(def F x_seq ((M class)) wff #"bytes_seq M (x_len M)")
 		(def F x_at ((M I class) (dummy b j k set)) class

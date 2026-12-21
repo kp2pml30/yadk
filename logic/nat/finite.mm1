@@ -1,0 +1,56 @@
+import "induction.mm1";
+import "insert.mm1";
+
+def locallyInd (C I .z .a .b: set): wff =
+  $ (A. z (z es. C -> zEmpty z -> z es. I)) /\
+    A. a A. b (a es. I -> b es. C -> zSucc a b -> b es. I) $;
+def finInside (C n .I: set): wff = $ n es. C /\ A. I (locallyInd C I -> n es. I) $;
+def finiteNat (n .C: set): wff = $ E. C finInside C n $;
+local def incl (C D .i: set): wff = $ A. i (i es. C -> i es. D) $;
+
+theorem localBase (C I: set) {z: set}: $ locallyInd C I -> z es. C -> zEmpty z -> z es. I $ =
+  (fresh '(Lsyl (!! eal z) anl));
+theorem localStep (C I: set) {a b: set}: $ locallyInd C I -> a es. I -> b es. C -> zSucc a b -> b es. I $ =
+  (fresh '(Lsyl (!! eal b) @ Lsyl (!! eal a) anr));
+theorem finLeast (C n: set) {I: set}: $ finInside C n -> locallyInd C I -> n es. I $ = '(Lsyl eal anr);
+theorem finBase (C: set) {z: set}: $ z es. C -> zEmpty z -> finInside C z $ =
+  (fresh '(exp @ iand anl (!! iald I @ exp @ Lmpd anlr @ Lmpd anll (Lsyl localBase anr))));
+theorem finStep (C: set) {a b: set}: $ finInside C a -> b es. C -> zSucc a b -> finInside C b $ =
+  (fresh '(exp @ exp @ iand anlr @ !! iald I @ exp @ Lmpd anlr @ Lmpd anllr @
+    Lmpd (Lmpd anr (Lsyl finLeast an3l)) (Lsyl localStep anr)));
+
+theorem finIntro {C: set} (n: set): $ finInside C n -> finiteNat n $ = 'iex;
+pub theorem finiteZero {z: set}: $ zEmpty z -> finiteNat z $ =
+  (fresh '(!! eex C (Lsyl (syl6 (!! finIntro C) finBase) upLeft) (! pairExists z z C)));
+theorem inclAt (C D: set) {i: set}: $ incl C D -> i es. C -> i es. D $ = 'eal;
+theorem closedDown (C D I: set): $ incl C D -> locallyInd D I -> locallyInd C I $ =
+  (fresh '(exp @ iand
+    (!! iald z @ exp @ Lmpd (sylc inclAt anll anr) (Lsyl localBase anlr))
+    (!! iald a @ !! iald b @ exp @ exp @ Lmpd (sylc inclAt an3l anr) (Lmpd anlr (Lsyl localStep anllr)))));
+theorem finWiden {C D n: set}: $ incl C D -> finInside C n -> finInside D n $ =
+  (fresh '(exp @ iand (sylc inclAt anl (Lsyl anl anr)) @ !! iald I @ exp @
+    Lmpd (sylc closedDown anll anr) (Lsyl finLeast anlr)));
+
+theorem hullExists (C b: set) {U: set}: $ E. U (incl C U /\ b es. U) $ =
+  (fresh '(eximi (iand (!! iald i @ syl5 orl @ bi2d insertAt) (mpbiri (orr eqid) insertAt)) (! insertExists C b U)));
+
+theorem stepWiden {C D a b: set}:
+  $ (incl C D /\ b es. D) -> finInside C a -> zSucc a b -> finiteNat b $ =
+  (fresh '(exp @ exp @ Lsyl (!! iex D) @ Lmpd anr @ Lmpd anllr (Lsyl finStep (sylc finWiden an3l anlr))));
+pub theorem finiteStep {a b: set}: $ finiteNat a -> zSucc a b -> finiteNat b $ =
+  (fresh '(!! eex C @ !! eex D stepWiden (!! hullExists D)));
+
+theorem boundedBase (C U: set) (P: class) {z: set}:
+  $ (meet C U P /\ zIndC P) -> z es. C -> zEmpty z -> z es. U $ =
+  '(exp @ exp @ mpbird (Lsyl meetAt an3l) @ iand anlr (Lmpd anr (Lsyl indCBase anllr)));
+theorem boundedStep (C U: set) (P: class) {a b: set}:
+  $ (meet C U P /\ zIndC P) -> a es. U -> b es. C -> zSucc a b -> b es. U $ =
+  '(exp @ exp @ exp @ mpbird (Lsyl meetAt an4l) @ iand anlr @ Lmpd anr @
+    Lmpd (anrd @ mpbid (Lsyl meetAt an4l) anllr) (Lsyl indCStep an3lr));
+theorem boundedInd (C U: set) (P: class): $ (meet C U P /\ zIndC P) -> locallyInd C U $ =
+  (fresh '(iand (!! iald z @ boundedBase) (!! iald a @ !! iald b @ boundedStep)));
+theorem localInduction {C U n: set} (P: class): $ meet C U P -> zIndC P -> finInside C n -> n ec. P $ =
+  '(exp @ exp @ anrd @ mpbid (Lsyl meetAt anll) (Lmpd (Lsyl boundedInd anl) (Lsyl finLeast anr)));
+pub theorem finiteInduction {n: set} (P: class): $ zIndC P -> finiteNat n -> n ec. P $ =
+  (fresh '(Lcom12 @ !! eex C @ Lcom12 @ !! eex U localInduction (! separate C U i (welc i P))));
+

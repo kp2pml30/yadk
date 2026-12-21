@@ -1,0 +1,20 @@
+import "induction.mm0";
+import "../zf/pair.mm0";
+
+def iterEdge (a b: set) (R: class) (.p: set): wff = $ E. p (zOp a b p /\ p ec. R) $;
+def iterClosed (C B: set) (R: class) (I .i .a .b: set): wff =
+  $ (A. i (i es. C -> i es. B -> i es. I)) /\
+    A. a A. b (a es. I -> b es. C -> iterEdge a b R -> b es. I) $;
+def iterAt (C B: set) (R: class) (n .I: set): wff =
+  $ n es. C /\ A. I (iterClosed C B R I -> n es. I) $;
+def iterGraph (C B: set) (R: class) (K .n: set): wff =
+  $ A. n (n es. K <-> iterAt C B R n) $;
+theorem iterExists (C B: set) (R: class) {K: set}: $ E. K iterGraph C B R K $;
+theorem iterLeast (C B: set) (R: class) {I: set} (n: set):
+  $ iterAt C B R n -> iterClosed C B R I -> n es. I $;
+theorem iterBase (C B: set) (R: class) {n: set}: $ n es. C -> n es. B -> iterAt C B R n $;
+theorem iterStep (C B: set) (R: class) {a b: set}:
+  $ iterAt C B R a -> b es. C -> iterEdge a b R -> iterAt C B R b $;
+def iterGen (C B: set) (R: class) (n .a: set): wff =
+  $ n es. B \/ E. a (iterAt C B R a /\ iterEdge a n R) $;
+theorem iterUnfold (C B: set) (R: class) {n: set}: $ iterAt C B R n <-> n es. C /\ iterGen C B R n $;

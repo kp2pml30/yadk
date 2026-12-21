@@ -5,10 +5,7 @@
 # elaborated as it is. Else
 # its tree is staged as its own check.sh stages it and the headline .mm1 closure transpiled by
 # tools/mm1-transpile:
-# - the staged tree: a copy of work/ (tracked files), the task's stage command run in it; every
-#   R0.2b, R0.2c or lib copy of work/'s R0.2b or R0.2c, the same files importing the same files
-#   (base.py), is the committed base (--committed), as is every other directory of work/ with
-#   committed libraries
+# - the staged tree: a copy of work/ (tracked files), the task's stage command run in it
 # - the counts of the transpiler and of ya-elab, and the statement comparison, as elab/corpus/TASK.expect
 # - the theorems elab/corpus/TASK.explicit lists (ELABORATOR.md E12.8, each with why) get the proof term
 #   mm0-rs found instead of their source, those TASK.frozen-proof lists its MMU proof as it is
@@ -147,7 +144,6 @@ if [[ -n $staged ]]; then
 	copy_sources "$s/tree"
 	ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
 	w=$s/tree/work
-	mapfile -t committed < <(git ls-files 'work/*/*.scm' | cut -d/ -f2 | sort -u)
 fi
 
 # stage TASK WORK HOW OUT: TASK staged in WORK, a copy of work/, as HOW of tasks.txt says, a tree
@@ -168,36 +164,6 @@ stage() {
 	echo "$out"
 }
 
-# externs TREE [TASK]: --committed arguments for every R0.2b, R0.2c or lib directory under TREE
-# that is a copy of work/'s R0.2b or R0.2c, and for TREE's other directories of work/ with committed
-# libraries but TASK's that are copies of work/'s (base.py: .mm1 files, the same, importing the same)
-externs() {
-	local dir base x
-	while read -r dir; do
-		base=R0.2b
-		[[ $(basename "$dir") != R0.2c ]] || base=R0.2c
-		! python3 -I -B $d/base.py "$dir" "work/$base" || printf -- '--committed\n%s\n%s\n' "$dir" "$base"
-	done < <(find "$1" -type d \( -name R0.2b -o -name R0.2c -o -name lib \) | sort)
-	# a copy whose imports reach a directory that is no copy (a task's variant of it) stays
-	# transpiled: its committed libraries would import the original's units next to the variant's
-	local -A copy=() reach=()
-	for x in "${committed[@]}"; do
-		[[ $x == R0.2[bc] || $x == "${2:-}" || ! -d $1/$x ]] ||
-			! reach[$x]=$(python3 -I -B $d/base.py --reach "$1/$x" "work/$x") || copy[$x]=1
-	done
-	local changed=1 y
-	while ((changed)); do
-		changed=0
-		for x in "${!copy[@]}"; do
-			for y in ${reach[$x]}; do
-				[[ $y == R0.2[bc] || -n ${copy[$y]:-} ]] || { unset "copy[$x]" && changed=1 && break; }
-			done
-		done
-	done
-	for x in "${committed[@]}"; do
-		[[ -z ${copy[$x]:-} ]] || printf -- '--committed\n%s\n%s\n' "$1/$x" "$x"
-	done
-}
 # edited NAME UNIT: the task's tree with control NAME's edits (controls.py) in ct, $o.ctl.NAME, its
 # top.scm proving UNIT's library against UNIT.mm0; opts the cache options for it
 edited() {
@@ -210,13 +176,6 @@ edited() {
 	opts=()
 	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
 }
-
-# control: a copy of R0.2c one level deeper, whose imports out of it name other files, is not the base
-if [[ -n $test_mode ]]; then
-	mkdir -p "$s/control/x"
-	cp -r work/R0.2c "$s/control/x/lib"
-	! python3 -I -B $d/base.py "$s/control/x/lib" work/R0.2c || fail "base.py: a copy of R0.2c importing other files is the base"
-fi
 
 for t in "${tasks[@]}"; do
 	head=$(field "$t" 4)
@@ -243,8 +202,7 @@ for t in "${tasks[@]}"; do
 		tree=$(stage "$t" "$w" "$(field "$t" 3)" "$s/$t.tree") || fail "$t: staging $(field "$t" 3) failed"
 		root=$tree/$head.mm1
 		mm0=$tree/$(field "$t" 5)
-		mapfile -t ext < <(externs "$tree")
-		timed transpile "$transpile" --root "$root" --own "$tree" --out "$o/t" --name t "${ext[@]}" "${fallback[@]}" \
+		timed transpile "$transpile" --root "$root" --own "$tree" --out "$o/t" --name t "${fallback[@]}" \
 			--report "$o/report.txt" --names "$o/names.txt" >"$o/transpile.log" 2>&1 || fail "$t: transpiler:" "$(tail -3 "$o/transpile.log")"
 		lib="t $head"
 		mapfile -t libs < <(grep -rohP '\(only \(\K[^()]+(?=\))' "$o/t" | sort -u)
@@ -312,8 +270,7 @@ for t in "${tasks[@]}"; do
 		[[ -n $how ]] || fail "$t: --switch: not in $d/tasks.txt at $switch"
 		tree=$(stage "$t" "$s/old/work" "$how" "$s/$t.old") || fail "$t: --switch: staging $how failed"
 		root=$tree/${old%.mm1}.mm1
-		mapfile -t ext < <(externs "$tree" "${old%%/*}")
-		"$transpile" --root "$root" --own "$tree" --out "$o/old" --name t "${ext[@]}" --names "$o/names.txt" >"$o/old.log" 2>&1 ||
+		"$transpile" --root "$root" --own "$tree" --out "$o/old" --name t --names "$o/names.txt" >"$o/old.log" 2>&1 ||
 			fail "$t: --switch: transpiler:" "$(tail -3 "$o/old.log")"
 		timed mm0-rs "${rs[@]}" compile -q "$root" "$o/rs.mmu" >/dev/null || rs-failed "$t" $? "compiling the .mm1 tree at $switch"
 		"$lisp" elab/mmu-compare.scm "$o/out.mmu" "$o/rs.mmu" "$o/names.txt" >"$o/compare.txt" ||

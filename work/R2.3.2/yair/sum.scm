@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R2.3.2 yair int) F) R2.3.2/yair/int:)
 		(prefix (only (R2.3.2 yair stateCore) F) R2.3.2/yair/stateCore:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R2.3.2 yair slots) ealN pj pjL))
 	(export F app2 law item conjL ek hw h5 lay hk one-w rdk arm2pf)
 	(begin

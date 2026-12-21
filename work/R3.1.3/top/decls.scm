@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top tmpl) F) R3.1.3/top/tmpl:)
 		(prefix (only (R3.1.3 top heap) F) R3.1.3/top/heap:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.2.3 a64 sem) bkM-lt)
 		(only (R3.1.3 top dataD) r34d-nat)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE)

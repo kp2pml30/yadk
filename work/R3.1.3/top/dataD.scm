@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top dataT) F) R3.1.3/top/dataT:)
 		(prefix (only (R3.1.3 top main) F) R3.1.3/top/main:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.1.1 stage R2.3.2b yair sumDen) nth)
 		(only (R3.1.3 fe valid) fev-solve)
 		(only (R3.2.2 stage R2.3.2b yair sumValid) sv-deref))

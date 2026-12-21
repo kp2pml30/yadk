@@ -2,11 +2,11 @@
 (define-library (R2.4.1 host host)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R1.2.1 bytes seq) F) R1.2.1/bytes/seq:))
+		(prefix (only (logic bytes seq) F) logic/bytes/seq:))
 	(export F)
 	(begin
 		(define F (unit "R2.4.1/host/host"))
-		(import-unit F R1.2.1/bytes/seq:F)
+		(import-unit F logic/bytes/seq:F)
 		(def F sys_ones4 ((A class)) class #"Tb1 (Tb1 (Tb1 (Tb1 A)))")
 		(def F sys_ones16 ((A class)) class #"sys_ones4 (sys_ones4 (sys_ones4 (sys_ones4 A)))")
 		(def F sys_zeros4 ((A class)) class #"Tb0 (Tb0 (Tb0 (Tb0 A)))")

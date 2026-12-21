@@ -1,5 +1,5 @@
-import "../lib/pairs/pairfun.mm0";
-import "../lib/pairs/insert.mm0";
+import "../../../logic/nat/pairfun.mm0";
+import "../../../logic/nat/insert.mm0";
 --| Outcomes of one block execution: UB, jump to a configuration, tagged non-jump outcomes
 def yU (o: set): wff = $ zEmpty o $;
 def yJc (o c .z: set): wff = $ E. z (zEmpty z /\ zOp z c o) $;

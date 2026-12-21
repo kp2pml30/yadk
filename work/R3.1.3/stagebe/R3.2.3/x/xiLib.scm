@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk table) F) R3.1.3/stagebe/R3.2.3/bk/table:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.2.2 stage R2.3.2b yair irSem) sem-find sem-hasl sem-unfold))
 	(export F xiNat xiSuc xiAdd xiLt xiMul xic-has xic-tab xic-lemma xic-steps xic-directl xic-direct? xic-w xic-c xic-cong xi-gat xi-or2 xi-fn xi-up xi-node-step xi-edgeI xi-nstep xi-kindI xi-len xi-pj xi-uses xi-pjs xi-nkind xi-ej xi-em xi-et xi-eq xi-eeq xi-efin xi-evs xi-wb xi-wbr xi-app xi-pairPf)
 	(begin

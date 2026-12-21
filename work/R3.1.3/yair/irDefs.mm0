@@ -1,8 +1,8 @@
 import "../stage/R2.3.2b/yair/store.mm0";
 import "../stage/R2.3.2b/yair/table.mm0";
 import "../stage/R2.3.2b/yair/progress.mm0";
-import "../stage/R0.2b/machine/bridge.mm0";
-import "../stage/R1.1.1/byte.mm0";
+import "../../../logic/nat/numeral/bridge.mm0";
+import "../../../logic/word/byte.mm0";
 --| Program terms as data. `ir_pair` is the Kuratowski pair as a class term; for set components it is `zOp`
 def ir_pair (A B: class) (.x .y: set): class =
   $ {x | A. y (y es. x <-> y = A) \/ A. y (y es. x <-> (y = A \/ y = B))} $;

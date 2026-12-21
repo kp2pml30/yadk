@@ -1,5 +1,5 @@
 import "helpers.mm0";
 import "../concrete/concrete.mm0";
-import "../../../../R1.1.1/arith/laws.mm0";
-import "../../../../R1.1.1/order/pred.mm0";
+import "../../../../../logic/word/arith/laws.mm0";
+import "../../../../../logic/word/order/pred.mm0";
 theorem word_sumLaws: $ sumLaws word_V $;

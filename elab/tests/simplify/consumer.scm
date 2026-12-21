@@ -15,7 +15,7 @@
 			#"(a =s c) /\ p <-> ~((b =s c) -> ~p)"
 			(proof (h2 #"a =s b" h)
 				(by simplify df_an h2 :cert ((left (1 1) h2) (left () df_an)))))
-		# The statement of aneq1i (work/R0.2b/library/logic.scm), via simplify.
+		# The statement of aneq1i (logic/zf/logic.scm), via simplify.
 		(theorem F simp_aneq1i ((a b c wff) (h #"a <-> b")) #"a /\ c <-> b /\ c"
 			(proof (by simplify h :cert ((left (1) h)))))
 		(theorem F simp_under_not ((a wff)) #"~ (a /\ a) <-> ~ (a \/ a)"

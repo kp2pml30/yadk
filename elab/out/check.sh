@@ -139,7 +139,7 @@ cmp -s "$s/peano.mmu" "$s/peano2.mmu" || fail "peano.mmu: written back twice, th
 echo "$(head -1 "$s/peano.out")"
 echo "peano.mmu: written back as $(size "$s/peano.mmu") bytes, accepted by mm0-c against peano.mm0; again, the same file"
 
-# The R0.2c ring closure, its interface printed from the MMU itself. This checks the printer and the
+# The closure of logic/nat/peano/transport/ring, its interface printed from the MMU itself. This checks the printer and the
 # reader against each other and the round trip, not the statements
 ring=elab/out/frozen/r111-ring.mmu
 "$lisp" elab/mmu-tool.scm $ring --mm0 "$s/ring.mm0" >/dev/null

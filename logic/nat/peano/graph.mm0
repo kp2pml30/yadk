@@ -1,0 +1,6 @@
+import "ops/ops.mm0";
+def paLT (A B: class) {.d: set}: wff = $ E. d (finiteNat d /\ pAdd (ms A) d = B) $;
+def paQuo (T M R: class) {.q: set}: wff = $ E. q (finiteNat q /\ pAdd (pMul q M) R = T) $;
+def paRem (T M R: class): wff = $ paLT R M /\ paQuo T M R $;
+theorem gLt (A B D: class) (n: $ pNat D $) (h: $ pAdd (ms A) D = B $): $ paLT A B $;
+theorem gWrap (A M R T Q:class) (h: $ A = T $) (p: $ pAdd (pMul Q M) R = T $) (lt: $ paLT R M $) (n: $ pNat Q $): $ paRem A M R $;

@@ -1,6 +1,6 @@
 import "../../R2.1.1/loader/loader.mm0";
 import "../../R2.1.1/cpu/decode.mm0";
-import "../../../../R1.2.1/bytes/closure.mm0";
+import "../../../../../logic/bytes/closure.mm0";
 
 -- Low octet and the rest of a natural: X = wr_lo X + 256 * wr_hi X
 def wr_lo (X: class) {.r: set}: class = $ pThe (pAb r (paRem X word_mod8 r)) $;

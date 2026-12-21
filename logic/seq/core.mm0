@@ -1,0 +1,34 @@
+import "../bytes/boundary.mm0";
+import "../bytes/length.mm0";
+--| `S` has length `N` and elements in `V`: R1.2.1's `bytes_seq` index graph with the element class free
+def seq_of (S N V: class) (.t .i .b .c: set): wff = $ pNat N /\
+  (A. t (t ec. S -> E. i E. b zOp i b t)) /\
+  (A. i (word_below N i -> E. b bytes_at S i b)) /\
+  (A. i A. b (bytes_at S i b -> word_below N i /\ b ec. V)) /\
+  A. i A. b A. c (bytes_at S i b -> bytes_at S i c -> b =s c) $;
+def seq_univ (.x: set): class = $ {x | x =s x} $;
+def seq_octets (.x: set): class = $ {x | word_below word_mod8 x} $;
+--| `X` in front of `S`; length, `++` and lookup are R1.2.1's `bytes_cat`, `bytes_at`, `bytes_empty`, `bytes_one`
+def seq_cons (X S: class): class = $ bytes_cat (bytes_one X) (ms mz) S $;
+def seq_take (S K: class): class = $ bytes_slice S mz K $;
+def seq_drop (S K: class) (.i .b .j: set): class = $ relationClass i b (finiteNat i /\ E. j (pAdd K i = j /\ bytes_at S j b)) $;
+def seq_rev (S N: class) (.i .b .j: set): class = $ relationClass i b (word_below N i /\ E. j (finiteNat j /\ pAdd (ms i) j = N /\ bytes_at S j b)) $;
+def seq_rep (X N: class) (.i .b: set): class = $ relationClass i b (word_below N i /\ b = X) $;
+--| Index `i` is in the window `[A, A + K)`
+def seq_win (A K: class) (i .j: set): wff = $ E. j (word_below K j /\ pAdd A j = i) $;
+--| `S` with `W[j]` at index `A + j` for every `j < K`
+def seq_write (S A W K: class) (.i .b .j: set): class = $ relationClass i b
+  (E. j (word_below K j /\ pAdd A j = i /\ bytes_at W j b) \/ (~ seq_win A K i /\ bytes_at S i b)) $;
+theorem seq_nat (S N V: class): $ seq_of S N V -> pNat N $;
+theorem seq_univAt (x: set): $ x ec. seq_univ $;
+theorem seq_octetsAt (x: set): $ x ec. seq_octets <-> word_below word_mod8 x $;
+theorem seq_widen (S N V W: class) {x: set}: $ seq_of S N V -> A. x (x ec. V -> x ec. W) -> seq_of S N W $;
+theorem seq_bytes (B N: class): $ bytes_seq B N <-> seq_of B N seq_octets $;
+theorem seq_dropAt (S K: class) (i b: set) {j: set}: $ bytes_at (seq_drop S K) i b <-> finiteNat i /\ E. j (pAdd K i = j /\ bytes_at S j b) $;
+theorem seq_revAt (S N: class) (i b: set) {j: set}: $ bytes_at (seq_rev S N) i b <-> word_below N i /\ E. j (finiteNat j /\ pAdd (ms i) j = N /\ bytes_at S j b) $;
+theorem seq_repAt (X N: class) (i b: set): $ bytes_at (seq_rep X N) i b <-> word_below N i /\ b = X $;
+theorem seq_writeAt (S A W K: class) (i b: set) {j: set}: $ bytes_at (seq_write S A W K) i b <->
+  E. j (word_below K j /\ pAdd A j = i /\ bytes_at W j b) \/ (~ seq_win A K i /\ bytes_at S i b) $;
+theorem seq_bound (S N V: class) (i b: set): $ seq_of S N V -> bytes_at S i b -> word_below N i /\ b ec. V $;
+theorem seq_unique (S N V: class) (i b c: set): $ seq_of S N V -> bytes_at S i b -> bytes_at S i c -> b =s c $;
+theorem seq_total (S N V: class) (i: set) {b: set}: $ seq_of S N V -> word_below N i -> E. b bytes_at S i b $;

@@ -1,6 +1,6 @@
 import "../cpu/host.mm0";
 import "loader.mm0";
-import "../../../../R1.2.1/bytes/slice.mm0";
+import "../../../../../logic/bytes/slice.mm0";
 
 theorem x_loadedSlice (M A C:class): $ x_elf M -> pNat A -> pNat C -> (pAdd A C = x_len M \/ paLT (pAdd A C) (x_len M)) -> x_span M (x_addr A) C (bytes_slice M A C) $;
 theorem x_loadedEndSlice (M:class): $ x_elf M -> x_span M (x_addr (x_len M)) mz (bytes_slice M (x_len M) mz) $;

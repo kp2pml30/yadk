@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fe xprog) F) R3.1.3/stage/R3.1.2/fe/xprog:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-unfold)
 		(only (R3.1.3 stage R2.3.2b yair sumDen) nth))
 	(export F few-nat few-set fl few-isn few-ne few-range few-ms few-h few-d few-item few-heq few-put few-frame few-sat few-conj few-atPf few-bankPf few-cell few-cellPf)

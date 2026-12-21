@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk inv) F) R3.1.3/stagebe/R3.2.3/bk/inv:)
 		(prefix (only (R3.2.3 a64 sem) F) R3.2.3/a64/sem:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-mul bkM-nat))
 	(export F bkMp bkMe-4 bkMe-e2 bkMe-e3 bkMe-e4 bkMe-movI bkMe-abs bkMe-w bkMe-fin bkMe-bel bkMe-is bkMe-at bkMe-pad bkMe-th)
 	(begin

@@ -2,11 +2,11 @@
 (define-library (R2.2-zf.1a words numbers)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R2.2-zf.1a seq all2) F) R2.2-zf.1a/seq/all2:))
+		(prefix (only (logic seq all2) F) logic/seq/all2:))
 	(export F)
 	(begin
 		(define F (unit "R2.2-zf.1a/words/numbers"))
-		(import-unit F R2.2-zf.1a/seq/all2:F)
+		(import-unit F logic/seq/all2:F)
 		# `2^32`, the i32 modulus (R1.1.1 `widths` numeral)
 		(def F wasm_mod32 () class #"u100000000")
 		(theorem F pub wasm_mod32Nat () #"pNat wasm_mod32"

@@ -4,14 +4,14 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R2.3.2-hello stage R1.1.1 laws laws) F) R2.3.2-hello/stage/R1.1.1/laws/laws:)
-		(prefix (only (R1.1.1 powproof proof) F) R1.1.1/powproof/proof:)
+		(prefix (only (logic word power-law) F) logic/word/power-law:)
 		(prefix (only (R2.3.2-hello stage R1.1.1 encoding empty) F) R2.3.2-hello/stage/R1.1.1/encoding/empty:)
 		(only (R2.3.2-hello stage R1.1.1 laws laws) word_law))
 	(export F)
 	(begin
 		(define F (unit "R2.3.2-hello/stage/R1.1.1/model"))
 		(import-unit F R2.3.2-hello/stage/R1.1.1/laws/laws:F)
-		(import-unit F R1.1.1/powproof/proof:F)
+		(import-unit F logic/word/power-law:F)
 		(import-unit F R2.3.2-hello/stage/R1.1.1/encoding/empty:F)
 		(theorem F pub word_sumSafe ((heap asum aret set) (hne #"~ asum =s aret"))
 			#"ySafe (sumPc word_V heap asum aret) (sumD asum aret) (sumC word_V heap asum aret)"

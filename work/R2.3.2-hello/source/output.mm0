@@ -1,6 +1,6 @@
 import "fixtureTraces.mm0";
 import "../../R2.4.1/host/contract.mm0";
-import "../../R1.2.1/length/length.mm0";
+import "../../../logic/bytes/length.mm0";
 
 --| Decode the same ordered trace twice, without assuming an event's output is its request
  theorem out_oneDecode (tr:set) (A R D B S F:class): $ fix_oneTrace tr A R D -> fix_oneTrace tr B S F -> (A = B /\ R = S /\ D = F) $;

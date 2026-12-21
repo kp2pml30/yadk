@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fe run) F) R3.1.3/stage/R3.1.2/fe/run:)
 		(prefix (only (R3.1.3 stage R3.1.2 fe xfacts) F) R3.1.3/stage/R3.1.2/fe/xfacts:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc ws-cw)
 		(only (R3.1.1 stage R2.2-zf.1b validation example) ws-xlt ws-xnk ws-xset)
 		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-pj)

@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 backend wr8) F) R3.1.3/backend/wr8:)
 		(prefix (only (R3.1.3 stagebe R3.4a a64fwdSlot) F) R3.1.3/stagebe/R3.4a/a64fwdSlot:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.1.3 stagebe R3.2.3 bk exec) bkx-at bkx-v)
 		(only (R3.1.3 stagebe R3.2.3 x xsLib) xs-range))
 	(export F p4-ops p4-len p4-slot)

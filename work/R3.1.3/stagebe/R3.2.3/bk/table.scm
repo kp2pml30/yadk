@@ -7,7 +7,7 @@
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk sNode) F) R3.1.3/stagebe/R3.2.3/bk/sNode:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk bkLcong) F) R3.1.3/stagebe/R3.2.3/bk/bkLcong:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk encM) F) R3.1.3/stagebe/R3.2.3/bk/encM:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.2.2 stage R2.3.2b yair irData) ir_numNe ir_numSet)
 		(only (R3.2.2 stage R2.3.2b yair irSem) sem-app sem-subst sem-unfold sem-unfold-from)
 		(only (R3.2.3 a64 sem) bkM-lt bkM-nat bkM-ne bkM-suc)

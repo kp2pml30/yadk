@@ -1,5 +1,5 @@
 import "irDefs.mm0";
-import "../stage/R1.1.1/widths.mm0";
+import "../../../logic/word/widths.mm0";
 --| `x = 257; t = trunc8 x; y = zext8 t; c = ltu64 y x; exit c`: truncation drops bit 8, so the exit code is 1
 def cmp_lit: class = $ Tb1 u80 $;
 def cmp_body: class = $ ir_op (ir_fConst64 cmp_lit) cz (ir_op ir_fTrunc8 (ir_l1 cz) (ir_op ir_fZext8 (ir_l1 cz)

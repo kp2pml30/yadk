@@ -1,6 +1,6 @@
 (define-library (t setup)
 	(import (owl toplevel) (core file) (only (core simplify) make-simplify)
-		(prefix (only (R0.2b library logic) F) logic:))
+		(prefix (only (logic zf logic) F) logic:))
 	(export F simp-relations simp-congruences simp-rules)
 	(begin
 		(define F (unit "simplify/setup"))

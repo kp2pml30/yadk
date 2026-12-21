@@ -5,14 +5,14 @@
 		(prefix (only (R2.3.3 yair store) F) R2.3.3/yair/store:)
 		(prefix (only (R2.3.3 yair table) F) R2.3.3/yair/table:)
 		(prefix (only (R2.3.3 yair progress) F) R2.3.3/yair/progress:)
-		(prefix (only (R0.2b machine bridge) F) R0.2b/machine/bridge:))
+		(prefix (only (logic nat numeral bridge) F) logic/nat/numeral/bridge:))
 	(export F)
 	(begin
 		(define F (unit "R3.2.2/stage/R2.3.2b/yair/irDefs"))
 		(import-unit F R2.3.3/yair/store:F)
 		(import-unit F R2.3.3/yair/table:F)
 		(import-unit F R2.3.3/yair/progress:F)
-		(import-unit F R0.2b/machine/bridge:F)
+		(import-unit F logic/nat/numeral/bridge:F)
 		# Program terms as data. `ir_pair` is the Kuratowski pair as a class term; for set components it is `zOp`
 		(def F ir_pair ((A B class) (dummy x y set)) class
 			#"{x | A. y (y es. x <-> y = A) \/ A. y (y es. x <-> (y = A \/ y = B))}")

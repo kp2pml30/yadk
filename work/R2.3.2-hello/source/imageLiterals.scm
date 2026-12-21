@@ -2,13 +2,13 @@
 (define-library (R2.3.2-hello source imageLiterals)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R1.2.1 bytes closure) F) R1.2.1/bytes/closure:)
-		(prefix (only (R1.2.1 literals helpers) F) R1.2.1/literals/helpers:))
+		(prefix (only (logic bytes closure) F) logic/bytes/closure:)
+		(prefix (only (logic bytes literal helpers) F) logic/bytes/literal/helpers:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.2-hello/source/imageLiterals"))
-		(import-unit F R1.2.1/bytes/closure:F)
-		(import-unit F R1.2.1/literals/helpers:F)
+		(import-unit F logic/bytes/closure:F)
+		(import-unit F logic/bytes/literal/helpers:F)
 		(def F img_5 () class #"(Tb1 (Tb0 (Tb1 mz)))")
 		(def F img_12 () class #"(Tb0 (Tb0 (Tb1 (Tb1 mz))))")
 		(def F img_hello () class

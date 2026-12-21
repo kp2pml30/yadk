@@ -1,4 +1,4 @@
-import "../seq/all2.mm0";
+import "../../../logic/seq/all2.mm0";
 --| `2^32`, the i32 modulus (R1.1.1 `widths` numeral)
 def wasm_mod32: class = $ u100000000 $;
 theorem wasm_mod32Nat: $ pNat wasm_mod32 $;

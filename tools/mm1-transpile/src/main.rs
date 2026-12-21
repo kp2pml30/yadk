@@ -7,7 +7,7 @@
 //! `--frozen-proof` its MMU proof as it is (a list is the first word of each line; `*` lists every
 //! theorem). Every construct used is counted in the report; one this does not map is an error.
 //! The first word of LIB and of an --extern's PREFIX is a tag; a --committed tree's PREFIX is the
-//! path of DIR, as under work/: (R0.2b library logic) for DIR work/R0.2b. Its libraries are edited
+//! path of DIR, as libraries are named: (logic zf logic) for DIR logic/zf. Its libraries are edited
 //! by hand, and one may no longer export a Lisp global of its .mm1: using that is an error, seen
 //! here when the .scm is next to the .mm1, else when the output is loaded. A copy a --canon table
 //! maps is not transpiled: an import of it is one of its original, which must have the same text
@@ -918,7 +918,7 @@ impl Out<'_> {
         Err(format!("{}: {name} of {} is not exported by its committed library {}", self.rel(path), self.args.source_name(def), scm.display()))
     }
 
-    /// the prefix an imported file's unit is bound under: R0.2b/library/logic:
+    /// the prefix an imported file's unit is bound under: logic/zf/logic:
     fn prefix(&self, p: &Path) -> String {
         format!("{}:", self.args.path_words(p).join("/"))
     }

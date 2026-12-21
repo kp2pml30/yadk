@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fe xprog) F) R3.1.3/stage/R3.1.2/fe/xprog:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R3.1.1 fe cong) early-cc fex-cc fex-cw)
 		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-any)
 		(only (R3.1.1 stage R2.2-zf.1b run step) ws-ne)

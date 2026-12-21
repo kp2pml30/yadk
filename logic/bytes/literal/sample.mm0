@@ -1,0 +1,25 @@
+import "../seq.mm0";
+
+def lit_hdr: class = $ (bytes_cat (bytes_one (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_one (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))))) $;
+def lit_code: class = $ (bytes_cat (bytes_one (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))))))) (Tb1 mz) (bytes_one (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))))))) $;
+def lit_data: class = $ (bytes_cat (bytes_cat (bytes_cat (bytes_one (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_cat (bytes_one (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_one (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))))) (Tb1 (Tb1 mz)) (bytes_cat (bytes_one (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_cat (bytes_one (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_one (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))))) (Tb0 (Tb1 (Tb1 mz))) (bytes_cat (bytes_cat (bytes_one (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_cat (bytes_one (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_one (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 mz)))))))))) (Tb1 (Tb1 mz)) (bytes_cat (bytes_one (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_cat (bytes_one (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_one (Tb0 (Tb1 (Tb0 (Tb1 mz))))))))) $;
+def lit_changed: class = $ (bytes_cat (bytes_cat (bytes_cat (bytes_one (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz)))))))) (Tb1 mz) (bytes_cat (bytes_one (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_one (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))))) (Tb1 (Tb1 mz)) (bytes_cat (bytes_one (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_cat (bytes_one (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_one (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))))) (Tb0 (Tb1 (Tb1 mz))) (bytes_cat (bytes_cat (bytes_one (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_cat (bytes_one (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_one (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 mz)))))))))) (Tb1 (Tb1 mz)) (bytes_cat (bytes_one (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_cat (bytes_one (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))))) (Tb1 mz) (bytes_one (Tb0 (Tb1 (Tb0 (Tb1 mz))))))))) $;
+def lit_prefix: class = $ bytes_cat lit_hdr u2 lit_code $;
+def lit_image: class = $ bytes_cat lit_prefix u4 lit_data $;
+
+theorem lit_hdr_seq: $ bytes_seq lit_hdr (Tb0 (Tb1 mz)) $;
+theorem lit_code_seq: $ bytes_seq lit_code (Tb0 (Tb1 mz)) $;
+theorem lit_data_seq: $ bytes_seq lit_data (Tb0 (Tb0 (Tb1 (Tb1 mz)))) $;
+theorem lit_changed_seq: $ bytes_seq lit_changed (Tb0 (Tb0 (Tb1 (Tb1 mz)))) $;
+theorem lit_prefix_seq: $ bytes_seq lit_prefix (Tb0 (Tb0 (Tb1 mz))) $;
+theorem lit_image_seq: $ bytes_seq lit_image (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))) $;
+theorem lit_image_at0 (i b: set): $ i = mz $ > $ b = (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 mz))))))) $ > $ bytes_at lit_image i b $;
+theorem lit_image_at1 (i b: set): $ i = (Tb1 mz) $ > $ b = (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))) $ > $ bytes_at lit_image i b $;
+theorem lit_image_at2 (i b: set): $ i = (Tb0 (Tb1 mz)) $ > $ b = (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz)))))))) $ > $ bytes_at lit_image i b $;
+theorem lit_image_at3 (i b: set): $ i = (Tb1 (Tb1 mz)) $ > $ b = (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))))) $ > $ bytes_at lit_image i b $;
+theorem lit_image_at4 (i b: set): $ i = (Tb0 (Tb0 (Tb1 mz))) $ > $ b = (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz))))))) $ > $ bytes_at lit_image i b $;
+theorem lit_image_at15 (i b: set): $ i = (Tb1 (Tb1 (Tb1 (Tb1 mz)))) $ > $ b = (Tb0 (Tb1 (Tb0 (Tb1 mz)))) $ > $ bytes_at lit_image i b $;
+theorem lit_data_at0 (i b: set): $ i = mz $ > $ b = (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz))))))) $ > $ bytes_at lit_data i b $;
+theorem lit_data_at11 (i b: set): $ i = (Tb1 (Tb1 (Tb0 (Tb1 mz)))) $ > $ b = (Tb0 (Tb1 (Tb0 (Tb1 mz)))) $ > $ bytes_at lit_data i b $;
+theorem lit_changed_at0 (i b: set): $ i = mz $ > $ b = (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))))) $ > $ bytes_at lit_changed i b $;
+theorem lit_changed_not_old (i b: set): $ i = mz $ > $ b = (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz))))))) $ > $ ~ bytes_at lit_changed i b $;

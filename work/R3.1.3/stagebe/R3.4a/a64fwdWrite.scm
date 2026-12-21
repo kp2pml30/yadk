@@ -5,14 +5,14 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stagebe R3.4a a64fwdSlot) F) R3.1.3/stagebe/R3.4a/a64fwdSlot:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk image) F) R3.1.3/stagebe/R3.2.3/bk/image:)
-		(prefix (only (R2.2-zf.1a seq ops) F) R2.2-zf.1a/seq/ops:)
+		(prefix (only (logic seq ops) F) logic/seq/ops:)
 		(only (R3.2.3 a64 sem) bkM-lt bkM-nat))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/stagebe/R3.4a/a64fwdWrite"))
 		(import-unit F R3.1.3/stagebe/R3.4a/a64fwdSlot:F)
 		(import-unit F R3.1.3/stagebe/R3.2.3/bk/image:F)
-		(import-unit F R2.2-zf.1a/seq/ops:F)
+		(import-unit F logic/seq/ops:F)
 		(theorem F pub a64f_writeSeq
 			((M N A W K T class) (s #"bytes_seq M N") (w #"bytes_seq W K") (na #"pNat A") (nt #"pNat T")
 				(e #"pAdd (pAdd A K) T = N"))
