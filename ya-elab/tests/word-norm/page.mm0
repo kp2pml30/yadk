@@ -1,0 +1,13 @@
+import "work/R3.1.3/fwd/path.mm0";
+def wn_4095: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))) $;
+theorem wn_page_aligned (G: wff) (X: class) {q: set} (nx: $ G -> pNat X $):
+  $ G -> E. q (pNat q /\ x_pageUp X = pMul u1000 q) $;
+theorem wn_page_le (G: wff) (X: class) {k: set} (nx: $ G -> pNat X $):
+  $ G -> E. k (finiteNat k /\ pAdd X k = x_pageUp X) $;
+theorem wn_layout_pages (G: wff) (H X Y: class) (nh: $ G -> pNat H $) (nx: $ G -> pNat X $) (ny: $ G -> pNat Y $):
+  $ G -> pAdd (pAdd H (x_pageUp X)) (x_pageUp Y) = pAdd H (pAdd (x_pageUp X) (x_pageUp Y)) $;
+theorem wn_page_4095 (G: wff): $ G -> x_pageUp wn_4095 = u1000 $;
+theorem wn_page_4096 (G: wff): $ G -> x_pageUp u1000 = u1000 $;
+theorem wn_page_4097 (G: wff): $ G -> x_pageUp (Tb1 u800) = u2000 $;
+theorem wn_page_arg (G: wff) (H X Y: class) (nh: $ G -> pNat H $) (nx: $ G -> pNat X $) (ny: $ G -> pNat Y $):
+  $ G -> x_pageUp (pAdd (pAdd H (pAdd X mz)) Y) = x_pageUp (pAdd H (pAdd X Y)) $;
