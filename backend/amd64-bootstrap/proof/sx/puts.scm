@@ -1,0 +1,23 @@
+# `ab_puts` as the concatenation of the instructions' octets
+(define-library (backend amd64-bootstrap proof sx puts)
+	(import (owl toplevel)
+		(core file)
+		(prefix (only (backend amd64-bootstrap proof export ins) F) backend/amd64-bootstrap/proof/export/ins:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-bootstrap/proof/sx/puts"))
+		(import-unit F backend/amd64-bootstrap/proof/export/ins:F)
+		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
+		(define (tr . l) (trl l))
+		(theorem F pub abs_putsStep ((X L B class))
+			#"sx_sized X -> ws_isSet X -> ws_isSet L -> ws_isSet B -> ab_puts X L B = ws_if (sx_head X = sym_Nil) B (ab_enc (sx_arg1 X) L (ab_puts (sx_arg2 X) L B))"
+			(lets ((fx '(La1i ws_fstPr))
+					(sz '(mpbird (La1i (ax_mp ws_fstPr sx_sizedEq)) (Lsyl anll anl)))
+					(hd `(Lsyl Teqeq1 (Lsyl sx_headEq ,fx)))
+					(a1 `(Lsyl ws_fstEq (Lsyl ws_sndEq ,fx)))
+					(a2 `(Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl ws_sndEq ,fx))))
+					(fs (tr '(Lsyl ws_fstEq (La1i ws_sndPr)) '(La1i ws_fstPr)))
+					(ss (tr '(Lsyl ws_sndEq (La1i ws_sndPr)) '(La1i ws_sndPr)))
+					(tl (tr '(La1i ab_puts__rc_app) `(sxn_syl3 ab_putsEq ,a2 ,fs ,ss))))
+				`(exp @ exp @ exp ,(tr '(sxn_syl3 ab_puts_eq (Lsyl anlr anl) (Lsyl anr anl) anr) `(Lsyl ws_ifT ,sz)
+					`(sxn_syl3 ws_ifEq ,hd ,ss (sxn_syl3 ab_encEq ,a1 ,fs ,tl))))))))
