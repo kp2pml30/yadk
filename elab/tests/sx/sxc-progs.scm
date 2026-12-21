@@ -2,12 +2,13 @@
 
 (define-library (sxc-progs)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base))
-	(export sx-t-progs peano-len peano-add down list-rev shape both rot eq-list wide big join pick apply-to sum-to)
+	(export sx-t-progs peano-len peano-add down list-rev shape both rot strip strip-in eq-list eq-rec16 wide big join pick apply-to sum-to)
 	(begin
 		(define-sx sx-t-progs (sx-cc-base)
 			(define-type Peano (or 'PZ ('PS Peano)))
 			(define-type Shape (or ('Dot Nat) ('Line Shape Shape) 'Void ('Wrap (Option Shape))))
 			(define-type Rec8 (or ('Rec8 Nat Nat Nat Nat Nat Nat Nat Nat)))
+			(define-type Rec16 (or ('Rec16 Nat Nat Nat Nat Nat Nat Nat Nat Nat Nat Nat Nat Nat Nat Nat Nat)))
 			(define-fn (peano-len (l (List t))) Peano (match l ('Nil 'PZ) (('Cons _ r) `(PS ,(peano-len r)))))
 			(define-fn (peano-add (a Peano) (b Peano)) Peano (match a ('PZ b) (('PS n) `(PS ,(peano-add n b)))))
 			# n calls deep
@@ -34,7 +35,11 @@
 							(('Rec8 a b c d e f g h)
 								(let* ((x (nat-add a h)) (y (nat-mul b g)))
 									(rot `(Rec8 ,b ,c ,d ,(nat-add e x) ,f ,(nat-inc g) ,h ,y) (nat-pred n))))))))
+			# a variable as an alternative, after one that has bound it before it fails, and inside a constructor
+			(define-fn (strip (s Shape)) Shape (match s ((or ('Line a 'Void) a) a)))
+			(define-fn (strip-in (s (Option Shape))) Shape (match s (('Some (or ('Line a 'Void) ('Wrap ('Some a)) a)) a) ('None 'Void)))
 			(define-fn (eq-list (a (List (Option Nat))) (b (List (Option Nat)))) Bool (sx-equal? a b))
+			(define-fn (eq-rec16 (a Rec16) (b Rec16)) Bool (sx-equal? a b))
 			# more than 64 values in 1 go
 			(define-fn (wide (x Nat)) (List (List Nat))
 				(let* ((a `(Cons ,x (Cons ,x (Cons ,x (Cons ,x Nil))))) (b `(Cons ,x (Cons 1 (Cons ,x ,a)))) (c `(Cons 3 (Cons ,x (Cons 4 ,b)))))

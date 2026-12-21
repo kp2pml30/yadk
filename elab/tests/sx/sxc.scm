@@ -4,7 +4,8 @@
 # Usage: ya-elab -I . -I elab/tests/sx THIS DIR
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base)
-	(only (bootstrap sx-compiler src bk layout) c-p4c-total) (frontend sx read) (bootstrap sx-compiler src sx compile) (sxc-progs))
+	(only (bootstrap sx-compiler src bk layout) c-p4c-total) (only (bootstrap sx-compiler src bk src) c-p4c-src?)
+	(only (model yair sx) lab-eq) (frontend sx read) (bootstrap sx-compiler src sx compile) (sxc-progs))
 
 (define (nats x)
 	(cond ((integer? x) (number->nat x)) ((pair? x) (cons (nats (car x)) (nats (cdr x)))) (else x)))
@@ -33,6 +34,15 @@
 		(list "equal" 9
 			(each 'eq-list eq-list
 				(list (list opts opts) (list opts '(Cons None (Cons (Some 3) (Cons (Some Z) Nil)))) (list opts '(Cons None Nil)))))
+		(list "equal-wide" 9
+			(each 'eq-rec16 eq-rec16
+				(map (λ (l) (list (cons 'Rec16 (iota 1 1 17)) (cons 'Rec16 l)))
+					(list (iota 1 1 17) '(1 2 0 4 5 6 7 8 9 10 11 12 13 14 15 16) '(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 0)))))
+		(list "alternatives" 9
+			(append
+				(each 'strip strip '(((Line (Dot 1) Void)) ((Line (Dot 1) (Dot 2))) (Void)))
+				(each 'strip-in strip-in
+					'(((Some (Line (Dot 1) Void))) ((Some (Line (Dot 1) (Dot 2)))) ((Some (Wrap (Some (Dot 3))))) ((Some (Wrap None))) (None)))))
 		(list "wide" 11 (append (each 'wide wide '((5))) (each 'big big '((1000)))))
 		(list "join" 11 (each 'join join (list (list 4 'Nil) (list 0 (to-list '(6 7))) (list 9 (to-list '(3 7 8))) (list 2 (to-list '(3 7 8))))))
 		(list "instances" 10 (list (list 'sum-to sum-to (list (to-list '(12 5 31))))))
@@ -74,7 +84,8 @@
 		(lets ((p (sx-prog program (string->symbol (string-append "main-" name)))) (r (sxc-compile p (number->nat k))))
 			(if (not (eq? (car r) 'image)) (error "sxc: refused" (list name r)))
 			(write-file (sys-fs sys) (string-append dir "/" name ".elf") (octets (cadr r)))
-			(let ((l (cadr (sxc-lower p (number->nat k)))))
+			(lets ((low (sxc-lower p (number->nat k))) (l (cadr low)))
+				(if (not (eq? (c-p4c-src? lab-eq l (caddr low)) 'True)) (error "sxc: the source check" name))
 				(say name " " want " " (blocks l) " blocks " (nat->number (c-p4c-total l)) " slots"))))
 	(for-each (λ (c) (compile (car c) (cadr c) (if (pair? (cdddr c)) (list-ref c 4) 0))) cases)
 	(for-each (λ (n) (compile (sweep-name n) 9 "sweep")) sweep)

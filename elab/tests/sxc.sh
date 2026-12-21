@@ -10,22 +10,22 @@ mkdir -p "$s"
 
 "$lisp" -I . -I elab elab/tests/sx/sxc-export.scm
 "$lisp" -I . -I elab/tests/sx elab/tests/sx/sxc.scm "$s" >"$s/cases" || { cat "$s/cases" >&2; exit 1; }
-n=0 full=
+n=0 full= right=
 while read -r name want _; do
 	chmod +x "$s/$name.elf"
 	got=0
-	bash -c 'ulimit -c 0; "$1"; exit $?' sxc "$s/$name.elf" 2>"$s/$name.log" || got=$?
+	bash -c 'ulimit -c 0; timeout 10 "$1"; exit $?' sxc "$s/$name.elf" 2>"$s/$name.log" || got=$?
 	if [[ $want == sweep ]]; then
 		# right until the arena is full, and then it faults
-		want=${full:-$got}
-		[[ $got != 139 ]] || full=139
-		[[ $got == 0 || $got == 139 ]] || want=0
+		[[ $got != 139 || -z $right ]] || full=139
+		[[ $got != 0 ]] || right=1
+		want=${full:-0}
 	fi
 	[[ $got == "$want" ]] || { echo "sxc: $name: exit $got, not $want" >&2; exit 1; }
 	((++n))
 done <"$s/cases"
 [[ -n $full ]] || { echo "sxc: no arena full in the sweep" >&2; exit 1; }
-((n >= 24)) || { echo "sxc: only $n cases" >&2; exit 1; }
+((n >= 26)) || { echo "sxc: only $n cases" >&2; exit 1; }
 
 # the command, and its YAIR for cmd/yaircc.sh: cmd/yair.scm takes it and the backend's source check holds on it
 rm -f -- "$s/len.elf"
