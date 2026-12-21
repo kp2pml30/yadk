@@ -5,8 +5,7 @@
 write_unit() {
 	local dir=$1 tree=$2 path=$3 rel lib line body imports target
 	rel=${path#"$tree"/}
-	rel=${rel#work/}
-	[[ $path == "$tree/$(source_path "$rel")" && $rel =~ ^[A-Za-z0-9_.+/-]+$ ]] || { echo "unit: $path is not a library path under a root of $tree" >&2; return 1; }
+	[[ $path == "$tree/$rel" && $(source_tree "$path") == "$tree" && $rel =~ ^[A-Za-z0-9_.+/-]+$ ]] || { echo "unit: $path is not a library path under a root of $tree" >&2; return 1; }
 	lib=${rel//\// }
 	mkdir -p -- "$(dirname "$path")" || return 1
 	: >"$path.mm0" || return 1

@@ -9,7 +9,7 @@ the ZF definition that realizes each rule and the theorem that states it. Valida
 | Instruction / tag | Validation | Execution (case def) | Rule theorems |
 |---|---|---|---|
 | `i32.const`, `i64.const` / 0, 1 | [T-const][tc]: `ws_simple` arms 1–2 (`ws_w32`/`ws_w64` immediate) | [values][values]: `ws_cConst` | `ws_ruleConst`, `ws_doC32/C64` |
-| `i32.add`, `i64.add` / 2, 3 | [T-binop][tbin]: arms 3–4 | [E-binop][ebin], [iadd][mod]: `ws_cA32/A64` = `ws_cBin (ws_add32/64 v1 v0)`, values of R2.2-zf.1a `i32_add`/`i64_add` | `ws_ruleA32/A64`, `ws_doA32/A64` |
+| `i32.add`, `i64.add` / 2, 3 | [T-binop][tbin]: arms 3–4 | [E-binop][ebin], [iadd][mod]: `ws_cA32/A64` = `ws_cBin (ws_add32/64 v1 v0)`, values of `i32_add`/`i64_add` | `ws_ruleA32/A64`, `ws_doA32/A64` |
 | `i32.sub`, `i64.sub` / 4, 5 | [T-binop][tbin]: arms 5–6 | [E-binop][ebin], [isub][mod]: `ws_cS32/S64`, left operand below right | `ws_ruleS32/S64` |
 | `i32.eq`, `i64.eq` / 6, 7 | [T-relop][trel]: arms 7–8, result i32 | [E-relop][erel], [ieq][eq]: `ws_cE32/E64` (`wasm_eq`) | `ws_ruleE32/E64` |
 | `i32.eqz`, `i64.eqz` / 8, 9 | [T-testop][ttest]: arms 9–10, result i32 | [E-testop][etest], [ieqz][eq]: `ws_cZ32/Z64` (`wasm_eqz`) | `ws_ruleZ32/Z64` |

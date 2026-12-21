@@ -1,9 +1,9 @@
 # The corpus gates (elab/corpus/check.sh): TASK, fast or all (run by default or with --all only),
-# how the task stages its tree (none: a copy of work/ as it is; stage: its stage.py in that copy;
+# how the task stages its tree (none: a copy of the roots as it is; stage: its stage.py in that copy;
 # stage-dir: its stage.py into stage/ of the task's directory in that copy; stage-out: its stage.py
 # into a tree of its own, its .mm0 and .mm1 files but wip/, snap/ copied in), the headline
-# with no extension (HEADLINE.scm when committed, in work/ or at its path from the repository's root:
-# roots.sh, else HEADLINE.mm1 in the staged tree) and the .mm0 the verdict joins (likewise)
+# with no extension (HEADLINE.scm when committed, at its path from the repository's root, else
+# HEADLINE.mm1 in the staged tree) and the .mm0 the verdict joins (likewise)
 sum fast none example/sum/model example/sum/model.mm0
 hello-source fast none example/hello/source/all example/hello/source/all.mm0
 hello-quote fast none example/hello/quote/quote example/hello/quote/quote.mm0

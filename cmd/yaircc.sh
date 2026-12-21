@@ -60,13 +60,13 @@ trap 'stop "$pid"; stop "$spid"; rm -rf -- "$s"' EXIT
 # `unproved` (why in $s/prem/why), with exit 0; any other exit, or neither file, is a failure (the reason on stderr)
 prem-prove() {
 	local status=0
-	"$lisp" -I work -I . cmd/bkprem.scm "$s/term.in" "$s/prem" "$root" 2>"$s/prem/why" || status=$?
+	"$lisp" -I . cmd/bkprem.scm "$s/term.in" "$s/prem" "$root" 2>"$s/prem/why" || status=$?
 	((status <= 1)) || { cat "$s/prem/why" >&2; err "bkprem.scm failed ($status)" 3; }
 	if ((status == 1)); then
 		: >"$s/prem/unproved"
 		return 0
 	fi
-	RUST_MIN_STACK=67108864 "$lisp" -I elab -I work -I . -I "$s/prem" "$s/prem/proof.scm" check --base "$s/prem" --errors line \
+	RUST_MIN_STACK=67108864 "$lisp" -I elab -I . -I "$s/prem" "$s/prem/proof.scm" check --base "$s/prem" --errors line \
 		--out "$s/prem/proof.mmb" --cache "$cache" >"$s/prem/prove.log" 2>&1 ||
 		{ tail -n 30 "$s/prem/prove.log" >&2; err "the evaluator did not prove the premises" 3; }
 	# judged against the shipped files, as ya-prove sx-prem does: the claim's imports moved to them
@@ -79,7 +79,7 @@ prem-prove() {
 	: >"$s/prem/proved"
 }
 
-"$lisp" -I work -I . cmd/yair.scm "$in" "$s/term.in" || exit 1
+"$lisp" -I . cmd/yair.scm "$in" "$s/term.in" || exit 1
 if [[ -n $prem ]]; then
 	mkdir -- "$s/prem"
 	set -m

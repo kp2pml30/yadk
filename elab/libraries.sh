@@ -17,14 +17,11 @@ fail() {
 	exit 1
 }
 
-# tracked: a library's path as it is named → its file in the tree
+# tracked: the paths of the libraries, which are their names
 declare -A tracked=() dirs=() reached=()
 while read -r p; do
-	f=${p#work/}
-	[[ $f == */* ]] || fail "$p: a committed library outside a task's directory"
-	for r in "${source_roots[@]:1}"; do [[ $f != "$r"/* || $p != work/* ]] || fail "$p: $r/ is a root of its own"; done
-	tracked[$f]=$p
-	dirs[${f%%/*}]=1
+	tracked[$p]=1
+	dirs[${p%%/*}]=1
 done < <(git ls-files -- "${source_roots[@]/%//*.scm}")
 
 # the gates' trees hold these next to the copied directories
@@ -39,11 +36,11 @@ include() {
 	local f=$1
 	[[ -z ${reached[$f]:-} ]] || return 0
 	if [[ -z ${tracked[$f]:-} ]]; then
-		[[ ! -e $w/$(source_path "$f") ]] || fail "$(source_path "$f") exists but is not tracked"
+		[[ ! -e $w/$f ]] || fail "$f exists but is not tracked"
 		[[ -z $2 && -z ${dirs[${f%%/*}]:-} ]] || fail "$1: no committed library of that name"
 		return 0
 	fi
-	[[ -e $w/${tracked[$f]} ]] || fail "${tracked[$f]} is tracked but missing from $w"
+	[[ -e $w/$f ]] || fail "$f is tracked but missing from $w"
 	reached[$f]=1
 }
 
@@ -59,9 +56,8 @@ while (($#)); do
 done
 ((${#reached[@]})) || exit 0
 entries=()
-for f in "${!reached[@]}"; do entries+=("$w/${tracked[$f]}"); done
-imports=$(ya-lisp elab/library-paths.scm "${YA_ELAB_CACHE:-}" "${entries[@]}" -- "$w/work" "$w")
+for f in "${!reached[@]}"; do entries+=("$w/$f"); done
+imports=$(ya-lisp elab/library-paths.scm "${YA_ELAB_CACHE:-}" "${entries[@]}" -- "$w")
 while IFS= read -r f; do [[ -z $f ]] || include "$f" ''; done <<<"$imports"
-for f in "${!reached[@]}"; do printf '%s\0' "${tracked[$f]}"; done |
-	tar -C "$w" --null -T - --transform 's,^work/,,' -cf - | tar -C "$out" -xf -
+printf '%s\0' "${!reached[@]}" | tar -C "$w" --null -T - -cf - | tar -C "$out" -xf -
 printf '%s\n' "${!reached[@]}" | cut -d/ -f1 | sort -u

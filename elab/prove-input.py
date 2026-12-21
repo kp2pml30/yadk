@@ -9,30 +9,25 @@ ROOTS = (Path(__file__).resolve().parent / 'roots').read_text().split()
 
 
 def resolve(proof, model, tmp, runtime, cache=''):
-	tree, root = next(
+	tree = next(
 		(
-			(p, r)
+			p
 			for p in proof.parents
-			if (p / 'elab').is_dir()
-			for r in ROOTS
-			if proof.is_relative_to(p / r)
+			if (p / 'elab').is_dir() and any(proof.is_relative_to(p / r) for r in ROOTS)
 		),
-		(None, None),
+		None,
 	)
 	unit = tree is not None and re.search(
 		rb'^\(define-library ', proof.read_bytes(), re.MULTILINE
 	)
 	if unit:
-		base = tree / 'work' if root == 'work' else tree
+		base = tree
 	else:
 		base = proof.parent
 		tree = base.parent if base.name == 'elab' else None
 	roots = [base]
-	if tree and any((tree / r).is_dir() for r in ROOTS):
-		roots += [p for p in (tree / 'work', tree) if p != base and p.is_dir()]
-		for reserved in ('core', 'mm0', 'out'):
-			if any((tree / 'work' / reserved).rglob('*.scm')):
-				raise ValueError(f'library namespace collision: work/{reserved} is reserved')
+	if tree and tree != base and any((tree / r).is_dir() for r in ROOTS):
+		roots.append(tree)
 	for directory in ('core', 'out', 'mm0'):
 		for lib in (base / directory).rglob('*.scm'):
 			if not (runtime / lib.relative_to(base)).is_file():

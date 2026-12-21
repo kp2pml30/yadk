@@ -21,7 +21,7 @@ nix develop
 | Path | Holds |
 | --- | --- |
 | `logic/` | ZF set theory, natural numbers, words, bytes and sequences |
-| `model/` | What programs mean: `wasm`, `yair`, `amd64`, `elf`, `linux` |
+| `model/` | What programs mean: `wasm`, `yair`, `amd64`, `elf`, `linux`. `wasm/extended` and `yair/any` are variants with more instructions, which the compiler does not take |
 | `frontend/wasm/` | WASM → YAIR and its simulation proof |
 | `backend/amd64/` | YAIR → an x86-64 Linux ELF and its proof |
 | `e2e/` | Both composed: WASM → ELF |
@@ -31,7 +31,6 @@ nix develop
 | `cmd/` | Certified commands (`wasmcc.sh`, `yaircc.sh`) and `cmd/driver/`, which `ya-prove sx` runs |
 | `example/` | Compiled programs with their proofs: `sum`, `hello`, `octet` |
 | `elab/` | The elaborator, `ya-prove` and the regression gates |
-| `work/` | Older units that only some gates of `elab/corpus/tasks.txt` use, and research notes |
 
 A unit is 2 files side by side: `NAME.mm0` states, `NAME.scm` proves. Of `logic`, `model`, `frontend` and `backend`, `e2e`, `bootstrap/sx-compiler`, `cmd`, each imports only those before it (`frontend` and `backend` not each other), and `bootstrap/sx` only the first 2. The exception is `backend/amd64/layout/{refFrame,refMem}`, which import heap lemmas of `frontend/wasm/instr/{mem,memFacts}`
 
@@ -56,7 +55,7 @@ nix build .#ya-prove -o .local/prove
 .local/prove/bin/ya-prove example/sum/model.scm example/sum/model.mm0 --allow elab/hello/primitives.allow
 ```
 
-`ya-prove` takes a proof program or a unit exporting `F` in one of the directories that `elab/roots` lists: `(example sum model)` is `example/sum/model.scm`, and in another directory a unit has the name of its path from the repository's root. It joins the independent `.mm0` with its imports, checks the proof, written as MMB, with `mm0-c`, and optionally checks the primitives against `--allow`. Result-cache entries are written as the proofs are elaborated, before the checks; the output of every run is checked, so no verdict rests on an entry. A unit's entry is made again after an edit of its source, of what its imports show it (declarations, tactics, exported values, options and their order, but not proofs), of a helper library it uses, directly or not, or of what makes results: the elaborator, the code of the jobs (`elab/core/job.scm`) and what the `ya-elab` binary is built of. An edit of a proof leaves the entries of the units importing it, one of the command line, the cache or the linker (`elab/core/main.scm`, `cache.scm`, `elab/out/link.scm`) leaves all; `elab/core/cache.scm` says what a key covers. Set `YA_ELAB_CACHE` to override `${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab`
+`ya-prove` takes a proof program or a unit exporting `F` in one of the directories that `elab/roots` lists. The unit has the name of its path from the repository's root: `(example sum model)` is `example/sum/model.scm`. It joins the independent `.mm0` with its imports, checks the proof, written as MMB, with `mm0-c`, and optionally checks the primitives against `--allow`. Result-cache entries are written as the proofs are elaborated, before the checks; the output of every run is checked, so no verdict rests on an entry. A unit's entry is made again after an edit of its source, of what its imports show it (declarations, tactics, exported values, options and their order, but not proofs), of a helper library it uses, directly or not, or of what makes results: the elaborator, the code of the jobs (`elab/core/job.scm`) and what the `ya-elab` binary is built of. An edit of a proof leaves the entries of the units importing it, one of the command line, the cache or the linker (`elab/core/main.scm`, `cache.scm`, `elab/out/link.scm`) leaves all; `elab/core/cache.scm` says what a key covers. Set `YA_ELAB_CACHE` to override `${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab`
 
 `YA_MMB` says how the MMB is made, in `ya-prove` and in the gates (`elab/proof-gate.sh`):
 
@@ -70,7 +69,7 @@ All 3 give the same bytes but for the index, which holds names and is the same f
 
 In the YADK checkout, both modes read the working copies of **tracked proof libraries**. Add new `.scm` files to the Git index before importing them; uncommitted edits to tracked files need no staging. Standalone `ya-prove` trees need not be Git repositories. For speed, the default reads model/data imports in place; the corpus regression gate instead snapshots the tracked data of those directories for reproducibility. An untracked model dependency is therefore not evidence the regression gate will pass
 
-By default each gate checks the selected proof against **the `.mm0` currently in the tree**, including the primitive allowlist. For example, `elab/corpus/check.sh R2.2-zf.2a` does not detect an intentional weakening of the model if the proof still satisfies it
+By default each gate checks the selected proof against **the `.mm0` currently in the tree**, including the primitive allowlist. For example, `elab/corpus/check.sh wasm-extended` does not detect an intentional weakening of the model if the proof still satisfies it
 
 Run `elab/r111/check.sh --test`, `elab/hello/check.sh --test`, and `elab/corpus/check.sh --test` for the full regression gates. Only `--test` checks the verdict and MMB pins (`verdict.sha256` in `elab/r111` and `elab/hello`, `elab/corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and `example/sum/audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # The corpus gates (ELABORATOR.md E8.10): per task of elab/corpus/tasks.txt, its headline
 # elaborated by ya-elab from the axioms up (no frozen MMU) and judged as the gate elab/r111 judges. A task
-# whose headline is committed as HEADLINE.scm (in work/ or another root, roots.sh) is the source: it is
+# whose headline is committed as HEADLINE.scm (in a root, roots.sh) is the source: it is
 # elaborated as it is. Else
 # its tree is staged as its own check.sh stages it and the headline .mm1 closure transpiled by
 # tools/mm1-transpile:
-# - the staged tree: a copy of work/ (tracked files), the task's stage command run in it
+# - the staged tree: a copy of the roots (tracked files), the task's stage command run in it
 # - the counts of the transpiler and of ya-elab, and the statement comparison, as elab/corpus/TASK.expect
 # - the theorems elab/corpus/TASK.explicit lists (ELABORATOR.md E12.8, each with why) get the proof term
 #   mm0-rs found instead of their source, those TASK.frozen-proof lists its MMU proof as it is
@@ -78,7 +78,7 @@ staged=$test_mode
 for t in "${tasks[@]}"; do
 	head=$(field "$t" 4)
 	[[ -n $head ]] || { echo "$t: not in $d/tasks.txt" >&2; exit 2; }
-	git ls-files --error-unmatch "$(source_path "$head").scm" &>/dev/null || staged=1
+	git ls-files --error-unmatch "$head.scm" &>/dev/null || staged=1
 done
 if [[ -n $staged ]]; then
 	[[ -n ${IN_NIX_SHELL:-} ]] || exec nix develop -c bash elab/corpus/check.sh "${args[@]}"
@@ -138,15 +138,15 @@ mmu() {
 		fail "$1: our MMU is not the judged MMB's" "$(tail -2 "$o/mmu.out")"
 }
 
-# The copy of the roots' tracked files all tasks read: transpiled ones stage in its work/
+# The copy of the roots' tracked files all tasks read: transpiled ones stage in it
 if [[ -n $staged ]]; then
 	mkdir -p "$s/tree"
 	copy_sources "$s/tree"
 	ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
-	w=$s/tree/work
+	w=$s/tree
 fi
 
-# stage TASK WORK HOW OUT: TASK staged in WORK, a copy of work/, as HOW of tasks.txt says, a tree
+# stage TASK WORK HOW OUT: TASK staged in WORK, a copy of the roots, as HOW of tasks.txt says, a tree
 # of its own in OUT; prints the staged tree, exit status 1 when staging fails
 stage() {
 	local t=$1 w=$2 out=$4
@@ -172,15 +172,15 @@ edited() {
 	git ls-files -z -- "${source_roots[@]/%//*.mm0}" | tar -C "$s/tree" --null -T - -cf - | tar -C "$ct" -xf -
 	python3 -I -B $d/controls.py edit "$d/$t.controls" "$1" "$ct" || fail "$t: control $1: its edits"
 	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
-		"$(tr / ' ' <<<"$2")" "$(source_path "$2")" >"$ct/top.scm"
+		"$(tr / ' ' <<<"$2")" "$2" >"$ct/top.scm"
 	opts=()
 	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
 }
 
 for t in "${tasks[@]}"; do
 	head=$(field "$t" 4)
-	if [[ -z $test_mode ]] && git ls-files --error-unmatch "$(source_path "$head").scm" &>/dev/null; then
-		"$prove" "$(source_path "$head").scm" "$(source_path "$(field "$t" 5)")" --allow elab/hello/primitives.allow "${cold[@]}"
+	if [[ -z $test_mode ]] && git ls-files --error-unmatch "$head.scm" &>/dev/null; then
+		"$prove" "$head.scm" "$(field "$t" 5)" --allow elab/hello/primitives.allow "${cold[@]}"
 		continue
 	fi
 	: >"$s/T.time"
@@ -190,9 +190,9 @@ for t in "${tasks[@]}"; do
 	for kind in explicit frozen-proof; do
 		[[ ! -e $d/$t.$kind ]] || fallback+=(--$kind "$d/$t.$kind")
 	done
-	if [[ -n $(git ls-files "$(source_path "$head").scm") ]]; then
+	if [[ -n $(git ls-files "$head.scm") ]]; then
 		mode=committed
-		mm0=$s/tree/$(source_path "$(field "$t" 5)")
+		mm0=$s/tree/$(field "$t" 5)
 		lib=$head
 		libs=(--root "$head")
 		dirs=()
@@ -213,9 +213,9 @@ for t in "${tasks[@]}"; do
 	ln -s "$PWD/elab/core" "$PWD/elab/mm0" "$PWD/elab/out" "$o/"
 	bash elab/libraries.sh "$s/tree" "$o" "${libs[@]}" >"$s/T.dirs" || fail "$t: the committed libraries it reaches"
 	mapfile -t -O "${#dirs[@]}" dirs <"$s/T.dirs"
-	# committed: the last file with 2 theorems, the headline first, then the task's other files
+	# committed: the last file with 2 theorems, the headline first, then those of its directory, then of its root
 	[[ $mode == transpiled ]] ||
-		mapfile -t cands < <(echo "$head.scm" && (cd "$o" && find "${head%%/*}" -name '*.scm' ! -path "$head.scm" | sort -r))
+		mapfile -t cands < <(echo "$head.scm" && (cd "$o" && for r in "${head%/*}" "${head%%/*}"; do find "$r" -name '*.scm' ! -path "$head.scm" | sort -r; done))
 	rel=$(realpath -s --relative-to="$o" "$mm0")
 	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$lib")" "$rel" >"$o/top.scm"
@@ -268,7 +268,7 @@ for t in "${tasks[@]}"; do
 		fi
 		read -r _ _ how old _ <<<"$(git show "$switch:$d/tasks.txt" | awk -v t="$t" '$1 == t')"
 		[[ -n $how ]] || fail "$t: --switch: not in $d/tasks.txt at $switch"
-		tree=$(stage "$t" "$s/old/work" "$how" "$s/$t.old") || fail "$t: --switch: staging $how failed"
+		tree=$(stage "$t" "$s/old" "$how" "$s/$t.old") || fail "$t: --switch: staging $how failed"
 		root=$tree/${old%.mm1}.mm1
 		"$transpile" --root "$root" --own "$tree" --out "$o/old" --name t --names "$o/names.txt" >"$o/old.log" 2>&1 ||
 			fail "$t: --switch: transpiler:" "$(tail -3 "$o/old.log")"
@@ -378,7 +378,7 @@ for t in "${tasks[@]}"; do
 		python3 -I -B $d/controls.py audit "$d/$t.controls" >"$o/audit.list" || fail "$t: $d/$t.controls unreadable"
 		mapfile -t audit <"$o/audit.list"
 		if ((${#audit[@]})); then
-			script=$s/tree/$(source_path "${audit[0]}")
+			script=$s/tree/${audit[0]}
 			code=0
 			python3 -I -B "$script" "$o/out.mmb" >"$o/audit.log" 2>"$o/audit.err" || code=$?
 			((code == 0)) && grep -qF -- "${audit[1]}" "$o/audit.log" ||

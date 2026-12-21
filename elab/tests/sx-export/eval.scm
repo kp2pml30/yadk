@@ -1,6 +1,6 @@
 # The pilot's exported defs (bootstrap/sx/pilot/sqrt.mm0) interpreted on literals against A's Lisp run of each
 # function, and a def tampered as a control the comparison must catch.
-# ya-elab -I work -I . -I elab elab/tests/sx-export/eval.scm prints each mismatch and a summary
+# ya-elab -I . -I elab elab/tests/sx-export/eval.scm prints each mismatch and a summary
 # Values are trees of ws_pr over mz and the numerals of symbols; ws_if takes 1 branch, rec_app f_G T is
 # f_step f_G T, and sx_isT checks a value against the program's types
 (import (owl toplevel) (ya sys) (mm0 env) (mm0 lex) (mm0 load)

@@ -13,13 +13,13 @@ fail() {
 	exit 1
 }
 
-"$lisp" -I work -I . elab/tests/sx/unit.scm
+"$lisp" -I . elab/tests/sx/unit.scm
 
 # NAME KEY PROGRAM: PROGRAM must fail to load, refused for KEY
 refused-program() {
 	printf '%s\n(define (main sys) 0)\n' "$3" >"$s/$1.scm"
 	code=0
-	"$lisp" -I work -I . "$s/$1.scm" >"$s/$1.log" 2>&1 || code=$?
+	"$lisp" -I . "$s/$1.scm" >"$s/$1.log" 2>&1 || code=$?
 	[[ $code != 0 ]] || fail "$1: loaded"
 	grep -qE "SX refused:\"? '?\($2 " "$s/$1.log" || fail "$1: not refused for $2" "$(<"$s/$1.log")"
 }
@@ -43,7 +43,7 @@ refused-program forged-dep dep \
 # NAME PROGRAM: PROGRAM loads and its main returns 0
 accepted() {
 	printf '%s\n' "$2" >"$s/$1.scm"
-	"$lisp" -I work -I . "$s/$1.scm" >"$s/$1.log" 2>&1 || fail "$1: exit $?" "$(<"$s/$1.log")"
+	"$lisp" -I . "$s/$1.scm" >"$s/$1.log" 2>&1 || fail "$1: exit $?" "$(<"$s/$1.log")"
 }
 accepted accepted "(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat))
 (define-sx p (sx-nat) (define-fn (f (x Nat)) Nat (nat-inc x)))

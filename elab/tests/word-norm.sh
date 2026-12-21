@@ -20,7 +20,7 @@ fail() {
 link_sources "$PWD" "$s"
 cp "$fixtures"/*.{scm,mm0} "$s/"
 check() {
-	timeout "${WORD_NORM_TIMEOUT:-300}" "$lisp" -I elab -I work -I . "$s/$1.scm" check "${@:2}"
+	timeout "${WORD_NORM_TIMEOUT:-300}" "$lisp" -I elab -I . "$s/$1.scm" check "${@:2}"
 }
 prove() {
 	local fixture=$1

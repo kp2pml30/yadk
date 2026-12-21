@@ -1,6 +1,6 @@
 # SX cc backend on the frontend's output: `c-p4c-compile` of the blocks and data of the octet example
 # (`r34-blocks`, `r34-data ex_mod ws_xArgs fgxm_nine (Tb1 u2)`), the size checks of its tables, and the extent
-# and reservation refusals. Usage: ya-elab -I work -I . THIS MODULE
+# and reservation refusals. Usage: ya-elab -I . THIS MODULE
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (bootstrap sx-compiler src yair) (bootstrap sx-compiler src top value)
 	(bootstrap sx-compiler src fe walk) (bootstrap sx-compiler src top data) (bootstrap sx-compiler src top compile) (bootstrap sx-compiler src bk layout) (bootstrap sx-compiler src bk image))
