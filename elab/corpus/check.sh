@@ -402,7 +402,8 @@ for t in "${tasks[@]}"; do
 		lap audit
 		base=$(python3 -I -B $d/controls.py keeps-base "$d/$t.controls") || fail "$t: $d/$t.controls unreadable"
 		if [[ -n $base ]]; then
-			"$lisp" elab/mm0-join.scm "$s/tree/$(source_path "$base")" "$o/keeps.mm0" || fail "$t: the .mm0 join of $base failed"
+			git ls-files -z -- "$(dirname "$base")" | tar --null -T - -cf - | tar -C "$s/tree" -xf -
+			"$lisp" elab/mm0-join.scm "$s/tree/$base" "$o/keeps.mm0" || fail "$t: the .mm0 join of $base failed"
 			kept=$(python3 -I -B $d/controls.py keeps "$d/$t.controls" "$o/joined.mm0" "$o/keeps.mm0" 2>&1) || fail "$t: $kept"
 			controls+=", $kept"
 		fi

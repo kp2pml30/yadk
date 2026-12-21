@@ -51,5 +51,5 @@
 		["conv-lit-512", "def conv_lit: class = $ pMul (Tb1 u100) u100000000 $;", "def conv_lit: class = $ pMul (Tb0 u100) u100000000 $;"]
 	],
 	"source": [],
-	"keeps": ["R3.1.1/stage/R2.3.2b/yair/verified.mm0", ["ir_opTy", "ir_opG", "ir_opR"]]
+	"keeps": ["elab/corpus/yair-base/verified.mm0", ["ir_opTy", "ir_opG", "ir_opR"]]
 }

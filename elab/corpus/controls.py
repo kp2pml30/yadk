@@ -13,7 +13,7 @@ SCRIPT (a Python file named so too, run on an MMB) accepts the task's MMB, exit 
 stdout; for each leak, ya-elab proves UNIT's library
 with the edits, and SCRIPT exits 1 on that MMB, its stderr holding the text REJECT (e.g. culprit and cause).
 "audit" may also name a "joined" Python script: called with JOINED, it must exit 0.
-"keeps": [BASE, [GROWN...]]: every theorem and def of BASE (a .mm0, joined) is in the joined
+"keeps": [BASE, [GROWN...]]: every theorem and def of BASE (a .mm0 by its path from the repository's root, joined) is in the joined
 .mm0 with the same text, but a GROWN def, which is BASE's with disjuncts appended (` \\/ ...` before ` $;`).
 "runs": [DEF, STATUS]: the octets of def DEF in the joined .mm0 (elab/hello-extract.scm --def), run as a
 file with no input, exit STATUS with no output.

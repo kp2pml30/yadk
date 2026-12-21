@@ -1,7 +1,7 @@
 import "sumDen.mm0";
 import "sumValid.mm0";
 import "irTyping.mm0";
-import "../../../../../model/yair/sum.mm0";
+import "../../../model/yair/sum.mm0";
 --| The contract of `sum`, stated over the executed term: its continuation is a code pointer of the machine,
 --| and the type of `ret` is the code type of the signature `(bv 64)`
 def sum_codeOf (V P S: class) (.x .t: set): class = $ {x | E. t (t = ir_tCode S /\ ir_val V P t x)} $;

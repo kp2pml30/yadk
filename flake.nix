@@ -260,6 +260,8 @@
             ++ [
               # A copy of another branch's emitter, as it is there
               "^elab/tests/sx/data/emit4\\.py$"
+              # A keeps control compares its declarations byte for byte
+              "^elab/corpus/yair-base/"
               # Whitespace fixers would corrupt blank context lines
               "^support/patches/"
             ];

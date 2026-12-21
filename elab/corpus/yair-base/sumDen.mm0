@@ -1,7 +1,7 @@
 import "irSem.mm0";
 import "irCat.mm0";
 import "sumProg.mm0";
-import "../../../../../model/yair/sumDefs.mm0";
+import "../../../model/yair/sumDefs.mm0";
 --| The validated term runs exactly as the shallow `sum` program, once results satisfy the word laws
 theorem sum_den (V: class) (heap asum aret c o: set) (hL: $ sumLaws V $):
   $ yHas (sumD asum aret) c -> (yRun (ir_den V (sum_prog heap asum aret)) c o <-> yRun (sumPc V heap asum aret) c o) $;
