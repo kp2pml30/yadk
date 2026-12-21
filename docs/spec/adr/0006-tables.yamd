@@ -3,7 +3,7 @@
 
 #section{ADR6: Opaque Values Are Stored In Tables}::
 
-Accepted, 2026-11-26. Concerns #doc-ref("yair"); builds on ADR2 and ADR4
+Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on ADR2 and ADR4
 
 #section{Context}
 	#list(style: "-")

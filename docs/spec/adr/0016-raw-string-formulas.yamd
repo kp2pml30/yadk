@@ -3,7 +3,7 @@
 
 #section{ADR16: Formulas Are Raw Strings}::
 
-Accepted, 2026-12-10. Concerns #doc-ref("yair"); supersedes ADR12.5 to ADR12.8 and ADR12.12
+Accepted, 2026-12-10. Concerns #doc-ref("yair/core"); supersedes ADR12.5 to ADR12.8 and ADR12.12
 
 #section{Context}
 	#list(style: "-")

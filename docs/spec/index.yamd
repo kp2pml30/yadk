@@ -6,15 +6,70 @@
 Foundation for proven software development: a compiler framework around YAIR, verified from YAIR to native code,
 with a verified WASM frontend first and every proof checked by MM0
 
-Ids are stable and referenced across documents: #code{Y*} in YAIR, #code{WF*} in the WASM frontend, #code{WB*} in the
-WASM backend, #code{L*} in ya-lisp, #code{SX*} in SX, #code{ADR*} in the decision records; ids ending in #code{D} plus a number are open decisions. Bare ids
+Ids are stable and referenced across documents: #code{Y*} in YAIR, #code{YM*} in #code{mem_raw}, #code{YW*} in
+#code{wasm_mem}, #code{YC*} in #code{code_ptr}, #code{YR*} in the dialect of references, #code{YS*} in spans,
+#code{YU*} in untrusted YAIR, #code{WF*} in the WASM frontend, #code{L*} in ya-lisp, #code{SX*} in SX, #code{EL*} in the elaborator, #code{ADR*} in the decision records; ids ending in
+#code{D} plus a number are open decisions. #code{WB*} was the WASM backend, whose document is removed. Bare ids
 of other prefixes (#code{P}, #code{A}, #code{B}, #code{F}, #code{K}, #code{Q}, #code{R}) point into the project
 roadmap, which is kept outside this specification
 
 #toctree(depth: 1)
-	yair.yamd
-	wasm-frontend.yamd
-	wasm-backend.yamd
-	ya-lisp.yamd
-	sx.yamd
+	frontend/index.yamd
+	yair/index.yamd
+	yart/index.yamd
+	backend/index.yamd
+	elab/index.yamd
 	adr/index.yamd
+
+#section{Pipeline}
+	The road of a program from its source to a run; #code{yart}, #code{yart-impl} and the dialects
+	above the bottom subset are a direction and do not exist yet
+
+	#code(lang: "plain")
+		graph TD
+			subgraph frontend
+				wasm
+				lisp
+				sx["sx<br/>(bootstrap lisp subset)"]
+			end
+
+			subgraph YAIR
+				program["program<br/>YAIR dialects"]
+				program -- "generic<br/>optimizations" --> program
+				yart["yart contracts<br/>proc.entrypoint, proc.trap, io.*"]
+				impl["yart-impl.linux-amd64"]
+				linked["linked whole<br/>dialects + sys.linux.amd64"]
+				bottom["bottom subset<br/>core + mem_raw + code_ptr + sys.linux.amd64"]
+
+				program -. "proven against" .-> yart
+				impl -. "proven to provide" .-> yart
+				program -- "link" --> linked
+				impl -- "link" --> linked
+				linked -- "lower and optimize" --> bottom
+			end
+
+			subgraph backend
+				elf["amd64 ELF"]
+			end
+
+			run["run under model/amd64 + model/linux<br/>syscall trace"]
+
+			wasm --> program
+			sx --> program
+			lisp --> program
+			bottom --> elf
+			elf --> run
+
+	#list(style: "-")
+		#item
+			A frontend gives a program whose events are calls to unlinked imports, by default the contracts of
+			#code{yart}; #code{sx} is the subset of ya-lisp that the first compiler is written in
+		#item: A dotted line is a contract: #code{yart} holds no code, it is what a program and a platform agree on
+		#item
+			Linking puts #code{yart-impl} in the place of #code{yart}; the events become those of the system call dialect
+		#item
+			Every solid arrow inside YAIR is a pass from YAIR to YAIR that keeps the trace: an optimization before linking
+			keeps the calls to unlinked imports, one after it may look into their bodies, a lowering leaves fewer dialects
+		#item
+			The backend takes the bottom subset whole; the 2 models at the end are trusted, with nothing to prove between
+			them

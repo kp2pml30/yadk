@@ -3,7 +3,7 @@
 
 #section{ADR13: Frontends Are Certifying Or Verified}::
 
-Accepted, 2026-12-09. Concerns #doc-ref("yair")
+Accepted, 2026-12-09. Concerns #doc-ref("yair/core")
 
 #section{Context}
 	#list(style: "-")

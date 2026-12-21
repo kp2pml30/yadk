@@ -3,7 +3,7 @@
 
 #section{ADR15: Dialects Lower Inside YAIR, A Lower IR Follows}::
 
-Accepted as a direction, 2026-12-09; the lower IR has no specification yet. Concerns #doc-ref("yair"); builds on ADR3
+Accepted as a direction, 2026-12-09; the lower IR has no specification yet. Concerns #doc-ref("yair/core"); builds on ADR3
 and ADR7
 
 #section{Context}

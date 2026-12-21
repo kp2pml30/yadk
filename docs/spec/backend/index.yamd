@@ -1,0 +1,9 @@
+#use(std/code)
+#use(std/xref)
+
+#section{Backends}::
+
+A backend turns the bottom subset of #doc-ref("yair/index"), the core with #code{mem_raw}, #code{code_ptr} and the
+system call dialect
+of its platform, into an image, with a theorem that a run of the image has the traces of the YAIR program. The backend
+for amd64 on Linux, which emits an ELF, is implemented and has no document yet

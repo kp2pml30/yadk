@@ -1,4 +1,4 @@
-# The input of the SX frontend: SX functions of a program (docs/spec/sx.yamd) with arguments, scrutinees and results
+# The input of the SX frontend: SX functions of a program (docs/spec/frontend/sx.yamd) with arguments, scrutinees and results
 # that are variables, a function's parameters for functions specialized away. Variables, constructors and functions are
 # numbers; a binder hides no variable in scope. Constructor 0 is 'False and 1 is 'True
 
