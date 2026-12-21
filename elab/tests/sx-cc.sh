@@ -2,7 +2,7 @@
 # The SX compiler (bootstrap/sx-compiler/src): helper and emitter tests, the backend on the octet example, then the compiler
 # program bootstrap/sx-compiler/src/top/main.scm on each module of elab/tests/sx/data/mods: its ELF and node layout equal the
 # Python mirror's (emit4.py of branch byte-example) on the same blocks and data, and the octet example's ELF is the
-# pinned one of the mirror's ex_elf.py
+# pinned one of the mirror's ex_elf.py; then the 2 backends against each other on the examples of cmd/yair
 # Usage: sx-cc.sh YA-ELAB SCRATCH
 set -euo pipefail
 lisp=$(realpath "$1")
@@ -54,4 +54,13 @@ for c in "$s/bad.sxv $s/x.elf 0 0" "$s/b0z.sxv $s/x.elf 0 0" "$s/big.sxv $s/x.el
 	[[ $code == 1 ]] || fail "accepted or crashed ($code): $c"
 	grep -q '^sx-cc: ' "$s/refused.log" || fail "no message: $c"
 done
+
+# the backend with every block's start computed once against the one that sums the blocks before every address
+terms=()
+for f in cmd/yair/*.yair; do
+	m=$(basename "$f" .yair)
+	"$lisp" -I . cmd/yair.scm "$f" "$s/$m.term" || fail "$m: refused"
+	terms+=("$s/$m.term")
+done
+"$lisp" -I . elab/tests/sx/cc/fast.scm "${terms[@]}" || fail "the 2 backends differ"
 echo "sx-cc: OK"

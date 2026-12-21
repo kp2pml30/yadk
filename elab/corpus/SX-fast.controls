@@ -1,0 +1,50 @@
+{
+	"spec": [
+		[
+			"compile-untyped-blocks",
+			"theorem sxbf_compile (L D: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_Data",
+			"theorem sxbf_compile (L D: class): $ sx_isc_Data"
+		],
+		[
+			"starts-from-zero",
+			"c_p4f_bs (c_p4c_total L) (c_p4f_starts L c_p4_k0) J = c_p4c_bs L J $;",
+			"c_p4f_bs (c_p4c_total L) (c_p4f_starts L sx_Z) J = c_p4c_bs L J $;"
+		]
+	],
+	"source": [
+		[
+			"src-branch-to-itself",
+			[
+				[
+					"bootstrap/sx-compiler/src/bk/fast.scm",
+					"(c-p4f-gn o m 1)",
+					"(c-p4f-gn o m 0)"
+				],
+				[
+					"bootstrap/sx-compiler/export/bk/fastcv.mm0",
+					"(c_p4f_gn X6 X7 (sx_B1 sx_Z))",
+					"(c_p4f_gn X6 X7 sx_Z)"
+				]
+			],
+			"bootstrap/sx-compiler/bridge/fast",
+			"sxbf_slots"
+		],
+		[
+			"src-again-any-code",
+			[
+				[
+					"bootstrap/sx-compiler/src/bk/fast.scm",
+					"(('codeV a) (eqv a b))",
+					"(('codeV a) (eqv b b))"
+				],
+				[
+					"bootstrap/sx-compiler/export/bk/fastcv.mm0",
+					"(cv_eq (sx_arg1 X1) (sx_arg1 (sx_arg1 X2)))",
+					"(cv_eq (sx_arg1 (sx_arg1 X2)) (sx_arg1 (sx_arg1 X2)))"
+				]
+			],
+			"bootstrap/sx-compiler/bridge/fast",
+			"sxbf_again"
+		]
+	]
+}

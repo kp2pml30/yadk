@@ -4,7 +4,7 @@
 # Usage: ya-elab -I . -I elab/tests/sx THIS DIR
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base)
-	(only (bootstrap sx-compiler src bk layout) c-p4c-total) (only (bootstrap sx-compiler src bk src) c-p4c-src?)
+	(only (bootstrap sx-compiler src bk layout) c-p4c-total) (only (bootstrap sx-compiler src bk image) c-p4c-compile) (only (bootstrap sx-compiler src bk src) c-p4c-src?)
 	(only (model yair sx) lab-eq) (frontend sx read) (bootstrap sx-compiler src sx compile) (sxc-progs))
 
 (define (nats x)
@@ -86,6 +86,7 @@
 			(write-file (sys-fs sys) (string-append dir "/" name ".elf") (octets (cadr r)))
 			(lets ((low (sxc-lower p (number->nat k))) (l (cadr low)))
 				(if (not (eq? (c-p4c-src? lab-eq l (caddr low)) 'True)) (error "sxc: the source check" name))
+				(if (not (equal? (c-p4c-compile lab-eq l (caddr low)) (list 'ok (cadr r)))) (error "sxc: not the octets of c-p4c-compile" name))
 				(say name " " want " " (blocks l) " blocks " (nat->number (c-p4c-total l)) " slots"))))
 	(for-each (λ (c) (compile (car c) (cadr c) (if (pair? (cdddr c)) (list-ref c 4) 0))) cases)
 	(for-each (λ (n) (compile (sweep-name n) 9 "sweep")) sweep)
