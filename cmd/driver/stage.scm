@@ -2,6 +2,7 @@
 # writes what the proof is to say. A command (a runner library's `cmd`, see cmd) is
 #   (sx-command (unit LIB ...) (prefix . "P") (program . PROGRAM) (fn . F) (code . CLOSURE)
 #     (mode value | octets | octets-ok) (options . EVAL-OPTIONS))
+# (slot-templates) with (auto) adds the compiler's slot equalities as evaluator rules (cmd/cc).
 # LIB is the export unit of PROGRAM, its .mm0 next to its source; P its export prefix. An input file
 # has 1 datum per parameter of F: a numeral is a Nat, a symbol a constant constructor, (H X ...) a
 # constructor; each must be a value of the parameter's type. Output by mode: value, the datum of the
@@ -135,20 +136,24 @@
 						(run (if (equal? control "differ") (let ((r (reverse run))) (reverse (cons (remainder (+ 1 (car r)) 256) (cdr r)))) run))
 						(unit (string-concatenate (append (map (λ (p) (string-append "/" (symbol->string p))) lib) '(".mm0"))))
 						(unit-path (string-append tree (if (read-file fs (string-append tree "/work" unit)) "/work" "") unit))
+						(slots (assq 'slot-templates (field cmd 'options)))
 						(mutation (equal? control "result")))
 					(define (put-file path data) (if (not (write-file fs (string-append dir "/" path) data)) (fail "cannot write " path)))
 					(put-file "claim.mm0"
 						(string->bytes
 							(string-append "import \"" tree "/bootstrap/sx/eval/lemmas.mm0\";\nimport \"" unit-path "\";\n"
+								(if slots (string-append "import \"" tree "/bootstrap/sx-compiler/template/template.mm0\";\n") "")
 								(string-concatenate
 									(map (λ (d) (string-append "def " (symbol->string (car d)) ": class = $ " (text (cadr d)) " $;\n")) defs))
 								"theorem sx_cmd_result: $ " (text call) " = " (text rhs) " $;\n")))
 					(put-file "proof.scm"
 						(string->bytes
 							(string-append "(import (owl toplevel) (core file) (core main) (only (cmd driver chunk) sx-cmd-goals) "
-								"(prefix (only (bootstrap sx eval lemmas) F) lemmas:) (prefix (only " (str lib) " F) top:))\n"
+								"(prefix (only (bootstrap sx eval lemmas) F) lemmas:) (prefix (only " (str lib) " F) top:)"
+								(if slots " (prefix (only (bootstrap sx-compiler template template) F) slots:))\n" ")\n")
 								"(define P (proof-file \"claim.mm0\"))\n"
 								"(import-unit P lemmas:F)\n(import-unit P top:F)\n"
+								(if slots "(import-unit P slots:F)\n" "")
 								"(generate P (λ (env param) (sx-cmd-goals env '" (str call) " '" (str (field cmd 'options)) " " (if mutation "#true" "#false") ")))\n"
 								"(define main (proof-main P))\n")))
 					(put-file "untrusted.out" run)

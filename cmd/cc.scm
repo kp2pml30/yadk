@@ -12,4 +12,4 @@
 				(cons 'fn 'r34-compile)
 				(cons 'code r34-compile)
 				'(mode octets-ok)
-				'(options (auto))))))
+				'(options (auto) (slot-templates))))))

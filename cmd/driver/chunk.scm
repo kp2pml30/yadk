@@ -40,10 +40,14 @@
 		(define (ends? s p)
 			(let ((n (string-length s)) (m (string-length p))) (and (>= n m) (equal? (substring s (- n m) n) p))))
 
+		(define slot-rules
+			'(tm_le32 tm_eLd_rax tm_eLd_rcx tm_eLd_rdx tm_eLd_rdi tm_eSt_rax tm_eSt_rcx tm_eSt_rdx
+				tm_eMovI_rax tm_eMovI_rcx tm_eShr tm_eJrcxz))
+
 		# the options of an export as track F's pilot-options (bootstrap/sx/eval/test/pilot.scm), from the names of ENV:
 		# a type's intros sx_isT_C and sx_isT_el, constructors' sx_C_set, and per recursive function f its f__rc_set,
 		# f__rc_stepSet, f__rc_app and f__rcEq
-		(define (auto-options env)
+		(define (auto-with env extra)
 			(lets ((names (map symbol->string (caddr (env-names env))))
 					(pick (λ (ok?) (map string->symbol (filter ok? names))))
 					(intro?
@@ -59,12 +63,17 @@
 					(cons 'intros
 						(append (pick intro?) (pick (λ (s) (and (starts? s "sx_") (ends? s "_set") (not (ends? s "__rc_set")))))
 							'(ws_prSet) (pick (λ (s) (ends? s "__rc_set"))) (pick (λ (s) (ends? s "__rc_stepSet")))))
-					(cons 'rules (append '(ws_fstPr ws_sndPr) (pick (λ (s) (ends? s "__rc_app")))))
+					(cons 'rules (append '(ws_fstPr ws_sndPr) (pick (λ (s) (ends? s "__rc_app"))) extra))
 					(cons 'congs (append '(sx_indCong rec_appEqA) (pick (λ (s) (ends? s "__rcEq")))))
 					'(ctors ws_pr))))
 
+		(define (auto-options env) (auto-with env '()))
+
 		(define (sx-cmd-goals env call options wrong)
-			(lets ((options (if (assq 'auto options) (append (auto-options env) (filter (λ (o) (not (eq? (car o) 'auto))) options)) options))
+			(lets ((extra (if (assq 'slot-templates options) slot-rules '()))
+					(options (if (assq 'auto options)
+						(append (auto-with env extra) (filter (λ (o) (not (memq (car o) '(auto slot-templates)))) options))
+						options))
 					(st (sx-eval-start env 'sxcmd options))
 					(v p st (sx-eval st call))
 					(decls (sx-eval-decls st))
