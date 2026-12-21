@@ -1,0 +1,27 @@
+import "value.mm0";
+import "../../../logic/seq/core.mm0";
+--| A memory `M` maps addresses to octets; an address that it has no octet for is not mapped (YM1.1). `bytes_slice M A N` is
+--| the sequence of octets at `A` to `A + N - 1`, `seq_write M A W N` is `M` with the `N` octets `W` there. No range wraps
+--| around the end of the address space
+def mem_raw_readable (M A N: class): wff = $ bytes_seq (bytes_slice M A N) N $;
+--| Without threads and protection the same
+def mem_raw_writable (M A N: class): wff = $ mem_raw_readable M A N $;
+--| The `K` octets of the number `X`, little endian
+def mem_raw_le (K X: class) (.i .b .x: set): class = $ relationClass i b (word_below K i /\ E. x (x = X /\ word_octet x i b)) $;
+def mem_raw_size (K: class): wff = $ K = u1 \/ K = u8 $;
+--| YM2.1, YM2.2, YM2.5 on memories: `X` is loaded from `A`, or stored there; `N` octets at `A` are forgotten
+def mem_raw_loadRel (M A K X: class): wff =
+  $ (mem_raw_size K /\ mem_raw_readable M A K) /\ (yb_bits (pMul u8 K) X /\ bytes_slice M A K = mem_raw_le K X) $;
+def mem_raw_storeRel (M A K X M2: class): wff =
+  $ (mem_raw_size K /\ mem_raw_writable M A K) /\ (yb_bits (pMul u8 K) X /\ M2 = seq_write M A (mem_raw_le K X) K) $;
+def mem_raw_forgetRel (M A N M2: class) (.w: set): wff =
+  $ mem_raw_writable M A N /\ E. w (bytes_seq w N /\ M2 = seq_write M A w N) $;
+--| The ops; `A`, `B` and `N` are names, `K` is a number of octets
+def mem_raw_load (A K: class): class = $ pr u2 (pr mz (pr A K)) $;
+def mem_raw_store (A K B: class): class = $ pr u2 (pr u1 (pr A (pr K B))) $;
+def mem_raw_forget (A N: class): class = $ pr u2 (pr u2 (pr A N)) $;
+--| Op `F` in memory `M` gives the value `V`, `mz` for none, and leaves the memory `M2`
+def mem_raw_op (F G M V M2: class) (.a .p .k .b .x: set): wff = $ E. a E. p E. k E. b E. x (yb_at G a (yb_bv u40) p /\ (
+    F = mem_raw_load a k /\ (mem_raw_loadRel M p k x /\ (V = pr (yb_bv (pMul u8 k)) x /\ M2 = M)) \/
+    F = mem_raw_store a k b /\ (yb_at G b (yb_bv (pMul u8 k)) x /\ (mem_raw_storeRel M p k x M2 /\ V = mz)) \/
+    F = mem_raw_forget a b /\ (yb_at G b (yb_bv u40) x /\ (mem_raw_forgetRel M p x M2 /\ V = mz)))) $;
