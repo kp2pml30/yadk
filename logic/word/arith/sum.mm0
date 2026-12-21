@@ -1,0 +1,4 @@
+import "laws.mm0";
+--| Adding on the left keeps `<`, and a sum is not below a summand
+theorem ordAddL (A B C: class) {d: set}: $ pNat A -> pNat C -> paLT A B -> paLT (pAdd C A) (pAdd C B) $;
+theorem ordAddNot (A B: class) {d: set}: $ pNat A -> pNat B -> ~ paLT (pAdd A B) A $;
