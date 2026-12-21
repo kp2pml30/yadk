@@ -49,3 +49,13 @@ layout of the frames, and `hp <= sp`
   `lAbort`, which is entered only when fewer cells are free than a tree or a frame takes
 
 Both with the backend's theorem: a run of the ELF that exits with 0 shows that function 0 is `'True`
+
+## Over the bottom subset
+
+A second path, the one meant to compile itself: `lift.scm` (ya-lisp, untrusted) takes a checked program to `core.scm`, first
+order code over numbered cells where matches, joins and continuations are already resolved, and to the octets that the
+compiler reads. `refboot.scm` turns that into blocks over the objects of `model/yair/refboot.scm`, a stand-in for the dialect
+`ref`: it knows a field's index and a tag's number, nothing of their layout. `bootstrap/arena/refboot.scm` lowers these to
+the bottom subset (`model/yair/bottom/syntax.scm`), `backend/amd64-bootstrap` makes the ELF, and
+`bootstrap/sx-compiler/src/sx/main.scm` composes them into a program from stdin to stdout. `cmd/sxelf.sh` runs it. Gate:
+`elab/tests/sxelf.sh`

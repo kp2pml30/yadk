@@ -211,20 +211,23 @@
 							(values (fold (λ (a h) (list 'join (car h) (cadr h) (caddr h) a)) a known) n)))))
 			code)
 
-		# structural equality of the variables 0 and 1, SHAPES being ((HEAD . FIELDS) ...); the last field by a tail call
+		# structural equality of the variables 0 and 1, SHAPES being ((HEAD . FIELDS) ...); the last field by a tail call. Each
+		# shape has variables of its own, as a continuation is named by its function and variable
 		(define (equality shapes)
 			(define (truth t) (list 'lit 4 (list 'con t) '(ret 4)))
-			(define (fields i k)
-				(let* ((n (+ 5 (* 4 i))) (xs (list n (+ n 1))))
+			(define (fields b i k)
+				(let* ((n (+ b (* 4 i))) (xs (list n (+ n 1))))
 					(list 'get n 0 i (list 'get (+ n 1) 1 i
 						(if (= (+ i 1) k) (list 'tail '(=) xs)
 							(list 'call (+ n 2) '(=) xs
-								(list 'tag (+ n 3) (+ n 2) (list 'is (+ n 3) 'True (fields (+ i 1) k) (truth 'False)))))))))
+								(list 'tag (+ n 3) (+ n 2) (list 'is (+ n 3) 'True (fields b (+ i 1) k) (truth 'False)))))))))
 			(list 'tag 2 0
 				(list 'tag 3 1
-					(foldr
-						(λ (s rest) (list 'is 2 (car s) (list 'is 3 (car s) (if (= (cdr s) 0) (truth 'True) (fields 0 (cdr s))) (truth 'False)) rest))
-						(truth 'False) shapes))))
+					(let loop ((ss shapes) (b 5))
+						(if (null? ss) (truth 'False)
+							(let ((h (car (car ss))) (k (cdr (car ss))))
+								(list 'is 2 h (list 'is 3 h (if (= k 0) (truth 'True) (fields b 0 k)) (truth 'False))
+									(loop (cdr ss) (+ b (* 4 k))))))))))
 
 		# --Joins and continuations as functions (NAME KIND PARAMS CODE). JS maps a join to its function's name and the
 		# variables it takes besides its parameters
