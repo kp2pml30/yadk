@@ -2,9 +2,9 @@
 # The gate of the YAIR entry (cmd/yair.scm, yaircc.sh): the octet example's frontend output written as YAIR
 # (ex.yair) translates to exactly the blocks and data the frontend computes (dump.scm); hello.yair to its pinned term;
 # SX's c-p4c-src? holds on hello, load and tab and fails on their mutations (elab/tests/sx/cc/src.scm); each refusal
-# names its reason and writes nothing. --e2e also runs yaircc.sh on hello, load, tab, loop and rec (a certifying
-# `ya-prove sx` run of the backend each, 3 to 25 min warm) and runs the ELFs, which must exit 0. YA_ELAB / YA_PROVE as
-# in cmd/check.sh
+# names its reason and writes nothing; the ELFs of cpu.py end on the CPU as YAIR says. --e2e also runs yaircc.sh on
+# hello, load, tab, loop and rec (a certifying `ya-prove sx` run of the backend each, 3 to 25 min warm) and runs the
+# ELFs, which must exit 0. YA_ELAB / YA_PROVE as in cmd/check.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
@@ -208,7 +208,10 @@ untrue entry-more 'the entry gives 3: hS is false (bk_dataOk wants exact counts)
 untrue cells-fewer 'fewer than 4 cells: hT is false' '(old 1 ' '(old 2 '
 untrue cells-more 'more than 1 cells: hS is false (bk_dataOk wants exact counts)' '(old 1 ' '(old 0 '
 
-# (d) e2e NAME: yaircc.sh compiles NAME.yair with its theorem and the premises it proves, and the ELF exits 0
+# (d) the amd64 model against the CPU
+python3 -I "$t/cpu.py" "$lisp"
+
+# (e) e2e NAME: yaircc.sh compiles NAME.yair with its theorem and the premises it proves, and the ELF exits 0
 e2e() {
 	cmd/yaircc.sh "$t/$1.yair" "$s/$1.elf" >"$s/$1.e2e.log" 2>&1 || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: yaircc"; }
 	grep -q '^yaircc: theorem: theorem sx_cmd_result: \$ p4c_compile_cv ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: no theorem"; }
