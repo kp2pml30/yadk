@@ -180,7 +180,7 @@
 						(sExps 3
 							(list 'Lmpd (list 'Lsyl 'p4cS_feffF (sH 3 3))
 								(sElim '(f a k) (list 'Lmpd '(Lsyl anr anr) (sElimC '(e1) '(x y z) (list 'Lmpd (sApp 'p4c_hereArg (sUp 2 (H 1)) '(Lsyl anrl anr)) (sElim '(va) (list 'Lmpd (sApp 'p4c_hereArg (sUp 3 (H 1)) '(Lsyl anl (Lsyl anrr (Lsyl anr anl)))) (sElim '(vb) (sApp 'p4cS_fkSet (sUp 4 ND) (sUp 3 'anr) (sUp 2 '(Lsyl anl anr)) (sUp 4 (H 1)) '(Lsyl anl (Lsyl anr anl)) '(Lsyl anl anr) (sUp 4 (H 2))))))))))))))))
-		# Phase 0 of a byte operation and of a byte store
+		# Phase 0 of an operation of `p4c_op1` and of a store on memory
 		(theorem F p4cS_fop1F ((L D J M T class) (bound f a k set)) #"p4c_op1 L D J M T -> E. f E. a E. k bk_node L J M T = ir_op f a k"
 			(with-dummies (aux1 aux2 aux3 aux4) '(!! eximi f (!! eximi a (!! eximi k anl)))))
 		(theorem F p4cS_fgOp1 ((L D class) (c0 set) (J M T class) (r m set) (bound q g w s set))

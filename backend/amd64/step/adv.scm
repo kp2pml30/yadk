@@ -271,7 +271,7 @@
 												(sApp '(p4cB_node2 ir_setIsSet) (base op) (sH 5 2) (sH 5 3) (base (h 2 10)) (base (h 2 11))
 													`(mEqTrd ,(sH 5 4) ,(base (nd 2))) (sH 5 5)))
 											'anr `(mpbird (Lsyl bkS_fwrCongX (Lsyl anl (Lsyl anr anl))) ,(h 2 13)))))))))))
-		# At a byte store
+		# At a store on memory
 		(theorem F p4cS_fstOk ((L D class) (J M T f a k set))
 			#"p4c_src L D -> word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T -> bk_node L J M T = ir_eff f a k -> p4c_store f -> p4cS_fstC L D J M T f a"
 			(let*
