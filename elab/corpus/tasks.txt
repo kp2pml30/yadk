@@ -8,8 +8,8 @@ sum fast none example/sum/model example/sum/model.mm0
 hello-source fast none example/hello/source/all example/hello/source/all.mm0
 hello-quote fast none example/hello/quote/quote example/hello/quote/quote.mm0
 hello-lower fast none example/hello/lower/all example/hello/lower/all.mm0
-R2.2-zf.2a fast none R2.2-zf.2a/zf2a R2.2-zf.2a/zf2a.mm0
-R2.2-zf.3 fast none R2.2-zf.3/zf3 R2.2-zf.3/zf3.mm0
+wasm-extended fast none model/wasm/extended/all model/wasm/extended/all.mm0
+wasm-extended-sound fast none model/wasm/extended/sound/safety model/wasm/extended/sound/safety.mm0
 R2.3.4 fast none R2.3.4/yair/verified R2.3.4/yair/verified.mm0
 yair fast none model/yair/all model/yair/all.mm0
 hello fast none example/hello/m1 example/hello/m1.mm0

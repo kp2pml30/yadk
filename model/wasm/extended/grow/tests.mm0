@@ -1,0 +1,31 @@
+import "../test/tests.mm0";
+--| One page grown by one: two pages, the old octets followed by a zero page
+def ws_grTwo (Oct: class): class = $ ws_memory (ms (ms mz)) (ws_app Oct (seq_rep mz ws_page)) $;
+--| `ws_grown` adds `D` to the page count and appends `D` zero pages to the octets
+theorem ws_grownPages (Mem D: class): $ ws_mPages (ws_grown Mem D) = pAdd (ws_mPages Mem) D $;
+theorem ws_grownSeq (Mem N D: class) (h: $ seq_of (ws_mBytes Mem) N seq_univ $) (hd: $ pNat D $):
+  $ seq_of (ws_mBytes (ws_grown Mem D)) (pAdd N (pMul D ws_page)) seq_univ $;
+--| Below the old length the octet is the old one; at `N + J` with `J < D * 65536` it is zero
+theorem ws_grownOld (Mem N D I: class) (h: $ seq_of (ws_mBytes Mem) N seq_univ $) (hd: $ pNat D $) (hi: $ pNat I $)
+  (lt: $ paLT I N $): $ ws_at (ws_mBytes (ws_grown Mem D)) I = ws_at (ws_mBytes Mem) I $;
+theorem ws_grownNew (Mem N D J I: class) (h: $ seq_of (ws_mBytes Mem) N seq_univ $) (hd: $ pNat D $) (hj: $ pNat J $)
+  (e: $ pAdd N J = I $) (lt: $ paLT J (pMul D ws_page) $): $ ws_at (ws_mBytes (ws_grown Mem D)) I = mz $;
+theorem ws_grOne (Oct: class): $ ws_grown (ws_memory (ms mz) Oct) (ms mz) = ws_grTwo Oct $;
+--| WF1.4 witnesses in any module of maximum 2 pages (slice-2 `grow/tests`), for any octets
+theorem ws_grAtLimit (M B Oct: class) (hm: $ ws_maxPages M = ms (ms mz) $):
+  $ ws_next M B (ws_dtRun ws_tGrow mz (seq_cons (ms mz) bytes_empty) (ws_memory (ms mz) Oct)) =
+    ws_dtEnd (seq_cons (ms mz) bytes_empty) (ws_grTwo Oct) $;
+theorem ws_grOverLimit (M B Oct: class) (hm: $ ws_maxPages M = ms (ms mz) $):
+  $ ws_next M B (ws_dtRun ws_tGrow mz (seq_cons (ms mz) bytes_empty) (ws_memory (ms (ms mz)) Oct)) =
+    ws_dtEnd (seq_cons ws_m32 bytes_empty) (ws_memory (ms (ms mz)) Oct) $;
+--| Growing by 0 at the maximum succeeds and pushes the current count
+theorem ws_grZeroAtMax (M B P Oct N: class) (hm: $ ws_maxPages M = P $) (hp: $ pNat P $) (ho: $ seq_of Oct N seq_univ $):
+  $ ws_next M B (ws_dtRun ws_tGrow mz (seq_cons mz bytes_empty) (ws_memory P Oct)) =
+    ws_dtEnd (seq_cons P bytes_empty) (ws_memory P Oct) $;
+theorem ws_grSizeTwo (M B Oct: class):
+  $ ws_next M B (ws_dtRun ws_tSize mz bytes_empty (ws_grTwo Oct)) = ws_dtEnd (seq_cons (ms (ms mz)) bytes_empty) (ws_grTwo Oct) $;
+theorem ws_grReadNew (M B Oct: class) (ho: $ seq_of Oct u10000 seq_univ $):
+  $ ws_next M B (ws_dtRun ws_tLoad ws_dtArg (seq_cons u10000 bytes_empty) (ws_grTwo Oct)) =
+    ws_dtEnd (seq_cons mz bytes_empty) (ws_grTwo Oct) $;
+theorem ws_grOldOOB (M B Oct: class):
+  $ ws_next M B (ws_dtRun ws_tLoad ws_dtArg (seq_cons u10000 bytes_empty) (ws_memory (ms mz) Oct)) = ws_bounds (ws_memory (ms mz) Oct) $;

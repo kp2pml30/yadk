@@ -1,8 +1,0 @@
-import "../path/path.mm0";
---| Laps after a prefix: two edges `A -> C -> A` extend a `K`-edge path to `A` by `2 * N` edges, for every natural `N`
-theorem ws_cyLapsFrom (M B K S A C N: class) (hp: $ ws_steps M B K S A $) (h1: $ ws_step M B A C $)
-  (h2: $ ws_step M B C A $) (sa: $ ws_isSet A $) (sc: $ ws_isSet C $):
-  $ pNat N -> ws_steps M B (pAdd K (pMul (ms (ms mz)) N)) S A $;
---| Pump: two edges `A -> C -> A` give a path of exactly `2 * N` genuine edges from `A` back to `A`, for every natural `N`
-theorem ws_cyPump (M B A C N: class) (h1: $ ws_step M B A C $) (h2: $ ws_step M B C A $) (sa: $ ws_isSet A $)
-  (sc: $ ws_isSet C $): $ pNat N -> ws_steps M B (pMul (ms (ms mz)) N) A A $;
