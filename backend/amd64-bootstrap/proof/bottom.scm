@@ -4,18 +4,15 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat)
-		(only (backend amd64-bootstrap proof cong) congr-lemmas)
-		(prefix (only (model yair bottom example) F) model/yair/bottom/example:)
-		(prefix (only (backend amd64-bootstrap proof cong) F) backend/amd64-bootstrap/proof/cong:))
+		(only (backend amd64-bootstrap proof cong) congr-name congr-lemmas)
+		(prefix (only (backend amd64-bootstrap proof elf) F) backend/amd64-bootstrap/proof/elf:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/bottom"))
-		(import-unit F backend/amd64-bootstrap/proof/cong:F)
-		(import-unit F model/yair/bottom/example:F)
+		# for its lemmas of `congr`
+		(import-unit F backend/amd64-bootstrap/proof/elf:F)
 		(define F
-			(congr-lemmas F
-				'((pr 2 #f) (yb_bv 1 #f) (yb_state 3 #f) (yb_let 3 #f) (yb_add 2 #f) (yb_set 3 #f) (yb_at 4 #t) (yb_bits 2 #t)
-					(pow2 1 #f) (pAdd 2 #f) (paRem 3 #t))))
+			(congr-lemmas F '((yb_bv 1 #f) (yb_state 3 #f) (yb_let 3 #f) (yb_add 2 #f) (yb_set 3 #f) (yb_at 4 #t) (pAdd 2 #f))))
 		# The witnesses of the step, each with a proof that it is a set; the context has `w = T` for each
 		(define (pS . xs) (let ((r (reverse xs))) (fold (λ (t x) (list 'xSetP x t)) (car r) (cdr r))))
 		(define (n k) (list 'xSetN (bkM-nat k)))
@@ -37,7 +34,7 @@
 		(define (snd p) (list 'Lsyl 'anr p))
 		(define hyp (up d))
 		(define (ands ps) (foldr (λ (p q) (if q (list 'iand p q) p)) #f ps))
-		(define (cg f . ps) `(Lsyl ,(string->symbol (string-append "congr_" (symbol->string f))) ,(ands ps)))
+		(define (cg f . ps) `(Lsyl ,(congr-name f) ,(ands ps)))
 		(define (to a b) (list 'mEqTrd a (list 'opsSym b)))
 		(define (same a b) (list 'mEqTrd (w a) (list 'opsSym (w b))))
 		(define (by eq p) (list 'mpbird eq p))

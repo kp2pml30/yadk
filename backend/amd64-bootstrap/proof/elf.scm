@@ -14,13 +14,10 @@
 		(import-unit F backend/amd64-bootstrap/proof/cong:F)
 		(import-unit F model/linux/elf:F)
 		(import-unit F model/yair/bottom/example:F)
-		(theorem F abp_imgC ((K M N class)) #"K = M -> elf_image K N = elf_image M N" (proof (by congr)))
-		(theorem F abp_codeC ((V W P Q K class)) #"V = W /\ P = Q -> x_codeAt V P K = x_codeAt W Q K" (proof (by congr)))
-		(theorem F abp_prC ((A B C D class)) #"A = C /\ B = D -> pr A B = pr C D" (proof (by congr)))
 		(define F
 			# the definitions below `cpu_ins` of class arguments, each after those of its value
 			(congr-lemmas F
-				'((x_word 1 #t) (x_reg 2 #f) (word_scaleGraph 1 #f) (pow2 1 #f) (yb_bits 2 #t) (seq_write 4 #f) (bytes_seq 2 #t)
+				'((pr 2 #f) (x_word 1 #t) (x_reg 2 #f) (word_scaleGraph 1 #f) (pow2 1 #f) (yb_bits 2 #t) (seq_write 4 #f) (bytes_seq 2 #t)
 					(bytes_slice 3 #f) (mem_raw_readable 3 #t) (mem_raw_writable 3 #t) (word_div 3 #t) (paRem 3 #t) (mem_raw_le 2 #f)
 					(mem_raw_size 1 #t) (mem_raw_storeRel 5 #t) (cpu_push 5 #t) (x_offset 1 #f) (x_byte 2 #f) (x_addr 1 #f) (x_rx 2 #t)
 					(x_fetch 2 #t) (a64_at 4 #t) (x_codeAt 3 #f) (x_fetchAt 3 #t) (cpu_four 3 #t) (x_digit 2 #f) (cpu_d4 3 #f)
@@ -46,17 +43,17 @@
 		(define set3 `(xSetP xSetS ,set2))
 		# x_syscall = x_codeAt va pa u1 by SYS contradicts the octet of G, in a context of depth D
 		(define (bad d sys)
-			`(Lsyl (absurd ne) (mEqTrd ,sys (mEqTrd (Lsyl abp_codeC (iand ,(at d 5) (Lsyl Teqcom ,(fst (at d 4))))) ,(snd (up d))))))
+			`(Lsyl (absurd ne) (mEqTrd ,sys (mEqTrd (Lsyl congr_x_codeAt (iand ,(at d 5) (iand (Lsyl Teqcom ,(fst (at d 4))) (La1i (! mEqId u1))))) ,(snd (up d))))))
 		(theorem F pub abp_elfIns ((N B class) (p r k u set) (bound q r2 k2 set) (ne #"~ x_syscall = B"))
 			#"a64_at (elf_image k N) p u1 B -> pr (elf_state p r k) u e. elf_step N -> E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (cpu_ins (elf_image k N) p r k q r2 k2 /\ elf_image k2 N = elf_image k N))"
 			(let* ((e1 `(sylc Teqtr3 ,(fst (at 3 2)) ,(fst (fst (at 3 3)))))
 					(i1 `(xInjD xSetS ,set2 xSetS ,set2 ,e1))
 					(i2 `(xInjD xSetS xSetS xSetS xSetS ,(snd i1)))
-					(img `(mEqTrd ,(snd (at 4 3)) (Lsyl abp_imgC (Lsyl Teqcom ,(snd (snd (at 4 4)))))))
+					(img `(mEqTrd ,(snd (at 4 3)) (Lsyl congr_bytes_slice (iand (Lsyl Teqcom ,(snd (snd (at 4 4)))) (iand (La1i (! mEqId u400000)) (La1i (! mEqId N)))))))
 					(hit
 						`(iand
 							(mEqTrd (Lsyl Teqcom ,(snd (at 7 2)))
-								(mEqTrd ,(snd (fst (at 7 3))) (Lsyl abp_prC (iand ,(fst (at 7 7)) ,(fst (at 7 6))))))
+								(mEqTrd ,(snd (fst (at 7 3))) (Lsyl congr_pr (iand ,(fst (at 7 7)) ,(fst (at 7 6))))))
 							(iand
 								(mpbid
 									(Lsyl abp_insC
