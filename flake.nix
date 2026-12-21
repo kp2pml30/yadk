@@ -100,7 +100,8 @@
             };
             buildPhase = ''
               ${self.packages.${system}.ya-lisp}/bin/ya-lisp --preload elab/preload.scm -o elab.fasl
-              $CC -std=c23 -O2 -DYA_IMAGE="\"$PWD/elab.fasl\"" -o ya-elab bootstrap/lisp/c/*.c
+              # Keys of cached results cover the binary, so its assertions name no directory of this repository
+              $CC -std=c23 -O2 -fmacro-prefix-map=bootstrap/lisp/=ya-lisp/ -DYA_IMAGE="\"$PWD/elab.fasl\"" -o ya-elab bootstrap/lisp/c/*.c
             '';
             installPhase = ''
               install -Dm755 ya-elab $out/bin/ya-elab
