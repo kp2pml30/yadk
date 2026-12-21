@@ -1,12 +1,12 @@
 # Transpiled once from B7-T1/stdout.mm1 at d92a773; this is the source
-(define-library (B7-T1 stdout)
+(define-library (model linux trace stdout)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R2.4.1 examples examples) F) R2.4.1/examples/examples:))
+		(prefix (only (model linux example header) F) model/linux/example/header:))
 	(export F)
 	(begin
-		(define F (unit "B7-T1/stdout"))
-		(import-unit F R2.4.1/examples/examples:F)
+		(define F (unit "model/linux/trace/stdout"))
+		(import-unit F model/linux/example/header:F)
 		# Right fold: prepend the head's delivered bytes to the output of the tail
 		(def F b7_outCons ((v w set) (dummy b c d e f n r t u x set)) wff
 			#"E. u E. t E. b E. c E. e E. f E. x E. r E. d E. n (((zOp u b v /\ zOp t c w) /\ zOp e u t) /\ ((sys_record f x r d e /\ f = c1) /\ (bytes_seq d n /\ c = bytes_cat d n b)))")

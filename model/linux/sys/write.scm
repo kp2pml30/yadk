@@ -1,16 +1,16 @@
 # Transpiled once from R2.4.1/sys/write.mm1 at de1a375a8958; this is the source
-(define-library (R2.4.1 sys write)
+(define-library (model linux sys write)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R2.4.1 sys event) F) R2.4.1/sys/event:)
-		(prefix (only (R2.4.1 sysmem physical) F) R2.4.1/sysmem/physical:)
+		(prefix (only (model linux sys event) F) model/linux/sys/event:)
+		(prefix (only (model linux sysmem physical) F) model/linux/sysmem/physical:)
 		(prefix (only (model linux host contract) F) model/linux/host/contract:)
 		(prefix (only (logic bytes sets) F) logic/bytes/sets:))
 	(export F)
 	(begin
-		(define F (unit "R2.4.1/sys/write"))
-		(import-unit F R2.4.1/sys/event:F)
-		(import-unit F R2.4.1/sysmem/physical:F)
+		(define F (unit "model/linux/sys/write"))
+		(import-unit F model/linux/sys/event:F)
+		(import-unit F model/linux/sysmem/physical:F)
 		(import-unit F model/linux/host/contract:F)
 		(import-unit F logic/bytes/sets:F)
 		(def F sys_write1 ((s h a n s2 set) (B R D class) (e set)) wff

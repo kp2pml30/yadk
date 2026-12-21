@@ -1,13 +1,13 @@
 # Transpiled once from B7-T1/expand.mm1 at d92a773; this is the source
-(define-library (B7-T1 expand)
+(define-library (model linux trace expand)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (R2.4.1 sys write) F) R2.4.1/sys/write:))
+		(prefix (only (model linux sys write) F) model/linux/sys/write:))
 	(export F b7-up b7-pr b7-s b7-op b7-tail b7-rec b7-seg b7-app b7-weaken b7-puts b7-wit)
 	(begin
-		(define F (unit "B7-T1/expand"))
-		(import-unit F R2.4.1/sys/write:F)
+		(define F (unit "model/linux/trace/expand"))
+		(import-unit F model/linux/sys/write:F)
 		# Finite iteration of a (possibly nondeterministic) relation on sets
 		(def F b7_walk ((R class) (x y set) (dummy n set)) wff #"E. n foldVal x R n y")
 		(theorem F b7_walkR ((R class) (x a b set)) #"a =s b -> (b7_walk R x a <-> b7_walk R x b)"

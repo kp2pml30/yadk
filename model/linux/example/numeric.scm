@@ -1,11 +1,11 @@
 # Transpiled once from R2.4.1/examples/numeric.mm1 at de1a375a8958; this is the source
-(define-library (R2.4.1 examples numeric)
+(define-library (model linux example numeric)
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (model linux host admit) F) model/linux/host/admit:))
 	(export F)
 	(begin
-		(define F (unit "R2.4.1/examples/numeric"))
+		(define F (unit "model/linux/example/numeric"))
 		(import-unit F model/linux/host/admit:F)
 		(theorem F hdrOneEq () #"ms mz = u1"
 			'(Tsuceq (Teqcom (Tadd01 pZeroNat))))

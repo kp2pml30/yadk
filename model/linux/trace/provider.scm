@@ -1,13 +1,13 @@
 # Transpiled once from B7-T1/provider.mm1 at d92a773; this is the source
-(define-library (B7-T1 provider)
+(define-library (model linux trace provider)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (R2.4.1 examples examples) F) R2.4.1/examples/examples:))
+		(prefix (only (model linux example header) F) model/linux/example/header:))
 	(export F)
 	(begin
-		(define F (unit "B7-T1/provider"))
-		(import-unit F R2.4.1/examples/examples:F)
+		(define F (unit "model/linux/trace/provider"))
+		(import-unit F model/linux/example/header:F)
 		(def F b7_call ((C O A B R D class) (k set) (dummy e set)) wff
 			#"E. e (sys_writeEvent C O A e k /\ sys_writeEvent c1 B R D e)")
 		(def F b7_single ((e t set) (dummy z set)) wff #"E. z (zEmpty z /\ zOp e z t)")

@@ -1,4 +1,4 @@
-import "../R2.4.1/sys/write.mm0";
+import "../sys/write.mm0";
 def b7_walk (R: class) (x y .n: set): wff = $ E. n foldVal x R n y $;
 def b7_at (R A B: class) (.x .y: set): wff = $ A. x A. y (x ec. A -> y ec. B -> b7_walk R x y) $;
 def b7_pair (a b .x: set): class = $ {x | zOp a b x} $;

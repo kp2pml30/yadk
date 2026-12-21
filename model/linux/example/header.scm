@@ -1,18 +1,18 @@
 # Transpiled once from R2.4.1/examples/examples.mm1 at de1a375a8958; this is the source
-(define-library (R2.4.1 examples examples)
+(define-library (model linux example header)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R2.4.1 sys write) F) R2.4.1/sys/write:)
-		(prefix (only (R2.4.1 sysmem examples) F) R2.4.1/sysmem/examples:)
+		(prefix (only (model linux sys write) F) model/linux/sys/write:)
+		(prefix (only (model linux sysmem examples) F) model/linux/sysmem/examples:)
 		(prefix (only (logic bytes literal sample) F) logic/bytes/literal/sample:)
-		(prefix (only (R2.4.1 examples numeric) F) R2.4.1/examples/numeric:))
+		(prefix (only (model linux example numeric) F) model/linux/example/numeric:))
 	(export F)
 	(begin
-		(define F (unit "R2.4.1/examples/examples"))
-		(import-unit F R2.4.1/sys/write:F)
-		(import-unit F R2.4.1/sysmem/examples:F)
+		(define F (unit "model/linux/example/header"))
+		(import-unit F model/linux/sys/write:F)
+		(import-unit F model/linux/sysmem/examples:F)
 		(import-unit F logic/bytes/literal/sample:F)
-		(import-unit F R2.4.1/examples/numeric:F)
+		(import-unit F model/linux/example/numeric:F)
 		(def F sys_hdrRuns ((s h z n set) (dummy e set)) wff
 			#"sys_request s h z n lit_hdr /\ paLT mz u1 /\ paLT u1 n /\ (E. e sys_write1 s h z n s lit_hdr n lit_hdr e) /\ (E. e sys_write1 s h z n s lit_hdr u1 (bytes_slice lit_hdr mz u1) e) /\ (E. e sys_write1 s h z n s lit_hdr mz bytes_empty e) /\ E. e sys_write1 s h z n s lit_hdr sys_eintr bytes_empty e")
 		(theorem F hdrRunsD

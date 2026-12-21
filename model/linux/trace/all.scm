@@ -1,15 +1,15 @@
 # Transpiled once from B7-T1/t1.mm1 at d92a773; this is the source
-(define-library (B7-T1 t1)
+(define-library (model linux trace all)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (B7-T1 callTrace) F) B7-T1/callTrace:)
-		(prefix (only (B7-T1 stdout) F) B7-T1/stdout:))
+		(prefix (only (model linux trace callTrace) F) model/linux/trace/callTrace:)
+		(prefix (only (model linux trace stdout) F) model/linux/trace/stdout:))
 	(export F)
 	(begin
-		(define F (unit "B7-T1/t1"))
-		(import-unit F B7-T1/callTrace:F)
-		(import-unit F B7-T1/stdout:F)
+		(define F (unit "model/linux/trace/all"))
+		(import-unit F model/linux/trace/callTrace:F)
+		(import-unit F model/linux/trace/stdout:F)
 		# The graph supplied to Expand for the statically resolved test import
 		(def F b7_writeGraph ((dummy a h k s set)) class #"b7_graph h a k s (b7_segment h a s k)")
 		(theorem F b7_requestWorldEq ((s j h a n set) (B class))

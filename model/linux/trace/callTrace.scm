@@ -1,14 +1,14 @@
 # Transpiled once from B7-T1/callTrace.mm1 at d92a773; this is the source
-(define-library (B7-T1 callTrace)
+(define-library (model linux trace callTrace)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (B7-T1 expand) F) B7-T1/expand:)
-		(prefix (only (B7-T1 provider) F) B7-T1/provider:))
+		(prefix (only (model linux trace expand) F) model/linux/trace/expand:)
+		(prefix (only (model linux trace provider) F) model/linux/trace/provider:))
 	(export F)
 	(begin
-		(define F (unit "B7-T1/callTrace"))
-		(import-unit F B7-T1/expand:F)
-		(import-unit F B7-T1/provider:F)
+		(define F (unit "model/linux/trace/callTrace"))
+		(import-unit F model/linux/trace/expand:F)
+		(import-unit F model/linux/trace/provider:F)
 		(def F b7_header ((k e set) (dummy a c o p set)) wff
 			#"E. c E. o E. a E. p (sys_record c o a p k /\ p = e)")
 		(def F b7_typedBody ((e set) (dummy b d f m n r set)) wff

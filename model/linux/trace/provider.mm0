@@ -1,4 +1,4 @@
-import "../R2.4.1/examples/examples.mm0";
+import "../example/header.mm0";
 def b7_call (C O A B R D:class) (k .e:set): wff =
   $ E. e (sys_writeEvent C O A e k /\ sys_writeEvent c1 B R D e) $;
 def b7_single (e t .z:set): wff = $ E. z (zEmpty z /\ zOp e z t) $;

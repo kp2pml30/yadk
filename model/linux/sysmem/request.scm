@@ -1,15 +1,15 @@
 # Transpiled once from R2.4.1/sysmem/request.mm1 at de1a375a8958; this is the source
-(define-library (R2.4.1 sysmem request)
+(define-library (model linux sysmem request)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
 		(prefix (only (logic bytes seq) F) logic/bytes/seq:)
-		(prefix (only (example sum model) F) example/sum/model:))
+		(prefix (only (model yair word-model model) F) model/yair/word-model/model:))
 	(export F)
 	(begin
-		(define F (unit "R2.4.1/sysmem/request"))
+		(define F (unit "model/linux/sysmem/request"))
 		(import-unit F logic/bytes/seq:F)
-		(import-unit F example/sum/model:F)
+		(import-unit F model/yair/word-model/model:F)
 		(def F sys_at ((g h v set) (dummy u set)) wff #"yByte g h v /\ A. u (yByte g h u -> u =s v)")
 		(def F sys_mem ((s h m set) (dummy g t set)) wff #"E. g E. t (zOp g t s /\ sys_at g h m)")
 		(def F sys_read ((m a i b set) (dummy q set)) wff

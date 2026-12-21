@@ -1,4 +1,4 @@
-import "../R2.4.1/examples/examples.mm0";
+import "../example/header.mm0";
 --| Right fold: prepend the head's delivered bytes to the output of the tail
 def b7_outCons (v w .u .t .b .c .e .f .x .r .d .n:set): wff = $
   E. u E. t E. b E. c E. e E. f E. x E. r E. d E. n
