@@ -21,12 +21,23 @@
 		(define FS (pS (n 1) Z V V))
 		(define KS (pS (n 5) V FS V))
 		(define VS (pS (pS Z (n 64)) V))
-		(define S1 (pS V 'hs V))
+		# under `G = g`, `pr A V = k`, `zInsert g k q`, `t ec. yb_set G A V`, its `zOp a b t /\ (...)` and the case
+		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
+		(define (at d i) (if (= d i) 'anr (list 'Lsyl 'anr (up (- d i)))))
+		(define tp '(Lsyl (bi1i xOp) (Lsyl anl (Lsyl anr anl))))
+		(theorem F pub abp_setSet ((G A V class) (hg #"xSet G") (hp #"xSet (pr A V)")) #"xSet (yb_set G A V)"
+			`(ax_mp tru @ !! opsUse g (La1i hg) @ !! opsUse k (La1i hp) @ !! opsUse q (La1i (!! insertExists q)) @
+				Lsyl (!! bsSep s t) @ !! iald t @ exp @ mpbird (Lsyl (! insertAt g k q t) ,(at 4 3)) @
+				Lmpd (Lsyl (bi1i (!! relationBit a b)) ,(at 4 4)) @ Lcom12 @ !! eex a @ !! eex b @ Lcom12 @ exp @ Lmpd (Lsyl anr anr) @ eord
+				(exp @ orrd @ Lsyl (bi1i mSetEq) @ mEqTrd ,tp @ mEqTrd (sylc xPairEq (Lsyl anl anr) (Lsyl anr anr))
+					(opsSym ,(at 6 2)))
+				(exp @ orld @ Lsyl (bi1i mMember) @ Lsyl (!! eex x @ mpbid (Lsyl xClel @ Lsyl (bi1i mSetEq) anl) anr) @
+					Lsyl (bi1i (!! df_clel x)) @ sylc xElL (opsSym ,tp) @ sylc xElR (opsSym ,(at 6 1)) (Lsyl anr anr))))
+		(define S1 (pS V `(abp_setSet xSetS ,(pS V VS)) V))
 		(define wits
 			`((s ,(pS V V KS)) (t ,(pS Z S1)) (m ,V) (g ,V) (k ,KS) (e ,Z) (r ,S1) (x ,V) (f ,FS) (j ,V) (v ,VS) (n ,V)
 				(n1 ,(n 64)) (z ,V) (a1 ,V) (b1 ,V) (w1 ,(n 64)) (x1 ,V) (y ,V)))
 		(define d (length wits))
-		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
 		(define (w name)
 			(let ((i (- d (length (memq name (reverse (map car wits)))))))
 				(if (= i 0) 'anr (list 'Lsyl 'anr (up i)))))
@@ -68,8 +79,7 @@
 											(iand ,(to (w 'k) (cg 'yb_let (w 'x) (w 'f) (w 'j)))
 												(iand (mpbird (noteqd (Lsyl Teqeq1 ,(w 'v))) (La1i (xPairNe (xSetP ,Z ,(n 64)))))
 													,(to (w 'r) (cg 'yb_state (w 'n) (cg 'yb_set (w 'g) (w 'x) (w 'v)) (w 'j)))))))))))))))
-		(theorem F pub abp_ybAdd ((P L class) (mm gg xx yy zz jj vy vz sv set)
-				(hs #"xSet (yb_set gg xx (pr (yb_bv u40) sv))"))
+		(theorem F pub abp_ybAdd ((P L class) (mm gg xx yy zz jj vy vz sv set))
 			#"(yb_at gg yy (yb_bv u40) vy /\ yb_at gg zz (yb_bv u40) vz) /\ (paRem (pAdd vy vz) (pow2 u40) sv /\ yb_bits u40 sv) -> pr (yb_state mm gg (yb_let xx (yb_add yy zz) jj)) (pr mz (yb_state mm (yb_set gg xx (pr (yb_bv u40) sv)) jj)) e. yb_step P L"
 			# the bound names of the disjuncts not taken
 			(with-dummies (q1 q2 q3 q4 q5)
