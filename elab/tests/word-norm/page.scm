@@ -3,7 +3,7 @@
 	(only (model amd64 mem sem) bkM-nat bkM-add bkM-mul bkM-lt))
 
 (define F (proof-file "page.mm0"))
-# The fwd path unit brings in backend/sys, staged flow, and bk/exec (p4cX_puD).
+# The fwd path unit brings in backend/amd64/layout/sys, staged flow, and bk/exec (p4cX_puD).
 (import-unit F path:F)
 
 (def F wn_4095 () class #"Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))")

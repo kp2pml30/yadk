@@ -108,7 +108,7 @@
 				(values '() st)
 				(lets ((y st (f st (car xs))) (ys st (gather st f (cdr xs)))) (values (cons y ys) st))))
 
-		# --Arithmetic (R0.2c/word/guarded.py and source.py: the proof trees of PA ground equalities)
+		# --Arithmetic (the proof trees of PA ground equalities)
 
 		(define (guard st n)
 			(if (= n 0)
