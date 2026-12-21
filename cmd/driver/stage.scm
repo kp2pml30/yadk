@@ -148,12 +148,13 @@
 								"theorem sx_cmd_result: $ " (text call) " = " (text rhs) " $;\n")))
 					(put-file "proof.scm"
 						(string->bytes
-							(string-append "(import (owl toplevel) (core file) (core main) (only (cmd driver chunk) sx-cmd-goals) "
+							(string-append "(import (owl toplevel) (core file) (core main) (only (cmd driver chunk) sx-cmd-goals"
+								(if slots " sx-slot-lemmas) " ") ")
 								"(prefix (only (bootstrap sx eval lemmas) F) lemmas:) (prefix (only " (str lib) " F) top:)"
 								(if slots " (prefix (only (bootstrap sx-compiler template template) F) slots:))\n" ")\n")
 								"(define P (proof-file \"claim.mm0\"))\n"
 								"(import-unit P lemmas:F)\n(import-unit P top:F)\n"
-								(if slots "(import-unit P slots:F)\n" "")
+								(if slots "(import-unit P slots:F)\n(generate P sx-slot-lemmas)\n" "")
 								"(generate P (λ (env param) (sx-cmd-goals env '" (str call) " '" (str (field cmd 'options)) " " (if mutation "#true" "#false") ")))\n"
 								"(define main (proof-main P))\n")))
 					(put-file "untrusted.out" run)

@@ -6,8 +6,8 @@
 # sx_cmd_oK = W (W the evaluator's value at that place, by the congruences sx_S_eq of the encoding)
 # and pub sx_cmd_result: CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
 (define-library (cmd driver chunk)
-	(import (owl toplevel) (only (mm0 env) env-names) (only (bootstrap sx eval eval) sx-eval-start sx-eval sx-eval-decls sx-eval-view))
-	(export sx-cmd-cut sx-cmd-goals sx-cmd-wrong auto-options)
+	(import (owl toplevel) (only (mm0 env) env-names env-thm env-term) (only (bootstrap sx eval eval) sx-eval-start sx-eval sx-eval-decls sx-eval-view))
+	(export sx-cmd-cut sx-cmd-goals sx-cmd-wrong auto-options sx-slot-lemmas)
 	(begin
 		(define height 64)
 
@@ -40,9 +40,22 @@
 		(define (ends? s p)
 			(let ((n (string-length s)) (m (string-length p))) (and (>= n m) (equal? (substring s (- n m) n) p))))
 
-		(define slot-rules
-			'(tm_le32 tm_eLd_rax tm_eLd_rcx tm_eLd_rdx tm_eLd_rdi tm_eSt_rax tm_eSt_rcx tm_eSt_rdx
-				tm_eMovI_rax tm_eMovI_rcx tm_eShr tm_eJrcxz))
+		(define reg-rules
+			'(tm_eLd_rax tm_eLd_rcx tm_eLd_rdx tm_eLd_rdi tm_eSt_rax tm_eSt_rcx tm_eSt_rdx tm_eMovI_rax tm_eMovI_rcx))
+		(define (literal-name name) (sym "sxcmd_" name))
+		(define slot-rules (append '(tm_le32 tm_eShr tm_eJrcxz) reg-rules (map literal-name reg-rules)))
+
+		# After argument evaluation the matcher sees a Nat constructor, not c_x_rax etc.
+		# Give it that pattern too, proved locally by the public theorem up to unfolding.
+		(define (sx-slot-lemmas env param)
+			(map
+				(λ (name)
+					(lets ((th (env-thm env name)) (imp (list-ref th 4)) (eq (caddr imp)) (lhs (cadr eq))
+							(reg (list-ref (env-term env (car (cadr lhs))) 5))
+							(call (list (car lhs) reg (caddr lhs))))
+						(list 'local `(theorem ,(literal-name name) ,(caddr th) ()
+							(wi ,(cadr imp) (wceq ,call ,(caddr eq)))) name)))
+				reg-rules))
 
 		# the options of an export as track F's pilot-options (bootstrap/sx/eval/test/pilot.scm), from the names of ENV:
 		# a type's intros sx_isT_C and sx_isT_el, constructors' sx_C_set, and per recursive function f its f__rc_set,
