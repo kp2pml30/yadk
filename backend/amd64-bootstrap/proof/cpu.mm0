@@ -1,0 +1,7 @@
+import "../../../model/amd64/ins.mm0";
+theorem abp_ldInv (V P R K N S K2: class) {a x: set}: $ a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x8B -> cpu_ins V P R K N S K2 ->
+  E. a E. x ((cpu_rm V P R cpu_x8B a N /\ mem_raw_loadRel K a u8 x) /\ (x_movEffect R S x_rax x /\ K2 = K)) $;
+theorem abp_stInv (V P R K N S K2: class) {a x: set}: $ a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x89 -> cpu_ins V P R K N S K2 ->
+  E. a E. x (cpu_rm V P R cpu_x89 a N /\ (mem_raw_storeRel K a u8 (x_reg R x_rax) K2 /\ S = R)) $;
+theorem abp_addInv (V P R K N S K2: class) {a x: set}: $ a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x03 -> cpu_ins V P R K N S K2 ->
+  E. a E. x ((cpu_rm V P R cpu_x03 a N /\ mem_raw_loadRel K a u8 x) /\ (a64_arith R S x_rax (a64_wrap (pAdd (x_reg R x_rax) x)) /\ K2 = K)) $;
