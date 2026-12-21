@@ -54,11 +54,11 @@
 					(p '(Lsyl sxb_idxEAt anl) refl)))))
 		# `Op c`
 		(def F sxb_op ((G X class)) class
-			#"ws_if (sx_head X = sym_fConst1) (ir_fConst1 (natv (sx_arg1 X))) (ws_if (sx_head X = sym_fConst64) (ir_fConst64 (natv (sx_arg1 X))) (ws_if (sx_head X = sym_fEq64) ir_fEq64 (ws_if (sx_head X = sym_fAdd64) ir_fAdd64 (ws_if (sx_head X = sym_fSub64) ir_fSub64 (ws_if (sx_head X = sym_fZext8) ir_fZext8 (ws_if (sx_head X = sym_fLoad8) ir_fLoad8 (ws_if (sx_head X = sym_fGet) (ir_fGet (sxb_ty (sx_arg1 X))) (ws_if (sx_head X = sym_fAddr) (ir_fAddr (sxb_ap G (sx_arg1 X)) (sxb_ty (sx_arg2 X))) (ws_if (sx_head X = sym_fMem) (ir_fMem (sxb_idx (sx_arg1 X))) (ws_if (sx_head X = sym_fTable) (ir_fTable (sxb_idx (sx_arg1 X)) (sxb_ty (sx_arg2 X))) (ws_if (sx_head X = sym_fLtU64) ir_fLtU64 (ws_if (sx_head X = sym_fTrunc8) ir_fTrunc8 (ws_if (sx_head X = sym_fShr32) ir_fShr32 ir_fShl32)))))))))))))")
-		(define op-heads '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fGet fAddr fMem fTable fLtU64 fTrunc8 fShr32))
+			#"ws_if (sx_head X = sym_fConst1) (ir_fConst1 (natv (sx_arg1 X))) (ws_if (sx_head X = sym_fConst64) (ir_fConst64 (natv (sx_arg1 X))) (ws_if (sx_head X = sym_fEq64) ir_fEq64 (ws_if (sx_head X = sym_fAdd64) ir_fAdd64 (ws_if (sx_head X = sym_fSub64) ir_fSub64 (ws_if (sx_head X = sym_fZext8) ir_fZext8 (ws_if (sx_head X = sym_fLoad8) ir_fLoad8 (ws_if (sx_head X = sym_fLoad64) ir_fLoad64 (ws_if (sx_head X = sym_fGet) (ir_fGet (sxb_ty (sx_arg1 X))) (ws_if (sx_head X = sym_fAddr) (ir_fAddr (sxb_ap G (sx_arg1 X)) (sxb_ty (sx_arg2 X))) (ws_if (sx_head X = sym_fMem) (ir_fMem (sxb_idx (sx_arg1 X))) (ws_if (sx_head X = sym_fTable) (ir_fTable (sxb_idx (sx_arg1 X)) (sxb_ty (sx_arg2 X))) (ws_if (sx_head X = sym_fLtU64) ir_fLtU64 (ws_if (sx_head X = sym_fTrunc8) ir_fTrunc8 (ws_if (sx_head X = sym_fShr32) ir_fShr32 ir_fShl32))))))))))))))")
+		(define op-heads '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fLoad64 fGet fAddr fMem fTable fLtU64 fTrunc8 fShr32))
 		(define (op-cg h)
 			(lets ((a1 (aq 1 h)) (a2 (aq 2 h)) (ty (λ (e) `(Lsyl sxb_trEq ,e))) (ix (λ (e) `(Lsyl sxb_spEq ,e)))
-					(bodies `(,(p refl `(Lsyl natvEq ,a1)) ,(p refl `(Lsyl natvEq ,a1)) ,refl ,refl ,refl ,refl ,refl ,(p refl (ty a1))
+					(bodies `(,(p refl `(Lsyl natvEq ,a1)) ,(p refl `(Lsyl natvEq ,a1)) ,refl ,refl ,refl ,refl ,refl ,refl ,(p refl (ty a1))
 						,(p refl (p `(sylc sxb_apEq ,refl ,a1) (ty a2))) ,(p refl (ix a1)) ,(p refl (p (ix a1) (ty a2))) ,refl ,refl ,refl)))
 				(foldr (λ (b acc) (ifq (hq h) b acc)) refl bodies)))
 		(theorem F pub sxb_opCg ((G X Y class)) #"X = Y -> sxb_op G X = sxb_op G Y" (op-cg 'Lid))
@@ -83,12 +83,16 @@
 		(theorem F pub sxb_opTrunc8 ((G class)) #"sxb_op G sx_fTrunc8 = ir_fTrunc8" (op-eq 'fTrunc8 refl))
 		(theorem F pub sxb_opShr32 ((G class)) #"sxb_op G sx_fShr32 = ir_fShr32" (op-eq 'fShr32 refl))
 		(theorem F pub sxb_opShl32 ((G class)) #"sxb_op G sx_fShl32 = ir_fShl32" (op-eq 'fShl32 refl))
+		(theorem F pub sxb_opLoad64 ((G class)) #"sxb_op G sx_fLoad64 = ir_fLoad64" (op-eq 'fLoad64 refl))
 		# `Eff`
-		(def F sxb_ef ((X class)) class #"ws_if (sx_head X = sym_eStore8) ir_eStore8 (ir_eSet (sxb_ty (sx_arg1 X)))")
-		(theorem F pub sxb_efCg ((X Y class)) #"X = Y -> sxb_ef X = sxb_ef Y" (ifq (hq 'Lid) refl (p refl `(Lsyl sxb_trEq ,(aq 1 'Lid)))))
-		(theorem F pub sxb_efStore8 () #"sxb_ef sx_eStore8 = ir_eStore8" `(ax_mp ir_czIsSet ,(sxc-case refl 'eStore8 `((eStore8 . ,refl)) refl)))
+		(def F sxb_ef ((X class)) class #"ws_if (sx_head X = sym_eStore8) ir_eStore8 (ws_if (sx_head X = sym_eStore64) ir_eStore64 (ir_eSet (sxb_ty (sx_arg1 X))))")
+		(define ef-stores `((eStore8 . ,refl) (eStore64 . ,refl)))
+		(theorem F pub sxb_efCg ((X Y class)) #"X = Y -> sxb_ef X = sxb_ef Y"
+			(ifq (hq 'Lid) refl (ifq (hq 'Lid) refl (p refl `(Lsyl sxb_trEq ,(aq 1 'Lid))))))
+		(theorem F pub sxb_efStore8 () #"sxb_ef sx_eStore8 = ir_eStore8" `(ax_mp ir_czIsSet ,(sxc-case refl 'eStore8 ef-stores refl)))
+		(theorem F pub sxb_efStore64 () #"sxb_ef sx_eStore64 = ir_eStore64" `(ax_mp ir_czIsSet ,(sxc-case refl 'eStore64 ef-stores refl)))
 		(theorem F pub sxb_efSet ((E class)) #"sxb_ef (sx_eSet E) = ir_eSet (sxb_ty E)"
-			`(ax_mp ir_czIsSet ,(sxc-case refl 'eSet `((eStore8 . ,refl)) (p refl `(Lsyl sxb_trEq ,a1)))))
+			`(ax_mp ir_czIsSet ,(sxc-case refl 'eSet ef-stores (p refl `(Lsyl sxb_trEq ,a1)))))
 		# `Term c` on `sxb_tr`: R1 the continuation of `op`/`eff` and the `then` of `br`, R2 the `else` of `br`
 		(def F sxb_tmR1v ((Y class)) class
 			#"ws_if (sx_head Y = sym_op) (sx_arg3 Y) (ws_if (sx_head Y = sym_eff) (sx_arg3 Y) (ws_if (sx_head Y = sym_br) (sx_arg2 Y) sx_nil))")

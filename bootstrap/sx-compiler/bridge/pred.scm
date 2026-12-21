@@ -79,6 +79,7 @@
 		(theorem F sxc_efS ((A class)) #"sx_isc_Eff A -> ws_isSet (sxb_ef A)"
 			`(Lsyl (!! sx_abE x v sxc_efSetCg) (!! sx_isc_EffInd a
 				(ax_mp ir_czIsSet (sylc (!! sx_abI x v sxc_efSetCg) ,(node 'eStore8 0) (sylc sxb_setEq (La1i (ax_mp sxb_efStore8 Teqcom)) ,(ps cz1 cz1))))
+				(ax_mp ir_czIsSet (sylc (!! sx_abI x v sxc_efSetCg) ,(node 'eStore64 0) (sylc sxb_setEq (La1i (ax_mp sxb_efStore64 Teqcom)) ,(ps (nset 2) cz1))))
 				(sylc (!! sx_abI x v sxc_efSetCg) ,(node 'eSet 1) (sylc sxb_setEq (La1i (ax_mp sxb_efSet Teqcom)) ,(ps (nset 1) '(Lsyl sxb_tySet anl)))))))
 		(theorem F sxc_opSetCg ((G X Y class)) #"X = Y -> (ws_isSet (sxb_op G X) <-> ws_isSet (sxb_op G Y))"
 			'(ibid (Lsyl sxb_setEq sxb_opCg) (Lsyl sxb_setEq (Lsyl sxb_opCg Teqcom))))
