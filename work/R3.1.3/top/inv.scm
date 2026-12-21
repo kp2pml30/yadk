@@ -6,7 +6,7 @@
 		(only (R3.1.3 fe valid) fev-by)
 		(only (model yair irData) ir_numNe)
 		(prefix (only (R3.1.3 top step) bkSc-tab) step:)
-		(only (R3.1.3 stagebe R3.2.3 bk bkScong) bkSc-lemma)
+		(only (backend amd64 block bkScong) bkSc-lemma)
 		(only (R3.1.3 top step) r34t-cong))
 	(export F r34t-p4 r34t-p3 r34t-p2 r34t-hd r34t-L r34t-S r34t-oB r34t-oW r34t-oLB r34t-oLW r34t-oPN r34t-oPI r34t-oIN r34t-jH r34t-jC r34t-jD r34t-jR r34t-jS r34t-r1 r34t-r2 r34t-r3 r34t-rA r34t-mkO r34t-mkJ r34t-mkR r34t-succs r34t-succs%m)
 	(begin

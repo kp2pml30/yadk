@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top dataD) F) R3.1.3/top/dataD:)
 		(prefix (only (R3.1.3 top dataA) F) R3.1.3/top/dataA:)
-		(prefix (only (R3.1.3 stagebe R3.2.3 bk bkScong) bkSc-tab) bkScong:)
+		(prefix (only (backend amd64 block bkScong) bkSc-tab) bkScong:)
 		(only (model yair sumDen) nth)
 		(only (model amd64 mem sem) bkM-lt bkM-suc)
 		(only (R3.1.3 top step) r34t-cong))

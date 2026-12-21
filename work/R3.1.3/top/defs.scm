@@ -2,12 +2,12 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R3.1.3 fe defs) F) R3.1.3/fe/defs:)
-		(prefix (only (R3.1.3 stagebe R3.2.3 bk defs) F) R3.1.3/stagebe/R3.2.3/bk/defs:))
+		(prefix (only (backend amd64 block defs) F) backend/amd64/block/defs:))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/defs"))
 		(import-unit F R3.1.3/fe/defs:F)
-		(import-unit F R3.1.3/stagebe/R3.2.3/bk/defs:F)
+		(import-unit F backend/amd64/block/defs:F)
 		# The successors of code `C` (`fe_succ`): rest, body, the `br` of a `br_if`, the `br d` of a `br (d + 1)`
 		# Successor slots of code `C`; a successor that does not apply repeats the rest
 		(def F r34_s1 ((C class)) class #"fe_set (fe_rest C)")

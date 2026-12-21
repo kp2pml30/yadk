@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top term) F) R3.1.3/top/term:)
 		(prefix (only (R3.1.3 fg bnd) F) R3.1.3/fg/bnd:)
-		(prefix (only (R3.1.3 stagebe R3.2.3 bk bkScong) bkSc-tab) bkScong:)
+		(prefix (only (backend amd64 block bkScong) bkSc-tab) bkScong:)
 		(only (model wasm core cong) ws-cc)
 		(only (R3.1.3 fe valid) fev-by)
 		(only (model yair irData) ir_numNe)

@@ -5,8 +5,8 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fwd guard) F) guard:)
 		(only (model yair irData) ir_numSet)
-		(only (R3.1.3 stagebe R3.2.3 bk sSrc) bks-an)
-		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sUp))
+		(only (backend amd64 block sSrc) bks-an)
+		(only (backend amd64 block dcell) sApp sElim sExps sH sUp))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fwd/heap8"))

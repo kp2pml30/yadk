@@ -1,5 +1,5 @@
 import "decls.mm0";
-import "../bk/main.mm0";
+import "../../../backend/amd64/step/main.mm0";
 --| Acceptance of an invocation: a valid module within the compiler's resource checks (word literals, table exponent below
 --| 32, a 64-bit budget, every octet of the image below `2^31`) compiles to its image, an ELF the loader starts at its entry
 theorem r34_accept (M H Args B K: class): $ ws_valid M -> fg_deep M H -> r34_imms M ->

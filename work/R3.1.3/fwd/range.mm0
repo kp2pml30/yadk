@@ -6,7 +6,7 @@ import "../fg/bnd.mm0";
 import "../top/deepP.mm0";
 import "../top/dataD.mm0";
 import "../top/heap.mm0";
-import "../stagebe/R3.2.3/x/xiLib.mm0";
+import "../../../backend/amd64/block/xiLib.mm0";
 --| The input of an accepted invocation (B1.C)
 def r34b_input (M Args B K: class): wff = $ ws_valid M /\ fg_room M B (r34_depth M) /\
   fg_stk (ws_params (fe_fn M mz)) Args /\ paLT K u20 /\

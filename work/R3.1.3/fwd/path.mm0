@@ -1,5 +1,5 @@
-import "a64fwdDiff.mm0";
-import "../bk/main.mm0";
+import "../../../backend/amd64/forward/a64fwdDiff.mm0";
+import "../../../backend/amd64/step/main.mm0";
 --| A configuration reached by the byte machine, with the initial trace still unconsumed
 def p4f_seen (I: class) (p r tr: set) (P S M: class) (.n .w .q .s .m: set): wff =
   $ E. n E. w E. q E. s E. m (p4c_reach I p r tr n w /\ a64_cfg q s m tr w /\ q = P /\ s = S /\ m = M) $;

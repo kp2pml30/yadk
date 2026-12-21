@@ -1,4 +1,4 @@
-import "../../../R3.1.3/bk/defs.mm0";
+import "../../../../backend/amd64/step/defs.mm0";
 import "wrcong.mm0";
 --| `p4c_src` and `p4c_compile` in the blocks and in the data
 theorem sxc_pc_p4c_src_0 (D Xc Yc: class): $ Xc = Yc -> (p4c_src Xc D <-> p4c_src Yc D) $;

@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fwd jmp) F) jmp:)
-		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sUp)
+		(only (backend amd64 block dcell) sApp sElim sExps sH sUp)
 		(only (R3.1.3 fwd src) p4t-p p4t-ls p4t-lv p4t-elx))
 	(export F)
 	(begin

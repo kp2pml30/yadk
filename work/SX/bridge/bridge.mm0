@@ -1,5 +1,5 @@
 import "nth.mm0";
-import "../../R3.1.3/bk/defs.mm0";
+import "../../../backend/amd64/step/defs.mm0";
 theorem sxb_b1nz (X: class): $ ~ sx_B1 X = sx_Z $;
 theorem sxb_b0nz (X: class): $ ~ sx_B0 X = sx_Z $;
 --| Nat to its numeral, as a graph; lists of Nat to `ir_pair` chains ending in `cz`

@@ -7,7 +7,7 @@
 		(only (logic zf logic) foldl)
 		(only (model amd64 mem sem) bkM-lt)
 		(only (R3.1.3 top dataD) r34d-nat)
-		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE)
+		(only (backend amd64 block sNode) bkA bkE)
 		(only (R3.1.3 top dataOk) r34o-ev r34o-row))
 	(export F)
 	(begin

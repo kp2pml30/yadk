@@ -1,7 +1,7 @@
 import "inv.mm0";
 import "cover.mm0";
-import "../stagebe/R3.2.3/bk/sSrc.mm0";
-import "../stagebe/R3.2.3/bk/dcell.mm0";
+import "../../../backend/amd64/block/sSrc.mm0";
+import "../../../backend/amd64/block/dcell.mm0";
 import "../fe/valid.mm0";
 import "../stage/R3.1.2/fg/ty.mm0";
 import "../../../logic/word/order/order.mm0";

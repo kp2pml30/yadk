@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fwd byte) F) byte:)
 		(only (model amd64 mem sem) bkM-add bkM-lt bkM-nat bkM-suc)
-		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sUp)
+		(only (backend amd64 block dcell) sApp sElim sExps sH sUp)
 		(only (R3.1.3 fwd src) p4t-p p4t-ls p4t-lv))
 	(export F)
 	(begin

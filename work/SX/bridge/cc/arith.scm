@@ -11,7 +11,7 @@
 		(SX bridge nat tac)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(prefix (only (SX bridge cc rip) F) SX/bridge/cc/rip:)
-		(prefix (only (R3.1.3 top auto) F) R3.1.3/top/auto:)
+		(prefix (only (backend amd64 step unfold) F) backend/amd64/step/unfold:)
 		(prefix (only (SX bridge cc layout) F) SX/bridge/cc/layout:)
 		(prefix (only (SX bridge cc data) F) SX/bridge/cc/data:)
 		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:))
@@ -19,7 +19,7 @@
 	(begin
 		(define F (unit "SX/bridge/cc/arith"))
 		(import-unit F SX/bridge/cc/rip:F)
-		(import-unit F R3.1.3/top/auto:F)
+		(import-unit F backend/amd64/step/unfold:F)
 		(import-unit F SX/bridge/cc/layout:F)
 		(import-unit F SX/bridge/cc/data:F)
 		(import-unit F SX/bridge/nat/arith:F)

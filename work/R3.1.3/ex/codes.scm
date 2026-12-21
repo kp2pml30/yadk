@@ -5,7 +5,7 @@
 		(prefix (only (R3.1.3 top count) F) R3.1.3/top/count:)
 		(prefix (only (R3.1.3 ex ty) F) R3.1.3/ex/ty:)
 		(only (R3.1.3 ex defs) ex-set)
-		(only (R3.1.3 top auto) unfold)
+		(only (backend amd64 step unfold) unfold)
 		(only (model amd64 mem sem) bkM-add bkM-nat)
 		(only (R3.1.3 fe xcompile) fex-inj fex-or fex-negX))
 	(export F)

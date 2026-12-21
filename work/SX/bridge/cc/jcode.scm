@@ -5,7 +5,7 @@
 		(core file)
 		(core mm1)
 		(only (SX bridge nat eqs) sxn-case)
-		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-tab bkLc-lemma bkLc-cong)
+		(only (backend amd64 block bkLcong) bkLc-tab bkLc-lemma bkLc-cong)
 		(prefix (only (SX bridge cc lapp) F) SX/bridge/cc/lapp:)
 		(prefix (only (SX cc full bk image) F) SX/cc/full/bk/image:)
 		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:))

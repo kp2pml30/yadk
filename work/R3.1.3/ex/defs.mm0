@@ -1,5 +1,5 @@
 import "../fg/xmem2.mm0";
-import "../stagebe/R3.2.3/bk/bkLcong.mm0";
+import "../../../backend/amd64/block/bkLcong.mm0";
 --| `0xAB` and `0x2AB`: a store of all 4 octets would put 2 over the data octet 1
 def ex_ab: class = $ Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 mz))))))) $;
 def ex_v: class = $ Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 mz))))))))) $;

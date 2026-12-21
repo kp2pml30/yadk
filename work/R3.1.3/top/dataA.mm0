@@ -1,6 +1,6 @@
 import "dataDefs.mm0";
 import "../stage/R3.1.2/fg/layS.mm0";
-import "../stagebe/R3.2.3/bk/sSrc.mm0";
+import "../../../backend/amd64/block/sSrc.mm0";
 --| The argument count of a host invocation is a natural number
 theorem r34_spNat (M Args: class): $ fg_stk (ws_params (fe_fn M mz)) Args -> pNat (ws_len Args) $;
 --| At most one parameter: no argument or one

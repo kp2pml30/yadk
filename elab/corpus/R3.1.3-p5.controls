@@ -41,12 +41,12 @@
 					"u100000000 ->\n  p4c_compile (r34_blocks M)"
 				],
 				[
-					"R3.1.3/bk/defs.scm",
+					"backend/amd64/step/defs.scm",
 					"(p4_extent (p4c_total L) D)) u80000000 /\\ p4_resOk",
 					"(p4_extent (p4c_total L) D)) u100000000 /\\ p4_resOk"
 				],
 				[
-					"R3.1.3/bk/defs.mm0",
+					"backend/amd64/step/defs.mm0",
 					"(p4_extent (p4c_total L) D)) u80000000 /\\ p4_resOk",
 					"(p4_extent (p4c_total L) D)) u100000000 /\\ p4_resOk"
 				]

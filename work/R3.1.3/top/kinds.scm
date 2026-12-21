@@ -3,9 +3,9 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 top tmplLib) F) R3.1.3/top/tmplLib:)
-		(only (R3.1.3 bk auto) tags-ne)
+		(only (backend amd64 step auto) tags-ne)
 		(only (model yair irData) ir_numSet)
-		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE))
+		(only (backend amd64 block sNode) bkA bkE))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/kinds"))

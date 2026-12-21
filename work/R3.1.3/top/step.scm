@@ -3,21 +3,21 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 top defs) F) R3.1.3/top/defs:)
-		(prefix (only (R3.1.3 stagebe R3.2.3 bk dcell) F) R3.1.3/stagebe/R3.2.3/bk/dcell:)
+		(prefix (only (backend amd64 block dcell) F) backend/amd64/block/dcell:)
 		(prefix (only (R3.1.3 fe valid) F) R3.1.3/fe/valid:)
 		(only (model wasm core cong) ws-cc)
 		(only (model yair sumDen) nth)
 		(only (R3.1.3 fe valid) fev-by)
 		(only (model yair irSem) sem-unfold)
-		(prefix (only (R3.1.3 stagebe R3.2.3 bk bkScong) bkSc-tab) bkScong:)
-		(only (R3.1.3 stagebe R3.2.3 bk bkScong) bkSc-c bkSc-cong bkSc-lemma bkSc-w))
+		(prefix (only (backend amd64 block bkScong) bkSc-tab) bkScong:)
+		(only (backend amd64 block bkScong) bkSc-c bkSc-cong bkSc-lemma bkSc-w))
 	(export F bkSc-tab r34t-mkpool r34t-pfresh r34t-cong)
 	(begin
 		(define F (unit "R3.1.3/top/step"))
 		# bkScong's table
 		(define bkSc-tab bkScong:bkSc-tab)
 		(import-unit F R3.1.3/top/defs:F)
-		(import-unit F R3.1.3/stagebe/R3.2.3/bk/dcell:F)
+		(import-unit F backend/amd64/block/dcell:F)
 		(import-unit F R3.1.3/fe/valid:F)
 		# Setness: projections, successor, states, blocks
 		(theorem F r34t_fstIs ((X class) (bound x a b set)) #"x = X /\ zOp a b x -> bk_fst X = a"

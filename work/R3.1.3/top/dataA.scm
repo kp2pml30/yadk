@@ -4,13 +4,13 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top dataDefs) F) R3.1.3/top/dataDefs:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg layS) F) R3.1.3/stage/R3.1.2/fg/layS:)
-		(prefix (only (R3.1.3 stagebe R3.2.3 bk sSrc) F) R3.1.3/stagebe/R3.2.3/bk/sSrc:))
+		(prefix (only (backend amd64 block sSrc) F) backend/amd64/block/sSrc:))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/dataA"))
 		(import-unit F R3.1.3/top/dataDefs:F)
 		(import-unit F R3.1.3/stage/R3.1.2/fg/layS:F)
-		(import-unit F R3.1.3/stagebe/R3.2.3/bk/sSrc:F)
+		(import-unit F backend/amd64/block/sSrc:F)
 		(theorem F r34v_lt2 ((N class)) #"pNat N -> paLT N (ms (ms mz)) -> N = mz \/ N = ms mz"
 			'(exp @ Lmpd (Lmpd anr (sylc bkS_LltSucc anl (La1i (pSuccNat pZeroNat)))) @ eord (La1i orr) @ exp
 				@ Lmpd (Lmpd anr (sylc bkS_LltSucc anll (La1i pZeroNat))) @ eord (La1i orl) @ exp @ sylc

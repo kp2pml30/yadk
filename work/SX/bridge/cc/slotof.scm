@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE bkS_nApp)
+		(only (backend amd64 block sNode) bkA bkE bkS_nApp)
 		(prefix (only (SX bridge cc slots) F) SX/bridge/cc/slots:)
 		(prefix (only (SX cc full bk layout) F) SX/cc/full/bk/layout:)
 		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:))

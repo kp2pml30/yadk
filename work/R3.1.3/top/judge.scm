@@ -3,7 +3,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 top typing) F) R3.1.3/top/typing:)
-		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE))
+		(only (backend amd64 block sNode) bkA bkE))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/judge"))

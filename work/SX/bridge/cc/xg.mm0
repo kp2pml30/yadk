@@ -4,7 +4,7 @@ import "list.mm0";
 import "../nat/lsum.mm0";
 import "wr.mm0";
 import "bk.mm0";
-import "../../../R3.1.3/stagebe/R3.2.3/x/folds.mm0";
+import "../../../../backend/amd64/block/folds.mm0";
 theorem sxbx_ltpZ (X N D: class): $ ws_isSet X -> ws_isSet N -> ws_isSet D -> sx_sized X -> sx_head N = sym_Z -> list_take_pad X N D = sx_Nil $;
 theorem sxbx_ltpN (X N D: class): $ ws_isSet X -> ws_isSet N -> ws_isSet D -> sx_sized X -> ~ sx_head N = sym_Z -> sx_head X = sym_Nil ->
   list_take_pad X N D = list_rep N D $;

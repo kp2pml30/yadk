@@ -55,7 +55,7 @@ Check 1 unit: `nix build .#ya-prove -o .local/prove`, then
 
 ## Writing the bridge of 1 def
 
-1. Find `g` (exported, e.g. `sxb_cT0`) and `o` (e.g. `bk_T0` in `work/R3.1.3/stagebe/R3.2.3/bk/defs.scm`)
+1. Find `g` (exported, e.g. `sxb_cT0`) and `o` (e.g. `bk_T0` in `backend/amd64/block/defs.scm`)
 2. Pick the decoders of the arguments and the result; state
    `theorem g_br (X..): $ typing of X -> DECODE (g X..) = o (DECODE X)..$`
 3. Unfold `g`: a non-recursive def unfolds by itself; a recursive one is `def f (X) = rec_app f_G X` (track C,

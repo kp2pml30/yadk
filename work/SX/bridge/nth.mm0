@@ -1,5 +1,5 @@
 import "list.mm0";
-import "../../R3.1.3/stagebe/R3.2.3/bk/sNode.mm0";
+import "../../../backend/amd64/block/sNode.mm0";
 theorem sxb_dropEq (L M J: class) (m: set): $ L = M -> (bk_drop L J m <-> bk_drop M J m) $;
 theorem sxb_nthEq (L M J Y: class): $ L = M -> (bk_nth L J Y <-> bk_nth M J Y) $;
 theorem sxb_nthNil (J Y: class): $ ~ bk_nth cz J Y $;

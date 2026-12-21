@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top judge) F) R3.1.3/top/judge:)
 		(only (model amd64 mem sem) bkM-lt bkM-nat)
-		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE))
+		(only (backend amd64 block sNode) bkA bkE))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/rules"))

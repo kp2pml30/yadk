@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top accept) F) R3.1.3/top/accept:)
 		(only (model amd64 mem sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-suc)
-		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE))
+		(only (backend amd64 block sNode) bkA bkE))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/size"))

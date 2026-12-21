@@ -1,4 +1,4 @@
-import "../../../R3.1.3/stagebe/R3.2.3/bk/bkLcong.mm0";
+import "../../../../backend/amd64/block/bkLcong.mm0";
 import "layout.mm0";
 import "../nat/lsum.mm0";
 theorem sxc_rngZ: $ sx_isNat sx_Z -> nat_range sx_Z = sx_Nil $;

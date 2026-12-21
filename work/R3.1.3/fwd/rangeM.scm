@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R3.1.3 fwd rangeT) F) R3.1.3/fwd/rangeT:)
-		(only (R3.1.3 top auto) unfold)
+		(only (backend amd64 step unfold) unfold)
 		(only (R3.1.3 stage R3.1.2 fe runKit) fer-h fer-exps)
 		(only (model yair irSem) sem-numne))
 	(export F)

@@ -5,7 +5,7 @@
 		(prefix (only (R3.1.3 top r34) F) R3.1.3/top/r34:)
 		(prefix (only (R3.1.3 top codes) F) R3.1.3/top/codes:)
 		(only (model amd64 mem sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-suc)
-		(only (R3.1.3 stagebe R3.2.3 x xsLib) xs-pw))
+		(only (backend amd64 block xsLib) xs-pw))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/witness"))

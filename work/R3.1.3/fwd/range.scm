@@ -11,9 +11,9 @@
 		(prefix (only (R3.1.3 top deepP) F) R3.1.3/top/deepP:)
 		(prefix (only (R3.1.3 top dataD) F) R3.1.3/top/dataD:)
 		(prefix (only (R3.1.3 top heap) F) R3.1.3/top/heap:)
-		(prefix (only (R3.1.3 stagebe R3.2.3 x xiLib) F) R3.1.3/stagebe/R3.2.3/x/xiLib:)
+		(prefix (only (backend amd64 block xiLib) F) backend/amd64/block/xiLib:)
 		(only (model wasm core cong) ws-cw)
-		(only (R3.1.3 stagebe R3.2.3 x xiLib) xiNat xiSuc)
+		(only (backend amd64 block xiLib) xiNat xiSuc)
 		(only (R3.1.3 fwd rangeS) rgEexs)
 		(only (R3.1.3 fwd rangeW) rgApp))
 	(export F)
@@ -27,7 +27,7 @@
 		(import-unit F R3.1.3/top/deepP:F)
 		(import-unit F R3.1.3/top/dataD:F)
 		(import-unit F R3.1.3/top/heap:F)
-		(import-unit F R3.1.3/stagebe/R3.2.3/x/xiLib:F)
+		(import-unit F backend/amd64/block/xiLib:F)
 		(theorem F rgo_reachC ((Pc Pc2 class) (c d set)) #"Pc = Pc2 -> (yReach Pc c d <-> yReach Pc2 c d)"
 			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (ws-cw '(yReach Pc c d) 'Pc))))
 		(theorem F rgo_elC ((A P P2 class)) #"P = P2 -> (A e. P <-> A e. P2)"

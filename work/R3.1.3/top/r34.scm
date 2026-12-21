@@ -3,8 +3,8 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 top e2e) F) R3.1.3/top/e2e:)
-		(only (R3.1.3 stagebe R3.2.3 x xiLib) xiNat xiSuc)
-		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkE)
+		(only (backend amd64 block xiLib) xiNat xiSuc)
+		(only (backend amd64 block sNode) bkE)
 		(only (R3.1.3 top e2e) r34p))
 	(export F)
 	(begin

@@ -5,7 +5,7 @@
 		(prefix (only (R3.1.3 fwd noLoop) F) R3.1.3/fwd/noLoop:)
 		(prefix (only (R3.1.3 top witness) F) R3.1.3/top/witness:)
 		(only (model amd64 mem sem) bkM-lt bkM-mul bkM-nat bkM-suc)
-		(only (R3.1.3 stagebe R3.2.3 x xsLib) xs-pw))
+		(only (backend amd64 block xsLib) xs-pw))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fwd/witness"))

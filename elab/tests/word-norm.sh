@@ -54,7 +54,7 @@ case $mode in
 	;;
 --page-proofs)
 	[[ -f work/R3.1.3/fwd/path.scm && -f work/R3.1.3/fwd/path.mm0 &&
-		-f work/R3.1.3/backend/sys.scm && -f work/R3.1.3/backend/sys.mm0 ]] ||
+		-f backend/amd64/layout/sys.scm && -f backend/amd64/layout/sys.mm0 ]] ||
 		fail '--page-proofs requires the R3.1.3 fwd/path and backend/sys libraries'
 	prove page
 	# 4097 must round up to 8192; forcing the same generator to prove a result of

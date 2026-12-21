@@ -1,4 +1,4 @@
-import "../../../R3.1.3/stagebe/R3.2.3/x/xiLib.mm0";
+import "../../../../backend/amd64/block/xiLib.mm0";
 --| Terminators have no edge
 theorem sxbn_jmpS (X A: class) (x k: set): $ ir_isSet X -> ir_isSet A -> x = ir_jmp X A -> ~ iterEdge x k bk_sx $;
 theorem sxbn_jmpT (X A: class) (x k: set): $ ir_isSet X -> ir_isSet A -> x = ir_jmp X A -> ~ iterEdge x k bk_tx $;

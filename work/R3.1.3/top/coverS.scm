@@ -5,7 +5,7 @@
 		(prefix (only (R3.1.3 top coverD) F) R3.1.3/top/coverD:)
 		(only (logic zf logic) foldl)
 		(only (model wasm core cong) ws-cc)
-		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE))
+		(only (backend amd64 block sNode) bkA bkE))
 	(export F r34c-e1 r34c-e2 r34c-ltrw r34c-ex r34c-app r34c-l0 r34c-succ r34c-wby r34c-ltrwS r34c-at r34c-ixn r34c-sn r34c-c2n r34c-c3n r34c-s2n r34c-ile r34c-kle r34c-fle r34c-cst r34c-cstLe r34c-sums r34c-tot r34c-up r34c-g r34c-ilt r34c-rw r34c-cTot r34c-ileg r34c-C1 r34c-C2 r34c-C3 r34c-CK r34c-CIR)
 	(begin
 		(define F (unit "R3.1.3/top/coverS"))

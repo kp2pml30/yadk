@@ -4,7 +4,7 @@
 # Usage: ya-elab -I work -I . work/SX/cmd/yair.scm IN.yair OUT
 # Exit 0 written; 1 IN refused (the reason on stderr); 2 bad usage
 #
-# Accepted: what R3.1.3's backend takes ("YAIR 0", p4c_src in R3.1.3/bk/defs.mm0), nothing else. A module is
+# Accepted: what R3.1.3's backend takes ("YAIR 0", p4c_src in backend/amd64/step/defs.mm0), nothing else. A module is
 #   (dialect int)                       the int_* ops below; no other dialect
 #   (memory NAME 64 (size N) [(init O ...)])
 #                                       at most 1 (R3: every heap has handle fe_hM = cz); N octets, the first

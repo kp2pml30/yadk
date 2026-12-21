@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (R3.1.3 stagebe R3.2.3 x xiLib) xiSuc)
+		(only (backend amd64 block xiLib) xiSuc)
 		(prefix (only (SX bridge cc node) F) SX/bridge/cc/node:)
 		(prefix (only (SX bridge bridge) F) SX/bridge/bridge:))
 	(export F sxbs-slots)

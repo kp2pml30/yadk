@@ -2,12 +2,12 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R3.1.3 top decls) F) R3.1.3/top/decls:)
-		(prefix (only (R3.1.3 bk main) F) R3.1.3/bk/main:))
+		(prefix (only (backend amd64 step main) F) backend/amd64/step/main:))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/accept"))
 		(import-unit F R3.1.3/top/decls:F)
-		(import-unit F R3.1.3/bk/main:F)
+		(import-unit F backend/amd64/step/main:F)
 		(theorem F r34_okImage ((L D class)) #"p4c_ok L D -> p4c_compile L D = bk_okv (p4c_image L D)"
 			'(Lsyl (bi2i p4c_okIff) (iand Lid (La1i mEqId))))
 		# Acceptance of an invocation: the source fragment and the extent bound are all the compiler checks, the reservation

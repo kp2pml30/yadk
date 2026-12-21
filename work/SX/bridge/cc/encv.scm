@@ -8,12 +8,12 @@
 		(only (SX bridge nat lsum) k-lst-all)
 		(only (SX bridge nat arith) pr-E pr-I)
 		(only (SX bridge nat irl) KI)
-		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-tab bkLc-lemma bkLc-cong)
+		(only (backend amd64 block bkLcong) bkLc-tab bkLc-lemma bkLc-cong)
 		(prefix (only (SX bridge cc enc) F) SX/bridge/cc/enc:)
 		(prefix (only (SX bridge cc cv) F) SX/bridge/cc/cv:)
 		(prefix (only (SX bridge cc hyp) F) SX/bridge/cc/hyp:)
 		(prefix (only (SX bridge cc jcode) F) SX/bridge/cc/jcode:)
-		(prefix (only (R3.1.3 bk bkLcong) F) R3.1.3/bk/bkLcong:))
+		(prefix (only (backend amd64 step bkLcong) F) backend/amd64/step/bkLcong:))
 	(export F str bsz-s pf pt L0 D0)
 	(begin
 		(define F (unit "SX/bridge/cc/encv"))
@@ -21,7 +21,7 @@
 		(import-unit F SX/bridge/cc/cv:F)
 		(import-unit F SX/bridge/cc/hyp:F)
 		(import-unit F SX/bridge/cc/jcode:F)
-		(import-unit F R3.1.3/bk/bkLcong:F)
+		(import-unit F backend/amd64/step/bkLcong:F)
 		(define (c . xs) (λ (env) (apply sxn-case (append (cons env xs) (list '() #t)))))
 		(generate F
 			(λ (env m)

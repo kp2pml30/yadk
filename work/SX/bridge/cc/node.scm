@@ -4,11 +4,11 @@
 		(core file)
 		(core mm1)
 		(only (model yair irData) ir_numSet ir_numNe)
-		(prefix (only (R3.1.3 stagebe R3.2.3 x xiLib) F) R3.1.3/stagebe/R3.2.3/x/xiLib:))
+		(prefix (only (backend amd64 block xiLib) F) backend/amd64/block/xiLib:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/node"))
-		(import-unit F R3.1.3/stagebe/R3.2.3/x/xiLib:F)
+		(import-unit F backend/amd64/block/xiLib:F)
 		(define (Ll l) (if (null? (cdr l)) (car l) `(Lsyl ,(car l) ,(Ll (cdr l)))))
 		(define (L . l) (Ll l))
 		(define (rep x k) (if (= k 0) '() (cons x (rep x (- k 1)))))

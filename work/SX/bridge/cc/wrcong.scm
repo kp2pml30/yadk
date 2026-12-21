@@ -5,7 +5,7 @@
 		(core file)
 		(core mm1)
 		(SX bridge nat tac)
-		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-tab bkLc-lemma bkLc-cong)
+		(only (backend amd64 block bkLcong) bkLc-tab bkLc-lemma bkLc-cong)
 		(prefix (only (SX bridge cc wrw) F) SX/bridge/cc/wrw:))
 	(export F sxc-wr-tab)
 	(begin

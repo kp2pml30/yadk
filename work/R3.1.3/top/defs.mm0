@@ -1,5 +1,5 @@
 import "../fe/defs.mm0";
-import "../stagebe/R3.2.3/bk/defs.mm0";
+import "../../../backend/amd64/block/defs.mm0";
 --| Successor slots of code `C`; a successor that does not apply repeats the rest
 def r34_s1 (C: class): class = $ fe_set (fe_rest C) $;
 def r34_s2 (C: class): class = $ ws_if (fe_op C = ws_tBlock \/ fe_op C = ws_tLoop) (fe_set (ws_snd (fe_imm C))) (r34_s1 C) $;

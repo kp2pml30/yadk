@@ -7,7 +7,7 @@
 		(core mm1)
 		(SX bridge nat tac)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
-		(prefix (only (R3.1.3 top auto) F) R3.1.3/top/auto:)
+		(prefix (only (backend amd64 step unfold) F) backend/amd64/step/unfold:)
 		(prefix (only (SX bridge cc hyp) F) SX/bridge/cc/hyp:)
 		(prefix (only (SX cc full bk cv) F) SX/cc/full/bk/cv:)
 		(prefix (only (SX bridge bytes) F) SX/bridge/bytes:)
@@ -16,7 +16,7 @@
 	(begin
 		(define F (unit "SX/bridge/cc/image"))
 		(import-unit F SX/bridge/cc/hyp:F)
-		(import-unit F R3.1.3/top/auto:F)
+		(import-unit F backend/amd64/step/unfold:F)
 		(import-unit F SX/cc/full/bk/cv:F)
 		(import-unit F SX/bridge/bytes:F)
 		(import-unit F SX/bridge/cc/hsum:F)

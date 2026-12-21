@@ -1,0 +1,5 @@
+import "../../block/folds.mm0";
+--| Entries `0 .. N - 1` of `E` are 10-octet slots; of `V` words, and their 8 octets
+def r34w_slotsOk (E N: class) (.y: set): wff = $ A. y (word_below N y -> bytes_seq (x_at E y) bk_ten) $;
+def r34w_cellsW (V N: class) (.y: set): wff = $ A. y (word_below N y -> x_word (x_at V y)) $;
+def r34w_cellsOk (V N: class) (.y: set): wff = $ A. y (word_below N y -> bytes_seq (wr_le64 (x_at V y)) u8) $;

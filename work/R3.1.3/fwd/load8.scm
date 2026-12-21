@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 fwd heap8) F) heap8:)
 		(only (model amd64 mem sem) bkM-lt bkM-nat bkM-suc)
 		(only (model yair irData) ir_numSet)
-		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sUp))
+		(only (backend amd64 block dcell) sApp sElim sExps sH sUp))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fwd/load8"))

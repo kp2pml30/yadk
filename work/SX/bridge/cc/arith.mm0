@@ -1,5 +1,5 @@
 import "rip.mm0";
-import "../../../R3.1.3/stagebe/R3.2.3/bk/bkLcong.mm0";
+import "../../../../backend/amd64/block/bkLcong.mm0";
 import "layout.mm0";
 import "data.mm0";
 import "../nat/arith.mm0";

@@ -8,7 +8,7 @@
 		(prefix (only (R3.1.3 fg term) F) R3.1.3/fg/term:)
 		(prefix (only (R3.1.3 top r34) F) R3.1.3/top/r34:)
 		(only (R3.1.3 top coverS) r34c-app)
-		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkE)
+		(only (backend amd64 block sNode) bkE)
 		(only (R3.1.3 top e2e) r34p))
 	(export F)
 	(begin

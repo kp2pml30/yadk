@@ -16,7 +16,7 @@
 		(prefix (only (SX bridge cc srcs) F) SX/bridge/cc/srcs:)
 		(prefix (only (SX bridge cc stn) F) SX/bridge/cc/stn:)
 		(prefix (only (SX cc full bk cv) F) SX/cc/full/bk/cv:)
-		(prefix (only (R3.1.3 bk main) F) R3.1.3/bk/main:))
+		(prefix (only (backend amd64 step main) F) backend/amd64/step/main:))
 	(export F)
 	(begin
 		(define F (unit "SX/cmd/bke2e"))
@@ -26,7 +26,7 @@
 		(import-unit F SX/bridge/cc/srcs:F)
 		(import-unit F SX/bridge/cc/stn:F)
 		(import-unit F SX/cc/full/bk/cv:F)
-		(import-unit F R3.1.3/bk/main:F)
+		(import-unit F backend/amd64/step/main:F)
 		(define (proj k n) (if (= n 1) 'Lid (apply an (if (= k (- n 1)) '(r) (append (map (λ (_) 'l) (iota 0 1 (- n 1 k))) (if (= k 0) '() '(r)))))))
 		(define (curried n f) (fold (λ (p _) `(exp ,p)) (f (λ (k) (proj k n))) (iota 1 1 n)))
 		(define Lo "(sxb_gl (sxb_blkG sxb_codeG) Li)")
