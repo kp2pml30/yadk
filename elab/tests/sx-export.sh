@@ -14,7 +14,8 @@ cd "$(dirname "$0")/../.."
 dups=$(cat bootstrap/sx/enc/*.mm0 bootstrap/sx/rec/*.mm0 bootstrap/sx/export/*.mm0 bootstrap/sx/pilot/*.mm0 bootstrap/sx-compiler/rec/*.mm0 bootstrap/sx-compiler/export/*.mm0 bootstrap/sx-compiler/export/*/*.mm0 |
 	grep -oE '^(def|theorem|term|axiom) [A-Za-z0-9_]+' | awk '{print $2}' | sort | uniq -d)
 if [ -n "$dups" ]; then echo "sx-export: declared twice: $dups" >&2; exit 1; fi
-# the compiler's export meets the old compiler (e2e, its parts and their import closure) in the top theorem
+# the compiler's export meets the old compiler (e2e, its parts and their import closure) in the top theorem; the
+# closure stops at bootstrap/, which the proof of backend/amd64-bootstrap imports
 names() {
 	xargs cat | grep -oE '^((pub|local|abstract|pure|strict|provable|free) )*(def|theorem|term|axiom|sort) [A-Za-z0-9_.]+' |
 		awk '{print $NF}' | sort -u
@@ -25,7 +26,7 @@ old=()
 while ((${#todo[@]})); do
 	f=$(realpath -m "${todo[0]}")
 	todo=("${todo[@]:1}")
-	[[ -z ${seen[$f]:-} && -f $f ]] || continue
+	[[ -z ${seen[$f]:-} && -f $f && $f != "$PWD"/bootstrap/* ]] || continue
 	seen[$f]=1
 	old+=("$f")
 	while read -r i; do todo+=("$(dirname "$f")/$i"); done < <(sed -n 's/^import "\(.*\)";.*/\1/p' "$f")
