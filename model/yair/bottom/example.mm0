@@ -1,0 +1,6 @@
+import "machine.mm0";
+--| 1 block: the word `c` of 64 bits, then exit with it
+def ex_exit (c: set): class = $ bytes_one (pr mz (yb_let mz (yb_const u40 c) (linux_amd64_exit mz))) $;
+--| Its traces are that of a run that has not ended yet and that of 1 that has, so no run is undefined
+theorem ex_exitTraces (c h: set): $ yb_bits u40 c ->
+  (h ec. yb_traces (ex_exit c) <-> h = mz \/ h = pr (linux_amd64_exitEvent c) mz) $;
