@@ -117,13 +117,13 @@
 								,(rt-nat 6 (lo-new 6 6 '(Cons 6 (Cons 6 Nil)) (lo-store 5 16 6 '(bJump 2 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 6 Nil)))))))))))))))))))
 			(define-fn (rt-done) BTerm
 				(lo-load 5 4 0 (lo-is 5 7 (lo-load 5 4 8 '(bJump 4 (Cons 1 (Cons 2 (Cons 3 (Cons 5 Nil)))))) (rt-exit 1))))
+			# no room check: the octet goes to the 1 word at 1, below the 16 spare ones even after the last block
 			(define-fn (rt-write) BTerm
-				(lo-check
-					(lo-load 5 4 0
-						(lo-is 5 5 (rt-exit 0)
-							(lo-load 5 4 8 (lo-load 6 4 16
-								'(bLet 7 (bConst 64 0) (bLet 8 (bConst 64 1)
-									(bJump 5 (Cons 1 (Cons 2 (Cons 3 (Cons 6 (Cons 5 (Cons 7 (Cons 8 Nil))))))))))))))))
+				(lo-load 5 4 0
+					(lo-is 5 5 (rt-exit 0)
+						(lo-load 5 4 8 (lo-load 6 4 16
+							'(bLet 7 (bConst 64 0) (bLet 8 (bConst 64 1)
+								(bJump 5 (Cons 1 (Cons 2 (Cons 3 (Cons 6 (Cons 5 (Cons 7 (Cons 8 Nil)))))))))))))))
 			# the octet is 6 + 7 * the Nat 5, mod 256; 4 the octets after it
 			(define-fn (rt-octet) BTerm
 				(let ((next '(bLet 7 (bAdd 64 7 7) (bJump 5 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 9 (Cons 6 (Cons 7 Nil)))))))))))
@@ -133,18 +133,20 @@
 								,(lo-is 8 1 '(bJump 4 (Cons 1 (Cons 2 (Cons 3 (Cons 4 Nil))))) '(bJump 7 Nil))))))
 							(lo-load 9 5 8 (lo-is 8 3 next `(bLet 6 (bAdd 64 6 7) ,next)))))))
 			(define-fn (rt-block (n Nat) (t BTerm) (r (List BBlock))) (List BBlock) `(Cons (bBlock ,(lo-sig n) ,t) ,r))
-			# with an arena of 2^k octets; 'None if that is too small for the constants and 1 block
+			# with an arena of 2^k octets; 'None if that is too small for the constants and 1 block, or k is 47 or more
 			(define-fn (lo-prog (p RbProg) (k Nat)) (Option (List BBlock))
 				(match p
 					(('rbProg ts bs)
 						(let* ((n (nat-pow2 k)) (c (lo-8 (nat-add 256 (list-len ts))))
 								(r (lo-8 (nat-add 16 (nat-add (trees-room ts) (lo-rooms bs))))))
-							(if (nat-lt (nat-add c r) n)
-								`(Some
-									,(rt-block 0 (rt-start n c r)
-										(rt-block 4 (rt-nats ts)
-											(rt-block 5 (rt-read)
-												(rt-block 4 (rt-done)
-													(rt-block 4 (rt-write)
-														(rt-block 7 (rt-octet) (rt-block 0 (rt-exit 2) (rt-block 0 (rt-exit 3) (lo-blocks bs))))))))))
+							(if (nat-lt k 47)
+								(if (nat-lt (nat-add c r) n)
+									`(Some
+										,(rt-block 0 (rt-start n c r)
+											(rt-block 4 (rt-nats ts)
+												(rt-block 5 (rt-read)
+													(rt-block 4 (rt-done)
+														(rt-block 4 (rt-write)
+															(rt-block 7 (rt-octet) (rt-block 0 (rt-exit 2) (rt-block 0 (rt-exit 3) (lo-blocks bs))))))))))
+									'None)
 								'None))))))))

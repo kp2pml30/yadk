@@ -79,6 +79,9 @@ cmp "$s/stage1" "$s/stage2"
 ends 1 "$s/stage1" </dev/null
 head -c -1 "$s/self.in" >"$s/cut.in"
 ends 1 "$s/stage1" <"$s/cut.in"
+# an arena of 2^47 octets
+{ cat "$s/cut.in"; printf '\57'; } >"$s/huge.in"
+ends 1 "$s/stage1" <"$s/huge.in"
 # a control: another program gives another ELF
 { head -c -1 "$s/self.in"; printf '\37'; } | "$s/stage1" >"$s/other"
 if cmp -s "$s/stage1" "$s/other"; then fail "another arena, the same ELF"; fi
