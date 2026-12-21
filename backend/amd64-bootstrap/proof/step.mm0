@@ -1,0 +1,23 @@
+import "cpu.mm0";
+import "elf.mm0";
+--| An ELF step at MOV rax, [rbx + disp8], ADD rax, [rbx + disp8] or MOV [rbx + disp8], rax is that instruction, silent,
+--| and leaves the code as it is
+theorem abp_elfLd (N: class) (p r k u: set) {q r2 k2 a x d: set}:
+  $ (a64_at (elf_image k N) p mz x_rexW /\ a64_at (elf_image k N) p u1 cpu_x8B) /\ a64_at (elf_image k N) p u2 (Tb1 (Tb1 u10)) ->
+    pr (elf_state p r k) u e. elf_step N -> E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (
+      E. a E. x E. d ((cpu_sx (x_codeAt (elf_image k N) p (pAdd u2 u1)) u80 d /\
+        (a = a64_wrap (pAdd (x_reg r cpu_rbx) d) /\ q = pAdd p (pAdd (pAdd u2 u1) u1))) /\
+        (mem_raw_loadRel k a u8 x /\ (x_movEffect r r2 x_rax x /\ k2 = k))) /\ elf_image k2 N = elf_image k N)) $;
+theorem abp_elfAdd (N: class) (p r k u: set) {q r2 k2 a x d: set}:
+  $ (a64_at (elf_image k N) p mz x_rexW /\ a64_at (elf_image k N) p u1 cpu_x03) /\ a64_at (elf_image k N) p u2 (Tb1 (Tb1 u10)) ->
+    pr (elf_state p r k) u e. elf_step N -> E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (
+      E. a E. x E. d ((cpu_sx (x_codeAt (elf_image k N) p (pAdd u2 u1)) u80 d /\
+        (a = a64_wrap (pAdd (x_reg r cpu_rbx) d) /\ q = pAdd p (pAdd (pAdd u2 u1) u1))) /\
+        (mem_raw_loadRel k a u8 x /\ (a64_arith r r2 x_rax (a64_wrap (pAdd (x_reg r x_rax) x)) /\ k2 = k))) /\
+      elf_image k2 N = elf_image k N)) $;
+theorem abp_elfSt (N: class) (p r k u: set) {q r2 k2 a x d: set}:
+  $ (a64_at (elf_image k N) p mz x_rexW /\ a64_at (elf_image k N) p u1 cpu_x89) /\ a64_at (elf_image k N) p u2 (Tb1 (Tb1 u10)) ->
+    pr (elf_state p r k) u e. elf_step N -> E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (
+      E. a E. x E. d ((cpu_sx (x_codeAt (elf_image k N) p (pAdd u2 u1)) u80 d /\
+        (a = a64_wrap (pAdd (x_reg r cpu_rbx) d) /\ q = pAdd p (pAdd (pAdd u2 u1) u1))) /\
+        (mem_raw_storeRel k a u8 (x_reg r x_rax) k2 /\ r2 = r)) /\ elf_image k2 N = elf_image k N)) $;
