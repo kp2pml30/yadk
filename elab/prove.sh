@@ -12,12 +12,12 @@ fi
 if [[ ${1-} == sx ]]; then
 	shift
 	export runtime libraries
-	exec bash "$runtime/sx-cmd/sx.sh" "$@"
+	exec bash "$runtime/../cmd/driver/sx.sh" "$@"
 fi
 if [[ ${1-} == sx-prem ]]; then
 	shift
 	export runtime libraries
-	exec bash "$runtime/sx-cmd/prem.sh" "$@"
+	exec bash "$runtime/../cmd/driver/prem.sh" "$@"
 fi
 (($# >= 2)) || usage
 out_format=

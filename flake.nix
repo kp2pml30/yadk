@@ -136,7 +136,7 @@
                       ./elab/mm0
                       ./elab/out
                       ./elab/fix
-                      ./elab/sx-cmd
+                      ./cmd/driver
                       ./elab/mm0-join.scm
                       ./elab/mm0-prune.scm
                       ./elab/mmu-mmb.scm

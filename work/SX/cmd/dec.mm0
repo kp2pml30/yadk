@@ -1,4 +1,0 @@
-import "../../../bootstrap/sx-compiler/bridge/wasm.mm0";
---| The congruences of `seq_cons` in both arguments and of `ms`, for the evaluator's proofs of `sxb_mod M = sxp_mod`
-theorem sxd_seqConsEq (A B C D: class): $ A = B -> C = D -> seq_cons A C = seq_cons B D $;
-theorem sxd_msEq (A B: class): $ A = B -> ms A = ms B $;

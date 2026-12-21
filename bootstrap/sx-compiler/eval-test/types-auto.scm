@@ -1,5 +1,5 @@
 # A timing regression: the YAIR backend input's typings at the hello example, with every typing intro of
-# the environment in its order, as sx-cmd's auto-options picks them, most fitting no goal
+# the environment in its order, as cmd/driver/chunk's auto-options picks them, most fitting no goal
 (define-library (bootstrap sx-compiler eval-test types-auto)
 	(import (owl toplevel)
 		(core file)

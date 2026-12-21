@@ -233,7 +233,7 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 	#list(style: "-")
 		#item
 			#strong{SX7.1} #code{ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--control out|result|differ|input]
-			[--unit PATH]} (#code{elab/sx-cmd/sx.sh}): a certifying run of an SX function
+			[--unit PATH]} (#code{cmd/driver/sx.sh}): a certifying run of an SX function
 		#item
 			#strong{SX7.2} #code{RUNNER} is a library of a root (#code{elab/roots}) whose #code{cmd} is
 			#code{(sx-command (unit LIB ...) (prefix . P) (program . PROGRAM) (fn . F) (code . CLOSURE) (mode M) (options
@@ -267,7 +267,7 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 			output is not the theorem's; #code{input}, the theorem is about another input. Gate: #code{cmd/check.sh}
 		#item: #strong{SX7.9} #code{--unit PATH} writes the claim and its proof as the unit #code{PATH}, for other units to import
 		#item
-			#strong{SX7.10} #code{ya-prove sx-prem MODULE B K [ARG...]} (#code{elab/sx-cmd/prem.sh}) proves the premises
+			#strong{SX7.10} #code{ya-prove sx-prem MODULE B K [ARG...]} (#code{cmd/driver/prem.sh}) proves the premises
 			of #code{sxc_e2e} but its extent bound for a literal module, #code{theorem sxp_premises}; with
 			#code{--decoders}, the decoders of the inputs instead
 
