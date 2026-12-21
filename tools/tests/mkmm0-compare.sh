@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# tools/mkmm0.scm against work/R2.3/mkmm0.py: same output bytes, stderr and exit status on every
-# tracked .mm1 of the roots and on the corner cases below, then work/R2.3/test_mkmm0.py on the port
+# tools/mkmm0.scm against tools/tests/mkmm0.py: same output bytes, stderr and exit status on every
+# tracked .mm1 of the roots and on the corner cases below, then tools/tests/test_mkmm0.py on the port
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -17,7 +17,7 @@ export scratch
 compare() {
 	local n=$1 input=$2 dir="$scratch/cases/$1"
 	mkdir -p "$dir/python" "$dir/lisp"
-	python3 work/R2.3/mkmm0.py "$input" "$dir/python/out" 2>"$dir/python/err" || echo $? >"$dir/python/status"
+	python3 tools/tests/mkmm0.py "$input" "$dir/python/out" 2>"$dir/python/err" || echo $? >"$dir/python/status"
 	ya-lisp tools/mkmm0.scm "$input" "$dir/lisp/out" 2>"$dir/lisp/err" || echo $? >"$dir/lisp/status"
 	# Python reports bad UTF-8 with a traceback; the port with 1 line
 	if grep -q '^UnicodeDecodeError: ' "$dir/python/err"; then
