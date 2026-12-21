@@ -1,4 +1,4 @@
-# Bridges of the frontend Idx constants: `sx_s` chains over `cz` and the `R3.1.3/fe/defs` table constants
+# Bridges of the frontend Idx constants: `sx_s` chains over `cz` and the `frontend/wasm/instr/defs` table constants
 (define-library (SX bridge cc fe)
 	(import (owl toplevel)
 		(core file)
@@ -6,13 +6,13 @@
 		(only (SX bridge cc yair) sxc-idx)
 		(prefix (only (SX bridge cc ty) F) SX/bridge/cc/ty:)
 		(prefix (only (SX cc full fe tmpl) F) SX/cc/full/fe/tmpl:)
-		(prefix (only (R3.1.3 fe defs) F) R3.1.3/fe/defs:))
+		(prefix (only (frontend wasm instr defs) F) frontend/wasm/instr/defs:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/fe"))
 		(import-unit F SX/bridge/cc/ty:F)
 		(import-unit F SX/cc/full/fe/tmpl:F)
-		(import-unit F R3.1.3/fe/defs:F)
+		(import-unit F frontend/wasm/instr/defs:F)
 		(theorem F pub sxc_fe_i14 () #"sxb_idx c_fe_i14 = fe_i14" (sxc-idx 13 'sxc_ir_n13))
 		(theorem F pub sxc_fe_i15 () #"sxb_idx c_fe_i15 = fe_i15" (sxc-idx 14 'sxc_fe_i14))
 		(theorem F pub sxc_fe_i16 () #"sxb_idx c_fe_i16 = fe_i16" (sxc-idx 15 'sxc_fe_i15))

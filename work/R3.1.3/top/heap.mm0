@@ -1,5 +1,5 @@
 import "dataOk.mm0";
-import "../fe/memWorld.mm0";
+import "../../../frontend/wasm/instr/memWorld.mm0";
 import "../../../backend/amd64/step/defs.mm0";
 --| The heap of an invocation is declared well: its length, its octets and its handle `fe_hM`
 theorem r34_heapsOk (M Args B K: class): $ ws_valid M -> pNat K -> pNat (ws_len Args) -> p4c_heapsOk (r34_data M Args B K) $;

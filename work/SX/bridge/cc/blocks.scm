@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (R3.1.3 fe valid) fev-by)
+		(only (frontend wasm instr valid) fev-by)
 		(prefix (only (SX bridge cc fin) F) SX/bridge/cc/fin:)
 		(prefix (only (SX bridge cc tmpl) F) SX/bridge/cc/tmpl:)
 		(prefix (only (SX bridge cc wasmfn) F) SX/bridge/cc/wasmfn:))

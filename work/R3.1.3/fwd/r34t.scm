@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fwd rangeD) F) R3.1.3/fwd/rangeD:)
 		(prefix (only (R3.1.3 fwd term) F) R3.1.3/fwd/term:)
-		(prefix (only (R3.1.3 fg term) F) R3.1.3/fg/term:)
+		(prefix (only (frontend wasm module term) F) frontend/wasm/module/term:)
 		(prefix (only (R3.1.3 top r34) F) R3.1.3/top/r34:)
 		(only (R3.1.3 top coverS) r34c-app)
 		(only (backend amd64 block sNode) bkE)
@@ -15,7 +15,7 @@
 		(define F (unit "R3.1.3/fwd/r34t"))
 		(import-unit F R3.1.3/fwd/rangeD:F)
 		(import-unit F R3.1.3/fwd/term:F)
-		(import-unit F R3.1.3/fg/term:F)
+		(import-unit F frontend/wasm/module/term:F)
 		(import-unit F R3.1.3/top/r34:F)
 		# The image emitted for module `M`, arguments `Args`, budget `B` and table exponent `K`
 		(def F r34b_y ((M Args B K class)) class #"p4c_image (r34_blocks M) (r34_data M Args B K)")

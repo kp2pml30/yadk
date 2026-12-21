@@ -1,7 +1,7 @@
 import "dataD.mm0";
 import "dataA.mm0";
 import "heap.mm0";
-import "../stage/R3.1.2/fe/sim.mm0";
+import "../../../frontend/wasm/instr/sim.mm0";
 --| Value `x` at index `i`: `K` when `i` is in `A`, else `L`
 def r34w_sel (A K L: class) (i x: set): wff = $ (i ec. A /\ x = K) \/ (~ i ec. A /\ x = L) $;
 --| Table over the naturals with values `r34w_sel A K L`

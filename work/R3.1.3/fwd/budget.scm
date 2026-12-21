@@ -3,15 +3,15 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R3.1.3 top deep) F) R3.1.3/top/deep:)
-		(prefix (only (R3.1.3 fg layN) F) R3.1.3/fg/layN:)
+		(prefix (only (frontend wasm module layN) F) frontend/wasm/module/layN:)
 		(prefix (only (model amd64 mem model) F) model/amd64/mem/model:)
-		(only (R3.1.3 fg layN) fgl-n-exps fgl-n-p)
+		(only (frontend wasm module layN) fgl-n-exps fgl-n-p)
 		(only (model yair irTyping) irt-app))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fwd/budget"))
 		(import-unit F R3.1.3/top/deep:F)
-		(import-unit F R3.1.3/fg/layN:F)
+		(import-unit F frontend/wasm/module/layN:F)
 		(import-unit F model/amd64/mem/model:F)
 		# Control-row high water at the least validating depth
 		(def F r34b_high ((M B class)) class #"pMul (ms (r34_depth M)) B")

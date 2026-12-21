@@ -2,7 +2,7 @@ import "accept.mm0";
 import "dataW.mm0";
 import "deepP.mm0";
 import "imms.mm0";
-import "../stage/R3.1.2/fg/progCong.mm0";
+import "../../../frontend/wasm/module/progCong.mm0";
 --| One exiting YAIR run from `c0` of `bk_prog L = fe_prog M`, where the frontend simulation holds
 theorem r34e_one (M B Args L: class) (c0 bit: set) {c o k: set}:
   $ fe_simAll word_V M (fe_prog M) B Args c0 -> bk_prog L = fe_prog M ->

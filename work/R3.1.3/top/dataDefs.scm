@@ -2,14 +2,14 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R3.1.3 top defs) F) R3.1.3/top/defs:)
-		(prefix (only (R3.1.3 fg defs) F) R3.1.3/fg/defs:)
-		(prefix (only (R3.1.3 fe mem) F) R3.1.3/fe/mem:))
+		(prefix (only (frontend wasm module defs) F) frontend/wasm/module/defs:)
+		(prefix (only (frontend wasm instr mem) F) frontend/wasm/instr/mem:))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/dataDefs"))
 		(import-unit F R3.1.3/top/defs:F)
-		(import-unit F R3.1.3/fg/defs:F)
-		(import-unit F R3.1.3/fe/mem:F)
+		(import-unit F frontend/wasm/module/defs:F)
+		(import-unit F frontend/wasm/instr/mem:F)
 		# Cell `I` of a threshold table holds `K` below `T` and `L` from `T` on
 		(def F r34_sel ((T K L I X class)) wff #"(paLT I T /\ X = K) \/ (~ paLT I T /\ X = L)")
 		# `t` lists `N` cells of the threshold table

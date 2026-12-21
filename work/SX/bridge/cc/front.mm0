@@ -2,7 +2,7 @@ import "tmpl.mm0";
 import "wasmfn.mm0";
 import "../nat/arith.mm0";
 import "../../cc/full/fe/front.mm0";
-import "../../../R3.1.3/fe/mem.mm0";
+import "../../../../frontend/wasm/instr/mem.mm0";
 theorem sxc_fe_tConstG (K A1 A2 Y1 Y2: class): $ sx_isNat A1 -> sx_isc_Code A2 -> ws_isSet (sxb_ap K A2) -> natv A1 = Y1 -> sxb_ap K A2 = Y2 -> sxb_tm (sxb_cvG K) (c_fe_tConst A1 A2) = fe_tConst Y1 Y2 $;
 theorem sxc_fe_tGetG (K A1 A2 Y1 Y2: class): $ sx_isNat A1 -> sx_isc_Code A2 -> ws_isSet (sxb_ap K A2) -> natv A1 = Y1 -> sxb_ap K A2 = Y2 -> sxb_tm (sxb_cvG K) (c_fe_tGet A1 A2) = fe_tGet Y1 Y2 $;
 theorem sxc_fe_tSetG (K A1 A2 Y1 Y2: class): $ sx_isNat A1 -> sx_isc_Code A2 -> ws_isSet (sxb_ap K A2) -> natv A1 = Y1 -> sxb_ap K A2 = Y2 -> sxb_tm (sxb_cvG K) (c_fe_tSet A1 A2) = fe_tSet Y1 Y2 $;

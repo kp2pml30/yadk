@@ -1,6 +1,6 @@
 import "rangeD.mm0";
 import "term.mm0";
-import "../fg/term.mm0";
+import "../../../frontend/wasm/module/term.mm0";
 import "../top/r34.mm0";
 --| The image emitted for module `M`, arguments `Args`, budget `B` and table exponent `K`
 def r34b_y (M Args B K: class): class = $ p4c_image (r34_blocks M) (r34_data M Args B K) $;

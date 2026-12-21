@@ -5,8 +5,8 @@
 		(prefix (only (R3.1.3 top dataD) F) R3.1.3/top/dataD:)
 		(prefix (only (R3.1.3 top dataA) F) R3.1.3/top/dataA:)
 		(prefix (only (R3.1.3 top heap) F) R3.1.3/top/heap:)
-		(prefix (only (R3.1.3 stage R3.1.2 fe sim) F) R3.1.3/stage/R3.1.2/fe/sim:)
-		(only (R3.1.3 fe mem) fem-app)
+		(prefix (only (frontend wasm instr sim) F) frontend/wasm/instr/sim:)
+		(only (frontend wasm instr mem) fem-app)
 		(only (logic zf logic) foldl)
 		(only (model wasm core cong) ws-unfold)
 		(only (model yair sumDen) nth))
@@ -16,7 +16,7 @@
 		(import-unit F R3.1.3/top/dataD:F)
 		(import-unit F R3.1.3/top/dataA:F)
 		(import-unit F R3.1.3/top/heap:F)
-		(import-unit F R3.1.3/stage/R3.1.2/fe/sim:F)
+		(import-unit F frontend/wasm/instr/sim:F)
 		# Value `x` at index `i`: `K` when `i` is in `A`, else `L`
 		(def F r34w_sel ((A K L class) (i x set)) wff #"(i ec. A /\ x = K) \/ (~ i ec. A /\ x = L)")
 		# Table over the naturals with values `r34w_sel A K L`

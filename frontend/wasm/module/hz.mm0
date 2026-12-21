@@ -1,0 +1,5 @@
+import "../instr/memFacts.mm0";
+--| The page count of a valid module is a number
+theorem fg_pagesNat (M: class): $ ws_valid M -> pNat (ws_pages M) $;
+--| The heap size literal of a valid module is its memory size
+theorem fg_hzMem (M: class): $ ws_valid M -> fe_hz M = ws_memSize M $;

@@ -3,7 +3,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 top step) F) R3.1.3/top/step:)
-		(only (R3.1.3 fe valid) fev-by)
+		(only (frontend wasm instr valid) fev-by)
 		(only (model yair irData) ir_numNe)
 		(prefix (only (R3.1.3 top step) bkSc-tab) step:)
 		(only (backend amd64 block bkScong) bkSc-lemma)

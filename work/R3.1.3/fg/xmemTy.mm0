@@ -1,4 +1,0 @@
-import "xmemTyRows.mm0";
-import "../stage/R3.1.2/fg/xreB.mm0";
-theorem fgxm_valid: $ ws_valid fgxm_mod $;
-theorem fgxm_deep: $ fg_deep fgxm_mod (ms mz) $;

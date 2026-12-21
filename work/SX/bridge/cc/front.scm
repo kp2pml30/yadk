@@ -9,7 +9,7 @@
 		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:)
 		(prefix (only (SX bridge cc wasmfn) F) SX/bridge/cc/wasmfn:)
 		(prefix (only (SX cc full fe front) F) SX/cc/full/fe/front:)
-		(prefix (only (R3.1.3 fe mem) F) R3.1.3/fe/mem:))
+		(prefix (only (frontend wasm instr mem) F) frontend/wasm/instr/mem:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/front"))
@@ -17,7 +17,7 @@
 		(import-unit F SX/bridge/cc/wasmfn:F)
 		(import-unit F SX/bridge/nat/arith:F)
 		(import-unit F SX/cc/full/fe/front:F)
-		(import-unit F R3.1.3/fe/mem:F)
+		(import-unit F frontend/wasm/instr/mem:F)
 		(define (sym h) `(Lsyl Teqcom ,h))
 		(define refl '(La1i mEqId))
 		(define (Ll l) (if (null? (cdr l)) (car l) `(Lsyl ,(car l) ,(Ll (cdr l)))))

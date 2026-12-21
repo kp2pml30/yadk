@@ -1,0 +1,4 @@
+import "xmemTyRows.mm0";
+import "xreB.mm0";
+theorem fgxm_valid: $ ws_valid fgxm_mod $;
+theorem fgxm_deep: $ fg_deep fgxm_mod (ms mz) $;

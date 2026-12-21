@@ -3,14 +3,14 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 top count) F) R3.1.3/top/count:)
-		(prefix (only (R3.1.3 fg xmem2) F) R3.1.3/fg/xmem2:)
+		(prefix (only (frontend wasm module xmem2) F) frontend/wasm/module/xmem2:)
 		(only (model amd64 mem sem) bkM-add bkM-nat)
-		(only (R3.1.3 fe xcompile) fex-inj fex-or fex-negX))
+		(only (frontend wasm instr xcompile) fex-inj fex-or fex-negX))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/codes"))
 		(import-unit F R3.1.3/top/count:F)
-		(import-unit F R3.1.3/fg/xmem2:F)
+		(import-unit F frontend/wasm/module/xmem2:F)
 		# The code lists reachable in `fg2_mod`
 		(def F local tw_code ((A class)) wff
 			#"A = fe_cInvoke \/ A = mz \/ A = fe_cRet \/ A = fgxm_addr \/ A = fgxm_call \/ A = fgxm_load \/ A = fgxm_check \/ A = fg2_body \/ A = fg2_val \/ A = fg2_store \/ A = fg2_ret")

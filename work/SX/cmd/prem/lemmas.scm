@@ -5,7 +5,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 top r34) F) R3.1.3/top/r34:)
-		(prefix (only (R3.1.3 stage R3.1.2 fg xreC) F) xreC:))
+		(prefix (only (frontend wasm module xreC) F) xreC:))
 	(export F)
 	(begin
 		(define F (unit "SX/cmd/prem/lemmas"))

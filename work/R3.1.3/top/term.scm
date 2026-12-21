@@ -6,11 +6,11 @@
 		(prefix (only (R3.1.3 top cover) F) R3.1.3/top/cover:)
 		(prefix (only (backend amd64 block sSrc) F) backend/amd64/block/sSrc:)
 		(prefix (only (backend amd64 block dcell) F) backend/amd64/block/dcell:)
-		(prefix (only (R3.1.3 fe valid) F) R3.1.3/fe/valid:)
-		(prefix (only (R3.1.3 stage R3.1.2 fg ty) F) R3.1.3/stage/R3.1.2/fg/ty:)
+		(prefix (only (frontend wasm instr valid) F) frontend/wasm/instr/valid:)
+		(prefix (only (frontend wasm module ty) F) frontend/wasm/module/ty:)
 		(prefix (only (logic word order order) F) logic/word/order/order:)
 		(only (logic zf logic) foldl)
-		(only (R3.1.3 fe valid) fev-by))
+		(only (frontend wasm instr valid) fev-by))
 	(export F r34h-ms r34h-nat r34h-sucs r34h-addR r34h-addL r34h-leS r34h-h r34h-st r34h-lift r34h-cat r34h-exps r34h-app)
 	(begin
 		(define F (unit "R3.1.3/top/term"))
@@ -18,8 +18,8 @@
 		(import-unit F R3.1.3/top/cover:F)
 		(import-unit F backend/amd64/block/sSrc:F)
 		(import-unit F backend/amd64/block/dcell:F)
-		(import-unit F R3.1.3/fe/valid:F)
-		(import-unit F R3.1.3/stage/R3.1.2/fg/ty:F)
+		(import-unit F frontend/wasm/instr/valid:F)
+		(import-unit F frontend/wasm/module/ty:F)
 		(import-unit F logic/word/order/order:F)
 		# Arithmetic on `word_le`
 		(theorem F r34h_natSet ((A class)) #"pNat A -> ir_isSet A"

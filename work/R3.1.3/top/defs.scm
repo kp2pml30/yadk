@@ -1,12 +1,12 @@
 (define-library (R3.1.3 top defs)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R3.1.3 fe defs) F) R3.1.3/fe/defs:)
+		(prefix (only (frontend wasm instr defs) F) frontend/wasm/instr/defs:)
 		(prefix (only (backend amd64 block defs) F) backend/amd64/block/defs:))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/defs"))
-		(import-unit F R3.1.3/fe/defs:F)
+		(import-unit F frontend/wasm/instr/defs:F)
 		(import-unit F backend/amd64/block/defs:F)
 		# The successors of code `C` (`fe_succ`): rest, body, the `br` of a `br_if`, the `br d` of a `br (d + 1)`
 		# Successor slots of code `C`; a successor that does not apply repeats the rest

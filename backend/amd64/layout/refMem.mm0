@@ -1,5 +1,5 @@
 import "frame.mm0";
-import "../../../work/R3.1.3/fe/memFacts.mm0";
+import "../../../frontend/wasm/instr/memFacts.mm0";
 --| The fixed source heap occupies [H,H+Z) inside a possibly longer native image
 def p4_fits (H Z N: class) {.t: set}: wff = $ E. t (finiteNat t /\ pAdd (pAdd H Z) t = N) $;
 def p4_matches (N H Z: class) (w: set) (M: class) {.i: set}: wff =

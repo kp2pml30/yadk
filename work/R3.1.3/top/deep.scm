@@ -3,13 +3,13 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 top deepA) F) R3.1.3/top/deepA:)
-		(prefix (only (R3.1.3 stage R3.1.2 fg arith) F) R3.1.3/stage/R3.1.2/fg/arith:)
+		(prefix (only (frontend wasm module arith) F) frontend/wasm/module/arith:)
 		(only (model wasm core cong) ws-cw))
 	(export F r34d-pn r34d-fn r34d-dp r34d-xa r34d-xb r34d-lm r34d-fnn r34d-pnn r34d-pm r34d-nlt r34d-rm r34d-va r34d-pb r34d-pD r34d-lt r34d-pe r34d-pse)
 	(begin
 		(define F (unit "R3.1.3/top/deep"))
 		(import-unit F R3.1.3/top/deepA:F)
-		(import-unit F R3.1.3/stage/R3.1.2/fg/arith:F)
+		(import-unit F frontend/wasm/module/arith:F)
 		# `Mm` is the least label depth at which `M` validates
 		(def F r34_dLeast ((M Mm class) (dummy k set)) wff
 			#"(pNat Mm /\ fg_deep M Mm) /\ A. k (finiteNat k -> fg_deep M k -> ~ paLT k Mm)")

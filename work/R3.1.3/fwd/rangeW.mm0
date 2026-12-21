@@ -1,4 +1,4 @@
-import "../stage/R3.1.2/fe/runKit.mm0";
+import "../../../frontend/wasm/instr/runKit.mm0";
 --| `s` applies a table `get` or `set` at index `i` (the body of `p4t_index`, kept free of backend imports)
 def rg_ix (s i .p .b .g .w .q .k .t .h .v: set): wff =
   $ E. p E. b E. g E. w E. q E. k E. t E. h (ir_state p b g w q s /\ yT1 p /\

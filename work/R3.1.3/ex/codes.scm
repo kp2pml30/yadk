@@ -7,7 +7,7 @@
 		(only (R3.1.3 ex defs) ex-set)
 		(only (backend amd64 step unfold) unfold)
 		(only (model amd64 mem sem) bkM-add bkM-nat)
-		(only (R3.1.3 fe xcompile) fex-inj fex-or fex-negX))
+		(only (frontend wasm instr xcompile) fex-inj fex-or fex-negX))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/ex/codes"))

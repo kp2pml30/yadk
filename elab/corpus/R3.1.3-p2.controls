@@ -97,6 +97,6 @@
 		]
 	],
 	"audit": {
-		"joined": "R3.1.3/frontend_audit.py"
+		"joined": "frontend/wasm/frontend_audit.py"
 	}
 }

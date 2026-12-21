@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (backend amd64 layout refMem) F) backend/amd64/layout/refMem:)
-		(only (R3.1.3 fe mem) fem-app)
+		(only (frontend wasm instr mem) fem-app)
 		(only (model amd64 mem sem) bkM-lt bkM-nat))
 	(export F)
 	(begin

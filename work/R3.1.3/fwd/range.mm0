@@ -1,8 +1,8 @@
 import "rangeS.mm0";
 import "walk.mm0";
 import "budget.mm0";
-import "../stage/R3.1.2/fg/progCong.mm0";
-import "../fg/bnd.mm0";
+import "../../../frontend/wasm/module/progCong.mm0";
+import "../../../frontend/wasm/module/bnd.mm0";
 import "../top/deepP.mm0";
 import "../top/dataD.mm0";
 import "../top/heap.mm0";

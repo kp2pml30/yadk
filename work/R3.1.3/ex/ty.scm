@@ -4,8 +4,8 @@
 		(core mm1)
 		(prefix (only (R3.1.3 ex defs) F) R3.1.3/ex/defs:)
 		(only (model wasm validation example) ws-xlt)
-		(only (R3.1.3 fg xmemTy) fgxm-cases)
-		(only (R3.1.3 fg xmemTyRows) fgxm-const fgxm-mem fgxm-or)
+		(only (frontend wasm module xmemTy) fgxm-cases)
+		(only (frontend wasm module xmemTyRows) fgxm-const fgxm-mem fgxm-or)
 		(only (model amd64 mem sem) bkM-lt bkM-nat))
 	(export F)
 	(begin

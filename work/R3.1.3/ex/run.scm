@@ -5,8 +5,8 @@
 		(prefix (only (R3.1.3 ex ty) F) R3.1.3/ex/ty:)
 		(only (R3.1.3 ex defs) ex-set)
 		(only (model wasm validation example) ws-xlt)
-		(only (R3.1.3 fg xmem) fgxm-entry)
-		(only (R3.1.3 fg xmemDefs) fgxm-add)
+		(only (frontend wasm module xmem) fgxm-entry)
+		(only (frontend wasm module xmemDefs) fgxm-add)
 		(only (model amd64 mem sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-suc))
 	(export F)
 	(begin

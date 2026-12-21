@@ -3,10 +3,10 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 top term) F) R3.1.3/top/term:)
-		(prefix (only (R3.1.3 fg bnd) F) R3.1.3/fg/bnd:)
+		(prefix (only (frontend wasm module bnd) F) frontend/wasm/module/bnd:)
 		(prefix (only (backend amd64 block bkScong) bkSc-tab) bkScong:)
 		(only (model wasm core cong) ws-cc)
-		(only (R3.1.3 fe valid) fev-by)
+		(only (frontend wasm instr valid) fev-by)
 		(only (model yair irData) ir_numNe)
 		(only (R3.1.3 top inv) r34t-L r34t-S r34t-jC r34t-jD r34t-jH r34t-jR r34t-jS r34t-oLB r34t-oPI r34t-r1 r34t-r2 r34t-r3 r34t-rA)
 		(only (R3.1.3 top step) r34t-cong))
@@ -14,7 +14,7 @@
 	(begin
 		(define F (unit "R3.1.3/top/main"))
 		(import-unit F R3.1.3/top/term:F)
-		(import-unit F R3.1.3/fg/bnd:F)
+		(import-unit F frontend/wasm/module/bnd:F)
 		# The stopped state satisfies the invariant
 		(theorem F r34t_doneCong ((M Xc Yc class)) #"Xc = Yc -> (r34_done M Xc <-> r34_done M Yc)"
 			(mm1-proof (r34t-cong bkScong:bkSc-tab 'r34_done 1)))

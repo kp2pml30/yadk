@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 top main) F) R3.1.3/top/main:)
 		(only (logic zf logic) foldl)
 		(only (model yair sumDen) nth)
-		(only (R3.1.3 fe valid) fev-solve)
+		(only (frontend wasm instr valid) fev-solve)
 		(only (model yair sumValid) sv-deref))
 	(export F r34d-solve r34d-auto r34d-pool r34d-by r34d-num r34d-nat r34d-range r34d-nthPf r34d-rowPf)
 	(begin

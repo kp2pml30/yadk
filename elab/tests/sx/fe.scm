@@ -12,10 +12,10 @@
 (define sources
 	(append
 		(map (λ (f) (string-append wasm f ".scm")) '("core/syntax" "control/ctrl" "run/host" "validation/validation" "data/data"))
-		'("model/yair/word.scm" "model/yair/irDefs.scm" "work/R3.1.3/fe/defs.scm" "work/R3.1.3/fe/mem.scm"
-			"work/R3.1.3/top/defs.scm" "work/R3.1.3/fg/defs.scm" "work/R3.1.3/top/dataDefs.scm")
+		'("model/yair/word.scm" "model/yair/irDefs.scm" "frontend/wasm/instr/defs.scm" "frontend/wasm/instr/mem.scm"
+			"work/R3.1.3/top/defs.scm" "frontend/wasm/module/defs.scm" "work/R3.1.3/top/dataDefs.scm")
 		(map (λ (f) (string-append wasm f ".scm")) '("test/numbers" "test/tests" "example/program"))
-		'("work/R3.1.3/fg/xmemDefs.scm" "elab/tests/sx/data/ex-defs.scm")))
+		'("frontend/wasm/module/xmemDefs.scm" "elab/tests/sx/data/ex-defs.scm")))
 
 (define (n x) (number->nat x))
 

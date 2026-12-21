@@ -31,8 +31,8 @@ SX-arm-zext fast none SX/bridge/cc/srcx1 SX/bridge/cc/srcx1.mm0
 SX-arm-const fast none SX/bridge/cc/srcx3 SX/bridge/cc/srcx3.mm0
 SX-arm-get fast none SX/bridge/cc/srcx2 SX/bridge/cc/srcx2.mm0
 SX-mids fast none SX/bridge/cc/srcs SX/bridge/cc/srcs.mm0
-R3.1.3-p2 all none R3.1.3/p2 R3.1.3/p2.mm0
-R3.1.3-p3 all none R3.1.3/p3 R3.1.3/p3.mm0
+R3.1.3-p2 all none frontend/wasm/gate-instr frontend/wasm/gate-instr.mm0
+R3.1.3-p3 all none frontend/wasm/gate-module frontend/wasm/gate-module.mm0
 R3.1.3-p4frame all none backend/amd64/gate-frame backend/amd64/gate-frame.mm0
 R3.1.3-p4isa all none backend/amd64/gate-isa backend/amd64/gate-isa.mm0
 R3.1.3-p4ref all none backend/amd64/gate-ref backend/amd64/gate-ref.mm0

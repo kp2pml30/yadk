@@ -4,10 +4,10 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top defs) F) R3.1.3/top/defs:)
 		(prefix (only (backend amd64 block dcell) F) backend/amd64/block/dcell:)
-		(prefix (only (R3.1.3 fe valid) F) R3.1.3/fe/valid:)
+		(prefix (only (frontend wasm instr valid) F) frontend/wasm/instr/valid:)
 		(only (model wasm core cong) ws-cc)
 		(only (model yair sumDen) nth)
-		(only (R3.1.3 fe valid) fev-by)
+		(only (frontend wasm instr valid) fev-by)
 		(only (model yair irSem) sem-unfold)
 		(prefix (only (backend amd64 block bkScong) bkSc-tab) bkScong:)
 		(only (backend amd64 block bkScong) bkSc-c bkSc-cong bkSc-lemma bkSc-w))
@@ -18,7 +18,7 @@
 		(define bkSc-tab bkScong:bkSc-tab)
 		(import-unit F R3.1.3/top/defs:F)
 		(import-unit F backend/amd64/block/dcell:F)
-		(import-unit F R3.1.3/fe/valid:F)
+		(import-unit F frontend/wasm/instr/valid:F)
 		# Setness: projections, successor, states, blocks
 		(theorem F r34t_fstIs ((X class) (bound x a b set)) #"x = X /\ zOp a b x -> bk_fst X = a"
 			'(!! iald z @ syl6bbr mMember @ ibid

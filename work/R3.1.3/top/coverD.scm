@@ -2,16 +2,16 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R3.1.3 top defs) F) R3.1.3/top/defs:)
-		(prefix (only (R3.1.3 stage R3.1.2 fg ty) F) R3.1.3/stage/R3.1.2/fg/ty:)
+		(prefix (only (frontend wasm module ty) F) frontend/wasm/module/ty:)
 		(prefix (only (backend amd64 block sNode) F) backend/amd64/block/sNode:)
-		(prefix (only (R3.1.3 fg bnd) F) R3.1.3/fg/bnd:))
+		(prefix (only (frontend wasm module bnd) F) frontend/wasm/module/bnd:))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/coverD"))
 		(import-unit F R3.1.3/top/defs:F)
-		(import-unit F R3.1.3/stage/R3.1.2/fg/ty:F)
+		(import-unit F frontend/wasm/module/ty:F)
 		(import-unit F backend/amd64/block/sNode:F)
-		(import-unit F R3.1.3/fg/bnd:F)
+		(import-unit F frontend/wasm/module/bnd:F)
 		# `T` is a certificate of function `Fn` over functions `F` of label depth at most `D` with a row for its body
 		(def F r34c_good ((F D Fn T class) (dummy j r set)) wff
 			#"ws_cert F (fg_lt Fn) (ws_results Fn) T /\ fg_capped D T /\ E. j E. r (bytes_at T j r /\ ws_fst r = ws_jdg (seq_cons (ws_results Fn) bytes_empty) (ws_body Fn) bytes_empty (ws_results Fn) (ws_peak Fn))")

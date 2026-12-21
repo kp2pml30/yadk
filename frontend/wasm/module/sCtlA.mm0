@@ -1,0 +1,9 @@
+import "ty.mm0";
+import "arith.mm0";
+import "run2.mm0";
+import "shape.mm0";
+import "lay.mm0";
+import "rebuild.mm0";
+import "../instr/valid.mm0";
+theorem fg_sBrIf (M B D S I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d ->
+  ws_code S = ws_cons (ws_inst ws_tBrIf I) R -> fg_ok M B D S d $;

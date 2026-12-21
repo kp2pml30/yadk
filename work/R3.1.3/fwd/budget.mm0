@@ -1,5 +1,5 @@
 import "../top/deep.mm0";
-import "../fg/layN.mm0";
+import "../../../frontend/wasm/module/layN.mm0";
 import "../../../model/amd64/mem/model.mm0";
 --| Control-row high water at the least validating depth
 def r34b_high (M B: class): class = $ pMul (ms (r34_depth M)) B $;

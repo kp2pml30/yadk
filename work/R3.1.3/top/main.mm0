@@ -1,5 +1,5 @@
 import "term.mm0";
-import "../fg/bnd.mm0";
+import "../../../frontend/wasm/module/bnd.mm0";
 theorem r34_block0 (M: class): $ bk_at (r34_blocks M) mz = r34_entry M $;
 theorem r34_list (M D: class): $ ws_valid M -> fg_deep M D ->
   bk_list (r34_blocks M) (bk_nb (r34_blocks M)) /\ paLT mz (bk_nb (r34_blocks M)) $;

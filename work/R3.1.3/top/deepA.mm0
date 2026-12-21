@@ -1,4 +1,4 @@
-import "../stage/R3.1.2/fg/ty.mm0";
+import "../../../frontend/wasm/module/ty.mm0";
 --| A certificate row of label depth at most `D` is one of every larger depth
 theorem r34d_derMono (F L R D E J: class): $ pNat D -> pNat E -> ws_le D E -> fg_der F L R D J -> fg_der F L R E J $;
 --| Validation at depth `D` gives validation at every larger depth

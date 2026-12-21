@@ -4,12 +4,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (backend amd64 layout frame) F) backend/amd64/layout/frame:)
-		(prefix (only (R3.1.3 fe memFacts) F) R3.1.3/fe/memFacts:))
+		(prefix (only (frontend wasm instr memFacts) F) frontend/wasm/instr/memFacts:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64/layout/refMem"))
 		(import-unit F backend/amd64/layout/frame:F)
-		(import-unit F R3.1.3/fe/memFacts:F)
+		(import-unit F frontend/wasm/instr/memFacts:F)
 		# The fixed source heap occupies [H,H+Z) inside a possibly longer native image
 		(def F p4_fits ((H Z N class) (dummy t set)) wff #"E. t (finiteNat t /\ pAdd (pAdd H Z) t = N)")
 		(def F p4_matches ((N H Z class) (w set) (M class) (dummy i set)) wff

@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (R3.1.3 fe valid) fev-by)
+		(only (frontend wasm instr valid) fev-by)
 		(prefix (only (SX top from) F) SX/top/from:)
 		(prefix (only (SX top len) F) SX/top/len:))
 	(export F)

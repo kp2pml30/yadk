@@ -1,0 +1,6 @@
+import "topB.mm0";
+--| Reach invariant: under the headline hypotheses, the entry, or a configuration tracked for a reachable state
+def fgo_ctx (M B D Args: class) (c w: set): wff = $ fg_hyp M B D /\ fg_stk (ws_params (fe_fn M mz)) Args /\
+  fe_world word_V (fe_prog M) B w /\ fe_mentry M Args c w $;
+def fgo_inv (M B D Args: class) (c w: set) (.a .s: set): class = $ {a | fgo_ctx M B D Args c w ->
+  a = c \/ E. s (ws_reach M B (ws_boot M Args) s /\ fg_in M B D s a)} $;

@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 top dataW) F) R3.1.3/top/dataW:)
 		(prefix (only (R3.1.3 top deepP) F) R3.1.3/top/deepP:)
 		(prefix (only (R3.1.3 top imms) F) R3.1.3/top/imms:)
-		(prefix (only (R3.1.3 stage R3.1.2 fg progCong) F) R3.1.3/stage/R3.1.2/fg/progCong:))
+		(prefix (only (frontend wasm module progCong) F) frontend/wasm/module/progCong:))
 	(export F r34p)
 	(begin
 		(define F (unit "R3.1.3/top/e2e"))
@@ -14,7 +14,7 @@
 		(import-unit F R3.1.3/top/dataW:F)
 		(import-unit F R3.1.3/top/deepP:F)
 		(import-unit F R3.1.3/top/imms:F)
-		(import-unit F R3.1.3/stage/R3.1.2/fg/progCong:F)
+		(import-unit F frontend/wasm/module/progCong:F)
 		(define (r34p n i) (if (= i n) (if (= n 1) 'Lid 'anr) (list 'Lsyl (r34p (- n 1) i) 'anl)))
 		# An exiting outcome of a safe configuration is no error, and its bit is 0 or 1
 		(def F local xe_bitExit ((X class) (o set) (dummy r set)) wff #"E. r (wNum word_V c1 X r /\ yX o r)")

@@ -1,6 +1,6 @@
 import "defs.mm0";
 import "../../../backend/amd64/block/dcell.mm0";
-import "../fe/valid.mm0";
+import "../../../frontend/wasm/instr/valid.mm0";
 --| Projections of a state
 theorem r34_stB (B W I: class): $ ir_isSet B -> ir_isSet W -> ir_isSet I -> r34_B (r34_st B W I) = B $;
 theorem r34_stW (B W I: class): $ ir_isSet B -> ir_isSet W -> ir_isSet I -> r34_W (r34_st B W I) = W $;

@@ -4,7 +4,7 @@
 		(core file)
 		(prefix (only (R3.1.3 fwd rangeT) F) R3.1.3/fwd/rangeT:)
 		(only (backend amd64 step unfold) unfold)
-		(only (R3.1.3 stage R3.1.2 fe runKit) fer-h fer-exps)
+		(only (frontend wasm instr runKit) fer-h fer-exps)
 		(only (model yair irSem) sem-numne))
 	(export F)
 	(begin

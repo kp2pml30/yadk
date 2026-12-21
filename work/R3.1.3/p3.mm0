@@ -1,6 +1,0 @@
-import "fg/top.mm0";
-import "fg/bnd.mm0";
-import "fg/xre.mm0";
-import "fg/term.mm0";
-import "fg/xexit.mm0";
-import "fg/xmem2.mm0";

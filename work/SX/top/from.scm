@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (R3.1.3 fe valid) fev-by fev-code)
+		(only (frontend wasm instr valid) fev-by fev-code)
 		(prefix (only (SX top fuel) F) SX/top/fuel:)
 		(prefix (only (SX bridge ap) F) SX/bridge/ap:)
 		(prefix (only (SX top e2e) F) SX/top/e2e:))

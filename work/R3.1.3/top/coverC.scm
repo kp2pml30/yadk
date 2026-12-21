@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top coverD) F) R3.1.3/top/coverD:)
 		(only (model wasm core cong) ws-cc ws-cw)
-		(only (R3.1.3 stage R3.1.2 fg ty) fgt-ne fgt-up))
+		(only (frontend wasm module ty) fgt-ne fgt-up))
 	(export F r34c-op r34c-imm r34c-rest r34c-not r34c-not0 r34c-c5 r34c-c3)
 	(begin
 		(define F (unit "R3.1.3/top/coverC"))

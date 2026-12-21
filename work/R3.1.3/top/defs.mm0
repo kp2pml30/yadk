@@ -1,4 +1,4 @@
-import "../fe/defs.mm0";
+import "../../../frontend/wasm/instr/defs.mm0";
 import "../../../backend/amd64/block/defs.mm0";
 --| Successor slots of code `C`; a successor that does not apply repeats the rest
 def r34_s1 (C: class): class = $ fe_set (fe_rest C) $;
