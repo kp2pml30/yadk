@@ -7,9 +7,10 @@
 	(export sx-fs-ast)
 	(begin
 		(define-sx sx-fs-ast (sx-yair-sx)
-			# `pCon t PS`: constructor t with the fields PS, a spine of `pArg` and `pSkip` ending in `pNil`; `pArg y P PS`: a
-			# field, bound to y, that matches P; `pSkip PS`: a field of any value; `pOr`: alternatives binding the same
-			(define-type Pat (or 'pAny ('pCon Nat Pat) ('pArg Nat Pat Pat) ('pSkip Pat) 'pNil ('pOr Pat Pat)))
+			# `pVar y`: any value, bound to y; `pCon t PS`: constructor t with the fields PS, a spine of `pArg` and `pSkip`
+			# ending in `pNil`, the fields after it of any value; `pArg y P PS`: a field, bound to y, that matches P; `pSkip PS`:
+			# a field of any value; `pOr`: alternatives binding the same
+			(define-type Pat (or 'pAny ('pVar Nat) ('pCon Nat Pat) ('pArg Nat Pat Pat) ('pSkip Pat) 'pNil ('pOr Pat Pat)))
 			# `eVar x`; `eCall f XS`; `eEqual x y`: structural equality, a Bool; `eLet x E E`
 			# `eCon x t XS E`, `eLit x T E`: E with x a new tree, a closed tree
 			# `eMatch x P A B`: A if x matches P, else B; `eLast x P A`: A, x being known to match P

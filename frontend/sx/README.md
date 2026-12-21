@@ -15,6 +15,9 @@ composes both with the backend, `cmd/sxcc.sh` runs that. Gate: `elab/tests/sxc.s
 The functions pass no state from 1 recursive call to the next and are not mutually recursive, as the export to MM0 asks
 (SX4.14): a block is named by its path in the function, not by a counter
 
+A block has at most 64 values, and what is live at its end counts twice, there and as arguments. So a program is refused
+(`tooWide`) at about 25 variables live across a call or 27 distinct ones in a constructor
+
 ## What is to be proved
 
 Nothing here is proved yet. The statements aimed for, `~>*` being a run:

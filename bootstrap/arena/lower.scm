@@ -1,7 +1,7 @@
 # YAIR with the dialect `sx` to plain YAIR 0, for programs that end before memory does: trees go to an arena that only
 # grows. A reference is the number of a cell, which holds the tag; the fields are in the cells after it. A tree without
-# fields is its tag: cell t holds t for every tag. Closed trees are laid out before the run. Every block has 2 parameters
-# more, first the end of the arena hp, then the top of the stack sp, which grows down towards it. The backend's limits are
+# fields is its tag: cell t holds t for every tag. Closed trees are laid out before the run. Every block but `lAbort` has 2
+# parameters more, first the end of the arena hp, then the top of the stack sp, which grows down towards it. The backend's limits are
 # met here: a block of too many values is cut in 2, and so is one that goes on branching after a branch is taken
 
 (define-library (bootstrap arena lower)

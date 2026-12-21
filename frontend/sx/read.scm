@@ -51,6 +51,7 @@
 		(define (pattern p env s)
 			(case (car p)
 				((pany) (values 'pAny s))
+				((pvar) (let ((n (assq (cadr p) env))) (values (if n (list 'pVar (num (cdr n))) 'pAny) s)))
 				((pcon)
 					(lets ((t s (tag s (cadr p) (length (cddr p))))
 							(q s (let loop ((ps (cddr p)) (s s))
@@ -67,7 +68,7 @@
 					(let loop ((ps (cdr p)) (s s))
 						(if (null? (cdr ps)) (pattern (car ps) env s)
 							(lets ((q s (pattern (car ps) env s)) (r s (loop (cdr ps) s))) (values (list 'pOr q r) s)))))
-				(else (error "sx-prog: a variable is an alternative of its own" p))))
+				(else (error "sx-prog: not a pattern" p))))
 
 		# --Expressions. ENV is ((X . NUMBER) ...) and FS ((FUNCTION-PARAMETER . KEY) ...); K takes the number of the
 		# value and the state, and gives the code after it

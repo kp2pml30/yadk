@@ -6,19 +6,20 @@
 	(export sx-fs-equal fs-equal fs-equal?)
 	(begin
 		(define-sx sx-fs-equal (sx-fs-ast)
-			# fields IS as the variables B + 3 i
-			(define-fn (eq-fields (is (List Nat)) (b Nat)) Pat
-				(match is ('Nil 'pNil) (('Cons i r) `(pArg ,(nat-add b (nat-mul 3 i)) pAny ,(eq-fields r b)))))
-			# fields IS are equal, field i being 3 i + 3 and 3 i + 4, its result 3 i + 5; the last by a tail call, so a list
-			# takes no stack
-			(define-fn (eq-all (is (List Nat)) (q Nat)) Expr
+			# only the field after the fields IS, as y
+			(define-fn (eq-field (is (List Nat)) (y Nat)) Pat
+				(match is ('Nil `(pArg ,y pAny pNil)) (('Cons _ r) `(pSkip ,(eq-field r y)))))
+			# fields IS of trees 0 and 1 of tag t are equal, field i being 3 i + 3 and 3 i + 4, its result 3 i + 5; the last by
+			# a tail call, so a list takes no stack
+			(define-fn (eq-all (is (List Nat)) (t Nat) (q Nat)) Expr
 				(match is
 					('Nil '(eLit 2 (tNode 1 tNil) (eVar 2)))
 					(('Cons i r)
-						(let* ((m (nat-mul 3 i)) (z (nat-add m 5)) (call `(eCall ,q (Cons ,(nat-add m 3) (Cons ,(nat-add m 4) Nil)))))
-							(match r
-								('Nil call)
-								(('Cons _ _) `(eLet ,z ,call (eMatch ,z (pCon 1 pNil) ,(eq-all r q) (eVar ,z)))))))))
+						(let* ((is0 (nat-range i)) (m (nat-mul 3 i)) (x (nat-add m 3)) (y (nat-add m 4)) (z (nat-add m 5)) (call `(eCall ,q (Cons ,x (Cons ,y Nil)))))
+							`(eLast 0 (pCon ,t ,(eq-field is0 x)) (eLast 1 (pCon ,t ,(eq-field is0 y))
+								,(match r
+									('Nil call)
+									(('Cons _ _) `(eLet ,z ,call (eMatch ,z (pCon 1 pNil) ,(eq-all r t q) (eVar ,z)))))))))))
 			# trees 0 and 1 of the same tag, which is not below t; NS the numbers of fields from tag t on
 			(define-fn (eq-tags (ns (List Nat)) (t Nat) (q Nat)) Expr
 				(match ns
@@ -26,10 +27,7 @@
 					(('Cons n r)
 						(match n
 							('Z (eq-tags r (nat-inc t) q))
-							(_
-								(let ((is (nat-range n)))
-									`(eMatch 0 (pCon ,t ,(eq-fields is 3)) (eLast 1 (pCon ,t ,(eq-fields is 4)) ,(eq-all is q))
-										,(eq-tags r (nat-inc t) q))))))))
+							(_ `(eMatch 0 (pCon ,t pNil) ,(eq-all (nat-range n) t q) ,(eq-tags r (nat-inc t) q)))))))
 			# function q
 			(define-fn (fs-equal (ns (List Nat)) (q Nat)) Fun
 				`(fun (Cons 0 (Cons 1 Nil)) (eSame 0 1 ,(eq-tags ns 0 q) (eLit 2 (tNode 0 tNil) (eVar 2)))))

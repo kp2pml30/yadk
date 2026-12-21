@@ -20,8 +20,9 @@
 			(define-type Gen (or ('gen Named (List NBlock))))
 			# where a value goes: to the caller, or as x to the block `L` of the parameters x and YS
 			(define-type Kont (or 'kRet ('kGo Lab Nat (List Nat))))
-			# what a pattern does in order: `pTest x t`, fail unless x has tag t; `pLoad y x i`, y is field i of x
-			(define-type Step (or ('pTest Nat Nat) ('pLoad Nat Nat Nat)))
+			# what a pattern does in order: `pTest x t`, fail unless x has tag t; `pLoad y x i`, y is field i of x;
+			# `pSame y x`, y is x
+			(define-type Step (or ('pTest Nat Nat) ('pLoad Nat Nat Nat) ('pSame Nat Nat)))
 
 			(define-fn (vars-has (l (List Nat)) (x Nat)) Bool
 				(match l ('Nil 'False) (('Cons y r) (if (nat-eq x y) 'True (vars-has r x)))))
@@ -47,6 +48,7 @@
 			(define-fn (pat-binds (p Pat)) (List Nat)
 				(match p
 					((or 'pAny 'pNil) 'Nil)
+					(('pVar y) `(Cons ,y Nil))
 					(('pCon _ q) (pat-binds q))
 					(('pSkip q) (pat-binds q))
 					(('pArg y q r) `(Cons ,y ,(list-append (pat-binds q) (pat-binds r))))
@@ -71,6 +73,7 @@
 			(define-fn (pat-alts (p Pat) (x Nat) (i Nat)) (List (List Step))
 				(match p
 					((or 'pAny 'pNil) '(Cons Nil Nil))
+					(('pVar y) `(Cons (Cons (pSame ,y ,x) Nil) Nil))
 					(('pCon t q) (steps-after `(Cons (pTest ,x ,t) Nil) (pat-alts q x 0)))
 					(('pArg y q r)
 						(steps-cross (steps-after `(Cons (pLoad ,y ,x ,i) Nil) (pat-alts q y 0)) (pat-alts r x (nat-inc i))))
@@ -80,19 +83,21 @@
 			(define-fn (steps-once (s (List Step)) (seen Bool)) Bool
 				(match s
 					('Nil 'True)
-					(('Cons ('pLoad _ _ _) r) (steps-once r seen))
+					(('Cons (or ('pLoad _ _ _) ('pSame _ _)) r) (steps-once r seen))
 					(('Cons ('pTest _ _) r) (if seen 'False (steps-once r 'True)))))
 			(define-fn (steps-code (s (List Step)) (yes Named) (no Named)) Named
 				(match s
 					('Nil yes)
 					(('Cons ('pTest x t) r) `(nCase ,x ,t ,(steps-code r yes no) ,no))
-					(('Cons ('pLoad y x i) r) `(nLet ,y (rField ,i ,x) ,(steps-code r yes no)))))
+					(('Cons ('pLoad y x i) r) `(nLet ,y (rField ,i ,x) ,(steps-code r yes no)))
+					(('Cons ('pSame y x) r) `(nLet ,y (rVar ,x) ,(steps-code r yes no)))))
 			# the steps of a pattern that matches
 			(define-fn (steps-bind (s (List Step)) (yes Named)) Named
 				(match s
 					('Nil yes)
 					(('Cons ('pTest _ _) r) (steps-bind r yes))
-					(('Cons ('pLoad y x i) r) `(nLet ,y (rField ,i ,x) ,(steps-bind r yes)))))
+					(('Cons ('pLoad y x i) r) `(nLet ,y (rField ,i ,x) ,(steps-bind r yes)))
+					(('Cons ('pSame y x) r) `(nLet ,y (rVar ,x) ,(steps-bind r yes)))))
 			# code that may be copied: a jump to `L`, which holds N, unless N is as short
 			(define-fn (fs-share (l Lab) (n Named)) Gen
 				(match n
