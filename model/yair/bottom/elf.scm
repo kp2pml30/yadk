@@ -9,4 +9,4 @@
 		(import-unit F model/yair/bottom/machine:F)
 		(import-unit F model/linux/elf:F)
 		(def F yb_elfBackend ((B class) (dummy p x set)) wff
-			#"A. p A. x (pr p x e. B -> paLT (x_addr (x_len x)) u80000000 -> refines (elf_traces x) (yb_traces p))")))
+			#"A. p A. x (pr p x e. B -> refines (elf_traces x) (yb_traces p))")))
