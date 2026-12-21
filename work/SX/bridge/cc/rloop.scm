@@ -4,7 +4,7 @@
 # list or the entry, `names` the theorems' and the predicate's (Cons I Q QCg Nil Step All). Binders, P for ps:
 # Cons (P H R), I (P X N K){k m}, Q (P X){.k}, QCg (P A B), Nil (P){k}, Step (P H R){k m}, All (P X){x l w v k m}
 (define-library (SX bridge cc rloop)
-	(import (owl toplevel) (core mm1) (SX bridge nat tac) (only (SX bridge cc srcv) hyp curry up hdIs ex-case))
+	(import (owl toplevel) (core mm1) (bootstrap sx lib context) (only (SX bridge cc srcv) hyp curry up hdIs ex-case))
 	(export rl rl-cons rl-I rl-Q rl-QCg rl-Nil rl-Step rl-All)
 	(begin
 		(define (s . xs) (apply string-append xs))

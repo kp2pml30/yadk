@@ -1,4 +1,4 @@
-import "../lemmas.mm0";
+import "../../../../bootstrap/sx/eval/lemmas.mm0";
 import "../../cc/full/base.mm0";
 theorem ev_and: $ bool_and sx_True sx_False = sx_False $;
 theorem ev_sub: $ nat_sub (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) (sx_B1 (sx_B0 (sx_B1 sx_Z))) = sx_B0 (sx_B0 (sx_B1 sx_Z)) $;

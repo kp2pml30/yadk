@@ -3,10 +3,10 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge cc srcv) hyp curry up hdIs)
 		(only (SX bridge cc cases) hd pj wrap node tm-cases tm-info)
-		(only (SX enc gen) sx-sym-ne)
+		(only (bootstrap sx enc gen) sx-sym-ne)
 		(prefix (only (SX bridge cc srck) F) SX/bridge/cc/srck:))
 	(export F s refl hsT en-hyps Ld Dd old cvG nd Y a2 aF fh w64 tw64 found arm-hyps eff-hyps arm-pre fn-map an-at ex-fak nd-fak op-dec
 		nilc pat2 pat3 c1-val c64-val w2-val addr-val table-val get-val mem-val w1-val zext-val load-val set-val store-val)

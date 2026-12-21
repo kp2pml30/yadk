@@ -2,13 +2,13 @@
 (define-library (SX eval tests types)
 	(import (owl toplevel)
 		(core file)
-		(only (SX eval eval) sx-eval-goals)
-		(prefix (only (SX eval lemmas) F) SX/eval/lemmas:)
+		(only (bootstrap sx eval eval) sx-eval-goals)
+		(prefix (only (bootstrap sx eval lemmas) F) bootstrap/sx/eval/lemmas:)
 		(prefix (only (SX cc full fe wasm) F) SX/cc/full/fe/wasm:))
 	(export F)
 	(begin
 		(define F (unit "SX/eval/tests/types"))
-		(import-unit F SX/eval/lemmas:F)
+		(import-unit F bootstrap/sx/eval/lemmas:F)
 		(import-unit F SX/cc/full/fe/wasm:F)
 		(define types-options
 			'((intros sx_isc_Module_Module sx_isc_Func_Func sx_isc_Seq_SCons sx_isc_Seq_SNil sx_isc_Code_CCons sx_isc_Code_CNil

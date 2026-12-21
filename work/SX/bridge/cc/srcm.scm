@@ -4,10 +4,10 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge cc srcv) hyp curry up hdIs ex-case)
 		(only (SX bridge cc srcn) body-term spine-at not-none)
-		(only (SX enc gen) sx-sym-ne)
+		(only (bootstrap sx enc gen) sx-sym-ne)
 		(prefix (only (SX bridge cc srcl) F) SX/bridge/cc/srcl:))
 	(export F)
 	(begin

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SX (work/SX/lisp): the unit tests, programs whose refusal ends their load, at expansion and at
+# SX (bootstrap/sx/lang): the unit tests, programs whose refusal ends their load, at expansion and at
 # the check, and programs whose code does not depend on the scope they load in
 # Usage: sx.sh YA-ELAB SCRATCH
 set -euo pipefail
@@ -26,7 +26,7 @@ refused-program() {
 
 # NAME KEY BODY: a program with BODY in its define-sx must fail to load, refused for KEY
 refused() {
-	refused-program "$1" "$2" "$(printf '(import (owl toplevel) (SX lisp sx) (SX lisp nat))\n(define-sx p (sx-nat)\n%s)' "$3")"
+	refused-program "$1" "$2" "$(printf '(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat))\n(define-sx p (sx-nat)\n%s)' "$3")"
 }
 refused set set! '(define-fn (f (x Nat)) Nat (set! x 1))'
 refused exhaustive non-exhaustive "(define-fn (f (x Nat)) Nat (match x ('Z x)))"
@@ -34,27 +34,27 @@ refused host non-sx-call '(define-fn (f (x Nat)) Nat (+ x 1))'
 refused name duplicate '(define-fn (p (x Nat)) Nat x)'
 refused canonical canonical '(define-fn (dbl (x Nat)) Nat `(B0 ,x))'
 refused-program dep-function duplicate \
-	"(import (owl toplevel) (SX lisp sx) (SX lisp nat)) (define-sx nat-inc (sx-nat) (define-fn (f (x Nat)) Nat x))"
+	"(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat)) (define-sx nat-inc (sx-nat) (define-fn (f (x Nat)) Nat x))"
 refused-program dep-program duplicate \
-	"(import (owl toplevel) (SX lisp sx) (SX lisp nat)) (define-sx sx-nat (sx-nat) (define-fn (f (x Nat)) Nat x))"
+	"(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat)) (define-sx sx-nat (sx-nat) (define-fn (f (x Nat)) Nat x))"
 refused-program forged-dep dep \
-	"(import (owl toplevel) (SX lisp sx)) (define q (list 'sx-program '() '() (list '(fn length () ((x U)) U () (var x) (define-fn (length (x U)) U x))) '())) (define-sx p (q) (define-type U (or 'U)))"
+	"(import (owl toplevel) (bootstrap sx lang sx)) (define q (list 'sx-program '() '() (list '(fn length () ((x U)) U () (var x) (define-fn (length (x U)) U x))) '())) (define-sx p (q) (define-type U (or 'U)))"
 
 # NAME PROGRAM: PROGRAM loads and its main returns 0
 accepted() {
 	printf '%s\n' "$2" >"$s/$1.scm"
 	"$lisp" -I work -I . "$s/$1.scm" >"$s/$1.log" 2>&1 || fail "$1: exit $?" "$(<"$s/$1.log")"
 }
-accepted accepted "(import (owl toplevel) (SX lisp sx) (SX lisp nat))
+accepted accepted "(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat))
 (define-sx p (sx-nat) (define-fn (f (x Nat)) Nat (nat-inc x)))
 (define (main sys) (if (equal? (f '(B1 Z)) '(B0 (B1 Z))) 0 1))"
 # a dep's function hidden by the host does not change the program
-accepted dep-hidden "(import (owl toplevel) (SX lisp sx) (SX lisp nat))
+accepted dep-hidden "(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat))
 (define (nat-inc x) 'Z)
 (define-sx p (sx-nat) (define-fn (f (x Nat)) Nat (nat-inc x)))
 (define (main sys) (if (equal? (f '(B1 Z)) '(B0 (B1 Z))) 0 1))"
 # nor do host functions of the names the runtime of SX would use
-accepted hygiene "(import (owl toplevel) (SX lisp sx) (SX lisp nat))
+accepted hygiene "(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat))
 (define (eq? a b) #t)
 (define (car x) 'B1)
 (define (cdr x) '(Z))
@@ -68,7 +68,7 @@ accepted hygiene "(import (owl toplevel) (SX lisp sx) (SX lisp nat))
 (define (main sys) (if (and (equal? (f '(B0 (B1 Z))) '(B1 (B1 Z))) (equal? (f '(B1 Z)) '(B0 (B1 Z)))) 0 1))"
 # the code is expanded where define-sx is used: host macros of the names of its variables, functions,
 # temporaries and of ya-lisp's forms do not change it
-accepted hygiene-macros "(import (owl toplevel) (SX lisp sx) (SX lisp nat))
+accepted hygiene-macros "(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat))
 (define-syntax if (syntax-rules () ((if . x) 'Z)))
 (define-syntax let (syntax-rules () ((let . x) 'Z)))
 (define-syntax and (syntax-rules () ((and . x) #f)))

@@ -3,7 +3,7 @@
 # `wordV`, a code type a `codeV` of a listed block
 
 (define-library (SX cc bk src)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc bk emit) (SX cc bk layout)
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc yair) (SX cc bk emit) (SX cc bk layout)
 		(SX cc bk cv))
 	(export sx-cc-bk-src c-p4c-src? p4c-src-cv)
 	(begin

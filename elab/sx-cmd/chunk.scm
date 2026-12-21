@@ -2,11 +2,11 @@
 # ELF as a list is 80000. (sx-cmd-cut TERM) → (values TOP DEFS): each subterm, the root aside, whose
 # height reaches 64 becomes the nullary def sx_cmd_oK, K in postorder; DEFS ((NAME BODY) ...) deepest
 # first, TOP the root over them. (sx-cmd-goals ENV CALL OPTIONS WRONG) the declarations for (generate F
-# ...): the evaluator's of CALL = V (SX eval eval), the defs of V cut, the local lemmas sx_cmd_eK:
+# ...): the evaluator's of CALL = V (bootstrap sx eval eval), the defs of V cut, the local lemmas sx_cmd_eK:
 # sx_cmd_oK = W (W the evaluator's value at that place, by the congruences sx_S_eq of the encoding)
 # and pub sx_cmd_result: CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
 (define-library (sx-cmd chunk)
-	(import (owl toplevel) (only (mm0 env) env-names) (only (SX eval eval) sx-eval-start sx-eval sx-eval-decls sx-eval-view))
+	(import (owl toplevel) (only (mm0 env) env-names) (only (bootstrap sx eval eval) sx-eval-start sx-eval sx-eval-decls sx-eval-view))
 	(export sx-cmd-cut sx-cmd-goals sx-cmd-wrong auto-options)
 	(begin
 		(define height 64)
@@ -40,7 +40,7 @@
 		(define (ends? s p)
 			(let ((n (string-length s)) (m (string-length p))) (and (>= n m) (equal? (substring s (- n m) n) p))))
 
-		# the options of an export as track F's pilot-options (work/SX/eval/tests/pilot.scm), from the names of ENV:
+		# the options of an export as track F's pilot-options (bootstrap/sx/eval/test/pilot.scm), from the names of ENV:
 		# a type's intros sx_isT_C and sx_isT_el, constructors' sx_C_set, and per recursive function f its f__rc_set,
 		# f__rc_stepSet, f__rc_app and f__rcEq
 		(define (auto-options env)

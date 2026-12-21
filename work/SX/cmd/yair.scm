@@ -28,7 +28,7 @@
 # the else-arm continues the block (R3's spine). Environment sizes stay within R3's frame of 64 cells. No
 # formulas, ghost values, theorems, orders but `na`, widths of access but 1: R3's IR has no obligations
 
-(import (owl toplevel) (ya sys) (SX lisp sx) (SX cc top value) (SX cc bk cv))
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (SX cc top value) (SX cc bk cv))
 
 (define (text x) (if (string? x) x (list->string (render x '()))))
 

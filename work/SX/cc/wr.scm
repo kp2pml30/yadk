@@ -2,7 +2,7 @@
 # lists read by `x_at` (0 past the end, the empty class)
 
 (define-library (SX cc wr)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc x86))
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc x86))
 	(export sx-cc-wr
 		c-wr-lo c-wr-hi c-wr-le64 c-wr-ehdr c-wr-align c-wr-header c-x-at c-x-len c-wr-sys c-wr-insLen c-wr-off
 		c-wr-off-sum c-wr-rip c-wr-imm c-wr-encSys c-wr-encMov c-wr-enc c-wr-code c-wr-code-at c-wr-size c-wr-image)

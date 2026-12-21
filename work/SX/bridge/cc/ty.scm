@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (SX enc gen) sx-sym-ne)
+		(only (bootstrap sx enc gen) sx-sym-ne)
 		(prefix (only (SX bridge tree) F) SX/bridge/tree:)
 		(prefix (only (SX bridge cc yair) F) SX/bridge/cc/yair:))
 	(export F sxc-arg sxc-case)

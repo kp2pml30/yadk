@@ -1,4 +1,4 @@
-import "../pilot/nat.mm0";
+import "../../../../bootstrap/sx/pilot/nat.mm0";
 def bool_and (X1: class) (X2: class): class = $ ws_if (sx_head X1 = sym_True) X2 sx_False $;
 theorem bool_andEq (X1: class) (X2: class) (Y1: class) (Y2: class): $ X1 = Y1 -> X2 = Y2 -> bool_and X1 X2 = bool_and Y1 Y2 $;
 theorem bool_andSet (X1: class) (X2: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet (bool_and X1 X2) $;

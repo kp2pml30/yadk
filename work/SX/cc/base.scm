@@ -1,7 +1,7 @@
 # Lists, options and the Nat arithmetic of the compiler, in SX, over sx-nat
 
 (define-library (SX cc base)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat))
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat))
 	(export sx-cc-base
 		bool-and bool-or bool-not
 		nat-pred nat-sub nat-subb nat-lt nat-half nat-pow2 nat-shr nat-shl nat-mod2k nat-lo8 nat-hi8

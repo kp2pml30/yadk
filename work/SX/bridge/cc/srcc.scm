@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge cc srcv) hyp curry up hdIs ex-case)
 		(only (SX bridge cc srct) tab-facts)
 		(only (SX bridge cc srcx) found arm-hyps fh table-val op-dec an-at ex-fak nd-fak arm-pre)

@@ -3,7 +3,7 @@
 # written (stage.scm). The run is untrusted; the output file is written from the theorem
 # `sx_cmd_result: F IN = OUT` that mm0-c accepts, refused when it differs from the run's:
 #   1. run    F on the values of IN in ya-lisp (stage.scm): the claim .mm0 and the proof program
-#   2. prove  the claim by (SX eval eval) over the export unit, results cached per unit (ya-elab check),
+#   2. prove  the claim by (bootstrap sx eval eval) over the export unit, results cached per unit (ya-elab check),
 #             the MMB pruned to what sx_cmd_result refers to (check --prune)
 #   3. judge  the MMB with mm0-c against the claim joined with the shipped .mm0 files (the roots next to
 #             this ya-elab, not RUNNER's) and cut to the MMB's declarations (mm0-prune.scm)
@@ -44,7 +44,7 @@ while (($#)); do
 	esac
 	shift
 done
-[[ -d $spec/work/SX ]] || { echo "sx: no shipped .mm0 files in $spec" >&2; exit 2; }
+[[ -f $spec/bootstrap/sx/eval/lemmas.mm0 ]] || { echo "sx: no shipped .mm0 files in $spec" >&2; exit 2; }
 tree=$(source_tree "$runner") || { echo "sx: $runner is not in a root of a tree (roots.sh)" >&2; exit 2; }
 rel=${runner#"$tree"/}
 rel=${rel#work/}

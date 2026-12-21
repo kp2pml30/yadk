@@ -1,6 +1,6 @@
 # Decoders by recursion along 1 argument (lists, `Idx`, code lists): `sxb_sp R C S0 N X` is `N` at a node of head
 # `S0`, else `C` at `(X, sxb_sp (R at X))`; `R`, `C` graphs (SX bridge ap). Defined through the least graph closed
-# under these 2 equations (SX enc ind), functional, total on every type whose rule meets `hT` and `hs` of `sxb_spEx`
+# under these 2 equations (bootstrap sx enc ind), functional, total on every type whose rule meets `hT` and `hs` of `sxb_spEx`
 (define-library (SX bridge spine)
 	(import (owl toplevel)
 		(core file)

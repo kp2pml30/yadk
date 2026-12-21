@@ -1,8 +1,8 @@
-# The decoders of (SX bridge cc wasm) on literals, proved by (SX eval eval): (sx-cmd-dec ENV GOALS) the declarations
+# The decoders of (SX bridge cc wasm) on literals, proved by (bootstrap sx eval eval): (sx-cmd-dec ENV GOALS) the declarations
 # for (generate F ...), GOALS ((NAME EXPR) ...) each giving local NAME: EXPR = V, V the decoded literal written out
 # (ws_pr for the zf1b tuples)
 (define-library (sx-cmd dec)
-	(import (owl toplevel) (only (SX eval eval) sx-eval-goals))
+	(import (owl toplevel) (only (bootstrap sx eval eval) sx-eval-goals))
 	(export sx-cmd-dec)
 	(begin
 		(define ops '(C32 C64 A32 A64 S32 S64 E32 E64 Z32 Z64 Get Set Block Loop Br BrIf Call Ret Load Store Size))

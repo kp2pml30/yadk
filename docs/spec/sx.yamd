@@ -5,8 +5,8 @@
 
 The compiler written once, in a typed pure subset of #doc-ref("ya-lisp"): it runs as ya-lisp, its types and functions
 are exported to MM0 definitions, a proof-producing evaluator proves what a run computed, and bridges connect the
-exported definitions to the hand-written ones of R3 (ADR19). Paths below are relative to #code{work/SX/} unless they
-start with #code{elab/}
+exported definitions to the hand-written ones of R3 (ADR19). Paths below are relative to #code{bootstrap/sx/} unless they
+start with the name of a root of #code{elab/roots} or #code{elab/}
 
 #section{Principles}
 	#list(style: "-")
@@ -26,7 +26,7 @@ start with #code{elab/}
 #section{Programs}
 	#list(style: "-")
 		#item
-			#strong{SX1.1} #code{(define-sx NAME (DEP ...) FORM ...)}, library #code{(SX lisp sx)} (#code{lisp/sx.scm}),
+			#strong{SX1.1} #code{(define-sx NAME (DEP ...) FORM ...)}, library #code{(bootstrap sx lang sx)} (#code{lang/sx.scm}),
 			binds #code{NAME} to the checked program and each function to ya-lisp code compiled from the checked data. A
 			refusal ends the load with #code{SX refused:}
 		#item
@@ -54,7 +54,7 @@ start with #code{elab/}
 		#item: #strong{SX1.9} A function's result type may be #code{Nat+}, a non-zero #code{Nat}; nothing else has that type
 		#item
 			#strong{SX1.10} The data of a program, which the export reads and nothing else:
-			#code{(sx-program (DEP ...) (TYPE ...) (FN ...) (INSTANCE ...))}, documented at the head of #code{lisp/sx.scm}
+			#code{(sx-program (DEP ...) (TYPE ...) (FN ...) (INSTANCE ...))}, documented at the head of #code{lang/sx.scm}
 
 #section{Data}
 	#list(style: "-")
@@ -74,7 +74,7 @@ start with #code{elab/}
 		#item: #strong{SX2.5} A numeral in source, inside quotes and patterns too, is a #code{Nat} at expansion time; host numbers do not exist
 		#item
 			#strong{SX2.6} Arithmetic is SX code: #code{nat-inc}, #code{nat-add}, #code{nat-mul}, #code{nat-le} and others
-			in #code{lisp/nat.scm}, #code{nat-sub}, #code{nat-shr}, #code{nat-mod2k} and others in #code{cc/base.scm}
+			in #code{lang/nat.scm}, #code{nat-sub}, #code{nat-shr}, #code{nat-mod2k} and others in #code{cc/base.scm}
 		#item: #strong{SX2.7} A word is a #code{Nat} below #code{2^N}; there is no word type
 		#item: #strong{SX2.8} Bytes are a #code{(List Nat)} of octets, #code{Nat}s below 256; there is no bytes primitive
 
@@ -112,8 +112,8 @@ start with #code{elab/}
 	#list(style: "-")
 		#item
 			#strong{SX4.1} #code{(generate F (sx-export PROGRAM [PREFIX [DEP-PREFIXES [TYPING]]]))}, library
-			#code{(SX export export)}, adds the program's declarations to the unit #code{F}, which imports
-			#code{SX/export/rec} itself or through a dep's unit; the unit's #code{.mm0} lists them, as for every unit
+			#code{(bootstrap sx export export)}, adds the program's declarations to the unit #code{F}, which imports
+			#code{bootstrap/sx/export/rec} itself or through a dep's unit; the unit's #code{.mm0} lists them, as for every unit
 		#item
 			#strong{SX4.2} A name already in the environment is taken when its declaration is the one the export makes, up
 			to the names of variables, else the export fails. So a program is exported in 1 unit, and that unit is imported
@@ -157,7 +157,7 @@ start with #code{elab/}
 			and #code{fNz} for a #code{Nat+} result. #code{TYPING} #code{#t}, the default, refuses a function it cannot type;
 			#code{'best} leaves it and its callers untyped
 		#item
-			#strong{SX4.12} A recursive #code{f} goes through #code{(SX rec gen)} (#code{rec/gen.scm}) on its packed
+			#strong{SX4.12} A recursive #code{f} goes through #code{(bootstrap sx rec gen)} (#code{rec/gen.scm}) on its packed
 			argument #code{X}: #code{X1}, or #code{ws_pr X1 (.. (ws_pr Xn-1 Xn))}. #code{f__rc_step (R X)} is the body
 			with a call written #code{rec_app R t}, under the guard of the measure's parameter #code{P} (#code{sx_isNat P}
 			or #code{sx_sized P}, else #code{mz}); #code{f__rc_L} the calls with the guard of each call site,
@@ -182,9 +182,9 @@ start with #code{elab/}
 #section{Evaluator}
 	#list(style: "-")
 		#item
-			#strong{SX5.1} #code{(SX eval eval)} (#code{eval/eval.scm}) computes a closed term call by value and proves
+			#strong{SX5.1} #code{(bootstrap sx eval eval)} (#code{eval/eval.scm}) computes a closed term call by value and proves
 			#code{TERM = VALUE} by refine terms over the exported definitions, their #code{f_eq} and congruences, and the
-			rules #code{sxe_*} of the unit #code{SX/eval/lemmas}
+			rules #code{sxe_*} of the unit #code{bootstrap/sx/eval/lemmas}
 		#item
 			#strong{SX5.2} #code{ws_if} is decided by proving its condition or its negation; distinct heads by
 			#code{sym_S_ne_T}, or by a generated numeral inequality

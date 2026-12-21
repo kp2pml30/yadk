@@ -2,7 +2,7 @@
 (define-library (SX cc full fe wasm)
 	(import (owl toplevel)
 		(core file)
-		(only (SX export export) sx-export)
+		(only (bootstrap sx export export) sx-export)
 		(only (SX cc fe wasm) sx-fe-wasm)
 		(prefix (only (SX cc full base) F) SX/cc/full/base:))
 	(export F)

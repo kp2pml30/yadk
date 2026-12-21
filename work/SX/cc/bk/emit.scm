@@ -2,7 +2,7 @@
 # `backend/isa`) in SX; a slot is a list of octets, `bytes_cat` is `list-append`
 
 (define-library (SX cc bk emit)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc x86) (SX cc wr))
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc x86) (SX cc wr))
 	(export sx-cc-bk-emit
 		c-bk-fs c-bk-ltN c-bk-ten c-bk-nopB c-bk-oLd c-bk-oSt c-bk-sh63 c-p4-b6 c-p4-b88 c-p4-bc0 c-p4-bc1 c-p4-be1
 		c-bk-hi c-bk-lo c-bk-pad c-bk-e2 c-bk-e3 c-bk-4 c-bk-e4 c-bk-eMovI c-bk-eMovR c-bk-eAdd c-bk-eSub

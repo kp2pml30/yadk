@@ -2,7 +2,7 @@
 # (`r34-blocks`, `r34-data ex_mod ws_xArgs fgxm_nine (Tb1 u2)`), the size checks of its tables, and the extent
 # and reservation refusals. Usage: ya-elab -I work -I . THIS MODULE
 
-(import (owl toplevel) (ya sys) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc top value)
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc yair) (SX cc top value)
 	(SX cc fe walk) (SX cc top data) (SX cc top compile) (SX cc bk layout) (SX cc bk image))
 
 (define (check name got want)

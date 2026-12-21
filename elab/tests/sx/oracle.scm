@@ -2,7 +2,7 @@
 # values, and the decoder `to_T` from SX values to old MM0 terms
 
 (define-library (oracle)
-	(import (owl toplevel) (ya sys) (owl sexp) (SX lisp sx))
+	(import (owl toplevel) (ya sys) (owl sexp) (bootstrap sx lang sx))
 	(export old-defs old-eval to-old mm0-parse)
 	(begin
 		# --MM0 terms: application, `=`, `~`, `/\`, `\/`; NAME or (HEAD ARG ...), #f if the text is not one

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SX recursion tools (work/SX/rec): the committed .mm0 of the case-equation units as their generators print them;
+# SX recursion tools (bootstrap/sx/rec): the committed .mm0 of the case-equation units as their generators print them;
 # their proofs are the corpus task SX-rec-cases
 # Usage: sx-rec.sh YA-ELAB
 set -euo pipefail

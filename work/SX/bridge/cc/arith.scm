@@ -8,7 +8,7 @@
 		(only (mm0 lex) lex empty-atoms)
 		(only (mm0 parse) parse-statement)
 		(only (mm0 error) fault? fault-message)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(prefix (only (SX bridge cc rip) F) SX/bridge/cc/rip:)
 		(prefix (only (backend amd64 step unfold) F) backend/amd64/step/unfold:)

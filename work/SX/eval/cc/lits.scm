@@ -5,7 +5,7 @@
 #                                        and their deps exported under one of PREFIXES
 #   (cc-mm0 IMPORTS GOALS)               the .mm0: the imports, then theorem NAME: $ CALL = VALUE $;
 (define-library (SX eval cc lits)
-	(import (owl toplevel) (mm0 env) (only (SX lisp sx) sx-mangle sx-program-fns sx-program-deps sx-program-types sx-type-shapes sx-fn-name))
+	(import (owl toplevel) (mm0 env) (only (bootstrap sx lang sx) sx-mangle sx-program-fns sx-program-deps sx-program-types sx-type-shapes sx-fn-name))
 	(export cc-goal cc-options cc-mm0 cc-term)
 	(begin
 		(define (sym . parts) (string->symbol (string-concatenate (map (λ (p) (if (symbol? p) (symbol->string p) p)) parts))))

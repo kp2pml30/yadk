@@ -1,15 +1,15 @@
 # The per-run premises of sxc_bk_e2e (work/SX/cmd/bke2e.mm0) at the backend input that yair.scm wrote: writes into
 # DIR claim.mm0 (the defs sxy_L and sxy_D of the literal blocks and data, the evaluator's facts and equations at
 # them, as `ya-prove sx` states them, then theorem sxy_premises: sxc_bkPrem L D at the literals) and proof.scm, its
-# proof by (SX eval eval) and bke2e's lemmas: hJ, hT and hH index by index from the heads of each entry value,
+# proof by (bootstrap sx eval eval) and bke2e's lemmas: hJ, hT and hH index by index from the heads of each entry value,
 # table cell and their types and from each heap's length. Untrusted: mm0-c judges the claim. The goals name L and D
 # by the defs, so the claim grows linearly with them
-# Usage: ya-elab -I work -I . work/SX/cmd/bkprem.scm TERM.in DIR WORK
+# Usage: ya-elab -I work -I . work/SX/cmd/bkprem.scm TERM.in DIR TREE
 # Exit 0 written; 1 a premise false: hJ, hT or hH (fewer entry values or cells than used, one not of its kind, more
 # than 1 heap or one of more octets than its length) or hS (more entry values or cells than used: bk_dataOk wants
 # exact counts); 2 bad usage; 3 TERM.in not the blocks and data, a table not (tab H E CELLS), a heap not (heap H N
 # MAX OCTETS), K not below 32 with tables, or DIR not written
-(import (owl toplevel) (ya sys) (only (SX lisp sx) sx-mangle))
+(import (owl toplevel) (ya sys) (only (bootstrap sx lang sx) sx-mangle))
 
 (define (text x) (cond ((string? x) x) ((symbol? x) (symbol->string x)) ((number? x) (number->string x 10)) (else (str x))))
 
@@ -85,10 +85,10 @@
 		code)
 	(lets ((args (cdr (command-line sys))))
 		(if (not (= (length args) 3))
-			(err 2 "usage: bkprem.scm TERM.in DIR WORK")
+			(err 2 "usage: bkprem.scm TERM.in DIR TREE")
 			(lets ((src (read-file-string (sys-fs sys) (car args)))
 					(ds (if src (force-ll (read-ll src)) '()))
-					(dir (cadr args)) (work (caddr args)))
+					(dir (cadr args)) (tree (caddr args)))
 				(if (not (and (= (length ds) 2) (shape? (car ds) (cadr ds)) (term (car ds)) (term (cadr ds))))
 					(err 3 (car args) ": not the blocks and data of a backend run")
 					(lets ((l (car ds)) (d (cadr ds))
@@ -220,15 +220,15 @@
 										(tyD (λ (x) (string-append "sx_isc_Data sxt_c_CodeVal " x)))
 										(fs (sys-fs sys))
 										(claim
-											(string-append "import \"" work "/SX/eval/lemmas.mm0\";\nimport \"" work "/SX/cmd/bke2e.mm0\";\n"
+											(string-append "import \"" tree "/bootstrap/sx/eval/lemmas.mm0\";\nimport \"" tree "/work/SX/cmd/bke2e.mm0\";\n"
 												"def sxy_L: class = $ " Lt " $;\ndef sxy_D: class = $ " Dt " $;\n"
 												(string-concatenate
 													(map (λ (g) (string-append "theorem " (symbol->string (car g)) ": $ " (caddr g) " $;\n")) goals))
 												"theorem sxy_premises: $ " prem " $;\n"))
 										(proof-scm
 											(string-append
-												"(import (owl toplevel) (core file) (core main) (only (SX eval eval) sx-eval-goals) (only (sx-cmd chunk) auto-options) "
-												"(prefix (only (SX eval lemmas) F) lemmas:) (prefix (only (SX cmd bke2e) F) bke2e:))\n"
+												"(import (owl toplevel) (core file) (core main) (only (bootstrap sx eval eval) sx-eval-goals) (only (sx-cmd chunk) auto-options) "
+												"(prefix (only (bootstrap sx eval lemmas) F) lemmas:) (prefix (only (SX cmd bke2e) F) bke2e:))\n"
 												"(define P (proof-file \"claim.mm0\"))\n(import-unit P lemmas:F)\n(import-unit P bke2e:F)\n"
 												"(def P pub sxy_L () class #\"" Lt "\")\n(def P pub sxy_D () class #\"" Dt "\")\n"
 												# the parametric types among the constructors, as a fact's arguments are evaluated

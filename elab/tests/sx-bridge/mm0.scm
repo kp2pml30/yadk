@@ -1,7 +1,7 @@
 # ya-elab -I work -I . -I elab elab/tests/sx-bridge/mm0.scm [--write]: the .mm0 of the bridge's generated units
 # against their items, or written
 (import (owl toplevel) (ya sys)
-	(only (SX export mm0) items-mm0)
+	(only (bootstrap sx export mm0) items-mm0)
 	(only (SX bridge nat eqs) sxn-cases sxl-cases))
 
 (define (one gens) (map (λ (g) (λ (env) (list (g env)))) gens))

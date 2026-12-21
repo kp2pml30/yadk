@@ -2,7 +2,7 @@
 (define-library (SX cc full bk cv)
 	(import (owl toplevel)
 		(core file)
-		(only (SX export export) sx-export)
+		(only (bootstrap sx export export) sx-export)
 		(only (SX cc bk cv) sx-cc-bk-cv)
 		(only (SX cc yair) sx-cc-yair)
 		(only (SX cc fe wasm) sx-fe-wasm)

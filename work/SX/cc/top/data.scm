@@ -1,7 +1,7 @@
 # The data of an invocation, R3.1.3 `top/dataDefs` (`r34_tab` .. `r34_data`) and `fg_word` of `fg/defs`
 
 (define-library (SX cc top data)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl)
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl)
 		(SX cc fe front))
 	(export sx-top-data seq-list list-irl fg-word r34-tab r34-p0 r34-arg r34-row r34-tabs r34-mem r34-hmax r34-data)
 	(begin

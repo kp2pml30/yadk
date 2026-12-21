@@ -2,7 +2,7 @@
 (define-library (SX bridge nat arith)
 	(import (owl toplevel)
 		(core file)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(prefix (only (SX bridge nat case) F) SX/bridge/nat/case:)
 		(prefix (only (SX bridge bridge) F) SX/bridge/bridge:))
 	(export F ind1 ih-w pr-C pr-I pr-E nv0 nv1 pn nat0 nat1 nveq set-of up)

@@ -1,9 +1,9 @@
-# Case equations of E's list_append, list_take and c_bk_spine by (SX rec cases), its refusals, list induction
+# Case equations of E's list_append, list_take and c_bk_spine by (bootstrap sx rec cases), its refusals, list induction
 (define-library (SX rec cases test)
 	(import (owl toplevel)
 		(core file)
-		(only (SX rec cases) rec-cases rec-cases-try rec-case-try)
-		(prefix (only (SX rec lind) F) SX/rec/lind:)
+		(only (bootstrap sx rec cases) rec-cases rec-cases-try rec-case-try)
+		(prefix (only (bootstrap sx rec lind) F) bootstrap/sx/rec/lind:)
 		(prefix (only (SX cc full bk layout) F) SX/cc/full/bk/layout:))
 	(export F rec-cases-test)
 	(begin
@@ -21,7 +21,7 @@
 				(cons "only the cases asked"
 					(λ (env) (let ((r (rec-cases-try env 'list_take 'rcs_x '(only "Cons" "B0")))) (and (pair? r) (= (length r) 1)))))))
 		(define F (unit "SX/rec/cases/test"))
-		(import-unit F SX/rec/lind:F)
+		(import-unit F bootstrap/sx/rec/lind:F)
 		(import-unit F SX/cc/full/bk/layout:F)
 		(generate F (λ (env m) ((list-ref rec-cases-test 0) env)))
 		(generate F (λ (env m) ((list-ref rec-cases-test 1) env)))

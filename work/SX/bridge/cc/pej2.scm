@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge cc gn) hf-conv)
 		(prefix (only (SX bridge cc pej) F) SX/bridge/cc/pej:)
 		(prefix (only (SX bridge cc bsz) F) SX/bridge/cc/bsz:)

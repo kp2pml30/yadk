@@ -1,4 +1,4 @@
-import "../lind.mm0";
+import "../../../../bootstrap/sx/rec/lind.mm0";
 import "../../cc/full/bk/layout.mm0";
 theorem rcs_append_Nil (X2: class): $ ws_isSet X2 -> sx_sized sx_Nil -> list_append sx_Nil X2 = X2 $;
 theorem rcs_append_Cons (H: class) (T: class) (X2: class): $ ws_isSet X2 -> sx_sized (sx_Cons H T) -> ws_isSet H -> ws_isSet T -> list_append (sx_Cons H T) X2 = sx_Cons H (list_append T X2) $;

@@ -5,7 +5,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(prefix (only (backend amd64 step unfold) F) backend/amd64/step/unfold:)
 		(prefix (only (SX bridge cc hyp) F) SX/bridge/cc/hyp:)

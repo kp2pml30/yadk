@@ -3,12 +3,12 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (SX rec loop) F) SX/rec/loop:)
+		(prefix (only (bootstrap sx rec loop) F) bootstrap/sx/rec/loop:)
 		(prefix (only (e2e step) F) e2e/step:))
 	(export F)
 	(begin
 		(define F (unit "SX/rec/r34"))
-		(import-unit F SX/rec/loop:F)
+		(import-unit F bootstrap/sx/rec/loop:F)
 		(import-unit F e2e/step:F)
 
 		(theorem F r34_RApp0 ((M class) (v set) (bound y w set)) #"rec_app (r34_R M) v = r34_next M v"

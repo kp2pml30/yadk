@@ -1,4 +1,4 @@
-import "../enc/enc.mm0";
+import "../../../bootstrap/sx/enc/enc.mm0";
 --| Class functions as graphs: `sxb_fn y E` is `y |-> E`, `sxb_fn2 y b E` is `(y, b) |-> E`, `sxb_ap F X` the value at `X`
 def sxb_fn {y: set} (E: class y) {.p: set}: class = $ {p | E. y p = ws_pr y E} $;
 def sxb_fn2 {y b: set} (E: class y b) {.p: set}: class = $ {p | E. y E. b p = ws_pr (ws_pr y b) E} $;

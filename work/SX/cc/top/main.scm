@@ -4,7 +4,7 @@
 # Usage: ya-elab -I work -I . work/SX/cc/top/main.scm MODULE OUT B K [ARG ...]
 # Exit 0 written; 1 bad usage or input; 2 `r34-compile` gives `err` (the image's extent is past 2^31)
 
-(import (owl toplevel) (ya sys) (SX lisp sx) (SX cc top value) (SX cc top compile))
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (SX cc top value) (SX cc top compile))
 
 (define (fail sys code msg)
 	(write-stderr sys (string-append "sx-cc: " msg "\n"))

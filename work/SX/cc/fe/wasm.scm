@@ -1,7 +1,7 @@
 # The WASM syntax the frontend reads (R2.2-zf.1b `core/syntax`), its accessors and the helpers of `fe_tmpl`
 
 (define-library (SX cc fe wasm)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base))
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base))
 	(export sx-fe-wasm seq-len seq-at mod-funcs mod-pages mod-data fn-params fn-results fn-locals fn-body fn-peak w64?
 		mem-size fits func-cost)
 	(begin

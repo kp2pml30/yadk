@@ -1,7 +1,7 @@
 # The frontend constants and the 21 templates of R3.1.3 `fe/defs`, one `define-fn` per `def`
 
 (define-library (SX cc fe tmpl)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc fe wasm))
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc yair) (SX cc fe wasm))
 	(export sx-fe-tmpl fe-i14 fe-i15 fe-i16 fe-i17 fe-i18 fe-i19 fe-i20 fe-i21 fe-i22 fe-i23 fe-S0 fe-sZf fe-sCp
 		fe-hOS fe-hK fe-hN fe-hB fe-hF fe-hU fe-hC1 fe-hC2 fe-hBT fe-hM fe-aEntry fe-aZf fe-aCp fe-aRet fe-cInvoke fe-cRet
 		fe-brCode fe-tConst fe-tGet fe-tSet fe-tAdd fe-tSub fe-tEq fe-tEqz fe-tBlock fe-tBrIf fe-tRet fe-tBr0 fe-tBrUp

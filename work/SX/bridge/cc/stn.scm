@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(only (SX bridge nat shift) p2-d)
 		(only (model amd64 mem sem) bkM-nat bkM-suc)

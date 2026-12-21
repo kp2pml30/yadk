@@ -40,7 +40,7 @@
 		],
 		[
 			"plp-pred-lemma-missing",
-			[["SX/rec/gen.scm", "rec_natPredDec rec_natPredDecH))", "rec_natPredDec))"]],
+			[["bootstrap/sx/rec/gen.scm", "rec_natPredDec rec_natPredDecH))", "rec_natPredDec))"]],
 			"SX/rec/pred",
 			"-",
 			"rec-fn plp: no decrease lemma for call site"

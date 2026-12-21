@@ -2,7 +2,7 @@
 # octets of R3.2.3 `a64/model`, in SX
 
 (define-library (SX cc x86)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base))
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base))
 	(export sx-cc-x86
 		c-x-movRax c-x-syscall c-x-rexW c-x-escape c-x-lenMov c-x-rax c-x-rcx c-x-rdx c-x-rsi c-x-rdi c-x-exitNr c-x-r9 c-x-r10
 		c-x-r11 c-x-mmapNr c-x-protRW c-x-mapReserve c-x-mapCommit c-x-ud2b c-x-pageUp c-x-elfF

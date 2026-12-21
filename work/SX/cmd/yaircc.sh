@@ -45,7 +45,7 @@ prove=${YA_PROVE:-$(nix build --no-link --print-out-paths .#ya-prove)/bin/ya-pro
 [[ -z $prem ]] || mm0c=${MM0_C:-$(nix build --no-link --print-out-paths .#mm0-c)/bin/mm0-c}
 # the ya-elab runtime and the shipped .mm0 files beside it, which ya-prove judges against
 runtime=${YA_RUNTIME:-$(sed -n 's/^runtime=//p' "$prove")}
-[[ -n $runtime && -f $runtime/sx-cmd/trust.scm && -f $runtime/../work/SX/cmd/bke2e.mm0 && -f $runtime/../work/SX/eval/lemmas.mm0 ]] ||
+[[ -n $runtime && -f $runtime/sx-cmd/trust.scm && -f $runtime/../work/SX/cmd/bke2e.mm0 && -f $runtime/../bootstrap/sx/eval/lemmas.mm0 ]] ||
 	err "no ya-elab runtime with the shipped .mm0 files for $prove (YA_RUNTIME)" 3
 spec=$(realpath -- "$runtime/..")
 cache=$(realpath -m -- "${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}")
@@ -60,7 +60,7 @@ trap 'stop "$pid"; stop "$spid"; rm -rf -- "$s"' EXIT
 # `unproved` (why in $s/prem/why), with exit 0; any other exit, or neither file, is a failure (the reason on stderr)
 prem-prove() {
 	local status=0
-	"$lisp" -I work -I . work/SX/cmd/bkprem.scm "$s/term.in" "$s/prem" "$root/work" 2>"$s/prem/why" || status=$?
+	"$lisp" -I work -I . work/SX/cmd/bkprem.scm "$s/term.in" "$s/prem" "$root" 2>"$s/prem/why" || status=$?
 	((status <= 1)) || { cat "$s/prem/why" >&2; err "bkprem.scm failed ($status)" 3; }
 	if ((status == 1)); then
 		: >"$s/prem/unproved"

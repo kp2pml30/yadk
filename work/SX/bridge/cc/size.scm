@@ -5,7 +5,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (SX enc gen) sx-sym-ne)
+		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (SX bridge nat eqs) sxn-case)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(only (model yair irData) ir_numNe ir_numSet)

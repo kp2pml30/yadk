@@ -2,7 +2,7 @@
 # and the backend; `c` is the type of code values, compared by an equality the caller passes
 
 (define-library (SX cc yair)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base))
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base))
 	(export sx-cc-yair idx-nat irl-len irl-nth-or ir-n1 ir-n2 ir-n3 ir-n4 ir-n5 ir-n6 ir-n7 ir-n8 ir-n9 ir-n10 ir-n11 ir-n12
 		ir-n13 ir-n14)
 	(begin

@@ -2,7 +2,7 @@
 (define-library (SX cc full bk layout)
 	(import (owl toplevel)
 		(core file)
-		(only (SX export export) sx-export)
+		(only (bootstrap sx export export) sx-export)
 		(only (SX cc bk layout) sx-cc-bk-layout)
 		(only (SX cc yair) sx-cc-yair)
 		(prefix (only (SX cc full bk emit) F) SX/cc/full/bk/emit:)

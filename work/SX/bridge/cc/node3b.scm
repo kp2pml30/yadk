@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (SX enc gen) sx-sym-ne)
+		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (model yair irData) ir_numSet)
 		(prefix (only (SX bridge cc spine) F) SX/bridge/cc/spine:)
 		(prefix (only (SX bridge nat lsum) F) SX/bridge/nat/lsum:))

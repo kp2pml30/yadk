@@ -2,7 +2,7 @@
 (define-library (SX bridge nat lsum)
 	(import (owl toplevel)
 		(core file)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge nat arith) up ind1 pr-I pr-E)
 		(prefix (only (SX bridge nat lcase) F) SX/bridge/nat/lcase:))
 	(export F ls-parts ls-parts-g g-take ls-text ls-pf lst-all ih with-sets tsub len-nil

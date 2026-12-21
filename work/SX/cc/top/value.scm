@@ -2,7 +2,7 @@
 # reverse, `Nat`s as numerals, for dumps
 
 (define-library (SX cc top value)
-	(import (owl toplevel) (owl sexp) (SX lisp sx))
+	(import (owl toplevel) (owl sexp) (bootstrap sx lang sx))
 	(export sx-read-value sx-value-of? sx-show-value)
 	(begin
 		(define (append-map f l) (foldr (λ (x acc) (append (f x) acc)) '() l))

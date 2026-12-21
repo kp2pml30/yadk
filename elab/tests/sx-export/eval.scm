@@ -1,12 +1,12 @@
-# The pilot's exported defs (work/SX/cc/pilot/sqrt.mm0) interpreted on literals against A's Lisp run of each
+# The pilot's exported defs (bootstrap/sx/pilot/sqrt.mm0) interpreted on literals against A's Lisp run of each
 # function, and a def tampered as a control the comparison must catch.
 # ya-elab -I work -I . -I elab elab/tests/sx-export/eval.scm prints each mismatch and a summary
 # Values are trees of ws_pr over mz and the numerals of symbols; ws_if takes 1 branch, rec_app f_G T is
 # f_step f_G T, and sx_isT checks a value against the program's types
 (import (owl toplevel) (ya sys) (mm0 env) (mm0 lex) (mm0 load)
-	(SX lisp sx)
-	(only (SX lisp nat) nat-inc nat-dbl nat-add nat-mul nat-cmp nat-le nat-eq)
-	(only (SX lisp sqrt) sx-sqrt isqrt sqrt sqrt-or-zero))
+	(bootstrap sx lang sx)
+	(only (bootstrap sx lang nat) nat-inc nat-dbl nat-add nat-mul nat-cmp nat-le nat-eq)
+	(only (bootstrap sx lang sqrt) sx-sqrt isqrt sqrt sqrt-or-zero))
 
 (define (sym . parts) (string->symbol (string-concatenate (map (λ (p) (if (symbol? p) (symbol->string p) p)) parts))))
 (define (suffix? s x) (let ((a (string->list s)) (b (string->list x))) (and (<= (length a) (length b)) (equal? a (drop b (- (length b) (length a)))))))
@@ -107,7 +107,7 @@
 			(cons 0 '()) calls)))
 
 (define (main sys)
-	(lets ((r c a (load-file (sys-fs sys) empty-cache empty-atoms "work/SX/cc/pilot/sqrt.mm0")) (env (car r))
+	(lets ((r c a (load-file (sys-fs sys) empty-cache empty-atoms "bootstrap/sx/pilot/sqrt.mm0")) (env (car r))
 			(honest (compare env '()))
 			# isqrt's last step takes r for s
 			(tampered (compare env (list (cons 'isqrt__1 (lets ((v (list-ref (env-term env 'isqrt__1) 5))) (list 'ws_if (cadr v) (cadddr v) (cadddr v))))))))

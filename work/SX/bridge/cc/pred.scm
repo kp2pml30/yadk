@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (SX enc gen) sx-sym-ne)
+		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (SX bridge bridge) sxb-natv)
 		(SX bridge cc cases)
 		(prefix (only (SX bridge cc term) F) SX/bridge/cc/term:)

@@ -2,7 +2,7 @@
 (define-library (SX bridge nat inj)
 	(import (owl toplevel)
 		(core file)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(prefix (only (SX bridge nat xlen) F) SX/bridge/nat/xlen:))
 	(export F)
 	(begin

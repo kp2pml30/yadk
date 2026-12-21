@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (SX bridge nat tac) tr sym)
+		(only (bootstrap sx lib context) tr sym)
 		(only (SX bridge bridge) sxb-natv)
 		(prefix (only (SX bridge cc front) F) SX/bridge/cc/front:)
 		(prefix (only (SX bridge cc data) F) SX/bridge/cc/data:)

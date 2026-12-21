@@ -114,14 +114,14 @@ tree() {
 	printf '%s\n' "${claim//\"$root\//\"$s/$1/}" >"$s/$1.mm0"
 }
 tree x-axiom
-printf 'axiom ax_bad (ph: wff): $ ph $;\n' >>"$s/x-axiom/work/SX/eval/lemmas.mm0"
+printf 'axiom ax_bad (ph: wff): $ ph $;\n' >>"$s/x-axiom/bootstrap/sx/eval/lemmas.mm0"
 "$lisp" elab/mm0-join.scm "$s/x-axiom.mm0" "$s/x-axiom.joined.mm0"
 rejected x-axiom 'axiom ax_bad is not 1 of ZF' extract "$s/x-axiom.joined.mm0" "$s/x-axiom.mm0" "$s/x-axiom" x-axiom
 rejected x-root ', not under ' extract "$s/sqrt/joined.mm0" "$s/sqrt/trusted.mm0" "$s/x-axiom" x-root
 # a file of the tree, in none of its roots
 tree x-other
 mkdir "$s/x-other/other"
-printf 'import "../work/SX/eval/lemmas.mm0";\n' >"$s/x-other/other/all.mm0"
+printf 'import "../bootstrap/sx/eval/lemmas.mm0";\n' >"$s/x-other/other/all.mm0"
 sed -i "1i import \"$s/x-other/other/all.mm0\";" "$s/x-other.mm0"
 "$lisp" elab/mm0-join.scm "$s/x-other.mm0" "$s/x-other.joined.mm0"
 rejected x-other ', not under ' extract "$s/x-other.joined.mm0" "$s/x-other.mm0" "$s/x-other" x-other

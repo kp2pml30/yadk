@@ -15,25 +15,25 @@
 		[
 			"src-natv-decrease",
 			[
-				["SX/export/export.scm", "(sym \"rec_natvArg\" (b0-b1 (car h)))", "(sym \"rec_natvArg\" 0)"]
+				["bootstrap/sx/export/export.scm", "(sym \"rec_natvArg\" (b0-b1 (car h)))", "(sym \"rec_natvArg\" 0)"]
 			],
-			"SX/cc/pilot/nat",
+			"bootstrap/sx/pilot/nat",
 			"nat_inc__rc_dec1"
 		],
 		[
 			"src-fst-sethood",
 			[
-				["SX/export/export.scm", "'((ws_fst sxx_fstSet s) (ws_snd sxx_sndSet s)", "'((ws_fst sxx_sndSet s) (ws_snd sxx_sndSet s)"]
+				["bootstrap/sx/export/export.scm", "'((ws_fst sxx_fstSet s) (ws_snd sxx_sndSet s)", "'((ws_fst sxx_sndSet s) (ws_snd sxx_sndSet s)"]
 			],
-			"SX/cc/pilot/nat",
+			"bootstrap/sx/pilot/nat",
 			"nat_inc__rc_stepSet"
 		],
 		[
 			"src-program-only",
 			[
-				["SX/lisp/nat.scm", "('Z 'Z)\n\t\t\t\t\t((or ('B0 _) ('B1 _)) `(B0 ,x))", "('Z x)\n\t\t\t\t\t((or ('B0 _) ('B1 _)) `(B0 ,x))"]
+				["bootstrap/sx/lang/nat.scm", "('Z 'Z)\n\t\t\t\t\t((or ('B0 _) ('B1 _)) `(B0 ,x))", "('Z x)\n\t\t\t\t\t((or ('B0 _) ('B1 _)) `(B0 ,x))"]
 			],
-			"SX/cc/pilot/nat",
+			"bootstrap/sx/pilot/nat",
 			"nat_dbl",
 			"statement"
 		]

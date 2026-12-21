@@ -1,7 +1,7 @@
 # `fe_tmpl` of R3.1.3 `fe/defs`: the block body of a code list, and its helpers; `fe_hval` of `fe/mem`
 
 (define-library (SX cc fe front)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl))
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl))
 	(export sx-fe-front fe-l32 fe-lit fe-hz fe-fn fe-tCallOf fe-tmpl fe-hval)
 	(begin
 		(define-sx sx-fe-front (sx-fe-tmpl)

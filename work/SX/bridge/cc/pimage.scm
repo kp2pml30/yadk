@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (backend amd64 block bkLcong) bkLc-lemma bkLc-cong)
 		(prefix (only (SX bridge cc image) F) SX/bridge/cc/image:)
 		(prefix (only (SX bridge cc wrcong) F sxc-wr-tab) SX/bridge/cc/wrcong:)

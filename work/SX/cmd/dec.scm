@@ -1,4 +1,4 @@
-# What the proof of `sxb_mod M = sxp_mod` by (SX eval eval) needs besides the decoders of (SX bridge cc wasm)
+# What the proof of `sxb_mod M = sxp_mod` by (bootstrap sx eval eval) needs besides the decoders of (SX bridge cc wasm)
 (define-library (SX cmd dec)
 	(import (owl toplevel)
 		(core file)

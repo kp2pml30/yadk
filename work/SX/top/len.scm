@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (SX rec sized) rec-sized)
+		(only (bootstrap sx rec sized) rec-sized)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(prefix (only (SX bridge cc walk) F) SX/bridge/cc/walk:)
 		(prefix (only (SX bridge bytes) F) SX/bridge/bytes:)

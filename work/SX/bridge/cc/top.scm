@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (SX enc gen) sx-sym-ne)
+		(only (bootstrap sx enc gen) sx-sym-ne)
 		(prefix (only (SX bridge cc walk) F) SX/bridge/cc/walk:))
 	(export F)
 	(begin

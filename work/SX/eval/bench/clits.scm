@@ -1,6 +1,6 @@
 # Goals of the bench units over track E's compiler base: list_take_pad Nil 2^K Z, 2^K Z
 (define-library (SX eval bench clits)
-	(import (owl toplevel) (only (SX eval eval) sx-eval-goals) (only (SX eval cc lits) cc-options) (only (SX cc base) sx-cc-base))
+	(import (owl toplevel) (only (bootstrap sx eval eval) sx-eval-goals) (only (SX eval cc lits) cc-options) (only (SX cc base) sx-cc-base))
 	(export pad-decls)
 	(begin
 		(define (nest h n leaf) (if (= n 0) leaf (list h (nest h (- n 1) leaf))))

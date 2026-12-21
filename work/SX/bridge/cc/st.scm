@@ -5,7 +5,7 @@
 		(core file)
 		(core mm1)
 		(only (core simplify) make-simplify)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge bridge) sxb-isnat sxb-natv sxb-ms sxb-pnat sxb-lit sxb-num)
 		(only (SX bridge cc pe) st-els st-nat st-el st-lty)
 		(only (model amd64 mem sem) bkM-nat bkM-suc bkM-add bkM-ne)

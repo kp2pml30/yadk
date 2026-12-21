@@ -1,7 +1,7 @@
 # The backend at the code values' equality: its instances (`c_p4c_E__at_cv_eq` ..) without the frontend's walk
 
 (define-library (SX cc bk cv)
-	(import (owl toplevel) (SX lisp sx) (SX cc fe tmpl) (SX cc bk image))
+	(import (owl toplevel) (bootstrap sx lang sx) (SX cc fe tmpl) (SX cc bk image))
 	(export sx-cc-bk-cv cv-eq p4c-compile-cv)
 	(begin
 		(define-sx sx-cc-bk-cv (sx-fe-tmpl sx-cc-bk-image)

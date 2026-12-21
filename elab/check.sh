@@ -31,5 +31,5 @@ bash elab/tests/sx-cc.sh "$lisp" "$scratch"
 bash elab/tests/sx-fe.sh "$lisp"
 bash elab/tests/sx-export.sh "$lisp"
 bash elab/tests/sx-rec.sh "$lisp"
-bash work/SX/eval/check.sh
+bash bootstrap/sx/eval/check.sh
 echo OK

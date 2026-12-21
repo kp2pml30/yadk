@@ -1,7 +1,7 @@
 # SX: the pilot and the Nat helpers against host arithmetic, the data of a program, and what the
 # checker refuses. ya-elab -I work -I . elab/tests/sx/unit.scm prints each failure and a summary
 
-(import (owl toplevel) (ya sys) (SX lisp sx) (SX lisp nat) (SX lisp sqrt))
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx lang sqrt))
 
 (define-sx sx-list (sx-nat)
 	(define-type (List t) (or ('Cons t (List t)) 'Nil))

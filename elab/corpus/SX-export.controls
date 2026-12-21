@@ -30,26 +30,26 @@
 		[
 			"src-b0-of-zero",
 			[
-				["SX/export/export.scm", "(append conds (list '(wn (wceq (cv a) (sx_Z)))))", "(append conds (list '(wceq (cv a) (sx_Z))))"],
-				["SX/export/test/own.mm0", "(~a = sx_Z /\\ y = sx_B0 a)", "(a = sx_Z /\\ y = sx_B0 a)"]
+				["bootstrap/sx/export/export.scm", "(append conds (list '(wn (wceq (cv a) (sx_Z)))))", "(append conds (list '(wceq (cv a) (sx_Z))))"],
+				["bootstrap/sx/export/test/own.mm0", "(~a = sx_Z /\\ y = sx_B0 a)", "(a = sx_Z /\\ y = sx_B0 a)"]
 			],
-			"SX/export/test/own",
+			"bootstrap/sx/export/test/own",
 			"sx_isNat_B0"
 		],
 		[
 			"src-heads-congruence",
 			[
-				["SX/export/export.scm", "(list 'oreqd pf atom)", "(list 'aneqd pf atom)"]
+				["bootstrap/sx/export/export.scm", "(list 'oreqd pf atom)", "(list 'aneqd pf atom)"]
 			],
-			"SX/export/test/own",
+			"bootstrap/sx/export/test/own",
 			"sx_isIns_iBlk"
 		],
 		[
 			"src-induction-cases-swapped",
 			[
-				["SX/export/export.scm", "(cases (map case-of order))\n\t\t\t\t\t(tree (fold (λ (acc c) (list 'eord acc c))", "(cases (map case-of order))\n\t\t\t\t\t(tree (fold (λ (acc c) (list 'eord c acc))"]
+				["bootstrap/sx/export/export.scm", "(cases (map case-of order))\n\t\t\t\t\t(tree (fold (λ (acc c) (list 'eord acc c))", "(cases (map case-of order))\n\t\t\t\t\t(tree (fold (λ (acc c) (list 'eord c acc))"]
 			],
-			"SX/export/test/own",
+			"bootstrap/sx/export/test/own",
 			"sx_isNatInd"
 		]
 	]

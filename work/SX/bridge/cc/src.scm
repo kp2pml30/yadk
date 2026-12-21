@@ -5,7 +5,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(prefix (only (SX bridge cc pimage) F) SX/bridge/cc/pimage:)
 		(prefix (only (SX cc full bk src) F) SX/cc/full/bk/src:))
 	(export F)

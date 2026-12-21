@@ -1,6 +1,6 @@
 # The p4c list sums against bk_sum, by (SX bridge nat lsum)
 (define-library (SX bridge nat p4c)
-	(import (owl toplevel) (SX bridge nat tac)
+	(import (owl toplevel) (bootstrap sx lib context)
 		(core file)
 		(only (SX bridge nat lsum) ls-parts ls-parts-g ls-text ls-pf k-lst-all k-with-sets ih tsub by-eq ws-x)
 		(only (SX bridge nat irl) KI)

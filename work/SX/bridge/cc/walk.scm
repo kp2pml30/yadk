@@ -5,7 +5,7 @@
 		(core mm1)
 		(only (SX bridge cc ty) sxc-arg)
 		(only (SX bridge cc term) sxc-memT)
-		(only (SX enc gen) sx-sym-ne)
+		(only (bootstrap sx enc gen) sx-sym-ne)
 		(prefix (only (SX bridge cc data) F) SX/bridge/cc/data:)
 		(prefix (only (SX bridge cc tmpl) F) SX/bridge/cc/tmpl:)
 		(prefix (only (SX bridge cc front) F) SX/bridge/cc/front:)

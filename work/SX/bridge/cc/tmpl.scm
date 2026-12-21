@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(SX lisp sx)
+		(bootstrap sx lang sx)
 		(only (SX cc fe tmpl) sx-fe-tmpl)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(only (SX bridge cc ty) sxc-arg sxc-case)

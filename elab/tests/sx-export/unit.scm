@@ -1,10 +1,10 @@
-# The export's refusals, over the environment of work/SX/export/rec.mm0.
+# The export's refusals, over the environment of bootstrap/sx/export/rec.mm0.
 # ya-elab -I work -I . -I elab elab/tests/sx-export/unit.scm prints each failure and a summary
 
 (import (owl toplevel) (ya sys)
 	(mm0 env) (mm0 lex) (mm0 load)
-	(SX lisp sx) (SX lisp nat)
-	(only (SX export export) sx-export-items))
+	(bootstrap sx lang sx) (bootstrap sx lang nat)
+	(only (bootstrap sx export export) sx-export-items))
 
 (define (contains? s part)
 	(let ((n (string-length s)) (k (string-length part)))
@@ -109,7 +109,7 @@
 			"the prefix c__ is no MM0 name" '("c__"))))
 
 (define (main sys)
-	(lets ((r c a (load-file (sys-fs sys) empty-cache empty-atoms "work/SX/export/rec.mm0")) (env (car r)))
+	(lets ((r c a (load-file (sys-fs sys) empty-cache empty-atoms "bootstrap/sx/export/rec.mm0")) (env (car r)))
 		(let loop ((cs cases) (failed 0))
 			(if (null? cs)
 				(begin

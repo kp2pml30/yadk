@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge bytes) sxb-proj sxb-exps)
 		(prefix (only (SX bridge cc xg) F) SX/bridge/cc/xg:)
 		(prefix (only (SX bridge cc arith) F) SX/bridge/cc/arith:))

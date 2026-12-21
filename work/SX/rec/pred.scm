@@ -1,8 +1,8 @@
-# The decrease of a call on the fuel's predecessor `nat_pred`, for `auto` decreases of (SX rec gen)
+# The decrease of a call on the fuel's predecessor `nat_pred`, for `auto` decreases of (bootstrap sx rec gen)
 (define-library (SX rec pred)
 	(import (owl toplevel)
 		(core file)
-		(only (SX rec gen) rec-fn rec-cong-table)
+		(only (bootstrap sx rec gen) rec-fn rec-cong-table)
 		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:))
 	(export F)
 	(begin

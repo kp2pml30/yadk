@@ -1,4 +1,4 @@
-import "../lemmas.mm0";
+import "../../../../bootstrap/sx/eval/lemmas.mm0";
 import "../../cc/full/fe/tmpl.mm0";
 theorem ta_irl: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sx_pair (sx_block (sx_vHelper sx_cz) sx_nil
   (sx_op (sx_fMem sx_cz) sx_nil (sx_op (sx_fConst64 sx_Z) sx_nil

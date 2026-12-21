@@ -4,11 +4,11 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (SX enc enc) F) SX/enc/enc:))
+		(prefix (only (bootstrap sx enc enc) F) bootstrap/sx/enc/enc:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/ap"))
-		(import-unit F SX/enc/enc:F)
+		(import-unit F bootstrap/sx/enc/enc:F)
 		(def F sxb_fn ((bound y set) (E (class y)) (dummy p set)) class #"{p | E. y p = ws_pr y E}")
 		(def F sxb_fn2 ((bound y b set) (E (class y b)) (dummy p set)) class #"{p | E. y E. b p = ws_pr (ws_pr y b) E}")
 		(def F sxb_ap ((F X class) (dummy z w p set)) class #"{z | E. w E. p (p = ws_pr X w /\ (p ec. F /\ z es. w))}")

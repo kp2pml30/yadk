@@ -1,7 +1,7 @@
 # SX cc bk emit: the constants, the slot emitters and the writer octets against the Python mirror
 # (R3.1.3 `emit4.py`). ya-elab -I work -I . THIS prints each failure and a summary
 
-(import (owl toplevel) (ya sys) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc x86) (SX cc wr) (SX cc bk emit))
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc x86) (SX cc wr) (SX cc bk emit))
 
 (define (from-list l) (if (eq? l 'Nil) '() (cons (cadr l) (from-list (caddr l)))))
 (define (nums l) (map nat->number (from-list l)))

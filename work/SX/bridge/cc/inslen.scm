@@ -5,7 +5,7 @@
 		(core file)
 		(core mm1)
 		(only (SX bridge bridge) sxb-natv sxb-isnat)
-		(only (SX enc gen) sx-sym-ne)
+		(only (bootstrap sx enc gen) sx-sym-ne)
 		(prefix (only (SX bridge cc pej2) F) SX/bridge/cc/pej2:)
 		(prefix (only (backend amd64 step table) F) backend/amd64/step/table:))
 	(export F)

@@ -1,7 +1,7 @@
 # The compiler end to end: `p4c_compile (r34_blocks M) (r34_data M Args B K)`, frontend, data and backend
 
 (define-library (SX cc top compile)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl)
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl)
 		(SX cc fe front) (SX cc fe walk) (SX cc top data) (SX cc bk image) (SX cc bk cv))
 	(export sx-top-compile cv-eq r34-compile)
 	(begin

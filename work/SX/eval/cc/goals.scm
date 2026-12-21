@@ -3,7 +3,7 @@
 # its body, its memory; the backend's encoders of the instructions the example compiles to; the base's
 # recursion (track C's, as E exports it) over lists and options of Nat
 (define-library (SX eval cc goals)
-	(import (owl toplevel) (only (SX lisp sx) number->nat) (only (SX eval cc lits) cc-goal)
+	(import (owl toplevel) (only (bootstrap sx lang sx) number->nat) (only (SX eval cc lits) cc-goal)
 		(only (SX cc fe tmpl) fe-tAdd fe-tConst fe-tGet fe-tBlock fe-tCall fe-brCode fe-cRet fe-i23)
 		(only (SX cc fe front) fe-tmpl fe-hval fe-hz)
 		(only (SX cc bk emit) c-bk-eMovI c-bk-eMovR c-bk-eAdd c-bk-eLd c-bk-eSt c-bk-le32 c-bk-eShr c-bk-pad c-p4-eLoad8

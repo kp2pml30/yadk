@@ -1,0 +1,12 @@
+# nat_dbl on 9000 B1-nodes by the evaluator (bench.sh)
+(define-library (bootstrap sx eval bench dbl9000)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx eval bench lits) dbl-defs dbl-decls)
+		(prefix (only (bootstrap sx eval test fns) F) bootstrap/sx/eval/test/fns:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx/eval/bench/dbl9000"))
+		(import-unit F bootstrap/sx/eval/test/fns:F)
+		(generate F (λ (env mutation) (dbl-defs 9000)))
+		(generate F (λ (env mutation) (dbl-decls env 9000)))))

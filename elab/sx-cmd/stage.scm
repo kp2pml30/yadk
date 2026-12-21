@@ -8,14 +8,14 @@
 # result, Nats as numerals; octets, the result a (List Nat) of octets, written as they are; octets-ok,
 # the result ('ok L) with L as for octets. (sx-stage sys COMMAND) with arguments IN DIR TREE [CONTROL]
 # writes into DIR: claim.mm0 (theorem sx_cmd_result: F IN.. = OUT, importing LIB's .mm0 of TREE, roots.sh),
-# proof.scm (the proof program that proves it by (SX eval eval)), untrusted.out (the run's output),
+# proof.scm (the proof program that proves it by (bootstrap sx eval eval)), untrusted.out (the run's output),
 # request (the MM0 name of F, then the mode). CONTROL is a negative control: out, the claim states
 # another value than the run; result, the evaluator claims a wrong value with the honest proof, and
 # the claim states it; differ, untrusted.out is not the run's; input, the run and the claim are on
 # another first argument than IN's
 (define-library (sx-cmd stage)
 	(import (owl toplevel) (ya sys) (only (sx-cmd chunk) sx-cmd-cut sx-cmd-wrong)
-		(only (SX lisp sx) sx-mangle number->nat nat->number sx-program-deps sx-program-types sx-program-fns
+		(only (bootstrap sx lang sx) sx-mangle number->nat nat->number sx-program-deps sx-program-types sx-program-fns
 			sx-type-name sx-type-params sx-type-shapes sx-fn-name sx-fn-params sx-fn-tvars sx-fn-fn-params))
 	(export sx-stage sx-value-datum)
 	(begin
@@ -139,14 +139,14 @@
 					(define (put-file path data) (if (not (write-file fs (string-append dir "/" path) data)) (fail "cannot write " path)))
 					(put-file "claim.mm0"
 						(string->bytes
-							(string-append "import \"" tree "/work/SX/eval/lemmas.mm0\";\nimport \"" unit-path "\";\n"
+							(string-append "import \"" tree "/bootstrap/sx/eval/lemmas.mm0\";\nimport \"" unit-path "\";\n"
 								(string-concatenate
 									(map (λ (d) (string-append "def " (symbol->string (car d)) ": class = $ " (text (cadr d)) " $;\n")) defs))
 								"theorem sx_cmd_result: $ " (text call) " = " (text rhs) " $;\n")))
 					(put-file "proof.scm"
 						(string->bytes
 							(string-append "(import (owl toplevel) (core file) (core main) (only (sx-cmd chunk) sx-cmd-goals) "
-								"(prefix (only (SX eval lemmas) F) lemmas:) (prefix (only " (str lib) " F) top:))\n"
+								"(prefix (only (bootstrap sx eval lemmas) F) lemmas:) (prefix (only " (str lib) " F) top:))\n"
 								"(define P (proof-file \"claim.mm0\"))\n"
 								"(import-unit P lemmas:F)\n(import-unit P top:F)\n"
 								"(generate P (λ (env param) (sx-cmd-goals env '" (str call) " '" (str (field cmd 'options)) " " (if mutation "#true" "#false") ")))\n"

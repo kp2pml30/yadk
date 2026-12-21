@@ -1,2 +1,2 @@
-import "../lemmas.mm0";
+import "../../../../bootstrap/sx/eval/lemmas.mm0";
 import "../../cc/full/base.mm0";

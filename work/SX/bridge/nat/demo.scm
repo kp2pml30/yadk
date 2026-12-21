@@ -2,7 +2,7 @@
 (define-library (SX bridge nat demo)
 	(import (owl toplevel)
 		(core file)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge bridge) sxb-isnat sxb-natv sxb-pnat)
 		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:)
 		(prefix (only (SX cc full bk emit) F) SX/cc/full/bk/emit:))

@@ -2,7 +2,7 @@
 (define-library (SX cc full yair)
 	(import (owl toplevel)
 		(core file)
-		(only (SX export export) sx-export)
+		(only (bootstrap sx export export) sx-export)
 		(only (SX cc yair) sx-cc-yair)
 		(prefix (only (SX cc full base) F) SX/cc/full/base:))
 	(export F)

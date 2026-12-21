@@ -1,7 +1,7 @@
 # SX cc's `c-p4c-src?` on the YAIR examples' blocks and data (work/SX/cmd/yair.scm's output): `True` on each, `False` on
 # each mutation that breaks one clause of R3.1.3's `p4c_src`. Usage: ya-elab -I work -I . THIS TERM...
 
-(import (owl toplevel) (ya sys) (SX lisp sx) (SX cc top value) (SX cc bk src))
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (SX cc top value) (SX cc bk src))
 
 (define (eqv a b) (if (equal? a b) 'True 'False))
 

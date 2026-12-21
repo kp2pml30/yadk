@@ -3,7 +3,7 @@
 # Index lookups past the end give an arbitrary default; the old `pThe` gives 0 where it is not unique
 
 (define-library (SX cc bk layout)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc x86) (SX cc wr)
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc yair) (SX cc x86) (SX cc wr)
 		(SX cc bk emit))
 	(export sx-cc-bk-layout
 		c-idx-eq c-ir-l2? c-bk-isOp c-bk-isBr c-bk-isEnd c-bk-op1 c-bk-nb c-bk-at c-bk-sig c-bk-body c-bk-bv c-bk-k

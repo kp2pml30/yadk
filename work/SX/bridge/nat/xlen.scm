@@ -2,7 +2,7 @@
 (define-library (SX bridge nat xlen)
 	(import (owl toplevel)
 		(core file)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge nat lsum) lst-all ih with-sets tsub len-nil)
 		(prefix (only (SX bridge nat pow) F) SX/bridge/nat/pow:)
 		(prefix (only (SX bridge bytes) F) SX/bridge/bytes:))

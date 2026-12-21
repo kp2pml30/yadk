@@ -1,7 +1,7 @@
 # The worklist of R3.1.3 `top/defs`: the blocks of a module, `r34_blocks`
 
 (define-library (SX cc fe walk)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl)
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl)
 		(SX cc fe front))
 	(export sx-fe-walk r34-s1 r34-s2 r34-s3 r34-s4 r34-push r34-blk r34-seen r34-B r34-W r34-I
 		r34-next r34-z0 r34-done code-size funcs-size r34-fuel r34-iter r34-fin r34-entry r34-blocks)

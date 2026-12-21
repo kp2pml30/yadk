@@ -76,99 +76,99 @@
 			"nat-rule-allows-b0z",
 			[
 				[
-					"SX/enc/types.scm",
+					"bootstrap/sx/enc/types.scm",
 					"(y = sx_Z \\/ E. a (a es. i /\\ (~ a = sx_Z /\\ y = sx_B0 a))) \\/ E. a (a es. i /\\ y = sx_B1 a))\")",
 					"(y = sx_Z \\/ E. a (a es. i /\\ y = sx_B0 a)) \\/ E. a (a es. i /\\ y = sx_B1 a))\")"
 				],
 				[
-					"SX/enc/types.scm",
+					"bootstrap/sx/enc/types.scm",
 					"#\"iterEdge i y sxr_Nat <-> (y = sx_Z \\/ E. a (a es. i /\\ (~ a = sx_Z /\\ y = sx_B0 a)))",
 					"#\"iterEdge i y sxr_Nat <-> (y = sx_Z \\/ E. a (a es. i /\\ y = sx_B0 a))"
 				],
 				[
-					"SX/enc/types.scm",
+					"bootstrap/sx/enc/types.scm",
 					"(aneq2d (Lsyl (Lsyl Teqeq1 (bi2i mSetEq)) anr))))",
 					"(Lsyl (Lsyl Teqeq1 (bi2i mSetEq)) anr)))"
 				],
 				[
-					"SX/enc/types.mm0",
+					"bootstrap/sx/enc/types.mm0",
 					"relationClass i y ((y = sx_Z \\/ E. a (a es. i /\\ (~ a = sx_Z /\\ y = sx_B0 a)))",
 					"relationClass i y ((y = sx_Z \\/ E. a (a es. i /\\ y = sx_B0 a))"
 				]
 			],
-			"SX/enc/types",
+			"bootstrap/sx/enc/types",
 			"sx_isNatCases"
 		],
 		[
 			"symbol-double-dash",
 			[
 				[
-					"SX/enc/check.scm",
+					"bootstrap/sx/enc/check.scm",
 					"(a-to-b 0)))))",
 					"(a-to-b 0) (a--b 0)))))"
 				]
 			],
-			"SX/enc/check",
+			"bootstrap/sx/enc/check",
 			"generate"
 		],
 		[
 			"symbol-twice",
 			[
 				[
-					"SX/enc/check.scm",
+					"bootstrap/sx/enc/check.scm",
 					"(a-to-b 0)))))",
 					"(a-to-b 0) (t3 1)))))"
 				]
 			],
-			"SX/enc/check",
+			"bootstrap/sx/enc/check",
 			"generate"
 		],
 		[
 			"symbol-arity-9",
 			[
 				[
-					"SX/enc/check.scm",
+					"bootstrap/sx/enc/check.scm",
 					"(a-to-b 0)))))",
 					"(a-to-b 0) (t9 9)))))"
 				]
 			],
-			"SX/enc/check",
+			"bootstrap/sx/enc/check",
 			"generate"
 		],
 		[
 			"symbol-reserved-name",
 			[
 				[
-					"SX/enc/check.scm",
+					"bootstrap/sx/enc/check.scm",
 					"(a-to-b 0)))))",
 					"(a-to-b 0) (head 0)))))"
 				]
 			],
-			"SX/enc/check",
+			"bootstrap/sx/enc/check",
 			"generate"
 		],
 		[
 			"symbol-reserved-suffix",
 			[
 				[
-					"SX/enc/check.scm",
+					"bootstrap/sx/enc/check.scm",
 					"(a-to-b 0)))))",
 					"(a-to-b 0) (Some-set 0)))))"
 				]
 			],
-			"SX/enc/check",
+			"bootstrap/sx/enc/check",
 			"generate"
 		],
 		[
 			"pair-bad-name",
 			[
 				[
-					"SX/enc/check.scm",
+					"bootstrap/sx/enc/check.scm",
 					"(a->b a-to-b)))))))",
 					"(a->b a-to-b) (x--y foo?)))))))"
 				]
 			],
-			"SX/enc/check",
+			"bootstrap/sx/enc/check",
 			"generate"
 		]
 	]

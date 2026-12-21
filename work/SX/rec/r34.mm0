@@ -1,4 +1,4 @@
-import "loop.mm0";
+import "../../../bootstrap/sx/rec/loop.mm0";
 import "../../../e2e/step.mm0";
 --| The step relation of `r34_fin` at a set
 theorem r34_RApp (M: class) (v: set): $ rec_app (r34_R M) v = r34_next M v $;

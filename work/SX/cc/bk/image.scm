@@ -3,7 +3,7 @@
 # node `(J, M, T)`, cell `C`, octet `i`) become emission in order; each such def notes its bridge
 
 (define-library (SX cc bk image)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc x86) (SX cc wr)
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc yair) (SX cc x86) (SX cc wr)
 		(SX cc bk emit) (SX cc bk layout))
 	(export sx-cc-bk-image
 		c-bk-ltCode c-p4c-mcode c-p4c-jcode c-p4c-jcode-in c-p4c-jcode-out c-p4c-ureg c-p4c-uop c-p4c-ucode c-p4c-gcode

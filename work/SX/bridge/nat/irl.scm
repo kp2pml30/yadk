@@ -2,7 +2,7 @@
 (define-library (SX bridge nat irl)
 	(import (owl toplevel)
 		(core file)
-		(SX bridge nat tac)
+		(bootstrap sx lib context)
 		(only (SX bridge nat lsum) k-all-pf k-sized-ind-pf k-cons-sized-pf k-nil-sized-pf k-len-ty-pf k-nth-ty-pf k-nil-lt-pf)
 		(prefix (only (SX bridge nat lsum) F) SX/bridge/nat/lsum:))
 	(export F KI)

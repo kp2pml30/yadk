@@ -11,7 +11,7 @@
 # a time; --control claim|row is a negative control (prem.scm), for gates: refused by the prover, then judged by
 # mm0-c: claim, the honest run's MMB against the control's claim; row, the control's proof with the honest proofs of
 # the theorems that fail (by MMU: the first such run is cold). --decoders proves the decoders on the inputs and their
-# types instead of the premises (prem.scm), apart as their units are of another world (SX/eval/lemmas); control claim
+# types instead of the premises (prem.scm), apart as their units are of another world (bootstrap/sx/eval/lemmas); control claim
 # only. --unit PATH, a path under a root without extension, writes the claim and its proof as the unit PATH (unit.sh). It needs
 # ya-elab, mm0-c and the proof libraries of a tree (roots.sh): TREE, else the first above the current directory,
 # else ya-elab's own
@@ -155,14 +155,14 @@ cat >"$s/gen.scm" <<'EOF'
 					(else
 						(sx-prem (car data) (num (list-ref args 5)) (num (list-ref args 6)) (map num (list-tail args 7))
 							(if (equal? (list-ref args 3) "-") #false (string->symbol (list-ref args 3))) decoders))))
-			# the units the claim imports, their libraries' names
-			(units (if decoders '(("SX/eval/lemmas" . "SX eval lemmas") ("SX/cmd/dec" . "SX cmd dec")) '(("SX/cmd/prem/lemmas" . "SX cmd prem lemmas"))))
+			# the units the claim imports, by path, and their libraries' names
+			(units (if decoders '(("bootstrap/sx/eval/lemmas" . "bootstrap sx eval lemmas") ("work/SX/cmd/dec" . "SX cmd dec")) '(("work/SX/cmd/prem/lemmas" . "SX cmd prem lemmas"))))
 			(each (λ (f) (string-concatenate (map f units)))))
 		(if (pair? r)
 			(lets ((claim (car r)) (proof (cdr r)))
 				(if (not (and
 							(write-file fs (string-append dir "/claim.mm0")
-								(string->bytes (string-append (each (λ (u) (string-append "import \"" (list-ref args 2) "/work/" (car u) ".mm0\";\n"))) claim)))
+								(string->bytes (string-append (each (λ (u) (string-append "import \"" (list-ref args 2) "/" (car u) ".mm0\";\n"))) claim)))
 							(write-file fs (string-append dir "/proof.scm")
 								(string->bytes
 									(string-append "(import (owl toplevel) (core file) (core main) (core mm1)" (if decoders " (only (sx-cmd dec) sx-cmd-dec)" "")

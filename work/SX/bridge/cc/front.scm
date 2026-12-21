@@ -4,7 +4,7 @@
 		(core file)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(only (SX bridge cc tmpl) sxc-tmpl-proof)
-		(only (SX enc gen) sx-sym-ne)
+		(only (bootstrap sx enc gen) sx-sym-ne)
 		(prefix (only (SX bridge cc tmpl) F) SX/bridge/cc/tmpl:)
 		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:)
 		(prefix (only (SX bridge cc wasmfn) F) SX/bridge/cc/wasmfn:)
