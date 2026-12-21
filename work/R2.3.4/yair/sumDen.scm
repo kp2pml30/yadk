@@ -6,14 +6,14 @@
 		(prefix (only (R2.3.4 yair irSem) F) R2.3.4/yair/irSem:)
 		(prefix (only (R2.3.4 yair irCat) F) R2.3.4/yair/irCat:)
 		(prefix (only (R2.3.4 yair sumProg) F) R2.3.4/yair/sumProg:)
-		(prefix (only (R2.3.3 yair sumDefs) F) R2.3.3/yair/sumDefs:))
+		(prefix (only (model yair sumDefs) F) model/yair/sumDefs:))
 	(export F pS nS lS opS tW64S sigRetS sigS retBodyS fS jump2S arm2S arm1S bodyS pth mp3 mp2 codePf prj pre app2 law lkPf gEn gZw nth mkChain argsPf argsPf%m getE shiftE pushE pushEe qlPf semP hgW hgT hrG hrMem hrAddr gE opPf opPf%m lvl lvl%m czS A7S A6S A5S A4S A3S A2S A1S A0S lv lv%m brS L1S L0S startPf lastPf hv64 hz0 sigT1 sigT2 sigT3)
 	(begin
 		(define F (unit "R2.3.4/yair/sumDen"))
 		(import-unit F R2.3.4/yair/irSem:F)
 		(import-unit F R2.3.4/yair/irCat:F)
 		(import-unit F R2.3.4/yair/sumProg:F)
-		(import-unit F R2.3.3/yair/sumDefs:F)
+		(import-unit F model/yair/sumDefs:F)
 		(define (pS a b) (list 'ir_pairIsSet a b))
 		(define (nS k) (if (= k 0) 'ir_czIsSet (pS 'ir_czIsSet (nS (- k 1)))))
 		(define lS

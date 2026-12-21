@@ -6,7 +6,7 @@ R3.1.1 is never edited.
 
 ## Current Proof
 
-Run `bash ya-elab/corpus/check.sh --test R3.1.2 R3.1.2-instance` from the repository root. `r312.scm` proves the general milestone; `r311.scm` proves the instance-world milestone. Their `.mm0` files are the models. The notes below describe the original MM1 implementation
+Run `bash elab/corpus/check.sh --test R3.1.2 R3.1.2-instance` from the repository root. `r312.scm` proves the general milestone; `r311.scm` proves the instance-world milestone. Their `.mm0` files are the models. The notes below describe the original MM1 implementation
 
 ## Tools
 

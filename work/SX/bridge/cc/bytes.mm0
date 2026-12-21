@@ -1,7 +1,0 @@
-import "wr.mm0";
-import "../../cc/full/bk/emit.mm0";
-theorem sxc_bk_4 (B C D E: class):
-  $ sx_isNat B -> sx_isNat C -> sx_isNat D -> sx_isNat E -> sxb_bytes (c_bk_4 B C D E) = bk_4 (natv B) (natv C) (natv D) (natv E) $;
-theorem sxc_bk_le32S (A B C D E: class): $ sx_isNat B -> sx_isNat C -> sx_isNat D -> sx_isNat E ->
-  natv B = wr_lo A -> natv C = wr_lo (wr_hi A) -> natv D = wr_lo (wr_hi (wr_hi A)) -> natv E = wr_lo (wr_hi (wr_hi (wr_hi A))) ->
-  sxb_bytes (c_bk_4 B C D E) = bk_le32 A $;

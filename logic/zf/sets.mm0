@@ -1,0 +1,6 @@
+import "set.mm0";
+
+theorem separate (a: set) {x z: set} (p: wff z):
+  $ E. x A. z (z es. x <-> z es. a /\ p) $;
+def zEmpty (z .i: set): wff = $ A. i ~i es. z $;
+theorem emptySet {z: set}: $ E. z zEmpty z $;

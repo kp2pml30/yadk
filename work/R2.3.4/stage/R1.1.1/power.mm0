@@ -1,7 +1,0 @@
-import "../R0.2c/word/graph.mm0";
-import "../R0.2c/transport/ring.mm0";
-def word_scale (B: class) (x y: set): wff = $ y = pMul x B $;
-def word_scaleCode (B: class) (p .x .y: set): wff = $ E. x E. y (zOp x y p /\ word_scale B x y) $;
-def word_scaleGraph (B: class) (.p: set): class = $ {p | word_scaleCode B p} $;
-def word_power (B: class) (i v .u: set): wff = $ E. u (u = ms mz /\ foldVal u (word_scaleGraph B) i v) $;
-theorem word_powerZero (B: class) {i u: set}: $ zEmpty i -> u = ms mz -> word_power B i u $;

@@ -1,2 +1,0 @@
-import "../arith/laws.mm0";
-theorem word_predAt (M:class) (u n n2 d d2:set): $ pNat M -> u = ms mz -> ~ n = mz -> word_subAt M n u n2 -> paLT d n2 -> word_addAt M d u d2 -> paLT d2 n $;

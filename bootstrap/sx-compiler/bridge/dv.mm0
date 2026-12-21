@@ -1,0 +1,51 @@
+import "range.mm0";
+import "../export/bk/cv.mm0";
+import "xg.mm0";
+import "../decode/nat/irl.mm0";
+import "bk.mm0";
+theorem sxbd_frN (X1 X2 X3 X4: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet X3 -> ws_isSet X4 -> sx_sized X4 -> sx_head X4 = sym_Nil ->
+  c_p4c_frame__at_cv_eq X1 X2 X3 X4 = sx_Nil $;
+theorem sxbd_frC (X1 X2 X3 X4: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet X3 -> ws_isSet X4 -> sx_sized X4 -> ~ sx_head X4 = sym_Nil ->
+  c_p4c_frame__at_cv_eq X1 X2 X3 X4 = c_p4c_frame__1__at_cv_eq X1 X2 X3 X4 (c_p4c_frame__at_cv_eq X1 X2 X3 (sx_arg2 X4)) $;
+theorem sxbd_ceN (X1 X2 X3 X4 X5: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet X3 -> ws_isSet X4 -> ws_isSet X5 -> sx_sized X5 ->
+  sx_head X5 = sym_Nil -> c_p4c_cells__at_cv_eq X1 X2 X3 X4 X5 = sx_Nil $;
+theorem sxbd_ceC (X1 X2 X3 X4 X5: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet X3 -> ws_isSet X4 -> ws_isSet X5 -> sx_sized X5 ->
+  ~ sx_head X5 = sym_Nil ->
+  c_p4c_cells__at_cv_eq X1 X2 X3 X4 X5 = sx_Cons (c_p4c_enc__at_cv_eq X1 X2 X3 X4 (sx_arg1 X5)) (c_p4c_cells__at_cv_eq X1 X2 X3 X4 (sx_arg2 X5)) $;
+theorem sxbd_tbN (X1 X2 X3 X4: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet X3 -> ws_isSet X4 -> sx_sized X4 -> sx_head X4 = sym_nil ->
+  c_p4c_tabs__at_cv_eq X1 X2 X3 X4 = sx_Nil $;
+theorem sxbd_tbC (X1 X2 X3 X4: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet X3 -> ws_isSet X4 -> sx_sized X4 -> ~ sx_head X4 = sym_nil ->
+  c_p4c_tabs__at_cv_eq X1 X2 X3 X4 = list_append (c_p4c_cells__at_cv_eq X1 X2 X3 (sx_arg2 (sx_arg1 X4))
+    (list_take_pad (c_irl_list (sx_arg3 (sx_arg1 X4))) (c_bk_ncell (c_p4_old X2)) (sx_wordV sx_Z))) (c_p4c_tabs__at_cv_eq X1 X2 X3 (sx_arg2 X4)) $;
+--| The data cells' count, given the table count and width
+theorem sxbd_dvLen (X1 X2 D: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+  natv (c_irl_len (c_bk_dt (c_p4_old X2))) = bk_nt (p4_old D) -> natv (c_bk_ncell (c_p4_old X2)) = bk_ncell (p4_old D) ->
+  natv (list_len (c_p4c_DV__at_cv_eq X1 X2)) = bk_ncells (p4_old D) $;
+--| Each data cell is the old one, given the frame's size, the tables' count and width, and each frame and table cell's
+--| encoding at SX indices `j`, `s`, `t` whose values are the old indices `i`, `r`, `i`
+theorem sxbd_dvCell (X1 X2 L D K: class) {i j r s t: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+  natv (c_bk_k X1 sx_Z) = bk_k L mz ->
+  natv (c_irl_len (c_bk_dt (c_p4_old X2))) = bk_nt (p4_old D) -> natv (c_bk_ncell (c_p4_old X2)) = bk_ncell (p4_old D) ->
+  A. i A. j (sx_isNat j -> paLT (natv j) (bk_k L mz) -> i = natv j ->
+    natv (c_p4c_enc__at_cv_eq X1 X2 (c_p4c_total X1) (c_irl_nth_or (c_bk_sig X1 sx_Z) j (sx_tWord sx_w1)) (c_irl_nth_or (c_bk_dp (c_p4_old X2)) j (sx_wordV sx_Z))) =
+      p4c_enc L D (bk_at (bk_sig L mz) i) (bk_at (bk_dp (p4_old D)) i)) ->
+  A. r A. i A. s (sx_isNat s -> A. t (sx_isNat t -> paLT (natv s) (bk_nt (p4_old D)) -> paLT (natv t) (bk_ncell (p4_old D)) -> r = natv s -> i = natv t ->
+    natv (c_p4c_enc__at_cv_eq X1 X2 (c_p4c_total X1) (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old X2)) s sx_Z))
+      (list_nth_or (list_take_pad (c_irl_list (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old X2)) s sx_Z))) (c_bk_ncell (c_p4_old X2)) (sx_wordV sx_Z)) t sx_Z)) =
+      p4c_enc L D (bk_te (p4_old D) r) (bk_at (bk_tc (p4_old D) r) i))) ->
+  sx_isNat K -> paLT (natv K) (natv (list_len (c_p4c_DV__at_cv_eq X1 X2))) ->
+  p4c_dcell L D (natv K) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) K sx_Z)) $;
+--| With the cell relation functional (R3.1.3's `p4cS_dcFun`), the SX cell is the only one: `p4cS_fdvU`, for `p4cS_fdvAt`
+theorem sxbd_dvU (X1 X2 L D K: class) {i j r s t v w c: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+  natv (c_bk_k X1 sx_Z) = bk_k L mz ->
+  natv (c_irl_len (c_bk_dt (c_p4_old X2))) = bk_nt (p4_old D) -> natv (c_bk_ncell (c_p4_old X2)) = bk_ncell (p4_old D) ->
+  A. i A. j (sx_isNat j -> paLT (natv j) (bk_k L mz) -> i = natv j ->
+    natv (c_p4c_enc__at_cv_eq X1 X2 (c_p4c_total X1) (c_irl_nth_or (c_bk_sig X1 sx_Z) j (sx_tWord sx_w1)) (c_irl_nth_or (c_bk_dp (c_p4_old X2)) j (sx_wordV sx_Z))) =
+      p4c_enc L D (bk_at (bk_sig L mz) i) (bk_at (bk_dp (p4_old D)) i)) ->
+  A. r A. i A. s (sx_isNat s -> A. t (sx_isNat t -> paLT (natv s) (bk_nt (p4_old D)) -> paLT (natv t) (bk_ncell (p4_old D)) -> r = natv s -> i = natv t ->
+    natv (c_p4c_enc__at_cv_eq X1 X2 (c_p4c_total X1) (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old X2)) s sx_Z))
+      (list_nth_or (list_take_pad (c_irl_list (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old X2)) s sx_Z))) (c_bk_ncell (c_p4_old X2)) (sx_wordV sx_Z)) t sx_Z)) =
+      p4c_enc L D (bk_te (p4_old D) r) (bk_at (bk_tc (p4_old D) r) i))) ->
+  sx_isNat K -> paLT (natv K) (natv (list_len (c_p4c_DV__at_cv_eq X1 X2))) ->
+  A. v A. w (p4c_dcell L D (natv K) v -> p4c_dcell L D (natv K) w -> v = w) ->
+  A. c (p4c_dcell L D (natv K) c <-> c = natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) K sx_Z)) $;

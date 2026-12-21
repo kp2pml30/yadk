@@ -1,0 +1,74 @@
+{
+	"spec": [
+		[
+			"direct-false",
+			"sx_head (c_src_direct L D J M T X) = sym_True ->",
+			"sx_head (c_src_direct L D J M T X) = sym_False ->"
+		],
+		[
+			"direct-other-index",
+			"(natv J) (natv M) (natv T) (sxb_idx X) r $;",
+			"(natv J) (natv M) (natv T) mz r $;"
+		],
+		[
+			"heapAt-false",
+			"sx_head (c_src_heapAt (c_p4_heaps D) H) = sym_True ->",
+			"sx_head (c_src_heapAt (c_p4_heaps D) H) = sym_False ->"
+		],
+		[
+			"heapAt-any-handle",
+			"p4_handle (sxb_data G D) r = sxb_idx H)",
+			"p4_handle (sxb_data G D) r = sxb_idx D)"
+		]
+	],
+	"source": [
+		[
+			"hit-false",
+			[
+				[
+					"bootstrap/sx-compiler/bridge/srcy.scm",
+					"(c_idx_eq (sx_arg1 H) X = sx_True) sx_True (c_src_heapAt R X)\"",
+					"(c_idx_eq (sx_arg1 H) X = sx_True) sx_False (c_src_heapAt R X)\""
+				]
+			],
+			"bootstrap/sx-compiler/bridge/srcy",
+			"sxs_haPair"
+		],
+		[
+			"fMem-any-op",
+			[
+				[
+					"bootstrap/sx-compiler/bridge/srcz.scm",
+					"(define op-heads '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fGet fAddr))",
+					"(define op-heads '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fGet))"
+				]
+			],
+			"bootstrap/sx-compiler/bridge/srcz",
+			"sxs_opMemD"
+		],
+		[
+			"mem-as-shift",
+			[
+				[
+					"bootstrap/sx-compiler/bridge/srcz1.scm",
+					"(iand ,(up (h 7) 3) (orld (orld (orld ,c)))))))",
+					"(iand ,(up (h 7) 3) (orld (orld (orrd ,c)))))))"
+				]
+			],
+			"bootstrap/sx-compiler/bridge/srcz1",
+			"sxsz_memEx"
+		],
+		[
+			"store-as-load",
+			[
+				[
+					"bootstrap/sx-compiler/bridge/srcz1.scm",
+					"(curry 12 `(Lsyl orr (Lsyl orr ,(ex-fak h",
+					"(curry 12 `(Lsyl orr (Lsyl orl ,(ex-fak h"
+				]
+			],
+			"bootstrap/sx-compiler/bridge/srcz1",
+			"sxsz_stEx"
+		]
+	]
+}

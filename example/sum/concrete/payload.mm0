@@ -1,0 +1,7 @@
+import "../tags.mm0";
+import "../../../logic/word/byte.mm0";
+def word_numAt (M:class) (l x:set): wff = $ word_below M x /\ x = l $;
+def word_ltAt (M:class) (a b:set): wff = $ word_below M a /\ word_below M b /\ paLT a b $;
+def word_byteAt (M:class) (a i b:set): wff = $ word_below M a /\ word_octet a i b $;
+def word_zextAt (M N:class) (a b:set): wff = $ word_below M a /\ word_below N b /\ a =s b $;
+def word_select (n:class) (P Q R:wff): wff = $ n = c1 /\ P \/ n = c8 /\ Q \/ n = c64 /\ R $;

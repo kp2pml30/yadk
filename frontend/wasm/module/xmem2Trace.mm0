@@ -1,0 +1,9 @@
+import "xmem2Defs.mm0";
+import "ty.mm0";
+--| The helper changes the zero page during the call. After return the caller reads 1 and traps at address 65536
+theorem fg2_trace: $ ws_steps fg2_mod fgxm_nine (ms fgxm_nine) (ws_boot fg2_mod ws_xArgs) (ws_bounds fg2_post) $;
+--| Restoring the call-entry heap changes the caller's outcome to a normal return
+theorem fg2_staleReturn: $ ws_steps fg2_mod fgxm_nine ws_n4 (fg2_c fgxm_load ws_xZero fgxm_mem) (ws_ok ws_xZero fgxm_mem) $;
+--| Swapping the helper's store operands also leaves byte 0 unchanged, so the same caller returns normally
+theorem fg2_swapReturn: $ ws_steps fg2_mod fgxm_nine ws_n4 (fg2_c fgxm_load ws_xZero fg2_swap) (ws_ok ws_xZero fg2_swap) $;
+theorem fg2_trap: $ fe_wTrap fg2_mod fgxm_nine ws_xArgs $;

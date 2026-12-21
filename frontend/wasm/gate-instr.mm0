@@ -1,0 +1,8 @@
+import "instr/accept.mm0";
+import "instr/valid.mm0";
+import "instr/memWorld.mm0";
+import "instr/xsim.mm0";
+--| Slice 1 on `f(1)`: compiles to a valid program; in every instance world budget 8 returns and budget 7 traps as in WASM
+theorem fe_xMilestone {c w: set}: $ fe_compile ws_xMod = fe_ok fe_xProg /\ ir_valid fe_xProg /\
+  A. c A. w (fe_world word_V fe_xProg ws_n8 w -> fe_entry ws_xMod ws_xArgs c w -> fe_sim word_V ws_xMod fe_xProg ws_n8 ws_xArgs c) /\
+  A. c A. w (fe_world word_V fe_xProg ws_n7 w -> fe_entry ws_xMod ws_xArgs c w -> fe_sim word_V ws_xMod fe_xProg ws_n7 ws_xArgs c) $;

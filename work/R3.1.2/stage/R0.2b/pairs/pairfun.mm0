@@ -1,3 +1,0 @@
-import "injective.mm0";
-
-theorem opUnique (a b p q: set): $ zOp a b p -> zOp a b q -> p =s q $;

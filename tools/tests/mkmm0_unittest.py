@@ -1,19 +1,17 @@
 """
-Run work/R2.3/test_mkmm0.py against tools/mkmm0.scm.
+Run tools/tests/test_mkmm0.py against tools/mkmm0.scm.
 
 Every input of the test goes through both programs; exit status, stdout, stderr and the output
 file must agree byte for byte before the test's own assertions run on the Lisp result.
 """
 
 import subprocess
-import sys
 import unittest
 from pathlib import Path
 
-root = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(root / 'work/R2.3'))
-
 import test_mkmm0
+
+root = Path(__file__).resolve().parents[2]
 
 python_generate = test_mkmm0.Mkmm0Test.generate
 

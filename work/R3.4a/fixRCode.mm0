@@ -1,6 +1,0 @@
-import "fixRMem.mm0";
-theorem r34fr_slot0: $ x_at (bk_E r34f_blocks r34f_data) mz = bk_eMovI x_rax u1 $;
-theorem r34fr_slot1: $ x_at (bk_E r34f_blocks r34f_data) u1 = bk_eSt x_rax r34fr_A $;
-theorem r34fr_slot2: $ x_at (bk_E r34f_blocks r34f_data) u2 = bk_eLd x_rdi r34fr_A $;
-theorem r34fr_slot3: $ x_at (bk_E r34f_blocks r34f_data) (Tb1 u1) = bk_eMovI x_rax x_exitNr $;
-theorem r34fr_slot4: $ x_at (bk_E r34f_blocks r34f_data) u4 = bk_eSys $;

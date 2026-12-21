@@ -1,0 +1,1 @@
+hello-images.scm: 6129 theorems elaborated and replay-checked, 0 errors; proves the first 1256 of 1256 declarations of ../example/hello/images.mm0

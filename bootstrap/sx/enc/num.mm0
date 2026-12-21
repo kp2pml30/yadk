@@ -1,0 +1,14 @@
+import "../../../model/wasm/core/pair.mm0";
+theorem sxn_b0inj (A B: class): $ pNat A -> pNat B -> Tb0 A = Tb0 B -> A = B $;
+theorem sxn_b1inj (A B: class): $ pNat A -> pNat B -> Tb1 A = Tb1 B -> A = B $;
+theorem sxn_par (A B: class): $ pNat A -> pNat B -> ~ Tb1 A = Tb0 B $;
+--| The decision lemmas: naturality and inequality of numerals, by their lowest bits
+theorem sxn_nat_b0 (A: class) (h: $ pNat A $): $ pNat (Tb0 A) $;
+theorem sxn_nat_b1 (A: class) (h: $ pNat A $): $ pNat (Tb1 A) $;
+theorem sxn_necom (A B: class) (h: $ ~ A = B $): $ ~ B = A $;
+theorem sxn_ne_b1z (A: class) (h: $ pNat A $): $ ~ Tb1 A = mz $;
+theorem sxn_ne_b0z (A: class) (h: $ pNat A $) (k: $ ~ A = mz $): $ ~ Tb0 A = mz $;
+theorem sxn_ne_10 (A B: class) (ha: $ pNat A $) (hb: $ pNat B $): $ ~ Tb1 A = Tb0 B $;
+theorem sxn_ne_01 (A B: class) (ha: $ pNat A $) (hb: $ pNat B $): $ ~ Tb0 A = Tb1 B $;
+theorem sxn_ne_00 (A B: class) (ha: $ pNat A $) (hb: $ pNat B $) (k: $ ~ A = B $): $ ~ Tb0 A = Tb0 B $;
+theorem sxn_ne_11 (A B: class) (ha: $ pNat A $) (hb: $ pNat B $) (k: $ ~ A = B $): $ ~ Tb1 A = Tb1 B $;

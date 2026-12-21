@@ -1,0 +1,22 @@
+# Bridges of `backend/amd64/block/defs` layout constants: the one-slot index graphs `bk_T0`, `bk_Z0`
+(define-library (bootstrap sx-compiler bridge layout)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(prefix (only (bootstrap sx-compiler bridge bk) F) bootstrap/sx-compiler/bridge/bk:)
+		(prefix (only (bootstrap sx-compiler export bk layout) F) bootstrap/sx-compiler/export/bk/layout:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/bridge/layout"))
+		(import-unit F bootstrap/sx-compiler/bridge/bk:F)
+		(import-unit F bootstrap/sx-compiler/export/bk/layout:F)
+		# `sxb_ix (sxb_natl [n]) = relationClass i t (i = mz /\ t = natv n)` in the context of a true premise
+		(define (one n)
+			(lets ((nv (sxb-natv n))
+					(d `(mEqTrd (La1i (ax_mp sx_isList_Nil (ax_mp ,(sxb-isnat n) sxb_natlCons)))
+						(sylc ir_pairEq ,nv (La1i sxb_natlNil))))
+					(sa `(sylc sxb_setEq ,nv (La1i (ax_mp (ax_mp ,(sxb-isnat n) natvNat) ws_natSet)))))
+				`(ax_mp sx_isNat_Z @ !! wrCode_relCong i t @ bitrd (Lsyl sxb_nthEq ,d) (Lsyl sxb_slotLast ,sa))))
+		(theorem F pub sxc_bk_T0 () #"sxb_ix (sxb_natl c_bk_T0) = bk_T0" (one #xB8))
+		(theorem F pub sxc_bk_Z0 () #"sxb_ix (sxb_natl c_bk_Z0) = bk_Z0" (one 0))))

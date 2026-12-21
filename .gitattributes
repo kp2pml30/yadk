@@ -26,5 +26,14 @@ third-party/**      linguist-vendored
 # Generated files — not counted as project code
 # *.generated.*    linguist-generated   # uncomment and extend as needed
 
-# Byte-pinned proof sources: keep bytes as written
+# Byte-pinned proof sources, the directories of elab/roots: keep bytes as written
 work/** -text
+logic/** -text
+model/** -text
+frontend/** -text
+backend/** -text
+e2e/** -text
+bootstrap/sx/** -text
+bootstrap/sx-compiler/** -text
+cmd/** -text
+example/** -text

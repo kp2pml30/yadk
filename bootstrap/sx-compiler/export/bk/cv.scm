@@ -1,0 +1,17 @@
+# The whole compiler's export: sx-cc-bk-cv
+(define-library (bootstrap sx-compiler export bk cv)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx export export) sx-export)
+		(only (bootstrap sx-compiler src bk cv) sx-cc-bk-cv)
+		(only (bootstrap sx-compiler src yair) sx-cc-yair)
+		(only (bootstrap sx-compiler src fe wasm) sx-fe-wasm)
+		(only (bootstrap sx-compiler src fe tmpl) sx-fe-tmpl)
+		(prefix (only (bootstrap sx-compiler export fe tmpl) F) bootstrap/sx-compiler/export/fe/tmpl:)
+		(prefix (only (bootstrap sx-compiler export bk image) F) bootstrap/sx-compiler/export/bk/image:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/export/bk/cv"))
+		(import-unit F bootstrap/sx-compiler/export/fe/tmpl:F)
+		(import-unit F bootstrap/sx-compiler/export/bk/image:F)
+		(generate F (sx-export sx-cc-bk-cv "" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_") (cons sx-fe-tmpl "c_"))))))

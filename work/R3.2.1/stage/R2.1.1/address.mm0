@@ -1,6 +1,0 @@
-import "../../../R2.3.2-hello/stage/R1.1.1/model.mm0";
-
-def x_addr (I: class): class = $ pAdd u400000 I $;
-def x_preimage (A: class) {.i: set}: class = $ pAb i (x_addr i = A) $;
-def x_offset (A: class): class = $ pThe (x_preimage A) $;
-theorem x_offsetAddr (I: class): $ pNat I -> x_offset (x_addr I) = I $;

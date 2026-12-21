@@ -4,14 +4,14 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R2.4.1 sysmem request) F) R2.4.1/sysmem/request:)
-		(prefix (only (R1.2.1 sets sets) F) R1.2.1/sets/sets:)
-		(prefix (only (R1.2.1 literals one) F) R1.2.1/literals/one:))
+		(prefix (only (logic bytes sets) F) logic/bytes/sets:)
+		(prefix (only (logic bytes literal one) F) logic/bytes/literal/one:))
 	(export F)
 	(begin
 		(define F (unit "R2.4.1/sysmem/examples"))
 		(import-unit F R2.4.1/sysmem/request:F)
-		(import-unit F R1.2.1/sets/sets:F)
-		(import-unit F R1.2.1/literals/one:F)
+		(import-unit F logic/bytes/sets:F)
+		(import-unit F logic/bytes/literal/one:F)
 		(theorem F sys_singleAt ((h m p g set)) #"zOp h m p -> upair p p g -> sys_at g h m"
 			'(exp @ iand
 				(!! put t @ exp @ iand (mpbird (Lsyl opCongP anl) anrl)

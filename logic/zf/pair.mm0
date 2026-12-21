@@ -1,0 +1,9 @@
+import "sets.mm0";
+
+def upair (a b u .z: set): wff = $ A. z (z es. u <-> z =s a \/ z =s b) $;
+def branchVal (p: wff) (a b z: set): wff = $ (p /\ z =s a) \/ (~p /\ z =s b) $;
+def tags (d e .y: set): wff = $ (E. y (y es. d /\ y =s e)) /\ E. y (y es. d /\ ~y =s e) $;
+theorem pairExists (a b: set) {u: set}: $ E. u upair a b u $;
+
+def zOp (a b p .s .t: set): wff = $ E. s E. t (upair a a s /\ upair a b t /\ upair s t p) $;
+theorem orderedPairExists (a b: set) {p: set}: $ E. p zOp a b p $;

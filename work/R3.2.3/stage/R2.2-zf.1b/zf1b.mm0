@@ -1,3 +1,0 @@
-import "run/milestone.mm0";
-import "tests/tests.mm0";
-import "tests/control.mm0";

@@ -1,9 +1,0 @@
-import "fold.mm0";
-import "../pairs/injective.mm0";
-
-def relationClass {a b: set} (P: wff a b) (.p: set): class = $ {p | E. a E. b (zOp a b p /\ P)} $;
-def foldStable (z: set) (R P: class) (.e .n .m .v .w: set): wff =
-  $ (A. e (zEmpty e -> iterEdge e z P)) /\
-    A. n A. m A. v A. w (iterEdge n v P -> zSucc n m -> iterEdge v w R -> iterEdge m w P) $;
-theorem foldInduction (z: set) (R P: class) (n v: set):
-  $ foldStable z R P -> foldVal z R n v -> iterEdge n v P $;

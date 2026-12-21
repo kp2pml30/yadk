@@ -1,7 +1,0 @@
-import "../nat/xlen.mm0";
-import "hyp.mm0";
---| The sum of the heaps' most octets
-theorem sxc_p4_maxSum (T G X: class): $ sx_isc_Data T X -> sx_isNat (c_p4_maxSum X) /\ natv (c_p4_maxSum X) = p4_maxSum (sxb_data G X) $;
---| The sum of the heaps' data lengths, the octets being sequences
-theorem sxc_p4_blobLen (T G X: class): $ sx_isc_Data T X -> p4_heapOk (sxb_data G X) ->
-  sx_isNat (c_p4_blobLen X) /\ natv (c_p4_blobLen X) = p4_blobLen (sxb_data G X) $;

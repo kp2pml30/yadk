@@ -1,9 +1,0 @@
-import "walk.mm0";
-import "../../../R3.1.3/top/term.mm0";
-import "../../../R3.1.3/top/step.mm0";
-import "../../../R3.1.3/fe/xcompile.mm0";
-
---| A list of `3 + funcs-size` entries holds every code list of `fe_sub`
-theorem sxc_r34_cov (M: class) {p x y j: set}: $ sx_isc_Module M -> E. p (A. x (x ec. fe_sub (sxb_mod M) ->
-  x ec. {y | E. j (word_below (bk_len p) j /\ bk_at p j = y)}) /\
-  bk_len p = pAdd (ms (ms (ms mz))) (natv (c_funcs_size (c_mod_funcs M)))) $;

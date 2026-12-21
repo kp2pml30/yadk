@@ -1,0 +1,59 @@
+{
+	"spec": [],
+	"source": [
+		[
+			"src-dbl-sets-low-bit",
+			[
+				["bootstrap/sx/lang/nat.scm", "((or ('B0 _) ('B1 _)) `(B0 ,x))))", "((or ('B0 _) ('B1 _)) `(B1 ,x))))"],
+				["bootstrap/sx/pilot/nat.mm0", "def nat_dbl (X1: class): class = $ ws_if (sx_head X1 = sym_Z) sx_Z (sx_B0 X1) $;", "def nat_dbl (X1: class): class = $ ws_if (sx_head X1 = sym_Z) sx_Z (sx_B1 X1) $;"]
+			],
+			"bootstrap/sx-compiler/bridge/nat",
+			"sxc_natDbl"
+		],
+		[
+			"src-elf78-two-doublings",
+			[
+				["bootstrap/sx-compiler/src/x86.scm", "(define-fn (c-x-elf78) Nat (nat-dbl (nat-dbl (nat-dbl (c-x-elfF)))))", "(define-fn (c-x-elf78) Nat (nat-dbl (nat-dbl (c-x-elfF))))"],
+				["bootstrap/sx-compiler/export/x86.mm0", "def c_x_elf78: class = $ nat_dbl (nat_dbl (nat_dbl c_x_elfF)) $;", "def c_x_elf78: class = $ nat_dbl (nat_dbl c_x_elfF) $;"]
+			],
+			"bootstrap/sx-compiler/bridge/x86",
+			"sxc_x_elf78"
+		],
+		[
+			"src-fs-63",
+			[
+				["bootstrap/sx-compiler/src/bk/emit.scm", "(define-fn (c-bk-fs) Nat 64)", "(define-fn (c-bk-fs) Nat 63)"],
+				["bootstrap/sx-compiler/export/bk/emit.mm0", "def c_bk_fs: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) $;", "def c_bk_fs: class = $ sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) $;"]
+			],
+			"bootstrap/sx-compiler/bridge/bk",
+			"sxc_bk_fs"
+		],
+		[
+			"src-tadd-subtracts",
+			[
+				["bootstrap/sx-compiler/src/fe/tmpl.scm", "(op fAdd64 (pair cz (pair ,(ir-n2) nil))", "(op fSub64 (pair cz (pair ,(ir-n2) nil))"],
+				["bootstrap/sx-compiler/export/fe/tmpl.mm0", "(sx_op sx_fAdd64 (sx_pair sx_cz (sx_pair c_ir_n2 sx_nil))", "(sx_op sx_fSub64 (sx_pair sx_cz (sx_pair c_ir_n2 sx_nil))"]
+			],
+			"bootstrap/sx-compiler/bridge/tmpl",
+			"sxc_fe_tAdd"
+		],
+		[
+			"src-z0-worklist-swapped",
+			[
+				["bootstrap/sx-compiler/src/fe/walk.scm", "(pair ,(fe-cInvoke) (pair CNil (pair ,(fe-cRet) nil)))", "(pair ,(fe-cRet) (pair CNil (pair ,(fe-cInvoke) nil)))"],
+				["bootstrap/sx-compiler/export/fe/walk.mm0", "(sx_pair c_fe_cInvoke (sx_pair sx_CNil (sx_pair c_fe_cRet sx_nil)))", "(sx_pair c_fe_cRet (sx_pair sx_CNil (sx_pair c_fe_cInvoke sx_nil)))"]
+			],
+			"bootstrap/sx-compiler/bridge/walk",
+			"sxc_r34_z0"
+		],
+		[
+			"src-state-decoder-reads-blocks",
+			[
+				["bootstrap/sx-compiler/bridge/walk.scm", "(sxb_gl K (sx_arg2 X))", "(sxb_gl K (sx_arg1 X))"],
+				["bootstrap/sx-compiler/bridge/walk.mm0", "(sxb_gl K (sx_arg2 X))", "(sxb_gl K (sx_arg1 X))"]
+			],
+			"bootstrap/sx-compiler/bridge/walk",
+			"sxc_r34_W"
+		]
+	]
+}

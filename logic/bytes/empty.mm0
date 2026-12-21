@@ -1,0 +1,5 @@
+import "lookup.mm0";
+import "../word/order/order.mm0";
+theorem bytes_emptyAt (i b:set): $ ~ bytes_at bytes_empty i b $;
+theorem bytes_noZeroIndex (i:set): $ ~ word_below mz i $;
+theorem bytes_emptySeq: $ bytes_seq bytes_empty mz $;

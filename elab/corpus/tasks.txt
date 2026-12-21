@@ -1,0 +1,56 @@
+# The corpus gates (elab/corpus/check.sh): TASK, fast or all (run by default or with --all only),
+# how the task stages its tree (none: a copy of work/ as it is; stage: its stage.py in that copy;
+# stage-dir: its stage.py into stage/ of the task's directory in that copy; stage-out: its stage.py
+# into a tree of its own, its .mm0 and .mm1 files but wip/, snap/ copied in), the headline
+# with no extension (HEADLINE.scm when committed, in work/ or at its path from the repository's root:
+# roots.sh, else HEADLINE.mm1 in the staged tree) and the .mm0 the verdict joins (likewise)
+sum fast none example/sum/model example/sum/model.mm0
+hello-source fast none example/hello/source/all example/hello/source/all.mm0
+hello-quote fast none example/hello/quote/quote example/hello/quote/quote.mm0
+hello-lower fast none example/hello/lower/all example/hello/lower/all.mm0
+R2.2-zf.2a fast none R2.2-zf.2a/zf2a R2.2-zf.2a/zf2a.mm0
+R2.2-zf.3 fast none R2.2-zf.3/zf3 R2.2-zf.3/zf3.mm0
+R2.3.4 fast none R2.3.4/yair/verified R2.3.4/yair/verified.mm0
+yair fast none model/yair/all model/yair/all.mm0
+hello fast none example/hello/m1 example/hello/m1.mm0
+SX-enc fast none bootstrap/sx/enc/check bootstrap/sx/enc/check.mm0
+SX-bridge fast none bootstrap/sx-compiler/decode/bridge bootstrap/sx-compiler/decode/bridge.mm0
+SX-bridge-nat-inj fast none bootstrap/sx-compiler/decode/nat/inj bootstrap/sx-compiler/decode/nat/inj.mm0
+SX-bridge-tab fast none bootstrap/sx-compiler/bridge/tab bootstrap/sx-compiler/bridge/tab.mm0
+SX-wave1 fast none bootstrap/sx-compiler/bridge/wave1 bootstrap/sx-compiler/bridge/wave1.mm0
+SX-bytes fast none bootstrap/sx-compiler/bridge/wrw bootstrap/sx-compiler/bridge/wrw.mm0
+SX-wave2 fast none bootstrap/sx-compiler/bridge/wave2 bootstrap/sx-compiler/bridge/wave2.mm0
+SX-wave3 fast none bootstrap/sx-compiler/bridge/pimage bootstrap/sx-compiler/bridge/pimage.mm0
+SX-row3 fast none bootstrap/sx-compiler/bridge/cv bootstrap/sx-compiler/bridge/cv.mm0
+SX-blob fast none bootstrap/sx-compiler/bridge/blob bootstrap/sx-compiler/bridge/blob.mm0
+SX-bridge-bsz fast none bootstrap/sx-compiler/bridge/bsz bootstrap/sx-compiler/bridge/bsz.mm0
+SX-top fast none bootstrap/sx-compiler/top/final bootstrap/sx-compiler/top/final.mm0
+SX-src fast none bootstrap/sx-compiler/bridge/srck bootstrap/sx-compiler/bridge/srck.mm0
+SX-heap fast none bootstrap/sx-compiler/bridge/srcz1 bootstrap/sx-compiler/bridge/srcz1.mm0
+SX-arm-zext fast none bootstrap/sx-compiler/bridge/srcx1 bootstrap/sx-compiler/bridge/srcx1.mm0
+SX-arm-const fast none bootstrap/sx-compiler/bridge/srcx3 bootstrap/sx-compiler/bridge/srcx3.mm0
+SX-arm-get fast none bootstrap/sx-compiler/bridge/srcx2 bootstrap/sx-compiler/bridge/srcx2.mm0
+SX-mids fast none bootstrap/sx-compiler/bridge/srcs bootstrap/sx-compiler/bridge/srcs.mm0
+wasm-instr all none frontend/wasm/gate-instr frontend/wasm/gate-instr.mm0
+wasm-module all none frontend/wasm/gate-module frontend/wasm/gate-module.mm0
+amd64-frame all none backend/amd64/gate-frame backend/amd64/gate-frame.mm0
+amd64-isa all none backend/amd64/gate-isa backend/amd64/gate-isa.mm0
+amd64-ref all none backend/amd64/gate-ref backend/amd64/gate-ref.mm0
+amd64-writer all none backend/amd64/gate-writer backend/amd64/gate-writer.mm0
+amd64-step all none backend/amd64/gate-step backend/amd64/gate-step.mm0
+e2e all none e2e/gate e2e/gate.mm0
+e2e-forward all none e2e/gate-forward e2e/gate-forward.mm0
+octet all none example/octet/gate example/octet/gate.mm0
+amd64-layout all none backend/amd64/layout/layout backend/amd64/layout/layout.mm0
+B7-T1 all none B7-T1/t1 B7-T1/t1.mm0
+SX-export fast none bootstrap/sx/export/test/prefixed bootstrap/sx/export/test/prefixed.mm0
+SX-export-reuse fast none bootstrap/sx/export/test/reuse bootstrap/sx/export/test/reuse.mm0
+SX-export-sized fast none bootstrap/sx/export/test/sized bootstrap/sx/export/test/sized.mm0
+SX-rec fast none bootstrap/sx/rec/check bootstrap/sx/rec/check.mm0
+SX-rec-r34 fast none bootstrap/sx-compiler/rec/r34 bootstrap/sx-compiler/rec/r34.mm0
+SX-rec-pred fast none bootstrap/sx-compiler/rec/pred bootstrap/sx-compiler/rec/pred.mm0
+SX-rec-cases fast none bootstrap/sx-compiler/rec/cases-test bootstrap/sx-compiler/rec/cases-test.mm0
+SX-r34-fin fast none bootstrap/sx-compiler/bridge/fin bootstrap/sx-compiler/bridge/fin.mm0
+SX-bridge-nat fast none bootstrap/sx-compiler/decode/nat/demo bootstrap/sx-compiler/decode/nat/demo.mm0
+SX-pilot fast none bootstrap/sx/pilot/sqrt bootstrap/sx/pilot/sqrt.mm0
+SX-full fast none bootstrap/sx-compiler/export/all bootstrap/sx-compiler/export/all.mm0

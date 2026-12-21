@@ -3,12 +3,12 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R2.3.4 yair irAny) F) R2.3.4/yair/irAny:)
-		(prefix (only (R2.3.3 stage R1.1.1 laws laws) F) R2.3.3/stage/R1.1.1/laws/laws:))
+		(prefix (only (model yair word-model laws laws) F) model/yair/word-model/laws/laws:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.4/yair/wordAny"))
 		(import-unit F R2.3.4/yair/irAny:F)
-		(import-unit F R2.3.3/stage/R1.1.1/laws/laws:F)
+		(import-unit F model/yair/word-model/laws/laws:F)
 		(theorem F wa_one () #"wLawNum word_V c1 c1"
 			'(anri @ anli @ anli word_sumLaws))
 		(theorem F wa_zero () #"wLawNum word_V c1 cz"

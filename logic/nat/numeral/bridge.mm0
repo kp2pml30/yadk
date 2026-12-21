@@ -1,0 +1,8 @@
+import "core.mm0";
+import "../succ.mm0";
+
+theorem mZeroBridge (z: set): $ zEmpty z -> z = mz $;
+theorem mSuccBridge (a b: set): $ zSucc a b -> b = ms a $;
+def mNZ (A: class) {.x: set}: wff = $ E. x (zNat x /\ x = A) $;
+theorem mNZZero: $ mNZ mz $;
+theorem mNZSucc (A: class): $ mNZ A -> mNZ (ms A) $;

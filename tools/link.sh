@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Links the flake's pinned mm0 source, mm0-c and mm0-rs to the paths work/*/check.sh expect
+# Links the flake's pinned mm0 source, mm0-c and mm0-rs to the paths the gates expect
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p tools/bin third-party

@@ -1,0 +1,185 @@
+{
+	"spec": [
+		["terminates-swapped-bits",
+			"$ (bit = mz /\\ E. k fe_wRet M B Args k) \\/ (bit = u1 /\\ fe_wTrap M B Args) $;",
+			"$ (bit = u1 /\\ E. k fe_wRet M B Args k) \\/ (bit = mz /\\ fe_wTrap M B Args) $;"],
+		["term-any-bit",
+			"p4t_range L D c0 -> bk_exits L c0 bit -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r bit $;",
+			"p4t_range L D c0 -> bk_exits L c0 bit -> p4t_nativeExit Y p r bit $;"],
+		["witness-every-run-zero",
+			"theorem twn_must (p r bit: set): $ a64_start tw_image p -> x_state tw_image p r -> bit = u1 ->",
+			"theorem twn_must (p r bit: set): $ a64_start tw_image p -> x_state tw_image p r -> bit = mz ->"],
+		["input-extent-4g",
+			"paLT (x_addr (p4_extent (p4c_total (r34_blocks M)) (r34_data M Args B K))) u80000000 $;",
+			"paLT (x_addr (p4_extent (p4c_total (r34_blocks M)) (r34_data M Args B K))) u100000000 $;"],
+		["signed-or-swapped",
+			"theorem r34b_deny (B U F: class) (f q b s w: set) {x: set}: $ f = ir_fLtU64 -> q = ir_l3 s b w ->\n  wNum word_V c64 B b -> wNum word_V c64 (pAdd U (ws_cost F)) s -> ir_opR word_V f q x ->\n  (wNum word_V c1 c1 x <-> paLT B (pAdd U (ws_cost F))) $;",
+			"theorem r34b_deny (B U F: class) (f q b s w: set) {x: set}: $ f = ir_fLtU64 -> q = ir_l3 s b w ->\n  wNum word_V c64 B b -> wNum word_V c64 (pAdd U (ws_cost F)) s -> ir_opR word_V f q x ->\n  (wNum word_V c1 c1 x <-> paLT (pAdd U (ws_cost F)) B) $;"],
+		["sum-loses-cost",
+			"theorem r34b_addExact (M B D U F: class) (a b x: set): $ fg_room M B D -> fg_fnOf M F -> pNat U -> ws_le U B ->\n  a = U -> b = ws_cost F -> (wAdd word_V c64 a b x <-> x = pAdd U (ws_cost F)) $;",
+			"theorem r34b_addExact (M B D U F: class) (a b x: set): $ fg_room M B D -> fg_fnOf M F -> pNat U -> ws_le U B ->\n  a = U -> b = ws_cost F -> (wAdd word_V c64 a b x <-> x = U) $;"],
+		["term-drops-compile",
+			"theorem p4t_term (L D Y: class) (c0 w p r bit: set): $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w -> a64_start Y p ->\n  p4t_range L D c0 -> bk_exits L c0 bit -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r bit $;",
+			"theorem p4t_term (L D Y: class) (c0 w p r bit: set): $ p4c_init L D c0 w -> a64_start Y p ->\n  p4t_range L D c0 -> bk_exits L c0 bit -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r bit $;"],
+		["term-drops-init",
+			"theorem p4t_term (L D Y: class) (c0 w p r bit: set): $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w -> a64_start Y p ->\n  p4t_range L D c0 -> bk_exits L c0 bit -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r bit $;",
+			"theorem p4t_term (L D Y: class) (c0 w p r bit: set): $ p4c_compile L D = bk_okv Y -> a64_start Y p ->\n  p4t_range L D c0 -> bk_exits L c0 bit -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r bit $;"],
+		["term-drops-start",
+			"theorem p4t_term (L D Y: class) (c0 w p r bit: set): $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w -> a64_start Y p ->\n  p4t_range L D c0 -> bk_exits L c0 bit -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r bit $;",
+			"theorem p4t_term (L D Y: class) (c0 w p r bit: set): $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w ->\n  p4t_range L D c0 -> bk_exits L c0 bit -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r bit $;"],
+		["term-drops-range",
+			"theorem p4t_term (L D Y: class) (c0 w p r bit: set): $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w -> a64_start Y p ->\n  p4t_range L D c0 -> bk_exits L c0 bit -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r bit $;",
+			"theorem p4t_term (L D Y: class) (c0 w p r bit: set): $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w -> a64_start Y p ->\n  bk_exits L c0 bit -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r bit $;"],
+		["term-drops-exits",
+			"theorem p4t_term (L D Y: class) (c0 w p r bit: set): $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w -> a64_start Y p ->\n  p4t_range L D c0 -> bk_exits L c0 bit -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r bit $;",
+			"theorem p4t_term (L D Y: class) (c0 w p r bit: set): $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w -> a64_start Y p ->\n  p4t_range L D c0 -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r bit $;"],
+		["term-other-status",
+			"theorem p4t_term (L D Y: class) (c0 w p r bit: set): $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w -> a64_start Y p ->\n  p4t_range L D c0 -> bk_exits L c0 bit -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r bit $;",
+			"theorem p4t_term (L D Y: class) (c0 w p r bit: set): $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w -> a64_start Y p ->\n  p4t_range L D c0 -> bk_exits L c0 bit -> (bit = mz \\/ bit = u1) -> p4t_nativeExit Y p r mz $;"],
+		["range-drops-input",
+			"theorem r34b_range (M Args B K: class) (c0 w: set): $ r34b_input M Args B K -> r34b_cap M B K ->\n  p4c_init",
+			"theorem r34b_range (M Args B K: class) (c0 w: set): $ r34b_cap M B K ->\n  p4c_init"],
+		["range-drops-cap",
+			"theorem r34b_range (M Args B K: class) (c0 w: set): $ r34b_input M Args B K -> r34b_cap M B K ->\n  p4c_init",
+			"theorem r34b_range (M Args B K: class) (c0 w: set): $ r34b_input M Args B K ->\n  p4c_init"],
+		["range-drops-init",
+			"r34b_cap M B K ->\n  p4c_init (r34_blocks M) (r34_data M Args B K) c0 w -> fe_world word_V (fe_prog M) B w -> fe_mentry M Args c0 w ->\n  p4t_range",
+			"r34b_cap M B K ->\n  fe_world word_V (fe_prog M) B w -> fe_mentry M Args c0 w ->\n  p4t_range"],
+		["range-drops-world",
+			"r34b_cap M B K ->\n  p4c_init (r34_blocks M) (r34_data M Args B K) c0 w -> fe_world word_V (fe_prog M) B w -> fe_mentry M Args c0 w ->\n  p4t_range",
+			"r34b_cap M B K ->\n  p4c_init (r34_blocks M) (r34_data M Args B K) c0 w -> fe_mentry M Args c0 w ->\n  p4t_range"],
+		["range-drops-entry",
+			"r34b_cap M B K ->\n  p4c_init (r34_blocks M) (r34_data M Args B K) c0 w -> fe_world word_V (fe_prog M) B w -> fe_mentry M Args c0 w ->\n  p4t_range",
+			"r34b_cap M B K ->\n  p4c_init (r34_blocks M) (r34_data M Args B K) c0 w -> fe_world word_V (fe_prog M) B w ->\n  p4t_range"],
+		["range-cap-for-larger-K",
+			"theorem r34b_range (M Args B K: class) (c0 w: set): $ r34b_input M Args B K -> r34b_cap M B K ->\n  p4c_init",
+			"theorem r34b_range (M Args B K: class) (c0 w: set): $ r34b_input M Args B K -> r34b_cap M B (ms K) ->\n  p4c_init"],
+		["terminates-drops-input",
+			"theorem r34b_terminates (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->",
+			"theorem r34b_terminates (M Args B K: class) (p r bit: set): $ r34b_cap M B K ->"],
+		["terminates-drops-cap",
+			"theorem r34b_terminates (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->",
+			"theorem r34b_terminates (M Args B K: class) (p r bit: set): $ r34b_input M Args B K ->"],
+		["terminates-drops-start",
+			"theorem r34b_terminates (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->\n  a64_start (r34b_y M Args B K) p -> x_state",
+			"theorem r34b_terminates (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->\n  x_state"],
+		["terminates-drops-state",
+			"theorem r34b_terminates (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->\n  a64_start (r34b_y M Args B K) p -> x_state (r34b_y M Args B K) p r ->\n  (r34b_srcExit M B Args bit <->",
+			"theorem r34b_terminates (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->\n  a64_start (r34b_y M Args B K) p ->\n  (r34b_srcExit M B Args bit <->"],
+		["terminates-native-other-status",
+			"(r34b_srcExit M B Args bit <-> p4t_nativeExit (r34b_y M Args B K) p r bit) $;",
+			"(r34b_srcExit M B Args bit <-> p4t_nativeExit (r34b_y M Args B K) p r r) $;"],
+		["terminates-source-other-status",
+			"(r34b_srcExit M B Args bit <-> p4t_nativeExit (r34b_y M Args B K) p r bit) $;",
+			"(r34b_srcExit M B Args p <-> p4t_nativeExit (r34b_y M Args B K) p r bit) $;"],
+		["terminatesE-drops-cap",
+			"theorem r34b_terminatesE (M Args B K: class) (p r: set) {bit: set}: $ r34b_input M Args B K -> r34b_cap M B K ->",
+			"theorem r34b_terminatesE (M Args B K: class) (p r: set) {bit: set}: $ r34b_input M Args B K ->"],
+		["noloop-source-exit-dropped",
+			"a64_start (r34b_y M Args B K) p -> x_state (r34b_y M Args B K) p r ->\n  r34b_srcExit M B Args bit -> r34b_must (r34b_y M Args B K) p r bit $;",
+			"a64_start (r34b_y M Args B K) p -> x_state (r34b_y M Args B K) p r ->\n  r34b_must (r34b_y M Args B K) p r bit $;"],
+		["noloop-exit-not-halting",
+			"theorem r34b_exitHalts (q s m t w bit: set) {w2 o: set}: $ a64_cfg q s m t w -> x_exitStep m q s bit ->\n  ~ E. w2 E. o (zOp w w2 o /\\ o e. p4c_step) $;",
+			"theorem r34b_exitHalts (q s m t w bit: set) {w2 o: set}: $ a64_cfg q s m t w ->\n  ~ E. w2 E. o (zOp w w2 o /\\ o e. p4c_step) $;"],
+		["noloop-mustRun-reversed",
+			"theorem r34b_mustRun (Y: class) (p r bit: set): $ r34b_must Y p r bit -> p4t_nativeExit Y p r bit $;",
+			"theorem r34b_mustRun (Y: class) (p r bit: set): $ p4t_nativeExit Y p r bit -> r34b_must Y p r bit $;"],
+		["must-no-set",
+			"  $ E. y y = Y /\\ E. n ((pNat n /\\ E. tr E. w ((zEmpty tr",
+			"  $ E. n ((pNat n /\\ E. tr E. w ((zEmpty tr"],
+		["must-may-stick",
+			"((~ paLT n j /\\ (j = n -> x_exitStep m q s bit)) /\\\n        (paLT j n -> E. w2 E. o (zOp w w2 o /\\ o e. p4c_step))))))) $;",
+			"(~ paLT n j /\\ (j = n -> x_exitStep m q s bit))))))) $;"],
+		["must-no-bound",
+			"((~ paLT n j /\\ (j = n -> x_exitStep m q s bit)) /\\\n        (paLT j n -> E. w2 E. o (zOp w w2 o /\\ o e. p4c_step))))))) $;",
+			"(((j = n -> x_exitStep m q s bit)) /\\\n        (paLT j n -> E. w2 E. o (zOp w w2 o /\\ o e. p4c_step))))))) $;"],
+		["must-n-per-trace",
+			"x_exitStep m q s bit))) /\\\n    A. tr A. j A. w (pNat j ->",
+			"x_exitStep m q s bit))) /\\\n    A. tr E. n A. j A. w (pNat j ->"],
+		["must-any-status",
+			"((~ paLT n j /\\ (j = n -> x_exitStep m q s bit)) /\\\n        (paLT j n -> E. w2 E. o (zOp w w2 o /\\ o e. p4c_step))))))) $;",
+			"((~ paLT n j /\\ (j = n -> x_exitStep m q s (x_reg s x_rdi))) /\\\n        (paLT j n -> E. w2 E. o (zOp w w2 o /\\ o e. p4c_step))))))) $;"],
+		["must-may-emit",
+			"p4c_reach Y p r tr j w -> E. q E. s E. m (a64_cfg q s m tr w /\\\n      ((paLT j u100",
+			"p4c_reach Y p r tr j w -> E. q E. s E. m (E. o a64_cfg q s m o w /\\\n      ((paLT j u100"],
+		["must-silent-witness-dropped",
+			"E. tr E. w ((zEmpty tr /\\ p4c_reach Y p r tr n w)",
+			"E. tr E. w (p4c_reach Y p r tr n w"],
+		["must-escape-any-time",
+			"((paLT j u100 /\\ (x_ud2 m q \\/",
+			"((pNat j /\\ (x_ud2 m q \\/"],
+		["noloop-drops-state",
+			"a64_start (r34b_y M Args B K) p -> x_state (r34b_y M Args B K) p r ->\n  r34b_srcExit M B Args bit -> r34b_must (r34b_y M Args B K) p r bit $;",
+			"a64_start (r34b_y M Args B K) p ->\n  r34b_srcExit M B Args bit -> r34b_must (r34b_y M Args B K) p r bit $;"],
+		["noloop-drops-cap",
+			"theorem r34b_noNewLoop (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->",
+			"theorem r34b_noNewLoop (M Args B K: class) (p r bit: set): $ r34b_input M Args B K ->"]
+	],
+	"source": [
+		[
+			"goal-any-bit",
+			[
+				[
+					"e2e/forward/walk.scm",
+					"A. bit ((bit = mz \\/ bit = u1) -> yExit word_V o bit -> zEmpty tr -> p4c_run Y p r tr bit)\")",
+					"A. bit (yExit word_V o bit -> zEmpty tr -> p4c_run Y p r tr bit)\")"
+				]
+			],
+			"e2e/gate-forward",
+			"p4t_goalU"
+		],
+		[
+			"cap-no-high",
+			[
+				[
+					"e2e/forward/budget.scm",
+					"#\"paLT B (a64_pow2 K) /\\ paLT (r34b_high M B) (a64_pow2 K)\")",
+					"#\"paLT B (a64_pow2 K)\")"
+				],
+				[
+					"e2e/forward/budget.mm0",
+					"$ paLT B (a64_pow2 K) /\\ paLT (r34b_high M B) (a64_pow2 K) $;",
+					"$ paLT B (a64_pow2 K) $;"
+				]
+			],
+			"e2e/gate-forward",
+			"r34b_range"
+		],
+		[
+			"guard-le-length",
+			[
+				[
+					"e2e/forward/guard.scm",
+					"pNat hb -> paLT va (p4_hlen D i) -> x_word Dv",
+					"pNat hb -> ws_le va (p4_hlen D i) -> x_word Dv"
+				]
+			],
+			"e2e/gate-forward",
+			"p4t_segG"
+		],
+		[
+			"load8-any-memory",
+			[
+				[
+					"e2e/forward/heap8.scm",
+					"#\"fe_heap Z w -> a = fe_hM -> wNum word_V c64 c1 k -> state_loadV",
+					"#\"fe_heap Z w -> wNum word_V c64 c1 k -> state_loadV"
+				]
+			],
+			"e2e/gate-forward",
+			"p4t_ldIn"
+		],
+		[
+			"store8-any-memory",
+			[
+				[
+					"e2e/forward/store8.scm",
+					"#\"fe_heap Z w -> a = fe_hM -> wW word_V c64 b -> wNum",
+					"#\"fe_heap Z w -> wW word_V c64 b -> wNum"
+				]
+			],
+			"e2e/gate-forward",
+			"p4t_rdIn"
+		]
+	]
+}

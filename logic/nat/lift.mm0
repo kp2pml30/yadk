@@ -1,0 +1,7 @@
+import "arith.mm0";
+import "numeral/bridge.mm0";
+def runP (a .b .c: set) (B C: class): wff = $ E. b E. c ((b = B /\ c = C) /\ zPlus a b c) $;
+def liftPlus (A B C: class) (.a: set): wff = $ E. a (a = A /\ runP a B C) $;
+theorem liftZero (A: class): $ mNZ A -> liftPlus A mz A $;
+theorem liftNext (A B C: class): $ liftPlus A B C -> liftPlus A (ms B) (ms C) $;
+theorem liftCong (A B C D: class) (h: $ C = D $): $ liftPlus A B C -> liftPlus A B D $;

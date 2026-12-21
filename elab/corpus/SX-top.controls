@@ -1,0 +1,74 @@
+{
+	"spec": [
+		[
+			"fuel-no-cover",
+			"theorem sxtop_fuel (M P N: class): $ sxtop_cov M P -> pNat N ->",
+			"theorem sxtop_fuel (M P N: class): $ pNat N ->"
+		],
+		[
+			"fits-strict",
+			"sxtop_fits (X: class): $ sx_isc_Module X -> (c_fits X = sx_True <-> ws_fits (sxb_mod X)) $;",
+			"sxtop_fits (X: class): $ sx_isc_Module X -> (c_fits X = sx_True <-> paLT (ws_len (ws_data (sxb_mod X))) (ws_memSize (sxb_mod X))) $;"
+		],
+		[
+			"fin-is-start",
+			"(V e. T /\\ sxb_ap St V = r34_fin M) $;",
+			"(V e. sxt_c_State /\\ sxb_ap St V = r34_z0) $;"
+		],
+		[
+			"final-ret-exits-1",
+			"p4c_run (sxb_bytes (sx_arg1 (c_r34_compile m args bb kk))) p r tr bit ->\n    zEmpty tr /\\ ((bit = mz",
+			"p4c_run (sxb_bytes (sx_arg1 (c_r34_compile m args bb kk))) p r tr bit ->\n    zEmpty tr /\\ ((bit = u1"
+		]
+	],
+	"source": [
+		[
+			"potential-inverted",
+			[
+				[
+					"bootstrap/sx-compiler/top/fuel.scm",
+					"wff #\"r34_done M U \\/ word_le (r34h_T N U) (sxtop_pot P C U)\"",
+					"wff #\"r34_done M U \\/ word_le (sxtop_pot P C U) (r34h_T N U)\""
+				]
+			],
+			"bootstrap/sx-compiler/top/fuel",
+			"sxtop_step"
+		],
+		[
+			"len-of-funcs",
+			[
+				[
+					"bootstrap/sx-compiler/top/len.scm",
+					"seq_of (sxb_nats X) (natv (c_seq_len X)) seq_univ\")",
+					"seq_of (sxb_funs X) (natv (c_seq_len X)) seq_univ\")"
+				]
+			],
+			"bootstrap/sx-compiler/top/len",
+			"sxtop_ok0"
+		],
+		[
+			"entry-traps-always",
+			[
+				[
+					"bootstrap/sx-compiler/top/mod.scm",
+					"(ws_ifEq Lbiid sxc_fe_tInvoke sxc_fe_tTrap)",
+					"(ws_ifEq Lbiid sxc_fe_tTrap sxc_fe_tTrap)"
+				]
+			],
+			"bootstrap/sx-compiler/top/mod",
+			"sxtop_entry"
+		],
+		[
+			"ok-from-err",
+			[
+				[
+					"bootstrap/sx-compiler/top/final.scm",
+					"#\"sx_head X = sym_ok -> sx_isc_Out X -> sx_isList sxt_Nat (sx_arg1 X)\"",
+					"#\"sx_head X = sym_err -> sx_isc_Out X -> sx_isList sxt_Nat (sx_arg1 X)\""
+				]
+			],
+			"bootstrap/sx-compiler/top/final",
+			"sxtop_okL"
+		]
+	]
+}

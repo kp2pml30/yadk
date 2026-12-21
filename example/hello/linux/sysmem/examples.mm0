@@ -1,0 +1,9 @@
+import "request.mm0";
+import "../../../../logic/bytes/sets.mm0";
+import "../../../../logic/bytes/lookup.mm0";
+import "../../../../logic/bytes/literal/one.mm0";
+
+theorem sys_memExists (h m:set) {s:set}: $ E. s sys_mem s h m $;
+theorem sys_originWorld (h m z n:set) {s:set}: $ z = mz -> word_below word_mod64 n -> bytes_seq m n -> E. s sys_request s h z n m $;
+theorem sys_graphWorld (h z n:set) (B:class) {s:set}: $ z = mz -> word_below word_mod64 n -> bytes_seq B n -> E. s sys_request s h z n B $;
+theorem sys_oneWorld (h z n b:set) {m s:set}: $ z = mz -> n = ms mz -> word_below word_mod8 b -> E. m E. s (sys_request s h z n m /\ bytes_at m z b) $;

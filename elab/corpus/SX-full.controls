@@ -1,0 +1,36 @@
+{
+	"source": [
+		[
+			"src-group-member",
+			[
+				["bootstrap/sx/export/export.scm", "(conj-at (index-of kj keys) nm qa)", "(conj-at 1 nm qa)"]
+			],
+			"bootstrap/sx-compiler/export/fe/wasm",
+			"sxr_c_InstrInd"
+		],
+		[
+			"src-cross-ne",
+			[
+				["bootstrap/sx/export/export.scm", "(list 'La1i (ne (car sh) (car t)))", "(list 'La1i (ne (car t) (car sh)))"]
+			],
+			"bootstrap/sx-compiler/export/yair",
+			"sxr_c_TyInd"
+		],
+		[
+			"src-sized-rest",
+			[
+				["bootstrap/sx/export/export.scm", "(list '(La1i ws_setSet) (list 'La1i (arg-set (cdr as))) (car ps)", "(list '(La1i ws_setSet) (list 'La1i (arg-set as)) (car ps)"]
+			],
+			"bootstrap/sx-compiler/export/yair",
+			"sx_isc_IdxSized"
+		],
+		[
+			"src-member-inv-disjunct",
+			[
+				["bootstrap/sx/export/export.scm", "(inject d (length shapes) dpf)", "(inject 1 (length shapes) dpf)"]
+			],
+			"bootstrap/sx-compiler/export/yair",
+			"sx_isc_TyInv"
+		]
+	]
+}

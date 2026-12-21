@@ -1,6 +1,0 @@
-import "xsLib.mm0";
-import "elf.mm0";
-import "folds.mm0";
-import "xsPf.mm0";
---| Two octet sequences agree at index `K`; agreeing below their common length they are equal
-def xg_ag (A B K: class) (.i .b: set): wff = $ A. i A. b (i = K -> (bytes_at A i b <-> bytes_at B i b)) $;

@@ -1,9 +1,0 @@
-import "fxTrap.mm0";
---| Instantiation of `r34b_terminates` at the loaded start `x_entry` with the empty register bank
-theorem r34x_exitOf (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->
-  r34b_srcExit M B Args bit -> p = x_entry /\ r = mz -> bkB_nativeExit (r34b_y M Args B K) p r bit $;
---| The least label depth of a module that validates at depth 0
-theorem r34x_depth0 (M: class): $ ws_valid M -> fg_deep M mz -> r34_depth M = mz $;
---| Exponent 3 with no host arguments: 8 cells per table, 136 cells with the frame
-def r34x_cells: class = $ Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))) $;
-theorem r34x_cellCount (M B: class): $ bk_ncells (r34_data M bytes_empty B (Tb1 u1)) = r34x_cells $;

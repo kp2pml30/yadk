@@ -1,7 +1,0 @@
-import "../../R1.1.1/model.mm0";
-
-def sys_tail (b r d t .v:set): wff = $ E. v (zOp r d v /\ zOp b v t) $;
-def sys_record (f b r d e .t:set): wff = $ E. t (sys_tail b r d t /\ zOp f t e) $;
-def sys_writeEvent (F B R D:class) (e .f .b .r .d:set): wff =
-  $ E. f E. b E. r E. d ((f = F /\ b = B /\ r = R /\ d = D) /\ sys_record f b r d e) $;
-theorem sys_eventInject (F B R D J C S E:class) (v:set): $ sys_writeEvent F B R D v -> sys_writeEvent J C S E v -> (F = J /\ B = C /\ R = S /\ D = E) $;

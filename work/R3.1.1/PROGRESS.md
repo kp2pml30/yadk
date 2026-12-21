@@ -5,7 +5,7 @@ Report: `.local/roadmap/reports/R3.1.1.md`
 
 ## Current Proof
 
-Run `bash ya-elab/corpus/check.sh --test R3.1.1` from the repository root. `r311.scm` and its imported Scheme libraries are the proof sources; `r311.mm0` is the model. The notes below describe the original MM1 implementation
+Run `bash elab/corpus/check.sh --test R3.1.1` from the repository root. `r311.scm` and its imported Scheme libraries are the proof sources; `r311.mm0` is the model. The notes below describe the original MM1 implementation
 
 ## Staging
 

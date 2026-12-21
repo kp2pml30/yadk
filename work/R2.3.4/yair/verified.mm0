@@ -2,16 +2,16 @@ import "sumTransfer.mm0";
 import "irReject.mm0";
 import "irNegative.mm0";
 import "irTables.mm0";
-import "tableCall.mm0";
-import "storeProgram.mm0";
-import "frame.mm0";
+import "../../../model/yair/tableCall.mm0";
+import "../../../model/yair/storeProgram.mm0";
+import "../../../model/yair/frame.mm0";
 import "irCmp.mm0";
 import "wordCmp.mm0";
 import "cmpEval.mm0";
 import "wordAny.mm0";
 import "anyValid.mm0";
 import "anyEval.mm0";
-import "../stage/R1.1.1/laws/laws.mm0";
+import "../../../model/yair/word-model/laws/laws.mm0";
 --| The program term of `sum` passes validation, every jump of the term's denotation enters a configuration
 --| typed by the target's signature, and every admitted entry of the executed machine is safe: no UB and no
 --| stuck configuration is reachable

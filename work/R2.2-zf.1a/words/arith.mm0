@@ -1,5 +1,5 @@
-import "numbers.mm0";
-import "../../R1.1.1/concrete/concrete.mm0";
+import "../../../model/wasm/word/numbers.mm0";
+import "../../../example/sum/concrete/concrete.mm0";
 --| WASM integer values: unsigned representatives below `2^32` and `2^64`
 def wasm_i32 (x: set): wff = $ word_below wasm_mod32 x $;
 def wasm_i64 (x: set): wff = $ word_below word_mod64 x $;

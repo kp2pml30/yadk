@@ -16,32 +16,63 @@ Prerequisites: [Nix](https://nixos.org) with flakes enabled
 nix develop
 ```
 
+## Layout
+
+| Path | Holds |
+| --- | --- |
+| `logic/` | ZF set theory, natural numbers, words, bytes and sequences |
+| `model/` | What programs mean: `wasm`, `yair`, `amd64`, `elf`, `linux` |
+| `frontend/wasm/` | WASM → YAIR and its simulation proof |
+| `backend/amd64/` | YAIR → an x86-64 Linux ELF and its proof |
+| `e2e/` | Both composed: WASM → ELF |
+| `bootstrap/lisp/` | `ya-lisp`, the Scheme that all tools run on |
+| `bootstrap/sx/` | SX, the language of compilers written as MM0 definitions: its evaluator and libraries |
+| `bootstrap/sx-compiler/` | The WASM → ELF compiler in SX, and its proof against `e2e/` |
+| `cmd/` | Certified commands (`wasmcc.sh`, `yaircc.sh`) and `cmd/driver/`, which `ya-prove sx` runs |
+| `example/` | Compiled programs with their proofs: `sum`, `hello`, `octet` |
+| `elab/` | The elaborator, `ya-prove` and the regression gates |
+| `work/` | Older units that only some gates of `elab/corpus/tasks.txt` use, and research notes |
+
+A unit is 2 files side by side: `NAME.mm0` states, `NAME.scm` proves. Of `logic`, `model`, `frontend` and `backend`, `e2e`, `bootstrap/sx-compiler`, `cmd`, each imports only those before it (`frontend` and `backend` not each other), and `bootstrap/sx` only the first 2. The exception is `backend/amd64/layout/{refFrame,refMem}`, which import heap lemmas of `frontend/wasm/instr/{mem,memFacts}`
+
+### Trusted files
+
+The main theorem is `r34_e2e` in [e2e/r34.mm0](e2e/r34.mm0): for a valid module with typed arguments, a call budget and tables that have room, and an image that ends below 2^31, a run of the emitted ELF that exits writes nothing, and exits with 0 only when the WASM module returns and with 1 only when it traps. `sxc_e2e` in [cmd/e2e.mm0](cmd/e2e.mm0) says the same of the octets that the SX compiler returns. Believing one rests on
+
+- **the joined `.mm0`** that `mm0-c` reads: the axioms, the theorem's statement and the definitions it reaches. The other theorems in it need no reading, nor does any `.scm`. The definitions that build the ELF need not be right: with a mistake there the theorem holds of other octets than intended, or its premises do
+- **the axioms**: all are in [logic/zf/set.mm0](logic/zf/set.mm0), and the gates compare them with `elab/hello/primitives.allow`
+- **the models**: `model/wasm` (validity and runs), `model/amd64` (the CPU and the loaded process), `model/elf` and `model/linux`, and the definitions of `logic/` that all use: numerals, `paLT`, pairs, bytes, sequences and words. A few word constants come from `model/yair/word.mm0`
+- **definitions outside `model/`** that the statement uses: the run of the ELF `p4c_run` with its byte and `mmap` instructions (`backend/amd64/step/defs.mm0`, `backend/amd64/layout/{isa,sys,wr8}.mm0`, `bk_ten` in `backend/amd64/block/defs.mm0`), the WASM outcomes `fe_wRet` and `fe_wTrap` (`frontend/wasm/instr/sim.mm0`), the function `fe_fn` (`frontend/wasm/instr/defs.mm0`), the limits `fg_room` and `fg_stk` (`frontend/wasm/module/defs.mm0`) and `r34_depth` (`e2e/deep.mm0`). For `sxc_e2e` also the decoders `sxb_mod` and `sxb_nats` (`bootstrap/sx-compiler/bridge/wasm.mm0`), `sxb_bytes` (`bootstrap/sx-compiler/decode/bytes.mm0`) and `natv` (`bootstrap/sx/enc/natv.mm0`), and the types `sx_isc_Module` and `sx_isc_Seq` (`bootstrap/sx-compiler/export/fe/wasm.mm0`) and `sx_isNat` (`bootstrap/sx/enc/types.mm0`), the wrapper `sx_ok` of a result (`bootstrap/sx-compiler/export/yair.mm0`), with what these are built from in the same directories
+- **`mm0-c`**, the checker, pinned by the flake
+
+The elaborator, its tactics, the result cache and the MMB they write are not trusted. The theorem is about a module's term and octets, not files. For the certified commands these are trusted too: `cmd/driver/sx.sh` and `prem.sh`, which run `mm0-c`; `extract.scm`, which writes the file from the checked theorem, and `prem-check.scm` and `cmd/bkprem-check.scm`, which read the premises proved, with `trust.scm`, the roots it reads in `elab/roots`, the parser `elab/mm0` and the `ya-lisp` runtime; and `cmd/wasmcc.sh` and `cmd/yaircc.sh`, which check that the theorems of 1 compile are about the same input. That the term `term.in` is the module of the `.wasm` file is not proved: `cmd/wasmcc.sh` says to audit it
+
 ## Usage
 
 Build the pinned proof toolchain once (rebuild after changing the elaborator), then rerun only the second command after a proof edit:
 
 ```sh
 nix build .#ya-prove -o .local/prove
-.local/prove/bin/ya-prove work/R1.1.1/model.scm work/R1.1.1/model.mm0 --allow ya-elab/hello/primitives.allow
+.local/prove/bin/ya-prove example/sum/model.scm example/sum/model.mm0 --allow elab/hello/primitives.allow
 ```
 
-`ya-prove` takes a proof program or a `work/` unit exporting `F`. It joins the independent `.mm0` with its imports, checks the proof, written as MMB, with `mm0-c`, and optionally checks the primitives against `--allow`. Result-cache entries are written as the proofs are elaborated, before the checks; the output of every run is checked, so no verdict rests on an entry. A unit's entry is made again after an edit of its source, of what its imports show it (declarations, tactics, exported values, options and their order, but not proofs), of a helper library it uses, directly or not, or of what makes results: the elaborator, the code of the jobs (`ya-elab/core/job.scm`) and what the `ya-elab` binary is built of. An edit of a proof leaves the entries of the units importing it, one of the command line, the cache or the linker (`ya-elab/core/main.scm`, `cache.scm`, `ya-elab/out/link.scm`) leaves all; `ya-elab/core/cache.scm` says what a key covers. Set `YA_ELAB_CACHE` to override `${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab`
+`ya-prove` takes a proof program or a unit exporting `F` in one of the directories that `elab/roots` lists: `(example sum model)` is `example/sum/model.scm`, and in another directory a unit has the name of its path from the repository's root. It joins the independent `.mm0` with its imports, checks the proof, written as MMB, with `mm0-c`, and optionally checks the primitives against `--allow`. Result-cache entries are written as the proofs are elaborated, before the checks; the output of every run is checked, so no verdict rests on an entry. A unit's entry is made again after an edit of its source, of what its imports show it (declarations, tactics, exported values, options and their order, but not proofs), of a helper library it uses, directly or not, or of what makes results: the elaborator, the code of the jobs (`elab/core/job.scm`) and what the `ya-elab` binary is built of. An edit of a proof leaves the entries of the units importing it, one of the command line, the cache or the linker (`elab/core/main.scm`, `cache.scm`, `elab/out/link.scm`) leaves all; `elab/core/cache.scm` says what a key covers. Set `YA_ELAB_CACHE` to override `${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab`
 
-`YA_MMB` says how the MMB is made, in `ya-prove` and in the gates (`ya-elab/proof-gate.sh`):
+`YA_MMB` says how the MMB is made, in `ya-prove` and in the gates (`elab/proof-gate.sh`):
 
 - `direct`, the default: ya-elab writes it from the proofs in memory
-- `ours`: ya-elab writes MMU, which its own converter (`ya-elab/mmu-mmb.scm`) reads
+- `ours`: ya-elab writes MMU, which its own converter (`elab/mmu-mmb.scm`) reads
 - `mm0-rs`: ya-elab writes MMU, which `mm0-rs compile` reads
 
 All 3 give the same bytes but for the index, which holds names and is the same for `direct` and `ours`. The gates pin the MMB without its index and, for those 2, with it
 
-`YA_PROF=FILE` profiles any `ya-lisp` or `ya-elab` run, `ya-prove` and the gates too, into FILE (`%p` the process id, `-` stderr): CPU time per Lisp definition, self and total, collections and declared C functions; `kill -USR1 PID` writes it so far; [ya-lisp/README.md](ya-lisp/README.md#profiling) says how. For example `YA_PROF=/tmp/p.%p.txt ya-elab/corpus/check.sh --cold R1.1.1`
+`YA_PROF=FILE` profiles any `ya-lisp` or `ya-elab` run, `ya-prove` and the gates too, into FILE (`%p` the process id, `-` stderr): CPU time per Lisp definition, self and total, collections and declared C functions; `kill -USR1 PID` writes it so far; [bootstrap/lisp/README.md](bootstrap/lisp/README.md#profiling) says how. For example `YA_PROF=/tmp/p.%p.txt elab/corpus/check.sh --cold sum`
 
-In the YADK checkout, both modes read the working copies of **tracked proof libraries**. Add new `.scm` files to the Git index before importing them; uncommitted edits to tracked files need no staging. Standalone `ya-prove` trees need not be Git repositories. For speed, the default reads model/data imports in place; the corpus regression gate instead snapshots tracked `work/` data for reproducibility. An untracked model dependency is therefore not evidence the regression gate will pass
+In the YADK checkout, both modes read the working copies of **tracked proof libraries**. Add new `.scm` files to the Git index before importing them; uncommitted edits to tracked files need no staging. Standalone `ya-prove` trees need not be Git repositories. For speed, the default reads model/data imports in place; the corpus regression gate instead snapshots the tracked data of those directories for reproducibility. An untracked model dependency is therefore not evidence the regression gate will pass
 
-By default each gate checks the selected proof against **the `.mm0` currently in the tree**, including the primitive allowlist. For example, `ya-elab/corpus/check.sh R2.2-zf.1b` does not detect an intentional weakening of the model if the proof still satisfies it
+By default each gate checks the selected proof against **the `.mm0` currently in the tree**, including the primitive allowlist. For example, `elab/corpus/check.sh R2.2-zf.2a` does not detect an intentional weakening of the model if the proof still satisfies it
 
-Run `ya-elab/r111/check.sh --test`, `ya-elab/hello/check.sh --test`, and `ya-elab/corpus/check.sh --test` for the full regression gates. Only `--test` checks the verdict and MMB pins (`r111/verdict.sha256`, hello pins, `corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and R1.1.1's `audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
+Run `elab/r111/check.sh --test`, `elab/hello/check.sh --test`, and `elab/corpus/check.sh --test` for the full regression gates. Only `--test` checks the verdict and MMB pins (`verdict.sha256` in `elab/r111` and `elab/hello`, `elab/corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and `example/sum/audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
 
 ### Proofs in steps
 
@@ -60,7 +91,7 @@ A theorem's proof is a quoted refine term, or a flat list of steps and the term 
 
 - No goal is left to a later step. `_` for a term argument is found by unification within its step; `_` or `?` for a proof fails the build and prints the goal. `(by TACTIC ARG ...)` closes a goal that is stated in full, and never turns it into another one
 - A tactic that searches finds a certificate, which the source has after `:cert`, so that a build checks and does not search. A certificate that is missing or stale fails the build, which names the command that [writes it](#letting-fix-write); the build itself never changes a source
-- `(tactic F NAME PROCEDURE)` names a tactic for its unit and the units importing it. `ya-elab/core/steps.scm` says what a procedure takes and returns, `ya-elab/tests/steps/logic.scm` has 3. An error in the procedure itself ends the build without the theorem's name
+- `(tactic F NAME PROCEDURE)` names a tactic for its unit and the units importing it. `elab/core/steps.scm` says what a procedure takes and returns, `elab/tests/steps/logic.scm` has 3. An error in the procedure itself ends the build without the theorem's name
 
 #### Letting `fix` write
 
@@ -99,7 +130,7 @@ Use `(by simplify ...)` to close an equality or biconditional by rewriting both 
 (define-library (example)
 	(import (owl toplevel) (core file)
 		(only (core simplify) make-simplify)
-		(prefix (only (R0.2b library logic) F) logic:))
+		(prefix (only (logic zf logic) F) logic:))
 	(export F)
 	(begin
 		(define F (unit "example"))
@@ -128,7 +159,7 @@ Tactic arguments can name global theorems, local hypotheses or earlier proof ste
 
 To discover a certificate, omit `:cert`. Search normalizes the left side, then the right, bottom-up and left-to-right, descending only through registered congruences. At each node it takes the first rule that changes the term and normalizes the replacement again. The two sides share a limit on the number of rewrites (`32` here), not on term or proof size. Avoid rules that expand terms. If successful search rewrites anything, `error[uncertified]` has the certificate, which `ya-prove fix` writes into the proof; no certificate is needed when there are no rewrites.
 
-Each certificate entry names the side, the one-based argument path (`()` is the root), and the exact rule label (`NAME`, `(rev NAME)`, or `(unfold REL HEAD)`). Replay applies just those steps and checks that the resulting sides are equal, without searching or requiring the current rule priorities. A failed replay reports a stale certificate. The tactic builds an ordinary proof; `mm0-c` is unchanged. See [the simplify tests](ya-elab/tests/simplify/) for more examples.
+Each certificate entry names the side, the one-based argument path (`()` is the root), and the exact rule label (`NAME`, `(rev NAME)`, or `(unfold REL HEAD)`). Replay applies just those steps and checks that the resulting sides are equal, without searching or requiring the current rule priorities. A failed replay reports a stale certificate. The tactic builds an ordinary proof; `mm0-c` is unchanged. See [the simplify tests](elab/tests/simplify/) for more examples.
 
 ### Naming dummies
 

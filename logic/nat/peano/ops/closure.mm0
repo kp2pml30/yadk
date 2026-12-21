@@ -1,0 +1,4 @@
+import "../../transport.mm0";
+import "../binders/base.mm0";
+theorem pPlusFinite (a b c: set): $ finiteNat a -> zPlus a b c -> finiteNat c $;
+theorem pTimesFinite (a b c: set): $ finiteNat a -> zTimes a b c -> finiteNat c $;

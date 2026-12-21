@@ -1,0 +1,15 @@
+# Transpiled once from R3.1.3/stage/R3.1.2/fe/run.mm1 at 53d8059; this is the source
+(define-library (frontend wasm instr run)
+	(import (owl toplevel)
+		(core file)
+		(prefix (only (frontend wasm instr runA) F) frontend/wasm/instr/runA:)
+		(prefix (only (frontend wasm instr runB) F) frontend/wasm/instr/runB:)
+		(prefix (only (frontend wasm instr runC) F) frontend/wasm/instr/runC:)
+		(prefix (only (frontend wasm instr runD) F) frontend/wasm/instr/runD:))
+	(export F)
+	(begin
+		(define F (unit "frontend/wasm/instr/run"))
+		(import-unit F frontend/wasm/instr/runA:F)
+		(import-unit F frontend/wasm/instr/runB:F)
+		(import-unit F frontend/wasm/instr/runC:F)
+		(import-unit F frontend/wasm/instr/runD:F)))

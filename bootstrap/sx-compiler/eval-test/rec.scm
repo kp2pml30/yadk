@@ -1,0 +1,17 @@
+# Evaluations of the compiler base's recursion over lists and options of Nat as track E exports it through
+# track C's generator (bootstrap sx-compiler export base)
+(define-library (bootstrap sx-compiler eval-test rec)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx eval eval) sx-eval-goals)
+		(only (bootstrap sx-compiler eval-test cc lits) cc-options)
+		(only (bootstrap sx-compiler eval-test cc goals) rec-goals)
+		(only (bootstrap sx-compiler src base) sx-cc-base)
+		(prefix (only (bootstrap sx eval lemmas) F) bootstrap/sx/eval/lemmas:)
+		(prefix (only (bootstrap sx-compiler export base) F) bootstrap/sx-compiler/export/base:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/eval-test/rec"))
+		(import-unit F bootstrap/sx/eval/lemmas:F)
+		(import-unit F bootstrap/sx-compiler/export/base:F)
+		(generate F (λ (env mutation) (sx-eval-goals env 'evr rec-goals (cons (cons 'mutation mutation) (cc-options env '("") (list sx-cc-base))))))))

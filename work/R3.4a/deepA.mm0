@@ -1,7 +1,0 @@
-import "stage/R3.1.2/fg/ty.mm0";
---| A certificate row of label depth at most `D` is one of every larger depth
-theorem r34d_derMono (F L R D E J: class): $ pNat D -> pNat E -> ws_le D E -> fg_der F L R D J -> fg_der F L R E J $;
---| Validation at depth `D` gives validation at every larger depth
-theorem r34d_deepMono (M D E: class): $ pNat D -> pNat E -> ws_le D E -> fg_deep M D -> fg_deep M E $;
---| Every valid module validates at some finite label depth
-theorem r34d_deepEx (M: class) {d: set}: $ ws_valid M -> E. d (finiteNat d /\ fg_deep M d) $;

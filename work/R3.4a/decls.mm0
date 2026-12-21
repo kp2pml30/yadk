@@ -1,9 +1,0 @@
-import "tmpl.mm0";
-import "dataOk.mm0";
---| The invocation data declare the 9 frontend tables with their element types
-theorem r34_declsOk (M Args B K: class): $ pNat K -> pNat (ws_len Args) -> r34_decls (r34_data M Args B K) $;
---| Function 0 of a valid module has at most one parameter
-theorem r34_arity (M: class): $ ws_valid M -> ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) $;
---| The source fragment of an invocation is accepted: blocks, data and declarations together
-theorem r34_src (M H Args B K: class): $ ws_valid M -> fg_deep M H -> r34_imms M ->
-  fg_stk (ws_params (fe_fn M mz)) Args -> pNat K -> paLT K u20 -> ws_w64 B -> bk_src (r34_blocks M) (r34_data M Args B K) $;

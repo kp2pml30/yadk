@@ -1,0 +1,7 @@
+import "../decode/bridge.mm0";
+import "../export/base.mm0";
+theorem sxc_natHeadZ (X: class): $ sx_isNat X -> sx_head X = sym_Z -> X = sx_Z $;
+theorem sxc_tb0z: $ Tb0 mz = mz $;
+--| `nat_dbl` is `Tb0`
+theorem sxc_natDbl (X: class): $ sx_isNat X -> natv (nat_dbl X) = Tb0 (natv X) $;
+theorem sxc_natDblT (X: class): $ sx_isNat X -> sx_isNat (nat_dbl X) $;

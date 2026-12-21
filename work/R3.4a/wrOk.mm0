@@ -1,7 +1,0 @@
-import "stage/R3.2.3/bk/main.mm0";
-import "wrSeq.mm0";
---| Writer acceptance: the fragment and the numerical layout bound give `bk_ok`
-theorem r34_okI (L D: class): $ bk_src L D -> paLT (bk_ca L (bk_ncells D)) u80000000 -> bk_ok L D $;
---| Then the compiler outputs its image, an ELF the loader starts at its entry
-theorem r34_wr (L D: class): $ bk_src L D -> paLT (bk_ca L (bk_ncells D)) u80000000 ->
-  bk_compile L D = bk_okv (bk_image L D) /\ (a64_elf (bk_image L D) /\ a64_start (bk_image L D) x_entry) $;

@@ -4,12 +4,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R2.3.4 yair irCat) F) R2.3.4/yair/irCat:)
-		(prefix (only (R2.3.3 stage R1.1.1 laws laws) F) R2.3.3/stage/R1.1.1/laws/laws:))
+		(prefix (only (model yair word-model laws laws) F) model/yair/word-model/laws/laws:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.4/yair/wordCmp"))
 		(import-unit F R2.3.4/yair/irCat:F)
-		(import-unit F R2.3.3/stage/R1.1.1/laws/laws:F)
+		(import-unit F model/yair/word-model/laws/laws:F)
 		(theorem F word_tcFin ((A class) (x set)) #"x = A -> pNat A -> finiteNat x"
 			'(exp @ !! opsUseNat n anr @ mpbid
 				(Lsyl bFin @ Lsyl (bi1i mSetEq) @ mEqTrd anrr (opsSym (anwl anl))) anrl))

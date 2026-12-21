@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R2.3.4 yair irSem) F) R2.3.4/yair/irSem:)
 		(prefix (only (R2.3.4 yair irTsem) F) R2.3.4/yair/irTsem:)
-		(only (R0.2b library logic) foldl))
+		(only (logic zf logic) foldl))
 	(export F irt-pj irt-cmpl irt-cmp irt-up irt-expn irt-eqs irt-app irt-iands irt-iexs irt-eexs irt-elim irt-elimR irt-mkT irt-c7 irt-cCTX irt-cR irt-cTS irt-cTY irt-cAR)
 	(begin
 		(define F (unit "R2.3.4/yair/irTyping"))

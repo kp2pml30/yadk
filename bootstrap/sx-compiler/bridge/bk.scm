@@ -1,0 +1,28 @@
+# Bridges of the bk and p4 constants of the backend (`backend/amd64/block/defs`, `backend/amd64/layout/isa`): `natv c_bk_K = bk_K`
+(define-library (bootstrap sx-compiler bridge bk)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(prefix (only (bootstrap sx-compiler bridge x86) F) bootstrap/sx-compiler/bridge/x86:)
+		(prefix (only (bootstrap sx-compiler export bk emit) F) bootstrap/sx-compiler/export/bk/emit:))
+	(export F)
+	(begin
+		# the old defs come with R3.1.3's backend, under bootstrap/sx-compiler/decode/bridge
+		(define F (unit "bootstrap/sx-compiler/bridge/bk"))
+		(import-unit F bootstrap/sx-compiler/bridge/x86:F)
+		(import-unit F bootstrap/sx-compiler/export/bk/emit:F)
+		# a literal: natv of the value as its numeral, in the context of a true premise
+		(define (lit n) `(ax_mp sx_isNat_Z ,(sxb-natv n)))
+		(theorem F pub sxc_bk_fs () #"natv c_bk_fs = bk_fs" (lit 64))
+		(theorem F pub sxc_bk_ltN () #"natv c_bk_ltN = bk_ltN" (lit 14))
+		(theorem F pub sxc_bk_ten () #"natv c_bk_ten = bk_ten" 'sxc_x_lenMov)
+		(theorem F pub sxc_bk_nopB () #"natv c_bk_nopB = bk_nopB" (lit 144))
+		(theorem F pub sxc_bk_oLd () #"natv c_bk_oLd = bk_oLd" (lit 139))
+		(theorem F pub sxc_bk_oSt () #"natv c_bk_oSt = bk_oSt" (lit 137))
+		(theorem F pub sxc_bk_sh63 () #"natv c_bk_sh63 = bk_sh63" (lit 63))
+		(theorem F pub sxc_p4_b6 () #"natv c_p4_b6 = p4_b6" (lit 182))
+		(theorem F pub sxc_p4_b88 () #"natv c_p4_b88 = p4_b88" (lit 136))
+		(theorem F pub sxc_p4_bc0 () #"natv c_p4_bc0 = p4_bc0" (lit 192))
+		(theorem F pub sxc_p4_bc1 () #"natv c_p4_bc1 = p4_bc1" (lit 193))
+		(theorem F pub sxc_p4_be1 () #"natv c_p4_be1 = p4_be1" (lit 225))))

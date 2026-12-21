@@ -1,0 +1,20 @@
+# Byte-string bridges of `backend/amd64/layout/isa` emitters: `sxb_bytes c_p4_eK = p4_eK`
+(define-library (bootstrap sx-compiler bridge isa)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (bootstrap sx-compiler bridge emit) sxe-emit)
+		(prefix (only (bootstrap sx-compiler bridge emit) F) bootstrap/sx-compiler/bridge/emit:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/bridge/isa"))
+		(import-unit F bootstrap/sx-compiler/bridge/emit:F)
+		(define emits '(c_bk_e3 c_bk_e4 c_bk_4 c_x_rexW c_x_escape c_p4_b6 c_p4_b88 c_p4_bc0 c_p4_bc1 c_p4_be1))
+		(define olds '(bk_e3 bk_e4 bk_4 x_rexW x_escape p4_b6 p4_b88 p4_bc0 p4_bc1 p4_be1 u1 u2 u4 u8 u10 u20))
+		# `c_bk_ten` is `nat_dbl` of a constant, no literal: it stays folded on both sides
+		(define ten '(((c_bk_ten) (La1i c_bk_tenTy) (La1i sxc_bk_ten))))
+		(define (emit sx old) (sxe-emit (list sx) (cons sx emits) (list old) (cons old olds) 0 ten))
+		(theorem F pub sxc_p4_eLoad8 () #"sxb_bytes c_p4_eLoad8 = p4_eLoad8" (emit 'c_p4_eLoad8 'p4_eLoad8))
+		(theorem F pub sxc_p4_eStore8 () #"sxb_bytes c_p4_eStore8 = p4_eStore8" (emit 'c_p4_eStore8 'p4_eStore8))
+		(theorem F pub sxc_p4_eZx8 () #"sxb_bytes c_p4_eZx8 = p4_eZx8" (emit 'c_p4_eZx8 'p4_eZx8))
+		(theorem F pub sxc_p4_eShl32 () #"sxb_bytes c_p4_eShl32 = p4_eShl32" (emit 'c_p4_eShl32 'p4_eShl32))))

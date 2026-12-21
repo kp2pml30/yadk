@@ -1,4 +1,0 @@
-import "valid.mm0";
-import "../bk/table.mm0";
---| `sum` is in the source fragment
-theorem sx_src: $ bk_src sx_L $;

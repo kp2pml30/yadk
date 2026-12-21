@@ -1,6 +1,0 @@
-import "prog.mm0";
-import "xsGen.mm0";
---| `xc_L` is `fe_xProg`, and it is in the fragment with both data
-theorem xc_prog: $ bk_prog xc_L = fe_xProg $;
-theorem xc_src8: $ bk_src xc_L xc_D8 $;
-theorem xc_src7: $ bk_src xc_L xc_D7 $;

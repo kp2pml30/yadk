@@ -1,3 +1,0 @@
-import "fixH.mm0";
-def r34f_reach (M U: class) (.z .n .s: set): wff =
-  $ E. z E. n E. s ((z = r34_z0 /\ foldVal z (r34_R M) n s) /\ s = U) $;

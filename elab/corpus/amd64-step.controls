@@ -1,0 +1,276 @@
+{
+	"spec": [
+		[
+			"okiff-no-size-bound",
+			"theorem p4c_okIff (L D Y: class): $ p4c_compile L D = bk_okv Y <-> p4c_ok L D /\\ Y = p4c_image L D $;",
+			"theorem p4c_okIff (L D Y: class): $ p4c_compile L D = bk_okv Y <-> p4c_src L D /\\ Y = p4c_image L D $;"
+		],
+		[
+			"refines-wrong-bit",
+			"theorem p4c_refines (L D Y: class) (c0 w p r tr bit: set) {c o: set}: $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w ->\n  a64_start Y p -> x_state Y p r -> p4c_run Y p r tr bit ->\n  zEmpty tr /\\ E. c E. o ((yReach (ir_machine word_V (bk_prog L)) c0 c /\\ yRun (ir_machine word_V (bk_prog L)) c o) /\\\n    yExit word_V o bit) $;",
+			"theorem p4c_refines (L D Y: class) (c0 w p r tr bit: set) {c o: set}: $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w ->\n  a64_start Y p -> x_state Y p r -> p4c_run Y p r tr bit ->\n  zEmpty tr /\\ E. c E. o ((yReach (ir_machine word_V (bk_prog L)) c0 c /\\ yRun (ir_machine word_V (bk_prog L)) c o) /\\\n    yExit word_V o (ms bit)) $;"
+		],
+		[
+			"refines-old-start",
+			"theorem p4c_refines (L D Y: class) (c0 w p r tr bit: set) {c o: set}: $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w ->\n  a64_start Y p -> x_state Y p r -> p4c_run Y p r tr bit ->\n  zEmpty tr /\\ E. c E. o ((yReach (ir_machine word_V (bk_prog L)) c0 c /\\ yRun (ir_machine word_V (bk_prog L)) c o) /\\\n    yExit word_V o bit) $;",
+			"theorem p4c_refines (L D Y: class) (c0 w p r tr bit: set) {c o: set}: $ p4c_compile L D = bk_okv Y -> bk_init L (p4_old D) c0 w ->\n  a64_start Y p -> x_state Y p r -> p4c_run Y p r tr bit ->\n  zEmpty tr /\\ E. c E. o ((yReach (ir_machine word_V (bk_prog L)) c0 c /\\ yRun (ir_machine word_V (bk_prog L)) c o) /\\\n    yExit word_V o bit) $;"
+		],
+		[
+			"byte-lane",
+			"$ x_addr (p4_hstart (p4c_total L) D R) $",
+			"$ x_addr (ms (p4_hstart (p4c_total L) D R)) $"
+		],
+		[
+			"compare-boundary",
+			"E = bk_eMovI x_rax Z)",
+			"E = bk_eMovI x_rax (ms Z))"
+		],
+		[
+			"commit-file-end",
+			"E = bk_eMovI x_rsi (p4_extent T D)",
+			"E = bk_eMovI x_rsi (p4_fileEnd T D)"
+		],
+		[
+			"commit-check-offset",
+			"(Q = Tb1 (Tb1 u4) /\\ E = bk_eJrcxz (Tb0 (Tb1 u4)))",
+			"(Q = Tb1 (Tb1 u4) /\\ E = bk_eJrcxz (Tb1 (Tb1 u4)))"
+		],
+		[
+			"commit-reserve-flags",
+			"E = bk_eMovI x_r10 x_mapCommit",
+			"E = bk_eMovI x_r10 x_mapReserve"
+		],
+		[
+			"grown-no-zero-tail",
+			"(paLT i (x_len M) -> x_at M2 i = x_at M i) /\\ (~ paLT i (x_len M) -> x_at M2 i = mz))",
+			"(paLT i (x_len M) -> x_at M2 i = x_at M i))"
+		],
+		[
+			"step-no-mmap",
+			"((m2 = m /\\ E. b E. z E. d E. e (x_emitStep m p r p2 r2 b z d e /\\ zOp e t2 t)) \\/\n      (t2 = t /\\ x_mmapStep m p r p2 r2 m2))",
+			"(m2 = m /\\ E. b E. z E. d E. e (x_emitStep m p r p2 r2 b z d e /\\ zOp e t2 t))"
+		]
+	],
+	"source": [
+		[
+			"byte-lane",
+			[
+				[
+					"backend/amd64/step/defs.scm",
+					"x_addr (p4_hstart (p4c_total L) D R)",
+					"x_addr (ms (p4_hstart (p4c_total L) D R))"
+				],
+				[
+					"backend/amd64/step/defs.mm0",
+					"x_addr (p4_hstart (p4c_total L) D R)",
+					"x_addr (ms (p4_hstart (p4c_total L) D R))"
+				]
+			],
+			"backend/amd64/gate-step",
+			"p4cM_memsLoad"
+		],
+		[
+			"store-operand-order",
+			[
+				[
+					"backend/amd64/step/defs.scm",
+					"E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) z)) \\/ (Q = Tb1 u8 /\\ E = p4_eStore8)",
+					"E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) y)) \\/ (Q = Tb1 u8 /\\ E = p4_eStore8)"
+				],
+				[
+					"backend/amd64/step/defs.mm0",
+					"E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) z)) \\/ (Q = Tb1 u8 /\\ E = p4_eStore8)",
+					"E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) y)) \\/ (Q = Tb1 u8 /\\ E = p4_eStore8)"
+				],
+				[
+					"backend/amd64/step/slots.scm",
+					"E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) Z)) \\/ (Q = Tb1 u8 /\\ E = p4_eStore8)",
+					"E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) Y)) \\/ (Q = Tb1 u8 /\\ E = p4_eStore8)"
+				]
+			],
+			"backend/amd64/gate-step",
+			"p4cB_by16"
+		],
+		[
+			"descriptor-length",
+			[
+				[
+					"backend/amd64/step/defs.scm",
+					"(p4_hlen D r) Q E \\/ (Q = u10 /\\ E = p4_eLoad8)",
+					"(p4c_ha L D r) Q E \\/ (Q = u10 /\\ E = p4_eLoad8)"
+				],
+				[
+					"backend/amd64/step/defs.scm",
+					"(p4_hlen D r) Q E \\/ (Q = u10 /\\ E = bk_eLd",
+					"(p4c_ha L D r) Q E \\/ (Q = u10 /\\ E = bk_eLd"
+				],
+				[
+					"backend/amd64/step/defs.mm0",
+					"(p4_hlen D r) Q E \\/\n       (Q = u10 /\\ E = p4_eLoad8)",
+					"(p4c_ha L D r) Q E \\/\n       (Q = u10 /\\ E = p4_eLoad8)"
+				],
+				[
+					"backend/amd64/step/defs.mm0",
+					"(p4_hlen D r) Q E \\/\n      (Q = u10 /\\ E = bk_eLd",
+					"(p4c_ha L D r) Q E \\/\n      (Q = u10 /\\ E = bk_eLd"
+				],
+				[
+					"backend/amd64/step/slots.scm",
+					"(p4_hlen D r) Q E \\/ (Q = u10 /\\ E = p4_eLoad8)",
+					"(p4c_ha L D r) Q E \\/ (Q = u10 /\\ E = p4_eLoad8)"
+				],
+				[
+					"backend/amd64/step/slots.scm",
+					"(p4_hlen D r) Q E \\/ (Q = u10 /\\ E = bk_eLd",
+					"(p4c_ha L D r) Q E \\/ (Q = u10 /\\ E = bk_eLd"
+				],
+				[
+					"backend/amd64/step/slots.scm",
+					"(p4cI_lc L D J M T Q E X Y r <-> p4cI_lc L D J M T Q E X Y s)\"\n\t\t\t'(oreq1d (oreq1d (Lsyl p4cI_gcZ (Lsyl p4cL_hlenCong (bi2i mSetEq))))))",
+					"(p4cI_lc L D J M T Q E X Y r <-> p4cI_lc L D J M T Q E X Y s)\"\n\t\t\t'(oreq1d (oreq1d (Lsyl p4cI_gcZ (Lsyl p4cL_haCong (bi2i mSetEq))))))"
+				],
+				[
+					"backend/amd64/step/slots.scm",
+					"(p4cI_sc L D J M T Q E X Y Z r <-> p4cI_sc L D J M T Q E X Y Z s)\"\n\t\t\t'(oreq1d (oreq1d (Lsyl p4cI_gcZ (Lsyl p4cL_hlenCong (bi2i mSetEq))))))",
+					"(p4cI_sc L D J M T Q E X Y Z r <-> p4cI_sc L D J M T Q E X Y Z s)\"\n\t\t\t'(oreq1d (oreq1d (Lsyl p4cI_gcZ (Lsyl p4cL_haCong (bi2i mSetEq))))))"
+				],
+				[
+					"backend/amd64/step/slots.scm",
+					"p4cH_lenWord ,(h 1) (Lsyl anl ,(h 5))",
+					"p4cH_haWord ,(h 1) (Lsyl anl ,(h 5))"
+				],
+				[
+					"backend/amd64/step/inv.scm",
+					"p4c_gst ((A Z H Q C X B class)",
+					"p4c_gst ((A Z V H Q C X B class)"
+				],
+				[
+					"backend/amd64/step/inv.scm",
+					"(C = A /\\ X = Z)",
+					"(C = A /\\ X = V)"
+				],
+				[
+					"backend/amd64/step/inv.scm",
+					"bk_ltDiff A Z C",
+					"bk_ltDiff A V C"
+				],
+				[
+					"backend/amd64/step/inv.scm",
+					"p4c_gst va (p4_hlen D i) (p4c_ha",
+					"p4c_gst va (p4_hlen D i) (p4c_ha L D i) (p4c_ha"
+				],
+				[
+					"backend/amd64/step/stepByte.scm",
+					"p4c_gst va (p4_hlen D i) (p4c_ha",
+					"p4c_gst va (p4_hlen D i) (p4c_ha L D i) (p4c_ha"
+				],
+				[
+					"backend/amd64/step/stepByte.scm",
+					"(p4_hlen D i) q E",
+					"(p4c_ha L D i) q E"
+				],
+				[
+					"backend/amd64/step/stepByte.scm",
+					"(with-dummies (aux1 aux2 aux3 aux4)\n\t\t\t\t(sExps 2 (const 6 '(Lsyl anl (Lsyl p4cB_byLen anl))",
+					"(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)\n\t\t\t\t(sExps 2 (const 6 `(sylc p4cH_haWord (Lsyl ,(env 1) anl) (Lsyl (Lsyl anl ,direct) anl))"
+				],
+				[
+					"backend/amd64/step/stepByte.scm",
+					"x_reg r x_rax = p4_hlen D i)",
+					"x_reg r x_rax = p4c_ha L D i)"
+				],
+				[
+					"backend/amd64/step/stepByte.scm",
+					"bk_ltDiff va (p4_hlen D i) (x_reg r x_rcx)",
+					"bk_ltDiff va (p4c_ha L D i) (x_reg r x_rcx)"
+				]
+			],
+			"backend/amd64/gate-step",
+			"p4cB_by8"
+		],
+		[
+			"compare-boundary",
+			[
+				[
+					"backend/amd64/step/defs.scm",
+					"E = bk_eMovI x_rax Z)",
+					"E = bk_eMovI x_rax (ms Z))"
+				],
+				[
+					"backend/amd64/step/defs.mm0",
+					"E = bk_eMovI x_rax Z)",
+					"E = bk_eMovI x_rax (ms Z))"
+				],
+				[
+					"backend/amd64/step/inv.scm",
+					"(C = A /\\ X = Z)",
+					"(C = A /\\ X = ms Z)"
+				],
+				[
+					"backend/amd64/step/inv.scm",
+					"bk_ltDiff A Z C",
+					"bk_ltDiff A (ms Z) C"
+				],
+				[
+					"backend/amd64/step/stepByte.scm",
+					"bkM-add bkM-lt bkM-nat bkM-ne)",
+					"bkM-add bkM-lt bkM-nat bkM-ne bkM-suc)"
+				],
+				[
+					"backend/amd64/step/stepByte.scm",
+					"(const 6 '(Lsyl anl (Lsyl p4cB_byLen anl))",
+					"(const 6 (let ((nz '(Lsyl anl (Lsyl anl (Lsyl p4cB_byLen anl))))) `(iand (Lsyl pSuccNat ,nz) ,(sApp 'ordTrans `(Lsyl pSuccNat ,nz) `(mpbird (sylc ordSucc ,nz (La1i ,(bkM-nat 9223372036854775808))) (Lsyl anr (Lsyl p4cB_byLen anl))) `(La1i (mpbir (word_ltCongL ,(bkM-suc 9223372036854775808)) ,(bkM-lt 9223372036854775809 18446744073709551616))))))"
+				],
+				[
+					"backend/amd64/step/stepByte.scm",
+					"x_reg r x_rax = p4_hlen D i)",
+					"x_reg r x_rax = ms (p4_hlen D i))"
+				],
+				[
+					"backend/amd64/step/stepByte.scm",
+					"bk_ltDiff va (p4_hlen D i) (x_reg r x_rcx)",
+					"bk_ltDiff va (ms (p4_hlen D i)) (x_reg r x_rcx)"
+				]
+			],
+			"backend/amd64/gate-step",
+			"p4cB_by8"
+		],
+		[
+			"no-top-bit-check",
+			[
+				[
+					"backend/amd64/step/defs.scm",
+					"(Q = mz /\\ E = bk_eLd x_rcx Y) \\/ (Q = u1 /\\ E = bk_eShr bk_sh63)",
+					"(Q = mz /\\ E = bk_eLd x_rcx Y) \\/ (Q = u1 /\\ E = bk_eMovI x_rcx mz)"
+				],
+				[
+					"backend/amd64/step/defs.mm0",
+					"(Q = mz /\\ E = bk_eLd x_rcx Y) \\/ (Q = u1 /\\ E = bk_eShr bk_sh63)",
+					"(Q = mz /\\ E = bk_eLd x_rcx Y) \\/ (Q = u1 /\\ E = bk_eMovI x_rcx mz)"
+				],
+				[
+					"backend/amd64/step/slots.scm",
+					"((Lsyl bkI_sLdC ,XA) (La1i bkI_s63) (La1i bkI_sJz28)",
+					"((Lsyl bkI_sLdC ,XA) (La1i (ax_mp bkS_x0W bkI_sMvC)) (La1i bkI_sJz28)"
+				],
+				[
+					"backend/amd64/step/inv.scm",
+					"(Q = u2 /\\ E. t bk_quot63 A C t)",
+					"(Q = u2 /\\ E. t C = mz)"
+				],
+				[
+					"backend/amd64/step/stepByte.scm",
+					"(with-dummies (aux1 aux2 aux3)\n\t\t\t\t(sExps 2\n\t\t\t\t\t(shift 1 (λ (dst) `(Lsyl (!! iex t2) (mpbird (Lsyl p4cB_quotQ ,dst) (bkU_shiftQ (Lsyl anl anr) (mEqTrd (opsSym ,(up1 (state 1))) (Lsyl anrl anr))))))))))",
+					"(with-dummies (aux1 aux2 aux3)\n\t\t\t\t(sExps 2 (env-slot 'p4cK_movI e (ins 1) (reg 1) (reg< 1) '(La1i (iani pZeroNat word_m64Positive)) `(!! iald r2 (exp ,(next 1 up1 (gst 2 #f '(Lsyl (!! iex t2) (Lsyl anl anr))))))))))"
+				],
+				[
+					"backend/amd64/step/stepByte.scm",
+					"q = u2 /\\ E. t0 bk_quot63 va (x_reg r x_rcx) t0",
+					"q = u2 /\\ E. t0 x_reg r x_rcx = mz"
+				]
+			],
+			"backend/amd64/gate-step",
+			"p4cB_by2"
+		]
+	]
+}

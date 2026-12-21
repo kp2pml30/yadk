@@ -1,0 +1,27 @@
+import "runKit.mm0";
+--| Octet `B` at address `Q` of `heap0` in world `w`
+def fe_hb (w: set) (Q B: class) (.h .m .q .b: set): wff =
+  $ E. h E. m E. q E. b (h = fe_hM /\ state_mem w h m /\ q = Q /\ b = B /\ word_below word_mod8 b /\ yOctet m q b) $;
+--| The graph `m` holds only octets at addresses below `Z`, and has one octet at each of them
+def fe_hels (Z: class) (m .t .q .b: set): wff =
+  $ A. t (t es. m -> E. q E. b (zOp q b t /\ word_below Z q /\ word_below word_mod8 b)) $;
+def fe_hall (Z: class) (m .q .b: set): wff = $ A. q (word_below Z q -> E. b yOctet m q b) $;
+--| `heap0` of `w` is bound once, to a graph of octets at exactly the addresses `[0, Z)`
+def fe_heap (Z: class) (w .h .m: set): wff = $ E. h E. m (h = fe_hM /\ state_mem w h m /\ fe_hels Z m /\ fe_hall Z m) $;
+--| Initial byte `I` of `M`: the data image (active segment at 0, then zeros) if the data fits, else 0
+def fe_hval (M I: class): class = $ ws_if (ws_fits M) (ws_at (ws_image (ws_data M) (ws_memSize M)) I) mz $;
+--| Heap at entry: the prefix of `M`, holding its initial bytes
+def fe_hinit (M: class) (w .i: set): wff =
+  $ fe_heap (fe_hz M) w /\ A. i (word_below (fe_hz M) i -> fe_hb w i (fe_hval M i)) $;
+--| The world contract with memory: the tables of `fe_world` and the heap of `M`; entry also fixes its bytes
+def fe_mworld (V P B M: class) (w: set): wff = $ fe_world V P B w /\ fe_heap (fe_hz M) w $;
+def fe_mentry (M Args: class) (c w: set): wff = $ fe_entry M Args c w /\ fe_hinit M w $;
+--| The one-octet store of `B` at `E` into `heap0`, from world `w` to `d`
+def fe_st (w: set) (E B: class) (d .h .e .b .k: set): wff = $ E. h E. e E. b (h = fe_hM /\ e = E /\ b = B /\
+  E. k (wNum word_V c64 c1 k /\ store_update word_V c64 c8 w h e k b d)) $;
+--| After a store at `e`: the octets of `n` away from `e` are those of `m`, and `n` adds only the pair `<e, v>` to `m`
+def fem_away (e m n .q .c: set): wff = $ A. q A. c (~ q =s e -> (yOctet n q c <-> yOctet m q c)) $;
+def fem_new (e v m n .t: set): wff = $ A. t (t es. n -> zOp e v t \/ t es. m) $;
+--| Precondition of the store effect at `I` of octet `X`, and a successor world
+def fem_sok (P X I: class) (w .f .q .d: set): wff = $ ir_isSet X /\ ir_isSet I /\
+  A. f A. q (f = ir_eStore8 -> q = ir_pair X (ir_l3 I fe_hM w) -> ir_effG word_V P f q) /\ E. d fe_st w I X d $;

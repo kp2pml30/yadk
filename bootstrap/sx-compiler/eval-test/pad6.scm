@@ -1,0 +1,11 @@
+# list_take_pad Nil 2^6 Z by the evaluator (bench.sh)
+(define-library (bootstrap sx-compiler eval-test pad6)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx-compiler eval-test clits) pad-decls)
+		(prefix (only (bootstrap sx-compiler eval-test padbase) F) bootstrap/sx-compiler/eval-test/padbase:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/eval-test/pad6"))
+		(import-unit F bootstrap/sx-compiler/eval-test/padbase:F)
+		(generate F (λ (env mutation) (pad-decls env 6)))))

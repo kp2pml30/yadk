@@ -1,0 +1,12 @@
+# The SX pilot: sx-nat exported, its recursive functions through (bootstrap sx rec gen)
+(define-library (bootstrap sx pilot nat)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx export export) sx-export)
+		(only (bootstrap sx lang nat) sx-nat)
+		(prefix (only (bootstrap sx export rec) F) bootstrap/sx/export/rec:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx/pilot/nat"))
+		(import-unit F bootstrap/sx/export/rec:F)
+		(generate F (sx-export sx-nat))))

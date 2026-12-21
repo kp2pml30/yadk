@@ -1,0 +1,24 @@
+import "../../../e2e/term.mm0";
+--| The codes listed in `P`; every code the traversal of `M` reaches is listed
+def sxtop_el (P: class) (.x .j: set): class = $ {x | E. j (word_below (bk_len P) j /\ bk_at P j = x)} $;
+def sxtop_cov (M P: class) (.x: set): wff = $ A. x (x ec. fe_sub M -> x ec. sxtop_el P) $;
+--| The entries of `P` with a block in `B`, counted
+def sxtop_cG (P Q: class) (.j .v: set): class = $ relationClass j v (v = r34c_ix Q (bk_at P j)) $;
+def sxtop_cnt (P B: class): class = $ bk_sum (sxtop_cG P (r34c_sq B)) (bk_len P) $;
+theorem sxtop_cntNat (P B: class): $ pNat (sxtop_cnt P B) $;
+theorem sxtop_cntLe (P B: class): $ ~ paLT (bk_len P) (sxtop_cnt P B) $;
+theorem sxtop_cntMono (P B B2: class) {c: set}:
+  $ A. c (r34_seen B c -> r34_seen B2 c) -> ~ paLT (sxtop_cnt P B2) (sxtop_cnt P B) $;
+theorem sxtop_cntInc (M P B B2 C: class) {c: set}: $ sxtop_cov M P -> A. c (r34_seen B c -> r34_seen B2 c) ->
+  C e. fe_sub M -> r34_seen B2 C -> ~ r34_seen B C -> paLT (sxtop_cnt P B) (sxtop_cnt P B2) $;
+--| The potential of a traversal state: 4 per counted entry, 2 per function taken
+def sxtop_k4: class = $ ms (ms (ms (ms mz))) $;
+def sxtop_pot (P C U: class): class =
+  $ pAdd (pAdd C (pMul sxtop_k4 (sxtop_cnt P (r34_B U)))) (pAdd (r34_I U) (r34_I U)) $;
+--| The traversal of `M` has stopped after `N` steps
+def sxtop_stops (M N: class) (.z .n .s: set): wff =
+  $ E. z E. n E. s ((z = r34_z0 /\ (n = N /\ foldVal z (r34_R M) n s)) /\ r34_done M s) $;
+--| With every reachable code listed in `P`, the traversal has stopped after any `N` steps from `3 + 4 |P| + 2 F` on
+theorem sxtop_fuel (M P N: class): $ sxtop_cov M P -> pNat N ->
+  ~ paLT N (pAdd (pAdd (bk_len (r34_W r34_z0)) (pMul sxtop_k4 (bk_len P))) (pAdd (ws_len (ws_funcs M)) (ws_len (ws_funcs M)))) ->
+  sxtop_stops M N $;

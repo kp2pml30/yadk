@@ -1,7 +1,0 @@
-import "loader/loader.mm0";
-import "cpu/host.mm0";
-
-theorem x_entryWord: $ x_word x_entry $;
-theorem x_startState (M P R:class) {j:set}: $ x_start M P -> (A. j (word_below (ms u10) j -> x_word (x_reg R j))) -> x_state M P R $;
-theorem x_emptyReg (J:class): $ x_reg mz J = mz $;
-theorem x_elfInitial (M:class): $ x_elf M -> x_start M x_entry /\ x_state M x_entry mz $;

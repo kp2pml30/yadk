@@ -1,0 +1,11 @@
+import "data.mm0";
+import "wasmfn.mm0";
+import "../export/top/data.mm0";
+--| the values a row of type `Y` may hold, by the constructor of `Y`
+def sxb_vfit (Y: class) {.x: set}: class = $ {x | (sx_head Y = sym_tCode -> sx_head x = sym_codeV) /\ (sx_head Y = sym_tTable -> sx_head x = sym_handleV) /\ (sx_head Y = sym_tMem -> sx_head x = sym_handleV) /\ (sx_head Y = sym_tWord -> sx_head x = sym_wordV)} $;
+--| a `Tab c` whose values all fit its type
+def sxb_rowFit {.r: set}: class = $ {r | sx_isc_IrList (sxb_vfit (sx_arg2 r)) (sx_arg3 r)} $;
+--| the cells of `c_r34_tab` are `X` and `Z`, so in `C` when they are
+theorem sxb_r34Tab (C T X Z N: class): $ X e. C -> sx_sized X -> Z e. C -> sx_sized Z -> sx_isNat T -> sx_isNat N -> sx_isc_IrList C (c_r34_tab T X Z N) $;
+--| every row of the invocation's tables holds values of its type's constructor
+theorem sxb_r34Fit (M A B K: class): $ sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat K -> sx_isc_IrList sxb_rowFit (sx_arg3 (c_r34_tabs M A B K)) $;

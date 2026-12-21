@@ -1,7 +1,0 @@
-import "dataDefs.mm0";
-import "step.mm0";
---| The threshold table is a list of `N` sets following `r34_sel`
-theorem r34_tabList (T K L N: class): $ ir_isSet K -> ir_isSet L -> pNat N -> bk_list (r34_tab T K L N) N $;
-theorem r34_tabNth (T K L N I X: class): $ ir_isSet K -> ir_isSet L -> pNat N -> bk_nth (r34_tab T K L N) I X ->
-  r34_sel T K L I X $;
-theorem r34_tabS (T K L N: class): $ ir_isSet K -> ir_isSet L -> pNat N -> ir_isSet (r34_tab T K L N) $;

@@ -1,6 +1,0 @@
-import "fixA.mm0";
---| Numeric layout after summing the seven block sizes
-def r34f_slots: class = $ Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 mz))))))))) $;
-def r34f_cells: class = $ Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz)))))) $;
-theorem r34f_cellCount: $ bk_ncells r34f_data = r34f_cells $;
-theorem r34f_boundOfSlots (h: $ bk_total r34f_blocks = r34f_slots $): $ r34f_fits $;

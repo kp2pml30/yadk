@@ -2,6 +2,6 @@
 
 **Complete.** Started from a copy of R2.3; the entry point is `yair/verified.scm`, proving `yair/verified.mm0`
 
-- Source: `yair/*.scm`, transpiled once from the `.mm1` at `579be78a9941` (deleted since). Gate: `ya-elab/corpus/check.sh --test R2.3.2`, with the word accessor audit (`word_audit.md`) and its leak control in `ya-elab/corpus/R2.3.2.controls`
+- Source: `yair/*.scm`, transpiled once from the `.mm1` at `579be78a9941` (deleted since). Gate: `elab/corpus/check.sh --test R2.3.2`, with the word accessor audit (`word_audit.md`) and its leak control in `elab/corpus/R2.3.2.controls`
 - Proof map: `stateCore`/`sum` for stateful linking, `progress`/`sumProgress`/`sumLive` for raw and validated progress, `sumJumps`/`sumTyping` for jump closure and source identity, `frame` for aliasing, `storeProgram`, `pack16` and `tableCall` for the executable examples and 2-octet witness
 - Handoff: see `../../roadmap/reports/R2.3.2.md` for choices and nine word-model obligations. `word.mm0` remains unchanged. The result is conditional; no word model or general YAIR checker was built here

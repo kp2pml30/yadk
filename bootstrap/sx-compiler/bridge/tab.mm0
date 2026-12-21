@@ -1,0 +1,7 @@
+import "data.mm0";
+import "../export/fe/tmpl.mm0";
+--| The element premises `hE`, `hS` of `sxc_hLenP` at the tables
+theorem sxc_tabSet (G T X: class): $ sx_isc_Tab T X -> ws_isSet (sxb_ap (sxb_tabG G) X) $;
+theorem sxc_tabEl (G T: class) (a: set): $ a ec. sxt_c_Tab T -> ws_isSet (sxb_ap (sxb_tabG G) a) $;
+theorem sxc_tabAll (T: class) (a: set): $ sxx_allSized T -> a ec. sxt_c_Tab T -> sx_sized a $;
+theorem sxc_tabCvAll (a: set): $ a ec. sxt_c_Tab sxt_c_CodeVal -> sx_sized a $;

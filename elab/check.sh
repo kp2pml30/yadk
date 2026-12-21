@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# The E8.3 gate: unit tests, the corpus round trip with the differential check against mm0-rs, and
+# the negative controls
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ -z ${IN_NIX_SHELL:-} ]]; then
+	exec nix develop -c bash elab/check.sh
+fi
+
+lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+
+"$lisp" elab/unit.scm
+# the lossless reader against read-ll on every tracked source
+git ls-files -z -- '*.scm' >"$scratch/sources"
+mapfile -d '' sources <"$scratch/sources"
+((${#sources[@]} > 0)) || { echo "cst: no tracked .scm files" >&2; exit 1; }
+"$lisp" elab/cst-unit.scm "${sources[@]}"
+bash elab/tests/corpus.sh "$lisp" "$scratch"
+bash elab/tests/negative.sh "$lisp"
+bash elab/tests/holes.sh "$lisp" "$scratch"
+bash elab/tests/steps.sh "$lisp" "$scratch"
+bash elab/tests/simplify.sh "$lisp" "$scratch"
+bash elab/tests/word-norm.sh "$lisp" "$scratch"
+bash elab/tests/dummies.sh "$lisp" "$scratch"
+bash elab/tests/errors.sh "$lisp" "$scratch"
+bash elab/tests/fix.sh "$lisp" "$scratch"
+bash elab/tests/sx.sh "$lisp" "$scratch"
+bash elab/tests/sx-cc.sh "$lisp" "$scratch"
+bash elab/tests/sx-fe.sh "$lisp"
+bash elab/tests/sx-export.sh "$lisp"
+bash elab/tests/sx-rec.sh "$lisp"
+bash bootstrap/sx/eval/check.sh
+echo OK

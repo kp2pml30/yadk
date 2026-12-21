@@ -6,7 +6,7 @@
 		(prefix (only (R2.3.4 yair anyDen) F) R2.3.4/yair/anyDen:)
 		(prefix (only (R2.3.4 yair anyValid) F) R2.3.4/yair/anyValid:)
 		(prefix (only (R2.3.4 yair wordCmp) F) R2.3.4/yair/wordCmp:)
-		(prefix (only (R2.3.3 yair frame) F) R2.3.3/yair/frame:)
+		(prefix (only (model yair frame) F) model/yair/frame:)
 		(only (R2.3.4 yair anyDen) ad-sem-cong1 tw1S)
 		(only (R2.3.4 yair sumDen) czS lS law nS pS prj))
 	(export F ae-unstore s7 ae-in g7 g6 kp gk eqp en nonvPf g8)
@@ -15,7 +15,7 @@
 		(import-unit F R2.3.4/yair/anyDen:F)
 		(import-unit F R2.3.4/yair/anyValid:F)
 		(import-unit F R2.3.4/yair/wordCmp:F)
-		(import-unit F R2.3.3/yair/frame:F)
+		(import-unit F model/yair/frame:F)
 		# Cells 0 and 1 of table `th` are present in world `st` and hold `any` values of the program
 		(def F any_ready ((V class) (th a0 a1 a2 st set) (dummy n u w z set)) wff
 			#"E. z (wNum V c64 cz z /\ E. u (table_cell st th z u /\ ir_anyVal (any_prog th a0 a1 a2) u)) /\ E. n (wNum V c64 c1 n /\ E. w (table_cell st th n w /\ ir_anyVal (any_prog th a0 a1 a2) w))")

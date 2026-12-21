@@ -1,6 +1,0 @@
-import "cpu/bank.mm0";
-import "machine.mm0";
-
-theorem x_enableWrite (M P R N B Z D:class) {e:set}:
-  $ x_trap M P N -> x_request M R B -> sys_response B (x_reg R x_rdx) Z D -> E. e x_emitStep M P R N (x_callBank R Z) B Z D e $;
-theorem x_enableMove (M P R I J:class): $ x_movPrefix M P I -> x_moveDest I J -> pNat J -> pNat (x_imm M P) -> x_movStep M P R I J (x_imm M P) x_lenMov (pAdd P x_lenMov) (x_put R J (x_imm M P)) $;

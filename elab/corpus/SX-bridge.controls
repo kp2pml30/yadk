@@ -1,0 +1,66 @@
+{
+	"spec": [
+		[
+			"p4c-slots-swapped",
+			"(ir_pair (p4c_uop F) (ir_pair (bk_eSt (p4c_ureg F) Z) cz))",
+			"(ir_pair (bk_eSt (p4c_ureg F) Z) (ir_pair (p4c_uop F) cz))"
+		],
+		[
+			"cons-drops-tail",
+			"sxb_ap K (ws_pr (sxb_ap E H) (sxb_lst Nl E K N L)) $;",
+			"sxb_ap K (ws_pr (sxb_ap E H) N) $;"
+		],
+		[
+			"sum-step-next",
+			"(hs: $ pNat y -> As = pAdd Ay (x_at F y) $)",
+			"(hs: $ pNat y -> As = pAdd Ay (x_at F (ms y)) $)"
+		],
+		[
+			"the-junk",
+			"$ G -> pNat A -> QA -> pThe (pAb n P) = A $;",
+			"$ G -> pNat A -> QA -> pThe (pAb n P) = mz $;"
+		],
+		[
+			"nth-past-end",
+			"$ ~ bk_nth cz J Y $;",
+			"$ bk_nth cz J Y $;"
+		]
+	],
+	"source": [
+		[
+			"decoder-head-is-tail",
+			[
+				[
+					"bootstrap/sx-compiler/decode/list.scm",
+					"(sxb_ap K (ws_pr (sxb_ap E (sx_arg1 y)) d))",
+					"(sxb_ap K (ws_pr (sxb_ap E (sx_arg2 y)) d))"
+				],
+				[
+					"bootstrap/sx-compiler/decode/list.mm0",
+					"(sxb_ap K (ws_pr (sxb_ap E (sx_arg1 y)) d))",
+					"(sxb_ap K (ws_pr (sxb_ap E (sx_arg2 y)) d))"
+				]
+			],
+			"bootstrap/sx-compiler/decode/list",
+			"sxbr_lCAt"
+		],
+		[
+			"decoder-swaps-graphs",
+			[
+				["bootstrap/sx-compiler/decode/list.scm", "#\"sxb_sp sxbr_lR (sxbr_lC E K) Nl N X\"", "#\"sxb_sp sxbr_lR (sxbr_lC K E) Nl N X\""],
+				["bootstrap/sx-compiler/decode/list.mm0", "$ sxb_sp sxbr_lR (sxbr_lC E K) Nl N X $", "$ sxb_sp sxbr_lR (sxbr_lC K E) Nl N X $"]
+			],
+			"bootstrap/sx-compiler/decode/list",
+			"sxb_lstCons"
+		],
+		[
+			"chain-swapped",
+			[
+				["bootstrap/sx-compiler/decode/bridge.scm", "#\"sxb_fn2 a d (ir_pair a d)\"", "#\"sxb_fn2 a d (ir_pair d a)\""],
+				["bootstrap/sx-compiler/decode/bridge.mm0", "$ sxb_fn2 a d (ir_pair a d) $", "$ sxb_fn2 a d (ir_pair d a) $"]
+			],
+			"bootstrap/sx-compiler/decode/bridge",
+			"sxb_irKAt"
+		]
+	]
+}

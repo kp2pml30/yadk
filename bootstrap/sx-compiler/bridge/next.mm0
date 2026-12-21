@@ -1,0 +1,15 @@
+import "top.mm0";
+import "inj.mm0";
+import "../../../e2e/step.mm0";
+theorem sxc_r34_seen (B C: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) B -> sx_isc_Code C -> (c_r34_seen B C = sx_True <-> r34_seen (sxb_gl (sxb_blkG sxb_codeG) B) (sxb_code C)) $;
+theorem sxc_fe_tBr0T: $ sx_isc_Term sxt_c_CodeVal c_fe_tBr0 $;
+theorem sxc_fe_tEndT: $ sx_isc_Term sxt_c_CodeVal c_fe_tEnd $;
+theorem sxc_fe_tBlockT (A1 A2 A3 A4: class): $ sx_isNat A1 -> sx_isNat A2 -> sx_isc_Code A3 -> sx_isc_Code A4 -> sx_isc_Term sxt_c_CodeVal (c_fe_tBlock A1 A2 A3 A4) $;
+theorem sxc_fe_tCallT (A1 A2 A3 A4 A5 A6: class): $ sx_isNat A1 -> sx_isNat A2 -> sx_isNat A3 -> sx_isNat A4 -> sx_isc_Code A5 -> sx_isc_Code A6 -> sx_isc_Term sxt_c_CodeVal (c_fe_tCall A1 A2 A3 A4 A5 A6) $;
+theorem sxc_fe_tCallOfT (M I R: class): $ sx_isc_Module M -> sx_isNat I -> sx_isc_Code R -> sx_isc_Term sxt_c_CodeVal (c_fe_tCallOf M I R) $;
+theorem sxc_fe_tmplT (M C: class): $ sx_isc_Module M -> sx_isc_Code C -> sx_isc_Term sxt_c_CodeVal (c_fe_tmpl M C) $;
+theorem sxc_r34_blkT (M C: class): $ sx_isc_Module M -> sx_isc_Code C -> c_r34_blk M C e. sxt_c_Block sxt_c_CodeVal $;
+theorem sxc_r34_pushT (C W: class): $ sx_isc_Code C -> sx_isc_IrList sxt_c_Code W -> sx_isc_IrList sxt_c_Code (c_r34_push C W) $;
+theorem sxc_r34_nextT (M U: class): $ sx_isc_Module M -> sx_isc_State U -> sx_isc_State (c_r34_next M U) $;
+def sxc_nxG (M: class) {.y: set}: class = $ sxb_fn y (c_r34_next M y) $;
+theorem sxc_r34_nextG (M: class) {u: set}: $ sx_isc_Module M -> A. u (u ec. sxt_c_State -> (sxb_ap (sxc_nxG M) u e. sxt_c_State /\ sxb_ap sxc_stG (sxb_ap (sxc_nxG M) u) = r34_next (sxb_mod M) (sxb_ap sxc_stG u))) $;

@@ -1,0 +1,31 @@
+import "wasm.mm0";
+import "../decode/bytes.mm0";
+import "../decode/nat/arith.mm0";
+import "../../../model/wasm/run/host.mm0";
+import "../../../model/wasm/validation/validation.mm0";
+theorem sxc_seq_len (T E X: class) {a: set} (hE: $ a ec. T -> ws_isSet (sxb_ap E a) $) (hS: $ a ec. T -> sx_sized a $):
+  $ sx_isc_Seq T X -> natv (c_seq_len X) = ws_len (sxb_seq E X) $;
+theorem sxc_seq_at (T E X I: class) {a: set} (hE: $ a ec. T -> ws_isSet (sxb_ap E a) $) (hS: $ a ec. T -> sx_sized a $):
+  $ sx_isc_Seq T X -> sx_isNat I -> sxb_opt E mz (c_seq_at X I) = ws_at (sxb_seq E X) (natv I) $;
+theorem sxc_mod_funcs (X: class): $ sx_isc_Module X -> sxb_funs (c_mod_funcs X) = ws_funcs (sxb_mod X) $;
+theorem sxc_mod_pages (X: class): $ sx_isc_Module X -> natv (c_mod_pages X) = ws_pages (sxb_mod X) $;
+theorem sxc_mod_data (X: class): $ sx_isc_Module X -> sxb_nats (c_mod_data X) = ws_data (sxb_mod X) $;
+theorem sxc_fn_params (F: class): $ sx_isc_Func F -> sxb_vts (c_fn_params F) = ws_params (sxb_fun F) $;
+theorem sxc_fn_results (F: class): $ sx_isc_Func F -> sxb_vts (c_fn_results F) = ws_results (sxb_fun F) $;
+theorem sxc_fn_locals (F: class): $ sx_isc_Func F -> sxb_vts (c_fn_locals F) = ws_locals (sxb_fun F) $;
+theorem sxc_fn_body (F: class): $ sx_isc_Func F -> sxb_code (c_fn_body F) = ws_body (sxb_fun F) $;
+theorem sxc_fn_peak (F: class): $ sx_isc_Func F -> natv (c_fn_peak F) = ws_peak (sxb_fun F) $;
+theorem sxc_w64 (X: class): $ sx_isNat X -> (c_w64__p X = sx_True <-> ws_w64 (natv X)) $;
+theorem sxc_mem_size (X: class): $ sx_isc_Module X -> natv (c_mem_size X) = ws_memSize (sxb_mod X) $;
+theorem sxc_fits (X: class): $ sx_isc_Module X -> (c_fits X = sx_True <-> ws_fits (sxb_mod X)) $;
+theorem sxc_func_cost (F: class): $ sx_isc_Func F -> natv (c_func_cost F) = ws_cost (sxb_fun F) $;
+theorem sxc_vtsLenT (X: class): $ sx_isc_Seq sxt_c_ValTy X -> sx_isNat (c_seq_len X) $;
+theorem sxc_vtsLen (X: class): $ sx_isc_Seq sxt_c_ValTy X -> natv (c_seq_len X) = ws_len (sxb_vts X) $;
+theorem sxc_headNz (I: class): $ sx_isNat I -> ~ I = sx_Z -> ~ sx_head I = sym_Z $;
+theorem sxc_vtsSized (X: class) {a b x v: set}: $ sx_isc_Seq sxt_c_ValTy X -> sx_sized X $;
+theorem sxc_codeSized (X: class) {a b x v p q r s: set}: $ sx_isc_Code X -> sx_sized X $;
+theorem sxc_funcSized (X: class) {a b c d e x v p q r s t u w y: set}: $ sx_isc_Func X -> sx_sized X $;
+theorem sxc_funSz {a x b c d e f g v p q r s t u w y: set}: $ a ec. sxt_c_Func -> sx_sized a $;
+theorem sxc_seq_atT (T X I: class) {a: set} (hS: $ a ec. T -> sx_sized a $):
+  $ sx_isc_Seq T X -> sx_isNat I -> c_seq_at X I = sx_None \/ sx_head (c_seq_at X I) = sym_Some /\ sx_arg1 (c_seq_at X I) e. T $;
+theorem sxc_func_costT (F: class): $ sx_isc_Func F -> sx_isNat (c_func_cost F) $;

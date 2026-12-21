@@ -1,0 +1,8 @@
+import "../../logic/nat/pairfun.mm0";
+import "../../logic/nat/insert.mm0";
+--| Outcomes of one block execution: UB, jump to a configuration, tagged non-jump outcomes
+def yU (o: set): wff = $ zEmpty o $;
+def yJc (o c .z: set): wff = $ E. z (zEmpty z /\ zOp z c o) $;
+def yT1 (w .z: set): wff = $ E. z (zEmpty z /\ upair z z w) $;
+def yX (o r .w .t: set): wff = $ E. w (yT1 w /\ E. t (upair r r t /\ zOp w t o)) $;
+def yA (o .w .z: set): wff = $ E. w (yT1 w /\ E. z (zEmpty z /\ zOp w z o)) $;

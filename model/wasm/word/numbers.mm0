@@ -1,0 +1,9 @@
+import "../../../logic/seq/all2.mm0";
+--| `2^32`, the i32 modulus (R1.1.1 `widths` numeral)
+def wasm_mod32: class = $ u100000000 $;
+theorem wasm_mod32Nat: $ pNat wasm_mod32 $;
+theorem wasm_zeroLt8: $ paLT (mz) (word_mod8) $;
+theorem wasm_zeroLt32: $ paLT (mz) (wasm_mod32) $;
+theorem wasm_oneLt32: $ paLT (ms mz) (wasm_mod32) $;
+theorem wasm_mod32Lt64: $ paLT (wasm_mod32) (word_mod64) $;
+theorem wasm_zeroLt64: $ paLT (mz) (word_mod64) $;

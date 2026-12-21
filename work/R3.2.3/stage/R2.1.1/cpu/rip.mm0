@@ -1,4 +1,0 @@
-import "../loader/span.mm0";
-
-theorem x_rxWord (M P:class): $ x_elf M -> x_rx M P -> x_word P $;
-theorem x_decodeNextWord (M P I V L N:class): $ x_elf M -> x_decode M P I V L N -> x_word N $;

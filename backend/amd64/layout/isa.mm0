@@ -1,0 +1,29 @@
+import "wr8.mm0";
+import "../forward/base/a64fwdSlot.mm0";
+def p4_b6: class = $ Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) $;
+def p4_b88: class = $ Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u2))))) $;
+def p4_bc0: class = $ Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) $;
+def p4_bc1: class = $ Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) $;
+def p4_be1: class = $ Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) $;
+def p4_eLoad8: class = $ bk_e4 x_escape p4_b6 u4 bk_ten $;
+def p4_eStore8: class = $ bk_e3 p4_b88 u4 bk_ten $;
+def p4_eZx8: class = $ bk_e3 x_escape p4_b6 p4_bc0 $;
+def p4_eShl32: class = $ bk_e4 x_rexW p4_bc1 p4_be1 u20 $;
+def p4_op3 (M P A B C: class): wff = $ (a64_at M P mz A /\ a64_at M P u1 B) /\ a64_at M P u2 C $;
+def p4_op4 (M P A B C D: class): wff = $ p4_op3 M P A B C /\ a64_at M P (Tb1 u1) D $;
+def p4_opLoad8 (M P: class): wff = $ p4_op4 M P x_escape p4_b6 u4 bk_ten $;
+def p4_opStore8 (M P: class): wff = $ p4_op3 M P p4_b88 u4 bk_ten $;
+def p4_opZx8 (M P: class): wff = $ p4_op3 M P x_escape p4_b6 p4_bc0 $;
+def p4_opShl32 (M P: class): wff = $ p4_op4 M P x_rexW p4_bc1 p4_be1 u20 $;
+def p4_idx (R: class): class = $ a64_wrap (pAdd (x_reg R x_rdx) (x_reg R x_rcx)) $;
+def p4_al (R: class): class = $ wr_lo (x_reg R x_rax) $;
+def p4_shl32 (R: class): class = $ a64_wrap (pMul (x_reg R x_rcx) u100000000) $;
+def p4_fxLoad8 (M P R N S W: class): wff = $ (N = pAdd P u4 /\ W = M) /\
+   (x_fetchAt M (p4_idx R) mz /\ x_movEffect R S x_rax (x_codeAt M (p4_idx R) mz)) $;
+def p4_fxStore8 (M P R N S W: class): wff = $ (N = pAdd P (Tb1 u1) /\ S = R) /\ p4_wr8 M (p4_idx R) (p4_al R) W $;
+def p4_fxZx8 (M P R N S W: class): wff = $ (N = pAdd P (Tb1 u1) /\ W = M) /\ x_movEffect R S x_rax (p4_al R) $;
+def p4_fxShl32 (M P R N S W: class): wff = $ (N = pAdd P u4 /\ W = M) /\ a64_arith R S x_rcx (p4_shl32 R) $;
+def p4_new (M P R N S W: class): wff = $
+   (p4_opLoad8 M P /\ p4_fxLoad8 M P R N S W) \/ ((p4_opStore8 M P /\ p4_fxStore8 M P R N S W) \/
+   ((p4_opZx8 M P /\ p4_fxZx8 M P R N S W) \/ (p4_opShl32 M P /\ p4_fxShl32 M P R N S W))) $;
+def p4_ins (M P R N S W: class): wff = $ a64_ins M P R N S W \/ p4_new M P R N S W $;

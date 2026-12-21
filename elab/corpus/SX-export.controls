@@ -1,0 +1,56 @@
+{
+	"spec": [
+		[
+			"group-named-ne-false",
+			"theorem sym_Left_ne_Some__at_c_Gr: $ ~sym_Left = sym_Some $;",
+			"theorem sym_Left_ne_Some__at_c_Gr: $ ~sym_Left = sym_Left $;"
+		],
+		[
+			"nat-b0-of-z",
+			"theorem sx_isNat_B0 (X1: class): $ sx_isNat X1 -> ~X1 = sx_Z -> sx_isNat (sx_B0 X1) $;",
+			"theorem sx_isNat_B0 (X1: class): $ sx_isNat X1 -> sx_isNat (sx_B0 X1) $;"
+		],
+		[
+			"group-member-swapped",
+			"theorem sx_isIns_iBlk (X1: class) (X2: class): $ sx_isList sxt_Bool X1 -> sx_isCod X2 -> sx_isIns (sx_iBlk X1 X2) $;",
+			"theorem sx_isIns_iBlk (X1: class) (X2: class): $ sx_isList sxt_Bool X1 -> sx_isIns X2 -> sx_isIns (sx_iBlk X1 X2) $;"
+		],
+		[
+			"nested-member-head",
+			"def sx_isList__Ty (X: class): wff = $ sx_ind sxr_Ty X /\\ (sx_head X = sym_Cons \\/ sx_head X = sym_Nil) $;",
+			"def sx_isList__Ty (X: class): wff = $ sx_ind sxr_Ty X /\\ (sx_head X = sym_Cons \\/ sx_head X = sym_tW) $;"
+		],
+		[
+			"def-arm-value",
+			"(ws_if (sx_head (sx_arg2 X1) = sym_cn) sx_Z (sx_B1 sx_Z))",
+			"(ws_if (sx_head (sx_arg2 X1) = sym_cn) (sx_B1 sx_Z) (sx_B1 sx_Z))"
+		]
+	],
+	"source": [
+		[
+			"src-b0-of-zero",
+			[
+				["bootstrap/sx/export/export.scm", "(append conds (list '(wn (wceq (cv a) (sx_Z)))))", "(append conds (list '(wceq (cv a) (sx_Z))))"],
+				["bootstrap/sx/export/test/own.mm0", "(~a = sx_Z /\\ y = sx_B0 a)", "(a = sx_Z /\\ y = sx_B0 a)"]
+			],
+			"bootstrap/sx/export/test/own",
+			"sx_isNat_B0"
+		],
+		[
+			"src-heads-congruence",
+			[
+				["bootstrap/sx/export/export.scm", "(list 'oreqd pf atom)", "(list 'aneqd pf atom)"]
+			],
+			"bootstrap/sx/export/test/own",
+			"sx_isIns_iBlk"
+		],
+		[
+			"src-induction-cases-swapped",
+			[
+				["bootstrap/sx/export/export.scm", "(cases (map case-of order))\n\t\t\t\t\t(tree (fold (λ (acc c) (list 'eord acc c))", "(cases (map case-of order))\n\t\t\t\t\t(tree (fold (λ (acc c) (list 'eord c acc))"]
+			],
+			"bootstrap/sx/export/test/own",
+			"sx_isNatInd"
+		]
+	]
+}

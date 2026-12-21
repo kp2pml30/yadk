@@ -1,0 +1,8 @@
+import "closure.mm0";
+import "sets.mm0";
+theorem bytes_catLeftAt (A N B M:class) {i b:set}: $ bytes_seq B M -> word_below N i -> (bytes_at (bytes_cat A N B) i b <-> bytes_at A i b) $;
+theorem bytes_catRightAt (A N B M:class) {i j b:set}: $ bytes_seq A N -> bytes_seq B M -> finiteNat j -> pAdd N j = i -> (bytes_at (bytes_cat A N B) i b <-> bytes_at B j b) $;
+theorem bytes_seqEnd (A N:class) {i b:set}: $ bytes_seq A N -> i = N -> ~ bytes_at A i b $;
+theorem bytes_endSlice (A N:class): $ bytes_seq A N -> bytes_slice A N mz = bytes_empty $;
+theorem bytes_catEmptyL (B M:class): $ bytes_seq B M -> bytes_cat bytes_empty mz B = B $;
+theorem bytes_catEmptyR (A N:class): $ bytes_seq A N -> bytes_cat A N bytes_empty = A $;

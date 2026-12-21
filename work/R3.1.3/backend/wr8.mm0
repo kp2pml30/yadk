@@ -1,5 +1,0 @@
-import "../stagebe/R3.2.3/a64/model.mm0";
---| Native one-octet write in the loaded image, including the frame outside its byte interval
-def p4_wr8 (M A V W: class) {.i: set}: wff =
-  $ ((x_seq W /\ x_len W = x_len M) /\ a64_at W A mz V) /\
-    A. i (pNat i -> (paLT i (x_offset A) \/ ~ paLT i (pAdd (x_offset A) u1)) -> x_at W i = x_at M i) $;

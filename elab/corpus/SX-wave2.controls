@@ -1,0 +1,210 @@
+{
+	"spec": [
+		[
+			"ltcode-args-swapped",
+			"(bk_nth (sxb_irl Ed (c_bk_ltCode X1 X2 X3)) Q E <-> bk_ltCode X Y Z Q E)",
+			"(bk_nth (sxb_irl Ed (c_bk_ltCode X1 X2 X3)) Q E <-> bk_ltCode Y X Z Q E)"
+		],
+		[
+			"szero-no-empty-node",
+			"$ pNat M -> bk_node L J M mz = mz -> pNat K -> bk_node L J (pAdd M K) mz = mz $;",
+			"$ pNat M -> pNat K -> bk_node L J (pAdd M K) mz = mz $;"
+		],
+		[
+			"exit-has-then-edge",
+			"$ ir_isSet X -> x = ir_exit X -> ~ iterEdge x k bk_tx $;",
+			"$ ir_isSet X -> x = ir_exit X -> iterEdge x k bk_tx $;"
+		],
+		[
+			"jmp-has-spine-edge",
+			"$ ir_isSet X -> ir_isSet A -> x = ir_jmp X A -> ~ iterEdge x k bk_sx $;",
+			"$ ir_isSet X -> ir_isSet A -> x = ir_jmp X A -> iterEdge x k bk_sx $;"
+		],
+		[
+			"tzero-no-empty-node",
+			"$ pNat T -> bk_node L J M T = mz -> pNat K -> bk_node L J M (pAdd T K) = mz $;",
+			"$ pNat T -> pNat K -> bk_node L J M (pAdd T K) = mz $;"
+		],
+		[
+			"slotofv-no-u1",
+			"pAdd (pAdd S I) u1 = N -> bk_slotOf N (bk_num I) = S",
+			"pAdd S I = N -> bk_slotOf N (bk_num I) = S"
+		],
+		[
+			"slotofn-args-swapped",
+			"sx_isNat N -> sx_isNat X -> bk_slotOf (natv N) (bk_num (natv X)) = natv (c_bk_slotOf N X)",
+			"sx_isNat N -> sx_isNat X -> bk_slotOf (natv N) (bk_num (natv X)) = natv (c_bk_slotOf X N)"
+		],
+		[
+			"txbr-else-arm",
+			"c_bk_tx X = sx_Cons X (c_bk_tx (sx_arg2 X))",
+			"c_bk_tx X = sx_Cons X (c_bk_tx (sx_arg3 X))"
+		],
+		[
+			"irls-no-pred",
+			"c_irl_nth_or L N D = c_irl_nth_or (sx_arg2 L) (nat_pred N) D",
+			"c_irl_nth_or L N D = c_irl_nth_or (sx_arg2 L) N D"
+		],
+		[
+			"range-at-succ",
+			"word_below (natv Y) k -> bk_at (sxb_natl (nat_range Y)) k = k $",
+			"word_below (natv Y) k -> bk_at (sxb_natl (nat_range Y)) k = ms k $"
+		],
+		[
+			"jcode-len-once",
+			"sx_isc_IrList Ti X -> bk_len (sxb_irl Ed (c_p4c_jcode X1 X2 X)) = Tb0 (Tb0 (bk_len (sxbj_il Id X)))",
+			"sx_isc_IrList Ti X -> bk_len (sxb_irl Ed (c_p4c_jcode X1 X2 X)) = Tb0 (bk_len (sxbj_il Id X))"
+		],
+		[
+			"n-is-pred",
+			"bk_n (sxb_gl (sxb_blkG K) L) (natv J) = natv (c_bk_n L J) $",
+			"bk_n (sxb_gl (sxb_blkG K) L) (natv J) = natv (nat_pred (c_bk_n L J)) $"
+		],
+		[
+			"dpre-is-pre",
+			"sxb_bytes (c_xg_dpre X N) = xg_dpre V (natv N)",
+			"sxb_bytes (c_xg_pre X N) = xg_dpre V (natv N)"
+		],
+		[
+			"gl-is-size",
+			"~ c_bk_gl X = sx_Z ->\n    bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_gl X)",
+			"~ c_bk_gl X = sx_Z ->\n    bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_size X)"
+		],
+		[
+			"p4csize-is-bksize",
+			"~ c_p4c_size X = sx_Z ->\n    p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_p4c_size X)",
+			"~ c_p4c_size X = sx_Z ->\n    p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_bk_size X)"
+		],
+		[
+			"dvcell-shifted",
+			"p4c_dcell L D (natv K) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) K sx_Z)) $",
+			"p4c_dcell L D (natv K) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) (nat_inc K) sx_Z)) $"
+		],
+		[
+			"ins-exit-shifted",
+			"(sx_exit U))) Q E <-> p4c_ins L D J M T Q E",
+			"(sx_exit U))) Q E <-> p4c_ins L D J M T (ms Q) E"
+		],
+		[
+			"ins-jmp-shifted",
+			"(sx_jmp U A))) Q E <-> p4c_ins L D J M T Q E",
+			"(sx_jmp U A))) Q E <-> p4c_ins L D J M T (ms Q) E"
+		],
+		[
+			"ins-br-shifted",
+			"(sx_br U B C))) Q E <-> p4c_ins L D J M T Q E",
+			"(sx_br U B C))) Q E <-> p4c_ins L D J M T (ms Q) E"
+		],
+		[
+			"jcode-0-based",
+			"finiteNat q -> (bk_nth (sxb_irl Ed (c_p4c_jcode X1 X2 X)) q E <-> p4c_jcode L N (sxbj_il Id X) (ms q) E)",
+			"finiteNat q -> (bk_nth (sxb_irl Ed (c_p4c_jcode X1 X2 X)) q E <-> p4c_jcode L N (sxbj_il Id X) q E)"
+		],
+		[
+			"insn-shifted",
+			"(c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 X)) Q E <-> p4c_ins L D J M T Q E",
+			"(c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 X)) Q E <-> p4c_ins L D J M T (ms Q) E"
+		],
+		[
+			"dvcelltop-shifted",
+			"c_r34_blocks M = sx_Some X1 ->\n  sx_isNat N -> paLT (natv N) (natv (list_len (c_p4c_DV__at_cv_eq X1 X2))) ->\n  p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) (natv N) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) N sx_Z))",
+			"c_r34_blocks M = sx_Some X1 ->\n  sx_isNat N -> paLT (natv N) (natv (list_len (c_p4c_DV__at_cv_eq X1 X2))) ->\n  p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) (natv N) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) (nat_inc N) sx_Z))"
+		],
+		[
+			"xgpre-one-more",
+			"sxb_bytes (c_xg_pre X N) = xg_pre E (natv N)",
+			"sxb_bytes (c_xg_pre X N) = xg_pre E (ms (natv N))"
+		],
+		[
+			"bnode-swapped",
+			"bk_node (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = sxb_opt (sxbb_tmG K) mz (c_bk_node L J M N)",
+			"bk_node (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = sxb_opt (sxbb_tmG K) mz (c_bk_node L J N M)"
+		],
+		[
+			"tx-is-spine",
+			"sxbw_tn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_tx X)) N sx_None)",
+			"sxbw_tn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_spine X)) N sx_None)"
+		],
+		[
+			"spine-is-tx",
+			"sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_spine X)) N sx_None)",
+			"sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_tx X)) N sx_None)"
+		],
+		[
+			"node-swapped",
+			"bk_node LL JJ (natv M) (natv N) = sxb_opt (sxbn_tmG G) mz (c_bk_node L J M N)",
+			"bk_node LL JJ (natv M) (natv N) = sxb_opt (sxbn_tmG G) mz (c_bk_node L J N M)"
+		],
+		[
+			"body-arg2",
+			"bk_body (sxb_gl (sxb_blkG K) L) (natv J) = sxb_opt (sxbb_tmG K) mz (c_bk_body L J)",
+			"bk_body (sxb_gl (sxb_blkG K) L) (natv J) = sxb_opt (sxbb_tmG K) mz (c_bk_body L (nat_pred J))"
+		],
+		[
+			"snb-then-arm",
+			"sxbw_sn (ir_br I C K) (ms M) = sxbw_sn K M",
+			"sxbw_sn (ir_br I C K) (ms M) = sxbw_sn C M"
+		],
+		[
+			"tnb-else-arm",
+			"sxbw_tn (ir_br I K C) (ms T) = sxbw_tn K T",
+			"sxbw_tn (ir_br I K C) (ms T) = sxbw_tn C T"
+		]
+	],
+	"source": [
+		[
+			"src-ltcode-jrcxz-19",
+			[
+				["bootstrap/sx-compiler/src/bk/image.scm", "(Cons ,(c-bk-eShr (c-bk-sh63)) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 18)", "(Cons ,(c-bk-eShr (c-bk-sh63)) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 19)"],
+				["bootstrap/sx-compiler/export/bk/image.mm0", "(sx_Cons (c_bk_eShr c_bk_sh63) (sx_Cons (c_bk_eSub c_x_rax c_x_rcx) (sx_Cons (c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))", "(sx_Cons (c_bk_eShr c_bk_sh63) (sx_Cons (c_bk_eSub c_x_rax c_x_rcx) (sx_Cons (c_bk_eJrcxz (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))"]
+			],
+			"bootstrap/sx-compiler/bridge/codes",
+			"sxbs_ltCodeL"
+		],
+		[
+			"src-gcode-movi-0",
+			[
+				["bootstrap/sx-compiler/src/bk/image.scm", "(Cons ,(c-bk-eMovI (c-x-rax) 1) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 28)", "(Cons ,(c-bk-eMovI (c-x-rax) 0) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 28)"],
+				["bootstrap/sx-compiler/export/bk/image.mm0", "c_bk_eMovI c_x_rax (sx_B1 sx_Z)", "c_bk_eMovI c_x_rax sx_Z"]
+			],
+			"bootstrap/sx-compiler/bridge/codes",
+			"sxbs_gcodeL"
+		],
+		[
+			"src-slotof-no-pred",
+			[
+				["bootstrap/sx-compiler/src/bk/layout.scm", "(if (nat-lt x n) (nat-pred (nat-sub n x)) 0)", "(if (nat-lt x n) (nat-sub n x) 0)"],
+				["bootstrap/sx-compiler/export/bk/layout.mm0", "ws_if (nat_lt X2 X1 = sx_True) (nat_pred (nat_sub X1 X2)) sx_Z $;", "ws_if (nat_lt X2 X1 = sx_True) (nat_sub X1 X2) sx_Z $;"]
+			],
+			"bootstrap/sx-compiler/bridge/slotof",
+			"sxbs_slotOf"
+		],
+		[
+			"src-ucode-ld-st-swapped",
+			[
+				["bootstrap/sx-compiler/src/bk/image.scm", "`(Cons ,(c-bk-eLd (c-p4c-ureg f) x) (Cons ,(c-p4c-uop f) (Cons ,(c-bk-eSt (c-p4c-ureg f) z) Nil))))", "`(Cons ,(c-bk-eLd (c-p4c-ureg f) z) (Cons ,(c-p4c-uop f) (Cons ,(c-bk-eSt (c-p4c-ureg f) x) Nil))))"],
+				["bootstrap/sx-compiler/export/bk/image.mm0", "sx_Cons (c_bk_eLd (c_p4c_ureg X1) X2) (sx_Cons (c_p4c_uop X1) (sx_Cons (c_bk_eSt (c_p4c_ureg X1) X3) sx_Nil))", "sx_Cons (c_bk_eLd (c_p4c_ureg X1) X3) (sx_Cons (c_p4c_uop X1) (sx_Cons (c_bk_eSt (c_p4c_ureg X1) X2) sx_Nil))"]
+			],
+			"bootstrap/sx-compiler/bridge/codes",
+			"sxbs_ucodeL"
+		],
+		[
+			"src-mcode-rdx-from-y",
+			[
+				["bootstrap/sx-compiler/src/bk/image.scm", "(Cons ,(c-bk-eLd (c-x-rdx) (c-p4c-xa tot n x)) Nil)", "(Cons ,(c-bk-eLd (c-x-rdx) (c-p4c-xa tot n y)) Nil)"],
+				["bootstrap/sx-compiler/export/bk/image.mm0", "(c_bk_eLd c_x_rdx (c_p4c_xa X1 X3 X4))", "(c_bk_eLd c_x_rdx (c_p4c_xa X1 X3 X5))"]
+			],
+			"bootstrap/sx-compiler/bridge/codes",
+			"sxbs_mcodeL"
+		],
+		[
+			"src-tx-end-twice",
+			[
+				["bootstrap/sx-compiler/src/bk/layout.scm", "((or ('jmp _ _) ('exit _)) `(Cons ,s Nil))))", "((or ('jmp _ _) ('exit _)) `(Cons ,s (Cons ,s Nil)))))"],
+				["bootstrap/sx-compiler/export/bk/layout.mm0", "(sx_Cons X (rec_app R (sx_arg2 X))) (sx_Cons X sx_Nil))) mz $;", "(sx_Cons X (rec_app R (sx_arg2 X))) (sx_Cons X (sx_Cons X sx_Nil)))) mz $;"]
+			],
+			"bootstrap/sx-compiler/bridge/eqs",
+			"sxbe_txEnd"
+		]
+	]
+}

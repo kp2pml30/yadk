@@ -1,4 +1,4 @@
-# Port of work/R2.3/mkmm0.py. The text is a list of code points; a cursor is a tail of it, and a
+# Port of tools/tests/mkmm0.py. The text is a list of code points; a cursor is a tail of it, and a
 # matcher returns the cursor after its word or #false
 
 (define (matcher text)

@@ -1,0 +1,269 @@
+{
+	"spec": [
+		[
+			"od-calls-od",
+			"  od X = ws_if (pNat X) (ws_if (X = mz) mz (ev (rec_pd X))) mz $;",
+			"  od X = ws_if (pNat X) (ws_if (X = mz) mz (od (rec_pd X))) mz $;"
+		],
+		[
+			"dbl-one-wrong",
+			"theorem dbl_one: $ dbl (ms mz) = ms (ms mz) $;",
+			"theorem dbl_one: $ dbl (ms mz) = ms mz $;"
+		],
+		[
+			"dbl-step-text",
+			"def dbl_step (R X: class): class = $ ws_if (pNat X) (ws_if (X = mz) mz (ms (ms (rec_app R (rec_pd X))))) mz $;",
+			"def dbl_step (R X: class): class = $ ws_if (pNat X) (ws_if (X = mz) mz (ms (rec_app R (rec_pd X)))) mz $;"
+		],
+		[
+			"done-is-fail",
+			"theorem rec_doneNe (V: class): $ ~ rec_done V = rec_fail $;",
+			"theorem rec_doneNe (V: class): $ rec_done V = rec_fail $;"
+		],
+		[
+			"popc-measure-step",
+			"theorem rec_natvB1 (X: class): $ sx_isNat X -> pNat (natv X) /\\ paLT (natv X) (natv (sx_B1 X)) $;",
+			"theorem rec_natvB1 (X: class): $ sx_isNat X -> pNat (natv X) /\\ paLT (natv (sx_B1 X)) (natv X) $;"
+		],
+		[
+			"size-arg-grows",
+			"theorem sx_sizeArg1 (X Z: class): $ sx_sized X -> Z = sx_arg1 X -> pNat (sx_size Z) /\\ paLT (sx_size Z) (sx_size X) $;",
+			"theorem sx_sizeArg1 (X Z: class): $ sx_sized X -> Z = sx_arg1 X -> pNat (sx_size Z) /\\ paLT (sx_size X) (sx_size Z) $;"
+		],
+		[
+			"fold-fuel-short",
+			"    rec_app G (ws_pr (pAdd (ms J) n) z) = rec_done (rec_app O t) $;",
+			"    rec_app G (ws_pr (pAdd J n) z) = rec_done (rec_app O t) $;"
+		],
+		[
+			"size-nil-one",
+			"theorem sx_lsizeZ: $ sx_lsize mz = mz $;",
+			"theorem sx_lsizeZ: $ sx_lsize mz = ms mz $;"
+		]
+	],
+	"source": [
+		[
+			"dbl-calls-itself",
+			[
+				[
+					"bootstrap/sx/rec/demo.scm",
+					"(rec_app R (rec_pd X))))) (mz)))",
+					"(rec_app R X)))) (mz)))"
+				],
+				[
+					"bootstrap/sx/rec/demo.scm",
+					"'dbl dbl-body 'X 'auto)",
+					"'dbl dbl-body 'X '((imp (Lsyl rec_pdDec (iand anlr anr)))))"
+				],
+				[
+					"bootstrap/sx/rec/demo.mm0",
+					"(ms (ms (rec_app R (rec_pd X))))) mz $;",
+					"(ms (ms (rec_app R X)))) mz $;"
+				],
+				[
+					"bootstrap/sx/rec/demo.mm0",
+					"~ x1 = mz) (rec_pd x1) mz) $;",
+					"~ x1 = mz) x1 mz) $;"
+				]
+			],
+			"bootstrap/sx/rec/check",
+			"dbl_dec1"
+		],
+		[
+			"dbl-no-domain",
+			[
+				[
+					"bootstrap/sx/rec/demo.scm",
+					"'(ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (ms (ms (rec_app R (rec_pd X))))) (mz))",
+					"'(ws_if (wceq X (mz)) (mz) (ms (ms (rec_app R (rec_pd X)))))"
+				],
+				[
+					"bootstrap/sx/rec/demo.scm",
+					"'dbl dbl-body 'X 'auto)",
+					"'dbl dbl-body 'X '((imp (Lsyl rec_pdDec (iand anlr anr)))))"
+				],
+				[
+					"bootstrap/sx/rec/demo.mm0",
+					"$ ws_if (pNat X) (ws_if (X = mz) mz (ms (ms (rec_app R (rec_pd X))))) mz $;",
+					"$ ws_if (X = mz) mz (ms (ms (rec_app R (rec_pd X)))) $;"
+				],
+				[
+					"bootstrap/sx/rec/demo.mm0",
+					"((T. /\\ pNat x1) /\\ ~ x1 = mz) (rec_pd x1) mz) $;",
+					"(T. /\\ ~ x1 = mz) (rec_pd x1) mz) $;"
+				]
+			],
+			"bootstrap/sx/rec/check",
+			"dbl_dec1"
+		],
+		[
+			"run-call-missing",
+			[
+				[
+					"bootstrap/sx/rec/demo.scm",
+					"'run run-body '(ws_fst X) 'auto)",
+					"'run run-body '(ws_fst X) 'auto '(mutation \"calls\"))"
+				],
+				[
+					"bootstrap/sx/rec/demo.mm0",
+					"def run_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs\n  (((T. /\\ pNat (ws_fst x1)) /\\ ~ ws_fst x1 = mz) /\\ ~ ws_snd x1 = ms (ms mz))\n  (ws_pr (rec_pd (ws_fst x1)) (ms (ws_snd x1))) mz) $;",
+					"def run_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. mz) $;"
+				]
+			],
+			"bootstrap/sx/rec/check",
+			"run_cong"
+		],
+		[
+			"sdep-not-sized",
+			[
+				[
+					"bootstrap/sx/rec/size.scm",
+					"'(ws_if (sx_sized X) (ws_if (wceq (sx_head X) (sym_Z)) (mz) (ms (rec_app R (sx_arg1 X)))) (mz))\n\t\t\t\t\t'(sx_size X)\n\t\t\t\t\t'auto)",
+					"'(ws_if (wceq (sx_head X) (sym_Z)) (mz) (ms (rec_app R (sx_arg1 X))))\n\t\t\t\t\t'(sx_size X)\n\t\t\t\t\t'((Lmpd anr (Lsyl rec_sizeDec1 (Lsyl anl anl)))))"
+				],
+				[
+					"bootstrap/sx/rec/size.mm0",
+					"$ ws_if (sx_sized X) (ws_if (sx_head X = sym_Z) mz (ms (rec_app R (sx_arg1 X)))) mz $;",
+					"$ ws_if (sx_head X = sym_Z) mz (ms (rec_app R (sx_arg1 X))) $;"
+				],
+				[
+					"bootstrap/sx/rec/size.mm0",
+					"((T. /\\ sx_sized x1) /\\ ~ sx_head x1 = sym_Z) (sx_arg1 x1)",
+					"(T. /\\ ~ sx_head x1 = sym_Z) (sx_arg1 x1)"
+				]
+			],
+			"bootstrap/sx/rec/check",
+			"sdep_dec1"
+		],
+		[
+			"sized-no-induction",
+			[
+				[
+					"bootstrap/sx/rec/sized.scm",
+					"(sylc (!! sx_hypAt z) ,ih ,p)",
+					"(sylc (!! sx_hypAt z) ,ctx ,p)"
+				]
+			],
+			"bootstrap/sx/rec/check",
+			"rec_sizedNat"
+		],
+		[
+			"gen-guard-proof-kept",
+			[
+				[
+					"bootstrap/sx/rec/gen.scm",
+					"((car ctx) (list 'anim1 (guard-proof (cdr ctx))))",
+					"(#t (list 'anim1 (guard-proof (cdr ctx))))"
+				]
+			],
+			"bootstrap/sx/rec/check",
+			"hlp_cong"
+		],
+		[
+			"gen-helper-not-unfolded",
+			[
+				[
+					"bootstrap/sx/rec/gen.scm",
+					"(ibody (inline u body))",
+					"(ibody body)"
+				],
+				[
+					"bootstrap/sx/rec/check.scm",
+					"(= (count-cs (def-value ds 'chk_L)) 2)",
+					"#t"
+				],
+				[
+					"bootstrap/sx/rec/demo.mm0",
+					"(z1 ec. rec_cs ((T. /\\ pNat (ws_fst x1)) /\\ ~ ws_fst x1 = mz)\n  (ws_pr (rec_pd (ws_fst x1)) (ms (ws_snd x1)))\n  (rec_cs",
+					"(z1 ec. (rec_cs"
+				]
+			],
+			"bootstrap/sx/rec/check",
+			"hlp_cong"
+		],
+		[
+			"gen-condition-calls-missed",
+			[
+				[
+					"bootstrap/sx/rec/gen.scm",
+					"(append (sites no (cadr e) g m)",
+					"(append"
+				],
+				[
+					"bootstrap/sx/rec/check.scm",
+					"(= (count-cs (def-value ds 'chk_L)) 2)",
+					"#t"
+				],
+				[
+					"bootstrap/sx/rec/demo.mm0",
+					"\n  (rec_cs ((T. /\\ pNat (ws_fst x1)) /\\ ~ ws_fst x1 = mz) (ws_pr (rec_pd (ws_fst x1)) (ws_snd x1)) mz)) $;",
+					" mz) $;"
+				]
+			],
+			"bootstrap/sx/rec/check",
+			"hlp_cong"
+		],
+		[
+			"group-branch-taken",
+			[
+				[
+					"bootstrap/sx/rec/gen.scm",
+					"(list 'La1i (list 'ws_ifF (list 'mtbir '(Teqeq1 ws_fstPr) (tag-ne j k))))",
+					"(list 'La1i '(ws_ifT ws_fstPr))"
+				]
+			],
+			"bootstrap/sx/rec/check",
+			"od_eq"
+		],
+		[
+			"chain-mz-case-dropped",
+			[
+				[
+					"bootstrap/sx/rec/size.scm",
+					"(exp @ mpbird (Lsyl sxz_SEq ,(tr (arg-cong k 'anr) `(La1i ,(arg-z k)) (sym 'anr))) ,s1)",
+					"(exp @ mpbird (Lsyl sxz_SEq ,(tr (arg-cong k 'anr) (sym 'anr))) ,s1)"
+				]
+			],
+			"bootstrap/sx/rec/check",
+			"sx_sizeStep1"
+		],
+		[
+			"gen-chain-no-base",
+			[
+				[
+					"bootstrap/sx/rec/gen.scm",
+					"(list '! (k- \"sx_sizeBase\" (caar ks)) P (cdar ks))",
+					"(list '! (k- \"sx_sizeStep\" (caar ks)) P P (cdar ks))"
+				]
+			],
+			"bootstrap/sx/rec/check",
+			"cdep_dec1",
+			"paLT (sx_size x) (sx_size x)"
+		],
+		[
+			"group-calls-fold-to-self",
+			[
+				["bootstrap/sx/rec/gen.scm", "(rhs (tr (cadr m) 'X (λ (h t) (list h t))))", "(rhs (tr (cadr m) 'X (λ (h t) (list g t))))"],
+				["bootstrap/sx/rec/group.mm0", "(ws_if (X = mz) (ms mz) (od (rec_pd X))) mz $;", "(ws_if (X = mz) (ms mz) (ev (rec_pd X))) mz $;"],
+				["bootstrap/sx/rec/group.mm0", "(ws_if (X = mz) mz (ev (rec_pd X))) mz $;", "(ws_if (X = mz) mz (od (rec_pd X))) mz $;"],
+				["bootstrap/sx/rec/group.mm0", "$ ws_isSet X -> top X = cnt X $;", "$ ws_isSet X -> top X = top X $;"]
+			],
+			"bootstrap/sx/rec/check",
+			"ev_eq",
+			"expected ms mz = mz"
+		],
+		[
+			"tag-worker-after-wrapper",
+			[
+				[
+					"bootstrap/sx/rec/group.scm",
+					"'((cnt (ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (ms (rec_app (R cnt) (rec_pd X)))) (mz)))\n\t\t\t\t\t\t(top (rec_app (R cnt) X)))",
+					"'((top (rec_app (R cnt) X))\n\t\t\t\t\t\t(cnt (ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (ms (rec_app (R cnt) (rec_pd X)))) (mz))))"
+				]
+			],
+			"bootstrap/sx/rec/check",
+			"-",
+			"rec-group wk: a call raises the tag"
+		]
+	]
+}

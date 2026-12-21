@@ -1,8 +1,0 @@
-import "irSem.mm0";
-import "irTsem.mm0";
---| Every jump of a validated program, from any configuration, enters a configuration typed by its target's signature
-theorem ir_jumpTyped (V P: class) (c o d: set) (hv: $ ir_valid P $):
-  $ yRun (ir_den V P) c o -> yJc o d -> d ec. ir_ent V P $;
-theorem ir_machineJumps (V P: class) (c o d: set): $ yRun (ir_machine V P) c o -> yJc o d -> d ec. ir_ent V P $;
-theorem ir_typedJump (V P: class): $ yTypedJump (ir_machine V P) (ir_ent V P) $;
-theorem ir_rejectNoRun (V P: class) (c o: set): $ ~ ir_valid P -> ~ yRun (ir_machine V P) c o $;

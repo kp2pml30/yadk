@@ -1,2 +1,0 @@
-import "laws.mm0";
-import "../word/ordinal/generic/lift.mm0";

@@ -1,0 +1,62 @@
+{
+	"spec": [
+		[
+			"pred-grows",
+			"theorem rec_natPredDec (X Z: class): $ sx_isNat X /\\ ~ X = sx_Z -> Z = nat_pred X -> pNat (natv Z) /\\ paLT (natv Z) (natv X) $;",
+			"theorem rec_natPredDec (X Z: class): $ sx_isNat X /\\ ~ X = sx_Z -> Z = nat_pred X -> pNat (natv Z) /\\ paLT (natv X) (natv Z) $;"
+		]
+	],
+	"source": [
+		[
+			"pred-at-zero",
+			[
+				[
+					"bootstrap/sx-compiler/rec/pred.scm",
+					"#\"sx_isNat X /\\ ~ X = sx_Z -> Z = nat_pred X -> pNat (natv Z) /\\ paLT (natv Z) (natv X)\"",
+					"#\"sx_isNat X /\\ T. -> Z = nat_pred X -> pNat (natv Z) /\\ paLT (natv Z) (natv X)\""
+				],
+				[
+					"bootstrap/sx-compiler/rec/pred.mm0",
+					"theorem rec_natPredDec (X Z: class): $ sx_isNat X /\\ ~ X = sx_Z -> Z = nat_pred X",
+					"theorem rec_natPredDec (X Z: class): $ sx_isNat X /\\ T. -> Z = nat_pred X"
+				]
+			],
+			"bootstrap/sx-compiler/rec/pred",
+			"rec_natPredDec",
+			"~X = sx_Z"
+		],
+		[
+			"pred-not-below",
+			[
+				[
+					"bootstrap/sx-compiler/rec/pred.scm",
+					"(mpbid (Lsyl ordLtCongR (sylc sxa_predV (Lsyl anl anl) (Lsyl anr anl))) (Lsyl ordLtSuccSelf ,pn))",
+					"(Lsyl ordLtSuccSelf ,pn)"
+				]
+			],
+			"bootstrap/sx-compiler/rec/pred",
+			"rec_natPredDec",
+			"paLT (natv (nat_pred X)) (natv X)"
+		],
+		[
+			"plp-pred-lemma-missing",
+			[["bootstrap/sx/rec/gen.scm", "rec_natPredDec rec_natPredDecH))", "rec_natPredDec))"]],
+			"bootstrap/sx-compiler/rec/pred",
+			"-",
+			"rec-fn plp: no decrease lemma for call site"
+		],
+		[
+			"plp-zero-fuel-called",
+			[
+				[
+					"bootstrap/sx-compiler/rec/pred.scm",
+					"(ws_if (wceq (sx_head (ws_fst (ws_snd X))) (sym_Z)) (ws_snd (ws_snd X))",
+					"(ws_if (wceq (sx_head (ws_fst (ws_snd X))) (sym_B0)) (ws_snd (ws_snd X))"
+				]
+			],
+			"bootstrap/sx-compiler/rec/pred",
+			"-",
+			"rec-fn plp: no decrease lemma for call site"
+		]
+	]
+}

@@ -1,0 +1,10 @@
+import "ground.mm0";
+import "../../../logic/bytes/slice.mm0";
+theorem sys_fitsWord (N:class): $ sys_fits N -> paLT N word_mod64 $;
+theorem sys_countI (B N R:class): $ bytes_seq B N -> sys_fits N -> sys_count N R -> sys_response B N R (bytes_slice B mz R) $;
+theorem sys_full (B N:class): $ bytes_seq B N -> sys_fits N -> sys_response B N N (bytes_slice B mz N) $;
+theorem sys_short (B N R:class): $ bytes_seq B N -> sys_fits N -> pNat R -> paLT R N -> sys_response B N R (bytes_slice B mz R) $;
+theorem sys_zero (B N:class): $ bytes_seq B N -> sys_fits N -> sys_response B N mz (bytes_slice B mz mz) $;
+theorem sys_error (B N R:class): $ bytes_seq B N -> sys_fits N -> sys_errno R -> sys_response B N R bytes_empty $;
+theorem sys_errnoEintr: $ sys_errno sys_eintr $;
+theorem sys_errorEintr (B N:class): $ bytes_seq B N -> sys_fits N -> sys_response B N sys_eintr bytes_empty $;

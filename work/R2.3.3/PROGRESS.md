@@ -4,15 +4,15 @@ Brief: `.local/roadmap/tasks/R2.3.3.md`. Started as a copy of the R2.3.2b source
 baseline `check.sh` printed `OK` before any change (`logs/baseline.log`).
 Source: the committed `.scm` files, transpiled once from the `.mm1` at `2e9842bb916d` (the `.mm1` are deleted); `lib/`,
 `stage/` and `yair/base` copies are those of the base, R1.1.1 and R2.3.2 (`canon.txt`); the other `stage/R1.1.1` files
-import this task's yair and are its own. Gate: `ya-elab/corpus/check.sh --test R2.3.3`, with the spec controls of the old
-`controls.py` in `ya-elab/corpus/R2.3.3.controls`.
+import this task's yair and are its own. Gate: `elab/corpus/check.sh --test R2.3.3`, with the spec controls of the old
+`controls.py` in `elab/corpus/R2.3.3.controls`.
 
 ## R2.3.2b (the core this task extends)
 
 2026-12-17: the directory of R2.3.2b is deleted, all it proved is proved by committed units. Its headline is
 `../R3.1.1/stage/R2.3.2b/yair/verified` (with `sumDen`, `sumTransfer`, `irReject`, `irNegative`, `irTables`); `irDefs`,
 `irData`, `irWalk`, `irSem`, `irTsem`, `irTyping`, `irCat`, `sumProg` and `sumValid` are in
-`../R3.2.2/stage/R2.3.2b/yair`, the rest in `yair/` here. Gate: `ya-elab/corpus/check.sh --test R3.1.1`.
+`../R3.2.2/stage/R2.3.2b/yair`, the rest in `yair/` here. Gate: `elab/corpus/check.sh --test R3.1.1`.
 
 Design notes that the comments of the `.mm0` files do not give:
 

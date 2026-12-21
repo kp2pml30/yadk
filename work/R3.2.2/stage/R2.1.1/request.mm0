@@ -1,5 +1,0 @@
-import "loader/span.mm0";
-
-theorem x_byteCong (M A B:class): $ A = B -> x_byte M A = x_byte M B $;
-theorem x_rxCong (M A B:class): $ A = B -> (x_rx M A <-> x_rx M B) $;
-theorem x_registerRequest (M R A:class): $ x_elf M -> pNat A -> pNat (x_reg R x_rdx) -> (pAdd A (x_reg R x_rdx) = x_len M \/ paLT (pAdd A (x_reg R x_rdx)) (x_len M)) -> (x_reg R x_rax = u1 /\ x_reg R x_rdi = u1) -> x_reg R x_rsi = x_addr A -> x_request M R (bytes_slice M A (x_reg R x_rdx)) $;

@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R2.3.4 yair irWalk) F) R2.3.4/yair/irWalk:)
-		(only (R0.2b library logic) foldl))
+		(only (logic zf logic) foldl))
 	(export F orsd ex ts-f ts-q ts-fq u-emp u-t1 u-b u-tsg u-look u-tspg u-tspgq iss isP is2 is3 isN neN codeR codeNe kR kIs kNe nex kill bt nor peq pid cvr cvf hb eexn h1 e31 e32 e33 e21 e22 p-emp p-t1 d-emp d-t1)
 	(begin
 		(define F (unit "R2.3.4/yair/irTsem"))

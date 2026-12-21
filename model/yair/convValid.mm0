@@ -1,0 +1,4 @@
+import "sumValid.mm0";
+import "convProg.mm0";
+--| The program term of the conversion example passes validation; no word structure is involved
+theorem conv_valid (a: set): $ ir_valid (conv_prog a) $;

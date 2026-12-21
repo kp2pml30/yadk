@@ -1,0 +1,62 @@
+{
+	"spec": [
+		[
+			"callee-write-exits-zero",
+			"theorem fg2_exit {c0 w bit c o: set}: $ E. c0 E. w (fe_world word_V (fe_prog fg2_mod) fgxm_nine w /\\\n  fe_mentry fg2_mod ws_xArgs c0 w /\\ E. bit (bit = u1 /\\ E. c E. o (yReach (ir_machine word_V (fe_prog fg2_mod)) c0 c /\\\n    yRun (ir_machine word_V (fe_prog fg2_mod)) c o /\\ yExit word_V o bit))) $;",
+			"theorem fg2_exit {c0 w bit c o: set}: $ E. c0 E. w (fe_world word_V (fe_prog fg2_mod) fgxm_nine w /\\\n  fe_mentry fg2_mod ws_xArgs c0 w /\\ E. bit (bit = mz /\\ E. c E. o (yReach (ir_machine word_V (fe_prog fg2_mod)) c0 c /\\\n    yRun (ir_machine word_V (fe_prog fg2_mod)) c o /\\ yExit word_V o bit))) $;"
+		],
+		[
+			"helper-drops-heap-frame",
+			"def fg_same (w e: set) (P N: class) (.h .i .x: set): wff =\n  $ A. h A. i A. x (~ (h = fe_hOS /\\ seq_win P N i) -> (table_cell w h i x <-> table_cell e h i x)) /\\ fem_msame w e $;",
+			"def fg_same (w e: set) (P N: class) (.h .i .x: set): wff =\n  $ A. h A. i A. x (~ (h = fe_hOS /\\ seq_win P N i) -> (table_cell w h i x <-> table_cell e h i x)) $;"
+		],
+		[
+			"helper-exits-zero",
+			"theorem fgxm_exit {c0 w bit c o: set}: $ E. c0 E. w (fe_world word_V (fe_prog fgxm_mod) fgxm_nine w /\\\n  fe_mentry fgxm_mod ws_xArgs c0 w /\\ E. bit (bit = u1 /\\ E. c E. o (yReach (ir_machine word_V (fe_prog fgxm_mod)) c0 c /\\\n    yRun (ir_machine word_V (fe_prog fgxm_mod)) c o /\\ yExit word_V o bit))) $;",
+			"theorem fgxm_exit {c0 w bit c o: set}: $ E. c0 E. w (fe_world word_V (fe_prog fgxm_mod) fgxm_nine w /\\\n  fe_mentry fgxm_mod ws_xArgs c0 w /\\ E. bit (bit = mz /\\ E. c E. o (yReach (ir_machine word_V (fe_prog fgxm_mod)) c0 c /\\\n    yRun (ir_machine word_V (fe_prog fgxm_mod)) c o /\\ yExit word_V o bit))) $;"
+		],
+		[
+			"hinit-shape-only",
+			"def fe_hinit (M: class) (w .i: set): wff =\n  $ fe_heap (fe_hz M) w /\\ A. i (word_below (fe_hz M) i -> fe_hb w i (fe_hval M i)) $;",
+			"def fe_hinit (M: class) (w .i: set): wff =\n  $ fe_heap (fe_hz M) w $;"
+		],
+		[
+			"hit-at-limit",
+			"theorem fe_rLoadHit (P Cv SP FP CP U Off Z R SP1 Xw X E B Bw: class) (c o w: set) {d: set}:\n  $ fe_blk P Cv fe_S0 (fe_tLoad Off Z R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->\n    fe_full word_V P w -> ws_isSet R -> fe_has P R fe_S0 -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 ->\n    fe_cl w fe_hOS SP1 Xw -> pMul X u100000000 = Xw -> pNat X -> paLT X u100000000 -> ws_w32 Off -> pAdd X Off = E ->\n    ws_w64 Z -> paLT E Z -> fe_hb w E B -> pMul B u100000000 = Bw ->\n    (yRun (ir_den word_V P) c o <-> E. d (fe_up w fe_hOS SP1 Bw d /\\ fe_go o (fe_cfg R SP FP CP U d))) $;",
+			"theorem fe_rLoadHit (P Cv SP FP CP U Off Z R SP1 Xw X E B Bw: class) (c o w: set) {d: set}:\n  $ fe_blk P Cv fe_S0 (fe_tLoad Off Z R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->\n    fe_full word_V P w -> ws_isSet R -> fe_has P R fe_S0 -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 ->\n    fe_cl w fe_hOS SP1 Xw -> pMul X u100000000 = Xw -> pNat X -> paLT X u100000000 -> ws_w32 Off -> pAdd X Off = E ->\n    ws_w64 Z -> paLT E (ms Z) -> fe_hb w E B -> pMul B u100000000 = Bw ->\n    (yRun (ir_den word_V P) c o <-> E. d (fe_up w fe_hOS SP1 Bw d /\\ fe_go o (fe_cfg R SP FP CP U d))) $;"
+		],
+		[
+			"hr-shape-only",
+			"def fg_hr (M Mem: class) (w: set) (.i: set): wff =\n  $ fe_heap (fe_hz M) w /\\ A. i (word_below (fe_hz M) i -> fe_hb w i (ws_at Mem i)) $;",
+			"def fg_hr (M Mem: class) (w: set) (.i: set): wff =\n  $ fe_heap (fe_hz M) w $;"
+		],
+		[
+			"hr-zero",
+			"def fg_hr (M Mem: class) (w: set) (.i: set): wff =\n  $ fe_heap (fe_hz M) w /\\ A. i (word_below (fe_hz M) i -> fe_hb w i (ws_at Mem i)) $;",
+			"def fg_hr (M Mem: class) (w: set) (.i: set): wff =\n  $ fe_heap (fe_hz M) w /\\ A. i (word_below (fe_hz M) i -> fe_hb w i mz) $;"
+		],
+		[
+			"miss-before-limit",
+			"theorem fe_rLoadMiss (P Cv SP FP CP U Off Z R SP1 Xw X E: class) (c o w: set):\n  $ fe_blk P Cv fe_S0 (fe_tLoad Off Z R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->\n    ws_isSet R -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 ->\n    fe_cl w fe_hOS SP1 Xw -> pMul X u100000000 = Xw -> pNat X -> paLT X u100000000 -> ws_w32 Off -> pAdd X Off = E ->\n    ws_w64 Z -> ~ paLT E Z -> (yRun (ir_den word_V P) c o <-> fe_exit word_V c1 o) $;",
+			"theorem fe_rLoadMiss (P Cv SP FP CP U Off Z R SP1 Xw X E: class) (c o w: set):\n  $ fe_blk P Cv fe_S0 (fe_tLoad Off Z R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->\n    ws_isSet R -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 ->\n    fe_cl w fe_hOS SP1 Xw -> pMul X u100000000 = Xw -> pNat X -> paLT X u100000000 -> ws_w32 Off -> pAdd X Off = E ->\n    ws_w64 Z -> ~ paLT (ms E) Z -> (yRun (ir_den word_V P) c o <-> fe_exit word_V c1 o) $;"
+		],
+		[
+			"store-operands",
+			"theorem fe_rStoreHit (P Cv SP FP CP U Off Z R SP1 SP2 Vw V Xw X E Bs: class) (c o w: set) {d: set}:\n  $ fe_blk P Cv fe_S0 (fe_tStore Off Z R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->\n    fe_full word_V P w -> ws_isSet R -> fe_has P R fe_S0 -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 ->\n    pAdd SP2 (ms mz) = SP1 -> ws_w64 SP2 -> fe_cl w fe_hOS SP1 Vw -> pMul V u100000000 = Vw -> pNat V ->\n    paLT V u100000000 -> fe_cl w fe_hOS SP2 Xw -> pMul X u100000000 = Xw -> pNat X -> paLT X u100000000 ->\n    ws_w32 Off -> pAdd X Off = E -> ws_w64 Z -> paLT E Z -> fe_heap Z w -> ws_rem V word_mod8 = Bs ->\n    (yRun (ir_den word_V P) c o <-> E. d (fe_st w E Bs d /\\ fe_go o (fe_cfg R SP2 FP CP U d))) $;",
+			"theorem fe_rStoreHit (P Cv SP FP CP U Off Z R SP1 SP2 Vw V Xw X E Bs: class) (c o w: set) {d: set}:\n  $ fe_blk P Cv fe_S0 (fe_tStore Off Z R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->\n    fe_full word_V P w -> ws_isSet R -> fe_has P R fe_S0 -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 ->\n    pAdd SP2 (ms mz) = SP1 -> ws_w64 SP2 -> fe_cl w fe_hOS SP2 Vw -> pMul V u100000000 = Vw -> pNat V ->\n    paLT V u100000000 -> fe_cl w fe_hOS SP1 Xw -> pMul X u100000000 = Xw -> pNat X -> paLT X u100000000 ->\n    ws_w32 Off -> pAdd X Off = E -> ws_w64 Z -> paLT E Z -> fe_heap Z w -> ws_rem V word_mod8 = Bs ->\n    (yRun (ir_den word_V P) c o <-> E. d (fe_st w E Bs d /\\ fe_go o (fe_cfg R SP2 FP CP U d))) $;"
+		],
+		[
+			"table-write-changes-byte",
+			"theorem fe_upHb (w d: set) (H I X Q B: class): $ fe_up w H I X d -> (fe_hb d Q B <-> fe_hb w Q B) $;",
+			"theorem fe_upHb (w d: set) (H I X Q B: class): $ fe_up w H I X d -> (fe_hb d Q (ms B) <-> fe_hb w Q B) $;"
+		],
+		[
+			"wrong-exit-bit",
+			"theorem fe_termGen (M B H Args R: class) (c0 w bit: set) {c o: set}:\n  $ ws_valid M -> fg_deep M H -> fg_room M B H ->\n    fg_stk (ws_params (fe_fn M mz)) Args -> fe_world word_V (fe_prog M) B w -> fe_mentry M Args c0 w ->\n    (bit = mz /\\ fe_wRet M B Args R) \\/ (bit = u1 /\\ fe_wTrap M B Args) ->\n    E. c E. o ((yReach (ir_machine word_V (fe_prog M)) c0 c /\\ yRun (ir_machine word_V (fe_prog M)) c o /\\\n      yExit word_V o bit) /\\ (bit = mz -> fe_res M R c)) $;",
+			"theorem fe_termGen (M B H Args R: class) (c0 w bit: set) {c o: set}:\n  $ ws_valid M -> fg_deep M H -> fg_room M B H ->\n    fg_stk (ws_params (fe_fn M mz)) Args -> fe_world word_V (fe_prog M) B w -> fe_mentry M Args c0 w ->\n    (bit = mz /\\ fe_wRet M B Args R) \\/ (bit = mz /\\ fe_wTrap M B Args) ->\n    E. c E. o ((yReach (ir_machine word_V (fe_prog M)) c0 c /\\ yRun (ir_machine word_V (fe_prog M)) c o /\\\n      yExit word_V o bit) /\\ (bit = mz -> fe_res M R c)) $;"
+		]
+	],
+	"audit": {
+		"joined": "frontend/wasm/general_audit.py"
+	}
+}

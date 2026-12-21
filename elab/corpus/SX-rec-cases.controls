@@ -1,0 +1,39 @@
+{
+	"spec": [
+		[
+			"append-cons-unsized",
+			"$ ws_isSet X2 -> sx_sized (sx_Cons H T) -> ws_isSet H -> ws_isSet T -> list_append",
+			"$ ws_isSet X2 -> ws_isSet H -> ws_isSet T -> list_append"
+		],
+		[
+			"spine-br-head-dropped",
+			"~(sx_head X1 = sym_op \\/ sx_head X1 = sym_eff) -> sx_head X1 = sym_br -> c_bk_spine",
+			"~(sx_head X1 = sym_op \\/ sx_head X1 = sym_eff) -> c_bk_spine"
+		],
+		[
+			"lind-context-free",
+			"  $ G -> sx_isList T X -> X e. P $;",
+			"  $ sx_isList T X -> X e. P $;"
+		]
+	],
+	"source": [
+		[
+			"cases-branch-swapped",
+			[["bootstrap/sx/rec/cases.scm", "(list 'Lsyl (if b 'ws_ifT 'ws_ifF) pc)", "(list 'Lsyl (if b 'ws_ifF 'ws_ifT) pc)"]],
+			"bootstrap/sx-compiler/rec/cases-test",
+			"rcs_append_Nil"
+		],
+		[
+			"cases-argument-lemma",
+			[["bootstrap/sx/rec/cases.scm", "(closed (sym h \"Node\"))", "(closed 'sx_arg1Node)"]],
+			"bootstrap/sx-compiler/rec/cases-test",
+			"rcs_append_Cons"
+		],
+		[
+			"lind-context-unused",
+			[["bootstrap/sx/rec/lind.scm", "(lP '(Lmpd anr (Lsyl (bi1i rl_QAt) (Lsyl anr anl))))", "(lP '(Lsyl anr anl))"]],
+			"bootstrap/sx-compiler/rec/cases-test",
+			"rec_listIndG"
+		]
+	]
+}

@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R2.2-zf.3 sound nat) F) R2.2-zf.3/sound/nat:)
-		(only (R0.2b library logic) foldl)
+		(only (logic zf logic) foldl)
 		(only (R2.2-zf.3 core cong) ws-cc ws-cw)
 		(only (R2.2-zf.3 run step) ws-ne)
 		(only (R2.2-zf.3 validation validation) ws-cat ws-exps ws-proj ws-upto))

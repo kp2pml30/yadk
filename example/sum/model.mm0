@@ -1,0 +1,8 @@
+import "laws/laws.mm0";
+import "../../logic/word/power-law.mm0";
+import "encoding/empty.mm0";
+theorem word_sumSafe (asum aret: set) (hne: $ ~ asum =s aret $):
+  $ ySafe (sumPc word_V asum aret) (sumD asum aret) (sumC word_V asum aret) $;
+theorem word_lawLtZero: $ wLawLtZero word_V c64 $;
+theorem word_sumNonvac {c: set} (asum aret: set) (hne: $ ~ asum =s aret $):
+  $ E. c c ec. sumCA word_V (sumPc word_V asum aret) (sumD asum aret) asum $;

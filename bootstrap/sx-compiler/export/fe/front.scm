@@ -1,0 +1,15 @@
+# The whole compiler's export: sx-fe-front
+(define-library (bootstrap sx-compiler export fe front)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx export export) sx-export)
+		(only (bootstrap sx-compiler src fe front) sx-fe-front)
+		(only (bootstrap sx-compiler src yair) sx-cc-yair)
+		(only (bootstrap sx-compiler src fe wasm) sx-fe-wasm)
+		(only (bootstrap sx-compiler src fe tmpl) sx-fe-tmpl)
+		(prefix (only (bootstrap sx-compiler export fe tmpl) F) bootstrap/sx-compiler/export/fe/tmpl:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/export/fe/front"))
+		(import-unit F bootstrap/sx-compiler/export/fe/tmpl:F)
+		(generate F (sx-export sx-fe-front "c_" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_") (cons sx-fe-tmpl "c_"))))))

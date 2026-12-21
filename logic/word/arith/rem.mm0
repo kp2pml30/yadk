@@ -1,0 +1,8 @@
+import "../../nat/peano/graph.mm0";
+import "../../nat/peano/transport/ring.mm0";
+def word_below (M: class) (x: set): wff = $ finiteNat x /\ paLT x M $;
+def word_addAt (M: class) (a b c: set): wff = $ word_below M a /\ word_below M b /\ word_below M c /\ paRem (pAdd a b) M c $;
+def word_subAt (M: class) (a b c: set): wff = $ word_addAt M b c a $;
+theorem word_remTotal (T M:class) {r:set}: $ pNat M -> paLT mz M -> pNat T -> E. r (finiteNat r /\ paRem T M r) $;
+theorem word_addTotal (M:class) (a b:set) {c:set}: $ pNat M -> paLT mz M -> word_below M a -> word_below M b -> E. c word_addAt M a b c $;
+theorem word_subTotal (M:class) (a b:set) {c:set}: $ pNat M -> word_below M a -> word_below M b -> E. c word_subAt M a b c $;

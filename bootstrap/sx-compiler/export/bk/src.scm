@@ -1,0 +1,16 @@
+# The source check's export: sx-cc-bk-src
+(define-library (bootstrap sx-compiler export bk src)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx export export) sx-export)
+		(only (bootstrap sx-compiler src bk src) sx-cc-bk-src)
+		(only (bootstrap sx-compiler src bk cv) sx-cc-bk-cv)
+		(only (bootstrap sx-compiler src yair) sx-cc-yair)
+		(only (bootstrap sx-compiler src fe wasm) sx-fe-wasm)
+		(only (bootstrap sx-compiler src fe tmpl) sx-fe-tmpl)
+		(prefix (only (bootstrap sx-compiler export bk cv) F) bootstrap/sx-compiler/export/bk/cv:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/export/bk/src"))
+		(import-unit F bootstrap/sx-compiler/export/bk/cv:F)
+		(generate F (sx-export sx-cc-bk-src "" (list (cons sx-cc-bk-cv "") (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_") (cons sx-fe-tmpl "c_"))))))

@@ -1,0 +1,5 @@
+import "logic/nat/peano/transport/ring.mm0";
+theorem wn_layout (G: wff) (H O P B: class)
+  (nh: $ G -> pNat H $) (no: $ G -> pNat O $) (nb: $ G -> pNat B $) (ez: $ G -> P = mz $):
+  $ G -> pAdd (pAdd H (pAdd O P)) B = pAdd H (pAdd O B) $;
+theorem wn_zero_nat (G: wff) (P: class) (ez: $ G -> P = mz $): $ G -> pNat P $;

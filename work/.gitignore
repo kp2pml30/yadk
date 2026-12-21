@@ -1,8 +1,0 @@
-build/
-logs/
-__pycache__/
-replay.*/
-*.log
-*.mmb
-*.mmu
-*.rss

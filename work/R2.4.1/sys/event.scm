@@ -2,11 +2,11 @@
 (define-library (R2.4.1 sys event)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R1.1.1 model) F) R1.1.1/model:))
+		(prefix (only (example sum model) F) example/sum/model:))
 	(export F)
 	(begin
 		(define F (unit "R2.4.1/sys/event"))
-		(import-unit F R1.1.1/model:F)
+		(import-unit F example/sum/model:F)
 		(def F sys_tail ((b r d t set) (dummy v set)) wff #"E. v (zOp r d v /\ zOp b v t)")
 		(def F sys_record ((f b r d e set) (dummy t set)) wff #"E. t (sys_tail b r d t /\ zOp f t e)")
 		(def F sys_writeEvent ((F B R D class) (e set) (dummy b d f r set)) wff

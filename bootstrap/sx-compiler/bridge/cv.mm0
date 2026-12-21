@@ -1,0 +1,9 @@
+import "uix.mm0";
+import "../decode/nat/p4c.mm0";
+import "arith.mm0";
+--| A code value's address against R3.1.3's `p4c_cv`, given the decoded blocks' sizes as sx-bridge's `sxa_p4cBs`
+theorem sxr_p4c_cv (X H: class) {k j: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X -> sx_isc_CodeVal H ->
+  sx_isc_IrList sxa_p4cBsT X ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len X)) -> p4c_gs (sxb_gl (sxb_blkG sxb_codeG) X) (natv k)
+    (ms (bk_n (sxb_gl (sxb_blkG sxb_codeG) X) (natv k))) = natv (c_p4c_bsz (c_irl_nth_or X k sx_Z))) ->
+  natv (c_p4c_cv__at_cv_eq X H) = p4c_cv (sxb_gl (sxb_blkG sxb_codeG) X) (sxb_ap (sxb_cvG sxb_codeG) H) $;

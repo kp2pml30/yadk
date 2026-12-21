@@ -62,3 +62,12 @@ core.[0-9]*
 # linked by tools/link.sh
 /tools/bin
 /third-party/mm0
+
+# proof builds
+build/
+logs/
+replay.*/
+*.log
+*.mmb
+*.mmu
+*.rss

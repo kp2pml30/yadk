@@ -1,0 +1,16 @@
+{
+	"source": [
+		[
+			"const1-below-3",
+			[
+				[
+					"bootstrap/sx-compiler/bridge/srcx.scm",
+					"\" (sx_B0 (sx_B1 sx_Z))))\"",
+					"\" (sx_B1 (sx_B1 sx_Z))))\""
+				]
+			],
+			"bootstrap/sx-compiler/bridge/srcx3",
+			"sxs_mC1"
+		]
+	]
+}
