@@ -70,6 +70,16 @@ error stale malformed 'malformed certificate'
 error stale disabled 'certificate rule is not enabled'
 error stale mismatch 'certificate rewrite does not match or change the term'
 error stale incomplete 'certificate sides are unequal'
+error uncertified discover_unfold '(cert ((left (1 1) (unfold wb simp_twice)) (left (1 1) (unfold wb simp_swap)) (left (1 1) anidm) (right (1 2) (unfold wb simp_truth))))'
+error tactic unfold_expanding 'step limit exhausted (4)'
+error stale unfold_malformed 'malformed certificate'
+error stale unfold_reversed 'malformed certificate'
+error stale unfold_disabled 'certificate rule is not enabled'
+error stale unfold_mismatch 'certificate rewrite does not match or change the term'
+error stale unfold_incomplete 'certificate sides are unequal'
+error stale unfold_opaque_parent 'missing congruence for wb / wb'
+error tactic unfold_extra 'not a local rewrite'
+error stale unfold_shadow 'local fact shadows configured proof Lbiid'
 error tactic loop 'step limit exhausted (4) at rule h after rule (rev h)'
 error tactic missing 'missing congruence'
 error stale missing_cert 'missing congruence'
@@ -84,6 +94,11 @@ error stale helper_collision 'shadow'
 sed 's/simp-rules 4))/simp-rules 3))/' "$fixtures/setup.scm" >"$tree/t/setup.scm"
 reject limit
 error tactic discovery 'step limit exhausted'
+error tactic discover_unfold 'step limit exhausted (3) at rule (unfold wb simp_truth)'
+
+cp "$fixtures/consumer.scm" "$tree/t/consumer.scm"
+reject replay_limit
+error stale simp_unfold_mixed 'step limit exhausted (3) at rule (unfold wb simp_truth)'
 
 # With no invocation of simplify, invalid rule setups must still fail at the generator.
 sed '/^[[:space:]]*(theorem F /,$d' "$fixtures/bad.scm" >"$tree/t/consumer.scm"
@@ -101,6 +116,34 @@ for rule in does_not_exist noteqi notnot df_tru Lid; do
 	df_tru) error syntax generate 'rewrite binder is not determined by the left side' ;;
 	esac
 done
+while IFS='|' read -r rule diagnostic; do
+	sed "s/anidm oridm (rev notnot)/$rule/" "$s/unused.scm" >"$tree/t/setup.scm"
+	reject invalid_unfold
+	error syntax generate "$diagnostic"
+done <<'EOF'
+(unfold wb)|not an unfold rule
+(unfold missing wa)|unfold rule has no configured relation
+(unfold wb missing)|unfold rule requires a transparent definition
+(unfold wb wtru)|unfold rule requires a transparent definition
+(unfold wb weu)|unfold definition uses a dummy binder
+(unfold wb wex)|unfold definition uses bound or dependent syntax
+(unfold weq wa)|unfold definition has the wrong return sort
+(unfold wb simp_fst)|unfold definition projects a parameter; use a rewrite theorem for simp_fst
+EOF
+
+# A generated theorem can have duplicate binder names. Its apparent symmetry signature
+# must not reach explicit instantiation during a right-side unfold.
+cat >"$s/badsym.scm" <<'EOF'
+		(generate F (lambda (env param)
+			'((local (theorem badsym ((reg a wff ()) (reg a wff ()))
+				((h (wb a (wtru)))) (wb (wtru) a)) (bicom h)))))
+EOF
+sed -e "/(import-unit F logic:F)/r $s/badsym.scm" \
+	-e 's/(wb Lbiid bicom bitr)/(wb Lbiid badsym bitr)/' "$fixtures/setup.scm" >"$tree/t/setup.scm"
+cp "$fixtures/consumer.scm" "$tree/t/consumer.scm"
+reject duplicate_binders
+error syntax generate 'simplify: wrong signature for proof combinator badsym'
+
 # oreqi is a real congruence for disjunction, but does not justify lifting through wn.
 sed 's/(wb wn noteqi wb)/(wb wn oreqi wb)/' "$s/unused.scm" >"$tree/t/setup.scm"
 reject congruence
