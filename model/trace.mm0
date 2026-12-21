@@ -17,7 +17,8 @@ def run_step (S: class) (.x .y .s .h .e .s2 .h2: set): class = $ relationClass x
 def traces (I S: class) (.h .s .t .x .y .n: set): class =
   $ {h | E. s E. t E. x E. y E. n ((s ec. I /\ (x = pr s mz /\ y = pr t h)) /\ foldVal x (run_step S) n y)} $;
 --| The statement that every pass proves: `T` are the traces of its output, `S` those of its input. Limits of the
---| output, such as its size, are premises of the theorem of the pass
-def refines (T S: class) (.h: set): wff = $ A. h (h ec. T -> h ec. S) $;
+--| output, such as its size, are premises of the theorem of the pass. The output starts if the input does; that it does
+--| not run on forever in silence is not said
+def refines (T S: class) (.h: set): wff = $ (mz e. S -> mz e. T) /\ A. h (h ec. T -> h ec. S) $;
 theorem refines_id (T: class): $ refines T T $;
 theorem refines_trans (T S R: class): $ refines T S -> refines S R -> refines T R $;
