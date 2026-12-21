@@ -54,9 +54,13 @@ UNARY = (
 
 HEAP = (0, 127, 128, 255)
 HEAP_SIZE = 5000
-# the first octets of the memory of the 8-octet accesses, all distinct, then 0s
-HEAP64 = tuple(range(0xF1, 0xF1 - 24, -1))
-PAGE = 4096
+# the memory of the 8-octet accesses: distinct octets, no 0
+HEAP64 = tuple(range(0xF1, 0xF1 - 64, -1))
+# more than a page, of period 7: any 2 loads at indices 7 apart give 1 value
+SEVEN = tuple(range(1, 8))
+PAGES = 4096 + 16
+# sizes of memories around that of 1 access
+SHORT = (0, 1, 7, 8, 9)
 CELLS = (PATTERN, HALF, WORD - 1, 7)
 # indices past every bound, where a sum, a difference or the scaled index wraps
 PAST = (2**32, 2**61, HALF - 1, HALF, HALF + 1, WORD - 1)
@@ -65,13 +69,12 @@ SEGV = -signal.SIGSEGV
 ILL = -signal.SIGILL
 
 
-
 def memory(size, octets):
 	return f'(memory heap 64 (size {size}) (init {" ".join(map(str, octets))}))'
 
 
 MEMORY = memory(HEAP_SIZE, HEAP)
-MEMORY64 = memory(HEAP_SIZE, HEAP64)
+MEMORY64 = memory(len(HEAP64), HEAP64)
 TABLE = f'(cells-log2 2) (table t 64 (bv 64) (init {" ".join(map(str, CELLS))}))'
 TABLE0 = '(table t 64 (bv 64) (init 7))'
 SAME = '(let same (int_eq r want)) (exit same)'
@@ -86,6 +89,29 @@ STORE64 = (
 	'(let m (handle heap)) (store m i 8 v na) '
 	f'(let p (load m j 1 na)) (let r (int_zext 64 p)) {SAME}'
 )
+# a load, a store read back and the first octets restored, at indices 7 apart over a page, so that 1 of the accesses
+# crosses into the next page wherever the memory starts; exits 1 when each value is as expected
+PAGE64 = f"""(dialect int) {memory(PAGES, (SEVEN * PAGES)[:PAGES])} (entry)
+(block main () (let i (const 64 0)) (jump loop (i)))
+(block loop ((i (bv 64)))
+	(let m (handle heap))
+	(let want (const 64 {int.from_bytes(bytes((*SEVEN, SEVEN[0])), 'little')}))
+	(let v (const 64 {PATTERN}))
+	(let a (load m i 8 na))
+	(store m i 8 v na)
+	(let b (load m i 8 na))
+	(store m i 8 want na)
+	(let loaded (int_eq a want))
+	(let kept (int_eq b v))
+	(branch loaded ((jump second (i kept))) ((exit loaded))))
+(block second ((i (bv 64)) (kept (bv 1)))
+	(branch kept ((jump advance (i))) ((exit kept))))
+(block advance ((i (bv 64)))
+	(let step (const 64 7))
+	(let next (int_add i step))
+	(let end (const 64 4103))
+	(let more (int_ltu next end))
+	(branch more ((jump loop (next))) ((let ok (const 1 1)) (exit ok))))"""
 GET = f'(let h (handle t)) (let r (table-get h i)) {SAME}'
 SET = f'(let h (handle t)) (table-set h i v) (let r (table-get h j)) {SAME}'
 
@@ -116,9 +142,13 @@ PROGRAMS = {
 	'load8': program(['i', 'want'], LOAD, MEMORY),
 	'store8': program(['i', 'v', 'j', 'want'], STORE, MEMORY),
 	'load64': program(['i', 'want'], LOAD64, MEMORY64),
-	'short7': program(['i', 'want'], LOAD64, memory(7, HEAP64[:7])),
-	'short8': program(['i', 'want'], LOAD64, memory(8, HEAP64[:8])),
 	'store64': program(['i', 'v', 'j', 'want'], STORE64, MEMORY64),
+	'page64': PAGE64,
+	**{f'load64-{n}': program(['i', 'want'], LOAD64, memory(n, HEAP64[:n])) for n in SHORT},
+	**{
+		f'store64-{n}': program(['i', 'v', 'j', 'want'], STORE64, memory(n, HEAP64[:n]))
+		for n in SHORT
+	},
 	'noroom': program(['i', 'want'], LOAD, MEMORY),
 	'get0': program(['i', 'want'], GET, TABLE0),
 	'get2': program(['i', 'want'], GET, TABLE),
@@ -131,23 +161,34 @@ def cases64():
 	"""
 	The cases of `cases` whose access is 8 octets
 	"""
-	before = bytes(HEAP64).ljust(HEAP_SIZE, b'\0')
-	last = HEAP_SIZE - 8
-	# every alignment, across a page, both ends
-	for i in (*range(9), *range(PAGE - 8, PAGE + 1), *range(last - 7, last + 1)):
+	before = bytes(HEAP64)
+	size = len(HEAP64)
+	last = size - 8
+
+	def stored(i, octets):
+		return octets[:i] + PATTERN.to_bytes(8, 'little') + octets[i + 8 :]
+
+	# every alignment at both ends
+	for i in (*range(9), *range(last - 7, last + 1)):
 		yield 'load64', (i, int.from_bytes(before[i : i + 8], 'little')), 1
-		after = before[:i] + PATTERN.to_bytes(8, 'little') + before[i + 8 :]
-		for j in range(max(i - 2, 0), min(i + 10, HEAP_SIZE)):
+		after = stored(i, before)
+		for j in range(max(i - 2, 0), min(i + 10, size)):
 			yield 'store64', (i, PATTERN, j, after[j]), 1
+	yield 'page64', (), 1
 	# 1 to 7 octets past the end, the end, and spans that wrap at 2^64
-	for i in (*range(last + 1, HEAP_SIZE + 1), *PAST, *range(WORD - 8, WORD - 1)):
+	for i in (*range(last + 1, size + 1), *PAST, *range(WORD - 8, WORD - 1)):
 		yield 'load64', (i, 0), SEGV
 		yield 'store64', (i, PATTERN, 0, HEAP64[0]), SEGV
-	yield 'short8', (0, int.from_bytes(HEAP64[:8], 'little')), 1
-	for i in (*range(1, 9), WORD - 8, WORD - 1):
-		yield 'short8', (i, 0), SEGV
-	for i in (*range(8), WORD - 8, WORD - 7, WORD - 1):
-		yield 'short7', (i, 0), SEGV
+	for n in SHORT:
+		octets = before[:n]
+		for i in range(n - 7):
+			yield f'load64-{n}', (i, int.from_bytes(octets[i : i + 8], 'little')), 1
+			after = stored(i, octets)
+			for j in range(n):
+				yield f'store64-{n}', (i, PATTERN, j, after[j]), 1
+		for i in (*range(max(n - 7, 0), n + 1), WORD - 8, WORD - 7, WORD - 1):
+			yield f'load64-{n}', (i, 0), SEGV
+			yield f'store64-{n}', (i, PATTERN, 0, 0), SEGV
 
 
 def cases():
@@ -203,7 +244,7 @@ CONTROLS = (
 	('load8', (0, 0), SEGV),
 	('store8', (HEAP_SIZE, 1, 0, 0), 1),
 	('load64', (0, int.from_bytes(HEAP64[:8], 'big')), 1),
-	('store64', (HEAP_SIZE - 7, PATTERN, 0, HEAP64[0]), 1),
+	('store64', (len(HEAP64) - 7, PATTERN, 0, HEAP64[0]), 1),
 )
 
 
