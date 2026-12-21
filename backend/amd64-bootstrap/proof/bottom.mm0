@@ -1,0 +1,5 @@
+import "../../../model/yair/bottom/example.mm0";
+--| The bottom machine steps at `let x = add y z` of 64 bits silently to the sum, where the next environment is a set
+theorem abp_ybAdd (P L: class) (mm gg xx yy zz jj vy vz sv: set) (hs: $ xSet (yb_set gg xx (pr (yb_bv u40) sv)) $):
+  $ (yb_at gg yy (yb_bv u40) vy /\ yb_at gg zz (yb_bv u40) vz) /\ (paRem (pAdd vy vz) (pow2 u40) sv /\ yb_bits u40 sv) ->
+    pr (yb_state mm gg (yb_let xx (yb_add yy zz) jj)) (pr mz (yb_state mm (yb_set gg xx (pr (yb_bv u40) sv)) jj)) e. yb_step P L $;

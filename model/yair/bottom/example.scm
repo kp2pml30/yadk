@@ -144,7 +144,7 @@
 			'(sylc absurd (La1i ne) (Lsyl (xFst ha hc) (sylc Teqtr3 e f))))
 		(theorem F xInNe ((bound s set) (C class)) #"s ec. C -> ~ C = mz"
 			'(mpi mNoBits (Lsyl con3 (Lcom12 (bi1d (!! eal s))))))
-		(theorem F xPairNe ((A B class) (ha #"xSet A")) #"~ pr A B = mz"
+		(theorem F pub xPairNe ((A B class) (ha #"xSet A")) #"~ pr A B = mz"
 			`(ax_mp tru ,(wits '((a ha) (s pairExists))
 					`(Lsyl (!! xInNe s) @ Lsyl (bi2i (!! xMemC y)) @ orld @ mpbid
 						(!! aleqd y @ bieq2d @ Lsyl Teqeq2 ,(at 2 1)) (Lsyl (bi1i (!! xSingleAt y)) anr)))))
@@ -161,7 +161,7 @@
 			#"pr A B e. relationClass a b P -> E. a E. b ((a = A /\ b = B) /\ P)"
 			'(!! eex x @ imp @ syl5 (bi1i relationBit) @ !! eximd a @ !! eximd b @ exp @ iand
 				(xInjD xSetS xSetS ha hb (mEqTrd (opsSym (Lsyl (bi1i xOp) @ Lsyl anl anr)) anl)) anrr))
-		(theorem F xRelI ((bound a b set) (A B class) (P (wff a b)) (ha #"xSet A") (hb #"xSet B"))
+		(theorem F pub xRelI ((bound a b set) (A B class) (P (wff a b)) (ha #"xSet A") (hb #"xSet B"))
 			#"E. a E. b ((a = A /\ b = B) /\ P) -> pr A B e. relationClass a b P"
 			`(!! opsUse x (La1i (xSetP ha hb)) @ Lsyl (bi2i (!! df_clel x)) @ Lsyl (!! iex x) @ iand anr @ Lsyl
 				(bi2i relationBit) @ Lmpd anl @ Lsyl
