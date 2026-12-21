@@ -3,4 +3,4 @@ import "ops.mm0";
 theorem finitePred {a b: set}: $ zSucc a b -> finiteNat b -> finiteNat a $;
 theorem finiteSummand (a: set) {b c: set}: $ finiteNat b -> zPlus a b c -> finiteNat c -> finiteNat a $;
 --| That of `pAdd`, where the sum is a nonzero natural
-theorem pAddNatL (A B: class) {i a b c: set}: $ ~ pAdd A B = mz -> pNat B -> pNat (pAdd A B) -> pNat A $;
+theorem pAddNatL (A B: class): $ ~ pAdd A B = mz -> pNat B -> pNat (pAdd A B) -> pNat A $;

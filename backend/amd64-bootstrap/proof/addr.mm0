@@ -1,0 +1,14 @@
+import "../../../model/amd64/ins.mm0";
+import "../../../model/amd64/mem/sem.mm0";
+import "../../../logic/word/arith/sum.mm0";
+import "../../../logic/nat/peano/ops/summand.mm0";
+--| A word below 2^64 plus 2^64 wraps to itself
+theorem abp_wrapM (Y: class): $ pNat Y -> paLT Y word_mod64 -> a64_wrap (pAdd Y word_mod64) = Y $;
+--| A displacement below the sign bit `H` is itself; one of `H + X` is `X - H` modulo 2^64
+theorem abp_sxPos (B H D: class): $ paLT B H -> cpu_sx B H D -> D = B $;
+theorem abp_sxNeg (H X D: class): $ pNat H -> pNat X -> paLT X H -> cpu_sx (pAdd H X) H D -> pNat D /\ pAdd D H = pAdd X word_mod64 $;
+--| The address `C + H + D` of a displacement `D`, negative and positive
+theorem abp_cellNeg (C H X D: class): $ pNat C -> pNat H -> pNat X -> paLT X H -> paLT (pAdd C X) word_mod64 ->
+  cpu_sx (pAdd H X) H D -> a64_wrap (pAdd (pAdd C H) D) = pAdd C X $;
+theorem abp_cellPos (R B H D: class): $ pNat R -> pNat B -> paLT B H -> paLT (pAdd R B) word_mod64 -> cpu_sx B H D ->
+  a64_wrap (pAdd R D) = pAdd R B $;

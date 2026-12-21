@@ -44,7 +44,7 @@
 			'(Lsyl (bi2i df_ex) (ax_mp noBits con3)))
 		(theorem F natSet ((B class) (x set) (bound n set)) #"pNat B -> x = B -> finiteNat x"
 			'(exp @ Lmpd anl @ !! opsElim n @ exp @ mpbid (Lsyl opsFiniteEq @ opsSame anrr anlr (La1i (! mEqId B))) anrl))
-		(theorem F pub pAddNatL ((A B class) (bound i a b c set)) #"~ pAdd A B = mz -> pNat B -> pNat (pAdd A B) -> pNat A"
+		(theorem F pub pAddNatL ((A B class)) #"~ pAdd A B = mz -> pNat B -> pNat (pAdd A B) -> pNat A"
 			(let* ((h '(Lsyl anl anr)) (pa `(Lsyl anl @ Lsyl anl ,h)) (pb `(Lsyl anr @ Lsyl anl ,h))
 					(pz `(Lsyl anr ,h)) (ctx '(Lsyl anl anl)) (fb `(sylc (!! natSet n) (Lsyl anlr ,ctx) ,pb))
 					(fc `(sylc (!! natSet n) (Lsyl anr ,ctx) (!! opsAddPick a b c ,pa ,pb ,fb ,pz))))
