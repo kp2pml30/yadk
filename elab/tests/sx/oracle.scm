@@ -194,7 +194,8 @@
 		(define con-old
 			'((cz . cz) (nil . cz) (w1 . ir_w1) (w8 . ir_w8) (w64 . ir_w64) (fEq64 . ir_fEq64) (fAdd64 . ir_fAdd64)
 				(fSub64 . ir_fSub64) (fZext8 . ir_fZext8) (fLoad8 . ir_fLoad8) (fLtU64 . ir_fLtU64) (fTrunc8 . ir_fTrunc8)
-				(fShr32 . ir_fShr32) (fShl32 . ir_fShl32) (eStore8 . ir_eStore8) (CNil . mz) (SNil . bytes_empty) (I32 . mz)
+				(fShr32 . ir_fShr32) (fShl32 . ir_fShl32) (fLoad64 . ir_fLoad64) (eStore8 . ir_eStore8)
+				(eStore64 . ir_eStore64) (CNil . mz) (SNil . bytes_empty) (I32 . mz)
 				(I64 . (ms mz)) (None . mz)
 				(A32 . (ws_inst ws_tA32 mz)) (A64 . (ws_inst ws_tA64 mz)) (S32 . (ws_inst ws_tS32 mz))
 				(S64 . (ws_inst ws_tS64 mz)) (E32 . (ws_inst ws_tE32 mz)) (E64 . (ws_inst ws_tE64 mz))

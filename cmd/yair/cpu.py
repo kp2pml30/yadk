@@ -16,6 +16,7 @@ The instructions of bootstrap/sx-compiler/src/bk/emit.scm and the programs that 
 	MOVZX eax, al    trunc8
 	JMP rcx    branch, loop, rec, tab and, to address 0, each access out of bounds
 	MOV rdx, [disp32]; MOVZX eax, byte [rdx + rcx]; MOV [rdx + rcx], al    load8; store8
+	MOV rax, [rdx + rcx]; MOV [rdx + rcx], rax    load64, short7, short8; store64
 	SHR rcx, K; MOV rax, [rdx + 8 rcx]; MOV [rdx + 8 rcx], rax    get0, get2, tab256; set2, rec
 
 Usage: python3 -I cpu.py YA-ELAB, from the root of the tree
@@ -53,6 +54,9 @@ UNARY = (
 
 HEAP = (0, 127, 128, 255)
 HEAP_SIZE = 5000
+# the first octets of the memory of the 8-octet accesses, all distinct, then 0s
+HEAP64 = tuple(range(0xF1, 0xF1 - 24, -1))
+PAGE = 4096
 CELLS = (PATTERN, HALF, WORD - 1, 7)
 # indices past every bound, where a sum, a difference or the scaled index wraps
 PAST = (2**32, 2**61, HALF - 1, HALF, HALF + 1, WORD - 1)
@@ -60,13 +64,26 @@ PAST = (2**32, 2**61, HALF - 1, HALF, HALF + 1, WORD - 1)
 SEGV = -signal.SIGSEGV
 ILL = -signal.SIGILL
 
-MEMORY = f'(memory heap 64 (size {HEAP_SIZE}) (init {" ".join(map(str, HEAP))}))'
+
+
+def memory(size, octets):
+	return f'(memory heap 64 (size {size}) (init {" ".join(map(str, octets))}))'
+
+
+MEMORY = memory(HEAP_SIZE, HEAP)
+MEMORY64 = memory(HEAP_SIZE, HEAP64)
 TABLE = f'(cells-log2 2) (table t 64 (bv 64) (init {" ".join(map(str, CELLS))}))'
 TABLE0 = '(table t 64 (bv 64) (init 7))'
 SAME = '(let same (int_eq r want)) (exit same)'
 LOAD = f'(let m (handle heap)) (let o (load m i 1 na)) (let r (int_zext 64 o)) {SAME}'
 STORE = (
 	'(let m (handle heap)) (let o (int_trunc 8 v)) (store m i 1 o na) '
+	f'(let p (load m j 1 na)) (let r (int_zext 64 p)) {SAME}'
+)
+LOAD64 = f'(let m (handle heap)) (let r (load m i 8 na)) {SAME}'
+# 8 octets stored, read back 1 at a time
+STORE64 = (
+	'(let m (handle heap)) (store m i 8 v na) '
 	f'(let p (load m j 1 na)) (let r (int_zext 64 p)) {SAME}'
 )
 GET = f'(let h (handle t)) (let r (table-get h i)) {SAME}'
@@ -98,12 +115,39 @@ PROGRAMS = {
 	'shl32': program(['a', 'want'], f'(let r (int_shl32 a)) {SAME}'),
 	'load8': program(['i', 'want'], LOAD, MEMORY),
 	'store8': program(['i', 'v', 'j', 'want'], STORE, MEMORY),
+	'load64': program(['i', 'want'], LOAD64, MEMORY64),
+	'short7': program(['i', 'want'], LOAD64, memory(7, HEAP64[:7])),
+	'short8': program(['i', 'want'], LOAD64, memory(8, HEAP64[:8])),
+	'store64': program(['i', 'v', 'j', 'want'], STORE64, MEMORY64),
 	'noroom': program(['i', 'want'], LOAD, MEMORY),
 	'get0': program(['i', 'want'], GET, TABLE0),
 	'get2': program(['i', 'want'], GET, TABLE),
 	'set2': program(['i', 'v', 'j', 'want'], SET, TABLE),
 }
 EXAMPLES = ('hello', 'load', 'tab', 'tab256', 'loop', 'rec')
+
+
+def cases64():
+	"""
+	The cases of `cases` whose access is 8 octets
+	"""
+	before = bytes(HEAP64).ljust(HEAP_SIZE, b'\0')
+	last = HEAP_SIZE - 8
+	# every alignment, across a page, both ends
+	for i in (*range(9), *range(PAGE - 8, PAGE + 1), *range(last - 7, last + 1)):
+		yield 'load64', (i, int.from_bytes(before[i : i + 8], 'little')), 1
+		after = before[:i] + PATTERN.to_bytes(8, 'little') + before[i + 8 :]
+		for j in range(max(i - 2, 0), min(i + 10, HEAP_SIZE)):
+			yield 'store64', (i, PATTERN, j, after[j]), 1
+	# 1 to 7 octets past the end, the end, and spans that wrap at 2^64
+	for i in (*range(last + 1, HEAP_SIZE + 1), *PAST, *range(WORD - 8, WORD - 1)):
+		yield 'load64', (i, 0), SEGV
+		yield 'store64', (i, PATTERN, 0, HEAP64[0]), SEGV
+	yield 'short8', (0, int.from_bytes(HEAP64[:8], 'little')), 1
+	for i in (*range(1, 9), WORD - 8, WORD - 1):
+		yield 'short8', (i, 0), SEGV
+	for i in (*range(8), WORD - 8, WORD - 7, WORD - 1):
+		yield 'short7', (i, 0), SEGV
 
 
 def cases():
@@ -135,6 +179,7 @@ def cases():
 	for i in (HEAP_SIZE, *PAST):
 		yield 'load8', (i, 0), SEGV
 		yield 'store8', (i, 1, 0, 0), SEGV
+	yield from cases64()
 	yield 'noroom', (0, 0), ILL
 
 	yield 'get0', (0, 7), 1
@@ -157,6 +202,8 @@ CONTROLS = (
 	('ltu', (0, 1), 0),
 	('load8', (0, 0), SEGV),
 	('store8', (HEAP_SIZE, 1, 0, 0), 1),
+	('load64', (0, int.from_bytes(HEAP64[:8], 'big')), 1),
+	('store64', (HEAP_SIZE - 7, PATTERN, 0, HEAP64[0]), 1),
 )
 
 
