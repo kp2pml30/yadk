@@ -16,7 +16,7 @@
 		(prefix (only (SX bridge cc mem) F) SX/bridge/cc/mem:)
 		(prefix (only (SX bridge nat xlen) F) SX/bridge/nat/xlen:)
 		(prefix (only (SX cc full top data) F) SX/cc/full/top/data:)
-		(prefix (only (R3.1.3 top heap) F) R3.1.3/top/heap:))
+		(prefix (only (e2e heap) F) e2e/heap:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/blob"))
@@ -25,7 +25,7 @@
 		(import-unit F SX/bridge/cc/mem:F)
 		(import-unit F SX/bridge/nat/xlen:F)
 		(import-unit F SX/cc/full/top/data:F)
-		(import-unit F R3.1.3/top/heap:F)
+		(import-unit F e2e/heap:F)
 		(define (c . xs) (λ (env) (apply sxn-case (append (cons env xs) (list '() #t)))))
 		(define (is X s) (list 'wceq (list 'sx_head X) (list s)))
 		(define (isnt X s) (list 'wn (is X s)))

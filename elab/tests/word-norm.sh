@@ -53,9 +53,9 @@ case $mode in
 	echo 'word-norm: wrapped addition and bounded zero, prefix and suffix cancellation accepted by mm0-c; unbounded cancellation rejected'
 	;;
 --page-proofs)
-	[[ -f work/R3.1.3/fwd/path.scm && -f work/R3.1.3/fwd/path.mm0 &&
+	[[ -f e2e/forward/path.scm && -f e2e/forward/path.mm0 &&
 		-f backend/amd64/layout/sys.scm && -f backend/amd64/layout/sys.mm0 ]] ||
-		fail '--page-proofs requires the R3.1.3 fwd/path and backend/sys libraries'
+		fail '--page-proofs requires the libraries e2e/forward/path and backend/amd64/layout/sys'
 	prove page
 	# 4097 must round up to 8192; forcing the same generator to prove a result of
 	# 4096 instead must fail even though 4096 is page aligned.

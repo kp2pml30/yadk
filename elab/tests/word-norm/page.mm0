@@ -1,4 +1,4 @@
-import "work/R3.1.3/fwd/path.mm0";
+import "e2e/forward/path.mm0";
 def wn_4095: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))) $;
 theorem wn_page_aligned (G: wff) (X: class) {q: set} (nx: $ G -> pNat X $):
   $ G -> E. q (pNat q /\ x_pageUp X = pMul u1000 q) $;

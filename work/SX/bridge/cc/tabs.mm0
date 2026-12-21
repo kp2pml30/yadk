@@ -2,7 +2,7 @@ import "tabinv.mm0";
 import "walk.mm0";
 import "fe.mm0";
 import "../nat/pow.mm0";
-import "../../../R3.1.3/top/dataT.mm0";
+import "../../../../e2e/dataT.mm0";
 --| `c_r34_tab` decodes to the threshold table, the only list of `r34_tabP`
 theorem sxc_r34_tab (G T X Z N: class): $ ws_isSet X -> sx_sized X -> ws_isSet (sxb_val G X) -> ws_isSet Z -> sx_sized Z ->
   ws_isSet (sxb_val G Z) -> sx_isNat T -> sx_isNat N ->

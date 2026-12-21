@@ -11,7 +11,7 @@
 		(prefix (only (SX bridge cc fe) F) SX/bridge/cc/fe:)
 		(prefix (only (SX bridge nat lsum) F) SX/bridge/nat/lsum:)
 		(prefix (only (SX cc full top data) F) SX/cc/full/top/data:)
-		(prefix (only (R3.1.3 top dataDefs) F) R3.1.3/top/dataDefs:))
+		(prefix (only (e2e dataDefs) F) e2e/dataDefs:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/mem"))
@@ -21,7 +21,7 @@
 		(import-unit F SX/bridge/cc/fe:F)
 		(import-unit F SX/bridge/nat/lsum:F)
 		(import-unit F SX/cc/full/top/data:F)
-		(import-unit F R3.1.3/top/dataDefs:F)
+		(import-unit F e2e/dataDefs:F)
 		(define refl '(La1i mEqId))
 		(define bn '(!! sxb_bytesNCons e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11))
 		# `c_seq_list` turns a `Seq Nat` into the same sequence as a `List Nat`

@@ -1,4 +1,4 @@
-import "../fwd/witness.mm0";
+import "../../../e2e/forward/witness.mm0";
 import "run.mm0";
 import "codes.mm0";
 --| An invocation of `ex_mod` with argument 1: budget 9, tables of 32 cells

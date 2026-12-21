@@ -1,4 +1,4 @@
-import "../../R3.1.3/top/term.mm0";
+import "../../../e2e/term.mm0";
 --| The codes listed in `P`; every code the traversal of `M` reaches is listed
 def sxtop_el (P: class) (.x .j: set): class = $ {x | E. j (word_below (bk_len P) j /\ bk_at P j = x)} $;
 def sxtop_cov (M P: class) (.x: set): wff = $ A. x (x ec. fe_sub M -> x ec. sxtop_el P) $;

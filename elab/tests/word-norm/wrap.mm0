@@ -1,4 +1,4 @@
-import "work/R3.1.3/fwd/path.mm0";
+import "e2e/forward/path.mm0";
 def wn_16ones: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))))) $;
 def wn_32ones: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 wn_16ones))))))))))))))) $;
 def wn_48ones: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 wn_32ones))))))))))))))) $;

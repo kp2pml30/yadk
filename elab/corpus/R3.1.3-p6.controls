@@ -120,65 +120,65 @@
 			"goal-any-bit",
 			[
 				[
-					"R3.1.3/fwd/walk.scm",
+					"e2e/forward/walk.scm",
 					"A. bit ((bit = mz \\/ bit = u1) -> yExit word_V o bit -> zEmpty tr -> p4c_run Y p r tr bit)\")",
 					"A. bit (yExit word_V o bit -> zEmpty tr -> p4c_run Y p r tr bit)\")"
 				]
 			],
-			"R3.1.3/p6",
+			"e2e/gate-forward",
 			"p4t_goalU"
 		],
 		[
 			"cap-no-high",
 			[
 				[
-					"R3.1.3/fwd/budget.scm",
+					"e2e/forward/budget.scm",
 					"#\"paLT B (a64_pow2 K) /\\ paLT (r34b_high M B) (a64_pow2 K)\")",
 					"#\"paLT B (a64_pow2 K)\")"
 				],
 				[
-					"R3.1.3/fwd/budget.mm0",
+					"e2e/forward/budget.mm0",
 					"$ paLT B (a64_pow2 K) /\\ paLT (r34b_high M B) (a64_pow2 K) $;",
 					"$ paLT B (a64_pow2 K) $;"
 				]
 			],
-			"R3.1.3/p6",
+			"e2e/gate-forward",
 			"r34b_range"
 		],
 		[
 			"guard-le-length",
 			[
 				[
-					"R3.1.3/fwd/guard.scm",
+					"e2e/forward/guard.scm",
 					"pNat hb -> paLT va (p4_hlen D i) -> x_word Dv",
 					"pNat hb -> ws_le va (p4_hlen D i) -> x_word Dv"
 				]
 			],
-			"R3.1.3/p6",
+			"e2e/gate-forward",
 			"p4t_segG"
 		],
 		[
 			"load8-any-memory",
 			[
 				[
-					"R3.1.3/fwd/heap8.scm",
+					"e2e/forward/heap8.scm",
 					"#\"fe_heap Z w -> a = fe_hM -> wNum word_V c64 c1 k -> state_loadV",
 					"#\"fe_heap Z w -> wNum word_V c64 c1 k -> state_loadV"
 				]
 			],
-			"R3.1.3/p6",
+			"e2e/gate-forward",
 			"p4t_ldIn"
 		],
 		[
 			"store8-any-memory",
 			[
 				[
-					"R3.1.3/fwd/store8.scm",
+					"e2e/forward/store8.scm",
 					"#\"fe_heap Z w -> a = fe_hM -> wW word_V c64 b -> wNum",
 					"#\"fe_heap Z w -> wW word_V c64 b -> wNum"
 				]
 			],
-			"R3.1.3/p6",
+			"e2e/gate-forward",
 			"p4t_rdIn"
 		]
 	]

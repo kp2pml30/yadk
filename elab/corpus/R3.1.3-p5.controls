@@ -31,12 +31,12 @@
 			"extent-4g",
 			[
 				[
-					"R3.1.3/top/r34.scm",
+					"e2e/r34.scm",
 					"u80000000 -> p4c_compile (r34_blocks M)",
 					"u100000000 -> p4c_compile (r34_blocks M)"
 				],
 				[
-					"R3.1.3/top/r34.mm0",
+					"e2e/r34.mm0",
 					"u80000000 ->\n  p4c_compile (r34_blocks M)",
 					"u100000000 ->\n  p4c_compile (r34_blocks M)"
 				],
@@ -51,68 +51,68 @@
 					"(p4_extent (p4c_total L) D)) u100000000 /\\ p4_resOk"
 				]
 			],
-			"R3.1.3/p5",
+			"e2e/gate",
 			"p4c_okLayout"
 		],
 		[
 			"mem-keeps-no-data",
 			[
 				[
-					"R3.1.3/top/dataDefs.scm",
+					"e2e/dataDefs.scm",
 					"#\"ws_if (ws_fits M) (ws_data M) bytes_empty\"",
 					"#\"ws_if (ws_fits M) bytes_empty bytes_empty\""
 				],
 				[
-					"R3.1.3/top/dataDefs.mm0",
+					"e2e/dataDefs.mm0",
 					"$ ws_if (ws_fits M) (ws_data M) bytes_empty $;",
 					"$ ws_if (ws_fits M) bytes_empty bytes_empty $;"
 				]
 			],
-			"R3.1.3/p5",
+			"e2e/gate",
 			"r34m_read"
 		],
 		[
 			"heap-longer-than-memory",
 			[
 				[
-					"R3.1.3/top/dataDefs.scm",
+					"e2e/dataDefs.scm",
 					"(ir_pair (fe_hz M) (ir_pair r34_hmax (r34_mem M)))",
 					"(ir_pair (ms (fe_hz M)) (ir_pair r34_hmax (r34_mem M)))"
 				],
 				[
-					"R3.1.3/top/dataDefs.mm0",
+					"e2e/dataDefs.mm0",
 					"(ir_pair (fe_hz M) (ir_pair r34_hmax (r34_mem M)))",
 					"(ir_pair (ms (fe_hz M)) (ir_pair r34_hmax (r34_mem M)))"
 				],
 				[
-					"R3.1.3/top/heap.scm",
+					"e2e/heap.scm",
 					"p4_hlen (r34_data M Args B K) mz = fe_hz M",
 					"p4_hlen (r34_data M Args B K) mz = ms (fe_hz M)"
 				],
 				[
-					"R3.1.3/top/heap.scm",
+					"e2e/heap.scm",
 					"p4_hlen (r34_data M Args B K) r = fe_hz M",
 					"p4_hlen (r34_data M Args B K) r = ms (fe_hz M)"
 				],
 				[
-					"R3.1.3/top/heap.scm",
+					"e2e/heap.scm",
 					"(ax_mp (ax_mp fe_hzW anl) r34h_natSet)",
 					"(ax_mp (ax_mp (ax_mp fe_hzW anl) pSuccNat) r34h_natSet)"
 				]
 			],
-			"R3.1.3/p5",
+			"e2e/gate",
 			"r34_initHeap"
 		],
 		[
 			"witness-missing-code",
 			[
 				[
-					"R3.1.3/top/codes.scm",
+					"e2e/codes.scm",
 					"A = fg2_val \\/ A = fg2_store \\/ A = fg2_ret\"",
 					"A = fg2_val \\/ A = fg2_ret \\/ A = fg2_ret\""
 				]
 			],
-			"R3.1.3/p5",
+			"e2e/gate",
 			"tw_succVal"
 		]
 	]

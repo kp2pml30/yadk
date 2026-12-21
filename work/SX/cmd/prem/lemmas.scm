@@ -4,12 +4,12 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (R3.1.3 top r34) F) R3.1.3/top/r34:)
+		(prefix (only (e2e r34) F) e2e/r34:)
 		(prefix (only (frontend wasm module xreC) F) xreC:))
 	(export F)
 	(begin
 		(define F (unit "SX/cmd/prem/lemmas"))
-		(import-unit F R3.1.3/top/r34:F)
+		(import-unit F e2e/r34:F)
 		(import-unit F xreC:F)
 		(theorem F sxp_tyI64 () #"ms mz e. ws_types"
 			'(!! eximi a (iand Lid (Lsyl (bi2i ws_typesAt) orr)) (ws_natSet (pSuccNat pZeroNat))))

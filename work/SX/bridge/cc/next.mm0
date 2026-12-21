@@ -1,6 +1,6 @@
 import "top.mm0";
 import "inj.mm0";
-import "../../../R3.1.3/top/step.mm0";
+import "../../../../e2e/step.mm0";
 theorem sxc_r34_seen (B C: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) B -> sx_isc_Code C -> (c_r34_seen B C = sx_True <-> r34_seen (sxb_gl (sxb_blkG sxb_codeG) B) (sxb_code C)) $;
 theorem sxc_fe_tBr0T: $ sx_isc_Term sxt_c_CodeVal c_fe_tBr0 $;
 theorem sxc_fe_tEndT: $ sx_isc_Term sxt_c_CodeVal c_fe_tEnd $;

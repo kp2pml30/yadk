@@ -2,7 +2,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (R3.1.3 fwd witness) F) R3.1.3/fwd/witness:)
+		(prefix (only (e2e forward witness) F) e2e/forward/witness:)
 		(prefix (only (R3.1.3 ex run) F) R3.1.3/ex/run:)
 		(prefix (only (R3.1.3 ex codes) F) R3.1.3/ex/codes:)
 		(only (model wasm validation example) ws-xlt ws-xnk)
@@ -11,7 +11,7 @@
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/ex/top"))
-		(import-unit F R3.1.3/fwd/witness:F)
+		(import-unit F e2e/forward/witness:F)
 		(import-unit F R3.1.3/ex/run:F)
 		(import-unit F R3.1.3/ex/codes:F)
 		(def F ex_data () class #"r34_data ex_mod ws_xArgs fgxm_nine (Tb1 u2)")

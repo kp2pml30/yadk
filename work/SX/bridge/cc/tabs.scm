@@ -8,7 +8,7 @@
 		(prefix (only (SX bridge cc walk) F) SX/bridge/cc/walk:)
 		(prefix (only (SX bridge cc fe) F) SX/bridge/cc/fe:)
 		(prefix (only (SX bridge nat pow) F) SX/bridge/nat/pow:)
-		(prefix (only (R3.1.3 top dataT) F) R3.1.3/top/dataT:))
+		(prefix (only (e2e dataT) F) e2e/dataT:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/tabs"))
@@ -16,7 +16,7 @@
 		(import-unit F SX/bridge/cc/walk:F)
 		(import-unit F SX/bridge/cc/fe:F)
 		(import-unit F SX/bridge/nat/pow:F)
-		(import-unit F R3.1.3/top/dataT:F)
+		(import-unit F e2e/dataT:F)
 		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
 		(define (tr . l) (trl l))
 		(define (sym h) `(Lsyl Teqcom ,h))

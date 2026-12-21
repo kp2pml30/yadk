@@ -1,4 +1,4 @@
-import "../../R3.1.3/top/r34.mm0";
+import "../../../e2e/r34.mm0";
 --| A compiler result `ws_if H (bk_okv El) bk_error` equal to the old compile, under the old premises but the extent
 --| bound: it accepts (`H`) exactly within the bound, and then its ELF `El` is the old image
 theorem sxtop_accept (H: wff) (El M Args B K: class):

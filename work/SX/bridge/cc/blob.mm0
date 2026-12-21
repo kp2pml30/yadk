@@ -3,7 +3,7 @@ import "hyp.mm0";
 import "mem.mm0";
 import "../nat/xlen.mm0";
 import "../../cc/full/top/data.mm0";
-import "../../../R3.1.3/top/heap.mm0";
+import "../../../../e2e/heap.mm0";
 theorem sxpb_bhN (X N: class): $ ws_isSet X -> ws_isSet N -> sx_sized X -> sx_head X = sym_nil -> c_p4_blob_heaps X N = sx_Nil $;
 theorem sxpb_bhZ (X N: class): $ ws_isSet X -> ws_isSet N -> sx_sized X -> ~ sx_head X = sym_nil -> sx_head N = sym_Z -> c_p4_blob_heaps X N = sx_Nil $;
 theorem sxpb_bhC (X N: class): $ ws_isSet X -> ws_isSet N -> sx_sized X -> ~ sx_head X = sym_nil -> ~ sx_head N = sym_Z ->

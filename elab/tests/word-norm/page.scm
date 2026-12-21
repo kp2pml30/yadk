@@ -1,5 +1,5 @@
 (import (core file) (core main) (core word-norm)
-	(prefix (only (R3.1.3 fwd path) F) path:)
+	(prefix (only (e2e forward path) F) path:)
 	(only (model amd64 mem sem) bkM-nat bkM-add bkM-mul bkM-lt))
 
 (define F (proof-file "page.mm0"))

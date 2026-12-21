@@ -2,7 +2,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (R3.1.3 top count) F) R3.1.3/top/count:)
+		(prefix (only (e2e count) F) e2e/count:)
 		(prefix (only (R3.1.3 ex ty) F) R3.1.3/ex/ty:)
 		(only (R3.1.3 ex defs) ex-set)
 		(only (backend amd64 step unfold) unfold)
@@ -11,7 +11,7 @@
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/ex/codes"))
-		(import-unit F R3.1.3/top/count:F)
+		(import-unit F e2e/count:F)
 		(import-unit F R3.1.3/ex/ty:F)
 		# The code lists reachable in `ex_mod`
 		(def F local ex_code ((A class)) wff

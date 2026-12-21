@@ -28,7 +28,7 @@
 					`(Lsyl anl ,(mp* 'sx_sizedNode '(La1i (ax_mp sym_pair_nat ws_natSet)) `(sylc ws_prSet ,(h 0) ,t)
 						`(Lsyl anl ,(mp* 'sx_lsizedCons (h 0) t (h 2)
 							`(Lsyl anl ,(mp* 'sx_lsizedCons (h 1) '(La1i sx_nilSet) (h 3) '(La1i sx_lsizedZ)))))))))))
-		# `bk_list` of `cz` and of a cons, as R3.1.3/top/term's `r34h_list0`, `r34h_cons` (that unit pulls in the top tree)
+		# `bk_list` of `cz` and of a cons, as e2e/term's `r34h_list0`, `r34h_cons` (that unit pulls in the top tree)
 		(theorem F sxc_listCongL ((L K N class)) #"L = K -> (bk_list L N <-> bk_list K N)" '(:steps (by cong)))
 		(theorem F sxc_listCongN ((L N K class)) #"N = K -> (bk_list L N <-> bk_list L K)" '(:steps (by cong)))
 		(theorem F sxc_list0 () #"bk_list cz mz"

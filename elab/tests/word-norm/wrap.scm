@@ -1,5 +1,5 @@
 (import (core file) (core main) (core mm1) (core word-norm)
-	(prefix (only (R3.1.3 fwd det) F) det:)
+	(prefix (only (e2e forward det) F) det:)
 	(only (model amd64 mem sem) bkM-nat bkM-add bkM-mul bkM-lt))
 
 (define F (proof-file "wrap.mm0"))

@@ -4,12 +4,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (SX rec loop) F) SX/rec/loop:)
-		(prefix (only (R3.1.3 top step) F) R3.1.3/top/step:))
+		(prefix (only (e2e step) F) e2e/step:))
 	(export F)
 	(begin
 		(define F (unit "SX/rec/r34"))
 		(import-unit F SX/rec/loop:F)
-		(import-unit F R3.1.3/top/step:F)
+		(import-unit F e2e/step:F)
 
 		(theorem F r34_RApp0 ((M class) (v set) (bound y w set)) #"rec_app (r34_R M) v = r34_next M v"
 			'(ax_mp (r34t_nextS ir_setIsSet) @ !! eex y @

@@ -1,18 +1,18 @@
 # Fuel for the worklist of R3.1.3: with every reachable code listed in `P`, the traversal stops within
 # `3 + 4 |P| + 2 F` steps (`F` functions), the fuel of the SX compiler's `r34-fin` for `|P| = 3 + funcs-size`.
-# The potential of `R3.1.3/top/term` with the codes of `P` counted in place of certificate rows, weight 4
+# The potential of `e2e/term` with the codes of `P` counted in place of certificate rows, weight 4
 (define-library (SX top fuel)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (R3.1.3 top term) F) R3.1.3/top/term:)
-		(only (R3.1.3 top term) r34h-nat r34h-sucs r34h-addR r34h-addL r34h-leS r34h-st)
-		(only (R3.1.3 top coverS) r34c-at r34c-app r34c-rw)
+		(prefix (only (e2e term) F) e2e/term:)
+		(only (e2e term) r34h-nat r34h-sucs r34h-addR r34h-addL r34h-leS r34h-st)
+		(only (e2e coverS) r34c-at r34c-app r34c-rw)
 		(only (model wasm core cong) ws-cc))
 	(export F)
 	(begin
 		(define F (unit "SX/top/fuel"))
-		(import-unit F R3.1.3/top/term:F)
+		(import-unit F e2e/term:F)
 		(define (hyp n i) (if (= i n) (if (= n 1) 'Lid 'anr) (list 'Lsyl (hyp (- n 1) i) 'anl)))
 		(define (curry n pf) (if (<= n 1) pf (list 'exp (curry (- n 1) pf))))
 		(define (up d p) (if (= d 0) p (list 'Lsyl (up (- d 1) p) 'anl)))
@@ -72,7 +72,7 @@
 						'(Lsyl anl anr) `(mpbird ,(r34c-rw 'sxtop_cGAt) ,ilt)))
 					(el `(Lmpd ,(hyp 5 3) (Lsyl (!! r34c_sElMono x2) ,(hyp 5 1)))))
 				(curry 5 `(Lmpd (Lsyl sxtop_elE ,el) (!! opsElim j (exp ,lt))))))
-		# The potential and the invariant, as in `R3.1.3/top/term` with `sxtop_cnt P` and weight 4
+		# The potential and the invariant, as in `e2e/term` with `sxtop_cnt P` and weight 4
 		(def F sxtop_k4 () class #"ms (ms (ms (ms mz)))")
 		(theorem F sxtop_k4Nat () #"pNat sxtop_k4"
 			'(pSuccNat @ pSuccNat @ pSuccNat @ pSuccNat pZeroNat))

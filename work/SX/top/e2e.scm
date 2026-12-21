@@ -4,11 +4,11 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (R3.1.3 top r34) F) R3.1.3/top/r34:))
+		(prefix (only (e2e r34) F) e2e/r34:))
 	(export F)
 	(begin
 		(define F (unit "SX/top/e2e"))
-		(import-unit F R3.1.3/top/r34:F)
+		(import-unit F e2e/r34:F)
 		(define (app f h . hs) (fold (λ (acc h) (list 'Lmpd h acc)) (list 'Lsyl f h) hs))
 		(define (hyp n i) (if (= i n) (if (= n 1) 'Lid 'anr) (list 'Lsyl (hyp (- n 1) i) 'anl)))
 		(define (curry n pf) (if (<= n 1) pf (list 'exp (curry (- n 1) pf))))

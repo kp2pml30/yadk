@@ -1,4 +1,4 @@
-# Bridges of the traversal (`R3.1.3/top/defs`) in the graph form of the main theorem's premises (`SX/top/from`)
+# Bridges of the traversal (`e2e/defs`) in the graph form of the main theorem's premises (`SX/top/from`)
 (define-library (SX bridge cc top)
 	(import (owl toplevel)
 		(core file)

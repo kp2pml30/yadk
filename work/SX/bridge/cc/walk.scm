@@ -12,7 +12,7 @@
 		(prefix (only (SX cc full fe walk) F) SX/cc/full/fe/walk:)
 		(prefix (only (SX cc full bk layout) F) SX/cc/full/bk/layout:)
 		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:)
-		(prefix (only (R3.1.3 top defs) F) R3.1.3/top/defs:))
+		(prefix (only (e2e defs) F) e2e/defs:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/walk"))
@@ -22,7 +22,7 @@
 		(import-unit F SX/cc/full/fe/walk:F)
 		(import-unit F SX/cc/full/bk/layout:F)
 		(import-unit F SX/bridge/nat/arith:F)
-		(import-unit F R3.1.3/top/defs:F)
+		(import-unit F e2e/defs:F)
 		(define (sym h) `(Lsyl Teqcom ,h))
 		(define refl '(La1i mEqId))
 		(define (p a b) `(sylc ir_pairEq ,a ,b))

@@ -7,13 +7,13 @@
 		(core file)
 		(core mm1)
 		(SX bridge nat tac)
-		(prefix (only (R3.1.3 top step) F) R3.1.3/top/step:)
+		(prefix (only (e2e step) F) e2e/step:)
 		(prefix (only (SX bridge cc heap) F) SX/bridge/cc/heap:)
 		(prefix (only (SX bridge bytes) F) SX/bridge/bytes:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/prefix"))
-		(import-unit F R3.1.3/top/step:F)
+		(import-unit F e2e/step:F)
 		(import-unit F SX/bridge/cc/heap:F)
 		(import-unit F SX/bridge/bytes:F)
 		(define (proj k n) (if (= n 1) 'Lid (apply an (if (= k (- n 1)) '(r) (append (map (λ (_) 'l) (iota 0 1 (- n 1 k))) (if (= k 0) '() '(r)))))))
@@ -33,7 +33,7 @@
 					(mEqTrd (La1i sxc_xatB) (Lsyl sxc_hlEq ,(an 'r 'r)))))))
 		(theorem F sxc_xatN ((L I class)) #"pNat I -> x_at (sxc_fl L) I = sxc_hl L I" (with-dummies (x1) 'sxc_xatNB))
 		# no element at J: `bk_at` is empty
-		# R3.1.3/top/main's `r34t_atIs` (that unit is the whole top tree)
+		# e2e/main's `r34t_atIs` (that unit is the whole top tree)
 		(theorem F sxc_atIs ((L N X class)) #"bk_nth L N X -> bk_at L N = X"
 			'(!! eex l1 @ !! eex r1 @ !! eex x1 @ mEqTrd
 				(Lsyl bkS_nthAt (Lmpd anr (Lmpd (La1i mEqId) (Lsyl bkS_LnthI anll)))) anlr))

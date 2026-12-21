@@ -4,7 +4,7 @@ import "list.mm0";
 import "fe.mm0";
 import "../nat/lsum.mm0";
 import "../../cc/full/top/data.mm0";
-import "../../../R3.1.3/top/dataDefs.mm0";
+import "../../../../e2e/dataDefs.mm0";
 theorem sxc_r34_mem (M: class): $ sx_isc_Module M -> sxb_ix (sxb_natl (c_r34_mem M)) = r34_mem (sxb_mod M) $;
 theorem sxc_r34_heap (M: class): $ sx_isc_Module M ->
   sxb_heap (sx_heap c_fe_hM (c_fe_hz M) c_r34_hmax (c_r34_mem M)) =

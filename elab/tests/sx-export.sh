@@ -14,13 +14,13 @@ cd "$(dirname "$0")/../.."
 dups=$(cat work/SX/enc/*.mm0 work/SX/rec/*.mm0 work/SX/export/*.mm0 work/SX/cc/pilot/*.mm0 work/SX/cc/full/*.mm0 work/SX/cc/full/*/*.mm0 |
 	grep -oE '^(def|theorem|term|axiom) [A-Za-z0-9_]+' | awk '{print $2}' | sort | uniq -d)
 if [ -n "$dups" ]; then echo "sx-export: declared twice: $dups" >&2; exit 1; fi
-# the compiler's export meets the old compiler (R3.1.3 and its import closure) in the top theorem
+# the compiler's export meets the old compiler (e2e, its parts and their import closure) in the top theorem
 names() {
 	xargs cat | grep -oE '^((pub|local|abstract|pure|strict|provable|free) )*(def|theorem|term|axiom|sort) [A-Za-z0-9_.]+' |
 		awk '{print $NF}' | sort -u
 }
 declare -A seen
-todo=($(find work/R3.1.3 -name '*.mm0'))
+todo=($(find model frontend backend e2e work/R3.1.3/ex -name '*.mm0'))
 old=()
 while ((${#todo[@]})); do
 	f=$(realpath -m "${todo[0]}")
@@ -30,6 +30,6 @@ while ((${#todo[@]})); do
 	old+=("$f")
 	while read -r i; do todo+=("$(dirname "$f")/$i"); done < <(sed -n 's/^import "\(.*\)";.*/\1/p' "$f")
 done
-clash=$(comm -12 <(printf '%s\n' "${old[@]}" | grep -v /work/SX/ | names) <(ls work/SX/cc/full/*.mm0 work/SX/cc/full/*/*.mm0 | names))
+clash=$(comm -12 <(printf '%s\n' "${old[@]}" | names) <(ls work/SX/cc/full/*.mm0 work/SX/cc/full/*/*.mm0 | names))
 if [ -n "$clash" ]; then echo "sx-export: cc/full names of the old compiler:" $clash >&2; exit 1; fi
 echo "sx-export: OK"
