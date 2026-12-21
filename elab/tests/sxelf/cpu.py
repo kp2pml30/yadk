@@ -462,6 +462,43 @@ def random_program(r):
 	return blocks
 
 
+def edges():
+	"""
+	Programs at the edge of the layout: the names 1 .. 4095 permuted by a jump, which puts 4095 words on the stack, and by an
+	indirect one, 4096; then those 1 past it, which ab-image refuses
+	"""
+	n = 4095
+	consts = [(x, ('bConst', 64, x)) for x in range(1, n + 1)]
+	target = ([64] * n, ('bExit', 1))
+	back = [*range(n, 0, -1)]
+	fit = [
+		[([], let(consts, ('bJump', 1, back))), target],
+		[([], let([(0, ('bAddr', 1)), *consts], ('bJumpInd', 0, back))), target],
+		[([], let([(n, ('bConst', 64, 2**64 - 1))], ('bExit', n)))],
+	]
+	one = [([], let([(1, ('bConst', 64, 7))], ('bExit', 1)))]
+	unfit = [
+		[([], let([(n + 1, ('bConst', 64, 7))], ('bExit', n + 1)))],
+		[
+			([], let([(1, ('bConst', 64, 7))], ('bJump', 1, [1] * (n + 1)))),
+			([64] * (n + 1), ('bExit', 1)),
+		],
+		[
+			(
+				[],
+				let(
+					[(0, ('bAddr', 1)), (1, ('bConst', 64, 7))], ('bJumpInd', 0, [1] * (n + 1))
+				),
+			),
+			([64] * (n + 1), ('bExit', 1)),
+		],
+		[([], let([(1, ('bConst', 64, 7)), (2, ('bAddr', 1))], ('bExit', 1)))],
+		[([], let([(1, ('bConst', 64, 7))], ('bJump', 1, [])))],
+		[([], let([(1, ('bConst', 64, 2**64))], ('bExit', 1)))],
+	]
+	return fit, one, unfit
+
+
 def main():
 	lisp, scratch = sys.argv[1], Path(sys.argv[2])
 	sys.setrecursionlimit(100000)
@@ -490,6 +527,9 @@ def main():
 		)
 	]
 	tests.append((refused, b'', *execute(refused, faults=(12,))))
+	fit, one, unfit = edges()
+	for blocks in fit:
+		tests.append((blocks, b'', *execute(blocks)))
 	for a in (0, 2**47, WORD - 8):
 		tests.append(
 			(
@@ -515,15 +555,29 @@ def main():
 		(tests[good - 1][0], b'', b'', 0),
 	]
 
+	def program(blocks):
+		return sx([('bBlock', [('bBv', n) for n in types], body) for types, body in blocks])
+
 	elfs = [scratch / f'cpu-{i}.elf' for i in range(len(tests))]
 	jobs = scratch / 'cpu.jobs'
 	with jobs.open('w') as f:
 		for (blocks, *_), elf in zip(tests, elfs, strict=True):
-			print(
-				f'("{elf}" {sx([("bBlock", [("bBv", n) for n in types], body) for types, body in blocks])})',
-				file=f,
-			)
+			print(f'("{elf}" {program(blocks)})', file=f)
+		for blocks in unfit:
+			print(f'(refused {program(blocks)})', file=f)
 	subprocess.run([lisp, '-I', '.', 'elab/tests/sxelf/elf.scm', jobs], check=True)
+	# a control: claimed unfit, a program that fits is noticed
+	control = scratch / 'cpu-control.jobs'
+	control.write_text(f'(refused {program(one)})\n')
+	if (
+		subprocess.run(
+			[lisp, '-I', '.', 'elab/tests/sxelf/elf.scm', control],
+			stderr=subprocess.DEVNULL,
+			check=False,
+		).returncode
+		!= 1
+	):
+		sys.exit('cpu: a program that fits passed as refused')
 
 	def agrees(i):
 		_, stdin, out, status = tests[i]
