@@ -1,6 +1,6 @@
 # Checked Set Recursion
 
-The source is the committed `.scm` of each module; `elab/corpus/check.sh --test R3.1.3-p2` proves every declaration of their `.mm0` files here. No choice, Peano axioms, primitive arithmetic, or unproved public theorem. `logic` and `sets` are in `../zf/`, with the axioms (`set`) and pairs (`pair`) all of it uses
+The source is the committed `.scm` of each module; `elab/corpus/check.sh --test wasm-instr` proves every declaration of their `.mm0` files here. No choice, Peano axioms, primitive arithmetic, or unproved public theorem. `logic` and `sets` are in `../zf/`, with the axioms (`set`) and pairs (`pair`) all of it uses
 
 | Module | Result |
 |---|---|

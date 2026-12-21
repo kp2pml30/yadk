@@ -8,7 +8,7 @@
 
 ## Gate
 
-`elab/corpus/check.sh --test R1.1.1` proves every declaration of the `.mm0` files here from the committed `.scm`
+`elab/corpus/check.sh --test sum` proves every declaration of the `.mm0` files here from the committed `.scm`
 
 ## Roadmap Impact
 

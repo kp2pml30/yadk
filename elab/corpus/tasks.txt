@@ -4,15 +4,15 @@
 # into a tree of its own, its .mm0 and .mm1 files but wip/, snap/ copied in), the headline
 # with no extension (HEADLINE.scm when committed, in work/ or at its path from the repository's root:
 # roots.sh, else HEADLINE.mm1 in the staged tree) and the .mm0 the verdict joins (likewise)
-R1.1.1 fast none example/sum/model example/sum/model.mm0
-R2.3.2-hello fast none example/hello/source/all example/hello/source/all.mm0
-R2.5.1 fast none example/hello/quote/quote example/hello/quote/quote.mm0
-R3.2.1 fast none example/hello/lower/all example/hello/lower/all.mm0
+sum fast none example/sum/model example/sum/model.mm0
+hello-source fast none example/hello/source/all example/hello/source/all.mm0
+hello-quote fast none example/hello/quote/quote example/hello/quote/quote.mm0
+hello-lower fast none example/hello/lower/all example/hello/lower/all.mm0
 R2.2-zf.2a fast none R2.2-zf.2a/zf2a R2.2-zf.2a/zf2a.mm0
 R2.2-zf.3 fast none R2.2-zf.3/zf3 R2.2-zf.3/zf3.mm0
 R2.3.4 fast none R2.3.4/yair/verified R2.3.4/yair/verified.mm0
-R3.1.3 fast none model/yair/all model/yair/all.mm0
-M-hello.1 fast none example/hello/m1 example/hello/m1.mm0
+yair fast none model/yair/all model/yair/all.mm0
+hello fast none example/hello/m1 example/hello/m1.mm0
 SX-enc fast none bootstrap/sx/enc/check bootstrap/sx/enc/check.mm0
 SX-bridge fast none bootstrap/sx-compiler/decode/bridge bootstrap/sx-compiler/decode/bridge.mm0
 SX-bridge-nat-inj fast none bootstrap/sx-compiler/decode/nat/inj bootstrap/sx-compiler/decode/nat/inj.mm0
@@ -31,17 +31,17 @@ SX-arm-zext fast none bootstrap/sx-compiler/bridge/srcx1 bootstrap/sx-compiler/b
 SX-arm-const fast none bootstrap/sx-compiler/bridge/srcx3 bootstrap/sx-compiler/bridge/srcx3.mm0
 SX-arm-get fast none bootstrap/sx-compiler/bridge/srcx2 bootstrap/sx-compiler/bridge/srcx2.mm0
 SX-mids fast none bootstrap/sx-compiler/bridge/srcs bootstrap/sx-compiler/bridge/srcs.mm0
-R3.1.3-p2 all none frontend/wasm/gate-instr frontend/wasm/gate-instr.mm0
-R3.1.3-p3 all none frontend/wasm/gate-module frontend/wasm/gate-module.mm0
-R3.1.3-p4frame all none backend/amd64/gate-frame backend/amd64/gate-frame.mm0
-R3.1.3-p4isa all none backend/amd64/gate-isa backend/amd64/gate-isa.mm0
-R3.1.3-p4ref all none backend/amd64/gate-ref backend/amd64/gate-ref.mm0
-R3.1.3-p4writer all none backend/amd64/gate-writer backend/amd64/gate-writer.mm0
-R3.1.3-p4bk all none backend/amd64/gate-step backend/amd64/gate-step.mm0
-R3.1.3-p5 all none e2e/gate e2e/gate.mm0
-R3.1.3-p6 all none e2e/gate-forward e2e/gate-forward.mm0
-R3.1.3-p7 all none example/octet/gate example/octet/gate.mm0
-R3.1.3-layout all none backend/amd64/layout/layout backend/amd64/layout/layout.mm0
+wasm-instr all none frontend/wasm/gate-instr frontend/wasm/gate-instr.mm0
+wasm-module all none frontend/wasm/gate-module frontend/wasm/gate-module.mm0
+amd64-frame all none backend/amd64/gate-frame backend/amd64/gate-frame.mm0
+amd64-isa all none backend/amd64/gate-isa backend/amd64/gate-isa.mm0
+amd64-ref all none backend/amd64/gate-ref backend/amd64/gate-ref.mm0
+amd64-writer all none backend/amd64/gate-writer backend/amd64/gate-writer.mm0
+amd64-step all none backend/amd64/gate-step backend/amd64/gate-step.mm0
+e2e all none e2e/gate e2e/gate.mm0
+e2e-forward all none e2e/gate-forward e2e/gate-forward.mm0
+octet all none example/octet/gate example/octet/gate.mm0
+amd64-layout all none backend/amd64/layout/layout backend/amd64/layout/layout.mm0
 B7-T1 all none B7-T1/t1 B7-T1/t1.mm0
 SX-export fast none bootstrap/sx/export/test/prefixed bootstrap/sx/export/test/prefixed.mm0
 SX-export-reuse fast none bootstrap/sx/export/test/reuse bootstrap/sx/export/test/reuse.mm0

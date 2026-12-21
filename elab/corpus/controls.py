@@ -12,7 +12,7 @@ edited, its .mm0 not): reject the declaration CULPRIT as differing from the .mm0
 SCRIPT (a Python file named so too, run on an MMB) accepts the task's MMB, exit 0 and the text ACCEPT on its
 stdout; for each leak, ya-elab proves UNIT's library
 with the edits, and SCRIPT exits 1 on that MMB, its stderr holding the text REJECT (e.g. culprit and cause).
-"audit" may also name a "joined" Python script: called with JOINED OWNER, it must exit 0.
+"audit" may also name a "joined" Python script: called with JOINED, it must exit 0.
 "keeps": [BASE, [GROWN...]]: every theorem and def of BASE (a .mm0, joined) is in the joined
 .mm0 with the same text, but a GROWN def, which is BASE's with disjuncts appended (` \\/ ...` before ` $;`).
 "runs": [DEF, STATUS]: the octets of def DEF in the joined .mm0 (elab/hello-extract.scm --def), run as a
@@ -73,10 +73,10 @@ def main(cmd, controls, *rest):
 				sys.exit(f'controls.py: source {name}: REASON "statement" needs a CULPRIT')
 			print(name, unit, culprit, *why)
 	elif cmd == 'audit-joined':
-		tree, joined, owner = rest
+		tree, joined = rest
 		if script := c.get('audit', {}).get('joined'):
 			subprocess.run(
-				[sys.executable, '-IB', Path(tree) / source_path(script), joined, owner],
+				[sys.executable, '-IB', Path(tree) / source_path(script), joined],
 				check=True,
 			)
 	elif cmd == 'audit':

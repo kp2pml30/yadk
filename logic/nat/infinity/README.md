@@ -12,7 +12,7 @@
 
 ## Gate
 
-The source is the committed `.scm` of each module. `elab/corpus/check.sh --test R3.1.3-p2` proves every declaration of their `.mm0`, `omegaExists` included, on the 23 axioms of `logic/zf/set.mm0`
+The source is the committed `.scm` of each module. `elab/corpus/check.sh --test wasm-instr` proves every declaration of their `.mm0`, `omegaExists` included, on the 23 axioms of `logic/zf/set.mm0`
 
 ## Roadmap Impact
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The corpus gates (ELABORATOR.md E8.10): per task of elab/corpus/tasks.txt, its headline
-# elaborated by ya-elab from the axioms up (no frozen MMU) and judged as the R1.1.1 gate is. A task
+# elaborated by ya-elab from the axioms up (no frozen MMU) and judged as the gate elab/r111 judges. A task
 # whose headline is committed as HEADLINE.scm (in work/ or another root, roots.sh) is the source: it is
 # elaborated as it is. Else
 # its tree is staged as its own check.sh stages it and the headline .mm1 closure transpiled by
@@ -233,7 +233,7 @@ for t in "${tasks[@]}"; do
 	summary=$(grep "theorems elaborated" "$o/elab.out" | sed "s|^$o/||")
 	"$lisp" elab/mm0-join.scm "$mm0" "$o/joined.mm0" || fail "$t: the .mm0 join failed"
 	if [[ -f $d/$t.controls ]]; then
-		python3 -IB "$d/controls.py" audit-joined "$d/$t.controls" "$s/tree" "$o/joined.mm0" "${t%%-*}" || fail "$t: joined audit failed"
+		python3 -IB "$d/controls.py" audit-joined "$d/$t.controls" "$s/tree" "$o/joined.mm0" || fail "$t: joined audit failed"
 	fi
 	"$lisp" elab/hello-audit.scm "$o/joined.mm0" >"$o/prims" || fail "$t: audit:" "$(tail -3 "$o/prims")"
 	diff -u elab/hello/primitives.allow "$o/prims" >&2 || fail "$t: the joined .mm0 trusts other primitives"
