@@ -104,8 +104,8 @@ sed '/^def sxp_mod: /s/ (Tb0 (Tb1 mz))) bytes_empty) / (Tb1 (Tb1 mz))) bytes_emp
 judged piece 'at sxp_mod: ' "$mm0c" "$s/ex/proof.mmb" <"$s/piece.mm0"
 # the read-back on its own, on ex's judged pair: another module, budget, table exponent or argument
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
-# trusted.mm0 imports the shipped files, the work/ next to the ya-elab sources ya-prove runs (prem.sh)
-root=$(realpath -e -- "$(sed -n 's/^runtime=//p' "$prove")/../work")
+# trusted.mm0 imports the shipped files, the roots (roots.sh) next to the ya-elab sources ya-prove runs (prem.sh)
+root=$(realpath -e -- "$(sed -n 's/^runtime=//p' "$prove")/..")
 check() { "$lisp" -I ya-elab ya-elab/sx-cmd/prem-check.scm "$s/ex/joined.mm0" "$s/ex/trusted.mm0" "$root" "$@"; }
 check "$mods/ex.sxv" 9 5 1 >"$s/r-ok.log" || { cat "$s/r-ok.log" >&2; fail r-ok; }
 echo "ok: r-ok"

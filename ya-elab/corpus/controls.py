@@ -3,17 +3,17 @@ A committed task's mutation controls (ya-elab/corpus/TASK.controls, JSON), run b
 
 "spec": [NAME, BEFORE, AFTER]: the joined .mm0 with BEFORE (once) replaced by AFTER; BEFORE "" appends
 AFTER, BEFORE null replaces the whole text. mm0-c must reject it against the task's MMB.
-"source": [NAME, [[FILE, BEFORE, AFTER]...], UNIT, CULPRIT, REASON?]: FILE a committed .scm or a .mm0 under
-work/ (paths from work/), BEFORE once replaced by AFTER; ya-elab, proving UNIT's library against work/UNIT.mm0,
+"source": [NAME, [[FILE, BEFORE, AFTER]...], UNIT, CULPRIT, REASON?]: FILE a committed .scm or a .mm0, named as
+libraries are (../roots.sh), BEFORE once replaced by AFTER; ya-elab, proving UNIT's library against UNIT.mm0,
 must reject theorem CULPRIT in its proof, an error line of it holding the text REASON if given; CULPRIT "-": the
 library fails before its proofs, a generator refusing, its output holding REASON; REASON "statement" (a program
 edited, its .mm0 not): reject the declaration CULPRIT as differing from the .mm0.
 "audit": {"script": SCRIPT, "accept": ACCEPT, "leaks": [[NAME, [[FILE, BEFORE, AFTER]...], UNIT, REJECT]...]}:
-SCRIPT (a Python file under work/, run on an MMB) accepts the task's MMB, exit 0 and the text ACCEPT on its
+SCRIPT (a Python file named so too, run on an MMB) accepts the task's MMB, exit 0 and the text ACCEPT on its
 stdout; for each leak, ya-elab proves UNIT's library
 with the edits, and SCRIPT exits 1 on that MMB, its stderr holding the text REJECT (e.g. culprit and cause).
-"audit" may also name a "joined" Python script under work/: called with JOINED OWNER, it must exit 0.
-"keeps": [BASE, [GROWN...]]: every theorem and def of BASE (a .mm0 under work/, joined) is in the joined
+"audit" may also name a "joined" Python script: called with JOINED OWNER, it must exit 0.
+"keeps": [BASE, [GROWN...]]: every theorem and def of BASE (a .mm0, joined) is in the joined
 .mm0 with the same text, but a GROWN def, which is BASE's with disjuncts appended (` \\/ ...` before ` $;`).
 "runs": [DEF, STATUS]: the octets of def DEF in the joined .mm0 (ya-elab/hello-extract.scm --def), run as a
 file with no input, exit STATUS with no output.
@@ -22,8 +22,8 @@ Any other key is an error.
 spec CONTROLS JOINED OUT: writes OUT/NAME.mm0, prints NAME and the file per line.
 source CONTROLS: prints NAME UNIT CULPRIT REASON per line, REASON maybe empty.
 audit CONTROLS: prints SCRIPT, ACCEPT, then NAME UNIT REJECT per leak; nothing with no audit.
-edit CONTROLS NAME TREE: the source control or leak NAME's edits in TREE, its libraries at their paths under
-work/ and its .mm0 files under TREE/work/. Exit status 1 on a BEFORE not found exactly once.
+edit CONTROLS NAME TREE: the source control or leak NAME's edits in TREE, its libraries at the paths that are
+their names and its .mm0 files under the roots. Exit status 1 on a BEFORE not found exactly once.
 keeps-base CONTROLS: prints BASE, if any.
 runs CONTROLS: prints DEF STATUS per line.
 keeps CONTROLS JOINED BASE-JOINED: prints how many declarations are kept; exit status 1 on one that is not."""
@@ -34,6 +34,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+ROOTS = (Path(__file__).resolve().parents[1] / 'roots').read_text().split()
 DECL = re.compile(r'^(?:pub )?(theorem|def) (\w+)\b[^;]*;', re.MULTILINE)
 
 
@@ -45,6 +46,11 @@ def replace(text, before, after, what):
 	if text.count(before) != 1 or before == after:
 		sys.exit(f'controls.py: {what}: {before!r} is not in it exactly once')
 	return text.replace(before, after)
+
+
+# As roots.sh has it
+def source_path(name):
+	return name if any(name.startswith(f'{r}/') for r in ROOTS[1:]) else f'work/{name}'
 
 
 def main(cmd, controls, *rest):
@@ -60,15 +66,18 @@ def main(cmd, controls, *rest):
 	elif cmd == 'source':
 		for name, _, unit, culprit, *why in c.get('source', []):
 			if len(why) > 1 or (why and '\n' in why[0]) or (culprit == '-' and not why):
-				sys.exit(f'controls.py: source {name}: REASON must be 1 line, and given for CULPRIT "-"')
+				sys.exit(
+					f'controls.py: source {name}: REASON must be 1 line, and given for CULPRIT "-"'
+				)
 			if culprit == '-' and why == ['statement']:
 				sys.exit(f'controls.py: source {name}: REASON "statement" needs a CULPRIT')
 			print(name, unit, culprit, *why)
 	elif cmd == 'audit-joined':
-		work, joined, owner = rest
+		tree, joined, owner = rest
 		if script := c.get('audit', {}).get('joined'):
 			subprocess.run(
-				[sys.executable, '-IB', Path(work) / script, joined, owner], check=True
+				[sys.executable, '-IB', Path(tree) / source_path(script), joined, owner],
+				check=True,
 			)
 	elif cmd == 'audit':
 		if 'script' in c.get('audit', {}):
@@ -89,7 +98,7 @@ def main(cmd, controls, *rest):
 			if n == name
 		]
 		for file, before, after in edits:
-			f = tree / file if file.endswith('.scm') else tree / 'work' / file
+			f = tree / (file if file.endswith('.scm') else source_path(file))
 			f.write_text(replace(f.read_text(), before, after, f'{name}: {file}'))
 	elif cmd == 'runs':
 		for name, status in c.get('runs', []):

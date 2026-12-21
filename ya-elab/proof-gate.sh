@@ -26,6 +26,8 @@ ours | mm0-rs) out_format=mmu mmb_origin="converted by $YA_MMB (exit 0) from our
 esac
 # A run writes BASE.$out_format; `out_format=mmu FUNCTION ...` is for a run whose MMU is what is tested
 elab_dir=$(dirname "${BASH_SOURCE[0]}")
+# shellcheck source=roots.sh
+source "$elab_dir/roots.sh"
 
 # The limit of our MMB writer, far slower than mm0-rs
 ours_limit=(timeout 3600)

@@ -1,4 +1,4 @@
-# ya-elab -I work -I ya-elab ya-elab/tests/sx-export/mm0.scm [--write]: each unit's .mm0 against the
+# ya-elab -I work -I . -I ya-elab ya-elab/tests/sx-export/mm0.scm [--write]: each unit's .mm0 against the
 # one the export prints, or written
 (import (owl toplevel) (ya sys)
 	(SX export mm0)

@@ -1,4 +1,4 @@
-# SX cc base: the Nat and list helpers against host arithmetic. ya-elab -I work THIS prints each
+# SX cc base: the Nat and list helpers against host arithmetic. ya-elab -I work -I . THIS prints each
 # failure and a summary
 
 (import (owl toplevel) (ya sys) (SX lisp sx) (SX lisp nat) (SX cc base))

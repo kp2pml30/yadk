@@ -42,10 +42,35 @@ class StagingTest(unittest.TestCase):
 		(self.work / 'app/b.scm').write_text('(define-library (app b) (export g))\n')
 		entry, base, roots = self.stage()
 		self.assertEqual(
-			(entry, base, roots), (self.proof, self.source, [self.source, self.work])
+			(entry, base, roots),
+			(self.proof, self.source, [self.source, self.work, self.base]),
 		)
 		self.assertFalse(self.tmp.exists())
 		(self.source / 'app').mkdir()
+		with self.assertRaisesRegex(ValueError, 'collision'):
+			self.stage()
+
+	def test_roots(self):
+		self.tmp.mkdir()
+		for root, name, other in (
+			(self.work, 'app/a', 'logic nat b'),
+			(self.base, 'logic/nat/b', 'app a'),
+		):
+			self.proof = root / f'{name}.scm'
+			self.proof.parent.mkdir(parents=True)
+			words = name.replace('/', ' ')
+			self.proof.write_text(
+				f'(define-library ({words}) (import ({other})) (export F))\n'
+			)
+		entry, base, roots = self.stage()
+		self.assertEqual((base, roots), (self.base, [self.base, self.work]))
+		self.assertIn('(only (logic nat b) F)', entry.read_text())
+		self.assertIn('(proof-file "work/model.mm0")', entry.read_text())
+		self.proof = self.work / 'app/a.scm'
+		entry, base, roots = self.stage()
+		self.assertEqual((base, roots), (self.work, [self.work, self.base]))
+		self.assertIn('(only (app a) F)', entry.read_text())
+		(self.work / 'logic').mkdir()
 		with self.assertRaisesRegex(ValueError, 'collision'):
 			self.stage()
 
@@ -93,7 +118,7 @@ class StagingTest(unittest.TestCase):
 		with self.assertRaisesRegex(ValueError, 'local.scm.*not tracked'):
 			prove_tree.resolve(self.proof, self.model, self.tmp, ELAB, str(cache))
 		check = subprocess.run(
-			['bash', ELAB / 'libraries.sh', self.work, self.tmp, '--root', 'R1.1.1/model'],
+			['bash', ELAB / 'libraries.sh', self.base, self.tmp, '--root', 'R1.1.1/model'],
 			capture_output=True,
 			text=True,
 			check=False,

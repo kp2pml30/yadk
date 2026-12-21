@@ -3,6 +3,8 @@
 # Exit status: 0 when nothing is left to do, 1 when something is, 2 for a wrong command line
 set -euo pipefail
 runtime=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
+# shellcheck source=../roots.sh
+source "$runtime/roots.sh"
 
 usage() {
 	echo 'usage: ya-prove fix [--check] [--limit N] [--cold] FILE.scm...
@@ -24,20 +26,25 @@ replace() {
 }
 
 # prepare TO SOURCE: makes entry.scm and layout, as fix/prepare.scm has them, for the file TO with the
-# text of SOURCE, and roots, the directories of its libraries
+# text of SOURCE, and dirs, the directories of its libraries
 prepare() {
 	ya-elab -I "$runtime" "$runtime/fix/prepare.scm" "$1" "$2" "$s/entry.scm" >"$s/layout" || { cat "$s/layout" >&2; return 1; }
 	mapfile -d '' -t layout <"$s/layout"
-	roots=(-I "$s/libraries" -I "${layout[0]}")
-	# as ya-elab/prove-input.py has it for the programs of ya-elab/
-	[[ ${layout[0]} != */ya-elab || ! -d ${layout[0]}/../work ]] || roots+=(-I "${layout[0]}/../work")
+	dirs=("${layout[0]}")
+	# as ya-elab/prove-input.py has it: a program outside ya-elab/ has the libraries of its own directory only
+	local tree
+	if [[ ${layout[0]} == */ya-elab ]]; then tree=${layout[0]%/*}
+	elif [[ ${layout[1]} == '#false' ]] || ! tree=$(source_tree "$1"); then return 0
+	fi
+	dirs+=("$tree/work" "$tree")
 }
 
 # entry SOURCE MODE LEFT [ROOT...]: runs entry.scm as fix/main.scm's fix-main says
 entry() {
-	local source=$1 run=$2 left=$3 status=0
+	local source=$1 run=$2 left=$3 status=0 dir include=(-I "$s/libraries")
 	shift 3
-	ya-elab "$@" "${roots[@]}" "$s/entry.scm" "$file" "$source" "$s/new" "${layout[@]}" "$run" "$limit" "$cache" "($left)" >"$s/log" 2>"$s/errors" || status=$?
+	for dir in "${dirs[@]}"; do include+=(-I "$dir"); done
+	ya-elab "$@" "${include[@]}" "$s/entry.scm" "$file" "$source" "$s/new" "${layout[@]}" "$run" "$limit" "$cache" "($left)" >"$s/log" 2>"$s/errors" || status=$?
 	# the entry is the text of a program
 	sed "s|$s/entry.scm|${file//[\\&|]/\\&}|g" "$s/errors" >&2
 	return "$status"
@@ -61,7 +68,7 @@ others() {
 
 # fix FILE: → 0, or 1 when something is left
 fix() {
-	local file=$1 to layout roots status left='' wrong
+	local file=$1 to layout dirs status left='' wrong
 	to=$(realpath -e -- "$file") || return 1
 	if (($(stat -c %h -- "$to") > 1)); then
 		echo "$file: nothing written, it has more than 1 hard link, which a new file in its place would part" >&2
@@ -75,7 +82,7 @@ fix() {
 		entry "$s/old" "$mode" "$left" || status=$?
 		if ((status != 0 && status != 3)); then
 			# what does not load may not read
-			ya-elab -I "$runtime" "$runtime/fix/syntax.scm" "$to" -- "${layout[0]}" >&2 || true
+			ya-elab -I "$runtime" "$runtime/fix/syntax.scm" "$to" -- "${dirs[@]}" >&2 || true
 			echo "$file: nothing written, it does not load or a tactic ends the run" >&2
 			return 1
 		fi

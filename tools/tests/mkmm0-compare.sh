@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tools/mkmm0.scm against work/R2.3/mkmm0.py: same output bytes, stderr and exit status on every
-# tracked .mm1 under work/ and on the corner cases below, then work/R2.3/test_mkmm0.py on the port
+# tracked .mm1 of the roots and on the corner cases below, then work/R2.3/test_mkmm0.py on the port
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -61,7 +61,8 @@ printf -- 'def \xf4\x90\x80\x80 = $ T $;\n' >"$edge/past-unicode"
 printf -- 'def \xc0\x80 = $ T $;\n' >"$edge/overlong"
 printf -- 'def \xe2\x82 = $ T $;\n' >"$edge/truncated"
 
-git ls-files -- 'work/*.mm1' >"$scratch/inputs"
+source ya-elab/roots.sh
+git ls-files -- "${source_roots[@]/%//*.mm1}" >"$scratch/inputs"
 printf '%s\n' "$edge"/* >>"$scratch/inputs"
 awk '{ printf "%d\0%s\0", NR, $0 }' "$scratch/inputs" | xargs -0 -n 2 -P "$(nproc)" bash -c 'compare "$@"' _
 total=$(wc -l <"$scratch/inputs")

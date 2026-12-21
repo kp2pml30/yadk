@@ -235,7 +235,7 @@ start with #code{ya-elab/}
 			#strong{SX7.1} #code{ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--control out|result|differ|input]
 			[--unit PATH]} (#code{ya-elab/sx-cmd/sx.sh}): a certifying run of an SX function
 		#item
-			#strong{SX7.2} #code{RUNNER} is a library under #code{work/} whose #code{cmd} is
+			#strong{SX7.2} #code{RUNNER} is a library of a root (#code{ya-elab/roots}) whose #code{cmd} is
 			#code{(sx-command (unit LIB ...) (prefix . P) (program . PROGRAM) (fn . F) (code . CLOSURE) (mode M) (options
 			. EVAL-OPTIONS))}, #code{LIB} the export unit of #code{PROGRAM}. Runners: #code{cmd/sqrt}, #code{cmd/demo},
 			#code{cmd/data}, #code{cmd/tabs}, #code{cmd/cc} (#code{r34-compile})
@@ -251,7 +251,7 @@ start with #code{ya-elab/}
 			#list(style: "-")
 				#item: run: #code{F} on #code{IN} in ya-lisp (#code{stage.scm}), giving the claim #code{theorem sx_cmd_result: F IN.. = OUT} and a proof program
 				#item: prove: the evaluator over the export unit, cached per unit; the MMB pruned to what #code{sx_cmd_result} refers to
-				#item: judge: mm0-c, the MMB against the claim joined with the shipped #code{.mm0} files, those of the #code{work/} next to ya-elab
+				#item: judge: mm0-c, the MMB against the claim joined with the shipped #code{.mm0} files, those of the roots next to ya-elab
 				#item: read: #code{OUT} read back from the judged #code{.mm0} (#code{extract.scm}) and written, by a rename, only when it is the run's
 		#item
 			#strong{SX7.6} A run proves 1 theorem, #code{sx_cmd_result: F A1 .. An = V}, without binders or hypotheses, its

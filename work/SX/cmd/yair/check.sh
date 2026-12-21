@@ -8,15 +8,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
+source ya-elab/roots.sh
 t=work/SX/cmd/yair
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
-yair() { "$lisp" -I work work/SX/cmd/yair.scm "$@"; }
+yair() { "$lisp" -I work -I . work/SX/cmd/yair.scm "$@"; }
 
 # (a) round trip: the dump is `(L D)`, the translation `L` and `D` on 2 lines
-"$lisp" -I work ya-elab/tests/sx/cc/dump.scm ya-elab/tests/sx/data/mods/ex.sxv "$s/ex.ld" "$s/ex.nodes" 9 5 1
+"$lisp" -I work -I . ya-elab/tests/sx/cc/dump.scm ya-elab/tests/sx/data/mods/ex.sxv "$s/ex.ld" "$s/ex.nodes" 9 5 1
 yair "$t/ex.yair" "$s/ex.in" || fail "ex: refused"
 mapfile -t ld <"$s/ex.in"
 (( ${#ld[@]} == 2 )) || fail "ex: not 2 lines"
@@ -31,7 +32,7 @@ echo "ok: hello"
 # SX's source check c-p4c-src?: True on each translation, False on each mutation breaking a clause of p4c_src; not on ex,
 # whose 600 kB term takes the interpreter beyond 20 min
 for m in load tab; do yair "$t/$m.yair" "$s/$m.in" || fail "$m: refused"; done
-"$lisp" -I work ya-elab/tests/sx/cc/src.scm "$s/hello.in" "$s/load.in" "$s/tab.in" || fail "source check"
+"$lisp" -I work -I . ya-elab/tests/sx/cc/src.scm "$s/hello.in" "$s/load.in" "$s/tab.in" || fail "source check"
 echo "ok: source check"
 
 # (c) refused NAME REASON TEXT: TEXT is refused (exit 1) for REASON and no output is written
@@ -74,12 +75,12 @@ refused cells-log2 'needs a natural K below 32' '(cells-log2 32) (block main () 
 refused frame 'past R3'"'"'s frame of 64 cells' "$(blk "$(printf '(let a%d (const 64 0)) ' $(seq 0 64))(let z (const 1 0)) (exit z)")"
 
 # bkprem.scm states the premises of hello at its term, and leaves NAME's open for REASON
-"$lisp" -I work work/SX/cmd/bkprem.scm "$t/hello.term" "$s" "$PWD/work" || fail "bkprem: hello"
+"$lisp" -I work -I . work/SX/cmd/bkprem.scm "$t/hello.term" "$s" "$PWD/work" || fail "bkprem: hello"
 grep -qF "theorem sxy_tyL: \$ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sx_pair (sx_block (sx_vHelper sx_cz) sx_nil " "$s/claim.mm0" ||
 	fail "bkprem: hello's claim"
 [[ $(tail -n 1 "$s/claim.mm0") == "theorem sxy_premises: \$ sxc_bkPrem (sx_pair (sx_block (sx_vHelper sx_cz) sx_nil "* ]] ||
 	fail "bkprem: no sxy_premises last"
-"$lisp" -I work work/SX/cmd/bkprem.scm "$t/hello.yair" "$s" "$PWD/work" 2>/dev/null && fail "bkprem: took a .yair for a term"
+"$lisp" -I work -I . work/SX/cmd/bkprem.scm "$t/hello.yair" "$s" "$PWD/work" 2>/dev/null && fail "bkprem: took a .yair for a term"
 echo "ok: bkprem hello"
 # hello's term with its heap replaced by HEAPS (yair.scm writes at most 1, as R3's p4c_src wants): a heap of octets
 # short of its length stated, and 2 heaps or 1 of more octets than its length refused
@@ -89,7 +90,7 @@ hello=$(<"$t/hello.term")
 heaps() {
 	mkdir -- "$s/$1"
 	printf '%s\n' "${hello/"$h1"/"$2"}" >"$s/$1/term.in"
-	"$lisp" -I work work/SX/cmd/bkprem.scm "$s/$1/term.in" "$s/$1" "$PWD/work" 2>"$s/$1/err"
+	"$lisp" -I work -I . work/SX/cmd/bkprem.scm "$s/$1/term.in" "$s/$1" "$PWD/work" 2>"$s/$1/err"
 }
 heaps heap-short '(pair (heap cz 2 4294967296 (Cons 9 Nil)) nil)' || { cat "$s/heap-short/err" >&2; fail "bkprem: heap-short"; }
 grep -q '^theorem sxy_hl0: [$] nat_le (list_len (c_p4_hbytes sxy_D sx_Z)) (c_p4_hlen sxy_D sx_Z) = sx_True [$];$' "$s/heap-short/claim.mm0" &&
@@ -110,7 +111,7 @@ bad-heap heap-shape '(pair (heap cz x 4294967296 Nil) nil)' 3 'a heap not (heap 
 # tab256.yair: its claim linear, the cells' goals naming sxy_D, so far below 256 times its data's text
 yair "$t/tab256.yair" "$s/tab256.in" || fail "tab256: refused"
 mkdir -- "$s/tab256"
-"$lisp" -I work work/SX/cmd/bkprem.scm "$s/tab256.in" "$s/tab256" "$PWD/work" || fail "bkprem: tab256"
+"$lisp" -I work -I . work/SX/cmd/bkprem.scm "$s/tab256.in" "$s/tab256" "$PWD/work" || fail "bkprem: tab256"
 size=$(wc -c <"$s/tab256/claim.mm0") data=$(sed -n 's/^def sxy_D: class = [$] \(.*\) [$];$/\1/p' "$s/tab256/claim.mm0" | wc -c)
 ((size < 16 * data)) || fail "bkprem tab256: claim $size B, its data $data B"
 echo "ok: bkprem tab256, claim $size B"
@@ -118,13 +119,13 @@ echo "ok: bkprem tab256, claim $size B"
 for m in loop rec; do
 	yair "$t/$m.yair" "$s/$m.in" || fail "$m: refused"
 	mkdir -- "$s/$m"
-	"$lisp" -I work work/SX/cmd/bkprem.scm "$s/$m.in" "$s/$m" "$PWD/work" || fail "bkprem: $m"
+	"$lisp" -I work -I . work/SX/cmd/bkprem.scm "$s/$m.in" "$s/$m" "$PWD/work" || fail "bkprem: $m"
 done
 echo "ok: bkprem loop, rec"
 # tab.yair's entry values (a code value first, sig and entry reversed) and its 2 cells, each by its kind
 yair "$t/tab.yair" "$s/tab.in" || fail "tab: refused"
 mkdir -- "$s/tab"
-"$lisp" -I work work/SX/cmd/bkprem.scm "$s/tab.in" "$s/tab" "$PWD/work" || fail "bkprem: tab"
+"$lisp" -I work -I . work/SX/cmd/bkprem.scm "$s/tab.in" "$s/tab" "$PWD/work" || fail "bkprem: tab"
 for g in 'sxy_hy0: .* = sym_tCode [$];$' 'sxy_hv0: .* = sym_codeV [$];$' 'sxy_hy1: .* = sym_tWord [$];$' \
 	'sxy_te0: .* = sym_tCode [$];$' 'sxy_tc0x1: .* = sym_codeV [$];$' 'sxy_inc1: [$] nat_inc (sx_B1 sx_Z) = sx_B0 (sx_B1 sx_Z) [$];$'; do
 	grep -q "^theorem $g" "$s/tab/claim.mm0" || fail "bkprem tab: no $g"
@@ -141,7 +142,7 @@ args=$(sed -n 's/^theorem sxy_premises: [$] sxc_bkPrem \(.*\) [$];$/\1/p' "$s/ta
 bk() { { cat "$c/joined.mm0"; printf 'theorem sx_cmd_result: $ p4c_compile_cv %s = sx_ok sx_nil $;\n' "$1"; } >"$c/$2"; }
 bk "$args" bk.mm0
 check() { "$lisp" -I ya-elab work/SX/cmd/bkprem-check.scm "$@"; }
-check "$c/joined.mm0" "$s/tab/claim.mm0" "$PWD/work" "$c/bk.mm0" >"$c/ok.log" || { cat "$c/ok.log" >&2; fail "check: tab refused"; }
+check "$c/joined.mm0" "$s/tab/claim.mm0" "$PWD" "$c/bk.mm0" >"$c/ok.log" || { cat "$c/ok.log" >&2; fail "check: tab refused"; }
 echo "ok: check tab"
 # refused NAME REASON SPEC CLAIM ROOT BK
 refuse() {
@@ -151,22 +152,24 @@ refuse() {
 	grep -qF -- "$reason" "$c/$name.log" || { cat "$c/$name.log" >&2; fail "check $name refused for another reason"; }
 	echo "ok: check $name refused"
 }
-cp -r work "$c/tree"
-printf 'axiom ax_bad (ph: wff): $ ph $;\n' >>"$c/tree/SX/eval/lemmas.mm0"
+mkdir -p "$c/tree/ya-elab"
+cp ya-elab/roots "$c/tree/ya-elab/"
+copy_sources "$c/tree"
+printf 'axiom ax_bad (ph: wff): $ ph $;\n' >>"$c/tree/work/SX/eval/lemmas.mm0"
 claim=$(<"$s/tab/claim.mm0")
-printf '%s\n' "${claim//\"$PWD\/work\//\"$c/tree/}" >"$c/x-axiom.mm0"
+printf '%s\n' "${claim//\"$PWD\//\"$c/tree/}" >"$c/x-axiom.mm0"
 "$lisp" ya-elab/mm0-join.scm "$c/x-axiom.mm0" "$c/x-axiom.joined.mm0"
 refuse x-axiom 'axiom ax_bad is not 1 of ZF' "$c/x-axiom.joined.mm0" "$c/x-axiom.mm0" "$c/tree" "$c/bk.mm0"
-refuse x-copy ', not under ' "$c/x-axiom.joined.mm0" "$c/x-axiom.mm0" "$PWD/work" "$c/bk.mm0"
-refuse x-root ', not under ' "$c/joined.mm0" "$s/tab/claim.mm0" "$PWD/work/SX/cmd" "$c/bk.mm0"
+refuse x-copy ', not under ' "$c/x-axiom.joined.mm0" "$c/x-axiom.mm0" "$PWD" "$c/bk.mm0"
+refuse x-root ', not under ' "$c/joined.mm0" "$s/tab/claim.mm0" "$c/tree" "$c/bk.mm0"
 sed '$i theorem sxy_open (ph: wff): $ ph -> ph $;' "$s/tab/claim.mm0" >"$c/x-claim.mm0"
 "$lisp" ya-elab/mm0-join.scm "$c/x-claim.mm0" "$c/x-claim.joined.mm0"
-refuse x-claim "its own declarations are not a claim's" "$c/x-claim.joined.mm0" "$c/x-claim.mm0" "$PWD/work" "$c/bk.mm0"
+refuse x-claim "its own declarations are not a claim's" "$c/x-claim.joined.mm0" "$c/x-claim.mm0" "$PWD" "$c/bk.mm0"
 # own NAME LINE: tab's claim with LINE before its last, refused as not a claim's
 own() {
 	sed "\$i $2" "$s/tab/claim.mm0" >"$c/$1.mm0"
 	"$lisp" ya-elab/mm0-join.scm "$c/$1.mm0" "$c/$1.joined.mm0"
-	refuse "$1" "its own declarations are not a claim's" "$c/$1.joined.mm0" "$c/$1.mm0" "$PWD/work" "$c/bk.mm0"
+	refuse "$1" "its own declarations are not a claim's" "$c/$1.joined.mm0" "$c/$1.mm0" "$PWD" "$c/bk.mm0"
 }
 own x-abbrev 'def sxy_X: class = $ sx_Z $;'
 own x-abbrev-wff 'def sxy_W: wff = $ sxc_bkPrem sxy_L sxy_D $;'
@@ -175,16 +178,16 @@ own x-abbrev-args 'def sxy_A (A: class): class = $ A $;'
 sed '$s/^theorem sxy_premises: [$] sxc_bkPrem .* [$];$/theorem sxy_premises: $ sxc_bkPrem sxy_L sxy_D $;/' "$s/tab/claim.mm0" >"$c/x-defs.mm0"
 grep -q '^theorem sxy_premises: [$] sxc_bkPrem sxy_L sxy_D [$];$' "$c/x-defs.mm0" || fail "check x-defs: unchanged"
 "$lisp" ya-elab/mm0-join.scm "$c/x-defs.mm0" "$c/x-defs.joined.mm0"
-refuse x-defs 'sxy_premises names sxy_L or sxy_D' "$c/x-defs.joined.mm0" "$c/x-defs.mm0" "$PWD/work" "$c/bk.mm0"
+refuse x-defs 'sxy_premises names sxy_L or sxy_D' "$c/x-defs.joined.mm0" "$c/x-defs.mm0" "$PWD" "$c/bk.mm0"
 # sxy_L without a value
 sed 's/^def sxy_L: class = [$] .* [$];$/def sxy_L: class;/' "$s/tab/claim.mm0" >"$c/x-novalue.mm0"
 grep -q '^def sxy_L: class;$' "$c/x-novalue.mm0" || fail "check x-novalue: unchanged"
 "$lisp" ya-elab/mm0-join.scm "$c/x-novalue.mm0" "$c/x-novalue.joined.mm0"
-refuse x-novalue "its own declarations are not a claim's" "$c/x-novalue.joined.mm0" "$c/x-novalue.mm0" "$PWD/work" "$c/bk.mm0"
+refuse x-novalue "its own declarations are not a claim's" "$c/x-novalue.joined.mm0" "$c/x-novalue.mm0" "$PWD" "$c/bk.mm0"
 five='(sx_wordV (sx_B1 (sx_B0 (sx_B1 sx_Z))))'
 [[ $args == *"$five"* ]] || fail "check: no entry value 5 in tab's term"
 bk "${args/"$five"/(sx_wordV (sx_B0 (sx_B0 (sx_B1 sx_Z))))}" x-args.mm0
-refuse x-args 'sxy_premises is not sxc_bkPrem' "$c/joined.mm0" "$s/tab/claim.mm0" "$PWD/work" "$c/x-args.mm0"
+refuse x-args 'sxy_premises is not sxc_bkPrem' "$c/joined.mm0" "$s/tab/claim.mm0" "$PWD" "$c/x-args.mm0"
 # untrue NAME REASON OLD NEW: tab's term with OLD replaced by NEW, a false premise bkprem refuses (exit 1) for REASON
 untrue() {
 	local term
@@ -193,7 +196,7 @@ untrue() {
 	mkdir -- "$s/$1"
 	printf '%s\n' "${term/"$3"/"$4"}" >"$s/$1/term.in"
 	local status=0
-	"$lisp" -I work work/SX/cmd/bkprem.scm "$s/$1/term.in" "$s/$1" "$PWD/work" 2>"$s/$1/err" || status=$?
+	"$lisp" -I work -I . work/SX/cmd/bkprem.scm "$s/$1/term.in" "$s/$1" "$PWD/work" 2>"$s/$1/err" || status=$?
 	((status == 1)) || fail "bkprem $1: exit $status, not 1"
 	grep -qF -- "$2" "$s/$1/err" || { cat "$s/$1/err" >&2; fail "bkprem $1: not for $2"; }
 	[[ ! -e $s/$1/claim.mm0 ]] || fail "bkprem $1: wrote a claim"

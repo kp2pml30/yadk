@@ -6,8 +6,8 @@
 # has 1 datum per parameter of F: a numeral is a Nat, a symbol a constant constructor, (H X ...) a
 # constructor; each must be a value of the parameter's type. Output by mode: value, the datum of the
 # result, Nats as numerals; octets, the result a (List Nat) of octets, written as they are; octets-ok,
-# the result ('ok L) with L as for octets. (sx-stage sys COMMAND) with arguments IN DIR WORK [CONTROL]
-# writes into DIR: claim.mm0 (theorem sx_cmd_result: F IN.. = OUT, importing LIB's .mm0 under WORK),
+# the result ('ok L) with L as for octets. (sx-stage sys COMMAND) with arguments IN DIR TREE [CONTROL]
+# writes into DIR: claim.mm0 (theorem sx_cmd_result: F IN.. = OUT, importing LIB's .mm0 of TREE, roots.sh),
 # proof.scm (the proof program that proves it by (SX eval eval)), untrusted.out (the run's output),
 # request (the MM0 name of F, then the mode). CONTROL is a negative control: out, the claim states
 # another value than the run; result, the evaluator claims a wrong value with the honest proof, and
@@ -115,7 +115,7 @@
 
 		(define (sx-stage sys cmd)
 			(lets ((args (cdr (command-line sys))) (fs (sys-fs sys))
-					(in (car args)) (dir (cadr args)) (work (caddr args)) (control (and (pair? (cdddr args)) (cadddr args)))
+					(in (car args)) (dir (cadr args)) (tree (caddr args)) (control (and (pair? (cdddr args)) (cadddr args)))
 					(program (field cmd 'program)) (f (field cmd 'fn)) (lib (field cmd 'unit)) (mode (car (field cmd 'mode)))
 					(fn (or (find (λ (x) (eq? (sx-fn-name x) f)) (sx-program-fns program)) (fail "no function " f)))
 					(types (append-map sx-program-types (cons program (sx-program-deps program))))
@@ -133,12 +133,13 @@
 						(rhs (if (equal? control "result") (sx-cmd-wrong top) top))
 						(run (output mode v))
 						(run (if (equal? control "differ") (let ((r (reverse run))) (reverse (cons (remainder (+ 1 (car r)) 256) (cdr r)))) run))
-						(unit-path (string-concatenate (cons work (map (λ (p) (string-append "/" (symbol->string p))) lib))))
+						(unit (string-concatenate (append (map (λ (p) (string-append "/" (symbol->string p))) lib) '(".mm0"))))
+						(unit-path (string-append tree (if (read-file fs (string-append tree "/work" unit)) "/work" "") unit))
 						(mutation (equal? control "result")))
 					(define (put-file path data) (if (not (write-file fs (string-append dir "/" path) data)) (fail "cannot write " path)))
 					(put-file "claim.mm0"
 						(string->bytes
-							(string-append "import \"" work "/SX/eval/lemmas.mm0\";\nimport \"" unit-path ".mm0\";\n"
+							(string-append "import \"" tree "/work/SX/eval/lemmas.mm0\";\nimport \"" unit-path "\";\n"
 								(string-concatenate
 									(map (λ (d) (string-append "def " (symbol->string (car d)) ": class = $ " (text (cadr d)) " $;\n")) defs))
 								"theorem sx_cmd_result: $ " (text call) " = " (text rhs) " $;\n")))

@@ -7,6 +7,7 @@ lisp=$(realpath "$1")
 s=$(mktemp -d "$(realpath "$2")/word-norm.XXXXXX")
 trap 'rm -rf -- "$s"' EXIT
 cd "$(dirname "$0")/../.."
+source ya-elab/roots.sh
 fixtures=ya-elab/tests/word-norm
 mode=${3-}
 
@@ -16,10 +17,10 @@ fail() {
 }
 
 # Resolve MM0 imports and Scheme libraries through the same checkout.
-ln -s "$PWD/work" "$s/work"
+link_sources "$PWD" "$s"
 cp "$fixtures"/*.{scm,mm0} "$s/"
 check() {
-	timeout "${WORD_NORM_TIMEOUT:-300}" "$lisp" -I ya-elab -I work "$s/$1.scm" check "${@:2}"
+	timeout "${WORD_NORM_TIMEOUT:-300}" "$lisp" -I ya-elab -I work -I . "$s/$1.scm" check "${@:2}"
 }
 prove() {
 	local fixture=$1

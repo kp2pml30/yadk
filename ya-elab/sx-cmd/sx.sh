@@ -1,24 +1,26 @@
 # `ya-prove sx`, which ya-elab/prove.sh runs: a certifying run of an SX function. RUNNER is a library
-# under work/ whose `cmd` says the function, its program and export unit and how its result is
+# of a root (roots.sh) whose `cmd` says the function, its program and export unit and how its result is
 # written (stage.scm). The run is untrusted; the output file is written from the theorem
 # `sx_cmd_result: F IN = OUT` that mm0-c accepts, refused when it differs from the run's:
 #   1. run    F on the values of IN in ya-lisp (stage.scm): the claim .mm0 and the proof program
 #   2. prove  the claim by (SX eval eval) over the export unit, results cached per unit (ya-elab check),
 #             the MMB pruned to what sx_cmd_result refers to (check --prune)
-#   3. judge  the MMB with mm0-c against the claim joined with the shipped .mm0 files (the work/ next to
+#   3. judge  the MMB with mm0-c against the claim joined with the shipped .mm0 files (the roots next to
 #             this ya-elab, not RUNNER's) and cut to the MMB's declarations (mm0-prune.scm)
 #   4. read   the output back from the judged .mm0 (extract.scm, which checks it against the shipped
 #             files itself) and write OUT, by a rename
 # --keep DIR keeps claim.mm0, joined.mm0, proof.mmb and the logs in DIR, 1 run at a time; --control C is
 # a negative control (stage.scm), for gates; --cold as for ya-prove; --strip writes the MMB without its
-# index (names for debuggers), which mm0-c judges the same; --unit PATH, a path under RUNNER's work/
+# index (names for debuggers), which mm0-c judges the same; --unit PATH, a path under a root of RUNNER's tree
 # without extension, writes the claim and its proof as the unit PATH (unit.sh) once OUT is written. It needs
 # ya-elab and mm0-c. YA_PROVE_PROGRESS=N reports to prove.log each N theorems proven (check --progress)
 set -euo pipefail
 here=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
 runtime=${runtime:-$here}
 libraries=${libraries:-$runtime}
-spec=$(realpath -m -- "$here/../work")
+# shellcheck source=../roots.sh
+source "$here/roots.sh"
+spec=$(realpath -m -- "$here/..")
 
 usage() {
 	echo 'usage: ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--strip] [--control out|result|differ|input] [--unit PATH]' >&2
@@ -42,11 +44,10 @@ while (($#)); do
 	esac
 	shift
 done
-[[ -d $spec/SX ]] || { echo "sx: no shipped .mm0 files in $spec" >&2; exit 2; }
-work=$runner
-while [[ $work != / && ! ( $(basename "$work") == work && -d $(dirname "$work")/ya-elab ) ]]; do work=$(dirname "$work"); done
-[[ $work != / ]] || { echo "sx: $runner is not under a work/ directory" >&2; exit 2; }
-rel=${runner#"$work"/}
+[[ -d $spec/work/SX ]] || { echo "sx: no shipped .mm0 files in $spec" >&2; exit 2; }
+tree=$(source_tree "$runner") || { echo "sx: $runner is not in a root of a tree (roots.sh)" >&2; exit 2; }
+rel=${runner#"$tree"/}
+rel=${rel#work/}
 rel=${rel%.scm}
 [[ $rel =~ ^[A-Za-z0-9_.+/-]+$ ]] || { echo "sx: not a library name: $rel" >&2; exit 2; }
 lib=${rel//\// }
@@ -78,13 +79,13 @@ timed() {
 	return "$status"
 }
 # the steps run where set -e does not hold (timed's caller tests them): each status is tested
-run() { "$lisp" -I "$runtime" -I "$work" "$s/stage.scm" "$in" "$s" "$work" ${control:+"$control"} || return 1; }
+run() { "$lisp" -I "$runtime" -I "$tree/work" -I "$tree" "$s/stage.scm" "$in" "$s" "$tree" ${control:+"$control"} || return 1; }
 prove() {
 	local opts=()
 	[[ -z $cache ]] || opts+=(--cache "$cache")
 	[[ -z $strip ]] || opts+=(--strip)
 	[[ -z ${YA_PROVE_PROGRESS:-} ]] || opts+=(--progress "$YA_PROVE_PROGRESS")
-	"$lisp" -I "$libraries" -I "$work" -I "$s" -I "$runtime" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
+	"$lisp" -I "$libraries" -I "$tree/work" -I "$tree" -I "$s" -I "$runtime" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
 }
 judge() {
 	join_trusted || return 1
@@ -95,7 +96,7 @@ judge() {
 join_trusted() {
 	local claim
 	claim=$(<"$s/claim.mm0") || return 1
-	printf '%s\n' "${claim//\"$work\//\"$spec/}" >"$s/trusted.mm0" || return 1
+	printf '%s\n' "${claim//\"$tree\//\"$spec/}" >"$s/trusted.mm0" || return 1
 	"$lisp" "$runtime/mm0-join.scm" "$s/trusted.mm0" "$s/full.mm0" || return 1
 }
 # a control the prover refused (out, result): the honest run's MMB judged by mm0-c against the control's
@@ -105,8 +106,8 @@ control_judge() {
 	[[ -z $cache ]] || opts+=(--cache "$cache")
 	[[ -z $strip ]] || opts+=(--strip)
 	mkdir -p -- "$s/honest" || return 1
-	"$lisp" -I "$runtime" -I "$work" "$s/stage.scm" "$in" "$s/honest" "$work" || return 1
-	"$lisp" -I "$libraries" -I "$work" -I "$s/honest" -I "$runtime" "$s/honest/proof.scm" check --base "$s/honest" --errors line --out "$s/honest/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/honest/prove.log" 2>&1 || { cat "$s/honest/prove.log" >&2; return 1; }
+	"$lisp" -I "$runtime" -I "$tree/work" -I "$tree" "$s/stage.scm" "$in" "$s/honest" "$tree" || return 1
+	"$lisp" -I "$libraries" -I "$tree/work" -I "$tree" -I "$s/honest" -I "$runtime" "$s/honest/proof.scm" check --base "$s/honest" --errors line --out "$s/honest/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/honest/prove.log" 2>&1 || { cat "$s/honest/prove.log" >&2; return 1; }
 	join_trusted || return 1
 	"$lisp" "$runtime/mm0-prune.scm" "$s/full.mm0" "$s/honest/proof.mmb.keep" "$s/control.mm0" >"$s/prune.log" || return 1
 	if mm0-c "$s/honest/proof.mmb" <"$s/control.mm0" >"$s/judge.log" 2>&1; then
@@ -137,7 +138,7 @@ timed read read_back || { echo "sx: nothing written" >&2; exit 1; }
 if [[ -n $unit ]]; then
 	# shellcheck source=unit.sh
 	source "$runtime/sx-cmd/unit.sh"
-	write_unit "$s" "$work" "$unit" || { echo "sx: the unit $unit not written" >&2; exit 1; }
+	write_unit "$s" "$tree" "$unit" || { echo "sx: the unit $unit not written" >&2; exit 1; }
 	echo "sx: unit $unit.scm, $unit.mm0" >&2
 fi
 echo "sx: MMB $(stat -c %s "$s/proof.mmb") bytes, joined .mm0 $(stat -c %s "$s/joined.mm0") bytes" >&2

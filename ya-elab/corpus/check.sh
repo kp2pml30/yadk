@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The corpus gates (ELABORATOR.md E8.10): per task of ya-elab/corpus/tasks.txt, its headline
 # elaborated by ya-elab from the axioms up (no frozen MMU) and judged as the R1.1.1 gate is. A task
-# whose headline is committed as work/HEADLINE.scm is the source: it is elaborated as it is. Else
+# whose headline is committed as HEADLINE.scm (in work/ or another root, roots.sh) is the source: it is
+# elaborated as it is. Else
 # its tree is staged as its own check.sh stages it and the headline .mm1 closure transpiled by
 # tools/mm1-transpile:
 # - the staged tree: a copy of work/ (tracked files), the task's stage command run in it; every
@@ -13,7 +14,7 @@
 #   mm0-rs found instead of their source, those TASK.frozen-proof lists its MMU proof as it is
 # - every statement equal to mm0-rs's own elaboration of the same tree
 # A committed task, and every task:
-# - the libraries: ya-elab's (core, mm0, out) and work/'s committed ones, in 1 tree
+# - the libraries: ya-elab's (core, mm0, out) and the committed ones, in 1 tree
 # - ya-elab --out on the result cache (none with --cold); copies of 1 file in 2
 #   tasks share a cache entry when their transpiled text and imports are the same
 # - our MMB, as YA_MMB says (proof-gate.sh): written from the proofs in memory, the default, or
@@ -80,7 +81,7 @@ staged=$test_mode
 for t in "${tasks[@]}"; do
 	head=$(field "$t" 4)
 	[[ -n $head ]] || { echo "$t: not in $d/tasks.txt" >&2; exit 2; }
-	git ls-files --error-unmatch "work/$head.scm" &>/dev/null || staged=1
+	git ls-files --error-unmatch "$(source_path "$head").scm" &>/dev/null || staged=1
 done
 if [[ -n $staged ]]; then
 	[[ -n ${IN_NIX_SHELL:-} ]] || exec nix develop -c bash ya-elab/corpus/check.sh "${args[@]}"
@@ -140,10 +141,10 @@ mmu() {
 		fail "$1: our MMU is not the judged MMB's" "$(tail -2 "$o/mmu.out")"
 }
 
-# The copy of work/'s tracked files all tasks read: transpiled ones stage in it
+# The copy of the roots' tracked files all tasks read: transpiled ones stage in its work/
 if [[ -n $staged ]]; then
 	mkdir -p "$s/tree"
-	git ls-files -z work | tar --null -T - -cf - | tar -C "$s/tree" -xf -
+	copy_sources "$s/tree"
 	ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
 	w=$s/tree/work
 	mapfile -t committed < <(git ls-files 'work/*/*.scm' | cut -d/ -f2 | sort -u)
@@ -198,14 +199,14 @@ externs() {
 	done
 }
 # edited NAME UNIT: the task's tree with control NAME's edits (controls.py) in ct, $o.ctl.NAME, its
-# top.scm proving UNIT's library against work/UNIT.mm0; opts the cache options for it
+# top.scm proving UNIT's library against UNIT.mm0; opts the cache options for it
 edited() {
 	ct=$o.ctl.$1
 	cp -r "$o.ctl" "$ct"
-	(cd "$w/.." && find work -name '*.mm0' -print0 | tar --null -T - -cf -) | tar -C "$ct" -xf -
+	git ls-files -z -- "${source_roots[@]/%//*.mm0}" | tar -C "$s/tree" --null -T - -cf - | tar -C "$ct" -xf -
 	python3 -I -B $d/controls.py edit "$d/$t.controls" "$1" "$ct" || fail "$t: control $1: its edits"
-	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "work/%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
-		"$(tr / ' ' <<<"$2")" "$2" >"$ct/top.scm"
+	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
+		"$(tr / ' ' <<<"$2")" "$(source_path "$2")" >"$ct/top.scm"
 	opts=()
 	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
 }
@@ -219,8 +220,8 @@ fi
 
 for t in "${tasks[@]}"; do
 	head=$(field "$t" 4)
-	if [[ -z $test_mode ]] && git ls-files --error-unmatch "work/$head.scm" &>/dev/null; then
-		"$prove" "work/$head.scm" "work/$(field "$t" 5)" --allow ya-elab/hello/primitives.allow "${cold[@]}"
+	if [[ -z $test_mode ]] && git ls-files --error-unmatch "$(source_path "$head").scm" &>/dev/null; then
+		"$prove" "$(source_path "$head").scm" "$(source_path "$(field "$t" 5)")" --allow ya-elab/hello/primitives.allow "${cold[@]}"
 		continue
 	fi
 	: >"$s/T.time"
@@ -230,15 +231,15 @@ for t in "${tasks[@]}"; do
 	for kind in explicit frozen-proof; do
 		[[ ! -e $d/$t.$kind ]] || fallback+=(--$kind "$d/$t.$kind")
 	done
-	if [[ -n $(git ls-files "work/$head.scm") ]]; then
+	if [[ -n $(git ls-files "$(source_path "$head").scm") ]]; then
 		mode=committed
-		mm0=$w/$(field "$t" 5)
+		mm0=$s/tree/$(source_path "$(field "$t" 5)")
 		lib=$head
 		libs=(--root "$head")
 		dirs=()
 	else
 		mode=transpiled
-		[[ -z $switch ]] || fail "$t: --switch: work/$head.scm is not committed"
+		[[ -z $switch ]] || fail "$t: --switch: $head.scm is not committed"
 		tree=$(stage "$t" "$w" "$(field "$t" 3)" "$s/$t.tree") || fail "$t: staging $(field "$t" 3) failed"
 		root=$tree/$head.mm1
 		mm0=$tree/$(field "$t" 5)
@@ -252,7 +253,7 @@ for t in "${tasks[@]}"; do
 	fi
 	# The committed libraries also supply the negative source controls
 	ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$o/"
-	bash ya-elab/libraries.sh "$w" "$o" "${libs[@]}" >"$s/T.dirs" || fail "$t: the committed libraries it reaches"
+	bash ya-elab/libraries.sh "$s/tree" "$o" "${libs[@]}" >"$s/T.dirs" || fail "$t: the committed libraries it reaches"
 	mapfile -t -O "${#dirs[@]}" dirs <"$s/T.dirs"
 	# committed: the last file with 2 theorems, the headline first, then the task's other files
 	[[ $mode == transpiled ]] ||
@@ -274,7 +275,7 @@ for t in "${tasks[@]}"; do
 	summary=$(grep "theorems elaborated" "$o/elab.out" | sed "s|^$o/||")
 	"$lisp" ya-elab/mm0-join.scm "$mm0" "$o/joined.mm0" || fail "$t: the .mm0 join failed"
 	if [[ -f $d/$t.controls ]]; then
-		python3 -IB "$d/controls.py" audit-joined "$d/$t.controls" "$w" "$o/joined.mm0" "${head%%/*}" || fail "$t: joined audit failed"
+		python3 -IB "$d/controls.py" audit-joined "$d/$t.controls" "$s/tree" "$o/joined.mm0" "${t%%-*}" || fail "$t: joined audit failed"
 	fi
 	"$lisp" ya-elab/hello-audit.scm "$o/joined.mm0" >"$o/prims" || fail "$t: audit:" "$(tail -3 "$o/prims")"
 	diff -u ya-elab/hello/primitives.allow "$o/prims" >&2 || fail "$t: the joined .mm0 trusts other primitives"
@@ -303,14 +304,15 @@ for t in "${tasks[@]}"; do
 		mmu "$t"
 		if [[ ! -d $s/old ]]; then
 			mkdir -p "$s/old"
-			git archive "$switch" work | tar -C "$s/old" -xf -
+			mapfile -t old_roots < <(git ls-tree --name-only "$switch" -- "${source_roots[@]}")
+			git archive "$switch" "${old_roots[@]}" | tar -C "$s/old" -xf -
 			ln -s "$PWD/tools" "$PWD/third-party" "$s/old/"
 		fi
 		read -r _ _ how old _ <<<"$(git show "$switch:$d/tasks.txt" | awk -v t="$t" '$1 == t')"
 		[[ -n $how ]] || fail "$t: --switch: not in $d/tasks.txt at $switch"
 		tree=$(stage "$t" "$s/old/work" "$how" "$s/$t.old") || fail "$t: --switch: staging $how failed"
 		root=$tree/${old%.mm1}.mm1
-		mapfile -t ext < <(externs "$tree" "${head%%/*}")
+		mapfile -t ext < <(externs "$tree" "${old%%/*}")
 		"$transpile" --root "$root" --own "$tree" --out "$o/old" --name t "${ext[@]}" --names "$o/names.txt" >"$o/old.log" 2>&1 ||
 			fail "$t: --switch: transpiler:" "$(tail -3 "$o/old.log")"
 		timed mm0-rs "${rs[@]}" compile -q "$root" "$o/rs.mmu" >/dev/null || rs-failed "$t" $? "compiling the .mm1 tree at $switch"
@@ -419,7 +421,7 @@ for t in "${tasks[@]}"; do
 		python3 -I -B $d/controls.py audit "$d/$t.controls" >"$o/audit.list" || fail "$t: $d/$t.controls unreadable"
 		mapfile -t audit <"$o/audit.list"
 		if ((${#audit[@]})); then
-			script=$w/${audit[0]}
+			script=$s/tree/$(source_path "${audit[0]}")
 			code=0
 			python3 -I -B "$script" "$o/out.mmb" >"$o/audit.log" 2>"$o/audit.err" || code=$?
 			((code == 0)) && grep -qF -- "${audit[1]}" "$o/audit.log" ||
@@ -443,7 +445,7 @@ for t in "${tasks[@]}"; do
 		lap audit
 		base=$(python3 -I -B $d/controls.py keeps-base "$d/$t.controls") || fail "$t: $d/$t.controls unreadable"
 		if [[ -n $base ]]; then
-			"$lisp" ya-elab/mm0-join.scm "$w/$base" "$o/keeps.mm0" || fail "$t: the .mm0 join of $base failed"
+			"$lisp" ya-elab/mm0-join.scm "$s/tree/$(source_path "$base")" "$o/keeps.mm0" || fail "$t: the .mm0 join of $base failed"
 			kept=$(python3 -I -B $d/controls.py keeps "$d/$t.controls" "$o/joined.mm0" "$o/keeps.mm0" 2>&1) || fail "$t: $kept"
 			controls+=", $kept"
 		fi

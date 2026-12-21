@@ -4,22 +4,34 @@ import subprocess
 import sys
 from pathlib import Path
 
+# As roots.sh has it
+ROOTS = (Path(__file__).resolve().parent / 'roots').read_text().split()
+
 
 def resolve(proof, model, tmp, runtime, cache=''):
-	work = next(
-		(p for p in proof.parents if p.name == 'work' and (p.parent / 'ya-elab').is_dir()),
-		None,
+	tree, root = next(
+		(
+			(p, r)
+			for p in proof.parents
+			if (p / 'ya-elab').is_dir()
+			for r in ROOTS
+			if proof.is_relative_to(p / r)
+		),
+		(None, None),
 	)
-	unit = work is not None and re.search(
+	unit = tree is not None and re.search(
 		rb'^\(define-library ', proof.read_bytes(), re.MULTILINE
 	)
-	base = work if unit else proof.parent
+	if unit:
+		base = tree / 'work' if root == 'work' else tree
+	else:
+		base = proof.parent
+		tree = base.parent if base.name == 'ya-elab' else None
 	roots = [base]
-	if base.name == 'ya-elab' and (base.parent / 'work').is_dir():
-		roots.append(base.parent / 'work')
-	if unit or len(roots) == 2:
+	if tree and any((tree / r).is_dir() for r in ROOTS):
+		roots += [p for p in (tree / 'work', tree) if p != base and p.is_dir()]
 		for reserved in ('core', 'mm0', 'out'):
-			if any((roots[-1] / reserved).rglob('*.scm')):
+			if any((tree / 'work' / reserved).rglob('*.scm')):
 				raise ValueError(f'library namespace collision: work/{reserved} is reserved')
 	for directory in ('core', 'out', 'mm0'):
 		for lib in (base / directory).rglob('*.scm'):
@@ -27,7 +39,7 @@ def resolve(proof, model, tmp, runtime, cache=''):
 				raise ValueError(f'{lib}: not a runtime library')
 	entry = proof
 	if unit:
-		names = proof.relative_to(work).with_suffix('').parts
+		names = proof.relative_to(base).with_suffix('').parts
 		if not all(re.fullmatch(r'[\w.+-]+', n) for n in names):
 			raise ValueError(f'not a library name: {proof}')
 		rel = os.path.relpath(model, base)
@@ -39,16 +51,20 @@ def resolve(proof, model, tmp, runtime, cache=''):
 		)
 	project = next((p for p in (base, *base.parents) if (p / '.git').exists()), None)
 	files = [proof]
-	if len(roots) == 2 or project:
+	if len(roots) > 1 or project:
 		paths = subprocess.check_output(
 			['ya-elab', runtime / 'library-paths.scm', cache, entry, '--', *roots], text=True
 		)
 		for line in paths.splitlines():
 			rel = Path(line)
-			if len(roots) == 2 and all((p / rel.parts[0]).exists() for p in roots):
+			if sum((p / rel.parts[0]).exists() for p in roots) > 1:
 				raise ValueError(f'library namespace collision: {rel.parts[0]} in {roots}')
 			files.extend(p / rel for p in roots if (p / rel).is_file())
-	if project and (project / 'ya-elab').is_dir() and (project / 'work').is_dir():
+	if (
+		project
+		and (project / 'ya-elab').is_dir()
+		and any((project / r).is_dir() for r in ROOTS)
+	):
 		tracked = set(
 			os.fsdecode(
 				subprocess.check_output(['git', '-C', project, 'ls-files', '-z', '--', '*.scm'])

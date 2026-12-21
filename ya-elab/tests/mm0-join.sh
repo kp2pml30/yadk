@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # ya-elab/mm0-join.scm against `mm0-rs join`: the same bytes on the corner cases below, run from the
 # joined file's directory or another one; an import with a doc comment, which mm0-rs leaves unjoined, refused. With
-# --all also every tracked .mm0 under work/: the same bytes, or both fail
+# --all also every tracked .mm0 of the roots (roots.sh): the same bytes, or both fail
 # Usage: mm0-join.sh YA-LISP MM0-RS [--all]
 set -euo pipefail
 lisp=$1 rs=$2 all=${3:-}
 cd "$(dirname "$0")/../.."
+source ya-elab/roots.sh
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 
@@ -53,6 +54,6 @@ if [[ $all == --all ]]; then
 			fail "mm0-join: $f differs from mm0-rs join"
 		fi
 		n=$((n + 1))
-	done < <(git ls-files 'work/*.mm0')
+	done < <(git ls-files -- "${source_roots[@]/%//*.mm0}")
 fi
 echo "mm0-join: $n files OK"

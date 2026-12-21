@@ -10,10 +10,11 @@ set -euo pipefail
 lisp=$1
 out=$2
 cd "$(dirname "$0")/../.."
+source ya-elab/roots.sh
 
 rm -rf "$out/mmb"
 mkdir -p "$out/mmb"
-git ls-files -z 'work/*.mm0' >"$out/files"
+git ls-files -z -- "${source_roots[@]/%//*.mm0}" >"$out/files"
 xargs -0 -n 1 dirname <"$out/files" | sort -u | (cd "$out/mmb" && xargs mkdir -p)
 # mm0-rs jobs: YA_CORPUS_JOBS, else nproc but 1 per 700 MB of the memory left, by the machine and each cgroup above
 mm0_jobs() {

@@ -23,7 +23,7 @@ class FrontendControls(unittest.TestCase):
 					CORPUS / 'controls.py',
 					'audit-joined',
 					controls,
-					WORK,
+					WORK.parent,
 					joined,
 					owner,
 				]

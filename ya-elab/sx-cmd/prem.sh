@@ -3,7 +3,7 @@
 #   1. gen    MODULE (1 SX value datum of type Module) → claim.mm0 (def sxp_mod, theorem sxp_premises) and proof.scm
 #   2. prove  the proof program, results cached per unit (ya-elab check), the MMB pruned to what sxp_premises
 #             refers to (check --prune)
-#   3. judge  the MMB with mm0-c against the claim joined with the shipped .mm0 files (the work/ next to this
+#   3. judge  the MMB with mm0-c against the claim joined with the shipped .mm0 files (the roots next to this
 #             ya-elab) and cut to the MMB's declarations (mm0-prune.scm)
 #   4. check  that the judged .mm0 is the shipped files' and states the premises of MODULE, B, K and the ARGs
 #             (prem-check.scm, which reads sxp_mod back)
@@ -12,21 +12,23 @@
 # mm0-c: claim, the honest run's MMB against the control's claim; row, the control's proof with the honest proofs of
 # the theorems that fail (by MMU: the first such run is cold). --decoders proves the decoders on the inputs and their
 # types instead of the premises (prem.scm), apart as their units are of another world (SX/eval/lemmas); control claim
-# only. --unit PATH, a path under work/ without extension, writes the claim and its proof as the unit PATH (unit.sh). It needs
-# ya-elab, mm0-c and the proof libraries under work/: WORK, else the first above the current directory, else next
-# to ya-elab
+# only. --unit PATH, a path under a root without extension, writes the claim and its proof as the unit PATH (unit.sh). It needs
+# ya-elab, mm0-c and the proof libraries of a tree (roots.sh): TREE, else the first above the current directory,
+# else ya-elab's own
 set -euo pipefail
 here=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
 runtime=${runtime:-$here}
 libraries=${libraries:-$runtime}
-spec=$(realpath -m -- "$here/../work")
-work=${WORK:-}
-if [[ -z $work ]]; then
+# shellcheck source=../roots.sh
+source "$here/roots.sh"
+spec=$(realpath -m -- "$here/..")
+tree=${TREE:-}
+if [[ -z $tree ]]; then
 	d=$PWD
 	while [[ $d != / && ! -f $d/work/SX/cmd/prem/lemmas.mm0 ]]; do d=$(dirname "$d"); done
-	work=$([[ $d != / ]] && echo "$d/work" || echo "$spec")
+	tree=$([[ $d != / ]] && echo "$d" || echo "$spec")
 fi
-work=$(realpath -m -- "$work")
+tree=$(realpath -m -- "$tree")
 
 usage() {
 	echo 'usage: ya-prove sx-prem MODULE B K [ARG...] [--decoders] [--keep DIR] [--cold] [--control claim|row] [--unit PATH]' >&2
@@ -52,8 +54,8 @@ while (($#)); do
 	shift
 done
 [[ -z $decoders || $control != row ]] || usage
-[[ -f $spec/SX/cmd/prem/lemmas.mm0 ]] || { echo "sx-prem: no shipped $spec/SX/cmd/prem/lemmas.mm0" >&2; exit 2; }
-[[ -f $work/SX/cmd/prem/lemmas.mm0 ]] || { echo "sx-prem: no $work/SX/cmd/prem/lemmas.mm0" >&2; exit 2; }
+[[ -f $spec/work/SX/cmd/prem/lemmas.mm0 ]] || { echo "sx-prem: no shipped $spec/work/SX/cmd/prem/lemmas.mm0" >&2; exit 2; }
+[[ -f $tree/work/SX/cmd/prem/lemmas.mm0 ]] || { echo "sx-prem: no $tree/work/SX/cmd/prem/lemmas.mm0" >&2; exit 2; }
 if [[ -n $keep ]]; then
 	mkdir -p -- "$keep"
 	mkdir -- "$keep/.lock" 2>/dev/null || { echo "sx-prem: $keep is in use by another run (else delete $keep/.lock)" >&2; exit 2; }
@@ -81,21 +83,21 @@ timed() {
 }
 # the steps run where set -e does not hold (timed's caller tests them): each status is tested
 # gen DIR CONTROL: the claim and the proof program into DIR
-gen() { "$lisp" -I "$here" "$s/gen.scm" "$module" "$1" "$work" "$2" "${decoders:--}" "$b" "$k" ${args[@]+"${args[@]}"} || return 1; }
+gen() { "$lisp" -I "$here" "$s/gen.scm" "$module" "$1" "$tree" "$2" "${decoders:--}" "$b" "$k" ${args[@]+"${args[@]}"} || return 1; }
 if [[ -n $decoders ]]; then roots=sxp_decMod,sxp_decArgs,sxp_decB,sxp_decK,sxp_tyMod,sxp_tyArgs,sxp_tyB,sxp_tyK; else roots=sxp_premises; fi
 # check_ DIR OUT [OPTION...]: the proof program of DIR checked, written to OUT
 check_() {
 	local dir=$1 out=$2 opts=()
 	shift 2
 	[[ -z $cache ]] || opts+=(--cache "$cache")
-	"$lisp" -I "$libraries" -I "$work" -I "$dir" -I "$runtime" "$dir/proof.scm" check --base "$dir" --errors line --out "$out" "$@" "${opts[@]}"
+	"$lisp" -I "$libraries" -I "$tree/work" -I "$tree" -I "$dir" -I "$runtime" "$dir/proof.scm" check --base "$dir" --errors line --out "$out" "$@" "${opts[@]}"
 }
 prove() { check_ "$s" "$s/proof.mmb" --prune "$roots" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }; }
 # join_trusted: trusted.mm0, the claim importing the shipped files, and full.mm0 joined of it
 join_trusted() {
 	local claim
 	claim=$(<"$s/claim.mm0") || return 1
-	printf '%s\n' "${claim//\"$work\//\"$spec/}" >"$s/trusted.mm0" || return 1
+	printf '%s\n' "${claim//\"$tree\//\"$spec/}" >"$s/trusted.mm0" || return 1
 	"$lisp" "$runtime/mm0-join.scm" "$s/trusted.mm0" "$s/full.mm0" || return 1
 }
 judge() {
@@ -160,7 +162,7 @@ cat >"$s/gen.scm" <<'EOF'
 			(lets ((claim (car r)) (proof (cdr r)))
 				(if (not (and
 							(write-file fs (string-append dir "/claim.mm0")
-								(string->bytes (string-append (each (λ (u) (string-append "import \"" (list-ref args 2) "/" (car u) ".mm0\";\n"))) claim)))
+								(string->bytes (string-append (each (λ (u) (string-append "import \"" (list-ref args 2) "/work/" (car u) ".mm0\";\n"))) claim)))
 							(write-file fs (string-append dir "/proof.scm")
 								(string->bytes
 									(string-append "(import (owl toplevel) (core file) (core main) (core mm1)" (if decoders " (only (sx-cmd dec) sx-cmd-dec)" "")
@@ -186,7 +188,7 @@ timed check read_back || { echo "sx-prem: the theorem is not the premises asked 
 if [[ -n $unit ]]; then
 	# shellcheck source=unit.sh
 	source "$here/sx-cmd/unit.sh"
-	write_unit "$s" "$work" "$unit" || { echo "sx-prem: the unit $unit not written" >&2; exit 1; }
+	write_unit "$s" "$tree" "$unit" || { echo "sx-prem: the unit $unit not written" >&2; exit 1; }
 	echo "sx-prem: unit $unit.scm, $unit.mm0" >&2
 fi
 echo "sx-prem: MMB $(stat -c %s "$s/proof.mmb") bytes, joined .mm0 $(stat -c %s "$s/joined.mm0") bytes" >&2

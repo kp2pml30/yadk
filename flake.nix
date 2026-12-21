@@ -28,6 +28,8 @@
     let
       lib = nixpkgs.lib;
       forEachSystem = lib.genAttrs (import inputs.systems);
+      # The directories of proof sources (ya-elab/roots.sh)
+      sourceRoots = lib.splitString "\n" (lib.fileContents ./ya-elab/roots);
     in
     {
       packages = forEachSystem (
@@ -127,22 +129,28 @@
               let
                 support = lib.fileset.toSource {
                   root = ./.;
-                  fileset = lib.fileset.unions [
-                    ./ya-elab/core
-                    ./ya-elab/mm0
-                    ./ya-elab/out
-                    ./ya-elab/fix
-                    ./ya-elab/sx-cmd
-                    ./ya-elab/mm0-join.scm
-                    ./ya-elab/mm0-prune.scm
-                    ./ya-elab/mmu-mmb.scm
+                  fileset = lib.fileset.unions (
+                    [
+                      ./ya-elab/core
+                      ./ya-elab/mm0
+                      ./ya-elab/out
+                      ./ya-elab/fix
+                      ./ya-elab/sx-cmd
+                      ./ya-elab/mm0-join.scm
+                      ./ya-elab/mm0-prune.scm
+                      ./ya-elab/mmu-mmb.scm
+                      ./ya-elab/hello-audit.scm
+                      ./ya-elab/library-paths.scm
+                      ./ya-elab/proof-gate.sh
+                      ./ya-elab/prove-input.py
+                      ./ya-elab/roots
+                      ./ya-elab/roots.sh
+                    ]
                     # what ya-prove sx and sx-prem judge their claims against
-                    (lib.fileset.fileFilter (file: file.hasExt "mm0") ./work)
-                    ./ya-elab/hello-audit.scm
-                    ./ya-elab/library-paths.scm
-                    ./ya-elab/proof-gate.sh
-                    ./ya-elab/prove-input.py
-                  ];
+                    ++ map (root: lib.fileset.fileFilter (file: file.hasExt "mm0") (./. + "/${root}")) (
+                      lib.filter (root: builtins.pathExists (./. + "/${root}")) sourceRoots
+                    )
+                  );
                 };
                 libraries = lib.fileset.toSource {
                   root = ./ya-elab;
@@ -245,9 +253,8 @@
 
         pre-commit-check = inputs.git-hooks.lib.${system}.run {
           src = ./.;
-          # work/ holds byte-pinned proof sources: fixers would break their sha256 and cmp checks
-          excludes = [
-            "^work/"
+          # The roots hold byte-pinned proof sources: fixers would break their sha256 and cmp checks
+          excludes = map (root: "^${root}/") sourceRoots ++ [
             # Whitespace fixers would corrupt blank context lines
             "^support/patches/"
           ];

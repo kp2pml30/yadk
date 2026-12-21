@@ -18,7 +18,7 @@
 # logs), src/ and src.out (the same and the value for the source check) and prem/ (for sxy_premises). Nothing is
 # written unless all succeeds. Exit 1 IN refused, 2 usage, 3 the prover or mm0-c refused, or an internal check failed.
 # YA_ELAB, YA_PROVE, MM0_C: the ya-elab, ya-prove and mm0-c to run, else the flake's; YA_RUNTIME the ya-elab runtime
-# with the shipped work/ beside it, else ya-prove's
+# with the shipped roots (roots.sh) beside it, else ya-prove's
 set -euo pipefail
 me=yaircc
 usage() { echo "usage: $me.sh IN.yair OUT.elf [--keep DIR] [--no-prem]" >&2; exit 2; }
@@ -47,7 +47,7 @@ prove=${YA_PROVE:-$(nix build --no-link --print-out-paths .#ya-prove)/bin/ya-pro
 runtime=${YA_RUNTIME:-$(sed -n 's/^runtime=//p' "$prove")}
 [[ -n $runtime && -f $runtime/sx-cmd/trust.scm && -f $runtime/../work/SX/cmd/bke2e.mm0 && -f $runtime/../work/SX/eval/lemmas.mm0 ]] ||
 	err "no ya-elab runtime with the shipped .mm0 files for $prove (YA_RUNTIME)" 3
-spec=$(realpath -- "$runtime/../work")
+spec=$(realpath -- "$runtime/..")
 cache=$(realpath -m -- "${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}")
 s=$(mktemp -d "$keep.XXXXXX")
 pid= spid=
@@ -60,26 +60,26 @@ trap 'stop "$pid"; stop "$spid"; rm -rf -- "$s"' EXIT
 # `unproved` (why in $s/prem/why), with exit 0; any other exit, or neither file, is a failure (the reason on stderr)
 prem-prove() {
 	local status=0
-	"$lisp" -I work work/SX/cmd/bkprem.scm "$s/term.in" "$s/prem" "$root/work" 2>"$s/prem/why" || status=$?
+	"$lisp" -I work -I . work/SX/cmd/bkprem.scm "$s/term.in" "$s/prem" "$root/work" 2>"$s/prem/why" || status=$?
 	((status <= 1)) || { cat "$s/prem/why" >&2; err "bkprem.scm failed ($status)" 3; }
 	if ((status == 1)); then
 		: >"$s/prem/unproved"
 		return 0
 	fi
-	RUST_MIN_STACK=67108864 "$lisp" -I ya-elab -I work -I "$s/prem" "$s/prem/proof.scm" check --base "$s/prem" --errors line \
+	RUST_MIN_STACK=67108864 "$lisp" -I ya-elab -I work -I . -I "$s/prem" "$s/prem/proof.scm" check --base "$s/prem" --errors line \
 		--out "$s/prem/proof.mmb" --cache "$cache" >"$s/prem/prove.log" 2>&1 ||
 		{ tail -n 30 "$s/prem/prove.log" >&2; err "the evaluator did not prove the premises" 3; }
 	# judged against the shipped files, as ya-prove sx-prem does: the claim's imports moved to them
 	local claim
 	claim=$(<"$s/prem/claim.mm0")
-	printf '%s\n' "${claim//\"$root\/work\//\"$spec/}" >"$s/prem/trusted.mm0"
+	printf '%s\n' "${claim//\"$root\//\"$spec/}" >"$s/prem/trusted.mm0"
 	"$lisp" "$runtime/mm0-join.scm" "$s/prem/trusted.mm0" "$s/prem/joined.mm0" || err "cannot join the premises' claim" 3
 	"$mm0c" "$s/prem/proof.mmb" <"$s/prem/joined.mm0" >"$s/prem/judge.log" 2>&1 ||
 		{ cat "$s/prem/judge.log" >&2; err "mm0-c rejects the premises' proof" 3; }
 	: >"$s/prem/proved"
 }
 
-"$lisp" -I work work/SX/cmd/yair.scm "$in" "$s/term.in" || exit 1
+"$lisp" -I work -I . work/SX/cmd/yair.scm "$in" "$s/term.in" || exit 1
 if [[ -n $prem ]]; then
 	mkdir -- "$s/prem"
 	set -m
@@ -128,9 +128,9 @@ if [[ -n $prem ]]; then
 	esac
 fi
 # the premises of sxc_bk_e2e but its hc, which the theorem above is
-premises=$(awk '/^theorem sxc_bk_e2e /{on=1} on{printf "%s ", $0} on&&/[$];$/{exit}' "$spec/SX/cmd/bke2e.mm0" | tr -s ' ' |
+premises=$(awk '/^theorem sxc_bk_e2e /{on=1} on{printf "%s ", $0} on&&/[$];$/{exit}' "$spec/work/SX/cmd/bke2e.mm0" | tr -s ' ' |
 	grep -o '(h[A-Za-z]*: [$][^$]*[$])' | grep -v '^(hc:' | sed 's/^(\(h[A-Za-z]*\): [$] \(.*\) [$])$/  - \1: \2/') ||
-	err "no premises of sxc_bk_e2e in $spec/SX/cmd/bke2e.mm0" 3
+	err "no premises of sxc_bk_e2e in $spec/work/SX/cmd/bke2e.mm0" 3
 # hL hD hJ hT hH at the theorem's blocks and data: proved, else why not
 proved= why="--no-prem"
 if [[ -n $prem ]]; then
@@ -146,9 +146,9 @@ if [[ -n $prem ]]; then
 		premises=$(grep '^  - hS: ' <<<"$premises") || err "no hS among the premises of sxc_bk_e2e" 3
 		if [[ -n $srcok ]]; then
 			# hS from the source check: sxc_bk_e2eV's hV is all that is left
-			premises=$(awk '/^theorem sxc_bk_e2eV /{on=1} on{printf "%s ", $0} on&&/[$];$/{exit}' "$spec/SX/cmd/bke2e.mm0" |
+			premises=$(awk '/^theorem sxc_bk_e2eV /{on=1} on{printf "%s ", $0} on&&/[$];$/{exit}' "$spec/work/SX/cmd/bke2e.mm0" |
 				tr -s ' ' | grep -o '(hV: [$][^$]*[$])' | sed 's/^(hV: [$] \(.*\) [$])$/  - hV: \1/') ||
-				err "no hV among the premises of sxc_bk_e2eV in $spec/SX/cmd/bke2e.mm0" 3
+				err "no hV among the premises of sxc_bk_e2eV in $spec/work/SX/cmd/bke2e.mm0" 3
 		fi
 	fi
 fi

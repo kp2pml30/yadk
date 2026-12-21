@@ -4,7 +4,7 @@
 # proof by (SX eval eval) and bke2e's lemmas: hJ, hT and hH index by index from the heads of each entry value,
 # table cell and their types and from each heap's length. Untrusted: mm0-c judges the claim. The goals name L and D
 # by the defs, so the claim grows linearly with them
-# Usage: ya-elab -I work work/SX/cmd/bkprem.scm TERM.in DIR WORK
+# Usage: ya-elab -I work -I . work/SX/cmd/bkprem.scm TERM.in DIR WORK
 # Exit 0 written; 1 a premise false: hJ, hT or hH (fewer entry values or cells than used, one not of its kind, more
 # than 1 heap or one of more octets than its length) or hS (more entry values or cells than used: bk_dataOk wants
 # exact counts); 2 bad usage; 3 TERM.in not the blocks and data, a table not (tab H E CELLS), a heap not (heap H N

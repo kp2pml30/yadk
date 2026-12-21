@@ -1,7 +1,7 @@
 # YAIR text (docs/spec/yair.yamd, S-expressions) to the input of the SX backend `p4c-compile-cv L D`
 # (work/SX/cc/bk/cv.scm): the blocks L, a `(IrList (Block CodeVal))`, and the data D, a `(Data CodeVal)`, written
 # to OUT as 2 datums with numerals for Nats, as `ya-prove sx work/SX/cmd/bk.scm` reads them. Untrusted.
-# Usage: ya-elab -I work work/SX/cmd/yair.scm IN.yair OUT
+# Usage: ya-elab -I work -I . work/SX/cmd/yair.scm IN.yair OUT
 # Exit 0 written; 1 IN refused (the reason on stderr); 2 bad usage
 #
 # Accepted: what R3.1.3's backend takes ("YAIR 0", p4c_src in R3.1.3/bk/defs.mm0), nothing else. A module is

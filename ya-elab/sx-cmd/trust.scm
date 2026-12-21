@@ -1,12 +1,12 @@
 # What the read-backs of `ya-prove sx` and `sx-prem` (extract.scm, prem-check.scm) take from the .mm0 mm0-c
 # judged, SPEC, which they do not trust to be the claim's: (trusted-decls fs SPEC CLAIM ROOT OWN?) → SPEC's
 # declarations, or a message. SPEC must be the declarations of CLAIM and of the files it imports, all under
-# ROOT (the shipped .mm0 files), as read here, in their joined order with some left out; OWN? accepts CLAIM's
-# own declarations; SPEC's axioms must be ZF's below, and mz, ms, Tb0, Tb1, ws_pr, sx_node and wceq the defs
-# below where SPEC has them. Trusted: the ya-lisp runtime and (mm0 load)'s parser, which must read SPEC as
+# a root (ya-elab/roots) of ROOT, the tree of the shipped .mm0 files, as read here, in their joined order with
+# some left out; OWN? accepts CLAIM's own declarations; SPEC's axioms must be ZF's below, and mz, ms, Tb0, Tb1,
+# ws_pr, sx_node and wceq the defs below where SPEC has them. Trusted: the ya-lisp runtime and (mm0 load)'s parser, which must read SPEC as
 # mm0-c does
 (define-library (sx-cmd trust)
-	(import (owl toplevel) (mm0 error) (mm0 load) (mm0 env) (only (mm0 lex) empty-atoms))
+	(import (owl toplevel) (only (ya sys) read-file-string) (only (core text) split-char) (mm0 error) (mm0 load) (mm0 env) (only (mm0 lex) empty-atoms))
 	(export trusted-decls prefix?)
 	(begin
 		(define axioms '(ax_1 ax_2 ax_3 ax_mp tru ax_gen ax_4 ax_5 ax_6 ax_7 ax_8 ax_9 ax_10 ax_11 ax_12 ax_ext ax_rep ax_pow ax_un ax_reg ax_inf ax_8b ax_clab))
@@ -29,7 +29,10 @@
 
 		# CLAIM's declarations and those of the files it imports, in their joined order, each file once: (values
 		# DECLS OWN) or (values MESSAGE #f), OWN CLAIM's own
-		(define (closure cache claim root)
+		(define (closure fs cache claim root)
+			(define roots
+				(map (λ (r) (string-append root "/" r "/"))
+					(filter (λ (r) (not (equal? r ""))) (split-char (or (read-file-string fs (string-append root "/ya-elab/roots")) "") #\newline))))
 			(define (decls-of path) (let ((r (get cache (string->symbol path) #f))) (and (pair? r) (cdr r))))
 			(let walk ((path claim) (seen (list claim)) (acc '())
 					(k (λ (acc seen) (values (reverse acc) (filter (λ (d) (not (eq? (decl-kind d) 'import))) (decls-of claim))))))
@@ -39,7 +42,7 @@
 						((eq? (decl-kind (car ds)) 'import)
 							(let ((target (resolve-import path (decl-name (car ds)))))
 								(cond
-									((not (prefix? (string-append root "/") target)) (values (string-append path " imports " target ", not under " root) #f))
+									((not (any (λ (r) (prefix? r target)) roots)) (values (string-append path " imports " target ", not under a root of " root) #f))
 									((member target seen) (loop (cdr ds) seen acc))
 									(else (walk target (cons target seen) acc (λ (acc seen) (loop (cdr ds) seen acc)))))))
 						(else (loop (cdr ds) seen (cons (car ds) acc)))))))
@@ -60,7 +63,7 @@
 					((string? claimed) claimed)
 					((any (λ (d) (eq? (decl-kind d) 'import)) decls) (string-append spec " has imports: join it first"))
 					(else
-						(lets ((trusted own (closure cache claim root)))
+						(lets ((trusted own (closure fs cache claim root)))
 							(cond
 								((string? trusted) trusted)
 								((not (own? own)) (string-append claim ": its own declarations are not a claim's"))

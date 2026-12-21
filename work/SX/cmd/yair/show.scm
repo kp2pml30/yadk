@@ -1,6 +1,6 @@
 # The inverse of work/SX/cmd/yair.scm, for the round-trip test: the blocks and data `(L D)` in FILE (numerals for
 # Nats, as ya-elab/tests/sx/cc/dump.scm writes them) as YAIR text on stdout; names b0 .., p0 .., v0 .., t0 .., heap
-# Usage: ya-elab -I work work/SX/cmd/yair/show.scm FILE
+# Usage: ya-elab -I work -I . work/SX/cmd/yair/show.scm FILE
 
 (import (owl toplevel) (ya sys))
 

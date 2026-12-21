@@ -1,5 +1,5 @@
 # SX cc bk emit: the constants, the slot emitters and the writer octets against the Python mirror
-# (R3.1.3 `emit4.py`). ya-elab -I work THIS prints each failure and a summary
+# (R3.1.3 `emit4.py`). ya-elab -I work -I . THIS prints each failure and a summary
 
 (import (owl toplevel) (ya sys) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc x86) (SX cc wr) (SX cc bk emit))
 

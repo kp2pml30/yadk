@@ -82,11 +82,11 @@ two_ast='mz quote_swapData quote_swapLets quote_swapBody quote_swapExit'
 
 # Run against the tracked proof and model files
 mkdir -p "$s/main" "$s/tree"
-git ls-files -z work | tar --null -T - -cf - | tar -C "$s/tree" -xf -
+copy_sources "$s/tree"
 ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$s/main/"
-ln -s "$s/tree/work" "$s/work"
+link_sources "$s/tree" "$s"
 cp ya-elab/hello-images.scm "$s/main/"
-bash ya-elab/libraries.sh "$s/tree/work" "$s/main" --root "M-hello.1 compose images" >"$s/dirs" ||
+bash ya-elab/libraries.sh "$s/tree" "$s/main" --root "M-hello.1 compose images" >"$s/dirs" ||
 	fail "the committed libraries images reaches"
 mapfile -t dirs <"$s/dirs"
 echo "libraries: $(cd "$s/main" && find "${dirs[@]}" -name '*.scm' | wc -l) committed files of ${dirs[*]}"

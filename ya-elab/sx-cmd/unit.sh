@@ -1,11 +1,12 @@
-# Sourced by sx.sh and prem.sh. write_unit DIR WORK PATH: the claim and proof program of DIR as the unit PATH under
-# WORK, for other units to import: PATH.mm0 the claim with its imports relative to it, PATH.scm the library
-# (WORK/PATH as a name) whose F is the proof program's file value. Its declarations keep their names: 2 such units
-# of 1 command do not import together
+# Sourced by sx.sh and prem.sh, after roots.sh. write_unit DIR TREE PATH: the claim and proof program of DIR as the unit
+# PATH under a root of TREE, for other units to import: PATH.mm0 the claim with its imports relative to it, PATH.scm the
+# library (named as roots.sh says) whose F is the proof program's file value. Its declarations keep their names: 2 such
+# units of 1 command do not import together
 write_unit() {
-	local dir=$1 work=$2 path=$3 rel lib line body imports target
-	rel=${path#"$work"/}
-	[[ $rel != "$path" && $rel =~ ^[A-Za-z0-9_.+/-]+$ ]] || { echo "unit: $path is not a library path under $work" >&2; return 1; }
+	local dir=$1 tree=$2 path=$3 rel lib line body imports target
+	rel=${path#"$tree"/}
+	rel=${rel#work/}
+	[[ $path == "$tree/$(source_path "$rel")" && $rel =~ ^[A-Za-z0-9_.+/-]+$ ]] || { echo "unit: $path is not a library path under a root of $tree" >&2; return 1; }
 	lib=${rel//\// }
 	mkdir -p -- "$(dirname "$path")" || return 1
 	: >"$path.mm0" || return 1

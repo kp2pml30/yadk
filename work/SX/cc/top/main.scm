@@ -1,7 +1,7 @@
 # The SX compiler as a program, untrusted: `r34-compile M Args B K` of the module in MODULE (an SX value of type
 # `Module`, numerals for naturals), written to OUT. Checked of the main theorem's hypotheses: `K < 20`, `ws_w64 B`,
 # `fg_stk` (ARGs typed as function 0's parameters), data octets; not checked: `ws_valid M`, `fg_room`
-# Usage: ya-elab -I work work/SX/cc/top/main.scm MODULE OUT B K [ARG ...]
+# Usage: ya-elab -I work -I . work/SX/cc/top/main.scm MODULE OUT B K [ARG ...]
 # Exit 0 written; 1 bad usage or input; 2 `r34-compile` gives `err` (the image's extent is past 2^31)
 
 (import (owl toplevel) (ya sys) (SX lisp sx) (SX cc top value) (SX cc top compile))

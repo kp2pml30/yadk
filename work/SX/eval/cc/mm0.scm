@@ -1,4 +1,4 @@
-# ya-elab -I work work/SX/eval/cc/mm0.scm: writes the .mm0 of the units of cc/goals, each goal's value
+# ya-elab -I work -I . work/SX/eval/cc/mm0.scm: writes the .mm0 of the units of cc/goals, each goal's value
 # that of the untrusted Lisp run
 (import (owl toplevel) (ya sys) (only (SX eval cc lits) cc-mm0) (only (SX eval cc goals) tmpl-goals front-goals emit-goals rec-goals))
 

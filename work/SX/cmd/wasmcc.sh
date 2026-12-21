@@ -76,9 +76,9 @@ head -n -1 -- "$s/term.in" >"$s/module.sxv"
 decs=(sxp_decMod sxp_decArgs sxp_decB sxp_decK)
 tys=(sxp_tyMod sxp_tyArgs sxp_tyB sxp_tyK)
 if [[ -n $prem ]]; then
-	WORK=$root/work "$prove" sx-prem "$s/module.sxv" "$budget" "$k" "${args[@]}" --keep "$s/prem" >"$s/prem.log" 2>&1 ||
+	TREE=$root "$prove" sx-prem "$s/module.sxv" "$budget" "$k" "${args[@]}" --keep "$s/prem" >"$s/prem.log" 2>&1 ||
 		{ tail -n 20 "$s/prem.log" >&2; error 3 "the premises of the module were not proved"; }
-	WORK=$root/work "$prove" sx-prem "$s/module.sxv" "$budget" "$k" "${args[@]}" --decoders --keep "$s/dec" >"$s/dec.log" 2>&1 ||
+	TREE=$root "$prove" sx-prem "$s/module.sxv" "$budget" "$k" "${args[@]}" --decoders --keep "$s/dec" >"$s/dec.log" 2>&1 ||
 		{ tail -n 20 "$s/dec.log" >&2; error 3 "the decoders and types of the inputs were not proved"; }
 fi
 "$prove" sx "$root/work/SX/cmd/cc.scm" "$s/term.in" "$s/out.elf" --keep "$s/cc" >"$s/cc.log" 2>&1 ||
