@@ -1,0 +1,17 @@
+(define-library (model yair bottom value)
+	(import (owl toplevel)
+		(core file)
+		(prefix (only (model trace) F) model/trace:)
+		(prefix (only (logic word byte) F) logic/word/byte:))
+	(export F)
+	(begin
+		(define F (unit "model/yair/bottom/value"))
+		(import-unit F model/trace:F)
+		(import-unit F logic/word/byte:F)
+		(def F pow2 ((N class) (dummy r n set)) class #"pThe (pAb r (E. n (n = N /\ word_power u2 n r)))")
+		(def F yb_bits ((N X class)) wff #"(pNat N /\ paLT mz N /\ ~ paLT u40 N) /\ (pNat X /\ paLT X (pow2 N))")
+		(def F yb_bv ((N class)) class #"pr mz N")
+		(def F yb_code ((S class)) class #"pr u1 S")
+		(def F yb_at ((G A T X class)) wff #"pr A (pr T X) e. G")
+		(def F yb_set ((G A V class) (dummy a v set)) class
+			#"relationClass a v (a = A /\ v = V \/ ~ a = A /\ pr a v e. G)")))

@@ -1,0 +1,23 @@
+import "../logic/nat/invariant.mm0";
+import "../logic/nat/numeral/bridge.mm0";
+--| The ordered pair `<A, B>`
+def pr (A B: class) (.x .y: set): class =
+  $ {x | A. y (y es. x <-> y = A) \/ A. y (y es. x <-> (y = A \/ y = B))} $;
+--| A machine is a class `I` of start states and a class `S` of steps `<s, <e, s2>>`: from state `s` to state `s2` with the
+--| event `e`, or silently when `e` is `mz`. The state `mz` is a run that has ended; in any other state without a step the
+--| behaviour is undefined
+def run_ub (S: class) (s .p: set): wff = $ ~ s = mz /\ ~ E. p pr s p e. S $;
+--| A history is `mz` or `<e, h>`: the last event, then those before it. A step from `x`, state `s` after history `h`, to
+--| `y`, state `s2` after `h2`. Once the behaviour is undefined, any set at all may be the next event
+def run_step (S: class) (.x .y .s .h .e .s2 .h2: set): class = $ relationClass x y (E. s E. h E. e E. s2 E. h2 (
+  (x = pr s h /\ y = pr s2 h2) /\
+  (pr s (pr e s2) e. S /\ (e = mz /\ h2 = h \/ ~ e = mz /\ h2 = pr e h) \/
+   run_ub S s /\ (s2 = s /\ h2 = pr e h)))) $;
+--| The histories of the runs of a machine, those that go on included
+def traces (I S: class) (.h .s .t .x .y .n: set): class =
+  $ {h | E. s E. t E. x E. y E. n ((s ec. I /\ (x = pr s mz /\ y = pr t h)) /\ foldVal x (run_step S) n y)} $;
+--| The statement that every pass proves: `T` are the traces of its output, `S` those of its input. Limits of the
+--| output, such as its size, are premises of the theorem of the pass
+def refines (T S: class) (.h: set): wff = $ A. h (h ec. T -> h ec. S) $;
+theorem refines_id (T: class): $ refines T T $;
+theorem refines_trans (T S R: class): $ refines T S -> refines S R -> refines T R $;

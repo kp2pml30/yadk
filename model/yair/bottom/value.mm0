@@ -1,0 +1,14 @@
+import "../../trace.mm0";
+import "../../../logic/word/byte.mm0";
+--| `2^N`
+def pow2 (N: class) (.r .n: set): class = $ pThe (pAb r (E. n (n = N /\ word_power u2 n r))) $;
+--| `X` is a word of `N` bits, `N` from 1 to 64: a number below `2^N`
+def yb_bits (N X: class): wff = $ (pNat N /\ paLT mz N /\ ~ paLT u40 N) /\ (pNat X /\ paLT X (pow2 N)) $;
+--| Types: the words of `N` bits, and `code` for blocks whose parameters have the types `S`, a map from position to type
+def yb_bv (N: class): class = $ pr mz N $;
+def yb_code (S: class): class = $ pr u1 S $;
+--| A value is `<T, X>`, its type and its content. The content of a `code` value is its word, so 2 of them with 1 type and
+--| 1 word are the same value (YC1.2). An environment `G` maps names to values; here the name `A` has the value `<T, X>`
+def yb_at (G A T X: class): wff = $ pr A (pr T X) e. G $;
+--| `G` with the value `V` at the name `A`
+def yb_set (G A V: class) (.a .v: set): class = $ relationClass a v (a = A /\ v = V \/ ~ a = A /\ pr a v e. G) $;

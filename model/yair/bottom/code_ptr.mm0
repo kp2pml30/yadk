@@ -1,0 +1,17 @@
+import "value.mm0";
+--| A program `P` maps the name of a block to `<S, K>`: the types of its parameters and its body.
+--| The map `L` from blocks to words of YC1.1, chosen before the run: any one in which every block has a word and no 2 have
+--| the same
+def yb_layout (P L: class) (.b .c .d .w: set): wff = $
+  (A. b A. d (pr b d e. P -> E. w (pr b w e. L /\ word_below word_mod64 w))) /\
+  (A. b A. c A. d (pr b c e. L -> pr b d e. L -> c = d)) /\
+  A. b A. c A. w (pr b w e. L -> pr c w e. L -> b = c) $;
+--| `W` is the word of a block with parameter types `S` and body `K`
+def yb_blockAt (P L S W K: class) (.b: set): wff = $ E. b (pr b W e. L /\ pr b (pr S K) e. P) $;
+--| The ops; `A` is a name
+def code_ptr_word (A: class): class = $ pr (Tb1 u1) (pr mz A) $;
+def code_ptr_code (S A: class): class = $ pr (Tb1 u1) (pr u1 (pr S A)) $;
+--| Op `F` gives the value `V` (YC2.1, YC2.2)
+def code_ptr_op (P L F G V: class) (.a .s .w .k: set): wff = $ E. a E. s E. w (
+    F = code_ptr_word a /\ (yb_at G a (yb_code s) w /\ V = pr (yb_bv u40) w) \/
+    F = code_ptr_code s a /\ (yb_at G a (yb_bv u40) w /\ (E. k yb_blockAt P L s w k /\ V = pr (yb_code s) w))) $;
