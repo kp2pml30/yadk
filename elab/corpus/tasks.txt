@@ -26,6 +26,7 @@ SX-blob fast none bootstrap/sx-compiler/bridge/blob bootstrap/sx-compiler/bridge
 SX-bridge-bsz fast none bootstrap/sx-compiler/bridge/bsz bootstrap/sx-compiler/bridge/bsz.mm0
 SX-top fast none bootstrap/sx-compiler/top/final bootstrap/sx-compiler/top/final.mm0
 SX-src fast none bootstrap/sx-compiler/bridge/srck bootstrap/sx-compiler/bridge/srck.mm0
+SX-fast fast none bootstrap/sx-compiler/bridge/fast bootstrap/sx-compiler/bridge/fast.mm0
 SX-heap fast none bootstrap/sx-compiler/bridge/srcz1 bootstrap/sx-compiler/bridge/srcz1.mm0
 SX-arm-zext fast none bootstrap/sx-compiler/bridge/srcx1 bootstrap/sx-compiler/bridge/srcx1.mm0
 SX-arm-const fast none bootstrap/sx-compiler/bridge/srcx3 bootstrap/sx-compiler/bridge/srcx3.mm0

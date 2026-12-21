@@ -1,0 +1,10 @@
+import "dv.mm0";
+import "../export/bk/fastcv.mm0";
+import "../decode/nat/p4c.mm0";
+
+--| The starts of the blocks hold the first slot of block `J`, for `J` past the last block the total
+theorem sxbf_bs (L J: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isNat J ->
+  c_p4f_bs (c_p4c_total L) (c_p4f_starts L c_p4_k0) J = c_p4c_bs L J $;
+--| The backend that computes the start of every block once is `c_p4c_compile`
+theorem sxbf_compile (L D: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_Data sxt_c_CodeVal D ->
+  p4f_compile_cv L D = p4c_compile_cv L D $;
