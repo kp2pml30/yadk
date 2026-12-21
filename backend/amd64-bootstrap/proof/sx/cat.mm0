@@ -1,0 +1,5 @@
+import "../../../../bootstrap/sx/eval/lemmas.mm0";
+import "../export/ins.mm0";
+
+--| The octets of a near cell below 16 alone, then R: the right side of `abs_encCellLo`
+theorem abs_catCellR (O M X L R Z3 Z4: class) (c1: $ nat_lt X (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) = sx_True $) (c2: $ nat_lt X (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) = sx_True $) (z3: $ nat_add X (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) = Z3 $) (z4: $ nat_8 Z3 = Z4 $) (a1: $ sxe_ok O $) (a2: $ sxe_ok M $) (a3: $ sxe_ok Z4 $) (a4: $ ws_isSet O $) (a5: $ ws_isSet R $) (a6: $ ws_isSet M $) (a7: $ ws_isSet Z4 $): $ list_append (ab_enc (sx_iCell O M X) L sx_Nil) R = sx_Cons O (sx_Cons M (sx_Cons Z4 R)) $;

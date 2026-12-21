@@ -1,0 +1,51 @@
+# The octets of an instruction before R are its octets alone, then R; so `ab_puts` of a list is the concatenation
+(define-library (backend amd64-bootstrap proof sx cat)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(only (backend amd64-bootstrap proof sx sym) abs-sym abs-unfolds abs-unfold-name abs-mm0 abs-lifts abs-lift-name)
+		(prefix (only (bootstrap sx eval lemmas) F) bootstrap/sx/eval/lemmas:)
+		(prefix (only (backend amd64-bootstrap proof export ins) F) backend/amd64-bootstrap/proof/export/ins:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-bootstrap/proof/sx/cat"))
+		(import-unit F bootstrap/sx/eval/lemmas:F)
+		(import-unit F backend/amd64-bootstrap/proof/export/ins:F)
+		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
+		(define (tr . l) (trl l))
+		(theorem F local abs_appStep ((X R class))
+			#"sx_sized X /\ (ws_isSet X /\ ws_isSet R) -> list_append X R = ws_if (sx_head X = sym_Nil) R (sx_Cons (sx_arg1 X) (list_append (sx_arg2 X) R))"
+			(lets ((fx '(La1i ws_fstPr))
+					(sz '(mpbird (La1i (ax_mp ws_fstPr sx_sizedEq)) anl))
+					(hd `(Lsyl Teqeq1 (Lsyl sx_headEq ,fx)))
+					(a1 `(Lsyl ws_fstEq (Lsyl ws_sndEq ,fx)))
+					(a2 `(Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl ws_sndEq ,fx))))
+					(ss '(La1i ws_sndPr))
+					(tl (tr '(La1i list_append__rc_app) `(sylc list_appendEq ,a2 ,ss))))
+				(tr '(sylc list_append_eq (Lsyl anl anr) (Lsyl anr anr)) `(Lsyl ws_ifT ,sz)
+					`(sxn_syl3 ws_ifEq ,hd ,ss (sylc sx_nodeEq (La1i mEqId) (sylc ws_prEq ,a1 (sylc ws_prEq ,tl (La1i mEqId))))))))
+		(theorem F local abs_appNil ((R class)) #"sx_sized sx_Nil /\ ws_isSet R -> list_append sx_Nil R = R"
+			(tr '(Lsyl abs_appStep (iand anl (iand (La1i sx_Nil_set) anr))) '(Lsyl ws_ifT (La1i sx_headNode))))
+		(theorem F local abs_appCons ((A B R class))
+			#"sx_sized (sx_Cons A B) /\ (ws_isSet A /\ (ws_isSet B /\ ws_isSet R)) -> list_append (sx_Cons A B) R = sx_Cons A (list_append B R)"
+			(tr '(Lsyl abs_appStep (iand anl (iand (sylc sx_Cons_set (Lsyl anl anr) (Lsyl anl (Lsyl anr anr))) (Lsyl anr (Lsyl anr anr)))))
+				`(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne 'Cons 'Nil))))
+				'(sylc sx_nodeEq (La1i mEqId) (sylc ws_prEq (La1i sx_arg1Node) (sylc ws_prEq (sylc list_appendEq (La1i sx_arg2Node) (La1i mEqId)) (La1i mEqId))))))
+		(define (num n) (if (= n 0) '(sx_Z) (list (if (even? n) 'sx_B0 'sx_B1) (num (quotient n 2)))))
+		(define unfolds '(ab_cell ab_disp ab_quad ab_quad_put))
+		(define lifts '((list_append 1) (ab_mem 2) (nat_8 1)))
+		(generate F (λ (env mutation) (append (abs-unfolds env (cons 'nat_lt unfolds)) (abs-lifts env lifts))))
+		(define options
+			(list
+				(cons 'intros '(sx_Z_set sx_B0_set sx_B1_set sx_isNat_Z sx_isNat_B0 sx_isNat_B1 sx_isNat_el ws_prSet))
+				(cons 'rules (append '(ws_fstPr ws_sndPr abs_appNil abs_appCons) (map abs-unfold-name unfolds) (map (λ (s) (apply abs-lift-name s)) lifts)))
+				(cons 'equations (list (abs-unfold-name 'nat_lt)))
+				(cons 'congs '(sx_indCong))
+				'(ctors ws_pr)))
+		(define goals
+			`((abs_catCellR (O M X L R) ((c1 (nat_lt X ,(num 32)) (sx_True)) (c2 (nat_lt X ,(num 16)) (sx_True)))
+				(list_append (ab_enc (sx_iCell O M X) L (sx_Nil)) R))))
+		(define print? #f)
+		(generate F
+			(λ (env mutation)
+				(let ((ds (abs-sym env 'absc options goals))) (if print? (error (abs-mm0 ds)) ds))))))
