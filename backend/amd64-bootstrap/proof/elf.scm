@@ -6,12 +6,12 @@
 		(core mm1)
 		(prefix (only (model linux elf) F) model/linux/elf:)
 		(prefix (only (model yair bottom example) F) model/yair/bottom/example:)
-		(only (backend amd64-bootstrap proof cong) congr-lemmas)
-		(prefix (only (backend amd64-bootstrap proof cong) F) backend/amd64-bootstrap/proof/cong:))
+		(only (logic nat peano logic cong) congr-lemmas)
+		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/elf"))
-		(import-unit F backend/amd64-bootstrap/proof/cong:F)
+		(import-unit F logic/nat/peano/logic/cong:F)
 		(import-unit F model/linux/elf:F)
 		(import-unit F model/yair/bottom/example:F)
 		(define F

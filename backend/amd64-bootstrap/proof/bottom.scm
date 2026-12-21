@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat)
-		(only (backend amd64-bootstrap proof cong) congr-name congr-lemmas)
+		(only (logic nat peano logic cong) congr-name congr-lemmas)
 		(prefix (only (backend amd64-bootstrap proof elf) F) backend/amd64-bootstrap/proof/elf:))
 	(export F)
 	(begin
