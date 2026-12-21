@@ -3,8 +3,8 @@ A committed task's mutation controls (elab/corpus/TASK.controls, JSON), run by e
 
 "spec": [NAME, BEFORE, AFTER]: the joined .mm0 with BEFORE (once) replaced by AFTER; BEFORE "" appends
 AFTER, BEFORE null replaces the whole text. mm0-c must reject it against the task's MMB.
-"source": [NAME, [[FILE, BEFORE, AFTER]...], UNIT, CULPRIT, REASON?]: FILE a committed .scm or a .mm0, named as
-libraries are (../roots.sh), BEFORE once replaced by AFTER; ya-elab, proving UNIT's library against UNIT.mm0,
+"source": [NAME, [[FILE, BEFORE, AFTER]...], UNIT, CULPRIT, REASON?]: FILE a committed .scm or a .mm0 by its path
+in the tree, BEFORE once replaced by AFTER; ya-elab, proving UNIT's library against UNIT.mm0,
 must reject theorem CULPRIT in its proof, an error line of it holding the text REASON if given; CULPRIT "-": the
 library fails before its proofs, a generator refusing, its output holding REASON; REASON "statement" (a program
 edited, its .mm0 not): reject the declaration CULPRIT as differing from the .mm0.
@@ -13,7 +13,7 @@ SCRIPT (a Python file named so too, run on an MMB) accepts the task's MMB, exit 
 stdout; for each leak, ya-elab proves UNIT's library
 with the edits, and SCRIPT exits 1 on that MMB, its stderr holding the text REJECT (e.g. culprit and cause).
 "audit" may also name a "joined" Python script: called with JOINED, it must exit 0.
-"keeps": [BASE, [GROWN...]]: every theorem and def of BASE (a .mm0, joined) is in the joined
+"keeps": [BASE, [GROWN...]]: every theorem and def of BASE (a .mm0 by its path from the repository's root, joined) is in the joined
 .mm0 with the same text, but a GROWN def, which is BASE's with disjuncts appended (` \\/ ...` before ` $;`).
 "runs": [DEF, STATUS]: the octets of def DEF in the joined .mm0 (elab/hello-extract.scm --def), run as a
 file with no input, exit STATUS with no output.
@@ -34,7 +34,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOTS = (Path(__file__).resolve().parents[1] / 'roots').read_text().split()
 DECL = re.compile(r'^(?:pub )?(theorem|def) (\w+)\b[^;]*;', re.MULTILINE)
 
 
@@ -46,11 +45,6 @@ def replace(text, before, after, what):
 	if text.count(before) != 1 or before == after:
 		sys.exit(f'controls.py: {what}: {before!r} is not in it exactly once')
 	return text.replace(before, after)
-
-
-# As roots.sh has it
-def source_path(name):
-	return name if any(name.startswith(f'{r}/') for r in ROOTS[1:]) else f'work/{name}'
 
 
 def main(cmd, controls, *rest):
@@ -76,7 +70,7 @@ def main(cmd, controls, *rest):
 		tree, joined = rest
 		if script := c.get('audit', {}).get('joined'):
 			subprocess.run(
-				[sys.executable, '-IB', Path(tree) / source_path(script), joined],
+				[sys.executable, '-IB', Path(tree) / script, joined],
 				check=True,
 			)
 	elif cmd == 'audit':
@@ -98,7 +92,7 @@ def main(cmd, controls, *rest):
 			if n == name
 		]
 		for file, before, after in edits:
-			f = tree / (file if file.endswith('.scm') else source_path(file))
+			f = tree / file
 			f.write_text(replace(f.read_text(), before, after, f'{name}: {file}'))
 	elif cmd == 'runs':
 		for name, status in c.get('runs', []):

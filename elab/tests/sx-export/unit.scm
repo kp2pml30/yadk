@@ -1,5 +1,5 @@
 # The export's refusals, over the environment of bootstrap/sx/export/rec.mm0.
-# ya-elab -I work -I . -I elab elab/tests/sx-export/unit.scm prints each failure and a summary
+# ya-elab -I . -I elab elab/tests/sx-export/unit.scm prints each failure and a summary
 
 (import (owl toplevel) (ya sys)
 	(mm0 env) (mm0 lex) (mm0 load)

@@ -1,0 +1,53 @@
+import "../sys/write.mm0";
+def b7_walk (R: class) (x y .n: set): wff = $ E. n foldVal x R n y $;
+def b7_at (R A B: class) (.x .y: set): wff = $ A. x A. y (x ec. A -> y ec. B -> b7_walk R x y) $;
+def b7_pair (a b .x: set): class = $ {x | zOp a b x} $;
+def b7_zipStep (x y .a .b .c .d .i: set): wff =
+  $ E. a E. b E. c E. d E. i ((zOp i a c /\ zOp i b d) /\ (zOp a b x /\ zOp c d y)) $;
+def b7_zip (.x .y: set): class = $ relationClass x y (b7_zipStep x y) $;
+def b7_zipPart (a b c d: set): wff = $ b7_at b7_zip (b7_pair a b) (b7_pair c d) $;
+theorem b7_zipId (a b: set): $ b7_zipPart a b a b $;
+theorem b7_zipCons (a b c d i: set): $ zOp i a c -> zOp i b d -> b7_zipPart a b c d $;
+theorem b7_zipCat (a b c d e f: set): $ b7_zipPart a b c d -> b7_zipPart c d e f -> b7_zipPart a b e f $;
+def b7_append (p s t .e: set): wff = $ E. e (zEmpty e /\ b7_zipPart e s p t) $;
+def b7_list (p .e: set): wff = $ E. e (zEmpty e /\ b7_append p e p) $;
+theorem b7_appendNil (e s: set): $ zEmpty e -> b7_append e s s $;
+theorem b7_appendCons (p s t q u i: set): $ b7_append p s t -> zOp i p q -> zOp i t u -> b7_append q s u $;
+theorem b7_listNil (e: set): $ zEmpty e -> b7_list e $;
+theorem b7_listCons (p q i: set): $ b7_list p -> zOp i p q -> b7_list q $;
+def b7_suffix (s t .p: set): wff = $ E. p b7_append p s t $;
+theorem b7_suffixId (s: set): $ b7_suffix s s $;
+theorem b7_suffixCons (s t u i: set): $ b7_suffix s t -> zOp i t u -> b7_suffix s u $;
+def b7_seg (H: class) (h a k s .r: set): wff = $ E. r (sys_record h a k s r /\ r ec. H) $;
+def b7_cfg (h c t .x: set): class = $ {x | sys_tail h c t x} $;
+def b7_emit (H: class) (x y .h .a .k .s .c .d .t .u: set): wff =
+  $ E. h E. a E. k E. s E. c E. d E. t E. u (((b7_seg H h a k s /\ zOp a c d) /\ b7_append s t u) /\ (sys_tail k c t x /\ sys_tail h d u y)) $;
+def b7_provider (H: class) (.x .y: set): class = $ relationClass x y (b7_emit H x y) $;
+def b7_expandPart (H: class) (h c t k d u: set): wff = $ b7_at (b7_provider H) (b7_cfg k d u) (b7_cfg h c t) $;
+def b7_expand (H: class) (h c t k .e: set): wff = $ E. e (zEmpty e /\ b7_expandPart H h c t k e e) $;
+theorem b7_expandId (H: class) (h c t: set): $ b7_expandPart H h c t h c t $;
+theorem b7_expandCat (H: class) (h c t k d u j f v: set):
+   $ b7_expandPart H h c t k d u -> b7_expandPart H k d u j f v -> b7_expandPart H h c t j f v $;
+theorem b7_expandHead (H: class) (h a k s c d t u: set):
+  $ b7_seg H h a k s -> zOp a c d -> b7_append s t u -> b7_expandPart H h d u k c t $;
+theorem b7_expandNil (H: class) (h e: set): $ zEmpty e -> b7_expand H h e e h $;
+theorem b7_expandEmptyInv (H: class) (h e t k: set): $ zEmpty e -> b7_expand H h e t k -> (h =s k /\ zEmpty t) $;
+def b7_graph {h a k s: set} (P: wff h a k s) (.r: set): class = $ {r | E. h E. a E. k E. s (sys_record h a k s r /\ P)} $;
+theorem b7_segBeta {h a k s: set} (P: wff h a k s) (i b j u: set) (Q: wff)
+  (cong: $ (h =s i /\ a =s b /\ k =s j /\ s =s u) -> (P <-> Q) $): $ b7_seg (b7_graph h a k s P) i b j u <-> Q $;
+theorem b7_zipInd (P: class) (p q r s: set) {a b c d i: set}
+ (step: $ iterEdge a b P -> zOp i a c -> zOp i b d -> iterEdge c d P $): $ iterEdge p q P -> b7_zipPart p q r s -> iterEdge r s P $;
+def b7_zipLift (a b v c d .w: set): wff = $ E. w (b7_zipPart a v c w /\ b7_zipPart b v d w) $;
+theorem b7_zipFrame (a b c d v: set): $ b7_zipPart a b c d -> b7_zipLift a b v c d $;
+theorem b7_appendFrame (s t u v: set) {w: set}: $ b7_append s t u -> E. w (b7_append s v w /\ b7_zipPart t v u w) $;
+def b7_prop (P: class) (h c t .x: set): wff = $ E. x (x ec. b7_cfg h c t /\ x ec. P) $;
+theorem b7_expandInd (H P: class) (i b v j f w: set) {h a k s c d t u: set}
+ (step: $ b7_prop P k c t -> b7_seg H h a k s -> zOp a c d -> b7_append s t u -> b7_prop P h d u $):
+ $ b7_prop P j f w -> b7_expandPart H i b v j f w -> b7_prop P i b v $;
+def b7_frame (H: class) (k f v a b h c t .i .j: set): wff =
+ $ E. i E. j ((b7_zipPart f a c i /\ b7_zipPart v b t j) /\ b7_expandPart H h i j k a b) $;
+theorem b7_expandFrame (H: class) (h c t k f v a b: set): $ b7_expandPart H h c t k f v -> b7_frame H k f v a b h c t $;
+theorem b7_expandAppend (H: class) (h c t k d u l: set) {i j: set}:
+ $ b7_expand H h c t k -> b7_expand H k d u l -> E. i E. j ((b7_append c d i /\ b7_append t u j) /\ b7_expand H h i j l) $;
+def b7_afterHead (H: class) (h i c u j: set) (.k .s .t: set): wff = $ E. k E. s E. t ((b7_seg H h i k s /\ b7_append s t u) /\ b7_expand H k c t j) $;
+theorem b7_expandHeadInv (H: class) (h i c d u j: set): $ zOp i c d -> b7_expand H h d u j -> b7_afterHead H h i c u j $;

@@ -16,9 +16,9 @@ fail() {
 	exit 1
 }
 
-"$lisp" -I work -I . elab/tests/sx/cc/base.scm
-"$lisp" -I work -I . elab/tests/sx/cc/emit.scm
-"$lisp" -I work -I . elab/tests/sx/cc/image.scm "$mods/ex.sxv"
+"$lisp" -I . elab/tests/sx/cc/base.scm
+"$lisp" -I . elab/tests/sx/cc/emit.scm
+"$lisp" -I . elab/tests/sx/cc/image.scm "$mods/ex.sxv"
 
 # invocations: budget, K, the arguments of function 0; the octet example's is `ws_xArgs fgxm_nine (Tb1 u2)`
 declare -A inv=([ex]="9 5 1" [flow]="9 5 4294967295" [two]="18446744073709551615 3 7 18446744073709551615"
@@ -27,9 +27,9 @@ for f in "$mods"/*.sxv; do
 	m=$(basename "$f" .sxv)
 	[[ -n ${inv[$m]:-} ]] || fail "$m: no invocation"
 	# shellcheck disable=SC2086
-	"$lisp" -I work -I . bootstrap/sx-compiler/src/top/main.scm "$f" "$s/$m.elf" ${inv[$m]} || fail "$m: compiler exit $?"
+	"$lisp" -I . bootstrap/sx-compiler/src/top/main.scm "$f" "$s/$m.elf" ${inv[$m]} || fail "$m: compiler exit $?"
 	# shellcheck disable=SC2086
-	"$lisp" -I work -I . elab/tests/sx/cc/dump.scm "$f" "$s/$m.dump" "$s/$m.nodes" ${inv[$m]}
+	"$lisp" -I . elab/tests/sx/cc/dump.scm "$f" "$s/$m.dump" "$s/$m.nodes" ${inv[$m]}
 	python3 -I elab/tests/sx/cc/mirror.py "$s/$m.dump" "$s/$m.mirror.elf" "$s/$m.mirror.nodes"
 	cmp -s "$s/$m.nodes" "$s/$m.mirror.nodes" || fail "$m: node layout differs from the mirror's"
 	cmp -s "$s/$m.elf" "$s/$m.mirror.elf" || fail "$m: ELF differs from the mirror's"
@@ -50,7 +50,7 @@ for c in "$s/bad.sxv $s/x.elf 0 0" "$s/b0z.sxv $s/x.elf 0 0" "$s/big.sxv $s/x.el
 	"$mods/ex.sxv $s/x.elf 9 -1 1" "$mods/ex.sxv $s/x.elf 9 5 x"; do
 	code=0
 	# shellcheck disable=SC2086
-	"$lisp" -I work -I . bootstrap/sx-compiler/src/top/main.scm $c 2>"$s/refused.log" || code=$?
+	"$lisp" -I . bootstrap/sx-compiler/src/top/main.scm $c 2>"$s/refused.log" || code=$?
 	[[ $code == 1 ]] || fail "accepted or crashed ($code): $c"
 	grep -q '^sx-cc: ' "$s/refused.log" || fail "no message: $c"
 done

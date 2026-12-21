@@ -47,7 +47,6 @@ done
 [[ -f $spec/bootstrap/sx/eval/lemmas.mm0 ]] || { echo "sx: no shipped .mm0 files in $spec" >&2; exit 2; }
 tree=$(source_tree "$runner") || { echo "sx: $runner is not in a root of a tree (roots.sh)" >&2; exit 2; }
 rel=${runner#"$tree"/}
-rel=${rel#work/}
 rel=${rel%.scm}
 [[ $rel =~ ^[A-Za-z0-9_.+/-]+$ ]] || { echo "sx: not a library name: $rel" >&2; exit 2; }
 lib=${rel//\// }
@@ -79,13 +78,13 @@ timed() {
 	return "$status"
 }
 # the steps run where set -e does not hold (timed's caller tests them): each status is tested
-run() { "$lisp" -I "$runtime" -I "$tree/work" -I "$tree" -I "$spec" "$s/stage.scm" "$in" "$s" "$tree" ${control:+"$control"} || return 1; }
+run() { "$lisp" -I "$runtime" -I "$tree" -I "$spec" "$s/stage.scm" "$in" "$s" "$tree" ${control:+"$control"} || return 1; }
 prove() {
 	local opts=()
 	[[ -z $cache ]] || opts+=(--cache "$cache")
 	[[ -z $strip ]] || opts+=(--strip)
 	[[ -z ${YA_PROVE_PROGRESS:-} ]] || opts+=(--progress "$YA_PROVE_PROGRESS")
-	"$lisp" -I "$libraries" -I "$tree/work" -I "$tree" -I "$s" -I "$runtime" -I "$spec" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
+	"$lisp" -I "$libraries" -I "$tree" -I "$s" -I "$runtime" -I "$spec" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
 }
 judge() {
 	join_trusted || return 1
@@ -106,8 +105,8 @@ control_judge() {
 	[[ -z $cache ]] || opts+=(--cache "$cache")
 	[[ -z $strip ]] || opts+=(--strip)
 	mkdir -p -- "$s/honest" || return 1
-	"$lisp" -I "$runtime" -I "$tree/work" -I "$tree" -I "$spec" "$s/stage.scm" "$in" "$s/honest" "$tree" || return 1
-	"$lisp" -I "$libraries" -I "$tree/work" -I "$tree" -I "$s/honest" -I "$runtime" -I "$spec" "$s/honest/proof.scm" check --base "$s/honest" --errors line --out "$s/honest/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/honest/prove.log" 2>&1 || { cat "$s/honest/prove.log" >&2; return 1; }
+	"$lisp" -I "$runtime" -I "$tree" -I "$spec" "$s/stage.scm" "$in" "$s/honest" "$tree" || return 1
+	"$lisp" -I "$libraries" -I "$tree" -I "$s/honest" -I "$runtime" -I "$spec" "$s/honest/proof.scm" check --base "$s/honest" --errors line --out "$s/honest/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/honest/prove.log" 2>&1 || { cat "$s/honest/prove.log" >&2; return 1; }
 	join_trusted || return 1
 	"$lisp" "$runtime/mm0-prune.scm" "$s/full.mm0" "$s/honest/proof.mmb.keep" "$s/control.mm0" >"$s/prune.log" || return 1
 	if mm0-c "$s/honest/proof.mmb" <"$s/control.mm0" >"$s/judge.log" 2>&1; then

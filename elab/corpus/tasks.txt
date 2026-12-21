@@ -1,16 +1,16 @@
 # The corpus gates (elab/corpus/check.sh): TASK, fast or all (run by default or with --all only),
-# how the task stages its tree (none: a copy of work/ as it is; stage: its stage.py in that copy;
+# how the task stages its tree (none: a copy of the roots as it is; stage: its stage.py in that copy;
 # stage-dir: its stage.py into stage/ of the task's directory in that copy; stage-out: its stage.py
 # into a tree of its own, its .mm0 and .mm1 files but wip/, snap/ copied in), the headline
-# with no extension (HEADLINE.scm when committed, in work/ or at its path from the repository's root:
-# roots.sh, else HEADLINE.mm1 in the staged tree) and the .mm0 the verdict joins (likewise)
+# with no extension (HEADLINE.scm when committed, at its path from the repository's root, else
+# HEADLINE.mm1 in the staged tree) and the .mm0 the verdict joins (likewise)
 sum fast none example/sum/model example/sum/model.mm0
 hello-source fast none example/hello/source/all example/hello/source/all.mm0
 hello-quote fast none example/hello/quote/quote example/hello/quote/quote.mm0
 hello-lower fast none example/hello/lower/all example/hello/lower/all.mm0
-R2.2-zf.2a fast none R2.2-zf.2a/zf2a R2.2-zf.2a/zf2a.mm0
-R2.2-zf.3 fast none R2.2-zf.3/zf3 R2.2-zf.3/zf3.mm0
-R2.3.4 fast none R2.3.4/yair/verified R2.3.4/yair/verified.mm0
+wasm-extended fast none model/wasm/extended/all model/wasm/extended/all.mm0
+wasm-extended-sound fast none model/wasm/extended/sound/safety model/wasm/extended/sound/safety.mm0
+yair-any fast none model/yair/any/verified model/yair/any/verified.mm0
 yair fast none model/yair/all model/yair/all.mm0
 hello fast none example/hello/m1 example/hello/m1.mm0
 SX-enc fast none bootstrap/sx/enc/check bootstrap/sx/enc/check.mm0
@@ -42,7 +42,7 @@ e2e all none e2e/gate e2e/gate.mm0
 e2e-forward all none e2e/gate-forward e2e/gate-forward.mm0
 octet all none example/octet/gate example/octet/gate.mm0
 amd64-layout all none backend/amd64/layout/layout backend/amd64/layout/layout.mm0
-B7-T1 all none B7-T1/t1 B7-T1/t1.mm0
+linux-trace all none model/linux/trace/all model/linux/trace/all.mm0
 SX-export fast none bootstrap/sx/export/test/prefixed bootstrap/sx/export/test/prefixed.mm0
 SX-export-reuse fast none bootstrap/sx/export/test/reuse bootstrap/sx/export/test/reuse.mm0
 SX-export-sized fast none bootstrap/sx/export/test/sized bootstrap/sx/export/test/sized.mm0

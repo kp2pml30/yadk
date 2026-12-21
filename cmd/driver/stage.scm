@@ -134,7 +134,7 @@
 						(run (output mode v))
 						(run (if (equal? control "differ") (let ((r (reverse run))) (reverse (cons (remainder (+ 1 (car r)) 256) (cdr r)))) run))
 						(unit (string-concatenate (append (map (λ (p) (string-append "/" (symbol->string p))) lib) '(".mm0"))))
-						(unit-path (string-append tree (if (read-file fs (string-append tree "/work" unit)) "/work" "") unit))
+						(unit-path (string-append tree unit))
 						(mutation (equal? control "result")))
 					(define (put-file path data) (if (not (write-file fs (string-append dir "/" path) data)) (fail "cannot write " path)))
 					(put-file "claim.mm0"

@@ -48,7 +48,7 @@ lisp=$(command -v ya-elab)
 unreadable() { ! "$lisp" -I "$runtime" "$runtime/fix/syntax.scm" "$proof" -- "$@" >&2; }
 if ! python3 "$runtime/prove-input.py" "$proof" "$model" "$s" "$runtime" "$cache" >"$s/layout" 2>"$s/why"; then
 	roots=("$(dirname "$proof")")
-	! tree=$(source_tree "$proof") || roots+=("$tree/work" "$tree")
+	! tree=$(source_tree "$proof") || roots+=("$tree")
 	unreadable "${roots[@]}" || cat "$s/why" >&2
 	exit 1
 fi

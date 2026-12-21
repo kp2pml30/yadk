@@ -158,7 +158,7 @@ fn parse_args() -> Res<Args> {
         roots,
         own: need(own, "--own")?,
         out: need(out, "--out")?,
-        // in place, the own tree is work/ and LIB is empty
+        // in place, the own tree is the repository and LIB is empty
         name: if in_place.is_some() { name.unwrap_or_default() } else { need(name, "--name")? },
         externs,
         canon: canons,

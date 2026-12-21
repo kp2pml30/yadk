@@ -14,10 +14,10 @@ s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
-yair() { "$lisp" -I work -I . cmd/yair.scm "$@"; }
+yair() { "$lisp" -I . cmd/yair.scm "$@"; }
 
 # (a) round trip: the dump is `(L D)`, the translation `L` and `D` on 2 lines
-"$lisp" -I work -I . elab/tests/sx/cc/dump.scm elab/tests/sx/data/mods/ex.sxv "$s/ex.ld" "$s/ex.nodes" 9 5 1
+"$lisp" -I . elab/tests/sx/cc/dump.scm elab/tests/sx/data/mods/ex.sxv "$s/ex.ld" "$s/ex.nodes" 9 5 1
 yair "$t/ex.yair" "$s/ex.in" || fail "ex: refused"
 mapfile -t ld <"$s/ex.in"
 (( ${#ld[@]} == 2 )) || fail "ex: not 2 lines"
@@ -32,7 +32,7 @@ echo "ok: hello"
 # SX's source check c-p4c-src?: True on each translation, False on each mutation breaking a clause of p4c_src; not on ex,
 # whose 600 kB term takes the interpreter beyond 20 min
 for m in load tab; do yair "$t/$m.yair" "$s/$m.in" || fail "$m: refused"; done
-"$lisp" -I work -I . elab/tests/sx/cc/src.scm "$s/hello.in" "$s/load.in" "$s/tab.in" || fail "source check"
+"$lisp" -I . elab/tests/sx/cc/src.scm "$s/hello.in" "$s/load.in" "$s/tab.in" || fail "source check"
 echo "ok: source check"
 
 # (c) refused NAME REASON TEXT: TEXT is refused (exit 1) for REASON and no output is written
@@ -75,12 +75,12 @@ refused cells-log2 'needs a natural K below 32' '(cells-log2 32) (block main () 
 refused frame 'past R3'"'"'s frame of 64 cells' "$(blk "$(printf '(let a%d (const 64 0)) ' $(seq 0 64))(let z (const 1 0)) (exit z)")"
 
 # bkprem.scm states the premises of hello at its term, and leaves NAME's open for REASON
-"$lisp" -I work -I . cmd/bkprem.scm "$t/hello.term" "$s" "$PWD" || fail "bkprem: hello"
+"$lisp" -I . cmd/bkprem.scm "$t/hello.term" "$s" "$PWD" || fail "bkprem: hello"
 grep -qF "theorem sxy_tyL: \$ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sx_pair (sx_block (sx_vHelper sx_cz) sx_nil " "$s/claim.mm0" ||
 	fail "bkprem: hello's claim"
 [[ $(tail -n 1 "$s/claim.mm0") == "theorem sxy_premises: \$ sxc_bkPrem (sx_pair (sx_block (sx_vHelper sx_cz) sx_nil "* ]] ||
 	fail "bkprem: no sxy_premises last"
-"$lisp" -I work -I . cmd/bkprem.scm "$t/hello.yair" "$s" "$PWD" 2>/dev/null && fail "bkprem: took a .yair for a term"
+"$lisp" -I . cmd/bkprem.scm "$t/hello.yair" "$s" "$PWD" 2>/dev/null && fail "bkprem: took a .yair for a term"
 echo "ok: bkprem hello"
 # hello's term with its heap replaced by HEAPS (yair.scm writes at most 1, as R3's p4c_src wants): a heap of octets
 # short of its length stated, and 2 heaps or 1 of more octets than its length refused
@@ -90,7 +90,7 @@ hello=$(<"$t/hello.term")
 heaps() {
 	mkdir -- "$s/$1"
 	printf '%s\n' "${hello/"$h1"/"$2"}" >"$s/$1/term.in"
-	"$lisp" -I work -I . cmd/bkprem.scm "$s/$1/term.in" "$s/$1" "$PWD" 2>"$s/$1/err"
+	"$lisp" -I . cmd/bkprem.scm "$s/$1/term.in" "$s/$1" "$PWD" 2>"$s/$1/err"
 }
 heaps heap-short '(pair (heap cz 2 4294967296 (Cons 9 Nil)) nil)' || { cat "$s/heap-short/err" >&2; fail "bkprem: heap-short"; }
 grep -q '^theorem sxy_hl0: [$] nat_le (list_len (c_p4_hbytes sxy_D sx_Z)) (c_p4_hlen sxy_D sx_Z) = sx_True [$];$' "$s/heap-short/claim.mm0" &&
@@ -111,7 +111,7 @@ bad-heap heap-shape '(pair (heap cz x 4294967296 Nil) nil)' 3 'a heap not (heap 
 # tab256.yair: its claim linear, the cells' goals naming sxy_D, so far below 256 times its data's text
 yair "$t/tab256.yair" "$s/tab256.in" || fail "tab256: refused"
 mkdir -- "$s/tab256"
-"$lisp" -I work -I . cmd/bkprem.scm "$s/tab256.in" "$s/tab256" "$PWD" || fail "bkprem: tab256"
+"$lisp" -I . cmd/bkprem.scm "$s/tab256.in" "$s/tab256" "$PWD" || fail "bkprem: tab256"
 size=$(wc -c <"$s/tab256/claim.mm0") data=$(sed -n 's/^def sxy_D: class = [$] \(.*\) [$];$/\1/p' "$s/tab256/claim.mm0" | wc -c)
 ((size < 16 * data)) || fail "bkprem tab256: claim $size B, its data $data B"
 echo "ok: bkprem tab256, claim $size B"
@@ -119,13 +119,13 @@ echo "ok: bkprem tab256, claim $size B"
 for m in loop rec; do
 	yair "$t/$m.yair" "$s/$m.in" || fail "$m: refused"
 	mkdir -- "$s/$m"
-	"$lisp" -I work -I . cmd/bkprem.scm "$s/$m.in" "$s/$m" "$PWD" || fail "bkprem: $m"
+	"$lisp" -I . cmd/bkprem.scm "$s/$m.in" "$s/$m" "$PWD" || fail "bkprem: $m"
 done
 echo "ok: bkprem loop, rec"
 # tab.yair's entry values (a code value first, sig and entry reversed) and its 2 cells, each by its kind
 yair "$t/tab.yair" "$s/tab.in" || fail "tab: refused"
 mkdir -- "$s/tab"
-"$lisp" -I work -I . cmd/bkprem.scm "$s/tab.in" "$s/tab" "$PWD" || fail "bkprem: tab"
+"$lisp" -I . cmd/bkprem.scm "$s/tab.in" "$s/tab" "$PWD" || fail "bkprem: tab"
 for g in 'sxy_hy0: .* = sym_tCode [$];$' 'sxy_hv0: .* = sym_codeV [$];$' 'sxy_hy1: .* = sym_tWord [$];$' \
 	'sxy_te0: .* = sym_tCode [$];$' 'sxy_tc0x1: .* = sym_codeV [$];$' 'sxy_inc1: [$] nat_inc (sx_B1 sx_Z) = sx_B0 (sx_B1 sx_Z) [$];$'; do
 	grep -q "^theorem $g" "$s/tab/claim.mm0" || fail "bkprem tab: no $g"
@@ -196,7 +196,7 @@ untrue() {
 	mkdir -- "$s/$1"
 	printf '%s\n' "${term/"$3"/"$4"}" >"$s/$1/term.in"
 	local status=0
-	"$lisp" -I work -I . cmd/bkprem.scm "$s/$1/term.in" "$s/$1" "$PWD" 2>"$s/$1/err" || status=$?
+	"$lisp" -I . cmd/bkprem.scm "$s/$1/term.in" "$s/$1" "$PWD" 2>"$s/$1/err" || status=$?
 	((status == 1)) || fail "bkprem $1: exit $status, not 1"
 	grep -qF -- "$2" "$s/$1/err" || { cat "$s/$1/err" >&2; fail "bkprem $1: not for $2"; }
 	[[ ! -e $s/$1/claim.mm0 ]] || fail "bkprem $1: wrote a claim"

@@ -18,11 +18,11 @@ class StagingTest(unittest.TestCase):
 		self.addCleanup(self.temp.cleanup)
 		self.base = Path(self.temp.name)
 		self.source = self.base / 'elab'
-		self.work = self.base / 'work'
+		self.library = self.base / 'model'
 		self.source.mkdir()
-		self.work.mkdir()
+		self.library.mkdir()
 		self.proof = self.source / 'main.scm'
-		self.model = self.work / 'model.mm0'
+		self.model = self.library / 'model.mm0'
 		self.model.touch()
 		self.tmp = self.base / 'tmp'
 		self.root = self.tmp / 'tree' / self.source.relative_to('/')
@@ -33,58 +33,47 @@ class StagingTest(unittest.TestCase):
 
 	def test_import_sets(self):
 		self.proof.write_text(
-			'(import (prefix (rename (except (only (app a) f) g) (f h)) a:))\n'
+			'(import (prefix (rename (except (only (model a) f) g) (f h)) a:))\n'
 		)
-		(self.work / 'app').mkdir()
-		(self.work / 'app/a.scm').write_text(
-			'(define-library (app a) (import (app\n b)) (export f))\n'
+		(self.library / 'a.scm').write_text(
+			'(define-library (model a) (import (model\n b)) (export f))\n'
 		)
-		(self.work / 'app/b.scm').write_text('(define-library (app b) (export g))\n')
+		(self.library / 'b.scm').write_text('(define-library (model b) (export g))\n')
 		entry, base, roots = self.stage()
 		self.assertEqual(
 			(entry, base, roots),
-			(self.proof, self.source, [self.source, self.work, self.base]),
+			(self.proof, self.source, [self.source, self.base]),
 		)
 		self.assertFalse(self.tmp.exists())
-		(self.source / 'app').mkdir()
+		(self.source / 'model').mkdir()
 		with self.assertRaisesRegex(ValueError, 'collision'):
 			self.stage()
 
 	def test_roots(self):
 		self.tmp.mkdir()
-		for root, name, other in (
-			(self.work, 'app/a', 'logic nat b'),
-			(self.base, 'logic/nat/b', 'app a'),
-		):
-			self.proof = root / f'{name}.scm'
-			self.proof.parent.mkdir(parents=True)
+		for name, other in ('model/a', 'logic nat b'), ('logic/nat/b', 'model a'):
+			self.proof = self.base / f'{name}.scm'
+			self.proof.parent.mkdir(parents=True, exist_ok=True)
 			words = name.replace('/', ' ')
 			self.proof.write_text(
 				f'(define-library ({words}) (import ({other})) (export F))\n'
 			)
-		entry, base, roots = self.stage()
-		self.assertEqual((base, roots), (self.base, [self.base, self.work]))
-		self.assertIn('(only (logic nat b) F)', entry.read_text())
-		self.assertIn('(proof-file "work/model.mm0")', entry.read_text())
-		self.proof = self.work / 'app/a.scm'
-		entry, base, roots = self.stage()
-		self.assertEqual((base, roots), (self.work, [self.work, self.base]))
-		self.assertIn('(only (app a) F)', entry.read_text())
-		(self.work / 'logic').mkdir()
-		with self.assertRaisesRegex(ValueError, 'collision'):
-			self.stage()
+			entry, base, roots = self.stage()
+			self.assertEqual((base, roots), (self.base, [self.base]))
+			self.assertIn(f'(only ({words}) F)', entry.read_text())
+			self.assertIn('(proof-file "model/model.mm0")', entry.read_text())
 
 	def test_invalid_utf8_import(self):
 		self.proof.write_text('(import (α))\n')
-		(self.work / 'α.scm').write_bytes(b'(import (app forbidden)) ; \xff\n')
+		(self.base / 'α.scm').write_bytes(b'(import (model forbidden)) ; \xff\n')
 		with self.assertRaises(subprocess.CalledProcessError):
 			self.stage()
 
 	def test_namespace_collision(self):
-		for base in (self.work, self.source):
-			(base / 'app').mkdir()
-			(base / 'app/a.scm').write_text('(define-library (app a) (export f))\n')
-		self.proof.write_text('(import (app a))\n')
+		(self.source / 'model').mkdir()
+		for base in (self.base, self.source):
+			(base / 'model/a.scm').write_text('(define-library (model a) (export f))\n')
+		self.proof.write_text('(import (model a))\n')
 		with self.assertRaisesRegex(ValueError, 'collision'):
 			self.stage()
 

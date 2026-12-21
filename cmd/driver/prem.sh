@@ -90,7 +90,7 @@ check_() {
 	local dir=$1 out=$2 opts=()
 	shift 2
 	[[ -z $cache ]] || opts+=(--cache "$cache")
-	"$lisp" -I "$libraries" -I "$tree/work" -I "$tree" -I "$dir" -I "$runtime" -I "$spec" "$dir/proof.scm" check --base "$dir" --errors line --out "$out" "$@" "${opts[@]}"
+	"$lisp" -I "$libraries" -I "$tree" -I "$dir" -I "$runtime" -I "$spec" "$dir/proof.scm" check --base "$dir" --errors line --out "$out" "$@" "${opts[@]}"
 }
 prove() { check_ "$s" "$s/proof.mmb" --prune "$roots" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }; }
 # join_trusted: trusted.mm0, the claim importing the shipped files, and full.mm0 joined of it

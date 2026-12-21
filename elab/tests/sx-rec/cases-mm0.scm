@@ -1,4 +1,4 @@
-# ya-elab -I work -I . -I elab elab/tests/sx-rec/cases-mm0.scm [--write]: the case-equation units' .mm0 against
+# ya-elab -I . -I elab elab/tests/sx-rec/cases-mm0.scm [--write]: the case-equation units' .mm0 against
 # the statements their generators make, or written
 (import (owl toplevel) (ya sys)
 	(bootstrap sx rec print)

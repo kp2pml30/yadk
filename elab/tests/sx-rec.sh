@@ -6,5 +6,5 @@ set -euo pipefail
 lisp=$(realpath "$1")
 cd "$(dirname "$0")/../.."
 
-"$lisp" -I work -I . -I elab elab/tests/sx-rec/cases-mm0.scm
+"$lisp" -I . -I elab elab/tests/sx-rec/cases-mm0.scm
 echo "sx-rec: OK"

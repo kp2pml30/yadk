@@ -4,4 +4,4 @@
 set -euo pipefail
 lisp=$(realpath "$1")
 cd "$(dirname "$0")/../.."
-"$lisp" -I work -I . -I elab/tests/sx elab/tests/sx/fe.scm
+"$lisp" -I . -I elab/tests/sx elab/tests/sx/fe.scm

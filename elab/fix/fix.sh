@@ -36,7 +36,7 @@ prepare() {
 	if [[ ${layout[0]} == */elab ]]; then tree=${layout[0]%/*}
 	elif [[ ${layout[1]} == '#false' ]] || ! tree=$(source_tree "$1"); then return 0
 	fi
-	dirs+=("$tree/work" "$tree")
+	dirs+=("$tree")
 }
 
 # entry SOURCE MODE LEFT [ROOT...]: runs entry.scm as fix/main.scm's fix-main says

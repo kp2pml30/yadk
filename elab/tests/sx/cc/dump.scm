@@ -1,6 +1,6 @@
 # For mirror.py: `(BLOCKS DATA)` of the module in MODULE, the SX values `r34-blocks M`, `r34-data M Args B K`
 # with naturals as numerals, to DUMP; to NODES `(j m t environment-size first-slot slots)` of every node as the SX
-# backend lays them out, one per line. Usage: ya-elab -I work -I . THIS MODULE DUMP NODES B K [ARG ...]
+# backend lays them out, one per line. Usage: ya-elab -I . THIS MODULE DUMP NODES B K [ARG ...]
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (bootstrap sx-compiler src top value) (bootstrap sx-compiler src fe walk)
 	(bootstrap sx-compiler src top data) (bootstrap sx-compiler src top compile) (bootstrap sx-compiler src bk layout))

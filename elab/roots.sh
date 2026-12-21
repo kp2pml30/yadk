@@ -1,16 +1,7 @@
 # Sourced by ya-prove and the gates. The file roots lists the directories of proof sources of a tree (this
-# repository or a copy of it), work/ first: a library is named by its path in the tree, one of work/ by its
-# path in work/. So -I TREE/work -I TREE finds them all. .gitattributes repeats the list
+# repository or a copy of it). A library is named by its path in the tree, so -I TREE finds them all.
+# .gitattributes repeats the list
 mapfile -t source_roots <"$(dirname -- "${BASH_SOURCE[0]}")/roots"
-
-# source_path NAME: the path in a tree of the library or other file NAME, named as libraries are
-source_path() {
-	local r
-	for r in "${source_roots[@]:1}"; do
-		[[ $1 != "$r"/* ]] || { printf '%s\n' "$1"; return; }
-	done
-	printf 'work/%s\n' "$1"
-}
 
 # source_tree PATH: the tree, with a elab/ of its own, one of whose roots PATH is in
 source_tree() {

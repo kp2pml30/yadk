@@ -1,5 +1,5 @@
 # bootstrap/sx-compiler/src/fe against the old R3.1.3 defs: each SX value, decoded, equals the old def evaluated on the decoded
-# arguments (oracle.scm). ya-elab -I work -I . -I elab/tests/sx elab/tests/sx/fe.scm prints each failure and a
+# arguments (oracle.scm). ya-elab -I . -I elab/tests/sx elab/tests/sx/fe.scm prints each failure and a
 # summary
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (bootstrap sx-compiler src yair) (bootstrap sx-compiler src fe wasm) (bootstrap sx-compiler src fe tmpl)

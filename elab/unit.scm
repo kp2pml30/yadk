@@ -56,7 +56,7 @@ notation sb (a: nat) {x: set} (p: wff x): wff = ($[$: 41) a ($/$: 0) x ($]$: 0) 
 		# paths
 		(list "normalize" (normalize-path "a/./b/../c//d") "a/c/d")
 		(list "normalize up" (normalize-path "../x/../../y") "../../y")
-		(list "resolve" (resolve-import "work/a/b.mm0" "../c/d.mm0") "work/c/d.mm0")
+		(list "resolve" (resolve-import "model/a/b.mm0" "../c/d.mm0") "model/c/d.mm0")
 		# math
 		(list "infixr" (formula "p -> q -> r") '(wi p (wi q r)))
 		(list "infixl" (formula "p /\\ q /\\ r") '(wa (wa p q) r))
