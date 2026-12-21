@@ -1,2 +1,0 @@
-import "decode.mm0";
-theorem x_movImmWord (M P I: class): $ x_movPrefix M P I -> (pNat (x_imm M P) /\ paLT (x_imm M P) word_mod64) $;
