@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 bk exec) F) R3.1.3/bk/exec:)
 		(prefix (only (R3.1.3 bk stepK) F) R3.1.3/bk/stepK:)
 		(prefix (only (R3.1.3 bk stepOp) F) R3.1.3/bk/stepOp:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-nat bkM-suc)
+		(only (model amd64 mem sem) bkM-lt bkM-nat bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sExps sH))
 	(export F env-slot)
 	(begin

@@ -3,13 +3,13 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R2.3.2-hello source fixtureTraces) F) R2.3.2-hello/source/fixtureTraces:)
-		(prefix (only (R2.4.1 host contract) F) R2.4.1/host/contract:)
+		(prefix (only (model linux host contract) F) model/linux/host/contract:)
 		(prefix (only (logic bytes length) F) logic/bytes/length:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.2-hello/source/output"))
 		(import-unit F R2.3.2-hello/source/fixtureTraces:F)
-		(import-unit F R2.4.1/host/contract:F)
+		(import-unit F model/linux/host/contract:F)
 		(import-unit F logic/bytes/length:F)
 		(theorem F out_eventEq ((e j set) (A R D class))
 			#"e =s j -> (sys_writeEvent c1 A R D e <-> sys_writeEvent c1 A R D j)"

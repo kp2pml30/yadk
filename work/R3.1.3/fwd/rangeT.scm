@@ -4,9 +4,9 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fwd rangeW) F) R3.1.3/fwd/rangeW:)
-		(only (R3.1.3 stage R2.3.2b yair sumDen) nth)
+		(only (model yair sumDen) nth)
 		(only (R3.1.3 stage R3.1.2 fe runKit) fer-h)
-		(only (R3.1.3 stage R2.3.2b yair irSem) sem-app)
+		(only (model yair irSem) sem-app)
 		(only (R3.1.3 fwd rangeW) rg-by rgApp))
 	(export F rgtRegs rgtRegs%m rgtB rgtTab rgtAddr rgtOne rgtZero rgtBt rgtBf rgtDec rgtCode rgtWin rgtWinZ rgtWinC rgtBin rgtBin%m)
 	(begin

@@ -5,8 +5,8 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fg xreA) F) R3.1.3/stage/R3.1.2/fg/xreA:)
 		(rename (only (R3.1.2 fg rules) xre-cc xre-cw) (xre-cc ws-cc) (xre-cw ws-cw))
-		(only (R3.1.1 stage R2.2-zf.1b validation example) ws-xlt ws-xname ws-xnk ws-xseq)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app))
+		(only (model wasm validation example) ws-xlt ws-xname ws-xnk ws-xseq)
+		(only (model yair irTyping) irt-app))
 	(export F fgx-gG fgx-gN fgx-capk fgx-rowk fgx-cases)
 	(begin
 		(define F (unit "R3.1.3/stage/R3.1.2/fg/xreB"))

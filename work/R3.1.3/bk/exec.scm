@@ -7,7 +7,7 @@
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk table) F) R3.1.3/stagebe/R3.2.3/bk/table:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk encM) F) R3.1.3/stagebe/R3.2.3/bk/encM:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk exec) F) R3.1.3/stagebe/R3.2.3/bk/exec:)
-		(only (R3.2.3 a64 sem) bkM-add bkM-exp bkM-lt bkM-nat bkM-ne bkM-pj)
+		(only (model amd64 mem sem) bkM-add bkM-exp bkM-lt bkM-nat bkM-ne bkM-pj)
 		(only (R3.1.3 stagebe R3.2.3 x xsLib) xs-range)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkS_nApp)
 		(only (R3.1.3 stagebe R3.2.3 bk exec) bkx-at bkx-v bkx-nop bkx-ns))

@@ -1,6 +1,6 @@
 import "event.mm0";
 import "../sysmem/physical.mm0";
-import "../host/contract.mm0";
+import "../../../model/linux/host/contract.mm0";
 import "../../../logic/bytes/sets.mm0";
 def sys_write1 (s h a n s2:set) (B R D:class) (e:set): wff =
   $ sys_request s h a n B /\ sys_response B n R D /\ s2 =s s /\ sys_writeEvent c1 B R D e $;

@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R3.2.3 bk ltCompare) F) R3.2.3/bk/ltCompare:)
-		(only (R3.2.3 a64 sem) bkM-lt))
+		(only (model amd64 mem sem) bkM-lt))
 	(export F)
 	(begin
 		(define F (unit "R3.2.3/bk/ltWord"))

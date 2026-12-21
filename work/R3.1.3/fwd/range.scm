@@ -12,7 +12,7 @@
 		(prefix (only (R3.1.3 top dataD) F) R3.1.3/top/dataD:)
 		(prefix (only (R3.1.3 top heap) F) R3.1.3/top/heap:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 x xiLib) F) R3.1.3/stagebe/R3.2.3/x/xiLib:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cw)
+		(only (model wasm core cong) ws-cw)
 		(only (R3.1.3 stagebe R3.2.3 x xiLib) xiNat xiSuc)
 		(only (R3.1.3 fwd rangeS) rgEexs)
 		(only (R3.1.3 fwd rangeW) rgApp))

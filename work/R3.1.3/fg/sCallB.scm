@@ -4,10 +4,10 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fg sCallA) F) R3.1.3/fg/sCallA:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cw)
+		(only (model wasm core cong) ws-cw)
 		(only (R3.1.2 fg rules) call-cc call-cw)
 		(only (R3.1.3 fg sCallA) fgk-cc-chain fgk-chain fgk-intro)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj irt-up))
+		(only (model yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj irt-up))
 	(export F fgk-pairs fgk-cw-chain call-cc-chain)
 	(begin
 		(define F (unit "R3.1.3/fg/sCallB"))

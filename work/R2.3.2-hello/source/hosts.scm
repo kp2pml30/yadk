@@ -4,12 +4,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R2.3.2-hello source imageLiterals) F) R2.3.2-hello/source/imageLiterals:)
-		(prefix (only (R2.4.1 host contract) F) R2.4.1/host/contract:))
+		(prefix (only (model linux host contract) F) model/linux/host/contract:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.2-hello/source/hosts"))
 		(import-unit F R2.3.2-hello/source/imageLiterals:F)
-		(import-unit F R2.4.1/host/contract:F)
+		(import-unit F model/linux/host/contract:F)
 		(theorem F out_lt5_12 () #"paLT img_5 img_12"
 			'(gLt imgLit_nat6
 				(Teqtr (Taddeq1 (Teqtr (Tsucb1 imgLit_nat2) (Tb0eq (Tsucb0 imgLit_nat1))))

@@ -1,5 +1,5 @@
 import "fixtureTraces.mm0";
-import "../../R2.4.1/host/contract.mm0";
+import "../../../model/linux/host/contract.mm0";
 import "../../../logic/bytes/length.mm0";
 
 --| Decode the same ordered trace twice, without assuming an event's output is its request

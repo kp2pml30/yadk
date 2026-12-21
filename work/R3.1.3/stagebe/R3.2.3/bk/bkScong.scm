@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk inv) F) R3.1.3/stagebe/R3.2.3/bk/inv:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk sNode) F) R3.1.3/stagebe/R3.2.3/bk/sNode:)
-		(only (R3.2.2 stage R2.3.2b yair irSem) sem-find sem-hasl sem-lemma sem-tab sem-unfold sem-with))
+		(only (model yair irSem) sem-find sem-hasl sem-lemma sem-tab sem-unfold sem-with))
 	(export F bkSc-has bkSc-tab bkSc-lemma bkSc-steps bkSc-directl bkSc-direct? bkSc-w bkSc-c bkSc-cong)
 	(begin
 		(define F (unit "R3.1.3/stagebe/R3.2.3/bk/bkScong"))

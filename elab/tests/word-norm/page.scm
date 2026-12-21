@@ -1,6 +1,6 @@
 (import (core file) (core main) (core word-norm)
 	(prefix (only (R3.1.3 fwd path) F) path:)
-	(only (R3.2.3 a64 sem) bkM-nat bkM-add bkM-mul bkM-lt))
+	(only (model amd64 mem sem) bkM-nat bkM-add bkM-mul bkM-lt))
 
 (define F (proof-file "page.mm0"))
 # The fwd path unit brings in backend/sys, staged flow, and bk/exec (p4cX_puD).

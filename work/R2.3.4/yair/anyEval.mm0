@@ -1,7 +1,7 @@
 import "anyDen.mm0";
 import "anyValid.mm0";
 import "wordCmp.mm0";
-import "frame.mm0";
+import "../../../model/yair/frame.mm0";
 --| Cells 0 and 1 of table `th` are present in world `st` and hold `any` values of the program
 def any_ready (V: class) (th a0 a1 a2 st .z .n .u .w: set): wff =
   $ E. z (wNum V c64 cz z /\ E. u (table_cell st th z u /\ ir_anyVal (any_prog th a0 a1 a2) u)) /\

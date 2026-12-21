@@ -5,8 +5,8 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fg defs) F) R3.1.3/fg/defs:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg lay) F) R3.1.3/stage/R3.1.2/fg/lay:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc ws-cw)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-iands irt-iexs irt-pj))
+		(only (model wasm core cong) ws-cc ws-cw)
+		(only (model yair irTyping) irt-iands irt-iexs irt-pj))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fg/rebuild"))

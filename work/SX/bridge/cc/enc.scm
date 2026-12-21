@@ -7,7 +7,7 @@
 		(only (SX bridge nat lsum) k-lst-all)
 		(only (SX bridge nat arith) pr-E)
 		(only (SX bridge nat irl) KI)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numNe ir_numSet)
+		(only (model yair irData) ir_numNe ir_numSet)
 		(prefix (only (SX bridge cc dv) F) SX/bridge/cc/dv:)
 		(prefix (only (SX bridge cc body) F) SX/bridge/cc/body:)
 		(prefix (only (SX bridge cc lapp) F) SX/bridge/cc/lapp:)

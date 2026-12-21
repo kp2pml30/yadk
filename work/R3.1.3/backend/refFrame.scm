@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 backend refMem) F) R3.1.3/backend/refMem:)
 		(only (R3.1.3 fe mem) fem-app)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-nat))
+		(only (model amd64 mem sem) bkM-lt bkM-nat))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/backend/refFrame"))

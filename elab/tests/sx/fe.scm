@@ -5,16 +5,16 @@
 (import (owl toplevel) (ya sys) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl)
 	(SX cc fe front) (SX cc fe walk) (SX cc top data) (oracle))
 
-(define zf1b "work/R3.1.1/stage/R2.2-zf.1b/")
+(define wasm "model/wasm/")
 
 # the R3.1.3 closure the frontend reads; the last 5 hold the octet example, its defs copied from branch
 # byte-example `affa97f`
 (define sources
 	(append
-		(map (λ (f) (string-append zf1b f ".scm")) '("core/syntax" "control/ctrl" "run/host" "validation/validation" "data/data"))
-		'("work/R2.3.3/yair/word.scm" "work/R3.1.3/yair/irDefs.scm" "work/R3.1.3/fe/defs.scm" "work/R3.1.3/fe/mem.scm"
+		(map (λ (f) (string-append wasm f ".scm")) '("core/syntax" "control/ctrl" "run/host" "validation/validation" "data/data"))
+		'("model/yair/word.scm" "model/yair/irDefs.scm" "work/R3.1.3/fe/defs.scm" "work/R3.1.3/fe/mem.scm"
 			"work/R3.1.3/top/defs.scm" "work/R3.1.3/fg/defs.scm" "work/R3.1.3/top/dataDefs.scm")
-		(map (λ (f) (string-append zf1b f ".scm")) '("tests/numbers" "tests/tests" "example/program"))
+		(map (λ (f) (string-append wasm f ".scm")) '("test/numbers" "test/tests" "example/program"))
 		'("work/R3.1.3/fg/xmemDefs.scm" "elab/tests/sx/data/ex-defs.scm")))
 
 (define (n x) (number->nat x))

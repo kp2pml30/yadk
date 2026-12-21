@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 fg sCallE) F) R3.1.3/fg/sCallE:)
 		(rename (only (R3.1.2 fg rules) call-cw) (call-cw ws-cw))
 		(only (R3.1.3 stage R3.1.2 fg run2a) append)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-pj irt-up))
+		(only (model yair irTyping) irt-app irt-expn irt-pj irt-up))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fg/sCallF"))

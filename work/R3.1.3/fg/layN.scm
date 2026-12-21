@@ -5,9 +5,9 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fg defs) F) R3.1.3/fg/defs:)
 		(only (logic zf logic) foldl)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-chain ws-cw)
-		(only (R3.1.1 stage R2.2-zf.1b validation validation) ws-proj)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numNe))
+		(only (model wasm core cong) ws-chain ws-cw)
+		(only (model wasm validation validation) ws-proj)
+		(only (model yair irData) ir_numNe))
 	(export F fgl-n-exps fgl-n-p fgl-n-ne fgl-n-at)
 	(begin
 		(define F (unit "R3.1.3/fg/layN"))

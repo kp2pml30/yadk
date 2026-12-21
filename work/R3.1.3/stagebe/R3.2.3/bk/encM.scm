@@ -4,14 +4,14 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk inv) F) R3.1.3/stagebe/R3.2.3/bk/inv:)
-		(prefix (only (R3.2.3 a64 sem) F) R3.2.3/a64/sem:)
+		(prefix (only (model amd64 mem sem) F) model/amd64/mem/sem:)
 		(only (logic zf logic) foldl)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-mul bkM-nat))
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-mul bkM-nat))
 	(export F bkMp bkMe-4 bkMe-e2 bkMe-e3 bkMe-e4 bkMe-movI bkMe-abs bkMe-w bkMe-fin bkMe-bel bkMe-is bkMe-at bkMe-pad bkMe-th)
 	(begin
 		(define F (unit "R3.1.3/stagebe/R3.2.3/bk/encM"))
 		(import-unit F R3.1.3/stagebe/R3.2.3/bk/inv:F)
-		(import-unit F R3.2.3/a64/sem:F)
+		(import-unit F model/amd64/mem/sem:F)
 		# Octets of slot encodings (after R3.2.2 `bk/enc.mm1`)
 		(theorem F bkMe_nopNat () #"pNat bk_nopB"
 			(bkM-nat 144))

@@ -3,7 +3,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 top coverD) F) R3.1.3/top/coverD:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cw))
+		(only (model wasm core cong) ws-cw))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/coverF"))

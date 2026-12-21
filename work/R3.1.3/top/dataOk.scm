@@ -5,8 +5,8 @@
 		(prefix (only (R3.1.3 top dataD) F) R3.1.3/top/dataD:)
 		(prefix (only (R3.1.3 top dataA) F) R3.1.3/top/dataA:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk bkScong) bkSc-tab) bkScong:)
-		(only (R3.1.1 stage R2.3.2b yair sumDen) nth)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-suc)
+		(only (model yair sumDen) nth)
+		(only (model amd64 mem sem) bkM-lt bkM-suc)
 		(only (R3.1.3 top step) r34t-cong))
 	(export F r34o-num r34o-range r34o-ev r34o-isn r34o-ne r34o-row r34o-all)
 	(begin

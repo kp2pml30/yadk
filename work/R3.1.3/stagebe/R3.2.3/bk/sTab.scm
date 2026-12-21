@@ -4,13 +4,13 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk sSrc) F) R3.1.3/stagebe/R3.2.3/bk/sSrc:)
-		(prefix (only (R2.3.3 yair tableRules) F) R2.3.3/yair/tableRules:)
+		(prefix (only (model yair tableRules) F) model/yair/tableRules:)
 		(only (R3.1.3 stagebe R3.2.3 bk sSrc) bkd-mp2 bkd-mp3 bkd-pth bks-an bks-ar))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/stagebe/R3.2.3/bk/sTab"))
 		(import-unit F R3.1.3/stagebe/R3.2.3/bk/sSrc:F)
-		(import-unit F R2.3.3/yair/tableRules:F)
+		(import-unit F model/yair/tableRules:F)
 		(theorem F bkS_wAtFun ((g h v u set)) #"state_at g h v -> state_at g h u -> u =s v"
 			(with-dummies (aux1)
 				'(exp @ Lmpd (Lsyl anl anr) @ Lsyl (!! get y @ bi1d @ imeqd byteValueCong eqeq1)

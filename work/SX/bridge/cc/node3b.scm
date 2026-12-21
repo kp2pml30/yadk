@@ -5,7 +5,7 @@
 		(core file)
 		(core mm1)
 		(only (SX enc gen) sx-sym-ne)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numSet)
+		(only (model yair irData) ir_numSet)
 		(prefix (only (SX bridge cc spine) F) SX/bridge/cc/spine:)
 		(prefix (only (SX bridge nat lsum) F) SX/bridge/nat/lsum:))
 	(export F)

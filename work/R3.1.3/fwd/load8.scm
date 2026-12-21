@@ -4,8 +4,8 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fwd heap8) F) heap8:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-nat bkM-suc)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numSet)
+		(only (model amd64 mem sem) bkM-lt bkM-nat bkM-suc)
+		(only (model yair irData) ir_numSet)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sUp))
 	(export F)
 	(begin

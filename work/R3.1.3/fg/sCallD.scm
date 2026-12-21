@@ -4,9 +4,9 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fg sCallC) F) R3.1.3/fg/sCallC:)
-		(rename (only (R3.1.1 stage R2.2-zf.1b core cong) ws-cw) (ws-cw unfold-cw))
+		(rename (only (model wasm core cong) ws-cw) (ws-cw unfold-cw))
 		(rename (only (R3.1.2 fg rules) call-cw) (call-cw ws-cw))
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-pj))
+		(only (model yair irTyping) irt-app irt-pj))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fg/sCallD"))

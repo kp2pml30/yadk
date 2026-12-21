@@ -1,5 +1,5 @@
-import "../stage/R2.2-zf.1b/zf1b.mm0";
-import "../yair/verified.mm0";
+import "../../../model/wasm/all.mm0";
+import "../../../model/yair/all.mm0";
 --| De Bruijn indices beyond `ir_n13`
 def fe_i14: class = $ ir_s ir_n13 $;
 def fe_i15: class = $ ir_s fe_i14 $;

@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fg defs) F) R3.1.3/fg/defs:)
-		(only (R3.1.3 stage R2.3.2b yair sumDen) nth))
+		(only (model yair sumDen) nth))
 	(export F fga-zeros fga-lit fga-pw fga-bin)
 	(begin
 		(define F (unit "R3.1.3/stage/R3.1.2/fg/arith"))

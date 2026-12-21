@@ -8,7 +8,7 @@
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk table) bkLc-tab) table:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 x xiLib) xic-tab) xiLib:)
 		(only (logic zf logic) foldl)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-nat)
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-nat)
 		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-cong)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sCat sEexs sElim sExps sH sIexs sUp)
 		(only (R3.1.3 stagebe R3.2.3 bk exec) bkx-at bkx-code)

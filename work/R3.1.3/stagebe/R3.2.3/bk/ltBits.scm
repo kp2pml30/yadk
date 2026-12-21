@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk ltPred) F) R3.1.3/stagebe/R3.2.3/bk/ltPred:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 x xsLib) F) R3.1.3/stagebe/R3.2.3/x/xsLib:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-ne)
+		(only (model amd64 mem sem) bkM-lt bkM-ne)
 		(only (R3.1.3 stagebe R3.2.3 x xsLib) xs-pw))
 	(export F)
 	(begin

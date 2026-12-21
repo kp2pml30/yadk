@@ -1,5 +1,5 @@
 (define-library (R3.1.2 fg rules)
-	(import (owl toplevel) (only (R3.1.1 stage R2.2-zf.1b core cong) ws-cong ws-cong-add ws-cong-table))
+	(import (owl toplevel) (only (model wasm core cong) ws-cong ws-cong-add ws-cong-table))
 	(export pair-cc call-cc call-cw next-cw top-cc top-cw prog-cc prog-cw reach-cw xre-cc xre-cw)
 	(begin
 		(define pair-tab (put ws-cong-table 'ir_pair '(ir_pairEq (0 1))))

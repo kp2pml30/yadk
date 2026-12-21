@@ -1,5 +1,5 @@
 import "../fe/memWorld.mm0";
-import "../stage/R2.2-zf.1b/tests/control.mm0";
+import "../../../model/wasm/test/control.mm0";
 def fgxm_one: class = $ ms mz $;
 def fgxm_two: class = $ ms fgxm_one $;
 def fgxm_five: class = $ ms ws_n4 $;

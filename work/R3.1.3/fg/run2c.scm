@@ -5,8 +5,8 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fg run2b) F) R3.1.3/stage/R3.1.2/fg/run2b:)
 		(rename (only (R3.1.2 fg rules) pair-cc) (pair-cc ws-cc))
-		(only (R3.1.1 stage R2.2-zf.1b run step) ws-nat ws-ne)
-		(only (R3.1.3 stage R2.3.2b yair sumDen) nth))
+		(only (model wasm run step) ws-nat ws-ne)
+		(only (model yair sumDen) nth))
 	(export F fgr-conds fgr-ne fgr-neg1 fgr-neg fgr-pos fgr-skip fgr-chain fgr-op fgr-rest fgr-imm fgr-two fgr-sBr)
 	(begin
 		(define F (unit "R3.1.3/fg/run2c"))

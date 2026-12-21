@@ -3,14 +3,14 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R2.3.2-hello stage R2.4.1 sys event) F) R2.3.2-hello/stage/R2.4.1/sys/event:)
-		(prefix (only (R2.4.1 host host) F) R2.4.1/host/host:)
+		(prefix (only (model linux host host) F) model/linux/host/host:)
 		(prefix (only (logic bytes sets) F) logic/bytes/sets:)
 		(prefix (only (logic bytes slice) F) logic/bytes/slice:))
 	(export F)
 	(begin
 		(define F (unit "R3.2.1/stage/R2.1.1/event"))
 		(import-unit F R2.3.2-hello/stage/R2.4.1/sys/event:F)
-		(import-unit F R2.4.1/host/host:F)
+		(import-unit F model/linux/host/host:F)
 		(import-unit F logic/bytes/sets:F)
 		(import-unit F logic/bytes/slice:F)
 		(theorem F x_respNat ((B N Z D class)) #"sys_response B N Z D -> pNat Z"

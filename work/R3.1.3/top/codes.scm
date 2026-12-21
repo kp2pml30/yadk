@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top count) F) R3.1.3/top/count:)
 		(prefix (only (R3.1.3 fg xmem2) F) R3.1.3/fg/xmem2:)
-		(only (R3.2.3 a64 sem) bkM-add bkM-nat)
+		(only (model amd64 mem sem) bkM-add bkM-nat)
 		(only (R3.1.3 fe xcompile) fex-inj fex-or fex-negX))
 	(export F)
 	(begin

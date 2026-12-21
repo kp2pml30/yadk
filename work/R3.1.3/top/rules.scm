@@ -3,7 +3,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 top judge) F) R3.1.3/top/judge:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-nat)
+		(only (model amd64 mem sem) bkM-lt bkM-nat)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE))
 	(export F)
 	(begin

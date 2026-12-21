@@ -2,11 +2,11 @@
 (define-library (R2.3.2 yair core)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R2.3.2 yair base) F) R2.3.2/yair/base:))
+		(prefix (only (model yair base) F) model/yair/base:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.2/yair/core"))
-		(import-unit F R2.3.2/yair/base:F)
+		(import-unit F model/yair/base:F)
 		# `Pc` holds pairs `<c, o>`: the block at configuration `c` may end in outcome `o`
 		(def F yRun ((Pc class) (c o set) (dummy t set)) wff #"E. t (zOp c o t /\ t ec. Pc)")
 		(def F yStep ((Pc class) (c d set) (dummy o set)) wff #"E. o (yRun Pc c o /\ yJc o d)")

@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numSet ir_numNe)
+		(only (model yair irData) ir_numSet ir_numNe)
 		(prefix (only (R3.1.3 stagebe R3.2.3 x xiLib) F) R3.1.3/stagebe/R3.2.3/x/xiLib:))
 	(export F)
 	(begin

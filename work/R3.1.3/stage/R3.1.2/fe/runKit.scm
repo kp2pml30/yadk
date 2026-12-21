@@ -4,9 +4,9 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fe kit) F) R3.1.3/stage/R3.1.2/fe/kit:)
-		(only (R3.1.1 stage R2.2-zf.1b example states) ws-natp)
-		(only (R3.1.3 stage R2.3.2b yair sumDen) codePf mp2 mp3 nS nth pS pth)
-		(only (R3.1.3 stage R2.3.2b yair irSem) sem-app sem-unfold)
+		(only (model wasm example states) ws-natp)
+		(only (model yair sumDen) codePf mp2 mp3 nS nth pS pth)
+		(only (model yair irSem) sem-app sem-unfold)
 		(only (R3.1.1 fe walk) fer-h fer-exps fer-lift fer-mkpool fer-by))
 	(export F fer-rr fer-P fer-g fer-feq fer-qeq fer-q2 fer-ltIff fer-ltG fer-exitEq fer-wExit fer-h fer-exps fer-lift fer-mkpool fer-by)
 	(begin

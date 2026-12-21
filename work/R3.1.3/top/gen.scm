@@ -6,7 +6,7 @@
 		(mm0 env)
 		(only (R3.1.3 top auto) unfold)
 		(only (R3.1.3 bk auto) form? facts fact)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-nat bkM-suc)
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-nat bkM-suc)
 		(prefix (only (R3.1.3 top ends) F) R3.1.3/top/ends:))
 	(export F)
 	(begin

@@ -5,7 +5,7 @@
 		(prefix (only (R3.1.3 bk bkLcong) F) R3.1.3/bk/bkLcong:)
 		(prefix (only (R3.1.3 bk sNode) F) R3.1.3/bk/sNode:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk bkScong) F) R3.1.3/stagebe/R3.2.3/bk/bkScong:)
-		(only (R3.2.2 stage R2.3.2b yair irSem) sem-lemma sem-tab sem-with)
+		(only (model yair irSem) sem-lemma sem-tab sem-with)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk bkScong) bkSc-tab) old:)
 		(only (R3.1.3 stagebe R3.2.3 bk bkScong) bkSc-lemma bkSc-cong))
 	(export F bkSc-tab)

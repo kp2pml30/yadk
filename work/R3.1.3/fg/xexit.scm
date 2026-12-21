@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 fg xworld) F) R3.1.3/fg/xworld:)
 		(prefix (only (R3.1.3 fg xmemTy) F) R3.1.3/fg/xmemTy:)
 		(prefix (only (R3.1.3 fg term) F) R3.1.3/fg/term:)
-		(only (R3.1.1 stage R2.2-zf.1b validation example) ws-xlt ws-xnk)
+		(only (model wasm validation example) ws-xlt ws-xnk)
 		(only (R3.1.3 fg xmemDefs) fgxm-add)
 		(only (R3.1.3 stage R3.1.2 fe xsim) fes-dblR))
 	(export F)

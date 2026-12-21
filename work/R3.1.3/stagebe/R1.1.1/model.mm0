@@ -1,3 +1,0 @@
-import "../../stage/R1.1.1/laws/laws.mm0";
-import "../../../../logic/word/power-law.mm0";
-import "../../stage/R1.1.1/encoding/empty.mm0";

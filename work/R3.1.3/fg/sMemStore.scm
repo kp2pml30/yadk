@@ -7,9 +7,9 @@
 		(prefix (only (R3.1.3 fg rebuild) F) R3.1.3/fg/rebuild:)
 		(prefix (only (R3.1.3 fg run2c) F) R3.1.3/fg/run2c:)
 		(prefix (only (R3.1.3 fe memRun) F) R3.1.3/fe/memRun:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc ws-cw)
+		(only (model wasm core cong) ws-cc ws-cw)
 		(only (R3.1.3 fe mem) fem-app fem-go fem-up)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-pj))
+		(only (model yair irTyping) irt-pj))
 	(export F fgms-len fgms-inc fgms-pop fgm-storePf fgm-storePf%m)
 	(begin
 		(define F (unit "R3.1.3/fg/sMemStore"))

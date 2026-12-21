@@ -5,8 +5,8 @@
 		(prefix (only (R3.1.3 fwd witness) F) R3.1.3/fwd/witness:)
 		(prefix (only (R3.1.3 ex run) F) R3.1.3/ex/run:)
 		(prefix (only (R3.1.3 ex codes) F) R3.1.3/ex/codes:)
-		(only (R3.1.1 stage R2.2-zf.1b validation example) ws-xlt ws-xnk)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-suc)
+		(only (model wasm validation example) ws-xlt ws-xnk)
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 x xsLib) xs-pw))
 	(export F)
 	(begin

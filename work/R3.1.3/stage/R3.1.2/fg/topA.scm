@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fg sCall) F) R3.1.3/stage/R3.1.2/fg/sCall:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg sCtl) F) R3.1.3/stage/R3.1.2/fg/sCtl:)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-pj)
+		(only (model yair irTyping) irt-app irt-pj)
 		(only (R3.1.3 stage R3.1.2 fg run2a) append))
 	(export F fgo-anl fgo-hyp fgo-rel fgo-code fgo-tag fgo-steps fgo-case fgo-rev fgo-disj fgo-root fgo-actEnd)
 	(begin

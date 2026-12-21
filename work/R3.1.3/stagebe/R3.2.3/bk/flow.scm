@@ -8,7 +8,7 @@
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk exec) F) R3.1.3/stagebe/R3.2.3/bk/exec:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk sAx) F) R3.1.3/stagebe/R3.2.3/bk/sAx:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk bkScong) F) R3.1.3/stagebe/R3.2.3/bk/bkScong:)
-		(only (R3.2.3 a64 sem) bkM-nat bkM-suc)
+		(only (model amd64 mem sem) bkM-nat bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 bk bkScong) bkSc-tab bkSc-cong)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sEexs sElim sExps sH sIexs sQ sUp))
 	(export F sPushPart sNumSets sNumNe sKinds sNeq sOkSel sOr sImmWord sElimC sImmPtr sBin sBr sBr%m sOrL sTB sJ sR)

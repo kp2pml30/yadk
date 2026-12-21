@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fg sCallH) F) R3.1.3/stage/R3.1.2/fg/sCallH:)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-pj)
+		(only (model yair irTyping) irt-app irt-pj)
 		(only (R3.1.3 stage R3.1.2 fg run2a) append))
 	(export F)
 	(begin

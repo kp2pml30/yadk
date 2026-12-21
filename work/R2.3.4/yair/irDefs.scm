@@ -2,16 +2,16 @@
 (define-library (R2.3.4 yair irDefs)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R2.3.3 yair store) F) R2.3.3/yair/store:)
-		(prefix (only (R2.3.3 yair table) F) R2.3.3/yair/table:)
-		(prefix (only (R2.3.3 yair progress) F) R2.3.3/yair/progress:)
+		(prefix (only (model yair store) F) model/yair/store:)
+		(prefix (only (model yair table) F) model/yair/table:)
+		(prefix (only (model yair progress) F) model/yair/progress:)
 		(prefix (only (logic nat numeral bridge) F) logic/nat/numeral/bridge:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.4/yair/irDefs"))
-		(import-unit F R2.3.3/yair/store:F)
-		(import-unit F R2.3.3/yair/table:F)
-		(import-unit F R2.3.3/yair/progress:F)
+		(import-unit F model/yair/store:F)
+		(import-unit F model/yair/table:F)
+		(import-unit F model/yair/progress:F)
 		(import-unit F logic/nat/numeral/bridge:F)
 		# Program terms as data. `ir_pair` is the Kuratowski pair as a class term; for set components it is `zOp`
 		(def F ir_pair ((A B class) (dummy x y set)) class

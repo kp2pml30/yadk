@@ -5,8 +5,8 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fg xreB) F) R3.1.3/stage/R3.1.2/fg/xreB:)
 		(rename (only (R3.1.2 fg rules) xre-cw) (xre-cw ws-cw))
-		(only (R3.1.1 stage R2.2-zf.1b validation example) ws-xlt)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-pj)
+		(only (model wasm validation example) ws-xlt)
+		(only (model yair irTyping) irt-app irt-expn irt-pj)
 		(only (R3.1.3 stage R3.1.2 fe xsim) fes-dblR))
 	(export F)
 	(begin

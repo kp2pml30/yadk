@@ -5,9 +5,9 @@
 		(prefix (only (R3.1.3 top dataT) F) R3.1.3/top/dataT:)
 		(prefix (only (R3.1.3 top main) F) R3.1.3/top/main:)
 		(only (logic zf logic) foldl)
-		(only (R3.1.1 stage R2.3.2b yair sumDen) nth)
+		(only (model yair sumDen) nth)
 		(only (R3.1.3 fe valid) fev-solve)
-		(only (R3.2.2 stage R2.3.2b yair sumValid) sv-deref))
+		(only (model yair sumValid) sv-deref))
 	(export F r34d-solve r34d-auto r34d-pool r34d-by r34d-num r34d-nat r34d-range r34d-nthPf r34d-rowPf)
 	(begin
 		(define F (unit "R3.1.3/top/dataD"))

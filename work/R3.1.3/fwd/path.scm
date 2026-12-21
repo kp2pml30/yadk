@@ -8,7 +8,7 @@
 		(prefix (only (R3.1.3 bk exec) F) R3.1.3/bk/exec:)
 		(prefix (only (R3.1.3 top auto) F) R3.1.3/top/auto:)
 		(only (logic zf logic) foldl)
-		(only (R3.2.3 a64 sem) bkM-exp bkM-pj))
+		(only (model amd64 mem sem) bkM-exp bkM-pj))
 	(export F af-intro af-elim af-use af-and af-p af-left)
 	(begin
 		(define F (unit "R3.1.3/fwd/path"))

@@ -4,8 +4,8 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fg xmem) F) R3.1.3/fg/xmem:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-unfold)
-		(only (R3.1.1 stage R2.2-zf.1b validation example) ws-xun)
+		(only (model wasm core cong) ws-unfold)
+		(only (model wasm validation example) ws-xun)
 		(only (R3.1.3 fg xmemDefs) fgxm-add fgxm-cost fgxm-seq fgxm-set))
 	(export F fg2-set fg2-seq)
 	(begin

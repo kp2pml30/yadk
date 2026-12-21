@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk flow) F) R3.1.3/stagebe/R3.2.3/bk/flow:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk exec) F) R3.1.3/stagebe/R3.2.3/bk/exec:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk stepK) F) R3.1.3/stagebe/R3.2.3/bk/stepK:)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-nat bkM-ne)
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-nat bkM-ne)
 		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-c bkLc-cong)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk stepK) bkLc-tab) stepK:)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sElim)

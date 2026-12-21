@@ -4,10 +4,10 @@
 		(core mm1)
 		(prefix (only (R3.1.3 ex ty) F) R3.1.3/ex/ty:)
 		(only (R3.1.3 ex defs) ex-set)
-		(only (R3.1.1 stage R2.2-zf.1b validation example) ws-xlt)
+		(only (model wasm validation example) ws-xlt)
 		(only (R3.1.3 fg xmem) fgxm-entry)
 		(only (R3.1.3 fg xmemDefs) fgxm-add)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-suc))
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-suc))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/ex/run"))

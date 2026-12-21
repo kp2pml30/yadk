@@ -129,7 +129,7 @@ start with #code{elab/}
 			#code{Tb0}. No global table: every unit computes the same #code{sym_S}. #code{sym_S_ne_T} separates the heads of
 			1 type
 		#item
-			#strong{SX4.5} Node: #code{sx_node S A = ws_pr S A} on the tagged pairs of #code{R2.2-zf.1b/core/pair};
+			#strong{SX4.5} Node: #code{sx_node S A = ws_pr S A} on the tagged pairs of #code{model/wasm/core/pair};
 			argument list #code{mz} or #code{ws_pr X L}. Constructor of arity #code{k}, at most 8:
 			#code{sx_S (X1 .. Xk) = sx_node sym_S (ws_pr X1 (.. (ws_pr Xk mz)))}, a constant #code{sx_S = sx_node sym_S mz}.
 			Access: #code{sx_head}, #code{sx_args}, #code{sx_arg1} to #code{sx_arg8} (#code{enc/node.mm0})

@@ -7,7 +7,7 @@
 		(only (R3.1.3 fg sCtlA) fgc-HC fgc-cat fgc-in8 fgc-root fgc-wrap)
 		(only (R3.1.3 fg sCtlB) fgc-ne)
 		(only (R3.1.3 fg sCtlC) fgc-bl)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-pj))
+		(only (model yair irTyping) irt-app irt-expn irt-pj))
 	(export F fgc-retCase)
 	(begin
 		(define F (unit "R3.1.3/fg/sCtlD"))

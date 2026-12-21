@@ -4,9 +4,9 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fg sCtlB) F) R3.1.3/fg/sCtlB:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cw)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numNe)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-pj))
+		(only (model wasm core cong) ws-cw)
+		(only (model yair irData) ir_numNe)
+		(only (model yair irTyping) irt-app irt-expn irt-pj))
 	(export F fgt-pc fgt-ss fgt-sss)
 	(begin
 		(define F (unit "R3.1.3/stage/R3.1.2/fg/termRk"))

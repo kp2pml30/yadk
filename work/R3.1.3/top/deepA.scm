@@ -3,7 +3,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fg ty) F) R3.1.3/stage/R3.1.2/fg/ty:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cw))
+		(only (model wasm core cong) ws-cw))
 	(export F r34d-g1 r34d-up r34d-pd r34d-row r34d-b1 r34d-ih r34d-b2 r34d-h1 r34d-h2 r34d-hd r34d-he r34d-hm r34d-mono r34d-f1 r34d-f2)
 	(begin
 		(define F (unit "R3.1.3/top/deepA"))

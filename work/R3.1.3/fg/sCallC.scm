@@ -7,7 +7,7 @@
 		(rename (only (R3.1.2 fg rules) call-cc call-cw) (call-cc ws-cc) (call-cw ws-cw))
 		(only (R3.1.3 stage R3.1.2 fg run2a) append)
 		(only (R3.1.3 fg sCallA) fgk-intro)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-iands irt-pj irt-up))
+		(only (model yair irTyping) irt-app irt-expn irt-iands irt-pj irt-up))
 	(export F fgk-proj)
 	(begin
 		(define F (unit "R3.1.3/fg/sCallC"))

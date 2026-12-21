@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top rules) F) R3.1.3/top/rules:)
 		(only (R3.1.3 bk auto) tags-ne)
-		(only (R3.2.3 a64 sem) bkM-lt)
+		(only (model amd64 mem sem) bkM-lt)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE))
 	(export F)
 	(begin

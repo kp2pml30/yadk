@@ -2,12 +2,12 @@
 (define-library (R2.2-zf.1a words arith)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R2.2-zf.1a words numbers) F) R2.2-zf.1a/words/numbers:)
+		(prefix (only (model wasm word numbers) F) model/wasm/word/numbers:)
 		(prefix (only (R1.1.1 concrete concrete) F) R1.1.1/concrete/concrete:))
 	(export F)
 	(begin
 		(define F (unit "R2.2-zf.1a/words/arith"))
-		(import-unit F R2.2-zf.1a/words/numbers:F)
+		(import-unit F model/wasm/word/numbers:F)
 		(import-unit F R1.1.1/concrete/concrete:F)
 		# WASM integer values: unsigned representatives below `2^32` and `2^64`
 		(def F wasm_i32 ((x set)) wff #"word_below wasm_mod32 x")

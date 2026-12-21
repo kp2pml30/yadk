@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fwd guard) F) guard:)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numSet)
+		(only (model yair irData) ir_numSet)
 		(only (R3.1.3 stagebe R3.2.3 bk sSrc) bks-an)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sUp))
 	(export F)

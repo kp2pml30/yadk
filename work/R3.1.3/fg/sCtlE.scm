@@ -4,11 +4,11 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fg sCtlD) F) R3.1.3/fg/sCtlD:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc ws-cw)
+		(only (model wasm core cong) ws-cc ws-cw)
 		(only (R3.1.3 fg sCtlA) fgc-HC fgc-cat fgc-in8 fgc-pset fgc-root fgc-wrap)
 		(only (R3.1.3 fg sCtlB) fgc-ne)
 		(only (R3.1.3 fg sCtlC) fgc-bl)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj irt-up))
+		(only (model yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj irt-up))
 	(export F fgc-anl fgc-ex fgc-pop fgc-exs fgc-pops fgc-brFrmP fgc-brUpP fgc-brLoopP fgc-brBlkP fgc-brBlkC)
 	(begin
 		(define F (unit "R3.1.3/fg/sCtlE"))

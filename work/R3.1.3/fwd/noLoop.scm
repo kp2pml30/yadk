@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 fwd r34t) F) R3.1.3/fwd/r34t:)
 		(prefix (only (R3.1.3 fwd det) F) R3.1.3/fwd/det:)
 		(prefix (only (R3.1.3 fwd bootLock) F) R3.1.3/fwd/bootLock:)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-nat))
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-nat))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fwd/noLoop"))

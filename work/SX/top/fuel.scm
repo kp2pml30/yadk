@@ -8,7 +8,7 @@
 		(prefix (only (R3.1.3 top term) F) R3.1.3/top/term:)
 		(only (R3.1.3 top term) r34h-nat r34h-sucs r34h-addR r34h-addL r34h-leS r34h-st)
 		(only (R3.1.3 top coverS) r34c-at r34c-app r34c-rw)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc))
+		(only (model wasm core cong) ws-cc))
 	(export F)
 	(begin
 		(define F (unit "SX/top/fuel"))

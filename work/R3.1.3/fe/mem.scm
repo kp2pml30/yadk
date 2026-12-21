@@ -4,10 +4,10 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fe runKit) F) R3.1.3/stage/R3.1.2/fe/runKit:)
-		(only (R2.3.3 stage R1.1.1 laws laws) word_law)
+		(only (model yair word-model laws laws) word_law)
 		(only (R3.1.1 fe walk) fer-walker)
-		(only (R3.1.3 stage R2.3.2b yair irSem) sem-app)
-		(only (R3.1.3 stage R2.3.2b yair sumDen) nth))
+		(only (model yair irSem) sem-app)
+		(only (model yair sumDen) nth))
 	(export F fem-n fem-l fem-q2 fem-go fem-app fem-up fem-by)
 	(begin
 		(define F (unit "R3.1.3/fe/mem"))

@@ -5,8 +5,8 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fg top) F) R3.1.3/fg/top:)
 		(rename (only (R3.1.2 fg rules) top-cw) (top-cw ws-cw))
-		(only (R3.1.1 stage R2.2-zf.1b run step) ws-ne)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-pj))
+		(only (model wasm run step) ws-ne)
+		(only (model yair irTyping) irt-app irt-pj))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/stage/R3.1.2/fg/termA"))

@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk table) F) R3.1.3/stagebe/R3.2.3/bk/table:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-mul bkM-nat bkM-suc)
+		(only (model amd64 mem sem) bkM-lt bkM-mul bkM-nat bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE bkS_nApp))
 	(export F)
 	(begin

@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 backend isaDecode) F) R3.1.3/backend/isaDecode:)
 		(prefix (only (R3.1.3 backend frame) F) R3.1.3/backend/frame:)
-		(only (R3.2.3 a64 sem) bkM-ne))
+		(only (model amd64 mem sem) bkM-ne))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/backend/isaRun"))

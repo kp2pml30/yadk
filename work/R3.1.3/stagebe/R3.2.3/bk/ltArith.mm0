@@ -1,4 +1,4 @@
-import "../a64/sem.mm0";
+import "../../../../../model/amd64/mem/sem.mm0";
 def bk_topBit (H X Q: class): wff = $ (Q = mz /\ paLT X H) \/ (Q = u1 /\ ~ paLT X H) $;
 theorem bk_topQuot (G: wff) (H X Q T: class) (nh: $ G -> pNat H $) (pos: $ G -> paLT mz H $) (nx: $ G -> pNat X $)
   (wx: $ G -> paLT X (pAdd H H) $) (nq: $ G -> pNat Q $) (nt: $ G -> pNat T $) (lt: $ G -> paLT T H $)

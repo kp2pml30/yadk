@@ -5,9 +5,9 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fg ty) F) R3.1.3/stage/R3.1.2/fg/ty:)
 		(prefix (only (R3.1.3 fe valid) F) R3.1.3/fe/valid:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cw)
+		(only (model wasm core cong) ws-cw)
 		(only (R3.1.3 fe mem) fem-app fem-up)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-pj)
+		(only (model yair irTyping) irt-pj)
 		(only (R3.1.3 stage R3.1.2 fg ty) fgt-bin-aeq fgt-closeQ fgt-core fgt-kk fgt-one-eq fgt-si fgt-simp-inv fgt-tk fgt-up))
 	(export F fgm-inv)
 	(begin

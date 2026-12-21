@@ -6,7 +6,7 @@
 		(core mm1)
 		(only (SX enc gen) sx-sym-ne)
 		(only (SX bridge nat eqs) sxn-case)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numSet)
+		(only (model yair irData) ir_numSet)
 		(prefix (only (SX bridge cc node3b) F) SX/bridge/cc/node3b:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk table) F) R3.1.3/stagebe/R3.2.3/bk/table:))
 	(export F)

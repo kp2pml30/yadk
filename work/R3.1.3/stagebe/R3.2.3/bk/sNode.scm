@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk sSrc) F) R3.1.3/stagebe/R3.2.3/bk/sSrc:)
-		(only (R3.2.2 stage R2.3.2b yair irData) ir_numNe ir_numSet))
+		(only (model yair irData) ir_numNe ir_numSet))
 	(export F bkA bkE bkS_nX bkS_nE3 bkS_nE2 bkS_nP2 bkS_nP1 bkS_nOE bkS_nCore bkS_nOEv bkS_nNEoe bkS_nTree bkS_nD1 bkS_nD1%m bkS_nD2 bkS_nD2%m bkS_nClash bkS_nFF bkS_nPay bkS_nAcc1 bkS_nAcc2 bkS_nCn bkS_nLeaf bkS_nRow bkS_nAppR bkS_nApp bkS_nZZ bkS_nW1 bkS_nO1 bkS_nQ1 bkS_nR1 bkS_nW2 bkS_nO2 bkS_nQ2 bkS_nR2 bkS_nEE bkS_nS0 bkS_nRPl bkS_nTLeaf bkS_nTv bkS_nTRow bkS_nTCol bkS_nHeS bkS_nHpS bkS_nHeK bkS_nHpK)
 	(begin
 		(define F (unit "R3.1.3/stagebe/R3.2.3/bk/sNode"))

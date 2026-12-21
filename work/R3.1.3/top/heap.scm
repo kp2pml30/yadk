@@ -8,7 +8,7 @@
 		(prefix (only (R3.1.3 fg hz) F) R3.1.3/fg/hz:)
 		(prefix (only (R3.1.3 bk table) F) R3.1.3/bk/table:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg layB) F) R3.1.3/stage/R3.1.2/fg/layB:)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-nat bkM-suc))
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-nat bkM-suc))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/heap"))

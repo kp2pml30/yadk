@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fwd det) F) R3.1.3/fwd/det:)
 		(prefix (only (R3.1.3 fwd boot) F) R3.1.3/fwd/boot:)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-ne bkM-suc)
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-ne bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sElim)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE bkS_nApp)
 		(only (R3.1.3 stagebe R3.2.3 bk exec) bkx-at bkx-v)

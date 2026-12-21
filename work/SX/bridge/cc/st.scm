@@ -8,7 +8,7 @@
 		(SX bridge nat tac)
 		(only (SX bridge bridge) sxb-isnat sxb-natv sxb-ms sxb-pnat sxb-lit sxb-num)
 		(only (SX bridge cc pe) st-els st-nat st-el st-lty)
-		(only (R3.2.3 a64 sem) bkM-nat bkM-suc bkM-add bkM-ne)
+		(only (model amd64 mem sem) bkM-nat bkM-suc bkM-add bkM-ne)
 		(only (R3.1.3 bk inv) p4c-st-inj)
 		(only (R3.1.3 bk table) p4cL-stTree)
 		(prefix (only (SX bridge cc pe) F) SX/bridge/cc/pe:)

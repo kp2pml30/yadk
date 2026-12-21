@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top tmplLib) F) R3.1.3/top/tmplLib:)
 		(only (R3.1.3 bk auto) tags-ne)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numSet)
+		(only (model yair irData) ir_numSet)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE))
 	(export F)
 	(begin

@@ -3,7 +3,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 top accept) F) R3.1.3/top/accept:)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-suc)
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE))
 	(export F)
 	(begin

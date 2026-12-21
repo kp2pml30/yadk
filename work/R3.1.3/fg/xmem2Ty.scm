@@ -5,11 +5,11 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fg xmem2Defs) F) R3.1.3/fg/xmem2Defs:)
 		(prefix (only (R3.1.3 fg xmemTy) F) R3.1.3/fg/xmemTy:)
-		(only (R3.1.1 stage R2.2-zf.1b validation example) ws-xlt ws-xseq)
+		(only (model wasm validation example) ws-xlt ws-xseq)
 		(only (R3.1.3 fg xmemDefs) fgxm-seq fgxm-set)
 		(only (R3.1.3 fg xmemTy) fgxm-cases fgxm-cases%m)
 		(only (R3.1.3 fg xmemTyRows) fgxm-const fgxm-mem fgxm-nth fgxm-or)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app))
+		(only (model yair irTyping) irt-app))
 	(export F fg2-n fg2-simple fg2-zeroW fg2-okRow fg2-rowAt fg2-capAt fg2-der)
 	(begin
 		(define F (unit "R3.1.3/fg/xmem2Ty"))

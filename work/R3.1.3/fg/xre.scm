@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 stage R3.1.2 fg xreC) F) R3.1.3/stage/R3.1.2/fg/xreC:)
 		(prefix (only (R3.1.3 fe memWorld) F) R3.1.3/fe/memWorld:)
 		(only (R3.1.3 fg sCtlB) fgc-ne)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app))
+		(only (model yair irTyping) irt-app))
 	(export F fgx-sim fgx-S)
 	(begin
 		(define F (unit "R3.1.3/fg/xre"))

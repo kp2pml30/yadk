@@ -9,7 +9,7 @@
 		(prefix (only (R3.1.3 bk heap) F) R3.1.3/bk/heap:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk stepOp) F) R3.1.3/stagebe/R3.2.3/bk/stepOp:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk stepJA) F) R3.1.3/stagebe/R3.2.3/bk/stepJA:)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-ne bkM-suc)
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-ne bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 bk exec) bkx-at bkx-v)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE bkS_nApp)
 		(only (R3.1.3 bk inv) p4c-num p4c-paren p4c-st p4c-facts p4c-fact p4c-join)

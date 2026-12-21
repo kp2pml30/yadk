@@ -5,7 +5,7 @@
 #                      component's sethood, arity; it uses `cc/pred`'s `sxc_opSet` at `g`, `hG` and `sxc_efS`
 (define-library (SX bridge cc cases)
 	(import (owl toplevel)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numNe ir_numSet))
+		(only (model yair irData) ir_numNe ir_numSet))
 	(export rep ps hq appl app mpl cz1 st1 nset nne hd pj wrap node op-cases op-rest op-ind tm-cases tm-info)
 	(begin
 		(define (rep x k) (if (= k 0) '() (cons x (rep x (- k 1)))))

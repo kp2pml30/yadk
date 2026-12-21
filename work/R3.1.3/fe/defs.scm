@@ -2,13 +2,13 @@
 (define-library (R3.1.3 fe defs)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R3.1.1 stage R2.2-zf.1b zf1b) F) R3.1.1/stage/R2.2-zf.1b/zf1b:)
-		(prefix (only (R3.1.3 yair verified) F) R3.1.3/yair/verified:))
+		(prefix (only (model wasm all) F) model/wasm/all:)
+		(prefix (only (model yair all) F) model/yair/all:))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fe/defs"))
-		(import-unit F R3.1.1/stage/R2.2-zf.1b/zf1b:F)
-		(import-unit F R3.1.3/yair/verified:F)
+		(import-unit F model/wasm/all:F)
+		(import-unit F model/yair/all:F)
 		# De Bruijn indices beyond `ir_n13`
 		(def F fe_i14 () class #"ir_s ir_n13")
 		(def F fe_i15 () class #"ir_s fe_i14")

@@ -9,7 +9,7 @@
 		(rename (only (R3.1.3 fg sCallA) fgk-intro fgk-cc-chain) (fgk-cc-chain unfold-chain))
 		(rename (only (R3.1.3 fg sCallB) call-cc-chain fgk-cw-chain) (call-cc-chain fgk-cc-chain))
 		(only (R3.1.3 fg sData) fes-pset fes-tw fes-tws)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj irt-up))
+		(only (model yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj irt-up))
 	(export F fgk-pairsZ)
 	(begin
 		(define F (unit "R3.1.3/fg/sCallE"))

@@ -6,7 +6,7 @@
 		(only (core word-norm) wn-cancel64)
 		(prefix (only (R3.1.3 fwd path) F) R3.1.3/fwd/path:)
 		(only (R3.1.3 backend isaDecode) p4-project)
-		(only (R3.2.3 a64 sem) bkM-ks bkM-lt bkM-mul bkM-nat bkM-ne bkM-suc))
+		(only (model amd64 mem sem) bkM-ks bkM-lt bkM-mul bkM-nat bkM-ne bkM-suc))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fwd/det"))

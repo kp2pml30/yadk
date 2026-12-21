@@ -8,7 +8,7 @@
 		(only (SX enc gen) sx-sym-ne)
 		(only (SX bridge nat eqs) sxn-case)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numNe ir_numSet)
+		(only (model yair irData) ir_numNe ir_numSet)
 		(prefix (only (SX bridge cc node3b) F) SX/bridge/cc/node3b:)
 		(prefix (only (SX bridge cc range) F) SX/bridge/cc/range:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk table) F) R3.1.3/stagebe/R3.2.3/bk/table:))

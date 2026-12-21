@@ -4,12 +4,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.2.1 stage R2.1.1 cpu decode) F) R3.2.1/stage/R2.1.1/cpu/decode:)
-		(prefix (only (R2.4.1 host host) F) R2.4.1/host/host:))
+		(prefix (only (model linux host host) F) model/linux/host/host:))
 	(export F)
 	(begin
 		(define F (unit "R3.2.1/stage/R2.1.1/cpu/host"))
 		(import-unit F R3.2.1/stage/R2.1.1/cpu/decode:F)
-		(import-unit F R2.4.1/host/host:F)
+		(import-unit F model/linux/host/host:F)
 		# A live configuration is (immutable mapped image M, instruction pointer P, register bank R).
 		# Register keys 0..15 are the architectural GPR numbers; key 16 is user RFLAGS.
 		(def F x_reg ((R J class)) class #"x_at R J")

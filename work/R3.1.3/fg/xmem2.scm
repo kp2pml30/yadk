@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 fg xmem2Trace) F) R3.1.3/fg/xmem2Trace:)
 		(prefix (only (R3.1.3 fg xmem2Ty) F) R3.1.3/fg/xmem2Ty:)
 		(prefix (only (R3.1.3 fg xexit) F) R3.1.3/fg/xexit:)
-		(only (R3.1.1 stage R2.2-zf.1b validation example) ws-xlt ws-xnk)
+		(only (model wasm validation example) ws-xlt ws-xnk)
 		(only (R3.1.3 fe mem) fem-app)
 		(only (R3.1.3 fe memFacts) fem-cj)
 		(only (R3.1.3 stage R3.1.2 fe xworld) few-cell))

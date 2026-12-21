@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 bk slots) F) R3.1.3/bk/slots:)
 		(prefix (only (R3.1.3 bk adv) F) R3.1.3/bk/adv:)
 		(prefix (only (R3.1.3 bk slotByte) F) R3.1.3/bk/slotByte:)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-nat bkM-ne)
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-nat bkM-ne)
 		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-cong)
 		(only (R3.1.3 bk stepK) bkLc-tab)
 		(only (R3.1.3 bk auto) apart)

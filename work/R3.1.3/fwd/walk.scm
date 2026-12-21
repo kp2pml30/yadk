@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fwd path) F) path:)
 		(prefix (only (R3.1.3 fwd a64fwdRegs) xic-tab) a64fwdRegs:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-nat)
+		(only (model amd64 mem sem) bkM-lt bkM-nat)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sIexs)
 		(only (R3.1.3 stagebe R3.2.3 bk exec) bkx-at bkx-code)
 		(only (R3.1.3 stagebe R3.2.3 x xsLib) xs-clt xs-cnat xs-dbody xs-ev)

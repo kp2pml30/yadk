@@ -7,7 +7,7 @@
 		(prefix (only (R3.1.3 bk heap) F) R3.1.3/bk/heap:)
 		(prefix (only (R3.1.3 backend refMem) F) R3.1.3/backend/refMem:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk flow) F) R3.1.3/stagebe/R3.2.3/bk/flow:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-nat)
+		(only (model amd64 mem sem) bkM-lt bkM-nat)
 		(only (R3.1.3 stagebe R3.2.3 bk image) iUp iH iExps iApp))
 	(export F)
 	(begin

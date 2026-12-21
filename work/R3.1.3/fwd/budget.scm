@@ -4,15 +4,15 @@
 		(core file)
 		(prefix (only (R3.1.3 top deep) F) R3.1.3/top/deep:)
 		(prefix (only (R3.1.3 fg layN) F) R3.1.3/fg/layN:)
-		(prefix (only (R3.2.3 a64 model) F) R3.2.3/a64/model:)
+		(prefix (only (model amd64 mem model) F) model/amd64/mem/model:)
 		(only (R3.1.3 fg layN) fgl-n-exps fgl-n-p)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app))
+		(only (model yair irTyping) irt-app))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fwd/budget"))
 		(import-unit F R3.1.3/top/deep:F)
 		(import-unit F R3.1.3/fg/layN:F)
-		(import-unit F R3.2.3/a64/model:F)
+		(import-unit F model/amd64/mem/model:F)
 		# Control-row high water at the least validating depth
 		(def F r34b_high ((M B class)) class #"pMul (ms (r34_depth M)) B")
 		(def F r34b_cap ((M B K class)) wff #"paLT B (a64_pow2 K) /\ paLT (r34b_high M B) (a64_pow2 K)")

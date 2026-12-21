@@ -1,5 +1,5 @@
 import "../../../R2.3.2-hello/stage/R2.4.1/sys/event.mm0";
-import "../../../R2.4.1/host/host.mm0";
+import "../../../../model/linux/host/host.mm0";
 import "../../../../logic/bytes/sets.mm0";
 import "../../../../logic/bytes/slice.mm0";
 

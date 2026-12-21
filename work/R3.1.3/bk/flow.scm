@@ -13,7 +13,7 @@
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk sAx) F) R3.1.3/stagebe/R3.2.3/bk/sAx:)
 		(prefix (only (R3.1.3 bk bkScong) F) R3.1.3/bk/bkScong:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk flow) F) R3.1.3/stagebe/R3.2.3/bk/flow:)
-		(only (R3.2.3 a64 sem) bkM-nat bkM-suc)
+		(only (model amd64 mem sem) bkM-nat bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 bk bkScong) bkSc-cong)
 		(only (R3.1.3 bk bkScong) bkSc-tab)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sIexs sQ sUp)

@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fg ty) F) R3.1.3/stage/R3.1.2/fg/ty:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg run2) F) R3.1.3/stage/R3.1.2/fg/run2:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cw)
+		(only (model wasm core cong) ws-cw)
 		(only (R3.1.3 stage R3.1.2 fg ty) fgt-ccw fgt-der fgt-ne fgt-rule fgt-up))
 	(export F fgs-ceq-op fgs-ceq-imm fgs-ceq-rest fgs-bd fgs-term fgs-blk fgs-fc fgs-pos1 fgs-pos2 fgs-pos3 fgs-pos4)
 	(begin

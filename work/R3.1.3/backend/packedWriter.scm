@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 backend packed) F) R3.1.3/backend/packed:)
 		(prefix (only (R3.1.3 backend sys) F) R3.1.3/backend/sys:)
 		(only (R3.1.3 stagebe R3.2.3 bk image) iElfPf)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-nat))
+		(only (model amd64 mem sem) bkM-lt bkM-nat))
 	(export F p4_patchPf)
 	(begin
 		(define F (unit "R3.1.3/backend/packedWriter"))

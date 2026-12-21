@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk encM) F) R3.1.3/stagebe/R3.2.3/bk/encM:)
-		(only (R3.2.3 a64 sem) bkM-add bkM-exp bkM-lt bkM-nat bkM-ne bkM-pj))
+		(only (model amd64 mem sem) bkM-add bkM-exp bkM-lt bkM-nat bkM-ne bkM-pj))
 	(export F bkx-at bkx-code bkx-v bkx-id bkx-rr bkx-abs bkx-e4 bkx-nop bkx-ns bkx-rex2)
 	(begin
 		(define F (unit "R3.1.3/stagebe/R3.2.3/bk/exec"))

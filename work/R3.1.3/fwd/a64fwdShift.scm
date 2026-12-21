@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fwd a64fwdControl) F) R3.1.3/fwd/a64fwdControl:)
 		(prefix (only (R3.1.3 fwd a64fwdRegs) xic-tab) a64fwdRegs:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-nat)
+		(only (model amd64 mem sem) bkM-lt bkM-nat)
 		(only (R3.1.3 stagebe R3.2.3 x xiLib) xic-w)
 		(only (R3.1.3 stagebe R3.2.3 x xsLib) xs-dbody xs-sub)
 		(only (R3.1.3 stagebe R3.4a a64fwdSlot) a64f-code a64f-fetch)

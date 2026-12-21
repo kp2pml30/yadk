@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 bk bkLcong) F) R3.1.3/bk/bkLcong:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk table) F) R3.1.3/stagebe/R3.2.3/bk/table:)
-		(only (R3.2.2 stage R2.3.2b yair irSem) sem-app sem-unfold sem-unfold-from)
+		(only (model yair irSem) sem-app sem-unfold sem-unfold-from)
 		(prefix (only (R3.1.3 bk bkLcong) bkLc-tab) bkLcong:)
 		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-c bkLc-cong bkLc-lemma)
 		(only (R3.1.3 stagebe R3.2.3 bk table) bkL-encOk bkL-mem bkL-other bkL-check bkL-lift3 bkL-bvs))

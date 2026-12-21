@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numSet)
+		(only (model yair irData) ir_numSet)
 		(prefix (only (SX bridge cc node) F) SX/bridge/cc/node:))
 	(export F)
 	(begin

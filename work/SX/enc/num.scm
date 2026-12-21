@@ -2,11 +2,11 @@
 (define-library (SX enc num)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R3.1.1 stage R2.2-zf.1b core pair) F) R3.1.1/stage/R2.2-zf.1b/core/pair:))
+		(prefix (only (model wasm core pair) F) model/wasm/core/pair:))
 	(export F)
 	(begin
 		(define F (unit "SX/enc/num"))
-		(import-unit F R3.1.1/stage/R2.2-zf.1b/core/pair:F)
+		(import-unit F model/wasm/core/pair:F)
 		(theorem F sxn_syl3 ((a b c d e wff) (h #"b -> c -> d -> e") (h1 #"a -> b") (h2 #"a -> c") (h3 #"a -> d"))
 			#"a -> e"
 			'(Lmpd h3 (sylc h h1 h2)))

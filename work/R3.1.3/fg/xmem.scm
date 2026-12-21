@@ -4,8 +4,8 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fg xmemDefs) F) R3.1.3/fg/xmemDefs:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cw)
-		(only (R3.1.1 stage R2.2-zf.1b validation example) ws-xlt ws-xnk)
+		(only (model wasm core cong) ws-cw)
+		(only (model wasm validation example) ws-xlt ws-xnk)
 		(only (R3.1.3 fg xmemDefs) fgxm-add fgxm-seq fgxm-set))
 	(export F fgxm-entry fgxm-path)
 	(begin

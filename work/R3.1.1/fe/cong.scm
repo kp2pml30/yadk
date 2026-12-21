@@ -1,7 +1,7 @@
 (define-library (R3.1.1 fe cong)
 	(import (owl toplevel) (core file) (core mm1)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-any ws-chain ws-cong-add ws-cong-table ws-has ws-unfold)
-		(only (R3.1.1 stage R2.3.2b yair sumDen) nth))
+		(only (model wasm core cong) ws-any ws-chain ws-cong-add ws-cong-table ws-has ws-unfold)
+		(only (model yair sumDen) nth))
 	(export early-cc fex-cc fex-cw)
 	(begin
 		(define fex-tab

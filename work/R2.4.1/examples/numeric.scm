@@ -2,11 +2,11 @@
 (define-library (R2.4.1 examples numeric)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R2.4.1 host admit) F) R2.4.1/host/admit:))
+		(prefix (only (model linux host admit) F) model/linux/host/admit:))
 	(export F)
 	(begin
 		(define F (unit "R2.4.1/examples/numeric"))
-		(import-unit F R2.4.1/host/admit:F)
+		(import-unit F model/linux/host/admit:F)
 		(theorem F hdrOneEq () #"ms mz = u1"
 			'(Tsuceq (Teqcom (Tadd01 pZeroNat))))
 		(theorem F hdrLt01 () #"paLT mz u1"

@@ -7,7 +7,7 @@
 		(SX bridge nat tac)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(only (SX bridge nat shift) p2-d)
-		(only (R3.2.3 a64 sem) bkM-nat bkM-suc)
+		(only (model amd64 mem sem) bkM-nat bkM-suc)
 		(prefix (only (SX bridge cc pimage) F) SX/bridge/cc/pimage:)
 		(prefix (only (SX bridge nat shift) F) SX/bridge/nat/shift:))
 	(export F)

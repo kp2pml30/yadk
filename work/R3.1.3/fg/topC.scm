@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 stage R3.1.2 fg topB) F) R3.1.3/stage/R3.1.2/fg/topB:)
 		(rename (only (R3.1.2 fg rules) top-cw) (top-cw ws-cw))
 		(only (R3.1.3 fe valid) fev-nat)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-iands irt-pj))
+		(only (model yair irTyping) irt-app irt-expn irt-iands irt-pj))
 	(export F fgo-h fgo-hyp fgo-ctx fgo-okE fgo-mem fgo-jcAbs)
 	(begin
 		(define F (unit "R3.1.3/fg/topC"))

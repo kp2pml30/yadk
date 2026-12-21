@@ -5,9 +5,9 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fg defs) F) R3.1.3/fg/defs:)
 		(only (logic zf logic) foldl)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc ws-cw)
-		(only (R3.1.1 stage R2.2-zf.1b run step) ws-nat ws-ne)
-		(only (R3.1.1 stage R2.2-zf.1b validation validation) ws-mcw))
+		(only (model wasm core cong) ws-cc ws-cw)
+		(only (model wasm run step) ws-nat ws-ne)
+		(only (model wasm validation validation) ws-mcw))
 	(export F fgt-exps fgt-ccw fgt-sa fgt-sk fgt-wstk fgt-wat fgt-wsa fgt-seq fgt-hall fgt-na fgt-bef fgt-fin fgt-pk0 fgt-pk4 fgt-pk5 fgt-cat fgt-fstName fgt-sndn fgt-field fgt-conj fgt-der fgt-rule fgt-bder fgt-dna fgt-ne fgt-inj fgt-eoris fgt-sdis fgt-simp-inv fgt-lhs fgt-ox fgt-vi fgt-br fgt-bad fgt-c1 fgt-c2 fgt-c5 fgt-c4 fgt-rcases fgt-blk-case fgt-up fgt-core fgt-S fgt-si fgt-tk fgt-closeQ fgt-c32 fgt-k1 fgt-k2 fgt-kk fgt-tt fgt-blk-core fgt-bin-aeq fgt-one-eq fgt-bin-x fgt-one-x)
 	(begin
 		(define F (unit "R3.1.3/stage/R3.1.2/fg/ty"))

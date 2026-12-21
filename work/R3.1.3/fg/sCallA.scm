@@ -5,9 +5,9 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fg sData) F) R3.1.3/fg/sData:)
 		(prefix (only (R3.1.3 fg sCtlC) F) R3.1.3/fg/sCtlC:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc ws-cw ws-subst)
+		(only (model wasm core cong) ws-cc ws-cw ws-subst)
 		(only (R3.1.3 fe valid) fev-by)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj irt-up))
+		(only (model yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj irt-up))
 	(export F fgk-chain fgk-cw-chain fgk-cc-chain fgk-intro)
 	(begin
 		(define F (unit "R3.1.3/fg/sCallA"))

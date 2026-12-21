@@ -5,7 +5,7 @@
 		(core mm1)
 		(only (core word-norm) wn-add wn-atom wn-nat wn-page wn-page-fact)
 		(prefix (only (R3.1.3 fwd src) F) src:)
-		(only (R3.2.3 a64 sem) bkM-add bkM-exp bkM-lt bkM-mul bkM-nat bkM-ne bkM-suc)
+		(only (model amd64 mem sem) bkM-add bkM-exp bkM-lt bkM-mul bkM-nat bkM-ne bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sIexs)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE bkS_nApp)
 		(only (R3.1.3 fwd path) af-and af-elim af-intro af-p af-left)

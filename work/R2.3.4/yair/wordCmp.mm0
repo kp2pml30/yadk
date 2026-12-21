@@ -1,5 +1,5 @@
 import "irCat.mm0";
-import "../stage/R1.1.1/laws/laws.mm0";
+import "../../../model/yair/word-model/laws/laws.mm0";
 --| `ltu64` in the word model: the result is the number 1 when `a < b` unsigned, else 0
 theorem word_ltuVal (f q b a w x: set): $ f = ir_fLtu64 -> q = ir_l3 b a w ->
   (ir_opR word_V f q x <-> (wLt word_V c64 a b /\ x = c1 \/ ~ wLt word_V c64 a b /\ x = cz)) $;

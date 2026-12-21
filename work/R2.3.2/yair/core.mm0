@@ -1,4 +1,4 @@
-import "base.mm0";
+import "../../../model/yair/base.mm0";
 --| `Pc` holds pairs `<c, o>`: the block at configuration `c` may end in outcome `o`
 def yRun (Pc: class) (c o .t: set): wff = $ E. t (zOp c o t /\ t ec. Pc) $;
 def yStep (Pc: class) (c d .o: set): wff = $ E. o (yRun Pc c o /\ yJc o d) $;

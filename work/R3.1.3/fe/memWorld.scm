@@ -5,11 +5,11 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fe memFacts) F) R3.1.3/fe/memFacts:)
 		(prefix (only (R3.1.3 stage R3.1.2 fe xworld) F) R3.1.3/stage/R3.1.2/fe/xworld:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc)
+		(only (model wasm core cong) ws-cc)
 		(only (R3.1.3 fe mem) fem-app fem-up)
 		(only (R3.1.3 fe memFacts) fem-cj)
 		(only (R3.1.3 stage R3.1.2 fe xworld) few-cell)
-		(only (R3.1.3 yair wordConv) chain))
+		(only (model yair wordConv) chain))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fe/memWorld"))

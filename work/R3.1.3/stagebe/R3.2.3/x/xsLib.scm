@@ -6,9 +6,9 @@
 		(prefix (only (R3.1.3 stagebe R3.2.3 x xiLib) F) R3.1.3/stagebe/R3.2.3/x/xiLib:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 x xiLib) xic-tab) xiLib:)
 		(only (logic zf logic) foldl)
-		(only (R3.2.2 stage R2.3.2b yair irData) ir_numNe)
-		(only (R3.2.2 stage R2.3.2b yair irSem) sem-unfold)
-		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-suc)
+		(only (model yair irData) ir_numNe)
+		(only (model yair irSem) sem-unfold)
+		(only (model amd64 mem sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 x xiLib) xic-c xic-cong xic-lemma xic-w))
 	(export F xic-tab xsH xs-inj xs-uses xs-iex xs-mp xs-dbody xs-sub xs-ex xs-injc xs-disj xs-immW xs-under xs-suba xs-opDisj xs-opOk xs-tr xs-wb xs-res xs-mem xs-is xs-isNum xs-tail xs-dropn xs-drop xs-nth xs-at xs-len xs-dropP xs-atP xs-nthP xs-listP xs-list xs-ballFrom xs-range xs-vty xs-sigok snum-x xs-walk1 xs-ns xs-no xs-pf-2 xs-pf xs-ev xs-cnat xs-clt xs-walk2 xs-pw xs-pw2)
 	(begin

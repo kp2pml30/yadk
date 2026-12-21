@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 stagebe R3.4a a64fwdSlot) F) R3.1.3/stagebe/R3.4a/a64fwdSlot:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk image) F) R3.1.3/stagebe/R3.2.3/bk/image:)
 		(prefix (only (logic seq ops) F) logic/seq/ops:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-nat))
+		(only (model amd64 mem sem) bkM-lt bkM-nat))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/stagebe/R3.4a/a64fwdWrite"))

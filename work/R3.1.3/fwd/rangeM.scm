@@ -5,7 +5,7 @@
 		(prefix (only (R3.1.3 fwd rangeT) F) R3.1.3/fwd/rangeT:)
 		(only (R3.1.3 top auto) unfold)
 		(only (R3.1.3 stage R3.1.2 fe runKit) fer-h fer-exps)
-		(only (R3.1.3 stage R2.3.2b yair irSem) sem-numne))
+		(only (model yair irSem) sem-numne))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fwd/rangeM"))

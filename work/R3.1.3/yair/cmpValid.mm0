@@ -1,4 +1,0 @@
-import "../stage/R2.3.2b/yair/sumValid.mm0";
-import "cmpProg.mm0";
---| The program term of the comparison example passes validation; no word structure is involved
-theorem cmp_valid (a: set): $ ir_valid (cmp_prog a) $;

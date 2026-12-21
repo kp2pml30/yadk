@@ -27,7 +27,7 @@
 		(theorem F sxs_lenCg ((A B class)) #"A = B -> bk_len A = bk_len B" '(:steps (by cong)))
 		(theorem F sxs_atCg ((L K J class)) #"L = K -> bk_at L J = bk_at K J" '(:steps (by cong)))
 		(theorem F sxs_atCgJ ((L I J class)) #"I = J -> bk_at L I = bk_at L J" '(:steps (by cong)))
-		# R2.4.1/host/delivery's `sys_atEq`, `sys_seqEq`
+		# model/linux/host/delivery's `sys_atEq`, `sys_seqEq`
 		(theorem F sxs_atEqB ((A B class) (i b set)) #"A = B -> (bytes_at A i b <-> bytes_at B i b)"
 			'(!! exeqd t @ aneq2d (!! eal t)))
 		(theorem F sxs_bsCgB ((A B N class)) #"A = B -> (bytes_seq A N <-> bytes_seq B N)"

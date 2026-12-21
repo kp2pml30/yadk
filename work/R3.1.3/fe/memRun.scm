@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fe mem) F) R3.1.3/fe/mem:)
 		(only (R3.1.3 fe mem) fem-app fem-by)
-		(only (R3.1.3 stage R2.3.2b yair irSem) sem-app)
+		(only (model yair irSem) sem-app)
 		(only (R3.1.3 stage R3.1.2 fe runKit) fer-h))
 	(export F fmr-common fmr-common%m)
 	(begin

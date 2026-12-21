@@ -3,7 +3,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 backend isa) F) R3.1.3/backend/isa:)
-		(only (R3.2.3 a64 sem) bkM-ne bkM-nat bkM-suc bkM-lt))
+		(only (model amd64 mem sem) bkM-ne bkM-nat bkM-suc bkM-lt))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/backend/sys"))

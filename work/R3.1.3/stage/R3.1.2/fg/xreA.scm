@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fg progCong) F) R3.1.3/stage/R3.1.2/fg/progCong:)
 		(prefix (only (R3.1.3 stage R3.1.2 fe xsim) F) R3.1.3/stage/R3.1.2/fe/xsim:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cw)
+		(only (model wasm core cong) ws-cw)
 		(only (R3.1.2 fg rules) reach-cw xre-cw))
 	(export F)
 	(begin

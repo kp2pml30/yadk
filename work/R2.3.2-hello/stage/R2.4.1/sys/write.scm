@@ -4,14 +4,14 @@
 		(core file)
 		(prefix (only (R2.3.2-hello stage R2.4.1 sys event) F) R2.3.2-hello/stage/R2.4.1/sys/event:)
 		(prefix (only (R2.3.2-hello stage R2.4.1 sysmem physical) F) R2.3.2-hello/stage/R2.4.1/sysmem/physical:)
-		(prefix (only (R2.4.1 host contract) F) R2.4.1/host/contract:)
+		(prefix (only (model linux host contract) F) model/linux/host/contract:)
 		(prefix (only (logic bytes sets) F) logic/bytes/sets:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.2-hello/stage/R2.4.1/sys/write"))
 		(import-unit F R2.3.2-hello/stage/R2.4.1/sys/event:F)
 		(import-unit F R2.3.2-hello/stage/R2.4.1/sysmem/physical:F)
-		(import-unit F R2.4.1/host/contract:F)
+		(import-unit F model/linux/host/contract:F)
 		(import-unit F logic/bytes/sets:F)
 		(def F sys_write1 ((s h a n s2 set) (B R D class) (e set)) wff
 			#"sys_request s h a n B /\ sys_response B n R D /\ s2 =s s /\ sys_writeEvent c1 B R D e")

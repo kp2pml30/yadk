@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fg termA) F) R3.1.3/stage/R3.1.2/fg/termA:)
 		(rename (only (R3.1.2 fg rules) top-cw) (top-cw ws-cw))
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-pj irt-up))
+		(only (model yair irTyping) irt-app irt-pj irt-up))
 	(export F fgt-p)
 	(begin
 		(define F (unit "R3.1.3/fg/termB"))

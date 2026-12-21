@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 backend wr8) F) R3.1.3/backend/wr8:)
 		(prefix (only (R3.1.3 stagebe R3.4a a64fwdWrite) F) R3.1.3/stagebe/R3.4a/a64fwdWrite:)
-		(only (R3.2.3 a64 sem) bkM-lt))
+		(only (model amd64 mem sem) bkM-lt))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/backend/frame"))

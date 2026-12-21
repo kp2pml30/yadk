@@ -5,7 +5,7 @@
 		(prefix (only (R3.1.3 top tmpl) F) R3.1.3/top/tmpl:)
 		(prefix (only (R3.1.3 top heap) F) R3.1.3/top/heap:)
 		(only (logic zf logic) foldl)
-		(only (R3.2.3 a64 sem) bkM-lt)
+		(only (model amd64 mem sem) bkM-lt)
 		(only (R3.1.3 top dataD) r34d-nat)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE)
 		(only (R3.1.3 top dataOk) r34o-ev r34o-row))

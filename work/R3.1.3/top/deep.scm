@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top deepA) F) R3.1.3/top/deepA:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg arith) F) R3.1.3/stage/R3.1.2/fg/arith:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cw))
+		(only (model wasm core cong) ws-cw))
 	(export F r34d-pn r34d-fn r34d-dp r34d-xa r34d-xb r34d-lm r34d-fnn r34d-pnn r34d-pm r34d-nlt r34d-rm r34d-va r34d-pb r34d-pD r34d-lt r34d-pe r34d-pse)
 	(begin
 		(define F (unit "R3.1.3/top/deep"))

@@ -8,7 +8,7 @@
 		(prefix (only (R3.1.3 bk insFun) F) R3.1.3/bk/insFun:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk encM) F) R3.1.3/stagebe/R3.2.3/bk/encM:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk table) F) R3.1.3/stagebe/R3.2.3/bk/table:)
-		(only (R3.2.3 a64 sem) bkM-nat bkM-lt bkM-ne bkM-suc)
+		(only (model amd64 mem sem) bkM-nat bkM-lt bkM-ne bkM-suc)
 		(only (R3.1.3 bk inv) p4c-num p4c-paren p4c-st p4c-st-groups p4c-st-e p4c-st-inj)
 		(prefix (only (R3.1.3 bk insFun) bkLc-tab) insFun:)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE bkS_nApp)

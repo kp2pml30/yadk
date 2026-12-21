@@ -5,10 +5,10 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fg sCallG) F) R3.1.3/fg/sCallG:)
 		(rename (only (R3.1.2 fg rules) call-cw) (call-cw ws-cw))
-		(only (R3.1.3 stage R2.3.2b yair sumDen) nth)
+		(only (model yair sumDen) nth)
 		(only (R3.1.3 fg sCallB) fgk-cw-chain)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numNe)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj))
+		(only (model yair irData) ir_numNe)
+		(only (model yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj))
 	(export F fgk-tabn fgk-agrU fgk-agrT fgk-snd fgk-fst)
 	(begin
 		(define F (unit "R3.1.3/stage/R3.1.2/fg/sCallH"))

@@ -1,6 +1,6 @@
 (import (core file) (core main) (core mm1) (core word-norm)
 	(prefix (only (R3.1.3 fwd det) F) det:)
-	(only (R3.2.3 a64 sem) bkM-nat bkM-add bkM-mul bkM-lt))
+	(only (model amd64 mem sem) bkM-nat bkM-add bkM-mul bkM-lt))
 
 (define F (proof-file "wrap.mm0"))
 (import-unit F det:F)

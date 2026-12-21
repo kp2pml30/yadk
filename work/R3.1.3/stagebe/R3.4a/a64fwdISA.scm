@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stagebe R3.4a a64fwdSlot) F) R3.1.3/stagebe/R3.4a/a64fwdSlot:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 x xsLib) xic-tab) xsLib:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-nat)
+		(only (model amd64 mem sem) bkM-lt bkM-nat)
 		(only (R3.1.3 stagebe R3.2.3 x xiLib) xic-lemma)
 		(only (R3.1.3 stagebe R3.2.3 x xsLib) xs-dbody xs-ex)
 		(only (R3.1.3 stagebe R3.4a a64fwdSlot) a64f-code a64f-four))

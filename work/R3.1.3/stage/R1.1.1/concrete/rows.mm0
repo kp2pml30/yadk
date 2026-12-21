@@ -1,6 +1,0 @@
-import "payload.mm0";
-import "../encoding/encoding.mm0";
-def word_row (A B C:class) (.n .t:set): class = $ word_graph n t (word_select n (t ec. A) (t ec. B) (t ec. C)) $;
-def word_domain (M:class) (.x:set): class = $ {x | word_below M x} $;
-def word_tail {b c:set} (P:wff b c) (s:set): wff = $ E. b E. c (zOp b c s /\ P) $;
-def word_triple {a b c:set} (P:wff a b c) (.s:set): class = $ word_graph a s (word_tail b c P s) $;

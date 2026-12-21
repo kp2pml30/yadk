@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 backend isa) F) R3.1.3/backend/isa:)
 		(only (R3.1.3 backend isa) p4-len p4-ops)
 		(only (R3.1.3 stagebe R3.2.3 x xsLib) xs-range)
-		(only (R3.2.3 a64 sem) bkM-nat bkM-ne bkM-pj bkM-tgt))
+		(only (model amd64 mem sem) bkM-nat bkM-ne bkM-pj bkM-tgt))
 	(export F p4-target p4-noOld p4-nos p4-slots p4-diff p4-branch p4-project p4-inject p4-decode)
 	(begin
 		(define F (unit "R3.1.3/backend/isaDecode"))

@@ -1,5 +1,0 @@
-import "../../../yair/irTsem.mm0";
-import "sumProg.mm0";
-import "sumValid.mm0";
---| Calls through a table of code values, after a table write of `addr ret`, pass validation
-theorem table_valid (acall aset aret: set): $ ir_valid (table_prog acall aset aret) $;

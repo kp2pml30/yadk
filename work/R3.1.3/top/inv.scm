@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 top step) F) R3.1.3/top/step:)
 		(only (R3.1.3 fe valid) fev-by)
-		(only (R3.2.2 stage R2.3.2b yair irData) ir_numNe)
+		(only (model yair irData) ir_numNe)
 		(prefix (only (R3.1.3 top step) bkSc-tab) step:)
 		(only (R3.1.3 stagebe R3.2.3 bk bkScong) bkSc-lemma)
 		(only (R3.1.3 top step) r34t-cong))

@@ -6,14 +6,14 @@
 		(prefix (only (R2.3.4 yair sumDen) F) R2.3.4/yair/sumDen:)
 		(prefix (only (R2.3.4 yair sumValid) F) R2.3.4/yair/sumValid:)
 		(prefix (only (R2.3.4 yair irTyping) F) R2.3.4/yair/irTyping:)
-		(prefix (only (R2.3.3 yair sum) F) R2.3.3/yair/sum:))
+		(prefix (only (model yair sum) F) model/yair/sum:))
 	(export F)
 	(begin
 		(define F (unit "R2.3.4/yair/sumTransfer"))
 		(import-unit F R2.3.4/yair/sumDen:F)
 		(import-unit F R2.3.4/yair/sumValid:F)
 		(import-unit F R2.3.4/yair/irTyping:F)
-		(import-unit F R2.3.3/yair/sum:F)
+		(import-unit F model/yair/sum:F)
 		(theorem F tr_hAt
 			((bound c o set) (P Q D class) (a set) (h #"yHas D c -> (yRun Q c o <-> yRun P c o)"))
 			#"yHas D a -> (yRun Q a o <-> yRun P a o)"

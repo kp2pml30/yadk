@@ -2,7 +2,7 @@
 (define-library (R3.1.3 bk auto)
 	(import (owl toplevel)
 		(core file)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numSet ir_numNe)
+		(only (model yair irData) ir_numSet ir_numNe)
 		(prefix (only (R3.1.3 bk inv) F) R3.1.3/bk/inv:))
 	(export F form? facts fact pick-term tags-ne apart)
 	(begin

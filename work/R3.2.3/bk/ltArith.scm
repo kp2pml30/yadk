@@ -3,11 +3,11 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (R3.2.3 a64 sem) F) R3.2.3/a64/sem:))
+		(prefix (only (model amd64 mem sem) F) model/amd64/mem/sem:))
 	(export F)
 	(begin
 		(define F (unit "R3.2.3/bk/ltArith"))
-		(import-unit F R3.2.3/a64/sem:F)
+		(import-unit F model/amd64/mem/sem:F)
 		# Common addends, half-open ranges, and the quotient of a word by its half modulus.
 		(theorem F bkU_leNot ((G wff) (A B class) (nb #"G -> pNat B") (le #"G -> word_le A B"))
 			#"G -> ~ paLT B A"

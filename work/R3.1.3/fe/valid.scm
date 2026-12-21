@@ -5,8 +5,8 @@
 		(core mm1)
 		(only (R3.1.1 fe solve) fev-finish fev-hyp)
 		(prefix (only (R3.1.3 fe defs) F) R3.1.3/fe/defs:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc ws-subst)
-		(only (R3.1.3 stage R2.3.2b yair sumValid) sv-arg sv-case sv-deref sv-eff sv-find sv-jmp sv-keff sv-kjmp sv-kop sv-lk sv-op))
+		(only (model wasm core cong) ws-cc ws-subst)
+		(only (model yair sumValid) sv-arg sv-case sv-deref sv-eff sv-find sv-jmp sv-keff sv-kjmp sv-kop sv-lk sv-op))
 	(export F fev-solve fev-auto fev-by fev-idx fev-n fev-unfold fev-hyp fev-ty fev-ety fev-args fev-c fev-tmpl fev-nat fev-code fev-L fev-S fev-R fev-lift fev-cl fev-chain fev-const fev-block fev-branches)
 	(begin
 		(define F (unit "R3.1.3/fe/valid"))

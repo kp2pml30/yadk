@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 fe memRun) F) R3.1.3/fe/memRun:)
 		(only (R3.1.3 fe mem) fem-app fem-up)
 		(only (R3.1.3 stage R3.1.2 fe runKit) fer-exps fer-h)
-		(only (R3.1.3 yair wordConv) chain ones tpw))
+		(only (model yair wordConv) chain ones tpw))
 	(export F fem-cj fem-k fem-core fem-mv kk16)
 	(begin
 		(define F (unit "R3.1.3/fe/memFacts"))

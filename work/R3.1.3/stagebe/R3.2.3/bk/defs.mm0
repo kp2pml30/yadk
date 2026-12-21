@@ -1,7 +1,7 @@
-import "../a64/model.mm0";
-import "../../../stage/R2.3.2b/yair/irTyping.mm0";
-import "../../../stage/R1.1.1/laws/laws.mm0";
-import "../../R3.3.1/writer/writer.mm0";
+import "../../../../../model/amd64/mem/model.mm0";
+import "../../../../../model/yair/irTyping.mm0";
+import "../../../../../model/yair/word-model/laws/laws.mm0";
+import "../../../../../model/elf/writer.mm0";
 --| Lists are `zOp` chains ending in an empty set (`ir_pair` of sets is `zOp`); `bk_tl` drops the head
 def bk_tl (.u .v .w: set): class = $ relationClass u v (E. w zOp w v u) $;
 def bk_drop (L J: class) (l .z .j: set): wff = $ E. z E. j ((z = L /\ j = J) /\ foldVal z bk_tl j l) $;

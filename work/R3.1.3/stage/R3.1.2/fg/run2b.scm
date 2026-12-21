@@ -5,8 +5,8 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fg defs) F) R3.1.3/fg/defs:)
 		(prefix (only (R3.1.3 fe valid) F) R3.1.3/fe/valid:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc)
-		(only (R3.1.1 stage R2.2-zf.1b run step) ws-nat))
+		(only (model wasm core cong) ws-cc)
+		(only (model wasm run step) ws-nat))
 	(export F fgr-sOI fgr-sO fgr-sI fgr-sR fgr-sBr fgr-deq fgr-opc fgr-immc)
 	(begin
 		(define F (unit "R3.1.3/stage/R3.1.2/fg/run2b"))

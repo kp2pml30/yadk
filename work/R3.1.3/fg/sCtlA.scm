@@ -10,9 +10,9 @@
 		(prefix (only (R3.1.3 stage R3.1.2 fg lay) F) R3.1.3/stage/R3.1.2/fg/lay:)
 		(prefix (only (R3.1.3 fg rebuild) F) R3.1.3/fg/rebuild:)
 		(prefix (only (R3.1.3 fe valid) F) R3.1.3/fe/valid:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc ws-cw)
+		(only (model wasm core cong) ws-cc ws-cw)
 		(only (R3.1.3 fe valid) fev-nat)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-pj)
+		(only (model yair irTyping) irt-app irt-pj)
 		(only (R3.1.3 stage R3.1.2 fg run2a) append))
 	(export F fgc-pj fgc-aw fgc-cat fgc-pset fgc-tw fgc-tws fgc-bh fgc-brif-pre fgc-c0 fgc-b4 fgc-in8 fgc-HC fgc-root fgc-base fgc-wrap)
 	(begin

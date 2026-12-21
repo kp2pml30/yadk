@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 bk table) F) R3.1.3/bk/table:)
 		(prefix (only (R3.1.3 bk bkScong) F) R3.1.3/bk/bkScong:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk dcell) F) R3.1.3/stagebe/R3.2.3/bk/dcell:)
-		(only (R3.2.3 a64 sem) bkM-lt)
+		(only (model amd64 mem sem) bkM-lt)
 		(only (R3.1.3 stagebe R3.2.3 bk encM) bkMp)
 		(only (R3.1.3 bk auto) tags-ne)
 		(prefix (only (R3.1.3 bk table) bkLc-tab) table:)

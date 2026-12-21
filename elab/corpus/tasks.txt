@@ -11,7 +11,7 @@ R3.2.1 fast none R3.2.1/r321 R3.2.1/r321.mm0
 R2.2-zf.2a fast none R2.2-zf.2a/zf2a R2.2-zf.2a/zf2a.mm0
 R2.2-zf.3 fast none R2.2-zf.3/zf3 R2.2-zf.3/zf3.mm0
 R2.3.4 fast none R2.3.4/yair/verified R2.3.4/yair/verified.mm0
-R3.1.3 fast none R3.1.3/yair/verified R3.1.3/yair/verified.mm0
+R3.1.3 fast none model/yair/all model/yair/all.mm0
 M-hello.1 fast none M-hello.1/compose/m1 M-hello.1/compose/m1.mm0
 SX-enc fast none SX/enc/check SX/enc/check.mm0
 SX-bridge fast none SX/bridge/bridge SX/bridge/bridge.mm0

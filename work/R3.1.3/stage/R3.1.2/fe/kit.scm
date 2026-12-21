@@ -5,8 +5,8 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fe vocab) F) R3.1.3/stage/R3.1.2/fe/vocab:)
 		(only (logic zf logic) foldl)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numNe)
-		(only (R3.1.3 stage R2.3.2b yair sumDen) nth))
+		(only (model yair irData) ir_numNe)
+		(only (model yair sumDen) nth))
 	(export F fek_acc fek_n6 fek_n2 fek_no fek_no%m fek_case fek_cell)
 	(begin
 		(define F (unit "R3.1.3/stage/R3.1.2/fe/kit"))

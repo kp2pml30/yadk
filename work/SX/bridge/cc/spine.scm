@@ -5,7 +5,7 @@
 		(core file)
 		(core mm1)
 		(only (SX enc gen) sx-sym-ne)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numSet)
+		(only (model yair irData) ir_numSet)
 		(prefix (only (SX bridge cc fold) F) SX/bridge/cc/fold:)
 		(prefix (only (SX bridge cc eqs) F) SX/bridge/cc/eqs:)
 		(prefix (only (SX bridge cc pred) F) SX/bridge/cc/pred:)

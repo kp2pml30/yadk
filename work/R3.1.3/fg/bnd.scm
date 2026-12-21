@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fg top) F) R3.1.3/fg/top:)
 		(rename (only (R3.1.2 fg rules) top-cc) (top-cc ws-cc))
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-pj))
+		(only (model yair irTyping) irt-app irt-expn irt-pj))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fg/bnd"))

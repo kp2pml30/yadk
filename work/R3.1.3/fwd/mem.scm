@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fwd src) F) src:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-nat)
+		(only (model amd64 mem sem) bkM-lt bkM-nat)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sCat sElim sExps sH sIexs)
 		(only (R3.1.3 stagebe R3.2.3 bk flow) sOr)
 		(only (R3.1.3 stagebe R3.2.3 x xsLib) xs-clt xs-cnat)

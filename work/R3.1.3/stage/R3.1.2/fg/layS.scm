@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 fg defs) F) R3.1.3/fg/defs:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg ty) F) R3.1.3/stage/R3.1.2/fg/ty:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg arith) F) R3.1.3/stage/R3.1.2/fg/arith:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc ws-cw))
+		(only (model wasm core cong) ws-cc ws-cw))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/stage/R3.1.2/fg/layS"))

@@ -7,7 +7,7 @@
 		(prefix (only (R3.1.3 stagebe R3.4a a64fwdWrite) F) R3.1.3/stagebe/R3.4a/a64fwdWrite:)
 		(prefix (only (R3.1.3 stagebe R3.4a a64fwdBank) F) R3.1.3/stagebe/R3.4a/a64fwdBank:)
 		(prefix (only (R3.1.3 stagebe R3.4a a64fwdISA) xic-tab) a64fwdISA:)
-		(only (R3.2.3 a64 sem) bkM-nat)
+		(only (model amd64 mem sem) bkM-nat)
 		(only (R3.1.3 stagebe R3.2.3 x xiLib) xic-lemma)
 		(only (R3.1.3 stagebe R3.4a a64fwdISA) a64f-ex a64f-oct))
 	(export F xic-tab n1f-oct n1f-rr n1f-g n1f-h)

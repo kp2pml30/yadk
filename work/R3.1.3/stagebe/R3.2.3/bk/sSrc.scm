@@ -4,12 +4,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk defs) F) R3.1.3/stagebe/R3.2.3/bk/defs:)
-		(prefix (only (R3.1.3 yair irCat) F) R3.1.3/yair/irCat:))
+		(prefix (only (model yair irCat) F) model/yair/irCat:))
 	(export F bkd-pth bkd-mp3 bkd-mp2 bks-an bks-ar bks-W2)
 	(begin
 		(define F (unit "R3.1.3/stagebe/R3.2.3/bk/sSrc"))
 		(import-unit F R3.1.3/stagebe/R3.2.3/bk/defs:F)
-		(import-unit F R3.1.3/yair/irCat:F)
+		(import-unit F model/yair/irCat:F)
 		# Lists
 		(theorem F bkS_LtlAt ((a b set) (bound w set)) #"iterEdge a b bk_tl <-> E. w zOp w b a"
 			'(!! relationAt u v @ exp @ !! exeqd w @ bitrd (Lsyl fOpR anr) (Lsyl opOut anl)))

@@ -6,8 +6,8 @@
 		(prefix (only (R3.1.3 fg layN) F) R3.1.3/fg/layN:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg layF) F) R3.1.3/stage/R3.1.2/fg/layF:)
 		(only (logic zf logic) foldl)
-		(only (R3.1.1 stage R2.2-zf.1b validation validation) ws-mcw ws-proj)
-		(only (R3.1.3 stage R2.3.2b yair sumDen) nth))
+		(only (model wasm validation validation) ws-mcw ws-proj)
+		(only (model yair sumDen) nth))
 	(export F fgl-cl fgl-l fgl-k fgl-nG fgl-nO fgl-sT fgl-exps fgl-conj fgl-range fgl-h fgl-o fgl-a fgl-q fgl-aO fgl-u fgl-g fgl-cpbt fgl-lcong fgl-iexs fgl-eexs fgl-f fgl-ap fgl-r fgl-n fgl-le0 fgl-nr fgl-fcong)
 	(begin
 		(define F (unit "R3.1.3/stage/R3.1.2/fg/layB"))

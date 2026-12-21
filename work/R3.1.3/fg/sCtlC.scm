@@ -4,10 +4,10 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 stage R3.1.2 fg termRk) F) R3.1.3/stage/R3.1.2/fg/termRk:)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc ws-cw)
+		(only (model wasm core cong) ws-cc ws-cw)
 		(only (R3.1.3 fg sCtlA) fgc-base fgc-c0 fgc-cat fgc-in8 fgc-pset fgc-wrap)
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj)
-		(only (R3.1.3 stage R2.3.2b yair sumDen) nth))
+		(only (model yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj)
+		(only (model yair sumDen) nth))
 	(export F fgc-bl)
 	(begin
 		(define F (unit "R3.1.3/fg/sCtlC"))

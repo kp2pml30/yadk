@@ -7,7 +7,7 @@
 		(prefix (only (R3.1.3 bk insFun) F) R3.1.3/bk/insFun:)
 		(prefix (only (R3.1.3 bk table) F) R3.1.3/bk/table:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk image) F) R3.1.3/stagebe/R3.2.3/bk/image:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-nat))
+		(only (model amd64 mem sem) bkM-lt bkM-nat))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/bk/heap"))

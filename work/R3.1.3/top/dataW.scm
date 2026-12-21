@@ -8,8 +8,8 @@
 		(prefix (only (R3.1.3 stage R3.1.2 fe sim) F) R3.1.3/stage/R3.1.2/fe/sim:)
 		(only (R3.1.3 fe mem) fem-app)
 		(only (logic zf logic) foldl)
-		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-unfold)
-		(only (R3.1.1 stage R2.3.2b yair sumDen) nth))
+		(only (model wasm core cong) ws-unfold)
+		(only (model yair sumDen) nth))
 	(export F r34w-nat r34w-set r34w-fl r34w-h r34w-isn r34w-ne r34w-range r34w-ms r34w-hn r34w-dn r34w-item r34w-heq r34w-put r34w-frame r34w-sat r34w-conj r34w-atPf r34w-bankPf r34w-cell r34w-cellPf r34w-hvZ r34w-lst r34w-nth r34w-els r34w-entC r34w-dc r34w-g r34w-rPK r34w-rH12 r34w-rWB r34w-rPN r34w-rFI r34w-rowPf r34w-rowZ)
 	(begin
 		(define F (unit "R3.1.3/top/dataW"))

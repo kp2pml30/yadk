@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.3 fg termB) F) R3.1.3/fg/termB:)
 		(prefix (only (R3.1.3 fg bnd) F) R3.1.3/fg/bnd:)
 		(rename (only (R3.1.2 fg rules) top-cc) (top-cc ws-cc))
-		(only (R3.1.3 stage R2.3.2b yair irTyping) irt-app irt-iands irt-pj irt-up))
+		(only (model yair irTyping) irt-app irt-iands irt-pj irt-up))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fg/term"))

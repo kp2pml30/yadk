@@ -4,7 +4,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fwd noLoop) F) R3.1.3/fwd/noLoop:)
 		(prefix (only (R3.1.3 top witness) F) R3.1.3/top/witness:)
-		(only (R3.2.3 a64 sem) bkM-lt bkM-mul bkM-nat bkM-suc)
+		(only (model amd64 mem sem) bkM-lt bkM-mul bkM-nat bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 x xsLib) xs-pw))
 	(export F)
 	(begin
