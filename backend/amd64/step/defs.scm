@@ -4,7 +4,9 @@
 		(prefix (only (backend amd64 layout layout) F) backend/amd64/layout/layout:)
 		(prefix (only (backend amd64 layout isaRun) F) backend/amd64/layout/isaRun:)
 		(prefix (only (backend amd64 layout packedWriter) F) backend/amd64/layout/packedWriter:)
-		(prefix (only (backend amd64 layout refMem) F) backend/amd64/layout/refMem:))
+		(prefix (only (backend amd64 layout refMem) F) backend/amd64/layout/refMem:)
+		(prefix (only (backend amd64 layout lim64) F) backend/amd64/layout/lim64:)
+		(prefix (only (backend amd64 layout refMem64) F) backend/amd64/layout/refMem64:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64/step/defs"))
@@ -12,6 +14,8 @@
 		(import-unit F backend/amd64/layout/isaRun:F)
 		(import-unit F backend/amd64/layout/packedWriter:F)
 		(import-unit F backend/amd64/layout/refMem:F)
+		(import-unit F backend/amd64/layout/lim64:F)
+		(import-unit F backend/amd64/layout/refMem64:F)
 		# The backend of R3.2.3 for byte memory. Data `D = <D0, Hs>`: R3.2.3's data `D0 = p4_old D`, then the declared heaps,
 		# each `<handle, <length, initial octets>>`. What a heap does not change keeps its `bk_` definition, at `p4_old D`
 		# Runs with the byte instructions of `p4_ins` besides those of R3.2.3, and silent `mmap` calls
@@ -33,9 +37,11 @@
 		(def F p4c_eff0 ((L J M T class) (dummy a e f k x y z set)) wff
 			#"E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ E. e (f = ir_eSet e /\ E. x E. y E. z (a = ir_l3 x y z /\ (p4c_arg L J M T x (ir_tTable ir_w64 e) /\ (p4c_arg L J M T y (ir_tWord ir_w64) /\ p4c_arg L J M T z e)))))")
 		(def F p4c_op1 ((L D J M T class) (dummy a f h k r x y set)) wff
-			#"E. f E. a E. k (bk_node L J M T = ir_op f a k /\ (paLT (bk_en L J M T) bk_fs /\ ( E. h ((f = ir_fMem h /\ a = cz) /\ E. r (word_below (p4_nh D) r /\ p4_handle D r = h)) \/ ((f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fTrunc8) /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w64))) \/ (f = ir_fZext8 /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w8))) \/ (f = ir_fLoad8 /\ E. x E. y (a = ir_l2 x y /\ (E. r p4c_direct L D J M T x r /\ p4c_arg L J M T y (ir_tWord ir_w64)))))))")
+			#"E. f E. a E. k (bk_node L J M T = ir_op f a k /\ (paLT (bk_en L J M T) bk_fs /\ ( E. h ((f = ir_fMem h /\ a = cz) /\ E. r (word_below (p4_nh D) r /\ p4_handle D r = h)) \/ ((f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fTrunc8) /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w64))) \/ (f = ir_fZext8 /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w8))) \/ (p4c_load f /\ E. x E. y (a = ir_l2 x y /\ (E. r p4c_direct L D J M T x r /\ p4c_arg L J M T y (ir_tWord ir_w64)))))))")
+		# The type of the value that effect `F` stores
+		(def F p4c_stTy ((F class)) class #"wr_ite (p4c_wide F) (ir_tWord ir_w64) (ir_tWord ir_w8)")
 		(def F p4c_eff1 ((L D J M T class) (dummy a f k r x y z set)) wff
-			#"E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ (f = ir_eStore8 /\ E. x E. y E. z (a = ir_l3 x y z /\ (E. r p4c_direct L D J M T x r /\ (p4c_arg L J M T y (ir_tWord ir_w64) /\ p4c_arg L J M T z (ir_tWord ir_w8))))))")
+			#"E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ (p4c_store f /\ E. x E. y E. z (a = ir_l3 x y z /\ (E. r p4c_direct L D J M T x r /\ (p4c_arg L J M T y (ir_tWord ir_w64) /\ p4c_arg L J M T z (p4c_stTy f))))))")
 		(def F p4c_midOk ((L D J M T class)) wff
 			#"(p4c_op0 L D J M T \/ p4c_eff0 L J M T) \/ (p4c_op1 L D J M T \/ p4c_eff1 L D J M T)")
 		# Terminator
@@ -76,11 +82,15 @@
 		# minus length decides in phase 8. Then rdx the base, rcx the octet address
 		(def F p4c_gcode ((X Y Z Q E class)) wff
 			#"((Q = mz /\ E = bk_eLd x_rcx Y) \/ (Q = u1 /\ E = bk_eShr bk_sh63) \/ (Q = u2 /\ E = bk_eJrcxz (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ (Q = Tb1 u1 /\ E = bk_eMovI x_rcx mz) \/ (Q = u4 /\ E = bk_eJmp)) \/ ((Q = Tb1 u2 /\ E = bk_eLd x_rcx Y) \/ (Q = Tb0 (Tb1 u1) /\ E = bk_eMovI x_rax Z) \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eSub x_rax x_rcx) \/ (Q = u8 /\ E = bk_eShr bk_sh63) \/ (Q = Tb1 u4 /\ E = bk_eMovI x_rax u1) \/ (Q = Tb0 (Tb1 u2) /\ E = bk_eSub x_rax x_rcx)) \/ ((Q = Tb1 (Tb1 u2) /\ E = bk_eJrcxz (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ (Q = Tb0 (Tb0 (Tb1 u1)) /\ E = bk_eMovI x_rcx mz) \/ (Q = Tb1 (Tb0 (Tb1 u1)) /\ E = bk_eJmp) \/ (Q = Tb0 (Tb1 (Tb1 u1)) /\ E = bk_eLd x_rdx X) \/ (Q = Tb1 (Tb1 (Tb1 u1)) /\ E = bk_eLd x_rcx Y))")
+		# The bound of the addresses of memory node `F` in a heap of length `Z`, and its access instruction
+		(def F p4c_lim ((F Z class)) class #"wr_ite (p4c_wide F) (p4_lim64 Z) Z")
+		(def F p4c_ldOp ((F class)) class #"wr_ite (p4c_wide F) p4_eLoad64 p4_eLoad8")
+		(def F p4c_stOp ((F class)) class #"wr_ite (p4c_wide F) p4_eStore64 p4_eStore8")
 		# Phase `Q` of node `(M, T)` of block `J` is the slot `E`: R3.2.3's operations, then the byte operations
 		(def F p4c_ins0 ((L D J M T Q E class) (dummy a b c e f h k l s v x y z set)) wff
 			#"E. f E. a E. k (bk_node L J M T = ir_op f a k /\ ( E. l ((f = ir_fConst1 l \/ f = ir_fConst64 l) /\ (Q = mz /\ E = bk_eMovI x_rax l)) \/ E. v E. s (f = ir_fAddr v s /\ (Q = mz /\ E = bk_eMovI x_rax (p4c_cv L v))) \/ E. h E. e (f = ir_fTable h e /\ (Q = mz /\ E = bk_eMovI x_rax (p4c_ta L D (bk_tix (p4_old D) h)))) \/ ((E. l (f = ir_fConst1 l \/ f = ir_fConst64 l) \/ (E. v E. s f = ir_fAddr v s \/ E. h E. e f = ir_fTable h e)) /\ (Q = u1 /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T)))) \/ E. x E. y (a = ir_l2 x y /\ ( (f = ir_fAdd64 \/ f = ir_fSub64 \/ f = ir_fEq64) /\ ((Q = mz /\ E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) x)) \/ (Q = u1 /\ E = bk_eLd x_rcx (p4c_xa L (bk_en L J M T) y))) \/ f = ir_fAdd64 /\ (Q = u2 /\ E = bk_eAdd x_rcx x_rax) \/ f = ir_fSub64 /\ (Q = u2 /\ E = bk_eSub x_rcx x_rax) \/ (f = ir_fAdd64 \/ f = ir_fSub64) /\ (Q = Tb1 u1 /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T))) \/ f = ir_fEq64 /\ ((Q = u2 /\ E = bk_eSub x_rax x_rcx) \/ (Q = Tb1 u1 /\ E = bk_eMovI x_rax u1) \/ (Q = u4 /\ E = bk_eJrcxz (Tb0 (Tb1 u4))) \/ (Q = Tb1 u2 /\ E = bk_eMovI x_rax mz) \/ (Q = Tb0 (Tb1 u1) /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T)))) \/ (E. e (f = ir_fGet e /\ (p4c_mcode L D (bk_en L J M T) x y Q E \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eLdx) \/ (Q = u8 /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T))))) \/ (f = ir_fLtU64 /\ bk_ltCode (p4c_xa L (bk_en L J M T) x) (p4c_xa L (bk_en L J M T) y) (p4c_ca L (bk_en L J M T)) Q E)))))) \/ E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ E. e (f = ir_eSet e /\ E. x E. y E. z (a = ir_l3 x y z /\ (p4c_mcode L D (bk_en L J M T) x y Q E \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) z)) \/ (Q = u8 /\ E = bk_eStx))))) \/ E. x (bk_node L J M T = ir_exit x /\ ((Q = mz /\ E = bk_eLd x_rdi (p4c_xa L (bk_en L J M T) x)) \/ (Q = u1 /\ E = bk_eMovI x_rax x_exitNr) \/ (Q = u2 /\ E = bk_eSys))) \/ E. x E. a (bk_node L J M T = ir_jmp x a /\ ((Q = mz /\ E = bk_eLd x_rcx (p4c_xa L (bk_en L J M T) x)) \/ p4c_jcode L (bk_en L J M T) a Q E \/ (Q = pAdd (pMul u4 (bk_len a)) u1 /\ E = bk_eJmp))) \/ E. x E. b E. c (bk_node L J M T = ir_br x b c /\ ((Q = mz /\ E = bk_eLd x_rcx (p4c_xa L (bk_en L J M T) x)) \/ (Q = u1 /\ E = bk_eJrcxz (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ (Q = u2 /\ E = bk_eMovI x_rcx (bk_addr (p4c_idx L J M u1 mz))) \/ (Q = Tb1 u1 /\ E = bk_eJmp) \/ (Q = u4 /\ E = bk_eMovI x_rcx (bk_addr (p4c_idx L J (ms M) mz mz))) \/ (Q = Tb1 u2 /\ E = bk_eJmp)))")
 		(def F p4c_ins1 ((L D J M T Q E class) (dummy a f h k r x y z set)) wff
-			#"E. f E. a E. k (bk_node L J M T = ir_op f a k /\ ( E. h (f = ir_fMem h /\ ((Q = mz /\ E = bk_eMovI x_rax (p4c_ha L D (p4c_hix D h))) \/ (Q = u1 /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T))))) \/ (p4c_unary f /\ E. x (a = ir_l1 x /\ p4c_ucode f (p4c_xa L (bk_en L J M T) x) (p4c_ca L (bk_en L J M T)) Q E)) \/ (f = ir_fLoad8 /\ E. x E. y E. r (a = ir_l2 x y /\ (p4c_direct L D J M T x r /\ (p4c_gcode (p4c_xa L (bk_en L J M T) x) (p4c_xa L (bk_en L J M T) y) (p4_hlen D r) Q E \/ (Q = u10 /\ E = p4_eLoad8) \/ (Q = Tb1 u8 /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T))))))))) \/ E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ (f = ir_eStore8 /\ E. x E. y E. z E. r (a = ir_l3 x y z /\ (p4c_direct L D J M T x r /\ (p4c_gcode (p4c_xa L (bk_en L J M T) x) (p4c_xa L (bk_en L J M T) y) (p4_hlen D r) Q E \/ (Q = u10 /\ E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) z)) \/ (Q = Tb1 u8 /\ E = p4_eStore8))))))")
+			#"E. f E. a E. k (bk_node L J M T = ir_op f a k /\ ( E. h (f = ir_fMem h /\ ((Q = mz /\ E = bk_eMovI x_rax (p4c_ha L D (p4c_hix D h))) \/ (Q = u1 /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T))))) \/ (p4c_unary f /\ E. x (a = ir_l1 x /\ p4c_ucode f (p4c_xa L (bk_en L J M T) x) (p4c_ca L (bk_en L J M T)) Q E)) \/ (p4c_load f /\ E. x E. y E. r (a = ir_l2 x y /\ (p4c_direct L D J M T x r /\ (p4c_gcode (p4c_xa L (bk_en L J M T) x) (p4c_xa L (bk_en L J M T) y) (p4c_lim f (p4_hlen D r)) Q E \/ (Q = u10 /\ E = p4c_ldOp f) \/ (Q = Tb1 u8 /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T))))))))) \/ E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ (p4c_store f /\ E. x E. y E. z E. r (a = ir_l3 x y z /\ (p4c_direct L D J M T x r /\ (p4c_gcode (p4c_xa L (bk_en L J M T) x) (p4c_xa L (bk_en L J M T) y) (p4c_lim f (p4_hlen D r)) Q E \/ (Q = u10 /\ E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) z)) \/ (Q = Tb1 u8 /\ E = p4c_stOp f))))))")
 		(def F p4c_ins ((L D J M T Q E class)) wff #"p4c_ins0 L D J M T Q E \/ p4c_ins1 L D J M T Q E")
 		# The slot table, and the initial values of the frame and table cells
 		(def F p4c_E ((L D class) (dummy e i j m q t set)) class

@@ -22,10 +22,10 @@
 		# The byte operations by head tag, as `bkS_nTree` has the others, and their result types
 		(define more-tree
 			'((and (or (atom 6 ir_czIsSet) (atom 12 ir_czIsSet)))
-				(and (or (or (atom 5 ir_czIsSet) (atom 13 ir_czIsSet)) (atom 14 ir_czIsSet)))
+				(and (or (or (or (atom 5 ir_czIsSet) (atom 13 ir_czIsSet)) (atom 14 ir_czIsSet)) (atom 15 ir_czIsSet)))
 				(ex h2 (and (atom 9 ir_setIsSet)))))
 		(def F local p4cS_nK6 ((F T class) (dummy h set)) wff
-			#"((F = ir_fLoad8 \/ F = ir_fTrunc8) /\ T = ir_tWord ir_w8) \/ (((F = ir_fZext8 \/ F = ir_fShr32 \/ F = ir_fShl32) /\ T = ir_tWord ir_w64) \/ E. h (F = ir_fMem h /\ T = ir_tMem ir_w64))")
+			#"((F = ir_fLoad8 \/ F = ir_fTrunc8) /\ T = ir_tWord ir_w8) \/ (((F = ir_fZext8 \/ F = ir_fShr32 \/ F = ir_fShl32 \/ F = ir_fLoad64) /\ T = ir_tWord ir_w64) \/ E. h (F = ir_fMem h /\ T = ir_tMem ir_w64))")
 		(define (clash t1 t2)
 			(bkS_nD1 t1
 				(lambda (n1 s1)

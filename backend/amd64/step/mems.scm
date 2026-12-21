@@ -5,9 +5,12 @@
 		(prefix (only (backend amd64 step inv) F) backend/amd64/step/inv:)
 		(prefix (only (backend amd64 step exec) F) backend/amd64/step/exec:)
 		(prefix (only (backend amd64 step heap) F) backend/amd64/step/heap:)
+		(prefix (only (backend amd64 step auto) F) backend/amd64/step/auto:)
 		(prefix (only (backend amd64 layout refMem) F) backend/amd64/layout/refMem:)
+		(prefix (only (backend amd64 layout refMem64) F) backend/amd64/layout/refMem64:)
 		(prefix (only (backend amd64 block flow) F) backend/amd64/block/flow:)
 		(only (model amd64 mem sem) bkM-lt bkM-nat)
+		(only (backend amd64 step auto) apart)
 		(only (backend amd64 block image) iUp iH iExps iApp))
 	(export F)
 	(begin
@@ -15,7 +18,9 @@
 		(import-unit F backend/amd64/step/inv:F)
 		(import-unit F backend/amd64/step/exec:F)
 		(import-unit F backend/amd64/step/heap:F)
+		(import-unit F backend/amd64/step/auto:F)
 		(import-unit F backend/amd64/layout/refMem:F)
+		(import-unit F backend/amd64/layout/refMem64:F)
 		(import-unit F backend/amd64/block/flow:F)
 		(define (use th hs) (let loop ((hs (cdr hs)) (p `(Lsyl ,th ,(car hs)))) (if (null? hs) p (loop (cdr hs) `(Lmpd ,(car hs) ,p)))))
 		# `W` is `M` but for the octets from offset `B` on
@@ -82,6 +87,16 @@
 							(!! iald i (exp (exp ,(iApp 'p4cM_wr8Out (h 1) (h 2) '(Lsyl anr anl)
 								`(inotda (sylc absurd (Lsyl ordIrrefl (Lsyl ,(h 2) anl))
 									(mpbid (Lsyl word_ltCongL anr) (Lsyl (bkM_ltLe (Lsyl anr anl) anr ,(h 3)) anl)))))))))))))
+		# A quadword write keeps the octets below it
+		(theorem F p4cM_wrLow ((M Q X W C class))
+			#"a64_wr M (x_addr Q) X W -> pNat Q -> word_le C Q -> p4cM_low M W C"
+			(with-dummies (aux1)
+				(let ((h (lambda (k) (iUp 2 (iH 3 k)))))
+					(iExps 3
+						`(iand (Lsyl anll ,(iH 3 1))
+							(!! iald i (exp (exp
+								(Lmpd (orld (mpbird (Lsyl ordLtCongR (Lsyl x_offsetAddr ,(h 2))) (bkM_ltLe (Lsyl anr anl) anr ,(h 3))))
+									(Lmpd (Lsyl anr anl) (Lsyl (!! eal i) (Lsyl anr ,(h 1)))))))))))))
 		# A quadword write below offset `H` keeps the octets from `H` on
 		(theorem F p4cM_wrHi ((M Q X W H class) (i set))
 			#"a64_wr M (x_addr Q) X W -> pNat Q -> word_le (pAdd Q u8) H -> pNat i -> x_at W (pAdd H i) = x_at M (pAdd H i)"
@@ -188,6 +203,27 @@
 										`(sylc p4cH_lenWord ,(u 1) anr) (u 6) (u 7)
 										`(mpbid (p4cX_wr8D (La1i mEqId)
 												(mEqTrd (Daddass (La1i tu400000) ,hn ,(u 4)) (Taddeq2d (Lsyl Taddeq1 (opsSym (Lsyl p4cM_placeCong ,sr))))) (La1i mEqId)) ,(u 8))))))))))
+		(theorem F p4cM_memsStore64 ((L D E X class) (w d m m2 r set))
+			#"p4c_ok L D -> p4c_mems L D w m -> word_below (p4_nh D) r -> pNat E -> paLT E (p4_lim64 (p4_hlen D r)) -> pNat X /\ paLT X word_mod64 -> p4_st64 w E X d -> a64_wr m (pAdd (p4c_ha L D r) E) X m2 -> p4c_mems L D d m2"
+			(with-dummies ()
+				(let* ((u (lambda (k) (iUp 1 (iH 8 k)))) (hp `(Lsyl p4cL_srcHeaps (Lsyl anl ,(u 1)))) (hn '(La1i p4cH_hstartNat))
+						(sr (use 'p4cH_one (list hp 'anr (u 3)))))
+					(iExps 8
+						`(!! iald s (exp
+								,(use 'p4_refStore64
+									(list `(Lmpd anr (Lsyl (!! eal s) (Lsyl ,(iH 8 2) anl))) hn (u 4)
+										`(mpbird (Lsyl ordLtCongR (Lsyl p4_lim64Cong (Lsyl p4_hlenCong ,sr))) ,(u 5))
+										`(sylc p4cH_lenWord ,(u 1) anr) (u 6) (u 7)
+										`(mpbid (bkM_wrD (La1i mEqId)
+												(mEqTrd (Daddass (La1i tu400000) ,hn ,(u 4)) (Taddeq2d (Lsyl Taddeq1 (opsSym (Lsyl p4cM_placeCong ,sr))))) (La1i mEqId)) ,(u 8))))))))))
+		(theorem F p4cM_memsLoad64 ((L D P E X class) (w m set) (bound r set))
+			#"p4c_ok L D -> p4c_mems L D w m -> word_below (p4_nh D) r -> pNat E -> paLT E (p4_lim64 (p4_hlen D r)) -> a64_rd m (pAdd (p4c_ha L D r) E) X -> fer_op word_V P ir_fLoad64 (ir_l3 E fe_hM w) X"
+			(with-dummies ()
+				(let ((hn '(La1i p4cH_hstartNat)))
+					(iExps 6
+						(use 'p4_refLoad64
+							(list `(Lmpd ,(iH 6 3) (Lsyl (!! eal r) ,(iH 6 2))) hn (iH 6 4) (iH 6 5) `(sylc p4cH_lenWord ,(iH 6 1) ,(iH 6 3))
+								`(mpbid (bkM_rdD (La1i mEqId) (Daddass (La1i tu400000) ,hn ,(iH 6 4)) (La1i mEqId)) ,(iH 6 6))))))))
 		(theorem F p4cM_memsLoad ((L D class) (w m set) (bound r e set))
 			#"p4c_mems L D w m -> word_below (p4_nh D) r -> word_below (p4_hlen D r) e -> fe_hb w e (x_byte m (pAdd (p4c_ha L D r) e))"
 			(with-dummies ()
@@ -210,6 +246,59 @@
 				`(exp ,(use 'p4cM_wr8Low
 						(list `(mpbid (p4cX_wr8D (La1i mEqId) (Daddass (La1i tu400000) ,hn anl) (La1i mEqId)) anr)
 							`(sylc pAddNat ,hn anl) '(word_leI anl (La1i mEqId)))))))
+		(theorem F p4cM_storeLow64 ((L D E X class) (m m2 r set))
+			#"pNat E -> a64_wr m (pAdd (p4c_ha L D r) E) X m2 -> p4cM_low m m2 (p4_hstart (p4c_total L) D r)"
+			(let ((hn '(La1i p4cH_hstartNat)))
+				`(exp ,(use 'p4cM_wrLow
+						(list `(mpbid (bkM_wrD (La1i mEqId) (Daddass (La1i tu400000) ,hn anl) (La1i mEqId)) anr)
+							`(sylc pAddNat ,hn anl) '(word_leI anl (La1i mEqId)))))))
+		# A store `f` of 8 or 64 bits: the value stored, the step of the world, the one of the memory, and the precondition
+		(def F local p4cM_val ((F X class)) wff #"F = ir_eStore8 /\ (pNat X /\ paLT X word_mod8) \/ F = ir_eStore64 /\ (pNat X /\ paLT X word_mod64)")
+		(def F local p4cM_st ((F class) (w set) (E X class) (d set)) wff #"F = ir_eStore8 /\ fe_st w E X d \/ F = ir_eStore64 /\ p4_st64 w E X d")
+		(def F local p4cM_wr ((F M A X W class)) wff #"F = ir_eStore8 /\ p4_wr8 M A X W \/ F = ir_eStore64 /\ a64_wr M A X W")
+		(def F local p4cM_can ((F P X E class) (w set)) wff #"F = ir_eStore8 /\ fem_sok P X E w \/ F = ir_eStore64 /\ p4_sok64 P X E w")
+		(define kinds-ne (apart '(ir_eStore8) '(ir_eStore64)))
+		(theorem F p4cM_at8 ((F class) (A B wff)) #"F = ir_eStore8 -> (F = ir_eStore8 /\ A \/ F = ir_eStore64 /\ B <-> A)"
+			`(ibid (eord (exp anrr) (exp (p4c_clash ,kinds-ne anl anrl))) (exp (orld (iand anl anr)))))
+		(theorem F p4cM_at64 ((F class) (A B wff)) #"F = ir_eStore64 -> (F = ir_eStore8 /\ A \/ F = ir_eStore64 /\ B <-> B)"
+			`(ibid (eord (exp (p4c_clash ,kinds-ne anrl anl)) (exp anrr)) (exp (orrd (iand anl anr)))))
+		(theorem F p4cM_limAt8 ((f set) (Z class)) #"f = ir_eStore8 -> p4c_lim f Z = Z" '(Lsyl wr_iteF (Lsyl p4c_wide8 orr)))
+		(theorem F p4cM_limAt64 ((f set) (Z class)) #"f = ir_eStore64 -> p4c_lim f Z = p4_lim64 Z" '(Lsyl wr_iteT orr))
+		# `(kinds n p)`: a proof for both kinds with `p4c_store f` the first of `n` hypotheses. `p` gets the lemma of the
+		# kind among 2, hypothesis `k`, hypothesis `k` at the kind, hypothesis `k` as the bound
+		(define (kinds n goal p)
+			(let ((one (lambda (at lim pick)
+							(let* ((h (lambda (k) `(Lsyl ,(iH n k) anl))) (q (p pick h (lambda (k) `(mpbid (Lsyl ,at anr) ,(h k))) (lambda (k) `(mpbid (Lsyl ordLtCongR (Lsyl ,lim anr)) ,(h k))))))
+								`(exp ,(if goal `(mpbird (Lsyl ,at anr) ,q) q))))))
+				(iExps n
+					`(Lmpd ,(iH n 1)
+						(eord ,(one 'p4cM_at8 'p4cM_limAt8 (lambda (a b) a)) ,(one 'p4cM_at64 'p4cM_limAt64 (lambda (a b) b)))))))
+		(theorem F p4cM_canI ((L D P E X class) (f w m set) (bound r set))
+			#"p4c_store f -> p4c_ok L D -> p4c_mems L D w m -> word_below (p4_nh D) r -> pNat E -> paLT E (p4c_lim f (p4_hlen D r)) -> p4cM_val f X -> p4cM_can f P X E w"
+			(kinds 7 #t
+				(lambda (pick h at lim)
+					(pick (use 'p4cM_sok (list (h 2) (h 3) (h 4) (h 5) (lim 6) (at 7)))
+						(use 'p4_refSok64 (list `(Lmpd ,(h 4) (Lsyl (!! eal r) ,(h 3))) (h 5) (lim 6) `(sylc p4cH_lenWord ,(h 2) ,(h 4)) (at 7)))))))
+		(theorem F p4cM_canSt ((P E X class) (f w set) (bound d set))
+			#"p4c_store f -> p4cM_can f P X E w -> E. d p4cM_st f w E X d"
+			(with-dummies (aux1 aux2 aux3 aux4)
+				(kinds 2 #f
+					(lambda (pick h at lim)
+						`(Lmpd (Lsyl anr ,(at 2)) (!! eximd d (exp (mpbird (Lsyl ,(pick 'p4cM_at8 'p4cM_at64) (Lsyl anr anl)) anr))))))))
+		(theorem F p4cM_stSame ((E X class) (f w d set))
+			#"p4c_store f -> p4cM_st f w E X d -> pNat E -> paLT E word_mod64 -> p4cM_val f X -> fem_tsame w d"
+			(kinds 5 #f
+				(lambda (pick h at lim)
+					(pick (use 'fem_stTs (list (at 2) (h 3) (h 4) `(Lsyl anl ,(at 5)) `(Lsyl anr ,(at 5))))
+						(use 'p4_st64Same (list (at 2) (h 3) (h 4) (at 5)))))))
+		(theorem F p4cM_wrMems ((L D E X class) (f w d m m2 r set))
+			#"p4c_store f -> p4c_ok L D -> p4c_mems L D w m -> word_below (p4_nh D) r -> pNat E -> paLT E (p4c_lim f (p4_hlen D r)) -> p4cM_val f X -> p4cM_st f w E X d -> p4cM_wr f m (pAdd (p4c_ha L D r) E) X m2 -> p4c_mems L D d m2"
+			(kinds 9 #f
+				(lambda (pick h at lim)
+					(use (pick 'p4cM_memsStore 'p4cM_memsStore64) (list (h 2) (h 3) (h 4) (h 5) (lim 6) (at 7) (at 8) (at 9))))))
+		(theorem F p4cM_wrLows ((L D E X class) (f m m2 r set))
+			#"p4c_store f -> pNat E -> p4cM_wr f m (pAdd (p4c_ha L D r) E) X m2 -> p4cM_low m m2 (p4_hstart (p4c_total L) D r)"
+			(kinds 3 #f (lambda (pick h at lim) (use (pick 'p4cM_storeLow 'p4cM_storeLow64) (list (h 2) (at 3))))))
 		(theorem F p4cM_lowCell ((L D C R Y M W class))
 			#"p4cM_low M W (p4_hstart (p4c_total L) D R) -> a64_rd M (p4c_ca L C) Y -> pNat C -> paLT C (bk_ncells (p4_old D)) -> a64_rd W (p4c_ca L C) Y"
 			(let ((ca `(bkM_rdD (La1i mEqId) (Lsyl p4cM_caOff ,(iH 4 3)) (La1i mEqId))))

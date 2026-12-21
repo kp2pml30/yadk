@@ -120,6 +120,10 @@
 			'(ir_sIsSet ir_n11IsSet))
 		(theorem F ir_n13IsSet () #"ir_isSet ir_n13"
 			'(ir_sIsSet ir_n12IsSet))
+		(theorem F ir_n14IsSet () #"ir_isSet ir_n14"
+			'(ir_sIsSet ir_n13IsSet))
+		(theorem F ir_n15IsSet () #"ir_isSet ir_n15"
+			'(ir_sIsSet ir_n14IsSet))
 		(theorem F ir_sNeCz ((A class)) #"~ ir_s A = cz"
 			'(ir_pairNeCz ir_czIsSet))
 		(theorem F ir_czNeS ((A class)) #"~ cz = ir_s A"

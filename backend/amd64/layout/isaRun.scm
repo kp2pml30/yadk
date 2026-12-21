@@ -55,7 +55,9 @@
 		(theorem F pub p4_newNotLegacy ((M P R N S W R2 N2 S2 W2 class))
 			#"p4_new M P R N S W -> ~ a64_ins M P R2 N2 S2 W2"
 			'(eori (Lsyl p4_noOldLoad8 anl)
-				(eori (Lsyl p4_noOldStore8 anl) (eori (Lsyl p4_noOldZx8 anl) (Lsyl p4_noOldShl32 anl)))))
+				(eori (Lsyl p4_noOldStore8 anl)
+					(eori (Lsyl p4_noOldZx8 anl)
+						(eori (Lsyl p4_noOldShl32 anl) (eori (Lsyl p4_noOldLoad64 anl) (Lsyl p4_noOldStore64 anl)))))))
 		(theorem F pub p4_legacyOnly ((M P R N S W R2 N2 S2 W2 class))
 			#"a64_ins M P R2 N2 S2 W2 -> (p4_ins M P R N S W <-> a64_ins M P R N S W)"
 			'(Lsyl bior2 (con2 p4_newNotLegacy)))))

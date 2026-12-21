@@ -143,8 +143,8 @@
 					(Lmpd (Lsyl h anll) (!! eximd r @ anim2d @ exp @ mEqTrd anr (Lsyl Teqcom (Lsyl anr anl))))))))))
 		(define x1 (set-list '(hX)))
 		(define (un-rule i tag cond gives val)
-			`(!! tm_opI1 k m t (ir_pairIsSet ,(if (= tag 14) 'ir_catS14 (ir_numSet tag)) ir_czIsSet) ,x1
-				(tm_extra (ir_pairIsSet ,(if (= tag 14) 'ir_catS14 (ir_numSet tag)) ir_czIsSet) ,x1 ir_setIsSet ,gives) ,(if (eq? val 'w8) '(La1i (absurd tm_word8)) (no-mem val))
+			`(!! tm_opI1 k m t (ir_pairIsSet ,(ir_numSet tag) ir_czIsSet) ,x1
+				(tm_extra (ir_pairIsSet ,(ir_numSet tag) ir_czIsSet) ,x1 ir_setIsSet ,gives) ,(if (eq? val 'w8) '(La1i (absurd tm_word8)) (no-mem val))
 				(exp ,(alt i 4 `(iand (La1i ,cond) (!! tm_exI x (La1i (tm_atX hX)) @ iand ,(same-list (list (eqn 1 1))) ,(typed (ctx 1 2) (eqn 1 1) 'hX)))))))
 		(theorem F tm_word8 () #"~ ir_tWord ir_w8 = ir_tMem ir_w64" (tags-ne 0 'ir_catS1 2 'ir_catS2))
 		(theorem F tm_shr ((P wff) (L D J G X class) (hX #"tm_at G X (ir_tWord ir_w64)")) #"P -> tm_op L D J G ir_fShr32 (ir_l1 X) (ir_tWord ir_w64)"

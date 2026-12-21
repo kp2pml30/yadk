@@ -28,10 +28,6 @@
 			'(ax_mp ir_catS8 @ ax_mp ir_czIsSet ir_pairIsSet))
 		(theorem F ir_catS10 () #"ir_isSet ir_n10"
 			'(ax_mp ir_catS9 @ ax_mp ir_czIsSet ir_pairIsSet))
-		(theorem F ir_catS14 () #"ir_isSet ir_n14"
-			'(ir_sIsSet ir_n13IsSet))
-		(theorem F ir_catS15 () #"ir_isSet ir_n15"
-			'(ir_sIsSet ir_catS14))
 		(theorem F ir_catPS ((a b set)) #"ir_isSet (ir_pair a b)"
 			'(ax_mp ir_setIsSet @ ax_mp ir_setIsSet ir_pairIsSet))
 		(theorem F ir_catZNe ((A class)) #"~ cz = ir_s A"
@@ -68,7 +64,7 @@
 		(define (catS k)
 			(mm1-nth k
 				'(ir_czIsSet ir_catS1 ir_catS2 ir_catS3 ir_catS4 ir_catS5 ir_catS6 ir_catS7 ir_catS8 ir_catS9
-					ir_catS10 ir_n11IsSet ir_n12IsSet ir_n13IsSet ir_catS14 ir_catS15)))
+					ir_catS10 ir_n11IsSet ir_n12IsSet ir_n13IsSet ir_n14IsSet ir_n15IsSet)))
 		# proof of `~ n_i = n_j`, with `n_0 = cz`
 		(define (catNe i j)
 			(if (< i j)

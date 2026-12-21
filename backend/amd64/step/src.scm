@@ -130,10 +130,11 @@
 						(exp
 							(sylc opUnique ,(A 4 'anl)
 								(mpbird (bitrd (Lsyl opCongA ,g2) (Lsyl opCongB (Lsyl anr ,gt))) ,(A 4 'anr))))))))))))))))))
-		(theorem F p4cB_stFun ((w d d2 set) (E B class)) #"fe_st w E B d -> fe_st w E B d2 -> d =s d2"
+		# A store of 8 or 64 bits: the world after it is unique and is what its effect gives
+		(define (st-fun width)
 			(let*
 				((e (lambda (p) `(Lsyl (bi1i mSetEq) (mEqTrd (Lsyl ,p (Lsyl anl anr)) (opsSym (Lsyl ,p (Lsyl anl anl)))))))
-					(k1 (lambda (h) `(Lsyl (bi1i (ax_mp fer_w64u fer_num64)) (Lsyl anl (Lsyl anr ,h))))))
+					(k1 (lambda (h) `(Lsyl (bi1i (ax_mp ,width fer_num64)) (Lsyl anl (Lsyl anr ,h))))))
 				`(!! eex h (!! eex e (!! eex b (imp (Lcom12 (!! eex k (Lcom12 (exp
 					(Lcom12 (!! eex h2 (!! eex e2 (!! eex b2 (imp (Lcom12 (!! eex k2 (Lcom12 (exp (exp
 						(sylc p4cB_updFun (Lsyl anr (Lsyl anr anr))
@@ -142,19 +143,55 @@
 									(iand (iand ,(e 'anll) ,(e 'anr))
 										(iand ,(e 'anlr) (Lsyl (bi1i mSetEq) (mEqTrd ,(k1 'anr) (opsSym ,(k1 'anl)))))))
 								(Lsyl anr (Lsyl anr anl))))))))))))))))))))))))
+		(define st-cong '(exeqd @ exeqd @ exeqd @ aneq2d @ exeqd @ aneq2d @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq2d opCongP))
+		(define (eff-r res fun cong)
+			(iExps 5
+				`(bitrd ,(use res (map (lambda (k) (iH 5 k)) '(1 2 3 4)))
+					(ibid (exp (sylc ,fun anr anlr)) (exp (mpbird (Lsyl ,cong anr) anlr))))))
+		(theorem F p4cB_stFun ((w d d2 set) (E B class)) #"fe_st w E B d -> fe_st w E B d2 -> d =s d2" (st-fun 'fer_w64u))
 		(theorem F p4cB_stCongD ((w d d2 set) (E B class)) #"d =s d2 -> (fe_st w E B d <-> fe_st w E B d2)"
-			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
-				'(exeqd @ exeqd @ exeqd @ aneq2d @ exeqd @ aneq2d @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq2d opCongP)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) st-cong))
 		(theorem F p4cB_effR ((f q w d u set) (X E class))
 			#"ir_isSet X -> ir_isSet E -> f = ir_eStore8 -> q = ir_pair X (ir_l3 E fe_hM w) -> fe_st w E X d -> (ir_effR word_V f q u <-> u =s d)"
-			(iExps 5
-				`(bitrd ,(use 'fem_effRSt (map (lambda (k) (iH 5 k)) '(1 2 3 4)))
-					(ibid (exp (sylc p4cB_stFun anr anlr)) (exp (mpbird (Lsyl p4cB_stCongD anr) anlr))))))
-		(theorem F p4cB_coreSt ((P class) (x y y3 a b c d k t g w s z n s2 o set))
-			#"(fem_sok P c b w /\ a = fe_hM) /\ (((ir_look g x a /\ ir_look g y b) /\ ir_look g y3 c) /\ ((zEmpty z /\ zEmpty n) /\ (fe_st w b c d /\ ir_state z k g d n s2))) -> zEmpty z -> t = ir_eff ir_eStore8 (ir_l3 x y y3) k -> ir_state z t g w n s -> (ir_out word_V P s o <-> ir_out word_V P s2 o)"
+			(eff-r 'fem_effRSt 'p4cB_stFun 'p4cB_stCongD))
+		(theorem F p4cB_stFun64 ((w d d2 set) (E X class)) #"p4_st64 w E X d -> p4_st64 w E X d2 -> d =s d2"
+			(st-fun '(iani (mpbir (bNatCong p4Q_c8) tu8) (mpbir (word_ltCongL p4Q_c8) p4Q_lt8))))
+		(theorem F p4cB_stCongD64 ((w d d2 set) (E X class)) #"d =s d2 -> (p4_st64 w E X d <-> p4_st64 w E X d2)"
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) st-cong))
+		(theorem F p4cB_effR64 ((f q w d u set) (X E class))
+			#"ir_isSet X -> ir_isSet E -> f = ir_eStore64 -> q = ir_pair X (ir_l3 E fe_hM w) -> p4_st64 w E X d -> (ir_effR word_V f q u <-> u =s d)"
+			(eff-r 'p4_refStoreRes64 'p4cB_stFun64 'p4cB_stCongD64))
+		# The store `F` of `X` at `E` has its precondition in world `w` and gives exactly `d`
+		(def F local p4cB_does ((F P X E class) (w d set) (dummy f q u set)) wff
+			#"A. f A. q (f = F -> q = ir_pair X (ir_l3 E fe_hM w) -> ir_effG word_V P f q /\ A. u (ir_effR word_V f q u <-> u =s d))")
+		(theorem F p4cB_doesAt ((bound f q u set) (F P X E class) (w d set))
+			#"p4cB_does F P X E w d -> f = F -> q = ir_pair X (ir_l3 E fe_hM w) -> ir_effG word_V P f q /\ A. u (ir_effR word_V f q u <-> u =s d)"
+			'(Lsyl (!! eal q) (Lsyl (!! eal f) Lid)))
+		(define (does ok res)
+			(let ((h (lambda (k) (iUp 2 (iH 3 k)))))
+				(let ((f= `(mEqTrd anlr ,(h 1))))
+					(iExps 3
+						`(!! iald f (!! iald q (exp (exp
+							(iand ,(use ok (list (h 2) f= 'anr))
+								(!! iald u ,(use res (list `(Lsyl an3l ,(h 2)) `(Lsyl anllr ,(h 2)) f= 'anr (h 3)))))))))))))
+		(theorem F p4cB_does8 ((F P X E class) (w d set)) #"F = ir_eStore8 -> fem_sok P X E w -> fe_st w E X d -> p4cB_does F P X E w d"
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (does 'fem_sokG 'p4cB_effR)))
+		(theorem F p4cB_sokG64 ((bound f q set) (P X E class) (w set))
+			#"p4_sok64 P X E w -> f = ir_eStore64 -> q = ir_pair X (ir_l3 E fe_hM w) -> ir_effG word_V P f q"
+			(with-dummies (aux1) '(Lsyl (!! eal q) @ Lsyl (!! eal f) anlr)))
+		(theorem F p4cB_does64 ((F P X E class) (w d set)) #"F = ir_eStore64 -> p4_sok64 P X E w -> p4_st64 w E X d -> p4cB_does F P X E w d"
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (does 'p4cB_sokG64 'p4cB_effR64)))
+		(theorem F p4cB_doesSt ((P X E class) (f w d set)) #"p4c_store f -> p4cM_can f P X E w -> p4cM_st f w E X d -> p4cB_does f P X E w d"
+			(let ((h (lambda (at k) `(mpbid (Lsyl ,at anr) (Lsyl ,(iH 3 k) anl)))))
+				(iExps 3
+					`(Lmpd ,(iH 3 1)
+						(eord (exp ,(use 'p4cB_does8 (list 'anr (h 'p4cM_at8 2) (h 'p4cM_at8 3))))
+							(exp ,(use 'p4cB_does64 (list 'anr (h 'p4cM_at64 2) (h 'p4cM_at64 3)))))))))
+		(theorem F p4cB_coreSt ((P F class) (x y y3 a b c d k t g w s z n s2 o set) (hF #"ir_isSet F"))
+			#"(p4cB_does F P c b w d /\ a = fe_hM) /\ (((ir_look g x a /\ ir_look g y b) /\ ir_look g y3 c) /\ ((zEmpty z /\ zEmpty n) /\ ir_state z k g d n s2)) -> zEmpty z -> t = ir_eff F (ir_l3 x y y3) k -> ir_state z t g w n s -> (ir_out word_V P s o <-> ir_out word_V P s2 o)"
 			(let*
 				((at (lambda (p h) `(Lsyl ,p ,h))) (T (lambda (p) `(Lsyl ,p anl))) (L (lambda (p) `(Lsyl ,p (Lsyl anl anr))))
-					(Z (lambda (p) `(Lsyl ,p (Lsyl anl (Lsyl anr anr))))) (U (lambda (p) `(Lsyl ,p (Lsyl anr (Lsyl anr anr)))))
+					(Z (lambda (p) `(Lsyl ,p (Lsyl anl (Lsyl anr anr))))) (U '(Lsyl anr (Lsyl anr anr)))
 					(H4 '(Lsyl an5l anl))
 					(l3 (use 'bkS_dl3 '((Lsyl an4lr anl) (Lsyl an3lr anl) (Lsyl anllr anl) (Lsyl anlr anl))))
 					(arg
@@ -162,31 +199,34 @@
 							(sylc ir_pairEq (La1i mEqId)
 								(mEqTrd ,l3
 									(sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq ,(at (T 'anr) H4) (La1i mEqId)))))))
-					(guard `(exp ,(use 'fem_sokG (list (at (T 'anl) H4) 'anr arg))))
-					(result `(exp ,(use '(p4cB_effR ir_setIsSet ir_setIsSet) (list 'anr arg (at (U 'anl) H4)))))
+					(sem (use 'p4cB_doesAt (list (at (T 'anl) H4) 'anr arg)))
+					(guard `(exp (Lsyl anl ,sem))) (result `(exp (Lsyl eal (Lsyl anr ,sem))))
 					(Hn `(Lsyl an5l ,(bks-an 4)))
 					(end
 						`(exp (exp (exp (exp ,(use 'bkS_soutSt
 							`((sylc bkS_demptyEq (Lsyl anr ,(bks-an 3)) ,(at (Z 'anl) Hn)) (Lsyl (bi1i mSetEq) (Lsyl anr anl)) (La1i eqid)
-								(La1i eqid) (sylc bkS_demptyEq (Lsyl anr ,(bks-an 2)) ,(at (Z 'anr) Hn)) anr ,(at (U 'anr) Hn))))))))
-					(hF '(ir_pairIsSet ir_czIsSet ir_czIsSet)) (hK `(ir_pairIsSet ir_n1IsSet (ir_pairIsSet ,hF ir_setIsSet)))
+								(La1i eqid) (sylc bkS_demptyEq (Lsyl anr ,(bks-an 2)) ,(at (Z 'anr) Hn)) anr ,(at U Hn))))))))
+					(hK '(ir_pairIsSet ir_n1IsSet (ir_pairIsSet hF ir_setIsSet)))
 					(a1 '(ir_pairIsSet ir_setIsSet ir_czIsSet)) (a2 `(ir_pairIsSet ir_setIsSet ,a1))
 					(look (lambda (p n) `(Lsyl bkS_slkEq ,(at (L p) (bks-an n))))))
-				(with-dummies ()
-					`(!! bkS_brCodeE y1 c1 m0 n1 d1 ,hF (ir_pairIsSet ir_setIsSet ,a2) ir_setIsSet
+				(with-dummies (aux1)
+					`(!! bkS_brCodeE y1 c1 m0 n1 d1 hF (ir_pairIsSet ir_setIsSet ,a2) ir_setIsSet
 						(!! bkS_drArg xa ca m1 da ia ir_setIsSet ,a2 ,hK ,(look 'anll 2)
 							(!! bkS_drArg xb cb m2 db ib ir_setIsSet ,a1 ,hK ,(look 'anlr 3)
 								(!! bkS_drArg xc cc m3 dc ic ir_setIsSet ir_czIsSet ,hK ,(look 'anr 4)
-									(!! bkS_brKEff u2 z2 n2 d2 f bb ,hF ir_setIsSet ,guard ,result ,end))))))))
-		(theorem F p4cB_nodeSt ((bound s2 o set) (P class) (x y y3 a b c d k t g w s z n set))
-			#"fem_sok P c b w -> a = fe_hM -> zEmpty z -> zEmpty n -> ir_look g x a -> ir_look g y b -> ir_look g y3 c -> fe_st w b c d -> t = ir_eff ir_eStore8 (ir_l3 x y y3) k -> ir_state z t g w n s -> E. s2 (ir_state z k g d n s2 /\ A. o (ir_out word_V P s o <-> ir_out word_V P s2 o))"
-			(let ((h (lambda (k) (iH 11 k))))
-				(iExps 10
+									(!! bkS_brKEff u2 z2 n2 d2 f bb hF ir_setIsSet ,guard ,result ,end))))))))
+		(theorem F p4cB_nodeEff ((bound s2 o set) (P F class) (x y y3 a b c d k t g w s z n set) (hF #"ir_isSet F"))
+			#"p4cB_does F P c b w d -> a = fe_hM -> zEmpty z -> zEmpty n -> ir_look g x a -> ir_look g y b -> ir_look g y3 c -> t = ir_eff F (ir_l3 x y y3) k -> ir_state z t g w n s -> E. s2 (ir_state z k g d n s2 /\ A. o (ir_out word_V P s o <-> ir_out word_V P s2 o))"
+			(let ((h (lambda (k) (iH 10 k))))
+				(iExps 9
 					`(mpi ir_stateExists (!! eximd s2 (exp
 						(iand anr
 							(!! iald o
-								,(use 'p4cB_coreSt
+								,(use '(p4cB_coreSt hF)
 									(list
-										`(iand (iand ,(h 1) ,(h 2))
-											(iand (iand (iand ,(h 5) ,(h 6)) ,(h 7)) (iand (iand ,(h 3) ,(h 4)) (iand ,(h 8) anr))))
-										(h 3) (h 9) (h 10)))))))))))))
+										`(iand (iand ,(h 1) ,(h 2)) (iand (iand (iand ,(h 5) ,(h 6)) ,(h 7)) (iand (iand ,(h 3) ,(h 4)) anr)))
+										(h 3) (h 8) (h 9)))))))))))
+		(theorem F p4cB_nodeSt ((bound s2 o set) (P class) (x y y3 a b c d k t g w s z n set))
+			#"fem_sok P c b w -> a = fe_hM -> zEmpty z -> zEmpty n -> ir_look g x a -> ir_look g y b -> ir_look g y3 c -> fe_st w b c d -> t = ir_eff ir_eStore8 (ir_l3 x y y3) k -> ir_state z t g w n s -> E. s2 (ir_state z k g d n s2 /\ A. o (ir_out word_V P s o <-> ir_out word_V P s2 o))"
+			(let ((h (lambda (k) (iH 10 k))))
+				(iExps 10 (use '(p4cB_nodeEff (ir_pairIsSet ir_czIsSet ir_czIsSet)) `((sylc (ax_mp mEqId p4cB_does8) ,(h 1) ,(h 8)) ,@(map h '(2 3 4 5 6 7 9 10)))))))))

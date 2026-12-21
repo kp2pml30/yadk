@@ -64,18 +64,14 @@
 								(list 'Taddeq2d (list 'mEqTrd (list 'Daddass S (list 'sylc 'pAddNat S nQ) nN) (list 'Taddeq2d (list 'Daddass S nQ nN))))))))))
 		# Slot counts: `p4c_size` is `bk_size` at the nodes of R3.2.3
 		(def F local p4cL_older ((f set) (dummy h set)) wff
-			#"(~ f = ir_fLoad8 /\ ~ p4c_unary f) /\ ~ E. h f = ir_fMem h")
+			#"(~ p4c_load f /\ ~ p4c_unary f) /\ ~ E. h f = ir_fMem h")
 		(theorem F p4cL_szOld ((L J M T class) (bound f a k h set))
-			#"(~ E. a E. k (bk_node L J M T = ir_op ir_fLoad8 a k \/ bk_node L J M T = ir_eff ir_eStore8 a k) /\ ~ E. f E. a E. k (bk_node L J M T = ir_op f a k /\ p4c_unary f)) /\ ~ E. h E. k bk_node L J M T = ir_op (ir_fMem h) cz k -> p4c_size L J M T = bk_size L J M T"
+			#"(~ E. f E. a E. k ((bk_node L J M T = ir_op f a k /\ p4c_load f) \/ (bk_node L J M T = ir_eff f a k /\ p4c_store f)) /\ ~ E. f E. a E. k (bk_node L J M T = ir_op f a k /\ p4c_unary f)) /\ ~ E. h E. k bk_node L J M T = ir_op (ir_fMem h) cz k -> p4c_size L J M T = bk_size L J M T"
 			'(mEqTrd (Lsyl wr_iteF anll) (mEqTrd (Lsyl wr_iteF anlr) (Lsyl wr_iteF anr))))
 		# `X` is `ir_op f a k`, its heads sets: then `bk_isOp`, and a second such reading has the same head
 		(theorem F p4cL_isOpC ((X F A K class) (bound f a k set) (hF #"ir_isSet F") (hA #"ir_isSet A") (hK #"ir_isSet K"))
 			#"X = ir_op F A K -> bk_isOp X"
 			'(!! bkS_duse f hF @ exp @ !! bkS_duse a hA @ exp @ !! bkS_duse k hK @ exp @ Lsyl bkS_isOpI
-				(mEqTrd an3l (bkS_n3Eq (opsSym anllr) (opsSym anlr) (opsSym anr)))))
-		(theorem F p4cL_isEffC ((X F A K class) (bound f a k set) (hF #"ir_isSet F") (hA #"ir_isSet A") (hK #"ir_isSet K"))
-			#"X = ir_eff F A K -> bk_isEff X"
-			'(!! bkS_duse f hF @ exp @ !! bkS_duse a hA @ exp @ !! bkS_duse k hK @ exp @ Lsyl bkL_isEffI
 				(mEqTrd an3l (bkS_n3Eq (opsSym anllr) (opsSym anlr) (opsSym anr)))))
 		(theorem F p4cL_hdC ((X I F A K F2 A2 K2 class) (hI #"ir_isSet I") (hF #"ir_isSet F") (hA #"ir_isSet A") (hK #"ir_isSet K")
 				(hF2 #"ir_isSet F2") (hA2 #"ir_isSet A2") (hK2 #"ir_isSet K2"))
@@ -88,15 +84,15 @@
 			'(p4cL_hdC ir_czIsSet ir_setIsSet ir_setIsSet ir_setIsSet hF hA hK))
 		(theorem F p4cL_unaryCong ((F G class)) #"F = G -> (p4c_unary F <-> p4c_unary G)"
 			'(oreqd (oreqd (oreqd Teqeq1 Teqeq1) Teqeq1) Teqeq1))
-		# Set proofs of `ir_fLoad8 a k` and `ir_eStore8 a k`
-		(define load8 '((ir_pairIsSet ir_n6IsSet ir_czIsSet) ir_setIsSet ir_setIsSet))
-		(define store8 '((ir_pairIsSet ir_czIsSet ir_czIsSet) ir_setIsSet ir_setIsSet))
-		(theorem F p4cL_opNo8 ((X class) (f a k set) (bound a2 k2 set))
-			#"X = ir_op f a k -> ~ f = ir_fLoad8 -> ~ E. a2 E. k2 (X = ir_op ir_fLoad8 a2 k2 \/ X = ir_eff ir_eStore8 a2 k2)"
-			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
-				`(exp @ nexd @ nexd @ sem_orN
-					(mtd anr (exp @ sylc (p4cL_opHd ,@load8) anll anr))
-					(mtd (Lsyl (nexd @ nexd @ nexd @ bkS_nNe sem_neOE) anl) (La1i (p4cL_isEffC ,@store8))))))
+		(theorem F p4cL_loadCong ((F G class)) #"F = G -> (p4c_load F <-> p4c_load G)" '(oreqd Teqeq1 Teqeq1))
+		(theorem F p4cL_storeCong ((F G class)) #"F = G -> (p4c_store F <-> p4c_store G)" '(oreqd Teqeq1 Teqeq1))
+		(theorem F p4cL_opNoMem ((X class) (f a k set) (bound f2 a2 k2 set))
+			#"X = ir_op f a k -> ~ p4c_load f -> ~ E. f2 E. a2 E. k2 ((X = ir_op f2 a2 k2 /\ p4c_load f2) \/ (X = ir_eff f2 a2 k2 /\ p4c_store f2))"
+			'(exp @ nexd @ nexd @ nexd @ sem_orN
+				(mtd anr
+					(exp @ mpbird
+						(Lsyl p4cL_loadCong (sylc (p4cL_opHd ir_setIsSet ir_setIsSet ir_setIsSet) anll (Lsyl anl anr))) anrr))
+				(sem_nanl (Lsyl (bkS_nNe sem_neOE) anl))))
 		(theorem F p4cL_opNoUn ((X class) (f a k set) (bound f2 a2 k2 set))
 			#"X = ir_op f a k -> ~ p4c_unary f -> ~ E. f2 E. a2 E. k2 (X = ir_op f2 a2 k2 /\ p4c_unary f2)"
 			'(exp @ nexd @ nexd @ nexd @ mtd anr
@@ -105,7 +101,7 @@
 		(theorem F p4cL_szOp ((L J M T class) (f a k set))
 			#"bk_node L J M T = ir_op f a k -> p4cL_older f -> p4c_size L J M T = bk_size L J M T"
 			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
-				'(exp @ Lsyl p4cL_szOld @ iand (iand (sylc p4cL_opNo8 anl (Lsyl anll anr)) (sylc p4cL_opNoUn anl (Lsyl anlr anr)))
+				'(exp @ Lsyl p4cL_szOld @ iand (iand (sylc p4cL_opNoMem anl (Lsyl anll anr)) (sylc p4cL_opNoUn anl (Lsyl anlr anr)))
 					(nexd @ nexd @ mtd (Lsyl anr anr)
 						(exp @ !! put h @ exp @ mEqTrd
 							(sylc (p4cL_opHd (ir_pairIsSet ir_n9IsSet ir_setIsSet) ir_czIsSet ir_setIsSet)
@@ -113,10 +109,10 @@
 							(sylc ir_pairEq (La1i mEqId) (Lsyl (bi2i mSetEq) (Lsyl eqcom anl))))))))
 		(theorem F p4cL_szNot ((L J M T class))
 			#"~ (bk_isOp (bk_node L J M T) \/ bk_isEff (bk_node L J M T)) -> p4c_size L J M T = bk_size L J M T"
-			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+			(with-dummies (aux1 aux2 aux3)
 				`(Lsyl p4cL_szOld @ iand
 					(iand
-						(con3 @ !! eex a @ !! eex k @ eori (Lsyl orl (p4cL_isOpC ,@load8)) (Lsyl orr (p4cL_isEffC ,@store8)))
+						(con3 @ !! eex f @ !! eex a @ !! eex k @ eori (Lsyl orl (Lsyl bkS_isOpI anl)) (Lsyl orr (Lsyl bkL_isEffI anl)))
 						(con3 @ !! eex f @ !! eex a @ !! eex k @ Lsyl orl (Lsyl bkS_isOpI anl)))
 					(con3 @ !! eex h @ !! eex k @ Lsyl orl (p4cL_isOpC (ir_pairIsSet ir_n9IsSet ir_setIsSet) ir_czIsSet ir_setIsSet)))))
 		(theorem F p4c_sizeExit ((L J M T class) (x set))
@@ -140,8 +136,9 @@
 		# `A f -> p4cL_older f` by the trees of `bkS_nTree`
 		(define (no t u) `(mtd (La1i (notnot1 tru)) (exp (Lmpd (La1i mEqId) (imp ,(clash t u))))))
 		(define t-unary '(or (or (or (atom 13 ir_czIsSet) (atom 14 ir_czIsSet)) (atom 5 ir_czIsSet)) (atom 12 ir_czIsSet)))
+		(define t-load '(or (atom 6 ir_czIsSet) (atom 15 ir_czIsSet)))
 		(define (older t)
-			`(iand (iand ,(no t '(atom 6 ir_czIsSet)) ,(no t t-unary)) ,(no t '(ex h3 (atom 9 ir_setIsSet)))))
+			`(iand (iand ,(no t t-load) ,(no t t-unary)) ,(no t '(ex h3 (atom 9 ir_setIsSet)))))
 		(define pair-set '(ir_pairIsSet ir_setIsSet ir_setIsSet))
 		(theorem F p4cL_oldImm ((L D V class) (f set) (bound l v s h e set))
 			#"(E. l ((f = ir_fConst1 l \/ f = ir_fConst64 l) /\ V = l) \/ E. v E. s (f = ir_fAddr v s /\ V = p4c_cv L v)) \/ E. h E. e (f = ir_fTable h e /\ V = p4c_ta L D (bk_tix (p4_old D) h)) -> p4cL_older f"
@@ -170,7 +167,7 @@
 			(with-dummies (aux1 aux2)
 				`(!! bkS_duse f (ir_pairIsSet ir_n9IsSet ir_setIsSet) @ exp @ !! bkS_duse a ir_czIsSet @ exp @ Lmpd
 					(mEqTrd anll (bkS_n3Eq (opsSym anlr) (opsSym anr) (La1i mEqId))) @ exp @ mEqTrd
-					(Lsyl wr_iteF @ sylc p4cL_opNo8 anr (Lsyl ,(no '(atom 9 ir_setIsSet) '(atom 6 ir_czIsSet)) (Lsyl anlr anl)))
+					(Lsyl wr_iteF @ sylc p4cL_opNoMem anr (Lsyl ,(no '(atom 9 ir_setIsSet) t-load) (Lsyl anlr anl)))
 					(mEqTrd
 						(Lsyl wr_iteF @ sylc p4cL_opNoUn anr (Lsyl ,(no '(atom 9 ir_setIsSet) t-unary) (Lsyl anlr anl)))
 						(Lsyl wr_iteT @ !! put h2 @ exp @ !! put k2 @ exp @ mEqTrd (Lsyl anll (Lsyl anl (Lsyl anr anr)))
@@ -200,41 +197,49 @@
 			(size-of '(ir_pairIsSet ir_n7IsSet ir_setIsSet) '(atom 7 ir_setIsSet) 'bk_sizeGet))
 		(theorem F p4c_sizeSet ((L J M T class) (e a k set))
 			#"bk_node L J M T = ir_eff (ir_eSet e) a k -> p4c_size L J M T = Tb1 u4"
-			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
+			(with-dummies (aux1 aux2 aux3 aux4)
 				`(!! bkS_duse f (ir_pairIsSet ir_n1IsSet ir_setIsSet) @ exp @ Lmpd
 					(mEqTrd anl (bkS_n3Eq (opsSym anr) (La1i mEqId) (La1i mEqId))) @ exp @ mEqTrd
 					(Lsyl p4cL_szOld @ iand
 						(iand
-							(nexd @ nexd @ sem_orN (mtd (Lsyl bkS_notOpEff anr) (La1i (p4cL_isOpC ,@load8)))
-								(mtd (La1i ,(tags-ne 1 'ir_setIsSet 0 'ir_czIsSet)) @ exp @ sylc
-									(p4cL_hdC ir_n1IsSet (ir_pairIsSet ir_n1IsSet ir_setIsSet) ir_setIsSet ir_setIsSet ,@store8)
-									(Lsyl anl anll) anr))
+							(nexd @ nexd @ nexd @ sem_orN (sem_nanl (mtd (Lsyl bkS_notOpEff anr) (La1i bkS_isOpI)))
+								(mtd (La1i (ax_mp tru (sem_orN (La1i ,(tags-ne 1 'ir_setIsSet 0 'ir_czIsSet)) (La1i ,(tags-ne 1 'ir_setIsSet 2 'ir_czIsSet)))))
+									@ exp @ mpbird
+									(Lsyl p4cL_storeCong @ sylc
+										(p4cL_hdC ir_n1IsSet (ir_pairIsSet ir_n1IsSet ir_setIsSet) ir_setIsSet ir_setIsSet ir_setIsSet ir_setIsSet ir_setIsSet)
+										(Lsyl anl anll) (Lsyl anl anr)) anrr))
 							(Lsyl (con3 (!! eex f2 @ !! eex a2 @ !! eex k2 @ Lsyl bkS_isOpI anl)) (Lsyl bkS_notOpEff anr)))
 						(nexd @ nexd @ mtd (Lsyl bkS_notOpEff anr)
 							(La1i (p4cL_isOpC (ir_pairIsSet ir_n9IsSet ir_setIsSet) ir_czIsSet ir_setIsSet))))
 					(Lsyl bk_sizeSet anr))))
-		(theorem F p4cL_put2 ((X I F class) (a k set) (bound a2 k2 set))
-			#"X = ir_pair I (ir_pair F (ir_pair a k)) -> E. a2 E. k2 X = ir_pair I (ir_pair F (ir_pair a2 k2))"
-			'(!! put a2 @ exp @ !! put k2 @ exp @ mEqTrd (Lsyl anr anr) @ bkS_n3Eq (La1i mEqId)
-				(Lsyl (bi2i mSetEq) (Lsyl eqcom (Lsyl anl anr))) (Lsyl (bi2i mSetEq) (Lsyl eqcom anl))))
-		(theorem F p4cL_unNot8 ((f set)) #"p4c_unary f -> ~ f = ir_fLoad8" (no t-unary '(atom 6 ir_czIsSet)))
+		(theorem F p4cL_unNoLoad ((f set)) #"p4c_unary f -> ~ p4c_load f" (no t-unary t-load))
+		(theorem F p4cL_loadNotOther ((f set) (bound h set))
+			#"p4c_load f -> ~ ((E. h f = ir_fMem h \/ (f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fTrunc8)) \/ f = ir_fZext8)"
+			(no t-load
+				'(or (or (ex h (atom 9 ir_setIsSet)) (or (or (atom 13 ir_czIsSet) (atom 14 ir_czIsSet)) (atom 12 ir_czIsSet))) (atom 5 ir_czIsSet))))
+		# A byte access is not a wide one
+		(theorem F p4c_wide8 ((f set)) #"f = ir_fLoad8 \/ f = ir_eStore8 -> ~ p4c_wide f"
+			(no '(or (atom 6 ir_czIsSet) (atom 0 ir_czIsSet)) '(or (atom 15 ir_czIsSet) (atom 2 ir_czIsSet))))
+		(theorem F p4c_loadNotStore ((f set)) #"p4c_load f -> ~ p4c_store f"
+			(no '(or (atom 6 ir_czIsSet) (atom 15 ir_czIsSet)) '(or (atom 0 ir_czIsSet) (atom 2 ir_czIsSet))))
+		# The kind `cong` is about, at `place` of the condition, gives the size
+		(define (size-by place cong)
+			`(Lsyl wr_iteT @
+				!! put f2 @ exp @ !! put a2 @ exp @ !! put k2 @ exp @ ,@place iand
+				(mEqTrd (Lsyl anl (Lsyl anr (Lsyl anr anr)))
+					(bkS_n3Eq (Lsyl (bi2i mSetEq) (Lsyl eqcom (Lsyl anl (Lsyl anr anr))))
+						(Lsyl (bi2i mSetEq) (Lsyl eqcom (Lsyl anl anr))) (Lsyl (bi2i mSetEq) (Lsyl eqcom anl))))
+				(mpbird (Lsyl ,cong (Lsyl (bi2i mSetEq) (Lsyl anl (Lsyl anr anr)))) (Lsyl anr (Lsyl anr (Lsyl anr anr))))))
 		(theorem F p4c_sizeUn ((L J M T class) (f a k set))
 			#"bk_node L J M T = ir_op f a k -> p4c_unary f -> p4c_size L J M T = Tb1 u1"
 			(with-dummies (aux1)
-				'(exp @ mEqTrd (Lsyl wr_iteF @ sylc p4cL_opNo8 anl (Lsyl p4cL_unNot8 anr))
-					(Lsyl wr_iteT @
-						!! put f2 @ exp @ !! put a2 @ exp @ !! put k2 @ exp @ iand
-						(mEqTrd (Lsyl anl (Lsyl anr (Lsyl anr anr)))
-							(bkS_n3Eq (Lsyl (bi2i mSetEq) (Lsyl eqcom (Lsyl anl (Lsyl anr anr))))
-								(Lsyl (bi2i mSetEq) (Lsyl eqcom (Lsyl anl anr))) (Lsyl (bi2i mSetEq) (Lsyl eqcom anl))))
-						(mpbird (Lsyl p4cL_unaryCong (Lsyl (bi2i mSetEq) (Lsyl anl (Lsyl anr anr))))
-							(Lsyl anr (Lsyl anr (Lsyl anr anr))))))))
-		(theorem F p4c_sizeLoad8 ((L J M T class) (a k set))
-			#"bk_node L J M T = ir_op ir_fLoad8 a k -> p4c_size L J M T = Tb0 (Tb1 u4)"
-			(with-dummies (aux1 aux2) '(Lsyl wr_iteT @ Lsyl (!! eximi a2 @ !! eximi k2 orl) p4cL_put2)))
-		(theorem F p4c_sizeStore8 ((L J M T class) (a k set))
-			#"bk_node L J M T = ir_eff ir_eStore8 a k -> p4c_size L J M T = Tb0 (Tb1 u4)"
-			(with-dummies (aux1 aux2) '(Lsyl wr_iteT @ Lsyl (!! eximi a2 @ !! eximi k2 orr) p4cL_put2)))
+				`(exp @ mEqTrd (Lsyl wr_iteF @ sylc p4cL_opNoMem anl (Lsyl p4cL_unNoLoad anr)) ,(size-by '() 'p4cL_unaryCong))))
+		(theorem F p4c_sizeLoad ((L J M T class) (f a k set))
+			#"bk_node L J M T = ir_op f a k -> p4c_load f -> p4c_size L J M T = Tb0 (Tb1 u4)"
+			(with-dummies (aux1) `(exp ,(size-by '(orld @) 'p4cL_loadCong))))
+		(theorem F p4c_sizeStore ((L J M T class) (f a k set))
+			#"bk_node L J M T = ir_eff f a k -> p4c_store f -> p4c_size L J M T = Tb0 (Tb1 u4)"
+			(with-dummies (aux1) `(exp ,(size-by '(orrd @) 'p4cL_storeCong))))
 		(theorem F p4cL_iteNat ((p wff) (A B class) (hA #"pNat A") (hB #"pNat B")) #"pNat (wr_ite p A B)"
 			'(ax_mp tru @ casesd (exp @ mpbird (Lsyl bNatCong (Lsyl wr_iteT anr)) (La1i hA))
 				(exp @ mpbird (Lsyl bNatCong (Lsyl wr_iteF anr)) (La1i hB))))
