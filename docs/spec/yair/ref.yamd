@@ -84,7 +84,8 @@ memory. A direction; nothing here is implemented, and items marked as proposed w
 	#list(style: "-")
 		#item
 			#strong{YR5.1} The dialect is implemented by proven passes from YAIR to YAIR into #code{mem_raw} with runtime
-			code (Y10.5); no backend knows it. A #code{ref} becomes an address, an access to a slot or to octets 1 move
+			code (Y10.5); no backend knows it. A #code{ref} becomes an address, an access to a slot or to octets 1 move, and
+			a #code{code} value in a slot its word (#doc-ref("yair/code-ptr"))
 		#item
 			#strong{YR5.2} First lowering, no collector: objects are cut from an arena by a pointer that only grows; a
 			full arena is a trap

@@ -120,7 +120,8 @@ The core language: frontends compile into it, backends compile it into machine c
 			#list(style: "-")
 				#item: its type lists the types of the parameters of #code{b}; ghost parameters are not a part of it
 				#item: the only fact about it: #code{code (addr b) Q} where #code{Q} is #code{pre} of #code{b}
-				#item: it has no address at this level: no op and no axiom yields one
+				#item
+					it has no address at this level: no op of the core and no axiom yields one; #doc-ref("yair/code-ptr") gives it a word
 				#item: no axiom says that the #code{code} values of 2 blocks differ, so a backend may give them 1 address
 		#item
 			#strong{Y6.5} #code{(assume #"P")}: no obligation; UB when #code{P} is false; the only source of UB in a checked
@@ -245,7 +246,8 @@ The core language: frontends compile into it, backends compile it into machine c
 			the transition, and per opaque type a representation
 		#item: #strong{Y10.3} The compiler correctness theorem is parametric over the dialects in use
 		#item
-			#strong{Y10.4} Planned: #code{int}, #code{float}, #code{thread}, #code{mem_raw}, #code{wasm_mem}, #code{ref},
+			#strong{Y10.4} Planned: #code{int}, #code{float}, #code{thread}, #code{mem_raw}, #code{code_ptr},
+			#code{wasm_mem}, #code{ref},
 			#code{span}, and 1 dialect of system calls per platform
 		#item
 			#strong{Y10.5} Instead of Y10.2, a dialect may come with a proven YAIR to YAIR lowering into other dialects and

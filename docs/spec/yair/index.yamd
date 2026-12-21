@@ -11,6 +11,7 @@ the trace of a program. A program is linked against the contracts of #doc-ref("y
 #toctree(depth: 1)
 	core.yamd
 	mem_raw.yamd
+	code-ptr.yamd
 	wasm-mem.yamd
 	ref.yamd
 	span.yamd
