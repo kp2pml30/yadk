@@ -1,4 +1,4 @@
-# The octets of an instruction before R are its octets alone, then R; so `ab_puts` of a list is the concatenation
+# The octets of an instruction before R are its octets alone, then R: list_append at symbolic lists, and its first case
 (define-library (backend amd64-bootstrap proof sx cat)
 	(import (owl toplevel)
 		(core file)
