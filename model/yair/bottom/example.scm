@@ -481,7 +481,8 @@
 								,(fst `(Lsyl (xOneE xSetS xSetS) ,(at 2 1))) ,(snd 'anr))
 							(iand ,(fst 'anr) (mpbird (Lsyl word_ltCongL ,(snd 'anr)) (La1i xM64))))
 						(!! iald b @ !! iald c1 @ !! iald d @ exp @ exp ,(to (snd (in-l (at 2 1))) (snd (in-l 'anr)))))
-					(!! iald b @ !! iald c1 @ !! iald w @ exp @ exp ,(to (fst (in-l (at 2 1))) (fst (in-l 'anr)))))))
+					(!! iald b @ !! iald c1 @ !! iald w @ !! iald d @ !! iald e @ exp @ exp @ exp @ exp
+						,(to (snd `(Lsyl (xOneE xSetS xSetS) ,(at 4 3))) (snd '(Lsyl (xOneE xSetS xSetS) anr)))))))
 		(theorem F xTrace0 ((I S class) (s h set)) #"s ec. I /\ h = mz -> h ec. traces I S"
 			(wits '((s1 xSetS) (t xSetS) (x (xSetP xSetS (xSetN pZeroNat))) (y xSetS) (n emptySet))
 				`(Lsyl (bi2i xTracesAt)
@@ -531,6 +532,23 @@
 		(theorem F pub ex_exitTraces ((c h set))
 			#"yb_bits u40 c -> (h ec. yb_traces (ex_exit c) <-> h = mz \/ h = pr (linux_amd64_exitEvent c) mz)"
 			'(ibid (exp xOnly) (exp xAll)))
+
+		(theorem F xOneWord ((P L class) (bound b c w d e set))
+			#"yb_layout P L -> pr b w e. L -> pr c w e. L -> pr b d e. P -> pr c e e. P -> d = e"
+			'(Lsyl (!! eal e) @ Lsyl (!! eal d) @ Lsyl (!! eal w) @ Lsyl (!! eal c) @ Lsyl (!! eal b) anr))
+		(theorem F pub yb_blockAtOne ((P L class) (s w k t j set))
+			#"yb_layout P L -> yb_blockAt P L s w k -> yb_blockAt P L t w j -> s = t /\ k = j"
+			`(exp @ exp
+				,(uses '(b) '(Lsyl anr anl)
+					(uses '(c) (snd (up 1))
+						(wits `((w1 xSetS) (d ,(pS V V)) (e ,(pS V V)))
+							(let
+								((in-l (λ (i) `(sylc xElL ,(cong1 `(opsSym ,(at 5 3))) ,(fst (at 5 i)))))
+									(in-p (λ (i eq) `(sylc xElL ,(cong1 `(opsSym ,(at 5 eq))) ,(snd (at 5 i))))))
+								(inj V V V V
+									`(mEqTrd (opsSym ,(at 5 4)) @ mEqTrd
+										(Lmpd ,(in-p 2 5) @ Lmpd ,(in-p 1 4) @ Lmpd ,(in-l 2) @ sylc xOneWord ,(fst (fst (up 5)))
+											,(in-l 1)) ,(at 5 5)))))))))
 
 		# A power of 256 is positive
 		(def F local xPos ((dummy v set)) class #"{v | finiteNat v /\ paLT mz v}")

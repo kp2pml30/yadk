@@ -1,12 +1,12 @@
 import "value.mm0";
 --| A program `P` maps the name of a block to `<S, K>`: the types of its parameters and its body.
---| The map `L` from blocks to words of YC1.1, chosen before the run: any one in which every block has a word and no 2 have
---| the same
-def yb_layout (P L: class) (.b .c .d .w: set): wff = $
+--| The map `L` from blocks to words of YC1.1, chosen before the run: any one in which every block has a word and 2 blocks
+--| with 1 word have the same types and body. Else a jump could run any block of the word, and wrong outputs would pass
+def yb_layout (P L: class) (.b .c .d .e .w: set): wff = $
   (A. b A. d (pr b d e. P -> E. w (pr b w e. L /\ word_below word_mod64 w))) /\
   (A. b A. c A. d (pr b c e. L -> pr b d e. L -> c = d)) /\
-  A. b A. c A. w (pr b w e. L -> pr c w e. L -> b = c) $;
---| `W` is the word of a block with parameter types `S` and body `K`
+  A. b A. c A. w A. d A. e (pr b w e. L -> pr c w e. L -> pr b d e. P -> pr c e e. P -> d = e) $;
+--| `W` is the word of a block, or of several, with parameter types `S` and body `K`
 def yb_blockAt (P L S W K: class) (.b: set): wff = $ E. b (pr b W e. L /\ pr b (pr S K) e. P) $;
 --| The ops; `A` is a name
 def code_ptr_word (A: class): class = $ pr (Tb1 u1) (pr mz A) $;

@@ -6,8 +6,8 @@
 	(begin
 		(define F (unit "model/yair/bottom/code_ptr"))
 		(import-unit F model/yair/bottom/value:F)
-		(def F yb_layout ((P L class) (dummy b c d w set)) wff
-			#"(A. b A. d (pr b d e. P -> E. w (pr b w e. L /\ word_below word_mod64 w))) /\ (A. b A. c A. d (pr b c e. L -> pr b d e. L -> c = d)) /\ A. b A. c A. w (pr b w e. L -> pr c w e. L -> b = c)")
+		(def F yb_layout ((P L class) (dummy b c d e w set)) wff
+			#"(A. b A. d (pr b d e. P -> E. w (pr b w e. L /\ word_below word_mod64 w))) /\ (A. b A. c A. d (pr b c e. L -> pr b d e. L -> c = d)) /\ A. b A. c A. w A. d A. e (pr b w e. L -> pr c w e. L -> pr b d e. P -> pr c e e. P -> d = e)")
 		(def F yb_blockAt ((P L S W K class) (dummy b set)) wff #"E. b (pr b W e. L /\ pr b (pr S K) e. P)")
 		(def F code_ptr_word ((A class)) class #"pr (Tb1 u1) (pr mz A)")
 		(def F code_ptr_code ((S A class)) class #"pr (Tb1 u1) (pr u1 (pr S A))")
