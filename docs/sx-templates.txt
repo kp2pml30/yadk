@@ -1,0 +1,159 @@
+SX T1/T2 pilot, 2026-12-21. Archive only; do not enable on main.
+One warm certified cc sample per version, reconstructed input, not a
+comparison with the historical q0 timing. The driver changes on this branch
+apply to cc including callers such as wasmcc. The proof stands alone.
+
+                         base       aliases     literals    (seconds)
+wall                     501.93     548.89      570.18
+prove                    489.21     536.44      558.60
+last generated marker     99.972     92.676      91.558
+prove minus marker       389.238    443.764     467.042
+
+The aliases cost 46.96 s wall, of which prove grew 47.23 s. The generator
+reported completion 7.296 s earlier, leaving about 54.53 s extra in the
+residual. This is not a phase profile: elab/core/main.scm:532 starts the
+progress clock inside the process, whereas cmd/driver/sx.sh times the whole
+prove command. elab/core/elab.scm:686 reports after generation and before
+processing the declarations. The residual includes process startup outside
+the clock as well as the remaining elaboration, replay and MMB work. No
+separate timings for matching, side conditions or term processing.
+
+Selected log lines and comparison results follow. The baseline block is
+repeated in the two comparisons, not a second sample. The trailing 6.93 s
+and 10.45 s are comparison timings, not cc runs.
+
+YADK x86_64; base 06b88634da627593c185e05376b1017bd7c30d3d
+8ae2faecf21327ed8b1a53b6a213273830751a02 Prove symbolic le32 and eleven slot templates against the SX backend export
+1b93da1596753fc111506990f3416938a1959339 Use proved slot equalities as evaluator rules for certified cc runs
+c105d49daca9e0a2b97abc810d41cc68d3f7d3e7 Match evaluated registers with local corollaries of the slot rules
+390168823e530a3d707978c6711c667d72f2cffb
+Supplied first 12 theorem lines vs template: SHA256
+5a5f1a5a84c129e384f5cfb12e7d72273f93c7bb73d54038b16485b9fa77cafa  -
+5a5f1a5a84c129e384f5cfb12e7d72273f93c7bb73d54038b16485b9fa77cafa  -
+Reconstructed case only (not historical q0); identical input used in all runs:
+(Module (SCons (Func (SCons I32 SNil) (SCons I32 SNil) SNil (CCons (C32 0) CNil) 1) SNil) 0 SNil)
+(SCons 1 SNil)
+9
+5
+Offline flake ya-elab + mm0-c; guard single CPU 3, YA_LISP_JOBS=1 YA_PROVE_PROGRESS=10000; bash cmd/driver/sx.sh cmd/cc.scm IN OUT --keep DIR, indexed MMB, same YA_ELAB_CACHE, no --cold.
+/nix/store/pinydsmg9d7ydf3cwpr1p0jb76mvn86q-ya-elab-0.1.0/bin/ya-elab
+/nix/store/vhvw024ma21qcjlxvhchx7pvcr4g4vc2-mm0-c-0d414c0/bin/mm0-c
+Import warmups: empty proof-file wrappers, check --cache --out, mm0-join and mm0-c exit 0 (warm = base imports, tmp1 = new unit).
+warm
+cache: 0 hits, 270 misses
+out: out.mmb: 15074 declarations, 13528624 bytes, 42580 shared subproofs
+top.scm: 12330 theorems elaborated and replay-checked, 0 errors; proves the first 6582 of 6582 declarations of top.mm0; 7046542 unification steps
+wall=360.66 peakKiB=1086284 sys=32.16 user=315.47 exit=0
+tmp1
+cache: 105 hits, 1 misses
+out: out.mmb: 7105 declarations, 4509592 bytes, 518 shared subproofs
+top.scm: 167 theorems elaborated and replay-checked, 0 errors, 5438 theorems from the cache; proves the first 4446 of 4446 declarations of top.mm0; 43917 unification steps
+wall=7.88 peakKiB=121292 sys=0.49 user=5.51 exit=0
+Matched cc runs in order: before = base, alias2 = 1b93da15 (identical tracked bytes, declaration order corrected from rejected draft), literal = c105d49d.
+Each sx.sh OK entails successful mm0-c, trusted readback and comparison to untrusted run. mm0-c judge.log empty on success. Each cmp log compares that run to before. cmp checked 175 output defs and theorem in generated and joined models; ELF equality, including untrusted; diff checked axiom lines. GNU time peakKiB is max single-process RSS. Static counts parse proof-thm, proof-thm-save opcodes, not dynamic evaluator hits; sxcmd_tm_ wrappers each cite their parent once, separate from actual uses.
+before
+mm0-prune: 2521 of 6776 statements, 22 axioms: ax_1 ax_2 ax_3 ax_mp tru ax_gen ax_4 ax_5 ax_6 ax_7 ax_8 ax_9 ax_10 ax_12 ax_ext ax_rep ax_pow ax_un ax_reg ax_inf ax_8b ax_clab
+alias2
+mm0-prune: 2572 of 6788 statements, 22 axioms: ax_1 ax_2 ax_3 ax_mp tru ax_gen ax_4 ax_5 ax_6 ax_7 ax_8 ax_9 ax_10 ax_12 ax_ext ax_rep ax_pow ax_un ax_reg ax_inf ax_8b ax_clab
+literal
+mm0-prune: 2575 of 6788 statements, 22 axioms: ax_1 ax_2 ax_3 ax_mp tru ax_gen ax_4 ax_5 ax_6 ax_7 ax_8 ax_9 ax_10 ax_12 ax_ext ax_rep ax_pow ax_un ax_reg ax_inf ax_8b ax_clab
+claim defs+result count 176
+520cd01560712d6e601a59ca7d20a89ff6e7097b9554af8aecf195468d7fdd16  -
+joined defs+result count 176
+520cd01560712d6e601a59ca7d20a89ff6e7097b9554af8aecf195468d7fdd16  -
+26e1e9c83af3c53d19ad4b16206ca3645c49c432790237d02001ea369ce32cfb  before.elf
+26e1e9c83af3c53d19ad4b16206ca3645c49c432790237d02001ea369ce32cfb  alias2.elf
+full axioms 23
+joined axioms 22
+sx: time run 2.29 s
+sx: time prove 489.21 s
+sx: time judge 3.30 s
+sx extract: c_r34_compile: 10096 octets
+sx: time read 6.45 s
+sx: MMB 27908192 bytes, joined .mm0 834487 bytes
+OK
+wall=501.93 peakKiB=973712 sys=14.25 user=472.59 exit=0
+cache: 270 hits, 0 misses
+progress: 99972 ms: generated 37416 declarations
+18138 theorems elaborated and replay-checked, 0 errors, 12330 theorems from the cache; proves the first 6758 of 6758 declarations of claim.mm0; 7167198 unification steps
+theorems+axioms 20775 terms 8117 sorts 3 axioms 22
+retained tm
+direct static template citations from sxcmd_* or sx_cmd_* 0
+sx: time run 1.74 s
+sx: time prove 536.44 s
+sx: time judge 3.54 s
+sx extract: c_r34_compile: 10096 octets
+sx: time read 6.65 s
+sx: MMB 28225664 bytes, joined .mm0 842278 bytes
+OK
+wall=548.89 peakKiB=980564 sys=3.81 user=503.29 exit=0
+cache: 271 hits, 0 misses
+progress: 92676 ms: generated 37408 declarations
+18134 theorems elaborated and replay-checked, 0 errors, 12497 theorems from the cache; proves the first 6770 of 6770 declarations of claim.mm0; 7199524 unification steps
+theorems+axioms 20975 terms 8120 sorts 3 axioms 22
+retained tm tm_m0 tm_m1 tm_m2 tm_r0 tm_r1 tm_b0 tm_b1 tm_p2 tm_p6 tm_p8 tm_pad2Set tm_pad6Set tm_sib tm_c1 tm_e9 tm_n0 tm_n1 tm_n2 tm_appN tm_appC tm_nil tm_cons tm_nat tm_step tm_stop tm_le32 tm_eLd_rax tm_eLd_rcx tm_eSt_rdx tm_eMovI_rax tm_eMovI_rcx tm_eShr tm_eJrcxz
+direct static template citations from sxcmd_* or sx_cmd_* 208
+tm_eJrcxz 46 in 46 callers
+tm_eLd_rax 1 in 1 callers
+tm_eLd_rcx 1 in 1 callers
+tm_eMovI_rax 20 in 10 callers
+tm_eMovI_rcx 22 in 22 callers
+tm_eShr 22 in 22 callers
+tm_eSt_rdx 1 in 1 callers
+tm_le32 95 in 73 callers
+wall=6.93 peakKiB=49604 sys=0.33 user=6.18 exit=0
+claim defs+result count 176
+520cd01560712d6e601a59ca7d20a89ff6e7097b9554af8aecf195468d7fdd16  -
+joined defs+result count 176
+520cd01560712d6e601a59ca7d20a89ff6e7097b9554af8aecf195468d7fdd16  -
+26e1e9c83af3c53d19ad4b16206ca3645c49c432790237d02001ea369ce32cfb  before.elf
+26e1e9c83af3c53d19ad4b16206ca3645c49c432790237d02001ea369ce32cfb  literal.elf
+full axioms 23
+joined axioms 22
+sx: time run 2.29 s
+sx: time prove 489.21 s
+sx: time judge 3.30 s
+sx extract: c_r34_compile: 10096 octets
+sx: time read 6.45 s
+sx: MMB 27908192 bytes, joined .mm0 834487 bytes
+OK
+wall=501.93 peakKiB=973712 sys=14.25 user=472.59 exit=0
+cache: 270 hits, 0 misses
+progress: 99972 ms: generated 37416 declarations
+18138 theorems elaborated and replay-checked, 0 errors, 12330 theorems from the cache; proves the first 6758 of 6758 declarations of claim.mm0; 7167198 unification steps
+theorems+axioms 20775 terms 8117 sorts 3 axioms 22
+retained tm
+direct static template citations from sxcmd_* or sx_cmd_* 0
+sx: time run 1.59 s
+sx: time prove 558.60 s
+sx: time judge 3.13 s
+sx extract: c_r34_compile: 10096 octets
+sx: time read 6.35 s
+sx: MMB 28676568 bytes, joined .mm0 844220 bytes
+OK
+wall=570.18 peakKiB=928508 sys=2.43 user=549.62 exit=0
+cache: 271 hits, 0 misses
+progress: 4522 ms: generated 9 declarations
+progress: 91558 ms: generated 36803 declarations
+17819 theorems elaborated and replay-checked, 0 errors, 12497 theorems from the cache; proves the first 6770 of 6770 declarations of claim.mm0; 7392962 unification steps
+theorems+axioms 20673 terms 7985 sorts 3 axioms 22
+retained tm tm_m0 tm_m1 tm_m2 tm_m7 tm_r0 tm_r1 tm_b0 tm_b1 tm_p2 tm_p6 tm_p8 tm_pad2Set tm_pad6Set tm_sib tm_c1 tm_e9 tm_n0 tm_n1 tm_n2 tm_n7 tm_appN tm_appC tm_nil tm_cons tm_nat tm_step tm_stop tm_le32 tm_eLd_rax tm_eLd_rcx tm_eLd_rdx tm_eLd_rdi tm_eSt_rax tm_eSt_rdx tm_eMovI_rax tm_eMovI_rcx tm_eShr tm_eJrcxz
+direct static template citations from sxcmd_* or sx_cmd_* 1063
+sxcmd_tm_eLd_rax 293 in 116 callers
+sxcmd_tm_eLd_rcx 102 in 101 callers
+sxcmd_tm_eLd_rdi 6 in 6 callers
+sxcmd_tm_eLd_rdx 22 in 22 callers
+sxcmd_tm_eMovI_rax 100 in 100 callers
+sxcmd_tm_eMovI_rcx 25 in 13 callers
+sxcmd_tm_eSt_rax 395 in 216 callers
+tm_eJrcxz 46 in 46 callers
+tm_eLd_rax 2 in 2 callers
+tm_eLd_rcx 2 in 2 callers
+tm_eLd_rdi 1 in 1 callers
+tm_eLd_rdx 1 in 1 callers
+tm_eMovI_rax 21 in 11 callers
+tm_eMovI_rcx 23 in 23 callers
+tm_eShr 22 in 22 callers
+tm_eSt_rax 1 in 1 callers
+tm_eSt_rdx 1 in 1 callers
+wall=10.45 peakKiB=49820 sys=0.46 user=9.35 exit=0
