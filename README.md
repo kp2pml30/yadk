@@ -25,12 +25,13 @@ nix develop
 | `frontend/wasm/` | WASM → YAIR and its simulation proof |
 | `frontend/sx/` | SX → YAIR with the dialect `sx` (`model/yair/sx.scm`), not proved yet |
 | `backend/amd64/` | YAIR → an x86-64 Linux ELF and its proof |
+| `backend/amd64-bootstrap/` | The bottom subset of YAIR → an x86-64 Linux ELF, in SX, not proved yet |
 | `e2e/` | Both composed: WASM → ELF |
 | `bootstrap/lisp/` | `ya-lisp`, the Scheme that all tools run on |
 | `bootstrap/sx/` | SX, the language of compilers written as MM0 definitions: its evaluator and libraries |
 | `bootstrap/arena/` | The dialect `sx` → plain YAIR, trees in an arena without a collector, not proved yet |
 | `bootstrap/sx-compiler/` | The WASM → ELF compiler in SX, and its proof against `e2e/`; `src/sx/` composes the SX → ELF compiler |
-| `cmd/` | Certified commands (`wasmcc.sh`, `yaircc.sh`), the untrusted `sxcc.sh` (SX → ELF) and `cmd/driver/`, which `ya-prove sx` runs |
+| `cmd/` | Certified commands (`wasmcc.sh`, `yaircc.sh`), the untrusted `sxcc.sh` and `sxelf.sh` (SX → ELF) and `cmd/driver/`, which `ya-prove sx` runs |
 | `example/` | Compiled programs with their proofs: `sum`, `hello`, `octet` |
 | `elab/` | The elaborator, `ya-prove` and the regression gates |
 
