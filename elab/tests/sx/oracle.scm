@@ -1,4 +1,4 @@
-# Untrusted test oracle for work/SX/cc/fe: the old MM0 defs read from their sources and evaluated on concrete
+# Untrusted test oracle for bootstrap/sx-compiler/src/fe: the old MM0 defs read from their sources and evaluated on concrete
 # values, and the decoder `to_T` from SX values to old MM0 terms
 
 (define-library (oracle)

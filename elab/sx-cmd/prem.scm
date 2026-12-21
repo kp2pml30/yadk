@@ -10,7 +10,7 @@
 # With DECODERS, instead the decoders on the inputs as `ya-prove sx` states them, M' A' B' K' (SX terms), by (sx-cmd dec):
 #   theorem sxp_decMod: $ sxb_mod M' = M $;   sxp_decArgs: $ sxb_nats A' = ARGS $;   sxp_decB: $ natv B' = B $;
 #   sxp_decK: $ natv K' = K $;
-# and the inputs' types, by the constructors' typing rules of (SX cc full fe wasm):
+# and the inputs' types, by the constructors' typing rules of (bootstrap sx-compiler export fe wasm):
 #   theorem sxp_tyMod: $ sx_isc_Module M' $;   sxp_tyArgs: $ sx_isc_Seq sxt_Nat A' $;   sxp_tyB: $ sx_isNat B' $;
 #   sxp_tyK: $ sx_isNat K' $;
 # the premises are the hypothesis `hp` of work/SX/cmd/e2e.mm0's `sxc_e2e`, the decoders and typings take it there. A

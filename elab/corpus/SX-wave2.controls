@@ -155,55 +155,55 @@
 		[
 			"src-ltcode-jrcxz-19",
 			[
-				["SX/cc/bk/image.scm", "(Cons ,(c-bk-eShr (c-bk-sh63)) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 18)", "(Cons ,(c-bk-eShr (c-bk-sh63)) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 19)"],
-				["SX/cc/full/bk/image.mm0", "(sx_Cons (c_bk_eShr c_bk_sh63) (sx_Cons (c_bk_eSub c_x_rax c_x_rcx) (sx_Cons (c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))", "(sx_Cons (c_bk_eShr c_bk_sh63) (sx_Cons (c_bk_eSub c_x_rax c_x_rcx) (sx_Cons (c_bk_eJrcxz (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))"]
+				["bootstrap/sx-compiler/src/bk/image.scm", "(Cons ,(c-bk-eShr (c-bk-sh63)) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 18)", "(Cons ,(c-bk-eShr (c-bk-sh63)) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 19)"],
+				["bootstrap/sx-compiler/export/bk/image.mm0", "(sx_Cons (c_bk_eShr c_bk_sh63) (sx_Cons (c_bk_eSub c_x_rax c_x_rcx) (sx_Cons (c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))", "(sx_Cons (c_bk_eShr c_bk_sh63) (sx_Cons (c_bk_eSub c_x_rax c_x_rcx) (sx_Cons (c_bk_eJrcxz (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))"]
 			],
-			"SX/bridge/cc/codes",
+			"bootstrap/sx-compiler/bridge/codes",
 			"sxbs_ltCodeL"
 		],
 		[
 			"src-gcode-movi-0",
 			[
-				["SX/cc/bk/image.scm", "(Cons ,(c-bk-eMovI (c-x-rax) 1) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 28)", "(Cons ,(c-bk-eMovI (c-x-rax) 0) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 28)"],
-				["SX/cc/full/bk/image.mm0", "c_bk_eMovI c_x_rax (sx_B1 sx_Z)", "c_bk_eMovI c_x_rax sx_Z"]
+				["bootstrap/sx-compiler/src/bk/image.scm", "(Cons ,(c-bk-eMovI (c-x-rax) 1) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 28)", "(Cons ,(c-bk-eMovI (c-x-rax) 0) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 28)"],
+				["bootstrap/sx-compiler/export/bk/image.mm0", "c_bk_eMovI c_x_rax (sx_B1 sx_Z)", "c_bk_eMovI c_x_rax sx_Z"]
 			],
-			"SX/bridge/cc/codes",
+			"bootstrap/sx-compiler/bridge/codes",
 			"sxbs_gcodeL"
 		],
 		[
 			"src-slotof-no-pred",
 			[
-				["SX/cc/bk/layout.scm", "(if (nat-lt x n) (nat-pred (nat-sub n x)) 0)", "(if (nat-lt x n) (nat-sub n x) 0)"],
-				["SX/cc/full/bk/layout.mm0", "ws_if (nat_lt X2 X1 = sx_True) (nat_pred (nat_sub X1 X2)) sx_Z $;", "ws_if (nat_lt X2 X1 = sx_True) (nat_sub X1 X2) sx_Z $;"]
+				["bootstrap/sx-compiler/src/bk/layout.scm", "(if (nat-lt x n) (nat-pred (nat-sub n x)) 0)", "(if (nat-lt x n) (nat-sub n x) 0)"],
+				["bootstrap/sx-compiler/export/bk/layout.mm0", "ws_if (nat_lt X2 X1 = sx_True) (nat_pred (nat_sub X1 X2)) sx_Z $;", "ws_if (nat_lt X2 X1 = sx_True) (nat_sub X1 X2) sx_Z $;"]
 			],
-			"SX/bridge/cc/slotof",
+			"bootstrap/sx-compiler/bridge/slotof",
 			"sxbs_slotOf"
 		],
 		[
 			"src-ucode-ld-st-swapped",
 			[
-				["SX/cc/bk/image.scm", "`(Cons ,(c-bk-eLd (c-p4c-ureg f) x) (Cons ,(c-p4c-uop f) (Cons ,(c-bk-eSt (c-p4c-ureg f) z) Nil))))", "`(Cons ,(c-bk-eLd (c-p4c-ureg f) z) (Cons ,(c-p4c-uop f) (Cons ,(c-bk-eSt (c-p4c-ureg f) x) Nil))))"],
-				["SX/cc/full/bk/image.mm0", "sx_Cons (c_bk_eLd (c_p4c_ureg X1) X2) (sx_Cons (c_p4c_uop X1) (sx_Cons (c_bk_eSt (c_p4c_ureg X1) X3) sx_Nil))", "sx_Cons (c_bk_eLd (c_p4c_ureg X1) X3) (sx_Cons (c_p4c_uop X1) (sx_Cons (c_bk_eSt (c_p4c_ureg X1) X2) sx_Nil))"]
+				["bootstrap/sx-compiler/src/bk/image.scm", "`(Cons ,(c-bk-eLd (c-p4c-ureg f) x) (Cons ,(c-p4c-uop f) (Cons ,(c-bk-eSt (c-p4c-ureg f) z) Nil))))", "`(Cons ,(c-bk-eLd (c-p4c-ureg f) z) (Cons ,(c-p4c-uop f) (Cons ,(c-bk-eSt (c-p4c-ureg f) x) Nil))))"],
+				["bootstrap/sx-compiler/export/bk/image.mm0", "sx_Cons (c_bk_eLd (c_p4c_ureg X1) X2) (sx_Cons (c_p4c_uop X1) (sx_Cons (c_bk_eSt (c_p4c_ureg X1) X3) sx_Nil))", "sx_Cons (c_bk_eLd (c_p4c_ureg X1) X3) (sx_Cons (c_p4c_uop X1) (sx_Cons (c_bk_eSt (c_p4c_ureg X1) X2) sx_Nil))"]
 			],
-			"SX/bridge/cc/codes",
+			"bootstrap/sx-compiler/bridge/codes",
 			"sxbs_ucodeL"
 		],
 		[
 			"src-mcode-rdx-from-y",
 			[
-				["SX/cc/bk/image.scm", "(Cons ,(c-bk-eLd (c-x-rdx) (c-p4c-xa tot n x)) Nil)", "(Cons ,(c-bk-eLd (c-x-rdx) (c-p4c-xa tot n y)) Nil)"],
-				["SX/cc/full/bk/image.mm0", "(c_bk_eLd c_x_rdx (c_p4c_xa X1 X3 X4))", "(c_bk_eLd c_x_rdx (c_p4c_xa X1 X3 X5))"]
+				["bootstrap/sx-compiler/src/bk/image.scm", "(Cons ,(c-bk-eLd (c-x-rdx) (c-p4c-xa tot n x)) Nil)", "(Cons ,(c-bk-eLd (c-x-rdx) (c-p4c-xa tot n y)) Nil)"],
+				["bootstrap/sx-compiler/export/bk/image.mm0", "(c_bk_eLd c_x_rdx (c_p4c_xa X1 X3 X4))", "(c_bk_eLd c_x_rdx (c_p4c_xa X1 X3 X5))"]
 			],
-			"SX/bridge/cc/codes",
+			"bootstrap/sx-compiler/bridge/codes",
 			"sxbs_mcodeL"
 		],
 		[
 			"src-tx-end-twice",
 			[
-				["SX/cc/bk/layout.scm", "((or ('jmp _ _) ('exit _)) `(Cons ,s Nil))))", "((or ('jmp _ _) ('exit _)) `(Cons ,s (Cons ,s Nil)))))"],
-				["SX/cc/full/bk/layout.mm0", "(sx_Cons X (rec_app R (sx_arg2 X))) (sx_Cons X sx_Nil))) mz $;", "(sx_Cons X (rec_app R (sx_arg2 X))) (sx_Cons X (sx_Cons X sx_Nil)))) mz $;"]
+				["bootstrap/sx-compiler/src/bk/layout.scm", "((or ('jmp _ _) ('exit _)) `(Cons ,s Nil))))", "((or ('jmp _ _) ('exit _)) `(Cons ,s (Cons ,s Nil)))))"],
+				["bootstrap/sx-compiler/export/bk/layout.mm0", "(sx_Cons X (rec_app R (sx_arg2 X))) (sx_Cons X sx_Nil))) mz $;", "(sx_Cons X (rec_app R (sx_arg2 X))) (sx_Cons X (sx_Cons X sx_Nil)))) mz $;"]
 			],
-			"SX/bridge/cc/eqs",
+			"bootstrap/sx-compiler/bridge/eqs",
 			"sxbe_txEnd"
 		]
 	]

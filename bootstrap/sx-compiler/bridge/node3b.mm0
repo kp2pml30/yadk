@@ -1,0 +1,6 @@
+import "spine.mm0";
+import "../decode/nat/lsum.mm0";
+--| The spine terminator's position of block `J` of `L`, given its body
+theorem sxbn_n (T K L J: class) {g: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
+  $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_head (c_bk_body L J) = sym_Some ->
+    bk_n (sxb_gl (sxb_blkG K) L) (natv J) = natv (c_bk_n L J) $;

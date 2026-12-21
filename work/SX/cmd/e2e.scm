@@ -5,11 +5,11 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (SX top final) F) SX/top/final:))
+		(prefix (only (bootstrap sx-compiler top final) F) bootstrap/sx-compiler/top/final:))
 	(export F)
 	(begin
 		(define F (unit "SX/cmd/e2e"))
-		(import-unit F SX/top/final:F)
+		(import-unit F bootstrap/sx-compiler/top/final:F)
 		(define (app f h . hs) (fold (λ (acc h) (list 'Lmpd h acc)) (list 'Lsyl f h) hs))
 		(define (hyp n i) (if (= i n) (if (= n 1) 'Lid 'anr) (list 'Lsyl (hyp (- n 1) i) 'anl)))
 		(theorem F pub sxc_e2e ((Mi Ai Bi Ki O class) (p r tr bit set) (bound k set)

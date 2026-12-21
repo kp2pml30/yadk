@@ -4,12 +4,12 @@
 			"zext-arg-w64",
 			[
 				[
-					"SX/bridge/cc/srcx.scm",
+					"bootstrap/sx-compiler/bridge/srcx.scm",
 					"(sx_tWord sx_w8)) sx_False)",
 					"(sx_tWord sx_w64)) sx_False)"
 				]
 			],
-			"SX/bridge/cc/srcx1",
+			"bootstrap/sx-compiler/bridge/srcx1",
 			"sxs_mZext8"
 		]
 	]

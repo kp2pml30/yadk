@@ -133,11 +133,11 @@ dec "$s/leb.wasm" "$s/leb.in" 9 5 2>"$s/leb.log" || code=$?
 [[ $code == 1 ]] && grep -q 'malformed LEB128' "$s/leb.log" || fail "long LEB128: exit $code"
 echo "ok: garbage"
 
-# the untrusted compiler (work/SX/cc/top/main.scm) on the decoded example: the pinned ELF, which returns
+# the untrusted compiler (bootstrap/sx-compiler/src/top/main.scm) on the decoded example: the pinned ELF, which returns
 want=8eb90be2a8908010fec407f906db89a8fed7b3e988a344806778fd88b53a8d13
 elab=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
 head -n -1 "$s/ex.in" >"$s/ex.sxv"
-"$elab" -I work -I . work/SX/cc/top/main.scm "$s/ex.sxv" "$s/untrusted.elf" 9 5 1 || fail "untrusted compile"
+"$elab" -I work -I . bootstrap/sx-compiler/src/top/main.scm "$s/ex.sxv" "$s/untrusted.elf" 9 5 1 || fail "untrusted compile"
 [[ $(sha256sum "$s/untrusted.elf" | cut -d' ' -f1) == "$want" ]] || fail "untrusted: not the pinned ELF"
 chmod +x "$s/untrusted.elf"
 "$s/untrusted.elf" || fail "untrusted: the ELF exits $?"

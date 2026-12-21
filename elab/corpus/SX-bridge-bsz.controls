@@ -16,34 +16,34 @@
 			"src-bsz-tx",
 			[
 				[
-					"SX/cc/bk/layout.scm",
+					"bootstrap/sx-compiler/src/bk/layout.scm",
 					"(c-p4c-gs-spine (c-bk-spine t))",
 					"(c-p4c-gs-spine (c-bk-tx t))"
 				],
 				[
-					"SX/cc/full/bk/layout.mm0",
+					"bootstrap/sx-compiler/export/bk/layout.mm0",
 					"def c_p4c_bsz (X1: class): class = $ c_p4c_gs_spine (c_bk_spine (sx_arg3 X1)) $;",
 					"def c_p4c_bsz (X1: class): class = $ c_p4c_gs_spine (c_bk_tx (sx_arg3 X1)) $;"
 				]
 			],
-			"SX/bridge/cc/bsz",
+			"bootstrap/sx-compiler/bridge/bsz",
 			"sxz_blk"
 		],
 		[
 			"src-gsz-inc",
 			[
 				[
-					"SX/cc/bk/layout.scm",
+					"bootstrap/sx-compiler/src/bk/layout.scm",
 					"(c-p4c-ns s (c-bk-gl s))",
 					"(c-p4c-ns s (nat-inc (c-bk-gl s)))"
 				],
 				[
-					"SX/cc/full/bk/layout.mm0",
+					"bootstrap/sx-compiler/export/bk/layout.mm0",
 					"def c_p4c_gsz (X1: class): class = $ c_p4c_ns X1 (c_bk_gl X1) $;",
 					"def c_p4c_gsz (X1: class): class = $ c_p4c_ns X1 (nat_inc (c_bk_gl X1)) $;"
 				]
 			],
-			"SX/bridge/cc/bsz",
+			"bootstrap/sx-compiler/bridge/bsz",
 			"sxz_gsNode"
 		]
 	]

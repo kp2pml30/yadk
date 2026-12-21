@@ -1,4 +1,4 @@
-import "../top/final.mm0";
+import "../../../bootstrap/sx-compiler/top/final.mm0";
 --| The command's theorem on the compiler, `c_r34_compile Mi Ai Bi Ki = sx_ok O` (the typed SX module, arguments,
 --| budget and table exponent, O the octets written), and the old premises for the decoded module give
 --| `sxtop_final` for the ELF `sxb_bytes O`: every exiting run of it is silent and a return or a trap of WASM

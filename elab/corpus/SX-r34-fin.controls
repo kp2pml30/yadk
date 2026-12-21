@@ -26,17 +26,17 @@
 			"step-case-without-fuel-test",
 			[
 				[
-					"SX/bridge/cc/fin.scm",
+					"bootstrap/sx-compiler/bridge/fin.scm",
 					"(wn (wceq (c_r34_done M U) (sx_True))) (wn (wceq (sx_head F) (sym_Z))))))",
 					"(wn (wceq (c_r34_done M U) (sx_True))))))"
 				],
 				[
-					"SX/bridge/cc/fin.mm0",
+					"bootstrap/sx-compiler/bridge/fin.mm0",
 					"~c_r34_done M U = sx_True -> ~sx_head F = sym_Z -> c_r34_iter M F U",
 					"~c_r34_done M U = sx_True -> c_r34_iter M F U"
 				]
 			],
-			"SX/bridge/cc/fin",
+			"bootstrap/sx-compiler/bridge/fin",
 			"-",
 			"rec-case sxc_r34_iterStep: undecided"
 		],
@@ -44,22 +44,22 @@
 			"stop-test-inverted",
 			[
 				[
-					"SX/bridge/cc/fin.scm",
+					"bootstrap/sx-compiler/bridge/fin.scm",
 					"#\"{v | c_r34_done M v = sx_True}\")",
 					"#\"{v | c_r34_done M v = sx_False}\")"
 				],
 				[
-					"SX/bridge/cc/fin.scm",
+					"bootstrap/sx-compiler/bridge/fin.scm",
 					"#\"u ec. sxf_D M <-> c_r34_done M u = sx_True\"",
 					"#\"u ec. sxf_D M <-> c_r34_done M u = sx_False\""
 				],
 				[
-					"SX/bridge/cc/fin.scm",
+					"bootstrap/sx-compiler/bridge/fin.scm",
 					"#\"ws_isSet X -> c_r34_done M X = sx_True -> X e. sxf_D M\"",
 					"#\"ws_isSet X -> c_r34_done M X = sx_False -> X e. sxf_D M\""
 				]
 			],
-			"SX/bridge/cc/fin",
+			"bootstrap/sx-compiler/bridge/fin",
 			"sxf_hd",
 			"sx_False"
 		]

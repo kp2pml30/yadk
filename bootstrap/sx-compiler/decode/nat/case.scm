@@ -1,0 +1,11 @@
+# The case equations of the exported Nat functions (bootstrap sx-compiler decode nat eqs)
+(define-library (bootstrap sx-compiler decode nat case)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx-compiler decode nat eqs) sxn-cases)
+		(prefix (only (bootstrap sx-compiler export base) F) bootstrap/sx-compiler/export/base:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/decode/nat/case"))
+		(import-unit F bootstrap/sx-compiler/export/base:F)
+		(generate F (λ (env m) (map (λ (c) (c env)) sxn-cases)))))

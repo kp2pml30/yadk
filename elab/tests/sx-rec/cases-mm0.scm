@@ -2,9 +2,9 @@
 # the statements their generators make, or written
 (import (owl toplevel) (ya sys)
 	(bootstrap sx rec print)
-	(only (SX rec cases test) rec-cases-test))
+	(only (bootstrap sx-compiler rec cases-test) rec-cases-test))
 
-(define units (list (list "work/SX/rec/cases/test.mm0" rec-cases-test)))
+(define units (list (list "bootstrap/sx-compiler/rec/cases-test.mm0" rec-cases-test)))
 
 (define (main sys)
 	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))

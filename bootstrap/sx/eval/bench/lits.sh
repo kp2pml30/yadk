@@ -24,7 +24,7 @@ goal() {
 		printf 'theorem dbl%s: $ nat_dbl (%s) = sx_B0 (%s) $;\n' "$2" "$x" "$x" ;;
 	isqrt) printf 'import "%s";\ntheorem isqrt%s: $ isqrt (%s) = %s $;\n' "$PWD/$d/test/pilot.mm0" "$2" "$(nest sx_B1 "$2" sx_Z)" \
 		"$(nest sx_B1 $(($2 / 2)) sx_Z)" ;;
-	pad) printf 'import "%s";\ntheorem pad%s: $ list_take_pad sx_Nil (%s) sx_Z = %s $;\n' "$PWD/work/SX/eval/bench/padbase.mm0" "$2" \
+	pad) printf 'import "%s";\ntheorem pad%s: $ list_take_pad sx_Nil (%s) sx_Z = %s $;\n' "$PWD/bootstrap/sx-compiler/eval-test/padbase.mm0" "$2" \
 		"$(nest sx_B0 "$2" 'sx_B1 sx_Z')" "$(nest 'sx_Cons sx_Z' $((1 << $2)) sx_Nil)" ;;
 	cdbl) printf 'import "%s";\ntheorem cdbl%s: $ dbl (%s) = %s $;\n' "$PWD/$d/test/crec.mm0" "$2" "$(nest ms "$2" mz)" \
 		"$(nest ms $(($2 * 2)) mz)" ;;

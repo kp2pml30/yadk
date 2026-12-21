@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The SX frontend (work/SX/cc/fe) against the old R3.1.3 defs, evaluated by elab/tests/sx/oracle.scm
+# The SX frontend (bootstrap/sx-compiler/src/fe) against the old R3.1.3 defs, evaluated by elab/tests/sx/oracle.scm
 # Usage: sx-fe.sh YA-ELAB
 set -euo pipefail
 lisp=$(realpath "$1")

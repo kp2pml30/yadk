@@ -20,19 +20,19 @@
 		[
 			"cases-branch-swapped",
 			[["bootstrap/sx/rec/cases.scm", "(list 'Lsyl (if b 'ws_ifT 'ws_ifF) pc)", "(list 'Lsyl (if b 'ws_ifF 'ws_ifT) pc)"]],
-			"SX/rec/cases/test",
+			"bootstrap/sx-compiler/rec/cases-test",
 			"rcs_append_Nil"
 		],
 		[
 			"cases-argument-lemma",
 			[["bootstrap/sx/rec/cases.scm", "(closed (sym h \"Node\"))", "(closed 'sx_arg1Node)"]],
-			"SX/rec/cases/test",
+			"bootstrap/sx-compiler/rec/cases-test",
 			"rcs_append_Cons"
 		],
 		[
 			"lind-context-unused",
 			[["bootstrap/sx/rec/lind.scm", "(lP '(Lmpd anr (Lsyl (bi1i rl_QAt) (Lsyl anr anl))))", "(lP '(Lsyl anr anl))"]],
-			"SX/rec/cases/test",
+			"bootstrap/sx-compiler/rec/cases-test",
 			"rec_listIndG"
 		]
 	]

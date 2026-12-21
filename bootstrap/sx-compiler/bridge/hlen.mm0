@@ -1,0 +1,4 @@
+import "prefix.mm0";
+import "../decode/nat/lcase.mm0";
+--| The length of heap `H`; past the end both sides are 0
+theorem sxh_hlen (T G X H: class): $ sx_isc_Data T X -> sx_isNat H -> natv (c_p4_hlen X H) = p4_hlen (sxb_data G X) (natv H) $;

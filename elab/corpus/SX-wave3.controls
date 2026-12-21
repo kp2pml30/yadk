@@ -36,90 +36,90 @@
 			"src-image-total-plus-1",
 			[
 				[
-					"SX/cc/bk/image.scm",
+					"bootstrap/sx-compiler/src/bk/image.scm",
 					"(c-p4-image (c-p4c-E eqv l d) (c-p4c-total l) (c-p4c-DV eqv l d) d))",
 					"(c-p4-image (c-p4c-E eqv l d) (nat-inc (c-p4c-total l)) (c-p4c-DV eqv l d) d))"
 				],
 				[
-					"SX/cc/full/bk/cv.mm0",
+					"bootstrap/sx-compiler/export/bk/cv.mm0",
 					"$ c_p4_image (c_p4c_E__at_cv_eq X1 X2) (c_p4c_total X1) (c_p4c_DV__at_cv_eq X1 X2) X2 $;",
 					"$ c_p4_image (c_p4c_E__at_cv_eq X1 X2) (nat_inc (c_p4c_total X1)) (c_p4c_DV__at_cv_eq X1 X2) X2 $;"
 				]
 			],
-			"SX/bridge/cc/pimage",
+			"bootstrap/sx-compiler/bridge/pimage",
 			"sxc_p4c_imageCv"
 		],
 		[
 			"src-ca-cell-4",
 			[
 				[
-					"SX/cc/bk/layout.scm",
+					"bootstrap/sx-compiler/src/bk/layout.scm",
 					"(define-fn (c-p4c-ca (tot Nat) (k Nat)) Nat (nat-add (c-bk-addr tot) (nat-mul 8 k)))",
 					"(define-fn (c-p4c-ca (tot Nat) (k Nat)) Nat (nat-add (c-bk-addr tot) (nat-mul 4 k)))"
 				],
 				[
-					"SX/cc/full/bk/layout.mm0",
+					"bootstrap/sx-compiler/export/bk/layout.mm0",
 					"def c_p4c_ca (X1: class) (X2: class): class = $ nat_add (c_bk_addr X1) (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) X2) $;",
 					"def c_p4c_ca (X1: class) (X2: class): class = $ nat_add (c_bk_addr X1) (nat_mul (sx_B0 (sx_B0 (sx_B1 sx_Z))) X2) $;"
 				]
 			],
-			"SX/bridge/cc/arith",
+			"bootstrap/sx-compiler/bridge/arith",
 			"sxc_p4c_ca"
 		],
 		[
 			"src-ncells-no-frame",
 			[
 				[
-					"SX/cc/bk/layout.scm",
+					"bootstrap/sx-compiler/src/bk/layout.scm",
 					"(define-fn (c-bk-ncells (o (Old c))) Nat (nat-add (c-bk-fs) (nat-mul (c-bk-nt o) (c-bk-ncell o))))",
 					"(define-fn (c-bk-ncells (o (Old c))) Nat (nat-mul (c-bk-nt o) (c-bk-ncell o)))"
 				],
 				[
-					"SX/cc/full/bk/layout.mm0",
+					"bootstrap/sx-compiler/export/bk/layout.mm0",
 					"def c_bk_ncells (X1: class): class = $ nat_add c_bk_fs (nat_mul (c_bk_nt X1) (c_bk_ncell X1)) $;",
 					"def c_bk_ncells (X1: class): class = $ nat_mul (c_bk_nt X1) (c_bk_ncell X1) $;"
 				]
 			],
-			"SX/bridge/cc/arith",
+			"bootstrap/sx-compiler/bridge/arith",
 			"sxc_bk_ncells"
 		],
 		[
 			"src-ok-bound-2-30",
 			[
 				[
-					"SX/cc/bk/image.scm",
+					"bootstrap/sx-compiler/src/bk/image.scm",
 					"(nat-lt (c-x-addr (c-p4-extent (c-p4c-total l) d)) #x80000000)",
 					"(nat-lt (c-x-addr (c-p4-extent (c-p4c-total l) d)) #x40000000)"
 				],
 				[
-					"SX/cc/full/bk/image.mm0",
+					"bootstrap/sx-compiler/export/bk/image.mm0",
 					"X2)) (sx_B0 (sx_B0",
 					"X2)) (sx_B0"
 				],
 				[
-					"SX/cc/full/bk/image.mm0",
+					"bootstrap/sx-compiler/export/bk/image.mm0",
 					"(sx_B1 sx_Z))))))))))))))))))))))))))))))))) (c_p4_resOk (c_p4c_total X1) X2) $;",
 					"(sx_B1 sx_Z)))))))))))))))))))))))))))))))) (c_p4_resOk (c_p4c_total X1) X2) $;"
 				]
 			],
-			"SX/bridge/cc/image",
+			"bootstrap/sx-compiler/bridge/image",
 			"sxc_p4c_ok"
 		],
 		[
 			"src-prefix-no-length",
 			[
 				[
-					"SX/cc/bk/layout.scm",
+					"bootstrap/sx-compiler/src/bk/layout.scm",
 					"(nat-add n (c-p4-prefix-heaps rest (nat-pred r)))",
 					"(c-p4-prefix-heaps rest (nat-pred r))"
 				],
 				[
-					"SX/cc/full/bk/layout.mm0",
+					"bootstrap/sx-compiler/export/bk/layout.mm0",
 					"(nat_add (sx_arg2 (sx_arg1 (ws_fst X))) (rec_app R (ws_pr (sx_arg2 (ws_fst X)) (nat_pred (ws_snd X)))))",
 					"(rec_app R (ws_pr (sx_arg2 (ws_fst X)) (nat_pred (ws_snd X))))"
 				]
 			],
-			"SX/bridge/cc/prefix",
+			"bootstrap/sx-compiler/bridge/prefix",
 			"sxc_preS"
 		]
 	]

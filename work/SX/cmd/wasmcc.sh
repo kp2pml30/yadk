@@ -150,7 +150,7 @@ if [[ -n $prem ]]; then
 else
 	echo "wasmcc: premises not proved here: --no-prem"
 fi
-echo "wasmcc: premises left: of sxtop_final (work/SX/top/final.mm0) at M Args B K, not composed here"
+echo "wasmcc: premises left: of sxtop_final (bootstrap/sx-compiler/top/final.mm0) at M Args B K, not composed here"
 if [[ -z $prem ]]; then
 	echo "  - typing: sx_isc_Module M, sx_isc_Seq sxt_Nat Args, sx_isNat B, sx_isNat K"
 	echo "  - valid: ws_valid (sxb_mod M), fg_room (sxb_mod M) (natv B) (r34_depth (sxb_mod M)), fg_stk (ws_params (fe_fn (sxb_mod M) mz)) (sxb_nats Args), paLT (natv K) u20"

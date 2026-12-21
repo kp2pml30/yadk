@@ -1,0 +1,26 @@
+import "fold.mm0";
+import "eqs.mm0";
+import "pred.mm0";
+import "nat.mm0";
+import "body.mm0";
+import "../decode/nat/lcase.mm0";
+import "../decode/nat/arith.mm0";
+--| The term decoder as a graph, for the Option of a node
+def sxbn_tmG (G: class) {.x: set}: class = $ sxb_fn x (sxb_tm G x) $;
+--| Spine node `N` and then-arm node `N` of a term against the old walks of its decoding, `hG` for the code values'
+--| sethood
+theorem sxbn_spine (T G X N: class) {g: set} (hG: $ g ec. T -> ws_isSet (sxb_ap G g) $):
+  $ sxx_allSized T -> sx_isc_Term T X -> sx_isNat N ->
+    sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_spine X)) N sx_None) $;
+theorem sxbn_tx (T G X N: class) {g: set} (hG: $ g ec. T -> ws_isSet (sxb_ap G g) $):
+  $ sxx_allSized T -> sx_isc_Term T X -> sx_isNat N ->
+    sxbw_tn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_tx X)) N sx_None) $;
+--| Node `(M, N)` of block `J` of `L` against `bk_node` of a decoding `LL`, `JJ` whose body is the decoded `c_bk_body L J`
+theorem sxbn_node (T G L J M N LL JJ: class) {g: set} (hG: $ g ec. T -> ws_isSet (sxb_ap G g) $):
+  $ sxx_allSized T -> sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_isNat N ->
+    bk_body LL JJ = sxb_opt (sxbn_tmG G) mz (c_bk_body L J) ->
+    bk_node LL JJ (natv M) (natv N) = sxb_opt (sxbn_tmG G) mz (c_bk_node L J M N) $;
+--| The same over the decoded block list
+theorem sxbn_bnode (T K L J M N: class) {g: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
+  $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_isNat N ->
+    bk_node (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = sxb_opt (sxbb_tmG K) mz (c_bk_node L J M N) $;

@@ -1,0 +1,15 @@
+# The whole compiler's export: sx-cc-bk-layout
+(define-library (bootstrap sx-compiler export bk layout)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx export export) sx-export)
+		(only (bootstrap sx-compiler src bk layout) sx-cc-bk-layout)
+		(only (bootstrap sx-compiler src yair) sx-cc-yair)
+		(prefix (only (bootstrap sx-compiler export bk emit) F) bootstrap/sx-compiler/export/bk/emit:)
+		(prefix (only (bootstrap sx-compiler export yair) F) bootstrap/sx-compiler/export/yair:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/export/bk/layout"))
+		(import-unit F bootstrap/sx-compiler/export/bk/emit:F)
+		(import-unit F bootstrap/sx-compiler/export/yair:F)
+		(generate F (sx-export sx-cc-bk-layout "" (list (cons sx-cc-yair "c_"))))))

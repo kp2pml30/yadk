@@ -1,9 +1,9 @@
-# work/SX/cc/fe against the old R3.1.3 defs: each SX value, decoded, equals the old def evaluated on the decoded
+# bootstrap/sx-compiler/src/fe against the old R3.1.3 defs: each SX value, decoded, equals the old def evaluated on the decoded
 # arguments (oracle.scm). ya-elab -I work -I . -I elab/tests/sx elab/tests/sx/fe.scm prints each failure and a
 # summary
 
-(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl)
-	(SX cc fe front) (SX cc fe walk) (SX cc top data) (oracle))
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (bootstrap sx-compiler src yair) (bootstrap sx-compiler src fe wasm) (bootstrap sx-compiler src fe tmpl)
+	(bootstrap sx-compiler src fe front) (bootstrap sx-compiler src fe walk) (bootstrap sx-compiler src top data) (oracle))
 
 (define wasm "model/wasm/")
 

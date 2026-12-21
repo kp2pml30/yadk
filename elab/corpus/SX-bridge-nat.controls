@@ -10,10 +10,10 @@
 		[
 			"src-program-hi-bound",
 			[
-				["SX/cc/bk/emit.scm", "(if (nat-lt g 8) 0 1)", "(if (nat-lt g 9) 0 1)"],
-				["SX/cc/full/bk/emit.mm0", "def c_bk_hi (X1: class): class = $ ws_if (nat_lt X1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True)", "def c_bk_hi (X1: class): class = $ ws_if (nat_lt X1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True)"]
+				["bootstrap/sx-compiler/src/bk/emit.scm", "(if (nat-lt g 8) 0 1)", "(if (nat-lt g 9) 0 1)"],
+				["bootstrap/sx-compiler/export/bk/emit.mm0", "def c_bk_hi (X1: class): class = $ ws_if (nat_lt X1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True)", "def c_bk_hi (X1: class): class = $ ws_if (nat_lt X1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True)"]
 			],
-			"SX/bridge/nat/demo",
+			"bootstrap/sx-compiler/decode/nat/demo",
 			"sxa_hiV"
 		]
 	]

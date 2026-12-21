@@ -1,7 +1,7 @@
 # SX cc base: the Nat and list helpers against host arithmetic. ya-elab -I work -I . THIS prints each
 # failure and a summary
 
-(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base))
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base))
 
 (define (range n) (let loop ((i (- n 1)) (out '())) (if (< i 0) out (loop (- i 1) (cons i out)))))
 (define (append-map f l) (foldr (λ (x acc) (append (f x) acc)) '() l))

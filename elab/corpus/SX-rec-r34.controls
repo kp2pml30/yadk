@@ -26,34 +26,34 @@
 			"r34-step-bridge-dropped",
 			[
 				[
-					"SX/rec/r34.scm",
+					"bootstrap/sx-compiler/rec/r34.scm",
 					"(hb #\"u ec. W -> ~ u ec. D -> rec_app Dc N = r34_next M (rec_app Dc u)\"))",
 					"(hb #\"u ec. W -> ~ u ec. D -> rec_app Dc N = rec_app Dc u\"))"
 				],
 				[
-					"SX/rec/r34.mm0",
+					"bootstrap/sx-compiler/rec/r34.mm0",
 					"(hb: $ u ec. W -> ~ u ec. D -> rec_app Dc N = r34_next M (rec_app Dc u) $):",
 					"(hb: $ u ec. W -> ~ u ec. D -> rec_app Dc N = rec_app Dc u $):"
 				]
 			],
-			"SX/rec/r34",
+			"bootstrap/sx-compiler/rec/r34",
 			"sxb_r34Fin"
 		],
 		[
 			"r34-finD-stop-unused",
 			[
 				[
-					"SX/rec/r34.scm",
+					"bootstrap/sx-compiler/rec/r34.scm",
 					"(hD #\"u ec. W -> u ec. D -> r34_done M (rec_app Dc u)\"))",
 					"(hD #\"u ec. W -> u ec. D -> u ec. W\"))"
 				],
 				[
-					"SX/rec/r34.mm0",
+					"bootstrap/sx-compiler/rec/r34.mm0",
 					"(hD: $ u ec. W -> u ec. D -> r34_done M (rec_app Dc u) $):",
 					"(hD: $ u ec. W -> u ec. D -> u ec. W $):"
 				]
 			],
-			"SX/rec/r34",
+			"bootstrap/sx-compiler/rec/r34",
 			"sxb_r34FinD",
 			"u ec. D -> r34_done"
 		]

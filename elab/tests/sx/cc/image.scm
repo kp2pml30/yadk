@@ -2,8 +2,8 @@
 # (`r34-blocks`, `r34-data ex_mod ws_xArgs fgxm_nine (Tb1 u2)`), the size checks of its tables, and the extent
 # and reservation refusals. Usage: ya-elab -I work -I . THIS MODULE
 
-(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc yair) (SX cc top value)
-	(SX cc fe walk) (SX cc top data) (SX cc top compile) (SX cc bk layout) (SX cc bk image))
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (bootstrap sx-compiler src yair) (bootstrap sx-compiler src top value)
+	(bootstrap sx-compiler src fe walk) (bootstrap sx-compiler src top data) (bootstrap sx-compiler src top compile) (bootstrap sx-compiler src bk layout) (bootstrap sx-compiler src bk image))
 
 (define (check name got want)
 	(if (equal? got want) #t (begin (debug-print "FAIL " name ": got " got ", expected " want) #f)))

@@ -21,34 +21,34 @@
 			"src-blob-heaps-swapped",
 			[
 				[
-					"SX/cc/bk/image.scm",
+					"bootstrap/sx-compiler/src/bk/image.scm",
 					"(list-append b (c-p4-blob-heaps rest (nat-pred r)))",
 					"(list-append (c-p4-blob-heaps rest (nat-pred r)) b)"
 				],
 				[
-					"SX/cc/full/bk/image.mm0",
+					"bootstrap/sx-compiler/export/bk/image.mm0",
 					"(list_append (sx_arg4 (sx_arg1 (ws_fst X))) (rec_app R (ws_pr (sx_arg2 (ws_fst X)) (nat_pred (ws_snd X)))))",
 					"(list_append (rec_app R (ws_pr (sx_arg2 (ws_fst X)) (nat_pred (ws_snd X)))) (sx_arg4 (sx_arg1 (ws_fst X))))"
 				]
 			],
-			"SX/bridge/cc/blob",
+			"bootstrap/sx-compiler/bridge/blob",
 			"sxpb_bhC"
 		],
 		[
 			"src-mem-dropped",
 			[
 				[
-					"SX/cc/top/data.scm",
+					"bootstrap/sx-compiler/src/top/data.scm",
 					"(if (fits m) (seq-list (mod-data m)) 'Nil)",
 					"(if (fits m) 'Nil 'Nil)"
 				],
 				[
-					"SX/cc/full/top/data.mm0",
+					"bootstrap/sx-compiler/export/top/data.mm0",
 					"ws_if (c_fits X1 = sx_True) (c_seq_list (c_mod_data X1)) sx_Nil",
 					"ws_if (c_fits X1 = sx_True) sx_Nil sx_Nil"
 				]
 			],
-			"SX/bridge/cc/mem",
+			"bootstrap/sx-compiler/bridge/mem",
 			"sxc_r34_mem"
 		]
 	]

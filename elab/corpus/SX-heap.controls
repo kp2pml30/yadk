@@ -26,48 +26,48 @@
 			"hit-false",
 			[
 				[
-					"SX/bridge/cc/srcy.scm",
+					"bootstrap/sx-compiler/bridge/srcy.scm",
 					"(c_idx_eq (sx_arg1 H) X = sx_True) sx_True (c_src_heapAt R X)\"",
 					"(c_idx_eq (sx_arg1 H) X = sx_True) sx_False (c_src_heapAt R X)\""
 				]
 			],
-			"SX/bridge/cc/srcy",
+			"bootstrap/sx-compiler/bridge/srcy",
 			"sxs_haPair"
 		],
 		[
 			"fMem-any-op",
 			[
 				[
-					"SX/bridge/cc/srcz.scm",
+					"bootstrap/sx-compiler/bridge/srcz.scm",
 					"(define op-heads '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fGet fAddr))",
 					"(define op-heads '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fGet))"
 				]
 			],
-			"SX/bridge/cc/srcz",
+			"bootstrap/sx-compiler/bridge/srcz",
 			"sxs_opMemD"
 		],
 		[
 			"mem-as-shift",
 			[
 				[
-					"SX/bridge/cc/srcz1.scm",
+					"bootstrap/sx-compiler/bridge/srcz1.scm",
 					"(iand ,(up (h 7) 3) (orld (orld (orld ,c)))))))",
 					"(iand ,(up (h 7) 3) (orld (orld (orrd ,c)))))))"
 				]
 			],
-			"SX/bridge/cc/srcz1",
+			"bootstrap/sx-compiler/bridge/srcz1",
 			"sxsz_memEx"
 		],
 		[
 			"store-as-load",
 			[
 				[
-					"SX/bridge/cc/srcz1.scm",
+					"bootstrap/sx-compiler/bridge/srcz1.scm",
 					"(curry 12 `(Lsyl orr (Lsyl orr ,(ex-fak h",
 					"(curry 12 `(Lsyl orr (Lsyl orl ,(ex-fak h"
 				]
 			],
-			"SX/bridge/cc/srcz1",
+			"bootstrap/sx-compiler/bridge/srcz1",
 			"sxsz_stEx"
 		]
 	]

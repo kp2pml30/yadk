@@ -4,12 +4,12 @@
 			"get-table-w1",
 			[
 				[
-					"SX/bridge/cc/srcx.scm",
+					"bootstrap/sx-compiler/bridge/srcx.scm",
 					"(sx_tTable sx_w64 \" (aF \"1\") \")) (c_src_w64 L J M T",
 					"(sx_tTable sx_w1 \" (aF \"1\") \")) (c_src_w64 L J M T"
 				]
 			],
-			"SX/bridge/cc/srcx2",
+			"bootstrap/sx-compiler/bridge/srcx2",
 			"sxs_mGet"
 		]
 	]

@@ -5,7 +5,7 @@
 			[
 				["bootstrap/sx/export/export.scm", "(conj-at (index-of kj keys) nm qa)", "(conj-at 1 nm qa)"]
 			],
-			"SX/cc/full/fe/wasm",
+			"bootstrap/sx-compiler/export/fe/wasm",
 			"sxr_c_InstrInd"
 		],
 		[
@@ -13,7 +13,7 @@
 			[
 				["bootstrap/sx/export/export.scm", "(list 'La1i (ne (car sh) (car t)))", "(list 'La1i (ne (car t) (car sh)))"]
 			],
-			"SX/cc/full/yair",
+			"bootstrap/sx-compiler/export/yair",
 			"sxr_c_TyInd"
 		],
 		[
@@ -21,7 +21,7 @@
 			[
 				["bootstrap/sx/export/export.scm", "(list '(La1i ws_setSet) (list 'La1i (arg-set (cdr as))) (car ps)", "(list '(La1i ws_setSet) (list 'La1i (arg-set as)) (car ps)"]
 			],
-			"SX/cc/full/yair",
+			"bootstrap/sx-compiler/export/yair",
 			"sx_isc_IdxSized"
 		],
 		[
@@ -29,7 +29,7 @@
 			[
 				["bootstrap/sx/export/export.scm", "(inject d (length shapes) dpf)", "(inject 1 (length shapes) dpf)"]
 			],
-			"SX/cc/full/yair",
+			"bootstrap/sx-compiler/export/yair",
 			"sx_isc_TyInv"
 		]
 	]

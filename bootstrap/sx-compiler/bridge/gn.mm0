@@ -1,0 +1,13 @@
+import "../decode/nat/p4c.mm0";
+--| A node's slot offset in its block against R3.1.3's group and node prefix sums, given the decoded group sizes and
+--| node sizes as premises over the SX spine and then-arm
+theorem sxg_gn (L D J M N: class) {k: set}: $ sx_isNat J -> sx_isNat M -> sx_isNat N ->
+  sx_head (c_bk_body L J) = sym_Some -> sx_head (c_p4c_idx__2 L J M) = sym_Some ->
+  sx_isList sxa_p4cGsT (c_bk_spine (sx_arg1 (c_bk_body L J))) -> sx_isList sxa_p4cSzT (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))) ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_bk_spine (sx_arg1 (c_bk_body L J))))) ->
+    p4c_ns D (natv J) (natv k) (bk_gl D (natv J) (natv k)) = natv (c_p4c_gsz (list_nth_or (c_bk_spine (sx_arg1 (c_bk_body L J))) k sx_Z))) ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))))) ->
+    p4c_size D (natv J) (natv M) (natv k) = natv (c_p4c_size (list_nth_or (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))) k sx_Z))) ->
+  paLT (natv M) (ms (natv (list_len (c_bk_spine (sx_arg1 (c_bk_body L J)))))) ->
+  paLT (natv N) (ms (natv (list_len (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M)))))) ->
+  sx_isNat (c_p4c_idx_gn L J M N) /\ natv (c_p4c_idx_gn L J M N) = pAdd (p4c_gs D (natv J) (natv M)) (p4c_ns D (natv J) (natv M) (natv N)) $;

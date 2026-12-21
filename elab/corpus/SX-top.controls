@@ -26,48 +26,48 @@
 			"potential-inverted",
 			[
 				[
-					"SX/top/fuel.scm",
+					"bootstrap/sx-compiler/top/fuel.scm",
 					"wff #\"r34_done M U \\/ word_le (r34h_T N U) (sxtop_pot P C U)\"",
 					"wff #\"r34_done M U \\/ word_le (sxtop_pot P C U) (r34h_T N U)\""
 				]
 			],
-			"SX/top/fuel",
+			"bootstrap/sx-compiler/top/fuel",
 			"sxtop_step"
 		],
 		[
 			"len-of-funcs",
 			[
 				[
-					"SX/top/len.scm",
+					"bootstrap/sx-compiler/top/len.scm",
 					"seq_of (sxb_nats X) (natv (c_seq_len X)) seq_univ\")",
 					"seq_of (sxb_funs X) (natv (c_seq_len X)) seq_univ\")"
 				]
 			],
-			"SX/top/len",
+			"bootstrap/sx-compiler/top/len",
 			"sxtop_ok0"
 		],
 		[
 			"entry-traps-always",
 			[
 				[
-					"SX/top/mod.scm",
+					"bootstrap/sx-compiler/top/mod.scm",
 					"(ws_ifEq Lbiid sxc_fe_tInvoke sxc_fe_tTrap)",
 					"(ws_ifEq Lbiid sxc_fe_tTrap sxc_fe_tTrap)"
 				]
 			],
-			"SX/top/mod",
+			"bootstrap/sx-compiler/top/mod",
 			"sxtop_entry"
 		],
 		[
 			"ok-from-err",
 			[
 				[
-					"SX/top/final.scm",
+					"bootstrap/sx-compiler/top/final.scm",
 					"#\"sx_head X = sym_ok -> sx_isc_Out X -> sx_isList sxt_Nat (sx_arg1 X)\"",
 					"#\"sx_head X = sym_err -> sx_isc_Out X -> sx_isList sxt_Nat (sx_arg1 X)\""
 				]
 			],
-			"SX/top/final",
+			"bootstrap/sx-compiler/top/final",
 			"sxtop_okL"
 		]
 	]

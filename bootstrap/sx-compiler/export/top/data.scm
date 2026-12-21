@@ -1,0 +1,16 @@
+# The whole compiler's export: sx-top-data
+(define-library (bootstrap sx-compiler export top data)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx export export) sx-export)
+		(only (bootstrap sx-compiler src top data) sx-top-data)
+		(only (bootstrap sx-compiler src yair) sx-cc-yair)
+		(only (bootstrap sx-compiler src fe wasm) sx-fe-wasm)
+		(only (bootstrap sx-compiler src fe tmpl) sx-fe-tmpl)
+		(only (bootstrap sx-compiler src fe front) sx-fe-front)
+		(prefix (only (bootstrap sx-compiler export fe front) F) bootstrap/sx-compiler/export/fe/front:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/export/top/data"))
+		(import-unit F bootstrap/sx-compiler/export/fe/front:F)
+		(generate F (sx-export sx-top-data "c_" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_") (cons sx-fe-tmpl "c_") (cons sx-fe-front "c_"))))))

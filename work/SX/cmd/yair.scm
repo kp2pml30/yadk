@@ -1,5 +1,5 @@
 # YAIR text (docs/spec/yair.yamd, S-expressions) to the input of the SX backend `p4c-compile-cv L D`
-# (work/SX/cc/bk/cv.scm): the blocks L, a `(IrList (Block CodeVal))`, and the data D, a `(Data CodeVal)`, written
+# (bootstrap/sx-compiler/src/bk/cv.scm): the blocks L, a `(IrList (Block CodeVal))`, and the data D, a `(Data CodeVal)`, written
 # to OUT as 2 datums with numerals for Nats, as `ya-prove sx work/SX/cmd/bk.scm` reads them. Untrusted.
 # Usage: ya-elab -I work -I . work/SX/cmd/yair.scm IN.yair OUT
 # Exit 0 written; 1 IN refused (the reason on stderr); 2 bad usage
@@ -28,7 +28,7 @@
 # the else-arm continues the block (R3's spine). Environment sizes stay within R3's frame of 64 cells. No
 # formulas, ghost values, theorems, orders but `na`, widths of access but 1: R3's IR has no obligations
 
-(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (SX cc top value) (SX cc bk cv))
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx-compiler src top value) (bootstrap sx-compiler src bk cv))
 
 (define (text x) (if (string? x) x (list->string (render x '()))))
 

@@ -1,0 +1,10 @@
+import "../../sx/enc/enc.mm0";
+--| Class functions as graphs: `sxb_fn y E` is `y |-> E`, `sxb_fn2 y b E` is `(y, b) |-> E`, `sxb_ap F X` the value at `X`
+def sxb_fn {y: set} (E: class y) {.p: set}: class = $ {p | E. y p = ws_pr y E} $;
+def sxb_fn2 {y b: set} (E: class y b) {.p: set}: class = $ {p | E. y E. b p = ws_pr (ws_pr y b) E} $;
+def sxb_ap (F X: class) {.z .w .p: set}: class = $ {z | E. w E. p (p = ws_pr X w /\ (p ec. F /\ z es. w))} $;
+theorem sxb_apEq (F G X Y: class): $ F = G -> X = Y -> sxb_ap F X = sxb_ap G Y $;
+theorem sxb_apFn {y: set} (E: class y) (Y EY: class) (h: $ y = Y -> E = EY $):
+  $ ws_isSet Y -> ws_isSet EY -> sxb_ap (sxb_fn y E) Y = EY $;
+theorem sxb_apFn2 {y b: set} (E: class y b) (Y B EYB: class) (h: $ y = Y -> b = B -> E = EYB $):
+  $ ws_isSet Y -> ws_isSet B -> ws_isSet EYB -> sxb_ap (sxb_fn2 y b E) (ws_pr Y B) = EYB $;

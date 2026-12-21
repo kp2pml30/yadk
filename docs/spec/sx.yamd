@@ -74,7 +74,7 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 		#item: #strong{SX2.5} A numeral in source, inside quotes and patterns too, is a #code{Nat} at expansion time; host numbers do not exist
 		#item
 			#strong{SX2.6} Arithmetic is SX code: #code{nat-inc}, #code{nat-add}, #code{nat-mul}, #code{nat-le} and others
-			in #code{lang/nat.scm}, #code{nat-sub}, #code{nat-shr}, #code{nat-mod2k} and others in #code{cc/base.scm}
+			in #code{lang/nat.scm}, #code{nat-sub}, #code{nat-shr}, #code{nat-mod2k} and others in #code{bootstrap/sx-compiler/src/base.scm}
 		#item: #strong{SX2.7} A word is a #code{Nat} below #code{2^N}; there is no word type
 		#item: #strong{SX2.8} Bytes are a #code{(List Nat)} of octets, #code{Nat}s below 256; there is no bytes primitive
 
@@ -177,7 +177,7 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 			functions, a recursive function without arguments
 		#item
 			#strong{SX4.15} A worklist loop is a fuel loop, #code{loop(n, s) = if done s then s else loop(n - 1, step s)};
-			#code{rec/fold} relates it to #code{foldVal}, as #code{rec/r34} does for #code{r34_fin}
+			#code{rec/fold} relates it to #code{foldVal}, as #code{bootstrap/sx-compiler/rec/r34} does for #code{r34_fin}
 
 #section{Evaluator}
 	#list(style: "-")
@@ -208,20 +208,20 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 			#strong{SX6.1} A bridge of an exported #code{g} to an old #code{o} is #code{decode (g X) = o (decode X)}, or
 			#code{<->} when #code{o} is a #code{wff}, for every typed #code{X}
 		#item
-			#strong{SX6.2} Decoders #code{sxb_*} (#code{bridge/}, #code{bridge/README.md}; WASM's in
-			#code{bridge/cc/wasm}): #code{natv} for #code{Nat} to
+			#strong{SX6.2} Decoders #code{sxb_*} (#code{bootstrap/sx-compiler/decode/}, #code{bootstrap/sx-compiler/README.md}; WASM's in
+			#code{bootstrap/sx-compiler/bridge/wasm}): #code{natv} for #code{Nat} to
 			the ZF numeral; #code{sxb_irl} for lists to #code{ir_pair} chains; #code{sxb_bytes} for octet lists to byte
 			strings; #code{sxb_case} for enums to tags; #code{sxb_opt}; a #code{Bool} #code{C} as #code{C = sx_True};
 			#code{sxb_mod} for WASM modules; #code{sxb_nats}
 		#item
-			#strong{SX6.3} Bridges of the compiler are #code{sxc_*} in #code{bridge/cc/}, 1 unit per old source file. A
+			#strong{SX6.3} Bridges of the compiler are #code{sxc_*} in #code{bootstrap/sx-compiler/bridge/}, 1 unit per old source file. A
 			bridge is proved by #code{f_eq}, the decoders' equations and the callees' bridges, by induction on the typed
 			argument for a recursive #code{g}
 		#item
 			#strong{SX6.4} The old definitions of R3 are not edited. The old theorems are universal, so they are
 			instantiated at decoded values (#code{M := sxb_mod m}); none is proved again
 		#item
-			#strong{SX6.5} #code{sxtop_final} (#code{top/final.mm0}): the main theorem of R3.1.3 for the generated compiler
+			#strong{SX6.5} #code{sxtop_final} (#code{bootstrap/sx-compiler/top/final.mm0}): the main theorem of R3.1.3 for the generated compiler
 			#code{c_r34_compile} itself, its result decoded, for typed inputs. It is partial: #code{c_r34_fin m = sx_Some V}
 			is a premise, and the bridges not proved yet are premises too (SXD4)
 		#item

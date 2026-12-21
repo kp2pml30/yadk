@@ -2,8 +2,8 @@
 # with naturals as numerals, to DUMP; to NODES `(j m t environment-size first-slot slots)` of every node as the SX
 # backend lays them out, one per line. Usage: ya-elab -I work -I . THIS MODULE DUMP NODES B K [ARG ...]
 
-(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (SX cc base) (SX cc top value) (SX cc fe walk)
-	(SX cc top data) (SX cc top compile) (SX cc bk layout))
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (bootstrap sx-compiler src top value) (bootstrap sx-compiler src fe walk)
+	(bootstrap sx-compiler src top data) (bootstrap sx-compiler src top compile) (bootstrap sx-compiler src bk layout))
 
 (define (n x) (number->nat x))
 (define (to-seq l) (if (null? l) 'SNil (list 'SCons (n (car l)) (to-seq (cdr l)))))

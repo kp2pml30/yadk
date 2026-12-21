@@ -1,5 +1,5 @@
 # The decoder of `wasmcc.sh`, untrusted: a WASM binary module → the IN text of `ya-prove sx work/SX/cmd/cc.scm`, the
-# SX `Module` of work/SX/cc/fe/wasm.scm on its lines, then `Args B K` on 1 line. The theorem is about that text's
+# SX `Module` of bootstrap/sx-compiler/src/fe/wasm.scm on its lines, then `Args B K` on 1 line. The theorem is about that text's
 # term, not about the binary: audit the text. The subset is the frontend's (R2.2-zf.1b `ws_valid`):
 # - sections type, function, memory, export, code, data, datacount; custom sections are skipped (no semantics);
 #   import, table, global, element sections only empty; start, tag and other sections refused

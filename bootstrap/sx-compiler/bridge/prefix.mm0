@@ -1,0 +1,13 @@
+import "../../../e2e/step.mm0";
+import "heap.mm0";
+import "../decode/bytes.mm0";
+def sxc_hl (L I: class): class = $ bk_fst (bk_snd (bk_at L I)) $;
+def sxc_fl (L: class) (.i .n: set): class = $ relationClass i n (n = sxc_hl L i) $;
+def sxc_natsP (L: class) (.i: set): wff = $ A. i (pNat i -> pNat (sxc_hl L i)) $;
+def sxc_czP (K: class): wff = $ bk_sum (sxc_fl cz) K = mz $;
+def sxc_splitP (A B K: class): wff = $ bk_sum (sxc_fl (ir_pair A B)) (ms K) = pAdd (sxc_hl (ir_pair A B) mz) (bk_sum (sxc_fl B) K) $;
+def sxc_preR (L R: class): wff = $ sx_isNat (c_p4_prefix_heaps L R) /\ natv (c_p4_prefix_heaps L R) = bk_sum (sxc_fl (sxb_gl sxb_heapG L)) (natv R) $;
+def sxc_preA (X: class) {.r: set}: wff = $ A. r (sx_isNat r -> sxc_preR X r) $;
+def sxc_preQ (X: class): wff = $ sx_sized X /\ (sxc_natsP (sxb_gl sxb_heapG X) /\ sxc_preA X) $;
+theorem sxc_pre0 (G T X R: class): $ sx_isc_Data T X -> sx_isNat R -> sx_isNat (c_p4_prefix X R) /\ natv (c_p4_prefix X R) = p4_prefix (sxb_data G X) (natv R) $;
+theorem sxc_hPreP (G T: class): $ sxc_hPre G T $;

@@ -31,60 +31,60 @@
 			"blocks-cons-true",
 			[
 				[
-					"SX/bridge/cc/srcr.scm",
+					"bootstrap/sx-compiler/bridge/srcr.scm",
 					"(c_src_block__at_cv_eq L D H = sx_True) (c_src_blocks__at_cv_eq R L D) sx_False\"",
 					"(c_src_block__at_cv_eq L D H = sx_True) (c_src_blocks__at_cv_eq R L D) sx_True\""
 				]
 			],
-			"SX/bridge/cc/srcr",
+			"bootstrap/sx-compiler/bridge/srcr",
 			"sxs_bkCons"
 		],
 		[
 			"handles-not-distinct",
 			[
 				[
-					"SX/bridge/cc/srcf.scm",
+					"bootstrap/sx-compiler/bridge/srcf.scm",
 					"\" -> i = k) -> word_below (bk_len Y) r",
 					"\" -> i = i) -> word_below (bk_len Y) r"
 				]
 			],
-			"SX/bridge/cc/srcf",
+			"bootstrap/sx-compiler/bridge/srcf",
 			"sxs_dist"
 		],
 		[
 			"loop-cons-true",
 			[
 				[
-					"SX/bridge/cc/rloop.scm",
+					"bootstrap/sx-compiler/bridge/rloop.scm",
 					"(loop \"R\") \" sx_False\")",
 					"(loop \"R\") \" sx_True\")"
 				]
 			],
-			"SX/bridge/cc/srcb",
+			"bootstrap/sx-compiler/bridge/srcb",
 			"sxs_sgCons"
 		],
 		[
 			"jump-position-off-by-one",
 			[
 				[
-					"SX/bridge/cc/srcj.scm",
+					"bootstrap/sx-compiler/bridge/srcj.scm",
 					"= pAdd T (ms P) -> i = P\"",
 					"= pAdd T P -> i = P\""
 				]
 			],
-			"SX/bridge/cc/srcj",
+			"bootstrap/sx-compiler/bridge/srcj",
 			"sxs_jIdx"
 		],
 		[
 			"jump-args-unreversed",
 			[
 				[
-					"SX/bridge/cc/srcq.scm",
+					"bootstrap/sx-compiler/bridge/srcq.scm",
 					"(c_irl_nth_or W (nat_pred (nat_sub (c_irl_len W) \" e \")) (sx_tWord sx_w1))",
 					"(c_irl_nth_or W \" e \" (sx_tWord sx_w1))"
 				]
 			],
-			"SX/bridge/cc/srcq",
+			"bootstrap/sx-compiler/bridge/srcq",
 			"sxs_jaCons"
 		]
 	]

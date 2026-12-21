@@ -21,85 +21,85 @@
 			"src-tix-none-1",
 			[
 				[
-					"SX/cc/bk/layout.scm",
+					"bootstrap/sx-compiler/src/bk/layout.scm",
 					"(match (c-bk-tix-go (c-bk-dt o) h 0 'None) (('Some r) r) ('None 0)))",
 					"(match (c-bk-tix-go (c-bk-dt o) h 0 'None) (('Some r) r) ('None 1)))"
 				],
 				[
-					"SX/cc/full/bk/layout.mm0",
+					"bootstrap/sx-compiler/export/bk/layout.mm0",
 					"(sx_arg1 (c_bk_tix__1 X1 X2)) sx_Z $;",
 					"(sx_arg1 (c_bk_tix__1 X1 X2)) (sx_B1 sx_Z) $;"
 				]
 			],
-			"SX/bridge/cc/uix",
+			"bootstrap/sx-compiler/bridge/uix",
 			"sxf_bk_tix"
 		],
 		[
 			"src-hix-none-1",
 			[
 				[
-					"SX/cc/bk/layout.scm",
+					"bootstrap/sx-compiler/src/bk/layout.scm",
 					"(match (c-p4c-hix-go (c-p4-heaps d) h 0 'None) (('Some r) r) ('None 0)))",
 					"(match (c-p4c-hix-go (c-p4-heaps d) h 0 'None) (('Some r) r) ('None 1)))"
 				],
 				[
-					"SX/cc/full/bk/layout.mm0",
+					"bootstrap/sx-compiler/export/bk/layout.mm0",
 					"(sx_arg1 (c_p4c_hix__1 X1 X2)) sx_Z $;",
 					"(sx_arg1 (c_p4c_hix__1 X1 X2)) (sx_B1 sx_Z) $;"
 				]
 			],
-			"SX/bridge/cc/uix",
+			"bootstrap/sx-compiler/bridge/uix",
 			"sxf_p4c_hix"
 		],
 		[
 			"src-blk-none-1",
 			[
 				[
-					"SX/cc/bk/layout.scm",
+					"bootstrap/sx-compiler/src/bk/layout.scm",
 					"(match (c-bk-blk-go eqv l v 0 'None) (('Some j) j) ('None 0)))",
 					"(match (c-bk-blk-go eqv l v 0 'None) (('Some j) j) ('None 1)))"
 				],
 				[
-					"SX/cc/full/bk/cv.mm0",
+					"bootstrap/sx-compiler/export/bk/cv.mm0",
 					"(sx_arg1 (c_bk_blk__1__at_cv_eq X1 X2)) sx_Z $;",
 					"(sx_arg1 (c_bk_blk__1__at_cv_eq X1 X2)) (sx_B1 sx_Z) $;"
 				]
 			],
-			"SX/bridge/cc/uix",
+			"bootstrap/sx-compiler/bridge/uix",
 			"sxf_bk_blk"
 		],
 		[
 			"src-blk-first-match",
 			[
 				[
-					"SX/cc/bk/layout.scm",
+					"bootstrap/sx-compiler/src/bk/layout.scm",
 					"(Some ,j))) (('Some _) 'None))",
 					"(Some ,j))) (('Some _) found))"
 				],
 				[
-					"SX/cc/full/bk/cv.mm0",
+					"bootstrap/sx-compiler/export/bk/cv.mm0",
 					"sx_Some (ws_fst (ws_snd (ws_snd X)))))))) sx_None) (rec_app R",
 					"sx_Some (ws_fst (ws_snd (ws_snd X)))))))) (ws_snd (ws_snd (ws_snd X)))) (rec_app R"
 				]
 			],
-			"SX/bridge/cc/findeq",
+			"bootstrap/sx-compiler/bridge/findeq",
 			"sxf_blkHitS"
 		],
 		[
 			"src-cv-no-addr",
 			[
 				[
-					"SX/cc/bk/layout.scm",
+					"bootstrap/sx-compiler/src/bk/layout.scm",
 					"(c-bk-addr (c-p4c-bs l (c-bk-blk eqv l v))))",
 					"(c-p4c-bs l (c-bk-blk eqv l v)))"
 				],
 				[
-					"SX/cc/full/bk/cv.mm0",
+					"bootstrap/sx-compiler/export/bk/cv.mm0",
 					"$ c_bk_addr (c_p4c_bs X1 (c_bk_blk__at_cv_eq X1 X2)) $;",
 					"$ c_p4c_bs X1 (c_bk_blk__at_cv_eq X1 X2) $;"
 				]
 			],
-			"SX/bridge/cc/cv",
+			"bootstrap/sx-compiler/bridge/cv",
 			"sxr_p4c_cv"
 		]
 	]

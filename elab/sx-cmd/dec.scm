@@ -1,4 +1,4 @@
-# The decoders of (SX bridge cc wasm) on literals, proved by (bootstrap sx eval eval): (sx-cmd-dec ENV GOALS) the declarations
+# The decoders of (bootstrap sx-compiler bridge wasm) on literals, proved by (bootstrap sx eval eval): (sx-cmd-dec ENV GOALS) the declarations
 # for (generate F ...), GOALS ((NAME EXPR) ...) each giving local NAME: EXPR = V, V the decoded literal written out
 # (ws_pr for the zf1b tuples)
 (define-library (sx-cmd dec)

@@ -11,7 +11,7 @@ cd "$(dirname "$0")/../.."
 "$lisp" -I work -I . -I elab elab/tests/sx-export/eval.scm
 "$lisp" -I work -I . -I elab elab/tests/sx-bridge/mm0.scm
 # a name declared in 2 units of 1 import tree clashes once both are imported
-dups=$(cat bootstrap/sx/enc/*.mm0 bootstrap/sx/rec/*.mm0 bootstrap/sx/export/*.mm0 bootstrap/sx/pilot/*.mm0 work/SX/cc/full/*.mm0 work/SX/cc/full/*/*.mm0 |
+dups=$(cat bootstrap/sx/enc/*.mm0 bootstrap/sx/rec/*.mm0 bootstrap/sx/export/*.mm0 bootstrap/sx/pilot/*.mm0 bootstrap/sx-compiler/export/*.mm0 bootstrap/sx-compiler/export/*/*.mm0 |
 	grep -oE '^(def|theorem|term|axiom) [A-Za-z0-9_]+' | awk '{print $2}' | sort | uniq -d)
 if [ -n "$dups" ]; then echo "sx-export: declared twice: $dups" >&2; exit 1; fi
 # the compiler's export meets the old compiler (e2e, its parts and their import closure) in the top theorem
@@ -30,6 +30,6 @@ while ((${#todo[@]})); do
 	old+=("$f")
 	while read -r i; do todo+=("$(dirname "$f")/$i"); done < <(sed -n 's/^import "\(.*\)";.*/\1/p' "$f")
 done
-clash=$(comm -12 <(printf '%s\n' "${old[@]}" | names) <(ls work/SX/cc/full/*.mm0 work/SX/cc/full/*/*.mm0 | names))
-if [ -n "$clash" ]; then echo "sx-export: cc/full names of the old compiler:" $clash >&2; exit 1; fi
+clash=$(comm -12 <(printf '%s\n' "${old[@]}" | names) <(ls bootstrap/sx-compiler/export/*.mm0 bootstrap/sx-compiler/export/*/*.mm0 | names))
+if [ -n "$clash" ]; then echo "sx-export: sx-compiler/export names of the old compiler:" $clash >&2; exit 1; fi
 echo "sx-export: OK"

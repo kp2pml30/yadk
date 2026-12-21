@@ -1,9 +1,9 @@
-import "../bridge/cc/pimage.mm0";
-import "../bridge/cc/bun.mm0";
-import "../bridge/cc/pej3.mm0";
-import "../bridge/cc/srcs.mm0";
-import "../bridge/cc/stn.mm0";
-import "../cc/full/bk/cv.mm0";
+import "../../../bootstrap/sx-compiler/bridge/pimage.mm0";
+import "../../../bootstrap/sx-compiler/bridge/bun.mm0";
+import "../../../bootstrap/sx-compiler/bridge/pej3.mm0";
+import "../../../bootstrap/sx-compiler/bridge/srcs.mm0";
+import "../../../bootstrap/sx-compiler/bridge/stn.mm0";
+import "../../../bootstrap/sx-compiler/export/bk/cv.mm0";
 import "../../../backend/amd64/step/main.mm0";
 --| sxc_bk_e2e's hT without tables
 theorem sxc_bkT0 (Di: class) {s t: set}: $ c_irl_len (c_bk_dt (c_p4_old Di)) = sx_Z ->

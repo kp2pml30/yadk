@@ -13,7 +13,7 @@ cd "$(dirname "$0")/../../.."
 prove=${YA_PROVE:-$(nix build --no-link --print-out-paths .#ya-prove)/bin/ya-prove}
 t=bootstrap/sx/eval/test
 # the units of the compiler's export
-x=work/SX/eval/tests
+x=bootstrap/sx-compiler/eval-test
 # unit NAME: the path of a test unit, no extension
 unit() { case $1 in rec | types | types-auto) echo "$x/$1" ;; *) echo "$t/$1" ;; esac; }
 s=$(mktemp -d)
@@ -112,7 +112,7 @@ rejected deep-part "at dbl_c5: unify failure" mm0-c "$s/dbl9000.mmb" <"$s/deep.p
 
 # E's list_take_pad Nil 64 Z, its 64 calls 1 batch in the goal; 1 step in the middle edited
 goal pad 6 >"$s/pad6.mm0"
-mmb pad6 "$PWD/work/SX/eval/bench/pad6.scm" "$s/pad6.mm0"
+mmb pad6 "$PWD/bootstrap/sx-compiler/eval-test/pad6.scm" "$s/pad6.mm0"
 echo "ok: pad6"
 step pad-batch pad6 pad6 sxe_ok2 sxe_ok1 middle
 echo OK

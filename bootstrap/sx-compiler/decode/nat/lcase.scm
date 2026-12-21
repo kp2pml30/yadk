@@ -1,0 +1,13 @@
+# The case equations of E's list functions and of 1 list sum, by (bootstrap sx-compiler decode nat eqs)
+(define-library (bootstrap sx-compiler decode nat lcase)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx-compiler decode nat eqs) sxl-cases)
+		(prefix (only (bootstrap sx-compiler decode nat w3) F) bootstrap/sx-compiler/decode/nat/w3:)
+		(prefix (only (bootstrap sx-compiler export bk layout) F) bootstrap/sx-compiler/export/bk/layout:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/decode/nat/lcase"))
+		(import-unit F bootstrap/sx-compiler/decode/nat/w3:F)
+		(import-unit F bootstrap/sx-compiler/export/bk/layout:F)
+		(generate F (λ (env m) (map (λ (c) (c env)) sxl-cases)))))

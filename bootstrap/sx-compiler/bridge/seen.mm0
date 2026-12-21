@@ -1,0 +1,7 @@
+import "../decode/bytes.mm0";
+import "walk.mm0";
+--| ValTy and Seq of ValTy
+theorem sxc_vtInj (X Y: class): $ sx_isc_ValTy X -> sx_isc_ValTy Y -> sxb_vt X = sxb_vt Y -> X = Y $;
+--| The Code/Instr group: the decoder is injective on each sort
+theorem sxc_codeInj (X Y: class): $ sx_isc_Code X -> sx_isc_Code Y -> sxb_code X = sxb_code Y -> X = Y $;
+theorem sxc_instrInj (X Y: class): $ sx_isc_Instr X -> sx_isc_Instr Y -> sxb_code X = sxb_code Y -> X = Y $;

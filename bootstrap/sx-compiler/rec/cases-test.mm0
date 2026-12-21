@@ -1,0 +1,11 @@
+import "../../sx/rec/lind.mm0";
+import "../export/bk/layout.mm0";
+theorem rcs_append_Nil (X2: class): $ ws_isSet X2 -> sx_sized sx_Nil -> list_append sx_Nil X2 = X2 $;
+theorem rcs_append_Cons (H: class) (T: class) (X2: class): $ ws_isSet X2 -> sx_sized (sx_Cons H T) -> ws_isSet H -> ws_isSet T -> list_append (sx_Cons H T) X2 = sx_Cons H (list_append T X2) $;
+theorem rcs_take_Nil (X2: class): $ ws_isSet X2 -> sx_sized sx_Nil -> list_take sx_Nil X2 = sx_Nil $;
+theorem rcs_take_Cons_Z (H: class) (T: class): $ sx_sized (sx_Cons H T) -> ws_isSet H -> ws_isSet T -> list_take (sx_Cons H T) sx_Z = sx_Nil $;
+theorem rcs_take_Cons_B0 (H: class) (T: class) (N: class): $ sx_sized (sx_Cons H T) -> ws_isSet H -> ws_isSet T -> ws_isSet N -> list_take (sx_Cons H T) (sx_B0 N) = sx_Cons H (list_take T (nat_pred (sx_B0 N))) $;
+theorem rcs_take_Cons_B1 (H: class) (T: class) (N: class): $ sx_sized (sx_Cons H T) -> ws_isSet H -> ws_isSet T -> ws_isSet N -> list_take (sx_Cons H T) (sx_B1 N) = sx_Cons H (list_take T (nat_pred (sx_B1 N))) $;
+theorem rcs_spine_op (X1: class): $ ws_isSet X1 -> sx_sized X1 -> sx_head X1 = sym_op \/ sx_head X1 = sym_eff -> c_bk_spine X1 = sx_Cons X1 (c_bk_spine (sx_arg3 X1)) $;
+theorem rcs_spine_nop_br (X1: class): $ ws_isSet X1 -> sx_sized X1 -> ~(sx_head X1 = sym_op \/ sx_head X1 = sym_eff) -> sx_head X1 = sym_br -> c_bk_spine X1 = sx_Cons X1 (c_bk_spine (sx_arg3 X1)) $;
+theorem rcs_spine_nop_nbr (X1: class): $ ws_isSet X1 -> sx_sized X1 -> ~(sx_head X1 = sym_op \/ sx_head X1 = sym_eff) -> ~sx_head X1 = sym_br -> c_bk_spine X1 = sx_Cons X1 sx_Nil $;
