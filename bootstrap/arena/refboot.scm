@@ -92,11 +92,12 @@
 			(define-fn (rt-nat (x Nat) (k BTerm)) BTerm `(bLet ,x (bShl 64 3 ,x) (bLet ,x (bAdd 64 3 ,x) (bLet ,x (bLoad ,x 8) ,k))))
 			# an arena of n octets, c of them for the constants' words, the last r not below the limit; then 'Z
 			(define-fn (rt-start (n Nat) (c Nat) (r Nat)) BTerm
-				`(bLet 4 (bConst 64 ,n) (bLet 1 (bMmap 4) (bLet 2 (bAdd 64 1 4)
+				# the arena at 0 is a failure too, so an object is never at 0
+				`(bLet 4 (bConst 64 ,n) (bLet 1 (bMmap 4) (bLet 0 (bConst 64 0) (bLet 0 (bEq 1 0) (bBranch 0 (bJump 7 Nil) (bLet 2 (bAdd 64 1 4)
 					# an error is above 2^64 - 4096, so the sum wraps
 					(bLet 0 (bLtu 2 1) (bBranch 0 (bJump 7 Nil)
 						(bLet 0 (bConst 64 ,r) (bLet 2 (bSub 64 2 0) (bLet 3 (bZext 64 1) (bLet 0 (bConst 64 ,c) (bLet 1 (bAdd 64 1 0)
-							,(lo-check (lo-new 5 2 'Nil `(bDo (bStore 3 8 5) (bLet 4 (bConst 64 1) (bJump 1 (Cons 1 (Cons 2 (Cons 3 (Cons 4 Nil))))))))))))))))))))
+							,(lo-check (lo-new 5 2 'Nil `(bDo (bStore 3 8 5) (bLet 4 (bConst 64 1) (bJump 1 (Cons 1 (Cons 2 (Cons 3 (Cons 4 Nil)))))))))))))))))))))))
 			# the Nat i, name 4, from that of i div 2; after 255 the constants TS and the first cell of a list, its last one
 			(define-fn (rt-nats (ts (List RbTree))) BTerm
 				(lo-check

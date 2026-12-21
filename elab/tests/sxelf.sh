@@ -79,6 +79,17 @@ cmp "$s/stage1" "$s/stage2"
 ends 1 "$s/stage1" </dev/null
 head -c -1 "$s/self.in" >"$s/cut.in"
 ends 1 "$s/stage1" <"$s/cut.in"
+# Core that is no program: function 2 returning 5, then with 1 thing wrong. Octets in hex, with the end `e 14`
+core() { printf "$(printf '\\x%s' "$@" e 14)" | "$s/stage1" >"$s/core.elf"; }
+ends 0 core 3 5 b 1
+ends 1 core 0 5 4 9 0 b 1 # a function that is not there
+ends 1 core 0 5 0 5 4 2 0 b 1 # 2 arguments to a function of 1
+ends 1 core 0 5 2 0 5 5 2 0 2 0 b 1 # a call that goes on in a cFun
+ends 1 core 3 6 b 1 # a variable not bound
+ends 1 core 3 4 b 1 # the frame
+ends 1 core 3 6 7 6 2c 1 b 1 # a constant that is not there
+ends 1 core 3 5 c 0 # function 2 a cBack
+ends 1 core 1 2 1 d 7 3 5 b 1 # a constant made of itself
 # an arena of 2^47 octets
 { cat "$s/cut.in"; printf '\57'; } >"$s/huge.in"
 ends 1 "$s/stage1" <"$s/huge.in"
