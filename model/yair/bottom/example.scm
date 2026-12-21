@@ -67,8 +67,8 @@
 			(if (< a b) (list 'xLtNe (nat a) (lt a b)) (list 'mt 'Teqcom (list 'xLtNe (nat b) (lt b a)))))
 
 		# Pairs
-		(def F local xSet ((A class) (dummy a set)) wff #"E. a a = A")
-		(theorem F xSetS ((a set)) #"xSet a"
+		(def F xSet ((A class) (dummy a set)) wff #"E. a a = A")
+		(theorem F pub xSetS ((a set)) #"xSet a"
 			'(!! put x (a1d (bi2i mSetEq)) (! mEqId (cv a))))
 		(theorem F xSetN ((A class) (h #"pNat A")) #"xSet A"
 			'(ax_mp h (!! eximi a anr)))
@@ -108,10 +108,10 @@
 		(theorem F xInj ((a b c d set)) #"pr a b = pr c d -> a =s c /\ b =s d"
 			'(!! opsUse p (La1i orderedPairExists) @ sylc opInject anr
 				(Lsyl (bi2i xOp) @ mEqTrd (Lsyl (bi1i xOp) anr) anl)))
-		(theorem F xSetP ((A B class) (ha #"xSet A") (hb #"xSet B")) #"xSet (pr A B)"
+		(theorem F pub xSetP ((A B class) (ha #"xSet A") (hb #"xSet B")) #"xSet (pr A B)"
 			'(ax_mp tru @ !! opsUse a (La1i ha) @ !! opsUse b (La1i hb) @ !! opsUse p (La1i orderedPairExists)
 				@ Lsyl (!! iex p) @ mEqTrd (Lsyl (bi1i xOp) anr) @ sylc xPairEq anllr anlr))
-		(theorem F xInjD
+		(theorem F pub xInjD
 			((G wff) (A B C D class) (ha #"xSet A") (hb #"xSet B") (hc #"xSet C") (hd #"xSet D")
 				(e #"G -> pr A B = pr C D"))
 			#"G -> A = C /\ B = D"
@@ -157,7 +157,7 @@
 			'(!! eximd x @ anim1d @ bi1d Teqeq2))
 		(theorem F xEdge ((a b set) (R class)) #"iterEdge a b R <-> pr a b e. R"
 			'(!! exeqi p @ aneq1i xOp))
-		(theorem F xRelE ((bound a b set) (A B class) (P (wff a b)) (ha #"xSet A") (hb #"xSet B"))
+		(theorem F pub xRelE ((bound a b set) (A B class) (P (wff a b)) (ha #"xSet A") (hb #"xSet B"))
 			#"pr A B e. relationClass a b P -> E. a E. b ((a = A /\ b = B) /\ P)"
 			'(!! eex x @ imp @ syl5 (bi1i relationBit) @ !! eximd a @ !! eximd b @ exp @ iand
 				(xInjD xSetS xSetS ha hb (mEqTrd (opsSym (Lsyl (bi1i xOp) @ Lsyl anl anr)) anl)) anrr))

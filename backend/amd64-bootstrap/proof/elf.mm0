@@ -1,0 +1,7 @@
+import "../../../model/linux/elf.mm0";
+import "../../../model/yair/bottom/example.mm0";
+--| An ELF step at an instruction whose second octet `B` is not that of `syscall` is a silent step of `cpu_ins` that leaves
+--| the code as it is
+theorem abp_elfIns (N B: class) (p r k u: set) {q r2 k2: set} (ne: $ ~ x_syscall = B $):
+  $ a64_at (elf_image k N) p u1 B -> pr (elf_state p r k) u e. elf_step N ->
+    E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (cpu_ins (elf_image k N) p r k q r2 k2 /\ elf_image k2 N = elf_image k N)) $;
