@@ -32,6 +32,7 @@ model/** -text
 frontend/** -text
 backend/** -text
 e2e/** -text
+bootstrap/arena/** -text
 bootstrap/sx/** -text
 bootstrap/sx-compiler/** -text
 cmd/** -text

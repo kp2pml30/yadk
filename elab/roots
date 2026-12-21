@@ -3,6 +3,7 @@ model
 frontend
 backend
 e2e
+bootstrap/arena
 bootstrap/sx
 bootstrap/sx-compiler
 cmd
