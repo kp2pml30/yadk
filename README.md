@@ -16,6 +16,37 @@ Prerequisites: [Nix](https://nixos.org) with flakes enabled
 nix develop
 ```
 
+## Layout
+
+| Path | Holds |
+| --- | --- |
+| `logic/` | ZF set theory, natural numbers, words, bytes and sequences |
+| `model/` | What programs mean: `wasm`, `yair`, `amd64`, `elf`, `linux` |
+| `frontend/wasm/` | WASM → YAIR and its simulation proof |
+| `backend/amd64/` | YAIR → an x86-64 Linux ELF and its proof |
+| `e2e/` | Both composed: WASM → ELF |
+| `bootstrap/lisp/` | `ya-lisp`, the Scheme that all tools run on |
+| `bootstrap/sx/` | SX, the language of compilers written as MM0 definitions: its evaluator and libraries |
+| `bootstrap/sx-compiler/` | The WASM → ELF compiler in SX, and its proof against `e2e/` |
+| `cmd/` | Certified commands (`wasmcc.sh`, `yaircc.sh`) and `cmd/driver/`, which `ya-prove sx` runs |
+| `example/` | Compiled programs with their proofs: `sum`, `hello`, `octet` |
+| `elab/` | The elaborator, `ya-prove` and the regression gates |
+| `work/` | Older units that only some gates of `elab/corpus/tasks.txt` use, and research notes |
+
+A unit is 2 files side by side: `NAME.mm0` states, `NAME.scm` proves. Of `logic`, `model`, `frontend` and `backend`, `e2e`, `bootstrap/sx-compiler`, `cmd`, each imports only those before it (`frontend` and `backend` not each other), and `bootstrap/sx` only the first 2. The exception is `backend/amd64/layout/{refFrame,refMem}`, which import heap lemmas of `frontend/wasm/instr/{mem,memFacts}`
+
+### Trusted files
+
+The main theorem is `r34_e2e` in [e2e/r34.mm0](e2e/r34.mm0): a run of the emitted ELF that exits writes nothing, and exits with 0 only when the WASM module returns and with 1 only when it traps. `sxc_e2e` in [cmd/e2e.mm0](cmd/e2e.mm0) says the same of the octets that the SX compiler returns. Believing one rests on
+
+- **the joined `.mm0`** that `mm0-c` reads: the axioms, the theorem's statement and the definitions it reaches. The other theorems in it need no reading, nor does any `.scm`. The definitions that build the ELF need not be right, only build the octets of the file that runs
+- **the axioms**: all are in [logic/zf/set.mm0](logic/zf/set.mm0), and the gates compare them with `elab/hello/primitives.allow`
+- **the models**: `model/wasm` (validity and runs), `model/amd64` (the CPU and the loaded process), `model/elf` and `model/linux`
+- **definitions outside `model/`** that the statement uses: the run of the ELF `p4c_run` with its byte and `mmap` instructions (`backend/amd64/step/defs.mm0`, `backend/amd64/layout/{isa,sys}.mm0`), the WASM outcomes `fe_wRet` and `fe_wTrap` (`frontend/wasm/instr/sim.mm0`), the limits `fg_room` and `fg_stk` (`frontend/wasm/module/defs.mm0`) and `r34_depth` (`e2e/deep.mm0`). For `sxc_e2e` also the decoders `sxb_mod` and `sxb_nats` (`bootstrap/sx-compiler/bridge/wasm.mm0`), `sxb_bytes` (`bootstrap/sx-compiler/decode/bytes.mm0`) and `natv` (`bootstrap/sx/enc/natv.mm0`)
+- **`mm0-c`**, the checker, pinned by the flake
+
+The elaborator, its tactics, the result cache and the MMB they write are not trusted. The theorem is about octets, not a file: for the certified commands `cmd/driver/extract.scm` writes the file from the checked theorem, and is trusted too
+
 ## Usage
 
 Build the pinned proof toolchain once (rebuild after changing the elaborator), then rerun only the second command after a proof edit:
@@ -35,13 +66,13 @@ nix build .#ya-prove -o .local/prove
 
 All 3 give the same bytes but for the index, which holds names and is the same for `direct` and `ours`. The gates pin the MMB without its index and, for those 2, with it
 
-`YA_PROF=FILE` profiles any `ya-lisp` or `ya-elab` run, `ya-prove` and the gates too, into FILE (`%p` the process id, `-` stderr): CPU time per Lisp definition, self and total, collections and declared C functions; `kill -USR1 PID` writes it so far; [bootstrap/lisp/README.md](bootstrap/lisp/README.md#profiling) says how. For example `YA_PROF=/tmp/p.%p.txt elab/corpus/check.sh --cold R1.1.1`
+`YA_PROF=FILE` profiles any `ya-lisp` or `ya-elab` run, `ya-prove` and the gates too, into FILE (`%p` the process id, `-` stderr): CPU time per Lisp definition, self and total, collections and declared C functions; `kill -USR1 PID` writes it so far; [bootstrap/lisp/README.md](bootstrap/lisp/README.md#profiling) says how. For example `YA_PROF=/tmp/p.%p.txt elab/corpus/check.sh --cold sum`
 
 In the YADK checkout, both modes read the working copies of **tracked proof libraries**. Add new `.scm` files to the Git index before importing them; uncommitted edits to tracked files need no staging. Standalone `ya-prove` trees need not be Git repositories. For speed, the default reads model/data imports in place; the corpus regression gate instead snapshots the tracked data of those directories for reproducibility. An untracked model dependency is therefore not evidence the regression gate will pass
 
 By default each gate checks the selected proof against **the `.mm0` currently in the tree**, including the primitive allowlist. For example, `elab/corpus/check.sh R2.2-zf.2a` does not detect an intentional weakening of the model if the proof still satisfies it
 
-Run `elab/r111/check.sh --test`, `elab/hello/check.sh --test`, and `elab/corpus/check.sh --test` for the full regression gates. Only `--test` checks the verdict and MMB pins (`r111/verdict.sha256`, hello pins, `corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and R1.1.1's `audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
+Run `elab/r111/check.sh --test`, `elab/hello/check.sh --test`, and `elab/corpus/check.sh --test` for the full regression gates. Only `--test` checks the verdict and MMB pins (`verdict.sha256` in `elab/r111` and `elab/hello`, `elab/corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and `example/sum/audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
 
 ### Proofs in steps
 

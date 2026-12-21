@@ -221,12 +221,12 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 			#strong{SX6.4} The old definitions of R3 are not edited. The old theorems are universal, so they are
 			instantiated at decoded values (#code{M := sxb_mod m}); none is proved again
 		#item
-			#strong{SX6.5} #code{sxtop_final} (#code{bootstrap/sx-compiler/top/final.mm0}): the main theorem of R3.1.3 for the generated compiler
+			#strong{SX6.5} #code{sxtop_final} (#code{bootstrap/sx-compiler/top/final.mm0}): #code{r34_e2e} (#code{e2e/r34.mm0}) for the generated compiler
 			#code{c_r34_compile} itself, its result decoded, for typed inputs. It is partial: #code{c_r34_fin m = sx_Some V}
 			is a premise, and the bridges not proved yet are premises too (SXD4)
 		#item
 			#strong{SX6.6} #code{sxc_e2e} (#code{cmd/e2e.mm0}): from a theorem #code{c_r34_compile Mi Ai Bi Ki = sx_ok O}
-			of SX7, the old premises for the decoded module and the composite bridge, the end-to-end theorem of R3.1.3 for
+			of SX7, the old premises for the decoded module and the composite bridge, #code{r34_e2e} for
 			the ELF #code{sxb_bytes O}
 
 #section{Commands}
