@@ -1,4 +1,4 @@
-# The primitives a .mm0 trusts (work/R3.2.1/audit.py): its sorts, terms and axioms, the defs an axiom
+# The primitives a .mm0 trusts: its sorts, terms and axioms, the defs an axiom
 # is stated with (through the values of such defs too) and every def without a value, 1 per line,
 # terms applied by name, in order; and whether a theorem or def mentions sorry or ax_ac. The gates
 # diff them against an allowlist, set.mm0's without ax_ac: a redefined wa or wex would change an
