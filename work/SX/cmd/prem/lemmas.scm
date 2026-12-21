@@ -1,4 +1,4 @@
-# Lemmas of the premises generator (ya-elab/sx-cmd/prem.scm): the rule cases zf1b's validation leaves without an
+# Lemmas of the premises generator (elab/sx-cmd/prem.scm): the rule cases zf1b's validation leaves without an
 # introduction, and the main theorem's premises from facts about a module's literal function table
 (define-library (SX cmd prem lemmas)
 	(import (owl toplevel)

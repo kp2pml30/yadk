@@ -66,7 +66,7 @@ Never use a stub of your own module to prove itself.
 - `theorem name (A B: class) (h: $ hyp $): $ goal $ = '(proof term);` — `'(f a b)` applies theorem `f`;
   `@` is right-nested application: `(f a @ g b)` = `(f a (g b))`.
 - `(! thm args...)` gives all arguments explicitly; `(!! thm x y)` gives only the bound set variables.
-- `(with-dummies (aux1 ...) '(...))` (`ya-elab/core/mm1.scm`) refines and names leftover dummy set variables; use it when a
+- `(with-dummies (aux1 ...) '(...))` (`elab/core/mm1.scm`) refines and names leftover dummy set variables; use it when a
   proof introduces bound variables via `!!` or existential elimination.
 - Deduction style is the norm: prove `G -> goal` with `Lsyl`, `sylc`, `iand`, `anwl`, etc.
 - Definitions unfold by conversion automatically when the statement matches definitionally.

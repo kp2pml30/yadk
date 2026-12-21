@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 prove=${YA_PROVE:-$(nix build --no-link --print-out-paths .#ya-prove)/bin/ya-prove}
-source ya-elab/roots.sh
+source elab/roots.sh
 t=work/SX/cmd
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
@@ -34,7 +34,7 @@ grep -q '^def sx_cmd_o3: ' "$s/demo-deep/joined.mm0" || fail "demo-deep: not in 
 case_ sqrt "$t/sqrt.scm" 998001 "(Some 999)"
 case_ sqrt-none "$t/sqrt.scm" 1000003 None
 # a compiler stage, exported under SX/cc/full: r34-tabs on the octet example module
-printf '%s\n' "$(<ya-elab/tests/sx/data/mods/ex.sxv)" '(SCons 1 SNil) 9 5' >"$s/tabs.in"
+printf '%s\n' "$(<elab/tests/sx/data/mods/ex.sxv)" '(SCons 1 SNil) 9 5' >"$s/tabs.in"
 "$prove" sx "$t/tabs.scm" "$s/tabs.in" "$s/tabs.out" --keep "$s/tabs" >"$s/tabs.log" 2>&1 || { cat "$s/tabs.log" >&2; fail tabs; }
 grep -q '^theorem sx_cmd_result: \$ c_r34_tabs ' "$s/tabs/joined.mm0" || fail "tabs: not about c_r34_tabs"
 echo "ok: tabs"
@@ -96,18 +96,18 @@ lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
 # the shipped files are the roots (roots.sh) next to the ya-elab sources ya-prove runs (sx.sh), not this checkout's
 root=$(realpath -e -- "$(sed -n 's/^runtime=//p' "$prove")/..")
 mapfile -t request <"$s/sqrt/request"
-extract() { "$lisp" -I ya-elab ya-elab/sx-cmd/extract.scm "$1" "$2" "$3" "${request[0]}" "${request[1]}" "$s/sqrt.in" "$s/sqrt/untrusted.out" "$s/$4.out"; }
+extract() { "$lisp" -I elab elab/sx-cmd/extract.scm "$1" "$2" "$3" "${request[0]}" "${request[1]}" "$s/sqrt.in" "$s/sqrt/untrusted.out" "$s/$4.out"; }
 extract "$s/sqrt/joined.mm0" "$s/sqrt/trusted.mm0" "$root" x-ok >"$s/x-ok.log" || { cat "$s/x-ok.log" >&2; fail x-ok; }
 cmp -s "$s/x-ok.out" "$s/sqrt.out" || fail "x-ok: another output"
 echo "ok: x-ok"
 rejected x-spec 'not declarations of' extract "$s/ax-weak.mm0" "$s/sqrt/trusted.mm0" "$root" x-spec
 sed 's/^theorem sx_cmd_result:/def sx_other: class = $ mz $;\n&/' "$s/sqrt/trusted.mm0" >"$s/x-claim.mm0"
-"$lisp" ya-elab/mm0-join.scm "$s/x-claim.mm0" "$s/x-claim.joined.mm0"
+"$lisp" elab/mm0-join.scm "$s/x-claim.mm0" "$s/x-claim.joined.mm0"
 rejected x-claim "its own declarations are not a claim's" extract "$s/x-claim.joined.mm0" "$s/x-claim.mm0" "$root" x-claim
 # tree NAME: a copy of the shipped tree as $s/NAME, and NAME.mm0 the sqrt claim importing it
 tree() {
-	mkdir -p "$s/$1/ya-elab"
-	cp ya-elab/roots "$s/$1/ya-elab/"
+	mkdir -p "$s/$1/elab"
+	cp elab/roots "$s/$1/elab/"
 	copy_sources "$s/$1"
 	local claim
 	claim=$(<"$s/sqrt/trusted.mm0")
@@ -115,7 +115,7 @@ tree() {
 }
 tree x-axiom
 printf 'axiom ax_bad (ph: wff): $ ph $;\n' >>"$s/x-axiom/work/SX/eval/lemmas.mm0"
-"$lisp" ya-elab/mm0-join.scm "$s/x-axiom.mm0" "$s/x-axiom.joined.mm0"
+"$lisp" elab/mm0-join.scm "$s/x-axiom.mm0" "$s/x-axiom.joined.mm0"
 rejected x-axiom 'axiom ax_bad is not 1 of ZF' extract "$s/x-axiom.joined.mm0" "$s/x-axiom.mm0" "$s/x-axiom" x-axiom
 rejected x-root ', not under ' extract "$s/sqrt/joined.mm0" "$s/sqrt/trusted.mm0" "$s/x-axiom" x-root
 # a file of the tree, in none of its roots
@@ -123,11 +123,11 @@ tree x-other
 mkdir "$s/x-other/other"
 printf 'import "../work/SX/eval/lemmas.mm0";\n' >"$s/x-other/other/all.mm0"
 sed -i "1i import \"$s/x-other/other/all.mm0\";" "$s/x-other.mm0"
-"$lisp" ya-elab/mm0-join.scm "$s/x-other.mm0" "$s/x-other.joined.mm0"
+"$lisp" elab/mm0-join.scm "$s/x-other.mm0" "$s/x-other.joined.mm0"
 rejected x-other ', not under ' extract "$s/x-other.joined.mm0" "$s/x-other.mm0" "$s/x-other" x-other
 tree x-pinned
 find "$s/x-pinned" -name '*.mm0' -exec sed -i 's/^def Tb0 (A:class): class = \$ pAdd A A \$;$/def Tb0 (A:class): class = $ pAdd A (ms A) $;/' {} +
-"$lisp" ya-elab/mm0-join.scm "$s/x-pinned.mm0" "$s/x-pinned.joined.mm0"
+"$lisp" elab/mm0-join.scm "$s/x-pinned.mm0" "$s/x-pinned.joined.mm0"
 grep -q '^def Tb0 (A:class): class = \$ pAdd A (ms A) \$;$' "$s/x-pinned.joined.mm0" || fail "x-pinned: unchanged"
 rejected x-pinned 'def Tb0 is not the expected one' extract "$s/x-pinned.joined.mm0" "$s/x-pinned.mm0" "$s/x-pinned" x-pinned
 # the end to end theorems the commands rest on: sxc_e2e (sx-prem's premises to R3), sxc_bk_e2e (yaircc's)

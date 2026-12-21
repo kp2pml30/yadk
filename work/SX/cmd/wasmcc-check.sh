@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The gate of wasmcc.sh. The decoder (wasm.scm), on modules assembled from work/SX/cmd/wasm/*.wat by wabt's wat2wasm:
 # the octet example gives exactly the IN text of the compiler command's octet run (ex.sxv, Args B K); ops, flow and
-# fg2 give the terms of ya-elab/tests/sx/data/prem (whose annotated peaks sx-prem proves); each feature outside the
+# fg2 give the terms of elab/tests/sx/data/prem (whose annotated peaks sx-prem proves); each feature outside the
 # subset is refused with its name; every truncation of the example and every octet of it set to 0xff, 0x80 or
 # 0x00, and garbage, are refused or decoded, never a crash; the untrusted compiler on the decoded example gives the
 # pinned ELF, which exits 0; wasmcc.sh refuses a decoder output whose Args B K are not its own. With WASMCC_E2E=1
@@ -24,13 +24,13 @@ dec() { "$lisp" $t/wasm.scm "$@"; }
 for m in ex ops flow fg2; do "$wat2wasm" "$t/wasm/$m.wat" -o "$s/$m.wasm"; done
 # (a) the octet example, byte for byte
 dec "$s/ex.wasm" "$s/ex.in" 9 5 1 || fail "ex: refused"
-printf '%s\n' "$(<ya-elab/tests/sx/data/mods/ex.sxv)" '(SCons 1 SNil) 9 5' >"$s/ex.want"
+printf '%s\n' "$(<elab/tests/sx/data/mods/ex.sxv)" '(SCons 1 SNil) 9 5' >"$s/ex.want"
 cmp -s "$s/ex.in" "$s/ex.want" || { diff "$s/ex.want" "$s/ex.in" >&2; fail "ex: another IN text"; }
 echo "ok: ex"
 for m in ops flow fg2; do
 	dec "$s/$m.wasm" "$s/$m.in" 9 5 1 || fail "$m: refused"
 	head -n -1 "$s/$m.in" | tr -s ' \t\n' ' ' >"$s/$m.got"
-	tr -s ' \t\n' ' ' <"ya-elab/tests/sx/data/prem/$m.sxv" >"$s/$m.want"
+	tr -s ' \t\n' ' ' <"elab/tests/sx/data/prem/$m.sxv" >"$s/$m.want"
 	cmp -s "$s/$m.got" "$s/$m.want" || { diff "$s/$m.want" "$s/$m.got" >&2; fail "$m: another term"; }
 	echo "ok: $m"
 done

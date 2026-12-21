@@ -11,8 +11,8 @@ The committed `.scm` files are the source, transpiled once from the `.mm1` at `e
 so R3.2.3's own 42 files are its only units. `stage/` holds the staged `.mm0` tree its interfaces import, for the
 verdict join. The congruence tables (`bkLc`, `bkSc`, `xic`, `xg-seqtab`, e2e's `xe-ws`) are values: each insert
 defines the table anew, and every generator takes the table its caller sees, as MM1 saw it; load-time computed refs
-are computed where used. Gate: `ya-elab/corpus/check.sh --test R3.2.3`, with the old `controls.json` and payload edit
-as spec controls and both images run (`xc_elf8` exits 0, `xc_elf7` exits 1) in `ya-elab/corpus/R3.2.3.controls`;
+are computed where used. Gate: `elab/corpus/check.sh --test R3.2.3`, with the old `controls.json` and payload edit
+as spec controls and both images run (`xc_elf8` exits 0, `xc_elf7` exits 1) in `elab/corpus/R3.2.3.controls`;
 its joined audit `audit.py` runs `gen/test_ltu.py` (the compare slots in 49 ELFs, through the reference emitter
 `gen/emit.py`) and compares `xc_elf8`, `xc_elf7` with that emitter's images.
 

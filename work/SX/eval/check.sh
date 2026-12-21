@@ -16,11 +16,11 @@ s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 
 for u in basic rec reuse crec pilot types; do
-	"$prove" "$t/$u.scm" "$t/$u.mm0" --allow ya-elab/hello/primitives.allow >"$s/$u" 2>&1 || { cat "$s/$u" >&2; echo "FAIL: $u" >&2; exit 1; }
+	"$prove" "$t/$u.scm" "$t/$u.mm0" --allow elab/hello/primitives.allow >"$s/$u" 2>&1 || { cat "$s/$u" >&2; echo "FAIL: $u" >&2; exit 1; }
 	echo "ok: $u"
 done
 # the intros' index: tests/types-auto in 200 s (22 s; over 10 min when rules fitting any fact came in their order)
-timeout 200 "$prove" "$t/types-auto.scm" "$t/types-auto.mm0" --allow ya-elab/hello/primitives.allow >"$s/types-auto" 2>&1 ||
+timeout 200 "$prove" "$t/types-auto.scm" "$t/types-auto.mm0" --allow elab/hello/primitives.allow >"$s/types-auto" 2>&1 ||
 	{ cat "$s/types-auto" >&2; echo "FAIL: types-auto (a timeout is status 124: $?)" >&2; exit 1; }
 echo "ok: types-auto"
 

@@ -1,6 +1,6 @@
 # Checked Set Recursion
 
-The source is the committed `.scm` of each module; `ya-elab/corpus/check.sh --test R3.1.1` proves every declaration of their `.mm0` files here. No choice, Peano axioms, primitive arithmetic, or unproved public theorem. The proof path uses the shared `basis/`, `pairs/`, and for a global graph `infinity/`. The word-bound extension additionally reuses `machine/bridge` and the untrusted normalization generator
+The source is the committed `.scm` of each module; `elab/corpus/check.sh --test R3.1.1` proves every declaration of their `.mm0` files here. No choice, Peano axioms, primitive arithmetic, or unproved public theorem. The proof path uses the shared `basis/`, `pairs/`, and for a global graph `infinity/`. The word-bound extension additionally reuses `machine/bridge` and the untrusted normalization generator
 
 | Module | Result |
 |---|---|

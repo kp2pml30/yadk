@@ -66,7 +66,7 @@ prem-prove() {
 		: >"$s/prem/unproved"
 		return 0
 	fi
-	RUST_MIN_STACK=67108864 "$lisp" -I ya-elab -I work -I . -I "$s/prem" "$s/prem/proof.scm" check --base "$s/prem" --errors line \
+	RUST_MIN_STACK=67108864 "$lisp" -I elab -I work -I . -I "$s/prem" "$s/prem/proof.scm" check --base "$s/prem" --errors line \
 		--out "$s/prem/proof.mmb" --cache "$cache" >"$s/prem/prove.log" 2>&1 ||
 		{ tail -n 30 "$s/prem/prove.log" >&2; err "the evaluator did not prove the premises" 3; }
 	# judged against the shipped files, as ya-prove sx-prem does: the claim's imports moved to them

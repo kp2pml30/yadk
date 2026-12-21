@@ -390,7 +390,7 @@
 
 (define (depth t) (if (pair? t) (+ 1 (fold max 0 (map depth t))) 0))
 
-# The layout of ya-elab/tests/sx/data/mods: a term that fits in 120 columns (tabs of 2) on 1 line; else a cons chain
+# The layout of elab/tests/sx/data/mods: a term that fits in 120 columns (tabs of 2) on 1 line; else a cons chain
 # whose elements each fit as `(CCons X` filled into lines, continued 1 tab deeper; another chain as `(CCons`, its
 # element 1 tab deeper, the rest at its depth; else the head and the leading arguments that fit, then each other
 # argument on its own line 1 tab deeper. With fewer than 40 columns left, a term stays on 1 line

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # The gate of the YAIR entry (work/SX/cmd/yair.scm, yaircc.sh): the octet example's frontend output written as YAIR
 # (ex.yair) translates to exactly the blocks and data the frontend computes (dump.scm); hello.yair to its pinned term;
-# SX's c-p4c-src? holds on hello, load and tab and fails on their mutations (ya-elab/tests/sx/cc/src.scm); each refusal
+# SX's c-p4c-src? holds on hello, load and tab and fails on their mutations (elab/tests/sx/cc/src.scm); each refusal
 # names its reason and writes nothing. --e2e also runs yaircc.sh on hello, load, tab, loop and rec (a certifying
 # `ya-prove sx` run of the backend each, 3 to 25 min warm) and runs the ELFs, which must exit 0. YA_ELAB / YA_PROVE as
 # in work/SX/cmd/check.sh
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
-source ya-elab/roots.sh
+source elab/roots.sh
 t=work/SX/cmd/yair
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
@@ -17,7 +17,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 yair() { "$lisp" -I work -I . work/SX/cmd/yair.scm "$@"; }
 
 # (a) round trip: the dump is `(L D)`, the translation `L` and `D` on 2 lines
-"$lisp" -I work -I . ya-elab/tests/sx/cc/dump.scm ya-elab/tests/sx/data/mods/ex.sxv "$s/ex.ld" "$s/ex.nodes" 9 5 1
+"$lisp" -I work -I . elab/tests/sx/cc/dump.scm elab/tests/sx/data/mods/ex.sxv "$s/ex.ld" "$s/ex.nodes" 9 5 1
 yair "$t/ex.yair" "$s/ex.in" || fail "ex: refused"
 mapfile -t ld <"$s/ex.in"
 (( ${#ld[@]} == 2 )) || fail "ex: not 2 lines"
@@ -32,7 +32,7 @@ echo "ok: hello"
 # SX's source check c-p4c-src?: True on each translation, False on each mutation breaking a clause of p4c_src; not on ex,
 # whose 600 kB term takes the interpreter beyond 20 min
 for m in load tab; do yair "$t/$m.yair" "$s/$m.in" || fail "$m: refused"; done
-"$lisp" -I work -I . ya-elab/tests/sx/cc/src.scm "$s/hello.in" "$s/load.in" "$s/tab.in" || fail "source check"
+"$lisp" -I work -I . elab/tests/sx/cc/src.scm "$s/hello.in" "$s/load.in" "$s/tab.in" || fail "source check"
 echo "ok: source check"
 
 # (c) refused NAME REASON TEXT: TEXT is refused (exit 1) for REASON and no output is written
@@ -136,12 +136,12 @@ echo "ok: bkprem tab"
 # nullary classes, sxy_premises at the defs, other blocks and data
 c=$s/tab/check
 mkdir -- "$c"
-"$lisp" ya-elab/mm0-join.scm "$s/tab/claim.mm0" "$c/joined.mm0"
+"$lisp" elab/mm0-join.scm "$s/tab/claim.mm0" "$c/joined.mm0"
 args=$(sed -n 's/^theorem sxy_premises: [$] sxc_bkPrem \(.*\) [$];$/\1/p' "$s/tab/claim.mm0")
 [[ -n $args ]] || fail "check: no sxy_premises in tab's claim"
 bk() { { cat "$c/joined.mm0"; printf 'theorem sx_cmd_result: $ p4c_compile_cv %s = sx_ok sx_nil $;\n' "$1"; } >"$c/$2"; }
 bk "$args" bk.mm0
-check() { "$lisp" -I ya-elab work/SX/cmd/bkprem-check.scm "$@"; }
+check() { "$lisp" -I elab work/SX/cmd/bkprem-check.scm "$@"; }
 check "$c/joined.mm0" "$s/tab/claim.mm0" "$PWD" "$c/bk.mm0" >"$c/ok.log" || { cat "$c/ok.log" >&2; fail "check: tab refused"; }
 echo "ok: check tab"
 # refused NAME REASON SPEC CLAIM ROOT BK
@@ -152,23 +152,23 @@ refuse() {
 	grep -qF -- "$reason" "$c/$name.log" || { cat "$c/$name.log" >&2; fail "check $name refused for another reason"; }
 	echo "ok: check $name refused"
 }
-mkdir -p "$c/tree/ya-elab"
-cp ya-elab/roots "$c/tree/ya-elab/"
+mkdir -p "$c/tree/elab"
+cp elab/roots "$c/tree/elab/"
 copy_sources "$c/tree"
 printf 'axiom ax_bad (ph: wff): $ ph $;\n' >>"$c/tree/work/SX/eval/lemmas.mm0"
 claim=$(<"$s/tab/claim.mm0")
 printf '%s\n' "${claim//\"$PWD\//\"$c/tree/}" >"$c/x-axiom.mm0"
-"$lisp" ya-elab/mm0-join.scm "$c/x-axiom.mm0" "$c/x-axiom.joined.mm0"
+"$lisp" elab/mm0-join.scm "$c/x-axiom.mm0" "$c/x-axiom.joined.mm0"
 refuse x-axiom 'axiom ax_bad is not 1 of ZF' "$c/x-axiom.joined.mm0" "$c/x-axiom.mm0" "$c/tree" "$c/bk.mm0"
 refuse x-copy ', not under ' "$c/x-axiom.joined.mm0" "$c/x-axiom.mm0" "$PWD" "$c/bk.mm0"
 refuse x-root ', not under ' "$c/joined.mm0" "$s/tab/claim.mm0" "$c/tree" "$c/bk.mm0"
 sed '$i theorem sxy_open (ph: wff): $ ph -> ph $;' "$s/tab/claim.mm0" >"$c/x-claim.mm0"
-"$lisp" ya-elab/mm0-join.scm "$c/x-claim.mm0" "$c/x-claim.joined.mm0"
+"$lisp" elab/mm0-join.scm "$c/x-claim.mm0" "$c/x-claim.joined.mm0"
 refuse x-claim "its own declarations are not a claim's" "$c/x-claim.joined.mm0" "$c/x-claim.mm0" "$PWD" "$c/bk.mm0"
 # own NAME LINE: tab's claim with LINE before its last, refused as not a claim's
 own() {
 	sed "\$i $2" "$s/tab/claim.mm0" >"$c/$1.mm0"
-	"$lisp" ya-elab/mm0-join.scm "$c/$1.mm0" "$c/$1.joined.mm0"
+	"$lisp" elab/mm0-join.scm "$c/$1.mm0" "$c/$1.joined.mm0"
 	refuse "$1" "its own declarations are not a claim's" "$c/$1.joined.mm0" "$c/$1.mm0" "$PWD" "$c/bk.mm0"
 }
 own x-abbrev 'def sxy_X: class = $ sx_Z $;'
@@ -177,12 +177,12 @@ own x-abbrev-args 'def sxy_A (A: class): class = $ A $;'
 # sxy_premises at the defs, not the literals
 sed '$s/^theorem sxy_premises: [$] sxc_bkPrem .* [$];$/theorem sxy_premises: $ sxc_bkPrem sxy_L sxy_D $;/' "$s/tab/claim.mm0" >"$c/x-defs.mm0"
 grep -q '^theorem sxy_premises: [$] sxc_bkPrem sxy_L sxy_D [$];$' "$c/x-defs.mm0" || fail "check x-defs: unchanged"
-"$lisp" ya-elab/mm0-join.scm "$c/x-defs.mm0" "$c/x-defs.joined.mm0"
+"$lisp" elab/mm0-join.scm "$c/x-defs.mm0" "$c/x-defs.joined.mm0"
 refuse x-defs 'sxy_premises names sxy_L or sxy_D' "$c/x-defs.joined.mm0" "$c/x-defs.mm0" "$PWD" "$c/bk.mm0"
 # sxy_L without a value
 sed 's/^def sxy_L: class = [$] .* [$];$/def sxy_L: class;/' "$s/tab/claim.mm0" >"$c/x-novalue.mm0"
 grep -q '^def sxy_L: class;$' "$c/x-novalue.mm0" || fail "check x-novalue: unchanged"
-"$lisp" ya-elab/mm0-join.scm "$c/x-novalue.mm0" "$c/x-novalue.joined.mm0"
+"$lisp" elab/mm0-join.scm "$c/x-novalue.mm0" "$c/x-novalue.joined.mm0"
 refuse x-novalue "its own declarations are not a claim's" "$c/x-novalue.joined.mm0" "$c/x-novalue.mm0" "$PWD" "$c/bk.mm0"
 five='(sx_wordV (sx_B1 (sx_B0 (sx_B1 sx_Z))))'
 [[ $args == *"$five"* ]] || fail "check: no entry value 5 in tab's term"

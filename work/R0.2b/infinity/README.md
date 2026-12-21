@@ -12,7 +12,7 @@
 
 ## Gate
 
-The source is the committed `.scm` of each module. `ya-elab/corpus/check.sh --test R3.1.1` proves every declaration of their `.mm0`, `omegaExists` included, on the 23 axioms of `../basis/set.mm0`
+The source is the committed `.scm` of each module. `elab/corpus/check.sh --test R3.1.1` proves every declaration of their `.mm0`, `omegaExists` included, on the 23 axioms of `../basis/set.mm0`
 
 ## Roadmap Impact
 

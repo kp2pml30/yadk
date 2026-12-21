@@ -61,7 +61,7 @@ printf -- 'def \xf4\x90\x80\x80 = $ T $;\n' >"$edge/past-unicode"
 printf -- 'def \xc0\x80 = $ T $;\n' >"$edge/overlong"
 printf -- 'def \xe2\x82 = $ T $;\n' >"$edge/truncated"
 
-source ya-elab/roots.sh
+source elab/roots.sh
 git ls-files -- "${source_roots[@]/%//*.mm1}" >"$scratch/inputs"
 printf '%s\n' "$edge"/* >>"$scratch/inputs"
 awk '{ printf "%d\0%s\0", NR, $0 }' "$scratch/inputs" | xargs -0 -n 2 -P "$(nproc)" bash -c 'compare "$@"' _

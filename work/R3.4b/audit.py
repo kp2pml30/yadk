@@ -1,4 +1,4 @@
-"""R3.4b's joined audit (TASK.controls "audit" "joined", run by ya-elab/corpus/check.sh): its public theorems are in
+"""R3.4b's joined audit (TASK.controls "audit" "joined", run by elab/corpus/check.sh): its public theorems are in
 JOINED. Usage: python3 -IB audit.py JOINED OWNER"""
 from pathlib import Path
 import re

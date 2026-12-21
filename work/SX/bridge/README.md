@@ -1,10 +1,10 @@
 # Bridges from exported SX defs to the old defs
 
 A bridge of an exported def `g` to an old def `o` is `to_Y (g X) = o (to_X X)` (or `<->` when `o` is a wff) for
-typed `X`, where `to_T` decodes an SX value into the old encoding. Gate: `ya-elab/corpus/check.sh --test SX-bridge
+typed `X`, where `to_T` decodes an SX value into the old encoding. Gate: `elab/corpus/check.sh --test SX-bridge
 SX-bridge-nat SX-bridge-nat-inj` (the Nat library `nat/`: `SX-bridge-nat` headline `nat/demo`, `SX-bridge-nat-inj`
 headline `nat/inj`, over the compiler's `cc/full/base` and `cc/full/bk/emit`); the generated `nat/case.mm0` and
-`nat/lcase.mm0` against their items: `ya-elab/tests/sx-bridge/mm0.scm`, run by `ya-elab/tests/sx-export.sh`.
+`nat/lcase.mm0` against their items: `elab/tests/sx-bridge/mm0.scm`, run by `elab/tests/sx-export.sh`.
 Check 1 unit: `nix build .#ya-prove -o .local/prove`, then
 `.local/prove/bin/ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (new files must be in the Git index).
 
@@ -112,7 +112,7 @@ as `nat/demo` does for `c_bk_lo`:
 An SX sum over a list, `S Nil = Z`, `S (Cons H L) = nat_add (V H) (S L)`, against an old `bk_sum F N`:
 
 1. Add its 2 case equations to `sxl-cases` in `nat/eqs.scm` (copy `sxa_ssumN`/`sxa_ssumC`); regenerate with
-   `ya-elab/tests/sx-bridge/mm0.scm --write`
+   `elab/tests/sx-bridge/mm0.scm --write`
 2. In `nat/p4c.scm`, copy the 8 forms of 1 instance (`ls-parts` and its `def`/`theorem` lines) with the new names, and
    their statements into `p4c.mm0`; `..Take` then gives `natv (S (list_take L N)) = bk_sum F (natv N)` for lists of
    `{w | sx_sized w /\ sx_isNat (V w)}`, given `x_at F (natv k) = natv (V (list_nth_or L k sx_Z))` below the length

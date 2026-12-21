@@ -4,8 +4,8 @@ Brief: `.local/roadmap/tasks/R3.1.3-P1.md`. Stages the R2.3.2b core read-only; o
 overridden by `yair/` copies with appended catalog disjuncts.
 Source: the committed `.scm` files of `yair/verified`'s closure, transpiled once from the `.mm1` at `2e9842bb916d`; the
 staged files R2.3.3 has up to import paths, with the same imports, are its, the rest of `stage/` the base's and R1.1.1's
-(`canon.txt`, historical: it names the `.mm1` deleted since). Gate: `ya-elab/corpus/check.sh --test R3.1.3`, with the spec
-controls of the old `controls.py` in `ya-elab/corpus/R3.1.3.controls`, and its check that every R2.3.2b statement is
+(`canon.txt`, historical: it names the `.mm1` deleted since). Gate: `elab/corpus/check.sh --test R3.1.3`, with the spec
+controls of the old `controls.py` in `elab/corpus/R3.1.3.controls`, and its check that every R2.3.2b statement is
 kept (`keeps`: only `ir_opTy`, `ir_opG`, `ir_opR` grow, by appended disjuncts).
 
 ## Design
@@ -75,8 +75,8 @@ Brief: `.local/roadmap/tasks/R3.1.3-P2.md`. `stagefe.py` stages R2.2-zf.1b and R
 
 - 2026-12-13: p2, p3, p4frame, p4isa, p4ref, p4writer and `backend/layout` are committed `.scm`, transpiled once at
   `53d8059`; staged copies are the committed units they equal, the 66 staged variants (R3.1.2 `fe`/`fg`, R3.2.3/R3.4a
-  backend on this core) carry their origin's pure Lisp. Gates: `ya-elab/corpus/check.sh --test R3.1.3-p2 ...`, the
-  old `controls2.py`, `controls3.py`, `controls4frame.py` and `asm.py` checks in `ya-elab/corpus/R3.1.3-*.controls`.
+  backend on this core) carry their origin's pure Lisp. Gates: `elab/corpus/check.sh --test R3.1.3-p2 ...`, the
+  old `controls2.py`, `controls3.py`, `controls4frame.py` and `asm.py` checks in `elab/corpus/R3.1.3-*.controls`.
   `--switch 53d8059`: every statement equal, names and dummy order too. The stagers and all `.mm1` are gone
 
 ## Byte Backend (P4b)

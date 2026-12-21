@@ -35,6 +35,6 @@ final statement; replacing a stub must not change its statement
 
 ## State (end of session)
 
-All modules proved; `hello/` closed evaluation of both fixtures proved. Source: the committed `.scm` files, transpiled once from the `.mm1` at `a968574b0795`; the `.mm1` stay as long as unmigrated tasks import them. Gate: `ya-elab/corpus/check.sh --test R3.3.1`
+All modules proved; `hello/` closed evaluation of both fixtures proved. Source: the committed `.scm` files, transpiled once from the `.mm1` at `a968574b0795`; the `.mm1` stay as long as unmigrated tasks import them. Gate: `elab/corpus/check.sh --test R3.3.1`
 (log `check.log`, replay `build/replay.7O87gz`). Report: `../../roadmap/reports/R3.3.1.md`. Dev copies `dev[A-E]/`
 are scratch only

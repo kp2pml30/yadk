@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The gate of `ya-prove sx-prem`: the main theorem's premises proved and accepted by mm0-c for valid modules of
-# ya-elab/tests/sx/data/mods and .../prem, invalid ones and module files of other than 1 datum refused by the
+# elab/tests/sx/data/mods and .../prem, invalid ones and module files of other than 1 datum refused by the
 # generator, and the negative controls rejected: by the proof check, the claim's module is not the proved one (claim,
 # then by mm0-c with the honest MMB), a certificate row states a wrong peak (row); by mm0-c, ex's MMB against premises
 # for another budget (spec) or another module (piece); by the read-back (prem-check.scm), another module, budget,
@@ -11,8 +11,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
 prove=${YA_PROVE:-$(nix build --no-link --print-out-paths .#ya-prove)/bin/ya-prove}
-mods=ya-elab/tests/sx/data/mods
-prem=ya-elab/tests/sx/data/prem
+mods=elab/tests/sx/data/mods
+prem=elab/tests/sx/data/prem
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 
@@ -106,14 +106,14 @@ judged piece 'at sxp_mod: ' "$mm0c" "$s/ex/proof.mmb" <"$s/piece.mm0"
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
 # trusted.mm0 imports the shipped files, the roots (roots.sh) next to the ya-elab sources ya-prove runs (prem.sh)
 root=$(realpath -e -- "$(sed -n 's/^runtime=//p' "$prove")/..")
-check() { "$lisp" -I ya-elab ya-elab/sx-cmd/prem-check.scm "$s/ex/joined.mm0" "$s/ex/trusted.mm0" "$root" "$@"; }
+check() { "$lisp" -I elab elab/sx-cmd/prem-check.scm "$s/ex/joined.mm0" "$s/ex/trusted.mm0" "$root" "$@"; }
 check "$mods/ex.sxv" 9 5 1 >"$s/r-ok.log" || { cat "$s/r-ok.log" >&2; fail r-ok; }
 echo "ok: r-ok"
 judged r-module 'sxp_mod is not the module of' check "$prem/ops.sxv" 9 5 1
 judged r-budget 'is for the budget 9, not 8' check "$mods/ex.sxv" 8 5 1
 judged r-table 'is for the table exponent 5, not 4' check "$mods/ex.sxv" 9 4 1
 judged r-args 'is for the arguments (1), not (2)' check "$mods/ex.sxv" 9 5 2
-judged r-spec 'not declarations of' "$lisp" -I ya-elab ya-elab/sx-cmd/prem-check.scm "$s/piece.mm0" "$s/ex/trusted.mm0" "$root" "$mods/ex.sxv" 9 5 1
+judged r-spec 'not declarations of' "$lisp" -I elab elab/sx-cmd/prem-check.scm "$s/piece.mm0" "$s/ex/trusted.mm0" "$root" "$mods/ex.sxv" 9 5 1
 # dec-ex's MMB against the decoder on another budget (dec-spec); the read-back of dec-ex on other inputs
 sed '/^theorem sxp_decB: /s/ = (Tb1 (Tb0 (Tb0 (Tb1 mz)))) \$;$/ = (Tb0 (Tb0 (Tb0 (Tb1 mz)))) $;/' "$s/dec-ex/joined.mm0" >"$s/dec-spec.mm0"
 ! cmp -s "$s/dec-ex/joined.mm0" "$s/dec-spec.mm0" || fail "dec-spec control unchanged"
@@ -122,7 +122,7 @@ judged dec-spec 'at sxp_decB: ' "$mm0c" "$s/dec-ex/proof.mmb" <"$s/dec-spec.mm0"
 sed '/^theorem sxp_tyK: /s/ (sx_B1 (sx_B0 (sx_B1 (sx_Z))))) \$;$/ (sx_B0 (sx_Z))) $;/' "$s/dec-ex/joined.mm0" >"$s/ty-spec.mm0"
 ! cmp -s "$s/dec-ex/joined.mm0" "$s/ty-spec.mm0" || fail "ty-spec control unchanged"
 judged ty-spec 'at sxp_tyK: ' "$mm0c" "$s/dec-ex/proof.mmb" <"$s/ty-spec.mm0"
-dcheck() { "$lisp" -I ya-elab ya-elab/sx-cmd/prem-check.scm --decoders "$s/dec-ex/joined.mm0" "$s/dec-ex/trusted.mm0" "$root" "$@"; }
+dcheck() { "$lisp" -I elab elab/sx-cmd/prem-check.scm --decoders "$s/dec-ex/joined.mm0" "$s/dec-ex/trusted.mm0" "$root" "$@"; }
 dcheck "$mods/ex.sxv" 9 5 1 >"$s/rd-ok.log" || { cat "$s/rd-ok.log" >&2; fail rd-ok; }
 echo "ok: rd-ok"
 judged rd-module 'sxp_decMod is not the decoder on the module of' dcheck "$prem/ops.sxv" 9 5 1
@@ -131,6 +131,6 @@ judged rd-args 'sxp_decArgs does not state the inputs' dcheck "$mods/ex.sxv" 9 5
 # the read-back of a claim whose sxp_tyK types another K, the decoders the same (rd-type)
 for f in joined trusted; do sed '/^theorem sxp_tyK: /s/ (sx_B1 (sx_B0 (sx_B1 (sx_Z))))) \$;$/ (sx_B0 (sx_B1 (sx_Z)))) $;/' "$s/dec-ex/$f.mm0" >"$s/rd-type-$f.mm0"; done
 ! cmp -s "$s/dec-ex/trusted.mm0" "$s/rd-type-trusted.mm0" || fail "rd-type control unchanged"
-judged rd-type 'sxp_tyK does not state the inputs' "$lisp" -I ya-elab ya-elab/sx-cmd/prem-check.scm --decoders "$s/rd-type-joined.mm0" "$s/rd-type-trusted.mm0" "$root" "$mods/ex.sxv" 9 5 1
-judged rd-premises "its own declarations are not a claim's" "$lisp" -I ya-elab ya-elab/sx-cmd/prem-check.scm --decoders "$s/ex/joined.mm0" "$s/ex/trusted.mm0" "$root" "$mods/ex.sxv" 9 5 1
+judged rd-type 'sxp_tyK does not state the inputs' "$lisp" -I elab elab/sx-cmd/prem-check.scm --decoders "$s/rd-type-joined.mm0" "$s/rd-type-trusted.mm0" "$root" "$mods/ex.sxv" 9 5 1
+judged rd-premises "its own declarations are not a claim's" "$lisp" -I elab elab/sx-cmd/prem-check.scm --decoders "$s/ex/joined.mm0" "$s/ex/trusted.mm0" "$root" "$mods/ex.sxv" 9 5 1
 echo OK

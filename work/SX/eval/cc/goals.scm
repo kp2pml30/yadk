@@ -1,5 +1,5 @@
 # The goals of tests/tmpl, tests/front and tests/emit: the frontend's templates on literals; the
-# frontend on the octet example module (ya-elab/tests/sx/data/mods/ex.sxv), a template per suffix of
+# frontend on the octet example module (elab/tests/sx/data/mods/ex.sxv), a template per suffix of
 # its body, its memory; the backend's encoders of the instructions the example compiles to; the base's
 # recursion (track C's, as E exports it) over lists and options of Nat
 (define-library (SX eval cc goals)

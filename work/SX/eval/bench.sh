@@ -57,7 +57,7 @@ run() {
 		best=$(awk "BEGIN { d = $t2 - $t1; print (d < $best) ? d : $best }")
 	done
 	echo "$best" >"$out/check"
-	python3 ya-elab/strip-mmb.py "$out/proof.mmb" "$out/stripped.mmb"
+	python3 elab/strip-mmb.py "$out/proof.mmb" "$out/stripped.mmb"
 }
 
 printf '%10s %10s %12s %10s %8s %12s %14s %10s\n' run elab_s mmb_bytes check_s calls bytes/N no-index/N ms/N

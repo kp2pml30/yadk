@@ -16,7 +16,7 @@ Foundation: `lib/` is a verbatim copy of R0.2b `basis/`, `library/{logic,sets,om
 
 ## Replay
 
-`bash ya-elab/corpus/check.sh --test R2.3` (prints OK; includes 2 negative controls). Since the switch the source is `yair/*.scm`, transpiled once from the `.mm1` at 4f711e0a82fc; `lib/` keeps only the `.mm0` the verdict imports, its `.mm1` copies collapsed into R0.2b (`canon.txt`)
+`bash elab/corpus/check.sh --test R2.3` (prints OK; includes 2 negative controls). Since the switch the source is `yair/*.scm`, transpiled once from the `.mm1` at 4f711e0a82fc; `lib/` keeps only the `.mm0` the verdict imports, its `.mm1` copies collapsed into R0.2b (`canon.txt`)
 
 ## Next / open
 

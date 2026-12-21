@@ -1,4 +1,4 @@
-;; The octet example (ya-elab/tests/sx/data/mods/ex.sxv) as WebAssembly text; wasmcc-check.sh assembles it
+;; The octet example (elab/tests/sx/data/mods/ex.sxv) as WebAssembly text; wasmcc-check.sh assembles it
 (module
   (memory 1)
   (data (i32.const 0) "\00\01")

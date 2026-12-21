@@ -28,8 +28,8 @@
     let
       lib = nixpkgs.lib;
       forEachSystem = lib.genAttrs (import inputs.systems);
-      # The directories of proof sources (ya-elab/roots.sh)
-      sourceRoots = lib.splitString "\n" (lib.fileContents ./ya-elab/roots);
+      # The directories of proof sources (elab/roots.sh)
+      sourceRoots = lib.splitString "\n" (lib.fileContents ./elab/roots);
     in
     {
       packages = forEachSystem (
@@ -67,7 +67,7 @@
             '';
           };
 
-          # ya-lisp with ya-elab's libraries preloaded (ya-elab/preload.scm): a proof file run from a tree
+          # ya-lisp with ya-elab's libraries preloaded (elab/preload.scm): a proof file run from a tree
           # whose sources of them are the same does not compile them, one whose sources differ does. The
           # keys of cached results cover this binary, so what it does not preload stays out
           ya-elab = pkgs.stdenv.mkDerivation {
@@ -79,31 +79,31 @@
                 lib.fileset.difference
                   (lib.fileset.unions [
                     ./bootstrap/lisp/c
-                    ./ya-elab/preload.scm
-                    (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/core)
-                    (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/mm0)
-                    (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/out)
+                    ./elab/preload.scm
+                    (lib.fileset.fileFilter (f: f.hasExt "scm") ./elab/core)
+                    (lib.fileset.fileFilter (f: f.hasExt "scm") ./elab/mm0)
+                    (lib.fileset.fileFilter (f: f.hasExt "scm") ./elab/out)
                   ])
                   (
                     lib.fileset.unions [
-                      ./ya-elab/core/cache.scm
-                      ./ya-elab/core/entry.scm
-                      ./ya-elab/core/imports.scm
-                      ./ya-elab/core/job.scm
-                      ./ya-elab/core/main.scm
-                      ./ya-elab/core/model.scm
-                      ./ya-elab/core/place.scm
-                      ./ya-elab/core/source.scm
-                      ./ya-elab/out/link.scm
+                      ./elab/core/cache.scm
+                      ./elab/core/entry.scm
+                      ./elab/core/imports.scm
+                      ./elab/core/job.scm
+                      ./elab/core/main.scm
+                      ./elab/core/model.scm
+                      ./elab/core/place.scm
+                      ./elab/core/source.scm
+                      ./elab/out/link.scm
                     ]
                   );
             };
             buildPhase = ''
-              ${self.packages.${system}.ya-lisp}/bin/ya-lisp --preload ya-elab/preload.scm -o elab.fasl
-              $CC -std=c23 -O2 -DYA_IMAGE="\"$PWD/elab.fasl\"" -o elab bootstrap/lisp/c/*.c
+              ${self.packages.${system}.ya-lisp}/bin/ya-lisp --preload elab/preload.scm -o elab.fasl
+              $CC -std=c23 -O2 -DYA_IMAGE="\"$PWD/elab.fasl\"" -o ya-elab bootstrap/lisp/c/*.c
             '';
             installPhase = ''
-              install -Dm755 elab $out/bin/ya-elab
+              install -Dm755 ya-elab $out/bin/ya-elab
             '';
           };
 
@@ -131,20 +131,20 @@
                   root = ./.;
                   fileset = lib.fileset.unions (
                     [
-                      ./ya-elab/core
-                      ./ya-elab/mm0
-                      ./ya-elab/out
-                      ./ya-elab/fix
-                      ./ya-elab/sx-cmd
-                      ./ya-elab/mm0-join.scm
-                      ./ya-elab/mm0-prune.scm
-                      ./ya-elab/mmu-mmb.scm
-                      ./ya-elab/hello-audit.scm
-                      ./ya-elab/library-paths.scm
-                      ./ya-elab/proof-gate.sh
-                      ./ya-elab/prove-input.py
-                      ./ya-elab/roots
-                      ./ya-elab/roots.sh
+                      ./elab/core
+                      ./elab/mm0
+                      ./elab/out
+                      ./elab/fix
+                      ./elab/sx-cmd
+                      ./elab/mm0-join.scm
+                      ./elab/mm0-prune.scm
+                      ./elab/mmu-mmb.scm
+                      ./elab/hello-audit.scm
+                      ./elab/library-paths.scm
+                      ./elab/proof-gate.sh
+                      ./elab/prove-input.py
+                      ./elab/roots
+                      ./elab/roots.sh
                     ]
                     # what ya-prove sx and sx-prem judge their claims against
                     ++ map (root: lib.fileset.fileFilter (file: file.hasExt "mm0") (./. + "/${root}")) (
@@ -153,15 +153,15 @@
                   );
                 };
                 libraries = lib.fileset.toSource {
-                  root = ./ya-elab;
+                  root = ./elab;
                   fileset = lib.fileset.unions [
-                    ./ya-elab/core
-                    ./ya-elab/mm0
-                    ./ya-elab/out
+                    ./elab/core
+                    ./elab/mm0
+                    ./elab/out
                   ];
                 };
               in
-              "runtime=${support}/ya-elab\nlibraries=${libraries}\n" + builtins.readFile ./ya-elab/prove.sh;
+              "runtime=${support}/elab\nlibraries=${libraries}\n" + builtins.readFile ./elab/prove.sh;
           };
 
           mm0-c = pkgs.stdenv.mkDerivation {
@@ -255,6 +255,8 @@
           src = ./.;
           # The roots hold byte-pinned proof sources: fixers would break their sha256 and cmp checks
           excludes = map (root: "^${root}/") sourceRoots ++ [
+            # A copy of another branch's emitter, as it is there
+            "^elab/tests/sx/data/emit4\\.py$"
             # Whitespace fixers would corrupt blank context lines
             "^support/patches/"
           ];

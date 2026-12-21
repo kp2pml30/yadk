@@ -6,7 +6,7 @@
 The compiler written once, in a typed pure subset of #doc-ref("ya-lisp"): it runs as ya-lisp, its types and functions
 are exported to MM0 definitions, a proof-producing evaluator proves what a run computed, and bridges connect the
 exported definitions to the hand-written ones of R3 (ADR19). Paths below are relative to #code{work/SX/} unless they
-start with #code{ya-elab/}
+start with #code{elab/}
 
 #section{Principles}
 	#list(style: "-")
@@ -233,9 +233,9 @@ start with #code{ya-elab/}
 	#list(style: "-")
 		#item
 			#strong{SX7.1} #code{ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--control out|result|differ|input]
-			[--unit PATH]} (#code{ya-elab/sx-cmd/sx.sh}): a certifying run of an SX function
+			[--unit PATH]} (#code{elab/sx-cmd/sx.sh}): a certifying run of an SX function
 		#item
-			#strong{SX7.2} #code{RUNNER} is a library of a root (#code{ya-elab/roots}) whose #code{cmd} is
+			#strong{SX7.2} #code{RUNNER} is a library of a root (#code{elab/roots}) whose #code{cmd} is
 			#code{(sx-command (unit LIB ...) (prefix . P) (program . PROGRAM) (fn . F) (code . CLOSURE) (mode M) (options
 			. EVAL-OPTIONS))}, #code{LIB} the export unit of #code{PROGRAM}. Runners: #code{cmd/sqrt}, #code{cmd/demo},
 			#code{cmd/data}, #code{cmd/tabs}, #code{cmd/cc} (#code{r34-compile})
@@ -267,7 +267,7 @@ start with #code{ya-elab/}
 			output is not the theorem's; #code{input}, the theorem is about another input. Gate: #code{cmd/check.sh}
 		#item: #strong{SX7.9} #code{--unit PATH} writes the claim and its proof as the unit #code{PATH}, for other units to import
 		#item
-			#strong{SX7.10} #code{ya-prove sx-prem MODULE B K [ARG...]} (#code{ya-elab/sx-cmd/prem.sh}) proves the premises
+			#strong{SX7.10} #code{ya-prove sx-prem MODULE B K [ARG...]} (#code{elab/sx-cmd/prem.sh}) proves the premises
 			of #code{sxc_e2e} but its extent bound for a literal module, #code{theorem sxp_premises}; with
 			#code{--decoders}, the decoders of the inputs instead
 

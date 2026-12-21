@@ -1,4 +1,4 @@
-;; ya-elab/tests/sx/data/prem/fg2.sxv (R3.1.3's `fg2_mod`) as WebAssembly text: 2 functions, no data
+;; elab/tests/sx/data/prem/fg2.sxv (R3.1.3's `fg2_mod`) as WebAssembly text: 2 functions, no data
 (module
   (memory 1)
   (func (param i32) (result i32)

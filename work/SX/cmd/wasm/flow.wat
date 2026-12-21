@@ -1,4 +1,4 @@
-;; ya-elab/tests/sx/data/prem/flow.sxv as WebAssembly text: blocks, loops, branches and calls
+;; elab/tests/sx/data/prem/flow.sxv as WebAssembly text: blocks, loops, branches and calls
 (module
   (memory 1)
   (data (i32.const 0) "\09")

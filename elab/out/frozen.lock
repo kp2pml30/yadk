@@ -1,0 +1,42 @@
+# out/freeze.sh: per library its root .mm1, the SHA-256 of each .mm1 it imports, the mm0-rs build, the MMU SHA-256 and size
+lib root elab/out/demo/lib.mm1
+lib src 4162f8c444bb289ef5f5c1a50f6db87be0932f29ba37d5ed3c063dcdecbfe26c elab/out/demo/lib.mm1
+lib mm0-rs 87kc3gmnvlycpad9rhypwbvlmnkib9bf-mm0-rs-0d414c0/bin/mm0-rs
+lib mmu daecbe700adbe3f3ddac1434dd04f8e4bbc62c67dc8210a68b351a325134850e 1014
+r111-ring root work/R0.2c/transport/ring.mm1
+r111-ring src 9a968d312ad699546cacc48735e023c38d23225077224b3f170c2c00ee7f2db2 work/R0.2c/transport/ring.mm1
+r111-ring src 5473466d471bdd0f6caa3772d7e4550658b4c4da69f71db325a5694ff92d5072 work/R0.2c/transport/base.mm1
+r111-ring src 62dcc37baa1d19640f64e90a6d7c1144c5bddb5a6ef2a3ba48d2c741482c53d8 work/R0.2c/logic/ind.mm1
+r111-ring src 9699e2ca2e7b4ed2575214cf4fca3392f3017e3e43a67ddaddde74a18dbf68be work/R0.2c/transport/class.mm1
+r111-ring src b90a151e8a0d377a3e0ce52d094290c30232247e8cbf85920e4e854c4af1b823 work/R0.2c/ops/ops.mm1
+r111-ring src e34d85f51da22b5c49269a0db8509a08839e3858629fcf94e25326d05c65cdc6 work/R0.2c/logic/rules.mm1
+r111-ring src 05ecaf1e7ae0204a8fcaf316163d656ee83b0d7b2964c03654b49c4e64c265ef work/R0.2c/binders/binders.mm1
+r111-ring src 9582d92924f0cd2c7565ea64a7749924ad7f517b197042a4b9a166ca1b021728 work/R0.2b/machine/bridge.mm1
+r111-ring src 2dd213945aaca163f94cee3ed6dd8de1ca7916bc5ac924393ef2a54e8bae6a66 work/R0.2c/ops/terms.mm1
+r111-ring src 41634ee6f80fa4dfb03689d011ee3d9ebc0688630c5cccfa3837db5fbb32a1dd work/R0.2c/logic/nf.mm1
+r111-ring src 30fdf4b6e8115d52ea8eedbdf651f6155fde5af5008819cdb9d613c02c5eb102 work/R0.2c/binders/base.mm1
+r111-ring src 8b5d7bac45c9097346447833303521c353e6b1c214faf5ca01e65b91bbfd839d work/R0.2b/machine/core.mm1
+r111-ring src fe0f693aaa541a396d452adca6aa88f0b20632c56d3bf1a36cb535d2713b6f4c work/R0.2b/pairs/succ.mm1
+r111-ring src 570c7ea9edb7bedaf0b2f816641591a3a46138e023b7562d2f3738ce52dea248 work/R0.2c/ops/closure.mm1
+r111-ring src 475e4d487a410875ad2b282111090d51c00b16f50dfc953f929d7ca7d9db598a work/R0.2b/library/finite.mm1
+r111-ring src 191cc93812ebd3c072186a2542d4c32cf0e9ca36bbc1e143c50e6c21ea60d90f work/R0.2b/library/logic.mm1
+r111-ring src 81977d2c9a15db12c408fd0a3da3c292b31d6ec1dda9d91e3a0199ed178e88c9 work/R0.2b/pairs/pairs.mm1
+r111-ring src c7bdf7bf3bdf6c83ee80615b0e8c0612f3970fe78b2820cb8692553984a6f9db work/R0.2b/library/omega.mm1
+r111-ring src 7dc79997adf894ae376bcb97778f217225e43f3952821ff3a592fa8791fc0536 work/R0.2b/arithmetic/transport.mm1
+r111-ring src 1428c5a55622be751afbc807359d1ece12051d75f00eea98cd3e96f0e927589b work/R0.2b/library/induction.mm1
+r111-ring src 2f9351290b35f018ed852e7d2a7d6865cdafbb7e552b504c9f0fd7618d10e033 work/R0.2b/pairs/insert.mm1
+r111-ring src d16c17fb87805e97eeba4175d3d08c4b33275391ef730a75ddc4fde46fabf300 work/R0.2b/basis/set.mm1
+r111-ring src 0336aa237d198cd9bd142ff59002b5f082a14910f35b103daa660ed5ea867a82 work/R0.2b/library/sets.mm1
+r111-ring src f40c68bfb4835d79c2d50c9fefdefbc585231fb03197e90155d0cf55b3cdb125 work/R0.2b/arithmetic/laws.mm1
+r111-ring src 76f07d17c86ade4b3a551c4f31a01527fc3e6812865b132ef1302b6393d930de work/R0.2b/word/ordinal/generic/lift.mm1
+r111-ring src 4a32113102f1cbe3c66b86e9b07f8fc95d933c25a3fb7515e0033ac92f76d8b4 work/R0.2b/arithmetic/arith.mm1
+r111-ring src 737cfa89ab8f2e5e9d573a004d86bc6c8d7dee371a3320d1a4ea21f860b69744 work/R0.2b/library/function.mm1
+r111-ring src 814133730a32c0c19a5d1b265765697e95baa461cd48de2240da6ba880a88e41 work/R0.2b/library/equations.mm1
+r111-ring src 86669fe855096844260ae2d6fe93436c67528a371ecb8cf6b56624fff82fe722 work/R0.2b/library/invariant.mm1
+r111-ring src 83b530fd588d04b868d3e86f7d33aff95cfbd75333f0e79310b2bfc4c75526ed work/R0.2b/library/fold.mm1
+r111-ring src 6c587adf7f1803f7dc18f2c11f7e721c7d72dd95e3f7e78f897549d098b8fdad work/R0.2b/pairs/injective.mm1
+r111-ring src b49f22ccb3f5b2de38240a0e14040a53bc98aa44540f478f9902c102b4991969 work/R0.2b/library/noconfusion.mm1
+r111-ring src e66366ca76b0966d628cf2bb20f5b196223ab0e6ea0d05b24cfd0e4529f81c1b work/R0.2b/library/recursion.mm1
+r111-ring src 9ac03e77e0780147418db7cf038d86d2f4f353096be9edd7bf0e7a88b5d1d7c4 work/R0.2b/library/unique.mm1
+r111-ring mm0-rs 87kc3gmnvlycpad9rhypwbvlmnkib9bf-mm0-rs-0d414c0/bin/mm0-rs
+r111-ring mmu ce42c87a6366391fe308c2c79ed0c0dd63c234a434b5aabbbf7db1f0e733b486 628899

@@ -22,26 +22,26 @@ Build the pinned proof toolchain once (rebuild after changing the elaborator), t
 
 ```sh
 nix build .#ya-prove -o .local/prove
-.local/prove/bin/ya-prove work/R1.1.1/model.scm work/R1.1.1/model.mm0 --allow ya-elab/hello/primitives.allow
+.local/prove/bin/ya-prove work/R1.1.1/model.scm work/R1.1.1/model.mm0 --allow elab/hello/primitives.allow
 ```
 
-`ya-prove` takes a proof program or a unit exporting `F` in one of the directories that `ya-elab/roots` lists: `(R1.1.1 model)` is `work/R1.1.1/model.scm`, and in another directory a unit has the name of its path from the repository's root. It joins the independent `.mm0` with its imports, checks the proof, written as MMB, with `mm0-c`, and optionally checks the primitives against `--allow`. Result-cache entries are written as the proofs are elaborated, before the checks; the output of every run is checked, so no verdict rests on an entry. A unit's entry is made again after an edit of its source, of what its imports show it (declarations, tactics, exported values, options and their order, but not proofs), of a helper library it uses, directly or not, or of what makes results: the elaborator, the code of the jobs (`ya-elab/core/job.scm`) and what the `ya-elab` binary is built of. An edit of a proof leaves the entries of the units importing it, one of the command line, the cache or the linker (`ya-elab/core/main.scm`, `cache.scm`, `ya-elab/out/link.scm`) leaves all; `ya-elab/core/cache.scm` says what a key covers. Set `YA_ELAB_CACHE` to override `${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab`
+`ya-prove` takes a proof program or a unit exporting `F` in one of the directories that `elab/roots` lists: `(R1.1.1 model)` is `work/R1.1.1/model.scm`, and in another directory a unit has the name of its path from the repository's root. It joins the independent `.mm0` with its imports, checks the proof, written as MMB, with `mm0-c`, and optionally checks the primitives against `--allow`. Result-cache entries are written as the proofs are elaborated, before the checks; the output of every run is checked, so no verdict rests on an entry. A unit's entry is made again after an edit of its source, of what its imports show it (declarations, tactics, exported values, options and their order, but not proofs), of a helper library it uses, directly or not, or of what makes results: the elaborator, the code of the jobs (`elab/core/job.scm`) and what the `ya-elab` binary is built of. An edit of a proof leaves the entries of the units importing it, one of the command line, the cache or the linker (`elab/core/main.scm`, `cache.scm`, `elab/out/link.scm`) leaves all; `elab/core/cache.scm` says what a key covers. Set `YA_ELAB_CACHE` to override `${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab`
 
-`YA_MMB` says how the MMB is made, in `ya-prove` and in the gates (`ya-elab/proof-gate.sh`):
+`YA_MMB` says how the MMB is made, in `ya-prove` and in the gates (`elab/proof-gate.sh`):
 
 - `direct`, the default: ya-elab writes it from the proofs in memory
-- `ours`: ya-elab writes MMU, which its own converter (`ya-elab/mmu-mmb.scm`) reads
+- `ours`: ya-elab writes MMU, which its own converter (`elab/mmu-mmb.scm`) reads
 - `mm0-rs`: ya-elab writes MMU, which `mm0-rs compile` reads
 
 All 3 give the same bytes but for the index, which holds names and is the same for `direct` and `ours`. The gates pin the MMB without its index and, for those 2, with it
 
-`YA_PROF=FILE` profiles any `ya-lisp` or `ya-elab` run, `ya-prove` and the gates too, into FILE (`%p` the process id, `-` stderr): CPU time per Lisp definition, self and total, collections and declared C functions; `kill -USR1 PID` writes it so far; [bootstrap/lisp/README.md](bootstrap/lisp/README.md#profiling) says how. For example `YA_PROF=/tmp/p.%p.txt ya-elab/corpus/check.sh --cold R1.1.1`
+`YA_PROF=FILE` profiles any `ya-lisp` or `ya-elab` run, `ya-prove` and the gates too, into FILE (`%p` the process id, `-` stderr): CPU time per Lisp definition, self and total, collections and declared C functions; `kill -USR1 PID` writes it so far; [bootstrap/lisp/README.md](bootstrap/lisp/README.md#profiling) says how. For example `YA_PROF=/tmp/p.%p.txt elab/corpus/check.sh --cold R1.1.1`
 
 In the YADK checkout, both modes read the working copies of **tracked proof libraries**. Add new `.scm` files to the Git index before importing them; uncommitted edits to tracked files need no staging. Standalone `ya-prove` trees need not be Git repositories. For speed, the default reads model/data imports in place; the corpus regression gate instead snapshots the tracked data of those directories for reproducibility. An untracked model dependency is therefore not evidence the regression gate will pass
 
-By default each gate checks the selected proof against **the `.mm0` currently in the tree**, including the primitive allowlist. For example, `ya-elab/corpus/check.sh R2.2-zf.1b` does not detect an intentional weakening of the model if the proof still satisfies it
+By default each gate checks the selected proof against **the `.mm0` currently in the tree**, including the primitive allowlist. For example, `elab/corpus/check.sh R2.2-zf.1b` does not detect an intentional weakening of the model if the proof still satisfies it
 
-Run `ya-elab/r111/check.sh --test`, `ya-elab/hello/check.sh --test`, and `ya-elab/corpus/check.sh --test` for the full regression gates. Only `--test` checks the verdict and MMB pins (`r111/verdict.sha256`, hello pins, `corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and R1.1.1's `audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
+Run `elab/r111/check.sh --test`, `elab/hello/check.sh --test`, and `elab/corpus/check.sh --test` for the full regression gates. Only `--test` checks the verdict and MMB pins (`r111/verdict.sha256`, hello pins, `corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and R1.1.1's `audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
 
 ### Proofs in steps
 
@@ -60,7 +60,7 @@ A theorem's proof is a quoted refine term, or a flat list of steps and the term 
 
 - No goal is left to a later step. `_` for a term argument is found by unification within its step; `_` or `?` for a proof fails the build and prints the goal. `(by TACTIC ARG ...)` closes a goal that is stated in full, and never turns it into another one
 - A tactic that searches finds a certificate, which the source has after `:cert`, so that a build checks and does not search. A certificate that is missing or stale fails the build, which names the command that [writes it](#letting-fix-write); the build itself never changes a source
-- `(tactic F NAME PROCEDURE)` names a tactic for its unit and the units importing it. `ya-elab/core/steps.scm` says what a procedure takes and returns, `ya-elab/tests/steps/logic.scm` has 3. An error in the procedure itself ends the build without the theorem's name
+- `(tactic F NAME PROCEDURE)` names a tactic for its unit and the units importing it. `elab/core/steps.scm` says what a procedure takes and returns, `elab/tests/steps/logic.scm` has 3. An error in the procedure itself ends the build without the theorem's name
 
 #### Letting `fix` write
 
@@ -128,7 +128,7 @@ Tactic arguments can name global theorems, local hypotheses or earlier proof ste
 
 To discover a certificate, omit `:cert`. Search normalizes the left side, then the right, bottom-up and left-to-right, descending only through registered congruences. At each node it takes the first rule that changes the term and normalizes the replacement again. The two sides share a limit on the number of rewrites (`32` here), not on term or proof size. Avoid rules that expand terms. If successful search rewrites anything, `error[uncertified]` has the certificate, which `ya-prove fix` writes into the proof; no certificate is needed when there are no rewrites.
 
-Each certificate entry names the side, the one-based argument path (`()` is the root), and the exact rule label (`NAME`, `(rev NAME)`, or `(unfold REL HEAD)`). Replay applies just those steps and checks that the resulting sides are equal, without searching or requiring the current rule priorities. A failed replay reports a stale certificate. The tactic builds an ordinary proof; `mm0-c` is unchanged. See [the simplify tests](ya-elab/tests/simplify/) for more examples.
+Each certificate entry names the side, the one-based argument path (`()` is the root), and the exact rule label (`NAME`, `(rev NAME)`, or `(unfold REL HEAD)`). Replay applies just those steps and checks that the resulting sides are equal, without searching or requiring the current rule priorities. A failed replay reports a stale certificate. The tactic builds an ordinary proof; `mm0-c` is unchanged. See [the simplify tests](elab/tests/simplify/) for more examples.
 
 ### Naming dummies
 

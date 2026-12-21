@@ -1,4 +1,4 @@
-;; ya-elab/tests/sx/data/prem/ops.sxv as WebAssembly text: every simple instruction of the subset
+;; elab/tests/sx/data/prem/ops.sxv as WebAssembly text: every simple instruction of the subset
 (module
   (memory 1)
   (data (i32.const 0) "\04\05\06")

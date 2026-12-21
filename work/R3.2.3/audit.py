@@ -1,4 +1,4 @@
-"""R3.2.3's joined audit (TASK.controls "audit" "joined", run by ya-elab/corpus/check.sh): the a64 model's compare
+"""R3.2.3's joined audit (TASK.controls "audit" "joined", run by elab/corpus/check.sh): the a64 model's compare
 slots, absent from fe_xProg's images, run on the machine (gen/test_ltu.py: 49 ELFs), and the octets of xc_elf8 and
 xc_elf7 in JOINED are the reference emitter's images of fe_xProg.
 Usage: python3 -IB audit.py JOINED OWNER"""
