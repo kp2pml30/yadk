@@ -139,6 +139,6 @@ done
 YA_ELAB=$lisp YA_PROVE=$prove bash "$t/prem/check.sh"
 # wasmcc.sh: its decoder; its end to end run with WASMCC_E2E=1
 YA_PROVE=$prove bash "$t/wasmcc-check.sh"
-# yaircc.sh: its translation and refusals; its end to end runs with YAIRCC_E2E=1
+# yaircc.sh: its translation and refusals, the backend's ELFs on the CPU; its end to end runs with YAIRCC_E2E=1
 YA_ELAB=$lisp YA_PROVE=$prove bash "$t/yair/check.sh" ${YAIRCC_E2E:+--e2e}
 echo OK
