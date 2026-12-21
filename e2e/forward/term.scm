@@ -137,7 +137,7 @@
 						,(sElimR '((l r r r) (r r)) '(x y)
 							`(Lmpd (Lsyl anl (Lsyl anr anr))
 								,(sElimR '((r r l)) '(i9)
-									(tstep 'p4t_stepL8 (tP 4) (list (tN 4) '(Lsyl anl (Lsyl anr (Lsyl anl anl))) '(Lsyl anl (Lsyl anr anl)) 'anr
+									(tstep 'p4t_stepLd(tP 4) (list (tN 4) '(Lsyl anl (Lsyl anr (Lsyl anl anl))) '(Lsyl anl (Lsyl anr anl)) 'anr
 										'(Lsyl anr (Lsyl anr (Lsyl anr anl))))
 										(list (tq 4 18))))))))))
 				(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18)
@@ -146,7 +146,7 @@
 							,(sElim '(f a k) `(Lmpd (Lsyl anr (Lsyl anr anr)) (eord (eord (eord ,K1 ,(UN 'p4t_un3)) ,(UN 'p4t_unZ)) ,K4))))))))
 		(theorem F p4t_dEff1 ((L D class) (c0 set) (Y class) (p r set) (bound tr j M T g w s b m c o k2 set))
 			#"p4t_fr L D c0 Y p r tr j M T g w s b m c o -> A. k2 (paLT (p4c_idx L j M T mz) k2 -> p4t_q L D c0 Y p r tr k2) -> p4c_eff1 L D j M T -> p4t_goal L D c0 Y p r tr o"
-			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18)
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16)
 				(sExps 3
 					`(Lmpd ,(sH 3 3)
 						,(sElim '(f a k)
