@@ -1,4 +1,4 @@
-# Bridges of R3.1.3's `bk/defs` layout constants: the one-slot index graphs `bk_T0`, `bk_Z0`
+# Bridges of `backend/amd64/block/defs` layout constants: the one-slot index graphs `bk_T0`, `bk_Z0`
 (define-library (bootstrap sx-compiler bridge layout)
 	(import (owl toplevel)
 		(core file)

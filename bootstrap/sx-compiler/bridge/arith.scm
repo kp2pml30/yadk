@@ -1,5 +1,5 @@
-# Wave 3c: the backend's layout arithmetic (R3.1.3 `backend/layout`, `backend/packed`, `backend/packedWriter`,
-# `stagebe/R3.2.3/bk/defs`): `natv` of the exported defs against the old ones, over wave 3a's `sxa_addV`, `sxa_mulV`.
+# Wave 3c: the backend's layout arithmetic (`layout`, `packed` and `packedWriter` of `backend/amd64/layout`,
+# `backend/amd64/block/defs`): `natv` of the exported defs against the old ones, over wave 3a's `sxa_addV`, `sxa_mulV`.
 # The bridges of other waves not written yet enter as premises `sxc_h*`, universal over sets
 (define-library (bootstrap sx-compiler bridge arith)
 	(import (owl toplevel)

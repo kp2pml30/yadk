@@ -1,4 +1,4 @@
-# The data of an invocation, R3.1.3 `top/dataDefs` (`r34_tab` .. `r34_data`) and `fg_word` of `fg/defs`
+# The data of an invocation, `e2e/dataDefs` (`r34_tab` .. `r34_data`) and `fg_word` of `frontend/wasm/module/defs`
 
 (define-library (bootstrap sx-compiler src top data)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (bootstrap sx-compiler src yair) (bootstrap sx-compiler src fe wasm) (bootstrap sx-compiler src fe tmpl)

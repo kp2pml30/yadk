@@ -1,4 +1,4 @@
-# `fe_tmpl` of R3.1.3 `fe/defs`: the block body of a code list, and its helpers; `fe_hval` of `fe/mem`
+# `fe_tmpl` of `frontend/wasm/instr/defs`: the block body of a code list, and its helpers; `fe_hval` of `frontend/wasm/instr/mem`
 
 (define-library (bootstrap sx-compiler src fe front)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (bootstrap sx-compiler src yair) (bootstrap sx-compiler src fe wasm) (bootstrap sx-compiler src fe tmpl))

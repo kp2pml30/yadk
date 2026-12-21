@@ -1,4 +1,4 @@
-# Byte-string bridges of R3.1.3's `bk/defs` emitters: `sxb_bytes c_bk_eK = bk_eK`, pads as `seq_rep` blocks
+# Byte-string bridges of `backend/amd64/block/defs` emitters: `sxb_bytes c_bk_eK = bk_eK`, pads as `seq_rep` blocks
 (define-library (bootstrap sx-compiler bridge emit)
 	(import (owl toplevel)
 		(core file)

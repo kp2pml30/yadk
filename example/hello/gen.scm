@@ -1,4 +1,4 @@
-# The generator of compose/images, ported from Python (gen_images.py, R3.3.1/hello/gen.py, emit.py):
+# The generator of example/hello/images, ported from Python (gen_images.py, R3.3.1/hello/gen.py, emit.py):
 # closed evaluation of the logical compiler on a quote. For each quote, its instruction table comes
 # from the frozen lemmas PRE_N, PRE_T<i>, PRE_V<i>, PRE_F<i> (R3.2.1's lowering, read in helloVals and
 # twoVals), its data and the ELF header from the values of the frozen defs; the generator writes the

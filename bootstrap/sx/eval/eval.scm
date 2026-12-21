@@ -1,6 +1,6 @@
 # The proof-producing evaluator of exported SX functions (SX-pilot.md, ELABORATOR.md E6.1/E6.2): it
 # computes a closed term call by value and proves TERM = VALUE with refine terms over (bootstrap sx eval lemmas),
-# the encoding of (SX enc) and the exported defs; nothing is printed or parsed.
+# the encoding of (bootstrap sx enc) and the exported defs; nothing is printed or parsed.
 #   (sx-eval-goals ENV PREFIX GOALS [OPTIONS])   declarations for (generate F ...); a goal is
 #       (NAME EXPR) or (NAME EXPR EXPECTED), and gives pub NAME: EXPR = VALUE, or EXPR = EXPECTED when
 #       EXPECTED unfolds to VALUE, VALUE written out; or (NAME (fact W)), pub NAME: W, a wff proved as a

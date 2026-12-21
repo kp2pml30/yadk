@@ -1,4 +1,4 @@
-# Byte-string bridges of R3.1.3's `backend/isa` emitters: `sxb_bytes c_p4_eK = p4_eK`
+# Byte-string bridges of `backend/amd64/layout/isa` emitters: `sxb_bytes c_p4_eK = p4_eK`
 (define-library (bootstrap sx-compiler bridge isa)
 	(import (owl toplevel)
 		(core file)

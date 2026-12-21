@@ -1,4 +1,4 @@
-# Byte-string bridges of R3.1.3's `bk/defs` (`bk_4`, `bk_le32` on Nat octets); the head of gate `SX-bytes`
+# Byte-string bridges of `backend/amd64/block/defs` (`bk_4`, `bk_le32` on Nat octets); the head of gate `SX-bytes`
 (define-library (bootstrap sx-compiler bridge bytes)
 	(import (owl toplevel)
 		(core file)

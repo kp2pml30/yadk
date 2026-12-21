@@ -1,4 +1,4 @@
-# The worklist of R3.1.3 `top/defs`: the blocks of a module, `r34_blocks`
+# The worklist of `e2e/defs`: the blocks of a module, `r34_blocks`
 
 (define-library (bootstrap sx-compiler src fe walk)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (bootstrap sx-compiler src yair) (bootstrap sx-compiler src fe wasm) (bootstrap sx-compiler src fe tmpl)

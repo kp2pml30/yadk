@@ -1,4 +1,4 @@
-# Wave 4c: the compiler's result decoded against R3.1.3 `bk/defs`' `p4c_compile`, over the layout bridges of `arith`.
+# Wave 4c: the compiler's result decoded against `backend/amd64/step/defs`' `p4c_compile`, over the layout bridges of `arith`.
 # The result enters by its unfolding `ws_if (c_p4c_ok L D = sx_True) (sx_ok I) sx_err`, E's `cv-eq` instance
 # `c_p4c_compile__at_cv_eq` one such; the image bridge is a premise
 (define-library (bootstrap sx-compiler bridge image)

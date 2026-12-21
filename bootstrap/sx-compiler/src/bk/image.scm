@@ -1,5 +1,5 @@
-# The slot table, the data cells and the image of the backend (R3.1.3 `bk/defs`, `backend/packed`,
-# `backend/packedWriter`, `stagebe/R3.2.3/x/folds`) in SX. The old relations by index (slot `Q` of
+# The slot table, the data cells and the image of the backend (`backend/amd64/step/defs`, `packed` and
+# `packedWriter` of `backend/amd64/layout`, `backend/amd64/block/folds`) in SX. The old relations by index (slot `Q` of
 # node `(J, M, T)`, cell `C`, octet `i`) become emission in order; each such def notes its bridge
 
 (define-library (bootstrap sx-compiler src bk image)

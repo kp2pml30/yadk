@@ -1,4 +1,4 @@
-# The worklist of R3.1.3 `top/defs` as an SX fuel loop: its stop, decoded, is `r34_fin`, given the step's bridge
+# The worklist of `e2e/defs` as an SX fuel loop: its stop, decoded, is `r34_fin`, given the step's bridge
 (define-library (bootstrap sx-compiler rec r34)
 	(import (owl toplevel)
 		(core file)

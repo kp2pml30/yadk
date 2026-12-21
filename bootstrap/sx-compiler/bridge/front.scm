@@ -1,4 +1,4 @@
-# Bridges of the frontend's block body `fe_tmpl` and its helpers (`fe/defs`), and `fe_hval` (`fe/mem`)
+# Bridges of the frontend's block body `fe_tmpl` and its helpers (`frontend/wasm/instr/defs`), and `fe_hval` (`frontend/wasm/instr/mem`)
 (define-library (bootstrap sx-compiler bridge front)
 	(import (owl toplevel)
 		(core file)

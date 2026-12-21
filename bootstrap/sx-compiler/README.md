@@ -80,7 +80,7 @@ Worked example, (a) on `bk_T0 = relationClass i t (i = mz /\ t = x_movRax)`, SX 
 
 The bridges of the generated SX compiler (`export/`, E's export) are under `bridge/`, 1 unit per old source file; a Nat
 constant is `natv c_K = K`, by `sxb-natv` or, for `nat_dbl`, by `sxc_natDbl` (`bridge/x86.scm`). Byte-string bridges
-of `bk/defs` are in `bridge/bytes`, not `bridge/bk`, to keep them out of `SX-wave1`'s closure.
+of `backend/amd64/block/defs` are in `bridge/bytes`, not `bridge/bk`, to keep them out of `SX-wave1`'s closure.
 
 Pitfalls: ya-elab checks disjoint variables syntactically, so `eex x`/`iald x` fail while `x` occurs in the context,
 even bound (take a fresh name through `opsUse`, eliminate before adding the hypothesis, as `ex2` in `decode/spine.scm`);

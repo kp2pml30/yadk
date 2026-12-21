@@ -254,13 +254,15 @@
 
         pre-commit-check = inputs.git-hooks.lib.${system}.run {
           src = ./.;
-          # The roots hold byte-pinned proof sources: fixers would break their sha256 and cmp checks
-          excludes = map (root: "^${root}/") sourceRoots ++ [
-            # A copy of another branch's emitter, as it is there
-            "^elab/tests/sx/data/emit4\\.py$"
-            # Whitespace fixers would corrupt blank context lines
-            "^support/patches/"
-          ];
+          # The roots, cmd/driver aside, hold byte-pinned proof sources: fixers would break their sha256 and cmp checks
+          excludes =
+            map (root: "^${root}/" + lib.optionalString (root == "cmd") "(?!driver/)") sourceRoots
+            ++ [
+              # A copy of another branch's emitter, as it is there
+              "^elab/tests/sx/data/emit4\\.py$"
+              # Whitespace fixers would corrupt blank context lines
+              "^support/patches/"
+            ];
           hooks =
             let
               pkgs = import nixpkgs { inherit system; };

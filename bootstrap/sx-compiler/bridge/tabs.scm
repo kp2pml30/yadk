@@ -1,4 +1,4 @@
-# The invocation's tables: `c_r34_tab`, `c_r34_arg`, `c_r34_row`, `c_r34_tabs` against R3.1.3 `top/dataDefs`
+# The invocation's tables: `c_r34_tab`, `c_r34_arg`, `c_r34_row`, `c_r34_tabs` against `e2e/dataDefs`
 (define-library (bootstrap sx-compiler bridge tabs)
 	(import (owl toplevel)
 		(core file)

@@ -1,5 +1,5 @@
-# The octet constants and slot emitters of the backend (R3.1.3 `stagebe/R3.2.3/bk/defs`,
-# `backend/isa`) in SX; a slot is a list of octets, `bytes_cat` is `list-append`
+# The octet constants and slot emitters of the backend (`backend/amd64/block/defs`,
+# `backend/amd64/layout/isa`) in SX; a slot is a list of octets, `bytes_cat` is `list-append`
 
 (define-library (bootstrap sx-compiler src bk emit)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (bootstrap sx-compiler src x86) (bootstrap sx-compiler src wr))

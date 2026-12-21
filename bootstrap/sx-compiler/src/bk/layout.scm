@@ -1,5 +1,5 @@
-# The backend's access to blocks and data, slot counts, prefix sums and addresses (R3.1.3
-# `stagebe/R3.2.3/bk/defs`, `backend/layout`, `backend/packed`, `backend/packedWriter`) in SX.
+# The backend's access to blocks and data, slot counts, prefix sums and addresses
+# (`backend/amd64/block/defs`, and `layout`, `packed` and `packedWriter` of `backend/amd64/layout`) in SX.
 # Index lookups past the end give an arbitrary default; the old `pThe` gives 0 where it is not unique
 
 (define-library (bootstrap sx-compiler src bk layout)

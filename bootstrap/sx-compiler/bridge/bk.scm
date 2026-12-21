@@ -1,4 +1,4 @@
-# Bridges of the bk and p4 constants of R3.1.3's backend (`bk/defs`, `backend/isa`): `natv c_bk_K = bk_K`
+# Bridges of the bk and p4 constants of the backend (`backend/amd64/block/defs`, `backend/amd64/layout/isa`): `natv c_bk_K = bk_K`
 (define-library (bootstrap sx-compiler bridge bk)
 	(import (owl toplevel)
 		(core file)
