@@ -1,0 +1,7 @@
+import "machine.mm0";
+import "../../linux/elf.mm0";
+--| What a backend for amd64 Linux proves; `B` relates a program to the ELFs that it may become. The premise is its only limit:
+--| the segment ends below `2^31`, where `[disp32]` reaches. The names of a block live in the segment, so no stack is
+--| assumed. A block's word is its address. `mmap` of the ELF finds memory outside the segment, as that is mapped there
+def yb_elfBackend (B: class) (.p .x: set): wff = $
+  A. p A. x (pr p x e. B -> paLT (x_addr (x_len x)) u80000000 -> refines (elf_traces x) (yb_traces p)) $;

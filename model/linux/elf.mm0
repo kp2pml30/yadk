@@ -1,0 +1,55 @@
+import "../trace.mm0";
+import "../amd64/mem/model.mm0";
+import "../yair/bottom/linux_amd64.mm0";
+import "../../logic/seq/ops.mm0";
+--| A process that runs an ELF of the loader `a64_elf`, as a machine of `trace.mm0`. Its state is rip `P`, the registers `R` of
+--| `x_reg` and the memory `K` of `mem_raw`: the 1 segment of the ELF and what `mmap` added. The stack is not modelled: using it
+--| is undefined, like every fault and every instruction or call that is not here
+def elf_state (P R K: class): class = $ pr P (pr R K) $;
+--| The segment, `N` octets at `0x400000`, in the form that the model of the CPU fetches from
+def elf_image (K N: class): class = $ bytes_slice K u400000 N $;
+--| `MOV` with opcode `O` between register `J` and 8 octets at `A`, `[disp32]` or `[RDX + 8 RCX]`, in `N` octets of code
+def elf_quad (V P R O A J N: class): wff = $
+  (a64_low J /\ a64_absOp V P O J) /\ (A = a64_d32 V P /\ N = u8) \/
+  a64_idxOp V P O /\ ((A = a64_idx R /\ J = x_rax) /\ N = u4) $;
+--| ModRM and SIB octets at `P + I` of the 1 octet at `[RDX + RCX]`, with register 0; its address is `A`
+def elf_octet (V P R I A: class): wff = $
+  (a64_at V P I u4 /\ a64_at V P (ms I) (Tb0 (Tb1 u2))) /\ A = a64_wrap (pAdd (x_reg R x_rdx) (x_reg R x_rcx)) $;
+--| Register `J` is loaded from the `W` octets at `A`: opcode `8B`, or `MOVZX EAX, [RDX + RCX]`, `0F B6 /r`
+def elf_loadOp (V P R A J W N: class): wff = $
+  elf_quad V P R (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 u2)))))) A J N /\ W = u8 \/
+  (a64_at V P mz x_escape /\ a64_at V P u1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u2))))))) /\
+    (elf_octet V P R u2 A /\ (J = x_rax /\ (W = u1 /\ N = u4))) $;
+--| `X` is stored in the `W` octets at `A`: opcode `89`, or `MOV [RDX + RCX], AL`, `88 /r`
+def elf_storeOp (V P R A X W N: class) (.j: set): wff = $
+  E. j (elf_quad V P R (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u2)))))) A j N /\ (X = x_reg R j /\ W = u8)) \/
+  a64_at V P mz (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u2)))))) /\
+    (elf_octet V P R u1 A /\ (paRem (x_reg R x_rax) word_mod8 X /\ (W = u1 /\ N = Tb1 u1))) $;
+--| A load or store anywhere in memory. Next rip `Q`, registers `S`, memory `K2`; no flags
+def elf_mem (K V P R Q S K2: class) (.a .j .w .n .x: set): wff = $ E. a E. j E. w E. n E. x (Q = pAdd P n /\ (
+  elf_loadOp V P R a j w n /\ ((mem_raw_loadRel K a w x /\ x_movEffect R S j x) /\ K2 = K) \/
+  elf_storeOp V P R a x w n /\ (mem_raw_storeRel K a w x K2 /\ S = R))) $;
+--| mmap(0, rsi, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, r8, 0): Linux does not look at r8
+def elf_mmapAsk (R: class): wff = $ (x_reg R x_rdi = mz /\ x_reg R x_rdx = Tb1 u1) /\
+  (x_reg R (Tb0 (Tb1 u2)) = Tb0 (Tb1 u8) /\ x_reg R (Tb1 u4) = mz) $;
+--| What `syscall` does if the call returns: number in rax, arguments in rdi, rsi and rdx, event `E`. By `x_callEffect` rax gets
+--| the result, rcx, r11 and the flags get any words, and the other registers keep their values
+def elf_syscall (K R S K2 E: class): wff = $ x_callEffect R S (x_reg S x_rax) /\ (
+  x_reg R x_rax = mz /\ linux_amd64_readRel K (x_reg R x_rdi) (x_reg R x_rsi) (x_reg R x_rdx) (x_reg S x_rax) K2 E \/
+  x_reg R x_rax = u1 /\
+    (linux_amd64_writeRel K (x_reg R x_rdi) (x_reg R x_rsi) (x_reg R x_rdx) (x_reg S x_rax) E /\ K2 = K) \/
+  x_reg R x_rax = Tb1 u4 /\ (elf_mmapAsk R /\ (linux_amd64_mmapRel K (x_reg R x_rsi) (x_reg S x_rax) K2 /\ E = mz))) $;
+--| The steps, with a segment of `N` octets. `a64_ins` has the instructions on registers alone; what it does in the segment
+--| `elf_mem` does too. Fetches see stores
+def elf_step (N: class) (.s .t .p .r .k .e .u .v .q .r2 .k2: set): class = $ relationClass s t (
+  E. p E. r E. k E. e E. u E. v (((s = elf_state p r k /\ t = pr e u) /\ v = elf_image k N) /\ (
+    E. q E. r2 E. k2 (u = elf_state q r2 k2 /\ (
+      e = mz /\ (a64_ins v p r q r2 v /\ k2 = k \/ elf_mem k v p r q r2 k2) \/
+      x_trap v p q /\ elf_syscall k r r2 k2 e)) \/
+    x_sysPrefix v p /\ (x_reg r x_rax = x_exitNr /\ (e = linux_amd64_exitEvent (x_reg r x_rdi) /\ u = mz))))) $;
+--| A run of the ELF `X` starts at its entry with `X` at `0x400000`, nothing else mapped, and any words in the registers and flags
+def elf_start (X: class) (.s .p .r: set): class = $ {s | E. p E. r ((a64_start X p /\ x_state X p r) /\
+  s = elf_state p r (seq_write mz u400000 X (x_len X)))} $;
+def elf_traces (X: class): class = $ traces (elf_start X) (elf_step (x_len X)) $;
+--| At the start the segment is the ELF
+theorem elf_imageStart (X: class): $ x_seq X -> elf_image (seq_write mz u400000 X (x_len X)) (x_len X) = X $;
