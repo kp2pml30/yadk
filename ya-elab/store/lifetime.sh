@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 export YA_LISP_JOBS=1
-cc -std=c23 -O2 -DYA_LISP_NO_MAIN -DYA_IMAGE='"../fasl/init.fasl"' ya-lisp/c/*.c ya-elab/store/lifetime.c -o "$s/check"
+cc -std=c23 -O2 -DYA_LISP_NO_MAIN -DYA_IMAGE='"../fasl/init.fasl"' bootstrap/lisp/c/*.c ya-elab/store/lifetime.c -o "$s/check"
 "$s/check" ya-elab/core-reject.scm check --only dv_refine
 for lib in core mm0 out; do ln -s "$PWD/ya-elab/$lib" "$s/$lib"; done
 for body in '(error "generator failed")' '(car 1)' '42'; do

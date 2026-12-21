@@ -18,21 +18,21 @@ fail() {
 mkdir prof
 cat >prof/hot.scm <<'EOF'
 (define-library (prof hot)
-   (import (owl toplevel))
-   (export spin)
-   (begin
-      (define (spin n acc)
-         (if (eq? n 0) acc (spin (- n 1) (+ acc 1))))))
+	(import (owl toplevel))
+	(export spin)
+	(begin
+		(define (spin n acc)
+			(if (eq? n 0) acc (spin (- n 1) (+ acc 1))))))
 EOF
 cat >main.scm <<'EOF'
 (import (owl toplevel) (prof hot))
 
 (define (outer k)
-   (if (eq? k 0) 0 (+ 1 (spin 2000000 0) (outer (- k 1)))))
+	(if (eq? k 0) 0 (+ 1 (spin 2000000 0) (outer (- k 1)))))
 
 (define (main sys)
-   (debug-print (outer 3))
-   3)
+	(debug-print (outer 3))
+	3)
 EOF
 
 # column TABLE COLUMN NAME REPORT: the column of NAME's row in TABLE, self or total
@@ -104,8 +104,8 @@ cat >loop.scm <<'EOF'
 (import (owl toplevel) (prof hot))
 
 (define (main sys)
-   (debug-print (spin 6000000 0))
-   0)
+	(debug-print (spin 6000000 0))
+	0)
 EOF
 YA_PROF=loop.txt "$lisp" loop.scm 2>loop.err || fail "loop: $(<loop.err)"
 at_least loop.txt 90 total 3 'spin (prof hot)' main
@@ -116,8 +116,8 @@ cat >lib.scm <<'EOF'
 (import (owl toplevel) (prof hot))
 
 (define (main sys)
-   (debug-print (spin 10 0))
-   0)
+	(debug-print (spin 10 0))
+	0)
 EOF
 "$lisp" --preload lib.scm -o plain.fasl
 YA_PROF=preload.txt "$lisp" --preload lib.scm -o profiled.fasl 2>preload.err
@@ -143,12 +143,12 @@ cat >heap.scm <<'EOF'
 (define (build n acc) (if (eq? n 0) acc (build (- n 1) (cons n acc))))
 
 (define (main sys)
-   (lets ((bs (map (λ (_) (make-bytevector 1000000 7)) (build 8 '())))
-          (a (build 1000000 '()))
-          (b (build 1000000 '())))
-      (debug-print (+ (length bs) (length a) (length b))))
-   (debug-print (length (build 10 '())))
-   0)
+	(lets ((bs (map (λ (_) (make-bytevector 1000000 7)) (build 8 '())))
+				(a (build 1000000 '()))
+				(b (build 1000000 '())))
+		(debug-print (+ (length bs) (length a) (length b))))
+	(debug-print (length (build 10 '())))
+	0)
 EOF
 YA_PROF=heap.txt "$lisp" heap.scm 2>heap.err || fail "heap: $(<heap.err)"
 [[ $(<heap.err) == $'2000008\n10' ]] || fail "heap: $(<heap.err)"
@@ -164,8 +164,8 @@ cat >jobs.scm <<'EOF'
 (define (job n) (+ 1 (spin n 0)))
 
 (define (main sys)
-   (debug-print (fold + 0 (par-map job '(1000000 1000000 1000000 1000000))))
-   0)
+	(debug-print (fold + 0 (par-map job '(1000000 1000000 1000000 1000000))))
+	0)
 EOF
 YA_LISP_JOBS=2 YA_PROF=jobs.txt "$lisp" jobs.scm 2>jobs.err || fail "jobs: $(<jobs.err)"
 [[ $(<jobs.err) == 4000004 ]] || fail "jobs: $(<jobs.err)"
@@ -189,10 +189,10 @@ cat >ext.scm <<'EOF'
 (import (owl toplevel) (ya hash))
 
 (define (loop n bv)
-   (if (eq? n 0) 0 (begin (blake3 bv) (loop (- n 1) bv))))
+	(if (eq? n 0) 0 (begin (blake3 bv) (loop (- n 1) bv))))
 
 (define (main sys)
-   (loop 400 (make-bytevector 1000000 7)))
+	(loop 400 (make-bytevector 1000000 7)))
 EOF
 YA_PROF=ext.%p.txt "$lisp" ext.scm 2>ext.err || fail "ext: $(<ext.err)"
 reports=(ext.*.txt)
@@ -206,11 +206,11 @@ cat >long.scm <<'EOF'
 (import (owl toplevel) (prof hot))
 
 (define (rounds k)
-   (if (eq? k 1) (spin 6000000 0) (begin (spin 6000000 0) (rounds (- k 1)))))
+	(if (eq? k 1) (spin 6000000 0) (begin (spin 6000000 0) (rounds (- k 1)))))
 
 (define (main sys)
-   (debug-print (rounds 10))
-   0)
+	(debug-print (rounds 10))
+	0)
 EOF
 YA_PROF=long.txt "$lisp" long.scm 2>long.err &
 pid=$!
@@ -235,11 +235,11 @@ cat >longjob.scm <<'EOF'
 (import (owl toplevel) (ya par) (prof hot))
 
 (define (rounds k)
-   (if (eq? k 1) (spin 6000000 0) (begin (spin 6000000 0) (rounds (- k 1)))))
+	(if (eq? k 1) (spin 6000000 0) (begin (spin 6000000 0) (rounds (- k 1)))))
 
 (define (main sys)
-   (debug-print (car (par-map rounds '(10 1))))
-   0)
+	(debug-print (car (par-map rounds '(10 1))))
+	0)
 EOF
 YA_LISP_JOBS=2 YA_PROF=longjob.txt "$lisp" longjob.scm 2>longjob.err &
 pid=$!

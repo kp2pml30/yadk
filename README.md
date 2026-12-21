@@ -35,7 +35,7 @@ nix build .#ya-prove -o .local/prove
 
 All 3 give the same bytes but for the index, which holds names and is the same for `direct` and `ours`. The gates pin the MMB without its index and, for those 2, with it
 
-`YA_PROF=FILE` profiles any `ya-lisp` or `ya-elab` run, `ya-prove` and the gates too, into FILE (`%p` the process id, `-` stderr): CPU time per Lisp definition, self and total, collections and declared C functions; `kill -USR1 PID` writes it so far; [ya-lisp/README.md](ya-lisp/README.md#profiling) says how. For example `YA_PROF=/tmp/p.%p.txt ya-elab/corpus/check.sh --cold R1.1.1`
+`YA_PROF=FILE` profiles any `ya-lisp` or `ya-elab` run, `ya-prove` and the gates too, into FILE (`%p` the process id, `-` stderr): CPU time per Lisp definition, self and total, collections and declared C functions; `kill -USR1 PID` writes it so far; [bootstrap/lisp/README.md](bootstrap/lisp/README.md#profiling) says how. For example `YA_PROF=/tmp/p.%p.txt ya-elab/corpus/check.sh --cold R1.1.1`
 
 In the YADK checkout, both modes read the working copies of **tracked proof libraries**. Add new `.scm` files to the Git index before importing them; uncommitted edits to tracked files need no staging. Standalone `ya-prove` trees need not be Git repositories. For speed, the default reads model/data imports in place; the corpus regression gate instead snapshots the tracked data of those directories for reproducibility. An untracked model dependency is therefore not evidence the regression gate will pass
 

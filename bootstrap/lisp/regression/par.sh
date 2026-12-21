@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # par-map is map for YA_LISP_JOBS 1, 2 and 8, the lowest failing job's error wins, a nested
 # par-map runs, a job's effect fails, par-dag is sequential evaluation and refuses a cycle, an unknown
-# dependency and a key twice; with LISP, then under ASan and TSan. Run from ya-lisp/ with
+# dependency and a key twice; with LISP, then under ASan and TSan. Run from bootstrap/lisp/ with
 # the seed image
 set -euo pipefail
 

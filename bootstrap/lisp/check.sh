@@ -1,34 +1,34 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
-	exec nix develop -c bash ya-lisp/check.sh
+	exec nix develop -c bash bootstrap/lisp/check.sh
 fi
 
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
 export PATH="$package/bin:$PATH"
-bash ya-lisp/regression/reader.sh "$package/bin/ya-lisp"
-bash ya-lisp/regression/entry.sh "$package/bin/ya-lisp"
-bash ya-lisp/regression/hash.sh "$package/bin/ya-lisp"
-bash ya-lisp/regression/library-cache.sh "$package/bin/ya-lisp"
-bash ya-lisp/regression/many-arguments.sh "$package/bin/ya-lisp"
-bash ya-lisp/regression/call-moves.sh "$package/bin/ya-lisp"
-bash ya-lisp/regression/profile.sh "$package/bin/ya-lisp"
-"$package/bin/ya-lisp" ya-lisp/regression/fasl-properties.scm
-"$package/bin/ya-lisp" ya-lisp/regression/string-equality.scm
-"$package/bin/ya-lisp" ya-lisp/regression/heap.scm
+bash bootstrap/lisp/regression/reader.sh "$package/bin/ya-lisp"
+bash bootstrap/lisp/regression/entry.sh "$package/bin/ya-lisp"
+bash bootstrap/lisp/regression/hash.sh "$package/bin/ya-lisp"
+bash bootstrap/lisp/regression/library-cache.sh "$package/bin/ya-lisp"
+bash bootstrap/lisp/regression/many-arguments.sh "$package/bin/ya-lisp"
+bash bootstrap/lisp/regression/call-moves.sh "$package/bin/ya-lisp"
+bash bootstrap/lisp/regression/profile.sh "$package/bin/ya-lisp"
+"$package/bin/ya-lisp" bootstrap/lisp/regression/fasl-properties.scm
+"$package/bin/ya-lisp" bootstrap/lisp/regression/string-equality.scm
+"$package/bin/ya-lisp" bootstrap/lisp/regression/heap.scm
 
 # Owl's runner and the build write under the source root. Use a private working copy.
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
-git ls-files -z -- ya-lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
+git ls-files -z -- bootstrap/lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
 (
-	cd "$scratch/ya-lisp"
+	cd "$scratch/bootstrap/lisp"
 	make bin/vm
 	bash regression/lifecycle.sh "$package/bin/ya-lisp"
 	bash regression/par.sh "$package/bin/ya-lisp"
 	# The seed is the fixed point: it compiles the sources back to itself, wherever it runs from
-	(cd .. && ya-lisp/bin/vm ya-lisp/fasl/init.fasl --bootstrap ya-lisp/ol.scm -o ya-lisp/fasl/fixpoint.fasl)
+	(cd ../.. && bootstrap/lisp/bin/vm bootstrap/lisp/fasl/init.fasl --bootstrap bootstrap/lisp/ol.scm -o bootstrap/lisp/fasl/fixpoint.fasl)
 	cmp fasl/init.fasl fasl/fixpoint.fasl
 	mkdir map-test
 	(cd map-test

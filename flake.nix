@@ -48,12 +48,12 @@
             version = "0.1.0";
             # Our tests and text stay out, so editing them does not rebuild
             src = lib.fileset.toSource {
-              root = ./ya-lisp;
-              fileset = lib.fileset.difference ./ya-lisp (
+              root = ./bootstrap/lisp;
+              fileset = lib.fileset.difference ./bootstrap/lisp (
                 lib.fileset.unions [
-                  ./ya-lisp/check.sh
-                  ./ya-lisp/regression
-                  ./ya-lisp/README.md
+                  ./bootstrap/lisp/check.sh
+                  ./bootstrap/lisp/regression
+                  ./bootstrap/lisp/README.md
                 ]
               );
             };
@@ -78,7 +78,7 @@
               fileset =
                 lib.fileset.difference
                   (lib.fileset.unions [
-                    ./ya-lisp/c
+                    ./bootstrap/lisp/c
                     ./ya-elab/preload.scm
                     (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/core)
                     (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/mm0)
@@ -100,7 +100,7 @@
             };
             buildPhase = ''
               ${self.packages.${system}.ya-lisp}/bin/ya-lisp --preload ya-elab/preload.scm -o elab.fasl
-              $CC -std=c23 -O2 -DYA_IMAGE="\"$PWD/elab.fasl\"" -o elab ya-lisp/c/*.c
+              $CC -std=c23 -O2 -DYA_IMAGE="\"$PWD/elab.fasl\"" -o elab bootstrap/lisp/c/*.c
             '';
             installPhase = ''
               install -Dm755 elab $out/bin/ya-elab
@@ -261,9 +261,9 @@
           hooks =
             let
               pkgs = import nixpkgs { inherit system; };
-              owlSeed = "^ya-lisp/fasl/init\\.fasl$";
+              owlSeed = "^bootstrap/lisp/fasl/init\\.fasl$";
               owlUpstream = [
-                "^ya-lisp/(bin/|c/|owl/|scheme/|tests/|Makefile$|ol\\.scm$)"
+                "^bootstrap/lisp/(bin/|c/|owl/|scheme/|tests/|Makefile$|ol\\.scm$)"
               ];
             in
             {
@@ -301,7 +301,12 @@
               editorconfig-checker = {
                 enable = true;
                 types = [ "text" ];
-                excludes = [ "^LICENSE$" ] ++ owlUpstream;
+                excludes = [
+                  "^LICENSE$"
+                  # Indented with spaces; the image has its source's hash, which the keys of cached results cover
+                  "^bootstrap/lisp/ya/cache\\.scm$"
+                ]
+                ++ owlUpstream;
               };
 
               check-source-text = {

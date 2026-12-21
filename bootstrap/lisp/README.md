@@ -2,7 +2,7 @@
 
 This directory started as the [Owl Lisp](https://gitlab.com/owl-lisp/owl)
 source tree, tests and bootstrap image at `7ec11329b87c44834f6099ef2ba00a7e7f597ec4`.
-The [MIT notice](../licenses/owl.txt) applies to the upstream code. It is our
+The [MIT notice](../../licenses/owl.txt) applies to the upstream code. It is our
 language now: threads, mailboxes, the IO multiplexer, the REPL, the Lisp-to-C
 backend, VM extensions, `include` and the libraries an elaborator does not need
 are deleted, `#` is the only line comment, and the reader has raw strings.
@@ -25,7 +25,7 @@ repository root: the seed `fasl/init.fasl` compiles `ol.scm` with
 `--bootstrap`, which loads every library from the source next to it, and the
 result is embedded. `bin/fixpoint.sh fasl/init.fasl fasl/ol.fasl` recompiles until an
 image compiles itself byte for byte; the committed seed is that fixed point.
-`make` does the same locally. Run `ya-lisp/check.sh` from the repository root
+`make` does the same locally. Run `bootstrap/lisp/check.sh` from the repository root
 for the reader, entry, fixed point, upstream and project tool tests.
 `tests/run` runs `tests/*.scm` as toplevel code with `print` bound to
 `debug-print` and the random number library `tests/lib/random.scm`.

@@ -1,6 +1,6 @@
 /* A failing unit releases its stores before the VM is destroyed. */
 #include <stdio.h>
-#include "../../ya-lisp/c/vm.h"
+#include "../../bootstrap/lisp/c/vm.h"
 
 int main(int argc, char **argv) {
 	size_t len;

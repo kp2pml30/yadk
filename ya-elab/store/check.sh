@@ -9,7 +9,7 @@ if [[ -z ${IN_NIX_SHELL:-} ]]; then
 	exec nix develop -c bash ya-elab/store/check.sh
 fi
 
-bash ya-lisp/check.sh
+bash bootstrap/lisp/check.sh
 bash ya-elab/store/lifetime.sh
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
 lisp=$package/bin/ya-lisp

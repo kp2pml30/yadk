@@ -4,8 +4,8 @@
 #section{ya-lisp}::
 
 The Lisp of YADK: a small language of our own, started from Owl Lisp at upstream commit
-#code{7ec11329b87c44834f6099ef2ba00a7e7f597ec4} and vendored in #code{ya-lisp/}; upstream is not tracked. The
-language is what this document lists. Paths below are relative to #code{ya-lisp/}
+#code{7ec11329b87c44834f6099ef2ba00a7e7f597ec4} and vendored in #code{bootstrap/lisp/}; upstream is not tracked. The
+language is what this document lists. Paths below are relative to #code{bootstrap/lisp/}
 
 #section{Principles}
 	#list(style: "-")

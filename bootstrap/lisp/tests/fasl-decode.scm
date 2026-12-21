@@ -44,7 +44,7 @@
                                  (copies 2047 cell (list (list->bytevector '(0))))))
                (copies 2048 1 #n)))
 
-# Bootstrap regression, run from ya-lisp/:
+# Bootstrap regression, run from bootstrap/lisp/:
 # mkdir -p tmp/dec-tests && cp -R owl scheme ya tmp/dec-tests/
 # awk '/^#\| BOOTSTRAP/{p=1;next} /^\|#/{p=0} p' tests/fasl-decode.scm >tmp/dec-tests/robust.scm
 # bin/vm fasl/ol.fasl --bootstrap tmp/dec-tests/robust.scm

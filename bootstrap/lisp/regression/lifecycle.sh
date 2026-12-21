@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # VMs in 1 process: 2 one after another, then 2 at once on 2 threads, under ASan and under TSan,
-# each writing what a run of its program by LISP writes. Run from ya-lisp/ with the seed image
+# each writing what a run of its program by LISP writes. Run from bootstrap/lisp/ with the seed image
 set -euo pipefail
 
 lisp=$(realpath "$1")
