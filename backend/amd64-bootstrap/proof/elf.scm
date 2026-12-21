@@ -1,5 +1,5 @@
-# A step of the ELF machine at an instruction whose second octet is not that of `syscall`: a step of `cpu_ins`, silent,
-# that leaves the code as it is
+# A step of the ELF machine at an instruction whose second octet is not that of `syscall`, or is not there: a step of
+# `cpu_ins`, silent, that leaves the code as it is
 (define-library (backend amd64-bootstrap proof elf)
 	(import (owl toplevel)
 		(core file)
@@ -41,11 +41,13 @@
 		(define (split p l r) `(Lmpd ,p (eord (exp ,l) (exp ,r))))
 		(define set2 '(xSetP xSetS xSetS))
 		(define set3 `(xSetP xSetS ,set2))
-		# x_syscall = x_codeAt va pa u1 by SYS contradicts the octet of G, in a context of depth D
-		(define (bad d sys)
-			`(Lsyl (absurd ne) (mEqTrd ,sys (mEqTrd (Lsyl congr_x_codeAt (iand ,(at d 5) (iand (Lsyl Teqcom ,(fst (at d 4))) (La1i (! mEqId u1))))) ,(snd (up d))))))
-		(theorem F pub abp_elfIns ((N B class) (p r k u set) (bound q r2 k2 set) (ne #"~ x_syscall = B"))
-			#"a64_at (elf_image k N) p u1 B -> pr (elf_state p r k) u e. elf_step N -> E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (cpu_ins (elf_image k N) p r k q r2 k2 /\ elf_image k2 N = elf_image k N))"
+		# x_fetchAt va pa u1 by FETCH and x_syscall = x_codeAt va pa u1 by SYS contradict G, in a context of depth D
+		(define (bad d fetch sys)
+			(let ((eqs `(iand ,(at d 5) (iand (Lsyl Teqcom ,(fst (at d 4))) (La1i (! mEqId u1))))))
+				`(sylc absurd ,(up d) (iand (mpbid (Lsyl congr_x_fetchAt ,eqs) ,fetch)
+					(Lsyl Teqcom (mEqTrd ,sys (Lsyl congr_x_codeAt ,eqs)))))))
+		(theorem F pub abp_elfIns ((N class) (p r k u set) (bound q r2 k2 set))
+			#"~ a64_at (elf_image k N) p u1 x_syscall -> pr (elf_state p r k) u e. elf_step N -> E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (cpu_ins (elf_image k N) p r k q r2 k2 /\ elf_image k2 N = elf_image k N))"
 			(let* ((e1 `(sylc Teqtr3 ,(fst (at 3 2)) ,(fst (fst (at 3 3)))))
 					(i1 `(xInjD xSetS ,set2 xSetS ,set2 ,e1))
 					(i2 `(xInjD xSetS xSetS xSetS xSetS ,(snd i1)))
@@ -63,11 +65,14 @@
 								(mEqTrd ,(snd (snd (at 7 6))) ,(at 7 5)))))
 					(trap
 						(split (fst (at 7 7))
-							(bad 8 (fst (fst (snd (at 8 8)))))
-							(bad 8 (snd (snd (fst (at 8 8)))))))
+							(bad 8 (snd (fst (fst (fst (fst (at 8 8)))))) (fst (fst (snd (at 8 8)))))
+							(bad 8 (snd (fst (fst (at 8 8)))) (snd (snd (fst (at 8 8)))))))
 					(d1 `(!! eximd q (!! eximd r2 (!! eximd k2 (exp ,(split (fst (snd (at 6 6))) hit trap))))))
-					(d2 `(exp ,(bad 6 (snd (snd (fst (at 6 6))))))))
+					(d2 `(exp ,(bad 6 (snd (fst (fst (at 6 6)))) (snd (snd (fst (at 6 6))))))))
 				`(exp
 					,(uses `(Lsyl (!! xRelE s t (xSetP xSetS ,set2) xSetS) ,(at 1 1)) '(s t)
 						(uses-ante '(pa ra ka ea ua va)
-							(note `(iand ,(fst i1) ,i2) (note img `(eord ,d1 ,d2))))))))))
+							(note `(iand ,(fst i1) ,i2) (note img `(eord ,d1 ,d2))))))))
+		(theorem F pub abp_notSys ((V P B class) (ne #"~ x_syscall = B")) #"a64_at V P u1 B -> ~ a64_at V P u1 x_syscall"
+			'(mtd (La1i ne) (exp (sylc Teqtr3 (Lsyl anr anr) (Lsyl anr anl)))))
+		(theorem F pub abp_noFetch ((V P class)) #"~ x_fetchAt V P u1 -> ~ a64_at V P u1 x_syscall" '(ax_mp anl con3))))

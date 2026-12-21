@@ -13,7 +13,7 @@
 		# the step of `abp_elfIns` at the second octet O is the one of the lemma STEP
 		(define (lift step o)
 			`(exp
-				(Lmpd (sylc (abp_elfIns ,(bkM-ne 5 o)) (Lsyl anr (Lsyl anl anl)) anr)
+				(Lmpd (sylc abp_elfIns (Lsyl (abp_notSys ,(bkM-ne 5 o)) (Lsyl anr (Lsyl anl anl))) anr)
 					(!! eximd q (!! eximd r2 (!! eximd k2
 						(exp
 							(iand (Lsyl anl anr)
