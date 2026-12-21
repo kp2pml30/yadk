@@ -11,6 +11,7 @@ root=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
 lib=$(realpath --relative-to="$root" -e -- "$1") program=$2 function=$3
 out=$(realpath -m -- "$4") k=${5:-12} yair=${6:+$(realpath -m -- "$6")}
 [[ $lib == *.scm && $lib != ../* ]] || { echo "sxcc: $1 is not a .scm of $root" >&2; exit 2; }
+[[ -z ${YA_ELAB:-} ]] || YA_ELAB=$(realpath -e -- "$YA_ELAB")
 cd "$root"
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
 s=$(mktemp -d)
