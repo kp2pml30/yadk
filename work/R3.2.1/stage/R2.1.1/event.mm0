@@ -1,6 +1,0 @@
-import "../../../R2.3.2-hello/stage/R2.4.1/sys/event.mm0";
-import "../../../../model/linux/host/host.mm0";
-import "../../../../logic/bytes/sets.mm0";
-import "../../../../logic/bytes/slice.mm0";
-
-theorem x_responseEvent (B N Z D:class) {e:set}: $ sys_response B N Z D -> E. e sys_writeEvent c1 B Z D e $;

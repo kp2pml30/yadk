@@ -15,7 +15,7 @@
 		(define (ctx k) (if (= k 0) 'anr (Ll (append (list 'anr) (rep 'anl k)))))
 		(define (base k) (Ll (rep 'anl k)))
 		(define (app thm . ps) (fold (λ (acc p) `(Lmpd ,p ,acc)) `(La1i ,thm) ps))
-		# from R2.5.1/quote/reach.scm
+		# from example/hello/quote/reach.scm
 		(def F local sxbw_shiftP ((z w set) (R class) (dummy m n v set)) class
 			#"{n | A. v A. m (foldVal w R n v -> zSucc n m -> foldVal z R m v)}")
 		(theorem F sxbw_shiftAt ((bound z w set) (R class) (n set) (bound v m set))

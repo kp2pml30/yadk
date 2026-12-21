@@ -4,12 +4,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (logic bytes seq) F) logic/bytes/seq:)
-		(prefix (only (R1.1.1 model) F) R1.1.1/model:))
+		(prefix (only (example sum model) F) example/sum/model:))
 	(export F)
 	(begin
 		(define F (unit "R2.4.1/sysmem/request"))
 		(import-unit F logic/bytes/seq:F)
-		(import-unit F R1.1.1/model:F)
+		(import-unit F example/sum/model:F)
 		(def F sys_at ((g h v set) (dummy u set)) wff #"yByte g h v /\ A. u (yByte g h u -> u =s v)")
 		(def F sys_mem ((s h m set) (dummy g t set)) wff #"E. g E. t (zOp g t s /\ sys_at g h m)")
 		(def F sys_read ((m a i b set) (dummy q set)) wff

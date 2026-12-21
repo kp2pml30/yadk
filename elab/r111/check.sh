@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Default: ya-prove. With --test, the E8.8 gate on R1.1.1's committed ya-lisp sources (work/R1.1.1, its source since its switch;
+# Default: ya-prove. With --test, the E8.8 gate on the committed ya-lisp sources of example/sum (its source since its switch;
 # the corpus gate pins its MMB and checked its statements against mm0-rs's once, at the switch):
 # ya-elab proves every declaration from the axioms up, on the committed libraries of logic/; mm0-c
-# judges the output against R1.1.1's own model.mm0, joined by elab/mm0-join.scm.
+# judges the output against its own model.mm0, joined by elab/mm0-join.scm.
 # - ya-elab proves every declaration (r111-model.scm --out) on the result cache (none with --cold), and on the reference store with no cache, the same output byte for byte; its
 #   count is that of expect.txt. The output is MMB, with YA_MMB=ours or mm0-rs MMU (proof-gate.sh)
 # - altered cache entries, of MMB objects and of MMU, are rebuilt
 # - the verdict .mm0 (model.mm0 joined) as pinned in verdict.sha256; its primitives those of
-#   hello/primitives.allow; R1.1.1's audit.py passes on it
+#   hello/primitives.allow; its audit.py passes on it
 # - mm0-c (exit 0) accepts the MMB against the joined model.mm0, and the converter (exit 0) the MMU
 #   when the output is one
 # - the MMB ya-elab writes itself is the one made of its MMU (out/direct-mmb.sh), which is the judged
@@ -15,7 +15,7 @@
 # - negative controls: a source proof broken by hand; a frozen MMU proof (core mm1's frozen-proof)
 #   broken by hand, passed on to MMU by ya-elab and rejected by the converter, and rejected by
 #   ya-elab's own MMB writer;
-#   R1.1.1's false Boolean law (audit.py) against our MMB
+#   the false Boolean law (audit.py) against our MMB
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source elab/proof-gate.sh
@@ -23,7 +23,7 @@ proof_options "$@"
 ((${#rest[@]} == 0)) || { echo 'usage: r111/check.sh [--test] [--cold]' >&2; exit 2; }
 if [[ -z $test_mode ]]; then
 	prove=$(proof_command)
-	exec "$prove" elab/r111-model.scm work/R1.1.1/model.mm0 --allow elab/hello/primitives.allow "${cold[@]}"
+	exec "$prove" elab/r111-model.scm example/sum/model.mm0 --allow elab/hello/primitives.allow "${cold[@]}"
 fi
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
 	exec nix develop -c bash elab/r111/check.sh "$@"
@@ -38,14 +38,14 @@ c=$(readlink -e tools/bin/mm0-c)
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 r=elab/r111
-w=work/R1.1.1
+w=example/sum
 # --cold: no result cache
 CACHE=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
 ((${#cold[@]} == 0)) || CACHE=
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 start=$SECONDS
-# r111-model.scm reads ../work/R1.1.1/model.mm0
+# r111-model.scm reads ../example/sum/model.mm0
 link_sources "$PWD" "$s"
 
 fail() {
@@ -60,13 +60,13 @@ timed() {
 	"$time" -a -o "$s/times" -f "$label: %e s, %M KiB" "$@"
 }
 
-# tree OUT: r111-model.scm in OUT, next to ya-elab's libraries and the committed ones R1.1.1's model
+# tree OUT: r111-model.scm in OUT, next to ya-elab's libraries and the committed ones example/sum/model
 # reaches; negative controls edit private copies
 tree() {
 	mkdir -p "$1"
 	ln -s "$PWD/elab/core" "$PWD/elab/mm0" "$PWD/elab/out" "$1/"
 	cp elab/r111-model.scm "$1/"
-	bash elab/libraries.sh . "$1" --root R1.1.1/model >"$1/dirs" || fail "the committed libraries R1.1.1/model reaches"
+	bash elab/libraries.sh . "$1" --root example/sum/model >"$1/dirs" || fail "the committed libraries example/sum/model reaches"
 }
 
 # elaborate DIR NAME [ARG ...]: DIR's proof file with --out DIR/NAME.$out_format, its output in
@@ -80,7 +80,7 @@ elaborate() {
 	return $code
 }
 
-entry() { awk '$1 == "cache-unit" && $2 == "R1.1.1/model" { print $3 }' "$1"; }
+entry() { awk '$1 == "cache-unit" && $2 == "example/sum/model" { print $3 }' "$1"; }
 
 bash "$r/unit-cache.sh" "$lisp" "$s/unit-cache"
 bash "$r/unit-mmb.sh" "$lisp" "$s/unit-mmb"
@@ -106,7 +106,7 @@ summary=$(grep "theorems elaborated" "$s/cold/ref.out" | sed "s|^$s/cold/||")
 cmp "$s/main/main.$out_format" "$s/cold/ref.$out_format" || fail "the ${out_format^^} on the reference store with no cache differs from the C store's${CACHE:+ on the cache}"
 echo "reference store, no cache: the same ${out_format^^}, $(stat -c %s "$s/cold/ref.$out_format") bytes"
 
-# The verdict .mm0: pinned, its primitives allowed, R1.1.1's own audit
+# The verdict .mm0: pinned, its primitives allowed, its own audit
 "$lisp" elab/mm0-join.scm "$PWD/$w/model.mm0" "$s/model.flat.mm0" || fail "verdict: the .mm0 join failed"
 (cd "$s" && sha256sum --quiet -c "$OLDPWD/$r/verdict.sha256") || fail "verdict: model.flat.mm0 differs from $r/verdict.sha256"
 "$lisp" elab/hello-audit.scm "$s/model.flat.mm0" >"$s/model.prims" || fail "audit:" "$(tail -3 "$s/model.prims")"
@@ -141,8 +141,8 @@ lap
 # Negative controls. A source proof broken by hand: sumSafe's hypothesis replaced
 bad=$s/bad-source
 tree "$bad"
-sed -i "s/'(sumSafe word_sumLaws hne))/'(sumSafe word_sumLaws word_sumLaws))/" "$bad/R1.1.1/model.scm"
-! cmp -s "$bad/R1.1.1/model.scm" $w/model.scm || fail "bad-source: the proof was not changed"
+sed -i "s/'(sumSafe word_sumLaws hne))/'(sumSafe word_sumLaws word_sumLaws))/" "$bad/example/sum/model.scm"
+! cmp -s "$bad/example/sum/model.scm" $w/model.scm || fail "bad-source: the proof was not changed"
 code=0
 elaborate "$bad" bad || code=$?
 [[ $code == 1 && ! -e $bad/bad.$out_format ]] && grep -q 'error\[[a-z]*\] in word_sumSafe' "$bad/bad.out" ||
@@ -153,8 +153,8 @@ lap source "$bad/bad.out"
 # a frozen proof on to MMU as it is; the converter rejects it even though the unit is cached
 bad=$s/bad-frozen-proof
 tree "$bad"
-sed -i "s/'(sumSafe word_sumLaws hne))/(frozen-proof '() '(sumNonvac ((word_V) asum aret) (word_sumLaws ()) hne)))/" "$bad/R1.1.1/model.scm"
-grep -q "(frozen-proof '() '(sumNonvac" "$bad/R1.1.1/model.scm" || fail "bad-frozen-proof: the proof was not changed"
+sed -i "s/'(sumSafe word_sumLaws hne))/(frozen-proof '() '(sumNonvac ((word_V) asum aret) (word_sumLaws ()) hne)))/" "$bad/example/sum/model.scm"
+grep -q "(frozen-proof '() '(sumNonvac" "$bad/example/sum/model.scm" || fail "bad-frozen-proof: the proof was not changed"
 code=0
 out_format=mmu elaborate "$bad" bad || code=$?
 ((code == 0)) || fail "bad-frozen-proof: ya-elab takes a frozen proof as it is, exit $code" "$(tail -3 "$bad/bad.out")"
@@ -174,11 +174,11 @@ out_format=mmb elaborate "$bad" direct || code=$?
 	fail "bad-frozen-proof: ya-elab --out direct.mmb: exit $code" "$(tail -3 "$bad/direct.out")"
 echo "negative frozen proof: ya-elab writes no MMB of it"
 lap "frozen proof" "$bad/bad.out"
-# a statement changed: R1.1.1's false Boolean law (audit.py) against our MMB
+# a statement changed: the false Boolean law (audit.py) against our MMB
 code=0
 "$c" "$s/main/main.mmb" <"$s/build/false-bool.mm0" >"$s/false-bool.log" 2>&1 || code=$?
 ((code == 255)) || fail "false Boolean law: mm0-c exit $code, not 255"
-echo "negative statement: R1.1.1's false Boolean law against our MMB: mm0-c exit 255"
+echo "negative statement: the false Boolean law against our MMB: mm0-c exit 255"
 lap "negative statement"
 
 # The result cache, on a copy holding a run's entries: an entry not matching its sum is made again,
@@ -192,7 +192,7 @@ if [[ -n $CACHE ]]; then
 			good=$mmu
 		fi
 		key=$(entry "$good.out")
-		[[ -f $CACHE/$key ]] || fail 'cache: no entry of R1.1.1/model'
+		[[ -f $CACHE/$key ]] || fail 'cache: no entry of example/sum/model'
 		bad=$s/cache-$format-$kind
 		mkdir -p "$bad/cache"
 		while read -r k; do

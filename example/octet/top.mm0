@@ -1,0 +1,27 @@
+import "../../e2e/forward/witness.mm0";
+import "run.mm0";
+import "codes.mm0";
+--| An invocation of `ex_mod` with argument 1: budget 9, tables of 32 cells
+def ex_data: class = $ r34_data ex_mod ws_xArgs fgxm_nine (Tb1 u2) $;
+--| The emitted ELF
+def ex_image: class = $ p4c_image (r34_blocks ex_mod) ex_data $;
+--| The invocation satisfies every premise of `r34_refines`
+theorem ex_premises: $ (ws_valid ex_mod /\ fg_room ex_mod fgxm_nine (r34_depth ex_mod)) /\
+  (fg_stk (ws_params (fe_fn ex_mod mz)) ws_xArgs /\
+    (paLT (Tb1 u2) u20 /\ paLT (x_addr (p4_extent (p4c_total (r34_blocks ex_mod)) ex_data)) u80000000)) $;
+--| The backend accepts it, and its image is an ELF with a start state
+theorem ex_accept: $ p4c_compile (r34_blocks ex_mod) ex_data = bk_okv ex_image /\ (a64_elf ex_image /\ a64_start ex_image x_entry) $;
+--| The WASM run does not trap
+theorem ex_noTrap: $ ~ fe_wTrap ex_mod fgxm_nine ws_xArgs $;
+--| Every exiting run of the emitted ELF emits no event and exits 0
+theorem ex_returns (p r tr bit: set): $ a64_start ex_image p -> x_state ex_image p r -> p4c_run ex_image p r tr bit ->
+  zEmpty tr /\ bit = mz $;
+theorem ex_input: $ r34b_input ex_mod ws_xArgs fgxm_nine (Tb1 u2) $;
+theorem ex_cap: $ r34b_cap ex_mod fgxm_nine (Tb1 u2) $;
+--| Every run of its image from a loaded start is silent and, unless it faults at startup, makes the Linux `exit` call
+--| with status 0
+theorem ex_must (p r bit: set): $ a64_start ex_image p -> x_state ex_image p r -> bit = mz ->
+  r34b_must ex_image p r bit $;
+--| Some silent run of its image exits 0
+theorem ex_exits (p r bit: set): $ a64_start ex_image p -> x_state ex_image p r -> bit = mz ->
+  p4t_nativeExit ex_image p r bit $;

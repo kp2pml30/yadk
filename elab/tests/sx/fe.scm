@@ -40,7 +40,7 @@
 # memory of 2^66 octets: the memory size is no 64-bit literal
 (define m-huge `(Module ,(seq f-b) ,(n 1125899906842624) SNil))
 
-# the octet example `ex_mod` of work/R3.1.3/ex (branch byte-example)
+# the octet example `ex_mod` of example/octet (branch byte-example)
 (define ex-body
 	(code `(C32 ,(n 0)) `(C32 ,(n 683)) `(Store ,(n 0) ,(n 0)) `(C32 ,(n 0)) `(Load ,(n 0) ,(n 0)) `(C32 ,(n 171)) 'S32
 		`(Load ,(n 0) ,(n 65535)) `(Load ,(n 0) ,(n 1)) `(C32 ,(n 1)) 'S32 `(Load ,(n 0) ,(n 65535))))

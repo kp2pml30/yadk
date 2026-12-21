@@ -1,5 +1,5 @@
 # The P7 example: a module with a data segment whose run checks the octets it stores and keeps
-(define-library (R3.1.3 ex defs)
+(define-library (example octet defs)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
@@ -9,7 +9,7 @@
 		(prefix (only (frontend wasm module xmem2) F) frontend/wasm/module/xmem2:))
 	(export F ex-set)
 	(begin
-		(define F (unit "R3.1.3/ex/defs"))
+		(define F (unit "example/octet/defs"))
 		(import-unit F frontend/wasm/module/xmem2:F)
 		(import-unit F backend/amd64/step/unfold:F)
 		(def F ex_ab () class #"Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 mz)))))))")

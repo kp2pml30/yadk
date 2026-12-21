@@ -95,13 +95,13 @@ class StagingTest(unittest.TestCase):
 		).strip()
 		(self.base / '.git').write_text(f'gitdir: {gitdir}\n')
 		self.proof = self.source / 'r111-model.scm'
-		self.proof.write_text('(import (prefix (R1.1.1 model) model:))\n')
-		(self.work / 'R1.1.1').mkdir()
-		(self.work / 'R1.1.1/model.scm').write_text(
-			'(define-library (R1.1.1 model) (import (R1.1.1 local)) (export))\n'
+		self.proof.write_text('(import (prefix (example sum model) model:))\n')
+		(self.base / 'example/sum').mkdir(parents=True)
+		(self.base / 'example/sum/model.scm').write_text(
+			'(define-library (example sum model) (import (example sum local)) (export))\n'
 		)
-		(self.work / 'R1.1.1/local.scm').write_text(
-			'(define-library (R1.1.1 local) (export))\n'
+		(self.base / 'example/sum/local.scm').write_text(
+			'(define-library (example sum local) (export))\n'
 		)
 		with self.assertRaisesRegex(ValueError, 'local.scm.*not tracked'):
 			self.stage()
@@ -114,11 +114,20 @@ class StagingTest(unittest.TestCase):
 			'(read-file-string fs (cadr args))) 0))\n'
 		)
 		cache = self.tmp / 'cache'
-		subprocess.run(['ya-elab', seed, cache, self.work / 'R1.1.1/model.scm'], check=True)
+		subprocess.run(
+			['ya-elab', seed, cache, self.base / 'example/sum/model.scm'], check=True
+		)
 		with self.assertRaisesRegex(ValueError, 'local.scm.*not tracked'):
 			prove_tree.resolve(self.proof, self.model, self.tmp, ELAB, str(cache))
 		check = subprocess.run(
-			['bash', ELAB / 'libraries.sh', self.base, self.tmp, '--root', 'R1.1.1/model'],
+			[
+				'bash',
+				ELAB / 'libraries.sh',
+				self.base,
+				self.tmp,
+				'--root',
+				'example/sum/model',
+			],
 			capture_output=True,
 			text=True,
 			check=False,

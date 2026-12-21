@@ -20,7 +20,7 @@ names() {
 		awk '{print $NF}' | sort -u
 }
 declare -A seen
-todo=($(find model frontend backend e2e work/R3.1.3/ex -name '*.mm0'))
+todo=($(find model frontend backend e2e example/octet -name '*.mm0'))
 old=()
 while ((${#todo[@]})); do
 	f=$(realpath -m "${todo[0]}")

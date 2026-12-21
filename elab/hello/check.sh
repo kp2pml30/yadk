@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Default: ya-prove. With --test, the E8.7 gate: the hello compiler's theorems (M-hello.1's images)
-# made by a ya-lisp generator (work/M-hello.1/compose/images.scm) and elaborated by ya-elab on
-# work/'s committed libraries from the axioms up; mm0-c judges the output against M-hello.1's own
+# Default: ya-prove. With --test, the E8.7 gate: the hello compiler's theorems (example/hello/images)
+# made by a ya-lisp generator (images.scm) and elaborated by ya-elab on
+# the committed libraries from the axioms up; mm0-c judges the output against its own
 # images.mm0, joined by elab/mm0-join.scm.
 # - the libraries: ya-elab's and the committed ones images reaches, in 1 tree
 # - mm0-rs's MMU export fails with an error, not a panic or a hang, on hello/repro
@@ -14,8 +14,8 @@
 #   YA_MMB=ours or mm0-rs converted (exit 0) from its MMU (proof-gate.sh)
 # - the MMU, which the ELFs and the mutations below need: made besides when the MMB is written
 #   directly, and then mm0-rs's stripped MMB of it is the pinned one
-# - the ELFs read back from the joined .mm0 and from our MMU equal work/M-hello.0/out; they run
-# - negative controls: 3 mutated generators, M-hello.1's altered payloads, stale endpoint and
+# - the ELFs read back from the joined .mm0 and from our MMU equal example/hello/fixture/out; they run
+# - negative controls: 3 mutated generators, altered payloads, stale endpoint and
 #   statement controls, the byte gate's stale and other-AST cases
 # - sizes and times
 set -euo pipefail
@@ -25,7 +25,7 @@ proof_options "$@"
 ((${#rest[@]} == 0)) || { echo 'usage: hello/check.sh [--test] [--cold]' >&2; exit 2; }
 if [[ -z $test_mode ]]; then
 	prove=$(proof_command)
-	exec "$prove" work/M-hello.1/compose/images.scm work/M-hello.1/compose/images.mm0 --allow elab/hello/primitives.allow "${cold[@]}"
+	exec "$prove" example/hello/images.scm example/hello/images.mm0 --allow elab/hello/primitives.allow "${cold[@]}"
 fi
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
 	exec nix develop -c bash elab/hello/check.sh "$@"
@@ -39,7 +39,7 @@ rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 c=$(readlink -e tools/bin/mm0-c)
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
-out0=work/M-hello.0/out
+out0=example/hello/fixture/out
 # --cold: no result cache
 CACHE=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
 ((${#cold[@]} == 0)) || CACHE=
@@ -86,7 +86,7 @@ copy_sources "$s/tree"
 ln -s "$PWD/elab/core" "$PWD/elab/mm0" "$PWD/elab/out" "$s/main/"
 link_sources "$s/tree" "$s"
 cp elab/hello-images.scm "$s/main/"
-bash elab/libraries.sh "$s/tree" "$s/main" --root "M-hello.1 compose images" >"$s/dirs" ||
+bash elab/libraries.sh "$s/tree" "$s/main" --root "example hello images" >"$s/dirs" ||
 	fail "the committed libraries images reaches"
 mapfile -t dirs <"$s/dirs"
 echo "libraries: $(cd "$s/main" && find "${dirs[@]}" -name '*.scm' | wc -l) committed files of ${dirs[*]}"
@@ -116,11 +116,11 @@ fi
 summary=$(grep "theorems elaborated" "$s/images.out" |
 	perl -pe 's/: (\d+) theorems elaborated and replay-checked, (\d+) errors, (\d+) theorems from the cache/": " . ($1 + $3) . " theorems elaborated and replay-checked, $2 errors"/e')
 
-# The verdict .mm0: M-hello.1's images.mm0 joined, its primitives the allowed ones
+# The verdict .mm0: images.mm0 joined, its primitives the allowed ones
 # joined from its directory, each file named by its path from there
-"$lisp" elab/mm0-join.scm "$s/tree/work/M-hello.1/compose/images.mm0" "$s/joined.mm0" || fail "verdict: the .mm0 join failed"
+"$lisp" elab/mm0-join.scm "$s/tree/example/hello/images.mm0" "$s/joined.mm0" || fail "verdict: the .mm0 join failed"
 # pinned: the .mm0 files of the verdict as committed and the joined result (hello/verdict.sha256)
-cp "$s/tree/work"/M-hello.1/compose/{images,helloVals,twoVals}.mm0 "$s/"
+cp "$s/tree/example/hello"/{images,helloVals,twoVals}.mm0 "$s/"
 (cd "$s" && sha256sum --quiet -c "$OLDPWD/elab/hello/verdict.sha256") || fail "verdict: the .mm0 files differ from elab/hello/verdict.sha256"
 echo "verdict: images.mm0, helloVals.mm0, twoVals.mm0 and the joined .mm0 as pinned"
 "$lisp" elab/hello-audit.scm "$s/joined.mm0" >"$s/joined.prims" || fail "audit:" "$(tail -3 "$s/joined.prims")"
@@ -195,7 +195,7 @@ for m in octet table swap; do
 	lap "negative proof" "$s/neg-$m.out"
 done
 
-# M-hello.1's controls on the joined .mm0, judged by mm0-c with our accepted MMB (alter.py, controls.json)
+# The controls on the joined .mm0, judged by mm0-c with our accepted MMB (alter.py, controls.json)
 mkdir "$s/negative"
 alter 'def cp_helloElf:' "(bytes_one $(num 10))" "(bytes_one $(num 11))" "$s/joined.mm0" "$s/negative/payload-hello.mm0" last
 alter 'def cp_twoElf:' "(bytes_one $(num 32))" "(bytes_one $(num 33))" "$s/joined.mm0" "$s/negative/payload-two.mm0" last

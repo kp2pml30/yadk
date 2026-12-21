@@ -1,5 +1,5 @@
 import "../../../logic/bytes/seq.mm0";
-import "../../R1.1.1/model.mm0";
+import "../../../example/sum/model.mm0";
 
 def sys_at (g h v .u: set): wff = $ yByte g h v /\ A. u (yByte g h u -> u =s v) $;
 def sys_mem (s h m .g .t: set): wff = $ E. g E. t (zOp g t s /\ sys_at g h m) $;
