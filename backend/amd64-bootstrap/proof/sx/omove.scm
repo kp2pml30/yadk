@@ -270,4 +270,7 @@
 							(!! opsUse w ,e2 (!! put y (exp (iand ,mem ,psh))))))))
 					)
 				(exps 5 `(!! ialda k (casesd ,cz ,cn)))))
+		(theorem F local abs_omPuC ((W R V M N class) (bound j k y d v w set))
+			(s "pNat R -> pNat N -> ws_isSet V -> abp_kPush W R V -> abs_omPu W (pAdd R " n6 ") M N -> abs_omPu W R (sxd_cons V M) (ms N)")
+			(exps 5 `(iand ,(mp* (quote (!! abs_omPuCa j k y)) (h 2 5) (h 5 5)) ,(mp* (quote (!! abs_omPuCb j k y d v w)) (h 1 5) (h 2 5) (h 3 5) (h 4 5) (h 5 5)))))
 ))
