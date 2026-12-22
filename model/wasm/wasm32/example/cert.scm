@@ -49,7 +49,8 @@
 			'(bitrd seq_ofCong (Lsyl seq_lenCong ws_lenEq)))
 		(theorem F w32ex_stackEq ((A B class)) #"A = B -> (w32_stack A <-> w32_stack B)"
 			(with-dummies (t) '(aneqd (bitrd seq_ofCong (Lsyl seq_lenCong ws_lenEq))
-				(Lsyl xBits (iand (La1i (! mEqId u20)) ws_lenEq)))))		(theorem F w32ex_stackSet ((A class)) #"w32_stack A -> xSet A" (with-dummies (t) '(Lsyl ws_seqSet anl)))
+				(Lsyl xBits (iand (La1i (! mEqId u20)) ws_lenEq)))))
+		(theorem F w32ex_stackSet ((A class)) #"w32_stack A -> xSet A" (with-dummies (t) '(Lsyl ws_seqSet anl)))
 		(theorem F w32ex_branchEq ((M L R W H B C A Z B2 C2 A2 Z2 class) (bound i set))
 			#"B = B2 /\ C = C2 /\ A = A2 /\ Z = Z2 -> ((C = mz /\ w32_sub A Z) \/ w32_frameOk W H B C A Z \/ E. i (w32_hasAt C mz i /\ w32_suffixOk M L R W H B i (seq_drop C u1) A Z) <-> (C2 = mz /\ w32_sub A2 Z2) \/ w32_frameOk W H B2 C2 A2 Z2 \/ E. i (w32_hasAt C2 mz i /\ w32_suffixOk M L R W H B2 i (seq_drop C2 u1) A2 Z2))"
 			(proof (by congr)))
@@ -94,11 +95,13 @@
 					(lift '(w32ex_effectSuffix n u k eff pop p)))))
 
 		(define (w32ex-rows seq lookups checks)
+			(if (not (= (length lookups) (length checks))) (error "mismatched certificate rows: " (length lookups)))
 			`(Lmpd (Lsyl anl (seq_bound ,seq))
 				,(fold (lambda (rest item)
 					(let ((i (car item)) (at (cadr item)) (ok (caddr item)))
 						`(w32ex_caseStep ,(w32ex-nat i) (w32ex_rowAt ,seq ,at ,ok) ,rest)))
-					'(La1i (absurd bytes_noZeroIndex)) (map (lambda (i at ok) (list i at ok)) (iota 0 1 (length checks)) lookups checks))))
+					'(La1i (absurd bytes_noZeroIndex))
+					(zip (lambda (i row) (cons i row)) (iota 0 1 (length checks)) (zip (lambda (at ok) (list at ok)) lookups checks)))))
 		(theorem F pub w32ex_rowAt ((M L R W N V K X class) (i j set))
 			#"seq_of W N V -> w32_hasAt W K X -> w32_rowOk M L R W K X -> bytes_at W i j -> i = K -> w32_rowOk M L R W i j"
 			(let ((xs (lambda (i) (w32ex-at 4 i))))
