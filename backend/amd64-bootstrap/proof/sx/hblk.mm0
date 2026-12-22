@@ -1,0 +1,4 @@
+import "lof.mm0";
+
+--| A block of an index below the number of blocks has a word in the layout
+theorem abs_blockAt (B N: class) {w: set}: $ sx_isList sxt_BBlock B -> sx_isNat N -> nat_lt N (list_len B) = sx_True -> E. w pr (natv N) w e. abs_Lof B $;
