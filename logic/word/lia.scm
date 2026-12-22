@@ -1,0 +1,556 @@
+# `(by lia RULE ...)` proves linear goals over the naturals from the facts at hand, as an ordinary proof term:
+#   pNat E   A = B   paLT A B   A = B \/ paLT A B   word_le A B   ~ paLT A B   ~ A = B
+# and conjunctions and disjunctions of them. A side is a sum of numerals and numeral multiples of atoms: pAdd, pMul by
+# a closed numeral, ms, Tb0, Tb1 and definitions with such a value (u8, word_mod64, ..); any other term is an atom.
+# The facts are the conjuncts of the premises of the goal, the hypotheses of the theorem and the earlier steps, closed or
+# under the goal's first premise G: pNat X, finiteNat x, X = Y, paLT X Y, X = Y \/ paLT X Y, word_le X Y, ~ paLT X Y.
+# An atom needs pNat from a fact, from an equality with a natural, or from a RULE, a theorem `H -> .. -> pNat P`
+# whose premises are facts (natvNat). The goal is the difference of its sides less a sum of the facts, each a multiple;
+# the certificate is that sum, (INDEX FACTOR) of the facts in the order above, by goal: (C1 C2) for a conjunction,
+# (l C) or (r C) for a disjunction, (lt C) or (gt C) for `~ A = B`. A goal that needs no fact has none.
+# `lia-nat N`, `lia-add A B`, `lia-mul A B` are closed proofs of `pNat N`, `A + B = C` and `A * B = C` of literals
+(define-library (logic word lia)
+	(import (owl toplevel)
+		(core file)
+		(mm0 env)
+		(prefix (only (logic word widths) F) logic/word/widths:)
+		(prefix (only (logic word arith laws) F) logic/word/arith/laws:))
+	(export F lia-lit lia-nat lia-add lia-mul)
+	(begin
+		(define F (unit "logic/word/lia"))
+		(import-unit F logic/word/widths:F)
+		(import-unit F logic/word/arith/laws:F)
+
+		# --The lemmas of the proofs it writes
+		(theorem F la_swap ((G wff) (X Y Z class) (hx #"G -> pNat X") (hy #"G -> pNat Y") (hz #"G -> pNat Z"))
+			#"G -> pAdd (pAdd X Y) Z = pAdd (pAdd X Z) Y"
+			'(mEqTrd (Daddass hx hy hz) @ mEqTrd (Taddeq2d @ Daddcom hy hz) @ opsSym @ Daddass hx hz hy))
+		(theorem F la_atom ((G wff) (A class) (na #"G -> pNat A")) #"G -> A = pAdd mz (pMul (Tb1 mz) A)"
+			'(opsSym @ mEqTrd (Dadd01 @ sylc pMulNat (La1i @ gd1 pZeroNat) na) @ mEqTrd (Lsyl Tmuleq1 Db10) (Dmul11 na)))
+		(theorem F la_suc ((G wff) (A class) (na #"G -> pNat A")) #"G -> ms A = pAdd A (Tb1 mz)"
+			'(mEqTrd (opsSym @ Dadd12 na) (Taddeq2d @ opsSym Db10)))
+		(theorem F la_mono ((G wff) (K J A class) (nk #"G -> pNat K") (nj #"G -> pNat J") (na #"G -> pNat A"))
+			#"G -> pAdd (pMul K A) (pMul J A) = pMul (pAdd K J) A"
+			'(opsSym @ Daddmul nk nj na))
+		(theorem F la_scale ((G wff) (K J A class) (nk #"G -> pNat K") (nj #"G -> pNat J") (na #"G -> pNat A"))
+			#"G -> pMul K (pMul J A) = pMul (pMul K J) A"
+			'(opsSym @ Dmulass nk nj na))
+		(theorem F la_cancel ((G wff) (A B X class) (na #"G -> pNat A") (nb #"G -> pNat B") (nx #"G -> pNat X")
+				(e #"G -> pAdd X A = pAdd X B"))
+			#"G -> A = B"
+			'(Lmpd e @ Lmpd nx @ Lmpd nb @ Lsyl word_cancel na))
+		(theorem F la_le ((G wff) (A B K class) (na #"G -> pNat A") (nk #"G -> pNat K") (e #"G -> pAdd A K = B"))
+			#"G -> (A = B \/ paLT A B)"
+			'(Lmpd (Lsyl word_splitNat nk) @ eord
+				(exp @ orld @ mEqTrd (opsSym (Dadd02 (anwl na))) (mEqTrd (Lsyl Taddeq2 (opsSym anr)) (anwl e)))
+				(!! opsElim k @ exp @ orrd @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
+					(DaddSass (anwl na) (Lsyl indNatCv anrl))
+					(mEqTrd (Lsyl Taddeq2 (opsSym anrr)) (anwl e)))))
+		(theorem F la_nlt ((G wff) (A B K class) (nb #"G -> pNat B") (nk #"G -> pNat K") (e #"G -> pAdd B K = A"))
+			#"G -> ~ paLT A B"
+			(proof
+				(na #"G -> pNat A" (mpbid (Lsyl bNatCong e) (sylc pAddNat nb nk)))
+				(le #"G -> (B = A \/ paLT B A)" (la_le nb nk e))
+				(mtd (Lsyl ordIrrefl na) (exp (Lmpd (anwl le) (eord
+					(exp (mpbid (Lsyl ordLtCongR anr) (Lsyl anr anl)))
+					(exp (Lmpd anr (Lmpd (Lsyl anr anl) (Lsyl ordTrans (anwl (anwl na))))))))))))
+		(theorem F la_leGap ((G wff) (A B class) (na #"G -> pNat A") (le #"G -> (A = B \/ paLT A B)"))
+			#"G -> word_le A B"
+			'(Lmpd le @ eorda (word_leI (La1i pZeroNat) (mEqTrd (Dadd02 (anwl na)) anr))
+				(!! opsUse k anr @ word_leI (Lsyl pSuccNat (Lsyl indNatCv anrl))
+					(mEqTrd (opsSym (DaddSass (anwl (anwl na)) (Lsyl indNatCv anrl))) anrr))))
+		(theorem F la_nltLe ((G wff) (A B class) (na #"G -> pNat A") (nb #"G -> pNat B") (h #"G -> ~ paLT A B"))
+			#"G -> word_le B A"
+			'(Lmpd (sylc word_compare na nb) @ eord (exp anr) (exp @ sylc absurd (anwl h) anr)))
+		(theorem F la_ltNe ((G wff) (A B class) (na #"G -> pNat A") (lt #"G -> paLT A B")) #"G -> ~ A = B"
+			'(mtd (Lsyl ordIrrefl na) @ exp @ mpbid (Lsyl ordLtCongR (opsSym anr)) (anwl lt)))
+		(theorem F la_gtNe ((G wff) (A B class) (nb #"G -> pNat B") (lt #"G -> paLT B A")) #"G -> ~ A = B"
+			'(mtd (Lsyl ordIrrefl nb) @ exp @ mpbid (Lsyl ordLtCongR anr) (anwl lt)))
+
+		# --Literals: the numeral of N is mz, Tb0 or Tb1 of the one of N / 2, with no leading zero
+		(define (natural! n) (if (not (and (integer? n) (>= n 0))) (error "lia: not a natural: " n)))
+		(define (lia-lit n)
+			(natural! n)
+			(cond ((= n 0) '(mz)) ((odd? n) (list 'Tb1 (lia-lit (quotient n 2)))) (else (list 'Tb0 (lia-lit (quotient n 2))))))
+		(define (lia-nat n)
+			(natural! n)
+			(if (= n 0) 'pZeroNat (list (if (odd? n) 'gd1 'gd0) (lia-nat (quotient n 2)))))
+		(define (lia-suc n)
+			(cond
+				((= n 0) '(Teqcom Tb10))
+				((even? n) (list 'Tsucb0 (lia-nat (quotient n 2))))
+				(else (list 'Teqtr (list 'Tsucb1 (lia-nat (quotient n 2))) (list 'Tb0eq (lia-suc (quotient n 2)))))))
+		(define (lia-add a b)
+			(cond
+				((= a 0) (list 'Tadd01 (lia-nat b)))
+				((= b 0) (list 'Tadd0 (lia-nat a)))
+				(else
+					(lets ((x (quotient a 2)) (y (quotient b 2)) (nx (lia-nat x)) (ny (lia-nat y)))
+						(cond
+							((and (even? a) (even? b)) (list 'Teqtr (list 'Taddb00 nx ny) (list 'Tb0eq (lia-add x y))))
+							((even? a) (list 'Teqtr (list 'Taddb01 nx ny) (list 'Tb1eq (lia-add x y))))
+							((even? b) (list 'Teqtr (list 'Taddb10 nx ny) (list 'Tb1eq (lia-add x y))))
+							(else (list 'Teqtr (list 'Taddb11 nx ny)
+								(list 'Tb0eq (list 'Teqtr (list 'Tsuceq (lia-add x y)) (lia-suc (+ x y)))))))))))
+		(define (lia-mul m n)
+			(cond
+				((= n 0) (list 'Tmul0 (lia-nat m)))
+				((= m 0) (list 'Tmul01 (lia-nat n)))
+				((= n 1) (list 'Teqtr '(Tmuleq2 Tb10) (list 'Tmul12 (lia-nat m))))
+				(else
+					(lets ((b (quotient n 2))
+							(ev (list 'Teqtr (list 'Tmuladd (lia-nat m) (lia-nat b) (lia-nat b)) (list 'Tb0eq (lia-mul m b)))))
+						(if (even? n) ev
+							(list 'Teqtr (list 'TmulS2 (lia-nat m) (lia-nat (* 2 b)))
+								(list 'Teqtr (list 'Taddeq1 ev) (lia-add (* m (* 2 b)) m))))))))
+		(define (lit-nat n) (list 'La1i (lia-nat n)))
+
+		# --Terms: definitions with an arithmetic value unfold, closed numerals have values
+		(define arith-heads '(mz Tb0 Tb1 ms pAdd pMul))
+		(define (subst e sub)
+			(if (pair? e) (cons (car e) (map (λ (x) (subst x sub)) (cdr e)))
+				(let ((v (assq e sub))) (if v (cdr v) e))))
+		(define (def-value env e)
+			(and (pair? e) (symbol? (car e))
+				(let ((d (env-term env (car e))))
+					(and d (eq? (decl-kind d) 'def) (list-ref d 5) (null? (list-ref d 4))
+						(subst (list-ref d 5) (zip (λ (b x) (cons (binder-name b) x)) (term-args d) (cdr e)))))))
+		(define (arith-unfold env e k)
+			(and (> k 0) (not (memq (car e) arith-heads))
+				(let ((v (def-value env e)))
+					(and v (pair? v) (or (memq (car v) arith-heads) (arith-unfold env v (- k 1))) v))))
+		# N when E is the literal of N, up to definitions
+		(define (canon-val env e)
+			(and (pair? e)
+				(case (car e)
+					((mz) (and (null? (cdr e)) 0))
+					((Tb1) (let ((v (canon-val env (cadr e)))) (and v (+ 1 (* 2 v)))))
+					((Tb0) (let ((v (canon-val env (cadr e)))) (and v (> v 0) (* 2 v))))
+					(else (let ((u (arith-unfold env e 8))) (and u (canon-val env u)))))))
+		(define (num-val env e)
+			(and (pair? e)
+				(case (car e)
+					((mz) 0)
+					((Tb0) (let ((v (num-val env (cadr e)))) (and v (* 2 v))))
+					((Tb1) (let ((v (num-val env (cadr e)))) (and v (+ 1 (* 2 v)))))
+					((ms) (let ((v (num-val env (cadr e)))) (and v (+ v 1))))
+					((pAdd pMul)
+						(let ((a (num-val env (cadr e))) (b (num-val env (caddr e))))
+							(and a b (if (eq? (car e) 'pAdd) (+ a b) (* a b)))))
+					(else (let ((u (arith-unfold env e 8))) (and u (num-val env u)))))))
+		(define (ser x)
+			(cond ((symbol? x) (symbol->string x)) ((number? x) (number->string x 10))
+				((pair? x) (string-append (fold (λ (a y) (string-append a " " (ser y))) "(" x) ")")) (else "?")))
+
+		# --Facts: CX is (ENV NATS EQS RULES): NATS (TERM . G -> pNat TERM), EQS (A B G -> A = B), RULES (NAME PREMISES
+		# PATTERN VARS), OTHERS the rest (STATEMENT . PROOF) for the premises of rules. #false is a proof that is missing
+		(define (cx-env cx) (car cx))
+		(define (cx-nats cx) (cadr cx))
+		(define (cx-eqs cx) (caddr cx))
+		(define (cx-rules cx) (cadddr cx))
+		(define (cx-others cx) (list-ref cx 4))
+		(define (all? xs) (all (λ (x) x) xs))
+		(define (app head . args) (and (all? args) (cons head args)))
+		(define (match pat t vs σ)
+			(cond
+				((not σ) #f)
+				((and (symbol? pat) (memq pat vs))
+					(let ((b (assq pat σ))) (if b (and (equal? (cdr b) t) σ) (cons (cons pat t) σ))))
+				((and (pair? pat) (pair? t) (eq? (car pat) (car t)) (= (length pat) (length t)))
+					(fold (λ (σ pt) (match (car pt) (cdr pt) vs σ)) σ (zip cons (cdr pat) (cdr t))))
+				((equal? pat t) σ)
+				(else #f)))
+		# G -> pNat E, through K equalities with naturals or rules at most
+		(define (nat-of cx e k)
+			(define env (cx-env cx))
+			(define (other e k)
+				(and (> k 0)
+					(or
+						(let loop ((qs (cx-eqs cx)))
+							(and (pair? qs)
+								(lets ((l (car (car qs))) (r (cadr (car qs))) (p (caddr (car qs))))
+									(or
+										(and (equal? l e) (let ((n (go r (- k 1)))) (and n `(mpbird (Lsyl bNatCong ,p) ,n))))
+										(and (equal? r e) (let ((n (go l (- k 1)))) (and n `(mpbid (Lsyl bNatCong ,p) ,n))))
+										(loop (cdr qs))))))
+						(any (λ (rule) (by-rule rule e (- k 1))) (cx-rules cx)))))
+			(define (by-rule rule e k)
+				(lets ((name (car rule)) (σ (match (caddr rule) e (cadddr rule) '())))
+					(and σ
+						(let ((ps (map (λ (h) (premise (subst h σ) k)) (cadr rule))))
+							(and (all? ps)
+								(if (null? ps) `(La1i ,name)
+									(fold (λ (acc p) `(Lmpd ,p ,acc)) `(Lsyl ,name ,(car ps)) (cdr ps))))))))
+			(define (premise h k)
+				(cond
+					((assoc h (cx-others cx)) => cdr)
+					((and (pair? h) (eq? (car h) 'pNat)) (go (cadr h) k))
+					(else #f)))
+			(define (go e k)
+				(cond
+					((assoc e (cx-nats cx)) => cdr)
+					((canon-val env e) => lit-nat)
+					((not (pair? e)) (other e k))
+					(else
+						(case (car e)
+							((pAdd) (app 'sylc 'pAddNat (go (cadr e) k) (go (caddr e) k)))
+							((pMul) (app 'sylc 'pMulNat (go (cadr e) k) (go (caddr e) k)))
+							((ms) (app 'Lsyl 'pSuccNat (go (cadr e) k)))
+							((Tb0) (let ((n (go (cadr e) k))) (app 'sylc 'pAddNat n n)))
+							((Tb1) (let ((n (go (cadr e) k))) (app 'Lsyl 'pSuccNat (app 'sylc 'pAddNat n n))))
+							(else (let ((u (arith-unfold env e 8))) (if u (go u k) (other e k))))))))
+			(go e k))
+		(define (nat cx e) (nat-of cx e 4))
+
+		# --Linear forms (C . MONOS), MONOS (KEY COEF ATOM NAT) with the outermost first, keys descending. The term of
+		# one is C + c1 a1 + .. nested to the left, every summand pMul (literal) ATOM. An equality proof is #t when the
+		# 2 sides are the same up to definitions, #false when a pNat is missing
+		(define (chain a b) (cond ((or (not a) (not b)) #f) ((eq? a #t) b) ((eq? b #t) a) (else `(mEqTrd ,a ,b))))
+		(define (esym a) (if (or (not a) (eq? a #t)) a `(opsSym ,a)))
+		(define (add-cong a b)
+			(cond ((or (not a) (not b)) #f) ((eq? a #t) (if (eq? b #t) #t `(Taddeq2d ,b))) ((eq? b #t) `(Lsyl Taddeq1 ,a))
+				(else `(Taddeqd ,a ,b))))
+		(define (mul-cong a b)
+			(cond ((or (not a) (not b)) #f) ((eq? a #t) (if (eq? b #t) #t `(Tmuleq2d ,b))) ((eq? b #t) `(Lsyl Tmuleq1 ,a))
+				(else `(mEqTrd (Lsyl Tmuleq1 ,a) (Tmuleq2d ,b)))))
+		(define (proof-of p) (if (eq? p #t) '(La1i mEqId) p))
+		(define (mono-nat m) (app 'sylc 'pMulNat (lit-nat (cadr m)) (cadddr m)))
+		(define (nf-nat nf) (foldr (λ (m acc) (app 'sylc 'pAddNat acc (mono-nat m))) (lit-nat (car nf)) (cdr nf)))
+		(define (nf-term nf) (foldr (λ (m acc) (list 'pAdd acc (list 'pMul (lia-lit (cadr m)) (caddr m)))) (lia-lit (car nf)) (cdr nf)))
+		(define (nf-rest nf) (cons (car nf) (cddr nf)))
+		(define (with-top nf m) (cons (car nf) (cons m (cdr nf))))
+		# T(NF) + K = T(NF with K more)
+		(define (ins-const nf k)
+			(cond
+				((= k 0) (cons nf (app 'Dadd02 (nf-nat nf))))
+				((null? (cdr nf)) (cons (list (+ (car nf) k)) `(La1i ,(lia-add (car nf) k))))
+				(else
+					(lets ((m (cadr nf)) (rest (nf-rest nf)) (r (ins-const rest k)))
+						(cons (with-top (car r) m) (chain (app 'la_swap (nf-nat rest) (mono-nat m) (lit-nat k)) (add-cong (cdr r) #t)))))))
+		# T(NF) + M = T(NF with M)
+		(define (ins-mono nf m)
+			(if (null? (cdr nf)) (cons (list (car nf) m) #t)
+				(lets ((top (cadr nf)) (rest (nf-rest nf)))
+					(cond
+						((string<? (car top) (car m)) (cons (with-top nf m) #t))
+						((equal? (car top) (car m))
+							(lets ((k1 (cadr top)) (k2 (cadr m)))
+								(cons (with-top rest (list (car m) (+ k1 k2) (caddr m) (cadddr m)))
+									(chain (app 'Daddass (nf-nat rest) (mono-nat top) (mono-nat m))
+										(add-cong #t (chain (app 'la_mono (lit-nat k1) (lit-nat k2) (cadddr m))
+											`(Lsyl Tmuleq1 (La1i ,(lia-add k1 k2)))))))))
+						(else
+							(let ((r (ins-mono rest m)))
+								(cons (with-top (car r) top)
+									(chain (app 'la_swap (nf-nat rest) (mono-nat top) (mono-nat m)) (add-cong (cdr r) #t)))))))))
+		(define (nf-add a b)
+			(if (null? (cdr b)) (ins-const a (car b))
+				(lets ((top (cadr b)) (rest (nf-rest b)) (r (nf-add a rest)) (s (ins-mono (car r) top)))
+					(cons (car s)
+						(chain (esym (app 'Daddass (nf-nat a) (nf-nat rest) (mono-nat top))) (chain (add-cong (cdr r) #t) (cdr s)))))))
+		# literal K times T(A) = T(K A)
+		(define (nf-scale k a)
+			(cond
+				((= k 0) (cons (list 0) (app 'Dmul01 (nf-nat a))))
+				((null? (cdr a)) (cons (list (* k (car a))) `(La1i ,(lia-mul k (car a)))))
+				(else
+					(lets ((top (cadr a)) (rest (nf-rest a)) (r (nf-scale k rest)) (j (cadr top)))
+						(cons (with-top (car r) (list (car top) (* k j) (caddr top) (cadddr top)))
+							(chain (app 'Dmuladd (lit-nat k) (nf-nat rest) (mono-nat top))
+								(add-cong (cdr r)
+									(chain (app 'la_scale (lit-nat k) (lit-nat j) (cadddr top)) `(Lsyl Tmuleq1 (La1i ,(lia-mul k j)))))))))))
+		(define (atom cx e)
+			(let ((n (nat cx e))) (cons (list 0 (list (ser e) 1 e n)) (app 'la_atom n))))
+		# (NF . E = T(NF))
+		(define (sum-of a b) (let ((s (nf-add (car a) (car b)))) (cons (car s) (chain (add-cong (cdr a) (cdr b)) (cdr s)))))
+		(define (norm cx e)
+			(let ((env (cx-env cx)))
+				(cond
+					((canon-val env e) => (λ (v) (cons (list v) #t)))
+					((not (pair? e)) (atom cx e))
+					(else
+						(case (car e)
+							((pAdd) (sum-of (norm cx (cadr e)) (norm cx (caddr e))))
+							((pMul)
+								(cond
+									((num-val env (cadr e))
+										=> (λ (k)
+											(lets ((a (norm cx (cadr e))) (b (norm cx (caddr e))) (s (nf-scale k (car b))))
+												(cons (car s) (chain (mul-cong (cdr a) (cdr b)) (cdr s))))))
+									((num-val env (caddr e))
+										(let ((a (norm cx (list 'pMul (caddr e) (cadr e)))))
+											(cons (car a) (chain (app 'Dmulcom (nat cx (cadr e)) (nat cx (caddr e))) (cdr a)))))
+									(else (atom cx e))))
+							((ms)
+								(let ((a (norm cx (list 'pAdd (cadr e) (lia-lit 1)))))
+									(cons (car a) (chain (app 'la_suc (nat cx (cadr e))) (cdr a)))))
+							((Tb0) (let ((a (norm cx (cadr e)))) (sum-of a a)))
+							((Tb1)
+								(lets ((a (norm cx (cadr e))) (s (sum-of (sum-of a a) (cons (list 1) #t))))
+									(cons (car s) (chain (app 'la_suc (nat cx (list 'pAdd (cadr e) (cadr e)))) (cdr s)))))
+							(else (let ((u (arith-unfold env e 8))) (if u (norm cx u) (atom cx e)))))))))
+		(define (nf-equal? a b)
+			(and (= (car a) (car b)) (= (length a) (length b))
+				(all? (zip (λ (x y) (and (equal? (car x) (car y)) (= (cadr x) (cadr y)))) (cdr a) (cdr b)))))
+		# G -> X = Y, #false when they differ or a pNat is missing
+		(define (eqn cx x y)
+			(lets ((a (norm cx x)) (b (norm cx y)))
+				(and (nf-equal? (car a) (car b)) (proof-of (chain (cdr a) (esym (cdr b)))))))
+
+		# --Vectors ((KEY . COEF) ...) of linear forms, "#" the constant
+		(define (nf-vec nf) (cons (cons "#" (car nf)) (map (λ (m) (cons (car m) (cadr m))) (cdr nf))))
+		(define (vget v k) (let ((x (assoc k v))) (if x (cdr x) 0)))
+		(define (vadd a b)
+			(fold
+				(λ (acc kv)
+					(if (assoc (car kv) acc)
+						(map (λ (y) (if (equal? (car y) (car kv)) (cons (car y) (+ (cdr y) (cdr kv))) y)) acc)
+						(append acc (list kv))))
+				a b))
+		(define (vscale k a) (map (λ (kv) (cons (car kv) (* k (cdr kv)))) a))
+		(define (vsub a b) (vadd a (vscale -1 b)))
+		(define (vec-of cx e) (nf-vec (car (norm cx e))))
+		(define (bad? kind c) (if (eq? kind 'eq) (not (= c 0)) (< c 0)))
+		(define (good? kind v) (all? (map (λ (kv) (not (bad? kind (cdr kv)))) v)))
+
+		# --Search: a key that is wrong, an atom before the constant, made right by a multiple of 1 fact, up to 5 facts
+		(define (pick kind v)
+			(let ((xs (filter (λ (kv) (bad? kind (cdr kv))) v)))
+				(cond ((null? xs) #f) ((find (λ (kv) (not (equal? (car kv) "#"))) xs) => car) (else "#"))))
+		(define (factor kind fk val d)
+			(cond
+				((= d 0) #f)
+				((eq? kind 'eq) (and (eq? fk 'eq) (= 0 (modulo val d)) (quotient val d)))
+				(else
+					(let ((l (quotient (+ (- 0 val) (abs d) -1) (abs d))))
+						(and (<= l 65536) (cond ((< d 0) l) ((eq? fk 'eq) (- 0 l)) (else #f)))))))
+		# FACTS (INDEX KIND VEC); a list of (INDEX FACTOR) or #false
+		(define (search kind v facts depth)
+			(let ((k (pick kind v)))
+				(cond
+					((not k) '())
+					((= depth 0) #f)
+					(else
+						(let loop ((fs facts))
+							(and (pair? fs)
+								(lets ((f (car fs)) (l (factor kind (cadr f) (vget v k) (vget (caddr f) k)))
+										(r (and l (search kind (vsub v (vscale l (caddr f))) (filter (λ (g) (not (eq? g f))) facts) (- depth 1)))))
+									(if r (cons (list (car f) l) r) (loop (cdr fs))))))))))
+
+		# --Proofs from a combination. A fact is (eq A B P), (lt A B P) or (le A B P), P proving it at the context, the
+		# last 2 opened as `pAdd (ms A) d = B` and `pAdd A d = B` for a new d
+		(define (lift p) (and p (if (eq? p 'Lid) 'anl `(Lsyl ,p anl))))
+		(define (lift-cx cx)
+			(list (cx-env cx) (map (λ (x) (cons (car x) (lift (cdr x)))) (cx-nats cx))
+				(map (λ (q) (list (car q) (cadr q) (lift (caddr q)))) (cx-eqs cx)) (cx-rules cx)
+				(map (λ (x) (cons (car x) (lift (cdr x)))) (cx-others cx))))
+		# a fact's proof is a term, or (lia:open RULE ATOMS P) for RULE applied to the pNat of ATOMS and P, made as the fact
+		# is opened, past the gaps opened before it
+		(define (deferred? p) (and (pair? p) (eq? (car p) 'lia:open)))
+		(define (lift-fact f)
+			(let ((p (cadddr f)))
+				(list (car f) (cadr f) (caddr f) (if (deferred? p) (list 'lia:open (cadr p) (caddr p) (lift (cadddr p))) (lift p)))))
+		(define (resolve cx p)
+			(if (deferred? p) (apply app (cons (cadr p) (append (map (λ (a) (nat cx a)) (caddr p)) (list (cadddr p))))) p))
+		(define (fact-vec cx f)
+			(let ((d (vsub (vec-of cx (caddr f)) (vec-of cx (cadr f)))))
+				(if (eq? (car f) 'lt) (vsub d '(("#" . 1))) d)))
+		(define (sum ts) (fold (λ (acc t) (list 'pAdd acc t)) (car ts) (cdr ts)))
+		(define (gap-name n) (string->symbol (string-append "_lia" (number->string n))))
+		(define (sort-desc ms)
+			(fold (λ (acc m) (let loop ((xs acc)) (cond ((null? xs) (list m)) ((string<? (car (car xs)) (car m)) (cons m xs))
+				(else (cons (car xs) (loop (cdr xs))))))) '() ms))
+		# GOAL is (KIND Y BASE MAKE-X FINAL): Y = MAKE-X R, R the linear form Y - BASE less the facts, at least 0 (le) or
+		# 0 (eq); FINAL makes the proof of the goal from CX, G -> pNat R and G -> Y = MAKE-X R. EQS (A B G -> A = B FACTOR)
+		(define (finish cx goal eqs)
+			(lets ((kind (car goal)) (y (cadr goal)) (base (caddr goal)) (make-x (cadddr goal)) (final (list-ref goal 4))
+					(copies eqs)
+					(scaled (λ (q t) (if (= (abs (cadddr q)) 1) t (list 'pMul (lia-lit (abs (cadddr q))) t))))
+					(ps (map (λ (q) (scaled q (if (> (cadddr q) 0) (car q) (cadr q)))) copies))
+					(qs (map (λ (q) (scaled q (if (> (cadddr q) 0) (cadr q) (car q)))) copies))
+					(eqps (map (λ (q) (let ((e (if (> (cadddr q) 0) (caddr q) (esym (caddr q)))))
+						(if (= (abs (cadddr q)) 1) e `(Tmuleq2d ,e)))) copies))
+					(nfs (map (λ (e) (car (norm cx e))) (append (list y base) ps qs)))
+					(r (fold vsub (fold vadd (nf-vec (car nfs)) (map (λ (t) (vec-of cx t)) ps)) (cons (nf-vec (cadr nfs)) (map (λ (t) (vec-of cx t)) qs))))
+					(atoms (fold append '() (map cdr nfs))))
+				(and (good? kind r)
+					(lets ((rnf (cons (vget r "#")
+								(sort-desc (fold (λ (acc kv) (if (or (equal? (car kv) "#") (= (cdr kv) 0)) acc
+									(let ((m (assoc (car kv) atoms))) (cons (list (car kv) (cdr kv) (caddr m) (cadddr m)) acc)))) '() r))))
+							(x (make-x (nf-term rnf))))
+						(final cx (nf-nat rnf)
+							(if (null? copies) (eqn cx y x)
+								(lets ((p (sum ps)) (q (sum qs)) (pq (fold add-cong (car eqps) (cdr eqps))))
+									(app 'la_cancel (nat cx y) (nat cx x) (nat cx q)
+										(chain (add-cong (esym pq) #t) (eqn cx (list 'pAdd p y) (list 'pAdd q x)))))))))))
+		(define (prove-with cx goal used facts)
+			(define (fact u) (list-ref facts (car u)))
+			(define (eq-fact? u) (eq? (car (fact u)) 'eq))
+			(define (later? u) (deferred? (cadddr (fact u))))
+			(define ineqs (let ((us (filter (λ (u) (not (eq-fact? u))) used)))
+				(append (filter (λ (u) (not (later? u))) us) (filter later? us))))
+			(let loop ((cx cx)
+					(eqs (map (λ (u) (let ((f (fact u))) (list (cadr f) (caddr f) (cadddr f) (cadr u)))) (filter eq-fact? used)))
+					(opens (map fact ineqs))
+					(factors (map cadr ineqs))
+					(n 0))
+				(if (null? opens) (finish cx goal eqs)
+					(lets ((f (car opens)) (d (gap-name n)) (dv (list 'cv d))
+							(l (if (eq? (car f) 'lt) (list 'pAdd (list 'ms (cadr f)) dv) (list 'pAdd (cadr f) dv)))
+							(c2 (lift-cx cx))
+							(c3 (list (cx-env c2) (cons (cons dv '(Lsyl bNatCv anrl)) (cx-nats c2)) (cons (list l (caddr f) 'anrr) (cx-eqs c2))
+								(cx-rules c2) (cx-others c2)))
+							(inner (loop c3
+								(cons (list l (caddr f) 'anrr (car factors)) (map (λ (q) (list (car q) (cadr q) (lift (caddr q)) (cadddr q))) eqs))
+								(map lift-fact (cdr opens)) (cdr factors) (+ n 1))))
+						(lets ((p (resolve cx (cadddr f)))) (and inner p `(!! opsUse ,d ,p ,inner)))))))
+
+		# --Goals: (values PROOF CERT) or (values #false WHY), CERT #false when no fact was needed
+		(define (linear cx kind y base make-x final facts cert)
+			(lets ((t (vsub (vec-of cx y) (vec-of cx base)))
+					(cands (fold append '()
+						(zip (λ (f i) (if (and (eq? kind 'eq) (not (eq? (car f) 'eq))) '() (list (list i (if (eq? (car f) 'eq) 'eq 'le) (fact-vec cx f)))))
+							facts (iota 0 1 (length facts)))))
+					(used (cond ((not cert) (search kind t cands 5)) ((list? cert) cert) (else 'bad))))
+				(cond
+					((eq? used 'bad) (values #f "the certificate does not name facts"))
+					((not used) (values #f (string-append "no sum of the facts makes " (ser y) " - " (ser base) (if (eq? kind 'eq) " zero" " a natural"))))
+					((not (all? (map (λ (u) (and (list? u) (= (length u) 2) (integer? (car u)) (< -1 (car u) (length facts))
+							(integer? (cadr u)) (not (= (cadr u) 0))
+							(or (eq? (car (list-ref facts (car u))) 'eq) (and (not (eq? kind 'eq)) (> (cadr u) 0))))) used)))
+						(values #f "the certificate does not name facts, or names an inequality with a factor below 1 or for an equality"))
+					((not (good? kind (fold (λ (v u) (vsub v (vscale (cadr u) (fact-vec cx (list-ref facts (car u)))))) t used)))
+						(values #f "the sum of the facts the certificate names leaves a negative part"))
+					(else
+						(let ((p (prove-with cx (list kind y base make-x final) used facts)))
+							(if p (values p (and (pair? used) used))
+								(values #f (string-append "a pNat is missing among the atoms of " (ser y) " and " (ser base)))))))))
+		(define (by-goal cx c facts cert)
+			(define (eqs? x) (and (pair? x) (eq? (car x) 'wceq)))
+			(define (lt? x) (and (pair? x) (eq? (car x) 'paLT)))
+			# OPTIONS (TAG GOAL WRAP): the one the certificate (TAG C) names, else the first that holds
+			(define (either options)
+				(define (try o k)
+					(lets ((p found (by-goal cx (cadr o) facts k)))
+						(cond
+							((not p) (values #f found))
+							(((caddr o) p) => (λ (q) (values q (and found (list (car o) found)))))
+							(else (values #f (string-append "a pNat is missing for a side of " (ser c)))))))
+				(cond
+					((and (list? cert) (= (length cert) 2) (assq (car cert) options)) => (λ (o) (try o (cadr cert))))
+					(cert (values #f "the certificate names no side"))
+					(else
+						(let loop ((os options) (why #f))
+							(if (null? os) (values #f why)
+								(lets ((p k (try (car os) #f))) (if p (values p k) (loop (cdr os) k))))))))
+			(cond
+				((and (pair? c) (eq? (car c) 'pNat))
+					(let ((p (nat cx (cadr c)))) (if p (values p #f) (values #f (string-append "no pNat for " (ser (cadr c)))))))
+				((eqs? c)
+					(linear cx 'eq (caddr c) (cadr c) (λ (r) (cadr c)) (λ (cx nr e) (esym e)) facts cert))
+				((lt? c)
+					(lets ((a (cadr c)) (b (caddr c)))
+						(linear cx 'le b (list 'ms a) (λ (r) (list 'pAdd (list 'ms a) r)) (λ (cx nr e) (app 'word_ltI nr (esym e))) facts cert)))
+				((and (pair? c) (eq? (car c) 'word_le))
+					(lets ((a (cadr c)) (b (caddr c)))
+						(linear cx 'le b a (λ (r) (list 'pAdd a r)) (λ (cx nr e) (app 'word_leI nr (esym e))) facts cert)))
+				((and (pair? c) (eq? (car c) 'or) (eqs? (cadr c)) (lt? (caddr c)) (equal? (cdadr c) (cdaddr c)))
+					(lets ((a (cadr (cadr c))) (b (caddr (cadr c))))
+						(linear cx 'le b a (λ (r) (list 'pAdd a r)) (λ (cx nr e) (app 'la_le (nat cx a) nr (esym e))) facts cert)))
+				((and (pair? c) (eq? (car c) 'wn) (lt? (cadr c)))
+					(lets ((a (cadr (cadr c))) (b (caddr (cadr c))))
+						(linear cx 'le a b (λ (r) (list 'pAdd b r)) (λ (cx nr e) (app 'la_nlt (nat cx b) nr (esym e))) facts cert)))
+				((and (pair? c) (eq? (car c) 'wn) (eqs? (cadr c)))
+					(lets ((a (cadr (cadr c))) (b (caddr (cadr c))))
+						(either
+							(list
+								(list 'lt (list 'paLT a b) (λ (p) (app 'la_ltNe (nat cx a) p)))
+								(list 'gt (list 'paLT b a) (λ (p) (app 'la_gtNe (nat cx b) p)))))))
+				((and (pair? c) (eq? (car c) 'wa) cert (not (and (list? cert) (= (length cert) 2))))
+					(values #f "the certificate of a conjunction is a list of 2"))
+				((and (pair? c) (eq? (car c) 'wa))
+					(lets ((p1 k1 (by-goal cx (cadr c) facts (and cert (car cert))))
+							(p2 k2 (if p1 (by-goal cx (caddr c) facts (and cert (cadr cert))) (values #f k1))))
+						(cond ((not p1) (values #f k1)) ((not p2) (values #f k2))
+							(else (values `(iand ,p1 ,p2) (and (or k1 k2) (list k1 k2)))))))
+				((and (pair? c) (eq? (car c) 'or))
+					(either
+						(list
+							(list 'l (cadr c) (λ (p) (list 'orld p)))
+							(list 'r (caddr c) (λ (p) (list 'orrd p))))))
+				(else (values #f (string-append "not a goal of lia: " (ser c))))))
+
+		# --The context: the premises P1 .. Pn of the goal as ((P1 /\ P2) /\ ..) /\ Pn, T. for none
+		(define (premises g)
+			(if (and (pair? g) (eq? (car g) 'wi))
+				(let ((r (premises (caddr g)))) (cons (cons (cadr g) (car r)) (cdr r)))
+				(cons '() g)))
+		(define (ups k) (if (= k 1) 'anl (list 'Lsyl (ups (- k 1)) 'anl)))
+		(define (proj n i) (cond ((= n 1) 'Lid) ((= i n) 'anr) ((= i 1) (ups (- n 1))) (else (list 'Lsyl 'anr (ups (- n i))))))
+		(define (via p at) (if (eq? at 'Lid) p (list 'Lsyl p at)))
+		# the conjuncts of X, through definitions whose value is a conjunction
+		(define (conjuncts env x at)
+			(let loop ((x x) (at at) (k 4))
+				(cond
+					((and (pair? x) (eq? (car x) 'wa)) (append (loop (cadr x) (via 'anl at) k) (loop (caddr x) (via 'anr at) k)))
+					((and (> k 0) (def-value env x))
+						=> (λ (v) (if (and (pair? v) (or (eq? (car v) 'wa) (def-value env v))) (cons (cons x at) (loop v at (- k 1))) (list (cons x at)))))
+					(else (list (cons x at))))))
+		(define (exps k p) (if (= k 0) p (list 'exp (exps (- k 1) p))))
+		(define (rule-of env name)
+			(let ((t (and (symbol? name) (env-thm env name))))
+				(and t (null? (cadddr t))
+					(let loop ((s (list-ref t 4)) (ps '()))
+						(cond
+							((and (pair? s) (eq? (car s) 'wi)) (loop (caddr s) (append ps (list (cadr s)))))
+							((and (pair? s) (eq? (car s) 'pNat)) (list name ps (cadr s) (map binder-name (caddr t))))
+							(else #f))))))
+		(tactic F lia
+			(λ (goal ctx args cert)
+				(lets ((env (get ctx 'env #f)) (pc (premises goal)) (ps (car pc)) (c (cdr pc)) (n (length ps))
+						(rules (if env (map (λ (a) (rule-of env a)) args) '())))
+					(cond
+						((not env) (values #f "the context has no environment"))
+						((not (all? rules)) (values #f "a rule is not a theorem H -> .. -> pNat P with no hypotheses"))
+						(else
+						(lets ((is (iota 1 1 (+ n 1)))
+								(here (fold append '() (zip (λ (p i) (conjuncts env p (proj n i))) ps is)))
+								(whole (zip (λ (p i) (cons p (proj n i))) ps is))
+								(from-hyp
+									(λ (h)
+										(let ((s (cadr h)))
+											(cond
+												((and (pair? s) (eq? (car s) 'wi) (assoc (cadr s) (append whole here)))
+													=> (λ (at) (conjuncts env (caddr s) (via (car h) (cdr at)))))
+												((and (pair? s) (eq? (car s) 'wi)) '())
+												(else (conjuncts env s (list 'La1i (car h))))))))
+								(all-facts (append here (fold append '() (map from-hyp (get ctx 'hyps '())))))
+								(kind-of (λ (s) (and (pair? s) (car s))))
+								(nats (fold append '()
+									(map (λ (x) (lets ((s (car x)) (p (cdr x)))
+										(case (kind-of s)
+											((pNat) (list (cons (cadr s) p)))
+											((finiteNat) (list (cons (list 'cv (cadr s)) `(Lsyl bNatCv ,p))))
+											(else '()))))
+										all-facts)))
+								(eqs (fold append '() (map (λ (x) (if (eq? (kind-of (car x)) 'wceq) (list (list (cadr (car x)) (caddr (car x)) (cdr x))) '())) all-facts)))
+								(cx (list env nats eqs rules all-facts))
+								(ineqs (fold append '()
+									(map (λ (x) (lets ((s (car x)) (p (cdr x)))
+										(cond
+											((eq? (kind-of s) 'paLT) (list (list 'lt (cadr s) (caddr s) p)))
+											((eq? (kind-of s) 'word_le) (list (list 'le (cadr s) (caddr s) p)))
+											((and (eq? (kind-of s) 'or) (eq? (kind-of (cadr s)) 'wceq) (eq? (kind-of (caddr s)) 'paLT)
+													(equal? (cdadr s) (cdaddr s)))
+												(list (list 'le (cadr (cadr s)) (caddr (cadr s)) (list 'lia:open 'la_leGap (list (cadr (cadr s))) p))))
+											((and (eq? (kind-of s) 'wn) (eq? (kind-of (cadr s)) 'paLT))
+												(lets ((a (cadr (cadr s))) (b (caddr (cadr s))))
+													(list (list 'le b a (list 'lia:open 'la_nltLe (list a b) p)))))
+											(else '()))))
+										all-facts)))
+								(facts (append (map (λ (q) (cons 'eq q)) eqs) ineqs))
+								(p k (by-goal cx c facts cert)))
+							(cond
+								((not p) (values #f k))
+								((= n 0) (values `(ax_mp tru ,p) (or cert k)))
+								(else (values (exps (- n 1) p) (or cert k))))))))))))

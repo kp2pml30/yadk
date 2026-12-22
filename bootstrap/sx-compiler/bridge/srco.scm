@@ -20,7 +20,7 @@
 			f " = ir_fEq64 \\/ " f " = ir_fLtU64) /\\ " t " = ir_tWord ir_w1) \\/ ((" f " = ir_fAdd64 \\/ " f " = ir_fSub64) /\\ " t " = ir_tWord ir_w64) \\/ E. v E. s ("
 			f " = ir_fAddr v s /\\ " t " = ir_tCode s) \\/ E. h E. e (" f " = ir_fTable h e /\\ " t " = ir_tTable ir_w64 e) \\/ E. e (" f " = ir_fGet e /\\ " t " = e)"))
 		(define (Dext f t) (s "((" f " = ir_fLoad8 \\/ " f " = ir_fTrunc8) /\\ " t " = ir_tWord ir_w8) \\/ (((" f " = ir_fZext8 \\/ " f " = ir_fShr32 \\/ " f
-			" = ir_fShl32) /\\ " t " = ir_tWord ir_w64) \\/ E. h (" f " = ir_fMem h /\\ " t " = ir_tMem ir_w64))"))
+			" = ir_fShl32 \\/ " f " = ir_fLoad64) /\\ " t " = ir_tWord ir_w64) \\/ E. h (" f " = ir_fMem h /\\ " t " = ir_tMem ir_w64))"))
 		(theorem F sxs_DrCg ((A B T class) (bound l v s h e set)) (s "A = B -> (" (Dres "A" "T") " <-> " (Dres "B" "T") ")") '(:steps (by cong)))
 		(theorem F sxs_DxCg ((A B T class) (bound h set)) (s "A = B -> (" (Dext "A" "T") " <-> " (Dext "B" "T") ")") '(:steps (by cong)))
 		(theorem F sxs_rtyCg2 ((A B C class)) "A = B -> (bk_resTy C A <-> bk_resTy C B)" '(:steps (by cong)))
@@ -67,9 +67,10 @@
 				((fGet) (list '("E") "ir_fGet E" "E" #t (λ (m) (place 7 (exi 'e (hyp m 1) `(iand ,(sym (p refl 'anr)) ,(sym 'anr)))))))
 				((fLoad8) (list '() "ir_fLoad8" "ir_tWord ir_w8" #f (λ (m) `(orld (iand (orld ,refl) ,refl)))))
 				((fTrunc8) (list '() "ir_fTrunc8" "ir_tWord ir_w8" #f (λ (m) `(orld (iand (orrd ,refl) ,refl)))))
-				((fZext8) (list '() "ir_fZext8" "ir_tWord ir_w64" #f (λ (m) `(orrd (orld (iand (orld (orld ,refl)) ,refl))))))
-				((fShr32) (list '() "ir_fShr32" "ir_tWord ir_w64" #f (λ (m) `(orrd (orld (iand (orld (orrd ,refl)) ,refl))))))
-				((fShl32) (list '() "ir_fShl32" "ir_tWord ir_w64" #f (λ (m) `(orrd (orld (iand (orrd ,refl) ,refl))))))
+				((fZext8) (list '() "ir_fZext8" "ir_tWord ir_w64" #f (λ (m) `(orrd (orld (iand (orld (orld (orld ,refl))) ,refl))))))
+				((fShr32) (list '() "ir_fShr32" "ir_tWord ir_w64" #f (λ (m) `(orrd (orld (iand (orld (orld (orrd ,refl))) ,refl))))))
+				((fShl32) (list '() "ir_fShl32" "ir_tWord ir_w64" #f (λ (m) `(orrd (orld (iand (orld (orrd ,refl)) ,refl))))))
+				((fLoad64) (list '() "ir_fLoad64" "ir_tWord ir_w64" #f (λ (m) `(orrd (orld (iand (orrd ,refl) ,refl))))))
 				(else (list '("H") "ir_fMem H" "ir_tMem ir_w64" #f (λ (m) `(orrd (orrd ,(exi 'h (hyp m 1) `(iand ,(sym (p refl 'anr)) ,refl)))))))))
 		(define (rc-name h) (string->symbol (string-append "sxs_rc_" (symbol->string h))))
 		(define (rc-stmt h)
@@ -89,6 +90,7 @@
 		(theorem F sxs_rc_fTrunc8 ((B K class) (bound f a k l v s h e set)) (rc-stmt 'fTrunc8) (rc-pf 'fTrunc8))
 		(theorem F sxs_rc_fShr32 ((B K class) (bound f a k l v s h e set)) (rc-stmt 'fShr32) (rc-pf 'fShr32))
 		(theorem F sxs_rc_fShl32 ((B K class) (bound f a k l v s h e set)) (rc-stmt 'fShl32) (rc-pf 'fShl32))
+		(theorem F sxs_rc_fLoad64 ((B K class) (bound f a k l v s h e set)) (rc-stmt 'fLoad64) (rc-pf 'fLoad64))
 		(theorem F sxs_rc_fConst1 ((L B K class) (bound f a k l v s h e set)) (rc-stmt 'fConst1) (rc-pf 'fConst1))
 		(theorem F sxs_rc_fConst64 ((L B K class) (bound f a k l v s h e set)) (rc-stmt 'fConst64) (rc-pf 'fConst64))
 		(theorem F sxs_rc_fGet ((E B K class) (bound f a k l v s h e set)) (rc-stmt 'fGet) (rc-pf 'fGet))
@@ -98,7 +100,7 @@
 		# `c-src-resTy` past its op test, on the op `A`: its tests in order, each a list of heads, and their types
 		(define layers
 			`(((fConst1) ,(λ (a) "sx_tWord sx_w1")) ((fConst64) ,(λ (a) "sx_tWord sx_w64")) ((fEq64 fLtU64) ,(λ (a) "sx_tWord sx_w1"))
-				((fAdd64 fSub64 fZext8 fShr32 fShl32) ,(λ (a) "sx_tWord sx_w64")) ((fAddr) ,(λ (a) (s "sx_tCode (sx_arg2 " a ")")))
+				((fAdd64 fSub64 fZext8 fShr32 fShl32 fLoad64) ,(λ (a) "sx_tWord sx_w64")) ((fAddr) ,(λ (a) (s "sx_tCode (sx_arg2 " a ")")))
 				((fTable) ,(λ (a) (s "sx_tTable sx_w64 (sx_arg2 " a ")"))) ((fGet) ,(λ (a) (s "sx_arg1 " a))) ((fLoad8 fTrunc8) ,(λ (a) "sx_tWord sx_w8"))))
 		(define (disj a hs) (fold (λ (acc h) (s acc " \\/ sx_head " a " = sym_" (symbol->string h))) (s "sx_head " a " = sym_" (symbol->string (car hs))) (cdr hs)))
 		(define (RT a)
@@ -126,7 +128,7 @@
 					(wy (tr (sym '(La1i sx_arg1Node)) (sym `(Lsyl sxx_arg1Eq ,ev)) (h5 5)))
 					(tyW (case h
 						((fConst1 fEq64 fLtU64) (tw "w1"))
-						((fConst64 fAdd64 fSub64 fZext8 fShr32 fShl32) (tw "w64"))
+						((fConst64 fAdd64 fSub64 fZext8 fShr32 fShl32 fLoad64) (tw "w64"))
 						((fLoad8 fTrunc8) (tw "w8"))
 						((fAddr) (tr '(Lsyl sxs_tyCg (Lsyl sxs_tCodeCg (La1i sx_arg2Node))) `(Lsyl sxb_tyCode ,(G '(Lsyl sxc_iltT anr)))))
 						((fTable) (tr '(Lsyl sxs_tyCg (Lsyl sxs_tTabCg (La1i sx_arg2Node))) (mp* 'sxb_tyTable '(La1i sx_isc_Width_w64) (G 'anr))

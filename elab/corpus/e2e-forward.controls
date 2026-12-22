@@ -150,8 +150,8 @@
 			[
 				[
 					"e2e/forward/guard.scm",
-					"pNat hb -> paLT va (p4_hlen D i) -> x_word Dv",
-					"pNat hb -> ws_le va (p4_hlen D i) -> x_word Dv"
+					"pNat hb -> paLT va (p4c_lim f (p4_hlen D i)) -> x_word Dv",
+					"pNat hb -> ws_le va (p4c_lim f (p4_hlen D i)) -> x_word Dv"
 				]
 			],
 			"e2e/gate-forward",

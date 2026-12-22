@@ -1,5 +1,7 @@
 import "emit.mm0";
 theorem sxc_p4_eLoad8: $ sxb_bytes c_p4_eLoad8 = p4_eLoad8 $;
 theorem sxc_p4_eStore8: $ sxb_bytes c_p4_eStore8 = p4_eStore8 $;
+theorem sxc_p4_eLoad64: $ sxb_bytes c_p4_eLoad64 = p4_eLoad64 $;
+theorem sxc_p4_eStore64: $ sxb_bytes c_p4_eStore64 = p4_eStore64 $;
 theorem sxc_p4_eZx8: $ sxb_bytes c_p4_eZx8 = p4_eZx8 $;
 theorem sxc_p4_eShl32: $ sxb_bytes c_p4_eShl32 = p4_eShl32 $;

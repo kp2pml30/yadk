@@ -25,7 +25,7 @@
 			(lets ((h (λ (k) (hyp 2 k))))
 				(curry 2 `(mpbid (bitrd (sylc sxa_ltV ,(h 1) (La1i (ax_mp ,(sxb-isnat 64) nat_pow2Ty))) (Lsyl ordLtCongR (La1i sxs3_p2_64))) ,(h 2)))))
 		# the numeral of a Const op is a Nat
-		(define op-ds '(fEq64 fAdd64 fSub64 fZext8 fLoad8 fLtU64 fTrunc8 fShr32 fShl32 fConst1 fConst64 fGet fAddr fMem fTable))
+		(define op-ds '(fEq64 fAdd64 fSub64 fZext8 fLoad8 fLtU64 fTrunc8 fShr32 fShl32 fLoad64 fConst1 fConst64 fGet fAddr fMem fTable))
 		(define (opN-q leaf n i)
 			(if (= i 1)
 				(leaf 1 (- n 1))
@@ -36,7 +36,7 @@
 					(leaf (λ (i layers)
 						(lets ((d (list-ref op-ds (- i 1))))
 							(cond
-								((<= i 9) `(sylc absurd (La1i ,(sx-sym-ne k d)) (mEqTrd (Lsyl Teqcom ,(hd0 layers)) ,(hdIs 'anr))))
+								((<= i 10) `(sylc absurd (La1i ,(sx-sym-ne k d)) (mEqTrd (Lsyl Teqcom ,(hd0 layers)) ,(hdIs 'anr))))
 								((eq? d k) '(Lsyl anr anr))
 								(else `(sylc absurd (La1i ,(sx-sym-ne k d)) (mEqTrd (Lsyl Teqcom ,(hd0 layers)) (Lsyl anl anr)))))))))
 				(curry 2 `(Lmpd (Lsyl sx_isc_OpInv ,(hyp 2 1)) (eord (exp ,(opN-q leaf n (- n 1))) (exp ,(leaf n 1)))))))
@@ -82,11 +82,11 @@
 		# arm eSet: a table, a word and a table element
 		(define arg-bs '(k x g a b w v i n m y q t o))
 		(theorem F sxs3_efD ((F class)) "sx_head F = sym_eSet -> sxb_ef F = ir_eSet (sxb_ty (sx_arg1 F))"
-			`(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 Lid) (La1i ,(sx-sym-ne 'eSet 'eStore8)))))
+			(let ((no (λ (k) `(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 Lid) (La1i ,(sx-sym-ne 'eSet k))))))) (tr (no 'eStore8) (no 'eStore64))))
 		(theorem F sxs3_effTy ((X class)) "sx_isc_Eff X -> sx_head X = sym_eSet -> sx_isc_Ty (sx_arg1 X)"
-			(curry 2 `(Lmpd (Lsyl sx_isc_EffInv ,(hyp 2 1))
-				(eord (exp (sylc absurd (La1i ,(sx-sym-ne 'eSet 'eStore8)) (mEqTrd (Lsyl Teqcom ,(up (hyp 2 2) 1)) ,(hdIs 'anr))))
-					(exp (Lsyl anr anr))))))
+			(let ((no (λ (k) `(exp (sylc absurd (La1i ,(sx-sym-ne 'eSet k)) (mEqTrd (Lsyl Teqcom ,(up (hyp 2 2) 1)) ,(hdIs 'anr)))))))
+				(curry 2 `(Lmpd (Lsyl sx_isc_EffInv ,(hyp 2 1))
+					(eord (eord ,(no 'eStore8) ,(no 'eStore64)) (exp (Lsyl anr anr)))))))
 		(theorem F sxs3_il3 ((A class) (bound a b x v set))
 			(s "sx_isc_IrList sxt_c_Idx A -> sx_head A = sym_pair -> sx_head (sx_arg2 A) = sym_pair -> sx_head (sx_arg2 (sx_arg2 A)) = sym_pair -> "
 				"sx_head (sx_arg2 (sx_arg2 (sx_arg2 A))) = sym_nil -> "

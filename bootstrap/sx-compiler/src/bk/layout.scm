@@ -100,7 +100,7 @@
 							('fEq64 7)
 							(('fGet _) 9)
 							('fLtU64 (c-bk-ltN))
-							((or ('fMem _) 'fZext8 'fLoad8 'fTrunc8 'fShr32 'fShl32) 0)))
+							((or ('fMem _) 'fZext8 'fLoad8 'fTrunc8 'fShr32 'fShl32 'fLoad64) 0)))
 					(('eff _ _ _) 9)
 					(('exit _) 3)
 					(('jmp _ a) (nat-add (nat-mul 4 (irl-len a)) 2))
@@ -109,7 +109,7 @@
 				(match f ((or 'fShr32 'fShl32 'fZext8 'fTrunc8) 'True) (_ 'False)))
 			(define-fn (c-p4c-size (x (Term c))) Nat
 				(match x
-					((or ('op 'fLoad8 _ _) ('eff 'eStore8 _ _)) 18)
+					((or ('op 'fLoad8 _ _) ('op 'fLoad64 _ _) ('eff 'eStore8 _ _) ('eff 'eStore64 _ _)) 18)
 					(('op f a _)
 						(if (c-p4c-unary? f) 3
 							(match f

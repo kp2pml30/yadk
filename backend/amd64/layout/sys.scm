@@ -147,11 +147,12 @@
 		(def F x_ud2 ((M P class)) wff #"a64_at M P mz x_escape /\ a64_at M P u1 x_ud2b")
 		# `0F 0B` is no byte instruction: `0F B6` at 0, else no `0F` at 0
 		(theorem F x_ud2New ((M P R N S M2 class)) #"x_ud2 M P -> ~ p4_new M P R N S M2"
-			(let ((two (λ (at) `(exp (sylc absurd (La1i ,(bkM-ne 11 182)) (bkM_atFun (Lsyl anr anl) ,at)))))
-					(esc (λ (b at) `(exp (sylc absurd (La1i ,(bkM-ne 15 b)) (bkM_atFun (Lsyl anl anl) ,at))))))
+			(let* ((two (λ (at) `(exp (sylc absurd (La1i ,(bkM-ne 11 182)) (bkM_atFun (Lsyl anr anl) ,at)))))
+					(esc (λ (b at) `(exp (sylc absurd (La1i ,(bkM-ne 15 b)) (bkM_atFun (Lsyl anl anl) ,at)))))
+					(rexW (esc 72 '(Lsyl anll (Lsyl anl (Lsyl anl anr))))))
 				`(inotda (imp (eord ,(two '(Lsyl anlr (Lsyl anl (Lsyl anl anr))))
 					(eord ,(esc 136 '(Lsyl anll (Lsyl anl anr)))
-						(eord ,(two '(Lsyl anlr (Lsyl anl anr))) ,(esc 72 '(Lsyl anll (Lsyl anl (Lsyl anl anr)))))))))))
+						(eord ,(two '(Lsyl anlr (Lsyl anl anr))) (eord ,rexW (eord ,rexW ,rexW)))))))))
 		(theorem F pub x_ud2Ins ((M P R N S M2 class)) #"x_ud2 M P -> ~ p4_ins M P R N S M2"
 			'(Lsyl (bi2i notor) (iand (Lsyl bkM_tEsc anl) x_ud2New)))
 		(theorem F pub x_ud2Sys ((M P class)) #"x_ud2 M P -> ~ x_sysPrefix M P"

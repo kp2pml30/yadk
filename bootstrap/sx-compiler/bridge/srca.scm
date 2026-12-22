@@ -21,7 +21,7 @@
 		(define (dec v) (s "(sxb_ap (sxb_cvG sxb_codeG) " v ")"))
 		(define (bfound n l j b v t) (s "E. " j " E. " b " (word_below (" n " " l ") " j " /\\ bk_at " l " " j " = ir_block " v " " t " " b ")"))
 		# the typing of an op's arguments under its head, from `sx_isc_OpInv`
-		(define opinv-order '(fEq64 fAdd64 fSub64 fZext8 fLoad8 fLtU64 fTrunc8 fShr32 fShl32 (fConst1) (fConst64) (fGet) (fAddr) (fMem) (fTable)))
+		(define opinv-order '(fEq64 fAdd64 fSub64 fZext8 fLoad8 fLtU64 fTrunc8 fShr32 fShl32 fLoad64 (fConst1) (fConst64) (fGet) (fAddr) (fMem) (fTable)))
 		(define (op-ty k)
 			(lets ((hk '(Lsyl anr anl))
 					(clash (λ (q e) `(sylc absurd (La1i ,(sx-sym-ne k q)) (mEqTrd (Lsyl Teqcom ,hk) ,e))))

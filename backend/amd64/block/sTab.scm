@@ -5,6 +5,7 @@
 		(core mm1)
 		(prefix (only (backend amd64 block sSrc) F) backend/amd64/block/sSrc:)
 		(prefix (only (model yair tableRules) F) model/yair/tableRules:)
+		(only (model yair irData) ir_numNe)
 		(only (backend amd64 block sSrc) bkd-mp2 bkd-mp3 bkd-pth bks-an bks-ar))
 	(export F)
 	(begin
@@ -174,7 +175,7 @@
 							(Q (lambda (k) (list 'Lsyl 'eqcom (P k)))))
 						(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 							`(exp
-								(exp (exp (exp (orrd (put (exp (put (exp (put (exp (put (exp (put (exp (iand (iand (iand (iand (mEqTrd (Lsyl an4l ,H) (sylc ir_pairEq (La1i mEqId) ,(E 4))) (mEqTrd (Lsyl an3lr ,H) (sylc ir_pairEq ,(E 3) (sylc ir_pairEq ,(E 2) (sylc ir_pairEq ,(E 1) (sylc ir_pairEq ,(E 0) (La1i mEqId))))))) (mpbid (Lsyl wWCong ,(Q 2)) (Lsyl anllr ,H))) (mpbid (sylc ir_valCong ,(Q 4) ,(Q 3)) (Lsyl anlr ,H))) (mpbid (Lmpd ,(Q 4) (Lmpd ,(Q 2) (Lmpd ,(Q 1) (Lsyl bkS_bcellExC ,(Q 0))))) (Lsyl anr ,H)))))))))))))))))))))))
+								(exp (exp (exp (orld (orrd (put (exp (put (exp (put (exp (put (exp (put (exp (iand (iand (iand (iand (mEqTrd (Lsyl an4l ,H) (sylc ir_pairEq (La1i mEqId) ,(E 4))) (mEqTrd (Lsyl an3lr ,H) (sylc ir_pairEq ,(E 3) (sylc ir_pairEq ,(E 2) (sylc ir_pairEq ,(E 1) (sylc ir_pairEq ,(E 0) (La1i mEqId))))))) (mpbid (Lsyl wWCong ,(Q 2)) (Lsyl anllr ,H))) (mpbid (sylc ir_valCong ,(Q 4) ,(Q 3)) (Lsyl anlr ,H))) (mpbid (Lmpd ,(Q 4) (Lmpd ,(Q 2) (Lmpd ,(Q 1) (Lsyl bkS_bcellExC ,(Q 0))))) (Lsyl anr ,H))))))))))))))))))))))))
 		(theorem F bkS_bqInj ((c b a w2 set) (X I Hh class) (w set))
 			#"ir_isSet X -> ir_isSet I -> ir_isSet Hh -> ir_pair c (ir_l3 b a w2) = ir_pair X (ir_l3 I Hh w) -> c = X /\ b = I /\ a = Hh /\ w2 =s w"
 			(begin (define wS '(ir_pairIsSet ir_setIsSet ir_czIsSet))
@@ -206,7 +207,7 @@
 					(let* ((E (lambda (k) (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'eqcom (P k))))))
 						(with-dummies (aux1)
 							`(exp
-								(bitrd (sem_orFl (nexd (nexd (nexd (nexd (sem_nanl (sem_nanl (mtd (La1i (ir_pairNe1 ir_n1IsSet ir_setIsSet ir_czIsSet ir_czIsSet ir_sNeCz)) (exp (sylc ir_eqtr3 (Lsyl anl anl) anr)))))))))) (ibid (Lcom12 (!! eex e2 (!! eex c2 (!! eex b2 (!! eex a2 (!! eex w2 (Lcom12 (exp (Lmpd (Lmpd (sylc ir_eqtr3 (Lsyl anlr anr) (Lsyl anr anl)) (La1i (bkS_bqInj ir_setIsSet ir_setIsSet ir_setIsSet))) (exp (mpbid (bitrd (Lsyl bkS_btuCongW (Lsyl anr anr)) (bitrd (Lsyl bkS_btuCongH (Lsyl (bi1i mSetEq) (Lsyl anlr anr))) (bitrd (Lsyl bkS_btuCongI (Lsyl (bi1i mSetEq) (Lsyl anllr anr))) (Lsyl bkS_btuCongX (Lsyl (bi1i mSetEq) (Lsyl an3l anr)))))) (Lsyl anr (Lsyl anr anl))))))))))))) (exp (put (exp (put (exp (put (exp (put (exp (put (exp (iand (iand (mEqTrd (Lsyl anll ,H) (sylc ir_pairEq (La1i mEqId) ,(E 4))) (mEqTrd (Lsyl anlr ,H) (sylc ir_pairEq ,(E 3) (sylc ir_pairEq ,(E 2) (sylc ir_pairEq ,(E 1) (sylc ir_pairEq ,(E 0) (La1i mEqId))))))) (mpbird (bitrd (Lsyl bkS_btuCongW ,(P 0)) (bitrd (Lsyl bkS_btuCongH ,(P 1)) (bitrd (Lsyl bkS_btuCongI ,(P 2)) (Lsyl bkS_btuCongX ,(P 3))))) (Lsyl anr ,H))))))))))))))))))))))
+								(bitrd (sem_orF (nexd (nexd (nexd (nexd (sem_nanl (sem_nanl (mtd (La1i (ir_pairNe1 ir_n1IsSet ir_setIsSet ir_n2IsSet ir_czIsSet ,(ir_numNe 1 2))) (exp (sylc ir_eqtr3 (Lsyl anl anl) anr)))))))))) (bitrd (sem_orFl (nexd (nexd (nexd (nexd (sem_nanl (sem_nanl (mtd (La1i (ir_pairNe1 ir_n1IsSet ir_setIsSet ir_czIsSet ir_czIsSet ir_sNeCz)) (exp (sylc ir_eqtr3 (Lsyl anl anl) anr)))))))))) (ibid (Lcom12 (!! eex e2 (!! eex c2 (!! eex b2 (!! eex a2 (!! eex w2 (Lcom12 (exp (Lmpd (Lmpd (sylc ir_eqtr3 (Lsyl anlr anr) (Lsyl anr anl)) (La1i (bkS_bqInj ir_setIsSet ir_setIsSet ir_setIsSet))) (exp (mpbid (bitrd (Lsyl bkS_btuCongW (Lsyl anr anr)) (bitrd (Lsyl bkS_btuCongH (Lsyl (bi1i mSetEq) (Lsyl anlr anr))) (bitrd (Lsyl bkS_btuCongI (Lsyl (bi1i mSetEq) (Lsyl anllr anr))) (Lsyl bkS_btuCongX (Lsyl (bi1i mSetEq) (Lsyl an3l anr)))))) (Lsyl anr (Lsyl anr anl))))))))))))) (exp (put (exp (put (exp (put (exp (put (exp (put (exp (iand (iand (mEqTrd (Lsyl anll ,H) (sylc ir_pairEq (La1i mEqId) ,(E 4))) (mEqTrd (Lsyl anlr ,H) (sylc ir_pairEq ,(E 3) (sylc ir_pairEq ,(E 2) (sylc ir_pairEq ,(E 1) (sylc ir_pairEq ,(E 0) (La1i mEqId))))))) (mpbird (bitrd (Lsyl bkS_btuCongW ,(P 0)) (bitrd (Lsyl bkS_btuCongH ,(P 1)) (bitrd (Lsyl bkS_btuCongI ,(P 2)) (Lsyl bkS_btuCongX ,(P 3))))) (Lsyl anr ,H)))))))))))))))))))))))
 		(theorem F bkS_btuCongD ((s h i x d d2 set))
 			#"d =s d2 -> (table_update s h i x d <-> table_update s h i x d2)"
 			'(!! exeqd aux4 @ !! exeqd aux1 @ !! exeqd aux2 @ !! exeqd aux3 @ !! exeqd aux5 @ aneq2d opCongP))

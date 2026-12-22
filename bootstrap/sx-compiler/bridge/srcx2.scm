@@ -17,7 +17,7 @@
 		(theorem F sxs_irtTW ((A B E class)) "A = B -> ir_tTable A E = ir_tTable B E" '(:steps (by cong)))
 		(theorem F sxs_irtTE ((A B class)) "A = B -> ir_tTable ir_w64 A = ir_tTable ir_w64 B" '(:steps (by cong)))
 		(theorem F sxs_irfGCg ((A B class)) "A = B -> ir_fGet A = ir_fGet B" '(:steps (by cong)))
-		# the op `fGet` of a `Some` op node has a Ty argument, `sx_isc_OpInv` read at the 12th disjunct
+		# the op `fGet` of a `Some` op node has a Ty argument, `sx_isc_OpInv` read at the 13th disjunct
 		# the case of one disjunct `D` of `G /\ D`, `G` holding the head `sym_fGet` as `anr anl`
 		(define (fget-q item)
 			(let ((hH '(Lsyl anr anl)) (kind (car item)) (k (cadr item)))
@@ -28,7 +28,7 @@
 					(else
 						(let ((eqK (tr (sym '(Lsyl anl anr)) hH)))
 							`(sylc absurd (La1i ,(sx-sym-ne k 'fGet)) ,eqK))))))
-		(define fget-items '((eq fEq64) (eq fAdd64) (eq fSub64) (eq fZext8) (eq fLoad8) (eq fLtU64) (eq fTrunc8) (eq fShr32) (eq fShl32)
+		(define fget-items '((eq fEq64) (eq fAdd64) (eq fSub64) (eq fZext8) (eq fLoad8) (eq fLtU64) (eq fTrunc8) (eq fShr32) (eq fShl32) (eq fLoad64)
 			(hd fConst1) (hd fConst64) (hd fGet) (hd fAddr) (hd fMem) (hd fTable)))
 		# a left-nested disjunction of the first `n` items, eliminated into the goal
 		# the eliminations of the first `n` disjuncts, one `exp` per case as `walk`'s `eords`
@@ -37,7 +37,7 @@
 				`(eord ,(fget-elim (- n 1)) (exp ,(fget-q (list-ref fget-items (- n 1)))))))
 		(theorem F sxs_fGetTy ((T X class))
 			"sx_isc_Op T X -> sx_head X = sym_fGet -> sx_isc_Ty (sx_arg1 X)"
-			(curry 2 `(Lmpd ,(mp* 'sx_isc_OpInv (hyp 2 1)) ,(fget-elim 15))))
+			(curry 2 `(Lmpd ,(mp* 'sx_isc_OpInv (hyp 2 1)) ,(fget-elim (length fget-items)))))
 		# the Get arm's existential over the element type `e` and the args `x`, `y`
 		(theorem F sxs_gtEx ((L D J M T F A K X Y E class) (bound f a k x y e set))
 			(s "ws_isSet F -> ws_isSet A -> ws_isSet K -> ws_isSet X -> ws_isSet Y -> ws_isSet E -> bk_node L J M T = ir_op F A K -> A = ir_l2 X Y -> "

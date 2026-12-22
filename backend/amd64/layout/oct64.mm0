@@ -1,0 +1,8 @@
+import "refMem.mm0";
+import "lim64.mm0";
+--| `B` is octet `I` of the word `X`
+def p4Q_o (X I B: class) {.b .i .x: set}: wff = $ E. x E. i E. b (x = X /\ i = I /\ b = B /\ word_octet x i b) $;
+--| The pair that a store of `x` at `e` writes for the index `i`
+def p4Q_em (e x i t: set) {.b .q: set}: wff = $ E. q E. b (q = pAdd e i /\ word_octet x i b /\ zOp q b t) $;
+--| One set has the pairs of all indexes below `N`
+def p4Q_cov (N: class) (e x: set) {.i .t .u: set}: wff = $ E. u A. i A. t (paLT i N /\ p4Q_em e x i t -> t es. u) $;

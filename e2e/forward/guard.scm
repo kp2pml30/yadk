@@ -1,4 +1,4 @@
-# Forward run of the 16-phase bounds check of `load8` and `store8`
+# Forward run of the 16-phase bounds check of the heap loads and stores
 (define-library (e2e forward guard)
 	(import (owl toplevel)
 		(core file)
@@ -21,10 +21,19 @@
 							,(sApp 'bkL_leLt nl
 								`(mpbird (oreqd (Lsyl ordLtCongR (Daddcom ,na ,nl)) (Lsyl Teqeq2 (Daddcom ,na ,nl))) (sylc bkL_addLe ,nl ,na))
 								(sApp 'ordTrans `(sylc pAddNat ,na ,nl) `(sylc p4cH_end ,ok ,wb) `(La1i ,(bkM-lt 2147483648 9223372036854775808)))))))))
+		# The checked bound is at most the length
+		(theorem F p4t_lim ((L D J M T X class) (f i set))
+			#"p4c_ok L D -> p4c_direct L D J M T X i -> x_word (p4c_lim f (p4_hlen D i)) /\ paLT (p4c_lim f (p4_hlen D i)) bk_half64"
+			(let* ((len (sApp 'p4t_hlen (sH 2 1) (sH 2 2))) (le `(Lsyl p4cH_limLe (Lsyl anl (Lsyl anl ,len)))))
+				(sExps 2
+					`(iand (Lsyl p4cH_limWord (Lsyl anl ,len))
+						(Lmpd (Lsyl anr ,le)
+							(eord (exp (bkS_Tsyl3 ordTrans (Lsyl (Lsyl anl ,le) anl) anr (Lsyl (Lsyl anr ,len) anl)))
+								(exp (mpbird (Lsyl word_ltCongL anr) (Lsyl (Lsyl anr ,len) anl)))))))))
 		(theorem F p4t_gIns ((L D class) (j M T f a k x y i set) (Q E class) (bound z set))
-			#"p4cB_node L j M T f a k x y -> p4c_direct L D j M T x i -> p4c_gcode (p4c_xa L (bk_en L j M T) x) (p4c_xa L (bk_en L j M T) y) (p4_hlen D i) Q E -> p4c_ins L D j M T Q E"
+			#"p4cB_node L j M T f a k x y -> p4c_direct L D j M T x i -> p4c_gcode (p4c_xa L (bk_en L j M T) x) (p4c_xa L (bk_en L j M T) y) (p4c_lim f (p4_hlen D i)) Q E -> p4c_ins L D j M T Q E"
 			(let ((one (lambda (th) (sApp th '(Lsyl anl anr) '(Lsyl anrl anr) '(Lsyl anrr anr) `(Lsyl ,(sH 3 2) anl) `(Lsyl orl (Lsyl orl (Lsyl ,(sH 3 3) anl)))))))
-				(sExps 3 `(Lsyl orr (Lmpd ,(sH 3 1) (eord (exp ,(one 'p4cI_insLoad8)) ,(sElim '(z) (one 'p4cI_insStore8))))))))
+				(sExps 3 `(Lsyl orr (Lmpd ,(sH 3 1) (eord (exp ,(one 'p4cI_insLoad)) ,(sElim '(z) (one 'p4cI_insStore))))))))
 		(theorem F p4t_add30 ((P class))
 			#"pNat P -> pAdd (pAdd P u2) (Tb0 (Tb0 (Tb1 (Tb1 u1)))) = pAdd (pAdd (pAdd P bk_ten) bk_ten) bk_ten"
 			(let ((n (lambda (k) `(La1i ,(bkM-nat k)))) (ad (lambda (a b) `(Lsyl Taddeq2 (La1i ,(bkM-add a b))))))
@@ -65,7 +74,7 @@
 									(mpbird ,(sApp 'p4t_seenCongSM 'anr '(La1i mEqId)) ,(u 4)))))))))
 		# Passed check, from phase 0 to phase 16: rdx holds the heap base, rcx the address
 		(theorem F p4t_segG ((L D Y class) (p r set) (bound tr set) (j M T b m f a k x y i va hb Dv Qd Td set) (bound b2 set))
-			#"p4c_ok L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> p4cB_node L j M T f a k x y -> p4c_direct L D j M T x i -> p4c_mem L D m -> p4f_seen Y p r tr (bk_addr (p4c_idx L j M T mz)) b m -> a64_rd m (p4c_xa L (bk_en L j M T) y) va -> a64_rd m (p4c_xa L (bk_en L j M T) x) hb -> pNat (p4c_xa L (bk_en L j M T) y) /\ paLT (p4c_xa L (bk_en L j M T) y) u80000000 -> pNat (p4c_xa L (bk_en L j M T) x) /\ paLT (p4c_xa L (bk_en L j M T) x) u80000000 -> x_word va -> pNat hb -> paLT va (p4_hlen D i) -> x_word Dv -> a64_wrap (pAdd (p4_hlen D i) Dv) = a64_wrap va -> n1f_div Dv (a64_pow2 bk_sh63) Qd Td -> E. b2 (((x_reg b2 x_rdx = hb /\ x_reg b2 x_rcx = va) /\ ir_isSet b2) /\ p4f_seen Y p r tr (bk_addr (p4c_idx L j M T u10)) b2 m)"
+			#"p4c_ok L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> p4cB_node L j M T f a k x y -> p4c_direct L D j M T x i -> p4c_mem L D m -> p4f_seen Y p r tr (bk_addr (p4c_idx L j M T mz)) b m -> a64_rd m (p4c_xa L (bk_en L j M T) y) va -> a64_rd m (p4c_xa L (bk_en L j M T) x) hb -> pNat (p4c_xa L (bk_en L j M T) y) /\ paLT (p4c_xa L (bk_en L j M T) y) u80000000 -> pNat (p4c_xa L (bk_en L j M T) x) /\ paLT (p4c_xa L (bk_en L j M T) x) u80000000 -> x_word va -> pNat hb -> paLT va (p4c_lim f (p4_hlen D i)) -> x_word Dv -> a64_wrap (pAdd (p4c_lim f (p4_hlen D i)) Dv) = a64_wrap va -> n1f_div Dv (a64_pow2 bk_sh63) Qd Td -> E. b2 (((x_reg b2 x_rdx = hb /\ x_reg b2 x_rcx = va) /\ ir_isSet b2) /\ p4f_seen Y p r tr (bk_addr (p4c_idx L j M T u10)) b2 m)"
 			(let* ((h (lambda (i) (sH 18 i)))
 					(src `(Lsyl anl ,(h 1)))
 					(natQ (lambda (n) `(La1i ,(p4t-natJ n))))
@@ -104,7 +113,7 @@
 									(tk (sApp 'p4t_takeD (slot n) (nP n) `(La1i ,(bkM-nat 28)) `(La1i ,(bkM-lt 28 128)) LT (p4t-rv c 1)))
 									(st (sApp 'p4t_adv tk `(Lsyl bkLc_natSet (mpbird (Lsyl bNatCong ,EQ) ,(nP t))) (p4t-bs c) '(La1i ir_setIsSet) s)))
 								`(mpbid (Lsyl p4t_seenCongP ,EQ) ,st))))
-					(HL (sApp 'p4t_hlen (h 1) (h 6)))
+					(HL (sApp 'p4t_lim (h 1) (h 6)))
 					(nva `(Lsyl anl ,(h 13))) (nhl `(Lsyl anl (Lsyl anl ,HL))) (nDv `(Lsyl anl ,(h 16))) (nQd `(Lsyl anll ,(h 18)))
 					(n1 '(La1i tu1)) (nz '(La1i pZeroNat))
 					(VALOW (sApp 'ordTrans nva (h 15) `(Lsyl anr ,HL)))

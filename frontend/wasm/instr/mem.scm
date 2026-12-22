@@ -335,7 +335,7 @@
 		(theorem F fem_effGSt ((bound c b a k set) (P class) (f q w set))
 			#"f = ir_eStore8 -> q = ir_pair c (ir_l3 b a w) -> E. k (wNum word_V c64 c1 k /\ state_readable word_V c64 w a b k) -> wW word_V c8 c -> ir_effG word_V P f q"
 			(with-dummies (aux1 aux2 aux3)
-				'(exp @ exp @ exp @ orld @ Lsyl iex @ Lsyl iex @ Lsyl iex @ put @ exp @ iand
+				'(exp @ exp @ exp @ orld @ orld @ Lsyl iex @ Lsyl iex @ Lsyl iex @ put @ exp @ iand
 					(iand
 						(iand (Lsyl an3l anr)
 							(sylc ir_eqtr (Lsyl anllr anr) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
@@ -351,6 +351,8 @@
 				(begin
 					(define ne
 						'(ir_pairNe1 ir_czIsSet ir_czIsSet ir_n1IsSet ir_setIsSet (mt ir_eqcom ir_sNeCz)))
+					(define ne64
+						'(ir_pairNe1 ir_czIsSet ir_czIsSet ir_n2IsSet ir_czIsSet (mt ir_eqcom ir_sNeCz)))
 					(define inj
 						(list 'Lmpd '(sylc ir_eqtr3 (Lsyl anlr anr) (Lsyl anr anl))
 							(list 'Lmpd '(La1i ir_czIsSet)
@@ -359,7 +361,7 @@
 					`(exp
 						(exp
 							(exp
-								(eord (Lcom12 (!! eex c (!! eex b (!! eex a (!! eex w2 (Lcom12 (exp (Lmpd ,inj (exp (Lsyl iex (Lsyl iex (Lsyl iex (iand (iand (iand ,(ij 'anlr) ,(ij 'anllr)) ,(ij 'an3l)) (mpbid (Lsyl fem_updExCong ,(ij 'anr)) (Lsyl anr (Lsyl anr anl)))))))))))))))) (Lcom12 (!! eex e (!! eex c (!! eex b (!! eex a (!! eex w2 (Lcom12 (exp (sylc absurd (La1i ,ne) (sylc ir_eqtr3 (Lsyl anlr anl) (Lsyl anll anr))))))))))))))))))
+								(eord (eord (Lcom12 (!! eex c (!! eex b (!! eex a (!! eex w2 (Lcom12 (exp (Lmpd ,inj (exp (Lsyl iex (Lsyl iex (Lsyl iex (iand (iand (iand ,(ij 'anlr) ,(ij 'anllr)) ,(ij 'an3l)) (mpbid (Lsyl fem_updExCong ,(ij 'anr)) (Lsyl anr (Lsyl anr anl)))))))))))))))) (Lcom12 (!! eex e (!! eex c (!! eex b (!! eex a (!! eex w2 (Lcom12 (exp (sylc absurd (La1i ,ne) (sylc ir_eqtr3 (Lsyl anlr anl) (Lsyl anll anr)))))))))))) (Lcom12 (!! eex c (!! eex b (!! eex a (!! eex w2 (Lcom12 (exp (sylc absurd (La1i ,ne64) (sylc ir_eqtr3 (Lsyl anlr anl) (Lsyl anll anr)))))))))))))))))
 		(theorem F fem_effRB ((X I class) (f q w d set))
 			#"fe_st w I X d -> f = ir_eStore8 -> q = ir_pair X (ir_l3 I fe_hM w) -> ir_effR word_V f q d"
 			(with-dummies (aux1 aux2 aux3)
@@ -367,7 +369,7 @@
 					`(!! eex hh
 						(!! eex ee
 							(!! eex bb
-								(exp (exp (orld (Lsyl iex (Lsyl iex (Lsyl iex (put (exp (iand (iand (Lsyl anlr anr) (sylc ir_eqtr (Lsyl anr anr) (sylc ir_pairEq (Lsyl ir_eqcom ,(bd 'anlr)) (sylc ir_pairEq (Lsyl ir_eqcom ,(bd 'anllr)) (sylc ir_pairEq (Lsyl ir_eqcom ,(bd 'an3l)) (sylc ir_pairEq (Lsyl ir_eqcom (Lsyl (bi2i mSetEq) anl)) (La1i mEqId))))))) (mpbird (Lsyl fem_updExCong anl) ,(bd 'anr)))))))))))))))))
+								(exp (exp (orld (orld (Lsyl iex (Lsyl iex (Lsyl iex (put (exp (iand (iand (Lsyl anlr anr) (sylc ir_eqtr (Lsyl anr anr) (sylc ir_pairEq (Lsyl ir_eqcom ,(bd 'anlr)) (sylc ir_pairEq (Lsyl ir_eqcom ,(bd 'anllr)) (sylc ir_pairEq (Lsyl ir_eqcom ,(bd 'an3l)) (sylc ir_pairEq (Lsyl ir_eqcom (Lsyl (bi2i mSetEq) anl)) (La1i mEqId))))))) (mpbird (Lsyl fem_updExCong anl) ,(bd 'anr))))))))))))))))))
 		(theorem F fem_effRSt ((X I class) (f q w d set))
 			#"ir_isSet X -> ir_isSet I -> f = ir_eStore8 -> q = ir_pair X (ir_l3 I fe_hM w) -> (ir_effR word_V f q d <-> fe_st w I X d)"
 			`(exp @ exp @ exp @ ibid ,(fem-app 'fem_effRF '(an3l anllr anlr anr))

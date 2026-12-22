@@ -9,14 +9,16 @@ def sxbu_okX (Ty Ed L X3 N U: class): wff =
     sxbu_el Ty Ed (c_bk_eLd c_x_rcx (c_p4c_xa X3 N U)) (bk_eLd x_rcx (p4c_xa L (natv N) (sxb_idx U))) /\
     sxbu_el Ty Ed (c_bk_eLd c_x_rdx (c_p4c_xa X3 N U)) (bk_eLd x_rdx (p4c_xa L (natv N) (sxb_idx U))) /\
     sxbu_el Ty Ed (c_bk_eLd c_x_rdi (c_p4c_xa X3 N U)) (bk_eLd x_rdi (p4c_xa L (natv N) (sxb_idx U))) $;
---| The table, heap and heap-length immediates of index `U`, and its direct handle a number
+--| The table, heap and heap-length immediates of index `U`, its direct handle a number, and its 64-bit limit immediate
 def sxbu_okH (Ty Ed L D X2 X3 X7 U: class): wff =
   $ sxbu_el Ty Ed (c_bk_eMovI c_x_rax (c_p4c_ta X3 X2 (c_bk_tix (c_p4_old X2) U)))
       (bk_eMovI x_rax (p4c_ta L D (bk_tix (p4_old D) (sxb_idx U)))) /\
     sxbu_el Ty Ed (c_bk_eMovI c_x_rax (c_p4c_ha X3 X2 (c_p4c_hix X2 U))) (bk_eMovI x_rax (p4c_ha L D (p4c_hix D (sxb_idx U)))) /\
     sx_isNat (c_p4c_direct X2 X7 U) /\
     sxbu_el Ty Ed (c_bk_eMovI c_x_rax (c_p4_hlen X2 (c_p4c_direct X2 X7 U)))
-      (bk_eMovI x_rax (p4_hlen D (natv (c_p4c_direct X2 X7 U)))) $;
+      (bk_eMovI x_rax (p4_hlen D (natv (c_p4c_direct X2 X7 U)))) /\
+    sxbu_el Ty Ed (c_bk_eMovI c_x_rax (c_p4c_lim64 (c_p4_hlen X2 (c_p4c_direct X2 X7 U))))
+      (bk_eMovI x_rax (p4_lim64 (p4_hlen D (natv (c_p4c_direct X2 X7 U))))) $;
 --| The slot stores and load at counter `S`, and the immediate `S`
 def sxbu_okT (Ty Ed L X3 S: class): wff =
   $ sxbu_el Ty Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 S)) (bk_eSt x_rax (p4c_ca L (natv S))) /\
@@ -44,13 +46,14 @@ def sxbu_okK (Ty Ed L D J M X1 X2 X4 X5: class): wff =
     sxbu_el Ty Ed (c_bk_eShr (c_bk_dk (c_p4_old X2))) (bk_eShr (bk_dk (p4_old D))) /\
     sxbu_el Ty Ed (c_bk_eMovI c_x_rcx sx_Z) (bk_eMovI x_rcx mz) /\ sxbu_el Ty Ed c_bk_eLdx bk_eLdx /\ sxbu_el Ty Ed c_bk_eStx bk_eStx /\
     sxbu_el Ty Ed c_p4_eLoad8 p4_eLoad8 /\ sxbu_el Ty Ed c_p4_eStore8 p4_eStore8 /\ sxbu_el Ty Ed c_p4_eShl32 p4_eShl32 /\
-    sxbu_el Ty Ed c_p4_eZx8 p4_eZx8 /\ sxbu_el Ty Ed (c_bk_eShr (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) (bk_eShr u20) $;
+    sxbu_el Ty Ed c_p4_eZx8 p4_eZx8 /\ sxbu_el Ty Ed (c_bk_eShr (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) (bk_eShr u20) /\
+    sxbu_el Ty Ed c_p4_eLoad64 p4_eLoad64 /\ sxbu_el Ty Ed c_p4_eStore64 p4_eStore64 $;
 --| `p4c_direct` gives index `U` only the handle SX computes
 def sxbu_dirU (L D J M T X2 X7 U: class): wff = $ sxbi_dir L D J M T (sxb_idx U) (natv (c_p4c_direct X2 X7 U)) $;
---| The direct handles of a byte load's or byte store's address operand
+--| The direct handles of a load's or store's address operand
 def sxbu_okD (L D J M T X2 X7 X: class): wff =
-  $ (sx_head X = sym_op -> sx_arg1 X = sx_fLoad8 -> sxbu_dirU L D J M T X2 X7 (sx_arg1 (sx_arg2 X))) /\
-    (sx_head X = sym_eff -> sx_arg1 X = sx_eStore8 -> sxbu_dirU L D J M T X2 X7 (sx_arg1 (sx_arg2 X))) $;
+  $ (sx_head X = sym_op -> sx_arg1 X = sx_fLoad8 \/ sx_arg1 X = sx_fLoad64 -> sxbu_dirU L D J M T X2 X7 (sx_arg1 (sx_arg2 X))) /\
+    (sx_head X = sym_eff -> sx_arg1 X = sx_eStore8 \/ sx_arg1 X = sx_eStore64 -> sxbu_dirU L D J M T X2 X7 (sx_arg1 (sx_arg2 X))) $;
 --| A decoded node's slots: `X6` its counter, `natv X6` its entry `bk_en`; its elements by the bundles at every
 --| counter, index and code value, the constants by `sxbu_okK`, the direct handles by `sxbu_okD`
 theorem sxbu_ins (Tt Ty Ed G L D J M T Q E X1 X2 X3 X4 X5 X6 X7 X: class) {a n u s g: set}

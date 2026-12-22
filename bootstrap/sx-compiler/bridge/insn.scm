@@ -44,7 +44,9 @@
           sxbu_el Ty Ed (c_bk_eMovI c_x_rax (c_p4c_ha X3 X2 (c_p4c_hix X2 U))) (bk_eMovI x_rax (p4c_ha L D (p4c_hix D (sxb_idx U)))) /\
           sx_isNat (c_p4c_direct X2 X7 U) /\
           sxbu_el Ty Ed (c_bk_eMovI c_x_rax (c_p4_hlen X2 (c_p4c_direct X2 X7 U)))
-            (bk_eMovI x_rax (p4_hlen D (natv (c_p4c_direct X2 X7 U))))")
+            (bk_eMovI x_rax (p4_hlen D (natv (c_p4c_direct X2 X7 U)))) /\
+          sxbu_el Ty Ed (c_bk_eMovI c_x_rax (c_p4c_lim64 (c_p4_hlen X2 (c_p4c_direct X2 X7 U))))
+            (bk_eMovI x_rax (p4_lim64 (p4_hlen D (natv (c_p4c_direct X2 X7 U)))))")
 		(def F sxbu_okT ((Ty Ed L X3 S class)) wff
 			#"sxbu_el Ty Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 S)) (bk_eSt x_rax (p4c_ca L (natv S))) /\
           sxbu_el Ty Ed (c_bk_eSt c_x_rcx (c_p4c_ca X3 S)) (bk_eSt x_rcx (p4c_ca L (natv S))) /\
@@ -69,11 +71,12 @@
           sxbu_el Ty Ed (c_bk_eShr (c_bk_dk (c_p4_old X2))) (bk_eShr (bk_dk (p4_old D))) /\
           sxbu_el Ty Ed (c_bk_eMovI c_x_rcx sx_Z) (bk_eMovI x_rcx mz) /\ sxbu_el Ty Ed c_bk_eLdx bk_eLdx /\ sxbu_el Ty Ed c_bk_eStx bk_eStx /\
           sxbu_el Ty Ed c_p4_eLoad8 p4_eLoad8 /\ sxbu_el Ty Ed c_p4_eStore8 p4_eStore8 /\ sxbu_el Ty Ed c_p4_eShl32 p4_eShl32 /\
-          sxbu_el Ty Ed c_p4_eZx8 p4_eZx8 /\ sxbu_el Ty Ed (c_bk_eShr (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) (bk_eShr u20)")
+          sxbu_el Ty Ed c_p4_eZx8 p4_eZx8 /\ sxbu_el Ty Ed (c_bk_eShr (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) (bk_eShr u20) /\
+          sxbu_el Ty Ed c_p4_eLoad64 p4_eLoad64 /\ sxbu_el Ty Ed c_p4_eStore64 p4_eStore64")
 		(def F sxbu_dirU ((L D J M T X2 X7 U class)) wff #"sxbi_dir L D J M T (sxb_idx U) (natv (c_p4c_direct X2 X7 U))")
 		(def F sxbu_okD ((L D J M T X2 X7 X class)) wff
-			#"(sx_head X = sym_op -> sx_arg1 X = sx_fLoad8 -> sxbu_dirU L D J M T X2 X7 (sx_arg1 (sx_arg2 X))) /\
-          (sx_head X = sym_eff -> sx_arg1 X = sx_eStore8 -> sxbu_dirU L D J M T X2 X7 (sx_arg1 (sx_arg2 X)))")
+			#"(sx_head X = sym_op -> sx_arg1 X = sx_fLoad8 \/ sx_arg1 X = sx_fLoad64 -> sxbu_dirU L D J M T X2 X7 (sx_arg1 (sx_arg2 X))) /\
+          (sx_head X = sym_eff -> sx_arg1 X = sx_eStore8 \/ sx_arg1 X = sx_eStore64 -> sxbu_dirU L D J M T X2 X7 (sx_arg1 (sx_arg2 X)))")
 		# the bundles at equal arguments
 		(theorem F sxbu_elCg ((Ty Ed S O S2 O2 class)) #"S = S2 -> O = O2 -> (sxbu_el Ty Ed S O <-> sxbu_el Ty Ed S2 O2)"
 			`(exp (aneqd (Lsyl ir_elCong anl) (Teqeqd (sylc sxb_apEq ,refl anl) anr))))
@@ -89,9 +92,10 @@
 						'(Lsyl bkLc_k_bk_eMovI_1 (Lsyl sxbi_taCg (Lsyl bkLc_k_bk_tix_1 (Lsyl sxb_idxEq Lid))))))
 					(ha (el `(sylc c_bk_eMovIEq ,refl ,(app 'c_p4c_haEq refl refl `(sylc c_p4c_hixEq ,refl Lid)))
 						'(Lsyl bkLc_k_bk_eMovI_1 (Lsyl sxbi_haCg (Lsyl sxbi_hixCg (Lsyl sxb_idxEq Lid))))))
-					(hl (el `(sylc c_bk_eMovIEq ,refl (sylc c_p4_hlenEq ,refl ,de))
-						`(Lsyl bkLc_k_bk_eMovI_1 (Lsyl bkLc_k_bk_fst_0 (Lsyl bkLc_k_bk_snd_0 (Lsyl bkLc_k_bk_at_1 (Lsyl natvEq ,de))))))))
-				`(aneqd (aneqd (aneqd ,ta ,ha) (Lsyl sx_indCong ,de)) ,hl)))
+					(ce `(sylc c_p4_hlenEq ,refl ,de))
+					(oe `(Lsyl p4_hlenCong (Lsyl natvEq ,de)))
+					(hl (λ (c o) (el `(sylc c_bk_eMovIEq ,refl ,c) `(Lsyl bkLc_k_bk_eMovI_1 ,o)))))
+				`(aneqd (aneqd (aneqd (aneqd ,ta ,ha) (Lsyl sx_indCong ,de)) ,(hl ce oe)) ,(hl `(Lsyl c_p4c_lim64Eq ,ce) `(Lsyl p4_lim64Cong ,oe)))))
 		(theorem F sxbu_okTCg ((Ty Ed L X3 S S2 class)) #"S = S2 -> (sxbu_okT Ty Ed L X3 S <-> sxbu_okT Ty Ed L X3 S2)"
 			(lets ((st (el `(sylc c_bk_eStEq ,refl (sylc c_p4c_caEq ,refl Lid)) '(Lsyl bkLc_k_bk_eSt_1 (Lsyl sxbj_caCg (Lsyl natvEq Lid)))))
 					(ld (el `(sylc c_bk_eLdEq ,refl (sylc c_p4c_caEq ,refl Lid)) '(Lsyl bkLc_k_bk_eLd_1 (Lsyl sxbj_caCg (Lsyl natvEq Lid)))))
@@ -244,7 +248,8 @@
 		(define (z name x hyps)
 			(λ (env) (cons 'local (cdr (sxn-case env name 'c_p4c_ins__at_cv_eq (list 'X1 'X2 'X3 'X4 'X5 'X6 'X7 x) hyps '(sx_Nil) '() #t)))))
 		(define (sy . parts) (string->symbol (apply string-append (map (λ (q) (if (symbol? q) (symbol->string q) q)) parts))))
-		(define bin-ops '((Add (sx_fAdd64)) (Sub (sx_fSub64)) (Eq (sx_fEq64)) (Lt (sx_fLtU64)) (Get (sx_fGet V)) (L8 (sx_fLoad8))))
+		(define bin-ops '((Add (sx_fAdd64)) (Sub (sx_fSub64)) (Eq (sx_fEq64)) (Lt (sx_fLtU64)) (Get (sx_fGet V)) (L8 (sx_fLoad8))
+			(L64 (sx_fLoad64))))
 		(define un-ops '((Shr (sx_fShr32)) (Shl (sx_fShl32)) (Zx (sx_fZext8)) (Tr (sx_fTrunc8))))
 		(generate F
 			(λ (env m)
@@ -263,19 +268,20 @@
 			#"U = U2 -> (sxbu_dirU L D J M T X2 X7 U <-> sxbu_dirU L D J M T X2 X7 U2)"
 			`(!! aleqd r (bieqd (Lsyl (!! sxbi_dirX dh dk dn) (Lsyl sxb_idxEq Lid)) (Lsyl Teqeq2 (Lsyl natvEq ,(app 'c_p4c_directEq refl refl 'Lid))))))
 		(theorem F sxbu_okDCg ((L D J M T X2 X7 X Y class)) #"X = Y -> (sxbu_okD L D J M T X2 X7 X <-> sxbu_okD L D J M T X2 X7 Y)"
-			(lets ((c '(imeqd (Lsyl Teqeq1 (Lsyl sx_headEq Lid))
-					(imeqd (Lsyl Teqeq1 (Lsyl sxx_arg1Eq Lid)) (Lsyl (!! sxbu_dirUCg dr) (Lsyl sxx_arg1Eq (Lsyl sxx_arg2Eq Lid)))))))
+			(lets ((f '(Lsyl Teqeq1 (Lsyl sxx_arg1Eq Lid)))
+					(c `(imeqd (Lsyl Teqeq1 (Lsyl sx_headEq Lid))
+					(imeqd (oreqd ,f ,f) (Lsyl (!! sxbu_dirUCg dr) (Lsyl sxx_arg1Eq (Lsyl sxx_arg2Eq Lid)))))))
 				`(aneqd ,c ,c)))
 		(theorem F sxbu_if6 ((X class)) #"sx_isNat (ws_if (sx_isNat X) X sx_Z)"
 			'(cases (mpbird (Lsyl sx_indCong ws_ifT) Lid) (mpbird (Lsyl sx_indCong ws_ifF) (La1i sx_isNat_Z))))
 		# a node's slots per kind: the antecedents of `Po`/`Pe` (op, eff) and `Pt` (any node)
 		(define (Po F)
 			(ss "sx_isNat X6 -> natv X6 = bk_en L J M T -> sxbu_okK Ty Ed L D J M X1 X2 X4 X5 -> sx_isc_IrList sxt_c_Idx B -> ir_isSet K0 -> ("
-				F " = sx_fLoad8 -> sxbu_dirU L D J M T X2 X7 (sx_arg1 B)) -> bk_node L J M T = ir_op (sxb_op G " F ") (sxb_il B) K0 -> "
+				F " = sx_fLoad8 \\/ " F " = sx_fLoad64 -> sxbu_dirU L D J M T X2 X7 (sx_arg1 B)) -> bk_node L J M T = ir_op (sxb_op G " F ") (sxb_il B) K0 -> "
 				"(bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op " F " B C))) Q E <-> p4c_ins L D J M T Q E)"))
 		(define (Pe F)
 			(ss "sx_isNat X6 -> natv X6 = bk_en L J M T -> sxbu_okK Ty Ed L D J M X1 X2 X4 X5 -> sx_isc_IrList sxt_c_Idx B -> ir_isSet K0 -> ("
-				F " = sx_eStore8 -> sxbu_dirU L D J M T X2 X7 (sx_arg1 B)) -> bk_node L J M T = ir_eff (sxb_ef " F ") (sxb_il B) K0 -> "
+				F " = sx_eStore8 \\/ " F " = sx_eStore64 -> sxbu_dirU L D J M T X2 X7 (sx_arg1 B)) -> bk_node L J M T = ir_eff (sxb_ef " F ") (sxb_il B) K0 -> "
 				"(bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_eff " F " B C))) Q E <-> p4c_ins L D J M T Q E)"))
 		(define (Pt X)
 			(ss "ws_isSet X3 -> sx_isNat X6 -> natv X6 = bk_en L J M T -> sxbu_okK Ty Ed L D J M X1 X2 X4 X5 -> sxbu_okD L D J M T X2 X7 " X
@@ -284,10 +290,10 @@
 		(define (nth-eqs es) `(Lsyl sxb_nthEq (Lsyl sxbl_irlEq ,(apply app (cons 'c_p4c_ins__at_cv_eqEq es)))))
 		(define (nth-eq e) (nth-eqs (append (rep refl 7) (list e))))
 		(theorem F sxbu_PoCg ((Ty Ed G L D J M T Q E X1 X2 X3 X4 X5 X6 X7 K0 B C X Y class)) (ss "X = Y -> (" (Po "X") " <-> " (Po "Y") ")")
-			(nest 'imeq2d 5 `(imeqd (imeq1d (Lsyl Teqeq1 Lid))
+			(nest 'imeq2d 5 `(imeqd (imeq1d (oreqd Teqeq1 Teqeq1))
 				(imeqd (Lsyl Teqeq2 ,(p refl (p '(Lsyl sxb_opCg Lid) refl))) (bieq1d ,(nth-eq (app 'sx_op_eq 'Lid refl refl)))))))
 		(theorem F sxbu_PeCg ((Ty Ed L D J M T Q E X1 X2 X3 X4 X5 X6 X7 K0 B C X Y class)) (ss "X = Y -> (" (Pe "X") " <-> " (Pe "Y") ")")
-			(nest 'imeq2d 5 `(imeqd (imeq1d (Lsyl Teqeq1 Lid))
+			(nest 'imeq2d 5 `(imeqd (imeq1d (oreqd Teqeq1 Teqeq1))
 				(imeqd (Lsyl Teqeq2 ,(p refl (p '(Lsyl sxb_efCg Lid) refl))) (bieq1d ,(nth-eq (app 'sx_eff_eq 'Lid refl refl)))))))
 		(theorem F sxbu_PtCg ((Ty Ed G L D J M T Q E X1 X2 X3 X4 X5 X6 X7 X Y class)) (ss "X = Y -> (" (Pt "X") " <-> " (Pt "Y") ")")
 			(nest 'imeq2d 4 `(imeqd sxbu_okDCg (imeqd (Lsyl Teqeq2 sxb_trEq) (bieq1d ,(nth-eq 'Lid))))))
@@ -299,26 +305,28 @@
 		(define (wrap n body) (cond ((= n 0) `(ax_mp ir_czIsSet ,body)) ((= n 1) body) (else `(exp ,(wrap (- n 1) body)))))
 		(define (node h n) `(La1i ,(mpl (sy "sx_" h "_set") (rep 'ws_setSet n))))
 		# an element's typing and decoding: `xa` an operand load (register, operand), `st`/`ld` a counter store or load,
-		# `k` a bundle constant, `hl`/`ta`/`ha` a handle's length, table or heap, `mv` an immediate, `cv` a code value
+		# `k` a bundle constant, `hl`/`hl64`/`ta`/`ha` a handle's length, 64-bit limit, table or heap, `mv` an immediate, `cv` a code value
 		(define (elt nat en kk t)
 			(lets ((pr (λ (e rw) (cons `(Lsyl anl ,e) (if rw `(mEqTrd (Lsyl anr ,e) ,rw) `(Lsyl anr ,e)))))
 					(hI (λ (i) (app '(!! sxbu_hI u hH) i))))
 				(case (car t)
 					((xa) (pr `(Lsyl ,(pj 4 (cadr t)) ,(app '(!! sxbu_xI n u hX) nat (caddr t))) `(Lsyl bkLc_k_bk_eLd_1 (Lsyl sxbi_xaN ,en))))
 					((st) (pr `(Lsyl ,(pj 5 (cadr t)) ,(app '(!! sxbu_tI s hT) nat)) `(Lsyl bkLc_k_bk_eSt_1 (Lsyl sxbj_caCg ,en))))
-					((k) (pr `(Lsyl ,(pj 26 (cadr t)) ,kk) #f))
-					((hl) (pr `(Lsyl ,(pj 4 4) ,(hI (cadr t))) #f))
-					((ta) (pr `(Lsyl ,(pj 4 1) ,(hI (cadr t))) #f))
-					((ha) (pr `(Lsyl ,(pj 4 2) ,(hI (cadr t))) #f))
+					((k) (pr `(Lsyl ,(pj 28 (cadr t)) ,kk) #f))
+					((hl) (pr `(Lsyl ,(pj 5 4) ,(hI (cadr t))) #f))
+					((hl64) (pr `(Lsyl ,(pj 5 5) ,(hI (cadr t))) #f))
+					((ta) (pr `(Lsyl ,(pj 5 1) ,(hI (cadr t))) #f))
+					((ha) (pr `(Lsyl ,(pj 5 2) ,(hI (cadr t))) #f))
 					((mv) (pr `(Lsyl ,(pj 5 5) ,(app '(!! sxbu_tI s hT) (cadr t))) #f))
 					(else (pr `(Lsyl hC ,(cadr t)) #f)))))
 		(define (elts nat en kk toks) (lets ((ts (map (λ (t) (elt nat en kk t)) toks))) (append (map car ts) (map cdr ts))))
 		(define (A7 j) (at (- 7 j) 'anr))
 		(define (Cp n i) (at 7 (pj n i)))
-		# a load8 or store8 node's handle, from its `dirU` antecedent at `F` itself
-		(define (dir L iU) `(iand (Lsyl ws_natSet (Lsyl natvNat (Lsyl ,(pj 4 3) ,(app '(!! sxbu_hI u hH) iU)))) (Lmpd ,refl ,(L (A7 6)))))
+		# a load or store node's handle, from its `dirU` antecedent at `F` itself, `or` its side
+		(define (dir or L iU)
+			`(iand (Lsyl ws_natSet (Lsyl natvNat (Lsyl ,(pj 5 3) ,(app '(!! sxbu_hI u hH) iU)))) (Lmpd (Lsyl ,or ,refl) ,(L (A7 6)))))
 		# per `Op` rule: kind `nul` (operands unused), `un` or `bin` (split by `sxbu_d1`/`sxbu_d2`); `fset` the payload
-		# sets at a lift, `toks` the elements at the operands' proofs
+		# sets at a lift, `toks` the elements at the operands' proofs, `ld` a load's side in `Po` or #f
 		(define (op-case h n kind opq tag leaf lnb lhs mc mnb fset toks ld)
 			(lets ((nd0 `(mEqTrd ,(A7 7) ,(p refl (p `(La1i ,opq) refl))))
 					(id (λ (x) x))
@@ -326,7 +334,7 @@
 					(leafp (λ (L ile ops ts)
 						(apply app (cons (apply lf (cons leaf (cons lnb lhs)))
 							(cons `(mEqTrd ,(L (A7 7)) ,(p refl (p `(La1i ,opq) (p ile refl))))
-								(append (map (λ (f) (f L)) fset) (map iS ops) (list (L (A7 5))) (if ld (list (dir L (car ops))) '())
+								(append (map (λ (f) (f L)) fset) (map iS ops) (list (L (A7 5))) (if ld (list (dir ld L (car ops))) '())
 									(elts (L (A7 1)) (L (A7 2)) (L (A7 3)) ts)))))))
 					(body (case kind
 						((nul)
@@ -352,12 +360,14 @@
 				(list 'fSub64 0 'bin 'sxb_opSub64 "Sub" 'sxbi_opSub 22 '(hE) 'sxbi_mSubc 11 '() (λ (U W) `((xa 1 ,U) (xa 2 ,W) (k 8) (st 1))) #f)
 				(list 'fZext8 0 'un 'sxb_opZext8 "Zx" 'sxbi_opZext8 19 '(hE) 'sxbi_mZxc 10 '() (λ (U) `((xa 1 ,U) (k 25) (st 1))) #f)
 				(list 'fLoad8 0 'bin 'sxb_opLoad8 "L8" 'sxbi_opLoad8 28 '(hE hS) 'sxbi_mL8c 12 '()
-					(λ (U W) `((xa 2 ,W) (k 13) (k 3) (k 19) (k 5) (hl ,U) (k 9) (k 10) (xa 3 ,U) (k 22) (st 1))) #t)
+					(λ (U W) `((xa 2 ,W) (k 13) (k 3) (k 19) (k 5) (hl ,U) (k 9) (k 10) (xa 3 ,U) (k 22) (st 1))) 'orl)
 				(list 'fLtU64 0 'bin 'sxb_opLtU64 "Lt" 'sxbi_opLtU 22 '(hE) 'sxbi_mLtc 11 '()
 					(λ (U W) `((xa 2 ,U) (xa 1 ,W) (k 9) (k 13) (k 14) (k 15) (k 16) (k 11) (k 17) (st 3))) #f)
 				(list 'fTrunc8 0 'un 'sxb_opTrunc8 "Tr" 'sxbi_opTrunc8 19 '(hE) 'sxbi_mTrc 10 '() (λ (U) `((xa 1 ,U) (k 25) (st 1))) #f)
 				(list 'fShr32 0 'un 'sxb_opShr32 "Shr" 'sxbi_opShr 19 '(hE) 'sxbi_mShrc 10 '() (λ (U) `((xa 2 ,U) (k 26) (st 2))) #f)
 				(list 'fShl32 0 'un 'sxb_opShl32 "Shl" 'sxbi_opShl 19 '(hE) 'sxbi_mShlc 10 '() (λ (U) `((xa 2 ,U) (k 24) (st 2))) #f)
+				(list 'fLoad64 0 'bin 'sxb_opLoad64 "L64" 'sxbi_opLoad64 28 '(hE hS) 'sxbi_mL64c 12 '()
+					(λ (U W) `((xa 2 ,W) (k 13) (k 3) (k 19) (k 5) (hl64 ,U) (k 9) (k 10) (xa 3 ,U) (k 27) (st 1))) 'orr)
 				(list 'fConst1 1 'nul 'sxb_opConst1 #f 'sxbi_opConst1 19 '(hE) #f 0
 					(list (λ (L) (L `(Lsyl ws_natSet (Lsyl natvNat ,(Cp 1 1)))))) (λ () `((mv ,(Cp 1 1)) (st 1))) #f)
 				(list 'fConst64 1 'nul 'sxb_opConst64 #f 'sxbi_opConst64 19 '(hE) #f 0
@@ -376,22 +386,21 @@
 				(hT #"sx_isNat s -> sxbu_okT Ty Ed L X3 s") (hC #"g ec. Tt -> sxbu_okC Ty Ed L X1 G g"))
 			(ss "sx_isc_Op Tt F -> " (Po "F"))
 			`(Lsyl (!! sx_abE aw av sxbu_PoCg) (!! sx_isc_OpInd g ob ,@(map (λ (c) (apply op-case c)) op-cases))))
-		# per `Eff` rule, split by `sxbu_d3`
-		(define (ef-case h n)
-			(lets ((st? (eq? h 'eStore8))
-					(effp (if st? '(La1i sx_isc_Eff_eStore8) `(Lsyl sx_isc_Eff_eSet ,(Cp 1 1))))
+		# per `Eff` rule, split by `sxbu_d3`; `st` a store's rule, decoding, slots, side in `Pe`, bound and access, or #f
+		(define (ef-case h n st)
+			(lets ((st? (pair? st))
+					(sp (λ (i) (list-ref st i)))
+					(effp (if st? `(La1i ,(sp 0)) `(Lsyl sx_isc_Eff_eSet ,(Cp 1 1))))
 					(hO (app (lf0 'sxbi_mEffc 11) (A7 7) `(Lsyl sxc_efS ,effp) `(Lsyl sxb_ilSet ,(A7 4)) (A7 5)))
 					(L (λ (x) (at 4 x))) (iU (at 3 'anr)) (iW (at 2 'anr)) (iV (at 1 'anr))
 					(ile `(mEqTrd (Lsyl sxb_ilEq anr) ,(app 'sxbu_il3 iU iW iV)))
-					(ndl `(mEqTrd ,(L (A7 7)) ,(p refl (p (if st? '(La1i sxb_efStore8) '(La1i sxb_efSet)) (p ile refl)))))
+					(ndl `(mEqTrd ,(L (A7 7)) ,(p refl (p (if st? `(La1i ,(sp 1)) '(La1i sxb_efSet)) (p ile refl)))))
 					(sets (append (if st? '() (list ((tyS (Cp 1 1)) L))) (map iS (list iU iW iV)) (list (L (A7 5)))))
-					(pre (if st?
-						(list (dir L iU) `(mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne 'eStore8 'eSet))))
-						(list '(La1i sx_headNode))))
+					(pre (list (if st? (dir (sp 3) L iU) '(La1i sx_headNode))))
 					(toks (if st?
-						`((xa 2 ,iW) (k 13) (k 3) (k 19) (k 5) (hl ,iU) (k 9) (k 10) (xa 3 ,iU) (xa 1 ,iV) (k 23))
+						`((xa 2 ,iW) (k 13) (k 3) (k 19) (k 5) (,(sp 4) ,iU) (k 9) (k 10) (xa 3 ,iU) (xa 1 ,iV) ,(sp 5))
 						`((xa 2 ,iW) (k 18) (k 3) (k 19) (k 5) (xa 3 ,iU) (xa 1 ,iV) (k 21))))
-					(lfp (apply app (cons (if st? (lf 'sxbi_effStore8 32 'hE 'hS) (lf 'sxbi_effSet 32 'hE 'hS))
+					(lfp (apply app (cons (lf (if st? (sp 2) 'sxbi_effSet) 32 'hE 'hS)
 						(cons ndl (append sets pre (elts (L (A7 1)) (L (A7 2)) (L (A7 3)) toks))))))
 					(body `(!! sxbu_d3 dx dy dz ,(A7 4) sxbu_zE0 sxbu_zE1 sxbu_zE2 sxbu_zEM ,hO
 						,(exs 4 `(bitrd ,(nth-eq (app 'sx_eff_eq refl 'anr refl)) ,lfp)))))
@@ -401,14 +410,16 @@
 				(hX #"sx_isNat n -> u ec. sxt_c_Idx -> sxbu_okX Ty Ed L X3 n u") (hH #"u ec. sxt_c_Idx -> sxbu_okH Ty Ed L D X2 X3 X7 u")
 				(hT #"sx_isNat s -> sxbu_okT Ty Ed L X3 s"))
 			(ss "sx_isc_Eff F -> " (Pe "F"))
-			`(Lsyl (!! sx_abE aw av sxbu_PeCg) (!! sx_isc_EffInd g ,(ef-case 'eStore8 0) ,(ef-case 'eSet 1))))
+			`(Lsyl (!! sx_abE aw av sxbu_PeCg) (!! sx_isc_EffInd g
+				,(ef-case 'eStore8 0 '(sx_isc_Eff_eStore8 sxb_efStore8 sxbi_effStore8 orl hl (k 23)))
+				,(ef-case 'eStore64 0 '(sx_isc_Eff_eStore64 sxb_efStore64 sxbi_effStore64 orr hl64 (k 28))) ,(ef-case 'eSet 1 #f))))
 		# per `Term` rule; a jump at the counter `X6` made a numeral whatever it is, for `sxbi_jmp`'s closed premises
 		(define (B6 j) (at (- 6 j) 'anr))
 		(define (Ct n i) (at 6 (pj n i)))
 		(define (tm-case h n ar body) (wrap n `(sylc (!! sx_abI aw av sxbu_PtCg) ,(node h ar) ,(exs 6 body))))
-		(define (dirT sel F)
+		(define (dirT sel)
 			`(exp (mpbid (Lsyl (!! sxbu_dirUCg dr) (Lsyl sxx_arg1Eq (La1i sx_arg2Node)))
-				(Lmpd (mEqTrd (La1i sx_arg1Node) anr) (Lmpd (La1i sx_headNode) (Lsyl ,sel ,(at 1 (B6 5))))))))
+				(Lmpd (mpbird (La1i (ax_mp sx_arg1Node (oreqd Teqeq1 Teqeq1))) anr) (Lmpd (La1i sx_headNode) (Lsyl ,sel ,(at 1 (B6 5))))))))
 		(define tm-jmp
 			(lets ((e6 `(Lsyl ws_ifT ,(B6 2)))
 					(n6 '(La1i sxbu_if6))
@@ -420,7 +431,7 @@
 					(tc (λ (k s) `(Lsyl ,(pj 5 k) ,(app tI s))))
 					(ip (Ct 2 1))
 					(xp `(Lsyl ,(pj 4 2) ,(app xI n6 ip)))
-					(kj `(Lsyl ,(pj 26 5) ,(B6 4)))
+					(kj `(Lsyl ,(pj 28 5) ,(B6 4)))
 					(leaf (append (list '!! 'sxbi_jmp 'n 'u 's) (cdddr (bvn 54 #t))
 						(list 'hE 'hS '(!! sxb_idxEs a) '(ax_mp sxt_c_IdxSized (!! sxx_inT dv4))
 							`(Lsyl anl ,(xc 1))
@@ -446,10 +457,10 @@
 			(lets ((ks (λ (c) `(Lsyl sxb_tmSet ,c))))
 				`(Lsyl (!! sx_abE aw av sxbu_PtCg) (!! sx_isc_TermInd tp tq tr
 					,(tm-case 'op 4 3
-						(app '(!! sxbu_op a n u s g hE hS hG hX hH hT hC) (Ct 4 1) (B6 2) (B6 3) (B6 4) (Ct 4 2) (ks (Ct 4 3)) (dirT 'anl 'sx_fLoad8)
+						(app '(!! sxbu_op a n u s g hE hS hG hX hH hT hC) (Ct 4 1) (B6 2) (B6 3) (B6 4) (Ct 4 2) (ks (Ct 4 3)) (dirT 'anl)
 							`(mEqTrd ,(B6 6) ,(app 'sxb_tmOp (Ct 4 1) (Ct 4 2) (Ct 4 3) `(Lsyl (!! sxc_opSet g hG) ,(Ct 4 1))))))
 					,(tm-case 'eff 4 3
-						(app '(!! sxbu_ef a n u s hE hS hX hH hT) (Ct 4 1) (B6 2) (B6 3) (B6 4) (Ct 4 2) (ks (Ct 4 3)) (dirT 'anr 'sx_eStore8)
+						(app '(!! sxbu_ef a n u s hE hS hX hH hT) (Ct 4 1) (B6 2) (B6 3) (B6 4) (Ct 4 2) (ks (Ct 4 3)) (dirT 'anr)
 							`(mEqTrd ,(B6 6) ,(app 'sxb_tmEff (Ct 4 1) (Ct 4 2) (Ct 4 3) `(Lsyl sxc_efS ,(Ct 4 1))))))
 					,(tm-case 'br 5 3
 						(apply app (cons (lf 'sxbi_br 13 'hE)

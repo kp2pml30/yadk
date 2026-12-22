@@ -311,17 +311,17 @@
 			(with-dummies (aux1 aux2 aux3 aux4 aux5) (sOkSel 4)))
 		# What a byte operation's support says, and the operations that are not byte operations
 		(def F local p4cS_fnew ((f set) (dummy h set)) wff
-			#"E. h f = ir_fMem h \/ ((f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fTrunc8) \/ f = ir_fZext8 \/ f = ir_fLoad8)")
+			#"E. h f = ir_fMem h \/ ((f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fTrunc8) \/ f = ir_fZext8 \/ p4c_load f)")
 		(def F local p4cS_fhas ((L D J M T X class) (dummy r set)) wff #"E. r p4c_direct L D J M T X r")
 		(def F local p4cS_fnewC ((L D J M T class) (f a set) (dummy h r x y set)) wff
-			#"E. h ((f = ir_fMem h /\ a = cz) /\ E. r (word_below (p4_nh D) r /\ p4_handle D r = h)) \/ ((f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fTrunc8) /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w64))) \/ (f = ir_fZext8 /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w8))) \/ (f = ir_fLoad8 /\ E. x E. y (a = ir_l2 x y /\ (p4cS_fhas L D J M T x /\ p4c_arg L J M T y (ir_tWord ir_w64))))")
+			#"E. h ((f = ir_fMem h /\ a = cz) /\ E. r (word_below (p4_nh D) r /\ p4_handle D r = h)) \/ ((f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fTrunc8) /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w64))) \/ (f = ir_fZext8 /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w8))) \/ (p4c_load f /\ E. x E. y (a = ir_l2 x y /\ (p4cS_fhas L D J M T x /\ p4c_arg L J M T y (ir_tWord ir_w64))))")
 		(theorem F p4cS_fnewT ((L D J M T class) (f a f1 a1 set)) #"f1 = f -> a1 = a -> p4cS_fnewC L D J M T f1 a1 -> p4cS_fnewC L D J M T f a"
 			(with-dummies (aux1 aux2 aux3 aux4)
 				(let ((F% '(Lsyl Teqeq1 anl)) (A '(Lsyl Teqeq1 anr)))
 					`(exp
 						(bi1d
 							(oreqd (oreqd (oreqd (exeqd (aneq1d (aneqd ,F% ,A))) (aneqd (oreqd (oreqd ,F% ,F%) ,F%) (exeqd (aneq1d ,A))))
-									(aneqd ,F% (exeqd (aneq1d ,A)))) (aneqd ,F% (exeqd (exeqd (aneq1d ,A))))))))))
+									(aneqd ,F% (exeqd (aneq1d ,A)))) (aneqd (oreqd ,F% ,F%) (exeqd (exeqd (aneq1d ,A))))))))))
 		(theorem F p4cS_fnewE ((L D J M T class) (f a k set))
 			#"p4c_op1 L D J M T -> bk_node L J M T = ir_op f a k -> paLT (bk_en L J M T) bk_fs /\ p4cS_fnewC L D J M T f a"
 			(let ((inj '(Lsyl sem_injO (mEqTrd (opsSym (Lsyl anr anl)) anrl))))
@@ -342,12 +342,12 @@
 					(Lsyl orr (Lsyl orr anl)))))
 		(theorem F p4cS_foldK
 			((bound h set) (A class) (f set) (n1 #"~ A = ir_fMem h") (n2 #"~ A = ir_fShr32") (n3 #"~ A = ir_fShl32") (n4 #"~ A = ir_fTrunc8")
-				(n5 #"~ A = ir_fZext8") (n6 #"~ A = ir_fLoad8"))
+				(n5 #"~ A = ir_fZext8") (n6 #"~ A = ir_fLoad8") (n7 #"~ A = ir_fLoad64"))
 			#"f = A -> ~ p4cS_fnew f"
 			(let* ((no (lambda (n up) `(sylc absurd (La1i ,n) (mEqTrd (opsSym ,(sUp up 'anl)) anr)))) (n (lambda (k) `(exp ,(no k 1)))))
-				`(inotda (Lmpd anr (eord ,(sElim '(h) (no 'n1 1)) (eord (eord (eord (eord ,(n 'n2) ,(n 'n3)) ,(n 'n4)) ,(n 'n5)) ,(n 'n6)))))))
+				`(inotda (Lmpd anr (eord ,(sElim '(h) (no 'n1 1)) (eord (eord (eord (eord ,(n 'n2) ,(n 'n3)) ,(n 'n4)) ,(n 'n5)) (eord ,(n 'n6) ,(n 'n7))))))))
 		(define (ne a b) (apart (list a) (list b)))
-		(define (old-tag a) `(!! p4cS_foldK h8 ,@(map (λ (b) (ne a b)) '(ir_fMem ir_fShr32 ir_fShl32 ir_fTrunc8 ir_fZext8 ir_fLoad8))))
+		(define (old-tag a) `(!! p4cS_foldK h8 ,@(map (λ (b) (ne a b)) '(ir_fMem ir_fShr32 ir_fShl32 ir_fTrunc8 ir_fZext8 ir_fLoad8 ir_fLoad64))))
 		(theorem F p4cS_fokK ((L D J M T class) (f a set)) #"p4cS_fokC L D J M T f a -> ~ p4cS_fnew f"
 			(let ((t old-tag))
 				(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
@@ -503,10 +503,10 @@
 										`(iand (Lsyl anlr anr)
 											(mpbid (Lsyl (!! exeqd r (aneq2d (Lsyl Teqeq2 Lid))) (sylc (bkS_fhdEq ir_catS9 ir_setIsSet ir_setIsSet) (Lsyl anll anr) (Lsyl anl anl))) (Lsyl anr anr))))
 									(syl5 anl (eord (eord ,(no 'ir_fShr32) ,(no 'ir_fShl32)) ,(no 'ir_fTrunc8)))) (syl5 anl ,(no 'ir_fZext8)))
-							(syl5 anl ,(no 'ir_fLoad8))))))))
+							(syl5 anl (eord ,(no 'ir_fLoad8) ,(no 'ir_fLoad64)))))))))
 		# The result type of a byte operation
 		(theorem F p4cS_fextN ((X Y class) (f a k set) (bound h set))
-			#"X = ir_op f a k -> ((f = ir_fLoad8 \/ f = ir_fTrunc8) /\ Y = ir_tWord ir_w8) \/ (((f = ir_fZext8 \/ f = ir_fShr32 \/ f = ir_fShl32) /\ Y = ir_tWord ir_w64) \/ E. h (f = ir_fMem h /\ Y = ir_tMem ir_w64)) -> p4c_extraTy X Y"
+			#"X = ir_op f a k -> ((f = ir_fLoad8 \/ f = ir_fTrunc8) /\ Y = ir_tWord ir_w8) \/ (((f = ir_fZext8 \/ f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fLoad64) /\ Y = ir_tWord ir_w64) \/ E. h (f = ir_fMem h /\ Y = ir_tMem ir_w64)) -> p4c_extraTy X Y"
 			(let*
 				((e (lambda (p) `(opsSym (Lsyl (bi2i mSetEq) ,p)))) (F% '(Lsyl Teqeq1 Lid)))
 				`(exp
@@ -522,10 +522,10 @@
 														(sylc ir_pairEq (La1i mEqId)
 															(sylc ir_pairEq ,(e '(Lsyl anl (Lsyl anr anr))) (sylc ir_pairEq ,(e '(Lsyl anl anr)) ,(e 'anl)))))
 													(mpbid
-														(Lsyl (oreqd (aneq1d (oreqd ,F% ,F%)) (oreqd (aneq1d (oreqd (oreqd ,F% ,F%) ,F%)) (!! exeqd h (aneq1d ,F%)))) ,(e '(Lsyl anl (Lsyl anr anr))))
+														(Lsyl (oreqd (aneq1d (oreqd ,F% ,F%)) (oreqd (aneq1d (oreqd (oreqd (oreqd ,F% ,F%) ,F%) ,F%)) (!! exeqd h (aneq1d ,F%)))) ,(e '(Lsyl anl (Lsyl anr anr))))
 														(Lsyl anr (Lsyl anr (Lsyl anr anr)))))))))))))))
 		(theorem F p4cS_fresN ((X Y class) (f a k set) (bound h set))
-			#"X = ir_op f a k -> ((f = ir_fLoad8 \/ f = ir_fTrunc8) /\ Y = ir_tWord ir_w8) \/ (((f = ir_fZext8 \/ f = ir_fShr32 \/ f = ir_fShl32) /\ Y = ir_tWord ir_w64) \/ E. h (f = ir_fMem h /\ Y = ir_tMem ir_w64)) -> p4c_resTy X Y"
+			#"X = ir_op f a k -> ((f = ir_fLoad8 \/ f = ir_fTrunc8) /\ Y = ir_tWord ir_w8) \/ (((f = ir_fZext8 \/ f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fLoad64) /\ Y = ir_tWord ir_w64) \/ E. h (f = ir_fMem h /\ Y = ir_tMem ir_w64)) -> p4c_resTy X Y"
 			'(syl6 orr p4cS_fextN))
 		# The heap argument of a byte access has heap type
 		(theorem F p4cS_defAtO ((L J M T X A B class)) #"A = B -> (p4c_defAt L J M T X A <-> p4c_defAt L J M T X B)"

@@ -81,7 +81,7 @@
 		(define il-idx '(!! sxn_ilSized c (!! sxn_idxSz c)))
 		(theorem F sxn_opSized ((T X class) (bound a set) (hS #"a ec. T -> sx_sized a")) #"sx_isc_Op T X -> sx_sized X"
 			`(Lsyl ,abE (!! sx_isc_OpInd a b
-				,@(map (λ (c) (szcase c 0 '())) '("fEq64" "fAdd64" "fSub64" "fZext8" "fLoad8" "fLtU64" "fTrunc8" "fShr32" "fShl32"))
+				,@(map (λ (c) (szcase c 0 '())) '("fEq64" "fAdd64" "fSub64" "fZext8" "fLoad8" "fLtU64" "fTrunc8" "fShr32" "fShl32" "fLoad64"))
 				,(szcase "fConst1" 1 (list (by 'sx_natSized 1)))
 				,(szcase "fConst64" 1 (list (by 'sx_natSized 1)))
 				,(szcase "fGet" 1 (list (by 'sxn_tySized 1)))
@@ -89,7 +89,7 @@
 				,(szcase "fMem" 1 (list (by 'sxn_idxSized 1)))
 				,(szcase "fTable" 2 (list (by 'sxn_idxSized 1) (by 'sxn_tySized 2))))))
 		(theorem F sxn_effSized ((X class)) #"sx_isc_Eff X -> sx_sized X"
-			`(Lsyl ,abE (!! sx_isc_EffInd a ,(szcase "eStore8" 0 '()) ,(szcase "eSet" 1 (list (by 'sxn_tySized 1))))))
+			`(Lsyl ,abE (!! sx_isc_EffInd a ,(szcase "eStore8" 0 '()) ,(szcase "eStore64" 0 '()) ,(szcase "eSet" 1 (list (by 'sxn_tySized 1))))))
 		(theorem F sxn_tmSized ((T X class) (bound a set) (hS #"a ec. T -> sx_sized a")) #"sx_isc_Term T X -> sx_sized X"
 			`(Lsyl ,abE (!! sx_isc_TermInd p q r
 				,(szcase "op" 4 (list (by '(!! sxn_opSized a hS) 1) (by il-idx 2) (by-ih 4)))

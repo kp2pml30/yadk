@@ -36,7 +36,9 @@
 		(list "p4 eLoad8" (slot c-p4-eLoad8) '(15 182 4 10 144 144 144 144 144 144))
 		(list "p4 eStore8" (slot c-p4-eStore8) '(136 4 10 144 144 144 144 144 144 144))
 		(list "p4 eZx8" (slot c-p4-eZx8) '(15 182 192 144 144 144 144 144 144 144))
-		(list "p4 eShl32" (slot c-p4-eShl32) '(72 193 225 32 144 144 144 144 144 144))))
+		(list "p4 eShl32" (slot c-p4-eShl32) '(72 193 225 32 144 144 144 144 144 144))
+		(list "p4 eLoad64" (slot c-p4-eLoad64) '(72 139 4 10 144 144 144 144 144 144))
+		(list "p4 eStore64" (slot c-p4-eStore64) '(72 137 4 10 144 144 144 144 144 144))))
 
 (define tests
 	(append

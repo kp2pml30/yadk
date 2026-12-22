@@ -7,7 +7,7 @@
 		c-bk-fs c-bk-ltN c-bk-ten c-bk-nopB c-bk-oLd c-bk-oSt c-bk-sh63 c-p4-b6 c-p4-b88 c-p4-bc0 c-p4-bc1 c-p4-be1
 		c-bk-hi c-bk-lo c-bk-pad c-bk-e2 c-bk-e3 c-bk-4 c-bk-e4 c-bk-eMovI c-bk-eMovR c-bk-eAdd c-bk-eSub
 		c-bk-eJrcxz c-bk-eJmp c-bk-eSys c-bk-eNop c-bk-le32 c-bk-eAbs c-bk-eLd c-bk-eSt c-bk-eLdx c-bk-eStx
-		c-bk-eShr c-p4-eLoad8 c-p4-eStore8 c-p4-eZx8 c-p4-eShl32)
+		c-bk-eShr c-p4-eLoad8 c-p4-eStore8 c-p4-eZx8 c-p4-eShl32 c-p4-eLoad64 c-p4-eStore64)
 	(begin
 		(define-sx sx-cc-bk-emit (sx-cc-wr)
 			# `u40`
@@ -93,4 +93,8 @@
 			(define-fn (c-p4-eZx8) (List Nat) (c-bk-e3 (c-x-escape) (c-p4-b6) (c-p4-bc0)))
 			# `p4_eShl32`: `bk_e4 x_rexW p4_bc1 p4_be1 u20`
 			(define-fn (c-p4-eShl32) (List Nat) (c-bk-e4 (c-x-rexW) (c-p4-bc1) (c-p4-be1) 32))
+			# `p4_eLoad64`: `MOV RAX, [RDX + RCX]`
+			(define-fn (c-p4-eLoad64) (List Nat) (c-bk-e4 (c-x-rexW) (c-bk-oLd) 4 (c-bk-ten)))
+			# `p4_eStore64`: `MOV [RDX + RCX], RAX`
+			(define-fn (c-p4-eStore64) (List Nat) (c-bk-e4 (c-x-rexW) (c-bk-oSt) 4 (c-bk-ten)))
 			)))

@@ -32,11 +32,26 @@
 			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong bkLc-tab 'p4c_ureg 0))))
 		(theorem F p4cL_uopCong ((Xc Yc class)) #"Xc = Yc -> p4c_uop Xc = p4c_uop Yc"
 			(mm1-proof (mm1-with-dummies (aux1 aux2) (bkLc-cong bkLc-tab 'p4c_uop 0))))
+		(theorem F p4cL_wideCong ((Xc Yc class)) #"Xc = Yc -> (p4c_wide Xc <-> p4c_wide Yc)" '(oreqd Teqeq1 Teqeq1))
+		(theorem F p4cL_limF ((Z Xc Yc class)) #"Xc = Yc -> p4c_lim Xc Z = p4c_lim Yc Z"
+			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong bkLc-tab 'p4c_lim 0))))
+		(define bkLc-tab (bkLc-lemma bkLc-tab 'p4_lim64 'p4_lim64Cong))
+		(theorem F p4cL_limZ ((F Xc Yc class)) #"Xc = Yc -> p4c_lim F Xc = p4c_lim F Yc"
+			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong bkLc-tab 'p4c_lim 1))))
+		(theorem F p4cL_stTyCong ((Xc Yc class)) #"Xc = Yc -> p4c_stTy Xc = p4c_stTy Yc"
+			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong bkLc-tab 'p4c_stTy 0))))
+		(theorem F p4cL_ldOpCong ((Xc Yc class)) #"Xc = Yc -> p4c_ldOp Xc = p4c_ldOp Yc"
+			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong bkLc-tab 'p4c_ldOp 0))))
+		(theorem F p4cL_stOpCong ((Xc Yc class)) #"Xc = Yc -> p4c_stOp Xc = p4c_stOp Yc"
+			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong bkLc-tab 'p4c_stOp 0))))
 		(define bkLc-tab
 			(pipe bkLc-tab
 				(bkLc-lemma 'p4c_ha mm1-undef mm1-undef 'p4cL_haCong)
 				(bkLc-lemma 'p4c_ureg 'p4cL_uregCong)
-				(bkLc-lemma 'p4c_uop 'p4cL_uopCong)))
+				(bkLc-lemma 'p4c_uop 'p4cL_uopCong)
+				(bkLc-lemma 'p4c_lim 'p4cL_limF 'p4cL_limZ)
+				(bkLc-lemma 'p4c_ldOp 'p4cL_ldOpCong)
+				(bkLc-lemma 'p4c_stOp 'p4cL_stOpCong)))
 		# Every encoding is a byte sequence of a slot's length
 		(theorem F p4cL_uopOk ((X class)) #"bkL_ok (p4c_uop X)"
 			'(ax_mp tru @ casesd
@@ -44,9 +59,12 @@
 				(exp @ mpbird (Lsyl bkL_okCong (Lsyl wr_iteF anr))
 					(casesd (exp @ mpbird (Lsyl bkL_okCong (Lsyl wr_iteT anr)) (La1i bkL_okE4))
 						(exp @ mpbird (Lsyl bkL_okCong (Lsyl wr_iteF anr)) (La1i bkL_okE3))))))
+		(theorem F p4cL_iteOk ((p wff) (A B class) (hA #"bkL_ok A") (hB #"bkL_ok B")) #"bkL_ok (wr_ite p A B)"
+			'(ax_mp tru @ casesd (exp @ mpbird (Lsyl bkL_okCong (Lsyl wr_iteT anr)) (La1i hA))
+				(exp @ mpbird (Lsyl bkL_okCong (Lsyl wr_iteF anr)) (La1i hB))))
 		(define (enc-ok x)
 			(define new
-				(assq (car x) '((p4_eLoad8 . bkL_okE4) (p4_eStore8 . bkL_okE3) (p4_eZx8 . bkL_okE3) (p4_eShl32 . bkL_okE4) (p4c_uop . p4cL_uopOk))))
+				(assq (car x) '((p4c_ldOp . (p4cL_iteOk bkL_okE4 bkL_okE4)) (p4c_stOp . (p4cL_iteOk bkL_okE4 bkL_okE3)) (p4_eZx8 . bkL_okE3) (p4_eShl32 . bkL_okE4) (p4c_uop . p4cL_uopOk))))
 			(if new (cdr new) (bkL-encOk x)))
 		(define codes '(p4c_ins0 p4c_ins1 p4c_mcode p4c_jcode bk_ltCode p4c_ucode p4c_gcode))
 		# `(slot-ok e)` proves `e -> bkL_ok E` for a formula whose disjuncts each fix `E` to an encoding, else `#false`
@@ -75,7 +93,9 @@
 			'(Lsyl bkL_mat p4cL_insOk))
 		# Functionality: both sides split into atoms; node terms and heads are matched as `ir_pair` trees, phases as
 		# numerals, and what is left has the same encoding on both sides
-		(define heads '(p4c_unary ir_fMem ir_fLoad8 ir_fShr32 ir_fShl32 ir_fZext8 ir_fTrunc8 ir_eStore8 ir_n14 u10 u20))
+		(define heads
+			'(p4c_unary p4c_load p4c_store ir_fMem ir_fLoad8 ir_fShr32 ir_fShl32 ir_fZext8 ir_fTrunc8 ir_fLoad64 ir_eStore8 ir_eStore64
+				ir_n14 ir_n15 u10 u20))
 		# The definition `h` at `args`, its dummies named on from counter `k`: `agree` tells variables by their names
 		(define (unfold h args k)
 			(tac-bind (mm1-lookup k 'n 1)
@@ -174,7 +194,7 @@
 								(Lsyl Teqeq1 (bi2i mSetEq)))) (Lsyl anr (Lsyl anl anll)))))))
 		# Nodes of the 2 slot tables differ
 		(theorem F p4cL_newNode ((L D J M T Q E class) (bound f a k h set))
-			#"p4c_ins1 L D J M T Q E -> E. f E. a E. k (bk_node L J M T = ir_op f a k /\ ((E. h f = ir_fMem h \/ p4c_unary f) \/ f = ir_fLoad8)) \/ E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ f = ir_eStore8)"
+			#"p4c_ins1 L D J M T Q E -> E. f E. a E. k (bk_node L J M T = ir_op f a k /\ ((E. h f = ir_fMem h \/ p4c_unary f) \/ p4c_load f)) \/ E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ p4c_store f)"
 			(with-dummies (aux1 aux2 aux3 aux4) '(eori
 				(Lsyl orl @ !! eximi f @ !! eximi a @ !! eximi k @ iand anl
 					(Lsyl (eori (eori (Lsyl orl (Lsyl orl (!! eximi h anl))) (Lsyl orl (Lsyl orr anl))) (Lsyl orr anl)) anr))
@@ -182,8 +202,8 @@
 		(define new-node
 			'(or
 				(wex f (wex a (wex k (wa (wceq (bk_node L J M T) (ir_op (cv f) (cv a) (cv k)))
-					(or (or (wex h (wceq (cv f) (ir_fMem (cv h)))) (p4c_unary (cv f))) (wceq (cv f) (ir_fLoad8)))))))
-				(wex f (wex a (wex k (wa (wceq (bk_node L J M T) (ir_eff (cv f) (cv a) (cv k))) (wceq (cv f) (ir_eStore8))))))))
+					(or (or (wex h (wceq (cv f) (ir_fMem (cv h)))) (p4c_unary (cv f))) (p4c_load (cv f)))))))
+				(wex f (wex a (wex k (wa (wceq (bk_node L J M T) (ir_eff (cv f) (cv a) (cv k))) (p4c_store (cv f))))))))
 		(theorem F p4cL_ins1Fun ((L D J M T Q E E2 class))
 			#"p4c_heapsOk D -> p4c_ins1 L D J M T Q E -> p4c_ins1 L D J M T Q E2 -> E = E2"
 			(mm1-proof
