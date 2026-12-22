@@ -52,6 +52,14 @@ theorem abp_popAt (V P R K N S K2: class) {a x t d: set}:
   E. a E. x E. t E. d (((x_fetchAt V P (pAdd u1 u1) /\ cpu_sx (x_codeAt V P (pAdd u1 u1)) u80 d) /\
       (a = a64_wrap (pAdd (x_reg R x_rax) d) /\ N = pAdd P (pAdd (pAdd u1 u1) u1))) /\
     ((cpu_pop K R x t /\ x_movEffect R S cpu_rsp t) /\ mem_raw_storeRel K a u8 x K2)) $;
+--| `CMP qword [rbx + disp32], imm8`, ModRM `0xBB`
+theorem abp_cmpImmCell (V P R K N S K2: class) {a x y d f: set}:
+  $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x83) /\ a64_at V P u2 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. y E. d ((((cpu_four V P (pAdd u2 u1) /\ cpu_sx (cpu_d4 V P (pAdd u2 u1)) u80000000 d) /\
+      a = a64_wrap (pAdd (x_reg R cpu_rbx) d)) /\
+    ((x_fetchAt V P (pAdd (pAdd u2 u1) u4) /\ cpu_sx (x_codeAt V P (pAdd (pAdd u2 u1) u4)) u80 y) /\
+      N = pAdd (pAdd P (pAdd (pAdd u2 u1) u4)) u1)) /\
+    (mem_raw_loadRel K a u8 x /\ (E. f (cpu_cmpFlags f x y /\ x_movEffect R S x_flags f) /\ K2 = K))) $;
 --| `MOV cl, [rbx + disp32]`, ModRM `0x8B`
 theorem abp_movClCell (V P R K N S K2: class) {a x d: set}:
   $ a64_at V P mz cpu_x8A /\ a64_at V P u1 (Tb1 (Tb1 (Tb0 (Tb1 u8)))) -> cpu_ins V P R K N S K2 ->

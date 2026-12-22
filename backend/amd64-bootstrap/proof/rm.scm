@@ -105,5 +105,30 @@
 		(define (mov-cl o near) (ea-form 'abp_movClOf '(anl anl) '((a . #t) (je . #f) (x . #t)) #f '(anl anr) 1 3 o near '(anr)
 			(λ (body r) `(iand ,(ea-fin body r '(anr anl anl)) (iand ,(body '(anr anl anr)) ,(body '(anr anr)))))))
 		(define cl-rest "(K2 = K /\\ (mem_raw_loadRel K a u1 x /\\ cpu_low8 R S x_rcx x))")
+		(theorem F abp_immC ((V P I J W X class)) #"I = J -> (cpu_imm V P I W X <-> cpu_imm V P J W X)" (proof (by congr)))
+		(theorem F abp_nC ((P I J W U class)) #"I = J /\ W = U -> pAdd (pAdd P I) W = pAdd (pAdd P J) U" (proof (by congr)))
+		(theorem F pub abp_cmpImmCell ((V P R K N S K2 class) (bound a x y d f set))
+			(strs "(a64_at V P mz x_rexW /\\ a64_at V P u1 cpu_x83) /\\ a64_at V P u2 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) -> "
+				"cpu_ins V P R K N S K2 -> E. a E. x E. y E. d (((" (disp #f "u2") " /\\ a = a64_wrap (pAdd (x_reg R cpu_rbx) d)) /\\ "
+				"((x_fetchAt V P (pAdd (pAdd u2 u1) u4) /\\ cpu_sx (x_codeAt V P (pAdd (pAdd u2 u1) u4)) u80 y) /\\ "
+				"N = pAdd (pAdd P (pAdd (pAdd u2 u1) u4)) u1)) /\\ "
+				"(mem_raw_loadRel K a u8 x /\\ (E. f (cpu_cmpFlags f x y /\\ x_movEffect R S x_flags f) /\\ K2 = K)))")
+			(let* ((imm-op (λ (y) `(Lmpd ,(pth '(anr anl anl)) (Lcom12 (!! eex we (!! eex je (Lcom12 (exp ,y))))))))
+					(no-add `(sylc absurd (Lsyl abp_eaNot (iand (iand ,(ne-oct 64 0 3 187) ,(ne-oct 128 0 3 187)) ,(pth '(anl anl anl anl anr))))
+						,(pth '(anr anr anl anl))))
+					(no-32 `(sylc absurd (La1i ,(bkM-ne 131 129))
+						(sylc Teqtr3 (Lsyl anr ,(pth '(anl anl anl anl anl anl anr))) (Lsyl anr ,(pth '(anr anr))))))
+					(w-eq (pth '(anl anr anl)))
+					(j-eq (pth '(anr anr anr)))
+					(fin `(iand
+						(iand (iand ,(pth '(anr anl)) ,(pth '(anr anr anl)))
+							(iand (sylc abp_imm1 ,w-eq (mpbird (Lsyl abp_immC (opsSym ,j-eq)) ,(pth '(anl anl anr anr anl anr))))
+								(mEqTrd ,(pth '(anl anl anr anr anr)) (Lsyl abp_nC (iand ,j-eq ,w-eq)))))
+						(iand ,(pth '(anl anl anl anr anl anr)) ,(pth '(anl anl anl anr anr)))))
+					(hit-8 `(Lmpd (sylc abp_eaFar (iand ,(ne-oct 64 7 3 187) ,(pth '(anl anl anl anl anl anr))) ,(pth '(anl anr anr anl anl)))
+						(!! eximd d (exp ,fin))))
+					(cmp (imm-op `(Lmpd ,(pth '(anr anl anr)) (eord (exp ,hit-8) (exp ,no-32))))))
+				`(exp (Lmpd (sylc abp_imm8Of (Lsyl anl anl) anr) (!! eximd a (!! eximd x (!! eximd y (exp
+					(Lmpd anr (eord (exp ,(imm-op no-add)) (exp ,cmp)))))))))))
 		(theorem F pub abp_movClCell ((V P R K N S K2 class) (bound a x d set))
 			(stack-stmt "cpu_x8A" "(Tb1 (Tb1 (Tb0 (Tb1 u8))))" #f "cpu_rbx" cl-rest) (mov-cl #x8B #f))))
