@@ -69,26 +69,39 @@ if [[ -n $long && -z ${YA_PROVE_SCOPE:-} ]]; then
 		! killed "$1" || echo "sx: ended by signal $(($1 - 128)); the same command goes on with the theorems in $cache" >&2
 		exit "$1"
 	}
+	# stopped STATUS: leave, by a signal, once the scope, which may not be made yet, is stopped
+	stopped() {
+		trap '' INT TERM HUP
+		until systemctl --user stop "$scope" 2>/dev/null; do
+			kill -0 %1 2>/dev/null || break
+			sleep 0.05
+		done
+		leave "$1"
+	}
+	trap 'stopped 130' INT
+	trap 'stopped 143' TERM
+	trap 'stopped 129' HUP
 	YA_PROVE_SCOPE=1 systemd-run --user --scope --quiet --collect --unit="$scope" -p "MemoryMax=${YA_PROVE_MEMORY:-16G}" -p MemorySwapMax=0 -p TimeoutStopSec=10 -- bash "$0" "${args[@]}" &
-	pid=$!
-	# the kill is for a scope not made yet
-	trap 'kill "$pid" || true; leave 130' INT
-	trap 'kill "$pid" || true; leave 143' TERM
-	trap 'kill "$pid" || true; leave 129' HUP
 	status=0
-	wait "$pid" || status=$?
+	wait "$!" || status=$?
 	leave "$status"
 fi
+tmp= s=
+# clean: the end of a run, which no signal cuts off
+clean() {
+	trap '' INT TERM HUP
+	[[ -z $tmp ]] || rm -f -- "$tmp"
+	[[ -n $keep || -z $s ]] || rm -rf -- "$s"
+}
+trap clean EXIT
+[[ -z $keep ]] || hold_dir "$keep"
 rm -f -- "$out"
 tmp=$(mktemp "$out.XXXXXX")
 if [[ -n $keep ]]; then
-	trap 'rm -f -- "$tmp"' EXIT
-	hold_dir "$keep"
 	s=$keep
 	rm -f -- "$s/claim.mm0" "$s/trusted.mm0" "$s/full.mm0" "$s/joined.mm0" "$s/proof.mmb" "$s/proof.mmb.keep" "$s/untrusted.out" "$s/request" "$s/honest/proof.mmb" "$s/control.mm0"
 else
 	s=$(mktemp -d)
-	trap 'rm -f -- "$tmp"; rm -rf -- "$s"' EXIT
 fi
 export RUST_MIN_STACK=67108864
 # a cold run elaborates a unit per thread, each with its own heap: at the 16 cores' default ex's premises took 10.5 GB

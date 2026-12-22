@@ -18,8 +18,8 @@ timed() {
 	return "$status"
 }
 
-# killed STATUS: whether a command ended with STATUS by a signal, as one out of memory does
-killed() { (($1 > 128)); }
+# killed STATUS: whether a command ended with STATUS by a signal, as one out of memory does; mm0-c rejects with 255
+killed() { (($1 > 128 && $1 <= 192)); }
 
 # give_up STATUS MESSAGE: the end of a run whose step ended with STATUS
 give_up() {

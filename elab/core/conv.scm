@@ -174,7 +174,7 @@
 							(y (deref (list-ref (car todo) 2) binds))
 							(todo (cdr todo)))
 						(cond
-							((equal? x y) (loop todo binds))
+							((eq? x y) (loop todo binds))
 							((meta-symbol? x)
 								(if (occurs? x y binds) (list 'occurs x (reverse px) y (reverse py)) (loop todo (put binds x y))))
 							((meta-symbol? y)

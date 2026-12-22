@@ -21,4 +21,6 @@
 			(for-each (λ (t) (debug-print "FAIL conv: " (car t) ": got " (cadr t))) bad)
 			(if (null? bad) 0 1))
 		(let ((r (conv (nest 100000 '(y)) (nest 100000 '(z)))))
-			(if (and (pair? r) (equal? (car r) (nest 100000 '(:unfold y () () (z))))) 0 1))))
+			(if (and (pair? r) (equal? (car r) (nest 100000 '(:unfold y () () (z))))
+					(equal? (locate-clash ctx (nest 2 '(b)) (nest 2 '(z))) '(clash (b) (2 2) (z) (2 2)))
+					(eq? (car (locate-clash ctx (nest 100000 '(b)) (nest 100000 '(z)))) 'clash)) 0 1))))
