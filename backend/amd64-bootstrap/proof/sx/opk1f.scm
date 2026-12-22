@@ -130,4 +130,14 @@
 					(ht `(Lmpd ,pm (Lmpd ,(h 2 4) ,psiY)))
 					(tl (tr `(Lsyl anr ,ht) `(Lsyl abs_k1BvCg ,(sym eqW)))))
 				(exps 4 (mp* 'abs_k1TyAt (h 2 4) (h 1 4) `(Lsyl anl ,ht) tl))))
+		# --More of the width
+		(theorem F local abs_k1YbCg ((A B class)) #"A = B -> yb_bv A = yb_bv B" '(:steps (by congr)))
+		(theorem F local abs_k1Ng2 ((A class)) (s "pNat A -> paLT A " t65 " -> ~ paLT u40 A")
+			(exps 2 `(Lmpd ,(h 2 2) (con2d ,(mp* (quote abs_k1Gt) (h 1 2))))))
+		(theorem F local abs_k1NgE ((N class)) #"N = u40 -> ~ paLT u40 N"
+			`(mtd (La1i (ax_mp ,(nat 64) ordIrrefl)) (exp (mpbid (Lsyl ordLtCongR anl) anr))))
+		(theorem F local abs_k1Nl ((N class)) (s "sx_isNat N -> nat_lt N " n64 " = sx_False -> ~ paLT (natv N) u40")
+			(lets ((ntrue `(mtbird (Lsyl Teqeq1 ,(h 2 2)) (La1i (mt Teqcom sxa_neTF))))
+					(nlt `(mtbird (Lsyl bicom (sylc sxa_ltV ,(h 1 2) ,(isn 64))) ,ntrue)))
+				(exps 2 `(mtbird (Lsyl bicom (Lsyl ordLtCongR ,(sxb-natv 64))) ,nlt))))
 		))
