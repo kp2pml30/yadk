@@ -164,4 +164,32 @@
 			`(exp (exp (exp ,(tr (mp* 'abs_hsApp (h 1 4) (h 2 4)) `(Lsyl ws_ifT ,(h 3 4)) `(Lsyl ws_ifT ,(h 4 4)))))))
 		(theorem F local abs_hsK3 ((A R class)) #"ws_isSet A -> ws_isSet R -> sx_sized A -> ~ sx_head A = sym_Nil -> list_append A R = sx_Cons (sx_arg1 A) (list_append (sx_arg2 A) R)"
 			`(exp (exp (exp ,(tr (mp* 'abs_hsApp (h 1 4) (h 2 4)) `(Lsyl ws_ifT ,(h 3 4)) `(Lsyl ws_ifF ,(h 4 4)))))))
+		(theorem F local abs_hsInCg ((A B C class)) #"A = B -> (C e. A <-> C e. B)" '(:steps (by congr)))
+		(theorem F local abs_hsEiCg ((M class) (s i j set)) #"i = j -> (pr i s e. M <-> pr j s e. M)" '(:steps (by congr)))
+		# a bound variable renamed
+		(theorem F local abs_hsAlI ((M class) (s set) (bound i j set)) #"E. j pr j s e. M -> E. i pr i s e. M"
+			`(!! eex j @ !! put i @ exp @ mpbird (Lsyl abs_hsEiCg ,(eqv 'anl)) anr))
+		# the head of a list of sites is at 0
+		(theorem F local abs_hsCL1 ((H T class) (s set) (bound i i0 j set))
+			#"sx_isSite H -> sx_isList sxt_Site T -> H = s -> E. i pr i s e. sxd_elems (sx_Cons H T)"
+			(lets ((c3 (λ (p) `(Lsyl ,p (Lsyl anl anr))))
+					(e (c3 (mp* 'abs_hsElCons '(Lsyl anl anl) '(Lsyl anr anl))))
+					(iz (tr (eqv 'anl) '(Lsyl anr anr)))
+					(sH (sym (c3 'anr)))
+					(w `(mpbird (Lsyl abs_hsInCg ,e) (mpbird (La1i (!! sxd_consAt j)) (orld (iand ,iz ,sH))))))
+				`(exp (exp (!! opsUse i0 (La1i (xSetN pZeroNat)) (!! put i (exp ,w)))))))
+		# a later one is at the successor of its place in the tail
+		(theorem F local abs_hsCL2pt ((H T class) (s i set) (bound j j2 j3 set))
+			#"sx_isSite H -> sx_isList sxt_Site T -> pr i s e. sxd_elems T -> E. j pr j s e. sxd_elems (sx_Cons H T)"
+			(lets ((c3 (λ (p) `(Lsyl ,p (Lsyl anl anr))))
+					(e (c3 (mp* 'abs_hsElCons '(Lsyl anl anl) '(Lsyl anr anl))))
+					(jj (tr (eqv 'anl) `(Lsyl mSuccBridge (Lsyl anr anr))))
+					(jm (tr `(Lsyl ,jj anr) (sym `(Lsyl Tsuceq ,(eqv 'anl)))))
+					(mi `(mpbird (Lsyl abs_hsEiCg ,(eqv 'anl)) (Lsyl ,(c3 'anr) anr)))
+					(w `(mpbird (Lsyl abs_hsInCg ,e) (mpbird (La1i (!! sxd_consAt j3)) (orrd (!! put j3 (exp (iand ,jm ,mi))))))))
+				`(exp (exp (!! opsUseSucc j2 (!! put j (exp ,w)))))))
+		(theorem F local abs_hsCL2 ((H T class) (s set) (bound i j j2 j3 set))
+			#"sx_isSite H -> sx_isList sxt_Site T -> E. i pr i s e. sxd_elems T -> E. j pr j s e. sxd_elems (sx_Cons H T)"
+			`(exp (!! abs_hsExl i ,(mp* '(!! abs_hsCL2pt j j2 j3) 'anl 'anr))))
+		(theorem F local abs_hsA2Set ((X class)) #"ws_isSet X -> ws_isSet (sx_arg2 X)" '(Lsyl sxx_fstSet (Lsyl sxx_sndSet sxx_sndSet)))
 	))
