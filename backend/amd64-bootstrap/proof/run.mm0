@@ -1,0 +1,5 @@
+import "rel.mm0";
+--| A step within the code is a step of the ELF to a rip in it, the event if any added to those so far
+theorem abp_goE (N Q D: class) (v w: set) {s h e p r k: set}: $ iterEdge v w (abp_go N Q D) ->
+  E. s E. h E. e E. p E. r E. k ((v = pr s h /\ pr s (pr e (elf_state p r k)) e. elf_step N) /\ ((paLT Q p /\ paLT p (pAdd Q D)) /\
+    (e = mz /\ w = pr (elf_state p r k) h \/ ~ e = mz /\ w = pr (elf_state p r k) (pr e h)))) $;
