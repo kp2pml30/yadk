@@ -8,4 +8,13 @@ theorem abs_hsTl (A R: class): $ sx_isList sxt_Nat A -> ws_isSet R -> sx_isList 
 theorem abs_hsOb (M N I: class): $ bytes_seq M N -> pNat I -> paLT I N -> abs_ob M I (x_at M I) $;
 
 --| The octets of 2 lists appended, from the 2nd on: a window at the length of the 1st
-theorem abs_hsWin (U Y: class) {j: set}: $ sx_isList abs_byte U -> sx_isList abs_byte Y -> abs_win (sxd_bytes (list_append U Y)) (natv (list_len U)) mz Y $;
+theorem abs_hsWin (U Y: class): $ sx_isList abs_byte U -> sx_isList abs_byte Y -> abs_win (sxd_bytes (list_append U Y)) (natv (list_len U)) mz Y $;
+
+--| The labels of an image are labels of octets, and its octets are the header of the code size, before the blocks at them
+theorem abs_hsImg (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> (sx_isLabels (sx_arg2 (ab_image__2 B)) /\ abs_lb (sx_arg2 (ab_image__2 B))) /\
+  (sx_isNat (nat_subb (sx_arg1 (ab_image__2 B)) (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) sx_False) /\ O = ab_head (ab_quad (nat_subb (sx_arg1 (ab_image__2 B)) (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) sx_False)) (ab_blocks B (sx_arg2 (ab_image__2 B)))) $;
+
+--| A place in the blocks around a body: the octets after the place are a list of octets, and the window of the body's code and of them
+theorem abs_hsPl (B O T A R: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> sx_isBTerm T -> sx_isList sxt_Nat A -> sx_isList sxt_Nat R ->
+  ab_blocks B (sx_arg2 (ab_image__2 B)) = list_append A (list_append (ab_code T (sx_arg2 (ab_image__2 B))) R) ->
+  sx_isList abs_byte R /\ abs_win (sxd_bytes O) (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len A))) mz (list_append (ab_code T (sx_arg2 (ab_image__2 B))) R) $;
