@@ -232,10 +232,10 @@
 				anrr))
 		(theorem F local abs_atM ((M N I class)) #"M = N -> x_at M I = x_at N I"
 			'(!! mAbsCond k @ !! exeqd j @ !! exeqd b @ aneq1d @ aneq2d abs_atEqB))
-		(theorem F local abs_lenC ((A T class))
+		(theorem F local abs_hdLenC ((A T class))
 			#"sx_isNat A -> sx_isList sxt_Nat T -> natv (list_len (sx_Cons A T)) = ms (natv (list_len T))"
 			(lets ((ct '(sylc sx_isList_Cons (Lsyl sx_isNat_el anl) anr)))
-				`(exp ,(tr `(Lsyl natvEq ,(tr `(Lmpd (Lsyl sx_indSet ,ct) (Lsyl abs_llStep (Lsyl (ax_mp sxt_NatSized sx_isListSized) ,ct)))
+				`(exp ,(tr `(Lsyl natvEq ,(tr `(Lmpd (Lsyl sx_indSet ,ct) (Lsyl abs_octLl (Lsyl (ax_mp sxt_NatSized sx_isListSized) ,ct)))
 							`(Lsyl ws_ifF ,(head-ne 'Cons 'Nil)) '(Lsyl nat_incEq (Lsyl list_lenEq (La1i sx_arg2Node)))))
 					'(Lsyl sxa_incV (sylc list_lenTy anr (La1i sxt_NatSized)))))))
 
@@ -249,7 +249,7 @@
 		(define (yn k) (sym-of "abs_y" k))
 		(define (tyn k) (sym-of "abs_ty" k))
 		(define (hitn k) (sym-of "abs_hit" k))
-		(define (atn k) (sym-of "abs_at" k))
+		(define (atn k) (sym-of "abs_hdAt" k))
 		(define (sx-val t)
 			(cond
 				((equal? t '(sx_Z)) 0)
@@ -347,7 +347,7 @@
 									(let loop ((k 0))
 										(if (= k n) (sym `(Dadd01 ,py))
 											(let ((m (- n k 1)))
-												(tr `(sylc abs_lenC ,(oct-nat (o k)) ,(nty (+ k 1))) `(Lsyl Tsuceq ,(loop (+ k 1)))
+												(tr `(sylc abs_hdLenC ,(oct-nat (o k)) ,(nty (+ k 1))) `(Lsyl Tsuceq ,(loop (+ k 1)))
 													(sym `(DaddS1 (La1i ,(nat m)) ,py)) `(sylc pAddEq (La1i ,(suc m)) ,refl)))))))))))))
 		(generate F (λ (env mutation) (list-decls env)))
 

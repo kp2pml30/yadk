@@ -51,10 +51,9 @@
 					(!! aleqd i (!! aleqd b (imeq2d (aneq1d ,wb))))) biidd))))
 		(theorem F local abs_bsCg ((B C N M class)) #"B = C -> N = M -> (bytes_seq B N <-> bytes_seq C M)"
 			'(exp (bitrd (Lsyl abs_bsCgB anl) (Lsyl abs_bsCgN anr))))
-		(theorem F local abs_llStep ((X class))
+		(theorem F local abs_octLl ((X class))
 			#"sx_sized X -> ws_isSet X -> list_len X = ws_if (sx_head X = sym_Nil) sx_Z (nat_inc (list_len (sx_arg2 X)))"
 			`(exp ,(tr '(Lsyl list_len_eq anr) '(Lsyl ws_ifT anl) `(sxn_syl3 ws_ifEq (La1i Lbiid) ,refl (Lsyl nat_incEq (La1i list_len__rc_app))))))
-		(define phi "sx_isList sxt_Nat ~a /\\ bytes_seq (sxd_bytes ~a) (natv (list_len ~a))")
 		(theorem F local abs_octCg ((A B class))
 			#"A = B -> (sx_isList sxt_Nat A /\ bytes_seq (sxd_bytes A) (natv (list_len A)) <-> sx_isList sxt_Nat B /\ bytes_seq (sxd_bytes B) (natv (list_len B)))"
 			'(aneqd (Lsyl sx_indCong Lid) (sylc abs_bsCg (Lsyl sxd_bytesEq Lid) (Lsyl natvEq (Lsyl list_lenEq Lid)))))
@@ -62,7 +61,7 @@
 			`(ax_mp sx_Nil_set
 				(iand (La1i sx_isList_Nil)
 					(mpbird (sylc abs_bsCg (La1i sxd_bytesNil)
-							,(tr '(Lsyl natvEq (mEqTrd (Lmpd Lid (La1i (ax_mp (ax_mp sx_isList_Nil (ax_mp sxt_NatSized sx_isListSized)) abs_llStep))) (Lsyl ws_ifT (La1i sx_headNode)))) '(La1i natv_Z)))
+							,(tr '(Lsyl natvEq (mEqTrd (Lmpd Lid (La1i (ax_mp (ax_mp sx_isList_Nil (ax_mp sxt_NatSized sx_isListSized)) abs_octLl))) (Lsyl ws_ifT (La1i sx_headNode)))) '(La1i natv_Z)))
 						(La1i bytes_emptySeq)))))
 		(theorem F local abs_octC ((A B class))
 			#"A e. abs_byte -> sx_isList sxt_Nat B /\ bytes_seq (sxd_bytes B) (natv (list_len B)) -> sx_isList sxt_Nat (sx_Cons A B) /\ bytes_seq (sxd_bytes (sx_Cons A B)) (natv (list_len (sx_Cons A B)))"
@@ -70,7 +69,7 @@
 					(bT '(Lsyl anl anr)) (bS '(Lsyl anr anr))
 					(cT `(sylc sx_isList_Cons (Lsyl sx_isNat_el ,aN) ,bT))
 					(pb `(Lsyl natvNat ,(len-ty bT)))
-					(len (tr `(Lsyl natvEq ,(tr `(Lmpd (Lsyl sx_indSet ,cT) (Lsyl abs_llStep (Lsyl ,nat-sized ,cT))) `(Lsyl ws_ifF ,(ne 'Cons 'Nil))
+					(len (tr `(Lsyl natvEq ,(tr `(Lmpd (Lsyl sx_indSet ,cT) (Lsyl abs_octLl (Lsyl ,nat-sized ,cT))) `(Lsyl ws_ifF ,(ne 'Cons 'Nil))
 								`(Lsyl nat_incEq (Lsyl list_lenEq (La1i sx_arg2Node)))))
 							`(Lsyl sxa_incV ,(len-ty bT))
 							(sym `(mEqTrd (DaddS1 (La1i pZeroNat) ,pb) (Lsyl Tsuceq (Dadd01 ,pb)))))))
