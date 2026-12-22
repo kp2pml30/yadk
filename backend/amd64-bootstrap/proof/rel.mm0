@@ -1,44 +1,26 @@
 import "bottom.mm0";
---| What is known of name 0 besides the cells, `St` of select.scm: it is in its cell; it is `C`; it is name `P` plus `C`;
---| it is 1 if a jump with the opcode `J` is not taken now, else 0
-def abp_sCell: class = $ mz $;
-def abp_sConst (C: class): class = $ pr u1 C $;
-def abp_sAddr (P C: class): class = $ pr u2 (pr P C) $;
-def abp_sFlag (J: class): class = $ pr (Tb1 u1) J $;
---| Name `X` of `G` has a value of the word `V`, of any type
-def abp_word (G X V: class) (.t: set): wff = $ E. t yb_at G X t V $;
---| The cell of name `X`, 8 octets at `rbx - 128 + 8 X`
+--| The cell of name `X`, 8 octets at `rbx + 8 X`
 def abp_cell (X: class): class = $ pAdd u10000000 (pMul u8 X) $;
 --| The image, `N` octets at `0x400000`, and the second segment: cells, then the stack
 def abp_frame (N A: class): wff = $ (~ paLT A u400000 /\ paLT A (pAdd u400000 N)) \/ (~ paLT A u10000000 /\ paLT A (pAdd u10000000 u10000)) $;
---| The registers `R` for the environment `G`, knowledge `S` and rax holding name `X`, 0 for none. The constants of `S` are
---| below `2^31`, its name is not 0 and its jumps are JAE and JNE
-def abp_regs (R G S X: class) (.c .p .v .j: set): wff = $
-  (x_reg R cpu_rbx = pAdd u10000000 u80 /\ x_reg R cpu_rsp = pAdd u10000000 u10000) /\ ((X = mz \/ abp_word G X (x_reg R x_rax)) /\ (
-    S = abp_sCell \/
-    E. c ((S = abp_sConst c /\ paLT c u80000000) /\ abp_word G mz c) \/
-    E. p E. c E. v ((S = abp_sAddr p c /\ (~ p = mz /\ paLT c u80000000)) /\ (abp_word G p v /\ abp_word G mz (a64_wrap (pAdd v c)))) \/
-    E. j ((S = abp_sFlag j /\ (j = cpu_x83 \/ j = cpu_x85)) /\
-      (abp_word G mz u1 /\ cpu_kept j (x_reg R x_flags) \/ abp_word G mz mz /\ cpu_taken j (x_reg R x_flags))))) $;
---| `G` is a map whose types are those of `T`; every name is below 4096 and in its cell in the memory `K`, but name 0 if `S`
---| has it elsewhere
-def abp_cells (K G S T: class) (.y .t .u .v: set): wff = $ A. y A. u A. v (pr y u e. G -> pr y v e. G -> u = v) /\
-  A. y A. t A. v (yb_at G y t v -> (pr y t e. T /\ paLT y u1000) /\ (y = mz /\ ~ S = abp_sCell \/ mem_raw_loadRel K (abp_cell y) u8 v)) $;
+--| The registers `R` that the code keeps: rbx at the cells, rsp at the top of the stack
+def abp_regs (R: class): wff = $ x_reg R cpu_rbx = u10000000 /\ x_reg R cpu_rsp = pAdd u10000000 u10000 $;
+--| `G` is a map whose types are those of `T`; every name is below 4096 and in its cell in the memory `K`
+def abp_cells (K G T: class) (.y .t .u .v: set): wff = $ A. y A. u A. v (pr y u e. G -> pr y v e. G -> u = v) /\
+  A. y A. t A. v (yb_at G y t v -> (pr y t e. T /\ paLT y u1000) /\ mem_raw_loadRel K (abp_cell y) u8 v) $;
 --| The memory `K` has 1 octet at an address at most and the second segment, and it has the octets of the bottom's memory
 --| `M`, which is apart from the frame
 def abp_mem (N K M: class) (.i .o .p: set): wff = $
   (mem_raw_readable K u10000000 u10000 /\ A. i A. o A. p (bytes_at K i o -> bytes_at K i p -> o = p)) /\
   A. i A. o (bytes_at M i o -> bytes_at K i o /\ ~ abp_frame N i) $;
---| ELF state `A` at the start of the code of the body of bottom state `B`. The image is `W`; `C` holds
---| `<j, <S, <X, <T, <Q, D>>>>>` where the code of body `j` for knowledge `S`, rax holding name `X` and the types `T` of the
---| names starts at `Q` and its first op, or its end, takes `D` octets. Ops without code are not starts: the bottom takes
---| them with the op before
-def abp_at (N W C A B Q D: class) (.r .k .m .g .j .s .x .t: set): wff = $ E. r E. k E. m E. g E. j E. s E. x E. t (
-  ((A = elf_state Q r k /\ B = yb_state m g j) /\ (elf_image k N = W /\ (pr j (pr s (pr x (pr t (pr Q D)))) e. C /\ paLT mz D))) /\
-  (abp_regs r g s x /\ (abp_cells k g s t /\ abp_mem N k m))) $;
+--| ELF state `A` at the start of the code of the body of bottom state `B`. The image is `W`; `C` holds `<j, <T, <Q, D>>>`
+--| where the code of body `j` for the types `T` of the names starts at `Q` and its first op, or its end, takes `D` octets
+def abp_at (N W C A B Q D: class) (.r .k .m .g .j .t: set): wff = $ E. r E. k E. m E. g E. j E. t (
+  ((A = elf_state Q r k /\ B = yb_state m g j) /\ (elf_image k N = W /\ (pr j (pr t (pr Q D)) e. C /\ paLT mz D))) /\
+  (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m))) $;
 --| ELF state `A` at the entry, before the 10 octets that set rbx and rsp, and the bottom's start `B`
 def abp_pre (N W C A B Q D: class) (.r .k .j .e: set): wff = $ (Q = elf_entry /\ D = u10) /\ E. r E. k E. j E. e (
-  ((A = elf_state Q r k /\ B = yb_state mz mz j) /\ (elf_image k N = W /\ pr j (pr abp_sCell (pr mz (pr mz (pr (pAdd Q D) e)))) e. C)) /\
+  ((A = elf_state Q r k /\ B = yb_state mz mz j) /\ (elf_image k N = W /\ pr j (pr mz (pr (pAdd Q D) e)) e. C)) /\
   abp_mem N k mz) $;
 --| A step of the ELF to a state whose rip is within `Q + 1` to `Q + D - 1`, on pairs of a state and the events so far
 def abp_go (N Q D: class) (.x .y .s .h .e .p .r .k: set): class = $ relationClass x y (E. s E. h E. e E. p E. r E. k (
