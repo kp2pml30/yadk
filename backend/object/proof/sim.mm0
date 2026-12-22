@@ -1,0 +1,19 @@
+import "../../amd64-bootstrap/proof/sim/refines.mm0";
+--| The silent steps of machine `S` from the states with no other step
+def obl_det (S: class) (.x .y .t: set): class = $ relationClass x y (pr x (pr mz y) e. S /\ A. t (pr x t e. S -> t = pr mz y)) $;
+--| `S` goes from `a` to `b` in 0 or more of them, so it cannot do otherwise
+def obl_runs (S: class) (a b .n: set): wff = $ E. n foldVal a (obl_det S) n b $;
+theorem obl_runs0 (S: class) (a b: set): $ b = a -> obl_runs S a b $;
+theorem obl_runsTrans (S: class) (a b c: set): $ obl_runs S a b -> obl_runs S b c -> obl_runs S a c $;
+theorem obl_runsStep (S: class) (a b c: set) {t: set}:
+  $ pr a (pr mz b) e. S /\ A. t (pr a t e. S -> t = pr mz b) -> obl_runs S b c -> obl_runs S a c $;
+--| The states that go so to a state of the relation `R`, each with what `R` relates to that state
+def obl_expand (S R: class) (.c .b .a: set): class = $ relationClass c b (E. a (obl_runs S c a /\ pr a b e. R)) $;
+--| A backward simulation where the output takes several steps for 1 of the input, which does it at the first of them
+theorem obl_simRefines (G: wff) (I1 S1 I2 S2 R: class) {a b c d e m: set}
+  (st: $ G -> E. b b ec. I2 -> E. a a ec. I1 $)
+  (hi: $ G -> a ec. I1 -> E. b (b ec. I2 /\ pr a b e. obl_expand S1 R) $)
+  (hu: $ G -> pr m b e. R -> run_ub S1 m -> run_ub S2 b $)
+  (hs: $ G -> pr m b e. R -> pr m (pr e c) e. S1 ->
+    e = mz /\ pr c b e. obl_expand S1 R \/ E. d (pr b (pr e d) e. S2 /\ pr c d e. obl_expand S1 R) \/ run_ub S2 b $):
+  $ G -> refines (traces I1 S1) (traces I2 S2) $;
