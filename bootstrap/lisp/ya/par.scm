@@ -9,7 +9,8 @@ among them fail.
 
 `$YA_LISP_JOBS` threads, the core count when unset; with 1, and in a job, a worker VM runs on the calling thread. An
 error in a job is an error of the caller, that of the lowest index failing; a job has no effects
-but writing to stdout and stderr, others fail it.
+but writing to stdout and stderr, others fail it. `(par-try f xs)` is the list of `((f x))` for each x, `#false` for
+one whose job had an error.
 
 `(par-dag f nodes)`, nodes `((KEY DEP ...) ...)`, KEYs distinct under `equal?` and DEPs among them,
 is the list of `(f KEY DEP-RESULTS)` in the order of nodes, DEP-RESULTS the results of the node's
@@ -25,6 +26,8 @@ its result, computed in its job, so that they take less than the caller keeps.
 
 	(export
 		par-map  # f (x ...) → (y ...), as map
+		par-try  # f (x ...) → ((y) | #false ...), #false after an error
+		par-image # f → (bytevector ...), the image the workers of f run
 		par-dag  # f ((key dep ...) ...) [share] → ((f key dep-results) ...)
 		par-jobs) # sys → the threads a par-map uses, 1 in a job
 
@@ -75,8 +78,9 @@ its result, computed in its job, so that they take less than the caller keeps.
 			(fold (λ (s x) (string-append s " " (str* x))) (str (car e)) (cdr e)))
 
 		# a worker's loop: jobs until none is left, a job's argument from what par-take gives by decode,
-		# its result's (share result) for its dependents, if share
-		(define (worker interner f decode share)
+		# its result's (share result) for its dependents, if share; with try? the result is (RESULT), or
+		# #false after an error
+		(define (worker interner f decode share try?)
 			(let ((take (declared "par-take")) (put (declared "par-put")))
 				(let loop ((interner interner))
 					(let ((blob (ext take #f #f #f)))
@@ -84,19 +88,21 @@ its result, computed in its job, so that they take less than the caller keeps.
 							(lets ((ok value interner
 										(try interner
 											(λ ()
-												(let ((y (f (decode blob))))
+												(lets ((y (f (decode blob))) (y (if try? (list y) y)))
 													(cons (fasl-encode y) (and share (fasl-encode (share y)))))))))
-								(if ok
-									(ext put #true (car value) (cdr value))
-									(lets ((ok blob interner (try interner (λ () (fasl-encode value)))))
-										(ext put #false (if ok blob (fasl-encode (list (message-string value)))) #f)))
+								(cond
+									(ok (ext put #true (car value) (cdr value)))
+									(try? (ext put #true (fasl-encode #f) #f))
+									(else
+										(lets ((ok blob interner (try interner (λ () (fasl-encode value)))))
+											(ext put #false (if ok blob (fasl-encode (list (message-string value)))) #f))))
 								(loop interner))
 							0)))))
 
 		# a fasl image of a closure running f's jobs, with an interner of the symbols it holds, as
 		# (owl fasl) writes images, in C (c/par.c)
-		(define (worker-image f decode share)
-			(let ((entry (λ (symbols) (λ (args) (worker (make-interner symbols #n) f decode share)))))
+		(define (worker-image f decode share try?)
+			(let ((entry (λ (symbols) (λ (args) (worker (make-interner symbols #n) f decode share try?)))))
 				(ext (declared "image-encode") (entry (ext (declared "image-symbols") entry #f #f)) #f #f)))
 
 		(define (par-jobs sys)
@@ -112,10 +118,17 @@ its result, computed in its job, so that they take less than the caller keeps.
 						(let ((e (fasl-decode (cddr res))))
 							(syscall syscall-error (car e) (cdr e)))))))
 
-		(define (par-map f xs)
+		(define (map-jobs f xs try?)
 			(if (null? xs)
 				'()
-				(par-call (worker-image f fasl-decode #f) (map fasl-encode xs) #f)))
+				(par-call (worker-image f fasl-decode #f try?) (map fasl-encode xs) #f)))
+
+		(define (par-map f xs) (map-jobs f xs #f))
+
+		(define (par-try f xs) (map-jobs f xs #t))
+
+		# all of the code and data f's result depends on but its argument, for the key of a cached result
+		(define (par-image f) (worker-image f fasl-decode #f #t))
 
 		(define (index-of key keyed)
 			(let ((x (find (λ (k) (equal? (car k) key)) keyed)))
@@ -152,7 +165,7 @@ its result, computed in its job, so that they take less than the caller keeps.
 							(lets ((pos (fold (λ (ff ip) (put ff (car ip) (cdr ip))) empty (zip cons order (iota 0 1 n))))
 									(ys (par-call
 											(worker-image (λ (x) (f (car x) (cdr x))) (λ (blobs) (cons (fasl-decode (car blobs)) (map fasl-decode (cdr blobs))))
-												(and (pair? share) (car share)))
+												(and (pair? share) (car share)) #f)
 											(map (λ (i) (fasl-encode (car (get node i #f)))) order)
 											(map (λ (i) (map (λ (j) (get pos j #f)) (get deps i '()))) order))))
 								(fold (λ (rs iy) (put rs (car iy) (cdr iy))) empty (zip cons order ys))))))

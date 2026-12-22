@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # par-map is map for YA_LISP_JOBS 1, 2 and 8, the lowest failing job's error wins, a nested
-# par-map runs, a job's effect fails, par-dag is sequential evaluation and refuses a cycle, an unknown
+# par-map runs, a job's effect fails, par-try gives the results of the other jobs, par-dag is sequential evaluation and refuses a cycle, an unknown
 # dependency and a key twice; with LISP, then under ASan and TSan. Run from bootstrap/lisp/ with
 # the seed image
 set -euo pipefail
@@ -37,6 +37,7 @@ check() {
 			expect "$lisp" $jobs error 1 'error: job failed: 5 '"'"'sym "str"'
 		done
 		expect "$lisp" $jobs vm-error 1 'error: car on non-pair 7'
+		expect "$lisp" $jobs try 0 '(#false #false (#false) (3) #false #false (#false) (7))'
 		# par-dag against sequential evaluation, in par-dag.scm
 		for mode in diamond chain wide all shared; do
 			expect "$lisp" $jobs dag-$mode 0 '(*'

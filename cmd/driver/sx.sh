@@ -13,7 +13,8 @@
 # a negative control (stage.scm), for gates; --cold as for ya-prove; --strip writes the MMB without its
 # index (names for debuggers), which mm0-c judges the same; --unit PATH, a path under a root of RUNNER's tree
 # without extension, writes the claim and its proof as the unit PATH (unit.sh) once OUT is written. It needs
-# ya-elab and mm0-c. YA_PROVE_PROGRESS=N reports to prove.log each N theorems proven (check --progress)
+# ya-elab and mm0-c. YA_PROVE_PROGRESS=N reports to prove.log each N theorems proven (check --progress).
+# YA_LISP_JOBS=N, 4 unless set, threads elaborate the units and prove the generated theorems
 set -euo pipefail
 driver=$(realpath "$(dirname "${BASH_SOURCE[0]}")")
 spec=$(realpath "$driver/../..")

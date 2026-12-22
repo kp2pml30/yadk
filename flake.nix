@@ -94,6 +94,7 @@
                       ./elab/core/model.scm
                       ./elab/core/place.scm
                       ./elab/core/source.scm
+                      ./elab/core/thm-jobs.scm
                       ./elab/out/link.scm
                     ]
                   );

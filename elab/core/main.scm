@@ -11,7 +11,7 @@
 (define-library (core main)
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 load)
-		(core error) (core text) (core form) (core elab) (core entry) (core model) (core job) (core cache) (core place) (out mmu) (out mmb) (out link)
+		(core error) (core text) (core form) (core elab) (core entry) (core model) (core job) (core cache) (core place) (core thm-jobs) (out mmu) (out mmb) (out link)
 		(only (ya sys) sys-export-keys sys-library-sources) (only (ya cache) make-cache cache-sweep)
 		(only (ya hash) blake3) (only (ya par) par-jobs))
 	(export proof-main open-run ready-decls placed form-lines decl-line)
@@ -88,8 +88,8 @@
 							(foldr (λ (b body) (list ':let (car b) (cadr b) body)) body bindings))))))
 
 		# the objects that roots refer to, transitively, in order, every sort kept: (OBJECTS . NAMES), or a
-		# message naming a root that is no term or theorem
-		(define (prune objects roots)
+		# message naming a root that is no term or theorem. fail is mmb-link's
+		(define (prune objects roots fail)
 			(lets ((by (fold (λ (ff o) (if (eq? (car o) 'sort) ff (put ff (cadr o) o))) empty objects))
 					(missing (filter (λ (n) (not (get by n #f))) roots)))
 				(if (pair? missing)
@@ -103,7 +103,7 @@
 							(else
 								(let ((o (get by (car todo) #f)))
 									(if o
-										(loop (fold (λ (t r) (cons (cdr r) t)) (cdr todo) (caddr o)) (put keep (car todo) #t))
+										(loop (fold (λ (t r) (cons (cdr r) t)) (cdr todo) (caddr (object-of o (λ (m) (fail m (cadr o)))))) (put keep (car todo) #t))
 										(loop (cdr todo) keep)))))))))
 
 		# the file of entries in run's format: (CHUNKS DECLARATIONS SHARED ...), or a message, which says when
@@ -113,7 +113,9 @@
 			(let ((r (entries-pieces run entries done)))
 				(define (cached? name)
 					(any (λ (e) (and (eq? (cadddr e) 'cached) (logical? (cadr e)) (eq? (decl-name (cadr e)) name))) entries))
-				(let* ((p (if (and (pair? r) (opt run 'prune)) (prune (car r) (opt run 'prune)) (cons (and (pair? r) (car r)) #f)))
+				(let* ((p (if (and (pair? r) (opt run 'prune))
+								(call/cc (λ (k) (prune (car r) (opt run 'prune) (λ (m name) (k (msg name ": " m))))))
+								(cons (and (pair? r) (car r)) #f)))
 						(objects (if (pair? p) (car p) p)) (kept (and (pair? p) (cdr p))))
 				(cond
 					((or (string? r) (eq? (opt run 'format) 'mmu)) r)
@@ -538,6 +540,12 @@
 							(run (put run 'objects
 									(and (eq? (opt run 'format) 'mmb) (or (opt run 'out) memo) (not (opt run 'only)) (not (opt run 'variants))
 										(not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)))))
+							# generated theorems proven in jobs or read from the cache, whose outcomes are objects;
+							# --profile times them in the run
+							(run (put run 'theorem-jobs
+									(and (opt run 'objects) (not (opt run 'profile)) (or (opt run 'cache) (> (par-jobs sys) 1))
+										(theorem-jobs (run-store run) (par-jobs sys)
+											(and (opt run 'cache) (cons (make-cache (sys-fs sys) (opt run 'cache)) (opt run 'job-build)))))))
 							(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
 							(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) (opt run 'model-build) mm0-path))
 							(run (pipe run
@@ -552,7 +560,12 @@
 									(put 'mm0-decls
 										(fold (λ (ff d) (if (and (logical? d) (decl-name d)) (put ff (decl-name d) d) ff)) empty flat)))))
 						(let ((status (if (opt run 'variants) (check-variants sys f run) (check-file sys f run))))
-							(if memo (cache-sweep (make-cache (sys-fs sys) memo) '(("elab" "unit") ("elab" "source") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB"))
+							(if memo
+								(let ((cache (make-cache (sys-fs sys) memo)))
+									(cache-sweep cache '(("elab" "unit") ("elab" "source") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB")
+									# of their own limit, so that a large program evicts no unit; those of the last 2
+									# days stay, as a run in progress reads its own at the link
+									(cache-sweep cache '(("elab" "theorem")) "YA_ELAB_CACHE_MIB" 172800)))
 							status)))))
 
 		# (define main (proof-main F))
