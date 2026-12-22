@@ -209,4 +209,63 @@
 		(define print? #f)
 		(generate F
 			(λ (env mutation)
-				(let ((ds (lemmas env 'abso goals))) (if print? (error (abs-mm0 ds)) ds))))))
+				(let ((ds (lemmas env 'abso goals))) (if print? (error (abs-mm0 ds)) ds))))
+		# --ab_moves, by induction on the names, for every number and rest at once: a pair Q of them
+		(theorem F local abs_mvCg ((R X A B class))
+			#"ws_fst X = A -> ws_snd X = B -> ((sx_isNat (ws_fst X) -> sx_isList abs_ins (ws_snd X) -> sx_isList abs_ins (ab_moves R (ws_fst X) (ws_snd X))) <-> (sx_isNat A -> sx_isList abs_ins B -> sx_isList abs_ins (ab_moves R A B)))"
+			`(exp (imeqd (Lsyl sx_indCong anl) (imeqd (Lsyl sx_indCong anr) (Lsyl sx_indCong (sxn_syl3 ab_movesEq ,refl anl anr))))))
+		(theorem F local abs_mvCgP ((R X Y class))
+			#"X = Y -> ((sx_isNat (ws_fst X) -> sx_isList abs_ins (ws_snd X) -> sx_isList abs_ins (ab_moves R (ws_fst X) (ws_snd X))) <-> (sx_isNat (ws_fst Y) -> sx_isList abs_ins (ws_snd Y) -> sx_isList abs_ins (ab_moves R (ws_fst Y) (ws_snd Y))))"
+			'(sylc abs_mvCg ws_fstEq ws_sndEq))
+		(theorem F local abs_mvInst ((R I E class) (bound q set))
+			#"A. q (sx_isNat (ws_fst q) -> sx_isList abs_ins (ws_snd q) -> sx_isList abs_ins (ab_moves R (ws_fst q) (ws_snd q))) -> ws_isSet I -> ws_isSet E -> sx_isNat I -> sx_isList abs_ins E -> sx_isList abs_ins (ab_moves R I E)"
+			`(exp (exp (!! opsUse a (sylc ws_prSet ,(h 2 3) ,(h 3 3))
+				(mpbid (sylc abs_mvCg ,(tr '(Lsyl ws_fstEq anr) '(La1i ws_fstPr)) ,(tr '(Lsyl ws_sndEq anr) '(La1i ws_sndPr)))
+					(Lsyl (!! get q (exp (mpbid (Lsyl abs_mvCgP (Lsyl (bi2i mSetEq) anl)) anr))) ,(h 1 4)))))))
+		(theorem F local abs_mvCgA ((X Y class) (bound p set))
+			#"X = Y -> (A. p (sx_isNat (ws_fst p) -> sx_isList abs_ins (ws_snd p) -> sx_isList abs_ins (ab_moves X (ws_fst p) (ws_snd p))) <-> A. p (sx_isNat (ws_fst p) -> sx_isList abs_ins (ws_snd p) -> sx_isList abs_ins (ab_moves Y (ws_fst p) (ws_snd p))))"
+			`(!! aleqd p (imeq2d (imeq2d (Lsyl sx_indCong (sxn_syl3 ab_movesEq Lid ,refl ,refl))))))
+		(theorem F local abs_mvRen ((R class) (bound p q set))
+			#"A. q (sx_isNat (ws_fst q) -> sx_isList abs_ins (ws_snd q) -> sx_isList abs_ins (ab_moves R (ws_fst q) (ws_snd q))) -> A. p (sx_isNat (ws_fst p) -> sx_isList abs_ins (ws_snd p) -> sx_isList abs_ins (ab_moves R (ws_fst p) (ws_snd p)))"
+			(quote (!! iald p (!! get q (exp (mpbid (Lsyl abs_mvCgP (Lsyl (bi2i mSetEq) anl)) anr))))))
+		(theorem F pub abs_obMoves ((A I E class))
+			#"sx_isList sxt_Nat A -> sx_isNat I -> sx_isList abs_ins E -> sx_isList abs_ins (ab_moves A I E)"
+			(lets ((abI '(!! sx_abI w u abs_mvCgA)) (ihE '(!! sx_abE w u abs_mvCgA))
+					(nil-in '(mpbird (Lsyl sx_indCong (sylc abs_movesNil (Lsyl sx_indSet (Lsyl anr anl)) (Lsyl sx_indSet anr))) anr))
+					(hn `(ax_mp sx_Nil_set (sylc ,abI Lid (!! iald p (exp (exp ,nil-in))))))
+					(g (λ (x) `(Lsyl ,x (Lsyl anl anl))))
+					(aE (g '(Lsyl anl anl))) (bL (g '(Lsyl anr anl))) (bP (g 'anr)) (natF '(Lsyl anr anl)) (listS 'anr)
+					(aN `(Lsyl sx_isNat_elE (Lsyl sx_elOf ,aE)))
+					(cT `(sylc sx_isList_Cons (Lsyl sx_elOf ,aE) ,bL))
+					(eq `(Lmpd (Lsyl sx_indSet ,listS) (Lmpd (Lsyl sx_indSet ,natF) (Lmpd (La1i ws_setSet) (Lmpd (La1i ws_setSet)
+						(Lsyl abs_movesCons (Lsyl (ax_mp sxt_NatSized sx_isListSized) ,cT)))))))
+					(natInc `(Lsyl nat_incTy ,natF)) (listPop `(sylc abs_obPop ,natF ,listS))
+					(rest `(Lmpd ,listPop (Lmpd ,natInc (Lmpd (Lsyl sx_indSet ,listPop) (Lmpd (Lsyl sx_indSet ,natInc)
+						(Lsyl abs_mvInst (Lsyl ,ihE (Lsyl sx_elOf ,bP))))))))
+					(step `(Lsyl abs_mvRen (!! iald q (exp (exp (mpbird (Lsyl sx_indCong ,eq) (sylc abs_obPush ,aN ,rest)))))))
+					(hc `(exp (exp (sylc ,abI (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set))) ,step))))
+					(all `(Lsyl ,ihE (Lsyl (!! sx_isListInd x l ,hn ,hc) ,(h 1 3)))))
+				`(exp (exp (Lmpd ,(h 3 3) (Lmpd ,(h 2 3) (Lmpd (Lsyl sx_indSet ,(h 3 3)) (Lmpd (Lsyl sx_indSet ,(h 2 3)) (Lsyl abs_mvInst ,all)))))))))
+		(define goals-end
+			(list
+				'(abs_obJump (B A) ((nat B) (nats A)) (ab_end (sx_bJump B A)))
+				'(abs_obJumpInd (V A) ((nat V) (nats A)) (ab_end (sx_bJumpInd V A)))))
+		(generate F
+			(λ (env mutation)
+				(let ((ds (lemmas env 'abse goals-end))) (if print? (error (abs-mm0 ds)) ds))))
+		# --Every op form
+		(theorem F local abs_obCg ((X A B class))
+			#"A = B -> ((sx_isNat X -> sx_isList abs_ins (ab_op X A)) <-> (sx_isNat X -> sx_isList abs_ins (ab_op X B)))"
+			`(imeq2d (Lsyl sx_indCong (sylc ab_opEq ,refl Lid))))
+		(theorem F pub abs_obOp ((X F class))
+			#"sx_isNat X -> sx_isBOp F -> sx_isList abs_ins (ab_op X F)"
+			(lets ((abI '(!! sx_abI w u abs_obCg)) (ihE '(!! sx_abE w u abs_obCg))
+					(set (λ (k s) (let loop ((k k) (p s)) (if (= k 0) `(La1i ,p) (loop (- k 1) `(ax_mp ws_setSet ,p))))))
+					(case (λ (form n)
+						(lets ((ps (map (λ (k) `(Lsyl ,(h k n) anl)) (iota 1 1 (+ n 1))))
+								(body (fold (λ (acc p) `(Lmpd ,p ,acc)) `(Lsyl ,(sym "abs_ob" form) anr) ps)))
+							(exps n `(sylc ,abI ,(set n (sym "sx_b" form "_set")) (exp ,body)))))))
+				`(exp (Lmpd anl (Lsyl ,ihE (Lsyl (!! sx_isBOpInd a b c
+					,(case "Const" 2) ,(case "Addr" 1) ,(case "Add" 3) ,(case "Sub" 3) ,(case "Eq" 2) ,(case "Ltu" 2)
+					,(case "Zext" 2) ,(case "Trunc" 2) ,(case "Shl" 3) ,(case "Lshr" 2) ,(case "Word" 1) ,(case "Code" 2)
+					,(case "Load" 2) ,(case "Store" 3) ,(case "Forget" 2) ,(case "Read" 3) ,(case "Write" 3) ,(case "Mmap" 1)) anr))))))))
