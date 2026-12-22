@@ -3,3 +3,5 @@ import "pro.mm0";
 
 --| The blocks of an image are fewer than 2^28
 theorem abs_hLen (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> paLT (natv (list_len (ab_blocks B sx_noLabel))) u10000000 $;
+--| The octets of an image open with the stack setup the model's entry expects
+theorem abs_hPro (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> abp_kPro (sxd_bytes O) elf_entry $;
