@@ -1,0 +1,23 @@
+import "../../../../bootstrap/sx/eval/lemmas.mm0";
+import "../export/image.mm0";
+
+--| What `ab_fits_op` tests for each op form at N labels; a constant is below 2^64
+theorem abs_fopConst (N W C: class): $ ab_fits_op (sx_bConst W C) N = nat_lt C (nat_pow2 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) $;
+theorem abs_fopAddr (N B: class): $ ab_fits_op (sx_bAddr B) N = nat_lt B N $;
+theorem abs_fopAdd (N W Y Z: class): $ ab_fits_op (sx_bAdd W Y Z) N = bool_and (ab_name Y) (ab_name Z) $;
+theorem abs_fopSub (N W Y Z: class): $ ab_fits_op (sx_bSub W Y Z) N = bool_and (ab_name Y) (ab_name Z) $;
+theorem abs_fopEq (N Y Z: class): $ ab_fits_op (sx_bEq Y Z) N = bool_and (ab_name Y) (ab_name Z) $;
+theorem abs_fopLtu (N Y Z: class): $ ab_fits_op (sx_bLtu Y Z) N = bool_and (ab_name Y) (ab_name Z) $;
+theorem abs_fopZext (N W Y: class): $ ab_fits_op (sx_bZext W Y) N = ab_name Y $;
+theorem abs_fopTrunc (N W Y: class): $ ab_fits_op (sx_bTrunc W Y) N = ab_name Y $;
+theorem abs_fopShl (N W K Y: class): $ ab_fits_op (sx_bShl W K Y) N = ab_name Y $;
+theorem abs_fopLshr (N K Y: class): $ ab_fits_op (sx_bLshr K Y) N = ab_name Y $;
+theorem abs_fopWord (N Y: class): $ ab_fits_op (sx_bWord Y) N = ab_name Y $;
+theorem abs_fopCode (N S Y: class): $ ab_fits_op (sx_bCode S Y) N = ab_name Y $;
+theorem abs_fopLoad (N Y K: class): $ ab_fits_op (sx_bLoad Y K) N = ab_name Y $;
+theorem abs_fopStore (N Y K V: class): $ ab_fits_op (sx_bStore Y K V) N = bool_and (ab_name Y) (ab_name V) $;
+theorem abs_fopForget (N Y W: class): $ ab_fits_op (sx_bForget Y W) N = sx_True $;
+theorem abs_fopRead (N D P W: class): $ ab_fits_op (sx_bRead D P W) N = bool_and (ab_name D) (bool_and (ab_name P) (ab_name W)) $;
+theorem abs_fopWrite (N D P W: class): $ ab_fits_op (sx_bWrite D P W) N = bool_and (ab_name D) (bool_and (ab_name P) (ab_name W)) $;
+theorem abs_fopMmap (N W: class): $ ab_fits_op (sx_bMmap W) N = ab_name W $;
+
