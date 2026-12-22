@@ -36,7 +36,7 @@ to ADR20.21, ADR20.30 and ADR20.31, and ADR20.8 and ADR20.39 where they speak of
 			trace and names which of them
 		#item
 			#strong{ADR21.8} A failure that a lowering adds, such as a check that fails, jumps to #code{fail} as well. The
-			lowering takes it from the context (YR4.1)
+			lowering takes it from the context (YR10.1)
 		#item
 			#strong{ADR21.9} #code{write} gives the count of octets that the sink accepted, and promises no more. Only
 			#code{flush} promises that all that was accepted has reached the system, and it gives a result, since the
@@ -56,7 +56,7 @@ to ADR20.21, ADR20.30 and ADR20.31, and ADR20.8 and ADR20.39 where they speak of
 #section{Consequences}
 	#list(style: "-")
 		#item
-			#strong{ADR21.14} Y2.5, Y7.4, Y8.4, YR4.4 and YU4.3 change. What is behind a value is the platform's: on
+			#strong{ADR21.14} Y2.5, Y7.4, Y8.4, YR10.4 and YU4.3 change. What is behind a value is the platform's: on
 			#code{linux-amd64} #code{ok} and #code{fail} make the system call #code{exit}, on #code{wasip1}
 			#code{proc_exit}, with a code of their own
 		#item

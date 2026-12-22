@@ -3,117 +3,153 @@
 
 #section{Dialect ref}::
 
-References to objects: the place where a program keeps opaque values, and the heap of a language that has no raw
-memory. A direction; nothing here is implemented, and items marked as proposed were not agreed. Terms are those of
-#doc-ref("yair/core")
+The ordinary object: 1 kind of the objects of the core, its maker, and the rights to read and to write it. The heap
+of a language that has no raw memory. A direction; nothing here is implemented, and items marked as proposed were
+not agreed. Terms are those of #doc-ref("yair/core"). The ids YR1 to YR5 belonged to the draft that ADR22 replaced
+and are not used again
 
 #section{Purpose}
 	#list(style: "-")
 		#item
-			#strong{YR1.1} An opaque value lives in a block parameter or in a slot of an object, nowhere else. Tables,
-			which held them before, are gone
+			#strong{YR7.1} Objects, their slots and octets, and every op that reads or writes them are of the core (Y2.7,
+			Y6.13 to Y6.19). This dialect adds the 1 thing the core lacks: a way to make an object, and with it a kind
 		#item
-			#strong{YR1.2} A language with objects, such as Java or JavaScript, gets creation, reference fields beside
-			plain data, and a collector from this dialect, and declares no data model of its own to YAIR
-		#item: #strong{YR1.3} A language without raw memory needs no memory dialect: this one is its heap
+			#strong{YR7.2} A language with objects, such as Lisp, Java or JavaScript, gets creation, reference fields
+			beside plain data, and a collector from here, and declares no data model of its own to YAIR
+		#item: #strong{YR7.3} A language without raw memory needs no memory dialect: this one is its heap
+		#item
+			#strong{YR7.4} No types, no null, no weak references and no freezing: a frontend keeps its types itself
+			(YR10.5), and the rest, if they come, are kinds of other dialects (YR12)
 
-#section{Object}
+#section{Kind}
 	#list(style: "-")
 		#item
-			#strong{YR2.1} An object has #code{r} slots and #code{b} octets, both fixed when it is made. The slots come
-			first and are never mixed with the octets
-		#item: #strong{YR2.2} A slot holds an #code{any} (Y6.10); the octets hold plain data
-		#item: #strong{YR2.3} An object does not grow. What must grow is reached through a slot and replaced
+			#strong{YR8.1} #code{(ref_kind)}: the kind of an ordinary object, a word whose lowest bit is 1 (Y2.8, YR8.6).
+			Proposed: the word is 1
+		#item: #strong{YR8.2} Theorem #code{ref_kindReadable}: #code{any_kind v = ref_kind -> any_readable v}
+		#item: #strong{YR8.3} Theorem #code{ref_kindWritable}: #code{any_kind v = ref_kind -> any_writable v}
 		#item
-			#strong{YR2.4} A #code{ref} is an opaque value that names an object. Copying it is aliasing; it has no
-			equality, no null and no conversion to or from bits (Y2.1)
+			#strong{YR8.6} Theorem #code{ref_kindComparable}: #code{any_kind v = ref_kind -> any_comparable v}, so such
+			objects are compared by #code{any-eq} (Y6.14)
 		#item
-			#strong{YR2.5} A collector reads the count of slots of an object and scans them; it needs no type of the
-			object and no map of a frame
+			#strong{YR8.4} All 3 hold without condition, so nothing added later can take a right from an object of this
+			kind. Proposed: an object that can lose a right is of another kind, and is born so
+		#item
+			#strong{YR8.5} An object does not grow. What must grow is reached through a slot and replaced
 
 #section{Ops}
-	Proposed, in their latest form
-
 	#list(style: "-")
 		#item
-			#strong{YR3.1} #code{(ref_new r b v)}: a #code{ref} to a new object of #code{r} slots, each holding the
-			#code{any} value #code{v}, and #code{b} octets, each 0
+			#strong{YR9.1} #code{(ref_new r b (ok (args) (ghost-args) thm) (fail (args) (ghost-args) thm))}: a terminator
+			(Y7.5) of 2 targets, each as in #code{jump} (Y7.1): a block, arguments, ghost arguments and a theorem. It
+			jumps to #code{ok} with a new object and then its arguments, or to #code{fail} with its arguments alone
+			#list(style: "-")
+				#item
+					the 1st parameter of #code{ok} is an #code{any}; the other parameters of both blocks match the
+					arguments, by validation
+				#item
+					facts of the new object #code{o} and the state #code{s'} after: #code{any_kind o = ref_kind},
+					#code{any_numSlots o = r}, #code{any_numOctets o = b}, every slot holds #code{(ref_empty)}, every
+					octet is 0, and #code{s'} is the current state with #code{o} added, so nothing that existed has
+					changed
+				#item: a later write to #code{o} changes no other object
+				#item: #code{r} and #code{b} are words of the 1 width that the platform fixes
+				#item
+					#code{fail} is taken when memory is out and a collection did not help; nothing says when that is
+				#item
+					obligation of #code{fail}: its #code{pre} at the current state; of #code{ok}: its #code{pre} of
+					#code{o}, its arguments and #code{s'}, for every #code{o} and #code{s'} of which the facts above hold
+				#item
+					what lives across the allocation is the arguments of #code{ok} (Y8.9). By convention #code{fail} gets
+					the same ones, so that it can raise an error of the language or free something and try again
+				#item: a continuation known only at run time is reached through a block that jumps on to it
 		#item
-			#strong{YR3.2} #code{(ref_slots o)}, #code{(ref_bytes o)}: the 2 counts, as words. They are facts about the
-			value: no op changes them
+			#strong{YR9.2} #code{(ref_empty)}: an object of kind #code{ref_kind} with no slot and no octet, the same
+			value at every use. It is not made, so it cannot fail. It stands where a language wants a null, and it is
+			what every slot starts as
 		#item
-			#strong{YR3.3} #code{(ref_get o i thm)}: the #code{any} in slot #code{i}; obligation #code{i < ref_slots o}.
-			#code{(ref_set o i v thm)} likewise
+			#strong{YR9.3} Proposed: #code{ref_new} with #code{r} and #code{b} both 0 gives #code{(ref_empty)}, not a
+			new object, and never takes #code{fail}. Then there is 1 object without slots and octets, and Y6.14 leaves
+			nothing open for this dialect
 		#item
-			#strong{YR3.4} #code{(ref_load n o a thm)}: #code{n} bits at octet #code{a}, little endian; obligation
-			#code{a + n/8 <= ref_bytes o}. #code{(ref_store n o a v thm)} likewise
-		#item
-			#strong{YR3.5} No span is made over an object and no address of one appears at this level, so an object may
-			move. Octets that a call borrows live where nothing moves (#doc-ref("yair/span")); those of an object reach
-			such a call by a copy
-		#item
-			#strong{YR3.6} A value taken out of a slot is an #code{any}; its type comes back by #code{is} and
-			#code{cast} (Y6.11, Y6.12), checked or proven
-		#item: #strong{YR3.7} A slot holds no word: a number is in the octets, of this object or of one a slot names
+			#strong{YR9.4} A slot holds no word (Y2.7): a number is in the octets, of this object or of one a slot names
 
 #section{Use}
 	#list(style: "-")
 		#item
-			#strong{YR4.1} Context: a block takes 1 object as its first parameter, by convention, and reaches globals,
+			#strong{YR10.1} Context: a block takes 1 object as its first parameter, by convention, and reaches globals,
 			thread locals and its frames through it. It is an ordinary parameter, pinned to no register
 		#item
-			#strong{YR4.2} A saved continuation is a #code{code} value in a slot of a frame object; returning takes it
-			out, casts it with a proof from the invariant of the frame, and jumps
+			#strong{YR10.2} A frame is an object. A saved continuation is a #code{code} value in a slot of it; returning
+			takes it out, casts it with a proof from the invariant of the frame (Y6.12), and jumps
 		#item
-			#strong{YR4.3} A jump of many ways is a #code{code} value taken from a slot by its number
+			#strong{YR10.3} A jump of many ways is a #code{code} value taken from a slot by its number
 		#item
-			#strong{YR4.4} A set of values handed to a program is 1 object with them in its slots: a sink of
+			#strong{YR10.4} A set of values handed to a program is 1 object with them in its slots: a sink of
 			#doc-ref("yart/index") is such an object, with the #code{code} values of #code{write} and #code{flush}
 		#item
-			#strong{YR4.5} Java: slot 0 is the class object, whose slots hold #code{code} values; a field goes to the
-			slots or to the octets; a pointer into an object is a #code{ref} and an offset
+			#strong{YR10.5} Types belong to the frontend. Java: slot 0 is the class object, whose slots hold #code{code}
+			values, and a test of the class is 1 #code{any-eq}; a Lisp may keep a number in the octets instead. A field
+			goes to the slots or to the octets; a pointer into an object is the object and an offset
 		#item
-			#strong{YR4.6} JavaScript, Python: a typed array is the octets; an object or an array starts with some slots
+			#strong{YR10.6} JavaScript, Python: a typed array is the octets; an object or an array starts with some slots
 			and moves into a hash map held in another object when it grows
-		#item: #strong{YR4.7} WASM table: a #code{ref} to an object of slots only, replaced by a larger one on growth
+		#item: #strong{YR10.7} WASM table: an object of slots only, replaced by a larger one on growth
 		#item
-			#strong{YR4.8} Identity and null belong to the frontend: an identity is a word in the octets, and the null of
-			a language is an #code{any} that is not a #code{ref}
+			#strong{YR10.8} Identity is #code{any-eq}. A number to hash by is the frontend's, in the octets, since an
+			object has no address
+		#item
+			#strong{YR10.9} A value from a slot is an #code{any}: what it is comes from its kind (Y6.13), by a branch or
+			by a proof. A fact about all slots of an object, such as that none holds a #code{code} value, is proven once
+			and then costs nothing
 
 #section{Lowering}
+	By the bottom layer of the set of dialects in use (Y10.8). What follows is proposed, for the generic one on amd64
+
 	#list(style: "-")
 		#item
-			#strong{YR5.1} The dialect is implemented by proven passes from YAIR to YAIR into #code{mem_raw} with runtime
-			code (Y10.5); no backend knows it. A #code{ref} becomes an address, an access to a slot or to octets 1 move, and
-			a #code{code} value in a slot its word (#doc-ref("yair/code-ptr"))
+			#strong{YR11.1} At its start the program reserves 2 ranges of addresses with no access, 1 for objects and 1
+			for code made at run time, and commits pages as they are needed. An #code{any} is 1 word: 0 is
+			#code{(ref_empty)}, a word in the range of objects is an object whose header holds the kind and the 2
+			counts, any other is a #code{code} value (#doc-ref("yair/code-ptr")). A slot is 1 word, an access 1 move
 		#item
-			#strong{YR5.2} First lowering, no collector: objects are cut from an arena by a pointer that only grows; a
-			full arena is a trap
+			#strong{YR11.2} First, no collector: objects are cut from the range by a pointer that only grows; a full
+			range takes #code{fail}
 		#item
-			#strong{YR5.3} Later lowering, with a collector that moves objects: the roots are the block parameters of
-			every thread. No span names an object (YR3.5), so nothing but a #code{ref} is corrected
-		#item: #strong{YR5.4} The 2 lowerings are of 1 dialect: a program does not change between them
+			#strong{YR11.3} Later, a collector that moves objects: the roots are the block parameters of every thread
+			(Y8.9). #code{ref_new} is a terminator, so what lives across a collection is what it passes on. No span names
+			an object (YS3.3), so nothing but an #code{any} is corrected
+		#item: #strong{YR11.4} The 2 are layers for 1 dialect: a program does not change between them
 		#item
-			#strong{YR5.5} A plain access to a slot or to octets by 2 threads is a race and UB, as for memory; a
-			frontend proves the access or assumes it
+			#strong{YR11.5} Code made at run time is collected too. A #code{code} value in a slot keeps alive the unit it
+			points into; a unit keeps what its code refers to; the block that a thread runs is a root. A unit goes when
+			nothing reaches it, and no op unloads one
+		#item
+			#strong{YR11.6} A race on a slot or on octets is not UB (Y9.6). A slot of 1 word is written whole by the
+			machine, so this layout pays nothing for it
+
+#section{Kinds To Come}
+	Not of this dialect, and not decided beyond what an item says is. Each would be a dialect that owns its kind
+	(Y10.7)
+
+	#list(style: "-")
+		#item
+			#strong{YR12.1} Weak reference. Decided: it is not comparable, and there are no finalizers. Proposed: a cell
+			made from an object, read by an op of its own that gives the object, or #code{(ref_empty)} once nothing else
+			reaches it; when that is seen depends on the collector
+		#item
+			#strong{YR12.2} Proposed: objects that are or become immutable, as kinds whose right to write is absent or
+			holds under a condition (YR8.4)
+		#item: #strong{YR12.3} Proposed: a small number kept in a slot without an object; a value of a host
 
 #section{Open}
 	#list(style: "-")
-		#item: #strong{YRD1} The unit of #code{b}: octets as written here, or words
-		#item
-			#strong{YRD2} Whether #code{any}, #code{to-any}, #code{is} and #code{cast} move from the core into this
-			dialect, since a slot is the only place that needs them
 		#item
 			#strong{YRD3} Facts about what a slot holds, for a certifying frontend: an invariant of the heap, an
 			#code{assume}, or a check
-		#item: #strong{YRD4} #code{new} when memory is out: a trap, or a result that every site tests
+		#item: #strong{YRD6} A frame object per call, unless a layer proves that frames obey a stack
+		#item: #strong{YRD7} Entry from a host: where the context comes from when YAIR is entered again, a root outside YAIR
+		#item: #strong{YRD8} Atomic access to slots and octets, and a compare and swap of a slot (YD27)
 		#item
-			#strong{YRD5} A language whose slot holds a number or a reference, as JavaScript: an object per number, or
-			some cheaper way that brings no data model into this dialect
-		#item: #strong{YRD6} A frame object per call, unless a lowering proves that frames obey a stack
-		#item: #strong{YRD7} Entry from a host: where the context comes from, a root outside YAIR
-		#item: #strong{YRD8} Atomic access to slots and octets, and a compare and swap of a slot
-		#item: #strong{YRD9} Weak references and finalizers
-		#item
-			#strong{YRD10} A sealed type of a module over a #code{ref}: whether the check of an #code{any} that holds one
-			needs more than the type
+			#strong{YRD10} A sealed type of a module: how the right to make an object of it is kept apart from the right
+			to test for it

@@ -38,8 +38,8 @@ here is implemented. Terms are those of #doc-ref("yair/core")
 #section{Use}
 	#list(style: "-")
 		#item
-			#strong{YC4.1} The lowering of #doc-ref("yair/ref") into #doc-ref("yair/mem_raw") keeps the #code{code} value of a
-			slot as its word: saved continuations, method tables
+			#strong{YC4.1} The bottom layer (Y10.8), lowering objects into #doc-ref("yair/mem_raw"), keeps the #code{code}
+			value of a slot as its word: saved continuations, method tables
 		#item: #strong{YC4.2} C: a function pointer in memory, and its conversion to and from an integer
 		#item
 			#strong{YC4.3} A host does not allow this dialect to a program it does not trust (YU3.1): the word tells where
