@@ -6,7 +6,7 @@
 # sx_cmd_oK = W (W the evaluator's value at that place, by the congruences sx_S_eq of the encoding)
 # and pub sx_cmd_result: CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
 (define-library (cmd driver chunk)
-	(import (owl toplevel) (only (mm0 env) env-names) (only (bootstrap sx eval eval) sx-eval-start sx-eval sx-eval-decls sx-eval-view))
+	(import (owl toplevel) (only (mm0 env) env-names) (only (bootstrap sx eval eval) sx-eval-stream sx-eval sx-eval-view))
 	(export sx-cmd-cut sx-cmd-goals sx-cmd-wrong auto-options)
 	(begin
 		(define height 64)
@@ -63,11 +63,9 @@
 					(cons 'congs (append '(sx_indCong rec_appEqA) (pick (λ (s) (ends? s "__rcEq")))))
 					'(ctors ws_pr))))
 
-		(define (sx-cmd-goals env call options wrong)
-			(lets ((options (if (assq 'auto options) (append (auto-options env) (filter (λ (o) (not (eq? (car o) 'auto))) options)) options))
-					(st (sx-eval-start env 'sxcmd options))
-					(v p st (sx-eval st call))
-					(decls (sx-eval-decls st))
+		# the evaluation from st, and the declarations after its helpers: (values DECLS ST)
+		(define (goals st call wrong)
+			(lets ((v p st (sx-eval st call))
 					(see (λ (w) (sx-eval-view st w)))
 					# the value written out
 					(tree (let tree ((w v)) (let ((n (see w))) (cons (car n) (map tree (cdr n))))))
@@ -91,13 +89,20 @@
 						(lemma (λ (name) (sym "sx_cmd_e" (string->symbol (substring (symbol->string name) 8 (string-length (symbol->string name)))))))
 						(rhs (if wrong (sx-cmd-wrong top) top))
 						(q (same top v lemma)))
-					(append decls
-						(map (λ (d) (list 'pub (list 'def (car d) '() '(class ()) '() (cadr d)) #f)) defs)
-						(map
-							(λ (d)
-								(let ((w (get places (car d) #f)))
-									(list 'local (list 'theorem (lemma (car d)) '() '() (list 'wceq (list (car d)) w)) (or (same (cadr d) w lemma) 'mEqId))))
-							defs)
-						(list
-							(list 'pub (list 'theorem 'sx_cmd_result '() '() (list 'wceq call rhs))
-								(cond ((and p q) (list 'mEqTr p (list 'sxe_sym q))) (p p) (q (list 'sxe_sym q)) (else 'mEqId))))))))))
+					(values
+						(append
+							(map (λ (d) (list 'pub (list 'def (car d) '() '(class ()) '() (cadr d)) #f)) defs)
+							(map
+								(λ (d)
+									(let ((w (get places (car d) #f)))
+										(list 'local (list 'theorem (lemma (car d)) '() '() (list 'wceq (list (car d)) w)) (or (same (cadr d) w lemma) 'mEqId))))
+								defs)
+							(list
+								(list 'pub (list 'theorem 'sx_cmd_result '() '() (list 'wceq call rhs))
+									(cond ((and p q) (list 'mEqTr p (list 'sxe_sym q))) (p p) (q (list 'sxe_sym q)) (else 'mEqId)))))
+						st))))
+
+		(define (sx-cmd-goals env call options wrong)
+			(sx-eval-stream env 'sxcmd
+				(if (assq 'auto options) (append (auto-options env) (filter (λ (o) (not (eq? (car o) 'auto))) options)) options)
+				(λ (st) (goals st call wrong))))))

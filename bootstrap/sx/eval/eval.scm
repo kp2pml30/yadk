@@ -18,6 +18,9 @@
 #       far; (sx-eval-stats ST) an alist of counts; (sx-eval-view ST VALUE) VALUE 1 level as a constructor
 #       applied to values, its value def or the nullary def it adopted unfolded; (sx-eval-tree ST VALUE)
 #       VALUE so at every level
+#   (sx-eval-stream ENV PREFIX OPTIONS F) the helpers of (F ST), which gives (values DECLS ST), then DECLS, as
+#       a generator of (generate F ...) may give them, a piece at a time: a piece's end is a procedure that
+#       goes on with the evaluation
 # A value is (PREFIX_vN), the def of a constructor applied to values, made once per value; a nullary
 # constructor; or a symbol def sym_S, which only sx_head gives. Values deeper than 256 in a statement
 # are tied to theirs by PREFIX_bN, as mm0-c's stack holds each level of a conversion shared. A nullary
@@ -36,7 +39,7 @@
 # as its tests go, up to 3: a lemma left open on the shape's variables is dropped and made 1 deeper
 (define-library (bootstrap sx eval eval)
 	(import (owl toplevel) (mm0 env) (only (bootstrap sx enc gen) sx-num-ne))
-	(export sx-eval-start sx-eval sx-eval-decls sx-eval-stats sx-eval-goals sx-eval-view sx-eval-tree)
+	(export sx-eval-start sx-eval sx-eval-decls sx-eval-stream sx-eval-stats sx-eval-goals sx-eval-view sx-eval-tree)
 	(begin
 		(define (sym . parts)
 			(string->symbol
@@ -242,14 +245,38 @@
 						(loop (+ n 1))
 						(values name (put st 'n (+ n 1)))))))
 
+		# helpers of a piece of sx-eval-stream
+		(define piece 16384)
+
+		# st once the consumer of a stream wants more than the helpers so far, when they make a piece. Not in a
+		# case lemma being made (held), as the state before it may be taken up again
+		(define (hand-over st)
+			(if (and (get st 'to #f) (not (get st 'held #f)) (>= (get st 'nout 0) piece))
+				(call/cc
+					(λ (go-on)
+						((get st 'to #f)
+							(append (reverse (get st 'out '()))
+								(λ () (call/cc (λ (to) (go-on (put (put (put st 'out '()) 'nout 0) 'to to)))))))))
+				st))
+
+		(define (declare st x)
+			(hand-over (put (put st 'out (cons x (get st 'out '()))) 'nout (+ 1 (get st 'nout 0)))))
+
 		(define (emit st vis name args hyps concl proof)
-			(put st 'out (cons (list vis (list 'theorem name args hyps concl) proof) (get st 'out '()))))
+			(declare st (list vis (list 'theorem name args hyps concl) proof)))
 
 		(define (memo st table k) (get (get st table empty) k #f))
 		(define (remember st table k v) (put st table (put (get st table empty) k v)))
 		(define (bump st field) (put st field (+ 1 (get st field 0))))
 
 		(define (sx-eval-decls st) (reverse (get st 'out '())))
+
+		# f takes a state as of sx-eval-start and gives (values DECLS ST)
+		(define (sx-eval-stream env prefix options f)
+			(call/cc
+				(λ (to)
+					(lets ((decls st (f (put (sx-eval-start env prefix options) 'to to))))
+						((get st 'to #f) (append (sx-eval-decls st) decls))))))
 
 		(define (sx-eval-stats st)
 			(append (map (λ (f) (cons f (get st f 0))) '(n ifs evals))
@@ -323,7 +350,7 @@
 								(if m
 									(values m st)
 									(lets ((name st (fresh st "v")) (v (list name))
-											(st (put st 'out (cons (list 'local (list 'def name '() '(class ()) '() n) #f) (get st 'out '())))))
+											(st (declare st (list 'local (list 'def name '() '(class ()) '() n) #f))))
 										(values v (remember (remember st 'vals name n) 'vnames k v))))))))))
 
 		# e is constructors over values
@@ -897,9 +924,9 @@
 
 				# 'shallow, and the state before, when the body is open on the shape's variables and d < 3
 				(define (make-lemma st0 h shape vars k d)
-					(lets ((outer (cons (cons 'shallow (get st0 'shallow #f)) (map (λ (f) (cons f (get st0 f '()))) '(svars zcalls zfacts))))
+					(lets ((outer (ilist (cons 'shallow (get st0 'shallow #f)) (cons 'held (get st0 'held #f)) (map (λ (f) (cons f (get st0 f '()))) '(svars zcalls zfacts))))
 							(name hs ps body (unfold-at st0 h shape))
-							(st (put (put (put (put st0 'svars vars) 'zcalls '()) 'zfacts '()) 'shallow #f))
+							(st (put (put (put (put (put st0 'svars vars) 'zcalls '()) 'zfacts '()) 'shallow #f) 'held #t))
 							# a premise the facts on the variables prove is proved here, else a hypothesis
 							(pps st (gather st try-fact (append hs ps)))
 							(prems (filter (λ (x) x) (zip (λ (p pp) (and (not pp) p)) (append hs ps) pps)))

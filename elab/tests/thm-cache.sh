@@ -55,6 +55,8 @@ changed() {
 }
 mv -- "$s/cache" "$s/kept"
 changed unrelated $all
+changed pieces $all
+cmp "$s/plain.mmb" "$s/pieces.mmb" || fail 'pieces: another MMB'
 # t4's proof, not those of the theorems that cite it
 changed proof $((all - 1))
 changed statement $((all - 1))
