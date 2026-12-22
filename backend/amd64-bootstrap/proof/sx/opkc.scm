@@ -28,7 +28,11 @@
 			(λ (env mutation)
 				(abs-sym env 'abst options
 					'((abs_ltConst (B N C E) () (ab_lty B (sx_bConst N C) E))
-						(abs_ltAdd (B N Y Z E) () (ab_lty B (sx_bAdd N Y Z) E))))))
+						(abs_ltAdd (B N Y Z E) () (ab_lty B (sx_bAdd N Y Z) E))
+					(abs_ltSub (B N Y Z E) () (ab_lty B (sx_bSub N Y Z) E))
+					(abs_ltEq (B Y Z E) () (ab_lty B (sx_bEq Y Z) E))
+					(abs_ltLtu (B Y Z E) () (ab_lty B (sx_bLtu Y Z) E))
+					(abs_ltAddr (B L E) () (ab_lty B (sx_bAddr L) E))))))
 		(define refl '(La1i mEqId))
 		(define (h k n) (cond ((= n 1) 'Lid) ((= k n) 'anr) (else `(Lsyl ,(h k (- n 1)) anl))))
 		(define (exps n p) (if (<= n 1) p `(exp ,(exps (- n 1) p))))
