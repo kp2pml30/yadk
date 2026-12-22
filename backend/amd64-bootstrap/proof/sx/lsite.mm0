@@ -12,3 +12,6 @@ theorem abs_appSpl (K U V A S Z: class) {c: set}: $ sxx_allSized K -> sx_isList 
 
 --| The octets of a branch are 14
 theorem abs_brLen (C N L: class): $ sx_isNat C -> sx_isNat N -> sx_isLabels L -> list_len (ab_puts (ab_branch C N) L sx_Nil) = sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))) $;
+
+--| Nothing appended at the end of a list is the list
+theorem abs_appNilR (K A: class): $ sxx_allSized K -> sx_isList K A -> list_append A sx_Nil = A $;
