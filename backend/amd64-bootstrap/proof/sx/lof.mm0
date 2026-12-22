@@ -4,3 +4,5 @@ import "obl.mm0";
 theorem abs_lofAt (B: class) (i w: set) {k h: set}: $ pr i w e. abs_Lof B <-> E. k E. h ((sx_isNat k /\ natv k = i) /\
   (pr i h e. sxd_elems B /\ w = x_addr (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len (ab_blocks (list_take B k) sx_noLabel)))))) $;
 theorem abs_lofFun (B: class) (i c d: set) {k h k2 h2: set}: $ pr i c e. abs_Lof B -> pr i d e. abs_Lof B -> c = d $;
+--| An element of the blocks of a program is a block
+theorem abs_elTy (B: class) (w: set) {j: set}: $ sx_isList sxt_BBlock B -> pr j w e. sxd_elems B -> w e. sxt_BBlock $;
