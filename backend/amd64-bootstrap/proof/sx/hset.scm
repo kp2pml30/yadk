@@ -156,4 +156,12 @@
 		(theorem F local abs_hsApp ((A R class))
 			#"ws_isSet A -> ws_isSet R -> list_append A R = ws_if (sx_sized A) (ws_if (sx_head A = sym_Nil) R (sx_Cons (sx_arg1 A) (list_append (sx_arg2 A) R))) mz"
 			`(exp ,(tr '(sylc list_append_eq anl anr) '(Lsyl abs_hsStFst (iand (La1i ws_fstPr) (La1i ws_sndPr))))))
+		(define (ap a r) (s "list_append " a " " r))
+		(define (kst a r) (s "ws_if (sx_sized " a ") (ws_if (sx_head " a " = sym_Nil) " r " (sx_Cons (sx_arg1 " a ") (list_append (sx_arg2 " a ") " r "))) mz"))
+		(theorem F local abs_hsK1 ((A R class)) #"ws_isSet A -> ws_isSet R -> ~ sx_sized A -> list_append A R = mz"
+			`(exp (exp ,(tr (mp* 'abs_hsApp (h 1 3) (h 2 3)) `(Lsyl ws_ifF ,(h 3 3))))))
+		(theorem F local abs_hsK2 ((A R class)) #"ws_isSet A -> ws_isSet R -> sx_sized A -> sx_head A = sym_Nil -> list_append A R = R"
+			`(exp (exp (exp ,(tr (mp* 'abs_hsApp (h 1 4) (h 2 4)) `(Lsyl ws_ifT ,(h 3 4)) `(Lsyl ws_ifT ,(h 4 4)))))))
+		(theorem F local abs_hsK3 ((A R class)) #"ws_isSet A -> ws_isSet R -> sx_sized A -> ~ sx_head A = sym_Nil -> list_append A R = sx_Cons (sx_arg1 A) (list_append (sx_arg2 A) R)"
+			`(exp (exp (exp ,(tr (mp* 'abs_hsApp (h 1 4) (h 2 4)) `(Lsyl ws_ifT ,(h 3 4)) `(Lsyl ws_ifF ,(h 4 4)))))))
 	))
