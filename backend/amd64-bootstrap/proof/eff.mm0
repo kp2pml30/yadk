@@ -24,6 +24,8 @@ theorem abp_runCopyI (W N Y: class) (q r k z n w: set) {p1 s1 m1: set}:
 theorem abp_atI (N W C Q D R K M G J T: class) (hr: $ xSet R $) (hk: $ xSet K $) (hm: $ xSet M $) (hg: $ xSet G $)
   (hj: $ xSet J $) (ht: $ xSet T $): $ elf_image K N = W -> pr J (pr T (pr Q D)) e. C /\ paLT mz D -> abp_regs R ->
     abp_cells K G T -> abp_mem N K M -> abp_at N W C (elf_state Q R K) (yb_state M G J) Q D $;
+--| The bottom's words of 64 bits are the ELF's
+theorem abp_pow64: $ pow2 u40 = word_mod64 $;
 --| A let of `x` to `z` of type `u`, its cell set to `z` and the others kept
 theorem abp_cellsSet (K G T K2: class) (x u z: set): $ pNat x /\ paLT x u1000 -> abp_cells K G T -> abp_cellsBut K K2 x ->
   mem_raw_loadRel K2 (abp_cell x) u8 z -> abp_cells K2 (yb_set G x (pr u z)) (yb_set T x u) $;

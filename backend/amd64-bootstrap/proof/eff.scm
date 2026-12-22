@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-mul)
 		(prefix (only (backend amd64-bootstrap proof sym) F) backend/amd64-bootstrap/proof/sym:))
 	(export F)
 	(begin
@@ -63,6 +64,17 @@
 				(with-dummies (r k m g j t)
 					`(exp @ exp @ exp @ exp @ xPut hr @ xPut hk @ xPut hm @ xPut hg @ xPut hj @ xPut ht @
 						mpbird (Lsyl abp_atC ,eqs) ,body))))
+		(theorem F abp_msC ((A B class)) #"A = B -> ms A = ms B" (proof (by congr)))
+		(theorem F abp_pow1 () #"word_pow u2 u1 = u2"
+			`(Teqtr (word_powSucc ,(bkM-nat 2) (pAddNat pZeroNat pZeroNat))
+				(Teqtr (Tmuleq1 (Teqtr (word_powIdx (pAdd0 pZeroNat)) (word_powZero ,(bkM-nat 2))))
+					(Teqtr (Tmuleq1 (abp_msC (Teqcom (pAdd0 pZeroNat)))) ,(bkM-mul 1 2)))))
+		# word_pow u2 (2 n) from P, that of n
+		(define (pow-double n p)
+			`(Teqtr (word_powAdd ,(bkM-nat 2) ,(bkM-nat n) ,(bkM-nat n))
+				(Teqtr (Tmuleq1 ,p) (Teqtr (Tmuleq2 ,p) ,(bkM-mul (expt 2 n) (expt 2 n))))))
+		(theorem F pub abp_pow64 () #"pow2 u40 = word_mod64"
+			(fold (λ (p n) (pow-double n p)) 'abp_pow1 '(1 2 4 8 16 32)))
 		(theorem F abp_setEl ((G X U W class) (a set) (hw #"xSet W"))
 			#"pr a W e. yb_set G X U <-> (a = X /\ W = U \/ ~ a = X /\ pr a W e. G)"
 			'(ibii
