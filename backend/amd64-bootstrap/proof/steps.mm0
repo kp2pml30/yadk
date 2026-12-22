@@ -1,0 +1,55 @@
+import "sym.mm0";
+--| PUSH imm8 and PUSH imm32 from the top of the stack to its slot
+theorem abp_sPush8 (V P R K N S K2 B: class) {x: set}: $ abp_cPush8 V P -> a64_at V P u1 B -> abp_regs R ->
+  cpu_ins V P R K N S K2 -> (N = pAdd (pAdd P u1) u1 /\ abp_base S abp_slot) /\
+    E. x (cpu_sx B u80 x /\ mem_raw_storeRel K abp_slot u8 x K2) $;
+theorem abp_sPush32 (V P R K N S K2 B: class) {x: set}: $ abp_cPush32 V P -> (cpu_four V P u1 /\ cpu_d4 V P u1 = B) -> abp_regs R ->
+  cpu_ins V P R K N S K2 -> (N = pAdd (pAdd P u1) u4 /\ abp_base S abp_slot) /\
+    E. x (cpu_sx B u80000000 x /\ mem_raw_storeRel K abp_slot u8 x K2) $;
+--| POP of rax, rdi, rsi, rdx and r8 from the slot
+theorem abp_sPopRax (V P R K N S K2: class) {x t: set}: $ abp_cPopRax V P -> abp_base R abp_slot ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\
+    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rax x cpu_rsp (pAdd u10000000 u10000))) $;
+theorem abp_sPopRdi (V P R K N S K2: class) {x t: set}: $ abp_cPopRdi V P -> abp_base R abp_slot ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\
+    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rdi x cpu_rsp (pAdd u10000000 u10000))) $;
+theorem abp_sPopRsi (V P R K N S K2: class) {x t: set}: $ abp_cPopRsi V P -> abp_base R abp_slot ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\
+    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rsi x cpu_rsp (pAdd u10000000 u10000))) $;
+theorem abp_sPopRdx (V P R K N S K2: class) {x t: set}: $ abp_cPopRdx V P -> abp_base R abp_slot ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P u1 /\ K2 = K) /\ (abp_regs S /\
+    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S x_rdx x cpu_rsp (pAdd u10000000 u10000))) $;
+theorem abp_sPopR8 (V P R K N S K2: class) {x t: set}: $ abp_cPopR8 V P -> abp_base R abp_slot ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P u2 /\ K2 = K) /\ (abp_regs S /\
+    E. x (mem_raw_loadRel K abp_slot u8 x /\ cpu_set2 R S cpu_r8 x cpu_rsp (pAdd u10000000 u10000))) $;
+--| PUSH of the word at rax to the slot, and POP from there to the word at rax
+theorem abp_sPushInd (V P R K N S K2: class) {a x d: set}: $ abp_cPushInd V P -> a64_at V P u2 mz -> abp_regs R ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P (Tb1 u1) /\ abp_base S abp_slot) /\
+    E. x (mem_raw_loadRel K (a64_wrap (pAdd (x_reg R x_rax) mz)) u8 x /\ mem_raw_storeRel K abp_slot u8 x K2) $;
+theorem abp_sPopInd (V P R K N S K2: class) {a x t d: set}: $ abp_cPopInd V P -> a64_at V P u2 mz -> abp_base R abp_slot ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P (Tb1 u1) /\ abp_regs S) /\
+    E. x (mem_raw_loadRel K abp_slot u8 x /\ mem_raw_storeRel K (a64_wrap (pAdd (x_reg R x_rax) mz)) u8 x K2) $;
+--| MOV of the low octet of the cell of `Y` to cl
+theorem abp_sMovCl (V P R K N S K2 Y T: class) {a x d: set}: $ abp_cMovCl V P -> abp_disp V P u2 Y -> abp_base R T ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P (Tb0 (Tb1 u1)) /\ K2 = K) /\ ((abp_base S T /\ x_reg S x_rax = x_reg R x_rax) /\
+    E. x (mem_raw_loadRel K (abp_cell Y) u1 x /\ cpu_low8 R S x_rcx x)) $;
+--| SETE and SETB of al, MOVZX of al, and MOV of an immediate to rax
+theorem abp_sSete (V P R K N S K2 T: class) {b: set}: $ abp_cSete V P -> abp_base R T -> cpu_ins V P R K N S K2 ->
+  (N = pAdd P (Tb1 u1) /\ K2 = K) /\ (abp_base S T /\
+    E. b (cpu_bit (x_reg R x_flags) u40 b /\ ((b = mz \/ b = u1) /\ cpu_low8 R S x_rax b))) $;
+theorem abp_sSetb (V P R K N S K2 T: class) {b: set}: $ abp_cSetb V P -> abp_base R T -> cpu_ins V P R K N S K2 ->
+  (N = pAdd P (Tb1 u1) /\ K2 = K) /\ (abp_base S T /\
+    E. b (cpu_bit (x_reg R x_flags) u1 b /\ ((b = mz \/ b = u1) /\ cpu_low8 R S x_rax b))) $;
+theorem abp_sMovzx (V P R K N S K2 T: class) {x: set}: $ abp_cMovzx V P -> abp_base R T -> cpu_ins V P R K N S K2 ->
+  (N = pAdd P (Tb1 u1) /\ K2 = K) /\ (abp_base S T /\ paRem (x_reg R x_rax) word_mod8 (x_reg S x_rax)) $;
+theorem abp_sMovI (V P R K N S K2 T: class): $ abp_cMovI V P -> abp_base R T -> cpu_ins V P R K N S K2 ->
+  (N = pAdd P x_lenMov /\ K2 = K) /\ (abp_base S T /\ x_reg S x_rax = x_imm V P) $;
+--| CMP of the cell of `C` and 0, and JE rel32 by `D`
+theorem abp_sCmpZ (V P R K N S K2 C T: class) {a x y d f: set}: $ abp_cCmpZ V P -> abp_disp V P (Tb1 u1) C ->
+  a64_at V P (Tb1 (Tb1 u1)) mz -> abp_base R T -> cpu_ins V P R K N S K2 ->
+  (N = pAdd (pAdd P (Tb1 (Tb1 u1))) u1 /\ K2 = K) /\
+    (abp_base S T /\ E. x (mem_raw_loadRel K (abp_cell C) u8 x /\ cpu_cmpFlags (x_reg S x_flags) x mz)) $;
+theorem abp_sJe (V P R K N S K2 D: class) {d: set}: $ abp_cJe V P -> (cpu_four V P u2 /\ cpu_d4 V P u2 = D) ->
+  cpu_ins V P R K N S K2 -> (S = R /\ K2 = K) /\
+    (E. d (cpu_sx D u80000000 d /\ (cpu_bit (x_reg R x_flags) u40 u1 /\ N = a64_wrap (pAdd (pAdd P (Tb0 (Tb1 u1))) d))) \/
+     cpu_bit (x_reg R x_flags) u40 mz /\ N = pAdd P (Tb0 (Tb1 u1))) $;
