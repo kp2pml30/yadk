@@ -412,4 +412,25 @@
 			(exps 4 `(iand (iand ,(h 1 4) ,(h 2 4))
 				(iand ,(mp* '(!! abs_omArgB i y k j) (h 3 4))
 					(iand ,(mp* '(!! abs_omArgC a k y w j s) (h 1 4) (h 3 4)) ,(mp* '(!! abs_omArgD a k m) (h 1 4) (h 4 4)))))))
+		# --Cell 1 is the successor of 0, and the code of a jump's arguments from there
+		(theorem F local abs_omI1 () #"natv (sx_B1 sx_Z) = ms mz"
+			`(mEqTr (mEqTr (ax_mp sx_isNat_Z natv_B1) (ax_mp natv_Z Tb1eq)) (ax_mp ,(suc 0) Teqcom)))
+		(theorem F local abs_omBd1 ((N class) (bound d e set)) #"pNat N -> paLT N u1000 -> abs_omBd (ms mz) N"
+			(lets ((fin (pth 'anr 'anl)) (eqd (pth 'anr 'anr)) (pN (pth 'anl 'anl))
+					(pd (nat-of fin))
+					(e1 (tr `(sylc pAddEq ,(tr `(DaddS1 (La1i pZeroNat) ,pN) `(Lsyl Tsuceq (Dadd01 ,pN))) ,refl) eqd)))
+				(exps 2 `(!! opsUse d anr (!! put e (exp (iand (mpbird (Lsyl bNatCong ,(eyx 'anl)) (Lsyl ,pd anr)) ,(tr `(sylc pAddEq ,refl ,(eyx 'anl)) `(Lsyl ,e1 anr)))))))))
+		(theorem F local abs_omRun ((W L R A E J class) (bound p q x l a1 a2 j k y d m v w e set))
+			(s "sx_isList sxt_Nat A -> paLT " (len "A") " u1000 -> abs_omNm (sxd_nats A) -> sx_isList abs_ins E -> pNat J -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> "
+				"abs_win W J mz (ab_puts (ab_moves A (sx_B1 sx_Z) E) L R) -> abs_omPu W (x_addr J) (sxd_nats A) " (len "A") " /\\ (abs_omPo W (x_addr J) " (len "A") " (ms mz) /\\ "
+				"abs_win W (pAdd J (pMul " n12 " " (len "A") ")) mz (ab_puts E L R))")
+			(lets ((nat1 '(La1i (ax_mp sx_isNat_Z sx_isNat_B1))) (eI1 '(La1i abs_omI1))
+					(pN (mp* 'natvNat (mp* 'list_lenTy (h 1 9) '(La1i sxt_NatSized))))
+					(bd `(mpbird (Lsyl abs_omBdCg (iand ,eI1 ,refl)) ,(mp* '(!! abs_omBd1 d e) pN (h 2 9))))
+					(sI `(Lsyl sx_indSet ,nat1)) (sE `(Lsyl sx_indSet ,(h 4 9))) (sJ `(Lsyl ws_natSet ,(h 5 9)))
+					(mv (mp* '(!! abs_omMV p q x l a1 a2 j k y d m v w) (h 1 9)))
+					(inst (fold (λ (acc p) `(Lmpd ,p ,acc)) `(Lsyl (!! abs_omInst p) ,mv) (list sI sE sJ)))
+					(co (fold (λ (acc p) `(Lmpd ,p ,acc)) inst (list nat1 bd (h 3 9) (h 4 9) (h 5 9) (h 6 9) (h 7 9) (h 8 9) (h 9 9)))))
+				(exps 9 `(iand (Lsyl anl ,co)
+					(iand (mpbid (Lsyl abs_omPoCg (iand (iand ,refl ,refl) ,eI1)) (Lsyl anl (Lsyl anr ,co))) (Lsyl anr (Lsyl anr ,co)))))))
 ))
