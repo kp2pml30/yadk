@@ -2,6 +2,7 @@
 (define-library (backend amd64-bootstrap proof addr)
 	(import (owl toplevel)
 		(core file)
+		(only (model amd64 mem sem) bkM-nat bkM-add bkM-lt)
 		(prefix (only (model amd64 ins) F) model/amd64/ins:)
 		(prefix (only (model amd64 mem sem) F) model/amd64/mem/sem:)
 		(prefix (only (logic word arith sum) F) logic/word/arith/sum:)
@@ -64,4 +65,19 @@
 			#"pNat R -> pNat B -> paLT B H -> paLT (pAdd R B) word_mod64 -> cpu_sx B H D -> a64_wrap (pAdd R D) = pAdd R B"
 			`(exp @ exp @ exp @ exp @ mEqTrd
 				(Lsyl bkM_wrapCong @ Taddeq2d @ sylc abp_sxPos ,(at 4 2) ,(at 4 4))
-				(sylc bkM_wrapId (sylc pAddNat ,(up 4) ,(at 4 1)) ,(at 4 3))))))
+				(sylc bkM_wrapId (sylc pAddNat ,(up 4) ,(at 4 1)) ,(at 4 3))))
+		(define (n k) `(La1i ,(bkM-nat k)))
+		(theorem F abp_mul8 ((Y class)) #"pNat Y -> pMul u8 Y = Tb0 (Tb0 (Tb0 Y))"
+			(let ((dbl (λ (k e) `(mEqTrd (Dmuladd Lid ,(n k) ,(n k)) (Lsyl Tb0eq ,e)))))
+				`(mEqTrd (Dmulcom ,(n 8) Lid) ,(dbl 4 (dbl 2 (dbl 1 '(mEqTrd (Lsyl Tmuleq2 (La1i Tb10)) (Dmul12 Lid))))))))
+		(theorem F pub abp_cellAt ((Y D class))
+			#"pNat Y -> paLT Y u1000 -> cpu_sx (pMul u8 Y) u80000000 D -> a64_wrap (pAdd u10000000 D) = pAdd u10000000 (pMul u8 Y)"
+			(let* ((nY (up 2)) (nY2 `(sylc pAddNat ,nY ,nY)) (nY4 `(sylc pAddNat ,nY2 ,nY2)) (nB `(sylc pMulNat ,(n 8) ,nY))
+					(nR (n #x10000000))
+					(l3 `(Lmpd (Lmpd (Lmpd ,(at 2 1) (sylc ordDouble ,nY ,(n #x1000))) (sylc ordDouble ,nY2 ,(n #x2000)))
+						(sylc ordDouble ,nY4 ,(n #x4000))))
+					(lt8 `(mpbird (Lsyl word_ltCongL (Lsyl abp_mul8 ,nY)) ,l3))
+					(ltH `(Lmpd (La1i ,(bkM-lt #x8000 #x80000000)) (Lmpd ,lt8 (Lsyl ordTrans ,nB))))
+					(ltM `(Lmpd (mpbird (Lsyl word_ltCongL (La1i ,(bkM-add #x10000000 #x8000))) (La1i ,(bkM-lt #x10008000 (expt 2 64))))
+						(Lmpd (Lmpd ,lt8 (sylc ordAddL ,nB ,nR)) (Lsyl ordTrans (sylc pAddNat ,nR ,nB))))))
+				`(exp @ exp @ Lmpd ,(at 2 2) @ Lmpd ,ltM @ Lmpd ,ltH @ sylc abp_cellPos ,nR ,nB)))))

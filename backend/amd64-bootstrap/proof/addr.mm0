@@ -16,3 +16,6 @@ theorem abp_cellNeg (C H X D: class): $ pNat C -> pNat H -> pNat X -> paLT X H -
   cpu_sx (pAdd H X) H D -> a64_wrap (pAdd (pAdd C H) D) = pAdd C X $;
 theorem abp_cellPos (R B H D: class): $ pNat R -> pNat B -> paLT B H -> paLT (pAdd R B) word_mod64 -> cpu_sx B H D ->
   a64_wrap (pAdd R D) = pAdd R B $;
+--| That of the displacement `8 Y` of a name `Y` below 4096 from the cells
+theorem abp_cellAt (Y D: class): $ pNat Y -> paLT Y u1000 -> cpu_sx (pMul u8 Y) u80000000 D ->
+  a64_wrap (pAdd u10000000 D) = pAdd u10000000 (pMul u8 Y) $;
