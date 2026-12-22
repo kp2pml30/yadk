@@ -9,3 +9,5 @@ theorem abs_hLen (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some 
 theorem abs_hPro (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> abp_kPro (sxd_bytes O) elf_entry $;
 --| Each block of an image is placed, and its code is in the code map
 theorem abs_hBlk (B O: class) {b s k w d k9 h9 u1 u2 u3 u4 u5 w2 h x y: set}: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> A. b A. s A. k (pr b (pr s k) e. (sxd_prog B) -> E. w (pr b w e. (abs_Lof B) /\ E. d pr k (pr s (pr w d)) e. (abs_Cof B))) $;
+--| The first block of an image is at index 0 with no parameters, and its code is at the entry
+theorem abs_hEnt (B O: class) {k d i0 w0 j h b c j0 t0 q0 d0 v1 v2 v3 v4 v5: set}: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> E. k pr mz (pr mz k) e. (sxd_prog B) /\ A. k (pr mz (pr mz k) e. (sxd_prog B) -> E. d pr k (pr mz (pr (pAdd elf_entry (Tb0 (Tb1 u2))) d)) e. (abs_Cof B)) $;
