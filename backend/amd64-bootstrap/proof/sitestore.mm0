@@ -1,0 +1,13 @@
+import "dosite.mm0";
+import "val.mm0";
+import "opstore.mm0";
+import "progstore.mm0";
+import "valstore.mm0";
+--| The code at `q` of MOV rax, [cell y]; PUSH [cell z]; POP qword [rax] meets `abp_siteOk` for `do mem_raw_store y u8 z`
+theorem abp_store8Site (P L N W C: class) (q r k m g j t y z: set) {d: set}:
+  $ E. d (pr j (pr t (pr (pAdd q u10) d)) e. C /\ paLT mz d) /\
+    (xSet W /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) ->
+    pNat q /\ ((abp_kGet W q y /\ abp_kPush W (pAdd q (Tb1 (Tb1 u1))) z) /\
+      abp_kPopInd W (pAdd q (Tb1 (Tb0 (Tb1 u1))))) ->
+    (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
+    abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_do (mem_raw_store y u8 z) j)) q u10 $;

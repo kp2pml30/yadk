@@ -1,0 +1,10 @@
+import "opload.mm0";
+import "progadd.mm0";
+--| A store of a word of 64 bits at a readable address has a successor memory
+theorem abp_winStoreAny (A X: class) (k: set) {m: set}:
+  $ pNat A -> mem_raw_readable k A u8 -> yb_bits (pMul u8 u8) X -> E. m mem_raw_storeRel k A u8 X m $;
+--| Of POP qword [rax] from the slot: the successor stores the slot's word at the address in rax, which is readable
+theorem abp_pPopInd (V X: class) (p r k: set) {q s m: set}:
+  $ pNat p -> abp_cPopInd V p -> a64_at V p u2 mz -> abp_base r abp_slot -> mem_raw_loadRel k abp_slot u8 X ->
+    mem_raw_readable k (a64_wrap (pAdd (x_reg r x_rax) mz)) u8 ->
+    E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k (a64_wrap (pAdd (x_reg r x_rax) mz)) u8 X m) $;

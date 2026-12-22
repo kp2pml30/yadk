@@ -1,9 +1,8 @@
 import "let.mm0";
 --| The end of the code of `do F` at registers `R` and memory `K2`, from memory `K` and the bottom's memory `M`: the cells
---| kept, and every outcome of `F` with no value silent, its memory in `K2` as `abp_mem` has it
-def abp_doEnd (P L N W F G M K R K2: class) (.v .n .e: set): wff = $
-  ((abp_regs R /\ elf_image K2 N = W) /\ abp_cellsEq K K2) /\
-  A. v A. n A. e (yb_op P L F G M v n e -> v = mz -> e = mz /\ abp_mem N K2 n) $;
+--| kept, and an outcome of `F` with no value, silent, its memory in `K2` as `abp_mem` has it
+def abp_doEnd (P L N W F G M K R K2: class) (.n: set): wff = $
+  ((abp_regs R /\ elf_image K2 N = W) /\ abp_cellsEq K K2) /\ E. n (yb_op P L F G M mz n mz /\ abp_mem N K2 n) $;
 --| The code at `Q` of `D` octets of `do F` meets `abp_siteOk` where the ELF goes on within it as `abp_opElf` says and
 --| ends as `abp_doEnd` says
 theorem abp_doSite (P L N W C Q D F: class) (r k m g j t: set) {a h e c r2 k2 d v n: set}

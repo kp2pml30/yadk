@@ -1,0 +1,10 @@
+import "opstore1.mm0";
+import "progadd.mm0";
+--| Of MOV [rax], cl, with rax and rcx naturals and the octet at rax readable: the successor has the octet stored
+theorem abp_pStoreCl (V: class) (p r k: set) {o q s m: set}: $ pNat p -> abp_cStoreCl V p -> pNat (x_reg r x_rax) ->
+  pNat (x_reg r x_rcx) -> mem_raw_readable k (x_reg r x_rax) u1 ->
+  E. o E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k (x_reg r x_rax) u1 o m) $;
+--| Of MOV cl, [cell Y], with the octet at the cell loadable and rcx a natural
+theorem abp_pMovCl (V Y X: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cMovCl V p -> abp_disp V p u2 Y ->
+  x_reg r cpu_rbx = u10000000 -> pNat (x_reg r x_rcx) -> mem_raw_loadRel k (abp_cell Y) u1 X ->
+  E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
