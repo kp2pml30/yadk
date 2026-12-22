@@ -1,0 +1,12 @@
+import "ocat.mm0";
+
+--| The octets of the ELF `W` from `A + K` on are those of the bytes `Y`
+def abs_win (W A K Y: class) {.j: set}: wff =
+  $ A. j ((pNat j /\ paLT j (natv (list_len Y))) -> abs_ob W (pAdd A (pAdd K j)) (x_at (sxd_bytes Y) j)) $;
+theorem abs_wCons (H Y: class): $ sx_isList abs_byte (sx_Cons H Y) -> H e. abs_byte /\ sx_isList abs_byte Y $;
+theorem abs_winE (W A K Y M: class): $ abs_win W A K Y -> pNat M -> paLT M (natv (list_len Y)) ->
+  abs_ob W (pAdd A (pAdd K M)) (x_at (sxd_bytes Y) M) $;
+--| A window's first byte, and the window of the rest 1 octet on
+theorem abs_winHd (W A K H Y: class): $ pNat K -> sx_isList abs_byte (sx_Cons H Y) -> abs_win W A K (sx_Cons H Y) -> abs_ob W (pAdd A K) (natv H) $;
+theorem abs_winTl (W A K L H Y: class): $ pNat K -> ms K = L -> sx_isList abs_byte (sx_Cons H Y) ->
+  abs_win W A K (sx_Cons H Y) -> abs_win W A L Y $;
