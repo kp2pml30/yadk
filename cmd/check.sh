@@ -3,7 +3,7 @@
 # expected one; then the negative controls, each refused for its reason with no output written: the
 # claim states another value than the run (out), the evaluator claims a wrong value under the honest
 # proof (result), the run's octets differ from the theorem's (differ), the theorem is about another
-# input (input), the kept MMB judged against a
+# input (input), a fact is not about the theorem's argument (cat-fact-*), the kept MMB judged against a
 # joined .mm0 whose theorem states another value (spec) or 1 of whose pieces is another (piece), and the
 # pruned pair with an axiom dropped, added or weakened (ax-*). YA_PROVE is the ya-prove to run, else the
 # flake's; the times and sizes of each run go to the log of the case in the scratch directory
@@ -48,11 +48,11 @@ rejected() {
 	[[ ! -e $s/$name.out ]] || fail "control $name wrote its output"
 	echo "ok: control $name rejected"
 }
-# judged NAME REASON: control NAME, which the prover refused for REASON, mm0-c rejected with the honest proofs
+# judged NAME REASON [PLACE]: control NAME, which the prover refused for REASON, mm0-c rejected at PLACE with the honest proofs
 judged() {
 	grep -qF -- "$2" "$s/$1.log" || { cat "$s/$1.log" >&2; fail "control $1 refused by the prover for another reason"; }
 	grep -qF -- 'sx: control: mm0-c rejects the claim with the honest proofs' "$s/$1.log" || { cat "$s/$1.log" >&2; fail "control $1 not judged by mm0-c"; }
-	grep -q '^at sx_cmd_result: ' "$s/$1.log" || { cat "$s/$1.log" >&2; fail "control $1: mm0-c rejects another theorem"; }
+	grep -q "^at ${3:-sx_cmd_result}: " "$s/$1.log" || { cat "$s/$1.log" >&2; fail "control $1: mm0-c rejects another theorem"; }
 	echo "ok: control $1 rejected by mm0-c"
 }
 rejected out 'error[statement] in sx_cmd_result' "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/out.out" --control out
@@ -130,6 +130,30 @@ find "$s/x-pinned" -name '*.mm0' -exec sed -i 's/^def Tb0 (A:class): class = \$ 
 "$lisp" elab/mm0-join.scm "$s/x-pinned.mm0" "$s/x-pinned.joined.mm0"
 grep -q '^def Tb0 (A:class): class = \$ pAdd A (ms A) \$;$' "$s/x-pinned.joined.mm0" || fail "x-pinned: unchanged"
 rejected x-pinned 'def Tb0 is not the expected one' extract "$s/x-pinned.joined.mm0" "$s/x-pinned.mm0" "$s/x-pinned" x-pinned
+# the SX compiler on the Core of cat: both premises of sxc_mainElf, and the ELF runs
+printf '%s\n' '(Cons 3 (Cons 5 (Cons 0 (Cons 5 (Cons 6 (Cons 5 (Cons 7 (Cons 11 (Cons 1 (Cons 14 (Cons 16 Nil)))))))))))' >"$s/cat.in"
+"$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat.elf" --keep "$s/cat" >"$s/cat.log" 2>&1 || { cat "$s/cat.log" >&2; fail cat; }
+chmod +x "$s/cat.elf"
+[[ $(echo hello | "$s/cat.elf") == hello ]] || fail "cat: not its input"
+grep -q '^theorem sx_cmd_t0: \$ sx_isList sxt_Nat (' "$s/cat/joined.mm0" || fail "cat: no typing of its input"
+grep -q '^theorem sx_cmd_result: \$ sxc_main (' "$s/cat/joined.mm0" || fail "cat: not about sxc_main"
+echo "ok: cat"
+rejected cat-out 'error[statement] in sx_cmd_o' "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-out.out" --control out
+judged cat-out 'error[statement] in sx_cmd_o' 'sx_cmd_o[0-9]*'
+rejected cat-result 'error[unify] in sx_cmd_result' "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-result.out" --control result
+judged cat-result 'error[unify] in sx_cmd_result'
+rejected cat-differ "the theorem's output differs from the run's" "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-differ.out" --control differ
+rejected cat-input "the theorem's arguments are not the values of" "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-input.out" --control input
+# fact NAME SED: the claim of cat with its fact changed by SED, which the extractor alone refuses
+fact() {
+	sed "/^theorem sx_cmd_t0: /$2" "$s/cat/trusted.mm0" >"$s/$1.mm0"
+	! cmp -s "$s/cat/trusted.mm0" "$s/$1.mm0" || fail "$1: unchanged"
+	"$lisp" elab/mm0-join.scm "$s/$1.mm0" "$s/$1.joined.mm0"
+	rejected "$1" 'is not a fact of the argument of sxc_main' "$lisp" -I elab -I . cmd/driver/extract.scm "$s/$1.joined.mm0" "$s/$1.mm0" "$root" sxc_main octets-ok "$s/cat.in" "$s/cat/untrusted.out" "$s/$1.out"
+}
+fact cat-fact-input 's/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/'
+fact cat-fact-number 's/sx_cmd_t0/sx_cmd_t1/'
+fact cat-fact-hyp 's/: \$/: $ sx_isNat sx_Z $ > $/'
 # the end to end theorems the commands rest on: sxc_e2e (sx-prem's premises to R3), sxc_bk_e2e (yaircc's)
 for u in e2e bke2e; do
 	"$prove" "$t/$u.scm" "$t/$u.mm0" >"$s/$u.log" 2>&1 || { cat "$s/$u.log" >&2; fail "$u"; }
