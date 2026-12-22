@@ -1,0 +1,16 @@
+import "valtail.mm0";
+--| Each outcome of a shift left of the name `y` by `k` of 64 or more, with `a` in its cell and 0 in cell `X`, is silent,
+--| keeps the memory and has as value the word in cell `X`
+theorem abp_zeroShlOut (P L G M K K2 T X: class) (y a k u: set) {v n e s w x: set}:
+  $ (abp_cells K G T /\ abp_ybMap T) /\ pr y (yb_bv u) e. T ->
+    mem_raw_loadRel K (abp_cell y) u8 a /\ mem_raw_loadRel K2 (abp_cell X) u8 mz ->
+    pNat k /\ ~ paLT k u40 ->
+    A. v A. n A. e (yb_op P L (yb_shl k y) G M v n e -> (n = M /\ e = mz) /\
+      E. s (v = pr (yb_bv u) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s)) $;
+--| The same for a shift right
+theorem abp_zeroLshrOut (P L G M K K2 T X: class) (y a k u: set) {v n e s w x: set}:
+  $ (abp_cells K G T /\ abp_ybMap T) /\ pr y (yb_bv u) e. T ->
+    mem_raw_loadRel K (abp_cell y) u8 a /\ mem_raw_loadRel K2 (abp_cell X) u8 mz ->
+    pNat k /\ ~ paLT k u40 ->
+    A. v A. n A. e (yb_op P L (yb_lshr k y) G M v n e -> (n = M /\ e = mz) /\
+      E. s (v = pr (yb_bv u) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s)) $;
