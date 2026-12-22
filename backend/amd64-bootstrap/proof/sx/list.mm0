@@ -1,0 +1,10 @@
+import "../../../../bootstrap/sx/eval/lemmas.mm0";
+import "../../../../bootstrap/sx-compiler/export/base.mm0";
+
+--| list_append steps at a Nil and at a Cons
+theorem abs_appNil (R: class): $ sx_sized sx_Nil /\ ws_isSet R -> list_append sx_Nil R = R $;
+theorem abs_appCons (A B R: class):
+  $ sx_sized (sx_Cons A B) /\ (ws_isSet A /\ (ws_isSet B /\ ws_isSet R)) -> list_append (sx_Cons A B) R = sx_Cons A (list_append B R) $;
+theorem abs_appNilT (R: class): $ ws_isSet R -> list_append sx_Nil R = R $;
+theorem abs_appAss (A B C: class):
+  $ sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> ws_isSet C -> list_append (list_append A B) C = list_append A (list_append B C) $;
