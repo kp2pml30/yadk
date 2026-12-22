@@ -18,8 +18,9 @@
 		# A structural signature with bounded concrete parameter and result vectors.
 		(def F w32_sigOk ((Y class) (dummy p r set)) wff
 			#"E. p E. r (Y = w32_sig p r /\ w32_widths p /\ w32_widths r)")
-		# A finite typing stack, with mz reserved for the bottom type.
-		(def F w32_stack ((A class) (dummy t set)) wff #"seq_of A (w32_len A) {t | t = mz \/ w32_width t}")
+		# One bounded instruction-type side, with mz reserved for bottom.
+		(def F w32_stack ((A class) (dummy t set)) wff
+			#"seq_of A (w32_len A) {t | t = mz \/ w32_width t} /\ yb_bits u20 (w32_len A)")
 		# Pointwise stack subtyping: bottom matches any typing slot, but arity is exact.
 		(def F w32_sub ((A B class) (dummy i a b set)) wff
 			#"w32_stack A /\ w32_stack B /\ w32_len A = w32_len B /\ A. i A. a A. b (bytes_at A i a /\ bytes_at B i b -> a = mz \/ a = b)")
