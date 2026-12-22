@@ -1,0 +1,6 @@
+import "obl.mm0";
+
+--| A block's word in the layout, and a block has 1
+theorem abs_lofAt (B: class) (i w: set) {k h: set}: $ pr i w e. abs_Lof B <-> E. k E. h ((sx_isNat k /\ natv k = i) /\
+  (pr i h e. sxd_elems B /\ w = x_addr (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len (ab_blocks (list_take B k) sx_noLabel)))))) $;
+theorem abs_lofFun (B: class) (i c d: set) {k h k2 h2: set}: $ pr i c e. abs_Lof B -> pr i d e. abs_Lof B -> c = d $;
