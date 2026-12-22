@@ -110,7 +110,7 @@
 			(stmt (s (nm "X") "sx_isNat N -> sx_isNat K -> sx_isNat Y -> " (lt64 "K" "False") (ty-hyp) "paLT mz (natv N) -> paLT (natv N) " t65 " -> ") "sx_bShl N K Y")
 			(lets ((n 14) (g (λ (k) (h k n))) (row (row-of 'abs_shlZK n '(1 2 3 4 5 6 10 11 12 13 14))))
 				(exps n (mp* 'abs_kopShlZ setv setv setv '(La1i sxd_opShl) (g 7) (ty-eq 'abs_ltShl `(Lsyl sxd_tyBv ,(g 3))) (g 8)
-					(mp* 'abs_k1Ng2 `(Lsyl natvNat ,(g 3)) (g 9)) (mp* 'abs_k1Nl (g 4) (g 6)) `(iand ,(mp* 'abs_dShlZ (g 1) (g 6)) ,row)))))
+					(mp* 'abs_k1Ng2 `(Lsyl natvNat ,(g 3)) (g 9)) `(iand (Lsyl natvNat ,(g 4)) ,(mp* 'abs_k1Nl (g 4) (g 6))) `(iand ,(mp* 'abs_dShlZ (g 1) (g 6)) ,row)))))
 		# --lshr
 		(define (lshr-ty hY) (mp* 'abs_k1TyLs hY '(Lsyl abs_tyCg2 (La1i abs_ltLshr))))
 		(theorem F local abs_kcLshr ((B W J X K Y E L R class))
@@ -121,5 +121,5 @@
 		(theorem F local abs_kcLshrZ ((B W J X K Y E L R class))
 			(stmt (s (nm "X") "sx_isNat K -> sx_isNat Y -> " (lt64 "K" "False")) "sx_bLshr K Y")
 			(lets ((n 10) (g (λ (k) (h k n))) (row (row-of 'abs_lshrZK n '(1 2 3 4 5 6 7 8 9 10))))
-				(exps n (mp* '(!! abs_kopLshrZ n) setv setv '(La1i sxd_opLshr) (lshr-ty (g 4)) (mp* 'abs_k1Nl (g 3) (g 5)) `(iand ,(mp* 'abs_dLshrZ (g 1) (g 5)) ,row)))))
+				(exps n (mp* '(!! abs_kopLshrZ n) setv setv '(La1i sxd_opLshr) (lshr-ty (g 4)) `(iand (Lsyl natvNat ,(g 3)) ,(mp* 'abs_k1Nl (g 3) (g 5))) `(iand ,(mp* 'abs_dLshrZ (g 1) (g 5)) ,row)))))
 		))

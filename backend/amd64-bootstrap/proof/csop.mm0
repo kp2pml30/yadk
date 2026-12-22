@@ -25,10 +25,9 @@ theorem abp_csMsLt (K N: class) {i: set}: $ i = ms K -> paLT K N -> pNat N -> pN
 --| `M + N = 64` with `N` not 0: `M` is a natural below 64
 theorem abp_csShM (M N: class): $ paLT mz N -> pAdd M N = u40 -> pNat M /\ paLT M u40 $;
 --| The code of a let at `q` meets `abp_siteOk`, given the sites of read, write and mmap
-theorem abp_csLet (P L N W C: class) (q r k m g x f j t d v jb: set) {dd b w s kk y ff aa nn: set}:
+theorem abp_csLet (P L N W C: class) (q r k m g x f j t d v jb: set) {dd b w s kk ff aa nn: set}:
   $ (xSet W /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) -> yb_layout P L -> abp_ybMap t -> pNat q ->
     (pNat x /\ paLT x u1000) -> (A. b A. w A. s A. kk (pr b w e. L -> pr b (pr s kk) e. P -> paLT w u80000000)) ->
-    (A. kk A. y (f = yb_shl kk y \/ f = yb_lshr kk y -> ~ paLT kk u40 -> pNat kk)) ->
     E. dd (pr j (pr (yb_set t x v) (pr (pAdd q d) dd)) e. C /\ paLT mz dd) ->
     ((abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W) -> jb = yb_let x f j ->
     abp_kOp P L W q x f t d v ->

@@ -177,8 +177,6 @@
 		# Quantified facts folded, so that a context holding them binds no name that a case split takes
 		(def F local abp_csHb ((P L class) (dummy b w s kk set)) wff
 			#"A. b A. w A. s A. kk (pr b w e. L -> pr b (pr s kk) e. P -> paLT w u80000000)")
-		(def F local abp_csGap ((F class) (dummy kk y set)) wff
-			#"A. kk A. y (F = yb_shl kk y \/ F = yb_lshr kk y -> ~ paLT kk u40 -> pNat kk)")
 		(def F local abp_csTy ((Y T V class) (dummy n set)) wff #"A. n (pr Y (yb_bv n) e. T -> V = yb_bv n)")
 		(def F local abp_csHasTy ((Y T class) (dummy n set)) wff #"E. n pr Y (yb_bv n) e. T")
 		(def F local abp_csShT ((W A B C2 X N class) (dummy mm set)) wff
@@ -291,27 +289,27 @@
 
 		# The facts of a let at its code: `(c i)` proves the i-th in the context of the facts and the op's form
 		(define lgoal "abp_siteOk P L N W C (elf_state q r k) (yb_state m g jb) q d")
-		(define lctx (str "(((((((((" hw " /\\ yb_layout P L) /\\ abp_ybMap t) /\\ pNat q) /\\ " xb ") /\\ abp_csHb P L) /\\ abp_csGap f) /\\ "
+		(define lctx (str "((((((((" hw " /\\ yb_layout P L) /\\ abp_ybMap t) /\\ pNat q) /\\ " xb ") /\\ abp_csHb P L) /\\ "
 			lnext ") /\\ (" (hs "t") ")) /\\ jb = yb_let x f j)"))
-		(define (c i) `(Lsyl ,(hh 10 i) anl))
+		(define (c i) `(Lsyl ,(hh 9 i) anl))
 		(define (cc i k) (L (c i) k))
 		# the goal from the site's proof SITE at a context of depth K above the facts, where f and d are as FEQ and DEQ say
 		(define (lfin k feq deq site)
-			`(mpbird (Lsyl abp_csSC (iand (mEqTrd ,(cc 10 k) (Lsyl abp_csLetEq ,feq)) ,deq)) ,site))
-		(define (nx k veq deq) `(mpbid (Lsyl abp_csNC (iand ,veq ,deq)) ,(cc 8 k)))
+			`(mpbird (Lsyl abp_csSC (iand (mEqTrd ,(cc 9 k) (Lsyl abp_csLetEq ,feq)) ,deq)) ,site))
+		(define (nx k veq deq) `(mpbid (Lsyl abp_csNC (iand ,veq ,deq)) ,(cc 7 k)))
 		(define (lstmt body) (str "(" lctx " /\\ (" body ")) -> " lgoal))
 		(theorem F abp_csLConst ((P L N W C class) (q r k m g x f j t d v jb n c set) (bound dd set))
 			(lstmt "f = yb_const n c /\\ ((d = Tb1 u8 /\\ v = yb_bv n) /\\ (abp_kMovI W q c /\\ abp_kPut W (pAdd q (Tb0 (Tb1 u2))) x))")
 			(let* ((deq '(Lsyl anl (Lsyl anl (Lsyl anr anr)))) (veq '(Lsyl anr (Lsyl anl (Lsyl anr anr)))))
 				(lfin 0 '(Lsyl anl anr) deq (app 'abp_constSite `(iand (iand ,(c 5) ,(nx 0 veq deq)) ,(c 1))
-					`(iand ,(c 4) (Lsyl anr (Lsyl anr anr))) (c 9)))))
+					`(iand ,(c 4) (Lsyl anr (Lsyl anr anr))) (c 8)))))
 		(theorem F abp_csLAddr ((P L N W C class) (q r k m g x f j t d v jb set) (bound dd b w s kk set))
 			(lstmt "f = yb_addr b /\\ (((pr b w e. L /\\ pr b (pr s kk) e. P) /\\ (d = Tb1 (Tb1 u2) /\\ v = yb_code s)) /\\ (abp_kPush32 W q w /\\ abp_kPop W (pAdd q (Tb1 u2)) x))")
 			(let* ((b1 '(Lsyl anr anr)) (blk (fst (fst b1))) (deq (fst (snd (fst b1)))) (veq (snd (snd (fst b1))))
 					(hbi `(Lsyl (!! eal kk) (Lsyl (!! eal s) (Lsyl (!! eal w) (Lsyl (!! eal b) ,(c 6))))))
 					(lt `(Lmpd ,(snd blk) (Lmpd ,(fst blk) ,hbi))))
 				(lfin 0 '(Lsyl anl anr) deq (app 'abp_addrSite `(iand (iand ,(c 5) ,(nx 0 veq deq)) ,(c 1)) (c 2) blk lt
-					`(iand ,(c 4) ,(snd b1)) (c 9)))))
+					`(iand ,(c 4) ,(snd b1)) (c 8)))))
 		# add and sub: the tail at 14 of 64 bits or fewer
 		(define (arith-stmt op kop)
 			(lstmt (str "f = " op " y z /\\ (((pr y (yb_bv n) e. t /\\ v = yb_bv n) /\\ (paLT mz n /\\ ~ paLT u40 n)) /\\ "
@@ -324,14 +322,14 @@
 								(veq2 `(mEqTrd ,(L veq 1) (Lsyl abp_csBvC ,neq)))
 								(ty2 `(mpbid (Lsyl abp_csTyC ,neq) ,(L ty 1))))
 							(lfin 1 (L feq 1) deq (app site64 `(iand (iand ,(cc 5 1) ,(nx 1 veq2 deq)) (iand (iand ,(cc 3 1) ,ty2) ,(cc 1 1)))
-								`(iand ,(cc 4 1) (iand ,(L ga 1) ,(put pt (cc 5 1)))) (cc 9 1)))))
+								`(iand ,(cc 4 1) (iand ,(L ga 1) ,(put pt (cc 5 1)))) (cc 8 1)))))
 					(right
 						(let* ((sum '(Lsyl anl anr)) (shl '(Lsyl anl (Lsyl anl (Lsyl anr anr)))) (shr '(Lsyl anr (Lsyl anl (Lsyl anr anr))))
 								(pt '(Lsyl anr (Lsyl anr anr))) (deq (L '(Lsyl anl (Lsyl anr anr)) 1))
 								(shm (app 'abp_csShM (L lt0 2) sum)))
 							(lfin 2 (L feq 2) deq (app siteN `(iand (iand ,(cc 5 2) ,(nx 2 (L veq 2) deq))
 									(iand (iand (iand ,(cc 3 2) ,(L ty 2)) ,(cc 1 2)) (iand ,shm ,sum)))
-								`(iand ,(cc 4 2) (iand (iand ,(L ga 2) ,shl) (iand ,shr ,(put pt (cc 5 2))))) (cc 9 2))))))
+								`(iand ,(cc 4 2) (iand (iand ,(L ga 2) ,shl) (iand ,shr ,(put pt (cc 5 2))))) (cc 8 2))))))
 				`(Lmpd (Lsyl abp_csTail14 ,tl) (eord (exp ,left) (exp ,(drop '(Lsyl anr (Lsyl anr anr)) '(mm) right))))))
 		(theorem F abp_csLAdd ((P L N W C class) (q r k m g x f j t d v jb y z n set) (bound dd set))
 			(arith-stmt "yb_add" "Add") (arith-proof 'abp_add64Site 'abp_addNSite))
@@ -343,7 +341,7 @@
 		(define (cmp-proof site)
 			(let* ((b1 '(Lsyl anr anr)) (deq (fst (fst b1))) (veq (snd (fst b1))) (cd (snd b1)) (rest (snd cd)))
 				(lfin 0 '(Lsyl anl anr) deq (app site `(iand (iand ,(c 5) ,(nx 0 veq deq)) ,(c 1))
-					`(iand ,(c 4) (iand ,(fst cd) (iand ,(fst rest) ,(put (snd rest) (c 5))))) (c 9)))))
+					`(iand ,(c 4) (iand ,(fst cd) (iand ,(fst rest) ,(put (snd rest) (c 5))))) (c 8)))))
 		(theorem F abp_csLEq ((P L N W C class) (q r k m g x f j t d v jb y z set) (bound dd set))
 			(cmp-stmt "yb_eq" "Sete") (cmp-proof 'abp_eqSite))
 		(theorem F abp_csLLtu ((P L N W C class) (q r k m g x f j t d v jb y z set) (bound dd set))
@@ -352,7 +350,7 @@
 		(define (move-proof site)
 			(let* ((veq '(Lsyl anl (Lsyl anr anr))) (mv '(Lsyl anr (Lsyl anr anr))) (deq (fst mv)) (pp (snd mv)))
 				(lfin 0 '(Lsyl anl anr) deq (app site `(iand (iand ,(c 5) ,(nx 0 veq deq)) ,(c 1))
-					`(iand ,(c 4) (iand ,(fst pp) ,(put (snd pp) (c 5)))) (c 9)))))
+					`(iand ,(c 4) (iand ,(fst pp) ,(put (snd pp) (c 5)))) (c 8)))))
 		(theorem F abp_csLZext ((P L N W C class) (q r k m g x f j t d v jb n y set) (bound dd set))
 			(move-stmt "yb_zext n y" "yb_bv n") (move-proof 'abp_zextSite))
 		(theorem F abp_csLWord ((P L N W C class) (q r k m g x f j t d v jb y set) (bound dd set))
@@ -366,25 +364,23 @@
 					(left
 						(let* ((neq '(Lsyl anl anr)) (deq '(Lsyl anl (Lsyl anr anr))) (pt '(Lsyl anr (Lsyl anr anr))))
 							(lfin 1 (L feq 1) deq (app 'abp_trunc64Site `(iand (iand ,(cc 5 1) ,(nx 1 (L veq 1) deq)) (iand ,(cc 1 1) ,neq))
-								`(iand ,(cc 4 1) (iand ,(L get 1) ,(put pt (cc 5 1)))) (cc 9 1)))))
+								`(iand ,(cc 4 1) (iand ,(L get 1) ,(put pt (cc 5 1)))) (cc 8 1)))))
 					(right
 						(let* ((sum '(Lsyl anl anr)) (shl '(Lsyl anl (Lsyl anl (Lsyl anr anr)))) (shr '(Lsyl anr (Lsyl anl (Lsyl anr anr))))
 								(pt '(Lsyl anr (Lsyl anr anr))) (deq (L '(Lsyl anl (Lsyl anr anr)) 1))
 								(shm (app 'abp_csShM (L lt0 2) sum)))
 							(lfin 2 (L feq 2) deq (app 'abp_truncSite `(iand (iand ,(cc 5 2) ,(nx 2 (L veq 2) deq)) (iand ,(cc 1 2) (iand ,shm ,sum)))
-								`(iand ,(cc 4 2) (iand (iand ,(L get 2) ,shl) (iand ,shr ,(put pt (cc 5 2))))) (cc 9 2))))))
+								`(iand ,(cc 4 2) (iand (iand ,(L get 2) ,shl) (iand ,shr ,(put pt (cc 5 2))))) (cc 8 2))))))
 				`(Lmpd (Lsyl abp_csTail7 ,tl) (eord (exp ,left) (exp ,(drop '(Lsyl anr (Lsyl anr anr)) '(mm) right))))))
-		# a shift of 64 or more: its count is a natural by the gap's fact
-		(define (gap-nat k feq which nlt) `(Lmpd ,nlt (Lmpd (Lsyl ,which ,feq) (Lsyl (!! eal y) (Lsyl (!! eal kk) ,(cc 7 k))))))
-		(define (zero-case k feq ty veq site which)
-			(let* ((nlt '(Lsyl anl anr)) (z '(Lsyl anr anr)) (deq (fst z)) (pp (snd z))
-					(pk (gap-nat k (L feq 1) which nlt)))
-				(lfin k (L feq 1) deq (app site `(iand (iand ,(cc 5 k) ,(nx k (L veq 1) deq)) (iand (iand (iand ,(cc 3 k) ,(L ty 1)) ,(cc 1 k)) (iand ,pk ,nlt)))
-					`(iand ,(cc 4 k) ,pp) (cc 9 k)))))
+		# a shift of 64 or more
+		(define (zero-case k feq ty veq site)
+			(let* ((z '(Lsyl anr anr)) (deq (fst z)) (pp (snd z)))
+				(lfin k (L feq 1) deq (app site `(iand (iand ,(cc 5 k) ,(nx k (L veq 1) deq)) (iand (iand (iand ,(cc 3 k) ,(L ty 1)) ,(cc 1 k)) (Lsyl anl anr)))
+					`(iand ,(cc 4 k) ,pp) (cc 8 k)))))
 		(theorem F abp_csLShl ((P L N W C class) (q r k m g x f j t d v jb n set) (bound dd kk y set))
 			(lstmt (str "f = yb_shl kk y /\\ (((pr y (yb_bv n) e. t /\\ v = yb_bv n) /\\ (paLT mz n /\\ ~ paLT u40 n)) /\\ "
 				"(paLT kk u40 /\\ ((abp_kGet W q y /\\ abp_kShl W (pAdd q (Tb1 (Tb1 u1))) kk) /\\ abp_kTail W q (Tb1 (Tb1 u2)) x n d) \\/ "
-				"~ paLT kk u40 /\\ abp_kZero W q x d))"))
+				"(pNat kk /\\ ~ paLT kk u40) /\\ abp_kZero W q x d))"))
 			(let* ((b1 '(Lsyl anr anr)) (ty (fst (fst (fst b1)))) (veq (snd (fst (fst b1)))) (lt0 (fst (snd (fst b1))))
 					(feq '(Lsyl anl anr))
 					# at depth 1: paLT kk u40 /\ (gs /\ tail)
@@ -394,20 +390,20 @@
 						(let* ((neq '(Lsyl anl anr)) (deq '(Lsyl anl (Lsyl anr anr))) (pt '(Lsyl anr (Lsyl anr anr))))
 							(lfin 2 (L feq 2) deq (app 'abp_shl64Site `(iand (iand ,(cc 5 2) ,(nx 2 (L veq 2) deq))
 									(iand (iand (iand ,(cc 3 2) ,(L ty 2)) ,(cc 1 2)) (iand (iand ,(pk 2) ,(ltk 2)) ,neq)))
-								`(iand ,(cc 4 2) (iand ,(gs 2) ,(put pt (cc 5 2)))) (cc 9 2)))))
+								`(iand ,(cc 4 2) (iand ,(gs 2) ,(put pt (cc 5 2)))) (cc 8 2)))))
 					(a2
 						(let* ((sum '(Lsyl anl anr)) (shl '(Lsyl anl (Lsyl anl (Lsyl anr anr)))) (shr '(Lsyl anr (Lsyl anl (Lsyl anr anr))))
 								(pt '(Lsyl anr (Lsyl anr anr))) (deq (L '(Lsyl anl (Lsyl anr anr)) 1))
 								(shm (app 'abp_csShM (L lt0 3) sum)))
 							(lfin 3 (L feq 3) deq (app 'abp_shlTSite `(iand (iand ,(cc 5 3) ,(nx 3 (L veq 3) deq))
 									(iand (iand (iand ,(cc 3 3) ,(L ty 3)) ,(cc 1 3)) (iand (iand ,(pk 3) ,(ltk 3)) (iand ,shm ,sum))))
-								`(iand ,(cc 4 3) (iand (iand ,(gs 3) ,shl) (iand ,shr ,(put pt (cc 5 3))))) (cc 9 3)))))
+								`(iand ,(cc 4 3) (iand (iand ,(gs 3) ,shl) (iand ,shr ,(put pt (cc 5 3))))) (cc 8 3)))))
 					(a `(Lmpd (Lsyl abp_csTail11 (Lsyl anr (Lsyl anr anr))) (eord (exp ,a1) (exp ,(drop '(Lsyl anr (Lsyl anr anr)) '(mm) a2))))))
-				`(Lmpd ,(snd b1) (eord (exp ,a) (exp ,(zero-case 1 feq ty veq 'abp_shlZeroSite 'orl))))))
+				`(Lmpd ,(snd b1) (eord (exp ,a) (exp ,(zero-case 1 feq ty veq 'abp_shlZeroSite))))))
 		(theorem F abp_csLLshr ((P L N W C class) (q r k m g x f j t d v jb set) (bound dd kk y set))
 			(lstmt (str "f = yb_lshr kk y /\\ (abp_csTy y t v /\\ "
 				"(paLT kk u40 /\\ ((abp_kGet W q y /\\ abp_kShr W (pAdd q (Tb1 (Tb1 u1))) kk) /\\ abp_kTail W q (Tb1 (Tb1 u2)) x u40 d) \\/ "
-				"~ paLT kk u40 /\\ abp_kZero W q x d))"))
+				"(pNat kk /\\ ~ paLT kk u40) /\\ abp_kZero W q x d))"))
 			# at depth 1 the type of y; at depth 2 a branch of the shift
 			(let* ((feq '(Lsyl anl anr)) (ty 'anr)
 					(veq `(Lmpd anr (Lsyl (!! eal n) ,(L '(Lsyl anl (Lsyl anr anr)) 1))))
@@ -416,21 +412,21 @@
 						(let* ((deq '(Lsyl anl (Lsyl anr anr))) (pt '(Lsyl anr (Lsyl anr anr))))
 							(lfin 3 (L feq 3) deq (app 'abp_lshrSite `(iand (iand ,(cc 5 3) ,(nx 3 (L veq 2) deq))
 									(iand (iand (iand ,(cc 3 3) ,(L ty 2)) ,(cc 1 3)) (iand (Lsyl abp_csLt64 ,(ltk 3)) ,(ltk 3))))
-								`(iand ,(cc 4 3) (iand ,(gs 3) ,(put pt (cc 5 3)))) (cc 9 3)))))
+								`(iand ,(cc 4 3) (iand ,(gs 3) ,(put pt (cc 5 3)))) (cc 8 3)))))
 					(a2 `(sylc absurd (La1i (ax_mp ,bk64 ordIrrefl)) (Lsyl anl anr)))
 					(a `(Lmpd (Lsyl abp_csTail11 (Lsyl anr (Lsyl anr anr))) (eord (exp ,a1) (exp ,a2))))
-					(yes `(Lmpd ,(L '(Lsyl anr (Lsyl anr anr)) 1) (eord (exp ,a) (exp ,(zero-case 2 (L feq 1) ty veq 'abp_lshrZeroSite 'orr)))))
-					(cells (L (fst (snd (fst (c 9)))) 1))
-					(no (app 'abp_csLshrNo (cc 10 1) (L feq 1) cells 'anr)))
+					(yes `(Lmpd ,(L '(Lsyl anr (Lsyl anr anr)) 1) (eord (exp ,a) (exp ,(zero-case 2 (L feq 1) ty veq 'abp_lshrZeroSite)))))
+					(cells (L (fst (snd (fst (c 8)))) 1))
+					(no (app 'abp_csLshrNo (cc 9 1) (L feq 1) cells 'anr)))
 				`(casesd ,(cases '(n) yes) (exp ,no))))
 		(theorem F abp_csLLd1 ((P L N W C class) (q r k m g x f j t d v jb yy set) (bound dd set))
 			(lstmt "f = mem_raw_load yy u1 /\\ ((d = Tb1 u8 /\\ v = yb_bv u8) /\\ ((abp_kGet W q yy /\\ abp_cMovzxInd W (pAdd q (Tb1 (Tb1 u1)))) /\\ abp_kPut W (pAdd q (Tb0 (Tb1 u2))) x))")
 			(let* ((b1 '(Lsyl anr anr)) (deq (fst (fst b1))) (veq (snd (fst b1))))
-				(lfin 0 '(Lsyl anl anr) deq (app 'abp_load1Site `(iand (iand ,(c 5) ,(nx 0 veq deq)) ,(c 1)) `(iand ,(c 4) ,(snd b1)) (c 9)))))
+				(lfin 0 '(Lsyl anl anr) deq (app 'abp_load1Site `(iand (iand ,(c 5) ,(nx 0 veq deq)) ,(c 1)) `(iand ,(c 4) ,(snd b1)) (c 8)))))
 		(theorem F abp_csLLd8 ((P L N W C class) (q r k m g x f j t d v jb yy set) (bound dd set))
 			(lstmt "f = mem_raw_load yy u8 /\\ ((d = u10 /\\ v = yb_bv u40) /\\ ((abp_kGet W q yy /\\ abp_kPushInd W (pAdd q (Tb1 (Tb1 u1)))) /\\ abp_kPop W (pAdd q (Tb0 (Tb1 u2))) x))")
 			(let* ((b1 '(Lsyl anr anr)) (deq (fst (fst b1))) (veq (snd (fst b1))))
-				(lfin 0 '(Lsyl anl anr) deq (app 'abp_load8Site `(iand (iand ,(c 5) ,(nx 0 veq deq)) ,(c 1)) `(iand ,(c 4) ,(snd b1)) (c 9)))))
+				(lfin 0 '(Lsyl anl anr) deq (app 'abp_load8Site `(iand (iand ,(c 5) ,(nx 0 veq deq)) ,(c 1)) `(iand ,(c 4) ,(snd b1)) (c 8)))))
 
 		# Every form of `abp_kOp` as a let; read, write and mmap by the facts of their sites
 		(define (sys-h def) (str "(" def " W q x f d v -> " lgoal ")"))
@@ -439,7 +435,7 @@
 		(define (or2 a b) (list 'or a b))
 		(define (lf vs p) (list 'leaf (cases vs p)))
 		(define (ll vs lem) (lf vs `(Lsyl ,lem (iand (Lsyl anl anl) anr))))
-		(define (lst vs lem) (lf vs (app lem `(Lsyl ,(hh 10 10) (Lsyl anl anl)) '(Lsyl anl anr))))
+		(define (lst vs lem) (lf vs (app lem `(Lsyl ,(hh 9 9) (Lsyl anl anl)) '(Lsyl anl anr))))
 		(define (lsys path) (list 'leaf path))
 		# naming the file of read and write, which no other form has
 		(define (lsys3 path) (lf '(ff aa nn) `(Lmpd (Lsyl (!! iex ff) (Lsyl (!! iex aa) (Lsyl (!! iex nn) anr))) (Lsyl ,path anl))))
@@ -459,15 +455,14 @@
 					(or2 (or2 (lst '(aa nn) 'abp_csLNFg) (lsys3 '(Lsyl anl (Lsyl anl anr))))
 						(or2 (lsys3 '(Lsyl anr (Lsyl anl anr))) (lsys '(Lsyl anr anr))))))))
 		(define (sys-x form) (str "(" form " -> " lgoal ")"))
-		(theorem F pub abp_csLet ((P L N W C class) (q r k m g x f j t d v jb set) (bound dd b w s kk y ff aa nn set))
+		(theorem F pub abp_csLet ((P L N W C class) (q r k m g x f j t d v jb set) (bound dd b w s kk ff aa nn set))
 			(str hw " -> yb_layout P L -> abp_ybMap t -> pNat q -> " xb
-				" -> A. b A. w A. s A. kk (pr b w e. L -> pr b (pr s kk) e. P -> paLT w u80000000)"
-				" -> A. kk A. y (f = yb_shl kk y \\/ f = yb_lshr kk y -> ~ paLT kk u40 -> pNat kk) -> " lnext " -> (" (hs "t")
+				" -> A. b A. w A. s A. kk (pr b w e. L -> pr b (pr s kk) e. P -> paLT w u80000000) -> " lnext " -> (" (hs "t")
 				") -> jb = yb_let x f j -> abp_kOp P L W q x f t d v -> "
 				(sys-x "E. ff E. aa E. nn (f = linux_amd64_read ff aa nn /\\ ((d = Tb1 u10 /\\ v = yb_bv u40) /\\ abp_kCall W q x ff aa nn mz))") " -> "
 				(sys-x "E. ff E. aa E. nn (f = linux_amd64_write ff aa nn /\\ ((d = Tb1 u10 /\\ v = yb_bv u40) /\\ abp_kCall W q x ff aa nn u1))") " -> "
 				(sys-x "E. nn (f = linux_amd64_mmap nn /\\ ((d = Tb1 (Tb0 (Tb1 u4)) /\\ v = yb_bv u40) /\\ abp_kMmap W q x nn))") " -> " lgoal)
-			(exps 13 (app 'abp_csLetD `(iand ,(up 4) (iand (iand ,(hh 14 12) ,(hh 14 13)) ,(hh 14 14))) (hh 14 11))))
+			(exps 12 (app 'abp_csLetD `(iand ,(up 4) (iand (iand ,(hh 13 11) ,(hh 13 12)) ,(hh 13 13))) (hh 13 10))))
 
 		# The do: a store or forget by its site, else no step
 		(define dnext (next "t" "(pAdd q d)"))

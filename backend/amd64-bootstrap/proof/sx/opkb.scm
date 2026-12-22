@@ -46,10 +46,10 @@
       (abp_kGet W Q y /\ abp_kTail W Q (Tb1 (Tb1 u1)) X n D))))) \/
   (E. k E. y E. n (F = yb_shl k y /\ (((pr y (yb_bv n) e. T /\ V = yb_bv n) /\ (paLT mz n /\ ~ paLT u40 n)) /\
      (paLT k u40 /\ ((abp_kGet W Q y /\ abp_kShl W (pAdd Q (Tb1 (Tb1 u1))) k) /\ abp_kTail W Q (Tb1 (Tb1 u2)) X n D) \/
-      ~ paLT k u40 /\ abp_kZero W Q X D))) \/
+      (pNat k /\ ~ paLT k u40) /\ abp_kZero W Q X D))) \/
    E. k E. y (F = yb_lshr k y /\ (A. n (pr y (yb_bv n) e. T -> V = yb_bv n) /\
      (paLT k u40 /\ ((abp_kGet W Q y /\ abp_kShr W (pAdd Q (Tb1 (Tb1 u1))) k) /\ abp_kTail W Q (Tb1 (Tb1 u2)) X u40 D) \/
-      ~ paLT k u40 /\ abp_kZero W Q X D))))
+      (pNat k /\ ~ paLT k u40) /\ abp_kZero W Q X D))))
  -> abp_kOp1 W Q X F T D V"
 			'Lid)
 		(theorem F pub abs_klUM ((W Q X F D V class) (bound a n y v f set))

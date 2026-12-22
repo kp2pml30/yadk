@@ -12,8 +12,8 @@ theorem abs_kopShl (P L W Q X F T D V K Y N: class): $ ws_isSet K -> ws_isSet Y 
   paLT mz N -> ~ paLT u40 N -> paLT K u40 -> abp_kGet W Q Y -> abp_kShl W (pAdd Q (Tb1 (Tb1 u1))) K -> abp_kTail W Q (Tb1 (Tb1 u2)) X N D ->
   abp_kOp P L W Q X F T D V $;
 theorem abs_kopShlZ (P L W Q X F T D V K Y N: class): $ ws_isSet K -> ws_isSet Y -> ws_isSet N -> F = yb_shl K Y -> pr Y (yb_bv N) e. T -> V = yb_bv N ->
-  paLT mz N -> ~ paLT u40 N -> ~ paLT K u40 -> abp_kZero W Q X D -> abp_kOp P L W Q X F T D V $;
+  paLT mz N -> ~ paLT u40 N -> pNat K /\ ~ paLT K u40 -> abp_kZero W Q X D -> abp_kOp P L W Q X F T D V $;
 theorem abs_kopLshr (P L W Q X F T D V K Y: class) {n: set}: $ ws_isSet K -> ws_isSet Y -> F = yb_lshr K Y -> A. n (pr Y (yb_bv n) e. T -> V = yb_bv n) ->
   paLT K u40 -> abp_kGet W Q Y -> abp_kShr W (pAdd Q (Tb1 (Tb1 u1))) K -> abp_kTail W Q (Tb1 (Tb1 u2)) X u40 D -> abp_kOp P L W Q X F T D V $;
 theorem abs_kopLshrZ (P L W Q X F T D V K Y: class) {n: set}: $ ws_isSet K -> ws_isSet Y -> F = yb_lshr K Y -> A. n (pr Y (yb_bv n) e. T -> V = yb_bv n) ->
-  ~ paLT K u40 -> abp_kZero W Q X D -> abp_kOp P L W Q X F T D V $;
+  pNat K /\ ~ paLT K u40 -> abp_kZero W Q X D -> abp_kOp P L W Q X F T D V $;

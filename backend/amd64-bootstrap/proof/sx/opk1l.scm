@@ -52,7 +52,7 @@
 			#"ws_isSet N -> ws_isSet Y -> F = yb_trunc N Y -> V = yb_bv N -> paLT mz N -> ~ paLT u40 N -> abp_kGet W Q Y -> abp_kTail W Q (Tb1 (Tb1 u1)) X N D -> abp_kOp P L W Q X F T D V"
 			(form-proof 8 '(n y) '(abs_k1Tr1 abs_k1Tr2) '(3 ((4 (5 6)) (7 8))) '(orld orrd orrd)))
 		# --shl and lshr
-		(define (shl-inner k y n) (s "paLT " k " u40 /\\ ((abp_kGet W Q " y " /\\ abp_kShl W (pAdd Q (Tb1 (Tb1 u1))) " k ") /\\ abp_kTail W Q (Tb1 (Tb1 u2)) X " n " D) \\/ ~ paLT " k " u40 /\\ abp_kZero W Q X D"))
+		(define (shl-inner k y n) (s "paLT " k " u40 /\\ ((abp_kGet W Q " y " /\\ abp_kShl W (pAdd Q (Tb1 (Tb1 u1))) " k ") /\\ abp_kTail W Q (Tb1 (Tb1 u2)) X " n " D) \\/ (pNat " k " /\\ ~ paLT " k " u40) /\\ abp_kZero W Q X D"))
 		(define (shl-phi k y n) (s "F = yb_shl " k " " y " /\\ (((pr " y " (yb_bv " n ") e. T /\\ V = yb_bv " n ") /\\ (paLT mz " n " /\\ ~ paLT u40 " n ")) /\\ (" (shl-inner k y n) "))"))
 		(theorem F local abs_k1Sl1 ((F D V W Q X T UU VV class) (bound y n set)) (cg-text shl-phi '() '("k" "y" "n") 1) '(:steps (by congr)))
 		(theorem F local abs_k1Sl2 ((F D V W Q X T K UU VV class) (bound n set)) (cg-text shl-phi '("K") '("k" "y" "n") 2) '(:steps (by congr)))
@@ -63,9 +63,9 @@
 			(s shl-hyps "paLT K u40 -> abp_kGet W Q Y -> abp_kShl W (pAdd Q (Tb1 (Tb1 u1))) K -> abp_kTail W Q (Tb1 (Tb1 u2)) X N D -> abp_kOp P L W Q X F T D V")
 			(form-proof 12 '(k y n) shl-cgs '(4 (((5 6) (7 8)) (L (9 ((10 11) 12))))) '(orrd orld)))
 		(theorem F pub abs_kopShlZ ((P L W Q X F T D V K Y N class))
-			(s shl-hyps "~ paLT K u40 -> abp_kZero W Q X D -> abp_kOp P L W Q X F T D V")
+			(s shl-hyps "pNat K /\\ ~ paLT K u40 -> abp_kZero W Q X D -> abp_kOp P L W Q X F T D V")
 			(form-proof 10 '(k y n) shl-cgs '(4 (((5 6) (7 8)) (R (9 10)))) '(orrd orld)))
-		(define (lshr-inner k y) (s "paLT " k " u40 /\\ ((abp_kGet W Q " y " /\\ abp_kShr W (pAdd Q (Tb1 (Tb1 u1))) " k ") /\\ abp_kTail W Q (Tb1 (Tb1 u2)) X u40 D) \\/ ~ paLT " k " u40 /\\ abp_kZero W Q X D"))
+		(define (lshr-inner k y) (s "paLT " k " u40 /\\ ((abp_kGet W Q " y " /\\ abp_kShr W (pAdd Q (Tb1 (Tb1 u1))) " k ") /\\ abp_kTail W Q (Tb1 (Tb1 u2)) X u40 D) \\/ (pNat " k " /\\ ~ paLT " k " u40) /\\ abp_kZero W Q X D"))
 		(define (lshr-phi k y) (s "F = yb_lshr " k " " y " /\\ (A. n (pr " y " (yb_bv n) e. T -> V = yb_bv n) /\\ (" (lshr-inner k y) "))"))
 		(theorem F local abs_k1Lr1 ((F D V W Q X T UU VV class) (bound y n set)) (cg-text lshr-phi '() '("k" "y") 1) '(:steps (by congr)))
 		(theorem F local abs_k1Lr2 ((F D V W Q X T K UU VV class) (bound n set)) (cg-text lshr-phi '("K") '("k" "y") 2) '(:steps (by congr)))
@@ -74,5 +74,5 @@
 			(s lshr-hyps "paLT K u40 -> abp_kGet W Q Y -> abp_kShr W (pAdd Q (Tb1 (Tb1 u1))) K -> abp_kTail W Q (Tb1 (Tb1 u2)) X u40 D -> abp_kOp P L W Q X F T D V")
 			(form-proof 8 '(k y) '(abs_k1Lr1 abs_k1Lr2) '(3 (4 (L (5 ((6 7) 8))))) '(orrd orrd)))
 		(theorem F pub abs_kopLshrZ ((P L W Q X F T D V K Y class) (bound n set))
-			(s lshr-hyps "~ paLT K u40 -> abp_kZero W Q X D -> abp_kOp P L W Q X F T D V")
+			(s lshr-hyps "pNat K /\\ ~ paLT K u40 -> abp_kZero W Q X D -> abp_kOp P L W Q X F T D V")
 			(form-proof 6 '(k y) '(abs_k1Lr1 abs_k1Lr2) '(3 (4 (R (5 6)))) '(orrd orrd)))))
