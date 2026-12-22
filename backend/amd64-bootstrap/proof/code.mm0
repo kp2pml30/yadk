@@ -1,6 +1,7 @@
 import "run.mm0";
 import "rm.mm0";
 import "form.mm0";
+import "addr.mm0";
 --| The octets that fix the instruction in the model, not its immediates: of `MOV rax, [rbx + disp32]`; of ADD, SUB
 --| and CMP of rax and the cell; of `MOV [rbx + disp32], rax`
 def abp_cGet (V P: class): wff = $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x8B) /\ a64_at V P u2 (Tb1 (Tb1 u20)) $;
@@ -36,6 +37,9 @@ def abp_cXorEdi (V P: class): wff = $ a64_at V P mz cpu_x31 $;
 def abp_cXorR9d (V P: class): wff = $ a64_at V P mz cpu_x45 $;
 def abp_cMovR10 (V P: class): wff = $ a64_at V P mz cpu_x41 /\ a64_at V P u1 cpu_xBA $;
 def abp_cSys (V P: class): wff = $ a64_at V P mz x_escape /\ a64_at V P u1 x_syscall $;
+--| Of `CMP qword [rbx + disp32], imm8` and JE rel32
+def abp_cCmpZ (V P: class): wff = $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x83) /\ a64_at V P u2 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) $;
+def abp_cJe (V P: class): wff = $ a64_at V P mz x_escape /\ a64_at V P u1 cpu_x84 $;
 --| The runs within the code of the ops: each state is at an instruction, one `cpu_ins` on from the one before
 theorem abp_runForget (W N: class) (q r k z n w: set) {p1 s1 m1: set}:
   $ pNat q /\ (abp_cPush8 W q /\ abp_cPopRax W (pAdd q u2)) -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
@@ -190,3 +194,10 @@ theorem abp_runMmap (W N: class) (q r k z n w: set)
       abp_thenSys W N s11 m11 (pAdd q (Tb0 (Tb1 (Tb1 (Tb1 u1))))) e12 p12 s12 m12
         (e12 = mz /\ (w = pr (elf_state p12 s12 m12) mz) \/
           ~ e12 = mz /\ (w = pr (elf_state p12 s12 m12) (pr e12 mz)))))))))))))) $;
+--| A branch, when the displacement `T` of its JE takes it out of the code
+theorem abp_runBranch (W N T: class) (q r k z n w: set) {p1 s1 m1: set}:
+  $ pNat q /\ (abp_cCmpZ W q /\ (abp_cJe W (pAdd q u8) /\ (cpu_sx (cpu_d4 W (pAdd q u8) u2) u80000000 T /\
+      ~ (paLT q (a64_wrap (pAdd (pAdd (pAdd q u8) (Tb0 (Tb1 u1))) T)) /\
+        paLT (a64_wrap (pAdd (pAdd (pAdd q u8) (Tb0 (Tb1 u1))) T)) (pAdd q (Tb0 (Tb1 (Tb1 u1)))))))) ->
+    elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u1)))) n w ->
+    w = pr (elf_state q r k) mz \/ abp_then W N q r k (pAdd q u8) p1 s1 m1 (w = pr (elf_state p1 s1 m1) mz) $;

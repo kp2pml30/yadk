@@ -7,6 +7,10 @@ theorem abp_wrapM (Y: class): $ pNat Y -> paLT Y word_mod64 -> a64_wrap (pAdd Y 
 --| A displacement below the sign bit `H` is itself; one of `H + X` is `X - H` modulo 2^64
 theorem abp_sxPos (B H D: class): $ paLT B H -> cpu_sx B H D -> D = B $;
 theorem abp_sxNeg (H X D: class): $ pNat H -> pNat X -> paLT X H -> cpu_sx (pAdd H X) H D -> pNat D /\ pAdd D H = pAdd X word_mod64 $;
+--| It has 1 value
+theorem abp_sxFun (B H X Y: class): $ pNat B -> pNat H -> cpu_sx B H X -> cpu_sx B H Y -> X = Y $;
+--| 4 octets fetched make a number
+theorem abp_d4Nat (V P I: class): $ cpu_four V P I -> pNat (cpu_d4 V P I) $;
 --| The address `C + H + D` of a displacement `D`, negative and positive
 theorem abp_cellNeg (C H X D: class): $ pNat C -> pNat H -> pNat X -> paLT X H -> paLT (pAdd C X) word_mod64 ->
   cpu_sx (pAdd H X) H D -> a64_wrap (pAdd (pAdd C H) D) = pAdd C X $;

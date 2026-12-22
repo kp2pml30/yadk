@@ -36,6 +36,22 @@
 				`(exp @ exp @ exp @ Lmpd anr @ eord
 					(exp @ sylc absurd (sylc ordAddNot ,nH* ,nX*) (Lsyl anl anr))
 					(exp (iand ,nD ,eq)))))
+		(theorem F pub abp_sxFun ((B H X Y class)) #"pNat B -> pNat H -> cpu_sx B H X -> cpu_sx B H Y -> X = Y"
+			(let* ((nB (up 5)) (nH (at 5 1)) (nHH `(sylc pAddNat ,nH ,nH)) (x (at 5 4)) (y 'anr)
+					(nz `(mtd (Lsyl ordZeroLeast (sylc pAddNat ,nB (La1i pZeroNat)))
+						(exp @ mpbid (Lsyl ordLtCongR anr) (Lsyl (Lmpd (La1i word_m64Positive) (sylc ordAddL (La1i pZeroNat) ,nB)) anl))))
+					(nat (λ (e) `(Lmpd (mpbird (Lsyl bNatCong ,e) (sylc pAddNat ,nB ,nM)) @ Lmpd ,nHH @
+						Lsyl pAddNatL (mpbird (noteqd (Lsyl Teqeq1 ,e)) ,nz))))
+					(ex `(Lsyl anr ,x)) (ey `(Lsyl anr ,y)) (nX (nat ex)) (nY (nat ey))
+					(e `(mEqTrd (Daddcom ,nHH ,nX) @ mEqTrd ,ex @ mEqTrd (opsSym ,ey) (Daddcom ,nY ,nHH))))
+				`(exp @ exp @ exp @ Lmpd ,(at 3 2) @ eord
+					(exp @ Lmpd ,(at 4 3) @ eord (exp @ mEqTrd (Lsyl anr ,x) (opsSym (Lsyl anr ,y)))
+						(exp @ sylc absurd (Lsyl anl ,y) (Lsyl anl ,x)))
+					(exp @ Lmpd ,(at 4 3) @ eord (exp @ sylc absurd (Lsyl anl ,x) (Lsyl anl ,y))
+						(exp @ Lmpd ,e @ Lmpd ,nHH @ sylc word_cancel ,nX ,nY)))))
+		(theorem F pub abp_d4Nat ((V P I class)) #"cpu_four V P I -> pNat (cpu_d4 V P I)"
+			(let ((b (λ (f) `(Lsyl anr (Lsyl anl ,f)))) (dig (λ (a h) `(sylc pAddNat ,a (sylc pMulNat (La1i word_mod8Nat) ,h)))))
+				(dig (b '(Lsyl anl anl)) (dig (b '(Lsyl anr anl)) (dig (b '(Lsyl anl anr)) (b '(Lsyl anr anr)))))))
 		(theorem F pub abp_cellNeg ((C H X D class))
 			#"pNat C -> pNat H -> pNat X -> paLT X H -> paLT (pAdd C X) word_mod64 -> cpu_sx (pAdd H X) H D -> a64_wrap (pAdd (pAdd C H) D) = pAdd C X"
 			(let* ((nC (up 5)) (nH (at 5 1)) (nX (at 5 2)) (sx `(Lmpd ,(at 5 5) @ Lmpd ,(at 5 3) @ sylc abp_sxNeg ,nH ,nX))

@@ -133,7 +133,8 @@
 		# The run within the code of an op at q of D octets: INS lists each instruction as (CODE LEMMA EX OCTETS PATH NEXT NE
 		# [INNER]): the definition of its octets, its step lemma with the names of its existentials, the tree of octets
 		# (J VALUE) of that definition, the path to its next rip NEXT of P, NE first or second, the octet that rules out
-		# syscall, and the names of the lemma's other bound variables; LEMMA sys for `syscall`, at most 1. Gives the
+		# syscall, and the names of the lemma's other bound variables; LEMMA sys for `syscall`, at most 1; PATH je for a
+		# last `je`, with NEXT the rip when not taken. Gives the
 		# statement and the proof: every state of the run is at an instruction, one cpu_ins or call on from the one before,
 		# those after the call with its event if any
 		(define (abp-chain d-len ins)
@@ -161,14 +162,20 @@
 							(else (str (leaf-t i x br) " \\/ abp_then W N " (join " " (names i)) " " (rip (+ i 1)) " "
 								(join " " (names (+ i 1))) " (" (loop (+ i 1) br) ")"))))))
 					(tree (λ (i) (list-ref (list-ref ins i) 3)))
-					(oct-t (let loop ((ts (map (λ (i) (str (symbol->string (car (list-ref ins i))) " W " (rip i))) (iota 0 1 n))))
+					# a last `je` takes the displacement T to a target outside the code
+					(je? (eq? (list-ref (list-ref ins (- n 1)) 4) 'je))
+					(je-to (str "(a64_wrap (pAdd (pAdd " (rip (- n 1)) " (Tb0 (Tb1 u1))) T))"))
+					(extra (if je? (list (str "(cpu_sx (cpu_d4 W " (rip (- n 1)) " u2) u80000000 T /\\ ~ (paLT q " je-to
+						" /\\ paLT " je-to " (pAdd q " (lit d-len) ")))")) '()))
+					(n-oct (+ n (length extra)))
+					(oct-t (let loop ((ts (append (map (λ (i) (str (symbol->string (car (list-ref ins i))) " W " (rip i))) (iota 0 1 n)) extra)))
 						(if (null? (cdr ts)) (car ts) (str "(" (car ts) " /\\ " (loop (cdr ts)) ")"))))
 					(stmt (str "pNat q /\\ " oct-t " -> elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q "
 						(lit d-len) ") n w -> " (ch-t 0 "w")))
 					# proofs at depth d
 					(pq (λ (d) (fst (fst (up d)))))
 					(oct (λ (d k) (let ((x (let loop ((j k) (x (snd (fst (up d))))) (if (= j 0) x (loop (- j 1) (snd x))))))
-						(if (= k (- n 1)) x (fst x)))))
+						(if (= k (- n-oct 1)) x (fst x)))))
 					# the link to instruction I, that from the call with the branch
 					(lk (λ (d i) (if (and s (= i (+ s 1))) (fst (at d (+ i 1))) (at d (+ i 1)))))
 					(eqi (λ (d i) (fst (lk d i))))
@@ -200,17 +207,30 @@
 								(w-is (next-first i '(Lsyl anr anr)))
 								(xw `(Lmpd ,(snd (snd (at f f))) (eord (exp (orld (iand (Lsyl anl anr) ,w-is))) (exp (orrd (iand (Lsyl anl anr) ,w-is)))))))
 							`(orrd (Lmpd ,gs (exp ,(keep (cons ev nx) `(iand (iand ,rip-eq (iand ,(snd call) ,(snd (fst (snd (at f f)))))) ,xw))))))))
+					# at the last `je`, the step at e, its effect at f: taken to the target outside, or on to the end
+					(je-leaf (λ (i e f)
+						(let* ((g (+ f 1)) (bounds (snd (fst (at g e)))) (hyp (oct g n))
+								(kept-eq `(mEqTrd (Lsyl anr anr) ,(norm g i '(pAdd P (Tb0 (Tb1 u1))))))
+								(kept `(sylc absurd (Lsyl ordIrrefl ,(nat-at g (off n) kept-eq))
+									(mpbid (Lsyl ordLtCongR (opsSym ,kept-eq)) (Lsyl anr ,bounds))))
+								(sx-t `(mpbid (Lsyl congr_cpu_sx (iand (Lsyl congr_cpu_d4 (iand (La1i mEqId) (iand (opsSym ,(eqi g i)) (La1i mEqId))))
+									(iand (La1i mEqId) (La1i mEqId)))) (Lsyl anl ,hyp)))
+								(d-t `(Lmpd ,sx-t (Lmpd ,(snd (fst (at g f))) (sylc abp_sxFun (Lsyl abp_d4Nat ,(fst (fst (at g f)))) (La1i tu80000000)))))
+								(to-eq `(mEqTrd (Lsyl anr anr) (Lsyl bkM_wrapCong (mEqTrd (Lsyl Taddeq1 (Lsyl Taddeq1 ,(eqi g i))) (Lsyl Taddeq2 ,d-t)))))
+								(taken `(sylc absurd (Lsyl anr ,hyp)
+									(iand (mpbid (Lsyl ordLtCongR ,to-eq) (Lsyl anl ,bounds)) (mpbid (Lsyl word_ltCongL ,to-eq) (Lsyl anr ,bounds))))))
+							`(Lmpd ,(snd (snd (at f f))) (eord (exp ,taken) (exp ,kept))))))
 					(leaf (λ (i br) (list 'exp (if (sys? i) (sys-leaf i)
 						(let* ((l (list-ref ins i)) (ex (list-ref l 2)) (nx (map (λ (f) (f (+ i 1))) (list pv sv mv)))
 								(d (+ i 2)) (e (+ d 1)) (f (if (null? ex) e (+ e 1)))
 								(gs `(Lmpd ,(at d 1) (Lmpd ,(at d d) (sylc (!! abp_goStep ,@nx ,(hist-set i br)) ,(imgi d i) ,(ne-pf d i)))))
 								(app `(sylc (!! ,(list-ref l 1) ,@ex ,@(if (null? (list-tail l 7)) '() (list-ref l 7))) ,(tree-pf e i (tree i)) ,(fst (snd (at e e)))))
-								(lemma-eq (p (cons (if (null? ex) app (at f f)) (list-ref l 4))))
+								(lemma-eq (p (cons (if (null? ex) app (at f f)) (if (eq? (list-ref l 4) 'je) '() (list-ref l 4)))))
 								(rip-eq `(mEqTrd ,lemma-eq ,(norm f i (list-ref l 5))))
 								(in (λ (k) (if (null? ex) k (drop app ex k)))))
 							(if (= i (- n 1))
-								(drop gs nx (in `(sylc absurd (Lsyl ordIrrefl ,(nat-at f (off n) rip-eq))
-									(mpbid (Lsyl ordLtCongR (opsSym ,rip-eq)) ,(snd (snd (fst (at f e))))))))
+								(drop gs nx (in (if je? (je-leaf i e f) `(sylc absurd (Lsyl ordIrrefl ,(nat-at f (off n) rip-eq))
+									(mpbid (Lsyl ordLtCongR (opsSym ,rip-eq)) ,(snd (snd (fst (at f e)))))))))
 								`(orrd (Lmpd ,gs (exp ,(keep nx (in `(iand (iand ,rip-eq ,(snd (at f e))) ,(next-first i (fst (fst (at f e))))))))))))))))
 					(eximds (λ (vs k) (foldr (λ (v k) `(!! eximd ,v ,k)) k vs)))
 					# G' /\ edge /\ links -> the chain of v0 from i -> that of w0
