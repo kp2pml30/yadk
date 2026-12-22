@@ -22,3 +22,9 @@ theorem abs_sitePlace (BS T Q E L A S Z: class) {a r: set}: $ sx_isList sxt_BBlo
   ab_sites BS T Q E = list_append A (sx_Cons S Z) -> sx_isList sxt_Site A -> sx_isList sxt_Site Z ->
   E. a E. r (((ab_code T L = list_append a (list_append (ab_code (sx_arg1 S) L) r) /\ natv (sx_arg2 S) = pAdd (natv Q) (natv (list_len a))) /\
     (sx_isList sxt_Nat a /\ sx_isList sxt_Nat r)) /\ sx_isBTerm (sx_arg1 S)) $;
+
+--| The same for the sites of the blocks: the code of the blocks holds the code of the term of a site, at the place the site gives
+theorem abs_allPlace (BS0 BS Q L A S Z: class) {a r: set}: $ sx_isList sxt_BBlock BS0 -> sx_isList sxt_BBlock BS -> sx_isNat Q -> sx_isLabels L -> S e. sxt_Site ->
+  ab_all_sites BS0 BS Q = list_append A (sx_Cons S Z) -> sx_isList sxt_Site A -> sx_isList sxt_Site Z ->
+  E. a E. r (((ab_blocks BS L = list_append a (list_append (ab_code (sx_arg1 S) L) r) /\ natv (sx_arg2 S) = pAdd (natv Q) (natv (list_len a))) /\
+    (sx_isList sxt_Nat a /\ sx_isList sxt_Nat r)) /\ sx_isBTerm (sx_arg1 S)) $;
