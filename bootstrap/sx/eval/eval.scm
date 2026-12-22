@@ -780,7 +780,29 @@
 										(lets ((v q st (sx-eval (bump st 'ifs) (if b (caddr e) (cadddr e)))))
 											(values v (tr (list (if b 'sxe_ifT 'sxe_ifF) pc) q) st)))))
 							((or (eq? (car e) 'sx_head) (arg-index (car e))) (project st e))
-							(else (lets ((r pr st (rewrite st e all-facts))) (if r (lets ((v q st (sx-eval st r))) (values v (tr pr q) st)) (apply-head st e)))))))
+							(else (by-rules st e)))))
+
+				# e by a rule for it as it is, else by its head. A large proof is PREFIX_cN: e = VALUE; of rules with
+				# premises, on values, any is kept as a call's is
+				(define (by-rules st e)
+					(lets ((k (and (any (λ (r) (or (pair? (list-ref r 2)) (pair? (list-ref r 3)))) (get (get st 'rules empty) (car e) '()))
+								(all (λ (x) (and (tree? st x) (ground? st x))) (cdr e)) (key e)))
+							(m (and k (memo st 'calls k))))
+						(if m
+							(recall st k e m)
+							(lets ((r pr st (rewrite st e all-facts)))
+								(if (not r)
+									(apply-head st e)
+									(lets ((v q st (sx-eval st r)) (p (tr pr q)))
+										(cond
+											((not p) (values v p st))
+											((and (not (small? p call-inline)) (ground? st e)) (emit-call st (or k (key e)) e v p))
+											(k (values v p (remember st 'calls k (list 'inline p v))))
+											(else (values v p st)))))))))
+
+				# (values VALUE PROOF ST) of e, of key k, proved before as m
+				(define (recall st k e m)
+					(if (eq? (car m) 'inline) (emit-call st k e (caddr m) (cadr m)) (values (cdr m) (car m) st)))
 
 				(define (apply-head st e)
 					(lets ((h (car e)) (st (remember st 'applies h (+ 1 (or (memo st 'applies h) 0)))) (lz st (lazy-of st h)))
@@ -848,8 +870,7 @@
 				(define (call st h vs)
 					(lets ((e (cons h vs)) (k (key e)) (m (memo st 'calls k)))
 						(cond
-							((and m (eq? (car m) 'inline)) (emit-call st k e (caddr m) (cadr m)))
-							(m (values (cdr m) (car m) st))
+							(m (recall st k e m))
 							(else
 								(lets ((st (remember st 'computed h (+ 1 (or (memo st 'computed h) 0))))
 										(start body st (if (any (λ (v) (compound st v)) vs) (by-lemma st h vs) (values #f #f st)))

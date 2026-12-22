@@ -1,0 +1,59 @@
+import "../../../backend/amd64-bootstrap/proof/sx/cat.mm0";
+import "../../../backend/amd64-bootstrap/proof/sx/hlen.mm0";
+import "../../../backend/amd64-bootstrap/proof/sx/lay.mm0";
+
+--| The code of `T`, then `R`; the octets of the code of `T` and of the instructions `I`, how many
+def sxf_code (T L R: class): class = $ list_append (ab_code T L) R $;
+def sxf_size (T: class): class = $ list_len (ab_code T sx_noLabel) $;
+def sxf_len (I: class): class = $ list_len (ab_puts I sx_noLabel sx_Nil) $;
+--| The end of a jump to block `B`, after the moves of its arguments
+def sxf_go (B: class): class = $ sx_Cons (sx_iRaw (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) sx_Nil)) (sx_Cons (sx_iLab B) (ab_ret sx_Nil)) $;
+theorem sxf_codeEq (T L R T1 L1 R1: class): $ T = T1 -> L = L1 -> R = R1 -> sxf_code T L R = sxf_code T1 L1 R1 $;
+theorem sxf_codeSet (T L R: class): $ sx_isBTerm T -> sx_isLabels L -> ws_isSet R -> ws_isSet (sxf_code T L R) $;
+theorem sxf_sizeTy (T: class): $ sx_isBTerm T -> sx_isNat (sxf_size T) $;
+theorem sxf_putsSet(I L R: class): $ sx_isList sxt_Ins I -> sx_isLabels L -> ws_isSet R -> ws_isSet (ab_puts I L R) $;
+theorem sxf_goTy (B: class): $ sx_isNat B -> sx_isList sxt_Ins (sxf_go B) $;
+
+--| `ab_puts` by the first instruction
+theorem sxf_pNil (L S: class): $ sx_isLabels L -> ws_isSet S -> ab_puts sx_Nil L S = S $;
+theorem sxf_pRaw (A J L S: class): $ sx_isList sxt_Nat A -> sx_isList sxt_Ins J -> sx_isLabels L -> ws_isSet S ->
+  ab_puts (sx_Cons (sx_iRaw A) J) L S = list_append A (ab_puts J L S) $;
+theorem sxf_pQuad (A J L S: class): $ sx_isNat A -> sx_isList sxt_Ins J -> sx_isLabels L -> ws_isSet S ->
+  ab_puts (sx_Cons (sx_iQuad A) J) L S = ab_quad_put (ab_quad A) (ab_puts J L S) $;
+theorem sxf_pLab (A J L S: class): $ sx_isNat A -> sx_isList sxt_Ins J -> sx_isLabels L -> ws_isSet S ->
+  ab_puts (sx_Cons (sx_iLab A) J) L S = ab_quad_put (ab_quad_at L A) (ab_puts J L S) $;
+theorem sxf_quadPut (A B C D S: class): $ ab_quad_put (sx_quad A B C D) S = sx_Cons A (sx_Cons B (sx_Cons C (sx_Cons D S))) $;
+theorem sxf_app (A B S: class): $ sx_isNat A -> sx_isList sxt_Nat B -> ws_isSet S -> list_append (sx_Cons A B) S = sx_Cons A (list_append B S) $;
+
+--| The code of a body by its form, no part of it made twice
+theorem sxf_codeLet (X F K L R: class): $ sx_isNat X -> sx_isBOp F -> sx_isBTerm K -> sx_isLabels L -> ws_isSet R ->
+  sxf_code (sx_bLet X F K) L R = ab_puts (ab_op X F) L (sxf_code K L R) $;
+theorem sxf_codeDo (F K L R: class): $ sx_isBOp F -> sx_isBTerm K -> sx_isLabels L -> ws_isSet R ->
+  sxf_code (sx_bDo F K) L R = ab_puts (ab_op sx_Z F) L (sxf_code K L R) $;
+theorem sxf_codeBranch (C U V L R: class): $ sx_isNat C -> sx_isBTerm U -> sx_isBTerm V -> sx_isLabels L -> ws_isSet R ->
+  sxf_code (sx_bBranch C U V) L R = ab_puts (ab_branch C (sxf_size U)) L (sxf_code U L (sxf_code V L R)) $;
+theorem sxf_codeJump (B A L R: class): $ sx_isNat B -> sx_isList sxt_Nat A -> sx_isLabels L -> ws_isSet R ->
+  sxf_code (sx_bJump B A) L R = ab_puts (ab_moves A (sx_B1 sx_Z) (sxf_go B)) L R $;
+theorem sxf_codeJumpInd (V A L R: class): $ sx_isNat V -> sx_isList sxt_Nat A -> sx_isLabels L -> ws_isSet R ->
+  sxf_code (sx_bJumpInd V A) L R = ab_puts (ab_push V (ab_moves A (sx_B1 sx_Z) (ab_ret sx_Nil))) L R $;
+theorem sxf_codeExit (C L R: class): $ sx_isNat C -> sx_isLabels L -> ws_isSet R ->
+  sxf_code (sx_bExit C) L R = ab_puts (ab_end (sx_bExit C)) L R $;
+
+--| Its length, as a sum over the ops and ends
+theorem sxf_sizeLet (X F K: class): $ sx_isNat X -> sx_isBOp F -> sx_isBTerm K ->
+  sxf_size (sx_bLet X F K) = nat_add (sxf_len (ab_op X F)) (sxf_size K) $;
+theorem sxf_sizeDo (F K: class): $ sx_isBOp F -> sx_isBTerm K -> sxf_size (sx_bDo F K) = nat_add (sxf_len (ab_op sx_Z F)) (sxf_size K) $;
+theorem sxf_sizeBranch (C U V: class): $ sx_isNat C -> sx_isBTerm U -> sx_isBTerm V ->
+  sxf_size (sx_bBranch C U V) = nat_add (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z)))) (nat_add (sxf_size U) (sxf_size V)) $;
+theorem sxf_sizeJump (B A: class): $ sx_isNat B -> sx_isList sxt_Nat A ->
+  sxf_size (sx_bJump B A) = nat_add (nat_mul (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z)))) (list_len A)) (sxf_len (sxf_go B)) $;
+theorem sxf_sizeJumpInd (V A: class): $ sx_isNat V -> sx_isList sxt_Nat A ->
+  sxf_size (sx_bJumpInd V A) = nat_add (sxf_len (ab_push V sx_Nil)) (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z)))) (list_len A)) (sxf_len (ab_ret sx_Nil))) $;
+theorem sxf_sizeExit (C: class): $ sx_isNat C -> sxf_size (sx_bExit C) = sxf_len (ab_end (sx_bExit C)) $;
+
+--| The blocks and their layout by those
+theorem sxf_blocksCons (P T R L: class): $ sx_isList sxt_BBlock (sx_Cons (sx_bBlock P T) R) -> sx_isLabels L ->
+  ab_blocks (sx_Cons (sx_bBlock P T) R) L = sxf_code T L (ab_blocks R L) $;
+theorem sxf_blocksSet (B L: class): $ sx_isList sxt_BBlock B -> sx_isLabels L -> ws_isSet (ab_blocks B L) $;
+theorem sxf_layCons (Y T R N P K: class): $ sx_isList sxt_BBlock (sx_Cons (sx_bBlock Y T) R) -> sx_isNat N -> sx_isNat P -> sx_isLabels K ->
+  ab_lay (sx_Cons (sx_bBlock Y T) R) N P K = ab_lay R (nat_inc N) (nat_add P (sxf_size T)) (ab_label K N (ab_quad P)) $;

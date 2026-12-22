@@ -63,8 +63,12 @@
 					(cons 'congs (append '(sx_indCong rec_appEqA) (pick (λ (s) (ends? s "__rcEq")))))
 					'(ctors ws_pr))))
 
+		# options OS with the names that MORE gives for the same options after theirs, and its other options
+		(define (with-options os more)
+			(append (map (λ (o) (let ((m (assq (car o) more))) (if m (append o (cdr m)) o))) os) (filter (λ (m) (not (assq (car m) os))) more)))
+
 		(define (sx-cmd-goals env call options wrong)
-			(lets ((options (if (assq 'auto options) (append (auto-options env) (filter (λ (o) (not (eq? (car o) 'auto))) options)) options))
+			(lets ((options (if (assq 'auto options) (with-options (auto-options env) (filter (λ (o) (not (eq? (car o) 'auto))) options)) options))
 					(st (sx-eval-start env 'sxcmd options))
 					(v p st (sx-eval st call))
 					(decls (sx-eval-decls st))
