@@ -27,6 +27,7 @@ its result, computed in its job, so that they take less than the caller keeps.
 	(export
 		par-map  # f (x ...) → (y ...), as map
 		par-try  # f (x ...) → ((y) | #false ...), #false after an error
+		par-image # f → (bytevector ...), the image the workers of f run
 		par-dag  # f ((key dep ...) ...) [share] → ((f key dep-results) ...)
 		par-jobs) # sys → the threads a par-map uses, 1 in a job
 
@@ -125,6 +126,9 @@ its result, computed in its job, so that they take less than the caller keeps.
 		(define (par-map f xs) (map-jobs f xs #f))
 
 		(define (par-try f xs) (map-jobs f xs #t))
+
+		# all of the code and data f's result depends on but its argument, for the key of a cached result
+		(define (par-image f) (worker-image f fasl-decode #f #t))
 
 		(define (index-of key keyed)
 			(let ((x (find (λ (k) (equal? (car k) key)) keyed)))

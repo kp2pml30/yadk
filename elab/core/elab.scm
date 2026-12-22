@@ -497,8 +497,8 @@
 		(define (with-batch run ctx ds)
 			(lets ((batch (ctx-get ctx 'batch)) (ctx (if (and batch (eq? ds (car batch))) (batch-end ctx) ctx)))
 				(if (and (opt run 'theorem-jobs) (pair? ds) (value-item? (car ds)) (not (ctx-get ctx 'unit)) (not (ctx-get ctx 'batch)))
-					(let ((batch ((opt run 'theorem-jobs) run ctx ds)))
-						(progress run (λ () (msg (ff-fold (λ (n k v) (+ n 1)) 0 (cdr batch)) " theorems proven in jobs")))
+					(lets ((ctx batch hits ((opt run 'theorem-jobs) run ctx ds)))
+						(progress run (λ () (msg (- (ff-fold (λ (n k v) (+ n 1)) 0 (cdr batch)) hits) " theorems proven in jobs, " hits " from the result cache")))
 						(ctx-put ctx 'batch batch))
 					ctx)))
 

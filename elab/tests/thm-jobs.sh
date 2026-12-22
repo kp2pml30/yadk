@@ -26,7 +26,7 @@ run() {
 }
 
 # the theorems proven in jobs in run JOBS
-proven() { awk '/ theorems proven in jobs$/ { n += $4 } END { print n + 0 }' "$s/$1.err"; }
+proven() { awk '/ theorems proven in jobs, / { n += $4 } END { print n + 0 }' "$s/$1.err"; }
 
 for case in good failed ahead twice sort crash; do
 	status=1
@@ -36,7 +36,7 @@ for case in good failed ahead twice sort crash; do
 	for jobs in 2 3; do
 		run $jobs "$case" $status
 		diff "$s/1.log" "$s/$jobs.log" >&2 || fail "$case, $jobs jobs: another report"
-		diff <(grep -v ' in jobs$' "$s/1.err" | sed 's/ [0-9]* ms:/:/') <(grep -v ' in jobs$' "$s/$jobs.err" | sed 's/ [0-9]* ms:/:/') >&2 ||
+		diff <(grep -v ' in jobs, ' "$s/1.err" | sed 's/ [0-9]* ms:/:/') <(grep -v ' in jobs, ' "$s/$jobs.err" | sed 's/ [0-9]* ms:/:/') >&2 ||
 			fail "$case, $jobs jobs: other messages"
 		(($(proven $jobs) > 0)) || fail "$case, $jobs jobs: none proven in jobs"
 		if [[ $case == good ]]; then

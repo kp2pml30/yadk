@@ -31,10 +31,11 @@
       (define (cache-store cache key value)
          (write-file-atomic (car cache) (string-append (cdr cache) "/" key) (fasl-encode value)))
 
-      (define (cache-sweep cache namespaces limit-env)
+      # an entry used in the last KEEP seconds, 0 unless given, is not deleted
+      (define (cache-sweep cache namespaces limit-env . keep)
          (if (not (fs? (car cache))) (error "cache-sweep: no fs" cache)
             (let ((xs (string->list (or (getenv limit-env) ""))))
-               (sweep-cache (cdr cache) namespaces
+               (sweep-cache (cdr cache) namespaces (if (pair? keep) (car keep) 0)
                   (if (and (pair? xs) (< (length xs) 9) (every (lambda (x) (and (<= 48 x) (<= x 57))) xs))
                      (fold (lambda (n x) (+ (* n 10) (- x 48))) 0 xs) 4096)))))
 

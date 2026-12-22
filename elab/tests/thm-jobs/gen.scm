@@ -1,4 +1,5 @@
-# 700 rounds of generated defs and theorems on logic.mm0 for thm-jobs.sh, what is wrong among them by --param
+# 700 rounds of generated defs and theorems on logic.mm0 for thm-jobs.sh and thm-cache.sh, what is wrong or
+# changed among them by --param
 (import (owl toplevel) (core file) (core main) (core mm1) (prefix (tests steps logic) logic:))
 
 (define F (proof-file "tests/steps/logic.mm0"))
@@ -13,12 +14,19 @@
 (define (d i) (list (sym "d" i)))
 
 # each d is an implication of the one before, so a theorem that unfolds 1 needs all before it declared
-(define (round i)
+(define (round i m)
 	(append
 		(list
-			(list 'local (list 'def (sym "d" i) '() '(wff ()) '() (if (= i 0) '(im (P (zero)) (P (zero))) (list 'im (d (- i 1)) (d (- i 1))))) #f)
-			(thm (sym "t" i) '() '() (d i) 'id))
-		(case (remainder i 10)
+			(list 'local
+				(list 'def (sym "d" i) '() '(wff ()) '()
+					(cond
+						((> i 0) (list 'im (d (- i 1)) (d (- i 1))))
+						((equal? m "base") '(im (im (P (zero)) (P (zero))) (im (P (zero)) (P (zero)))))
+						(else '(im (P (zero)) (P (zero))))))
+				#f)
+			(thm (sym "t" i) '() '() (d i) (if (and (= i 4) (equal? m "proof")) '(id) 'id)))
+		(case (if (and (= i 12) (equal? m "statement")) 'statement (remainder i 10))
+			((statement) (list (thm (sym "u" i) wffs '((h a)) '(im b b) 'id)))
 			# of an earlier chunk or batch
 			((1) (list (thm (sym "u" i) '() '() (list 'an (d i) (d (quotient i 2))) (list 'ax_an (sym "t" i) (sym "t" (quotient i 2))))))
 			# a new dummy, and 1 of a def's
@@ -49,7 +57,9 @@
 		(ilist
 			(list 'local '(def al1 () (wff ()) ((x nat)) (al x (P x))) #f)
 			(thm 'id '((reg a wff ())) '() '(im a a) '(ax_mp (ax_mp ax_2 ax_1) (! ax_1 a a)))
-			(foldr append '() (map (λ (i) (if (= i 350) (append (wrong m) (round i)) (round i))) (iota 0 1 700))))))
+			(append
+				(if (equal? m "unrelated") '((local (def more () (wff ()) () (P (zero))) #f)) '())
+				(foldr append '() (map (λ (i) (if (= i 350) (append (wrong m) (round i m)) (round i m))) (iota 0 1 700)))))))
 # one written out after the generated ones
 (theorem F local after () #"P zero -> P zero" '(ax_mp (ax_1 id) t699))
 
