@@ -1,0 +1,56 @@
+# 700 rounds of generated defs and theorems on logic.mm0 for thm-jobs.sh, what is wrong among them by --param
+(import (owl toplevel) (core file) (core main) (core mm1) (prefix (tests steps logic) logic:))
+
+(define F (proof-file "tests/steps/logic.mm0"))
+(import-unit F logic:F)
+
+(define (sym s i) (string->symbol (string-append s (number->string i 10))))
+
+(define (thm name binders hyps concl proof) (list 'local (list 'theorem name binders hyps concl) proof))
+
+(define wffs '((reg a wff ()) (reg b wff ())))
+
+(define (d i) (list (sym "d" i)))
+
+# each d is an implication of the one before, so a theorem that unfolds 1 needs all before it declared
+(define (round i)
+	(append
+		(list
+			(list 'local (list 'def (sym "d" i) '() '(wff ()) '() (if (= i 0) '(im (P (zero)) (P (zero))) (list 'im (d (- i 1)) (d (- i 1))))) #f)
+			(thm (sym "t" i) '() '() (d i) 'id))
+		(case (remainder i 10)
+			# of an earlier chunk or batch
+			((1) (list (thm (sym "u" i) '() '() (list 'an (d i) (d (quotient i 2))) (list 'ax_an (sym "t" i) (sym "t" (quotient i 2))))))
+			# a new dummy, and 1 of a def's
+			((2) (list (thm (sym "u" i) wffs '((h a)) 'a '(!! ax_inst x (ax_gen (ax_1 h))))))
+			((3) (list (thm (sym "u" i) '() '((h (al1))) '(an (al1) (al1)) '(ax_an h h))
+					(thm (sym "v" i) '((bound x nat ())) '((h (al1))) '(al x (P x)) 'h)))
+			# no job takes text, a procedure or steps
+			((4) (list (thm (sym "u" i) '() '() '(im (P (zero)) (P (zero))) '(! id "P zero"))))
+			((5) (list (thm (sym "u" i) wffs '((h a)) 'a (with-dummies (y) '(ax_inst (ax_gen (ax_1 h)))))))
+			((6) (list (thm (sym "u" i) wffs '((h a)) 'a '(:steps h))))
+			((7) (list (thm (sym "u" i) wffs '((h a) (k b)) '(an a b) '(:exact () (ax_an (a b) h k)))))
+			((8) (list (thm (sym "u" i) '() '() (d (- i 4)) (sym "t" (- i 4)))))
+			# values in values: 5 unfold
+			((9) (list (thm (sym "u" i) '() '() (let open ((i i) (k 5)) (if (= k 0) (d i) (let ((e (open (- i 1) (- k 1)))) (list 'im e e)))) (sym "t" i))))
+			(else '()))))
+
+(define (wrong name)
+	(cond
+		((equal? name "failed") (list (thm 'bad '() '() '(P (zero)) 'id) (thm 'cites '() '() '(im (P (zero)) (P (zero))) '(ax_1 bad)) (thm 'later '() '() '(P (zero)) 'nowhere)))
+		((equal? name "ahead") (list (thm 'ahead '() '() (d 0) 't699)))
+		((equal? name "twice") (list (thm 'bad '() '() '(P (zero)) 'id) (thm 't5 '() '() (d 0) 'id)))
+		((equal? name "sort") (list (thm 'bad '() '() '(zero) 'id)))
+		((equal? name "crash") (list (thm 'bad '() '() '(P (zero)) '(id . id))))
+		(else '())))
+
+(generate F
+	(λ (env m)
+		(ilist
+			(list 'local '(def al1 () (wff ()) ((x nat)) (al x (P x))) #f)
+			(thm 'id '((reg a wff ())) '() '(im a a) '(ax_mp (ax_mp ax_2 ax_1) (! ax_1 a a)))
+			(foldr append '() (map (λ (i) (if (= i 350) (append (wrong m) (round i)) (round i))) (iota 0 1 700))))))
+# one written out after the generated ones
+(theorem F local after () #"P zero -> P zero" '(ax_mp (ax_1 id) t699))
+
+(define main (proof-main F))

@@ -11,7 +11,7 @@
 (define-library (core main)
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 load)
-		(core error) (core text) (core form) (core elab) (core entry) (core model) (core job) (core cache) (core place) (out mmu) (out mmb) (out link)
+		(core error) (core text) (core form) (core elab) (core entry) (core model) (core job) (core cache) (core place) (core thm-jobs) (out mmu) (out mmb) (out link)
 		(only (ya sys) sys-export-keys sys-library-sources) (only (ya cache) make-cache cache-sweep)
 		(only (ya hash) blake3) (only (ya par) par-jobs))
 	(export proof-main open-run ready-decls placed form-lines decl-line)
@@ -538,6 +538,9 @@
 							(run (put run 'objects
 									(and (eq? (opt run 'format) 'mmb) (or (opt run 'out) memo) (not (opt run 'only)) (not (opt run 'variants))
 										(not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)))))
+							# generated theorems proven in jobs, whose outcomes are objects; --profile times them in the run
+							(run (put run 'theorem-jobs
+									(and (opt run 'objects) (not (opt run 'profile)) (> (par-jobs sys) 1) (theorem-jobs (run-store run) (par-jobs sys)))))
 							(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
 							(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) (opt run 'model-build) mm0-path))
 							(run (pipe run
