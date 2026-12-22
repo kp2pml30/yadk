@@ -1,0 +1,5 @@
+import "file.mm0";
+import "pro.mm0";
+
+--| The blocks of an image are fewer than 2^28
+theorem abs_hLen (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> paLT (natv (list_len (ab_blocks B sx_noLabel))) u10000000 $;
