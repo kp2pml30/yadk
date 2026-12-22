@@ -1,0 +1,11 @@
+import "tailsh.mm0";
+--| The ELF's `a64_pow2` is the bottom's `pow2`
+theorem abp_pow2Eq (C: class): $ pNat C -> a64_pow2 C = pow2 C $;
+--| With `C + N` of 64, the shifts leave the rest of `V` by 2^N
+theorem abp_shDownRem (V C N S: class): $ pNat V -> pNat C -> pNat N -> pAdd C N = u40 -> abp_shDown V C S -> paRem V (pow2 N) S $;
+--| The same for the sum of 2 numbers, its wrap to rax
+theorem abp_shDownAdd (x y C N S: class): $ pNat x -> pNat y -> pNat C -> pNat N -> pAdd C N = u40 ->
+  abp_shDown (a64_wrap (pAdd x y)) C S -> paRem (pAdd x y) (pow2 N) S $;
+--| The same for the word `s0` of a sub: `x` is the wrap of `s0 + y`, and `x` is below 2^N
+theorem abp_shDownSub (x y s0 C N S: class): $ pNat x -> pNat y -> pNat C -> pNat N -> pAdd C N = u40 -> x_word s0 ->
+  a64_wrap (pAdd s0 y) = x -> abp_shDown s0 C S -> paLT x (pow2 N) -> paRem (pAdd S y) (pow2 N) x $;

@@ -1,0 +1,4 @@
+import "eff.mm0";
+--| What SHL then SHR of rax by `C` leave in rax: `S` is the shifted-back quotient of the 64-bit wrap of `V` shifted left
+def abp_shDown (V C S: class) (.t: set): wff = $ pNat S /\ E. t ((pNat t /\ paLT t (a64_pow2 C)) /\
+  a64_wrap (pMul V (a64_pow2 C)) = pAdd (pMul S (a64_pow2 C)) t) $;
