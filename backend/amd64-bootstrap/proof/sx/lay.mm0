@@ -1,0 +1,20 @@
+import "trie.mm0";
+import "len.mm0";
+
+--| `ab_lay` steps at a Nil and at a block
+theorem abs_layNil (N P K: class): $ ws_isSet N -> ws_isSet P -> ws_isSet K -> ab_lay sx_Nil N P K = sx_laid P K $;
+theorem abs_layCons (Y T R N P K: class): $ sx_isList sxt_BBlock (sx_Cons (sx_bBlock Y T) R) -> sx_isNat N -> sx_isNat P -> sx_isLabels K ->
+  ab_lay (sx_Cons (sx_bBlock Y T) R) N P K = ab_lay R (nat_inc N) (nat_add P (list_len (ab_code T sx_noLabel))) (ab_label K N (ab_quad P)) $;
+--| The code of the blocks around a block: that of the ones before, the block's, and that of the ones after
+theorem abs_blocksSplit (B1 Y T B2 L: class): $ sx_isList sxt_BBlock B1 -> sx_isList sxt_BBlock B2 -> sx_isList sxt_BTy Y -> sx_isBTerm T -> sx_isLabels L ->
+  ab_blocks (list_append B1 (sx_Cons (sx_bBlock Y T) B2)) L = list_append (ab_blocks B1 L) (list_append (ab_code T L) (ab_blocks B2 L)) $;
+--| The address after the blocks is the sum of their code, the labels before the first block's number stay,
+--| and each block's label holds the address after the blocks before it
+theorem abs_layEnd (B N P K L: class): $ sx_isList sxt_BBlock B -> sx_isNat N -> sx_isNat P -> sx_isLabels K -> sx_isLabels L ->
+  natv (sx_arg1 (ab_lay B N P K)) = pAdd (natv P) (natv (list_len (ab_blocks B L))) $;
+theorem abs_layKeep (B N P K M: class): $ sx_isList sxt_BBlock B -> sx_isNat N -> sx_isNat P -> sx_isLabels K -> sx_isNat M -> paLT (natv M) (natv N) ->
+  ab_quad_at (sx_arg2 (ab_lay B N P K)) M = ab_quad_at K M $;
+theorem abs_layAt (B1 Y T B2 N P K L M Q: class): $ sx_isList sxt_BBlock B1 -> sx_isList sxt_BBlock B2 -> sx_isList sxt_BTy Y -> sx_isBTerm T ->
+  sx_isNat N -> sx_isNat P -> sx_isLabels K -> sx_isLabels L -> sx_isNat M -> sx_isNat Q ->
+  natv M = pAdd (natv N) (natv (list_len B1)) -> natv Q = pAdd (natv P) (natv (list_len (ab_blocks B1 L))) ->
+  ab_quad_at (sx_arg2 (ab_lay (list_append B1 (sx_Cons (sx_bBlock Y T) B2)) N P K)) M = ab_quad Q $;
