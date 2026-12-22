@@ -2,6 +2,10 @@ import "../../../../logic/word/arith/laws.mm0";
 import "../../../../model/yair/bottom/example.mm0";
 --| `G` is a map: no name has 2 values
 def abp_ybMap (G: class) (.x .v .u: set): wff = $ A. x A. v A. u (pr x v e. G -> pr x u e. G -> v = u) $;
+--| Every value in `G` has a number as its content
+def abp_ybNat (G: class) (.a .t .x: set): wff = $ A. a A. t A. x (pr a (pr t x) e. G -> pNat x) $;
+--| The environments of runs: maps of names to values with numbers as contents
+def abp_ybEnv (G: class): wff = $ abp_ybMap G /\ abp_ybNat G $;
 --| Op `F` in the environment `G` and memory `M` has 1 outcome at most: value, memory and event
 def abp_ybOpFun (P L F G M: class) (.v .n .e .v2 .n2 .e2: set): wff = $
   A. v A. n A. e A. v2 A. n2 A. e2 (yb_op P L F G M v n e -> yb_op P L F G M v2 n2 e2 -> (v = v2 /\ n = n2) /\ e = e2) $;
@@ -21,10 +25,11 @@ theorem abp_ybLetE (P L: class) (m g k x f j t: set) {e r v n: set}: $ k = yb_le
 theorem abp_ybDoE (P L: class) (m g k f j t: set) {e r v n: set}: $ k = yb_do f j -> pr (yb_state m g k) t e. yb_step P L ->
   E. e E. r (t = pr e r /\ E. v E. n (yb_op P L f g m v n e /\ (v = mz /\ r = yb_state n g j))) $;
 theorem abp_ybOpFunC (P L F G M F2: class): $ F = F2 -> (abp_ybOpFun P L F G M <-> abp_ybOpFun P L F2 G M) $;
---| The ops of 1 outcome proved so: not sub, lshr and load, whose proof needs arithmetic not here, nor forget, write,
---| read and mmap, which have many
+--| The ops of 1 outcome proved so: not load, whose proof needs arithmetic not here, nor forget, write, read and mmap,
+--| which have many
 def abp_ybFunOp (F: class) (.a .b .k .s: set): wff = $
   E. a E. b F = yb_const a b \/ E. b F = yb_addr b \/ E. a F = code_ptr_word a \/ E. s E. a F = code_ptr_code s a \/
-  E. a E. b F = yb_add a b \/ E. a E. b F = yb_eq a b \/ E. a E. b F = yb_ltu a b \/ E. k E. a F = yb_zext k a \/
-  E. k E. a F = yb_trunc k a \/ E. k E. a F = yb_shl k a \/ E. a E. k E. b F = mem_raw_store a k b $;
-theorem abp_ybOpFunI (P L F G M: class): $ yb_layout P L -> abp_ybMap G -> abp_ybFunOp F -> abp_ybOpFun P L F G M $;
+  E. a E. b F = yb_add a b \/ E. a E. b F = yb_sub a b \/ E. a E. b F = yb_eq a b \/ E. a E. b F = yb_ltu a b \/
+  E. k E. a F = yb_zext k a \/ E. k E. a F = yb_trunc k a \/ E. k E. a F = yb_shl k a \/ E. k E. a F = yb_lshr k a \/
+  E. a E. k E. b F = mem_raw_store a k b $;
+theorem abp_ybOpFunI (P L F G M: class): $ yb_layout P L -> abp_ybEnv G -> abp_ybFunOp F -> abp_ybOpFun P L F G M $;
