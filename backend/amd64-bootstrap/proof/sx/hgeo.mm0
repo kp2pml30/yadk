@@ -1,0 +1,5 @@
+import "hglue.mm0";
+import "hset.mm0";
+
+--| The sites of an image are typed
+theorem abs_hTy (B O: class) {e a z r: set}: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> A. e A. a A. z (ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) -> e e. sxt_Site) $;
