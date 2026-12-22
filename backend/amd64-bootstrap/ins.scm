@@ -3,7 +3,7 @@
 
 (define-library (backend amd64-bootstrap ins)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax))
-	(export sx-ab-ins ab-quad ab-enc ab-puts ab-len ab-quad-at ab-quad-put)
+	(export sx-ab-ins ab-quad ab-enc ab-puts ab-quad-at ab-quad-put)
 	(begin
 		(define-sx sx-ab-ins (sx-yair-bottom)
 			# 4 octets, the lowest first
@@ -34,8 +34,4 @@
 					(('iQuad n) (ab-quad-put (ab-quad n) r))
 					(('iLab l) (ab-quad-put (ab-quad-at ls l) r))))
 			(define-fn (ab-puts (is (List Ins)) (ls Labels) (r (List Nat))) (List Nat)
-				(match is ('Nil r) (('Cons i js) (ab-enc i ls (ab-puts js ls r)))))
-			(define-fn (ab-len (is (List Ins))) Nat
-				(match is
-					('Nil 0)
-					(('Cons i js) (nat-add (match i (('iRaw l) (list-len l)) (('iQuad _) 4) (('iLab _) 4)) (ab-len js))))))))
+				(match is ('Nil r) (('Cons i js) (ab-enc i ls (ab-puts js ls r))))))))

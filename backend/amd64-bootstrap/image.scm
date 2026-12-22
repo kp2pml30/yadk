@@ -11,13 +11,6 @@
 			# the address after the blocks and those of the blocks
 			(define-type Laid (or ('laid Nat Labels)))
 
-			# the octets of T's code; those of `ab-branch` are 14
-			(define-fn (ab-size (t BTerm)) Nat
-				(match t
-					(('bLet x f k) (nat-add (ab-len (ab-op x f)) (ab-size k)))
-					(('bDo g m) (nat-add (ab-len (ab-op 0 g)) (ab-size m)))
-					(('bBranch _ u v) (nat-add 14 (nat-add (ab-size u) (ab-size v))))
-					(_ (ab-len (ab-end t)))))
 			(define-fn (ab-label (ls Labels) (l Nat) (q Quad)) Labels
 				(match l
 					('Z (match ls ('noLabel `(label ,q noLabel noLabel)) (('label _ a b) `(label ,q ,a ,b))))
@@ -29,20 +22,21 @@
 						(match ls
 							('noLabel `(label (quad 0 0 0 0) noLabel ,(ab-label 'noLabel n q)))
 							(('label v e f) `(label ,v ,e ,(ab-label f n q)))))))
-			# the blocks BS from number l and address p on
-			(define-fn (ab-lay (bs (List BBlock)) (l Nat) (p Nat) (ls Labels)) Laid
-				(match bs
-					('Nil `(laid ,p ,ls))
-					(('Cons ('bBlock _ t) r) (ab-lay r (nat-inc l) (nat-add p (ab-size t)) (ab-label ls l (ab-quad p))))))
-			# the code of T
+			# the code of T, whose length the labels do not change
 			(define-fn (ab-code (t BTerm) (ls Labels)) (List Nat)
 				(match t
 					(('bLet x f k) (ab-puts (ab-op x f) ls (ab-code k ls)))
 					(('bDo g m) (ab-puts (ab-op 0 g) ls (ab-code m ls)))
-					(('bBranch c u v) (ab-puts (ab-branch c (ab-size u)) ls (list-append (ab-code u ls) (ab-code v ls))))
+					(('bBranch c u v) (let ((cu (ab-code u ls))) (ab-puts (ab-branch c (list-len cu)) ls (list-append cu (ab-code v ls)))))
 					(_ (ab-puts (ab-end t) ls 'Nil))))
 			(define-fn (ab-blocks (bs (List BBlock)) (ls Labels)) (List Nat)
 				(match bs ('Nil 'Nil) (('Cons ('bBlock _ t) r) (list-append (ab-code t ls) (ab-blocks r ls)))))
+			# the blocks BS from number l and address p on, each as long as its code without labels
+			(define-fn (ab-lay (bs (List BBlock)) (l Nat) (p Nat) (ls Labels)) Laid
+				(match bs
+					('Nil `(laid ,p ,ls))
+					(('Cons ('bBlock _ t) r)
+						(ab-lay r (nat-inc l) (nat-add p (list-len (ab-code t 'noLabel))) (ab-label ls l (ab-quad p))))))
 
 			# x in 4 octets and in 8, x below 256; Q in 8
 			(define-fn (ab-4 (x Nat) (r (List Nat))) (List Nat) `(Cons ,x (Cons 0 (Cons 0 (Cons 0 ,r)))))
