@@ -1,0 +1,20 @@
+import "tyof.mm0";
+import "lof.mm0";
+import "file.mm0";
+
+--| The layout and the code map of an image meet abp_codeOk, from: the size of the code, a nonempty code of each term, the
+--| prologue, block 0, the blocks at their words, the geometry and the code of each site, and both maps being sets
+theorem abs_codeOkOf (B O: class) {b s k w d j t q y u v e a z j1 r1 c h1 h2 x1 y1 x2 y2 k9 h9 c3 y3 i1 i2 i3 i4: set}
+  (hlen: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> paLT (natv (list_len (ab_blocks B sx_noLabel))) u10000000 $)
+  (hne: $ A. t (sx_isBTerm t -> paLT mz (natv (list_len (ab_code t sx_noLabel)))) $)
+  (hpro: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> abp_kPro (sxd_bytes O) elf_entry $)
+  (hent: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> E. k pr mz (pr mz k) e. (sxd_prog B) /\ A. k (pr mz (pr mz k) e. (sxd_prog B) -> E. d pr k (pr mz (pr (pAdd elf_entry (Tb0 (Tb1 u2))) d)) e. (abs_Cof B)) $)
+  (hblk: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> A. b A. s A. k (pr b (pr s k) e. (sxd_prog B) -> E. w (pr b w e. (abs_Lof B) /\ E. d pr k (pr s (pr w d)) e. (abs_Cof B))) $)
+  (hsite: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> A. e A. a A. z (ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) -> xSet (abs_tyOf (sx_arg3 e)) /\ (((pNat (natv (sx_arg2 e)) /\ paLT mz (natv (ab_first_len (sx_arg1 e)))) /\ ((~ paLT (natv (sx_arg2 e)) u400000 /\ ~ paLT (x_addr (x_len (sxd_bytes O))) (pAdd (natv (sx_arg2 e)) (natv (ab_first_len (sx_arg1 e))))) /\ A. b A. w (pr b w e. (abs_Lof B) -> ~ (paLT (natv (sx_arg2 e)) w /\ paLT w (pAdd (natv (sx_arg2 e)) (natv (ab_first_len (sx_arg1 e)))))))) /\ abp_kBody (sxd_prog B) (abs_Lof B) (sxd_bytes O) (abs_Cof B) (sxd_term (sx_arg1 e)) (abs_tyOf (sx_arg3 e)) (natv (sx_arg2 e)) (natv (ab_first_len (sx_arg1 e))))) $)
+  (hset: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> xSet (abs_Lof B) /\ xSet (abs_Cof B) $):
+  $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> (xSet (abs_Lof B) /\ xSet (abs_Cof B)) /\ (yb_layout (sxd_prog B) (abs_Lof B) /\ abp_codeOk (sxd_prog B) (abs_Lof B) (sxd_bytes O) (abs_Cof B)) $;
+--| Each program and its ELF of the backend have a layout and a code map of abp_codeOk, from those of each image
+theorem abs_hcode {p x b o p1 x1 l c: set}
+  (hall: $ A. b A. o (sx_isList sxt_BBlock b -> ab_image b = sx_Some o -> (xSet (abs_Lof b) /\ xSet (abs_Cof b)) /\
+    (yb_layout (sxd_prog b) (abs_Lof b) /\ abp_codeOk (sxd_prog b) (abs_Lof b) (sxd_bytes o) (abs_Cof b))) $):
+  $ A. p A. x (pr p x e. abs_B -> E. l E. c (yb_layout p l /\ abp_codeOk p l x c)) $;
