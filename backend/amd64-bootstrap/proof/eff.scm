@@ -38,6 +38,15 @@
 		(theorem F pub abp_cellVal ((K G T Y U V X class) (hy #"xSet Y") (hu #"xSet U") (hv #"xSet V"))
 			#"abp_cells K G T -> yb_at G Y U V -> mem_raw_loadRel K (abp_cell Y) u8 X -> X = V"
 			(with-dummies (y t v) (inst 'hy (inst 'hu (inst 'hv 'abp_cellValJ)))))
+		(theorem F pub abp_runCopyI ((W N Y class) (q r k z n w set) (bound p1 s1 m1 set))
+			#"pNat q /\ ((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ abp_cPut W (pAdd q (Tb1 (Tb1 u1)))) -> abp_regs r -> elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u1)))) n w -> w = pr (elf_state q r k) mz \/ E. p1 E. s1 E. m1 ((w = pr (elf_state p1 s1 m1) mz /\ elf_image m1 N = W) /\ ((p1 = pAdd q (Tb1 (Tb1 u1)) /\ m1 = k) /\ (abp_regs s1 /\ mem_raw_loadRel k (abp_cell Y) u8 (x_reg s1 x_rax))))"
+			(let* ((h (up 4)) (octs `(iand ,(fst h) (iand ,(fst (fst (snd h))) ,(snd (snd h)))))
+					(run `(Lmpd ,(at 4 4) (Lmpd ,(at 4 3) (Lmpd ,(at 4 2) (Lsyl (!! abp_runCopy p1 s1 m1) ,octs)))))
+					(b (at 5 5)) (h5 (up 5))
+					(sg `(Lmpd ,(fst (snd (fst b))) (Lmpd ,(at 5 1) (Lmpd ,(snd (fst (snd h5))) (Lsyl abp_sGet ,(fst (fst (snd h5))))))))
+					(k `(iand (iand ,(snd b) ,(snd (snd (fst b)))) ,sg))
+					(keep `(sylc (!! eximd p1 (!! eximd s1 (!! eximd m1 (exp ,k)))) anl anr)))
+				(with-dummies (a x d) `(exp @ exp @ exp @ exp @ Lmpd ,run @ eord (exp (Lsyl orl anr)) (exp (Lsyl orr ,keep))))))
 		(theorem F abp_setEl ((G X U W class) (a set) (hw #"xSet W"))
 			#"pr a W e. yb_set G X U <-> (a = X /\ W = U \/ ~ a = X /\ pr a W e. G)"
 			'(ibii

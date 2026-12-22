@@ -6,6 +6,12 @@ theorem abp_elfStep (N V: class) (p r k u: set) {q r2 k2: set}: $ elf_image k N 
 --| A value of a name in the environment is the value in its cell
 theorem abp_cellVal (K G T Y U V X: class) (hy: $ xSet Y $) (hu: $ xSet U $) (hv: $ xSet V $):
   $ abp_cells K G T -> yb_at G Y U V -> mem_raw_loadRel K (abp_cell Y) u8 X -> X = V $;
+--| The states of the run within MOV rax, [cell Y]; MOV [cell X], rax
+theorem abp_runCopyI (W N Y: class) (q r k z n w: set) {p1 s1 m1: set}:
+  $ pNat q /\ ((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ abp_cPut W (pAdd q (Tb1 (Tb1 u1)))) -> abp_regs r ->
+    elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u1)))) n w ->
+    w = pr (elf_state q r k) mz \/ E. p1 E. s1 E. m1 ((w = pr (elf_state p1 s1 m1) mz /\ elf_image m1 N = W) /\
+      ((p1 = pAdd q (Tb1 (Tb1 u1)) /\ m1 = k) /\ (abp_regs s1 /\ mem_raw_loadRel k (abp_cell Y) u8 (x_reg s1 x_rax)))) $;
 --| A let of `x` to `z` of type `u`, its cell set to `z` and the others kept
 theorem abp_cellsSet (K G T K2: class) (x u z: set): $ pNat x /\ paLT x u1000 -> abp_cells K G T -> abp_cellsBut K K2 x ->
   mem_raw_loadRel K2 (abp_cell x) u8 z -> abp_cells K2 (yb_set G x (pr u z)) (yb_set T x u) $;
