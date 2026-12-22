@@ -55,7 +55,8 @@
 					(define (walk e1 e2 st)
 						(let ((e1 (deref e1 st)) (e2 (deref e2 st)))
 							(cond
-								((equal? e1 e2) (values #f st))
+								# equal terms that are not 1 object go down to here, once, not compared whole at each level
+								((eq? e1 e2) (values #f st))
 								((placeholder? e1) (values #f (bind e1 e2 st)))
 								((placeholder? e2) (values #f (bind e2 e1 st)))
 								((and (pair? e1) (pair? e2) (eq? (car e1) (car e2)))
