@@ -10,3 +10,7 @@ theorem abs_lshrK (W J X K Y L R: class): $ sx_isNat X -> paLT (natv X) u1000 ->
   nat_lt K (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J ->
   abs_win W J mz (ab_puts (ab_op X (sx_bLshr K Y)) L R) ->
   (abp_kGet W (x_addr J) (natv Y) /\ abp_kShr W (pAdd (x_addr J) (Tb1 (Tb1 u1))) (natv K)) /\ abp_kPut W (pAdd (x_addr J) (Tb1 (Tb1 u2))) (natv X) $;
+--| The code of `addr B` to `X`, where B's label holds the quad of S: PUSH S, POP to X
+theorem abs_addrK (W J X B S L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat B -> sx_isNat S -> paLT (natv S) u100000000 ->
+  ab_quad_at L B = ab_quad S -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J ->
+  abs_win W J mz (ab_puts (ab_op X (sx_bAddr B)) L R) -> abp_kPush32 W (x_addr J) (natv S) /\ abp_kPop W (pAdd (x_addr J) (Tb1 u2)) (natv X) $;

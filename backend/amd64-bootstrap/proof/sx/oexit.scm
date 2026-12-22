@@ -119,8 +119,17 @@
 		(define enc-goals
 			'((abs_oxEncR (X L R) () (ab_enc (sx_iRaw X) L R))
 				(abs_oxEncQ (A L R) () (ab_enc (sx_iQuad A) L R))
-				(abs_oxEncL (N L R) () (ab_enc (sx_iLab N) L R))))
+				(abs_oxEncL (N L R) () (ab_enc (sx_iLab N) L R))
+				(abs_oxQa1 (S) () (sx_arg1 (ab_quad S)))
+				(abs_oxQa2 (S) () (sx_arg2 (ab_quad S)))
+				(abs_oxQa3 (S) () (sx_arg3 (ab_quad S)))
+				(abs_oxQa4 (S) () (sx_arg4 (ab_quad S)))))
 		(generate F (λ (env mutation) (map (λ (d) (if (eq? (car d) 'pub) (cons 'local (cdr d)) d)) (abs-sym env 'abso options enc-goals))))
+		# a label whose quad is that of S has S's octets
+		(theorem F local abs_oxLabQ ((L N S R class)) #"ab_quad_at L N = ab_quad S -> ab_enc (sx_iLab N) L R = ab_enc (sx_iQuad S) L R"
+			(lets ((e (λ (k) (tr `(Lsyl ,(sym-of "sxx_arg" k "Eq") Lid) `(La1i ,(sym-of "abs_oxQa" k))))))
+				(tr '(La1i abs_oxEncL) `(sylc abs_oxConsEq ,(e 1) (sylc abs_oxConsEq ,(e 2) (sylc abs_oxConsEq ,(e 3) (sylc abs_oxConsEq ,(e 4) ,refl))))
+					(sym '(La1i abs_oxEncQ)))))
 
 		# -- Numbers: 8 X, its bound, and the 4 octets of a quad as the CPU reads them
 
@@ -232,8 +241,12 @@
 												(tr `(La1i abs_oxEncR) steps)))
 										(loop (caddr x) (cons (cadr x) ys)))))
 							((sx_iQuad sx_iLab)
-								(lets ((t (thm-at env (if (eq? (car i) 'sx_iQuad) 'abs_oxEncQ 'abs_oxEncL) `(ab_enc ,i L ,b))))
-									(cons (caddr t) `(La1i ,(if (eq? (car i) 'sx_iQuad) 'abs_oxEncQ 'abs_oxEncL)))))
+								# a label with a hypothesis ab_quad_at L N = ab_quad S takes S's octets
+								(lets ((lh (and (eq? (car i) 'sx_iLab) (find (λ (w) (and (eq? (car w) 'wceq) (equal? (cadr w) `(ab_quad_at L ,(cadr i))))) hyps)))
+										(q? (or lh (eq? (car i) 'sx_iQuad)))
+										(t (thm-at env (if q? 'abs_oxEncQ 'abs_oxEncL) `(ab_enc ,(if lh `(sx_iQuad ,(cadr (caddr lh))) i) L ,b)))
+										(p `(La1i ,(if q? 'abs_oxEncQ 'abs_oxEncL))))
+									(cons (caddr t) (if lh (tr `(Lsyl abs_oxLabQ ,(hyp lh)) p) p))))
 							(else (error "abs-ox-thm: an instruction:" i)))))
 					# (Y . P), P: G -> ab_puts T L R = Y, TY: G -> sx_isList abs_ins T
 					(puts (let loop ((t ilist) (ty tyI))
@@ -283,9 +296,10 @@
 					(quad-val (λ (vs x)
 						(lets ((s (cadr (cadr (car vs)))))
 							(cond
-								((and (eq? (car s) 'nat_8) (equal? x `(pMul (u8) (natv ,(cadr s)))))
+								((and (pair? s) (eq? (car s) 'nat_8) (equal? x `(pMul (u8) (natv ,(cadr s)))))
 									(lets ((y (cadr s)) (ny (hyp `(sx_isNat ,y))))
 										(tr (mp* 'abs_oxQ `(Lsyl nat_8Ty ,ny) (mp* 'abs_ox8B ny (hyp `(paLT (natv ,y) (u1000))))) `(Lsyl abs_ox8V ,ny))))
+								((equal? x `(natv ,s)) (mp* 'abs_oxQ (hyp `(sx_isNat ,s)) (hyp `(paLT (natv ,s) (u100000000)))))
 								(else (error "abs-ox-thm: a quad's value:" s x))))))
 					(prove (λ (prove w)
 						(cond
@@ -314,5 +328,9 @@
 					(quote (ab_op X (sx_bLshr K Y))) (quote abs_oselLshr)
 					(λ (hyp) (mp* (quote abs_obLshr) (hyp (quote (sx_isNat X))) (hyp (quote (sx_isNat K))) (hyp (quote (sx_isNat Y)))))
 					(quote (wa (wa (abp_kGet W (x_addr J) (natv Y)) (abp_kShr W (pAdd (x_addr J) (Tb1 (Tb1 (u1)))) (natv K))) (abp_kPut W (pAdd (x_addr J) (Tb1 (Tb1 (u2)))) (natv X))))
-					(list (lt64 (quote K) #t)))))
+					(list (lt64 (quote K) #t)))
+				(list (quote abs_addrK) (quote (X B S)) (quote ((sx_isNat X) (paLT (natv X) (u1000)) (sx_isNat B) (sx_isNat S) (paLT (natv S) (u100000000)) (wceq (ab_quad_at L B) (ab_quad S))))
+					(quote (ab_op X (sx_bAddr B))) (quote abs_selAddr)
+					(λ (hyp) (mp* (quote abs_obAddr) (hyp (quote (sx_isNat X))) (hyp (quote (sx_isNat B)))))
+					(quote (wa (abp_kPush32 W (x_addr J) (natv S)) (abp_kPop W (pAdd (x_addr J) (Tb1 (u2))) (natv X)))))))
 		(generate F (λ (env mutation) (map (λ (r) (abs-ox-thm env r)) rows)))))
