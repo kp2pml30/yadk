@@ -1,1 +1,6 @@
 import "top.mm0";
+--| The ELF's memory `M` after stores to the second segment from `K`: the image `W` of `E` octets, the segment readable,
+--| 1 octet at an address at most, and outside the segment the octets of `K`
+def abp_mvKeep (E W K M: class) (.i .o .p: set): wff = $ elf_image M E = W /\
+  ((mem_raw_readable M u10000000 u10000 /\ A. i A. o A. p (bytes_at M i o -> bytes_at M i p -> o = p)) /\
+   A. i A. o ((paLT i u10000000 \/ ~ paLT i (pAdd u10000000 u10000)) -> (bytes_at M i o <-> bytes_at K i o))) $;

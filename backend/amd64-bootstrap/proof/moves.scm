@@ -27,6 +27,8 @@
 			(foldr (λ (v c) (if (pair? v) `(!! eximd ,(cadr v) ,c) `(Lcom12 (!! eex ,v (Lcom12 ,c))))) `(exp ,core) vars))
 		(define (uses path vars core) `(Lmpd ,path ,(elim vars core)))
 
+		(def F abp_mvKeep ((E W K M class) (dummy i o p set)) wff
+			#"elf_image M E = W /\ ((mem_raw_readable M u10000000 u10000 /\ A. i A. o A. p (bytes_at M i o -> bytes_at M i p -> o = p)) /\ A. i A. o ((paLT i u10000000 \/ ~ paLT i (pAdd u10000000 u10000)) -> (bytes_at M i o <-> bytes_at K i o)))")
 		(def F local abp_mvRegs ((R S class) (dummy i set)) wff #"A. i (~ i = cpu_rsp -> x_reg S i = x_reg R i)")
 
 		(theorem F abp_mvMovC ((R S J T T2 class)) #"T = T2 -> (x_movEffect R S J T <-> x_movEffect R S J T2)" (proof (by congr)))
@@ -112,4 +114,37 @@
 					`(iand ,(pth 'anr 'anr 'anl) (iand ,(pth 'anr 'anl 'anl) (mpbid (Lsyl abp_mvMovC ,t-is) ,(pth 'anr 'anr 'anr))))))))
 		(theorem F abp_mvLtS ((A B class)) #"pNat A -> pNat B -> paLT A (ms B) -> paLT A B \/ A = B"
 			'(exp @ exp @ Lmpd (sylc ordSuccBound anll anr) @ eord
-				(exp @ orrd @ mpbid (sylc pPeano2 an3l anllr) anr) (exp @ orld @ ordSuccDown an3l anllr anr)))))
+				(exp @ orrd @ mpbid (sylc pPeano2 an3l anllr) anr) (exp @ orld @ ordSuccDown an3l anllr anr)))
+		(theorem F abp_mvLeLt ((A B C class)) #"pNat A -> (A = B \/ paLT A B) -> paLT B C -> paLT A C"
+			'(exp @ exp @ Lmpd (Lsyl anr anl) @ eord (exp @ mpbird (Lsyl word_ltCongL anr) (Lsyl anr anl))
+				(exp @ Lmpd (Lsyl anr anl) @ Lmpd anr @ Lsyl ordTrans (Lsyl anl @ Lsyl anl anl))))
+		(theorem F abp_mvLtLe ((A B C class)) #"pNat A -> paLT A B -> (B = C \/ paLT B C) -> paLT A C"
+			'(exp @ exp @ Lmpd anr @ eord (exp @ mpbid (Lsyl ordLtCongR anr) (Lsyl anr @ Lsyl anl anl))
+				(exp @ Lmpd anr @ Lmpd (Lsyl anr @ Lsyl anl anl) @ Lsyl ordTrans (Lsyl anl @ Lsyl anl anl))))
+		# A window of 8 octets within the second segment holds no address outside it
+		(theorem F abp_mvOut ((T0 class) (i set) (bound j set))
+			#"pNat T0 -> (u10000000 = T0 \/ paLT u10000000 T0) -> (pAdd T0 u8 = pAdd u10000000 u10000 \/ paLT (pAdd T0 u8) (pAdd u10000000 u10000)) -> (paLT i u10000000 \/ ~ paLT i (pAdd u10000000 u10000)) -> ~ seq_win T0 u8 i"
+			(let* ((nT (sh 2 (up 3))) (lo (sh 2 (at 3 1))) (hi (sh 2 (at 3 2))) (w (sh 1 'anr))
+					(nj `(Lsyl indNatCv ,(pth w 'anl 'anl))) (eq (pth w 'anr)) (n0 (n #x10000000))
+					(le `(bytes_gapCases ,nT ,nj ,eq))
+					(t-lt `(Lmpd anr (Lmpd ,le (Lsyl abp_mvLeLt ,nT))))
+					(k1 `(sylc absurd (Lsyl ordIrrefl ,n0) (Lmpd ,t-lt (Lmpd ,lo (Lsyl abp_mvLeLt ,n0)))))
+					(nI `(mpbid (Lsyl bNatCong ,eq) (sylc pAddNat ,nT ,nj)))
+					(i-lt `(mpbid (Lsyl word_ltCongL ,eq) (bytes_shiftLt ,nT ,nj ,(pth w 'anl 'anr))))
+					(k2 `(sylc absurd anr (Lmpd ,hi (Lmpd ,i-lt (Lsyl abp_mvLtLe ,nI))))))
+				(exps 3 `(!! nexd j @ inotda @ Lmpd ,(sh 1 (at 3 3)) @ eord (exp ,k1) (exp ,k2)))))
+		# A store there keeps `abp_mvKeep`
+		(theorem F abp_mvKeepSt ((E W K M M2 T0 X class) (bound i o p j set))
+			#"abp_mvKeep E W K M -> elf_image M2 E = W -> pNat T0 -> (u10000000 = T0 \/ paLT u10000000 T0) -> (pAdd T0 u8 = pAdd u10000000 u10000 \/ paLT (pAdd T0 u8) (pAdd u10000000 u10000)) -> mem_raw_storeRel M T0 u8 X M2 -> abp_mvKeep E W K M2"
+			(let* ((kp (up 5)) (nT (at 5 2)) (lo (at 5 3)) (hi (at 5 4)) (st (at 5 5))
+					(win `(Lmpd anr (Lmpd ,(sh 1 hi) (Lmpd ,(sh 1 lo) (Lsyl (!! abp_mvOut j) ,(sh 1 nT))))))
+					(old `(Lmpd anr (Lsyl (!! eal o) (Lsyl (!! eal i) ,(pth (sh 1 kp) 'anr 'anr))))))
+				(with-dummies (a b c d) (exps 5 `(iand ,(at 5 1)
+					(iand (iand (Lmpd ,(pth kp 'anr 'anl 'anl) (Lmpd ,st (Lsyl abp_readKeep ,nT)))
+							(Lmpd ,st (Lmpd ,(pth kp 'anr 'anl 'anr) (Lsyl (!! abp_funKeep i o p) ,nT))))
+						(!! iald i @ !! iald o @ exp @ bitrd (Lmpd ,(sh 1 st) (Lsyl abp_atKeep ,win)) ,old)))))))
+		# A load through 2 windows of the same octets
+		(theorem F abp_mvLoadT ((M A K B L V class))
+			#"bytes_slice M A L = bytes_slice K B L -> mem_raw_loadRel K B L V -> mem_raw_loadRel M A L V"
+			'(exp @ iand (iand (Lsyl anl @ Lsyl anl anr) (mpbird (Lsyl xSeqC anl) (Lsyl anr @ Lsyl anl anr)))
+				(iand (Lsyl anl @ Lsyl anr anr) (mEqTrd anl (Lsyl anr @ Lsyl anr anr)))))))
