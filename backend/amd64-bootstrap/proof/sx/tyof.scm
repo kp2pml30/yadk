@@ -17,4 +17,13 @@
 		(define (eqv h) `(Lsyl (bi2i mSetEq) ,h))
 		(theorem F pub abs_tyAt ((E class) (y v set) (bound x set)) #"pr y v e. abs_tyOf E <-> E. x ((sx_isNat x /\ ab_has E x = sx_True) /\ (y = natv x /\ v = sxd_ty (ab_tlook E x)))"
 			`(ax_mp (!! relationAt a b @ exp @ !! exeqd x @ aneq2d (aneqd (Lsyl Teqeq1 ,(eqv 'anl)) (Lsyl Teqeq1 ,(eqv 'anr))))
-				(ax_mp (ax_mp xEdge bicom) bitr)))))
+				(ax_mp (ax_mp xEdge bicom) bitr)))
+		(theorem F local abs_tyCg ((E A B class)) #"A = B -> sxd_ty (ab_tlook E A) = sxd_ty (ab_tlook E B)" '(:steps (by congr)))
+		(define (tyH x u) (string-append "((sx_isNat " x " /\\ ab_has E " x " = sx_True) /\\ (y = natv " x " /\\ " u " = sxd_ty (ab_tlook E " x ")))"))
+		(theorem F local abs_tyFunP ((E class) (y u v x1 x2 set)) (string-append (tyH "x1" "u") " -> " (tyH "x2" "v") " -> u = v")
+			(lets ((n1 '(Lsyl anl (Lsyl anl anl))) (e1 '(Lsyl anl (Lsyl anr anl))) (t1 '(Lsyl anr (Lsyl anr anl)))
+					(n2 '(Lsyl anl (Lsyl anl anr))) (e2 '(Lsyl anl (Lsyl anr anr))) (t2 '(Lsyl anr (Lsyl anr anr)))
+					(x12 `(sxn_syl3 natvInj ,n1 ,n2 ,(tr (sym e1) e2))))
+				`(exp ,(tr t1 `(Lsyl abs_tyCg ,x12) (sym t2)))))
+		(theorem F pub abs_tyFun ((E class) (y u v set)) #"pr y u e. abs_tyOf E -> pr y v e. abs_tyOf E -> u = v"
+			`(Lsyl (!! eex x1 @ Lcom12 @ Lsyl (!! eex x2 @ Lcom12 abs_tyFunP) (bi1i (!! abs_tyAt x2))) (bi1i (!! abs_tyAt x1))))))
