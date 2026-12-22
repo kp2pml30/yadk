@@ -7,3 +7,5 @@ import "tyof.mm0";
 theorem abs_hLen (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> paLT (natv (list_len (ab_blocks B sx_noLabel))) u10000000 $;
 --| The octets of an image open with the stack setup the model's entry expects
 theorem abs_hPro (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> abp_kPro (sxd_bytes O) elf_entry $;
+--| Each block of an image is placed, and its code is in the code map
+theorem abs_hBlk (B O: class) {b s k w d k9 h9 u1 u2 u3 u4 u5 w2 h x y: set}: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> A. b A. s A. k (pr b (pr s k) e. (sxd_prog B) -> E. w (pr b w e. (abs_Lof B) /\ E. d pr k (pr s (pr w d)) e. (abs_Cof B))) $;
