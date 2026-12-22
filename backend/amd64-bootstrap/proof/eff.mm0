@@ -17,6 +17,9 @@ def abp_inWin (N Q D M C: class) (.p .r .k: set): wff = $
 def abp_opElf (N Q D M A H: class) {e c: set} (F: wff c) (.p .r .k: set): wff = $
   (H = mz /\ E. p E. r E. k (A = elf_state p r k /\ abp_mem N k M)) /\
   A. e A. c (pr A (pr e c) e. elf_step N -> e = mz /\ (abp_inWin N Q D M c \/ F)) $;
+--| `abp_opElf` with a weaker end
+theorem abp_opElfW (N Q D M A H: class) {e c: set} (G: wff) (F1 F2: wff c) (h: $ G -> F1 -> F2 $):
+  $ G -> abp_opElf N Q D M A H e c F1 -> abp_opElf N Q D M A H e c F2 $;
 --| The states of the run within MOV rax, [cell Y]; MOV [cell X], rax
 theorem abp_runCopyI (W N Y: class) (q r k z n w: set) {p1 s1 m1: set}:
   $ pNat q /\ ((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ abp_cPut W (pAdd q (Tb1 (Tb1 u1)))) -> abp_regs r ->
