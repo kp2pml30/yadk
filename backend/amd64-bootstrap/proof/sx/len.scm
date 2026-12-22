@@ -135,4 +135,60 @@
 					(hn `(ax_mp abs_putsLenN (ax_mp sx_Nil_set ,abI)))
 					(step `(Lmpd (Lsyl ,ihE (Lsyl sx_elOf anr)) (Lmpd (Lsyl anr anl) (Lmpd (Lsyl sx_elOf (Lsyl anl anl)) (La1i abs_putsLenC)))))
 					(hc `(exp (exp (sylc ,abI (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set))) ,step)))))
-				`(Lsyl ,ihE (!! sx_isListInd x l ,hn ,hc))))))
+				`(Lsyl ,ihE (!! sx_isListInd x l ,hn ,hc))))
+		# list_len of the code of a body by puts-len over instructions IT and the lengths EQ of the rest X, Y
+		(define (puts-len it l1 l2 xT yT eq) `(Lmpd ,eq (Lmpd ,yT (Lmpd ,xT (Lmpd ,l2 (Lmpd ,l1 (Lsyl abs_putsLen ,it)))))))
+		(define (code-len at1 at2 mid) (tr `(Lsyl list_lenEq ,at1) mid (sym `(Lsyl list_lenEq ,at2))))
+		(define (code-ty t l) `(sylc ab_codeTy ,t ,l))
+		(theorem F local abs_codeLenLet ((A B C L1 L2 class))
+			#"sx_isNat A -> sx_isBOp B -> sx_isBTerm C -> (sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code C L1) = list_len (ab_code C L2)) -> sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code (sx_bLet A B C) L1) = list_len (ab_code (sx_bLet A B C) L2)"
+			(lets ((n 6) (l1 (h 5 n)) (l2 (h 6 n)) (ty `(sxn_syl3 sx_isBTerm_bLet ,(h 1 n) ,(h 2 n) ,(h 3 n))))
+				(exps n (code-len `(sylc abs_codeLet ,ty ,l1) `(sylc abs_codeLet ,ty ,l2)
+					(puts-len `(sylc ab_opTy ,(h 1 n) ,(h 2 n)) l1 l2 (code-ty (h 3 n) l1) (code-ty (h 3 n) l2) `(Lmpd ,l2 (Lmpd ,l1 ,(h 4 n))))))))
+		(theorem F local abs_codeLenDo ((B C L1 L2 class))
+			#"sx_isBOp B -> sx_isBTerm C -> (sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code C L1) = list_len (ab_code C L2)) -> sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code (sx_bDo B C) L1) = list_len (ab_code (sx_bDo B C) L2)"
+			(lets ((n 5) (l1 (h 4 n)) (l2 (h 5 n)) (ty `(sylc sx_isBTerm_bDo ,(h 1 n) ,(h 2 n))))
+				(exps n (code-len `(sylc abs_codeDo ,ty ,l1) `(sylc abs_codeDo ,ty ,l2)
+					(puts-len `(sylc ab_opTy (La1i sx_isNat_Z) ,(h 1 n)) l1 l2 (code-ty (h 2 n) l1) (code-ty (h 2 n) l2) `(Lmpd ,l2 (Lmpd ,l1 ,(h 3 n))))))))
+		(theorem F local abs_codeLenBranch ((A U V L1 L2 class))
+			#"sx_isNat A -> sx_isBTerm U -> (sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code U L1) = list_len (ab_code U L2)) -> sx_isBTerm V -> (sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code V L1) = list_len (ab_code V L2)) -> sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code (sx_bBranch A U V) L1) = list_len (ab_code (sx_bBranch A U V) L2)"
+			(lets ((n 7) (l1 (h 6 n)) (l2 (h 7 n)) (ty `(sxn_syl3 sx_isBTerm_bBranch ,(h 1 n) ,(h 2 n) ,(h 4 n)))
+					(u1 (code-ty (h 2 n) l1)) (u2 (code-ty (h 2 n) l2)) (v1 (code-ty (h 4 n) l1)) (v2 (code-ty (h 4 n) l2))
+					(ihu `(Lmpd ,l2 (Lmpd ,l1 ,(h 3 n)))) (ihv `(Lmpd ,l2 (Lmpd ,l1 ,(h 5 n))))
+					(nat '(La1i sxt_NatSized))
+					(x1 `(sxn_syl3 list_appendTy ,u1 ,v1 ,nat)) (x2 `(sxn_syl3 list_appendTy ,u2 ,v2 ,nat)))
+				(exps n (code-len `(sylc abs_codeBranch ,ty ,l1) `(sylc abs_codeBranch ,ty ,l2)
+					(tr `(Lsyl list_lenEq (sxn_syl3 ab_putsEq (sylc ab_branchEq ,refl ,ihu) ,refl ,refl))
+						(puts-len `(sylc ab_branchTy ,(h 1 n) ,(len-ty u2)) l1 l2 x1 x2
+							(same-len x1 x2 (tr `(sylc abs_lenAppV ,u1 ,v1) `(sylc pAddEq (Lsyl natvEq ,ihu) (Lsyl natvEq ,ihv))
+								(sym `(sylc abs_lenAppV ,u2 ,v2))))))))))
+		(define (end-len n at ty)
+			(lets ((l1 (h (- n 1) n)) (l2 (h n n)))
+				(exps n (code-len `(sylc ,at ,ty ,l1) `(sylc ,at ,ty ,l2) (puts-len `(Lsyl ab_endTy ,ty) l1 l2 nil-t nil-t refl)))))
+		(theorem F local abs_codeLenJump ((A B L1 L2 class))
+			#"sx_isNat A -> sx_isList sxt_Nat B -> sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code (sx_bJump A B) L1) = list_len (ab_code (sx_bJump A B) L2)"
+			(end-len 4 'abs_codeJump `(sylc sx_isBTerm_bJump ,(h 1 4) ,(h 2 4))))
+		(theorem F local abs_codeLenJumpInd ((A B L1 L2 class))
+			#"sx_isNat A -> sx_isList sxt_Nat B -> sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code (sx_bJumpInd A B) L1) = list_len (ab_code (sx_bJumpInd A B) L2)"
+			(end-len 4 'abs_codeJumpInd `(sylc sx_isBTerm_bJumpInd ,(h 1 4) ,(h 2 4))))
+		(theorem F local abs_codeLenExit ((A L1 L2 class))
+			#"sx_isNat A -> sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code (sx_bExit A) L1) = list_len (ab_code (sx_bExit A) L2)"
+			(end-len 3 'abs_codeExit `(Lsyl sx_isBTerm_bExit ,(h 1 3))))
+		(theorem F local abs_codeLenCg ((L1 L2 X Y class))
+			#"X = Y -> ((sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code X L1) = list_len (ab_code X L2)) <-> (sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code Y L1) = list_len (ab_code Y L2)))"
+			`(imeq2d (imeq2d (Teqeqd (Lsyl list_lenEq (sylc ab_codeEq Lid ,refl)) (Lsyl list_lenEq (sylc ab_codeEq Lid ,refl))))))
+		(theorem F pub abs_codeLen ((T L1 L2 class))
+			#"sx_isBTerm T -> sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code T L1) = list_len (ab_code T L2)"
+			(lets ((abI '(!! sx_abI w u abs_codeLenCg)) (ihE '(!! sx_abE w u abs_codeLenCg))
+					(set (λ (k s) (let loop ((k k) (p s)) (if (= k 0) `(La1i ,p) (loop (- k 1) `(ax_mp ws_setSet ,p))))))
+					(ih (λ (k n) `(Lsyl ,ihE (Lsyl sx_elOf ,(h k n)))))
+					(pass (λ (ps th) (fold (λ (acc p) `(Lmpd ,p ,acc)) `(La1i ,th) ps)))
+					(case (λ (n k s ps th) (exps n `(sylc ,abI ,(set k s) ,(pass ps th))))))
+				`(Lsyl ,ihE
+					(!! sx_isBTermInd a b c
+						,(case 4 3 'sx_bLet_set (list (h 1 4) (h 2 4) (h 3 4) (ih 4 4)) 'abs_codeLenLet)
+						,(case 3 2 'sx_bDo_set (list (h 1 3) (h 2 3) (ih 3 3)) 'abs_codeLenDo)
+						,(case 5 3 'sx_bBranch_set (list (h 1 5) (h 2 5) (ih 3 5) (h 4 5) (ih 5 5)) 'abs_codeLenBranch)
+						,(case 2 2 'sx_bJump_set (list (h 1 2) (h 2 2)) 'abs_codeLenJump)
+						,(case 2 2 'sx_bJumpInd_set (list (h 1 2) (h 2 2)) 'abs_codeLenJumpInd)
+						,(case 1 1 'sx_bExit_set (list 'Lid) 'abs_codeLenExit)))))))

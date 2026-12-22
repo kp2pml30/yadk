@@ -8,3 +8,4 @@ theorem abs_lenAppV (A X: class): $ sx_isList sxt_Nat A -> sx_isList sxt_Nat X -
   natv (list_len (list_append A X)) = pAdd (natv (list_len A)) (natv (list_len X)) $;
 theorem abs_putsLen (I L1 L2 X Y: class): $ sx_isList sxt_Ins I -> sx_isLabels L1 -> sx_isLabels L2 ->
   sx_isList sxt_Nat X -> sx_isList sxt_Nat Y -> list_len X = list_len Y -> list_len (ab_puts I L1 X) = list_len (ab_puts I L2 Y) $;
+theorem abs_codeLen (T L1 L2: class): $ sx_isBTerm T -> sx_isLabels L1 -> sx_isLabels L2 -> list_len (ab_code T L1) = list_len (ab_code T L2) $;
