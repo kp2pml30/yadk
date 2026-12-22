@@ -63,8 +63,30 @@ changed statement $((all - 1))
 # the def that each d unfolds to: all t, and the u of 3 kinds on them
 changed base $((all - 910))
 
+# a def that has the name of a sort
+changed nat $all
+run plain-nat-changed nat-changed 2 1
+run nat-changed nat-changed 2 1
+diff <(grep -v '^cache: ' "$s/plain-nat-changed.log") <(grep -v '^cache: ' "$s/nat-changed.log") >&2 || fail 'nat-changed: another report'
+
+# the 1st run of new libraries, which compiles them, and the 2nd, which loads them
+rm -rf -- "$s/cache"
+for name in compiled loaded; do YA_LISP_CACHE=$s/lisp run $name good 2 0; done
+expect compiled 0
+expect loaded $all
+
 run fuel good 2 0 --fuel 3999999
 expect fuel 0
+# the code that makes the jobs
+rm -- "$s/tree/core"
+cp -r elab/core "$s/tree/core"
+run same-code good 2 0
+expect same-code $all
+printf '# changed\n' >>"$s/tree/core/thm-jobs.scm"
+run other-code good 2 0
+expect other-code 0
+rm -r -- "$s/tree/core"
+ln -s "$PWD/elab/core" "$s/tree/core"
 cp -- "$lisp" "$s/other-vm"
 chmod u+w "$s/other-vm"
 printf 'another binary' >>"$s/other-vm"

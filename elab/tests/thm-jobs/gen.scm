@@ -49,6 +49,9 @@
 		((equal? name "ahead") (list (thm 'ahead '() '() (d 0) 't699)))
 		((equal? name "twice") (list (thm 'bad '() '() '(P (zero)) 'id) (thm 't5 '() '() (d 0) 'id)))
 		((equal? name "sort") (list (thm 'bad '() '() '(zero) 'id)))
+		# a def named as a sort is, its body changed
+		((equal? name "nat") (list '(local (def nat () (wff ()) () (im (P (zero)) (P (zero)))) #f) (thm 'uses '() '() '(nat) 'id)))
+		((equal? name "nat-changed") (list '(local (def nat () (wff ()) () (P (zero))) #f) (thm 'uses '() '() '(nat) 'id)))
 		((equal? name "crash") (list (thm 'bad '() '() '(P (zero)) '(id . id))))
 		(else '())))
 

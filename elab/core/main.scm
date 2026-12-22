@@ -517,12 +517,14 @@
 						(let ((x (and native (assq value (sys-export-keys sys name))))) (and x (list (cdr x) (blake3 native))))))
 					(job-build (build-of 'run-units run-units))
 					(model-build (build-of 'load-mm0 load-mm0))
+					(theorem-build (build-of 'theorem-jobs theorem-jobs))
 					(decls origin (file-decls f (if memo (list->ff (sys-export-keys sys 'F)) empty))))
 				(pipe run
 					(put 'base (or (opt run 'base) (directory-of file)))
 					(put 'cache (and job-build model-build memo))
 					(put 'job-build job-build)
 					(put 'model-build model-build)
+					(put 'theorem-build theorem-build)
 					(put 'fs (sys-fs sys))
 					(put 'decls decls)
 					(put 'origin origin)
@@ -545,7 +547,8 @@
 							(run (put run 'theorem-jobs
 									(and (opt run 'objects) (not (opt run 'profile)) (or (opt run 'cache) (> (par-jobs sys) 1))
 										(theorem-jobs (run-store run) (par-jobs sys)
-											(and (opt run 'cache) (cons (make-cache (sys-fs sys) (opt run 'cache)) (opt run 'job-build)))))))
+											(and (opt run 'cache) (opt run 'theorem-build)
+												(cons (make-cache (sys-fs sys) (opt run 'cache)) (opt run 'theorem-build)))))))
 							(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
 							(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) (opt run 'model-build) mm0-path))
 							(run (pipe run

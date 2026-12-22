@@ -7,8 +7,9 @@
 # With a result cache a batch's theorems are looked up first, and those proven are written when it ends, so a
 # run that is stopped goes on from its last batch; the run then keeps no objects but reads each at
 # the link. The key of a theorem covers what its job's result depends on:
-# - what makes a unit's entry (core cache): the job library's key and the binary; and the image that
-#   the jobs run, which holds the options of the run and those in scope, procedures too
+# - the code: the key of this library, which covers all it imports, and the binary; the options of the run
+#   that a result depends on, and those in scope as an image, which holds their procedures
+# - the sorts of the environment
 # - the theorem as generated: its name, visibility, statement and proof
 # - the hash of each declaration it mentions: of its text, but a theorem's proof, and the hashes of those it
 #   mentions, so of all below it; and those of the coercions in scope
@@ -155,11 +156,11 @@
 
 		(define (digest x) (blake3 (fasl-encode x)))
 
-		# the names declaration d refers to: the head of each term, the sorts, and a symbol that stands
-		# alone unless it is a variable of d. A variable may be named as a later declaration is, so to take
-		# it for a name could make a hash depend on itself
+		# the names declaration d refers to: the head of each term, and a symbol that stands alone unless it is
+		# a variable of d. A variable may be named as a later declaration is, so to take it for a name could
+		# make a hash depend on itself. Not the sorts, which may be named as a def is: each key has them all
 		(define (decl-refs d)
-			(define args (if (eq? (car d) 'sort) '() (caddr d)))
+			(define args (caddr d))
 			(define dummies (if (eq? (car d) 'def) (list-ref d 4) '()))
 			(define locals
 				(fold (λ (ff b) (put ff (car b) #t)) (fold (λ (ff b) (put ff (binder-name b) #t)) empty args) dummies))
@@ -169,12 +170,10 @@
 					((symbol? e) (if (get locals e #f) out (cons e out)))
 					((pair? e) (exprs (if (symbol? (car e)) (cons (car e) out) (expr out (car e))) (cdr e)))
 					(else out)))
-			(let ((sorts (append (map cadr dummies) (map binder-sort args))))
-				(case (car d)
-					((axiom theorem) (expr (exprs sorts (map cadr (cadddr d))) (list-ref d 4)))
-					((def) (expr (cons (car (cadddr d)) sorts) (list-ref d 5)))
-					((term) (cons (car (cadddr d)) sorts))
-					(else '()))))
+			(case (car d)
+				((axiom theorem) (expr (exprs '() (map cadr (cadddr d))) (list-ref d 4)))
+				((def) (expr '() (list-ref d 5)))
+				(else '())))
 
 		# whether d, which a generator made, has the parts decl-refs takes; the run stops at one that has not
 		(define (shaped? d)
@@ -192,18 +191,18 @@
 					((get seen (car names) #f) (loop (cdr names) seen out))
 					(else (let ((h (get memo (car names) #f))) (loop (cdr names) (put seen (car names) #t) (if h (cons h out) out)))))))
 
-		# the hash of declarations ds of 1 name, a sort may be named as a term is, when memo has those of refs
-		(define (decls-hash memo ds refs) (digest (cons ds (hashes memo refs))))
+		# the hash of declaration d when memo has those of refs, what it refers to
+		(define (decl-hash memo d refs) (digest (cons d (hashes memo refs))))
 
 		# memo with the hashes of names, those of env with what they refer to
 		(define (hash-names memo env names)
 			(fold
 				(λ (memo name)
 					(if (get memo name #f) memo
-						(let ((ds (filter (λ (d) d) (list (let ((s (env-sort env name))) (and s (list 'sort name s))) (env-term env name) (env-thm env name)))))
-							(if (null? ds) memo
-								(lets ((refs (remove (λ (x) (eq? x name)) (foldr append '() (map decl-refs ds)))) (memo (hash-names memo env refs)))
-									(put memo name (decls-hash memo ds refs)))))))
+						(let ((d (or (env-term env name) (env-thm env name))))
+							(if (not d) memo
+								(lets ((refs (decl-refs d)) (memo (hash-names memo env refs)))
+									(put memo name (decl-hash memo d refs)))))))
 				memo names))
 
 		(define (symbols x out)
@@ -219,7 +218,7 @@
 							(names (if (provable? x) (symbols (item-proof x) refs) '()))
 							(memo (hash-names memo env (append names refs)))
 							(keys (if (provable? x) (put keys i (cache-key "elab/theorem" 1 (list common x (hashes memo names)))) keys)))
-						(loop (cdr xs) (+ i 1) (if (get memo name #f) memo (put memo name (decls-hash memo (list d) refs))) keys)))))
+						(loop (cdr xs) (+ i 1) (if (get memo name #f) memo (put memo name (decl-hash memo d refs))) keys)))))
 
 		# --Entries: (STEPS OBJECT SHARED)
 
@@ -237,6 +236,10 @@
 			(let ((v (list (car o) (car (caddr o)) (cadddr o))))
 				(if (and key (write-entry cache key v)) (stored cache key d v) o)))
 
+		# the options of a run that a job gets; its key covers them, and the image of a job only those in scope: an
+		# image of the code differs between libraries compiled by this process and the same ones loaded
+		(define job-options '(store fuel format))
+
 		# run's 'theorem-jobs for threads threads, with the entries of memo, (CACHE . WHAT-MAKES-THEM) or
 		# #false: RUN CTX DS → (values CTX (TAIL . OUTCOMES) HITS), the batch that items ds, which start with
 		# one of a value, begin with: TAIL the items after it, OUTCOMES an ff of the name of each theorem of
@@ -249,13 +252,14 @@
 						(coes (coercions ctx))
 						(more (hidden (ctx-get ctx 'options)))
 						(options (ff-fold (λ (out k v) (cons (list 'option #f k "" v) out)) '() (ctx-get ctx 'options)))
-						(jrun (fold (λ (ff k) (put ff k (opt run k))) (put empty 'objects #t) '(store fuel format)))
+						(jrun (fold (λ (ff k) (put ff k (opt run k))) (put empty 'objects #t) job-options))
 						(job (λ (items) (prove-items S jrun (append options items))))
 						(cache (and memo (car memo)))
 						(hashed keys
 							(if memo
-								(lets ((names (append more (symbols (map cddr coes) '()))) (hashed (hash-names (or (ctx-get ctx 'hashes) empty) env names)))
-									(batch-keys hashed env (digest (list (cdr memo) (blake3 (par-image job)) coes (hashes hashed names))) items))
+								(lets ((names (append more (symbols (map cddr coes) '()))) (hashed (hash-names (or (ctx-get ctx 'hashes) empty) env names))
+										(image (blake3 (par-image (λ (_) options)))))
+									(batch-keys hashed env (digest (list (cdr memo) (map (λ (k) (opt run k)) job-options) image sorts coes (hashes hashed names))) items))
 								(values #f empty)))
 						(key-of (λ (x) (get keys (car x) #f)))
 						(hits (if memo (map (λ (x) (read-outcome cache (key-of x) (item-decl (cdr x)))) theorems) '()))
