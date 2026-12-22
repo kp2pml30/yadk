@@ -18,3 +18,8 @@ theorem abs_hsImg (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some
 theorem abs_hsPl (B O T A R: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> sx_isBTerm T -> sx_isList sxt_Nat A -> sx_isList sxt_Nat R ->
   ab_blocks B (sx_arg2 (ab_image__2 B)) = list_append A (list_append (ab_code T (sx_arg2 (ab_image__2 B))) R) ->
   sx_isList abs_byte R /\ abs_win (sxd_bytes O) (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len A))) mz (list_append (ab_code T (sx_arg2 (ab_image__2 B))) R) $;
+
+--| The code of the body of a site is in the octets of the image at the place of the site, with octets after it
+theorem abs_siteWin (B O: class) (e a z: set) {j r ww x1 x2 aa rr: set}: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O ->
+  ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) ->
+  E. j E. r ((pNat j /\ x_addr j = natv (sx_arg2 e)) /\ (sx_isList abs_byte r /\ abs_win (sxd_bytes O) j mz (list_append (ab_code (sx_arg1 e) (sx_arg2 (ab_image__2 B))) r))) $;
