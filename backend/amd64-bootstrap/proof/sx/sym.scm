@@ -11,6 +11,8 @@
 			(cond
 				((symbol? e) (symbol->string e))
 				((eq? (car e) 'wceq) (string-append (math (cadr e)) " = " (math (caddr e))))
+				((eq? (car e) 'wi)
+					(let ((a (math (cadr e)))) (string-append (if (eq? (car (cadr e)) 'wi) (string-append "(" a ")") a) " -> " (math (caddr e)))))
 				((null? (cdr e)) (symbol->string (car e)))
 				(else (fold (λ (s x) (string-append s " " (if (or (symbol? x) (null? (cdr x))) (math x) (string-append "(" (math x) ")"))))
 					(symbol->string (car e)) (cdr e)))))
