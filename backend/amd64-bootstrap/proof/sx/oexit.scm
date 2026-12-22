@@ -419,5 +419,20 @@
 				(cmp (quote abs_eqK) (quote (sx_bEq Y Z)) (quote abs_selEq) (quote abs_obEq) (quote abp_kSete))
 				(cmp (quote abs_ltuK) (quote (sx_bLtu Y Z)) (quote abs_selLtu) (quote abs_obLtu) (quote abp_kSetb)))
 			(alu "abs_add" (quote sx_bAdd) (quote abs_oselAdd) (quote abs_obAdd) (quote abp_kAdd))
-			(alu "abs_sub" (quote sx_bSub) (quote abs_oselSub) (quote abs_obSub) (quote abp_kSub))))
+			(alu "abs_sub" (quote sx_bSub) (quote abs_oselSub) (quote abs_obSub) (quote abp_kSub))
+			(let ((move (λ (x y) `(wa (abp_kPush W ,Q (natv ,y)) (abp_kPop W ,(at '(Tb0 (Tb1 (u1)))) (natv ,x))))))
+				(list
+					(op-row 'abs_zextK '(X Y) '(N) '() '(X N Y) '(sx_bZext N Y) 'abs_selZext 'abs_obZext (move 'X 'Y))
+					(op-row 'abs_wordK '(X Y) '() '() '(X Y) '(sx_bWord Y) 'abs_selWord 'abs_obWord (move 'X 'Y))
+					(list 'abs_codeK '(X S Y) '((sx_isNat X) (paLT (natv X) (u1000)) (sx_isList (sxt_BTy) S) (sx_isNat Y) (paLT (natv Y) (u1000)))
+						'(ab_op X (sx_bCode S Y)) 'abs_selCode
+						(λ (hyp) (mp* 'abs_obCode (hyp '(sx_isNat X)) (hyp '(sx_isList (sxt_BTy) S)) (hyp '(sx_isNat Y)))) (move 'X 'Y))))
+			(list
+				(op-row 'abs_truncK '(X Y) '(N) '() '(X N Y) '(sx_bTrunc N Y) 'abs_oselTrunc 'abs_obTrunc
+					`(wa (abp_kGet W ,Q (natv Y)) (abp_kPut W ,(at o7) (natv X)))
+					(list (lt64 'N #f)))
+				(op-row 'abs_truncNK '(X Y) '(N) '((sx_isNat (ab_mask_m N))) '(X N Y) '(sx_bTrunc N Y) 'abs_oselTrunc 'abs_obTrunc
+					`(wa (abp_kGet W ,Q (natv Y))
+						(wa (wa (abp_kShl W ,(at o7) ,mN) (abp_kShr W ,(at `(pAdd ,o7 (u4))) ,mN)) (abp_kPut W ,(at `(pAdd ,o7 (u8))) (natv X))))
+					(list (lt64 'N #t))))))
 		(generate F (λ (env mutation) (apply append (map (λ (r) (abs-ox-thm env r)) rows))))))
