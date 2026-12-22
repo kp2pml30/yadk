@@ -97,4 +97,20 @@
 							`(iand (Lsyl anl (Lsyl anl anr)) (Lsyl anr anr)))))))
 					(k2 `(!! abs_lfExl c (exp (Lsyl orl ,(mp* '(!! abs_lfT2 y x) '(Lsyl anr anr) (up h2T) (up c2T) '(Lsyl anl (Lsyl anl anr)) '(Lsyl anr (Lsyl anl anr))))))))
 				`(exp (exp (exp (exp (exp (exp (Lmpd ,d (eord ,k1 ,k2))))))))))
+		(theorem F local abs_lfLtL ((A B C class)) #"A = B -> (paLT A C <-> paLT B C)" '(:steps (by congr)))
+		(define (pn p) `(Lsyl natvNat ,p))
+		# a number below a sum is below
+		(theorem F local abs_lfLtSum ((A B M class) (bound d set)) #"pNat A -> pNat B -> paLT (pAdd A B) M -> paLT A M"
+			(lets ((up (λ (p) `(Lsyl ,p anl))) (pA (up (h 1 3))) (pB (up (h 2 3)))
+					(nd '(Lsyl indNatCv (Lsyl anl anr)))
+					(nD `(sylc pAddNat ,pB ,nd))
+					(pAB `(sylc pAddNat ,pA ,pB))
+					(eq (tr `(DaddS1 ,pA ,nD) `(Lsyl Tsuceq ,(sym `(Daddass ,pA ,pB ,nd))) (sym `(DaddS1 ,pAB ,nd)) '(Lsyl anr anr))))
+				`(exp (exp (!! opsUse d ,(h 3 3) (sylc sxa_ltI ,nD ,eq))))))
+		# a positive number added to a sum is above
+		(theorem F local abs_lfLt1 ((X P R class)) #"pNat X -> pNat P -> pNat R -> paLT mz P -> paLT X (pAdd X (pAdd P R))"
+			(lets ((pX (h 1 4)) (pP (h 2 4)) (pR (h 3 4)) (lt (h 4 4))
+					(na `(mtd (sylc ordAddNot ,pP ,pR) (exp (mpbird (Lsyl abs_lfLtL anr) (Lsyl ,lt anl)))))
+					(pos `(sylc ordNonzero (sylc pAddNat ,pP ,pR) ,na)))
+				`(exp (exp (exp (mpbid (Lsyl abs_lfLtL (Dadd02 ,pX)) ,(mp* (quote ordAddL) (quote (La1i pZeroNat)) pX pos)))))))
 ))
