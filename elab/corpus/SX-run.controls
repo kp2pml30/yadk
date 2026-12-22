@@ -1,0 +1,50 @@
+{
+	"spec": [
+		[
+			"branch-1-longer",
+			"sxf_size (sx_bBranch C U V) = nat_add (sx_B0 (sx_B1",
+			"sxf_size (sx_bBranch C U V) = nat_add (sx_B1 (sx_B1"
+		],
+		[
+			"code-of-any-rest",
+			"theorem sxf_codeExit (C L R: class): $ sx_isNat C -> sx_isLabels L -> ws_isSet R ->",
+			"theorem sxf_codeExit (C L R: class): $ sx_isNat C -> sx_isLabels L ->"
+		],
+		[
+			"same-number-for-all-blocks",
+			"ab_lay R (nat_inc N) (nat_add P (sxf_size T))",
+			"ab_lay R N (nat_add P (sxf_size T))"
+		]
+	],
+	"source": [
+		[
+			"else-before-then",
+			[
+				[
+					"bootstrap/sx-compiler/fast/code.scm",
+					"L (sxf_code U L (sxf_code V L R))\"",
+					"L (sxf_code V L (sxf_code U L R))\""
+				],
+				[
+					"bootstrap/sx-compiler/fast/code.mm0",
+					"L (sxf_code U L (sxf_code V L R)) $;",
+					"L (sxf_code V L (sxf_code U L R)) $;"
+				]
+			],
+			"bootstrap/sx-compiler/fast/code",
+			"sxf_codeBranch"
+		],
+		[
+			"ret-is-C2",
+			[
+				[
+					"bootstrap/sx-compiler/fast/ops.scm",
+					"(define ret (raw '(195) '(sx_Nil)))",
+					"(define ret (raw '(194) '(sx_Nil)))"
+				]
+			],
+			"bootstrap/sx-compiler/fast/ops",
+			"sxf_pGo"
+		]
+	]
+}
