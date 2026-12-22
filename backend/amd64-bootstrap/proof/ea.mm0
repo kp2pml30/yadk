@@ -2,15 +2,15 @@ import "../../../model/amd64/ins.mm0";
 --| An immediate of 1 octet or 4
 theorem abp_imm1 (V P I W X: class): $ W = u1 -> cpu_imm V P I W X -> x_fetchAt V P I /\ cpu_sx (x_codeAt V P I) u80 X $;
 theorem abp_imm4 (V P I W X: class): $ W = u4 -> cpu_imm V P I W X -> cpu_four V P I /\ cpu_sx (cpu_d4 V P I) u80000000 X $;
---| `[B + disp8]` and `[B + disp32]`, from the ModRM
-theorem abp_eaNear (V P R I G B A J: class) {d: set}:
-  $ pNat (pAdd (pMul u8 G) B) /\ a64_at V P I (pAdd u40 (pAdd (pMul u8 G) B)) -> cpu_ea V P R I G B A J ->
+--| `[B + disp8]` and `[B + disp32]` with reg `G`, the ModRM `O` not being that of the other
+theorem abp_eaNear (V P R I G B A J O: class) {d: set}:
+  $ ~ pAdd u80 (pAdd (pMul u8 G) B) = O /\ a64_at V P I O -> cpu_ea V P R I G B A J ->
     E. d ((x_fetchAt V P (pAdd I u1) /\ cpu_sx (x_codeAt V P (pAdd I u1)) u80 d) /\
       (A = a64_wrap (pAdd (x_reg R B) d) /\ J = pAdd (pAdd I u1) u1)) $;
---| No `[B + disp]` with reg `G` if the ModRM is another octet `O`
-theorem abp_eaNot (V P R I G B A J O: class):
-  $ (~ pAdd u40 (pAdd (pMul u8 G) B) = O /\ ~ pAdd u80 (pAdd (pMul u8 G) B) = O) /\ a64_at V P I O -> ~ cpu_ea V P R I G B A J $;
-theorem abp_eaFar (V P R I G B A J: class) {d: set}:
-  $ pNat (pAdd (pMul u8 G) B) /\ a64_at V P I (pAdd u80 (pAdd (pMul u8 G) B)) -> cpu_ea V P R I G B A J ->
+theorem abp_eaFar (V P R I G B A J O: class) {d: set}:
+  $ ~ pAdd u40 (pAdd (pMul u8 G) B) = O /\ a64_at V P I O -> cpu_ea V P R I G B A J ->
     E. d ((cpu_four V P (pAdd I u1) /\ cpu_sx (cpu_d4 V P (pAdd I u1)) u80000000 d) /\
       (A = a64_wrap (pAdd (x_reg R B) d) /\ J = pAdd (pAdd I u1) u4)) $;
+--| Neither, being another octet
+theorem abp_eaNot (V P R I G B A J O: class):
+  $ (~ pAdd u40 (pAdd (pMul u8 G) B) = O /\ ~ pAdd u80 (pAdd (pMul u8 G) B) = O) /\ a64_at V P I O -> ~ cpu_ea V P R I G B A J $;
