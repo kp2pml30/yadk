@@ -3,18 +3,43 @@
 	(import (owl toplevel)
 		(core file)
 		(only (backend amd64-bootstrap proof sx sym) abs-sym abs-unfolds abs-unfold-name abs-mm0)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(prefix (only (backend amd64-bootstrap proof cong) F) backend/amd64-bootstrap/proof/cong:)
 		(prefix (only (bootstrap sx eval lemmas) F) bootstrap/sx/eval/lemmas:)
-		(prefix (only (backend amd64-bootstrap proof export image) F) backend/amd64-bootstrap/proof/export/image:))
+		(prefix (only (bootstrap sx-compiler decode nat arith) F) bootstrap/sx-compiler/decode/nat/arith:)
+		(prefix (only (backend amd64-bootstrap proof export image) F) backend/amd64-bootstrap/proof/export/image:)
+		(prefix (only (backend amd64-bootstrap proof sx fits) F) backend/amd64-bootstrap/proof/sx/fits:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/sx/fop"))
 		(import-unit F bootstrap/sx/eval/lemmas:F)
+		(import-unit F bootstrap/sx-compiler/decode/nat/arith:F)
 		(import-unit F backend/amd64-bootstrap/proof/export/image:F)
+		(import-unit F backend/amd64-bootstrap/proof/cong:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/fits:F)
 		(generate F (λ (env mutation) (abs-unfolds env '(ab_fits_op))))
 		# by hand, as the evaluator would compute 2^64 and open nat_lt at it
-		(theorem F pub abs_fopConst ((N W C class))
-			#"ab_fits_op (sx_bConst W C) N = nat_lt C (nat_pow2 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))"
-			'(ax_mp sx_Z_set (mEqTrd (Lsyl ws_ifT (La1i sx_headNode)) (sylc nat_ltEq (La1i sx_arg2Node) (La1i mEqId)))))
+		(theorem F pub abs_fopConst ((N E W C class))
+			#"ab_fits_op (sx_bConst W C) N E = bool_and (ab_wide W) (nat_lt C (nat_pow2 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))"
+			'(ax_mp sx_Z_set (mEqTrd (Lsyl ws_ifT (La1i sx_headNode)) (sylc bool_andEq (Lsyl ab_wideEq (La1i sx_arg1Node)) (sylc nat_ltEq (La1i sx_arg2Node) (La1i mEqId))))))
+		(define (h k n) (cond ((= n 1) 'Lid) ((= k n) 'anr) (else `(Lsyl ,(h k (- n 1)) anl))))
+		(define refl '(La1i mEqId))
+		(define (isn n) `(La1i ,(sxb-isnat n)))
+		(theorem F local abs_fopLtCg ((A B C D class)) #"A = B /\ C = D -> (paLT A C <-> paLT B D)" '(:steps (by congr)))
+		(theorem F pub abs_wideT ((W class))
+			#"sx_isNat W -> ab_wide W = sx_True -> paLT mz (natv W) /\ paLT (natv W) (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))"
+			(lets ((b `(sylc abs_boolT (sylc nat_ltTy ,(isn 0) anl) anr)))
+				`(exp (iand (mpbid (Lsyl abs_fopLtCg (iand (La1i natv_Z) ,refl)) (mpbid (sylc sxa_ltV ,(isn 0) anl) (Lsyl anl ,b)))
+					(mpbid (Lsyl ordLtCongR ,(sxb-natv 65)) (mpbid (sylc sxa_ltV anl ,(isn 65)) (Lsyl anr ,b)))))))
+		(theorem F pub abs_asT ((W E Y class))
+			#"sx_isNat W -> sx_isList sxt_Bind E -> sx_isNat Y -> ab_as W E Y = sx_True -> (paLT mz (natv W) /\ paLT (natv W) (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))) /\ W = ab_width E Y"
+			(lets ((b `(sylc abs_boolT (Lsyl ab_wideTy ,(h 1 4)) ,(h 4 4))))
+				`(exp (exp (exp (iand (sylc abs_wideT ,(h 1 4) (Lsyl anl ,b))
+					(mpbid (sylc sxa_eqV ,(h 1 4) (sylc ab_widthTy ,(h 2 4) ,(h 3 4))) (Lsyl anr ,b))))))))
+		(theorem F pub abs_octetsT ((K class))
+			#"sx_isNat K -> ab_octets K = sx_True -> K = sx_B1 sx_Z \/ K = sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))"
+			`(exp (casesd (exp (orld (mpbid (sylc sxa_eqV (Lsyl anl anl) ,(isn 1)) anr)))
+				(exp (orrd (mpbid (sylc sxa_eqV (Lsyl anl anl) ,(isn 8)) (mEqTrd (Lsyl Teqcom (Lsyl ws_ifF anr)) (Lsyl anr anl))))))))
 		(define options
 			(list
 				'(intros sx_Z_set sx_B0_set sx_B1_set sx_isNat_Z sx_isNat_B0 sx_isNat_B1 sx_isNat_el ws_prSet)
@@ -22,7 +47,7 @@
 				'(equations)
 				'(congs sx_indCong)
 				'(ctors ws_pr)))
-		(define (op name vars f) (list (string->symbol (string-append "abs_fop" name)) (cons 'N vars) '() `(ab_fits_op ,f N)))
+		(define (op name vars f) (list (string->symbol (string-append "abs_fop" name)) (cons 'N (cons 'E vars)) '() `(ab_fits_op ,f N E)))
 		(define goals
 			(list
 				(op "Addr" '(B) '(sx_bAddr B))

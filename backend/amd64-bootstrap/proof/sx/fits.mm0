@@ -2,17 +2,19 @@ import "../export/image.mm0";
 
 theorem abs_ifT (p: wff) (A: class): $ ws_if p A sx_False = sx_True -> p /\ A = sx_True $;
 theorem abs_boolT (A B: class): $ sx_isBool A -> bool_and A B = sx_True -> A = sx_True /\ B = sx_True $;
-theorem abs_fitsLet (X P K N: class): $ sx_isBTerm (sx_bLet X P K) -> sx_isNat N ->
-  ab_fits (sx_bLet X P K) N = ws_if (bool_and (ab_name X) (ab_fits_op P N) = sx_True) (ab_fits K N) sx_False $;
-theorem abs_fitsDo (P K N: class): $ sx_isBTerm (sx_bDo P K) -> sx_isNat N ->
-  ab_fits (sx_bDo P K) N = ws_if (ab_fits_op P N = sx_True) (ab_fits K N) sx_False $;
-theorem abs_fitsBranch (C U V N: class): $ sx_isBTerm (sx_bBranch C U V) -> sx_isNat N ->
-  ab_fits (sx_bBranch C U V) N = ws_if (ab_name C = sx_True) (ws_if (ab_fits U N = sx_True) (ab_fits V N) sx_False) sx_False $;
-theorem abs_fitsJump (L A N: class): $ sx_isBTerm (sx_bJump L A) -> sx_isNat N -> ab_fits (sx_bJump L A) N = bool_and (nat_lt L N) (ab_args A) $;
-theorem abs_fitsJumpInd (V A N: class): $ sx_isBTerm (sx_bJumpInd V A) -> sx_isNat N -> ab_fits (sx_bJumpInd V A) N = bool_and (ab_name V) (ab_args A) $;
-theorem abs_fitsExit (C N: class): $ sx_isBTerm (sx_bExit C) -> sx_isNat N -> ab_fits (sx_bExit C) N = ab_name C $;
+--| `ab_fits` at each form of body at N labels, with the widths E of the names in scope
+theorem abs_fitsLet (X P K N E: class): $ sx_isBTerm (sx_bLet X P K) -> sx_isNat N -> sx_isList sxt_Bind E ->
+  ab_fits (sx_bLet X P K) N E = ws_if (bool_and (ab_name X) (ab_fits_op P N E) = sx_True) (ab_fits K N (sx_Cons (sx_bind X (ab_ty P E)) E)) sx_False $;
+theorem abs_fitsDo (P K N E: class): $ sx_isBTerm (sx_bDo P K) -> sx_isNat N -> sx_isList sxt_Bind E ->
+  ab_fits (sx_bDo P K) N E = ws_if (ab_fits_op P N E = sx_True) (ab_fits K N E) sx_False $;
+theorem abs_fitsBranch (C U V N E: class): $ sx_isBTerm (sx_bBranch C U V) -> sx_isNat N -> sx_isList sxt_Bind E ->
+  ab_fits (sx_bBranch C U V) N E = ws_if (ab_name C = sx_True) (ws_if (ab_fits U N E = sx_True) (ab_fits V N E) sx_False) sx_False $;
+theorem abs_fitsJump (L A N E: class): $ sx_isBTerm (sx_bJump L A) -> sx_isNat N -> sx_isList sxt_Bind E -> ab_fits (sx_bJump L A) N E = bool_and (nat_lt L N) (ab_args A) $;
+theorem abs_fitsJumpInd (V A N E: class): $ sx_isBTerm (sx_bJumpInd V A) -> sx_isNat N -> sx_isList sxt_Bind E -> ab_fits (sx_bJumpInd V A) N E = bool_and (ab_name V) (ab_args A) $;
+theorem abs_fitsExit (C N E: class): $ sx_isBTerm (sx_bExit C) -> sx_isNat N -> sx_isList sxt_Bind E -> ab_fits (sx_bExit C) N E = ab_name C $;
+--| A block's body starts with the widths of its parameters, at 1, 2, ..
 theorem abs_fitsAllNil (N: class): $ sx_isNat N -> ab_fits_all sx_Nil N = sx_True $;
 theorem abs_fitsAllCons (Y T R N: class): $ sx_isList sxt_BBlock (sx_Cons (sx_bBlock Y T) R) -> sx_isNat N ->
-  ab_fits_all (sx_Cons (sx_bBlock Y T) R) N = ws_if (ab_fits T N = sx_True) (ab_fits_all R N) sx_False $;
+  ab_fits_all (sx_Cons (sx_bBlock Y T) R) N = ws_if (ab_fits T N (ab_params Y (sx_B1 sx_Z)) = sx_True) (ab_fits_all R N) sx_False $;
 theorem abs_namesNil: $ ab_names sx_Nil = sx_True $;
 theorem abs_namesCons (Y R: class): $ sx_isList sxt_Nat (sx_Cons Y R) -> ab_names (sx_Cons Y R) = ws_if (ab_name Y = sx_True) (ab_names R) sx_False $;
