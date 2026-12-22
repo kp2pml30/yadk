@@ -1,0 +1,6 @@
+import "tyof.mm0";
+import "dec.mm0";
+import "../bottom.mm0";
+
+--| The types of the names bound in a list of bindings are a set
+theorem abs_tySet (E: class): $ sx_isList sxt_TBind E -> xSet (abs_tyOf E) $;
