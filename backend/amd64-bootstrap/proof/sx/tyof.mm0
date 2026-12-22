@@ -1,0 +1,4 @@
+import "obl.mm0";
+
+--| A pair is in the map of types of an env: the name `x` bound there, its type
+theorem abs_tyAt (E: class) (y v: set) {x: set}: $ pr y v e. abs_tyOf E <-> E. x ((sx_isNat x /\ ab_has E x = sx_True) /\ (y = natv x /\ v = sxd_ty (ab_tlook E x))) $;

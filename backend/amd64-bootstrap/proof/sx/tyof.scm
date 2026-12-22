@@ -1,0 +1,20 @@
+# The types of the names bound in an env: a name has 1 type, and consing a binding sets it
+(define-library (backend amd64-bootstrap proof sx tyof)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
+		(prefix (only (backend amd64-bootstrap proof sx obl) F) backend/amd64-bootstrap/proof/sx/obl:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-bootstrap/proof/sx/tyof"))
+		(import-unit F logic/nat/peano/logic/cong:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/obl:F)
+		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
+		(define (tr . l) (trl l))
+		(define (sym p) `(Lsyl Teqcom ,p))
+		(define refl '(La1i mEqId))
+		(define (eqv h) `(Lsyl (bi2i mSetEq) ,h))
+		(theorem F pub abs_tyAt ((E class) (y v set) (bound x set)) #"pr y v e. abs_tyOf E <-> E. x ((sx_isNat x /\ ab_has E x = sx_True) /\ (y = natv x /\ v = sxd_ty (ab_tlook E x)))"
+			`(ax_mp (!! relationAt a b @ exp @ !! exeqd x @ aneq2d (aneqd (Lsyl Teqeq1 ,(eqv 'anl)) (Lsyl Teqeq1 ,(eqv 'anr))))
+				(ax_mp (ax_mp xEdge bicom) bitr)))))
