@@ -13,4 +13,6 @@
 				(cons 'fn 'sxc-main)
 				(cons 'code sxc-main)
 				'(mode octets-ok)
+				# the other premise of sxc_mainElf (bootstrap/sx-compiler/top/elf)
+				'(facts (sx_isList (sxt_Nat)))
 				(cons 'options (cons '(auto) sxf-options))))))

@@ -237,8 +237,8 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 		#item
 			#strong{SX7.2} #code{RUNNER} is a library of a root (#code{elab/roots}) whose #code{cmd} is
 			#code{(sx-command (unit LIB ...) (prefix . P) (program . PROGRAM) (fn . F) (code . CLOSURE) (mode M) (options
-			. EVAL-OPTIONS))}, #code{LIB} the export unit of #code{PROGRAM}. Runners: #code{cmd/sqrt}, #code{cmd/demo},
-			#code{cmd/data}, #code{cmd/tabs}, #code{cmd/cc} (#code{r34-compile})
+			. EVAL-OPTIONS) [(facts (PRED X ...) ...)])}, #code{LIB} the export unit of #code{PROGRAM}. Runners: #code{cmd/sqrt}, #code{cmd/demo},
+			#code{cmd/data}, #code{cmd/tabs}, #code{cmd/cc} (#code{r34-compile}), #code{cmd/sxc} (#code{sxc-main})
 		#item
 			#strong{SX7.3} #code{IN} holds 1 datum per parameter of #code{F}: a numeral is a #code{Nat}, a symbol a
 			constant, #code{(H X ...)} a constructor
@@ -250,12 +250,15 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 			#strong{SX7.5} Steps
 			#list(style: "-")
 				#item: run: #code{F} on #code{IN} in ya-lisp (#code{stage.scm}), giving the claim #code{theorem sx_cmd_result: F IN.. = OUT} and a proof program
-				#item: prove: the evaluator over the export unit, cached per unit; the MMB pruned to what #code{sx_cmd_result} refers to
+				#item: prove: the evaluator over the export unit, cached per unit; the MMB pruned to what the claim's theorems refer to
 				#item: judge: mm0-c, the MMB against the claim joined with the shipped #code{.mm0} files, those of the roots next to ya-elab
 				#item: read: #code{OUT} read back from the judged #code{.mm0} (#code{extract.scm}) and written, by a rename, only when it is the run's
 		#item
-			#strong{SX7.6} A run proves 1 theorem, #code{sx_cmd_result: F A1 .. An = V}, without binders or hypotheses, its
-			value cut into nullary defs #code{sx_cmd_oK}, 1 per subterm whose height reaches 64 (#code{chunk.scm})
+			#strong{SX7.6} A run proves #code{sx_cmd_result: F A1 .. An = V}, without binders or hypotheses, its
+			value cut into nullary defs #code{sx_cmd_oK}, 1 per subterm whose height reaches 64 and 1 per distinct octet
+			(#code{chunk.scm}); and for each of the command's facts #code{sx_cmd_tK: PRED X .. A}, #code{A} the argument
+			number #code{K}, from 0, as #code{sx_cmd_result} has it. #code{cmd/sxc} has #code{sx_isList sxt_Nat A}, so that
+			#code{sxc_mainElf} applies to a run
 		#item
 			#strong{SX7.7} Trusted for a run: mm0-c; the statements of the shipped #code{.mm0} files, among them #code{F}'s
 			definition; ZF's axioms, and #code{mz}, #code{ms}, #code{Tb0}, #code{Tb1}, #code{ws_pr}, #code{sx_node},

@@ -2,13 +2,14 @@
 # ELF as a list is 80000. (sx-cmd-cut TERM) → (values TOP DEFS): each subterm, the root aside, whose
 # height reaches 64 becomes the nullary def sx_cmd_oK, K in postorder, and so does each distinct numeral of
 # 1 to 255 that is not the rest of a longer one, 1 def for all its places; DEFS ((NAME BODY) ...), each after
-# those it uses, TOP the root over them. (sx-cmd-goals ENV CALL OPTIONS WRONG) the declarations for (generate F
-# ...): the evaluator's of CALL = V (bootstrap sx eval eval), the defs of V cut, the local lemmas sx_cmd_eK:
-# sx_cmd_oK = W (W the evaluator's value at its first place, by the congruences sx_S_eq of the encoding)
-# and pub sx_cmd_result: CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
+# those it uses, TOP the root over them. (sx-cmd-facts CALL FACTS) → ((sx_cmd_tK W) ...), W the
+# fact number K of FACTS, a list, with argument K of CALL after it. (sx-cmd-goals ENV CALL FACTS OPTIONS WRONG) the
+# declarations for (generate F ...): pub sx_cmd_tK of those facts, the evaluator's of CALL = V (bootstrap sx eval
+# eval), the defs of V cut, the local lemmas sx_cmd_eK: sx_cmd_oK = W (W the evaluator's value at its first place,
+# by the congruences sx_S_eq of the encoding) and pub sx_cmd_result: CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
 (define-library (cmd driver chunk)
-	(import (owl toplevel) (only (mm0 env) env-names) (only (bootstrap sx eval eval) sx-eval-stream sx-eval sx-eval-view))
-	(export sx-cmd-cut sx-cmd-goals sx-cmd-wrong auto-options)
+	(import (owl toplevel) (only (mm0 env) env-names) (only (bootstrap sx eval eval) sx-eval-stream sx-eval sx-eval-view sx-eval-goals))
+	(export sx-cmd-cut sx-cmd-facts sx-cmd-goals sx-cmd-wrong auto-options)
 	(begin
 		(define height 64)
 
@@ -124,7 +125,12 @@
 									(cond ((and p q) (list 'mEqTr p (list 'sxe_sym q))) (p p) (q (list 'sxe_sym q)) (else 'mEqId)))))
 						st))))
 
-		(define (sx-cmd-goals env call options wrong)
-			(sx-eval-stream env 'sxcmd
-				(if (assq 'auto options) (with-options (auto-options env) (filter (λ (o) (not (eq? (car o) 'auto))) options)) options)
-				(λ (st) (goals st call wrong))))))
+		(define (sx-cmd-facts call facts)
+			(zip (λ (k w) (list (sym "sx_cmd_t" k) w)) (iota 0 1 (length facts))
+				(zip (λ (f x) (append f (list x))) facts (cdr call))))
+
+		(define (sx-cmd-goals env call facts options wrong)
+			(lets ((os (if (assq 'auto options) (with-options (auto-options env) (filter (λ (o) (not (eq? (car o) 'auto))) options)) options))
+					# helpers of a prefix of their own, so that those of the evaluation keep their names
+					(typing (sx-eval-goals env 'sxty (map (λ (g) (list (car g) (list 'fact (cadr g)))) (sx-cmd-facts call facts)) os)))
+				(append typing (sx-eval-stream env 'sxcmd os (λ (st) (goals st call wrong))))))))

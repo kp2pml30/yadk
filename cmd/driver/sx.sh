@@ -4,7 +4,7 @@
 # `sx_cmd_result: F IN = OUT` that mm0-c accepts, refused when it differs from the run's:
 #   1. run    F on the values of IN in ya-lisp (stage.scm): the claim .mm0 and the proof program
 #   2. prove  the claim by (bootstrap sx eval eval) over the export unit, results cached per unit (ya-elab check),
-#             the MMB pruned to what sx_cmd_result refers to (check --prune)
+#             the MMB pruned to what the claim's theorems refer to (check --prune)
 #   3. judge  the MMB with mm0-c against the claim joined with the shipped .mm0 files (the roots next to
 #             this ya-elab, not RUNNER's) and cut to the MMB's declarations (mm0-prune.scm)
 #   4. read   the output back from the judged .mm0 (extract.scm, which checks it against the shipped
@@ -95,12 +95,15 @@ timed() {
 }
 # the steps run where set -e does not hold (timed's caller tests them): each status is tested
 run() { "$lisp" -I "$runtime" -I "$tree" -I "$spec" "$s/stage.scm" "$in" "$s" "$tree" ${control:+"$control"} || return 1; }
+# theorems CLAIM: the names of its own, for --prune
+theorems() { grep -oE '^theorem sx_cmd_[A-Za-z0-9]+' "$1" | cut -d ' ' -f 2 | paste -sd ,; }
 prove() {
-	local opts=()
+	local opts=() names
+	names=$(theorems "$s/claim.mm0") || return 1
 	[[ -z $cache ]] || opts+=(--cache "$cache")
 	[[ -z $strip ]] || opts+=(--strip)
 	[[ -z ${YA_PROVE_PROGRESS:-} ]] || opts+=(--progress "$YA_PROVE_PROGRESS")
-	"$lisp" -I "$libraries" -I "$tree" -I "$s" -I "$runtime" -I "$spec" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
+	"$lisp" -I "$libraries" -I "$tree" -I "$s" -I "$runtime" -I "$spec" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" --prune "$names" "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
 }
 judge() {
 	join_trusted || return 1
@@ -122,7 +125,7 @@ control_judge() {
 	[[ -z $strip ]] || opts+=(--strip)
 	mkdir -p -- "$s/honest" || return 1
 	"$lisp" -I "$runtime" -I "$tree" -I "$spec" "$s/stage.scm" "$in" "$s/honest" "$tree" || return 1
-	"$lisp" -I "$libraries" -I "$tree" -I "$s/honest" -I "$runtime" -I "$spec" "$s/honest/proof.scm" check --base "$s/honest" --errors line --out "$s/honest/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/honest/prove.log" 2>&1 || { cat "$s/honest/prove.log" >&2; return 1; }
+	"$lisp" -I "$libraries" -I "$tree" -I "$s/honest" -I "$runtime" -I "$spec" "$s/honest/proof.scm" check --base "$s/honest" --errors line --out "$s/honest/proof.mmb" --prune "$(theorems "$s/honest/claim.mm0")" "${opts[@]}" >"$s/honest/prove.log" 2>&1 || { cat "$s/honest/prove.log" >&2; return 1; }
 	join_trusted || return 1
 	"$lisp" "$runtime/mm0-prune.scm" "$s/full.mm0" "$s/honest/proof.mmb.keep" "$s/control.mm0" >"$s/prune.log" || return 1
 	if mm0-c "$s/honest/proof.mmb" <"$s/control.mm0" >"$s/judge.log" 2>&1; then
