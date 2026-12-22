@@ -6,7 +6,7 @@
 		(only (core tactic) tac-orelse)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(only (logic nat peano logic cong) congr-name))
-	(export up at fst snd pth ex dis same pS num ne names-of with-names named)
+	(export up at fst snd pth ex dis same pS num ne names-of with-names put-names named)
 	(begin
 		# A context is G /\ P1 /\ ... /\ Pd: `(at d i)` proves Pi in it, `(up k)` drops the last k
 		(define (up k) (cond ((= k 0) 'Lid) ((= k 1) 'anl) (else (list 'Lsyl (up (- k 1)) 'anl))))
@@ -30,9 +30,12 @@
 		# SPECS is a list of (NAME SET): a fresh name and a proof that the term it stands for is a set. (BODY LF EQ) proves the
 		# goal: (LF T P) proves T, from a proof P in the context without the names of T with the terms for them; (EQ X T) that
 		# the name X is T, where its term is T with the terms, (EQ X #f) that X is its term and (EQ #f T) that T with the terms is T
-		(define (with-names specs body)
+		# Besides, GIVEN is a list of (NAME . EQ), EQ a proof that the variable NAME is the term it stands for
+		(define (names-by bind given specs body)
 			(let* ((d (length specs))
-					(eqs (zip (λ (s i) (cons (car s) (at d i))) specs (iota 1 1 (+ d 1))))
+					(eqs
+						(append (map (λ (g) (cons (car g) (list 'Lsyl (cdr g) (up d)))) given)
+							(zip (λ (s i) (cons (car s) (at d i))) specs (iota 1 1 (+ d 1)))))
 					(has? (λ (t) (let loop ((t t)) (if (pair? t) (any loop (cdr t)) (assq t eqs)))))
 					(rw (λ (t cls)
 						(let loop ((t t) (cls cls))
@@ -47,4 +50,7 @@
 					(lf (λ (t p) `(mpbird ,(rw t #f) (Lsyl ,p ,(up d)))))
 					(eq (λ (x t)
 						(cond ((not x) `(opsSym ,(rw t #t))) (t `(mEqTrd ,(cdr (assq x eqs)) (opsSym ,(rw t #t)))) (else (cdr (assq x eqs)))))))
-				(foldr (λ (s p) `(!! opsUse ,(car s) (La1i ,(cadr s)) ,p)) (body lf eq) specs)))))
+				(foldr bind (body lf eq) specs)))
+		(define (with-names specs body) (names-by (λ (s p) `(!! opsUse ,(car s) (La1i ,(cadr s)) ,p)) '() specs body))
+		# for a goal E. NAMES T, BODY proves T
+		(define (put-names given specs body) (names-by (λ (s p) `(!! xPut ,(car s) ,(cadr s) ,p)) given specs body))))

@@ -1,0 +1,9 @@
+import "ops.mm0";
+--| What an op of the machine with objects asks for and gives, by its form
+theorem obp_opReadSlotE (P H M G V H2 M2 E: class) (a i: set) {o k r b s d p x: set}:
+  $ yo_op P (yo_readSlot a i) H M G V H2 M2 E -> E. o E. k E. r E. b E. s E. d E. p E. x (
+    (yb_at G a yo_any (yo_ofObj o) /\ yo_has H o k r b s d) /\
+    (yb_at G i (yb_bv u40) p /\ ((paLT p r /\ pr p x e. s) /\ V = pr yo_any x))) $;
+--| A step from a let is an outcome of its op
+theorem obp_letE (P: class) (h m g x f j t: set) {v n i e: set}:
+  $ pr (yo_state h m g (yb_let x f j)) t e. yo_step P -> E. v E. n E. i E. e yo_op P f h m g v i n e $;
