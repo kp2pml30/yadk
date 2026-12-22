@@ -1,4 +1,5 @@
-# How the bottom machine steps from each form of body: the relation of the step, and that it is a function where the op is
+# How the bottom machine steps from each form of body: the relation of the step, that it is a function where the op is,
+# and that runs keep their environments maps to values of numbers
 (define-library (backend amd64-bootstrap proof sim det)
 	(import (owl toplevel)
 		(core file)
@@ -620,4 +621,196 @@
 							(case '(s a) 'abpD_codeFun) (case '(a b) 'abpD_addFun) (case '(a b) 'abpD_subFun) (case '(a b) 'abpD_eqFun)
 							(case '(a b) 'abpD_ltuFun) (case '(k a) 'abpD_zextFun) (case '(k a) 'abpD_truncFun) (case '(k a) 'abpD_shlFun)
 							(case '(k a) 'abpD_lshrFun)
-							(case '(a k b) 'abpD_storeFun))))))))
+							(case '(a k b) 'abpD_storeFun))))))
+
+		# Runs keep `abp_ybEnv`. Values from ops have numbers as contents
+		(theorem F abpD_natSet ((A class)) #"pNat A -> xSet A" '(!! eximi a anr))
+		(theorem F abpD_putD ((G wff) (bound x set) (A class) (P (wff x)) (ha #"G -> xSet A") (h #"G /\ x = A -> P"))
+			#"G -> E. x P"
+			'(Lmpd ha @ !! eximd x @ exp h))
+		(theorem F abpD_layoutB ((P L class) (bound b d w set))
+			#"yb_layout P L -> pr b d e. P -> E. w (pr b w e. L /\ word_below word_mod64 w)"
+			(with-dummies (c1 e1) '(Lsyl (!! eal d) (Lsyl (!! eal b) (Lsyl anl anl)))))
+		(define (g0 d) (if (= d 0) 'Lid (up d)))
+		(define (lay d) (fst (fst (fst (g0 d)))))
+		(define (nv d) (snd (fst (g0 d))))
+		(define (nat-at d T at) (mp `(Lsyl (abpD_natAt ,V ,T ,V) ,(snd (fst (fst (g0 d))))) at))
+		# E. t E. z (v = pr t z /\ pNat z) from v = pr T X, pNat X and the set T
+		(define (val hT veq nat)
+			`(!! abpD_putD t ,hT @ !! abpD_putD z (La1i xSetS) @
+				iand (mEqTrd (anwl (anwl ,veq)) ,(cong2 '(opsSym (Lsyl anr anl)) '(opsSym anr)))
+					(mpbird (Lsyl abpD_natC anr) (anwl (anwl ,nat)))))
+		(define val-tree
+			(lets
+				((bv (λ (w) `(La1i ,(pS Z w)))) (w64 (bv (n 64))) (code `(La1i ,(pS (n 1) V)))
+					(no (λ (d) (leaf `(sylc absurd ,(nv d) ,(snd (snd (at d d)))))))
+					(const (el-ex '(n1 x1) (el-and (leaf (val (bv V) (snd (at 3 3)) (fst (snd (fst (at 3 3)))))))))
+					(addr
+						(el-ex '(b1 s1 k1 w1)
+							(el-and
+								(leaf
+									(wits '((d1 (ax_mp xSetS abpD_prSet)))
+										(el `(sylc (!! abpD_layoutB b1 d1 w2) ,(lay 4) (sylc xElL (Lsyl xEq2 (opsSym anr)) ,(fst (fst (at 4 3)))))
+											(el-ex '(w2)
+												(leaf
+													(let ((wq (mp `(Lsyl (!! abpD_layoutL b1 w1 w2) ,(lay 5)) (snd (fst (at 5 3))) (fst (at 5 5)))))
+														(val code (snd (at 5 3))
+															`(mpbird (Lsyl abpD_natC ,wq) (Lsyl indNatCv ,(fst (snd (at 5 5)))))))))))))))
+					(int (el-ex '(n1 z1) (el-and (leaf (val (bv V) (fst (at 3 2)) (fst (snd (snd (at 3 2)))))))))
+					(cptr
+						(el-ex '(a1 s1 w1)
+							(el-or
+								(el-and (leaf (val w64 (snd (at 3 3)) (nat-at 3 (pS (n 1) V) (fst (at 3 3))))))
+								(el-and (leaf (val code (snd (snd (at 3 3))) (nat-at 3 (pS Z (n 64)) (fst (at 3 3)))))))))
+					(load
+						(el-and
+							(leaf
+								(let ((bits (fst (snd (fst (at 4 4))))))
+									(val `(Lsyl abpD_prSet (Lsyl abpD_natSet ,(fst (fst (fst bits))))) (fst (snd (at 4 4))) (fst (snd bits)))))))
+					(mem (list 'abpD_andL (el-ex '(a1 p1 k1 b1 x1) (el-and (el-or load (el-and (no 4)) (el-and (no 4)))))))
+					(lx (λ (d i) (leaf (val w64 (snd (at d 1)) (fst (at d i))))))
+					(read (el-and (el-and (el-ex '(w1 d1) (el-and (el-and (el-or (el-and (lx 8 7)) (el-and (lx 8 7)))))))))
+					(write (el-and (list 'abpD_andL (el-and (el-and (el-or (lx 7 7) (lx 7 7)))))))
+					(mmap (el-and (list 'abpD_andL (el-or (el-and (lx 5 4)) (el-and (lx 5 4))))))
+					(linux (el-ex '(n1 c1 r1) (el-and (el-or (el-ex '(f1 a1 x1 p1) (el-and (el-or read write))) mmap)))))
+				(el 'anr (el-or (list 'abpD_andL (el-or (el-or const addr) int cptr)) mem linux))))
+		(theorem F abpD_opVal ((P L class) (f g m v n e set) (bound t z set))
+			#"yb_layout P L /\ abp_ybNat g -> ~ v = mz -> yb_op P L f g m v n e -> E. t E. z (v = pr t z /\ pNat z)"
+			(with-dummies (q1 q2 q3 q4 q5 q6) `(exp @ exp ,val-tree)))
+		(theorem F abpD_envC ((A B class)) #"A = B -> (abp_ybEnv A <-> abp_ybEnv B)" (proof (by congr)))
+		(def F abp_ybStateEnv ((S class) (dummy m g k set)) wff #"A. m A. g A. k (S = yb_state m g k -> abp_ybEnv g)")
+		(theorem F abpD_stEnvC ((A B class)) #"A = B -> (abp_ybStateEnv A <-> abp_ybStateEnv B)" (proof (by congr)))
+		# The 1st part of a pair of sets, also where it is a class not known to be a set
+		(theorem F abpD_prFstS ((A class) (b c d set)) #"xSet A /\ pr A b = pr c d -> A = c"
+			`(!! opsUse a anl @ mEqTrd (opsSym anr) @ Lsyl (bi2i mSetEq) @ Lsyl anl @ Lsyl xInj @ mEqTrd (Lsyl xEq1 anr) ,(snd 'anl)))
+		(theorem F abpD_prFst ((A class) (b c d set)) #"pr A b = pr c d -> A = c"
+			# else 0 is in pr A b, so in pr c d, whose sets have c in them
+			`(casesd (exp (Lsyl abpD_prFstS (iand anr anl)))
+				(exp @ !! opsUse e (La1i emptySet) @
+					sylc absurd (Lsyl (! get y c _ _ (bi1d (noteqd elemEq))) anr) @
+					Lmpd
+						(Lsyl (bi1i xMem) @ mpbid (Lsyl bCEval (Lsyl anl anl)) @
+							mpbird (Lsyl (!! abpD_prNo y) (Lsyl anr anl)) (orld anr))
+						(eord (exp (Lsyl upLeft anr)) (exp (Lsyl upLeft anr))))))
+		(theorem F abpD_stEq ((G N class) (j m g k set) (hn #"xSet N")) #"yb_state N G j = yb_state m g k -> G = g"
+			`(Lsyl abpD_prFst ,(snd (inj 'hn '(ax_mp xSetS abpD_prSet) V (pS V V) 'Lid))))
+		(theorem F abpD_stEnvI ((G N class) (j set) (hn #"xSet N")) #"abp_ybEnv G -> abp_ybStateEnv (yb_state N G j)"
+			'(!! iald m @ !! iald g @ !! iald k @ exp @ mpbid (Lsyl abpD_envC (Lsyl (abpD_stEq hn) anr)) anl))
+		(theorem F abpD_envMz () #"abp_ybEnv mz"
+			'(ax_mp tru @ iand
+				(!! iald x @ !! iald v @ !! iald u @ exp @ Lsyl xNone (iand (La1i mEqId) anr))
+				(!! iald a @ !! iald t @ !! iald x @ exp @ Lsyl xNone (iand (La1i mEqId) anr))))
+		(theorem F abpD_stEnvMz () #"abp_ybStateEnv mz"
+			'(ax_mp tru @ !! iald m @ !! iald g @ !! iald k @ exp @ sylc absurd (La1i (xPairNe xSetS)) (opsSym anr)))
+		(theorem F abpD_setBC ((A W A2 W2 X U G class))
+			#"A = A2 /\ W = W2 -> ((A = X /\ W = U \/ ~ A = X /\ pr A W e. G) <-> (A2 = X /\ W2 = U \/ ~ A2 = X /\ pr A2 W2 e. G))"
+			(proof (by congr)))
+		(theorem F abpD_setAt ((W class) (g x u a set) (hw #"xSet W"))
+			#"pr a W e. yb_set g x u <-> (a = x /\ W = u \/ ~ a = x /\ pr a W e. g)"
+			'(ibii
+				(Lsyl (!! eex a1 @ !! eex w1 @ mpbid (Lsyl abpD_setBC anl) anr) (!! xRelE a1 w1 xSetS hw))
+				(Lsyl (!! xRelI a1 w1 xSetS hw) @ !! xPut a1 xSetS @ !! xPut w1 hw @
+					iand (iand (Lsyl anr anl) anr) (mpbird (Lsyl abpD_setBC (iand (Lsyl anr anl) anr)) (Lsyl anl anl)))))
+		(theorem F abpD_argsBC ((I W I2 W2 A G class) (bound x set))
+			#"I = I2 /\ W = W2 -> (E. x (pr I x e. A /\ pr x W e. G) <-> E. x (pr I2 x e. A /\ pr x W2 e. G))"
+			(proof (by congr)))
+		(theorem F abpD_argsAt ((W class) (g a i set) (bound x set) (hw #"xSet W"))
+			#"pr i W e. yb_args g a <-> E. x (pr i x e. a /\ pr x W e. g)"
+			'(ibii
+				(Lsyl (!! eex i1 @ !! eex w1 @ mpbid (Lsyl abpD_argsBC anl) anr) (!! xRelE i1 w1 xSetS hw))
+				(Lsyl (!! xRelI i1 w1 xSetS hw) @ !! xPut i1 xSetS @ !! xPut w1 hw @
+					iand (iand (Lsyl anr anl) anr) (mpbird (Lsyl abpD_argsBC (iand (Lsyl anr anl) anr)) (Lsyl anl anl)))))
+		(define (map-g p) `(Lsyl (abpD_mapAt ,V ,V ,V) ,p))
+		(define (nat-g p) `(Lsyl (abpD_natAt ,V ,V ,V) ,p))
+		(theorem F abpD_envSet ((g x u set) (bound t z set))
+			#"E. t E. z (u = pr t z /\ pNat z) -> abp_ybEnv g -> abp_ybEnv (yb_set g x u)"
+			(lets
+				((m (λ (p) `(Lsyl (bi1i (abpD_setAt xSetS)) ,p))) (mp2 (λ (p) `(Lsyl (bi1i (abpD_setAt ,(pS V V))) ,p)))
+					(c1 '(Lsyl anr anl)) (c2 'anr)
+					(map
+						`(!! iald a1 @ !! iald v1 @ !! iald u1 @ exp @ exp
+							,(split (m (snd (up 1)))
+								(split (m (snd (up 1)))
+									`(mEqTrd ,(snd c1) (opsSym ,(snd c2)))
+									`(sylc absurd ,(fst c2) ,(fst c1)))
+								(split (m (snd (up 1)))
+									`(sylc absurd ,(fst c1) ,(fst c2))
+									(mp (map-g (fst (snd (up 4)))) (snd c1) (snd c2))))))
+					(nat
+						`(!! iald a1 @ !! iald t1 @ !! iald z1 @ exp
+							,(split (mp2 'anr)
+								(let ((zq (snd (inj V V V V `(mEqTrd ,(snd 'anr) ,(fst (fst (up 2))))))))
+									`(mpbird (Lsyl abpD_natC ,zq) ,(snd (fst (up 2)))))
+								(mp (nat-g (snd (snd (up 2)))) (snd 'anr))))))
+				`(!! eex t @ !! eex z @ exp @ iand ,map ,nat)))
+		(theorem F abpD_envArgs ((g a set))
+			#"abp_ybEnv g /\ yb_argsOk g a -> abp_ybEnv (yb_args g a)"
+			(lets
+				((map
+					`(!! iald i1 @ !! iald v1 @ !! iald u1 @ exp @ exp
+						,(el '(Lsyl (bi1i (abpD_argsAt xSetS)) (Lsyl anr anl))
+							(el-ex '(x1)
+								(leaf
+									(el `(Lsyl (bi1i (abpD_argsAt xSetS)) ,(snd (up 1)))
+										(el-ex '(x2)
+											(leaf
+												(lets
+													((h (fst (fst (up 2))))
+														(xq (mp `(Lsyl (!! eal x2) (Lsyl (!! eal x1) (Lsyl (!! eal i1) ,(snd (snd h)))))
+															(fst (at 2 1)) (fst (at 2 2))))
+														(pu `(sylc xElL (Lsyl xEq1 (opsSym ,xq)) ,(snd (at 2 2)))))
+													(mp (map-g (fst (fst h))) (snd (at 2 1)) pu))))))))))
+					(nat
+						`(!! iald i1 @ !! iald t1 @ !! iald z1 @ exp
+							,(el `(Lsyl (bi1i (abpD_argsAt ,(pS V V))) anr)
+								(el-ex '(x1) (leaf (mp (nat-g (snd (fst (fst (up 1))))) (snd (at 1 1)))))))))
+				(with-dummies (vv)
+					`(iand ,map ,nat))))
+		(theorem F abpD_envBody ((P L class) (m g k e r set))
+			#"(yb_layout P L /\ abp_ybEnv g) /\ abpD_body P L m g k e r -> abp_ybStateEnv r"
+			(lets
+				((env (λ (d) (snd (fst (up d)))))
+					(to-st (λ (rq envp) `(mpbird (Lsyl abpD_stEnvC ,rq) (Lsyl (abpD_stEnvI ,V) ,envp))))
+					(letdo
+						(el-ex '(x1 f1 j1 v1 n1)
+							(el-and
+								(el-or
+									(el-and
+										(leaf
+											(to-st (snd (at 3 3))
+												`(sylc (!! abpD_envSet t z)
+													,(mp `(Lsyl (!! abpD_opVal t z) (iand ,(fst (fst (up 3))) ,(snd (env 3)))) (fst (at 3 3)) (at 3 1))
+													,(env 3)))))
+									(el-and (leaf (to-st (snd (at 3 3)) (env 3))))))))
+					(exit (el-ex '(c1 w1) (el-and (leaf `(mpbird (Lsyl abpD_stEnvC ,(snd (snd (at 2 2)))) (La1i abpD_stEnvMz))))))
+					(branch
+						(el-ex '(c1 i1 j1)
+							(el-and (el-or (el-and (leaf (to-st (at 4 4) (env 4)))) (el-and (leaf (to-st (at 4 4) (env 4))))))))
+					(jumps
+						(el-ex '(a1 j1)
+							(el-and (leaf (to-st (snd (at 3 2)) `(Lsyl abpD_envArgs (iand ,(env 3) ,(fst (at 3 2))))))))))
+				(with-dummies (b1)
+					(el 'anr (el-or letdo exit (el-and (el-or branch jumps)))))))
+		(theorem F abpD_startAt ((P class) (s set) (bound k set))
+			#"s ec. yb_start P <-> E. k (pr mz (pr mz k) e. P /\ s = yb_state mz mz k)"
+			'(!! mBeta x @ !! exeqd k @ aneq2d (Lsyl Teqeq1 (bi2i mSetEq))))
+		(theorem F pub abp_ybEnvStart ((P class) (s set))
+			#"s ec. yb_start P -> abp_ybStateEnv s"
+			`(Lsyl (!! eex k1 @ mpbird (Lsyl abpD_stEnvC anr) (La1i (ax_mp abpD_envMz (abpD_stEnvI ,Z))))
+				(bi1i (!! abpD_startAt k1))))
+		(theorem F pub abp_ybEnvStep ((P L class) (s e t set))
+			#"yb_layout P L -> abp_ybStateEnv s -> pr s (pr e t) e. yb_step P L -> abp_ybStateEnv t"
+			(with-dummies (x2 f2 j2 i2 v2 n2 c2 a2 b2 w2)
+				`(exp @ exp
+					,(el `(Lsyl (!! xRelE s1 t1 xSetS ,(pS V V)) anr)
+						(el-ex '(s1 t1)
+							(el-and
+								(el-ex '(m1 g1 k1 e1 r1)
+									(el-and
+										(leaf
+											(lets
+												((sq `(mEqTrd (opsSym ,(fst (at 3 1))) ,(fst (at 3 2))))
+													(eg (mp `(Lsyl (!! eal k1) (Lsyl (!! eal g1) (Lsyl (!! eal m1) ,(snd (fst (up 3)))))) sq))
+													(tq (snd (inj V V V V `(mEqTrd (opsSym ,(snd (at 3 1))) ,(snd (at 3 2)))))))
+												`(mpbird (Lsyl abpD_stEnvC ,tq)
+													(Lsyl abpD_envBody (iand (iand ,(fst (fst (up 3))) ,eg) ,(at 3 3))))))))))))))))

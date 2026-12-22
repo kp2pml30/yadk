@@ -33,3 +33,9 @@ def abp_ybFunOp (F: class) (.a .b .k .s: set): wff = $
   E. k E. a F = yb_zext k a \/ E. k E. a F = yb_trunc k a \/ E. k E. a F = yb_shl k a \/ E. k E. a F = yb_lshr k a \/
   E. a E. k E. b F = mem_raw_store a k b $;
 theorem abp_ybOpFunI (P L F G M: class): $ yb_layout P L -> abp_ybEnv G -> abp_ybFunOp F -> abp_ybOpFun P L F G M $;
+--| The environment of the state `S` is of `abp_ybEnv`; the end `mz` has none
+def abp_ybStateEnv (S: class) (.m .g .k: set): wff = $ A. m A. g A. k (S = yb_state m g k -> abp_ybEnv g) $;
+--| Runs start so, and every step keeps it
+theorem abp_ybEnvStart (P: class) (s: set): $ s ec. yb_start P -> abp_ybStateEnv s $;
+theorem abp_ybEnvStep (P L: class) (s e t: set):
+  $ yb_layout P L -> abp_ybStateEnv s -> pr s (pr e t) e. yb_step P L -> abp_ybStateEnv t $;
