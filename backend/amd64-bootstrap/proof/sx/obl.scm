@@ -15,7 +15,7 @@
 			#"relationClass p x (E. b E. o ((sx_isList sxt_BBlock b /\ ab_image b = sx_Some o) /\ (p = sxd_prog b /\ x = sxd_bytes o)))")
 		(def F pub abs_tyOf ((E class) (dummy y v x set)) class
 			#"relationClass y v (E. x ((sx_isNat x /\ ab_has E x = sx_True) /\ (y = natv x /\ v = sxd_ty (ab_tlook E x))))")
-		(def F pub abs_Lof ((B class) (dummy i w b h c set)) class
-			#"relationClass i w (E. b E. h E. c ((B = list_append b (sx_Cons h c) /\ natv (list_len b) = i) /\ w = x_addr (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len (ab_blocks b sx_noLabel))))))")
+		(def F pub abs_Lof ((B class) (dummy i w k h set)) class
+			#"relationClass i w (E. k E. h ((sx_isNat k /\ natv k = i) /\ (pr i h e. sxd_elems B /\ w = x_addr (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len (ab_blocks (list_take B k) sx_noLabel)))))))")
 		(def F pub abs_Cof ((B class) (dummy j r s a z set)) class
 			#"relationClass j r (E. s E. a E. z (ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons s z) /\ (j = sxd_term (sx_arg1 s) /\ r = pr (abs_tyOf (sx_arg3 s)) (pr (natv (sx_arg2 s)) (natv (ab_first_len (sx_arg1 s)))))))")))
