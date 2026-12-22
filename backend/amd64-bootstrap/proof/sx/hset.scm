@@ -129,7 +129,7 @@
 					(xp `(!! abs_hsAn (!! abs_hsExl k (!! abs_hsExl h (exp ,inn)))))
 					(hh `(Lmpd (Lsyl (bi1i (!! relationBit a b)) anr) (!! abs_hsExl a (!! abs_hsExl b ,xp)))))
 				`(!! ialda w ,hh)))
-		(theorem F pub abs_lofSet ((B class) (bound m x y w t a b k h v n1 n2 n3 m1 m2 m3 set)) #"sx_isList sxt_BBlock B -> xSet (abs_Lof B)"
+		(theorem F pub abs_lofSet ((B class)) #"sx_isList sxt_BBlock B -> xSet (abs_Lof B)"
 			(lets ((cov `(Lsyl (!! abs_hsCov w y a b k h n1 n2 n3) anr))
 					(fun `(La1i (!! ax_gen y (!! abs_hsFn x w v n1 n2 n3 m1 m2 m3)))))
 				`(!! opsUse m (La1i abs_hsEl) (Lmpd ,cov (Lmpd ,fun (La1i (!! abs_hsRep x y w t)))))))

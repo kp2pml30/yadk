@@ -5,4 +5,4 @@ import "../bottom.mm0";
 --| The types of the names bound in a list of bindings are a set
 theorem abs_tySet (E: class): $ sx_isList sxt_TBind E -> xSet (abs_tyOf E) $;
 --| The layout of the blocks of a program is a set
-theorem abs_lofSet (B: class) {m x y w t a b k h v n1 n2 n3 m1 m2 m3: set}: $ sx_isList sxt_BBlock B -> xSet (abs_Lof B) $;
+theorem abs_lofSet (B: class): $ sx_isList sxt_BBlock B -> xSet (abs_Lof B) $;
