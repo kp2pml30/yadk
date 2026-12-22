@@ -1,4 +1,4 @@
-import "opinv.mm0";
+import "stepinv.mm0";
 import "../../amd64-bootstrap/proof/prog.mm0";
 --| Names and types: the parameters of a block with 1 parameter of type `any`
 def obx_any1: class = $ yb_set mz u1 yo_any $;

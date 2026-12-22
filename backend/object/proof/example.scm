@@ -6,12 +6,12 @@
 		(only (logic nat peano logic cong) congr-lemmas congr-name)
 		(only (model amd64 mem sem) bkM-nat bkM-lt bkM-add bkM-mul)
 		(backend object proof tac)
-		(prefix (only (backend object proof opinv) F) backend/object/proof/opinv:)
+		(prefix (only (backend object proof stepinv) F) backend/object/proof/stepinv:)
 		(prefix (only (backend amd64-bootstrap proof prog) F) backend/amd64-bootstrap/proof/prog:))
 	(export F)
 	(begin
 		(define F (unit "backend/object/proof/example"))
-		(import-unit F backend/object/proof/opinv:F)
+		(import-unit F backend/object/proof/stepinv:F)
 		(import-unit F backend/amd64-bootstrap/proof/prog:F)
 		(define F (congr-lemmas F '((seq_of 3 #t) (seq_rep 2 #f))))
 		(define (wits specs body) (with-names specs body))
@@ -415,7 +415,7 @@
 						(snd (inj 'xSetS (vars 4) N1 (zeros 4) (snd `(Lsyl (obx_oneE xSetS ,(vars 5)) ,objects)))))))
 					(p-is (snd (inj bv 'xSetS bv Z (at 2 i-is (pS bv 'xSetS) (pth 'anr 'anr 'anl))))))
 				(named
-					`(Lmpd (Lsyl obp_opReadSlotE anr) (Lcom12
+					`(Lmpd (Lsyl anl (Lsyl obp_opReadSlotE anr)) (Lcom12
 						,(foldr (λ (x k) `(!! eex ,x ,k))
 							`(Lcom12 (exp
 								(sylc absurd (La1i (ordIrrefl ,(nat 0)))
@@ -425,15 +425,16 @@
 			(named
 				`(iand (mpbird (noteqd (Lsyl Teqeq1 Lid)) (La1i (xPairNe ,start-set)))
 					(Lsyl (bi1i alnex) @ !! iald t @ mtd (La1i (! obx_no mz)) @ exp
-						,(wits `((h ,start-set) (m ,Z) (g ,(setp g-bad)) (x ,(num 3)) (a ,N1) (i ,(num 2)) (f (xSetP ,(num 10) (xSetP ,(num 6) (xSetP ,N1 ,(num 2))))))
+						,(wits `((h ,start-set) (m ,Z) (g ,(setp g-bad)) (x ,(num 3)) (a ,N1) (i ,(num 2)) (f (xSetP ,(num 10) (xSetP ,(num 6) (xSetP ,N1 ,(num 2)))))
+								(k (xSetP ,(num 5) (xSetP ,(num 3) (xSetP (xSetP ,(num 10) (xSetP ,(num 6) (xSetP ,N1 ,(num 2)))) xSetS)))))
 							(λ (lf eq)
 								`(Lmpd
-									(Lsyl obp_letE
-										(mpbid (Lsyl ,elC (iand (Lsyl xEq1 (mEqTrd (Lsyl anl ,(up 7)) ,(eq #f '(yo_state h m g (yb_let x f j))))) ,same))
-											(Lsyl anr ,(up 7))))
+									(sylc obp_letE ,(eq 'k '(yb_let x f j))
+										(mpbid (Lsyl ,elC (iand (Lsyl xEq1 (mEqTrd (Lsyl anl ,(up 8)) ,(eq #f '(yo_state h m g k)))) ,same))
+											(Lsyl anr ,(up 8))))
 									(Lcom12 @ !! eex v @ !! eex n @ !! eex i2 @ !! eex e @ Lcom12 @ exp @ Lsyl (!! obx_badOp o k r b c d p y)
-										(iand (Lsyl (iand ,(at 7 1) (iand ,(at 7 3) (iand ,(at 7 5) ,(at 7 6)))) anl)
+										(iand (Lsyl (iand ,(at 8 1) (iand ,(at 8 3) (iand ,(at 8 5) ,(at 8 6)))) anl)
 											(mpbid
-												(Lsyl congr_yo_op (iand ,same (iand (mEqTrd (Lsyl ,(at 7 7) anl) (Lsyl ,(eq #f '(yo_readSlot a i)) anl))
-													(iand ,same (iand ,same (iand ,same (iand ,same (iand ,same (iand ,same ,same))))))))) anr))))))))))
+												(Lsyl congr_yo_op (iand ,same (iand (mEqTrd (Lsyl ,(at 8 7) anl) (Lsyl ,(eq #f '(yo_readSlot a i)) anl))
+													(iand ,same (iand ,same (iand ,same (iand ,same (iand ,same (iand ,same ,same))))))))) anrl))))))))))
 		))
