@@ -326,4 +326,99 @@
 			(exps 3 `(!! opsUseNat w ,(hyp 4 0) (Lmpd (mpbird (Lsyl abp_mvPrC anrr) ,(sh 1 (hyp 4 3)))
 				(Lmpd (mpbird (Lsyl abp_mvPrC anrr) ,(sh 1 (hyp 4 2)))
 					(Lsyl (!! eal u) (Lsyl (!! eal v) (Lsyl (!! eal w) ,(sh 1 (hyp 4 1))))))))))
+		(def F local abp_mvCells ((K M class) (dummy y set)) wff
+			#"A. y ((pNat y /\ paLT y u1000) -> bytes_slice M (abp_cell y) u8 = bytes_slice K (abp_cell y) u8)")
+		# The words pushed for the positions below J, those of the stack from I up
+		(def F local abp_mvSlots ((A N L K M J I class) (dummy k h y set)) wff
+			#"A. k A. h A. y (((pNat k /\ pNat h) /\ (paLT k J /\ pAdd (ms k) h = N)) -> ~ paLT h I -> pr (ms k) y e. A -> (pNat y /\ paLT y u1000) -> bytes_slice M (pAdd L (pMul u8 h)) u8 = bytes_slice K (abp_cell y) u8)")
+		# The cells popped so far, by I pops
+		(def F local abp_mvDst ((A N K M I class) (dummy k h y set)) wff
+			#"A. k A. h A. y (((pNat k /\ pNat h) /\ pAdd (ms k) h = N) -> paLT h I -> pr (ms k) y e. A -> (pNat y /\ paLT y u1000) -> bytes_slice M (abp_cell (ms k)) u8 = bytes_slice K (abp_cell y) u8)")
+		# The moves at Rb, rbx at the cells, the stack from L + 8N down to L, from 0x10008000 up
+		(def F local abp_mvCtx ((W Rb A N L F G R class)) wff
+			#"((pNat Rb /\ abp_kArgs W Rb A N) /\ (abp_ybMap A /\ x_reg R cpu_rbx = u10000000)) /\ ((pNat F /\ pAdd (pAdd u10000000 u8000) F = L) /\ (pNat G /\ pAdd (pAdd L (pMul u8 N)) G = pAdd u10000000 u10000))")
+		# J pushes done, U to go; the word at L + 8N that of Z in K
+		(def F local abp_mvS1 ((E W K R A N Rb L Z J U P S M class)) wff
+			#"((pNat J /\ (pNat U /\ pAdd J U = N)) /\ (P = pAdd Rb (pMul (Tb0 (Tb1 u1)) J) /\ (abp_mvRegs R S /\ x_reg S cpu_rsp = pAdd L (pMul u8 U)))) /\ (abp_mvKeep E W K M /\ ((abp_mvCells K M /\ bytes_slice M (pAdd L (pMul u8 N)) u8 = bytes_slice K Z u8) /\ abp_mvSlots A N L K M J mz))")
+		# I pops done, C to go
+		(def F local abp_mvS2 ((E W K R A N Rb L Z I C P S M class)) wff
+			#"((pNat I /\ (pNat C /\ pAdd I C = N)) /\ (P = pAdd Rb (pMul (Tb0 (Tb1 u1)) (pAdd N I)) /\ (abp_mvRegs R S /\ x_reg S cpu_rsp = pAdd L (pMul u8 I)))) /\ (abp_mvKeep E W K M /\ ((abp_mvDst A N K M I /\ bytes_slice M (pAdd L (pMul u8 N)) u8 = bytes_slice K Z u8) /\ abp_mvSlots A N L K M N I))")
+		# The push of position J + 1
+		(theorem F abp_mvPushK ((W Rb A N J U class) (bound k y set))
+			#"abp_kArgs W Rb A N -> pNat J -> pNat U -> pAdd J (ms U) = N -> E. y (pr (ms J) y e. A /\ abp_kPush W (pAdd Rb (pMul (Tb0 (Tb1 u1)) J)) y)"
+			(let* ((env0 `((J ,(sh 1 (hyp 4 1))) (U ,(sh 1 (hyp 4 2))))) (env (cons (by-def 'N '(pAdd J (ms U)) `(opsSym ,(sh 1 (hyp 4 3))) env0) env0))
+					(push (pth (sh 1 (hyp 4 0)) 'anr 'anr 'anl))
+					(kJ 'anrr))
+				(with-dummies (m i) (exps 3 `(!! opsUseNat k ,(hyp 4 1)
+					(Lmpd (Lmpd (mpbird (Lsyl word_ltCongL ,kJ) ,(lt 'J 'N env)) (Lsyl (!! eal k) ,push))
+					(!! eximd y (exp (iand (mpbid (Lsyl abp_mvPrC (Lsyl Tsuceq ,(sh 1 kJ))) anrl)
+						(mpbid (Lsyl abp_mvKPushC (Taddeq2d (Tmuleq2d ,(sh 1 kJ)))) anrr))))))))))
+		(define (mp p . as) (fold (λ (acc x) `(Lmpd ,x ,acc)) p as))
+		# ENV K conjuncts deeper
+		(define (env-sh env k)
+			(map (λ (e) (if (pair? (cddr e)) (list (car e) (sh k (cadr e)) (caddr e) (sh k (cadddr e))) (list (car e) (sh k (cadr e))))) env))
+		(theorem F abp_mvGuardC ((A B class)) #"A = B -> ((pNat A /\ paLT A u1000) <-> (pNat B /\ paLT B u1000))" (proof (by congr)))
+		# A push of the moves
+		(theorem F abp_mvPushS ((E W K R A N Rb L F G Z J U P S M P2 S2 M2 class) (bound a1 x d1 t1 r1 y0 k h y d w1 e1 e2 e3 e4 set))
+			#"abp_mvCtx W Rb A N L F G R -> abp_mvS1 E W K R A N Rb L Z J (ms U) P S M -> pNat U -> cpu_ins W P S M P2 S2 M2 -> elf_image M2 E = W -> abp_mvS1 E W K R A N Rb L Z (ms J) U P2 S2 M2"
+			(let* ((H (λ (i) (hyp 5 i))) (c (H 0)) (s (H 1)) (nU (H 2)) (ins (H 3)) (img (H 4))
+					(nRb (pth c 'anl 'anl 'anl)) (kA (pth c 'anl 'anl 'anr)) (ybm (pth c 'anl 'anr 'anl)) (rbxR (pth c 'anl 'anr 'anr))
+					(nF (pth c 'anr 'anl 'anl)) (eF (pth c 'anr 'anl 'anr)) (nG (pth c 'anr 'anr 'anl)) (eG (pth c 'anr 'anr 'anr))
+					(nJ (pth s 'anl 'anl 'anl)) (eJU (pth s 'anl 'anl 'anr 'anr)) (eP (pth s 'anl 'anr 'anl))
+					(regs (pth s 'anl 'anr 'anr 'anl)) (rsp (pth s 'anl 'anr 'anr 'anr)) (keep (pth s 'anr 'anl))
+					(cells (pth s 'anr 'anr 'anl 'anl)) (zs (pth s 'anr 'anr 'anl 'anr)) (slots (pth s 'anr 'anr 'anr))
+					(env0a `((Rb ,nRb) (J ,nJ) (U ,nU) (F ,nF) (G ,nG)))
+					(env0b (cons (by-def 'L `(pAdd ,lo F) `(opsSym ,eF) env0a) env0a))
+					(env0c (cons (by-def 'N '(pAdd J (ms U)) `(opsSym ,eJU) env0b) env0b))
+					(env0 (cons (by-def 'P '(pAdd Rb (pMul (Tb0 (Tb1 u1)) J)) eP env0c) env0c))
+					(Hx '(pAdd L (pMul u8 U))) (B0 '(pAdd L (pMul u8 N)))
+					# level 1: the pushed name y0
+					(env1 (env-sh env0 1)) (prJ (pth 'anr 'anl)) (kpush (pth 'anr 'anr))
+					(g1 (gap lo Hx env1)) (g2 (gap `(pAdd ,Hx u8) `(pAdd ,B0 G) env1))
+					(stk (app 'abp_mvStk (cadr g1) (caddr g1) (cadr g2) `(mEqTrd ,(caddr g2) ,(sh 1 eG))))
+					(natH (nat-of Hx env1))
+					(push-i (app '(!! abp_mvPushI a1 x d1 t1 r1) (sh 1 ins) `(mpbird (Lsyl abp_mvKPushC ,(sh 1 eP)) ,kpush)
+						(app '(!! abp_mvRbx w1) (sh 1 regs) (sh 1 rbxR))
+						`(iand ,natH (iand (mEqTrd ,(sh 1 rsp) ,(eqn '(pAdd L (pMul u8 (ms U))) `(pAdd ,Hx u8) env1)) ,(pth stk 'anr 'anr)))))
+					# level 2: the word x
+					(env2 (env-sh env0 2)) (P2eq (pth 'anr 'anl 'anl)) (mov (pth 'anr 'anl 'anr)) (st (pth 'anr 'anr 'anl)) (ld (pth 'anr 'anr 'anr))
+					(stk2 (sh 1 stk)) (natH2 (sh 1 natH))
+					(nats `(iand (Lsyl pSuccNat ,(sh 2 nJ)) (iand ,(sh 2 nU) ,(eqn '(pAdd (ms J) U) 'N env2))))
+					(rip `(mEqTrd ,P2eq ,(eqn '(pAdd P (pAdd (pAdd u1 u1) u4)) '(pAdd Rb (pMul (Tb0 (Tb1 u1)) (ms J))) env2)))
+					(keepN (app '(!! abp_mvKeepSt e1 e2 e3 e4) (sh 2 keep) (sh 2 img) natH2 (pth stk2 'anl 'anr) (pth stk2 'anr 'anl) st))
+					(stF `(mpbird (Lsyl abp_mvStC ,(sh 1 (caddr g1))) ,st))
+					(cellsN `(!! iald y (exp (mEqTrd ,(app '(!! abp_mvCellKeep e1) (sh 2 (cadr g1)) (sh 1 stF) 'anr)
+						(Lmpd anr (Lsyl (!! eal y) ,(sh 3 cells)))))))
+					(zsN `(mEqTrd ,(app 'abp_mvStKeep natH2 (nat-of B0 env2) `(Lsyl orl ,(nlt B0 `(pAdd ,Hx u8) env2)) st) ,(sh 2 zs)))
+					# level 6: a slot k h y, its 4 antecedents
+					(a1 (sh 3 'anr)) (a2 (sh 2 'anr)) (a3 (sh 1 'anr)) (a4 'anr)
+					(nk (pth a1 'anl 'anl)) (nh (pth a1 'anl 'anr)) (kLt (pth a1 'anr 'anl)) (heq (pth a1 'anr 'anr))
+					(env6 (append `((k ,nk) (h ,nh)) (env-sh env0 6)))
+					# below J: at level 8 with the gap d
+					(env8a (cons `(d (Lsyl indNatCv anrl)) (env-sh env6 2)))
+					(env8b (cons (by-def 'J '(pAdd (ms k) d) '(opsSym anrr) env8a) env8a))
+					(h-is (mp (app 'word_cancel (sh 2 nh) (nat-of '(pAdd d (ms U)) env8b) (nat-of '(ms k) env8b))
+						`(mEqTrd ,(sh 2 heq) ,(eqn 'N '(pAdd (ms k) (pAdd d (ms U))) env8b))))
+					(env8 (cons (by-def 'h '(pAdd d (ms U)) h-is env8b) env8b))
+					(old (mp (pth (sh 7 slots) '(!! eal k) '(!! eal h) '(!! eal y))
+						`(iand ,(pth (sh 1 a1) 'anl) (iand anr ,(pth (sh 1 a1) 'anr 'anr))) (sh 1 a2) (sh 1 a3) (sh 1 a4)))
+					(case1 `(!! opsUse d anr (mEqTrd
+						,(app 'abp_mvStKeep (sh 6 natH2) (nat-of '(pAdd L (pMul u8 h)) env8) `(Lsyl orl ,(nlt '(pAdd L (pMul u8 h)) `(pAdd ,Hx u8) env8)) (sh 6 st))
+						,(sh 1 old))))
+					# at J: level 7
+					(env7 (env-sh env6 1)) (env7k (cons (by-def 'k 'J 'anr env7) env7))
+					(h-U (mp (app 'word_cancel (sh 1 nh) (sh 7 nU) (nat-of '(ms J) env7))
+						`(mEqTrd ,(eqn '(pAdd (ms J) h) '(pAdd (ms k) h) env7k) (mEqTrd ,(sh 1 heq) ,(eqn 'N '(pAdd (ms J) U) env7)))))
+					(y0y (app '(!! abp_mvMapI y0 y w1) (nat-of '(ms J) env7) (sh 7 ybm) (sh 6 prJ)
+						`(mpbid (Lsyl abp_mvPrC (Lsyl Tsuceq anr)) ,(sh 1 a3))))
+					(g0 `(mpbird (Lsyl abp_mvGuardC ,y0y) ,(sh 1 a4)))
+					(case2 `(mEqTrd (Lsyl abp_mvSlA (Taddeq2d (Tmuleq2d ,h-U)))
+						(mEqTrd ,(app 'abp_mvStAt (sh 5 natH2) (sh 5 st))
+						(mEqTrd (opsSym ,(pth (mp (sh 5 ld) g0) 'anr 'anr))
+						(mEqTrd ,(mp `(Lsyl (!! eal y0) ,(sh 7 cells)) g0) (Lsyl abp_mvCellC ,y0y))))))
+					(slotsN `(!! iald k (!! iald h (!! iald y ,(exps 4
+						`(Lmpd ,(app 'abp_mvLtS nk (sh 6 nJ) kLt) (eord (exp ,case1) (exp ,case2)))))))))
+				(exps 4 (uses (app '(!! abp_mvPushK w1 y0) kA nJ nU eJU) '(y0) (uses push-i '(x)
+					`(iand (iand ,nats (iand ,rip ,(app '(!! abp_mvRegsT e1) (sh 2 regs) mov)))
+						(iand ,keepN (iand (iand ,cellsN ,zsN) ,slotsN))))))))
 	))
