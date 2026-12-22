@@ -1,7 +1,7 @@
 usage() {
 	echo 'usage: ya-prove PROOF.scm MODEL.mm0 [--allow FILE] [--cold] [--errors line|sexp]' >&2
 	echo '   or: ya-prove fix [--check] [--limit N] [--cold] PROOF.scm...' >&2
-	echo '   or: ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--strip] [--control out|result|differ|input] [--unit PATH]' >&2
+	echo '   or: ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--strip] [--control out|result|differ|input] [--unit PATH] [--long]' >&2
 	echo '   or: ya-prove sx-prem MODULE B K [ARG...] [--decoders] [--keep DIR] [--cold] [--control claim|row] [--unit PATH]' >&2
 	exit 2
 }
