@@ -266,4 +266,39 @@
 		(theorem F pub abs_hBlk ((B O class) (bound b s k w d k9 h9 u1 u2 u3 u4 u5 w2 h x y set))
 			(string-append H12 "A. b A. s A. k (pr b (pr s k) e. (sxd_prog B) -> E. w (pr b w e. (abs_Lof B) /\\ E. d pr k (pr s (pr w d)) e. (abs_Cof B)))")
 			`(exp (!! iald b (!! iald s (!! iald k ,(mp* '(!! abs_hgBlk b w d k9 h9 u1 u2 u3 u4 u5 w2 h x y) 'anl))))))
+		# an image has a first block, without parameters
+		(theorem F local abs_hgFT () #"~ sx_False = sx_True"
+			`(ax_mp tru (mtd (La1i ,(sx-sym-ne 'False 'True)) (exp (mEqTrd (Lsyl Teqcom (La1i sx_headNode)) (mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode)))))))
+		(theorem F local abs_hgIfP ((A class) (p wff)) #"ws_if p A sx_False = sx_True -> p"
+			`(casesd (La1i Lid) (exp (sylc absurd (La1i abs_hgFT) ,(tr (sym '(Lsyl ws_ifF anr)) 'anl)))))
+		(theorem F local abs_hgIfN ((A class) (p wff)) #"ws_if p sx_False A = sx_True -> ~p"
+			`(mtd (La1i abs_hgFT) (exp ,(tr (sym '(Lsyl ws_ifT anr)) 'anl))))
+		(theorem F local abs_hgNilOf ((K X class)) #"sx_isList K X -> sx_head X = sym_Nil -> X = sx_Nil"
+			(exps 2 `(Lmpd (Lsyl sx_isListInv ,(h 1 2)) (eord (exp anr) (exp (sylc absurd (La1i ,(sx-sym-ne 'Cons 'Nil)) ,(tr (sym '(Lsyl anl anr)) (up (h 2 2)))))))))
+		(theorem F local abs_hgEtaCg ((X Y class)) #"X = Y -> ((~ X = sx_Nil -> X = sx_Cons (sx_arg1 X) (sx_arg2 X)) <-> (~ Y = sx_Nil -> Y = sx_Cons (sx_arg1 Y) (sx_arg2 Y)))" '(:steps (by congr)))
+		(theorem F local abs_hgEtaN () #"~ sx_Nil = sx_Nil -> sx_Nil = sx_Cons (sx_arg1 sx_Nil) (sx_arg2 sx_Nil)" `(sylc absurd Lid ,refl))
+		(theorem F local abs_hgEtaC ((X L K class))
+			#"X e. K -> sx_isList K L -> (~ L = sx_Nil -> L = sx_Cons (sx_arg1 L) (sx_arg2 L)) -> ~ sx_Cons X L = sx_Nil -> sx_Cons X L = sx_Cons (sx_arg1 (sx_Cons X L)) (sx_arg2 (sx_Cons X L))"
+			(exps 4 `(sylc sx_Cons_eq ,(sym '(La1i sx_arg1Node)) ,(sym '(La1i sx_arg2Node)))))
+		(theorem F local abs_hgEta ((K X class)) #"sx_isList K X -> ~ X = sx_Nil -> X = sx_Cons (sx_arg1 X) (sx_arg2 X)"
+			(lets ((abI '(!! sx_abI w u abs_hgEtaCg)) (ihE '(!! sx_abE w u abs_hgEtaCg))
+					(hn `(ax_mp abs_hgEtaN (ax_mp sx_Nil_set ,abI)))
+					(step `(Lmpd (Lsyl ,ihE (Lsyl sx_elOf anr)) (Lmpd (Lsyl anr anl) (Lmpd (Lsyl sx_elOf (Lsyl anl anl)) (La1i abs_hgEtaC)))))
+					(hc `(exp (exp (sylc ,abI (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set))) ,step)))))
+				`(Lsyl ,ihE (!! sx_isListInd x l ,hn ,hc))))
+		(theorem F local abs_hgStart ((B class))
+			#"sx_isList sxt_BBlock B -> ab_image__1 B = sx_True -> (sx_arg1 B e. sxt_BBlock /\ sx_isList sxt_BBlock (sx_arg2 B)) /\ (B = sx_Cons (sx_arg1 B) (sx_arg2 B) /\ sx_arg1 (sx_arg1 B) = sx_Nil)"
+			(lets ((bT (h 1 2)) (i1 (h 2 2))
+					(sT (mp* 'ab_startTy bT))
+					(hS (mp* 'abs_hgIfP i1))
+					(aT `(Lmpd (Lsyl sx_isBoolInv ,sT) (eord (exp anr) (exp (sylc absurd (La1i ,(sx-sym-ne 'False 'True)) ,(tr (sym '(mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode))) (up hS)))))))
+					(n1 (mp* 'abs_hgIfN aT))
+					(xT (tr (sym `(Lsyl ws_ifF ,n1)) aT))
+					(c2 (mp* 'abs_hgIfP xT))
+					(neB `(mtd ,(up n1) (exp (mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode)))))
+					(t1 '(Lsyl anl (Lsyl anr anr))) (t2 '(Lsyl anr (Lsyl anr anr)))
+					(a1 `(Lsyl anl (Lsyl anr ,(bb-inv t1))))
+					(cNil `(exp (sylc absurd ,(up n1) (mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode)))))
+					(cCons `(exp (iand (iand ,t1 ,t2) (iand ,(mp* 'abs_hgEta (up bT) neB) ,(mp* 'abs_hgNilOf a1 (up c2)))))))
+				(exps 2 `(Lmpd (Lsyl sx_isListInv ,bT) (eord ,cNil ,cCons)))))
 	))
