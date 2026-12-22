@@ -90,4 +90,6 @@
 					(r `(Lmpd ,pos2 (Lmpd ,(h 2 5) ,inst)))
 					(look (tr `(Lsyl anr ,r) `(Lsyl abs_ntBvCg ,(sym eqW)))))
 				(exps 5 (mp* 'abs_ntTyC (h 2 5) (h 1 5) `(Lsyl anl ,r) look))))
+		(theorem F local abs_ntAsym ((A B class)) #"pNat A -> paLT B A -> ~ paLT A B"
+			(exps 2 `(mtd (Lsyl ordIrrefl ,(h 1 2)) (exp ,(mp* 'ordTrans `(Lsyl ,(h 1 2) anl) 'anr `(Lsyl ,(h 2 2) anl))))))
 	))
