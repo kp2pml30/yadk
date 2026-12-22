@@ -513,4 +513,66 @@
 						`(mEqTrd ,(keep2 '(pAdd L (pMul u8 h)) env5 4) ,s-old)))))))
 				(exps 4 (uses pop-i '(x)
 					`(iand (iand ,nats (iand ,rip ,regsN)) (iand ,keepN (iand (iand ,dstN ,zsN) ,slotsN)))))))
+		(def F local abp_mvAr ((E W K R A N Rb L Z P S M class) (dummy j u i c set)) wff
+			#"E. j E. u (pNat u /\ abp_mvS1 E W K R A N Rb L Z j (ms u) P S M) \/ E. i E. c (pNat c /\ abp_mvS2 E W K R A N Rb L Z i (ms c) P S M)")
+		(theorem F abp_mvS1C ((E W K R A N Rb L Z J J2 U U2 P S M class))
+			#"J = J2 /\ U = U2 -> (abp_mvS1 E W K R A N Rb L Z J U P S M <-> abp_mvS1 E W K R A N Rb L Z J2 U2 P S M)" (proof (by congr)))
+		(theorem F abp_mvS2C ((E W K R A N Rb L Z I I2 C C2 P S M class))
+			#"I = I2 /\ C = C2 -> (abp_mvS2 E W K R A N Rb L Z I C P S M <-> abp_mvS2 E W K R A N Rb L Z I2 C2 P S M)" (proof (by congr)))
+		(theorem F abp_mvSlotsC ((A N L K M J J2 I class)) #"J = J2 -> (abp_mvSlots A N L K M J I <-> abp_mvSlots A N L K M J2 I)" (proof (by congr)))
+		(theorem F abp_mvArI1 ((E W K R A N Rb L Z X Y P S M class) (bound j u set))
+			#"pNat X -> pNat Y -> abp_mvS1 E W K R A N Rb L Z X (ms Y) P S M -> abp_mvAr E W K R A N Rb L Z P S M"
+			(with-dummies (i2 c2) (exps 2 `(!! opsUseNat j ,(hyp 3 0) (!! opsUseNat u ,(sh 1 (hyp 3 1))
+				(Lsyl orl (Lsyl (!! iex j) (Lsyl (!! iex u) (iand (mpbird (Lsyl bNatCong anrr) ,(sh 2 (hyp 3 1)))
+					(mpbird (Lsyl abp_mvS1C (iand (Lsyl anrr anl) (Lsyl Tsuceq anrr))) ,(sh 2 (hyp 3 2))))))))))))
+		(theorem F abp_mvArI2 ((E W K R A N Rb L Z X Y P S M class) (bound i c set))
+			#"pNat X -> pNat Y -> abp_mvS2 E W K R A N Rb L Z X (ms Y) P S M -> abp_mvAr E W K R A N Rb L Z P S M"
+			(with-dummies (j2 u2) (exps 2 `(!! opsUseNat i ,(hyp 3 0) (!! opsUseNat c ,(sh 1 (hyp 3 1))
+				(Lsyl orr (Lsyl (!! iex i) (Lsyl (!! iex c) (iand (mpbird (Lsyl bNatCong anrr) ,(sh 2 (hyp 3 1)))
+					(mpbird (Lsyl abp_mvS2C (iand (Lsyl anrr anl) (Lsyl Tsuceq anrr))) ,(sh 2 (hyp 3 2))))))))))))
+		# The pushes done, the pops start
+		(theorem F abp_mvS12 ((E W K R A N Rb L Z J P S M class) (bound k h y set))
+			#"abp_mvS1 E W K R A N Rb L Z J mz P S M -> abp_mvS2 E W K R A N Rb L Z mz N P S M"
+			(let* ((nJ (pth 'Lid 'anl 'anl 'anl)) (eJ (pth 'Lid 'anl 'anl 'anr 'anr))
+					(nN `(mpbid (Lsyl bNatCong ,eJ) (sylc pAddNat ,nJ (La1i pZeroNat))))
+					(JN `(mEqTrd (opsSym (Dadd02 ,nJ)) (mEqTrd ,eJ (opsSym (Dadd02 ,nN))))))
+				`(iand (iand (iand (La1i pZeroNat) (iand ,nN (Dadd01 ,nN)))
+						(iand (mEqTrd ,(pth 'Lid 'anl 'anr 'anl) (Taddeq2d (Tmuleq2d ,JN))) ,(pth 'Lid 'anl 'anr 'anr)))
+					(iand ,(pth 'Lid 'anr 'anl) (iand (iand (!! iald k (!! iald h (!! iald y ,(exps 4
+							`(sylc absurd (Lsyl ordZeroLeast ,(pth (sh 3 'anr) 'anl 'anr)) ,(sh 2 'anr))))))
+							,(pth 'Lid 'anr 'anr 'anl 'anr))
+						(mpbid (Lsyl abp_mvSlotsC (mEqTrd (opsSym (Dadd02 ,nJ)) ,eJ)) ,(pth 'Lid 'anr 'anr 'anr)))))))
+		# After a push: still pushing, popping, or past the moves
+		(theorem F abp_mvN1 ((E W K R A N Rb L Z J U P S M class) (bound k c j2 u2 c3 set))
+			#"abp_mvS1 E W K R A N Rb L Z J U P S M -> abp_mvAr E W K R A N Rb L Z P S M \/ abp_mvS2 E W K R A N Rb L Z N mz P S M"
+			(let* ((s12 '(Lsyl (!! abp_mvS12 j2 u2 c3) (mpbid (Lsyl abp_mvS1C (iand (La1i mEqId) anr)) anl)))
+					(nN (pth s12 'anl 'anl 'anr 'anl)))
+				`(Lmpd (Lsyl word_splitNat ,(pth 'Lid 'anl 'anl 'anr 'anl)) (eord
+					(exp (Lmpd (Lsyl word_splitNat ,nN) (eord
+						(exp (orrd (mpbid (Lsyl abp_mvS2C (iand (opsSym anr) anr)) ,(sh 1 s12))))
+						(!! opsElim c (exp (orld ,(app '(!! abp_mvArI2 j2 u2) '(La1i pZeroNat) '(Lsyl indNatCv anrl)
+							`(mpbid (Lsyl abp_mvS2C (iand (La1i mEqId) anrr)) ,(sh 1 s12)))))))))
+					(!! opsElim k (exp (orld ,(app '(!! abp_mvArI1 j2 u2) (pth 'anl 'anl 'anl 'anl) '(Lsyl indNatCv anrl)
+						'(mpbid (Lsyl abp_mvS1C (iand (La1i mEqId) anrr)) anl)))))))))
+		(theorem F abp_mvN2 ((E W K R A N Rb L Z I C P S M class) (bound k j2 u2 set))
+			#"abp_mvS2 E W K R A N Rb L Z I C P S M -> abp_mvAr E W K R A N Rb L Z P S M \/ abp_mvS2 E W K R A N Rb L Z N mz P S M"
+			(let* ((nI (pth 'anl 'anl 'anl 'anl)))
+				`(Lmpd (Lsyl word_splitNat ,(pth 'Lid 'anl 'anl 'anr 'anl)) (eord
+					(exp (orrd (mpbid (Lsyl abp_mvS2C (iand (mEqTrd (opsSym (Dadd02 ,nI))
+						(mEqTrd (Taddeq2d (opsSym anr)) ,(pth 'anl 'anl 'anl 'anr 'anr))) anr)) anl)))
+					(!! opsElim k (exp (orld ,(app '(!! abp_mvArI2 j2 u2) nI '(Lsyl indNatCv anrl)
+						'(mpbid (Lsyl abp_mvS2C (iand (La1i mEqId) anrr)) anl)))))))))
+		# A state after a push or a pop is past Rb, and within 12 N of it
+		(theorem F abp_mvPos1 ((E W K R A N Rb L Z J U P S M class))
+			#"pNat Rb -> pNat J -> abp_mvS1 E W K R A N Rb L Z (ms J) U P S M -> paLT Rb P /\ (P = pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N) \/ paLT P (pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)))"
+			(let* ((s (hyp 3 2)) (env0 `((Rb ,(hyp 3 0)) (J ,(hyp 3 1)) (U ,(pth s 'anl 'anl 'anr 'anl))))
+					(env1 (cons (by-def 'N '(pAdd (ms J) U) `(opsSym ,(pth s 'anl 'anl 'anr 'anr)) env0) env0))
+					(env (cons (by-def 'P '(pAdd Rb (pMul (Tb0 (Tb1 u1)) (ms J))) (pth s 'anl 'anr 'anl) env1) env1)))
+				(exps 2 `(iand ,(lt 'Rb 'P env) ,(le 'P '(pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)) env)))))
+		(theorem F abp_mvPos2 ((E W K R A N Rb L Z I C P S M class))
+			#"pNat Rb -> pNat I -> abp_mvS2 E W K R A N Rb L Z (ms I) C P S M -> paLT Rb P /\ (P = pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N) \/ paLT P (pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)))"
+			(let* ((s (hyp 3 2)) (env0 `((Rb ,(hyp 3 0)) (I ,(hyp 3 1)) (C ,(pth s 'anl 'anl 'anr 'anl))))
+					(env1 (cons (by-def 'N '(pAdd (ms I) C) `(opsSym ,(pth s 'anl 'anl 'anr 'anr)) env0) env0))
+					(env (cons (by-def 'P '(pAdd Rb (pMul (Tb0 (Tb1 u1)) (pAdd N (ms I)))) (pth s 'anl 'anr 'anl) env1) env1)))
+				(exps 2 `(iand ,(lt 'Rb 'P env) ,(le 'P '(pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)) env)))))
 	))
