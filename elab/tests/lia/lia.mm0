@@ -1,0 +1,23 @@
+import "logic/word/lia.mm0";
+theorem la_t_lit: $ paLT u8 u10 /\ ~ u4 = u8 /\ pAdd u8 u8 = u10 $;
+theorem la_t_lt (G: wff) (H: class) (nh: $ G -> pNat H $): $ G -> paLT H (pAdd H u8) $;
+theorem la_t_rip (Q J: class):
+  $ pNat Q -> pNat J -> pAdd (pAdd Q (pMul (Tb0 (Tb1 u1)) J)) (pAdd (pAdd u1 u1) u4) = pAdd Q (pMul (Tb0 (Tb1 u1)) (ms J)) $;
+theorem la_t_win (Y: class): $ pNat Y -> paLT Y u1000 -> paLT (pAdd Y u8) (pAdd u1000 u8) /\ ~ paLT (pAdd u1000 u8) (pAdd Y u8) $;
+theorem la_t_trans (A B C: class): $ pNat A -> paLT A B -> paLT B C -> paLT A C $;
+theorem la_t_leLt (A B C: class): $ pNat A -> (A = B \/ paLT A B) -> paLT B C -> paLT A C $;
+theorem la_t_nltLe (A B: class): $ pNat A -> pNat B -> ~ paLT A B -> (B = A \/ paLT B A) $;
+theorem la_t_ne (A: class): $ pNat A -> ~ A = pAdd A u1 /\ ~ pAdd u1 A = A $;
+theorem la_t_stk (F H G: class):
+  $ pNat F -> pAdd (pAdd u10000000 u8000) F = H -> pNat G -> pAdd (pAdd H u8) G = pAdd u10000000 u10000 ->
+    (pNat H /\ (u10000000 = H \/ paLT u10000000 H)) /\
+    ((pAdd H u8 = pAdd u10000000 u10000 \/ paLT (pAdd H u8) (pAdd u10000000 u10000)) /\ paLT (pAdd H u8) word_mod64) $;
+theorem la_t_cell (Y F: class):
+  $ pNat Y -> paLT Y u1000 -> pNat F ->
+    ~ paLT (pAdd (pAdd u10000000 u8000) F) (pAdd (pAdd u10000000 (pMul u8 Y)) u8) $;
+theorem la_t_gap (L A C B: class):
+  $ pNat L -> pNat A -> pNat C -> pAdd (ms A) C = B ->
+    pAdd (pAdd (pAdd L (pMul u8 A)) u8) (pMul u8 C) = pAdd L (pMul u8 B) $;
+theorem la_t_or (i: set): $ finiteNat i -> paLT i u8 -> (i = u10 \/ ~ paLT u8 i) $;
+theorem la_t_rule (C: class): $ paLT (pThe C) (pAdd (pThe C) u1) $;
+theorem la_t_step (G: wff) (A B: class) (na: $ G -> pNat A $) (e: $ G -> pAdd A u8 = B $): $ G -> paLT A B $;
