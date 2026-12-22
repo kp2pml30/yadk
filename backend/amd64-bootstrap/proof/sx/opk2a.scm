@@ -57,7 +57,7 @@
 		(generate F
 			(λ (env mutation)
 				(map (λ (d) (if (eq? (car d) 'pub) (cons 'local (cdr d)) d))
-					(abs-sym env 'absn enc-options `((abs_dnAddr () () ,v4))))))
+					(abs-sym env 'absa enc-options `((abs_dnAddr () () ,v4))))))
 		(define nolab '(La1i sx_isLabels_noLabel))
 		(define nilT '(La1i sx_isList_Nil))
 		(define nilS '(La1i sx_Nil_set))

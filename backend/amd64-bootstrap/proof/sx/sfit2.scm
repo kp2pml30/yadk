@@ -6,16 +6,19 @@
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (backend amd64-bootstrap proof sx lits) lit)
 		(only (backend amd64-bootstrap proof sx gind) refl h exps set-of bb-inv fx sn)
+		(only (mm0 env) env-thm)
 		(only (backend amd64-bootstrap proof sx sym) abs-sym abs-unfolds abs-unfold-name)
 		(prefix (only (backend amd64-bootstrap proof sx lsite) F) backend/amd64-bootstrap/proof/sx/lsite:)
 		(prefix (only (backend amd64-bootstrap proof sx tyof) F) backend/amd64-bootstrap/proof/sx/tyof:)
-		(prefix (only (backend amd64-bootstrap proof sx fop) F) backend/amd64-bootstrap/proof/sx/fop:))
+		(prefix (only (backend amd64-bootstrap proof sx fop) F) backend/amd64-bootstrap/proof/sx/fop:)
+		(prefix (only (backend amd64-bootstrap proof sx opkc) F) backend/amd64-bootstrap/proof/sx/opkc:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/sx/sfit2"))
 		(import-unit F backend/amd64-bootstrap/proof/sx/lsite:F)
 		(import-unit F backend/amd64-bootstrap/proof/sx/tyof:F)
 		(import-unit F backend/amd64-bootstrap/proof/sx/fop:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/opkc:F)
 		(define (s . xs) (apply string-append xs))
 		(define (up p) `(Lsyl ,p anl))
 		(define (up2 p) (up (up p)))
@@ -23,7 +26,7 @@
 		(define (mset p) `(Lsyl (bi2i mSetEq) ,p))
 		(define (ne a b) `(mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne a b))))
 		# --The type of a let's value, and its type in the sites, at each form of op
-		(generate F (λ (env mutation) (abs-unfolds env '(ab_ty ab_lty))))
+		(generate F (λ (env mutation) (abs-unfolds env (filter (λ (u) (not (env-thm env (abs-unfold-name u)))) '(ab_ty ab_lty)))))
 		(define options
 			(list
 				'(intros sx_Z_set sx_B0_set sx_B1_set sx_isNat_Z sx_isNat_B0 sx_isNat_B1 sx_isNat_el ws_prSet)

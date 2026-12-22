@@ -99,7 +99,7 @@
 		(generate F
 			(λ (env mutation)
 				(map (λ (d) (if (eq? (car d) 'pub) (cons 'local (cdr d)) d))
-					(abs-sym env 'absn enc-options
+					(abs-sym env 'absd enc-options
 						`((abs_dnConst () () ,v-const) (abs_dnAdd () () ,v-add) (abs_dnAddN () () ,v-addn) (abs_dnEq () () ,v-eq))))))
 		(define (numeral-eq v) `(La1i ,(natv-lit v)))
 		(define (len-eq selp items num)
