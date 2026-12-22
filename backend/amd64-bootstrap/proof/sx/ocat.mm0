@@ -1,0 +1,5 @@
+import "oat.mm0";
+
+--| An octet of a concatenation's right part is there after the left part
+theorem abs_atCat (P N S M J: class): $ bytes_seq P N -> bytes_seq S M -> pNat J -> paLT J M ->
+  x_at (bytes_cat P N S) (pAdd N J) = x_at S J $;

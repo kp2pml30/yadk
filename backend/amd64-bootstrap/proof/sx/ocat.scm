@@ -1,0 +1,33 @@
+# The octets of a concatenation's right part, at the index after its left part
+(define-library (backend amd64-bootstrap proof sx ocat)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx lib context) tr sym mp*)
+		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
+		(prefix (only (backend amd64-bootstrap proof sx oat) F) backend/amd64-bootstrap/proof/sx/oat:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-bootstrap/proof/sx/ocat"))
+		(import-unit F logic/nat/peano/logic/cong:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/oat:F)
+		(theorem F local abs_ocLtCg ((A B C class)) #"A = B -> (paLT A C <-> paLT B C)" '(:steps (by congr)))
+		(theorem F pub abs_atCat ((P N S M J class))
+			#"bytes_seq P N -> bytes_seq S M -> pNat J -> paLT J M -> x_at (bytes_cat P N S) (pAdd N J) = x_at S J"
+			(lets ((g (λ (p) `(Lsyl ,p (Lsyl anl (Lsyl anl anl)))))
+					(sP '(Lsyl anl (Lsyl anl anl))) (sS '(Lsyl anr (Lsyl anl anl))) (pJ '(Lsyl anr anl))
+					# G1 = G /\ (finiteNat j /\ j = J)
+					(ex (mp* '(!! bytes_total j b) `(Lsyl ,sS anl)
+						'(iand (Lsyl anl anr) (mpbird (Lsyl abs_ocLtCg (Lsyl anr anr)) (Lsyl anr anl)))))
+					# G3 = ((G1 /\ bytes_at S j b) /\ (finiteNat i /\ i = pAdd N J))
+					(fj '(Lsyl anl (Lsyl anr (Lsyl anl anl)))) (ej '(Lsyl anr (Lsyl anr (Lsyl anl anl))))
+					(ei '(Lsyl anr anr)) (atS '(Lsyl anr anl))
+					(sP3 (g sP)) (sS3 (g sS))
+					(eq (tr `(Lsyl Taddeq2 ,ej) (sym ei)))
+					(atc `(mpbird ,(mp* '(!! bytes_catRightAt i j b) sP3 sS3 fj eq) ,atS))
+					(r1 (mp* 'x_atRead `(sylc bytes_catSeq ,sP3 ,sS3) atc))
+					(r2 (mp* 'x_atRead sS3 atS))
+					(pN `(Lsyl bytes_nat ,sP)))
+				`(exp (exp (exp (!! opsUseNat j ,pJ
+					(!! opsUse b ,ex
+						(!! opsUseNat i (sylc pAddNat (Lsyl ,pN (Lsyl anl anl)) (Lsyl ,pJ (Lsyl anl anl)))
+							,(tr `(Lsyl x_atCong ,(sym ei)) r1 (sym r2) `(Lsyl x_atCong ,ej))))))))))))
