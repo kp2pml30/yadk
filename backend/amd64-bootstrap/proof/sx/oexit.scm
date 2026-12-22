@@ -214,7 +214,8 @@
 					(eqI (if (cdr dr) (tr `(La1i ,sel) (cdr dr)) `(La1i ,sel)))
 					(tyI `(mpbid (Lsyl sx_indCong ,eqI) ,(ty-of hyp)))
 					# (Y . P): the octets of instruction I before B, P: G -> ab_enc I L B = Y from SB: G -> ws_isSet B
-					(lit-ty (λ (bs) (foldr (λ (b acc) `(sylc sx_isList_Cons (La1i (ax_mp ,(sxb-isnat (sx-val b)) sx_isNat_el)) ,acc)) '(La1i (! sx_isList_Nil (sxt_Nat))) bs)))
+					(b-nat (λ (b) (let ((v (sx-val b))) (if v `(La1i ,(sxb-isnat v)) (hyp `(sx_isNat ,b))))))
+					(lit-ty (λ (bs) (foldr (λ (b acc) `(sylc sx_isList_Cons (Lsyl sx_isNat_el ,(b-nat b)) ,acc)) (quote (La1i (! sx_isList_Nil (sxt_Nat)))) bs)))
 					(enc (λ (i b sb)
 						(case (car i)
 							((sx_iRaw)
@@ -225,7 +226,7 @@
 													(if (null? bs) `(Lsyl abs_appNilT ,sb)
 														(lets ((tl (foldr (λ (b acc) (list 'sx_Cons b acc)) '(sx_Nil) (cdr bs))) (tyt (lit-ty (cdr bs)))
 																(c `(Lsyl abs_appCons (iand (sylc sx_isListSized (La1i sxt_NatSized) ,(lit-ty bs))
-																	(iand (La1i (ax_mp ,(sxb-isnat (sx-val (car bs))) sx_indSet)) (iand (Lsyl sx_indSet ,tyt) ,sb))))))
+																	(iand (Lsyl sx_indSet ,(b-nat (car bs))) (iand (Lsyl sx_indSet ,tyt) ,sb))))))
 															(tr c (cons-cong 1 (app (cdr bs) (+ k 1)))))))))
 											(cons (foldr (λ (o acc) (list 'sx_Cons o acc)) b bs)
 												(tr `(La1i abs_oxEncR) steps)))
@@ -264,6 +265,11 @@
 							((and (eq? (car p) 'pAdd) (equal? (cadr p) '(x_addr J)))
 								(lets ((q (caddr p)) (pq (pnat q)))
 									(list (car (nrm env q)) `(pAdd J ,q) `(sylc pAddNat ,pJ ,pq) (sym `(Daddass (La1i ,(nat #x400000)) ,pJ ,pq)))))
+							((and (eq? (car p) 'pAdd) (pair? (cadr p)) (eq? (car (cadr p)) 'pAdd) (equal? (cadr (cadr p)) '(x_addr J)))
+								(lets ((q1 (caddr (cadr p))) (q2 (caddr p)) (q `(pAdd ,q1 ,q2)) (p1 (pnat q1)) (p2 (pnat q2))
+										(pq `(sylc pAddNat ,p1 ,p2)) (n4 `(La1i ,(nat #x400000))))
+									(list (car (nrm env q)) `(pAdd J ,q) `(sylc pAddNat ,pJ ,pq)
+										(tr (sym `(Daddass ,n4 ,pJ ,pq)) (sym `(Daddass (sylc pAddNat ,n4 ,pJ) ,p1 ,p2))))))
 							(else (error "abs-ox-thm: an address not at x_addr J:" p)))))
 					# G -> abs_ob W (pAdd J' K) U, the octet at J' K, U its value or V of it with E: G -> U = V
 					(ob-at (λ (bs k u e)
@@ -284,8 +290,8 @@
 					(prove (λ (prove w)
 						(cond
 							((eq? (car w) 'a64_at)
-								(lets ((bs (base (caddr w))) (k (cadddr w)) (b (list-ref w 4)) (r (nrm env b))
-										(o (ob-at bs k (num (car r)) (and (cdr r) `(La1i ,(cdr r))))))
+								(lets ((bs (base (caddr w))) (k (cadddr w)) (b (list-ref w 4)) (r (and (not (eq? (car b) (quote natv))) (nrm env b)))
+										(o (if r (ob-at bs k (num (car r)) (and (cdr r) `(La1i ,(cdr r)))) (ob-at bs k b #f))))
 									`(mpbid (Lsyl abs_oxAC ,(cadddr bs)) ,(mp* 'abs_a64 (caddr bs) (pnat k) (cdr o)))))
 							((and (eq? (car w) 'wa) (eq? (car (cadr w)) 'cpu_four))
 								(lets ((bs (base (caddr (cadr w)))) (i (cadddr (cadr w)))
@@ -299,8 +305,14 @@
 					(list 'theorem name (map (λ (x) (list 'reg x 'class '())) (append '(W J) vars '(L R))) '() (foldr (λ (a acc) (list 'wi a acc)) goal hyps))
 					(exps n (prove prove goal)))))
 
+		(define (lt64 v b) `(wceq (nat_lt ,v (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_Z))))))))) ,(if b (quote (sx_True)) (quote (sx_False)))))
 		(define rows
 			(list
 				(list 'abs_exitK '(C) '((sx_isNat C) (paLT (natv C) (u1000))) '(ab_end (sx_bExit C)) 'abs_selExit
-					(λ (hyp) `(Lsyl abs_obExit ,(hyp (quote (sx_isNat C))))) (quote (abp_kExit W (x_addr J) (natv C))))))
+					(λ (hyp) `(Lsyl abs_obExit ,(hyp (quote (sx_isNat C))))) (quote (abp_kExit W (x_addr J) (natv C))))
+				(list (quote abs_lshrK) (quote (X K Y)) (list (quote (sx_isNat X)) (quote (paLT (natv X) (u1000))) (quote (sx_isNat K)) (quote (sx_isNat Y)) (quote (paLT (natv Y) (u1000))) (lt64 (quote K) #t))
+					(quote (ab_op X (sx_bLshr K Y))) (quote abs_oselLshr)
+					(λ (hyp) (mp* (quote abs_obLshr) (hyp (quote (sx_isNat X))) (hyp (quote (sx_isNat K))) (hyp (quote (sx_isNat Y)))))
+					(quote (wa (wa (abp_kGet W (x_addr J) (natv Y)) (abp_kShr W (pAdd (x_addr J) (Tb1 (Tb1 (u1)))) (natv K))) (abp_kPut W (pAdd (x_addr J) (Tb1 (Tb1 (u2)))) (natv X))))
+					(list (lt64 (quote K) #t)))))
 		(generate F (λ (env mutation) (map (λ (r) (abs-ox-thm env r)) rows)))))
