@@ -1,0 +1,9 @@
+import "opkb.mm0";
+
+--| `abp_kOp` of the ops of constants and of add, from the facts that its definition has: the sets of the witnesses, the op, the octets
+--| and the values
+theorem abs_kopConst (P L W Q X F T D V N C: class): $ ws_isSet N -> ws_isSet C -> F = yb_const N C -> D = Tb1 u8 -> V = yb_bv N ->
+  abp_kMovI W Q C -> abp_kPut W (pAdd Q (Tb0 (Tb1 u2))) X -> abp_kOp P L W Q X F T D V $;
+theorem abs_kopAdd (P L W Q X F T D V Y Z N: class): $ ws_isSet Y -> ws_isSet Z -> ws_isSet N -> F = yb_add Y Z -> pr Y (yb_bv N) e. T ->
+  V = yb_bv N -> paLT mz N -> ~ paLT u40 N -> abp_kGet W Q Y -> abp_kAdd W (pAdd Q (Tb1 (Tb1 u1))) Z ->
+  abp_kTail W Q (Tb0 (Tb1 (Tb1 u1))) X N D -> abp_kOp P L W Q X F T D V $;
