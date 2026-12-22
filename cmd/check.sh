@@ -132,9 +132,7 @@ grep -q '^def Tb0 (A:class): class = \$ pAdd A (ms A) \$;$' "$s/x-pinned.joined.
 rejected x-pinned 'def Tb0 is not the expected one' extract "$s/x-pinned.joined.mm0" "$s/x-pinned.mm0" "$s/x-pinned" x-pinned
 # the SX compiler on the Core of cat: both premises of sxc_mainElf, and the ELF runs
 printf '%s\n' '(Cons 3 (Cons 5 (Cons 0 (Cons 5 (Cons 6 (Cons 5 (Cons 7 (Cons 11 (Cons 1 (Cons 14 (Cons 16 Nil)))))))))))' >"$s/cat.in"
-unit=$t/gate-cat-$$
-trap 'rm -f -- "$unit.scm" "$unit.mm0" "$unit-elf.scm" "$unit-elf.mm0"; rm -rf -- "$s"' EXIT
-"$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat.elf" --keep "$s/cat" --unit "$unit" >"$s/cat.log" 2>&1 || { cat "$s/cat.log" >&2; fail cat; }
+"$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat.elf" --keep "$s/cat" >"$s/cat.log" 2>&1 || { cat "$s/cat.log" >&2; fail cat; }
 chmod +x "$s/cat.elf"
 [[ $(echo hello | "$s/cat.elf") == hello ]] || fail "cat: not its input"
 grep -q '^theorem sx_cmd_t0: \$ sx_isList sxt_Nat (' "$s/cat/joined.mm0" || fail "cat: no typing of its input"
@@ -157,7 +155,7 @@ fact cat-fact-input 's/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/'
 fact cat-fact-number 's/sx_cmd_t0/sx_cmd_t1/'
 fact cat-fact-hyp 's/: \$/: $ sx_isNat sx_Z $ > $/'
 # what the ELF of cat does, a closed theorem; the same of another ELF, input or in the other direction is rejected
-YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxc-elf.sh" "$unit" "$s/cat-elf" >"$s/cat-elf.log" 2>&1 || { cat "$s/cat-elf.log" >&2; fail cat-elf; }
+YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxc-elf.sh" "$s/cat" "$s/cat-elf" >"$s/cat-elf.log" 2>&1 || { cat "$s/cat-elf.log" >&2; fail cat-elf; }
 grep -q '^theorem sxc_elf {k p b: set}:$' "$s/cat-elf/joined.mm0" || fail "cat-elf: no sxc_elf"
 echo "ok: cat-elf"
 elf() {
