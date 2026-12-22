@@ -2,11 +2,11 @@
 # octets of an op of the bottom are those of backend/amd64-bootstrap/select.scm. The bottom layer is estimated: an object is
 # a header word (slots + 2^32 octets), slots, octets; every block has the 2 bounds of the arena as further parameters.
 # `static` is that layer when it knows the words that a constant in the same block gives, `generic` when it does not
-# Usage: ya-elab -I . THIS
+# Usage: ya-elab -I . THIS levels|threaded
 
 (import (owl toplevel) (owl ff) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base)
 	(bootstrap sx-compiler src sx main) (model yair bottom syntax) (backend amd64-bootstrap ins) (backend amd64-bootstrap select) (backend amd64-bootstrap image)
-	(frontend sx source read) (frontend sx source eval) (frontend sx baseline io) (frontend sx baseline compile) (frontend sx baseline run))
+	(frontend sx source read) (frontend sx source eval) (frontend sx baseline io) (frontend sx baseline compile) (frontend sx baseline threaded)(frontend sx baseline run))
 
 (define n number->nat)
 (define (ins-length is)
@@ -60,8 +60,9 @@
 		(define (kind f) (if (symbol? f) f (if (eq? (car f) 'oB) (caadr f) (car f))))
 		(fold (λ (s b) (term (caddr b) s)) empty blocks))
 	(define (total s) (ff-fold (λ (t key c) (+ t (cdr c))) 0 s))
+	(define compile (cdr (assoc (cadr (command-line sys)) (list (cons "levels" sb-compile) (cons "threaded" st-compile)))))
 	(define (report name source)
-		(let ((r (sb-compile source)))
+		(let ((r (compile source)))
 			(if (eq? r 'None) (say name ": refused")
 				(let ((blocks (yo-host (cadr r))))
 					(say name ": " (length (from-list source)) " functions, " (length blocks) " blocks")
@@ -73,5 +74,6 @@
 						'(#true #false))))))
 	(report "sxc-main, today's compiler" (sx-source-of sx-top-main 'sxc-main))
 	(report "ab-image, its backend" (sx-source-of sx-ab-image 'ab-image))
-	(report "sb-compile" (sx-source-of sx-baseline 'sb-compile))
+	(report "sb-compile, levels" (sx-source-of sx-baseline 'sb-compile))
+	(report "st-compile, threaded" (sx-source-of sx-threaded 'st-compile))
 	0)

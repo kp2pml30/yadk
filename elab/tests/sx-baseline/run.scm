@@ -1,10 +1,10 @@
 # The baseline compiler (frontend/sx/baseline): its blocks run on the host (run.scm) against ya-lisp and against the meaning of
 # their source (frontend/sx/source/eval.scm), on SX programs, on small and full memories, short reads and writes and failed
 # system calls, and on random programs without types, most of which have no result
-# Usage: ya-elab -I . -I elab/tests/sx THIS [COUNT [SEED]]: COUNT random programs
+# Usage: ya-elab -I . -I elab/tests/sx THIS levels|threaded [COUNT [SEED]]: compile.scm or threaded.scm, COUNT random programs
 
 (import (owl toplevel) (owl ff) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base)
-	(frontend sx source read) (frontend sx source eval) (frontend sx baseline compile) (frontend sx baseline run) (sxc-progs)
+	(frontend sx source read) (frontend sx source eval) (frontend sx baseline compile) (frontend sx baseline threaded) (frontend sx baseline run) (sxc-progs)
 	(model yair object syntax) (frontend sx source syntax) (frontend sx lift) (bootstrap sx-compiler src sx main) (cmd sx cat))
 
 (define-sx progs (sx-t-progs)
@@ -126,14 +126,15 @@
 					(values (list 'Cons (list 'fun (spine 'pArg 'pNil qs) e) r) s))))))
 
 (define (main sys)
-	(define args (cdr (command-line sys)))
+	(define compile (cdr (assoc (cadr (command-line sys)) (list (cons "levels" sb-compile) (cons "threaded" st-compile)))))
+	(define args (cddr (command-line sys)))
 	(define (say . l) (write-stdout sys (string-append (foldr string-append "" (map (λ (x) (if (string? x) x (str x))) l)) "\n")))
 	(define count (if (pair? args) (string->number (car args) 10) 2000))
 	(define seed (if (and (pair? args) (pair? (cdr args))) (string->number (cadr args) 10) 1))
 	(define (expect what want got) (if (not (equal? want got)) (error "sx-baseline: " (list what 'wants want 'gets got))))
 	(for-each
 		(λ (c)
-			(lets ((p (sx-source-of progs (car c))) (blocks (cadr (sb-compile p))))
+			(lets ((p (sx-source-of progs (car c))) (blocks (cadr (compile p))))
 				(for-each
 					(λ (in)
 						(lets ((r ((cdr c) (sx-list in))) (want (wanted (sx-source-run p (value-of-octets in)))) (got (yo-run blocks in 5 plenty 0)))
@@ -156,7 +157,7 @@
 	# compilers as programs, against ya-lisp
 	(for-each
 		(λ (c)
-			(lets ((name (car c)) (program (cadr c)) (in (cadddr c)) (r ((caddr c) (sx-list in))) (blocks (cadr (sb-compile (sx-source-of program name)))) (got (yo-run blocks in 4096 plenty 0)))
+			(lets ((name (car c)) (program (cadr c)) (in (cadddr c)) (r ((caddr c) (sx-list in))) (blocks (cadr (compile (sx-source-of program name)))) (got (yo-run blocks in 4096 plenty 0)))
 				(expect name (list 0 (map (λ (x) (modulo (nat->number x) 256)) (from-list (cadr r)))) (first-2 got))
 				(say name ": OK, " (length (from-list blocks)) " blocks, a run of " (get (caddr got) 'steps 0) " steps and " (get (caddr got) 'octets 0) " octets")))
 		(list (list 't-self self t-self '()) (list 'sxc-main sx-top-main sxc-main (core-octets (sx-core cat 'main) 16))))
@@ -165,7 +166,7 @@
 			(begin
 				(say count " random programs: OK, refused " refused ", exits " (ff->list exits))
 				(if (and (>= count 2000) (not (and (> refused 0) (get exits 0 #false) (get exits 1 #false) (get exits 2 #false)))) (error "sx-baseline: a kind of program is missing" exits)))
-			(lets ((p s (random-program s)) (b (sb-compile p)))
+			(lets ((p s (random-program s)) (b (compile p)))
 				(if (eq? b 'None) (loop (+ i 1) s (+ refused 1) exits)
 					(lets ((in '(3 0)) (want (wanted (sx-source-run p (value-of-octets in)))) (got (yo-run (cadr b) in 5 plenty 0)))
 						(expect p want (first-2 got))
