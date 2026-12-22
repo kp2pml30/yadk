@@ -82,13 +82,4 @@
 				(Lmpd (Lsyl withinClosed anl) (Lsyl foldLeast anr))))
 		(theorem F pub foldInduction ((z set) (R P class) (n v set))
 			#"foldStable z R P -> foldVal z R n v -> iterEdge n v P"
-			'(Lcom12 @ !! eex C @ Lcom12 @ !! eex I withCarrier (!! withinExists I)))
-		(theorem F pub foldInvariant ((z set) (R I class) (n v set) (bound c w set) (h #"c ec. I -> iterEdge c w R -> w ec. I"))
-			#"z ec. I -> foldVal z R n v -> v ec. I"
-			(let* ((bi '(!! relationAt a b (exp @ Lsyl (ibid ax_8b (Lsyl ax_8b eqcom)) anr))) (at `(La1i ,bi)))
-				`(syld
-					(Lsyl foldInduction @ iand
-						(!! iald e @ exp @ mpbird ,at anl)
-						(!! iald n1 @ !! iald m1 @ !! iald c @ !! iald w @ exp @ exp @ exp @ mpbird ,at @
-							Lmpd anr @ Lsyl h @ mpbid ,at anllr))
-					(La1i (bi1i ,bi)))))))
+			'(Lcom12 @ !! eex C @ Lcom12 @ !! eex I withCarrier (!! withinExists I)))))

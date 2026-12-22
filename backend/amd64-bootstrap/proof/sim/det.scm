@@ -6,13 +6,15 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-suc bkM-lt bkM-mul)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
-		(prefix (only (logic word arith laws) F) logic/word/arith/laws:)
+		(prefix (only (logic word arith unique) F) logic/word/arith/unique:)
+		(prefix (only (logic word pow) F) logic/word/pow:)
 		(prefix (only (model yair bottom example) F) model/yair/bottom/example:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/sim/det"))
 		(import-unit F logic/nat/peano/logic/cong:F)
-		(import-unit F logic/word/arith/laws:F)
+		(import-unit F logic/word/arith/unique:F)
+		(import-unit F logic/word/pow:F)
 		(import-unit F model/yair/bottom/example:F)
 
 		# A context is G /\ P1 /\ ... /\ Pd; `(at d i)` proves Pi in it, `(up k)` drops the last k

@@ -1,0 +1,13 @@
+import "power-law.mm0";
+--| `word_pow B N` is `B` to the power of the number `N`
+def word_pow (B N: class) (.r .n: set): class = $ pThe (pAb r (E. n (n = N /\ word_power B n r))) $;
+theorem word_powIdx (B N K: class): $ N = K -> word_pow B N = word_pow B K $;
+theorem word_powNat (B N: class): $ pNat (word_pow B N) $;
+theorem word_powAt (B N: class) {k m: set}: $ pNat B -> pNat N -> m = N -> word_power B m k -> word_pow B N = k $;
+theorem word_powZero (B: class): $ pNat B -> word_pow B mz = ms mz $;
+theorem word_powSucc (B N: class): $ pNat B -> pNat N -> word_pow B (ms N) = pMul (word_pow B N) B $;
+theorem word_powAdd (B M N: class):
+  $ pNat B -> pNat M -> pNat N -> word_pow B (pAdd M N) = pMul (word_pow B M) (word_pow B N) $;
+theorem word_powMul (B M N: class):
+  $ pNat B -> pNat M -> pNat N -> word_pow B (pMul M N) = word_pow (word_pow B M) N $;
+theorem word_powBase (B C N: class): $ pNat B -> B = C -> pNat N -> word_pow B N = word_pow C N $;

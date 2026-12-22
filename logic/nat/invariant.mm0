@@ -7,6 +7,3 @@ def foldStable (z: set) (R P: class) (.e .n .m .v .w: set): wff =
     A. n A. m A. v A. w (iterEdge n v P -> zSucc n m -> iterEdge v w R -> iterEdge m w P) $;
 theorem foldInduction (z: set) (R P: class) (n v: set):
   $ foldStable z R P -> foldVal z R n v -> iterEdge n v P $;
---| A class that has `z` and is closed under the steps of `R` has every value of the fold
-theorem foldInvariant (z: set) (R I: class) (n v: set) {c w: set} (h: $ c ec. I -> iterEdge c w R -> w ec. I $):
-  $ z ec. I -> foldVal z R n v -> v ec. I $;
