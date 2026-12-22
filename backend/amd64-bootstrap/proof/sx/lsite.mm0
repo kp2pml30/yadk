@@ -3,3 +3,5 @@ import "../../../../bootstrap/sx-compiler/decode/nat/lsum.mm0";
 
 --| The first `n` of a list that has `n` in front and a list behind are those `n`
 theorem abs_takeApp (K A R: class): $ sxx_allSized K -> sx_isList K A -> sx_isList K R -> list_take (list_append A R) (list_len A) = A $;
+--| A block of a decoded program is the decoding of a block of the list at that place
+theorem abs_progEl (B: class) (i w: set) {h: set}: $ sx_isList sxt_BBlock B -> pr i w e. sxd_prog B -> E. h (pr i h e. sxd_elems B /\ w = sxd_block h) $;
