@@ -40,7 +40,7 @@
 		(theorem F p4cP4_newP ((M R N S M2 Xc Yc class))
 			#"Xc = Yc -> (p4_new M Xc R N S M2 <-> p4_new M Yc R N S M2)"
 			(mm1-proof
-				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10)
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21)
 					(bkLc-cong new-tab 'p4_new 1))))
 		(theorem F p4cP4_insP ((M R N S M2 Xc Yc class))
 			#"Xc = Yc -> (p4_ins M Xc R N S M2 <-> p4_ins M Yc R N S M2)" '(oreqd bkP4_insP p4cP4_newP))

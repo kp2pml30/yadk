@@ -26,28 +26,31 @@
 			(dj 'fShr32 'fShl32 'fTrunc8) (fh 'fZext8)))
 		(define cond-of '((fConst1 1 0 1) (fConst64 2 0 1) (fEq64 3 0 4) (fAdd64 3 1 4) (fSub64 3 2 4) (fLtU64 3 3 4) (fAddr 4 0 1) (fTable 5 0 1)
 			(fGet 6 0 1) (fMem 7 0 1) (fShr32 8 0 3) (fShl32 8 1 3) (fTrunc8 8 2 3) (fZext8 9 0 1)))
-		(define opinv-order '(fEq64 fAdd64 fSub64 fZext8 fLoad8 fLtU64 fTrunc8 fShr32 fShl32 (fConst1) (fConst64) (fGet) (fAddr) (fMem) (fTable)))
+		(define opinv-order '(fEq64 fAdd64 fSub64 fZext8 fLoad8 fLtU64 fTrunc8 fShr32 fShl32 fLoad64 (fConst1) (fConst64) (fGet) (fAddr) (fMem) (fTable)))
 		(define (dj-intro i n p) (cond ((= n 1) p) ((= i (- n 1)) `(orrd ,p)) (else `(orld ,(dj-intro i (- n 1) p)))))
 		(define (op-typing h)
 			(lets ((tA (car (found (h 1) (h 2) (h 3) (h 4) (h 8)))))
 				(mp* '(!! sxs_tmOEC a b c x v g) tA)))
-		# the fallback of the op arms: no other condition holds, so the op is Load8
-		(theorem F sxs_ld8H ((L J M T class) (bound a b c x v g set))
-			(s en-hyps "sx_head " nd " = sym_Some -> sx_head " Y " = sym_op -> " (fold (λ (acc c) (s acc "~ " c " -> ")) "" conds) (fh 'fLoad8))
+		# the fallback of the op arms: no other condition holds, so the op is a load
+		(theorem F sxs_ldH ((L J M T class) (bound a b c x v g set))
+			(s en-hyps "sx_head " nd " = sym_Some -> sx_head " Y " = sym_op -> " (fold (λ (acc c) (s acc "~ " c " -> ")) "" conds) (dj 'fLoad8 'fLoad64))
 			(lets ((h (λ (k) (hyp 18 k)))
 					(opT `(Lsyl anl (Lsyl anl (Lmpd ,(h 9) (Lsyl anl ,(op-typing h))))))
 					(arm (λ (d)
 						(lets ((q (if (pair? d) (car d) d)) (hq (if (pair? d) '(Lsyl anl anr) (hdIs 'anr))))
-							(if (eq? q 'fLoad8) hq
-								(lets ((c (cdr (assq q cond-of))))
-									`(sylc absurd ,(up (h (+ 9 (car c))) 1) ,(dj-intro (cadr c) (caddr c) hq)))))))
+							(case q
+								((fLoad8) `(orld ,hq))
+								((fLoad64) `(orrd ,hq))
+								(else (lets ((c (cdr (assq q cond-of))))
+									`(sylc absurd ,(up (h (+ 9 (car c))) 1) ,(dj-intro (cadr c) (caddr c) hq))))))))
 					(ps (map (λ (d) `(exp ,(arm d))) opinv-order)))
 				(curry 18 `(Lmpd (Lsyl sx_isc_OpInv ,opT) ,(fold (λ (acc p) `(eord ,acc ,p)) (car ps) (cdr ps))))))
-		(theorem F sxs_st8H ((L J M T class) (bound a b c x v g set))
-			(s en-hyps "sx_head " nd " = sym_Some -> sx_head " Y " = sym_eff -> ~ " (fh 'eSet) " -> " (fh 'eStore8))
-			(lets ((h (λ (k) (hyp 10 k)))
+		(theorem F sxs_st64H ((L J M T class) (bound a b c x v g set))
+			(s en-hyps "sx_head " nd " = sym_Some -> sx_head " Y " = sym_eff -> ~ " (fh 'eSet) " -> ~ " (fh 'eStore8) " -> " (fh 'eStore64))
+			(lets ((h (λ (k) (hyp 11 k)))
 					(efT `(Lsyl anl (Lsyl anl (Lmpd ,(h 9) (Lsyl anr ,(op-typing h)))))))
-				(curry 10 `(Lmpd (Lsyl sx_isc_EffInv ,efT) (eord (exp ,(hdIs 'anr)) (exp (sylc absurd ,(up (h 10) 1) (Lsyl anl anr))))))))
+				(curry 11 `(Lmpd (Lsyl sx_isc_EffInv ,efT) (eord (eord
+					(exp (sylc absurd ,(up (h 11) 1) ,(hdIs 'anr))) (exp ,(hdIs 'anr))) (exp (sylc absurd ,(up (h 10) 1) (Lsyl anl anr))))))))
 		# all arms
 		(define arm-bs '(a b c x v g k w i n m y q t o f))
 		(define (arm name . extra) (cons '!! (cons name (append arm-bs extra))))
@@ -56,8 +59,8 @@
 			(s "sx_isc_Data sxt_c_CodeVal D -> " mid-concl)
 			(let ((cl (λ (p) `(La1i ,p))))
 				(mp* 'sxs_midFrom (cl (arm 'sxs_mC1 'l)) (cl (arm 'sxs_mC64 'l)) (cl (arm 'sxs_mW2)) (cl (arm 'sxs_mAd 's 'j)) (arm 'sxs_mTb 'h 'e 'r)
-					(cl (arm 'sxs_mGet)) (arm 'sxs_mMem 'h 'r 'r2) (cl (arm 'sxs_mW1)) (cl (arm 'sxs_mZext8)) (arm 'sxs_mLoad8 'r)
-					(cl (arm 'sxs_mS 'e 'z)) (arm 'sxs_mStore8 'z 'r) (cl '(!! sxs_ld8H a b c x v g)) (cl '(!! sxs_st8H a b c x v g)))))
+					(cl (arm 'sxs_mGet)) (arm 'sxs_mMem 'h 'r 'r2) (cl (arm 'sxs_mW1)) (cl (arm 'sxs_mZext8)) (arm 'sxs_mLoad 'r)
+					(cl (arm 'sxs_mS 'e 'z)) (arm 'sxs_mStore8 'z 'r) (arm 'sxs_mStore64 'z 'r) (cl '(!! sxs_ldH a b c x v g)) (cl '(!! sxs_st64H a b c x v g)))))
 		# a node index below the spine, from one below the group count
 		(theorem F sxs_qSp ((L N Q class) (bound x2 l2 w2 g set))
 			(s irlT " L -> sx_isNat N -> sx_head (c_bk_body L N) = sym_Some -> sx_isNat Q -> paLT (natv Q) (natv (c_bk_n L N)) -> "

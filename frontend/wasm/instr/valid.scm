@@ -334,8 +334,9 @@
 					(oreqd
 						(oreqd
 							(oreqd
-								(oreqd (oreqd biidd @ !! exeqd v @ !! exeqd s @ aneq2d @ !! exeqd b fev_elP) biidd)
-								biidd) biidd) biidd) biidd)))
+								(oreqd
+									(oreqd (oreqd biidd @ !! exeqd v @ !! exeqd s @ aneq2d @ !! exeqd b fev_elP) biidd)
+									biidd) biidd) biidd) biidd) biidd)))
 		(theorem F fev_tstepP ((P Q class) (s d set)) #"P = Q -> (ir_tstep P s d <-> ir_tstep Q s d)"
 			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 				'(!! exeqd p @ !! exeqd b @ !! exeqd g @ !! exeqd q @ aneq2d @ oreqd

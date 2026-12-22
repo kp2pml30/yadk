@@ -33,8 +33,18 @@
 			(proof (by cong)))
 		(theorem F p4f_insS ((M P R N W X Y class)) #"X = Y -> (p4_ins M P R N X W <-> p4_ins M P R N Y W)"
 			(proof (by cong)))
-		(theorem F p4f_newW ((M P R N S X Y class)) #"X = Y -> (p4_new M P R N S X <-> p4_new M P R N S Y)"
+		(theorem F p4f_store8W ((M P R N S X Y class)) #"X = Y -> (p4_fxStore8 M P R N S X <-> p4_fxStore8 M P R N S Y)"
 			(proof (by cong)))
+		(theorem F p4t_cWr3 ((M A X Xc Yc class)) #"Xc = Yc -> (a64_wr M A X Xc <-> a64_wr M A X Yc)"
+			'(aneqd
+				(aneqd (aneqd (Lsyl bkK_k_x_seq_0 Lid) (Lsyl Teqeq1 (Lsyl bkK_k_x_len_0 Lid)))
+					(bkM_rdD Lid (La1i mEqId) (La1i mEqId)))
+				(!! aleqd i @ imeq2d @ imeq2d @ Lsyl Teqeq1 @ Lsyl bkK_k_x_at_0 Lid)))
+		(theorem F p4f_newW ((M P R N S X Y class)) #"X = Y -> (p4_new M P R N S X <-> p4_new M P R N S Y)"
+			(let ((same '(aneq2d (aneq1d (aneq2d Teqeq1)))))
+				(with-dummies (aux1)
+					`(oreqd ,same (oreqd (aneq2d p4f_store8W)
+						(oreqd ,same (oreqd ,same (oreqd ,same (aneq2d (aneq2d p4t_cWr3))))))))))
 		(theorem F p4f_insW ((M P R N S X Y class)) #"X = Y -> (p4_ins M P R N S X <-> p4_ins M P R N S Y)"
 			'(oreqd a64f_insW p4f_newW))
 		(theorem F p4f_edge ((bound p r m t q s m2 set) (u w set))

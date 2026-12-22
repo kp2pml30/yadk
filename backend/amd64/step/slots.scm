@@ -397,48 +397,52 @@
 		(define (outer n p) (if (= n 0) p `(Lsyl ,(outer (- n 1) p) anr)))
 		(define (puts xs p) (if (null? xs) p `(!! put ,(car xs) (exp ,(puts (cdr xs) p)))))
 		(define (node-at n h) `(mEqTrd ,(outer n h) (bkS_n3Eq ,(sv n 1) ,(sv n 2) ,(sv n 3))))
-		(def F local p4cI_lc ((L D J M T Q E X Y class) (r set)) wff
-			#"p4c_gcode (p4c_xa L (bk_en L J M T) X) (p4c_xa L (bk_en L J M T) Y) (p4_hlen D r) Q E \/ (Q = u10 /\ E = p4_eLoad8) \/ (Q = Tb1 u8 /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T)))")
-		(def F local p4cI_sc ((L D J M T Q E X Y Z class) (r set)) wff
-			#"p4c_gcode (p4c_xa L (bk_en L J M T) X) (p4c_xa L (bk_en L J M T) Y) (p4_hlen D r) Q E \/ (Q = u10 /\ E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) Z)) \/ (Q = Tb1 u8 /\ E = p4_eStore8)")
-		(theorem F p4cI_lcX ((L D J M T Q E Y Xc Yc class) (r set)) #"Xc = Yc -> (p4cI_lc L D J M T Q E Xc Y r <-> p4cI_lc L D J M T Q E Yc Y r)"
+		(def F local p4cI_lc ((L D J M T Q E F X Y class) (r set)) wff
+			#"p4c_gcode (p4c_xa L (bk_en L J M T) X) (p4c_xa L (bk_en L J M T) Y) (p4c_lim F (p4_hlen D r)) Q E \/ (Q = u10 /\ E = p4c_ldOp F) \/ (Q = Tb1 u8 /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T)))")
+		(def F local p4cI_sc ((L D J M T Q E F X Y Z class) (r set)) wff
+			#"p4c_gcode (p4c_xa L (bk_en L J M T) X) (p4c_xa L (bk_en L J M T) Y) (p4c_lim F (p4_hlen D r)) Q E \/ (Q = u10 /\ E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) Z)) \/ (Q = Tb1 u8 /\ E = p4c_stOp F)")
+		(theorem F p4cI_lcF ((L D J M T Q E X Y Xc Yc class) (r set)) #"Xc = Yc -> (p4cI_lc L D J M T Q E Xc X Y r <-> p4cI_lc L D J M T Q E Yc X Y r)"
 			(mm1-proof (bkLc-cong bkLc-tab 'p4cI_lc 7)))
-		(theorem F p4cI_lcY ((L D J M T Q E X Xc Yc class) (r set)) #"Xc = Yc -> (p4cI_lc L D J M T Q E X Xc r <-> p4cI_lc L D J M T Q E X Yc r)"
+		(theorem F p4cI_lcX ((L D J M T Q E F Y Xc Yc class) (r set)) #"Xc = Yc -> (p4cI_lc L D J M T Q E F Xc Y r <-> p4cI_lc L D J M T Q E F Yc Y r)"
 			(mm1-proof (bkLc-cong bkLc-tab 'p4cI_lc 8)))
-		(theorem F p4cI_lcR ((L D J M T Q E X Y class) (r s set)) #"r =s s -> (p4cI_lc L D J M T Q E X Y r <-> p4cI_lc L D J M T Q E X Y s)"
-			'(oreq1d (oreq1d (Lsyl p4cI_gcZ (Lsyl p4cL_hlenCong (bi2i mSetEq))))))
-		(theorem F p4cI_scX ((L D J M T Q E Y Z Xc Yc class) (r set)) #"Xc = Yc -> (p4cI_sc L D J M T Q E Xc Y Z r <-> p4cI_sc L D J M T Q E Yc Y Z r)"
+		(theorem F p4cI_lcY ((L D J M T Q E F X Xc Yc class) (r set)) #"Xc = Yc -> (p4cI_lc L D J M T Q E F X Xc r <-> p4cI_lc L D J M T Q E F X Yc r)"
+			(mm1-proof (bkLc-cong bkLc-tab 'p4cI_lc 9)))
+		(theorem F p4cI_lcR ((L D J M T Q E F X Y class) (r s set)) #"r =s s -> (p4cI_lc L D J M T Q E F X Y r <-> p4cI_lc L D J M T Q E F X Y s)"
+			'(oreq1d (oreq1d (Lsyl p4cI_gcZ (Lsyl p4cL_limZ (Lsyl p4cL_hlenCong (bi2i mSetEq)))))))
+		(theorem F p4cI_scF ((L D J M T Q E X Y Z Xc Yc class) (r set)) #"Xc = Yc -> (p4cI_sc L D J M T Q E Xc X Y Z r <-> p4cI_sc L D J M T Q E Yc X Y Z r)"
 			(mm1-proof (bkLc-cong bkLc-tab 'p4cI_sc 7)))
-		(theorem F p4cI_scY ((L D J M T Q E X Z Xc Yc class) (r set)) #"Xc = Yc -> (p4cI_sc L D J M T Q E X Xc Z r <-> p4cI_sc L D J M T Q E X Yc Z r)"
+		(theorem F p4cI_scX ((L D J M T Q E F Y Z Xc Yc class) (r set)) #"Xc = Yc -> (p4cI_sc L D J M T Q E F Xc Y Z r <-> p4cI_sc L D J M T Q E F Yc Y Z r)"
 			(mm1-proof (bkLc-cong bkLc-tab 'p4cI_sc 8)))
-		(theorem F p4cI_scZ ((L D J M T Q E X Y Xc Yc class) (r set)) #"Xc = Yc -> (p4cI_sc L D J M T Q E X Y Xc r <-> p4cI_sc L D J M T Q E X Y Yc r)"
+		(theorem F p4cI_scY ((L D J M T Q E F X Z Xc Yc class) (r set)) #"Xc = Yc -> (p4cI_sc L D J M T Q E F X Xc Z r <-> p4cI_sc L D J M T Q E F X Yc Z r)"
 			(mm1-proof (bkLc-cong bkLc-tab 'p4cI_sc 9)))
-		(theorem F p4cI_scR ((L D J M T Q E X Y Z class) (r s set)) #"r =s s -> (p4cI_sc L D J M T Q E X Y Z r <-> p4cI_sc L D J M T Q E X Y Z s)"
-			'(oreq1d (oreq1d (Lsyl p4cI_gcZ (Lsyl p4cL_hlenCong (bi2i mSetEq))))))
-		(theorem F p4cI_insLoad8 ((L D J M T Q E class) (f a k x y r set))
-			#"bk_node L J M T = ir_op f a k -> f = ir_fLoad8 -> a = ir_l2 x y -> p4c_direct L D J M T x r -> p4cI_lc L D J M T Q E x y r -> p4c_ins1 L D J M T Q E"
+		(theorem F p4cI_scZ ((L D J M T Q E F X Y Xc Yc class) (r set)) #"Xc = Yc -> (p4cI_sc L D J M T Q E F X Y Xc r <-> p4cI_sc L D J M T Q E F X Y Yc r)"
+			(mm1-proof (bkLc-cong bkLc-tab 'p4cI_sc 10)))
+		(theorem F p4cI_scR ((L D J M T Q E F X Y Z class) (r s set)) #"r =s s -> (p4cI_sc L D J M T Q E F X Y Z r <-> p4cI_sc L D J M T Q E F X Y Z s)"
+			'(oreq1d (oreq1d (Lsyl p4cI_gcZ (Lsyl p4cL_limZ (Lsyl p4cL_hlenCong (bi2i mSetEq)))))))
+		(theorem F p4cI_insLoad ((L D J M T Q E class) (f a k x y r set))
+			#"bk_node L J M T = ir_op f a k -> p4c_load f -> a = ir_l2 x y -> p4c_direct L D J M T x r -> p4cI_lc L D J M T Q E f x y r -> p4c_ins1 L D J M T Q E"
 			(with-dummies (aux1 aux2)
 				(bkE 5
 					`(Lsyl orl
 						,(puts '(f2 a2 k2)
 							`(iand ,(node-at 3 (bkA 5 1))
-								(orrd (iand (mEqTrd ,(svr 3 1) ,(outer 3 (bkA 5 2)))
+								(orrd (iand (mpbird (Lsyl p4cL_loadCong ,(svr 3 1)) ,(outer 3 (bkA 5 2)))
 										,(puts '(x2 y2 r2)
 											`(iand (mEqTrd ,(svr 6 2) (mEqTrd ,(outer 6 (bkA 5 3)) (sylc ir_pairEq ,(sv 6 4) (sylc ir_pairEq ,(sv 6 5) (La1i mEqId)))))
 												(iand (mpbird (bitrd (Lsyl p4cI_dirX ,(svr 6 4)) (Lsyl p4cI_dirR ,(svs 6 6))) ,(outer 6 (bkA 5 4)))
-													(mpbird (bitrd (Lsyl p4cI_lcX ,(svr 6 4)) (bitrd (Lsyl p4cI_lcY ,(svr 6 5)) (Lsyl p4cI_lcR ,(svs 6 6)))) ,(outer 6 (bkA 5 5))))))))))))))
-		(theorem F p4cI_insStore8 ((L D J M T Q E class) (f a k x y z r set))
-			#"bk_node L J M T = ir_eff f a k -> f = ir_eStore8 -> a = ir_l3 x y z -> p4c_direct L D J M T x r -> p4cI_sc L D J M T Q E x y z r -> p4c_ins1 L D J M T Q E"
+													(mpbird (bitrd (Lsyl p4cI_lcF ,(svr 6 1)) (bitrd (Lsyl p4cI_lcX ,(svr 6 4)) (bitrd (Lsyl p4cI_lcY ,(svr 6 5)) (Lsyl p4cI_lcR ,(svs 6 6))))) ,(outer 6 (bkA 5 5))))))))))))))
+		(theorem F p4cI_insStore ((L D J M T Q E class) (f a k x y z r set))
+			#"bk_node L J M T = ir_eff f a k -> p4c_store f -> a = ir_l3 x y z -> p4c_direct L D J M T x r -> p4cI_sc L D J M T Q E f x y z r -> p4c_ins1 L D J M T Q E"
 			(with-dummies (aux1)
 				(bkE 5
 					`(Lsyl orr
 						,(puts '(f2 a2 k2)
 							`(iand ,(node-at 3 (bkA 5 1))
-								(iand (mEqTrd ,(svr 3 1) ,(outer 3 (bkA 5 2)))
+								(iand (mpbird (Lsyl p4cL_storeCong ,(svr 3 1)) ,(outer 3 (bkA 5 2)))
 									,(puts '(x2 y2 z2 r2)
 										`(iand (mEqTrd ,(svr 7 2) (mEqTrd ,(outer 7 (bkA 5 3)) (sylc ir_pairEq ,(sv 7 4) (sylc ir_pairEq ,(sv 7 5) (sylc ir_pairEq ,(sv 7 6) (La1i mEqId))))))
 											(iand (mpbird (bitrd (Lsyl p4cI_dirX ,(svr 7 4)) (Lsyl p4cI_dirR ,(svs 7 7))) ,(outer 7 (bkA 5 4)))
-												(mpbird (bitrd (Lsyl p4cI_scX ,(svr 7 4)) (bitrd (Lsyl p4cI_scY ,(svr 7 5)) (bitrd (Lsyl p4cI_scZ ,(svr 7 6)) (Lsyl p4cI_scR ,(svs 7 7))))) ,(outer 7 (bkA 5 5)))))))))))))
+												(mpbird (bitrd (Lsyl p4cI_scF ,(svr 7 1)) (bitrd (Lsyl p4cI_scX ,(svr 7 4)) (bitrd (Lsyl p4cI_scY ,(svr 7 5)) (bitrd (Lsyl p4cI_scZ ,(svr 7 6)) (Lsyl p4cI_scR ,(svs 7 7)))))) ,(outer 7 (bkA 5 5)))))))))))))
 		(theorem F p4cI_insUn ((L D J M T Q E class) (f a k x set))
 			#"bk_node L J M T = ir_op f a k -> p4c_unary f -> a = ir_l1 x -> p4c_ucode f (p4c_xa L (bk_en L J M T) x) (p4c_ca L (bk_en L J M T)) Q E -> p4c_ins1 L D J M T Q E"
 			(with-dummies (aux1 aux2 aux3 aux4)
@@ -473,6 +477,12 @@
 				(exp @ mpbird (Lsyl wrW_seqCongM (Lsyl wr_iteF anr)) (La1i hB))))
 		(theorem F p4cI_sUop ((F class)) #"bytes_seq (p4c_uop F) bk_ten"
 			(list 'p4cI_seqIte (list 'ax_mp (iB 32) 'bkI_sShr) '(p4cI_seqIte p4cI_sShl32 p4cI_sZx8)))
+		(theorem F p4cI_sLoad64 () #"bytes_seq p4_eLoad64 bk_ten"
+			(list 'ax_mp (iB 10) (list 'ax_mp (iB 4) (list 'ax_mp (iB 139) (list 'ax_mp (iB 72) 'bkI_e4Seq)))))
+		(theorem F p4cI_sStore64 () #"bytes_seq p4_eStore64 bk_ten"
+			(list 'ax_mp (iB 10) (list 'ax_mp (iB 4) (list 'ax_mp (iB 137) (list 'ax_mp (iB 72) 'bkI_e4Seq)))))
+		(theorem F p4cI_sLdOp ((F class)) #"bytes_seq (p4c_ldOp F) bk_ten" '(p4cI_seqIte p4cI_sLoad64 p4cI_sLoad8))
+		(theorem F p4cI_sStOp ((F class)) #"bytes_seq (p4c_stOp F) bk_ten" '(p4cI_seqIte p4cI_sStore64 p4cI_sStore8))
 		(theorem F p4cI_wUn ((L D J M T class) (f a k x set) (q set))
 			#"p4c_layout L D -> bk_node L J M T = ir_op f a k -> a = ir_l1 x -> p4c_unary f -> word_below (p4c_size L J M T) q -> p4cI_W L D J M T q"
 			(with-dummies (aux1 aux2) (let* ((h (lambda (k) (iU (iH 5 k)))))
@@ -496,18 +506,18 @@
 					(iShape 18 (iH 6 6) size
 						(append
 							(map-from 0 (lambda (i sq) (P (iOr 3 1 (gc-in i)) sq))
-								(gc-seq XA `(sylc p4cH_lenWord ,(h 1) (Lsyl anl ,(h 5)))))
+								(gc-seq XA `(Lsyl p4cH_limWord (sylc p4cH_lenWord ,(h 1) (Lsyl anl ,(h 5))))))
 							(map-from 2 (lambda (i sq) (P (iOr 3 i iQE) sq)) (last h XA)))))))
-		(theorem F p4cI_wLoad8 ((L D J M T class) (f a k x y r q set))
-			#"p4c_ok L D -> bk_node L J M T = ir_op f a k -> f = ir_fLoad8 -> a = ir_l2 x y -> p4c_direct L D J M T x r -> word_below (p4c_size L J M T) q -> p4cI_W L D J M T q"
+		(theorem F p4cI_wLoad ((L D J M T class) (f a k x y r q set))
+			#"p4c_ok L D -> bk_node L J M T = ir_op f a k -> p4c_load f -> a = ir_l2 x y -> p4c_direct L D J M T x r -> word_below (p4c_size L J M T) q -> p4cI_W L D J M T q"
 			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10)
-				(w-byte 'p4cI_insLoad8 `(Lsyl p4c_sizeLoad8 (mEqTrd ,(iH 6 2) (bkS_n3Eq ,(iH 6 3) (La1i mEqId) (La1i mEqId))))
-					(lambda (h XA) `((La1i p4cI_sLoad8) (Lsyl bkI_sStA ,(iCaN `(Lsyl p4c_okLayout ,(h 1)) '(La1i bkI_enNat))))))))
-		(theorem F p4cI_wStore8 ((L D J M T class) (f a k x y z r q set))
-			#"p4c_ok L D -> bk_node L J M T = ir_eff f a k -> f = ir_eStore8 -> a = ir_l3 x y z -> p4c_direct L D J M T x r -> word_below (p4c_size L J M T) q -> p4cI_W L D J M T q"
+				(w-byte 'p4cI_insLoad `(sylc p4c_sizeLoad ,(iH 6 2) ,(iH 6 3))
+					(lambda (h XA) `((La1i p4cI_sLdOp) (Lsyl bkI_sStA ,(iCaN `(Lsyl p4c_okLayout ,(h 1)) '(La1i bkI_enNat))))))))
+		(theorem F p4cI_wStore ((L D J M T class) (f a k x y z r q set))
+			#"p4c_ok L D -> bk_node L J M T = ir_eff f a k -> p4c_store f -> a = ir_l3 x y z -> p4c_direct L D J M T x r -> word_below (p4c_size L J M T) q -> p4cI_W L D J M T q"
 			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
-				(w-byte 'p4cI_insStore8 `(Lsyl p4c_sizeStore8 (mEqTrd ,(iH 6 2) (bkS_n3Eq ,(iH 6 3) (La1i mEqId) (La1i mEqId))))
-					(lambda (h XA) `((Lsyl bkI_sLdA ,XA) (La1i p4cI_sStore8))))))
+				(w-byte 'p4cI_insStore `(sylc p4c_sizeStore ,(iH 6 2) ,(iH 6 3))
+					(lambda (h XA) `((Lsyl bkI_sLdA ,XA) (La1i p4cI_sStOp))))))
 		(theorem F p4cI_immM ((L D class) (f set) (bound h set)) #"f = ir_fMem h -> p4c_immV L D f (p4c_ha L D (p4c_hix D h))"
 			(with-dummies (aux1 aux2 aux3 aux4)
 				'(Lsyl orr (!! put h2 (exp (iand (mEqTrd anr (Lsyl bkLc_k_ir_pair_1 (Lsyl (bi2i mSetEq) (Lsyl eqcom anl))))
@@ -539,8 +549,8 @@
 					(eff0 (iElimN '((f9 a9 k9) (e9) (x9 y9 z9)) (iApp 'p4cI_wSet (g 3 1) '(Lsyl anr (Lsyl anl anl)) '(Lsyl anr anl) '(Lsyl anl anr) (g 3 5))))
 					(op1 (ops `(bkL_cd (exp (eord (eord (eord ,(imm '(h9) '(Lsyl p4cI_immM (Lsyl anll anr)) (sApp 'p4cI_hixW (ok 3) '(Lsyl anr anr)))
 												,(un '(eori (Lsyl orl orl) orr))) ,(un '(Lsyl orl orr)))
-										,(byte '(x9 y9) 'p4cI_wLoad8 5 (sUp 3 node)))))))
-					(eff1 (ops (byte '(x9 y9 z9) 'p4cI_wStore8 4 (sUp 2 node))))
+										,(byte '(x9 y9) 'p4cI_wLoad 5 (sUp 3 node)))))))
+					(eff1 (ops (byte '(x9 y9 z9) 'p4cI_wStore 4 (sUp 2 node))))
 					(br `(bkL_cd (exp ,(sElim '(x9 b9 c9) (iApp 'p4cI_wBr (g 2 1) (g 2 2) (g 2 3) '(Lsyl anr anl) '(Lsyl anl anr) (g 2 5))))))
 					(end `(syl5 anl (eord ,(sElim '(x9) (iApp 'p4cI_wExit (g 1 1) '(Lsyl anl anr) (g 1 5))) ,(sElim '(x9 a9) (iApp 'p4cI_wJmp (g 1 1) '(Lsyl anl anr) (g 1 5)))))))
 				(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)

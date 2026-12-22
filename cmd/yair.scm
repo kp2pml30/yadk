@@ -20,13 +20,13 @@
 # Types: (bv 1) (bv 8) (bv 64), (code TYPE ...), (mem 64), (table 64 TYPE); parameters (bv 1), (bv 64) or code
 # Items, operands always names (de Bruijn indices in the output, 0 the latest), no shadowing:
 #   (let x OP) with OP one of
-#     (const 1 V) (const 64 V)  (addr B)  (handle MEMORY-OR-TABLE)  (load m a 1 na)  (table-get t i)
+#     (const 1 V) (const 64 V)  (addr B)  (handle MEMORY-OR-TABLE)  (load m a K na)  (table-get t i)
 #     (int_eq a b) (int_add a b) (int_sub a b) (int_ltu a b) (int_zext 64 x8) (int_trunc 8 x) (int_shr32 x) (int_shl32 x)
-#   (store m a 1 v na)  (table-set t i v)
+#   (store m a K v na)  (table-set t i v)    K octets, little-endian, K = 1 of a (bv 8) or K = 8 of a (bv 64)
 #   terminators, last: (exit e)  (jump B (x ...))  (jump-indirect c (x ...))  (branch c (ITEM ...) (ITEM ...))
 # A memory operand is a `(handle M)` result of the same block. The then-arm (c = 1) of a branch holds no branch,
 # the else-arm continues the block (R3's spine). Environment sizes stay within R3's frame of 64 cells. No
-# formulas, ghost values, theorems, orders but `na`, widths of access but 1: R3's IR has no obligations
+# formulas, ghost values, theorems, orders but `na`, widths of access but 1 and 8: R3's IR has no obligations
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx-compiler src top value) (bootstrap sx-compiler src bk cv))
 
@@ -230,9 +230,10 @@
 								(else (fail "block " bname ": (handle " x "): not a memory or table")))))
 					((load)
 						(arity f 4)
-						(lit f 3 (λ (v) (eqv? v 1)) "R3 loads 1 octet")
+						(lit f 3 (λ (v) (member v '(1 8))) "R3 loads 1 octet or 8")
 						(lit f 4 (λ (v) (eq? v 'na)) "R3 has only the order na")
-						(list 'fLoad8 (list (typed f (cadr f) '(tMem w64)) (typed f (caddr f) w64)) w8))
+						(lets ((as (list (typed f (cadr f) '(tMem w64)) (typed f (caddr f) w64))))
+							(if (eqv? (cadddr f) 1) (list 'fLoad8 as w8) (list 'fLoad64 as w64))))
 					((table-get)
 						(arity f 2)
 						(let ((t (table-of f (cadr f))))
@@ -274,10 +275,12 @@
 								(list 'op (car o) (irl (cadr o)) (body bname rest (cons (cons x (caddr o)) env) then?)))))
 					((store)
 						(arity f 5)
-						(lit f 3 (λ (v) (eqv? v 1)) "R3 stores 1 octet")
+						(lit f 3 (λ (v) (member v '(1 8))) "R3 stores 1 octet or 8")
 						(lit f 5 (λ (v) (eq? v 'na)) "R3 has only the order na")
-						(list 'eff 'eStore8 (irl (list (typed f (cadr f) '(tMem w64)) (typed f (caddr f) w64) (typed f (list-ref f 4) w8)))
-							(body bname rest env then?)))
+						(let ((octet? (eqv? (cadddr f) 1)))
+							(list 'eff (if octet? 'eStore8 'eStore64)
+								(irl (list (typed f (cadr f) '(tMem w64)) (typed f (caddr f) w64) (typed f (list-ref f 4) (if octet? w8 w64))))
+								(body bname rest env then?))))
 					((table-set)
 						(arity f 3)
 						(let ((t (table-of f (cadr f))))

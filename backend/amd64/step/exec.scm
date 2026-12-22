@@ -46,9 +46,15 @@
 							(aneqd (aneqd ,nx ,m2) (aneqd (bkM_fetchAtD hm ,idx) (p4cX_movD hr (bkM_codeD hm ,idx)))))
 						(oreqd (aneqd ,op3 (aneqd (aneqd ,nx (Lsyl Teqeq2 hr)) (p4cX_wr8D hm ,idx ,al)))
 							(oreqd (aneqd ,op3 (aneqd (aneqd ,nx ,m2) (p4cX_movD hr ,al)))
-								(aneqd ,op4
-									(aneqd (aneqd ,nx ,m2)
-										(bkM_arithD hr (La1i mEqId) (La1i mEqId) ,(wrap '(Lsyl Tmuleq1 (bkM_regD hr))))))))))))
+								(oreqd
+									(aneqd ,op4
+										(aneqd (aneqd ,nx ,m2)
+											(bkM_arithD hr (La1i mEqId) (La1i mEqId) ,(wrap '(Lsyl Tmuleq1 (bkM_regD hr))))))
+									(oreqd
+										(aneqd ,op4
+											(aneqd (aneqd ,nx ,m2)
+												(!! exeqd aux1 (aneqd (bkM_rdD hm ,idx (La1i mEqId)) (p4cX_movD hr (La1i mEqId))))))
+										(aneqd ,op4 (aneqd (aneqd ,nx (Lsyl Teqeq2 hr)) (bkM_wrD hm ,idx (bkM_regD hr))))))))))))
 		(def F local p4cX_out ((M P R class) (tr w set) (dummy m2 p2 r2 set)) wff
 			#"E. p2 E. r2 E. m2 (a64_cfg p2 r2 m2 tr w /\ p4_ins M P R p2 r2 m2)")
 		(def F local p4cX_mm ((M P R class) (tr w set) (dummy m2 p2 r2 set)) wff
@@ -129,29 +135,45 @@
 			#"~ p4_ins m mz r N S m2 /\ (~ x_exitStep m mz r bit /\ ~ E. n E. s E. b E. z E. d E. e x_emitStep m mz r n s b z d e)"
 			(let ((at0 (lambda (n) `(exp (Lsyl bkM_rx00 (Lsyl p4cX_fetchAt (Lsyl ,(bkM-pj 1 n) (Lsyl anl anr))))))))
 				`(iani (ax_mp tru (inotda (imp (eord (exp (sylc absurd (La1i (ax_mp (! bk_deadNo m r N S m2 bit n s b z d e) anl)) anr))
-						(eord ,(at0 4) (eord ,(at0 3) (eord ,(at0 3) ,(at0 4))))))))
+						(eord ,(at0 4) (eord ,(at0 3) (eord ,(at0 3) (eord ,(at0 4) (eord ,(at0 4) ,(at0 4))))))))))
 					(ax_mp (! bk_deadNo m r N S m2 bit n s b z d e) anr))))
-		# An octet other than those of the byte instructions, in position 0, 1 or 2: only the instructions of R3.2.3
-		(define (old-by k bad)
-			(let* ((len '(4 3 3 4))
-					(br (lambda (i) `(exp (sylc absurd (Lsyl ,(list-ref bad i) anl)
-						(bkM_atFun (Lsyl h anl) (Lsyl ,(bkM-pj (+ k 1) (list-ref len i)) (Lsyl anl anr))))))))
-				`(Lsyl bior2 (inotda (imp (eord ,(br 0) (eord ,(br 1) (eord ,(br 2) ,(br 3)))))))))
+		# Octets other than those of the instructions of `p4_new`: only the instructions of R3.2.3. For each row the position
+		# of an octet, what the slot has there and why it differs
+		(define (old-by . rows)
+			(let ((br (lambda (len row)
+						`(exp (sylc absurd (Lsyl ,(caddr row) anl)
+							(bkM_atFun (Lsyl ,(cadr row) anl) (Lsyl ,(bkM-pj (+ (car row) 1) len) (Lsyl anl anr))))))))
+				`(Lsyl bior2 (inotda (imp
+					,(let loop ((lens '(4 3 3 4 4 4)) (rows rows))
+						(if (null? (cdr rows)) (br (car lens) (car rows))
+							`(eord ,(br (car lens) (car rows)) ,(loop (cdr lens) (cdr rows))))))))))
+		(define (old-one k bad) (apply old-by (map (lambda (b) (list k 'h b)) bad)))
 		(theorem F p4cX_old0
 			((G wff) (M P R N S W B class) (h #"G -> a64_at M P mz B") (a #"G -> ~ B = x_escape")
 				(b #"G -> ~ B = p4_b88") (c #"G -> ~ B = x_rexW"))
 			#"G -> (p4_ins M P R N S W <-> a64_ins M P R N S W)"
-			(old-by 0 '(a b a c)))
+			(old-one 0 '(a b a c c c)))
 		(theorem F p4cX_old1
 			((G wff) (M P R N S W B class) (h #"G -> a64_at M P u1 B") (a #"G -> ~ B = p4_b6")
-				(b #"G -> ~ B = u4") (c #"G -> ~ B = p4_bc1"))
+				(b #"G -> ~ B = u4") (c #"G -> ~ B = p4_bc1") (d #"G -> ~ B = bk_oLd") (e #"G -> ~ B = bk_oSt"))
 			#"G -> (p4_ins M P R N S W <-> a64_ins M P R N S W)"
-			(old-by 1 '(a b a c)))
+			(old-one 1 '(a b a c d e)))
 		(theorem F p4cX_old2
 			((G wff) (M P R N S W B class) (h #"G -> a64_at M P u2 B") (a #"G -> ~ B = u4")
 				(b #"G -> ~ B = bk_ten") (c #"G -> ~ B = p4_bc0") (d #"G -> ~ B = p4_be1"))
 			#"G -> (p4_ins M P R N S W <-> a64_ins M P R N S W)"
-			(old-by 2 '(a b c d)))
+			(old-one 2 '(a b c d a a)))
+		# A quadword move: `48` first, its fourth octet tells it
+		(theorem F p4cX_old03
+			((G wff) (M P R N S W B C class) (h #"G -> a64_at M P mz B") (a #"G -> ~ B = x_escape")
+				(b #"G -> ~ B = p4_b88") (k #"G -> a64_at M P (Tb1 u1) C") (c #"G -> ~ C = u20") (d #"G -> ~ C = bk_ten"))
+			#"G -> (p4_ins M P R N S W <-> a64_ins M P R N S W)"
+			(old-by '(0 h a) '(0 h b) '(0 h a) '(3 k c) '(3 k d) '(3 k d)))
+		(theorem F p4cX_old12
+			((G wff) (M P R N S W B C class) (h #"G -> a64_at M P u1 B") (a #"G -> ~ B = p4_b6")
+				(b #"G -> ~ B = u4") (c #"G -> ~ B = p4_bc1") (k #"G -> a64_at M P u2 C") (d #"G -> ~ C = u4"))
+			#"G -> (p4_ins M P R N S W <-> a64_ins M P R N S W)"
+			(old-by '(1 h a) '(1 h b) '(1 h a) '(1 h c) '(2 k d) '(2 k d)))
 		# The silent instruction of each slot encoding: hypotheses `1 .. n - 1` and the instruction, as in R3.2.3
 		(define (old n legacy th)
 			(bkM-exp n (bkS_nApp legacy
@@ -159,7 +181,10 @@
 		(define (old-ne b xs) (map (lambda (x) `(La1i ,(bkM-ne b x))) xs))
 		(define (old-at k at b n)
 			(append (list (list-ref '(p4cX_old0 p4cX_old1 p4cX_old2) k) (bkx-at (bkM-pj 1 n) k (bkx-v at b)))
-				(old-ne b (list-ref '((15 136 72) (182 4 193) (4 10 192 225)) k))))
+				(old-ne b (list-ref '((15 136 72) (182 4 193 139 137) (4 10 192 225)) k))))
+		(define (old-at03 at0 at3 b n)
+			(append (list 'p4cX_old03 (bkx-at (bkM-pj 1 n) 0 (bkx-v at0 72))) (old-ne 72 '(15 136))
+				(list (bkx-at (bkM-pj 1 n) 3 (bkx-v at3 b))) (old-ne b '(32 10))))
 		(theorem F p4c_exMovI ((m P G X r N S m2 class))
 			#"bk_slot m P (bk_eMovI G X) -> pNat G -> paLT G u10 -> x_word X -> pNat P -> p4_ins m P r N S m2 -> (N = pAdd P bk_ten /\ m2 = m) /\ x_movEffect r S G X"
 			(let ((lo `(Lsyl anr (Lsyl anlr (sylc bkMe_hiLo ,(bkM-pj 2 6) ,(bkM-pj 3 6))))) (n184 `(La1i ,(bkM-nat 184))))
@@ -171,10 +196,15 @@
 						(sylc bkL_ltNe (La1i ,(bkM-nat 193))
 							(bkS_Tsyl3 ordTrans (sylc pAddNat ,n184 (La1i bkMe_loNat))
 								(mpbid (La1i (ordLtCongR ,(bkM-add 184 8))) (bkM_addLtD ,n184 (La1i bkMe_loNat) ,lo))
-								(La1i ,(bkM-lt 192 193))))))))
+								(La1i ,(bkM-lt 192 193))))
+						(bkM_belowNe ,(bkM-nat 139) ,(bkM-lt 139 184) (La1i bkMe_loNat))
+						(bkM_belowNe ,(bkM-nat 137) ,(bkM-lt 137 184) (La1i bkMe_loNat))))))
 		(theorem F p4c_exMovR ((m P G H r N S m2 class))
 			#"bk_slot m P (bk_eMovR G H) -> pNat G -> paLT G u10 -> pNat H -> paLT H u10 -> pNat P -> p4_ins m P r N S m2 -> (N = pAdd P (Tb1 u1) /\ m2 = m) /\ x_movEffect r S H (x_reg r G)"
-			(old 7 'bk_exMovR (old-at 1 'bkMe_e3At1 137 7)))
+			(old 7 'bk_exMovR
+				`(p4cX_old12 ,(bkx-at (bkM-pj 1 7) 1 (bkx-v 'bkMe_e3At1 137)) ,@(old-ne 137 '(182 4 193))
+					,(bkx-at (bkM-pj 1 7) 2 '(La1i (ax_mp (ax_mp bkMe_loNat (ax_mp bkMe_loNat bkMe_modrmNat)) bkMe_e3At2)))
+					(bkM_belowNe tu4 ,(bkM-lt 4 192) (La1i (pAddNat (pMulNat tu8 bkMe_loNat) bkMe_loNat))))))
 		(theorem F p4c_exAdd ((m P G H r N S m2 class))
 			#"bk_slot m P (bk_eAdd G H) -> pNat G -> paLT G u10 -> pNat H -> paLT H u10 -> pNat P -> p4_ins m P r N S m2 -> (N = pAdd P (Tb1 u1) /\ m2 = m) /\ a64_arith r S H (a64_wrap (pAdd (x_reg r H) (x_reg r G)))"
 			(old 7 'bk_exAdd (old-at 1 'bkMe_e3At1 1 7)))
@@ -189,16 +219,16 @@
 			(old 3 'bk_exJmp (old-at 0 'bkMe_e2At0 255 3)))
 		(theorem F p4c_exLd ((m P G A r N S m2 class) (bound x set))
 			#"bk_slot m P (bk_eLd G A) -> a64_low G -> pNat A -> paLT A u80000000 -> pNat P -> p4_ins m P r N S m2 -> (N = pAdd P u8 /\ m2 = m) /\ E. x (a64_rd m A x /\ x_movEffect r S G x)"
-			(old 6 'bk_exLd (old-at 1 'bkMe_absAt1 139 6)))
+			(old 6 'bk_exLd (old-at03 'bkMe_absAt0 'bkMe_absAt3 37 6)))
 		(theorem F p4c_exSt ((m P G A r N S m2 class))
 			#"bk_slot m P (bk_eSt G A) -> a64_low G -> pNat A -> paLT A u80000000 -> pNat P -> p4_ins m P r N S m2 -> (N = pAdd P u8 /\ S = r) /\ a64_wr m A (x_reg r G) m2"
-			(old 6 'bk_exSt (old-at 1 'bkMe_absAt1 137 6)))
+			(old 6 'bk_exSt (old-at03 'bkMe_absAt0 'bkMe_absAt3 37 6)))
 		(theorem F p4c_exLdx ((m P r N S m2 class) (bound x set))
 			#"bk_slot m P bk_eLdx -> pNat P -> p4_ins m P r N S m2 -> (N = pAdd P u4 /\ m2 = m) /\ E. x (a64_rd m (a64_idx r) x /\ x_movEffect r S x_rax x)"
-			(old 3 'bk_exLdx (old-at 1 'bkMe_e4At1 139 3)))
+			(old 3 'bk_exLdx (old-at03 'bkMe_e4At0 'bkMe_e4At3 202 3)))
 		(theorem F p4c_exStx ((m P r N S m2 class))
 			#"bk_slot m P bk_eStx -> pNat P -> p4_ins m P r N S m2 -> (N = pAdd P u4 /\ S = r) /\ a64_wr m (a64_idx r) (x_reg r x_rax) m2"
-			(old 3 'bk_exStx (old-at 1 'bkMe_e4At1 137 3)))
+			(old 3 'bk_exStx (old-at03 'bkMe_e4At0 'bkMe_e4At3 202 3)))
 		(theorem F p4c_exShr ((m P K r N S m2 class) (bound q t set))
 			#"bk_slot m P (bk_eShr K) -> pNat K -> paLT K u40 -> pNat P -> p4_ins m P r N S m2 -> (N = pAdd P u4 /\ m2 = m) /\ E. q E. t ((pNat q /\ (pNat t /\ paLT t (a64_pow2 K))) /\ (x_reg r x_rcx = pAdd (pMul q (a64_pow2 K)) t /\ a64_arith r S x_rcx q))"
 			(old 5 'bk_exShr (old-at 2 'bkMe_e4At2 233 5)))
@@ -238,6 +268,14 @@
 			(bkx-ns 'bkMe_e3At0 (bkM-nat 136) (bkM-ne 136 15)))
 		(theorem F p4c_nsShl32 () #"~ x_at p4_eShl32 mz = x_escape"
 			(bkx-ns 'bkMe_e4At0 (bkM-nat 72) (bkM-ne 72 15)))
+		(theorem F p4c_nsLoad64 () #"~ x_at p4_eLoad64 mz = x_escape"
+			(bkx-ns 'bkMe_e4At0 (bkM-nat 72) (bkM-ne 72 15)))
+		(theorem F p4c_nsStore64 () #"~ x_at p4_eStore64 mz = x_escape"
+			(bkx-ns 'bkMe_e4At0 (bkM-nat 72) (bkM-ne 72 15)))
+		(theorem F p4c_exLoad64 ((m P r N S m2 class)) #"bk_slot m P p4_eLoad64 -> p4_ins m P r N S m2 -> p4_fxLoad64 m P r N S m2"
+			'(Lsyl bi1 p4_decLoad64))
+		(theorem F p4c_exStore64 ((m P r N S m2 class)) #"bk_slot m P p4_eStore64 -> p4_ins m P r N S m2 -> p4_fxStore64 m P r N S m2"
+			'(Lsyl bi1 p4_decStore64))
 		# The byte instructions
 		(theorem F p4c_exLoad8 ((m P r N S m2 class)) #"bk_slot m P p4_eLoad8 -> p4_ins m P r N S m2 -> p4_fxLoad8 m P r N S m2"
 			'(Lsyl bi1 p4_decLoad8))

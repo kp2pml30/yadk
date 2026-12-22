@@ -1,0 +1,8 @@
+import "logic/word/lia.mm0";
+theorem la_b_irrefl (A: class): $ pNat A -> paLT A A $;
+theorem la_b_off (Y: class): $ pNat Y -> paLT Y u1000 -> paLT (pAdd Y u10) (pAdd u1000 u8) $;
+theorem la_b_nat (A: class): $ paLT A (pAdd A u1) $;
+theorem la_b_stale (A B C: class): $ pNat A -> paLT A B -> paLT B C -> paLT A C $;
+theorem la_b_uncertified (A B C: class): $ pNat A -> paLT A B -> paLT B C -> paLT A C $;
+theorem la_b_eqIneq (A B: class): $ pNat A -> paLT A B -> B = pAdd (ms A) mz $;
+theorem la_b_wa (A B: class): $ pNat A -> A = B -> pNat B /\ B = A $;

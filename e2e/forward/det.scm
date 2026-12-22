@@ -450,6 +450,10 @@
 			(p4-project 2))
 		(theorem F nl_decShl32 ((M P R N S W class)) #"p4_opShl32 M P -> p4_ins M P R N S W -> p4_fxShl32 M P R N S W"
 			(p4-project 3))
+		(theorem F nl_decLoad64 ((M P R N S W class)) #"p4_opLoad64 M P -> p4_ins M P R N S W -> p4_fxLoad64 M P R N S W"
+			(p4-project 4))
+		(theorem F nl_decStore64 ((M P R N S W class)) #"p4_opStore64 M P -> p4_ins M P R N S W -> p4_fxStore64 M P R N S W"
+			(p4-project 5))
 		(theorem F nl_p4Idx ((R T class)) #"nl_eq R T -> p4_idx R = p4_idx T"
 			'(Lsyl bkM_wrapCong
 				(Taddeqd (Lsyl nl_sameGp (iand Lid (La1i nl_gpRdx))) (Lsyl nl_sameGp (iand Lid (La1i nl_gpRcx))))))
@@ -511,6 +515,23 @@
 								(mpbird (p4cX_wr8D (La1i mEqId) (Lsyl nl_p4Idx anll) (Lsyl nl_p4Al anll)) (Lsyl anr anr)))
 							(La1i nl_wrapNat))))
 				(Lsyl anlr anlr) (Lsyl anlr anr) anll))
+		(theorem F nl_detLoad64 ((M P R S T U N K M2 M3 class))
+			#"nl_eq R T /\ p4_fxLoad64 M P R N S M2 /\ p4_fxLoad64 M P T K U M3 -> nl_out N K M2 M3 S U"
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
+				'(opsUse (Lsyl anr anlr) @ opsUse (anwl (Lsyl anr anr)) @
+					nl_outEff (anwll (Lsyl anll anlr)) (anwll (Lsyl anl anr)) (anwll (Lsyl anlr anlr)) (Lsyl anr anlr) anrr (La1i nl_gpRax)
+						(sylc bkM_rdFun (mpbid (bkM_rdD (La1i mEqId) (anwll (Lsyl nl_p4Idx anll)) (La1i mEqId)) (Lsyl anl anlr)) anrl)
+						(Lsyl bkM_rdWord (Lsyl anl anlr)) (anwll anll))))
+		(theorem F nl_detStore64 ((M P R S T U N K M2 M3 class))
+			#"nl_eq R T /\ p4_fxStore64 M P R N S M2 /\ p4_fxStore64 M P T K U M3 -> nl_out N K M2 M3 S U"
+			'(nl_outSame
+				(iand (mEqTrd (Lsyl anll anlr) (opsSym (Lsyl anll anr)))
+					(Lsyl nl_wrFun
+						(iand
+							(iand (Lsyl anr anlr)
+								(mpbird (bkM_wrD (La1i mEqId) (Lsyl nl_p4Idx anll) (Lsyl nl_sameGp (iand anll (La1i nl_gpRax)))) (Lsyl anr anr)))
+							(La1i nl_wrapNat))))
+				(Lsyl anlr anlr) (Lsyl anlr anr) anll))
 		# The memory, rip and bank of a step are functions of the state before it, RFLAGS aside
 		(theorem F nl_insDet ((M P R S T U N K M2 M3 class))
 			#"nl_eq R T /\ p4_ins M P R N S M2 /\ p4_ins M P T K U M3 -> nl_out N K M2 M3 S U"
@@ -520,7 +541,9 @@
 					(eord (exp (Lsyl nl_aInsDet (iand (iand (Lsyl anll anl) anr) (mpbid (Lsyl p4_legacyOnly anr) (Lsyl anr anl)))))
 						(eord ,(new 'nl_detLoad8 'nl_decLoad8)
 							(eord ,(new 'nl_detStore8 'nl_decStore8)
-								(eord ,(new 'nl_detZx8 'nl_decZx8) ,(new 'nl_detShl32 'nl_decShl32))))))))
+								(eord ,(new 'nl_detZx8 'nl_decZx8)
+									(eord ,(new 'nl_detShl32 'nl_decShl32)
+										(eord ,(new 'nl_detLoad64 'nl_decLoad64) ,(new 'nl_detStore64 'nl_decStore64))))))))))
 
 		# --Progress: where 1 state has an instruction, the other has it too
 
@@ -636,13 +659,29 @@
 			(proof
 				(new #"nl_eq R t /\ (p4_opShl32 M P /\ p4_fxShl32 M P R N S M2) -> E. u a64_arith t u x_rcx (p4_shl32 t)"
 					(Lsyl nl_newArith (iand (Lsyl anrr anl) (La1i (iani nl_gpRcx nl_wrapNat)))))
-				(Lmpd new (!! eximd u (exp (orrd (orrd (orrd (orrd (iand (Lsyl anrl anl) (iand (Lsyl anl (Lsyl anrr anl)) anr)))))))))))
+				(Lmpd new (!! eximd u (exp (orrd (orrd (orrd (orrd (orld (iand (Lsyl anrl anl) (iand (Lsyl anl (Lsyl anrr anl)) anr))))))))))))
+		(theorem F nl_goLoad64 ((M P R N S M2 class) (t set) (bound u set))
+			#"nl_eq R t /\ (p4_opLoad64 M P /\ p4_fxLoad64 M P R N S M2) -> E. u p4_ins M P t N u M2"
+			(with-dummies (aux1 aux2)
+				'(opsUse (Lsyl anr anrr)
+					(Lmpd (Lsyl nl_newEff (iand (La1i nl_gpRax) (Lsyl anl (Lsyl bkM_rdWord anrl))))
+						(!! eximd u (exp (orrd (orrd (orrd (orrd (orrd (orld
+							(iand (Lsyl anrl anll) (iand (Lsyl anl (Lsyl anrr anll))
+								(Lsyl iex (iand
+									(mpbid (bkM_rdD (La1i mEqId) (Lsyl nl_p4Idx (Lsyl anl anll)) (La1i mEqId)) (Lsyl anrl anl)) anr))))))))))))))))
+		(theorem F nl_goStore64 ((M P R N S M2 class) (t set) (bound u set))
+			#"nl_eq R t /\ (p4_opStore64 M P /\ p4_fxStore64 M P R N S M2) -> E. u p4_ins M P t N u M2"
+			'(!! put u (exp (orrd (orrd (orrd (orrd (orrd (orrd (iand (Lsyl anrl anr)
+				(iand (iand (Lsyl anll (Lsyl anrr anr)) (Lsyl (bi2i mSetEq) anl))
+					(mpbid (bkM_wrD (La1i mEqId) (Lsyl nl_p4Idx (Lsyl anl anr)) (Lsyl nl_sameGp (iand (Lsyl anl anr) (La1i nl_gpRax))))
+						(Lsyl anr (Lsyl anrr anr))))))))))))))
 		(theorem F nl_insGo ((M P R N S M2 class) (t set) (bound u set))
 			#"nl_eq R t /\ p4_ins M P R N S M2 -> E. u p4_ins M P t N u M2"
 			(let ((new (λ (go) `(exp (Lsyl ,go (iand (Lsyl anl anl) anr))))))
 				`(Lmpd anr
 					(eord (exp (Lsyl (!! eximi u p4f_old) (Lsyl nl_aInsGo (iand (Lsyl anl anl) anr))))
-						(eord ,(new 'nl_goLoad8) (eord ,(new 'nl_goStore8) (eord ,(new 'nl_goZx8) ,(new 'nl_goShl32))))))))
+						(eord ,(new 'nl_goLoad8) (eord ,(new 'nl_goStore8) (eord ,(new 'nl_goZx8)
+							(eord ,(new 'nl_goShl32) (eord ,(new 'nl_goLoad64) ,(new 'nl_goStore64))))))))))
 
 		# --Runs in lockstep
 
@@ -891,9 +930,10 @@
 		# An instruction keeps the length of memory
 		(theorem F nl_insLen ((M P R N S W class)) #"p4_ins M P R N S W -> x_len W = x_len M"
 			(let ((same '(Lsyl nl_lenCong anl)) (kept '(Lsyl nl_lenCong (Lsyl anlr anr))))
-				`(eori
-					(eori ,same (eori ,same (eori (!! eex aux1 @ Lsyl anr @ Lsyl bk_wrSeq anrr) (Lsyl anr (Lsyl bk_wrSeq anrr)))))
-					(eori ,kept (eori (Lsyl anr (Lsyl nl_wr8Seq anrr)) (eori ,kept ,kept))))))
+				(with-dummies (aux2)
+					`(eori
+						(eori ,same (eori ,same (eori (!! eex aux1 @ Lsyl anr @ Lsyl bk_wrSeq anrr) (Lsyl anr (Lsyl bk_wrSeq anrr)))))
+						(eori ,kept (eori (Lsyl anr (Lsyl nl_wr8Seq anrr)) (eori ,kept (eori ,kept (eori ,kept (Lsyl anr (Lsyl bk_wrSeq anrr)))))))))))
 
 		(theorem F nl_gpRdi () #"nl_gp x_rdi" `(iani ,(bkM-nat 7) ,(bkM-lt 7 16)))
 		(theorem F nl_regTo ((R T S J class)) #"nl_eq R T /\ S = R /\ nl_gp J -> x_reg T J = x_reg S J"

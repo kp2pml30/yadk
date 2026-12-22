@@ -6,6 +6,7 @@
 		(prefix (only (frontend wasm instr kit) F) frontend/wasm/instr/kit:)
 		(only (model wasm example states) ws-natp)
 		(only (model yair sumDen) codePf mp2 mp3 nS nth pS pth)
+		(only (model yair irData) ir_numNe)
 		(only (model yair irSem) sem-app sem-unfold)
 		(only (frontend wasm tactic walk) fer-h fer-exps fer-lift fer-mkpool fer-by))
 	(export F fer-rr fer-P fer-g fer-feq fer-qeq fer-q2 fer-ltIff fer-ltG fer-exitEq fer-wExit fer-h fer-exps fer-lift fer-mkpool fer-by)
@@ -424,7 +425,7 @@
 		(theorem F fer_effGs ((bound e c b a u set) (V P class) (f q w set))
 			#"f = ir_eSet e -> q = ir_pair c (ir_l3 b a w) -> wW V c64 b -> ir_val V P e c -> E. u (table_cell w a b u /\ ir_val V P e u) -> ir_effG V P f q"
 			(with-dummies (aux1 aux2)
-				'(exp @ exp @ exp @ exp @ orrd @ Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ put @ exp @ iand
+				'(exp @ exp @ exp @ exp @ orld @ orrd @ Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ put @ exp @ iand
 					(iand
 						(iand
 							(iand (Lsyl an4l anr)
@@ -480,7 +481,7 @@
 								(let ((K (list 'Lsyl 'anll base))) (let ((ub (list 'Lsyl 'anlr base))) (let ((e2E (list 'Lsyl 'anr base))) (letrec ((U (lambda (k) (list 'Lsyl k ub)))) (letrec ((back (lambda (pk v) (list 'Lsyl 'ir_eqcom (list 'sylc 'ir_eqtr (list 'Lsyl '(bi2i mSetEq) pk) v))))) (tac-bind (tac-bind (mm1-call P 4) (lambda (%v1) (tac-return (back %v1 e2E)))) (lambda (%u2) (tac-bind (tac-bind (mm1-call P 3) (lambda (%v3) (tac-return (back %v3 (U 'anlr))))) (lambda (%u4) (tac-bind (tac-bind (mm1-call P 2) (lambda (%v5) (tac-return (back %v5 (U 'anllr))))) (lambda (%u6) (tac-bind (tac-bind (mm1-call P 1) (lambda (%v7) (tac-return (back %v7 (U 'an3l))))) (lambda (%u8) (tac-bind (mm1-call P 0) (lambda (%u9) (tac-bind (mm1-call P 1) (lambda (%u10) (tac-bind (mm1-call P 2) (lambda (%u11) (tac-bind (mm1-call P 3) (lambda (%u12) (tac-return `(Lcom12 (!! eex h (!! eex i (!! eex x (Lcom12 (exp (!! ir_use e2 (Lsyl an5l anl) (put (exp (put (exp (put (exp (put (exp (put (exp (iand (iand (sylc ir_eqtr (Lsyl anlr ,K) (sylc ir_pairEq (La1i mEqId) ,%u2)) (sylc ir_eqtr (Lsyl anr ,K) (sylc ir_pairEq ,%u4 (sylc ir_pairEq ,%u6 (sylc ir_pairEq ,%u8 (sylc ir_pairEq (Lsyl ir_eqcom (Lsyl (bi2i mSetEq) anl)) (La1i mEqId))))))) (mpbird (bitrd (Lsyl fer_tuCongW ,%u9) (bitrd (Lsyl fer_tuCongH ,%u10) (bitrd (Lsyl fer_tuCongI ,%u11) (Lsyl fer_tuCongX ,%u12)))) ,(U 'anr))))))))))))))))))))))))))))))))))))))))))))
 						(lambda (%u13)
 							(tac-return
-								`(exp @ exp @ exp @ exp @ exp @ bitrd (sem_orFl @ nexd @ nexd @ nexd @ nexd @ sem_nanl @ sem_nanl @ mtd (Lmpd (La1i ir_sNeCz) @ Lmpd (La1i ir_czIsSet) @ Lmpd (La1i ir_czIsSet) @ Lmpd an5l @ Lmpd (La1i ir_n1IsSet) @ La1i ir_pairNe1) (exp @ sylc ir_eqtr3 (Lsyl anlr anl) anr)) (ibid (Lcom12 @ !! eex e @ !! eex c @ !! eex b @ !! eex a @ !! eex w2 @ Lcom12 @ exp @ Lmpd (Lmpd (sylc ir_eqtr3 (Lsyl anlr anr) (Lsyl anr anl)) @ Lmpd (Lsyl anllr anl) @ Lmpd (Lsyl an3lr anl) @ Lmpd (Lsyl an4lr anl) @ La1i fer_qInj) @ exp @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand (iand (iand (Lsyl anlr anr) (Lsyl anllr anr)) (Lsyl an3l anr)) (mpbid (Lsyl fer_tuCongW (Lsyl anr anr)) (Lsyl anr (Lsyl anr anl)))) ,%u13))))))))
+								`(exp @ exp @ exp @ exp @ exp @ bitrd (sem_orF @ nexd @ nexd @ nexd @ nexd @ sem_nanl @ sem_nanl @ mtd (Lmpd (La1i ,(ir_numNe 1 2)) @ Lmpd (La1i ir_czIsSet) @ Lmpd (La1i ir_n2IsSet) @ Lmpd an5l @ Lmpd (La1i ir_n1IsSet) @ La1i ir_pairNe1) (exp @ sylc ir_eqtr3 (Lsyl anlr anl) anr)) @ bitrd (sem_orFl @ nexd @ nexd @ nexd @ nexd @ sem_nanl @ sem_nanl @ mtd (Lmpd (La1i ir_sNeCz) @ Lmpd (La1i ir_czIsSet) @ Lmpd (La1i ir_czIsSet) @ Lmpd an5l @ Lmpd (La1i ir_n1IsSet) @ La1i ir_pairNe1) (exp @ sylc ir_eqtr3 (Lsyl anlr anl) anr)) (ibid (Lcom12 @ !! eex e @ !! eex c @ !! eex b @ !! eex a @ !! eex w2 @ Lcom12 @ exp @ Lmpd (Lmpd (sylc ir_eqtr3 (Lsyl anlr anr) (Lsyl anr anl)) @ Lmpd (Lsyl anllr anl) @ Lmpd (Lsyl an3lr anl) @ Lmpd (Lsyl an4lr anl) @ La1i fer_qInj) @ exp @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand (iand (iand (Lsyl anlr anr) (Lsyl anllr anr)) (Lsyl an3l anr)) (mpbid (Lsyl fer_tuCongW (Lsyl anr anr)) (Lsyl anr (Lsyl anr anl)))) ,%u13))))))))
 		(theorem F fer_eokEx ((bound d set) (V P E Hh I X class) (w set))
 			#"fer_eok V P E Hh I X w -> E. d fe_up w Hh I X d"
 			'(!! eex e @ !! eex h @ !! eex i @ !! eex x @ Lmpd (iand (iand an5lr an4lr) an3lr) @ Lsyl

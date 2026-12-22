@@ -9,7 +9,7 @@
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(prefix (only (bootstrap sx-compiler bridge srck) F) bootstrap/sx-compiler/bridge/srck:))
 	(export F s refl hsT en-hyps Ld Dd old cvG nd Y a2 aF fh w64 tw64 found arm-hyps eff-hyps arm-pre fn-map an-at ex-fak nd-fak op-dec
-		nilc pat2 pat3 c1-val c64-val w2-val addr-val table-val get-val mem-val w1-val zext-val load-val set-val store-val)
+		nilc pat2 pat3 c1-val c64-val w2-val addr-val table-val get-val mem-val w1-val zext-val load-val set-val store-val store64-val dj)
 	(begin
 		(define F (unit "bootstrap/sx-compiler/bridge/srcx"))
 		(import-unit F bootstrap/sx-compiler/bridge/srck:F)
@@ -98,7 +98,7 @@
 					(eq (tr `(Lsyl anr ,p1) `(Lsyl sxs_prCg2 (Lsyl anr ,p2)) `(Lsyl sxs_prCg2 (Lsyl sxs_prCg2 ,nilE)))))
 				(curry 4 `(iand (iand (Lsyl anl (Lsyl anl ,p1)) (Lsyl anl (Lsyl anl ,p2))) ,eq))))
 		# `sxb_op G F` of an op of known head
-		(define op-order '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fGet fAddr fMem fTable fLtU64 fTrunc8 fShr32 fShl32))
+		(define op-order '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fLoad64 fGet fAddr fMem fTable fLtU64 fTrunc8 fShr32 fShl32))
 		(define (op-val k)
 			(case k
 				((fConst1 fConst64) (s "(ir_" (symbol->string k) " (natv (sx_arg1 F)))"))
@@ -252,8 +252,10 @@
 		(define load-val (s "(ws_if " pat2 " (bool_and (c_src_direct L D J M T (sx_arg1 " a2 ")) (c_src_w64 L J M T (sx_arg1 (sx_arg2 " a2 ")))) sx_False)"))
 		(define set-val (s "(bool_and (c_src_arg L J M T (sx_arg1 " a2 ") (sx_tTable sx_w64 " (aF "1") ")) (bool_and (c_src_w64 L J M T (sx_arg1 (sx_arg2 " a2
 			"))) (c_src_arg L J M T (sx_arg1 (sx_arg2 (sx_arg2 " a2 "))) " (aF "1") ")))"))
-		(define store-val (s "(bool_and (c_src_direct L D J M T (sx_arg1 " a2 ")) (bool_and (c_src_w64 L J M T (sx_arg1 (sx_arg2 " a2
-			"))) (c_src_arg L J M T (sx_arg1 (sx_arg2 (sx_arg2 " a2 "))) (sx_tWord sx_w8))))"))
+		# a store's value, its third argument checked by `VCHK`
+		(define (st-val vchk) (s "(bool_and (c_src_direct L D J M T (sx_arg1 " a2 ")) (bool_and (c_src_w64 L J M T (sx_arg1 (sx_arg2 " a2 "))) " vchk "))"))
+		(define store-val (st-val (s "(c_src_arg L J M T (sx_arg1 (sx_arg2 (sx_arg2 " a2 "))) (sx_tWord sx_w8))")))
+		(define store64-val (st-val (s "(c_src_w64 L J M T (sx_arg1 (sx_arg2 (sx_arg2 " a2 "))))")))
 		(define (eff-hyps fcond val)
 			(s en-hyps "sx_head " nd " = sym_Some -> sx_head " Y " = sym_eff -> " pat3 " -> " fcond " -> sx_head " val " = sym_True -> p4c_midOk " Ld " " Dd " " old))
 		(define (dj . ks) (s "(" (fold (λ (acc k) (s acc " \\/ " (fh k))) (fh (car ks)) (cdr ks)) ")"))
@@ -262,13 +264,14 @@
 			(list (cons (fh 'fConst1) c1-val) (cons (fh 'fConst64) c64-val) (cons (dj 'fEq64 'fAdd64 'fSub64 'fLtU64) w2-val) (cons (fh 'fAddr) addr-val)
 				(cons (fh 'fTable) table-val) (cons (fh 'fGet) get-val) (cons (fh 'fMem) mem-val) (cons (dj 'fShr32 'fShl32 'fTrunc8) w1-val)
 				(cons (fh 'fZext8) zext-val)))
-		(define op-arm-stmts (append (map (λ (a) (arm-hyps (car a) (cdr a))) op-arms) (list (arm-hyps (fh 'fLoad8) load-val))))
-		(define eff-arm-stmts (list (eff-hyps (fh 'eSet) set-val) (eff-hyps (fh 'eStore8) store-val)))
-		(define load8-h
+		(define op-arm-stmts (append (map (λ (a) (arm-hyps (car a) (cdr a))) op-arms) (list (arm-hyps (dj 'fLoad8 'fLoad64) load-val))))
+		(define eff-arm-stmts (list (eff-hyps (fh 'eSet) set-val) (eff-hyps (fh 'eStore8) store-val) (eff-hyps (fh 'eStore64) store64-val)))
+		(define load-h
 			(s en-hyps "sx_head " nd " = sym_Some -> sx_head " Y " = sym_op -> "
-				(fold (λ (acc a) (s acc "~ " (car a) " -> ")) "" op-arms) (fh 'fLoad8)))
-		(define store8-h (s en-hyps "sx_head " nd " = sym_Some -> sx_head " Y " = sym_eff -> ~ " (fh 'eSet) " -> " (fh 'eStore8)))
-		(define mid-from-hyps (append op-arm-stmts eff-arm-stmts (list load8-h store8-h)))
+				(fold (λ (acc a) (s acc "~ " (car a) " -> ")) "" op-arms) (dj 'fLoad8 'fLoad64)))
+		(define store64-h
+			(s en-hyps "sx_head " nd " = sym_Some -> sx_head " Y " = sym_eff -> ~ " (fh 'eSet) " -> ~ " (fh 'eStore8) " -> " (fh 'eStore64)))
+		(define mid-from-hyps (append op-arm-stmts eff-arm-stmts (list load-h store64-h)))
 		(define mid-concl (s en-hyps "sx_head (c_src_mid__at_cv_eq L D J M T) = sym_True -> p4c_midOk " Ld " " Dd " " old))
 		# `c-src-mid` dispatched to its arms; each arm, and the fallbacks' fn heads, a premise
 		(theorem F sxs_midFrom ((L D J M T class))
@@ -279,7 +282,7 @@
 					(en7 (λ (d) (map (λ (i) (up (H i) d)) (iota e0 1 (+ e0 7)))))
 					(app (λ (d k extra) (fold (λ (acc e) `(Lmpd ,e ,acc)) (up (H k) d) (append (en7 d) extra))))
 					(hM (H nh))
-					(nLH (+ (length op-arm-stmts) 3))
+					(nLH (+ (length op-arm-stmts) (length eff-arm-stmts) 1))
 					(ifT (λ (cur) (tr (sym '(Lsyl sx_headEq (Lsyl ws_ifT anr))) (up cur 1))))
 					(ifF (λ (cur) (tr (sym '(Lsyl sx_headEq (Lsyl ws_ifF anr))) (up cur 1))))
 					# op: depth 1 holds the op condition
@@ -302,8 +305,11 @@
 					(pat `(Lsyl anl ,p)) (sel `(Lsyl anr ,p))
 					(nE (+ (length op-arm-stmts) 1))
 					(setB (app 2 nE (list (up eS 1) (up eH 1) (up pat 1) 'anr (ifT sel))))
-					(fs (fold (λ (acc e) `(Lmpd ,e ,acc)) (up (H (+ nLH 1)) 2) (append (en7 2) (list (up eS 1) (up eH 1) 'anr))))
-					(stB (app 2 (+ nE 1) (list (up eS 1) (up eH 1) (up pat 1) fs (ifF sel))))
-					(effB `(casesd (exp ,setB) (exp ,stB))))
+					# depth 2 holds the negated `eSet`, depth 3 decides `eStore8`
+					(sel3 (ifF sel))
+					(st8B (app 3 (+ nE 1) (list (up eS 2) (up eH 2) (up pat 2) 'anr (ifT sel3))))
+					(fs (fold (λ (acc e) `(Lmpd ,e ,acc)) (up (H (+ nLH 1)) 3) (append (en7 3) (list (up eS 2) (up eH 2) '(Lsyl anr anl) 'anr))))
+					(st64B (app 3 (+ nE 2) (list (up eS 2) (up eH 2) (up pat 2) fs (ifF sel3))))
+					(effB `(casesd (exp ,setB) (exp (casesd (exp ,st8B) (exp ,st64B))))))
 				(curry nh `(casesd (exp ,opB) (exp ,effB)))))
 		))

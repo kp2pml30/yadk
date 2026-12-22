@@ -1,17 +1,22 @@
 # The bridge of `c_p4_hlen`: the length of heap `R` against R3.1.3's `p4_hlen`, by induction on the heap list for
-# every Nat `r` over `bridge/prefix`'s `sxc_hl` lemmas; past the end both are 0
+# every Nat `r` over `bridge/prefix`'s `sxc_hl` lemmas; past the end both are 0. Then `c_p4c_lim64` against `p4_lim64`
 (define-library (bootstrap sx-compiler bridge hlen)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
 		(bootstrap sx lib context)
 		(prefix (only (bootstrap sx-compiler bridge prefix) F) bootstrap/sx-compiler/bridge/prefix:)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(prefix (only (bootstrap sx-compiler export bk image) F) bootstrap/sx-compiler/export/bk/image:)
+		(prefix (only (bootstrap sx-compiler decode nat arith) F) bootstrap/sx-compiler/decode/nat/arith:)
 		(prefix (only (bootstrap sx-compiler decode nat lcase) F) bootstrap/sx-compiler/decode/nat/lcase:))
 	(export F)
 	(begin
 		(define F (unit "bootstrap/sx-compiler/bridge/hlen"))
 		(import-unit F bootstrap/sx-compiler/bridge/prefix:F)
 		(import-unit F bootstrap/sx-compiler/decode/nat/lcase:F)
+		(import-unit F bootstrap/sx-compiler/decode/nat/arith:F)
+		(import-unit F bootstrap/sx-compiler/export/bk/image:F)
 		(define (proj k n) (if (= n 1) 'Lid (apply an (if (= k (- n 1)) '(r) (append (map (λ (_) 'l) (iota 0 1 (- n 1 k))) (if (= k 0) '() '(r)))))))
 		(define (curried n f) (fold (λ (p _) `(exp ,p)) (f (λ (k) (proj k n))) (iota 1 1 n)))
 		(define (up p n) (if (= n 0) p `(Lsyl ,(up p (- n 1)) anl)))
@@ -80,4 +85,12 @@
 			#"sx_isc_Data T X -> sx_isNat H -> natv (c_p4_hlen X H) = p4_hlen (sxb_data G X) (natv H)"
 			(curried 2 (λ (h)
 				(tr `(sylc sxh_QA (Lsyl sxh_all (Lsyl c_p4_heapsTy ,(h 0))) ,(h 1))
-					`(Lsyl sxc_hlEqL (Lsyl sxc_p4_heaps ,(h 0)))))))))
+					`(Lsyl sxc_hlEqL (Lsyl sxc_p4_heaps ,(h 0)))))))
+		# the bound of the 64-bit accesses: `nat_sub` by 7, at 0 when there are fewer
+		(theorem F pub sxh_lim64 ((X class)) #"sx_isNat X -> natv (c_p4c_lim64 X) = p4_lim64 (natv X)"
+			(lets ((s7 `(La1i ,(sxb-isnat 7))) (v7 (sxb-natv 7)))
+				`(casesd
+					(exp ,(tr `(Lsyl natvEq ,(mp* 'sxa_subZ 'anl s7 'anr)) '(La1i natv_Z)
+						(sym `(Lsyl p4_lim64Small (mpbid (Lsyl ordLtCongR ,v7) anr)))))
+					(exp ,(sym (mp* 'p4_lim64Sub `(Lsyl natvNat (sylc nat_subTy anl ,s7))
+						(tr `(Lsyl Taddeq1 ,(sym v7)) (mp* 'sxa_subV 'anl s7 'anr))))))))))

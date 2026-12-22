@@ -28,8 +28,6 @@
 			'(ax_mp ir_catS8 @ ax_mp ir_czIsSet ir_pairIsSet))
 		(theorem F ir_catS10 () #"ir_isSet ir_n10"
 			'(ax_mp ir_catS9 @ ax_mp ir_czIsSet ir_pairIsSet))
-		(theorem F ir_catS14 () #"ir_isSet ir_n14"
-			'(ir_sIsSet ir_n13IsSet))
 		(theorem F ir_catPS ((a b set)) #"ir_isSet (ir_pair a b)"
 			'(ax_mp ir_setIsSet @ ax_mp ir_setIsSet ir_pairIsSet))
 		(theorem F ir_catZNe ((A class)) #"~ cz = ir_s A"
@@ -66,7 +64,7 @@
 		(define (catS k)
 			(mm1-nth k
 				'(ir_czIsSet ir_catS1 ir_catS2 ir_catS3 ir_catS4 ir_catS5 ir_catS6 ir_catS7 ir_catS8 ir_catS9
-					ir_catS10 ir_n11IsSet ir_n12IsSet ir_n13IsSet ir_catS14)))
+					ir_catS10 ir_n11IsSet ir_n12IsSet ir_n13IsSet ir_n14IsSet ir_n15IsSet)))
 		# proof of `~ n_i = n_j`, with `n_0 = cz`
 		(define (catNe i j)
 			(if (< i j)
@@ -113,7 +111,7 @@
 			'((0 1 anll ir_setIsSet) (1 1 anll ir_setIsSet) (2 0 anll ir_czIsSet) (3 0 anll ir_czIsSet)
 				(4 0 anll ir_czIsSet) (5 0 anll ir_czIsSet) (6 0 anll ir_czIsSet) (7 1 anll ir_setIsSet)
 				(11 0 anll ir_czIsSet) (8 2 an3l ir_catPS) (9 1 anll ir_setIsSet) (10 2 anll ir_catPS)
-				(12 0 anll ir_czIsSet) (13 0 anll ir_czIsSet) (14 0 anll ir_czIsSet)))
+				(12 0 anll ir_czIsSet) (13 0 anll ir_czIsSet) (14 0 anll ir_czIsSet) (15 0 anll ir_czIsSet)))
 		(define (tyNeg gF gB i)
 			(lambda (j)
 				(let ((%m5 (mm1-nth (- j 1) tyTab)))
@@ -126,7 +124,7 @@
 						(else (error "match: no arm matches" %m5))))))
 		(define (tyProof gF gB i pos)
 			(mm1-lazy
-				(catSel%m (tyNeg gF gB i) 15
+				(catSel%m (tyNeg gF gB i) 16
 					(if (= i 11) 9 (if (< i 8) (+ i 1) (if (< i 11) (+ i 2) (+ i 1)))) pos)))
 		# `G -> C -> x = B` for a disjunct conjunction `C` with `f` projection `p`
 		(define (catH2 gF gB p t sD)
@@ -203,6 +201,10 @@
 			#"f = ir_fShl32 -> (ir_opTy P f q r <-> q = ir_l1 (ir_tWord ir_w64) /\ r = ir_tWord ir_w64)"
 			(mm1-proof
 				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (tyProof 'Lid '(La1i ir_czIsSet) 14 '(bitrd (La1i anass) bian1)))))
+		(theorem F ir_tyLoad64 ((P class) (f q r set))
+			#"f = ir_fLoad64 -> (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tMem ir_w64) /\ r = ir_tWord ir_w64)"
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (tyProof 'Lid '(La1i ir_czIsSet) 15 '(bitrd (La1i anass) bian1)))))
 		(theorem F ir_tyGet ((P E class) (f q r set))
 			#"ir_isSet E -> f = ir_fGet E -> (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tTable ir_w64 E) /\ r = E)"
 			(mm1-proof
@@ -239,19 +241,25 @@
 								(Lcom12 (eex (Lcom12 (exp (Lsyl anl ,(catDec '(Lsyl anr anl) '(Lsyl anll anr) '(Lsyl anl anl) 10))))))
 								(ir_catExd (Lsyl anl anl) (exp (Lsyl anr ,(catDec '(Lsyl anr anll) '(Lsyl anll anr) '(Lsyl anl anll) 10))) (bitrd (La1i anass) (bitrd (Lsyl bian1 (sylc ir_catRe (Lsyl anr anll) ,(pq 'anlr 'anr))) (aneq2d (Lsyl ir_catEqR ,(pq ei (pq ei 'anr)))))))))
 						(lambda (%u25) (tac-return `(exp ,%u25)))))))
+		# effTy rows: tag, binders, setness of the tail
+		(define (effNeg gF gB i)
+			(lambda (j)
+				(let ((row (mm1-nth (- j 1) '((0 0 ir_czIsSet) (1 1 ir_setIsSet) (2 0 ir_czIsSet)))))
+					(catNegD (cadr row) 'anl (catNegF gF gB i (car row) (caddr row))))))
 		(theorem F ir_tyStore8 ((f q set))
 			#"f = ir_eStore8 -> (ir_effTy f q <-> q = ir_l3 (ir_tWord ir_w8) (ir_tWord ir_w64) (ir_tMem ir_w64))"
-			(with-dummies (aux1)
-				(catSel (lambda (j) (catNegD 1 'anl (catNegF 'Lid '(La1i ir_czIsSet) 0 1 'ir_setIsSet))) 2 1
-					'bian1)))
+			(with-dummies (aux1) (catSel (effNeg 'Lid '(La1i ir_czIsSet) 0) 3 1 'bian1)))
 		(theorem F ir_tySet ((E class) (f q set))
 			#"ir_isSet E -> f = ir_eSet E -> (ir_effTy f q <-> q = ir_l3 E (ir_tWord ir_w64) (ir_tTable ir_w64 E))"
 			(with-dummies (aux1)
 				`(exp
-					,(catSel (lambda (j) (catNegD 0 'anl (catNegF 'anr 'anl 1 0 'ir_czIsSet))) 2 2
+					,(catSel (effNeg 'anr 'anl 1) 3 2
 						`(ir_catExd anl ,(catH2 'anr 'anl 'anl 1 'ir_setIsSet)
 							(bitrd (Lsyl bian1 ,(catH3f 'anr))
 								(Lsyl ir_catEqR ,(pq 'anr (pq ei (pq (pq ei (pq ei 'anr)) ei))))))))))
+		(theorem F ir_tyStore64 ((f q set))
+			#"f = ir_eStore64 -> (ir_effTy f q <-> q = ir_l3 (ir_tWord ir_w64) (ir_tWord ir_w64) (ir_tMem ir_w64))"
+			(with-dummies (aux1) (catSel (effNeg 'Lid '(La1i ir_czIsSet) 2) 3 3 'bian1)))
 		# ir_val rows: head, word tail (or none), binders, projection, setness of the tail
 		(define vTab
 			'((0 0 0 anl ir_czIsSet) (0 1 0 anl ir_catS1) (0 2 0 anl ir_catS2) (1 #false 1 anl ir_setIsSet)
@@ -378,13 +386,15 @@
 		(define gTab
 			'((0 2 anl ir_setIsSet) (1 2 anl ir_setIsSet) #false (5 2 anll ir_czIsSet) (6 3 anll ir_czIsSet)
 				(7 4 anll ir_setIsSet) (8 3 anl ir_catPS) (9 2 anl ir_setIsSet) (10 3 anl ir_catPS)
-				(11 3 anll ir_czIsSet) (12 2 anll ir_czIsSet) (13 2 anll ir_czIsSet) (14 2 anll ir_czIsSet)))
+				(11 3 anll ir_czIsSet) (12 2 anll ir_czIsSet) (13 2 anll ir_czIsSet) (14 2 anll ir_czIsSet)
+				(15 3 anll ir_czIsSet)))
 		(define rTab
 			'((0 2 anll ir_setIsSet) (1 2 anll ir_setIsSet) #false (5 2 anll ir_czIsSet) (6 3 anll ir_czIsSet)
 				(7 4 anll ir_setIsSet) (8 3 anll ir_catPS) (9 2 anll ir_setIsSet) (10 3 anll ir_catPS)
-				(11 3 anll ir_czIsSet) (12 2 anll ir_czIsSet) (13 2 anll ir_czIsSet) (14 2 anll ir_czIsSet)))
+				(11 3 anll ir_czIsSet) (12 2 anll ir_czIsSet) (13 2 anll ir_czIsSet) (14 2 anll ir_czIsSet)
+				(15 3 anll ir_czIsSet)))
 		# number of opG / opR rows
-		(define nSem 13)
+		(define nSem 14)
 		(define (semNeg tab wrap p3 gF gB i)
 			(lambda (j) (define row (mm1-nth (- j 1) tab))
 				(if row
@@ -535,6 +545,18 @@
 							(tac-bind
 								(tac-bind (catExN (bsL3 1 'anr 'anlr) 1 `(bitrd (Lsyl bian1 (iand ,(gAt 3 'anl) ,(qP 3 'anr '(1 2 3)))) (exeqd (aneq2d (Lmpd ,(seqAt 3 1) (Lmpd ,(seqAt 3 2) (Lmpd ,(seqAt 3 3) (La1i ir_catLdCong)))))))) (lambda (%v80) (catSel%m (rNeg 'anl '(La1i ir_czIsSet) 6) nSem 5 %v80)))
 								(lambda (%u81) (tac-return `(exp @ iand ,%u79 ,%u81)))))))))
+		(theorem F ir_semLoad64 ((bound k set) (V class) (f q b a w x set))
+			#"f = ir_fLoad64 -> q = ir_l3 b a w -> ((ir_opG V f q <-> E. k (wNum V c64 c8 k /\ state_readable V c64 w a b k)) /\ (ir_opR V f q x <-> E. k (wNum V c64 c8 k /\ state_loadV V c64 c64 w a b k x)))"
+			(let ((row (λ (cong)
+							(catExN (bsL3 1 'anr 'anlr) 1
+								`(bitrd (Lsyl bian1 (iand ,(gAt 3 'anl) ,(qP 3 'anr '(1 2 3))))
+									(exeqd (aneq2d (Lmpd ,(seqAt 3 1) (Lmpd ,(seqAt 3 2) (Lmpd ,(seqAt 3 3) (La1i ,cong)))))))))))
+				(mm1-proof
+					(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+						(tac-bind (tac-bind (row 'ir_catRdCong) (lambda (g) (catSel%m (gNeg 'anl '(La1i ir_czIsSet) 15) nSem 14 g)))
+							(lambda (g)
+								(tac-bind (tac-bind (row 'ir_catLdCong) (lambda (r) (catSel%m (rNeg 'anl '(La1i ir_czIsSet) 15) nSem 14 r)))
+									(lambda (r) (tac-return `(exp @ iand ,g ,r))))))))))
 		(theorem F ir_semGet ((V E class) (f q b a w x set))
 			#"ir_isSet E -> f = ir_fGet E -> q = ir_l3 b a w -> ((ir_opG V f q <-> wW V c64 b) /\ (ir_opR V f q x <-> table_cell w a b x))"
 			(mm1-proof
@@ -662,6 +684,10 @@
 			(with-dummies (aux1 aux2)
 				(gW (psS 'ir_catS3 (psS (psS 'ir_catS2 'ir_catS2) 'ir_czIsSet)) 'ir_catS2 'ir_tyLoad8
 					'ir_valW8)))
+		(theorem F ir_gateLoad64 ((V P class) (f x set)) #"f = ir_fLoad64 -> (ir_gate V P f x <-> wW V c64 x)"
+			(with-dummies (aux1 aux2)
+				(gW (psS 'ir_catS3 (psS (psS 'ir_catS2 'ir_catS2) 'ir_czIsSet)) 'ir_catS3 'ir_tyLoad64
+					'ir_valW64)))
 		(theorem F ir_gateAddr ((bound b set) (V P S class) (f v x set))
 			#"ir_isSet S -> f = ir_fAddr v S -> (ir_gate V P f x <-> (E. b ir_block v S b e. P -> E. b ir_block x S b e. P))"
 			'(exp @ !! ir_catGateC aux1 aux2 (La1i ir_czIsSet) (Lsyl (ax_mp ir_catS1 ir_pairIsSet) anl) (imp ir_tyAddr)

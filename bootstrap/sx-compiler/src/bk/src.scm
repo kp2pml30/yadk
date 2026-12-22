@@ -24,7 +24,7 @@
 							(('fConst1 _) '(Some (tWord w1)))
 							(('fConst64 _) '(Some (tWord w64)))
 							((or 'fEq64 'fLtU64) '(Some (tWord w1)))
-							((or 'fAdd64 'fSub64 'fZext8 'fShr32 'fShl32) '(Some (tWord w64)))
+							((or 'fAdd64 'fSub64 'fZext8 'fShr32 'fShl32 'fLoad64) '(Some (tWord w64)))
 							(('fAddr _ s) `(Some (tCode ,s)))
 							(('fTable _ e) `(Some (tTable w64 ,e)))
 							(('fGet e) `(Some ,e))
@@ -110,7 +110,7 @@
 								((or 'fShr32 'fShl32 'fTrunc8)
 									(match a (('pair x 'nil) (c-src-w64 l j m t x)) (_ 'False)))
 								('fZext8 (match a (('pair x 'nil) (c-src-arg l j m t x '(tWord w8))) (_ 'False)))
-								('fLoad8
+								((or 'fLoad8 'fLoad64)
 									(match a
 										(('pair x ('pair y 'nil)) (bool-and (c-src-direct l d j m t x) (c-src-w64 l j m t y)))
 										(_ 'False))))))
@@ -123,7 +123,10 @@
 											(bool-and (c-src-w64 l j m t y) (c-src-arg l j m t z e))))
 									('eStore8
 										(bool-and (c-src-direct l d j m t x)
-											(bool-and (c-src-w64 l j m t y) (c-src-arg l j m t z '(tWord w8)))))))
+											(bool-and (c-src-w64 l j m t y) (c-src-arg l j m t z '(tWord w8)))))
+									('eStore64
+										(bool-and (c-src-direct l d j m t x)
+											(bool-and (c-src-w64 l j m t y) (c-src-w64 l j m t z))))))
 							(_ 'False)))
 					(_ 'False)))
 			# a jump's arguments a against its target's signature s: `a`'s i-th has `s`'s i-th from the end
