@@ -1,0 +1,6 @@
+import "win.mm0";
+import "ocode.mm0";
+
+--| The code of `exit C` in a window at `J` of the ELF `W`, with C below 2^12, is the CPU's exit code at J
+theorem abs_exitK (W J C L R: class): $ sx_isNat C -> paLT (natv C) u1000 -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J ->
+  abs_win W J mz (ab_puts (ab_end (sx_bExit C)) L R) -> abp_kExit W (x_addr J) (natv C) $;
