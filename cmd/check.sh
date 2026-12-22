@@ -135,6 +135,8 @@ for u in e2e bke2e; do
 	"$prove" "$t/$u.scm" "$t/$u.mm0" >"$s/$u.log" 2>&1 || { cat "$s/$u.log" >&2; fail "$u"; }
 	echo "ok: $u"
 done
+# driver/check.sh: how the runs of both commands end and hold their directory
+YA_PROVE=$prove bash "$t/driver/check.sh"
 # prem/check.sh: sx-prem's premises, decoders and controls
 YA_ELAB=$lisp YA_PROVE=$prove bash "$t/prem/check.sh"
 # wasmcc.sh: its decoder; its end to end run with WASMCC_E2E=1

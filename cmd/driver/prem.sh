@@ -22,6 +22,9 @@ runtime=${runtime:-$spec/elab}
 libraries=${libraries:-$runtime}
 # shellcheck source=../../elab/roots.sh
 source "$runtime/roots.sh"
+me=sx-prem
+# shellcheck source=steps.sh
+source "$driver/steps.sh"
 tree=${TREE:-}
 if [[ -z $tree ]]; then
 	d=$PWD
@@ -57,10 +60,8 @@ done
 [[ -f $spec/cmd/prem/lemmas.mm0 ]] || { echo "sx-prem: no shipped $spec/cmd/prem/lemmas.mm0" >&2; exit 2; }
 [[ -f $tree/cmd/prem/lemmas.mm0 ]] || { echo "sx-prem: no $tree/cmd/prem/lemmas.mm0" >&2; exit 2; }
 if [[ -n $keep ]]; then
-	mkdir -p -- "$keep"
-	mkdir -- "$keep/.lock" 2>/dev/null || { echo "sx-prem: $keep is in use by another run (else delete $keep/.lock)" >&2; exit 2; }
+	hold_dir "$keep"
 	s=$keep
-	trap 'rmdir -- "$s/.lock"' EXIT
 	rm -f -- "$s/honest/proof.mmb" "$s/honest/proof.mmu" "$s/control.mmu" "$s/control.mmb" "$s/claim.mm0" "$s/trusted.mm0" "$s/full.mm0" "$s/joined.mm0" "$s/proof.mmb" "$s/proof.mmb.keep" "$s/proof.scm" "$s/control.mm0"
 else
 	s=$(mktemp -d)
@@ -71,16 +72,6 @@ export RUST_MIN_STACK=67108864
 export YA_LISP_JOBS=${YA_LISP_JOBS:-4}
 lisp=$(command -v ya-elab)
 
-now() { date +%s.%N; }
-# timed NAME COMMAND...: COMMAND, its time on stderr as NAME, its status
-timed() {
-	local name=$1 t0 status=0
-	shift
-	t0=$(now)
-	"$@" || status=$?
-	awk -v n="$name" -v a="$t0" -v b="$(now)" 'BEGIN { printf "sx-prem: time %s %.2f s\n", n, b - a }' >&2
-	return "$status"
-}
 # the steps run where set -e does not hold (timed's caller tests them): each status is tested
 # gen DIR CONTROL: the claim and the proof program into DIR
 gen() { "$lisp" -I "$runtime" -I "$spec" "$s/gen.scm" "$module" "$1" "$tree" "$2" "${decoders:--}" "$b" "$k" ${args[@]+"${args[@]}"} || return 1; }
