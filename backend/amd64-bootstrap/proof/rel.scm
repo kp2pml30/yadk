@@ -21,6 +21,7 @@
 			#"(Q = elf_entry /\ D = Tb0 (Tb1 u2)) /\ E. r E. k E. j E. e (((A = elf_state Q r k /\ B = yb_state mz mz j) /\ (elf_image k N = W /\ pr j (pr mz (pr (pAdd Q D) e)) e. C)) /\ abp_mem N k mz)")
 		(def F abp_agree ((N A B class) (dummy p r k m g j set)) wff
 			#"E. p E. r E. k E. m E. g E. j ((A = elf_state p r k /\ B = yb_state m g j) /\ abp_mem N k m)")
+		(def F abp_rcx ((A class) (dummy p r k set)) wff #"A. p A. r A. k (A = elf_state p r k -> pNat (x_reg r x_rcx))")
 		(def F abp_go ((N Q D class) (dummy x y s h e p r k set)) class
 			#"relationClass x y (E. s E. h E. e E. p E. r E. k ((x = pr s h /\ pr s (pr e (elf_state p r k)) e. elf_step N) /\ ((paLT Q p /\ paLT p (pAdd Q D)) /\ (e = mz /\ y = pr (elf_state p r k) h \/ ~ e = mz /\ y = pr (elf_state p r k) (pr e h)))))")
 		(def F abp_rel ((P L N W C class) (dummy a b a0 b0 q d h z i w e set)) class

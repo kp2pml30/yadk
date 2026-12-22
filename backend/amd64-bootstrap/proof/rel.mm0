@@ -24,6 +24,8 @@ def abp_pre (N W C A B Q D: class) (.r .k .j .e: set): wff = $ (Q = elf_entry /\
 --| ELF state `A` has the bottom state `B`'s memory, by `abp_mem`
 def abp_agree (N A B: class) (.p .r .k .m .g .j: set): wff = $
   E. p E. r E. k E. m E. g E. j ((A = elf_state p r k /\ B = yb_state m g j) /\ abp_mem N k m) $;
+--| Where `A` is an ELF state, its rcx is a number, as MOV cl needs
+def abp_rcx (A: class) (.p .r .k: set): wff = $ A. p A. r A. k (A = elf_state p r k -> pNat (x_reg r x_rcx)) $;
 --| A step of the ELF to a state whose rip is within `Q + 1` to `Q + D - 1`, on pairs of a state and the events so far
 def abp_go (N Q D: class) (.x .y .s .h .e .p .r .k: set): class = $ relationClass x y (E. s E. h E. e E. p E. r E. k (
   (x = pr s h /\ pr s (pr e (elf_state p r k)) e. elf_step N) /\ ((paLT Q p /\ paLT p (pAdd Q D)) /\
