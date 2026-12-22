@@ -157,4 +157,11 @@
 		(theorem F local abs_tparCons ((H Y K class)) #"sx_isBTy H -> sx_isList sxt_BTy Y -> sx_isNat K -> ab_tparams (sx_Cons H Y) K = sx_Cons (sx_tbind K H) (ab_tparams Y (nat_inc K))"
 			(lets ((cT `(sylc sx_isList_Cons (Lsyl sx_isBTy_el ,(h 1 3)) ,(h 2 3))))
 				`(exp (exp ,(tr `(Lmpd (Lsyl sx_indSet ,(h 3 3)) (Lmpd (Lsyl sx_indSet ,cT) (Lsyl abs_tparStep (Lsyl ,bt-sized ,cT)))) `(Lsyl ws_ifF ,(ne 'Cons 'Nil))
-					`(sylc sx_Cons_eq (sylc sx_tbind_eq ,refl (La1i sx_arg1Node)) (sylc ab_tparamsEq (La1i sx_arg2Node) ,refl)))))))))
+					`(sylc sx_Cons_eq (sylc sx_tbind_eq ,refl (La1i sx_arg1Node)) (sylc ab_tparamsEq (La1i sx_arg2Node) ,refl)))))))
+		(theorem F local abs_hasNil ((N class)) #"sx_isNat N -> ab_has sx_Nil N = sx_False"
+			(tr `(Lmpd (Lsyl sx_indSet Lid) (Lmpd (La1i sx_Nil_set) (Lsyl abs_hasStep (La1i (ax_mp sx_isList_Nil ,tb-sized))))) '(Lsyl ws_ifT (La1i sx_headNode))))
+		(define (false-true p) `(Lmpd ,(tr (sym '(La1i sx_headNode)) `(Lsyl sx_headEq ,p) '(La1i sx_headNode)) (La1i (ax_mp ,(sx-sym-ne 'False 'True) absurd))))
+		(theorem F pub abs_tyNil () #"abs_tyOf sx_Nil = mz"
+			`(ax_mp tru @ !! mAbsCond p @ ibid (La1i @ !! eex y @ !! eex v @ Lsyl (!! eex x
+					,(false-true (tr (sym '(Lsyl abs_hasNil (Lsyl anl anl))) '(Lsyl anr anl)))) anr)
+				(La1i @ ax_mp eqid (Lcom12 absurd))))))

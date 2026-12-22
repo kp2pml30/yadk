@@ -7,3 +7,5 @@ theorem abs_tyAt (E: class) (y v: set) {x: set}: $ pr y v e. abs_tyOf E <-> E. x
 theorem abs_tyFun (E: class) (y u v: set): $ pr y u e. abs_tyOf E -> pr y v e. abs_tyOf E -> u = v $;
 --| Consing a binding sets its name in the types
 theorem abs_tyCons (X T E: class): $ sx_isNat X -> sx_isBTy T -> sx_isList sxt_TBind E -> abs_tyOf (sx_Cons (sx_tbind X T) E) = yb_set (abs_tyOf E) (natv X) (sxd_ty T) $;
+--| No name is bound in `Nil`
+theorem abs_tyNil: $ abs_tyOf sx_Nil = mz $;
