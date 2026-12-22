@@ -1,0 +1,8 @@
+import "let.mm0";
+--| A step from a branch is silent, to its arm by the value of its name
+theorem abp_ybBranchE (P L: class) (m g c i j t: set) {e r: set}: $ pr (yb_state m g (yb_branch c i j)) t e. yb_step P L ->
+  E. e E. r (t = pr e r /\ (e = mz /\ (yb_at g c (yb_bv u1) u1 /\ r = yb_state m g i \/
+    yb_at g c (yb_bv u1) mz /\ r = yb_state m g j))) $;
+--| A step from an exit is its event, with the word in its name, and ends
+theorem abp_ybExitE (P L: class) (m g c t: set) {e r w: set}: $ pr (yb_state m g (linux_amd64_exit c)) t e. yb_step P L ->
+  E. e E. r (t = pr e r /\ E. w (yb_at g c (yb_bv u40) w /\ (e = linux_amd64_exitEvent w /\ r = mz))) $;

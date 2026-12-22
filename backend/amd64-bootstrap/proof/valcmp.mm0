@@ -1,0 +1,15 @@
+import "eff.mm0";
+import "inv.mm0";
+--| Each outcome of `yb_eq y z`, with `a` and `b` in their cells and the bit of `a = b` in cell `X`, is silent, keeps the
+--| memory and has as value that bit
+theorem abp_eqOut (P L G M K K2 T X: class) (y z a b: set) {v n e s: set}:
+  $ abp_cells K G T -> (mem_raw_loadRel K (abp_cell y) u8 a /\ mem_raw_loadRel K (abp_cell z) u8 b) /\
+      (a = b /\ mem_raw_loadRel K2 (abp_cell X) u8 u1 \/ ~ a = b /\ mem_raw_loadRel K2 (abp_cell X) u8 mz) ->
+    A. v A. n A. e (yb_op P L (yb_eq y z) G M v n e -> (n = M /\ e = mz) /\
+      E. s (v = pr (yb_bv u1) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s)) $;
+--| The same of `yb_ltu y z` and the bit of `a < b`
+theorem abp_ltuOut (P L G M K K2 T X: class) (y z a b: set) {v n e s: set}:
+  $ abp_cells K G T -> (mem_raw_loadRel K (abp_cell y) u8 a /\ mem_raw_loadRel K (abp_cell z) u8 b) /\
+      (paLT a b /\ mem_raw_loadRel K2 (abp_cell X) u8 u1 \/ ~ paLT a b /\ mem_raw_loadRel K2 (abp_cell X) u8 mz) ->
+    A. v A. n A. e (yb_op P L (yb_ltu y z) G M v n e -> (n = M /\ e = mz) /\
+      E. s (v = pr (yb_bv u1) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s)) $;

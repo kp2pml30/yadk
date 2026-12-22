@@ -1,0 +1,26 @@
+import "callsys.mm0";
+import "ops.mm0";
+import "let.mm0";
+--| A step of the bottom's read or write: its event, the state after it, the cells of the arguments and the outcome
+theorem abp_scStepR (P L: class) (m g x j f a n p: set) {xf xa xn rr n2 e2: set}:
+  $ pr (yb_state m g (yb_let x (linux_amd64_read f a n) j)) p e. yb_step P L -> E. xf E. xa E. xn E. rr E. n2 E. e2 (
+  p = pr e2 (yb_state n2 (yb_set g x (pr (yb_bv u40) rr)) j) /\
+  (((yb_at g f (yb_bv u40) xf /\ yb_at g a (yb_bv u40) xa) /\ yb_at g n (yb_bv u40) xn) /\ linux_amd64_readRel m xf xa xn rr n2 e2)) $;
+theorem abp_scStepW (P L: class) (m g x j f a n p: set) {xf xa xn rr e2: set}:
+  $ pr (yb_state m g (yb_let x (linux_amd64_write f a n) j)) p e. yb_step P L -> E. xf E. xa E. xn E. rr E. e2 (
+  p = pr e2 (yb_state m (yb_set g x (pr (yb_bv u40) rr)) j) /\
+  (((yb_at g f (yb_bv u40) xf /\ yb_at g a (yb_bv u40) xa) /\ yb_at g n (yb_bv u40) xn) /\ linux_amd64_writeRel m xf xa xn rr e2)) $;
+--| It has the cells of the arguments, and the window readable
+theorem abp_scCellsR (P L: class) (m g x j f a n p: set) {xf xa xn: set}: $ pr (yb_state m g (yb_let x (linux_amd64_read f a n) j)) p e. yb_step P L ->
+  E. xf E. xa E. xn (((yb_at g f (yb_bv u40) xf /\ yb_at g a (yb_bv u40) xa) /\ yb_at g n (yb_bv u40) xn) /\ mem_raw_readable m xa xn) $;
+theorem abp_scCellsW (P L: class) (m g x j f a n p: set) {xf xa xn: set}: $ pr (yb_state m g (yb_let x (linux_amd64_write f a n) j)) p e. yb_step P L ->
+  E. xf E. xa E. xn (((yb_at g f (yb_bv u40) xf /\ yb_at g a (yb_bv u40) xa) /\ yb_at g n (yb_bv u40) xn) /\ mem_raw_readable m xa xn) $;
+--| The bottom steps by read or write with the event of the ELF's syscall, its memory in the ELF's
+theorem abp_scSysR (P L N W: class) (m g x j f a n k xf xa xn p s m2 e: set) {u: set}:
+  $ ((yb_at g f (yb_bv u40) xf /\ yb_at g a (yb_bv u40) xa) /\ yb_at g n (yb_bv u40) xn) -> mem_raw_readable m xa xn -> pNat xa ->
+  yb_bits (pMul u8 u8) xn -> abp_scCall N W m k xf xa xn mz s m2 e ->
+  E. u (pr (yb_state m g (yb_let x (linux_amd64_read f a n) j)) (pr e u) e. yb_step P L /\ abp_agree N (elf_state p s m2) u) $;
+theorem abp_scSysW (P L N W: class) (m g x j f a n k xf xa xn p s m2 e: set) {u: set}:
+  $ ((yb_at g f (yb_bv u40) xf /\ yb_at g a (yb_bv u40) xa) /\ yb_at g n (yb_bv u40) xn) -> mem_raw_readable m xa xn -> pNat xa ->
+  yb_bits (pMul u8 u8) xn -> abp_scCall N W m k xf xa xn u1 s m2 e ->
+  E. u (pr (yb_state m g (yb_let x (linux_amd64_write f a n) j)) (pr e u) e. yb_step P L /\ abp_agree N (elf_state p s m2) u) $;

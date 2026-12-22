@@ -1,0 +1,85 @@
+# Concatenation of octet sequences is associative, and the octets of 2 appended lists are theirs concatenated
+(define-library (backend amd64-bootstrap proof sx bcat)
+	(import (owl toplevel)
+		(core file)
+		(bootstrap sx lib context)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(prefix (only (backend amd64-bootstrap proof sx oct) F) backend/amd64-bootstrap/proof/sx/oct:)
+		(prefix (only (backend amd64-bootstrap proof sx list) F) backend/amd64-bootstrap/proof/sx/list:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-bootstrap/proof/sx/bcat"))
+		(import-unit F backend/amd64-bootstrap/proof/sx/oct:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/list:F)
+		(define refl '(La1i mEqId))
+		(define (h k n) (cond ((= n 1) 'Lid) ((= k n) 'anr) (else `(Lsyl ,(h k (- n 1)) anl))))
+		(define (ne a b) `(mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne a b))))
+		(define nat-sized '(ax_mp sxt_NatSized sx_isListSized))
+		(define (len-ty ty) `(sylc list_lenTy ,ty (La1i sxt_NatSized)))
+		# the index j of an octet of T, a number
+		(define (at-nat s at j) `(word_belowNat (Lsyl anl (sylc (!! bytes_bound ,j b) ,s ,at))))
+
+		# -- Associativity, octet by octet: under the 3 sequences and an octet of one side, the other side has it
+
+		(theorem F local abs_catAtL ((P N S M T K class) (bound i b set))
+			#"bytes_seq P N -> bytes_seq S M -> bytes_seq T K -> bytes_at (bytes_cat P N (bytes_cat S M T)) i b -> bytes_at (bytes_cat (bytes_cat P N S) (pAdd N M) T) i b"
+			(lets ((g (λ (k) `(Lsyl ,(h k 4) (Lsyl anl anl))))
+					(r2 `(sylc (!! bytes_catR k) anrl
+						,(tr `(Daddass (Lsyl bytes_nat ,(g 1)) (Lsyl bytes_nat ,(g 2)) ,(at-nat (g 3) 'anrl 'k))
+							`(sylc pAddEq ,refl anrr) '(Lsyl anrr anl))))
+					(l2 `(Lsyl bytes_catL (sylc (!! bytes_catR j) anr (Lsyl anrr anl))))
+					(right `(!! bytes_catCases k anrl ,l2 ,r2)))
+				`(exp @ exp @ exp (!! bytes_catCases j anr (Lsyl bytes_catL (Lsyl bytes_catL anr)) ,right))))
+		(theorem F local abs_catAtR ((P N S M T K class) (bound i b set))
+			#"bytes_seq P N -> bytes_seq S M -> bytes_seq T K -> bytes_at (bytes_cat (bytes_cat P N S) (pAdd N M) T) i b -> bytes_at (bytes_cat P N (bytes_cat S M T)) i b"
+			(lets ((left `(!! bytes_catCases k anr (Lsyl bytes_catL anr) (sylc (!! bytes_catR k) (Lsyl bytes_catL anrl) anrr)))
+					(g1 (λ (k) `(Lsyl ,(h k 4) anl))) (g2 (λ (k) `(Lsyl ,(h k 4) (Lsyl anl anl))))
+					(nm2 `(Lsyl bytes_nat ,(g2 2))) (nj2 (at-nat (g2 3) '(Lsyl anrl anl) 'j))
+					(body `(sylc (!! bytes_catR x) (sylc (!! bytes_catR j) (Lsyl anrl anl) ,(sym 'anrr))
+						,(tr `(sylc pAddEq ,refl anrr) (sym `(Daddass (Lsyl bytes_nat ,(g2 1)) ,nm2 ,nj2)) '(Lsyl anrr anl))))
+					(right `(!! opsUseNat x (sylc pAddNat (Lsyl bytes_nat ,(g1 2)) ,(at-nat (g1 3) 'anrl 'j)) ,body)))
+				`(exp @ exp @ exp (!! bytes_catCases j anr ,left ,right))))
+		(theorem F pub abs_catAss ((P N S M T K class))
+			#"bytes_seq P N -> bytes_seq S M -> bytes_seq T K -> bytes_cat P N (bytes_cat S M T) = bytes_cat (bytes_cat P N S) (pAdd N M) T"
+			(lets ((s (λ (k) (h k 3)))
+					(sl `(sylc bytes_catSeq ,(s 1) (sylc bytes_catSeq ,(s 2) ,(s 3))))
+					(sr `(sylc bytes_catSeq (sylc bytes_catSeq ,(s 1) ,(s 2)) ,(s 3)))
+					(all `(!! iald i @ !! iald b @ ibid (sxn_syl3 (!! abs_catAtL i b) ,(s 1) ,(s 2) ,(s 3))
+						(sxn_syl3 (!! abs_catAtR i b) ,(s 1) ,(s 2) ,(s 3)))))
+				`(exp @ exp ,(mp* '(!! bytes_ext i b) sl sr all))))
+
+		# -- The octets of list_append A B, by induction on A
+
+		(theorem F local abs_appCg ((X Y B class))
+			#"X = Y -> ((sx_isList abs_byte B -> sxd_bytes (list_append X B) = bytes_cat (sxd_bytes X) (natv (list_len X)) (sxd_bytes B)) <-> (sx_isList abs_byte B -> sxd_bytes (list_append Y B) = bytes_cat (sxd_bytes Y) (natv (list_len Y)) (sxd_bytes B)))"
+			'(imeq2d (Teqeqd (Lsyl sxd_bytesEq (sylc list_appendEq Lid (La1i mEqId)))
+				(Lmpd (La1i mEqId) (sylc ws_catEq (Lsyl sxd_bytesEq Lid) (Lsyl natvEq (Lsyl list_lenEq Lid)))))))
+		(theorem F pub abs_bytesApp ((A B class))
+			#"sx_isList abs_byte A -> sx_isList abs_byte B -> sxd_bytes (list_append A B) = bytes_cat (sxd_bytes A) (natv (list_len A)) (sxd_bytes B)"
+			(lets ((abI '(!! sx_abI w u abs_appCg)) (ihE '(!! sx_abE w u abs_appCg))
+					(nil-len `(ax_mp sx_Nil_set ,(tr `(Lsyl natvEq (mEqTrd (Lmpd Lid (La1i (ax_mp (ax_mp sx_isList_Nil ,nat-sized) abs_octLl)))
+						(Lsyl ws_ifT (La1i sx_headNode)))) '(La1i natv_Z))))
+					(bS '(Lsyl anr (Lsyl abs_octSeq Lid)))
+					(nil-eq (tr '(Lsyl sxd_bytesEq (Lsyl abs_appNilT (Lsyl sx_indSet (Lsyl anl (Lsyl abs_octSeq Lid))))) (sym `(Lsyl bytes_catEmptyL ,bS))
+						(sym (mp* 'ws_catEq '(La1i sxd_bytesNil) `(La1i ,nil-len) refl))))
+					(hn `(ax_mp ,nil-eq (ax_mp sx_Nil_set ,abI)))
+					# under ((x ec. abs_byte /\ sx_isList abs_byte l) /\ l ec. P) /\ sx_isList abs_byte B
+					(xB '(Lsyl abs_byteE (Lsyl sx_elOf (Lsyl anl (Lsyl anl anl)))))
+					(xN `(Lsyl anl ,xB)) (xL `(Lsyl anr ,xB))
+					(lS '(Lsyl abs_octSeq (Lsyl anr (Lsyl anl anl)))) (lT `(Lsyl anl ,lS)) (lQ `(Lsyl anr ,lS))
+					(bQ '(Lsyl abs_octSeq anr)) (bT `(Lsyl anl ,bQ)) (bQs `(Lsyl anr ,bQ))
+					(ih `(Lmpd anr (Lsyl ,ihE (Lsyl sx_elOf (Lsyl anr anl)))))
+					(cT `(sylc sx_isList_Cons (Lsyl sx_isNat_el ,xN) ,lT))
+					(pl `(Lsyl natvNat ,(len-ty lT)))
+					(len (tr `(Lsyl natvEq ,(tr `(Lmpd (Lsyl sx_indSet ,cT) (Lsyl abs_octLl (Lsyl ,nat-sized ,cT))) `(Lsyl ws_ifF ,(ne 'Cons 'Nil))
+								`(Lsyl nat_incEq (Lsyl list_lenEq (La1i sx_arg2Node)))))
+							`(Lsyl sxa_incV ,(len-ty lT))
+							(sym `(mEqTrd (DaddS1 (La1i pZeroNat) ,pl) (Lsyl Tsuceq (Dadd01 ,pl))))))
+					(app `(Lsyl abs_appCons (iand (Lsyl ,nat-sized ,cT) (iand (Lsyl sx_indSet ,xN) (iand (Lsyl sx_indSet ,lT) (Lsyl sx_indSet ,bT))))))
+					(step (tr `(Lsyl sxd_bytesEq ,app)
+						`(sylc sxd_bytesCons ,xN ,(mp* 'list_appendTy lT bT '(La1i sxt_NatSized)))
+						`(Lsyl seq_consCong ,ih)
+						(mp* 'abs_catAss `(sylc bytes_oneSeqC (Lsyl natvNat ,xN) ,xL) lQ bQs)
+						(sym (mp* 'ws_catEq `(sylc sxd_bytesCons ,xN ,lT) len refl))))
+					(hc `(exp (exp (sylc ,abI (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set))) (exp ,step))))))
+				`(Lsyl ,ihE (!! sx_isListInd x l ,hn ,hc))))))

@@ -1,0 +1,23 @@
+import "jumpbot.mm0";
+--| The code at `q` of the moves of `a`, PUSH w and RET meets `abp_siteOk` for `jump b a`: the code of each body of `b` is at
+--| `w`, below 2^31 and outside this code
+theorem abp_jumpSite (P L N W C: class) (q r k m g b a t n w: set) {s j d x i y jj uu d9 s9 m9 a1 h1 b1 z1 i1 w1 ee cc uv pp i0 o0 p0 v tt vv uq ga gb gc gd ge gf p3 s3 m3 pq rr kk uw q1 d1: set}:
+  $ (xSet W /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) /\
+    (A. s A. j (pr b (pr s j) e. P -> E. d (pr j (pr s (pr w d)) e. C /\ paLT mz d)) /\
+     (paLT w u80000000 /\ ~ (paLT q w /\ paLT w (pAdd q (pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) n) (Tb0 (Tb1 u1))))))) ->
+  pNat q /\ (abp_kArgs W q a n /\ (abp_kPush32 W (pAdd q (pMul (Tb0 (Tb0 (Tb1 u1))) n)) w /\
+    abp_kRet W (pAdd (pAdd q (pMul (Tb0 (Tb0 (Tb1 u1))) n)) (Tb1 u2)))) ->
+  (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
+  (A. i A. y (pr i y e. a -> pNat i)) ->
+  abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_jump b a)) q (pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) n) (Tb0 (Tb1 u1))) $;
+--| The code at `q` of PUSH [cell c], the moves of `a` and RET meets `abp_siteOk` for `jumpInd c a`: the code of each body
+--| at a block's word is there, below 2^31 and outside this code
+theorem abp_jumpIndSite (P L N W C: class) (q r k m g c a t n: set) {b w s j d x i y s0 jj tw b0 uu d9 i0 o0 p0 v tt vv z1 i1 w1 a1 h1 b1 ee cc uv ga gb gc gd ge gf p3 s3 m3 pq rr kk uw q1 d1 s9 m9 pp: set}:
+  $ (xSet W /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) /\
+    A. b A. w A. s A. j (pr b w e. L -> pr b (pr s j) e. P -> E. d (pr j (pr s (pr w d)) e. C /\ paLT mz d) /\
+      (paLT w u80000000 /\ ~ (paLT q w /\ paLT w (pAdd q (pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) n) (Tb1 (Tb1 u1))))))) ->
+  pNat q /\ (abp_kPush W q c /\ (abp_kArgs W (pAdd q (Tb0 (Tb1 u1))) a n /\
+    abp_kRet W (pAdd (pAdd q (Tb0 (Tb1 u1))) (pMul (Tb0 (Tb0 (Tb1 u1))) n)))) ->
+  (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
+  (A. i A. y (pr i y e. a -> pNat i)) ->
+  abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_jumpInd c a)) q (pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) n) (Tb1 (Tb1 u1))) $;

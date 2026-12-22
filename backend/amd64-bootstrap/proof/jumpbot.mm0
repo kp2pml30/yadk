@@ -1,0 +1,17 @@
+import "moves.mm0";
+import "sitebi.mm0";
+--| Where the bottom has no step, it is undefined in every state `abp_siteOk` takes
+theorem abp_siteStuck (P L N W C A Q D: class) (m g k: set) {u: set}:
+  $ ~ E. u pr (yb_state m g k) u e. yb_step P L -> abp_siteOk P L N W C A (yb_state m g k) Q D $;
+--| A step from a jump and from a jump to a code value is silent, to the target's body with the arguments
+theorem abp_ybJumpE (P L: class) (m g b a t: set) {j: set}: $ pr (yb_state m g (yb_jump b a)) t e. yb_step P L ->
+  E. j (t = pr mz (yb_state m (yb_args g a) j) /\ (yb_argsOk g a /\ pr b (pr (yb_types (yb_args g a)) j) e. P)) $;
+theorem abp_ybJumpIndE (P L: class) (m g c a t: set) {j w: set}: $ pr (yb_state m g (yb_jumpInd c a)) t e. yb_step P L ->
+  E. j E. w (t = pr mz (yb_state m (yb_args g a) j) /\ (yb_argsOk g a /\
+    (yb_at g c (yb_code (yb_types (yb_args g a))) w /\ yb_blockAt P L (yb_types (yb_args g a)) w j))) $;
+--| After the moves of the arguments `A` the ELF at `B` is at the start of the target's code with the bottom's arguments
+theorem abp_jumpAt (N W C A Q n B D: class) (r k s x m g t j u: set) {i y: set}
+  (hg: $ xSet (yb_args g A) $) (ht: $ xSet (yb_types (yb_args g A)) $):
+  $ abp_mvEnd N W A r k s x -> (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) -> abp_kArgs W Q A n ->
+    (A. i A. y (pr i y e. A -> pNat i)) -> u = yb_state m (yb_args g A) j ->
+    pr j (pr (yb_types (yb_args g A)) (pr B D)) e. C /\ paLT mz D -> abp_at N W C (elf_state B s x) u B D $;

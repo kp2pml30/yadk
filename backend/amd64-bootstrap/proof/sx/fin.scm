@@ -1,0 +1,37 @@
+# The layout and the code map of each program of the backend, from the code of each form of body at its site
+(define-library (backend amd64-bootstrap proof sx fin)
+	(import (owl toplevel)
+		(core file)
+		(prefix (only (backend amd64-bootstrap proof sx hcode) F) backend/amd64-bootstrap/proof/sx/hcode:)
+		(prefix (only (backend amd64-bootstrap proof sx hglue) F) backend/amd64-bootstrap/proof/sx/hglue:)
+		(prefix (only (backend amd64-bootstrap proof sx hset) F) backend/amd64-bootstrap/proof/sx/hset:)
+		(prefix (only (backend amd64-bootstrap proof sx hgeo) F) backend/amd64-bootstrap/proof/sx/hgeo:)
+		(prefix (only (backend amd64-bootstrap proof sx hgeo2) F) backend/amd64-bootstrap/proof/sx/hgeo2:)
+		(prefix (only (backend amd64-bootstrap proof sx hend) F) backend/amd64-bootstrap/proof/sx/hend:)
+		(prefix (only (backend amd64-bootstrap proof sx hbr) F) backend/amd64-bootstrap/proof/sx/hbr:)
+		(prefix (only (backend amd64-bootstrap proof sx hlet) F) backend/amd64-bootstrap/proof/sx/hlet:)
+		(prefix (only (backend amd64-bootstrap proof sx opk) F) backend/amd64-bootstrap/proof/sx/opk:)
+		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-bootstrap/proof/sx/fin"))
+		(import-unit F logic/nat/peano/logic/cong:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/hcode:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/hglue:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/hset:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/hgeo:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/hgeo2:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/hend:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/hbr:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/hlet:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/opk:F)
+		(define site-p
+			`(!! abs_siteOk e a z b w (!! abs_hGeo e a z b w j r1 j1 k h1 x1 y1 k9 h9 i1 i2 c i3) (!! abs_hTy e a z r1)
+				(!! abs_hbLet e a z b w j x f g t l r n v s (!! abs_opKAll b w j x f g t l r n v s y h2 c3 k9 h9 y3 i1 i2 i3 i4 p q j1 r1 x2)) (!! abs_hbDo e a z b w j x f g t l r n v s (!! abs_opKAll b w j x f g t l r n v s y h2 c3 k9 h9 y3 i1 i2 i3 i4 p q j1 r1 x2)) (!! abs_hbBranch e a z) (!! abs_hbJump e a z) (!! abs_hbJumpInd e a z) (!! abs_hbExit e a z)))
+		(define ok-p
+			`(!! abs_codeOkOf b s k w d j t q y u v e a z j1 r1 c h1 h2 x1 y1 x2 y2 k9 h9 c3 y3 i1 i2 i3 i4
+				abs_hLen (!! abs_hNe t) abs_hPro (!! abs_hEnt k d i1 w j h1 b c j1 t q y u v e a z)
+				(!! abs_hBlk b s k w d k9 h9 u v e a z j h1 x1 y1) ,site-p (exp (iand (Lsyl abs_lofSet anl) (Lsyl abs_cofSet anl)))))
+		(theorem F pub abs_sxCode ((bound p x l c b0 o0 p1 x1 b s k w d j t q y u v e a z j1 r1 h1 h2 y1 x2 y2 k9 h9 c3 y3 i1 i2 i3 i4 f g r n set))
+			#"A. p A. x (pr p x e. abs_B -> E. l E. c (yb_layout p l /\ abp_codeOk p l x c))"
+			`(!! abs_hcode p x b0 o0 p1 x1 l c (!! ax_gen b0 (!! ax_gen o0 ,ok-p))))))

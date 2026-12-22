@@ -1,0 +1,19 @@
+import "top.mm0";
+--| With the events `h` so far, the bottom is at `B` still, or 1 step on with the 1 event
+def abp_bAfter (P L B: class) (h b .e: set): wff = $ h = mz /\ b = B \/ E. e (h = pr e mz /\ pr B (pr e b) e. yb_step P L) $;
+--| The ELF at `a` within the code at `Q` of `D` octets goes on, and each of its steps either stays within it, silent or
+--| with the 1 event of a bottom step from `b`, or leaves it: the bottom stays or steps with the same event, and both end or
+--| are at the start of a code of `abp_at`
+def abp_stepOk (P L N W C Q D: class) (a h b .e .c .p .r .k .u .q .d: set): wff = $
+  ~ run_ub (elf_step N) a /\ A. e A. c (pr a (pr e c) e. elf_step N ->
+    E. p E. r E. k ((c = elf_state p r k /\ (paLT Q p /\ paLT p (pAdd Q D))) /\
+      (e = mz /\ abp_agree N c b \/ (~ e = mz /\ h = mz) /\ E. u (pr b (pr e u) e. yb_step P L /\ abp_agree N c u))) \/
+    E. u ((e = mz /\ u = b \/ pr b (pr e u) e. yb_step P L) /\ (c = mz /\ u = mz \/ E. q E. d abp_at N W C c u q d))) $;
+--| Every state that the ELF reaches from `A` within the code at `Q`, with the bottom from `B` as `abp_rel` has it, is
+--| where the bottom is undefined or meets `abp_stepOk`
+def abp_siteOk (P L N W C A B Q D: class) (.a .h .b: set): wff = $ A. a A. h A. b (((abp_goRun N Q D A a h /\
+  abp_bAfter P L B h b) /\ (abp_agree N a b /\ abp_ybStateEnv b)) -> run_ub (yb_step P L) b \/ abp_stepOk P L N W C Q D a h b) $;
+--| Each start of a code of `abp_at` or `abp_pre` with rcx a number meets `abp_siteOk`
+def abp_sitesOk (P L N W C: class) (.a .b .q .d: set): wff = $
+  A. a A. b A. q A. d (((abp_at N W C a b q d \/ abp_pre N W C a b q d) /\ abp_rcx a) -> abp_siteOk P L N W C a b q d) $;
+theorem abp_opSim (P L N W C: class): $ abp_sitesOk P L N W C -> abp_opOk P L N W C $;

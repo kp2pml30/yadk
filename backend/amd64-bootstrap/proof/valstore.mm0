@@ -1,0 +1,29 @@
+import "valload.mm0";
+import "frame.mm0";
+import "mem.mm0";
+--| The octets of the window of a writable store of 8 are in the bottom's memory, so not in the frame
+theorem abp_stWin (N B M P: class) {i j o: set}: $ abp_mem N B M -> mem_raw_writable M P u8 ->
+  A. i (seq_win P u8 i -> ~ abp_frame N i) $;
+--| The ELF's memory after a store of 8 has the bottom's memory after it
+theorem abp_storeMem (N B M P X K2 M2: class) {i o p j a1 a2 a3 c1: set}: $ pNat P -> abp_mem N B M ->
+  mem_raw_storeRel M P u8 X M2 -> mem_raw_storeRel B P u8 X K2 -> abp_mem N K2 M2 $;
+--| A store of 8 at a writable address of the bottom's memory keeps the cells of the ELF's
+theorem abp_storeCells (N B M P X K2: class) {y v w i j k o: set}: $ pNat P -> abp_mem N B M -> mem_raw_writable M P u8 ->
+  mem_raw_storeRel B P u8 X K2 -> abp_cellsEq B K2 $;
+--| What the end of the ELF within a store of a word says of the memories, from the memory it stores to
+theorem abp_stoEnd (N M K K2 A B M2: class) {b i o p j a1 a2 a3 c1 y v w k o2: set}: $ (pNat A /\ paLT A word_mod64) ->
+  mem_raw_storeRel M A u8 B M2 -> E. b ((abp_mem N b M /\ abp_cellsEq K b) /\
+    mem_raw_storeRel b (a64_wrap (pAdd A mz)) u8 B K2) -> abp_cellsEq K K2 /\ abp_mem N K2 M2 $;
+theorem abp_rdC (K A B Kn: class): $ A = B -> (mem_raw_readable K A Kn <-> mem_raw_readable K B Kn) $;
+theorem abp_opVC (P L F G M V N E V2 E2: class): $ V = V2 /\ E = E2 ->
+  (yb_op P L F G M V N E <-> yb_op P L F G M V2 N E2) $;
+--| The outcome of a store of the names `A` and `B` of `K` octets
+theorem abp_opStoreC (P L G M V M2 E A K B: class) {p x: set} (hA: $ xSet A $) (hB: $ xSet B $) (hK: $ xSet K $):
+  $ yb_op P L (mem_raw_store A K B) G M V M2 E -> (V = mz /\ E = mz) /\
+    E. p E. x (yb_at G A (yb_bv u40) p /\ (yb_at G B (yb_bv (pMul u8 K)) x /\ mem_raw_storeRel M p K x M2)) $;
+--| What the end of the ELF within a store of a word says of the loads that the words have
+theorem abp_stInst (K K2 N M Y Z A B: class) {v u b: set} (hA: $ xSet A $) (hB: $ xSet B $):
+  $ A. v (mem_raw_loadRel K (abp_cell Y) u8 v -> A. u (mem_raw_loadRel K (abp_cell Z) u8 u ->
+    E. b ((abp_mem N b M /\ abp_cellsEq K b) /\ mem_raw_storeRel b (a64_wrap (pAdd v mz)) u8 u K2))) ->
+    mem_raw_loadRel K (abp_cell Y) u8 A -> mem_raw_loadRel K (abp_cell Z) u8 B ->
+    E. b ((abp_mem N b M /\ abp_cellsEq K b) /\ mem_raw_storeRel b (a64_wrap (pAdd A mz)) u8 B K2) $;

@@ -1,0 +1,8 @@
+import "progadd.mm0";
+import "opforget.mm0";
+--| Within the code of PUSH imm8 0; POP rax, every state the ELF reaches has a step
+theorem abp_progForget (N W M: class) (q r k z n w a h: set):
+  $ pNat q /\ ((abp_cPush8 W q /\ a64_at W q u1 mz) /\ abp_cPopRax W (pAdd q u2)) ->
+    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q (Tb1 u1)) n w -> w = pr a h -> ~ run_ub (elf_step N) a $;

@@ -1,0 +1,8 @@
+import "eff.mm0";
+import "inv.mm0";
+--| Each outcome of the address of block `b`, with its word `w` in cell `X` and its types `s`, is silent, keeps the memory
+--| and has as value the word
+theorem abp_addrOut (P L G M K2 X: class) (b w s k: set) {v n e t: set}:
+  $ yb_layout P L -> pr b w e. L -> pr b (pr s k) e. P -> mem_raw_loadRel K2 (abp_cell X) u8 w ->
+    A. v A. n A. e (yb_op P L (yb_addr b) G M v n e -> (n = M /\ e = mz) /\
+      E. t (v = pr (yb_code s) t /\ mem_raw_loadRel K2 (abp_cell X) u8 t)) $;

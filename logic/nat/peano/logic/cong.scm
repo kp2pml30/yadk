@@ -1,0 +1,101 @@
+# `(by congr)` proves `G -> S = T` or `G -> (S <-> T)` from the equalities that are conjuncts of `G` or hypotheses
+# `G -> A = B`, part by part: by the lemma `congr_f` where 1 is for the head `f`, else through the values of
+# definitions. `congr-lemmas` adds such lemmas, each by `(by congr)`, for definitions of class arguments
+(define-library (logic nat peano logic cong)
+	(import (owl toplevel)
+		(core file)
+		(only (core form) assert-text)
+		(mm0 env))
+	(export F congr-name congr-lemmas)
+	(begin
+		(define F (unit "logic/nat/peano/logic/cong"))
+		(define (congr-name f) (string->symbol (string-append "congr_" (symbol->string f))))
+		# U with `A1 = B1 /\ (A2 = B2 /\ ..) -> f A1 .. = f B1 ..`, or `<->`, for each (f N wff?) of FORMS
+		(define (congr-lemmas u forms)
+			(fold
+				(λ (u form)
+					(lets ((f (car form)) (n (cadr form)) (wff? (caddr form)) (name (congr-name f))
+							(var (λ (c i) (string->symbol (string-append c (number->string i)))))
+							(is (iota 1 1 (+ n 1)))
+							(app (λ (c) (fold (λ (s i) (string-append s " " (symbol->string (var c i)))) (symbol->string f) is)))
+							(eqs (foldr (λ (i s) (let ((e (string-append "A" (number->string i) " = B" (number->string i))))
+								(if s (string-append e " /\\ (" s ")") e))) #f is))
+							(binders (map (λ (v) (list v 'class)) (append (map (λ (i) (var "A" i)) is) (map (λ (i) (var "B" i)) is))))
+							(stmt (string-append eqs " -> " (if wff? "(" "") (app "A") (if wff? " <-> " " = ") (app "B") (if wff? ")" ""))))
+						# the declaration as the `theorem` form of (core file) adds it
+						(put u 'decls
+							(cons (list 'theorem name 'local (assert-text "theorem" name binders stmt) (cons '(:steps (by congr)) binders))
+								(get u 'decls '())))))
+				u forms))
+		(define (form? x head) (and (pair? x) (eq? (car x) head)))
+		(define (facts x at)
+			(if (form? x 'wa)
+				(append (facts (cadr x) (if (eq? at 'Lid) 'anl `(Lsyl anl ,at))) (facts (caddr x) (if (eq? at 'Lid) 'anr `(Lsyl anr ,at))))
+				(list (cons x at))))
+		(define (subst e sub)
+			(if (pair? e) (cons (car e) (map (λ (x) (subst x sub)) (cdr e)))
+				(let ((v (assq e sub))) (if v (cdr v) e))))
+		(define (bound-name n) (string->symbol (string-append "_g" (number->string n))))
+		(define (decl-dummies d) (list-ref d 4))
+		(define (decl-value d) (list-ref d 5))
+		(define (def-of env e) (let ((d (and (pair? e) (env-term env (car e))))) (and d (eq? (decl-kind d) 'def) (decl-value d) d)))
+		# the value of the application E of a definition, its dummies named from N on
+		(define (unfold env e n)
+			(let ((d (def-of env e)))
+				(subst (decl-value d)
+					(append (zip (λ (b x) (cons (binder-name b) x)) (term-args d) (cdr e))
+						(zip (λ (x i) (cons (car x) (bound-name (+ n i)))) (decl-dummies d) (iota 0 1 (length (decl-dummies d))))))))
+		# the connectives and binders by their congruences, and whether their parts are classes
+		(define connectives
+			'((wa aneqd . #f) (or oreqd . #f) (wi imeqd . #f) (wb bieqd . #f) (wn noteqd . #f) (wceq Teqeqd . #t)))
+		(define quantifiers '((wex exeqd . #f) (wal aleqd . #f) (cab mAbsCond . #f)))
+		(define (congruence env same s t cls)
+			# a proof of S = T where CLS, else of S <-> T; N is the first free dummy number
+			(define (walk s t n cls)
+				(define (by-lemma)
+					(and (pair? s) (pair? (cdr s)) (env-thm env (congr-name (car s)))
+						(let ((ps (zip (λ (a b) (walk a b n #t)) (cdr s) (cdr t))))
+							(and (all self ps) (list 'Lsyl (congr-name (car s)) (foldr (λ (p q) (if q (list 'iand p q) p)) #f ps))))))
+				(define (by-value)
+					(let ((d (def-of env s)))
+						(and d (def-of env t) (walk (unfold env s n) (unfold env t n) (+ n (length (decl-dummies d))) cls))))
+				(define (known x) (let ((f (assoc x same))) (and f (cdr f))))
+				(define fwd (known (list 'wceq s t)))
+				(define bwd (known (list 'wceq t s)))
+				(cond
+					((equal? s t) `(La1i (! ,(if cls 'mEqId 'Lbiid) ,s)))
+					(fwd fwd)
+					(bwd (list 'opsSym bwd))
+					((not (and (pair? s) (pair? t) (eq? (car s) (car t)))) #f)
+					((and (form? s 'welc) (equal? (cadr s) (cadr t)))
+						(let ((p (walk (caddr s) (caddr t) n #t))) (and p (list 'Lsyl 'bCEval p))))
+					((assq (car s) connectives)
+						=> (λ (c)
+							(let ((ps (zip (λ (a b) (walk a b n (cddr c))) (cdr s) (cdr t)))) (and (all self ps) (cons (cadr c) ps)))))
+					((assq (car s) quantifiers)
+						=> (λ (c)
+							(and (eq? (cadr s) (cadr t))
+								(let ((p (walk (caddr s) (caddr t) n #f))) (and p (list '!! (cadr c) (cadr s) p))))))
+					(else (or (by-lemma) (by-value)))))
+			# a goal of 1 head is proved through its value, so that `congr_f` is not a step of itself
+			(let ((d (def-of env s)))
+				(if (and d (def-of env t) (eq? (car s) (car t)))
+					(walk (unfold env s 0) (unfold env t 0) (length (decl-dummies d)) cls)
+					(walk s t 0 cls))))
+		(tactic F congr
+			(λ (goal ctx args cert)
+				(let*
+					((g (cadr goal)) (c (caddr goal))
+						(same
+							(append (facts g 'Lid)
+								(fold append '()
+									(map
+										(λ (h)
+											(let ((x (cadr h)))
+												(cond
+													((and (form? x 'wi) (equal? (cadr x) g)) (facts (caddr x) (car h)))
+													((form? x 'wceq) (list (cons x (list 'La1i (car h)))))
+													(else '()))))
+										(get ctx 'hyps '())))))
+						(p (congruence (get ctx 'env #f) same (cadr c) (caddr c) (form? c 'wceq))))
+					(if p (values p #f) (values #f "no path of congruences")))))))

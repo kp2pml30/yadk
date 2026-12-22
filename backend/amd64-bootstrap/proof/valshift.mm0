@@ -1,0 +1,33 @@
+import "valtail.mm0";
+import "progtail.mm0";
+--| Each outcome of a trunc of the name `y` to 64 bits, with `a` in its cell and in cell `X`, is silent, keeps the memory and
+--| has as value the word in cell `X`
+theorem abp_copyOut (P L G M K K2 T X: class) (y a u: set) {v n e s w x: set}:
+  $ abp_cells K G T ->
+    mem_raw_loadRel K (abp_cell y) u8 a /\ mem_raw_loadRel K2 (abp_cell X) u8 a ->
+    u = u40 ->
+    A. v A. n A. e (yb_op P L (yb_trunc u y) G M v n e -> (n = M /\ e = mz) /\
+      E. s (v = pr (yb_bv u) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s)) $;
+--| The same for a shift left of 64 bits by `k` below 64: the word in cell `X` is the wrap of the shifted
+theorem abp_shlOut (P L G M K K2 T X: class) (y a k u: set) {v n e s w x: set}:
+  $ (abp_cells K G T /\ abp_ybMap T) /\ pr y (yb_bv u) e. T ->
+    mem_raw_loadRel K (abp_cell y) u8 a /\ mem_raw_loadRel K2 (abp_cell X) u8 (a64_wrap (pMul a (a64_pow2 k))) ->
+    pNat k /\ u = u40 ->
+    A. v A. n A. e (yb_op P L (yb_shl k y) G M v n e -> (n = M /\ e = mz) /\
+      E. s (v = pr (yb_bv u) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s)) $;
+--| The same for fewer bits, the shifts of the ELF by `l` leave the remainder
+theorem abp_shlNOut (P L G M K K2 T X: class) (y a k l u: set) {v n e s w x s1: set}:
+  $ (abp_cells K G T /\ abp_ybMap T) /\ pr y (yb_bv u) e. T ->
+    mem_raw_loadRel K (abp_cell y) u8 a /\
+      E. s1 (mem_raw_loadRel K2 (abp_cell X) u8 s1 /\ abp_shDown (a64_wrap (pMul a (a64_pow2 k))) l s1) ->
+    pNat k /\ (pNat l /\ pAdd l u = u40) ->
+    A. v A. n A. e (yb_op P L (yb_shl k y) G M v n e -> (n = M /\ e = mz) /\
+      E. s (v = pr (yb_bv u) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s)) $;
+--| The same for a shift right by `k` below 64: the ELF's quotient is the bottom's
+theorem abp_lshrOut (P L G M K K2 T X: class) (y a k u: set) {v n e s w x s1 t: set}:
+  $ (abp_cells K G T /\ abp_ybMap T) /\ pr y (yb_bv u) e. T ->
+    mem_raw_loadRel K (abp_cell y) u8 a /\ E. s1 E. t (mem_raw_loadRel K2 (abp_cell X) u8 s1 /\
+      ((pNat s1 /\ (pNat t /\ paLT t (a64_pow2 k))) /\ a = pAdd (pMul s1 (a64_pow2 k)) t)) ->
+    pNat k ->
+    A. v A. n A. e (yb_op P L (yb_lshr k y) G M v n e -> (n = M /\ e = mz) /\
+      E. s (v = pr (yb_bv u) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s)) $;

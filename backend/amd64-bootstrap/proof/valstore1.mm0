@@ -1,0 +1,13 @@
+import "valload.mm0";
+import "opstore1.mm0";
+import "frame.mm0";
+import "mem.mm0";
+--| A store of 1 in the bottom's memory, made in the ELF's memory too, keeps the cells of the ELF's
+theorem abp_storeCells1 (N B M P X K2 M2: class) {y v w i j k o: set}: $ pNat P -> abp_mem N B M ->
+  mem_raw_storeRel M P u1 X M2 -> mem_raw_storeRel B P u1 X K2 -> abp_cellsEq B K2 $;
+--| The same store keeps the relation of the memories
+theorem abp_memStore1 (N B M P X K2 M2: class) {i o p j a1 a2 a3 c1: set}: $ pNat P -> abp_mem N B M ->
+  mem_raw_storeRel M P u1 X M2 -> mem_raw_storeRel B P u1 X K2 -> abp_mem N K2 M2 $;
+--| A store of 1 octet at an address outside the frame keeps the image
+theorem abp_storeImage1 (N K P X K2: class): $ pNat N -> pNat P -> ~ abp_frame N P -> mem_raw_storeRel K P u1 X K2 ->
+  elf_image K2 N = elf_image K N $;

@@ -1,0 +1,9 @@
+import "oct.mm0";
+import "list.mm0";
+
+--| Concatenation of octet sequences is associative
+theorem abs_catAss (P N S M T K: class): $ bytes_seq P N -> bytes_seq S M -> bytes_seq T K ->
+  bytes_cat P N (bytes_cat S M T) = bytes_cat (bytes_cat P N S) (pAdd N M) T $;
+--| The octets of 2 appended lists of octets are theirs concatenated
+theorem abs_bytesApp (A B: class): $ sx_isList abs_byte A -> sx_isList abs_byte B ->
+  sxd_bytes (list_append A B) = bytes_cat (sxd_bytes A) (natv (list_len A)) (sxd_bytes B) $;

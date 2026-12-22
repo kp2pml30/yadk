@@ -1,0 +1,11 @@
+import "../top.mm0";
+import "place.mm0";
+
+--| The octet `V` at the index `I` of the file `M`
+def abs_ob (M I V: class): wff = $ (paLT I (x_len M) /\ x_at M I = V) /\ (pNat V /\ paLT V word_mod8) $;
+--| An octet of the file is fetched at its address, and is the octet there; and so for 4 of a displacement
+theorem abs_octF (M I V: class): $ pNat I -> abs_ob M I V -> x_fetch M (x_addr I) /\ x_byte M (x_addr I) = V $;
+theorem abs_a64 (M J K V: class): $ pNat J -> pNat K -> abs_ob M (pAdd J K) V -> a64_at M (x_addr J) K V $;
+theorem abs_four (M J I A B C D: class): $ pNat J -> pNat I -> abs_ob M (pAdd J I) A -> abs_ob M (pAdd J (pAdd I u1)) B ->
+  abs_ob M (pAdd J (pAdd I u2)) C -> abs_ob M (pAdd J (pAdd I (Tb1 u1))) D ->
+  cpu_four M (x_addr J) I /\ cpu_d4 M (x_addr J) I = x_digit A (x_digit B (x_digit C D)) $;

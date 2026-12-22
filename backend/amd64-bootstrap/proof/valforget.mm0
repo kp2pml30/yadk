@@ -1,0 +1,5 @@
+import "rel.mm0";
+import "exist.mm0";
+--| A forget of a writable window with the memory's own octets has an outcome that is apart from the frame, as the memory is
+theorem abp_forgetNew (N K M A X: class) {n w j b: set} (hm: $ xSet M $):
+  $ pNat A -> abp_mem N K M -> mem_raw_writable M A X -> E. n (mem_raw_forgetRel M A X n /\ abp_mem N K n) $;

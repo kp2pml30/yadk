@@ -1,0 +1,12 @@
+import "lsite.mm0";
+import "tyof.mm0";
+import "fop.mm0";
+import "opkc.mm0";
+
+--| The names of `E` have the types that the widths `G` give: a name of a width above 0 is bound in `E` at the bit vector of its width
+def abs_wt (G E: class) {.y: set}: wff = $ A. y (sx_isNat y -> paLT mz (natv (ab_width G y)) -> (ab_has E y = sx_True /\ ab_tlook E y = sx_bBv (ab_width G y))) $;
+
+--| The term of a site of the sites of blocks that fit fits at some widths that agree with the types of the site: a name of a width above 0 is bound there at the bit vector of its width
+theorem abs_allFitE (BS0 BS Q N A S Z: class) {a g: set}: $ sx_isList sxt_BBlock BS0 -> sx_isList sxt_BBlock BS -> sx_isNat Q -> sx_isNat N -> S e. sxt_Site -> ab_fits_all BS N = sx_True ->
+  ab_all_sites BS0 BS Q = list_append A (sx_Cons S Z) -> sx_isList sxt_Site A -> sx_isList sxt_Site Z ->
+  E. g (sx_isList sxt_Bind g /\ (ab_fits (sx_arg1 S) N g = sx_True /\ abs_wt g (sx_arg3 S))) $;

@@ -1,0 +1,6 @@
+import "opkd.mm0";
+import "len.mm0";
+
+--| The octets of the code of `addr`: PUSH of the 4 octets of the label, POP to a cell
+theorem abs_dAddr (K S X L: class): $ sx_isNat K -> sx_isNat X -> sx_isNat S -> sx_isLabels L -> ab_quad_at L K = ab_quad S ->
+  natv (ab_len (ab_op X (sx_bAddr K))) = Tb1 (Tb1 u2) $;

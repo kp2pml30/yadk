@@ -53,3 +53,5 @@ def elf_start (X: class) (.s .r: set): class = $
 def elf_traces (X: class): class = $ traces (elf_start X) (elf_step (x_len X)) $;
 --| At the start the code is the file
 theorem elf_imageStart (X: class): $ x_seq X -> elf_image (elf_memory X) (x_len X) = X $;
+--| The file's length is a number, and its code ends by 0x10000000
+theorem elf_fileLen (X: class): $ elf_file X -> pNat (x_len X) /\ ~ paLT u10000000 (pAdd u400000 (x_len X)) $;

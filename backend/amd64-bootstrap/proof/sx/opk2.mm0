@@ -1,0 +1,56 @@
+import "opkc.mm0";
+import "opk2t.mm0";
+import "opk2n.mm0";
+import "opk2a.mm0";
+
+--| The code of `let X = add N Y Z` in a window, at the width 64: `abp_kOp` of the op, as the let of the body takes it
+theorem abs_opKAdd (B W J X Y Z N M G E L R: class) {y: set}: $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> sx_isNat Z -> sx_isNat N ->
+  ab_fits_op (sx_bAdd N Y Z) M G = sx_True -> sx_isList sxt_Bind G -> sx_isList sxt_TBind E ->
+  A. y (sx_isNat y -> paLT mz (natv (ab_width G y)) -> (ab_has E y = sx_True /\ ab_tlook E y = sx_bBv (ab_width G y))) ->
+  nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_False ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bAdd N Y Z)) L R) ->
+  abp_kOp (sxd_prog B) (abs_Lof B) W (x_addr J) (natv X) (sxd_op (sx_bAdd N Y Z)) (abs_tyOf E) (natv (ab_len (ab_op X (sx_bAdd N Y Z)))) (sxd_ty (ab_lty B (sx_bAdd N Y Z) E)) $;
+
+--| The code of `let X = add N Y Z` in a window, at the width below 64: `abp_kOp` of the op, as the let of the body takes it
+theorem abs_opKAddN (B W J X Y Z N M G E L R: class) {y: set}: $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> sx_isNat Z -> sx_isNat N ->
+  ab_fits_op (sx_bAdd N Y Z) M G = sx_True -> sx_isList sxt_Bind G -> sx_isList sxt_TBind E ->
+  A. y (sx_isNat y -> paLT mz (natv (ab_width G y)) -> (ab_has E y = sx_True /\ ab_tlook E y = sx_bBv (ab_width G y))) ->
+  nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bAdd N Y Z)) L R) ->
+  abp_kOp (sxd_prog B) (abs_Lof B) W (x_addr J) (natv X) (sxd_op (sx_bAdd N Y Z)) (abs_tyOf E) (natv (ab_len (ab_op X (sx_bAdd N Y Z)))) (sxd_ty (ab_lty B (sx_bAdd N Y Z) E)) $;
+
+--| The code of `let X = sub N Y Z` in a window, at the width 64: `abp_kOp` of the op, as the let of the body takes it
+theorem abs_opKSub (B W J X Y Z N M G E L R: class) {y: set}: $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> sx_isNat Z -> sx_isNat N ->
+  ab_fits_op (sx_bSub N Y Z) M G = sx_True -> sx_isList sxt_Bind G -> sx_isList sxt_TBind E ->
+  A. y (sx_isNat y -> paLT mz (natv (ab_width G y)) -> (ab_has E y = sx_True /\ ab_tlook E y = sx_bBv (ab_width G y))) ->
+  nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_False ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bSub N Y Z)) L R) ->
+  abp_kOp (sxd_prog B) (abs_Lof B) W (x_addr J) (natv X) (sxd_op (sx_bSub N Y Z)) (abs_tyOf E) (natv (ab_len (ab_op X (sx_bSub N Y Z)))) (sxd_ty (ab_lty B (sx_bSub N Y Z) E)) $;
+
+--| The code of `let X = sub N Y Z` in a window, at the width below 64: `abp_kOp` of the op, as the let of the body takes it
+theorem abs_opKSubN (B W J X Y Z N M G E L R: class) {y: set}: $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> sx_isNat Z -> sx_isNat N ->
+  ab_fits_op (sx_bSub N Y Z) M G = sx_True -> sx_isList sxt_Bind G -> sx_isList sxt_TBind E ->
+  A. y (sx_isNat y -> paLT mz (natv (ab_width G y)) -> (ab_has E y = sx_True /\ ab_tlook E y = sx_bBv (ab_width G y))) ->
+  nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bSub N Y Z)) L R) ->
+  abp_kOp (sxd_prog B) (abs_Lof B) W (x_addr J) (natv X) (sxd_op (sx_bSub N Y Z)) (abs_tyOf E) (natv (ab_len (ab_op X (sx_bSub N Y Z)))) (sxd_ty (ab_lty B (sx_bSub N Y Z) E)) $;
+
+--| The code of `let X = eq Y Z` in a window: `abp_kOp` of the op, as the let of the body takes it
+theorem abs_opKEq (B W J X Y Z M G E L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> sx_isNat Z ->
+  ab_fits_op (sx_bEq Y Z) M G = sx_True -> sx_isList sxt_Bind G -> sx_isList sxt_TBind E ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bEq Y Z)) L R) ->
+  abp_kOp (sxd_prog B) (abs_Lof B) W (x_addr J) (natv X) (sxd_op (sx_bEq Y Z)) (abs_tyOf E) (natv (ab_len (ab_op X (sx_bEq Y Z)))) (sxd_ty (ab_lty B (sx_bEq Y Z) E)) $;
+
+--| The code of `let X = ltu Y Z` in a window: `abp_kOp` of the op, as the let of the body takes it
+theorem abs_opKLtu (B W J X Y Z M G E L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> sx_isNat Z ->
+  ab_fits_op (sx_bLtu Y Z) M G = sx_True -> sx_isList sxt_Bind G -> sx_isList sxt_TBind E ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bLtu Y Z)) L R) ->
+  abp_kOp (sxd_prog B) (abs_Lof B) W (x_addr J) (natv X) (sxd_op (sx_bLtu Y Z)) (abs_tyOf E) (natv (ab_len (ab_op X (sx_bLtu Y Z)))) (sxd_ty (ab_lty B (sx_bLtu Y Z) E)) $;
+
+--| The code of `let X = addr K` in a window: the label of the block K gives the pushed address, and the type is the code of its parameters
+theorem abs_opKAddr (B W J X K M G E L R: class) {n w s wv sv d1 d2 d3 d4 d5 d6 d7: set}: $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat K ->
+  ab_fits_op (sx_bAddr K) M G = sx_True -> sx_isList sxt_Bind G -> sx_isList sxt_TBind E ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bAddr K)) L R) ->
+  sx_isList sxt_BBlock B -> M = list_len B ->
+  A. n A. w ((sx_isNat n /\ pr (natv n) w e. abs_Lof B) -> E. s ((sx_isNat s /\ paLT (natv s) u100000000) /\ (ab_quad_at L n = ab_quad s /\ natv s = w))) ->
+  abp_kOp (sxd_prog B) (abs_Lof B) W (x_addr J) (natv X) (sxd_op (sx_bAddr K)) (abs_tyOf E) (natv (ab_len (ab_op X (sx_bAddr K)))) (sxd_ty (ab_lty B (sx_bAddr K) E)) $;

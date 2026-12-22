@@ -1,0 +1,15 @@
+import "hglue.mm0";
+import "hset.mm0";
+
+--| The sites of an image are typed
+theorem abs_hTy (B O: class) {e a z r: set}: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> A. e A. a A. z (ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) -> e e. sxt_Site) $;
+
+--| A site of a list of sites, after any 1st list, is a site: the sites before it are a list, as the ones after it
+theorem abs_hSplit (L E Z A: class) {ww r r2: set}: $ sx_isList sxt_Site L -> ws_isSet A -> ws_isSet E -> ws_isSet Z -> L = list_append A (sx_Cons E Z) ->
+  E e. sxt_Site /\ E. ww ((sx_isList sxt_Site ww /\ sx_isList sxt_Site Z) /\ L = list_append ww (sx_Cons E Z)) $;
+
+--| The code of each body is not empty
+theorem abs_hNe {t: set}: $ A. t (sx_isBTerm t -> paLT mz (natv (list_len (ab_code t sx_noLabel)))) $;
+
+--| The first instruction of each body is not empty
+theorem abs_hFirst (X: class): $ sx_isBTerm X -> paLT mz (natv (ab_first_len X)) $;

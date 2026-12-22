@@ -1,0 +1,20 @@
+import "ob.mm0";
+import "lay.mm0";
+import "head.mm0";
+
+theorem abs_byteSized: $ sxx_allSized abs_byte $;
+theorem abs_insSized: $ sxx_allSized abs_ins $;
+--| A quad of 4 octets
+def abs_qb (Q: class): wff = $ sx_isQuad Q /\ ((sx_arg1 Q e. abs_byte /\ sx_arg2 Q e. abs_byte) /\ (sx_arg3 Q e. abs_byte /\ sx_arg4 Q e. abs_byte)) $;
+theorem abs_qpB (Q R: class): $ abs_qb Q -> sx_isList abs_byte R -> sx_isList abs_byte (ab_quad_put Q R) $;
+theorem abs_quadQb (P: class): $ sx_isNat P -> abs_qb (ab_quad P) $;
+--| Labels whose quads are of octets
+def abs_lb (L: class) {.m: set}: wff = $ A. m (sx_isNat m -> abs_qb (ab_quad_at L m)) $;
+theorem abs_lbE (L M: class): $ abs_lb L -> sx_isNat M -> abs_qb (ab_quad_at L M) $;
+theorem abs_lbNo: $ abs_lb sx_noLabel $;
+theorem abs_lbLabel (K N Q: class): $ sx_isLabels K -> abs_lb K -> sx_isNat N -> abs_qb Q -> abs_lb (ab_label K N Q) $;
+--| The octets of an instruction, of instructions, of a body's code and of the blocks are bytes
+theorem abs_encB (I L R: class): $ I e. abs_ins -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> sx_isList abs_byte (ab_enc I L R) $;
+theorem abs_putsB (I L R: class): $ sx_isList abs_ins I -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> sx_isList abs_byte (ab_puts I L R) $;
+theorem abs_codeB (T L: class): $ sx_isBTerm T -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte (ab_code T L) $;
+theorem abs_blocksB (B L: class): $ sx_isList sxt_BBlock B -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte (ab_blocks B L) $;

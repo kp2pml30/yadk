@@ -1,0 +1,10 @@
+import "dec.mm0";
+import "fits.mm0";
+import "lay.mm0";
+
+--| Block i of a program: the blocks before it, i of them, and those after it
+theorem abs_splitAt (B: class) {i: set} (h: set) {b c: set}: $ sx_isList sxt_BBlock B -> pr i h e. sxd_elems B ->
+  E. b E. c ((B = list_append b (sx_Cons h c) /\ natv (list_len b) = i) /\ (sx_isList sxt_BBlock b /\ sx_isList sxt_BBlock c)) $;
+--| A block of a program that fits the layout fits it, at the types of its parameters
+theorem abs_fitsAt (A H C N: class): $ sx_isList sxt_BBlock A -> H e. sxt_BBlock -> sx_isList sxt_BBlock C -> sx_isNat N ->
+  ab_fits_all (list_append A (sx_Cons H C)) N = sx_True -> ab_fits (sx_arg2 H) N (ab_params (sx_arg1 H) (sx_B1 sx_Z)) = sx_True $;

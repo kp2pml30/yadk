@@ -1,0 +1,48 @@
+import "sym.mm0";
+--| An ELF step at an instruction that is not `syscall` is a silent `cpu_ins` that keeps the code `V`
+theorem abp_elfStep (N V: class) (p r k u: set) {q r2 k2: set}: $ elf_image k N = V ->
+  (~ x_byte V p = x_escape \/ ~ a64_at V p u1 x_syscall) -> pr (elf_state p r k) u e. elf_step N ->
+  E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (cpu_ins V p r k q r2 k2 /\ elf_image k2 N = V)) $;
+--| A name in the environment has its type in `T`, is a number below 4096 and has its value in its cell
+theorem abp_cellOf (K G T Y U V: class) (hy: $ xSet Y $) (hu: $ xSet U $) (hv: $ xSet V $):
+  $ abp_cells K G T -> yb_at G Y U V -> (pr Y U e. T /\ (pNat Y /\ paLT Y u1000)) /\ mem_raw_loadRel K (abp_cell Y) u8 V $;
+--| A value of a name in the environment is the value in its cell
+theorem abp_cellVal (K G T Y U V X: class) (hy: $ xSet Y $) (hu: $ xSet U $) (hv: $ xSet V $):
+  $ abp_cells K G T -> yb_at G Y U V -> mem_raw_loadRel K (abp_cell Y) u8 X -> X = V $;
+--| ELF state `C` within the code at `Q` of `D` octets, with the bottom's memory `M` in its own
+def abp_inWin (N Q D M C: class) (.p .r .k: set): wff = $
+  E. p E. r E. k (C = elf_state p r k /\ ((paLT Q p /\ paLT p (pAdd Q D)) /\ abp_mem N k M)) $;
+--| A state `A` of the ELF within an op's code, no event so far, has `M` in its memory, and each of its steps is silent and
+--| stays within the code or ends as `F` says
+def abp_opElf (N Q D M A H: class) {e c: set} (F: wff c) (.p .r .k: set): wff = $
+  (H = mz /\ E. p E. r E. k (A = elf_state p r k /\ abp_mem N k M)) /\
+  A. e A. c (pr A (pr e c) e. elf_step N -> e = mz /\ (abp_inWin N Q D M c \/ F)) $;
+--| `abp_opElf` with a weaker end
+theorem abp_opElfW (N Q D M A H: class) {e c: set} (G: wff) (F1 F2: wff c) (h: $ G -> F1 -> F2 $):
+  $ G -> abp_opElf N Q D M A H e c F1 -> abp_opElf N Q D M A H e c F2 $;
+--| The states of the run within MOV rax, [cell Y]; MOV [cell X], rax
+theorem abp_runCopyI (W N Y: class) (q r k z n w: set) {p1 s1 m1: set}:
+  $ pNat q /\ ((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ abp_cPut W (pAdd q (Tb1 (Tb1 u1)))) -> abp_regs r ->
+    elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u1)))) n w ->
+    w = pr (elf_state q r k) mz \/ E. p1 E. s1 E. m1 ((w = pr (elf_state p1 s1 m1) mz /\ elf_image m1 N = W) /\
+      ((p1 = pAdd q (Tb1 (Tb1 u1)) /\ m1 = k) /\ (abp_regs s1 /\ mem_raw_loadRel k (abp_cell Y) u8 (x_reg s1 x_rax)))) $;
+--| The ELF state and the bottom's state of a code of `C`, the registers, the cells and the memory as `abp_at` asks
+theorem abp_atI (N W C Q D R K M G J T: class) (hr: $ xSet R $) (hk: $ xSet K $) (hm: $ xSet M $) (hg: $ xSet G $)
+  (hj: $ xSet J $) (ht: $ xSet T $): $ elf_image K N = W -> pr J (pr T (pr Q D)) e. C /\ paLT mz D -> abp_regs R ->
+    abp_cells K G T -> abp_mem N K M -> abp_at N W C (elf_state Q R K) (yb_state M G J) Q D $;
+--| A memory with the same cells has the same cells of the environment
+theorem abp_cellsKeep (K K2 G T: class): $ abp_cellsEq K K2 -> abp_cells K G T -> abp_cells K2 G T $;
+--| The bottom's words of 64 bits are the ELF's
+theorem abp_pow64: $ pow2 u40 = word_mod64 $;
+--| The bottom's rest of 64 bits is the ELF's wrap
+theorem abp_remWrap (X S: class): $ pNat S -> paRem X (pow2 u40) S -> a64_wrap X = S $;
+--| A let of `x` to `z` of type `u`, its cell set to `z` and the others kept
+theorem abp_cellsSet (K G T K2: class) (x u z: set): $ pNat x /\ paLT x u1000 -> abp_cells K G T -> abp_cellsBut K K2 x ->
+  mem_raw_loadRel K2 (abp_cell x) u8 z -> abp_cells K2 (yb_set G x (pr u z)) (yb_set T x u) $;
+--| After the code of `let x = f` the ELF holds in cell `x` the value `s` that the bottom's op has, and the 2 are at the
+--| start of the next code
+theorem abp_letOut (P L N W C: class) {m g x f j: set} (r2 k2 k t q d v s: set): $
+  (yb_op P L f g m (pr v s) m mz /\ (pNat x /\ paLT x u1000)) /\ (pr j (pr (yb_set t x v) (pr q d)) e. C /\ paLT mz d) ->
+  ((abp_regs r2 /\ elf_image k2 N = W) /\ (abp_mem N k2 m /\ (abp_cellsBut k k2 x /\ mem_raw_loadRel k2 (abp_cell x) u8 s))) ->
+  abp_cells k g t -> pr (yb_state m g (yb_let x f j)) (pr mz (yb_state m (yb_set g x (pr v s)) j)) e. yb_step P L /\
+    abp_at N W C (elf_state q r2 k2) (yb_state m (yb_set g x (pr v s)) j) q d $;

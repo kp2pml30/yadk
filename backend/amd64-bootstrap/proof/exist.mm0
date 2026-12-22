@@ -1,0 +1,16 @@
+import "bottom.mm0";
+--| A register file updated at 1 register: its edges, and it reads the new value there and the old elsewhere
+theorem abp_updAt (R J V: class) (i b: set): $ bytes_at (yb_set R J V) i b <-> i = J /\ b = V \/ ~ i = J /\ bytes_at R i b $;
+theorem abp_updJ (R J V: class) (hj: $ xSet J $) (hv: $ xSet V $): $ x_reg (yb_set R J V) J = V $;
+theorem abp_updOther (R J V I: class): $ ~ I = J -> x_reg (yb_set R J V) I = x_reg R I $;
+--| Successor register files of 1 and 2 registers, and of an arithmetic op with a word for the flags, exist
+theorem abp_movSet (R J V: class) {s: set} (hr: $ xSet R $) (hj: $ xSet J $) (hv: $ xSet V $): $ E. s x_movEffect R s J V $;
+theorem abp_set2Set (R J V L W: class) {s: set} (hr: $ xSet R $) (hj: $ xSet J $) (hv: $ xSet V $) (hl: $ xSet L $)
+  (hw: $ xSet W $): $ ~ J = L -> E. s cpu_set2 R s J V L W $;
+theorem abp_arithSet (R J V F: class) {s: set} (hr: $ xSet R $) (hj: $ xSet J $) (hv: $ xSet V $):
+  $ x_word F -> ~ J = x_flags -> E. s a64_arith R s J V $;
+--| A set written at a natural address with finite values is a set, and so a store has a successor memory
+theorem abp_writeSet (S A W K: class) {j b: set} (hs: $ xSet S $):
+  $ pNat A -> A. j A. b (bytes_at W j b -> finiteNat b) -> xSet (seq_write S A W K) $;
+theorem abp_storeSet (M A K X: class) {m: set} (hm: $ xSet M $):
+  $ pNat A -> (mem_raw_size K /\ mem_raw_writable M A K) /\ yb_bits (pMul u8 K) X -> E. m mem_raw_storeRel M A K X m $;

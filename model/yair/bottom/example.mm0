@@ -1,6 +1,17 @@
 import "machine.mm0";
 import "../../../logic/seq/ops.mm0";
 import "../../../logic/word/power-law.mm0";
+--| `A` is a set; pairs of sets are sets and equal by their parts, and how a pair is in a relation
+def xSet (A: class) (.a: set): wff = $ E. a a = A $;
+theorem xSetS (a: set): $ xSet a $;
+theorem xSetP (A B: class) (ha: $ xSet A $) (hb: $ xSet B $): $ xSet (pr A B) $;
+theorem xInjD (G: wff) (A B C D: class) (ha: $ xSet A $) (hb: $ xSet B $) (hc: $ xSet C $) (hd: $ xSet D $)
+  (e: $ G -> pr A B = pr C D $): $ G -> A = C /\ B = D $;
+theorem xPairNe (A B: class) (ha: $ xSet A $): $ ~ pr A B = mz $;
+theorem xRelE {a b: set} (A B: class) (P: wff a b) (ha: $ xSet A $) (hb: $ xSet B $):
+  $ pr A B e. relationClass a b P -> E. a E. b ((a = A /\ b = B) /\ P) $;
+theorem xRelI {a b: set} (A B: class) (P: wff a b) (ha: $ xSet A $) (hb: $ xSet B $):
+  $ E. a E. b ((a = A /\ b = B) /\ P) -> pr A B e. relationClass a b P $;
 --| 1 block: the word `c` of 64 bits, then exit with it
 def ex_exit (c: set): class = $ bytes_one (pr mz (yb_let mz (yb_const u40 c) (linux_amd64_exit mz))) $;
 --| Its traces are that of a run that has not ended yet and that of 1 that has, so no run is undefined

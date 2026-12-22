@@ -1,0 +1,167 @@
+# The site of a branch: the ELF within its CMP and JE, the bottom by its 1 silent step to the arm the cell picks
+(define-library (backend amd64-bootstrap proof sitebr)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-ne)
+		(prefix (only (backend amd64-bootstrap proof let) F) backend/amd64-bootstrap/proof/let:)
+		(prefix (only (backend amd64-bootstrap proof sitebi) F) backend/amd64-bootstrap/proof/sitebi:)
+		(prefix (only (backend amd64-bootstrap proof progbs) F) backend/amd64-bootstrap/proof/progbs:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-bootstrap/proof/sitebr"))
+		(import-unit F backend/amd64-bootstrap/proof/let:F)
+		(import-unit F backend/amd64-bootstrap/proof/sitebi:F)
+		(import-unit F backend/amd64-bootstrap/proof/progbs:F)
+		# a context is G /\ P1 /\ ... /\ Pd: `(at d i)` proves Pi, `(up d)` G
+		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
+		(define (at d i) (if (= d i) 'anr (list 'Lsyl 'anr (up (- d i)))))
+		(define (fst x) (list 'Lsyl 'anl x))
+		(define (snd x) (list 'Lsyl 'anr x))
+		(define same '(La1i mEqId))
+		(define (exps n e) (if (= n 0) e `(exp ,(exps (- n 1) e))))
+		(define (str . xs) (fold string-append "" xs))
+		# CTX -> E. VS M -> Q by K at CTX /\ M, VS not in CTX or Q
+		(define (cases vs k) `(Lcom12 ,(foldr (λ (v e) `(!! eex ,v ,e)) `(Lcom12 (exp ,k)) vs)))
+		# H at hypotheses H1 .. Hn, each a proof in the context
+		(define (app h . hs) (fold (λ (acc p) `(Lmpd ,p ,acc)) `(Lsyl ,h ,(car hs)) (cdr hs)))
+		(define nat1 `(abpD_natSet ,(bkM-nat 1)))
+		(define d14 "(Tb0 (Tb1 (Tb1 u1)))")
+		(define yy "(pAdd (pAdd q (Tb0 (Tb1 (Tb1 u1)))) n)")
+		(define code-h (str "pNat q /\\ ((abp_kCmpZ W q y /\\ abp_kJe W (pAdd q u8) n) /\\ (paLT n u80000000 /\\ (a64_wrap " yy " = " yy
+			" /\\ ~ (paLT q " yy " /\\ paLT " yy " (pAdd q " d14 ")))))"))
+		(define cell-h "(pNat y /\\ paLT y u1000) /\\ mem_raw_loadRel k (abp_cell y) u8 x")
+		(define ops-h (str "pNat q /\\ (((abp_cCmpZ W q /\\ abp_disp W q (Tb1 u1) y) /\\ a64_at W q (Tb1 (Tb1 u1)) mz) /\\ ((abp_cJe W (pAdd q u8) /\\ (cpu_four W (pAdd q u8) u2 /\\ cpu_d4 W (pAdd q u8) u2 = n)) /\\ (paLT n u80000000 /\\ (a64_wrap "
+			yy " = " yy " /\\ (~ (paLT q " yy " /\\ paLT " yy " (pAdd q " d14 ")) /\\ mem_raw_loadRel k (abp_cell y) u8 x)))))"))
+		# the ops of the ELF's lemmas from the code and the cell's load
+		(theorem F abp_bsOps ((W class) (q n y k x set)) (str code-h " -> " cell-h " -> " ops-h)
+			(let* ((rest (snd (up 1))) (kc (fst (fst rest))) (kj (snd (fst rest))) (tail (snd rest)) (cell (at 1 1))
+					(disp `(iand ,(fst (snd kc)) ,(fst cell))))
+				(exps 1 `(iand ,(fst (up 1)) (iand (iand (iand ,(fst kc) ,disp) ,(snd (snd kc)))
+					(iand ,kj (iand ,(fst tail) (iand ,(fst (snd tail)) (iand ,(snd (snd tail)) ,(snd cell))))))))))
+		# CTX -> Q from PATH of CTX -> E. VS M and K of CTX /\ M -> Q, VS not in CTX or Q
+		(define (drop path vs k) `(Lmpd ,path (Lcom12 ,(foldr (λ (v e) `(!! eex ,v ,e)) `(Lcom12 (exp ,k)) vs))))
+		(define goal-x (str "E. r2 E. k2 (((c = elf_state (pAdd q " d14 ") r2 k2 /\\ ~ x = mz) \\/ (c = elf_state " yy " r2 k2 /\\ x = mz)) /\\ (abp_regs r2 /\\ k2 = k))"))
+		# the progress and the ELF's steps of the run
+		(theorem F abp_bsGo ((N W class) (q r k m a h y n x set) (bound e c r2 k2 z1 i1 w1 p1 s1 m1 set))
+			(str ops-h " -> (pNat N /\\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W -> abp_regs r -> abp_mem N k m -> elf_image k N = W -> abp_goRun N q "
+				d14 " (elf_state q r k) a h -> ~ run_ub (elf_step N) a /\\ abp_opElf N q " d14 " m a h e c (" goal-x ")")
+			(let* ((m7 (at 7 7))
+					(prog (app 'abp_progBranch (up 7) (at 7 1) (at 7 2) (at 7 3) (at 7 4) (at 7 5) (fst (fst m7)) (snd m7) (snd (fst m7))))
+					(elf (app '(!! abp_elfBranch e c r2 k2 p1 s1 m1) (up 7) (at 7 3) (at 7 4) (at 7 5) (fst (fst m7)) (snd m7) (snd (fst m7)))))
+				(exps 6 (drop (at 6 6) '(z1 i1 w1) `(iand ,prog ,elf)))))
+		# the end of the code at `z` with the bottom's step to `j`: the bottom steps with it to the start of the next code
+		(theorem F abp_bsFin ((P L N W C class) (j t k g m b c e p r2 d e1 r z set) (bound u q2 d2 set))
+			#"pr j (pr t (pr z d)) e. C /\ paLT mz d -> abp_cells k g t -> c = elf_state z r2 k -> e = mz -> (abp_regs r2 /\ elf_image k N = W) /\ abp_mem N k m -> pr b p e. yb_step P L -> p = pr e1 r -> e1 = mz /\ r = yb_state m g j -> E. u ((e = mz /\ u = b \/ pr b (pr e u) e. yb_step P L) /\ (c = mz /\ u = mz \/ E. q2 E. d2 abp_at N W C c u q2 d2))"
+			(let* ((hh (λ (n i) (if (= i 1) (up n) (at n (- i 1)))))
+					(pe `(mEqTrd ,(hh 8 7) (Lsyl congr_pr (iand (mEqTrd ,(fst (hh 8 8)) (opsSym ,(hh 8 4))) (opsSym ,(at 8 8))))))
+					(step `(sylc xElL (Lsyl congr_pr (iand ,same ,pe)) ,(hh 8 6)))
+					(el (hh 10 5))
+					(base `(Lmpd ,(snd el) (Lmpd ,(hh 10 2) (Lmpd ,(fst (fst el)) (Lmpd ,(hh 10 1)
+						(Lsyl (abp_atI xSetS xSetS xSetS xSetS xSetS xSetS) ,(snd (fst el))))))))
+					(ueq `(mEqTrd ,(at 10 8) ,(snd (hh 10 8))))
+					(at* `(mpbird (Lsyl abp_letAtC (iand (iand ,(hh 10 3) ,ueq) (iand ,(at 10 9) ,(at 10 10)))) ,base)))
+				(exps 7 `(!! xPut u xSetS (iand (orrd ,step) (orrd (!! xPut q2 xSetS (!! xPut d2 xSetS ,at*))))))))
+		(theorem F abp_bsC1 ((C Z class) (j t d z set))
+			#"z = Z -> (pr j (pr t (pr Z d)) e. C /\ paLT mz d <-> pr j (pr t (pr z d)) e. C /\ paLT mz d)" (proof (by congr)))
+		(theorem F abp_bsC2 ((Z class) (c r2 k z set))
+			#"z = Z -> (c = elf_state Z r2 k <-> c = elf_state z r2 k)" (proof (by congr)))
+		# `abp_bsFin` at an address `Z` that is a set
+		(theorem F abp_bsFinZ ((P L N W C Z class) (j t k g m b c e p r2 d e1 r set) (bound u q2 d2 z set))
+			#"xSet Z -> pr j (pr t (pr Z d)) e. C /\ paLT mz d -> abp_cells k g t -> c = elf_state Z r2 k -> e = mz -> (abp_regs r2 /\ elf_image k N = W) /\ abp_mem N k m -> pr b p e. yb_step P L -> p = pr e1 r -> e1 = mz /\ r = yb_state m g j -> E. u ((e = mz /\ u = b \/ pr b (pr e u) e. yb_step P L) /\ (c = mz /\ u = mz \/ E. q2 E. d2 abp_at N W C c u q2 d2))"
+			(let* ((hh (λ (n i) (if (= i 1) (up n) (at n (- i 1)))))
+					(eq (at 9 9))
+					(h2 `(mpbid (Lsyl abp_bsC1 ,eq) ,(hh 9 2)))
+					(h4 `(mpbid (Lsyl abp_bsC2 ,eq) ,(hh 9 4))))
+				(exps 8 (drop (up 8) '(z)
+					(app '(!! abp_bsFin u q2 d2) h2 (hh 9 3) h4 (hh 9 5) (hh 9 6) (hh 9 7) (hh 9 8) (hh 9 9))))))
+		(theorem F abp_bsC3 ((Z class) (c r2 k k2 set))
+			#"k2 = k -> (c = elf_state Z r2 k2 <-> c = elf_state Z r2 k)" (proof (by congr)))
+		(define qn (str "(pAdd q " d14 ")"))
+		(define (hc a z d) (str "E. " d " (pr " a " (pr t (pr " z " " d ")) e. C /\\ paLT mz " d ")"))
+		# the end of the code: the ELF at the address the cell picks, the bottom at the arm it picks
+		(theorem F abp_bsEnd ((P L N W C class) (q i j t k g m b c e p e1 s x n set) (bound u q2 d2 z1 r2 k2 di dj d set))
+			(str "xSet " qn " /\\ xSet " yy " -> abp_cells k g t -> e = mz -> elf_image k N = W /\\ abp_mem N k m -> "
+				"pr b p e. yb_step P L -> p = pr e1 s -> e1 = mz -> (~ x = mz /\\ s = yb_state m g i) \\/ (x = mz /\\ s = yb_state m g j) -> "
+				(hc "i" qn "di") " -> " (hc "j" yy "dj") " -> " goal-x
+				" -> E. u ((e = mz /\\ u = b \\/ pr b (pr e u) e. yb_step P L) /\\ (c = mz /\\ u = mz \\/ E. q2 E. d2 abp_at N W C c u q2 d2))")
+			(let* ((hh (λ (n i) (if (= i 1) (up n) (at n (- i 1)))))
+					(m (at 12 10))
+					(land (λ (hz hd) (app '(!! abp_bsFinZ u q2 d2 z1) hz hd (hh 12 2) `(mpbid (Lsyl abp_bsC3 ,(snd (snd m))) ,(fst (at 12 11)))
+						(hh 12 3) `(iand (iand ,(fst (snd m)) ,(fst (hh 12 4))) ,(snd (hh 12 4))) (hh 12 5) (hh 12 6) `(iand ,(hh 12 7) ,(snd (at 12 12))))))
+					(bad (λ (x ne) `(sylc absurd ,ne ,x)))
+					(rel (λ (a b) `(Lmpd ,(hh 11 8) (eord (exp ,a) (exp ,b)))))
+					(ci (rel (land (fst (hh 12 1)) (at 12 8)) (bad (fst (at 12 12)) (snd (at 12 11)))))
+					(cj (rel (bad (snd (at 12 11)) (fst (at 12 12))) (land (snd (hh 12 1)) (at 12 9)))))
+				(exps 7 (cases '(di) (cases '(dj) (cases '(r2 k2)
+					`(Lmpd ,(fst (at 10 10)) (eord (exp ,ci) (exp ,cj)))))))))
+		(define bst "(yb_state m g (yb_branch y i j))")
+		(define rel-h "(~ x = mz /\\ s = yb_state m g i) \\/ (x = mz /\\ s = yb_state m g j)")
+		# each step of the ELF stays within the code or leaves it as `abp_bsEnd` says
+		(theorem F abp_bsEach ((P L N W C class) (q i j t k g m b pp e1 s x y n a h set) (bound e c pb rb kb u q2 d2 r2 k2 di dj d z1 set))
+			(str "xSet " qn " /\\ xSet " yy " -> abp_cells k g t -> elf_image k N = W /\\ abp_mem N k m -> pr b pp e. yb_step P L -> pp = pr e1 s -> e1 = mz -> "
+				rel-h " -> " (hc "i" qn "di") " -> " (hc "j" yy "dj") " -> b = " bst " -> "
+				"A. e A. c (pr a (pr e c) e. elf_step N -> e = mz /\\ (abp_inWin N q " d14 " m c \\/ " goal-x ")) -> "
+				"A. e A. c (pr a (pr e c) e. elf_step N -> E. pb E. rb E. kb ((c = elf_state pb rb kb /\\ (paLT q pb /\\ paLT pb (pAdd q " d14 "))) /\\ "
+				"(e = mz /\\ abp_agree N c b \\/ (~ e = mz /\\ h = mz) /\\ E. u (pr b (pr e u) e. yb_step P L /\\ abp_agree N c u))) \\/ "
+				"E. u ((e = mz /\\ u = b \\/ pr b (pr e u) e. yb_step P L) /\\ (c = mz /\\ u = mz \\/ E. q2 E. d2 abp_at N W C c u q2 d2)))")
+			(let* ((hh (λ (n i) (if (= i 1) (up n) (at n (- i 1)))))
+					(hk '(xSetP (xSetN (gd1 (gd1 (gd1 pZeroNat)))) (xSetP xSetS (xSetP xSetS xSetS))))
+					(oe '(Lmpd anr (Lsyl anr anl)))
+					(oe12 `(Lsyl ,oe anl))
+					(win `(orld ,(app `(!! abp_letWin pb rb kb u ,hk) (fst oe12) (hh 12 10) (at 12 12))))
+					(end `(orrd ,(app '(!! abp_bsEnd u q2 d2 z1 r2 k2 di dj d) (hh 12 1) (hh 12 2) (fst oe12) (hh 12 3) (hh 12 4) (hh 12 5) (hh 12 6)
+						(hh 12 7) (hh 12 8) (hh 12 9) (at 12 12)))))
+				(exps 9 `(!! alimd e (!! alimd c (exp (exp (Lmpd ,(snd oe) (eord (exp ,win) (exp ,end))))))))))
+		# the cell's value from the arm the bottom takes
+		(define bt "yb_at g y (yb_bv u1)")
+		(theorem F abp_bsLd ((k g t class) (y m i j s set) (bound x set))
+			(str "abp_cells k g t -> (" bt " u1 /\\ s = yb_state m g i \\/ " bt " mz /\\ s = yb_state m g j) -> E. x (("
+				cell-h ") /\\ ((~ x = mz /\\ s = yb_state m g i) \\/ (x = mz /\\ s = yb_state m g j)))")
+			(let* ((bv `(xSetP abp_mzSet ,nat1))
+					(one (λ (hv rel) (let ((cy `(sylc (abp_cellOf xSetS ,bv ,hv) ,(up 2) ,(fst (at 2 1)))))
+						`(exp (!! xPut x ,hv (iand (iand ,(snd (fst cy))
+							(mpbird (Lsyl congr_mem_raw_loadRel (iand ,same (iand ,same (iand ,same ,(at 2 2))))) ,(snd cy)))
+							,rel)))))))
+				`(eord ,(one nat1 `(orld (iand (mpbird (noteqd (Lsyl Teqeq1 ,(at 2 2))) (La1i ,(bkM-ne 1 0))) ,(snd (at 2 1)))))
+					,(one 'abp_mzSet `(orrd (iand ,(at 2 2) ,(snd (at 2 1))))))))
+		(theorem F abp_bsC4 ((C Z class) (j t d d2 set))
+			#"d2 = d -> (pr j (pr t (pr Z d)) e. C /\ paLT mz d <-> pr j (pr t (pr Z d2)) e. C /\ paLT mz d2)" (proof (by congr)))
+		# the binder of the end's code renamed
+		(theorem F abp_bsRn ((C Z class) (j t set) (bound d d2 set))
+			#"E. d (pr j (pr t (pr Z d)) e. C /\ paLT mz d) -> E. d2 (pr j (pr t (pr Z d2)) e. C /\ paLT mz d2)"
+			'(!! eex d (!! xPut d2 xSetS (mpbid (Lsyl abp_bsC4 anr) anl))))
+		(define code-d (str "(E. d (pr i (pr t (pr " qn " d)) e. C /\\ paLT mz d) /\\ E. d (pr j (pr t (pr " yy " d)) e. C /\\ paLT mz d)) /\\ "
+			"(pNat n /\\ (xSet W /\\ (pNat N /\\ ~ paLT u10000000 (pAdd u400000 N))))"))
+		(define regs-h "(abp_regs r /\\ (abp_cells k g t /\\ abp_mem N k m)) /\\ elf_image k N = W")
+		(define (ctx-h . xs) (apply str xs))
+		# the code at `q` of a branch meets `abp_siteOk`
+		(theorem F pub abp_branchSite ((P L N W C class) (q r k m g y i j t n set) (bound d set))
+			(str code-d " -> " code-h " -> " regs-h " -> abp_siteOk P L N W C (elf_state q r k) " bst " q " d14)
+			(let* ((hy (at 4 3))
+					(cells (λ (d) (fst (snd (fst (at d 2))))))
+					(bb `(Lsyl (!! abp_ybBranchE e1 s) ,(at 4 4)))
+					(pn (fst (snd (up 6))))
+					(pq (fst (at 6 1)))
+					(n14 `(La1i ,(bkM-nat 14)))
+					(inner `(Lmpd ,n14 (Lsyl pAddNat ,pq)))
+					(xqn `(Lsyl abpD_natSet ,inner))
+					(xyy `(Lsyl abpD_natSet (Lmpd ,pn (Lsyl pAddNat ,inner))))
+					(hy6 (at 6 3))
+					(ops (app 'abp_bsOps (at 6 1) (fst (at 6 6))))
+					(run (app '(!! abp_bsGo e c r2 k2 z1 i1 w1 p1 s1 m1) ops (snd (snd (snd (up 6)))) (fst (snd (snd (up 6))))
+						(fst (fst (at 6 2))) (snd (snd (fst (at 6 2)))) (snd (at 6 2)) (fst (fst hy6))))
+					(beq `(sylc (!! abp_letB0 e) (Lsyl abp_letElfH ,(snd run)) ,(snd (fst hy6))))
+					(bstep `(sylc xElL (Lsyl xEq1 (opsSym ,beq)) ,(at 6 4)))
+					(each (app '(!! abp_bsEach e c pb rb kb u q2 d2 r2 k2 di dj d z1) `(iand ,xqn ,xyy) (cells 6)
+						`(iand ,(snd (at 6 2)) ,(snd (snd (fst (at 6 2))))) bstep (fst (at 6 5)) (fst (snd (at 6 5))) (snd (at 6 6))
+						`(Lsyl (!! abp_bsRn d di) ,(fst (fst (up 6)))) `(Lsyl (!! abp_bsRn d dj) ,(snd (fst (up 6)))) beq
+						`(Lsyl abp_letElfS ,(snd run))))
+					(k6 `(orrd (iand ,(fst run) ,each)))
+					(k5 (drop (app 'abp_bsLd (cells 5) (snd (snd (at 5 5)))) '(x) k6))
+					(step (drop bb '(e1 s) k5))
+					(beq0 `(sylc (!! abp_letNoStep e pp) ,(at 4 4) ,(snd (fst hy))))
+					(ne `(mpbird (noteqd (Lsyl Teqeq1 ,beq0)) (La1i (xPairNe xSetS))))
+					(none `(iand ,ne (mtd ,(at 4 4) (Lsyl abp_letStepC ,beq0)))))
+				`(exp (exp (!! iald a (!! iald h (!! iald b (exp (casesd ,(cases '(pp) step) (exp (orld ,none)))))))))))
+	))

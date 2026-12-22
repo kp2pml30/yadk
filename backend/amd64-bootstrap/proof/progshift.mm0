@@ -1,0 +1,40 @@
+import "opshift.mm0";
+import "progtail.mm0";
+--| Within the code of MOV rax, [cell Y]; MOV [cell X], rax, with the cell loadable and the code a set, every state the ELF
+--| reaches has a step
+theorem abp_progCopy (N W Y X M: class) (q r k z n w a h x: set):
+  $ pNat q /\ ((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ (abp_cPut W (pAdd q (Tb1 (Tb1 u1))) /\
+      abp_disp W (pAdd q (Tb1 (Tb1 u1))) (Tb1 u1) X)) ->
+    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u1)))) n w -> w = pr a h ->
+    mem_raw_loadRel k (abp_cell Y) u8 x -> ~ run_ub (elf_step N) a $;
+--| The same with SHL rax, C between, the count below 64
+theorem abp_progShl (N W Y X M C: class) (q r k z n w a h x: set):
+  $ pNat q /\ (((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ (abp_cShl W (pAdd q (Tb1 (Tb1 u1))) /\
+      a64_at W (pAdd q (Tb1 (Tb1 u1))) (Tb1 u1) C)) /\ (abp_cPut W (pAdd q (Tb1 (Tb1 u2))) /\
+      abp_disp W (pAdd q (Tb1 (Tb1 u2))) (Tb1 u1) X)) -> paLT C u40 ->
+    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q (Tb0 (Tb1 u4))) n w -> w = pr a h ->
+    mem_raw_loadRel k (abp_cell Y) u8 x -> ~ run_ub (elf_step N) a $;
+--| The same with SHR rax, C
+theorem abp_progShr (N W Y X M C: class) (q r k z n w a h x: set):
+  $ pNat q /\ (((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ (abp_cShr W (pAdd q (Tb1 (Tb1 u1))) /\
+      a64_at W (pAdd q (Tb1 (Tb1 u1))) (Tb1 u1) C)) /\ (abp_cPut W (pAdd q (Tb1 (Tb1 u2))) /\
+      abp_disp W (pAdd q (Tb1 (Tb1 u2))) (Tb1 u1) X)) -> paLT C u40 ->
+    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q (Tb0 (Tb1 u4))) n w -> w = pr a h ->
+    mem_raw_loadRel k (abp_cell Y) u8 x -> ~ run_ub (elf_step N) a $;
+--| The same with SHL rax, K; SHL rax, C; SHR rax, C between
+theorem abp_progShlN (N W Y X M K C: class) (q r k z n w a h x: set):
+  $ pNat q /\ ((((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ (abp_cShl W (pAdd q (Tb1 (Tb1 u1))) /\
+      a64_at W (pAdd q (Tb1 (Tb1 u1))) (Tb1 u1) K)) /\ (abp_cShl W (pAdd q (Tb1 (Tb1 u2))) /\
+      a64_at W (pAdd q (Tb1 (Tb1 u2))) (Tb1 u1) C)) /\ ((abp_cShr W (pAdd q (Tb1 (Tb1 (Tb1 u1)))) /\
+      a64_at W (pAdd q (Tb1 (Tb1 (Tb1 u1)))) (Tb1 u1) C) /\ (abp_cPut W (pAdd q (Tb1 (Tb1 u4))) /\
+      abp_disp W (pAdd q (Tb1 (Tb1 u4))) (Tb1 u1) X))) -> paLT K u40 -> paLT C u40 ->
+    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q (Tb0 (Tb1 (Tb0 (Tb1 u1))))) n w -> w = pr a h ->
+    mem_raw_loadRel k (abp_cell Y) u8 x -> ~ run_ub (elf_step N) a $;

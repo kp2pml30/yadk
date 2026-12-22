@@ -1,0 +1,11 @@
+import "../export/image.mm0";
+
+--| An image: block 0 has no parameters and every block fits (`ab_image__1 B` is `bool_and (ab_start B) (ab_fits_all B
+--| (list_len B))`), the code ends below 0x10000000, and the octets are the header and the blocks laid out from 0x4000BA
+--| (`ab_image__2 B` is `ab_lay B sx_Z 0x4000BA sx_noLabel`)
+theorem abs_image (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> ab_image__1 B = sx_True /\
+  (nat_lt (sx_arg1 (ab_image__2 B)) (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0
+    (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))))))))) = sx_True /\
+   O = ab_head (ab_quad (nat_subb (sx_arg1 (ab_image__2 B)) (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0
+    (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) sx_False))
+     (ab_blocks B (sx_arg2 (ab_image__2 B)))) $;

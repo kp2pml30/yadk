@@ -1,0 +1,170 @@
+import "code.mm0";
+import "sim/env.mm0";
+import "../../../model/yair/bottom/elf.mm0";
+import "start.mm0";
+import "rcx.mm0";
+--| The displacement at `P + I` of the cell of name `X`, 4 octets; and 4 octets at `P + 1` that make `B`
+def abp_kDisp (W P I X: class): wff = $ cpu_four W P I /\ cpu_d4 W P I = pMul u8 X $;
+def abp_kImm32 (W P B: class): wff = $ cpu_four W P u1 /\ cpu_d4 W P u1 = B $;
+--| The instructions at `P` with their operands: MOV rax, [cell Y]; ADD, SUB and CMP of rax and [cell Z]; MOV [cell X], rax;
+--| PUSH [cell Y]; POP [cell X]
+def abp_kGet (W P Y: class): wff = $ abp_cGet W P /\ abp_kDisp W P (Tb1 u1) Y $;
+def abp_kAdd (W P Z: class): wff = $ abp_cAdd W P /\ abp_kDisp W P (Tb1 u1) Z $;
+def abp_kSub (W P Z: class): wff = $ abp_cSub W P /\ abp_kDisp W P (Tb1 u1) Z $;
+def abp_kCmp (W P Z: class): wff = $ abp_cCmp W P /\ abp_kDisp W P (Tb1 u1) Z $;
+def abp_kPut (W P X: class): wff = $ abp_cPut W P /\ abp_kDisp W P (Tb1 u1) X $;
+def abp_kPush (W P Y: class): wff = $ abp_cPush W P /\ abp_kDisp W P u2 Y $;
+def abp_kPop (W P X: class): wff = $ abp_cPop W P /\ abp_kDisp W P u2 X $;
+--| SHL rax, K and SHR rax, K; PUSH B of 1 octet and of 4; MOV rax, C
+def abp_kShl (W P K: class): wff = $ abp_cShl W P /\ a64_at W P (Tb1 u1) K $;
+def abp_kShr (W P K: class): wff = $ abp_cShr W P /\ a64_at W P (Tb1 u1) K $;
+def abp_kPush8 (W P B: class): wff = $ abp_cPush8 W P /\ a64_at W P u1 B $;
+def abp_kPush32 (W P B: class): wff = $ abp_cPush32 W P /\ abp_kImm32 W P B $;
+def abp_kMovI (W P C: class): wff = $ abp_cMovI W P /\ (x_fetchImm W P /\ x_imm W P = C) $;
+--| SETE al and SETB al; PUSH qword [rax] and POP qword [rax]; MOV cl, [cell V]
+def abp_kSete (W P: class): wff = $ abp_cSete W P /\ a64_at W P u2 cpu_xC0 $;
+def abp_kSetb (W P: class): wff = $ abp_cSetb W P /\ a64_at W P u2 cpu_xC0 $;
+def abp_kPushInd (W P: class): wff = $ abp_cPushInd W P /\ a64_at W P u2 mz $;
+def abp_kPopInd (W P: class): wff = $ abp_cPopInd W P /\ a64_at W P u2 mz $;
+def abp_kMovCl (W P V: class): wff = $ abp_cMovCl W P /\ abp_kDisp W P u2 V $;
+--| XOR edi, edi; XOR r9d, r9d; MOV r10d, B; RET
+def abp_kXorEdi (W P: class): wff = $ abp_cXorEdi W P /\ a64_at W P u1 cpu_xFF $;
+def abp_kXorR9d (W P: class): wff = $ abp_cXorR9d W P /\ (a64_at W P u1 cpu_x31 /\ a64_at W P u2 cpu_xC9) $;
+def abp_kMovR10 (W P B: class): wff = $ abp_cMovR10 W P /\ (cpu_four W P u2 /\ cpu_d4 W P u2 = B) $;
+def abp_kRet (W P: class): wff = $ a64_at W P mz cpu_xC3 $;
+--| CMP qword [cell C], 0 and JE by `D`
+def abp_kCmpZ (W P C: class): wff = $ abp_cCmpZ W P /\ (abp_kDisp W P (Tb1 u1) C /\ a64_at W P (Tb1 (Tb1 u1)) mz) $;
+def abp_kJe (W P D: class): wff = $ abp_cJe W P /\ (cpu_four W P u2 /\ cpu_d4 W P u2 = D) $;
+--| MOV ebx, 0x10000000; MOV esp, 0x10010000
+def abp_kPro (W P: class): wff = $ (a64_at W P mz cpu_xBB /\ abp_kImm32 W P u10000000) /\
+  (a64_at W (pAdd P (Tb1 u2)) mz cpu_xBC /\ abp_kImm32 W (pAdd P (Tb1 u2)) (pAdd u10000000 u10000)) $;
+--| The code of `D` octets at `Q` that copies cell `Y` to cell `X`, and that puts 0 there
+def abp_kMove (W Q X Y D: class): wff = $ D = Tb0 (Tb0 (Tb1 u1)) /\ (abp_kPush W Q Y /\ abp_kPop W (pAdd Q (Tb0 (Tb1 u1))) X) $;
+def abp_kZero (W Q X D: class): wff = $ D = u8 /\ (abp_kPush8 W Q mz /\ abp_kPop W (pAdd Q u2) X) $;
+--| After an op whose last instruction ends at `Q + I`: the result of `N` bits in rax to cell `X`, by 2 shifts if `N` is below
+--| 64. `D` octets in all
+def abp_kTail (W Q I X N D: class) (.m: set): wff = $
+  N = u40 /\ (D = pAdd I (Tb1 (Tb1 u1)) /\ abp_kPut W (pAdd Q I) X) \/
+  paLT N u40 /\ (D = pAdd I (Tb1 (Tb1 (Tb1 u1))) /\ E. m (pAdd m N = u40 /\
+    ((abp_kShl W (pAdd Q I) m /\ abp_kShr W (pAdd Q (pAdd I u4)) m) /\ abp_kPut W (pAdd Q (pAdd I u8)) X))) $;
+--| Read or write `F A N`, the number `C`, its result to cell `X`
+def abp_kCall (W Q X F A N C: class): wff = $
+  ((abp_kPush W Q F /\ abp_cPopRdi W (pAdd Q (Tb0 (Tb1 u1)))) /\
+   (abp_kPush W (pAdd Q (Tb1 (Tb1 u1))) A /\ abp_cPopRsi W (pAdd Q (Tb1 (Tb0 (Tb1 u1)))))) /\
+  ((abp_kPush W (pAdd Q (Tb0 (Tb1 (Tb1 u1)))) N /\ abp_cPopRdx W (pAdd Q (Tb0 (Tb0 (Tb1 u2))))) /\
+   ((abp_kPush8 W (pAdd Q (Tb1 (Tb0 (Tb1 u2)))) C /\ abp_cPopRax W (pAdd Q (Tb1 (Tb1 (Tb1 u2))))) /\
+    (abp_cSys W (pAdd Q (Tb0 (Tb0 (Tb0 (Tb1 u1))))) /\ abp_kPut W (pAdd Q (Tb0 (Tb1 (Tb0 (Tb1 u1))))) X))) $;
+--| mmap of `N` octets, its result to cell `X`
+def abp_kMmap (W Q X N: class): wff = $
+  ((abp_kPush W Q N /\ abp_cPopRsi W (pAdd Q (Tb0 (Tb1 u1)))) /\
+   (abp_kXorEdi W (pAdd Q (Tb1 (Tb1 u1))) /\ (abp_kPush8 W (pAdd Q (Tb1 u4)) (Tb1 u1) /\ abp_cPopRdx W (pAdd Q (Tb1 (Tb1 u2)))))) /\
+  ((abp_kMovR10 W (pAdd Q (Tb0 (Tb0 (Tb1 u1)))) (pAdd u4000 (pAdd u20 u2)) /\
+    (abp_kPush8 W (pAdd Q (Tb0 (Tb1 u4))) cpu_xFF /\ abp_cPopR8 W (pAdd Q (Tb0 (Tb0 (Tb1 u2)))))) /\
+   ((abp_kXorR9d W (pAdd Q (Tb0 (Tb1 (Tb1 u2)))) /\
+     (abp_kPush8 W (pAdd Q (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (Tb1 u4) /\ abp_cPopRax W (pAdd Q (Tb1 (Tb1 (Tb0 (Tb1 u1))))))) /\
+    (abp_cSys W (pAdd Q (Tb0 (Tb0 (Tb1 (Tb1 u1))))) /\ abp_kPut W (pAdd Q (Tb0 (Tb1 (Tb1 (Tb1 u1))))) X))) $;
+--| PUSH [cell Y]; POP rdi; PUSH 60; POP rax; SYSCALL
+def abp_kExit (W Q Y: class): wff = $ (abp_kPush W Q Y /\ abp_cPopRdi W (pAdd Q (Tb0 (Tb1 u1)))) /\
+  (abp_kPush8 W (pAdd Q (Tb1 (Tb1 u1))) x_exitNr /\ (abp_cPopRax W (pAdd Q (Tb1 u4)) /\ abp_cSys W (pAdd Q (Tb0 (Tb1 u2))))) $;
+--| The code at `Q` of `let X = F`, `D` octets, where the names have the types `T`, its value of type `V`: the ops of
+--| constants, block addresses and 2 operands. The width that the code takes for add and sub is the type in `T` of the 1st
+def abp_kOp2 (P L W Q X F T D V: class) (.n .c .b .w .s .k .y .z: set): wff = $
+  (E. n E. c (F = yb_const n c /\ ((D = Tb1 u8 /\ V = yb_bv n) /\
+     (abp_kMovI W Q c /\ abp_kPut W (pAdd Q (Tb0 (Tb1 u2))) X))) \/
+   E. b E. w E. s E. k (F = yb_addr b /\ (((pr b w e. L /\ pr b (pr s k) e. P) /\ (D = Tb1 (Tb1 u2) /\ V = yb_code s)) /\
+     (abp_kPush32 W Q w /\ abp_kPop W (pAdd Q (Tb1 u2)) X)))) \/
+  (E. y E. z E. n (F = yb_add y z /\ (((pr y (yb_bv n) e. T /\ V = yb_bv n) /\ (paLT mz n /\ ~ paLT u40 n)) /\
+     ((abp_kGet W Q y /\ abp_kAdd W (pAdd Q (Tb1 (Tb1 u1))) z) /\ abp_kTail W Q (Tb0 (Tb1 (Tb1 u1))) X n D))) \/
+   E. y E. z E. n (F = yb_sub y z /\ (((pr y (yb_bv n) e. T /\ V = yb_bv n) /\ (paLT mz n /\ ~ paLT u40 n)) /\
+     ((abp_kGet W Q y /\ abp_kSub W (pAdd Q (Tb1 (Tb1 u1))) z) /\ abp_kTail W Q (Tb0 (Tb1 (Tb1 u1))) X n D)))) \/
+  (E. y E. z (F = yb_eq y z /\ ((D = Tb1 (Tb1 (Tb0 (Tb1 u1))) /\ V = yb_bv u1) /\
+     ((abp_kGet W Q y /\ abp_kCmp W (pAdd Q (Tb1 (Tb1 u1))) z) /\
+      ((abp_kSete W (pAdd Q (Tb0 (Tb1 (Tb1 u1)))) /\ abp_cMovzx W (pAdd Q (Tb1 u8))) /\
+       abp_kPut W (pAdd Q (Tb0 (Tb0 (Tb1 u2)))) X)))) \/
+   E. y E. z (F = yb_ltu y z /\ ((D = Tb1 (Tb1 (Tb0 (Tb1 u1))) /\ V = yb_bv u1) /\
+     ((abp_kGet W Q y /\ abp_kCmp W (pAdd Q (Tb1 (Tb1 u1))) z) /\
+      ((abp_kSetb W (pAdd Q (Tb0 (Tb1 (Tb1 u1)))) /\ abp_cMovzx W (pAdd Q (Tb1 u8))) /\
+       abp_kPut W (pAdd Q (Tb0 (Tb0 (Tb1 u2)))) X))))) $;
+--| Of 1 operand: zext, word and code copy the cell; trunc and shifts. A shift by 64 or more gives 0; the width of shl and
+--| of lshr is the type in `T` of the operand
+def abp_kOp1 (W Q X F T D V: class) (.n .k .s .y: set): wff = $
+  ((E. n E. y (F = yb_zext n y /\ (V = yb_bv n /\ abp_kMove W Q X y D)) \/
+    E. y (F = code_ptr_word y /\ (V = yb_bv u40 /\ abp_kMove W Q X y D))) \/
+   (E. s E. y (F = code_ptr_code s y /\ (V = yb_code s /\ abp_kMove W Q X y D)) \/
+    E. n E. y (F = yb_trunc n y /\ ((V = yb_bv n /\ (paLT mz n /\ ~ paLT u40 n)) /\
+      (abp_kGet W Q y /\ abp_kTail W Q (Tb1 (Tb1 u1)) X n D))))) \/
+  (E. k E. y E. n (F = yb_shl k y /\ (((pr y (yb_bv n) e. T /\ V = yb_bv n) /\ (paLT mz n /\ ~ paLT u40 n)) /\
+     (paLT k u40 /\ ((abp_kGet W Q y /\ abp_kShl W (pAdd Q (Tb1 (Tb1 u1))) k) /\ abp_kTail W Q (Tb1 (Tb1 u2)) X n D) \/
+      (pNat k /\ ~ paLT k u40) /\ abp_kZero W Q X D))) \/
+   E. k E. y (F = yb_lshr k y /\ (A. n (pr y (yb_bv n) e. T -> V = yb_bv n) /\
+     (paLT k u40 /\ ((abp_kGet W Q y /\ abp_kShr W (pAdd Q (Tb1 (Tb1 u1))) k) /\ abp_kTail W Q (Tb1 (Tb1 u2)) X u40 D) \/
+      (pNat k /\ ~ paLT k u40) /\ abp_kZero W Q X D)))) $;
+--| Of memory and of the system: load and store of 1 octet and of 8, forget, read, write and mmap. Store and forget have
+--| no value, so no type
+def abp_kOpM (W Q X F D V: class) (.a .n .y .v .f: set): wff = $
+  ((E. y (F = mem_raw_load y u1 /\ ((D = Tb1 u8 /\ V = yb_bv u8) /\
+      ((abp_kGet W Q y /\ abp_cMovzxInd W (pAdd Q (Tb1 (Tb1 u1)))) /\ abp_kPut W (pAdd Q (Tb0 (Tb1 u2))) X))) \/
+    E. y (F = mem_raw_load y u8 /\ ((D = u10 /\ V = yb_bv u40) /\
+      ((abp_kGet W Q y /\ abp_kPushInd W (pAdd Q (Tb1 (Tb1 u1)))) /\ abp_kPop W (pAdd Q (Tb0 (Tb1 u2))) X)))) \/
+   (E. y E. v (F = mem_raw_store y u1 v /\ (D = Tb1 (Tb1 (Tb1 u1)) /\
+      ((abp_kGet W Q y /\ abp_kMovCl W (pAdd Q (Tb1 (Tb1 u1))) v) /\ abp_cStoreCl W (pAdd Q (Tb1 (Tb0 (Tb1 u1))))))) \/
+    E. y E. v (F = mem_raw_store y u8 v /\ (D = u10 /\
+      ((abp_kGet W Q y /\ abp_kPush W (pAdd Q (Tb1 (Tb1 u1))) v) /\ abp_kPopInd W (pAdd Q (Tb1 (Tb0 (Tb1 u1))))))))) \/
+  ((E. a E. n (F = mem_raw_forget a n /\ (D = Tb1 u1 /\ (abp_kPush8 W Q mz /\ abp_cPopRax W (pAdd Q u2)))) \/
+    E. f E. a E. n (F = linux_amd64_read f a n /\ ((D = Tb1 u10 /\ V = yb_bv u40) /\ abp_kCall W Q X f a n mz))) \/
+   (E. f E. a E. n (F = linux_amd64_write f a n /\ ((D = Tb1 u10 /\ V = yb_bv u40) /\ abp_kCall W Q X f a n u1)) \/
+    E. n (F = linux_amd64_mmap n /\ ((D = Tb1 (Tb0 (Tb1 u4)) /\ V = yb_bv u40) /\ abp_kMmap W Q X n)))) $;
+def abp_kOp (P L W Q X F T D V: class): wff = $
+  (abp_kOp2 P L W Q X F T D V \/ abp_kOp1 W Q X F T D V) \/ abp_kOpM W Q X F D V $;
+--| The arguments `A`, at positions 1 to `N`, to the cells 1 to `N` by `N` pushes from `R` on, then `N` pops
+def abp_kArgs (W R A N: class) (.i .y .k .m: set): wff = $ (pNat N /\ paLT N u1000) /\
+  (A. i A. y (pr i y e. A -> E. k (i = ms k /\ paLT k N)) /\
+   (A. k (paLT k N -> E. y (pr (ms k) y e. A /\ abp_kPush W (pAdd R (pMul (Tb0 (Tb1 u1)) k)) y)) /\
+    A. k A. m (paLT k N -> pAdd (ms m) k = N -> abp_kPop W (pAdd R (pMul (Tb0 (Tb1 u1)) (pAdd N k))) (ms m)))) $;
+--| The code at `Q` of body `J`, its 1st op or its end, is `D` octets, and the code of each body that may run after it is in
+--| `C`: at `Q + D` after an op, or a branch's 1st arm; its 2nd arm `N` octets on; the target of a jump at the block's word.
+--| The types of the names are `T`; a let changes them at its name
+def abp_kBody (P L W C J T Q D: class) (.x .f .j .v .d .c .i .n .b .a .w: set): wff = $
+  ((E. x E. f E. j E. v (J = yb_let x f j /\ (((pNat x /\ paLT x u1000) /\ abp_kOp P L W Q x f T D v) /\
+      E. d pr j (pr (yb_set T x v) (pr (pAdd Q D) d)) e. C)) \/
+    E. f E. j E. v (J = yb_do f j /\ (abp_kOp P L W Q mz f T D v /\ E. d pr j (pr T (pr (pAdd Q D) d)) e. C))) \/
+   E. c E. i E. j E. n (J = yb_branch c i j /\ ((D = Tb0 (Tb1 (Tb1 u1)) /\ (abp_kCmpZ W Q c /\ abp_kJe W (pAdd Q u8) n)) /\
+     (paLT n u80000000 /\ (E. d pr i (pr T (pr (pAdd Q D) d)) e. C /\ E. d pr j (pr T (pr (pAdd (pAdd Q D) n) d)) e. C))))) \/
+  ((E. b E. a E. n E. w (J = yb_jump b a /\ ((pr b w e. L /\ D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) n) (Tb0 (Tb1 u1))) /\
+      (abp_kArgs W Q a n /\ (abp_kPush32 W (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) n)) w /\
+        abp_kRet W (pAdd (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) n)) (Tb1 u2)))))) \/
+    E. c E. a E. n (J = yb_jumpInd c a /\ (D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) n) (Tb1 (Tb1 u1)) /\
+      (abp_kPush W Q c /\ (abp_kArgs W (pAdd Q (Tb0 (Tb1 u1))) a n /\
+        abp_kRet W (pAdd (pAdd Q (Tb0 (Tb1 u1))) (pMul (Tb0 (Tb0 (Tb1 u1))) n))))))) \/
+   E. c (J = linux_amd64_exit c /\ (D = Tb0 (Tb0 (Tb1 u1)) /\ abp_kExit W Q c))) $;
+--| The code map `C` of the program `P` with the layout `L` in the ELF `X`, as `abp_rel` takes it: `C` holds `<J, <T, <Q, D>>>`
+--| where the code of body `J` at types `T` starts at `Q` and its 1st op or end takes `D` octets. `X` is an ELF file whose
+--| entry sets rbx and rsp; block 0 has no parameters and its body follows; every block's body is at its word, at the
+--| types of its parameters; and each code in `C` lies in the file, has no block's word strictly within it, with types
+--| that are a map, and is that of `abp_kBody`
+def abp_codeOk (P L X C: class) (.b .s .k .w .d .j .t .q .y .u .v: set): wff = $
+  ((elf_file X /\ abp_kPro X elf_entry) /\
+   (E. k pr mz (pr mz k) e. P /\ A. k (pr mz (pr mz k) e. P -> E. d pr k (pr mz (pr (pAdd elf_entry (Tb0 (Tb1 u2))) d)) e. C))) /\
+  (A. b A. s A. k (pr b (pr s k) e. P -> E. w (pr b w e. L /\ E. d pr k (pr s (pr w d)) e. C)) /\
+   A. j A. t A. q A. d (pr j (pr t (pr q d)) e. C ->
+     ((A. y A. u A. v (pr y u e. t -> pr y v e. t -> u = v) /\
+       ((pNat q /\ paLT mz d) /\ ((~ paLT q u400000 /\ ~ paLT (x_addr (x_len X)) (pAdd q d)) /\
+         A. b A. w (pr b w e. L -> ~ (paLT q w /\ paLT w (pAdd q d)))))) /\
+      abp_kBody P L X C j t q d))) $;
+--| What `abp_simRefinesEnv` asks of the states `a` of the ELF of `N` octets and `b` of the bottom related by `R`
+def abp_simAt (P L N R: class) (a b .e .c .u .p .q: set): wff = $
+  (run_ub (elf_step N) a -> E. u (abp_simSilentRun (yb_step P L) b u /\ run_ub (yb_step P L) u)) /\
+  A. e A. c (pr a (pr e c) e. elf_step N ->
+    E. u (abp_simSilentRun (yb_step P L) b u /\ (e = mz /\ pr c u e. R \/ run_ub (yb_step P L) u)) \/
+    E. u E. p E. q (((abp_simSilentRun (yb_step P L) b u /\ pr u (pr e p) e. yb_step P L) /\
+      abp_simSilentRun (yb_step P L) p q) /\ (pr c q e. R \/ run_ub (yb_step P L) q))) $;
+--| The obligation of the code: every pair of states that `abp_rel` relates, the ELF not ended and the bottom's environment
+--| of `abp_ybEnv`, steps as `abp_simAt` says
+def abp_opOk (P L N W C: class) (.a .b: set): wff = $ A. a A. b (((abp_ybStateEnv b /\ pr a b e. abp_rel P L N W C) /\ ~ a = mz) ->
+  abp_simAt P L N (abp_rel P L N W C) a b) $;
+--| A backend `B` is one of `yb_elfBackend` if the code of each code map of `abp_codeOk` meets `abp_opOk`, and each program
+--| and its ELF in `B` have a layout and a code map of `abp_codeOk`
+theorem abp_backend (B: class) {p l x c: set}
+  (hop: $ A. p A. l A. x A. c ((yb_layout p l /\ abp_codeOk p l x c) -> abp_opOk p l (x_len x) x c) $)
+  (hcode: $ A. p A. x (pr p x e. B -> E. l E. c (yb_layout p l /\ abp_codeOk p l x c)) $):
+  $ yb_elfBackend B $;

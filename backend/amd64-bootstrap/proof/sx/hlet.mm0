@@ -1,0 +1,14 @@
+import "sfit2.mm0";
+import "hsite.mm0";
+import "hgeo2.mm0";
+
+--| The code of a site that ends in a let, from the window of its site and the op theorem
+theorem abs_hbLet (B O: class) {e a z b w j x f g t l r n v s: set}
+  (hop: $ A. b A. w A. j A. x A. f A. g A. t A. l A. r (sx_isList sxt_BBlock b -> sx_isNat x -> paLT (natv x) u1000 -> sx_isBOp f -> sx_isList sxt_Bind g -> ab_fits_op f (list_len b) g = sx_True -> sx_isList sxt_TBind t -> abs_wt g t -> sx_isLabels l -> abs_lb l -> sx_isList abs_byte r -> pNat j -> abs_win w j mz (ab_puts (ab_op x f) l r) -> (A. n A. v ((sx_isNat n /\ pr (natv n) v e. abs_Lof b) -> E. s ((sx_isNat s /\ paLT (natv s) u100000000) /\ (ab_quad_at l n = ab_quad s /\ natv s = v)))) -> abp_kOp (sxd_prog b) (abs_Lof b) w (x_addr j) (natv x) (sxd_op f) (abs_tyOf t) (natv (ab_len (ab_op x f))) (sxd_ty (ab_lty b f t))) $):
+  $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> A. e A. a A. z (ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) -> sx_head (sx_arg1 e) = sym_bLet -> abp_kBody (sxd_prog B) (abs_Lof B) (sxd_bytes O) (abs_Cof B) (sxd_term (sx_arg1 e)) (abs_tyOf (sx_arg3 e)) (natv (sx_arg2 e)) (natv (ab_first_len (sx_arg1 e)))) $;
+
+--| The code of a site that ends in a do, from the window of its site and the op theorem
+theorem abs_hbDo (B O: class) {e a z b w j x f g t l r n v s: set}
+  (hop: $ A. b A. w A. j A. x A. f A. g A. t A. l A. r (sx_isList sxt_BBlock b -> sx_isNat x -> paLT (natv x) u1000 -> sx_isBOp f -> sx_isList sxt_Bind g -> ab_fits_op f (list_len b) g = sx_True -> sx_isList sxt_TBind t -> abs_wt g t -> sx_isLabels l -> abs_lb l -> sx_isList abs_byte r -> pNat j -> abs_win w j mz (ab_puts (ab_op x f) l r) -> (A. n A. v ((sx_isNat n /\ pr (natv n) v e. abs_Lof b) -> E. s ((sx_isNat s /\ paLT (natv s) u100000000) /\ (ab_quad_at l n = ab_quad s /\ natv s = v)))) -> abp_kOp (sxd_prog b) (abs_Lof b) w (x_addr j) (natv x) (sxd_op f) (abs_tyOf t) (natv (ab_len (ab_op x f))) (sxd_ty (ab_lty b f t))) $):
+  $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> A. e A. a A. z (ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) -> sx_head (sx_arg1 e) = sym_bDo -> abp_kBody (sxd_prog B) (abs_Lof B) (sxd_bytes O) (abs_Cof B) (sxd_term (sx_arg1 e)) (abs_tyOf (sx_arg3 e)) (natv (sx_arg2 e)) (natv (ab_first_len (sx_arg1 e)))) $;
+

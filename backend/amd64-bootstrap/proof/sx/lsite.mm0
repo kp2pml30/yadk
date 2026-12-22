@@ -1,0 +1,31 @@
+import "obl.mm0";
+import "../../../../bootstrap/sx-compiler/decode/nat/lsum.mm0";
+import "cat.mm0";
+import "oexit.mm0";
+
+--| The first `n` of a list followed by another are the `n` of the first
+theorem abs_takeApp (K A R: class): $ sxx_allSized K -> sx_isList K A -> sx_isList K R -> list_take (list_append A R) (list_len A) = A $;
+--| A block of a decoded program is the decoding of a block of the list at that place
+theorem abs_progEl (B: class) (i w: set) {h: set}: $ sx_isList sxt_BBlock B -> pr i w e. sxd_prog B -> E. h (pr i h e. sxd_elems B /\ w = sxd_block h) $;
+--| One list as 2 concatenations, the 2nd around an element: the element is in the 1st's head or in its tail
+theorem abs_appSpl (K U V A S Z: class) {c: set}: $ sxx_allSized K -> sx_isList K U -> sx_isList K V -> sx_isList K A -> S e. K -> sx_isList K Z ->
+  list_append U V = list_append A (sx_Cons S Z) ->
+  E. c ((U = list_append A (sx_Cons S c) /\ Z = list_append c V) /\ sx_isList K c) \/ E. c ((V = list_append c (sx_Cons S Z) /\ A = list_append U c) /\ sx_isList K c) $;
+
+--| The octets of a branch are 14
+theorem abs_brLen (C N L: class): $ sx_isNat C -> sx_isNat N -> sx_isLabels L -> list_len (ab_puts (ab_branch C N) L sx_Nil) = sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))) $;
+
+--| Nothing appended at the end of a list is the list
+theorem abs_appNilR (K A: class): $ sxx_allSized K -> sx_isList K A -> list_append A sx_Nil = A $;
+
+--| The code of the term of a site of the sites of a term is in the code of the term, at the place the site gives
+theorem abs_sitePlace (BS T Q E L A S Z: class) {a r: set}: $ sx_isList sxt_BBlock BS -> sx_isBTerm T -> sx_isNat Q -> sx_isList sxt_TBind E -> sx_isLabels L -> S e. sxt_Site ->
+  ab_sites BS T Q E = list_append A (sx_Cons S Z) -> sx_isList sxt_Site A -> sx_isList sxt_Site Z ->
+  E. a E. r (((ab_code T L = list_append a (list_append (ab_code (sx_arg1 S) L) r) /\ natv (sx_arg2 S) = pAdd (natv Q) (natv (list_len a))) /\
+    (sx_isList sxt_Nat a /\ sx_isList sxt_Nat r)) /\ sx_isBTerm (sx_arg1 S)) $;
+
+--| The same for the sites of the blocks: the code of the blocks holds the code of the term of a site, at the place the site gives
+theorem abs_allPlace (BS0 BS Q L A S Z: class) {a r: set}: $ sx_isList sxt_BBlock BS0 -> sx_isList sxt_BBlock BS -> sx_isNat Q -> sx_isLabels L -> S e. sxt_Site ->
+  ab_all_sites BS0 BS Q = list_append A (sx_Cons S Z) -> sx_isList sxt_Site A -> sx_isList sxt_Site Z ->
+  E. a E. r (((ab_blocks BS L = list_append a (list_append (ab_code (sx_arg1 S) L) r) /\ natv (sx_arg2 S) = pAdd (natv Q) (natv (list_len a))) /\
+    (sx_isList sxt_Nat a /\ sx_isList sxt_Nat r)) /\ sx_isBTerm (sx_arg1 S)) $;

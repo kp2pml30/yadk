@@ -1,0 +1,12 @@
+import "csop.mm0";
+import "sitebr.mm0";
+import "sitejump.mm0";
+import "siteexit.mm0";
+import "sitepro.mm0";
+import "sitemmap.mm0";
+import "sitecall.mm0";
+import "../../../logic/word/lia.mm0";
+--| Each code of a code map of `abp_codeOk`, and the prologue, meets `abp_siteOk`
+theorem abp_codeSites (P L X C: class): $ yb_layout P L /\ abp_codeOk P L X C -> abp_sitesOk P L (x_len X) X C $;
+--| So the ELF simulates the program: `hop` of `abp_backend`
+theorem abp_codeOp (P L X C: class): $ yb_layout P L /\ abp_codeOk P L X C -> abp_opOk P L (x_len X) X C $;

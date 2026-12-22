@@ -1,0 +1,13 @@
+import "siteadd.mm0";
+import "valaddr.mm0";
+import "opaddr.mm0";
+import "progaddr.mm0";
+--| The code at `Q` of PUSH imm32 `w`; POP [cell x] meets `abp_siteOk` for `let x = addr b`, `w` below 2^31 as PUSH extends
+--| its sign
+theorem abp_addrSite (P L N W C: class) (q r k m g x j t b w s kk: set) {d: set}:
+  $ ((pNat x /\ paLT x u1000) /\ E. d (pr j (pr (yb_set t x (yb_code s)) (pr (pAdd q (Tb1 (Tb1 u2))) d)) e. C /\ paLT mz d)) /\
+    (xSet W /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) ->
+    yb_layout P L -> (pr b w e. L /\ pr b (pr s kk) e. P) -> paLT w u80000000 ->
+    pNat q /\ (abp_kPush32 W q w /\ abp_kPop W (pAdd q (Tb1 u2)) x) ->
+    (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
+    abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_let x (yb_addr b) j)) q (Tb1 (Tb1 u2)) $;

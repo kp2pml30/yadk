@@ -1,0 +1,9 @@
+import "progadd.mm0";
+import "opzero.mm0";
+--| The same for `PUSH imm8`, `POP`: each state the run reaches has a step
+theorem abp_progPush8 (N W X M B: class) (q r k z n w a h: set):
+  $ pNat q /\ ((abp_cPush8 W q /\ a64_at W q u1 B) /\
+      (abp_cPop W (pAdd q u2) /\ abp_disp W (pAdd q u2) u2 X)) -> paLT B u80 ->
+    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q u8) n w -> w = pr a h -> ~ run_ub (elf_step N) a $;

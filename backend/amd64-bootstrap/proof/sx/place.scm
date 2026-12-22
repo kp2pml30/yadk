@@ -1,0 +1,33 @@
+# Where a block's code is in an image: after the header and the code of the blocks before it
+(define-library (backend amd64-bootstrap proof sx place)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx lib context) tr sym mp*)
+		(prefix (only (backend amd64-bootstrap proof sx laylb) F) backend/amd64-bootstrap/proof/sx/laylb:)
+		(prefix (only (backend amd64-bootstrap proof sx bcat) F) backend/amd64-bootstrap/proof/sx/bcat:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-bootstrap/proof/sx/place"))
+		(import-unit F backend/amd64-bootstrap/proof/sx/laylb:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/bcat:F)
+		(define refl '(La1i mEqId))
+		(define (h k n) (cond ((= n 1) 'Lid) ((= k n) 'anr) (else `(Lsyl ,(h k (- n 1)) anl))))
+		(define (exps n p) (if (<= n 1) p `(exp ,(exps (- n 1) p))))
+		(theorem F pub abs_placeCode ((B1 Y T B2 S L class))
+			(string-append "sx_isList sxt_BBlock B1 -> sx_isList sxt_BBlock B2 -> sx_isList sxt_BTy Y -> sx_isBTerm T -> sx_isNat S -> sx_isLabels L -> abs_lb L -> "
+				"sxd_bytes (ab_head (ab_quad S) (ab_blocks (list_append B1 (sx_Cons (sx_bBlock Y T) B2)) L)) = "
+				"bytes_cat (sxd_bytes (list_append (ab_head (ab_quad S) sx_Nil) (ab_blocks B1 L))) (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len (ab_blocks B1 L)))) "
+				"(bytes_cat (sxd_bytes (ab_code T L)) (natv (list_len (ab_code T L))) (sxd_bytes (ab_blocks B2 L)))")
+			(lets ((n 7) (g (λ (k) (h k n)))
+					(sz '(La1i abs_byteSized))
+					(nat-of (λ (x) `(Lsyl anl (Lsyl abs_octSeq ,x))))
+					(bB1 (mp* 'abs_blocksB (g 1) (g 6) (g 7))) (bB2 (mp* 'abs_blocksB (g 2) (g 6) (g 7)))
+					(bC (mp* 'abs_codeB (g 4) (g 6) (g 7)))
+					(bH (mp* 'abs_headB '(La1i sx_isList_Nil) (g 5)))
+					(bCB2 (mp* 'list_appendTy bC bB2 sz)) (bHB1 (mp* 'list_appendTy bH bB1 sz))
+					(bR (mp* 'list_appendTy bB1 bCB2 sz))
+					(eL (tr `(sylc ab_headEq ,refl ,(mp* 'abs_blocksSplit (g 1) (g 2) (g 3) (g 4) (g 6)))
+						(mp* 'abs_headCat (g 5) (nat-of bR))
+						(sym (mp* 'abs_appAss (nat-of bH) (nat-of bB1) `(Lsyl sx_indSet ,bCB2)))))
+					(len (tr (mp* 'abs_lenAppV (nat-of bH) (nat-of bB1)) `(Lsyl Taddeq1 (Lsyl abs_headLen0 ,(g 5))))))
+				(exps n (tr `(Lsyl sxd_bytesEq ,eL) (mp* 'abs_bytesApp bHB1 bCB2) (mp* 'ws_catEq refl len (mp* 'abs_bytesApp bC bB2))))))))

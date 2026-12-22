@@ -1,0 +1,14 @@
+import "progadd.mm0";
+import "oppro.mm0";
+--| A successor of `MOV ebx, imm32` and of `MOV esp, imm32` that keeps the memory
+theorem abp_pProEbx (V: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cProEbx V p -> cpu_four V p u1 ->
+  E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
+theorem abp_pProEsp (V: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cProEsp V p -> cpu_four V p u1 ->
+  E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
+--| Within the code of MOV ebx, imm32; MOV esp, imm32, with the code a set, every state the ELF reaches has a step
+theorem abp_progPro (N W: class) (q r k z n w a h: set):
+  $ pNat q /\ ((a64_at W q mz cpu_xBB /\ (cpu_four W q u1 /\ cpu_d4 W q u1 = u10000000)) /\
+      (a64_at W (pAdd q (Tb1 u2)) mz cpu_xBC /\ (cpu_four W (pAdd q (Tb1 u2)) u1 /\
+        cpu_d4 W (pAdd q (Tb1 u2)) u1 = pAdd u10000000 u10000))) ->
+    xSet W -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q (Tb0 (Tb1 u2))) n w -> w = pr a h -> ~ run_ub (elf_step N) a $;

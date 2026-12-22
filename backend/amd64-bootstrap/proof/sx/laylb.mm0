@@ -1,0 +1,4 @@
+import "ocode.mm0";
+
+--| The layout keeps the labels' quads bytes
+theorem abs_layLb (B N P K: class): $ sx_isList sxt_BBlock B -> sx_isNat N -> sx_isNat P -> sx_isLabels K -> abs_lb K -> abs_lb (sx_arg2 (ab_lay B N P K)) $;

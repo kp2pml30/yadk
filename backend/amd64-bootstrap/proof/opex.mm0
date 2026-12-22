@@ -1,0 +1,16 @@
+import "opmove.mm0";
+import "steps.mm0";
+--| A state `A` of the ELF within the code at `Q` of the exit, no event so far, has `M` in its memory, and each of its steps
+--| is silent and stays within the code, or is the exit with the event of the word `X`
+def abp_exOp (N Q M A H X: class) (.p .r .k .e .c: set): wff = $
+  (H = mz /\ E. p E. r E. k (A = elf_state p r k /\ abp_mem N k M)) /\
+  A. e A. c (pr A (pr e c) e. elf_step N ->
+    ((e = mz /\ abp_inWin N Q (Tb0 (Tb0 (Tb1 u1))) M c) \/ (e = linux_amd64_exitEvent X /\ c = mz))) $;
+--| PUSH [cell Y]; POP rdi; PUSH 60; POP rax; SYSCALL: each state the ELF takes is within the code, and its steps stay or exit with the word of the cell
+theorem abp_elfExit (N W Y M: class) (q r k z n w a h x: set) {e c p1 s1 m1 p2 s2 m2 p3 s3 m3 p4 s4 m4 e5 p5 s5 m5: set}:
+  $ pNat q /\ (((abp_cPush W q /\ abp_disp W q u2 Y) /\ abp_cPopRdi W (pAdd q (Tb0 (Tb1 u1)))) /\
+      ((abp_cPush8 W (pAdd q (Tb1 (Tb1 u1))) /\ a64_at W (pAdd q (Tb1 (Tb1 u1))) u1 x_exitNr) /\
+      (abp_cPopRax W (pAdd q (Tb1 u4)) /\ abp_cSys W (pAdd q (Tb0 (Tb1 u2)))))) ->
+    abp_regs r -> abp_mem N k M -> mem_raw_loadRel k (abp_cell Y) u8 x -> elf_image k N = W ->
+    z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb0 (Tb0 (Tb1 u1)))) n w -> w = pr a h ->
+    abp_exOp N q M a h x $;

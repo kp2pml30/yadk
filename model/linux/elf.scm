@@ -40,4 +40,7 @@
 					(syl5 (bi1i (!! relationBit i b)) @ Lcom12 @ !! eex i @ !! eex b @ Lcom12 @ exp @ sylc bsAtMember
 						(Lsyl anl anr) (mpbid (Lsyl ,at-x anl) (Lsyl (bi2i bytes_sliceAt) (Lsyl anr anr))))
 					(exp @ seq_incl (Lsyl (bi1i seq_bytes) anl)
-						(Lsyl bsAgreesCom (Lsyl (!! iald i @ !! iald b ,at-x) anl)) anr)))))))
+						(Lsyl bsAgreesCom (Lsyl (!! iald i @ !! iald b ,at-x) anl)) anr)))))
+		(theorem F pub elf_fileLen ((X class))
+			#"elf_file X -> pNat (x_len X) /\ ~ paLT u10000000 (pAdd u400000 (x_len X))"
+			'(iand (Lsyl bytes_nat (Lsyl anl anl)) (Lsyl anr (Lsyl anr anr))))))

@@ -1,0 +1,10 @@
+import "oexit.mm0";
+
+--| A window at `J` after `K` octets is one at `J + K` from the start
+theorem abs_winRe (W J K V: class): $ pNat J -> pNat K -> abs_win W J K V -> abs_win W (pAdd J K) mz V $;
+
+--| The jump `B A`: its arguments from cell 1 and the push of its label `S` and ret after them, `n` the number of the names
+theorem abs_jumpK (W J B A S L R n: class) {k y p q x l a1 a2 j d m v w e i s a: set}: $ sx_isNat B -> sx_isList sxt_Nat A -> sx_isNat S -> paLT (natv S) u100000000 -> ab_quad_at L B = ab_quad S -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> natv (list_len A) = n -> paLT n u1000 -> A. k A. y (pr k y e. sxd_nats A -> paLT y u1000) -> abs_win W J mz (ab_puts (ab_end (sx_bJump B A)) L R) -> abp_kArgs W (x_addr J) (sxd_from1 (sxd_nats A)) n /\ (abp_kPush32 W (pAdd (x_addr J) (pMul (Tb0 (Tb0 (Tb1 u1))) n)) (natv S) /\ abp_kRet W (pAdd (pAdd (x_addr J) (pMul (Tb0 (Tb0 (Tb1 u1))) n)) (Tb1 u2))) $;
+
+--| The jump `V A` through the cell `V`: its push, the arguments from cell 1 after it and the ret
+theorem abs_jumpIndK (W J V A L R n: class) {k y p q x l a1 a2 j d m v w e i s a: set}: $ sx_isNat V -> paLT (natv V) u1000 -> sx_isList sxt_Nat A -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> natv (list_len A) = n -> paLT n u1000 -> A. k A. y (pr k y e. sxd_nats A -> paLT y u1000) -> abs_win W J mz (ab_puts (ab_end (sx_bJumpInd V A)) L R) -> abp_kPush W (x_addr J) (natv V) /\ (abp_kArgs W (pAdd (x_addr J) (Tb0 (Tb1 u1))) (sxd_from1 (sxd_nats A)) n /\ abp_kRet W (pAdd (pAdd (x_addr J) (Tb0 (Tb1 u1))) (pMul (Tb0 (Tb0 (Tb1 u1))) n))) $;

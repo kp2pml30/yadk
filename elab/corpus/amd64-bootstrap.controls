@@ -1,0 +1,111 @@
+{
+	"spec": [
+		[
+			"refines-swapped",
+			"(pr p x e. B -> refines (elf_traces x) (yb_traces p))",
+			"(pr p x e. B -> refines (yb_traces p) (elf_traces x))"
+		],
+		[
+			"any-file",
+			"((sx_isList sxt_BBlock b /\\ ab_image b = sx_Some o) /\\ (p = sxd_prog b",
+			"((sx_isList sxt_BBlock b /\\ sx_isList sxt_Nat o) /\\ (p = sxd_prog b"
+		],
+		[
+			"elf-write-is-2",
+			"x_reg R x_rax = u1 /\\\n    (linux_amd64_writeRel",
+			"x_reg R x_rax = u2 /\\\n    (linux_amd64_writeRel"
+		],
+		[
+			"elf-entry-off-by-16",
+			"def elf_entry: class = $ pAdd u400000 (pAdd u80 (pAdd u20 u10)) $;",
+			"def elf_entry: class = $ pAdd u400000 (pAdd u80 (pAdd u20 u20)) $;"
+		]
+	],
+	"source": [
+		[
+			"exit-is-3D",
+			[
+				[
+					"backend/amd64-bootstrap/select.scm",
+					"(Cons #x5F (Cons #x6A (Cons #x3C",
+					"(Cons #x5F (Cons #x6A (Cons #x3D"
+				],
+				[
+					"backend/amd64-bootstrap/proof/export/select.mm0",
+					"(sx_Cons (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))",
+					"(sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))"
+				]
+			],
+			"backend/amd64-bootstrap/proof/sx/oexit",
+			"-",
+			"abs-ox-thm: not the octet: '(u1) '(Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (mz))))))) '(Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (mz)))))))"
+		],
+		[
+			"add-is-sub",
+			[
+				[
+					"backend/amd64-bootstrap/select.scm",
+					"(ab-alu #x03 n y z x)",
+					"(ab-alu #x2B n y z x)"
+				],
+				[
+					"backend/amd64-bootstrap/proof/export/select.mm0",
+					"(ab_alu (sx_B1 (sx_B1 sx_Z))",
+					"(ab_alu (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))"
+				]
+			],
+			"backend/amd64-bootstrap/proof/sx/oexit",
+			"-",
+			"abs-ox-thm: not the octet: '(u1) '(Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (mz))))))) '(Tb1 (Tb1 (mz)))"
+		],
+		[
+			"branch-skips-1-more",
+			[
+				[
+					"backend/amd64-bootstrap/select.scm",
+					"(Cons (iQuad ,n) Nil)",
+					"(Cons (iQuad ,(nat-inc n)) Nil)"
+				],
+				[
+					"backend/amd64-bootstrap/proof/export/select.mm0",
+					"(sx_iQuad X2)",
+					"(sx_iQuad (nat_inc X2))"
+				]
+			],
+			"backend/amd64-bootstrap/proof/sx/oexit",
+			"-",
+			"abs-ox-thm: a quad's value: '(nat_inc N) '(natv N)"
+		],
+		[
+			"blocks-1-later",
+			[
+				[
+					"backend/amd64-bootstrap/image.scm",
+					"(ab-lay bs 0 #x4000BA 'noLabel)",
+					"(ab-lay bs 0 #x4000BB 'noLabel)"
+				],
+				[
+					"backend/amd64-bootstrap/proof/export/image.mm0",
+					"ab_lay X1 sx_Z (sx_B0 (sx_B1",
+					"ab_lay X1 sx_Z (sx_B1 (sx_B1"
+				]
+			],
+			"backend/amd64-bootstrap/proof/sx/hsite",
+			"abs_hzLab",
+			"the statements do not unify"
+		],
+		[
+			"exit-in-source-only",
+			[
+				[
+					"backend/amd64-bootstrap/select.scm",
+					"(Cons #x5F (Cons #x6A (Cons #x3C",
+					"(Cons #x5F (Cons #x6A (Cons #x3D"
+				]
+			],
+			"backend/amd64-bootstrap/proof/export/select",
+			"ab_end",
+			"statement"
+		]
+	]
+}

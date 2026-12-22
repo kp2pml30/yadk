@@ -1,0 +1,11 @@
+import "lsite.mm0";
+
+--| The term of a site of a term that fits at the widths `G` fits at some widths: the term of a site of the sites at the place `Q` with the types `E`
+theorem abs_sitesFit (BS T Q E N G A S Z: class) {a g: set}: $ sx_isList sxt_BBlock BS -> sx_isBTerm T -> sx_isNat Q -> sx_isList sxt_TBind E -> sx_isNat N -> S e. sxt_Site ->
+  sx_isList sxt_Bind G -> ab_fits T N G = sx_True -> ab_sites BS T Q E = list_append A (sx_Cons S Z) -> sx_isList sxt_Site A -> sx_isList sxt_Site Z ->
+  E. g (sx_isList sxt_Bind g /\ ab_fits (sx_arg1 S) N g = sx_True) $;
+
+--| The same for the sites of the blocks `BS` that fit: the term of a site fits at some widths
+theorem abs_allFit (BS0 BS Q N A S Z: class) {a g: set}: $ sx_isList sxt_BBlock BS0 -> sx_isList sxt_BBlock BS -> sx_isNat Q -> sx_isNat N -> S e. sxt_Site -> ab_fits_all BS N = sx_True ->
+  ab_all_sites BS0 BS Q = list_append A (sx_Cons S Z) -> sx_isList sxt_Site A -> sx_isList sxt_Site Z ->
+  E. g (sx_isList sxt_Bind g /\ ab_fits (sx_arg1 S) N g = sx_True) $;

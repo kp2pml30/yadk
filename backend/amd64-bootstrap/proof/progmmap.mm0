@@ -1,0 +1,20 @@
+import "prog.mm0";
+import "top.mm0";
+import "mmmem.mm0";
+--| Of XOR edi, edi; XOR r9d, r9d; MOV r10d, imm32
+theorem abp_mmPXor (V: class) (p r k: set) {q s m: set}: $ pNat p -> abp_kXorEdi V p -> E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
+theorem abp_mmPXor9 (V: class) (p r k: set) {q s m: set}: $ pNat p -> abp_kXorR9d V p -> E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
+theorem abp_mmPMov (V B: class) (p r k: set) {q s m v: set}: $ pNat p -> abp_kMovR10 V p B ->
+  E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
+--| Of PUSH imm8 of `B`, which sign-extends to the word `X`, from the top of the stack
+theorem abp_mmPPush8 (V B X: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cPush8 V p -> a64_at V p u1 B ->
+  cpu_sx B u80 X -> x_word X -> abp_regs r -> mem_raw_readable k u10000000 u10000 ->
+  E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k abp_slot u8 X m) $;
+--| 0xFF sign-extends to a word
+theorem abp_mmSxFF (G: wff) {x: set}: $ G -> E. x (cpu_sx cpu_xFF u80 x /\ x_word x) $;
+--| A state with a step is not undefined
+theorem abp_mmUb (N: class) (p s m a h w: set) {u v: set}: $ E. u pr (elf_state p s m) u e. elf_step N ->
+  w = pr (elf_state p s m) mz -> w = pr a h -> ~ run_ub (elf_step N) a $;
+--| Of `syscall` with the arguments of mmap: it may fail and keep the memory
+theorem abp_mmPSys (N V: class) (p r k: set) {u s z qq e j ee: set}: $ pNat p -> xSet V -> elf_image k N = V ->
+  abp_cSys V p -> x_reg r x_rax = Tb1 u4 -> elf_mmapAsk r -> E. u pr (elf_state p r k) u e. elf_step N $;

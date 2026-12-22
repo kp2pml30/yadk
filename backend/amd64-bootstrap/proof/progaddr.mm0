@@ -1,0 +1,9 @@
+import "progadd.mm0";
+import "opaddr.mm0";
+--| Within the code of PUSH imm32 `B`; POP to the cell of X, with the code a set, every state the ELF reaches has a step
+theorem abp_progAddr (N W X M B: class) (q r k z n w a h: set):
+  $ pNat q /\ ((abp_cPush32 W q /\ (cpu_four W q u1 /\ cpu_d4 W q u1 = B)) /\
+      (abp_cPop W (pAdd q (Tb1 u2)) /\ abp_disp W (pAdd q (Tb1 u2)) u2 X)) -> paLT B u80000000 ->
+    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q (Tb1 (Tb1 u2))) n w -> w = pr a h -> ~ run_ub (elf_step N) a $;

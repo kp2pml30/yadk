@@ -1,0 +1,28 @@
+import "eff.mm0";
+import "inv.mm0";
+import "tailarith.mm0";
+--| Each outcome of a trunc of the name `y` to `u` bits, with `a` in its cell, is silent, keeps the memory and has as value
+--| the word that the ELF's 2 shifts leave in cell `X`
+theorem abp_truncOut (P L G M K K2 T X C: class) (y a u: set) {v n e s s1: set}:
+  $ abp_cells K G T ->
+    mem_raw_loadRel K (abp_cell y) u8 a /\ E. s1 (mem_raw_loadRel K2 (abp_cell X) u8 s1 /\ abp_shDown a C s1) ->
+    pNat C /\ pAdd C u = u40 ->
+    A. v A. n A. e (yb_op P L (yb_trunc u y) G M v n e -> (n = M /\ e = mz) /\
+      E. s (v = pr (yb_bv u) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s)) $;
+--| The same for an add of `u` bits
+theorem abp_addNOut (P L G M K K2 T X C: class) (y z a b u: set) {v n e s s1: set}:
+  $ (abp_cells K G T /\ abp_ybMap T) /\ pr y (yb_bv u) e. T ->
+    (mem_raw_loadRel K (abp_cell y) u8 a /\ mem_raw_loadRel K (abp_cell z) u8 b) /\
+      E. s1 (mem_raw_loadRel K2 (abp_cell X) u8 s1 /\ abp_shDown (a64_wrap (pAdd a b)) C s1) ->
+    pNat C /\ pAdd C u = u40 ->
+    A. v A. n A. e (yb_op P L (yb_add y z) G M v n e -> (n = M /\ e = mz) /\
+      E. s (v = pr (yb_bv u) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s)) $;
+--| The same for a sub of `u` bits: the word `s0` of the ELF with `b` added wraps to `a`
+theorem abp_subNOut (P L G M K K2 T X C: class) (y z a b s0 u: set) {v n e s s1: set}:
+  $ (abp_cells K G T /\ abp_ybMap T) /\ pr y (yb_bv u) e. T ->
+    (mem_raw_loadRel K (abp_cell y) u8 a /\ mem_raw_loadRel K (abp_cell z) u8 b) /\
+      ((x_word s0 /\ a64_wrap (pAdd s0 b) = a) /\
+        E. s1 (mem_raw_loadRel K2 (abp_cell X) u8 s1 /\ abp_shDown s0 C s1)) ->
+    pNat C /\ pAdd C u = u40 ->
+    A. v A. n A. e (yb_op P L (yb_sub y z) G M v n e -> (n = M /\ e = mz) /\
+      E. s (v = pr (yb_bv u) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s)) $;
