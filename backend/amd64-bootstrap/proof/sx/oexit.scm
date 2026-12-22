@@ -434,5 +434,16 @@
 				(op-row 'abs_truncNK '(X Y) '(N) '((sx_isNat (ab_mask_m N))) '(X N Y) '(sx_bTrunc N Y) 'abs_oselTrunc 'abs_obTrunc
 					`(wa (abp_kGet W ,Q (natv Y))
 						(wa (wa (abp_kShl W ,(at o7) ,mN) (abp_kShr W ,(at `(pAdd ,o7 (u4))) ,mN)) (abp_kPut W ,(at `(pAdd ,o7 (u8))) (natv X))))
-					(list (lt64 'N #t))))))
+					(list (lt64 'N #t))))
+			(let ((o11 '(Tb1 (Tb1 (u2)))) (zero (λ (x) `(wa (abp_kPush8 W ,Q (mz)) (abp_kPop W ,(at '(u2)) (natv ,x))))))
+				(list
+					(op-row 'abs_shlK '(X Y) '(N K) '() '(X N K Y) '(sx_bShl N K Y) 'abs_oselShl 'abs_obShl
+						`(wa (wa (abp_kGet W ,Q (natv Y)) (abp_kShl W ,(at o7) (natv K))) (abp_kPut W ,(at o11) (natv X)))
+						(list (lt64 'K #t) (lt64 'N #f)))
+					(op-row 'abs_shlNK '(X Y) '(N K) '((sx_isNat (ab_mask_m N))) '(X N K Y) '(sx_bShl N K Y) 'abs_oselShl 'abs_obShl
+						`(wa (wa (abp_kGet W ,Q (natv Y)) (abp_kShl W ,(at o7) (natv K)))
+							(wa (wa (abp_kShl W ,(at o11) ,mN) (abp_kShr W ,(at `(pAdd ,o11 (u4))) ,mN)) (abp_kPut W ,(at `(pAdd ,o11 (u8))) (natv X))))
+						(list (lt64 'K #t) (lt64 'N #t)))
+					(op-row 'abs_shlZK '(X) '(N K Y) '() '(X N K Y) '(sx_bShl N K Y) 'abs_oselShl 'abs_obShl (zero 'X) (list (lt64 'K #f)))
+					(op-row 'abs_lshrZK '(X) '(K Y) '() '(X K Y) '(sx_bLshr K Y) 'abs_oselLshr 'abs_obLshr (zero 'X) (list (lt64 'K #f)))))))
 		(generate F (λ (env mutation) (apply append (map (λ (r) (abs-ox-thm env r)) rows))))))
