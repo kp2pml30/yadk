@@ -1,0 +1,6 @@
+import "lsite.mm0";
+import "tyof.mm0";
+import "fop.mm0";
+
+--| The names of `E` have the types that the widths `G` give: a name of a width above 0 is bound in `E` at the bit vector of its width
+def abs_wt (G E: class) {.y: set}: wff = $ A. y (sx_isNat y -> paLT mz (natv (ab_width G y)) -> (ab_has E y = sx_True /\ ab_tlook E y = sx_bBv (ab_width G y))) $;
