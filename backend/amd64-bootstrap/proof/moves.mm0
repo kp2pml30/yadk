@@ -21,3 +21,13 @@ theorem abp_runJump (W A N B D E Q: class) (r k z n v: set) {i0 o0 p0: set}:
     abp_ybMap A -> elf_image k E = W -> abp_regs r ->
     (mem_raw_readable k u10000000 u10000 /\ A. i0 A. o0 A. p0 (bytes_at k i0 o0 -> bytes_at k i0 p0 -> o0 = p0)) ->
     z = pr (elf_state Q r k) mz -> foldVal z (abp_go E Q D) n v -> abp_mvGo E W Q D A r k B v $;
+--| The run of the moves `A` of a jumpInd at `Q` to the word `X` of the cell `C`, from registers `r` and memory `k`, every
+--| state on to `v`
+theorem abp_runJumpInd (W A N C X D E Q: class) (r k z n v: set) {i0 o0 p0: set}:
+  $ pNat Q /\ abp_kArgs W (pAdd Q (Tb0 (Tb1 u1))) A N -> abp_kPush W Q C /\
+    abp_kRet W (pAdd (pAdd Q (Tb0 (Tb1 u1))) (pMul (Tb0 (Tb0 (Tb1 u1))) N)) ->
+    D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb1 (Tb1 u1)) ->
+    ((pNat C /\ paLT C u1000) /\ mem_raw_loadRel k (abp_cell C) u8 X) /\ ~ (paLT Q X /\ paLT X (pAdd Q D)) ->
+    abp_ybMap A -> elf_image k E = W -> abp_regs r ->
+    (mem_raw_readable k u10000000 u10000 /\ A. i0 A. o0 A. p0 (bytes_at k i0 o0 -> bytes_at k i0 p0 -> o0 = p0)) ->
+    z = pr (elf_state Q r k) mz -> foldVal z (abp_go E Q D) n v -> abp_mvGo E W Q D A r k X v $;
