@@ -1,0 +1,23 @@
+import "let.mm0";
+import "val.mm0";
+import "opload.mm0";
+--| The octets that the bottom's memory has are in the ELF's memory
+theorem abp_memAt (N K M: class) {i o: set}: $ abp_mem N K M -> bytes_at M i o -> bytes_at K i o $;
+--| The ELF's memory has 1 octet at an address at most
+theorem abp_memFun (N K M: class) {i o p: set}: $ abp_mem N K M -> bytes_at K i o -> bytes_at K i p -> o = p $;
+--| The ELF's memory has as an octet sequence what the bottom's has
+theorem abp_vSeq (N K M A Kn V: class): $ pNat A -> abp_mem N K M -> seq_of (bytes_slice M A Kn) Kn V -> seq_of (bytes_slice K A Kn) Kn V $;
+--| What the bottom's memory loads at an address, the ELF's loads
+theorem abp_memLoad (N K M A Kn X: class): $ pNat A -> abp_mem N K M -> mem_raw_loadRel M A Kn X -> mem_raw_loadRel K A Kn X $;
+--| A word below 2^64 wraps to itself
+theorem abp_wrapId (P: class): $ pNat P -> paLT P word_mod64 -> a64_wrap (pAdd P mz) = P $;
+--| A word of 8 octets
+theorem abp_pow8: $ pow2 (pMul u8 u8) = word_mod64 $;
+--| The outcome of a load of the name `A` of `K` octets
+theorem abp_opLoadC (P L G M V M2 E A K: class) {p x: set} (hA: $ xSet A $) (hK: $ xSet K $):
+  $ yb_op P L (mem_raw_load A K) G M V M2 E -> (M2 = M /\ E = mz) /\
+    E. p E. x ((yb_at G A (yb_bv u40) p /\ mem_raw_loadRel M p K x) /\ V = pr (yb_bv (pMul u8 K)) x) $;
+--| What the end of the ELF within a load of a word says of the loads that the words have
+theorem abp_ld8Inst (K K2 X Y A B: class) {v u: set} (hA: $ xSet A $) (hB: $ xSet B $):
+  $ A. v (mem_raw_loadRel K (abp_cell Y) u8 v -> A. u (mem_raw_loadRel K (a64_wrap (pAdd v mz)) u8 u -> mem_raw_loadRel K2 (abp_cell X) u8 u)) ->
+    mem_raw_loadRel K (abp_cell Y) u8 A -> mem_raw_loadRel K (a64_wrap (pAdd A mz)) u8 B -> mem_raw_loadRel K2 (abp_cell X) u8 B $;
