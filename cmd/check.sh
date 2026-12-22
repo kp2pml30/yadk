@@ -27,9 +27,9 @@ case_() {
 case_ demo "$t/demo.scm" 20 5
 case_ demo-zero "$t/demo.scm" 0 0
 case_ demo-big "$t/demo.scm" 1000003 250000
-# a result 298 deep, stated in pieces sx_cmd_oK
+# a result 298 deep, stated in pieces sx_cmd_opK
 case_ demo-deep "$t/demo.scm" "$(python3 -c 'print(2**300 + 5)')" "$(python3 -c 'print((2**300 + 5) // 4)')"
-grep -q '^def sx_cmd_o3: ' "$s/demo-deep/joined.mm0" || fail "demo-deep: not in pieces"
+grep -q '^def sx_cmd_op3: ' "$s/demo-deep/joined.mm0" || fail "demo-deep: not in pieces"
 # the pilot: isqrt by structural recursion, exported by track E
 case_ sqrt "$t/sqrt.scm" 998001 "(Some 999)"
 case_ sqrt-none "$t/sqrt.scm" 1000003 None
@@ -78,9 +78,9 @@ sed 's|^\(theorem sx_cmd_result: .*\) = .* \$;$|\1 = sx_B0 (sx_B1 sx_Z) $;|' "$s
 rejected spec 'at sx_cmd_result: expression mismatch' "$mm0c" "$s/demo/proof.mmb" <"$s/spec.mm0"
 rejected spec-strip 'expression mismatch' "$mm0c" "$s/strip/proof.mmb" <"$s/spec.mm0"
 # a piece of the result one bit off
-sed '/^def sx_cmd_o0: /s/sx_B0 (/sx_B1 (/' "$s/demo-deep/joined.mm0" >"$s/piece.mm0"
+sed '/^def sx_cmd_op0: /s/sx_B0 (/sx_B1 (/' "$s/demo-deep/joined.mm0" >"$s/piece.mm0"
 ! cmp -s "$s/demo-deep/joined.mm0" "$s/piece.mm0" || fail "piece control unchanged"
-rejected piece 'sx_cmd_o0' "$mm0c" "$s/demo-deep/proof.mmb" <"$s/piece.mm0"
+rejected piece 'sx_cmd_op0' "$mm0c" "$s/demo-deep/proof.mmb" <"$s/piece.mm0"
 # the pruned pair's axiom list tampered: 1 dropped, 1 added, 1 weakened
 [[ $(wc -c <"$s/sqrt/joined.mm0") -lt $(wc -c <"$s/sqrt/full.mm0") ]] || fail "sqrt: not pruned"
 grep -q '^axiom ax_mp (ph ps: wff): \$ ph \$ > \$ ph -> ps \$ > \$ ps \$;$' "$s/sqrt/joined.mm0" || fail "sqrt: no ax_mp to tamper"

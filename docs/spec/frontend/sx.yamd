@@ -255,7 +255,8 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 				#item: read: #code{OUT} read back from the judged #code{.mm0} (#code{extract.scm}) and written, by a rename, only when it is the run's
 		#item
 			#strong{SX7.6} A run proves 1 theorem, #code{sx_cmd_result: F A1 .. An = V}, without binders or hypotheses, its
-			value cut into nullary defs #code{sx_cmd_oK}, 1 per subterm whose height reaches 64 (#code{chunk.scm})
+			value cut into nullary defs: #code{sx_cmd_opK}, 1 per subterm whose height reaches 64, and
+			#code{sx_cmd_oN}, 1 per octet N of it (#code{chunk.scm})
 		#item
 			#strong{SX7.7} Trusted for a run: mm0-c; the statements of the shipped #code{.mm0} files, among them #code{F}'s
 			definition; ZF's axioms, and #code{mz}, #code{ms}, #code{Tb0}, #code{Tb1}, #code{ws_pr}, #code{sx_node},
