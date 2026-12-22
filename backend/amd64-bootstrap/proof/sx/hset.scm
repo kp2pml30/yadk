@@ -2,6 +2,7 @@
 (define-library (backend amd64-bootstrap proof sx hset)
 	(import (owl toplevel)
 		(core file)
+		(only (core mm1) with-dummies)
 		(only (bootstrap sx lib context) tr sym mp*)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (backend amd64-bootstrap proof sx tyof) F) backend/amd64-bootstrap/proof/sx/tyof:)
@@ -133,4 +134,18 @@
 			(lets ((cov `(Lsyl (!! abs_hsCov w y a b k h n1 n2 n3) anr))
 					(fun `(La1i (!! ax_gen y (!! abs_hsFn x w v n1 n2 n3 m1 m2 m3)))))
 				`(!! opsUse m (La1i abs_hsEl) (Lmpd ,cov (Lmpd ,fun (La1i (!! abs_hsRep x y w t)))))))
+		# the elements of a list of sites, as for the blocks
+		(theorem F local abs_hsKAt ((A D class)) #"ws_isSet A -> ws_isSet D -> sxb_ap sxd_consK (ws_pr A D) = sxd_cons A D"
+			(with-dummies (a d) '(exp @ sxn_syl3 (sxb_apFn2 (exp @ sylc sxd_consEq anl anr)) anl anr (sylc sxd_consSet anl anr))))
+		(theorem F local abs_hsKs ((bound a d set)) #"ws_isSet (sxb_ap sxd_consK (ws_pr a d))"
+			'(ax_mp ws_setSet @ sylc sxb_setEq (Lsyl Teqcom (sylc abs_hsKAt Lid (La1i ws_setSet))) (sylc sxd_consSet Lid (La1i ws_setSet))))
+		(theorem F local abs_hsIdAt ((X class)) #"ws_isSet X -> sxb_ap sxd_idE X = X" (with-dummies (x) '(sylc (sxb_apFn Lid) Lid Lid)))
+		(theorem F local abs_hsIdS ((bound a set)) #"ws_isSet (sxb_ap sxd_idE a)" '(ax_mp ws_setSet (sylc sxb_setEq (Lsyl Teqcom abs_hsIdAt) Lid)))
+		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
+		(define (trd . l) (trl l))
+		(theorem F local abs_hsElCons ((H L class)) #"sx_isSite H -> sx_isList sxt_Site L -> sxd_elems (sx_Cons H L) = sxd_cons H (sxd_elems L)"
+			`(exp ,(trd `(Lmpd anr (Lmpd (Lsyl sx_isSite_el anl) (Lmpd (La1i sym_Cons_ne_Nil) (Lmpd (La1i (ax_mp sym_Cons_nat ws_natSet))
+							(La1i (!! sxb_lstCons i y z b a c d (La1i abs_hsIdS) abs_hsKs sx_nilSet))))))
+					`(sylc abs_hsKAt (sylc sxb_setEq (Lsyl Teqcom (Lsyl abs_hsIdAt (Lsyl sx_indSet anl))) (Lsyl sx_indSet anl)) (La1i sxd_spSet))
+					`(sylc sxd_consEq (Lsyl abs_hsIdAt (Lsyl sx_indSet anl)) ,refl))))
 	))
