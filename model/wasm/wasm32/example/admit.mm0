@@ -1,0 +1,17 @@
+import "program.mm0";
+import "i32.mm0";
+
+--| A checked definition section and the resource and segment checks suffice for this program shape.
+theorem w32ex_valid (F T D G E V: class)
+  (f: $ xSet F $) (t: $ xSet T $) (d: $ xSet D $) (g: $ xSet G $) (e: $ xSet E $)
+  (v: $ xSet V $) (at: $ w32_hasAt F mz V $)
+  (fs: $ w32_funcsOk (w32ex_program F T D G E) (bytes_one (w32_sig mz (bytes_one u20))) F $)
+  (res: $ w32_resourcesOk T D $) (gl: $ w32_globalsOk G $) (el: $ w32_elemsOk T F E $):
+  $ wasm32_valid (w32ex_program F T D G E) $;
+--| The sole definition is well-typed if its code has a certificate.
+theorem w32ex_singleValid (C P: class) (c: $ xSet C $) (lim: $ w32_limitsOk P P $)
+  (body: $ w32_bodyOk (w32ex_single C P) mz (bytes_one u20) mz C $):
+  $ wasm32_valid (w32ex_single C P) $;
+--| A request to invoke the sole definition is compatible with its signature.
+theorem w32ex_singleRequest (C P: class) (c: $ xSet C $) (p: $ pNat P $):
+  $ w32_requestOk (w32ex_single C P) (w32_exportRequest mz mz) $;
