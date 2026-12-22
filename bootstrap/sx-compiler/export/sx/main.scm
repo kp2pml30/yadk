@@ -1,0 +1,16 @@
+# The export of sx-top-main, the SX compiler for the bottom subset from octets of Core to those of an ELF
+(define-library (bootstrap sx-compiler export sx main)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx export export) sx-export)
+		(only (bootstrap sx-compiler src sx main) sx-top-main)
+		(prefix (only (bootstrap sx-compiler export sx front) F) bootstrap/sx-compiler/export/sx/front:)
+		(prefix (only (bootstrap sx-compiler export sx arena) F) bootstrap/sx-compiler/export/sx/arena:)
+		(prefix (only (bootstrap sx-compiler export sx image) F) bootstrap/sx-compiler/export/sx/image:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/export/sx/main"))
+		(import-unit F bootstrap/sx-compiler/export/sx/front:F)
+		(import-unit F bootstrap/sx-compiler/export/sx/arena:F)
+		(import-unit F bootstrap/sx-compiler/export/sx/image:F)
+		(generate F (sx-export sx-top-main "" '()))))
