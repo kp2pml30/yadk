@@ -97,7 +97,7 @@
 					(d1 `(!! eximd q (!! eximd r2 (!! eximd k2 (exp ,(split (fst (snd (at 6 6))) hit trap)))))))
 				(frame d1 `(exp ,(esc 6 (fst (snd (fst (at 6 6)))))))))
 		(theorem F pub abp_elfSys ((N class) (p r k u set) (bound q r2 k2 e set))
-			#"a64_at (elf_image k N) p mz x_escape /\ a64_at (elf_image k N) p u1 x_syscall -> pr (elf_state p r k) u e. elf_step N -> (E. q E. r2 E. k2 E. e (u = pr e (elf_state q r2 k2) /\ ((q = pAdd p u2 /\ elf_syscall k r r2 k2 e) /\ elf_image k2 N = elf_image k N))) \/ (x_reg r x_rax = x_exitNr /\ u = pr (linux_amd64_exitEvent (x_reg r x_rdi)) mz)"
+			#"a64_at (elf_image k N) p mz x_escape /\ a64_at (elf_image k N) p u1 x_syscall -> pr (elf_state p r k) u e. elf_step N -> (E. q E. r2 E. k2 E. e (u = pr e (elf_state q r2 k2) /\ ((q = pAdd p u2 /\ elf_syscall k r r2 k2 e) /\ elf_image k2 N = elf_image k N))) \/ (x_reg r x_rax = x_exitNr /\ E. e (e = linux_amd64_exitEvent (x_reg r x_rdi) /\ u = pr e mz))"
 			(let* (# the event ea is e, at 9
 					(ev `(Lsyl Teqcom (Lsyl (bi2i mSetEq) ,(at 9 9))))
 					(sys-eq `(Lsyl congr_elf_syscall
@@ -111,12 +111,15 @@
 								,(code-is 9)))))))
 					(d1 `(!! eximd q (!! eximd r2 (!! eximd k2 (exp
 						,(split (fst (snd (at 6 6))) `(sylc absurd (Lsyl abp_sysNot ,(up 7)) ,ins-of) (split (fst (at 7 7)) no-mov sys)))))))
-					(rx (λ (j) `(Lsyl congr_x_reg (iand (Lsyl Teqcom ,(fst (snd (at 6 4)))) (La1i (! mEqId ,j))))))
-					(exit-ev `(mEqTrd ,(fst (snd (snd (at 6 6)))) (Lsyl congr_linux_amd64_exitEvent ,(rx 'x_rdi))))
+					(rx (λ (d j) `(Lsyl congr_x_reg (iand (Lsyl Teqcom ,(fst (snd (at d 4)))) (La1i (! mEqId ,j))))))
+					# the exit event e at 7 is ea
+					(ev7 `(Lsyl Teqcom (Lsyl (bi2i mSetEq) ,(at 7 7))))
+					(exit-ev `(mEqTrd (opsSym ,ev7) (mEqTrd ,(fst (snd (snd (at 7 6)))) (Lsyl congr_linux_amd64_exitEvent ,(rx 7 'x_rdi)))))
+					(u-ev `(mEqTrd (Lsyl Teqcom ,(snd (at 7 2)))
+						(mEqTrd ,(snd (fst (at 7 3))) (Lsyl congr_pr (iand ,ev7 ,(snd (snd (snd (at 7 6)))))))))
 					(d2 `(exp (Lsyl orr
-						(iand (mEqTrd (Lsyl Teqcom ,(rx 'x_rax)) ,(fst (snd (at 6 6))))
-							(mEqTrd (Lsyl Teqcom ,(snd (at 6 2)))
-								(mEqTrd ,(snd (fst (at 6 3))) (Lsyl congr_pr (iand ,exit-ev ,(snd (snd (snd (at 6 6)))))))))))))
+						(iand (mEqTrd (Lsyl Teqcom ,(rx 6 'x_rax)) ,(fst (snd (at 6 6))))
+							(!! put e (Lcom12 (exp (iand ,exit-ev ,u-ev)))))))))
 				(frame `(syld ,d1 (La1i orl)) d2)))
 		(theorem F pub abp_notSys ((V P B class) (ne #"~ x_syscall = B")) #"a64_at V P u1 B -> ~ a64_at V P u1 x_syscall"
 			'(mtd (La1i ne) (exp (sylc Teqtr3 (Lsyl anr anr) (Lsyl anr anl)))))

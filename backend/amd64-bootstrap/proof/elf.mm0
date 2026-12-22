@@ -13,7 +13,7 @@ theorem abp_elfOne (N: class) (p r k u: set) {q r2 k2: set}:
 theorem abp_elfSys (N: class) (p r k u: set) {q r2 k2 e: set}:
   $ a64_at (elf_image k N) p mz x_escape /\ a64_at (elf_image k N) p u1 x_syscall -> pr (elf_state p r k) u e. elf_step N ->
     (E. q E. r2 E. k2 E. e (u = pr e (elf_state q r2 k2) /\ ((q = pAdd p u2 /\ elf_syscall k r r2 k2 e) /\ elf_image k2 N = elf_image k N))) \/
-    (x_reg r x_rax = x_exitNr /\ u = pr (linux_amd64_exitEvent (x_reg r x_rdi)) mz) $;
+    (x_reg r x_rax = x_exitNr /\ E. e (e = linux_amd64_exitEvent (x_reg r x_rdi) /\ u = pr e mz)) $;
 --| It is not, being another octet or none: the last of the image
 theorem abp_notSys (V P B: class) (ne: $ ~ x_syscall = B $): $ a64_at V P u1 B -> ~ a64_at V P u1 x_syscall $;
 theorem abp_noFetch (V P: class): $ ~ x_fetchAt V P u1 -> ~ a64_at V P u1 x_syscall $;

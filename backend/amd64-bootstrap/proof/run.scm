@@ -62,16 +62,21 @@
 						(iand (iand anl (Lsyl anl anr)) (Lsyl anr anr))))))))))
 		(theorem F abp_sysC ((K R S T K2 K3 E U class))
 			#"S = T /\ (K2 = K3 /\ E = U) -> (elf_syscall K R S K2 E <-> elf_syscall K R T K3 U)" (proof (by congr)))
+		# the exit goes to no state
+		(theorem F abp_noExit ((C class) (a u p r k set) (bound e set))
+			#"u = pr a (elf_state p r k) -> ~ E. e (e = C /\ u = pr e mz)"
+			`(!! nexd e @ Lsyl inot @ exp @ sylc absurd (La1i (xPairNe xSetS))
+				(Lsyl anr (xInjD xSetS ,set3 xSetS (xSetN pZeroNat) (mEqTrd (opsSym anl) (Lsyl anr anr))))))
 		(theorem F pub abp_goSys ((N Q D V H class) (p r k v w set) (bound e q s m set) (hh #"xSet H"))
-			#"elf_image k N = V -> (a64_at V p mz x_escape /\ a64_at V p u1 x_syscall) /\ ~ x_reg r x_rax = x_exitNr -> v = pr (elf_state p r k) H -> iterEdge v w (abp_go N Q D) -> E. e E. q E. s E. m ((paLT Q q /\ paLT q (pAdd Q D)) /\ (((q = pAdd p u2 /\ elf_syscall k r s m e) /\ elf_image m N = V) /\ (e = mz /\ w = pr (elf_state q s m) H \/ ~ e = mz /\ w = pr (elf_state q s m) (pr e H))))"
+			#"elf_image k N = V -> a64_at V p mz x_escape /\ a64_at V p u1 x_syscall -> v = pr (elf_state p r k) H -> iterEdge v w (abp_go N Q D) -> E. e E. q E. s E. m ((paLT Q q /\ paLT q (pAdd Q D)) /\ (((q = pAdd p u2 /\ elf_syscall k r s m e) /\ elf_image m N = V) /\ (e = mz /\ w = pr (elf_state q s m) H \/ ~ e = mz /\ w = pr (elf_state q s m) (pr e H))))"
 			# as in abp_goStep, then the call to q2 r2 k2 with e2 at 7 and 8, the exit ruled out
 			(let* ((inj (λ (d) `(xInjD ,set3 hh xSetS xSetS (mEqTrd (opsSym ,(at d 2)) ,(fst (at d 4))))))
 					(to-u `(Lsyl congr_pr (iand (opsSym ,(fst (inj 6))) (opsSym ,(at 6 6)))))
 					(step `(sylc xElL ,to-u ,(snd (at 6 4))))
 					(a64 `(Lsyl congr_a64_at (iand ,(up 6) (iand (La1i mEqId) (iand (La1i mEqId) (La1i mEqId))))))
-					(exit `(sylc absurd ,(snd (at 7 1)) ,(fst (at 7 7))))
+					(exit `(sylc absurd (Lsyl abp_noExit ,(at 7 6)) ,(snd (at 7 7))))
 					(sys `(Lmpd (sylc (!! abp_elfSys q2 r2 k2 e2)
-						(iand (mpbird ,a64 (Lsyl anl ,(fst (at 6 1)))) (mpbird ,a64 (Lsyl anr ,(fst (at 6 1))))) ,step)
+						(iand (mpbird ,a64 (Lsyl anl ,(at 6 1))) (mpbird ,a64 (Lsyl anr ,(at 6 1)))) ,step)
 						(eord (exp anr) (exp ,exit))))
 					(i1 `(xInjD xSetS ,set3 xSetS ,set3 (mEqTrd (opsSym ,(at 8 6)) ,(at 8 7))))
 					(i2 `(xInjD xSetS ,set2 xSetS ,set2 ,(snd i1)))
@@ -91,7 +96,7 @@
 						(iand (iand anl (Lsyl anl anr)) (Lsyl anr anr))))))))))
 		(def F abp_then ((W N P R K Q class) (bound p s m set) (X (wff p s m))) wff
 			#"E. p E. s E. m ((p = Q /\ (cpu_ins W P R K p s m /\ elf_image m N = W)) /\ X)")
-		(def F abp_thenSys ((W N P R K Q class) (bound e p s m set) (X (wff e p s m))) wff
+		(def F abp_thenSys ((W N R K Q class) (bound e p s m set) (X (wff e p s m))) wff
 			#"E. e E. p E. s E. m ((p = Q /\ (elf_syscall K R s m e /\ elf_image m N = W)) /\ X)")
 		(theorem F abp_natC ((A B class)) #"A = B -> (pNat A <-> pNat B)" (proof (by congr)))
 		(theorem F abp_byteNe ((V P B class) (ne #"~ B = x_escape"))
@@ -149,10 +154,10 @@
 					(ch-t (λ (i x) (let loop ((i i) (br #f))
 						(cond ((= i (- n 1)) (leaf-t i x br))
 							((sys? i)
-								(str (leaf-t i x br) " \\/ (~ x_reg " (symbol->string (sv i)) " x_rax = x_exitNr -> abp_thenSys W N "
-									(join " " (names i)) " " (rip (+ i 1)) " " (symbol->string ev) " " (join " " (names (+ i 1)))
+								(str (leaf-t i x br) " \\/ abp_thenSys W N " (join " " (cdr (names i))) " " (rip (+ i 1)) " "
+									(symbol->string ev) " " (join " " (names (+ i 1)))
 									" (" (symbol->string ev) " = mz /\\ (" (loop (+ i 1) 'none) ") \\/ ~ " (symbol->string ev)
-									" = mz /\\ (" (loop (+ i 1) 'ev) ")))"))
+									" = mz /\\ (" (loop (+ i 1) 'ev) "))"))
 							(else (str (leaf-t i x br) " \\/ abp_then W N " (join " " (names i)) " " (rip (+ i 1)) " "
 								(join " " (names (+ i 1))) " (" (loop (+ i 1) br) ")"))))))
 					(tree (λ (i) (list-ref (list-ref ins i) 3)))
@@ -185,16 +190,16 @@
 										(mEqTrd (Daddass ,(pq d) (La1i ,(bkM-nat c)) (La1i ,(bkM-nat va))) (La1i (Taddeq2 ,(bkM-add c va)))))))))))))
 					# G' /\ edge /\ link_0 ... link_(i-1) -> v0 at instruction i -> the chain of w0 from i
 					(next-first (λ (i x) (if (= (+ i 1) (- n 1)) x `(orld ,x))))
-					# at the call, CTX /\ ~ exit /\ its result
+					# at the call, CTX /\ its result
 					(sys-leaf (λ (i)
-						(let* ((nx (map (λ (f) (f (+ i 1))) (list pv sv mv))) (d (+ i 2)) (d1 (+ d 1)) (f (+ d1 1))
-								(gs `(Lmpd ,(at d1 1) (Lmpd ,(at d1 d) (sylc (!! abp_goSys ,ev ,@nx (xSetN pZeroNat)) ,(imgi d1 i)
-									(iand ,(tree-pf d1 i (tree i)) anr)))))
+						(let* ((nx (map (λ (f) (f (+ i 1))) (list pv sv mv))) (d (+ i 2)) (f (+ d 1))
+								(gs `(Lmpd ,(at d 1) (Lmpd ,(at d d) (sylc (!! abp_goSys ,ev ,@nx (xSetN pZeroNat)) ,(imgi d i)
+									,(tree-pf d i (tree i))))))
 								(call (fst (fst (snd (at f f)))))
 								(rip-eq `(mEqTrd ,(fst call) ,(norm f i '(pAdd P u2))))
 								(w-is (next-first i '(Lsyl anr anr)))
 								(xw `(Lmpd ,(snd (snd (at f f))) (eord (exp (orld (iand (Lsyl anl anr) ,w-is))) (exp (orrd (iand (Lsyl anl anr) ,w-is)))))))
-							`(orrd (exp (Lmpd ,gs (exp ,(keep (cons ev nx) `(iand (iand ,rip-eq (iand ,(snd call) ,(snd (fst (snd (at f f)))))) ,xw)))))))))
+							`(orrd (Lmpd ,gs (exp ,(keep (cons ev nx) `(iand (iand ,rip-eq (iand ,(snd call) ,(snd (fst (snd (at f f)))))) ,xw))))))))
 					(leaf (λ (i br) (list 'exp (if (sys? i) (sys-leaf i)
 						(let* ((l (list-ref ins i)) (ex (list-ref l 2)) (nx (map (λ (f) (f (+ i 1))) (list pv sv mv)))
 								(d (+ i 2)) (e (+ d 1)) (f (if (null? ex) e (+ e 1)))
@@ -215,18 +220,18 @@
 								((sys? i)
 									(let ((b (λ (br) `(iand ,(p '(anr anl))
 											(sylc ,(loop (+ i 1) br) (iand ,(p '(anl anl)) (iand ,(p '(anl anr anl)) ,(p '(anr anl)))) ,(p '(anr anr)))))))
-										`(eord ,(leaf i br) (exp (orrd (exp (sylc
+										`(eord ,(leaf i br) (exp (orrd (sylc
 											,(eximds (cons ev nx) `(exp (iand (Lsyl anl anr)
 												(Lmpd (Lsyl anr anr) (eord (exp (orld ,(b 'none))) (exp (orrd ,(b 'ev))))))))
-											(Lsyl anl anl) (Lmpd anr (Lsyl anr anl)))))))))
+											anl anr))))))
 								(else `(eord ,(leaf i br) (exp (orrd (sylc
 									,(eximds nx `(exp (iand (Lsyl anl anr) (sylc ,(loop (+ i 1) br) (iand anl (Lsyl anl anr)) (Lsyl anr anr)))))
 									anl anr)))))))))
 					(cong (let loop ((i 0) (br #f)) (let ((lf '(Lsyl Teqeq1 (bi2i mSetEq))) (ex (λ (vs k) (foldr (λ (v k) `(!! exeqd ,v ,k)) k vs)))
 								(nx (map (λ (f) (f (+ i 1))) (list pv sv mv))))
 						(cond ((= i (- n 1)) lf)
-							((sys? i) `(oreqd ,lf (imeq2d ,(ex (cons ev nx)
-								`(aneq2d (oreqd (aneq2d ,(loop (+ i 1) 'none)) (aneq2d ,(loop (+ i 1) 'ev))))))))
+							((sys? i) `(oreqd ,lf ,(ex (cons ev nx)
+								`(aneq2d (oreqd (aneq2d ,(loop (+ i 1) 'none)) (aneq2d ,(loop (+ i 1) 'ev)))))))
 							(else `(oreqd ,lf ,(ex nx `(aneq2d ,(loop (+ i 1) br)))))))))
 					(memb `(!! mBeta xc ,cong))
 					(step `(Lsyl (bi2i ,memb) (sylc ,rec (iand (Lsyl anl anl) anr) (Lsyl (bi1i ,memb) (Lsyl anr anl)))))

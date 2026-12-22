@@ -110,8 +110,6 @@
 		(theorem F pub abp_runSubN ((W N class) (q r k z n w set) (bound p1 s1 m1 p2 s2 m2 p3 s3 m3 p4 s4 m4 set)) (car c) (cadr c))
 		(define c (abp-chain 26 (list get shl shl shr put)))
 		(theorem F pub abp_runShlN ((W N class) (q r k z n w set) (bound p1 s1 m1 p2 s2 m2 p3 s3 m3 p4 s4 m4 set)) (car c) (cadr c))
-		(define c (abp-chain 26 (list get shr shl shr put)))
-		(theorem F pub abp_runLshrN ((W N class) (q r k z n w set) (bound p1 s1 m1 p2 s2 m2 p3 s3 m3 p4 s4 m4 set)) (car c) (cadr c))
 		(define c (abp-chain 27 (list get cmp sete movzx put)))
 		(theorem F pub abp_runEq ((W N class) (q r k z n w set) (bound p1 s1 m1 p2 s2 m2 p3 s3 m3 p4 s4 m4 set)) (car c) (cadr c))
 		(define c (abp-chain 27 (list get cmp setb movzx put)))
