@@ -1,0 +1,8 @@
+import "tyof.mm0";
+import "dec.mm0";
+import "opkd.mm0";
+import "list.mm0";
+
+--| The item of a list that follows the `n` items before it is at the number `n`
+theorem abs_nthApp (B H C D: class): $ sx_isList sxt_BBlock B -> (H e. sxt_BBlock -> sx_isList sxt_BBlock C -> ws_isSet D ->
+  list_nth_or (list_append B (sx_Cons H C)) (list_len B) D = H) $;
