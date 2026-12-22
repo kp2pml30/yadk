@@ -97,4 +97,10 @@
 		(theorem F local abs_tyPn ((X T E N class) (i w set))
 			(s hyps4 "~" (cn "N") " -> (" (PC "N") " <-> " (PE "N") ")")
 			(lets ((c5 (h 5 5)) (hasN (tr eq-has `(Lsyl ws_ifF ,c5))) (lkN (tr eq-lk `(Lsyl ws_ifF ,c5))))
-				`(exp (exp (exp (exp (aneqd (aneqd biidd (Lsyl Teqeq1 ,hasN)) (aneqd biidd (Lsyl Teqeq2 (Lsyl abs_tyCg2 ,lkN))))))))))))
+				`(exp (exp (exp (exp (aneqd (aneqd biidd (Lsyl Teqeq1 ,hasN)) (aneqd biidd (Lsyl Teqeq2 (Lsyl abs_tyCg2 ,lkN))))))))))
+		(theorem F local abs_tyNe1 ((X N class) (i set)) #"sx_isNat X -> sx_isNat N -> ~nat_eq X N = sx_True -> i = natv N -> ~i = natv X"
+			`(exp (exp (exp (mtd ,(h 3 4) (exp (mpbird (sylc sxa_eqV ,(up (h 1 4)) ,(up (h 2 4)))
+				(sxn_syl3 natvInj ,(up (h 1 4)) ,(up (h 2 4)) ,(tr (sym 'anr) (up (h 4 4)))))))))))
+		(theorem F local abs_tyNe2 ((X N class) (i set)) #"sx_isNat X -> sx_isNat N -> ~i = natv X -> i = natv N -> ~nat_eq X N = sx_True"
+			(lets ((xN `(mpbid (sylc sxa_eqV ,(up (h 1 4)) ,(up (h 2 4))) anr)))
+				`(exp (exp (exp (mtd ,(h 3 4) (exp ,(tr (up (h 4 4)) (sym `(Lsyl natvEq ,xN))))))))))))
