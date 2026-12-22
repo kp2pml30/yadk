@@ -1,0 +1,17 @@
+import "program.mm0";
+
+--| The external entry point for all the closed programs in this family.
+def w32ex_query: class = $ w32_exportRequest mz mz $;
+--| The initial boot and the two segment phases, with no data segments.
+def w32ex_initial: class = $ w32_boot w32ex_query mz $;
+def w32ex_elements (G E: class): class = $ w32_boot w32ex_query (w32_bootElems G E mz) $;
+def w32ex_data (G: class): class = $ w32_boot w32ex_query (w32_bootData G mz) $;
+--| The invocation's only label, and an executing frame with no locals.
+def w32ex_labels: class = $ bytes_one (w32_funcLabel (bytes_one u20)) $;
+def w32ex_run (G C V: class): class = $ w32_run G C V mz w32ex_labels w32_afterRequest $;
+--| All three admission checks imply membership in the validated start set.
+theorem w32ex_start (M: class) (valid: $ wasm32_valid M $) (linked: $ w32_linked M mz $)
+  (req: $ w32_requestOk M w32ex_query $): $ w32ex_initial e. wasm32_starts M mz w32ex_query $;
+--| Embed a real step in the raw step relation, with no appeal to stuckness.
+theorem w32ex_edge (M S E T: class) (ss: $ xSet S $) (se: $ xSet E $) (st: $ xSet T $)
+  (step: $ w32_step M mz S E T $): $ pr S (pr E T) e. w32_steps M mz $;

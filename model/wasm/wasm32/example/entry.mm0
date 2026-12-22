@@ -1,0 +1,12 @@
+import "edge.mm0";
+
+--| A normal call to a defined no-argument function enters its code, with no exhaustion.
+theorem w32ex_invoke (M I G C H: class) (g: $ xSet G $) (c: $ xSet C $)
+  (at: $ w32_funcAt M I (w32_defined mz mz C) (w32_sig mz (bytes_one u20)) $)
+  (flag: $ H = mz \/ H = u1 $):
+  $ w32_invoke M I mz G w32_afterRequest H (w32ex_run G C mz) $;
+--| The data phase resolves the export and invokes its definition using the current store.
+theorem w32ex_enter (F T D G E S C: class)
+  (f: $ xSet F $) (t: $ xSet T $) (d: $ xSet D $) (g: $ xSet G $) (e: $ xSet E $)
+  (store: $ xSet S $) (code: $ xSet C $) (at: $ w32_hasAt F mz (w32_defined mz mz C) $):
+  $ w32_step (w32ex_program F T D G E) mz (w32ex_data S) mz (w32ex_run S C mz) $;
