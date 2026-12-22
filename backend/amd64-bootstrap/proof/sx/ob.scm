@@ -4,6 +4,7 @@
 		(core file)
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (backend amd64-bootstrap proof sx sym) abs-sym abs-unfold-name abs-mm0)
+		(only (bootstrap sx-compiler decode bridge) sxb-natv)
 		(prefix (only (backend amd64-bootstrap proof sx sel) F) backend/amd64-bootstrap/proof/sx/sel:)
 		(prefix (only (backend amd64-bootstrap proof sx oct) F) backend/amd64-bootstrap/proof/sx/oct:))
 	(export F)
@@ -76,6 +77,12 @@
 						(sxn_syl3 ordTrans ,ps ,lt65
 							(mpbid (Lsyl abs_ltL (Lsyl natv_B1 (Lsyl ,n32 anl))) (Lsyl ,(lit-lt n65 8) anl)))))))
 				`(casesd ,big ,small)))
+		(theorem F pub abs_maskV ((N class))
+			(string-append "sx_isNat N -> nat_lt N " n64 " = sx_True -> pAdd (natv N) (natv (ab_mask_m N)) = Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))")
+			(lets ((n64p (lit-nat (num 64))) (pN '(Lsyl natvNat anl))
+					(ltv `(mpbid (sylc sxa_ltV anl ,n64p) anr))
+					(notlt `(mtd (Lsyl ordIrrefl ,pN) (exp (sxn_syl3 ordTrans (Lsyl ,pN anl) (Lsyl ,ltv anl) anr)))))
+				`(exp ,(tr `(sxn_syl3 sxa_subV ,n64p anl ,notlt) (sxb-natv 64)))))
 		# --Instructions
 		(def F abs_ins ((dummy i set)) class #"{i | sx_isIns i /\ (sx_head i = sym_iRaw -> sx_isList abs_byte (sx_arg1 i))}")
 		(theorem F local abs_insCg ((A B class))

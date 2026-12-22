@@ -3,6 +3,9 @@ import "oct.mm0";
 
 theorem abs_kByte (K: class): $ sx_isNat K -> nat_lt K (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True -> K e. abs_byte $;
 theorem abs_maskByte (N: class): $ sx_isNat N -> ab_mask_m N e. abs_byte $;
+--| N and the count of the masking shifts make 64
+theorem abs_maskV (N: class): $ sx_isNat N -> nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True ->
+  pAdd (natv N) (natv (ab_mask_m N)) = Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))) $;
 --| The instructions whose raw octets are bytes
 def abs_ins {.i: set}: class = $ {i | sx_isIns i /\ (sx_head i = sym_iRaw -> sx_isList abs_byte (sx_arg1 i))} $;
 theorem abs_insE (I: class): $ I e. abs_ins -> sx_isIns I /\ (sx_head I = sym_iRaw -> sx_isList abs_byte (sx_arg1 I)) $;
