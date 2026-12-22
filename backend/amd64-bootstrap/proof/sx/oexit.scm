@@ -177,6 +177,36 @@
 				`(exp ,(tr (mp* 'abs_ring (low-n 0) (low-n 1) `(sylc pAddNat ,(low-n 2) (sylc pMulNat ,n256 ,(low-n 3))) n256)
 					`(sylc pAddEq ,refl (sylc pMulEq (La1i ,(mul 256 256)) ,refl))
 					'(sylc abs_quadV anl anr)))))
+		(theorem F local abs_oxDCg ((A B C class)) #"B = C -> x_digit A B = x_digit A C" '(:steps (by congr)))
+		(theorem F local abs_oxLtB ((A B C D class)) #"A = B /\ C = D -> (paLT A C <-> paLT B D)" '(:steps (by congr)))
+		(theorem F local abs_oxLtCg ((A B C D class)) #"A = B -> C = D -> (paLT A C <-> paLT B D)" '(exp abs_oxLtB))
+		# a digit before Y + K X is that before Y, and X K digits on
+		(theorem F local abs_oxDS ((A Y K X class))
+			#"pNat A -> pNat Y -> pNat K -> pNat X -> x_digit A (pAdd Y (pMul K X)) = pAdd (x_digit A Y) (pMul (pMul word_mod8 K) X)"
+			(lets ((n 4) (g (λ (k) (h k n))) (w8 `(La1i ,(nat 256)))
+					(kx `(sylc pMulNat ,(g 3) ,(g 4))) (wy `(sylc pMulNat ,w8 ,(g 2))) (wkx `(sylc pMulNat ,w8 ,kx)))
+				(exps n (tr `(sylc pAddEq ,refl (Dmuladd ,w8 ,(g 2) ,kx)) (sym `(Daddass ,(g 1) ,wy ,wkx))
+					`(sylc pAddEq ,refl ,(sym `(Dmulass ,w8 ,(g 3) ,(g 4))))))))
+		(define l32 "(sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))")
+		(define (quad-of x) (list x (shr8 x) (shr8 (shr8 x)) (shr8 (shr8 (shr8 x)))))
+		(define (dc k p) (if (= k 0) p `(Lsyl abs_oxDCg ,(dc (- k 1) p))))
+		# the 8 octets of the 2 quads of C, below 2^64, make C
+		(theorem F local abs_oxImm ((C class))
+			(string-append "sx_isNat C -> paLT (natv C) word_mod64 -> x_le64 "
+				(fold (λ (acc o) (string-append acc " " o)) "" (map low8 (append (quad-of "C") (quad-of (string-append "(nat_shr C " l32 ")"))))) " = natv C")
+			(lets ((i32 `(La1i ,(sxb-isnat 32))) (n32 `(La1i ,(nat (expt 2 32)))) (n256 `(La1i ,(nat 256)))
+					(pH `(sylc nat_shrTy anl ,i32)) (nvH `(Lsyl natvNat ,pH)) (pLow `(Lsyl natvNat (sylc nat_lowTy anl ,i32)))
+					(eqC (tr (sym '(Lsyl abs_lowP32 anl)) `(Daddcom (sylc pMulNat ,nvH ,n32) ,pLow) `(sylc pAddEq ,refl (Dmulcom ,nvH ,n32))))
+					(lt2 `(mpbid (sylc abs_oxLtCg ,eqC (La1i (ax_mp ,(mul (expt 2 32) (expt 2 32)) Teqcom))) anr))
+					(hd (mp* 'abs_oxQ pH (mp* 'abs_ltDiv pLow nvH n32 n32 lt2)))
+					(q4 (tr (mp* 'abs_ring (low-n 0) (low-n 1) `(sylc pAddNat ,(low-n 2) (sylc pMulNat ,n256 ,(low-n 3))) n256)
+						`(sylc pAddEq ,refl (sylc pMulEq (La1i ,(mul 256 256)) ,refl)) '(Lsyl abs_quadLow anl)))
+					(x2 `(sylc pAddNat ,(low-n 2) (sylc pMulNat ,n256 ,(low-n 3)))) (k2 `(sylc pMulNat ,n256 ,n256))
+					(x3 `(sylc pAddNat ,(low-n 1) (sylc pMulNat ,n256 ,x2))) (k3 `(sylc pMulNat ,n256 ,k2))
+					(k32 (tr `(sylc pMulEq ,refl ,(tr `(sylc pMulEq ,refl (La1i ,(mul 256 256))) `(La1i ,(mul 256 65536))))
+						`(La1i ,(mul 256 16777216)))))
+				`(exp ,(tr (dc 4 hd) (dc 2 (mp* 'abs_oxDS (low-n 2) (low-n 3) n256 nvH)) (dc 1 (mp* 'abs_oxDS (low-n 1) x2 k2 nvH))
+					(mp* 'abs_oxDS (low-n 0) x3 k3 nvH) `(sylc pAddEq ,q4 (sylc pMulEq ,k32 ,refl)) (sym eqC)))))
 
 		# -- The theorem of a form, from a row (NAME VARS HYPS INS SEL TY GOAL [DECS]):
 		#   NAME, its variables VARS and hypotheses HYPS (wffs on VARS), then L, R, J, W
