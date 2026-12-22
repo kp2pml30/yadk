@@ -84,16 +84,23 @@
 									(cons (symbol->string (car e)) out)
 									(cdr e))))))))
 
-		# another value: the first Nat in v plus 1
+		# another value: the last Nat in v plus 1
 		(define (bump v)
-			(call/cc
-				(λ (k)
-					(let ((r (let walk ((v v))
-								(cond
-									((nat? v) (k (number->nat (+ 1 (nat->number v)))))
-									((pair? v) (cons (car v) (map walk (cdr v))))
-									(else v)))))
-						(fail "no Nat to change in " r)))))
+			# (values V' CHANGED?)
+			(define (walk v)
+				(cond
+					((nat? v) (values (number->nat (+ 1 (nat->number v))) #true))
+					((pair? v)
+						(let loop ((l (reverse (cdr v))) (r '()))
+							(if (null? l)
+								(values v #false)
+								(lets ((x done (walk (car l))))
+									(if done
+										(values (cons (car v) (append (reverse (cdr l)) (cons x r))) #true)
+										(loop (cdr l) (cons (car l) r)))))))
+					(else (values v #false))))
+			(lets ((r done (walk v)))
+				(if done r (fail "no Nat to change in " r))))
 
 		# --Output
 
