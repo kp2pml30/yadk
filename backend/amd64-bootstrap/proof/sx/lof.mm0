@@ -1,4 +1,5 @@
 import "obl.mm0";
+import "lsite.mm0";
 
 --| A block's word in the layout, and a block has 1
 theorem abs_lofAt (B: class) (i w: set) {k h: set}: $ pr i w e. abs_Lof B <-> E. k E. h ((sx_isNat k /\ natv k = i) /\
