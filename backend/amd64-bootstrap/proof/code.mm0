@@ -22,6 +22,10 @@ def abp_cSetb (V P: class): wff = $ a64_at V P mz x_escape /\ a64_at V P u1 cpu_
 def abp_cMovzx (V P: class): wff = $ (a64_at V P mz x_escape /\ a64_at V P u1 cpu_xB6) /\ a64_at V P u2 cpu_xC0 $;
 def abp_cMovzxInd (V P: class): wff = $ (a64_at V P mz x_escape /\ a64_at V P u1 cpu_xB6) /\ a64_at V P u2 mz $;
 def abp_cPopRax (V P: class): wff = $ a64_at V P mz cpu_x58 $;
+--| Of `MOV rax, imm64`, `MOV cl, [rbx + disp32]` and `MOV [rax], cl`
+def abp_cMovI (V P: class): wff = $ a64_at V P mz x_rexW /\ a64_at V P u1 x_movRax $;
+def abp_cMovCl (V P: class): wff = $ a64_at V P mz cpu_x8A /\ a64_at V P u1 (Tb1 (Tb1 (Tb0 (Tb1 u8)))) $;
+def abp_cStoreCl (V P: class): wff = $ a64_at V P mz cpu_x88 /\ a64_at V P u1 cpu_x08 $;
 --| The runs within the code of the ops: each state is at an instruction, one `cpu_ins` on from the one before
 theorem abp_runForget (W N: class) (q r k z n w: set) {p1 s1 m1: set}:
   $ pNat q /\ (abp_cPush8 W q /\ abp_cPopRax W (pAdd q u2)) -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
@@ -43,6 +47,10 @@ theorem abp_runCopy (W N: class) (q r k z n w: set) {p1 s1 m1: set}:
   $ pNat q /\ (abp_cGet W q /\ abp_cPut W (pAdd q (Tb1 (Tb1 u1)))) -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
     foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u1)))) n w ->
     w = pr (elf_state q r k) mz \/ abp_then W N q r k (pAdd q (Tb1 (Tb1 u1))) p1 s1 m1 (w = pr (elf_state p1 s1 m1) mz) $;
+theorem abp_runConst (W N: class) (q r k z n w: set) {p1 s1 m1: set}:
+  $ pNat q /\ (abp_cMovI W q /\ abp_cPut W (pAdd q (Tb0 (Tb1 u2)))) -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q (Tb1 u8)) n w ->
+    w = pr (elf_state q r k) mz \/ abp_then W N q r k (pAdd q (Tb0 (Tb1 u2))) p1 s1 m1 (w = pr (elf_state p1 s1 m1) mz) $;
 theorem abp_runAdd (W N: class) (q r k z n w: set) {p1 s1 m1 p2 s2 m2: set}:
   $ pNat q /\ (abp_cGet W q /\ (abp_cAdd W (pAdd q (Tb1 (Tb1 u1))) /\ abp_cPut W (pAdd q (Tb0 (Tb1 (Tb1 u1)))))) ->
     elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb1 (Tb0 (Tb1 u2)))) n w ->
@@ -76,6 +84,11 @@ theorem abp_runLoad8 (W N: class) (q r k z n w: set) {p1 s1 m1 p2 s2 m2: set}:
 theorem abp_runStore8 (W N: class) (q r k z n w: set) {p1 s1 m1 p2 s2 m2: set}:
   $ pNat q /\ (abp_cGet W q /\ (abp_cPush W (pAdd q (Tb1 (Tb1 u1))) /\ abp_cPopInd W (pAdd q (Tb1 (Tb0 (Tb1 u1)))))) ->
     elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q u10) n w ->
+    w = pr (elf_state q r k) mz \/ abp_then W N q r k (pAdd q (Tb1 (Tb1 u1))) p1 s1 m1 (w = pr (elf_state p1 s1 m1) mz \/
+      abp_then W N p1 s1 m1 (pAdd q (Tb1 (Tb0 (Tb1 u1)))) p2 s2 m2 (w = pr (elf_state p2 s2 m2) mz)) $;
+theorem abp_runStore1 (W N: class) (q r k z n w: set) {p1 s1 m1 p2 s2 m2: set}:
+  $ pNat q /\ (abp_cGet W q /\ (abp_cMovCl W (pAdd q (Tb1 (Tb1 u1))) /\ abp_cStoreCl W (pAdd q (Tb1 (Tb0 (Tb1 u1)))))) ->
+    elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb1 (Tb1 (Tb1 u1)))) n w ->
     w = pr (elf_state q r k) mz \/ abp_then W N q r k (pAdd q (Tb1 (Tb1 u1))) p1 s1 m1 (w = pr (elf_state p1 s1 m1) mz \/
       abp_then W N p1 s1 m1 (pAdd q (Tb1 (Tb0 (Tb1 u1)))) p2 s2 m2 (w = pr (elf_state p2 s2 m2) mz)) $;
 theorem abp_runCopyN (W N: class) (q r k z n w: set) {p1 s1 m1 p2 s2 m2 p3 s3 m3: set}:
