@@ -24,5 +24,7 @@
 		(def F abp_rcx ((A class) (dummy p r k set)) wff #"A. p A. r A. k (A = elf_state p r k -> pNat (x_reg r x_rcx))")
 		(def F abp_go ((N Q D class) (dummy x y s h e p r k set)) class
 			#"relationClass x y (E. s E. h E. e E. p E. r E. k ((x = pr s h /\ pr s (pr e (elf_state p r k)) e. elf_step N) /\ ((paLT Q p /\ paLT p (pAdd Q D)) /\ (e = mz /\ y = pr (elf_state p r k) h \/ ~ e = mz /\ y = pr (elf_state p r k) (pr e h)))))")
+		(def F abp_goRun ((N Q D A class) (a h set) (dummy z i w set)) wff
+			#"E. z E. i E. w ((z = pr A mz /\ w = pr a h) /\ foldVal z (abp_go N Q D) i w)")
 		(def F abp_rel ((P L N W C class) (dummy a b a0 b0 q d h z i w e set)) class
-			#"relationClass a b (a = mz /\ b = mz \/ E. a0 E. b0 E. q E. d ((abp_at N W C a0 b0 q d \/ abp_pre N W C a0 b0 q d) /\ E. h E. z E. i E. w ((z = pr a0 mz /\ w = pr a h) /\ (foldVal z (abp_go N q d) i w /\ ((h = mz /\ b = b0 \/ E. e (h = pr e mz /\ pr b0 (pr e b) e. yb_step P L)) /\ abp_agree N a b)))))")))
+			#"relationClass a b (a = mz /\ b = mz \/ E. a0 E. b0 E. q E. d (((abp_at N W C a0 b0 q d \/ abp_pre N W C a0 b0 q d) /\ abp_rcx a0) /\ E. h E. z E. i E. w ((z = pr a0 mz /\ w = pr a h) /\ (foldVal z (abp_go N q d) i w /\ ((h = mz /\ b = b0 \/ E. e (h = pr e mz /\ pr b0 (pr e b) e. yb_step P L)) /\ abp_agree N a b)))))")))

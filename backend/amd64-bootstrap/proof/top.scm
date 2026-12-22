@@ -8,7 +8,8 @@
 		(prefix (only (backend amd64-bootstrap proof sim env) F) backend/amd64-bootstrap/proof/sim/env:)
 		(prefix (only (model yair bottom elf) F) model/yair/bottom/elf:)
 		(prefix (only (backend amd64-bootstrap proof start) F) backend/amd64-bootstrap/proof/start:)
-		(only (model amd64 mem sem) bkM-nat))
+		(prefix (only (backend amd64-bootstrap proof rcx) F) backend/amd64-bootstrap/proof/rcx:)
+		(only (model amd64 mem sem) bkM-nat bkM-lt))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/top"))
@@ -16,6 +17,7 @@
 		(import-unit F backend/amd64-bootstrap/proof/sim/env:F)
 		(import-unit F model/yair/bottom/elf:F)
 		(import-unit F backend/amd64-bootstrap/proof/start:F)
+		(import-unit F backend/amd64-bootstrap/proof/rcx:F)
 
 		(def F abp_kDisp ((W P I X class)) wff #"cpu_four W P I /\ cpu_d4 W P I = pMul u8 X")
 		(def F abp_kImm32 ((W P B class)) wff #"cpu_four W P u1 /\ cpu_d4 W P u1 = B")
@@ -99,24 +101,38 @@
 			#"A = A2 /\ B = B2 -> (pr J (pr mz (pr (pAdd A B) E)) e. C <-> pr J (pr mz (pr (pAdd A2 B2) E)) e. C)"
 			(proof (by congr)))
 		(theorem F abp_topBodyC ((P L N W C A B A2 B2 class) (bound x y q d h z i w e set))
-			#"A = A2 /\ B = B2 -> (A = mz /\ B = mz \/ E. x E. y E. q E. d ((abp_at N W C x y q d \/ abp_pre N W C x y q d) /\ E. h E. z E. i E. w ((z = pr x mz /\ w = pr A h) /\ (foldVal z (abp_go N q d) i w /\ ((h = mz /\ B = y \/ E. e (h = pr e mz /\ pr y (pr e B) e. yb_step P L)) /\ abp_agree N A B)))) <-> A2 = mz /\ B2 = mz \/ E. x E. y E. q E. d ((abp_at N W C x y q d \/ abp_pre N W C x y q d) /\ E. h E. z E. i E. w ((z = pr x mz /\ w = pr A2 h) /\ (foldVal z (abp_go N q d) i w /\ ((h = mz /\ B2 = y \/ E. e (h = pr e mz /\ pr y (pr e B2) e. yb_step P L)) /\ abp_agree N A2 B2)))))"
+			#"A = A2 /\ B = B2 -> (A = mz /\ B = mz \/ E. x E. y E. q E. d (((abp_at N W C x y q d \/ abp_pre N W C x y q d) /\ abp_rcx x) /\ E. h E. z E. i E. w ((z = pr x mz /\ w = pr A h) /\ (foldVal z (abp_go N q d) i w /\ ((h = mz /\ B = y \/ E. e (h = pr e mz /\ pr y (pr e B) e. yb_step P L)) /\ abp_agree N A B)))) <-> A2 = mz /\ B2 = mz \/ E. x E. y E. q E. d (((abp_at N W C x y q d \/ abp_pre N W C x y q d) /\ abp_rcx x) /\ E. h E. z E. i E. w ((z = pr x mz /\ w = pr A2 h) /\ (foldVal z (abp_go N q d) i w /\ ((h = mz /\ B2 = y \/ E. e (h = pr e mz /\ pr y (pr e B2) e. yb_step P L)) /\ abp_agree N A2 B2)))))"
 			(proof (by congr)))
 		(theorem F abp_topRelI ((P L N W C class) (s t set) (bound x y q d h z i w e a b set))
-			#"s = mz /\ t = mz \/ E. x E. y E. q E. d ((abp_at N W C x y q d \/ abp_pre N W C x y q d) /\ E. h E. z E. i E. w ((z = pr x mz /\ w = pr s h) /\ (foldVal z (abp_go N q d) i w /\ ((h = mz /\ t = y \/ E. e (h = pr e mz /\ pr y (pr e t) e. yb_step P L)) /\ abp_agree N s t)))) -> pr s t e. abp_rel P L N W C"
+			#"s = mz /\ t = mz \/ E. x E. y E. q E. d (((abp_at N W C x y q d \/ abp_pre N W C x y q d) /\ abp_rcx x) /\ E. h E. z E. i E. w ((z = pr x mz /\ w = pr s h) /\ (foldVal z (abp_go N q d) i w /\ ((h = mz /\ t = y \/ E. e (h = pr e mz /\ pr y (pr e t) e. yb_step P L)) /\ abp_agree N s t)))) -> pr s t e. abp_rel P L N W C"
 			(wits '((a xSetS) (b xSetS))
 				`(Lsyl (!! xRelI a b xSetS xSetS)
 					,(ex '(a b) '(iand (iand anlr anr) (mpbird (Lsyl abp_topBodyC (iand anlr anr)) anll))))))
+		(theorem F abp_topRcx ((C Q class) (s m set) (bound p r k set) (hq #"xSet Q"))
+			#"C = elf_state Q s m -> pNat (x_reg s x_rcx) -> abp_rcx C"
+			(let* ((h1 (fst 'anl)) (h2 (snd 'anl))
+					(i1 `(xInjD hq (xSetP xSetS xSetS) xSetS (xSetP xSetS xSetS) (mEqTrd (opsSym ,h1) anr)))
+					(i2 `(xInjD xSetS xSetS xSetS xSetS ,(snd i1)))
+					(eq `(Lsyl congr_x_reg (iand ,(fst i2) (La1i (! mEqId x_rcx))))))
+				`(exp (!! iald p (!! iald r (!! iald k (exp (mpbid (Lsyl bNatCong ,eq) ,h2))))))))
+		(theorem F abp_topXsRcx ((X P R class) (bound j set)) #"x_state X P R -> pNat (x_reg R x_rcx)"
+			(let* ((lt `(ax_mp (ax_mp ,(bkM-nat 16) ordLtSuccSelf) (ax_mp ,(bkM-lt 1 16) (ax_mp ,(bkM-nat 1) ordTrans))))
+					(wb `(iand anrl (mpbird (Lsyl word_ltCongL anrr) (La1i ,lt))))
+					(xw `(Lmpd ,wb (Lsyl (!! eal j) (Lsyl anr anl)))))
+				`(!! opsUseNat j (La1i ,(bkM-nat 1))
+					(mpbid (Lsyl bNatCong (Lsyl congr_x_reg (iand (La1i mEqId) anrr))) (Lsyl anl ,xw)))))
 		# The ELF at its entry and the bottom at block 0, related through `abp_pre` with no step taken yet
 		(theorem F abp_topRel ((P L N W C class) (s t set) (bound r k j e1 set))
-			#"(s = elf_state elf_entry r k /\ t = yb_state mz mz j) /\ (elf_image k N = W /\ (pr j (pr mz (pr (pAdd elf_entry (Tb0 (Tb1 u2))) e1)) e. C /\ abp_mem N k mz)) -> pr s t e. abp_rel P L N W C"
+			#"(s = elf_state elf_entry r k /\ t = yb_state mz mz j) /\ (elf_image k N = W /\ (pr j (pr mz (pr (pAdd elf_entry (Tb0 (Tb1 u2))) e1)) e. C /\ (abp_mem N k mz /\ pNat (x_reg r x_rcx)))) -> pr s t e. abp_rel P L N W C"
 			(let* ((A (λ (i) (at 11 i))) (H (up 11))
-					(hs (fst (fst H))) (ht (snd (fst H))) (hc (fst (snd (snd H)))) (hm (snd (snd (snd H)))))
+					(hs (fst (fst H))) (ht (snd (fst H))) (hc (fst (snd (snd H)))) (hm (fst (snd (snd (snd H)))))
+					(hr (snd (snd (snd (snd H))))))
 				(wits `((x xSetS) (y xSetS) (q ,entry) (d (xSetN ,(bkM-nat 10))) (h ,Z) (z (xSetP xSetS ,Z))
 						(w (xSetP xSetS xSetS)) (p ,entry) (m ,Z) (g ,Z))
 					`(!! opsUse i (La1i emptySet) @ Lsyl (!! abp_topRelI x y q d h z i w e a b) @ orrd
 							,(ex '(x y q d)
 								`(iand
-									(orrd
+									(iand (orrd
 										(iand (iand ,(A 3) ,(A 4))
 											,(ex '(r k j e1)
 												`(iand
@@ -125,6 +141,7 @@
 														(iand ,(fst (snd H))
 															(mpbid (Lsyl abp_topCodeC (iand (opsSym ,(A 3)) (opsSym ,(A 4)))) ,hc)))
 													,hm))))
+										(Lmpd ,hr (Lsyl (!! abp_topRcx p9 r9 k9 ,entry) (mEqTrd ,(A 1) ,hs))))
 									,(ex '(h z i w)
 										`(iand (iand ,(A 6) ,(A 7))
 											(iand
@@ -169,7 +186,8 @@
 								(Lsyl abp_topRel
 									(iand (iand (mEqTrd ,(snd (at 5 1)) (Lsyl abp_topStC (opsSym ,km))) ,(at 5 5))
 										(iand (mEqTrd (Lsyl abp_topImgC ,km) (Lsyl elf_imageStart ,(fst (fst ef))))
-											(iand ,(at 5 3) (mpbid (Lsyl abp_topMemKC (opsSym ,km)) (Lsyl abp_startMem ,ef))))))))))))
+											(iand ,(at 5 3) (iand (mpbid (Lsyl abp_topMemKC (opsSym ,km)) (Lsyl abp_startMem ,ef))
+												(Lsyl (!! abp_topXsRcx j9) ,(snd (fst (at 5 1)))))))))))))))
 		(theorem F abp_topStepNe ((N class) (x y z set)) #"pr x (pr y z) e. elf_step N -> ~ x = mz"
 			(with-dummies (q r2 k2)
 				(list 'Lmpd '(!! xRelE s t xSetS (xSetP xSetS xSetS))

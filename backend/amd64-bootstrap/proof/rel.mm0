@@ -30,10 +30,13 @@ def abp_rcx (A: class) (.p .r .k: set): wff = $ A. p A. r A. k (A = elf_state p 
 def abp_go (N Q D: class) (.x .y .s .h .e .p .r .k: set): class = $ relationClass x y (E. s E. h E. e E. p E. r E. k (
   (x = pr s h /\ pr s (pr e (elf_state p r k)) e. elf_step N) /\ ((paLT Q p /\ paLT p (pAdd Q D)) /\
     (e = mz /\ y = pr (elf_state p r k) h \/ ~ e = mz /\ y = pr (elf_state p r k) (pr e h))))) $;
+--| The ELF runs by `abp_go` within `(Q, Q + D)` from `A` to `a` with the events `h`
+def abp_goRun (N Q D A: class) (a h .z .i .w: set): wff = $
+  E. z E. i E. w ((z = pr A mz /\ w = pr a h) /\ foldVal z (abp_go N Q D) i w) $;
 --| The simulation of the bottom program `P` with the layout `L` by its ELF of `N` octets. Both have ended; or the ELF is
 --| within the code of an op, a body's end or the start from a state at its start, the bottom either where it was, or one
 --| step on with the 1 event so far, and its memory in the ELF's
 def abp_rel (P L N W C: class) (.a .b .a0 .b0 .q .d .h .z .i .w .e: set): class = $ relationClass a b (a = mz /\ b = mz \/
-  E. a0 E. b0 E. q E. d ((abp_at N W C a0 b0 q d \/ abp_pre N W C a0 b0 q d) /\
+  E. a0 E. b0 E. q E. d (((abp_at N W C a0 b0 q d \/ abp_pre N W C a0 b0 q d) /\ abp_rcx a0) /\
     E. h E. z E. i E. w ((z = pr a0 mz /\ w = pr a h) /\ (foldVal z (abp_go N q d) i w /\
       ((h = mz /\ b = b0 \/ E. e (h = pr e mz /\ pr b0 (pr e b) e. yb_step P L)) /\ abp_agree N a b))))) $;

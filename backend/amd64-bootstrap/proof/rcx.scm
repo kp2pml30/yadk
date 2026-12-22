@@ -4,11 +4,11 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-ne bkM-add)
-		(prefix (only (backend amd64-bootstrap proof site) F) backend/amd64-bootstrap/proof/site:))
+		(prefix (only (backend amd64-bootstrap proof run) F) backend/amd64-bootstrap/proof/run:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/rcx"))
-		(import-unit F backend/amd64-bootstrap/proof/site:F)
+		(import-unit F backend/amd64-bootstrap/proof/run:F)
 		# a context is G /\ P1 /\ ... /\ Pd: `(at d i)` proves Pi, `(up d)` G
 		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
 		(define (at d i) (if (= d i) 'anr (list 'Lsyl 'anr (up (- d i)))))

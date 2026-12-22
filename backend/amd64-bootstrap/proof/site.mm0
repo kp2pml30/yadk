@@ -1,7 +1,4 @@
 import "top.mm0";
---| The ELF runs by `abp_go` within `(Q, Q + D)` from `A` to `a` with the events `h`
-def abp_goRun (N Q D A: class) (a h .z .i .w: set): wff = $
-  E. z E. i E. w ((z = pr A mz /\ w = pr a h) /\ foldVal z (abp_go N Q D) i w) $;
 --| With the events `h` so far, the bottom is at `B` still, or 1 step on with the 1 event
 def abp_bAfter (P L B: class) (h b .e: set): wff = $ h = mz /\ b = B \/ E. e (h = pr e mz /\ pr B (pr e b) e. yb_step P L) $;
 --| The ELF at `a` within the code at `Q` of `D` octets goes on, and each of its steps either stays within it, silent or
@@ -16,7 +13,7 @@ def abp_stepOk (P L N W C Q D: class) (a h b .e .c .p .r .k .u .q .d: set): wff 
 --| where the bottom is undefined or meets `abp_stepOk`
 def abp_siteOk (P L N W C A B Q D: class) (.a .h .b: set): wff = $ A. a A. h A. b (((abp_goRun N Q D A a h /\
   abp_bAfter P L B h b) /\ (abp_agree N a b /\ abp_ybStateEnv b)) -> run_ub (yb_step P L) b \/ abp_stepOk P L N W C Q D a h b) $;
---| Each start of a code of `abp_at` or `abp_pre` meets `abp_siteOk`
+--| Each start of a code of `abp_at` or `abp_pre` with rcx a number meets `abp_siteOk`
 def abp_sitesOk (P L N W C: class) (.a .b .q .d: set): wff = $
-  A. a A. b A. q A. d ((abp_at N W C a b q d \/ abp_pre N W C a b q d) -> abp_siteOk P L N W C a b q d) $;
+  A. a A. b A. q A. d (((abp_at N W C a b q d \/ abp_pre N W C a b q d) /\ abp_rcx a) -> abp_siteOk P L N W C a b q d) $;
 theorem abp_opSim (P L N W C: class): $ abp_sitesOk P L N W C -> abp_opOk P L N W C $;

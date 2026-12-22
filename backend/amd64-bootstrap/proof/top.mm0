@@ -2,6 +2,7 @@ import "code.mm0";
 import "sim/env.mm0";
 import "../../../model/yair/bottom/elf.mm0";
 import "start.mm0";
+import "rcx.mm0";
 --| The displacement at `P + I` of the cell of name `X`, 4 octets; and 4 octets at `P + 1` that make `B`
 def abp_kDisp (W P I X: class): wff = $ cpu_four W P I /\ cpu_d4 W P I = pMul u8 X $;
 def abp_kImm32 (W P B: class): wff = $ cpu_four W P u1 /\ cpu_d4 W P u1 = B $;
