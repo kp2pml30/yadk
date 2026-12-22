@@ -12,3 +12,7 @@ theorem abs_quadV (S: class): $ sx_isNat S -> paLT (natv S) u100000000 ->
       (natv (nat_low (nat_shr (nat_shr S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))
       (pMul u100 (natv (nat_low (nat_shr (nat_shr (nat_shr S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))
         (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))) = natv S $;
+--| The header is 0xBA octets ahead of the rest
+theorem abs_headB (S R: class): $ sx_isList abs_byte R -> sx_isNat S -> sx_isList abs_byte (ab_head (ab_quad S) R) $;
+theorem abs_headLen (S R: class): $ sx_isNat S -> sx_isList abs_byte R ->
+  natv (list_len (ab_head (ab_quad S) R)) = pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len R)) $;
