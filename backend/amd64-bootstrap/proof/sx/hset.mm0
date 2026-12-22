@@ -6,3 +6,5 @@ import "../bottom.mm0";
 theorem abs_tySet (E: class): $ sx_isList sxt_TBind E -> xSet (abs_tyOf E) $;
 --| The layout of the blocks of a program is a set
 theorem abs_lofSet (B: class): $ sx_isList sxt_BBlock B -> xSet (abs_Lof B) $;
+--| The code map of the blocks of a program is a set
+theorem abs_cofSet (B: class): $ sx_isList sxt_BBlock B -> xSet (abs_Cof B) $;
