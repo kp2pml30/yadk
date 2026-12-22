@@ -490,5 +490,9 @@
 						`(wa (abp_kPush8 W ,Q (mz)) (abp_cPopRax W ,(at '(u2)))))
 					(mem-row 'abs_readK '(X D P N) '(X D P N) '() '(sx_bRead D P N) 'abs_selRead 'abs_obRead '(X D P N) (call 'X 'D 'P 'N '(mz)))
 					(mem-row 'abs_writeK '(X D P N) '(X D P N) '() '(sx_bWrite D P N) 'abs_selWrite 'abs_obWrite '(X D P N) (call 'X 'D 'P 'N '(u1)))
-					(mem-row 'abs_mmapK '(X N) '(X N) '() '(sx_bMmap N) 'abs_selMmap 'abs_obMmap '(X N) mmap-goal)))))
+					(mem-row 'abs_mmapK '(X N) '(X N) '() '(sx_bMmap N) 'abs_selMmap 'abs_obMmap '(X N) mmap-goal)))
+			(list
+				(list 'abs_branchK '(C N) '((sx_isNat C) (paLT (natv C) (u1000)) (sx_isNat N) (paLT (natv N) (u100000000))) '(ab_branch C N) 'abs_selBranch
+					(λ (hyp) (mp* 'abs_obBranch (hyp '(sx_isNat C)) (hyp '(sx_isNat N))))
+					`(wa (abp_kCmpZ W ,Q (natv C)) (abp_kJe W ,(at '(u8)) (natv N)))))))
 		(generate F (λ (env mutation) (apply append (map (λ (r) (abs-ox-thm env r)) rows))))))

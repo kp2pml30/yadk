@@ -141,3 +141,7 @@ theorem abs_mmapK (W J X N L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> s
    ((abp_kXorR9d W (pAdd (x_addr J) (Tb0 (Tb1 (Tb1 u2)))) /\
      (abp_kPush8 W (pAdd (x_addr J) (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (Tb1 u4) /\ abp_cPopRax W (pAdd (x_addr J) (Tb1 (Tb1 (Tb0 (Tb1 u1))))))) /\
     (abp_cSys W (pAdd (x_addr J) (Tb0 (Tb0 (Tb1 (Tb1 u1))))) /\ abp_kPut W (pAdd (x_addr J) (Tb0 (Tb1 (Tb1 (Tb1 u1))))) (natv X)))) $;
+--| The head of a branch on `C` over `N` octets: CMP the cell C with 0, JE by the quad N
+theorem abs_branchK (W J C N L R: class): $ sx_isNat C -> paLT (natv C) u1000 -> sx_isNat N -> paLT (natv N) u100000000 ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_branch C N) L R) ->
+  abp_kCmpZ W (x_addr J) (natv C) /\ abp_kJe W (pAdd (x_addr J) u8) (natv N) $;
