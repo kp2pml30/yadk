@@ -5,11 +5,13 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(prefix (only (backend amd64-bootstrap proof cong) F) backend/amd64-bootstrap/proof/cong:)
+		(prefix (only (logic word arith laws) F) logic/word/arith/laws:)
 		(prefix (only (model yair bottom example) F) model/yair/bottom/example:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/sim/det"))
 		(import-unit F backend/amd64-bootstrap/proof/cong:F)
+		(import-unit F logic/word/arith/laws:F)
 		(import-unit F model/yair/bottom/example:F)
 
 		# A context is G /\ P1 /\ ... /\ Pd; `(at d i)` proves Pi in it, `(up k)` drops the last k
@@ -340,4 +342,243 @@
 			(op-step 'abpD_letE))
 		(theorem F pub abp_ybDoE ((P L class) (m g k f j t set) (bound e r v n set))
 			#"k = yb_do f j -> pr (yb_state m g k) t e. yb_step P L -> E. e E. r (t = pr e r /\ E. v E. n (yb_op P L f g m v n e /\ (v = mz /\ r = yb_state n g j)))"
-			(op-step 'abpD_doE))))
+			(op-step 'abpD_doE))
+
+		# Ops of 1 outcome
+		(theorem F pub abp_ybOpFunC ((P L F G M F2 class))
+			#"F = F2 -> (abp_ybOpFun P L F G M <-> abp_ybOpFun P L F2 G M)" (proof (by congr)))
+		(theorem F abpD_andL ((A B G Q wff) (h #"A -> G /\ B -> Q")) #"A /\ B -> G -> Q"
+			'(exp @ sylc h (Lsyl anl anl) (iand anr (Lsyl anr anl))))
+		(theorem F abpD_tag2
+			((G Q wff) (T A B C D X class) (ht #"xSet T") (ha #"xSet A") (hc #"xSet C") (hb #"xSet B") (hd #"xSet D")
+				(ne #"~ A = C") (e #"G -> X = pr T (pr A B)") (f #"G -> X = pr T (pr C D)"))
+			#"G -> Q"
+			'(xTag ha hc ne (La1i mEqId) (Lsyl anr (xInjD ht (xSetP ha hb) ht (xSetP hc hd) (mEqTrd (opsSym e) f)))))
+		(theorem F abpD_layoutL ((P L class) (bound b c d set)) #"yb_layout P L -> pr b c e. L -> pr b d e. L -> c = d"
+			(with-dummies (w1 e1) '(Lsyl (!! eal d) (Lsyl (!! eal c) (Lsyl (!! eal b) (Lsyl anr anl))))))
+		(theorem F abpD_natC ((A B class)) #"A = B -> (pNat A <-> pNat B)" (proof (by congr)))
+		(theorem F abpD_ltNat ((A B class)) #"pNat A -> paLT A B -> pNat B"
+			'(exp @ !! opsUse d anr @ mpbid (Lsyl abpD_natC (Lsyl anr anr))
+				(sylc pAddNat (Lsyl pSuccNat (Lsyl anl anl)) (Lsyl indNatCv (Lsyl anl anr)))))
+		(theorem F abpD_powNat ((N W Z class)) #"yb_bits N Z -> N = W -> pNat (pow2 W)"
+			'(exp @ mpbid (Lsyl abpD_natC (Lsyl xPow anr))
+				(sylc abpD_ltNat (Lsyl anl (Lsyl anr anl)) (Lsyl anr (Lsyl anr anl)))))
+		(theorem F abpD_remAddC ((X Y W X2 Y2 W2 Z class))
+			#"(X = X2 /\ Y = Y2) /\ W = W2 -> (paRem (pAdd X Y) (pow2 W) Z <-> paRem (pAdd X2 Y2) (pow2 W2) Z)"
+			(proof (by congr)))
+		(theorem F abpD_remC ((X K X2 K2 Z class))
+			#"X = X2 /\ K = K2 -> (paRem X (pow2 K) Z <-> paRem X2 (pow2 K2) Z)" (proof (by congr)))
+		(theorem F abpD_remMulC ((X K W X2 K2 W2 Z class))
+			#"(X = X2 /\ K = K2) /\ W = W2 -> (paRem (pMul X (pow2 K)) (pow2 W) Z <-> paRem (pMul X2 (pow2 K2)) (pow2 W2) Z)"
+			(proof (by congr)))
+		(theorem F abpD_ltC ((X Y X2 Y2 class)) #"X = X2 /\ Y = Y2 -> (paLT X Y <-> paLT X2 Y2)" (proof (by congr)))
+		(theorem F abpD_atTC ((G B X K K2 class))
+			#"K = K2 -> (yb_at G B (yb_bv (pMul u8 K)) X <-> yb_at G B (yb_bv (pMul u8 K2)) X)" (proof (by congr)))
+		(theorem F abpD_swC ((M P K X P2 K2 X2 class))
+			#"(P = P2 /\ K = K2) /\ X = X2 -> seq_write M P (mem_raw_le K X) K = seq_write M P2 (mem_raw_le K2 X2) K2"
+			(proof (by congr)))
+
+		# The disjuncts of `yb_op`: (op TOP SUB REST) is a disjunct F = <TOP, <SUB, REST>> /\ _, REST proving the set of
+		# the rest. `gen` refutes the disjuncts of other ops than TGT and calls K at its own with the depth and where the
+		# conjuncts were put; the E. take the names of the tree with the suffix POOL
+		(define op-tree
+			(let ((v2 (pS V V)) (v3 (pS V V V)))
+				`(or
+					(and2
+						(or
+							(or (ex (n x) (op 0 0 ,v2)) (ex (b s k w) (op 0 1 ,V)))
+							(ex (n z)
+								(and1
+									(or
+										(ex (a b w x y) (and1 (or (op 1 0 ,v2) (op 1 1 ,v2) (op 1 2 ,v2) (op 1 3 ,v2))))
+										(ex (a k w x) (and1 (or (op 1 4 ,v2) (op 1 5 ,v2) (op 1 6 ,v2) (op 1 7 ,v2)))))))
+							(ex (a s w) (or (op 3 0 ,V) (op 3 1 ,v2)))))
+					(and2 (ex (a p k b x) (and1 (or (op 2 0 ,v2) (op 2 1 ,v3) (op 2 2 ,v2)))))
+					(ex (n c r) (and1 (or (ex (f a x p) (and1 (or (op 4 0 ,v3) (op 4 1 ,v3)))) (op 4 2 ,V)))))))
+		(define (nm pool x) (string->symbol (string-append (symbol->string x) pool)))
+		(define (gen node d ps pool tgt k)
+			(case (car node)
+				((ex) (el-ex (map (λ (x) (nm pool x)) (cadr node)) (gen (caddr node) d ps pool tgt k)))
+				((or) (apply el-or (map (λ (x) (gen x d ps pool tgt k)) (cdr node))))
+				((and1) (el-and (gen (cadr node) (+ d 1) (append ps (list (+ d 1))) pool tgt k)))
+				((and2) (list 'abpD_andL (gen (cadr node) (+ d 1) (append ps (list (+ d 1))) pool tgt k)))
+				((op)
+					(let ((top (cadr node)) (sub (caddr node)) (rest (cadddr node)))
+						(leaf
+							(cond
+								((not (= top (car tgt))) (clash (car tgt) top '(La1i mEqId) (fst 'anr)))
+								((not (= sub (cadr tgt)))
+									`(abpD_tag2 ,(n top) ,(n (cadr tgt)) ,(n sub) ,(caddr tgt) ,rest ,(ne (cadr tgt) sub) (La1i mEqId) ,(fst 'anr)))
+								(else (k (+ d 1) (append ps (list (+ d 1)))))))))))
+		# In H /\ op1 /\ op2 for H the layout and the map: CMP proves the goal from the depth, the places and the pools of
+		# the 2 outcomes
+		(define (op-fun tgt cmp)
+			(with-dummies (cpk1 cpk2)
+				`(!! iald v @ !! iald n @ !! iald e @ !! iald v2 @ !! iald n2 @ !! iald e2 @ exp @ exp
+					,(el (at 2 1)
+						(gen op-tree 2 '() "sa" tgt
+							(λ (d1 ps1)
+								(el (at d1 2) (gen op-tree d1 '() "sb" tgt (λ (d2 ps2) (cmp d2 ps1 ps2 "sa" "sb"))))))))))
+		(define (mp f . args) (fold (λ (acc a) (list 'Lmpd a acc)) f args))
+		# the parts of the 2 ops, equal by the shape of PARTS
+		(define (op-eqs e parts)
+			(if (null? (cddr parts))
+				(let ((q (inj (car parts) (cadr parts) (car parts) (cadr parts) e))) (list (fst q) (snd q)))
+				(let* ((rest (apply pS (cdr parts))) (q (inj (car parts) rest (car parts) rest e)))
+					(cons (fst q) (op-eqs (snd q) (cdr parts))))))
+		(define (args-eq d l1 l2 parts) (op-eqs `(mEqTrd (opsSym ,(fst l1)) ,(fst l2)) parts))
+		# the values at 2 names that are equal
+		(define (map-eq d aq at1 at2 vs us)
+			(mp `(Lsyl (abpD_mapAt ,V ,vs ,us) ,(snd (up d))) at1 `(sylc xElL (Lsyl xEq1 (opsSym ,aq)) ,at2)))
+		(define (same a b) `(mEqTrd ,a (opsSym ,b)))
+		(define (via a q b) `(mEqTrd ,a (mEqTrd ,q (opsSym ,b))))
+		(define (pure-fin vq e1 e2) `(iand (iand ,vq ,(same (fst e1) (fst e2))) ,(same (snd e1) (snd e2))))
+		(define BV (pS (pS Z V) V))
+		(define (rem-eq bits1 bits2 pm rem1 rem2) (mp '(La1i word_remUnique) pm (fst (snd bits1)) (fst (snd bits2)) rem1 rem2))
+		(define (int-fin d p1 p2 nq zq)
+			(pure-fin (via (fst (at d (list-ref p1 1))) (cong2 `(Lsyl xEq2 ,nq) zq) (fst (at d (list-ref p2 1))))
+				(at d (car p1)) (at d (car p2))))
+		# int ops of 2 operands: K gets the depth, the 2 rests and the equal x, y and w
+		(define (int2-fun sub k)
+			(op-fun (list 1 sub (pS V V))
+				(λ (d p1 p2 e1 e2)
+					(let ((part (λ (d) (lets
+								((at1 (at d (list-ref p1 2))) (at2 (at d (list-ref p2 2)))
+									(l1 (at d (list-ref p1 3))) (l2 (at d (list-ref p2 3)))
+									(eqs (args-eq d l1 l2 (list (n 1) (n sub) V V)))
+									(i1 (inj (pS Z V) V (pS Z V) V (map-eq d (list-ref eqs 2) (fst at1) (fst at2) BV BV)))
+									(i2 (inj (pS Z V) V (pS Z V) V (map-eq d (list-ref eqs 3) (snd at1) (snd at2) BV BV))))
+								(list (snd l1) (snd l2) (snd i1) (snd i2) `(Lsyl abpD_inj2 ,(fst i1)))))))
+						(k d p1 p2 part)))))
+		(define (int1-fun sub k)
+			(op-fun (list 1 sub (pS V V))
+				(λ (d p1 p2 e1 e2)
+					(let ((part (λ (d) (lets
+								((l1 (at d (list-ref p1 3))) (l2 (at d (list-ref p2 3)))
+									(eqs (args-eq d l1 l2 (list (n 1) (n sub) V V)))
+									(i (inj (pS Z V) V (pS Z V) V
+										(map-eq d (list-ref eqs 3) (at d (list-ref p1 2)) (at d (list-ref p2 2)) BV BV))))
+								(list (snd l1) (snd l2) (snd i) `(Lsyl abpD_inj2 ,(fst i)) (list-ref eqs 2))))))
+						(k d p1 p2 part)))))
+		(define (bits d p) (snd (at d (list-ref p 1))))
+		(theorem F abpD_constFun ((P L G M class) (n1 x1 set))
+			#"yb_layout P L /\ abp_ybMap G -> abp_ybOpFun P L (yb_const n1 x1) G M"
+			(op-fun (list 0 0 (pS V V))
+				(λ (d p1 p2 e1 e2)
+					(lets ((l1 (at d (cadr p1))) (l2 (at d (cadr p2))) (eqs (args-eq d l1 l2 (list Z Z V V))))
+						(pure-fin (via (snd (snd l1)) (cong2 `(Lsyl xEq2 ,(list-ref eqs 2)) (list-ref eqs 3)) (snd (snd l2)))
+							(at d (car p1)) (at d (car p2)))))))
+		(theorem F abpD_addrFun ((P L G M class) (b1 set))
+			#"yb_layout P L /\ abp_ybMap G -> abp_ybOpFun P L (yb_addr b1) G M"
+			(op-fun (list 0 1 V)
+				(λ (d p1 p2 e1 e2)
+					(lets
+						((l1 (at d (cadr p1))) (l2 (at d (cadr p2))) (lay (fst (up d)))
+							(bq (list-ref (args-eq d l1 l2 (list Z (n 1) V)) 2))
+							(pa (fst (fst (snd l1)))) (la (snd (fst (snd l1)))) (pb (fst (fst (snd l2)))) (lb (snd (fst (snd l2))))
+							(wq (mp `(Lsyl (!! abpD_layoutL ,(nm e1 'b) ,(nm e1 'w) ,(nm e2 'w)) ,lay) la
+								`(sylc xElL (Lsyl xEq1 (opsSym ,bq)) ,lb)))
+							(ba `(Lsyl (!! iex ,(nm e1 'b)) (iand ,la ,pa)))
+							(bb `(Lsyl (!! iex ,(nm e2 'b)) (iand (sylc xElL (Lsyl xEq2 (opsSym ,wq)) ,lb) ,pb)))
+							(sq (fst (mp `(Lsyl yb_blockAtOne ,lay) ba bb))))
+						(pure-fin (via (snd (snd l1)) (cong2 `(Lsyl xEq2 ,sq) wq) (snd (snd l2))) (at d (car p1)) (at d (car p2)))))))
+		(theorem F abpD_wordFun ((P L G M class) (a1 set))
+			#"yb_layout P L /\ abp_ybMap G -> abp_ybOpFun P L (code_ptr_word a1) G M"
+			(op-fun (list 3 0 V)
+				(λ (d p1 p2 e1 e2)
+					(lets
+						((l1 (at d (cadr p1))) (l2 (at d (cadr p2))) (cs (pS (pS (n 1) V) V))
+							(aq (list-ref (args-eq d l1 l2 (list (n 3) Z V)) 2))
+							(wq (snd (inj (pS (n 1) V) V (pS (n 1) V) V (map-eq d aq (fst (snd l1)) (fst (snd l2)) cs cs)))))
+						(pure-fin (via (snd (snd l1)) `(Lsyl xEq2 ,wq) (snd (snd l2))) (at d (car p1)) (at d (car p2)))))))
+		(theorem F abpD_codeFun ((P L G M class) (s1 a1 set))
+			#"yb_layout P L /\ abp_ybMap G -> abp_ybOpFun P L (code_ptr_code s1 a1) G M"
+			(op-fun (list 3 1 (pS V V))
+				(λ (d p1 p2 e1 e2)
+					(lets
+						((l1 (at d (cadr p1))) (l2 (at d (cadr p2))) (ws (pS (pS Z (n 64)) V))
+							(eqs (args-eq d l1 l2 (list (n 3) (n 1) V V)))
+							(wq `(Lsyl abpD_inj2 ,(map-eq d (list-ref eqs 3) (fst (snd l1)) (fst (snd l2)) ws ws))))
+						(pure-fin (via (snd (snd (snd l1))) (cong2 `(Lsyl xEq2 ,(list-ref eqs 2)) wq) (snd (snd (snd l2))))
+							(at d (car p1)) (at d (car p2)))))))
+		(theorem F abpD_addFun ((P L G M class) (a1 b1 set))
+			#"yb_layout P L /\ abp_ybMap G -> abp_ybOpFun P L (yb_add a1 b1) G M"
+			(int2-fun 0
+				(λ (d p1 p2 part)
+					(lets ((q (part d)) (r1 (list-ref q 0)) (r2 (list-ref q 1)) (wq (list-ref q 4)))
+						(int-fin d p1 p2 (via (fst r1) wq (fst r2))
+							(rem-eq (bits d p1) (bits d p2) `(sylc abpD_powNat ,(bits d p1) ,(fst r1)) (snd r1)
+								`(mpbird (Lsyl abpD_remAddC (iand (iand ,(list-ref q 2) ,(list-ref q 3)) ,wq)) ,(snd r2))))))))
+		# eq and ltu give 1 or 0 by a test R of x and y; the cases of the 2 outcomes that differ have x, y that R tells
+		# apart. RQ gives R of the 2nd outcome's x and y from the 1st's and the equalities of x and of y
+		(define (test-fun sub rq)
+			(int2-fun sub
+				(λ (d p1 p2 part)
+					(lets
+						((q (part d)) (r1 (list-ref q 0)) (r2 (list-ref q 1))
+							(c (λ (d) (let ((q (part d))) (list (list-ref q 2) (list-ref q 3)))))
+							(c3 (c (+ d 2)))
+							(r2d (λ (d) (snd (snd (at d (list-ref p2 3))))))
+							(zq (split (snd r1)
+								(split (r2d (+ d 1))
+									(same (snd (at (+ d 2) (+ d 1))) (snd 'anr))
+									`(sylc absurd ,(fst 'anr) ,(rq (fst (at (+ d 2) (+ d 1))) (car c3) (cadr c3) #t)))
+								(split (r2d (+ d 1))
+									`(sylc absurd ,(fst (at (+ d 2) (+ d 1))) ,(rq (fst 'anr) (car c3) (cadr c3) #f))
+									(same (snd (at (+ d 2) (+ d 1))) (snd 'anr))))))
+						(int-fin d p1 p2 (same (fst r1) (fst r2)) zq)))))
+		(theorem F abpD_eqFun ((P L G M class) (a1 b1 set))
+			#"yb_layout P L /\ abp_ybMap G -> abp_ybOpFun P L (yb_eq a1 b1) G M"
+			(test-fun 2 (λ (h xq yq fwd) (if fwd `(mEqTrd (opsSym ,xq) (mEqTrd ,h ,yq)) (via xq h yq)))))
+		(theorem F abpD_ltuFun ((P L G M class) (a1 b1 set))
+			#"yb_layout P L /\ abp_ybMap G -> abp_ybOpFun P L (yb_ltu a1 b1) G M"
+			(test-fun 3 (λ (h xq yq fwd) `(,(if fwd 'mpbid 'mpbird) (Lsyl abpD_ltC (iand ,xq ,yq)) ,h))))
+		(theorem F abpD_zextFun ((P L G M class) (k1 a1 set))
+			#"yb_layout P L /\ abp_ybMap G -> abp_ybOpFun P L (yb_zext k1 a1) G M"
+			(int1-fun 4
+				(λ (d p1 p2 part)
+					(lets ((q (part d)) (r1 (list-ref q 0)) (r2 (list-ref q 1)))
+						(int-fin d p1 p2 (via (fst (fst r1)) (list-ref q 4) (fst (fst r2))) (via (snd r1) (list-ref q 2) (snd r2)))))))
+		(theorem F abpD_truncFun ((P L G M class) (k1 a1 set))
+			#"yb_layout P L /\ abp_ybMap G -> abp_ybOpFun P L (yb_trunc k1 a1) G M"
+			(int1-fun 5
+				(λ (d p1 p2 part)
+					(lets ((q (part d)) (r1 (list-ref q 0)) (r2 (list-ref q 1)) (kq (list-ref q 4)))
+						(int-fin d p1 p2 (via (fst (fst r1)) kq (fst (fst r2)))
+							(rem-eq (bits d p1) (bits d p2) `(sylc abpD_powNat ,(bits d p1) ,(fst (fst r1))) (snd r1)
+								`(mpbird (Lsyl abpD_remC (iand ,(list-ref q 2) ,kq)) ,(snd r2))))))))
+		(theorem F abpD_shlFun ((P L G M class) (k1 a1 set))
+			#"yb_layout P L /\ abp_ybMap G -> abp_ybOpFun P L (yb_shl k1 a1) G M"
+			(int1-fun 6
+				(λ (d p1 p2 part)
+					(lets ((q (part d)) (r1 (list-ref q 0)) (r2 (list-ref q 1)) (wq (list-ref q 3)))
+						(int-fin d p1 p2 (via (fst r1) wq (fst r2))
+							(rem-eq (bits d p1) (bits d p2) `(sylc abpD_powNat ,(bits d p1) ,(fst r1)) (snd r1)
+								`(mpbird (Lsyl abpD_remMulC (iand (iand ,(list-ref q 2) ,(list-ref q 4)) ,wq)) ,(snd r2))))))))
+		(theorem F abpD_storeFun ((P L G M class) (a1 k1 b1 set))
+			#"yb_layout P L /\ abp_ybMap G -> abp_ybOpFun P L (mem_raw_store a1 k1 b1) G M"
+			(op-fun (list 2 1 (pS V V V))
+				(λ (d p1 p2 e1 e2)
+					(lets
+						((at1 (at d (list-ref p1 1))) (at2 (at d (list-ref p2 1))) (l1 (at d (list-ref p1 2))) (l2 (at d (list-ref p2 2)))
+							(eqs (args-eq d l1 l2 (list (n 2) (n 1) V V V))) (kq (list-ref eqs 3))
+							(ps (pS (pS Z (n 64)) V)) (cs '(ax_mp xSetS abpD_prSet))
+							(pq `(Lsyl abpD_inj2 ,(map-eq d (list-ref eqs 2) at1 at2 ps ps)))
+							(xq `(Lsyl abpD_inj2
+								,(map-eq d (list-ref eqs 4) (fst (snd l1)) `(mpbird (Lsyl abpD_atTC ,kq) ,(fst (snd l2))) cs cs)))
+							(sw (λ (l) (snd (snd (fst (snd (snd l))))))))
+						`(iand
+							(iand ,(same (snd (snd (snd l1))) (snd (snd (snd l2))))
+								,(via (sw l1) `(Lsyl abpD_swC (iand (iand ,pq ,kq) ,xq)) (sw l2)))
+							,(same (at d (car p1)) (at d (car p2))))))))
+		(def F abp_ybFunOp ((F class) (dummy a b k s set)) wff
+			#"E. a E. b F = yb_const a b \/ E. b F = yb_addr b \/ E. a F = code_ptr_word a \/ E. s E. a F = code_ptr_code s a \/ E. a E. b F = yb_add a b \/ E. a E. b F = yb_eq a b \/ E. a E. b F = yb_ltu a b \/ E. k E. a F = yb_zext k a \/ E. k E. a F = yb_trunc k a \/ E. k E. a F = yb_shl k a \/ E. a E. k E. b F = mem_raw_store a k b")
+		(theorem F pub abp_ybOpFunI ((P L F G M class))
+			#"yb_layout P L -> abp_ybMap G -> abp_ybFunOp F -> abp_ybOpFun P L F G M"
+			(let ((case (λ (names lem) (el-ex names (leaf `(mpbird (Lsyl abp_ybOpFunC anr) (Lsyl ,lem ,(fst (up 1)))))))))
+				`(exp @ exp
+					,(el 'anr
+						(el-or (case '(a b) 'abpD_constFun) (case '(b) 'abpD_addrFun) (case '(a) 'abpD_wordFun)
+							(case '(s a) 'abpD_codeFun) (case '(a b) 'abpD_addFun) (case '(a b) 'abpD_eqFun) (case '(a b) 'abpD_ltuFun)
+							(case '(k a) 'abpD_zextFun) (case '(k a) 'abpD_truncFun) (case '(k a) 'abpD_shlFun)
+							(case '(a k b) 'abpD_storeFun))))))))
