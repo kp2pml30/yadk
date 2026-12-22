@@ -107,10 +107,10 @@
 			#"O = w32_op_eqz /\ (R = u20 /\ w32_numBool (X = mz) Z) \/ (R = N /\ (O = w32_op_clz /\ w32_clz N X Z \/ O = w32_op_ctz /\ w32_ctz N X Z \/ O = w32_op_popcnt /\ w32_popcnt N X Z))")
 		# Apply the corresponding Boolean operation independently at every bit index.
 		(def F w32_evalBitwise ((O N X Y Z class) (dummy i set)) wff
-			#"(O = w32_op_and \/ O = w32_op_or \/ O = w32_op_xor) /\ A. i (paLT i N -> (w32_bitSet Z i <-> (O = w32_op_and /\ (w32_bitSet X i /\ w32_bitSet Y i) \/ O = w32_op_or /\ (w32_bitSet X i \/ w32_bitSet Y i) \/ O = w32_op_xor /\ ~ (w32_bitSet X i <-> w32_bitSet Y i))))")
+			#"(O = w32_op_and \/ O = w32_op_or \/ O = w32_op_xor) /\ A. i (word_below N i -> (w32_bitSet Z i <-> (O = w32_op_and /\ (w32_bitSet X i /\ w32_bitSet Y i) \/ O = w32_op_or /\ (w32_bitSet X i \/ w32_bitSet Y i) \/ O = w32_op_xor /\ ~ (w32_bitSet X i <-> w32_bitSet Y i))))")
 		# Mask the count by N; split at H = N - K for arithmetic shifts and rotations.
 		(def F w32_evalShift ((O N X Y Z class) (dummy k h q r set)) wff
-			#"E. k E. h (paRem Y N k /\ pNat h /\ pAdd k h = N /\ ( O = w32_op_shl /\ paRem (pMul X (pow2 k)) (pow2 N) Z \/ O = w32_op_shr_u /\ word_div X (pow2 k) Z \/ O = w32_op_shr_s /\ E. q (word_div X (pow2 k) q /\ w32_signExtend h N q Z) \/ O = w32_op_rotl /\ E. q E. r (pNat q /\ word_div X (pow2 h) q /\ paRem X (pow2 h) r /\ Z = pAdd (pMul r (pow2 k)) q) \/ O = w32_op_rotr /\ E. q E. r (pNat q /\ word_div X (pow2 k) q /\ paRem X (pow2 k) r /\ Z = pAdd (pMul r (pow2 h)) q)))")
+			#"E. k E. h (pNat k /\ paRem Y N k /\ pNat h /\ pAdd k h = N /\ ( O = w32_op_shl /\ paRem (pMul X (pow2 k)) (pow2 N) Z \/ O = w32_op_shr_u /\ word_div X (pow2 k) Z \/ O = w32_op_shr_s /\ E. q (word_div X (pow2 k) q /\ w32_signExtend h N q Z) \/ O = w32_op_rotl /\ E. q E. r (pNat q /\ pNat r /\ word_div X (pow2 h) q /\ paRem X (pow2 h) r /\ Z = pAdd (pMul r (pow2 k)) q) \/ O = w32_op_rotr /\ E. q E. r (pNat q /\ pNat r /\ word_div X (pow2 k) q /\ paRem X (pow2 k) r /\ Z = pAdd (pMul r (pow2 h)) q)))")
 		# Absolute magnitude of an N-bit pattern interpreted in two's complement.
 		(def F w32_magnitude ((N X A class)) wff
 			#"pNat A /\ (w32_negative N X /\ pAdd X A = pow2 N \/ ~ w32_negative N X /\ A = X)")
