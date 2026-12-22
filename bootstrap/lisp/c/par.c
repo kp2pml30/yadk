@@ -545,6 +545,54 @@ word image_encode(const word *args) {
    return res;
 }
 
+/* x → a 32-byte hash of what it reaches: of each object its bytes, or its fields and the hashes of
+   those it points to, so neither the order nor the sharing of equal objects matters */
+word image_digest(const word *args) {
+   struct reach r;
+   word out = 0;
+   if (!allocp(args[0]))
+      return ext_fail("not an allocated object", args[0]);
+   reach(&r, args[0]);
+   byte (*hashes)[HASH_BYTES] = xmalloc(r.n * HASH_BYTES);
+   struct bytes b = { 0 };
+   size_t i;
+   for (i = 0; i < r.n; i++) {
+      word x = r.all[i], h = V(x);
+      b.n = 0;
+      if (rawp(h)) {
+         size_t len = payl_len(h);
+         put_byte(&b, 2), put_byte(&b, h >> TPOS & 31);
+         for (size_t k = 0; k < len; k++)
+            put_byte(&b, ((byte *)x)[W + k]);
+      } else {
+         put_byte(&b, 1), put_byte(&b, h >> TPOS & 63), put_nat(&b, objsize(h) - 1);
+         for (word k = 1; k < objsize(h); k++) {
+            word y = G(x, k);
+            if (immediatep(y)) {
+               if (is_type(y, TUSER))
+                  goto done;
+               put_byte(&b, 0), put_byte(&b, y >> TPOS & 63), put_nat(&b, immval(y));
+            } else {
+               word *at = bsearch(&y, r.all, i, sizeof(word), by_address);
+               if (!at)
+                  goto done;
+               put_byte(&b, 1);
+               for (int j = 0; j < HASH_BYTES; j++)
+                  put_byte(&b, hashes[at - r.all][j]);
+            }
+         }
+      }
+      bytes_blake3(b.p, b.n, hashes[i]);
+   }
+   out = ext_raw(TBVEC, HASH_BYTES);
+   memcpy((byte *)out + W, hashes[r.n - 1], HASH_BYTES);
+done:
+   free(b.p);
+   free(hashes);
+   reach_free(&r);
+   return out ? out : ext_fail("captures userdata, or points to a newer object", args[0]);
+}
+
 /* the length of a symbol's name, a flat string, or -1 */
 static long name_len(word sym) {
    word s = G(sym, 1), h = allocp(s) ? V(s) : 0;

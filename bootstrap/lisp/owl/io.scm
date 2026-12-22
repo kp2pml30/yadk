@@ -13,7 +13,8 @@ library.
       read-file-chunks        # path → (bytevector ...) | #false, 8 MiB each but the last
       write-file              # path bytevector → bool, truncating, mode 666 before umask
       write-file-atomic       # path bytevector|(bytevector ...) → bool, a new file renamed over path, parents made
-      sweep-cache             # path namespaces keep-seconds max-MiB → bool, what was used within keep-seconds stays
+      sweep-cache             # path namespaces max-MiB → bool, what a process that holds a namespace may read stays
+      hold-cache              # path of a namespace → bool, held until this process sweeps or ends
       read-cache-file         # path → (bytevector ...) | #false as read-file-chunks, a hit marked for sweep-cache
       delete-file             # path → bool, whether no file is left at path
       getenv                  # name → string | #false, the process environment's value by utf8-decode, #false if it fails
@@ -67,9 +68,13 @@ library.
          (let ((path (c-path path)))
             (and path (sys-prim 9 path bvec #f))))
 
-      (define (sweep-cache path namespaces keep mib)
+      (define (sweep-cache path namespaces mib)
          (let ((p (c-path path)))
-            (and p (sys-prim 11 p (ilist mib keep (map (lambda (parts) (map c-path parts)) namespaces)) #f))))
+            (and p (sys-prim 11 p (cons mib (map (lambda (parts) (map c-path parts)) namespaces)) #f))))
+
+      (define (hold-cache path)
+         (let ((p (c-path path)))
+            (and p (sys-prim 18 p #f #f))))
 
       (define (read-cache-file path)
          (lets ((c (c-path path)) (data (and c (sys-prim 3 c 8388608 #f))))

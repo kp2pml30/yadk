@@ -19,8 +19,8 @@
 	(lets ((i r (pick r (length xs))))
 		(values (list-ref xs i) r)))
 
-# head → arity; 5 and 6 are definitions
-(define arities '((1 . 0) (2 . 1) (3 . 2) (4 . 2) (5 . 1) (6 . 2)))
+# head → arity; 5 and 6 are definitions, 7 is closed in some worlds
+(define arities '((1 . 0) (2 . 1) (3 . 2) (4 . 2) (5 . 1) (6 . 2) (7 . 0)))
 
 # a world: (S st pool marks) per store; pool: terms, newest first; marks: (mark . pool-size), newest
 # first. Both worlds take the same random choices, so their pools match position by position
@@ -57,7 +57,7 @@
 
 # 2 definitions and 2 rigid variables; the same r gives the same steps on every store. Each body may
 # use 1 formal past the definition's arguments, a dummy: a new metavariable per unfolding. Half the
-# worlds rank d5 above d6, so d5 unfolds first
+# worlds rank d5 above d6, so d5 unfolds first. A quarter has a closed head, which takes all the fuel
 (define (setup-world S r)
 	(lets ((st ((store-new S)))
 				(b5 st r (template S st r 2 2))
@@ -69,6 +69,8 @@
 				(st ((store-define S) st 6 b6))
 				(swap r (choose r '(#f #t)))
 				(st (if swap ((store-rank S) ((store-rank S) st 5 7) 6 3) st))
+				(shut r (pick r 4))
+				(st (if (eq? shut 0) ((store-close S) st 7) st))
 				(u st ((store-lvar S) st 0))
 				(v st ((store-lvar S) st 1)))
 		(values (list S st (list u v) #n) r)))
