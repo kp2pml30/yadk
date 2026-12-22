@@ -5,9 +5,9 @@ def abp_cell (X: class): class = $ pAdd u10000000 (pMul u8 X) $;
 def abp_frame (N A: class): wff = $ (~ paLT A u400000 /\ paLT A (pAdd u400000 N)) \/ (~ paLT A u10000000 /\ paLT A (pAdd u10000000 u10000)) $;
 --| The registers `R` that the code keeps: rbx at the cells, rsp at the top of the stack
 def abp_regs (R: class): wff = $ x_reg R cpu_rbx = u10000000 /\ x_reg R cpu_rsp = pAdd u10000000 u10000 $;
---| `G` is a map whose names have their types in `T`; every name is below 4096 and in its cell in the memory `K`
+--| `G` is a map whose names have their types in `T`; every name is a number below 4096 and in its cell in the memory `K`
 def abp_cells (K G T: class) (.y .t .u .v: set): wff = $ A. y A. u A. v (pr y u e. G -> pr y v e. G -> u = v) /\
-  A. y A. t A. v (yb_at G y t v -> (pr y t e. T /\ paLT y u1000) /\ mem_raw_loadRel K (abp_cell y) u8 v) $;
+  A. y A. t A. v (yb_at G y t v -> (pr y t e. T /\ (pNat y /\ paLT y u1000)) /\ mem_raw_loadRel K (abp_cell y) u8 v) $;
 --| The memory `K` has 1 octet at an address at most and the second segment, and it has the octets of the bottom's memory
 --| `M`, which is apart from the frame
 def abp_mem (N K M: class) (.i .o .p: set): wff = $

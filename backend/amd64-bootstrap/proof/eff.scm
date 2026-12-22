@@ -29,7 +29,7 @@
 		# instantiate `A. v` at `V`, a set by HV, by P of `phi -> v = V -> D`
 		(define (inst hv p) `(Lsyl (eex Lid) (Lmpd (La1i ,hv) (Lsyl exim (alimi ,p)))))
 		(theorem F abp_cellValJ ((K G T Y U V X class) (y t v set))
-			#"(yb_at G y t v -> (pr y t e. T /\ paLT y u1000) /\ mem_raw_loadRel K (abp_cell y) u8 v) -> v = V -> t = U -> y = Y -> yb_at G Y U V -> mem_raw_loadRel K (abp_cell Y) u8 X -> X = V"
+			#"(yb_at G y t v -> (pr y t e. T /\ (pNat y /\ paLT y u1000)) /\ mem_raw_loadRel K (abp_cell y) u8 v) -> v = V -> t = U -> y = Y -> yb_at G Y U V -> mem_raw_loadRel K (abp_cell Y) u8 X -> X = V"
 			(let* ((ey (at 5 3)) (ev (at 5 1))
 					(at-y `(mpbird (Lsyl congr_yb_at (iand ,same (iand ,ey (iand ,(at 5 2) ,ev)))) ,(at 5 4)))
 					(lv (snd `(Lmpd ,at-y ,(up 5))))
