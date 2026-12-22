@@ -139,14 +139,16 @@ def abp_kBody (P L W C J T Q D: class) (.x .f .j .v .d .c .i .n .b .a .w: set): 
 --| The code map `C` of the program `P` with the layout `L` in the ELF `X`, as `abp_rel` takes it: `C` holds `<J, <T, <Q, D>>>`
 --| where the code of body `J` at types `T` starts at `Q` and its 1st op or end takes `D` octets. `X` is an ELF file whose
 --| entry sets rbx and rsp; block 0 has no parameters and its body follows; every block's body is at its word, at the
---| types of its parameters; and each code in `C` lies in the file, with types that are a map, and is that of `abp_kBody`
+--| types of its parameters; and each code in `C` lies in the file, has no block's word strictly within it, with types
+--| that are a map, and is that of `abp_kBody`
 def abp_codeOk (P L X C: class) (.b .s .k .w .d .j .t .q .y .u .v: set): wff = $
   ((elf_file X /\ abp_kPro X elf_entry) /\
    (E. k pr mz (pr mz k) e. P /\ A. k (pr mz (pr mz k) e. P -> E. d pr k (pr mz (pr (pAdd elf_entry (Tb0 (Tb1 u2))) d)) e. C))) /\
   (A. b A. s A. k (pr b (pr s k) e. P -> E. w (pr b w e. L /\ E. d pr k (pr s (pr w d)) e. C)) /\
    A. j A. t A. q A. d (pr j (pr t (pr q d)) e. C ->
      ((A. y A. u A. v (pr y u e. t -> pr y v e. t -> u = v) /\
-       ((pNat q /\ paLT mz d) /\ (~ paLT q u400000 /\ ~ paLT (x_addr (x_len X)) (pAdd q d)))) /\
+       ((pNat q /\ paLT mz d) /\ ((~ paLT q u400000 /\ ~ paLT (x_addr (x_len X)) (pAdd q d)) /\
+         A. b A. w (pr b w e. L -> ~ (paLT q w /\ paLT w (pAdd q d)))))) /\
       abp_kBody P L X C j t q d))) $;
 --| What `abp_simRefinesEnv` asks of the states `a` of the ELF of `N` octets and `b` of the bottom related by `R`
 def abp_simAt (P L N R: class) (a b .e .c .u .p .q: set): wff = $
