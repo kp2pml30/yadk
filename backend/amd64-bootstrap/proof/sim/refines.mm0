@@ -28,8 +28,8 @@ theorem abp_simRefines (G: wff) (I1 S1 I2 S2 R: class) {a b c d e: set}
   (hs: $ G -> pr a b e. R -> pr a (pr e c) e. S1 ->
     e = mz /\ pr c b e. R \/ E. d (pr b (pr e d) e. S2 /\ pr c d e. R) \/ run_ub S2 b $):
   $ G -> refines (traces I1 S1) (traces I2 S2) $;
---| `abp_simRefinesRun` with the bottom machine of the layout `L` of `P` as `S`, whose states `b` related to a state of
---| `T` have environments of `abp_ybEnv`
+--| `abp_simRefinesRun` with the bottom machine of the layout `L` of `P` as `S`: `hu` and `hs` may assume that the state
+--| `b` related to a state of `T` has an environment of `abp_ybEnv`
 theorem abp_simRefinesEnv (G: wff) (I1 S1 P L R: class) {a b c e u p q: set}
   (hl: $ G -> yb_layout P L $)
   (st: $ G -> E. b b ec. yb_start P -> E. a a ec. I1 $)

@@ -654,7 +654,7 @@
 						(mpbid (Lsyl xDivK ,kq) ,(sel 'anr 'anl 'anr)) (Lsyl anr anr))))
 				(with-dummies (k1 q1 e1 k2 q2 k3 q3 k4 q4) (el 'anr (el-or (leaf c1) (el-and (el-ex '(k q) (leaf c2))))))))
 		(theorem F abpD_modC ((M N A B class)) #"M = N -> (word_modEq M A B <-> word_modEq N A B)" (proof (by congr)))
-		# With the octet of `X` and `Y` at `i` the same, equal below the power `K` at `i` gives equal below `256 K`
+		# With the quotients of `X` and `Y` by `K` of the same remainder `B` by 256, equal mod `K` gives equal mod `256 K`
 		(theorem F abpD_octMod
 			((G wff) (X Y K Q R B class) (nx #"G -> pNat X") (ny #"G -> pNat Y") (nk #"G -> pNat K") (nq #"G -> pNat Q")
 				(nr #"G -> pNat R") (nb #"G -> pNat B") (dx #"G -> word_div X K Q") (dy #"G -> word_div Y K R")

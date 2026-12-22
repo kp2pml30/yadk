@@ -87,7 +87,7 @@
 			'(exp @ !! opsUseNat z (La1i powOneNat) @ Lmpd (mpbid (Lsyl (!! powSeed z) anrr) anlr)
 				(finRangeInd @ !! finStable a b anrl (Lsyl powScaleFin anll))))
 
-		# `word_pow B N` is the power of the number `N`
+		# `word_pow B N` is `B` to the power of the number `N`
 		(def F word_pow ((B N class) (dummy r n set)) class #"pThe (pAb r (E. n (n = N /\ word_power B n r)))")
 		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
 		(define (at d i) (if (= d i) 'anr (list 'Lsyl 'anr (up (- d i)))))

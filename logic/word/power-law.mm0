@@ -16,7 +16,7 @@ theorem word_powerTotal (B: class) {i v: set}:
   $ pNat B -> finiteNat i -> E. v word_power B i v $;
 theorem word_powerFinite (B: class) {i v: set}:
   $ pNat B -> word_power B i v -> finiteNat v $;
---| `word_pow B N` is the power of the number `N`
+--| `word_pow B N` is `B` to the power of the number `N`
 def word_pow (B N: class) (.r .n: set): class = $ pThe (pAb r (E. n (n = N /\ word_power B n r))) $;
 theorem word_powIdx (B N K: class): $ N = K -> word_pow B N = word_pow B K $;
 theorem word_powNat (B N: class): $ pNat (word_pow B N) $;
