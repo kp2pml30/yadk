@@ -50,7 +50,7 @@
 			(with-dummies (jj) (let ((m (at 2 2)))
 				`(exp ,(cases '(q o) `(Lmpd ,(at 2 1) (Lmpd (opsSym ,(fst (snd m))) (Lsyl (!! abp_remMk1 n) ,(fst (fst (fst m)))))))))))
 		# MOV [rax], cl that ends the code: the registers and the image kept, the octet in cl stored at the address in rax
-		(theorem F abp_stoEnd ((N W class) (p s m e c set) (bound r2 k2 o set))
+		(theorem F abp_s1StoEnd ((N W class) (p s m e c set) (bound r2 k2 o set))
 			#"pNat p /\ abp_cStoreCl W p -> abp_regs s -> elf_image m N = W -> pr (elf_state p s m) (pr e c) e. elf_step N -> e = mz /\ E. r2 E. k2 (c = elf_state (pAdd p u2) r2 k2 /\ ((abp_regs r2 /\ elf_image k2 N = W) /\ E. o (paRem (x_reg s x_rcx) word_mod8 o /\ mem_raw_storeRel m (x_reg s x_rax) u1 o k2)))"
 			(let* ((h3 (up 3))
 					(ne `(sylc (abp_byteNe ,(bkM-ne #x88 15)) ,(fst h3) ,(fst (snd h3))))
@@ -127,7 +127,7 @@
 			(str ops pre then1 " -> " then2 #" -> w = pr (elf_state p2 s2 m2) mz -> w = pr a h -> " goal)
 			(let* ((oct `(iand ,(rip-nat (p2q 7) 13 7) ,(at-p2 'abp_cStoreClC (cst (up 7)) 7)))
 					(r `(Lmpd ,(at 7 7) (Lmpd ,(snd (snd (at 7 4))) (Lmpd ,(fst (fst (snd (mov2 7))))
-						(Lsyl (!! abp_stoEnd r2 k2 o) ,oct)))))
+						(Lsyl (!! abp_s1StoEnd r2 k2 o) ,oct)))))
 					(bf (at 8 8)) (a2 (mov2 8))
 					(end `(mEqTrd (Lsyl Taddeq1 ,(p2q 8)) (Lsyl ,(rip-add 13 2) ,(pq (up 8)))))
 					(glue (ap '(!! abp_st1Glue x2 o v u) (snd (snd (get1 8))) (snd (fst (snd a2))) (m1k 8) (snd (fst a2))

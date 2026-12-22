@@ -27,15 +27,15 @@
 		(define (under vs k) (foldr (λ (v e) `(!! eximd ,v ,e)) `(exp ,k) vs))
 		# F applied to the proofs A, then BS
 		(define (ap f a . bs) (fold (λ (acc b) `(Lmpd ,b ,acc)) `(Lsyl ,f ,a) bs))
-		(theorem F abp_wrapW ((X class)) #"pNat X -> x_word (a64_wrap X)"
+		(theorem F abp_paWrapW ((X class)) #"pNat X -> x_word (a64_wrap X)"
 			(let* ((nr `(Lsyl indNatCv ,(fst (at 1 1)))) (rem (snd (at 1 1))))
 				`(Lmpd (ax_mp word_m64Positive (ax_mp word_mod64Nat (!! word_remTotal r)))
 					,(cases '(r) `(mpbird (Lsyl congr_x_word (Lsyl bkM_wrapEq (iand ,nr ,rem))) (iand ,nr ,(fst rem)))))))
 		# rax after ADD of a load to a load is a word
-		(theorem F abp_raxBits ((K K2 A B S S2 class) (bound t set))
+		(theorem F abp_paRaxBits ((K K2 A B S S2 class) (bound t set))
 			#"mem_raw_loadRel K A u8 (x_reg S x_rax) -> E. t (mem_raw_loadRel K2 B u8 t /\ x_reg S2 x_rax = a64_wrap (pAdd (x_reg S x_rax) t)) -> yb_bits (pMul u8 u8) (x_reg S2 x_rax)"
 			(let* ((ld-nat (λ (h) (fst (snd (fst (snd h))))))
-					(w `(Lsyl abp_wrapW (sylc pAddNat ,(ld-nat (up 1)) ,(ld-nat (fst (at 1 1)))))))
+					(w `(Lsyl abp_paWrapW (sylc pAddNat ,(ld-nat (up 1)) ,(ld-nat (fst (at 1 1)))))))
 				(cases '(t) `(Lsyl abp_wordBits (mpbird (Lsyl congr_x_word ,(snd (at 1 1))) ,w)))))
 		(theorem F abp_memRd ((N K M class)) #"abp_mem N K M -> mem_raw_readable K u10000000 u10000"
 			(with-dummies (i o p) '(Lsyl anl anl)))
@@ -95,7 +95,7 @@
 		(theorem F abp_ubAt2 ((N W Y Z X M class) (q r k a h w p1 s1 m1 p2 s2 m2 set))
 			(str ops pre then1 " -> " then2 #" -> pNat N /\ ~ paLT u10000000 (pAdd u400000 N) -> xSet W -> w = pr (elf_state p2 s2 m2) mz -> " goal)
 			(let* ((h (up 8)) (a2 (add2 8))
-					(bits (ap '(!! abp_raxBits t) (snd (snd (get1 8))) (snd (snd a2))))
+					(bits (ap '(!! abp_paRaxBits t) (snd (snd (get1 8))) (snd (snd a2))))
 					(rd `(Lsyl abp_memRd (mpbird (Lsyl abp_memC ,(m2k 8)) ,(at 8 2))))
 					(ins (ap '(!! abp_pPut qq ss mm) (rip-nat (p2q 8) 14 8) (at-p2 'abp_cPutC (cput h) 8) (at-p2 'abp_dispC (dx h) 8)
 						(fst (fst (snd a2))) rd bits))

@@ -22,7 +22,7 @@
 			#"(S1 = S2 /\ D1 = D2) /\ (W = W2 /\ C1 = C2) -> (paRem (pAdd S1 D1) (pow2 W) C1 <-> paRem (pAdd S2 D2) (pow2 W2) C2)"
 			(proof (by congr)))
 		(theorem F abp_remMC ((T M M2 R class)) #"M = M2 -> (paRem T M R <-> paRem T M2 R)" (proof (by congr)))
-		(theorem F abp_bvValC ((W W2 S class)) #"W = W2 -> pr (yb_bv W) S = pr (yb_bv W2) S" (proof (by congr)))
+		(theorem F abp_vsBvValC ((W W2 S class)) #"W = W2 -> pr (yb_bv W) S = pr (yb_bv W2) S" (proof (by congr)))
 		# the rest of a number below 2^64 that wraps to `R`
 		(theorem F abp_wrapRem ((T R class)) #"pNat T -> a64_wrap T = R -> paRem T word_mod64 R"
 			(let* ((p2 (at 2 2)) (nr `(Lsyl indNatCv ,(fst p2))) (wr `(Lsyl bkM_wrapEq (iand ,nr ,(snd p2)))))
@@ -48,7 +48,7 @@
 					(ra `(Lmpd ,eqw (Lmpd (sylc pAddNat ,(fst wd) ,nc) (La1i abp_wrapRem))))
 					(lt `(mpbid (Lsyl ordLtCongR ,pw) ,(snd (snd bits))))
 					(eq-s `(word_subUniqueD (La1i word_mod64Nat) ,(nat-of la) ,(fst wd) ,ns ,nc ,(snd wd) ,lt ,ra ,rb)))
-				`(exp @ iand (mEqTrd ,ev (Lsyl abp_bvValC ,w-eq))
+				`(exp @ iand (mEqTrd ,ev (Lsyl abp_vsBvValC ,w-eq))
 					(mpbid (Lsyl congr_mem_raw_loadRel (iand ,same (iand ,same (iand ,same ,eq-s)))) ,lx))))
 		(theorem F pub abp_sub64Out ((P L G M K K2 T X class) (y z a b s0 set) (bound v n e s set))
 			#"(abp_cells K G T /\ abp_ybMap T) /\ pr y (yb_bv u40) e. T -> (mem_raw_loadRel K (abp_cell y) u8 a /\ mem_raw_loadRel K (abp_cell z) u8 b) /\ (mem_raw_loadRel K2 (abp_cell X) u8 s0 /\ (x_word s0 /\ a64_wrap (pAdd s0 b) = a)) -> A. v A. n A. e (yb_op P L (yb_sub y z) G M v n e -> (n = M /\ e = mz) /\ E. s (v = pr (yb_bv u40) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s))"
