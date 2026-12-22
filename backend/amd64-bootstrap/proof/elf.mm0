@@ -5,6 +5,10 @@ import "cpu.mm0";
 theorem abp_elfIns (N: class) (p r k u: set) {q r2 k2: set}:
   $ ~ a64_at (elf_image k N) p u1 x_syscall -> pr (elf_state p r k) u e. elf_step N ->
     E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (cpu_ins (elf_image k N) p r k q r2 k2 /\ elf_image k2 N = elf_image k N)) $;
+--| So is one whose first octet is not the escape of `syscall`
+theorem abp_elfOne (N: class) (p r k u: set) {q r2 k2: set}:
+  $ ~ x_byte (elf_image k N) p = x_escape -> pr (elf_state p r k) u e. elf_step N ->
+    E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (cpu_ins (elf_image k N) p r k q r2 k2 /\ elf_image k2 N = elf_image k N)) $;
 --| An ELF step at `syscall` is the call, which goes on after it, or the exit
 theorem abp_elfSys (N: class) (p r k u: set) {q r2 k2 e: set}:
   $ a64_at (elf_image k N) p mz x_escape /\ a64_at (elf_image k N) p u1 x_syscall -> pr (elf_state p r k) u e. elf_step N ->

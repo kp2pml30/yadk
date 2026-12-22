@@ -82,12 +82,22 @@
 							(bad 8 (snd (fst (fst (at 8 8)))) (snd (snd (fst (at 8 8)))))))
 					(d1 `(!! eximd q (!! eximd r2 (!! eximd k2 (exp ,(split (fst (snd (at 6 6))) hit trap)))))))
 				(frame d1 `(exp ,(bad 6 (snd (fst (fst (at 6 6)))) (snd (snd (fst (at 6 6)))))))))
+		# the decoded mov at 8 has the opcode of syscall
+		(define no-mov
+			(let ((no (λ (v) `(Lsyl (absurd ,(bkM-ne 5 v)) ,(at 10 10)))))
+				(split (snd (fst (fst (at 8 8)))) (split (at 9 9) (no 184) (no 186)) (split (at 9 9) (no 190) (no 191)))))
+		# x_byte va pa = x_escape by BYTE contradicts G
+		(define (esc d byte)
+			`(sylc absurd ,(up d) (mEqTrd (opsSym (Lsyl congr_x_byte (iand ,(at d 5) (Lsyl Teqcom ,(fst (at d 4)))))) ,byte)))
+		(theorem F pub abp_elfOne ((N class) (p r k u set) (bound q r2 k2 set))
+			#"~ x_byte (elf_image k N) p = x_escape -> pr (elf_state p r k) u e. elf_step N -> E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (cpu_ins (elf_image k N) p r k q r2 k2 /\ elf_image k2 N = elf_image k N))"
+			(let* ((hit `(iand ,(u-is 7 (fst (at 7 7))) (iand ,ins-of ,(code-is 7))))
+					(trap (split (fst (at 7 7)) no-mov (esc 8 (fst (snd (fst (at 8 8)))))))
+					(d1 `(!! eximd q (!! eximd r2 (!! eximd k2 (exp ,(split (fst (snd (at 6 6))) hit trap)))))))
+				(frame d1 `(exp ,(esc 6 (fst (snd (fst (at 6 6)))))))))
 		(theorem F pub abp_elfSys ((N class) (p r k u set) (bound q r2 k2 e set))
 			#"a64_at (elf_image k N) p mz x_escape /\ a64_at (elf_image k N) p u1 x_syscall -> pr (elf_state p r k) u e. elf_step N -> (E. q E. r2 E. k2 E. e (u = pr e (elf_state q r2 k2) /\ ((q = pAdd p u2 /\ elf_syscall k r r2 k2 e) /\ elf_image k2 N = elf_image k N))) \/ (x_reg r x_rax = x_exitNr /\ u = pr (linux_amd64_exitEvent (x_reg r x_rdi)) mz)"
-			(let* ((no (λ (v) `(Lsyl (absurd ,(bkM-ne 5 v)) ,(at 10 10))))
-					# the decoded mov has the opcode of syscall
-					(mov (split (snd (fst (fst (at 8 8)))) (split (at 9 9) (no 184) (no 186)) (split (at 9 9) (no 190) (no 191))))
-					# the event ea is e, at 9
+			(let* (# the event ea is e, at 9
 					(ev `(Lsyl Teqcom (Lsyl (bi2i mSetEq) ,(at 9 9))))
 					(sys-eq `(Lsyl congr_elf_syscall
 						(iand (Lsyl Teqcom ,(snd (snd (at 9 4))))
@@ -99,7 +109,7 @@
 									(mpbid ,sys-eq ,(snd (at 9 7))))
 								,(code-is 9)))))))
 					(d1 `(!! eximd q (!! eximd r2 (!! eximd k2 (exp
-						,(split (fst (snd (at 6 6))) `(sylc absurd (Lsyl abp_sysNot ,(up 7)) ,ins-of) (split (fst (at 7 7)) mov sys)))))))
+						,(split (fst (snd (at 6 6))) `(sylc absurd (Lsyl abp_sysNot ,(up 7)) ,ins-of) (split (fst (at 7 7)) no-mov sys)))))))
 					(rx (λ (j) `(Lsyl congr_x_reg (iand (Lsyl Teqcom ,(fst (snd (at 6 4)))) (La1i (! mEqId ,j))))))
 					(exit-ev `(mEqTrd ,(fst (snd (snd (at 6 6)))) (Lsyl congr_linux_amd64_exitEvent ,(rx 'x_rdi))))
 					(d2 `(exp (Lsyl orr
