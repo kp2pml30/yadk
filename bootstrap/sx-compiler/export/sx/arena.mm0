@@ -1,5 +1,5 @@
 import "refboot.mm0";
-import "bottom.mm0";
+import "../../../../backend/amd64-bootstrap/proof/export/syntax.mm0";
 def lo_8 (X1: class): class = $ ws_if (sx_head X1 = sym_Z) sx_Z (sx_B0 (sx_B0 (sx_B0 X1))) $;
 theorem lo_8Eq (X1: class) (Y1: class): $ X1 = Y1 -> lo_8 X1 = lo_8 Y1 $;
 theorem lo_8Set (X1: class): $ ws_isSet X1 -> ws_isSet (lo_8 X1) $;
