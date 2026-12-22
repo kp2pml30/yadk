@@ -98,4 +98,28 @@
 					(no `(iand (iand ,(in-t `(Lsyl orr (iand ,ne ,(fst (fst cr))))) ,(snd (fst cr)))
 						(Lmpd ,(snd cr) (Lmpd ,ne (Lmpd ,(snd (fst cr)) ,but))))))
 				`(exp @ exp @ exp @ !! iald y @ !! iald t @ !! iald v @ exp @
-					Lmpd (Lsyl (bi1i (abp_setEl (xSetP xSetS xSetS))) anr) @ eord (exp ,yes) (exp ,no))))))
+					Lmpd (Lsyl (bi1i (abp_setEl (xSetP xSetS xSetS))) anr) @ eord (exp ,yes) (exp ,no))))
+		(theorem F abp_letC ((P L class) (m g x f j set) (V N E V2 N2 E2 class))
+			#"(V = V2 /\ N = N2) /\ E = E2 -> ((yb_op P L f g m V N E /\ ~ V = mz -> pr (yb_state m g (yb_let x f j)) (pr E (yb_state N (yb_set g x V) j)) e. yb_step P L) <-> (yb_op P L f g m V2 N2 E2 /\ ~ V2 = mz -> pr (yb_state m g (yb_let x f j)) (pr E2 (yb_state N2 (yb_set g x V2) j)) e. yb_step P L))"
+			(proof (by congr)))
+		(theorem F abp_mzSet () #"xSet mz" '(ax_mp pZeroNat (!! eximi a anr)))
+		# `let` steps with no event, memory kept and the value `V`
+		(define (let-inst h eqs) (inst h `(exp @ mpbid (Lsyl abp_letC ,eqs) anl)))
+		(define id '(La1i mEqId))
+		(theorem F abp_ybLet0 ((P L class) (bound m g x f j n v set))
+			#"yb_op P L f g m v n mz /\ ~ v = mz -> pr (yb_state m g (yb_let x f j)) (pr mz (yb_state n (yb_set g x v) j)) e. yb_step P L"
+			`(ax_mp (!! ax_gen e abp_ybLet) ,(let-inst 'abp_mzSet `(iand (iand ,id ,id) anr))))
+		(theorem F abp_ybLet1 ((P L class) (bound m g x f j v set))
+			#"yb_op P L f g m v m mz /\ ~ v = mz -> pr (yb_state m g (yb_let x f j)) (pr mz (yb_state m (yb_set g x v) j)) e. yb_step P L"
+			`(ax_mp (!! ax_gen n abp_ybLet0) ,(let-inst 'xSetS `(iand (iand ,id anr) ,id))))
+		(theorem F abp_ybLetV ((P L class) (V class) (bound m g x f j set) (hv #"xSet V"))
+			#"yb_op P L f g m V m mz /\ ~ V = mz -> pr (yb_state m g (yb_let x f j)) (pr mz (yb_state m (yb_set g x V) j)) e. yb_step P L"
+			`(ax_mp (!! ax_gen v abp_ybLet1) ,(let-inst 'hv `(iand (iand anr ,id) ,id))))
+		(theorem F pub abp_letOut ((P L N W C class) (bound m g x f j set) (r2 k2 k t q d v s set))
+			#"(yb_op P L f g m (pr v s) m mz /\ (pNat x /\ paLT x u1000)) /\ (pr j (pr (yb_set t x v) (pr q d)) e. C /\ paLT mz d) -> ((abp_regs r2 /\ elf_image k2 N = W) /\ (abp_mem N k2 m /\ (abp_cellsBut k k2 x /\ mem_raw_loadRel k2 (abp_cell x) u8 s))) -> abp_cells k g t -> pr (yb_state m g (yb_let x f j)) (pr mz (yb_state m (yb_set g x (pr v s)) j)) e. yb_step P L /\ abp_at N W C (elf_state q r2 k2) (yb_state m (yb_set g x (pr v s)) j) q d"
+			(let* ((h (up 2)) (e (at 2 1)) (c (at 2 2)) (vs '(xSetP xSetS xSetS))
+					(step `(Lsyl (abp_ybLetV ,vs) (iand ,(fst (fst h)) (La1i (xPairNe xSetS)))))
+					(cells `(Lmpd ,(snd (snd (snd e))) (Lmpd ,(fst (snd (snd e))) (Lmpd ,c (Lsyl abp_cellsSet ,(snd (fst h)))))))
+					(at `(Lmpd ,(fst (snd e)) (Lmpd ,cells (Lmpd ,(fst (fst e)) (Lmpd ,(snd h)
+						(Lsyl (abp_atI xSetS xSetS xSetS (abp_setSet xSetS (xSetP xSetS ,vs)) xSetS (abp_setSet xSetS ,vs)) ,(snd (fst e)))))))))
+				`(exp @ exp @ iand ,step ,at)))))

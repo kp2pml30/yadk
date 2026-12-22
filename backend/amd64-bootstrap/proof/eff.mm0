@@ -31,3 +31,10 @@ theorem abp_remWrap (X S: class): $ pNat S -> paRem X (pow2 u40) S -> a64_wrap X
 --| A let of `x` to `z` of type `u`, its cell set to `z` and the others kept
 theorem abp_cellsSet (K G T K2: class) (x u z: set): $ pNat x /\ paLT x u1000 -> abp_cells K G T -> abp_cellsBut K K2 x ->
   mem_raw_loadRel K2 (abp_cell x) u8 z -> abp_cells K2 (yb_set G x (pr u z)) (yb_set T x u) $;
+--| After the code of `let x = f` the ELF holds in cell `x` the value `s` that the bottom's op has, and the 2 are at the
+--| start of the next code
+theorem abp_letOut (P L N W C: class) {m g x f j: set} (r2 k2 k t q d v s: set): $
+  (yb_op P L f g m (pr v s) m mz /\ (pNat x /\ paLT x u1000)) /\ (pr j (pr (yb_set t x v) (pr q d)) e. C /\ paLT mz d) ->
+  ((abp_regs r2 /\ elf_image k2 N = W) /\ (abp_mem N k2 m /\ (abp_cellsBut k k2 x /\ mem_raw_loadRel k2 (abp_cell x) u8 s))) ->
+  abp_cells k g t -> pr (yb_state m g (yb_let x f j)) (pr mz (yb_state m (yb_set g x (pr v s)) j)) e. yb_step P L /\
+    abp_at N W C (elf_state q r2 k2) (yb_state m (yb_set g x (pr v s)) j) q d $;
