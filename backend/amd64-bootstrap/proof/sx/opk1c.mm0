@@ -1,0 +1,12 @@
+import "opkc.mm0";
+import "opk1l.mm0";
+import "opk1d.mm0";
+import "opk1f.mm0";
+
+--| What `ab_lty` gives for zext, word, code, trunc, shl and lshr
+theorem abs_ltZext (B N Y E: class): $ ab_lty B (sx_bZext N Y) E = sx_bBv N $;
+theorem abs_ltWord (B Y E: class): $ ab_lty B (sx_bWord Y) E = sx_bBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) $;
+theorem abs_ltCode (B S Y E: class): $ ab_lty B (sx_bCode S Y) E = sx_bCodeOf S $;
+theorem abs_ltTrunc (B N Y E: class): $ ab_lty B (sx_bTrunc N Y) E = sx_bBv N $;
+theorem abs_ltShl (B N K Y E: class): $ ab_lty B (sx_bShl N K Y) E = sx_bBv N $;
+theorem abs_ltLshr (B K Y E: class): $ ab_lty B (sx_bLshr K Y) E = ab_tlook E Y $;
