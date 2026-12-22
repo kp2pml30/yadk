@@ -1,0 +1,60 @@
+import "cpu.mm0";
+import "ea.mm0";
+--| ModRM `0x83`, `[rbx + disp32]`: the address and the next rip
+theorem abp_rm83 (V P R O A N: class) {d: set}: $ a64_at V P u2 (Tb1 (Tb1 u20)) -> cpu_rm V P R O A N ->
+  E. d ((cpu_four V P (pAdd u2 u1) /\ cpu_sx (cpu_d4 V P (pAdd u2 u1)) u80000000 d) /\
+    (A = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u4))) $;
+--| The steps of MOV, ADD, MOV, SUB and CMP of rax and a cell, `[rbx + disp32]`
+theorem abp_ldCell (V P R K N S K2: class) {a x d: set}:
+  $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x8B) /\ a64_at V P u2 (Tb1 (Tb1 u20)) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. d (((cpu_four V P (pAdd u2 u1) /\ cpu_sx (cpu_d4 V P (pAdd u2 u1)) u80000000 d) /\
+      (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u4))) /\
+    (mem_raw_loadRel K a u8 x /\ (x_movEffect R S x_rax x /\ K2 = K))) $;
+theorem abp_addCell (V P R K N S K2: class) {a x d: set}:
+  $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x03) /\ a64_at V P u2 (Tb1 (Tb1 u20)) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. d (((cpu_four V P (pAdd u2 u1) /\ cpu_sx (cpu_d4 V P (pAdd u2 u1)) u80000000 d) /\
+      (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u4))) /\
+    (mem_raw_loadRel K a u8 x /\ (a64_arith R S x_rax (a64_wrap (pAdd (x_reg R x_rax) x)) /\ K2 = K))) $;
+theorem abp_stCell (V P R K N S K2: class) {a x d: set}:
+  $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x89) /\ a64_at V P u2 (Tb1 (Tb1 u20)) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. d (((cpu_four V P (pAdd u2 u1) /\ cpu_sx (cpu_d4 V P (pAdd u2 u1)) u80000000 d) /\
+      (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u4))) /\
+    (mem_raw_storeRel K a u8 (x_reg R x_rax) K2 /\ S = R)) $;
+theorem abp_subCell (V P R K N S K2: class) {a x d y: set}:
+  $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x2B) /\ a64_at V P u2 (Tb1 (Tb1 u20)) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. d (((cpu_four V P (pAdd u2 u1) /\ cpu_sx (cpu_d4 V P (pAdd u2 u1)) u80000000 d) /\
+      (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u4))) /\
+    (mem_raw_loadRel K a u8 x /\ (E. y ((x_word y /\ a64_wrap (pAdd y x) = x_reg R x_rax) /\ a64_arith R S x_rax y) /\ K2 = K))) $;
+theorem abp_cmpCell (V P R K N S K2: class) {a x d f: set}:
+  $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_x3B) /\ a64_at V P u2 (Tb1 (Tb1 u20)) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. d (((cpu_four V P (pAdd u2 u1) /\ cpu_sx (cpu_d4 V P (pAdd u2 u1)) u80000000 d) /\
+      (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u2 u1) u4))) /\
+    (mem_raw_loadRel K a u8 x /\ (E. f (cpu_cmpFlags f (x_reg R x_rax) x /\ x_movEffect R S x_flags f) /\ K2 = K))) $;
+--| `PUSH qword [B + disp]`: of a cell, ModRM `0xB3`, and at rax, `0x70`
+theorem abp_pushCell (V P R K N S K2: class) {a x d: set}:
+  $ a64_at V P mz cpu_xFF /\ a64_at V P u1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. d (((cpu_four V P (pAdd u1 u1) /\ cpu_sx (cpu_d4 V P (pAdd u1 u1)) u80000000 d) /\
+      (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u1 u1) u4))) /\
+    (mem_raw_loadRel K a u8 x /\ cpu_push K R x K2 S)) $;
+theorem abp_pushAt (V P R K N S K2: class) {a x d: set}:
+  $ a64_at V P mz cpu_xFF /\ a64_at V P u1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. d (((x_fetchAt V P (pAdd u1 u1) /\ cpu_sx (x_codeAt V P (pAdd u1 u1)) u80 d) /\
+      (a = a64_wrap (pAdd (x_reg R x_rax) d) /\ N = pAdd P (pAdd (pAdd u1 u1) u1))) /\
+    (mem_raw_loadRel K a u8 x /\ cpu_push K R x K2 S)) $;
+--| `POP qword [B + disp]`: to a cell, ModRM `0x83`, and at rax, `0x40`
+theorem abp_popCell (V P R K N S K2: class) {a x t d: set}:
+  $ a64_at V P mz cpu_x8F /\ a64_at V P u1 (Tb1 (Tb1 u20)) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. t E. d (((cpu_four V P (pAdd u1 u1) /\ cpu_sx (cpu_d4 V P (pAdd u1 u1)) u80000000 d) /\
+      (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u1 u1) u4))) /\
+    ((cpu_pop K R x t /\ x_movEffect R S cpu_rsp t) /\ mem_raw_storeRel K a u8 x K2)) $;
+theorem abp_popAt (V P R K N S K2: class) {a x t d: set}:
+  $ a64_at V P mz cpu_x8F /\ a64_at V P u1 u40 -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. t E. d (((x_fetchAt V P (pAdd u1 u1) /\ cpu_sx (x_codeAt V P (pAdd u1 u1)) u80 d) /\
+      (a = a64_wrap (pAdd (x_reg R x_rax) d) /\ N = pAdd P (pAdd (pAdd u1 u1) u1))) /\
+    ((cpu_pop K R x t /\ x_movEffect R S cpu_rsp t) /\ mem_raw_storeRel K a u8 x K2)) $;
+--| `MOV cl, [rbx + disp32]`, ModRM `0x8B`
+theorem abp_movClCell (V P R K N S K2: class) {a x d: set}:
+  $ a64_at V P mz cpu_x8A /\ a64_at V P u1 (Tb1 (Tb1 (Tb0 (Tb1 u8)))) -> cpu_ins V P R K N S K2 ->
+  E. a E. x E. d (((cpu_four V P (pAdd u1 u1) /\ cpu_sx (cpu_d4 V P (pAdd u1 u1)) u80000000 d) /\
+      (a = a64_wrap (pAdd (x_reg R cpu_rbx) d) /\ N = pAdd P (pAdd (pAdd u1 u1) u4))) /\
+    (K2 = K /\ (mem_raw_loadRel K a u1 x /\ cpu_low8 R S x_rcx x))) $;
