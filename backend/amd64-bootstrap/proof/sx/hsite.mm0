@@ -1,0 +1,11 @@
+import "hgeo.mm0";
+import "omove.mm0";
+
+--| The tail of a list of octets after a list of numbers is a list of octets, as the list of numbers
+theorem abs_hsTl (A R: class): $ sx_isList sxt_Nat A -> ws_isSet R -> sx_isList abs_byte (list_append A R) -> sx_isList abs_byte A /\ sx_isList abs_byte R $;
+
+--| The octet at an index below the length of an octet sequence is one
+theorem abs_hsOb (M N I: class): $ bytes_seq M N -> pNat I -> paLT I N -> abs_ob M I (x_at M I) $;
+
+--| The octets of 2 lists appended, from the 2nd on: a window at the length of the 1st
+theorem abs_hsWin (U Y: class) {j: set}: $ sx_isList abs_byte U -> sx_isList abs_byte Y -> abs_win (sxd_bytes (list_append U Y)) (natv (list_len U)) mz Y $;
