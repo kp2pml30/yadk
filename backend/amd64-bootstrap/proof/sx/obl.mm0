@@ -1,0 +1,18 @@
+import "oat.mm0";
+import "../export/sites.mm0";
+import "split.mm0";
+
+--| The backend: each program of the bottom and its ELF that `ab_image` makes
+def abs_B {.p .x .b .o: set}: class = $
+  relationClass p x (E. b E. o ((sx_isList sxt_BBlock b /\ ab_image b = sx_Some o) /\ (p = sxd_prog b /\ x = sxd_bytes o))) $;
+--| The types of the names bound in `E`, the latest binding first
+def abs_tyOf (E: class) {.y .v .x: set}: class = $
+  relationClass y v (E. x ((sx_isNat x /\ ab_has E x = sx_True) /\ (y = natv x /\ v = sxd_ty (ab_tlook E x)))) $;
+--| Block `i` at its address: after the header and the code of the blocks before it
+def abs_Lof (B: class) {.i .w .b .h .c: set}: class = $ relationClass i w (E. b E. h E. c ((B = list_append b (sx_Cons h c) /\
+  natv (list_len b) = i) /\ w = x_addr (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len (ab_blocks b sx_noLabel)))))) $;
+--| The code map: each site of the blocks from 0x4000BA, its body, types, address and the octets of its 1st op, branch or end
+def abs_Cof (B: class) {.j .r .i .s: set}: class = $ relationClass j r (E. i E. s (pr i s e. sxd_elems (ab_all_sites B B
+  (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0
+  (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))))))))))))) /\
+  (j = sxd_term (sx_arg1 s) /\ r = pr (abs_tyOf (sx_arg3 s)) (pr (natv (sx_arg2 s)) (natv (ab_first_len (sx_arg1 s))))))) $;
