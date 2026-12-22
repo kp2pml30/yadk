@@ -4,6 +4,9 @@ theorem abp_goE (N Q D: class) (v w: set) {s h e p r k: set}: $ iterEdge v w (ab
   E. s E. h E. e E. p E. r E. k ((v = pr s h /\ pr s (pr e (elf_state p r k)) e. elf_step N) /\ ((paLT Q p /\ paLT p (pAdd Q D)) /\
     (e = mz /\ w = pr (elf_state p r k) h \/ ~ e = mz /\ w = pr (elf_state p r k) (pr e h)))) $;
 --| Such a step from an instruction that is not `syscall` is a silent `cpu_ins` that keeps the code
-theorem abp_goStep (N Q D V: class) (p r k h v w: set) {q s m: set}: $ elf_image k N = V ->
-  (~ x_byte V p = x_escape \/ ~ a64_at V p u1 x_syscall) -> v = pr (elf_state p r k) h -> iterEdge v w (abp_go N Q D) ->
-  E. q E. s E. m ((w = pr (elf_state q s m) h /\ (paLT Q q /\ paLT q (pAdd Q D))) /\ (cpu_ins V p r k q s m /\ elf_image m N = V)) $;
+theorem abp_goStep (N Q D V H: class) (p r k v w: set) {q s m: set} (hh: $ xSet H $): $ elf_image k N = V ->
+  (~ x_byte V p = x_escape \/ ~ a64_at V p u1 x_syscall) -> v = pr (elf_state p r k) H -> iterEdge v w (abp_go N Q D) ->
+  E. q E. s E. m ((w = pr (elf_state q s m) H /\ (paLT Q q /\ paLT q (pAdd Q D))) /\ (cpu_ins V p r k q s m /\ elf_image m N = V)) $;
+--| A `cpu_ins` from rip `P` to `p = Q`, the code kept, then `X`
+def abp_then (W N P R K Q: class) {p s m: set} (X: wff p s m): wff = $
+  E. p E. s E. m ((p = Q /\ (cpu_ins W P R K p s m /\ elf_image m N = W)) /\ X) $;

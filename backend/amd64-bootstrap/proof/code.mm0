@@ -1,0 +1,8 @@
+import "run.mm0";
+import "rm.mm0";
+import "form.mm0";
+--| The run within `PUSH 0; POP rax`
+theorem abp_runForget (W N: class) (q r k z n w: set) {p1 s1 m1: set}:
+  $ pNat q /\ (a64_at W q mz cpu_x6A /\ a64_at W (pAdd q u2) mz cpu_x58) -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q (Tb1 u1)) n w ->
+    w = pr (elf_state q r k) mz \/ abp_then W N q r k (pAdd q u2) p1 s1 m1 (w = pr (elf_state p1 s1 m1) mz) $;

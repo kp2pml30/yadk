@@ -1,0 +1,18 @@
+# The runs within the code of each op, at the instructions that the selection gives it
+(define-library (backend amd64-bootstrap proof code)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend amd64-bootstrap proof run) abp-chain)
+		(prefix (only (backend amd64-bootstrap proof run) F) backend/amd64-bootstrap/proof/run:)
+		(prefix (only (backend amd64-bootstrap proof rm) F) backend/amd64-bootstrap/proof/rm:)
+		(prefix (only (backend amd64-bootstrap proof form) F) backend/amd64-bootstrap/proof/form:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-bootstrap/proof/code"))
+		(import-unit F backend/amd64-bootstrap/proof/run:F)
+		(import-unit F backend/amd64-bootstrap/proof/rm:F)
+		(import-unit F backend/amd64-bootstrap/proof/form:F)
+		(define forget (abp-chain 3 '((abp_push8 (xa) (0 "cpu_x6A" #x6A) (anl anr) (pAdd (pAdd P u1) u1) first)
+			(abp_popRax (xa ta) (0 "cpu_x58" #x58) (anl anl) (pAdd P u1) first))))
+		(theorem F pub abp_runForget ((W N class) (q r k z n w set) (bound p1 s1 m1 set)) (car forget) (cadr forget))))
