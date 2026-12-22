@@ -252,6 +252,20 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			#strong{Y10.5} Instead of Y10.2, a dialect may come with a proven YAIR to YAIR lowering into other dialects and
 			runtime code; no backend then knows it. Planned this way: garbage collection
+		#item
+			#strong{Y10.6} A program that can compile at run time fixes its world. Code made by a #code{compile} that is
+			a function of the language itself must agree with the program it joins, so 1 program image has 1 set of
+			dialects, of features, of representations and calling conventions, and 1 collector, chosen when the image is
+			built
+			#list(style: "-")
+				#item
+					the freedom of a backend or of a lowering to choose (Y10.2, Y10.5, Y13.5) is used once per image,
+					never per module and never at run time
+				#item: the compiler inside the image lowers the dialects it was built with and refuses any other
+				#item
+					it is the same compiler, built for the same choices, so 1 correctness theorem covers compilation
+					ahead of time and at run time
+				#item: another collector or another representation is another image; a value from one is foreign to it
 
 #section{Linking}
 	#list(style: "-")
