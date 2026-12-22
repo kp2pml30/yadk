@@ -1,0 +1,16 @@
+import "let.mm0";
+--| The end of the code of `do F` at registers `R` and memory `K2`, from memory `K` and the bottom's memory `M`: the cells
+--| kept, and every outcome of `F` with no value silent, its memory in `K2` as `abp_mem` has it
+def abp_doEnd (P L N W F G M K R K2: class) (.v .n .e: set): wff = $
+  ((abp_regs R /\ elf_image K2 N = W) /\ abp_cellsEq K K2) /\
+  A. v A. n A. e (yb_op P L F G M v n e -> v = mz -> e = mz /\ abp_mem N K2 n) $;
+--| The code at `Q` of `D` octets of `do F` meets `abp_siteOk` where the ELF goes on within it as `abp_opElf` says and
+--| ends as `abp_doEnd` says
+theorem abp_doSite (P L N W C Q D F: class) (r k m g j t: set) {a h e c r2 k2 d v n: set}
+  (hf: $ xSet F $) (hq: $ xSet (pAdd Q D) $): $
+  E. d (pr j (pr t (pr (pAdd Q D) d)) e. C /\ paLT mz d) ->
+  (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
+  A. a A. h (abp_goRun N Q D (elf_state Q r k) a h -> E. v E. n E. e (yb_op P L F g m v n e /\ v = mz) ->
+    ~ run_ub (elf_step N) a /\
+    abp_opElf N Q D m a h e c (E. r2 E. k2 (c = elf_state (pAdd Q D) r2 k2 /\ abp_doEnd P L N W F g m k r2 k2))) ->
+  abp_siteOk P L N W C (elf_state Q r k) (yb_state m g (yb_do F j)) Q D $;
