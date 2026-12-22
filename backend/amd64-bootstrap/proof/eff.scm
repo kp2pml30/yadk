@@ -75,6 +75,9 @@
 				(Teqtr (Tmuleq1 ,p) (Teqtr (Tmuleq2 ,p) ,(bkM-mul (expt 2 n) (expt 2 n))))))
 		(theorem F pub abp_pow64 () #"pow2 u40 = word_mod64"
 			(fold (λ (p n) (pow-double n p)) 'abp_pow1 '(1 2 4 8 16 32)))
+		(theorem F abp_remC ((X A B S class)) #"A = B -> (paRem X A S <-> paRem X B S)" (proof (by congr)))
+		(theorem F pub abp_remWrap ((X S class)) #"pNat S -> paRem X (pow2 u40) S -> a64_wrap X = S"
+			'(exp @ Lsyl bkM_wrapEq @ iand anl @ Lsyl (bi1i (abp_remC abp_pow64)) anr))
 		(theorem F abp_setEl ((G X U W class) (a set) (hw #"xSet W"))
 			#"pr a W e. yb_set G X U <-> (a = X /\ W = U \/ ~ a = X /\ pr a W e. G)"
 			'(ibii

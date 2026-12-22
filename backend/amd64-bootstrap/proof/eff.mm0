@@ -26,6 +26,8 @@ theorem abp_atI (N W C Q D R K M G J T: class) (hr: $ xSet R $) (hk: $ xSet K $)
     abp_cells K G T -> abp_mem N K M -> abp_at N W C (elf_state Q R K) (yb_state M G J) Q D $;
 --| The bottom's words of 64 bits are the ELF's
 theorem abp_pow64: $ pow2 u40 = word_mod64 $;
+--| The bottom's rest of 64 bits is the ELF's wrap
+theorem abp_remWrap (X S: class): $ pNat S -> paRem X (pow2 u40) S -> a64_wrap X = S $;
 --| A let of `x` to `z` of type `u`, its cell set to `z` and the others kept
 theorem abp_cellsSet (K G T K2: class) (x u z: set): $ pNat x /\ paLT x u1000 -> abp_cells K G T -> abp_cellsBut K K2 x ->
   mem_raw_loadRel K2 (abp_cell x) u8 z -> abp_cells K2 (yb_set G x (pr u z)) (yb_set T x u) $;
