@@ -21,7 +21,7 @@
 		# the value of definition name at args, its dummies named dums, or #false
 		(define (unfold-at c name args dums)
 			(let ((d (ctx-def c name)))
-				(and d (cadr d) (not (eq? (cadr d) ':closed)) (= (length args) (length (car d))) (= (length dums) (length (caddr d)))
+				(and d (cadr d) (not (eq? (cadr d) #true)) (= (length args) (length (car d))) (= (length dums) (length (caddr d)))
 					(subst (cadr d)
 						(fold (λ (sub nx) (put sub (car nx) (cdr nx)))
 							empty

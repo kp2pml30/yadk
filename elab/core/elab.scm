@@ -295,7 +295,7 @@
 				(define (defined st) (values (ctx-add-def ctx name (list args value dummies)) ((store-rank S) st (ctx-head ctx name) (ctx-rank ctx name))))
 				(cond
 					((or (not value) sealed) (values (ctx-add-def ctx name (list args #f dummies)) st))
-					((eq? value ':closed) (defined ((store-close S) st (ctx-head ctx name))))
+					((eq? value #true) (defined ((store-close S) st (ctx-head ctx name))))
 					(else
 						(lets ((vars st (binder-vars S st (append args (map (λ (x) (list 'bound (car x) (cadr x) '())) dummies)) (store-formal S)))
 								(body st (build S st ctx value vars)))

@@ -57,6 +57,8 @@
 		((equal? name "ahead") (list (thm 'ahead '() '() (d 0) 't699)))
 		((equal? name "twice") (list (thm 'bad '() '() '(P (zero)) 'id) (thm 't5 '() '() (d 0) 'id)))
 		((equal? name "sort") (list (thm 'bad '() '() '(zero) 'id)))
+		# the mark of a closed value, which only a job may give
+		((equal? name "mark") (list (list 'local (list 'def 'bad '() '(wff ()) '() #true) #f)))
 		# a def named as a sort is, its body changed
 		((equal? name "nat") (list '(local (def nat () (wff ()) () (im (P (zero)) (P (zero)))) #f) (thm 'uses '() '() '(nat) 'id)))
 		((equal? name "nat-changed") (list '(local (def nat () (wff ()) () (P (zero))) #f) (thm 'uses '() '() '(nat) 'id)))
@@ -67,7 +69,8 @@
 	(λ (env m)
 		(ilist
 			(list 'local '(def al1 () (wff ()) ((x nat)) (al x (P x))) #f)
-			(list 'local (list 'def 'pick wffs '(wff ()) '() 'a) #f)
+			# its value looks like a mark of a closed one, and is none
+			(list 'local '(def pick ((reg :closed wff ()) (reg b wff ())) (wff ()) () :closed) #f)
 			(thm 'id '((reg a wff ())) '() '(im a a) '(ax_mp (ax_mp ax_2 ax_1) (! ax_1 a a)))
 			(append
 				(if (equal? m "unrelated") '((local (def more () (wff ()) () (P (zero))) #f)) '())

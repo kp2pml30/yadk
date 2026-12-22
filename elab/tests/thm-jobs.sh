@@ -28,7 +28,7 @@ run() {
 # the theorems proven in jobs in run JOBS
 proven() { awk '/ theorems proven in jobs, / { n += $4 } END { print n + 0 }' "$s/$1.err"; }
 
-for case in good failed ahead twice sort crash; do
+for case in good failed ahead twice sort mark crash; do
 	status=1
 	[[ $case != good ]] || status=0
 	run 1 "$case" $status

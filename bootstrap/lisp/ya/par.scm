@@ -128,7 +128,8 @@ its result, computed in its job, so that they take less than the caller keeps.
 		(define (par-try f xs) (map-jobs f xs #t))
 
 		# of all that f's result depends on but its argument, for the key of a cached result: the same for code
-		# compiled by this process and the same code loaded
+		# compiled by this process and the same code loaded, unless f reaches an ff of 2 symbols or more, whose
+		# order is that of their addresses
 		(define (par-digest f) (ext (declared "image-digest") f #f #f))
 
 		(define (index-of key keyed)

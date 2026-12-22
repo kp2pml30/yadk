@@ -52,7 +52,7 @@
 		(define open-more 8)
 
 		(define (value? d) (and (eq? (car d) 'def) (null? (caddr d)) (null? (list-ref d 4)) (list-ref d 5) #t))
-		(define (closed d) (list 'def (cadr d) (caddr d) (cadddr d) '() ':closed))
+		(define (closed d) (list 'def (cadr d) (caddr d) (cadddr d) '() #true))
 
 		# What theorems xs, (NUMBER . ITEM) ..., of the batch and names more mention, transitively, that is
 		# declared before each: (values DECLS ITEMS CLOSED?), DECLS of env, ITEMS ((NUMBER . DECL) ...) of the
@@ -246,7 +246,10 @@
 						(sorts (map (λ (s) (list 'sort s (env-sort env s))) (car (env-names env))))
 						(coes (coercions ctx))
 						(more (hidden (ctx-get ctx 'options)))
-						(options (ff-fold (λ (out k v) (cons (list 'option #f k "" v) out)) '() (ctx-get ctx 'options)))
+						# by name, as an ff's order is not the same in each process
+						(options
+							(map (λ (kv) (list 'option #f (car kv) "" (cdr kv)))
+								(sort (λ (a b) (string<? (symbol->string (car a)) (symbol->string (car b)))) (ff->list (ctx-get ctx 'options)))))
 						(jrun (fold (λ (ff k) (put ff k (opt run k))) (list->ff '((objects . #t) (silent . #t))) job-options))
 						(job (λ (items) (prove-items S jrun (append options items))))
 						(cache (and memo (car memo)))
