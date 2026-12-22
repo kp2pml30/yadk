@@ -1,3 +1,8 @@
 import "sfit.mm0";
+import "hsite.mm0";
 import "omove.mm0";
 import "hgeo2.mm0";
+
+--| The code of a site that ends in Exit, from the window of its site
+theorem abs_hbExit (B O: class) {e a z: set}: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> A. e A. a A. z (ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) -> sx_head (sx_arg1 e) = sym_bExit -> abp_kBody (sxd_prog B) (abs_Lof B) (sxd_bytes O) (abs_Cof B) (sxd_term (sx_arg1 e)) (abs_tyOf (sx_arg3 e)) (natv (sx_arg2 e)) (natv (ab_first_len (sx_arg1 e)))) $;
+
