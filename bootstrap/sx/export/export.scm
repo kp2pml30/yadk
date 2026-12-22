@@ -1675,8 +1675,9 @@
 							(lets ((i (class-info K))
 									(sh (and i (pair? E) (find (λ (sh) (eq? (sym "sx_" (mm (car sh))) (car E))) (list-ref i 3)))))
 								(and sh
-									(lets ((pmap (mapn cons (list-ref i 2) (cdr K))))
-										(cons (sym (car i) "_" (mm (car sh)))
+									(lets ((pmap (mapn cons (list-ref i 2) (cdr K))) (lemma (sym (car i) "_" (mm (car sh)))))
+										# a constant's type parameters, which no premise fixes when the goal does not
+										(cons (if (and (null? (cdr E)) (pair? (cdr K))) (cons '! (cons lemma (cdr K))) lemma)
 											(apply append
 												(mapn (λ (a ty kd j)
 														(cons (if (pair? kd) (append (cons (sym "sx_is" (cadr kd)) (cdr K)) (list a)) (type-pred ty a pmap))
