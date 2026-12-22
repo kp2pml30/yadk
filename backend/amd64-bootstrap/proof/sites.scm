@@ -12,6 +12,8 @@
 				(match ts ('Nil 'Nil) (('Cons t r) `(Cons (tbind ,i ,t) ,(ab-tparams r (nat-inc i))))))
 			(define-fn (ab-tlook (e (List TBind)) (y Nat)) BTy
 				(match e ('Nil '(bBv 0)) (('Cons ('tbind x t) r) (if (nat-eq x y) t (ab-tlook r y)))))
+			(define-fn (ab-has (e (List TBind)) (y Nat)) Bool
+				(match e ('Nil 'False) (('Cons ('tbind x _) r) (if (nat-eq x y) 'True (ab-has r y)))))
 			(define-fn (ab-bparams (bs (List BBlock)) (l Nat)) (List BTy)
 				(match (list-nth-or bs l '(bBlock Nil (bExit 0))) (('bBlock y _) y)))
 			# the type of a let's value; a shift right keeps that of its operand
