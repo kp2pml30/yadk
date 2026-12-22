@@ -253,14 +253,14 @@
 				((sx_B1) `(Lsyl sx_isNat_B1 ,(lit-nat (cadr x))))
 				(else `(sylc sx_isNat_B0 ,(lit-nat (cadr x)) ,(nz (cadr x))))))
 		(define (exb g t n e) (s "(sx_isList sxt_Bind " g " /\\ (ab_fits " t " " n " " g " = sx_True /\\ abs_wt " g " " e "))"))
-		(def F local abs_ex ((T N E class) (dummy g set)) wff (s "E. g " (exb "g" "T" "N" "E")))
-		(theorem F local abw_exE ((T N E class) (bound g set)) (s "abs_ex T N E -> E. g " (exb "g" "T" "N" "E")) 'Lid)
-		(theorem F local abw_exD ((T N E class) (bound g set)) (s "E. g " (exb "g" "T" "N" "E") " -> abs_ex T N E") 'Lid)
+		(def F local abw_ex ((T N E class) (dummy g set)) wff (s "E. g " (exb "g" "T" "N" "E")))
+		(theorem F local abw_exE ((T N E class) (bound g set)) (s "abw_ex T N E -> E. g " (exb "g" "T" "N" "E")) 'Lid)
+		(theorem F local abw_exD ((T N E class) (bound g set)) (s "E. g " (exb "g" "T" "N" "E") " -> abw_ex T N E") 'Lid)
 		(theorem F local abw_exCg ((T N E G class) (g1 set)) (s "g1 = G -> (" (exb "g1" "T" "N" "E") " <-> " (exb "G" "T" "N" "E") ")") '(:steps (by congr)))
-		(theorem F local abw_exCgT ((T U N E V class)) #"T = U /\ E = V -> (abs_ex T N E <-> abs_ex U N V)" '(:steps (by congr)))
+		(theorem F local abw_exCgT ((T U N E V class)) #"T = U /\ E = V -> (abw_ex T N E <-> abw_ex U N V)" '(:steps (by congr)))
 		(theorem F local abw_aeq1 ((X Y class)) #"X = Y -> sx_arg1 X = sx_arg1 Y" '(:steps (by congr)))
 		(theorem F local abw_aeq3 ((X Y class)) #"X = Y -> sx_arg3 X = sx_arg3 Y" '(:steps (by congr)))
-		(theorem F local abw_exI ((T N E G class) (bound g set)) #"sx_isList sxt_Bind G -> ab_fits T N G = sx_True -> abs_wt G E -> abs_ex T N E"
+		(theorem F local abw_exI ((T N E G class) (bound g set)) #"sx_isList sxt_Bind G -> ab_fits T N G = sx_True -> abs_wt G E -> abw_ex T N E"
 			(lets ((tG (h 1 3)) (eq (h 2 3)) (wt (h 3 3)))
 				(exps 3 `(Lsyl abw_exD ,(mp* '(!! abs_spExI g abw_exCg) (set-of tG) `(iand ,tG (iand ,eq ,wt)))))))
 		# --A term that fits has the parts that fit
@@ -271,7 +271,7 @@
 		(define eqf1p '(Lsyl anl (Lsyl anr anr)))
 		(define wtp '(Lsyl anr (Lsyl anr anr)))
 		(theorem F local abw_hLet ((BS X P K N E class))
-			#"sx_isList sxt_BBlock BS -> sx_isNat X -> sx_isBOp P -> sx_isBTerm K -> sx_isNat N -> sx_isList sxt_TBind E -> abs_ex (sx_bLet X P K) N E -> abs_ex K N (sx_Cons (sx_tbind X (ab_lty BS P E)) E)"
+			#"sx_isList sxt_BBlock BS -> sx_isNat X -> sx_isBOp P -> sx_isBTerm K -> sx_isNat N -> sx_isList sxt_TBind E -> abw_ex (sx_bLet X P K) N E -> abw_ex K N (sx_Cons (sx_tbind X (ab_lty BS P E)) E)"
 			(lets ((sB (up (h 1 6))) (nX (up (h 2 6))) (oP (up (h 3 6))) (tK (up (h 4 6))) (nN (up (h 5 6))) (tE (up (h 6 6)))
 					(tT `(sxn_syl3 sx_isBTerm_bLet ,nX ,oP ,tK))
 					(tg tg1p) (eqf eqf1p)
@@ -281,7 +281,7 @@
 					(wt1 (mp* '(!! abf_wtLet y2 a2 b2) sB nX oP tg tE wtp)))
 				(elim-ex (mp* '(!! abw_exI g2) tg1 fK wt1) 6)))
 		(theorem F local abw_hDo ((P K N E class))
-			#"sx_isBOp P -> sx_isBTerm K -> sx_isNat N -> abs_ex (sx_bDo P K) N E -> abs_ex K N E"
+			#"sx_isBOp P -> sx_isBTerm K -> sx_isNat N -> abw_ex (sx_bDo P K) N E -> abw_ex K N E"
 			(lets ((oP (up (h 1 3))) (tK (up (h 2 3))) (nN (up (h 3 3)))
 					(tT `(sylc sx_isBTerm_bDo ,oP ,tK))
 					(tg tg1p) (eqf eqf1p)
@@ -297,10 +297,10 @@
 					(pr2 `(Lsyl abs_ifT (Lsyl anr ,pr1))))
 				(elim-ex (mp* '(!! abw_exI g2) tg `(Lsyl ,k ,pr2) wtp) 4)))
 		(theorem F local abw_hBrU ((C U V N E class))
-			#"sx_isNat C -> sx_isBTerm U -> sx_isBTerm V -> sx_isNat N -> abs_ex (sx_bBranch C U V) N E -> abs_ex U N E"
+			#"sx_isNat C -> sx_isBTerm U -> sx_isBTerm V -> sx_isNat N -> abw_ex (sx_bBranch C U V) N E -> abw_ex U N E"
 			(br-pair 'anl))
 		(theorem F local abw_hBrV ((C U V N E class))
-			#"sx_isNat C -> sx_isBTerm U -> sx_isBTerm V -> sx_isNat N -> abs_ex (sx_bBranch C U V) N E -> abs_ex V N E"
+			#"sx_isNat C -> sx_isBTerm U -> sx_isBTerm V -> sx_isNat N -> abw_ex (sx_bBranch C U V) N E -> abw_ex V N E"
 			(br-pair 'anr))
 		# --A site of the sites of a term, at the place that the sites give
 		(define (mmb bs t q e sv a z)
@@ -315,12 +315,12 @@
 		(theorem F local abw_memCg4 ((BS T Q E S A class) (bound z set) (a set)) (s "a = A -> (E. z " (mmb "BS" "T" "Q" "E" "S" "a" "z") " <-> E. z " (mmb "BS" "T" "Q" "E" "S" "A" "z") ")")
 			'(!! exeqd z abw_memCg3))
 		(theorem F local abw_memCg5 ((BS T Q E S A Z class) (z set)) (s "z = Z -> (" (mmb "BS" "T" "Q" "E" "S" "A" "z") " <-> " (mmb "BS" "T" "Q" "E" "S" "A" "Z") ")") '(:steps (by congr)))
-		(define (phi e k) (s "(sx_isList sxt_TBind " e " -> abw_mem BS " k " " e " S -> abs_ex " k " N " e " -> abs_ex (sx_arg1 S) N (sx_arg3 S))"))
+		(define (phi e k) (s "(sx_isList sxt_TBind " e " -> abw_mem BS " k " " e " S -> abw_ex " k " N " e " -> abw_ex (sx_arg1 S) N (sx_arg3 S))"))
 		(theorem F local abw_cSeq ((BS T K Q Q1 E E1 S N AA Z class))
 			(s "S e. sxt_Site -> sx_isList sxt_TBind E1 -> sx_isNat Q1 -> "
-				"ab_sites BS T Q E = sx_Cons (sx_site T Q E) (ab_sites BS K Q1 E1) -> (abs_ex T N E -> abs_ex K N E1) -> "
-				"(sx_isList sxt_TBind E1 -> abw_mem BS K E1 S -> abs_ex K N E1 -> abs_ex (sx_arg1 S) N (sx_arg3 S)) -> sx_isList sxt_Site AA -> sx_isList sxt_Site Z -> "
-				"ab_sites BS T Q E = list_append AA (sx_Cons S Z) -> abs_ex T N E -> abs_ex (sx_arg1 S) N (sx_arg3 S)")
+				"ab_sites BS T Q E = sx_Cons (sx_site T Q E) (ab_sites BS K Q1 E1) -> (abw_ex T N E -> abw_ex K N E1) -> "
+				"(sx_isList sxt_TBind E1 -> abw_mem BS K E1 S -> abw_ex K N E1 -> abw_ex (sx_arg1 S) N (sx_arg3 S)) -> sx_isList sxt_Site AA -> sx_isList sxt_Site Z -> "
+				"ab_sites BS T Q E = list_append AA (sx_Cons S Z) -> abw_ex T N E -> abw_ex (sx_arg1 S) N (sx_arg3 S)")
 			(lets ((n 10) (sS (h 1 n)) (tE1 (h 2 n)) (nQ1 (h 3 n)) (eS (h 4 n)) (hT (h 5 n)) (ih (h 6 n)) (tAA (h 7 n)) (tZ (h 8 n)) (eq (h 9 n)) (hex (h 10 n))
 					(c2 (mp* 'abs_cons2 tAA sS tZ (tr (sym eS) eq)))
 					(ca `(mpbird (Lsyl abw_exCgT (iand ,(tr `(Lsyl abw_aeq1 anr) '(La1i sx_arg1Node)) ,(tr `(Lsyl abw_aeq3 anr) '(La1i sx_arg3Node)))) ,(up hex)))
@@ -335,10 +335,10 @@
 		(theorem F local abw_cBr ((BS T U V Q Q1 Q2 E S N AA Z class))
 			(s "sx_isList sxt_BBlock BS -> S e. sxt_Site -> sx_isBTerm U -> sx_isBTerm V -> sx_isList sxt_TBind E -> sx_isNat Q1 -> sx_isNat Q2 -> "
 				"ab_sites BS T Q E = sx_Cons (sx_site T Q E) (list_append (ab_sites BS U Q1 E) (ab_sites BS V Q2 E)) -> "
-				"(abs_ex T N E -> abs_ex U N E) -> (abs_ex T N E -> abs_ex V N E) -> "
-				"(sx_isList sxt_TBind E -> abw_mem BS U E S -> abs_ex U N E -> abs_ex (sx_arg1 S) N (sx_arg3 S)) -> "
-				"(sx_isList sxt_TBind E -> abw_mem BS V E S -> abs_ex V N E -> abs_ex (sx_arg1 S) N (sx_arg3 S)) -> "
-				"sx_isList sxt_Site AA -> sx_isList sxt_Site Z -> ab_sites BS T Q E = list_append AA (sx_Cons S Z) -> abs_ex T N E -> abs_ex (sx_arg1 S) N (sx_arg3 S)")
+				"(abw_ex T N E -> abw_ex U N E) -> (abw_ex T N E -> abw_ex V N E) -> "
+				"(sx_isList sxt_TBind E -> abw_mem BS U E S -> abw_ex U N E -> abw_ex (sx_arg1 S) N (sx_arg3 S)) -> "
+				"(sx_isList sxt_TBind E -> abw_mem BS V E S -> abw_ex V N E -> abw_ex (sx_arg1 S) N (sx_arg3 S)) -> "
+				"sx_isList sxt_Site AA -> sx_isList sxt_Site Z -> ab_sites BS T Q E = list_append AA (sx_Cons S Z) -> abw_ex T N E -> abw_ex (sx_arg1 S) N (sx_arg3 S)")
 			(lets ((n 16) (sB (h 1 n)) (sS (h 2 n)) (tU (h 3 n)) (tV (h 4 n)) (tE (h 5 n)) (nQ1 (h 6 n)) (nQ2 (h 7 n)) (eS (h 8 n))
 					(hU (h 9 n)) (hV (h 10 n)) (ihU (h 11 n)) (ihV (h 12 n)) (tAA (h 13 n)) (tZ (h 14 n)) (eq (h 15 n)) (hex (h 16 n))
 					(c2 (mp* 'abs_cons2 tAA sS tZ (tr (sym eS) eq)))
@@ -364,7 +364,7 @@
 				(exps n `(Lmpd ,c2 (eord (exp ,ca) (exp ,cb))))))
 		(theorem F local abw_cEnd ((BS T Q E S N AA Z class))
 			(s "S e. sxt_Site -> ab_sites BS T Q E = sx_Cons (sx_site T Q E) sx_Nil -> sx_isList sxt_Site AA -> sx_isList sxt_Site Z -> "
-				"ab_sites BS T Q E = list_append AA (sx_Cons S Z) -> abs_ex T N E -> abs_ex (sx_arg1 S) N (sx_arg3 S)")
+				"ab_sites BS T Q E = list_append AA (sx_Cons S Z) -> abw_ex T N E -> abw_ex (sx_arg1 S) N (sx_arg3 S)")
 			(lets ((n 6) (sS (h 1 n)) (eS (h 2 n)) (tAA (h 3 n)) (tZ (h 4 n)) (eq (h 5 n)) (hex (h 6 n))
 					(c2 (mp* 'abs_cons2 tAA sS tZ (tr (sym eS) eq)))
 					(ca `(mpbird (Lsyl abw_exCgT (iand ,(tr `(Lsyl abw_aeq1 anr) '(La1i sx_arg1Node)) ,(tr `(Lsyl abw_aeq3 anr) '(La1i sx_arg3Node)))) ,(up hex)))
@@ -383,7 +383,7 @@
 			(exps n `(exp (Lmpd (Lsyl (!! abw_memE q1 a1 z1) anr) (Lsyl (!! abs_spExl q1 (!! abs_spExl a1 (!! abs_spExl z1 (exp ,body)))) anl)))))
 		(theorem F local abw_pLet ((BS X P K S N class) (E set) (bound a set))
 			(s "sx_isList sxt_BBlock BS -> S e. sxt_Site -> sx_isNat N -> sx_isNat X -> sx_isBOp P -> sx_isBTerm K -> A. a " (phi "a" "K")
-				" -> sx_isList sxt_TBind E -> abw_mem BS (sx_bLet X P K) E S -> abs_ex (sx_bLet X P K) N E -> abs_ex (sx_arg1 S) N (sx_arg3 S)")
+				" -> sx_isList sxt_TBind E -> abw_mem BS (sx_bLet X P K) E S -> abw_ex (sx_bLet X P K) N E -> abw_ex (sx_arg1 S) N (sx_arg3 S)")
 			(lets ((n 8) (sB (up (h 1 n))) (sS (up (h 2 n))) (nN (up (h 3 n))) (nX (up (h 4 n))) (oP (up (h 5 n))) (tK (up (h 6 n))) (ihK (up (h 7 n))) (tE (up (h 8 n)))
 					(mp- (mem-parts)) (nQ (car mp-)) (tAA (cadr mp-)) (tZ (caddr mp-)) (eq (cadddr mp-))
 					(tT `(sxn_syl3 sx_isBTerm_bLet ,nX ,oP ,tK))
@@ -399,7 +399,7 @@
 				(elim-mem (mp* 'abw_cSeq sS tE1 nQ1 eS hT ih tAA tZ eq) n)))
 		(theorem F local abw_pDo ((BS P K S N class) (E set) (bound a set))
 			(s "sx_isList sxt_BBlock BS -> S e. sxt_Site -> sx_isNat N -> sx_isBOp P -> sx_isBTerm K -> A. a " (phi "a" "K")
-				" -> sx_isList sxt_TBind E -> abw_mem BS (sx_bDo P K) E S -> abs_ex (sx_bDo P K) N E -> abs_ex (sx_arg1 S) N (sx_arg3 S)")
+				" -> sx_isList sxt_TBind E -> abw_mem BS (sx_bDo P K) E S -> abw_ex (sx_bDo P K) N E -> abw_ex (sx_arg1 S) N (sx_arg3 S)")
 			(lets ((n 7) (sB (up (h 1 n))) (sS (up (h 2 n))) (nN (up (h 3 n))) (oP (up (h 4 n))) (tK (up (h 5 n))) (ihK (up (h 6 n))) (tE (up (h 7 n)))
 					(mp- (mem-parts)) (nQ (car mp-)) (tAA (cadr mp-)) (tZ (caddr mp-)) (eq (cadddr mp-))
 					(tT `(sylc sx_isBTerm_bDo ,oP ,tK))
@@ -413,7 +413,7 @@
 				(elim-mem (mp* 'abw_cSeq sS tE nQ1 eS hT ih tAA tZ eq) n)))
 		(theorem F local abw_pEnd ((BS T S N class) (E set))
 			(s "sx_isList sxt_BBlock BS -> S e. sxt_Site -> sx_isBTerm T -> ~ sx_head T = sym_bLet -> ~ sx_head T = sym_bDo -> ~ sx_head T = sym_bBranch -> sx_isList sxt_TBind E -> "
-				"abw_mem BS T E S -> abs_ex T N E -> abs_ex (sx_arg1 S) N (sx_arg3 S)")
+				"abw_mem BS T E S -> abw_ex T N E -> abw_ex (sx_arg1 S) N (sx_arg3 S)")
 			(lets ((n 7) (sB (up (h 1 n))) (sS (up (h 2 n))) (tT (up (h 3 n))) (nL (up (h 4 n))) (nD (up (h 5 n))) (nB (up (h 6 n))) (tE (up (h 7 n)))
 					(mp- (mem-parts)) (nQ (car mp-)) (tAA (cadr mp-)) (tZ (caddr mp-)) (eq (cadddr mp-))
 					(eS (mp* 'abs_stEnd `(Lsyl sx_isBTermSized ,tT) (set-of sB) (set-of tT) (set-of nQ) (set-of tE) nL nD nB)))
@@ -421,7 +421,7 @@
 		(define lit14 (lit 14))
 		(theorem F local abw_pBr ((BS C U V S N class) (E set) (bound a set))
 			(s "sx_isList sxt_BBlock BS -> S e. sxt_Site -> sx_isNat N -> sx_isNat C -> sx_isBTerm U -> sx_isBTerm V -> A. a " (phi "a" "U") " -> A. a " (phi "a" "V")
-				" -> sx_isList sxt_TBind E -> abw_mem BS (sx_bBranch C U V) E S -> abs_ex (sx_bBranch C U V) N E -> abs_ex (sx_arg1 S) N (sx_arg3 S)")
+				" -> sx_isList sxt_TBind E -> abw_mem BS (sx_bBranch C U V) E S -> abw_ex (sx_bBranch C U V) N E -> abw_ex (sx_arg1 S) N (sx_arg3 S)")
 			(lets ((n 9) (sB (up (h 1 n))) (sS (up (h 2 n))) (nN (up (h 3 n))) (nC (up (h 4 n))) (tU (up (h 5 n))) (tV (up (h 6 n))) (ihU0 (up (h 7 n))) (ihV0 (up (h 8 n))) (tE (up (h 9 n)))
 					(mp- (mem-parts)) (nQ (car mp-)) (tAA (cadr mp-)) (tZ (caddr mp-)) (eq (cadddr mp-))
 					(sz '(La1i sxt_NatSized))
@@ -494,8 +494,8 @@
 		(theorem F local abw_cAll ((BS0 Q S T E RS N J Q1 AS A Z class))
 			(s "sx_isList sxt_BBlock BS0 -> sx_isNat N -> sx_isNat Q -> S e. sxt_Site -> sx_isBTerm T -> sx_isList sxt_TBind E -> "
 				"AS = list_append (ab_sites BS0 T Q E) RS -> sx_isList sxt_Site RS -> sx_isNat Q1 -> "
-				"(sx_isNat Q1 -> ab_fits_all J N = sx_True -> abs_alm RS S -> abs_ex (sx_arg1 S) N (sx_arg3 S)) -> sx_isList sxt_Site A -> sx_isList sxt_Site Z -> "
-				"AS = list_append A (sx_Cons S Z) -> abs_ex T N E -> ab_fits_all J N = sx_True -> abs_ex (sx_arg1 S) N (sx_arg3 S)")
+				"(sx_isNat Q1 -> ab_fits_all J N = sx_True -> abs_alm RS S -> abw_ex (sx_arg1 S) N (sx_arg3 S)) -> sx_isList sxt_Site A -> sx_isList sxt_Site Z -> "
+				"AS = list_append A (sx_Cons S Z) -> abw_ex T N E -> ab_fits_all J N = sx_True -> abw_ex (sx_arg1 S) N (sx_arg3 S)")
 			(lets ((n 15) (sB (h 1 n)) (nN (h 2 n)) (nQ (h 3 n)) (sS (h 4 n)) (tT (h 5 n)) (tE (h 6 n)) (eS (h 7 n)) (tRS (h 8 n)) (nQ1 (h 9 n))
 					(ih (h 10 n)) (tAA (h 11 n)) (tZ (h 12 n)) (eq (h 13 n)) (hA (h 14 n)) (hJ (h 15 n))
 					(sk '(La1i sxt_SiteSized))
@@ -516,7 +516,7 @@
 						`(Lmpd (Lsyl abs_almI ,q2) (Lmpd ,(up hJ) (Lmpd ,(up nQ1) ,(up ih)))))))
 				(exps n `(Lmpd ,dj (eord (!! abs_spExl c (exp ,bU)) (!! abs_spExl c (exp ,bV)))))))
 		# --One step of the induction on the blocks
-		(define (rho q x) (s "(sx_isNat " q " -> ab_fits_all " x " N = sx_True -> abs_alm (ab_all_sites BS0 " x " " q ") S -> abs_ex (sx_arg1 S) N (sx_arg3 S))"))
+		(define (rho q x) (s "(sx_isNat " q " -> ab_fits_all " x " N = sx_True -> abs_alm (ab_all_sites BS0 " x " " q ") S -> abw_ex (sx_arg1 S) N (sx_arg3 S))"))
 		(theorem F local abw_alCg ((BS0 K S N A B class)) (s "A = B -> (" (rho "A" "K") " <-> " (rho "B" "K") ")") '(:steps (by congr)))
 		(theorem F local abw_alInst ((BS0 K S N B class) (bound a set))
 			(s "ws_isSet B -> A. a " (rho "a" "K") " -> " (rho "B" "K"))
@@ -525,7 +525,7 @@
 		(define (elim-alm body n)
 			(exps n `(exp (Lmpd (Lsyl (!! abs_almE a1 z1) anr) (Lsyl (!! abs_spExl a1 (!! abs_spExl z1 (exp ,body))) anl)))))
 		(theorem F local abw_pNil ((BS0 S N class) (Q set))
-			(s "sx_isList sxt_BBlock BS0 -> S e. sxt_Site -> sx_isNat N -> sx_isNat Q -> ab_fits_all sx_Nil N = sx_True -> abs_alm (ab_all_sites BS0 sx_Nil Q) S -> abs_ex (sx_arg1 S) N (sx_arg3 S)")
+			(s "sx_isList sxt_BBlock BS0 -> S e. sxt_Site -> sx_isNat N -> sx_isNat Q -> ab_fits_all sx_Nil N = sx_True -> abs_alm (ab_all_sites BS0 sx_Nil Q) S -> abw_ex (sx_arg1 S) N (sx_arg3 S)")
 			(lets ((n 5) (sB (up (h 1 n))) (nQ (up (h 4 n)))
 					(tAA '(Lsyl anl (Lsyl anl anr))) (tZ '(Lsyl anr (Lsyl anl anr))) (eq '(Lsyl anr anr))
 					(sS (up (h 2 n)))
@@ -534,7 +534,7 @@
 				(elim-alm `(sylc absurd ,np ,(tr (sym eq) eN)) n)))
 		(theorem F local abw_pCons ((BS0 I J S N class) (Q set) (bound a set))
 			(s "sx_isList sxt_BBlock BS0 -> S e. sxt_Site -> sx_isNat N -> I e. sxt_BBlock -> sx_isList sxt_BBlock J -> A. a " (rho "a" "J")
-				" -> sx_isNat Q -> ab_fits_all (sx_Cons I J) N = sx_True -> abs_alm (ab_all_sites BS0 (sx_Cons I J) Q) S -> abs_ex (sx_arg1 S) N (sx_arg3 S)")
+				" -> sx_isNat Q -> ab_fits_all (sx_Cons I J) N = sx_True -> abs_alm (ab_all_sites BS0 (sx_Cons I J) Q) S -> abw_ex (sx_arg1 S) N (sx_arg3 S)")
 			(lets ((n 8) (sB (up (h 1 n))) (sS (up (h 2 n))) (nN (up (h 3 n))) (tI (up (h 4 n))) (tJ (up (h 5 n))) (ihJ (up (h 6 n))) (nQ (up (h 7 n))) (hall (up (h 8 n)))
 					(sz '(La1i sxt_NatSized))
 					(tAA '(Lsyl anl (Lsyl anl anr))) (tZ '(Lsyl anr (Lsyl anl anr))) (eq '(Lsyl anr anr))
