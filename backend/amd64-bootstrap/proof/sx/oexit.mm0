@@ -90,3 +90,54 @@ theorem abs_lshrZK (W J X K Y L R: class): $ sx_isNat X -> paLT (natv X) u1000 -
   nat_lt K (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_False ->
   sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bLshr K Y)) L R) ->
   abp_kPush8 W (x_addr J) mz /\ abp_kPop W (pAdd (x_addr J) u2) (natv X) $;
+--| The code of load of 1 octet, from size 0 or odd: MOV rax from Y, MOVZX rax from [rax], MOV rax to X
+theorem abs_load0K (W J X Y L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> paLT (natv Y) u1000 ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bLoad Y sx_Z)) L R) ->
+  (abp_kGet W (x_addr J) (natv Y) /\ abp_cMovzxInd W (pAdd (x_addr J) (Tb1 (Tb1 u1)))) /\ abp_kPut W (pAdd (x_addr J) (Tb0 (Tb1 u2))) (natv X) $;
+theorem abs_load1K (W J X Y K L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> paLT (natv Y) u1000 -> sx_isNat K ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bLoad Y (sx_B1 K))) L R) ->
+  (abp_kGet W (x_addr J) (natv Y) /\ abp_cMovzxInd W (pAdd (x_addr J) (Tb1 (Tb1 u1)))) /\ abp_kPut W (pAdd (x_addr J) (Tb0 (Tb1 u2))) (natv X) $;
+--| The code of load of 8 octets, from an even size: MOV rax from Y, PUSH [rax], POP to X
+theorem abs_load8K (W J X Y K L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> paLT (natv Y) u1000 -> sx_isNat (sx_B0 K) ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bLoad Y (sx_B0 K))) L R) ->
+  (abp_kGet W (x_addr J) (natv Y) /\ abp_kPushInd W (pAdd (x_addr J) (Tb1 (Tb1 u1)))) /\ abp_kPop W (pAdd (x_addr J) (Tb0 (Tb1 u2))) (natv X) $;
+--| The code of store of 1 octet, to size 0 or odd: MOV rax from Y, MOV cl from V, MOV [rax] from cl
+theorem abs_store0K (W J X Y V L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> paLT (natv Y) u1000 -> sx_isNat V -> paLT (natv V) u1000 ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bStore Y sx_Z V)) L R) ->
+  (abp_kGet W (x_addr J) (natv Y) /\ abp_kMovCl W (pAdd (x_addr J) (Tb1 (Tb1 u1))) (natv V)) /\ abp_cStoreCl W (pAdd (x_addr J) (Tb1 (Tb0 (Tb1 u1)))) $;
+theorem abs_store1K (W J X Y K V L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> paLT (natv Y) u1000 -> sx_isNat V -> paLT (natv V) u1000 ->
+  sx_isNat K -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bStore Y (sx_B1 K) V)) L R) ->
+  (abp_kGet W (x_addr J) (natv Y) /\ abp_kMovCl W (pAdd (x_addr J) (Tb1 (Tb1 u1))) (natv V)) /\ abp_cStoreCl W (pAdd (x_addr J) (Tb1 (Tb0 (Tb1 u1)))) $;
+--| The code of store of 8 octets, to an even size: MOV rax from Y, PUSH V, POP [rax]
+theorem abs_store8K (W J X Y K V L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> paLT (natv Y) u1000 -> sx_isNat V -> paLT (natv V) u1000 ->
+  sx_isNat (sx_B0 K) -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bStore Y (sx_B0 K) V)) L R) ->
+  (abp_kGet W (x_addr J) (natv Y) /\ abp_kPush W (pAdd (x_addr J) (Tb1 (Tb1 u1))) (natv V)) /\ abp_kPopInd W (pAdd (x_addr J) (Tb1 (Tb0 (Tb1 u1)))) $;
+--| The code of forget: PUSH 0, POP rax
+theorem abs_forgetK (W J X Y N L R: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat N ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bForget Y N)) L R) ->
+  abp_kPush8 W (x_addr J) mz /\ abp_cPopRax W (pAdd (x_addr J) u2) $;
+--| The code of read and of write of the cells `D`, `P`, `N` to `X`: the arguments to rdi, rsi and rdx, the number to rax, SYSCALL, MOV rax to X
+theorem abs_readK (W J X D P N L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat D -> paLT (natv D) u1000 -> sx_isNat P -> paLT (natv P) u1000 ->
+  sx_isNat N -> paLT (natv N) u1000 -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bRead D P N)) L R) ->
+  ((abp_kPush W (x_addr J) (natv D) /\ abp_cPopRdi W (pAdd (x_addr J) (Tb0 (Tb1 u1)))) /\
+   (abp_kPush W (pAdd (x_addr J) (Tb1 (Tb1 u1))) (natv P) /\ abp_cPopRsi W (pAdd (x_addr J) (Tb1 (Tb0 (Tb1 u1)))))) /\
+  ((abp_kPush W (pAdd (x_addr J) (Tb0 (Tb1 (Tb1 u1)))) (natv N) /\ abp_cPopRdx W (pAdd (x_addr J) (Tb0 (Tb0 (Tb1 u2))))) /\
+   ((abp_kPush8 W (pAdd (x_addr J) (Tb1 (Tb0 (Tb1 u2)))) mz /\ abp_cPopRax W (pAdd (x_addr J) (Tb1 (Tb1 (Tb1 u2))))) /\
+    (abp_cSys W (pAdd (x_addr J) (Tb0 (Tb0 (Tb0 (Tb1 u1))))) /\ abp_kPut W (pAdd (x_addr J) (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (natv X)))) $;
+theorem abs_writeK (W J X D P N L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat D -> paLT (natv D) u1000 -> sx_isNat P -> paLT (natv P) u1000 ->
+  sx_isNat N -> paLT (natv N) u1000 -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bWrite D P N)) L R) ->
+  ((abp_kPush W (x_addr J) (natv D) /\ abp_cPopRdi W (pAdd (x_addr J) (Tb0 (Tb1 u1)))) /\
+   (abp_kPush W (pAdd (x_addr J) (Tb1 (Tb1 u1))) (natv P) /\ abp_cPopRsi W (pAdd (x_addr J) (Tb1 (Tb0 (Tb1 u1)))))) /\
+  ((abp_kPush W (pAdd (x_addr J) (Tb0 (Tb1 (Tb1 u1)))) (natv N) /\ abp_cPopRdx W (pAdd (x_addr J) (Tb0 (Tb0 (Tb1 u2))))) /\
+   ((abp_kPush8 W (pAdd (x_addr J) (Tb1 (Tb0 (Tb1 u2)))) u1 /\ abp_cPopRax W (pAdd (x_addr J) (Tb1 (Tb1 (Tb1 u2))))) /\
+    (abp_cSys W (pAdd (x_addr J) (Tb0 (Tb0 (Tb0 (Tb1 u1))))) /\ abp_kPut W (pAdd (x_addr J) (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (natv X)))) $;
+--| The code of mmap of `N` to `X`: PUSH N, POP rsi, XOR edi, rdx = 3, r10 = MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, r8 = -1, XOR r9d, rax = 9, SYSCALL, MOV rax to X
+theorem abs_mmapK (W J X N L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat N -> paLT (natv N) u1000 ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bMmap N)) L R) ->
+  ((abp_kPush W (x_addr J) (natv N) /\ abp_cPopRsi W (pAdd (x_addr J) (Tb0 (Tb1 u1)))) /\
+   (abp_kXorEdi W (pAdd (x_addr J) (Tb1 (Tb1 u1))) /\ (abp_kPush8 W (pAdd (x_addr J) (Tb1 u4)) (Tb1 u1) /\ abp_cPopRdx W (pAdd (x_addr J) (Tb1 (Tb1 u2)))))) /\
+  ((abp_kMovR10 W (pAdd (x_addr J) (Tb0 (Tb0 (Tb1 u1)))) (pAdd u4000 (pAdd u20 u2)) /\
+    (abp_kPush8 W (pAdd (x_addr J) (Tb0 (Tb1 u4))) cpu_xFF /\ abp_cPopR8 W (pAdd (x_addr J) (Tb0 (Tb0 (Tb1 u2)))))) /\
+   ((abp_kXorR9d W (pAdd (x_addr J) (Tb0 (Tb1 (Tb1 u2)))) /\
+     (abp_kPush8 W (pAdd (x_addr J) (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (Tb1 u4) /\ abp_cPopRax W (pAdd (x_addr J) (Tb1 (Tb1 (Tb0 (Tb1 u1))))))) /\
+    (abp_cSys W (pAdd (x_addr J) (Tb0 (Tb0 (Tb1 (Tb1 u1))))) /\ abp_kPut W (pAdd (x_addr J) (Tb0 (Tb1 (Tb1 (Tb1 u1))))) (natv X)))) $;

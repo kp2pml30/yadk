@@ -60,7 +60,7 @@
 					(lets ((a (nrm env (cadr t))) (b (nrm env (caddr t))) (add? (eq? (car t) 'pAdd)))
 						(cons (if add? (+ (car a) (car b)) (* (car a) (car b)))
 							(ceq (cong2 (if add? 'pAddEq 'pMulEq) (cdr a) (cdr b)) ((if add? add mul) (car a) (car b))))))
-				(else (if (null? (cdr t)) (nrm env (unfold env t)) (error "nrm: not a numeral:" t)))))
+				(else (if (or (null? (cdr t)) (eq? (car t) (quote x_digit))) (nrm env (unfold env t)) (error "nrm: not a numeral:" t)))))
 		(define (match pat t vs σ)
 			(cond
 				((not σ) #f)
@@ -336,10 +336,17 @@
 										(tr `(Daddass ,pJ ,(pnat (caddr (cadr bs))) ,(pnat k)) (let ((p (cdr (nrm env `(pAdd ,(caddr (cadr bs)) ,k))))) (if p `(sylc pAddEq ,refl (La1i ,p)) refl))))))
 							(if (not (equal? (car f) (or u (car f)))) (error "abs-ox-thm: not the octet:" k (car f) u))
 							(cons (car f) `(mpbird (sylc abs_wObCg ,eqk ,(or e refl)) ,(cdr f))))))
+					# a quad of literal octets: both sides are numerals of 1 value
+					(quad-lit (λ (vs x)
+						(lets ((v (nrm env `(x_digit ,(list-ref vs 0) (x_digit ,(list-ref vs 1) (x_digit ,(list-ref vs 2) ,(list-ref vs 3))))))
+								(w (nrm env x)))
+							(if (not (= (car v) (car w))) (error "abs-ox-thm: a quad's value:" vs x))
+							`(La1i ,(or (ceq (cdr v) (and (cdr w) `(ax_mp ,(cdr w) Teqcom))) 'mEqId)))))
 					# G -> V = X of the 4 octets VS of a quad
 					(quad-val (λ (vs x)
-						(lets ((s (cadr (cadr (car vs)))))
+						(lets ((s (and (eq? (car (car vs)) (quote natv)) (cadr (cadr (car vs))))))
 							(cond
+								((not s) (quad-lit vs x))
 								((and (pair? s) (eq? (car s) 'nat_8) (equal? x `(pMul (u8) (natv ,(cadr s)))))
 									(lets ((y (cadr s)) (ny (hyp `(sx_isNat ,y))))
 										(tr (mp* 'abs_oxQ `(Lsyl nat_8Ty ,ny) (mp* 'abs_ox8B ny (hyp `(paLT (natv ,y) (u1000))))) `(Lsyl abs_ox8V ,ny))))
@@ -399,6 +406,25 @@
 			(op-row name (quote (X Y Z)) (quote ()) (quote ()) (quote (X Y Z)) f sel ob
 				`(wa (wa (abp_kGet W ,Q (natv Y)) (abp_kCmp W ,(at o7) (natv Z)))
 					(wa (wa (,kset W ,(at o14)) (abp_cMovzx W ,(at '(Tb1 (u8))))) (abp_kPut W ,(at '(Tb0 (Tb0 (Tb1 (u2))))) (natv X))))))
+		# a row of a form of memory and of the system: the operands BS bounded, the other hypotheses HS; OB over the arguments ARGS, a variable or a proof of its own
+		(define (mem-row name vars bs hs f sel ob args goal)
+			(list name vars (append (apply append (map (λ (v) `((sx_isNat ,v) (paLT (natv ,v) (u1000)))) bs)) hs) `(ab_op X ,f) sel
+				(λ (hyp) (apply mp* (cons ob (map (λ (a) (if (symbol? a) (hyp `(sx_isNat ,a)) (a hyp))) args)))) goal))
+		(define o13 '(Tb1 (Tb0 (Tb1 (u1)))))
+		(define (call x f a n c)
+			`(wa (wa (wa (abp_kPush W ,Q (natv ,f)) (abp_cPopRdi W ,(at '(Tb0 (Tb1 (u1)))))) (wa (abp_kPush W ,(at o7) (natv ,a)) (abp_cPopRsi W ,(at o13))))
+				(wa (wa (abp_kPush W ,(at o14) (natv ,n)) (abp_cPopRdx W ,(at '(Tb0 (Tb0 (Tb1 (u2)))))))
+					(wa (wa (abp_kPush8 W ,(at '(Tb1 (Tb0 (Tb1 (u2))))) ,c) (abp_cPopRax W ,(at '(Tb1 (Tb1 (Tb1 (u2)))))))
+						(wa (abp_cSys W ,(at '(Tb0 (Tb0 (Tb0 (Tb1 (u1))))))) (abp_kPut W ,(at '(Tb0 (Tb1 (Tb0 (Tb1 (u1)))))) (natv ,x)))))))
+		(define mmap-goal
+			`(wa (wa (wa (abp_kPush W ,Q (natv N)) (abp_cPopRsi W ,(at '(Tb0 (Tb1 (u1))))))
+					(wa (abp_kXorEdi W ,(at o7)) (wa (abp_kPush8 W ,(at '(Tb1 (u4))) (Tb1 (u1))) (abp_cPopRdx W ,(at '(Tb1 (Tb1 (u2))))))))
+				(wa (wa (abp_kMovR10 W ,(at '(Tb0 (Tb0 (Tb1 (u1))))) (pAdd (u4000) (pAdd (u20) (u2))))
+						(wa (abp_kPush8 W ,(at '(Tb0 (Tb1 (u4)))) (cpu_xFF)) (abp_cPopR8 W ,(at '(Tb0 (Tb0 (Tb1 (u2))))))))
+					(wa (wa (abp_kXorR9d W ,(at '(Tb0 (Tb1 (Tb1 (u2)))))) (wa (abp_kPush8 W ,(at '(Tb1 (Tb0 (Tb0 (Tb1 (u1)))))) (Tb1 (u4))) (abp_cPopRax W ,(at '(Tb1 (Tb1 (Tb0 (Tb1 (u1)))))))))
+						(wa (abp_cSys W ,(at '(Tb0 (Tb0 (Tb1 (Tb1 (u1))))))) (abp_kPut W ,(at '(Tb0 (Tb1 (Tb1 (Tb1 (u1)))))) (natv X)))))))
+		(define o10 '(Tb0 (Tb1 (u2))))
+		(define (mem2 head tail) `(wa (wa (abp_kGet W ,Q (natv Y)) ,head) ,tail))
 		(define rows (append
 			(list
 				(list 'abs_exitK '(C) '((sx_isNat C) (paLT (natv C) (u1000))) '(ab_end (sx_bExit C)) 'abs_selExit
@@ -445,5 +471,24 @@
 							(wa (wa (abp_kShl W ,(at o11) ,mN) (abp_kShr W ,(at `(pAdd ,o11 (u4))) ,mN)) (abp_kPut W ,(at `(pAdd ,o11 (u8))) (natv X))))
 						(list (lt64 'K #t) (lt64 'N #t)))
 					(op-row 'abs_shlZK '(X) '(N K Y) '() '(X N K Y) '(sx_bShl N K Y) 'abs_oselShl 'abs_obShl (zero 'X) (list (lt64 'K #f)))
-					(op-row 'abs_lshrZK '(X) '(K Y) '() '(X K Y) '(sx_bLshr K Y) 'abs_oselLshr 'abs_obLshr (zero 'X) (list (lt64 'K #f)))))))
+					(op-row 'abs_lshrZK '(X) '(K Y) '() '(X K Y) '(sx_bLshr K Y) 'abs_oselLshr 'abs_obLshr (zero 'X) (list (lt64 'K #f)))))
+			(let ((nz (λ (hyp) '(La1i sx_isNat_Z))) (b1 (λ (hyp) `(Lsyl sx_isNat_B1 ,(hyp '(sx_isNat K))))) (b0 (λ (hyp) (hyp '(sx_isNat (sx_B0 K))))))
+				(list
+					(mem-row 'abs_load0K '(X Y) '(X Y) '() '(sx_bLoad Y (sx_Z)) 'abs_selLoad0 'abs_obLoad (list 'X 'Y nz)
+						(mem2 `(abp_cMovzxInd W ,(at o7)) `(abp_kPut W ,(at o10) (natv X))))
+					(mem-row 'abs_load1K '(X Y K) '(X Y) '((sx_isNat K)) '(sx_bLoad Y (sx_B1 K)) 'abs_selLoad1 'abs_obLoad (list 'X 'Y b1)
+						(mem2 `(abp_cMovzxInd W ,(at o7)) `(abp_kPut W ,(at o10) (natv X))))
+					(mem-row 'abs_load8K '(X Y K) '(X Y) '((sx_isNat (sx_B0 K))) '(sx_bLoad Y (sx_B0 K)) 'abs_selLoad8 'abs_obLoad (list 'X 'Y b0)
+						(mem2 `(abp_kPushInd W ,(at o7)) `(abp_kPop W ,(at o10) (natv X))))
+					(mem-row 'abs_store0K '(X Y V) '(X Y V) '() '(sx_bStore Y (sx_Z) V) 'abs_selStore0 'abs_obStore (list 'X 'Y nz 'V)
+						(mem2 `(abp_kMovCl W ,(at o7) (natv V)) `(abp_cStoreCl W ,(at o13))))
+					(mem-row 'abs_store1K '(X Y K V) '(X Y V) '((sx_isNat K)) '(sx_bStore Y (sx_B1 K) V) 'abs_selStore1 'abs_obStore (list 'X 'Y b1 'V)
+						(mem2 `(abp_kMovCl W ,(at o7) (natv V)) `(abp_cStoreCl W ,(at o13))))
+					(mem-row 'abs_store8K '(X Y K V) '(X Y V) '((sx_isNat (sx_B0 K))) '(sx_bStore Y (sx_B0 K) V) 'abs_selStore8 'abs_obStore (list 'X 'Y b0 'V)
+						(mem2 `(abp_kPush W ,(at o7) (natv V)) `(abp_kPopInd W ,(at o13))))
+					(mem-row 'abs_forgetK '(X Y N) '() '((sx_isNat X) (sx_isNat Y) (sx_isNat N)) '(sx_bForget Y N) 'abs_selForget 'abs_obForget '(X Y N)
+						`(wa (abp_kPush8 W ,Q (mz)) (abp_cPopRax W ,(at '(u2)))))
+					(mem-row 'abs_readK '(X D P N) '(X D P N) '() '(sx_bRead D P N) 'abs_selRead 'abs_obRead '(X D P N) (call 'X 'D 'P 'N '(mz)))
+					(mem-row 'abs_writeK '(X D P N) '(X D P N) '() '(sx_bWrite D P N) 'abs_selWrite 'abs_obWrite '(X D P N) (call 'X 'D 'P 'N '(u1)))
+					(mem-row 'abs_mmapK '(X N) '(X N) '() '(sx_bMmap N) 'abs_selMmap 'abs_obMmap '(X N) mmap-goal)))))
 		(generate F (λ (env mutation) (apply append (map (λ (r) (abs-ox-thm env r)) rows))))))
