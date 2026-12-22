@@ -81,7 +81,7 @@
 					((or ('bAddr _) ('bCode _ _) ('bStore _ _ _) ('bForget _ _)) 0)))
 			(define-fn (ab-wide (n Nat)) Bool (bool-and (nat-lt 0 n) (nat-lt n 65)))
 			(define-fn (ab-as (n Nat) (e (List Bind)) (y Nat)) Bool (bool-and (ab-wide n) (nat-eq n (ab-width e y))))
-			(define-fn (ab-octets (k Nat)) Bool (match k ((or 1 8) 'True) (_ 'False)))
+			(define-fn (ab-octets (k Nat)) Bool (if (nat-eq k 1) 'True (nat-eq k 8)))
 			(define-fn (ab-fits-op (f BOp) (n Nat) (e (List Bind))) Bool
 				(match f
 					(('bConst w c) (bool-and (ab-wide w) (nat-lt c (nat-pow2 64))))

@@ -203,7 +203,7 @@ def ab_as (X1: class) (X2: class) (X3: class): class = $ bool_and (ab_wide X1) (
 theorem ab_asEq (X1: class) (X2: class) (X3: class) (Y1: class) (Y2: class) (Y3: class): $ X1 = Y1 -> X2 = Y2 -> X3 = Y3 -> ab_as X1 X2 X3 = ab_as Y1 Y2 Y3 $;
 theorem ab_asSet (X1: class) (X2: class) (X3: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet X3 -> ws_isSet (ab_as X1 X2 X3) $;
 theorem ab_asTy (X1: class) (X2: class) (X3: class): $ sx_isNat X1 -> sx_isList sxt_Bind X2 -> sx_isNat X3 -> sx_isBool (ab_as X1 X2 X3) $;
-def ab_octets (X1: class): class = $ ws_if (sx_head X1 = sym_B1 /\ sx_head (sx_arg1 X1) = sym_Z \/ sx_head X1 = sym_B0 /\ (sx_head (sx_arg1 X1) = sym_B0 /\ (sx_head (sx_arg1 (sx_arg1 X1)) = sym_B0 /\ (sx_head (sx_arg1 (sx_arg1 (sx_arg1 X1))) = sym_B1 /\ sx_head (sx_arg1 (sx_arg1 (sx_arg1 (sx_arg1 X1)))) = sym_Z)))) sx_True sx_False $;
+def ab_octets (X1: class): class = $ ws_if (nat_eq X1 (sx_B1 sx_Z) = sx_True) sx_True (nat_eq X1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) $;
 theorem ab_octetsEq (X1: class) (Y1: class): $ X1 = Y1 -> ab_octets X1 = ab_octets Y1 $;
 theorem ab_octetsSet (X1: class): $ ws_isSet X1 -> ws_isSet (ab_octets X1) $;
 theorem ab_octetsTy (X1: class): $ sx_isNat X1 -> sx_isBool (ab_octets X1) $;
