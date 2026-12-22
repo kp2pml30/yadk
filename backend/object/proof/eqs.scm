@@ -4,11 +4,13 @@
 		(core file)
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(backend object proof eval)
-		(prefix (only (backend object proof dec) F) backend/object/proof/dec:))
+		(prefix (only (backend object proof dec) F) backend/object/proof/dec:)
+		(prefix (only (backend object proof export lower) F) backend/object/proof/export/lower:))
 	(export F)
 	(begin
 		(define F (unit "backend/object/proof/eqs"))
 		(import-unit F backend/object/proof/dec:F)
+		(import-unit F backend/object/proof/export/lower:F)
 		(theorem F obq_neFT () #"~ sx_False = sx_True"
 			`(ax_mp ,(sx-sym-ne 'False 'True) (ax_mp (Lsyl (bi1i (ax_mp tru (Teqeqd (La1i sx_headNode) (La1i sx_headNode)))) sx_headEq) con3)))
 		(theorem F obq_norI ((a b wff)) #"~ a -> ~ b -> ~ (a \/ b)"

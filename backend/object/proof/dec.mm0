@@ -1,5 +1,5 @@
 import "../../amd64-bootstrap/proof/sx/dec.mm0";
-import "export/lower.mm0";
+import "export/syntax.mm0";
 import "../../../model/yair/object/machine.mm0";
 --| OTy and its list, as `sxd_ty`: R1 the list of `oCodeOf`, the head of `Cons`; R2 the tail of `Cons`
 def yod_tyR1v (Y: class): class = $ ws_if (sx_head Y = sym_oCodeOf) (sx_arg1 Y) (ws_if (sx_head Y = sym_Cons) (sx_arg1 Y) sx_Nil) $;
