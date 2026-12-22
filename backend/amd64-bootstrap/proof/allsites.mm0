@@ -8,6 +8,7 @@ import "siteforget.mm0";
 import "sitejump.mm0";
 import "siteload1.mm0";
 import "siteload.mm0";
+import "sitemmap.mm0";
 import "sitemove.mm0";
 import "sitepro.mm0";
 import "siteshift.mm0";

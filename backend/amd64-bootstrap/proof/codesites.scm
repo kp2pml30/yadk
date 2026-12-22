@@ -10,6 +10,7 @@
 		(prefix (only (backend amd64-bootstrap proof siteexit) F) backend/amd64-bootstrap/proof/siteexit:)
 		(prefix (only (backend amd64-bootstrap proof sitepro) F) backend/amd64-bootstrap/proof/sitepro:)
 		(prefix (only (backend amd64-bootstrap proof sitemmap) F) backend/amd64-bootstrap/proof/sitemmap:)
+		(prefix (only (backend amd64-bootstrap proof sitecall) F) backend/amd64-bootstrap/proof/sitecall:)
 		(prefix (only (logic word lia) F) logic/word/lia:))
 	(export F)
 	(begin
@@ -20,6 +21,7 @@
 		(import-unit F backend/amd64-bootstrap/proof/siteexit:F)
 		(import-unit F backend/amd64-bootstrap/proof/sitepro:F)
 		(import-unit F backend/amd64-bootstrap/proof/sitemmap:F)
+		(import-unit F backend/amd64-bootstrap/proof/sitecall:F)
 		(import-unit F logic/word/lia:F)
 		(define (str . xs) (fold string-append "" xs))
 		# a context is H1 /\ ... /\ Hn: `(hh n i)` proves Hi
@@ -35,15 +37,6 @@
 		(define (cases vs k) `(Lcom12 ,(foldr (λ (v e) `(!! eex ,v ,e)) `(Lcom12 (exp ,k)) vs)))
 		(define (drop path vs k) `(Lmpd ,path ,(cases vs k)))
 		(define set1 '(La1i xSetS))
-
-		# The sites of read and write that the theorems take
-		(define (sys-body op c)
-			(str "A. q A. r A. k A. m A. g A. j A. t A. x A. f A. a A. n (E. d (pr j (pr (yb_set t x (yb_bv u40)) (pr (pAdd q (Tb1 u10)) d)) e. C /\\ paLT mz d) /\\ "
-				"(xSet W /\\ (pNat N /\\ ~ paLT u10000000 (pAdd u400000 N))) -> pNat q /\\ ((pNat x /\\ paLT x u1000) /\\ abp_kCall W q x f a n " c ") -> "
-				"(abp_regs r /\\ (abp_cells k g t /\\ abp_mem N k m)) /\\ elf_image k N = W -> "
-				"abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_let x (" op " f a n) j)) q (Tb1 u10))"))
-		(def F abp_readSiteOk ((P L N W C class) (dummy q r k m g j t x f a n d set)) wff (sys-body "linux_amd64_read" "mz"))
-		(def F abp_writeSiteOk ((P L N W C class) (dummy q r k m g j t x f a n d set)) wff (sys-body "linux_amd64_write" "u1"))
 
 		# --The facts of the map
 		(define (hwf n w) (str "(xSet " w " /\\ (pNat " n " /\\ ~ paLT u10000000 (pAdd u400000 " n ")))"))
@@ -131,16 +124,6 @@
 		(define qd-set `(Lsyl ,natS (Lsyl abp_cdEnd ,cin)))
 
 		# read, write and mmap from their sites, as `abp_csLet` takes them
-		(theorem F abp_cdRd ((P L N W C class) (bound q r k m g j t x f a n d set) (hr #"abp_readSiteOk P L N W C"))
-			(str "E. d (pr j (pr (yb_set t x (yb_bv u40)) (pr (pAdd q (Tb1 u10)) d)) e. C /\\ paLT mz d) /\\ " (hwf "N" "W")
-				" -> pNat q /\\ ((pNat x /\\ paLT x u1000) /\\ abp_kCall W q x f a n mz) -> (abp_regs r /\\ (abp_cells k g t /\\ abp_mem N k m)) /\\ elf_image k N = W -> "
-				"abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_let x (linux_amd64_read f a n) j)) q (Tb1 u10)")
-			`(ax_mp hr ,(fold (λ (acc v) `(Lsyl (!! eal ,v) ,acc)) '(!! eal q) '(r k m g j t x f a n))))
-		(theorem F abp_cdWr ((P L N W C class) (bound q r k m g j t x f a n d set) (hr #"abp_writeSiteOk P L N W C"))
-			(str "E. d (pr j (pr (yb_set t x (yb_bv u40)) (pr (pAdd q (Tb1 u10)) d)) e. C /\\ paLT mz d) /\\ " (hwf "N" "W")
-				" -> pNat q /\\ ((pNat x /\\ paLT x u1000) /\\ abp_kCall W q x f a n u1) -> (abp_regs r /\\ (abp_cells k g t /\\ abp_mem N k m)) /\\ elf_image k N = W -> "
-				"abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_let x (linux_amd64_write f a n) j)) q (Tb1 u10)")
-			`(ax_mp hr ,(fold (λ (acc v) `(Lsyl (!! eal ,v) ,acc)) '(!! eal q) '(r k m g j t x f a n))))
 		(define (sys-stmt vs f d code)
 			(str (hwf "N" "W") " -> pNat q -> pNat x /\\ paLT x u1000 -> E. dd (pr j (pr (yb_set t x v) (pr (pAdd q d) dd)) e. C /\\ paLT mz dd) -> "
 				"(abp_regs r /\\ (abp_cells k g t /\\ abp_mem N k m)) /\\ elf_image k N = W -> jb = yb_let x f j -> "
@@ -151,12 +134,12 @@
 					`(mpbird (Lsyl abp_csSC (iand (mEqTrd ,(c 6) (Lsyl abp_csLetEq (Lsyl anl anr))) ,(fst eqs)))
 						,(app site `(iand (mpbid (Lsyl abp_csNC (iand ,(snd eqs) ,(fst eqs))) ,(c 4)) ,(c 1))
 							`(iand ,(c 2) (iand ,(c 3) (Lsyl anr (Lsyl anr anr)))) (c 5)))))))
-		(theorem F abp_cdSysR ((P L N W C class) (v d jb f set) (bound q r k m g j t x ff aa nn dd set) (hr #"abp_readSiteOk P L N W C"))
+		(theorem F abp_cdSysR ((P L N W C class) (q r k m g j t x f v d jb set) (bound ff aa nn dd set))
 			(sys-stmt "E. ff E. aa E. nn " "linux_amd64_read ff aa nn" "Tb1 u10" "abp_kCall W q x ff aa nn mz")
-			(sys-proof '(ff aa nn) '(!! abp_cdRd q r k m g j t x ff aa nn dd hr)))
-		(theorem F abp_cdSysW ((P L N W C class) (v d jb f set) (bound q r k m g j t x ff aa nn dd set) (hr #"abp_writeSiteOk P L N W C"))
+			(sys-proof '(ff aa nn) '(!! abp_readSite dd)))
+		(theorem F abp_cdSysW ((P L N W C class) (q r k m g j t x f v d jb set) (bound ff aa nn dd set))
 			(sys-stmt "E. ff E. aa E. nn " "linux_amd64_write ff aa nn" "Tb1 u10" "abp_kCall W q x ff aa nn u1")
-			(sys-proof '(ff aa nn) '(!! abp_cdWr q r k m g j t x ff aa nn dd hr)))
+			(sys-proof '(ff aa nn) '(!! abp_writeSite dd)))
 		(theorem F abp_cdSysM ((P L N W C class) (q r k m g j t x f v d jb set) (bound nn dd set))
 			(sys-stmt "E. nn " "linux_amd64_mmap nn" "Tb1 (Tb0 (Tb1 u4))" "abp_kMmap W q x nn")
 			(sys-proof '(nn) '(!! abp_mmapSite dd)))
@@ -165,15 +148,13 @@
 		(define (fstmt form) (str ctx " -> " form " -> " goal))
 		(define (enext j t z) (str "E. dd pr " j " (pr " t " (pr " z " dd)) e. C"))
 		(define let-form (str "jb = yb_let x f j /\\ (((pNat x /\\ paLT x u1000) /\\ abp_kOp P L X q x f t d v) /\\ " (enext "j" "(yb_set t x v)" "(pAdd q d)") ")"))
-		(theorem F abp_cdLet ((P L X C class) (v set) (bound jb t q d r k m g x f j dd set)
-				(hread #"abp_readSiteOk P L (x_len X) X C") (hwrite #"abp_writeSiteOk P L (x_len X) X C"))
+		(theorem F abp_cdLet ((P L X C class) (v set) (bound jb t q d r k m g x f j dd set))
 			(fstmt let-form)
 			(let* ((xb (fst (fst form)))
 					(nx (app '(!! abp_cdNext j dd) cok '(La1i (abp_setSet xSetS (xSetP xSetS xSetS))) qd-set (snd form)))
 					(sys (λ (p) (app p hw pq xb nx hs feq))))
 				`(exp ,(app '(!! abp_csLet dd b w s kk ff aa nn) hw lay tmap pq xb `(Lsyl (!! abp_cdWords b w s kk) (Lsyl anl anl)) nx hs feq (snd (fst form))
-					(sys '(!! abp_cdSysR q r k m g j t x ff aa nn dd hread)) (sys '(!! abp_cdSysW q r k m g j t x ff aa nn dd hwrite))
-					(sys '(!! abp_cdSysM nn dd))))))
+					(sys '(!! abp_cdSysR ff aa nn dd)) (sys '(!! abp_cdSysW ff aa nn dd)) (sys '(!! abp_cdSysM nn dd))))))
 		(define do-form (str "jb = yb_do f j /\\ (abp_kOp P L X q mz f t d v /\\ " (enext "j" "t" "(pAdd q d)") ")"))
 		(theorem F abp_cdDo ((P L X C class) (r k m g f v set) (bound jb t q d j dd set)) (fstmt do-form)
 			`(exp ,(app '(!! abp_csDo dd) hw pq (app '(!! abp_cdNext j dd) cok set1 qd-set (snd form)) hs rcx feq (fst form))))
@@ -248,25 +229,23 @@
 
 		# --Every body, and the 2 kinds of start
 		(define (lf vs lem) `(Lcom12 ,(foldr (λ (v e) `(!! eex ,v ,e)) `(Lcom12 ,lem) vs)))
-		(theorem F abp_cdBody ((P L X C class) (bound r k m g jb t q d set)
-				(hread #"abp_readSiteOk P L (x_len X) X C") (hwrite #"abp_writeSiteOk P L (x_len X) X C"))
+		(theorem F abp_cdBody ((P L X C class) (bound r k m g jb t q d set))
 			(str ctx " -> abp_kBody P L X C jb t q d -> " goal)
 			`(eord
-				(eord (eord ,(lf '(x f j v) '(!! abp_cdLet jb t q d r k m g x f j dd hread hwrite)) ,(lf '(f j v) '(!! abp_cdDo jb t q d j dd)))
+				(eord (eord ,(lf '(x f j v) '(!! abp_cdLet jb t q d r k m g x f j dd)) ,(lf '(f j v) '(!! abp_cdDo jb t q d j dd)))
 					,(lf '(c i j n) '(!! abp_cdBr jb t q d i j dd)))
 				(eord (eord ,(lf '(b a n w) '(!! abp_cdJump jb t q d b w s j dd)) ,(lf '(c a n) '(!! abp_cdInd jb t q d)))
 					,(lf '(c) '(!! abp_cdExit jb t q d)))))
 		(theorem F abp_cdRcx ((A class) (bound q r k set)) #"abp_rcx A -> A = elf_state q r k -> pNat (x_reg r x_rcx)"
 			'(Lsyl (!! eal k) (Lsyl (!! eal r) (!! eal q))))
-		(theorem F abp_cdStart ((P L X C class) (a b set) (bound q d set)
-				(hread #"abp_readSiteOk P L (x_len X) X C") (hwrite #"abp_writeSiteOk P L (x_len X) X C"))
+		(theorem F abp_cdStart ((P L X C class) (a b set) (bound q d set))
 			(str "(" lc ") /\\ abp_rcx a -> abp_at (x_len X) X C a b q d -> abp_siteOk P L (x_len X) X C a b q d")
 			(let* ((g '(Lsyl anl anl)) (st '(Lsyl anl (Lsyl anl anr))) (img '(Lsyl anl (Lsyl anr (Lsyl anl anr))))
 					(ent '(Lsyl anl (Lsyl anr (Lsyl anr (Lsyl anl anr))))) (mem '(Lsyl anr anr))
 					(rc (app '(!! abp_cdRcx q r k) '(Lsyl anr anl) (fst st))))
 				(cases '(r k m g j t)
 					`(mpbird (Lsyl abp_cdSC (iand ,st (La1i mEqId)))
-						,(app '(!! abp_cdBody r k m g j t q d hread hwrite) `(iand ,g (iand (iand ,ent ,rc) (iand ,mem ,img)))
+						,(app '(!! abp_cdBody r k m g j t q d) `(iand ,g (iand (iand ,ent ,rc) (iand ,mem ,img)))
 							(snd (app '(!! abp_cdAt j t q d) (snd g) ent)))))))
 		(theorem F abp_cdPro ((P L X C class)) #"abp_codeOk P L X C -> abp_kPro X elf_entry"
 			(with-dummies (b s k w d j t q y u v) '(Lsyl anr (Lsyl anl anl))))
@@ -287,13 +266,11 @@
 					`(mpbird (Lsyl abp_cdSC (iand ,st ,deq))
 						,(app '(!! abp_proSite dd) `(iand ,nx (Lsyl anl (Lsyl abp_cdFile ,cok)))
 							`(iand (iand ,pq (mpbird (Lsyl abp_cdProC ,qeq) (Lsyl abp_cdPro ,cok))) (iand ,mem ,img))))))))
-		(theorem F pub abp_codeSites ((P L X C class)
-				(hread #"abp_readSiteOk P L (x_len X) X C") (hwrite #"abp_writeSiteOk P L (x_len X) X C"))
+		(theorem F pub abp_codeSites ((P L X C class))
 			(str lc " -> abp_sitesOk P L (x_len X) X C")
 			'(!! iald a (!! iald b (!! iald q (!! iald d (exp (Lmpd (Lsyl anl anr) (eord
-				(Lsyl (!! abp_cdStart q d hread hwrite) (iand anl (Lsyl anr anr)))
+				(Lsyl (!! abp_cdStart q d) (iand anl (Lsyl anr anr)))
 				(Lsyl abp_cdPre anl)))))))))
-		(theorem F pub abp_codeOp ((P L X C class)
-				(hread #"abp_readSiteOk P L (x_len X) X C") (hwrite #"abp_writeSiteOk P L (x_len X) X C"))
+		(theorem F pub abp_codeOp ((P L X C class))
 			(str lc " -> abp_opOk P L (x_len X) X C")
-			'(Lsyl abp_opSim (abp_codeSites hread hwrite)))))
+			'(Lsyl abp_opSim abp_codeSites))))
