@@ -1,0 +1,30 @@
+import "csop.mm0";
+import "sitebr.mm0";
+import "sitejump.mm0";
+import "siteexit.mm0";
+import "sitepro.mm0";
+import "sitemmap.mm0";
+import "../../../logic/word/lia.mm0";
+--| What `abp_codeSites` takes of the site of read at every state, name and body, and of that of write
+def abp_readSiteOk (P L N W C: class) (.q .r .k .m .g .j .t .x .f .a .n .d: set): wff = $
+  A. q A. r A. k A. m A. g A. j A. t A. x A. f A. a A. n (
+    E. d (pr j (pr (yb_set t x (yb_bv u40)) (pr (pAdd q (Tb1 u10)) d)) e. C /\ paLT mz d) /\
+      (xSet W /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) ->
+    pNat q /\ ((pNat x /\ paLT x u1000) /\ abp_kCall W q x f a n mz) ->
+    (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
+    abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_let x (linux_amd64_read f a n) j)) q (Tb1 u10)) $;
+def abp_writeSiteOk (P L N W C: class) (.q .r .k .m .g .j .t .x .f .a .n .d: set): wff = $
+  A. q A. r A. k A. m A. g A. j A. t A. x A. f A. a A. n (
+    E. d (pr j (pr (yb_set t x (yb_bv u40)) (pr (pAdd q (Tb1 u10)) d)) e. C /\ paLT mz d) /\
+      (xSet W /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) ->
+    pNat q /\ ((pNat x /\ paLT x u1000) /\ abp_kCall W q x f a n u1) ->
+    (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
+    abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_let x (linux_amd64_write f a n) j)) q (Tb1 u10)) $;
+--| Each code of a code map of `abp_codeOk`, and the prologue, meets `abp_siteOk`
+theorem abp_codeSites (P L X C: class)
+  (hread: $ abp_readSiteOk P L (x_len X) X C $) (hwrite: $ abp_writeSiteOk P L (x_len X) X C $):
+  $ yb_layout P L /\ abp_codeOk P L X C -> abp_sitesOk P L (x_len X) X C $;
+--| So the ELF simulates the program: `hop` of `abp_backend`
+theorem abp_codeOp (P L X C: class)
+  (hread: $ abp_readSiteOk P L (x_len X) X C $) (hwrite: $ abp_writeSiteOk P L (x_len X) X C $):
+  $ yb_layout P L /\ abp_codeOk P L X C -> abp_opOk P L (x_len X) X C $;
