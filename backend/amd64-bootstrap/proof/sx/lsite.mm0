@@ -16,3 +16,9 @@ theorem abs_brLen (C N L: class): $ sx_isNat C -> sx_isNat N -> sx_isLabels L ->
 
 --| Nothing appended at the end of a list is the list
 theorem abs_appNilR (K A: class): $ sxx_allSized K -> sx_isList K A -> list_append A sx_Nil = A $;
+
+--| The code of the term of a site of the sites of a term is in the code of the term, at the place the site gives
+theorem abs_sitePlace (BS T Q E L A S Z: class) {a r: set}: $ sx_isList sxt_BBlock BS -> sx_isBTerm T -> sx_isNat Q -> sx_isList sxt_TBind E -> sx_isLabels L -> S e. sxt_Site ->
+  ab_sites BS T Q E = list_append A (sx_Cons S Z) -> sx_isList sxt_Site A -> sx_isList sxt_Site Z ->
+  E. a E. r (((ab_code T L = list_append a (list_append (ab_code (sx_arg1 S) L) r) /\ natv (sx_arg2 S) = pAdd (natv Q) (natv (list_len a))) /\
+    (sx_isList sxt_Nat a /\ sx_isList sxt_Nat r)) /\ sx_isBTerm (sx_arg1 S)) $;
