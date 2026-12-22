@@ -69,6 +69,13 @@
 				(with-dummies (r k m g j t)
 					`(exp @ exp @ exp @ exp @ xPut hr @ xPut hk @ xPut hm @ xPut hg @ xPut hj @ xPut ht @
 						mpbird (Lsyl abp_atC ,eqs) ,body))))
+		(theorem F abp_cellsKeepJ ((K K2 G T class) (y t v set))
+			#"((pNat y /\ paLT y u1000) -> mem_raw_loadRel K (abp_cell y) u8 v -> mem_raw_loadRel K2 (abp_cell y) u8 v) -> (yb_at G y t v -> (pr y t e. T /\ (pNat y /\ paLT y u1000)) /\ mem_raw_loadRel K (abp_cell y) u8 v) -> (yb_at G y t v -> (pr y t e. T /\ (pNat y /\ paLT y u1000)) /\ mem_raw_loadRel K2 (abp_cell y) u8 v)"
+			(let ((c '(Lmpd anr (Lsyl anr anl))))
+				`(exp @ exp @ iand ,(fst c) (Lmpd ,(snd c) (Lmpd ,(snd (fst c)) (Lsyl anl anl))))))
+		(theorem F pub abp_cellsKeep ((K K2 G T class))
+			#"abp_cellsEq K K2 -> abp_cells K G T -> abp_cells K2 G T"
+			'(!! al2imi y @ !! alimd t @ !! al2imi v abp_cellsKeepJ))
 		(theorem F abp_msC ((A B class)) #"A = B -> ms A = ms B" (proof (by congr)))
 		(theorem F abp_pow1 () #"word_pow u2 u1 = u2"
 			`(Teqtr (word_powSucc ,(bkM-nat 2) (pAddNat pZeroNat pZeroNat))

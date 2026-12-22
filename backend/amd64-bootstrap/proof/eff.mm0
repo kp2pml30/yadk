@@ -30,6 +30,8 @@ theorem abp_runCopyI (W N Y: class) (q r k z n w: set) {p1 s1 m1: set}:
 theorem abp_atI (N W C Q D R K M G J T: class) (hr: $ xSet R $) (hk: $ xSet K $) (hm: $ xSet M $) (hg: $ xSet G $)
   (hj: $ xSet J $) (ht: $ xSet T $): $ elf_image K N = W -> pr J (pr T (pr Q D)) e. C /\ paLT mz D -> abp_regs R ->
     abp_cells K G T -> abp_mem N K M -> abp_at N W C (elf_state Q R K) (yb_state M G J) Q D $;
+--| A memory with the same cells has the same cells of the environment
+theorem abp_cellsKeep (K K2 G T: class): $ abp_cellsEq K K2 -> abp_cells K G T -> abp_cells K2 G T $;
 --| The bottom's words of 64 bits are the ELF's
 theorem abp_pow64: $ pow2 u40 = word_mod64 $;
 --| The bottom's rest of 64 bits is the ELF's wrap
