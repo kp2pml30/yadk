@@ -1,0 +1,19 @@
+import "machine.mm0";
+import "../../../model/linux/io-history.mm0";
+--| 3 programs of 1 function each, with parameter 0. `ex_copy` gives 'ok of it
+def ex_ok: class = $ sxm_con (Tb1 u2) (sxm_arg (sxm_var mz) sxm_nil) $;
+def ex_main (A: class): class = $ bytes_one (pr (sxm_pArg (sxm_pVar mz) sxm_pNil) A) $;
+def ex_copy: class = $ ex_main ex_ok $;
+--| A match of constructor 1 without fields. In `ex_none` its only row wants constructor 2; `ex_second` has 1 more row, for
+--| constructor 1, that goes to body 0, 'ok of the parameter
+def ex_match (R B: class): class = $ sxm_match (sxm_con u1 sxm_nil) R B $;
+def ex_row0: class = $ bytes_one (pr (sxm_pCon u2 sxm_pNil) mz) $;
+def ex_rows: class = $ yb_set (bytes_one (pr (sxm_pCon u2 sxm_pNil) u1)) u1 (pr (sxm_pCon u1 sxm_pNil) mz) $;
+def ex_none: class = $ ex_main (ex_match ex_row0 (sxm_arg (sxm_var mz) sxm_nil)) $;
+def ex_second: class = $ ex_main (ex_match ex_rows (sxm_arg ex_ok (sxm_arg (sxm_var mz) sxm_nil))) $;
+theorem ex_copyGives (w v: set): $ sxm_gives ex_copy w v <-> v = sxm_ok w $;
+--| The first row fails, so the second one is taken
+theorem ex_secondGives (w v: set): $ sxm_gives ex_second w v <-> v = sxm_ok w $;
+--| No row fits: there is no result, so a program with these traces may read and give up, and nothing else
+theorem ex_noneGives (w v: set): $ ~ sxm_gives ex_none w v $;
+theorem ex_noneTraces (h: set): $ h ec. sxm_traces ex_none -> ~ io_exits h mz /\ ~ io_exits h u1 $;
