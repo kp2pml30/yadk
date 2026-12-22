@@ -1,0 +1,9 @@
+import "rel.mm0";
+import "frame.mm0";
+import "exist.mm0";
+--| At the start the memory of `X` holds the second segment readable, 1 octet at an address at most, and nothing of the bottom's
+theorem abp_startMem (X: class): $ elf_file X -> abp_mem (x_len X) (elf_memory X) mz $;
+--| At the start rip is the entry and every register is 0
+theorem abp_startState (X: class): $ elf_file X -> x_state X elf_entry mz $;
+--| The memory at the start is a set
+theorem abp_startSet (X: class): $ elf_file X -> xSet (elf_memory X) $;
