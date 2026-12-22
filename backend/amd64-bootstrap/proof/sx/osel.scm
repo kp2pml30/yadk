@@ -36,4 +36,4 @@
 				(op "Trunc" '(N Y) '(sx_bTrunc N Y))
 				(op "Shl" '(N K Y) '(sx_bShl N K Y))
 				(op "Lshr" '(K Y) '(sx_bLshr K Y))))
-		(generate F (λ (env mutation) (map (λ (d) (if (eq? (car d) 'pub) (cons 'local (cdr d)) d)) (abs-sym env 'abso options goals))))))
+		(generate F (λ (env mutation) (map (λ (d) (if (eq? (car d) 'pub) (cons 'local (cdr d)) d)) (abs-sym env 'absv options goals))))))

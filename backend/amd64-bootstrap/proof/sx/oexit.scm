@@ -10,12 +10,14 @@
 		(only (backend amd64-bootstrap proof sx sym) abs-sym abs-unfolds abs-unfold-name)
 		(backend amd64-bootstrap proof sx lits)
 		(prefix (only (backend amd64-bootstrap proof sx win) F) backend/amd64-bootstrap/proof/sx/win:)
-		(prefix (only (backend amd64-bootstrap proof sx ocode) F) backend/amd64-bootstrap/proof/sx/ocode:))
+		(prefix (only (backend amd64-bootstrap proof sx ocode) F) backend/amd64-bootstrap/proof/sx/ocode:)
+		(prefix (only (backend amd64-bootstrap proof sx osel) F) backend/amd64-bootstrap/proof/sx/osel:))
 	(export F abs-ox-thm)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/sx/oexit"))
 		(import-unit F backend/amd64-bootstrap/proof/sx/win:F)
 		(import-unit F backend/amd64-bootstrap/proof/sx/ocode:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/osel:F)
 		(define refl '(La1i mEqId))
 		(define (h k n) (cond ((= n 1) 'Lid) ((= k n) 'anr) (else `(Lsyl ,(h k (- n 1)) anl))))
 		(define (exps n p) (if (<= n 1) p `(exp ,(exps (- n 1) p))))
@@ -167,15 +169,38 @@
 					`(sylc pAddEq ,refl (sylc pMulEq (La1i ,(mul 256 256)) ,refl))
 					'(sylc abs_quadV anl anr)))))
 
-		# -- The theorem of a form, from a row (NAME VARS HYPS INS SEL TY GOAL):
+		# -- The theorem of a form, from a row (NAME VARS HYPS INS SEL TY GOAL [DECS]):
 		#   NAME, its variables VARS and hypotheses HYPS (wffs on VARS), then L, R, J, W
 		#   INS the term whose ab_puts the code is, SEL a theorem INS = an explicit list of instructions
 		#   TY: (hyp) -> proof of G -> sx_isList abs_ins INS, hyp giving G -> H of a hypothesis H
 		#   GOAL the CPU's instructions at x_addr J, of defs down to a64_at and the 4 octets of cpu_four, cpu_d4
+		#   DECS the hypotheses nat_lt V n = sx_True or sx_False that decide the ws_if in SEL's list
 		# it proves HYPS -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J ->
 		#   abs_win W J mz (ab_puts INS L R) -> GOAL
 
 		(define (octets-of y b) (if (equal? y b) '() (cons (cadr y) (octets-of (caddr y) b))))
+		# (T' . P), P: G -> T = T' or #f: each ws_if of a nat_lt in T at its branch by the decisions DECS among the hypotheses
+		(define (arg-val a)
+			(case (and (pair? a) (car a))
+				((sx_arg1) (cons (list-ref (cadr a) 1) 'sx_arg1Node))
+				((sx_arg2) (cons (list-ref (cadr a) 2) 'sx_arg2Node))
+				((sx_arg3) (cons (list-ref (cadr a) 3) 'sx_arg3Node))
+				(else (cons a #f))))
+		(define (decide t hyp decs)
+			(cond
+				((and (pair? t) (eq? (car t) 'sx_Cons))
+					(let ((r (decide (caddr t) hyp decs)))
+						(cons (list 'sx_Cons (cadr t) (car r)) (and (cdr r) `(sylc abs_oxConsEq ,refl ,(cdr r))))))
+				((and (pair? t) (eq? (car t) 'ws_if))
+					(lets ((lt (cadr (cadr t))) (av (arg-val (cadr lt)))
+							(d (find (λ (d) (equal? (cadr d) (list 'nat_lt (car av) (caddr lt)))) decs)))
+						(if (not d) (error "abs-ox-thm: no decision for:" (cadr t)))
+						(lets ((ce `(mEqTrd ,(if (cdr av) `(sylc nat_ltEq (La1i ,(cdr av)) ,refl) refl) ,(hyp d)))
+								(yes (equal? (caddr d) '(sx_True)))
+								(step (if yes `(Lsyl ws_ifT ,ce) `(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 ,ce) (La1i (mt Teqcom sxa_neTF))))))
+								(r (decide (if yes (caddr t) (cadddr t)) hyp decs)))
+							(cons (car r) (if (cdr r) (tr step (cdr r)) step)))))
+				(else (cons t #f))))
 		(define (abs-ox-thm env row)
 			(lets ((name (list-ref row 0)) (vars (list-ref row 1)) (rhyps (list-ref row 2)) (ins (list-ref row 3))
 					(sel (list-ref row 4)) (ty-of (list-ref row 5)) (goal (list-ref row 6))
@@ -184,8 +209,9 @@
 					(hyp (λ (w) (let loop ((hs hyps) (k 1)) (cond ((null? hs) (error "abs-ox-thm: no hypothesis" w)) ((equal? (car hs) w) (h k n)) (else (loop (cdr hs) (+ k 1)))))))
 					(sL `(Lsyl sx_indSet ,(hyp '(sx_isLabels L)))) (sR `(Lsyl sx_indSet ,(hyp '(sx_isList (abs_byte) R))))
 					(pJ (hyp '(pNat J)))
-					(ilist (caddr (thm-at env sel ins)))
-					(eqI `(La1i ,sel))
+					(dr (decide (caddr (thm-at env sel ins)) hyp (if (> (length row) 7) (list-ref row 7) '())))
+					(ilist (car dr))
+					(eqI (if (cdr dr) (tr `(La1i ,sel) (cdr dr)) `(La1i ,sel)))
 					(tyI `(mpbid (Lsyl sx_indCong ,eqI) ,(ty-of hyp)))
 					# (Y . P): the octets of instruction I before B, P: G -> ab_enc I L B = Y from SB: G -> ws_isSet B
 					(lit-ty (λ (bs) (foldr (λ (b acc) `(sylc sx_isList_Cons (La1i (ax_mp ,(sxb-isnat (sx-val b)) sx_isNat_el)) ,acc)) '(La1i (! sx_isList_Nil (sxt_Nat))) bs)))
@@ -276,5 +302,5 @@
 		(define rows
 			(list
 				(list 'abs_exitK '(C) '((sx_isNat C) (paLT (natv C) (u1000))) '(ab_end (sx_bExit C)) 'abs_selExit
-					(λ (hyp) `(Lsyl abs_obExit ,(hyp '(sx_isNat C)))) '(abp_kExit W (x_addr J) (natv C)))))
+					(λ (hyp) `(Lsyl abs_obExit ,(hyp (quote (sx_isNat C))))) (quote (abp_kExit W (x_addr J) (natv C))))))
 		(generate F (λ (env mutation) (map (λ (r) (abs-ox-thm env r)) rows)))))
