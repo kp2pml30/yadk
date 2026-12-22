@@ -1,10 +1,12 @@
 # The baseline compiler (frontend/sx/baseline): its blocks run on the host (run.scm) against ya-lisp and against the meaning of
 # their source (frontend/sx/source/eval.scm), on SX programs, on small and full memories, short reads and writes and failed
 # system calls, and on random programs without types, most of which have no result
-# Usage: ya-elab -I . -I elab/tests/sx THIS levels|threaded [COUNT [SEED]]: compile.scm or threaded.scm, COUNT random programs
+# Usage: ya-elab -I . -I elab/tests/sx THIS levels|threaded|stack [COUNT [SEED]]: compile.scm, threaded.scm or stack.scm,
+# COUNT random programs
 
 (import (owl toplevel) (owl ff) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base)
-	(frontend sx source read) (frontend sx source eval) (frontend sx baseline compile) (frontend sx baseline threaded) (frontend sx baseline run) (sxc-progs)
+	(frontend sx source read) (frontend sx source eval) (frontend sx baseline compile) (frontend sx baseline threaded) (frontend sx baseline stack)
+	(frontend sx baseline run) (sxc-progs)
 	(model yair object syntax) (frontend sx source syntax) (frontend sx lift) (bootstrap sx-compiler src sx main) (cmd sx cat))
 
 (define-sx progs (sx-t-progs)
@@ -116,17 +118,17 @@
 										(lets ((b s ((random-exp (- depth 1) (append (all-vars (car qs)) env) funs) s)) (r s (loop (cdr qs) s))) (values (cons b r) s))))))
 						(values (list 'eMatch a (spine 'Cons 'Nil (zip (λ (q i) (list 'row q (num i))) qs (iota 0 1 (length qs)))) (spine 'eArg 'eNil bs)) s))))))
 	walk)
-# function i calls those after it only, so a program ends
+# function i calls those after it only, so a program ends. Only 1 in 4 has parameters that are no variables, which stack.scm refuses
 (define (random-program s)
-	(lets ((ks s (several (λ (s) (pick s 4)) 3 s)) (all (cons 1 ks)))
+	(lets ((ks s (several (λ (s) (pick s 4)) 3 s)) (all (cons 1 ks)) (deep s (pick s 4)))
 		(let loop ((i 0) (ks all) (s s))
 			(if (null? ks) (values 'Nil s)
-				(lets ((qs s (several (random-pattern (if (= i 0) 0 1)) (car ks) s))
+				(lets ((qs s (several (random-pattern (if (or (= i 0) (> deep 0)) 0 1)) (car ks) s))
 						(e s ((random-exp 5 (foldr append '() (map all-vars qs)) (zip cons (iota (+ i 1) 1 (length all)) (cdr ks))) s)) (r s (loop (+ i 1) (cdr ks) s)))
 					(values (list 'Cons (list 'fun (spine 'pArg 'pNil qs) e) r) s))))))
 
 (define (main sys)
-	(define compile (cdr (assoc (cadr (command-line sys)) (list (cons "levels" sb-compile) (cons "threaded" st-compile)))))
+	(define compile (cdr (assoc (cadr (command-line sys)) (list (cons "levels" sb-compile) (cons "threaded" st-compile) (cons "stack" sk-compile)))))
 	(define args (cddr (command-line sys)))
 	(define (say . l) (write-stdout sys (string-append (foldr string-append "" (map (λ (x) (if (string? x) x (str x))) l)) "\n")))
 	(define count (if (pair? args) (string->number (car args) 10) 2000))
