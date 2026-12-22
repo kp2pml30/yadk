@@ -26,4 +26,42 @@
 					(x12 `(sxn_syl3 natvInj ,n1 ,n2 ,(tr (sym e1) e2))))
 				`(exp ,(tr t1 `(Lsyl abs_tyCg ,x12) (sym t2)))))
 		(theorem F pub abs_tyFun ((E class) (y u v set)) #"pr y u e. abs_tyOf E -> pr y v e. abs_tyOf E -> u = v"
-			`(Lsyl (!! eex x1 @ Lcom12 @ Lsyl (!! eex x2 @ Lcom12 abs_tyFunP) (bi1i (!! abs_tyAt x2))) (bi1i (!! abs_tyAt x1))))))
+			`(Lsyl (!! eex x1 @ Lcom12 @ Lsyl (!! eex x2 @ Lcom12 abs_tyFunP) (bi1i (!! abs_tyAt x2))) (bi1i (!! abs_tyAt x1))))
+		(theorem F local abs_a1Cg ((A B class)) #"A = B -> sx_arg1 A = sx_arg1 B" '(:steps (by congr)))
+		(theorem F local abs_a2Cg ((A B class)) #"A = B -> sx_arg2 A = sx_arg2 B" '(:steps (by congr)))
+		(define fx '(La1i ws_fstPr))
+		(define sn '(La1i ws_sndPr))
+		(define hd `(Lsyl Teqeq1 (Lsyl sx_headEq ,fx)))
+		(define szT '(mpbird (La1i (ax_mp ws_fstPr sx_sizedEq)) (Lsyl anl anl)))
+		(define set1 '(Lsyl anr anl))
+		(theorem F local abs_hasStep ((X1 X2 class))
+			#"sx_sized X1 -> ws_isSet X1 -> ws_isSet X2 -> ab_has X1 X2 = ws_if (sx_head X1 = sym_Nil) sx_False (ws_if (nat_eq (sx_arg1 (sx_arg1 X1)) X2 = sx_True) sx_True (ab_has (sx_arg2 X1) X2))"
+			`(exp (exp ,(tr `(sylc ab_has_eq ,set1 anr) `(Lsyl ws_ifT ,szT)
+				`(sxn_syl3 ws_ifEq ,hd ,refl
+					(sxn_syl3 ws_ifEq (Lsyl Teqeq1 (sylc nat_eqEq (Lsyl abs_a1Cg (Lsyl abs_a1Cg ,fx)) ,sn)) ,refl
+						,(tr '(La1i ab_has__rc_app) `(sylc ab_hasEq (Lsyl abs_a2Cg ,fx) ,sn))))))))
+		(theorem F local abs_tlookStep ((X1 X2 class))
+			#"sx_sized X1 -> ws_isSet X1 -> ws_isSet X2 -> ab_tlook X1 X2 = ws_if (sx_head X1 = sym_Nil) (sx_bBv sx_Z) (ws_if (nat_eq (sx_arg1 (sx_arg1 X1)) X2 = sx_True) (sx_arg2 (sx_arg1 X1)) (ab_tlook (sx_arg2 X1) X2))"
+			`(exp (exp ,(tr `(sylc ab_tlook_eq ,set1 anr) `(Lsyl ws_ifT ,szT)
+				`(sxn_syl3 ws_ifEq ,hd ,refl
+					(sxn_syl3 ws_ifEq (Lsyl Teqeq1 (sylc nat_eqEq (Lsyl abs_a1Cg (Lsyl abs_a1Cg ,fx)) ,sn)) (Lsyl abs_a2Cg (Lsyl abs_a1Cg ,fx))
+						,(tr '(La1i ab_tlook__rc_app) `(sylc ab_tlookEq (Lsyl abs_a2Cg ,fx) ,sn))))))))
+		(define (h k n) (cond ((= n 1) 'Lid) ((= k n) 'anr) (else `(Lsyl ,(h k (- n 1)) anl))))
+		(define (ne a b) `(mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne a b))))
+		(define tb-sized '(ax_mp sxt_TBindSized sx_isListSized))
+		(define (cons-t nX tT lE) `(sylc sx_isList_Cons (Lsyl sx_isTBind_el (sylc sx_isTBind_tbind ,nX ,tT)) ,lE))
+		(define hyps4 "sx_isNat X -> sx_isBTy T -> sx_isList sxt_TBind E -> sx_isNat N -> ")
+		# a Cons of a binding, under its typing and the set of N, at its step
+		(define (cons-step step)
+			(lets ((cT (cons-t (h 1 4) (h 2 4) (h 3 4))) (nN `(Lsyl sx_indSet ,(h 4 4))))
+				`(Lmpd ,nN (Lmpd (Lsyl sx_indSet ,cT) (Lsyl ,step (Lsyl ,tb-sized ,cT))))))
+		(define a1c (tr '(Lsyl abs_a1Cg (La1i sx_arg1Node)) '(La1i sx_arg1Node)))
+		(define cond-c `(Lsyl Teqeq1 (sylc nat_eqEq ,a1c ,refl)))
+		(theorem F local abs_hasCons ((X T E N class))
+			(string-append hyps4 "ab_has (sx_Cons (sx_tbind X T) E) N = ws_if (nat_eq X N = sx_True) sx_True (ab_has E N)")
+			`(exp (exp (exp ,(tr (cons-step 'abs_hasStep) `(Lsyl ws_ifF ,(ne 'Cons 'Nil))
+				`(sxn_syl3 ws_ifEq ,cond-c ,refl (sylc ab_hasEq (La1i sx_arg2Node) ,refl)))))))
+		(theorem F local abs_tlookCons ((X T E N class))
+			(string-append hyps4 "ab_tlook (sx_Cons (sx_tbind X T) E) N = ws_if (nat_eq X N = sx_True) T (ab_tlook E N)")
+			`(exp (exp (exp ,(tr (cons-step 'abs_tlookStep) `(Lsyl ws_ifF ,(ne 'Cons 'Nil))
+				`(sxn_syl3 ws_ifEq ,cond-c ,(tr '(Lsyl abs_a2Cg (La1i sx_arg1Node)) '(La1i sx_arg2Node)) (sylc ab_tlookEq (La1i sx_arg2Node) ,refl)))))))))
