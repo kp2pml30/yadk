@@ -51,6 +51,18 @@
 					(k `(iand (iand ,(snd b) ,(snd (snd (fst b)))) ,sg))
 					(keep `(sylc (!! eximd p1 (!! eximd s1 (!! eximd m1 (exp ,k)))) anl anr)))
 				(with-dummies (a x d) `(exp @ exp @ exp @ exp @ Lmpd ,run @ eord (exp (Lsyl orl anr)) (exp (Lsyl orr ,keep))))))
+		(theorem F abp_atC ((N W C Q D A B R K M G J T R2 K2 M2 G2 J2 T2 class))
+			#"((R = R2 /\ K = K2) /\ (M = M2 /\ G = G2)) /\ (J = J2 /\ T = T2) -> ((((A = elf_state Q R K /\ B = yb_state M G J) /\ (elf_image K N = W /\ (pr J (pr T (pr Q D)) e. C /\ paLT mz D))) /\ (abp_regs R /\ (abp_cells K G T /\ abp_mem N K M))) <-> (((A = elf_state Q R2 K2 /\ B = yb_state M2 G2 J2) /\ (elf_image K2 N = W /\ (pr J2 (pr T2 (pr Q D)) e. C /\ paLT mz D))) /\ (abp_regs R2 /\ (abp_cells K2 G2 T2 /\ abp_mem N K2 M2))))"
+			(proof (by congr)))
+		(theorem F pub abp_atI ((N W C Q D R K M G J T class) (hr #"xSet R") (hk #"xSet K") (hm #"xSet M") (hg #"xSet G") (hj #"xSet J") (ht #"xSet T"))
+			#"elf_image K N = W -> pr J (pr T (pr Q D)) e. C /\ paLT mz D -> abp_regs R -> abp_cells K G T -> abp_mem N K M -> abp_at N W C (elf_state Q R K) (yb_state M G J) Q D"
+			(let* ((g0 (λ (i) `(Lsyl ,(if (= i 0) (up 4) (at 4 i)) ,(up 6))))
+					(eq (λ (i) (at 6 i)))
+					(eqs `(iand (iand (iand ,(eq 1) ,(eq 2)) (iand ,(eq 3) ,(eq 4))) (iand ,(eq 5) ,(eq 6))))
+					(body `(iand (iand (iand ,same ,same) (iand ,(g0 0) ,(g0 1))) (iand ,(g0 2) (iand ,(g0 3) ,(g0 4))))))
+				(with-dummies (r k m g j t)
+					`(exp @ exp @ exp @ exp @ xPut hr @ xPut hk @ xPut hm @ xPut hg @ xPut hj @ xPut ht @
+						mpbird (Lsyl abp_atC ,eqs) ,body))))
 		(theorem F abp_setEl ((G X U W class) (a set) (hw #"xSet W"))
 			#"pr a W e. yb_set G X U <-> (a = X /\ W = U \/ ~ a = X /\ pr a W e. G)"
 			'(ibii

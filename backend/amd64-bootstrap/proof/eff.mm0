@@ -20,6 +20,10 @@ theorem abp_runCopyI (W N Y: class) (q r k z n w: set) {p1 s1 m1: set}:
     elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u1)))) n w ->
     w = pr (elf_state q r k) mz \/ E. p1 E. s1 E. m1 ((w = pr (elf_state p1 s1 m1) mz /\ elf_image m1 N = W) /\
       ((p1 = pAdd q (Tb1 (Tb1 u1)) /\ m1 = k) /\ (abp_regs s1 /\ mem_raw_loadRel k (abp_cell Y) u8 (x_reg s1 x_rax)))) $;
+--| The ELF state and the bottom's state of a code of `C`, the registers, the cells and the memory as `abp_at` asks
+theorem abp_atI (N W C Q D R K M G J T: class) (hr: $ xSet R $) (hk: $ xSet K $) (hm: $ xSet M $) (hg: $ xSet G $)
+  (hj: $ xSet J $) (ht: $ xSet T $): $ elf_image K N = W -> pr J (pr T (pr Q D)) e. C /\ paLT mz D -> abp_regs R ->
+    abp_cells K G T -> abp_mem N K M -> abp_at N W C (elf_state Q R K) (yb_state M G J) Q D $;
 --| A let of `x` to `z` of type `u`, its cell set to `z` and the others kept
 theorem abp_cellsSet (K G T K2: class) (x u z: set): $ pNat x /\ paLT x u1000 -> abp_cells K G T -> abp_cellsBut K K2 x ->
   mem_raw_loadRel K2 (abp_cell x) u8 z -> abp_cells K2 (yb_set G x (pr u z)) (yb_set T x u) $;
