@@ -279,4 +279,51 @@
 			(let* ((env0 `((L ,(hyp 4 0)) (A ,(hyp 4 1)) (C ,(hyp 4 2))))
 					(env (cons (by-def 'B '(pAdd (ms A) C) `(opsSym ,(hyp 4 3)) env0) env0)))
 				(exps 3 (eqn '(pAdd (pAdd (pAdd L (pMul u8 A)) u8) (pMul u8 C)) '(pAdd L (pMul u8 B)) env))))
+		# F A1 ... An at CTX, each Ai proving its antecedent at CTX
+		(define (app f a . as) (fold (λ (acc x) `(Lmpd ,x ,acc)) `(Lsyl ,f ,a) as))
+		(define lo '(pAdd u10000000 u8000))
+		(define top '(pAdd u10000000 u10000))
+		(theorem F abp_mvSlC ((M M2 B L class)) #"M = M2 -> bytes_slice M B L = bytes_slice M2 B L" (proof (by congr)))
+		(theorem F abp_mvSlA ((M B B2 L class)) #"B = B2 -> bytes_slice M B L = bytes_slice M B2 L" (proof (by congr)))
+		(theorem F abp_mvCellC ((M Y Y2 class)) #"Y = Y2 -> bytes_slice M (abp_cell Y) u8 = bytes_slice M (abp_cell Y2) u8" (proof (by congr)))
+		(theorem F abp_mvPrC ((X X2 Y A class)) #"X = X2 -> (pr X Y e. A <-> pr X2 Y e. A)" (proof (by congr)))
+		(theorem F abp_mvKPushC ((W P P2 Y class)) #"P = P2 -> (abp_kPush W P Y <-> abp_kPush W P2 Y)" (proof (by congr)))
+		(theorem F abp_mvKPopC ((W P P2 Y class)) #"P = P2 -> (abp_kPop W P Y <-> abp_kPop W P2 Y)" (proof (by congr)))
+		(theorem F abp_mvLeC ((A B B2 class)) #"B = B2 -> ((A = B \/ paLT A B) <-> (A = B2 \/ paLT A B2))" (proof (by congr)))
+		# A store elsewhere keeps a window of 8
+		(theorem F abp_mvStKeep ((M A X M2 B class))
+			#"pNat A -> pNat B -> (~ paLT B (pAdd A u8) \/ ~ paLT A (pAdd B u8)) -> mem_raw_storeRel M A u8 X M2 -> bytes_slice M2 B u8 = bytes_slice M B u8"
+			`(exp @ exp @ exp @ mEqTrd (Lsyl abp_mvSlC ,(pth (hyp 4 3) 'anr 'anr)) @ Lmpd ,(hyp 4 2) @ sylc abp_sliceKeep ,(hyp 4 0) ,(hyp 4 1)))
+		(theorem F abp_mvStAt ((M A X M2 class)) #"pNat A -> mem_raw_storeRel M A u8 X M2 -> bytes_slice M2 A u8 = mem_raw_le u8 X"
+			'(exp @ Lsyl anr @ Lsyl anr @ sylc mem_raw_storeLoad anl anr))
+		# A word of the stack, from 0x10008000 up, is above every cell
+		(theorem F abp_mvCellLo ((Y F class) (bound d set))
+			#"pNat Y -> paLT Y u1000 -> pNat F -> ~ paLT (pAdd (pAdd u10000000 u8000) F) (pAdd (abp_cell Y) u8)"
+			(let* ((env `((Y ,(sh 1 (hyp 3 0))) (F ,(sh 1 (hyp 3 2))) (d (Lsyl indNatCv anrl))))
+					(a2 `(pAdd (pAdd u10000000 (pMul u8 (pAdd (ms Y) d))) F))
+					(eq `(Lsyl Taddeq1 (Taddeq2d (mEqTrd (Tmuleq2d anrr) (La1i ,(bkM-mul 8 #x1000)))))))
+				(exps 2 `(!! opsUse d ,(hyp 3 1) (mpbid (noteqd (Lsyl word_ltCongL ,eq)) ,(nlt a2 '(pAdd (abp_cell Y) u8) env))))))
+		(theorem F abp_mvCellKeep ((M F X M2 Y class) (bound d set))
+			#"pNat F -> mem_raw_storeRel M (pAdd (pAdd u10000000 u8000) F) u8 X M2 -> (pNat Y /\ paLT Y u1000) -> bytes_slice M2 (abp_cell Y) u8 = bytes_slice M (abp_cell Y) u8"
+			(let ((env `((F ,(hyp 3 0)) (Y ,(pth (hyp 3 2) 'anl)))))
+				(exps 2 (app 'abp_mvStKeep (nat-of `(pAdd ,lo F) env) (nat-of '(abp_cell Y) env)
+					`(Lsyl orr ,(app '(!! abp_mvCellLo d) (pth (hyp 3 2) 'anl) (pth (hyp 3 2) 'anr) (hyp 3 0))) (hyp 3 1)))))
+		(theorem F abp_mvCellKeep2 ((M F X M2 Y class) (bound d set))
+			#"pNat F -> mem_raw_storeRel M (abp_cell Y) u8 X M2 -> (pNat Y /\ paLT Y u1000) -> bytes_slice M2 (pAdd (pAdd u10000000 u8000) F) u8 = bytes_slice M (pAdd (pAdd u10000000 u8000) F) u8"
+			(let ((env `((F ,(hyp 3 0)) (Y ,(pth (hyp 3 2) 'anl)))))
+				(exps 2 (app 'abp_mvStKeep (nat-of '(abp_cell Y) env) (nat-of `(pAdd ,lo F) env)
+					`(Lsyl orl ,(app '(!! abp_mvCellLo d) (pth (hyp 3 2) 'anl) (pth (hyp 3 2) 'anr) (hyp 3 0))) (hyp 3 1)))))
+		# A word of the stack at H: within the second segment
+		(theorem F abp_mvStk ((F H G class))
+			#"pNat F -> pAdd (pAdd u10000000 u8000) F = H -> pNat G -> pAdd (pAdd H u8) G = pAdd u10000000 u10000 -> (pNat H /\ (u10000000 = H \/ paLT u10000000 H)) /\ ((pAdd H u8 = pAdd u10000000 u10000 \/ paLT (pAdd H u8) (pAdd u10000000 u10000)) /\ paLT (pAdd H u8) word_mod64)"
+			(let* ((env0 `((F ,(hyp 4 0)) (G ,(hyp 4 2)))) (env (cons (by-def 'H `(pAdd ,lo F) `(opsSym ,(hyp 4 1)) env0) env0))
+					(nh8 (nat-of '(pAdd H u8) env))
+					(le-top `(bytes_gapCases ,nh8 ,(hyp 4 2) ,(hyp 4 3))))
+				(exps 3 `(iand (iand ,(nat-of 'H env) ,(le 'u10000000 'H env))
+					(iand ,le-top ,(app 'abp_mvLeLt nh8 le-top `(mpbird (Lsyl word_ltCongL (La1i ,(bkM-add #x10000000 #x10000))) (La1i ,(bkM-lt #x10010000 (expt 2 64))))))))))
+		(theorem F abp_mvMapI ((X A class) (bound v u w set))
+			#"pNat X -> abp_ybMap A -> pr X v e. A -> pr X u e. A -> v = u"
+			(exps 3 `(!! opsUseNat w ,(hyp 4 0) (Lmpd (mpbird (Lsyl abp_mvPrC anrr) ,(sh 1 (hyp 4 3)))
+				(Lmpd (mpbird (Lsyl abp_mvPrC anrr) ,(sh 1 (hyp 4 2)))
+					(Lsyl (!! eal u) (Lsyl (!! eal v) (Lsyl (!! eal w) ,(sh 1 (hyp 4 1))))))))))
 	))
