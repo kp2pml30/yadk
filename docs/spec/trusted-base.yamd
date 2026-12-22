@@ -1,0 +1,43 @@
+#use(std/code)
+#use(std/xref)
+
+#section{Trusted Base}::
+
+What a reader has to believe, and cannot have checked, to believe a theorem of this project about a program that runs
+
+#section{Trusted}
+	#list(style: "-")
+		#item
+			#strong{TB1.1} The logic: MM0 itself, and the axioms on top of it. All are in #code{logic/zf/set.mm0}:
+			first-order logic with equality, the axioms of ZF, and classes. The axiom of choice is not used
+		#item
+			#strong{TB1.2} The checker: #code{mm0-c}, at the revision that the flake pins, with the C compiler that built it
+			and the machine that runs it
+		#item
+			#strong{TB1.3} The statement: the text of the theorem and every definition that it reaches, with the semantics of
+			the source language among them. A theorem with a wrong statement is proven all the same
+		#item
+			#strong{TB1.4} The models of the machine: the CPU (#code{model/amd64}) and the operating system
+			(#code{model/linux}). That the real ones behave so is tested, for the CPU by #code{model/amd64/cpu.py}, and
+			cannot be proven
+		#item
+			#strong{TB1.5} The step from the theorem to a file: a theorem is about octets and about a program as a term.
+			What reads the input into a term, or writes the octets of a theorem into a file, is trusted; for a certified
+			command see SX7.7 of #doc-ref("frontend/sx")
+
+#section{Not Trusted}
+	#list(style: "-")
+		#item: #strong{TB2.1} The elaborator, its tactics and its cache (EL1.1 of #doc-ref("elab/index")), and #code{ya-lisp} where it only makes proofs
+		#item: #strong{TB2.2} Any proof, the #code{.scm} files and the MMB: #code{mm0-c} checks the MMB
+		#item: #strong{TB2.3} A frontend, a pass or a backend that has a theorem, as far as the theorem says
+
+#section{Checks}
+	#list(style: "-")
+		#item
+			#strong{TB3.1} The gates compare the axioms, the primitive terms and the sorts under a theorem with
+			#code{elab/hello/primitives.allow}, so a new axiom does not enter unnoticed
+		#item
+			#strong{TB3.2} What a statement leaves out is not promised. Refinement of traces (#code{model/trace.mm0}) says
+			nothing about an end: a program that loops silently for ever refines any program that can start
+
+A host that runs programs of others trusts more; see #doc-ref("yair/untrusted")
