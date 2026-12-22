@@ -4,3 +4,12 @@ import "top.mm0";
 def abp_mvKeep (E W K M: class) (.i .o .p: set): wff = $ elf_image M E = W /\
   ((mem_raw_readable M u10000000 u10000 /\ A. i A. o A. p (bytes_at M i o -> bytes_at M i p -> o = p)) /\
    A. i A. o ((paLT i u10000000 \/ ~ paLT i (pAdd u10000000 u10000)) -> (bytes_at M i o <-> bytes_at K i o))) $;
+--| After the moves: the registers `R`, the memory kept, and the cell of each position `k + 1` of `A` that of its name
+def abp_mvEnd (E W A R K S M: class) (.j .k .y .v: set): wff = $ A. j x_reg S j = x_reg R j /\ (abp_mvKeep E W K M /\
+  A. k A. y A. v ((pNat k /\ pr (ms k) y e. A) -> (pNat y /\ paLT y u1000) -> mem_raw_loadRel K (abp_cell y) u8 v ->
+    mem_raw_loadRel M (abp_cell (ms k)) u8 v)) $;
+--| ELF state `V` in the code at `Q` of `D` octets, from registers `R` and memory `K`: the memory kept, and each step either
+--| within the code with it kept, or to `P` after the moves of `A`
+def abp_mvGo (E W Q D A R K P V: class) (.p .s .m .u .p2 .s2 .m2: set): wff = $ E. p E. s E. m (V = pr (elf_state p s m) mz /\
+  (abp_mvKeep E W K m /\ A. u (pr (elf_state p s m) u e. elf_step E -> E. p2 E. s2 E. m2 (u = pr mz (elf_state p2 s2 m2) /\
+    ((paLT Q p2 /\ paLT p2 (pAdd Q D)) /\ abp_mvKeep E W K m2 \/ p2 = P /\ abp_mvEnd E W A R K s2 m2))))) $;

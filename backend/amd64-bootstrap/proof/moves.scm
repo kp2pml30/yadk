@@ -564,23 +564,23 @@
 						'(mpbid (Lsyl abp_mvS2C (iand (La1i mEqId) anrr)) anl)))))))))
 		# A state after a push or a pop is past Rb, and within 12 N of it
 		(theorem F abp_mvPos1 ((E W K R A N Rb L Z J U P S M class))
-			#"pNat Rb -> pNat J -> abp_mvS1 E W K R A N Rb L Z (ms J) U P S M -> paLT Rb P /\ (P = pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N) \/ paLT P (pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)))"
+			#"pNat Rb -> pNat J -> abp_mvS1 E W K R A N Rb L Z (ms J) U P S M -> pNat P /\ (paLT Rb P /\ (P = pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N) \/ paLT P (pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N))))"
 			(let* ((s (hyp 3 2)) (env0 `((Rb ,(hyp 3 0)) (J ,(hyp 3 1)) (U ,(pth s 'anl 'anl 'anr 'anl))))
 					(env1 (cons (by-def 'N '(pAdd (ms J) U) `(opsSym ,(pth s 'anl 'anl 'anr 'anr)) env0) env0))
 					(env (cons (by-def 'P '(pAdd Rb (pMul (Tb0 (Tb1 u1)) (ms J))) (pth s 'anl 'anr 'anl) env1) env1)))
-				(exps 2 `(iand ,(lt 'Rb 'P env) ,(le 'P '(pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)) env)))))
+				(exps 2 `(iand ,(nat-of 'P env) (iand ,(lt 'Rb 'P env) ,(le 'P '(pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)) env))))))
 		(theorem F abp_mvPos2 ((E W K R A N Rb L Z I C P S M class))
-			#"pNat Rb -> pNat I -> abp_mvS2 E W K R A N Rb L Z (ms I) C P S M -> paLT Rb P /\ (P = pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N) \/ paLT P (pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)))"
+			#"pNat Rb -> pNat I -> abp_mvS2 E W K R A N Rb L Z (ms I) C P S M -> pNat P /\ (paLT Rb P /\ (P = pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N) \/ paLT P (pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N))))"
 			(let* ((s (hyp 3 2)) (env0 `((Rb ,(hyp 3 0)) (I ,(hyp 3 1)) (C ,(pth s 'anl 'anl 'anr 'anl))))
 					(env1 (cons (by-def 'N '(pAdd (ms I) C) `(opsSym ,(pth s 'anl 'anl 'anr 'anr)) env0) env0))
 					(env (cons (by-def 'P '(pAdd Rb (pMul (Tb0 (Tb1 u1)) (pAdd N (ms I)))) (pth s 'anl 'anr 'anl) env1) env1)))
-				(exps 2 `(iand ,(lt 'Rb 'P env) ,(le 'P '(pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)) env)))))
+				(exps 2 `(iand ,(nat-of 'P env) (iand ,(lt 'Rb 'P env) ,(le 'P '(pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)) env))))))
 		(define push-bv '(a1 x d1 t1 r1 y0 k h y d w1 e1 e2 e3 e4))
 		(define pop-bv '(a1 x d1 t1 k h y d e1 e2 e3 e4))
 		(define (twelve-n rb) `(pAdd ,rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)))
 		# A step of the moves: to the next push or pop, or past them, past Rb and within 12 N of it
 		(theorem F abp_mvArStep ((E W K R A N Rb L F G Z P S M P2 S2 M2 class) (bound j u i c a1 x d1 t1 r1 y0 k h y d w1 e1 e2 e3 e4 set))
-			#"abp_mvCtx W Rb A N L F G R -> abp_mvAr E W K R A N Rb L Z P S M -> cpu_ins W P S M P2 S2 M2 -> elf_image M2 E = W -> (abp_mvAr E W K R A N Rb L Z P2 S2 M2 \/ abp_mvS2 E W K R A N Rb L Z N mz P2 S2 M2) /\ (paLT Rb P2 /\ (P2 = pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N) \/ paLT P2 (pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N))))"
+			#"abp_mvCtx W Rb A N L F G R -> abp_mvAr E W K R A N Rb L Z P S M -> cpu_ins W P S M P2 S2 M2 -> elf_image M2 E = W -> (abp_mvAr E W K R A N Rb L Z P2 S2 M2 \/ abp_mvS2 E W K R A N Rb L Z N mz P2 S2 M2) /\ (pNat P2 /\ (paLT Rb P2 /\ (P2 = pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N) \/ paLT P2 (pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)))))"
 			(let* ((c (hyp 4 0)) (nRb (pth c 'anl 'anl 'anl))
 					(pushed (app `(!! abp_mvPushS ,@push-bv) (sh 1 c) 'anrr 'anrl (sh 1 (hyp 4 2)) (sh 1 (hyp 4 3))))
 					(popped (app `(!! abp_mvPopS ,@pop-bv) (sh 1 c) 'anrr 'anrl (sh 1 (hyp 4 2)) (sh 1 (hyp 4 3)))))
@@ -607,4 +607,28 @@
 						`(mpbird (Lsyl bNatCong ,eP) ,(nat-of '(pAdd Rb (pMul (Tb0 (Tb1 u1)) (pAdd N i))) `((Rb ,nRb) (i ,nj) (N ,nN))))
 						(pth `(mpbird (Lsyl abp_mvKPopC2 (iand ,eP (La1i mEqId))) ,(app '(!! abp_mvPopK e1 e2) kA nj 'anrl eq)) 'anl 'anl))))
 				(exps 1 `(Lmpd ,(hyp 2 1) (eord (!! opsElim j (!! opsElim u (exp ,push-ne))) (!! opsElim i (!! opsElim c (exp ,pop-ne))))))))
+		(def F abp_mvEnd ((E W A R K S M class) (dummy j k y v set)) wff
+			#"A. j x_reg S j = x_reg R j /\ (abp_mvKeep E W K M /\ A. k A. y A. v ((pNat k /\ pr (ms k) y e. A) -> (pNat y /\ paLT y u1000) -> mem_raw_loadRel K (abp_cell y) u8 v -> mem_raw_loadRel M (abp_cell (ms k)) u8 v))")
+		(def F abp_mvGo ((E W Q D A R K P V class) (dummy p s m u p2 s2 m2 set)) wff
+			#"E. p E. s E. m (V = pr (elf_state p s m) mz /\ (abp_mvKeep E W K m /\ A. u (pr (elf_state p s m) u e. elf_step E -> E. p2 E. s2 E. m2 (u = pr mz (elf_state p2 s2 m2) /\ ((paLT Q p2 /\ paLT p2 (pAdd Q D)) /\ abp_mvKeep E W K m2 \/ p2 = P /\ abp_mvEnd E W A R K s2 m2)))))")
+		(theorem F abp_mvEndR ((R S class) (bound j set))
+			#"abp_mvRegs R S -> x_reg S cpu_rsp = x_reg R cpu_rsp -> A. j x_reg S j = x_reg R j"
+			'(exp @ !! iald j @ casesd
+				(exp @ mEqTrd (Lsyl abp_mvRegC anr) @ mEqTrd (Lsyl anr anl) @ Lsyl abp_mvRegC @ opsSym anr)
+				(exp @ Lmpd anr @ Lsyl (!! eal j) @ Lsyl anl anl)))
+		(theorem F abp_mvLdU ((M A X Y class)) #"mem_raw_loadRel M A u8 X -> mem_raw_loadRel M A u8 Y -> X = Y"
+			(exps 1 (app 'abpD_leInj (n 8) (pth 'anl 'anr 'anl) (pth 'anr 'anr 'anl) `(mEqTrd (opsSym ,(pth 'anl 'anr 'anr)) ,(pth 'anr 'anr 'anr)))))
+		# Past the pops: each cell of a position holds the word of its name
+		(theorem F abp_mvEndL ((W Rb A N K M class) (bound k y v i k2 d set))
+			#"abp_kArgs W Rb A N -> abp_mvDst A N K M N -> A. k A. y A. v ((pNat k /\ pr (ms k) y e. A) -> (pNat y /\ paLT y u1000) -> mem_raw_loadRel K (abp_cell y) u8 v -> mem_raw_loadRel M (abp_cell (ms k)) u8 v)"
+			(let* ((a1 (sh 2 'anr)) (a2 (sh 1 'anr)) (a3 'anr) (nk (pth a1 'anl)) (prk (pth a1 'anr))
+					(pos (pth (sh 4 'anl) 'anr 'anl))
+					(ex (mp (pth pos '(!! eal i) '(!! eal y)) `(mpbird (Lsyl abp_mvPrC anrr) ,(sh 1 prk))))
+					(mskk2 `(mEqTrd (opsSym ,(sh 2 'anrr)) ,(sh 1 'anrl)))
+					(eq2 `(mEqTrd (Lsyl Taddeq1 ,mskk2) anrr))
+					(nd '(Lsyl indNatCv anrl)) (nk6 (sh 3 nk))
+					(ltdN `(word_ltI ,nk6 (mEqTrd ,(eqn '(pAdd (ms d) k) '(pAdd (ms k) d) `((k ,nk6) (d ,nd))) ,eq2)))
+					(sl (mp (pth (sh 6 'anr) '(!! eal k) '(!! eal d) '(!! eal y)) `(iand (iand ,nk6 ,nd) ,eq2) ltdN (sh 3 prk) (sh 3 a2))))
+				(with-dummies (m1) (exps 1 `(!! iald k (!! iald y (!! iald v ,(exps 3
+					`(!! opsUseNat i (Lsyl pSuccNat ,nk) (!! opsUse k2 ,ex (!! opsUse d (Lsyl anr anr) ,(app 'abp_mvLoadT sl (sh 3 a3)))))))))))))
 	))
