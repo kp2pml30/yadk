@@ -130,8 +130,25 @@ for case in failed ahead twice sort crash; do
 	(($(hits warm) > 0)) || fail "$case: no hits"
 done
 
-# a sweep keeps what runs in progress may hold, whatever the limit
-YA_ELAB_CACHE_MIB=0 run swept good 2 0
-YA_ELAB_CACHE_MIB=0 run warm good 2 0
+# the sweep when a run ends keeps what another in progress may hold, those used since it started, whatever the
+# limit; once none is in progress, killed ones too, the limit holds
+entries() { find "$s/cache/elab/theorem" -type f ! -name '.*' | wc -l; }
+run warm good 2 0
 expect warm $all
+held=$(entries)
+unused=$s/cache/elab/theorem/00/00/$(printf '%048d' 0)
+mkdir -p -- "${unused%/*}"
+truncate -s 2M "$unused"
+touch -d '3 hours ago' "$unused"
+exec {live}<"$s/cache/elab/theorem/.live"
+flock -s "$live"
+YA_ELAB_CACHE_MIB=0 run beside good 2 0
+[[ ! -e $unused ]] || fail 'an unused entry escaped the limit'
+[[ $(entries) == "$held" ]] || fail "$(entries) of $held entries left beside a run in progress"
+exec {live}<&-
+YA_ELAB_CACHE_MIB=1 run swept good 2 0
+expect swept $all
+(($(find "$s/cache/elab/theorem" -type f ! -name '.*' -printf '%s\n' | awk '{ n += $1 } END { print n + 0 }') <= 1048576)) || fail 'the limit does not hold'
+YA_ELAB_CACHE_MIB=0 run swept good 2 0
+[[ $(entries) == 0 ]] || fail "$(entries) entries with a limit of 0"
 echo 'thm-cache: hits and misses as expected, every MMB and report as with no cache'

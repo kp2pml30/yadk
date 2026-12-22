@@ -12,7 +12,7 @@
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 load)
 		(core error) (core text) (core form) (core elab) (core entry) (core model) (core job) (core cache) (core place) (core thm-jobs) (out mmu) (out mmb) (out link)
-		(only (ya sys) sys-export-keys sys-library-sources) (only (ya cache) make-cache cache-sweep)
+		(only (ya sys) sys-export-keys sys-library-sources) (only (ya cache) make-cache cache-hold cache-sweep)
 		(only (ya hash) blake3) (only (ya par) par-jobs))
 	(export proof-main open-run ready-decls placed form-lines decl-line)
 	(begin
@@ -532,11 +532,16 @@
 					(put 'file file)
 					(put 'lines (form-lines text)))))
 
+		# where the result cache has theorems (core thm-jobs)
+		(define theorem-entries '("elab" "theorem"))
+
 		(define (run-main sys f)
 			(lets ((t0 (sys-clock sys)) (cl (command-line sys)) (run (parse-args (cdr cl))))
 				(if (string? run)
 					(begin (write-stderr sys (string-append run "\n")) 2)
 					(lets ((memo (and (not (opt run 'only)) (not (opt run 'variants)) (not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)) (opt run 'cache)))
+							# the link reads the entries of theorems proven long before
+							(_ (and memo (cache-hold (make-cache (sys-fs sys) memo) theorem-entries)))
 							(run (open-run sys f run (car cl) memo))
 							# MMB objects made as theorems are proven, their proofs dropped, unless an output reads them
 							(run (put run 'objects
@@ -566,9 +571,8 @@
 							(if memo
 								(let ((cache (make-cache (sys-fs sys) memo)))
 									(cache-sweep cache '(("elab" "unit") ("elab" "source") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB")
-									# of their own limit, so that a large program evicts no unit; those of the last 2
-									# days stay, as a run in progress reads its own at the link
-									(cache-sweep cache '(("elab" "theorem")) "YA_ELAB_CACHE_MIB" 172800)))
+									# of their own limit, so that a large program evicts no unit
+									(cache-sweep cache (list theorem-entries) "YA_ELAB_CACHE_MIB")))
 							status)))))
 
 		# (define main (proof-main F))
