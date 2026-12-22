@@ -7,7 +7,7 @@
 		(prefix (only (backend amd64 step stepK) F) backend/amd64/step/stepK:)
 		(prefix (only (backend amd64 step stepOp) F) backend/amd64/step/stepOp:)
 		(only (model amd64 mem sem) bkM-lt bkM-nat bkM-suc)
-		(only (backend amd64 block dcell) sApp sExps sH))
+		(only (backend amd64 block dcell) sApp sElim sExps sH))
 	(export F env-slot)
 	(begin
 		(define F (unit "backend/amd64/step/slotByte"))
@@ -67,7 +67,17 @@
 					((p4c_nsZx8) '(La1i p4c_nmZx8))
 					((p4c_nsLoad8) '(La1i p4c_nmLoad8))
 					(else `(exp (bkS_Tsyl3 p4c_noMmSlot anr anl (La1i ,ns)))))))
-		# `(reg-slot ex ns len pad st word)`: an instruction that writes 1 register, by its execution lemma `ex`
+		# Register `J` of `S` is the quadword at `A`, the others are those of `R`
+		(def F local p4cB_rdTo ((M A R S J class) (dummy x set)) wff #"E. x (a64_rd M A x /\ x_movEffect R S J x)")
+		(theorem F p4cB_rdAt ((M A R S J class)) #"p4cB_rdTo M A R S J -> a64_rd M A (x_reg S J)"
+			(with-dummies (aux1) '(!! eex x (mpbird (bkM_rdD (La1i mEqId) (La1i mEqId) (Lsyl anl anr)) anl))))
+		(theorem F p4cB_stRd ((M N K A R S J class) (bound j set))
+			#"x_seq M -> x_word N -> A. j (word_below (ms u10) j -> x_word (x_reg R j)) -> p4cB_rdTo K A R S J -> x_state M N S"
+			(sExps 4
+				`(Lmpd ,(sH 4 4)
+					,(sElim '(x) (apply sApp `(bkK_stMov ,@(map (λ (k) `(Lsyl ,(sH 4 k) anl)) '(1 2 3)) (Lsyl bkM_rdWord (Lsyl anl anr)) (Lsyl anr anr)))))))
+		# `(reg-slot ex ns len pad st word)`: an instruction that writes 1 register, by its execution lemma `ex`. `word`
+		# is `#f` where the effect says that the register gets a word
 		(define (reg-slot ex ns len pad st word)
 			(let*
 				((e (λ (i) `(Lsyl ,(sH 8 i) ,(sH 2 1)))) (u (λ (p) `(Lsyl ,p (Lsyl anl (Lsyl anl anl))))) (fx `(sylc ,ex anlr anr))
@@ -87,7 +97,7 @@
 																(iand (Lsyl anll ,fx)
 																	(iand
 																		(iand (mpbird (Lsyl bkK_k_x_seq_0 ,MM) (Lsyl anll ,(X 3)))
-																			(Lsyl anr ,(sApp st `(Lsyl anll ,(X 3)) `(Lsyl anlr ,(X 3)) `(Lsyl anr ,(X 3)) (word fx (X 3)) EFF)))
+																			(Lsyl anr ,(apply sApp `(,st (Lsyl anll ,(X 3)) (Lsyl anlr ,(X 3)) (Lsyl anr ,(X 3)) ,@(if word (list (word fx (X 3))) '()) ,EFF))))
 																		(iand (mpbird (Lsyl p4cK_mM ,MM) ,(X 4))
 																			(mpbird (Lsyl p4cK_phM ,MM) (Lmpd ,EFF (Lsyl anr (Lsyl anl anl)))))))))))))))))))))
 		(define (reg-word i)
@@ -107,16 +117,20 @@
 			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 				(reg-slot 'p4c_exLoad8 'p4c_nsLoad8 4 'bk_padE4 'bkK_stMov
 					(λ (fx st) `(Lmpd (Lsyl anl (Lsyl anr ,fx)) (La1i (Lsyl (imp p4cB_octW) (iand anlr anr))))))))
-		(theorem F p4cB_store8 ((L D class) (c0 tr p r m t k j M T q set) (bound m2 set))
-			#"p4cB_env L D c0 tr p r m t k j M T q -> p4c_ins L D j M T q p4_eStore8 -> A. m2 (p4_wr8 m (p4_idx r) (p4_al r) m2 -> p4c_mem L D m2 /\ p4c_ph L D c0 (ms k) r m2) -> p4c_next L D c0 tr t"
+		(theorem F p4cB_load64 ((L D class) (c0 tr p r m t k j M T q set) (bound r2 set))
+			#"p4cB_env L D c0 tr p r m t k j M T q -> p4c_ins L D j M T q p4_eLoad64 -> A. r2 (p4cB_rdTo m (p4_idx r) r r2 x_rax -> p4c_ph L D c0 (ms k) r2 m) -> p4c_next L D c0 tr t"
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14)
+				(reg-slot 'p4c_exLoad64 'p4c_nsLoad64 4 'bk_padE4 'p4cB_stRd #f)))
+		# `(wr-slot ex ns len pad)`: an instruction that writes memory
+		(define (wr-slot ex ns len pad)
 			(let*
-				((e (λ (i) `(Lsyl ,(sH 8 i) ,(sH 2 1)))) (u (λ (p) `(Lsyl ,p (Lsyl anl (Lsyl anl anl))))) (fx '(sylc p4c_exStore8 anlr anr))
+				((e (λ (i) `(Lsyl ,(sH 8 i) ,(sH 2 1)))) (u (λ (p) `(Lsyl ,p (Lsyl anl (Lsyl anl anl))))) (fx `(sylc ,ex anlr anr))
 					(R `(Lsyl anlr ,fx)) (W `(Lsyl anr ,fx))
 					(C `(Lmpd ,W (Lsyl anr (Lsyl anl anl)))))
 				(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 					(sExps 2
 						`(exp
-							,(sApp `(p4cB_seq ,@(no-sys 'p4c_nsStore8) ,(bkM-nat 3) ,(bkM-lt 3 10) (!! ax_gen i bk_padE3))
+							,(sApp `(p4cB_seq ,@(no-sys ns) ,(bkM-nat len) ,(bkM-lt len 10) (!! ax_gen i ,pad))
 								`(anwl ,(sH 2 1)) `(anwl ,(sH 2 2))
 								`(!! iald p2
 									(!! iald r2
@@ -128,4 +142,10 @@
 															(exp
 																(iand (Lsyl anll ,fx)
 																	(iand (iand (Lsyl anll (Lsyl anl ,W)) (Lsyl anr ,(sApp 'bkK_stSame `(Lsyl anll ,(u (e 3))) `(Lsyl anlr ,(u (e 3))) `(Lsyl anr ,(u (e 3))) R)))
-																		(iand (Lsyl anl ,C) (mpbird (Lsyl p4cK_phR ,R) (Lsyl anr ,C)))))))))))))))))))))
+																		(iand (Lsyl anl ,C) (mpbird (Lsyl p4cK_phR ,R) (Lsyl anr ,C)))))))))))))))))))
+		(theorem F p4cB_store8 ((L D class) (c0 tr p r m t k j M T q set) (bound m2 set))
+			#"p4cB_env L D c0 tr p r m t k j M T q -> p4c_ins L D j M T q p4_eStore8 -> A. m2 (p4_wr8 m (p4_idx r) (p4_al r) m2 -> p4c_mem L D m2 /\ p4c_ph L D c0 (ms k) r m2) -> p4c_next L D c0 tr t"
+			(wr-slot 'p4c_exStore8 'p4c_nsStore8 3 'bk_padE3))
+		(theorem F p4cB_store64 ((L D class) (c0 tr p r m t k j M T q set) (bound m2 set))
+			#"p4cB_env L D c0 tr p r m t k j M T q -> p4c_ins L D j M T q p4_eStore64 -> A. m2 (a64_wr m (p4_idx r) (x_reg r x_rax) m2 -> p4c_mem L D m2 /\ p4c_ph L D c0 (ms k) r m2) -> p4c_next L D c0 tr t"
+			(wr-slot 'p4c_exStore64 'p4c_nsStore64 4 'bk_padE4))))

@@ -7,7 +7,7 @@
 		(bootstrap sx-compiler src bk emit) (bootstrap sx-compiler src bk layout))
 	(export sx-cc-bk-image
 		c-bk-ltCode c-p4c-mcode c-p4c-jcode c-p4c-jcode-in c-p4c-jcode-out c-p4c-ureg c-p4c-uop c-p4c-ucode c-p4c-gcode
-		c-p4c-direct c-p4c-ins c-p4c-node-slots c-p4c-group c-p4c-E-spine c-p4c-E-blocks c-p4-eUd2 c-p4-st c-p4c-E c-p4c-enc
+		c-p4c-lim64 c-p4c-direct c-p4c-ins c-p4c-node-slots c-p4c-group c-p4c-E-spine c-p4c-E-blocks c-p4-eUd2 c-p4-st c-p4c-E c-p4c-enc
 		c-p4c-frame c-p4c-cells c-p4c-tabs c-p4c-DV c-bk-slot c-xg-pre c-xg-dpre c-p4-blob c-p4-oldBody c-p4-body
 		c-bk-patch c-p4-image c-p4c-image c-p4c-ok c-p4c-compile)
 	(begin
@@ -55,6 +55,8 @@
 					(Cons ,(c-bk-eMovI (c-x-rax) 1) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 28)
 					(Cons ,(c-bk-eMovI (c-x-rcx) 0) (Cons ,(c-bk-eJmp) (Cons ,(c-bk-eLd (c-x-rdx) x)
 					(Cons ,(c-bk-eLd (c-x-rcx) y) Nil)))))))))))))))))
+			# `p4c_lim64 Z`: the octet addresses below it are those of 8 octets within the length Z
+			(define-fn (c-p4c-lim64 (z Nat)) Nat (nat-sub z 7))
 			# DESC `E. r p4c_direct L D J M T X r`: the heap of the handle of the `mem` result that index x names in
 			# env (the defining operation of each environment cell, newest first); 0 where there is none
 			(define-fn (c-p4c-direct (d (Data c)) (env (List (Option (Term c)))) (x Idx)) Nat
@@ -78,7 +80,7 @@
 										(Cons ,(c-bk-eSt (c-x-rax) z) Nil)))
 								(('fMem h)
 									`(Cons ,(c-bk-eMovI (c-x-rax) (c-p4c-ha tot d (c-p4c-hix d h))) (Cons ,(c-bk-eSt (c-x-rax) z) Nil)))
-								((or 'fAdd64 'fSub64 'fEq64 ('fGet _) 'fLtU64 'fLoad8)
+								((or 'fAdd64 'fSub64 'fEq64 ('fGet _) 'fLtU64 'fLoad8 'fLoad64)
 									(match a
 										(('pair u ('pair w 'nil))
 											(let ((xu (c-p4c-xa tot n u)) (xw (c-p4c-xa tot n w)))
@@ -97,6 +99,9 @@
 														(list-append (c-p4c-mcode tot d n u w)
 															`(Cons ,(c-bk-eLdx) (Cons ,(c-bk-eSt (c-x-rax) z) Nil))))
 													('fLtU64 (c-bk-ltCode xu xw z))
+													('fLoad64
+														(list-append (c-p4c-gcode xu xw (c-p4c-lim64 (c-p4-hlen d (c-p4c-direct d env u))))
+															`(Cons ,(c-p4-eLoad64) (Cons ,(c-bk-eSt (c-x-rax) z) Nil))))
 													(_
 														(list-append (c-p4c-gcode xu xw (c-p4-hlen d (c-p4c-direct d env u)))
 															`(Cons ,(c-p4-eLoad8) (Cons ,(c-bk-eSt (c-x-rax) z) Nil)))))))
@@ -115,7 +120,11 @@
 										('eStore8
 											(list-append
 												(c-p4c-gcode (c-p4c-xa tot n u) (c-p4c-xa tot n w) (c-p4-hlen d (c-p4c-direct d env u)))
-												`(Cons ,(c-bk-eLd (c-x-rax) (c-p4c-xa tot n v)) (Cons ,(c-p4-eStore8) Nil))))))
+												`(Cons ,(c-bk-eLd (c-x-rax) (c-p4c-xa tot n v)) (Cons ,(c-p4-eStore8) Nil))))
+										('eStore64
+											(list-append
+												(c-p4c-gcode (c-p4c-xa tot n u) (c-p4c-xa tot n w) (c-p4c-lim64 (c-p4-hlen d (c-p4c-direct d env u))))
+												`(Cons ,(c-bk-eLd (c-x-rax) (c-p4c-xa tot n v)) (Cons ,(c-p4-eStore64) Nil))))))
 								(_ 'Nil)))
 						(('exit u)
 							`(Cons ,(c-bk-eLd (c-x-rdi) (c-p4c-xa tot n u)) (Cons ,(c-bk-eMovI (c-x-rax) (c-x-exitNr))

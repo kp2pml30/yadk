@@ -42,14 +42,14 @@
 		(theorem F sxs_tmEta ((T X class)) "sx_isc_Term T X -> sx_head X = sym_op -> X = sx_op (sx_arg1 X) (sx_arg2 X) (sx_arg3 X)"
 			(with-dummies (a1 b1 c1 x1 v1) 'sxs_tmEtaB))
 		# an fMem op: its handle an index, its decoding
-		(define op-heads '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fGet fAddr))
+		(define op-heads '(fConst1 fConst64 fEq64 fAdd64 fSub64 fZext8 fLoad8 fLoad64 fGet fAddr))
 		(theorem F sxs_opMemD ((G A class)) #"sx_head A = sym_fMem -> sxb_op G A = ir_fMem (sxb_idx (sx_arg1 A))"
 			(apply tr (append (map (λ (k) `(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 Lid) (La1i ,(sx-sym-ne 'fMem k))))) op-heads) (list '(Lsyl ws_ifT Lid)))))
-		(define op-inv '(eq eq eq eq eq eq eq eq eq hd hd hd hd fMem hd))
-		(define op-syms '(fEq64 fAdd64 fSub64 fZext8 fLoad8 fLtU64 fTrunc8 fShr32 fShl32 fConst1 fConst64 fGet fAddr fMem fTable))
+		(define op-inv '(eq eq eq eq eq eq eq eq eq eq hd hd hd hd fMem hd))
+		(define op-syms '(fEq64 fAdd64 fSub64 fZext8 fLoad8 fLtU64 fTrunc8 fShr32 fShl32 fLoad64 fConst1 fConst64 fGet fAddr fMem fTable))
 		(theorem F sxs_opMemI ((T A class)) #"sx_isc_Op T A -> sx_head A = sym_fMem -> sx_isc_Idx (sx_arg1 A)"
 			(curry 2 `(Lmpd (Lsyl sx_isc_OpInv anl)
-				,(ors 15 (λ (i) (case (list-ref op-inv (- i 1))
+				,(ors (length op-syms) (λ (i) (case (list-ref op-inv (- i 1))
 						((fMem) '(Lsyl anr anr))
 						((eq) (clash (list-ref op-syms (- i 1)) 'fMem (hdIs 'anr) '(Lsyl anr anl)))
 						(else (clash (list-ref op-syms (- i 1)) 'fMem '(Lsyl anl anr) '(Lsyl anr anl)))))))))

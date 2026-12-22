@@ -14,11 +14,11 @@
 		(def F local tm_d0 ((L D J M T F A class) (dummy b e h j l r s v x y set)) wff
 			#"E. l ((F = ir_fConst1 l /\ A = cz) /\ word_below word_mod1 l) \/ E. l ((F = ir_fConst64 l /\ A = cz) /\ word_below word_mod64 l) \/ ((F = ir_fEq64 \/ F = ir_fAdd64 \/ F = ir_fSub64 \/ F = ir_fLtU64) /\ E. x E. y (A = ir_l2 x y /\ (p4c_arg L J M T x (ir_tWord ir_w64) /\ p4c_arg L J M T y (ir_tWord ir_w64)))) \/ E. v E. s ((F = ir_fAddr v s /\ A = cz) /\ E. j E. b (word_below (bk_nb L) j /\ bk_at L j = ir_block v s b)) \/ E. h E. e ((F = ir_fTable h e /\ A = cz) /\ E. r (word_below (bk_nt (p4_old D)) r /\ (bk_th (p4_old D) r = h /\ bk_te (p4_old D) r = e))) \/ E. e (F = ir_fGet e /\ E. x E. y (A = ir_l2 x y /\ (p4c_arg L J M T x (ir_tTable ir_w64 e) /\ p4c_arg L J M T y (ir_tWord ir_w64))))")
 		(def F local tm_d1 ((L D J M T F A class) (dummy h r x y set)) wff
-			#"E. h ((F = ir_fMem h /\ A = cz) /\ E. r (word_below (p4_nh D) r /\ p4_handle D r = h)) \/ ((F = ir_fShr32 \/ F = ir_fShl32 \/ F = ir_fTrunc8) /\ E. x (A = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w64))) \/ (F = ir_fZext8 /\ E. x (A = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w8))) \/ (F = ir_fLoad8 /\ E. x E. y (A = ir_l2 x y /\ (E. r p4c_direct L D J M T x r /\ p4c_arg L J M T y (ir_tWord ir_w64))))")
+			#"E. h ((F = ir_fMem h /\ A = cz) /\ E. r (word_below (p4_nh D) r /\ p4_handle D r = h)) \/ ((F = ir_fShr32 \/ F = ir_fShl32 \/ F = ir_fTrunc8) /\ E. x (A = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w64))) \/ (F = ir_fZext8 /\ E. x (A = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w8))) \/ (p4c_load F /\ E. x E. y (A = ir_l2 x y /\ (E. r p4c_direct L D J M T x r /\ p4c_arg L J M T y (ir_tWord ir_w64))))")
 		(def F local tm_e0 ((L J M T F A class) (dummy e x y z set)) wff
 			#"E. e (F = ir_eSet e /\ E. x E. y E. z (A = ir_l3 x y z /\ (p4c_arg L J M T x (ir_tTable ir_w64 e) /\ (p4c_arg L J M T y (ir_tWord ir_w64) /\ p4c_arg L J M T z e))))")
 		(def F local tm_e1 ((L D J M T F A class) (dummy r x y z set)) wff
-			#"F = ir_eStore8 /\ E. x E. y E. z (A = ir_l3 x y z /\ (E. r p4c_direct L D J M T x r /\ (p4c_arg L J M T y (ir_tWord ir_w64) /\ p4c_arg L J M T z (ir_tWord ir_w8))))")
+			#"p4c_store F /\ E. x E. y E. z (A = ir_l3 x y z /\ (E. r p4c_direct L D J M T x r /\ (p4c_arg L J M T y (ir_tWord ir_w64) /\ p4c_arg L J M T z (p4c_stTy F))))")
 		(theorem F tm_d0Cong ((G wff) (L D J M T F A F2 A2 class) (hF #"G -> F = F2") (hA #"G -> A = A2")) #"G -> (tm_d0 L D J M T F A <-> tm_d0 L D J M T F2 A2)" (proof (by cong)))
 		(theorem F tm_d1Cong ((G wff) (L D J M T F A F2 A2 class) (hF #"G -> F = F2") (hA #"G -> A = A2")) #"G -> (tm_d1 L D J M T F A <-> tm_d1 L D J M T F2 A2)" (proof (by cong)))
 		(theorem F tm_e0Cong ((G wff) (L J M T F A F2 A2 class) (hF #"G -> F = F2") (hA #"G -> A = A2")) #"G -> (tm_e0 L J M T F A <-> tm_e0 L J M T F2 A2)" (proof (by cong)))
@@ -103,7 +103,7 @@
 			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) (bin-rule 4 11 'bk_typeLt 'tm_word1)))
 		# The type an operation of the byte fragment gives
 		(def F local tm_gives ((F Y class) (dummy h set)) wff
-			#"((F = ir_fLoad8 \/ F = ir_fTrunc8) /\ Y = ir_tWord ir_w8) \/ (((F = ir_fZext8 \/ F = ir_fShr32 \/ F = ir_fShl32) /\ Y = ir_tWord ir_w64) \/ E. h (F = ir_fMem h /\ Y = ir_tMem ir_w64))")
+			#"((F = ir_fLoad8 \/ F = ir_fTrunc8) /\ Y = ir_tWord ir_w8) \/ (((F = ir_fZext8 \/ F = ir_fShr32 \/ F = ir_fShl32 \/ F = ir_fLoad64) /\ Y = ir_tWord ir_w64) \/ E. h (F = ir_fMem h /\ Y = ir_tMem ir_w64))")
 		(theorem F tm_givesCong ((F F2 Y class)) #"F = F2 -> (tm_gives F Y <-> tm_gives F2 Y)" (proof (by cong)))
 		(theorem F tm_givesEx ((O Y class) (bound f a k set)) #"E. f E. a E. k (O = ir_op f a k /\ tm_gives f Y) -> p4c_resTy O Y" (with-dummies () '(Lsyl orr Lid)))
 		(theorem F tm_extra ((F A K Y class) (hF #"ir_isSet F") (hA #"ir_isSet A") (hK #"ir_isSet K") (h #"tm_gives F Y")) #"p4c_resTy (ir_op F A K) Y"
@@ -143,22 +143,22 @@
 					(Lmpd (Lsyl h anll) (!! eximd r @ anim2d @ exp @ mEqTrd anr (Lsyl Teqcom (Lsyl anr anl))))))))))
 		(define x1 (set-list '(hX)))
 		(define (un-rule i tag cond gives val)
-			`(!! tm_opI1 k m t (ir_pairIsSet ,(if (= tag 14) 'ir_catS14 (ir_numSet tag)) ir_czIsSet) ,x1
-				(tm_extra (ir_pairIsSet ,(if (= tag 14) 'ir_catS14 (ir_numSet tag)) ir_czIsSet) ,x1 ir_setIsSet ,gives) ,(if (eq? val 'w8) '(La1i (absurd tm_word8)) (no-mem val))
+			`(!! tm_opI1 k m t (ir_pairIsSet ,(ir_numSet tag) ir_czIsSet) ,x1
+				(tm_extra (ir_pairIsSet ,(ir_numSet tag) ir_czIsSet) ,x1 ir_setIsSet ,gives) ,(if (eq? val 'w8) '(La1i (absurd tm_word8)) (no-mem val))
 				(exp ,(alt i 4 `(iand (La1i ,cond) (!! tm_exI x (La1i (tm_atX hX)) @ iand ,(same-list (list (eqn 1 1))) ,(typed (ctx 1 2) (eqn 1 1) 'hX)))))))
 		(theorem F tm_word8 () #"~ ir_tWord ir_w8 = ir_tMem ir_w64" (tags-ne 0 'ir_catS1 2 'ir_catS2))
 		(theorem F tm_shr ((P wff) (L D J G X class) (hX #"tm_at G X (ir_tWord ir_w64)")) #"P -> tm_op L D J G ir_fShr32 (ir_l1 X) (ir_tWord ir_w64)"
-			(with-dummies (aux1 aux2 aux3 aux4) (un-rule 2 13 '(orl (orl mEqId)) '(orr (orl (iani (orl (orr mEqId)) mEqId))) 'tm_word64)))
+			(with-dummies (aux1 aux2 aux3 aux4) (un-rule 2 13 '(orl (orl mEqId)) '(orr (orl (iani (orl (orl (orr mEqId))) mEqId))) 'tm_word64)))
 		(theorem F tm_shl ((P wff) (L D J G X class) (hX #"tm_at G X (ir_tWord ir_w64)")) #"P -> tm_op L D J G ir_fShl32 (ir_l1 X) (ir_tWord ir_w64)"
-			(with-dummies (aux1 aux2 aux3 aux4) (un-rule 2 14 '(orl (orr mEqId)) '(orr (orl (iani (orr mEqId) mEqId))) 'tm_word64)))
+			(with-dummies (aux1 aux2 aux3 aux4) (un-rule 2 14 '(orl (orr mEqId)) '(orr (orl (iani (orl (orr mEqId)) mEqId))) 'tm_word64)))
 		(theorem F tm_trunc ((P wff) (L D J G X class) (hX #"tm_at G X (ir_tWord ir_w64)")) #"P -> tm_op L D J G ir_fTrunc8 (ir_l1 X) (ir_tWord ir_w8)"
 			(with-dummies (aux1 aux2 aux3 aux4) (un-rule 2 12 '(orr mEqId) '(orl (iani (orr mEqId) mEqId)) 'w8)))
 		(theorem F tm_zext ((P wff) (L D J G X class) (hX #"tm_at G X (ir_tWord ir_w8)")) #"P -> tm_op L D J G ir_fZext8 (ir_l1 X) (ir_tWord ir_w64)"
-			(with-dummies (aux1 aux2 aux3 aux4) (un-rule 3 5 'mEqId '(orr (orl (iani (orl (orl mEqId)) mEqId))) 'tm_word64)))
+			(with-dummies (aux1 aux2 aux3 aux4) (un-rule 3 5 'mEqId '(orr (orl (iani (orl (orl (orl mEqId))) mEqId))) 'tm_word64)))
 		(theorem F tm_load ((P wff) (L D J G X Y class) (hX #"tm_at G X (ir_tMem ir_w64)") (hY #"tm_at G Y (ir_tWord ir_w64)")) #"P -> tm_op L D J G ir_fLoad8 (ir_l2 X Y) (ir_tWord ir_w8)"
 			(with-dummies (aux1 aux2) `(!! tm_opI1 k m t (ir_pairIsSet ,(ir_numSet 6) ir_czIsSet) ,xy (tm_extra (ir_pairIsSet ,(ir_numSet 6) ir_czIsSet) ,xy ir_setIsSet (orl (iani (orl mEqId) mEqId)))
 				(La1i (absurd tm_word8))
-				(exp ,(alt 4 4 `(iand (La1i mEqId) (!! tm_exI x (La1i (tm_atX hX)) @ !! tm_exI y (La1i (tm_atX hY)) @
+				(exp ,(alt 4 4 `(iand (La1i (orl mEqId)) (!! tm_exI x (La1i (tm_atX hX)) @ !! tm_exI y (La1i (tm_atX hY)) @
 					iand ,(same-list (list (eqn 2 1) (eqn 2 2))) (iand ,(direct (ctx 2 2) (eqn 2 1) 'hX) ,(typed (ctx 2 2) (eqn 2 2) 'hY)))))))))
 		(define xyz (set-list '(hX hY hZ)))
 		(theorem F tm_set ((P wff) (L D J G E X Y Z class) (hE #"ir_isSet E") (hX #"tm_at G X (ir_tTable ir_w64 E)") (hY #"tm_at G Y (ir_tWord ir_w64)") (hZ #"tm_at G Z E"))
@@ -169,9 +169,13 @@
 					iand ,(same-list (list (eqn 4 2) (eqn 4 3) (eqn 4 4)))
 						(iand (mpbird (Lsyl tm_argY (Lsyl tm_tabCong ,(eqn 4 1))) ,(typed (ctx 4 2) (eqn 4 2) 'hX)) @
 							iand ,(typed (ctx 4 2) (eqn 4 3) 'hY) (mpbird (Lsyl tm_argY ,(eqn 4 1)) ,(typed (ctx 4 2) (eqn 4 4) 'hZ))))))))
+		(theorem F tm_stTy8 ((bound f set)) #"p4c_stTy ir_eStore8 = ir_tWord ir_w8"
+			'(ax_mp (! mEqId mz) (!! bkS_duse f (ir_pairIsSet ir_czIsSet ir_czIsSet)
+				(exp (mEqTrd (Lsyl p4cL_stTyCong (Lsyl Teqcom anr)) (Lsyl wr_iteF (Lsyl (! p4c_wide8 f) (Lsyl orr anr))))))))
 		(theorem F tm_store ((P wff) (L D J G X Y Z class) (hX #"tm_at G X (ir_tMem ir_w64)") (hY #"tm_at G Y (ir_tWord ir_w64)") (hZ #"tm_at G Z (ir_tWord ir_w8)"))
 			#"P -> tm_eff L D J G ir_eStore8 (ir_l3 X Y Z)"
 			(with-dummies () `(!! tm_effI1 m t (ir_pairIsSet ir_czIsSet ir_czIsSet) ,xyz
-				(exp (iand (La1i mEqId) (!! tm_exI x (La1i (tm_atX hX)) @ !! tm_exI y (La1i (tm_atX hY)) @ !! tm_exI z (La1i (tm_atX hZ)) @
+				(exp (iand (La1i (orl mEqId)) (!! tm_exI x (La1i (tm_atX hX)) @ !! tm_exI y (La1i (tm_atX hY)) @ !! tm_exI z (La1i (tm_atX hZ)) @
 					iand ,(same-list (list (eqn 3 1) (eqn 3 2) (eqn 3 3)))
-						(iand ,(direct (ctx 3 2) (eqn 3 1) 'hX) @ iand ,(typed (ctx 3 2) (eqn 3 2) 'hY) ,(typed (ctx 3 2) (eqn 3 3) 'hZ))))))))))
+						(iand ,(direct (ctx 3 2) (eqn 3 1) 'hX) @ iand ,(typed (ctx 3 2) (eqn 3 2) 'hY)
+							(mpbird (Lsyl tm_argY (La1i (!! tm_stTy8 f))) ,(typed (ctx 3 2) (eqn 3 3) 'hZ)))))))))))

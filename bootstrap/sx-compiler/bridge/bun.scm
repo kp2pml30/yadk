@@ -83,6 +83,8 @@
 		(theorem F pub sxc_bun_eStx () (el0 "c_bk_eStx" "bk_eStx") (el0p "c_bk_eStx" "bk_eStx"))
 		(theorem F pub sxc_bun_eLoad8 () (el0 "c_p4_eLoad8" "p4_eLoad8") (el0p "c_p4_eLoad8" "p4_eLoad8"))
 		(theorem F pub sxc_bun_eStore8 () (el0 "c_p4_eStore8" "p4_eStore8") (el0p "c_p4_eStore8" "p4_eStore8"))
+		(theorem F pub sxc_bun_eLoad64 () (el0 "c_p4_eLoad64" "p4_eLoad64") (el0p "c_p4_eLoad64" "p4_eLoad64"))
+		(theorem F pub sxc_bun_eStore64 () (el0 "c_p4_eStore64" "p4_eStore64") (el0p "c_p4_eStore64" "p4_eStore64"))
 		(theorem F pub sxc_bun_eZx8 () (el0 "c_p4_eZx8" "p4_eZx8") (el0p "c_p4_eZx8" "p4_eZx8"))
 		(theorem F pub sxc_bun_eShl32 () (el0 "c_p4_eShl32" "p4_eShl32") (el0p "c_p4_eShl32" "p4_eShl32"))
 		# the bundles at the decoded blocks `Lo` and the SX total
@@ -128,13 +130,15 @@
 						(nH (mp* 'c_p4c_hixTy (h 1) idx))
 						(eH (mp* '(!! sxf_p4c_hix r) (h 1) idx))
 						(dir (mp* 'c_p4c_directTy (h 1) (h 2) idx sz))
+						(hlT (mp* 'c_p4_hlenTy (h 1) dir sz)) (hlE (mp* 'sxh_hlen (h 1) dir))
 						(rax (reg "rax")))
 					(andl (list
 						(mp* 'sxc_bun_eMovI (car rax) `(Lsyl anl ,ta) (cadr rax) (tr `(Lsyl anr ,ta) `(Lsyl p4cLc_k_ta_2 ,eR)))
 						(mp* 'sxc_bun_eMovI (car rax) (mp* 'c_p4c_haTy (nT (h 0)) (h 1) nH sz) (cadr rax)
 							(tr (mp* 'sxc_p4c_ha hyp (nT (h 0)) (tot (h 0)) (h 1) nH) `(Lsyl sxc_pc_p4c_ha_2 ,eH)))
 						dir
-						(mp* 'sxc_bun_eMovI (car rax) (mp* 'c_p4_hlenTy (h 1) dir sz) (cadr rax) (mp* 'sxh_hlen (h 1) dir))))))))
+						(mp* 'sxc_bun_eMovI (car rax) hlT (cadr rax) hlE)
+						(mp* 'sxc_bun_eMovI (car rax) `(Lsyl c_p4c_lim64Ty ,hlT) (cadr rax) (tr `(Lsyl sxh_lim64 ,hlT) `(Lsyl p4_lim64Cong ,hlE)))))))))
 		# the two jump targets of a node: node 1 of its group, and the next group's first node, the block's end included
 		(define (sp-s J) (string-append "c_bk_spine (sx_arg3 (c_irl_nth_or X1 " J " sx_Z))"))
 		(define (gr-s J M) (string-append "c_bk_group (list_nth_or (" (sp-s J) ") " M " sx_Z)"))
@@ -248,25 +252,27 @@
 						(el1n 'sxc_bun_eShr (list `(Lsyl c_bk_dkTy ,old) (tr `(Lsyl sxc_bk_dk ,old) `(Lsyl sxc_bunDkCg (Lsyl sxc_p4_old ,(h 1))))))
 						(elI "rcx" (lit 0))
 						'(La1i sxc_bun_eLdx) '(La1i sxc_bun_eStx) '(La1i sxc_bun_eLoad8) '(La1i sxc_bun_eStore8) '(La1i sxc_bun_eShl32) '(La1i sxc_bun_eZx8)
-						(el1n 'sxc_bun_eShr (lit 32))))))))
-		# the direct handle of a byte load's or byte store's address operand, from the old source invariant
+						(el1n 'sxc_bun_eShr (lit 32)) '(La1i sxc_bun_eLoad64) '(La1i sxc_bun_eStore64)))))))
+		# the direct handle of a load's or store's address operand, from the old source invariant
 		(define (tag x) (if (pair? x) x (list x)))
 		(define (ne a b) (apart (tag a) (tag b)))
 		(define (lift n p) (if (= n 0) p (lift (- n 1) `(Lsyl ,p anl))))
-		(theorem F sxc_bunL8 ((L D class) (j m t f a k set) (bound x y r set))
-			#"p4c_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) m -> word_below (bk_gl L j m) t -> bk_node L j m t = ir_op f a k -> f = ir_fLoad8 -> E. x E. y (a = ir_l2 x y /\ E. r p4c_direct L D j m t x r)"
+		(theorem F sxc_bunL ((L D class) (j m t f a k set) (bound x y r set))
+			#"p4c_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) m -> word_below (bk_gl L j m) t -> bk_node L j m t = ir_op f a k -> p4c_load f -> E. x E. y (a = ir_l2 x y /\ E. r p4c_direct L D j m t x r)"
 			(lets ((F% `(Lsyl ,(sH 6 6) anl))
-					(c (λ (b) `(exp (p4c_clash ,(ne b 'ir_fLoad8) anr (Lsyl ,(sH 6 6) (Lsyl anl anl)))))))
+					# `eb` : f = b, for a `b` that is no load
+					(no (λ (b eb ld) `(Lmpd ,ld (eord ,@(map (λ (l) `(exp (p4c_clash ,(ne b l) (Lsyl ,eb anl) anr))) '(ir_fLoad8 ir_fLoad64))))))
+					(c (λ (b) `(exp ,(no b 'anr `(Lsyl ,(sH 6 6) (Lsyl anl anl)))))))
 				(with-dummies (aux1 aux2) (sExps 6
 					`(Lmpd (Lsyl anr ,(sApp 'p4cS_fokN (sH 6 1) (sH 6 2) (sH 6 3) (sH 6 4) (sH 6 5) `(Lsyl orr (Lsyl orr ,(sH 6 6)))))
 						(eord
 							(eord
-								(eord ,(sElim '(h1) `(p4c_clash ,(ne '(ir_fMem h1) 'ir_fLoad8) (Lsyl anll anr) ,F%))
+								(eord ,(sElim '(h1) (no '(ir_fMem h1) '(Lsyl anll anr) F%))
 									(exp (Lmpd (Lsyl anl anr) (eord (eord ,(c 'ir_fShr32) ,(c 'ir_fShl32)) ,(c 'ir_fTrunc8)))))
-								(exp (p4c_clash ,(ne 'ir_fZext8 'ir_fLoad8) (Lsyl anl anr) ,F%)))
+								(exp ,(no 'ir_fZext8 '(Lsyl anl anr) F%)))
 							(exp (Lsyl (!! eximi x (!! eximi y (iand anl (Lsyl anl anr)))) (Lsyl anr anr)))))))))
-		(theorem F sxc_bunS8 ((L D class) (j m t f a k set) (bound x y z r set))
-			#"p4c_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) m -> word_below (bk_gl L j m) t -> bk_node L j m t = ir_eff f a k -> f = ir_eStore8 -> E. x E. y E. z (a = ir_l3 x y z /\ E. r p4c_direct L D j m t x r)"
+		(theorem F sxc_bunS ((L D class) (j m t f a k set) (bound x y z r set))
+			#"p4c_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) m -> word_below (bk_gl L j m) t -> bk_node L j m t = ir_eff f a k -> p4c_store f -> E. x E. y E. z (a = ir_l3 x y z /\ E. r p4c_direct L D j m t x r)"
 			(sExps 6 `(Lsyl (!! eximi x (!! eximi y (!! eximi z (iand anl (Lsyl anl anr)))))
 				(Lsyl anr ,(sApp 'p4cS_fstOk (sH 6 1) (sH 6 2) (sH 6 3) (sH 6 4) (sH 6 5) (sH 6 6))))))
 		(theorem F sxc_bunOpCg ((A B C E class)) #"A = B -> ir_op A C E = ir_op B C E" `(sylc ir_pairEq ,refl (sylc ir_pairEq Lid ,refl)))
@@ -283,7 +289,8 @@
 			'(exp (exp (!! exeqd r (bitrd (Lsyl p4cLc_k_direct_2 anll) (bitrd (Lsyl p4cLc_k_direct_3 anlr) (Lsyl p4cLc_k_direct_4 anr)))))))
 		(theorem F sxc_bunUniq ((D class)) #"p4c_heapsOk D -> p4c_unique D" (with-dummies (aux1) '(Lsyl anr anl)))
 		(define (zip a b) (if (null? a) '() (cons (cons (car a) (car b)) (zip (cdr a) (cdr b)))))
-		(define (cls-pf setL thm xs)
+		# `setL` the function's sethood, `side` its disjunct in `p4c_load` or `p4c_store`
+		(define (cls-pf setL side thm xs)
 			(lets ((g (λ (k) (lift 6 `(Lsyl ,(sH 10 (+ k 1)) Lid))))
 					(w (λ (i) (lift (- 5 i) 'anr)))
 					(fin (λ (i) `(Lsyl anl ,(w i)))) (eq (λ (i) (if (< i 3) `(Lsyl anr ,(w i)) (w i))))
@@ -293,7 +300,7 @@
 					(wT `(iand ,(fin 2) (mpbird (bitrd (Lsyl word_ltCongL ,eT) (Lsyl ordLtCongR (sylc sxbt_bkglCg ,eJ ,eM))) ,(g 6))))
 					(nd (tr `(Lsyl bkLc_k_bk_node_1 ,eJ) `(Lsyl bkLc_k_bk_node_2 ,eM) `(Lsyl bkLc_k_bk_node_3 ,eT) (g 9)
 						(sym `(sylc ir_pairEq ,refl (sylc ir_pairEq ,ef (sylc ir_pairEq ,ea ,ek))))))
-					(res (mp* thm (g 0) wJ wM wT nd ef))
+					(res (mp* thm (g 0) wJ wM wT nd `(Lsyl ,side ,ef)))
 					(inner `(exp (iand ,(tr (sym (lift 1 ea)) '(Lsyl anl anr))
 						(mpbid ,(mp* '(!! sxc_bunDirC r) (lift 1 eJ) (lift 1 eM) (lift 1 eT)) (Lsyl anr anr)))))
 					(body `(Lmpd ,res ,(fold (λ (acc x) `(!! eximd ,x ,acc)) inner (reverse xs))))
@@ -305,12 +312,19 @@
 						`(Lsyl (!! sxb_setE a) ,(lift 4 (sH 10 8)))
 						`(Lsyl (!! sxb_setE k) ,(lift 5 (sH 10 9))))))
 				(sExps 10 (fold (λ (acc p) `(Lmpd ,(car p) ,(sElim (list (cdr p)) acc))) body (reverse (zip wits '(j m t f a k)))))))
+		(define (fn-set tag) `(ax_mp ir_czIsSet (ax_mp ,tag ir_pairIsSet)))
 		(theorem F sxc_bunL8c ((L D J M T A K class) (bound j m t f a k x y r set))
 			(cls-s "ir_op" "ir_fLoad8" "ir_l2 x y" '("x" "y"))
-			(cls-pf '(ax_mp ir_czIsSet (ax_mp ir_n6IsSet ir_pairIsSet)) 'sxc_bunL8 '(x y)))
+			(cls-pf (fn-set 'ir_n6IsSet) 'orl 'sxc_bunL '(x y)))
+		(theorem F sxc_bunL64c ((L D J M T A K class) (bound j m t f a k x y r set))
+			(cls-s "ir_op" "ir_fLoad64" "ir_l2 x y" '("x" "y"))
+			(cls-pf (fn-set 'ir_n15IsSet) 'orr 'sxc_bunL '(x y)))
 		(theorem F sxc_bunS8c ((L D J M T A K class) (bound j m t f a k x y z r set))
 			(cls-s "ir_eff" "ir_eStore8" "ir_l3 x y z" '("x" "y" "z"))
-			(cls-pf '(ax_mp ir_czIsSet (ax_mp ir_czIsSet ir_pairIsSet)) 'sxc_bunS8 '(x y z)))
+			(cls-pf (fn-set 'ir_czIsSet) 'orl 'sxc_bunS '(x y z)))
+		(theorem F sxc_bunS64c ((L D J M T A K class) (bound j m t f a k x y z r set))
+			(cls-s "ir_eff" "ir_eStore64" "ir_l3 x y z" '("x" "y" "z"))
+			(cls-pf (fn-set 'ir_n2IsSet) 'orr 'sxc_bunS '(x y z)))
 		# a typed term with head `op` (`eff`) is its node, and a typed nonempty argument list its pair
 		(define (eta-s k X) (string-append "(sx_head " X " = sym_" k " -> " X " = sx_" k " (sx_arg1 " X ") (sx_arg2 " X ") (sx_arg3 " X "))"))
 		(define (firstn l n) (if (= n 0) '() (cons (car l) (firstn (cdr l) (- n 1)))))
@@ -363,9 +377,10 @@
 						(bn2 (tr (mp* `(!! sxbn_bnode g sxt_c_CodeValSized ,hG) (h 0) (h 2) (h 3) (h 4)) `(Lsyl sxbb_optCg ,nodeE) `(Lsyl sxbp_some ,hTm)))
 						(uniq `(Lsyl sxc_bunUniq (Lsyl p4cL_srcHeaps ,(h 8))))
 						(fxE (sym `(Lsyl sxbt_fxE ,(h 9))))
-						# at a node with head `k` and first element `fc`: its argument list's first entry, a direct handle
-						(part (λ (k sk fc eta tmLem efE cls d23 nx)
-							(lets ((u2 (λ (p) (lift 2 p)))
+						# at a node with head `k` and first element `fe`, `(its equation, its handle's theorem, its tag's sethood)`: its argument list's
+						# first entry, a direct handle
+						(part1 (λ (k sk eta tmLem d23 nx fe)
+							(lets ((efE (car fe)) (cls (cadr fe)) (u2 (λ (p) (lift 2 p)))
 									(hd '(Lsyl anr anl)) (f8 'anr) (hT8 (u2 hTm))
 									(no (λ (s) `(exp (sylc absurd (La1i ,(sx-sym-ne k s)) (mEqTrd (Lsyl Teqcom (Lsyl ,hd anl)) (Lsyl anl anr))))))
 									(cases (if (eq? k 'op)
@@ -375,7 +390,7 @@
 									(opA `(Lsyl anl ,opT)) (ilB `(Lsyl anl (Lsyl anr ,opT))) (tmC `(Lsyl anr (Lsyl anr ,opT)))
 									(et (mp* `(!! ,eta a b c x v) hT8 hd))
 									(opE (tr `(Lsyl ,sk ,f8) `(La1i ,efE)))
-									(setOp (mp* 'sxb_setEq (sym opE) `(La1i ,(if (eq? k 'op) '(ax_mp ir_czIsSet (ax_mp ir_n6IsSet ir_pairIsSet)) '(ax_mp ir_czIsSet (ax_mp ir_czIsSet ir_pairIsSet))))))
+									(setOp (mp* 'sxb_setEq (sym opE) `(La1i ,(fn-set (caddr fe)))))
 									(nd8 (tr (u2 bn2) `(Lsyl sxb_trEq ,et) (mp* tmLem opA ilB tmC setOp) `(Lsyl ,(if (eq? k 'op) 'sxc_bunOpCg 'sxc_bunEffCg) ,opE)))
 									(ex8 (mp* `(!! ,cls a b c g o v ,@nx r) (u2 (h 8)) (u2 `(Lsyl natvNat ,(h 2))) (u2 jb) (u2 `(Lsyl natvNat ,(h 3))) (u2 mb) (u2 `(Lsyl natvNat ,(h 4))) (u2 tb)
 										`(Lsyl sxb_ilSet ,ilB) `(Lsyl sxb_tmSet ,tmC) nd8))
@@ -400,11 +415,15 @@
 									(atu `(mpbid (Lsyl (!! sxc_bunDirB r) ,(G11 fxE)) ,atGB))
 									(fin `(mpbid (Lsyl (!! sxbu_dirUCg r) ,eu) ,atu))
 									(pair `(exp (Lmpd (Lsyl (!! sxb_setE u) (Lsyl sxx_elSet ,uE)) ,(sElim '(u) fin)))))
-								`(exp (exp (Lmpd ,ex8 ,(sElim nx `(Lmpd (Lsyl sx_isc_IrListInv ,ilB9) (eord ,nil ,pair))))))))))
+								`(exp (Lmpd ,ex8 ,(sElim nx `(Lmpd (Lsyl sx_isc_IrListInv ,ilB9) (eord ,nil ,pair))))))))
+						(part (λ (k sk eta tmLem d23 nx f0 f1)
+							`(exp (eord ,(part1 k sk eta tmLem d23 nx f0) ,(part1 k sk eta tmLem d23 nx f1))))))
 					`(iand
-						,(part 'op 'sxb_opCg 'sx_fLoad8 'sxc_bunEtaO 'sxb_tmOp 'sxb_opLoad8 'sxc_bunL8c '(ax_mp ir_czIsSet (ax_mp ir_setIsSet ir_pairIsSet)) '(x y))
-						,(part 'eff 'sxb_efCg 'sx_eStore8 'sxc_bunEtaE 'sxb_tmEff 'sxb_efStore8 'sxc_bunS8c
-							'(ax_mp (ax_mp ir_czIsSet (ax_mp ir_setIsSet ir_pairIsSet)) (ax_mp ir_setIsSet ir_pairIsSet)) '(x y z)))))))
+						,(part 'op 'sxb_opCg 'sxc_bunEtaO 'sxb_tmOp '(ax_mp ir_czIsSet (ax_mp ir_setIsSet ir_pairIsSet)) '(x y)
+							'(sxb_opLoad8 sxc_bunL8c ir_n6IsSet) '(sxb_opLoad64 sxc_bunL64c ir_n15IsSet))
+						,(part 'eff 'sxb_efCg 'sxc_bunEtaE 'sxb_tmEff
+							'(ax_mp (ax_mp ir_czIsSet (ax_mp ir_setIsSet ir_pairIsSet)) (ax_mp ir_setIsSet ir_pairIsSet)) '(x y z)
+							'(sxb_efStore8 sxc_bunS8c ir_czIsSet) '(sxb_efStore64 sxc_bunS64c ir_n2IsSet)))))))
 		# wave 2's bundles at `sxb_bytesG`, the slot-count conjunct taken
 		(define (bnd J M T) (string-append "sx_isNat " J " -> sx_isNat " M " -> sx_isNat " T " -> paLT (natv " J ") (natv (c_irl_len X1)) -> "
 			"paLT (natv " M ") (natv (list_len (" (sp-s J) "))) -> paLT (natv " T ") (natv (list_len (" (gr-s J M) "))) -> p4c_src " Lo " " Do " -> "))

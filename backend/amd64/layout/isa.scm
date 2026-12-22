@@ -23,12 +23,16 @@
 		(def F p4_eStore8 () class #"bk_e3 p4_b88 u4 bk_ten")
 		(def F p4_eZx8 () class #"bk_e3 x_escape p4_b6 p4_bc0")
 		(def F p4_eShl32 () class #"bk_e4 x_rexW p4_bc1 p4_be1 u20")
+		(def F p4_eLoad64 () class #"bk_e4 x_rexW bk_oLd u4 bk_ten")
+		(def F p4_eStore64 () class #"bk_e4 x_rexW bk_oSt u4 bk_ten")
 		(def F p4_op3 ((M P A B C class)) wff #"(a64_at M P mz A /\ a64_at M P u1 B) /\ a64_at M P u2 C")
 		(def F p4_op4 ((M P A B C D class)) wff #"p4_op3 M P A B C /\ a64_at M P (Tb1 u1) D")
 		(def F p4_opLoad8 ((M P class)) wff #"p4_op4 M P x_escape p4_b6 u4 bk_ten")
 		(def F p4_opStore8 ((M P class)) wff #"p4_op3 M P p4_b88 u4 bk_ten")
 		(def F p4_opZx8 ((M P class)) wff #"p4_op3 M P x_escape p4_b6 p4_bc0")
 		(def F p4_opShl32 ((M P class)) wff #"p4_op4 M P x_rexW p4_bc1 p4_be1 u20")
+		(def F p4_opLoad64 ((M P class)) wff #"p4_op4 M P x_rexW bk_oLd u4 bk_ten")
+		(def F p4_opStore64 ((M P class)) wff #"p4_op4 M P x_rexW bk_oSt u4 bk_ten")
 		(def F p4_idx ((R class)) class #"a64_wrap (pAdd (x_reg R x_rdx) (x_reg R x_rcx))")
 		(def F p4_al ((R class)) class #"wr_lo (x_reg R x_rax)")
 		(def F p4_shl32 ((R class)) class #"a64_wrap (pMul (x_reg R x_rcx) u100000000)")
@@ -40,10 +44,14 @@
 			#"(N = pAdd P (Tb1 u1) /\ W = M) /\ x_movEffect R S x_rax (p4_al R)")
 		(def F p4_fxShl32 ((M P R N S W class)) wff
 			#"(N = pAdd P u4 /\ W = M) /\ a64_arith R S x_rcx (p4_shl32 R)")
+		(def F p4_fxLoad64 ((M P R N S W class) (dummy x set)) wff
+			#"(N = pAdd P u4 /\ W = M) /\ E. x (a64_rd M (p4_idx R) x /\ x_movEffect R S x_rax x)")
+		(def F p4_fxStore64 ((M P R N S W class)) wff
+			#"(N = pAdd P u4 /\ S = R) /\ a64_wr M (p4_idx R) (x_reg R x_rax) W")
 		(def F p4_new ((M P R N S W class)) wff
-			#"(p4_opLoad8 M P /\ p4_fxLoad8 M P R N S W) \/ ((p4_opStore8 M P /\ p4_fxStore8 M P R N S W) \/ ((p4_opZx8 M P /\ p4_fxZx8 M P R N S W) \/ (p4_opShl32 M P /\ p4_fxShl32 M P R N S W)))")
+			#"(p4_opLoad8 M P /\ p4_fxLoad8 M P R N S W) \/ ((p4_opStore8 M P /\ p4_fxStore8 M P R N S W) \/ ((p4_opZx8 M P /\ p4_fxZx8 M P R N S W) \/ ((p4_opShl32 M P /\ p4_fxShl32 M P R N S W) \/ ((p4_opLoad64 M P /\ p4_fxLoad64 M P R N S W) \/ (p4_opStore64 M P /\ p4_fxStore64 M P R N S W)))))")
 		(def F p4_ins ((M P R N S W class)) wff #"a64_ins M P R N S W \/ p4_new M P R N S W")
-		(define p4-ops '((15 182 4 10) (136 4 10) (15 182 192) (72 193 225 32)))
+		(define p4-ops '((15 182 4 10) (136 4 10) (15 182 192) (72 193 225 32) (72 139 4 10) (72 137 4 10)))
 		(define (p4-len xs) (if (mm1-null? xs) 0 (+ 1 (p4-len (cdr xs)))))
 		(define (p4-slot xs)
 			(let* ((n (p4-len xs)))
@@ -62,4 +70,8 @@
 		(theorem F p4_slotZx8 ((M P class)) #"bk_slot M P p4_eZx8 -> p4_opZx8 M P"
 			(p4-slot (mm1-nth 2 p4-ops)))
 		(theorem F p4_slotShl32 ((M P class)) #"bk_slot M P p4_eShl32 -> p4_opShl32 M P"
-			(p4-slot (mm1-nth 3 p4-ops)))))
+			(p4-slot (mm1-nth 3 p4-ops)))
+		(theorem F p4_slotLoad64 ((M P class)) #"bk_slot M P p4_eLoad64 -> p4_opLoad64 M P"
+			(p4-slot (mm1-nth 4 p4-ops)))
+		(theorem F p4_slotStore64 ((M P class)) #"bk_slot M P p4_eStore64 -> p4_opStore64 M P"
+			(p4-slot (mm1-nth 5 p4-ops)))))

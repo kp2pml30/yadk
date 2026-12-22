@@ -206,7 +206,7 @@ def c_p4c_unary__p (X1: class): class = $ ws_if (sx_head X1 = sym_fShr32 \/ sx_h
 theorem c_p4c_unary__pEq (X1: class) (Y1: class): $ X1 = Y1 -> c_p4c_unary__p X1 = c_p4c_unary__p Y1 $;
 theorem c_p4c_unary__pSet (X1: class): $ ws_isSet X1 -> ws_isSet (c_p4c_unary__p X1) $;
 theorem c_p4c_unary__pTy (T: class) (X1: class): $ sx_isc_Op T X1 -> sx_isBool (c_p4c_unary__p X1) $;
-def c_p4c_size (X1: class): class = $ ws_if (sx_head X1 = sym_op /\ sx_head (sx_arg1 X1) = sym_fLoad8 \/ sx_head X1 = sym_eff /\ sx_head (sx_arg1 X1) = sym_eStore8) (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (ws_if (sx_head X1 = sym_op) (ws_if (c_p4c_unary__p (sx_arg1 X1) = sx_True) (sx_B1 (sx_B1 sx_Z)) (ws_if (sx_head (sx_arg1 X1) = sym_fMem) (ws_if (sx_head (sx_arg2 X1) = sym_nil) (sx_B0 (sx_B1 sx_Z)) (c_bk_size X1)) (c_bk_size X1))) (c_bk_size X1)) $;
+def c_p4c_size (X1: class): class = $ ws_if (sx_head X1 = sym_op /\ sx_head (sx_arg1 X1) = sym_fLoad8 \/ sx_head X1 = sym_op /\ sx_head (sx_arg1 X1) = sym_fLoad64 \/ sx_head X1 = sym_eff /\ sx_head (sx_arg1 X1) = sym_eStore8 \/ sx_head X1 = sym_eff /\ sx_head (sx_arg1 X1) = sym_eStore64) (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (ws_if (sx_head X1 = sym_op) (ws_if (c_p4c_unary__p (sx_arg1 X1) = sx_True) (sx_B1 (sx_B1 sx_Z)) (ws_if (sx_head (sx_arg1 X1) = sym_fMem) (ws_if (sx_head (sx_arg2 X1) = sym_nil) (sx_B0 (sx_B1 sx_Z)) (c_bk_size X1)) (c_bk_size X1))) (c_bk_size X1)) $;
 theorem c_p4c_sizeEq (X1: class) (Y1: class): $ X1 = Y1 -> c_p4c_size X1 = c_p4c_size Y1 $;
 theorem c_p4c_sizeSet (X1: class): $ ws_isSet X1 -> ws_isSet (c_p4c_size X1) $;
 theorem c_p4c_sizeTy (T: class) (X1: class): $ sx_isc_Term T X1 -> sxx_allSized T -> sx_isNat (c_p4c_size X1) $;

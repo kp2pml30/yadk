@@ -1,0 +1,11 @@
+import "frame.mm0";
+--| 7 less than `Z`, or 0: the addresses below it are those of 8 octets below `Z`
+def p4_lim64 (Z: class) {.r: set}: class =
+  $ pThe (pAb r (pAdd (Tb1 (Tb1 u1)) r = Z \/ paLT Z (Tb1 (Tb1 u1)) /\ r = mz)) $;
+theorem p4_lim64Cong (A B: class): $ A = B -> p4_lim64 A = p4_lim64 B $;
+theorem p4_lim64Nat (Z: class): $ pNat (p4_lim64 Z) $;
+theorem p4_lim64Sub (Z R: class): $ pNat R -> pAdd (Tb1 (Tb1 u1)) R = Z -> p4_lim64 Z = R $;
+theorem p4_lim64Small (Z: class): $ paLT Z (Tb1 (Tb1 u1)) -> p4_lim64 Z = mz $;
+theorem p4_lim64Le (Z: class): $ pNat Z -> paLT (p4_lim64 Z) Z \/ p4_lim64 Z = Z $;
+theorem p4_lim64Fit (Z E: class) {t: set}:
+  $ pNat Z -> pNat E -> paLT E (p4_lim64 Z) -> E. t (finiteNat t /\ pAdd (pAdd E u8) t = Z) $;

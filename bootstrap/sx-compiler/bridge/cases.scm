@@ -28,7 +28,7 @@
 		(define op-cases
 			'((fEq64 0 sxb_opEq64 2) (fAdd64 0 sxb_opAdd64 3) (fSub64 0 sxb_opSub64 4) (fZext8 0 sxb_opZext8 5) (fLoad8 0 sxb_opLoad8 6)
 				(fLtU64 0 sxb_opLtU64 11) (fTrunc8 0 sxb_opTrunc8 12) (fShr32 0 sxb_opShr32 13) (fShl32 0 sxb_opShl32 14)
-				(fConst1 1 sxb_opConst1 0) (fConst64 1 sxb_opConst64 1) (fGet 1 sxb_opGet 7) (fAddr 2 sxb_opAddr 8) (fMem 1 sxb_opMem 9)
+				(fLoad64 0 sxb_opLoad64 15) (fConst1 1 sxb_opConst1 0) (fConst64 1 sxb_opConst64 1) (fGet 1 sxb_opGet 7) (fAddr 2 sxb_opAddr 8) (fMem 1 sxb_opMem 9)
 				(fTable 2 sxb_opTable 10)))
 		# sethood of the decoded op's second component
 		(define (op-rest h)

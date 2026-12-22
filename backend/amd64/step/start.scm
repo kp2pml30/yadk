@@ -55,11 +55,12 @@
 				(iand (mpbird (bkM_fetchD (La1i mEqId) zero) fetched) octet)))
 		# `0F 05` is no byte instruction: `0F B6` at 0, else no `0F` at 0
 		(theorem F p4cT_sysNew ((M P R N S M2 class)) #"x_sysPrefix M P -> ~ p4_new M P R N S M2"
-			(let ((call (λ (at) `(exp (sylc absurd (Lmpd (La1i ,(bkM-ne 182 5)) (Lsyl p4cX_noSysP ,at)) anl))))
-					(esc (λ (b at) `(exp (sylc absurd (La1i ,(bkM-ne 15 b)) (bkM_atFun (Lsyl p4cT_sysAt anl) ,at))))))
+			(let* ((call (λ (at) `(exp (sylc absurd (Lmpd (La1i ,(bkM-ne 182 5)) (Lsyl p4cX_noSysP ,at)) anl))))
+					(esc (λ (b at) `(exp (sylc absurd (La1i ,(bkM-ne 15 b)) (bkM_atFun (Lsyl p4cT_sysAt anl) ,at)))))
+					(rexW (esc 72 '(Lsyl anll (Lsyl anl (Lsyl anl anr))))))
 				`(inotda (imp (eord ,(call '(Lsyl anlr (Lsyl anl (Lsyl anl anr))))
 					(eord ,(esc 136 '(Lsyl anll (Lsyl anl anr)))
-						(eord ,(call '(Lsyl anlr (Lsyl anl anr))) ,(esc 72 '(Lsyl anll (Lsyl anl (Lsyl anl anr)))))))))))
+						(eord ,(call '(Lsyl anlr (Lsyl anl anr))) (eord ,rexW (eord ,rexW ,rexW)))))))))
 		(theorem F p4cT_sysIns ((M P R N S M2 class)) #"x_sysPrefix M P -> ~ p4_ins M P R N S M2"
 			'(Lsyl (bi2i notor) (iand (Lsyl bkM_tEsc p4cT_sysAt) p4cT_sysNew)))
 		(theorem F p4cT_noExit ((M P R B class)) #"x_reg R x_rax = x_mmapNr -> ~ x_exitStep M P R B"

@@ -2,9 +2,11 @@ import "../layout/layout.mm0";
 import "../layout/isaRun.mm0";
 import "../layout/packedWriter.mm0";
 import "../layout/refMem.mm0";
+import "../layout/lim64.mm0";
+import "../layout/refMem64.mm0";
 --| The backend of R3.2.3 for byte memory. Data `D = <D0, Hs>`: R3.2.3's data `D0 = p4_old D`, then the declared heaps,
 --| each `<handle, <length, initial octets>>`. What a heap does not change keeps its `bk_` definition, at `p4_old D`
---| Runs with the byte instructions of `p4_ins` besides those of R3.2.3, and silent `mmap` calls
+--| Runs with the memory instructions of `p4_ins` besides those of R3.2.3, and silent `mmap` calls
 def p4c_step (.u .w .p .r .m .t .p2 .r2 .m2 .t2 .b .z .d .e: set): class =
   $ relationClass u w (E. p E. r E. m E. t E. p2 E. r2 E. m2 E. t2 ((a64_cfg p r m t u /\ a64_cfg p2 r2 m2 t2 w) /\
     ((t2 = t /\ p4_ins m p r p2 r2 m2) \/ ((m2 = m /\ E. b E. z E. d E. e (x_emitStep m p r p2 r2 b z d e /\ zOp e t2 t)) \/
@@ -21,7 +23,7 @@ def p4c_ty (L J M T N Y: class) (.m .t .i: set): wff =
     E. t ((word_below T t /\ bk_isOp (bk_node L J M t)) /\
       (pAdd (pAdd (bk_en L J M t) N) u1 = bk_en L J M T /\ p4c_resTy (bk_node L J M t) Y)) \/
     E. i ((word_below (bk_k L J) i /\ pAdd (bk_en L J M T) i = pAdd N (bk_k L J)) /\ bk_nth (bk_sig L J) i Y) $;
---| Supported nodes at `(M, T)`: R3.2.3's operations and effects, then the byte operations. A byte access names its heap by
+--| Supported nodes at `(M, T)`: R3.2.3's operations and effects, then those of memory. An access names its heap by
 --| an `ir_fMem` of its block
 def p4c_op0 (L D J M T: class) (.f .a .k .l .x .y .v .s .j .b .r .h .e: set): wff =
   $ E. f E. a E. k (bk_node L J M T = ir_op f a k /\ (paLT (bk_en L J M T) bk_fs /\ (
@@ -42,10 +44,12 @@ def p4c_op1 (L D J M T: class) (.f .a .k .x .y .r .h: set): wff =
     E. h ((f = ir_fMem h /\ a = cz) /\ E. r (word_below (p4_nh D) r /\ p4_handle D r = h)) \/
     ((f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fTrunc8) /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w64))) \/
     (f = ir_fZext8 /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w8))) \/
-    (f = ir_fLoad8 /\ E. x E. y (a = ir_l2 x y /\ (E. r p4c_direct L D J M T x r /\ p4c_arg L J M T y (ir_tWord ir_w64))))))) $;
+    (p4c_load f /\ E. x E. y (a = ir_l2 x y /\ (E. r p4c_direct L D J M T x r /\ p4c_arg L J M T y (ir_tWord ir_w64))))))) $;
+--| The type of the value that effect `F` stores
+def p4c_stTy (F: class): class = $ wr_ite (p4c_wide F) (ir_tWord ir_w64) (ir_tWord ir_w8) $;
 def p4c_eff1 (L D J M T: class) (.f .a .k .x .y .z .r: set): wff =
-  $ E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ (f = ir_eStore8 /\ E. x E. y E. z (a = ir_l3 x y z /\
-    (E. r p4c_direct L D J M T x r /\ (p4c_arg L J M T y (ir_tWord ir_w64) /\ p4c_arg L J M T z (ir_tWord ir_w8)))))) $;
+  $ E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ (p4c_store f /\ E. x E. y E. z (a = ir_l3 x y z /\
+    (E. r p4c_direct L D J M T x r /\ (p4c_arg L J M T y (ir_tWord ir_w64) /\ p4c_arg L J M T z (p4c_stTy f)))))) $;
 def p4c_midOk (L D J M T: class): wff =
   $ (p4c_op0 L D J M T \/ p4c_eff0 L J M T) \/ (p4c_op1 L D J M T \/ p4c_eff1 L D J M T) $;
 --| Terminator
@@ -96,9 +100,9 @@ def p4c_ureg (F: class): class = $ wr_ite (F = ir_fShr32 \/ F = ir_fShl32) x_rcx
 def p4c_uop (F: class): class = $ wr_ite (F = ir_fShr32) (bk_eShr u20) (wr_ite (F = ir_fShl32) p4_eShl32 p4_eZx8) $;
 def p4c_ucode (F X Z Q E: class): wff =
   $ (Q = mz /\ E = bk_eLd (p4c_ureg F) X) \/ (Q = u1 /\ E = p4c_uop F) \/ (Q = u2 /\ E = bk_eSt (p4c_ureg F) Z) $;
---| Byte access prefix, phases 0 to 15: the octet address at `Y` against the length `Z` of the heap at `X`; from the length
+--| Memory access prefix, phases 0 to 15: the octet address at `Y` against the bound `Z` for the heap at `X`; from the bound
 --| on it jumps to address 0, which faults. Phases 0 to 4 send addresses from `2^63` there, so that the top bit of address
---| minus length decides in phase 8. Then rdx the base, rcx the octet address
+--| minus bound decides in phase 8. Then rdx the base, rcx the octet address
 def p4c_gcode (X Y Z Q E: class): wff =
   $ ((Q = mz /\ E = bk_eLd x_rcx Y) \/ (Q = u1 /\ E = bk_eShr bk_sh63) \/ (Q = u2 /\ E = bk_eJrcxz (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/
       (Q = Tb1 u1 /\ E = bk_eMovI x_rcx mz) \/ (Q = u4 /\ E = bk_eJmp)) \/
@@ -107,7 +111,11 @@ def p4c_gcode (X Y Z Q E: class): wff =
     ((Q = Tb1 (Tb1 u2) /\ E = bk_eJrcxz (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ (Q = Tb0 (Tb0 (Tb1 u1)) /\ E = bk_eMovI x_rcx mz) \/
       (Q = Tb1 (Tb0 (Tb1 u1)) /\ E = bk_eJmp) \/ (Q = Tb0 (Tb1 (Tb1 u1)) /\ E = bk_eLd x_rdx X) \/
       (Q = Tb1 (Tb1 (Tb1 u1)) /\ E = bk_eLd x_rcx Y)) $;
---| Phase `Q` of node `(M, T)` of block `J` is the slot `E`: R3.2.3's operations, then the byte operations
+--| The bound of the addresses of memory node `F` in a heap of length `Z`, and its access instruction
+def p4c_lim (F Z: class): class = $ wr_ite (p4c_wide F) (p4_lim64 Z) Z $;
+def p4c_ldOp (F: class): class = $ wr_ite (p4c_wide F) p4_eLoad64 p4_eLoad8 $;
+def p4c_stOp (F: class): class = $ wr_ite (p4c_wide F) p4_eStore64 p4_eStore8 $;
+--| Phase `Q` of node `(M, T)` of block `J` is the slot `E`: R3.2.3's operations, then those of memory
 def p4c_ins0 (L D J M T Q E: class) (.f .a .k .l .v .s .h .e .x .y .z .b .c: set): wff =
   $ E. f E. a E. k (bk_node L J M T = ir_op f a k /\ (
     E. l ((f = ir_fConst1 l \/ f = ir_fConst64 l) /\ (Q = mz /\ E = bk_eMovI x_rax l)) \/
@@ -143,12 +151,12 @@ def p4c_ins1 (L D J M T Q E: class) (.f .a .k .h .x .y .z .r: set): wff =
     E. h (f = ir_fMem h /\ ((Q = mz /\ E = bk_eMovI x_rax (p4c_ha L D (p4c_hix D h))) \/
       (Q = u1 /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T))))) \/
     (p4c_unary f /\ E. x (a = ir_l1 x /\ p4c_ucode f (p4c_xa L (bk_en L J M T) x) (p4c_ca L (bk_en L J M T)) Q E)) \/
-    (f = ir_fLoad8 /\ E. x E. y E. r (a = ir_l2 x y /\ (p4c_direct L D J M T x r /\
-      (p4c_gcode (p4c_xa L (bk_en L J M T) x) (p4c_xa L (bk_en L J M T) y) (p4_hlen D r) Q E \/
-       (Q = u10 /\ E = p4_eLoad8) \/ (Q = Tb1 u8 /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T))))))))) \/
-  E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ (f = ir_eStore8 /\ E. x E. y E. z E. r (a = ir_l3 x y z /\
-    (p4c_direct L D J M T x r /\ (p4c_gcode (p4c_xa L (bk_en L J M T) x) (p4c_xa L (bk_en L J M T) y) (p4_hlen D r) Q E \/
-      (Q = u10 /\ E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) z)) \/ (Q = Tb1 u8 /\ E = p4_eStore8)))))) $;
+    (p4c_load f /\ E. x E. y E. r (a = ir_l2 x y /\ (p4c_direct L D J M T x r /\
+      (p4c_gcode (p4c_xa L (bk_en L J M T) x) (p4c_xa L (bk_en L J M T) y) (p4c_lim f (p4_hlen D r)) Q E \/
+       (Q = u10 /\ E = p4c_ldOp f) \/ (Q = Tb1 u8 /\ E = bk_eSt x_rax (p4c_ca L (bk_en L J M T))))))))) \/
+  E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ (p4c_store f /\ E. x E. y E. z E. r (a = ir_l3 x y z /\
+    (p4c_direct L D J M T x r /\ (p4c_gcode (p4c_xa L (bk_en L J M T) x) (p4c_xa L (bk_en L J M T) y) (p4c_lim f (p4_hlen D r)) Q E \/
+      (Q = u10 /\ E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) z)) \/ (Q = Tb1 u8 /\ E = p4c_stOp f)))))) $;
 def p4c_ins (L D J M T Q E: class): wff = $ p4c_ins0 L D J M T Q E \/ p4c_ins1 L D J M T Q E $;
 --| The slot table: the startup, then the blocks; and the initial values of the frame and table cells
 def p4c_E (L D: class) (.i .e .j .m .t .q: set): class = $ relationClass i e ((word_below p4_k0 i /\ p4_st (p4c_total L) D i e) \/

@@ -52,6 +52,7 @@
 											((and (pair? f) (eq? (car f) 'fTable)) (list 'handle (sym "t" (idx-n (cadr f)))))
 											((and (pair? f) (eq? (car f) 'fGet)) (cons 'table-get as))
 											((eq? f 'fLoad8) (list 'load (car as) (cadr as) 1 'na))
+											((eq? f 'fLoad64) (list 'load (car as) (cadr as) 8 'na))
 											((eq? f 'fZext8) (list 'int_zext 64 (car as)))
 											((eq? f 'fTrunc8) (list 'int_trunc 8 (car as)))
 											(else (cons (cdr (assq f '((fEq64 . int_eq) (fAdd64 . int_add) (fSub64 . int_sub) (fLtU64 . int_ltu)
@@ -60,7 +61,10 @@
 				((eff)
 					(let ((as (args (caddr b))))
 						(cons
-							(if (eq? (cadr b) 'eStore8) (list 'store (car as) (cadr as) 1 (caddr as) 'na) (cons 'table-set as))
+							(cond
+								((eq? (cadr b) 'eStore8) (list 'store (car as) (cadr as) 1 (caddr as) 'na))
+								((eq? (cadr b) 'eStore64) (list 'store (car as) (cadr as) 8 (caddr as) 'na))
+								(else (cons 'table-set as)))
 							(items (cadddr b) env))))
 				((br) (list (list 'branch (nm (cadr b)) (items (caddr b) env) (items (cadddr b) env))))
 				((jmp) (list (list 'jump-indirect (nm (cadr b)) (args (caddr b)))))

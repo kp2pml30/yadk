@@ -155,11 +155,6 @@
 		# A store of a word into the image: `a64f_store64` in implication form, through the weak deduction theorem
 		(theorem F p4t_cSeq1 ((B Xc Yc class)) #"Xc = Yc -> (bytes_seq B Xc <-> bytes_seq B Yc)"
 			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (bkLc-cong table:bkLc-tab 'bytes_seq 1))))
-		(theorem F p4t_cWr3 ((M A X Xc Yc class)) #"Xc = Yc -> (a64_wr M A X Xc <-> a64_wr M A X Yc)"
-			'(aneqd
-				(aneqd (aneqd (Lsyl bkK_k_x_seq_0 Lid) (Lsyl Teqeq1 (Lsyl bkK_k_x_len_0 Lid)))
-					(bkM_rdD Lid (La1i mEqId) (La1i mEqId)))
-				(!! aleqd i @ imeq2d @ imeq2d @ Lsyl Teqeq1 @ Lsyl bkK_k_x_at_0 Lid)))
 		(theorem F p4t_cSW0 ((A W K Xc Yc class)) #"Xc = Yc -> seq_write Xc A W K = seq_write Yc A W K"
 			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (bkLc-cong table:bkLc-tab 'seq_write 0))))
 		(theorem F p4t_cSW1 ((S W K Xc Yc class)) #"Xc = Yc -> seq_write S Xc W K = seq_write S Yc W K"

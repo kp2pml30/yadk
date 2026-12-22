@@ -76,6 +76,19 @@
 				`(exp @ iand ,nl @ bkS_Tsyl3 bkL_leLt ,nl (mpbird (oreqd (Lsyl ordLtCongR (Daddcom ,na ,nl)) (Lsyl Teqeq2 (Daddcom ,na ,nl)))
 						(sylc bkL_addLe ,nl ,na)) @ bkS_Tsyl3 ordTrans
 					(sylc pAddNat ,na ,nl) (imp p4cH_end) (La1i ,(bkM-lt 2147483648 18446744073709551616)))))
+		(theorem F p4cH_limLe ((F Z class)) #"pNat Z -> pNat (p4c_lim F Z) /\ (paLT (p4c_lim F Z) Z \/ p4c_lim F Z = Z)"
+			'(casesd
+				(exp (mpbird (aneqd (Lsyl bNatCong (Lsyl wr_iteT anr)) (oreqd (Lsyl word_ltCongL (Lsyl wr_iteT anr)) (Lsyl Teqeq1 (Lsyl wr_iteT anr))))
+					(iand (La1i p4_lim64Nat) (Lsyl p4_lim64Le anl))))
+				(exp (iand (mpbird (Lsyl bNatCong (Lsyl wr_iteF anr)) anl) (orrd (Lsyl wr_iteF anr))))))
+		(theorem F p4cH_limWord ((F Z class)) #"x_word Z -> x_word (p4c_lim F Z)"
+			'(iand (Lsyl anl (Lsyl p4cH_limLe anl))
+				(Lmpd (Lsyl anr (Lsyl p4cH_limLe anl))
+					(eord (exp (bkS_Tsyl3 ordTrans (Lsyl anl (Lsyl p4cH_limLe (Lsyl anl anl))) anr (Lsyl anr anl)))
+						(exp (mpbird (Lsyl word_ltCongL anr) (Lsyl anr anl)))))))
+		(theorem F p4cH_limLt ((F Z E class)) #"pNat Z -> pNat E -> paLT E (p4c_lim F Z) -> paLT E Z"
+			'(exp (exp (Lmpd (Lsyl anr (Lsyl p4cH_limLe anll))
+				(eord (exp (bkS_Tsyl3 ordTrans (Lsyl anlr anl) (Lsyl anr anl) anr)) (exp (mpbid (Lsyl ordLtCongR anr) (Lsyl anr anl))))))))
 		# The heap declared at a handle
 		(theorem F p4cH_hix ((D H class) (r set))
 			#"p4c_heapsOk D -> word_below (p4_nh D) r -> p4_handle D r = H -> p4c_hix D H = r"

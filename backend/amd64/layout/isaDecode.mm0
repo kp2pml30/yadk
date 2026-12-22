@@ -3,3 +3,5 @@ theorem p4_decLoad8 (M P R N S W: class): $ bk_slot M P p4_eLoad8 -> (p4_ins M P
 theorem p4_decStore8 (M P R N S W: class): $ bk_slot M P p4_eStore8 -> (p4_ins M P R N S W <-> p4_fxStore8 M P R N S W) $;
 theorem p4_decZx8 (M P R N S W: class): $ bk_slot M P p4_eZx8 -> (p4_ins M P R N S W <-> p4_fxZx8 M P R N S W) $;
 theorem p4_decShl32 (M P R N S W: class): $ bk_slot M P p4_eShl32 -> (p4_ins M P R N S W <-> p4_fxShl32 M P R N S W) $;
+theorem p4_decLoad64 (M P R N S W: class): $ bk_slot M P p4_eLoad64 -> (p4_ins M P R N S W <-> p4_fxLoad64 M P R N S W) $;
+theorem p4_decStore64 (M P R N S W: class): $ bk_slot M P p4_eStore64 -> (p4_ins M P R N S W <-> p4_fxStore64 M P R N S W) $;

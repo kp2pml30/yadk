@@ -113,9 +113,9 @@
 					(list (ex 1 `(aneq1d ,ts-fq)) (ex 1 `(aneq1d ,ts-fq)) `(aneq1d ,ts-fq) `(aneq1d ,ts-fq)
 						`(aneq1d ,ts-fq) `(aneq1d ,ts-fq) `(aneq1d ,ts-fq) (ex 1 `(aneq1d ,ts-fq))
 						`(aneq1d ,ts-fq) (ex 2 `(aneq1d (aneq1d ,ts-fq))) (ex 1 `(aneq1d ,ts-fq))
-						(ex 2 `(aneq1d ,ts-fq)) `(aneq1d ,ts-fq) `(aneq1d ,ts-fq) `(aneq1d ,ts-fq)))))
+						(ex 2 `(aneq1d ,ts-fq)) `(aneq1d ,ts-fq) `(aneq1d ,ts-fq) `(aneq1d ,ts-fq) `(aneq1d ,ts-fq)))))
 		(theorem F ir_tsEffTyC ((f q f2 q2 set)) #"f =s f2 /\ q =s q2 -> (ir_effTy f q <-> ir_effTy f2 q2)"
-			(with-dummies (aux1) `(oreqd ,ts-fq ,(ex 1 ts-fq))))
+			(with-dummies (aux1) (orsd (list ts-fq (ex 1 ts-fq) ts-fq))))
 		(theorem F ir_tsAll ((p b g q p2 b2 g2 q2 s set))
 			#"p =s p2 /\ b =s b2 /\ g =s g2 /\ q =s q2 -> (ir_tstate p b g q s <-> ir_tstate p2 b2 g2 q2 s)"
 			'(bitrd (Lsyl ir_tsCongP an3l) @ bitrd (Lsyl ir_tsCongB anllr) @ bitrd (Lsyl ir_tsCongG anlr)

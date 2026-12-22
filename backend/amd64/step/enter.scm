@@ -127,16 +127,16 @@
 			(let ((h (lambda (k) (sH 8 k))))
 				(sExps 8
 					`(iand
-						,(sApp 'bkS_fwbq (h 8) `(mEqTrd (Lsyl ,sz (mEqTrd ,(h 1) (sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq ,(h 2) (La1i mEqId))))) (La1i (Teqcom ,(bkM-suc 17))))
+						,(sApp 'bkS_fwbq (h 8) `(mEqTrd (sylc ,sz ,(h 1) ,(h 2)) (La1i (Teqcom ,(bkM-suc 17))))
 							`(La1i ,(bkM-nat 17)))
 						(orrd (orrd ,(sIexs '(f a k x y i g w s vm va)
 							`(iand (iand ,(nd `(iand ,(h 1) (iand ,(h 2) ,(h 3)))) ,(h 4)) (iand (iand ,(h 5) (iand ,(h 6) ,(h 7))) ,(sOrL 7 (h 8)))))))))))
 		(theorem F p4cS_fkLoad ((L D class) (c0 set) (J M T class) (r m set) (bound q f a k x y i g w s vm va set))
-			#"bk_node L J M T = ir_op f a k -> f = ir_fLoad8 -> a = ir_l2 x y -> p4c_here L D c0 J M T g w s m -> p4c_direct L D J M T x i -> ir_look g x vm -> ir_look g y va -> q = mz -> p4cS_fPH L D c0 J M T q r m"
-			(with-dummies (aux1 aux2 aux3) (sByte (lambda (n) `(orld ,n)) 'p4c_sizeLoad8)))
+			#"bk_node L J M T = ir_op f a k -> p4c_load f -> a = ir_l2 x y -> p4c_here L D c0 J M T g w s m -> p4c_direct L D J M T x i -> ir_look g x vm -> ir_look g y va -> q = mz -> p4cS_fPH L D c0 J M T q r m"
+			(with-dummies (aux1 aux2 aux3) (sByte (lambda (n) `(orld ,n)) 'p4c_sizeLoad)))
 		(theorem F p4cS_fkStore ((L D class) (c0 set) (J M T class) (r m set) (bound q f a k x y z i g w s vm va set))
-			#"bk_node L J M T = ir_eff f a k -> f = ir_eStore8 -> a = ir_l3 x y z -> p4c_here L D c0 J M T g w s m -> p4c_direct L D J M T x i -> ir_look g x vm -> ir_look g y va -> q = mz -> p4cS_fPH L D c0 J M T q r m"
-			(with-dummies (aux1 aux2) (sByte (lambda (n) `(orrd (Lsyl (!! iex z) ,n))) 'p4c_sizeStore8)))
+			#"bk_node L J M T = ir_eff f a k -> p4c_store f -> a = ir_l3 x y z -> p4c_here L D c0 J M T g w s m -> p4c_direct L D J M T x i -> ir_look g x vm -> ir_look g y va -> q = mz -> p4cS_fPH L D c0 J M T q r m"
+			(with-dummies (aux1 aux2) (sByte (lambda (n) `(orrd (Lsyl (!! iex z) ,n))) 'p4c_sizeStore)))
 		(theorem F p4cS_fimmC ((L D class) (f l set))
 			#"(f = ir_fConst1 l \/ f = ir_fConst64 l) -> p4c_immV L D f l"
 			(mm1-proof
@@ -180,7 +180,7 @@
 						(sExps 3
 							(list 'Lmpd (list 'Lsyl 'p4cS_feffF (sH 3 3))
 								(sElim '(f a k) (list 'Lmpd '(Lsyl anr anr) (sElimC '(e1) '(x y z) (list 'Lmpd (sApp 'p4c_hereArg (sUp 2 (H 1)) '(Lsyl anrl anr)) (sElim '(va) (list 'Lmpd (sApp 'p4c_hereArg (sUp 3 (H 1)) '(Lsyl anl (Lsyl anrr (Lsyl anr anl)))) (sElim '(vb) (sApp 'p4cS_fkSet (sUp 4 ND) (sUp 3 'anr) (sUp 2 '(Lsyl anl anr)) (sUp 4 (H 1)) '(Lsyl anl (Lsyl anr anl)) '(Lsyl anl anr) (sUp 4 (H 2))))))))))))))))
-		# Phase 0 of a byte operation and of a byte store
+		# Phase 0 of an operation of `p4c_op1` and of a store on memory
 		(theorem F p4cS_fop1F ((L D J M T class) (bound f a k set)) #"p4c_op1 L D J M T -> E. f E. a E. k bk_node L J M T = ir_op f a k"
 			(with-dummies (aux1 aux2 aux3 aux4) '(!! eximi f (!! eximi a (!! eximi k anl)))))
 		(theorem F p4cS_fgOp1 ((L D class) (c0 set) (J M T class) (r m set) (bound q g w s set))
@@ -217,11 +217,12 @@
 									(eord (eord (eord ,mem ,(un '(eori (eori (Lsyl orl (Lsyl orl (Lsyl orl Lid))) (Lsyl orl (Lsyl orl (Lsyl orr Lid)))) (Lsyl orr Lid))))
 										,(un '(Lsyl orl (Lsyl orr Lid)))) ,load))))))))
 		(def F local p4cS_fstC ((L D J M T class) (f a set) (dummy r x y z set)) wff
-			#"f = ir_eStore8 /\ E. x E. y E. z (a = ir_l3 x y z /\ (p4cS_fhas L D J M T x /\ (p4c_arg L J M T y (ir_tWord ir_w64) /\ p4c_arg L J M T z (ir_tWord ir_w8))))")
+			#"p4c_store f /\ E. x E. y E. z (a = ir_l3 x y z /\ (p4cS_fhas L D J M T x /\ (p4c_arg L J M T y (ir_tWord ir_w64) /\ p4c_arg L J M T z (p4c_stTy f))))")
 		(theorem F p4cS_fstT ((L D J M T class) (f a f1 a1 set)) #"f1 = f -> a1 = a -> p4cS_fstC L D J M T f1 a1 -> p4cS_fstC L D J M T f a"
 			(with-dummies (aux1 aux2 aux3)
-				'(exp (bi1d (aneqd (Lsyl Teqeq1 anl) (exeqd (exeqd (exeqd (aneq1d (Lsyl Teqeq1 anr))))))))))
-		(theorem F p4cS_fstH ((L D J M T class) (f a set)) #"p4cS_fstC L D J M T f a -> f = ir_eStore8" (with-dummies (aux1 aux2 aux3) 'anl))
+				'(exp (bi1d (aneqd (Lsyl p4cL_storeCong anl)
+					(exeqd (exeqd (exeqd (aneqd (Lsyl Teqeq1 anr) (aneq2d (aneq2d (Lsyl p4cSc_k_arg_5 (Lsyl p4cL_stTyCong anl)))))))))))))
+		(theorem F p4cS_fstH ((L D J M T class) (f a set)) #"p4cS_fstC L D J M T f a -> p4c_store f" (with-dummies (aux1 aux2 aux3) 'anl))
 		(theorem F p4cS_fstF ((L D J M T class) (bound f a k set))
 			#"p4c_eff1 L D J M T -> E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ p4cS_fstC L D J M T f a)"
 			'Lid)
@@ -427,7 +428,7 @@
 							((inj (list 'Lsyl 'sem_injE (list 'mEqTrd '(opsSym (Lsyl anl anr)) (sUp 3 nd9)))))
 							(let*
 								((F01 (list 'opsSym (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'anll inj)))) (F1 (sUp 2 (list 'mEqTrd F01 (sUp 3 F%)))) (A1 (sUp 2 (list 'mEqTrd (list 'opsSym (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'anlr inj))) (sUp 3 A)))))
-								(let* ((ee (list 'sylc '(bkS_fhdEq ir_catS1 ir_setIsSet ir_setIsSet) F1 '(Lsyl anr anl))) (xyz (list 'Lsyl 'ir_catL3E (list 'mEqTrd '(opsSym (Lsyl anl anr)) A1)))) (let* ((FIN (list 'iand (list 'mpbid (list 'bitrd (list 'Lsyl 'p4cS_fargCong (list 'Lsyl 'anll xyz)) (list 'Lsyl 'p4cSc_k_arg_5 (list 'sylc 'ir_pairEq '(La1i mEqId) (list 'sylc 'ir_pairEq '(La1i mEqId) (list 'opsSym ee))))) '(Lsyl anrl anr)) (list 'iand (list 'mpbid (list 'Lsyl 'p4cS_fargCong (list 'Lsyl 'anlr xyz)) '(Lsyl anl (Lsyl anrr anr))) (list 'mpbid (list 'bitrd (list 'Lsyl 'p4cS_fargCong (list 'Lsyl 'anr xyz)) (list 'Lsyl 'p4cSc_k_arg_5 (list 'opsSym ee))) '(Lsyl anr (Lsyl anrr anr))))))) (let* ((NOP (lambda (th) (list 'exp (list 'sylc 'absurd (list 'Lsyl 'bkS_notOpEff (sUp 2 nd9)) (list 'Lsyl th 'anr))))) (K1 (list 'exp (list 'Lmpd '(Lsyl anl anr) (list 'eord (list 'eord (NOP 'p4cS_fopIs) (list 'exp (list 'Lmpd '(Lsyl p4cS_feffF anr) (sElim '(f1 a1 k1) (list 'Lmpd '(Lsyl anr anr) (sElimC '(e1) '(x1 y1 z1) FIN)))))) (list 'eord (NOP 'p4cS_fop1Is) (list 'exp (list 'Lmpd '(Lsyl p4cS_fstF anr) (sElim '(f1 a1 k1) `(p4c_clash ,(ne '(ir_eStore8) '(ir_eSet e)) (mEqTrd (opsSym ,F01) (Lsyl p4cS_fstH (Lsyl anr anr))) ,(sUp 3 F%)))))))))) (K2 (list 'syl5 'anr (sElim '(xb bb cb) (list 'sylc 'absurd '(La1i sem_neEB) (list 'mEqTrd (list 'opsSym (sUp 1 nd9)) '(Lsyl anl anr)))))) (K3 (list 'exp (sApp 'bkL_endNot '(Lsyl anr anr) (list 'orld (list 'orrd (list 'Lsyl 'bkL_isEffI (sUp 1 nd9)))))))) (refine (sExps 5 (list 'Lmpd '(La1i (ir_pairIsSet ir_catS1 ir_setIsSet)) (sElim '(f9) (list 'Lmpd '(La1i (ir_pairIsSet ir_setIsSet (ir_pairIsSet ir_setIsSet (ir_pairIsSet ir_setIsSet ir_czIsSet)))) (sElim '(a9) (list 'Lmpd (sApp 'p4c_kind (h 1) (h 2) (h 3) (h 4)) (list 'eord (list 'eord K1 K2) K3)))))))))))))))))
+								(let* ((ee (list 'sylc '(bkS_fhdEq ir_catS1 ir_setIsSet ir_setIsSet) F1 '(Lsyl anr anl))) (xyz (list 'Lsyl 'ir_catL3E (list 'mEqTrd '(opsSym (Lsyl anl anr)) A1)))) (let* ((FIN (list 'iand (list 'mpbid (list 'bitrd (list 'Lsyl 'p4cS_fargCong (list 'Lsyl 'anll xyz)) (list 'Lsyl 'p4cSc_k_arg_5 (list 'sylc 'ir_pairEq '(La1i mEqId) (list 'sylc 'ir_pairEq '(La1i mEqId) (list 'opsSym ee))))) '(Lsyl anrl anr)) (list 'iand (list 'mpbid (list 'Lsyl 'p4cS_fargCong (list 'Lsyl 'anlr xyz)) '(Lsyl anl (Lsyl anrr anr))) (list 'mpbid (list 'bitrd (list 'Lsyl 'p4cS_fargCong (list 'Lsyl 'anr xyz)) (list 'Lsyl 'p4cSc_k_arg_5 (list 'opsSym ee))) '(Lsyl anr (Lsyl anrr anr))))))) (let* ((NOP (lambda (th) (list 'exp (list 'sylc 'absurd (list 'Lsyl 'bkS_notOpEff (sUp 2 nd9)) (list 'Lsyl th 'anr))))) (K1 (list 'exp (list 'Lmpd '(Lsyl anl anr) (list 'eord (list 'eord (NOP 'p4cS_fopIs) (list 'exp (list 'Lmpd '(Lsyl p4cS_feffF anr) (sElim '(f1 a1 k1) (list 'Lmpd '(Lsyl anr anr) (sElimC '(e1) '(x1 y1 z1) FIN)))))) (list 'eord (NOP 'p4cS_fop1Is) (list 'exp (list 'Lmpd '(Lsyl p4cS_fstF anr) (sElim '(f1 a1 k1) (let ((other (lambda (h) `(exp (p4c_clash ,(ne h '(ir_eSet e)) (mEqTrd (Lsyl (opsSym ,F01) anl) anr) (Lsyl ,(sUp 3 F%) anl)))))) `(Lmpd (Lsyl p4cS_fstH (Lsyl anr anr)) (eord ,(other '(ir_eStore8)) ,(other '(ir_eStore64))))))))))))) (K2 (list 'syl5 'anr (sElim '(xb bb cb) (list 'sylc 'absurd '(La1i sem_neEB) (list 'mEqTrd (list 'opsSym (sUp 1 nd9)) '(Lsyl anl anr)))))) (K3 (list 'exp (sApp 'bkL_endNot '(Lsyl anr anr) (list 'orld (list 'orrd (list 'Lsyl 'bkL_isEffI (sUp 1 nd9)))))))) (refine (sExps 5 (list 'Lmpd '(La1i (ir_pairIsSet ir_catS1 ir_setIsSet)) (sElim '(f9) (list 'Lmpd '(La1i (ir_pairIsSet ir_setIsSet (ir_pairIsSet ir_setIsSet (ir_pairIsSet ir_setIsSet ir_czIsSet)))) (sElim '(a9) (list 'Lmpd (sApp 'p4c_kind (h 1) (h 2) (h 3) (h 4)) (list 'eord (list 'eord K1 K2) K3)))))))))))))))))
 		# The cell overwritten by a `set` holds a value of the element type
 		(theorem F p4cS_fsetCell ((L D class) (w m e vt vi set) (bound r u set))
 			#"p4c_src L D -> p4c_tabs L D w m -> word_below (bk_nt (p4_old D)) r -> bk_th (p4_old D) r = vt -> bk_te (p4_old D) r = e -> paLT vi (bk_ncell (p4_old D)) -> E. u (table_cell w vt vi u /\ ir_val word_V (bk_prog L) e u)"

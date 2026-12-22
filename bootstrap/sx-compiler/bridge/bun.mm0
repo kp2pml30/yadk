@@ -28,6 +28,8 @@ theorem sxc_bun_eLdx: $ sxbu_el (sxt_List sxt_Nat) sxb_bytesG c_bk_eLdx bk_eLdx 
 theorem sxc_bun_eStx: $ sxbu_el (sxt_List sxt_Nat) sxb_bytesG c_bk_eStx bk_eStx $;
 theorem sxc_bun_eLoad8: $ sxbu_el (sxt_List sxt_Nat) sxb_bytesG c_p4_eLoad8 p4_eLoad8 $;
 theorem sxc_bun_eStore8: $ sxbu_el (sxt_List sxt_Nat) sxb_bytesG c_p4_eStore8 p4_eStore8 $;
+theorem sxc_bun_eLoad64: $ sxbu_el (sxt_List sxt_Nat) sxb_bytesG c_p4_eLoad64 p4_eLoad64 $;
+theorem sxc_bun_eStore64: $ sxbu_el (sxt_List sxt_Nat) sxb_bytesG c_p4_eStore64 p4_eStore64 $;
 theorem sxc_bun_eZx8: $ sxbu_el (sxt_List sxt_Nat) sxb_bytesG c_p4_eZx8 p4_eZx8 $;
 theorem sxc_bun_eShl32: $ sxbu_el (sxt_List sxt_Nat) sxb_bytesG c_p4_eShl32 p4_eShl32 $;
 --| The operand loads at the decoded blocks and the SX total

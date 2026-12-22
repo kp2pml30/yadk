@@ -15,12 +15,12 @@
 			(define-type Width (or 'w1 'w8 'w64))
 			# `ir_tWord W`, `ir_tCode S`, `ir_tMem W`, `ir_tTable W E`
 			(define-type Ty (or ('tWord Width) ('tCode (IrList Ty)) ('tMem Width) ('tTable Width Ty)))
-			# `ir_fConst1 L` .. `ir_fShl32` (`ir_pair ir_nK X`), literals as `natv`
+			# `ir_fConst1 L` .. `ir_fLoad64` (`ir_pair ir_nK X`), literals as `natv`
 			(define-type (Op c)
 				(or ('fConst1 Nat) ('fConst64 Nat) 'fEq64 'fAdd64 'fSub64 'fZext8 'fLoad8 ('fGet Ty)
-					('fAddr c (IrList Ty)) ('fMem Idx) ('fTable Idx Ty) 'fLtU64 'fTrunc8 'fShr32 'fShl32))
-			# `ir_eStore8`, `ir_eSet E`
-			(define-type Eff (or 'eStore8 ('eSet Ty)))
+					('fAddr c (IrList Ty)) ('fMem Idx) ('fTable Idx Ty) 'fLtU64 'fTrunc8 'fShr32 'fShl32 'fLoad64))
+			# `ir_eStore8`, `ir_eSet E`, `ir_eStore64`
+			(define-type Eff (or 'eStore8 ('eSet Ty) 'eStore64))
 			# `ir_op F A K`, `ir_eff F A K`, `ir_br I B C`, `ir_jmp I A`, `ir_exit I`
 			(define-type (Term c)
 				(or ('op (Op c) (IrList Idx) (Term c)) ('eff Eff (IrList Idx) (Term c)) ('br Idx (Term c) (Term c))

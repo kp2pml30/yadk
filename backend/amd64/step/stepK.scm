@@ -282,15 +282,28 @@
 		(define bkLc-tab
 			(bkLc-lemma bkLc-tab 'p4c_phBr mm1-undef mm1-undef mm1-undef mm1-undef mm1-undef mm1-undef mm1-undef
 				'p4cK_pBrR 'p4cK_pBr))
+		(theorem F p4cK_pByte ((L D class) (c0 set) (J M T Q class) (r m m2 set))
+			#"m = m2 -> (p4c_phByte L D c0 J M T Q r m <-> p4c_phByte L D c0 J M T Q r m2)"
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(bkLc-cong bkLc-tab 'p4c_phByte 8))))
+		(theorem F p4cK_pByteR ((L D class) (c0 set) (J M T Q class) (r r2 m set))
+			#"r = r2 -> (p4c_phByte L D c0 J M T Q r m <-> p4c_phByte L D c0 J M T Q r2 m)"
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30)
+					(bkLc-cong bkLc-tab 'p4c_phByte 7))))
+		(define bkLc-tab
+			(bkLc-lemma bkLc-tab 'p4c_phByte mm1-undef mm1-undef mm1-undef mm1-undef mm1-undef mm1-undef mm1-undef
+				'p4cK_pByteR 'p4cK_pByte))
 		(theorem F p4cK_phR ((L D class) (c0 set) (K class) (r r2 m set))
 			#"r = r2 -> (p4c_ph L D c0 K r m <-> p4c_ph L D c0 K r2 m)"
 			(mm1-proof
-				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36 aux37 aux38 aux39 aux40 aux41 aux42 aux43 aux44 aux45 aux46 aux47 aux48 aux49 aux50 aux51)
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27)
 					(bkLc-cong bkLc-tab 'p4c_ph 4))))
 		(theorem F p4cK_phM ((L D class) (c0 set) (K class) (r m m2 set))
 			#"m = m2 -> (p4c_ph L D c0 K r m <-> p4c_ph L D c0 K r m2)"
 			(mm1-proof
-				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33)
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20)
 					(bkLc-cong bkLc-tab 'p4c_ph 5))))
 		(theorem F p4cK_grownW ((M N class) (m m2 set) (bound i set)) #"m = m2 -> (x_grown M N m <-> x_grown M N m2)"
 			'(aneqd (aneqd bkK_k_x_seq_0 (Lsyl Teqeq1 bkK_k_x_len_0))
