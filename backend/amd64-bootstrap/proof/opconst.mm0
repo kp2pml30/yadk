@@ -1,0 +1,11 @@
+import "opadd.mm0";
+import "steps.mm0";
+--| MOV rax, imm64; MOV [cell X], rax: the ELF stays in the code, then has cell X the immediate, the rest kept
+theorem abp_elfConst (N W X M: class) (q r k z n w a h: set) {e c r2 k2: set}:
+  $ pNat q /\ ((abp_cMovI W q /\ x_fetchImm W q) /\ (abp_cPut W (pAdd q (Tb0 (Tb1 u2))) /\
+      abp_disp W (pAdd q (Tb0 (Tb1 u2))) (Tb1 u1) X)) ->
+    abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q (Tb1 u8)) n w -> w = pr a h ->
+    abp_opElf N q (Tb1 u8) M a h e c (E. r2 E. k2 (c = elf_state (pAdd q (Tb1 u8)) r2 k2 /\
+      ((abp_regs r2 /\ elf_image k2 N = W) /\ (abp_mem N k2 M /\ (abp_cellsBut k k2 X /\
+        mem_raw_loadRel k2 (abp_cell X) u8 (x_imm W q)))))) $;
