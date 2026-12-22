@@ -188,4 +188,11 @@
 					(k2 `(exp (sylc ,EI (La1i ws_setSet)
 						(iand (Lsyl anl anr) (orrd (iand (mtd (Lsyl anr anl) (exp ,(tr '(Lsyl (Lsyl anl anr) anl) '(Lsyl Tsuceq anr)))) (Lsyl anr anr)))))))
 					(b2 `(exp (Lmpd (Lsyl anr anr) (Lsyl (!! abs_tyExl j2 ,k2) (iand anl (Lsyl anl anr)))))))
-				`(ibid ,fwd (eord ,b1 ,b2))))))
+				`(ibid ,fwd (eord ,b1 ,b2))))
+		(theorem F local abs_f1Rel ((M class)) #"sxb_rel (sxd_from1 M)" (with-dummies (d1) '(!! sxb_graphRel i w)))
+		(theorem F local abs_ysH ((K E V class))
+			#"sx_isNat K -> sxd_from1 (yb_set (abs_tyOf E) (natv K) V) = yb_set (sxd_from1 (abs_tyOf E)) (ms (natv K)) V"
+			(lets ((t5 `(Lsyl bicom (bitrd (La1i abs_ybAt) (oreqd biidd (aneqd biidd (La1i (!! sxd_from1At j2)))))))
+					(chain `(bitrd (bitrd (bitrd (bitrd (bitrd (La1i xEdge) (La1i (!! sxd_from1At j)))
+							(!! exeqd j (aneq2d (La1i abs_ybAt)))) (!! abs_ysC j j2)) ,t5) (La1i (ax_mp xEdge bicom)))))
+				(mp* '(!! sxb_relExt i b) '(La1i abs_f1Rel) '(La1i abs_ybRel) `(!! iald i (!! iald b ,chain)))))))
