@@ -85,17 +85,24 @@
 		(define (str . xs) (fold string-append "" xs))
 		(define (join sep xs) (if (null? (cdr xs)) (car xs) (str (car xs) sep (join sep (cdr xs)))))
 		(define (nm s i) (string->symbol (str s (number->string i 10))))
-		(define (leaves t) (if (eq? (car t) 'and) (append (leaves (cadr t)) (leaves (caddr t))) (list t)))
+		# the path to octet J in a tree of octets (J VALUE), and its value
+		(define (tree-path t j)
+			(if (eq? (car t) 'and)
+				(let ((l (tree-path (cadr t) j))) (if l (cons 'anl l) (let ((r (tree-path (caddr t) j))) (if r (cons 'anr r) #f))))
+				(if (= (car t) j) '() #f)))
+		(define (tree-val t j)
+			(if (eq? (car t) 'and) (or (tree-val (cadr t) j) (tree-val (caddr t) j)) (if (= (car t) j) (cadr t) #f)))
 		# E with P a literal of value C, to take its value
 		(define (subst-p e c) (cond ((eq? e 'P) (string->symbol (str "u" (number->string c 16)))) ((pair? e) (map (λ (x) (subst-p x c)) e)) (else e)))
-		# The run within the code of an op at q of D octets: INS lists each instruction as (LEMMA EX OCTETS PATH NEXT NE),
-		# its step lemma with the names of its existentials, the tree of octets (J NAME VALUE) of its first hypothesis, the
-		# path to its next rip NEXT of P and NE first or second: the octet that rules out syscall. Gives the statement and the
-		# proof: every state of the run is at an instruction, one cpu_ins on from the one before
+		# The run within the code of an op at q of D octets: INS lists each instruction as (CODE LEMMA EX OCTETS PATH NEXT NE
+		# [INNER]): the definition of its octets, its step lemma with the names of its existentials, the tree of octets
+		# (J VALUE) of that definition, the path to its next rip NEXT of P, NE first or second, the octet that rules out
+		# syscall, and the names of the lemma's other bound variables. Gives the statement and the proof: every state of
+		# the run is at an instruction, one cpu_ins on from the one before
 		(define (abp-chain d-len ins)
 			(let* ((n (length ins))
 					(offs (let loop ((i 0) (c 0) (l ins))
-						(if (null? l) (list c) (cons c (loop (+ i 1) (num-of (subst-p (list-ref (car l) 4) c)) (cdr l))))))
+						(if (null? l) (list c) (cons c (loop (+ i 1) (num-of (subst-p (list-ref (car l) 5) c)) (cdr l))))))
 					(off (λ (i) (list-ref offs i)))
 					(pv (λ (i) (if (= i 0) 'q (nm "p" i)))) (sv (λ (i) (if (= i 0) 'r (nm "s" i)))) (mv (λ (i) (if (= i 0) 'k (nm "m" i))))
 					(names (λ (i) (map symbol->string (list (pv i) (sv i) (mv i)))))
@@ -105,27 +112,24 @@
 						(if (= i (- n 1)) (leaf-t i x)
 							(str (leaf-t i x) " \\/ abp_then W N " (join " " (names i)) " " (rip (+ i 1)) " " (join " " (names (+ i 1)))
 								" (" (loop (+ i 1)) ")")))))
-					(atoms (apply append (map (λ (i) (map (λ (l) (cons i l)) (leaves (list-ref (list-ref ins i) 2)))) (iota 0 1 n))))
-					(n-at (length atoms))
-					(idx (λ (i j) (let loop ((k 0) (l atoms)) (if (and (= (caar l) i) (= (cadar l) j)) k (loop (+ k 1) (cdr l))))))
-					(atom-t (λ (a) (str "a64_at W " (rip (car a)) " " (lit (cadr a)) " " (caddr a))))
-					(oct-t (let ((ts (map atom-t atoms))) (if (= n-at 1) (car ts) (str "(" (join " /\\ " ts) ")"))))
+					(tree (λ (i) (list-ref (list-ref ins i) 3)))
+					(oct-t (let loop ((ts (map (λ (i) (str (symbol->string (car (list-ref ins i))) " W " (rip i))) (iota 0 1 n))))
+						(if (null? (cdr ts)) (car ts) (str "(" (car ts) " /\\ " (loop (cdr ts)) ")"))))
 					(stmt (str "pNat q /\\ " oct-t " -> elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q "
 						(lit d-len) ") n w -> " (ch-t 0 "w")))
 					# proofs at depth d
 					(pq (λ (d) (fst (fst (up d)))))
 					(oct (λ (d k) (let ((x (let loop ((j k) (x (snd (fst (up d))))) (if (= j 0) x (loop (- j 1) (snd x))))))
-						(if (= k (- n-at 1)) x (fst x)))))
+						(if (= k (- n 1)) x (fst x)))))
 					(lk (λ (d i) (at d (+ i 1))))
 					(eqi (λ (d i) (fst (lk d i))))
 					(imgi (λ (d i) (if (= i 0) (snd (up d)) (snd (snd (lk d i))))))
-					(at-p (λ (d i j) (if (= i 0) (oct d (idx i j))
-						`(mpbid (Lsyl congr_a64_at (iand (La1i mEqId) (iand (opsSym ,(eqi d i)) (iand (La1i mEqId) (La1i mEqId)))))
-							,(oct d (idx i j))))))
+					(at-p (λ (d i j) (let ((x (p (cons (oct d i) (tree-path (tree i) j))))) (if (= i 0) x
+						`(mpbid (Lsyl congr_a64_at (iand (La1i mEqId) (iand (opsSym ,(eqi d i)) (iand (La1i mEqId) (La1i mEqId))))) ,x)))))
 					(nat-at (λ (d c eq) `(mpbid (Lsyl abp_natC (opsSym ,eq)) (sylc pAddNat ,(pq d) (La1i ,(bkM-nat c))))))
 					(pnat-p (λ (d i) (if (= i 0) (pq d) (nat-at d (off i) (eqi d i)))))
-					(ne-pf (λ (d i) (let* ((l (list-ref ins i)) (v (λ (j) (list-ref (list-ref atoms (idx i j)) 3))))
-						(if (eq? (list-ref l 5) 'first) `(sylc (abp_byteNe ,(bkM-ne (v 0) 15)) ,(pnat-p d i) ,(at-p d i 0))
+					(ne-pf (λ (d i) (let* ((l (list-ref ins i)) (v (λ (j) (tree-val (tree i) j))))
+						(if (eq? (list-ref l 6) 'first) `(sylc (abp_byteNe ,(bkM-ne (v 0) 15)) ,(pnat-p d i) ,(at-p d i 0))
 							`(Lsyl (abp_sysNe ,(bkM-ne 5 (v 1))) ,(at-p d i 1))))))
 					(tree-pf (λ (d i t) (let loop ((t t)) (if (eq? (car t) 'and) `(iand ,(loop (cadr t)) ,(loop (caddr t))) (at-p d i (car t))))))
 					# the next rip E of p_i is q + its offset
@@ -137,12 +141,12 @@
 										(mEqTrd (Daddass ,(pq d) (La1i ,(bkM-nat c)) (La1i ,(bkM-nat va))) (La1i (Taddeq2 ,(bkM-add c va)))))))))))))
 					# G' /\ edge /\ link_0 ... link_(i-1) -> v0 at instruction i -> the chain of w0 from i
 					(leaf (λ (i) (list 'exp
-						(let* ((l (list-ref ins i)) (ex (list-ref l 1)) (nx (map (λ (f) (f (+ i 1))) (list pv sv mv)))
+						(let* ((l (list-ref ins i)) (ex (list-ref l 2)) (nx (map (λ (f) (f (+ i 1))) (list pv sv mv)))
 								(d (+ i 2)) (e (+ d 1)) (f (if (null? ex) e (+ e 1)))
 								(gs `(Lmpd ,(at d 1) (Lmpd ,(at d d) (sylc (!! abp_goStep ,@nx (xSetN pZeroNat)) ,(imgi d i) ,(ne-pf d i)))))
-								(app `(sylc (!! ,(car l) ,@ex) ,(tree-pf e i (list-ref l 2)) ,(fst (snd (at e e)))))
-								(lemma-eq (p (cons (if (null? ex) app (at f f)) (list-ref l 3))))
-								(rip-eq `(mEqTrd ,lemma-eq ,(norm f i (list-ref l 4))))
+								(app `(sylc (!! ,(list-ref l 1) ,@ex ,@(if (null? (list-tail l 7)) '() (list-ref l 7))) ,(tree-pf e i (tree i)) ,(fst (snd (at e e)))))
+								(lemma-eq (p (cons (if (null? ex) app (at f f)) (list-ref l 4))))
+								(rip-eq `(mEqTrd ,lemma-eq ,(norm f i (list-ref l 5))))
 								(in (λ (k) (if (null? ex) k (drop app ex k)))))
 							(if (= i (- n 1))
 								(drop gs nx (in `(sylc absurd (Lsyl ordIrrefl ,(nat-at f (off n) rip-eq))
