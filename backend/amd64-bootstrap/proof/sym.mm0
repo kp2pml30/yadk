@@ -1,4 +1,5 @@
 import "code.mm0";
+import "mem.mm0";
 --| A register other than those set keeps its value
 theorem abp_regKeep (S R J I: class) {j: set} (hi: $ xSet I $):
   $ A. j (~ j = J -> x_reg S j = x_reg R j) -> ~ I = J -> x_reg S I = x_reg R I $;
@@ -30,3 +31,10 @@ theorem abp_sCmp (V P R K N S K2 Y T: class) {a x d f: set}: $ abp_cCmp V P -> a
 theorem abp_sPut (V P R K N S K2 X T: class) {a x d: set}: $ abp_cPut V P -> abp_disp V P (Tb1 u1) X -> abp_base R T ->
   cpu_ins V P R K N S K2 -> (N = pAdd P (Tb1 (Tb1 u1)) /\ S = R) /\
     mem_raw_storeRel K (abp_cell X) u8 (x_reg R x_rax) K2 $;
+--| PUSH of the cell of `Y` from the top of the stack to its slot, and POP from there to the cell of `X`
+theorem abp_sPush (V P R K N S K2 Y: class) {a x d: set}: $ abp_cPush V P -> abp_disp V P u2 Y -> abp_regs R ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P (Tb0 (Tb1 u1)) /\ abp_base S abp_slot) /\
+    E. x (mem_raw_loadRel K (abp_cell Y) u8 x /\ mem_raw_storeRel K abp_slot u8 x K2) $;
+theorem abp_sPop (V P R K N S K2 X: class) {a x t d: set}: $ abp_cPop V P -> abp_disp V P u2 X -> abp_base R abp_slot ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P (Tb0 (Tb1 u1)) /\ abp_regs S) /\
+    E. x (mem_raw_loadRel K abp_slot u8 x /\ mem_raw_storeRel K (abp_cell X) u8 x K2) $;

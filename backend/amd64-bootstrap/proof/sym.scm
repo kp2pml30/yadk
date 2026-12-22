@@ -4,11 +4,13 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-ne bkM-add)
-		(prefix (only (backend amd64-bootstrap proof code) F) backend/amd64-bootstrap/proof/code:))
+		(prefix (only (backend amd64-bootstrap proof code) F) backend/amd64-bootstrap/proof/code:)
+		(prefix (only (backend amd64-bootstrap proof mem) F) backend/amd64-bootstrap/proof/mem:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/sym"))
 		(import-unit F backend/amd64-bootstrap/proof/code:F)
+		(import-unit F backend/amd64-bootstrap/proof/mem:F)
 		# a context is G /\ P1 /\ ... /\ Pd: `(at d i)` proves Pi, `(up d)` G
 		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
 		(define (at d i) (if (= d i) 'anr (list 'Lsyl 'anr (up (- d i)))))
@@ -61,18 +63,26 @@
 				`(Lmpd ,path (Lcom12 ,(foldr (λ (w e) `(!! eex ,w ,e)) `(Lcom12 (!! eximd ,v (Lcom12 ,in))) pre)))))
 		# a step on a cell: octets at 3, the displacement at 1, rbx and rsp at 2, cpu_ins at 3; the conclusion by
 		# K of the body B, under E. a E. x E. d, of LEMMA with bound VS, at depth 4, and its part E. x by KX
-		(define (cell-step lem vs k . kx)
-			(let ((path `(sylc (!! ,lem ,@vs) ,(up 3) ,(at 3 3))))
-				`(exp @ exp @ exp ,(if (null? kx) (drop path '(a x d) (k (at 4 4)))
-					(k (λ (f) (drop path '(a x d) (f (at 4 4)))) (drop-keep path '(a) 'x '(d) ((car kx) (at 4 4))))))))
-		# the model's displacement at `P + (2 + 1)` is that at `P + 3`, and its next rip `P + ((2 + 1) + 4)` is `P + 7`
+		(define (cell-step-ex lem vs ex k . kx)
+			(let* ((path `(sylc (!! ,lem ,@vs) ,(up 3) ,(at 3 3)))
+					(pre (let loop ((l ex)) (if (eq? (car l) 'x) '() (cons (car l) (loop (cdr l))))))
+					(post (cdr (memq 'x ex))))
+				`(exp @ exp @ exp ,(if (null? kx) (drop path ex (k (at 4 4)))
+					(k (λ (f) (drop path ex (f (at 4 4)))) (drop-keep path pre 'x post ((car kx) (at 4 4))))))))
+		(define (cell-step lem vs k . kx) (apply cell-step-ex (append (list lem vs '(a x d) k) kx)))
+		# the model's displacement at `P + (O + 1)` is that at `P + 3` or `P + 2`, and its next rip `P + ((O + 1) + 4)`
 		(define same '(La1i mEqId))
-		(define (sx-at sx)
-			`(mpbid (Lsyl congr_cpu_sx (iand (Lsyl congr_cpu_d4 (iand ,same (iand ,same (La1i ,(bkM-add 2 1))))) (iand ,same ,same))) ,sx))
-		(define (cell-ea b d) `(mEqTrd ,(fst (snd (fst b))) (Lmpd ,(sx-at (snd (fst (fst b)))) (sylc abp_cellEa ,(fst (at d 2)) ,(at d 1)))))
+		(define (sx-at sx o)
+			`(mpbid (Lsyl congr_cpu_sx (iand (Lsyl congr_cpu_d4 (iand ,same (iand ,same (La1i ,(bkM-add o 1))))) (iand ,same ,same))) ,sx))
+		(define (cell-ea b d . o)
+			(let ((o (if (null? o) 2 (car o))))
+				`(mEqTrd ,(fst (snd (fst b))) (Lmpd ,(sx-at (snd (fst (fst b))) o) (sylc abp_cellEa ,(fst (at d 2)) ,(at d 1))))))
 		# the load from the cell at LD, with the value X = X2 by E
 		(define (load-at ld ea e) `(mpbid (Lsyl congr_mem_raw_loadRel (iand ,same (iand ,ea (iand ,same ,e)))) ,ld))
-		(define neq (λ (b) `(mEqTrd ,(snd (snd (fst b))) (La1i (Taddeq2 (Teqtr (Taddeq1 ,(bkM-add 2 1)) ,(bkM-add 3 4)))))))
+		(define (store-at st ea) `(mpbid (Lsyl congr_mem_raw_storeRel (iand ,same (iand ,ea (iand ,same (iand ,same ,same))))) ,st))
+		(define (neq b . o)
+			(let ((o (if (null? o) 2 (car o))))
+				`(mEqTrd ,(snd (snd (fst b))) (La1i (Taddeq2 (Teqtr (Taddeq1 ,(bkM-add o 1)) ,(bkM-add (+ o 1) 4)))))))
 		(theorem F pub abp_sGet ((V P R K N S K2 Y T class) (bound a x d set))
 			#"abp_cGet V P -> abp_disp V P (Tb1 u1) Y -> abp_base R T -> cpu_ins V P R K N S K2 -> (N = pAdd P (Tb1 (Tb1 u1)) /\ K2 = K) /\ (abp_base S T /\ mem_raw_loadRel K (abp_cell Y) u8 (x_reg S x_rax))"
 			(with-dummies (j) (cell-step 'abp_ldCell '(a x d) (λ (b) (let ((mov (fst (snd (snd b)))))
@@ -114,5 +124,20 @@
 			#"abp_cPut V P -> abp_disp V P (Tb1 u1) X -> abp_base R T -> cpu_ins V P R K N S K2 -> (N = pAdd P (Tb1 (Tb1 u1)) /\ S = R) /\ mem_raw_storeRel K (abp_cell X) u8 (x_reg R x_rax) K2"
 			(cell-step 'abp_stCell '(a x d) (λ (b)
 				`(iand (iand ,(neq b) ,(snd (snd b)))
-					(mpbid (Lsyl congr_mem_raw_storeRel (iand (La1i mEqId) (iand ,(cell-ea b 4) (iand (La1i mEqId) (iand (La1i mEqId) (La1i mEqId))))))
-						,(fst (snd b)))))))))
+					,(store-at (fst (snd b)) (cell-ea b 4))))))
+		(theorem F pub abp_sPush ((V P R K N S K2 Y class) (bound a x d set))
+			#"abp_cPush V P -> abp_disp V P u2 Y -> abp_regs R -> cpu_ins V P R K N S K2 -> (N = pAdd P (Tb0 (Tb1 u1)) /\ abp_base S abp_slot) /\ E. x (mem_raw_loadRel K (abp_cell Y) u8 x /\ mem_raw_storeRel K abp_slot u8 x K2)"
+			(let ((pt (λ (b) `(Lmpd ,(snd (snd b)) (Lsyl abp_pushTop ,(snd (at 4 2)))))))
+				(with-dummies (j k) (cell-step 'abp_pushCell '(a x d)
+					(λ (dr ex) `(iand (iand ,(dr (λ (b) (neq b 1)))
+						,(dr (λ (b) `(iand (mEqTrd ,(kept 3 (reg-ne 3 4) (snd (snd (pt b)))) ,(fst (at 4 2))) ,(fst (snd (pt b))))))) ,ex))
+					(λ (b) `(iand ,(load-at (fst (snd b)) (cell-ea b 4 1) same) ,(fst (pt b))))))))
+		(theorem F pub abp_sPop ((V P R K N S K2 X class) (bound a x t d set))
+			#"abp_cPop V P -> abp_disp V P u2 X -> abp_base R abp_slot -> cpu_ins V P R K N S K2 -> (N = pAdd P (Tb0 (Tb1 u1)) /\ abp_regs S) /\ E. x (mem_raw_loadRel K abp_slot u8 x /\ mem_raw_storeRel K (abp_cell X) u8 x K2)"
+			(let* ((pop (λ (b) (fst (fst (snd b))))) (mov (λ (b) (snd (fst (snd b))))) (base (at 4 2))
+					(regs (λ (b) `(iand (mEqTrd ,(kept 3 (reg-ne 3 4) (snd (mov b))) ,(fst base))
+						(mEqTrd ,(fst (mov b)) (mEqTrd ,(snd (pop b))
+							(mEqTrd (Lsyl bkM_wrapCong (Lsyl Taddeq1 ,(snd base))) (La1i abp_slotUp))))))))
+				(with-dummies (j k) (cell-step-ex 'abp_popCell '(a x t d) '(a x t d)
+					(λ (dr ex) `(iand (iand ,(dr (λ (b) (neq b 1))) ,(dr regs)) ,ex))
+					(λ (b) `(iand ,(load-at (fst (pop b)) (snd base) same) ,(store-at (snd (snd b)) (cell-ea b 4 1))))))))))
