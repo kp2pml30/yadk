@@ -16,6 +16,8 @@
 						(map (λ (o) (sxf-name "sxf_n" o)) (append sxf-ops '(Push Go Ret)))
 						'(sxf_quadPut sxf_codeLet sxf_codeDo sxf_codeBranch sxf_codeJump sxf_codeJumpInd sxf_codeExit
 							sxf_sizeLet sxf_sizeDo sxf_sizeBranch sxf_sizeJump sxf_sizeJumpInd sxf_sizeExit sxf_blocksCons sxf_layCons)))
+				# else 1 theorem holds the layout of all blocks, more than mm0-c's heap for a large program
+				'(by-value ab_lay)
 				'(intros sx_isBTerm_bLet sx_isBTerm_bDo sx_isBTerm_bBranch sx_isBTerm_bJump sx_isBTerm_bJumpInd sx_isBTerm_bExit
 					sx_isBOp_bConst sx_isBOp_bAddr sx_isBOp_bAdd sx_isBOp_bSub sx_isBOp_bEq sx_isBOp_bLtu sx_isBOp_bZext sx_isBOp_bTrunc
 					sx_isBOp_bShl sx_isBOp_bLshr sx_isBOp_bWord sx_isBOp_bCode sx_isBOp_bLoad sx_isBOp_bStore sx_isBOp_bForget

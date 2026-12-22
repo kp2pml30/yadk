@@ -9,6 +9,7 @@
 #   OPTIONS an alist: (intros NAME ...) rules PREMISES -> FACT for the premises, tried in order with
 #       backtracking; (rules NAME ...) theorems PREMISES -> L = R that rewrite a term matching L, as it
 #       is and again after its arguments are evaluated, and defs D, D's body folded back to D X..;
+#       (by-value F ...) functions whose calls the rules see only once the arguments are evaluated;
 #       (equations NAME ...) the equations of functions, instead of H_eq; (congs NAME ...) congruences,
 #       instead of HEq, H_eq, H_cong; (ctors NAME ...) constructors besides those of the encoding;
 #       (nes NAME ...) rules PREMISES -> ~ L = R for values of those; (mutation . M), M "result"
@@ -211,6 +212,7 @@
 							(let ((have (λ (ns) (filter (λ (n) (and (env-thm env n) (not (memq n (opt 'intros))))) ns))))
 								(intro-index env (append (have sized-first) (opt 'intros) (have sized-intros)) (length (have sized-first)))))
 						(cons 'ctors (opt 'ctors))
+						(cons 'by-value (opt 'by-value))
 						(cons 'rules (by-lhs (map (λ (n) (rule-of env n)) (opt 'rules))))
 						(cons 'nerules (by-lhs (map (λ (n) (rule-of env n)) (opt 'nes))))
 						(cons 'eqs (by-head (opt 'equations) (λ (n) n)))
@@ -810,8 +812,17 @@
 							(else (by-rules st e)))))
 
 				# e by a rule for it as it is, else by its head. A large proof is PREFIX_cN: e = VALUE; of rules with
-				# premises, on values, any is kept as a call's is
+				# premises, on values, any is kept as a call's is. The arguments of a function of the option
+				# by-value come first, so that each step of its recursion is on values
 				(define (by-rules st e)
+					(if (and (memq (car e) (get st 'by-value '())) (ground? st e) (not (all (λ (x) (tree? st x)) (cdr e))))
+						(lets ((vps st (gather st (λ (st x) (lets ((v p st (sx-eval st x))) (values (cons v p) st))) (cdr e)))
+								(c st (cong st (car e) (map cdr vps)))
+								(v p st (rules-first st (cons (car e) (map car vps)))))
+							(values v (tr c p) st))
+						(rules-first st e)))
+
+				(define (rules-first st e)
 					(lets ((k (and (any (λ (r) (or (pair? (list-ref r 2)) (pair? (list-ref r 3)))) (get (get st 'rules empty) (car e) '()))
 								(all (λ (x) (and (tree? st x) (ground? st x))) (cdr e)) (key e)))
 							(m (and k (memo st 'calls k))))
