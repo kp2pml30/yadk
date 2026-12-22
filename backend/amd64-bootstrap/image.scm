@@ -34,16 +34,15 @@
 				(match bs
 					('Nil `(laid ,p ,ls))
 					(('Cons ('bBlock _ t) r) (ab-lay r (nat-inc l) (nat-add p (ab-size t)) (ab-label ls l (ab-quad p))))))
-			# the code of T, then R
-			(define-fn (ab-code (t BTerm) (ls Labels) (r (List Nat))) (List Nat)
+			# the code of T
+			(define-fn (ab-code (t BTerm) (ls Labels)) (List Nat)
 				(match t
-					(('bLet x f k) (ab-puts (ab-op x f) ls (ab-code k ls r)))
-					(('bDo g m) (ab-puts (ab-op 0 g) ls (ab-code m ls r)))
-					# the export takes no recursive call in another's argument, so u's code is appended
-					(('bBranch c u v) (ab-puts (ab-branch c (ab-size u)) ls (list-append (ab-code u ls 'Nil) (ab-code v ls r))))
-					(_ (ab-puts (ab-end t) ls r))))
+					(('bLet x f k) (ab-puts (ab-op x f) ls (ab-code k ls)))
+					(('bDo g m) (ab-puts (ab-op 0 g) ls (ab-code m ls)))
+					(('bBranch c u v) (ab-puts (ab-branch c (ab-size u)) ls (list-append (ab-code u ls) (ab-code v ls))))
+					(_ (ab-puts (ab-end t) ls 'Nil))))
 			(define-fn (ab-blocks (bs (List BBlock)) (ls Labels)) (List Nat)
-				(match bs ('Nil 'Nil) (('Cons ('bBlock _ t) r) (ab-code t ls (ab-blocks r ls)))))
+				(match bs ('Nil 'Nil) (('Cons ('bBlock _ t) r) (list-append (ab-code t ls) (ab-blocks r ls)))))
 
 			# x in 4 octets and in 8, x below 256; Q in 8
 			(define-fn (ab-4 (x Nat) (r (List Nat))) (List Nat) `(Cons ,x (Cons 0 (Cons 0 (Cons 0 ,r)))))
