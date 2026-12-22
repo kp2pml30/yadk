@@ -1,0 +1,8 @@
+import "opkl.mm0";
+import "fop.mm0";
+import "tyof.mm0";
+
+--| The type of the operand of add and sub, from the width of the fits and the types of the names of that width
+theorem abs_ntArg (N Y G E: class) {y: set}: $ sx_isNat N -> sx_isNat Y -> sx_isList sxt_Bind G -> ab_as N G Y = sx_True ->
+  A. y (sx_isNat y -> paLT mz (natv (ab_width G y)) -> (ab_has E y = sx_True /\ ab_tlook E y = sx_bBv (ab_width G y))) ->
+  pr (natv Y) (yb_bv (natv N)) e. abs_tyOf E $;

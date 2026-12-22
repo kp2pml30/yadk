@@ -1,5 +1,9 @@
 import "opkb.mm0";
 
+--| The tail of an op: the result in rax to a cell, at width 64 or at a smaller one by the 2 shifts
+theorem abs_ktWide (W Q I X N D: class): $ N = u40 -> D = pAdd I (Tb1 (Tb1 u1)) -> abp_kPut W (pAdd Q I) X -> abp_kTail W Q I X N D $;
+theorem abs_ktNarrow (W Q I X N D M: class): $ ws_isSet M -> paLT N u40 -> D = pAdd I (Tb1 (Tb1 (Tb1 u1))) -> pAdd M N = u40 ->
+  abp_kShl W (pAdd Q I) M -> abp_kShr W (pAdd Q (pAdd I u4)) M -> abp_kPut W (pAdd Q (pAdd I u8)) X -> abp_kTail W Q I X N D $;
 --| `abp_kOp` of the ops of constants and of add, from the facts that its definition has: the sets of the witnesses, the op, the octets
 --| and the values
 theorem abs_kopConst (P L W Q X F T D V N C: class): $ ws_isSet N -> ws_isSet C -> F = yb_const N C -> D = Tb1 u8 -> V = yb_bv N ->

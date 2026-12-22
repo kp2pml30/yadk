@@ -12,6 +12,18 @@
 		(define (mp* f . ps) (fold (λ (acc p) (list 'Lmpd p acc)) (list 'Lsyl f (car ps)) (cdr ps)))
 		(define (s . xs) (apply string-append xs))
 		(define (all-and ps) (if (null? (cdr ps)) (car ps) `(iand ,(car ps) ,(all-and (cdr ps)))))
+		# the tail of an op: kTail by the 1 or the 2 shifts
+		(define tail-def "(N = u40 /\\ (D = pAdd I (Tb1 (Tb1 u1)) /\\ abp_kPut W (pAdd Q I) X) \\/ paLT N u40 /\\ (D = pAdd I (Tb1 (Tb1 (Tb1 u1))) /\\ E. m (pAdd m N = u40 /\\ ((abp_kShl W (pAdd Q I) m /\\ abp_kShr W (pAdd Q (pAdd I u4)) m) /\\ abp_kPut W (pAdd Q (pAdd I u8)) X)))) -> abp_kTail W Q I X N D")
+		(theorem F local abs_klUT ((W Q I X N D class) (bound m set)) tail-def 'Lid)
+		(theorem F pub abs_ktWide ((W Q I X N D class))
+			#"N = u40 -> D = pAdd I (Tb1 (Tb1 u1)) -> abp_kPut W (pAdd Q I) X -> abp_kTail W Q I X N D"
+			(exps 3 `(Lsyl (!! abs_klUT m) (orld (iand ,(h 1 3) (iand ,(h 2 3) ,(h 3 3)))))))
+		(define (tn-phi m) (s "pAdd " m " N = u40 /\\ ((abp_kShl W (pAdd Q I) " m " /\\ abp_kShr W (pAdd Q (pAdd I u4)) " m ") /\\ abp_kPut W (pAdd Q (pAdd I u8)) X)"))
+		(theorem F local abs_klTn ((W Q I X N UU VV class)) (s "UU = VV -> ((" (tn-phi "UU") ") <-> (" (tn-phi "VV") "))") '(:steps (by congr)))
+		(theorem F pub abs_ktNarrow ((W Q I X N D M class))
+			#"ws_isSet M -> paLT N u40 -> D = pAdd I (Tb1 (Tb1 (Tb1 u1))) -> pAdd M N = u40 -> abp_kShl W (pAdd Q I) M -> abp_kShr W (pAdd Q (pAdd I u4)) M -> abp_kPut W (pAdd Q (pAdd I u8)) X -> abp_kTail W Q I X N D"
+			(lets ((n 7) (g (λ (k) (h k n))))
+				(exps n `(Lsyl (!! abs_klUT m) (orrd (iand ,(g 2) (iand ,(g 3) ,(mp* '(!! abs_klExI m abs_klTn) (g 1) `(iand ,(g 4) (iand (iand ,(g 5) ,(g 6)) ,(g 7)))))))))))
 		# the facts of a form PHI at its witnesses, the 1st i - 1 as the classes CLS and the others bound: the congruence of the i-th
 		(define (cg-text phi cls bnd i)
 			(let* ((pre (take cls (- i 1))) (post (drop bnd i)) (ex (apply string-append (map (λ (w) (s "E. " w " ")) post))))
