@@ -7,6 +7,12 @@ theorem abp_goE (N Q D: class) (v w: set) {s h e p r k: set}: $ iterEdge v w (ab
 theorem abp_goStep (N Q D V H: class) (p r k v w: set) {q s m: set} (hh: $ xSet H $): $ elf_image k N = V ->
   (~ x_byte V p = x_escape \/ ~ a64_at V p u1 x_syscall) -> v = pr (elf_state p r k) H -> iterEdge v w (abp_go N Q D) ->
   E. q E. s E. m ((w = pr (elf_state q s m) H /\ (paLT Q q /\ paLT q (pAdd Q D))) /\ (cpu_ins V p r k q s m /\ elf_image m N = V)) $;
+--| One from `syscall` that is not the exit is the call, the event if any added
+theorem abp_goSys (N Q D V H: class) (p r k v w: set) {e q s m: set} (hh: $ xSet H $): $ elf_image k N = V ->
+  (a64_at V p mz x_escape /\ a64_at V p u1 x_syscall) /\ ~ x_reg r x_rax = x_exitNr -> v = pr (elf_state p r k) H ->
+  iterEdge v w (abp_go N Q D) -> E. e E. q E. s E. m ((paLT Q q /\ paLT q (pAdd Q D)) /\
+    (((q = pAdd p u2 /\ elf_syscall k r s m e) /\ elf_image m N = V) /\
+      (e = mz /\ w = pr (elf_state q s m) H \/ ~ e = mz /\ w = pr (elf_state q s m) (pr e H)))) $;
 --| A `cpu_ins` from rip `P` to `p = Q`, the code kept, then `X`
 def abp_then (W N P R K Q: class) {p s m: set} (X: wff p s m): wff = $
   E. p E. s E. m ((p = Q /\ (cpu_ins W P R K p s m /\ elf_image m N = W)) /\ X) $;
