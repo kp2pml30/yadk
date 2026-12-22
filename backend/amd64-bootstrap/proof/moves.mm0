@@ -13,3 +13,11 @@ def abp_mvEnd (E W A R K S M: class) (.j .k .y .v: set): wff = $ A. j x_reg S j 
 def abp_mvGo (E W Q D A R K P V: class) (.p .s .m .u .p2 .s2 .m2: set): wff = $ E. p E. s E. m (V = pr (elf_state p s m) mz /\
   (abp_mvKeep E W K m /\ A. u (pr (elf_state p s m) u e. elf_step E -> E. p2 E. s2 E. m2 (u = pr mz (elf_state p2 s2 m2) /\
     ((paLT Q p2 /\ paLT p2 (pAdd Q D)) /\ abp_mvKeep E W K m2 \/ p2 = P /\ abp_mvEnd E W A R K s2 m2))))) $;
+--| The run of the moves `A` of a jump at `Q` to `B`, from registers `r` and memory `k`, every state on to `v`
+theorem abp_runJump (W A N B D E Q: class) (r k z n v: set) {i0 o0 p0: set}:
+  $ pNat Q /\ abp_kArgs W Q A N -> abp_kPush32 W (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) B /\
+    abp_kRet W (pAdd (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) (Tb1 u2)) ->
+    D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb0 (Tb1 u1)) -> paLT B u80000000 /\ ~ (paLT Q B /\ paLT B (pAdd Q D)) ->
+    abp_ybMap A -> elf_image k E = W -> abp_regs r ->
+    (mem_raw_readable k u10000000 u10000 /\ A. i0 A. o0 A. p0 (bytes_at k i0 o0 -> bytes_at k i0 p0 -> o0 = p0)) ->
+    z = pr (elf_state Q r k) mz -> foldVal z (abp_go E Q D) n v -> abp_mvGo E W Q D A r k B v $;
