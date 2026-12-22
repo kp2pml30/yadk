@@ -1,0 +1,14 @@
+import "let.mm0";
+import "valsub.mm0";
+import "opsub.mm0";
+import "progsub.mm0";
+--| The code at `Q` of MOV rax, [cell y]; SUB rax, [cell z]; MOV [cell x], rax meets `abp_siteOk` for `let x = sub y z` of
+--| 64 bits
+theorem abp_sub64Site (P L N W C: class) (q r k m g x j t y z: set) {d: set}:
+  $ ((pNat x /\ paLT x u1000) /\ E. d (pr j (pr (yb_set t x (yb_bv u40)) (pr (pAdd q (Tb1 (Tb0 (Tb1 u2)))) d)) e. C /\ paLT mz d)) /\
+    ((abp_ybMap t /\ pr y (yb_bv u40) e. t) /\ (xSet W /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)))) ->
+    pNat q /\ (((abp_cGet W q /\ abp_kDisp W q (Tb1 u1) y) /\ (abp_cSub W (pAdd q (Tb1 (Tb1 u1))) /\
+      abp_kDisp W (pAdd q (Tb1 (Tb1 u1))) (Tb1 u1) z)) /\
+      (abp_cPut W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) /\ abp_disp W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) (Tb1 u1) x)) ->
+    (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
+    abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_let x (yb_sub y z) j)) q (Tb1 (Tb0 (Tb1 u2))) $;
