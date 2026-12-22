@@ -274,7 +274,8 @@
 				(else t)))
 		(define (unfold env t)
 			(let ((d (env-term env (car t))))
-				(sub (list-ref d 5) (map (λ (b a) (cons (binder-name b) a)) (term-args d) (cdr t)))))
+				(sub (list-ref d 5) (let loop ((bs (term-args d)) (as (cdr t)))
+					(if (null? bs) '() (cons (cons (binder-name (car bs)) (car as)) (loop (cdr bs) (cdr as))))))))
 		# (v . P): the value of a closed numeral term and P: T = num v, #false when T is num v up to definitions
 		(define (cong2 lem p q) (and (or p q) `(ax_mp ,(or q 'mEqId) (ax_mp ,(or p 'mEqId) ,lem))))
 		(define (nrm env t)
@@ -348,4 +349,45 @@
 											(let ((m (- n k 1)))
 												(tr `(sylc abs_lenC ,(oct-nat (o k)) ,(nty (+ k 1))) `(Lsyl Tsuceq ,(loop (+ k 1)))
 													(sym `(DaddS1 (La1i ,(nat m)) ,py)) `(sylc pAddEq (La1i ,(suc m)) ,refl)))))))))))))
-		(generate F (λ (env mutation) (list-decls env)))))
+		(generate F (λ (env mutation) (list-decls env)))
+
+		# -- The ELF clauses: each field's octets read at their index, under (sx_isNat S /\ paLT ..) /\ sx_isList abs_byte R
+
+		(define (x-at? t) (and (pair? t) (eq? (car t) 'x_at)))
+		(define (x-ats t) (cond ((x-at? t) (list t)) ((pair? t) (append-map x-ats (cdr t))) (else '())))
+		(define (expand env t)
+			(cond
+				((not (pair? t)) t)
+				((memq (car t) '(x_elfHalf x_elfWord x_elfQuad x_elfMachine)) (expand env (unfold env t)))
+				(else (cons (car t) (map (λ (a) (expand env a)) (cdr t))))))
+		(define (field env l r)
+			(lets ((l (expand env l))
+					(m (map (λ (a)
+							(lets ((ix (nrm env (caddr a))) (k (car ix)) (v (caddr (caddr (caddr (list-ref (env-thm env (atn k)) 4))))))
+								(cons a (cons v (tr (and (cdr ix) `(La1i (ax_mp ,(cdr ix) x_atCong))) `(sylc ,(atn k) ,(an 'l 'l) anr))))))
+						(x-ats l)))
+					(c (cong l m)) (l2 (car c)) (p (cdr c)))
+				(if (equal? r '(natv S))
+					(lets ((w0 (nrm env (caddr (caddr l2)))))
+						(if (not (= (car w0) 0)) (error "field: the high word is not 0:" l2))
+						(tr p `(sylc pAddEq (sylc abs_quadV ,(an 'l 'l) ,(an 'l 'r)) (sylc pMulEq ,refl ,(if (cdr w0) `(La1i ,(cdr w0)) refl)))
+							`(sylc pAddEq ,refl (Dmul02 (La1i ,(nat (expt2 32))))) `(Dadd02 ,(pn (an 'l 'l)))))
+					(lets ((a (nrm env l2)) (b (nrm env r)))
+						(if (not (= (car a) (car b))) (error "field: the value is not the model's:" l (car a) (car b)))
+						(or (tr p (and (cdr a) `(La1i ,(cdr a))) (and (cdr b) (sym `(La1i ,(cdr b))))) refl)))))
+		(define (prove env w)
+			(case (car w)
+				((wa) `(iand ,(prove env (cadr w)) ,(prove env (caddr w))))
+				((elf_header elf_segment x_elfIdent) (prove env (unfold env w)))
+				((wceq) (field env (cadr w) (caddr w)))
+				(else (error "prove:" w))))
+		(define elf-goal
+			`(wa (elf_header ,XS)
+				(wa (elf_segment ,XS (u40) (Tb1 (u2)) (u400000) (natv S) (natv S))
+					(elf_segment ,XS (x_elf78) (Tb0 (Tb1 (u1))) (u10000000) (mz) (u10000)))))
+		(generate F
+			(λ (env mutation)
+				(list
+					(list 'pub
+						(list 'theorem 'abs_headElf SR '() `(wi ,nS (wi (paLT (natv S) (u100000000)) (wi ,bR ,elf-goal))))
+						`(exp (exp ,(prove env elf-goal)))))))))

@@ -16,3 +16,8 @@ theorem abs_quadV (S: class): $ sx_isNat S -> paLT (natv S) u100000000 ->
 theorem abs_headB (S R: class): $ sx_isList abs_byte R -> sx_isNat S -> sx_isList abs_byte (ab_head (ab_quad S) R) $;
 theorem abs_headLen (S R: class): $ sx_isNat S -> sx_isList abs_byte R ->
   natv (list_len (ab_head (ab_quad S) R)) = pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len R)) $;
+--| Its octets decode to the ELF header of the Linux model and its 2 program headers: the code segment of S octets
+theorem abs_headElf (S R: class): $ sx_isNat S -> paLT (natv S) u100000000 -> sx_isList abs_byte R ->
+  elf_header (sxd_bytes (ab_head (ab_quad S) R)) /\
+  (elf_segment (sxd_bytes (ab_head (ab_quad S) R)) u40 (Tb1 u2) u400000 (natv S) (natv S) /\
+   elf_segment (sxd_bytes (ab_head (ab_quad S) R)) x_elf78 (Tb0 (Tb1 u1)) u10000000 mz u10000) $;
