@@ -1,0 +1,27 @@
+import "let.mm0";
+import "opmove.mm0";
+import "progmove.mm0";
+--| The code at `Q` of PUSH [cell y]; POP [cell x] meets `abp_siteOk` for `let x = zext l y`
+theorem abp_zextSite (P L N W C: class) (q r k m g x j t y l: set) {d: set}:
+  $ ((pNat x /\ paLT x u1000) /\ E. d (pr j (pr (yb_set t x (yb_bv l)) (pr (pAdd q (Tb0 (Tb0 (Tb1 u1)))) d)) e. C /\ paLT mz d)) /\
+    (xSet W /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) ->
+    pNat q /\ ((abp_cPush W q /\ abp_kDisp W q u2 y) /\ (abp_cPop W (pAdd q (Tb0 (Tb1 u1))) /\
+      abp_disp W (pAdd q (Tb0 (Tb1 u1))) u2 x)) ->
+    (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
+    abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_let x (yb_zext l y) j)) q (Tb0 (Tb0 (Tb1 u1))) $;
+--| The same for `let x = code_ptr_word y`, of 64 bits
+theorem abp_wordSite (P L N W C: class) (q r k m g x j t y: set) {d: set}:
+  $ ((pNat x /\ paLT x u1000) /\ E. d (pr j (pr (yb_set t x (yb_bv u40)) (pr (pAdd q (Tb0 (Tb0 (Tb1 u1)))) d)) e. C /\ paLT mz d)) /\
+    (xSet W /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) ->
+    pNat q /\ ((abp_cPush W q /\ abp_kDisp W q u2 y) /\ (abp_cPop W (pAdd q (Tb0 (Tb1 u1))) /\
+      abp_disp W (pAdd q (Tb0 (Tb1 u1))) u2 x)) ->
+    (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
+    abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_let x (code_ptr_word y) j)) q (Tb0 (Tb0 (Tb1 u1))) $;
+--| And for `let x = code_ptr_code s y`
+theorem abp_codeSite (P L N W C: class) (q r k m g x j t y s: set) {d: set}:
+  $ ((pNat x /\ paLT x u1000) /\ E. d (pr j (pr (yb_set t x (yb_code s)) (pr (pAdd q (Tb0 (Tb0 (Tb1 u1)))) d)) e. C /\ paLT mz d)) /\
+    (xSet W /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) ->
+    pNat q /\ ((abp_cPush W q /\ abp_kDisp W q u2 y) /\ (abp_cPop W (pAdd q (Tb0 (Tb1 u1))) /\
+      abp_disp W (pAdd q (Tb0 (Tb1 u1))) u2 x)) ->
+    (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
+    abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_let x (code_ptr_code s y) j)) q (Tb0 (Tb0 (Tb1 u1))) $;
