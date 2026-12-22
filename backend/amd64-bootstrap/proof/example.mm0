@@ -1,0 +1,8 @@
+import "sx/obl.mm0";
+import "../../../bootstrap/sx/eval/lemmas.mm0";
+--| 1 block, with no parameters: `x1 = 42` of 64 bits, then exit with it
+def abs_ex: class = $ sx_Cons (sx_bBlock sx_Nil (sx_bLet (sx_B1 sx_Z)
+  (sx_bConst (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))) (sx_bExit (sx_B1 sx_Z)))) sx_Nil $;
+--| The backend makes an ELF of it, so `abs_B` relates a program to an ELF
+theorem abs_exImage {o: set}: $ E. o ab_image abs_ex = sx_Some o $;
+theorem abs_exB {p x: set}: $ E. p E. x pr p x e. abs_B $;

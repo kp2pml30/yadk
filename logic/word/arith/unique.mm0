@@ -1,0 +1,9 @@
+import "laws.mm0";
+--| Subtraction mod `M`: 2 numbers below `M` that give 1 remainder with `C` added are equal
+theorem word_subUniqueD (G: wff) (M X A B C: class) (nm: $ G -> pNat M $) (nx: $ G -> pNat X $) (na: $ G -> pNat A $)
+  (nb: $ G -> pNat B $) (nc: $ G -> pNat C $) (la: $ G -> paLT A M $) (lb: $ G -> paLT B M $)
+  (ra: $ G -> paRem (pAdd A C) M X $) (rb: $ G -> paRem (pAdd B C) M X $): $ G -> A = B $;
+--| The quotient of `X` by `K` has 1 value
+theorem word_quoUniqueD (G: wff) (X K Q R: class) {r s: set} (nk: $ G -> pNat K $) (nq: $ G -> pNat Q $) (nr: $ G -> pNat R $)
+  (a: $ G -> E. r (finiteNat r /\ paLT r K /\ pAdd (pMul Q K) r = X) $)
+  (b: $ G -> E. s (finiteNat s /\ paLT s K /\ pAdd (pMul R K) s = X) $): $ G -> Q = R $;

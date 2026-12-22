@@ -1,4 +1,5 @@
-import "../../../../logic/word/arith/laws.mm0";
+import "../../../../logic/word/arith/unique.mm0";
+import "../../../../logic/word/pow.mm0";
 import "../../../../model/yair/bottom/example.mm0";
 --| `G` is a map: no name has 2 values
 def abp_ybMap (G: class) (.x .v .u: set): wff = $ A. x A. v A. u (pr x v e. G -> pr x u e. G -> v = u) $;
