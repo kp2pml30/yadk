@@ -18,7 +18,7 @@
 			#"(Q = mz /\ R = mz) \/ E. n E. a E. i E. j ( Q = w32_exportRequest n a /\ w32_hasAt X j (w32_export n mz i) /\ R = w32_request i a)")
 		# Enter start before the optional resolved request; either invocation may exhaust.
 		(def F w32_bootInvoke ((M X A Q G T class) (dummy r i a f set)) wff
-			#"E. r (w32_resolveRequest X Q r /\ ( E. i E. f (A = w32_some i /\ w32_funcAt M i f (w32_sig mz mz) /\ w32_invoke M i mz G (w32_afterStart r) u1 T) \/ (A = mz /\ ((r = mz /\ T = mz) \/ E. i E. a ( r = w32_request i a /\ w32_invoke M i a G w32_afterRequest u1 T)))))")
+			#"E. r (w32_resolveRequest X Q r /\ ( E. i E. f (A = w32_some i /\ w32_funcAt M i f (w32_sig mz mz) /\ w32_invoke M i mz G (w32_afterStart r) u1 T) \/ (A = mz /\ ((r = mz /\ T = w32_done mz) \/ E. i E. a ( r = w32_request i a /\ w32_invoke M i a G w32_afterRequest u1 T)))))")
 		# Boot phase B with optional external request Q; mz phase means unallocated.
 		(def F w32_boot ((Q B class)) class #"pr u2 (pr Q B)")
 		# Element phase holds the store and remaining element and data segments.

@@ -21,7 +21,11 @@ validator, or a full Wasm 3.0 implementation.
   hold parameters then extra locals. Code is next instruction first, operands
   top first (right operand above left), and labels innermost first, including
   the outermost function label. Frame and label entry/exit reverse the values
-  as needed between these conventions.
+  as needed between these conventions. Each function type represents a
+  singleton recursive group with one final function subtype and no declared
+  supertypes. Within this subset, matching for indirect calls and import
+  linkage is structural signature equality, not type-index identity. Stage 1a
+  does not check linkage.
 - Instruction records are `pr Family (pr Op Payload)`: private family tags
   0 numeric, 1 memory, 2 control, 3 variable/parametric, 4 call. `Op` and its
   payload are family-specific, not wire opcodes. `w32_run` holds the live store,
@@ -34,16 +38,16 @@ validator, or a full Wasm 3.0 implementation.
 
 | Family | Pinned source | Stage 1a realization and choices |
 |---|---|---|
-| Module, values and store (`base.mm0`) | [Module syntax][mod], [types and limits][types], [limits checks][limits], [values][vals], [instances and frames][inst] | `w32_module`, `w32_import`/`w32_defined`, `w32_funcType`/`w32_funcAt`, `w32_global`, `w32_segment`, `w32_export`, `w32_limits`/`w32_limitsOk`, `w32_memLimits`/`w32_tableSize`. Imports precede definitions in the function index space. Names are opaque; export kinds 0/1/2/3 denote function/table/memory/global. Signatures are structural width vectors (`w32_width`, `w32_val`/`w32_valRel`, `w32_sig`, `w32_typed`, `w32_zeros`). Constant-expression results and segment offsets are supplied already evaluated. Module indices replace instance addresses; `w32_store` holds octets, table entries and global cells. Vector helpers: `w32_len`, `w32_at`, `w32_hasAt`, `w32_fits`, `w32_cat`, `w32_rev`, `w32_put`, `w32_some`. |
+| Module, values and store (`base.mm0`) | [Module syntax][mod], [types and limits][types], [limits checks][limits], [values][vals], [instances][inst], [frames][frame] | `w32_module`, `w32_import`/`w32_defined`, `w32_funcType`/`w32_funcAt`, `w32_global`, `w32_segment`, `w32_export`, `w32_limits`/`w32_limitsOk`, `w32_memLimits`/`w32_tableSize`. Imports precede definitions in the function index space. Names are opaque; export kinds 0/1/2/3 denote function/table/memory/global. Signatures are structural width vectors (`w32_width`, `w32_val`/`w32_valRel`, `w32_sig`, `w32_typed`, `w32_zeros`). Constant-expression results and segment offsets are supplied already evaluated. Module indices replace instance addresses; `w32_store` holds octets, table entries and global cells. Vector helpers: `w32_len`, `w32_at`, `w32_hasAt`, `w32_fits`, `w32_cat`, `w32_rev`, `w32_put`, `w32_some`. |
 | Integer operators (`numeric.mm0`) | [Operator syntax][numops], [numeric instructions][numinst], [steps][numstep], [primitives][intarith], [bits and comparisons][intbits], [shift and rotate counts][shifts], [sign extension][intconvert], [wrap/extend dispatch][wrapextend] | `w32_const`, `w32_unop`, `w32_binop`, `w32_relop`, `w32_wrap`, `w32_extendI32`, `w32_extendLow` and `w32_op_*`. Covers both widths: `clz`, `ctz`, `popcnt`, `eqz`; wrapping `add/sub/mul`; signed/unsigned `div/rem`; `and/or/xor`, shifts and rotates (count modulo width); `eq/ne` and signed/unsigned ordering; `i32.wrap_i64`, signed/unsigned `i64.extend_i32`, and the packed `extend*_s` forms. `w32_eval*` use `w32_bitSet`, `w32_clz`/`w32_ctz`/`w32_popcnt`, `w32_negative`/`w32_magnitude`, `w32_signExtend`/`w32_signExtendLow`/`w32_extendLowWidth`, `w32_signedLT` and `w32_numBool`; these feed `w32_numAt`, `w32_numResult` and `w32_numericStep`. Tests and comparisons yield i32 0/1. Zero divisor and signed `MIN / -1` trap via `w32_intTrap`; `MIN % -1` returns zero. |
 | Memory access (`memory.mm0`) | [Memarg][memarg], [loads][loads], [stores][stores], [alignment validation][align] | `w32_load`, `w32_storeInt`, `w32_accessWidth`, `w32_loadWidth`, `w32_loadBits`, `w32_loadRun`, `w32_storeRun`. Full and packed integer accesses to memory 0; `K` is an octet count. Effective address is the natural sum of unsigned i32 address and offset, with no wrapping. Little-endian; packed load zero- or sign-extends, packed store truncates. Alignment exponent is preserved in the record for later validation and ignored at runtime. Out-of-bounds access traps. |
 | Memory management and bulk operations (`memory.mm0`) | [Grow helper][growaux], [size/grow/fill/copy][bulk] | `w32_memorySize`, `w32_memoryGrow`, `w32_memoryCopy`, `w32_memoryFill`, `w32_memPages`, `w32_growRun`, `w32_copyRun`, `w32_fillRun`, `w32_memoryStep`. Grow may always fail with i32 -1; success within the max returns old size and appends zeros. Copy uses the old snapshot, including for overlap; fill uses the low octet. Both check bounds even at zero length: a start at the end fits, beyond the end does not. All memory operations require a declared memory. |
 | Variables and parametric instructions (`variable.mm0`) | [Drop/select][param], [local/global steps][vars], [local/global typing][vvars] | `w32_drop`, `w32_select`, `w32_localGet`, `w32_localSet`, `w32_localTee`, `w32_globalGet`, `w32_globalSet`; `w32_selectRun`, `w32_localRun`, `w32_globalRun`, `w32_variableStep`. Select takes an i32 condition and two same-width operands, with an optional explicit integer width. Local writes preserve width; `tee` also leaves the value on the stack. Global writes also require a mutable cell. |
 | Structured control (`control.mm0`, `base.mm0`) | [Contexts][ctx], [unreachable/nop][param], [blocks and branches][ctrl], [function label][vfunc], [traps][trap] | `w32_unreachable`, `w32_nop`, `w32_block`, `w32_loop`, `w32_if`, `w32_br`, `w32_brIf`, `w32_brTable`, `w32_return`. Blocks carry resolved multi-value signatures. `w32_enter` isolates the label's stack, saving operands below the parameters in `w32_label`; `w32_leave` takes exactly the declared results. `w32_branch` trims the active stack and jumps directly by depth: block/if takes results, loop takes parameters and keeps the target label, function label routes to return. `w32_tableDepth` selects unsigned index or default; `w32_i32At` and `w32_takeTyped` check operands. `w32_controlStep` uses `w32_fetch` on `w32_run`; `w32_trapEvent`/`w32_trap` collapse trap propagation into one visible event and terminal state. |
 | Invocation, indirect and tail calls (`invoke.mm0`, `control.mm0`) | [Call and return steps][calls], [table lookup][tableget], [reference cast][cast], [call typing][vcalls] | `w32_call`, `w32_callIndirect`, `w32_returnCall`, `w32_returnCallIndirect`; `w32_typeAt` and `w32_indirect` resolve table 0 against the expected **structural** signature, not type-index identity. Out-of-range, null and signature mismatch trap. `w32_callStep`/`w32_callApply` call `w32_invoke`/`w32_enterFunc`: a defined callee has fresh operands and labels, zero extra locals, and a `w32_funcLabel`; an import starts `w32_pending` with `w32_importId`. `w32_frameDone`, `w32_returnStep` and `w32_resume` deliver results from return or fallthrough through `w32_toCaller`, `w32_afterStart` or `w32_afterRequest`; `w32_request` packages the resolved optional invocation. |
-| Allocation and boot (`init.mm0`) | [Allocation][alloc], [instance index spaces and exports][allocmod], [active segments][act], [table.init][tableinit], [memory.init][meminit], [instantiate and invoke][instantiate] | `w32_allocStore` allocates zero memory, a null table and normalized global cells once. `w32_boot`, `w32_bootElems`, `w32_bootData` and `w32_bootStep` sequence active elements before active data, each in declaration order. `w32_bootElemStep`/`w32_bootDataStep` use `w32_initSegment` for whole-segment writes with natural bounds, including empty segments. OOB traps before dispatch; no segment instances remain for runtime use. `w32_exportRequest`/`w32_resolveRequest`/`w32_bootInvoke` resolve the optional named function request, then enter module start if present. Start must have `[] -> []` and return successfully before the external entry runs. With neither, boot ends silently; external result values are not trace events. |
+| Allocation and boot (`init.mm0`) | [Allocation][alloc], [instance index spaces and exports][allocmod], [active segments][act], [table.init][tableinit], [memory.init][meminit], [instantiate and invoke][instantiate] | `w32_allocStore` allocates zero memory, a null table and normalized global cells once. `w32_boot`, `w32_bootElems`, `w32_bootData` and `w32_bootStep` sequence active elements before active data, each in declaration order. `w32_bootElemStep`/`w32_bootDataStep` use `w32_initSegment` for whole-segment writes with natural bounds, including empty segments. OOB traps before dispatch; no segment instances remain for runtime use. `w32_exportRequest`/`w32_resolveRequest`/`w32_bootInvoke` resolve the optional named function request, then enter module start if present. Start must have `[] -> []` and return successfully before the external entry runs. With neither, successful boot completes with no results. |
 | Imported calls (`host.mm0`) | [Abstract host code][hostcode], [host outcomes and contract][hostprose] | `w32_hostInput`, `w32_hostReply`, `w32_hostIO`, `w32_hostStep`; `w32_hostContinue`, `w32_hostReturn`, `w32_hostExit`, `w32_hostTrap`. The event and action protocol is a local embedding choice, described below. |
-| Trace adapter (`machine.mm0`) | Local design on [`model/trace.mm0`](../../trace.mm0), not a SpecTec judgement | `w32_step` dispatches the raw live-state relations; `w32_steps` packages `(state, (event, next state))`; `w32_starts` is the raw boot singleton and `w32_traces` collects its histories for a fixed module, host and optional request. |
+| Trace adapter (`machine.mm0`) | Local design on [`model/trace.mm0`](../../trace.mm0), not a SpecTec judgement | `w32_step` dispatches the raw live-state relations, including `w32_doneStep`; `w32_steps` packages `(state, (event, next state))`; `w32_starts` is the raw boot singleton and `w32_traces` collects its histories for a fixed module, host and optional request. |
 
 ## Host and resource policy
 
@@ -61,21 +65,27 @@ reused for event shapes, including counts and errors; the shapes do not enforce
 buffer addresses, correspondence between event bytes and memory changes, or
 an import's meaning. There is no WASI ABI or host implementation here.
 
-Defined instruction/boot traps and explicit host traps emit `w32_trapEvent`
-(`pr u2 mz`) and reach `mz`. Resource exhaustion is different: an admitted
-non-tail invocation (including boot's start or external entry) may instead
-end at `mz` without an exhaustion event. An embedder would report exhaustion
-as a trap/error, but this history records no observable ending for that cause;
-it keeps only events actually emitted. There is no numeric frame budget here.
-An import return that enters the external request after start may still carry
-the host's own read/write event; it adds no event for exhaustion itself.
+Normal completion enters `w32_done A` (state tag 3). Its only step emits
+`w32_doneEvent A` (`pr u4 A`) and reaches `mz`. `A` holds the external
+invocation's results in declaration order, or `mz` if there was no request.
+For an imported return, any read/write event on that return precedes the
+completion event. A host exit ends with its Linux-shaped event, not completion.
+Instruction/boot traps and explicit host traps emit `w32_trapEvent` (`pr u2 mz`)
+and end without completion. The terminal state `mz` alone does not imply success.
 
-Tail calls reuse the old continuation and discard the current frame instead of
-saving it; they have no invocation-exhaustion alternative. The [tail-call
-guarantee][tail] concerns the number of active calls, not all possible resource
-limits or successful termination. Indirect resolution can still trap, the callee
-or host can still trap, and a later ordinary call can still exhaust. This policy
-models [implementation resource limits][exhaust] separately from semantic traps.
+An admitted non-tail invocation (including start and external entry) or an
+admitted import invocation may end silently at `mz` instead of entering the
+callee. This hides [implementation resource exhaustion][exhaust] from trace
+histories; an embedder would report it as an error/trap. It is not a hidden
+`w32_hostTrap`. There is no numeric frame budget here. If a host start returns
+and the ensuing external entry exhausts, any read/write event from the start's
+return is still emitted; exhaustion itself emits nothing.
+
+Tail calls discard the current frame and reuse its continuation. A tail call to
+a defined function has no invocation-exhaustion alternative. The [tail-call
+guarantee][tail] concerns the number of active calls; an admitted tail call to
+an import may exhaust for other implementation resource limits. Failed indirect
+resolution traps before any exhaustion choice.
 
 ## Boundaries and future obligations
 
@@ -98,13 +108,13 @@ lookup, not an export-uniqueness check. Malformed terms (for example a missing
 local or bad operand type), a bad external request, or a pending import with no
 accepted reply can have no raw step. For a non-`mz` state this is `run_ub`:
 `run_step` permits any next event, not a fallback trap. At `mz` there are no
-further steps. Stage 1b is intended to gate starts with `wasm32_valid M` plus
-linkability (including the entry request) and the needed progress conditions:
-every reachable live state must have a step, in particular every reachable
-pending host state must have an accepted reply. That is not a termination
-requirement. Validation must check the normalized module, indices, immediates
-(including alignment), and operand/label/return typing, with stack polymorphism
-after unconditional branches, return, unreachable and tail calls. See [module
+further steps. Later starts are intended to be gated by `wasm32_valid M`,
+matching host offers for imports, and a well-typed external request if present.
+Matching offers do not imply that a pending host execution has an accepted reply;
+raw stuck states still give `run_ub`. Validation must check the normalized module,
+indices, immediates (including alignment), and operand/label/return typing,
+with stack polymorphism after unconditional branches, return, unreachable and
+tail calls. See [module
 validation][vmodule], [structured typing][vctrl], [call typing][vcalls] and
 [sequence/expression typing][vseq] for the corresponding SpecTec premises.
 
@@ -112,9 +122,10 @@ The intended compiler statement is `refines (wasm traces) (YAIR traces)`:
 every observable Wasm output history must be allowed by the YAIR input; if the
 YAIR input has the empty history, the Wasm output must have it too. Neither
 normal completion nor freedom from silent divergence follows from that
-predicate. The trace interface will also need to account for the Wasm trap
-event: bottom YAIR currently emits Linux-shaped events, not that tag. Stage 1a
-states and proves no such refinement.
+predicate. Histories include prefixes, so absence of a completion event does
+not identify a particular outcome. The trace interface will also need to account
+for the Wasm trap and completion events: bottom YAIR emits Linux-shaped events,
+not those tags. Stage 1a states and proves no such refinement.
 
 [pin]: https://github.com/WebAssembly/spec/tree/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0
 [mod]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/1.4-syntax.modules.spectec#L5-L47
@@ -122,6 +133,7 @@ states and proves no such refinement.
 [limits]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/2.1-validation.types.spectec#L209-L229
 [vals]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/4.0-execution.configurations.spectec#L29-L52
 [inst]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/4.0-execution.configurations.spectec#L63-L85
+[frame]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/4.0-execution.configurations.spectec#L130-L131
 [numops]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/1.3-syntax.instructions.spectec#L31-L58
 [numinst]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/1.3-syntax.instructions.spectec#L349-L355
 [numstep]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/4.3-execution.instructions.spectec#L939-L972

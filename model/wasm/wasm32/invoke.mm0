@@ -13,10 +13,12 @@ def w32_returnCallIndirect (Y: class): class = $ pr u4 (pr (ms u2) Y) $;
 def w32_toCaller (C V L B R: class): class = $ pr mz (pr C (pr V (pr L (pr B R)))) $;
 --| Requested invocation of function I with declaration-order arguments A.
 def w32_request (I A: class): class = $ w32_some (pr I A) $;
---| Return from start, then run optional request Q or end.
+--| Return from start, then run optional request Q or complete.
 def w32_afterStart (Q: class): class = $ pr u1 Q $;
---| Return from the requested invocation and end.
+--| Complete with the requested invocation's results.
 def w32_afterRequest: class = $ pr u2 mz $;
+--| Completed command awaiting emission of declaration-order results A.
+def w32_done (A: class): class = $ pr (ms u2) A $;
 --| Import identity: module function index I and opaque module and field names.
 def w32_importId (I M N: class): class = $ pr I (pr M N) $;
 --| Pending host state: identity, signature, declaration-order args, token, store and return target.
@@ -29,16 +31,17 @@ def w32_enterFunc (M I A G R T: class) (.f .p .w .j .l .c .m .n: set): wff = $
       T = w32_run G c mz (w32_cat A (w32_zeros l)) (bytes_one (w32_funcLabel w)) R) \/
     E. m E. n (f = w32_import m n j /\
       T = w32_pending (w32_importId I m n) (w32_sig p w) A mz G R))) $;
---| Valid non-tail entry (H = u1) may exhaust: a host trap hidden as a silent end with no history promise.
-def w32_invoke (M I A G R H T: class) (.s: set): wff = $
-  (H = mz \/ H = u1) /\ E. s (w32_enterFunc M I A G R s /\ (T = s \/ H = u1 /\ T = mz)) $;
+--| Admitted non-tail entries and imports may end silently due to resource exhaustion.
+def w32_invoke (M I A G R H T: class) (.s .i .y: set): wff = $
+  (H = mz \/ H = u1) /\ E. s (w32_enterFunc M I A G R s /\ (
+    T = s \/ (T = mz /\ (H = u1 \/ E. i E. y s = w32_pending i y A mz G R)))) $;
 --| Deliver checked results to a caller, finish, or enter the request after a successful start.
 def w32_resume (M G R A T: class) (.k .v .l .b .r .i .a: set): wff = $
   E. k E. v E. l E. b E. r (R = w32_toCaller k v l b r /\
     T = w32_run G k (w32_cat (w32_rev A) v) l b r) \/
-  (R = w32_afterRequest /\ T = mz) \/
+  (R = w32_afterRequest /\ T = w32_done A) \/
   (A = mz /\ (
-    (R = w32_afterStart mz /\ T = mz) \/
+    (R = w32_afterStart mz /\ T = w32_done mz) \/
     E. i E. a (R = w32_afterStart (w32_request i a) /\ w32_invoke M i a G w32_afterRequest u1 T))) $;
 --| Silent return from a defined function, including an implicit function-label exit.
 def w32_returnStep (M S E T: class) (.a .g .r: set): wff = $

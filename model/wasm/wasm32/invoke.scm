@@ -20,10 +20,12 @@
 		(def F w32_toCaller ((C V L B R class)) class #"pr mz (pr C (pr V (pr L (pr B R))))")
 		# Requested invocation of function I with declaration-order arguments A.
 		(def F w32_request ((I A class)) class #"w32_some (pr I A)")
-		# Return from start, then run optional request Q or end.
+		# Return from start, then run optional request Q or complete.
 		(def F w32_afterStart ((Q class)) class #"pr u1 Q")
-		# Return from the requested invocation and end.
+		# Complete with the requested invocation's results.
 		(def F w32_afterRequest () class #"pr u2 mz")
+		# Completed command awaiting emission of declaration-order results A.
+		(def F w32_done ((A class)) class #"pr (ms u2) A")
 		# Import identity: module function index I and opaque module and field names.
 		(def F w32_importId ((I M N class)) class #"pr I (pr M N)")
 		# Pending host state: identity, signature, declaration-order args, token, store and return target.
@@ -31,12 +33,12 @@
 		# Normal invocation enters a defined frame or hands a fresh token mz to the host.
 		(def F w32_enterFunc ((M I A G R T class) (dummy f p w j l c m n set)) wff
 			#"E. f E. p E. w E. j (w32_funcAt M I f (w32_sig p w) /\ w32_typed A p /\ ( E. l E. c (f = w32_defined j l c /\ T = w32_run G c mz (w32_cat A (w32_zeros l)) (bytes_one (w32_funcLabel w)) R) \/ E. m E. n (f = w32_import m n j /\ T = w32_pending (w32_importId I m n) (w32_sig p w) A mz G R)))")
-		# Valid non-tail entry (H = u1) may exhaust: a host trap hidden as a silent end with no history promise.
-		(def F w32_invoke ((M I A G R H T class) (dummy s set)) wff
-			#"(H = mz \/ H = u1) /\ E. s (w32_enterFunc M I A G R s /\ (T = s \/ H = u1 /\ T = mz))")
+		# Admitted non-tail entries and imports may end silently due to resource exhaustion.
+		(def F w32_invoke ((M I A G R H T class) (dummy s i y set)) wff
+			#"(H = mz \/ H = u1) /\ E. s (w32_enterFunc M I A G R s /\ ( T = s \/ (T = mz /\ (H = u1 \/ E. i E. y s = w32_pending i y A mz G R))))")
 		# Deliver checked results to a caller, finish, or enter the request after a successful start.
 		(def F w32_resume ((M G R A T class) (dummy k v l b r i a set)) wff
-			#"E. k E. v E. l E. b E. r (R = w32_toCaller k v l b r /\ T = w32_run G k (w32_cat (w32_rev A) v) l b r) \/ (R = w32_afterRequest /\ T = mz) \/ (A = mz /\ ( (R = w32_afterStart mz /\ T = mz) \/ E. i E. a (R = w32_afterStart (w32_request i a) /\ w32_invoke M i a G w32_afterRequest u1 T)))")
+			#"E. k E. v E. l E. b E. r (R = w32_toCaller k v l b r /\ T = w32_run G k (w32_cat (w32_rev A) v) l b r) \/ (R = w32_afterRequest /\ T = w32_done A) \/ (A = mz /\ ( (R = w32_afterStart mz /\ T = w32_done mz) \/ E. i E. a (R = w32_afterStart (w32_request i a) /\ w32_invoke M i a G w32_afterRequest u1 T)))")
 		# Silent return from a defined function, including an implicit function-label exit.
 		(def F w32_returnStep ((M S E T class) (dummy a g r set)) wff
 			#"E = mz /\ E. a E. g E. r (w32_frameDone S a g r /\ w32_resume M g r a T)")

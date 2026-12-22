@@ -14,9 +14,14 @@
 		(import-unit F model/wasm/wasm32/memory:F)
 		(import-unit F model/wasm/wasm32/variable:F)
 
+		# Visible normal completion, disjoint from Linux events and the semantic trap.
+		(def F w32_doneEvent ((A class)) class #"pr u4 A")
+		# Emit the completed command's results and terminate.
+		(def F w32_doneStep ((S E T class) (dummy a set)) wff
+			#"E. a (S = w32_done a /\ E = w32_doneEvent a /\ T = mz)")
 		# Raw steps on live states; missing rules give run_ub, never a fallback trap.
 		(def F w32_step ((M H S E T class)) wff
-			#"~ S = mz /\ ( w32_numericStep M S E T \/ w32_memoryStep M S E T \/ w32_variableStep M S E T \/ w32_controlStep M S E T \/ w32_callStep M S E T \/ w32_returnStep M S E T \/ w32_hostStep M H S E T \/ w32_bootStep M S E T)")
+			#"~ S = mz /\ ( w32_numericStep M S E T \/ w32_memoryStep M S E T \/ w32_variableStep M S E T \/ w32_controlStep M S E T \/ w32_callStep M S E T \/ w32_returnStep M S E T \/ w32_hostStep M H S E T \/ w32_bootStep M S E T \/ w32_doneStep S E T)")
 		# Raw steps as the trace machine's state-to-(event, state) relation.
 		(def F w32_steps ((M H class) (dummy s p e t set)) class
 			#"relationClass s p (E. e E. t (p = pr e t /\ w32_step M H s e t))")
