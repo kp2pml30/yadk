@@ -212,7 +212,9 @@
 				'(abs_obBranch (C N) ((nat C) (nat N)) (ab_branch C N))
 				'(abs_obExit (C) ((nat C)) (ab_end (sx_bExit C)))
 				'(abs_obPush (Y E) ((nat Y) (ins E)) (ab_push Y E))
-				'(abs_obPop (I E) ((nat I) (ins E)) (ab_pop I E))))
+				'(abs_obPop (I E) ((nat I) (ins E)) (ab_pop I E))
+				'(abs_obRet (E) ((ins E)) (ab_ret E))
+				`(abs_obJTail (B) ((nat B)) (sx_Cons (sx_iRaw (sx_Cons ,(num 104) (sx_Nil))) (sx_Cons (sx_iLab B) (sx_Cons (sx_iRaw (sx_Cons ,(num 195) (sx_Nil))) (sx_Nil)))))))
 		(define print? #f)
 		(generate F
 			(λ (env mutation)

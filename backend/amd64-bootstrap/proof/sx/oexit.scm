@@ -216,7 +216,7 @@
 		#   NAME, its variables VARS and hypotheses HYPS (wffs on VARS), then L, R, J, W
 		#   INS the term whose ab_puts the code is, SEL a theorem INS = an explicit list of instructions
 		#   TY: (hyp) -> proof of G -> sx_isList abs_ins INS, hyp giving G -> H of a hypothesis H
-		#   GOAL the CPU's instructions at x_addr J, of defs down to a64_at and the 4 octets of cpu_four, cpu_d4
+		#   GOAL the CPU's instructions at x_addr J, of defs down to a64_at and the 4 octets of cpu_four, cpu_d4, and abs_win W J N R for the N octets
 		#   DECS the hypotheses nat_lt V n = sx_True or sx_False that decide the ws_if in SEL's list
 		# it proves HYPS -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J ->
 		#   abs_win W J mz (ab_puts INS L R) -> GOAL
@@ -310,8 +310,7 @@
 									(o (cadr y)) (v (sx-val o)) (nk `(La1i ,(nat k)))
 									(ob (mp* 'abs_winHd nk ty w))
 									(f (if v (cons (num v) `(mpbid (sylc abs_wObCg ,refl (La1i ,(natv-lit v))) ,ob)) (cons (list 'natv o) ob)))
-									(ds (if (eq? (caddr y) 'R) ds
-										(cons (sdecl (+ k 1) (caddr y) `(iand ,(mp* 'abs_winTl nk `(La1i ,(suc k)) ty w) (Lsyl anr (Lsyl abs_wCons ,ty)))) ds))))
+									(ds (cons (sdecl (+ k 1) (caddr y) `(iand ,(mp* 'abs_winTl nk `(La1i ,(suc k)) ty w) (Lsyl anr (Lsyl abs_wCons ,ty)))) ds)))
 								(loop (caddr y) (+ k 1) (cons f acc) ds)))))
 					(obs (car st))
 					(pnat (λ (t) (let ((r (nrm env t))) (if (cdr r) `(mpbird (La1i (ax_mp ,(cdr r) abs_oxPCg)) (La1i ,(nat (car r)))) `(La1i ,(nat (car r)))))))
@@ -375,6 +374,7 @@
 										(c (cadr (cadr (car (car os))))))
 									(if (not (equal? (caddr w) `(natv ,c))) (error "abs-ox-thm: an immediate's value:" (caddr w) c))
 									(tr chain (mp* 'abs_oxImm (hyp `(sx_isNat ,c)) (hyp `(paLT (natv ,c) (word_mod64)))))))
+							((eq? (car w) 'abs_win) `(Lsyl anl ,(sapp (vector-length obs))))
 							((eq? (car w) 'wa) `(iand ,(prove prove (cadr w)) ,(prove prove (caddr w))))
 							((let ((d (env-term env (car w)))) (and d (> (length d) 5) (list-ref d 5) (null? (list-ref d 4)))) (prove prove (unfold env w)))
 							(else (error "abs-ox-thm: no leaf rule and no def to open:" w))))))
@@ -494,5 +494,19 @@
 			(list
 				(list 'abs_branchK '(C N) '((sx_isNat C) (paLT (natv C) (u1000)) (sx_isNat N) (paLT (natv N) (u100000000))) '(ab_branch C N) 'abs_selBranch
 					(λ (hyp) (mp* 'abs_obBranch (hyp '(sx_isNat C)) (hyp '(sx_isNat N))))
-					`(wa (abp_kCmpZ W ,Q (natv C)) (abp_kJe W ,(at '(u8)) (natv N)))))))
+					`(wa (abp_kCmpZ W ,Q (natv C)) (abp_kJe W ,(at '(u8)) (natv N))))
+				# a push, a pop and the RET of a move's or a jump's code, with the window after them
+				(list 'abs_pushK '(Y) '((sx_isNat Y) (paLT (natv Y) (u1000))) '(ab_push Y (sx_Nil)) 'abs_obPush_e
+					(λ (hyp) `(sylc abs_obPush ,(hyp '(sx_isNat Y)) (La1i (! sx_isList_Nil (abs_ins)))))
+					`(wa (abp_kPush W ,Q (natv Y)) (abs_win W J ,(num 6) R)))
+				(list 'abs_popK '(X) '((sx_isNat X) (paLT (natv X) (u1000))) '(ab_pop X (sx_Nil)) 'abs_obPop_e
+					(λ (hyp) `(sylc abs_obPop ,(hyp '(sx_isNat X)) (La1i (! sx_isList_Nil (abs_ins)))))
+					`(wa (abp_kPop W ,Q (natv X)) (abs_win W J ,(num 6) R)))
+				(list 'abs_retK '() '() '(ab_ret (sx_Nil)) 'abs_obRet_e
+					(λ (hyp) '(La1i (ax_mp (! sx_isList_Nil (abs_ins)) abs_obRet))) `(abp_kRet W ,Q))
+				(list 'abs_jtailK '(B S) '((sx_isNat B) (sx_isNat S) (paLT (natv S) (u100000000)) (wceq (ab_quad_at L B) (ab_quad S)))
+					'(sx_Cons (sx_iRaw (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_Z)))))))) (sx_Nil)))
+						(sx_Cons (sx_iLab B) (sx_Cons (sx_iRaw (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_Z))))))))) (sx_Nil))) (sx_Nil))))
+					'abs_obJTail_e (λ (hyp) `(Lsyl abs_obJTail ,(hyp '(sx_isNat B))))
+					`(wa (abp_kPush32 W ,Q (natv S)) (abp_kRet W ,(at '(Tb1 (u2)))))))))
 		(generate F (λ (env mutation) (apply append (map (λ (r) (abs-ox-thm env r)) rows))))))
