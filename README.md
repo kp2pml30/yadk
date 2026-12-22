@@ -26,6 +26,7 @@ nix develop
 | `frontend/sx/` | SX → YAIR with the dialect `sx` (`model/yair/sx.scm`), not proved yet |
 | `backend/amd64/` | YAIR → an x86-64 Linux ELF and its proof |
 | `backend/amd64-bootstrap/` | The bottom subset of YAIR → an x86-64 Linux ELF, in SX, and its proof (`elab/corpus/check.sh --test amd64-bootstrap`) |
+| `backend/object/` | YAIR with objects (`model/yair/object`) → its bottom subset, in SX, objects in an arena without a collector, not proved yet; `proof/` has the steps of its source (`elab/corpus/check.sh --test object-example`) |
 | `e2e/` | Both composed: WASM → ELF |
 | `bootstrap/lisp/` | `ya-lisp`, the Scheme that all tools run on |
 | `bootstrap/sx/` | SX, the language of compilers written as MM0 definitions: its evaluator and libraries |
@@ -35,7 +36,7 @@ nix develop
 | `example/` | Compiled programs with their proofs: `sum`, `hello`, `octet` |
 | `elab/` | The elaborator, `ya-prove` and the regression gates |
 
-A unit is 2 files side by side: `NAME.mm0` states, `NAME.scm` proves. Of `logic`, `model`, `frontend` and `backend`, `e2e`, `bootstrap/sx-compiler`, `cmd`, each imports only those before it (`frontend` and `backend` not each other), and `bootstrap/sx` only the first 2. There are 2 exceptions: `backend/amd64/layout/{refFrame,refMem}` import heap lemmas of `frontend/wasm/instr/{mem,memFacts}`, and `backend/amd64-bootstrap/proof`, about a backend written in SX, imports `bootstrap/sx` and of `bootstrap/sx-compiler` the exported `export/base` and the lemmas of `decode`. A file of SX code has no `.mm0` and also imports the language, `bootstrap/sx/lang`, and the types and helpers of `bootstrap/sx-compiler/src`: so far `model/yair/sx`, `model/yair/bottom/syntax`, `frontend/sx`, `backend/amd64-bootstrap` and `bootstrap/arena`
+A unit is 2 files side by side: `NAME.mm0` states, `NAME.scm` proves. Of `logic`, `model`, `frontend` and `backend`, `e2e`, `bootstrap/sx-compiler`, `cmd`, each imports only those before it (`frontend` and `backend` not each other), and `bootstrap/sx` only the first 2. There are 2 exceptions: `backend/amd64/layout/{refFrame,refMem}` import heap lemmas of `frontend/wasm/instr/{mem,memFacts}`, and `backend/amd64-bootstrap/proof`, about a backend written in SX, imports `bootstrap/sx` and of `bootstrap/sx-compiler` the exported `export/base` and the lemmas of `decode`. A file of SX code has no `.mm0` and also imports the language, `bootstrap/sx/lang`, and the types and helpers of `bootstrap/sx-compiler/src`: so far `model/yair/sx`, `model/yair/bottom/syntax`, `model/yair/object/syntax`, `frontend/sx`, `backend/amd64-bootstrap`, `backend/object/lower` and `bootstrap/arena`
 
 ### Trusted files
 
