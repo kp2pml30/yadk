@@ -172,6 +172,7 @@
 					(extra (and (not (opt run 'no-extra-args)) (get options 'extra-args #f)))
 					(world (ctx-get ctx 'world))
 					(s (mm1-enter (start-state S st ctx name (or unit (opt run 'file)) (and (not unit) (get (opt run 'lines) name #f)) args hyps concl extra) world))
+					(s (state-put s 'silent (opt run 'silent)))
 					(steps0 (state-get s 'steps0))
 					(steps? (and (pair? proof) (eq? (car proof) ':steps)))
 					(tac
@@ -291,13 +292,14 @@
 		(define (add-def S ctx st d sealed)
 			(lets ((name (decl-name d)) (args (list-ref d 2)) (dummies (list-ref d 4)) (value (list-ref d 5))
 					(ctx (ctx-add-head ctx name)))
-				(if (or (not value) sealed)
-					(values (ctx-add-def ctx name (list args #f dummies)) st)
-					(lets ((vars st (binder-vars S st (append args (map (λ (x) (list 'bound (car x) (cadr x) '())) dummies)) (store-formal S)))
-							(body st (build S st ctx value vars))
-							(st ((store-define S) st (ctx-head ctx name) body))
-							(st ((store-rank S) st (ctx-head ctx name) (ctx-rank ctx name))))
-						(values (ctx-add-def ctx name (list args value dummies)) st)))))
+				(define (defined st) (values (ctx-add-def ctx name (list args value dummies)) ((store-rank S) st (ctx-head ctx name) (ctx-rank ctx name))))
+				(cond
+					((or (not value) sealed) (values (ctx-add-def ctx name (list args #f dummies)) st))
+					((eq? value ':closed) (defined ((store-close S) st (ctx-head ctx name))))
+					(else
+						(lets ((vars st (binder-vars S st (append args (map (λ (x) (list 'bound (car x) (cadr x) '())) dummies)) (store-formal S)))
+								(body st (build S st ctx value vars)))
+							(defined ((store-define S) st (ctx-head ctx name) body)))))))
 
 		# --Scopes. A unit is elaborated against the declarations of its imports' closure only, as
 		# MM1 elaborates a file against the environments it imports, merged in import order. ctx keeps

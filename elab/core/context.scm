@@ -4,7 +4,8 @@
 #   names   store head → name
 #   thms    axiom or theorem name → (ARGS HYPS CONCL HYP-TEMPLATES CONCL-TEMPLATE), binders and
 #           statements as in (mm0 env), templates as store terms over formals
-#   defs    def name → (ARGS VALUE), VALUE #false when it does not unfold
+#   defs    def name → (ARGS VALUE DUMMIES), VALUE #false when it does not unfold, :closed when it does but
+#           its value is not here (core thm-jobs), so that what would unfold it fails
 # Terms in the store: an app of a head, lvar i for binder i of the declaration being elaborated,
 # formal i for binder i of a template, meta i. As S-expressions: (NAME ARG ...), the binder's name,
 # ?i for a metavariable

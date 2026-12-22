@@ -12,7 +12,7 @@ mkdir -p "$s/tree"
 ln -s "$PWD"/elab/{core,mm0,out,tests} "$s/tree/"
 cp elab/tests/thm-jobs/gen.scm "$s/tree/"
 # all the theorems a job can take (thm-jobs.sh)
-all=1191
+all=1261
 
 fail() {
 	printf 'thm-cache: %s\n' "$@" >&2

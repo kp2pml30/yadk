@@ -8,7 +8,7 @@
 # run that is stopped goes on from its last batch; the run then keeps no objects but reads each at
 # the link. The key of a theorem covers what its job's result depends on:
 # - the code: the key of this library, which covers all it imports, and the binary; the options of the run
-#   that a result depends on, and those in scope as an image, which holds their procedures
+#   that a result depends on, and a digest of those in scope, which covers the code of their procedures
 # - the sorts of the environment
 # - the theorem as generated: its name, visibility, statement and proof
 # - the hash of each declaration it mentions: of its text, but a theorem's proof, and the hashes of those it
@@ -19,7 +19,7 @@
 (define-library (core thm-jobs)
 	(import (owl toplevel) (mm0 env) (core error) (core context) (core elab) (core entry)
 		(only (out mmb) mmb-object?) (only (ya cache) cache-key) (only (ya fasl) fasl-encode) (only (ya hash) blake3)
-		(only (ya par) par-try par-image))
+		(only (ya par) par-try par-digest))
 	(export theorem-jobs)
 	(begin
 		# theorems of a chunk, and chunks of a batch per thread
@@ -44,16 +44,15 @@
 		(define (declared ds) (list 'cached "job" #f "" (cons '() (map (λ (d) (list 'pub d)) ds))))
 
 		# A def without arguments is a value, such as the rest of a long list, whose body names the next: a job
-		# has the bodies of those up to a depth below what its theorems name, and those below declared
-		# without one, so what it gets does not grow with the program. No conversion opens such a def, so a
-		# theorem that needs its body has no outcome and goes to a job again, open-more times as deep
+		# has the bodies of those up to a depth below what its theorems name, and those below are closed
+		# (core context), so what it gets does not grow with the program. A theorem that would unfold one fails
+		# there, has no outcome and goes to a job again, open-more times as deep, so a job gives the proof that
+		# all bodies would
 		(define open-depth 2)
 		(define open-more 8)
 
 		(define (value? d) (and (eq? (car d) 'def) (null? (caddr d)) (null? (list-ref d 4)) (list-ref d 5) #t))
-		(define (closed d) (list 'def (cadr d) (caddr d) (cadddr d) '() #f))
-		# a def that is one of its arguments: it unfolds to a closed value that conversion would have opened first
-		(define (projection? d) (and (eq? (car d) 'def) (symbol? (list-ref d 5))))
+		(define (closed d) (list 'def (cadr d) (caddr d) (cadddr d) '() ':closed))
 
 		# What theorems xs, (NUMBER . ITEM) ..., of the batch and names more mention, transitively, that is
 		# declared before each: (values DECLS ITEMS CLOSED?), DECLS of env, ITEMS ((NUMBER . DECL) ...) of the
@@ -79,7 +78,7 @@
 				(if (> n 0)
 					(list (car acc) (cadr acc) (cons (cons n d) (caddr acc)) (cadddr acc))
 					(list (car acc) (cons d (cadr acc)) (caddr acc) (cadddr acc))))
-			# the values met, level by level, so that each has its least depth; all with depth -1
+			# the values met, level by level, so that each has its least depth
 			(define (levels depth acc closed?)
 				(if (null? (cadddr acc))
 					(values (cadr acc) (sort (λ (a b) (< (car a) (car b))) (caddr acc)) closed?)
@@ -93,10 +92,7 @@
 			(define roots
 				(fold (λ (acc x) (walk (cons (item-decl (cdr x)) (item-proof (cdr x))) (car x) acc))
 					(walk more 0 (list empty '() '() '())) xs))
-			(lets ((decls items closed? (levels depth roots #f)))
-				(if (and closed? (or (any projection? decls) (any (λ (nd) (projection? (cdr nd))) items)))
-					(levels -1 roots #f)
-					(values decls items closed?))))
+			(levels depth roots #f))
 
 		# the coercions in scope of ctx, each once, which terms need though they do not mention them
 		(define (coercions ctx)
@@ -236,8 +232,7 @@
 			(let ((v (list (car o) (car (caddr o)) (cadddr o))))
 				(if (and key (write-entry cache key v)) (stored cache key d v) o)))
 
-		# the options of a run that a job gets; its key covers them, and the image of a job only those in scope: an
-		# image of the code differs between libraries compiled by this process and the same ones loaded
+		# the options of a run that a job gets, which its key covers
 		(define job-options '(store fuel format))
 
 		# run's 'theorem-jobs for threads threads, with the entries of memo, (CACHE . WHAT-MAKES-THEM) or
@@ -252,13 +247,13 @@
 						(coes (coercions ctx))
 						(more (hidden (ctx-get ctx 'options)))
 						(options (ff-fold (λ (out k v) (cons (list 'option #f k "" v) out)) '() (ctx-get ctx 'options)))
-						(jrun (fold (λ (ff k) (put ff k (opt run k))) (put empty 'objects #t) job-options))
+						(jrun (fold (λ (ff k) (put ff k (opt run k))) (list->ff '((objects . #t) (silent . #t))) job-options))
 						(job (λ (items) (prove-items S jrun (append options items))))
 						(cache (and memo (car memo)))
 						(hashed keys
 							(if memo
 								(lets ((names (append more (symbols (map cddr coes) '()))) (hashed (hash-names (or (ctx-get ctx 'hashes) empty) env names))
-										(image (blake3 (par-image (λ (_) options)))))
+										(image (par-digest (λ (_) options))))
 									(batch-keys hashed env (digest (list (cdr memo) (map (λ (k) (opt run k)) job-options) image sorts coes (hashes hashed names))) items))
 								(values #f empty)))
 						(key-of (λ (x) (get keys (car x) #f)))

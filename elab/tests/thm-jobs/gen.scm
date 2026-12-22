@@ -35,7 +35,15 @@
 					(thm (sym "v" i) '((bound x nat ())) '((h (al1))) '(al x (P x)) 'h)))
 			# no job takes text, a procedure or steps
 			((4) (list (thm (sym "u" i) '() '() '(im (P (zero)) (P (zero))) '(! id "P zero"))))
-			((5) (list (thm (sym "u" i) wffs '((h a)) 'a (with-dummies (y) '(ax_inst (ax_gen (ax_1 h)))))))
+			# e and f meet in c, which a job first has closed (core thm-jobs) as only w reaches it: as itself and as
+			# what pick unfolds to
+			((5)
+				(lets ((at (λ (s) (list (sym s i)))) (value (λ (s a b) (list 'local (list 'def (sym s i) '() '(wff ()) '() (list 'im a b)) #f))))
+					(list (thm (sym "u" i) wffs '((h a)) 'a (with-dummies (y) '(ax_inst (ax_gen (ax_1 h)))))
+						(value "c" '(P (zero)) '(P (zero)))
+						(value "l" (list 'pick (at "c") '(al1)) (at "c")) (value "e" (at "l") (at "l"))
+						(value "m" (at "c") (at "c")) (value "f" (at "m") (at "m"))
+						(thm (sym "w" i) '() '() (list 'im (at "e") (at "f")) 'id))))
 			((6) (list (thm (sym "u" i) wffs '((h a)) 'a '(:steps h))))
 			((7) (list (thm (sym "u" i) wffs '((h a) (k b)) '(an a b) '(:exact () (ax_an (a b) h k)))))
 			((8) (list (thm (sym "u" i) '() '() (d (- i 4)) (sym "t" (- i 4)))))
@@ -59,6 +67,7 @@
 	(λ (env m)
 		(ilist
 			(list 'local '(def al1 () (wff ()) ((x nat)) (al x (P x))) #f)
+			(list 'local (list 'def 'pick wffs '(wff ()) '() 'a) #f)
 			(thm 'id '((reg a wff ())) '() '(im a a) '(ax_mp (ax_mp ax_2 ax_1) (! ax_1 a a)))
 			(append
 				(if (equal? m "unrelated") '((local (def more () (wff ()) () (P (zero))) #f)) '())
