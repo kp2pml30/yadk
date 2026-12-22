@@ -1,0 +1,14 @@
+import "let.mm0";
+import "val.mm0";
+import "opadd.mm0";
+import "progadd.mm0";
+--| The code at `Q` of MOV rax, [cell y]; ADD rax, [cell z]; MOV [cell x], rax meets `abp_siteOk` for `let x = add y z` of
+--| 64 bits
+theorem abp_add64Site (P L N W C: class) (q r k m g x j t y z: set) {d: set}:
+  $ ((pNat x /\ paLT x u1000) /\ E. d (pr j (pr (yb_set t x (yb_bv u40)) (pr (pAdd q (Tb1 (Tb0 (Tb1 u2)))) d)) e. C /\ paLT mz d)) /\
+    ((abp_ybMap t /\ pr y (yb_bv u40) e. t) /\ (xSet W /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)))) ->
+    pNat q /\ (((abp_cGet W q /\ abp_kDisp W q (Tb1 u1) y) /\ (abp_cAdd W (pAdd q (Tb1 (Tb1 u1))) /\
+      abp_kDisp W (pAdd q (Tb1 (Tb1 u1))) (Tb1 u1) z)) /\
+      (abp_cPut W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) /\ abp_disp W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) (Tb1 u1) x)) ->
+    (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
+    abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_let x (yb_add y z) j)) q (Tb1 (Tb0 (Tb1 u2))) $;
