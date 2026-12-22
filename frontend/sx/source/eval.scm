@@ -24,6 +24,8 @@
 					((and (= (car v) 4) (= (length v) 3)) (let ((x (nat-of-value (cadr v)))) (and x (loop (caddr v) (cons x out)))))
 					(else #false))))
 
+		# no variable; `empty` itself counts as #false
+		(define start (put empty 'none 'none))
 		# the environment after the spine QS matches the values VS, or #false
 		(define (bind-all qs vs env)
 			(define (bind q v env)
@@ -42,7 +44,7 @@
 		(define (sx-source-run p v)
 			(define funs (list->ff (zip cons (iota 0 1 (length (from-list p))) (from-list p))))
 			(define (call f vs)
-				(let ((h (get funs f #false))) (and h (let ((env (bind-all (cadr h) vs empty))) (and env (walk (caddr h) env))))))
+				(let ((h (get funs f #false))) (and h (let ((env (bind-all (cadr h) vs start))) (and env (walk (caddr h) env))))))
 			(define (all es env)
 				(if (eq? es 'eNil) '()
 					(let ((v (walk (cadr es) env))) (and v (let ((vs (all (caddr es) env))) (and vs (cons v vs)))))))
