@@ -53,9 +53,7 @@
 		(def F w32_limits ((L H class)) class #"pr L H")
 		# Legal memory32 page limits, including a maximum of exactly 65536 pages.
 		(def F w32_limitsOk ((L H class)) wff #"pNat L /\ pNat H /\ ~ paLT H L /\ ~ paLT u10000 H")
-		# Trusted decoded module: types, functions (imports first), optional fixed table size, optional memory limits,
-		# globals, active element segments, active data segments, exports, optional start function index, in that order.
-		# `T` and `S` use `w32_some` or `mz`; `M` is `w32_limits` or `mz`. Initializers are evaluated, alignment hints erased.
+		# Decoded types, functions (imports first), optional table/memory, globals, active segments, exports, optional start.
 		(def F w32_module ((Y F T M G E D X S class)) class
 			#"pr Y (pr F (pr T (pr M (pr G (pr E (pr D (pr X S)))))))")
 		# Both kinds of function record reference the type vector by index.
@@ -70,22 +68,15 @@
 		# Match the fixed length of a module that has a table.
 		(def F w32_tableSize ((M N class) (dummy y f m g e d x s set)) wff
 			#"E. y E. f E. m E. g E. e E. d E. x E. s M = w32_module y f (w32_some N) m g e d x s")
-		# Store: contiguous memory octets, fixed-length function table (null or `w32_some` indices), and global cells.
-		# An absent memory or table is stored as `mz`, identical to a present one of size zero. Presence is in the
-		# module, not the store. Rules requiring a memory/table must check for presence there (even for zero-length
-		# accesses or `memory.size`/`memory.grow`). An absent resource has no valid operations.
+		# Memory octets, table entries and global cells; check resource presence in the module, not the store.
 		(def F w32_store ((M T G class)) class #"pr M (pr T G)")
-		# Runnable state: store, code (next instruction first), operand stack (top first), locals (parameters first,
-		# declaration order), label stack (innermost first), return continuation. Arguments/results use declaration order
-		# outside the stack. State tags: `mz` runnable, `u1` reserved for host pending, `u2` for boot. Bare `mz` has ended.
+		# Runnable: store, next-first code, top-first operands, parameters-first locals, innermost-first labels, continuation.
 		(def F w32_run ((M C V L B R class)) class #"pr mz (pr M (pr C (pr V (pr L (pr B R)))))")
-		# Fetch instruction `O` from runnable state `S` with tail `K`. Instruction shape `pr Family (pr Op Payload)`:
-		# families `mz` numeric, `u1` memory, `u2` control, `ms u2` variable/parametric, `u4` call.
+		# Fetch from pr Family (pr Op Payload) code: families 0 numeric, 1 memory, 2 control, 3 variable, 4 call.
 		(def F w32_fetch ((S O M K V L B R class) (dummy c set)) wff
 			#"E. c (S = w32_run M c V L B R /\ w32_hasAt c mz O /\ K = seq_drop c u1)")
 		# Visible semantic trap, disjoint from Linux read/write/exit events.
 		(def F w32_trapEvent () class #"pr u2 mz")
-		# Trap ends the run. Raw rules take module, state, event, next state (`M S E T`); `E = mz` is silent.
-		# No fallback trap: a nonterminal state with no rule is stuck (`run_ub`).
+		# Emit a visible semantic trap and end at mz; missing rules are stuck, not implicit traps.
 		(def F w32_trap ((E T class)) wff #"E = w32_trapEvent /\ T = mz")
 	))
