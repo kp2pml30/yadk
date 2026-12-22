@@ -25,7 +25,7 @@ nix develop
 | `frontend/wasm/` | WASM → YAIR and its simulation proof |
 | `frontend/sx/` | SX → YAIR with the dialect `sx` (`model/yair/sx.scm`), not proved yet |
 | `backend/amd64/` | YAIR → an x86-64 Linux ELF and its proof |
-| `backend/amd64-bootstrap/` | The bottom subset of YAIR → an x86-64 Linux ELF, in SX, not proved yet |
+| `backend/amd64-bootstrap/` | The bottom subset of YAIR → an x86-64 Linux ELF, in SX, and its proof |
 | `e2e/` | Both composed: WASM → ELF |
 | `bootstrap/lisp/` | `ya-lisp`, the Scheme that all tools run on |
 | `bootstrap/sx/` | SX, the language of compilers written as MM0 definitions: its evaluator and libraries |
@@ -35,7 +35,7 @@ nix develop
 | `example/` | Compiled programs with their proofs: `sum`, `hello`, `octet` |
 | `elab/` | The elaborator, `ya-prove` and the regression gates |
 
-A unit is 2 files side by side: `NAME.mm0` states, `NAME.scm` proves. Of `logic`, `model`, `frontend` and `backend`, `e2e`, `bootstrap/sx-compiler`, `cmd`, each imports only those before it (`frontend` and `backend` not each other), and `bootstrap/sx` only the first 2. The exception is `backend/amd64/layout/{refFrame,refMem}`, which import heap lemmas of `frontend/wasm/instr/{mem,memFacts}`. A file of SX code has no `.mm0` and also imports the language, `bootstrap/sx/lang`, and the types of `bootstrap/sx-compiler/src/yair`: so far `model/yair/sx`, `frontend/sx` and `bootstrap/arena`
+A unit is 2 files side by side: `NAME.mm0` states, `NAME.scm` proves. Of `logic`, `model`, `frontend` and `backend`, `e2e`, `bootstrap/sx-compiler`, `cmd`, each imports only those before it (`frontend` and `backend` not each other), and `bootstrap/sx` only the first 2. There are 2 exceptions: `backend/amd64/layout/{refFrame,refMem}` import heap lemmas of `frontend/wasm/instr/{mem,memFacts}`, and `backend/amd64-bootstrap/proof`, about a backend written in SX, imports `bootstrap/sx` and of `bootstrap/sx-compiler` the exported `export/base` and the lemmas of `decode`. A file of SX code has no `.mm0` and also imports the language, `bootstrap/sx/lang`, and the types and helpers of `bootstrap/sx-compiler/src`: so far `model/yair/sx`, `model/yair/bottom/syntax`, `frontend/sx`, `backend/amd64-bootstrap` and `bootstrap/arena`
 
 ### Trusted files
 
@@ -48,6 +48,11 @@ The main theorem is `r34_e2e` in [e2e/r34.mm0](e2e/r34.mm0): for a valid module 
 - **`mm0-c`**, the checker, pinned by the flake
 
 The elaborator, its tactics, the result cache and the MMB they write are not trusted. The theorem is about a module's term and octets, not files. For the certified commands these are trusted too: `cmd/driver/sx.sh` and `prem.sh`, which run `mm0-c`; `extract.scm`, which writes the file from the checked theorem, and `prem-check.scm` and `cmd/bkprem-check.scm`, which read the premises proved, with `trust.scm`, the roots it reads in `elab/roots`, the parser `elab/mm0` and the `ya-lisp` runtime; and `cmd/wasmcc.sh` and `cmd/yaircc.sh`, which check that the theorems of 1 compile are about the same input. That the term `term.in` is the module of the `.wasm` file is not proved: `cmd/wasmcc.sh` says to audit it
+
+`abp_elfBackend` in [backend/amd64-bootstrap/proof/backend.mm0](backend/amd64-bootstrap/proof/backend.mm0) is not composed with these yet: for each program of the bottom subset that the backend accepts, every history of events of a run of its ELF is one of the program. Histories are finite, so an ELF that runs on forever in silence is allowed too, also where the program would go on to an event. It rests on its joined `.mm0`, the axioms and `mm0-c` as above, and on
+
+- **the models**: `model/trace.mm0` (runs and `refines`), `model/yair/bottom` (the program, and `yb_elfBackend`), `model/linux/elf.mm0` (the loaded process and the calls of Linux) and `model/amd64` (the CPU), with the definitions of `logic/` that they use
+- **the relation `abs_B`** of a program to its ELF (`backend/amd64-bootstrap/proof/sx/obl.mm0`), with the decoders `sxd_prog` and `sxd_bytes` (`backend/amd64-bootstrap/proof/sx/dec.mm0`), which say what program and what octets SX data stands for. The backend itself, `ab_image`, need not be right. That it is the one of `backend/amd64-bootstrap/image.scm` is not proved: `elab/tests/sx-export.sh` compares them. It may refuse any program; `abs_exB` in `backend/amd64-bootstrap/proof/example.mm0` says that it does not refuse all
 
 ## Usage
 
