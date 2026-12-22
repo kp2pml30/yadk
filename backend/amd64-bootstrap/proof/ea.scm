@@ -40,6 +40,11 @@
 		(theorem F pub abp_eaNear ((V P R I G B A J class) (bound d set))
 			#"pNat (pAdd (pMul u8 G) B) /\ a64_at V P I (pAdd u40 (pAdd (pMul u8 G) B)) -> cpu_ea V P R I G B A J -> E. d ((x_fetchAt V P (pAdd I u1) /\ cpu_sx (x_codeAt V P (pAdd I u1)) u80 d) /\ (A = a64_wrap (pAdd (x_reg R B) d) /\ J = pAdd (pAdd I u1) u1))"
 			(ea #t 'abp_imm1))
+		(theorem F pub abp_eaNot ((V P R I G B A J O class))
+			#"(~ pAdd u40 (pAdd (pMul u8 G) B) = O /\ ~ pAdd u80 (pAdd (pMul u8 G) B) = O) /\ a64_at V P I O -> ~ cpu_ea V P R I G B A J"
+			(let ((no (λ (ne) `(exp @ sylc absurd ,ne (sylc Teqtr3 ,(h 0 'anr 'anr) ,(b 3 'anr 'anr))))))
+				`(Lsyl inot @ exp @ Lmpd anr @ Lcom12 @ !! eex we @ !! eex de @ Lcom12 @ exp @
+					Lmpd ,(h 0 'anl 'anl) @ eord ,(no (b 3 'anl 'anl)) ,(no (b 3 'anl 'anr)))))
 		(theorem F pub abp_eaFar ((V P R I G B A J class) (bound d set))
 			#"pNat (pAdd (pMul u8 G) B) /\ a64_at V P I (pAdd u80 (pAdd (pMul u8 G) B)) -> cpu_ea V P R I G B A J -> E. d ((cpu_four V P (pAdd I u1) /\ cpu_sx (cpu_d4 V P (pAdd I u1)) u80000000 d) /\ (A = a64_wrap (pAdd (x_reg R B) d) /\ J = pAdd (pAdd I u1) u4))"
 			(ea #f 'abp_imm4))))
