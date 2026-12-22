@@ -224,4 +224,18 @@
 			(lets ((i1 `(Lsyl (!! get a (exp (mpbid (Lsyl abs_omPoI1 (Lsyl (bi2i mSetEq) anl)) anr))) ,(h 1 5)))
 					(i2 `(Lsyl (!! get b (exp (mpbid (Lsyl abs_omPoI2 (Lsyl (bi2i mSetEq) anl)) anr))) ,i1)))
 				(exps 5 `(Lmpd (iand (iand ,(h 2 5) ,(h 3 5)) (iand ,(h 4 5) ,(h 5 5))) ,i2))))
+		# --Cons of the pushes: every entry is a bounded index; an entry exists for every bounded index
+		(define (pth . ps) (fold (λ (acc p) `(Lsyl ,p ,acc)) 'Lid ps))
+		(define (lt0 pN) `(word_ltI ,pN ,(tr `(DaddS1 (La1i pZeroNat) ,pN) `(Lsyl Tsuceq (Dadd01 ,pN)))))
+		(theorem F local abs_omPuCa ((W R V M N class) (bound j k y set))
+			#"pNat N -> abs_omPu W R M N -> A. k A. y (pr k y e. sxd_cons V M -> pNat k /\ paLT k (ms N))"
+			(lets ((c1 (let ((ek (pth 'anr 'anl)))
+						`(exp (iand (mpbird (Lsyl bNatCong ,ek) (La1i pZeroNat))
+								(mpbird (Lsyl word_ltCongL ,ek) ,(lt0 (pth 'anl 'anl 'anl)))))))
+					(c2 (let* ((ek (pth 'anr 'anl)) (mem (pth 'anr 'anr)) (pu (pth 'anl 'anl 'anr)) (pn (pth 'anl 'anl 'anl))
+							(d (mp* 'abs_omPuD pu mem)) (pj `(Lsyl anl ,d)) (lj `(Lsyl anr ,d)))
+						`(Lcom12 (!! eex j (Lcom12 (exp
+							(iand (mpbird (Lsyl bNatCong ,ek) (Lsyl pSuccNat ,pj))
+								(mpbird (Lsyl word_ltCongL ,ek) (mpbird ,(mp* 'ordSucc pj pn) ,lj))))))))))
+				(exps 2 `(!! iald k (!! ialda y (Lmpd (Lsyl (bi1i (!! sxd_consAt j)) anr) (eord ,c1 ,c2)))))))
 ))
