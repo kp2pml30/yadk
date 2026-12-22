@@ -1,0 +1,12 @@
+import "opbr.mm0";
+import "progbr.mm0";
+--| Within the code of CMP [cell C], 0; JE n with the cell of `X` loadable and the code a set, every state the ELF reaches has
+--| a step
+theorem abp_progBranch (N W C X M n: class) (q r k z nn w a h: set):
+  $ pNat q /\ (((abp_cCmpZ W q /\ abp_disp W q (Tb1 u1) C) /\ a64_at W q (Tb1 (Tb1 u1)) mz) /\
+    ((abp_cJe W (pAdd q u8) /\ (cpu_four W (pAdd q u8) u2 /\ cpu_d4 W (pAdd q u8) u2 = n)) /\ (paLT n u80000000 /\
+    (a64_wrap (pAdd (pAdd q (Tb0 (Tb1 (Tb1 u1)))) n) = pAdd (pAdd q (Tb0 (Tb1 (Tb1 u1)))) n /\
+    (~ (paLT q (pAdd (pAdd q (Tb0 (Tb1 (Tb1 u1)))) n) /\ paLT (pAdd (pAdd q (Tb0 (Tb1 (Tb1 u1)))) n) (pAdd q (Tb0 (Tb1 (Tb1 u1))))) /\
+      mem_raw_loadRel k (abp_cell C) u8 X))))) -> (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u1)))) nn w -> w = pr a h -> ~ run_ub (elf_step N) a $;
