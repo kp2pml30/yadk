@@ -2,8 +2,8 @@ import "../../../../bootstrap/sx/eval/lemmas.mm0";
 import "../../../../bootstrap/sx-compiler/decode/nat/shift.mm0";
 import "../../../../model/linux/elf.mm0";
 import "oct.mm0";
+import "list.mm0";
 --| The low 8 bits of a number are an octet, and the 4 octets of `ab_quad S` recombine to S when S is below 2^32
---| The low 8 bits of a number are an octet, and the 4 octets of `ab_quad` make a number below 2^32
 theorem abs_lowByte (X: class): $ sx_isNat X -> nat_low X (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) e. abs_byte $;
 theorem abs_quadV (S: class): $ sx_isNat S -> paLT (natv S) u100000000 ->
   pAdd (pAdd (natv (nat_low S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))
@@ -12,6 +12,16 @@ theorem abs_quadV (S: class): $ sx_isNat S -> paLT (natv S) u100000000 ->
       (natv (nat_low (nat_shr (nat_shr S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))
       (pMul u100 (natv (nat_low (nat_shr (nat_shr (nat_shr S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))
         (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))) = natv S $;
+--| At any size they recombine to the low 32 bits of S, which are below 2^32
+theorem abs_low32B (S: class): $ sx_isNat S -> paLT (natv (nat_low S (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) u100000000 $;
+theorem abs_quadLow (S: class): $ sx_isNat S ->
+  pAdd (pAdd (natv (nat_low S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))
+      (pMul u100 (natv (nat_low (nat_shr S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))
+    (pMul u10000 (pAdd
+      (natv (nat_low (nat_shr (nat_shr S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))
+      (pMul u100 (natv (nat_low (nat_shr (nat_shr (nat_shr S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))
+        (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))
+  = natv (nat_low S (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) $;
 --| The header is 0xBA octets ahead of the rest
 theorem abs_headB (S R: class): $ sx_isList abs_byte R -> sx_isNat S -> sx_isList abs_byte (ab_head (ab_quad S) R) $;
 theorem abs_headLen (S R: class): $ sx_isNat S -> sx_isList abs_byte R ->
@@ -21,3 +31,23 @@ theorem abs_headElf (S R: class): $ sx_isNat S -> paLT (natv S) u100000000 -> sx
   elf_header (sxd_bytes (ab_head (ab_quad S) R)) /\
   (elf_segment (sxd_bytes (ab_head (ab_quad S) R)) u40 (Tb1 u2) u400000 (natv S) (natv S) /\
    elf_segment (sxd_bytes (ab_head (ab_quad S) R)) x_elf78 (Tb0 (Tb1 u1)) u10000000 mz u10000) $;
+--| The header alone, 0xBA octets, then R
+theorem abs_headCat (S R: class): $ sx_isNat S -> sx_isList sxt_Nat R -> ab_head (ab_quad S) R = list_append (ab_head (ab_quad S) sx_Nil) R $;
+theorem abs_headLen0 (S: class): $ sx_isNat S ->
+  natv (list_len (ab_head (ab_quad S) sx_Nil)) = Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) $;
+--| Its octets at 0xB0..0xB9, the stack setup before the code: BB 00 00 00 10 BC 00 00 01 10
+theorem abs_headStack (S R: class) {i b: set}: $ sx_isNat S -> sx_isList abs_byte R ->
+  (i = Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) ->
+    (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))))) /\
+  ((i = Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = mz)) /\
+  ((i = Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = mz)) /\
+  ((i = Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = mz)) /\
+  ((i = Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) ->
+    (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))) /\
+  ((i = Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) ->
+    (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))))) /\
+  ((i = Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = mz)) /\
+  ((i = Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = mz)) /\
+  ((i = Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) -> (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = Tb1 mz)) /\
+  (i = Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))) ->
+    (bytes_at (sxd_bytes (ab_head (ab_quad S) R)) i b <-> b = Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))))))))) $;
