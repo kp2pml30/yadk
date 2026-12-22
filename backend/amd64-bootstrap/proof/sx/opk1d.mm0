@@ -1,0 +1,20 @@
+import "lsite.mm0";
+
+--| The octets of `ab_op` of zext, word and code (PUSH, POP), of trunc and of shl at their widths, of the shifts and of the 0 of K of 64 or more
+theorem abs_dZext (X N Y: class): $ sx_isNat X -> sx_isNat Y -> natv (ab_len (ab_op X (sx_bZext N Y))) = Tb0 (Tb0 (Tb1 u1)) $;
+theorem abs_dWord (X Y: class): $ sx_isNat X -> sx_isNat Y -> natv (ab_len (ab_op X (sx_bWord Y))) = Tb0 (Tb0 (Tb1 u1)) $;
+theorem abs_dCode (X S Y: class): $ sx_isNat X -> sx_isNat Y -> natv (ab_len (ab_op X (sx_bCode S Y))) = Tb0 (Tb0 (Tb1 u1)) $;
+theorem abs_dTrunc (X N Y: class): $ sx_isNat X -> sx_isNat Y -> nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_False ->
+  natv (ab_len (ab_op X (sx_bTrunc N Y))) = pAdd (Tb1 (Tb1 u1)) (Tb1 (Tb1 u1)) $;
+theorem abs_dTruncN (X N Y: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat (ab_mask_m N) -> nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True ->
+  natv (ab_len (ab_op X (sx_bTrunc N Y))) = pAdd (Tb1 (Tb1 u1)) (Tb1 (Tb1 (Tb1 u1))) $;
+theorem abs_dShl (X N K Y: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat K -> nat_lt K (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True ->
+  nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_False ->
+  natv (ab_len (ab_op X (sx_bShl N K Y))) = pAdd (Tb1 (Tb1 u2)) (Tb1 (Tb1 u1)) $;
+theorem abs_dShlN (X N K Y: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat K -> sx_isNat (ab_mask_m N) -> nat_lt K (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True ->
+  nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True ->
+  natv (ab_len (ab_op X (sx_bShl N K Y))) = pAdd (Tb1 (Tb1 u2)) (Tb1 (Tb1 (Tb1 u1))) $;
+theorem abs_dShlZ (X N K Y: class): $ sx_isNat X -> nat_lt K (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_False -> natv (ab_len (ab_op X (sx_bShl N K Y))) = u8 $;
+theorem abs_dLshr (X K Y: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat K -> nat_lt K (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True ->
+  natv (ab_len (ab_op X (sx_bLshr K Y))) = pAdd (Tb1 (Tb1 u2)) (Tb1 (Tb1 u1)) $;
+theorem abs_dLshrZ (X K Y: class): $ sx_isNat X -> nat_lt K (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_False -> natv (ab_len (ab_op X (sx_bLshr K Y))) = u8 $;
