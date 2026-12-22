@@ -4,7 +4,7 @@ import "../export/image.mm0";
 theorem abs_codeLet (A B C L: class): $ sx_isBTerm (sx_bLet A B C) -> sx_isLabels L -> ab_code (sx_bLet A B C) L = ab_puts (ab_op A B) L (ab_code C L) $;
 theorem abs_codeDo (B C L: class): $ sx_isBTerm (sx_bDo B C) -> sx_isLabels L -> ab_code (sx_bDo B C) L = ab_puts (ab_op sx_Z B) L (ab_code C L) $;
 theorem abs_codeBranch (A U V L: class): $ sx_isBTerm (sx_bBranch A U V) -> sx_isLabels L ->
-  ab_code (sx_bBranch A U V) L = ab_puts (ab_branch A (ab_size U)) L (list_append (ab_code U L) (ab_code V L)) $;
+  ab_code (sx_bBranch A U V) L = ab_puts (ab_branch A (list_len (ab_code U L))) L (list_append (ab_code U L) (ab_code V L)) $;
 theorem abs_codeJump (A B L: class): $ sx_isBTerm (sx_bJump A B) -> sx_isLabels L -> ab_code (sx_bJump A B) L = ab_puts (ab_end (sx_bJump A B)) L sx_Nil $;
 theorem abs_codeJumpInd (A B L: class): $ sx_isBTerm (sx_bJumpInd A B) -> sx_isLabels L -> ab_code (sx_bJumpInd A B) L = ab_puts (ab_end (sx_bJumpInd A B)) L sx_Nil $;
 theorem abs_codeExit (A L: class): $ sx_isBTerm (sx_bExit A) -> sx_isLabels L -> ab_code (sx_bExit A) L = ab_puts (ab_end (sx_bExit A)) L sx_Nil $;

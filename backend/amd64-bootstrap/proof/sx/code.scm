@@ -18,13 +18,13 @@
 		(define hd `(Lsyl Teqeq1 (Lsyl sx_headEq ,fx)))
 		(define (arg k) `(Lsyl ws_fstEq ,(snds k fx)))
 		(theorem F local abs_codeStep ((T L class))
-			#"sx_sized T -> ws_isSet T -> ws_isSet L -> ab_code T L = ws_if (sx_head T = sym_bLet) (ab_puts (ab_op (sx_arg1 T) (sx_arg2 T)) L (ab_code (sx_arg3 T) L)) (ws_if (sx_head T = sym_bDo) (ab_puts (ab_op sx_Z (sx_arg1 T)) L (ab_code (sx_arg2 T) L)) (ws_if (sx_head T = sym_bBranch) (ab_puts (ab_branch (sx_arg1 T) (ab_size (sx_arg2 T))) L (list_append (ab_code (sx_arg2 T) L) (ab_code (sx_arg3 T) L))) (ab_puts (ab_end T) L sx_Nil)))"
+			#"sx_sized T -> ws_isSet T -> ws_isSet L -> ab_code T L = ws_if (sx_head T = sym_bLet) (ab_puts (ab_op (sx_arg1 T) (sx_arg2 T)) L (ab_code (sx_arg3 T) L)) (ws_if (sx_head T = sym_bDo) (ab_puts (ab_op sx_Z (sx_arg1 T)) L (ab_code (sx_arg2 T) L)) (ws_if (sx_head T = sym_bBranch) (ab_code__1 T L (ab_code (sx_arg2 T) L) (ab_code (sx_arg3 T) L)) (ab_puts (ab_end T) L sx_Nil)))"
 			(lets ((rc (λ (a) (trl (list '(La1i ab_code__rc_app) `(sylc ab_codeEq ,a ,sn))))))
 				`(exp @ exp ,(trl (list '(sylc ab_code_eq (Lsyl anr anl) anr) `(Lsyl ws_ifT ,sz)
 					`(sxn_syl3 ws_ifEq ,hd (sxn_syl3 ab_putsEq (sylc ab_opEq ,(arg 1) ,(arg 2)) ,sn ,(rc (arg 3)))
 						(sxn_syl3 ws_ifEq ,hd (sxn_syl3 ab_putsEq (sylc ab_opEq ,refl ,(arg 1)) ,sn ,(rc (arg 2)))
 							(sxn_syl3 ws_ifEq ,hd
-								(sxn_syl3 ab_putsEq (sylc ab_branchEq ,(arg 1) (Lsyl ab_sizeEq ,(arg 2))) ,sn (sylc list_appendEq ,(rc (arg 2)) ,(rc (arg 3))))
+								(Lmpd ,(rc (arg 3)) (Lmpd ,(rc (arg 2)) (sylc ab_code__1Eq ,fx ,sn)))
 								(sxn_syl3 ab_putsEq (Lsyl ab_endEq ,fx) ,sn ,refl)))))))))
 		# ab_code at a body of form C, typed in the context's first fact, by the heads it is not; then its arguments by NODE
 		(define (code-at c nes node)
@@ -42,10 +42,10 @@
 			#"sx_isBTerm (sx_bDo B C) -> sx_isLabels L -> ab_code (sx_bDo B C) L = ab_puts (ab_op sx_Z B) L (ab_code C L)"
 			`(exp ,(code-at 'bDo '(bLet) `((sxn_syl3 ab_putsEq (sylc ab_opEq ,refl (La1i sx_arg1Node)) ,refl ,(cg 'sx_arg2Node))))))
 		(theorem F pub abs_codeBranch ((A U V L class))
-			#"sx_isBTerm (sx_bBranch A U V) -> sx_isLabels L -> ab_code (sx_bBranch A U V) L = ab_puts (ab_branch A (ab_size U)) L (list_append (ab_code U L) (ab_code V L))"
+			#"sx_isBTerm (sx_bBranch A U V) -> sx_isLabels L -> ab_code (sx_bBranch A U V) L = ab_puts (ab_branch A (list_len (ab_code U L))) L (list_append (ab_code U L) (ab_code V L))"
 			`(exp ,(code-at 'bBranch '(bLet bDo)
-				`((sxn_syl3 ab_putsEq (sylc ab_branchEq (La1i sx_arg1Node) (Lsyl ab_sizeEq (La1i sx_arg2Node))) ,refl
-					(sylc list_appendEq ,(cg 'sx_arg2Node) ,(cg 'sx_arg3Node)))))))
+				`((Lmpd ,(cg 'sx_arg3Node) (Lmpd ,(cg 'sx_arg2Node) (sylc ab_code__1Eq ,refl ,refl)))
+					(sxn_syl3 ab_putsEq (sylc ab_branchEq (La1i sx_arg1Node) ,refl) ,refl ,refl)))))
 		(theorem F pub abs_codeJump ((A B L class))
 			#"sx_isBTerm (sx_bJump A B) -> sx_isLabels L -> ab_code (sx_bJump A B) L = ab_puts (ab_end (sx_bJump A B)) L sx_Nil"
 			`(exp ,(code-at 'bJump ends '())))
