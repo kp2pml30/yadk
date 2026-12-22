@@ -2,7 +2,7 @@ import "../../../../bootstrap/sx/eval/lemmas.mm0";
 import "../../../../bootstrap/sx-compiler/decode/nat/shift.mm0";
 import "../../../../model/linux/elf.mm0";
 import "oct.mm0";
-
+--| The low 8 bits of a number are an octet, and the 4 octets of `ab_quad S` recombine to S when S is below 2^32
 --| The low 8 bits of a number are an octet, and the 4 octets of `ab_quad` make a number below 2^32
 theorem abs_lowByte (X: class): $ sx_isNat X -> nat_low X (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) e. abs_byte $;
 theorem abs_quadV (S: class): $ sx_isNat S -> paLT (natv S) u100000000 ->
