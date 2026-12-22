@@ -67,8 +67,8 @@ memory. A direction; nothing here is implemented, and items marked as proposed w
 		#item
 			#strong{YR4.3} A jump of many ways is a #code{code} value taken from a slot by its number
 		#item
-			#strong{YR4.4} A set of values handed to a program is 1 object with them in its slots: the outcomes of
-			#code{proc.entrypoint} in #doc-ref("yart/index") are such an object, slot 0 being success
+			#strong{YR4.4} A set of values handed to a program is 1 object with them in its slots: a sink of
+			#doc-ref("yart/index") is such an object, with the #code{code} values of #code{write} and #code{flush}
 		#item
 			#strong{YR4.5} Java: slot 0 is the class object, whose slots hold #code{code} values; a field goes to the
 			slots or to the octets; a pointer into an object is a #code{ref} and an offset

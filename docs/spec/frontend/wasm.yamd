@@ -53,7 +53,7 @@ WASM to #doc-ref("yair/core") (F1, R3.1)
 		#item
 			#strong{WF5.2} #code{block}, #code{loop}, #code{if}: split into YAIR blocks at every join and loop header;
 			#code{br} is #code{jump}
-		#item: #strong{WF5.3} #code{br_table}: nested #code{branch} (Y7.3)
+		#item: #strong{WF5.3} #code{br_table}: nested #code{branch}; a table of #code{code} values (Y7.3) needs #doc-ref("yair/ref")
 		#item: #strong{WF5.4} Operand stack: #code{let} names, and block parameters across a split
 		#item: #strong{WF5.5} Locals: slots of the frame; promoting them to block parameters is an optimization
 		#item
