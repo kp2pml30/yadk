@@ -733,4 +733,27 @@
 						`(mpbird (Lsyl abp_mvKRetC ,eP3) ,(g 'kret 1)))))
 				(exps 1 `(Lmpd ,(hyp 2 1) (eord (exp (Lmpd anr (eord (exp ,(app '(!! abp_mvArNe j u i c e1 e2 y0) (g 'c 2) 'anr)) (exp ,cb))))
 					(exp ,cc))))))
+		(theorem F abp_mvStateC ((P P2 S S2 M M2 class)) #"P = P2 /\ (S = S2 /\ M = M2) -> pr (elf_state P S M) mz = pr (elf_state P2 S2 M2) mz" (proof (by congr)))
+		(theorem F abp_mvIJC ((E W K R A N Q L Z H w P P2 S S2 M M2 class))
+			#"P = P2 /\ (S = S2 /\ M = M2) -> (abp_mvIJ E W K R A N Q L Z H w P S M <-> abp_mvIJ E W K R A N Q L Z H w P2 S2 M2)" (proof (by congr)))
+		(theorem F abp_mvByteC ((V V2 P class)) #"V = V2 -> x_byte V P = x_byte V2 P" (proof (by congr)))
+		(theorem F abp_mvAtC ((V V2 P I X class)) #"V = V2 -> (a64_at V P I X <-> a64_at V2 P I X)" (proof (by congr)))
+		(theorem F abp_mvInsC ((V V2 P R K N S K2 class)) #"V = V2 -> (cpu_ins V P R K N S K2 <-> cpu_ins V2 P R K N S K2)" (proof (by congr)))
+		# The state of a run, as one of the class of the run's states
+		(theorem F abp_mvIJRen ((E W K R A N Q L Z H w class) (q s2 m2 x set) (bound p s m set))
+			#"x = pr (elf_state q s2 m2) mz /\ abp_mvIJ E W K R A N Q L Z H w q s2 m2 -> E. p E. s E. m (x = pr (elf_state p s m) mz /\ abp_mvIJ E W K R A N Q L Z H w p s m)"
+			(let* ((g (sh 3 'Lid)) (eq (λ (d) `(opsSym (Lsyl (bi2i mSetEq) ,(sh d 'anr)))))
+					(c3 `(iand ,(eq 2) (iand ,(eq 1) ,(eq 0)))))
+				`(Lmpd (La1i (!! ax_6 p)) (!! eximd p (exp (Lmpd (La1i (!! ax_6 s)) (!! eximd s (exp (Lmpd (La1i (!! ax_6 m)) (!! eximd m (exp
+					(iand (mEqTrd ,(pth g 'anl) (Lsyl abp_mvStateC ,c3)) (mpbid (Lsyl abp_mvIJC ,c3) ,(pth g 'anr))))))))))))))
+		# An ELF step from an instruction other than syscall
+		(theorem F abp_mvElf ((E W class) (p s m u set) (bound q r2 k2 set))
+			#"elf_image m E = W -> (~ x_byte W p = x_escape \/ ~ a64_at W p u1 x_syscall) -> pr (elf_state p s m) u e. elf_step E -> E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (cpu_ins W p s m q r2 k2 /\ elf_image k2 E = W))"
+			(let* ((img (sh 1 (hyp 3 0))) (st (sh 1 (hyp 3 2)))
+					(ne1 `(mpbird (noteqd (Lsyl Teqeq1 (Lsyl abp_mvByteC ,img))) anr))
+					(ne2 `(mpbird (noteqd (Lsyl abp_mvAtC ,img)) anr))
+					(elf `(Lmpd ,(hyp 3 1) (eord (exp (sylc (!! abp_elfOne q r2 k2) ,ne1 ,st)) (exp (sylc (!! abp_elfIns q r2 k2) ,ne2 ,st)))))
+					(img1 (sh 1 (hyp 3 0))))
+				(exps 2 `(Lmpd ,elf (!! eximd q (!! eximd r2 (!! eximd k2 (exp (iand anrl
+					(iand (mpbid (Lsyl abp_mvInsC ,img1) ,(pth 'anr 'anr 'anl)) (mEqTrd ,(pth 'anr 'anr 'anr) ,img1)))))))))))
 	))
