@@ -1,0 +1,12 @@
+import "eff.mm0";
+--| MOV rax, [cell Y]; ADD rax, [cell Z]; MOV [cell X], rax: the ELF stays in the code, then has cell X the sum, the rest kept
+theorem abp_elfAdd64 (N W Y Z X M: class) (q r k z n w a h: set) {e c r2 k2 x y: set}:
+  $ pNat q /\ (((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ (abp_cAdd W (pAdd q (Tb1 (Tb1 u1))) /\
+      abp_disp W (pAdd q (Tb1 (Tb1 u1))) (Tb1 u1) Z)) /\
+      (abp_cPut W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) /\ abp_disp W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) (Tb1 u1) X)) ->
+    abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
+    foldVal z (abp_go N q (Tb1 (Tb0 (Tb1 u2)))) n w -> w = pr a h ->
+    abp_opElf N q (Tb1 (Tb0 (Tb1 u2))) M a h e c (E. r2 E. k2 (c = elf_state (pAdd q (Tb1 (Tb0 (Tb1 u2)))) r2 k2 /\
+      ((abp_regs r2 /\ elf_image k2 N = W) /\ (abp_mem N k2 M /\ (abp_cellsBut k k2 X /\
+        E. x E. y ((mem_raw_loadRel k (abp_cell Y) u8 x /\ mem_raw_loadRel k (abp_cell Z) u8 y) /\
+          mem_raw_loadRel k2 (abp_cell X) u8 (a64_wrap (pAdd x y)))))))) $;
