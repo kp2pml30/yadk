@@ -1,0 +1,4 @@
+import "oexit.mm0";
+
+--| A window at `J` after `K` octets is one at `J + K` from the start
+theorem abs_winRe (W J K V: class): $ pNat J -> pNat K -> abs_win W J K V -> abs_win W (pAdd J K) mz V $;
