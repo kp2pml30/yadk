@@ -2,24 +2,28 @@ import "hgeo.mm0";
 import "omove.mm0";
 
 --| The tail of a list of octets after a list of numbers is a list of octets, as the list of numbers
-theorem abs_hsTl (A R: class): $ sx_isList sxt_Nat A -> ws_isSet R -> sx_isList abs_byte (list_append A R) -> sx_isList abs_byte A /\ sx_isList abs_byte R $;
+theorem abs_hzTl (A R: class): $ sx_isList sxt_Nat A -> ws_isSet R -> sx_isList abs_byte (list_append A R) -> sx_isList abs_byte A /\ sx_isList abs_byte R $;
 
 --| The octet at an index below the length of an octet sequence is one
-theorem abs_hsOb (M N I: class): $ bytes_seq M N -> pNat I -> paLT I N -> abs_ob M I (x_at M I) $;
+theorem abs_hzOb (M N I: class): $ bytes_seq M N -> pNat I -> paLT I N -> abs_ob M I (x_at M I) $;
 
 --| The octets of 2 lists appended, from the 2nd on: a window at the length of the 1st
-theorem abs_hsWin (U Y: class): $ sx_isList abs_byte U -> sx_isList abs_byte Y -> abs_win (sxd_bytes (list_append U Y)) (natv (list_len U)) mz Y $;
+theorem abs_hzWin (U Y: class): $ sx_isList abs_byte U -> sx_isList abs_byte Y -> abs_win (sxd_bytes (list_append U Y)) (natv (list_len U)) mz Y $;
 
 --| The labels of an image are labels of octets, and its octets are the header of the code size, before the blocks at them
-theorem abs_hsImg (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> (sx_isLabels (sx_arg2 (ab_image__2 B)) /\ abs_lb (sx_arg2 (ab_image__2 B))) /\
+theorem abs_hzImg (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> (sx_isLabels (sx_arg2 (ab_image__2 B)) /\ abs_lb (sx_arg2 (ab_image__2 B))) /\
   (sx_isNat (nat_subb (sx_arg1 (ab_image__2 B)) (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) sx_False) /\ O = ab_head (ab_quad (nat_subb (sx_arg1 (ab_image__2 B)) (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) sx_False)) (ab_blocks B (sx_arg2 (ab_image__2 B)))) $;
 
 --| A place in the blocks around a body: the octets after the place are a list of octets, and the window of the body's code and of them
-theorem abs_hsPl (B O T A R: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> sx_isBTerm T -> sx_isList sxt_Nat A -> sx_isList sxt_Nat R ->
+theorem abs_hzPl (B O T A R: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> sx_isBTerm T -> sx_isList sxt_Nat A -> sx_isList sxt_Nat R ->
   ab_blocks B (sx_arg2 (ab_image__2 B)) = list_append A (list_append (ab_code T (sx_arg2 (ab_image__2 B))) R) ->
   sx_isList abs_byte R /\ abs_win (sxd_bytes O) (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len A))) mz (list_append (ab_code T (sx_arg2 (ab_image__2 B))) R) $;
 
+--| The labels of an image are labels of octets, and the label of each block is the quad of its word, below 2^32
+theorem abs_labOk (B O: class) {n w s i kk hh bb cc: set}: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> (sx_isLabels (sx_arg2 (ab_image__2 B)) /\ abs_lb (sx_arg2 (ab_image__2 B))) /\
+  A. n A. w ((sx_isNat n /\ pr (natv n) w e. abs_Lof B) -> E. s ((sx_isNat s /\ paLT (natv s) u100000000) /\ (ab_quad_at (sx_arg2 (ab_image__2 B)) n = ab_quad s /\ natv s = w))) $;
 --| The code of the body of a site is in the octets of the image at the place of the site, with octets after it
 theorem abs_siteWin (B O: class) (e a z: set) {j r ww x1 x2 aa rr: set}: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O ->
   ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) ->
   E. j E. r ((pNat j /\ x_addr j = natv (sx_arg2 e)) /\ (sx_isList abs_byte r /\ abs_win (sxd_bytes O) j mz (list_append (ab_code (sx_arg1 e) (sx_arg2 (ab_image__2 B))) r))) $;
+
