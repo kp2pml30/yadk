@@ -38,6 +38,10 @@
 		(theorem F pub abp_cellVal ((K G T Y U V X class) (hy #"xSet Y") (hu #"xSet U") (hv #"xSet V"))
 			#"abp_cells K G T -> yb_at G Y U V -> mem_raw_loadRel K (abp_cell Y) u8 X -> X = V"
 			(with-dummies (y t v) (inst 'hy (inst 'hu (inst 'hv 'abp_cellValJ)))))
+		(def F abp_inWin ((N Q D M C class) (dummy p r k set)) wff
+			#"E. p E. r E. k (C = elf_state p r k /\ ((paLT Q p /\ paLT p (pAdd Q D)) /\ abp_mem N k M))")
+		(def F abp_opElf ((N Q D M A H class) (bound e c set) (F (wff c)) (dummy p r k set)) wff
+			#"(H = mz /\ E. p E. r E. k (A = elf_state p r k /\ abp_mem N k M)) /\ A. e A. c (pr A (pr e c) e. elf_step N -> e = mz /\ (abp_inWin N Q D M c \/ F))")
 		(theorem F pub abp_runCopyI ((W N Y class) (q r k z n w set) (bound p1 s1 m1 set))
 			#"pNat q /\ ((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ abp_cPut W (pAdd q (Tb1 (Tb1 u1)))) -> abp_regs r -> elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u1)))) n w -> w = pr (elf_state q r k) mz \/ E. p1 E. s1 E. m1 ((w = pr (elf_state p1 s1 m1) mz /\ elf_image m1 N = W) /\ ((p1 = pAdd q (Tb1 (Tb1 u1)) /\ m1 = k) /\ (abp_regs s1 /\ mem_raw_loadRel k (abp_cell Y) u8 (x_reg s1 x_rax))))"
 			(let* ((h (up 4)) (octs `(iand ,(fst h) (iand ,(fst (fst (snd h))) ,(snd (snd h)))))
