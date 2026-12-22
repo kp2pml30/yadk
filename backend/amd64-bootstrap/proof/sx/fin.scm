@@ -1,4 +1,4 @@
-# The layout and the code map of each program of the backend, from the code of each form of body at its site
+# The layout and the code map of each program of the backend, from the code of each op at its site
 (define-library (backend amd64-bootstrap proof sx fin)
 	(import (owl toplevel)
 		(core file)
@@ -9,6 +9,7 @@
 		(prefix (only (backend amd64-bootstrap proof sx hgeo2) F) backend/amd64-bootstrap/proof/sx/hgeo2:)
 		(prefix (only (backend amd64-bootstrap proof sx hend) F) backend/amd64-bootstrap/proof/sx/hend:)
 		(prefix (only (backend amd64-bootstrap proof sx hbr) F) backend/amd64-bootstrap/proof/sx/hbr:)
+		(prefix (only (backend amd64-bootstrap proof sx hlet) F) backend/amd64-bootstrap/proof/sx/hlet:)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:))
 	(export F)
 	(begin
@@ -21,16 +22,15 @@
 		(import-unit F backend/amd64-bootstrap/proof/sx/hgeo2:F)
 		(import-unit F backend/amd64-bootstrap/proof/sx/hend:F)
 		(import-unit F backend/amd64-bootstrap/proof/sx/hbr:F)
-		(define (inst h) `(ax_mp (ax_mp ,h (!! eal b0)) (!! eal o0)))
+		(import-unit F backend/amd64-bootstrap/proof/sx/hlet:F)
 		(define site-p
 			`(!! abs_siteOk e a z b w (!! abs_hGeo e a z b w j r1 j1 k h1 x1 y1 k9 h9 i1 i2 c i3) (!! abs_hTy e a z r1)
-				,(inst 'hLet) ,(inst 'hDo) (!! abs_hbBranch e a z) (!! abs_hbJump e a z) (!! abs_hbJumpInd e a z) (!! abs_hbExit e a z)))
+				(!! abs_hbLet e a z b w j x f g t l r n v s hop) (!! abs_hbDo e a z b w j x f g t l r n v s hop) (!! abs_hbBranch e a z) (!! abs_hbJump e a z) (!! abs_hbJumpInd e a z) (!! abs_hbExit e a z)))
 		(define ok-p
 			`(!! abs_codeOkOf b s k w d j t q y u v e a z j1 r1 c h1 h2 x1 y1 x2 y2 k9 h9 c3 y3 i1 i2 i3 i4
 				abs_hLen (!! abs_hNe t) abs_hPro (!! abs_hEnt k d i1 w j h1 b c j1 t q y u v e a z)
 				(!! abs_hBlk b s k w d k9 h9 u v e a z j h1 x1 y1) ,site-p (exp (iand (Lsyl abs_lofSet anl) (Lsyl abs_cofSet anl)))))
-		(theorem F pub abs_sxCode ((bound p x l c b0 o0 p1 x1 b s k w d j t q y u v e a z j1 r1 h1 h2 y1 x2 y2 k9 h9 c3 y3 i1 i2 i3 i4 set)
-				(hLet #"A. b0 A. o0 (sx_isList sxt_BBlock b0 -> ab_image b0 = sx_Some o0 -> A. e A. a A. z (ab_all_sites b0 b0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) -> sx_head (sx_arg1 e) = sym_bLet -> abp_kBody (sxd_prog b0) (abs_Lof b0) (sxd_bytes o0) (abs_Cof b0) (sxd_term (sx_arg1 e)) (abs_tyOf (sx_arg3 e)) (natv (sx_arg2 e)) (natv (ab_first_len (sx_arg1 e)))))")
-				(hDo #"A. b0 A. o0 (sx_isList sxt_BBlock b0 -> ab_image b0 = sx_Some o0 -> A. e A. a A. z (ab_all_sites b0 b0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) -> sx_head (sx_arg1 e) = sym_bDo -> abp_kBody (sxd_prog b0) (abs_Lof b0) (sxd_bytes o0) (abs_Cof b0) (sxd_term (sx_arg1 e)) (abs_tyOf (sx_arg3 e)) (natv (sx_arg2 e)) (natv (ab_first_len (sx_arg1 e)))))"))
+		(theorem F pub abs_sxCode ((bound p x l c b0 o0 p1 x1 b s k w d j t q y u v e a z j1 r1 h1 h2 y1 x2 y2 k9 h9 c3 y3 i1 i2 i3 i4 f g r n set)
+				(hop #"A. b A. w A. j A. x A. f A. g A. t A. l A. r (sx_isList sxt_BBlock b -> sx_isNat x -> paLT (natv x) u1000 -> sx_isBOp f -> sx_isList sxt_Bind g -> ab_fits_op f (list_len b) g = sx_True -> sx_isList sxt_TBind t -> abs_wt g t -> sx_isLabels l -> abs_lb l -> sx_isList abs_byte r -> pNat j -> abs_win w j mz (ab_puts (ab_op x f) l r) -> (A. n A. v ((sx_isNat n /\ pr (natv n) v e. abs_Lof b) -> E. s ((sx_isNat s /\ paLT (natv s) u100000000) /\ (ab_quad_at l n = ab_quad s /\ natv s = v)))) -> abp_kOp (sxd_prog b) (abs_Lof b) w (x_addr j) (natv x) (sxd_op f) (abs_tyOf t) (natv (ab_len (ab_op x f))) (sxd_ty (ab_lty b f t)))"))
 			#"A. p A. x (pr p x e. abs_B -> E. l E. c (yb_layout p l /\ abp_codeOk p l x c))"
 			`(!! abs_hcode p x b0 o0 p1 x1 l c (!! ax_gen b0 (!! ax_gen o0 ,ok-p))))))
