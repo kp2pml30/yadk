@@ -3,6 +3,9 @@ import "sym.mm0";
 theorem abp_elfStep (N V: class) (p r k u: set) {q r2 k2: set}: $ elf_image k N = V ->
   (~ x_byte V p = x_escape \/ ~ a64_at V p u1 x_syscall) -> pr (elf_state p r k) u e. elf_step N ->
   E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (cpu_ins V p r k q r2 k2 /\ elf_image k2 N = V)) $;
+--| A name in the environment has its type in `T`, is a number below 4096 and has its value in its cell
+theorem abp_cellOf (K G T Y U V: class) (hy: $ xSet Y $) (hu: $ xSet U $) (hv: $ xSet V $):
+  $ abp_cells K G T -> yb_at G Y U V -> (pr Y U e. T /\ (pNat Y /\ paLT Y u1000)) /\ mem_raw_loadRel K (abp_cell Y) u8 V $;
 --| A value of a name in the environment is the value in its cell
 theorem abp_cellVal (K G T Y U V X: class) (hy: $ xSet Y $) (hu: $ xSet U $) (hv: $ xSet V $):
   $ abp_cells K G T -> yb_at G Y U V -> mem_raw_loadRel K (abp_cell Y) u8 X -> X = V $;

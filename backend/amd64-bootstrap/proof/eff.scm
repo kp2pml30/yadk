@@ -29,16 +29,18 @@
 				`(exp @ exp @ Lmpd ,(at 2 1) @ eord ,(case 'abp_elfOne ne1) ,(case 'abp_elfIns ne2))))
 		# instantiate `A. v` at `V`, a set by HV, by P of `phi -> v = V -> D`
 		(define (inst hv p) `(Lsyl (eex Lid) (Lmpd (La1i ,hv) (Lsyl exim (alimi ,p)))))
-		(theorem F abp_cellValJ ((K G T Y U V X class) (y t v set))
-			#"(yb_at G y t v -> (pr y t e. T /\ (pNat y /\ paLT y u1000)) /\ mem_raw_loadRel K (abp_cell y) u8 v) -> v = V -> t = U -> y = Y -> yb_at G Y U V -> mem_raw_loadRel K (abp_cell Y) u8 X -> X = V"
-			(let* ((ey (at 5 3)) (ev (at 5 1))
-					(at-y `(mpbird (Lsyl congr_yb_at (iand ,same (iand ,ey (iand ,(at 5 2) ,ev)))) ,(at 5 4)))
-					(lv (snd `(Lmpd ,at-y ,(up 5))))
-					(lv2 `(mpbid (Lsyl congr_mem_raw_loadRel (iand ,same (iand (Lsyl Taddeq2 (Lsyl Tmuleq2 ,ey)) (iand ,same ,ev)))) ,lv)))
-				`(exp @ exp @ exp @ exp @ exp @ sylc abp_loadUniq ,(at 5 5) ,lv2)))
+		(theorem F abp_cellC ((K G T y t v Y U V class))
+			#"(y = Y /\ t = U) /\ v = V -> ((yb_at G y t v -> (pr y t e. T /\ (pNat y /\ paLT y u1000)) /\ mem_raw_loadRel K (abp_cell y) u8 v) <-> (yb_at G Y U V -> (pr Y U e. T /\ (pNat Y /\ paLT Y u1000)) /\ mem_raw_loadRel K (abp_cell Y) u8 V))"
+			(proof (by congr)))
+		(theorem F abp_cellOfJ ((K G T Y U V class) (y t v set))
+			#"(yb_at G y t v -> (pr y t e. T /\ (pNat y /\ paLT y u1000)) /\ mem_raw_loadRel K (abp_cell y) u8 v) -> v = V -> t = U -> y = Y -> (yb_at G Y U V -> (pr Y U e. T /\ (pNat Y /\ paLT Y u1000)) /\ mem_raw_loadRel K (abp_cell Y) u8 V)"
+			`(exp @ exp @ exp @ mpbid (Lsyl abp_cellC (iand (iand ,(at 3 3) ,(at 3 2)) ,(at 3 1))) ,(up 3)))
+		(theorem F pub abp_cellOf ((K G T Y U V class) (hy #"xSet Y") (hu #"xSet U") (hv #"xSet V"))
+			#"abp_cells K G T -> yb_at G Y U V -> (pr Y U e. T /\ (pNat Y /\ paLT Y u1000)) /\ mem_raw_loadRel K (abp_cell Y) u8 V"
+			(with-dummies (y t v) (inst 'hy (inst 'hu (inst 'hv 'abp_cellOfJ)))))
 		(theorem F pub abp_cellVal ((K G T Y U V X class) (hy #"xSet Y") (hu #"xSet U") (hv #"xSet V"))
 			#"abp_cells K G T -> yb_at G Y U V -> mem_raw_loadRel K (abp_cell Y) u8 X -> X = V"
-			(with-dummies (y t v) (inst 'hy (inst 'hu (inst 'hv 'abp_cellValJ)))))
+			'(exp @ exp @ sylc abp_loadUniq anr (Lsyl anr (sylc (abp_cellOf hy hu hv) (Lsyl anl anl) (Lsyl anr anl)))))
 		(def F abp_inWin ((N Q D M C class) (dummy p r k set)) wff
 			#"E. p E. r E. k (C = elf_state p r k /\ ((paLT Q p /\ paLT p (pAdd Q D)) /\ abp_mem N k M))")
 		(def F abp_opElf ((N Q D M A H class) (bound e c set) (F (wff c)) (dummy p r k set)) wff
