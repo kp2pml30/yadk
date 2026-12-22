@@ -59,7 +59,7 @@
 		(theorem F local abs_etaCg ((X Y class))
 			#"X = Y -> (X = sx_bBlock (sx_arg1 X) (sx_arg2 X) <-> Y = sx_bBlock (sx_arg1 Y) (sx_arg2 Y))"
 			'(Teqeqd Lid (sylc sx_bBlock_eq (Lsyl sxx_arg1Eq Lid) (Lsyl sxx_arg2Eq Lid))))
-		(theorem F local abs_bbEta ((I class)) #"I e. sxt_BBlock -> I = sx_bBlock (sx_arg1 I) (sx_arg2 I)"
+		(theorem F pub abs_bbEta ((I class)) #"I e. sxt_BBlock -> I = sx_bBlock (sx_arg1 I) (sx_arg2 I)"
 			(lets ((abI '(!! sx_abI w u abs_etaCg)) (abE '(!! sx_abE w u abs_etaCg))
 					(hb `(exp (sylc ,abI (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_bBlock_set))) ,(sym '(sylc sx_bBlock_eq (La1i sx_arg1Node) (La1i sx_arg2Node)))))))
 				`(Lsyl ,abE (Lsyl (!! sx_isBBlockInd a b ,hb) sx_isBBlock_elE))))
