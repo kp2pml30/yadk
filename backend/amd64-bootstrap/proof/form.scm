@@ -75,7 +75,7 @@
 		(theorem F pub abp_movzxAl ((V P R K N S K2 class) (bound x set))
 			#"(a64_at V P mz x_escape /\ a64_at V P u1 cpu_xB6) /\ a64_at V P u2 cpu_xC0 -> cpu_ins V P R K N S K2 -> E. x ((N = pAdd P (Tb1 u1) /\ K2 = K) /\ (x_movEffect R S x_rax x /\ paRem (x_reg R x_rax) word_mod8 x))"
 			(movzx 192 0 #t))
-		(theorem F pub abp_movzxAt ((V P R K N S K2 class) (bound x set))
+		(theorem F pub abp_movzxInd ((V P R K N S K2 class) (bound x set))
 			#"(a64_at V P mz x_escape /\ a64_at V P u1 cpu_xB6) /\ a64_at V P u2 mz -> cpu_ins V P R K N S K2 -> E. x ((N = pAdd P (Tb1 u1) /\ K2 = K) /\ (x_movEffect R S x_rax x /\ mem_raw_loadRel K (x_reg R x_rax) u1 x))"
 			(movzx 0 192 #f))
 
@@ -124,7 +124,7 @@
 				(of-form (if r9 'abp_xorR9Of 'abp_xorOf) 'anl '((je . #f)) `(Lmpd ,(p '(anr anl)) (eord (exp ,(car arms)) (exp ,(cadr arms)))))))
 		(theorem F pub abp_xorEdi ((V P R K N S K2 class))
 			#"a64_at V P mz cpu_x31 -> cpu_ins V P R K N S K2 -> N = pAdd P u2 /\ (a64_arith R S x_rdi mz /\ K2 = K)" (xor #f))
-		(theorem F pub abp_xorR9 ((V P R K N S K2 class))
+		(theorem F pub abp_xorR9d ((V P R K N S K2 class))
 			#"a64_at V P mz cpu_x45 -> cpu_ins V P R K N S K2 -> N = pAdd P (Tb1 u1) /\ (a64_arith R S cpu_r9 mz /\ K2 = K)" (xor #t))
 
 		# MOV of ebx, esp or r10d, 0, 1 or 2

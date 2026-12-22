@@ -24,7 +24,7 @@ theorem abp_setb (V P R K N S K2: class) {b: set}: $ a64_at V P mz x_escape /\ a
 theorem abp_movzxAl (V P R K N S K2: class) {x: set}:
   $ (a64_at V P mz x_escape /\ a64_at V P u1 cpu_xB6) /\ a64_at V P u2 cpu_xC0 -> cpu_ins V P R K N S K2 ->
     E. x ((N = pAdd P (Tb1 u1) /\ K2 = K) /\ (x_movEffect R S x_rax x /\ paRem (x_reg R x_rax) word_mod8 x)) $;
-theorem abp_movzxAt (V P R K N S K2: class) {x: set}:
+theorem abp_movzxInd (V P R K N S K2: class) {x: set}:
   $ (a64_at V P mz x_escape /\ a64_at V P u1 cpu_xB6) /\ a64_at V P u2 mz -> cpu_ins V P R K N S K2 ->
     E. x ((N = pAdd P (Tb1 u1) /\ K2 = K) /\ (x_movEffect R S x_rax x /\ mem_raw_loadRel K (x_reg R x_rax) u1 x)) $;
 --| POP of rax, rdx, rsi, rdi and r8
@@ -41,7 +41,7 @@ theorem abp_popR8 (V P R K N S K2: class) {x t: set}: $ a64_at V P mz cpu_x41 /\
 --| XOR edi, edi and XOR r9d, r9d
 theorem abp_xorEdi (V P R K N S K2: class): $ a64_at V P mz cpu_x31 -> cpu_ins V P R K N S K2 ->
   N = pAdd P u2 /\ (a64_arith R S x_rdi mz /\ K2 = K) $;
-theorem abp_xorR9 (V P R K N S K2: class): $ a64_at V P mz cpu_x45 -> cpu_ins V P R K N S K2 ->
+theorem abp_xorR9d (V P R K N S K2: class): $ a64_at V P mz cpu_x45 -> cpu_ins V P R K N S K2 ->
   N = pAdd P (Tb1 u1) /\ (a64_arith R S cpu_r9 mz /\ K2 = K) $;
 --| MOV ebx, imm32; MOV esp, imm32; MOV r10d, imm32
 theorem abp_movEbx (V P R K N S K2: class): $ a64_at V P mz cpu_xBB -> cpu_ins V P R K N S K2 ->
