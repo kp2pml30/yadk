@@ -1,0 +1,5 @@
+import "opcmp.mm0";
+import "progadd.mm0";
+--| Of CMP of rax and the cell of `Y`, which holds `X`
+theorem abp_pCmp (V Y X: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cCmp V p -> abp_disp V p (Tb1 u1) Y ->
+  x_reg r cpu_rbx = u10000000 -> mem_raw_loadRel k (abp_cell Y) u8 X -> E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
