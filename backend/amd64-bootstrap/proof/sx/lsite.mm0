@@ -9,3 +9,6 @@ theorem abs_progEl (B: class) (i w: set) {h: set}: $ sx_isList sxt_BBlock B -> p
 theorem abs_appSpl (K U V A S Z: class) {c: set}: $ sxx_allSized K -> sx_isList K U -> sx_isList K V -> sx_isList K A -> S e. K -> sx_isList K Z ->
   list_append U V = list_append A (sx_Cons S Z) ->
   E. c ((U = list_append A (sx_Cons S c) /\ Z = list_append c V) /\ sx_isList K c) \/ E. c ((V = list_append c (sx_Cons S Z) /\ A = list_append U c) /\ sx_isList K c) $;
+
+--| The octets of a branch are 14
+theorem abs_brLen (C N L: class): $ sx_isNat C -> sx_isNat N -> sx_isLabels L -> list_len (ab_puts (ab_branch C N) L sx_Nil) = sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))) $;
