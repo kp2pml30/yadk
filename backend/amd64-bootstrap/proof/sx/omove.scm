@@ -66,29 +66,6 @@
 		(define (s . l) (string-concatenate l))
 		(define n12 "(Tb0 (Tb0 (Tb1 u1)))")
 		(define (len x) (s "(natv (list_len " x "))"))
-		(define (psi x i e j)
-			(s "sx_isNat " i " -> A. m (paLT m " (len x) " -> paLT (pAdd (natv " i ") m) u1000) -> A. k A. y (pr k y e. sxd_nats " x " -> paLT y u1000) -> "
-				"sx_isList abs_ins " e " -> pNat " j " -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> abs_win W " j " mz (ab_puts (ab_moves " x " " i " " e ") L R) -> "
-				"(A. k A. y (pr k y e. sxd_nats " x " -> paLT k " (len x) ") /\\ "
-				"(A. k (paLT k " (len x) " -> E. y (pr k y e. sxd_nats " x " /\\ abp_kPush W (pAdd (x_addr " j ") (pMul " n6 " k)) y)) /\\ "
-				"(A. k A. m (paLT k " (len x) " -> pAdd (ms m) k = " (len x) " -> abp_kPop W (pAdd (x_addr " j ") (pMul " n6 " (pAdd " (len x) " k))) (pAdd (natv " i ") m)) /\\ "
-				"abs_win W (pAdd " j " (pMul " n12 " " (len x) ")) mz (ab_puts " e " L R))))"))
-		(define qi "(ws_fst q)") (define qe "(ws_fst (ws_snd q))") (define qj "(ws_snd (ws_snd q))")
-		(define (qpsi x) (s "A. q (" (psi x qi qe qj) ")"))
-		(theorem F local abs_omCgA ((W L R X Y class) (bound q k m y set)) (s "X = Y -> (" (qpsi "X") " <-> " (qpsi "Y") ")") '(:steps (by congr)))
-		(define (pi-of x) (s "(ws_fst " x ")")) (define (pe-of x) (s "(ws_fst (ws_snd " x "))")) (define (pj-of x) (s "(ws_snd (ws_snd " x "))"))
-		(define (psiq x q) (s "(" (psi x (pi-of q) (pe-of q) (pj-of q)) ")"))
-		(theorem F local abs_omCgP ((W L R T X Y class) (bound k m y set)) (s "X = Y -> (" (psiq "T" "X") " <-> " (psiq "T" "Y") ")") '(:steps (by congr)))
-		(theorem F local abs_omCg ((W L R T X A B C class) (bound k m y set))
-			(s (pi-of "X") " = A /\\ " (pe-of "X") " = B /\\ " (pj-of "X") " = C -> (" (psiq "T" "X") " <-> (" (psi "T" "A" "B" "C") "))") '(:steps (by congr)))
-		(theorem F local abs_omInst ((W L R T I E J class) (bound q k m y set))
-			(s (qpsi "T") " -> ws_isSet I -> ws_isSet E -> ws_isSet J -> (" (psi "T" "I" "E" "J") ")")
-			(lets ((fI (tr '(Lsyl ws_fstEq anr) '(La1i ws_fstPr)))
-					(fE (tr '(Lsyl ws_fstEq (Lsyl ws_sndEq anr)) '(Lsyl ws_fstEq (La1i ws_sndPr)) '(La1i ws_fstPr)))
-					(fJ (tr '(Lsyl ws_sndEq (Lsyl ws_sndEq anr)) '(Lsyl ws_sndEq (La1i ws_sndPr)) '(La1i ws_sndPr))))
-				`(exp (exp (exp (!! opsUse a (sylc ws_prSet ,(h 2 4) (sylc ws_prSet ,(h 3 4) ,(h 4 4)))
-					(mpbid (Lsyl abs_omCg (iand (iand ,fI ,fE) ,fJ))
-						(Lsyl (!! get q (exp (mpbid (Lsyl abs_omCgP (Lsyl (bi2i mSetEq) anl)) anr))) ,(h 1 5)))))))))
 		# --The arguments as maps: the bound of the cells, the names below 1000, the pushes at R + 6 k, and the pops of the cells I + m
 		(def F local abs_omBd ((I N class) (dummy d set)) wff #"E. d (pNat d /\ pAdd (pAdd I N) d = u1000)")
 		(def F local abs_omNm ((M class) (dummy k y set)) wff #"A. k A. y (pr k y e. M -> paLT y u1000)")
@@ -100,6 +77,29 @@
 		(theorem F local abs_omNmCg ((A B class)) #"A = B -> (abs_omNm A <-> abs_omNm B)" '(:steps (by congr)))
 		(theorem F local abs_omPuCg ((W R S M N P Q class)) #"R = S /\ M = P /\ N = Q -> (abs_omPu W R M N <-> abs_omPu W S P Q)" '(:steps (by congr)))
 		(theorem F local abs_omPoCg ((W R S N M I J class)) #"R = S /\ N = M /\ I = J -> (abs_omPo W R N I <-> abs_omPo W S M J)" '(:steps (by congr)))
+		# --The statement for the names X, as a def of the map, the length and the moves; a quantified one over the pair of I, E, J
+		(def F local abs_omCo ((W L R M N V I E J class)) wff
+			(s "sx_isNat I -> abs_omBd (natv I) N -> abs_omNm M -> sx_isList abs_ins E -> pNat J -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> "
+				"abs_win W J mz (ab_puts V L R) -> abs_omPu W (x_addr J) M N /\\ (abs_omPo W (x_addr J) N (natv I) /\\ abs_win W (pAdd J (pMul " n12 " N)) mz (ab_puts E L R))"))
+		(theorem F local abs_omCoCg ((W L R M P N Q V S I E J class)) #"M = P /\ N = Q /\ V = S -> (abs_omCo W L R M N V I E J <-> abs_omCo W L R P Q S I E J)" '(:steps (by congr)))
+		(define (psi x i e j) (s "abs_omCo W L R (sxd_nats " x ") " (len x) " (ab_moves " x " " i " " e ") " i " " e " " j))
+		(define (pi-of x) (s "(ws_fst " x ")")) (define (pe-of x) (s "(ws_fst (ws_snd " x "))")) (define (pj-of x) (s "(ws_snd (ws_snd " x "))"))
+		(define (psiq x q) (psi x (pi-of q) (pe-of q) (pj-of q)))
+		(define (qpsi x q) (s "A. " q " (" (psiq x (s "" q)) ")"))
+		(theorem F local abs_omCgA ((W L R X Y class) (bound q set)) (s "X = Y -> (" (qpsi "X" "q") " <-> " (qpsi "Y" "q") ")") '(:steps (by congr)))
+		(theorem F local abs_omCgP ((W L R T X Y class)) (s "X = Y -> (" (psiq "T" "X") " <-> " (psiq "T" "Y") ")") '(:steps (by congr)))
+		(theorem F local abs_omCg ((W L R T X A B C class))
+			(s (pi-of "X") " = A /\\ " (pe-of "X") " = B /\\ " (pj-of "X") " = C -> (" (psiq "T" "X") " <-> " (psi "T" "A" "B" "C") ")") '(:steps (by congr)))
+		(theorem F local abs_omInst ((W L R T I E J class) (bound q set))
+			(s (qpsi "T" "q") " -> ws_isSet I -> ws_isSet E -> ws_isSet J -> " (psi "T" "I" "E" "J"))
+			(lets ((fI (tr '(Lsyl ws_fstEq anr) '(La1i ws_fstPr)))
+					(fE (tr '(Lsyl ws_fstEq (Lsyl ws_sndEq anr)) '(Lsyl ws_fstEq (La1i ws_sndPr)) '(La1i ws_fstPr)))
+					(fJ (tr '(Lsyl ws_sndEq (Lsyl ws_sndEq anr)) '(Lsyl ws_sndEq (La1i ws_sndPr)) '(La1i ws_sndPr))))
+				`(exp (exp (exp (!! opsUse a (sylc ws_prSet ,(h 2 4) (sylc ws_prSet ,(h 3 4) ,(h 4 4)))
+					(mpbid (Lsyl abs_omCg (iand (iand ,fI ,fE) ,fJ))
+						(Lsyl (!! get q (exp (mpbid (Lsyl abs_omCgP (Lsyl (bi2i mSetEq) anl)) anr))) ,(h 1 5)))))))))
+		(theorem F local abs_omRen ((W L R T class) (bound p q set)) (s (qpsi "T" "q") " -> " (qpsi "T" "p"))
+			'(!! iald p (!! get q (exp (mpbid (Lsyl abs_omCgP (Lsyl (bi2i mSetEq) anl)) anr)))))
 		# --Addresses: x_addr of a sum, and the sums of the 6 octets of a move and the 12 of a push and a pop
 		(define (pn k) `(La1i ,(nat k)))
 		(theorem F local abs_omAd ((J K class)) #"pNat J -> pNat K -> x_addr (pAdd J K) = pAdd (x_addr J) K"
