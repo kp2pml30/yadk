@@ -1,7 +1,7 @@
 # The generated theorems of a program proven in jobs of (ya par), a batch at a time, for run-decls's
-# 'theorem-jobs. A job proves a chunk of consecutive theorems on what they mention, transitively, of the
-# declarations before them, so it holds neither the others nor their proofs. It gives back the MMB
-# objects of its theorems; the run proves those it has none of itself, in their place, and reports
+# 'theorem-jobs. A job proves a chunk of consecutive theorems on what they mention, transitively but for
+# the values far below, of the declarations before them, so it holds neither the others nor their proofs. It
+# gives back the MMB objects of its theorems; the run proves those it has none of itself, in their place, and reports
 # what is wrong with them.
 #
 # With a result cache a batch's theorems are looked up first, and those proven are written when it ends, so a
@@ -42,30 +42,60 @@
 		# DECLS as an item that declares them
 		(define (declared ds) (list 'cached "job" #f "" (cons '() (map (λ (d) (list 'pub d)) ds))))
 
+		# A def without arguments is a value, such as the rest of a long list, whose body names the next: a job
+		# has the bodies of those up to a depth below what its theorems name, and those below declared
+		# without one, so what it gets does not grow with the program. No conversion opens such a def, so a
+		# theorem that needs its body has no outcome and goes to a job again, open-more times as deep
+		(define open-depth 2)
+		(define open-more 8)
+
+		(define (value? d) (and (eq? (car d) 'def) (null? (caddr d)) (null? (list-ref d 4)) (list-ref d 5) #t))
+		(define (closed d) (list 'def (cadr d) (caddr d) (cadddr d) '() #f))
+		# a def that is one of its arguments: it unfolds to a closed value that conversion would have opened first
+		(define (projection? d) (and (eq? (car d) 'def) (symbol? (list-ref d 5))))
+
 		# What theorems xs, (NUMBER . ITEM) ..., of the batch and names more mention, transitively, that is
-		# declared before each: (values DECLS ITEMS), DECLS of env, ITEMS ((NUMBER . DECL) ...) of the
-		# batch in its order but for xs. near is an ff of name → (NUMBER . ITEM)
-		(define (mentioned env near more xs)
+		# declared before each: (values DECLS ITEMS CLOSED?), DECLS of env, ITEMS ((NUMBER . DECL) ...) of the
+		# batch in its order but for xs, CLOSED? whether a value below depth has no body. near is an ff of
+		# name → (NUMBER . ITEM)
+		(define (mentioned env near more depth xs)
 			(define own (fold (λ (ff x) (put ff (car x) #t)) empty xs))
-			# acc: (SEEN DECLS ITEMS); what x mentions is declared before item number limit
+			# acc: (SEEN DECLS ITEMS BELOW), BELOW the values met, (NUMBER . DECL) ..., NUMBER 0 for one of env;
+			# what x mentions is declared before item number limit
 			(define (walk x limit acc)
 				(cond
 					((pair? x) (walk (cdr x) limit (walk (car x) limit acc)))
 					((or (not (symbol? x)) (get (car acc) x #f)) acc)
 					(else
-						(let ((item (get near x #f)) (seen (put (car acc) x #t)))
+						(lets ((item (get near x #f)) (n (if (and item (< (car item) limit)) (car item) 0))
+								(d (if (> n 0) (item-decl (cdr item)) (or (env-term env x) (env-thm env x))))
+								(acc (if d (cons (put (car acc) x #t) (cdr acc)) acc)))
 							(cond
-								((and item (< (car item) limit))
-									(lets ((n (car item)) (d (item-decl (cdr item))))
-										(if (get own n #f)
-											(cons seen (cdr acc))
-											(walk d n (list seen (cadr acc) (cons (cons n d) (caddr acc)))))))
-								((or (env-term env x) (env-thm env x)) => (λ (d) (walk d 0 (list seen (cons d (cadr acc)) (caddr acc)))))
-								(else acc))))))
-			(let ((acc
-						(fold (λ (acc x) (walk (cons (item-decl (cdr x)) (item-proof (cdr x))) (car x) acc))
-							(walk more 0 (list empty '() '())) xs)))
-				(values (cadr acc) (sort (λ (a b) (< (car a) (car b))) (caddr acc)))))
+								((or (not d) (get own n #f)) acc)
+								((value? d) (list (car acc) (cadr acc) (caddr acc) (cons (cons n d) (cadddr acc))))
+								(else (walk d n (take-in n d acc))))))))
+			(define (take-in n d acc)
+				(if (> n 0)
+					(list (car acc) (cadr acc) (cons (cons n d) (caddr acc)) (cadddr acc))
+					(list (car acc) (cons d (cadr acc)) (caddr acc) (cadddr acc))))
+			# the values met, level by level, so that each has its least depth; all with depth -1
+			(define (levels depth acc closed?)
+				(if (null? (cadddr acc))
+					(values (cadr acc) (sort (λ (a b) (< (car a) (car b))) (caddr acc)) closed?)
+					(let ((below (cadddr acc)) (acc (list (car acc) (cadr acc) (caddr acc) '())))
+						(levels (- depth 1)
+							(fold
+								(λ (acc nd)
+									(lets ((n d nd) (d (if (= depth 0) (closed d) d))) (walk d n (take-in n d acc))))
+								acc below)
+							(or closed? (= depth 0))))))
+			(define roots
+				(fold (λ (acc x) (walk (cons (item-decl (cdr x)) (item-proof (cdr x))) (car x) acc))
+					(walk more 0 (list empty '() '() '())) xs))
+			(lets ((decls items closed? (levels depth roots #f)))
+				(if (and closed? (or (any projection? decls) (any (λ (nd) (projection? (cdr nd))) items)))
+					(levels -1 roots #f)
+					(values decls items closed?))))
 
 		# the coercions in scope of ctx, each once, which terms need though they do not mention them
 		(define (coercions ctx)
@@ -83,12 +113,12 @@
 		# refine-extra-args; the run proves what cites more
 		(define (hidden options) (if (get options 'extra-args #f) '(ax_mp) '()))
 
-		# the items the job of theorems xs, (NUMBER . ITEM) ..., runs
-		(define (job-items env sorts coes near more xs)
-			(lets ((decls items (mentioned env near (append coes more) xs))
+		# (CLOSED? . ITEMS), the items the job of theorems xs, (NUMBER . ITEM) ..., runs, CLOSED? as mentioned has it
+		(define (job-items env sorts coes near more depth xs)
+			(lets ((decls items closed? (mentioned env near (append coes more) depth xs))
 					(term? (λ (d) (memq (decl-kind d) '(term def))))
 					(terms (sort (λ (a b) (< (env-term-rank env (decl-name a)) (env-term-rank env (decl-name b)))) (filter term? decls))))
-				(cons (declared (append sorts terms coes (remove term? decls)))
+				(ilist closed? (declared (append sorts terms coes (remove term? decls)))
 					(let merge ((bs items) (xs xs))
 						(cond
 							((null? xs) '())
@@ -234,16 +264,18 @@
 								empty (zip cons theorems hits)))
 						(todo (filter (λ (x) (not (get found (cadr (cdr x)) #f))) theorems))
 						(by-name (fold (λ (ff x) (if (get ff (cadr (cdr x)) #f) ff (put ff (cadr (cdr x)) x))) empty todo))
-						(results (par-try job (map (λ (xs) (job-items env sorts coes near more xs)) (chunks-of todo)))))
-					(values
-						(ctx-put ctx 'hashes hashed)
-						(cons tail
-							(fold
-								(λ (ff r)
-									(fold
-										(λ (ff o)
-											(let ((x (get by-name (car o) #f)))
-												(put ff (car o) (if memo (store cache (key-of x) (item-decl (cdr x)) (cdr o)) (cdr o)))))
-										ff (if r (car r) '())))
-								found results))
-						(length (filter (λ (v) v) hits))))))))
+						(put-outcome
+							(λ (ff o)
+								(let ((x (get by-name (car o) #f)))
+									(put ff (car o) (if memo (store cache (key-of x) (item-decl (cdr x)) (cdr o)) (cdr o))))))
+						(proven
+							(let again ((todo todo) (depth open-depth) (found found))
+								(lets ((chunks (chunks-of todo))
+										(jobs (map (λ (xs) (job-items env sorts coes near more depth xs)) chunks))
+										(found (fold (λ (ff r) (fold put-outcome ff (if r (car r) '()))) found (par-try job (map cdr jobs))))
+										(left
+											(foldr
+												(λ (xj left) (if (cadr xj) (append (filter (λ (x) (not (get found (cadr (cdr x)) #f))) (car xj)) left) left))
+												'() (zip cons chunks jobs))))
+									(if (null? left) found (again left (* depth open-more) found))))))
+					(values (ctx-put ctx 'hashes hashed) (cons tail proven) (length (filter (λ (v) v) hits))))))))
