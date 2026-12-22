@@ -161,7 +161,7 @@
 							,(snd (fst 'anr))))
 					,(snd 'anr))))
 		(theorem F abpS_resp ((G wff) (I S1 S2 R class) (bound a b c e u p q z set) (h k set)
-				(hu #"G -> pr a b e. R -> run_ub S1 a -> run_ub S2 b") (hs #"G -> pr a b e. R -> pr a (pr e c) e. S1 -> E. u (abp_simSilentRun S2 b u /\ (e = mz /\ pr c u e. R \/ run_ub S2 u)) \/ E. u E. p E. q (((abp_simSilentRun S2 b u /\ pr u (pr e p) e. S2) /\ abp_simSilentRun S2 p q) /\ (pr c q e. R \/ run_ub S2 q))"))
+				(hu #"G -> pr a b e. R -> run_ub S1 a -> E. u (abp_simSilentRun S2 b u /\ run_ub S2 u)") (hs #"G -> pr a b e. R -> pr a (pr e c) e. S1 -> E. u (abp_simSilentRun S2 b u /\ (e = mz /\ pr c u e. R \/ run_ub S2 u)) \/ E. u E. p E. q (((abp_simSilentRun S2 b u /\ pr u (pr e p) e. S2) /\ abp_simSilentRun S2 p q) /\ (pr c q e. R \/ run_ub S2 q))"))
 			#"G /\ ((abpS_reach I S2 b h /\ (pr a b e. R \/ run_ub S2 b)) /\ (pr a (pr e c) e. S1 /\ (e = mz /\ k = h \/ ~ e = mz /\ k = pr e h) \/ run_ub S1 a /\ (c = a /\ k = pr e h))) -> E. z (abpS_reach I S2 z k /\ (pr c z e. R \/ run_ub S2 z))"
 			(let* ((rb (λ (d) (fst (fst (snd (up d)))))) (ubr (λ (d p k) `(Lsyl abpS_ubR (iand ,(rb d) (iand ,p ,k))))))
 				(split (snd 'anr)
@@ -173,7 +173,10 @@
 								,(case-ex '(u p q) `(Lsyl abpS_run2 (iand (iand ,(rb 3) ,(snd (at 3 1))) anr)))))
 						(ubr 2 'anr (hist (snd (at 2 1)))))
 					(split (snd (fst (snd (up 1))))
-						(ubr 2 `(Lmpd ,(fst (at 2 1)) (sylc hu ,(fst (up 2)) anr)) `(orrd ,(snd (snd (at 2 1)))))
+						`(Lmpd (Lmpd ,(fst (at 2 1)) (sylc hu ,(fst (up 2)) anr))
+							,(case-ex '(u)
+								`(Lsyl abpS_ubR
+									(iand (Lsyl abpS_runSil (iand ,(rb 3) ,(fst 'anr))) (iand ,(snd 'anr) (orrd ,(snd (snd (at 3 1)))))))))
 						(ubr 2 'anr `(orrd ,(snd (snd (at 2 1)))))))))
 
 		# The invariant holds at the start and after each step of T
@@ -188,7 +191,7 @@
 						(iand (Lsyl abpS_reachEq (iand ,(fst (snd 'anl)) (iand (La1i mEqId) (opsSym anr))))
 							(orld ,(snd (snd 'anl))))))))
 		(theorem F abpS_step ((G wff) (S1 I2 S2 R class) (bound a b c e u p q v w set)
-				(hu #"G -> pr a b e. R -> run_ub S1 a -> run_ub S2 b") (hs #"G -> pr a b e. R -> pr a (pr e c) e. S1 -> E. u (abp_simSilentRun S2 b u /\ (e = mz /\ pr c u e. R \/ run_ub S2 u)) \/ E. u E. p E. q (((abp_simSilentRun S2 b u /\ pr u (pr e p) e. S2) /\ abp_simSilentRun S2 p q) /\ (pr c q e. R \/ run_ub S2 q))"))
+				(hu #"G -> pr a b e. R -> run_ub S1 a -> E. u (abp_simSilentRun S2 b u /\ run_ub S2 u)") (hs #"G -> pr a b e. R -> pr a (pr e c) e. S1 -> E. u (abp_simSilentRun S2 b u /\ (e = mz /\ pr c u e. R \/ run_ub S2 u)) \/ E. u E. p E. q (((abp_simSilentRun S2 b u /\ pr u (pr e p) e. S2) /\ abp_simSilentRun S2 p q) /\ (pr c q e. R \/ run_ub S2 q))"))
 			#"(G /\ v ec. abpS_inv I2 S2 R) /\ iterEdge v w (run_step S1) -> w ec. abpS_inv I2 S2 R"
 			# T steps from <a, h> to <c, k>, and S is at <b, h0>
 			(uses2 '(x y) '(Lsyl (!! xRelE x y xSetS xSetS) (Lsyl (bi1i xEdge) anr)) '(a h e c k)
@@ -217,7 +220,7 @@
 		(theorem F pub abp_simRefinesRun ((G wff) (I1 S1 I2 S2 R class) (bound a b c e u p q set)
 				(st #"G -> E. b b ec. I2 -> E. a a ec. I1")
 				(hi #"G -> a ec. I1 -> E. b (b ec. I2 /\ pr a b e. R)")
-				(hu #"G -> pr a b e. R -> run_ub S1 a -> run_ub S2 b")
+				(hu #"G -> pr a b e. R -> run_ub S1 a -> E. u (abp_simSilentRun S2 b u /\ run_ub S2 u)")
 				(hs #"G -> pr a b e. R -> pr a (pr e c) e. S1 -> E. u (abp_simSilentRun S2 b u /\ (e = mz /\ pr c u e. R \/ run_ub S2 u)) \/ E. u E. p E. q (((abp_simSilentRun S2 b u /\ pr u (pr e p) e. S2) /\ abp_simSilentRun S2 p q) /\ (pr c q e. R \/ run_ub S2 q))"))
 			#"G -> refines (traces I1 S1) (traces I2 S2)"
 			`(iand
@@ -262,10 +265,16 @@
 														(Lsyl abp_simSilent0 (mEqTrd anr (opsSym ,(at 7 5)))))
 													(orld (sylc xElL (Lsyl xEq2 (opsSym anr)) ,(snd (at 7 1)))))))))))
 						(exp (orld ,(stay `(orrd (mpbird (Lsyl abpS_ubCong anr) ,(snd (up 2)))))))))))
+		(theorem F abpS_hu1 ((G wff) (S1 S2 R class) (bound a b u set) (hu #"G -> pr a b e. R -> run_ub S1 a -> run_ub S2 b"))
+			#"G -> pr a b e. R -> run_ub S1 a -> E. u (abp_simSilentRun S2 b u /\ run_ub S2 u)"
+			`(exp @ exp
+				,(put-as 'u 'b
+					`(iand (Lsyl abp_simSilent0 anr)
+						(mpbird (Lsyl abpS_ubCong anr) (Lmpd ,(at 4 2) (sylc hu ,(up 4) ,(at 4 1))))))))
 		(theorem F pub abp_simRefines ((G wff) (I1 S1 I2 S2 R class) (bound a b c d e set)
 				(st #"G -> E. b b ec. I2 -> E. a a ec. I1")
 				(hi #"G -> a ec. I1 -> E. b (b ec. I2 /\ pr a b e. R)")
 				(hu #"G -> pr a b e. R -> run_ub S1 a -> run_ub S2 b")
 				(hs #"G -> pr a b e. R -> pr a (pr e c) e. S1 -> e = mz /\ pr c b e. R \/ E. d (pr b (pr e d) e. S2 /\ pr c d e. R) \/ run_ub S2 b"))
 			#"G -> refines (traces I1 S1) (traces I2 S2)"
-			'(abp_simRefinesRun st hi hu (!! abpS_hs1 a b c d e u p q hs)))))
+			'(abp_simRefinesRun st hi (!! abpS_hu1 a b u hu) (!! abpS_hs1 a b c d e u p q hs)))))

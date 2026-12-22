@@ -6,13 +6,14 @@ def abp_simSilentRun (S: class) (b d .n: set): wff = $ E. n foldVal b (abp_simSi
 theorem abp_simSilent0 (S: class) (b d: set): $ d = b -> abp_simSilentRun S b d $;
 --| A backward simulation of machine `S` by machine `T` of `trace.mm0`, from 1-step facts of `T`. `R` relates a state `a`
 --| of `T` to a state `b` of `S`. `T` starts if `S` does, and every start of `T` is related to one of `S`. Where `T` is
---| undefined, so is `S`. For a step of `T` from `a` to `c` with the event `e`, `S` runs from `b` in silence to `u`, where
---| it is undefined or, if `e` is `mz`, related to `c`; or it runs in silence to `u`, steps with `e` to `p` and runs in
---| silence to `q`, related to `c` or undefined. No measure: `refines` says nothing of runs that go on in silence forever
+--| undefined, `S` runs in silence to where it is too. For a step of `T` from `a` to `c` with the event `e`, `S` runs from
+--| `b` in silence to `u`, where it is undefined or, if `e` is `mz`, related to `c`; or it runs in silence to `u`, steps
+--| with `e` to `p` and runs in silence to `q`, related to `c` or undefined. No measure: `refines` says nothing of runs that
+--| go on in silence forever
 theorem abp_simRefinesRun (G: wff) (I1 S1 I2 S2 R: class) {a b c e u p q: set}
   (st: $ G -> E. b b ec. I2 -> E. a a ec. I1 $)
   (hi: $ G -> a ec. I1 -> E. b (b ec. I2 /\ pr a b e. R) $)
-  (hu: $ G -> pr a b e. R -> run_ub S1 a -> run_ub S2 b $)
+  (hu: $ G -> pr a b e. R -> run_ub S1 a -> E. u (abp_simSilentRun S2 b u /\ run_ub S2 u) $)
   (hs: $ G -> pr a b e. R -> pr a (pr e c) e. S1 ->
     E. u (abp_simSilentRun S2 b u /\ (e = mz /\ pr c u e. R \/ run_ub S2 u)) \/
     E. u E. p E. q (((abp_simSilentRun S2 b u /\ pr u (pr e p) e. S2) /\ abp_simSilentRun S2 p q) /\
