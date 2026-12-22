@@ -129,5 +129,8 @@
 		(theorem F pub abp_runMmap ((W N class) (q r k z n w set)
 				(bound p1 s1 m1 p2 s2 m2 p3 s3 m3 p4 s4 m4 p5 s5 m5 p6 s6 m6 p7 s7 m7 p8 s8 m8 p9 s9 m9 p10 s10 m10 p11 s11 m11 e12 p12 s12 m12 set))
 			(car c) (cadr c))
+		(define c (abp-chain 12 (list push pop-rdi push8 pop-rax sys)))
+		(theorem F pub abp_runExit ((W N class) (q r k z n w set) (bound p1 s1 m1 p2 s2 m2 p3 s3 m3 p4 s4 m4 e5 p5 s5 m5 set))
+			(car c) (cadr c))
 		(define c (abp-chain 14 (list cmp-z je)))
 		(theorem F pub abp_runBranch ((W N T class) (q r k z n w set) (bound p1 s1 m1 set)) (car c) (cadr c))))

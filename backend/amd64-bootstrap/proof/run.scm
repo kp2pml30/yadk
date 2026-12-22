@@ -197,7 +197,7 @@
 										(mEqTrd (Daddass ,(pq d) (La1i ,(bkM-nat c)) (La1i ,(bkM-nat va))) (La1i (Taddeq2 ,(bkM-add c va)))))))))))))
 					# G' /\ edge /\ link_0 ... link_(i-1) -> v0 at instruction i -> the chain of w0 from i
 					(next-first (λ (i x) (if (= (+ i 1) (- n 1)) x `(orld ,x))))
-					# at the call, CTX /\ its result
+					# at the call, CTX /\ its result; a last call returns past the code
 					(sys-leaf (λ (i)
 						(let* ((nx (map (λ (f) (f (+ i 1))) (list pv sv mv))) (d (+ i 2)) (f (+ d 1))
 								(gs `(Lmpd ,(at d 1) (Lmpd ,(at d d) (sylc (!! abp_goSys ,ev ,@nx (xSetN pZeroNat)) ,(imgi d i)
@@ -206,7 +206,10 @@
 								(rip-eq `(mEqTrd ,(fst call) ,(norm f i '(pAdd P u2))))
 								(w-is (next-first i '(Lsyl anr anr)))
 								(xw `(Lmpd ,(snd (snd (at f f))) (eord (exp (orld (iand (Lsyl anl anr) ,w-is))) (exp (orrd (iand (Lsyl anl anr) ,w-is)))))))
-							`(orrd (Lmpd ,gs (exp ,(keep (cons ev nx) `(iand (iand ,rip-eq (iand ,(snd call) ,(snd (fst (snd (at f f)))))) ,xw))))))))
+							(if (= i (- n 1))
+								(drop gs (cons ev nx) `(sylc absurd (Lsyl ordIrrefl ,(nat-at f (off n) rip-eq))
+									(mpbid (Lsyl ordLtCongR (opsSym ,rip-eq)) (Lsyl anr ,(fst (at f f))))))
+								`(orrd (Lmpd ,gs (exp ,(keep (cons ev nx) `(iand (iand ,rip-eq (iand ,(snd call) ,(snd (fst (snd (at f f)))))) ,xw)))))))))
 					# at the last `je`, the step at e, its effect at f: taken to the target outside, or on to the end
 					(je-leaf (λ (i e f)
 						(let* ((g (+ f 1)) (bounds (snd (fst (at g e)))) (hyp (oct g n))
