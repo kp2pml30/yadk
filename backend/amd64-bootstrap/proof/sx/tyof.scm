@@ -144,4 +144,17 @@
 			(lets ((ed '(La1i xEdge)) (ed2 '(La1i (ax_mp xEdge bicom)))
 					(chain `(bitrd (bitrd (bitrd (bitrd ,ed ,'(La1i (!! abs_tyAt x))) ,(mp* '(!! abs_tyIf x) (h 1 3) (h 2 3) (h 3 3)))
 								(Lsyl bicom (La1i abs_ybAt))) ,ed2)))
-				`(exp (exp ,(mp* '(!! sxb_relExt i b) '(La1i abs_tyRel) '(La1i abs_ybRel) `(!! iald i (!! iald b ,chain)))))))))
+				`(exp (exp ,(mp* '(!! sxb_relExt i b) '(La1i abs_tyRel) '(La1i abs_ybRel) `(!! iald i (!! iald b ,chain)))))))
+		(theorem F local abs_tparStep ((X1 X2 class))
+			#"sx_sized X1 -> ws_isSet X1 -> ws_isSet X2 -> ab_tparams X1 X2 = ws_if (sx_head X1 = sym_Nil) sx_Nil (sx_Cons (sx_tbind X2 (sx_arg1 X1)) (ab_tparams (sx_arg2 X1) (nat_inc X2)))"
+			`(exp (exp ,(tr `(sylc ab_tparams_eq ,set1 anr) `(Lsyl ws_ifT ,szT)
+				`(sxn_syl3 ws_ifEq ,hd ,refl
+					(sylc sx_Cons_eq (sylc sx_tbind_eq ,sn (Lsyl abs_a1Cg ,fx))
+						,(tr '(La1i ab_tparams__rc_app) `(sylc ab_tparamsEq (Lsyl abs_a2Cg ,fx) (Lsyl nat_incEq ,sn)))))))))
+		(define bt-sized '(ax_mp sxt_BTySized sx_isListSized))
+		(theorem F local abs_tparNil ((K class)) #"sx_isNat K -> ab_tparams sx_Nil K = sx_Nil"
+			(tr `(Lmpd (Lsyl sx_indSet Lid) (Lmpd (La1i sx_Nil_set) (Lsyl abs_tparStep (La1i (ax_mp sx_isList_Nil ,bt-sized))))) '(Lsyl ws_ifT (La1i sx_headNode))))
+		(theorem F local abs_tparCons ((H Y K class)) #"sx_isBTy H -> sx_isList sxt_BTy Y -> sx_isNat K -> ab_tparams (sx_Cons H Y) K = sx_Cons (sx_tbind K H) (ab_tparams Y (nat_inc K))"
+			(lets ((cT `(sylc sx_isList_Cons (Lsyl sx_isBTy_el ,(h 1 3)) ,(h 2 3))))
+				`(exp (exp ,(tr `(Lmpd (Lsyl sx_indSet ,(h 3 3)) (Lmpd (Lsyl sx_indSet ,cT) (Lsyl abs_tparStep (Lsyl ,bt-sized ,cT)))) `(Lsyl ws_ifF ,(ne 'Cons 'Nil))
+					`(sylc sx_Cons_eq (sylc sx_tbind_eq ,refl (La1i sx_arg1Node)) (sylc ab_tparamsEq (La1i sx_arg2Node) ,refl)))))))))
