@@ -199,7 +199,7 @@
 
 		# Environments and programs as maps
 		(def F abp_ybMap ((G class) (dummy x v u set)) wff #"A. x A. v A. u (pr x v e. G -> pr x u e. G -> v = u)")
-		(def F abp_ybNat ((G class) (dummy a t x set)) wff #"A. a A. t A. x (pr a (pr t x) e. G -> pNat x)")
+		(def F abp_ybNat ((G class) (dummy a v t x set)) wff #"A. a A. v (pr a v e. G -> E. t E. x (v = pr t x /\ pNat x))")
 		(def F abp_ybEnv ((G class)) wff #"abp_ybMap G /\ abp_ybNat G")
 		(theorem F abpD_mapAt ((G A V U class) (ha #"xSet A") (hv #"xSet V") (hu #"xSet U"))
 			#"abp_ybMap G -> pr A V e. G -> pr A U e. G -> V = U"
@@ -360,13 +360,21 @@
 		(theorem F abpD_layoutL ((P L class) (bound b c d set)) #"yb_layout P L -> pr b c e. L -> pr b d e. L -> c = d"
 			(with-dummies (w1 e1) '(Lsyl (!! eal d) (Lsyl (!! eal c) (Lsyl (!! eal b) (Lsyl anr anl))))))
 		(theorem F abpD_natC ((A B class)) #"A = B -> (pNat A <-> pNat B)" (proof (by congr)))
+		(theorem F abpD_natExC ((V W class) (bound t x set))
+			#"V = W -> (E. t E. x (V = pr t x /\ pNat x) <-> E. t E. x (W = pr t x /\ pNat x))" (proof (by congr)))
+		(theorem F abpD_natV ((G A W class) (bound t x set) (ha #"xSet A") (hw #"xSet W"))
+			#"abp_ybNat G -> pr A W e. G -> E. t E. x (W = pr t x /\ pNat x)"
+			`(exp
+				,(wits '((a ha) (v hw))
+					`(mpbid (Lsyl abpD_natExC ,(at 2 2))
+						(Lmpd (sylc xElL (opsSym ,(cong2 (at 2 1) (at 2 2))) ,(snd (up 2)))
+							(Lsyl (!! eal v) (Lsyl (!! eal a) ,(fst (up 2)))))))))
 		(theorem F abpD_natAt ((G A T X class) (ha #"xSet A") (ht #"xSet T") (hx #"xSet X"))
 			#"abp_ybNat G -> pr A (pr T X) e. G -> pNat X"
 			`(exp
-				,(wits '((a ha) (t ht) (x hx))
-					`(mpbid (Lsyl abpD_natC ,(at 3 3))
-						(Lmpd (sylc xElL (opsSym ,(cong2 (at 3 1) (cong2 (at 3 2) (at 3 3)))) ,(snd (up 3)))
-							(Lsyl (!! eal x) (Lsyl (!! eal t) (Lsyl (!! eal a) ,(fst (up 3))))))))))
+				,(el `(Lmpd anr (Lsyl (abpD_natV ha ,(pS 'ht 'hx)) anl))
+					(el-ex '(t1 x1)
+						(el-and (leaf `(mpbird (Lsyl abpD_natC ,(snd (inj 'ht 'hx V V (at 2 1)))) anr)))))))
 		(theorem F abpD_ltNat ((A B class)) #"pNat A -> paLT A B -> pNat B"
 			'(exp @ !! opsUse d anr @ mpbid (Lsyl abpD_natC (Lsyl anr anr))
 				(sylc pAddNat (Lsyl pSuccNat (Lsyl anl anl)) (Lsyl indNatCv (Lsyl anl anr)))))
@@ -835,9 +843,9 @@
 		(theorem F abpD_stEnvI ((G N class) (j set) (hn #"xSet N")) #"abp_ybEnv G -> abp_ybStateEnv (yb_state N G j)"
 			'(!! iald m @ !! iald g @ !! iald k @ exp @ mpbid (Lsyl abpD_envC (Lsyl (abpD_stEq hn) anr)) anl))
 		(theorem F abpD_envMz () #"abp_ybEnv mz"
-			'(ax_mp tru @ iand
+			(with-dummies (t1 x1) '(ax_mp tru @ iand
 				(!! iald x @ !! iald v @ !! iald u @ exp @ Lsyl xNone (iand (La1i mEqId) anr))
-				(!! iald a @ !! iald t @ !! iald x @ exp @ Lsyl xNone (iand (La1i mEqId) anr))))
+				(!! iald a @ !! iald v @ exp @ Lsyl xNone (iand (La1i mEqId) anr)))))
 		(theorem F abpD_stEnvMz () #"abp_ybStateEnv mz"
 			'(ax_mp tru @ !! iald m @ !! iald g @ !! iald k @ exp @ sylc absurd (La1i (xPairNe xSetS)) (opsSym anr)))
 		(theorem F abpD_setBC ((A W A2 W2 X U G class))
@@ -859,11 +867,11 @@
 				(Lsyl (!! xRelI i1 w1 xSetS hw) @ !! xPut i1 xSetS @ !! xPut w1 hw @
 					iand (iand (Lsyl anr anl) anr) (mpbird (Lsyl abpD_argsBC (iand (Lsyl anr anl) anr)) (Lsyl anl anl)))))
 		(define (map-g p) `(Lsyl (abpD_mapAt ,V ,V ,V) ,p))
-		(define (nat-g p) `(Lsyl (abpD_natAt ,V ,V ,V) ,p))
+		(define (nat-g p) `(Lsyl (abpD_natV ,V ,V) ,p))
 		(theorem F abpD_envSet ((g x u set) (bound t z set))
 			#"E. t E. z (u = pr t z /\ pNat z) -> abp_ybEnv g -> abp_ybEnv (yb_set g x u)"
 			(lets
-				((m (λ (p) `(Lsyl (bi1i (abpD_setAt xSetS)) ,p))) (mp2 (λ (p) `(Lsyl (bi1i (abpD_setAt ,(pS V V))) ,p)))
+				((m (λ (p) `(Lsyl (bi1i (abpD_setAt xSetS)) ,p)))
 					(c1 '(Lsyl anr anl)) (c2 'anr)
 					(map
 						`(!! iald a1 @ !! iald v1 @ !! iald u1 @ exp @ exp
@@ -875,12 +883,11 @@
 									`(sylc absurd ,(fst c1) ,(fst c2))
 									(mp (map-g (fst (snd (up 4)))) (snd c1) (snd c2))))))
 					(nat
-						`(!! iald a1 @ !! iald t1 @ !! iald z1 @ exp
-							,(split (mp2 'anr)
-								(let ((zq (snd (inj V V V V `(mEqTrd ,(snd 'anr) ,(fst (fst (up 2))))))))
-									`(mpbird (Lsyl abpD_natC ,zq) ,(snd (fst (up 2)))))
+						`(!! iald a1 @ !! iald v1 @ exp
+							,(split (m 'anr)
+								`(mpbid (Lsyl abpD_natExC (opsSym ,(snd 'anr))) ,(fst (up 2)))
 								(mp (nat-g (snd (snd (up 2)))) (snd 'anr))))))
-				`(!! eex t @ !! eex z @ exp @ iand ,map ,nat)))
+				`(exp @ iand ,map ,nat)))
 		(theorem F abpD_envArgs ((g a set))
 			#"abp_ybEnv g /\ yb_argsOk g a -> abp_ybEnv (yb_args g a)"
 			(lets
@@ -899,10 +906,10 @@
 														(pu `(sylc xElL (Lsyl xEq1 (opsSym ,xq)) ,(snd (at 2 2)))))
 													(mp (map-g (fst (fst h))) (snd (at 2 1)) pu))))))))))
 					(nat
-						`(!! iald i1 @ !! iald t1 @ !! iald z1 @ exp
-							,(el `(Lsyl (bi1i (abpD_argsAt ,(pS V V))) anr)
+						`(!! iald i1 @ !! iald v1 @ exp
+							,(el `(Lsyl (bi1i (abpD_argsAt xSetS)) anr)
 								(el-ex '(x1) (leaf (mp (nat-g (snd (fst (fst (up 1))))) (snd (at 1 1)))))))))
-				(with-dummies (vv)
+				(with-dummies (vv t3 x3)
 					`(iand ,map ,nat))))
 		(theorem F abpD_envBody ((P L class) (m g k e r set))
 			#"(yb_layout P L /\ abp_ybEnv g) /\ abpD_body P L m g k e r -> abp_ybStateEnv r"
@@ -951,4 +958,20 @@
 													(eg (mp `(Lsyl (!! eal k1) (Lsyl (!! eal g1) (Lsyl (!! eal m1) ,(snd (fst (up 3)))))) sq))
 													(tq (snd (inj V V V V `(mEqTrd (opsSym ,(snd (at 3 1))) ,(snd (at 3 2)))))))
 												`(mpbird (Lsyl abpD_stEnvC ,tq)
-													(Lsyl abpD_envBody (iand (iand ,(fst (fst (up 3))) ,eg) ,(at 3 3))))))))))))))))
+													(Lsyl abpD_envBody (iand (iand ,(fst (fst (up 3))) ,eg) ,(at 3 3))))))))))))))
+		(theorem F abpD_stEnvAt ((N G K class) (hn #"xSet N") (hg #"xSet G") (hk #"xSet K"))
+			#"abp_ybStateEnv (yb_state N G K) -> abp_ybEnv G"
+			(wits '((m hn) (g hg) (k hk))
+				`(mpbid (Lsyl abpD_envC ,(at 3 2))
+					(Lmpd ,(cong2 `(opsSym ,(at 3 1)) (cong2 `(opsSym ,(at 3 2)) `(opsSym ,(at 3 3))))
+						(Lsyl (!! eal k) (Lsyl (!! eal g) (Lsyl (!! eal m) ,(up 3))))))))
+		(theorem F pub abp_ybStateTy ((K class) (m g a set) (bound s j v d x set) (hk #"xSet K"))
+			#"abp_ybStateEnv (yb_state m g K) -> A. s A. j A. v (pr s j e. a -> pr j v e. g -> E. d E. x v = pr d x)"
+			'(!! iald s @ !! iald j @ !! iald v @ exp @ exp @ Lsyl (!! eximi d @ !! eximi x anl) @ Lmpd anr @
+				Lsyl (abpD_natV xSetS xSetS) @ Lsyl anr @ Lsyl (abpD_stEnvAt xSetS xSetS hk) @ Lsyl anl anl))
+		(theorem F pub abp_ybArgsTy ((m g a k set) (bound s j v d x set) (hg #"xSet (yb_args g a)"))
+			#"abp_ybStateEnv (yb_state m (yb_args g a) k) -> A. s A. j A. v (pr s j e. a -> pr j v e. g -> E. d E. x v = pr d x)"
+			'(!! iald s @ !! iald j @ !! iald v @ exp @ exp @ Lsyl (!! eximi d @ !! eximi x anl) @
+				Lmpd (Lsyl (bi2i (abpD_argsAt xSetS)) (Lsyl (!! iex j) (iand (Lsyl anr anl) anr))) @
+				Lsyl (abpD_natV xSetS xSetS) @ Lsyl anr @ Lsyl (abpD_stEnvAt xSetS hg xSetS) @ Lsyl anl anl))
+	))

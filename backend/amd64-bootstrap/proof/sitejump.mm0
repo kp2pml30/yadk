@@ -8,7 +8,7 @@ theorem abp_jumpSite (P L N W C: class) (q r k m g b a t n w: set) {s j d x i y 
   pNat q /\ (abp_kArgs W q a n /\ (abp_kPush32 W (pAdd q (pMul (Tb0 (Tb0 (Tb1 u1))) n)) w /\
     abp_kRet W (pAdd (pAdd q (pMul (Tb0 (Tb0 (Tb1 u1))) n)) (Tb1 u2)))) ->
   (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
-  (A. i A. y (pr i y e. a -> pNat i)) -> (A. s A. j (pr s j e. g -> E. d E. x j = pr d x)) ->
+  (A. i A. y (pr i y e. a -> pNat i)) ->
   abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_jump b a)) q (pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) n) (Tb0 (Tb1 u1))) $;
 --| The code at `q` of PUSH [cell c], the moves of `a` and RET meets `abp_siteOk` for `jumpInd c a`: the code of each body
 --| at a block's word is there, below 2^31 and outside this code
@@ -19,5 +19,5 @@ theorem abp_jumpIndSite (P L N W C: class) (q r k m g c a t n: set) {b w s j d x
   pNat q /\ (abp_kPush W q c /\ (abp_kArgs W (pAdd q (Tb0 (Tb1 u1))) a n /\
     abp_kRet W (pAdd (pAdd q (Tb0 (Tb1 u1))) (pMul (Tb0 (Tb0 (Tb1 u1))) n)))) ->
   (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
-  (A. i A. y (pr i y e. a -> pNat i)) -> (A. s A. j (pr s j e. g -> E. d E. x j = pr d x)) ->
+  (A. i A. y (pr i y e. a -> pNat i)) ->
   abp_siteOk P L N W C (elf_state q r k) (yb_state m g (yb_jumpInd c a)) q (pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) n) (Tb1 (Tb1 u1))) $;

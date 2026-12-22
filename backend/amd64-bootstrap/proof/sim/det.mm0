@@ -2,8 +2,8 @@ import "../../../../logic/word/arith/laws.mm0";
 import "../../../../model/yair/bottom/example.mm0";
 --| `G` is a map: no name has 2 values
 def abp_ybMap (G: class) (.x .v .u: set): wff = $ A. x A. v A. u (pr x v e. G -> pr x u e. G -> v = u) $;
---| Every value in `G` has a number as its content
-def abp_ybNat (G: class) (.a .t .x: set): wff = $ A. a A. t A. x (pr a (pr t x) e. G -> pNat x) $;
+--| Every value in `G` is a pair of a type and a number
+def abp_ybNat (G: class) (.a .v .t .x: set): wff = $ A. a A. v (pr a v e. G -> E. t E. x (v = pr t x /\ pNat x)) $;
 --| The environments of runs: maps of names to values with numbers as contents
 def abp_ybEnv (G: class): wff = $ abp_ybMap G /\ abp_ybNat G $;
 --| Op `F` in the environment `G` and memory `M` has 1 outcome at most: value, memory and event
@@ -38,3 +38,9 @@ def abp_ybStateEnv (S: class) (.m .g .k: set): wff = $ A. m A. g A. k (S = yb_st
 theorem abp_ybEnvStart (P: class) (s: set): $ s ec. yb_start P -> abp_ybStateEnv s $;
 theorem abp_ybEnvStep (P L: class) (s e t: set):
   $ yb_layout P L -> abp_ybStateEnv s -> pr s (pr e t) e. yb_step P L -> abp_ybStateEnv t $;
+--| The values of the environment of a state are pairs
+theorem abp_ybStateTy (K: class) (m g a: set) {s j v d x: set} (hk: $ xSet K $):
+  $ abp_ybStateEnv (yb_state m g K) -> A. s A. j A. v (pr s j e. a -> pr j v e. g -> E. d E. x v = pr d x) $;
+--| So are the values of the arguments `a` in the environment of a state at the arguments
+theorem abp_ybArgsTy (m g a k: set) {s j v d x: set} (hg: $ xSet (yb_args g a) $):
+  $ abp_ybStateEnv (yb_state m (yb_args g a) k) -> A. s A. j A. v (pr s j e. a -> pr j v e. g -> E. d E. x v = pr d x) $;
