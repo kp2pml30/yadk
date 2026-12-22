@@ -1,0 +1,11 @@
+import "mem.mm0";
+import "exist.mm0";
+--| No octet of `K` is in the window of `C` octets at `R`
+def abp_mmFresh (K R C: class) (.y .z: set): wff = $ A. y A. z (bytes_at K y z -> ~ seq_win R C y) $;
+--| A result of mmap of a word of octets is a word
+theorem abp_mmWord (K C V K2: class): $ pNat C -> linux_amd64_mmapRel K C V K2 -> x_word V $;
+--| mmap keeps the cells and the bottom's memory in the ELF's
+theorem abp_mmKeep (N K M C V K2: class): $ abp_mem N K M -> linux_amd64_mmapRel K C V K2 -> abp_mem N K2 M /\ abp_cellsEq K K2 $;
+--| The bottom's memory `m` has an outcome of the same mmap, in the ELF's memory after it if that keeps the image
+theorem abp_mmBot (N K C V K2: class) (m: set) {m2: set}: $ pNat N -> abp_mem N K m -> elf_image K2 N = elf_image K N ->
+  linux_amd64_mmapRel K C V K2 -> E. m2 (linux_amd64_mmapRel m C V m2 /\ abp_mem N K2 m2) $;

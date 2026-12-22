@@ -1,0 +1,47 @@
+import "scmem.mm0";
+import "sys.mm0";
+import "eff.mm0";
+import "valload.mm0";
+--| The code at `Q` of read or write: PUSH [cell F]; POP rdi; PUSH [cell Y]; POP rsi; PUSH [cell L]; POP rdx; PUSH `C`;
+--| POP rax; SYSCALL; MOV [cell X], rax
+def abp_scOps (W Q X F Y L C: class): wff = $ pNat Q /\ (
+  (((abp_cPush W Q /\ abp_disp W Q u2 F) /\ abp_cPopRdi W (pAdd Q (Tb0 (Tb1 u1)))) /\
+   ((abp_cPush W (pAdd Q (Tb1 (Tb1 u1))) /\ abp_disp W (pAdd Q (Tb1 (Tb1 u1))) u2 Y) /\
+    abp_cPopRsi W (pAdd Q (Tb1 (Tb0 (Tb1 u1)))))) /\
+  (((abp_cPush W (pAdd Q (Tb0 (Tb1 (Tb1 u1)))) /\ abp_disp W (pAdd Q (Tb0 (Tb1 (Tb1 u1)))) u2 L) /\
+    abp_cPopRdx W (pAdd Q (Tb0 (Tb0 (Tb1 u2))))) /\
+   (((abp_cPush8 W (pAdd Q (Tb1 (Tb0 (Tb1 u2)))) /\ a64_at W (pAdd Q (Tb1 (Tb0 (Tb1 u2)))) u1 C) /\
+     abp_cPopRax W (pAdd Q (Tb1 (Tb1 (Tb1 u2))))) /\
+    (abp_cSys W (pAdd Q (Tb0 (Tb0 (Tb0 (Tb1 u1))))) /\
+     (abp_cPut W (pAdd Q (Tb0 (Tb1 (Tb0 (Tb1 u1))))) /\ abp_disp W (pAdd Q (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (Tb1 u1) X))))) $;
+--| The ELF at that syscall: rbx and rsp kept, the bottom's memory `M` and the cells of `K0` in `K`, the code kept, and
+--| rdi, rsi, rdx and rax the fd `F`, the buffer `B`, the length `L` and the number `C`
+def abp_scAt (N W M K0 F B L C R K: class): wff = $ ((abp_regs R /\ abp_mem N K M) /\ (abp_cellsEq K0 K /\ elf_image K N = W)) /\
+  ((x_reg R x_rdi = F /\ x_reg R x_rsi = B) /\ (x_reg R x_rdx = L /\ x_reg R x_rax = C)) $;
+--| The syscall from there to registers `S` and memory `K2` with the event `E`
+def abp_scCall (N W M K0 F B L C S K2 E: class) (.r .k: set): wff = $
+  E. r E. k (abp_scAt N W M K0 F B L C r k /\ (elf_syscall k r S K2 E /\ elf_image K2 N = W)) $;
+--| A state `A` of the ELF within the code at `Q`, the events so far `H`: before the syscall, no event so far, `M` in its
+--| memory and each step silent within the code or the syscall; or after the syscall, with its event if any
+def abp_scOp (N W Q M K0 F B L C A H: class) (.p .r .k .e .c .s .m: set): wff = $
+  ((H = mz /\ E. p E. r E. k (A = elf_state p r k /\ abp_mem N k M)) /\ A. e A. c (pr A (pr e c) e. elf_step N ->
+    e = mz /\ abp_inWin N Q (Tb1 u10) M c \/
+    E. s E. m (c = elf_state (pAdd Q (Tb0 (Tb1 (Tb0 (Tb1 u1))))) s m /\ abp_scCall N W M K0 F B L C s m e))) \/
+  E. e E. s E. m ((H = mz /\ e = mz \/ H = pr e mz) /\
+    (A = elf_state (pAdd Q (Tb0 (Tb1 (Tb0 (Tb1 u1))))) s m /\ abp_scCall N W M K0 F B L C s m e)) $;
+--| After the syscall the registers and the code are kept, the second segment readable, the cells kept, rax a word, and
+--| there is an event
+theorem abp_scAfter (N W M K0 F B L C S K2 E: class): $ abp_scCall N W M K0 F B L C S K2 E -> (C = mz \/ C = u1) ->
+  mem_raw_readable M B L -> yb_bits (pMul u8 u8) L ->
+  (abp_regs S /\ elf_image K2 N = W) /\ ((mem_raw_readable K2 u10000000 u10000 /\ abp_cellsEq K0 K2) /\
+    (yb_bits (pMul u8 u8) (x_reg S x_rax) /\ ~ E = mz)) $;
+--| The bottom's read and write from `m` with its result and event, the bottom's memory after it in the ELF's
+theorem abp_scReadB (N W K0 F B L S K2 E: class) (m: set) {n: set}: $ abp_scCall N W m K0 F B L mz S K2 E ->
+  mem_raw_readable m B L -> pNat B -> E. n (linux_amd64_readRel m F B L (x_reg S x_rax) n E /\ abp_mem N K2 n) $;
+theorem abp_scWriteB (N W K0 F B L S K2 E: class) (m: set): $ abp_scCall N W m K0 F B L u1 S K2 E ->
+  mem_raw_readable m B L -> pNat B -> linux_amd64_writeRel m F B L (x_reg S x_rax) E /\ abp_mem N K2 m $;
+--| The syscall has an outcome where the window is readable in the bottom's memory, and the ELF steps by it
+theorem abp_scExists (N W M K0 C: class) (F B L r k: set) {s m e: set}: $ abp_scAt N W M K0 F B L C r k ->
+  (C = mz \/ C = u1) -> mem_raw_readable M B L -> pNat B -> E. s E. m E. e (elf_syscall k r s m e /\ elf_image m N = W) $;
+theorem abp_scGo (N V: class) (p r k s m e: set): $ pNat p -> xSet V -> elf_image k N = V -> abp_cSys V p ->
+  elf_syscall k r s m e -> elf_image m N = V -> pr (elf_state p r k) (pr e (elf_state (pAdd p u2) s m)) e. elf_step N $;
