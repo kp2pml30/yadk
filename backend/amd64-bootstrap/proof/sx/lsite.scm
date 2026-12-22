@@ -9,6 +9,7 @@
 		(prefix (only (backend amd64-bootstrap proof sx obl) F) backend/amd64-bootstrap/proof/sx/obl:)
 		(prefix (only (bootstrap sx-compiler decode nat lsum) F) bootstrap/sx-compiler/decode/nat/lsum:)
 		(prefix (only (backend amd64-bootstrap proof sx cat) F) backend/amd64-bootstrap/proof/sx/cat:)
+		(prefix (only (backend amd64-bootstrap proof sx oexit) F) backend/amd64-bootstrap/proof/sx/oexit:)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:))
 	(export F)
 	(begin
@@ -16,6 +17,7 @@
 		(import-unit F backend/amd64-bootstrap/proof/sx/obl:F)
 		(import-unit F bootstrap/sx-compiler/decode/nat/lsum:F)
 		(import-unit F backend/amd64-bootstrap/proof/sx/cat:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/oexit:F)
 		(import-unit F logic/nat/peano/logic/cong:F)
 		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
 		(define (tr . l) (trl l))

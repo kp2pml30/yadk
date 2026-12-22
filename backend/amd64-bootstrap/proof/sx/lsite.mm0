@@ -1,6 +1,7 @@
 import "obl.mm0";
 import "../../../../bootstrap/sx-compiler/decode/nat/lsum.mm0";
 import "cat.mm0";
+import "oexit.mm0";
 
 --| The first `n` of a list followed by another are the `n` of the first
 theorem abs_takeApp (K A R: class): $ sxx_allSized K -> sx_isList K A -> sx_isList K R -> list_take (list_append A R) (list_len A) = A $;
