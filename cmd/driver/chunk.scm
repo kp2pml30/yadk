@@ -1,13 +1,15 @@
 # The theorem of `ya-prove sx` with its value in pieces: mm0-c's stack holds terms some 20000 deep, an
 # ELF as a list is 80000. (sx-cmd-cut TERM) → (values TOP DEFS): each subterm, the root aside, whose
-# height reaches 64 becomes the nullary def sx_cmd_oK, K in postorder; DEFS ((NAME BODY) ...) deepest
-# first, TOP the root over them. (sx-cmd-goals ENV CALL OPTIONS WRONG) the declarations for (generate F
-# ...): the evaluator's of CALL = V (bootstrap sx eval eval), the defs of V cut, the local lemmas sx_cmd_eK:
-# sx_cmd_oK = W (W the evaluator's value at that place, by the congruences sx_S_eq of the encoding)
-# and pub sx_cmd_result: CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
+# height reaches 64 becomes the nullary def sx_cmd_oK, K in postorder, and so does each distinct numeral of
+# 1 to 255 that is not the rest of a longer one, 1 def for all its places; DEFS ((NAME BODY) ...), each after
+# those it uses, TOP the root over them. (sx-cmd-facts CALL FACTS) → ((sx_cmd_tK W) ...), W the
+# fact number K of FACTS, a list, with argument K of CALL after it. (sx-cmd-goals ENV CALL FACTS OPTIONS WRONG) the
+# declarations for (generate F ...): pub sx_cmd_tK of those facts, the evaluator's of CALL = V (bootstrap sx eval
+# eval), the defs of V cut, the local lemmas sx_cmd_eK: sx_cmd_oK = W (W the evaluator's value at its first place,
+# by the congruences sx_S_eq of the encoding) and pub sx_cmd_result: CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
 (define-library (cmd driver chunk)
-	(import (owl toplevel) (only (mm0 env) env-names) (only (bootstrap sx eval eval) sx-eval-start sx-eval sx-eval-decls sx-eval-view))
-	(export sx-cmd-cut sx-cmd-goals sx-cmd-wrong auto-options)
+	(import (owl toplevel) (only (mm0 env) env-names) (only (bootstrap sx eval eval) sx-eval-stream sx-eval sx-eval-view sx-eval-goals))
+	(export sx-cmd-cut sx-cmd-facts sx-cmd-goals sx-cmd-wrong auto-options)
 	(begin
 		(define height 64)
 
@@ -16,23 +18,39 @@
 
 		(define (sx-cmd-wrong t) (if (pair? (cdr t)) (cadr t) (list 'ws_pr t t)))
 
-		# a term → (values TERM' HEIGHT DEFS K), DEFS newest first
-		(define (cut e defs k root)
-			(if (null? (cdr e))
-				(values e 1 defs k)
-				(lets ((args h defs k
-							(let loop ((xs (cdr e)) (out '()) (h 0) (defs defs) (k k))
-								(if (null? xs)
-									(values (reverse out) h defs k)
-									(lets ((x hx defs k (cut (car xs) defs k #f)))
-										(loop (cdr xs) (cons x out) (max h hx) defs k)))))
-						(e (cons (car e) args)) (h (+ h 1)))
-					(if (and (>= h height) (not root))
-						(let ((name (sym "sx_cmd_o" k))) (values (list name) 1 (cons (list name e) defs) (+ k 1)))
-						(values e h defs k)))))
+		(define (digit? e) (memq (car e) '(sx_B0 sx_B1)))
+
+		# the number below 256 that numeral e, not Z, writes without leading zeros, or #false
+		(define (octet e)
+			(let loop ((e e) (bit 1) (n 0))
+				(cond
+					((eq? (car e) 'sx_Z) (and (>= (* 2 n) bit) n))
+					((or (= bit 256) (not (digit? e))) #f)
+					(else (loop (cadr e) (* 2 bit) (if (eq? (car e) 'sx_B1) (+ n bit) n))))))
+
+		# a term → (values TERM' HEIGHT DEFS K OCTETS), DEFS newest first, OCTETS an ff of octet → its def's name; at
+		# says where e is: root, digit, the rest of a numeral, or arg
+		(define (cut e defs k octets at)
+			(let ((n (and (eq? at 'arg) (digit? e) (octet e))))
+				(cond
+					((null? (cdr e)) (values e 1 defs k octets))
+					((and n (get octets n #f)) => (λ (name) (values (list name) 1 defs k octets)))
+					(n (let ((name (sym "sx_cmd_o" k))) (values (list name) 1 (cons (list name e) defs) (+ k 1) (put octets n name))))
+					(else
+						(lets ((below (if (digit? e) 'digit 'arg))
+								(args h defs k octets
+									(let loop ((xs (cdr e)) (out '()) (h 0) (defs defs) (k k) (octets octets))
+										(if (null? xs)
+											(values (reverse out) h defs k octets)
+											(lets ((x hx defs k octets (cut (car xs) defs k octets below)))
+												(loop (cdr xs) (cons x out) (max h hx) defs k octets)))))
+								(e (cons (car e) args)) (h (+ h 1)))
+							(if (and (>= h height) (not (eq? at 'root)))
+								(let ((name (sym "sx_cmd_o" k))) (values (list name) 1 (cons (list name e) defs) (+ k 1) octets))
+								(values e h defs k octets)))))))
 
 		(define (sx-cmd-cut e)
-			(lets ((top h defs k (cut e '() 0 #t))) (values top (reverse defs))))
+			(lets ((top h defs k octets (cut e '() 0 empty 'root))) (values top (reverse defs))))
 
 		(define (ax-mps name ps) (fold (λ (acc p) (list 'ax_mp p acc)) name ps))
 
@@ -63,11 +81,13 @@
 					(cons 'congs (append '(sx_indCong rec_appEqA) (pick (λ (s) (ends? s "__rcEq")))))
 					'(ctors ws_pr))))
 
-		(define (sx-cmd-goals env call options wrong)
-			(lets ((options (if (assq 'auto options) (append (auto-options env) (filter (λ (o) (not (eq? (car o) 'auto))) options)) options))
-					(st (sx-eval-start env 'sxcmd options))
-					(v p st (sx-eval st call))
-					(decls (sx-eval-decls st))
+		# options OS with the names that MORE gives for the same options after theirs, and its other options
+		(define (with-options os more)
+			(append (map (λ (o) (let ((m (assq (car o) more))) (if m (append o (cdr m)) o))) os) (filter (λ (m) (not (assq (car m) os))) more)))
+
+		# the evaluation from st, and the declarations after its helpers: (values DECLS ST)
+		(define (goals st call wrong)
+			(lets ((v p st (sx-eval st call))
 					(see (λ (w) (sx-eval-view st w)))
 					# the value written out
 					(tree (let tree ((w v)) (let ((n (see w))) (cons (car n) (map tree (cdr n))))))
@@ -82,22 +102,35 @@
 							(let* ((n (see w)) (ps (map (λ (xy) (same (car xy) (cdr xy) lemma)) (zip cons (cdr c) (cdr n)))))
 								(and (any (λ (x) x) ps) (ax-mps (sym (car c) "_eq") (map (λ (x) (or x 'mEqId)) ps)))))))
 				(lets ((places
-							# each cut def → the evaluator's value at its place
+							# each cut def → the evaluator's value at its first place
 							(let walk ((c top) (w v) (acc empty))
 								(cond
+									((get acc (car c) #f) acc)
 									((and (null? (cdr c)) (get cuts (car c) #f)) => (λ (b) (walk b w (put acc (car c) w))))
 									((null? (cdr c)) acc)
 									(else (let ((n (see w))) (fold (λ (acc xy) (walk (car xy) (cdr xy) acc)) acc (zip cons (cdr c) (cdr n))))))))
 						(lemma (λ (name) (sym "sx_cmd_e" (string->symbol (substring (symbol->string name) 8 (string-length (symbol->string name)))))))
 						(rhs (if wrong (sx-cmd-wrong top) top))
 						(q (same top v lemma)))
-					(append decls
-						(map (λ (d) (list 'pub (list 'def (car d) '() '(class ()) '() (cadr d)) #f)) defs)
-						(map
-							(λ (d)
-								(let ((w (get places (car d) #f)))
-									(list 'local (list 'theorem (lemma (car d)) '() '() (list 'wceq (list (car d)) w)) (or (same (cadr d) w lemma) 'mEqId))))
-							defs)
-						(list
-							(list 'pub (list 'theorem 'sx_cmd_result '() '() (list 'wceq call rhs))
-								(cond ((and p q) (list 'mEqTr p (list 'sxe_sym q))) (p p) (q (list 'sxe_sym q)) (else 'mEqId))))))))))
+					(values
+						(append
+							(map (λ (d) (list 'pub (list 'def (car d) '() '(class ()) '() (cadr d)) #f)) defs)
+							(map
+								(λ (d)
+									(let ((w (get places (car d) #f)))
+										(list 'local (list 'theorem (lemma (car d)) '() '() (list 'wceq (list (car d)) w)) (or (same (cadr d) w lemma) 'mEqId))))
+								defs)
+							(list
+								(list 'pub (list 'theorem 'sx_cmd_result '() '() (list 'wceq call rhs))
+									(cond ((and p q) (list 'mEqTr p (list 'sxe_sym q))) (p p) (q (list 'sxe_sym q)) (else 'mEqId)))))
+						st))))
+
+		(define (sx-cmd-facts call facts)
+			(zip (λ (k w) (list (sym "sx_cmd_t" k) w)) (iota 0 1 (length facts))
+				(zip (λ (f x) (append f (list x))) facts (cdr call))))
+
+		(define (sx-cmd-goals env call facts options wrong)
+			(lets ((os (if (assq 'auto options) (with-options (auto-options env) (filter (λ (o) (not (eq? (car o) 'auto))) options)) options))
+					# helpers of a prefix of their own, so that those of the evaluation keep their names
+					(typing (sx-eval-goals env 'sxty (map (λ (g) (list (car g) (list 'fact (cadr g)))) (sx-cmd-facts call facts)) os)))
+				(append typing (sx-eval-stream env 'sxcmd os (λ (st) (goals st call wrong))))))))

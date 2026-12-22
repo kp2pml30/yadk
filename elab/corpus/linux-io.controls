@@ -1,0 +1,55 @@
+{
+	"spec": [
+		[
+			"exit-0-with-part",
+			"(io_exits h mz -> io_allRead h /\\ E. o (F = io_ok o /\\ b = io_low o))",
+			"(io_exits h mz -> io_allRead h /\\ E. o (F = io_ok o /\\ io_low o = mz))"
+		],
+		[
+			"exit-1-after-output",
+			"(io_exits h u1 -> io_allRead h /\\ (F = io_err /\\ b = mz))",
+			"(io_exits h u1 -> io_allRead h /\\ (F = io_err /\\ ~ b = mz))"
+		],
+		[
+			"end-of-stdin-not-seen",
+			"(r = mz /\\ d = mz) /\\ E. f",
+			"(r = u1 /\\ d = mz) /\\ E. f"
+		],
+		[
+			"write-to-stderr",
+			"E = linux_amd64_writeEvent u1 b r) /\\ (\n    io_moved n r",
+			"E = linux_amd64_writeEvent u2 b r) /\\ (\n    io_moved n r"
+		]
+	],
+	"source": [
+		[
+			"output-before-the-end",
+			[
+				[
+					"model/linux/io.scm",
+					"E. f (io_at i F a f /\\ T = io_result f mz)",
+					"E. f (io_at i F a f /\\ T = io_result f a)"
+				],
+				[
+					"model/linux/io.mm0",
+					"E. f (io_at i F a f /\\ T = io_result f mz)",
+					"E. f (io_at i F a f /\\ T = io_result f a)"
+				]
+			],
+			"model/linux/io-history",
+			"ioReadAt"
+		],
+		[
+			"one-octet-is-an-error",
+			[
+				[
+					"model/linux/io-history.scm",
+					"(theorem F ioOneMoved () #\"io_moved u1 u1\"",
+					"(theorem F ioOneMoved () #\"io_moved mz u1\""
+				]
+			],
+			"model/linux/io-history",
+			"ioOneMoved"
+		]
+	]
+}

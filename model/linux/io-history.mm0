@@ -1,0 +1,44 @@
+import "io.mm0";
+import "../yair/bottom/example.mm0";
+--| `y` is reached from `x` in 0 or more steps of `R`
+def io_chain (x: set) (R: class) (y .n: set): wff = $ E. n foldVal x R n y $;
+--| `e` is one of the events of the history `h`
+def io_adds (.x .y .e: set): class = $ relationClass x y (E. e y = pr e x) $;
+def io_has (h e .k .x: set): wff = $ E. k E. x (x = pr e k /\ io_chain x io_adds h) $;
+--| The octets that the event `E` moved, if it is a call for the file `W`: those read, or those that a write took
+def io_octets (W E: class) (.x .n .r .d .b: set): class = $ {x | E. n E. r E. d (E = linux_amd64_readEvent W n r d /\ x ec. d) \/
+  E. b E. r ((E = linux_amd64_writeEvent W b r /\ ~ linux_amd64_error r) /\ x ec. seq_take b r)} $;
+--| `a` is what all events of `h` moved for the file `W`, in their order
+def io_logStep (W: class) (.x .y .h .a .e .b: set): class = $ relationClass x y (E. h E. a E. e E. b (
+  (x = pr h a /\ y = pr (pr e h) b) /\ b = io_cat a (io_octets W e))) $;
+def io_log (W: class) (h a .x .y: set): wff = $ E. x E. y ((x = pr mz mz /\ y = pr h a) /\ io_chain x (io_logStep W) y) $;
+--| The octets read from stdin, and those written to stdout
+def io_in (h a: set): wff = $ io_log mz h a $;
+def io_out (h a: set): wff = $ io_log u1 h a $;
+--| A read of stdin said that there is no more
+def io_allRead (h .e .n: set): wff = $ E. e E. n ((paLT mz n /\ e = linux_amd64_readEvent mz n mz mz) /\ io_has h e) $;
+def io_exits (h: set) (C: class) (.e: set): wff = $ E. e (e = linux_amd64_exitEvent C /\ io_has h e) $;
+--| The calls that there may be: a read of stdin, a write to stdout, an exit with 0, 1, 2 or 3
+def io_call (E: class) (.n .r .d .b: set): wff = $
+  E. n E. r E. d E = linux_amd64_readEvent mz n r d \/ E. b E. r E = linux_amd64_writeEvent u1 b r \/
+  ((E = linux_amd64_exitEvent mz \/ E = linux_amd64_exitEvent u1) \/
+   (E = linux_amd64_exitEvent u2 \/ E = linux_amd64_exitEvent (Tb1 u1))) $;
+--| Every history has exactly 1 sequence of octets read and 1 of octets written
+theorem io_logOne (W: class) (h a b: set): $ io_log W h a -> io_log W h b -> a = b $;
+theorem io_inOut {i a b: set} (F: class i) (h: set): $ h ec. io_traces i F ->
+  E. a (io_in h a /\ x_seq a) /\ E. b (io_out h b /\ x_seq b) $;
+--| What `io_traces` says. For a history `h` with the input `i` and the output `b`: if something was written, all input was
+--| read before, `F` is a result and the output is a start of it; after exit 0 it is all of it; after exit 1 `F` is an error
+--| and nothing was written; and there are no other calls and exit codes than those of `io_call`
+theorem io_tracesSay {i o: set} (F: class i) (h b e: set): $ h ec. io_traces i F -> io_in h i -> io_out h b ->
+  ((~ b = mz -> io_allRead h /\ E. o (F = io_ok o /\ io_starts (io_low o) b)) /\
+   (io_exits h mz -> io_allRead h /\ E. o (F = io_ok o /\ b = io_low o))) /\
+  ((io_exits h u1 -> io_allRead h /\ (F = io_err /\ b = mz)) /\ (io_has h e -> io_call e)) $;
+--| A history without its last event is one too, so the above holds at each moment of a run
+theorem traces_tail (I S: class) (e h: set): $ pr e h e. traces I S -> h ec. traces I S $;
+--| No state but the end is without a step: `io_traces` has no undefined behaviour
+theorem io_noUb {i: set} (F: class i) (s: set): $ ~ run_ub (io_step i F) s $;
+--| A run that ends well: `cat` of the 1 octet `x`
+theorem io_catRuns {i: set} (x: set): $ word_below word_mod8 x ->
+  pr (linux_amd64_exitEvent mz) (pr (linux_amd64_writeEvent u1 (bytes_one x) u1) (pr (linux_amd64_readEvent mz u1 mz mz)
+    (pr (linux_amd64_readEvent mz u1 u1 (bytes_one x)) mz))) e. io_traces i (io_ok i) $;

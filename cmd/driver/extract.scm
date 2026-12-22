@@ -1,7 +1,8 @@
 # The output a checked `ya-prove sx` theorem names, from the .mm0 mm0-c judged (as hello-extract.scm):
 #   ya-elab cmd/driver/extract.scm SPEC.mm0 CLAIM.mm0 ROOT FN MODE IN UNTRUSTED OUT
 # SPEC's declarations must be CLAIM's and the shipped files' under ROOT ((cmd driver trust): ZF's axioms, the
-# expected numerals and pairs), CLAIM's own nullary defs sx_cmd_oK and, last, theorem sx_cmd_result.
+# expected numerals and pairs), CLAIM's own nullary defs sx_cmd_oK, theorems sx_cmd_tK: P .. A, A argument
+# K (from 0) of sx_cmd_result as it stands there, no binders and no hypotheses, and, last, theorem sx_cmd_result.
 # SPEC must have theorem sx_cmd_result: FN A1 .. An = V, no binders and no hypotheses, FN a def. The
 # Ai and V must be values: a constructor def sx_S (X1 .. Xk) = sx_node sym_S (ws_pr X1 (.. (ws_pr Xk
 # mz))) applied to values, sx_node (S A) = ws_pr S A, the name of S the UTF-8 octets that are the
@@ -19,10 +20,16 @@
 
 (define usage "usage: ya-elab cmd/driver/extract.scm SPEC.mm0 CLAIM.mm0 ROOT FN MODE IN UNTRUSTED OUT")
 
+(define (fact? d) (and (eq? (decl-kind d) 'theorem) (prefix? "sx_cmd_t" (symbol->string (decl-name d)))))
+
 (define (own? ds)
 	(and (pair? ds) (eq? (decl-kind (last ds #f)) 'theorem) (eq? (decl-name (last ds #f)) 'sx_cmd_result)
-		(all (λ (d) (and (eq? (decl-kind d) 'def) (prefix? "sx_cmd_o" (symbol->string (decl-name d)))
-					(null? (caddr d)) (equal? (cadddr d) '(class ())) (null? (list-ref d 4))))
+		(all (λ (d)
+				(case (decl-kind d)
+					((def) (and (prefix? "sx_cmd_o" (symbol->string (decl-name d)))
+						(null? (caddr d)) (equal? (cadddr d) '(class ())) (null? (list-ref d 4))))
+					((theorem) (fact? d))
+					(else #f)))
 			(reverse (cdr (reverse ds))))))
 
 (define (nat->value n) (if (= n 0) 'Z (list (if (even? n) 'B0 'B1) (nat->value (quotient n 2)))))
@@ -111,6 +118,14 @@
 								(if (not (and (null? (caddr t)) (null? (cadddr t)) (eq? (car c) 'wceq) (pair? (cadr c)) (eq? (car (cadr c)) fn)))
 									(fail "sx_cmd_result is not " fn " .. = V without binders and hypotheses"))
 								(lookup 'def fn)
+								(for-each
+									(λ (d)
+										(let ((w (list-ref d 4)))
+											(if (not (and (null? (caddr d)) (null? (cadddr d)) (pair? (cdr w))
+														(any (λ (kx) (and (eq? (decl-name d) (string->symbol (string-append "sx_cmd_t" (number->string (car kx))))) (equal? (last w #f) (cdr kx))))
+															(zip cons (iota 0 1 (length (cdr (cadr c)))) (cdr (cadr c))))))
+												(fail (decl-name d) " is not a fact of the argument of " fn " of its number, without binders and hypotheses"))))
+									(filter fact? decls))
 								(lets ((src (or (read-file-string fs in) (fail "cannot read " in)))
 										(ins (map input (let ((r (read-ll src))) (if r (force-ll r) (fail in ": not read as data")))))
 										(args (map value (cdr (cadr c))))

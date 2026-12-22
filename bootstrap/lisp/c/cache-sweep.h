@@ -85,10 +85,13 @@ static int cache_sweep_due(int root, uint64_t limit) {
    close(fd);
    return due;
 }
-/* spec = (limit-MiB namespace ...); each namespace is a list of path components. */
+/* spec = (limit-MiB keep-seconds namespace ...); each namespace is a list of path components. */
 static word sweep_cache(const char *path, word spec) {
-   if (!pairp(spec) || !fixnump(G(spec, 1))) return IFALSE;
+   if (!pairp(spec) || !fixnump(G(spec, 1)) || !pairp(G(spec, 2)) || !fixnump(G(G(spec, 2), 1))) return IFALSE;
    uint64_t limit = immval(G(spec, 1)) * (uint64_t)1048576;
+   double keep = immval(G(G(spec, 2), 1));
+   time_t now = time(NULL);
+   spec = G(spec, 2);
    int base = cache_dir(AT_FDCWD, path), roots[16], n = 0;
    if (base < 0) return IFALSE;
    struct cache_files fs = {0};
@@ -113,6 +116,7 @@ static word sweep_cache(const char *path, word spec) {
       qsort(fs.v, fs.n, sizeof(*fs.v), cache_oldest);
       for (size_t i = 0; i < fs.n && fs.bytes > limit; i++) {
          struct cache_file *f = &fs.v[i];
+         if (keep && difftime(now, f->used.tv_sec) < keep) break;
          int fd = dup(f->root);
          for (int j = 0; *f->prefix && j < 6 && fd >= 0; j += 3) {
             int sub = cache_dir(fd, f->prefix + j);
