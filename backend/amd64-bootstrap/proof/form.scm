@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (model amd64 mem sem) bkM-ne bkM-add)
+		(only (model amd64 mem sem) bkM-ne bkM-add bkM-nat)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(only (backend amd64-bootstrap proof cpu) named-by)
 		(prefix (only (backend amd64-bootstrap proof cpu) F) backend/amd64-bootstrap/proof/cpu:)
@@ -160,4 +160,35 @@
 					`(iand (sylc abp_imm4 (La1i mEqId) ,(p '(anr anr anl anl)))
 						(iand ,(p '(anr anr anl anr))
 							(Lmpd ,(p '(anr anr anr))
-								(eord (exp (orld (iand ,pick ,(p '(anr anr))))) (exp (orrd (iand ,pick ,(p '(anr anr))))))))))))))
+								(eord (exp (orld (iand ,pick ,(p '(anr anr))))) (exp (orrd (iand ,pick ,(p '(anr anr))))))))))))
+
+		# MOV rax, imm64: REX.W leaves no high bit of the register, and B8 no low ones
+		(theorem F abp_rexC ((A B class)) #"A = B -> a64_rex mz A = a64_rex mz B" (proof (by congr)))
+		(theorem F abp_gprC ((A B C D class)) #"A = B /\ C = D -> a64_gpr A C = a64_gpr B D" (proof (by congr)))
+		(theorem F abp_movEffJ ((R S J L V class)) #"J = L -> (x_movEffect R S J V <-> x_movEffect R S L V)" (proof (by congr)))
+		(theorem F pub abp_movRax ((V P R K N S K2 class))
+			#"a64_at V P mz x_rexW /\ a64_at V P u1 x_movRax -> cpu_ins V P R K N S K2 -> (x_fetchImm V P /\ N = pAdd P x_lenMov) /\ (x_movEffect R S x_rax (x_imm V P) /\ K2 = K)"
+			(let* ((byte (λ (path at) `(sylc Teqtr3 (Lsyl anr ,(p path)) (Lsyl anr ,(p at)))))
+					(rex-eq (λ (up) (byte (append up '(anr anr anl anl)) (append up '(anl anl anl anl)))))
+					(n-rax `(La1i ,(bkM-nat 184)))
+					(l0 `(Lmpd (mEqTrd ,(byte '(anr anr anl anr) '(anl anl anl anr)) (opsSym (Dadd02 ,n-rax)))
+						(Lmpd ,n-rax (sylc word_cancel ,(p '(anr anl anr anl)) (La1i pZeroNat)))))
+					# REX 49 if h is 1
+					(r49 `(mEqTrd (Taddeq2d (mEqTrd (Lsyl Taddeq1 (La1i (Tmul02 ,(bkM-nat 4)))) (La1i (Tadd01 ,(bkM-nat 1)))))
+						(La1i ,(bkM-add 72 1))))
+					(h1 `(sylc absurd (La1i ,(bkM-ne 73 72))
+						(mEqTrd (opsSym ,r49) (mEqTrd (Lsyl abp_rexC (opsSym anr)) ,(rex-eq '(anl))))))
+					(h0 `(Lmpd ,(p '(anr anl anl)) (eord (exp anr) (exp ,h1))))
+					(gpr `(mEqTrd (Lsyl abp_gprC (iand ,h0 ,l0))
+						(mEqTrd (Lsyl Taddeq1 (La1i (Tmul02 ,(bkM-nat 8)))) (La1i (Tadd02 pZeroNat))))))
+				(of-form 'abp_movIOf 'anl '()
+					`(Lmpd ,(p '(anr anr anl)) ,(chain '((h . #f) (l . #f))
+						`(exp (iand (iand ,(p '(anr anr anr anl)) ,(p '(anr anr anr anr anl)))
+							(iand (mpbid (Lsyl abp_movEffJ ,gpr) ,(p '(anr anr anr anr anr))) ,(p '(anl anr anr anr))))))))))
+		# MOV [rax], cl and RET
+		(theorem F pub abp_storeCl ((V P R K N S K2 class) (bound o set))
+			#"a64_at V P mz cpu_x88 /\ a64_at V P u1 cpu_x08 -> cpu_ins V P R K N S K2 -> (N = pAdd P u2 /\ S = R) /\ E. o (paRem (x_reg R x_rcx) word_mod8 o /\ mem_raw_storeRel K (x_reg R x_rax) u1 o K2)"
+			'(exp @ Lsyl anr @ sylc abp_storeClOf (Lsyl anl anl) anr))
+		(theorem F pub abp_ret ((V P R K N S K2 class) (bound x t set))
+			#"a64_at V P mz cpu_xC3 -> cpu_ins V P R K N S K2 -> E. x E. t (cpu_pop K R x t /\ ((N = x /\ K2 = K) /\ x_movEffect R S cpu_rsp t))"
+			'(exp @ Lsyl anr @ sylc abp_retOf anl anr))))

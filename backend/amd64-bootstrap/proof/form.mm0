@@ -55,3 +55,11 @@ theorem abp_je (V P R K N S K2: class) {d: set}: $ a64_at V P mz x_escape /\ a64
   E. d ((cpu_four V P u2 /\ cpu_sx (cpu_d4 V P u2) u80000000 d) /\ ((S = R /\ K2 = K) /\
     (cpu_bit (x_reg R x_flags) u40 u1 /\ N = a64_wrap (pAdd (pAdd P (Tb0 (Tb1 u1))) d) \/
      cpu_bit (x_reg R x_flags) u40 mz /\ N = pAdd P (Tb0 (Tb1 u1))))) $;
+--| MOV rax, imm64
+theorem abp_movRax (V P R K N S K2: class): $ a64_at V P mz x_rexW /\ a64_at V P u1 x_movRax -> cpu_ins V P R K N S K2 ->
+  (x_fetchImm V P /\ N = pAdd P x_lenMov) /\ (x_movEffect R S x_rax (x_imm V P) /\ K2 = K) $;
+--| MOV [rax], cl and RET
+theorem abp_storeCl (V P R K N S K2: class) {o: set}: $ a64_at V P mz cpu_x88 /\ a64_at V P u1 cpu_x08 -> cpu_ins V P R K N S K2 ->
+  (N = pAdd P u2 /\ S = R) /\ E. o (paRem (x_reg R x_rcx) word_mod8 o /\ mem_raw_storeRel K (x_reg R x_rax) u1 o K2) $;
+theorem abp_ret (V P R K N S K2: class) {x t: set}: $ a64_at V P mz cpu_xC3 -> cpu_ins V P R K N S K2 ->
+  E. x E. t (cpu_pop K R x t /\ ((N = x /\ K2 = K) /\ x_movEffect R S cpu_rsp t)) $;
