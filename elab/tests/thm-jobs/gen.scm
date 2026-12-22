@@ -51,6 +51,17 @@
 			((9) (list (thm (sym "u" i) '() '() (let open ((i i) (k 5)) (if (= k 0) (d i) (let ((e (open (- i 1) (- k 1)))) (list 'im e e)))) (sym "t" i))))
 			(else '()))))
 
+(define (nest n f e) (if (= n 0) e (nest (- n 1) f (f e))))
+(define (over e) (list 'im '(P (zero)) e))
+
+# what a proof of 2048 levels makes, against values in values of 256 levels each: a job has all their bodies
+(define long
+	(append
+		(list (thm 'cg '((reg a wff ()) (reg b wff ()) (reg c wff ())) '((h (im a b))) '(im (im c a) (im c b)) '(ax_mp ax_2 (ax_mp ax_1 h))))
+		(map (λ (i) (list 'local (list 'def (sym "n" i) '() '(wff ()) '() (nest 256 over (if (= i 0) '(P (zero)) (list (sym "n" (- i 1)))))) #f))
+			(iota 0 1 8))
+		(list (thm 'long '() '() (list 'im (nest 2048 over '(P (zero))) '(n7)) (nest 2048 (λ (p) (list 'cg p)) 'id)))))
+
 (define (wrong name)
 	(cond
 		((equal? name "failed") (list (thm 'bad '() '() '(P (zero)) 'id) (thm 'cites '() '() '(im (P (zero)) (P (zero))) '(ax_1 bad)) (thm 'later '() '() '(P (zero)) 'nowhere)))
@@ -79,7 +90,7 @@
 					(define to (if (equal? m "pieces") (min 700 (+ from 150)) 700))
 					(define (rest) (pieces to))
 					(append
-						(foldr append '() (map (λ (i) (if (= i 350) (append (wrong m) (round i m)) (round i m))) (iota from 1 to)))
+						(foldr append '() (map (λ (i) (if (= i 350) (append long (wrong m) (round i m)) (round i m))) (iota from 1 to)))
 						(if (= to 700) '() rest)))))))
 # one written out after the generated ones
 (theorem F local after () #"P zero -> P zero" '(ax_mp (ax_1 id) t699))
