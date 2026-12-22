@@ -26,22 +26,6 @@
 		# the proof for the form at PATH: the sets are the hypotheses 1 to (length bnd), the facts the tree TREE
 		(define (form-proof nh bnd cgs tree path)
 			(exps nh `(Lsyl abs_klO1 (Lsyl (!! abs_klU1 n k s y) ,(fold (λ (acc p) (list p acc)) (wit bnd cgs (map (λ (i) (h i nh)) (iota 1 1 (+ (length bnd) 1))) (cj nh tree)) (reverse path))))))
-		# --kTail from the facts of its 2 disjuncts
-		(theorem F local abs_klUT ((W Q I X N D class) (bound m set))
-			#"(N = u40 /\ (D = pAdd I (Tb1 (Tb1 u1)) /\ abp_kPut W (pAdd Q I) X) \/
-  paLT N u40 /\ (D = pAdd I (Tb1 (Tb1 (Tb1 u1))) /\ E. m (pAdd m N = u40 /\
-    ((abp_kShl W (pAdd Q I) m /\ abp_kShr W (pAdd Q (pAdd I u4)) m) /\ abp_kPut W (pAdd Q (pAdd I u8)) X)))) -> abp_kTail W Q I X N D"
-			'Lid)
-		(theorem F pub abs_kopTailW ((W Q I X N D class))
-			#"N = u40 -> D = pAdd I (Tb1 (Tb1 u1)) -> abp_kPut W (pAdd Q I) X -> abp_kTail W Q I X N D"
-			(exps 3 `(Lsyl (!! abs_klUT m) (orld (iand ,(h 1 3) (iand ,(h 2 3) ,(h 3 3)))))))
-		(define (tailn-phi m) (s "pAdd " m " N = u40 /\\ ((abp_kShl W (pAdd Q I) " m " /\\ abp_kShr W (pAdd Q (pAdd I u4)) " m ") /\\ abp_kPut W (pAdd Q (pAdd I u8)) X)"))
-		(theorem F local abs_k1Tn1 ((W Q I X N UU VV class)) (s "UU = VV -> (" (tailn-phi "UU") " <-> " (tailn-phi "VV") ")") '(:steps (by congr)))
-		(theorem F pub abs_kopTailN ((W Q I X N D M class))
-			#"paLT N u40 -> D = pAdd I (Tb1 (Tb1 (Tb1 u1))) -> ws_isSet M -> pAdd M N = u40 -> abp_kShl W (pAdd Q I) M -> abp_kShr W (pAdd Q (pAdd I u4)) M -> abp_kPut W (pAdd Q (pAdd I u8)) X -> abp_kTail W Q I X N D"
-			(lets ((g (λ (k) (h k 7)))
-					(m (mp* '(!! abs_klExI m abs_k1Tn1) (g 3) `(iand ,(g 4) (iand (iand ,(g 5) ,(g 6)) ,(g 7))))))
-				(exps 7 `(Lsyl (!! abs_klUT m) (orrd (iand ,(g 1) (iand ,(g 2) ,m)))))))
 		# --1 operand moved: zext, word, code
 		(define (zext-phi n y) (s "F = yb_zext " n " " y " /\\ (V = yb_bv " n " /\\ abp_kMove W Q X " y " D)"))
 		(theorem F local abs_k1Zx1 ((F D V W Q X UU VV class) (bound y set)) (cg-text zext-phi '("N" "Y") '("n" "y") 1) '(:steps (by congr)))

@@ -1,4 +1,4 @@
-import "lsite.mm0";
+import "opkd.mm0";
 
 --| The octets of `ab_op` of zext, word and code (PUSH, POP), of trunc and of shl at their widths, of the shifts and of the 0 of K of 64 or more
 theorem abs_dZext (X N Y: class): $ sx_isNat X -> sx_isNat Y -> natv (ab_len (ab_op X (sx_bZext N Y))) = Tb0 (Tb0 (Tb1 u1)) $;

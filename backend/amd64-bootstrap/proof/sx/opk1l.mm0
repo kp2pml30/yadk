@@ -1,9 +1,5 @@
 import "opkb.mm0";
 
---| kTail from the facts of its disjuncts: the result of 64 bits, and of fewer bits with the mask `M` of the 2 shifts
-theorem abs_kopTailW (W Q I X N D: class): $ N = u40 -> D = pAdd I (Tb1 (Tb1 u1)) -> abp_kPut W (pAdd Q I) X -> abp_kTail W Q I X N D $;
-theorem abs_kopTailN (W Q I X N D M: class): $ paLT N u40 -> D = pAdd I (Tb1 (Tb1 (Tb1 u1))) -> ws_isSet M -> pAdd M N = u40 ->
-  abp_kShl W (pAdd Q I) M -> abp_kShr W (pAdd Q (pAdd I u4)) M -> abp_kPut W (pAdd Q (pAdd I u8)) X -> abp_kTail W Q I X N D $;
 --| `abp_kOp` of zext, word, code, trunc, shl and lshr, from the facts that the definition has: the sets of the witnesses, the op, the octets and the values
 theorem abs_kopZext (P L W Q X F T D V N Y: class): $ ws_isSet N -> ws_isSet Y -> F = yb_zext N Y -> V = yb_bv N -> abp_kMove W Q X Y D ->
   abp_kOp P L W Q X F T D V $;

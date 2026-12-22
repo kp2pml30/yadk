@@ -7,11 +7,11 @@
 		(only (backend amd64-bootstrap proof sx sym) abs-sym abs-unfolds abs-unfold-name abs-mm0)
 		(only (backend amd64-bootstrap proof sx lits) lit add)
 		(only (backend amd64-bootstrap proof sx opkn) natv-lit)
-		(prefix (only (backend amd64-bootstrap proof sx lsite) F) backend/amd64-bootstrap/proof/sx/lsite:))
+		(prefix (only (backend amd64-bootstrap proof sx opkd) F) backend/amd64-bootstrap/proof/sx/opkd:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/sx/opk1d"))
-		(import-unit F backend/amd64-bootstrap/proof/sx/lsite:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/opkd:F)
 		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
 		(define (tr . l) (trl l))
 		(define (sym p) `(Lsyl Teqcom ,p))
@@ -24,7 +24,6 @@
 		(define (set-of ty) `(Lsyl sx_indSet ,ty))
 		(define (ins n k) (if (= k 0) n `(nat_inc ,(ins n (- k 1)))))
 		(define enc-unfolds '(ab_enc ab_quad_put ab_quad ab_quad_x1 ab_quad_x2 ab_quad_x3))
-		(generate F (λ (env mutation) (abs-unfolds env (quote (ab_len)))))
 		(define (name-of f suffix) (string->symbol (string-append f suffix)))
 		(define enc-fns '("nat_low" "nat_shr" "nat_pred" "nat_inc" "nat_add" "nat_subb" "nat_cmp" "list_append"))
 		(define enc-options
@@ -95,7 +94,7 @@
 		(generate F
 			(λ (env mutation)
 				(map (λ (d) (if (eq? (car d) 'pub) (cons 'local (cdr d)) d))
-					(abs-sym env 'absn enc-options
+					(abs-sym env 'abs1n enc-options
 						`((abs_dnMove () () ,(v-of (push-pop-items 'y 'x))) (abs_dnTr () () ,(v-of (trunc-items 'y 'x))) (abs_dnTrN () () ,(v-of (truncn-items 'y 'x 'm)))
 							(abs_dnSh () () ,(v-of (shl-items 224 'y 'k 'x))) (abs_dnShN () () ,(v-of (shln-items 224 'y 'k 'x 'm))) (abs_dnZr () () ,(v-of (zero-items 'x))))))))
 		(define (numeral-eq v) `(La1i ,(natv-lit v)))
