@@ -57,30 +57,54 @@
 			# -- What the layout needs: every name below 4096, the positions of arguments too, so the cells take at most 4096 words
 			# of the second segment. An op has at most 1 word on the stack; a jump pushes its arguments, then its target once
 			# they are popped, an indirect one its target below them, so at most 4096 words. A block is 1 of the N, a constant
-			# fits 64 bits
+			# fits 64 bits. A width is 1 to 64 and that of the model: of the operands for add, sub and shl, which a block knows
+			# from its parameters at 1, 2, .. and its lets; a load or a store is of 1 or 8 octets
 
 			(define-fn (ab-name (x Nat)) Bool (nat-lt x 4096))
 			(define-fn (ab-names (xs (List Nat))) Bool (match xs ('Nil 'True) (('Cons x r) (if (ab-name x) (ab-names r) 'False))))
 			(define-fn (ab-args (xs (List Nat))) Bool (bool-and (ab-names xs) (nat-lt (list-len xs) 4096)))
-			(define-fn (ab-fits-op (f BOp) (n Nat)) Bool
+			# the width of each name in scope, the latest first; 0 for a code value
+			(define-type Bind (or ('bind Nat Nat)))
+			(define-fn (ab-width (e (List Bind)) (y Nat)) Nat
+				(match e ('Nil 0) (('Cons ('bind x w) r) (if (nat-eq x y) w (ab-width r y)))))
+			(define-fn (ab-params (ts (List BTy)) (i Nat)) (List Bind)
+				(match ts
+					('Nil 'Nil)
+					(('Cons t r) `(Cons (bind ,i ,(match t (('bBv w) w) (('bCodeOf _) 0))) ,(ab-params r (nat-inc i))))))
+			(define-fn (ab-ty (f BOp) (e (List Bind))) Nat
 				(match f
-					(('bConst _ c) (nat-lt c (nat-pow2 64)))
+					((or ('bConst n _) ('bAdd n _ _) ('bSub n _ _) ('bZext n _) ('bTrunc n _) ('bShl n _ _)) n)
+					((or ('bEq _ _) ('bLtu _ _)) 1)
+					(('bLshr _ y) (ab-width e y))
+					(('bLoad _ k) (nat-mul 8 k))
+					((or ('bWord _) ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _)) 64)
+					((or ('bAddr _) ('bCode _ _) ('bStore _ _ _) ('bForget _ _)) 0)))
+			(define-fn (ab-wide (n Nat)) Bool (bool-and (nat-lt 0 n) (nat-lt n 65)))
+			(define-fn (ab-as (n Nat) (e (List Bind)) (y Nat)) Bool (bool-and (ab-wide n) (nat-eq n (ab-width e y))))
+			(define-fn (ab-octets (k Nat)) Bool (match k ((or 1 8) 'True) (_ 'False)))
+			(define-fn (ab-fits-op (f BOp) (n Nat) (e (List Bind))) Bool
+				(match f
+					(('bConst w c) (bool-and (ab-wide w) (nat-lt c (nat-pow2 64))))
 					(('bAddr l) (nat-lt l n))
-					((or ('bAdd _ y z) ('bSub _ y z) ('bEq y z) ('bLtu y z) ('bStore y _ z)) (bool-and (ab-name y) (ab-name z)))
-					((or ('bZext _ y) ('bTrunc _ y) ('bShl _ _ y) ('bLshr _ y) ('bWord y) ('bCode _ y) ('bLoad y _) ('bMmap y)) (ab-name y))
+					((or ('bAdd w y z) ('bSub w y z)) (bool-and (ab-as w e y) (bool-and (ab-name y) (ab-name z))))
+					((or ('bEq y z) ('bLtu y z)) (bool-and (ab-name y) (ab-name z)))
+					(('bStore y k z) (bool-and (ab-octets k) (bool-and (ab-name y) (ab-name z))))
+					(('bShl w _ y) (bool-and (ab-as w e y) (ab-name y)))
+					((or ('bZext w y) ('bTrunc w y)) (bool-and (ab-wide w) (ab-name y)))
+					(('bLoad y k) (bool-and (ab-octets k) (ab-name y)))
+					((or ('bLshr _ y) ('bWord y) ('bCode _ y) ('bMmap y)) (ab-name y))
 					((or ('bRead y z w) ('bWrite y z w)) (bool-and (ab-name y) (bool-and (ab-name z) (ab-name w))))
 					(('bForget _ _) 'True)))
-			(define-fn (ab-fits (t BTerm) (n Nat)) Bool
+			(define-fn (ab-fits (t BTerm) (n Nat) (e (List Bind))) Bool
 				(match t
-					(('bLet x f k) (if (bool-and (ab-name x) (ab-fits-op f n)) (ab-fits k n) 'False))
-					(('bDo g m) (if (ab-fits-op g n) (ab-fits m n) 'False))
-					(('bBranch c u v) (if (ab-name c) (if (ab-fits u n) (ab-fits v n) 'False) 'False))
+					(('bLet x f k) (if (bool-and (ab-name x) (ab-fits-op f n e)) (ab-fits k n `(Cons (bind ,x ,(ab-ty f e)) ,e)) 'False))
+					(('bDo g m) (if (ab-fits-op g n e) (ab-fits m n e) 'False))
+					(('bBranch c u v) (if (ab-name c) (if (ab-fits u n e) (ab-fits v n e) 'False) 'False))
 					(('bJump l xs) (bool-and (nat-lt l n) (ab-args xs)))
 					(('bJumpInd v ys) (bool-and (ab-name v) (ab-args ys)))
 					(('bExit c) (ab-name c))))
 			(define-fn (ab-fits-all (bs (List BBlock)) (n Nat)) Bool
-				(match bs ('Nil 'True) (('Cons ('bBlock _ t) r) (if (ab-fits t n) (ab-fits-all r n) 'False))))
-
+				(match bs ('Nil 'True) (('Cons ('bBlock y t) r) (if (ab-fits t n (ab-params y 1)) (ab-fits-all r n) 'False))))
 			# `None`: a program that does not fit the layout, or code that would reach the second segment
 			(define-fn (ab-image (bs (List BBlock))) (Option (List Nat))
 				(match (ab-fits-all bs (list-len bs))

@@ -495,6 +495,22 @@ def edges():
 		[([], let([(1, ('bConst', 64, 7)), (2, ('bAddr', 1))], ('bExit', 1)))],
 		[([], let([(1, ('bConst', 64, 7))], ('bJump', 1, [])))],
 		[([], let([(1, ('bConst', 64, 2**64))], ('bExit', 1)))],
+		# widths not 1 to 64 or not those of the operands, and loads and stores of neither 1 nor 8 octets
+		*(
+			[([], let([(1, ('bConst', 8, 3)), (2, f)], ('bExit', 1)))]
+			for f in (
+				('bAdd', 64, 1, 1),
+				('bSub', 1, 1, 1),
+				('bShl', 64, 1, 1),
+				('bTrunc', 0, 1),
+				('bZext', 65, 1),
+				('bLoad', 1, 2),
+				('bLoad', 1, 0),
+			)
+		),
+		[([], let([(1, ('bConst', 0, 0))], ('bExit', 1)))],
+		[([], let([(1, ('bConst', 64, 0)), (('bStore', 1, 4, 1),)], ('bExit', 1)))],
+		[([8], let([(2, ('bAdd', 64, 1, 1))], ('bExit', 1))), ([], ('bExit', 1))],
 	]
 	return fit, one, unfit
 
