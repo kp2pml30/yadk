@@ -84,4 +84,27 @@
 			# the bound names of the disjuncts not taken
 			(with-dummies (q1 q2 q3 q4 q5)
 				(foldr (λ (x body) (list '!! 'opsUse (car x) (list 'La1i (cadr x)) body))
-					`(Lsyl (!! xRelI s t ,(pS V V KS) ,(pS Z S1)) ,body) wits)))))
+					`(Lsyl (!! xRelI s t ,(pS V V KS) ,(pS Z S1)) ,body) wits)))
+		# The step at `let` and at `do`, from the op's. The context has the premise, then s, t, k and r as their terms
+		(define (step-at k-set r-set disjunct)
+			(let* ((w (λ (i) (at 4 i)))
+					(body
+						(ex '(s t)
+							`(iand (iand ,(w 1) ,(w 2))
+								,(ex '(m g k e r)
+									`(iand
+										(iand (mEqTrd ,(w 1) (opsSym ,(cg 'yb_state '(La1i mEqId) '(La1i mEqId) (w 3))))
+											(mEqTrd ,(w 2) (opsSym ,(cg 'pr '(La1i mEqId) (w 4)))))
+										(orld (orld ,(ex '(x f j v n) `(iand (Lsyl anl ,(up 4)) ,(disjunct w (up 4)))))))))))
+					(ws `((s ,(pS V V k-set)) (t ,(pS V r-set)) (k ,k-set) (r ,r-set))))
+				(with-dummies (q1 q2 q3 q4 q5)
+					(foldr (λ (x body) (list '!! 'opsUse (car x) (list 'La1i (cadr x)) body))
+						`(Lsyl (!! xRelI s t ,(pS V V k-set) ,(pS V r-set)) ,body) ws))))
+		(theorem F pub abp_ybLet ((P L class) (bound m g x f j v n e set))
+			#"yb_op P L f g m v n e /\ ~ v = mz -> pr (yb_state m g (yb_let x f j)) (pr e (yb_state n (yb_set g x v) j)) e. yb_step P L"
+			(step-at (pS (n 5) V V V) (pS V `(abp_setSet xSetS ,(pS V V)) V)
+				(λ (w h) `(orld (iand ,(w 3) (iand (Lsyl anr ,h) ,(w 4)))))))
+		(theorem F pub abp_ybDo ((P L class) (bound m g x f j v n e set))
+			#"yb_op P L f g m v n e /\ v = mz -> pr (yb_state m g (yb_do f j)) (pr e (yb_state n g j)) e. yb_step P L"
+			(step-at (pS (n 6) V V) (pS V V V)
+				(λ (w h) `(orrd (iand ,(w 3) (iand (Lsyl anr ,h) ,(w 4)))))))))

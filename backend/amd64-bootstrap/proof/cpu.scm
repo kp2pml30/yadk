@@ -7,7 +7,7 @@
 		(only (core tactic) tac-orelse)
 		(only (model amd64 mem sem) bkM-nat bkM-ne bkM-add bkM-mul)
 		(prefix (only (model amd64 ins) F) model/amd64/ins:))
-	(export F)
+	(export F named-by)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/cpu"))
 		(import-unit F model/amd64/ins:F)
@@ -156,8 +156,10 @@
 				(e (e (e (l 8) (l 9)) (e (l 10) (l 11))) (e (e (l 12) (l 13)) (e (l 14) (l 15))))))
 		# the names of N dummies left, those of the forms not taken
 		(define (dummies n) (if (= n 0) '() (append (dummies (- n 1)) (list (string->symbol (string-append "v" (number->string n)))))))
-		# PRE, with as many of them as it leaves, tried by the counts seen
-		(define (named pre) (fold (λ (t n) (tac-orelse t (with-dummies ,(dummies n) pre))) (with-dummies ,(dummies 13) pre) '(11 12 10 14)))
+		# PRE, with as many of them as it leaves, tried by the COUNTS
+		(define (named-by counts pre)
+			(fold (λ (t n) (tac-orelse t (with-dummies ,(dummies n) pre))) (with-dummies ,(dummies (car counts)) pre) (cdr counts)))
+		(define (named pre) (named-by '(13 11 12 10 14) pre))
 		# G -> cpu_ins -> Q for the known octets KS, Q the hits HS
 		(define (inv-in ks hs wrap)
 			(let ((known (known-of ks))) (named (wrap (tree (map (λ (f) `(exp ,(walk known hs f 1))) forms))))))

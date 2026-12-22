@@ -5,3 +5,8 @@ theorem abp_setSet (G A V: class) (hg: $ xSet G $) (hp: $ xSet (pr A V) $): $ xS
 theorem abp_ybAdd (P L: class) (mm gg xx yy zz jj vy vz sv: set):
   $ (yb_at gg yy (yb_bv u40) vy /\ yb_at gg zz (yb_bv u40) vz) /\ (paRem (pAdd vy vz) (pow2 u40) sv /\ yb_bits u40 sv) ->
     pr (yb_state mm gg (yb_let xx (yb_add yy zz) jj)) (pr mz (yb_state mm (yb_set gg xx (pr (yb_bv u40) sv)) jj)) e. yb_step P L $;
+--| The bottom machine steps at `let x = F` and at `do F` as op `F` does
+theorem abp_ybLet (P L: class) {m g x f j v n e: set}:
+  $ yb_op P L f g m v n e /\ ~ v = mz -> pr (yb_state m g (yb_let x f j)) (pr e (yb_state n (yb_set g x v) j)) e. yb_step P L $;
+theorem abp_ybDo (P L: class) {m g x f j v n e: set}:
+  $ yb_op P L f g m v n e /\ v = mz -> pr (yb_state m g (yb_do f j)) (pr e (yb_state n g j)) e. yb_step P L $;
