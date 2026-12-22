@@ -1,4 +1,5 @@
-# A step of the ELF machine at an instruction whose second octet is not that of `syscall`, or is not there: a step of
+# A step of the ELF machine at an instruction whose first octet is not the escape, or whose second is not that of
+# `syscall` or is not there: a step of
 # `cpu_ins`, silent, that leaves the code as it is. At `syscall`: the call, or the exit
 (define-library (backend amd64-bootstrap proof elf)
 	(import (owl toplevel)
