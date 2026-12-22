@@ -4,7 +4,7 @@
 		(core file)
 		(only (backend amd64-bootstrap proof sx sym) abs-sym abs-unfolds abs-unfold-name abs-mm0)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
-		(prefix (only (backend amd64-bootstrap proof cong) F) backend/amd64-bootstrap/proof/cong:)
+		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (bootstrap sx eval lemmas) F) bootstrap/sx/eval/lemmas:)
 		(prefix (only (bootstrap sx-compiler decode nat arith) F) bootstrap/sx-compiler/decode/nat/arith:)
 		(prefix (only (backend amd64-bootstrap proof export image) F) backend/amd64-bootstrap/proof/export/image:)
@@ -15,7 +15,7 @@
 		(import-unit F bootstrap/sx/eval/lemmas:F)
 		(import-unit F bootstrap/sx-compiler/decode/nat/arith:F)
 		(import-unit F backend/amd64-bootstrap/proof/export/image:F)
-		(import-unit F backend/amd64-bootstrap/proof/cong:F)
+		(import-unit F logic/nat/peano/logic/cong:F)
 		(import-unit F backend/amd64-bootstrap/proof/sx/fits:F)
 		(generate F (λ (env mutation) (abs-unfolds env '(ab_fits_op))))
 		# by hand, as the evaluator would compute 2^64 and open nat_lt at it

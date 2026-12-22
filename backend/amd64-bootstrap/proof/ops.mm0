@@ -1,0 +1,46 @@
+import "bottom.mm0";
+--| The outcomes of the ops of the bottom machine, 1 per form. An op of `int` leaves memory as it is and has no event
+theorem abp_opInt (P L F G M V: class) (n z: set):
+  $ (V = pr (yb_bv n) z /\ yb_bits n z) /\ (yb_int2 F G n z \/ yb_int1 F G n z) -> yb_op P L F G M V M mz $;
+theorem abp_int2Add (G: class) (a b w x y z: set):
+  $ (yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ paRem (pAdd x y) (pow2 w) z -> yb_int2 (yb_add a b) G w z $;
+theorem abp_int2Sub (G: class) (a b w x y z: set):
+  $ (yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ paRem (pAdd z y) (pow2 w) x -> yb_int2 (yb_sub a b) G w z $;
+theorem abp_int2Eq (G: class) (a b w x y z: set):
+  $ (yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ (x = y /\ z = u1 \/ ~ x = y /\ z = mz) -> yb_int2 (yb_eq a b) G u1 z $;
+theorem abp_int2Ltu (G: class) (a b w x y z: set):
+  $ (yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ (paLT x y /\ z = u1 \/ ~ paLT x y /\ z = mz) ->
+    yb_int2 (yb_ltu a b) G u1 z $;
+theorem abp_int1Zext (G: class) (a k w x: set): $ yb_at G a (yb_bv w) x /\ ~ paLT k w -> yb_int1 (yb_zext k a) G k x $;
+theorem abp_int1Trunc (G: class) (a k w x z: set):
+  $ yb_at G a (yb_bv w) x /\ (~ paLT w k /\ paRem x (pow2 k) z) -> yb_int1 (yb_trunc k a) G k z $;
+theorem abp_int1Shl (G: class) (a k w x z: set):
+  $ yb_at G a (yb_bv w) x /\ paRem (pMul x (pow2 k)) (pow2 w) z -> yb_int1 (yb_shl k a) G w z $;
+theorem abp_int1Lshr (G: class) (a k w x z: set):
+  $ yb_at G a (yb_bv w) x /\ word_div x (pow2 k) z -> yb_int1 (yb_lshr k a) G w z $;
+--| A constant, the address of a block, and the word and code of a code value
+theorem abp_opConst (P L G M: class) (n x: set): $ yb_bits n x -> yb_op P L (yb_const n x) G M (pr (yb_bv n) x) M mz $;
+theorem abp_opAddr (P L G M: class) (b s k w: set):
+  $ pr b (pr s k) e. P /\ pr b w e. L -> yb_op P L (yb_addr b) G M (pr (yb_code s) w) M mz $;
+theorem abp_opWord (P L G M: class) (a s w: set):
+  $ yb_at G a (yb_code s) w -> yb_op P L (code_ptr_word a) G M (pr (yb_bv u40) w) M mz $;
+theorem abp_opCode (P L G M: class) (a s w k: set):
+  $ yb_at G a (yb_bv u40) w /\ yb_blockAt P L s w k -> yb_op P L (code_ptr_code s a) G M (pr (yb_code s) w) M mz $;
+--| Load, store and forget of `mem_raw`
+theorem abp_opLoad (P L G M: class) (a p k x: set):
+  $ yb_at G a (yb_bv u40) p /\ mem_raw_loadRel M p k x -> yb_op P L (mem_raw_load a k) G M (pr (yb_bv (pMul u8 k)) x) M mz $;
+theorem abp_opStore (P L G M M2: class) (a p k b x: set):
+  $ yb_at G a (yb_bv u40) p /\ (yb_at G b (yb_bv (pMul u8 k)) x /\ mem_raw_storeRel M p k x M2) ->
+    yb_op P L (mem_raw_store a k b) G M mz M2 mz $;
+theorem abp_opForget (P L G M M2: class) (a p b x: set):
+  $ yb_at G a (yb_bv u40) p /\ (yb_at G b (yb_bv u40) x /\ mem_raw_forgetRel M p x M2) ->
+    yb_op P L (mem_raw_forget a b) G M mz M2 mz $;
+--| The system calls read, write and mmap
+theorem abp_opRead (P L G M M2 E: class) (f a n x p c r: set):
+  $ ((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ linux_amd64_readRel M x p c r M2 E ->
+    yb_op P L (linux_amd64_read f a n) G M (pr (yb_bv u40) r) M2 E $;
+theorem abp_opWrite (P L G M E: class) (f a n x p c r: set):
+  $ ((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ linux_amd64_writeRel M x p c r E ->
+    yb_op P L (linux_amd64_write f a n) G M (pr (yb_bv u40) r) M E $;
+theorem abp_opMmap (P L G M M2: class) (n c r: set):
+  $ yb_at G n (yb_bv u40) c /\ linux_amd64_mmapRel M c r M2 -> yb_op P L (linux_amd64_mmap n) G M (pr (yb_bv u40) r) M2 mz $;

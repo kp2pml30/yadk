@@ -1,5 +1,25 @@
 import "elf.mm0";
---| The bottom machine steps at `let x = add y z` of 64 bits silently to the sum, where the next environment is a set
-theorem abp_ybAdd (P L: class) (mm gg xx yy zz jj vy vz sv: set) (hs: $ xSet (yb_set gg xx (pr (yb_bv u40) sv)) $):
+--| An environment updated from a set is a set
+theorem abp_setSet (G A V: class) (hg: $ xSet G $) (hp: $ xSet (pr A V) $): $ xSet (yb_set G A V) $;
+--| The bottom machine steps at `let x = add y z` of 64 bits silently to the sum
+theorem abp_ybAdd (P L: class) (mm gg xx yy zz jj vy vz sv: set):
   $ (yb_at gg yy (yb_bv u40) vy /\ yb_at gg zz (yb_bv u40) vz) /\ (paRem (pAdd vy vz) (pow2 u40) sv /\ yb_bits u40 sv) ->
     pr (yb_state mm gg (yb_let xx (yb_add yy zz) jj)) (pr mz (yb_state mm (yb_set gg xx (pr (yb_bv u40) sv)) jj)) e. yb_step P L $;
+--| The bottom machine steps at `let x = F` and at `do F` as op `F` does
+theorem abp_ybLet (P L: class) {m g x f j v n e: set}:
+  $ yb_op P L f g m v n e /\ ~ v = mz -> pr (yb_state m g (yb_let x f j)) (pr e (yb_state n (yb_set g x v) j)) e. yb_step P L $;
+theorem abp_ybDo (P L: class) {m g f j v n e: set}:
+  $ yb_op P L f g m v n e /\ v = mz -> pr (yb_state m g (yb_do f j)) (pr e (yb_state n g j)) e. yb_step P L $;
+--| At an exit, a branch on 1 and on 0, a jump and a jump to a code value. A jump needs its arguments to be a set
+theorem abp_ybExit (P L: class) {m g c w: set}:
+  $ yb_at g c (yb_bv u40) w -> pr (yb_state m g (linux_amd64_exit c)) (pr (linux_amd64_exitEvent w) mz) e. yb_step P L $;
+theorem abp_ybBranch1 (P L: class) {m g c i j: set}:
+  $ yb_at g c (yb_bv u1) u1 -> pr (yb_state m g (yb_branch c i j)) (pr mz (yb_state m g i)) e. yb_step P L $;
+theorem abp_ybBranch0 (P L: class) {m g c i j: set}:
+  $ yb_at g c (yb_bv u1) mz -> pr (yb_state m g (yb_branch c i j)) (pr mz (yb_state m g j)) e. yb_step P L $;
+theorem abp_ybJump (P L: class) {m g b a j: set} (ha: $ xSet (yb_args g a) $):
+  $ yb_argsOk g a /\ pr b (pr (yb_types (yb_args g a)) j) e. P ->
+    pr (yb_state m g (yb_jump b a)) (pr mz (yb_state m (yb_args g a) j)) e. yb_step P L $;
+theorem abp_ybJumpInd (P L: class) {m g c a j w: set} (ha: $ xSet (yb_args g a) $):
+  $ yb_argsOk g a /\ (yb_at g c (yb_code (yb_types (yb_args g a))) w /\ yb_blockAt P L (yb_types (yb_args g a)) w j) ->
+    pr (yb_state m g (yb_jumpInd c a)) (pr mz (yb_state m (yb_args g a) j)) e. yb_step P L $;

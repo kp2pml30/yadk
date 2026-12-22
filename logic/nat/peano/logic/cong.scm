@@ -1,14 +1,14 @@
 # `(by congr)` proves `G -> S = T` or `G -> (S <-> T)` from the equalities that are conjuncts of `G` or hypotheses
 # `G -> A = B`, part by part: by the lemma `congr_f` where 1 is for the head `f`, else through the values of
 # definitions. `congr-lemmas` adds such lemmas, each by `(by congr)`, for definitions of class arguments
-(define-library (backend amd64-bootstrap proof cong)
+(define-library (logic nat peano logic cong)
 	(import (owl toplevel)
 		(core file)
 		(only (core form) assert-text)
 		(mm0 env))
 	(export F congr-name congr-lemmas)
 	(begin
-		(define F (unit "backend/amd64-bootstrap/proof/cong"))
+		(define F (unit "logic/nat/peano/logic/cong"))
 		(define (congr-name f) (string->symbol (string-append "congr_" (symbol->string f))))
 		# U with `A1 = B1 /\ (A2 = B2 /\ ..) -> f A1 .. = f B1 ..`, or `<->`, for each (f N wff?) of FORMS
 		(define (congr-lemmas u forms)
