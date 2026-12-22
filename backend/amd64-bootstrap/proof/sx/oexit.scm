@@ -267,7 +267,8 @@
 									`(mpbid (sylc abs_oxFC ,(cadddr bs) ,(quad-val (map car os) (caddr (caddr w))))
 										,(apply mp* (cons 'abs_four (cons (caddr bs) (cons (pnat i) (map cdr os))))))))
 							((eq? (car w) 'wa) `(iand ,(prove prove (cadr w)) ,(prove prove (caddr w))))
-							(else (prove prove (unfold env w)))))))
+							((let ((d (env-term env (car w)))) (and d (> (length d) 5) (list-ref d 5) (null? (list-ref d 4)))) (prove prove (unfold env w)))
+							(else (error "abs-ox-thm: no leaf rule and no def to open:" w))))))
 				(list 'pub
 					(list 'theorem name (map (λ (x) (list 'reg x 'class '())) (append '(W J) vars '(L R))) '() (foldr (λ (a acc) (list 'wi a acc)) goal hyps))
 					(exps n (prove prove goal)))))
