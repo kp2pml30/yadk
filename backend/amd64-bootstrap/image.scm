@@ -105,9 +105,12 @@
 					(('bExit c) (ab-name c))))
 			(define-fn (ab-fits-all (bs (List BBlock)) (n Nat)) Bool
 				(match bs ('Nil 'True) (('Cons ('bBlock y t) r) (if (ab-fits t n (ab-params y 1)) (ab-fits-all r n) 'False))))
-			# `None`: a program that does not fit the layout, or code that would reach the second segment
+			# the program starts at block 0, which has no parameters
+			(define-fn (ab-start (bs (List BBlock))) Bool
+				(match bs ('Nil 'False) (('Cons ('bBlock y _) _) (match y ('Nil 'True) (('Cons _ _) 'False)))))
+			# `None`: a program with no start, that does not fit the layout, or whose code would reach the second segment
 			(define-fn (ab-image (bs (List BBlock))) (Option (List Nat))
-				(match (ab-fits-all bs (list-len bs))
+				(match (bool-and (ab-start bs) (ab-fits-all bs (list-len bs)))
 					('False 'None)
 					('True
 						(match (ab-lay bs 0 #x4000BA 'noLabel)

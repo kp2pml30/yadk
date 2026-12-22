@@ -248,7 +248,11 @@ theorem ab_fits_allEq (X1: class) (X2: class) (Y1: class) (Y2: class): $ X1 = Y1
 theorem ab_fits_allSet (X1: class) (X2: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet (ab_fits_all X1 X2) $;
 theorem ab_fits_all_eq (X1: class) (X2: class): $ ws_isSet X1 -> ws_isSet X2 -> ab_fits_all X1 X2 = ab_fits_all__rc_step ab_fits_all__rc_G (ws_pr X1 X2) $;
 theorem ab_fits_allTy (X1: class) (X2: class): $ sx_isList sxt_BBlock X1 -> sx_isNat X2 -> sx_isBool (ab_fits_all X1 X2) $;
-def ab_image__1 (X1: class): class = $ ab_fits_all X1 (list_len X1) $;
+def ab_start (X1: class): class = $ ws_if (sx_head X1 = sym_Nil) sx_False (ws_if (sx_head (sx_arg1 (sx_arg1 X1)) = sym_Nil) sx_True sx_False) $;
+theorem ab_startEq (X1: class) (Y1: class): $ X1 = Y1 -> ab_start X1 = ab_start Y1 $;
+theorem ab_startSet (X1: class): $ ws_isSet X1 -> ws_isSet (ab_start X1) $;
+theorem ab_startTy (X1: class): $ sx_isList sxt_BBlock X1 -> sx_isBool (ab_start X1) $;
+def ab_image__1 (X1: class): class = $ bool_and (ab_start X1) (ab_fits_all X1 (list_len X1)) $;
 theorem ab_image__1Eq (X1: class) (Y1: class): $ X1 = Y1 -> ab_image__1 X1 = ab_image__1 Y1 $;
 theorem ab_image__1Set (X1: class): $ ws_isSet X1 -> ws_isSet (ab_image__1 X1) $;
 def ab_image__2 (X1: class): class = $ ab_lay X1 sx_Z (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) sx_noLabel $;

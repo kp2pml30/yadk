@@ -510,7 +510,10 @@ def edges():
 		),
 		[([], let([(1, ('bConst', 0, 0))], ('bExit', 1)))],
 		[([], let([(1, ('bConst', 64, 0)), (('bStore', 1, 4, 1),)], ('bExit', 1)))],
-		[([8], let([(2, ('bAdd', 64, 1, 1))], ('bExit', 1))), ([], ('bExit', 1))],
+		[([], ('bExit', 1)), ([8], let([(2, ('bAdd', 64, 1, 1))], ('bExit', 1)))],
+		# no block 0, or one with parameters
+		[],
+		[([64], ('bExit', 1))],
 	]
 	return fit, one, unfit
 
