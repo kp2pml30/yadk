@@ -1,9 +1,10 @@
 # The theorem of `ya-prove sx` with its value in pieces: mm0-c's stack holds terms some 20000 deep, an
 # ELF as a list is 80000. (sx-cmd-cut TERM) → (values TOP DEFS): each subterm, the root aside, whose
-# height reaches 64 becomes the nullary def sx_cmd_oK, K in postorder; DEFS ((NAME BODY) ...) deepest
-# first, TOP the root over them. (sx-cmd-goals ENV CALL OPTIONS WRONG) the declarations for (generate F
+# height reaches 64 becomes the nullary def sx_cmd_oK, K in postorder, and so does each distinct numeral of
+# 1 to 255 that is not the rest of a longer one, 1 def for all its places; DEFS ((NAME BODY) ...), each after
+# those it uses, TOP the root over them. (sx-cmd-goals ENV CALL OPTIONS WRONG) the declarations for (generate F
 # ...): the evaluator's of CALL = V (bootstrap sx eval eval), the defs of V cut, the local lemmas sx_cmd_eK:
-# sx_cmd_oK = W (W the evaluator's value at that place, by the congruences sx_S_eq of the encoding)
+# sx_cmd_oK = W (W the evaluator's value at its first place, by the congruences sx_S_eq of the encoding)
 # and pub sx_cmd_result: CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
 (define-library (cmd driver chunk)
 	(import (owl toplevel) (only (mm0 env) env-names) (only (bootstrap sx eval eval) sx-eval-stream sx-eval sx-eval-view))
@@ -16,23 +17,39 @@
 
 		(define (sx-cmd-wrong t) (if (pair? (cdr t)) (cadr t) (list 'ws_pr t t)))
 
-		# a term → (values TERM' HEIGHT DEFS K), DEFS newest first
-		(define (cut e defs k root)
-			(if (null? (cdr e))
-				(values e 1 defs k)
-				(lets ((args h defs k
-							(let loop ((xs (cdr e)) (out '()) (h 0) (defs defs) (k k))
-								(if (null? xs)
-									(values (reverse out) h defs k)
-									(lets ((x hx defs k (cut (car xs) defs k #f)))
-										(loop (cdr xs) (cons x out) (max h hx) defs k)))))
-						(e (cons (car e) args)) (h (+ h 1)))
-					(if (and (>= h height) (not root))
-						(let ((name (sym "sx_cmd_o" k))) (values (list name) 1 (cons (list name e) defs) (+ k 1)))
-						(values e h defs k)))))
+		(define (digit? e) (memq (car e) '(sx_B0 sx_B1)))
+
+		# the number below 256 that numeral e, not Z, writes without leading zeros, or #false
+		(define (octet e)
+			(let loop ((e e) (bit 1) (n 0))
+				(cond
+					((eq? (car e) 'sx_Z) (and (>= (* 2 n) bit) n))
+					((or (= bit 256) (not (digit? e))) #f)
+					(else (loop (cadr e) (* 2 bit) (if (eq? (car e) 'sx_B1) (+ n bit) n))))))
+
+		# a term → (values TERM' HEIGHT DEFS K OCTETS), DEFS newest first, OCTETS an ff of octet → its def's name; at
+		# says where e is: root, digit, the rest of a numeral, or arg
+		(define (cut e defs k octets at)
+			(let ((n (and (eq? at 'arg) (digit? e) (octet e))))
+				(cond
+					((null? (cdr e)) (values e 1 defs k octets))
+					((and n (get octets n #f)) => (λ (name) (values (list name) 1 defs k octets)))
+					(n (let ((name (sym "sx_cmd_o" k))) (values (list name) 1 (cons (list name e) defs) (+ k 1) (put octets n name))))
+					(else
+						(lets ((below (if (digit? e) 'digit 'arg))
+								(args h defs k octets
+									(let loop ((xs (cdr e)) (out '()) (h 0) (defs defs) (k k) (octets octets))
+										(if (null? xs)
+											(values (reverse out) h defs k octets)
+											(lets ((x hx defs k octets (cut (car xs) defs k octets below)))
+												(loop (cdr xs) (cons x out) (max h hx) defs k octets)))))
+								(e (cons (car e) args)) (h (+ h 1)))
+							(if (and (>= h height) (not (eq? at 'root)))
+								(let ((name (sym "sx_cmd_o" k))) (values (list name) 1 (cons (list name e) defs) (+ k 1) octets))
+								(values e h defs k octets)))))))
 
 		(define (sx-cmd-cut e)
-			(lets ((top h defs k (cut e '() 0 #t))) (values top (reverse defs))))
+			(lets ((top h defs k octets (cut e '() 0 empty 'root))) (values top (reverse defs))))
 
 		(define (ax-mps name ps) (fold (λ (acc p) (list 'ax_mp p acc)) name ps))
 
@@ -84,9 +101,10 @@
 							(let* ((n (see w)) (ps (map (λ (xy) (same (car xy) (cdr xy) lemma)) (zip cons (cdr c) (cdr n)))))
 								(and (any (λ (x) x) ps) (ax-mps (sym (car c) "_eq") (map (λ (x) (or x 'mEqId)) ps)))))))
 				(lets ((places
-							# each cut def → the evaluator's value at its place
+							# each cut def → the evaluator's value at its first place
 							(let walk ((c top) (w v) (acc empty))
 								(cond
+									((get acc (car c) #f) acc)
 									((and (null? (cdr c)) (get cuts (car c) #f)) => (λ (b) (walk b w (put acc (car c) w))))
 									((null? (cdr c)) acc)
 									(else (let ((n (see w))) (fold (λ (acc xy) (walk (car xy) (cdr xy) acc)) acc (zip cons (cdr c) (cdr n))))))))
