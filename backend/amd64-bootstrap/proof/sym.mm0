@@ -31,6 +31,13 @@ theorem abp_sCmp (V P R K N S K2 Y T: class) {a x d f: set}: $ abp_cCmp V P -> a
 theorem abp_sPut (V P R K N S K2 X T: class) {a x d: set}: $ abp_cPut V P -> abp_disp V P (Tb1 u1) X -> abp_base R T ->
   cpu_ins V P R K N S K2 -> (N = pAdd P (Tb1 (Tb1 u1)) /\ S = R) /\
     mem_raw_storeRel K (abp_cell X) u8 (x_reg R x_rax) K2 $;
+--| SHL and SHR of rax by `C`
+theorem abp_sShl (V P R K N S K2 C T: class): $ abp_cShl V P -> a64_at V P (Tb1 u1) C -> abp_base R T ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P u4 /\ K2 = K) /\
+    (abp_base S T /\ x_reg S x_rax = a64_wrap (pMul (x_reg R x_rax) (a64_pow2 C))) $;
+theorem abp_sShr (V P R K N S K2 C T: class) {q t: set}: $ abp_cShr V P -> a64_at V P (Tb1 u1) C -> abp_base R T ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P u4 /\ K2 = K) /\ (abp_base S T /\
+    E. t ((pNat (x_reg S x_rax) /\ (pNat t /\ paLT t (a64_pow2 C))) /\ x_reg R x_rax = pAdd (pMul (x_reg S x_rax) (a64_pow2 C)) t)) $;
 --| PUSH of the cell of `Y` from the top of the stack to its slot, and POP from there to the cell of `X`
 theorem abp_sPush (V P R K N S K2 Y: class) {a x d: set}: $ abp_cPush V P -> abp_disp V P u2 Y -> abp_regs R ->
   cpu_ins V P R K N S K2 -> (N = pAdd P (Tb0 (Tb1 u1)) /\ abp_base S abp_slot) /\

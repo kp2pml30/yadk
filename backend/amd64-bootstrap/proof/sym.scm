@@ -125,6 +125,22 @@
 			(cell-step 'abp_stCell '(a x d) (λ (b)
 				`(iand (iand ,(neq b) ,(snd (snd b)))
 					,(store-at (fst (snd b)) (cell-ea b 4))))))
+		(theorem F pub abp_sShl ((V P R K N S K2 C T class))
+			#"abp_cShl V P -> a64_at V P (Tb1 u1) C -> abp_base R T -> cpu_ins V P R K N S K2 -> (N = pAdd P u4 /\ K2 = K) /\ (abp_base S T /\ x_reg S x_rax = a64_wrap (pMul (x_reg R x_rax) (a64_pow2 C)))"
+			(let ((l `(sylc abp_shl ,(up 3) ,(at 3 3))))
+				(with-dummies (j) `(exp @ exp @ exp @ iand ,(fst (snd l))
+					(iand (Lmpd ,(snd (snd l)) (Lmpd ,(at 3 2) (Lsyl abp_baseArith ,(base-ne 0))))
+						(mEqTrd ,(fst (fst (snd (snd l)))) (Lsyl bkM_wrapCong (Lsyl Tmuleq2 (Lsyl congr_a64_pow2 ,(snd (at 3 1)))))))))))
+		(theorem F pub abp_sShr ((V P R K N S K2 C T class) (bound q t set))
+			#"abp_cShr V P -> a64_at V P (Tb1 u1) C -> abp_base R T -> cpu_ins V P R K N S K2 -> (N = pAdd P u4 /\ K2 = K) /\ (abp_base S T /\ E. t ((pNat (x_reg S x_rax) /\ (pNat t /\ paLT t (a64_pow2 C))) /\ x_reg R x_rax = pAdd (pMul (x_reg S x_rax) (a64_pow2 C)) t))"
+			(let* ((l `(sylc (!! abp_shr q t) ,(up 3) ,(at 3 3))) (ex (snd (snd l)))
+					(b (at 4 4)) (rq (fst (fst (snd (snd b))))) (pw `(Lsyl congr_a64_pow2 ,(snd (at 4 1)))))
+				(with-dummies (j k) `(exp @ exp @ exp @ iand ,(fst (snd l))
+					(iand ,(drop ex '(q t) `(Lmpd ,(snd (snd b)) (Lmpd ,(at 4 2) (Lsyl abp_baseArith ,(base-ne 0)))))
+						,(drop-keep ex '(q) 't '()
+							`(iand (iand (mpbird (Lsyl bNatCong ,rq) ,(fst (fst b)))
+									(iand ,(fst (snd (fst b))) (mpbid (Lsyl ordLtCongR ,pw) ,(snd (snd (fst b))))))
+								(mEqTrd ,(fst (snd b)) (Lsyl Taddeq1 (mEqTrd (Lsyl Tmuleq1 (opsSym ,rq)) (Lsyl Tmuleq2 ,pw)))))))))))
 		(theorem F pub abp_sPush ((V P R K N S K2 Y class) (bound a x d set))
 			#"abp_cPush V P -> abp_disp V P u2 Y -> abp_regs R -> cpu_ins V P R K N S K2 -> (N = pAdd P (Tb0 (Tb1 u1)) /\ abp_base S abp_slot) /\ E. x (mem_raw_loadRel K (abp_cell Y) u8 x /\ mem_raw_storeRel K abp_slot u8 x K2)"
 			(let ((pt (λ (b) `(Lmpd ,(snd (snd b)) (Lsyl abp_pushTop ,(snd (at 4 2)))))))
