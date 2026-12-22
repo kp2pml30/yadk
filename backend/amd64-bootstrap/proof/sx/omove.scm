@@ -131,4 +131,28 @@
 			(lets ((pJ (h 1 2)) (pN (h 2 2)) (p6 (pn 6)))
 				(exps 2 (tr (mp* 'abs_omAd `(sylc pAddNat ,pJ ,p6) `(sylc pMulNat ,(pn 12) ,pN))
 					`(sylc pAddEq ,(mp* 'abs_omAd pJ p6) ,refl)))))
+		# --Naturals: a predecessor, a summand and the lesser of a natural are naturals; a nonzero natural is a successor
+		(theorem F local abs_omPred ((N B class) (bound a set)) #"pNat N -> pNat B -> pAdd (ms a) B = N -> pNat a"
+			(lets ((pN (h 1 3)) (pB (h 2 3)) (e (h 3 3))
+					(c3 (λ (p) `(Lsyl ,p (Lsyl anl (Lsyl anl anl)))))
+					(y '(Lsyl anr (Lsyl anl anl))) (fy `(Lsyl anl ,y)) (yB `(Lsyl anr ,y))
+					(fy2 '(Lsyl anl (Lsyl anr anl)))
+					(sc '(Lsyl anr anl)) (pl 'anr)
+					(sEq `(Lsyl mSuccBridge ,sc))
+					(cEq (tr `(!! opsAddPick s y c ,sEq ,yB ,fy ,pl) (c3 e)))
+					(fc `(sylc (!! natSet n) ,(c3 pN) ,cEq))
+					(fs (mp* (quote (!! finiteSummand y c)) fy pl fc))
+					(fa (mp* (quote (!! finitePred a s)) sc fs)))
+				(exps 3 `(!! opsUseNat y ,pB (!! opsUseSucc s (!! opsUsePlus y c ,fy2 (!! put n (exp (iand (mpbird (Lsyl opsFiniteEq anl) (Lsyl ,fa anr)) (Lsyl (bi2i mSetEq) anl))))))))))
+		# a natural from a finite number, in a context G whose proof FIN is of it
+		(define (nat-of fin) `(!! put n (exp (iand (mpbird (Lsyl opsFiniteEq anl) (Lsyl ,fin anr)) (Lsyl (bi2i mSetEq) anl)))))
+		(theorem F local abs_omLt ((N class) (bound a set)) #"pNat N -> paLT a N -> pNat a"
+			(lets ((pd (nat-of '(Lsyl anl anr))))
+				(exps 2 `(!! opsUse d ,(h 2 2) ,(mp* 'abs_omPred '(Lsyl anl anl) pd '(Lsyl anr anr))))))
+		(theorem F local abs_omCase ((K class) (bound d set)) #"pNat K -> ~ K = mz -> E. d (pNat d /\ K = ms d)"
+			(lets ((pe (nat-of '(Lsyl anl anr)))
+					(eqK (tr (sym '(Lsyl anr anr)) `(DaddS1 (La1i pZeroNat) ,pe) `(Lsyl Tsuceq (Dadd01 ,pe))))
+					(deq '(Lsyl (bi2i mSetEq) anl)) (eqKd (tr `(Lsyl ,eqK anr) (sym `(Lsyl Tsuceq ,deq)))))
+				`(exp (!! opsUse e0 ,(mp* 'ordNonzero 'anl 'anr)
+					(!! put d (exp (iand (mpbird (Lsyl bNatCong ,deq) (Lsyl ,pe anr)) ,eqKd)))))))
 ))
