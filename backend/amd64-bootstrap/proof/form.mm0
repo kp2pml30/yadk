@@ -1,0 +1,57 @@
+import "cpu.mm0";
+import "ea.mm0";
+--| PUSH imm8 and PUSH imm32
+theorem abp_push8 (V P R K N S K2: class) {x: set}: $ a64_at V P mz cpu_x6A -> cpu_ins V P R K N S K2 ->
+  E. x (((x_fetchAt V P u1 /\ cpu_sx (x_codeAt V P u1) u80 x) /\ N = pAdd (pAdd P u1) u1) /\ cpu_push K R x K2 S) $;
+theorem abp_push32 (V P R K N S K2: class) {x: set}: $ a64_at V P mz cpu_x68 -> cpu_ins V P R K N S K2 ->
+  E. x (((cpu_four V P u1 /\ cpu_sx (cpu_d4 V P u1) u80000000 x) /\ N = pAdd (pAdd P u1) u4) /\ cpu_push K R x K2 S) $;
+--| SHL rax, ib and SHR rax, ib
+theorem abp_shl (V P R K N S K2: class):
+  $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_xC1) /\ a64_at V P u2 cpu_xE0 -> cpu_ins V P R K N S K2 ->
+    (x_fetchAt V P (Tb1 u1) /\ paLT (x_codeAt V P (Tb1 u1)) u40) /\
+    ((N = pAdd P u4 /\ K2 = K) /\ a64_arith R S x_rax (a64_wrap (pMul (x_reg R x_rax) (a64_pow2 (x_codeAt V P (Tb1 u1)))))) $;
+theorem abp_shr (V P R K N S K2: class) {q t: set}:
+  $ (a64_at V P mz x_rexW /\ a64_at V P u1 cpu_xC1) /\ a64_at V P u2 cpu_xE8 -> cpu_ins V P R K N S K2 ->
+    (x_fetchAt V P (Tb1 u1) /\ paLT (x_codeAt V P (Tb1 u1)) u40) /\ ((N = pAdd P u4 /\ K2 = K) /\
+      E. q E. t ((pNat q /\ (pNat t /\ paLT t (a64_pow2 (x_codeAt V P (Tb1 u1))))) /\
+        (x_reg R x_rax = pAdd (pMul q (a64_pow2 (x_codeAt V P (Tb1 u1)))) t /\ a64_arith R S x_rax q))) $;
+--| SETE al and SETB al
+theorem abp_sete (V P R K N S K2: class) {b: set}: $ a64_at V P mz x_escape /\ a64_at V P u1 cpu_x94 -> cpu_ins V P R K N S K2 ->
+  E. b (cpu_bit (x_reg R x_flags) u40 b /\ ((b = mz \/ b = u1) /\ ((N = pAdd P (Tb1 u1) /\ K2 = K) /\ cpu_low8 R S x_rax b))) $;
+theorem abp_setb (V P R K N S K2: class) {b: set}: $ a64_at V P mz x_escape /\ a64_at V P u1 cpu_x92 -> cpu_ins V P R K N S K2 ->
+  E. b (cpu_bit (x_reg R x_flags) u1 b /\ ((b = mz \/ b = u1) /\ ((N = pAdd P (Tb1 u1) /\ K2 = K) /\ cpu_low8 R S x_rax b))) $;
+--| MOVZX eax, al and MOVZX eax, byte [rax]
+theorem abp_movzxAl (V P R K N S K2: class) {x: set}:
+  $ (a64_at V P mz x_escape /\ a64_at V P u1 cpu_xB6) /\ a64_at V P u2 cpu_xC0 -> cpu_ins V P R K N S K2 ->
+    E. x ((N = pAdd P (Tb1 u1) /\ K2 = K) /\ (x_movEffect R S x_rax x /\ paRem (x_reg R x_rax) word_mod8 x)) $;
+theorem abp_movzxAt (V P R K N S K2: class) {x: set}:
+  $ (a64_at V P mz x_escape /\ a64_at V P u1 cpu_xB6) /\ a64_at V P u2 mz -> cpu_ins V P R K N S K2 ->
+    E. x ((N = pAdd P (Tb1 u1) /\ K2 = K) /\ (x_movEffect R S x_rax x /\ mem_raw_loadRel K (x_reg R x_rax) u1 x)) $;
+--| POP of rax, rdx, rsi, rdi and r8
+theorem abp_popRax (V P R K N S K2: class) {x t: set}: $ a64_at V P mz cpu_x58 -> cpu_ins V P R K N S K2 ->
+  E. x E. t ((N = pAdd P u1 /\ (cpu_pop K R x t /\ K2 = K)) /\ cpu_set2 R S x_rax x cpu_rsp t) $;
+theorem abp_popRdx (V P R K N S K2: class) {x t: set}: $ a64_at V P mz (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) -> cpu_ins V P R K N S K2 ->
+  E. x E. t ((N = pAdd P u1 /\ (cpu_pop K R x t /\ K2 = K)) /\ cpu_set2 R S x_rdx x cpu_rsp t) $;
+theorem abp_popRsi (V P R K N S K2: class) {x t: set}: $ a64_at V P mz (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u2))))) -> cpu_ins V P R K N S K2 ->
+  E. x E. t ((N = pAdd P u1 /\ (cpu_pop K R x t /\ K2 = K)) /\ cpu_set2 R S x_rsi x cpu_rsp t) $;
+theorem abp_popRdi (V P R K N S K2: class) {x t: set}: $ a64_at V P mz (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u2))))) -> cpu_ins V P R K N S K2 ->
+  E. x E. t ((N = pAdd P u1 /\ (cpu_pop K R x t /\ K2 = K)) /\ cpu_set2 R S x_rdi x cpu_rsp t) $;
+theorem abp_popR8 (V P R K N S K2: class) {x t: set}: $ a64_at V P mz cpu_x41 /\ a64_at V P u1 cpu_x58 -> cpu_ins V P R K N S K2 ->
+  E. x E. t ((N = pAdd P u2 /\ (cpu_pop K R x t /\ K2 = K)) /\ cpu_set2 R S cpu_r8 x cpu_rsp t) $;
+--| XOR edi, edi and XOR r9d, r9d
+theorem abp_xorEdi (V P R K N S K2: class): $ a64_at V P mz cpu_x31 -> cpu_ins V P R K N S K2 ->
+  N = pAdd P u2 /\ (a64_arith R S x_rdi mz /\ K2 = K) $;
+theorem abp_xorR9 (V P R K N S K2: class): $ a64_at V P mz cpu_x45 -> cpu_ins V P R K N S K2 ->
+  N = pAdd P (Tb1 u1) /\ (a64_arith R S cpu_r9 mz /\ K2 = K) $;
+--| MOV ebx, imm32; MOV esp, imm32; MOV r10d, imm32
+theorem abp_movEbx (V P R K N S K2: class): $ a64_at V P mz cpu_xBB -> cpu_ins V P R K N S K2 ->
+  (cpu_four V P u1 /\ x_movEffect R S cpu_rbx (cpu_d4 V P u1)) /\ (N = pAdd (pAdd P u1) u4 /\ K2 = K) $;
+theorem abp_movEsp (V P R K N S K2: class): $ a64_at V P mz cpu_xBC -> cpu_ins V P R K N S K2 ->
+  (cpu_four V P u1 /\ x_movEffect R S cpu_rsp (cpu_d4 V P u1)) /\ (N = pAdd (pAdd P u1) u4 /\ K2 = K) $;
+theorem abp_movR10 (V P R K N S K2: class): $ a64_at V P mz cpu_x41 /\ a64_at V P u1 cpu_xBA -> cpu_ins V P R K N S K2 ->
+  (cpu_four V P u2 /\ x_movEffect R S cpu_r10 (cpu_d4 V P u2)) /\ (N = pAdd (pAdd P u2) u4 /\ K2 = K) $;
+--| JE rel32: taken if ZF is 1
+theorem abp_je (V P R K N S K2: class) {d: set}: $ a64_at V P mz x_escape /\ a64_at V P u1 cpu_x84 -> cpu_ins V P R K N S K2 ->
+  E. d ((cpu_four V P u2 /\ cpu_sx (cpu_d4 V P u2) u80000000 d) /\ ((S = R /\ K2 = K) /\
+    (cpu_bit (x_reg R x_flags) u40 u1 /\ N = a64_wrap (pAdd (pAdd P (Tb0 (Tb1 u1))) d) \/
+     cpu_bit (x_reg R x_flags) u40 mz /\ N = pAdd P (Tb0 (Tb1 u1))))) $;
