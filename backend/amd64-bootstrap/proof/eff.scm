@@ -37,5 +37,25 @@
 				`(exp @ exp @ exp @ exp @ exp @ sylc abp_loadUniq ,(at 5 5) ,lv2)))
 		(theorem F pub abp_cellVal ((K G T Y U V X class) (hy #"xSet Y") (hu #"xSet U") (hv #"xSet V"))
 			#"abp_cells K G T -> yb_at G Y U V -> mem_raw_loadRel K (abp_cell Y) u8 X -> X = V"
-			(with-dummies (y u t v)
-				`(Lsyl ,(inst 'hy (inst 'hu (inst 'hv 'abp_cellValJ))) anr)))))
+			(with-dummies (y t v) (inst 'hy (inst 'hu (inst 'hv 'abp_cellValJ)))))
+		(theorem F abp_setEl ((G X U W class) (a set) (hw #"xSet W"))
+			#"pr a W e. yb_set G X U <-> (a = X /\ W = U \/ ~ a = X /\ pr a W e. G)"
+			'(ibii
+				(Lsyl (!! eex a1 @ !! eex w1 @ mpbid (Lsyl abpD_setBC anl) anr) (!! xRelE a1 w1 xSetS hw))
+				(Lsyl (!! xRelI a1 w1 xSetS hw) @ !! xPut a1 xSetS @ !! xPut w1 hw @
+					iand (iand (Lsyl anr anl) anr) (mpbird (Lsyl abpD_setBC (iand (Lsyl anr anl) anr)) (Lsyl anl anl)))))
+		(theorem F pub abp_cellsSet ((K G T K2 class) (x u z set))
+			#"pNat x /\ paLT x u1000 -> abp_cells K G T -> abp_cellsBut K K2 x -> mem_raw_loadRel K2 (abp_cell x) u8 z -> abp_cells K2 (yb_set G x (pr u z)) (yb_set T x u)"
+			(let* ((h (at 5 5)) (ey (fst h))
+					(tv (λ (i) `(Lsyl ,i (xInjD xSetS xSetS xSetS xSetS ,(snd h)))))
+					(in-t (λ (p) `(Lsyl (bi2i (abp_setEl xSetS)) ,p)))
+					(yes `(iand (iand ,(in-t `(Lsyl orl (iand ,ey ,(tv 'anl))))
+							(iand (mpbird (Lsyl bNatCong ,ey) ,(fst (up 5))) (mpbird (Lsyl word_ltCongL ,ey) ,(snd (up 5)))))
+						(mpbird (Lsyl congr_mem_raw_loadRel (iand ,same (iand (Lsyl Taddeq2 (Lsyl Tmuleq2 ,ey)) (iand ,same ,(tv 'anr)))))
+							,(at 5 3))))
+					(ne (fst h)) (cr `(Lmpd ,(snd h) (Lsyl eal (Lsyl eal (Lsyl eal ,(at 5 1))))))
+					(but `(Lsyl eal (Lsyl eal ,(at 5 2))))
+					(no `(iand (iand ,(in-t `(Lsyl orr (iand ,ne ,(fst (fst cr))))) ,(snd (fst cr)))
+						(Lmpd ,(snd cr) (Lmpd ,ne (Lmpd ,(snd (fst cr)) ,but))))))
+				`(exp @ exp @ exp @ !! iald y @ !! iald t @ !! iald v @ exp @
+					Lmpd (Lsyl (bi1i (abp_setEl (xSetP xSetS xSetS))) anr) @ eord (exp ,yes) (exp ,no))))))

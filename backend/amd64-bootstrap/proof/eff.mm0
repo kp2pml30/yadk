@@ -6,3 +6,6 @@ theorem abp_elfStep (N V: class) (p r k u: set) {q r2 k2: set}: $ elf_image k N 
 --| A value of a name in the environment is the value in its cell
 theorem abp_cellVal (K G T Y U V X: class) (hy: $ xSet Y $) (hu: $ xSet U $) (hv: $ xSet V $):
   $ abp_cells K G T -> yb_at G Y U V -> mem_raw_loadRel K (abp_cell Y) u8 X -> X = V $;
+--| A let of `x` to `z` of type `u`, its cell set to `z` and the others kept
+theorem abp_cellsSet (K G T K2: class) (x u z: set): $ pNat x /\ paLT x u1000 -> abp_cells K G T -> abp_cellsBut K K2 x ->
+  mem_raw_loadRel K2 (abp_cell x) u8 z -> abp_cells K2 (yb_set G x (pr u z)) (yb_set T x u) $;

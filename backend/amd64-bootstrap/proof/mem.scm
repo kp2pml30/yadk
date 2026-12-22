@@ -149,28 +149,28 @@
 				`(exp @ exp @ exp @ Lmpd ,mem @ animd
 					(animd (sylc abp_readKeep ,nA anr) (exp @ Lmpd (anwl anr) @ Lmpd anr @ Lsyl (!! abp_funKeep i o p) (anwl ,nA)))
 					(Lsyl (!! abp_octKeep i o) (iand (iand ,nA ,(at 3 1)) anr)))))
-		(def F abp_cellsEq ((K K2 class) (dummy y w set)) wff
-			#"A. y A. w ((pNat y /\ paLT y u1000) -> mem_raw_loadRel K (abp_cell y) u8 w -> mem_raw_loadRel K2 (abp_cell y) u8 w)")
-		(def F abp_cellsBut ((K K2 X class) (dummy y w set)) wff
-			#"A. y A. w ((pNat y /\ paLT y u1000) -> ~ y = X -> mem_raw_loadRel K (abp_cell y) u8 w -> mem_raw_loadRel K2 (abp_cell y) u8 w)")
-		(theorem F pub abp_cellsId ((K class)) #"abp_cellsEq K K" '(!! ax_gen y @ !! ax_gen w idd))
+		(def F abp_cellsEq ((K K2 class) (dummy y v set)) wff
+			#"A. y A. v ((pNat y /\ paLT y u1000) -> mem_raw_loadRel K (abp_cell y) u8 v -> mem_raw_loadRel K2 (abp_cell y) u8 v)")
+		(def F abp_cellsBut ((K K2 X class) (dummy y v set)) wff
+			#"A. y A. v ((pNat y /\ paLT y u1000) -> ~ y = X -> mem_raw_loadRel K (abp_cell y) u8 v -> mem_raw_loadRel K2 (abp_cell y) u8 v)")
+		(theorem F pub abp_cellsId ((K class)) #"abp_cellsEq K K" '(!! ax_gen y @ !! ax_gen v idd))
 		(theorem F pub abp_cellsSlot ((K X K2 class)) #"mem_raw_storeRel K abp_slot u8 X K2 -> abp_cellsEq K K2"
 			(let ((ny '(Lsyl anl (Lsyl anr anl))) (ly '(Lsyl anr (Lsyl anr anl))))
-				`(!! iald y @ !! iald w @ exp @ exp @ Lmpd anr @ Lmpd ,(up 2) @ Lmpd (orrd (sylc abp_slotCell ,ny ,ly)) @
+				`(!! iald y @ !! iald v @ exp @ exp @ Lmpd anr @ Lmpd ,(up 2) @ Lmpd (orrd (sylc abp_slotCell ,ny ,ly)) @
 					sylc abp_loadKeep ,nS ,(cell-nat ny))))
 		(theorem F abp_chain ((a b c d wff)) #"(c -> a -> b) -> (c -> b -> d) -> c -> a -> d"
 			(let ((b `(Lmpd anr (Lmpd ,(at 3 2) ,(up 3)))))
 				`(exp @ exp @ exp @ Lmpd ,b (Lmpd ,(at 3 2) ,(at 3 1)))))
 		(theorem F pub abp_cellsTr ((K K2 K3 class)) #"abp_cellsEq K K2 -> abp_cellsEq K2 K3 -> abp_cellsEq K K3"
-			'(!! al2imi y @ !! al2imi w abp_chain))
-		(theorem F abp_butStore ((k K X V K2 class) (bound y w set))
+			'(!! al2imi y @ !! al2imi v abp_chain))
+		(theorem F abp_butStore ((k K X V K2 class) (bound y v set))
 			#"(pNat X /\ paLT X u1000) /\ mem_raw_storeRel K (abp_cell X) u8 V K2 -> abp_cellsEq k K -> abp_cellsBut k K2 X"
 			(let* ((hX `(Lsyl anl ,(up 4))) (st `(Lsyl anr ,(up 4)))
 					(lk `(Lmpd anr (Lmpd ,(at 4 2) ,(at 4 1))))
 					(dj `(Lmpd ,(at 4 3) (Lsyl abp_cellCell (iand ,hX ,(at 4 2))))))
-				`(!! alimd y @ !! alimd w @ exp @ exp @ exp @ exp @ Lmpd ,lk @ Lmpd ,st @ Lmpd ,dj @
+				`(!! alimd y @ !! alimd v @ exp @ exp @ exp @ exp @ Lmpd ,lk @ Lmpd ,st @ Lmpd ,dj @
 					sylc abp_loadKeep ,(cell-nat `(Lsyl anl ,hX)) ,(cell-nat `(Lsyl anl ,(at 4 2))))))
 		(theorem F pub abp_cellsPut ((k K X V K2 class))
 			#"pNat X /\ paLT X u1000 -> abp_cellsEq k K -> mem_raw_storeRel K (abp_cell X) u8 V K2 -> abp_cellsBut k K2 X /\ mem_raw_loadRel K2 (abp_cell X) u8 V"
-			`(exp @ exp @ iand (Lmpd ,(at 2 1) (Lsyl (!! abp_butStore y w) (iand ,(up 2) anr)))
+			`(exp @ exp @ iand (Lmpd ,(at 2 1) (Lsyl (!! abp_butStore y v) (iand ,(up 2) anr)))
 				(sylc mem_raw_storeLoad ,(cell-nat `(Lsyl anl ,(up 2))) anr)))))

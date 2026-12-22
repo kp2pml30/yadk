@@ -21,10 +21,10 @@ theorem abp_cellCell (X Y: class): $ (pNat X /\ paLT X u1000) /\ (pNat Y /\ paLT
 theorem abp_memStore (N K M A X K2: class): $ pNat A -> ~ paLT A u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd A u8) ->
   abp_mem N K M -> mem_raw_storeRel K A u8 X K2 -> abp_mem N K2 M $;
 --| `K2` has the cells of `K`, all of them or all but that of `X`
-def abp_cellsEq (K K2: class) (.y .w: set): wff = $ A. y A. w ((pNat y /\ paLT y u1000) ->
-  mem_raw_loadRel K (abp_cell y) u8 w -> mem_raw_loadRel K2 (abp_cell y) u8 w) $;
-def abp_cellsBut (K K2 X: class) (.y .w: set): wff = $ A. y A. w ((pNat y /\ paLT y u1000) -> ~ y = X ->
-  mem_raw_loadRel K (abp_cell y) u8 w -> mem_raw_loadRel K2 (abp_cell y) u8 w) $;
+def abp_cellsEq (K K2: class) (.y .v: set): wff = $ A. y A. v ((pNat y /\ paLT y u1000) ->
+  mem_raw_loadRel K (abp_cell y) u8 v -> mem_raw_loadRel K2 (abp_cell y) u8 v) $;
+def abp_cellsBut (K K2 X: class) (.y .v: set): wff = $ A. y A. v ((pNat y /\ paLT y u1000) -> ~ y = X ->
+  mem_raw_loadRel K (abp_cell y) u8 v -> mem_raw_loadRel K2 (abp_cell y) u8 v) $;
 theorem abp_cellsId (K: class): $ abp_cellsEq K K $;
 theorem abp_cellsSlot (K X K2: class): $ mem_raw_storeRel K abp_slot u8 X K2 -> abp_cellsEq K K2 $;
 theorem abp_cellsTr (K K2 K3: class): $ abp_cellsEq K K2 -> abp_cellsEq K2 K3 -> abp_cellsEq K K3 $;
