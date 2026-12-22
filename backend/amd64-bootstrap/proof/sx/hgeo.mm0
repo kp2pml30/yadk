@@ -6,3 +6,6 @@ theorem abs_hTy (B O: class) {e a z r: set}: $ sx_isList sxt_BBlock B -> ab_imag
 
 --| The code of each body is not empty
 theorem abs_hNe {t: set}: $ A. t (sx_isBTerm t -> paLT mz (natv (list_len (ab_code t sx_noLabel)))) $;
+
+--| The first instruction of each body is not empty
+theorem abs_hFirst (X: class): $ sx_isBTerm X -> paLT mz (natv (ab_first_len X)) $;
