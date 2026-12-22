@@ -12,6 +12,6 @@ theorem abp_letSite (P L N W C Q D F V: class) (r k m g x j t: set) {a h e c r2 
   (hf: $ xSet F $) (hv: $ xSet V $) (hq: $ xSet (pAdd Q D) $): $
   (pNat x /\ paLT x u1000) /\ E. d (pr j (pr (yb_set t x V) (pr (pAdd Q D) d)) e. C /\ paLT mz d) ->
   (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W ->
-  A. a A. h (abp_goRun N Q D (elf_state Q r k) a h -> (E. v E. n E. e yb_op P L F g m v n e -> ~ run_ub (elf_step N) a) /\
+  A. a A. h (abp_goRun N Q D (elf_state Q r k) a h -> E. v E. n E. e yb_op P L F g m v n e -> ~ run_ub (elf_step N) a /\
     abp_opElf N Q D m a h e c (E. r2 E. k2 (c = elf_state (pAdd Q D) r2 k2 /\ abp_letEnd P L N W F g m k x V r2 k2))) ->
   abp_siteOk P L N W C (elf_state Q r k) (yb_state m g (yb_let x F j)) Q D $;

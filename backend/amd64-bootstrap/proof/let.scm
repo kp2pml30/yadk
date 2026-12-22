@@ -112,15 +112,26 @@
 		(theorem F abp_letElfS ((N Q D M A H class) (bound e c set) (F (wff c)))
 			#"abp_opElf N Q D M A H e c F -> A. e A. c (pr A (pr e c) e. elf_step N -> e = mz /\ (abp_inWin N Q D M c \/ F))"
 			(with-dummies (p r k) 'anr))
+		(theorem F abp_letNoStep ((P L B class) (h b set) (bound e p set))
+			#"~ E. p pr B p e. yb_step P L -> abp_bAfter P L B h b -> b = B"
+			'(exp @ Lmpd anr @ eord (exp @ Lsyl anr anr)
+				(exp @ sylc absurd (Lsyl anl anl) @ Lsyl (!! eex e @ !! xPut p (xSetP xSetS xSetS) @
+					sylc xElL (Lsyl xEq2 (opsSym anr)) (Lsyl anr anl)) anr)))
+		(theorem F abp_letStepC ((S B class) (b set) (bound p set)) #"b = B -> E. p pr b p e. S -> E. p pr B p e. S"
+			'(!! eximd p @ exp @ sylc xElL (Lsyl xEq1 anl) anr))
 		(define (lift p from to) (if (= from to) p `(Lsyl ,p ,(up (- to from)))))
 		(theorem F pub abp_letSite ((P L N W C Q D F V class) (r k m g x j t set) (bound a h e c r2 k2 d v n set)
 				(hf #"xSet F") (hv #"xSet V") (hq #"xSet (pAdd Q D)"))
-			#"(pNat x /\ paLT x u1000) /\ E. d (pr j (pr (yb_set t x V) (pr (pAdd Q D) d)) e. C /\ paLT mz d) -> (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W -> A. a A. h (abp_goRun N Q D (elf_state Q r k) a h -> (E. v E. n E. e yb_op P L F g m v n e -> ~ run_ub (elf_step N) a) /\ abp_opElf N Q D m a h e c (E. r2 E. k2 (c = elf_state (pAdd Q D) r2 k2 /\ abp_letEnd P L N W F g m k x V r2 k2))) -> abp_siteOk P L N W C (elf_state Q r k) (yb_state m g (yb_let x F j)) Q D"
-			(let* ((hy (at 3 3))
-					(run `(Lmpd ,(fst (fst hy)) ,(at 3 2)))
+			#"(pNat x /\ paLT x u1000) /\ E. d (pr j (pr (yb_set t x V) (pr (pAdd Q D) d)) e. C /\ paLT mz d) -> (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m)) /\ elf_image k N = W -> A. a A. h (abp_goRun N Q D (elf_state Q r k) a h -> E. v E. n E. e yb_op P L F g m v n e -> ~ run_ub (elf_step N) a /\ abp_opElf N Q D m a h e c (E. r2 E. k2 (c = elf_state (pAdd Q D) r2 k2 /\ abp_letEnd P L N W F g m k x V r2 k2))) -> abp_siteOk P L N W C (elf_state Q r k) (yb_state m g (yb_let x F j)) Q D"
+			# split on a step from B at depth 4, with ((H1 /\ H2) /\ H3) /\ (the run /\ ...) before it
+			(let* ((hy (at 4 3))
+					(op `(Lsyl (!! abp_letOp e r0 v n hf) ,(at 4 4)))
+					(run `(Lmpd ,op (Lmpd ,(fst (fst hy)) ,(at 4 2))))
 					(beq `(sylc (!! abp_letB0 e) (Lsyl abp_letElfH ,(snd run)) ,(snd (fst hy))))
-					(ne `(mpbird (noteqd (Lsyl Teqeq1 ,(lift beq 3 4))) (La1i (xPairNe xSetS))))
-					(op `(Lsyl (!! abp_letOp e r0 v n hf) (sylc xElL (Lsyl xEq1 ,(lift beq 3 4)) ,(at 4 4))))
+					(beq0 `(sylc (!! abp_letNoStep e p) ,(at 4 4) ,(snd (fst hy))))
+					(ne `(mpbird (noteqd (Lsyl Teqeq1 ,beq0)) (La1i (xPairNe xSetS))))
+					(none `(iand ,ne (mtd ,(at 4 4) (Lsyl abp_letStepC ,beq0))))
+					(bstep `(sylc xElL (Lsyl xEq1 (opsSym ,beq)) ,(at 4 4)))
 					# each ELF step, in the context ((((Hx /\ cells) /\ E. d _) /\ b = B) /\ the bottom's step) /\ S /\ the ELF's
 					(oe '(Lmpd anr (Lsyl anr anl)))
 					(g (up 3)) (hk '(xSetP (xSetN (gd1 (gd0 (gd1 pZeroNat)))) (xSetP xSetS (xSetP hf xSetS))))
@@ -128,7 +139,6 @@
 					(end `(orrd ,(app '(!! abp_letEndCase r2 k2 d u1 q2 d2 hf hv hq) (fst (fst (fst (fst g)))) (snd (fst (fst (fst g))))
 						(fst (lift oe 2 3)) (snd (fst g)) (snd g) (snd (fst (fst g))) (at 3 3))))
 					(each `(!! alimd e @ !! alimd c @ exp @ exp @ Lmpd ,(snd oe) @ eord (exp ,win) (exp ,end)))
-					(facts `(iand (iand (iand (iand ,(fst (up 4)) ,(fst (snd (fst (at 4 1))))) ,(snd (up 4))) ,(lift beq 3 4)) ,(at 4 4)))
-					(step `(orrd @ iand (Lmpd ,op ,(fst (lift run 3 4)))
-						(Lmpd (Lsyl abp_letElfS ,(snd (lift run 3 4))) (Lsyl ,each ,facts)))))
-				`(exp @ !! alimd a @ !! alimd h @ exp @ !! iald b @ exp @ casesd ,(cases '(p) step) (exp @ orld @ iand ,ne anr))))))
+					(facts `(iand (iand (iand (iand ,(fst (up 4)) ,(fst (snd (fst (at 4 1))))) ,(snd (up 4))) ,beq) ,bstep))
+					(step `(orrd @ iand ,(fst run) (Lmpd (Lsyl abp_letElfS ,(snd run)) (Lsyl ,each ,facts)))))
+				`(exp @ !! alimd a @ !! alimd h @ exp @ !! iald b @ exp @ casesd ,(cases '(p) step) (exp @ orld ,none))))))
