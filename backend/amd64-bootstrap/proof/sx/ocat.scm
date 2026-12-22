@@ -30,4 +30,42 @@
 				`(exp (exp (exp (!! opsUseNat j ,pJ
 					(!! opsUse b ,ex
 						(!! opsUseNat i (sylc pAddNat (Lsyl ,pN (Lsyl anl anl)) (Lsyl ,pJ (Lsyl anl anl)))
-							,(tr `(Lsyl x_atCong ,(sym ei)) r1 (sym r2) `(Lsyl x_atCong ,ej))))))))))))
+							,(tr `(Lsyl x_atCong ,(sym ei)) r1 (sym r2) `(Lsyl x_atCong ,ej))))))))))
+		(theorem F pub abs_atCatL ((P N S M J class))
+			#"bytes_seq P N -> bytes_seq S M -> pNat J -> paLT J N -> x_at (bytes_cat P N S) J = x_at P J"
+			(lets ((sP '(Lsyl anl (Lsyl anl anl))) (sS '(Lsyl anr (Lsyl anl anl))) (pJ '(Lsyl anr anl))
+					(g2 (λ (p) `(Lsyl ,p (Lsyl anl anl))))
+					(ex (mp* '(!! bytes_total j b) `(Lsyl ,sP anl)
+						'(iand (Lsyl anl anr) (mpbird (Lsyl abs_ocLtCg (Lsyl anr anr)) (Lsyl anr anl)))))
+					# G2 = (G /\ (finiteNat j /\ j = J)) /\ bytes_at P j b
+					(ej '(Lsyl anr (Lsyl anr anl)))
+					(wb `(iand (Lsyl anl (Lsyl anr anl)) (mpbird (Lsyl abs_ocLtCg ,ej) ,(g2 'anr))))
+					(atc `(mpbird ,(mp* '(!! bytes_catLeftAt j b) (g2 sS) wb) anr))
+					(r1 (mp* 'x_atRead `(sylc bytes_catSeq ,(g2 sP) ,(g2 sS)) atc))
+					(r2 (mp* 'x_atRead (g2 sP) 'anr)))
+				`(exp (exp (exp (!! opsUseNat j ,pJ
+					(!! opsUse b ,ex ,(tr `(Lsyl x_atCong ,(sym ej)) r1 (sym r2) `(Lsyl x_atCong ,ej)))))))))
+		# the 1 octet of a byte at 0
+		(theorem F local abs_atOne ((V class)) #"pNat V -> paLT V word_mod8 -> x_at (bytes_one V) mz = V"
+			(lets ((s '(Lsyl (sylc bytes_oneSeqC anl anr) (Lsyl anl anl)))
+					# ((G /\ (finiteNat i /\ i = mz)) /\ (finiteNat b /\ b = V))
+					(ei '(Lsyl anr (Lsyl anr anl))) (eb '(Lsyl anr anr))
+					(at `(mpbird (La1i bytes_oneAt) (iand ,ei ,eb)))
+					(r (mp* 'x_atRead s at)))
+				`(exp (!! opsUseNat i (La1i pZeroNat) (!! opsUseNat b (Lsyl anl anl)
+					,(tr `(Lsyl x_atCong ,(sym ei)) r eb))))))
+		(theorem F pub abs_atCons0 ((H L class)) #"H e. abs_byte -> sx_isList abs_byte L -> x_at (sxd_bytes (sx_Cons H L)) mz = natv H"
+			(lets ((hB '(Lsyl abs_byteE anl)) (pH `(Lsyl natvNat (Lsyl anl ,hB))) (lH `(Lsyl anr ,hB))
+					(oL '(Lsyl abs_octSeq anr))
+					(bE `(sylc sxd_bytesCons (Lsyl anl ,hB) (Lsyl anl ,oL))))
+				`(exp ,(tr `(Lsyl abs_atM ,bE)
+					(mp* 'abs_atCatL `(sylc bytes_oneSeqC ,pH ,lH) `(Lsyl anr ,oL) '(La1i pZeroNat) '(La1i (ax_mp pZeroNat ordLtSuccSelf)))
+					`(sylc abs_atOne ,pH ,lH)))))
+		(theorem F pub abs_atConsS ((H L J class))
+			#"H e. abs_byte -> sx_isList abs_byte L -> pNat J -> paLT J (natv (list_len L)) -> x_at (sxd_bytes (sx_Cons H L)) (ms J) = x_at (sxd_bytes L) J"
+			(lets ((hB '(Lsyl abs_byteE (Lsyl anl (Lsyl anl anl)))) (pH `(Lsyl natvNat (Lsyl anl ,hB))) (lH `(Lsyl anr ,hB))
+					(oL '(Lsyl abs_octSeq (Lsyl anr (Lsyl anl anl)))) (pJ '(Lsyl anr anl))
+					(bE `(sylc sxd_bytesCons (Lsyl anl ,hB) (Lsyl anl ,oL))))
+				`(exp (exp (exp ,(tr `(Lsyl abs_atM ,bE)
+					`(Lsyl x_atCong ,(sym `(mEqTrd (DaddS1 (La1i pZeroNat) ,pJ) (Lsyl Tsuceq (Dadd01 ,pJ)))))
+					(mp* 'abs_atCat `(sylc bytes_oneSeqC ,pH ,lH) `(Lsyl anr ,oL) pJ 'anr)))))))))

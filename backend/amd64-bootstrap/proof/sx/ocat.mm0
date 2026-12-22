@@ -3,3 +3,9 @@ import "oat.mm0";
 --| An octet of a concatenation's right part is there after the left part
 theorem abs_atCat (P N S M J: class): $ bytes_seq P N -> bytes_seq S M -> pNat J -> paLT J M ->
   x_at (bytes_cat P N S) (pAdd N J) = x_at S J $;
+theorem abs_atCatL (P N S M J: class): $ bytes_seq P N -> bytes_seq S M -> pNat J -> paLT J N ->
+  x_at (bytes_cat P N S) J = x_at P J $;
+--| The octets of a list of bytes: its head at 0, its tail's 1 on
+theorem abs_atCons0 (H L: class): $ H e. abs_byte -> sx_isList abs_byte L -> x_at (sxd_bytes (sx_Cons H L)) mz = natv H $;
+theorem abs_atConsS (H L J: class): $ H e. abs_byte -> sx_isList abs_byte L -> pNat J -> paLT J (natv (list_len L)) ->
+  x_at (sxd_bytes (sx_Cons H L)) (ms J) = x_at (sxd_bytes L) J $;
