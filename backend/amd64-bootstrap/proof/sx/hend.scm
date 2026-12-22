@@ -332,4 +332,17 @@
 					(sN `(Lsyl sxx_elSet (Lsyl sx_isNat_el ,nN)))
 					(i1 (mp* 'abn_lI1 sN lab)))
 				(exps 5 `(Lmpd (iand ,nN ,mem) ,(mp* 'abn_lI2 sW i1)))))
+		# --The map of a list of numbers is a set
+		(theorem F local abn_nsCg ((X Y class)) #"X = Y -> (ws_isSet (sxd_nats X) <-> ws_isSet (sxd_nats Y))" '(:steps (by congr)))
+		(theorem F local abn_setCg ((X Y class)) #"X = Y -> (ws_isSet X <-> ws_isSet Y)" '(:steps (by congr)))
+		(theorem F local abn_natsSet ((A class))
+			#"sx_isList sxt_Nat A -> ws_isSet (sxd_nats A)"
+			(lets ((abI '(!! sx_abI w u abn_nsCg)) (ihE '(!! sx_abE w u abn_nsCg))
+					(hn `(ax_mp sx_Nil_set (sylc ,abI Lid (mpbird (Lsyl abn_setCg (La1i sxd_natsNil)) (La1i sx_nilSet)))))
+					(aE '(Lsyl anl anl)) (bL '(Lsyl anr anl)) (ih `(Lsyl ,ihE (Lsyl sx_elOf anr)))
+					(nY `(Lsyl sx_isNat_elE (Lsyl sx_elOf ,aE)))
+					(eqN (mp* 'sxd_natsCons nY bL))
+					(st `(mpbird (Lsyl abn_setCg ,eqN) (sylc sxd_consSet (La1i sxd_natvSet) ,ih)))
+					(hc `(exp (exp (sylc ,abI (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set))) ,st)))))
+				`(Lsyl ,ihE (!! sx_isListInd x l ,hn ,hc))))
 	))
