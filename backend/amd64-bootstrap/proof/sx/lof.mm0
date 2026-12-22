@@ -7,3 +7,6 @@ theorem abs_lofAt (B: class) (i w: set) {k h: set}: $ pr i w e. abs_Lof B <-> E.
 theorem abs_lofFun (B: class) (i c d: set) {k h k2 h2: set}: $ pr i c e. abs_Lof B -> pr i d e. abs_Lof B -> c = d $;
 --| An element of the blocks of a program is a block
 theorem abs_elTy (B: class) (w: set) {j: set}: $ sx_isList sxt_BBlock B -> pr j w e. sxd_elems B -> w e. sxt_BBlock $;
+--| The layout of the blocks of a program is one: each block has a word below 2^64, 1 word each, and the blocks of 1 word decode the same
+theorem abs_layout (B: class) {t b c d e w h1 h2 x1 y1 x2 y2 z k9 h9 c3 y3 a: set}: $ sx_isList sxt_BBlock B -> paLT (natv (list_len (ab_blocks B sx_noLabel))) u10000000 ->
+  A. t (sx_isBTerm t -> paLT mz (natv (list_len (ab_code t sx_noLabel)))) -> yb_layout (sxd_prog B) (abs_Lof B) $;

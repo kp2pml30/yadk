@@ -2,6 +2,7 @@
 (define-library (backend amd64-bootstrap proof sx lof)
 	(import (owl toplevel)
 		(core file)
+		(only (core mm1) with-dummies)
 		(bootstrap sx lib context)
 		(backend amd64-bootstrap proof sx lits)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
@@ -163,7 +164,6 @@
 					(top `(La1i ,(lt 272629946 18446744073709551616))))
 				`(exp (exp (exp ,(mp* 'ordTrans (p-wb b1T) lt5 top))))))
 		(theorem F local abs_lfWCg ((A B class)) (s "A = B -> (" (wb "A") " = " (wb "B") ")") '(:steps (by congr)))
-		(define bl-sized '(ax_mp sxt_BBlockSized sx_isListSized))
 		# the word of a block, from a split of the program at it
 		(theorem F local abs_lfWord ((B B1 C1 H class) (i w set) (bound k h set))
 			(s "sx_isList sxt_BBlock B1 -> sx_isList sxt_BBlock C1 -> H e. sxt_BBlock -> B = list_append B1 (sx_Cons H C1) -> natv (list_len B1) = i -> pr i w e. abs_Lof B -> w = " (wb "B1"))
@@ -192,7 +192,6 @@
 					(ex (mp* '(!! abs_spExI k abs_lfKEx) (set-of lenT) inner)))
 				`(exp (exp (exp (exp (exp (exp (Lsyl (bi2i (!! abs_lofAt k h)) ,ex)))))))))
 		(theorem F local abs_lfBdCg ((A B N class)) (s "A = B -> (paLT (natv (list_len (ab_blocks A sx_noLabel))) N <-> paLT (natv (list_len (ab_blocks B sx_noLabel))) N)") '(:steps (by congr)))
-		(theorem F local abs_lfPwCg ((L A B class) (i set)) #"A = B -> (pr i A e. L <-> pr i B e. L)" '(:steps (by congr)))
 		(define (lv n p) (if (= n 0) p `(Lsyl ,(lv (- n 1) p) anl)))
 		# each block of the program has a word in the layout below 2^64
 		(theorem F local abs_lfL1 ((B class) (d set) (bound i v x y h d9 k h9 set))
@@ -260,4 +259,12 @@
 					(b2 `(Lmpd ,sp1 (!! abs_lfExl x1 (!! abs_lfExl y1 (exp ,b3)))))
 					(b1 `(Lmpd ,pe2 (!! abs_lfExl h2 (exp ,b2)))))
 				`(exp (exp (exp (exp (exp (Lmpd ,pe1 (!! abs_lfExl h1 (exp ,b1))))))))))
+		# the layout of the blocks is one: each block has a word below 2^64, 1 word each, and the blocks of 1 word are the same
+		(theorem F pub abs_layout ((B class) (bound t b c d e w h1 h2 x1 y1 x2 y2 z k9 h9 c3 y3 a set))
+			(s "sx_isList sxt_BBlock B -> paLT (natv (list_len (ab_blocks B sx_noLabel))) u10000000 -> A. t " (pos-t "t") " -> yb_layout (sxd_prog B) (abs_Lof B)")
+			(lets ((bT (h 1 3)) (bnd (h 2 3)) (allp (h 3 3))
+					(c1 `(!! iald b (!! iald d ,(mp* '(!! abs_lfL1 b w h1 h2 x1 y1 x2 y2) bT bnd))))
+					(c2 `(!! iald b (!! iald c (!! iald d (La1i (!! abs_lofFun h1 h2 x1 y1))))))
+					(c3p `(!! iald b (!! iald c (!! iald w (!! iald d (!! iald e ,(mp* '(!! abs_lfL3 b c h1 h2 x1 y1 x2 y2 z k9 h9 c3 y3 t a) bT allp))))))))
+				`(exp (exp (iand (iand ,c1 ,c2) ,c3p)))))
 ))
