@@ -1,0 +1,19 @@
+import "../../../model/yair/bottom/example.mm0";
+--| A window apart from that of a write reads the same after it
+theorem abp_sliceKeep (S A W K B L: class): $ pNat A -> pNat B -> (~ paLT B (pAdd A K) \/ ~ paLT A (pAdd B L)) ->
+  bytes_slice (seq_write S A W K) B L = bytes_slice S B L $;
+--| A window that is a sequence stays one after a write of a sequence
+theorem abp_sliceSeq (S A W K B L V: class): $ pNat A -> seq_of W K V -> seq_of (bytes_slice S B L) L V ->
+  seq_of (bytes_slice (seq_write S A W K) B L) L V $;
+--| A load from a window apart from that of a store is the same after it
+theorem abp_loadKeep (M A K X M2 B L Y: class): $ pNat A -> pNat B -> (~ paLT B (pAdd A K) \/ ~ paLT A (pAdd B L)) ->
+  mem_raw_storeRel M A K X M2 -> mem_raw_loadRel M B L Y -> mem_raw_loadRel M2 B L Y $;
+--| A store keeps every window readable
+theorem abp_readKeep (M A K X M2 B L: class): $ pNat A -> mem_raw_storeRel M A K X M2 -> mem_raw_readable M B L ->
+  mem_raw_readable M2 B L $;
+--| A store keeps the octets outside its window
+theorem abp_atKeep (M A K X M2: class) (i o: set): $ ~ seq_win A K i -> mem_raw_storeRel M A K X M2 ->
+  (bytes_at M2 i o <-> bytes_at M i o) $;
+--| A store keeps a memory a function
+theorem abp_funKeep (M A K X M2: class) {i o p: set}: $ pNat A -> A. i A. o A. p (bytes_at M i o -> bytes_at M i p -> o = p) ->
+  mem_raw_storeRel M A K X M2 -> A. i A. o A. p (bytes_at M2 i o -> bytes_at M2 i p -> o = p) $;

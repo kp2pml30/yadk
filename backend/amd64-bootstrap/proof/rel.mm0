@@ -1,0 +1,38 @@
+import "bottom.mm0";
+--| The cell of name `X`, 8 octets at `rbx + 8 X`
+def abp_cell (X: class): class = $ pAdd u10000000 (pMul u8 X) $;
+--| The image, `N` octets at `0x400000`, and the second segment: cells, then the stack
+def abp_frame (N A: class): wff = $ (~ paLT A u400000 /\ paLT A (pAdd u400000 N)) \/ (~ paLT A u10000000 /\ paLT A (pAdd u10000000 u10000)) $;
+--| The registers `R` that the code keeps: rbx at the cells, rsp at the top of the stack
+def abp_regs (R: class): wff = $ x_reg R cpu_rbx = u10000000 /\ x_reg R cpu_rsp = pAdd u10000000 u10000 $;
+--| `G` is a map whose names have their types in `T`; every name is below 4096 and in its cell in the memory `K`
+def abp_cells (K G T: class) (.y .t .u .v: set): wff = $ A. y A. u A. v (pr y u e. G -> pr y v e. G -> u = v) /\
+  A. y A. t A. v (yb_at G y t v -> (pr y t e. T /\ paLT y u1000) /\ mem_raw_loadRel K (abp_cell y) u8 v) $;
+--| The memory `K` has 1 octet at an address at most and the second segment, and it has the octets of the bottom's memory
+--| `M`, which is apart from the frame
+def abp_mem (N K M: class) (.i .o .p: set): wff = $
+  (mem_raw_readable K u10000000 u10000 /\ A. i A. o A. p (bytes_at K i o -> bytes_at K i p -> o = p)) /\
+  A. i A. o (bytes_at M i o -> bytes_at K i o /\ ~ abp_frame N i) $;
+--| ELF state `A` at the start of the code of the body of bottom state `B`. The image is `W`; `C` holds `<j, <T, <Q, D>>>`
+--| where the code of body `j` for the types `T` of the names starts at `Q` and its first op, or its end, takes `D` octets
+def abp_at (N W C A B Q D: class) (.r .k .m .g .j .t: set): wff = $ E. r E. k E. m E. g E. j E. t (
+  ((A = elf_state Q r k /\ B = yb_state m g j) /\ (elf_image k N = W /\ (pr j (pr t (pr Q D)) e. C /\ paLT mz D))) /\
+  (abp_regs r /\ (abp_cells k g t /\ abp_mem N k m))) $;
+--| ELF state `A` at the entry, before the 10 octets that set rbx and rsp, and the bottom's start `B`
+def abp_pre (N W C A B Q D: class) (.r .k .j .e: set): wff = $ (Q = elf_entry /\ D = Tb0 (Tb1 u2)) /\ E. r E. k E. j E. e (
+  ((A = elf_state Q r k /\ B = yb_state mz mz j) /\ (elf_image k N = W /\ pr j (pr mz (pr (pAdd Q D) e)) e. C)) /\
+  abp_mem N k mz) $;
+--| ELF state `A` has the bottom state `B`'s memory, by `abp_mem`
+def abp_agree (N A B: class) (.p .r .k .m .g .j: set): wff = $
+  E. p E. r E. k E. m E. g E. j ((A = elf_state p r k /\ B = yb_state m g j) /\ abp_mem N k m) $;
+--| A step of the ELF to a state whose rip is within `Q + 1` to `Q + D - 1`, on pairs of a state and the events so far
+def abp_go (N Q D: class) (.x .y .s .h .e .p .r .k: set): class = $ relationClass x y (E. s E. h E. e E. p E. r E. k (
+  (x = pr s h /\ pr s (pr e (elf_state p r k)) e. elf_step N) /\ ((paLT Q p /\ paLT p (pAdd Q D)) /\
+    (e = mz /\ y = pr (elf_state p r k) h \/ ~ e = mz /\ y = pr (elf_state p r k) (pr e h))))) $;
+--| The simulation of the bottom program `P` with the layout `L` by its ELF of `N` octets. Both have ended; or the ELF is
+--| within the code of an op, a body's end or the start from a state at its start, the bottom either where it was, or one
+--| step on with the 1 event so far, and its memory in the ELF's
+def abp_rel (P L N W C: class) (.a .b .a0 .b0 .q .d .h .z .i .w .e: set): class = $ relationClass a b (a = mz /\ b = mz \/
+  E. a0 E. b0 E. q E. d ((abp_at N W C a0 b0 q d \/ abp_pre N W C a0 b0 q d) /\
+    E. h E. z E. i E. w ((z = pr a0 mz /\ w = pr a h) /\ (foldVal z (abp_go N q d) i w /\
+      ((h = mz /\ b = b0 \/ E. e (h = pr e mz /\ pr b0 (pr e b) e. yb_step P L)) /\ abp_agree N a b))))) $;
