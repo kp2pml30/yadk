@@ -1,7 +1,11 @@
 import "obl.mm0";
 import "../../../../bootstrap/sx-compiler/decode/nat/lsum.mm0";
 
---| The first `n` of a list that has `n` in front and a list behind are those `n`
+--| The first `n` of a list followed by another are the `n` of the first
 theorem abs_takeApp (K A R: class): $ sxx_allSized K -> sx_isList K A -> sx_isList K R -> list_take (list_append A R) (list_len A) = A $;
 --| A block of a decoded program is the decoding of a block of the list at that place
 theorem abs_progEl (B: class) (i w: set) {h: set}: $ sx_isList sxt_BBlock B -> pr i w e. sxd_prog B -> E. h (pr i h e. sxd_elems B /\ w = sxd_block h) $;
+--| One list as 2 concatenations, the 2nd around an element: the element is in the 1st's head or in its tail
+theorem abs_appSpl (K U V A S Z: class) {c: set}: $ sxx_allSized K -> sx_isList K U -> sx_isList K V -> sx_isList K A -> S e. K -> sx_isList K Z ->
+  list_append U V = list_append A (sx_Cons S Z) ->
+  E. c ((U = list_append A (sx_Cons S c) /\ Z = list_append c V) /\ sx_isList K c) \/ E. c ((V = list_append c (sx_Cons S Z) /\ A = list_append U c) /\ sx_isList K c) $;
