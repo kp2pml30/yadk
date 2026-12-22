@@ -1,0 +1,17 @@
+import "lsite.mm0";
+
+--| The octets of `ab_op` of a constant and of add, at the width 64 or below it, as the code of the ops has them
+theorem abs_dConst (X N C: class): $ sx_isNat X -> sx_isNat C -> natv (ab_len (ab_op X (sx_bConst N C))) = Tb1 u8 $;
+theorem abs_dAdd (X N Y Z: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat Z -> nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_False ->
+  natv (ab_len (ab_op X (sx_bAdd N Y Z))) = pAdd (Tb0 (Tb1 (Tb1 u1))) (Tb1 (Tb1 u1)) $;
+theorem abs_dAddN (X N Y Z: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat Z -> sx_isNat (ab_mask_m N) ->
+  nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True ->
+  natv (ab_len (ab_op X (sx_bAdd N Y Z))) = pAdd (Tb0 (Tb1 (Tb1 u1))) (Tb1 (Tb1 (Tb1 u1))) $;
+--| The octets of `ab_op` of sub, as add's, and of eq and ltu
+theorem abs_dSub (X N Y Z: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat Z -> nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_False ->
+  natv (ab_len (ab_op X (sx_bSub N Y Z))) = pAdd (Tb0 (Tb1 (Tb1 u1))) (Tb1 (Tb1 u1)) $;
+theorem abs_dSubN (X N Y Z: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat Z -> sx_isNat (ab_mask_m N) ->
+  nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True ->
+  natv (ab_len (ab_op X (sx_bSub N Y Z))) = pAdd (Tb0 (Tb1 (Tb1 u1))) (Tb1 (Tb1 (Tb1 u1))) $;
+theorem abs_dEq (X Y Z: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat Z -> natv (ab_len (ab_op X (sx_bEq Y Z))) = Tb1 (Tb1 (Tb0 (Tb1 u1))) $;
+theorem abs_dLtu (X Y Z: class): $ sx_isNat X -> sx_isNat Y -> sx_isNat Z -> natv (ab_len (ab_op X (sx_bLtu Y Z))) = Tb1 (Tb1 (Tb0 (Tb1 u1))) $;

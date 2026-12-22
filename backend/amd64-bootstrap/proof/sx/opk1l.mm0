@@ -1,0 +1,19 @@
+import "opkb.mm0";
+
+--| `abp_kOp` of zext, word, code, trunc, shl and lshr, from the facts that the definition has: the sets of the witnesses, the op, the octets and the values
+theorem abs_kopZext (P L W Q X F T D V N Y: class): $ ws_isSet N -> ws_isSet Y -> F = yb_zext N Y -> V = yb_bv N -> abp_kMove W Q X Y D ->
+  abp_kOp P L W Q X F T D V $;
+theorem abs_kopWord (P L W Q X F T D V Y: class): $ ws_isSet Y -> F = code_ptr_word Y -> V = yb_bv u40 -> abp_kMove W Q X Y D -> abp_kOp P L W Q X F T D V $;
+theorem abs_kopCode (P L W Q X F T D V S Y: class): $ ws_isSet S -> ws_isSet Y -> F = code_ptr_code S Y -> V = yb_code S -> abp_kMove W Q X Y D ->
+  abp_kOp P L W Q X F T D V $;
+theorem abs_kopTrunc (P L W Q X F T D V N Y: class): $ ws_isSet N -> ws_isSet Y -> F = yb_trunc N Y -> V = yb_bv N -> paLT mz N -> ~ paLT u40 N ->
+  abp_kGet W Q Y -> abp_kTail W Q (Tb1 (Tb1 u1)) X N D -> abp_kOp P L W Q X F T D V $;
+theorem abs_kopShl (P L W Q X F T D V K Y N: class): $ ws_isSet K -> ws_isSet Y -> ws_isSet N -> F = yb_shl K Y -> pr Y (yb_bv N) e. T -> V = yb_bv N ->
+  paLT mz N -> ~ paLT u40 N -> paLT K u40 -> abp_kGet W Q Y -> abp_kShl W (pAdd Q (Tb1 (Tb1 u1))) K -> abp_kTail W Q (Tb1 (Tb1 u2)) X N D ->
+  abp_kOp P L W Q X F T D V $;
+theorem abs_kopShlZ (P L W Q X F T D V K Y N: class): $ ws_isSet K -> ws_isSet Y -> ws_isSet N -> F = yb_shl K Y -> pr Y (yb_bv N) e. T -> V = yb_bv N ->
+  paLT mz N -> ~ paLT u40 N -> ~ paLT K u40 -> abp_kZero W Q X D -> abp_kOp P L W Q X F T D V $;
+theorem abs_kopLshr (P L W Q X F T D V K Y: class) {n: set}: $ ws_isSet K -> ws_isSet Y -> F = yb_lshr K Y -> A. n (pr Y (yb_bv n) e. T -> V = yb_bv n) ->
+  paLT K u40 -> abp_kGet W Q Y -> abp_kShr W (pAdd Q (Tb1 (Tb1 u1))) K -> abp_kTail W Q (Tb1 (Tb1 u2)) X u40 D -> abp_kOp P L W Q X F T D V $;
+theorem abs_kopLshrZ (P L W Q X F T D V K Y: class) {n: set}: $ ws_isSet K -> ws_isSet Y -> F = yb_lshr K Y -> A. n (pr Y (yb_bv n) e. T -> V = yb_bv n) ->
+  ~ paLT K u40 -> abp_kZero W Q X D -> abp_kOp P L W Q X F T D V $;

@@ -1,0 +1,20 @@
+import "opkb.mm0";
+
+--| `abp_kOp` of the ops of memory and of the system, from the facts that its definition has: the sets of the witnesses, the op, the
+--| octets, the value and the code
+theorem abs_kopLoad1 (P L W Q X F T D V Y: class): $ ws_isSet Y -> F = mem_raw_load Y u1 -> D = Tb1 u8 -> V = yb_bv u8 ->
+  abp_kGet W Q Y -> abp_cMovzxInd W (pAdd Q (Tb1 (Tb1 u1))) -> abp_kPut W (pAdd Q (Tb0 (Tb1 u2))) X -> abp_kOp P L W Q X F T D V $;
+theorem abs_kopLoad8 (P L W Q X F T D V Y: class): $ ws_isSet Y -> F = mem_raw_load Y u8 -> D = u10 -> V = yb_bv u40 ->
+  abp_kGet W Q Y -> abp_kPushInd W (pAdd Q (Tb1 (Tb1 u1))) -> abp_kPop W (pAdd Q (Tb0 (Tb1 u2))) X -> abp_kOp P L W Q X F T D V $;
+theorem abs_kopStore1 (P L W Q X F T D V Y Z: class): $ ws_isSet Y -> ws_isSet Z -> F = mem_raw_store Y u1 Z -> D = Tb1 (Tb1 (Tb1 u1)) ->
+  abp_kGet W Q Y -> abp_kMovCl W (pAdd Q (Tb1 (Tb1 u1))) Z -> abp_cStoreCl W (pAdd Q (Tb1 (Tb0 (Tb1 u1)))) -> abp_kOp P L W Q X F T D V $;
+theorem abs_kopStore8 (P L W Q X F T D V Y Z: class): $ ws_isSet Y -> ws_isSet Z -> F = mem_raw_store Y u8 Z -> D = u10 ->
+  abp_kGet W Q Y -> abp_kPush W (pAdd Q (Tb1 (Tb1 u1))) Z -> abp_kPopInd W (pAdd Q (Tb1 (Tb0 (Tb1 u1)))) -> abp_kOp P L W Q X F T D V $;
+theorem abs_kopForget (P L W Q X F T D V A N: class): $ ws_isSet A -> ws_isSet N -> F = mem_raw_forget A N -> D = Tb1 u1 ->
+  abp_kPush8 W Q mz -> abp_cPopRax W (pAdd Q u2) -> abp_kOp P L W Q X F T D V $;
+theorem abs_kopRead (P L W Q X F T D V G A N: class): $ ws_isSet G -> ws_isSet A -> ws_isSet N -> F = linux_amd64_read G A N -> D = Tb1 u10 ->
+  V = yb_bv u40 -> abp_kCall W Q X G A N mz -> abp_kOp P L W Q X F T D V $;
+theorem abs_kopWrite (P L W Q X F T D V G A N: class): $ ws_isSet G -> ws_isSet A -> ws_isSet N -> F = linux_amd64_write G A N -> D = Tb1 u10 ->
+  V = yb_bv u40 -> abp_kCall W Q X G A N u1 -> abp_kOp P L W Q X F T D V $;
+theorem abs_kopMmap (P L W Q X F T D V N: class): $ ws_isSet N -> F = linux_amd64_mmap N -> D = Tb1 (Tb0 (Tb1 u4)) -> V = yb_bv u40 ->
+  abp_kMmap W Q X N -> abp_kOp P L W Q X F T D V $;

@@ -1,0 +1,15 @@
+import "opkl.mm0";
+import "opkd.mm0";
+import "tyof.mm0";
+
+--| What `ab_lty` gives for a constant and for add: the width
+theorem abs_ltConst (B N C E: class): $ ab_lty B (sx_bConst N C) E = sx_bBv N $;
+theorem abs_ltAdd (B N Y Z E: class): $ ab_lty B (sx_bAdd N Y Z) E = sx_bBv N $;
+theorem abs_ltSub (B N Y Z E: class): $ ab_lty B (sx_bSub N Y Z) E = sx_bBv N $;
+theorem abs_ltEq (B Y Z E: class): $ ab_lty B (sx_bEq Y Z) E = sx_bBv (sx_B1 sx_Z) $;
+theorem abs_ltLtu (B Y Z E: class): $ ab_lty B (sx_bLtu Y Z) E = sx_bBv (sx_B1 sx_Z) $;
+theorem abs_ltAddr (B L E: class): $ ab_lty B (sx_bAddr L) E = sx_bCodeOf (ab_bparams B L) $;
+--| The code of `let X = const N C` in a window: `abp_kOp` of the op, as the let of the body takes it
+theorem abs_opKConst (B W J X N C E L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat N -> sx_isNat C -> paLT (natv C) word_mod64 -> sx_isLabels L ->
+  abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bConst N C)) L R) ->
+  abp_kOp (sxd_prog B) (abs_Lof B) W (x_addr J) (natv X) (sxd_op (sx_bConst N C)) (abs_tyOf E) (natv (ab_len (ab_op X (sx_bConst N C)))) (sxd_ty (ab_lty B (sx_bConst N C) E)) $;
