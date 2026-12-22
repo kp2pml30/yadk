@@ -26,6 +26,13 @@
 					(('bCode s _) `(bCodeOf ,s))
 					((or ('bStore _ _ _) ('bForget _ _)) '(bBv 0))))
 			(define-fn (ab-len (is (List Ins))) Nat (list-len (ab-puts is 'noLabel 'Nil)))
+			# the octets of T's 1st op, branch or end
+			(define-fn (ab-first-len (t BTerm)) Nat
+				(match t
+					(('bLet x f _) (ab-len (ab-op x f)))
+					(('bDo g _) (ab-len (ab-op 0 g)))
+					(('bBranch c _ _) (ab-len (ab-branch c 0)))
+					(_ (ab-len (ab-end t)))))
 			# the sites of T at address Q with the names E
 			(define-fn (ab-sites (bs (List BBlock)) (t BTerm) (q Nat) (e (List TBind))) (List Site)
 				(match t
