@@ -298,12 +298,22 @@
 					(tyB `(mpbid (Lsyl sx_indCong ,eqA) ,(mp* 'abs_putsB (ty-of hyp) (hyp '(sx_isLabels L)) (hyp '(abs_lb L)) (hyp '(sx_isList (abs_byte) R)))))
 					(win `(mpbid (Lsyl abs_oxWinCg ,eqA) ,(hyp `(abs_win W J (mz) (ab_puts ,ins L R)))))
 					# per octet k: (V . P), P: G -> abs_ob W (pAdd J (num k)) V, V num v for a literal octet, else natv of it
-					(obs (let loop ((y y0) (ty tyB) (w win) (k 0) (acc '()))
-						(if (eq? y 'R) (list->vector (reverse acc))
-							(lets ((o (cadr y)) (v (sx-val o)) (nk `(La1i ,(nat k)))
+					# the window and the bytes from octet k on are a local lemma NAME_wk each, so that no proof nests the one before
+					(binders (map (λ (x) (list 'reg x 'class '())) (append '(W J) vars '(L R))))
+					(sname (λ (k) (sym-of name "_w" k)))
+					(sapp (λ (k) (apply mp* (cons (sname k) (let lp ((i n) (acc '())) (if (= i 0) acc (lp (- i 1) (cons (h i n) acc))))))))
+					(sdecl (λ (k y p) (list 'local (list 'theorem (sname k) binders '()
+						(foldr (λ (a acc) (list 'wi a acc)) `(wa (abs_win W J ,(num k) ,y) (sx_isList (abs_byte) ,y)) hyps)) (exps n p))))
+					(st (let loop ((y y0) (k 0) (acc '()) (ds (list (sdecl 0 y0 `(iand ,win ,tyB)))))
+						(if (eq? y 'R) (cons (list->vector (reverse acc)) (reverse ds))
+							(lets ((sk (sapp k)) (w `(Lsyl anl ,sk)) (ty `(Lsyl anr ,sk))
+									(o (cadr y)) (v (sx-val o)) (nk `(La1i ,(nat k)))
 									(ob (mp* 'abs_winHd nk ty w))
-									(f (if v (cons (num v) `(mpbid (sylc abs_wObCg ,refl (La1i ,(natv-lit v))) ,ob)) (cons (list 'natv o) ob))))
-								(loop (caddr y) `(Lsyl anr (Lsyl abs_wCons ,ty)) (mp* 'abs_winTl nk `(La1i ,(suc k)) ty w) (+ k 1) (cons f acc))))))
+									(f (if v (cons (num v) `(mpbid (sylc abs_wObCg ,refl (La1i ,(natv-lit v))) ,ob)) (cons (list 'natv o) ob)))
+									(ds (if (eq? (caddr y) 'R) ds
+										(cons (sdecl (+ k 1) (caddr y) `(iand ,(mp* 'abs_winTl nk `(La1i ,(suc k)) ty w) (Lsyl anr (Lsyl abs_wCons ,ty)))) ds))))
+								(loop (caddr y) (+ k 1) (cons f acc) ds)))))
+					(obs (car st))
 					(pnat (λ (t) (let ((r (nrm env t))) (if (cdr r) `(mpbird (La1i (ax_mp ,(cdr r) abs_oxPCg)) (La1i ,(nat (car r)))) `(La1i ,(nat (car r)))))))
 					# the instruction's base: (P . (J' pNat J' (x_addr J' = P))), P x_addr J or pAdd (x_addr J) Q
 					(base (λ (p)
@@ -361,12 +371,35 @@
 							((eq? (car w) 'wa) `(iand ,(prove prove (cadr w)) ,(prove prove (caddr w))))
 							((let ((d (env-term env (car w)))) (and d (> (length d) 5) (list-ref d 5) (null? (list-ref d 4)))) (prove prove (unfold env w)))
 							(else (error "abs-ox-thm: no leaf rule and no def to open:" w))))))
-				(list 'pub
-					(list 'theorem name (map (λ (x) (list 'reg x 'class '())) (append '(W J) vars '(L R))) '() (foldr (λ (a acc) (list 'wi a acc)) goal hyps))
-					(exps n (prove prove goal)))))
+				(append (cdr st) (list (list (quote pub)
+					(list 'theorem name binders '() (foldr (λ (a acc) (list 'wi a acc)) goal hyps))
+					(exps n (prove prove goal)))))))
 
 		(define (lt64 v b) `(wceq (nat_lt ,v (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_Z))))))))) ,(if b (quote (sx_True)) (quote (sx_False)))))
-		(define rows
+		# a row of a form ab_op X F: names NS with their bounds, other numbers MS, the typing lemma OB over X and F's arguments
+		(define (op-row name ns ms xs args f sel ob goal . decs)
+			(list name (append ns ms)
+				(append (apply append (map (λ (v) `((sx_isNat ,v) (paLT (natv ,v) (u1000)))) ns)) (map (λ (v) `(sx_isNat ,v)) ms) xs (if (null? decs) (quote ()) (car decs)))
+				`(ab_op X ,f) sel (λ (hyp) (apply mp* (cons ob (map (λ (v) (hyp `(sx_isNat ,v))) args)))) goal (if (null? decs) '() (car decs))))
+		(define Q '(x_addr J))
+		(define (at k) `(pAdd ,Q ,k))
+		(define o7 '(Tb1 (Tb1 (u1))))
+		(define o14 '(Tb0 (Tb1 (Tb1 (u1)))))
+		(define mN '(natv (ab_mask_m N)))
+		(define (alu name con sel ob kalu)
+			(list
+				(op-row (sym-of name "K") (quote (X Y Z)) (quote (N)) (quote ()) (quote (X N Y Z)) `(,con N Y Z) sel ob
+					`(wa (wa (abp_kGet W ,Q (natv Y)) (,kalu W ,(at o7) (natv Z))) (abp_kPut W ,(at o14) (natv X)))
+					(list (lt64 'N #f)))
+				(op-row (sym-of name "NK") (quote (X Y Z)) (quote (N)) (quote ((sx_isNat (ab_mask_m N)))) (quote (X N Y Z)) `(,con N Y Z) sel ob
+					`(wa (wa (abp_kGet W ,Q (natv Y)) (,kalu W ,(at o7) (natv Z)))
+						(wa (wa (abp_kShl W ,(at o14) ,mN) (abp_kShr W ,(at `(pAdd ,o14 (u4))) ,mN)) (abp_kPut W ,(at `(pAdd ,o14 (u8))) (natv X))))
+					(list (lt64 'N #t)))))
+		(define (cmp name f sel ob kset)
+			(op-row name (quote (X Y Z)) (quote ()) (quote ()) (quote (X Y Z)) f sel ob
+				`(wa (wa (abp_kGet W ,Q (natv Y)) (abp_kCmp W ,(at o7) (natv Z)))
+					(wa (wa (,kset W ,(at o14)) (abp_cMovzx W ,(at '(Tb1 (u8))))) (abp_kPut W ,(at '(Tb0 (Tb0 (Tb1 (u2))))) (natv X))))))
+		(define rows (append
 			(list
 				(list 'abs_exitK '(C) '((sx_isNat C) (paLT (natv C) (u1000))) '(ab_end (sx_bExit C)) 'abs_selExit
 					(λ (hyp) `(Lsyl abs_obExit ,(hyp (quote (sx_isNat C))))) (quote (abp_kExit W (x_addr J) (natv C))))
@@ -382,5 +415,9 @@
 				(list (quote abs_constK) (quote (X N C)) (quote ((sx_isNat X) (paLT (natv X) (u1000)) (sx_isNat N) (sx_isNat C) (paLT (natv C) (word_mod64))))
 					(quote (ab_op X (sx_bConst N C))) (quote abs_selConst)
 					(λ (hyp) (mp* (quote abs_obConst) (hyp (quote (sx_isNat X))) (hyp (quote (sx_isNat N))) (hyp (quote (sx_isNat C)))))
-					(quote (wa (abp_kMovI W (x_addr J) (natv C)) (abp_kPut W (pAdd (x_addr J) (Tb0 (Tb1 (u2)))) (natv X)))))))
-		(generate F (λ (env mutation) (map (λ (r) (abs-ox-thm env r)) rows)))))
+					(quote (wa (abp_kMovI W (x_addr J) (natv C)) (abp_kPut W (pAdd (x_addr J) (Tb0 (Tb1 (u2)))) (natv X)))))
+				(cmp (quote abs_eqK) (quote (sx_bEq Y Z)) (quote abs_selEq) (quote abs_obEq) (quote abp_kSete))
+				(cmp (quote abs_ltuK) (quote (sx_bLtu Y Z)) (quote abs_selLtu) (quote abs_obLtu) (quote abp_kSetb)))
+			(alu "abs_add" (quote sx_bAdd) (quote abs_oselAdd) (quote abs_obAdd) (quote abp_kAdd))
+			(alu "abs_sub" (quote sx_bSub) (quote abs_oselSub) (quote abs_obSub) (quote abp_kSub))))
+		(generate F (λ (env mutation) (apply append (map (λ (r) (abs-ox-thm env r)) rows))))))
