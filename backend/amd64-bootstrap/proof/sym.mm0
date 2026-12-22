@@ -1,0 +1,32 @@
+import "code.mm0";
+--| A register other than those set keeps its value
+theorem abp_regKeep (S R J I: class) {j: set} (hi: $ xSet I $):
+  $ A. j (~ j = J -> x_reg S j = x_reg R j) -> ~ I = J -> x_reg S I = x_reg R I $;
+theorem abp_regKeep2 (S R J L I: class) {j: set} (hi: $ xSet I $):
+  $ A. j (~ j = J -> ~ j = L -> x_reg S j = x_reg R j) -> ~ I = J /\ ~ I = L -> x_reg S I = x_reg R I $;
+--| Registers `R` with rbx at the cells and rsp at `T`
+def abp_base (R T: class): wff = $ x_reg R cpu_rbx = u10000000 /\ x_reg R cpu_rsp = T $;
+--| The displacement at `P + I` is `8 Y`, of a name `Y` below 4096
+def abp_disp (V P I Y: class): wff = $ cpu_d4 V P I = pMul u8 Y /\ (pNat Y /\ paLT Y u1000) $;
+--| It addresses the cell of `Y`
+theorem abp_cellEa (V P I R Y D: class): $ x_reg R cpu_rbx = u10000000 -> abp_disp V P I Y ->
+  cpu_sx (cpu_d4 V P I) u80000000 D -> a64_wrap (pAdd (x_reg R cpu_rbx) D) = abp_cell Y $;
+--| Setting another register, with or without the flags, keeps rbx and rsp
+theorem abp_baseMov (R S J V T: class): $ ~ cpu_rbx = J /\ ~ cpu_rsp = J -> abp_base R T -> x_movEffect R S J V -> abp_base S T $;
+theorem abp_baseArith (R S J V T: class): $ ~ cpu_rbx = J /\ ~ cpu_rsp = J -> abp_base R T -> a64_arith R S J V -> abp_base S T $;
+--| MOV, ADD, SUB and CMP of rax and the cell of `Y`, and MOV of rax to that of `X`
+theorem abp_sGet (V P R K N S K2 Y T: class) {a x d: set}: $ abp_cGet V P -> abp_disp V P (pAdd u2 u1) Y -> abp_base R T ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P (pAdd (pAdd u2 u1) u4) /\ K2 = K) /\
+    (abp_base S T /\ mem_raw_loadRel K (abp_cell Y) u8 (x_reg S x_rax)) $;
+theorem abp_sAdd (V P R K N S K2 Y T: class) {a x d: set}: $ abp_cAdd V P -> abp_disp V P (pAdd u2 u1) Y -> abp_base R T ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P (pAdd (pAdd u2 u1) u4) /\ K2 = K) /\
+    (abp_base S T /\ E. x (mem_raw_loadRel K (abp_cell Y) u8 x /\ x_reg S x_rax = a64_wrap (pAdd (x_reg R x_rax) x))) $;
+theorem abp_sSub (V P R K N S K2 Y T: class) {a x d y: set}: $ abp_cSub V P -> abp_disp V P (pAdd u2 u1) Y -> abp_base R T ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P (pAdd (pAdd u2 u1) u4) /\ K2 = K) /\ (abp_base S T /\
+    E. x (mem_raw_loadRel K (abp_cell Y) u8 x /\ (x_word (x_reg S x_rax) /\ a64_wrap (pAdd (x_reg S x_rax) x) = x_reg R x_rax))) $;
+theorem abp_sCmp (V P R K N S K2 Y T: class) {a x d f: set}: $ abp_cCmp V P -> abp_disp V P (pAdd u2 u1) Y -> abp_base R T ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P (pAdd (pAdd u2 u1) u4) /\ K2 = K) /\
+    (abp_base S T /\ E. x (mem_raw_loadRel K (abp_cell Y) u8 x /\ cpu_cmpFlags (x_reg S x_flags) (x_reg R x_rax) x)) $;
+theorem abp_sPut (V P R K N S K2 X T: class) {a x d: set}: $ abp_cPut V P -> abp_disp V P (pAdd u2 u1) X -> abp_base R T ->
+  cpu_ins V P R K N S K2 -> (N = pAdd P (pAdd (pAdd u2 u1) u4) /\ S = R) /\
+    mem_raw_storeRel K (abp_cell X) u8 (x_reg R x_rax) K2 $;
