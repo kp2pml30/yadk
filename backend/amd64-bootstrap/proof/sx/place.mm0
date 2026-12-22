@@ -1,0 +1,11 @@
+import "laylb.mm0";
+import "bcat.mm0";
+
+--| The octets of an image around a block: the header and the code of the blocks before it, 186 and that code long, the
+--| block's code, and that of the blocks after it
+theorem abs_placeCode (B1 Y T B2 S L: class): $ sx_isList sxt_BBlock B1 -> sx_isList sxt_BBlock B2 -> sx_isList sxt_BTy Y ->
+  sx_isBTerm T -> sx_isNat S -> sx_isLabels L -> abs_lb L ->
+  sxd_bytes (ab_head (ab_quad S) (ab_blocks (list_append B1 (sx_Cons (sx_bBlock Y T) B2)) L)) =
+  bytes_cat (sxd_bytes (list_append (ab_head (ab_quad S) sx_Nil) (ab_blocks B1 L)))
+    (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len (ab_blocks B1 L))))
+    (bytes_cat (sxd_bytes (ab_code T L)) (natv (list_len (ab_code T L))) (sxd_bytes (ab_blocks B2 L))) $;
