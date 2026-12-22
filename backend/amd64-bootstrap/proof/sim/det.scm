@@ -5,13 +5,13 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-suc bkM-lt bkM-mul)
-		(prefix (only (backend amd64-bootstrap proof cong) F) backend/amd64-bootstrap/proof/cong:)
+		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (logic word arith laws) F) logic/word/arith/laws:)
 		(prefix (only (model yair bottom example) F) model/yair/bottom/example:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/sim/det"))
-		(import-unit F backend/amd64-bootstrap/proof/cong:F)
+		(import-unit F logic/nat/peano/logic/cong:F)
 		(import-unit F logic/word/arith/laws:F)
 		(import-unit F model/yair/bottom/example:F)
 
