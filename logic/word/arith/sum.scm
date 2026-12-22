@@ -19,4 +19,7 @@
 					(e `(mEqTrd (DaddS2 ,na ,nbd) @ mEqTrd (mSuccEqd (opsSym (Daddass ,na ,nb ,nd))) @
 						mEqTrd (opsSym (DaddS1 (sylc pAddNat ,na ,nb) ,nd)) @ mEqTrd anrr (opsSym (Dadd02 ,na))))
 					(zero `(Lmpd ,e @ Lmpd ,na @ sylc word_cancel (Lsyl pSuccNat ,nbd) (La1i pZeroNat))))
-				`(exp @ !! nexd d @ Lsyl inot @ exp @ sylc absurd (Lsyl pPeano1 ,nbd) ,zero)))))
+				`(exp @ !! nexd d @ Lsyl inot @ exp @ sylc absurd (Lsyl pPeano1 ,nbd) ,zero)))
+		(theorem F pub ordDouble ((A B class)) #"pNat A -> pNat B -> paLT A B -> paLT (Tb0 A) (Tb0 B)"
+			'(exp @ exp @ Lmpd (mpbid (Lsyl word_ltCongL @ Daddcom anlr anll) (Lmpd anr @ sylc ordAddL anll anlr)) @
+				sylc ordTrans (sylc pAddNat anll anll) (Lmpd anr @ sylc ordAddL anll anll)))))
