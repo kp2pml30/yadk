@@ -1,0 +1,13 @@
+import "hcode.mm0";
+import "hglue.mm0";
+import "hset.mm0";
+import "hgeo.mm0";
+import "hgeo2.mm0";
+import "hend.mm0";
+import "hbr.mm0";
+
+--| Each program and its ELF of the backend have a layout and a code map of abp_codeOk, from the code of lets and dos
+theorem abs_sxCode {p x l c b0 o0 p1 x1 b s k w d j t q y u v e a z j1 r1 h1 h2 y1 x2 y2 k9 h9 c3 y3 i1 i2 i3 i4: set}
+  (hLet: $ A. b0 A. o0 (sx_isList sxt_BBlock b0 -> ab_image b0 = sx_Some o0 -> A. e A. a A. z (ab_all_sites b0 b0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) -> sx_head (sx_arg1 e) = sym_bLet -> abp_kBody (sxd_prog b0) (abs_Lof b0) (sxd_bytes o0) (abs_Cof b0) (sxd_term (sx_arg1 e)) (abs_tyOf (sx_arg3 e)) (natv (sx_arg2 e)) (natv (ab_first_len (sx_arg1 e))))) $)
+  (hDo: $ A. b0 A. o0 (sx_isList sxt_BBlock b0 -> ab_image b0 = sx_Some o0 -> A. e A. a A. z (ab_all_sites b0 b0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) -> sx_head (sx_arg1 e) = sym_bDo -> abp_kBody (sxd_prog b0) (abs_Lof b0) (sxd_bytes o0) (abs_Cof b0) (sxd_term (sx_arg1 e)) (abs_tyOf (sx_arg3 e)) (natv (sx_arg2 e)) (natv (ab_first_len (sx_arg1 e))))) $):
+  $ A. p A. x (pr p x e. abs_B -> E. l E. c (yb_layout p l /\ abp_codeOk p l x c)) $;
