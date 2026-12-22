@@ -179,4 +179,17 @@
 						(Lsyl orr (!! put j1 (exp (iand ,sEq (mpbird (Lsyl abs_omPrCg ,deq) (Lsyl ,mR anr))))))))
 					(rest `(!! iald k (!! iald y (exp (!! opsUseSucc s ,(mp* 'abs_omNmI (up (up nm)) memS)))))))
 				(exps 3 `(iand (!! opsUse z (La1i (ax_mp pZeroNat ws_natSet)) (!! opsUse v (La1i sxd_natvSet) ,lt)) ,rest))))
+		# --The cells I, I + 1 .. I + N stay below 1000: the cell I, and the cells from I + 1
+		(theorem F local abs_omBdC ((I N class) (bound d set))
+			#"pNat I -> pNat N -> abs_omBd I (ms N) -> paLT I u1000 /\ abs_omBd (ms I) N"
+			(lets ((pI (up (h 1 3))) (pN (up (h 2 3))) (bd (h 3 3))
+					(pD '(Lsyl anl anr)) (e0 '(Lsyl anr anr))
+					(eq0 (tr `(sylc pAddEq (DaddSass ,pI ,pN) ,refl) e0))
+					(eq1 (tr (sym `(Daddass (Lsyl pSuccNat ,pI) ,pN ,pD)) eq0))
+					(lt `(word_ltI (sylc pAddNat ,pN ,pD) ,eq1))
+					(deq '(Lsyl (bi2i mSetEq) anl))
+					(g (λ (p) `(Lsyl ,p anr)))
+					(eq2 (tr `(sylc pAddEq ,refl ,deq) (g eq0)))
+					(pd `(mpbird (Lsyl bNatCong ,deq) ,(g pD))))
+				(exps 3 `(!! opsUse d ,bd (iand ,lt (!! put e1 (exp (iand ,pd ,eq2))))))))
 ))
