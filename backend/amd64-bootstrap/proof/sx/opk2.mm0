@@ -32,3 +32,15 @@ theorem abs_opKSubN (B W J X Y Z N M G E L R: class) {y: set}: $ sx_isNat X -> p
   nat_lt N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = sx_True ->
   sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bSub N Y Z)) L R) ->
   abp_kOp (sxd_prog B) (abs_Lof B) W (x_addr J) (natv X) (sxd_op (sx_bSub N Y Z)) (abs_tyOf E) (natv (ab_len (ab_op X (sx_bSub N Y Z)))) (sxd_ty (ab_lty B (sx_bSub N Y Z) E)) $;
+
+--| The code of `let X = eq Y Z` in a window: `abp_kOp` of the op, as the let of the body takes it
+theorem abs_opKEq (B W J X Y Z M G E L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> sx_isNat Z ->
+  ab_fits_op (sx_bEq Y Z) M G = sx_True -> sx_isList sxt_Bind G -> sx_isList sxt_TBind E ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bEq Y Z)) L R) ->
+  abp_kOp (sxd_prog B) (abs_Lof B) W (x_addr J) (natv X) (sxd_op (sx_bEq Y Z)) (abs_tyOf E) (natv (ab_len (ab_op X (sx_bEq Y Z)))) (sxd_ty (ab_lty B (sx_bEq Y Z) E)) $;
+
+--| The code of `let X = ltu Y Z` in a window: `abp_kOp` of the op, as the let of the body takes it
+theorem abs_opKLtu (B W J X Y Z M G E L R: class): $ sx_isNat X -> paLT (natv X) u1000 -> sx_isNat Y -> sx_isNat Z ->
+  ab_fits_op (sx_bLtu Y Z) M G = sx_True -> sx_isList sxt_Bind G -> sx_isList sxt_TBind E ->
+  sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X (sx_bLtu Y Z)) L R) ->
+  abp_kOp (sxd_prog B) (abs_Lof B) W (x_addr J) (natv X) (sxd_op (sx_bLtu Y Z)) (abs_tyOf E) (natv (ab_len (ab_op X (sx_bLtu Y Z)))) (sxd_ty (ab_lty B (sx_bLtu Y Z) E)) $;
