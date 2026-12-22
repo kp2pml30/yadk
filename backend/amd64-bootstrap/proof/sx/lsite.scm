@@ -763,4 +763,25 @@
 							(mp* '(!! abs_spExI a2 abs_memCg4) (set-of tA)
 								(mp* '(!! abs_spExI z2 abs_memCg5) (set-of tZ) body)))))
 				(exps 9 `(Lsyl (!! abs_gwE a r) (Lmpd (Lsyl abs_memI ,q3) (Lmpd ,nQ ,inst))))))
+		# --One step of the sites of the blocks
+		(define al-unfolds '(ab_all_sites__rc_step))
+		(generate F (λ (env mutation) (abs-unfolds env al-unfolds)))
+		(define al-options
+			(list
+				(cons 'intros '(ws_prSet))
+				(cons 'rules (append '(ws_fstPr ws_sndPr ab_all_sites__rc_app) (map abs-unfold-name al-unfolds)))
+				'(equations)
+				(cons 'congs '(sx_indCong ab_all_sites__rcEq))
+				'(ctors ws_pr)))
+		(generate F
+			(λ (env mutation)
+				(lets ((d (env-term env 'ab_all_sites__rc_step)) (body (list-ref d 5))
+						(inner (subst (caddr body) `((R . (ab_all_sites__rc_G)) (X . (ws_pr B (ws_pr L0 Q))))))
+						(ds (abs-sym env 'abst al-options `((abs_alI (B L0 Q) () ,inner)))))
+					(map (λ (d) (if (eq? (car d) 'pub) (cons 'local (cdr d)) d)) ds))))
+		(theorem F local abs_alC ((B L0 Q class))
+			#"sx_sized L0 -> ws_isSet B -> ws_isSet L0 -> ws_isSet Q -> ~ sx_head L0 = sym_Nil -> ab_all_sites B L0 Q = list_append (ab_sites B (sx_arg2 (sx_arg1 L0)) Q (ab_tparams (sx_arg1 (sx_arg1 L0)) (sx_B1 sx_Z))) (ab_all_sites B (sx_arg2 L0) (nat_add Q (list_len (ab_code (sx_arg2 (sx_arg1 L0)) sx_noLabel))))"
+			(exps 5 (tr (mp* 'ab_all_sites_eq (h 2 5) (h 3 5) (h 4 5)) '(La1i abs_u_ab_all_sites__rc_step)
+				`(Lsyl ws_ifT (mpbird (Lsyl sx_sizedEq ,fs) ,(h 1 5))) '(La1i abs_alI)
+				`(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 (Lsyl sx_headEq ,fs)) ,(h 5 5))))))
 	))
