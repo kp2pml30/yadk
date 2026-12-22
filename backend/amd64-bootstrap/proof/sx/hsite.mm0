@@ -47,3 +47,8 @@ theorem abs_nextBrU (B O: class) (e a z: set) {a2 z3 ww x1 x2 z7: set}: $ sx_isL
 theorem abs_nextBrV (B O: class) (e a z: set) {a2 z3 ww x1 x2 z7: set}: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O ->
   ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) -> sx_head (sx_arg1 e) = sym_bBranch ->
   E. a2 E. z3 ((sx_isList sxt_Site a2 /\ sx_isList sxt_Site z3) /\ ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a2 (sx_Cons (sx_site (sx_arg3 (sx_arg1 e)) (nat_add (nat_add (sx_arg2 e) (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) (list_len (ab_code (sx_arg2 (sx_arg1 e)) sx_noLabel))) (sx_arg3 e)) z3)) $;
+
+--| A site of the sites of the image gives an entry of the code map
+theorem abs_cofSite (B Se Sa Sz: class) (j t q d: set) {j1 r1 s a z: set}: $ ws_isSet Se -> ws_isSet Sa -> ws_isSet Sz ->
+  ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append Sa (sx_Cons Se Sz) -> j = sxd_term (sx_arg1 Se) -> t = abs_tyOf (sx_arg3 Se) ->
+  q = natv (sx_arg2 Se) -> d = natv (ab_first_len (sx_arg1 Se)) -> pr j (pr t (pr q d)) e. abs_Cof B $;

@@ -737,4 +737,10 @@
 		(theorem F pub abs_nextDo ((B O class) (e a z set) (bound a2 z3 ww x1 x2 z7 set)) (next-stmt "bDo" kl-do) (fin-proof 'abs_nkD "Do" 'abs_nfD nil-ct))
 		(theorem F pub abs_nextBrU ((B O class) (e a z set) (bound a2 z3 ww x1 x2 z7 set)) (next-stmt "bBranch" kl-u) (fin-proof 'abs_nkU "U" #f nil-ct))
 		(theorem F pub abs_nextBrV ((B O class) (e a z set) (bound a2 z3 ww x1 x2 z7 set)) (next-stmt "bBranch" kl-v) (fin-proof 'abs_nkV "V" #f v-ct))
+		# a site of the sites of the image gives an entry of the code map
+		(theorem F pub abs_cofSite ((B Se Sa Sz class) (j t q d set) (bound j1 r1 s a z set))
+			(s "ws_isSet Se -> ws_isSet Sa -> ws_isSet Sz -> " all-p0 " = list_append Sa (sx_Cons Se Sz) -> j = sxd_term (sx_arg1 Se) -> t = abs_tyOf (sx_arg3 Se) -> "
+				"q = natv (sx_arg2 Se) -> d = natv (ab_first_len (sx_arg1 Se)) -> pr j (pr t (pr q d)) e. abs_Cof B")
+			(lets ((g (λ (k) (h k 8))))
+				(exps 8 (mp* '(!! abs_hgCofI j1 r1 s a z) (g 1) (g 2) (g 3) (g 4) (g 5) (g 6) (g 7) (g 8)))))
 	))
