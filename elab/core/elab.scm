@@ -130,10 +130,18 @@
 
 		# a generator's result as declaration items, or a message
 		(define (generated r)
+			(define (decl? x)
+				(and (list? x) (= (length x) 3) (pair? (cadr x)) (memq (car (cadr x)) '(def theorem)) (pair? (cdr (cadr x)))))
+			(define (item x)
+				(list (car (cadr x)) (cadr (cadr x)) (car x) (cadr x) (if (eq? (car (cadr x)) 'theorem) (cons (caddr x) '()) #f)))
 			(if (string? r) r
-				(if (not (and (list? r) (all (λ (x) (and (list? x) (= (length x) 3) (pair? (cadr x)) (memq (car (cadr x)) '(def theorem)) (pair? (cdr (cadr x))))) r)))
-					(msg "a generator returns ((VIS DECL PROOF) ...), not " (elide 'term r))
-					(map (λ (x) (list (car (cadr x)) (cadr (cadr x)) (car x) (cadr x) (if (eq? (car (cadr x)) 'theorem) (cons (caddr x) '()) #f))) r))))
+				(let loop ((xs r) (out '()))
+					(cond
+						((null? xs) (reverse out))
+						# the rest of a list given in pieces, made when the items before it are done
+						((function? xs) (reverse (cons (list 'generate #f 'pub "" (λ (env param) (xs))) out)))
+						((and (pair? xs) (decl? (car xs))) (loop (cdr xs) (cons (item (car xs)) out)))
+						(else (msg "a generator returns ((VIS DECL PROOF) ...), not " (elide 'term r)))))))
 
 		(define (decl-error run kind name message . fields)
 			(let ((unit (and (symbol? name) (get (opt run 'origin) name #f))))
@@ -731,7 +739,7 @@
 									(if (string? r)
 										(stop (decl-error run 'syntax 'generate r))
 										(begin
-											(progress run (λ () (msg "generated " (length r) " declarations")))
+											(progress run (λ () (msg "generated " (length (filter value-item? r)) " declarations")))
 											(loop (append r (cdr ds)) ctx st outs pubs)))))
 							((and (string? text) (string-prefix? "!" text))
 								(stop (decl-error run 'syntax name (substring text 1 (string-length text)))))

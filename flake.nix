@@ -126,6 +126,7 @@
                 gitMinimal
                 gnused
                 python3
+                util-linux
               ]);
             text =
               let

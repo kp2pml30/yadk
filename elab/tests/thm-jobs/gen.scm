@@ -59,7 +59,13 @@
 			(thm 'id '((reg a wff ())) '() '(im a a) '(ax_mp (ax_mp ax_2 ax_1) (! ax_1 a a)))
 			(append
 				(if (equal? m "unrelated") '((local (def more () (wff ()) () (P (zero))) #f)) '())
-				(foldr append '() (map (λ (i) (if (= i 350) (append (wrong m) (round i m)) (round i m))) (iota 0 1 700)))))))
+				# in pieces, as the evaluator's are, when m says so
+				(let pieces ((from 0))
+					(define to (if (equal? m "pieces") (min 700 (+ from 150)) 700))
+					(define (rest) (pieces to))
+					(append
+						(foldr append '() (map (λ (i) (if (= i 350) (append (wrong m) (round i m)) (round i m))) (iota from 1 to)))
+						(if (= to 700) '() rest)))))))
 # one written out after the generated ones
 (theorem F local after () #"P zero -> P zero" '(ax_mp (ax_1 id) t699))
 
