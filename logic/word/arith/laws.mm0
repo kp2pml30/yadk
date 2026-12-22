@@ -2,4 +2,12 @@ import "../order/order.mm0";
 def word_modEq (M A B:class) {.k .l:set}: wff = $ E. k E. l (finiteNat k /\ finiteNat l /\ pAdd (pMul k M) A = pAdd (pMul l M) B) $;
 theorem word_remUnique (T M A B:class): $ pNat M -> pNat A -> pNat B -> paRem T M A -> paRem T M B -> A = B $;
 theorem word_remSmall (T M:class): $ pNat M -> pNat T -> paLT T M -> paRem T M T $;
+--| Subtraction mod `M`: 2 numbers below `M` that give 1 remainder with `C` added are equal
+theorem word_subUniqueD (G: wff) (M X A B C: class) (nm: $ G -> pNat M $) (nx: $ G -> pNat X $) (na: $ G -> pNat A $)
+  (nb: $ G -> pNat B $) (nc: $ G -> pNat C $) (la: $ G -> paLT A M $) (lb: $ G -> paLT B M $)
+  (ra: $ G -> paRem (pAdd A C) M X $) (rb: $ G -> paRem (pAdd B C) M X $): $ G -> A = B $;
+--| The quotient of `X` by `K` has 1 value
+theorem word_quoUniqueD (G: wff) (X K Q R: class) {r s: set} (nk: $ G -> pNat K $) (nq: $ G -> pNat Q $) (nr: $ G -> pNat R $)
+  (a: $ G -> E. r (finiteNat r /\ paLT r K /\ pAdd (pMul Q K) r = X) $)
+  (b: $ G -> E. s (finiteNat s /\ paLT s K /\ pAdd (pMul R K) s = X) $): $ G -> Q = R $;
 theorem word_addCycle (M:class) (p u p2 d q d2:set): $ pNat M -> word_addAt M p u p2 -> word_subAt M q p2 d -> word_addAt M d u d2 -> word_subAt M q p d2 $;
