@@ -575,4 +575,36 @@
 					(env1 (cons (by-def 'N '(pAdd (ms I) C) `(opsSym ,(pth s 'anl 'anl 'anr 'anr)) env0) env0))
 					(env (cons (by-def 'P '(pAdd Rb (pMul (Tb0 (Tb1 u1)) (pAdd N (ms I)))) (pth s 'anl 'anr 'anl) env1) env1)))
 				(exps 2 `(iand ,(lt 'Rb 'P env) ,(le 'P '(pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)) env)))))
+		(define push-bv '(a1 x d1 t1 r1 y0 k h y d w1 e1 e2 e3 e4))
+		(define pop-bv '(a1 x d1 t1 k h y d e1 e2 e3 e4))
+		(define (twelve-n rb) `(pAdd ,rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)))
+		# A step of the moves: to the next push or pop, or past them, past Rb and within 12 N of it
+		(theorem F abp_mvArStep ((E W K R A N Rb L F G Z P S M P2 S2 M2 class) (bound j u i c a1 x d1 t1 r1 y0 k h y d w1 e1 e2 e3 e4 set))
+			#"abp_mvCtx W Rb A N L F G R -> abp_mvAr E W K R A N Rb L Z P S M -> cpu_ins W P S M P2 S2 M2 -> elf_image M2 E = W -> (abp_mvAr E W K R A N Rb L Z P2 S2 M2 \/ abp_mvS2 E W K R A N Rb L Z N mz P2 S2 M2) /\ (paLT Rb P2 /\ (P2 = pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N) \/ paLT P2 (pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N))))"
+			(let* ((c (hyp 4 0)) (nRb (pth c 'anl 'anl 'anl))
+					(pushed (app `(!! abp_mvPushS ,@push-bv) (sh 1 c) 'anrr 'anrl (sh 1 (hyp 4 2)) (sh 1 (hyp 4 3))))
+					(popped (app `(!! abp_mvPopS ,@pop-bv) (sh 1 c) 'anrr 'anrl (sh 1 (hyp 4 2)) (sh 1 (hyp 4 3)))))
+				(exps 3 `(Lmpd ,(hyp 4 1) (eord
+					(!! opsElim j (!! opsElim u (exp (iand ,(app '(!! abp_mvN1 e1 e2 e3 e4 w1) pushed)
+						,(app 'abp_mvPos1 (sh 1 nRb) (pth 'anrr 'anl 'anl 'anl) pushed)))))
+					(!! opsElim i (!! opsElim c (exp (iand ,(app '(!! abp_mvN2 e1 e2 e3) popped)
+						,(app 'abp_mvPos2 (sh 1 nRb) (pth 'anrr 'anl 'anl 'anl) popped))))))))))
+		(theorem F abp_mvArKeep ((E W K R A N Rb L Z P S M class) (bound j u i c set))
+			#"abp_mvAr E W K R A N Rb L Z P S M -> abp_mvKeep E W K M"
+			'(Lmpd Lid (eord (!! opsElim j (!! opsElim u (exp (Lsyl anl (Lsyl anr (Lsyl anr anr))))))
+				(!! opsElim i (!! opsElim c (exp (Lsyl anl (Lsyl anr (Lsyl anr anr)))))))))
+		# Each state of the moves is at a PUSH or a POP, no syscall
+		(theorem F abp_mvArNe ((E W K R A N Rb L F G Z P S M class) (bound j u i c e1 e2 y0 set))
+			#"abp_mvCtx W Rb A N L F G R -> abp_mvAr E W K R A N Rb L Z P S M -> ~ x_byte W P = x_escape \/ ~ a64_at W P u1 x_syscall"
+			(let* ((c (sh 1 (hyp 2 0))) (nRb (pth c 'anl 'anl 'anl)) (kA (pth c 'anl 'anl 'anr)) (s 'anrr)
+					(nj (pth s 'anl 'anl 'anl)) (eq (pth s 'anl 'anl 'anr 'anr)) (eP (pth s 'anl 'anr 'anl))
+					(push-ne (uses (app '(!! abp_mvPushK e1 y0) kA nj 'anrl eq) '(y0)
+						(app `(abp_byteNe ,(bkM-ne 255 15))
+							`(mpbird (Lsyl bNatCong ,(sh 1 eP)) ,(nat-of '(pAdd Rb (pMul (Tb0 (Tb1 u1)) j)) `((Rb ,(sh 1 nRb)) (j ,(sh 1 nj)))))
+							(pth `(mpbird (Lsyl abp_mvKPushC ,(sh 1 eP)) (Lsyl anr anr)) 'anl 'anl))))
+					(nN (pth (app 'abp_mvArgsN kA) 'anl))
+					(pop-ne (app `(abp_byteNe ,(bkM-ne 143 15))
+						`(mpbird (Lsyl bNatCong ,eP) ,(nat-of '(pAdd Rb (pMul (Tb0 (Tb1 u1)) (pAdd N i))) `((Rb ,nRb) (i ,nj) (N ,nN))))
+						(pth `(mpbird (Lsyl abp_mvKPopC2 (iand ,eP (La1i mEqId))) ,(app '(!! abp_mvPopK e1 e2) kA nj 'anrl eq)) 'anl 'anl))))
+				(exps 1 `(Lmpd ,(hyp 2 1) (eord (!! opsElim j (!! opsElim u (exp ,push-ne))) (!! opsElim i (!! opsElim c (exp ,pop-ne))))))))
 	))
