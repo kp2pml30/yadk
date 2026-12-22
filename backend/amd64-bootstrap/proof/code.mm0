@@ -26,6 +26,15 @@ def abp_cPopRax (V P: class): wff = $ a64_at V P mz cpu_x58 $;
 def abp_cMovI (V P: class): wff = $ a64_at V P mz x_rexW /\ a64_at V P u1 x_movRax $;
 def abp_cMovCl (V P: class): wff = $ a64_at V P mz cpu_x8A /\ a64_at V P u1 (Tb1 (Tb1 (Tb0 (Tb1 u8)))) $;
 def abp_cStoreCl (V P: class): wff = $ a64_at V P mz cpu_x88 /\ a64_at V P u1 cpu_x08 $;
+--| Of POP rdi, rsi, rdx and r8, `XOR edi, edi`, `XOR r9d, r9d`, `MOV r10d, imm32` and SYSCALL
+def abp_cPopRdi (V P: class): wff = $ a64_at V P mz (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u2))))) $;
+def abp_cPopRsi (V P: class): wff = $ a64_at V P mz (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u2))))) $;
+def abp_cPopRdx (V P: class): wff = $ a64_at V P mz (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u2))))) $;
+def abp_cPopR8 (V P: class): wff = $ a64_at V P mz cpu_x41 /\ a64_at V P u1 cpu_x58 $;
+def abp_cXorEdi (V P: class): wff = $ a64_at V P mz cpu_x31 $;
+def abp_cXorR9d (V P: class): wff = $ a64_at V P mz cpu_x45 $;
+def abp_cMovR10 (V P: class): wff = $ a64_at V P mz cpu_x41 /\ a64_at V P u1 cpu_xBA $;
+def abp_cSys (V P: class): wff = $ a64_at V P mz x_escape /\ a64_at V P u1 x_syscall $;
 --| The runs within the code of the ops: each state is at an instruction, one `cpu_ins` on from the one before
 theorem abp_runForget (W N: class) (q r k z n w: set) {p1 s1 m1: set}:
   $ pNat q /\ (abp_cPush8 W q /\ abp_cPopRax W (pAdd q u2)) -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
@@ -146,3 +155,45 @@ theorem abp_runLtu (W N: class) (q r k z n w: set) {p1 s1 m1 p2 s2 m2 p3 s3 m3 p
       abp_then W N p1 s1 m1 (pAdd q (Tb0 (Tb1 (Tb1 u1)))) p2 s2 m2 (w = pr (elf_state p2 s2 m2) mz \/
       abp_then W N p2 s2 m2 (pAdd q (Tb1 u8)) p3 s3 m3 (w = pr (elf_state p3 s3 m3) mz \/
       abp_then W N p3 s3 m3 (pAdd q (Tb0 (Tb0 (Tb1 u2)))) p4 s4 m4 (w = pr (elf_state p4 s4 m4) mz)))) $;
+--| With a call, read or write and mmap: the states after it carry its event, if any
+theorem abp_runCall (W N: class) (q r k z n w: set)
+  {p1 s1 m1 p2 s2 m2 p3 s3 m3 p4 s4 m4 p5 s5 m5 p6 s6 m6 p7 s7 m7 p8 s8 m8 e9 p9 s9 m9: set}:
+  $ pNat q /\ (abp_cPush W q /\ (abp_cPopRdi W (pAdd q (Tb0 (Tb1 u1))) /\ (abp_cPush W (pAdd q (Tb1 (Tb1 u1))) /\
+      (abp_cPopRsi W (pAdd q (Tb1 (Tb0 (Tb1 u1)))) /\ (abp_cPush W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) /\
+      (abp_cPopRdx W (pAdd q (Tb0 (Tb0 (Tb1 u2)))) /\ (abp_cPush8 W (pAdd q (Tb1 (Tb0 (Tb1 u2)))) /\
+      (abp_cPopRax W (pAdd q (Tb1 (Tb1 (Tb1 u2)))) /\ (abp_cSys W (pAdd q (Tb0 (Tb0 (Tb0 (Tb1 u1))))) /\
+      abp_cPut W (pAdd q (Tb0 (Tb1 (Tb0 (Tb1 u1)))))))))))))) ->
+    elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb1 u10)) n w ->
+    w = pr (elf_state q r k) mz \/ abp_then W N q r k (pAdd q (Tb0 (Tb1 u1))) p1 s1 m1 (w = pr (elf_state p1 s1 m1) mz \/
+      abp_then W N p1 s1 m1 (pAdd q (Tb1 (Tb1 u1))) p2 s2 m2 (w = pr (elf_state p2 s2 m2) mz \/
+      abp_then W N p2 s2 m2 (pAdd q (Tb1 (Tb0 (Tb1 u1)))) p3 s3 m3 (w = pr (elf_state p3 s3 m3) mz \/
+      abp_then W N p3 s3 m3 (pAdd q (Tb0 (Tb1 (Tb1 u1)))) p4 s4 m4 (w = pr (elf_state p4 s4 m4) mz \/
+      abp_then W N p4 s4 m4 (pAdd q (Tb0 (Tb0 (Tb1 u2)))) p5 s5 m5 (w = pr (elf_state p5 s5 m5) mz \/
+      abp_then W N p5 s5 m5 (pAdd q (Tb1 (Tb0 (Tb1 u2)))) p6 s6 m6 (w = pr (elf_state p6 s6 m6) mz \/
+      abp_then W N p6 s6 m6 (pAdd q (Tb1 (Tb1 (Tb1 u2)))) p7 s7 m7 (w = pr (elf_state p7 s7 m7) mz \/
+      abp_then W N p7 s7 m7 (pAdd q (Tb0 (Tb0 (Tb0 (Tb1 u1))))) p8 s8 m8 (w = pr (elf_state p8 s8 m8) mz \/
+      (~ x_reg s8 x_rax = x_exitNr -> abp_thenSys W N p8 s8 m8 (pAdd q (Tb0 (Tb1 (Tb0 (Tb1 u1))))) e9 p9 s9 m9
+        (e9 = mz /\ (w = pr (elf_state p9 s9 m9) mz) \/ ~ e9 = mz /\ (w = pr (elf_state p9 s9 m9) (pr e9 mz)))))))))))) $;
+theorem abp_runMmap (W N: class) (q r k z n w: set)
+  {p1 s1 m1 p2 s2 m2 p3 s3 m3 p4 s4 m4 p5 s5 m5 p6 s6 m6 p7 s7 m7 p8 s8 m8 p9 s9 m9 p10 s10 m10 p11 s11 m11 e12 p12 s12 m12: set}:
+  $ pNat q /\ (abp_cPush W q /\ (abp_cPopRsi W (pAdd q (Tb0 (Tb1 u1))) /\ (abp_cXorEdi W (pAdd q (Tb1 (Tb1 u1))) /\
+      (abp_cPush8 W (pAdd q (Tb1 u4)) /\ (abp_cPopRdx W (pAdd q (Tb1 (Tb1 u2))) /\
+      (abp_cMovR10 W (pAdd q (Tb0 (Tb0 (Tb1 u1)))) /\ (abp_cPush8 W (pAdd q (Tb0 (Tb1 u4))) /\
+      (abp_cPopR8 W (pAdd q (Tb0 (Tb0 (Tb1 u2)))) /\ (abp_cXorR9d W (pAdd q (Tb0 (Tb1 (Tb1 u2)))) /\
+      (abp_cPush8 W (pAdd q (Tb1 (Tb0 (Tb0 (Tb1 u1))))) /\ (abp_cPopRax W (pAdd q (Tb1 (Tb1 (Tb0 (Tb1 u1))))) /\
+      (abp_cSys W (pAdd q (Tb0 (Tb0 (Tb1 (Tb1 u1))))) /\ abp_cPut W (pAdd q (Tb0 (Tb1 (Tb1 (Tb1 u1))))))))))))))))) ->
+    elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb1 (Tb0 (Tb1 u4)))) n w ->
+    w = pr (elf_state q r k) mz \/ abp_then W N q r k (pAdd q (Tb0 (Tb1 u1))) p1 s1 m1 (w = pr (elf_state p1 s1 m1) mz \/
+      abp_then W N p1 s1 m1 (pAdd q (Tb1 (Tb1 u1))) p2 s2 m2 (w = pr (elf_state p2 s2 m2) mz \/
+      abp_then W N p2 s2 m2 (pAdd q (Tb1 u4)) p3 s3 m3 (w = pr (elf_state p3 s3 m3) mz \/
+      abp_then W N p3 s3 m3 (pAdd q (Tb1 (Tb1 u2))) p4 s4 m4 (w = pr (elf_state p4 s4 m4) mz \/
+      abp_then W N p4 s4 m4 (pAdd q (Tb0 (Tb0 (Tb1 u1)))) p5 s5 m5 (w = pr (elf_state p5 s5 m5) mz \/
+      abp_then W N p5 s5 m5 (pAdd q (Tb0 (Tb1 u4))) p6 s6 m6 (w = pr (elf_state p6 s6 m6) mz \/
+      abp_then W N p6 s6 m6 (pAdd q (Tb0 (Tb0 (Tb1 u2)))) p7 s7 m7 (w = pr (elf_state p7 s7 m7) mz \/
+      abp_then W N p7 s7 m7 (pAdd q (Tb0 (Tb1 (Tb1 u2)))) p8 s8 m8 (w = pr (elf_state p8 s8 m8) mz \/
+      abp_then W N p8 s8 m8 (pAdd q (Tb1 (Tb0 (Tb0 (Tb1 u1))))) p9 s9 m9 (w = pr (elf_state p9 s9 m9) mz \/
+      abp_then W N p9 s9 m9 (pAdd q (Tb1 (Tb1 (Tb0 (Tb1 u1))))) p10 s10 m10 (w = pr (elf_state p10 s10 m10) mz \/
+      abp_then W N p10 s10 m10 (pAdd q (Tb0 (Tb0 (Tb1 (Tb1 u1))))) p11 s11 m11 (w = pr (elf_state p11 s11 m11) mz \/
+      (~ x_reg s11 x_rax = x_exitNr -> abp_thenSys W N p11 s11 m11 (pAdd q (Tb0 (Tb1 (Tb1 (Tb1 u1))))) e12 p12 s12 m12
+        (e12 = mz /\ (w = pr (elf_state p12 s12 m12) mz) \/
+          ~ e12 = mz /\ (w = pr (elf_state p12 s12 m12) (pr e12 mz))))))))))))))) $;

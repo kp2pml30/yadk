@@ -16,3 +16,6 @@ theorem abp_goSys (N Q D V H: class) (p r k v w: set) {e q s m: set} (hh: $ xSet
 --| A `cpu_ins` from rip `P` to `p = Q`, the code kept, then `X`
 def abp_then (W N P R K Q: class) {p s m: set} (X: wff p s m): wff = $
   E. p E. s E. m ((p = Q /\ (cpu_ins W P R K p s m /\ elf_image m N = W)) /\ X) $;
+--| A call with event `e` from the state at `P` to `p = Q`, the code kept, then `X`
+def abp_thenSys (W N P R K Q: class) {e p s m: set} (X: wff e p s m): wff = $
+  E. e E. p E. s E. m ((p = Q /\ (elf_syscall K R s m e /\ elf_image m N = W)) /\ X) $;
