@@ -9,12 +9,12 @@
 		(backend amd64-bootstrap proof sx lits)
 		(backend amd64-bootstrap proof sx gind)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
-		(prefix (only (backend amd64-bootstrap proof sx hgeo) F) backend/amd64-bootstrap/proof/sx/hgeo:))
+		(prefix (only (backend amd64-bootstrap proof sx hgeo3) F) backend/amd64-bootstrap/proof/sx/hgeo3:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/sx/hgeo2"))
 		(import-unit F logic/nat/peano/logic/cong:F)
-		(import-unit F backend/amd64-bootstrap/proof/sx/hgeo:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/hgeo3:F)
 		(define (s . l) (string-concatenate l))
 		# a site is typed, its place is a natural
 		(define (site-inv p) `(Lsyl sx_isSiteInv (Lsyl sx_isSite_elE ,p)))
@@ -189,4 +189,29 @@
 					(lv2 `(Lmpd (Lsyl (!! abs_gcLen m) ,hBT) (!! abs_spExl m (exp ,body3))))
 					(lv1 `(Lmpd ,place (!! abs_spExl a1 (!! abs_spExl r1 (exp ,lv2))))))
 				(exps 3 `(Lmpd ,exw (!! abs_spExl ww (exp ,lv1))))))
+		# the word of a block is its address in the image
+		(define (wbS b) (s "x_addr (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) (natv (list_len (ab_blocks " b " sx_noLabel))))"))
+		(define p0v (s "(natv " (mnum p0) ")"))
+		(theorem F local abs_gW ((M class)) (s "pNat M -> x_addr (pAdd (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))))) M) = pAdd " p0v " M")
+			(tr (sym `(Daddass ,(pn c4) ,(pn #xBA) Lid)) `(Lsyl Taddeq1 (La1i ,(add c4 #xBA))) `(Lsyl Taddeq1 ,(sym (sxb-natv p0)))))
+		# a site before the end of the blocks before it: the end of its first instruction is not past them
+		(theorem F local abs_gLabA ((E BL A R W class) (bound m set))
+			(s "sx_isList sxt_Nat A -> sx_isList sxt_Nat R -> sx_isBTerm (sx_arg1 E) -> BL = list_append A (list_append (ab_code (sx_arg1 E) sx_noLabel) R) -> "
+				"natv (sx_arg2 E) = pAdd " p0v " (natv (list_len A)) -> W = pAdd " p0v " (natv (list_len BL)) -> "
+				"~ (paLT " (arg2-of "E") " W /\\ paLT W (pAdd " (arg2-of "E") " (natv (ab_first_len (sx_arg1 E)))))")
+			(lets ((n 6) (a (lift 1 (h 1 n))) (r (lift 1 (h 2 n))) (t (lift 1 (h 3 n))) (e4 (lift 1 (h 4 n))) (e5 (lift 1 (h 5 n))) (e6 (lift 1 (h 6 n)))
+					(nM '(Lsyl anl anr)) (eqM '(Lsyl anr anr))
+					(cT (code-ty t noL))
+					(xT `(sxn_syl3 list_appendTy ,cT ,r (La1i sxt_NatSized)))
+					(sum (tr `(Lsyl natvEq (Lsyl list_lenEq ,e4)) (mp* 'abs_lenAppV a xT) `(Lsyl Taddeq2 ,(mp* 'abs_lenAppV cT r))))
+					(eW2 (tr e6 `(Lsyl Taddeq2 ,sum) `(Lsyl Taddeq2 (Lsyl Taddeq2 (Lsyl Taddeq1 ,eqM)))))
+					(eqD `(Lsyl Taddeq1 ,e5))
+					(ar (mp* 'abs_gArith `(Lsyl natvNat ,(isn p0)) `(Lsyl natvNat ,(nat-len a)) `(Lsyl natvNat (Lsyl ab_first_lenTy ,t)) nM `(Lsyl natvNat ,(nat-len r))))
+					(body `(mtd (mtbird (bitrd (Lsyl word_ltCongL ,eW2) (Lsyl ordLtCongR ,eqD)) ,ar) (La1i anr))))
+				(exps n `(Lmpd (Lsyl (!! abs_gcLen m) ,(h 3 n)) (!! abs_spExl m (exp ,body))))))
+		# a site at or after the end of the blocks before it is not below that end
+		(theorem F local abs_gLabB ((E X A W class) (Y wff))
+			(s "pNat X -> sx_isList sxt_Nat A -> natv (sx_arg2 E) = pAdd X (natv (list_len A)) -> W = X -> ~ (paLT " (arg2-of "E") " W /\\ Y)")
+			(lets ((n 4) (pX (h 1 n)) (tA (h 2 n)) (eq (h 3 n)) (eW (h 4 n)))
+				(exps n `(mtd (mtbird (bitrd (Lsyl word_ltCongL ,eq) (Lsyl ordLtCongR ,eW)) ,(mp* 'ordAddNot pX `(Lsyl natvNat ,(nat-len tA)))) (La1i anl)))))
 	))

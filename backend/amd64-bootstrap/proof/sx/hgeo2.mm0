@@ -1,4 +1,4 @@
-import "hgeo.mm0";
+import "hgeo3.mm0";
 
 --| A site of the image: its type is a set, its place and first instruction are sound and it ends within the image
 theorem abs_gSite (B O: class) (e a z: set) {ww rs1 rs2 a1 r1 m: set}: $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> ab_all_sites B B (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) = list_append a (sx_Cons e z) -> xSet (abs_tyOf (sx_arg3 e)) /\ ((pNat (natv (sx_arg2 e)) /\ paLT mz (natv (ab_first_len (sx_arg1 e)))) /\ (~ paLT (natv (sx_arg2 e)) u400000 /\ ~ paLT (x_addr (x_len (sxd_bytes O))) (pAdd (natv (sx_arg2 e)) (natv (ab_first_len (sx_arg1 e)))))) $;
