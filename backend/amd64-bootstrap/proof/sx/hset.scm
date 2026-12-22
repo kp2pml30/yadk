@@ -52,4 +52,19 @@
 					(hn `(ax_mp abs_hsN (ax_mp sx_Nil_set ,abI)))
 					(hc `(exp (exp (sylc ,abI (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set))) (Lmpd (Lsyl ,ihE (Lsyl sx_elOf anr)) (Lmpd (Lsyl anr anl) (Lmpd (Lsyl sx_elOf (Lsyl anl anl)) (La1i abs_hsC)))))))))
 				`(Lsyl ,ihE (!! sx_isListInd x l ,hn ,hc))))
+		# a class below a set is a set
+		(theorem F local abs_hsSub ((A class) (x set) (bound s z set)) #"A. z (z ec. A -> z es. x) -> ws_isSet A"
+			'(Lmpd (La1i (! separate x s z #"z ec. A")) @ !! eximd s @ Lcom12 @ syl6 (bi2i (!! df_cleq z)) @ !! al2imi z
+				@ exp @ syl5bb mMember @ bitrd anl (ibid (La1i anr) (exp @ iand (Lmpd anr (Lsyl anr anl)) anr))))
+		(theorem F local abs_hsAl ((bound z set) (a (wff z)) (b (wff z)) (q (wff z))) #"A. z (a -> q) -> A. z (b <-> q) -> A. z (a -> b)"
+			'(!! al2imi z (exp (exp (mpbird anlr (Lmpd anr anll))))))
+		# the image of a set under a function is a set: a class all of whose members come from it
+		(theorem F local abs_hsExl ((bound x set) (G Q wff) (P (wff x)) (h #"G -> P -> Q")) #"G -> E. x P -> Q"
+			(quote (exp (Lsyl (!! eex x Lid) (Lmpd anr (Lsyl (!! eximd x h) anl))))))
+		(theorem F local abs_hsRep1 ((A class) (bound u z t set) (Q (wff z))) #"A. z (z ec. A -> Q) -> E. u A. z (z es. u <-> Q) -> ws_isSet A"
+			'(exp (Lmpd anr (Lsyl (!! abs_hsExl u (syl6 (!! abs_hsSub t z) (Lmpd Lid (La1i (!! abs_hsAl z))))) anl))))
+		(theorem F local abs_hsRep ((A class) (m set) (bound x y z t set) (P (wff y z)))
+			#"A. y E. x A. z (P -> z =s x) -> A. z (z ec. A -> E. y (y es. m /\ P)) -> ws_isSet A"
+			'(exp (Lmpd (Lsyl (! ax_rep x y z m _) anl) (Lsyl (!! abs_hsRep1 x z t) anr))))
+		(theorem F local abs_hsEl ((X class)) #"ws_isSet (sxd_elems X)" 'sxd_spSet)
 	))
