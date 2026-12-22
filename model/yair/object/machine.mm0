@@ -53,7 +53,7 @@ def yo_objectOp (H F G V H2: class) (.a .o .k .r .b .s .d .i .p .c .x .n .e: set
         F = yo_writeSlot a i c /\ ((paLT p r /\ yb_at G c yo_any x) /\ H2 = yb_set H o (yo_object k r b (yb_set s p x) d)) \/
         E. n E. e (F = yo_writeOctets n a i c /\ ((yb_at G c (yb_bv (pMul u8 n)) x /\ mem_raw_storeRel d p n x e) /\
           H2 = yb_set H o (yo_object k r b s e))))))) $;
-def yo_op (P F H M G V H2 M2 E: class): wff = $
+def yo_op (P F H M G V H2 M2 E: class) (.n .x: set): wff = $
   (yo_valueOp P H F G V \/ E. n E. x (F = yb_const n x /\ (yb_bits n x /\ V = pr (yb_bv n) x)) \/ yb_int F G V) /\ (H2 = H /\ (M2 = M /\ E = mz)) \/
   yo_objectOp H F G V H2 /\ (M2 = M /\ E = mz) \/
   (mem_raw_op F G M V M2 /\ E = mz \/ linux_amd64_op F G M V M2 E) /\ H2 = H $;
@@ -61,7 +61,7 @@ def yo_op (P F H M G V H2 M2 E: class): wff = $
 --| 2 on, or to block `C` with the arguments `D`
 def yo_new (R B J A C D: class): class = $ pr (Tb0 (Tb0 (Tb1 u1))) (pr R (pr B (pr (pr J A) (pr C D)))) $;
 --| `O` is a new object of `R` slots and `B` octets in `H`, which becomes `H2`; one of neither is `mz` (YR9.3)
-def yo_makes (H R B O H2 .e: set): wff = $
+def yo_makes (H R B O H2: class) (.e: set): wff = $
   (R = mz /\ B = mz) /\ (O = mz /\ H2 = H) \/
   ~ (R = mz /\ B = mz) /\ ((pNat O /\ ~ E. e pr O e e. H) /\
     H2 = yb_set H O (yo_object yo_refKind R B (seq_rep (yo_ofObj mz) R) (seq_rep mz B))) $;
