@@ -4,7 +4,7 @@
 #section{Dialect wasm_mem}::
 
 A memory as WASM has it: octets from 0 up to a size that only grows. It is not an address space, and not an object
-of #doc-ref("yair/ref"): it is big, grows in place and never moves. A direction; nothing here is implemented. The
+of the core (Y2.7): it is big, grows in place and never moves. A direction; nothing here is implemented. The
 dialect is named #code{wasm_mem} in a program, since a name has no hyphen (Y3.3). Terms are those of
 #doc-ref("yair/core")
 
@@ -50,6 +50,9 @@ dialect is named #code{wasm_mem} in a program, since a name has no hyphen (Y3.3)
 #section{Open}
 	#list(style: "-")
 		#item: #strong{YWD1} Who makes a memory: the op of YW2.1, or a host that hands one over
+		#item
+			#strong{YWD4} A memory kept in a slot (YW1.1) must be an #code{any} with a kind of this dialect (Y2.1,
+			Y2.8); nothing here says so yet
 		#item
 			#strong{YWD2} No compare at all for an index of 32 bits over a reservation of 4 GiB: needs an access to a
 			reserved page to be a defined trap (YMD3)
