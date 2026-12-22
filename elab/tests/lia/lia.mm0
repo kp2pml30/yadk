@@ -21,3 +21,6 @@ theorem la_t_gap (L A C B: class):
 theorem la_t_or (i: set): $ finiteNat i -> paLT i u8 -> (i = u10 \/ ~ paLT u8 i) $;
 theorem la_t_rule (C: class): $ paLT (pThe C) (pAdd (pThe C) u1) $;
 theorem la_t_step (G: wff) (A B: class) (na: $ G -> pNat A $) (e: $ G -> pAdd A u8 = B $): $ G -> paLT A B $;
+theorem la_t_ltLe (A B C: class): $ pNat A -> paLT A B -> (B = C \/ paLT B C) -> paLT A C $;
+def la_t_box (A B C: class): wff = $ (pNat A /\ pAdd A u8 = B) /\ paLT B C $;
+theorem la_t_def (A B C: class): $ la_t_box A B C -> paLT (pAdd A u4) C $;

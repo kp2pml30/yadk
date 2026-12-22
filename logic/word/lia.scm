@@ -6,8 +6,8 @@
 # under the goal's first premise G: pNat X, finiteNat x, X = Y, paLT X Y, X = Y \/ paLT X Y, word_le X Y, ~ paLT X Y.
 # An atom needs pNat from a fact, from an equality with a natural, or from a RULE, a theorem `H -> .. -> pNat P`
 # whose premises are facts (natvNat). The goal is the difference of its sides less a sum of the facts, each a multiple;
-# the certificate is that sum, (INDEX . FACTOR) of the facts in the order above, by goal: a list for a conjunction,
-# (l . C) or (r . C) for a disjunction, (lt . C) or (gt . C) for `~ A = B`. A goal that needs no fact has none.
+# the certificate is that sum, (INDEX FACTOR) of the facts in the order above, by goal: (C1 C2) for a conjunction,
+# (l C) or (r C) for a disjunction, (lt C) or (gt C) for `~ A = B`. A goal that needs no fact has none.
 # `lia-nat N`, `lia-add A B`, `lia-mul A B` are closed proofs of `pNat N`, `A + B = C` and `A * B = C` of literals
 (define-library (logic word lia)
 	(import (owl toplevel)
@@ -68,8 +68,13 @@
 			'(mtd (Lsyl ordIrrefl nb) @ exp @ mpbid (Lsyl ordLtCongR anr) (anwl lt)))
 
 		# --Literals: the numeral of N is mz, Tb0 or Tb1 of the one of N / 2, with no leading zero
-		(define (lia-lit n) (cond ((= n 0) '(mz)) ((odd? n) (list 'Tb1 (lia-lit (quotient n 2)))) (else (list 'Tb0 (lia-lit (quotient n 2))))))
-		(define (lia-nat n) (if (= n 0) 'pZeroNat (list (if (odd? n) 'gd1 'gd0) (lia-nat (quotient n 2)))))
+		(define (natural! n) (if (not (and (integer? n) (>= n 0))) (error "lia: not a natural: " n)))
+		(define (lia-lit n)
+			(natural! n)
+			(cond ((= n 0) '(mz)) ((odd? n) (list 'Tb1 (lia-lit (quotient n 2)))) (else (list 'Tb0 (lia-lit (quotient n 2))))))
+		(define (lia-nat n)
+			(natural! n)
+			(if (= n 0) 'pZeroNat (list (if (odd? n) 'gd1 'gd0) (lia-nat (quotient n 2)))))
 		(define (lia-suc n)
 			(cond
 				((= n 0) '(Teqcom Tb10))
@@ -257,6 +262,7 @@
 		(define (atom cx e)
 			(let ((n (nat cx e))) (cons (list 0 (list (ser e) 1 e n)) (app 'la_atom n))))
 		# (NF . E = T(NF))
+		(define (sum-of a b) (let ((s (nf-add (car a) (car b)))) (cons (car s) (chain (add-cong (cdr a) (cdr b)) (cdr s)))))
 		(define (norm cx e)
 			(let ((env (cx-env cx)))
 				(cond
@@ -264,9 +270,7 @@
 					((not (pair? e)) (atom cx e))
 					(else
 						(case (car e)
-							((pAdd)
-								(lets ((a (norm cx (cadr e))) (b (norm cx (caddr e))) (s (nf-add (car a) (car b))))
-									(cons (car s) (chain (add-cong (cdr a) (cdr b)) (cdr s)))))
+							((pAdd) (sum-of (norm cx (cadr e)) (norm cx (caddr e))))
 							((pMul)
 								(cond
 									((num-val env (cadr e))
@@ -280,8 +284,10 @@
 							((ms)
 								(let ((a (norm cx (list 'pAdd (cadr e) (lia-lit 1)))))
 									(cons (car a) (chain (app 'la_suc (nat cx (cadr e))) (cdr a)))))
-							((Tb0) (norm cx (list 'pAdd (cadr e) (cadr e))))
-							((Tb1) (norm cx (list 'ms (list 'pAdd (cadr e) (cadr e)))))
+							((Tb0) (let ((a (norm cx (cadr e)))) (sum-of a a)))
+							((Tb1)
+								(lets ((a (norm cx (cadr e))) (s (sum-of (sum-of a a) (cons (list 1) #t))))
+									(cons (car s) (chain (app 'la_suc (nat cx (list 'pAdd (cadr e) (cadr e)))) (cdr s)))))
 							(else (let ((u (arith-unfold env e 8))) (if u (norm cx u) (atom cx e)))))))))
 		(define (nf-equal? a b)
 			(and (= (car a) (car b)) (= (length a) (length b))
@@ -338,7 +344,14 @@
 			(list (cx-env cx) (map (λ (x) (cons (car x) (lift (cdr x)))) (cx-nats cx))
 				(map (λ (q) (list (car q) (cadr q) (lift (caddr q)))) (cx-eqs cx)) (cx-rules cx)
 				(map (λ (x) (cons (car x) (lift (cdr x)))) (cx-others cx))))
-		(define (lift-fact f) (list (car f) (cadr f) (caddr f) (lift (cadddr f))))
+		# a fact's proof is a term, or (lia:open RULE ATOMS P) for RULE applied to the pNat of ATOMS and P, made as the fact
+		# is opened, past the gaps opened before it
+		(define (deferred? p) (and (pair? p) (eq? (car p) 'lia:open)))
+		(define (lift-fact f)
+			(let ((p (cadddr f)))
+				(list (car f) (cadr f) (caddr f) (if (deferred? p) (list 'lia:open (cadr p) (caddr p) (lift (cadddr p))) (lift p)))))
+		(define (resolve cx p)
+			(if (deferred? p) (apply app (cons (cadr p) (append (map (λ (a) (nat cx a)) (caddr p)) (list (cadddr p))))) p))
 		(define (fact-vec cx f)
 			(let ((d (vsub (vec-of cx (caddr f)) (vec-of cx (cadr f)))))
 				(if (eq? (car f) 'lt) (vsub d '(("#" . 1))) d)))
@@ -373,10 +386,13 @@
 		(define (prove-with cx goal used facts)
 			(define (fact u) (list-ref facts (car u)))
 			(define (eq-fact? u) (eq? (car (fact u)) 'eq))
+			(define (later? u) (deferred? (cadddr (fact u))))
+			(define ineqs (let ((us (filter (λ (u) (not (eq-fact? u))) used)))
+				(append (filter (λ (u) (not (later? u))) us) (filter later? us))))
 			(let loop ((cx cx)
 					(eqs (map (λ (u) (let ((f (fact u))) (list (cadr f) (caddr f) (cadddr f) (cadr u)))) (filter eq-fact? used)))
-					(opens (map fact (filter (λ (u) (not (eq-fact? u))) used)))
-					(factors (map cadr (filter (λ (u) (not (eq-fact? u))) used)))
+					(opens (map fact ineqs))
+					(factors (map cadr ineqs))
 					(n 0))
 				(if (null? opens) (finish cx goal eqs)
 					(lets ((f (car opens)) (d (gap-name n)) (dv (list 'cv d))
@@ -387,7 +403,7 @@
 							(inner (loop c3
 								(cons (list l (caddr f) 'anrr (car factors)) (map (λ (q) (list (car q) (cadr q) (lift (caddr q)) (cadddr q))) eqs))
 								(map lift-fact (cdr opens)) (cdr factors) (+ n 1))))
-						(and inner (cadddr f) `(!! opsUse ,d ,(cadddr f) ,inner))))))
+						(lets ((p (resolve cx (cadddr f)))) (and inner p `(!! opsUse ,d ,p ,inner)))))))
 
 		# --Goals: (values PROOF CERT) or (values #false WHY), CERT #false when no fact was needed
 		(define (linear cx kind y base make-x final facts cert)
@@ -395,12 +411,14 @@
 					(cands (fold append '()
 						(zip (λ (f i) (if (and (eq? kind 'eq) (not (eq? (car f) 'eq))) '() (list (list i (if (eq? (car f) 'eq) 'eq 'le) (fact-vec cx f)))))
 							facts (iota 0 1 (length facts)))))
-					(used (if (list? cert) cert (search kind t cands 5))))
+					(used (cond ((not cert) (search kind t cands 5)) ((list? cert) cert) (else 'bad))))
 				(cond
+					((eq? used 'bad) (values #f "the certificate does not name facts"))
 					((not used) (values #f (string-append "no sum of the facts makes " (ser y) " - " (ser base) (if (eq? kind 'eq) " zero" " a natural"))))
 					((not (all? (map (λ (u) (and (list? u) (= (length u) 2) (integer? (car u)) (< -1 (car u) (length facts))
-							(integer? (cadr u)) (not (= (cadr u) 0)) (or (eq? (car (list-ref facts (car u))) 'eq) (> (cadr u) 0)))) used)))
-						(values #f "the certificate does not name facts"))
+							(integer? (cadr u)) (not (= (cadr u) 0))
+							(or (eq? (car (list-ref facts (car u))) 'eq) (and (not (eq? kind 'eq)) (> (cadr u) 0))))) used)))
+						(values #f "the certificate does not name facts, or names an inequality with a factor below 1 or for an equality"))
 					((not (good? kind (fold (λ (v u) (vsub v (vscale (cadr u) (fact-vec cx (list-ref facts (car u)))))) t used)))
 						(values #f "the sum of the facts the certificate names leaves a negative part"))
 					(else
@@ -414,7 +432,10 @@
 			(define (either options)
 				(define (try o k)
 					(lets ((p found (by-goal cx (cadr o) facts k)))
-						(if p (values ((caddr o) p) (and found (list (car o) found))) (values #f found))))
+						(cond
+							((not p) (values #f found))
+							(((caddr o) p) => (λ (q) (values q (and found (list (car o) found)))))
+							(else (values #f (string-append "a pNat is missing for a side of " (ser c)))))))
 				(cond
 					((and (list? cert) (= (length cert) 2) (assq (car cert) options)) => (λ (o) (try o (cadr cert))))
 					(cert (values #f "the certificate names no side"))
@@ -445,9 +466,11 @@
 							(list
 								(list 'lt (list 'paLT a b) (λ (p) (app 'la_ltNe (nat cx a) p)))
 								(list 'gt (list 'paLT b a) (λ (p) (app 'la_gtNe (nat cx b) p)))))))
+				((and (pair? c) (eq? (car c) 'wa) cert (not (and (list? cert) (= (length cert) 2))))
+					(values #f "the certificate of a conjunction is a list of 2"))
 				((and (pair? c) (eq? (car c) 'wa))
-					(lets ((p1 k1 (by-goal cx (cadr c) facts (and (pair? cert) (car cert))))
-							(p2 k2 (if p1 (by-goal cx (caddr c) facts (and (pair? cert) (pair? (cdr cert)) (cadr cert))) (values #f k1))))
+					(lets ((p1 k1 (by-goal cx (cadr c) facts (and cert (car cert))))
+							(p2 k2 (if p1 (by-goal cx (caddr c) facts (and cert (cadr cert))) (values #f k1))))
 						(cond ((not p1) (values #f k1)) ((not p2) (values #f k2))
 							(else (values `(iand ,p1 ,p2) (and (or k1 k2) (list k1 k2)))))))
 				((and (pair? c) (eq? (car c) 'or))
@@ -465,10 +488,14 @@
 		(define (ups k) (if (= k 1) 'anl (list 'Lsyl (ups (- k 1)) 'anl)))
 		(define (proj n i) (cond ((= n 1) 'Lid) ((= i n) 'anr) ((= i 1) (ups (- n 1))) (else (list 'Lsyl 'anr (ups (- n i))))))
 		(define (via p at) (if (eq? at 'Lid) p (list 'Lsyl p at)))
-		(define (conjuncts x at)
-			(if (and (pair? x) (eq? (car x) 'wa))
-				(append (conjuncts (cadr x) (via 'anl at)) (conjuncts (caddr x) (via 'anr at)))
-				(list (cons x at))))
+		# the conjuncts of X, through definitions whose value is a conjunction
+		(define (conjuncts env x at)
+			(let loop ((x x) (at at) (k 4))
+				(cond
+					((and (pair? x) (eq? (car x) 'wa)) (append (loop (cadr x) (via 'anl at) k) (loop (caddr x) (via 'anr at) k)))
+					((and (> k 0) (def-value env x))
+						=> (λ (v) (if (and (pair? v) (or (eq? (car v) 'wa) (def-value env v))) (cons (cons x at) (loop v at (- k 1))) (list (cons x at)))))
+					(else (list (cons x at))))))
 		(define (exps k p) (if (= k 0) p (list 'exp (exps (- k 1) p))))
 		(define (rule-of env name)
 			(let ((t (and (symbol? name) (env-thm env name))))
@@ -481,19 +508,22 @@
 		(tactic F lia
 			(λ (goal ctx args cert)
 				(lets ((env (get ctx 'env #f)) (pc (premises goal)) (ps (car pc)) (c (cdr pc)) (n (length ps))
-						(rules (map (λ (a) (rule-of env a)) args)))
-					(if (not (all? rules)) (values #f "a rule is not a theorem H -> .. -> pNat P with no hypotheses")
+						(rules (if env (map (λ (a) (rule-of env a)) args) '())))
+					(cond
+						((not env) (values #f "the context has no environment"))
+						((not (all? rules)) (values #f "a rule is not a theorem H -> .. -> pNat P with no hypotheses"))
+						(else
 						(lets ((is (iota 1 1 (+ n 1)))
-								(here (fold append '() (zip (λ (p i) (conjuncts p (proj n i))) ps is)))
+								(here (fold append '() (zip (λ (p i) (conjuncts env p (proj n i))) ps is)))
 								(whole (zip (λ (p i) (cons p (proj n i))) ps is))
 								(from-hyp
 									(λ (h)
 										(let ((s (cadr h)))
 											(cond
 												((and (pair? s) (eq? (car s) 'wi) (assoc (cadr s) (append whole here)))
-													=> (λ (at) (conjuncts (caddr s) (via (car h) (cdr at)))))
+													=> (λ (at) (conjuncts env (caddr s) (via (car h) (cdr at)))))
 												((and (pair? s) (eq? (car s) 'wi)) '())
-												(else (conjuncts s (list 'La1i (car h))))))))
+												(else (conjuncts env s (list 'La1i (car h))))))))
 								(all-facts (append here (fold append '() (map from-hyp (get ctx 'hyps '())))))
 								(kind-of (λ (s) (and (pair? s) (car s))))
 								(nats (fold append '()
@@ -512,10 +542,10 @@
 											((eq? (kind-of s) 'word_le) (list (list 'le (cadr s) (caddr s) p)))
 											((and (eq? (kind-of s) 'or) (eq? (kind-of (cadr s)) 'wceq) (eq? (kind-of (caddr s)) 'paLT)
 													(equal? (cdadr s) (cdaddr s)))
-												(list (list 'le (cadr (cadr s)) (caddr (cadr s)) (app 'la_leGap (nat cx (cadr (cadr s))) p))))
+												(list (list 'le (cadr (cadr s)) (caddr (cadr s)) (list 'lia:open 'la_leGap (list (cadr (cadr s))) p))))
 											((and (eq? (kind-of s) 'wn) (eq? (kind-of (cadr s)) 'paLT))
 												(lets ((a (cadr (cadr s))) (b (caddr (cadr s))))
-													(list (list 'le b a (app 'la_nltLe (nat cx a) (nat cx b) p)))))
+													(list (list 'le b a (list 'lia:open 'la_nltLe (list a b) p)))))
 											(else '()))))
 										all-facts)))
 								(facts (append (map (λ (q) (cons 'eq q)) eqs) ineqs))
@@ -523,4 +553,4 @@
 							(cond
 								((not p) (values #f k))
 								((= n 0) (values `(ax_mp tru ,p) (or cert k)))
-								(else (values (exps (- n 1) p) (or cert k)))))))))))
+								(else (values (exps (- n 1) p) (or cert k))))))))))))

@@ -32,5 +32,9 @@
 	(proof
 		(s #"G -> pAdd (ms A) (Tb1 (Tb1 u1)) = B" (by lia :cert ((0 1))))
 		(by lia :cert ((0 1)))))
+# B is a natural only by the gap of A < B
+(theorem F pub la_t_ltLe ((A B C class)) #"pNat A -> paLT A B -> (B = C \/ paLT B C) -> paLT A C" (proof (by lia :cert ((0 1) (1 1)))))
+(def F la_t_box ((A B C class)) wff #"(pNat A /\ pAdd A u8 = B) /\ paLT B C")
+(theorem F pub la_t_def ((A B C class)) #"la_t_box A B C -> paLT (pAdd A u4) C" (proof (by lia :cert ((0 1) (1 1)))))
 
 (define main (proof-main F))
