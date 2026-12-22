@@ -148,4 +148,12 @@
 							(La1i (!! sxb_lstCons i y z b a c d (La1i abs_hsIdS) abs_hsKs sx_nilSet))))))
 					`(sylc abs_hsKAt (sylc sxb_setEq (Lsyl Teqcom (Lsyl abs_hsIdAt (Lsyl sx_indSet anl))) (Lsyl sx_indSet anl)) (La1i sxd_spSet))
 					`(sylc sxd_consEq (Lsyl abs_hsIdAt (Lsyl sx_indSet anl)) ,refl))))
+		# an append at any 1st list: a sized one whose head is not Nil is a Cons of its 1st argument, else the 2nd list
+		(define (stp x) (s "ws_if (sx_sized (ws_fst " x ")) (ws_if (sx_head (ws_fst " x ") = sym_Nil) (ws_snd " x ") (sx_Cons (sx_arg1 (ws_fst " x ")) (rec_app list_append__rc_G (ws_pr (sx_arg2 (ws_fst " x ")) (ws_snd " x "))))) mz"))
+		(theorem F local abs_hsStFst ((A R class))
+			(s "ws_fst (ws_pr A R) = A /\\ ws_snd (ws_pr A R) = R -> " (stp "(ws_pr A R)") " = ws_if (sx_sized A) (ws_if (sx_head A = sym_Nil) R (sx_Cons (sx_arg1 A) (rec_app list_append__rc_G (ws_pr (sx_arg2 A) R)))) mz")
+			'(:steps (by congr)))
+		(theorem F local abs_hsApp ((A R class))
+			#"ws_isSet A -> ws_isSet R -> list_append A R = ws_if (sx_sized A) (ws_if (sx_head A = sym_Nil) R (sx_Cons (sx_arg1 A) (list_append (sx_arg2 A) R))) mz"
+			`(exp ,(tr '(sylc list_append_eq anl anr) '(Lsyl abs_hsStFst (iand (La1i ws_fstPr) (La1i ws_sndPr))))))
 	))
