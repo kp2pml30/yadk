@@ -756,4 +756,33 @@
 					(img1 (sh 1 (hyp 3 0))))
 				(exps 2 `(Lmpd ,elf (!! eximd q (!! eximd r2 (!! eximd k2 (exp (iand anrl
 					(iand (mpbid (Lsyl abp_mvInsC ,img1) ,(pth 'anr 'anr 'anl)) (mEqTrd ,(pth 'anr 'anr 'anr) ,img1)))))))))))
+		(define (pool k) (map (λ (i) (string->symbol (string-append "b" (number->string i 10)))) (iota 1 1 (+ k 1))))
+		(define cong-st '(!! exeqd p (!! exeqd s (!! exeqd m (aneq1d (Lsyl Teqeq1 (bi2i mSetEq)))))))
+		(define memb `(!! mBeta xc ,cong-st))
+		# The run from z = pr (elf_state Q r k) mz to v by the class of states INV, its lemmas STEP KEEP NE and REN, all at
+		# depth 1: GJ the context of the lemmas, IJ0 the start in INV, NQ pNat Q, ZEQ, H9 the run, IN-B the target outside
+		(define (run-go gj ij0 nQ zeq h9 step keep ne ren in-b)
+			(let* ((c3 '(iand (opsSym anrr) (iand (La1i mEqId) (La1i mEqId))))
+					(zin `(Lsyl (bi2i ,memb) (!! opsUseNat pz ,nQ
+						,(app ren `(iand (mEqTrd ,(sh 1 zeq) (Lsyl abp_mvStateC ,c3)) (mpbid (Lsyl abp_mvIJC ,c3) ,(sh 1 ij0)))))))
+					# the step of xReach at CTX, v0 in, the edge: the state p s m of v0 at depth 3, q s2 m2 of goStep at 4, its case at 5
+					(ij1 '(Lsyl anr anr))
+					(gs (app '(!! abp_goStep q s2 m2 (xSetN pZeroNat)) (pth (app keep ij1) 'anl) (app ne (sh 3 gj) ij1)
+						'(Lsyl anl anr) '(Lsyl anr anl)))
+					(st2 (app step (sh 4 gj) (sh 1 ij1) (pth 'anr 'anr 'anl) (pth 'anr 'anr 'anr)))
+					(inc (pth (sh 1 'anr) 'anl 'anr)) (pB (pth 'anr 'anl))
+					(off `(sylc absurd ,(sh 5 in-b)
+						(iand (mpbid (Lsyl ordLtCongR ,pB) ,(pth inc 'anl)) (mpbid (Lsyl word_ltCongL ,pB) ,(pth inc 'anr)))))
+					(w-in (app ren `(iand ,(pth 'anr 'anl 'anl) (Lmpd ,st2 (eord (exp ,(pth 'anr 'anl)) (exp ,off))))))
+					(xstep `(Lsyl (bi2i ,memb) (Lmpd (Lsyl (bi1i ,memb) (Lsyl anr anl))
+						(!! opsElim p (!! opsElim s (!! opsElim m (exp ,(uses gs '(q s2 m2) w-in))))))))
+					(reach `(Lsyl (!! xReach v0 w0 ,xstep) (iand (iand Lid ,zin) ,h9)))
+					# the state p s m of v at depth 2, a step from it to u at 3, to q2 r2 k2 at 4, its case at 5
+					(ij2 (pth (sh 1 'anr) 'anr)) (ij3 (pth (sh 2 'anr) 'anr))
+					(el (app '(!! abp_mvElf q2 r2 k2) (pth (app keep ij2) 'anl) (app ne (sh 2 gj) ij2) 'anr))
+					(st3 (app step (sh 3 gj) ij3 (pth 'anr 'anr 'anl) (pth 'anr 'anr 'anr)))
+					(out `(iand ,(pth 'anr 'anl) (Lmpd ,st3 (eord (exp (orld (iand ,(pth 'anr 'anr) ,(app keep (pth 'anr 'anl))))) (exp (orrd anr))))))
+					(go `(iand (Lsyl anl anr) (iand ,(app keep '(Lsyl anr anr))
+						(!! iald u (exp (Lmpd ,el (!! eximd q2 (!! eximd r2 (!! eximd k2 (exp ,out)))))))))))
+				`(Lmpd (Lsyl (bi1i ,memb) ,reach) (!! eximd p (!! eximd s (!! eximd m (exp ,go)))))))
 	))
