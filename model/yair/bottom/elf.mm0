@@ -1,0 +1,6 @@
+import "machine.mm0";
+import "../../linux/elf.mm0";
+--| What a backend for amd64 Linux proves; `B` relates a program to the ELFs that it may become, and may refuse a program. An
+--| ELF that `elf_file` does not accept has no run, so `refines` holds only for those it does. A block's word is its address.
+--| `mmap` of the ELF finds memory outside its segments, as those are mapped there
+def yb_elfBackend (B: class) (.p .x: set): wff = $ A. p A. x (pr p x e. B -> refines (elf_traces x) (yb_traces p)) $;
