@@ -4,7 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(only (model amd64 mem sem) bkM-nat bkM-suc bkM-lt bkM-mul)
 		(prefix (only (backend amd64-bootstrap proof cong) F) backend/amd64-bootstrap/proof/cong:)
 		(prefix (only (logic word arith laws) F) logic/word/arith/laws:)
 		(prefix (only (model yair bottom example) F) model/yair/bottom/example:))
@@ -610,8 +610,146 @@
 							(iand ,(same (snd (snd (snd l1))) (snd (snd (snd l2))))
 								,(via (sw l1) `(Lsyl abpD_swC (iand (iand ,pq ,kq) ,xq)) (sw l2)))
 							,(same (at d (car p1)) (at d (car p2))))))))
+
+		# A load reads 1 number: the octets below `K` of a number below `pow2 (8 K)` tell it
+		(theorem F abpD_pow2W ((N class)) #"pow2 N = word_pow u2 N" 'mEqId)
+		(define (pow2-num n)
+			(if (= n 0) `(Teqtr (ax_mp tu2 word_powZero) ,(bkM-suc 0))
+				`(Teqtr
+					(Teqtr
+						(Teqtr (ax_mp (Teqcom ,(bkM-suc (- n 1))) word_powIdx) (ax_mp ,(bkM-nat (- n 1)) (ax_mp tu2 word_powSucc)))
+						(Tmuleq1 ,(pow2-num (- n 1))))
+					,(bkM-mul (expt 2 (- n 1)) 2))))
+		(theorem F abpD_pow8 () #"word_pow u2 u8 = word_mod8" (pow2-num 8))
+		(theorem F abpD_powK ((K class)) #"pNat K -> pow2 (pMul u8 K) = word_pow word_mod8 K"
+			'(mEqTrd (La1i abpD_pow2W) @ mEqTrd (ax_mp tu8 (ax_mp tu2 word_powMul))
+				(ax_mp abpD_pow8 (ax_mp word_powNat word_powBase))))
+		(define (sel p . ss) (fold (λ (acc s) (list 'Lsyl s acc)) p ss))
+		(theorem F abpD_div1 ((x set) (bound e set)) #"finiteNat x -> word_div x (ms mz) x"
+			(let ((nx '(Lsyl indNatCv anl)))
+				`(!! opsUse e (La1i emptySet) @ Lsyl (!! iex e) @ iand
+					(iand (Lsyl finiteZero anr)
+						(mpbird (Lsyl word_ltCongL (Lsyl mZeroBridge anr)) (La1i (ax_mp pZeroNat ordLtSuccSelf))))
+					(mEqTrd (Lsyl Taddeq2 (Lsyl mZeroBridge anr)) @ mEqTrd
+						(Dadd02 (sylc pMulNat ,nx (La1i (ax_mp pZeroNat pSuccNat)))) (Dmul12 ,nx)))))
+		(theorem F abpD_octQC ((X K M B Q R class))
+			#"Q = R -> (word_div X K Q /\ paRem Q M B <-> word_div X K R /\ paRem R M B)" (proof (by congr)))
+		# The quotient of `x` by the power at the octet `i` has that octet as its remainder
+		(theorem F abpD_octDiv ((x b set) (bound i w set))
+			#"word_octet x i b -> E. w (finiteNat w /\ (word_div x (word_pow word_mod8 i) w /\ paRem w word_mod8 b))"
+			(lets
+				((put-w '(!! put w @ bi2d @ aneqd bFin (Lsyl abpD_octQC (bi2i mSetEq))))
+					(fx (sel 'anl 'anl 'anl 'anl))
+					(c1 `(Lsyl ,put-w @ iand ,fx @ iand
+						(mpbird
+							(Lsyl xDivK @ mEqTrd (Lsyl word_powIdx (Lsyl mZeroBridge (Lsyl anl anr)))
+								(La1i (ax_mp word_mod8Nat word_powZero)))
+							(Lsyl abpD_div1 ,fx))
+						(Lsyl anr anr)))
+					(fi (sel (up 2) 'anl 'anl 'anr))
+					(kq `(!! opsUseNat m1 (Lsyl indNatCv ,fi) @ opsSym @ Lmpd
+						(mpbid (Lsyl word_powerIndex (Lsyl (bi1i mSetEq) (opsSym (Lsyl anr anr)))) (anwl ,(sel 'anr 'anl 'anl 'anr))) @
+						Lmpd (Lsyl anr anr) @ Lmpd (anwl (Lsyl indNatCv ,fi)) (La1i (ax_mp word_mod8Nat word_powAt))))
+					(c2 `(Lsyl ,put-w @ iand ,(sel 'anr 'anl 'anl 'anl 'anr) @ iand
+						(mpbid (Lsyl xDivK ,kq) ,(sel 'anr 'anl 'anr)) (Lsyl anr anr))))
+				(with-dummies (k1 q1 e1 k2 q2 k3 q3 k4 q4) (el 'anr (el-or (leaf c1) (el-and (el-ex '(k q) (leaf c2))))))))
+		(theorem F abpD_modC ((M N A B class)) #"M = N -> (word_modEq M A B <-> word_modEq N A B)" (proof (by congr)))
+		# With the octet of `X` and `Y` at `i` the same, equal below the power `K` at `i` gives equal below `256 K`
+		(theorem F abpD_octMod
+			((G wff) (X Y K Q R B class) (nx #"G -> pNat X") (ny #"G -> pNat Y") (nk #"G -> pNat K") (nq #"G -> pNat Q")
+				(nr #"G -> pNat R") (nb #"G -> pNat B") (dx #"G -> word_div X K Q") (dy #"G -> word_div Y K R")
+				(rx #"G -> paRem Q word_mod8 B") (ry #"G -> paRem R word_mod8 B") (m #"G -> word_modEq K X Y"))
+			#"G -> word_modEq (pMul K word_mod8) X Y"
+			(lets
+				((lift (λ (h) `(Lsyl ,h ,(up 4)))) (p (λ (i) (at 4 i))) (n8 '(La1i word_mod8Nat))
+					(nr1 `(Lsyl indNatCv ,(fst (fst (p 1))))) (ns1 `(Lsyl indNatCv ,(fst (fst (p 2)))))
+					(na1 `(Lsyl indNatCv ,(fst (p 3)))) (nc1 `(Lsyl indNatCv ,(fst (p 4))))
+					(nK (lift 'nk)) (nX (lift 'nx)) (nY (lift 'ny)) (nB (lift 'nb))
+					(z+ (λ (n) `(mEqTrd (Lsyl Taddeq1 (Dmul01 ,nK)) (Dadd01 ,n))))
+					(mod-rx `(word_modI ,(lift 'nq) (La1i pZeroNat) (mEqTrd ,(snd (p 1)) (opsSym ,(z+ nX)))))
+					(mod-ys `(word_modI (La1i pZeroNat) ,(lift 'nr) (mEqTrd ,(z+ nY) (opsSym ,(snd (p 2))))))
+					(rs `(word_canon ,nK ,nr1 ,ns1 ,(snd (fst (p 1))) ,(snd (fst (p 2)))
+						(word_modTr ,nK ,nr1 ,nX ,ns1 ,mod-rx (word_modTr ,nK ,nX ,nY ,ns1 ,(lift 'm) ,mod-ys))))
+					(nM `(sylc pMulNat ,nK ,n8))
+					# `X` is `a (256 K) + (B K + r)` for its quotient `a 256 + B` and remainder `r`
+					(split (λ (e q na nr)
+						`(mEqTrd (opsSym ,e) @ mEqTrd (Lsyl Taddeq1 (Lsyl Tmuleq1 (opsSym ,q))) @ mEqTrd
+							(word_mulSum ,nK ,nr (sylc pMulNat ,na ,n8) ,nB)
+							(Lsyl Taddeq1 @ mEqTrd (Dmulass ,na ,n8 ,nK) (Tmuleq2d (Dmulcom ,n8 ,nK))))))
+					(ex (split (snd (p 1)) (snd (p 3)) na1 nr1))
+					(ey `(mEqTrd ,(split (snd (p 2)) (snd (p 4)) nc1 ns1) (Lsyl Taddeq2 @ Lsyl Taddeq2 @ opsSym ,rs))))
+				`(!! opsUse r1 dx @ !! opsUse s1 (anwl dy) @ !! opsUse a1 (Lsyl anr (anwll rx)) @
+					!! opsUse c1 (Lsyl anr (Lsyl ry ,(up 3))) @ word_modI ,nc1 ,na1 @ mEqTrd (Lsyl Taddeq2 ,ex) @ mEqTrd
+					(Daddlass (sylc pMulNat ,nc1 ,nM) (sylc pMulNat ,na1 ,nM) (sylc pAddNat (sylc pMulNat ,nB ,nK) ,nr1))
+					(Lsyl Taddeq2 (opsSym ,ey)))))
+		(theorem F abpD_leModC ((A B K X Y class))
+			#"A = B -> ((paLT A (ms K) -> word_modEq (word_pow word_mod8 A) X Y) <-> (paLT B (ms K) -> word_modEq (word_pow word_mod8 B) X Y))"
+			(proof (by congr)))
+		# Numbers whose octets below `K` are the same are equal below the power at `K`
+		(theorem F abpD_leMod
+			((G wff) (K class) (x y set) (bound i b z v set) (nk #"G -> pNat K") (fx #"G -> finiteNat x")
+				(fy #"G -> finiteNat y") (ho #"G -> word_below K i -> word_octet x i b -> word_octet y i b"))
+			#"G -> word_modEq (word_pow word_mod8 K) x y"
+			(lets
+				((lift (λ (d h) `(Lsyl ,h ,(up d))))
+					(one (λ (n) `(mEqTrd (Tmuleq2d (La1i (ax_mp word_mod8Nat word_powZero))) (Dmul12 ,n))))
+					(nx0 '(Lsyl indNatCv (anwl fx))) (ny0 '(Lsyl indNatCv (anwl fy)))
+					(ltv (λ (d) `(mpbid (sylc ordSucc ,(at d 1) ,(lift d 'nk)) ,(at d 3))))
+					(below (λ (d) `(iand (Lsyl anl ,(at d 4)) (mpbird (Lsyl word_ltCongL (Lsyl anr ,(at d 4))) ,(ltv d)))))
+					(octy (λ (d) `(Lmpd ,(at d 5) (Lmpd ,(below d) ,(lift d 'ho)))))
+					(mod-v `(Lmpd (Lmpd (Lsyl ordLtSuccSelf ,(lift 7 'nk)) (sylc ordTrans ,(at 7 1) ,(ltv 7))) ,(at 7 2)))
+					(mod-i `(mpbird (Lsyl abpD_modC (Lsyl word_powIdx (Lsyl anr ,(at 7 4)))) ,mod-v))
+					(nat (λ (p) `(Lsyl indNatCv ,p)))
+					(om `(abpD_octMod ,(nat (lift 7 'fx)) ,(nat (lift 7 'fy)) (La1i word_powNat) ,(nat (fst (at 7 6)))
+						,(nat (fst (at 7 7))) ,(nat (sel (at 7 5) 'anl 'anr)) ,(sel (at 7 6) 'anr 'anl) ,(sel (at 7 7) 'anr 'anl)
+						,(sel (at 7 6) 'anr 'anr) ,(sel (at 7 7) 'anr 'anr) ,mod-i))
+					(step `(exp @ exp @ !! opsUseNat i ,(at 3 1) @ !! opsUse b (Lsyl xOctet (iand ,(lift 4 'fx) (Lsyl anl anr))) @
+						!! opsUse t1 (Lsyl abpD_octDiv anr) @ !! opsUse t2 (Lsyl abpD_octDiv ,(octy 6)) @ mpbird
+						(Lsyl abpD_modC @ mEqTrd (sylc word_powSucc (La1i word_mod8Nat) ,(at 7 1))
+							(Lsyl Tmuleq1 @ Lsyl word_powIdx @ opsSym @ Lsyl anr ,(at 7 4)))
+						,om)))
+				(with-dummies (k1 q1)
+					`(Lmpd (Lsyl ordLtSuccSelf nk) @ Lmpd nk @ !! interpIndD z v abpD_leModC abpD_leModC abpD_leModC abpD_leModC
+						(exp @ word_modI ,ny0 ,nx0 @ mEqTrd (Lsyl Taddeq1 ,(one ny0)) @ mEqTrd (Daddcom ,ny0 ,nx0) @ opsSym
+							(Lsyl Taddeq1 ,(one nx0)))
+						,step))))
+		(theorem F abpD_leInj ((K X Y class))
+			#"pNat K -> yb_bits (pMul u8 K) X -> yb_bits (pMul u8 K) Y -> mem_raw_le K X = mem_raw_le K Y -> X = Y"
+			(lets
+				((ho `(exp @ exp @ Lsyl anr @ mpbid (Lsyl xLeAt (Lsyl anr ,(at 7 5))) @ mpbid (Lsyl xEdgeC ,(at 7 3)) @ mpbird
+						(Lsyl xLeAt (Lsyl anr ,(at 7 4))) (iand anlr anr)))
+					(lt (λ (i j) `(mpbid (Lsyl ordLtCongR (Lsyl abpD_powK ,(up 5)))
+						(mpbird (Lsyl word_ltCongL (Lsyl anr ,(at 5 i))) ,(sel (at 5 j) 'anr 'anr)))))
+					(nat (λ (i) `(Lsyl indNatCv (Lsyl anl ,(at 5 i))))))
+				`(exp @ exp @ exp @ !! opsUseNat x ,(sel (at 3 1) 'anr 'anl) @ !! opsUseNat y ,(sel (at 4 2) 'anr 'anl) @ mEqTrd
+					(opsSym (Lsyl anr ,(at 5 4))) @ mEqTrd
+					(word_canon (La1i word_powNat) ,(nat 4) ,(nat 5) ,(lt 4 1) ,(lt 5 2)
+						(!! abpD_leMod i b z v ,(up 5) (Lsyl anl ,(at 5 4)) (Lsyl anl ,(at 5 5)) ,ho))
+					(Lsyl anr anr))))
+		(theorem F abpD_sizeNat ((K class)) #"mem_raw_size K -> pNat K"
+			'(eori (mpbird (Lsyl bNatCong Lid) (La1i tu1)) (mpbird (Lsyl bNatCong Lid) (La1i tu8))))
+		(theorem F abpD_sliceC ((M P K P2 K2 class)) #"P = P2 /\ K = K2 -> bytes_slice M P K = bytes_slice M P2 K2"
+			(proof (by congr)))
+		(theorem F abpD_leKC ((K K2 X class)) #"K = K2 -> mem_raw_le K X = mem_raw_le K2 X" (proof (by congr)))
+		(theorem F abpD_bvC ((A B class)) #"A = B -> yb_bv (pMul u8 A) = yb_bv (pMul u8 B)" (proof (by congr)))
+		(theorem F abpD_loadFun ((P L G M class) (a1 k1 set))
+			#"yb_layout P L /\ abp_ybEnv G -> abp_ybOpFun P L (mem_raw_load a1 k1) G M"
+			(op-fun (list 2 0 (pS V V))
+				(λ (d p1 p2 e1 e2)
+					(lets
+						((at1 (at d (list-ref p1 1))) (at2 (at d (list-ref p2 1))) (l1 (at d (list-ref p1 2))) (l2 (at d (list-ref p2 2)))
+							(eqs (args-eq d l1 l2 (list (n 2) Z V V))) (kq (list-ref eqs 3)) (ps (pS (pS Z (n 64)) V))
+							(pq `(Lsyl abpD_inj2 ,(map-eq d (list-ref eqs 2) at1 at2 ps ps)))
+							(rel (λ (l) (fst (snd l))))
+							(lq `(mEqTrd (opsSym ,(snd (snd (rel l1)))) @ mEqTrd (Lsyl abpD_sliceC (iand ,pq ,kq)) @ mEqTrd
+								,(snd (snd (rel l2))) (Lsyl abpD_leKC (opsSym ,kq))))
+							(b2 `(mpbird (Lsyl xBits (iand (Lsyl Tmuleq2 ,kq) (La1i mEqId))) ,(fst (snd (rel l2)))))
+							(xq (mp '(La1i abpD_leInj) `(Lsyl abpD_sizeNat ,(fst (fst (rel l1)))) (fst (snd (rel l1))) b2 lq))
+							(vv (λ (l) (fst (snd (snd l))))) (mm (λ (l) (snd (snd (snd l))))))
+						`(iand (iand ,(via (vv l1) (cong2 `(Lsyl abpD_bvC ,kq) xq) (vv l2)) ,(same (mm l1) (mm l2)))
+							,(same (at d (car p1)) (at d (car p2))))))))
 		(def F abp_ybFunOp ((F class) (dummy a b k s set)) wff
-			#"E. a E. b F = yb_const a b \/ E. b F = yb_addr b \/ E. a F = code_ptr_word a \/ E. s E. a F = code_ptr_code s a \/ E. a E. b F = yb_add a b \/ E. a E. b F = yb_sub a b \/ E. a E. b F = yb_eq a b \/ E. a E. b F = yb_ltu a b \/ E. k E. a F = yb_zext k a \/ E. k E. a F = yb_trunc k a \/ E. k E. a F = yb_shl k a \/ E. k E. a F = yb_lshr k a \/ E. a E. k E. b F = mem_raw_store a k b")
+			#"E. a E. b F = yb_const a b \/ E. b F = yb_addr b \/ E. a F = code_ptr_word a \/ E. s E. a F = code_ptr_code s a \/ E. a E. b F = yb_add a b \/ E. a E. b F = yb_sub a b \/ E. a E. b F = yb_eq a b \/ E. a E. b F = yb_ltu a b \/ E. k E. a F = yb_zext k a \/ E. k E. a F = yb_trunc k a \/ E. k E. a F = yb_shl k a \/ E. k E. a F = yb_lshr k a \/ E. a E. k E. b F = mem_raw_store a k b \/ E. a E. k F = mem_raw_load a k")
 		(theorem F pub abp_ybOpFunI ((P L F G M class))
 			#"yb_layout P L -> abp_ybEnv G -> abp_ybFunOp F -> abp_ybOpFun P L F G M"
 			(let ((case (λ (names lem) (el-ex names (leaf `(mpbird (Lsyl abp_ybOpFunC anr) (Lsyl ,lem ,(fst (up 1)))))))))
@@ -621,7 +759,7 @@
 							(case '(s a) 'abpD_codeFun) (case '(a b) 'abpD_addFun) (case '(a b) 'abpD_subFun) (case '(a b) 'abpD_eqFun)
 							(case '(a b) 'abpD_ltuFun) (case '(k a) 'abpD_zextFun) (case '(k a) 'abpD_truncFun) (case '(k a) 'abpD_shlFun)
 							(case '(k a) 'abpD_lshrFun)
-							(case '(a k b) 'abpD_storeFun))))))
+							(case '(a k b) 'abpD_storeFun) (case '(a k) 'abpD_loadFun))))))
 
 		# Runs keep `abp_ybEnv`. Values from ops have numbers as contents
 		(theorem F abpD_natSet ((A class)) #"pNat A -> xSet A" '(!! eximi a anr))
