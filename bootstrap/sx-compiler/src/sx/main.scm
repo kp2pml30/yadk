@@ -10,6 +10,7 @@
 	(begin
 		(define-sx sx-top-main (sx-fs-refboot sx-ar-refboot sx-ab-image)
 			(define-type Read (or 'readBad ('read Nat CProg)))
+			(define-type Out (or ('ok (List Nat)) 'err))
 			(define-fn (rd-pair (lo Nat) (hi Nat)) Nat
 				(match hi ('Z lo) (_ (nat-add lo `(B0 (B0 (B0 (B0 (B0 (B0 (B0 (B0 ,hi))))))))))))
 			# The input is a list of commands, an octet and its operands, with a list of numbers XS, a second one YS and a stack
@@ -106,7 +107,10 @@
 							(bool-and (bool-and (ck-trees ts 256) (ck-fun (ck-at ss 2) '(Cons 0 Nil)))
 								(ck-funs fs ss (nat-add 256 (list-len ts))))))))
 
-			(define-fn (sxc-compile-to (p CProg) (k Nat)) Out (match (lo-prog (fb-prog p) k) (('Some bs) (ab-image bs)) ('None 'err)))
+			(define-fn (sxc-compile-to (p CProg) (k Nat)) Out
+				(match (lo-prog (fb-prog p) k)
+					(('Some bs) (match (ab-image bs) (('Some l) `(ok ,l)) ('None 'err)))
+					('None 'err)))
 			(define-fn (sxc-main (input (List Nat))) Out
 				(match (sxc-read input 'Nil 'Nil 'Nil 'Nil 'Nil)
 					(('read k p) (match (ck-prog p) ('True (sxc-compile-to p k)) ('False 'err)))

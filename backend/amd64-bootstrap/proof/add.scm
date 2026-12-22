@@ -23,7 +23,7 @@
 		(define (num n) (if (= n 0) '(sx_Z) (list (if (even? n) 'sx_B0 'sx_B1) (num (quotient n 2)))))
 		(define (abp-eval env mutation)
 			(sx-eval-goals env 'abpa
-				`((abp_addSel (ab_op ,(num 1) (sx_bAdd ,(num 64) ,(num 2) ,(num 3)) (sx_sCell) (sx_Z)))
-					(abp_addCode (ab_puts (sx_arg1 (ab_op ,(num 1) (sx_bAdd ,(num 64) ,(num 2) ,(num 3)) (sx_sCell) (sx_Z))) (sx_noLabel) (sx_Nil))))
+				`((abp_addSel (ab_op ,(num 1) (sx_bAdd ,(num 64) ,(num 2) ,(num 3))))
+					(abp_addCode (ab_puts (ab_op ,(num 1) (sx_bAdd ,(num 64) ,(num 2) ,(num 3))) (sx_noLabel) (sx_Nil))))
 				(cons (cons 'mutation mutation) options)))
 		(generate F abp-eval)))

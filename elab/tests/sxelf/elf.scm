@@ -13,6 +13,6 @@
 		(if (null? jobs) 0
 			(let ((out (car (car jobs))) (r (ab-image (nats (cadr (car jobs))))))
 				(cond
-					((eq? out 'refused) (if (eq? r 'err) (loop (cdr jobs)) (begin (write-stderr sys "elf: not refused\n") 1)))
+					((eq? out 'refused) (if (eq? r 'None) (loop (cdr jobs)) (begin (write-stderr sys "elf: not refused\n") 1)))
 					((and (pair? r) (write-file (sys-fs sys) out (octets (cadr r)))) (loop (cdr jobs)))
 					(else (write-stderr sys (string-append "elf: refused or not written: " out "\n")) 1))))))

@@ -2,7 +2,7 @@
 The backend for the bottom subset (backend/amd64-bootstrap) against the CPU: programs are run here by an interpreter
 that follows model/yair/bottom, and as ELFs, which must write the same octets and end the same way.
 
-- every op at boundary values and at widths 1, 8, 13 and 64, with near and far cells and with name 0 pending or not
+- every op at boundary values and at widths 1, 8, 13 and 64, with name 0 in every place
 - random programs: names bound again, name 0 in every role, branches, jumps whose arguments permute
 - accesses outside the memory, which raise SIGSEGV; system calls that fail
 - negative controls: a wrong expectation has to be noticed
@@ -210,7 +210,7 @@ def values(n):
 	)
 
 
-# result, operands: near, far, all the same, and name 0 in every place
+# result, operands: distinct, all the same, and name 0 in every place
 PLACES = (
 	(3, 4, 5),
 	(40, 33, 31),
@@ -252,7 +252,7 @@ def boundary():
 		half = 2 ** (n - 1)
 		pairs = [*itertools.product(sorted({0, 1, half - 1, half, 2 * half - 1}), repeat=2)]
 		for f in (('bAdd', n, y, z), ('bSub', n, y, z), ('bEq', y, z), ('bLtu', y, z)):
-			# the operand bound last may be name 0, pending
+			# the operand bound last may be name 0
 			yield program(
 				[(y, ('bConst', n, a)), (z, ('bConst', n, b)), (x, f), (59, ('bZext', 64, x))]
 				for a, b in pairs
@@ -410,7 +410,7 @@ def random_program(r):
 				steps.append((x, f))
 				types[x] = w
 			elif kind < 11:
-				# an address by way of a name, often 0 and often pending when the next op comes
+				# an address by way of a name, often 0
 				t, p, d = r.choice((0, 0, 0, 7)), r.choice(memory), 8 * r.randrange(40)
 				if types.get(t) == 'p' and len(memory) == 1 or t == p:
 					continue
