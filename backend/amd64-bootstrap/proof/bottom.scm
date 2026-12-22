@@ -1,8 +1,9 @@
-# The step of the bottom machine at `let x = add y z`
+# The steps of the bottom machine at each form of body
 (define-library (backend amd64-bootstrap proof bottom)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (core tactic) tac-orelse)
 		(only (model amd64 mem sem) bkM-nat)
 		(only (logic nat peano logic cong) congr-name congr-lemmas)
 		(prefix (only (backend amd64-bootstrap proof elf) F) backend/amd64-bootstrap/proof/elf:))
@@ -50,6 +51,9 @@
 		(define (same a b) (list 'mEqTrd (w a) (list 'opsSym (w b))))
 		(define (by eq p) (list 'mpbird eq p))
 		(define (ex names p) (foldr (λ (x p) (list 'Lsyl (list '!! 'iex x) p)) p names))
+		(define (dummies k) (map (λ (i) (string->symbol (string-append "q" (number->string i)))) (iota 1 1 (+ k 1))))
+		# PRE with the bound names of the disjuncts not taken, as many as it leaves
+		(define (named pre) (fold (λ (t k) (tac-orelse t (with-dummies ,(dummies k) pre))) (with-dummies ,(dummies 0) pre) (iota 1 1 13)))
 		(define int2
 			(ex '(a1 b1 w1 x1 y)
 				`(iand
@@ -104,7 +108,46 @@
 			#"yb_op P L f g m v n e /\ ~ v = mz -> pr (yb_state m g (yb_let x f j)) (pr e (yb_state n (yb_set g x v) j)) e. yb_step P L"
 			(step-at (pS (n 5) V V V) (pS V `(abp_setSet xSetS ,(pS V V)) V)
 				(λ (w h) `(orld (iand ,(w 3) (iand (Lsyl anr ,h) ,(w 4)))))))
-		(theorem F pub abp_ybDo ((P L class) (bound m g x f j v n e set))
+		(theorem F pub abp_ybDo ((P L class) (bound m g f j v n e set))
 			#"yb_op P L f g m v n e /\ v = mz -> pr (yb_state m g (yb_do f j)) (pr e (yb_state n g j)) e. yb_step P L"
 			(step-at (pS (n 6) V V) (pS V V V)
-				(λ (w h) `(orrd (iand ,(w 3) (iand (Lsyl anr ,h) ,(w 4)))))))))
+				(λ (w h) `(orrd (iand ,(w 3) (iand (Lsyl anr ,h) ,(w 4)))))))
+		# The step at a body's end, the premise H, then s, t, k, e and r as their terms; the disjunct from them
+		(define (step-end k-set e-set r-set disjunct)
+			(let* ((w (λ (i) (at 5 i)))
+					(h (up 5))
+					(body
+						(ex '(s t)
+							`(iand (iand ,(w 1) ,(w 2))
+								,(ex '(m g k e r)
+									`(iand
+										(iand (mEqTrd ,(w 1) (opsSym ,(cg 'yb_state '(La1i mEqId) '(La1i mEqId) (w 3))))
+											(mEqTrd ,(w 2) (opsSym ,(cg 'pr (w 4) (w 5)))))
+										,(disjunct w h))))))
+					(ws `((s ,(pS V V k-set)) (t ,(pS e-set r-set)) (k ,k-set) (e ,e-set) (r ,r-set))))
+				(named
+					(foldr (λ (x body) (list '!! 'opsUse (car x) (list 'La1i (cadr x)) body))
+						`(Lsyl (!! xRelI s t ,(pS V V k-set) ,(pS e-set r-set)) ,body) ws))))
+		(theorem F pub abp_ybExit ((P L class) (bound m g c w set))
+			#"yb_at g c (yb_bv u40) w -> pr (yb_state m g (linux_amd64_exit c)) (pr (linux_amd64_exitEvent w) mz) e. yb_step P L"
+			(step-end (pS (n 4) (n 3) V) (pS (n 60) V) Z
+				(λ (w h) `(orld (orrd ,(ex '(c w) `(iand ,(w 3) (iand ,h (iand ,(w 4) ,(w 5))))))))))
+		(define (branch arm)
+			(step-end (pS (n 7) V V V) Z (pS V V V)
+				(λ (w h) `(orrd (iand ,(w 4) (orld ,(ex '(c i j) `(iand ,(w 3) (,arm (iand ,h ,(w 5)))))))))))
+		(theorem F pub abp_ybBranch1 ((P L class) (bound m g c i j set))
+			#"yb_at g c (yb_bv u1) u1 -> pr (yb_state m g (yb_branch c i j)) (pr mz (yb_state m g i)) e. yb_step P L"
+			(branch 'orld))
+		(theorem F pub abp_ybBranch0 ((P L class) (bound m g c i j set))
+			#"yb_at g c (yb_bv u1) mz -> pr (yb_state m g (yb_branch c i j)) (pr mz (yb_state m g j)) e. yb_step P L"
+			(branch 'orrd))
+		(define (jump arm)
+			(step-end (pS (n 8) V V) Z (pS V 'ha V)
+				(λ (w h) `(orrd (iand ,(w 4) (orrd ,(ex '(a j) `(iand (iand (Lsyl anl ,h) ,(w 5)) ,(arm w h)))))))))
+		(theorem F pub abp_ybJump ((P L class) (bound m g b a j set) (ha #"xSet (yb_args g a)"))
+			#"yb_argsOk g a /\ pr b (pr (yb_types (yb_args g a)) j) e. P -> pr (yb_state m g (yb_jump b a)) (pr mz (yb_state m (yb_args g a) j)) e. yb_step P L"
+			(jump (λ (w h) `(orld ,(ex '(b) `(iand ,(w 3) (Lsyl anr ,h)))))))
+		(theorem F pub abp_ybJumpInd ((P L class) (bound m g c a j w set) (ha #"xSet (yb_args g a)"))
+			#"yb_argsOk g a /\ (yb_at g c (yb_code (yb_types (yb_args g a))) w /\ yb_blockAt P L (yb_types (yb_args g a)) w j) -> pr (yb_state m g (yb_jumpInd c a)) (pr mz (yb_state m (yb_args g a) j)) e. yb_step P L"
+			(step-end (pS (n 9) V V) Z (pS V 'ha V)
+				(λ (w h) `(orrd (iand ,(w 4) (orrd ,(ex '(a j) `(iand (iand (Lsyl anl ,h) ,(w 5)) (orrd ,(ex '(c w) `(iand ,(w 3) (Lsyl anr ,h))))))))))))))
