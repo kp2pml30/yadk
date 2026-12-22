@@ -1,0 +1,30 @@
+import "../../../../bootstrap/sx/eval/lemmas.mm0";
+import "../../../../bootstrap/sx-compiler/decode/nat/arith.mm0";
+import "../export/image.mm0";
+import "fits.mm0";
+
+--| What `ab_fits_op` tests for each op form at N labels and the widths E: a constant is below 2^64, and a width is 1 to 64
+--| and, for add, sub and shl, that of the operand
+theorem abs_fopConst (N E W C: class): $ ab_fits_op (sx_bConst W C) N E = bool_and (ab_wide W) (nat_lt C (nat_pow2 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))) $;
+--| What the tests of a width, a width of the operand and a size of a load or a store give
+theorem abs_wideT (W: class): $ sx_isNat W -> ab_wide W = sx_True -> paLT mz (natv W) /\ paLT (natv W) (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))) $;
+theorem abs_asT (W E Y: class): $ sx_isNat W -> sx_isList sxt_Bind E -> sx_isNat Y -> ab_as W E Y = sx_True ->
+  (paLT mz (natv W) /\ paLT (natv W) (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))) /\ W = ab_width E Y $;
+theorem abs_octetsT (K: class): $ sx_isNat K -> ab_octets K = sx_True -> K = sx_B1 sx_Z \/ K = sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))) $;
+theorem abs_fopAddr (N E B: class): $ ab_fits_op (sx_bAddr B) N E = nat_lt B N $;
+theorem abs_fopAdd (N E W Y Z: class): $ ab_fits_op (sx_bAdd W Y Z) N E = bool_and (ab_as W E Y) (bool_and (ab_name Y) (ab_name Z)) $;
+theorem abs_fopSub (N E W Y Z: class): $ ab_fits_op (sx_bSub W Y Z) N E = bool_and (ab_as W E Y) (bool_and (ab_name Y) (ab_name Z)) $;
+theorem abs_fopEq (N E Y Z: class): $ ab_fits_op (sx_bEq Y Z) N E = bool_and (ab_name Y) (ab_name Z) $;
+theorem abs_fopLtu (N E Y Z: class): $ ab_fits_op (sx_bLtu Y Z) N E = bool_and (ab_name Y) (ab_name Z) $;
+theorem abs_fopZext (N E W Y: class): $ ab_fits_op (sx_bZext W Y) N E = bool_and (ab_wide W) (ab_name Y) $;
+theorem abs_fopTrunc (N E W Y: class): $ ab_fits_op (sx_bTrunc W Y) N E = bool_and (ab_wide W) (ab_name Y) $;
+theorem abs_fopShl (N E W K Y: class): $ ab_fits_op (sx_bShl W K Y) N E = bool_and (ab_as W E Y) (ab_name Y) $;
+theorem abs_fopLshr (N E K Y: class): $ ab_fits_op (sx_bLshr K Y) N E = ab_name Y $;
+theorem abs_fopWord (N E Y: class): $ ab_fits_op (sx_bWord Y) N E = ab_name Y $;
+theorem abs_fopCode (N E S Y: class): $ ab_fits_op (sx_bCode S Y) N E = ab_name Y $;
+theorem abs_fopLoad (N E Y K: class): $ ab_fits_op (sx_bLoad Y K) N E = bool_and (ab_octets K) (ab_name Y) $;
+theorem abs_fopStore (N E Y K V: class): $ ab_fits_op (sx_bStore Y K V) N E = bool_and (ab_octets K) (bool_and (ab_name Y) (ab_name V)) $;
+theorem abs_fopForget (N E Y W: class): $ ab_fits_op (sx_bForget Y W) N E = sx_True $;
+theorem abs_fopRead (N E D P W: class): $ ab_fits_op (sx_bRead D P W) N E = bool_and (ab_name D) (bool_and (ab_name P) (ab_name W)) $;
+theorem abs_fopWrite (N E D P W: class): $ ab_fits_op (sx_bWrite D P W) N E = bool_and (ab_name D) (bool_and (ab_name P) (ab_name W)) $;
+theorem abs_fopMmap (N E W: class): $ ab_fits_op (sx_bMmap W) N E = ab_name W $;

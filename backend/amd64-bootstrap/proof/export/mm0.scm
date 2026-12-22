@@ -4,13 +4,17 @@
 	(bootstrap sx export mm0)
 	(only (model yair bottom syntax) sx-yair-bottom)
 	(only (backend amd64-bootstrap ins) sx-ab-ins)
-	(only (backend amd64-bootstrap select) sx-ab-select))
+	(only (backend amd64-bootstrap select) sx-ab-select)
+	(only (backend amd64-bootstrap image) sx-ab-image)
+	(only (backend amd64-bootstrap proof sites) sx-ab-sites))
 
 (define units
 	(list
 		(list "backend/amd64-bootstrap/proof/export/syntax.mm0" (list sx-yair-bottom "" '()))
 		(list "backend/amd64-bootstrap/proof/export/ins.mm0" (list sx-ab-ins "" '()))
-		(list "backend/amd64-bootstrap/proof/export/select.mm0" (list sx-ab-select "" '()))))
+		(list "backend/amd64-bootstrap/proof/export/select.mm0" (list sx-ab-select "" '()))
+		(list "backend/amd64-bootstrap/proof/export/image.mm0" (list sx-ab-image "" '()))
+		(list "backend/amd64-bootstrap/proof/export/sites.mm0" (list sx-ab-sites "" '()))))
 
 (define (main sys)
 	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))

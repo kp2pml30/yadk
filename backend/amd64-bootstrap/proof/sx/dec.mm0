@@ -1,0 +1,96 @@
+import "../../../../bootstrap/sx-compiler/decode/tree.mm0";
+import "../export/syntax.mm0";
+import "../../../../model/yair/bottom/example.mm0";
+theorem sxd_natvSet (X: class): $ ws_isSet (natv X) $;
+theorem sxd_trSet (R1 R2 C S0 N X: class): $ ws_isSet (sxb_tr R1 R2 C S0 N X) $;
+theorem sxd_spSet (R C S0 N X: class): $ ws_isSet (sxb_sp R C S0 N X) $;
+theorem sxd_prSet (A B: class): $ ws_isSet A -> ws_isSet B -> ws_isSet (pr A B) $;
+--| Maps: `sxd_cons V M` is `0 |-> V` and `j + 1 |-> M at j`, `sxd_from1 M` only the latter
+def sxd_from1 (M: class) (.i .w .j: set): class = $ relationClass i w (E. j (i = ms j /\ pr j w e. M)) $;
+def sxd_cons (V M: class) (.i .w .j: set): class = $ relationClass i w (i = mz /\ w = V \/ E. j (i = ms j /\ pr j w e. M)) $;
+theorem sxd_from1Set (M: class): $ ws_isSet M -> ws_isSet (sxd_from1 M) $;
+theorem sxd_consSet (V M: class): $ ws_isSet V -> ws_isSet M -> ws_isSet (sxd_cons V M) $;
+theorem sxd_consAt (V M: class) (i w: set) {j: set}: $ pr i w e. sxd_cons V M <-> i = mz /\ w = V \/ E. j (i = ms j /\ pr j w e. M) $;
+theorem sxd_from1At (M: class) (i w: set) {j: set}: $ pr i w e. sxd_from1 M <-> E. j (i = ms j /\ pr j w e. M) $;
+theorem sxd_from1Z: $ sxd_from1 mz = mz $;
+theorem sxd_from1Eq (M N: class): $ M = N -> sxd_from1 M = sxd_from1 N $;
+theorem sxd_consEq (V M W N: class): $ V = W -> M = N -> sxd_cons V M = sxd_cons W N $;
+--| BTy and its list: R1 the list of `bCodeOf`, the head of `Cons`; R2 the tail of `Cons`
+def sxd_tyR1v (Y: class): class = $ ws_if (sx_head Y = sym_bCodeOf) (sx_arg1 Y) (ws_if (sx_head Y = sym_Cons) (sx_arg1 Y) sx_Nil) $;
+def sxd_tyR2v (Y: class): class = $ ws_if (sx_head Y = sym_Cons) (sx_arg2 Y) sx_Nil $;
+def sxd_tyCv (Y D: class): class = $ ws_if (sx_head Y = sym_bBv) (yb_bv (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_bCodeOf) (yb_code (sxd_from1 (ws_fst D))) (sxd_cons (ws_fst D) (ws_snd D))) $;
+def sxd_tyR1 {.y: set}: class = $ sxb_fn y (sxd_tyR1v y) $;
+def sxd_tyR2 {.y: set}: class = $ sxb_fn y (sxd_tyR2v y) $;
+def sxd_tyC {.y .d: set}: class = $ sxb_fn2 y d (sxd_tyCv y d) $;
+def sxd_ty (X: class): class = $ sxb_tr sxd_tyR1 sxd_tyR2 sxd_tyC sym_Nil mz X $;
+theorem sxd_tyNil: $ sxd_ty sx_Nil = mz $;
+theorem sxd_tyBv (N: class): $ sx_isNat N -> sxd_ty (sx_bBv N) = yb_bv (natv N) $;
+theorem sxd_tyCodeOf (S: class): $ sx_isList__BTy S -> sxd_ty (sx_bCodeOf S) = yb_code (sxd_from1 (sxd_ty S)) $;
+theorem sxd_tyCons (H T: class): $ sx_isBTy H -> sx_isList__BTy T -> sxd_ty (sx_Cons H T) = sxd_cons (sxd_ty H) (sxd_ty T) $;
+--| BOp, a case per form: the model's op over the operands it takes
+def sxd_op (X: class): class = $ ws_if (sx_head X = sym_bConst) (yb_const (natv (sx_arg1 X)) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_bAddr) (yb_addr (natv (sx_arg1 X))) (ws_if (sx_head X = sym_bAdd) (yb_add (natv (sx_arg2 X)) (natv (sx_arg3 X))) (ws_if (sx_head X = sym_bSub) (yb_sub (natv (sx_arg2 X)) (natv (sx_arg3 X))) (ws_if (sx_head X = sym_bEq) (yb_eq (natv (sx_arg1 X)) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_bLtu) (yb_ltu (natv (sx_arg1 X)) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_bZext) (yb_zext (natv (sx_arg1 X)) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_bTrunc) (yb_trunc (natv (sx_arg1 X)) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_bShl) (yb_shl (natv (sx_arg2 X)) (natv (sx_arg3 X))) (ws_if (sx_head X = sym_bLshr) (yb_lshr (natv (sx_arg1 X)) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_bWord) (code_ptr_word (natv (sx_arg1 X))) (ws_if (sx_head X = sym_bCode) (code_ptr_code (sxd_from1 (sxd_ty (sx_arg1 X))) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_bLoad) (mem_raw_load (natv (sx_arg1 X)) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_bStore) (mem_raw_store (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (ws_if (sx_head X = sym_bForget) (mem_raw_forget (natv (sx_arg1 X)) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_bRead) (linux_amd64_read (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (ws_if (sx_head X = sym_bWrite) (linux_amd64_write (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (linux_amd64_mmap (natv (sx_arg1 X))))))))))))))))))) $;
+theorem sxd_opCong (X Y: class): $ X = Y -> sxd_op X = sxd_op Y $;
+theorem sxd_opSet (X: class): $ ws_isSet (sxd_op X) $;
+theorem sxd_opConst (X1 X2: class): $ sxd_op (sx_bConst X1 X2) = yb_const (natv X1) (natv X2) $;
+theorem sxd_opAddr (X1: class): $ sxd_op (sx_bAddr X1) = yb_addr (natv X1) $;
+theorem sxd_opAdd (X1 X2 X3: class): $ sxd_op (sx_bAdd X1 X2 X3) = yb_add (natv X2) (natv X3) $;
+theorem sxd_opSub (X1 X2 X3: class): $ sxd_op (sx_bSub X1 X2 X3) = yb_sub (natv X2) (natv X3) $;
+theorem sxd_opEq (X1 X2: class): $ sxd_op (sx_bEq X1 X2) = yb_eq (natv X1) (natv X2) $;
+theorem sxd_opLtu (X1 X2: class): $ sxd_op (sx_bLtu X1 X2) = yb_ltu (natv X1) (natv X2) $;
+theorem sxd_opZext (X1 X2: class): $ sxd_op (sx_bZext X1 X2) = yb_zext (natv X1) (natv X2) $;
+theorem sxd_opTrunc (X1 X2: class): $ sxd_op (sx_bTrunc X1 X2) = yb_trunc (natv X1) (natv X2) $;
+theorem sxd_opShl (X1 X2 X3: class): $ sxd_op (sx_bShl X1 X2 X3) = yb_shl (natv X2) (natv X3) $;
+theorem sxd_opLshr (X1 X2: class): $ sxd_op (sx_bLshr X1 X2) = yb_lshr (natv X1) (natv X2) $;
+theorem sxd_opWord (X1: class): $ sxd_op (sx_bWord X1) = code_ptr_word (natv X1) $;
+theorem sxd_opCode (X1 X2: class): $ sxd_op (sx_bCode X1 X2) = code_ptr_code (sxd_from1 (sxd_ty X1)) (natv X2) $;
+theorem sxd_opLoad (X1 X2: class): $ sxd_op (sx_bLoad X1 X2) = mem_raw_load (natv X1) (natv X2) $;
+theorem sxd_opStore (X1 X2 X3: class): $ sxd_op (sx_bStore X1 X2 X3) = mem_raw_store (natv X1) (natv X2) (natv X3) $;
+theorem sxd_opForget (X1 X2: class): $ sxd_op (sx_bForget X1 X2) = mem_raw_forget (natv X1) (natv X2) $;
+theorem sxd_opRead (X1 X2 X3: class): $ sxd_op (sx_bRead X1 X2 X3) = linux_amd64_read (natv X1) (natv X2) (natv X3) $;
+theorem sxd_opWrite (X1 X2 X3: class): $ sxd_op (sx_bWrite X1 X2 X3) = linux_amd64_write (natv X1) (natv X2) (natv X3) $;
+theorem sxd_opMmap (X1: class): $ sxd_op (sx_bMmap X1) = linux_amd64_mmap (natv X1) $;
+--| Lists: `Nil` to `mz`, `Cons` to `sxd_cons`
+def sxd_consK {.a .d: set}: class = $ sxb_fn2 a d (sxd_cons a d) $;
+def sxd_natE {.x: set}: class = $ sxb_fn x (natv x) $;
+def sxd_nats (X: class): class = $ sxb_lst sym_Nil sxd_natE sxd_consK mz X $;
+theorem sxd_natsNil: $ sxd_nats sx_Nil = mz $;
+theorem sxd_natsCons (H L: class): $ sx_isNat H -> sx_isList sxt_Nat L -> sxd_nats (sx_Cons H L) = sxd_cons (natv H) (sxd_nats L) $;
+--| BTerm: R1 the body after `bLet` and `bDo`, the 1st branch; R2 the 2nd branch
+def sxd_termR1v (Y: class): class = $ ws_if (sx_head Y = sym_bLet) (sx_arg3 Y) (ws_if (sx_head Y = sym_bDo) (sx_arg2 Y) (ws_if (sx_head Y = sym_bBranch) (sx_arg2 Y) sx_Nil)) $;
+def sxd_termR2v (Y: class): class = $ ws_if (sx_head Y = sym_bBranch) (sx_arg3 Y) sx_Nil $;
+def sxd_termCv (Y D: class): class = $ ws_if (sx_head Y = sym_bLet) (yb_let (natv (sx_arg1 Y)) (sxd_op (sx_arg2 Y)) (ws_fst D)) (ws_if (sx_head Y = sym_bDo) (yb_do (sxd_op (sx_arg1 Y)) (ws_fst D)) (ws_if (sx_head Y = sym_bBranch) (yb_branch (natv (sx_arg1 Y)) (ws_fst D) (ws_snd D)) (ws_if (sx_head Y = sym_bJump) (yb_jump (natv (sx_arg1 Y)) (sxd_from1 (sxd_nats (sx_arg2 Y)))) (ws_if (sx_head Y = sym_bJumpInd) (yb_jumpInd (natv (sx_arg1 Y)) (sxd_from1 (sxd_nats (sx_arg2 Y)))) (linux_amd64_exit (natv (sx_arg1 Y))))))) $;
+def sxd_termR1 {.y: set}: class = $ sxb_fn y (sxd_termR1v y) $;
+def sxd_termR2 {.y: set}: class = $ sxb_fn y (sxd_termR2v y) $;
+def sxd_termC {.y .d: set}: class = $ sxb_fn2 y d (sxd_termCv y d) $;
+def sxd_term (X: class): class = $ sxb_tr sxd_termR1 sxd_termR2 sxd_termC sym_Nil mz X $;
+theorem sxd_termLet (X F K: class): $ sx_isNat X -> sx_isBOp F -> sx_isBTerm K -> sxd_term (sx_bLet X F K) = yb_let (natv X) (sxd_op F) (sxd_term K) $;
+theorem sxd_termDo (F K: class): $ sx_isBOp F -> sx_isBTerm K -> sxd_term (sx_bDo F K) = yb_do (sxd_op F) (sxd_term K) $;
+theorem sxd_termBranch (C K J: class): $ sx_isNat C -> sx_isBTerm K -> sx_isBTerm J -> sxd_term (sx_bBranch C K J) = yb_branch (natv C) (sxd_term K) (sxd_term J) $;
+theorem sxd_termJump (B A: class): $ sx_isNat B -> sx_isList sxt_Nat A -> sxd_term (sx_bJump B A) = yb_jump (natv B) (sxd_from1 (sxd_nats A)) $;
+theorem sxd_termJumpInd (V A: class): $ sx_isNat V -> sx_isList sxt_Nat A -> sxd_term (sx_bJumpInd V A) = yb_jumpInd (natv V) (sxd_from1 (sxd_nats A)) $;
+theorem sxd_termExit (C: class): $ sx_isNat C -> sxd_term (sx_bExit C) = linux_amd64_exit (natv C) $;
+--| BBlock to `pr S K`, the parameter types from position 1; a program to its blocks from 0
+def sxd_block (X: class): class = $ pr (sxd_from1 (sxd_ty (sx_arg1 X))) (sxd_term (sx_arg2 X)) $;
+theorem sxd_blockEq (X Y: class): $ X = Y -> sxd_block X = sxd_block Y $;
+theorem sxd_blockSet (X: class): $ ws_isSet (sxd_block X) $;
+theorem sxd_blockBlock (S K: class): $ sxd_block (sx_bBlock S K) = pr (sxd_from1 (sxd_ty S)) (sxd_term K) $;
+def sxd_blockE {.x: set}: class = $ sxb_fn x (sxd_block x) $;
+def sxd_prog (X: class): class = $ sxb_lst sym_Nil sxd_blockE sxd_consK mz X $;
+theorem sxd_progNil: $ sxd_prog sx_Nil = mz $;
+theorem sxd_progCons (H L: class): $ sx_isBBlock H -> sx_isList sxt_BBlock L -> sxd_prog (sx_Cons H L) = sxd_cons (sxd_block H) (sxd_prog L) $;
+--| The blocks of a program list as a map from 0, and block `i` of it decoded at `i`
+def sxd_idE {.x: set}: class = $ sxb_fn x x $;
+def sxd_elems (X: class): class = $ sxb_lst sym_Nil sxd_idE sxd_consK mz X $;
+theorem sxd_elemsNil: $ sxd_elems sx_Nil = mz $;
+theorem sxd_elemsCons (H L: class): $ sx_isBBlock H -> sx_isList sxt_BBlock L -> sxd_elems (sx_Cons H L) = sxd_cons H (sxd_elems L) $;
+def sxd_pok (X: class) (.i .h .w: set): wff = $ A. i A. h A. w (pr i h e. sxd_elems X -> w = sxd_block h -> pr i w e. sxd_prog X) $;
+theorem sxd_progAt (L: class) (i h w: set): $ sx_isList sxt_BBlock L -> pr i h e. sxd_elems L -> w = sxd_block h -> pr i w e. sxd_prog L $;
+--| Bytes: a cons is `seq_cons` where that is a set, else `mz` (never on typed values)
+def sxd_scG (A D: class): class = $ ws_if (ws_isSet (seq_cons A D)) (seq_cons A D) mz $;
+def sxd_byK {.a .d: set}: class = $ sxb_fn2 a d (sxd_scG a d) $;
+def sxd_bytes (X: class): class = $ sxb_lst sym_Nil sxd_natE sxd_byK bytes_empty X $;
+theorem sxd_bytesEq (X Y: class): $ X = Y -> sxd_bytes X = sxd_bytes Y $;
+theorem sxd_bytesNil: $ sxd_bytes sx_Nil = bytes_empty $;
+def sxd_bok (X: class) (.n: set): wff = $ E. n seq_of (sxd_bytes X) n seq_univ $;
+theorem sxd_bytesSeq (X: class) {n: set}: $ sx_isList sxt_Nat X -> E. n seq_of (sxd_bytes X) n seq_univ $;
+theorem sxd_bytesCons (H L: class): $ sx_isNat H -> sx_isList sxt_Nat L -> sxd_bytes (sx_Cons H L) = seq_cons (natv H) (sxd_bytes L) $;

@@ -1,0 +1,14 @@
+import "../export/image.mm0";
+
+--| The code of each form of body: its instructions' octets before those of the rest; a branch's arms in order
+theorem abs_codeLet (A B C L: class): $ sx_isBTerm (sx_bLet A B C) -> sx_isLabels L -> ab_code (sx_bLet A B C) L = ab_puts (ab_op A B) L (ab_code C L) $;
+theorem abs_codeDo (B C L: class): $ sx_isBTerm (sx_bDo B C) -> sx_isLabels L -> ab_code (sx_bDo B C) L = ab_puts (ab_op sx_Z B) L (ab_code C L) $;
+theorem abs_codeBranch (A U V L: class): $ sx_isBTerm (sx_bBranch A U V) -> sx_isLabels L ->
+  ab_code (sx_bBranch A U V) L = ab_puts (ab_branch A (list_len (ab_code U L))) L (list_append (ab_code U L) (ab_code V L)) $;
+theorem abs_codeJump (A B L: class): $ sx_isBTerm (sx_bJump A B) -> sx_isLabels L -> ab_code (sx_bJump A B) L = ab_puts (ab_end (sx_bJump A B)) L sx_Nil $;
+theorem abs_codeJumpInd (A B L: class): $ sx_isBTerm (sx_bJumpInd A B) -> sx_isLabels L -> ab_code (sx_bJumpInd A B) L = ab_puts (ab_end (sx_bJumpInd A B)) L sx_Nil $;
+theorem abs_codeExit (A L: class): $ sx_isBTerm (sx_bExit A) -> sx_isLabels L -> ab_code (sx_bExit A) L = ab_puts (ab_end (sx_bExit A)) L sx_Nil $;
+--| The code of the blocks: that of each in order
+theorem abs_blocksNil (L: class): $ sx_isLabels L -> ab_blocks sx_Nil L = sx_Nil $;
+theorem abs_blocksCons (P T R L: class): $ sx_isList sxt_BBlock (sx_Cons (sx_bBlock P T) R) -> sx_isLabels L ->
+  ab_blocks (sx_Cons (sx_bBlock P T) R) L = list_append (ab_code T L) (ab_blocks R L) $;

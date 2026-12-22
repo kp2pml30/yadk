@@ -1,0 +1,43 @@
+# Octets of an ELF file at its addresses: the fetch and the value of 1 octet, and the 4 of a displacement
+(define-library (backend amd64-bootstrap proof sx oat)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx lib context) tr sym mp*)
+		(backend amd64-bootstrap proof sx lits)
+		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
+		(prefix (only (backend amd64-bootstrap proof top) F) backend/amd64-bootstrap/proof/top:)
+		(prefix (only (backend amd64-bootstrap proof sx place) F) backend/amd64-bootstrap/proof/sx/place:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-bootstrap/proof/sx/oat"))
+		(import-unit F logic/nat/peano/logic/cong:F)
+		(import-unit F backend/amd64-bootstrap/proof/top:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/place:F)
+		(define (pn n) `(La1i ,(nat n)))
+		(def F pub abs_ob ((M I V class)) wff #"(paLT I (x_len M) /\ x_at M I = V) /\ (pNat V /\ paLT V word_mod8)")
+		(theorem F local abs_oPCg ((A B class)) #"A = B -> (pNat A <-> pNat B)" '(:steps (by congr)))
+		(theorem F local abs_oLCg ((A B C class)) #"A = B -> (paLT A C <-> paLT B C)" '(:steps (by congr)))
+		(theorem F local abs_oACg ((M A B V class)) #"A = B -> ((x_fetch M A /\ x_byte M A = V) <-> (x_fetch M B /\ x_byte M B = V))"
+			'(:steps (by congr)))
+		(theorem F local abs_oDCg ((A B C D A2 B2 C2 D2 class))
+			#"A = A2 /\ (B = B2 /\ (C = C2 /\ D = D2)) -> x_digit A (x_digit B (x_digit C D)) = x_digit A2 (x_digit B2 (x_digit C2 D2))"
+			'(:steps (by congr)))
+		(theorem F pub abs_octF ((M I V class))
+			#"pNat I -> abs_ob M I V -> x_fetch M (x_addr I) /\ x_byte M (x_addr I) = V"
+			(lets ((lt '(Lsyl anl (Lsyl anl anr))) (at '(Lsyl anr (Lsyl anl anr)))
+					(pV '(Lsyl anl (Lsyl anr anr))) (ltV '(Lsyl anr (Lsyl anr anr)))
+					(xb (tr '(Lsyl x_atMapped anl) at)))
+				`(exp (iand (iand (iand (sylc x_mapped anl ,lt) (mpbird (Lsyl abs_oPCg ,xb) ,pV)) (mpbird (Lsyl abs_oLCg ,xb) ,ltV)) ,xb))))
+		(theorem F pub abs_a64 ((M J K V class))
+			#"pNat J -> pNat K -> abs_ob M (pAdd J K) V -> a64_at M (x_addr J) K V"
+			(lets ((pJ '(Lsyl anl anl)) (pK '(Lsyl anr anl)))
+				`(exp (exp (mpbird (Lsyl abs_oACg (Daddass ,(pn #x400000) ,pJ ,pK)) ,(mp* 'abs_octF `(sylc pAddNat ,pJ ,pK) 'anr))))))
+		(theorem F pub abs_four ((M J I A B C D class))
+			#"pNat J -> pNat I -> abs_ob M (pAdd J I) A -> abs_ob M (pAdd J (pAdd I u1)) B -> abs_ob M (pAdd J (pAdd I u2)) C -> abs_ob M (pAdd J (pAdd I (Tb1 u1))) D -> cpu_four M (x_addr J) I /\ cpu_d4 M (x_addr J) I = x_digit A (x_digit B (x_digit C D))"
+			(lets ((h (λ (k) (let loop ((k k) (p 'Lid)) (if (= k 6) `(Lsyl anr ,p) (loop (+ k 1) `(Lsyl anl ,p))))))
+					(g (λ (k) (if (= k 1) '(Lsyl anl (Lsyl anl (Lsyl anl (Lsyl anl anl)))) (h k))))
+					(pJ (g 1)) (pI (g 2))
+					(a (λ (k o) (mp* 'abs_a64 pJ (if (= k 0) pI `(sylc pAddNat ,pI ,(pn k))) o)))
+					(o0 (a 0 (g 3))) (o1 (a 1 (g 4))) (o2 (a 2 (g 5))) (o3 (a 3 (g 6))))
+				`(exp (exp (exp (exp (exp (iand (iand (iand (Lsyl anl ,o0) (Lsyl anl ,o1)) (iand (Lsyl anl ,o2) (Lsyl anl ,o3)))
+					(Lsyl abs_oDCg (iand (Lsyl anr ,o0) (iand (Lsyl anr ,o1) (iand (Lsyl anr ,o2) (Lsyl anr ,o3)))))))))))))))

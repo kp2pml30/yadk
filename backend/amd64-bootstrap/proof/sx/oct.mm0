@@ -1,0 +1,12 @@
+import "../../../../bootstrap/sx-compiler/decode/nat/arith.mm0";
+import "../../../../logic/bytes/closure.mm0";
+import "../../../../logic/bytes/empty.mm0";
+import "../../../../logic/bytes/literal/one.mm0";
+import "dec.mm0";
+import "../export/image.mm0";
+
+--| The octets: naturals below 256
+def abs_byte {.x: set}: class = $ {x | sx_isNat x /\ paLT (natv x) word_mod8} $;
+theorem abs_byteE (A: class): $ A e. abs_byte -> sx_isNat A /\ paLT (natv A) word_mod8 $;
+theorem abs_byteI (A: class): $ sx_isNat A -> paLT (natv A) word_mod8 -> A e. abs_byte $;
+theorem abs_octSeq (X: class): $ sx_isList abs_byte X -> sx_isList sxt_Nat X /\ bytes_seq (sxd_bytes X) (natv (list_len X)) $;

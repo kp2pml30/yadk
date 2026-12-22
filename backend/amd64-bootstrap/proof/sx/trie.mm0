@@ -1,0 +1,7 @@
+import "../export/image.mm0";
+import "../../../../bootstrap/sx-compiler/decode/nat/arith.mm0";
+
+--| The quad put at label N is the quad at N, and the quad at any other label is the one before
+theorem abs_atLabel (L N Q: class): $ sx_isLabels L -> sx_isNat N -> sx_isQuad Q -> ab_quad_at (ab_label L N Q) N = Q $;
+theorem abs_atLabelNe (L N M Q: class): $ sx_isLabels L -> sx_isNat N -> sx_isNat M -> sx_isQuad Q -> ~ M = N ->
+  ab_quad_at (ab_label L N Q) M = ab_quad_at L M $;

@@ -1,0 +1,4 @@
+import "../export/ins.mm0";
+--| `ab_puts` at a list: nothing, or the octets of the first instruction before those of the rest
+theorem abs_putsStep (X L B: class): $ sx_sized X -> ws_isSet X -> ws_isSet L -> ws_isSet B ->
+  ab_puts X L B = ws_if (sx_head X = sym_Nil) B (ab_enc (sx_arg1 X) L (ab_puts (sx_arg2 X) L B)) $;

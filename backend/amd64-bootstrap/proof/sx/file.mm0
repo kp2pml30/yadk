@@ -1,0 +1,6 @@
+import "../../../../logic/word/arith/laws.mm0";
+import "top.mm0";
+import "laylb.mm0";
+
+--| The octets of an image are an ELF file of the Linux model
+theorem abs_elfFile (B O: class): $ sx_isList sxt_BBlock B -> ab_image B = sx_Some O -> elf_file (sxd_bytes O) $;

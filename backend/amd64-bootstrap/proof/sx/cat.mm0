@@ -1,0 +1,8 @@
+import "list.mm0";
+import "puts.mm0";
+
+--| 4 octets before R, 1 instruction's octets before R, and a list's: their octets alone, then R
+theorem abs_qpApp (Q R: class): $ sx_isQuad Q -> ws_isSet R -> ab_quad_put Q R = list_append (ab_quad_put Q sx_Nil) R $;
+theorem abs_encApp (I L R: class): $ sx_isIns I -> sx_isLabels L -> ws_isSet R -> ab_enc I L R = list_append (ab_enc I L sx_Nil) R $;
+theorem abs_putsApp (X L R: class):
+  $ sx_isList sxt_Ins X -> sx_isLabels L -> ws_isSet R -> ab_puts X L R = list_append (ab_puts X L sx_Nil) R $;
