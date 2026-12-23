@@ -1,5 +1,6 @@
 # The link of the YAIR compiler to its export: the program `yc_prog` of the text that sx-join-main makes of sx-yair-compiler and
-# yc-main. The functions of its deps are in units of their own over base: front, program and image; main has them all
+# yc-main. The functions of its deps are in units of their own over base: front, program, lower and image; main has them
+# all
 (define-library (bootstrap yair-compiler link gen)
 	(import (owl toplevel)
 		(only (bootstrap sx lang sx) define-sx)

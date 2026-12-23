@@ -31,7 +31,7 @@
 		# --The results of the 2 compilers
 		(theorem F local ycr_octets ((I O class)) #"sx_isList abs_byte I -> yc_main I = sx_ok O -> sx_isList sxt_Nat O /\ x_seq (sxd_bytes O)"
 			(let ((run (yc-run 'd)))
-				`(exp (iand ,(run 'list) (Lsyl anl (Lsyl anl ,(mp* 'abs_elfFile `(Lsyl anl ,(run 'read)) (run 'image))))))))
+				`(exp (iand ,(run 'list) (Lsyl anl (Lsyl anl ,(mp* 'abs_elfFile `(Lsyl anl ,(run 'lower)) (run 'image))))))))
 		(define (ok-is r) (s "(sx_head " r " = sym_ok -> " r " = sx_ok (sx_arg1 " r "))"))
 		(theorem F local ycr_okCg ((R S class)) (s "R = S -> (" (ok-is "R") " <-> " (ok-is "S") ")") '(:steps (by congr)))
 		(define abI '(!! sx_abI u v ycr_okCg))
@@ -41,7 +41,7 @@
 		(define (refused2 c) `(exp (sylc ,abI (La1i (ax_mp ws_setSet (ax_mp ws_setSet ,(is-set c)))) (La1i ,(other c 'ok)))))
 		(theorem F local ycr_okIs ((R class)) (s "sx_isYcOut R -> " (ok-is "R"))
 			`(Lsyl (!! sx_abE u v ycr_okCg) (!! sx_isYcOutInd a b
-				,(refused 'ycText) ,(refused 'ycImage) ,is-ok ,(refused2 'ycProgram) ,(refused2 'ycCheck))))
+				,(refused 'ycText) ,(refused 'ycLower) ,(refused 'ycImage) ,is-ok ,(refused2 'ycProgram) ,(refused2 'ycCheck))))
 		(theorem F local ycr_elfIs ((R class)) (s "sx_isResult R -> " (ok-is "R"))
 			`(Lsyl (!! sx_abE u v ycr_okCg) (!! sx_isResultInd a ,(refused 'err) ,is-ok)))
 
@@ -100,7 +100,7 @@
 
 		(define (means i b)
 			(s "(E. q (((E. d (sxt_text " i " d /\\ yr_program d = sx_yIs q) /\\ A. d (sxt_text " i " d -> yr_program d = sx_yIs q)) /\\ "
-				"yk_program q = sx_ykOk) /\\ refines (elf_traces " b ") (yb_traces (sxd_prog q))))"))
+				"yk_program q = sx_ykOk) /\\ refines (elf_traces " b ") (yt_traces q)))"))
 		(theorem F local ycr_meansCg ((I J A B class) (bound d q set)) (s "I = J /\\ A = B -> (" (means "I" "A") " <-> " (means "J" "B") ")") '(:steps (by congr)))
 		(theorem F pub yc_compiles
 			((Text Elf Yc X class) (bound d q i set) (e h b set)

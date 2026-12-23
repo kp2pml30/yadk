@@ -5,9 +5,10 @@
 #section{Dialect ref}::
 
 The ordinary object: 1 kind of the objects of the core and its maker, and beside it the maker of opaque ones. The heap
-of a language that has no raw memory. A direction; nothing here is implemented, and items marked as proposed were
-not agreed. Terms are those of #doc-ref("yair/core"). The ids YR1 to YR5 belonged to the draft that #ref{ADR22} replaced
-and are not used again
+of a language that has no raw memory. The YAIR compiler (#code{cmd/README.md}) takes the raw programs of the ordinary
+kind, without what asks for a kind or a count. The opaque kind, the theorems, the formulas and the collector are a
+direction, and items marked as proposed were not agreed. Terms are those of #doc-ref("yair/core"). The ids YR1 to YR5
+belonged to the draft that #ref{ADR22} replaced and are not used again
 
 #index-sections
 

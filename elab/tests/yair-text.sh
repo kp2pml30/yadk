@@ -19,7 +19,7 @@ fail() { echo "yair-text: $*" >&2; exit 1; }
 "$lisp" -I . elab/tests/sx-text/elf.scm bootstrap/yair-compiler/main.scm sx-yair-compiler yc-main "$s/yc" text
 "$sxc" <"$s/yc.sx" >"$s/yc.elf"
 chmod +x "$s/yc.elf"
-for p in hello cat sum; do
+for p in hello cat sum reverse; do
 	"$s/yc.elf" <"example/yair/$p.yair" >"$s/$p"
 	"$lisp" -I . cmd/yc.scm "example/yair/$p.yair" "$s/$p.lisp"
 	cmp "$s/$p" "$s/$p.lisp"
@@ -37,14 +37,33 @@ ends 1 "$s/cat" <&-
 ends 2 "$s/sum" < <(printf '\001\002\377')
 ends 0 "$s/sum" </dev/null
 ends 1 "$s/sum" <&-
+"$s/reverse" <"$s/big" | "$s/reverse" | cmp - "$s/big"
+ends 1 "$s/reverse" <&-
 
-# each op of `int` with an edge of its own, and mem_raw_forget; then random programs against eval.scm
+# sizes of ref_new that no store has: it takes the second target
+while read -r r b; do
+	echo "(dialect ref) (dialect linux_amd64) (block a () (let r (const 64 $r)) (let b (const 64 $b)) (ref_new r b (ok ()) (fail (b))))
+(block ok ((o any)) (let x (const 64 1)) (linux_amd64_exit x)) (block fail ((b (bv 64))) (let x (const 64 7)) (linux_amd64_exit x))" >"$s/huge.yair"
+	"$s/yc.elf" <"$s/huge.yair" >"$s/huge"
+	chmod +x "$s/huge"
+	ends 7 "$s/huge"
+done <<END
+18446744073709551615 0
+0 18446744073709551615
+2305843009213693952 0
+2305843009213693951 8
+1 18446744073709551608
+4611686018427387904 9223372036854775808
+END
+
+# each op of `int` with an edge of its own, and mem_raw_forget; then random programs, without objects against eval.scm
 "$s/yc.elf" <elab/tests/yair-text/ops.yair >"$s/ops"
 chmod +x "$s/ops"
 ends 0 "$s/ops"
 rm -f "$s"/run/*.{yair,status}
 mkdir -p "$s/run"
 "$lisp" -I . elab/tests/yair-text/random.scm 200 2 "$s/run"
+"$lisp" -I . elab/tests/yair-text/objects.scm 200 2 "$s/run"
 for t in "$s"/run/*.yair; do
 	"$s/yc.elf" <"$t" >"${t%.yair}"
 	chmod +x "${t%.yair}"
@@ -58,6 +77,8 @@ done
 erase() { echo "(block a () (ghost) (pre #\"true\") $1)" >"$s/checked"; "$lisp" -I . cmd/yair-erase.scm "$s/checked" "$s/raw" 2>"$s/err"; }
 erase '(let x (const 64 #x1F)) (jump-indirect x (x) thm)' || fail "the eraser refuses a good block"
 [[ $(<"$s/raw") == '(block a () (let x (const 64 31)) (jump-indirect x (x)))' ]] || fail "erased: $(<"$s/raw")"
+erase '(let y (cast (code any) x thm)) (any-write-octets 8 x y y thm) (ref_new x y (ok (x) () thm) (fail () (g) thm))' || fail "the eraser refuses objects"
+[[ $(<"$s/raw") == '(block a () (let y (cast (code any) x)) (any-write-octets 8 x y y) (ref_new x y (ok (x)) (fail ())))' ]] || fail "erased: $(<"$s/raw")"
 end='(linux_amd64_exit x)'
 while read -r items; do
 	! erase "$items" || fail "the eraser takes $items"
@@ -79,6 +100,12 @@ done <<END
 (have true thm) $end
 (assume #"true" thm) $end
 (mem_raw_forget a b thm junk) $end
+(ref_new x y (ok (x) () thm) (fail () ()))
+(ref_new x y (ok (x) () thm junk) (fail () () thm))
+(ref_new x y (ok (x) thm) (fail () () thm))
+(ref_new x y (ok (x) () thm) (fail () () thm)) $end
+(any-write-slot a b c) $end
+(let x (cast code a thm)) $end
 (mem_raw_load a 8 na) $end
 (int_add a (int_add b c)) $end
 (let x (const 64 "s")) $end
@@ -100,7 +127,9 @@ END
 { sed 's/(int_eq n zero)/(int_eq n stdin2)/' example/yair/cat.yair; } >"$s/bad1"
 sed 's/(jump put (p size q2 n2))/(jump put (p size q2 bad))/' example/yair/cat.yair >"$s/bad2"
 echo '(' >"$s/bad3"
-for i in 1 2 3; do
+sed 's/ref_new/ref_newOpaque/' example/yair/reverse.yair >"$s/bad4"
+sed 's/(any-eq last none)/(any-get-kind last)/' example/yair/reverse.yair >"$s/bad5"
+for i in 1 2 3 4 5; do
 	ends 1 "$s/yc.elf" <"$s/bad$i"
 	[[ ! -s $s/out ]] || fail "an output for bad$i"
 	ends 1 "$lisp" -I . cmd/yc.scm "$s/bad$i" "$s/none"
@@ -110,6 +139,8 @@ cat >"$s/errors.want" <<END
 $s/bad1: no such op, name or block here, or not the operands of this op: (copy (let end (int_eq n stdin2)))
 $s/bad2: not the arguments that the block takes: put: (jump put (p size q2 bad))
 $s/bad3: not a text of datums
+$s/bad4: this compiler does not have this op yet: (keep (ref_newOpaque one one (link (p size i n last)) (full ())))
+$s/bad5: this compiler does not have this op yet: put: (let end (any-get-kind last))
 END
 diff "$s/errors.want" "$s/errors"
 echo "yair-text: OK, the compiler is $(stat -c %s "$s/yc.elf") octets, hello $(stat -c %s "$s/hello")"

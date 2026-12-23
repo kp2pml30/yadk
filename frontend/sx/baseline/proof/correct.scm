@@ -64,7 +64,7 @@
 		(define START (str compiled " -> E. d E. l E. t " ran))
 		(define store "(yb_set mz mz (yo_object yo_refKind mz mz mz mz))")
 		(define (start k) (str "(yo_state " store " mz mz " k ")"))
-		(define store-set `(ax_mp (iani ,(num 0) (iani ,(num 0) ,(pS (num 1) (num 0) (num 0) (num 0) (num 0)))) skvSetSet))
+		(define store-set `(ax_mp (iani ,(num 0) (iani ,(num 0) ,(pS (num 7) (num 0) (num 0) (num 0) (num 0)))) skvSetSet))
 		(define reading-set (pS (num 0) (num 0)))
 		(define F (add F 'skfStart `((I X Q A class) (bound ,@names ,@more k0 z1 set) (start ,START))
 			(str compiled " -> skr_safe " machine " " (start "skb_0") " (io_reading mz)")

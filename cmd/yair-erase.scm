@@ -44,11 +44,12 @@
 
 (define (list-of? ok?) (λ (d) (and (list? d) (every ok? d))))
 (define (type? d)
-	(and (pair? d) (list? d)
-		(case (car d)
-			((bv) (and (= (length d) 2) (number? (cadr d))))
-			((code) (every type? (cdr d)))
-			(else #false))))
+	(or (eq? d 'any)
+		(and (pair? d) (list? d)
+			(case (car d)
+				((bv) (and (= (length d) 2) (number? (cadr d))))
+				((code) (every type? (cdr d)))
+				(else #false)))))
 (define (parameter? d) (and (list? d) (= (length d) 2) (symbol? (car d)) (type? (cadr d))))
 (define ghost? (λ (d) (and (list? d) (= (length d) 2) (every symbol? d))))
 (define (is? kind d)
@@ -56,14 +57,18 @@
 		((name thm) (symbol? d))
 		((number) (number? d))
 		((formula) (string? d))
-		((type) (and (type? d) (eq? (car d) 'code)))
+		((type) (and (type? d) (pair? d) (eq? (car d) 'code)))
 		((names ghosts) ((list-of? symbol?) d))
 		((parameters) ((list-of? parameter?) d))
 		((items) (list? d))))
 (define (shape? kinds l)
-	(cond ((null? kinds) (null? l)) ((pair? l) (and (is? (car kinds) (car l)) (shape? (cdr kinds) (cdr l)))) (else #false)))
+	(cond
+		((null? kinds) (null? l))
+		((not (pair? l)) #false)
+		((pair? (car kinds)) (and (shape? (car kinds) (car l)) (shape? (cdr kinds) (cdr l))))
+		(else (and (is? (car kinds) (car l)) (shape? (cdr kinds) (cdr l))))))
 
-# what is behind the word of each form. A `thm` and `ghosts` are not in the raw text
+# what is behind the word of each form, with a list where it has one of fixed parts. A `thm` and `ghosts` are not in the raw text
 (define ops
 	'(
 		(const number number) (addr name)
@@ -71,10 +76,20 @@
 		(int_zext number name) (int_trunc number name) (int_shl number name) (int_lshr number name)
 		(mem_raw_load name number name thm) (mem_raw_store name number name name thm) (mem_raw_forget name name thm)
 		(code_ptr_word name) (code_ptr_code type name thm)
-		(linux_amd64_read name name name thm) (linux_amd64_write name name name thm) (linux_amd64_mmap name)))
-(define ends '((jump name names ghosts thm) (jump-indirect name names thm) (linux_amd64_exit name)))
+		(linux_amd64_read name name name thm) (linux_amd64_write name name name thm) (linux_amd64_mmap name)
+		(to-any name) (cast type name thm) (any-get-kind name) (any-eq name name thm)
+		(any-num-slots name thm) (any-num-octets name thm) (any-read-slot name name thm) (any-write-slot name name name thm)
+		(any-read-octets number name name thm) (any-write-octets number name name name thm) (ref_empty) (ref_kind)))
+(define ends
+	'(
+		(jump name names ghosts thm) (jump-indirect name names thm) (linux_amd64_exit name)
+		(ref_new name name (name names ghosts thm) (name names ghosts thm))
+		(ref_newOpaque name name (name names ghosts thm) (name names ghosts thm))))
 (define (kept kinds l)
-	(cond ((null? kinds) '()) ((memq (car kinds) '(thm ghosts)) (kept (cdr kinds) (cdr l))) (else (cons (car l) (kept (cdr kinds) (cdr l))))))
+	(cond
+		((null? kinds) '())
+		((memq (car kinds) '(thm ghosts)) (kept (cdr kinds) (cdr l)))
+		(else (cons (if (pair? (car kinds)) (kept (car kinds) (car l)) (car l)) (kept (cdr kinds) (cdr l))))))
 (define (raw table f)
 	(let ((kinds (and (pair? f) (assq (car f) table))))
 		(if (and kinds (shape? (cdr kinds) (cdr f))) (cons (car f) (kept (cdr kinds) (cdr f)))

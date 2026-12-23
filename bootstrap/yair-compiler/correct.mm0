@@ -1,16 +1,15 @@
-import "export.mm0";
+import "lower.mm0";
 import "../../frontend/yair/text/reader.mm0";
-import "../sx-compiler/top/image.mm0";
 --| When the YAIR compiler gives the octets `O` for the text `I`, then `I` has a reading by the grammar, all of its readings are the
---| 1 program `p`, the check of types takes `p`, and each history of events of the ELF `O` is one that `p` allows, for some choice of
---| the words of its blocks.
+--| 1 program `p`, the check of types takes `p`, and each history of events of the ELF `O` is one that `p` allows. For a `p` without
+--| objects that is for some choice of the words of its blocks; with objects a block has no word.
 --| Of a `p` with UB this holds up to the first op whose obligation is false: behind it `p` allows every history. That there is
 --| none is for the author of `p` to prove; the compiler does not ask for it.
 --| Not said: that the ELF ends, or that the compiler takes any text. What a text means is by definition: `sxt_text` gives its
---| datums, `yr_program`, the compiler's own pass, their program, and `yb_traces` what that does. Which programs are well typed is
---| by definition too: those that `yk_program`, a pass as well, takes
+--| datums, `yr_program`, the compiler's own pass, their program, and `yt_traces` what that does, with objects or without. Which
+--| programs are well typed is by definition too: those that `yk_program`, a pass as well, takes
 theorem yc_correct (I O: class) {d p: set}:
   $ sx_isList abs_byte I -> yc_main I = sx_ok O -> E. p (
     ((E. d (sxt_text (sxd_bytes I) d /\ yr_program d = sx_yIs p) /\ A. d (sxt_text (sxd_bytes I) d -> yr_program d = sx_yIs p)) /\
       yk_program p = sx_ykOk) /\
-    refines (elf_traces (sxd_bytes O)) (yb_traces (sxd_prog p))) $;
+    refines (elf_traces (sxd_bytes O)) (yt_traces p)) $;

@@ -8,11 +8,13 @@ def yo_ofObj (O: class): class = $ pr u1 O $;
 --| The store `H` maps an object to its kind `K`, its counts of slots `R` and octets `B`, and those. `mz` is `(ref_empty)`
 def yo_object (K R B S D: class): class = $ pr K (pr R (pr B (pr S D))) $;
 def yo_has (H O K R B S D: class): wff = $ pr O (yo_object K R B S D) e. H $;
-def yo_refKind: class = $ u1 $;
+--| The kinds of YR8.1 and Y2.8: what everyone may do is their lowest bits, compare, read and write
+def yo_refKind: class = $ Tb1 (Tb1 u1) $;
+def yo_codeKind: class = $ u8 $;
 def yo_kind (H X K: class) (.s .b .o .r .c .d: set): wff = $
-  E. s E. b (X = yo_ofCode s b /\ K = mz) \/
+  E. s E. b (X = yo_ofCode s b /\ K = yo_codeKind) \/
   E. o E. r E. b E. c E. d (X = yo_ofObj o /\ yo_has H o K r b c d) $;
---| Rights (Y6.15). The only dialect with a kind is `ref`, which proves all 3 for it
+--| Rights (Y6.15). The only objects here are those of `ref`, whose kind gives all 3
 def yo_readable (H X: class): wff = $ yo_kind H X yo_refKind $;
 def yo_writable (H X: class): wff = $ yo_kind H X yo_refKind $;
 def yo_comparable (H X: class): wff = $ yo_kind H X yo_refKind $;

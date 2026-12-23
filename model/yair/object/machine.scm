@@ -11,9 +11,10 @@
 		(def F yo_ofObj ((O class)) class #"pr u1 O")
 		(def F yo_object ((K R B S D class)) class #"pr K (pr R (pr B (pr S D)))")
 		(def F yo_has ((H O K R B S D class)) wff #"pr O (yo_object K R B S D) e. H")
-		(def F yo_refKind () class #"u1")
+		(def F yo_refKind () class #"Tb1 (Tb1 u1)")
+		(def F yo_codeKind () class #"u8")
 		(def F yo_kind ((H X K class) (dummy s b o r c d set)) wff
-			#"E. s E. b (X = yo_ofCode s b /\ K = mz) \/ E. o E. r E. b E. c E. d (X = yo_ofObj o /\ yo_has H o K r b c d)")
+			#"E. s E. b (X = yo_ofCode s b /\ K = yo_codeKind) \/ E. o E. r E. b E. c E. d (X = yo_ofObj o /\ yo_has H o K r b c d)")
 		(def F yo_readable ((H X class)) wff #"yo_kind H X yo_refKind")
 		(def F yo_writable ((H X class)) wff #"yo_kind H X yo_refKind")
 		(def F yo_comparable ((H X class)) wff #"yo_kind H X yo_refKind")

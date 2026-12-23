@@ -1,0 +1,7 @@
+import "export.mm0";
+import "../../frontend/yair/text/means.mm0";
+import "../../backend/object/proof/correct.mm0";
+import "../sx-compiler/top/image.mm0";
+--| The pass from the program of the reader to the bottom: each history of what it gives is one of the program
+theorem ycl_lower (P Q: class): $ sx_isList sxt_OBlock P -> yc_lower P = sx_Some Q ->
+  sx_isList sxt_BBlock Q /\ refines (yb_traces (sxd_prog Q)) (yt_traces P) $;

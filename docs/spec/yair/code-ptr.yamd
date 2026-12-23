@@ -5,8 +5,9 @@
 #section{Dialect code_ptr}::
 
 A #code{code} value as a word and back, so that octets can hold it. A #code{code} value of the core has no bits (#ref{Y6.2});
-this dialect is the only way around that. It belongs to the bottom subset that a backend takes. A direction; nothing
-here is implemented. Terms are those of #doc-ref("yair/core")
+this dialect is the only way around that. It belongs to the bottom subset that a backend takes. The YAIR
+compiler (#code{cmd/README.md}) takes the raw programs without objects; the formulas and theorems are a direction.
+Terms are those of #doc-ref("yair/core")
 
 #index-sections
 

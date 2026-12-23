@@ -30,4 +30,4 @@ theorem yc_compiles (Text Elf: class) (Yc X: class) {d q i: set} (e h b: set)
   $ sx_isList abs_byte Yc /\ ex_program (sx_arg1 (rd_text Yc)) = sx_Some yc_prog -> yc_observed Elf Yc e ->
     sx_isList abs_byte X -> (h ec. elf_traces e /\ i = sxd_bytes X) /\ (io_in h i /\ io_out h b) -> io_exits h mz ->
     io_allRead h /\ E. q (((E. d (sxt_text i d /\ yr_program d = sx_yIs q) /\ A. d (sxt_text i d -> yr_program d = sx_yIs q)) /\
-      yk_program q = sx_ykOk) /\ refines (elf_traces b) (yb_traces (sxd_prog q))) $;
+      yk_program q = sx_ykOk) /\ refines (elf_traces b) (yt_traces q)) $;
