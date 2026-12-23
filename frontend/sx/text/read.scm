@@ -20,13 +20,14 @@
 			(define-fn (rd-among (c Nat) (l (List Nat))) Bool
 				(match l ('Nil 'False) (('Cons x r) (if (nat-eq c x) 'True (rd-among c r)))))
 			(define-fn (rd-within (c Nat) (from Nat) (to Nat)) Bool (bool-and (nat-le from c) (nat-le c to)))
+			(define-fn (rd-letter? (c Nat)) Bool (if (rd-within c 97 122) 'True (if (rd-within c 65 90) 'True (nat-eq c 95))))
 			(define-fn (rd-class (c Nat)) Class
-				(if (bool-or (rd-within c 97 122) (bool-or (rd-within c 65 90) (nat-eq c 95))) 'cLetter
-					(if (rd-within c 48 57) 'cDigit
-						(if (rd-among c '(Cons 9 (Cons 32 Nil))) 'cSpace
-							(if (rd-among c '(Cons 10 (Cons 13 Nil))) 'cLine
-								(if (nat-eq c 40) 'cOpen
-									(if (nat-eq c 41) 'cClose
+				(if (rd-letter? c) 'cLetter
+					(if (rd-among c '(Cons 9 (Cons 32 Nil))) 'cSpace
+						(if (nat-eq c 40) 'cOpen
+							(if (nat-eq c 41) 'cClose
+								(if (rd-within c 48 57) 'cDigit
+									(if (rd-among c '(Cons 10 (Cons 13 Nil))) 'cLine
 										# * + - > ?
 										(if (rd-among c '(Cons 42 (Cons 43 (Cons 45 (Cons 62 (Cons 63 Nil)))))) 'cInner
 											(if (nat-eq c 35) 'cHash

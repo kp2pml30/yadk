@@ -4,7 +4,7 @@
 #     argument to the function `main`, the others are numbered from 1 in the order of the text
 #   - types mean nothing, but a constructor has to be in one: its number, and how many fields it has, come from there
 #   - a variable's number is its name's, so the innermost one of a name is meant
-#   - `let` is `let*`: where they would differ, a name of a `let` in a later value of it, the text is refused
+#   - `let` is `let*`: where they could differ, a name of a `let` again in a later binding of it, the text is refused
 #   - `if` is a match on 'True, else the second branch; an `or` in a pattern is a row for each alternative, all with 1 body
 # `None` for all else, among it: a name defined twice, a function or a constructor that is not there or has another number of
 # arguments, `sx-equal?`, function parameters. Not looked for here: types, a variable that is not there, a match that is not
@@ -197,11 +197,9 @@
 				(match vs (('Some as) (match body (('Some e) (ex-let d as e)) ('None 'None))) ('None 'None)))
 			(define-fn (ex-mentions (d Datum) (x Nat)) Bool
 				(match d (('dName y) (nat-eq x y)) (('dPair a r) (bool-or (ex-mentions a x) (ex-mentions r x))) (_ 'False)))
-			(define-fn (ex-seconds-mention (d Datum) (x Nat)) Bool
-				(match d (('dPair ('dPair _ a) r) (bool-or (ex-mentions a x) (ex-seconds-mention r x))) (_ 'False)))
-			# no value of the bindings D has the name of one before it
+			# none of the bindings D has the name of one before it
 			(define-fn (ex-apart (d Datum)) Bool
-				(match d (('dPair ('dPair ('dName x) _) r) (if (ex-seconds-mention r x) 'False (ex-apart r))) (_ 'True)))
+				(match d (('dPair ('dPair ('dName x) _) r) (if (ex-mentions r x) 'False (ex-apart r))) (_ 'True)))
 			(define-fn (ex-walk (d Datum) (m Mode) (g Names)) (Option SExp)
 				(match m
 					(('mAll k) (match d ('dNil '(Some eNil)) (('dPair a r) (ex-arg (ex-walk a k g) (ex-walk r m g))) (_ 'None)))
