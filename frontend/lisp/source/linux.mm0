@@ -14,9 +14,9 @@ def lk_fails (F S T G H: class) (.b .n .r: set): wff = $ E. b E. n E. r (
 def lk_tells (S G H: class) (.t .g: set): wff =
   $ E. t E. g (lk_writes u2 S t G g /\ (t = S /\ H = g \/ lk_fails u2 S t g H)) $;
 --| The history `G` goes on to `H` by the calls that stand for the event `E`. An error writes its message to stderr and exits with
---| 1; for the end by lack of memory the status is `C`, and the message any
+--| 1; for the end by lack of memory the status is `C`, 1 if nothing asks for another, and the message any
 def lk_event (C E G H: class) (.n .m .s .t .g .r: set): wff = $
-  E. n (E = lm_exit n /\ H = pr (linux_amd64_exitEvent n) G) \/
+  E = lm_ok /\ H = pr (linux_amd64_exitEvent mz) G \/
   E. m E. g ((E = lm_err m /\ lk_tells m G g) /\ H = pr (linux_amd64_exitEvent u1) g) \/
   E. n E. m E. g ((E = lm_gaveUp /\ (bytes_seq m n /\ lk_tells m G g)) /\ H = pr (linux_amd64_exitEvent C) g) \/
   E. s E. t E. g ((E = lm_out s t /\ lk_writes u1 s t G g) /\ (t = s /\ H = g \/ ~ t = s /\ lk_fails u1 s t g H)) \/

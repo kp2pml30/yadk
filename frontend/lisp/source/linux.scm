@@ -21,7 +21,7 @@
 		(def F lk_tells ((S G H class) (dummy t g set)) wff
 			#"E. t E. g (lk_writes u2 S t G g /\ (t = S /\ H = g \/ lk_fails u2 S t g H))")
 		(def F lk_event ((C E G H class) (dummy n m s t g r set)) wff
-			(flat #"E. n (E = lm_exit n /\ H = pr (linux_amd64_exitEvent n) G) \/
+			(flat #"E = lm_ok /\ H = pr (linux_amd64_exitEvent mz) G \/
 				E. m E. g ((E = lm_err m /\ lk_tells m G g) /\ H = pr (linux_amd64_exitEvent u1) g) \/
 				E. n E. m E. g ((E = lm_gaveUp /\ (bytes_seq m n /\ lk_tells m G g)) /\ H = pr (linux_amd64_exitEvent C) g) \/
 				E. s E. t E. g ((E = lm_out s t /\ lk_writes u1 s t G g) /\ (t = s /\ H = g \/ ~ t = s /\ lk_fails u1 s t g H)) \/

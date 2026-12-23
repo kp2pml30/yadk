@@ -59,11 +59,11 @@
 		(def F lp_octetsRule ((dummy i y b l s set)) class
 			#"relationClass i y (y = pr lm_nil bytes_empty \/ E. b E. l E. s ((pr l s e. i /\ word_below word_mod8 b) /\ y = pr (lm_pair (lp_nat b) l) (seq_cons b s)))")
 		(def F lp_octets ((L S class)) wff #"sx_ind lp_octetsRule (pr L S)")
-		(def F lm_exit ((N class)) class #"pr mz N")
+		(def F lm_ok () class #"pr mz mz")
 		(def F lm_out ((S T class)) class #"pr u2 (pr S T)")
 		(def F lm_in ((S class)) class #"pr (Tb1 u1) S")
 		(def F lm_inFailed () class #"pr (Tb1 u2) mz")
 		(def F lp_effect ((N A E V class) (dummy x s t n k w set)) wff
-			#"(N = lp_error /\ V = mz) /\ E. x E. s ((A = lm_one x /\ lp_octets x s) /\ E = lm_err s) \/ (N = lp_exit /\ V = mz) /\ E. n ((A = lp_two lp_sys (lp_nat n) /\ word_below word_mod8 n) /\ E = lm_exit n) \/ N = lp_write /\ E. x E. s E. t E. w (((A = lp_two lp_sys x /\ lp_octets x s) /\ (E = lm_out s t /\ io_starts s t)) /\ (V = lm_one w /\ lp_says w (t = s))) \/ N = lp_read /\ E. n ((A = lp_two lp_sys (lp_nat n) /\ paLT mz n) /\ (E = lm_inFailed /\ V = lm_one lm_false \/ E. x E. s E. k ((bytes_seq s k /\ (finiteNat n /\ ~ paLT n k)) /\ ((E = lm_in s /\ V = lm_one x) /\ lp_octets x s))))")
+			#"(N = lp_error /\ V = mz) /\ E. x E. s ((A = lm_one x /\ lp_octets x s) /\ E = lm_err s) \/ (N = lp_exit /\ V = mz) /\ (A = lp_two lp_sys (lp_nat mz) /\ E = lm_ok) \/ N = lp_write /\ E. x E. s E. t E. w (((A = lp_two lp_sys x /\ lp_octets x s) /\ (E = lm_out s t /\ io_starts s t)) /\ (V = lm_one w /\ lp_says w (t = s))) \/ N = lp_read /\ E. n ((A = lp_two lp_sys (lp_nat n) /\ paLT mz n) /\ (E = lm_inFailed /\ V = lm_one lm_false \/ E. x E. s E. k ((bytes_seq s k /\ (finiteNat n /\ ~ paLT n k)) /\ ((E = lm_in s /\ V = lm_one x) /\ lp_octets x s))))")
 		(def F lp_table ((dummy n y a e v w set)) class
 			#"relationClass n y (E. a E. e E. v (y = pr a (pr e v) /\ (e = mz /\ E. w (v = lm_one w /\ lp_pure n a w) \/ lp_effect n a e v)))")))
