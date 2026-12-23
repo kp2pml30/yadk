@@ -11,7 +11,7 @@
 		(prefix (only (bootstrap sx eval lemmas) F) bootstrap/sx/eval/lemmas:)
 		(prefix (only (frontend sx baseline proof queue-loop) F) frontend/sx/baseline/proof/queue-loop:)
 		(prefix (only (frontend sx baseline proof slots) F) frontend/sx/baseline/proof/slots:))
-	(export F nat-type natv-of nat-term)
+	(export F nat-type natv-of nat-term args-type args-of let-cong)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/bodies"))
 		(import-unit F frontend/sx/baseline/proof/slots:F)

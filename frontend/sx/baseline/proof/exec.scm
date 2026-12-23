@@ -7,12 +7,15 @@
 		(frontend sx baseline proof tac)
 		(only (frontend sx baseline proof blocks) block-of)
 		(prefix (only (frontend sx baseline proof blocks) F) frontend/sx/baseline/proof/blocks:))
-	(export F BV64 ANY look put-word put-test run-let run-do object-of enter const-op test-op word-op set-of-body set-of-args set-of-types args-ok args-are types-are from1 word-of run-jump run-new)
+	(export F BV64 ANY look put-word put-test run-let run-do object-of enter const-op test-op word-op set-of-op set-of-body set-of-args set-of-types args-ok args-are types-are from1 word-of run-jump run-new)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/exec"))
 		(import-unit F frontend/sx/baseline/proof/blocks:F)
 		(define V 'xSetS)
 		(define BV64 `(xSetP ,(num 0) ,(num 64)))
+		(define ANY `(xSetP ,(num 2) ,(num 0)))
+		(define (type-set t) (if (eq? t 'oAny) ANY (pS (num 0) (num (cadr t)))))
+		(define (set-of-types ts) `(skxFromSet ,(foldr (λ (t r) `(skxConsSet ,t ,r)) (num 0) ts)))
 
 		# An environment is a list of (NAME PROOF PUT?): first what lets have put, PROOF that the value is a set, then what is known
 		# of it, PROOF that this is the value at NAME. (LOOK ENV K) proves the value at K
@@ -31,10 +34,13 @@
 			'((bConst 0 0) (oAddr 0 1) (oToAny 10 0) (bAdd 1 0) (bSub 1 1) (bEq 1 2) (bLtu 1 3) (bZext 1 4) (bTrunc 1 5) (bShl 1 6) (bLshr 1 7) (bLoad 2 0) (bStore 2 1)
 				(bRead 4 0) (bWrite 4 1) (bMmap 4 2) (oGet 10 6) (oSet 10 7) (oLoad 10 8) (oStore 10 9)))
 		(define (set-of-op f)
-			(if (eq? (car f) 'oB) (set-of-op (cadr f))
-				(let ((t (assq (car f) tags)))
-					(if (not t) (error "exec: this op is not known:" f))
-					(foldr (λ (k r) `(xSetP ,(num k) ,r)) (apply pS (map num (if (memq (car f) '(bAdd bSub bShl)) (cddr f) (cdr f)))) (cdr t)))))
+			(case (car f)
+				((oB) (set-of-op (cadr f)))
+				((oCast) (pS (num 10) (num 1) (set-of-types (map type-set (cadr f))) (num (caddr f))))
+				(else
+					(let ((t (assq (car f) tags)))
+						(if (not t) (error "exec: this op is not known:" f))
+						(foldr (λ (k r) `(xSetP ,(num k) ,r)) (apply pS (map num (if (memq (car f) '(bAdd bSub bShl)) (cddr f) (cdr f)))) (cdr t))))))
 		# a proof that a body is a set
 		(define (set-of-body k)
 			(case (car k)
@@ -67,7 +73,6 @@
 		(define (types-are vals) (foldr (λ (v r) `(mEqTrd (Lsyl skv_typesCons (iand (La1i ,(car v)) ,(cdr v))) (sylc sxd_consEq ,refl ,r))) '(La1i skv_typesNil) vals))
 		(define (from1 rule p) `(mEqTrd (La1i ,rule) (Lsyl sxd_from1Eq ,p)))
 		(define (word-of nat) (cons BV64 `(Lsyl abpD_natSet ,nat)))
-		(define ANY `(xSetP ,(num 2) ,(num 0)))
 		(define (object-of set) (cons ANY `(Lsyl abpD_prSet ,set)))
 		# the environment of a block with the arguments VALS
 		(define places '(skxOne skxTwo skxThree skxFour skxFive skxSix skxSeven skxEight))
@@ -80,7 +85,6 @@
 		(define (run-jump n env xs vals s-set j-set at go)
 			`(skr_jump ,(num n) ,(set-of-args xs) ,s-set ,j-set (Lsyl skv_okFrom ,(args-ok env xs)) ,(from1 'skv_argsFrom (args-are env xs))
 				,(from1 'skv_typesFrom (types-are vals)) ,at ,go))
-		(define (set-of-types ts) `(skxFromSet ,(foldr (λ (t r) `(skxConsSet ,t ,r)) (num 0) ts)))
 
 		(theorem F skxFromSet ((M class) (h #"xSet M")) #"xSet (sxd_from1 M)" '(ax_mp h sxd_from1Set))
 		(theorem F skxConsSet ((X M class) (hX #"xSet X") (h #"xSet M")) #"xSet (sxd_cons X M)" '(ax_mp h (ax_mp hX sxd_consSet)))

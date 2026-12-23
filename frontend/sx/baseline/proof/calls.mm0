@@ -1,0 +1,3 @@
+import "reach.mm0";
+--| All that a body of the compiler does, by the blocks of the routines
+theorem skd_allRules (I T P R B: class): $ skd_code P B T -> skd_rules I T P R B $;
