@@ -1,0 +1,96 @@
+import "../../../bootstrap/sx/enc/ind.mm0";
+import "../../../model/yair/bottom/value.mm0";
+--| The meaning of a ya-lisp program after macro expansion, untyped: 1 expression, evaluated by a machine with an environment `G`
+--| and a continuation `K`. Nothing mutates, so there is no store. An environment maps names, any sets, to values.
+--| The values that the machine itself looks at; all others are data, `pr N X` with `N` from 7 on, and belong to the primitives.
+--| Only `lm_false` counts as false. A list of arguments, or of the values that an expression gives, is a list of the language
+def lm_nil: class = $ pr mz mz $;
+def lm_false: class = $ pr u1 mz $;
+def lm_pair (A D: class): class = $ pr u2 (pr A D) $;
+def lm_one (V: class): class = $ lm_pair V lm_nil $;
+--| Procedures: a lambda of parameters `Q` and body `B`, made in `G` within the recursive definitions `R`; a continuation; the 4
+--| that act on the continuation: values, call/cc, call-with-values, apply; and the primitive `N`
+def lm_clo (Q B R G: class): class = $ pr (Tb1 u1) (pr (pr Q B) (pr R G)) $;
+def lm_cont (K: class): class = $ pr u4 K $;
+def lm_values: class = $ pr (Tb1 u2) mz $;
+def lm_callcc: class = $ pr (Tb1 u2) u1 $;
+def lm_cwv: class = $ pr (Tb1 u2) u2 $;
+def lm_apply: class = $ pr (Tb1 u2) (Tb1 u1) $;
+def lm_prim (N: class): class = $ pr (Tb0 (Tb1 u1)) N $;
+--| Expressions. `lm_rec` binds the names of `R`, a map from name to `pr Q B`, to lambdas that see each other. `lm_call` takes the
+--| spine of the operator and the operands
+def lm_var (X: class): class = $ pr mz X $;
+def lm_const (V: class): class = $ pr u1 V $;
+def lm_lam (Q B: class): class = $ pr u2 (pr Q B) $;
+def lm_rec (R B: class): class = $ pr (Tb1 u1) (pr R B) $;
+def lm_if (A B C: class): class = $ pr u4 (pr A (pr B C)) $;
+def lm_call (A: class): class = $ pr (Tb1 u2) A $;
+def lm_end: class = $ pr (Tb0 (Tb1 u1)) mz $;
+def lm_arg (A B: class): class = $ pr (Tb1 (Tb1 u1)) (pr A B) $;
+--| Parameters: `()`, `x` for all that is left, `(x . Q)`. `<<Q, A>, <G, H>>`: the arguments `A` for `Q` take `G` to `H`
+def lm_qEnd: class = $ pr mz mz $;
+def lm_qRest (X: class): class = $ pr u1 X $;
+def lm_qArg (X Q: class): class = $ pr u2 (pr X Q) $;
+def lm_bind (Q A G H: class): class = $ pr (pr Q A) (pr G H) $;
+def lm_bindRule (.i .y .x .q .v .a .g .h: set): class = $ relationClass i y (
+  E. g (y = lm_bind lm_qEnd lm_nil g g) \/
+  E. x E. a E. g (y = lm_bind (lm_qRest x) a g (yb_set g x a)) \/
+  E. x E. q E. v E. a E. g E. h (lm_bind q a (yb_set g x v) h e. i /\ y = lm_bind (lm_qArg x q) (lm_pair v a) g h)) $;
+def lm_binds (Q A G H: class): wff = $ sx_ind lm_bindRule (lm_bind Q A G H) $;
+def lm_listRule (.i .y .v .a: set): class = $ relationClass i y (y = lm_nil \/ E. v E. a (a es. i /\ y = lm_pair v a)) $;
+def lm_isList (A: class): wff = $ sx_ind lm_listRule A $;
+--| `G` with the definitions `R`: each closure has all of them, so that no value holds itself
+def lm_recEnv (R G: class) (.x .v .q .b .p: set): class = $ relationClass x v (
+  E. q E. b (pr x (pr q b) e. R /\ v = lm_clo q b R G) \/ ~ E. p pr x p e. R /\ pr x v e. G) $;
+--| The states: evaluate `E` in `G`, then go on with `K`; go on with the values `A`; call `F` with the arguments `A`. The state `mz`
+--| has ended. `K` is `mz` or `pr C K`, `C` one of the waiting forms below, which all but `lm_kRecv` want 1 value. The value of a
+--| spine is the list of its values, from left to right
+def lm_ev (E G K: class): class = $ pr mz (pr E (pr G K)) $;
+def lm_rt (A K: class): class = $ pr u1 (pr A K) $;
+def lm_ap (F A K: class): class = $ pr u2 (pr F (pr A K)) $;
+def lm_kCall: class = $ pr mz mz $;
+def lm_kIf (B C G: class): class = $ pr u1 (pr B (pr C G)) $;
+def lm_kArg (B G: class): class = $ pr u2 (pr B G) $;
+def lm_kRest (V: class): class = $ pr (Tb1 u1) V $;
+def lm_kRecv (F: class): class = $ pr u4 F $;
+def lm_evStep (S T: class) (.x .a .b .c .r .g .k: set): wff = $ E. g E. k (
+  E. x E. a (S = lm_ev (lm_var x) g k /\ (pr x a e. g /\ T = lm_rt (lm_one a) k)) \/
+  E. a (S = lm_ev (lm_const a) g k /\ T = lm_rt (lm_one a) k) \/
+  E. a E. b (S = lm_ev (lm_lam a b) g k /\ T = lm_rt (lm_one (lm_clo a b mz g)) k) \/
+  E. r E. b (S = lm_ev (lm_rec r b) g k /\ T = lm_ev b (lm_recEnv r g) k) \/
+  E. a E. b E. c (S = lm_ev (lm_if a b c) g k /\ T = lm_ev a g (pr (lm_kIf b c g) k)) \/
+  E. a (S = lm_ev (lm_call a) g k /\ T = lm_ev a g (pr lm_kCall k)) \/
+  S = lm_ev lm_end g k /\ T = lm_rt (lm_one lm_nil) k \/
+  E. a E. b (S = lm_ev (lm_arg a b) g k /\ T = lm_ev a g (pr (lm_kArg b g) k))) $;
+def lm_rtStep (S T: class) (.a .b .c .f .g .v .k: set): wff = $ E. v E. k (
+  E. f E. a (S = lm_rt (lm_one v) (pr lm_kCall k) /\ (v = lm_pair f a /\ T = lm_ap f a k)) \/
+  E. b E. c E. g (S = lm_rt (lm_one v) (pr (lm_kIf b c g) k) /\
+    (~ v = lm_false /\ T = lm_ev b g k \/ v = lm_false /\ T = lm_ev c g k)) \/
+  E. b E. g (S = lm_rt (lm_one v) (pr (lm_kArg b g) k) /\ T = lm_ev b g (pr (lm_kRest v) k)) \/
+  E. a (S = lm_rt (lm_one v) (pr (lm_kRest a) k) /\ T = lm_rt (lm_one (lm_pair a v)) k) \/
+  E. f (S = lm_rt v (pr (lm_kRecv f) k) /\ T = lm_ap f v k)) $;
+def lm_apStep (S T: class) (.a .b .f .q .r .g .h .j .k: set): wff = $ E. a E. k (
+  E. q E. b E. r E. g E. h (S = lm_ap (lm_clo q b r g) a k /\ (lm_binds q a (lm_recEnv r g) h /\ T = lm_ev b h k)) \/
+  E. j (S = lm_ap (lm_cont j) a k /\ T = lm_rt a j) \/
+  S = lm_ap lm_values a k /\ T = lm_rt a k \/
+  E. f (S = lm_ap lm_callcc (lm_one f) k /\ T = lm_ap f (lm_one (lm_cont k)) k) \/
+  E. f E. b (S = lm_ap lm_cwv (lm_pair f (lm_one b)) k /\ T = lm_ap f lm_nil (pr (lm_kRecv b) k)) \/
+  E. f (S = lm_ap lm_apply (lm_pair f (lm_one a)) k /\ (lm_isList a /\ T = lm_ap f a k))) $;
+--| The table `P` of the primitives has `<n, <a, <e, v>>>` where the primitive `n` may, on the arguments `a`, give the values `v`
+--| with the event `e`, or `mz` for none. With `mz` for `v` it ends the program, as `exit` and `error` do
+def lm_primStep (P S E T: class) (.n .a .v .k: set): wff = $ E. n E. a E. v E. k (
+  (S = lm_ap (lm_prim n) a k /\ pr n (pr a (pr E v)) e. P) /\ (v = mz /\ T = mz \/ ~ v = mz /\ T = lm_rt v k)) $;
+def lm_go (P S E T: class): wff = $ E = mz /\ (lm_evStep S T \/ lm_rtStep S T \/ lm_apStep S T) \/ lm_primStep P S E T $;
+--| The event of an error: the message `M`, octets, and status 1
+def lm_err (M: class): class = $ pr u1 M $;
+--| A state with no other step is an error and ends with some message: an unbound name, a call of no procedure, a wrong number of
+--| arguments or of values, arguments that a primitive does not take. So `run_ub` of `trace.mm0` holds of no state
+def lm_step (P: class) (.s .y .e .t .f .u .m .n: set): class = $ relationClass s y (E. e E. t (y = pr e t /\ (lm_go P s e t \/
+  (~ s = mz /\ ~ E. f E. u lm_go P s f u) /\ (E. m E. n (bytes_seq m n /\ e = lm_err m) /\ t = mz)))) $;
+--| The closed expression `E` gives the 1 value `V`, without an event
+def lm_quiet (P: class) (.s .t: set): class = $ relationClass s t (pr s (pr mz t) e. lm_step P) $;
+def lm_gives (P E V: class) (.s .t .n: set): wff = $ E. s E. t E. n (
+  (s = lm_ev E mz mz /\ t = lm_rt (lm_one V) mz) /\ foldVal s (lm_quiet P) n t) $;
+--| The histories of the program `E`, which has the name `mz` for the value that `main` gets, any one of `A`
+def lm_traces (P A E: class) (.s .a: set): class =
+  $ traces {s | E. a (a ec. A /\ s = lm_ev E (yb_set mz mz a) mz)} (lm_step P) $;
