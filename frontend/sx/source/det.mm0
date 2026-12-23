@@ -1,0 +1,21 @@
+import "dec.mm0";
+import "../text/rules.mm0";
+import "example.mm0";
+--| At most 1 value at each name of `G`. So are decoded programs, and they give at most 1 value at an input
+def srd_map (G: class) (.x .v .u: set): wff = $ A. x A. v A. u (pr x v e. G -> pr x u e. G -> v = u) $;
+theorem srd_rowsMap (R: class): $ sx_isList sxt_SRow R -> srd_map (srd_rows R) $;
+theorem srd_progMap (P: class): $ sx_isList sxt_SFun P -> srd_map (srd_prog P) $;
+--| Each function of the program is a decoded one
+theorem srd_progAt (P: class) (n p: set) {f: set}: $ sx_isList sxt_SFun P -> pr n p e. srd_prog P -> E. f (sx_isSFun f /\ p = srd_fun f) $;
+--| Input and output: 1 value for each number and list, 1 of them for each value
+theorem srd_natFun (n v w: set): $ sxm_nat n v -> sxm_nat n w -> v = w $;
+theorem srd_natInj (n m v: set): $ sxm_nat n v -> sxm_nat m v -> n = m $;
+theorem srd_natsFun (s v w: set): $ sxm_nats s v -> sxm_nats s w -> v = w $;
+theorem srd_natsInj (s t v: set): $ sxm_nats s v -> sxm_nats t v -> s = t $;
+theorem srd_outFun (v f g: set): $ sxm_out v f -> sxm_out v g -> f = g $;
+--| Runs
+theorem srd_givesFun (P: class) (w v u: set): $ sx_isList sxt_SFun P -> sxm_gives (srd_prog P) w v -> sxm_gives (srd_prog P) w u -> v = u $;
+theorem srd_runIs (P: class) (i w v f: set):
+  $ sx_isList sxt_SFun P -> sxm_nats i w -> sxm_gives (srd_prog P) w v -> sxm_out v f -> sxm_run (srd_prog P) i = f $;
+theorem srd_runSet (P: class) (i: set): $ sx_isList sxt_SFun P -> xSet (sxm_run (srd_prog P) i) $;
+theorem srd_runAt (P: class) (a: set) {i f: set}: $ sx_isList sxt_SFun P -> E. f io_at i (sxm_run (srd_prog P) i) a f $;

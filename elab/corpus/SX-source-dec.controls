@@ -1,0 +1,20 @@
+{
+	"spec": [
+		[
+			"let-parts-swapped",
+			"srd_exp (sx_eLet X A B) = sxm_let (natv X) (srd_exp A) (srd_exp B) $;",
+			"srd_exp (sx_eLet X A B) = sxm_let (natv X) (srd_exp B) (srd_exp A) $;"
+		]
+	],
+	"source": [
+		[
+			"row-goes-to-its-pattern",
+			[
+				["frontend/sx/source/dec.scm", "#\"pr (srd_pat (sx_arg1 X)) (natv (sx_arg2 X))\"", "#\"pr (srd_pat (sx_arg1 X)) (natv (sx_arg1 X))\""],
+				["frontend/sx/source/dec.mm0", "$ pr (srd_pat (sx_arg1 X)) (natv (sx_arg2 X)) $;", "$ pr (srd_pat (sx_arg1 X)) (natv (sx_arg1 X)) $;"]
+			],
+			"frontend/sx/source/dec",
+			"srd_rowRow"
+		]
+	]
+}

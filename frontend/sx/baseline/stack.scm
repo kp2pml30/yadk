@@ -28,7 +28,8 @@
 			(define-fn (sk-rev (l (List t)) (acc (List t))) (List t) (match l ('Nil acc) (('Cons x r) (sk-rev r `(Cons ,x ,acc)))))
 			(define-fn (sk-nth (l (List Nat)) (i Nat)) (Option Nat)
 				(match l ('Nil 'None) (('Cons x r) (match i ('Z `(Some ,x)) (_ (sk-nth r (nat-pred i)))))))
-			(define-fn (sk-size (env SEnv)) Nat (match env ('vNone 0) ((or ('vHas _ r) ('vAnon r)) (nat-inc (sk-size r)))))
+			(define-fn (sk-size (env SEnv)) Nat
+				(match env ('vNone 0) (('vHas _ r) (nat-inc (sk-size r))) (('vAnon r) (nat-inc (sk-size r)))))
 			# how far below P, from i on
 			(define-fn (sk-find (env SEnv) (x Nat) (i Nat)) (Option Nat)
 				(match env

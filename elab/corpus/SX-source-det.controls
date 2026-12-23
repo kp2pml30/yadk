@@ -1,0 +1,25 @@
+{
+	"spec": [
+		[
+			"any-program",
+			"$ sx_isList sxt_SFun P -> sxm_gives (srd_prog P) w v ->",
+			"$ sxm_gives (srd_prog P) w v ->"
+		],
+		[
+			"any-input",
+			"sx_isList sxt_SFun P -> sxm_nats i w -> sxm_gives",
+			"sx_isList sxt_SFun P -> sxm_gives"
+		]
+	],
+	"source": [
+		[
+			"ok-fails-too",
+			[
+				["frontend/sx/source/machine.scm", "/\\ ~ t = Tb1 u2)", "/\\ ~ t = mz)"],
+				["frontend/sx/source/machine.mm0", "/\\ ~ t = Tb1 u2)", "/\\ ~ t = mz)"]
+			],
+			"frontend/sx/source/det",
+			"srd_outFun"
+		]
+	]
+}

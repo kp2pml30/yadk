@@ -45,6 +45,11 @@ octet all none example/octet/gate example/octet/gate.mm0
 amd64-layout all none backend/amd64/layout/layout backend/amd64/layout/layout.mm0
 amd64-bootstrap all none backend/amd64-bootstrap/proof/backend backend/amd64-bootstrap/proof/backend.mm0
 amd64-bootstrap-example all none backend/amd64-bootstrap/proof/example backend/amd64-bootstrap/proof/example.mm0
+SX-text all none frontend/sx/text/reader frontend/sx/text/reader.mm0
+SX-text-example all none frontend/sx/text/example frontend/sx/text/example.mm0
+SX-source-dec all none frontend/sx/source/dec frontend/sx/source/dec.mm0
+SX-source-dec-example all none frontend/sx/source/dec-example frontend/sx/source/dec-example.mm0
+SX-source-det all none frontend/sx/source/det frontend/sx/source/det.mm0
 SX-elf all none bootstrap/sx-compiler/top/elf bootstrap/sx-compiler/top/elf.mm0
 SX-run all none bootstrap/sx-compiler/fast/run bootstrap/sx-compiler/fast/run.mm0
 linux-trace all none model/linux/trace/all model/linux/trace/all.mm0

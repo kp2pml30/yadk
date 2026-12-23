@@ -1,0 +1,23 @@
+{
+	"spec": [
+		[
+			"sound-for-any-list",
+			"rd_text I = sx_Some D -> sxt_text (sxd_bytes I) D $;",
+			"T. -> sxt_text (sxd_bytes I) D $;"
+		],
+		[
+			"line-ends-at-tab",
+			"def sxt_lineEnd (C: class): wff = $ C = sxt_lf \\/ C = sxt_cr $;",
+			"def sxt_lineEnd (C: class): wff = $ C = sxt_lf \\/ C = sxt_tab $;"
+		]
+	],
+	"source": [
+		[
+			"bracket-opens-a-list-in-source-only",
+			[["frontend/sx/text/read.scm", "(if (nat-eq c 40) 'cOpen", "(if (nat-eq c 91) 'cOpen"]],
+			"frontend/sx/text/export/read",
+			"rd_class",
+			"statement"
+		]
+	]
+}
