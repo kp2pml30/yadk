@@ -1,0 +1,53 @@
+(define-library (example link tail)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model yair link tac) uses ex up at fst snd same pS num named wits put-as cong2 el el-ex leaf)
+		(only (model yair link rel) wait-set)
+		(only (model yair link step) V vars iands state-eq)
+		(prefix (only (example link ask) F) example/link/ask:))
+	(export F)
+	(begin
+		(define F (unit "example/link/tail"))
+		(import-unit F example/link/ask:F)
+		(define (until-at eq p) `(mpbird (Lsyl congr_yl_until ,(iands same same same same eq)) ,p))
+		(define CODE `(xSetP ,(pS (num 1) `(yoTypesSetC ,V)) ,V))
+		# the same value at K of A as at R of G
+		(theorem F lkMoved ((P class) (g a r k w o p q t set))
+			#"(skv_is g r w /\ skv_is a k w) /\ yl_back P g r o p q t -> yl_back P a k o p q t"
+			(named `(iand ,(fst 'anr) ,(el (snd 'anr) (el-ex '(j2 q3) (leaf
+				(put-as 'j3 V (put-as 'q4 V
+					(let ((kn (λ (p) (list 'Lsyl p (up 2)))) (j-is `(opsSym ,(at 2 1))) (q-is '(opsSym anr)))
+						`(iand
+							(iand
+								(sylc xElL (Lsyl xEq2 (mEqTrd ,(kn `(opsSym (Lsyl (lkOnly ,CODE) (iand ,(fst (fst 'anl)) ,(fst (fst 'anr)))))) (Lsyl xEq2 ,j-is))) ,(kn `(Lsyl skv_val ,(snd (fst 'anl)))))
+								(sylc xElL ,(cong2 j-is `(Lsyl xEq2 ,q-is)) ,(kn (snd (fst 'anr)))))
+							(mEqTrd ,(kn (snd 'anr)) ,(state-eq same same same q-is))))))))))))
+		(theorem F pub lk_tail ((G wff) (P N X Q R S K V class) (h m g c b d i n a l x set) (bound e d2 f k o p q u r w set)
+				(row #"G -> pr b (pr (yb_types a) d) e. N") (one #"(G /\ pr b (pr (yb_types a) d2) e. N) /\ pr d2 (pr (yl_at i n a) e) e. Q -> d2 = d") (back #"G -> ~ d ec. X")
+				(some #"G -> E. e pr d (pr (yl_at i n a) e) e. Q") (hist #"G -> pr V l e. K /\ x = pr (yo_state i n a (yl_out b)) l")
+				(open #"G /\ pr d (pr (yl_at i n a) e) e. Q -> ~ e = mz /\ pr V (pr e l) e. K")
+				(has #"G -> E. f E. k E. o E. p E. q pr d (pr (yl_at i n a) (pr f (pr k (yl_at o p q)))) e. R")
+				(ready #"G -> yl_ready (yl_open P N) S c (pr h m) g")
+				(to #"(G /\ pr d (pr (yl_at i n a) e) e. Q) /\ pr d (pr (yl_at i n a) (pr f (pr k (yl_at o p q)))) e. R -> ~ f = mz /\ E. u E. r E. w ((pr c (pr (yl_at h m g) (pr u (pr r (yl_at o p q)))) e. S /\ (skv_is g r w /\ skv_is a k w)) /\ pr (pr u V) (pr f (pr e l)) e. K)"))
+			#"G -> yl_until (yl_step P N X Q R) K (yl_answers (yl_open P N) S K c h m g V) V x"
+			(named `(!! lk_call e d2 row one back some hist (iand ,(fst 'open)
+				,(wits `((l2 ,(vars 2)) (x2 ,(pS (pS V V V wait-set) V V)))
+					(until-at '(opsSym anr)
+						`(!! lk_wait f k o p q t (Lsyl row ,(up 3))
+							(Lsyl (bi2i (!! lkReadyAt f k o p q t)) ,(foldr (λ (x p) `(!! iald ,x ,p))
+								`(exp ,(uses '(u r w) (snd `(Lsyl to (iand ,(up 3) anr)))
+									(uses '(t1) `(Lmpd ,(fst (fst 'anr)) (Lsyl (!! ylReadyE t1) (Lsyl ready ,(up 5))))
+										(put-as 't V `(Lsyl lkMoved (iand ,(snd (fst (at 3 1))) (mpbird (Lsyl congr_yl_back ,(iands same same same same same same 'anr)) ,(at 2 1))))))))
+								'(f k o p q)))
+							(Lsyl has ,(up 3))
+							(iand (sylc xElL (Lsyl xEq2 (opsSym ,(at 2 1))) (Lsyl ,(snd 'open) ,(up 2))) (mEqTrd anr (Lsyl xEq2 (opsSym ,(at 2 1)))))
+							(iand (Lsyl ,(fst 'to) (iand ,(up 3) ,(fst 'anr)))
+								,(uses '(u r w) (snd `(Lsyl to (iand ,(up 3) ,(fst 'anr))))
+									(wits `((l3 ,(vars 2)) (y3 ,(pS V V V)))
+										(until-at '(opsSym anr)
+											`(Lsyl lkInZ (Lsyl lkAnsI (iand
+												(iand (mEqTrd anr (Lsyl xEq2 (opsSym ,(at 2 1)))) ,(fst (fst (at 3 1))))
+												(iand (Lsyl lkMoved (iand (iand ,(snd (snd (fst (at 3 1)))) ,(fst (snd (fst (at 3 1))))) ,(snd (at 4 1))))
+													(sylc xElL (Lsyl xEq2 (mEqTrd (Lsyl xEq2 (opsSym ,(at 6 1))) (opsSym ,(at 2 1)))) ,(snd (at 3 1))))))))))))))))))
+))
