@@ -86,9 +86,9 @@ def sxt_mark (C W: class): wff = $ (C = sxt_tick /\ sxt_atom sxt_quote W bytes_e
   ((C = sxt_comma /\ sxt_atom sxt_unquote W bytes_empty) \/ (C = sxt_back /\ sxt_atom sxt_quasiquote W bytes_empty)) $;
 
 --| The datums from `I` on are the list `D`, and `J` is left. In this order: none; white space; a comment; a name or a numeral;
---| a list; a mark, for a list of its name and the datum behind it
-def sxt_datumsRule (.r .y .c .d .e .i .j .k .x: set): class = $ relationClass r y (
-  E. i (y = pr i (pr sx_dNil i)) \/
+--| a list; a mark, for a list of its name and the datum behind it. `none` asks for a sequence, so only sequences are read
+def sxt_datumsRule (.r .y .c .d .e .i .j .k .n .x: set): class = $ relationClass r y (
+  E. i (E. n seq_of i n seq_univ /\ y = pr i (pr sx_dNil i)) \/
   E. c E. i E. d E. j ((pr i (pr d j) e. r /\ (c = sxt_tab \/ (c = sxt_space \/ sxt_lineEnd c))) /\ y = pr (seq_cons c i) (pr d j)) \/
   E. k E. i E. d E. j ((pr i (pr d j) e. r /\ sxt_note k i) /\ y = pr (seq_cons sxt_hash k) (pr d j)) \/
   E. k E. x E. i E. d E. j ((pr i (pr d j) e. r /\ sxt_atom k x i) /\ y = pr k (pr (sx_dPair x d) j)) \/

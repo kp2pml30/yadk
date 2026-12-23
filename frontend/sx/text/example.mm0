@@ -1,0 +1,10 @@
+import "grammar.mm0";
+--| The empty text is no datum
+theorem sxe_empty: $ sxt_text bytes_empty sx_dNil $;
+--| `()` is the empty list
+theorem sxe_unit: $ sxt_text (seq_cons sxt_open (seq_cons sxt_close bytes_empty)) (sx_dPair sx_dNil sx_dNil) $;
+--| `(a)#` is the list of the name `a`, with a comment behind it
+theorem sxe_list: $ sxt_text (seq_cons sxt_open (seq_cons sxt_a (seq_cons sxt_close (seq_cons sxt_hash bytes_empty))))
+  (sx_dPair (sx_dPair (sx_dName (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))))) sx_dNil) sx_dNil) $;
+--| `)` is no text
+theorem sxe_close (d: set): $ ~ sxt_text (seq_cons sxt_close bytes_empty) d $;
