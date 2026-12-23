@@ -1,0 +1,28 @@
+import "small.mm0";
+
+--| A length witness gives the unbounded vector predicate.
+theorem w32ex_vecOf (S N: class): $ seq_of S N seq_univ -> w32_vec S $;
+--| Prepend a set to a vector with a known length.
+theorem w32ex_consSeq (X S N: class) (x: $ xSet X $) (s: $ seq_of S N seq_univ $):
+  $ seq_of (seq_cons X S) (ms N) seq_univ $;
+--| Read the head of a cons vector.
+theorem w32ex_consHead (X S N V: class) (x: $ xSet X $) (s: $ seq_of S N V $):
+  $ w32_hasAt (seq_cons X S) mz X $;
+--| A present tail entry shifts by one past a cons head.
+theorem w32ex_consTail (Y S N V I X: class):
+  $ seq_of S N V -> w32_hasAt S I X -> w32_hasAt (seq_cons Y S) (ms I) X $;
+--| Translate a class-valued lookup into the predicate over the actual row indices and payloads.
+theorem w32ex_atUnique (S N V K X: class) (i b: set):
+  $ seq_of S N V -> w32_hasAt S K X -> bytes_at S i b -> i = K -> b = X $;
+--| Reduce the finite row check by a case split at the last index.
+theorem w32ex_caseStep (G P: wff) (N: class) (i: set) (n: $ pNat N $)
+  (last: $ G -> i = N -> P $) (rest: $ G -> word_below N i -> P $):
+  $ G -> word_below (ms N) i -> P $;
+--| Dropping the first element of a cons leaves the original tail.
+theorem w32ex_dropCons (X S N V: class): $ seq_of S N V -> seq_drop (seq_cons X S) u1 = S $;
+--| Singleton construction agrees with cons on the empty vector.
+theorem w32ex_consOne (X: class) (x: $ xSet X $): $ seq_cons X mz = bytes_one X $;
+--| Dropping the first element of a singleton leaves the empty vector.
+theorem w32ex_dropOne (X: class) (x: $ xSet X $): $ seq_drop (bytes_one X) u1 = mz $;
+--| Reversing a singleton leaves it unchanged.
+theorem w32ex_revOne (X: class) (x: $ xSet X $): $ w32_rev (bytes_one X) = bytes_one X $;

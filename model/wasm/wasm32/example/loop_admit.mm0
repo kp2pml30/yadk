@@ -1,0 +1,10 @@
+import "loop_cert.mm0";
+
+--| Store during the run, parameterized by the value of global 0.
+def w32ex_flagStore (X: class): class = $ w32_store mz mz (bytes_one (w32_global u1 (w32_val u20 X))) $;
+
+theorem w32ex_loopValid: $ wasm32_valid w32ex_loopModule $;
+theorem w32ex_loopLinked: $ w32_linked w32ex_loopModule mz $;
+theorem w32ex_loopRequest: $ w32_requestOk w32ex_loopModule w32ex_query $;
+--| Admission, allocation, and both empty segment phases enter the exported body.
+theorem w32ex_loopReady: $ w32ex_here w32ex_loopModule (w32ex_run (w32ex_flagStore u1) w32ex_loopCode mz) $;

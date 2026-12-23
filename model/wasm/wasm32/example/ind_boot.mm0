@@ -1,0 +1,10 @@
+import "ind_program.mm0";
+
+--| The declared table size allocates one null cell.
+theorem w32ex_indAlloc: $ w32_allocStore w32ex_indModule w32ex_indBlank $;
+--| Writing the whole table at offset zero succeeds and leaves the payload.
+theorem w32ex_indSegment:
+  $ w32_initSegment (seq_rep mz u1) (w32_segment mz w32ex_indTable) seq_univ mz w32ex_indTable $;
+--| Consume the active segment and replace the null entry with boxed function 1.
+theorem w32ex_indInstall: $ w32_step w32ex_indModule mz
+  (w32ex_elements w32ex_indBlank w32ex_indElems) mz (w32ex_elements w32ex_indStore mz) $;

@@ -1,0 +1,4 @@
+import "body.mm0";
+
+--| With no parameters or locals, empty code cannot deliver the declared i32 result.
+theorem w32ex_emptyBodyBad (M: class): $ ~ w32_bodyOk M mz (bytes_one u20) mz mz $;

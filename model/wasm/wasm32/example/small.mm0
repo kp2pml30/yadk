@@ -1,0 +1,40 @@
+import "missing.mm0";
+import "../../../../logic/word/pow.mm0";
+import "../../core/list.mm0";
+
+--| The bound on the length of a normalized Wasm32 list.
+theorem w32ex_pow32: $ pow2 u20 = u100000000 $;
+--| A natural below the Wasm32 index bound is a legal unsigned 32-bit immediate.
+theorem w32ex_bits32 (N: class): $ pNat N -> paLT N u100000000 -> yb_bits u20 N $;
+--| A sequence witness supplies the length used by the normalized Wasm32 definitions.
+theorem w32ex_lenOf (S N V: class): $ seq_of S N V -> w32_len S = N $;
+--| A finite sequence of bounded length is a normalized syntax list.
+theorem w32ex_listOf (S N: class): $ seq_of S N seq_univ -> yb_bits u20 N -> w32_list S $;
+--| A singleton whose payload is a set is a vector of length one.
+theorem w32ex_oneSeq (X: class): $ xSet X -> seq_of (bytes_one X) u1 seq_univ $;
+--| A singleton contains its payload at index zero.
+theorem w32ex_atZero (X: class) (h: $ xSet X $): $ w32_hasAt (bytes_one X) mz X $;
+--| Zero is a legal unsigned 32-bit immediate and syntax length.
+theorem w32ex_bitsZero: $ yb_bits u20 mz $;
+--| The empty vector is a legal normalized syntax list.
+theorem w32ex_emptyList: $ w32_list mz $;
+--| The empty vector is a legal vector of widths.
+theorem w32ex_emptyWidths: $ w32_widths mz $;
+--| The empty-parameter empty-result signature is valid.
+theorem w32ex_emptySig: $ w32_sigOk (w32_sig mz mz) $;
+--| One is a legal unsigned 32-bit immediate and syntax length.
+theorem w32ex_bitsOne: $ yb_bits u20 u1 $;
+--| A vector equal to the empty vector is a legal normalized list.
+theorem w32ex_emptyListEq (S: class): $ S = mz -> w32_list S $;
+--| Lookup in an empty vector is impossible.
+theorem w32ex_emptyAt (S: class) (i b: set) (P: wff): $ S = mz -> bytes_at S i b -> P $;
+--| The empty global section is valid.
+theorem w32ex_emptyGlobals (G: class): $ G = mz -> w32_globalsOk G $;
+--| The empty element section is valid, with or without a table.
+theorem w32ex_emptyElems (T F E: class): $ E = mz -> w32_elemsOk T F E $;
+--| The empty data section is valid, with or without memory.
+theorem w32ex_emptyData (M D: class): $ D = mz -> w32_dataOk M D $;
+--| The empty export section is valid.
+theorem w32ex_emptyExports (F T M G X: class): $ X = mz -> w32_exportsOk F T M G X $;
+--| No request resolves to no invocation regardless of the export section.
+theorem w32ex_emptyRequest (X Q R: class): $ Q = mz /\ R = mz -> w32_resolveRequest X Q R $;

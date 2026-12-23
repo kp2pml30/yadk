@@ -1,0 +1,5 @@
+import "admit.mm0";
+
+--| Validation of the empty-code fixture must check its sole defined body against the sole signature.
+theorem w32ex_singleBodyRequired:
+  $ wasm32_valid (w32ex_single mz mz) -> w32_bodyOk (w32ex_single mz mz) mz (bytes_one u20) mz mz $;

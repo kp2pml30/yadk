@@ -1,0 +1,14 @@
+import "body.mm0";
+
+--| From an initial state to A by a finite run with empty history.
+def w32ex_reach (I S A: class) (.s .x .y .n: set): wff = $
+  E. s E. x E. y E. n ((s ec. I /\ (x = pr s mz /\ y = pr A mz)) /\ foldVal x (run_step S) n y) $;
+--| Start without taking any steps.
+theorem w32ex_reachZero (I S A: class) (ha: $ xSet A $):
+  $ A e. I -> w32ex_reach I S A $;
+--| Take one real, silent machine step, leaving the history empty.
+theorem w32ex_reachStep (I S A B: class) (ha: $ xSet A $) (hb: $ xSet B $):
+  $ w32ex_reach I S A -> pr A (pr mz B) e. S -> w32ex_reach I S B $;
+--| Take one real finishing step with a single nonempty event.
+theorem w32ex_reachFinish (I S A E: class) (ha: $ xSet A $) (he: $ xSet E $) (ne: $ ~ E = mz $):
+  $ w32ex_reach I S A -> pr A (pr E mz) e. S -> pr E mz e. traces I S $;

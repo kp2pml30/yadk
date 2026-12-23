@@ -1,0 +1,21 @@
+import "add.mm0";
+
+--| One function returning i32, one page, no imports or active segments.
+def w32ex_success: class = $ w32ex_single w32ex_sumCode u1 $;
+--| Memory on entry, before the store.
+def w32ex_page: class = $ seq_rep mz u10000 $;
+--| Memory after storing the full i32 sum at address zero.
+def w32ex_written: class = $ seq_write w32ex_page mz (mem_raw_le u4 u2) u4 $;
+
+--| The fixed one-page limits pass validation.
+theorem w32ex_pageLimits: $ w32_limitsOk u1 u1 $;
+--| The module declares exactly these limits.
+theorem w32ex_sumMem: $ w32_memLimits w32ex_success u1 u1 $;
+--| The allocated page is an octet vector.
+theorem w32ex_pageSeq: $ seq_of w32ex_page u10000 seq_octets $;
+--| The store preserves the size and octet type of memory.
+theorem w32ex_writtenSeq: $ seq_of w32ex_written u10000 seq_octets $;
+--| Both the store and the subsequent full load fit in the page.
+theorem w32ex_pageFits (B: class) (s: $ seq_of B u10000 seq_octets $): $ w32_fits B mz u4 $;
+--| Decode the four octets actually written, without extension.
+theorem w32ex_readBack: $ w32_loadBits w32ex_written mz u4 u20 mz u2 $;

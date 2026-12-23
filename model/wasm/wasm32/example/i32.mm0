@@ -1,0 +1,11 @@
+import "cert.mm0";
+
+--| A singleton i32 is a valid instruction-type side and signature vector.
+theorem w32ex_i32Stack: $ w32_stack (bytes_one u20) $;
+theorem w32ex_i32Widths: $ w32_widths (bytes_one u20) $;
+--| An i32 literal pushes one i32 without consuming an operand.
+theorem w32ex_constEffect (M L B X: class) (h: $ yb_bits u20 X $):
+  $ w32_effect M L B (w32_const u20 X) mz (bytes_one u20) $;
+--| A full i32 load with zero offset and alignment exponent consumes and produces one i32.
+theorem w32ex_loadEffect (M L B A H: class) (mem: $ w32_memLimits M A H $) (ok: $ w32_limitsOk A H $):
+  $ w32_effect M L B (w32_load u20 u4 mz mz mz) (bytes_one u20) (bytes_one u20) $;

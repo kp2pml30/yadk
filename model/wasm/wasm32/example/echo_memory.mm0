@@ -1,0 +1,27 @@
+import "echo_program.mm0";
+
+--| All intermediate memories remain page-sized octet sequences.
+theorem echo_beforeSeq: $ seq_of echo_before u10000 seq_octets $;
+theorem echo_scatterSeq: $ seq_of echo_scatter u10000 seq_octets $;
+theorem echo_fullSeq: $ seq_of echo_full u10000 seq_octets $;
+theorem echo_emptySeq: $ seq_of echo_empty u10000 seq_octets $;
+theorem echo_afterSeq: $ seq_of echo_after u10000 seq_octets $;
+--| The one-byte buffer fits before the read and after the full read.
+theorem echo_buffer: $ w32_fits echo_before u8 u1 $;
+theorem echo_fullBuffer: $ w32_fits echo_full u8 u1 $;
+--| The four-byte count slot fits in each memory where it is written or read.
+theorem echo_beforeFits: $ w32_fits echo_before u10 u4 $;
+theorem echo_scatterFits: $ w32_fits echo_scatter u10 u4 $;
+theorem echo_fullFits: $ w32_fits echo_full u10 u4 $;
+theorem echo_emptyFits: $ w32_fits echo_empty u10 u4 $;
+--| The count slot decodes to one after a full read, and zero after EOF.
+theorem echo_fullCount: $ bytes_slice echo_full u10 u4 = mem_raw_le u4 u1 $;
+theorem echo_emptyCount: $ bytes_slice echo_empty u10 u4 = mem_raw_le u4 mz $;
+--| The installed descriptor decodes to pointer eight and length one.
+theorem echo_pointer: $ wp1_word echo_before mz u8 $;
+theorem echo_length: $ wp1_word echo_before u4 u1 $;
+--| Both descriptor words survive the scatter and count writes.
+theorem echo_fullPointer: $ wp1_word echo_full mz u8 $;
+theorem echo_fullLength: $ wp1_word echo_full u4 u1 $;
+--| The full read leaves the concrete stdin byte at the buffer address.
+theorem echo_payload: $ bytes_slice echo_full u8 u1 = echo_byte $;
