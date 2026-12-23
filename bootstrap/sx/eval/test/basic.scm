@@ -32,6 +32,7 @@
 				(ev_deep (deep2 (sx_B1 (sx_B1 (sx_Z)))))
 				(ev_deepN (deep2 (sx_B1 (sx_B0 (sx_B1 (sx_Z))))))
 				(ev_deepZ (deep2 (sx_B1 (sx_Z))))
+				(ev_second (second (sx_pair (sx_Z) (sx_B1 (sx_Z)))))
 				(ev_kkOdd (nat_odd_p (kk)))
 				(ev_kk (kk))
 				(ev_zero (zz (sx_B1 (sx_Z))))

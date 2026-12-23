@@ -189,18 +189,20 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 			#strong{SX5.2} #code{ws_if} is decided by proving its condition or its negation; distinct heads by
 			#code{sym_S_ne_T}, or by a generated numeral inequality
 		#item
-			#strong{SX5.3} Sharing: each compound value is 1 def #code{PREFIX_vN}, each call on values 1 theorem
-			#code{PREFIX_cN} used again after, so proofs are DAGs; a call on a compound value goes through 1 case lemma
-			per shape, #code{PREFIX_sN}
+			#strong{SX5.3} Sharing: each compound value is 1 def #code{PREFIX_vN}; each call on values is evaluated once,
+			its proof copied when short and at its first 2 uses, then a theorem #code{PREFIX_cN}; a call on a compound
+			value goes through 1 case lemma per path that the body of its function takes, #code{PREFIX_sN}, whose
+			hypotheses are the calls and the facts that the path needs
 		#item
 			#strong{SX5.4} #code{(sx-eval-goals ENV PREFIX GOALS [OPTIONS])} gives #code{pub NAME: EXPR = VALUE} per goal,
 			its helpers local; #code{OPTIONS} an alist of #code{intros}, #code{rules}, #code{equations}, #code{congs},
 			#code{ctors}, #code{nes}, and #code{(mutation . M)}, a negative control
 		#item: #strong{SX5.5} Values deeper than 256 in a statement are tied to theirs by #code{PREFIX_bN}, for mm0-c's stack
 		#item
-			#strong{SX5.6} Lazy branches: in a call whose arguments are all ground, the parameters its definition uses only
-			in branches of its #code{ws_if} are not evaluated before it is unfolded, so only the branch taken runs; such
-			calls are memoized as calls on values are. Other calls are by value (SXD7)
+			#strong{SX5.6} Lazy branches: in a call whose arguments are all ground, or inside a case lemma, the parameters
+			its definition uses only in branches of its #code{ws_if} are not evaluated before it is unfolded, so only the
+			branch taken runs; such calls on ground values are memoized as calls on values are. Other calls are by value
+			(SXD7)
 
 #section{Bridges}
 	#list(style: "-")

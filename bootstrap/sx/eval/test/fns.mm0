@@ -16,6 +16,7 @@ def same_b1 (X: class): class = $ ws_if (sx_B1b X = sx_B1 X) sx_Z (sx_B1 sx_Z) $
 def arity_ne (X: class): class = $ ws_if (sx_B1p X X = sx_B1 X) sx_Z (sx_B1 sx_Z) $;
 def arity_ne2 (X: class): class = $ ws_if (sx_B1 X = sx_B1p X X) sx_Z (sx_B1 sx_Z) $;
 def deep2 (X: class): class = $ ws_if (sx_head (sx_arg1 X) = sym_B1) sx_Z (sx_B1 sx_Z) $;
+def second (X: class): class = $ sx_arg2 X $;
 def kk: class = $ ws_if (sx_Z = sx_Z) (sx_B1 sx_Z) sx_Z $;
 def zero: class = $ mz $;
 def none2: class = $ sx_node sym_None mz $;

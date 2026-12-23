@@ -36,6 +36,8 @@
 		(def F arity_ne2 ((X class)) class #"ws_if (sx_B1 X = sx_B1p X X) sx_Z (sx_B1 sx_Z)")
 		# a test 2 constructors deep
 		(def F deep2 ((X class)) class #"ws_if (sx_head (sx_arg1 X) = sym_B1) sx_Z (sx_B1 sx_Z)")
+		# no test, only a projection
+		(def F second ((X class)) class #"sx_arg2 X")
 		# a constant computed by an if
 		(def F kk () class #"ws_if (sx_Z = sx_Z) (sx_B1 sx_Z) sx_Z")
 		# a def of mz, and a second constructor of None
