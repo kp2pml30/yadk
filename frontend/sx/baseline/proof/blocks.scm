@@ -7,7 +7,7 @@
 		(only (frontend sx baseline run) yo-host)
 		(only (frontend sx baseline stack-io) sk-io)
 		(prefix (only (frontend sx baseline proof buffer) F) frontend/sx/baseline/proof/buffer:))
-	(export F block-of after types body)
+	(export F block-of after types body number-text)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/blocks"))
 		(import-unit F frontend/sx/baseline/proof/buffer:F)
