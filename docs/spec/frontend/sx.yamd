@@ -174,7 +174,9 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 		#item
 			#strong{SX4.14} Refused: no such measure, a call that does not lower it, a recursive call in a recursive call's
 			argument, a recursive call's argument using a value bound after a recursive call, mutual recursion of
-			functions, a recursive function without arguments
+			functions, a recursive function without arguments. A run makes each recursive call that it gets to, so also
+			refused: a call that the value does not use, as in #code{(let ((r (f x))) 'Z)}, and one that is lowered only under
+			a test of the function that it is an argument of
 		#item
 			#strong{SX4.15} A worklist loop is a fuel loop, #code{loop(n, s) = if done s then s else loop(n - 1, step s)};
 			#code{rec/fold} relates it to #code{foldVal}, as #code{bootstrap/sx-compiler/rec/r34} does for #code{r34_fin}

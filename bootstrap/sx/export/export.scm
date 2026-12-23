@@ -872,6 +872,10 @@
 		# a recursive function's 1 argument: its N arguments packed, and the Jth of them
 		(define (pack ts) (if (null? (cdr ts)) (car ts) (list 'ws_pr (car ts) (pack (cdr ts)))))
 		(define (unpack t n) (if (= n 1) (list t) (cons (cadr t) (unpack (caddr t) (- n 1)))))
+		# a run makes each recursive call it gets to; the value of F says nothing of one it does not use, which may not end
+		(define (fail-unused no f arg)
+			(fail no "function " (sx-fn-name f) ": a run makes the recursive call "
+				(cons (sx-fn-name f) (unpack arg (length (value-params f)))) ", but its value does not use it"))
 		(define (proj j n X) (cond ((= n 1) X) ((= j 1) (list 'ws_fst X)) (else (proj (- j 1) (- n 1) (list 'ws_snd X)))))
 		# G -> proj A = proj B from G -> A = B; G -> proj (pack ts) = t_j
 		(define (proj-cong j n pf) (cond ((= n 1) pf) ((= j 1) (list 'Lsyl 'ws_fstEq pf)) (else (proj-cong (- j 1) (- n 1) (list 'Lsyl 'ws_sndEq pf)))))
@@ -1100,7 +1104,9 @@
 										(lets ((cs (map (λ (j) (sym "C" j)) (iota1 (length calls))))
 												(v st (tr e env (append xs cs) (mapn cons calls cs) st))
 												(hname st (num-name st))
-												(app st (helper hname (append xs cs) v #f st)))
+												(app st (helper hname (append xs cs) v #f st))
+												(lost (find (λ (c) (not (memq (car c) app))) (zip cons cs ts)))
+												(_ (if lost (fail-unused no f (caddr (cdr lost))))))
 											(values (subst-term app (mapn cons cs ts)) st))))))))
 				(define (spine e env st)
 					(if (not (has-self? e))
@@ -1140,8 +1146,9 @@
 				(let ((e (cons (car e) (map (λ (a) (rec-inline env a)) (cdr e)))))
 					(cond ((and (any has-R? (cdr e)) (env-unfold env e)) => (λ (u) (rec-inline env u))) (else e)))
 				e))
-		(define (rec-sites env e g)
-			(let walk ((e (rec-inline env e)) (g g))
+		# where E has them, with nothing unfolded: the calls that a run makes
+		(define (rec-calls e g)
+			(let walk ((e e) (g g))
 				(cond
 					((not (pair? e)) '())
 					((and (eq? (car e) 'rec_app) (eq? (cadr e) 'R)) (list (cons g (caddr e))))
@@ -1151,6 +1158,11 @@
 								(append (walk (caddr e) g) (walk (cadddr e) g))
 								(append (walk (caddr e) (list 'wa g (cadr e))) (walk (cadddr e) (list 'wa g (list 'wn (cadr e))))))))
 					(else (append-map (λ (a) (walk a g)) (cdr e))))))
+		(define (rec-sites env e g) (rec-calls (rec-inline env e) g))
+		# SITE is what is left of CALL: the same argument, under the same guard or more
+		(define (site-of? call site)
+			(and (equal? (cdr call) (cdr site))
+				(let loop ((g (car site))) (or (equal? g (car call)) (and (pair? g) (eq? (car g) 'wa) (loop (cadr g)))))))
 
 		# K where T is sx_arg1^K P, K > 0, else #f
 		(define (arg1-depth T P) (let loop ((T T) (k 0)) (cond ((equal? T P) (and (> k 0) k)) ((and (pair? T) (eq? (car T) 'sx_arg1)) (loop (cadr T) (+ k 1))) (else #f))))
@@ -1514,8 +1526,12 @@
 							(lets ((rname (sym name "__rc"))
 									(px (mapn (λ (x j) (cons x (proj j n 'X))) xs (iota1 n)))
 									(sites (rec-sites env (subst-term value px) '(wtru)))
+									(calls (rec-calls value '(wtru)))
+									(packed (λ (c) (cons (subst-term (car c) px) (subst-term (cdr c) px))))
+									(lost (find (λ (c) (not (any (λ (s) (site-of? (packed c) s)) sites))) calls))
+									(_ (if lost (fail-unused no f (cdr lost))))
 									# natv of a Nat parameter, else sx_size of any, C's decreases picked by 'auto
-									(rm (or (rec-measure f sites n)
+									(rm (or (and (rec-measure f (map packed calls) n) (rec-measure f sites n))
 										(fail no "function " (sx-fn-name f) ": no parameter that every recursive call takes to a part of it, "
 											"sx_arg1^K or nat_pred of a Nat, sx_argK of sx_argK .. of any")))
 									(m (and (eq? (car rm) 'natv) (cdr rm)))
