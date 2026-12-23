@@ -1,17 +1,34 @@
 import "machine.mm0";
 import "../../../model/linux/io.mm0";
---| The first primitives. Their values: true, the integers `N` and `-1 - N`, the symbol whose name is the number `N`, and what
---| `main` gets, which lets a program touch the world. A character is an integer
+import "../../sx/text/grammar.mm0";
+--| The first primitives. Their values: true; the integers `N` and `-1 - N`; the integer `Z` by the natural `M` where that is no
+--| integer, in lowest terms; symbols, strings and vectors of the list `L`; a record of the type `T` with the fields `G`, a map from
+--| names; and what `main` gets, which lets a program touch the world. A character is an integer, and a symbol has a list of them
 def lp_true: class = $ pr (Tb1 (Tb1 u1)) mz $;
 def lp_nat (N: class): class = $ pr u8 N $;
 def lp_neg (N: class): class = $ pr (Tb1 u4) N $;
-def lp_sym (N: class): class = $ pr (Tb0 (Tb1 u2)) N $;
+def lp_sym (L: class): class = $ pr (Tb0 (Tb1 u2)) L $;
 def lp_sys: class = $ pr (Tb1 (Tb1 u2)) mz $;
+def lp_rat (Z M: class): class = $ pr (Tb0 (Tb0 (Tb1 u1))) (pr Z M) $;
+def lp_str (L: class): class = $ pr (Tb1 (Tb0 (Tb1 u1))) L $;
+def lp_vec (L: class): class = $ pr (Tb0 (Tb1 (Tb1 u1))) L $;
+def lp_record (T G: class): class = $ pr (Tb1 (Tb1 (Tb1 u1))) (pr T G) $;
 def lp_two (V W: class): class = $ lm_pair V (lm_one W) $;
+--| A list of integers: `C`, then `L`
+def lp_c (C L: class): class = $ lm_pair (lp_nat C) L $;
+def lp_c2 (A B L: class): class = $ lp_c A (lp_c B L) $;
+def lp_c3 (A B C L: class): class = $ lp_c A (lp_c2 B C L) $;
 --| `Z` is the integer `A - B`
 def lp_diff (Z A B: class) (.n: set): wff = $ (pNat A /\ pNat B) /\
   E. n (finiteNat n /\ (Z = lp_nat n /\ A = pAdd B n \/ Z = lp_neg n /\ B = pAdd A (ms n))) $;
 def lp_isInt (Z: class) (.a .b: set): wff = $ E. a E. b lp_diff Z a b $;
+--| `Z / Q` is `(A - B) / M`; `V` is that number, an integer or in lowest terms
+def lp_ratio (Z Q A B M: class) (.a .b: set): wff = $ (pNat Q /\ ~ Q = mz) /\
+  E. a E. b (lp_diff Z a b /\ pAdd (pMul a M) (pMul B Q) = pAdd (pMul b M) (pMul A Q)) $;
+def lp_num (V A B M: class) (.z .q .y .p: set): wff = $ ((pNat A /\ pNat B) /\ (pNat M /\ ~ M = mz)) /\
+  E. z E. q ((lp_ratio z q A B M /\ A. y A. p (lp_ratio y p A B M -> ~ paLT p q)) /\
+    (q = u1 /\ V = z \/ ~ q = u1 /\ V = lp_rat z q)) $;
+def lp_isNum (V: class) (.a .b .m: set): wff = $ E. a E. b E. m lp_num V a b m $;
 def lp_isProc (F: class) (.x: set): wff =
   $ E. x ((F = pr (Tb1 u1) x \/ F = pr u4 x) \/ (F = pr (Tb1 u2) x \/ F = pr (Tb0 (Tb1 u1)) x)) $;
 --| `V` says whether `A`; only one answer
@@ -63,17 +80,40 @@ def lp_unary (N X V: class) (.y .n: set): wff = $
 def lp_binary (N X Y V: class): wff = $
   N = lp_cons /\ V = lm_pair X Y \/
   N = lp_eq /\ lp_same V X Y (lp_small X) \/
-  N = lp_eqv /\ lp_same V X Y (lp_small X \/ lp_isInt X) $;
-def lp_arith (N X Y V: class) (.a .b .c .d .r: set): wff = $ E. a E. b E. c E. d ((lp_diff X a b /\ lp_diff Y c d) /\ (
-  N = lp_add /\ lp_diff V (pAdd a c) (pAdd b d) \/
-  N = lp_sub /\ lp_diff V (pAdd a d) (pAdd b c) \/
-  N = lp_mul /\ lp_diff V (pAdd (pMul a c) (pMul b d)) (pAdd (pMul a d) (pMul b c)) \/
-  N = lp_equal /\ lp_says V (X = Y) \/
-  N = lp_less /\ lp_says V (paLT (pAdd a d) (pAdd c b)) \/
-  N = lp_quotient /\ E. r lp_divides V r X Y \/
-  N = lp_remainder /\ E. r lp_divides r V X Y)) $;
+  N = lp_eqv /\ lp_same V X Y (lp_small X \/ lp_isNum X) $;
+def lp_arith (N X Y V: class) (.a .b .c .d .m .n .r: set): wff = $
+  E. a E. b E. m E. c E. d E. n ((lp_num X a b m /\ lp_num Y c d n) /\ (
+    N = lp_add /\ lp_num V (pAdd (pMul a n) (pMul c m)) (pAdd (pMul b n) (pMul d m)) (pMul m n) \/
+    N = lp_sub /\ lp_num V (pAdd (pMul a n) (pMul d m)) (pAdd (pMul b n) (pMul c m)) (pMul m n) \/
+    N = lp_mul /\ lp_num V (pAdd (pMul a c) (pMul b d)) (pAdd (pMul a d) (pMul b c)) (pMul m n) \/
+    N = lp_equal /\ lp_says V (X = Y) \/
+    N = lp_less /\ lp_says V (paLT (pAdd (pMul a n) (pMul d m)) (pAdd (pMul b n) (pMul c m))))) \/
+  E. r (N = lp_quotient /\ lp_divides V r X Y \/ N = lp_remainder /\ lp_divides r V X Y) $;
+--| The procedures of a record type `T`: it makes a record of its arguments by the parameters `Q`; tests; gets the field `X`
+def lp_maker (T Q: class): class = $ pr u1 (pr T Q) $;
+def lp_tester (T: class): class = $ pr u2 (pr T mz) $;
+def lp_getter (T X: class): class = $ pr (Tb1 u1) (pr T X) $;
+def lp_fields (N A V: class) (.t .q .g .x: set): wff = $ E. t (
+  E. q E. g (N = lp_maker t q /\ (lm_binds q A mz g /\ V = lp_record t g)) \/
+  E. x (N = lp_tester t /\ (A = lm_one x /\ lp_says V (E. g x = lp_record t g))) \/
+  E. x E. g (N = lp_getter t x /\ (A = lm_one (lp_record t g) /\ pr x V e. g))) $;
 def lp_pure (N A V: class) (.x .y: set): wff = $ E. x (A = lm_one x /\ lp_unary N x V) \/
-  E. x E. y (A = lp_two x y /\ (lp_binary N x y V \/ lp_arith N x y V)) $;
+  E. x E. y (A = lp_two x y /\ (lp_binary N x y V \/ lp_arith N x y V)) \/ lp_fields N A V $;
+--| Unicode: `C` is a code point that is no surrogate; the octets of the list `L` are UTF-8 of `C`, in the shortest form, then `M`
+def lp_scalar (C: class): wff = $ paLT C (pAdd u100000 u10000) /\ ~ sxt_from (pAdd (pAdd u8000 u4000) (pAdd u1000 u800)) C
+  (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1))))))))))))))) $;
+def lp_more (A B C: class): wff = $ paLT B u40 /\ C = pAdd (pMul A u40) B $;
+def lp_rune (C L M: class) (.a .b .c .d .e .f: set): wff = $
+  paLT C u80 /\ L = lp_c C M \/
+  E. a E. b (((paLT a u20 /\ lp_more a b C) /\ ~ paLT C u80) /\ L = lp_c2 (pAdd (pAdd u80 u40) a) (pAdd u80 b) M) \/
+  E. a E. b E. c E. e (((paLT a u10 /\ (lp_more a b e /\ lp_more e c C)) /\ (~ paLT C u800 /\ lp_scalar C)) /\
+    L = lp_c3 (pAdd (pAdd u80 (pAdd u40 u20)) a) (pAdd u80 b) (pAdd u80 c) M) \/
+  E. a E. b E. c E. d E. e E. f (((paLT a u8 /\ (lp_more a b e /\ (lp_more e c f /\ lp_more f d C))) /\ (~ paLT C u10000 /\ lp_scalar C)) /\
+    L = lp_c2 (pAdd (pAdd (pAdd u80 u40) (pAdd u20 u10)) a) (pAdd u80 b) (lp_c2 (pAdd u80 c) (pAdd u80 d) M)) $;
+--| The octets of the list `O` are the code points of the list `L`
+def lp_decodesRule (.i .y .c .o .p .l: set): class = $ relationClass i y (y = pr lm_nil lm_nil \/
+  E. c E. o E. p E. l ((pr p l e. i /\ lp_rune c o p) /\ y = pr o (lp_c c l))) $;
+def lp_decodes (O L: class): wff = $ sx_ind lp_decodesRule (pr O L) $;
 --| The list `L` has the octets `S`
 def lp_octetsRule (.i .y .b .l .s: set): class = $ relationClass i y (y = pr lm_nil bytes_empty \/
   E. b E. l E. s ((pr l s e. i /\ word_below word_mod8 b) /\ y = pr (lm_pair (lp_nat b) l) (seq_cons b s))) $;
@@ -84,11 +124,11 @@ def lm_ok: class = $ pr mz mz $;
 def lm_out (S T: class): class = $ pr u2 (pr S T) $;
 def lm_in (S: class): class = $ pr (Tb1 u1) S $;
 def lm_inFailed: class = $ pr (Tb1 u2) mz $;
---| The primitive `N` gives the values `V` for the arguments `A`, or `mz` for the end, with the event `E`: `(error OCTETS)`,
---| `(exit sys 0)`, `(write sys OCTETS)`, whether it wrote all, and `(read sys N)`, up to `N` octets. To exit with anything else is
---| an error
-def lp_effect (N A E V: class) (.x .s .t .n .k .w: set): wff = $
-  (N = lp_error /\ V = mz) /\ E. x E. s ((A = lm_one x /\ lp_octets x s) /\ E = lm_err s) \/
+--| The primitive `N` gives the values `V` for the arguments `A`, or `mz` for the end, with the event `E`: `(error STRING)`,
+--| `(exit sys 0)`, `(write-stdout sys OCTETS)`, whether it wrote all, and `(read-stdin sys N)`, up to `N` octets. To exit with
+--| anything else is an error
+def lp_effect (N A E V: class) (.x .o .s .t .n .k .w: set): wff = $
+  (N = lp_error /\ V = mz) /\ E. x E. o E. s ((A = lm_one (lp_str x) /\ (lp_decodes o x /\ lp_octets o s)) /\ E = lm_err s) \/
   (N = lp_exit /\ V = mz) /\ (A = lp_two lp_sys (lp_nat mz) /\ E = lm_ok) \/
   N = lp_write /\ E. x E. s E. t E. w (((A = lp_two lp_sys x /\ lp_octets x s) /\ (E = lm_out s t /\ io_starts s t)) /\
     (V = lm_one w /\ lp_says w (t = s))) \/

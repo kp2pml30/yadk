@@ -1,9 +1,27 @@
 # Programs with what they write, by hand. In an expression `(t E)` writes the value of E and gives it, and `sys` is what main got;
-# at the end its value is written. A symbol is written as ', a procedure as p
+# at the end its value is written. A symbol is written as ', a procedure and any other value as p
 (define-library (frontend lisp tests cases)
 	(import (owl toplevel))
-	(export expressions failures programs worlds full refused differences)
+	(export text expressions failures programs texts unreadable worlds full refused differences)
 	(begin
+		# the text of a pair, by that of its parts
+		(define (listed text d)
+			(let loop ((d (cdr d)) (t (str "(" (text (car d)))))
+				(cond ((null? d) (str t ")")) ((pair? d) (loop (cdr d) (str t " " (text (car d))))) (else (str t " . " (text d) ")")))))
+		(define (datum d) (cond ((null? d) "()") ((pair? d) (listed datum d)) ((symbol? d) (str d)) (else (str* d))))
+		# The cases are written with short names, and `(lambda (a) r E)` for `(lambda (a . r) E)`. The text of a datum with them
+		(define names
+			'((true . "#t") (false . "#f") (callcc . "call/cc") (cwv . "call-with-values") (rec . "letrec") (add . "+") (sub . "-") (mul . "*")
+				(equal . "=") (less . "<") (write . "write-stdout") (read . "read-stdin")))
+		(define (text d)
+			(cond
+				((symbol? d) (cond ((assq d names) => cdr) (else (str d))))
+				((null? d) "()")
+				((not (pair? d)) (str* d))
+				((and (eq? (car d) 'quote) (= (length d) 2)) (str "'" (datum (cadr d))))
+				((and (eq? (car d) 'lambda) (= (length d) 4)) (str "(lambda " (datum (append (cadr d) (caddr d))) " " (text (cadddr d)) ")"))
+				(else (listed text d))))
+
 		# (OUTPUT E)
 		(define expressions
 			'(
@@ -74,7 +92,13 @@
 				("0" (rec ((loop (lambda (n) (if (equal n 0) 0 (apply loop (cons (sub n 1) '())))))) (loop 9000)))
 				("0" (rec ((loop (lambda (n) (if (equal n 0) 0 (callcc (lambda (k) (loop (sub n 1)))))))) (loop 9000)))
 				("0" (rec ((loop (lambda (n) (if (equal n 0) 0 (cwv (lambda () (values (sub n 1) 2)) (lambda (a b) (loop a))))))) (loop 9000)))
-				("120" (rec ((f (lambda (n) (if (less n 1) 1 (mul n (f (sub n 1))))))) (f 5)))))
+				("120" (rec ((f (lambda (n) (if (less n 1) 1 (mul n (f (sub n 1))))))) (f 5)))
+				# datums that stand for themselves
+				("1" (if () 1 2)) ("1" (if "" 1 2)) ("(-5 97 10)" '(-5 #\a #\newline)) ("p" #(1 a "b")) ("(#f #f #f)" (cons (pair? "ab") (cons (null? #()) (cons (symbol? "a") '()))))
+				# rationals
+				("(#t #f #f)" (cons (equal 1/2 2/4) (cons (integer? 1/2) (cons (less 1/2 1/3) '())))) ("5" (mul 6 (add 1/2 1/3))) ("-1" (mul 6 (sub 1/3 1/2)))
+				("1" (add 1/2 1/2)) ("-2" (mul -2/3 3)) ("(#t #t #f)" (cons (less -1/2 0) (cons (eqv? 1/2 (add 1/4 1/4)) (cons (equal 1/2 -1/2) '()))))
+				("(#t . #t)" (cons (less 1/3 1/2) (less 0 1/100000000000000000000)))))
 
 		# (OUTPUT E): the output before the error
 		(define failures
@@ -93,8 +117,8 @@
 				("" (cwv (lambda () (values 1 2)) (lambda (x) x))) ("" (cwv (lambda () (values)) (lambda (x) x))) ("" (cwv 5 (lambda (x) x)))
 				# apply
 				("" (apply add '(1))) ("" (apply add 5)) ("" (apply add (cons 1 2))) ("" (apply add (cons 1 (cons 2 3)))) ("" (apply 5 '())) ("" (apply))
-				("" (callcc 5)) ("7" (callcc (lambda (k) (add (t 7) (k (car 5)))))) ("" (error '(65))) ("3" (add (t 3) (error '()))) ("" (exit sys 256)) ("" (exit sys (sub 0 1)))
-				("" (exit sys 'a)) ("" (exit 5 0))))
+				("" (callcc 5)) ("7" (callcc (lambda (k) (add (t 7) (k (car 5)))))) ("" (error "A")) ("3" (add (t 3) (error ""))) ("" (error "\"λ\n")) ("" (error 'a)) ("" (error '(65))) ("" (exit sys 256)) ("" (exit sys (sub 0 1)))
+				("" (exit sys 'a)) ("" (exit 5 0)) ("" (quotient 1/2 1)) ("" (add 1/2 'a)) ("" (less 1/2 'a)) ("" (add "1" 1)) ("" (car "a")) ("" ("a" 1)) ("" (#(1) 0))))
 
 		# (OUTPUT STATUS FORM ...): whole programs. `(out E)` is a main that writes the digit E
 		(define programs
@@ -110,7 +134,27 @@
 				("" 0 5 (cons 1 2) (define main (lambda (sys) 0))) ("" 1 (car 0) (define main (lambda (sys) 0)))
 				# a continuation taken in a form has the forms behind it
 				("3" 0 (define p (callcc (lambda (k) (cons k 0)))) (define go (lambda (p) (if (less (cdr p) 3) ((car p) (cons (car p) (add 1 (cdr p)))) (cdr p))))
-					(define r (go p)) (out r))))
+					(define r (go p)) (out r))
+				# record types
+				("1" 0 (define-record-type point (make-point x y) point? (y point-y) (x point-x)) (out (point-x (make-point 1 2))))
+				("2" 0 (define-record-type point (make-point y x) point? (x point-x)) (out (point-x (make-point 1 2))))
+				("3" 0 (define-record-type p (mk) p?) (out (if (p? (mk)) (if (p? 5) 0 (if (pair? (mk)) 1 (if (procedure? (mk)) 2 (if (procedure? mk) 3 4)))) 5)))
+				("7" 0 (define-record-type p (mk x) p? (x a) (x b)) (define old b) (define b 5) (out (old (mk 7))))
+				("" 1 (define-record-type p (mk x) p? (x px)) (out (px (mk 1 2)))) ("" 1 (define-record-type p (mk x) p? (x px)) (out (p? (mk 1) 2))) ("" 1 (define-record-type p (mk x) p? (x px)) (out (px)))))
+
+		# (OUTPUT TEXT ...): expressions as texts, for what the forms above cannot show. `same` compares lists, symbols and numbers
+		(define texts
+			'(("#t" "(same 'a '|a|)") ("#t" "(same 'aB '|a\\x42;|)") ("#t" "(same '|a b\\|| '|a\\x20;b\\x7C;|)") ("#t" "(same 'λ '|\\x3bb;|)") ("#f" "(same 'a 'A)")
+				("#t" "(same ''a '(quote a))") ("#t" "(same '`(a ,b ,@c) '(quasiquote (a (unquote b) (unquote-splicing c))))") ("#t" "(same ', a ',a)")
+				("#t" "(same '( . a) 'a)") ("#t" "(same '(a . (b . (c))) '(a b c))") ("#t" "(same '(a .b) '(a |.b|))") ("#t" "(same '(a.b ... .. -.5 +.a 1/2) '(|a.b| |...| |..| |-.5| |+.a| 2/4))")
+				("#t" "(same '(- + -> -a +-1 ->x) '(|-| |+| |->| |-a| |+-1| |->x|))") ("#t" "(same '(1|a|b'c) '(1 a b (quote c)))") ("p" "\"a\"")
+				("(97 0 7 8 9 10 13 27 32 127 955 40)" "'(#\\a #\\null #\\alarm #\\backspace #\\tab #\\newline #\\return #\\escape #\\space #\\delete #\\λ #\\()")
+				("(255 255 -255 -1 1 0 7)" "'(#xff #x+fF #x-FF -1 +1 -0 007)") ("(1 2 3)" "'(1 # 5 6\n2 #| 7 \n 8 | # |# 3)") ("(#t #f () ())" "'(#true #false #null #n)")
+				("5" "( + 2\t3)") ("5" "(+ 2 3) # the end") ("5" "#\n#|a|##||##|||#(+ 2 3)")
+				("p" "\"\\x41;\\a\\b\\n\\r\\t\\\"\\\\\\|\\  \n  b\\   \"") ("p" "#\"a\\n\"") ("p" "\"\"") ("p" "#(1 () #n \"a\" |b| #(#f))") ("p" "'#()")))
+		# Texts that no reader takes
+		(define unreadable
+			'("(" ")" "(1 . 2 3)" "'" "(a .)" "#T" "{" "[a]" "a;b" "\\" "#;a" "\"a\\q\"" "\"a" "|a" "|a\\ b|" "#|a" "\"\\x;\"" "\"\\x41\"" "#x" "#x-" "`" "(')" "a ." ". a"))
 
 		# (READS WRITES OUTPUT STATUS E): a main with the body E in the world (READS . WRITES) of eval.scm
 		(define worlds
@@ -142,11 +186,15 @@
 		# a STATUS `load` is that of a text that is no program
 		(define differences
 			'(("" 1 (forms (define main (lambda (sys) 7))) #false "" 7 quiet) ("" 1 (exit sys 255) #false "" 255 quiet)
-				# the octets of a message are a list there, and it is written as one
-				("" 1 (error '(65)) "(error '(65))" "" 1 error "error: (65)\n")
-				("" 1 (less 1 'a) "(< 1 'a)" "#f" 0 quiet) ("" 1 (equal 1 '()) "(= 1 '())" "#f" 0 quiet)
+				("" 1 (less 1 'a) #false "#f" 0 quiet) ("" 1 (equal 1 '()) #false "#f" 0 quiet)
+				# more than 2 arguments
+				("" 1 (add 1 2 3) #false "6" 0 quiet) ("" 1 (less 1 2 3) #false "#t" 0 quiet)
 				# a list taken for an integer: the pairs of a big one are the same in memory
-				("" 1 ((lambda (x) 1) (add 0 '(1))) "((lambda (x) 1) (+ 0 '(1)))" "1" 0 quiet) ("" 1 (mul 0 '(1)) "(* 0 '(1))" "0" 0 quiet)
+				("" 1 ((lambda (x) 1) (add 0 '(1))) #false "1" 0 quiet) ("" 1 (mul 0 '(1)) #false "0" 0 quiet)
+				# a record is a tuple there, whose field a getter takes from anything, and its type is the name
+				("" 1 (forms (define-record-type p (mk x) p? (x px)) (define main (lambda (sys) (if (px 5) 1 0)))) #false "" 0 quiet)
+				("" 0 (forms (define-record-type p (mk x) p? (x px)) (define old p?) (define-record-type p (mk2 x) p? (x px2))
+					(define main (lambda (sys) (if (old (mk2 1)) 1 0)))) #false "" 1 quiet)
 				# a call of a lambda written there: a wrong number of arguments fails the load, or for no parameters is let pass
 				("12" 1 ((lambda (x) x) (t 1) (t 2)) #false "" 1 error) ("2" 1 ((lambda () 1) (t 2)) #false "1" 0 quiet)
 				# the compiler fails: a lambda with a rest parameter in an operand for a letrec procedure; an operator that is a call-with-values
@@ -165,7 +213,5 @@
 				# at most 64 arguments there
 				("0" 0 (forms (define long (lambda (n l) (if (less n 1) l (long (sub n 1) (cons n l))))) (define all (lambda () r r))
 					(define main (lambda (sys) (if (write sys (cons (add 47 (car (apply all (long 65 '())))) '())) 0 1)))) #false "" 1 error)
-				# () is a constant there without a quote
-				("" load (forms (define main (lambda (sys) (if () 0 1)))) #false "" 0 quiet)
 				# internal defines, in the order of dependency there
 				("120" 0 ((lambda (a) ((lambda (b) 0) (t 2))) (t 1)) "(let () (define a (begin (t 1) (g))) (define b (t 2)) (define (g) 1) 0)" "210" 0 quiet)))))

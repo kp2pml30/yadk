@@ -4,7 +4,7 @@ import "example.mm0";
 --| gives the value that the executable one of eval.scm gives, `lm_gives lp_table E V`; each primitive without an event is in
 --| some. For an error it derives that the machine gets to a state that is not the end and has no step, but only where the form of
 --| the state shows it: not for the arguments of a closure, a primitive or `apply`. Here 3 of the values in words, and the rows
---| of the primitives with an event.
+--| of records and of the primitives with an event.
 --| A call with 1 operand, with 2; a lambda with 1 parameter, with 2
 def lmr_call (F A: class): class = $ lm_call (lm_arg F (lm_arg A lm_end)) $;
 def lmr_call2 (F A B: class): class = $ lm_call (lm_arg F (lm_arg A (lm_arg B lm_end))) $;
@@ -35,9 +35,18 @@ theorem lmr_again: $ lm_gives lp_table
 theorem lmr_octetsEnd: $ lp_octets lm_nil bytes_empty $;
 theorem lmr_octetsCons (b l s k: set): $ word_below word_mod8 b /\ (lp_octets l s /\ bytes_seq s k) ->
   lp_octets (lm_pair (lp_nat b) l) (seq_cons b s) $;
---| `(error L)`, `(exit sys 0)`, `(write sys L)` where all is written and where only the first octets `t` are, `(read sys n)` that
---| gives at most `n` octets, none at the end, and one that fails
-theorem lmr_error (l s: set): $ lp_octets l s -> pr lp_error (pr (lm_one l) (pr (lm_err s) mz)) e. lp_table $;
+--| `(error STRING)` for the string of the code points `l`, whose octets are `s`
+theorem lmr_error (l o s: set): $ lp_decodes o l /\ lp_octets o s ->
+  pr lp_error (pr (lm_one (lp_str l)) (pr (lm_err s) mz)) e. lp_table $;
+--| A record of the type `t` is made; the test of `t` is true of it and false of one of another type; the field `x` of it
+theorem lmr_make (t q a g: set): $ lm_binds q a mz g -> pr (lp_maker t q) (pr a (pr mz (lm_one (lp_record t g)))) e. lp_table $;
+theorem lmr_isOf (t g: set): $ pr (lp_tester t) (pr (lm_one (lp_record t g)) (pr mz (lm_one lp_true))) e. lp_table $;
+theorem lmr_isNotOf (t u g: set): $ ~ u = t ->
+  pr (lp_tester t) (pr (lm_one (lp_record u g)) (pr mz (lm_one lm_false))) e. lp_table $;
+theorem lmr_get (t x v g: set): $ pr x v e. g ->
+  pr (lp_getter t x) (pr (lm_one (lp_record t g)) (pr mz (lm_one v))) e. lp_table $;
+--| `(exit sys 0)`, `(write-stdout sys L)` where all is written and where only the first octets `t` are, `(read-stdin sys n)`
+--| that gives at most `n` octets, none at the end, and one that fails
 theorem lmr_exit: $ pr lp_exit (pr (lp_two lp_sys (lp_nat mz)) (pr lm_ok mz)) e. lp_table $;
 theorem lmr_writeAll (l s: set): $ lp_octets l s /\ io_starts s s ->
   pr lp_write (pr (lp_two lp_sys l) (pr (lm_out s s) (lm_one lp_true))) e. lp_table $;

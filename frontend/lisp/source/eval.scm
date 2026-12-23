@@ -1,76 +1,10 @@
-# machine.mm0, primitives.mm0 and text.mm0 as a program, for tests and to find proofs: nothing trusts it. Expressions, values and
-# states are the tuples of the .mm0 files, `pr A B` as `(A . B)`; a map is 0, `(set MAP NAME VALUE)` or `(rec R G)`
+# machine.mm0 and primitives.mm0 as a program, for tests and to find proofs: nothing trusts it. Expressions, values and states are
+# the tuples of the .mm0 files, `pr A B` as `(A . B)`; a map is 0, `(set MAP NAME VALUE)` or `(rec R G)`
 (define-library (frontend lisp source eval)
-	(import (owl toplevel))
-	(export name program expression start step run calm lookup one value->int)
+	(import (owl toplevel)
+		(only (frontend lisp source reader) ratio encode))
+	(export start step run calm lookup one value->int)
 	(begin
-		# -- text.mm0. A name is the number of its octets; NO takes what is no program
-		(define (name x) (fold (λ (n c) (+ (* 256 n) c)) 0 (string->list (symbol->string x))))
-		(define keywords '(lambda rec if define quote))
-		(define globals
-			'((true 7 . 0) (false 1 . 0) (values 5 . 0) (callcc 5 . 1) (cwv 5 . 2) (apply 5 . 3) (cons 6 . 0) (car 6 . 1) (cdr 6 . 2) (null? 6 . 3)
-				(pair? 6 . 4) (eq? 6 . 5) (eqv? 6 . 6) (add 6 . 7) (sub 6 . 8) (mul 6 . 9) (quotient 6 . 10) (remainder 6 . 11) (equal 6 . 12) (less 6 . 13)
-				(integer? 6 . 14) (symbol? 6 . 15) (boolean? 6 . 16) (procedure? 6 . 17) (error 6 . 18) (exit 6 . 19) (write 6 . 20) (read 6 . 21)))
-		(define (shape? d n) (and (list? d) (= (length d) n)))
-		(define (free x no) (if (and (symbol? x) (not (memq x keywords))) (name x) (no (list 'name x))))
-		(define (datum d no)
-			(cond
-				((null? d) '(0 . 0))
-				((symbol? d) (cons 10 (name d)))
-				((and (integer? d) (>= d 0)) (cons 8 d))
-				((pair? d) (ilist 2 (datum (car d) no) (datum (cdr d) no)))
-				(else (no (list 'datum d)))))
-		# (Q . the names of D and NAMES)
-		(define (params d end names no)
-			(cond
-				((null? d) (cons end names))
-				((pair? d)
-					(lets ((x (free (car d) no)) (r (params (cdr d) end names no)))
-						(if (memv x (cdr r)) (no (list 'twice (car d))) (cons (ilist 2 x (car r)) (cons x (cdr r))))))
-				(else (no (list 'parameters d)))))
-		(define (expr s d no)
-			(define (body q b) (ilist 2 (car q) (expr (append (cdr q) s) b no)))
-			(cond
-				((symbol? d)
-					(let ((x (free d no)))
-						(cond ((memv x s) (cons 0 x)) ((assq d globals) => (λ (g) (cons 1 (cdr g)))) (else (no (list 'unbound d))))))
-				((integer? d) (cons 1 (datum d no)))
-				((not (and (pair? d) (list? d))) (no (list 'form d)))
-				((not (memq (car d) keywords)) (cons 5 (foldr (λ (d e) (ilist 7 (expr s d no) e)) '(6 . 0) d)))
-				((and (eq? (car d) 'quote) (shape? d 2)) (cons 1 (datum (cadr d) no)))
-				((and (eq? (car d) 'if) (shape? d 4)) (ilist 4 (expr s (cadr d) no) (expr s (caddr d) no) (expr s (cadddr d) no)))
-				((and (eq? (car d) 'lambda) (shape? d 3)) (body (params (cadr d) '(0 . 0) '() no) (caddr d)))
-				((and (eq? (car d) 'lambda) (shape? d 4))
-					(let ((r (free (caddr d) no))) (body (params (cadr d) (cons 1 r) (list r) no) (cadddr d))))
-				((and (eq? (car d) 'rec) (shape? d 3) (list? (cadr d)) (all (λ (b) (shape? b 2)) (cadr d)))
-					(lets ((names (cdr (params (map car (cadr d)) '(0 . 0) '() no))) (s (append names s)))
-						(ilist 3
-							(foldr
-								(λ (b r)
-									(let ((f (expr s (cadr b) no)))
-										(if (= (car f) 2) (list 'set r (name (car b)) (cdr f)) (no (list 'lambda b)))))
-								0 (cadr d))
-							(expr s (caddr d) no))))
-				(else (no (list 'form d)))))
-		(define (bind x a b) `(5 7 (2 (2 ,x 0 . 0) . ,b) 7 ,a 6 . 0))
-		(define (forms s ds no)
-			(cond
-				((null? ds)
-					(let ((n (name 'main))) (if (memv n s) `(5 7 (1 6 . 19) 7 (0 . 0) 7 (5 7 (0 . ,n) 7 (0 . 0) 6 . 0) 6 . 0) (no '(main)))))
-				((and (pair? (car ds)) (eq? (caar ds) 'define))
-					(let ((d (car ds)))
-						(if (shape? d 3)
-							(lets ((x (free (cadr d) no)) (a (caddr d)) (rest (forms (cons x s) (cdr ds) no)))
-								(if (and (pair? a) (eq? (car a) 'lambda))
-									(bind x (ilist 3 (list 'set 0 x (cdr (expr (cons x s) a no))) (cons 0 x)) rest)
-									(bind x (expr s a no) rest)))
-							(no (list 'form d)))))
-				(else (let ((e (expr s (car ds) no))) (bind 1 e (forms s (cdr ds) no))))))
-		# the expression of a list of forms, of 1 closed datum; `(no WHY)` when there is none
-		(define (try f) (call/cc (λ (k) (f (λ (why) (k (list 'no why)))))))
-		(define (program ds) (try (λ (no) (forms '() ds no))))
-		(define (expression d) (try (λ (no) (expr '() d no))))
-
 		# -- Values
 		(define (one v) (ilist 2 v '(0 . 0)))
 		(define (int n) (if (< n 0) (cons 9 (- -1 n)) (cons 8 n)))
@@ -105,8 +39,13 @@
 						(if same? (not (or (memv (car x) '(0 1 7 10 11)) (small x))) (and (proc? x) (proc? y)))))))
 		(define (pure v) (list 0 (one v) #false))
 		(define (test ok) (λ (x) (pure (bool (ok x)))))
-		(define (arith f) (λ (x y) (and (int? x) (int? y) (f (value->int x) (value->int y)))))
-		(define (divided f) (arith (λ (x y) (and (not (= y 0)) (pure (int (f x y)))))))
+		(define (divided f)
+			(λ (x y) (and (int? x) (int? y) (not (= (value->int y) 0)) (pure (int (f (value->int x) (value->int y)))))))
+		# a number as (N . M) for N / M
+		(define (fraction v)
+			(case (car v) ((8 9) (cons (value->int v) 1)) ((12) (cons (value->int (cadr v)) (cddr v))) (else #false)))
+		(define (arith f)
+			(λ (x y) (lets ((p (fraction x)) (q (fraction y))) (and p q (pure (f (car p) (cdr p) (car q) (cdr q)))))))
 		(define unary
 			(list
 				(cons 1 (λ (x) (and (pair-value? x) (pure (cadr x)))))
@@ -117,20 +56,20 @@
 				(cons 15 (test (λ (x) (= (car x) 10))))
 				(cons 16 (test (λ (x) (or (= (car x) 7) (equal? x '(1 . 0))))))
 				(cons 17 (test proc?))
-				(cons 18 (λ (x) (let ((s (octets x))) (and s (list (cons 1 s) 0 #false)))))))
+				(cons 18 (λ (x) (and (= (car x) 13) (list (cons 1 (encode (cdr x))) 0 #false))))))
 		(define (sys? x) (= (car x) 11))
 		(define binary
 			(list
 				(cons 0 (λ (x y) (pure (ilist 2 x y))))
 				(cons 5 (same (λ (x) (and (int? x) (< (abs (value->int x)) 16777216)))))
-				(cons 6 (same int?))
-				(cons 7 (arith (λ (x y) (pure (int (+ x y))))))
-				(cons 8 (arith (λ (x y) (pure (int (- x y))))))
-				(cons 9 (arith (λ (x y) (pure (int (* x y))))))
+				(cons 6 (same fraction))
+				(cons 7 (arith (λ (a m c n) (ratio (+ (* a n) (* c m)) (* m n)))))
+				(cons 8 (arith (λ (a m c n) (ratio (- (* a n) (* c m)) (* m n)))))
+				(cons 9 (arith (λ (a m c n) (ratio (* a c) (* m n)))))
 				(cons 10 (divided quotient))
 				(cons 11 (divided remainder))
-				(cons 12 (arith (λ (x y) (pure (bool (= x y))))))
-				(cons 13 (arith (λ (x y) (pure (bool (< x y))))))
+				(cons 12 (arith (λ (a m c n) (bool (and (= a c) (= m n))))))
+				(cons 13 (arith (λ (a m c n) (bool (< (* a n) (* c m))))))
 				(cons 19 (λ (s n) (and (sys? s) (equal? n '(8 . 0)) (list '(0 . 0) 0 #false))))))
 		# A world is (READS . WRITES), what is to come: of stdin, each a list of octets or `failed`, and after the last its end; of
 		# stdout, how many octets each write takes, and after the last all
@@ -152,9 +91,18 @@
 							(let ((more (drop (car reads) (length (cdr e))))) (cons (if (null? more) (cdr reads) (cons more (cdr reads))) writes))))
 					((5) (cons (cdr reads) writes))
 					(else world))))
+		# what makes, tests or gets from a record of the type T
+		(define (fields kind t x as)
+			(let ((of-type? (λ (v) (and (= (car v) 15) (equal? (cadr v) t)))))
+				(cond
+					((= kind 1) (let ((g (binds x (values-of as) 0))) (and g (pure (ilist 15 t g)))))
+					((not (= (length as) 1)) #false)
+					((= kind 2) (pure (bool (of-type? (car as)))))
+					(else (and (of-type? (car as)) (pure (lookup (cddr (car as)) x)))))))
 		(define (primitive n as world)
 			(cond
 				((not as) #false)
+				((pair? n) (fields (car n) (cadr n) (cddr n) as))
 				((and (= n 20) (= (length as) 2) (sys? (car as)) (octets (cadr as))) => (λ (l) (write-to (cdr world) l)))
 				((and (= n 21) (= (length as) 2) (sys? (car as)) (= (car (cadr as)) 8) (> (cdr (cadr as)) 0)) (read-from (car world) (cdr (cadr as))))
 				((and (= (length as) 1) (assv n unary)) => (λ (f) ((cdr f) (car as))))

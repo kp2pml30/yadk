@@ -2,7 +2,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (frontend lisp source text) flat)
+		(only (frontend lisp source primitives) flat)
 		(prefix (only (frontend lisp source text) F)frontend/lisp/source/text:)
 		(prefix (only (model linux io-history) F) model/linux/io-history:)
 		(prefix (only (model linux elf) F) model/linux/elf:))
@@ -21,7 +21,7 @@
 		(def F lk_tells ((S G H class) (dummy t g set)) wff
 			#"E. t E. g (lk_writes u2 S t G g /\ (t = S /\ H = g \/ lk_fails u2 S t g H))")
 		(def F lk_said ((M class)) class
-			#"io_cat (io_cat (lt_3 sxt_e lt_r lt_r (lt_3 sxt_o lt_r (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1))))) (lt_1 sxt_space mz))) M) (bytes_one sxt_lf)")
+			#"io_cat (io_cat (seq_cons sxt_e (seq_cons lt_r (seq_cons lt_r (seq_cons sxt_o (seq_cons lt_r (seq_cons lr_colon (bytes_one sxt_space))))))) M) (bytes_one sxt_lf)")
 		(def F lk_event ((E G H class) (dummy n m s t g r set)) wff
 			(flat #"E = lm_ok /\ H = pr (linux_amd64_exitEvent mz) G \/
 				E. m E. g ((E = lm_err m /\ lk_tells (lk_said m) G g) /\ H = pr (linux_amd64_exitEvent u1) g) \/
