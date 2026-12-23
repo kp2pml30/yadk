@@ -11,7 +11,7 @@
 		(only (backend amd64-baseline proof doesconst) octet rest)
 		(prefix (only (backend amd64-bootstrap proof progstore) F) backend/amd64-bootstrap/proof/progstore:)
 		(prefix (only (backend amd64-baseline proof baseop) F) backend/amd64-baseline/proof/baseop:))
-	(export F)
+	(export F base-at base-nums old store addr-nat)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/doesbase"))
 		(import-unit F backend/amd64-bootstrap/proof/progstore:F)
@@ -24,19 +24,25 @@
 		(def F abl_base ((R B class)) wff #"(abl_num B /\ x_word (x_reg R (natv B))) /\ (~ natv B = cpu_rsp /\ ~ natv B = cpu_r12)")
 
 		(define rw (raw 'abl_raw4))
-		# `abl_atBase` at p for the opcode O, by REGS: G -> abl_num R /\ abl_base r B
-		(define (base-at o regs)
-			(let* ((h (λ path `(Lsyl (Lsyl ,(apply pth path) ,regs) anl))) (nums `(iand ,(h 'anl) ,(h 'anr 'anl 'anl))) (obs (fst rw)))
-				`(iand
-					(iand ,(octet 1 (fst (snd obs)) (sxb-natv o)) (iand ,(two 64 2 nums (fst obs) (fst (snd (snd obs))))
-						(iand (mpbird ,(cg 'congr_a64_at same same `(La1i ,(suc 2)) same) ,(octet 3 (snd (snd (snd obs))) (sxb-natv 0)))
-							(mpbird (La1i notor) ,(h 'anr 'anr)))))
-					(iand (iand (Lsyl natvNat (Lsyl anl ,(fst nums))) (Lsyl natvNat (Lsyl anl ,(snd nums)))) ,(h 'anr 'anl 'anr)))))
+		# from REGS: G -> abl_num R /\ abl_base r B, `cpu_baseAt` at p for the ModRM at octet I, by the places of REX, of it and
+		# of the 0 after it; and that the registers are numbers
+		(define (base-reg regs . path) `(Lsyl (Lsyl ,(apply pth path) ,regs) anl))
+		(define (base-at regs i rex modrm zero)
+			`(iand ,(two 64 i `(iand ,(base-reg regs 'anl) ,(base-reg regs 'anr 'anl 'anl)) rex modrm)
+				(iand (mpbird ,(cg 'congr_a64_at same same `(La1i ,(suc i)) same) ,(octet (+ i 1) zero (sxb-natv 0)))
+					(mpbird (La1i notor) ,(base-reg regs 'anr 'anr)))))
+		(define (base-nums regs)
+			`(iand (Lsyl natvNat (Lsyl anl ,(base-reg regs 'anl))) (Lsyl natvNat (Lsyl anl ,(base-reg regs 'anr 'anl 'anl)))))
+		# `abl_atBase` for the opcode O
+		(define (at-base o regs)
+			(let ((obs (fst rw)))
+				`(iand (iand ,(octet 1 (fst (snd obs)) (sxb-natv o)) ,(base-at regs 2 (fst obs) (fst (snd (snd obs))) (snd (snd (snd obs)))))
+					(iand ,(base-nums regs) ,(base-reg regs 'anr 'anl 'anr)))))
 		(theorem F pub abl_doLoadAt ((G wff) (N X V E L T R B J U class) (r k set) (bound s set)
 				(hr #"G -> abl_num R /\ abl_base r B") (hu #"G -> pNat U /\ mem_raw_loadRel k (x_reg r (natv B)) u8 U")
 				(hx #"G /\ x_movEffect r s (natv R) U -> abl_does N X V E L T J s k"))
 			#"G -> abl_does N X V E L T (bl_rm (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R B J) r k"
-			`(!! abl_doesI i p (!! abl_goLoadAt s ,c-code ,(base-at #x8B 'hr) (Lsyl hu anl)
+			`(!! abl_doesI i p (!! abl_goLoadAt s ,c-code ,(at-base #x8B 'hr) (Lsyl hu anl)
 				,(rest (n 4) (snd rw) same '(Lsyl hx (iand (Lsyl anl anl) anr))))))
 
 		# in the context of `abl_doesI` /\ more: a part of its `abl_set`, and of hr
@@ -51,7 +57,7 @@
 			(let ((image (tr (mp* '(!! abp_imgKeep a b c a1 a2 a3) (store 'anr 'anl) (store 'anr 'anr) addr-nat 'anr) (old 'anl 'anl 'anr)))
 					(set `(iand (iand (iand ,(old 'anl 'anl 'anl) (Lsyl anr anr))
 						(iand ,(mp* 'abp_readKeep addr-nat '(Lsyl anl anr) (old 'anl 'anr 'anl)) ,(old 'anl 'anr 'anr))) ,(old 'anr))))
-				`(!! abl_doesI i p (!! abl_goStoreAt m m3 ,c-code ,(base-at #x89 '(Lsyl anl hr))
+				`(!! abl_doesI i p (!! abl_goStoreAt m m3 ,c-code ,(at-base #x89 '(Lsyl anl hr))
 					(Lmpd (Lsyl hs anl) (!! eximd m3 (exp (iand anr ,image))))
 					(Lmpd (iand (iand ,set (Lsyl ,(fst (snd rw)) anl)) (iand (iand ,(pth 'anl 'anr 'anr 'anl) ,(n 4)) (Lsyl ,(snd (snd rw)) anl)))
 						(Lsyl abl_doesOn (Lsyl hx (iand (Lsyl anl anl) (Lsyl anl anr)))))))))))

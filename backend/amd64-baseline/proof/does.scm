@@ -40,6 +40,9 @@
 		(theorem F pub abl_raw4 ((V E A B C D J L T I class))
 			#"(pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C (sx_Cons D sx_Nil)))) J) /\ (ws_isSet L /\ ws_isSet T))) /\ abl_text V E (ab_puts (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C (sx_Cons D sx_Nil)))) J) L T) I mz -> (abs_ob V (pAdd I mz) (natv A) /\ (abs_ob V (pAdd I u1) (natv B) /\ (abs_ob V (pAdd I u2) (natv C) /\ abs_ob V (pAdd I (Tb1 u1)) (natv D)))) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I u4)"
 			(raw-proof 4))
+		(theorem F pub abl_raw5 ((V E A B C D O J L T I class))
+			#"(pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C (sx_Cons D (sx_Cons O sx_Nil))))) J) /\ (ws_isSet L /\ ws_isSet T))) /\ abl_text V E (ab_puts (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C (sx_Cons D (sx_Cons O sx_Nil))))) J) L T) I mz -> (abs_ob V (pAdd I mz) (natv A) /\ (abs_ob V (pAdd I u1) (natv B) /\ (abs_ob V (pAdd I u2) (natv C) /\ (abs_ob V (pAdd I (Tb1 u1)) (natv D) /\ abs_ob V (pAdd I u4) (natv O))))) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I (Tb1 u2))"
+			(raw-proof 5))
 
 		(def F abl_set ((N V L T K class)) wff
 			#"((xSet V /\ elf_image K N = V) /\ (mem_raw_readable K u10000000 u10000 /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)))) /\ ((sx_isLabels L /\ abs_lb L) /\ sx_isList abs_byte T)")
