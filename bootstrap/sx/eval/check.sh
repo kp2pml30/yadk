@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The evaluator's gate: test/basic, test/reuse, test/names (helpers named by content), test/crec (track C's generated functions),
+# The evaluator's gate: test/basic, test/nest, test/reuse, test/names (helpers named by content), test/crec (track C's generated functions),
 # test/pilot and rec (track E's export, Nat and lists and options of it), types (facts as goals) proved by ya-prove, types-auto in bounded time
 # (mm0-c judges the MMB) on ZFC alone, then a literal of 9000 nodes in parts and E's list_take_pad on 64 (its calls in
 # batches), then the negative controls, each rejected
@@ -19,7 +19,7 @@ unit() { case $1 in rec | types | types-auto) echo "$x/$1" ;; *) echo "$t/$1" ;;
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 
-for u in basic rec reuse names crec pilot types; do
+for u in basic nest rec reuse names crec pilot types; do
 	"$prove" "$(unit "$u").scm" "$(unit "$u").mm0" --allow elab/hello/primitives.allow >"$s/$u" 2>&1 || { cat "$s/$u" >&2; echo "FAIL: $u" >&2; exit 1; }
 	echo "ok: $u"
 done
@@ -114,5 +114,5 @@ rejected deep-part "at dbl_c5: unify failure" mm0-c "$s/dbl9000.mmb" <"$s/deep.p
 goal pad 6 >"$s/pad6.mm0"
 mmb pad6 "$PWD/bootstrap/sx-compiler/eval-test/pad6.scm" "$s/pad6.mm0"
 echo "ok: pad6"
-step pad-batch pad6 pad6 sxe_ok2 sxe_ok1 middle
+step pad-batch pad6 pad6 evd_s sxe_sym middle
 echo OK

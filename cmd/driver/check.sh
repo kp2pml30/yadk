@@ -24,6 +24,23 @@ status=0
 sx >"$s/first.log" 2>&1 || status=$?
 ended first "$status" 0 OK
 
+# the sweep after the proof leaves the theorems that the run used, whatever the limit, as a later step takes them from
+# the cache; the next one, with no run left, removes them
+theorems() { find "$s/cache/elab/theorem" -type f ! -name '.*' | wc -l; }
+status=0
+YA_ELAB_CACHE=$s/cache YA_ELAB_CACHE_MIB=0 sx >"$s/swept.log" 2>&1 || status=$?
+ended swept "$status" 0 OK
+(($(theorems) > 0)) || fail 'swept: the theorems of the run are gone'
+printf '%s\n' '(import (core file) (core main) (prefix (tests steps logic) logic:))' '(define F (proof-file "elab/tests/steps/logic.mm0"))' \
+	'(import-unit F logic:F)' '(define main (proof-main F))' >"$s/small.scm"
+# without its counter a sweep is due
+rm -- "$s/cache/elab/theorem/.sweep-count"
+(
+	source <(grep -E '^(export PATH|runtime|libraries)=' "$prove")
+	YA_ELAB_CACHE_MIB=0 ya-elab -I "$libraries" -I elab "$s/small.scm" check --base "$PWD" --cache "$s/cache"
+) >"$s/small.log" 2>&1 || { cat "$s/small.log" >&2; fail 'the run after'; }
+[[ $(theorems) == 0 ]] || fail "swept: $(theorems) theorems left after the run"
+
 flock --no-fork "$s/keep/.lock" sleep 600 &
 holder=$!
 while free "$s/keep"; do sleep 0.05; done

@@ -13,6 +13,10 @@ YA_ELAB=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-ela
 MM0_C=${MM0_C:-$(nix build --no-link --print-out-paths .#mm0-c)/bin/mm0-c}
 export YA_ELAB MM0_C PATH="$(dirname "$YA_ELAB"):$(dirname "$MM0_C"):$PATH"
 mkdir -p -- "$dir"
+# shellcheck source=driver/steps.sh
+source cmd/driver/steps.sh
+# sxc-elf.sh takes the run's theorems from it
+hold_cache "$(realpath -m -- "${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}")"
 od -An -v -tu1 -w1 "$text" | awk '{ printf "(Cons %d ", $1 } END { printf "Nil"; while (NR--) printf ")"; print "" }' >"$dir/in"
 bash cmd/driver/sx.sh cmd/sxv.scm "$dir/in" "$out" --keep "$dir/run" "$@"
 bash cmd/sxc-elf.sh "$dir/run" "$dir"

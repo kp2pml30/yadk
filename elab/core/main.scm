@@ -467,8 +467,8 @@
 											((string? r) (refuse path "out: " path " not written: " r) #f)
 											((not r) (unwritten "out" path) #f)
 											((and kept
-													(not (write-file-string fs (string-append path ".keep")
-														(string-concatenate (map (λ (n) (string-append (symbol->string n) "\n")) kept)))))
+													(not (write-file fs (string-append path ".keep")
+														(map (λ (n) (string->utf8 (string-append (symbol->string n) "\n"))) kept))))
 												(unwritten "out" (string-append path ".keep")) #f)
 											((write-output run path (car r))
 												=> (λ (bytes)
