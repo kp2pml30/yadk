@@ -1,0 +1,61 @@
+{
+	"spec": [
+		[
+			"refines-swapped",
+			"refines (yb_traces (sxd_prog B)) (yo_traces (yod_prog P))",
+			"refines (yo_traces (yod_prog P)) (yb_traces (sxd_prog B))"
+		],
+		[
+			"new-always-succeeds",
+			"~ (x = mz /\\ y = mz) /\\ T = yo_state H M (yb_args G d) l)",
+			"F. /\\ T = yo_state H M (yb_args G d) l)"
+		],
+		[
+			"read-1-slot-past-the-end",
+			"F = yo_readSlot a i /\\ ((paLT p r /\\",
+			"F = yo_readSlot a i /\\ ((~ paLT r p /\\"
+		],
+		[
+			"starts-not-asked",
+			"ws_if (bool_and (ol_starts X1) (ol_fits_all X1) = sx_True)",
+			"ws_if (ol_fits_all X1 = sx_True)"
+		]
+	],
+	"source": [
+		[
+			"arena-test-swapped",
+			[
+				[
+					"backend/object/lower.scm",
+					"(bLtu 2 1)",
+					"(bLtu 1 2)"
+				],
+				[
+					"backend/object/proof/export/lower.mm0",
+					"(sx_bLtu (sx_B0 (sx_B1 sx_Z)) (sx_B1 sx_Z))",
+					"(sx_bLtu (sx_B1 sx_Z) (sx_B0 (sx_B1 sx_Z)))"
+				]
+			],
+			"backend/object/proof/correct",
+			"obl_startDecoded"
+		],
+		[
+			"octets-below-the-object",
+			[
+				[
+					"backend/object/lower.scm",
+					"`(bLet 0 (bAdd 64 ,(ol-x y) ,(ol-x i)) ,k)",
+					"`(bLet 0 (bSub 64 ,(ol-x y) ,(ol-x i)) ,k)"
+				],
+				[
+					"backend/object/proof/export/lower.mm0",
+					"class = $ sx_bLet sx_Z (sx_bAdd (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) (ol_x X1) (ol_x X2)) X3 $;",
+					"class = $ sx_bLet sx_Z (sx_bSub (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) (ol_x X1) (ol_x X2)) X3 $;"
+				]
+			],
+			"backend/object/proof/fields",
+			"obl_simLoad",
+			"the statements do not unify"
+		]
+	]
+}

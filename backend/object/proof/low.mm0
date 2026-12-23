@@ -1,0 +1,19 @@
+import "eqs.mm0";
+import "types.mm0";
+import "../../../bootstrap/sx-compiler/decode/bridge.mm0";
+--| The parameter types of the lowered block of one with the parameter types `S`: the free part of the arena is in front
+def obl_sig (S: class): class =
+  $ sx_Cons (sx_bBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) (sx_Cons (sx_bBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) (ol_types S)) $;
+--| The type `U` is the lowered type of `T`, which has 1 at most
+def obl_low (T U: class) (.n .t: set): wff = $
+  (E. n (T = yb_bv n /\ U = yb_bv n) \/ (T = yo_any /\ U = yb_bv u40)) \/
+  E. t (sx_isList__OTy t /\ (T = yb_code (sxd_from1 (yod_ty t)) /\ U = yb_code (sxd_from1 (sxd_ty (obl_sig t))))) $;
+theorem obl_lowFun (T U V: class): $ obl_low T U /\ obl_low T V -> U = V $;
+--| `N` has the lowered types of `M`, position by position
+def obl_lows (M N: class) (.i .t .u: set): wff = $
+  A. i A. t (pr i t e. M -> E. u (obl_low t u /\ pr i u e. N)) /\ A. i A. u (pr i u e. N -> E. t (obl_low t u /\ pr i t e. M)) $;
+theorem obl_lowBvI (N: class) (h: $ xSet N $): $ obl_low (yb_bv N) (yb_bv N) $;
+theorem obl_lowAnyI: $ obl_low yo_any (yb_bv u40) $;
+theorem obl_lowCodeI (s: set):
+  $ sx_isList__OTy s -> obl_low (yb_code (sxd_from1 (yod_ty s))) (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) $;
+theorem obl_typesLow (S: class): $ sx_isList sxt_OTy S -> obl_lows (yod_ty S) (sxd_ty (ol_types S)) $;

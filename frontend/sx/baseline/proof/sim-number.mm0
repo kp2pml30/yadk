@@ -1,7 +1,6 @@
 import "number.mm0";
 import "placed.mm0";
 import "../../source/det.mm0";
-import "../../text/unique.mm0";
 --| The case of `sks_end` at an expression that is a number below 2^64: block 21 makes the value that the source evaluates it to
 theorem sks_number {s n d l z v: set} (X Q A N U J I T R B: class) (t e g k m y w: set):
   $ (((skd_rules I T (yod_prog Q) R B /\ sks_funs X Q A) /\

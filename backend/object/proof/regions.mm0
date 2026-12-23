@@ -1,0 +1,21 @@
+import "../../../logic/word/lia.mm0";
+--| Where the slots and octets of objects are. An object of `R` slots and `B` octets at the address `V` has `N` octets from `U`
+--| on: a word that keeps addresses apart below `V`, below it the slots, slot 0 the last of them, and the octets from `V` on
+def obl_region (V R B U N: class): wff = $
+  ((pNat V /\ pNat R) /\ (pNat B /\ (pNat U /\ pNat N))) /\ (pAdd (pAdd U (pMul u8 R)) u8 = V /\ pAdd U N = pAdd V B) $;
+--| `Q` is the address of the slot `I` of the object at `V`
+def obl_slotAt (V I Q: class): wff = $ (pNat I /\ pNat Q) /\ pAdd Q (pAdd (pMul u8 I) u10) = V $;
+--| The window of `K` at `A` is in that of `N` at `U`; it has no address in common with that of `L` at `B`
+def obl_within (A K U N: class): wff = $ (pNat A /\ pNat K) /\ (~ paLT A U /\ ~ paLT (pAdd U N) (pAdd A K)) $;
+def obl_clear (A K B L: class): wff = $ ~ paLT B (pAdd A K) \/ ~ paLT A (pAdd B L) $;
+theorem obl_clearSym (A K B L: class): $ obl_clear A K B L -> obl_clear B L A K $;
+theorem obl_clearIn (A K U N B L T M: class): $ (pNat U /\ pNat N) /\ (pNat T /\ pNat M) ->
+  obl_within A K U N -> obl_within B L T M -> obl_clear U N T M -> obl_clear A K B L $;
+theorem obl_slotIn (V R B U N I Q: class): $ obl_region V R B U N -> obl_slotAt V I Q -> paLT I R -> obl_within Q u8 U N $;
+theorem obl_octetsIn (V R B U N P K: class): $ obl_region V R B U N -> pNat P /\ pNat K -> ~ paLT B (pAdd P K) ->
+  obl_within (pAdd V P) K U N $;
+theorem obl_slotsClear (V I J Q T: class): $ obl_slotAt V I Q -> obl_slotAt V J T -> ~ I = J -> obl_clear Q u8 T u8 $;
+theorem obl_slotOctets (V I Q P K: class): $ obl_slotAt V I Q -> pNat P /\ pNat K -> obl_clear Q u8 (pAdd V P) K $;
+--| Objects of regions with nothing in common have different addresses
+theorem obl_clearNe (V R B U N V2 R2 B2 U2 N2: class): $ obl_region V R B U N -> obl_region V2 R2 B2 U2 N2 ->
+  obl_clear U N U2 N2 -> ~ V = V2 $;

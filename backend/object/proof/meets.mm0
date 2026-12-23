@@ -1,0 +1,34 @@
+import "get.mm0";
+import "simjump.mm0";
+--| The output is defined at `a`, and each of its steps is one of the program at `b` that keeps the relation
+def obl_meets (P D Q L: class) (a b .e .c .d: set): wff = $ ~ run_ub (yb_step P D) a /\ A. e A. c (pr a (pr e c) e. yb_step P D ->
+  E. d (pr b (pr e d) e. yo_step Q /\ pr c d e. obl_expand (yb_step P D) (obl_rel L))) $;
+theorem obl_meetsGoes (P D Q L: class) (a b d: set):
+  $ obl_goes (yb_step P D) (obl_rel L) a d -> pr b (pr mz d) e. yo_step Q -> obl_meets P D Q L a b $;
+--| The bodies in a let, a do and a branch
+theorem obl_letGood (S E T W L M H A P Q f: class) (g x k d: set) (hT: $ xSet T $) (hV: $ xSet W $) (hH: $ xSet H $) (hM: $ xSet M $)
+  (hA: $ xSet A $) (hP: $ xSet P $) (hQ: $ xSet Q $):
+  $ obl_inBody (sx_oLet x f k) E g /\ (obl_knownAt (ol_result f) T W /\ obl_fitsVal (pr T W)) ->
+    d = yo_state H M (yb_set g (natv x) (pr T W)) (yod_term k) ->
+    obl_good S (obl_rel L) M H L A (yb_set g (natv x) (pr T W)) P Q (sxd_term (ol_term k (sx_Cons (sx_kBind x (ol_result f)) E))) d $;
+theorem obl_inDo (E G f k: class): $ obl_inBody (sx_oDo f k) E G -> obl_inBody k E G $;
+theorem obl_inBranch (E G c k j: class): $ obl_inBody (sx_oBranch c k j) E G -> obl_inBody k E G /\ obl_inBody j E G $;
+--| What a let and a do that become 1 op decode to
+theorem obl_textLet (B K f: class) (e x k: set):
+  $ (sx_isOTerm (sx_oLet x f k) /\ sx_isList sxt_OBind e) /\ K = ol_term k (sx_Cons (sx_kBind x (ol_result f)) e) ->
+    ol_let (ol_x x) f e K = sx_bLet (ol_x x) B K /\ sx_isBOp B ->
+    sxd_term (ol_term (sx_oLet x f k) e) = yb_let (ms (ms (natv x))) (sxd_op B) (sxd_term K) $;
+theorem obl_textDo (B f: class) (e k: set): $ sx_isOTerm (sx_oDo f k) /\ sx_isList sxt_OBind e ->
+  ol_do f e (ol_term k e) = sx_bDo B (ol_term k e) /\ sx_isBOp B -> sxd_term (ol_term (sx_oDo f k) e) = yb_do (sxd_op B) (sxd_term (ol_term k e)) $;
+theorem obl_doStep (Q O f: class) (h n g k r: set) {v2 n2 i2 e2: set} (hO: $ xSet O $):
+  $ sx_isOTerm (sx_oDo f k) /\ yod_op f = O -> pr (yo_state h n g (yod_term (sx_oDo f k))) r e. yo_step Q ->
+    E. v2 E. n2 E. i2 E. e2 (yo_op Q O h n g v2 i2 n2 e2 /\ (v2 = mz /\ r = pr e2 (yo_state i2 n2 g (yod_term k)))) $;
+--| An op of 1 outcome in the output for one of the program that gives a value
+theorem obl_letTo (P D L Q F T Y U Z f: class) (a b e m t h n g v p q x k r v2 n2 i2 e2: set) (hF: $ xSet F $) (hT: $ xSet T $)
+  (hY: $ xSet Y $) (hU: $ xSet U $) (hZ: $ xSet Z $):
+  $ (yb_layout P D /\ (obl_inBody (sx_oLet x f k) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q))) /\
+      a = yb_state m t (yb_let (ms (ms (natv x))) F (sxd_term (ol_term k (sx_Cons (sx_kBind x (ol_result f)) e)))) ->
+    pr b r e. yo_step Q /\ r = pr e2 (yo_state i2 n2 (yb_set g (natv x) v2) (yod_term k)) ->
+    v2 = pr T Y /\ (i2 = h /\ (n2 = n /\ e2 = mz)) ->
+    (obl_knownAt (ol_result f) T Y /\ obl_fitsVal (pr T Y)) /\ (obl_does P D F t m U Z /\ obl_val L v (pr T Y) (pr U Z)) ->
+    obl_meets P D Q L a b $;

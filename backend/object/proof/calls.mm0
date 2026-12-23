@@ -1,0 +1,23 @@
+import "ends.mm0";
+--| The op `F` of the output, with `m` and `t`, has an outcome that is a word, and each is one of `O` of the program, with `n` and
+--| `g`, which keeps the memory of the output that of the program and the arena
+def obl_callDoes (P D Q L F O: class) (t m g h n v p q .w .u .n3 .n4 .e: set): wff = $
+  E. w E. n3 E. e yb_op P D F t m (pr (yb_bv u40) w) n3 e /\ A. u A. n3 A. e (yb_op P D F t m u n3 e -> E. w E. n4 (
+    (u = pr (yb_bv u40) w /\ yb_bits u40 w) /\ (yo_op Q O h n g (pr (yb_bv u40) w) h n4 e /\ obl_store n3 n4 h L v p q))) $;
+--| The same with no value and no event
+def obl_doDoes (P D Q L F O: class) (t m g h n v p q .u .n3 .n4 .e: set): wff = $
+  E. n3 yb_op P D F t m mz n3 mz /\ A. u A. n3 A. e (yb_op P D F t m u n3 e -> E. n4 (
+    e = mz /\ (yo_op Q O h n g mz h n4 mz /\ obl_store n3 n4 h L v p q))) $;
+theorem obl_callMeets (P D Q L F O f: class) (a b e m t h n g v p q x k: set) (hF: $ xSet F $) (hO: $ xSet O $):
+  $ (yb_layout P D /\ (obl_inBody (sx_oLet x f k) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q))) /\
+      a = yb_state m t (yb_let (ms (ms (natv x))) F (sxd_term (ol_term k (sx_Cons (sx_kBind x (ol_result f)) e)))) ->
+    b = yo_state h n g (yod_term (sx_oLet x f k)) -> yod_op f = O /\ ol_result f = sx_kOther ->
+    obl_callDoes P D Q L F O t m g h n v p q -> obl_meets P D Q L a b $;
+theorem obl_doMeets (P D Q L F O f: class) (a b e m t h n g v p q k: set) (hF: $ xSet F $) (hO: $ xSet O $):
+  $ (yb_layout P D /\ (obl_inBody (sx_oDo f k) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q))) /\
+      a = yb_state m t (yb_do F (sxd_term (ol_term k e))) ->
+    b = yo_state h n g (yod_term (sx_oDo f k)) -> yod_op f = O ->
+    obl_doDoes P D Q L F O t m g h n v p q -> obl_meets P D Q L a b $;
+--| Ops of memory and system calls are the same in both machines
+theorem obl_memDown (P D Q F H M G V H2 M2 E X: class): $ F = pr u2 X -> yo_op Q F H M G V H2 M2 E -> yb_op P D F G M V M2 E /\ E = mz $;
+theorem obl_sysDown (P D Q F H M G V H2 M2 E X: class): $ F = pr u4 X -> yo_op Q F H M G V H2 M2 E -> yb_op P D F G M V M2 E $;

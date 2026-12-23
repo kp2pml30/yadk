@@ -1,0 +1,8 @@
+import "zeros.mm0";
+--| What the addresses `A` say of values, environments and objects they say when there are more
+def obl_more (A C: class) (.o .v: set): wff = $ A. o A. v (pr o v e. A -> pr o v e. C) $;
+theorem obl_valMore (L A C V W: class): $ obl_more A C -> obl_val L A V W -> obl_val L C V W $;
+theorem obl_namesMore (L A C G N: class): $ obl_more A C -> obl_names L A G N -> obl_names L C G N $;
+theorem obl_bodyMore (W L A C V R B S D: class): $ obl_more A C -> obl_body W L A V R B S D -> obl_body W L C V R B S D $;
+--| A new object, one that the program has not, has an address besides those that there are
+theorem obl_moreSet (A: class) (v w: set) {u: set}: $ ~ E. u pr v u e. A -> obl_more A (yb_set A v w) $;

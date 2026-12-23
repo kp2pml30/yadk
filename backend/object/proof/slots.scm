@@ -1,0 +1,121 @@
+# Reads and writes of slots by the output
+(define-library (backend object proof slots)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-mul)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(backend object proof tac)
+		(prefix (only (backend object proof slot) F) backend/object/proof/slot:)
+		(prefix (only (backend object proof arena) F) backend/object/proof/arena:)
+		(prefix (only (backend object proof lets) F) backend/object/proof/lets:))
+	(export F)
+	(begin
+		(define F (unit "backend/object/proof/slots"))
+		(import-unit F backend/object/proof/slot:F)
+		(import-unit F backend/object/proof/arena:F)
+		(import-unit F backend/object/proof/lets:F)
+		(define F (congr-lemmas F '((obl_store 7 #t) (obl_under 1 #t))))
+		(define V 'xSetS)
+		(define (mps f . args) (fold (λ (acc a) `(Lmpd ,a ,acc)) `(Lsyl ,f ,(car args)) (cdr args)))
+		(define (elim names p) (foldr (λ (x p) `(!! opsElim ,x ,p)) `(exp ,p) names))
+		(define any-ty (pS (num 2) (num 0)))
+		(define word (pS (num 0) (num 64)))
+
+		(theorem F pub obl_goodNext ((S R M H L A G P Q J class) (b n set))
+			#"obl_good S R M H L A G P Q J b -> obl_store n M H L A P Q -> obl_next S R L A G P Q J n b"
+			`(exp (!! iald g (exp (!! opsUse n1 (La1i ,V) (sylc xElL (Lsyl xEq1 (Lsyl congr_yb_state (iand anr (iand ,same ,same))))
+				(Lmpd (iand (mpbird (Lsyl congr_obl_store (iand anr (iand ,same (iand ,same (iand ,same (iand ,same (iand ,same ,same))))))) (Lsyl anlr anl)) anlr)
+					(Lsyl (!! eal g) (Lsyl (!! eal n1) ,(up 3))))))))))
+		(theorem F pub obl_envNat ((L A G P Q N X class) (t i set) (hN #"xSet N") (hX #"xSet X"))
+			#"obl_env L A G t P Q -> yb_at G i (yb_bv N) X -> pNat X"
+			`(exp ,(mps `(abpD_natAt obl_ms2Set (xSetP ,(num 0) hN) hX) '(Lsyl (Lsyl anr anll) anl) '(imp (obl_envWord hN hX)))))
+		(theorem F obl_storeI ((N M H L A P Q W K class) (hW #"xSet W") (hK #"xSet K"))
+			#"(obl_split N M W /\ obl_under W) /\ (obl_heap W L A H P K /\ (pAdd P K = Q /\ ~ paLT u800000000000 Q)) -> obl_store N M H L A P Q"
+			(named (put-names '() '((w hW) (k hK)) (λ (lf eq)
+				(lf '(and (and (obl_split N M w) (obl_under w)) (and (obl_heap w L A H P k) (and (= (pAdd P k) Q) (not (paLT (u800000000000) Q))))) 'Lid)))))
+		# 8 octets are a word
+		(define bv88 `(xEq2 ,(bkM-mul 8 8)))
+		(theorem F obl_val88 ((L A X Y class)) #"obl_val L A X (pr (yb_bv u40) Y) -> obl_val L A X (pr (yb_bv (pMul u8 u8)) Y)"
+			`(mpbird (Lsyl congr_obl_val (iand ,same (iand ,same (iand ,same (La1i (xEq1 ,bv88)))))) Lid))
+		(theorem F obl_at88 ((G Y X class)) #"yb_at G Y (yb_bv u40) X -> yb_at G Y (yb_bv (pMul u8 u8)) X"
+			`(sylc xElL (La1i (xEq2 (xEq1 (Teqcom ,bv88)))) Lid))
+		(theorem F obl_bits88 ((X class)) #"yb_bits u40 X -> yb_bits (pMul u8 u8) X" `(mpbird (Lsyl congr_yb_bits (iand (La1i ,(bkM-mul 8 8)) ,same)) Lid))
+		(define word88 `(xSetP ,(num 0) (xSetN (ax_mp ,(bkM-nat 8) (ax_mp ,(bkM-nat 8) pMulNat)))))
+
+		# --The slot has an address
+		(theorem F obl_slotEq ((V R B U N P D Q class)) #"obl_region V R B U N /\ (pNat P /\ pNat D) -> pAdd (ms P) D = R -> Q = pAdd U (pMul u8 D) -> pAdd Q (pAdd (pMul u8 P) u10) = V"
+			(proof (by lia :cert ((0 1) (3 1) (2 8)))))
+		(theorem F obl_slotOf ((W L A H P N class) (bound o k r b s d v p q set))
+			#"obl_heap W L A H P N /\ yo_has H o k r b s d -> pr o v e. A -> pNat p /\ paLT p r -> E. q obl_slotAt v p q"
+			(let ((region (at 5 4)) (dist (at 5 5)))
+				`(exp (exp (Lmpd (Lsyl anl (Lsyl anl ,(mps 'obl_heapBody 'anll `(iand anlr ,(mps 'obl_slotNn 'anll 'anr)))))
+					,(elim '(u n) `(Lmpd (Lsyl anr anlr) ,(elim '(e)
+						`(!! opsUseNat z (sylc pAddNat (Lsyl anl (Lsyl obl_regionNat (Lsyl anl anlr))) (sylc pMulNat (La1i ,(bkM-nat 8)) (Lsyl indNatCv (Lsyl anl anr))))
+							,(put-names '() `((q ,V)) (λ (lf eq) (lf '(obl_slotAt v p q)
+								`(iand (iand ,(pth (up 3) 'anr 'anl) (Lsyl indNatCv (Lsyl anl anr)))
+									,(mps 'obl_slotEq `(iand ,(pth (up 2) 'anr 'anl) (iand ,(pth (up 3) 'anr 'anl) (Lsyl indNatCv ,(pth (up 1) 'anr 'anl)))) (pth (up 1) 'anr 'anr) '(Lsyl anr anr)))))))))))))))
+
+		# --After the address, in ((((layout and store /\ facts) /\ the rest) /\ the environment) ..)
+		(theorem F obl_thenGet ((P D R M H L A G B E K class) (b m x set) (bound o h r n s d p c v q set) (hK #"xSet K") (hB #"xSet B") (hE #"xSet E"))
+			#"yb_layout P D /\ (~ x = mz /\ obl_store m M H L A B E) -> (yo_has H o h r n s d /\ pr o v e. A) /\ (obl_slotAt v p q /\ (paLT p r /\ pr p c e. s)) -> obl_good (yb_step P D) R M H L A (yb_set G x (pr yo_any c)) B E K b -> obl_then (yb_step P D) R L A G B E (yb_bv u40) q (yb_let (ms (ms x)) (mem_raw_load mz u8) K) m b"
+			(let* ((h1 (up 5)) (fact (λ (d . path) (apply pth (cons (at d 2) path)))) (store (λ (k) (pth (up k) 'anr 'anr))))
+				`(exp (exp (!! iald g (exp (Lmpd ,(store 3) ,(elim '(w k)
+					`(Lmpd ,(mps '(!! obl_slotGet o h r n s d v p c q z) `(iand (Lsyl anl anrr) ,(fact 5 'anl 'anl)) `(iand (iand ,(fact 5 'anl 'anr) ,(fact 5 'anr 'anl)) ,(fact 5 'anr 'anr))) ,(elim '(z)
+						(mps `(obl_letRun ,(pS (num 2) (num 0) (num 0) (num 8)) hK ,(list 'xSetP any-ty V) ,word88 ,V hB hE)
+							`(iand ,(pth h1 'anl) (iand ,(pth (at 6 4) 'anl) ,(pth h1 'anr 'anl)))
+							`(iand ,(mps `(obl_doesLoad ,(num 0) ,(num 8) ,V ,V) (pth (at 6 4) 'anr)
+									(mps 'obl_loaded (pth (at 6 5) 'anl 'anl) `(iand ,(fact 6 'anr 'anl 'anl 'anr) anrr)))
+								(Lsyl obl_val88 anrl))
+							(mps 'obl_goodNext (at 6 3) (pth h1 'anr 'anr)))))))))))))
+		(theorem F obl_thenSet ((P D R M H L A G B E K class) (b m z set) (bound o h r n s d p c v q set) (hK #"xSet K") (hB #"xSet B") (hE #"xSet E"))
+			#"yb_layout P D /\ obl_store m M H L A B E -> (yo_has H o h r n s d /\ pr o v e. A) /\ (obl_slotAt v p q /\ (paLT p r /\ yb_at G z yo_any c)) -> obl_good (yb_step P D) R M (yb_set H o (yo_object h r n (yb_set s p c) d)) L A G B E K b -> obl_then (yb_step P D) R L A G B E (yb_bv u40) q (yb_do (mem_raw_store mz u8 (ms (ms z))) K) m b"
+			(let* ((h1 (λ (d) (up (- d 1)))) (fact (λ (d . path) (apply pth (cons (at d 2) path)))) (arena (λ (d . path) (apply pth (cons (at d 5) path)))))
+				`(exp (exp (!! iald g (exp (Lmpd ,(pth (h1 4) 'anr) ,(elim '(w k)
+					`(Lmpd ,(mps `(!! obl_envAny j ,V) (pth (at 5 4) 'anl) (fact 5 'anr 'anr 'anr)) ,(elim '(j)
+						`(Lmpd ,(mps '(!! obl_stored i f) (arena 6 'anl 'anl)
+								`(iand ,(fact 6 'anr 'anl 'anl 'anr) ,(mps '(!! obl_slotFits o h r n s d v p q) `(iand ,(arena 6 'anr 'anl) ,(fact 6 'anl 'anl))
+									`(iand (iand ,(fact 6 'anl 'anr) ,(fact 6 'anr 'anl)) ,(fact 6 'anr 'anr 'anl))))
+								`(iand (orrd ,same) (Lsyl obl_bits88 ,(pth 'anr 'anl 'anl))))
+							,(elim '(i f)
+								(mps `(obl_doRun ,(pS (num 2) (num 1) (num 0) (num 8) 'obl_ms2Set) hK) `(iand ,(pth (h1 7) 'anl) ,(pth (at 7 4) 'anl))
+									(mps `(obl_doesStore ,(num 0) ,(num 8) obl_ms2Set ,V ,V) `(iand ,(pth (at 7 4) 'anr) (Lsyl obl_at88 ,(pth (at 7 6) 'anr))) (pth 'anrl 'anl))
+									(mps 'obl_goodNext (at 7 3)
+										`(Lsyl (obl_storeI ,V ,V) (iand (iand anrr ,(mps 'obl_underStore (arena 7 'anl 'anr) `(iand ,(fact 7 'anr 'anl 'anl 'anr) ,(pth 'anrl 'anr))))
+											(iand ,(mps '(!! obl_slotPut o h r n s d v p q) `(iand ,(arena 7 'anr 'anl) ,(fact 7 'anl 'anl))
+													`(iand (iand ,(fact 7 'anl 'anr) ,(fact 7 'anr 'anl)) ,(fact 7 'anr 'anr 'anl))
+													`(iand ,(pth (at 7 6) 'anl 'anr) ,(pth 'anrl 'anr)))
+												,(arena 7 'anr 'anr))))))))))))))))))
+
+		# --The whole of an op, in ((((the state /\ the layout, store and environment) /\ facts) /\ the rest) ..), where PATH goes to
+		# the object and the index in the facts, ENV to the store and the environment. EXTRA is of the index, for the op SHAPE
+		(define (slot-goes shape path env extra then)
+			(let ((obj (λ (d . more) (apply pth (append (list (at d 3)) path (list 'anl) more)))) (idx (λ (d . more) (apply pth (append (list (at d 3)) path (list 'anr) more))))
+					(mem (λ (d last) (apply pth (append (list (at d 2)) env (list last))))))
+				`(exp (exp (exp (Lmpd ,(mps `(!! obl_envObj v ,V) (mem 4 'anr) (obj 4 'anl)) ,(elim '(v)
+					`(Lmpd ,(mem 5 'anl) ,(elim '(w k)
+						(let ((nat (λ (d) (mps `(obl_envNat ,(num 64) ,V) (mem d 'anr) (idx d 'anl)))) (heap (λ (d) (pth (at d 6) 'anr 'anl))) (at-v (λ (d) (pth (at d 5) 'anl 'anr))))
+							`(Lmpd ,(mps '(!! obl_slotOf o h r n s d v p q) `(iand ,(heap 6) ,(obj 6 'anr)) (at-v 6) `(iand ,(nat 6) ,(idx 6 'anr 'anl))) ,(elim '(q)
+								(mps shape (up 6) `(iand ,(pth (at 7 2) 'anl) ,(mem 7 'anr))
+									`(iand (iand ,(mps '(!! obl_readsObj o v) (heap 7) `(iand ,(obj 7 'anl) ,(at-v 7))) ,(pth (at 7 5) 'anl 'anl)) (iand anr ,(extra idx)))
+									(mps then `(iand ,(pth (at 7 2) 'anl) ,(if (equal? env '(anr anl)) `(iand ,(pth (at 7 2) 'anr 'anr) ,(mem 7 'anl)) (mem 7 'anl)))
+										`(iand (iand ,(obj 7 'anr) ,(at-v 7)) (iand anr ,(idx 7 'anr))) (at 7 4)))))))))))))))
+		(define (known idx) (pth (at 7 3) 'anr))
+		(define (unknown idx) `(Lsyl (obl_readsWord ,(num 64) ,V) ,(idx 7 'anl)))
+		(define load-set (pS (num 2) (num 0) (num 0) (num 8)))
+		(define store-set (pS (num 2) (num 1) (num 0) (num 8) 'obl_ms2Set))
+		(define get-set (pS (num 5) 'obl_ms2Set load-set 'hK))
+		(define set-set (pS (num 6) store-set 'hK))
+		(theorem F pub obl_goesGetK ((P D R M H L A G B E K C class) (a b m t x y i set) (bound o h r n s d p c set) (hK #"xSet K") (hB #"xSet B") (hE #"xSet E") (hC #"xSet C"))
+			#"a = yb_state m t (yb_let mz (yb_const u40 C) (yb_let mz (yb_sub (ms (ms y)) mz) (yb_let (ms (ms x)) (mem_raw_load mz u8) K))) -> yb_layout P D /\ ((obl_store m M H L A B E /\ obl_env L A G t B E) /\ ~ x = mz) -> ((yb_at G y yo_any (yo_ofObj o) /\ yo_has H o h r n s d) /\ (yb_at G i (yb_bv u40) p /\ (paLT p r /\ pr p c e. s))) /\ C = pAdd (pMul u8 p) u10 -> obl_good (yb_step P D) R M H L A (yb_set G x (pr yo_any c)) B E K b -> obl_goes (yb_step P D) R a b"
+			(slot-goes `(obl_slotKnown obl_ms2Set ,get-set hB hE hC) '(anl) '(anr anl) known '(!! obl_thenGet o h r n s d p c v q hK hB hE)))
+		(theorem F pub obl_goesGet ((P D R M H L A G B E K class) (a b m t x y i set) (bound o h r n s d p c set) (hK #"xSet K") (hB #"xSet B") (hE #"xSet E"))
+			#"a = yb_state m t (yb_let mz (yb_const u40 u2) (yb_let mz (yb_add (ms (ms i)) mz) (yb_let mz (yb_shl (Tb1 u1) mz) (yb_let mz (yb_sub (ms (ms y)) mz) (yb_let (ms (ms x)) (mem_raw_load mz u8) K))))) -> yb_layout P D /\ ((obl_store m M H L A B E /\ obl_env L A G t B E) /\ ~ x = mz) -> (yb_at G y yo_any (yo_ofObj o) /\ yo_has H o h r n s d) /\ (yb_at G i (yb_bv u40) p /\ (paLT p r /\ pr p c e. s)) -> obl_good (yb_step P D) R M H L A (yb_set G x (pr yo_any c)) B E K b -> obl_goes (yb_step P D) R a b"
+			(slot-goes `(obl_slotAny obl_ms2Set obl_ms2Set ,get-set hB hE) '() '(anr anl) unknown '(!! obl_thenGet o h r n s d p c v q hK hB hE)))
+		(theorem F pub obl_goesSetK ((P D R M H L A G B E K C class) (a b m t y i z set) (bound o h r n s d p c set) (hK #"xSet K") (hB #"xSet B") (hE #"xSet E") (hC #"xSet C"))
+			#"a = yb_state m t (yb_let mz (yb_const u40 C) (yb_let mz (yb_sub (ms (ms y)) mz) (yb_do (mem_raw_store mz u8 (ms (ms z))) K))) -> yb_layout P D /\ (obl_store m M H L A B E /\ obl_env L A G t B E) -> ((yb_at G y yo_any (yo_ofObj o) /\ yo_has H o h r n s d) /\ (yb_at G i (yb_bv u40) p /\ (paLT p r /\ yb_at G z yo_any c))) /\ C = pAdd (pMul u8 p) u10 -> obl_good (yb_step P D) R M (yb_set H o (yo_object h r n (yb_set s p c) d)) L A G B E K b -> obl_goes (yb_step P D) R a b"
+			(slot-goes `(obl_slotKnown obl_ms2Set ,set-set hB hE hC) '(anl) '(anr) known '(!! obl_thenSet o h r n s d p c v q hK hB hE)))
+		(theorem F pub obl_goesSet ((P D R M H L A G B E K class) (a b m t y i z set) (bound o h r n s d p c set) (hK #"xSet K") (hB #"xSet B") (hE #"xSet E"))
+			#"a = yb_state m t (yb_let mz (yb_const u40 u2) (yb_let mz (yb_add (ms (ms i)) mz) (yb_let mz (yb_shl (Tb1 u1) mz) (yb_let mz (yb_sub (ms (ms y)) mz) (yb_do (mem_raw_store mz u8 (ms (ms z))) K))))) -> yb_layout P D /\ (obl_store m M H L A B E /\ obl_env L A G t B E) -> (yb_at G y yo_any (yo_ofObj o) /\ yo_has H o h r n s d) /\ (yb_at G i (yb_bv u40) p /\ (paLT p r /\ yb_at G z yo_any c)) -> obl_good (yb_step P D) R M (yb_set H o (yo_object h r n (yb_set s p c) d)) L A G B E K b -> obl_goes (yb_step P D) R a b"
+			(slot-goes `(obl_slotAny obl_ms2Set obl_ms2Set ,set-set hB hE) '() '(anr) unknown '(!! obl_thenSet o h r n s d p c v q hK hB hE)))
+		))

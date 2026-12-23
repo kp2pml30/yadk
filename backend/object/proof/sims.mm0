@@ -1,0 +1,16 @@
+import "meets.mm0";
+--| From every related pair of states at the body `S`, a step of the program is met
+def obl_sims (P D Q L S: class) (.a .b .e .m .t .h .n .g .v .p .q .r: set): wff = $
+  A. a A. b A. e A. m A. t A. h A. n A. g A. v A. p A. q A. r ((obl_inBody S e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) /\
+    (a = yb_state m t (sxd_term (ol_term S e)) /\ b = yo_state h n g (yod_term S)) -> pr b r e. yo_step Q -> obl_meets P D Q L a b) $;
+theorem obl_simsC (P D Q L S S2: class): $ S = S2 -> (obl_sims P D Q L S <-> obl_sims P D Q L S2) $;
+theorem obl_simsE (P D Q L S: class) {a b e m t h n g v p q r: set}: $ obl_sims P D Q L S ->
+  (obl_inBody S e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) /\
+    (a = yb_state m t (sxd_term (ol_term S e)) /\ b = yo_state h n g (yod_term S)) -> pr b r e. yo_step Q -> obl_meets P D Q L a b $;
+--| What is known of a value that is no `any` and no known number, and the bits of a word
+theorem obl_knownOther (K T W: class): $ K = sx_kOther -> ~ T = yo_any -> obl_knownAt K T W $;
+theorem obl_knownConst (K T C: class): $ sx_isNat C /\ K = sx_kNum C -> ~ T = yo_any -> obl_knownAt K T (natv C) $;
+theorem obl_bvNotAny (N: class) (hN: $ xSet N $): $ ~ yb_bv N = yo_any $;
+theorem obl_codeNotAny (S: class) (hS: $ xSet S $): $ ~ yb_code S = yo_any $;
+theorem obl_fitsBits (N X: class) (hN: $ xSet N $) (hX: $ xSet X $): $ yb_bits N X -> obl_fitsVal (pr (yb_bv N) X) $;
+theorem obl_fitsCode (S X: class) (hS: $ xSet S $) (hX: $ xSet X $): $ obl_fitsVal (pr (yb_code S) X) $;

@@ -1,0 +1,17 @@
+import "access.mm0";
+import "temps.mm0";
+--| The arena `W` has no octet from `2^47` on, so that an address in it is a word
+def obl_under (W: class) (.i .b: set): wff = $ A. i (E. b bytes_at W i b -> paLT i u800000000000) $;
+theorem obl_underAt (W K Q: class): $ obl_under W -> pNat Q /\ (mem_raw_size K /\ mem_raw_readable W Q K) -> yb_bits u40 Q $;
+theorem obl_underStore (W A K X W2: class): $ obl_under W -> pNat A /\ mem_raw_storeRel W A K X W2 -> obl_under W2 $;
+--| The memory `N` of the output for the memory `M` and the objects `H` of the program. The free part of the arena is from `P` to `Q`
+def obl_store (N M H L A P Q: class) (.w .k: set): wff = $ E. w E. k ((obl_split N M w /\ obl_under w) /\
+  (obl_heap w L A H P k /\ (pAdd P k = Q /\ ~ paLT u800000000000 Q))) $;
+--| What the arena has is in the memory of the output, and a store goes to both
+theorem obl_loaded (N M W Q K X: class): $ obl_split N M W -> pNat Q /\ mem_raw_loadRel W Q K X -> mem_raw_loadRel N Q K X $;
+theorem obl_stored (M Q K X: class) (n w: set) {n2 w2: set}: $ obl_split n M w -> pNat Q /\ mem_raw_readable w Q K ->
+  mem_raw_size K /\ yb_bits (pMul u8 K) X ->
+    E. n2 E. w2 ((mem_raw_storeRel n Q K X n2 /\ mem_raw_storeRel w Q K X w2) /\ obl_split n2 M w2) $;
+--| The body `J` goes on to `b` from every memory and environment of the output for `M`, `H` and `G`
+def obl_good (S R M H L A G P Q J: class) (b .n .g: set): wff = $
+  A. n A. g (obl_store n M H L A P Q /\ obl_env L A G g P Q -> pr (yb_state n g J) b e. obl_expand S R) $;

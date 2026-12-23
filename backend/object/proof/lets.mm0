@@ -1,0 +1,32 @@
+import "temps.mm0";
+import "words.mm0";
+import "ops.mm0";
+--| Values of the output for those of the program
+theorem obl_valWordI (L A N X: class) (hN: $ xSet N $) (hX: $ xSet X $): $ obl_val L A (pr (yb_bv N) X) (pr (yb_bv N) X) $;
+theorem obl_valObjI (L A O W: class) (hO: $ xSet O $) (hW: $ xSet W $):
+  $ obl_entry A O W -> obl_val L A (pr yo_any (yo_ofObj O)) (pr (yb_bv u40) W) $;
+theorem obl_valOfCodeI (L A S B W: class) (hS: $ xSet S $) (hB: $ xSet B $) (hW: $ xSet W $):
+  $ obl_entry L (pr S B) W -> obl_val L A (pr yo_any (yo_ofCode S B)) (pr (yb_bv u40) W) $;
+theorem obl_valCodeI (L A B W: class) (s: set) (hB: $ xSet B $) (hW: $ xSet W $):
+  $ sx_isList__OTy s /\ obl_entry L (pr (sxd_from1 (yod_ty s)) B) W ->
+    obl_val L A (pr (yb_code (sxd_from1 (yod_ty s))) B) (pr (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) W) $;
+--| The body `K` goes on to `b` from every environment of the output for `G`
+def obl_next (S R L A G P Q K: class) (m b .g: set): wff = $
+  A. g (obl_env L A G g P Q -> pr (yb_state m g K) b e. obl_expand S R) $;
+--| An op of 1 outcome with the name `x` of the program for its value, as the first step or as one after it
+theorem obl_letGoes (P D R L A G B E F K V U Y: class) (a b m t x: set) (hF: $ xSet F $) (hK: $ xSet K $) (hV: $ xSet V $)
+  (hU: $ xSet U $) (hY: $ xSet Y $) (hB: $ xSet B $) (hE: $ xSet E $): $ a = yb_state m t (yb_let (ms (ms x)) F K) ->
+    yb_layout P D /\ (obl_env L A G t B E /\ ~ x = mz) -> obl_does P D F t m U Y /\ obl_val L A V (pr U Y) ->
+    obl_next (yb_step P D) R L A (yb_set G x V) B E K m b -> obl_goes (yb_step P D) R a b $;
+theorem obl_letRun (P D R L A G B E F K V U Y: class) (b m t x: set) (hF: $ xSet F $) (hK: $ xSet K $) (hV: $ xSet V $)
+  (hU: $ xSet U $) (hY: $ xSet Y $) (hB: $ xSet B $) (hE: $ xSet E $):
+  $ yb_layout P D /\ (obl_env L A G t B E /\ ~ x = mz) -> obl_does P D F t m U Y /\ obl_val L A V (pr U Y) ->
+    obl_next (yb_step P D) R L A (yb_set G x V) B E K m b ->
+    pr (yb_state m t (yb_let (ms (ms x)) F K)) b e. obl_expand (yb_step P D) R $;
+--| A do of an op that stores, which goes on in the memory `n`
+theorem obl_doGoes (P D R L A G B E F K: class) (a b m n t: set) (hF: $ xSet F $) (hK: $ xSet K $):
+  $ a = yb_state m t (yb_do F K) -> yb_layout P D /\ obl_env L A G t B E -> abp_ybFunOp F /\ yb_op P D F t m mz n mz ->
+    obl_next (yb_step P D) R L A G B E K n b -> obl_goes (yb_step P D) R a b $;
+theorem obl_doRun (P D R L A G B E F K: class) (b m n t: set) (hF: $ xSet F $) (hK: $ xSet K $):
+  $ yb_layout P D /\ obl_env L A G t B E -> abp_ybFunOp F /\ yb_op P D F t m mz n mz ->
+    obl_next (yb_step P D) R L A G B E K n b -> pr (yb_state m t (yb_do F K)) b e. obl_expand (yb_step P D) R $;

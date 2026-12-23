@@ -1,0 +1,29 @@
+import "octets.mm0";
+import "ops.mm0";
+--| The store `H` of the program in the memory `W` of the arena. `P` and `N` are the start and the size of its free part, all 0.
+--| `O` is `mz` with nothing in it, or an object at its address, out of the free part
+def obl_space (W P N: class): wff = $ (pNat P /\ pNat N) /\ (mem_raw_readable W P N /\ bytes_slice W P N = seq_rep mz N) $;
+def obl_placed (W L A P N O R B S D: class) (.v: set): wff = $
+  E. v (pr O v e. A /\ (obl_body W L A v R B S D /\ obl_off v R B P N)) $;
+def obl_cell (W L A P N O R B S D: class): wff = $
+  O = mz /\ ((R = mz /\ B = mz) /\ D = mz) \/ ~ O = mz /\ obl_placed W L A P N O R B S D $;
+def obl_cells (W L A H P N: class) (.o .k .r .b .s .d: set): wff = $
+  A. o A. k A. r A. b A. s A. d (yo_has H o k r b s d -> obl_cell W L A P N o r b s d) $;
+--| Regions of 2 objects have nothing in common
+def obl_disjoint (V R B W C F: class) (.u .n: set): wff = $ A. u A. n (obl_region W C F u n -> obl_off V R B u n) $;
+def obl_sized (H O R B: class) (.k .s .d: set): wff = $ E. k E. s E. d yo_has H O k R B s d $;
+def obl_zone (H A O V R B: class): wff = $ ~ O = mz /\ (pr O V e. A /\ obl_sized H O R B) $;
+def obl_zones (H A: class) (.o .v .r .b .e .w .c .f: set): wff = $ A. o A. v A. r A. b A. e A. w A. c A. f
+  (obl_zone H A o v r b -> obl_zone H A e w c f -> ~ o = e -> obl_disjoint v r b w c f) $;
+def obl_addrs (H A: class) (.o .v .w .e: set): wff = $ pr mz mz e. A /\ (A. o A. v A. w (pr o v e. A -> pr o w e. A -> v = w) /\
+  A. o A. v (pr o v e. A -> E. e pr o e e. H)) $;
+--| No object has a name above `P`, so that a new one can have its address for a name
+def obl_fresh (H P: class) (.o .e: set): wff = $ A. o A. e (pr o e e. H -> ~ paLT P o) $;
+def obl_heap (W L A H P N: class): wff = $
+  (obl_space W P N /\ (obl_fresh H P /\ obl_cells W L A H P N)) /\ (obl_zones H A /\ obl_addrs H A) $;
+--| What a use of an object finds
+theorem obl_heapBody (W L A H P N: class) {o k r b s d v: set}: $ obl_heap W L A H P N /\ yo_has H o k r b s d ->
+  pr o v e. A /\ ~ o = mz -> obl_body W L A v r b s d /\ obl_off v r b P N $;
+--| Objects at 1 address are 1 object
+theorem obl_heapSame (W L A H P N: class) {o k r b s d v e i c f t g w: set}: $ obl_heap W L A H P N ->
+  yo_has H o k r b s d /\ yo_has H e i c f t g -> pr o v e. A /\ pr e w e. A -> v = w -> o = e $;

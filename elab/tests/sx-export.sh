@@ -13,6 +13,7 @@ cd "$(dirname "$0")/../.."
 "$lisp" -I . -I elab elab/tests/sx-bridge/mm0.scm
 # the backend that backend/amd64-bootstrap/proof is about is the one of its source; a changed source is noticed
 "$lisp" -I . -I elab backend/amd64-bootstrap/proof/export/mm0.scm
+"$lisp" -I . -I elab backend/object/proof/export/mm0.scm
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 mkdir -p "$s/backend/amd64-bootstrap"

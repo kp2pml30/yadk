@@ -1,0 +1,10 @@
+import "newcode.mm0";
+import "newtext.mm0";
+import "newlink.mm0";
+--| ref_new of the program: where the output goes on, the program has a step to
+theorem obl_simNew (X P U D Q L: class) (a e m t h n g v p q r b l c z d w: set) {u: set}:
+  $ ((obl_matched X /\ P = sxd_cons U (sxd_prog (ol_blocks X))) /\ (yb_layout P D /\ Q = yod_prog X)) /\
+      (obl_inBody (sx_oNew r b l c z d) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) ->
+    a = yb_state m t (sxd_term (ol_term (sx_oNew r b l c z d) e)) ->
+    pr (yo_state h n g (yod_term (sx_oNew r b l c z d))) w e. yo_step Q ->
+    E. u (pr (yo_state h n g (yod_term (sx_oNew r b l c z d))) (pr mz u) e. yo_step Q /\ obl_goes (yb_step P D) (obl_rel L) a u) $;

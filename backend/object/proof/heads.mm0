@@ -1,0 +1,6 @@
+import "entered.mm0";
+import "layouts.mm0";
+--| What `ol_starts` says: the program has a block 0 without parameters, and the output, 1 block longer, has a word for each block
+theorem obl_firstBlock (X: class) {k: set}: $ sx_isList sxt_OBlock X /\ ol_starts X = sx_True -> E. k pr mz (pr mz k) e. yod_prog X $;
+theorem obl_outSized (X H: class): $ sx_isList sxt_OBlock X /\ ol_starts X = sx_True -> sx_isBBlock H ->
+  paLT (natv (list_len (sx_Cons H (ol_blocks X)))) word_mod64 $;

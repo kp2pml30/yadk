@@ -1,0 +1,13 @@
+import "heapnew.mm0";
+import "slots.mm0";
+import "counts.mm0";
+--| The arena is below `2^47`
+theorem obl_storeEnd (N M H L A P Q: class): $ obl_store N M H L A P Q -> (pNat P /\ pNat Q) /\ (~ paLT Q P /\ ~ paLT u800000000000 Q) $;
+--| An object of nothing is the object 0, and nothing changes
+theorem obl_makesNone (H X Y: class): $ X = mz /\ Y = mz -> yo_makes H X Y mz H $;
+theorem obl_storeNull (N M H L A P Q: class): $ obl_store N M H L A P Q -> obl_entry A mz mz $;
+--| The object `v` of `x` slots and `y` octets that ref_new makes in the first `j` octets of the free part of the arena
+theorem obl_storeNew (N M L A P Q U: class) (c x y v j: set) {h: set}: $ obl_store N M c L A P Q ->
+  (obl_region v x y P U /\ ~ paLT j U) /\ (pNat j /\ ~ paLT Q (pAdd P j)) -> ~ (x = mz /\ y = mz) ->
+  E. h ((yo_makes c x y v h /\ obl_store N M h L (yb_set A v v) (pAdd P j) Q) /\
+    (obl_more A (yb_set A v v) /\ obl_entry (yb_set A v v) v v)) $;

@@ -449,11 +449,11 @@
 		(def F ex_ok () class #"sxm_con (Tb1 u2) (sxm_arg (sxm_var mz) sxm_nil)")
 		(def F ex_main ((A class)) class #"bytes_one (pr (sxm_pArg (sxm_pVar mz) sxm_pNil) A)")
 		(def F ex_copy () class #"ex_main ex_ok")
-		(def F ex_match ((R B class)) class #"sxm_match (sxm_con u1 sxm_nil) R B")
+		(def F sme_match ((R B class)) class #"sxm_match (sxm_con u1 sxm_nil) R B")
 		(def F ex_row0 () class #"bytes_one (pr (sxm_pCon u2 sxm_pNil) mz)")
-		(def F ex_rows () class #"yb_set (bytes_one (pr (sxm_pCon u2 sxm_pNil) u1)) u1 (pr (sxm_pCon u1 sxm_pNil) mz)")
-		(def F ex_none () class #"ex_main (ex_match ex_row0 (sxm_arg (sxm_var mz) sxm_nil))")
-		(def F ex_second () class #"ex_main (ex_match ex_rows (sxm_arg ex_ok (sxm_arg (sxm_var mz) sxm_nil)))")
+		(def F sme_rows () class #"yb_set (bytes_one (pr (sxm_pCon u2 sxm_pNil) u1)) u1 (pr (sxm_pCon u1 sxm_pNil) mz)")
+		(def F ex_none () class #"ex_main (sme_match ex_row0 (sxm_arg (sxm_var mz) sxm_nil))")
+		(def F ex_second () class #"ex_main (sme_match sme_rows (sxm_arg ex_ok (sxm_arg (sxm_var mz) sxm_nil)))")
 		# Function 0 of `ex_main A`, its call with the list of w, and the parameter there
 		(theorem F smFun ((A class) (a b set) (ha #"xSet A"))
 			#"pr mz (pr a b) e. ex_main A <-> a = sxm_pArg (sxm_pVar mz) sxm_pNil /\ b = A"
@@ -525,7 +525,7 @@
 						(Lsyl (smOther hg) (mpbid (Lsyl smBindC (iand (iand ,(fst (snd `(Lsyl (smRow0 ,(n 0)) anl))) ,refl) (iand ,refl ,refl))) (Lsyl anl anr))))
 					,(ne 0 1))))
 		(define rows-at `(smSetAt xSetS (xSetP xSetS xSetS)))
-		(theorem F smRow ((G class) (j h set) (hg #"xSet G")) #"sxm_first ex_rows (pr u1 mz) G j h <-> j = mz /\ h = G"
+		(theorem F smRow ((G class) (j h set) (hg #"xSet G")) #"sxm_first sme_rows (pr u1 mz) G j h <-> j = mz /\ h = G"
 			(with-dummies (d1 d2 d3 d4) `(ibii
 				(!! eex n @ !! eex q
 					,(split `(Lsyl (bi1i ,rows-at) anl)

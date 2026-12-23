@@ -13,12 +13,12 @@
 		(only (frontend sx baseline proof sim-go-pats) down)
 		(frontend sx baseline proof tac)
 		(prefix (only (frontend sx baseline proof sim-end-pats) F) frontend/sx/baseline/proof/sim-end-pats:)
-		(prefix (only (frontend sx text unique) F) frontend/sx/text/unique:))
+		(prefix (only (logic nat peano ops summand) F) logic/nat/peano/ops/summand:))
 	(export F)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/sim-end-test"))
 		(import-unit F frontend/sx/baseline/proof/sim-end-pats:F)
-		(import-unit F frontend/sx/text/unique:F)
+		(import-unit F logic/nat/peano/ops/summand:F)
 		(define V 'xSetS)
 		(define any `(La1i ,V))
 		(define (head-of p) `(mEqTrd (Lsyl sx_headEq ,p) (La1i sx_headNode)))
@@ -72,8 +72,11 @@
 		# -- The row fails
 
 		(theorem F sksLastOr1 ((P X class)) #"(pNat P /\ pNat X) /\ paLT X (ms P) -> X = P \/ paLT X P" (proof (by lia :cert ((0 1)))))
+		(theorem F sksPredNat ((A class)) #"xSet A -> pNat (ms A) -> pNat A"
+			`(exp (!! opsUse a anl (!! opsUse b (La1i successorExists) (mpbid (Lsyl bNatCong ,(at 2 1)) (Lsyl indNatCv
+				(sylc finitePred anr (sylc (!! natSet n) (mpbird (Lsyl bNatCong (Lsyl Tsuceq ,(at 2 1))) ,(snd (up 2))) (Lsyl mSuccBridge anr)))))))))
 		(theorem F sksBelowNat ((P X class) (bound d set)) #"xSet X /\ (pNat P /\ paLT X (ms P)) -> pNat X"
-			`(sylc sxuPred anl ,(uses '(d) '(Lsyl Lid (Lsyl anr anr))
+			`(sylc sksPredNat anl ,(uses '(d) '(Lsyl Lid (Lsyl anr anr))
 				'(Lmpd (mpbird (Lsyl bNatCong (Lsyl anr anr)) (Lsyl pSuccNat (Lsyl anl (Lsyl anr anl)))) (Lmpd (Lsyl indNatCv (Lsyl anl anr))
 					(Lsyl pAddNatL (mpbird (Lsyl (noteqd Teqeq1) (Lsyl anr anr)) (Lsyl pPeano1 (Lsyl anl (Lsyl anr anl))))))))))
 		(theorem F sksLastOr ((P class) (x set)) #"pNat P /\ paLT x (ms P) -> x = P \/ paLT x P"

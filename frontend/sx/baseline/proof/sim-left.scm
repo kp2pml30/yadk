@@ -7,8 +7,8 @@
 		(only (frontend sx text terms) sym)
 		(only (frontend sx baseline proof queue-loop) facts)
 		(only (frontend sx baseline proof queue-run) exists)
-		(only (frontend sx baseline proof sim-rel) closed val-set)
-		(frontend sx baseline proof tac)
+		(only (frontend sx baseline proof sim-rel) with-sets closed val-set)
+		(except (frontend sx baseline proof tac) with-sets)
 		(prefix (only (frontend sx baseline proof sim-shift) F) frontend/sx/baseline/proof/sim-shift:))
 	(export F left-is with-left asks frame)
 	(begin

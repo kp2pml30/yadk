@@ -9,8 +9,8 @@
 		(only (frontend sx text terms) open sym all)
 		(only (frontend sx baseline proof queue-loop) clash-nodes facts)
 		(only (frontend sx baseline proof queue-run) exists)
-		(only (frontend sx baseline proof sim-rel) term closed any anys leaf-cong leaf-set)
-		(frontend sx baseline proof tac)
+		(only (frontend sx baseline proof sim-rel) renamed term closed any anys leaf-cong leaf-set)
+		(except (frontend sx baseline proof tac) renamed)
 		(prefix (only (frontend sx baseline proof sim-rel) F) frontend/sx/baseline/proof/sim-rel:))
 	(export F exs above whole-frame args-text)
 	(begin
