@@ -1,0 +1,30 @@
+import "primitives.mm0";
+import "example.mm0";
+--| The proof program derives, for each expression of the tests that writes nothing and is short enough, that this machine gives
+--| the value that the executable one of eval.scm gives: `lm_gives lp_table E V`. Here 3 of them in words.
+--| A call with 1 operand, with 2; a lambda with 1 parameter, with 2
+def lmr_call (F A: class): class = $ lm_call (lm_arg F (lm_arg A lm_end)) $;
+def lmr_call2 (F A B: class): class = $ lm_call (lm_arg F (lm_arg A (lm_arg B lm_end))) $;
+def lmr_lam (X B: class): class = $ lm_lam (lm_qArg X lm_qEnd) B $;
+def lmr_lam2 (X Y B: class): class = $ lm_lam (lm_qArg X (lm_qArg Y lm_qEnd)) B $;
+def lmr_nat (N: class): class = $ lm_const (lp_nat N) $;
+--| `((lambda (x y . z) z) 1 2 3)`
+theorem lmr_rest: $ lm_gives lp_table
+  (lm_call (lm_arg (lm_lam (lm_qArg mz (lm_qArg u1 (lm_qRest u2))) (lm_var u2))
+    (lm_arg (lmr_nat u1) (lm_arg (lmr_nat u2) (lm_arg (lmr_nat (Tb1 u1)) lm_end)))))
+  (lm_one (lp_nat (Tb1 u1))) $;
+--| `(call-with-values (lambda () (values 1 2)) (lambda (x y) (+ x y)))`
+theorem lmr_values: $ lm_gives lp_table
+  (lmr_call2 (lm_const lm_cwv) (lm_lam lm_qEnd (lmr_call2 (lm_const lm_values) (lmr_nat u1) (lmr_nat u2)))
+    (lmr_lam2 mz u1 (lmr_call2 (lm_const (lm_prim lp_add)) (lm_var mz) (lm_var u1))))
+  (lp_nat (Tb1 u1)) $;
+--| `((lambda (p) (if (pair? p) ((car p) (cdr p)) p)) (call/cc (lambda (k) (cons k (cons k 5)))))`: the continuation is entered
+--| again 2 times after it was left
+theorem lmr_again: $ lm_gives lp_table
+  (lmr_call
+    (lmr_lam mz (lm_if (lmr_call (lm_const (lm_prim lp_isPair)) (lm_var mz))
+      (lmr_call (lmr_call (lm_const (lm_prim lp_car)) (lm_var mz)) (lmr_call (lm_const (lm_prim lp_cdr)) (lm_var mz)))
+      (lm_var mz)))
+    (lmr_call (lm_const lm_callcc) (lmr_lam mz
+      (lmr_call2 (lm_const (lm_prim lp_cons)) (lm_var mz) (lmr_call2 (lm_const (lm_prim lp_cons)) (lm_var mz) (lmr_nat (Tb1 u2)))))))
+  (lp_nat (Tb1 u2)) $;
