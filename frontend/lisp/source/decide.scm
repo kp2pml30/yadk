@@ -1,6 +1,8 @@
 # `(by decide LEMMA ...)` proves H -> C by the cases of H: a case ends where 2 of its facts exclude each other, any other one has to
 # give C. Facts are equations of tuples, ranges of octets, and what the lemmas say of the others. For 2 derivations in H by 1
-# definition this proves that they give the same. A definition in place of a lemma is not unfolded
+# definition this proves that they give the same. A definition in place of a lemma is not unfolded, `(back LEMMA ...)` are used from
+# their conclusions, `(through LEMMA ...)` also for facts that are their premises by equations, and `(same LEMMA ...)` are
+# `A = B /\ (C = D /\ ...) -> (P A C ... <-> P B D ...)` for more P. Names that only an equation X = B of the premises has are the parts of what X is
 (define-library (frontend lisp source decide)
 	(import (owl toplevel)
 		(core file)
@@ -23,10 +25,25 @@
 			(proof (by lia :cert ((1 1) (0 1)))))
 		(theorem F ldFrom ((A B C class) (na #"pNat A") (nb #"pNat B") (l #"ms A = B")) #"pNat C -> paLT A C -> paLT B (ms C)"
 			(proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F ldConsC ((X Y S T class)) #"X = Y /\ S = T -> seq_cons X S = seq_cons Y T" (proof (by congr)))
+		(theorem F ldRecEnvC ((R S G H class)) #"R = S /\ G = H -> lm_recEnv R G = lm_recEnv S H" (proof (by congr)))
 
 		(theorem F ldLeft ((A B G Q wff) (h #"G /\ A -> B -> Q")) #"A /\ B -> G -> Q" '(exp (sylc h (iand anr (Lsyl anl anl)) (Lsyl anr anl))))
 		(theorem F ldRight ((A B G Q wff) (h #"G /\ B -> A -> Q")) #"A /\ B -> G -> Q" '(exp (sylc h (iand anr (Lsyl anr anl)) (Lsyl anl anl))))
 		(theorem F ldBoth ((A B G Q wff) (h #"A -> G -> B -> Q")) #"A /\ B -> G -> Q" '(exp (Lmpd (Lsyl anr anl) (Lmpd anr (Lsyl h (Lsyl anl anl))))))
+		# A number but 0 has the empty set in it, a pair has not
+		(theorem F ldIn1 ((s set) (N class)) #"s ec. ms N <-> s ec. N \/ s = N"
+			'(!! mBeta x (oreqd clCong bEqSet1)))
+		(theorem F ldPairNo ((s set) (A B class) (Q wff) (bound a y set) (h #"xSet A")) #"s = mz /\ s ec. pr A B -> Q"
+			(let ((in (λ (is p) `(sylc absurd (La1i mNoBits) (mpbid (Lsyl bCEval ,(fst (up 2))) (Lsyl (bi2i mMember)
+							(mpbird (Lsyl (!! get y (Lsyl bi1 (bieqd elemEq ,is))) anr) ,p)))))))
+				`(!! opsUse a (La1i h) ,(cases* `(Lsyl (bi1i (!! xMemC y)) ,(snd (up 1))) (in 'bEqSet1 (at 2 1)) (in '(oreqd bEqSet1 bEqSet1) `(orld ,(at 2 1)))))))
+		(theorem F ldPairNum ((Q wff) (A B N class) (bound s set) (h #"xSet A") (n #"s = mz -> s ec. N")) #"pr A B = N -> Q"
+			`(!! opsUse s (La1i ,(num-set 0)) (Lsyl (!! ldPairNo a y h) (iand anr (mpbird (Lsyl bCEval anl) (Lsyl n anr))))))
+		(define (zero-in n)
+			(let ((moved (λ (p) `(Lsyl (bi1i (ax_mp ,(suc (- n 1)) bCEval)) (Lsyl (bi2i ldIn1) ,p)))))
+				(moved (if (= n 1) 'orr `(Lsyl orl ,(zero-in (- n 1)))))))
+		(define (pair-no s n) (if (= n 0) `(xPairNe ,s) `(ax_mp (!! ldPairNum s ,s ,(zero-in n)) inot)))
 
 		# A normal form is a number, a pair, the symbol of a set variable, or `(the CLASS SET)`, SET the proof that it is a set or #f
 		(define (the? v) (and (pair? v) (eq? (car v) 'the)))
@@ -40,10 +57,11 @@
 		(define (subst e sub) (if (pair? e) (cons (car e) (map (λ (x) (subst x sub)) (cdr e))) (let ((v (assq e sub))) (if v (cdr v) e))))
 		(define congruences
 			(list
-				(cons 'pAdd (λ (a b) `(sylc pAddEq ,a ,b))) (cons 'pMul (λ (a b) `(sylc pMulEq ,a ,b)))
+				(cons 'ms (λ (a) `(Lsyl Tsuceq ,a))) (cons 'pAdd (λ (a b) `(sylc pAddEq ,a ,b))) (cons 'pMul (λ (a b) `(sylc pMulEq ,a ,b)))
 				(cons 'yb_set (λ (g x v) `(Lsyl smSetC (iand (iand ,g ,x) ,v)))) (cons 'lt_add (λ (a b) `(Lsyl lnAddC (iand ,a ,b))))
 				(cons 'lt_both (λ (a b) `(Lsyl lnBothC (iand ,a ,b)))) (cons 'lt_names (λ (a) `(Lsyl lnNamesC ,a)))
-				(cons 'lt_globals (λ () refl))))
+				(cons 'lt_globals (λ () refl)) (cons 'seq_cons (λ (a b) `(Lsyl ldConsC (iand ,a ,b))))
+				(cons 'lm_recEnv (λ (a b) `(Lsyl ldRecEnvC (iand ,a ,b))))))
 		(define set-lemmas
 			(list
 				(cons 'yb_set (λ (g x v) `(smSetSet ,g (xSetP ,x ,v)))) (cons 'lt_add (λ (a b) `(lnAddSet ,a ,b)))
@@ -53,7 +71,9 @@
 		(define (fst* p) (λ (d) (fst (p d))))
 		(define (snd* p) (λ (d) (snd (p d))))
 		(define relation-congruences
-			(cons (cons 'wcel (λ (t s) `(Lsyl lnInC (iand ,t ,s))))
+			(ilist (cons 'wcel (λ (t s) `(Lsyl lnInC (iand ,t ,s))))
+				(cons 'sx_ind (λ (r a) `(Lsyl sx_indCong ,a)))
+				(cons 'paLT (λ (a b) `(bitrd (Lsyl word_ltCongL ,a) (Lsyl ordLtCongR ,b))))
 				(map (λ (x) (cons (car x) (λ (s) `(Lsyl ,(cdr x) ,s))))
 					'((sxrSeq . sxrSeqC) (lt_isSymbol . lnSymbolC) (lt_isPair . lnPairC) (lt_isLam . lnLamC)))))
 		# FAIL leaves with the facts of a case without a proof
@@ -111,7 +131,7 @@
 								(equal? (cadr (caddr a)) (cadr b)) (num (cadr a)) (num (cadr (caddr b))) (cons (cadr b) (list 'in (num (cadr a)) (num (cadr (caddr b))))))))
 					((paLT) (and (num (cadr f)) (key? (norm (caddr f))) (cons (caddr f) (list 'above (num (cadr f))))))
 					((wn wex wal wi wcel welc wel sx_ind pNat) #false)
-					(else (let ((u (unfold f))) (and u (tree u))))))
+					(else (and (not (memq (car f) heads)) (let ((u (unfold f))) (and u (tree u)))))))
 			(define (low t) (case (car t) ((above) (+ 1 (cadr t))) (else (cadr t))))
 			(define (high t) (case (car t) ((above) #false) ((=) (cadr t)) (else (caddr t))))
 			# of a proof that the subject, a natural by C, is in the leaf T
@@ -190,8 +210,8 @@
 						((and (key? v) (not (and (the? v) (symbol? w) (not (occurs? w (cadr v)))))) (k (more st 'classes (ilist (key v) w q))))
 						((key? w) (k (more st 'classes (ilist (key w) v (λ (d) (sym (q d)))))))
 						((and (number? v) (number? w)) `(sylc absurd (La1i ,(ne v w)) ,(q (depth st))))
-						((number? w) (let ((s (set-of (car v)))) (if s `(sylc absurd (La1i (xPairNe ,s)) ,(q (depth st))) (k st))))
-						((number? v) (let ((s (set-of (car w)))) (if s `(sylc absurd (La1i (xPairNe ,s)) ,(sym (q (depth st)))) (k st))))
+						((number? w) (let ((s (set-of (car v)))) (if s `(sylc absurd (La1i ,(pair-no s w)) ,(q (depth st))) (k st))))
+						((number? v) (let ((s (set-of (car w)))) (if s `(sylc absurd (La1i ,(pair-no s v)) ,(sym (q (depth st)))) (k st))))
 						(else
 							(let ((ss (map set-of (list (car v) (cdr v) (car w) (cdr w)))))
 								(if (all (λ (x) x) ss)
@@ -212,14 +232,17 @@
 											(and (all (λ (p) p) ps) (λ (d) (apply (cdr c) (map (λ (p) (p d)) ps)))))))
 								(else #false))))
 					(and m (if (or pa pb) (λ (d) (let ((q (if pa (tr (pa d) (m d)) (m d)))) (if pb (tr q (sym (pb d))) q))) m))))
-			(define (same-class a b st) (same (norm a) (norm b) st))
+			(define (same-class a b st) (if (equal? a b) (λ (d) refl) (same (norm a) (norm b) st)))
 			(define (natural s st)
 				(let ((a (find (λ (a) (and (eq? (car (car a)) 'pNat) (equal? (cadr (car a)) s))) (get st 'atoms '())))) (and a (cdr a))))
-			# a proof of anything from 2 ranges of the same subject by another name
+			# a proof of anything from 2 ranges of the same subject by another name, or from a range and the number that the subject is
 			(define (ranges-differ st)
 				(let loop ((rs (get st 'ranges '())))
 					(if (null? rs) #false
 						(or
+							(lets ((r (car rs)) (s (car (car r))) (n p (resolve (norm s) st)))
+								(and (number? n) p (disjoint? (cdr (car r)) (list '= n))
+									(let ((d (depth st))) (exclude (cdr (car r)) ((cdr r) d) (list '= n) (p d) ((is-nat s st) d) #false))))
 							(let* ((r (car rs)) (s (car (car r))) (c (natural s st))
 									(bad (and c
 										(find
@@ -254,13 +277,15 @@
 								((or) (let ((p (derive (list 'wa (list 'wn (cadr g)) (list 'wn (caddr g))) st))) (and p (λ (d) `(Lsyl (bi2i notor) ,(p d))))))
 								(else (let ((a (find (λ (n) (equal? (car n) g)) (get st 'nots '())))) (and a (cdr a)))))))
 					((pNat) (is-nat (cadr f) st))
-					((xSet) (let ((s (set-of (norm (cadr f))))) (and s (λ (d) `(La1i ,s)))))
+					((xSet)
+						(let ((s (set-of (norm (cadr f)))) (a (find (λ (a) (equal? (car a) f)) (get st 'atoms '()))))
+							(cond (s (λ (d) `(La1i ,s))) (a (cdr a)) (else (derive-back f st)))))
 					(else
 						(let ((a (find (λ (a) (and (eq? (car (car a)) (car f)) (all (λ (x) x) (zip (λ (x y) (same-class x y st)) (cdr (car a)) (cdr f))))) (get st 'atoms '()))))
 							(cond
-								((not a) (and (not (memq (car f) '(wcel welc wel sx_ind pNat paLT))) (let ((u (unfold-goal f st))) (and u (derive u st)))))
+								((not a) (or (derive-back f st) (and (not (memq (car f) '(wcel welc wel sx_ind pNat paLT))) (let ((u (unfold-goal f st))) (and u (derive u st))))))
 								((equal? (car a) f) (cdr a))
-								((assq (car f) relation-congruences) =>
+								((assq (car f) relations) =>
 									(λ (c)
 										(let ((ps (zip (λ (x y) (same-class x y st)) (cdr (car a)) (cdr f))))
 											(λ (d) `(mpbid ,(apply (cdr c) (map (λ (p) (p d)) ps)) ,((cdr a) d))))))
@@ -299,12 +324,12 @@
 					(define (for v st) (derive (subst f (list (cons x v))) st))
 					(cond
 						((not v) #false)
-						((symbol? v) (let ((p (for v st))) (and p (λ (d) `(Lsyl (!! iex ,v) ,(p d))))))
+						((or (eq? v x) (memq v (get st 'bound '()))) (let ((p (for v st))) (and p (λ (d) `(Lsyl (!! iex ,v) ,(p d))))))
 						((set-of v) =>
-							# a new name for it, in 1 fact more
+							# a name for it, that of the goal if it is free, in 1 fact more
 							(λ (set)
-								(lets ((old (depth st)) (new (+ old 1)) (n (get st 'n 1)) (z (string->symbol (str "o" n)))
-										(p (for z (more (put (deeper st) 'n (+ n 1)) 'classes (ilist z v (λ (d) (at d new)))))))
+								(lets ((old (depth st)) (new (+ old 1)) (n (get st 'n 1)) (z (if (memq x (get st 'bound '())) (string->symbol (str "o" n)) x))
+										(p (for z (more (more (put (deeper st) 'n (+ n 1)) 'bound z) 'classes (ilist z v (λ (d) (at d new)))))))
 									(and p (λ (d) (downs (- d old) `(Lmpd (La1i ,set) (!! eximd ,z (exp ,(p new))))))))))
 						(else #false))))
 
@@ -316,7 +341,7 @@
 				(define (then f) (λ (st) (list 'Lcom12 (take f st k))))
 				(cond
 					((not (exists? f)) (leaf (keep f k)))
-					((eq? (car f) 'wex) (el-ex (list (cadr f)) (take (caddr f) st k)))
+					((eq? (car f) 'wex) (el-ex (list (cadr f)) (take (caddr f) (more st 'bound (cadr f)) k)))
 					((eq? (car f) 'or) (list 'eori (take (cadr f) st k) (take (caddr f) st k)))
 					((not (exists? (cadr f))) (list 'ldLeft (keep (cadr f) (then (caddr f)))))
 					((not (exists? (caddr f))) (list 'ldRight (keep (caddr f) (then (cadr f)))))
@@ -374,13 +399,66 @@
 
 			# -- Lemmas `(NAME VARIABLES PATTERNS OTHERS CONCLUSION WHOLE)` for a conjunction of PATTERNS, atoms, and of others
 			(define (conjuncts f) (if (eq? (car f) 'wa) (append (conjuncts (cadr f)) (conjuncts (caddr f))) (list f)))
-			(define known
-				(map
-					(λ (name)
-						(lets ((t (env-thm env name)) (s (list-ref t 4)) (all (conjuncts (cadr s))) (pattern? (λ (x) (not (memq (car x) '(wceq wn pNat xSet or))))))
-							(list name (map binder-name (term-args t)) (filter pattern? all) (remove pattern? all) (caddr s) (cadr s))))
-					(remove (λ (name) (env-term env name)) lemmas)))
-			(define heads (append (filter (λ (name) (env-term env name)) lemmas) (map car (foldr append '() (map caddr known)))))
+			(define (lemma name)
+				(lets ((t (env-thm env name)) (s (list-ref t 4)) (all (if (eq? (car s) 'wi) (conjuncts (cadr s)) '()))
+						(pattern? (λ (x) (not (memq (car x) '(wceq wn wex pNat xSet or))))))
+					(list name (map binder-name (term-args t)) (filter pattern? all) (remove pattern? all) (if (eq? (car s) 'wi) (caddr s) s) (and (pair? all) (cadr s)))))
+			(define (under tag) (foldr append '() (map cdr (filter (λ (l) (and (pair? l) (eq? (car l) tag))) lemmas))))
+			(define known (map lemma (append (remove (λ (name) (or (pair? name) (env-term env name))) lemmas) (under 'through))))
+			(define backward (map lemma (under 'back)))
+			(define relations
+				(append (map (λ (name) (cons (car (cadr (caddr (list-ref (env-thm env name) 4)))) (λ ps (let ((ps (reverse ps))) `(Lsyl ,name ,(fold (λ (b a) `(iand ,a ,b)) (car ps) (cdr ps))))))) (under 'same)) relation-congruences))
+			# the class of a normal form
+			(define (class-of v)
+				(cond
+					((symbol? v) (list 'cv v))
+					((the? v) (cadr v))
+					((pair? v) (list 'pr (class-of (car v)) (class-of (cdr v))))
+					((= v 0) '(mz))
+					(else (list (if (even? v) 'Tb0 'Tb1) (class-of (quotient v 2))))))
+			# SUB with what the variables VARS in the normal form W are where it is V, #f if it is not
+			(define (fit w v0 vars sub st)
+				(lets ((v p (resolve v0 st)) (x (key w)))
+					(cond
+						((not sub) #false)
+						((and (symbol? x) (memq x vars))
+							(lets ((b (assq x sub)) (name (if (symbol? v0) v0 (and (symbol? v) v))) (e (if (symbol? w) name (if name (list 'cv name) (class-of v0)))))
+								(if b (and (same (if (symbol? w) (cdr b) (norm (cdr b))) v0 st) sub) (and e (cons (cons x e) sub)))))
+						((and (the? w) (the? v) (pair? (cadr w)) (pair? (cadr v)) (eq? (car (cadr w)) (car (cadr v))) (assq (car (cadr w)) congruences))
+							(fold (λ (sub p) (fit (norm (car p)) (norm (cdr p)) vars sub st)) sub (zip cons (cdr (cadr w)) (cdr (cadr v)))))
+						((and (pair? w) (pair? v) (not (the? w)) (not (the? v))) (fit (cdr w) (cdr v) vars (fit (car w) (car v) vars sub st) st))
+						(else (and (same w v st) sub)))))
+			(define (names-any? t vars) (if (pair? t) (or (names-any? (car t) vars) (names-any? (cdr t) vars)) (memq t vars)))
+			(define (fit-all ws vs vars sub st)
+				(fold (λ (sub p) (if (and (equal? (car p) (cdr p)) (not (names-any? (car p) vars))) sub (fit (norm (car p)) (norm (cdr p)) vars sub st)))
+					sub (zip cons ws vs)))
+			# the formulas FS with SUB, and with what an equation X = B among them gives for the names of B, as (FORMULA . PROOF)
+			(define (derive-all fs vars sub st k)
+				(if (null? fs) (k sub '())
+					(lets ((f (car fs)) (sub (if (eq? (car f) 'wceq) (or (fit (norm (caddr f)) (norm (subst (cadr f) sub)) vars sub st) sub) sub))
+							(p (derive (subst f sub) st)))
+						(and p (derive-all (cdr fs) vars sub st (λ (sub ps) (k sub (cons (cons f p) ps))))))))
+			# the use of the lemma L where PS are its premises
+			(define (applied l ps)
+				(λ (d)
+					(list 'Lsyl (car l)
+						(let build ((f (list-ref l 5)))
+							(if (eq? (car f) 'wa) `(iand ,(build (cadr f)) ,(build (caddr f))) ((cdr (assoc f ps)) d))))))
+			# F, by a lemma that concludes it
+			(define (derive-back f st)
+				(let loop ((ls backward))
+					(if (null? ls) #false
+						(lets ((l (car ls)) (c (list-ref l 4))
+								(sub (and (eq? (car c) (car f)) (fit-all (cdr c) (cdr f) (cadr l) '() st)))
+								(p (and sub (if (list-ref l 5) (derive-all (append (cadddr l) (caddr l)) (cadr l) sub st (λ (sub ps) (applied l ps))) (λ (d) (list 'La1i (car l)))))))
+							(if p
+								(let ((g (subst c sub)))
+									(if (equal? g f) p
+										(let ((ps (zip (λ (x y) (same-class x y st)) (cdr g) (cdr f))))
+											(λ (d) `(mpbid ,(apply (cdr (assq (car f) relations)) (map (λ (p) (p d)) ps)) ,(p d))))))
+								(loop (cdr ls)))))))
+			(define heads (append (filter (λ (name) (and (symbol? name) (env-term env name))) lemmas) (map car (foldr append '() (map caddr known)))
+					(map (λ (l) (car (list-ref l 4))) backward)))
 			(define (match pat e vars sub)
 				(cond
 					((not sub) #false)
@@ -394,20 +472,22 @@
 					(if (null? pats)
 						(let ((key (cons (car l) (reverse (map car ps)))))
 							(and (not (member? key (get st 'used '())))
-								(let ((others (map (λ (f) (cons f (derive (subst f sub) st))) (cadddr l))))
-									(and (all cdr others)
-										(let ((ps (append (reverse (map cdr ps)) others)))
-											(ilist key (subst (list-ref l 4) sub)
-												(λ (d)
-													(list 'Lsyl (car l)
-														(let build ((f (list-ref l 5)))
-															(if (eq? (car f) 'wa) `(iand ,(build (cadr f)) ,(build (caddr f))) ((cdr (assoc f ps)) d)))))))))))
+								(derive-all (cadddr l) (cadr l) sub st
+									(λ (sub others) (ilist key (subst (list-ref l 4) sub) (applied l (append (reverse (map cdr ps)) others)))))))
 						(let loop ((as atoms))
 							(if (null? as) #false
 								(or
-									(let ((sub (match (car pats) (car (car as)) (cadr l) sub)))
-										(and sub (try l (cdr pats) sub (cons (cons (car (car as)) (cons (car pats) (cdr (car as)))) ps) atoms)))
+									(lets ((sub ((if (memq (car l) (under 'through)) match-in match) (car pats) (car (car as)) (cadr l) sub))
+											(p (and sub (as-is (subst (car pats) sub) (car as)))))
+									(and p (try l (cdr pats) sub (cons (cons (car (car as)) (cons (car pats) p)) ps) atoms)))
 									(loop (cdr as)))))))
+				# the atom E as the pattern PAT by what the names in it are
+				(define (match-in pat e vars sub)
+					(and (eq? (car pat) (car e)) (fit-all (cdr pat) (cdr e) vars sub st)))
+				(define (as-is f a)
+					(if (equal? f (car a)) (cdr a)
+						(let ((c (assq (car f) relations)) (ps (zip (λ (x y) (same-class x y st)) (cdr (car a)) (cdr f))))
+							(and c (all (λ (x) x) ps) (λ (d) `(mpbid ,(apply (cdr c) (map (λ (p) (p d)) ps)) ,((cdr a) d)))))))
 				(let loop ((ls known))
 					(if (null? ls) (k st)
 						(let ((r (try (car ls) (caddr (car ls)) '() '() (get st 'atoms '()))))
@@ -436,16 +516,19 @@
 			(λ (goal) (add (cadr goal) up (list->ff '()) (λ (st) (finish (caddr goal) st)))))
 		(tactic F decide
 			(λ (goal ctx args cert)
-				(let ((sets (filter (λ (h) (and (pair? (cadr h)) (eq? (car (cadr h)) 'xSet) (symbol? (cadr (cadr h))))) (get ctx 'hyps '()))))
-					(if (eq? (car goal) 'wi)
-						(let ((r
-									(call/cc
-										(λ (leave)
-											(cons #true
-												((decider (get ctx 'env #false) (map (λ (h) (cons (cadr (cadr h)) (car h))) sets) args (λ (case) (leave (cons #false case))))
-													goal))))))
-							(if (car r) (values (cdr r) #false) (values #false (str "no proof in this case: " (cdr r)))))
-						(values #false "not an implication")))))
+				(lets ((sets (filter (λ (h) (and (pair? (cadr h)) (eq? (car (cadr h)) 'xSet) (symbol? (cadr (cadr h))))) (get ctx 'hyps '())))
+						(env (get ctx 'env #false)) (unknown (remove (λ (name) (or (pair? name) (env-thm env name) (env-term env name))) args)))
+					(cond
+						((not (eq? (car goal) 'wi)) (values #false "not an implication"))
+						((pair? unknown) (values #false (str "no such lemma or definition: " unknown)))
+						(else
+							(let ((r
+										(call/cc
+											(λ (leave)
+												(cons #true
+													((decider env (map (λ (h) (cons (cadr (cadr h)) (car h))) sets) args (λ (case) (leave (cons #false case))))
+														goal))))))
+								(if (car r) (values (cdr r) #false) (values #false (str "no proof in this case: " (cdr r))))))))))
 
 		(theorem F ldDecimal ((C V class)) #"pNat C /\ sxt_digit lr_ten C V -> sxt_decimal C" (proof (by decide)))
 		(theorem F ldHex ((C V class)) #"pNat C /\ sxt_digit u10 C V -> sxt_decimal C \/ (sxt_from sxt_a C sxt_f \/ sxt_from sxt_cA C sxt_cF)" (proof (by decide)))

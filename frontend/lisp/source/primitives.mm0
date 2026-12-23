@@ -29,6 +29,9 @@ def lp_num (V A B M: class) (.z .q .y .p: set): wff = $ ((pNat A /\ pNat B) /\ (
   E. z E. q ((lp_ratio z q A B M /\ A. y A. p (lp_ratio y p A B M -> ~ paLT p q)) /\
     (q = u1 /\ V = z \/ ~ q = u1 /\ V = lp_rat z q)) $;
 def lp_isNum (V: class) (.a .b .m: set): wff = $ E. a E. b E. m lp_num V a b m $;
+--| The parts of the number `X`: it is `(A - B) / M`, in lowest terms as it always is, and `A` or `B` is 0
+def lp_parts (X A B M: class) (.z: set): wff = $ (A = mz \/ B = mz) /\
+  (lp_diff X A B /\ M = u1 \/ E. z (X = lp_rat z M /\ lp_diff z A B)) $;
 def lp_isProc (F: class) (.x: set): wff =
   $ E. x ((F = pr (Tb1 u1) x \/ F = pr u4 x) \/ (F = pr (Tb1 u2) x \/ F = pr (Tb0 (Tb1 u1)) x)) $;
 --| `V` says whether `A`; only one answer
@@ -82,7 +85,7 @@ def lp_binary (N X Y V: class): wff = $
   N = lp_eq /\ lp_same V X Y (lp_small X) \/
   N = lp_eqv /\ lp_same V X Y (lp_small X \/ lp_isNum X) $;
 def lp_arith (N X Y V: class) (.a .b .c .d .m .n .r: set): wff = $
-  E. a E. b E. m E. c E. d E. n ((lp_num X a b m /\ lp_num Y c d n) /\ (
+  E. a E. b E. m E. c E. d E. n ((lp_parts X a b m /\ lp_parts Y c d n) /\ (
     N = lp_add /\ lp_num V (pAdd (pMul a n) (pMul c m)) (pAdd (pMul b n) (pMul d m)) (pMul m n) \/
     N = lp_sub /\ lp_num V (pAdd (pMul a n) (pMul d m)) (pAdd (pMul b n) (pMul c m)) (pMul m n) \/
     N = lp_mul /\ lp_num V (pAdd (pMul a c) (pMul b d)) (pAdd (pMul a d) (pMul b c)) (pMul m n) \/

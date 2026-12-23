@@ -34,6 +34,8 @@
 		(def F lp_num ((V A B M class) (dummy z q y p set)) wff
 			#"((pNat A /\ pNat B) /\ (pNat M /\ ~ M = mz)) /\ E. z E. q ((lp_ratio z q A B M /\ A. y A. p (lp_ratio y p A B M -> ~ paLT p q)) /\ (q = u1 /\ V = z \/ ~ q = u1 /\ V = lp_rat z q))")
 		(def F lp_isNum ((V class) (dummy a b m set)) wff #"E. a E. b E. m lp_num V a b m")
+		(def F lp_parts ((X A B M class) (dummy z set)) wff
+			#"(A = mz \/ B = mz) /\ (lp_diff X A B /\ M = u1 \/ E. z (X = lp_rat z M /\ lp_diff z A B))")
 		(def F lp_isProc ((F class) (dummy x set)) wff
 			#"E. x ((F = pr (Tb1 u1) x \/ F = pr u4 x) \/ (F = pr (Tb1 u2) x \/ F = pr (Tb0 (Tb1 u1)) x))")
 		(def F lp_says ((V class) (A wff)) wff #"V = lp_true /\ A \/ V = lm_false /\ ~ A")
@@ -69,7 +71,7 @@
 		(def F lp_binary ((N X Y V class)) wff
 			#"N = lp_cons /\ V = lm_pair X Y \/ N = lp_eq /\ lp_same V X Y (lp_small X) \/ N = lp_eqv /\ lp_same V X Y (lp_small X \/ lp_isNum X)")
 		(def F lp_arith ((N X Y V class) (dummy a b c d m n r set)) wff
-			(flat #"E. a E. b E. m E. c E. d E. n ((lp_num X a b m /\ lp_num Y c d n) /\ (
+			(flat #"E. a E. b E. m E. c E. d E. n ((lp_parts X a b m /\ lp_parts Y c d n) /\ (
 					N = lp_add /\ lp_num V (pAdd (pMul a n) (pMul c m)) (pAdd (pMul b n) (pMul d m)) (pMul m n) \/
 					N = lp_sub /\ lp_num V (pAdd (pMul a n) (pMul d m)) (pAdd (pMul b n) (pMul c m)) (pMul m n) \/
 					N = lp_mul /\ lp_num V (pAdd (pMul a c) (pMul b d)) (pAdd (pMul a d) (pMul b c)) (pMul m n) \/

@@ -33,7 +33,7 @@ def lm_part (P: class) (x y z .v .p .q .s .h .a .t .b .u: set): wff = $ E. v E. 
   ((lm_gets P x v /\ v = pr s h) /\ (lm_choice P s a b /\ ~ a = b)) /\
   ((p = pr t (pr a h) /\ lm_gets P p y) /\ (q = pr u (pr b h) /\ lm_gets P q z))) $;
 --| Two runs from 1 start: one goes on to the other, or they part where the platform or the message of an error is free. That all
---| states of a program are clear is a premise here, not a theorem
+--| states of a program are clear is a premise here; `clear.mm0` proves it for a text, but where `eq?` or `eqv?` is free
 theorem lm_runsOnce (P: class) (x y z: set): $ lm_allClear P x -> lm_gets P x y /\ lm_gets P x z ->
   (lm_gets P y z \/ lm_gets P z y) \/ lm_part P x y z $;
 --| So, but for such a choice, all runs that end have the same history

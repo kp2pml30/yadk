@@ -9,7 +9,7 @@
 		(prefix (only (frontend lisp source once) F) frontend/lisp/source/once:)
 		(prefix (only (frontend sx source chain) F) frontend/sx/source/chain:)
 		(prefix (only (frontend lisp source unique) F) frontend/lisp/source/unique:))
-	(export F)
+	(export F steps seqs-step with-seq)
 	(begin
 		(define F (unit "frontend/lisp/source/one-datum"))
 		(import-unit F frontend/lisp/source/unique:F)
