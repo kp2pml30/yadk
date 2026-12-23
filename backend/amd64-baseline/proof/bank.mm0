@@ -1,0 +1,18 @@
+import "movesort.mm0";
+--| Storing to a cell of the second bank does not lead out of the memories P
+def abl_bank (P: class) {.k .y .x .m: set}: wff =
+  $ A. k A. y A. x A. m ((k ec. P /\ (pNat y /\ (~ paLT y u1000 /\ paLT y u2000))) /\ mem_raw_storeRel k (abp_cell y) u8 x m -> m ec. P) $;
+theorem abl_bankAt (P Y X: class) (k m: set): $ (abl_bank P /\ k ec. P) /\ ((pNat Y /\ (~ paLT Y u1000 /\ paLT Y u2000)) /\ (xSet X /\ mem_raw_storeRel k (abp_cell Y) u8 X m)) -> m ec. P $;
+--| The cells below I in K are the same in M
+def abl_cells (I K M: class) {.y .x: set}: wff = $ A. y A. x ((pNat y /\ paLT y I) /\ mem_raw_loadRel K (abp_cell y) u8 x -> mem_raw_loadRel M (abp_cell y) u8 x) $;
+theorem abl_cellsAt (I K M Y X: class): $ abl_cells I K M /\ ((pNat Y /\ paLT Y I) /\ (xSet X /\ mem_raw_loadRel K (abp_cell Y) u8 X)) -> mem_raw_loadRel M (abp_cell Y) u8 X $;
+theorem abl_cellsRefl (I K: class): $ abl_cells I K K $;
+--| Those below I after a store to I, and then none below its successor; and I itself
+theorem abl_cellsStore (I K X H M: class): $ (pNat I /\ mem_raw_storeRel K (abp_cell I) u8 X H) /\ abl_cells (ms I) H M -> abl_cells I K M $;
+theorem abl_cellsKept (I K X H M: class): $ (pNat I /\ mem_raw_storeRel K (abp_cell I) u8 X H) /\ (xSet X /\ abl_cells (ms I) H M) -> mem_raw_loadRel M (abp_cell I) u8 X $;
+--| The place of the source N of `bl_via`
+def abl_slot (N: class): class = $ pAdd (natv N) u1000 $;
+theorem abl_slotV (N: class): $ sx_isNat N -> natv (nat_add N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))) = abl_slot N $;
+theorem abl_slotInc (N: class): $ sx_isNat N -> abl_slot (nat_inc N) = ms (abl_slot N) $;
+theorem abl_slotIn (N: class): $ sx_isNat N /\ paLT (natv N) u1000 -> pNat (abl_slot N) /\ (~ paLT (abl_slot N) u1000 /\ paLT (abl_slot N) u2000) $;
+theorem abl_slotCell (N: class): $ sx_isNat N /\ paLT (natv N) u1000 -> abl_cellNo (nat_add N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))) $;

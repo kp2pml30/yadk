@@ -44,16 +44,19 @@
 					(same `(Lsyl abl_movKeep (iand anl (iand (Lsyl natvNat (Lsyl anl (Lsyl ,(pth 'anl 'anr 'anl 'anr) ,m))) (Lsyl abl_noFromIs (Lsyl anr anr)))))))
 				`(sylc abl_moverI (Lsyl sx_elSet (Lsyl anl anr)) (iand ,(fst m) (iand ,(tr `(Lsyl ,(pth 'anr 'anl) ,m) (sym same))
 					(mpbird (Lsyl abl_wordAt ,same) (Lsyl ,(pth 'anr 'anr) ,m)))))))
-		(theorem F pub abl_parNow ((R S Z X M L class))
-			#"(abl_par2 R Z (sx_Cons X M) L /\ x_movEffect R S (natv (sx_arg1 X)) (x_reg R (natv (sx_arg2 X)))) /\ (sx_isList (abl_noFrom (natv (sx_arg1 X))) M /\ sx_isList (abl_noFrom (natv (sx_arg1 X))) L) -> abl_par2 S Z M L"
-			(let* ((par (pth 'anl 'anl)) (eff (pth 'anl 'anr)) (lists `(Lsyl abl_parLists ,par)) (parts `(Lsyl abl_listCons ,(fst lists))) (m `(Lsyl abl_moverIs ,(fst parts)))
-					(stay (λ (ok from) `(Lmpd (iand ,ok ,from) (Lsyl (!! abl_listBoth x abl_moverStay) ,eff))))
+		(theorem F pub abl_parStep ((R S Z X M L class) (bound i set))
+			#"abl_par2 R Z (sx_Cons X M) L /\ x_movEffect R S (natv (sx_arg1 X)) (x_reg R (natv (sx_arg2 X))) -> A. i (sx_isList (abl_noTo i) M /\ sx_isList (abl_noTo i) L -> x_reg Z i = x_reg S i)"
+			(let* ((first '(Lsyl anl (Lsyl abl_listCons (Lsyl anl (Lsyl abl_parLists anl)))))
 					# in the context /\ no move of M or L is to i, then /\ whether that of X is
-					(no `(sylc abl_noToI (Lsyl sx_elSet (Lsyl ,(fst parts) ,(up 2))) anr))
-					(old `(Lmpd (iand (sylc sx_isList_Cons ,no ,(pth 'anl 'anr 'anl)) ,(pth 'anl 'anr 'anr)) (Lsyl (!! eal i) (Lsyl (Lsyl anr ,par) ,(up 2))))))
-				`(iand (iand ,(stay (snd parts) '(Lsyl anl anr)) ,(stay (snd lists) '(Lsyl anr anr)))
-					(!! ialda i (casesd
-						(exp ,(tr '(Lsyl abl_regOf (opsSym anr)) `(Lsyl ,(pth 'anr 'anl) (Lsyl ,m ,(up 2)))
-							`(opsSym (Lsyl abl_movHas (Lsyl ,eff ,(up 2)))) '(Lsyl abl_regOf anr)))
-						(exp ,(tr old `(opsSym (Lmpd (mtd anr (exp (opsSym anr))) (Lsyl (!! eal i) (Lsyl anr (Lsyl ,eff ,(up 2)))))))))))))
+					(no `(sylc abl_noToI (Lsyl sx_elSet (Lsyl ,first ,(up 2))) anr))
+					(old `(Lmpd (iand (sylc sx_isList_Cons ,no ,(pth 'anl 'anr 'anl)) ,(pth 'anl 'anr 'anr)) (Lsyl (!! eal i) (Lsyl (Lsyl anr anl) ,(up 2))))))
+				`(!! ialda i (casesd
+					(exp ,(tr '(Lsyl abl_regOf (opsSym anr)) `(Lsyl ,(pth 'anr 'anl) (Lsyl (Lsyl abl_moverIs ,first) ,(up 2)))
+						`(opsSym (Lsyl abl_movHas (Lsyl anr ,(up 2)))) '(Lsyl abl_regOf anr)))
+					(exp ,(tr old `(opsSym (Lmpd (mtd anr (exp (opsSym anr))) (Lsyl (!! eal i) (Lsyl anr (Lsyl anr ,(up 2))))))))))))
+		(theorem F pub abl_parNow((R S Z X M L class))
+			#"(abl_par2 R Z (sx_Cons X M) L /\ x_movEffect R S (natv (sx_arg1 X)) (x_reg R (natv (sx_arg2 X)))) /\ (sx_isList (abl_noFrom (natv (sx_arg1 X))) M /\ sx_isList (abl_noFrom (natv (sx_arg1 X))) L) -> abl_par2 S Z M L"
+			(let* ((eff (pth 'anl 'anr)) (lists `(Lsyl abl_parLists ,(pth 'anl 'anl)))
+					(stay (λ (ok from) `(Lmpd (iand ,ok ,from) (Lsyl (!! abl_listBoth x abl_moverStay) ,eff)))))
+				`(iand (iand ,(stay `(Lsyl anr (Lsyl abl_listCons ,(fst lists))) '(Lsyl anl anr)) ,(stay (snd lists) '(Lsyl anr anr))) (Lsyl (!! abl_parStep i) anl))))
 ))

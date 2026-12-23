@@ -14,6 +14,9 @@ theorem abl_movHas (R S J V: class): $ x_movEffect R S J V -> x_reg S J = V $;
 theorem abl_parNil (R Z L: class): $ abl_par2 R Z sx_Nil L -> abl_par R Z L $;
 theorem abl_parOne (R Z M: class): $ abl_par R Z M -> abl_par2 R Z M sx_Nil $;
 theorem abl_parLate (R Z X M L: class): $ abl_par2 R Z (sx_Cons X M) L -> abl_par2 R Z M (sx_Cons X L) $;
+--| After the first move, the registers that no other move writes are done
+theorem abl_parStep (R S Z X M L: class) {i: set}: $ abl_par2 R Z (sx_Cons X M) L /\ x_movEffect R S (natv (sx_arg1 X)) (x_reg R (natv (sx_arg2 X))) ->
+  A. i (sx_isList (abl_noTo i) M /\ sx_isList (abl_noTo i) L -> x_reg Z i = x_reg S i) $;
 --| Where no other move reads its target, a move can go first
 theorem abl_parNow (R S Z X M L: class): $ (abl_par2 R Z (sx_Cons X M) L /\ x_movEffect R S (natv (sx_arg1 X)) (x_reg R (natv (sx_arg2 X)))) /\
   (sx_isList (abl_noFrom (natv (sx_arg1 X))) M /\ sx_isList (abl_noFrom (natv (sx_arg1 X))) L) -> abl_par2 S Z M L $;
