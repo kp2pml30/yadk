@@ -319,6 +319,9 @@ def permutations():
 		orders = [names[k:] + names[:k] for k in (1, 2, n - 1)] + [
 			names[::-1],
 			[2, 2, *names[2:]],
+			# cycles of 4, and a cycle of 2 whose registers others read too
+			[names[i ^ 1 if i % 4 % 2 else i ^ 3] for i in range(n - n % 4)] + names[n - n % 4 :],
+			[2, 1, 1, 2, 1, *names[5:]],
 		]
 		for at in ((0, 1, 2), (n - 3, n - 2, n - 1), (0, n // 2, n - 1)):
 			for q in itertools.permutations(at):

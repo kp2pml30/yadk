@@ -216,22 +216,37 @@
 					(('Cons x r) (match ds ('Nil is) (('Cons d s) (bl-load e x d (bl-loads e r s is)))))))
 			(define-fn (bl-reads (ms (List Move)) (d Nat)) Bool
 				(match ms ('Nil 'False) (('Cons ('move _ b) r) (if (nat-eq b d) 'True (bl-reads r d)))))
-			(define-fn (bl-from-rax (ms (List Move)) (d Nat)) (List Move)
-				(match ms ('Nil 'Nil) (('Cons ('move a b) r) `(Cons (move ,a ,(if (nat-eq b d) 0 b)) ,(bl-from-rax r d)))))
-			# the moves MS and LATE all at once: first those to registers that no other one reads; LATE has none of these. If
-			# only cycles are left, 1 register goes to rax
-			(define-fn (bl-all (ms (List Move)) (late (List Move)) (is (List Ins))) (List Ins)
+			# moves to do one after another, then those to do all at once
+			(define-type Sorted (or ('sorted (List Move) (List Move))))
+			# MS and LATE all at once: a move to a register that no later one reads is done in its turn
+			(define-fn (bl-sort (ms (List Move)) (late (List Move))) Sorted
 				(match ms
-					('Nil
-						(match late
-							('Nil is)
-							(('Cons ('move a b) l) (bl-rr #x8B 0 a (bl-rr #x8B a b (bl-all (bl-from-rax l a) 'Nil is))))))
+					('Nil `(sorted Nil ,late))
 					(('Cons m r)
 						(match m
-							(('move d s)
+							(('move d _)
 								(if (bool-or (bl-reads r d) (bl-reads late d))
-									(bl-all r `(Cons ,m ,late) is)
-									(bl-rr #x8B d s (bl-all (list-append r late) 'Nil is))))))))
+									(bl-sort r `(Cons ,m ,late))
+									(match (bl-sort r late) (('sorted q l) `(sorted (Cons ,m ,q) ,l)))))))))
+			(define-fn (bl-seq (ms (List Move)) (is (List Ins))) (List Ins)
+				(match ms ('Nil is) (('Cons ('move d s) r) (bl-rr #x8B d s (bl-seq r is)))))
+			# all sources are read before a target is written: source K waits in rax for K = 0, else in a cell of the second bank,
+			# which `bl-out` uses from 13 on; the last one needs no such place
+			(define-fn (bl-keep (s Nat) (k Nat) (is (List Ins))) (List Ins)
+				(match k ('Z (bl-rr #x8B 0 s is)) (_ (bl-rc #x89 s (nat-add k 4096) is))))
+			(define-fn (bl-fetch (d Nat) (k Nat) (is (List Ins))) (List Ins)
+				(match k ('Z (bl-rr #x8B d 0 is)) (_ (bl-rc #x8B d (nat-add k 4096) is))))
+			(define-fn (bl-via (ms (List Move)) (k Nat) (is (List Ins))) (List Ins)
+				(match ms
+					('Nil is)
+					(('Cons ('move d s) r)
+						(match r
+							('Nil (bl-rr #x8B d s is))
+							(('Cons _ _) (bl-keep s k (bl-via r (nat-inc k) (bl-fetch d k is))))))))
+			# the second time around, chains of moves in the wrong order are in the right one
+			(define-fn (bl-all (ms (List Move)) (is (List Ins))) (List Ins)
+				(match (bl-sort ms 'Nil)
+					(('sorted p l) (bl-seq p (match (bl-sort l 'Nil) (('sorted q c) (bl-seq q (bl-via c 0 is))))))))
 			(define-fn (bl-past (xs (List Nat)) (ds (List Nat))) (List Nat)
 				(match ds ('Nil xs) (('Cons _ s) (match xs ('Nil 'Nil) (('Cons _ r) (bl-past r s))))))
 			(define-fn (bl-stays (e Places) (x Nat) (i Nat)) Bool
@@ -250,7 +265,7 @@
 						(let ((k (bl-back e r (nat-inc i) is))) (if (bl-stays e x i) k (bl-rc #x8B 0 (nat-add i 4096) (bl-rc #x89 0 i k)))))))
 			(define-fn (bl-args (e Places) (xs (List Nat)) (is (List Ins))) (List Ins)
 				(let ((more (bl-past xs (bl-order))))
-					(bl-out e more 13 (bl-all (bl-moves e xs (bl-order)) 'Nil (bl-loads e xs (bl-order) (bl-back e more 13 is))))))
+					(bl-out e more 13 (bl-all (bl-moves e xs (bl-order)) (bl-loads e xs (bl-order) (bl-back e more 13 is))))))
 			(define-fn (bl-octet (a Nat) (x Nat)) Nat (nat-add a (nat-mul 256 x)))
 			(define-fn (bl-address (q Quad)) Nat (match q (('quad a b c d) (bl-octet a (bl-octet b (bl-octet c d))))))
 			# a body's end but `bBranch`, whose code ends at the address P
