@@ -1,0 +1,33 @@
+import "../object/machine.mm0";
+import "safe.mm0";
+--| Programs with open names. An interface is 4 classes. `N`: `<b, <s, c>>`, the name `b` with parameter types `s` has the contract
+--| `c`, a set. `X`: the contracts that never come back. `Q`: `<c, <x, e>>`, entered at `x = <<h, m>, g>`, store, memory and
+--| arguments, `c` holds and the call is the event `e`. `R`: `<c, <x, <f, <k, y>>>>`, it may answer with the event `f` by a jump to
+--| argument `k` with the store, memory and arguments `y`
+def yl_at (H M G: class): class = $ pr (pr H M) G $;
+def yl_or (A B: class) (.x: set): class = $ {x | x ec. A \/ x ec. B} $;
+--| The bodies of a name without a block: the call is about to leave, and it waits for its answer
+def yl_out (B: class): class = $ pr (Tb1 (Tb0 (Tb1 u1))) B $;
+def yl_wait (B: class): class = $ pr (Tb0 (Tb1 (Tb1 u1))) B $;
+def yl_open (P N: class) (.x .b .s .c: set): class = $ {x | x ec. P \/
+  E. b E. s E. c (x = pr b (pr s (yl_out b)) /\ pr b (pr s c) e. N)} $;
+def yl_fun (G: class) (.i .x .y: set): wff = $ A. i A. x A. y (pr i x e. G -> pr i y e. G -> x = y) $;
+--| `T` is the state after a jump to argument `K` of `G`
+def yl_back (P G K H M A: class) (T: class) (.j .q: set): wff = $
+  yl_fun A /\ E. j E. q ((yb_at G K (yb_code (yb_types A)) j /\ yo_enters P j A q) /\ T = yo_state H M A q) $;
+--| Every answer that `R` allows finds a block. Without this a call would be the callee's UB, not the caller's
+def yl_ready (P R C W G: class) (.f .k .i .n .a .t: set): wff = $ A. f A. k A. i A. n A. a (
+  pr C (pr (pr W G) (pr f (pr k (yl_at i n a)))) e. R -> E. t yl_back P G k i n a t) $;
+--| The machine of an open program: `yo_step`, and at a name of `N` the call and then any answer. A call outside `Q` has no step,
+--| nor has a wait where an answer finds no block, or which has no answer at all. So `yl_safe` excludes contradictory contracts
+def yl_step (P N X Q R: class) (.s .t .h .m .g .b .c .e .f .k .i .n .a .r: set): class = $ relationClass s t (
+  pr s t e. yo_step (yl_open P N) \/
+  E. h E. m E. g E. b E. c (pr b (pr (yb_types g) c) e. N /\ (
+    E. e ((s = yo_state h m g (yl_out b) /\ pr c (pr (yl_at h m g) e) e. Q) /\ (
+      c ec. X /\ t = pr e mz \/ ~ c ec. X /\ t = pr e (yo_state h m g (yl_wait (pr b c))))) \/
+    E. f E. k E. i E. n E. a E. r (((s = yo_state h m g (yl_wait (pr b c)) /\ yl_ready (yl_open P N) R c (pr h m) g) /\
+      pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. R) /\ (yl_back (yl_open P N) g k i n a r /\ t = pr f r))))) $;
+def yl_start (P N: class): class = $ yo_start (yl_open P N) $;
+def yl_traces (P N X Q R: class): class = $ traces (yl_start P N) (yl_step P N X Q R) $;
+--| Without open names it is the machine of the program
+theorem yl_closed (P: class): $ yl_traces P mz mz mz mz = yo_traces P $;
