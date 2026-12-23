@@ -1,4 +1,0 @@
-import "words.mm0";
---| `io_step` lets a program see the end of the input only where `F` is a set
-theorem skx_end {i f: set} (F: class i) (s e a n u: set) {a1 n1 r1 d1 f1 e1: set}:
-  $ s = io_reading a /\ e = linux_amd64_readEvent mz n mz mz -> io_read i F s e u -> E. f io_at i F a f $;
