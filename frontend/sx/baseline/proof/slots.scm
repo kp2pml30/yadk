@@ -154,6 +154,11 @@
 								`(iand (Lsyl pSuccNat ,(fst (at 2 1))) (Lsyl skdUnderI (iand ,(snd (snd 'anr)) ,(fst (snd 'anr))))))))))))))
 		(theorem F skd_pushUnder ((H S class) (k l q r w set)) #"skd_push k l q r /\ sx_ind (skd_slotsRule H S) (pr w r) -> pNat k /\ skd_under H S w k q"
 			`(Lsyl (skdPushGetC xSetS) (iand (Lsyl ,(ind-by 'skdPushOkC '(!! skdPushStep x z p x2 u)) anl) anr)))
+		(theorem F skdPushUnderC ((H S C class) (k l r w set) (bound x z p x2 u set) (hC #"xSet C"))
+			#"skd_push k l C r /\ sx_ind (skd_slotsRule H S) (pr w r) -> pNat k /\ skd_under H S w k C"
+			`(Lsyl (skdPushGetC hC) (iand (Lsyl ,(ind-by 'skdPushOkC '(!! skdPushStep x z p x2 u)) anl) anr)))
+		(theorem F skd_pushUnderC ((H S C class) (k l r w set) (hC #"xSet C"))
+			#"skd_push k l C r /\ sx_ind (skd_slotsRule H S) (pr w r) -> pNat k /\ skd_under H S w k C" (named '(skdPushUnderC hC)))
 		# from a push of no value, and of 1 more
 		(define (inv-of t) (λ (e) (at-of (meet t e (tr2 (snd (up 1)) (if (eq? e (caddr (lref pushes 0))) 'anr (snd 'anr)))))))
 		(define (push-inv t none more) # each from the equations of the case
@@ -273,21 +278,26 @@
 				(rl '(and (skv_obj H O (u10000000) (mz) s (seq_rep (mz) (mz))) (sx_ind (skd_slotsRule H s) (pr W Z))) (snd 'anl))))))))
 		(theorem F skd_stackI ((H O W Z class) (u set))
 			#"~ paLT u10000000 W /\ (skv_obj H O u10000000 mz u (seq_rep mz mz) /\ sx_ind (skd_slotsRule H u) (pr W Z)) -> skd_stack H O W Z" (named 'skdStackI1))
-		(theorem F skdWrite1 ((H O X E class) (s w z set) (bound u set)) (writes "w")
+		(theorem F skd_writeAt ((H O X E class) (s w z set))
+			#"(skv_obj H O u10000000 mz s (seq_rep mz mz) /\ sx_ind (skd_slotsRule H s) (pr w z)) /\ ((pNat w /\ paLT w u10000000) /\ (xSet X /\ skd_slot H X E)) -> (skv_obj (yb_set H O (yo_object yo_refKind u10000000 mz (yb_set s w X) (seq_rep mz mz))) O u10000000 mz (yb_set s w X) (seq_rep mz mz) /\ sx_ind (skd_slotsRule (yb_set H O (yo_object yo_refKind u10000000 mz (yb_set s w X) (seq_rep mz mz))) (yb_set s w X)) (pr (ms w) (pr E z))) /\ skt_keeps H (yb_set H O (yo_object yo_refKind u10000000 mz (yb_set s w X) (seq_rep mz mz)))"
 			(let ((nat (pth 'anr 'anl 'anl)) (set (pth 'anr 'anr 'anl)))
-				(let ((slots `(Lsyl skvSetSet (iand (La1i xSetS) (iand (La1i xSetS) (Lsyl ,set anl))))))
-					(note `(Lsyl skt_keepsSet (iand (La1i skt_keepsRef) (Lsyl skd_free ,(fst 'anl))))
-						`(iand
-							(!! opsUse u ,slots ,(note `(Lsyl (iand
-									(Lsyl sklPutObj (iand ,(pth 'anl 'anl 'anl 'anl 'anl) (iand (La1i (iani ,(num SLOTS) ,(num 0))) (iand ,slots (La1i ,rep-set)))))
-									(Lsyl skd_slotIn (iand
-										(iand (Lsyl skv_here (iand (La1i xSetS) (Lsyl ,set anl))) (Lsyl skd_slotKeep (iand anr (Lsyl ,(pth 'anr 'anr 'anr) anl))))
-										(Lmpd (iand (iand (iand anr (Lsyl skdSameSet0 (iand (Lsyl ,nat anl) (Lsyl ,set anl)))) (Lsyl ,nat anl)) (Lsyl skdLtSelf (Lsyl ,nat anl)))
-											,(snd `(Lsyl skd_slotsKeep ,(pth 'anl 'anl 'anr))))))) anl)
-								`(Lsyl skd_stackI ,(renamed `((u . ,(snd (up 1)))) (λ (lf rl eq)
-									`(iand (Lsyl skdRoom (Lsyl ,(pth 'anr 'anl) ,(pth 'anl 'anl 'anl)))
-										,(rl `(and (skv_obj ,wrote O (u10000000) (mz) u (seq_rep (mz) (mz))) (sx_ind (skd_slotsRule ,wrote u) (pr (ms w) (pr E z)))) 'anr)))))))
-							anr)))))
+				(note `(Lsyl skt_keepsSet (iand (La1i skt_keepsRef) (Lsyl skd_free ,(fst 'anl))))
+					`(iand (iand
+							(Lsyl sklPutObj (iand ,(pth 'anl 'anl 'anl 'anl 'anl) (iand (La1i (iani ,(num SLOTS) ,(num 0)))
+								(iand (Lsyl skvSetSet (iand (La1i xSetS) (iand (La1i xSetS) (Lsyl ,set anl)))) (La1i ,rep-set)))))
+							(Lsyl skd_slotIn (iand
+								(iand (Lsyl skv_here (iand (La1i xSetS) (Lsyl ,set anl))) (Lsyl skd_slotKeep (iand anr (Lsyl ,(pth 'anr 'anr 'anr) anl))))
+								(Lmpd (iand (iand (iand anr (Lsyl skdSameSet0 (iand (Lsyl ,nat anl) (Lsyl ,set anl)))) (Lsyl ,nat anl)) (Lsyl skdLtSelf (Lsyl ,nat anl)))
+									,(snd `(Lsyl skd_slotsKeep ,(pth 'anl 'anl 'anr)))))))
+						anr))))
+		(theorem F skdWrite1 ((H O X E class) (s w z set) (bound u set)) (writes "w")
+			(note 'skd_writeAt
+				`(iand
+					(!! opsUse u (Lsyl skvSetSet (iand (La1i xSetS) (iand (La1i xSetS) ,(pth 'anl 'anr 'anr 'anl))))
+						(Lsyl skd_stackI ,(renamed '((u . anr)) (λ (lf rl eq)
+							`(iand (Lsyl skdRoom (Lsyl ,(pth 'anr 'anl) ,(up 2)))
+								,(rl `(and (skv_obj ,wrote O (u10000000) (mz) u (seq_rep (mz) (mz))) (sx_ind (skd_slotsRule ,wrote u) (pr (ms w) (pr E z)))) (fst (snd 'anl))))))))
+					,(snd 'anr))))
 		(theorem F skdWrite0 ((H O X E class) (s w z set)) (writes "w") (named 'skdWrite1))
 ))
 

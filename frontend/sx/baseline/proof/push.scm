@@ -12,7 +12,7 @@
 		(only (frontend sx baseline proof check) lit branch)
 		(only (frontend sx baseline proof starts) ENDS CODE code-of)
 		(prefix (only (frontend sx baseline proof starts) F) frontend/sx/baseline/proof/starts:))
-	(export F code-at body-set jump-to SLOTS)
+	(export F code-at body-set jump-to put-slot rep-is SLOTS)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/push"))
 		(import-unit F frontend/sx/baseline/proof/starts:F)
@@ -30,6 +30,8 @@
 		(define (put-slot stores env a i c obj lt i-set set)
 			`(Lsyl (skv_opWriteSlot ,(num a) ,(num i) ,(num c))
 				(iand ,stores (iand (iand (iand ,(look env a) ,obj) (iand (iand ,(look env i) ,lt) ,(look env c))) (iand ,i-set ,set)))))
+		# the octets of the stack, none, are a set
+		(define rep-is `(La1i (ax_mp (iani pZeroNat ,MZ) skv_repSet)))
 		# A jump to the block of the compiler with the body k, a set, that the name C has from ENV, with the arguments 1 and 2, of the
 		# stack O and the word W by their sets; AT is the block and STACK what `skd_run` asks
 		(define (jump-to c env o-set w-nat to at stack)
@@ -50,8 +52,8 @@
 						(k1 (cadddr k16)) (k2 (cadddr k1)) (yes (caddr k2)) (k3 (caddr yes)) (k4 (cadddr k3))
 						(e1 (put-word 5 (lit SLOTS) e0)) (e2 (λ (b) (put-test 6 b e1))) (e3 (put-word 6 (lit 1) (e2 1)))
 						(next `(Lsyl skdNext (iand ,nw anr))) (e4 (put-word 2 (fst (fst next)) e3))
-						(set `(Lsyl skvSetSet (iand (La1i ,V) (iand (La1i ,V) ,xs)))) (rep `(La1i (ax_mp (iani pZeroNat ,MZ) skv_repSet)))
-						(stores2 `(iand (Lsyl sklPutSet (iand ,(fst stores) (iand ,(fst sets) ,rep))) ,(snd stores)))
+						(set `(Lsyl skvSetSet (iand (La1i ,V) (iand (La1i ,V) ,xs))))
+						(stores2 `(iand (Lsyl sklPutSet (iand ,(fst stores) (iand ,(fst sets) ,rep-is))) ,(snd stores)))
 						(wrote `(Lsyl skdWrite0 (iand ,opened (iand (iand ,nw anr) ,(known 'x)))))
 						(test (λ (b case) (λ (go) `(exp ,(run-let k16 BV64 (const-op stores SLOTS)
 							(run-let k1 BIT (test-op 'skv_opLtu stores (look e1 2) (look e1 5) nw (lit SLOTS) case) (branch b k2 (look (e2 b) 6) go))))))))

@@ -17,7 +17,7 @@
 		(only (frontend sx baseline proof push) code-at body-set jump-to)
 		(prefix (only (frontend sx baseline proof lengths) F) frontend/sx/baseline/proof/lengths:)
 		(prefix (only (frontend sx baseline proof push) F) frontend/sx/baseline/proof/push:))
-	(export F)
+	(export F shift sub-op rule routine)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/test"))
 		(import-unit F frontend/sx/baseline/proof/push:F)
