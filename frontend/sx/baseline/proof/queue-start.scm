@@ -4,6 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (bootstrap sx enc gen) sx-sym-ne)
+		(only (logic word lia) lia-add)
 		(frontend sx text terms)
 		(only (frontend sx baseline proof queue-loop) by facts set-of clash-nodes)
 		(prefix (only (frontend sx baseline proof queue-run) F) frontend/sx/baseline/proof/queue-run:))
@@ -130,12 +131,43 @@
 					(tr 'anr `(Lsyl sx_B1_eq ,(note '(Lsyl sx_isNat_B1inv (mpbid (Lsyl skqNatC anr) (Lsyl anl anl)))
 						`(Lmpd (Lsyl sx_isNatInv anr) (eord (eord (exp anr) (exp ,(other 'B0 '(Lsyl anl anr)))) (exp ,(other 'B1 '(Lsyl anl anr)))))))))))
 
+		(theorem F skqDigitNe ((X class)) #"~sx_B0 X = sx_Z /\ ~sx_B1 X = sx_Z"
+			(let ((ne (λ (s) `(La1i (mt ,(tr2 '(La1i sx_headNode) (head-is 'Lid)) ,(sx-sym-ne s 'Z)))))) `(ax_mp tru (iand ,(ne 'B0) ,(ne 'B1)))))
+
+		# -- The blocks of `sk_io` have the numbers below `sk_first`
+
+		(theorem F skqTail ((T A X class)) #"sx_isList T (sx_Cons A X) -> A e. T /\ sx_isList T X"
+			`(Lmpd sx_isListInv (eord (exp ,(not-head 'Cons 'Nil '(La1i sx_headNode) (head-is 'anr)))
+				(exp (iand (mpbid (La1i (ax_mp sx_arg1Node skqOfC)) (Lsyl anl (Lsyl anr anr))) (mpbid (La1i (ax_mp sx_arg2Node skqListC)) (Lsyl anr (Lsyl anr anr))))))))
+		(theorem F skqLonger ((A X N M class) (h #"natv (list_len X) = N") (k #"ms N = M")) #"sx_isList sxt_OBlock (sx_Cons A X) -> natv (list_len (sx_Cons A X)) = M"
+			`(mEqTrd (Lsyl (skqLenCons sxt_OBlockSized) skqTail) (La1i (mEqTr (ax_mp h Tsuceq) k))))
+		(define (literal n) (cond ((= n 0) "mz") (else (str (if (odd? n) "(Tb1 " "(Tb0 ") (literal (quotient n 2)) ")"))))
+		(define (length-of x) (str "natv (list_len " x ") = "))
+		# the length N of a constant list, with the proof TY of its type
+		(define (count n ty)
+			(let loop ((n n) (ty ty))
+				(if (= n 0) 'skqLenNil `(ax_mp ,ty (skqLonger ,(loop (- n 1) `(ax_mp ,ty (Lsyl anr skqTail))) ,(suc (- n 1)))))))
+		(theorem F skqReadLen () (str (length-of "k_io_read") (literal 9)) (count 9 'k_io_readTy))
+		(theorem F skqMainLen () (str (length-of "sk_main") (literal 2)) (count 2 'sk_mainTy))
+		(theorem F skqWriteLen () (str (length-of "k_io_write") (literal 3)) (count 3 'k_io_writeTy))
+		(theorem F skqRoutinesLen () (str (length-of "sk_routines") (literal 15)) (count 15 'sk_routinesTy))
+		(theorem F skqFirstIs () (str "natv sk_first = " (literal 29))
+			(let ((b1 (λ (ty p) `(mEqTr (ax_mp ,ty natv_B1) (ax_mp ,p Tb1eq)))) (one '(ax_mp sx_isNat_Z sx_isNat_B1)) (one-more (λ (ty) `(ax_mp ,ty sx_isNat_B1))))
+				(let* ((three (one-more one)) (seven (one-more three)) (ne '(ax_mp skqDigitNe anr)))
+					(b1 `(ax_mp ,ne (ax_mp ,seven sx_isNat_B0))
+						`(mEqTr (ax_mp ,ne (ax_mp ,seven natv_B0)) (ax_mp ,(b1 three (b1 one (b1 'sx_isNat_Z 'natv_Z))) Tb0eq))))))
+		(theorem F skqIoLen () #"natv (list_len sk_io) = natv sk_first"
+			(let* ((ob 'sxt_OBlockSized) (joined (λ (a b) `(ax_mp ,ob (ax_mp ,b (ax_mp ,a list_appendTy)))))
+					(join (λ (ta tb pa pb sum) `(mEqTr (ax_mp ,tb (ax_mp ,ta (skqLenApp ,ob))) (mEqTr (ax_mp ,pb (ax_mp ,pa pAddEq)) ,sum))))
+					(t3 (joined 'k_io_writeTy 'sk_routinesTy)) (t2 (joined 'sk_mainTy t3)))
+				`(mEqTr ,(join 'k_io_readTy t2 'skqReadLen
+						(join 'sk_mainTy t3 'skqMainLen (join 'k_io_writeTy 'sk_routinesTy 'skqWriteLen 'skqRoutinesLen (lia-add 3 15)) (lia-add 2 18)) (lia-add 9 20))
+					(ax_mp skqFirstIs Teqcom))))
+
 		# -- What `sk_compile` starts
 
 		(define call "nat_pow2 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))")
 		(define queue "sx_arg1 (sk_funs P)")
-		(theorem F skqDigitNe ((X class)) #"~sx_B0 X = sx_Z /\ ~sx_B1 X = sx_Z"
-			(let ((ne (λ (s) `(La1i (mt ,(tr2 '(La1i sx_headNode) (head-is 'Lid)) ,(sx-sym-ne s 'Z)))))) `(ax_mp tru (iand ,(ne 'B0) ,(ne 'B1)))))
 		(theorem F skqFuel64 () (str "sx_isNat (" call ")")
 			(let loop ((k 6) (p '(ax_mp sx_isNat_Z sx_isNat_B1)) (ne '(ax_mp skqDigitNe anr)))
 				(if (= k 0) `(ax_mp ,p nat_pow2Ty) (loop (- k 1) `(ax_mp ,ne (ax_mp ,p sx_isNat_B0)) '(ax_mp skqDigitNe anl)))))

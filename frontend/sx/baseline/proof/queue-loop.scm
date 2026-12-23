@@ -66,7 +66,9 @@
 		# -- A state of the run
 
 		(def F local skqAt ((F Q A N D L X Y O R class)) wff
-			#"((sx_isSDo D /\ (sx_isNat L /\ sx_isList sxt_Nat A)) /\ (sx_isNat F /\ ((sx_isList sxt_SDo X /\ sx_isList sxt_SDo Y) /\ sx_isList sxt_OBlock O))) /\ ((sk_loop F D L A X Y O = sx_Some R /\ Q = list_append sk_io R) /\ (N = pAdd (natv sk_first) (natv (list_len O)) /\ natv L = pAdd (ms N) (pAdd (natv (list_len X)) (natv (list_len Y)))))")
+			(str #"((sx_isSDo D /\ (sx_isNat L /\ sx_isList sxt_Nat A)) /\ (sx_isNat F /\ ((sx_isList sxt_SDo X /\ sx_isList sxt_SDo Y) /\ sx_isList sxt_OBlock O))) /\ "
+				#"((sk_loop F D L A X Y O = sx_Some R /\ Q = list_append sk_io R) /\ (N = pAdd (natv sk_first) (natv (list_len O)) /\ "
+				"natv L = pAdd (ms N) (pAdd (natv (list_len X)) (natv (list_len Y)))))"))
 		# a part of a state, P its proof
 		(define (at-part name p)
 			(let ((path (case name
@@ -94,7 +96,6 @@
 		(define (sized t) (if (eq? t 'do) 'sxt_SDoSized 'sxt_OBlockSized))
 		(define (len p) `(Lsyl natvEq (Lsyl list_lenEq ,p)))
 		(define (len-nat t p) `(Lsyl natvNat (sylc list_lenTy ,p (La1i ,(sized t)))))
-		(define (app-ty x y) `(sxn_syl3 list_appendTy ,x ,y (La1i sxt_SDoSized)))
 		(define (rev-ty x y) `(sxn_syl3 sk_revTy ,x ,y (La1i sxt_SDoSized)))
 		(define nil-ty '(La1i sx_isList_Nil))
 		(define sized-nil '(La1i (ax_mp sx_isList_Nil (ax_mp sxt_SDoSized sx_isListSized))))

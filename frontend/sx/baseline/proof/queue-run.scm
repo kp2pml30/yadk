@@ -7,13 +7,16 @@
 		(frontend sx baseline proof queue-calls)
 		(only (frontend sx baseline proof queue-loop) by facts part part-set at-part set-of clash-nodes rev-ty len-ty len-nat nil-ty sized-nil loop-facts)
 		(prefix (only (frontend sx baseline proof queue-loop) F) frontend/sx/baseline/proof/queue-loop:))
-	(export F)
+	(export F exists)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/queue-run"))
 		(import-unit F frontend/sx/baseline/proof/queue-loop:F)
 		(define any '(La1i xSetS))
 		(def F skq_placed ((Q A N D L class) (dummy f x y o q set)) wff
-			#"E. f E. x E. y E. o E. q (((sx_isSDo D /\ (sx_isNat L /\ sx_isList sxt_Nat A)) /\ (sx_isNat f /\ ((sx_isList sxt_SDo x /\ sx_isList sxt_SDo y) /\ sx_isList sxt_OBlock o))) /\ ((sk_loop f D L A x y o = sx_Some q /\ Q = list_append sk_io q) /\ (N = pAdd (natv sk_first) (natv (list_len o)) /\ natv L = pAdd (ms N) (pAdd (natv (list_len x)) (natv (list_len y))))))")
+			(str "E. f E. x E. y E. o E. q ("
+				#"((sx_isSDo D /\ (sx_isNat L /\ sx_isList sxt_Nat A)) /\ (sx_isNat f /\ ((sx_isList sxt_SDo x /\ sx_isList sxt_SDo y) /\ sx_isList sxt_OBlock o))) /\ "
+				#"((sk_loop f D L A x y o = sx_Some q /\ Q = list_append sk_io q) /\ (N = pAdd (natv sk_first) (natv (list_len o)) /\ "
+				"natv L = pAdd (ms N) (pAdd (natv (list_len x)) (natv (list_len y))))))"))
 		# G -> E. NAMES P from BODY: G -> P at the classes of the proofs SETS, CONG that P is of equal ones
 		(define (exists names cong sets body)
 			(let ((n (length names)))

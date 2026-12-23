@@ -29,7 +29,6 @@
 		(define (loops step x y . more)
 			(append (list '(sx_isNat N) '(wn (wceq (sx_head N) (sym_Z))) (list 'wceq '(sk_step D L A) step) (set 'D) (set 'L) (set 'A)
 				(set 'O)) (map set (list 'X 'Y)) more))
-		(define some-cons '(sx_Some (sx_Cons D X)))
 		(generate F (λ (env mutation)
 			(calls env '(sk_loop__1 sk_loop_o sk_loop_b sk_loop_m sk_loop__2 sk_funs__1 sk_funs__2 sk_compile__1 sk_compile_as sk_compile__2)
 				`((skqAppN (B) (,(sized nil) ,(set 'B)) (list_append ,nil B))
@@ -249,13 +248,6 @@
 							`(Lsyl skqElemsCons (iand ,(sx 1) (sxn_syl3 list_appendTy ,(sl 1) ,b (La1i zT))))))
 						(Lsyl skqNext (iand (iand (sylc pAddNat ,ln ,i) ,any) (Lmpd anr (Lsyl anr anl)))))))))
 		(theorem F skqRight ((e set) (T B I X class) (zT #"sxx_allSized T")) (all-of p-right) (by-list 'skqRightC '(skqRightZ zT) '(skqRightS zT)))
-		(theorem F skqPush ((e set) (T I X Y class) (zT #"sxx_allSized T"))
-			#"((sx_isList T X /\ sx_isList T Y) /\ pNat I) /\ pr I e e. sxd_elems Y -> pr (pAdd (natv (list_len X)) I) e e. sxd_elems (sk_rev X Y)"
-			(lets ((x '(Lsyl anl (Lsyl anl anl))) (y '(Lsyl anr (Lsyl anl anl))) (r `(sxn_syl3 sk_revTy ,x (La1i sx_isList_Nil) (La1i zT))))
-				`(mpbird (Lsyl skqPosC ,(add (sym (tr `(Lmpd (La1i sx_isList_Nil) ,(hyp lrev-cong nil-set `(Lsyl (!! skqLenRev y u zT) ,x)))
-							(tr (add refl '(La1i skqLenNil)) `(Lsyl pAdd0 ,(len-nat x))))) refl))
-					(mpbird (Lsyl skqIn (Lsyl sxb_spEq (Lsyl (skqRevOnto zT) (iand ,x ,y))))
-						(Lmpd (iand (iand ,y (Lsyl anr anl)) anr) (Lsyl (skqRight zT) ,r))))))
 
 		# -- Decoded programs by position
 

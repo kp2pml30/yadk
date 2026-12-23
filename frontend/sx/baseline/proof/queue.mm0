@@ -1,13 +1,37 @@
 import "../../source/dec.mm0";
 import "../../../../backend/object/proof/dec.mm0";
 import "../export/stack.mm0";
---| The queue of the compiler in stack.scm. An SX list as the map from positions, from 0, to its elements
-def skq_itemE {.x: set}: class = $ sxb_fn x x $;
-def skq_items (X: class): class = $ sxb_lst sym_Nil skq_itemE sxd_consK mz X $;
---| Compiling `D` for block number `N`, `L` the number after those given so far, is a part of the run that gave the program `Q`
---| with the arities `A`. `o` has the blocks done, the last one first; the items of `x`, then those of `y` from its end, get the
---| numbers from `N + 1` on, up to `L`. `N` is a number, `L` an SX value; what `sk_step D L A` queues gets those from `natv L` on
+--| The queue of the compiler in stack.scm. Compiling `D` for block number `N`, `L` the number after those given so far, is a part
+--| of the run that gave the program `Q` with the arities `A`. `o` has the blocks done, the last one first; the items of `x`, then
+--| those of `y` from its end, get the numbers from `N + 1` on, up to `L`. `N` is a number, `L` an SX value
 def skq_placed (Q A N D L: class) (.f .x .y .o .q: set): wff = $ E. f E. x E. y E. o E. q (
   ((sx_isSDo D /\ (sx_isNat L /\ sx_isList sxt_Nat A)) /\ (sx_isNat f /\ ((sx_isList sxt_SDo x /\ sx_isList sxt_SDo y) /\ sx_isList sxt_OBlock o))) /\
   ((sk_loop f D L A x y o = sx_Some q /\ Q = list_append sk_io q) /\
     (N = pAdd (natv sk_first) (natv (list_len o)) /\ natv L = pAdd (ms N) (pAdd (natv (list_len x)) (natv (list_len y)))))) $;
+theorem skq_type (Q A N D L: class):
+  $ skq_placed Q A N D L -> (sx_isSDo D /\ (sx_isNat L /\ sx_isList sxt_Nat A)) /\ (pNat N /\ sx_isList sxt_OBlock Q) $;
+theorem skq_never (Q A N D L: class): $ skq_placed Q A N D L -> ~ sk_step D L A = sx_mBad $;
+--| Where the step goes on, it is for the same block, and what it queues is placed from the number `L` on
+theorem skq_next (Q A N D L C I: class):
+  $ skq_placed Q A N D L /\ sk_step D L A = sx_mGo C I -> skq_placed Q A N C (nat_add L (list_len I)) $;
+theorem skq_item {k: set} (Q A N D L C I: class) (i e: set):
+  $ (skq_placed Q A N D L /\ sk_step D L A = sx_mGo C I) /\ pr i e e. sxd_elems I -> E. k skq_placed Q A (pAdd (natv L) i) e k $;
+--| Where the step ends the block, the block has its number in the program, and what the step queues is placed as above
+theorem skq_later {k: set} (Q A N D L T I: class) (i e: set):
+  $ (skq_placed Q A N D L /\ sk_step D L A = sx_mEnd T I) /\ pr i e e. sxd_elems I -> E. k skq_placed Q A (pAdd (natv L) i) e k $;
+theorem skq_block (Q A N D L T I: class):
+  $ skq_placed Q A N D L /\ sk_step D L A = sx_mEnd T I -> pr N (pr (sxd_from1 (yod_ty sk_state)) (yod_term T)) e. yod_prog Q $;
+theorem skq_typed (P Q: class): $ sx_isList sxt_SFun P /\ sk_compile P = sx_Some Q -> sx_isList sxt_OBlock Q $;
+--| The routines are the first blocks of the program
+theorem skq_routines (P Q: class) (n p: set):
+  $ (sx_isList sxt_SFun P /\ sk_compile P = sx_Some Q) /\ pr n p e. yod_prog sk_io -> pr n p e. yod_prog Q $;
+--| There is a function 0
+theorem skq_main {u v: set} (P Q: class):
+  $ sx_isList sxt_SFun P /\ sk_compile P = sx_Some Q -> E. u E. v pr mz (pr u v) e. srd_prog P $;
+--| Function `n` with the parameters `u` and the body `v`: the evaluation of its body is placed at `sk_first + n`. Function 0 has 1
+--| parameter
+theorem skq_start {q b g k: set} (P Q: class) (n u v: set):
+  $ (sx_isList sxt_SFun P /\ sk_compile P = sx_Some Q) /\ pr n (pr u v) e. srd_prog P -> E. q E. b E. g E. k (
+    ((sx_isSPat q /\ sx_isSExp b) /\ (u = srd_pat q /\ v = srd_exp b)) /\
+    ((sk_params q (sx_vAnon sx_vNone) = sx_Some g /\ (n = mz -> sk_count q = sx_B1 sx_Z)) /\
+      skq_placed Q (sk_arities P) (pAdd (natv sk_first) n) (sx_dEval b g (sx_kRet (sx_B1 sx_Z))) k)) $;
