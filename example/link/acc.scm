@@ -12,7 +12,7 @@
 		(prefix (only (backend object proof zeros) F) backend/object/proof/zeros:)
 		(prefix (only (model yair link drop) F) model/yair/link/drop:)
 		(prefix (only (example link ends) F) example/link/ends:))
-	(export F)
+	(export F ac-sets)
 	(begin
 		(define F (unit "example/link/acc"))
 		(import-unit F example/link/ends:F)
@@ -138,6 +138,8 @@
 		(define TNEW `(skxFromSet (skxConsSet ,(CODE TYPES) (skxConsSet ,(CODE NONE) ,Z))))
 		(define TADD `(skxFromSet (skxConsSet ,ANY (skxConsSet ,BV64 (skxConsSet ,(CODE TYPES) ,Z)))))
 		(define TGET `(skxFromSet (skxConsSet ,ANY (skxConsSet ,(CODE TVAL) ,Z))))
+
+		(define (ac-sets k) (cdr (assq k (list (cons 'obj TYPES) (cons 'none NONE) (cons 'val TVAL) (cons 'new TNEW) (cons 'add TADD) (cons 'get TGET) (cons 'objs OBJS) (cons 'vals VALS)))))
 
 		# what a program knows of a name of the interface by its contract
 		(theorem F acNAt ((w set) (bound t set)) #"w ec. ac_N <-> E. t ((w = pr (Tb1 u2) (pr ac_tNew ac_cNew) \/ w = pr u8 (pr ac_tAdd (ac_cAdd t))) \/ w = pr (Tb1 u4) (pr ac_tGet (ac_cGet t)))"
