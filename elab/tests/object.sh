@@ -15,7 +15,7 @@ n=0 refused=0
 while read -r name want; do
 	case $want in
 		refused) ((++refused)); continue ;;
-		undefined | no-elf) fail "$name: $want" ;;
+		undefined | runs | no-elf) fail "$name: $want" ;;
 	esac
 	chmod +x "$s/$name.elf"
 	got=0
@@ -24,8 +24,8 @@ while read -r name want; do
 	[[ ! -e $s/$name.want ]] || cmp "$s/$name.out" "$s/$name.want" || fail "$name: wrong output"
 	((++n))
 done <"$s/cases"
-[[ $refused == 7 ]] || fail "$refused programs refused, not 7"
-((n >= 89)) || fail "only $n cases"
+[[ $refused == 25 ]] || fail "$refused programs refused, not 25"
+((n >= 90)) || fail "only $n cases"
 
 # no room for the arena: ref_new takes its second target, but for an object of nothing
 no_arena() { bash -c 'ulimit -v 1000000; exec "$1"' _ "$s/$1.elf"; }

@@ -8,9 +8,10 @@
 	(begin
 		(define word '(oBv 64))
 		(define (below n x) (modulo x (expt 2 n)))
-		# the COUNT octets of M from A on as a number, #false if 1 is missing; and M with those of X there
+		# the COUNT octets of M from A on as a number, #false if 1 is missing or COUNT is no size; and M with those of X there
 		(define (load m a count)
-			(if (= count 0) 0 (let ((o (get m a #false)) (r (load m (+ a 1) (- count 1)))) (and o r (+ o (* 256 r))))))
+			(define (from a n) (if (= n 0) 0 (let ((o (get m a #false)) (r (from (+ a 1) (- n 1)))) (and o r (+ o (* 256 r))))))
+			(and (or (= count 1) (= count 8)) (from a count)))
 		(define (store m a count x)
 			(if (= count 0) m (store (put m a (modulo x 256)) (+ a 1) (- count 1) (quotient x 256))))
 		(define (zeros n) (fold (λ (m i) (put m i 0)) empty (iota 0 1 n)))

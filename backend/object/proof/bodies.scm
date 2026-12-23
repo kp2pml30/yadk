@@ -1,4 +1,4 @@
-# Every body is one whose steps are met, one without a step, or one that the lowering refuses
+# Every body is one whose steps are met, or one that the lowering refuses
 (define-library (backend object proof bodies)
 	(import (owl toplevel)
 		(core file)
@@ -6,7 +6,6 @@
 		(only (logic nat peano logic cong) congr-lemmas)
 		(backend object proof tac)
 		(backend object proof eval)
-		(only (backend object proof simtac) V nat)
 		(prefix (only (backend object proof nones) F) backend/object/proof/nones:)
 		(prefix (only (backend object proof ints) F) backend/object/proof/ints:)
 		(prefix (only (backend object proof fields) F) backend/object/proof/fields:)
@@ -19,9 +18,20 @@
 		(import-unit F backend/object/proof/fields:F)
 		(import-unit F backend/object/proof/raws:F)
 		(define F (congr-lemmas F '((obl_codes 3 #t))))
-		(generate F (λ (env mutation) (map (λ (r) (equation env r))
-			'((obq_refusedKind (Y) () (ol_fits_op (sx_oKind Y))) (obq_refusedSlots (Y) () (ol_fits_op (sx_oSlots Y)))
-				(obq_refusedOctets (Y) () (ol_fits_op (sx_oOctets Y)))))))
+		# the ops, a form and its arity, that `ol-fits-let` and `ol-fits-do` refuse whatever their operands are
+		(define let-refused '(("bWord" 1) ("bCode" 2) ("bStore" 3) ("bForget" 2) ("oKind" 1) ("oSlots" 1) ("oOctets" 1) ("oSet" 3) ("oStore" 4)))
+		(define do-refused
+			'(("bConst" 2) ("bAddr" 1) ("bAdd" 3) ("bSub" 3) ("bEq" 2) ("bLtu" 2) ("bZext" 2) ("bTrunc" 2) ("bShl" 3) ("bLshr" 2) ("bWord" 1)
+				("bCode" 2) ("bLoad" 2) ("bRead" 3) ("bWrite" 3) ("bMmap" 1) ("oEmpty" 0) ("oAddr" 1) ("oToAny" 1) ("oCast" 2) ("oKind" 1)
+				("oSame" 2) ("oSlots" 1) ("oOctets" 1) ("oGet" 2) ("oLoad" 3)))
+		(define (name . xs) (string->symbol (string-concatenate xs)))
+		(define (refusal prefix fits)
+			(λ (f)
+				(let* ((ys (take '(Y1 Y2 Y3 Y4) (cadr f))) (op (cons (name "sx_" (car f)) ys)))
+					(list (name prefix (car f)) ys '() (list fits (if (equal? (substring (car f) 0 1) "b") (list 'sx_oB op) op))))))
+		(generate F (λ (env mutation)
+			(map (λ (r) (equation env r))
+				(append (map (refusal "obq_noLet" 'ol_fits_let) let-refused) (map (refusal "obq_noDo" 'ol_fits_do) do-refused)))))
 
 		(theorem F obl_layoutOf ((X U P D Q L class)) #"obl_compiled X U P D Q L -> yb_layout P D" (pth 'Lid 'anl 'anr 'anl))
 		(theorem F obl_codesOf ((X U P D Q L class)) #"obl_compiled X U P D Q L -> obl_codes L P D"
@@ -30,27 +40,7 @@
 		(theorem F obl_metC ((X U P D Q L S S2 class)) #"S = S2 -> (obl_met X U P D Q L S <-> obl_met X U P D Q L S2)"
 			'(imeqd (La1i Lbiid) obl_simsC))
 
-		# --Why a body is met: by a theorem for its form, or as there is no step
 		(define (from-layout thm) `(Lsyl ,thm obl_layoutOf))
-		(define names '(y1 y2 y3 y4))
-		(define dummies '(h0 n0 g0 v2 n2 i2 e2))
-		# OP is the op of the program at names with the sets SETS, OP-SET its set, YOD what decodes to it; WHY gives GOAL of its value
-		(define (nothing thm op sets op-set yod goal why)
-			(let ((ns (take names (length sets))))
-				`(La1i (!! ,thm ,@dummies ,op-set ,yod
-					,(of-names (zip (λ (n s) (list n s)) ns sets) `(imp (yo_op Q ,(cons op ns) H M G V H2 M2 E) ,goal) why)))))
-		(define (no-value op n op-set yod why) (nothing 'obl_noLet op (make-list n nat) op-set yod '(= V mz) why))
-		(define (value op sets op-set yod why) (nothing 'obl_noDo op sets op-set yod '(not (= V mz)) why))
-		(define (bottom eq) `(Teqtr yod_opB ,eq))
-		(define (value-b op n tag sub eq why)
-			(value op (make-list n nat) (apply pS (append (list (num tag) (num sub)) (make-list n nat))) (bottom eq) why))
-		(define (int op n sub eq) (value-b op n 1 sub eq '(ax_mp mEqId obl_intValue)))
-		(define (sys op n sub eq) (value-b op n 4 sub eq '(ax_mp mEqId obl_sysValue)))
-		(define (object n sub . sets) (apply pS (append (list (num 10) (num sub)) sets (make-list n nat))))
-		(define from-set '(ax_mp sxd_trSet sxd_from1Set))
-		(define word-set (pS (num 3) (num 0) nat))
-		(define code-set (pS (num 3) (num 1) from-set nat))
-		(define (stuck thm op-set eq) `(La1i (!! ,thm ,@dummies ,op-set ,(bottom eq) (ax_mp mEqId obp_opCodeE))))
 
 		# --The induction IND over the forms (NAME PROOF AT ARITY), PROOF from the types of the AT parts; CONG is that of the statement
 		(define (setted name n) (fold (λ (p i) `(ax_mp ws_setSet ,p)) (string->symbol (string-append "sx_" name "_set")) (iota 0 1 n)))
@@ -62,6 +52,8 @@
 		(define (by-forms ind bound cong cases) `(Lsyl (!! sx_abE u v ,cong) ,(forms ind bound cong cases)))
 		(define (any-of p) `(La1i ,p))
 		(define (of-b name n p) (list name (any-of p) n n))
+		(define (no-let form) (of-b form (cadr (assoc form let-refused)) `(La1i (obl_refusedLet ,(name "obq_noLet" form)))))
+		(define (no-do form) (of-b form (cadr (assoc form do-refused)) `(La1i (obl_refusedDo ,(name "obq_noDo" form)))))
 
 		(define let-b '(Lsyl obl_metC (Lmpd (La1i mEqId) (Lmpd sx_oB_eq (La1i (ax_mp mEqId sx_oLet_eq))))))
 		(theorem F obl_metLetB1 ((X U P D Q L F class) (x k set) (bound a b c u v set)) #"sx_isBOp F -> obl_met X U P D Q L (sx_oLet x (sx_oB F) k)"
@@ -71,26 +63,15 @@
 					(of-b "bEq" 2 (from-layout 'obl_simEq)) (of-b "bLtu" 2 (from-layout 'obl_simLtu))
 					(of-b "bZext" 2 (from-layout 'obl_simZext)) (of-b "bTrunc" 2 (from-layout 'obl_simTrunc))
 					(of-b "bShl" 3 (from-layout 'obl_simShl)) (of-b "bLshr" 2 (from-layout 'obl_simLshr))
-					(of-b "bWord" 1 (stuck 'obl_noLet word-set 'sxd_opWord)) (of-b "bCode" 2 (stuck 'obl_noLet code-set 'sxd_opCode))
-					(of-b "bLoad" 2 (from-layout 'obl_simBLoad))
-					(of-b "bStore" 3 (no-value 'mem_raw_store 3 (pS (num 2) (num 1) nat nat nat) (bottom 'sxd_opStore) 'obl_rawStoreNone))
-					(of-b "bForget" 2 (no-value 'mem_raw_forget 2 (pS (num 2) (num 2) nat nat) (bottom 'sxd_opForget) 'obl_rawForgetNone))
+					(no-let "bWord") (no-let "bCode") (of-b "bLoad" 2 (from-layout 'obl_simBLoad)) (no-let "bStore") (no-let "bForget")
 					(of-b "bRead" 3 (from-layout 'obl_simBRead)) (of-b "bWrite" 3 (from-layout 'obl_simBWrite)) (of-b "bMmap" 1 (from-layout 'obl_simBMmap)))))
 		(theorem F obl_metLetB ((X U P D Q L F class) (x k set)) #"sx_isBOp F -> obl_met X U P D Q L (sx_oLet x (sx_oB F) k)" (named 'obl_metLetB1))
 		(define do-b '(Lsyl obl_metC (Lmpd (La1i mEqId) (Lsyl sx_oDo_eq sx_oB_eq))))
 		(theorem F obl_metDoB1 ((X U P D Q L F class) (k set) (bound a b c u v set)) #"sx_isBOp F -> obl_met X U P D Q L (sx_oDo (sx_oB F) k)"
 			(by-forms 'sx_isBOpInd '(a b c) do-b
-				(list (of-b "bConst" 2 (value 'yb_const (list nat nat) (pS (num 0) (num 0) nat nat) (bottom 'sxd_opConst) 'obl_constValue))
-					(of-b "bAddr" 1 (value 'yb_addr (list nat) (pS (num 0) (num 1) nat) (bottom 'sxd_opAddr) 'obl_addrValue))
-					(of-b "bAdd" 3 (int 'yb_add 2 0 'sxd_opAdd)) (of-b "bSub" 3 (int 'yb_sub 2 1 'sxd_opSub))
-					(of-b "bEq" 2 (int 'yb_eq 2 2 'sxd_opEq)) (of-b "bLtu" 2 (int 'yb_ltu 2 3 'sxd_opLtu))
-					(of-b "bZext" 2 (int 'yb_zext 2 4 'sxd_opZext)) (of-b "bTrunc" 2 (int 'yb_trunc 2 5 'sxd_opTrunc))
-					(of-b "bShl" 3 (int 'yb_shl 2 6 'sxd_opShl)) (of-b "bLshr" 2 (int 'yb_lshr 2 7 'sxd_opLshr))
-					(of-b "bWord" 1 (stuck 'obl_noDo word-set 'sxd_opWord)) (of-b "bCode" 2 (stuck 'obl_noDo code-set 'sxd_opCode))
-					(of-b "bLoad" 2 (value-b 'mem_raw_load 2 2 0 'sxd_opLoad 'obl_rawLoadValue))
-					(of-b "bStore" 3 (from-layout 'obl_simBStore)) (of-b "bForget" 2 (from-layout 'obl_simBForget))
-					(of-b "bRead" 3 (sys 'linux_amd64_read 3 0 'sxd_opRead)) (of-b "bWrite" 3 (sys 'linux_amd64_write 3 1 'sxd_opWrite))
-					(of-b "bMmap" 1 (sys 'linux_amd64_mmap 1 2 'sxd_opMmap)))))
+				(append (map no-do '("bConst" "bAddr" "bAdd" "bSub" "bEq" "bLtu" "bZext" "bTrunc" "bShl" "bLshr" "bWord" "bCode" "bLoad"))
+					(list (of-b "bStore" 3 (from-layout 'obl_simBStore)) (of-b "bForget" 2 (from-layout 'obl_simBForget)))
+					(map no-do '("bRead" "bWrite" "bMmap")))))
 		(theorem F obl_metDoB ((X U P D Q L F class) (k set)) #"sx_isBOp F -> obl_met X U P D Q L (sx_oDo (sx_oB F) k)" (named 'obl_metDoB1))
 
 		(define let-o '(Lsyl obl_metC (Lmpd (La1i mEqId) (Lmpd Lid (La1i (ax_mp mEqId sx_oLet_eq))))))
@@ -99,27 +80,15 @@
 				(list (list "oEmpty" (from-layout 'obl_simEmpty) 0 0) (list "oB" 'obl_metLetB 1 1)
 					(of-b "oAddr" 1 'obl_simAddr) (of-b "oToAny" 1 (from-layout 'obl_simToAny))
 					(of-b "oCast" 2 '(Lsyl obl_simCast (iand obl_layoutOf obl_codesOf)))
-					(of-b "oKind" 1 '(La1i (obl_refusedLet obq_refusedKind))) (of-b "oSame" 2 (from-layout 'obl_simSame))
-					(of-b "oSlots" 1 '(La1i (obl_refusedLet obq_refusedSlots))) (of-b "oOctets" 1 '(La1i (obl_refusedLet obq_refusedOctets)))
-					(of-b "oGet" 2 (from-layout 'obl_simsGet))
-					(of-b "oSet" 3 (no-value 'yo_writeSlot 3 (object 3 7) 'yod_opSetSlot 'obl_setNone))
-					(of-b "oLoad" 3 (from-layout 'obl_simLoad))
-					(of-b "oStore" 4 (no-value 'yo_writeOctets 4 (object 4 9) 'yod_opStore 'obl_storeNone)))))
+					(no-let "oKind") (of-b "oSame" 2 (from-layout 'obl_simSame)) (no-let "oSlots") (no-let "oOctets")
+					(of-b "oGet" 2 (from-layout 'obl_simsGet)) (no-let "oSet") (of-b "oLoad" 3 (from-layout 'obl_simLoad)) (no-let "oStore"))))
 		(theorem F obl_metLet ((X U P D Q L F class) (x k set)) #"sx_isOOp F -> obl_met X U P D Q L (sx_oLet x F k)" (named 'obl_metLet1))
 		(define do-o '(Lsyl obl_metC (Lmpd (La1i mEqId) sx_oDo_eq)))
 		(theorem F obl_metDo1 ((X U P D Q L F class) (k set) (bound a b c d u v set)) #"sx_isOOp F -> obl_met X U P D Q L (sx_oDo F k)"
 			(by-forms 'sx_isOOpInd '(a b c d) do-o
-				(list (list "oEmpty" (value 'yo_refEmpty '() (pS (num 11) (num 0)) 'yod_opEmpty 'obl_emptyValue) 0 0) (list "oB" 'obl_metDoB 1 1)
-					(of-b "oAddr" 1 (value 'yb_addr (list nat) (pS (num 0) (num 1) nat) 'yod_opAddr 'obl_addrValue))
-					(of-b "oToAny" 1 (value 'yo_toAny (list nat) (object 1 0) 'yod_opToAny 'obl_toAnyValue))
-					(of-b "oCast" 2 (value 'yo_cast (list from-set nat) (object 1 1 from-set) 'yod_opCast 'obl_castValue))
-					(of-b "oKind" 1 '(La1i (obl_refusedDo obq_refusedKind)))
-					(of-b "oSame" 2 (value 'yo_eq (list nat nat) (object 2 3) 'yod_opSame 'obl_eqValue))
-					(of-b "oSlots" 1 '(La1i (obl_refusedDo obq_refusedSlots))) (of-b "oOctets" 1 '(La1i (obl_refusedDo obq_refusedOctets)))
-					(of-b "oGet" 2 (value 'yo_readSlot (list nat nat) (object 2 6) 'yod_opGet 'obl_getValue))
-					(of-b "oSet" 3 (from-layout 'obl_simSet))
-					(of-b "oLoad" 3 (value 'yo_readOctets (list nat nat nat) (object 3 8) 'yod_opLoad 'obl_loadValue))
-					(of-b "oStore" 4 (from-layout 'obl_simStore)))))
+				(append (list (list "oEmpty" '(La1i (obl_refusedDo obq_noDooEmpty)) 0 0) (list "oB" 'obl_metDoB 1 1))
+					(map no-do '("oAddr" "oToAny" "oCast" "oKind" "oSame" "oSlots" "oOctets" "oGet"))
+					(list (of-b "oSet" 3 (from-layout 'obl_simSet)) (no-do "oLoad") (of-b "oStore" 4 (from-layout 'obl_simStore))))))
 		(theorem F obl_metDo ((X U P D Q L F class) (k set)) #"sx_isOOp F -> obl_met X U P D Q L (sx_oDo F k)" (named 'obl_metDo1))
 
 		(theorem F obl_metAll((X U P D Q L S class) (bound a b c d e f u v set)) #"sx_isOTerm S -> obl_met X U P D Q L S"

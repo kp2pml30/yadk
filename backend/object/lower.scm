@@ -80,7 +80,7 @@
 					(('oLoad n y i)
 						(match (ol-known i e) (('kNum 'Z) `(bLet ,x (bLoad ,(ol-x y) ,n) ,k)) (_ (ol-octet y i `(bLet ,x (bLoad 0 ,n) ,k)))))
 					('oEmpty `(bLet ,x (bConst 64 0) ,k))
-					# a store has no value, the others are refused
+					# refused, as those that `ol-do` leaves out
 					(_ k)))
 			(define-fn (ol-do (f OOp) (e (List OBind)) (k BTerm)) BTerm
 				(match f
@@ -140,14 +140,31 @@
 					(bLet 0 (bConst 64 #x10000000000) (bLet 1 (bMmap 0) (bLet 2 (bAdd 64 1 0) (bLet 0 (bLtu 2 1)
 						(bBranch 0 (bLet 1 (bConst 64 0) (bJump 1 (Cons 1 (Cons 1 Nil)))) (bJump 1 (Cons 1 (Cons 2 Nil))))))))))
 
-			# -- What it takes: no name 0 is set, no name that ref_new uses becomes 4095, and nothing asks for a kind or a count
+			# -- What it takes: no name 0 is set, no name that ref_new uses becomes 4095, nothing asks for a kind or a count, an op
+			# with a value is in a let and one without in a do, and an access has 1 or 8 octets
 
-			(define-fn (ol-fits-op (f OOp)) Bool (match f ((or ('oKind _) ('oSlots _) ('oOctets _)) 'False) (_ 'True)))
+			(define-fn (ol-octets (k Nat)) Bool (if (nat-eq k 1) 'True (nat-eq k 8)))
+			(define-fn (ol-fits-let (f OOp)) Bool
+				(match f
+					(('oB g)
+						(match g
+							((or ('bWord _) ('bCode _ _) ('bStore _ _ _) ('bForget _ _)) 'False)
+							(('bLoad _ k) (ol-octets k))
+							(_ 'True)))
+					((or ('oKind _) ('oSlots _) ('oOctets _) ('oSet _ _ _) ('oStore _ _ _ _)) 'False)
+					(('oLoad k _ _) (ol-octets k))
+					(_ 'True)))
+			(define-fn (ol-fits-do (f OOp)) Bool
+				(match f
+					(('oB g) (match g (('bStore _ k _) (ol-octets k)) (('bForget _ _) 'True) (_ 'False)))
+					(('oSet _ _ _) 'True)
+					(('oStore k _ _ _) (ol-octets k))
+					(_ 'False)))
 			(define-fn (ol-below (xs (List Nat))) Bool (match xs ('Nil 'True) (('Cons x r) (if (nat-lt x 4093) (ol-below r) 'False))))
 			(define-fn (ol-fits (t OTerm)) Bool
 				(match t
-					(('oLet x f k) (match x ('Z 'False) (_ (if (ol-fits-op f) (ol-fits k) 'False))))
-					(('oDo g n) (if (ol-fits-op g) (ol-fits n) 'False))
+					(('oLet x f k) (match x ('Z 'False) (_ (if (ol-fits-let f) (ol-fits k) 'False))))
+					(('oDo g n) (if (ol-fits-do g) (ol-fits n) 'False))
 					(('oBranch _ u v) (if (ol-fits u) (ol-fits v) 'False))
 					((or ('oJump _ _) ('oJumpInd _ _) ('oExit _)) 'True)
 					(('oNew r b _ xs _ ys) (bool-and (ol-below `(Cons ,r (Cons ,b ,xs))) (ol-below ys)))))

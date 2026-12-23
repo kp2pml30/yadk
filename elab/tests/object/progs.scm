@@ -156,6 +156,25 @@
 		(list 'kind (block '() '((1 oEmpty) (2 (oKind 1))) '(oExit 2))) (list 'slots (block '() '((1 oEmpty) (2 (oSlots 1))) '(oExit 2)))
 		(list 'octets (block '() '((1 oEmpty) (2 (oOctets 1))) '(oExit 2)))
 		(list 'name-4093 (block '() (list (const 1 1) (const 4093 7)) '(oNew 1 1 0 (4093) 0 ())))))
+# OPS after an object 1 of 1 slot and 8 octets, 2 = 0, 3 = 4096, the address 4 of 4096 octets, 5 and 6 of 16 and 32 bits
+(define (with-all ops)
+	(list (block '() (list (const 1 1) (const 2 8)) '(oNew 1 2 1 () 2 ()))
+		(block '(oAny)
+			(append (list (const 2 0) (const 3 4096) '(4 (oB (bMmap 3))) '(5 (oB (bConst 16 7))) '(6 (oB (bConst 32 7)))) ops) '(oExit 2))
+		full))
+(define each-op
+	(cons 'each-op
+		(with-all
+			'((7 (oLoad 8 1 2)) (7 (oLoad 1 1 2)) ((oStore 8 1 2 3)) (7 (oB (bLoad 4 8))) (7 (oB (bLoad 4 1))) ((oB (bStore 4 8 3)))
+				((oSet 1 2 1)) (7 oEmpty) (7 (oAddr 1))))))
+# refused, and without a step where the last op is
+(define stuck
+	(map (λ (c) (cons (car c) (with-all (cdr c))))
+		'((load-2 (7 (oLoad 2 1 2))) (load-4 (7 (oLoad 4 1 2))) (store-2 ((oStore 2 1 2 5))) (store-4 ((oStore 4 1 2 6)))
+			(raw-load-2 (7 (oB (bLoad 4 2)))) (raw-load-4 (7 (oB (bLoad 4 4)))) (raw-store-2 ((oB (bStore 4 2 5)))) (raw-store-4 ((oB (bStore 4 4 6))))
+			(let-set (7 (oSet 1 2 1))) (let-store (7 (oStore 8 1 2 3))) (let-raw-store (7 (oB (bStore 4 8 3)))) (let-forget (7 (oB (bForget 4 3))))
+			(do-load ((oLoad 8 1 2))) (do-raw-load ((oB (bLoad 4 8)))) (do-const ((oB (bConst 64 0)))) (do-empty (oEmpty))
+			(word (7 (oAddr 1)) (8 (oB (bWord 7)))) (code (7 (oB (bCode () 2)))))))
 
 # -- The octets of 1 op more, in a block with 2 objects 1, 2, a word 3, and 4 known to be 1
 
@@ -186,7 +205,8 @@
 					(let ((r (object-run (cdr c))))
 						(if (eq? r 'undefined) (line (name-of (car c)) " undefined")
 							(begin (write (string-append (name-of (car c)) ".want") (cadr r)) (compiled (car c) (car r) (cdr c))))))
-				(append cases (map random-case (iota 1 1 61))))
+				(append cases (list each-op) (map random-case (iota 1 1 61))))
 			(for-each (λ (c) (compiled (car c) (cadr c) (caddr c))) (cons until-full rooms))
-			(for-each (λ (c) (compiled (car c) 0 (cdr c))) refused)))
+			(for-each (λ (c) (compiled (car c) 0 (cdr c))) refused)
+			(for-each (λ (c) (if (eq? (object-run (cdr c)) 'undefined) (compiled (car c) 0 (cdr c)) (line (car c) " runs"))) stuck)))
 	0)

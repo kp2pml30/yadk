@@ -1,25 +1,4 @@
 import "effects.mm0";
---| Bodies at which the program has no step, or which the lowering refuses: the output may do anything there. A let of an op with no
---| value and a do of one with a value, by the tag of the op `O` that `f` decodes to
-theorem obl_noLet (P D Q L f O: class) (x k: set) {h0 n0 g0 v2 n2 i2 e2: set} (hO: $ xSet O $) (yod: $ yod_op f = O $)
-  (nv: $ yo_op Q O h0 n0 g0 v2 i2 n2 e2 -> v2 = mz $): $ obl_sims P D Q L (sx_oLet x f k) $;
-theorem obl_noDo (P D Q L f O: class) (k: set) {h0 n0 g0 v2 n2 i2 e2: set} (hO: $ xSet O $) (yod: $ yod_op f = O $)
-  (nv: $ yo_op Q O h0 n0 g0 v2 i2 n2 e2 -> ~ v2 = mz $): $ obl_sims P D Q L (sx_oDo f k) $;
-theorem obl_refusedLet (P D Q L f: class) (x k: set) (no: $ ol_fits_op f = sx_False $): $ obl_sims P D Q L (sx_oLet x f k) $;
-theorem obl_refusedDo (P D Q L f: class) (k: set) (no: $ ol_fits_op f = sx_False $): $ obl_sims P D Q L (sx_oDo f k) $;
---| Which ops give a value
-theorem obl_intValue (P F H M G V H2 M2 E X: class): $ F = pr u1 X -> yo_op P F H M G V H2 M2 E -> ~ V = mz $;
-theorem obl_sysValue (P F H M G V H2 M2 E X: class): $ F = pr u4 X -> yo_op P F H M G V H2 M2 E -> ~ V = mz $;
-theorem obl_constValue (P H M G V H2 M2 E: class) (n x: set): $ yo_op P (yb_const n x) H M G V H2 M2 E -> ~ V = mz $;
-theorem obl_addrValue (P H M G V H2 M2 E: class) (b: set): $ yo_op P (yb_addr b) H M G V H2 M2 E -> ~ V = mz $;
-theorem obl_emptyValue (P H M G V H2 M2 E: class): $ yo_op P yo_refEmpty H M G V H2 M2 E -> ~ V = mz $;
-theorem obl_toAnyValue (P H M G V H2 M2 E: class) (a: set): $ yo_op P (yo_toAny a) H M G V H2 M2 E -> ~ V = mz $;
-theorem obl_castValue (P H M G V H2 M2 E: class) (s a: set): $ yo_op P (yo_cast s a) H M G V H2 M2 E -> ~ V = mz $;
-theorem obl_eqValue (P H M G V H2 M2 E: class) (a c: set): $ yo_op P (yo_eq a c) H M G V H2 M2 E -> ~ V = mz $;
-theorem obl_getValue (P H M G V H2 M2 E: class) (a i: set): $ yo_op P (yo_readSlot a i) H M G V H2 M2 E -> ~ V = mz $;
-theorem obl_loadValue (P H M G V H2 M2 E: class) (n a i: set): $ yo_op P (yo_readOctets n a i) H M G V H2 M2 E -> ~ V = mz $;
-theorem obl_setNone (P H M G V H2 M2 E: class) (a i c: set): $ yo_op P (yo_writeSlot a i c) H M G V H2 M2 E -> V = mz $;
-theorem obl_storeNone (P H M G V H2 M2 E: class) (n a i c: set): $ yo_op P (yo_writeOctets n a i c) H M G V H2 M2 E -> V = mz $;
-theorem obl_rawLoadValue (P H M G V H2 M2 E: class) (a k: set): $ yo_op P (mem_raw_load a k) H M G V H2 M2 E -> ~ V = mz $;
-theorem obl_rawStoreNone (P H M G V H2 M2 E: class) (a k b: set): $ yo_op P (mem_raw_store a k b) H M G V H2 M2 E -> V = mz $;
-theorem obl_rawForgetNone (P H M G V H2 M2 E: class) (a b: set): $ yo_op P (mem_raw_forget a b) H M G V H2 M2 E -> V = mz $;
+--| Bodies that the lowering refuses, by the op that they start with
+theorem obl_refusedLet (P D Q L f: class) (x k: set) (no: $ ol_fits_let f = sx_False $): $ obl_sims P D Q L (sx_oLet x f k) $;
+theorem obl_refusedDo (P D Q L f: class) (k: set) (no: $ ol_fits_do f = sx_False $): $ obl_sims P D Q L (sx_oDo f k) $;
