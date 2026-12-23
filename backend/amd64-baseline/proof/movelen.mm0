@@ -1,0 +1,4 @@
+import "movevia.mm0";
+--| `bl_sort` leaves no more moves than it gets
+theorem abl_sortLen (M L B: class): $ sx_isList sxt_Move M /\ sx_isList sxt_Move L ->
+  paLT (pAdd (natv (list_len M)) (natv (list_len L))) B -> paLT (natv (list_len (sx_arg2 (bl_sort M L)))) B $;
