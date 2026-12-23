@@ -59,20 +59,22 @@
 			(lets ((runs `(sylc (! self_runs Text Elf Yc (sx_arg1 (sxv_main Yc)) j g e t r p) ,(at 2 1) ,(fst (up 2))))
 					(exits (snd (up 2))) (result `(Lsyl sxv_mainTy ,(nats (at 2 1)))))
 				`(!! eex j (!! eex g (exp ,(open `(Lsyl sx_isResultInv (Lsyl sxv_mainTy ,(nats 'anr)))
-					(list '() `(sylc absurd ,(snd `(Lmpd anr ,(snd runs))) ,exits))
+					(list '() `(sylc absurd ,(fst (snd `(Lmpd anr ,(snd runs)))) ,exits))
 					(list '() (note `(Lmpd ,(fst 'anr) (Lsyl ycr_elfIs ,result))
-						`(iand anr (Lmpd (Lsyl ,exits anl) ,(fst (snd `(Lmpd anr (Lsyl ,(fst runs) anl))))))))))))))
+						`(iand anr ,(snd `(Lmpd (Lsyl ,exits anl) ,(fst (snd `(Lmpd anr (Lsyl ,(fst runs) anl)))))))))))))))
 		(theorem F local ycr_ran ((T E P class))
 			#"(sx_isList abs_byte T /\ sxv_main T = sx_ok E) /\ ex_program (sx_arg1 (rd_text T)) = sx_Some P -> scs_ran T E P"
 			(open (fst (snd (mp* '(!! sxt_readerSound d) (fst 'anl) `(Lsyl ,((sxv-run 'd) 'datums) anl) 'anr)))
 				(list '(d) (ex '(d) '(iand (Lsyl anl anl) anr)))))
 
 		# --What the ELF of the YAIR compiler does
-		(define wrote "(~ b = mz -> io_starts (sxd_bytes O) b) /\\ ((io_exits h mz -> b = sxd_bytes O) /\\ ~ io_exits h u1)")
-		(define says (s "(yc_main X = sx_ok O -> " wrote ") /\\ (~ sx_head (yc_main X) = sym_ok -> b = mz /\\ ~ io_exits h mz)"))
+		(define (wrote o)
+			(s "((~ b = mz -> io_allRead h /\\ io_starts " o " b) /\\ ((io_exits h mz -> io_allRead h /\\ b = " o ") /\\ ~ io_exits h u1))"))
+		(define says
+			(s "(yc_main X = sx_ok O -> " (wrote "(sxd_bytes O)") ") /\\ (~ sx_head (yc_main X) = sym_ok -> "
+				"b = mz /\\ (~ io_exits h mz /\\ (io_exits h u1 -> io_allRead h)))"))
 		(theorem F local ycr_wroteCg ((A B class) (h b set))
-			(let ((wrote (λ (o) (s "((~ b = mz -> io_starts " o " b) /\\ ((io_exits h mz -> b = " o ") /\\ ~ io_exits h u1))"))))
-				(s "A = B -> (" (wrote "A") " <-> " (wrote "B") ")"))
+			(s "A = B -> (" (wrote "A") " <-> " (wrote "B") ")")
 			'(:steps (by congr)))
 		(theorem F local ycr_says ((T E X O class) (bound i set) (h b set))
 			(s "scs_ran T E yc_prog -> sx_isList abs_byte X -> " (hist "h" "(sxd_bytes E)" "i" "X" "b") " -> " says)
@@ -97,16 +99,17 @@
 					`(mpbid (Lsyl ycr_elfCg ,(snd made)) anr)))))))
 
 		(define (means i b)
-			(s "(E. q ((E. d (sxt_text " i " d /\\ yr_program d = sx_yIs q) /\\ A. d (sxt_text " i " d -> yr_program d = sx_yIs q)) /\\ "
-				"refines (elf_traces " b ") (yb_traces (sxd_prog q))))"))
+			(s "(E. q (((E. d (sxt_text " i " d /\\ yr_program d = sx_yIs q) /\\ A. d (sxt_text " i " d -> yr_program d = sx_yIs q)) /\\ "
+				"yk_program q = sx_ykOk) /\\ refines (elf_traces " b ") (yb_traces (sxd_prog q))))"))
 		(theorem F local ycr_meansCg ((I J A B class) (bound d q set)) (s "I = J /\\ A = B -> (" (means "I" "A") " <-> " (means "J" "B") ")") '(:steps (by congr)))
 		(theorem F pub yc_compiles
 			((Text Elf Yc X class) (bound d q i set) (e h b set)
 				(t #"sx_isList abs_byte Text") (r #"sxv_main Text = sx_ok Elf") (p #"ex_program (sx_arg1 (rd_text Text)) = sx_Some sxv_prog"))
-			(s observed "io_exits h mz -> " (means "i" "b"))
+			(s observed "io_exits h mz -> io_allRead h /\\ " (means "i" "b"))
 			(lets ((runs (λ (o) (mp* `(! yc_runs Text Elf Yc X ,o i e h b t r p) (up 5) (at 5 1) (at 5 2) (at 5 3))))
-					(is `(sylc ycr_okIs (Lsyl yc_mainTy ,(nats (at 5 2))) anr)))
+					(is `(sylc ycr_okIs (Lsyl yc_mainTy ,(nats (at 5 2))) anr))
+					(all `(Lmpd ,(at 5 4) ,(fst (snd `(Lmpd ,is ,(fst (runs '(sx_arg1 (yc_main X))))))))))
 				`(exp (exp (exp (exp (casesd
-					(exp (mpbird (Lsyl (!! ycr_meansCg d q) (iand ,(snd (fst (at 5 3))) (Lmpd ,(at 5 4) ,(fst (snd `(Lmpd ,is ,(fst (runs '(sx_arg1 (yc_main X))))))))))
-						(sylc (!! yc_correct d q) ,(at 5 2) ,is)))
-					(exp (sylc absurd ,(snd `(Lmpd anr ,(snd (runs 'X)))) ,(at 5 4))))))))))))
+					(exp (iand ,(fst all)
+						(mpbird (Lsyl (!! ycr_meansCg d q) (iand ,(snd (fst (at 5 3))) ,(snd all))) (sylc (!! yc_correct d q) ,(at 5 2) ,is))))
+					(exp (sylc absurd ,(fst (snd `(Lmpd anr ,(snd (runs 'X))))) ,(at 5 4))))))))))))
