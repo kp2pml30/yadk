@@ -32,14 +32,11 @@
 			#"~ w32_fits B (pAdd P (pMul u8 J)) u8 \/ E. a E. l (wp1_iovec B C P J a l /\ ~ wp1_buffer C a l)")
 		# After earlier entries, a host may consume input before discovering that the copy cannot fit.
 		(def F wp1_failedCopy ((B P K W N R C class) (dummy j u a l h v set)) wff
-			#"E. j E. u E. a E. l E. h E. v ( paLT j K /\ wp1_join mz B P j (bytes_slice W mz u) u h /\ wp1_iovec B h P j a l /\ ~ wp1_buffer h a l /\ N = pAdd u l /\ paLT u R /\ pNat v /\ ~ paLT R (pAdd u v) /\ wp1_buffer h a v /\ C = seq_write h a (bytes_slice W u v) v)")
-		# A positive transfer before a witnessed fault, not ordinary short I/O on a valid list.
-		(def F wp1_faultJoin ((D B P K W N R C class) (dummy j set)) wff
-			#"bytes_seq W N /\ bytes_seq C (w32_len B) /\ paLT mz R /\ linux_amd64_count N R /\ ( E. j (paLT j K /\ wp1_join D B P j W N C /\ wp1_badNext B C P j) \/ (D = mz /\ wp1_failedCopy B P K W N R C))")
+			#"E. j E. u E. a E. l E. h E. v ( bytes_seq W N /\ bytes_seq C (w32_len B) /\ linux_amd64_count N R /\ paLT j K /\ wp1_join mz B P j (bytes_slice W mz u) u h /\ wp1_iovec B h P j a l /\ ~ wp1_buffer h a l /\ N = pAdd u l /\ paLT u R /\ pNat v /\ ~ paLT R (pAdd u v) /\ wp1_buffer h a v /\ C = seq_write h a (bytes_slice W u v) v)")
 		# A lazy read may copy only the actual short count into an otherwise OOB final buffer.
 		(def F wp1_shortCopy ((B P K W N R C class) (dummy j u a l h v set)) wff
 			#"E. j E. u E. a E. l E. h E. v ( paLT j K /\ wp1_join mz B P j (bytes_slice W mz u) u h /\ wp1_iovec B h P j a l /\ ~ wp1_buffer h a l /\ N = pAdd u l /\ pNat v /\ R = pAdd u v /\ wp1_buffer h a v /\ C = seq_write h a (bytes_slice W u v) v)")
 		# A lazy transfer can also see a Linux error before examining an inaccessible suffix.
 		(def F wp1_ioJoin ((D B P K W N R C class) (dummy j set)) wff
-			#"wp1_join D B P K W N C \/ ( bytes_seq W N /\ bytes_seq C (w32_len B) /\ ( E. j (paLT j K /\ paLT mz N /\ wp1_join D B P j W N C /\ wp1_badNext B C P j) \/ (D = mz /\ linux_amd64_count N R /\ wp1_shortCopy B P K W N R C) \/ (D = mz /\ linux_amd64_error R /\ wp1_shortCopy B P K W N mz C)))")
+			#"wp1_join D B P K W N C \/ ( bytes_seq W N /\ bytes_seq C (w32_len B) /\ ( E. j (paLT j K /\ paLT mz j /\ wp1_join D B P j W N C /\ wp1_badNext B C P j) \/ (D = mz /\ linux_amd64_count N R /\ wp1_shortCopy B P K W N R C) \/ (D = mz /\ linux_amd64_error R /\ wp1_shortCopy B P K W N mz C)))")
 	))

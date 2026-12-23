@@ -28,7 +28,7 @@
 			#"T = C /\ (E. e (wp1_errno e /\ X = wp1_return e) \/ X = w32_hostContinue u1)")
 		# One logical transfer. Even a Linux success can precede a WASI failure.
 		(def F wp1_transfer ((D F B P K Q T E X class) (dummy w n r c set)) wff
-			#"E. w E. n E. r E. c (wp1_event D F w n r E /\ ( (wp1_ioJoin D B P K w n r c /\ (wp1_success c Q n r T X \/ wp1_failed c T X)) \/ (wp1_faultJoin D B P K w n r c /\ wp1_failed c T X)))")
+			#"E. w E. n E. r E. c (wp1_event D F w n r E /\ ( (wp1_ioJoin D B P K w n r c /\ (wp1_success c Q n r T X \/ wp1_failed c T X)) \/ (D = mz /\ wp1_failedCopy B P K w n r c /\ wp1_failed c T X)))")
 		# Trap with no further I/O and no memory change.
 		(def F wp1_trap ((B T E X class)) wff #"T = B /\ E = w32_trapEvent /\ X = w32_hostTrap")
 		# A fresh call can reject before dereferencing anything. The sole continuation only traps.

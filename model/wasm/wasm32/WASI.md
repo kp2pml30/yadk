@@ -79,9 +79,10 @@ and [Wasmtime v35.0.0][wt] `crates/wasi/src/preview1.rs`.
   suffix permits a joined prefix event: `wp1_ioJoin` allows lazy success even
   at zero bytes or a Linux error; `wp1_shortCopy` allows a fitting short copy
   when the requested range does not fit. For a detected fault, allow rejection
-  or transfer before failure (`wp1_faultJoin`); `wp1_failedCopy` includes
-  consumed input even if the guest received only part or none. No prefix
-  shortcut for ordinary valid I/O.
+  or a real prefix operation followed by `wp1_failed`. Count processed
+  entries, not bytes: even an empty first buffer can reach a writer (wazero
+  `fs.go:1293-1306`). `wp1_failedCopy` includes consumed input even if the
+  guest received only part or none. No prefix shortcut for ordinary valid I/O.
 - Wazero `proc.go:29-36` takes a u32 exit code. Wasmtime:2518-2528 rejects
   codes >=126. `wp1_terminate` permits a Linux exit with the full u32 in all
   cases and additionally a trap at or above 126. It never resumes the guest.
