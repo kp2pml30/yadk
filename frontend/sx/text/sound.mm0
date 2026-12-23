@@ -1,0 +1,4 @@
+import "step.mm0";
+import "../../../backend/amd64-bootstrap/proof/sx/oct.mm0";
+--| What the reader (read.scm) gives for a text is what the grammar (grammar.mm0) says that the text is
+theorem sxt_textSound (I D: class): $ sx_isList abs_byte I -> rd_text I = sx_Some D -> sxt_text (sxd_bytes I) D $;

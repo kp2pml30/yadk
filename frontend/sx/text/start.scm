@@ -7,7 +7,7 @@
 		(frontend sx text terms)
 		(only (frontend sx text literal) num)
 		(prefix (only (frontend sx text states) F) frontend/sx/text/states:))
-	(export F set differ plain)
+	(export F set differ plain inner-tree)
 	(begin
 		(define F (unit "frontend/sx/text/start"))
 		(import-unit F frontend/sx/text/states:F)
