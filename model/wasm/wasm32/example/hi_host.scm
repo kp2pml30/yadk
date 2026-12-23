@@ -23,7 +23,7 @@
 		(define two (w32ex-nset 2))
 		(define zero (w32ex-refl 'mz))
 		(define F (congr-lemmas F '((wp1_reply 4 #t) (wp1_args 5 #t) (wp1_io 10 #t)
-			(wp1_terminate 5 #t) (w32_resume 5 #t) (w32_hostReply 5 #t) (bytes_seq 2 #t))))
+			(wp1_terminate 5 #t) (w32_resume 5 #t) (w32_hostReply 5 #t))))
 		(define three (w32ex-nset 3))
 		(define u (w32ex-refl 'u1))
 		(define modname (w32ex-refl 'wp1_module))

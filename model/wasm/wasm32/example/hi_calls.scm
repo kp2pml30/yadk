@@ -37,7 +37,7 @@
 		(define hi-end (w32ex-pairs one hi-id1 (cadr hi-types) hi-status z (hi-store hi-after) (hi-saved z)))
 		(define module (w32ex-refl 'hi_module))
 		(define u (w32ex-refl 'u1))
-		(define F (congr-lemmas F '((w32_takeTyped 3 #t) (w32_callApply 10 #t))))
+		(define F (congr-lemmas F '((w32_callApply 10 #t))))
 		(theorem F pub hi_statusTyped () #"w32_typed hi_status (bytes_one u20)"
 			(let ((w '(Lsyl anr (Lsyl (bi1i bytes_oneAt) (Lsyl anr anlr))))
 					(v '(Lsyl anr (Lsyl (bi1i bytes_oneAt) (Lsyl anl anlr)))))

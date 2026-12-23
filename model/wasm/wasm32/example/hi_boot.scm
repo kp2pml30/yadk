@@ -71,7 +71,7 @@
 							@ !! xPut l ,z @ !! xPut d ,data @ iand
 							(opsSym ,(w32ex-pairEq (w32ex-refl 'u2) q zero g 'anlr 'anr))
 							(orld @ iand (iand anlr ,zero) (opsSym ,(w32ex-pairEq (w32ex-refl 'u2) q (w32ex-refl 'u1) g 'anr))))))))
-		(define F (congr-lemmas F '((seq_write 4 #f) (w32_initSegment 5 #t))))
+		(define F (congr-lemmas F '((w32_initSegment 5 #t))))
 		(theorem F hi_segment () #"w32_initSegment hi_page (w32_segment mz hi_image) seq_octets mz hi_before"
 			(let ((a (w32ex-at 3 1)) (p 'anlr) (n 'anr))
 				`(ax_mp tru ,(w32ex-puts `((a ,z) (p ,hi-image) (n ,(w32ex-nset 11)))

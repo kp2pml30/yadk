@@ -12,8 +12,7 @@
 	(begin
 		(define F (unit "model/wasm/wasm32/example/sum_steps"))
 		(import-unit F sum_memory:F)
-		(define F (congr-lemmas F '((w32_fits 3 #t) (seq_write 4 #f)
-			(w32_loadBits 6 #t) (w32_loadRun 5 #t) (w32_storeRun 6 #t) (bytes_seq 2 #t))))
+		(define F (congr-lemmas F '((w32_loadBits 6 #t) (w32_storeRun 6 #t))))
 		(define z w32ex-zero-set)
 		(define zero (w32ex-refl 'mz))
 		(define one (w32ex-nset 1))

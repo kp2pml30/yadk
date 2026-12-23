@@ -18,7 +18,7 @@
 		(def F w32ex_loopLabels () class #"seq_cons (w32_label (w32_sig mz mz) (w32_some w32ex_cycle) w32ex_tail mz) w32ex_labels")
 		(def F w32ex_inside ((X C V class)) class #"w32_run (w32ex_flagStore X) C V mz w32ex_loopLabels w32_afterRequest")
 		(def F w32ex_test ((X class)) class #"w32ex_inside mz (seq_cons (w32_brIf mz) mz) (seq_cons (w32_val u20 X) mz)")
-		(define F (congr-lemmas F '((w32_takeTyped 3 #t) (w32_enter 10 #t) (w32_leave 6 #t) (w32_branch 7 #t) (w32_i32At 3 #t))))
+		(define F (congr-lemmas F '((w32_enter 10 #t) (w32_leave 6 #t) (w32_branch 7 #t) (w32_i32At 3 #t))))
 		(define z w32ex-zero-set)
 		(define one (w32ex-nset 1))
 		(define t (w32ex-nset 32))

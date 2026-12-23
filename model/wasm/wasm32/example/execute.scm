@@ -41,6 +41,8 @@
 						(w32ex_advance ,s))
 					(w32ex_enter ,@fields ,s c (w32ex_atZero ,(w32ex-fset 'c))))))
 		(define F (congr-lemmas F '((w32_fetch 8 #t) (w32_val 2 #f) (seq_cons 2 #f) (w32_numAt 4 #t) (w32_numResult 5 #t))))
+		(define F (congr-lemmas F '((w32_fits 3 #t) (seq_write 4 #f) (bytes_seq 2 #t)
+			(w32_takeTyped 3 #t) (w32_loadRun 5 #t))))
 		(theorem F pub w32ex_fetch ((I G K V L B R N class) (ins #"xSet I") (k #"seq_of K N seq_univ"))
 			#"w32_fetch (w32_run G (seq_cons I K) V L B R) I G K V L B R"
 			`(ax_mp tru @ !! xPut c (ws_seqSet (w32ex_consSeq ins k))
