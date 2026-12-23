@@ -4,7 +4,7 @@
 #section{ADR20: The Host Is Components: Trap, Call Events And Borrowed Octets}::
 
 Proposed as a direction, 2026-12-22; none of it has a specification yet; ADR20.6 to ADR20.8, ADR20.19 to ADR20.21,
-ADR20.30, ADR20.31 and ADR20.39 superseded by ADR21, in part or whole. Concerns #doc-ref("yair/core"); builds on ADR7,
+ADR20.30, ADR20.31 and ADR20.39 superseded by ADR21, in part or whole, and ADR20.39 in part by ADR23. Concerns #doc-ref("yair/core"); builds on ADR7,
 ADR11, ADR13 and ADR15; changes Y2, Y4, Y6, Y7.4, Y9 and Y11
 
 #section{Context}
