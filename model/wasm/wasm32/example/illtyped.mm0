@@ -1,0 +1,36 @@
+import "empty_arity.mm0";
+import "empty_invert.mm0";
+import "edge.mm0";
+
+--| An exported function declared [] -> [i32] with no locals and no instructions.
+def w32ex_ill: class = $ w32ex_single mz mz $;
+
+--| The empty import prefix and sole definition satisfy all function-section checks
+--| up to the body judgment, including type lookup and local/code vector shape.
+theorem w32ex_illFunctions {i f m n j y p r l c: set}:
+  $ bytes_one (w32_defined mz mz mz) = w32_cat mz (bytes_one (w32_defined mz mz mz)) /\
+    w32_list mz /\ w32_list (bytes_one (w32_defined mz mz mz)) /\
+    (A. i A. f (bytes_at mz i f -> E. m E. n E. j E. y (f = w32_import m n j /\
+      yb_bits u20 j /\ w32_hasAt (bytes_one (w32_sig mz (bytes_one u20))) j y))) /\
+    A. i A. f (bytes_at (bytes_one (w32_defined mz mz mz)) i f -> E. j E. p E. r E. l E. c (
+      f = w32_defined j l c /\ yb_bits u20 j /\
+      w32_hasAt (bytes_one (w32_sig mz (bytes_one u20))) j (w32_sig p r) /\
+      w32_widths l /\ w32_list c)) $;
+--| Every other section passes the validator's checks, including the visible export.
+theorem w32ex_illSections {i v: set}:
+  $ w32_list (bytes_one (w32_sig mz (bytes_one u20))) /\
+    (A. i A. v (bytes_at (bytes_one (w32_sig mz (bytes_one u20))) i v -> w32_sigOk v)) /\
+    w32_resourcesOk mz (w32_limits mz mz) /\ w32_globalsOk mz /\
+    w32_elemsOk mz (bytes_one (w32_defined mz mz mz)) mz /\ w32_dataOk (w32_limits mz mz) mz /\
+    w32_exportsOk (bytes_one (w32_defined mz mz mz)) mz (w32_limits mz mz) mz (bytes_one (w32_export mz mz mz)) /\
+    w32_startOk w32ex_ill mz $;
+--| No offers are required to link the module.
+theorem w32ex_illLinked: $ w32_linked w32ex_ill mz $;
+--| The actual request resolves and its arguments have the declared parameter types.
+theorem w32ex_illRequest: $ w32_requestOk w32ex_ill w32ex_query $;
+--| No choice of function-section split or body certificate makes this module valid.
+theorem w32ex_illInvalid: $ ~ wasm32_valid w32ex_ill $;
+--| Admission fails before boot, despite successful linkage and a compatible request.
+theorem w32ex_illNoStarts: $ wasm32_starts w32ex_ill mz w32ex_query = mz $;
+--| No history, including the empty history, is available under any host relation.
+theorem w32ex_illNoTraces (H: class): $ wasm32_traces w32ex_ill mz H w32ex_query = mz $;
