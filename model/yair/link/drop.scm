@@ -1,0 +1,83 @@
+(define-library (model yair link drop)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(model yair link tac)
+		(only (model yair link step) V vars inj iands)
+		(prefix (only (model yair link link) F) model/yair/link/link:))
+	(export F)
+	(begin
+		(define F (unit "model/yair/link/drop"))
+		(import-unit F model/yair/link/link:F)
+		(define (str . xs) (foldr string-append "" xs))
+		(define Z '(xSetN pZeroNat))
+		(define (mEqT a b) `(mEqTrd ,a ,b))
+		(define S2 (vars 2))
+		(define D "yl_drop Q R")
+		(define cases "(yl_eventOf Q R e /\\ W = pr (pr e u) l \\/ ~ yl_eventOf Q R e /\\ W = pr (pr e u) (pr e l))")
+		(def F yl_dropEdge ((Q R class) (dummy v w u l e set)) class
+			#"relationClass v w (E. u E. l E. e (v = pr u l /\ (yl_eventOf Q R e /\ w = pr (pr e u) l \/ ~ yl_eventOf Q R e /\ w = pr (pr e u) (pr e l))))")
+		(define F (congr-lemmas F '((yl_eventOf 3 #t))))
+		(def F yl_drop ((Q R class) (dummy w z set)) class #"{w | E. z (z = pr mz mz /\ io_chain z (yl_dropEdge Q R) w)}")
+		(theorem F ylDropEdgeAt ((Q R class) (v w set) (bound u l e set))
+			#"iterEdge v w (yl_dropEdge Q R) <-> E. u E. l E. e (v = pr u l /\ (yl_eventOf Q R e /\ w = pr (pr e u) l \/ ~ yl_eventOf Q R e /\ w = pr (pr e u) (pr e l)))"
+			(let ((w-is `(Lsyl Teqeq1 ,(eqs 'anr))))
+				`(!! relationAt a b @ exp @ !! exeqd u @ !! exeqd l @ !! exeqd e @ aneqd (Lsyl Teqeq1 ,(eqs 'anl)) (oreqd (aneq2d ,w-is) (aneq2d ,w-is)))))
+		(theorem F ylDropAt ((Q R class) (w set) (bound z set)) (str "w ec. " D " <-> E. z (z = pr mz mz /\\ io_chain z (yl_dropEdge Q R) w)")
+			'(!! mBeta x @ !! exeqd z @ aneq2d ioRC))
+		(theorem F ylDropS ((Q R W class) (u l e set) (hW #"xSet W")) (str "pr u l e. " D " /\\ " cases " -> W e. " D)
+			(named (wits `((w1 hW) (x1 ,S2))
+				(uses '(z1) `(Lsyl (bi1i (!! ylDropAt z1)) (Lsyl ylMem (iand anr ,(fst (up 2)))))
+					`(Lsyl (!! ylMemR w1) (iand ,(at 3 1)
+							(Lsyl (bi2i (!! ylDropAt z1)) ,(ex '(z1)
+								`(iand ,(fst 'anr) (Lsyl ioRS (iand ,(snd 'anr) (Lsyl (bi2i (!! ylDropEdgeAt u1 l1 e1))
+												,(put-as 'u1 V (put-as 'l1 V (put-as 'e1 V
+															(let* ((eu (cong2 (at 7 6) (at 7 4))) (event (iands same same (at 7 6))) (w-is (λ (l) (mEqT (at 7 1) (mEqT (snd 'anr) `(opsSym ,(cong2 eu l)))))))
+																`(iand (mEqTrd ,(at 6 2) (opsSym ,(cong2 (at 6 4) (at 6 5))))
+																	,(split (snd (up 6))
+																		`(orld (iand (mpbird (Lsyl congr_yl_eventOf ,event) ,(fst 'anr)) ,(w-is (at 7 5))))
+																		`(orrd (iand (mpbird (noteqd (Lsyl congr_yl_eventOf ,event)) ,(fst 'anr)) ,(w-is (cong2 (at 7 6) (at 7 5)))))))))))))))))))))))
+		(theorem F ylDropNil ((Q R class)) (str "pr mz mz e. " D)
+			(named `(ax_mp tru ,(wits `((w1 (xSetP ,Z ,Z)))
+				`(Lsyl (!! ylMemR w1) (iand anr (Lsyl (bi2i (!! ylDropAt z1)) ,(put-as 'z1 V `(iand (mEqTrd anr ,(at 2 1)) (Lsyl ioR0 (opsSym anr)))))))))))
+		(theorem F pub yl_dropOwn ((Q R E class) (u l set) (hE #"xSet E")) (str "pr u l e. " D " /\\ yl_eventOf Q R E -> pr (pr E u) l e. " D)
+			(wits '((e hE))
+				`(sylc xElL (Lsyl xEq1 (Lsyl xEq1 anr))
+					(Lsyl (ylDropS ,(pS S2 V)) (iand ,(fst (up 1)) (orld (iand (mpbird (Lsyl congr_yl_eventOf ,(iands same same 'anr)) ,(snd (up 1))) (La1i mEqId))))))))
+		(theorem F pub yl_dropKeeps ((Q R class)) (str "yl_keeps (" D ") Q R")
+			(named `(iani ylDropNil (!! ax_gen u1 @ !! ax_gen l1 @ !! ax_gen e1 @ exp
+				(Lsyl (ylDropS ,(pS S2 V V)) (iand anl (orrd (iand anr (La1i mEqId)))))))))
+
+		# What `l` has `u` has, for a pair of histories
+		(def F local ylDropP ((x set) (dummy w u l set)) class #"{w | A. u A. l (w = pr u l -> io_has l x -> io_has u x)}")
+		(theorem F ylDropPAt ((x w set) (bound u l set)) #"w ec. ylDropP x <-> A. u A. l (w = pr u l -> io_has l x -> io_has u x)"
+			'(!! mBeta y @ !! aleqd u @ !! aleqd l @ imeq1d (Lsyl Teqeq1 (bi2i mSetEq))))
+		(theorem F ylDropPB ((x w set) (bound u l set)) #"w ec. ylDropP x /\ w = pr u l -> io_has l x -> io_has u x"
+			`(imp ,(all-of '(u l) '(bi1i (!! ylDropPAt u l)))))
+		(theorem F ylDropPE ((x w u l set)) #"w ec. ylDropP x /\ w = pr u l -> io_has l x -> io_has u x"
+			(named (wits `((u1 ,V) (l1 ,V))
+				`(exp (mpbid (Lsyl ioHasH ,(at 3 1)) (Lmpd (mpbird (Lsyl ioHasH ,(at 3 2)) anr)
+					(Lsyl (!! ylDropPB u1 l1) (iand ,(fst (up 3)) (mEqTrd ,(snd (up 3)) (opsSym ,(cong2 (at 3 1) (at 3 2))))))))))))
+		(theorem F ylDropPS ((Q R class) (x set) (bound v w set)) #"(T. /\ v ec. ylDropP x) /\ iterEdge v w (yl_dropEdge Q R) -> w ec. ylDropP x"
+			(named `(Lsyl (bi2i (!! ylDropPAt u1 l1)) (!! iald u1 (!! iald l1 (exp (exp
+				,(el `(Lsyl (bi1i (!! ylDropEdgeAt u2 l2 e2)) ,(snd (up 2))) (el-ex '(u2 l2 e2) (leaf
+					(let* ((had (λ (d p) `(Lmpd ,p (Lsyl ylDropPE (iand ,(snd (fst (up (+ d 3)))) ,(fst (at (+ d 3) 3)))))))
+							(ends (λ (B b) (inj V V B b (tr2 (at 4 1) (snd 'anr))))))
+						(split (snd 'anr)
+							(let ((e (ends S2 V)))
+								`(Lsyl ioHasMore (iand ,(had 1 `(mpbid (Lsyl ioHasH ,(snd e)) ,(at 4 2))) ,(fst e))))
+							(let ((e (ends S2 S2)))
+								(split `(Lsyl ioHasCons (iand ,(at 4 2) ,(snd e)))
+									`(mpbird (Lsyl ioHasC anr) (Lsyl ioHasHere ,(list 'Lsyl (fst e) 'anl)))
+									`(Lsyl ioHasMore (iand ,(had 2 'anr) ,(list 'Lsyl (fst e) 'anl)))))))))))))))))
+		(theorem F pub yl_dropHas ((Q R class) (u l e set)) (str "pr u l e. " D " /\\ io_has l e -> io_has u e")
+			(named (wits `((w1 ,S2))
+				(uses '(z1) `(Lsyl (bi1i (!! ylDropAt z1)) (Lsyl ylMem (iand anr ,(fst (up 1)))))
+					`(Lmpd ,(snd (up 2)) (Lsyl ylDropPE (iand
+						(Lsyl (!! ioInd v w ylDropPS) (iand (iand (La1i tru) (Lsyl (bi2i (!! ylDropPAt u1 l1)) (!! iald u1 (!! iald l1 (exp
+								,(let ((e (inj Z Z V V (tr2 (fst (at 2 1)) 'anr))))
+									`(exp (mpbid (Lsyl ioHasH (mEqTrd (opsSym ,(list 'Lsyl (snd e) 'anl)) ,(list 'Lsyl (fst e) 'anl))) anr))))))))
+							,(snd 'anr)))
+						,(at 2 1))))))))
+))

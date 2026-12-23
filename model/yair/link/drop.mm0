@@ -1,0 +1,9 @@
+import "link.mm0";
+--| The `K` of a module that does nothing outside: its events are dropped, all others stay
+def yl_dropEdge (Q R: class) (.v .w .u .l .e: set): class = $ relationClass v w (E. u E. l E. e (v = pr u l /\
+  (yl_eventOf Q R e /\ w = pr (pr e u) l \/ ~ yl_eventOf Q R e /\ w = pr (pr e u) (pr e l)))) $;
+def yl_drop (Q R: class) (.w .z: set): class = $ {w | E. z (z = pr mz mz /\ io_chain z (yl_dropEdge Q R) w)} $;
+theorem yl_dropOwn (Q R E: class) (u l: set) (hE: $ xSet E $): $ pr u l e. yl_drop Q R /\ yl_eventOf Q R E -> pr (pr E u) l e. yl_drop Q R $;
+theorem yl_dropKeeps (Q R: class): $ yl_keeps (yl_drop Q R) Q R $;
+--| Nothing happens below that did not happen above
+theorem yl_dropHas (Q R: class) (u l e: set): $ pr u l e. yl_drop Q R /\ io_has l e -> io_has u e $;
