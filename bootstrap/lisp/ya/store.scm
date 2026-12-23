@@ -29,6 +29,7 @@ A term is the same value for the same term (`eq?`, an ff key). It is one of
 (instance st t terms) → t st  formal i replaced by the i-th of terms
 (resolve st t) → t st         bound metavariables replaced, recursively
 (define st head t) → st       an app of head unfolds to t with its arguments as the formals
+(close st head) → st          head has a definition that is not here
 (rank st head n) → st         defined head ranks n ≥ 1 in unify; a rollback may undo it
 (fresh st) → meta st          at most 2^24 metavariables
 (unify st a b) → result st    #true, or (clash x y), (occurs meta t) or (fuel)
@@ -50,6 +51,8 @@ done; a metavariable on the left, else on the right, is bound to the other
 side unless it occurs there; apps with the same head and arity push their
 argument pairs to go left to right; otherwise the side whose head ranks
 higher unfolds, or the side that has a definition; otherwise the pair clashes.
+Where the side to unfold has a closed head, `unify` spends all its fuel: what follows
+fails too, so nothing succeeds that would not with the definition there.
 A definition ranks as its number in definition order until `rank` sets it.
 On failure the bindings are as before the call; terms made by unfolding stay,
 the fuel spent stays spent, and `x`, `y` are the pair that failed. Apps with
@@ -62,7 +65,7 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 	(export
 		make-store store?
 		store-new store-with store-app store-lvar store-formal store-view store-deref store-instance
-		store-resolve store-define store-rank store-fresh store-unify store-checkpoint store-rollback
+		store-resolve store-define store-close store-rank store-fresh store-unify store-checkpoint store-rollback
 		store-commit store-set-fuel store-stats
 		store-free c-store)
 
@@ -77,7 +80,7 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 	(begin
 
 		(define-record-type store
-			(make-store new with app lvar formal view deref instance resolve def rank fresh unify
+			(make-store new with app lvar formal view deref instance resolve def close rank fresh unify
 				checkpoint rollback commit set-fuel stats)
 			store?
 			(new store-new)
@@ -90,6 +93,7 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 			(instance store-instance)
 			(resolve store-resolve)
 			(def store-define)
+			(close store-close)
 			(rank store-rank)
 			(fresh store-fresh)
 			(unify store-unify)
@@ -131,6 +135,7 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 					(λ (st t args) (split (instance st t args)))
 					(λ (st t) (split (resolve st t)))
 					(fn 'store-define)
+					(fn 'store-close)
 					(fn 'store-rank)
 					(λ (st) (split (fresh st)))
 					(λ (st a b)

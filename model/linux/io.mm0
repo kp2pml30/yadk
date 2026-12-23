@@ -1,0 +1,40 @@
+import "../trace.mm0";
+import "../amd64/sequence.mm0";
+import "../yair/bottom/linux_amd64.mm0";
+--| What a program that computes `F` may do, as a machine of `trace.mm0`: it reads stdin to the end, computes `F` of the octets
+--| `i` read, writes the result to stdout and exits with 0, or with 1 if the result is `io_err`. At any moment it may give up
+--| and exit with 2 or 3. That it ends at all is not said
+def io_ok (O: class): class = $ pr mz O $;
+def io_err: class = $ pr u1 mz $;
+--| `B` after `A`; the octets written for the numbers `O`, each modulo 256; `S` begins with the octets `A`
+def io_cat (A B: class): class = $ bytes_cat A (x_len A) B $;
+def io_low (O: class) (.i .b .x: set): class =
+  $ relationClass i b (finiteNat b /\ E. x (bytes_at O i x /\ paRem x word_mod8 b)) $;
+def io_starts (S A: class) (.i .b: set): wff = $ x_seq A /\ A. i A. b (bytes_at A i b -> bytes_at S i b) $;
+--| The states: `A` was read, and stdin may have more; the result is `R`, and `B` of it was written; a call failed
+def io_reading (A: class): class = $ pr mz A $;
+def io_result (R B: class): class = $ pr u1 (pr R B) $;
+def io_failed: class = $ pr u2 mz $;
+--| A call for `N` octets moved `R` of them, at least 1 and maybe fewer than `N`
+def io_moved (N R: class): wff = $ (paLT mz R /\ ~ paLT N R) /\ ~ linux_amd64_error R $;
+--| `f` is `F` where `i` is `a`
+def io_at {i: set} (F: class i) (a f: set): wff = $ A. i (i = a -> f = F) $;
+--| From state `S` to `T` with the event `E`. A read asks for `n` octets, at least 1, so 0 octets are the end of stdin
+def io_read {i: set} (F: class i) (S E T: class) (.a .n .r .d .f: set): wff = $ E. a E. n E. r E. d (
+  (S = io_reading a /\ (paLT mz n /\ E = linux_amd64_readEvent mz n r d)) /\ (
+    (io_moved n r /\ bytes_seq d r) /\ T = io_reading (io_cat a d) \/
+    (r = mz /\ d = mz) /\ E. f (io_at i F a f /\ T = io_result f mz) \/
+    (linux_amd64_error r /\ d = mz) /\ T = io_failed)) $;
+--| A write passes the next `n` octets, at least 1. If none are taken that is a failure, and a failed call is not repeated
+def io_write (S E T: class) (.o .w .n .b .r: set): wff = $ E. o E. w E. n E. b E. r (
+  ((S = io_result (io_ok o) w /\ (paLT mz n /\ (bytes_seq b n /\ io_starts (io_low o) (io_cat w b)))) /\
+    E = linux_amd64_writeEvent u1 b r) /\ (
+    io_moved n r /\ T = io_result (io_ok o) (io_cat w (seq_take b r)) \/
+    (r = mz \/ linux_amd64_error r) /\ T = io_failed)) $;
+def io_exit (S E: class) (.o .w: set): wff = $
+  E. o E. w (S = io_result (io_ok o) w /\ w = io_low o) /\ E = linux_amd64_exitEvent mz \/
+  S = io_result io_err mz /\ E = linux_amd64_exitEvent u1 \/
+  ~ S = mz /\ (E = linux_amd64_exitEvent u2 \/ E = linux_amd64_exitEvent (Tb1 u1)) $;
+def io_step {i: set} (F: class i) (.s .t .e .u: set): class = $ relationClass s t (E. e E. u (t = pr e u /\
+  (io_read i F s e u \/ io_write s e u \/ io_exit s e /\ u = mz))) $;
+def io_traces {i: set} (F: class i) (.s: set): class = $ traces {s | s = io_reading mz} (io_step i F) $;

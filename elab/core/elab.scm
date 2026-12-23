@@ -7,7 +7,7 @@
 	(import (owl toplevel) (ya store)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
 		(core error) (core context) (core conv) (core tactic) (core steps) (core replay) (core mm1) (core text) (out mmu) (out mmb))
-	(export opt decl-error public flat-decls notation-kinds unshare run-decls entries-pieces proof-names)
+	(export opt decl-error public flat-decls notation-kinds unshare value-item? run-decls entries-pieces proof-names)
 	(begin
 		# a run: the options of the command line and what the file sets
 		(define (opt run k) (get run k #f))
@@ -130,10 +130,18 @@
 
 		# a generator's result as declaration items, or a message
 		(define (generated r)
+			(define (decl? x)
+				(and (list? x) (= (length x) 3) (pair? (cadr x)) (memq (car (cadr x)) '(def theorem)) (pair? (cdr (cadr x)))))
+			(define (item x)
+				(list (car (cadr x)) (cadr (cadr x)) (car x) (cadr x) (if (eq? (car (cadr x)) 'theorem) (cons (caddr x) '()) #f)))
 			(if (string? r) r
-				(if (not (and (list? r) (all (λ (x) (and (list? x) (= (length x) 3) (pair? (cadr x)) (memq (car (cadr x)) '(def theorem)) (pair? (cdr (cadr x))))) r)))
-					(msg "a generator returns ((VIS DECL PROOF) ...), not " (elide 'term r))
-					(map (λ (x) (list (car (cadr x)) (cadr (cadr x)) (car x) (cadr x) (if (eq? (car (cadr x)) 'theorem) (cons (caddr x) '()) #f))) r))))
+				(let loop ((xs r) (out '()))
+					(cond
+						((null? xs) (reverse out))
+						# the rest of a list given in pieces, made when the items before it are done
+						((function? xs) (reverse (cons (list 'generate #f 'pub "" (λ (env param) (xs))) out)))
+						((and (pair? xs) (decl? (car xs))) (loop (cdr xs) (cons (item (car xs)) out)))
+						(else (msg "a generator returns ((VIS DECL PROOF) ...), not " (elide 'term r)))))))
 
 		(define (decl-error run kind name message . fields)
 			(let ((unit (and (symbol? name) (get (opt run 'origin) name #f))))
@@ -164,6 +172,7 @@
 					(extra (and (not (opt run 'no-extra-args)) (get options 'extra-args #f)))
 					(world (ctx-get ctx 'world))
 					(s (mm1-enter (start-state S st ctx name (or unit (opt run 'file)) (and (not unit) (get (opt run 'lines) name #f)) args hyps concl extra) world))
+					(s (state-put s 'silent (opt run 'silent)))
 					(steps0 (state-get s 'steps0))
 					(steps? (and (pair? proof) (eq? (car proof) ':steps)))
 					(tac
@@ -283,13 +292,14 @@
 		(define (add-def S ctx st d sealed)
 			(lets ((name (decl-name d)) (args (list-ref d 2)) (dummies (list-ref d 4)) (value (list-ref d 5))
 					(ctx (ctx-add-head ctx name)))
-				(if (or (not value) sealed)
-					(values (ctx-add-def ctx name (list args #f dummies)) st)
-					(lets ((vars st (binder-vars S st (append args (map (λ (x) (list 'bound (car x) (cadr x) '())) dummies)) (store-formal S)))
-							(body st (build S st ctx value vars))
-							(st ((store-define S) st (ctx-head ctx name) body))
-							(st ((store-rank S) st (ctx-head ctx name) (ctx-rank ctx name))))
-						(values (ctx-add-def ctx name (list args value dummies)) st)))))
+				(define (defined st) (values (ctx-add-def ctx name (list args value dummies)) ((store-rank S) st (ctx-head ctx name) (ctx-rank ctx name))))
+				(cond
+					((or (not value) sealed) (values (ctx-add-def ctx name (list args #f dummies)) st))
+					((eq? value #true) (defined ((store-close S) st (ctx-head ctx name))))
+					(else
+						(lets ((vars st (binder-vars S st (append args (map (λ (x) (list 'bound (car x) (cadr x) '())) dummies)) (store-formal S)))
+								(body st (build S st ctx value vars)))
+							(defined ((store-define S) st (ctx-head ctx name) body)))))))
 
 		# --Scopes. A unit is elaborated against the declarations of its imports' closure only, as
 		# MM1 elaborates a file against the environments it imports, merged in import order. ctx keeps
@@ -450,22 +460,69 @@
 								(if key (add (cadddr p) (cadr key)) (cadddr p))
 								(if (and key (eq? (car key) 'theorem)) (add (list-ref p 4) (caddr key)) (list-ref p 4))))))))
 
-		# the store's part of the cached declarations, which waits in ctx's pending (DECL . ENV), ENV
-		# the environment it was added to, newest first: done before any item that may build in the
+		# the store's part of the cached declarations and those of a batch, which waits in ctx's pending
+		# (DECL . ENV), ENV the environment it was added to, or #false in a batch, where ctx's ranks it
+		# alike, newest first: done before any item that may build in the
 		# store, in their order, so the store is as if each was added when it was read; a run whose
-		# items are all cached never does it. → (values ctx st)
+		# items are all cached or of batches never does it. → (values ctx st)
 		(define (flush-pending S ctx st)
 			(let loop ((ps (reverse (or (ctx-get ctx 'pending) '()))) (c ctx) (st st))
 				(if (null? ps)
 					(values (pipe c (ctx-put 'env (ctx-get ctx 'env)) (ctx-put 'pending '())) st)
-					(lets ((c st (add-frozen S (ctx-put c 'env (cdr (car ps))) st (car (car ps)))))
+					(lets ((c st (add-frozen S (ctx-put c 'env (or (cdr (car ps)) (ctx-get ctx 'env))) st (car (car ps)))))
 						(loop (cdr ps) c st)))))
+
+		(define (add-pending ctx d env) (ctx-put ctx 'pending (cons (cons d env) (or (ctx-get ctx 'pending) '()))))
 
 		# --progress N: run's progress (N . SAY), SAY a message thunk's text to stderr; reports only
 		(define (progress run text)
 			(let ((p (opt run 'progress))) (if p ((cdr p) (text)))))
 		(define (progress-every run k text)
 			(let ((p (opt run 'progress))) (if (and p (= 0 (remainder k (car p)))) ((cdr p) (text)))))
+
+		# ctx with theorem name counted as proven
+		(define (proven run ctx name)
+			(if (opt run 'progress)
+				(let ((done (+ 1 (or (ctx-get ctx 'proven) 0))))
+					(progress-every run done (λ () (msg done " theorems proven, the last " name)))
+					(ctx-put ctx 'proven done))
+				ctx))
+
+		# --Batches. The run's 'theorem-jobs (core thm-jobs), if any, proves theorems of the program that a
+		# generator made ahead: ctx's batch is (TAIL . OUTCOMES), OUTCOMES an ff of theorem name → (STEPS .
+		# OUTCOME) for items up to TAIL. These items are declared as others are, but the store's part
+		# waits in pending, for a theorem with no outcome, which the run proves
+
+		# a def or theorem given as a value
+		(define (value-item? x) (and (memq (car x) '(def theorem)) (pair? (cadddr x))))
+
+		(define (batch-end ctx)
+			(let ((env (ctx-get ctx 'env)))
+				(pipe ctx (ctx-put 'batch #f)
+					(ctx-put 'pending
+						(let loop ((ps (or (ctx-get ctx 'pending) '())))
+							(if (and (pair? ps) (not (cdr (car ps)))) (cons (cons (car (car ps)) env) (loop (cdr ps))) ps))))))
+
+		# ctx with the batch that items ds are in
+		(define (with-batch run ctx ds)
+			(lets ((batch (ctx-get ctx 'batch)) (ctx (if (and batch (eq? ds (car batch))) (batch-end ctx) ctx)))
+				(if (and (opt run 'theorem-jobs) (pair? ds) (value-item? (car ds)) (not (ctx-get ctx 'unit)) (not (ctx-get ctx 'batch)))
+					(lets ((ctx batch hits ((opt run 'theorem-jobs) run ctx ds)))
+						(progress run (λ () (msg (- (ff-fold (λ (n k v) (+ n 1)) 0 (cdr batch)) hits) " theorems proven in jobs, " hits " from the result cache")))
+						(ctx-put ctx 'batch batch))
+					ctx)))
+
+		# (STEPS . OUTCOME) of theorem name in ctx's batch, or #false
+		(define (batch-outcome ctx name)
+			(let ((batch (ctx-get ctx 'batch))) (and batch (get (cdr batch) name #f))))
+
+		# whether item x leaves the store as it is
+		(define (storeless? ctx x)
+			(case (car x)
+				((cached par tactic enter leave merge generate) #t)
+				((def) (and (ctx-get ctx 'batch) #t))
+				((theorem) (and (batch-outcome ctx (cadr x)) #t))
+				(else #f)))
 
 		# A run makes pieces of its format, mmu or mmb: chunks of MMU, or objects of (out mmb), which are
 		# linked to the file. A maker of pieces (MAKE ST FAIL VIS D X P) gives those of declaration D:
@@ -574,9 +631,10 @@
 		(define (run-decls-in run S decls initial)
 			(let loop ((ds decls) (ctx (scope-start ctx-empty #f #f)) (st initial) (outs '()) (pubs '()))
 				(define flushed
-					(if (and (pair? ds) (pair? (or (ctx-get ctx 'pending) '())) (not (memq (car (car ds)) '(cached par tactic enter leave merge))))
-						(lets ((ctx st (flush-pending S ctx st))) (cons ctx st))
-						(cons ctx st)))
+					(let ((ctx (with-batch run ctx ds)))
+						(if (and (pair? ds) (pair? (or (ctx-get ctx 'pending) '())) (not (storeless? ctx (car ds))))
+							(lets ((ctx st (flush-pending S ctx st))) (cons ctx st))
+							(cons ctx st))))
 				(define ctx2 (tick run (car flushed) (and (pair? ds) (car ds))))
 				(define st2 (cdr flushed))
 				(if (null? ds)
@@ -675,7 +733,7 @@
 													((fault? c)
 														(stop (decl-error run 'statement (decl-name d) (msg "cached: " (fault-kind c) ": " (fault-message c)))))
 													((logical? d)
-														(let ((ctx (ctx-put c 'pending (cons (cons d (ctx-get c 'env)) (or (ctx-get c 'pending) '())))))
+														(let ((ctx (add-pending c d (ctx-get c 'env))))
 															(walk (cdr xs) ctx st (cons (list (car (car xs)) d (or pieces '(:pieces ())) kind) pubs) #f)))
 													(else (walk (cdr xs) c st pubs pieces))))))))
 							((eq? kind 'generate)
@@ -683,7 +741,7 @@
 									(if (string? r)
 										(stop (decl-error run 'syntax 'generate r))
 										(begin
-											(progress run (λ () (msg "generated " (length r) " declarations")))
+											(progress run (λ () (msg "generated " (length (filter value-item? r)) " declarations")))
 											(loop (append r (cdr ds)) ctx st outs pubs)))))
 							((and (string? text) (string-prefix? "!" text))
 								(stop (decl-error run 'syntax name (substring text 1 (string-length text)))))
@@ -701,14 +759,18 @@
 												(case kind
 													((term) (loop (cdr ds) (ctx-add-head ctx name) st outs pubs))
 													((def)
-														(lets ((ctx st (add-def S ctx st d (memq name (or (opt run 'sealed) '())))))
-															(loop (cdr ds) ctx st outs pubs)))
+														(if (ctx-get ctx 'batch)
+															(loop (cdr ds) (add-pending ctx d #f) st outs pubs)
+															(lets ((ctx st (add-def S ctx st d (memq name (or (opt run 'sealed) '())))))
+																(loop (cdr ds) ctx st outs pubs))))
 													((axiom)
 														(lets ((info st (thm-info S st ctx d))) (loop (cdr ds) (ctx-add-thm ctx name info) st outs pubs)))
 													((theorem)
 														(cond
 															((and only (not (eq? name only)))
 																(lets ((info st (thm-info S st ctx d))) (loop (cdr ds) (ctx-add-thm ctx name info) st outs pubs)))
+															((batch-outcome ctx name)
+																=> (λ (x) (next (proven run (add-pending ctx d #f) name) st (cons (list name (cdr x) (car x) (public d vis) d) outs) pubs)))
 															((let ((theirs (get (opt run 'mm0-decls) name #f)) (ours (public d vis)))
 																	(and only ours theirs (not (shape-match? ours theirs))))
 																(stop (decl-error run 'statement name "differs from the .mm0's statement")))
@@ -722,12 +784,7 @@
 																	(ctx (if world (pipe ctx (ctx-put 'world world) (ctx-put 'dirty #t)) ctx))
 																	(out ctx (if (opt run 'objects) (early-object ctx pubs vis d out) (values out ctx)))
 																	(info st (thm-info S st ctx d))
-																	(ctx (ctx-add-thm ctx name info))
-																	(ctx (if (opt run 'progress)
-																			(let ((done (+ 1 (or (ctx-get ctx 'proven) 0))))
-																				(progress-every run done (λ () (msg done " theorems proven, the last " name)))
-																				(ctx-put ctx 'proven done))
-																			ctx)))
+																	(ctx (proven run (ctx-add-thm ctx name info) name)))
 																(next ctx st (cons (list name out steps (public d vis) d) outs) pubs)))))
 													(else (loop (cdr ds) ctx st outs pubs))))))))))))))
 

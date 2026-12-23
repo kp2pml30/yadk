@@ -51,7 +51,7 @@ dialect is named #code{wasm_mem} in a program, since a name has no hyphen (Y3.3)
 	#list(style: "-")
 		#item: #strong{YWD1} Who makes a memory: the op of YW2.1, or a host that hands one over
 		#item
-			#strong{YWD4} A memory kept in a slot (YW1.1) must be an #code{any} with a kind of this dialect (Y2.1,
+			#strong{YWD7} A memory kept in a slot (YW1.1) must be an #code{any} with a kind of this dialect (Y2.1,
 			Y2.8); nothing here says so yet
 		#item
 			#strong{YWD2} No compare at all for an index of 32 bits over a reservation of 4 GiB: needs an access to a

@@ -7,7 +7,7 @@
 (define-library (out link)
 	(import (owl toplevel) (mm0 env) (out mmu)
 		(only (out mmb) mmb-compile item-proof-pair msg le cmd check-width end-byte stmt-sort proof-dummy unify-dummy proof-thm proof-thm-save))
-	(export mmb-link mmb-chunks)
+	(export mmb-link mmb-chunks object-of)
 	(begin
 		# --Bytes. A rope is (), a bytevector or (ROPE . ROPE), in order. Pack completed sections in
 		# blocks, not byte lists
@@ -206,13 +206,18 @@
 						term-data (zeros (padding pos)) (headers thms thm-ps) thm-data
 						(map caddr decls) (rope-bytes (rope end-byte tail))) '())))
 
+		# object x itself: (stored NAME READ) stands for one that READ gives, or #false when it is gone
+		(define (object-of x fail)
+			(if (eq? (car x) 'stored) (or ((caddr x)) (fail "its object is no longer in the result cache: run again to have it made")) x))
+
 		# objects in order, each after those it refers to, as an MMB, without the index when strip?:
 		# (BYTEVECTOR ...). fail takes a message and the name of the object it is on, or #false
 		(define (mmb-link objects strip? fail)
 			(let loop ((xs objects) (st link-empty) (decls '()))
 				(if (null? xs)
 					(assemble (reverse decls) strip? (λ (m) (fail m #f)))
-					(lets ((st decls (place st (car xs) decls (λ (m) (fail m (cadr (car xs))))))) (loop (cdr xs) st decls)))))
+					(lets ((fail (λ (m) (fail m (cadr (car xs))))) (st decls (place st (object-of (car xs) fail) decls fail)))
+						(loop (cdr xs) st decls)))))
 
 		# the MMB of items read from MMU, compiled and linked 1 by 1, so the first error in the file is the
 		# one reported: (values (BYTEVECTOR ...) atoms) or (values message atoms)

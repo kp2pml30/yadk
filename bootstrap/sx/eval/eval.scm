@@ -5,19 +5,25 @@
 #       (NAME EXPR) or (NAME EXPR EXPECTED), and gives pub NAME: EXPR = VALUE, or EXPR = EXPECTED when
 #       EXPECTED unfolds to VALUE, VALUE written out; or (NAME (fact W)), pub NAME: W, a wff proved as a
 #       premise is, its arguments evaluated; the helpers before it are local: defs PREFIX_vN,
-#       theorems PREFIX_cN, PREFIX_sN, PREFIX_kN, PREFIX_nN, PREFIX_fN, PREFIX_bN; names taken are skipped
+#       theorems PREFIX_cN, PREFIX_sN, PREFIX_kN, PREFIX_nN, PREFIX_fN, PREFIX_bN, N a hash of the
+#       body or statement
 #   OPTIONS an alist: (intros NAME ...) rules PREMISES -> FACT for the premises, tried in order with
 #       backtracking; (rules NAME ...) theorems PREMISES -> L = R that rewrite a term matching L, as it
 #       is and again after its arguments are evaluated, and defs D, D's body folded back to D X..;
+#       (by-value F ...) functions whose calls the rules see only once the arguments are evaluated;
 #       (equations NAME ...) the equations of functions, instead of H_eq; (congs NAME ...) congruences,
 #       instead of HEq, H_eq, H_cong; (ctors NAME ...) constructors besides those of the encoding;
-#       (nes NAME ...) rules PREMISES -> ~ L = R for values of those; (mutation . M), M "result"
+#       (nes NAME ...) rules PREMISES -> ~ L = R for values of those; (name-length . N) the digits of
+#       a hash in a name; (mutation . M), M "result"
 #       claims a wrong value of the first goal with the honest proof (negative control)
 #   (sx-eval-start ENV PREFIX [OPTIONS]) a state; (sx-eval ST EXPR) (values VALUE PROOF ST), PROOF a
 #       refine term of EXPR = VALUE or #false when they unfold to the same; (sx-eval-decls ST) the helpers so
 #       far; (sx-eval-stats ST) an alist of counts; (sx-eval-view ST VALUE) VALUE 1 level as a constructor
 #       applied to values, its value def or the nullary def it adopted unfolded; (sx-eval-tree ST VALUE)
 #       VALUE so at every level
+#   (sx-eval-stream ENV PREFIX OPTIONS F) the helpers of (F ST), which gives (values DECLS ST), then DECLS, as
+#       a generator of (generate F ...) may give them, a piece at a time: a piece's end is a procedure that
+#       goes on with the evaluation
 # A value is (PREFIX_vN), the def of a constructor applied to values, made once per value; a nullary
 # constructor; or a symbol def sym_S, which only sx_head gives. Values deeper than 256 in a statement
 # are tied to theirs by PREFIX_bN, as mm0-c's stack holds each level of a conversion shared. A nullary
@@ -35,22 +41,23 @@
 # variables no rule proves by hypotheses (ai). The shape is 1 constructor deep, or per function as deep
 # as its tests go, up to 3: a lemma left open on the shape's variables is dropped and made 1 deeper
 (define-library (bootstrap sx eval eval)
-	(import (owl toplevel) (mm0 env) (only (bootstrap sx enc gen) sx-num-ne))
-	(export sx-eval-start sx-eval sx-eval-decls sx-eval-stats sx-eval-goals sx-eval-view sx-eval-tree)
+	(import (owl toplevel) (mm0 env) (only (bootstrap sx enc gen) sx-num-ne) (only (ya hash) blake3 hash32))
+	(export sx-eval-start sx-eval sx-eval-decls sx-eval-stream sx-eval-stats sx-eval-goals sx-eval-view sx-eval-tree)
 	(begin
 		(define (sym . parts)
 			(string->symbol
 				(string-concatenate
 					(map (λ (p) (cond ((string? p) p) ((symbol? p) (symbol->string p)) (else (number->string p 10)))) parts))))
 
-		(define (key e)
-			(string->symbol
-				(string-concatenate
-					(reverse
-						(let walk ((e e) (out '()))
-							(if (pair? e)
-								(cons ")" (fold (λ (o x) (walk x (cons " " o))) (cons "(" out) e))
-								(cons (symbol->string e) out)))))))
+		(define (text e)
+			(string-concatenate
+				(reverse
+					(let walk ((e e) (out '()))
+						(if (pair? e)
+							(cons ")" (fold (λ (o x) (walk x (cons " " o))) (cons "(" out) e))
+							(cons (symbol->string e) out))))))
+
+		(define (key e) (string->symbol (text e)))
 
 		(define (gather st f xs)
 			(if (null? xs)
@@ -195,6 +202,9 @@
 			'(sxe_okSet sxe_okSized sxe_ok0 sxe_ok1 sxe_ok2 sxe_ok3 sxe_ok4 sxe_ok5 sxe_ok6 sxe_sized sxe_lsized sx_lsizedZ))
 		(define sized-intros '(sx_natSized ws_natSet pZeroNat sxe_tb0Nat sxe_tb1Nat))
 
+		# base32 digits of a hash in a name: of 10^6 helpers 2 share theirs in 1 run of 2000
+		(define name-length 10)
+
 		(define (sx-eval-start env prefix . options)
 			(let* ((o (if (pair? options) (car options) '()))
 					(opt (λ (f) (let ((x (assq f o))) (if x (cdr x) '()))))
@@ -208,6 +218,7 @@
 							(let ((have (λ (ns) (filter (λ (n) (and (env-thm env n) (not (memq n (opt 'intros))))) ns))))
 								(intro-index env (append (have sized-first) (opt 'intros) (have sized-intros)) (length (have sized-first)))))
 						(cons 'ctors (opt 'ctors))
+						(cons 'by-value (opt 'by-value))
 						(cons 'rules (by-lhs (map (λ (n) (rule-of env n)) (opt 'rules))))
 						(cons 'nerules (by-lhs (map (λ (n) (rule-of env n)) (opt 'nes))))
 						(cons 'eqs (by-head (opt 'equations) (λ (n) n)))
@@ -220,7 +231,8 @@
 											((part-form env h n) => (λ (is) (list 'part n is)))
 											(else (error "sx-eval: no congruence:" n)))))))
 						(cons 'calls empty) (cons 'nes empty) (cons 'facts empty) (cons 'vals empty) (cons 'vnames empty)
-						(cons 'ifs 0) (cons 'evals 0)
+						(cons 'ifs 0) (cons 'evals 0) (cons 'names empty)
+						(cons 'name-length (let ((x (assq 'name-length o))) (if x (cdr x) name-length)))
 						(cons 'progress (let ((x (assq 'progress o))) (and x (cdr x))))))))
 
 		# option (progress . N): every N evaluations the counts and the most applied heads to stderr; reports only
@@ -234,22 +246,54 @@
 
 		(define (env-of st) (get st 'env #f))
 
-		# a name of none of the environment's declarations, such as an import's helper of the same prefix
-		(define (fresh st tag)
-			(let loop ((n (get st 'n 0)))
-				(let ((name (sym (get st 'prefix #f) "_" tag n)) (env (env-of st)))
-					(if (or (env-term env name) (env-thm env name) (memq name (get st 'reserved '())))
-						(loop (+ n 1))
-						(values name (put st 'n (+ n 1)))))))
-
-		(define (emit st vis name args hyps concl proof)
-			(put st 'out (cons (list vis (list 'theorem name args hyps concl) proof) (get st 'out '()))))
-
 		(define (memo st table k) (get (get st table empty) k #f))
 		(define (remember st table k v) (put st table (put (get st table empty) k v)))
 		(define (bump st field) (put st field (+ 1 (get st field 0))))
 
+		# PREFIX_TAGHASH, HASH of the text content, so that other input leaves the names of equal helpers as they
+		# are; one taken, by other content or an import's helper of the same prefix, gets the suffix _1 or the next free
+		(define (fresh st tag content)
+			(lets ((env (env-of st))
+					(base (sym (get st 'prefix #f) "_" tag (substring (hash32 (blake3 (string->utf8 content))) 0 (get st 'name-length 0))))
+					(taken? (λ (name) (or (memo st 'names name) (env-term env name) (env-thm env name) (memq name (get st 'reserved '()))))))
+				(let loop ((name base) (i 1))
+					(if (taken? name)
+						(loop (sym base "_" i) (+ i 1))
+						(values name (remember (bump st 'n) 'names name #t))))))
+
+		# helpers of a piece of sx-eval-stream
+		(define piece 16384)
+
+		# st once the consumer of a stream wants more than the helpers so far, when they make a piece. Not in a
+		# case lemma being made (held), as the state before it may be taken up again
+		(define (hand-over st)
+			(if (and (get st 'to #f) (not (get st 'held #f)) (>= (get st 'nout 0) piece))
+				(call/cc
+					(λ (go-on)
+						((get st 'to #f)
+							(append (reverse (get st 'out '()))
+								(λ () (call/cc (λ (to) (go-on (put (put (put st 'out '()) 'nout 0) 'to to)))))))))
+				st))
+
+		(define (declare st x)
+			(hand-over (put (put st 'out (cons x (get st 'out '()))) 'nout (+ 1 (get st 'nout 0)))))
+
+		(define (emit st vis name args hyps concl proof)
+			(declare st (list vis (list 'theorem name args hyps concl) proof)))
+
+		# (values NAME ST), NAME the local theorem of that statement
+		(define (emit-local st tag args hyps concl proof)
+			(lets ((name st (fresh st tag (text (append (map (λ (a) (list (cadr a) (caddr a))) args) hyps (list concl))))))
+				(values name (emit st 'local name args hyps concl proof))))
+
 		(define (sx-eval-decls st) (reverse (get st 'out '())))
+
+		# f takes a state as of sx-eval-start and gives (values DECLS ST)
+		(define (sx-eval-stream env prefix options f)
+			(call/cc
+				(λ (to)
+					(lets ((decls st (f (put (sx-eval-start env prefix options) 'to to))))
+						((get st 'to #f) (append (sx-eval-decls st) decls))))))
 
 		(define (sx-eval-stats st)
 			(append (map (λ (f) (cons f (get st f 0))) '(n ifs evals))
@@ -322,8 +366,8 @@
 							(lets ((k (vkey st h vs)) (m (memo st 'vnames k)))
 								(if m
 									(values m st)
-									(lets ((name st (fresh st "v")) (v (list name))
-											(st (put st 'out (cons (list 'local (list 'def name '() '(class ()) '() n) #f) (get st 'out '())))))
+									(lets ((name st (fresh st "v" (text n))) (v (list name))
+											(st (declare st (list 'local (list 'def name '() '(class ()) '() n) #f))))
 										(values v (remember (remember st 'vals name n) 'vnames k v))))))))))
 
 		# e is constructors over values
@@ -459,23 +503,22 @@
 										(bs2 (map (λ (i) (if (at i) (list-ref bs i) (list-ref as i))) (iota 0 1 n)))
 										(rel (λ (s) (if (eq? s 'wff) 'wb 'wceq)))
 										(p st (body-cong st (def-value d) (zip (λ (a i) (cons a (and (at i) (list-ref hs i)))) (def-args d) (iota 0 1 n))))
-										(name st (fresh st "k"))
-										(rule (list 'pinf name vary)))
-									(values rule
-										(remember
-											(emit st 'local name
+										(name st
+											(emit-local st "k"
 												(append (zip (λ (a s) (list 'reg a s '())) as sorts)
 													(map (λ (i) (list 'reg (list-ref bs i) (list-ref sorts i) '())) vary))
 												(map (λ (i) (list (list-ref hs i) (list (rel (list-ref sorts i)) (list-ref as i) (list-ref bs i)))) vary)
 												(list (rel (ret-sort env h)) (cons h as) (cons h bs2))
-												(or p (refl (ret-sort env h))))
-											'pcongs k rule)))))))
+												(or p (refl (ret-sort env h)))))
+										(rule (list 'pinf name vary)))
+									(values rule (remember st 'pcongs k rule)))))))
 
 				cong))
 
 		# deeper literals than bridge-depth are tied to their values by theorems: a literal met twice in a
 		# declaration has its conversion shared, and mm0-c's stack holds each level of shared ones. Each of
 		# those theorems takes apart bridge-chunk levels of it, as mm0-c's heap holds each of them
+		# (at most 45833 of its 65536 entries for the 19027 octets of the SX compiler's own Core)
 		(define bridge-depth 256)
 		(define bridge-chunk 8192)
 
@@ -494,8 +537,8 @@
 								(cong st (car e) ps)))
 						((memo st 'bridges (key e)) => (λ (n) (values n st)))
 						(else
-							(lets ((p st (link st e v bridge-chunk)) (name st (fresh st "b")))
-								(values name (remember (emit st 'local name '() '() (list 'wceq e v) (or p 'mEqId)) 'bridges (key e) name))))))
+							(lets ((p st (link st e v bridge-chunk)) (name st (emit-local st "b" '() '() (list 'wceq e v) (or p 'mEqId))))
+								(values name (remember st 'bridges (key e) name))))))
 
 				bridge))
 
@@ -511,12 +554,10 @@
 					((env-thm env bwd) (values (list 'sxn_necom bwd) st))
 					((memo st 'nes k) => (λ (n) (values n st)))
 					(else
-						(lets ((name st (fresh st "n")))
-							(values name
-								(remember
-									(emit st 'local name '() '() (list 'wn (list 'wceq (list s) (list t)))
-										(sx-num-ne (def-value (def-of env s)) (def-value (def-of env t))))
-									'nes k name)))))))
+						(lets ((name st
+									(emit-local st "n" '() '() (list 'wn (list 'wceq (list s) (list t)))
+										(sx-num-ne (def-value (def-of env s)) (def-value (def-of env t))))))
+							(values name (remember st 'nes k name)))))))
 
 		# a and b the same value: equal, or nullary constructors of one symbol
 		(define (same? st a b)
@@ -617,8 +658,8 @@
 								(lets ((p st (ne-of st a b sa facts)))
 									(if (not p)
 										(values #f st)
-										(lets ((name st (fresh st "n")))
-											(values name (remember (emit st 'local name '() '() (list 'wn (list 'wceq a b)) p) 'nes (key (list a b)) name)))))))))
+										(lets ((name st (emit-local st "n" '() '() (list 'wn (list 'wceq a b)) p)))
+											(values name (remember st 'nes (key (list a b)) name)))))))))
 
 				(define (ne-of st a b sa facts) (if sa (ne-args st a b facts) (by-nes st a b facts)))
 
@@ -719,7 +760,7 @@
 		(define fact-inline 8)
 
 		(define (emit-fact st k w p)
-			(lets ((name st (fresh st "f"))) (values name (remember (emit st 'local name '() '() w p) 'facts k name))))
+			(lets ((name st (emit-local st "f" '() '() w p))) (values name (remember st 'facts k name))))
 
 		# in a case lemma being made, its hypothesis ai: w
 		(define (hyp st w)
@@ -780,7 +821,38 @@
 										(lets ((v q st (sx-eval (bump st 'ifs) (if b (caddr e) (cadddr e)))))
 											(values v (tr (list (if b 'sxe_ifT 'sxe_ifF) pc) q) st)))))
 							((or (eq? (car e) 'sx_head) (arg-index (car e))) (project st e))
-							(else (lets ((r pr st (rewrite st e all-facts))) (if r (lets ((v q st (sx-eval st r))) (values v (tr pr q) st)) (apply-head st e)))))))
+							(else (by-rules st e)))))
+
+				# e by a rule for it as it is, else by its head. A large proof is PREFIX_cN: e = VALUE; of rules with
+				# premises, on values, any is kept as a call's is. The arguments of a function of the option
+				# by-value come first, so that each step of its recursion is on values
+				(define (by-rules st e)
+					(if (and (memq (car e) (get st 'by-value '())) (ground? st e) (not (all (λ (x) (tree? st x)) (cdr e))))
+						(lets ((vps st (gather st (λ (st x) (lets ((v p st (sx-eval st x))) (values (cons v p) st))) (cdr e)))
+								(c st (cong st (car e) (map cdr vps)))
+								(v p st (rules-first st (cons (car e) (map car vps)))))
+							(values v (tr c p) st))
+						(rules-first st e)))
+
+				(define (rules-first st e)
+					(lets ((k (and (any (λ (r) (or (pair? (list-ref r 2)) (pair? (list-ref r 3)))) (get (get st 'rules empty) (car e) '()))
+								(all (λ (x) (and (tree? st x) (ground? st x))) (cdr e)) (key e)))
+							(m (and k (memo st 'calls k))))
+						(if m
+							(recall st k e m)
+							(lets ((r pr st (rewrite st e all-facts)))
+								(if (not r)
+									(apply-head st e)
+									(lets ((v q st (sx-eval st r)) (p (tr pr q)))
+										(cond
+											((not p) (values v p st))
+											((and (not (small? p call-inline)) (ground? st e)) (emit-call st (or k (key e)) e v p))
+											(k (values v p (remember st 'calls k (list 'inline p v))))
+											(else (values v p st)))))))))
+
+				# (values VALUE PROOF ST) of e, of key k, proved before as m
+				(define (recall st k e m)
+					(if (eq? (car m) 'inline) (emit-call st k e (caddr m) (cadr m)) (values (cdr m) (car m) st)))
 
 				(define (apply-head st e)
 					(lets ((h (car e)) (st (remember st 'applies h (+ 1 (or (memo st 'applies h) 0)))) (lz st (lazy-of st h)))
@@ -848,8 +920,7 @@
 				(define (call st h vs)
 					(lets ((e (cons h vs)) (k (key e)) (m (memo st 'calls k)))
 						(cond
-							((and m (eq? (car m) 'inline)) (emit-call st k e (caddr m) (cadr m)))
-							(m (values (cdr m) (car m) st))
+							(m (recall st k e m))
 							(else
 								(lets ((st (remember st 'computed h (+ 1 (or (memo st 'computed h) 0))))
 										(start body st (if (any (λ (v) (compound st v)) vs) (by-lemma st h vs) (values #f #f st)))
@@ -861,7 +932,7 @@
 										(emit-call st k e w p)))))))
 
 				(define (emit-call st k e w p)
-					(lets ((name st (fresh st "c")) (st (emit st 'local name '() '() (list 'wceq e w) p)))
+					(lets ((name st (emit-local st "c" '() '() (list 'wceq e w) p)))
 						(values w name (remember st 'calls k (cons name w)))))
 
 				# (values PROOF BODY ST), PROOF of H vs = BODY
@@ -897,9 +968,9 @@
 
 				# 'shallow, and the state before, when the body is open on the shape's variables and d < 3
 				(define (make-lemma st0 h shape vars k d)
-					(lets ((outer (cons (cons 'shallow (get st0 'shallow #f)) (map (λ (f) (cons f (get st0 f '()))) '(svars zcalls zfacts))))
+					(lets ((outer (ilist (cons 'shallow (get st0 'shallow #f)) (cons 'held (get st0 'held #f)) (map (λ (f) (cons f (get st0 f '()))) '(svars zcalls zfacts))))
 							(name hs ps body (unfold-at st0 h shape))
-							(st (put (put (put (put st0 'svars vars) 'zcalls '()) 'zfacts '()) 'shallow #f))
+							(st (put (put (put (put (put st0 'svars vars) 'zcalls '()) 'zfacts '()) 'shallow #f) 'held #t))
 							# a premise the facts on the variables prove is proved here, else a hypothesis
 							(pps st (gather st try-fact (append hs ps)))
 							(prems (filter (λ (x) x) (zip (λ (p pp) (and (not pp) p)) (append hs ps) pps)))
@@ -909,19 +980,17 @@
 							(w q st (sx-eval st body))
 							(binders (get st 'svars '())) (zcalls (get st 'zcalls '())) (zfacts (get st 'zfacts '()))
 							(shallow (get st 'shallow #f))
-							(st (fold (λ (st b) (put st (car b) (cdr b))) st outer))
-							(lname st (fresh st "s"))
-							(lm (list lname prems w zcalls (map car zfacts))))
+							(st (fold (λ (st b) (put st (car b) (cdr b))) st outer)))
 						(if (and shallow (< d 3))
 							(values 'shallow st0)
-							(values lm
-								(remember
-									(emit st 'local lname (map (λ (y) (list 'reg y 'class '())) binders)
-										(append (zip (λ (h p) (list h p)) hn prems)
-											(map (λ (zc) (list (caddr zc) (list 'wceq (car zc) (cadr zc)))) zcalls)
-											(map (λ (f) (list (cadr f) (car f))) zfacts))
-										(list 'wceq (cons h shape) w) (or (tr start q) 'mEqId))
-									'lemmas k lm)))))
+							(lets ((lname st
+										(emit-local st "s" (map (λ (y) (list 'reg y 'class '())) binders)
+											(append (zip (λ (h p) (list h p)) hn prems)
+												(map (λ (zc) (list (caddr zc) (list 'wceq (car zc) (cadr zc)))) zcalls)
+												(map (λ (f) (list (cadr f) (car f))) zfacts))
+											(list 'wceq (cons h shape) w) (or (tr start q) 'mEqId)))
+									(lm (list lname prems w zcalls (map car zfacts))))
+								(values lm (remember st 'lemmas k lm))))))
 
 				# (values TRUE? PROOF ST), TRUE? unknown when a case lemma's variables leave it open, else
 				# PROOF of the condition or of its negation

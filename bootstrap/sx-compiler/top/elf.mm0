@@ -1,0 +1,11 @@
+import "../export/sx/main.mm0";
+import "../../../backend/amd64-bootstrap/proof/backend.mm0";
+--| A compile that gives the octets `O` read a program `p` and a number `k` from the octets `I`, checked `p`, and made from it,
+--| with an arena of 2^`k` octets, a program `b` of the bottom of which `O` is the ELF: every history of events of a run of `O` is one of `b`.
+--| Not covered: that `b` does what `p` means, for which Core has no semantics, and that `p` is the SX program it was lifted from
+theorem sxc_mainElf (I O: class) {k p b: set}:
+  $ sx_isList sxt_Nat I -> sxc_main I = sx_ok O -> E. k E. p E. b ((
+    ((sx_isNat k /\ sx_isCProg p) /\ sx_isList sxt_BBlock b) /\
+    ((sxc_read I sx_Nil sx_Nil sx_Nil sx_Nil sx_Nil = sx_read k p /\ ck_prog p = sx_True) /\
+      (lo_prog (fb_prog p) k = sx_Some b /\ ab_image b = sx_Some O))) /\
+    refines (elf_traces (sxd_bytes O)) (yb_traces (sxd_prog b))) $;

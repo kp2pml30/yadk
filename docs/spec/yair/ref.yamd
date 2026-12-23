@@ -85,7 +85,8 @@ and are not used again
 		#item
 			#strong{YR10.3} A jump of many ways is a #code{code} value taken from a slot by its number
 		#item
-			#strong{YR10.4} A set of values handed to a program is 1 object with them in its slots
+			#strong{YR10.4} A set of values handed to a program is 1 object with them in its slots: a sink of
+			#doc-ref("yart/index") is such an object, with the #code{code} values of #code{write} and #code{flush}
 		#item
 			#strong{YR10.5} Types belong to the frontend. Java: slot 0 is the class object, whose slots hold #code{code}
 			values, and a test of the class is 1 #code{any-eq}; a Lisp may keep a number in the octets instead. A field

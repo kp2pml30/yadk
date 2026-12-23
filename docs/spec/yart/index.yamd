@@ -3,11 +3,20 @@
 
 #section{yart}::
 
-The contracts between a program and the platform it runs on. #code{yart} holds no code: a program is proven
-against it, and #code{yart-impl} of a platform is proven to provide it. Nothing here is specified yet
+The contracts between a program and the platform it runs on. #code{yart} holds no code and has no imports: a program
+is handed all that it may do outside itself (ADR21). It is proven against these contracts, and #code{yart-impl} of a
+platform is proven to provide them. The contracts themselves are not specified yet
 
 #list(style: "-")
-	#item: #code{proc.entrypoint}: what a program provides; it takes the outcomes and the standard sinks and sources
-	#item: #code{proc.trap}: ends the instance with an outcome; no continuation
-	#item: #code{io}: a sink with #code{write} and #code{flush}, a source with #code{read}, over spans
-	#item: #code{yart-impl}: per platform, the bodies of the above and the startup; #code{linux-amd64} first
+	#item
+		#code{yart_proc_start}: what a program provides, the block where it starts. It takes the standard sources and
+		sinks, and the #code{code} values #code{ok} and #code{fail}
+	#item: #code{ok}, #code{fail}: a jump to one ends the instance; there is no other way to end
+	#item
+		#code{yart_io_write}, #code{yart_io_flush}: the contracts of the 2 #code{code} values in the slots of a sink.
+		#code{write} takes an #code{ro} span and gives the count of octets accepted; #code{flush} gives whether all that
+		was accepted has reached the system
+	#item: #code{yart_io_read}: that of the value in the slot of a source; it takes an #code{rw} span and gives a count
+	#item
+		#code{yart-impl}: per platform, the blocks behind these values and the startup that makes them and jumps to
+		#code{yart_proc_start}; #code{linux-amd64} first

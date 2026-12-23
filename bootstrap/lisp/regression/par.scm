@@ -40,9 +40,21 @@
 				(par-map (λ (x) (if (memq x '(31 5 9 17)) (error "job failed:" x 'sym "str") x)) xs))
 			((equal? mode "vm-error")
 				(par-map (λ (x) (if (> x 6) (car x) x)) xs))
+			((equal? mode "try") # an error, a VM error and a result
+				(debug-print (par-try (λ (x) (case (remainder x 4) ((0) (error "job failed:" x)) ((1) (car x)) ((2) #f) (else x))) (iota 0 1 8))))
 			((equal? mode "big") # a worker image of more than 200000 objects
 				(let ()
 					(debug-print (par-map (λ (x) (if (eq? x -1) big x)) (iota 0 1 4)))))
+			((equal? mode "digest") # of content: not of its sharing or age, but of each constant
+				(lets ((closure (λ (x) (λ (y) (cons x y)))) (part (λ () (list (string-append "a" "b") 1 k 'sym)))
+						(p (part)) (young (part)) (old (part)) (same? (λ (x y) (equal? (par-digest (closure x)) (par-digest (closure y))))))
+					(debug-print
+						(list
+							(same? (cons p p) (cons (part) (part))) (same? (cons young old) (cons old young))
+							(same? p (list "ab" 1 k 'syn)) (same? p (list "ab" 2 k 'sym)) (same? p (list "ab" 1 (+ k 1) 'sym))
+							(same? '(#true) '(#false)) (same? (cons p p) p)))))
+			((equal? mode "digest-store")
+				(let ((st ((store-new c-store)))) (par-digest (λ (x) st))))
 			((equal? mode "captured-store")
 				(let ((st ((store-new c-store)))) (par-map (λ (x) ((store-stats c-store) st)) xs)))
 			((equal? mode "effect")

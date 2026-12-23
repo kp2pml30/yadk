@@ -85,5 +85,5 @@
 #section{Open}
 	#list(style: "-")
 		#item: #strong{ELD1} This document is drawn from the README and the notes of #code{elab/}; the forms have no grammar here
-		#item: #strong{ELD2} What a key of EL5.3 covers is said only in #code{elab/core/cache.scm}
+		#item: #strong{ELD2} What a key of EL5.3 covers is said only in #code{elab/core/cache.scm} for a unit and in #code{elab/core/thm-jobs.scm} for a generated theorem
 		#item: #strong{ELD3} The list of error kinds and of tactics that come with the elaborator

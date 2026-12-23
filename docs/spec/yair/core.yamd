@@ -61,7 +61,8 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item: #strong{Y2.3} Thread: the current block and the values of its parameters
 		#item: #strong{Y2.4} Ghost state: exists only in the logic, erased from the machine (permissions, Y9.2)
 		#item
-			#strong{Y2.5} Trace: the events emitted so far, by dialect ops and by calls to unlinked imports
+			#strong{Y2.5} Trace: the events emitted so far, by dialect ops, by calls to unlinked imports and by jumps to the
+			#code{code} values of the host (ADR21.7)
 		#item
 			#strong{Y2.6} An opaque value is kept in a block parameter, or in a slot of an object (Y2.7); the core has
 			no other place for one
@@ -235,11 +236,12 @@ The core language: frontends compile into it, backends compile it into machine c
 					#code{Q}, does not reach UB
 		#item
 			#strong{Y7.3} #code{(branch c body body)}: #code{c} is a #code{(bv 1)}; the 1st body runs under the hypothesis
-			#code{c = 1}, the 2nd under #code{c = 0}. There is no terminator of more ways: such a branch is nested ones
+			#code{c = 1}, the 2nd under #code{c = 0}. There is no terminator of more ways: such a branch is a
+			#code{jump-indirect} to a #code{code} value taken from a slot of an object by its number (YR10.3)
 		#item
-			#strong{Y7.4} No terminator ends a program. An instance ends by a jump to #code{proc.trap} of
-			#doc-ref("yart/index"), an import whose contract has no continuation; the call is the last event of the
-			trace (Y2.5)
+			#strong{Y7.4} No terminator ends a program. An instance ends by a #code{jump-indirect} to #code{ok} or
+			#code{fail}, #code{code} values that it was given at its start (#doc-ref("yart/index")); the jump is the last
+			event of the trace (Y2.5)
 		#item
 			#strong{Y7.5} A dialect may add a terminator. A maker of objects is one: it can fail, and what lives across
 			it is then exactly the arguments it passes on (Y8.9). Proposed: such a terminator has 2 ways at most, as
@@ -269,7 +271,7 @@ The core language: frontends compile into it, backends compile it into machine c
 			elsewhere
 			#list(style: "-")
 				#item: a frontend may pass a separate handler continuation instead; both are plain jumps
-				#item: a WASM trap is a jump to #code{proc.trap} with an outcome of failure (Y7.4)
+				#item: a WASM trap is a jump to #code{fail} (Y7.4)
 		#item
 			#strong{Y8.5} UB of C: the frontend emits #code{assume}; the WASM frontend emits none, so its output has no UB
 			syntactically

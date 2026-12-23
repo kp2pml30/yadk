@@ -19,6 +19,8 @@
 #   calls         ((WHAT TERM ...) ...), newest first: what metavariables were made for, WHAT a theorem,
 #                 TERMs its arguments, or a procedure that gives a text
 #   trace         tactic frames, innermost first
+#   silent        whether nobody reads the errors, as in a job (core thm-jobs): they have a kind only, for to print
+#                 the terms can take longer than the proof
 #   extra         refine-extra-args, or #false
 #   steps0        the store's unification steps when the declaration began
 #   proof goal    the term refine works on and the goal it is for, for errors
@@ -133,8 +135,10 @@
 						"(!! THEOREM ARG ...) has the bound arguments first, (! THEOREM ARG ...) all term arguments")
 					"")))
 
+		(define (silent? s) (state-get s 'silent))
+
 		# an error with where it happened: the goal, the hypotheses, the trace and the fuel used
-		(define (state-error s kind message path fields)
+		(define (full-error s kind message path fields)
 			(lets ((goal s (if (state-get s 'goal) (term-sexp s (state-get s 'goal)) (values #f s)))
 					(hyps (map (λ (h) (list (car h) (math s (unbuild (state-get s 'S) (state-get s 'st) (state-get s 'ctx) (cdr h) (state-get s 'names) (λ (i) #f)))))
 							(state-get s 'hyps))))
@@ -151,6 +155,9 @@
 								'fuel (steps s))
 							fields))
 					s)))
+
+		(define (state-error s kind message path fields)
+			(if (silent? s) (values (make-error* kind message '()) s) (full-error s kind message path fields)))
 
 		(define (fail-at s kind message path . fields)
 			(lets ((e s (state-error s kind message path fields)))
@@ -535,29 +542,34 @@
 
 		# --Refine
 
-		# expected and actual unify, or a failure at path saying where they part
+		# the failure at path of expected and actual to unify, saying where they part
+		(define (unify-error s kind expected actual path)
+			(lets ((ee s (term-sexp s expected))
+					(ea s (term-sexp s actual))
+					(loc (and (not (eq? kind 'fuel)) (locate-clash (state-get s 'ctx) ee ea)))
+					(shown-e (elide 'expected ee))
+					(shown-a (elide 'actual ea))
+					(clash (and loc
+							(list
+								(list (math s (elide 'clash (cadr loc))) (caddr loc))
+								(list (math s (elide 'clash (cadddr loc))) (car (cddddr loc))))))
+					(message
+						(case kind
+							((unify) "the statements do not unify")
+							((occurs) "a metavariable would contain itself")
+							(else (msg "out of fuel after " (steps s) " unification steps")))))
+				(fail-at s kind message path
+					'expected (math s shown-e) 'actual (math s shown-a) 'metas (meta-notes s (shown-metas s (list shown-e shown-a)))
+					'clash clash 'expected-term ee 'actual-term ea)))
+
+		# expected and actual unify, or a failure at path
 		(define (unify-at s expected actual path)
-			(lets ((S (state-get s 'S)) (r st ((store-unify S) (state-get s 'st) expected actual)) (s (with-st s st)))
-				(if (eq? r #true)
-					(ok #t s)
-					(lets ((ee s (term-sexp s expected))
-							(ea s (term-sexp s actual))
-							(kind (case (car r) ((clash) 'unify) ((occurs) 'occurs) (else 'fuel)))
-							(loc (and (not (eq? kind 'fuel)) (locate-clash (state-get s 'ctx) ee ea)))
-							(shown-e (elide 'expected ee))
-							(shown-a (elide 'actual ea))
-							(clash (and loc
-									(list
-										(list (math s (elide 'clash (cadr loc))) (caddr loc))
-										(list (math s (elide 'clash (cadddr loc))) (car (cddddr loc))))))
-							(message
-								(case kind
-									((unify) "the statements do not unify")
-									((occurs) "a metavariable would contain itself")
-									(else (msg "out of fuel after " (steps s) " unification steps")))))
-						(fail-at s kind message path
-							'expected (math s shown-e) 'actual (math s shown-a) 'metas (meta-notes s (shown-metas s (list shown-e shown-a)))
-							'clash clash 'expected-term ee 'actual-term ea)))))
+			(lets ((S (state-get s 'S)) (r st ((store-unify S) (state-get s 'st) expected actual)) (s (with-st s st))
+					(kind (and (pair? r) (case (car r) ((clash) 'unify) ((occurs) 'occurs) (else 'fuel)))))
+				(cond
+					((not kind) (ok #t s))
+					((silent? s) (fail-at s kind "" path))
+					(else (unify-error s kind expected actual path)))))
 
 		# a goal inside the goal refine works on, in its scope
 		(define (new-goal s tgt name path hole)
@@ -1016,7 +1028,7 @@
 												(p s (walk (cadddr node) s within))
 												(r (conversion ctx et ey)))
 											(if (eq? r 'fail)
-												(k (fail-at s 'replay (msg "no conversion from " (math s et) " to " (math s ey)) path)))
+												(k (fail-at s 'replay (if (silent? s) "" (msg "no conversion from " (math s et) " to " (math s ey))) path)))
 											# dummies of unfoldings that met no variable become dummies of the declaration;
 											# at mm0-c's limit of 55 an earlier one of the sort that the conversion does
 											# not mention is used again, as MM1 tactics name them from a pool

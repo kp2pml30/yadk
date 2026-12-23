@@ -34,7 +34,7 @@ A direction; nothing here is implemented. Terms are those of #doc-ref("yair/core
 			#strong{YU3.2} There is no #code{assume}. It is the only source of UB in a checked program (Y6.5), so
 			#code{safe P} then says that #code{P} does not reach UB
 		#item: #strong{YU3.3} Every import is one that the host hands out
-		#item: #strong{YU3.4} The entry block has the contract of #code{proc.entrypoint} of #doc-ref("yart/index")
+		#item: #strong{YU3.4} The entry block has the contract of #code{yart_proc_start} of #doc-ref("yart/index")
 
 #section{What The Host Knows}
 	#list(style: "-")
@@ -44,7 +44,7 @@ A direction; nothing here is implemented. Terms are those of #doc-ref("yair/core
 		#item
 			#strong{YU4.2} The lowering into #code{mem_raw} is the host's and is proven once, so the octets of the host
 			are not touched
-		#item: #strong{YU4.3} The program has no effect but calls to the imports it was given
+		#item: #strong{YU4.3} The program has no effect but jumps to the imports and to the #code{code} values it was given
 		#item
 			#strong{YU4.4} The host compiles the program itself. The theorem of its compiler has #code{safe P} as a
 			premise, which the MMB supplies; together they reach the trace of system calls

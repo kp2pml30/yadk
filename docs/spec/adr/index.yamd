@@ -26,4 +26,5 @@ after acceptance except for its status; a later decision that changes it gets a 
 	0017-yair-is-lisp-data.yamd
 	0019-compiler-in-typed-pure-lisp.yamd
 	0020-host-components-trap-and-spans.yamd
+	0021-host-as-code-values.yamd
 	0022-objects-kinds-and-rights.yamd
