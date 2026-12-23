@@ -1,5 +1,5 @@
-# Exits with the sum of the first octets of the input, those of 1 read of at most 4096. `sum` is the example of
-# docs/spec/yair/core.yamd without its formulas
+# Exits with the sum of the first octets of the input, those of 1 read of at most 4096, or with 1 when a call fails. `sum` is
+# the example of docs/spec/yair/core.yamd without its formulas
 (dialect int)
 (dialect mem_raw)
 (dialect linux_amd64)
@@ -10,12 +10,13 @@
 	(let end (const 64 #x800000000000))
 	(let good (int_ltu p end))
 	(let zero (const 64 0))
+	(let failed (const 64 1))
 	(branch good
 		((let n (linux_amd64_read zero p size))
 			(let bad (int_ltu size n))
 			(let ret (addr leave))
-			(branch bad ((linux_amd64_exit zero)) ((jump sum (p n zero ret)))))
-		((linux_amd64_exit zero))))
+			(branch bad ((linux_amd64_exit failed)) ((jump sum (p n zero ret)))))
+		((linux_amd64_exit failed))))
 
 (block leave ((acc (bv 64)))
 	(linux_amd64_exit acc))

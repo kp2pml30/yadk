@@ -9,13 +9,14 @@
 	(let end (const 64 #x800000000000))
 	(let good (int_ltu p end))
 	(let zero (const 64 0))
+	(let failed (const 64 1))
 	(branch good
 		((have #"writable p size" start_fresh)
 			(let n (linux_amd64_read zero p size start_read))
 			(let bad (int_ltu size n))
 			(let ret (addr leave))
-			(branch bad ((linux_amd64_exit zero)) ((assume #"n <= 4096") (jump sum (p n zero ret) () start_sum))))
-		((linux_amd64_exit zero))))
+			(branch bad ((linux_amd64_exit failed)) ((assume #"n <= 4096") (jump sum (p n zero ret) () start_sum))))
+		((linux_amd64_exit failed))))
 
 (block leave ((acc (bv 64))) (ghost) (pre #"true")
 	(linux_amd64_exit acc))
