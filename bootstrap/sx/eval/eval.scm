@@ -5,7 +5,7 @@
 #       (NAME EXPR) or (NAME EXPR EXPECTED), and gives pub NAME: EXPR = VALUE, or EXPR = EXPECTED when
 #       EXPECTED unfolds to VALUE, VALUE written out; or (NAME (fact W)), pub NAME: W, a wff proved as a
 #       premise is, its arguments evaluated; the helpers before it are local: defs PREFIX_vN,
-#       theorems PREFIX_cN, PREFIX_sN, PREFIX_kN, PREFIX_nN, PREFIX_fN, PREFIX_bN; names taken are skipped
+#       theorems PREFIX_cN, PREFIX_sN, PREFIX_kN, PREFIX_nN, PREFIX_fN, PREFIX_oN, PREFIX_bN; names taken are skipped
 #   OPTIONS an alist: (intros NAME ...) rules PREMISES -> FACT for the premises, tried in order with
 #       backtracking; (rules NAME ...) theorems PREMISES -> L = R that rewrite a term matching L, as it
 #       is and again after its arguments are evaluated, and defs D, D's body folded back to D X..;
@@ -194,9 +194,8 @@
 
 		# intros added to the option's, those in the environment: sx_sized of values ((bootstrap sx eval lemmas))
 		# by structure, before any option's, as sx_isTSized would search every type T; then by Nats. A
-		# node's sethood and size are 1 fact, sxe_ok
-		(define sized-first
-			'(sxe_okSet sxe_okSized sxe_ok0 sxe_ok1 sxe_ok2 sxe_ok3 sxe_ok4 sxe_ok5 sxe_ok6 sxe_sized sxe_lsized sx_lsizedZ))
+		# node's sethood and size are 1 fact, sxe_ok, by the lemma of its constructor (ok-lemma)
+		(define sized-first '(sxe_okSet sxe_okSized sxe_sized sxe_lsized sx_lsizedZ))
 		(define sized-intros '(sx_natSized ws_natSet pZeroNat sxe_tb0Nat sxe_tb1Nat))
 
 		(define (sx-eval-start env prefix . options)
@@ -745,8 +744,35 @@
 									(values (proofs-of (car rs) (take ps (length hs)) (drop ps (length hs))) st)
 									(loop (cdr rs) st))))))))
 
-		# a fact's proof of fewer nodes is inlined at each use, copied rather than declared
+		# PREFIX_oN (ai: sxe_ok Ai) ..: sxe_ok (C A1 ..), made once per symbol and arity, for value n = C X1 ..
+		(define (ok-lemma st n facts)
+			(lets ((s (csym st (car n))) (as (cdr n)) (k (sym s "/" (length as))))
+				(cond
+					((memo st 'oks k) => (λ (o) (values o st)))
+					(else
+						(lets ((names (λ (x) (map (λ (i) (sym x i)) (iota 1 1 (+ 1 (length as)))))) (xs (names "A")) (hs (names "a"))
+								(ps st (facts st (list (list 'ws_isSet (list s))))) (name st (fresh st "o")))
+							(values name
+								(remember
+									(emit st 'local name (map (λ (x) (list 'reg x 'class '())) xs)
+										(zip (λ (h x) (list h (list 'sxe_ok x))) hs xs) (list 'sxe_ok (cons (car n) xs))
+										(ilist (sym "sxe_ok" (length as)) (car ps) hs))
+									'oks k name)))))))
+
+		# (values PROOF ST) of fact w: sxe_ok of a constructor by its lemma, any other by the intros
+		(define (by-structure st w facts)
+			(let ((n (and (eq? (car w) 'sxe_ok) (view st (cadr w)))))
+				(if (and (pair? n) (csym st (car n)) (env-thm (env-of st) (sym "sxe_ok" (length (cdr n)))))
+					(lets ((ps st (facts st (map (λ (x) (list 'sxe_ok x)) (cdr n)))))
+						(if ps
+							(lets ((o st (ok-lemma st n facts))) (values (if (null? ps) o (cons o ps)) st))
+							(values #f st)))
+					(by-intros st w facts))))
+
+		# a fact's proof of fewer nodes is inlined at each use, copied rather than declared; so is any on
+		# values without defs, which are small
 		(define fact-inline 8)
+		(define (inline-fact? st w p) (or (small? p fact-inline) (all (λ (x) (not (and (pair? x) (memo st 'vals (car x))))) (cdr w))))
 
 		(define (emit-fact st k w p)
 			(lets ((name st (fresh st "f"))) (values name (remember (emit st 'local name '() '() w p) 'facts k name))))
@@ -780,11 +806,11 @@
 					((get (get st 'pending empty) k #f) (values #f (put st 'cut #t)))
 					(else
 						(lets ((pend (get st 'pending empty)) (cut0 (get st 'cut #f))
-								(p st (by-intros (put (put st 'pending (put pend k #t)) 'cut #f) w facts))
+								(p st (by-structure (put (put st 'pending (put pend k #t)) 'cut #f) w facts))
 								(cut (get st 'cut #f))
 								(st (put (put st 'pending pend) 'cut (or cut0 cut))))
 							(cond
-								((and p closed (small? p fact-inline)) (values p (remember st 'facts k (list 'inline p))))
+								((and p closed (inline-fact? st w p)) (values p (remember st 'facts k (list 'inline p))))
 								((and p closed) (emit-fact st k w p))
 								(p (values p st))
 								((and (not closed) (all (λ (x) (or (svar? st x) (ground? st x))) args)) (hyp st w))

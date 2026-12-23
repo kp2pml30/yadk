@@ -1,8 +1,8 @@
 """
 mmb-swap.py IN.mmb OUT.mmb PREFIX FROM TO [middle]: IN with the first theorem step citing FROM, in the
-first theorem named PREFIX.. that has one, citing TO instead; with middle, the middle such step of the
-theorem named PREFIX.. with the most, a step inside a batch; prints that theorem's name. For the negative
-controls of check.sh: exit status 1 if there is none"""
+first theorem named PREFIX.. that has one, citing TO instead; with middle, the middle one of the steps
+citing 1 theorem named FROM.. in 1 theorem named PREFIX.., those with the most of them, a step inside a
+batch; prints that theorem's name. For the negative controls of check.sh: exit status 1 if there is none"""
 
 import sys
 from pathlib import Path
@@ -57,12 +57,13 @@ def citing(b, names, prefix, old):
 
 def swap(b, prefix, old, new, middle=None):
 	names = theorem_names(b)
-	old, new = names.index(old), names.index(new)
-	found = citing(b, names, prefix, old)
+	new = names.index(new)
 	if middle:
+		found = [t for k, n in enumerate(names) if n.startswith(old) for t in citing(b, names, prefix, k)]
 		found = sorted(found, key=lambda t: -len(t[1]))[:1]
 		pick = lambda steps: steps[len(steps) // 2]
 	else:
+		found = citing(b, names, prefix, names.index(old))
 		pick = lambda steps: steps[0]
 	for name, steps in found:
 		at, nxt, width = pick(steps)

@@ -114,5 +114,5 @@ rejected deep-part "at dbl_c5: unify failure" mm0-c "$s/dbl9000.mmb" <"$s/deep.p
 goal pad 6 >"$s/pad6.mm0"
 mmb pad6 "$PWD/bootstrap/sx-compiler/eval-test/pad6.scm" "$s/pad6.mm0"
 echo "ok: pad6"
-step pad-batch pad6 pad6 sxe_ok2 sxe_ok1 middle
+step pad-batch pad6 pad6 evd_s sxe_sym middle
 echo OK
