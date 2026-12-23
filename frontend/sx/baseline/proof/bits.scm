@@ -11,7 +11,7 @@
 		(only (frontend sx baseline proof list) MZ BV8 BIT set-content)
 		(prefix (only (frontend sx baseline proof list) F) frontend/sx/baseline/proof/list:)
 		(prefix (only (frontend sx baseline proof nums) F) frontend/sx/baseline/proof/nums:))
-	(export F)
+	(export F code-at)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/bits"))
 		(import-unit F frontend/sx/baseline/proof/list:F)
