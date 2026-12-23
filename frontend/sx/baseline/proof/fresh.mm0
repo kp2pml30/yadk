@@ -1,0 +1,10 @@
+import "nodes.mm0";
+import "exec.mm0";
+import "../../../../model/yair/bottom/example.mm0";
+--| The slots and the octets of a new object
+theorem skv_repSet (X N: class): $ pNat N /\ xSet X -> xSet (seq_rep X N) $;
+theorem skv_repSlot (X N I: class): $ (pNat I /\ paLT I N) /\ xSet X -> skv_is (seq_rep X N) I X $;
+theorem skv_made (H R B O G: class): $ yo_makes H R B O G /\ (~ (R = mz /\ B = mz) /\ (pNat R /\ pNat B)) ->
+  skv_obj G O R B (seq_rep (yo_ofObj mz) R) (seq_rep mz B) $;
+--| A word can be stored to 8 new octets
+theorem skv_wordStored (W: class) {d: set}: $ pNat W /\ paLT W word_mod64 -> E. d mem_raw_storeRel (seq_rep mz u8) mz u8 W d $;
