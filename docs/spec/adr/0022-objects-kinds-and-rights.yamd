@@ -3,7 +3,8 @@
 
 #section(prefix: "ADR" n: 22){Objects In The Core, Kinds, And Rights From Dialects}::
 
-Accepted in its main lines, 2026-12-23; what an item calls proposed is not agreed. Concerns
+Accepted in its main lines, 2026-12-23; what an item calls proposed is not agreed; #ref{ADR22.6}, #ref{ADR22.8}, #ref{ADR22.10},
+#ref{ADR22.16} and #ref{ADR22.18} superseded in part by #ref{ADR24}. Concerns
 #doc-ref("yair/core") and #doc-ref("yair/ref"); builds on #ref{ADR2}, #ref{ADR7}, #ref{ADR11} and #ref{ADR15}; changes #ref{Y2}, #ref{Y4.5}, #ref{Y6}, #ref{Y7},
 #ref{Y8.9}, #ref{Y9}, #ref{Y10} and #ref{Y13}, and replaces the draft of #code{ref}. It supersedes #ref{ADR11.6}, #ref{ADR11.8}, #ref{ADR11.10} and
 #ref{ADR11.18}, and takes back "no equality" from #ref{ADR2.4}, #ref{ADR7.4}, #ref{ADR15.2} and #ref{ADR20.11}
@@ -91,7 +92,7 @@ Accepted in its main lines, 2026-12-23; what an item calls proposed is not agree
 		#item(n: 18)
 			Comparison asks for a right of its own, so a module without it cannot observe identity and
 			its determinism can be proven. The lowest bit is the 1 thing a kind tells everyone; whether it alone gives
-			the right is open (#ref{YD29})
+			the right is open (YD29)
 		#item(n: 19)
 			Slots are of the core, so reachability is, and a collector needs to know no dialect but
 			one that keeps state of its own in an object (#ref{Y8.9})
@@ -141,4 +142,4 @@ Accepted in its main lines, 2026-12-23; what an item calls proposed is not agree
 			replaced by it; nothing was proven about its lowering
 		#item(n: 33)
 			Open: a maker in the core (#ref{YD25}), the grain of rights (#ref{YD26}), rights and threads (#ref{YD27}),
-			who numbers the kinds (#ref{YD28}), the right to compare from the bit alone (#ref{YD29})
+			who numbers the kinds (#ref{YD28}), the right to compare from the bit alone (YD29)

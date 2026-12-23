@@ -4,7 +4,7 @@
 
 #section{Dialect ref}::
 
-The ordinary object: 1 kind of the objects of the core, its maker, and the rights to read and to write it. The heap
+The ordinary object: 1 kind of the objects of the core and its maker, and beside it the maker of opaque ones. The heap
 of a language that has no raw memory. A direction; nothing here is implemented, and items marked as proposed were
 not agreed. Terms are those of #doc-ref("yair/core"). The ids YR1 to YR5 belonged to the draft that #ref{ADR22} replaced
 and are not used again
@@ -27,13 +27,13 @@ and are not used again
 #section{Kind}
 	#list(indexed: #t)
 		#item
-			#code{(ref_kind)}: the kind of an ordinary object, a word whose lowest bit is 1 (#ref{Y2.8}, #ref{YR8.6}).
-			Proposed: the word is 1
-		#item: Theorem #code{ref_kindReadable}: #code{any_kind v = ref_kind -> any_readable v}
-		#item: Theorem #code{ref_kindWritable}: #code{any_kind v = ref_kind -> any_writable v}
+			#code{(ref_kind)}: the kind of an ordinary object, the word 7: everyone may compare, read and
+			write it (#ref{Y2.8})
+		#item: Theorem #code{ref_kindReadable}: #code{any_kind v = ref_kind -> any_readable v}, by bit 1
+		#item: Theorem #code{ref_kindWritable}: #code{any_kind v = ref_kind -> any_writable v}, by bit 2
 		#item(n: 6)
-			Theorem #code{ref_kindComparable}: #code{any_kind v = ref_kind -> any_comparable v}, so such
-			objects are compared by #code{any-eq} (#ref{Y6.14})
+			Theorem #code{ref_kindComparable}: #code{any_kind v = ref_kind -> any_comparable v}, by bit 0, so
+			such objects are compared by #code{any-eq} (#ref{Y6.14})
 		#item(n: 4)
 			All 3 hold without condition, so nothing added later can take a right from an object of this
 			kind. Proposed: an object that can lose a right is of another kind, and is born so
@@ -72,9 +72,21 @@ and are not used again
 			what every slot starts as
 		#item
 			Proposed: #code{ref_new} with #code{r} and #code{b} both 0 gives #code{(ref_empty)}, not a
-			new object, and never takes #code{fail}. Then there is 1 object without slots and octets, and #ref{Y6.14} leaves
+			new object, and never takes #code{fail}. Then there is 1 ordinary object without slots and octets, and #ref{Y6.14} leaves
 			nothing open for this dialect
-		#item
+		#item(n: 5)
+			#code{(ref_newOpaque r b (ok (args) (ghost-args) thm) (fail (args) (ghost-args) thm))}: as
+			#code{ref_new}, but the object is of the opaque kind (#ref{Y2.8})
+			#list(style: "-")
+				#item
+					the facts of the new object #code{o} are those of #ref{YR9.1} with that kind, and also #code{any_readable o} and
+					#code{any_writable o}. Nothing gives #code{any_comparable o}
+				#item
+					the maker fills the object by these rights and passes on, in a #code{pre}, those it wants. So the op takes
+					no contents, and an array is made as any other object
+				#item: #ref{YR9.3} does not hold of it: it may take #code{fail} for every #code{r} and #code{b}
+				#item: a language has no use for it in its own data; it is for what 1 module hands to another
+		#item(n: 4)
 			A slot holds no word (#ref{Y2.7}): a number is in the octets, of this object or of one a slot names
 
 #section{Use}
@@ -88,8 +100,9 @@ and are not used again
 		#item
 			A jump of many ways is a #code{code} value taken from a slot by its number
 		#item
-			A set of values handed to a program is 1 object with them in its slots: a sink of
-			#doc-ref("yart/index") is such an object, with the #code{code} values of #code{write} and #code{flush}
+			A set of values handed to a program is 1 object with them in its slots. Of #doc-ref("yart/index")
+			the parameter of #code{yart_entry} is such an object, and so is a sink, with the #code{code} values of
+			#code{write} and #code{flush}. Both are opaque (#ref{YR9.5})
 		#item
 			Types belong to the frontend. Java: slot 0 is the class object, whose slots hold #code{code}
 			values, and a test of the class is 1 #code{any-eq}; a Lisp may keep a number in the octets instead. A field
@@ -123,11 +136,12 @@ and are not used again
 			(#ref{Y8.9}). #code{ref_new} is a terminator, so what lives across a collection is what it passes on. No span names
 			an object (#ref{YS3.3}), so nothing but an #code{any} is corrected
 		#item: The 2 are layers for 1 dialect: a program does not change between them
-		#item
+		#item(n: 7): An opaque object has the layout of an ordinary one, so a collector does not tell them apart
+		#item(n: 5)
 			Code made at run time is collected too. A #code{code} value in a slot keeps alive the unit it
 			points into; a unit keeps what its code refers to; the block that a thread runs is a root. A unit goes when
 			nothing reaches it, and no op unloads one
-		#item
+		#item(n: 6)
 			A race on a slot or on octets is not UB (#ref{Y9.6}). A slot of 1 word is written whole by the
 			machine, so this layout pays nothing for it
 
@@ -141,8 +155,8 @@ and are not used again
 			made from an object, read by an op of its own that gives the object, or #code{(ref_empty)} once nothing else
 			reaches it; when that is seen depends on the collector
 		#item
-			Proposed: objects that are or become immutable, as kinds whose right to write is absent or
-			holds under a condition (#ref{YR8.4})
+			Dropped: a kind of objects that can only be read. An object that others may read and not write is
+			an opaque one, handed over with the right to read alone (#ref{YR9.5})
 		#item: Proposed: a small number kept in a slot without an object; a value of a host
 
 #index-sections(#f)

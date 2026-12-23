@@ -87,9 +87,14 @@ The core language: frontends compile into it, backends compile it into machine c
 			Kind: every #code{any} has one, a word of the 1 width that the platform fixes
 			#list(style: "-")
 				#item
-					its lowest bit says whether the dialect of the kind gives the right to compare its values (#ref{Y6.15}); the
-					rest names a class
-				#item: a #code{code} value has a kind of the core, whose lowest bit is 0. Proposed: it is 0
+					its lowest 4 bits say what everyone may do with such a value (#ref{Y6.15}): bit 0 compare, bit 1 read, bit 2
+					write, bit 3 that it is a #code{code} value; the rest names a class
+				#item: a kind with bit 1 or bit 2 is one of objects. A #code{code} value has the kind 8, bit 3 alone
+				#item
+					the opaque kind is 0: nobody may do more with such an object than pass it, store it in a slot and ask its
+					kind, except by a right that was handed over (#ref{Y6.15}). It is the same for every maker, so it does not tell
+					who made the object. Proposed: it is of the core, as a contract names it for modules of any dialect; the
+					core has no maker of one (#ref{YR9.5})
 				#item
 					every other kind belongs to 1 dialect; the numbers are fixed for an image (#ref{Y10.6}, #ref{YD28}), and nothing
 					lets a program conclude that it knows them all
@@ -184,14 +189,15 @@ The core language: frontends compile into it, backends compile it into machine c
 					one. A frontend that must check a signature keeps a mark of its own beside the value
 		#item
 			#code{(any-get-kind v)}: the kind of the #code{any} value #code{v} (#ref{Y2.8}), a word; no
-			obligation
+			obligation. A branch on a bit of it gives a right (#ref{Y6.15}), also to code that came without a proof. A contract
+			that leaves the kind of a value open lets a program observe a choice, so it says the kind or that it is opaque
 		#item
 			#code{(any-eq a b thm)}: a #code{(bv 1)}; obligation
 			#code{any_comparable a /\ any_comparable b}
 			#list(style: "-")
 				#item
-					the right is asked, not the bit of the kind alone: a module without it cannot observe which values
-					are 1 object, so that it is deterministic can be proven whatever a maker shares
+					without the right a module cannot observe which values are 1 object. So a maker whose kind lacks bit 0,
+					or a contract that hands over opaque objects, may share them, and a program stays deterministic
 				#item: that the op is of the core is decided; the laws below are proposed
 				#item: it is reflexive, symmetric and transitive
 				#item
@@ -204,9 +210,21 @@ The core language: frontends compile into it, backends compile it into machine c
 					whether they are 1 value
 		#item
 			Rights: #code{any_readable v}, #code{any_writable v} and #code{any_comparable v} are formulas
-			over a value and the state. The core states them and proves none: the dialect that owns a kind does, for
-			its objects (#ref{Y10.7}). A #code{code} value has none of them. A bound in #ref{Y6.17} to #ref{Y6.19} is a formula, so it
+			over a value and the state. A #code{code} value has none of them. A bound in #ref{Y6.17} to #ref{Y6.19} is a formula, so it
 			needs no right; a count is read at run time only with the right to read
+			#list(style: "-")
+				#item
+					the core proves a right from its bit in the kind (#ref{Y2.8}), in every module and without condition. As the
+					kind of a value never changes, neither does such a right
+				#item
+					any other right comes from the dialect that owns the kind, by a theorem under a condition (#ref{Y10.7}), or is a
+					fact that the maker of the object gives (#ref{YR9.5}) and a #code{pre} hands on
+				#item
+					a right that a maker gave holds in every later state: it is ghost state (#ref{Y2.4}) that only grows, and no
+					op takes it back. It does not say that nobody else writes; that is a promise of its own
+				#item
+					an op whose right does not hold is UB, whatever the layout would allow, so no proof gets a right from the
+					opaque kind or from what the op would do
 		#item
 			#code{(any-num-slots v thm)}, #code{(any-num-octets v thm)}: the 2 counts, words of the 1 width
 			that the platform fixes; obligation #code{any_readable v}. They are facts about the value: no op changes
@@ -243,8 +261,8 @@ The core language: frontends compile into it, backends compile it into machine c
 			#code{jump-indirect} to a #code{code} value taken from a slot of an object by its number (#ref{YR10.3})
 		#item
 			No terminator ends a program. An instance ends by a #code{jump-indirect} to #code{ok} or
-			#code{fail}, #code{code} values that it was given at its start (#doc-ref("yart/index")); the jump is the last
-			event of the trace (#ref{Y2.5})
+			#code{fail}, #code{code} values in the slots of the object that it was given at its start (#ref{YT2.4} of
+			#doc-ref("yart/index")); the jump is the last event of the trace (#ref{Y2.5})
 		#item
 			A dialect may add a terminator. A maker of objects is one: it can fail, and what lives across
 			it is then exactly the arguments it passes on (#ref{Y8.9}). Proposed: such a terminator has 2 ways at most, as
@@ -367,12 +385,13 @@ The core language: frontends compile into it, backends compile it into machine c
 					proposed: another collector or another representation is another image; a value from one is foreign
 					to it
 		#item
-			A dialect may own kinds (#ref{Y2.8}). For each it gives a maker, and it may give theorems that
-			prove the rights of #ref{Y6.15} for objects of the kind, without condition or under a condition on its own state
+			A dialect may own kinds (#ref{Y2.8}). For each it gives a maker and the bits of #ref{Y2.8}, which are the
+			rights that hold without condition. For a right whose bit is 0 it may give a theorem that proves it for objects
+			of the kind under a condition on its own state
 			#list(style: "-")
 				#item
 					a module that does not use the dialect has none of these theorems, in a slot or inside a proof of its
-					own (#ref{Y4.5}). Unless its #code{pre} hands
+					own (#ref{Y4.5}). Unless a bit of the kind or its #code{pre} gives
 					it a right, it can prove no obligation of #ref{Y6.14} and #ref{Y6.16} to #ref{Y6.19} for a value of such a kind: it can
 					only pass the value on, keep it in a slot and ask its kind. No rule of its own says so
 				#item: a dialect adds kinds and ops and changes no module that was checked without it
@@ -467,7 +486,8 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item(n: 9): Size of the state terms of #ref{Y5.8} for long blocks (R0.3)
 		#item(n: 13)
 			#code{choose} over an arbitrary formula has no generic lowering, a backend needs a way to compute a
-			witness: allow it only inside dialect op transitions, or attach an erased realizer
+			witness: allow it only inside dialect op transitions, or attach an erased realizer. As written it is also a
+			way around the rights of #ref{Y6.15}: a formula may say that 2 values are equal or what a slot holds, and asks none
 		#item(n: 22)
 			Content facts (#ref{Y8.7}) proven instead of assumed: ownership and framing in contracts, what a block
 			leaves untouched across a jump; needed for a language whose types guarantee memory safety
@@ -482,7 +502,3 @@ The core language: frontends compile into it, backends compile it into machine c
 			Objects and threads: how the permissions of #ref{Y9.2} let a program prove that it has no race on an
 			object (#ref{Y9.6}), and whether the ops #ref{Y6.17} to #ref{Y6.19} take #code{ord} (#ref{Y9.3}) from the start
 		#item: Who gives kinds their numbers: a list in this specification, or each dialect, checked at linking
-		#item
-			Whether the core proves #code{any_comparable} from the lowest bit of the kind, so that a module
-			compares values of a dialect it does not use after a test at run time. Every module could then observe
-			identity, which #ref{Y6.14} keeps from it

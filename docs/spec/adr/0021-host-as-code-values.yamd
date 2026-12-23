@@ -3,7 +3,7 @@
 
 #section(prefix: "ADR" n: 21){The Host Is Handed Over As Code Values}::
 
-Accepted, 2026-12-23. Concerns #doc-ref("yart/index") and #doc-ref("yair/core"); supersedes #ref{ADR20.6}, #ref{ADR20.7}, #ref{ADR20.19}
+Accepted, 2026-12-23; #ref{ADR21.4} and #ref{ADR21.10} superseded in part by #ref{ADR23}. Concerns #doc-ref("yart/index") and #doc-ref("yair/core"); supersedes #ref{ADR20.6}, #ref{ADR20.7}, #ref{ADR20.19}
 to #ref{ADR20.21}, #ref{ADR20.30} and #ref{ADR20.31}, and #ref{ADR20.8} and #ref{ADR20.39} where they speak of imports of the host
 
 #section{Context}
