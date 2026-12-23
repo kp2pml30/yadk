@@ -1,0 +1,16 @@
+import "text.mm0";
+import "regop.mm0";
+import "../../amd64-bootstrap/proof/addr.mm0";
+import "../../../logic/word/lia.mm0";
+--| The distance `L` from `Q` to `T` modulo 2^32 takes the CPU there, in both directions
+theorem abl_relTo (Q T L C D: class): $ (((pNat Q /\ pNat T) /\ (pNat L /\ pNat C)) /\
+    ((paLT Q u80000000 /\ paLT T u80000000) /\ pAdd (pAdd L (pMul u100000000 C)) Q = pAdd T u100000000)) /\ cpu_sx L u80000000 D ->
+  a64_wrap (pAdd Q D) = T $;
+theorem abl_relEx (Q T L C: class) {d: set}: $ ((pNat Q /\ pNat T) /\ (pNat L /\ pNat C)) /\
+    ((paLT Q u80000000 /\ paLT T u80000000) /\ pAdd (pAdd L (pMul u100000000 C)) Q = pAdd T u100000000) ->
+  E. d (cpu_sx L u80000000 d /\ a64_wrap (pAdd Q d) = T) $;
+--| The 4 octets of any number `N` are `N` but for a multiple of 2^32
+theorem abl_quadMod (V E N J L T I K: class) {c: set}: $ ((pNat I /\ pNat K) /\ (sx_isList abs_ins (sx_Cons (sx_iQuad N) J) /\ (ws_isSet L /\ ws_isSet T))) /\
+  (sx_isNat N /\ abl_text V E (ab_puts (sx_Cons (sx_iQuad N) J) L T) I K) ->
+  (cpu_four V (x_addr I) K /\ E. c (pNat c /\ pAdd (cpu_d4 V (x_addr I) K) (pMul u100000000 c) = natv N)) /\
+    (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I (pAdd K u4)) $;
