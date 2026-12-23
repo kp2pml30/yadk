@@ -2,7 +2,7 @@
 # `(the NAME SET)` for a class with the proof SET that it is a set
 (define-library (frontend sx source tac)
 	(import (owl toplevel) (frontend sx text terms))
-	(export tset tcong meet clashed at-of the inst exps own own*)
+	(export tset tcong meet clashed at-of the inst all* ialds exps own own*)
 	(begin
 		(define (the? t) (and (pair? t) (eq? (car t) 'the)))
 		(define (the name set) (list 'the name set))
@@ -28,11 +28,13 @@
 						(append (meet (car a) (car b) (fst i)) (meet (cdr a) (cdr b) (snd i)))))))
 		(define (at-of l) (λ (x) (cdr (assq x l))))
 		(define (clashed l) (let ((c (assq 'clash l))) (and c (cdr c))))
+		(define (all* names p) (foldr (λ (x p) `(!! aleqd ,x ,p)) p names))
+		(define (ialds names p) (foldr (λ (x p) `(!! iald ,x ,p)) p names))
 		(define (exps n p) (if (= n 0) p `(exp ,(exps (- n 1) p))))
 		# G -> Q from H: G -> A. NAMES P: BODY of P for sets TS in place of the names, with the equations of the names behind G
 		(define (inst names ts h body)
 			(let ((d (length names)))
-				(foldr (λ (nt b) `(!! opsUse ,(car nt) (La1i (! xSetS ,(cdr nt))) ,b))
+				(foldr (λ (nt b) `(!! opsUse ,(car nt) (La1i ,(if (symbol? (cdr nt)) (list '! 'xSetS (cdr nt)) (tset (cdr nt)))) ,b))
 					(body (fold (λ (p x) `(Lsyl (!! eal ,x) ,p)) (downs d h) names)) (zip cons names ts))))
 		# the names of a case without the mark of its bound names
 		(define (own x)

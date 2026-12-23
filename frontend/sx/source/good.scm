@@ -23,14 +23,14 @@
 		(def F local srdTable ((M class)) wff #"srd_map M /\ srdKeys M")
 		(theorem F srdMapC ((G H class)) #"G = H -> (srd_map G <-> srd_map H)" '(!! aleqd x @ !! aleqd v @ !! aleqd u @ imeqd smElC (imeq1d smElC)))
 		(theorem F srdTableC ((G H class)) #"G = H -> (srdTable G <-> srdTable H)" '(aneqd srdMapC (!! aleqd n @ !! aleqd v @ imeq1d smElC)))
-		(theorem F srdMapE ((G class) (x v u set)) #"srd_map G /\ (pr x v e. G /\ pr x u e. G) -> v = u"
-			(inst '(x1 v1 u1) '(x v u) 'anl
+		(theorem F srdMapE ((G V U class) (x set) (hv #"xSet V") (hu #"xSet U")) #"srd_map G /\ (pr x V e. G /\ pr x U e. G) -> V = U"
+			(inst '(x1 v1 u1) `(x ,(the 'v 'hv) ,(the 'u 'hu)) 'anl
 				(λ (p)
 					(let ((in (λ (i m) `(sylc xElL (sylc xPairEq ,(sym (at 3 1)) ,(sym (at 3 i))) ,(downs 3 m)))))
 						(tr (sym (at 3 2)) (tr `(Lmpd ,(in 3 (snd 'anr)) (Lmpd ,(in 2 (fst 'anr)) ,p)) (at 3 3)))))))
 		(theorem F srdTableMap ((M class)) #"srdTable M -> srd_map M" 'anl)
-		(theorem F srdTableNat ((M class) (n v set)) #"srdTable M /\ pr n v e. M -> pNat n"
-			(inst '(n1 v1) '(n v) '(Lsyl anr anl)
+		(theorem F srdTableNat ((M V class) (n set) (hv #"xSet V")) #"srdTable M /\ pr n V e. M -> pNat n"
+			(inst '(n1 v1) `(n ,(the 'v 'hv)) '(Lsyl anr anl)
 				(λ (p) `(mpbid (Lsyl bNatCong ,(at 2 1)) (Lmpd (sylc xElL (sylc xPairEq ,(sym (at 2 1)) ,(sym 'anr)) ,(downs 2 'anr)) ,p)))))
 		(theorem F srdMapZ () #"srd_map mz"
 			`(!! ax_gen x @ !! ax_gen v @ !! ax_gen u @ a1d (Lsyl xNone (iand ,refl Lid))))
@@ -42,7 +42,7 @@
 					,(cases* (in (at 2 1))
 							(cases* (in (at 3 2)) (to (snd (at 2 1)) (snd 'anr)) `(sylc absurd ,(fst 'anr) ,(fst (at 2 1))))
 							(cases* (in (at 3 2)) `(sylc absurd ,(fst (at 2 1)) ,(fst 'anr))
-								`(Lsyl srdMapE (iand ,(up 4) (iand ,(snd (at 2 1)) ,(snd 'anr)))))))))
+								`(Lsyl (srdMapE xSetS xSetS) (iand ,(up 4) (iand ,(snd (at 2 1)) ,(snd 'anr)))))))))
 		(define (in-cons j p) `(Lsyl (bi1i (!! sxd_consAt ,j)) ,p))
 		(theorem F srdTableCons ((V M class)) #"srdTable M -> srdTable (sxd_cons V M)"
 			(let ((zero (λ (z s) `(sylc absurd (La1i smMsNe) ,(tr2 z s)))))
@@ -53,12 +53,12 @@
 								(list '(j)
 									(open (in-cons 'k (at 3 2)) (list '() (zero (fst 'anr) (fst (at 2 1))))
 										(list '(k)
-											`(Lsyl srdMapE (iand (Lsyl srdTableMap ,(up 4)) (iand ,(snd (at 2 1))
+											`(Lsyl (srdMapE xSetS xSetS) (iand (Lsyl srdTableMap ,(up 4)) (iand ,(snd (at 2 1))
 												(sylc xElL (sylc xPairEq (Lsyl srdMsInj ,(tr2 (fst 'anr) (fst (at 2 1)))) ,refl) ,(snd 'anr))))))))))
 					(!! iald n @ !! iald v @ exp
 						,(open (in-cons 'j 'anr)
 								(list '() `(mpbird (Lsyl bNatCong ,(fst 'anr)) (La1i pZeroNat)))
-								(list '(j) `(mpbird (Lsyl bNatCong ,(fst 'anr)) (Lsyl pSuccNat (Lsyl srdTableNat (iand ,(up 2) ,(snd 'anr)))))))))))
+								(list '(j) `(mpbird (Lsyl bNatCong ,(fst 'anr)) (Lsyl pSuccNat (Lsyl (srdTableNat xSetS) (iand ,(up 2) ,(snd 'anr)))))))))))
 
 		# -- A rule by its cases: bound names, the premises, and the tuple. Premises are a name for `NAME e. i`, 0 for another
 		# condition, pairs of these, or #false for none
