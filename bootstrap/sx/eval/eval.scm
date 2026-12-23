@@ -784,6 +784,26 @@
 			(let* ((zs (get st 'zfacts '())) (b (assoc w zs)) (a (sym "a" (+ 1 (length zs)))))
 				(if b (values (cadr b) st) (values a (put st 'zfacts (append zs (list (list w a))))))))
 
+		# the constructor terms among the arguments TS of a case lemma being made, packs looked through; a
+		# fact on 1 of them is 1 hypothesis, whatever its parts
+		(define (roots-of st ts)
+			(fold
+				(λ (acc t)
+					(cond
+						((or (not (pair? t)) (null? (cdr t))) acc)
+						((csym st (car t)) (append acc (list t)))
+						((eq? (car t) 'ws_pr) (append acc (roots-of st (cdr t))))
+						(else acc)))
+				'() ts))
+
+		# (X T K): X is argument K of T, for each X below T
+		(define (parts-of t)
+			(if (and (pair? t) (pair? (cdr t)))
+				(fold append (zip (λ (x k) (list x t k)) (cdr t) (iota 1 1 (length t))) (map parts-of (cdr t)))
+				'()))
+
+		(define (part-proof k p) (list 'sxe_lokHead (fold (λ (p i) (list 'sxe_lokTail p)) (list 'sxe_okArgs p) (iota 1 1 k))))
+
 		# ~ x = y on variables of a case lemma and values, some variable
 		(define (var-ne? st w)
 			(and (eq? (car w) 'wn) (eq? (car (cadr w)) 'wceq)
@@ -801,8 +821,13 @@
 					((and m (pair? m)) (values (cadr m) st))
 					(m (values m st))
 					((assoc w (get st 'zfacts '())) => (λ (b) (values (cadr b) st)))
-					# on bare variables the fact itself: an intro would assume its premises, which may be false
-					((and (pair? args) (all (λ (x) (svar? st x)) args)) (hyp st w))
+					((and (eq? (car w) 'sxe_ok) (assoc (car args) (get st 'parts '()))) =>
+						(λ (b) (lets ((p st (fact-on st (list 'sxe_ok (cadr b)) facts))) (values (and p (part-proof (caddr b) p)) st))))
+					# on bare variables and whole arguments the fact itself: an intro would assume its premises,
+					# which may be false. Sethood and size are left to sxe_ok
+					((and (pair? args) (all (λ (x) (or (svar? st x) (member x (get st 'roots '())))) args)
+							(not (and (memq (car w) '(ws_isSet sx_sized)) (or (pair? (car args)) (assoc (car args) (get st 'parts '()))))))
+						(hyp st w))
 					# a fact its own search needs (intros that conclude each other) is cut there, and a failure
 					# below a cut not remembered
 					((get (get st 'pending empty) k #f) (values #f (put st 'cut #t)))
@@ -992,9 +1017,11 @@
 
 				# 'shallow, and the state before, when the body is open on the shape's variables and d < 3
 				(define (make-lemma st0 h shape vars k d)
-					(lets ((outer (ilist (cons 'shallow (get st0 'shallow #f)) (cons 'held (get st0 'held #f)) (map (λ (f) (cons f (get st0 f '()))) '(svars zcalls zfacts))))
+					(lets ((outer (ilist (cons 'shallow (get st0 'shallow #f)) (cons 'held (get st0 'held #f)) (map (λ (f) (cons f (get st0 f '()))) '(svars zcalls zfacts roots parts))))
 							(name hs ps body (unfold-at st0 h shape))
+							(roots (if (env-thm (env-of st0) 'sxe_okArgs) (roots-of st0 shape) '()))
 							(st (put (put (put (put (put st0 'svars vars) 'zcalls '()) 'zfacts '()) 'shallow #f) 'held #t))
+							(st (put (put st 'roots roots) 'parts (fold append '() (map parts-of roots))))
 							# a premise the facts on the variables prove is proved here, else a hypothesis
 							(pps st (gather st try-fact (append hs ps)))
 							(prems (filter (λ (x) x) (zip (λ (p pp) (and (not pp) p)) (append hs ps) pps)))
