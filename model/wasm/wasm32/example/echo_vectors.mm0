@@ -1,0 +1,17 @@
+import "echo_program.mm0";
+
+--| Arguments to fd_read in declaration order: fd, iovecs, count, and result address.
+def echo_args: class = $
+  seq_cons (w32_val u20 mz) (seq_cons (w32_val u20 mz)
+    (seq_cons (w32_val u20 u1) (bytes_one (w32_val u20 u10)))) $;
+--| The same arguments on the operand stack, top first.
+def echo_stack: class = $
+  seq_cons (w32_val u20 u10) (seq_cons (w32_val u20 u1)
+    (seq_cons (w32_val u20 mz) (seq_cons (w32_val u20 mz) mz))) $;
+
+--| The declaration-order argument vector has the fd_read parameter types.
+theorem echo_typedArgs: $ w32_typed echo_args (seq_rep u20 u4) $;
+--| The four top-first operands become the declaration-order arguments.
+theorem echo_takeTyped: $ w32_takeTyped echo_stack (seq_rep u20 u4) echo_args $;
+--| The call consumes the entire operand stack.
+theorem echo_dropStack: $ seq_drop echo_stack (w32_len (seq_rep u20 u4)) = mz $;
