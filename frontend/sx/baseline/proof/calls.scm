@@ -166,9 +166,4 @@
 		(theorem F pub skd_allRules ((I T P R B class)) #"skd_code P B T -> skd_rules I T P R B"
 			'(iand (iand (iand skd_frameRule skd_varRule) (iand skd_constructRule skd_numberRule))
 				(iand (iand (iand skd_fieldRule skd_testRule) (iand skd_retRule skd_tailRule)) (iand skd_callRule skd_noneRule))))
-
-		# -- Only 1 value is left: the run leaves with it
-
-		(def F local skdBottomOk ((Y class) (dummy w r set)) wff #"A. w A. r (Y = pr w r -> (r = mz -> w = mz))")
-		(theorem F skdBottomOkC ((X Y class)) #"X = Y -> (skdBottomOk X <-> skdBottomOk Y)" (all* '(w r) '(imeq1d Teqeq1)))
 ))
