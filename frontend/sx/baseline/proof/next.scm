@@ -10,7 +10,7 @@
 		(frontend sx baseline proof tac)
 		(prefix (only (frontend sx baseline proof sim-start) F) frontend/sx/baseline/proof/sim-start:)
 		(prefix (only (frontend sx baseline proof fixed) F) frontend/sx/baseline/proof/fixed:))
-	(export F GO END)
+	(export F GO END T at-end names all others result-set state-eq)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/next"))
 		(import-unit F frontend/sx/baseline/proof/fixed:F)
@@ -78,13 +78,15 @@
 		# -- A block that is placed is safe on a stack that fits a state of the source
 
 		(define T "(io_step i (sxm_run (srd_prog X) i))")
+		(theorem F skfSafe ((I X Q A class) (bound i s b a f w n d l z t k h m o x p v e e1 y set))
+			(str core " -> skr_safe I " T " (yo_step (yod_prog Q)) (sks_rel X Q A) (" state ") (io_result f mz)")
+			`(!! opsUse e ,env-set
+				(Lmpd (Lsyl (skr_in ,(pS V V V V) ,result-set) (sylc xElL (sylc xPairEq ,(state-eq '(opsSym anr)) ,refl) (Lsyl (!! skfRelI ,@names p v e1 y) anl)))
+					(Lsyl skr_safeEq (iand ,(state-eq 'anr) ,refl)))))
 		(theorem F skfGoes1 ((I X Q A class) (bound i s b a f w n d l z t k h m o x p v e e1 y set))
 			(str at-end #" /\ ((skq_placed Q A n d l /\ sks_sim Q A d z t) /\ sks_ran X w t) -> skd_goes I " T " (yod_prog Q) (sks_rel X Q A) (io_result f mz) n z")
 			`(Lsyl (bi2i (!! skdGoesIs k h m o x)) ,(map-ex '(k) `(Lsyl (!! skq_there k) ,(pth 'anr 'anl 'anl))
-				`(iand anr ,(ialds '(h m o x) `(exp
-					(!! opsUse e ,env-set
-						(Lmpd (Lsyl (skr_in ,(pS V V V V) ,result-set) (sylc xElL (sylc xPairEq ,(state-eq '(opsSym anr)) ,refl) (Lsyl (!! skfRelI ,@names p v e1 y) anl)))
-							(Lsyl skr_safeEq (iand ,(state-eq 'anr) ,refl))))))))))
+				`(iand anr ,(ialds '(h m o x) `(exp (!! skfSafe ,@names p v e e1 y)))))))
 
 		# -- The hypotheses, those of stmts.scm at the relation, and what they need
 
