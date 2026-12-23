@@ -9,7 +9,7 @@
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (frontend sx source example) F) frontend/sx/source/example:)
 		(prefix (only (frontend lisp source machine) F) frontend/lisp/source/machine:))
-	(export F wits make unnamed from-next invert)
+	(export F groups inst rule-of cong wits make unnamed from-next invert)
 	(begin
 		(define F (unit "frontend/lisp/source/steps"))
 		(import-unit F frontend/lisp/source/machine:F)
