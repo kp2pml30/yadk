@@ -36,6 +36,7 @@ bash elab/tests/sxelf.sh "$lisp" "$scratch"
 bash elab/tests/sx-fe.sh "$lisp"
 bash elab/tests/sx-export.sh "$lisp"
 bash elab/tests/sx-rec.sh "$lisp"
+bash elab/tests/sx-text.sh "$lisp" "$scratch"
 bash bootstrap/sx/eval/check.sh
 python3 -I model/amd64/cpu.py
 echo OK

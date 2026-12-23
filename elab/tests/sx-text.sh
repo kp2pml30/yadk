@@ -10,6 +10,8 @@ mkdir -p "$s"
 ulimit -c 0
 fail() { echo "sx-text: $*" >&2; exit 1; }
 
+# the reader that frontend/sx/text/reader is about is the one of its source
+"$lisp" -I . -I elab frontend/sx/text/export/mm0.scm
 "$lisp" -I . elab/tests/sx-text/cases.scm
 
 grep -rno '^[[:space:]]*(define-sx [a-z0-9-]*' --include='*.scm' backend bootstrap/arena bootstrap/sx bootstrap/sx-compiler cmd elab \
