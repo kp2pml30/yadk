@@ -13,7 +13,7 @@
 		(prefix (only (frontend sx source det) F) frontend/sx/source/det:)
 		(prefix (only (frontend sx source match) F) frontend/sx/source/match:)
 		(prefix (only (frontend sx baseline proof placed) F) frontend/sx/baseline/proof/placed:))
-	(export F term leaf-cong leaf-set closed any anys spec for-classes by-number val-set field-parts)
+	(export F term leaf-cong leaf-set closed any anys rule-in spec for-classes by-number val-set field-parts)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/sim-rel"))
 		(import-unit F frontend/sx/baseline/proof/placed:F)
@@ -72,8 +72,8 @@
 			`(ax_mp tru ,(rule-in env-at envs 0 '() (anys '(z1)) (λ (is mem g) #false))))
 		(theorem F sksEnvHasI ((n v u g s set)) #"sks_env v g s -> sks_env (sx_vHas n v) (yb_set g (natv n) u) (pr (skd_val u) s)"
 			(rule-in env-at envs 1 '(Lid) (anys '(x1 v1 u1 g1 z1)) (λ (is mem g) (mem 1 '(v1 g1 . z1)))))
-		(theorem F sksEnvAnonI ((v e g s set)) #"sks_env v g s -> sks_env (sx_vAnon v) g (pr e s)"
-			(rule-in env-at envs 2 '(Lid) (anys '(v1 e1 g1 z1)) (λ (is mem g) (mem 1 '(v1 g1 . z1)))))
+		(theorem F sksEnvAnonI ((E class) (v g s set) (he #"xSet E")) #"sks_env v g s -> sks_env (sx_vAnon v) g (pr E s)"
+			(rule-in env-at envs 2 '(Lid) `((v1 ,any) (e1 (La1i he)) ,@(anys '(g1 z1))) (λ (is mem g) (mem 1 '(v1 g1 . z1)))))
 		(define (no a b) (λ (f p) (clash-nodes a b (f 'v))))
 		(theorem F sksEnvNone ((g s set)) #"sks_env sx_vNone g s -> g = mz"
 			(back 'sksEnvMono env-at envs `(,(the 'v 'sx_vNone_set) g . s) (λ (f p) (f 'g)) (no 'vNone 'vHas) (no 'vNone 'vAnon)))
