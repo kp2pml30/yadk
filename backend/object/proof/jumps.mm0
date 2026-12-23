@@ -1,0 +1,21 @@
+import "leave.mm0";
+import "lets.mm0";
+import "../../amd64-bootstrap/proof/sitejump.mm0";
+--| The jump to block `K` with the arguments `B` goes to its body `J`, where the environment is one for `E`
+def obl_enters (R L A E P Q K J G B: class): wff = $ yb_argsOk G B /\
+  (pr K (pr (yb_types (yb_args G B)) J) e. R /\ obl_env L A E (yb_args G B) P Q) $;
+theorem obl_entersRun (R D S L A E P Q K J B: class) (m g b: set) (hK: $ xSet K $) (hJ: $ xSet J $) (hB: $ xSet B $):
+  $ (yb_layout R D /\ abp_ybEnv g) /\ obl_enters R L A E P Q K J g B -> obl_next (yb_step R D) S L A E P Q J m b ->
+    pr (yb_state m g (yb_jump K B)) b e. obl_expand (yb_step R D) S $;
+--| The arguments of a jump of the program, with those of the arena in front: `X` has the start of its free part
+theorem obl_entersOf (R L A G M M2 S P Q K J X Y: class) (g: set) (hB: $ xSet M2 $) (hX: $ xSet X $) (hY: $ xSet Y $)
+  (hP: $ xSet P $) (hQ: $ xSet Q $): $ ((obl_names L A G g /\ obl_up M M2) /\ (yb_argsOk G (sxd_from1 M) /\ abp_ybEnv g)) /\
+      ((yb_at g X (yb_bv u40) P /\ yb_at g Y (yb_bv u40) Q) /\
+        (sx_isList__OTy S /\ yb_types (yb_args G (sxd_from1 M)) = sxd_from1 (yod_ty S))) ->
+    pr K (pr (sxd_from1 (sxd_ty (obl_sig S))) J) e. R ->
+    obl_enters R L A (yb_args G (sxd_from1 M)) P Q K J g (obl_front X Y M2) $;
+--| The value of the 3rd argument may be that of another name, `O` for `k`
+theorem obl_entersSwap (R L A E P Q K J X Y O M W G: class) (k: set) (hO: $ xSet O $) (hW: $ xSet W $) (hX: $ xSet X $) (hY: $ xSet Y $):
+  $ (abp_ybMap G /\ pr O W e. G) /\ (obl_avoid M k /\ (~ X = k /\ ~ Y = k)) ->
+    obl_enters R L A E P Q K J (yb_set G k W) (obl_front X Y (sxd_cons k M)) ->
+    obl_enters R L A E P Q K J G (obl_front X Y (sxd_cons O M)) $;
