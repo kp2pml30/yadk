@@ -12,3 +12,7 @@ theorem abl_putsRaw (C J L T: class): $ sx_isList abs_ins (ab_raw C J) /\ (ws_is
 theorem abl_textRaw (V E A C R I K K2: class):
   $ (pNat I /\ (pNat K /\ ms K = K2)) /\ ((sx_isList abs_byte (sx_Cons A C) /\ ws_isSet R) /\ abl_text V E (list_append (sx_Cons A C) R) I K) ->
   abs_ob V (pAdd I K) (natv A) /\ ((sx_isList abs_byte C /\ ws_isSet R) /\ abl_text V E (list_append C R) I K2) $;
+--| The 4 octets of the number `N` at `I + K`, and the place of the rest
+theorem abl_quad4 (V E N J L T I K: class): $ ((pNat I /\ pNat K) /\ (sx_isList abs_ins (sx_Cons (sx_iQuad N) J) /\ (ws_isSet L /\ ws_isSet T))) /\
+  ((sx_isNat N /\ paLT (natv N) u100000000) /\ abl_text V E (ab_puts (sx_Cons (sx_iQuad N) J) L T) I K) ->
+  (cpu_four V (x_addr I) K /\ cpu_d4 V (x_addr I) K = natv N) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I (pAdd K u4)) $;
