@@ -53,6 +53,9 @@ SX-text-example all none frontend/sx/text/example frontend/sx/text/example.mm0
 SX-source-dec all none frontend/sx/source/dec frontend/sx/source/dec.mm0
 SX-source-dec-example all none frontend/sx/source/dec-example frontend/sx/source/dec-example.mm0
 SX-source-det all none frontend/sx/source/det frontend/sx/source/det.mm0
+LISP-source-runs all none frontend/lisp/source/runs frontend/lisp/source/runs.mm0
+LISP-source-text-example all none frontend/lisp/source/text-example frontend/lisp/source/text-example.mm0
+LISP-source-linux-example all none frontend/lisp/source/linux-example frontend/lisp/source/linux-example.mm0
 SX-baseline-correct all none frontend/sx/baseline/proof/correct frontend/sx/baseline/proof/correct.mm0
 SX-elf all none bootstrap/sx-compiler/top/elf bootstrap/sx-compiler/top/elf.mm0
 SX-verified all none bootstrap/sx-compiler/top/verified bootstrap/sx-compiler/top/verified.mm0

@@ -1,0 +1,25 @@
+{
+	"spec": [
+		[
+			"other-number",
+			"(pr (lm_qArg lte_x lm_qEnd) (lm_const (lp_nat mz)))",
+			"(pr (lm_qArg lte_x lm_qEnd) (lm_const (lp_nat u1)))"
+		],
+		[
+			"keywords-are-names",
+			"$ lt_name X N /\\ ~ lt_keyword X $",
+			"$ lt_name X N $"
+		]
+	],
+	"source": [
+		[
+			"same-name-twice",
+			[
+				["frontend/lisp/source/text.scm", "(lt_free x n /\\ ~ n ec. t)", "(lt_free x n /\\ n ec. t)"],
+				["frontend/lisp/source/text.mm0", "(lt_free x n /\\ ~ n ec. t)", "(lt_free x n /\\ n ec. t)"]
+			],
+			"frontend/lisp/source/text-example",
+			"ltParamsCons"
+		]
+	]
+}

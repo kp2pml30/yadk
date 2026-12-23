@@ -1,0 +1,25 @@
+{
+	"spec": [
+		[
+			"error-is-status-0",
+			"(E = lm_err m /\\ lk_tells m G g) /\\ H = pr (linux_amd64_exitEvent u1) g",
+			"(E = lm_err m /\\ lk_tells m G g) /\\ H = pr (linux_amd64_exitEvent mz) g"
+		],
+		[
+			"any-of-many-programs",
+			"(lm_text i p /\\ A. q (lm_text i q -> q = p))",
+			"lm_text i p"
+		]
+	],
+	"source": [
+		[
+			"ok-is-status-1",
+			[
+				["frontend/lisp/source/linux.scm", "E = lm_ok /\\ H = pr (linux_amd64_exitEvent mz) G", "E = lm_ok /\\ H = pr (linux_amd64_exitEvent u1) G"],
+				["frontend/lisp/source/linux.mm0", "E = lm_ok /\\ H = pr (linux_amd64_exitEvent mz) G", "E = lm_ok /\\ H = pr (linux_amd64_exitEvent u1) G"]
+			],
+			"frontend/lisp/source/linux-example",
+			"lke_ok"
+		]
+	]
+}

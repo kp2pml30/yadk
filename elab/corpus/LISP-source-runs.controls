@@ -1,0 +1,24 @@
+{
+	"spec": [
+		[
+			"rest-is-all",
+			"(lm_one (lp_nat (Tb1 u1))) $;",
+			"(lm_pair (lp_nat u1) (lm_one (lp_nat (Tb1 u1)))) $;"
+		],
+		[
+			"exit-of-1-is-ok",
+			"(A = lp_two lp_sys (lp_nat mz) /\\ E = lm_ok)",
+			"(A = lp_two lp_sys (lp_nat u1) /\\ E = lm_ok)"
+		]
+	],
+	"source": [
+		[
+			"wrong-sum",
+			[
+				["frontend/lisp/source/eval.scm", "(pure (int (+ x y)))", "(pure (int (+ x y 1)))"]
+			],
+			"frontend/lisp/source/runs",
+			"lmr_values"
+		]
+	]
+}
