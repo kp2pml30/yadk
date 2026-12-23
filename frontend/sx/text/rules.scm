@@ -6,7 +6,7 @@
 		(frontend sx text terms)
 		(prefix (only (logic word lia) F) logic/word/lia:)
 		(prefix (only (frontend sx text grammar) F) frontend/sx/text/grammar:))
-	(export F)
+	(export F intro tuple cell)
 	(begin
 		(define F (unit "frontend/sx/text/rules"))
 		(import-unit F frontend/sx/text/grammar:F)

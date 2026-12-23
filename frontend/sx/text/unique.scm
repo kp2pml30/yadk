@@ -6,7 +6,7 @@
 		(frontend sx text terms)
 		(prefix (only (logic nat peano ops summand) F) logic/nat/peano/ops/summand:)
 		(prefix (only (frontend sx text rules) F) frontend/sx/text/rules:))
-	(export F)
+	(export F mono left right)
 	(begin
 		(define F (unit "frontend/sx/text/unique"))
 		(import-unit F frontend/sx/text/rules:F)
@@ -114,12 +114,15 @@
 				(ax_mp m (!! sx_indInv x j z))))
 		(theorem F sxuIncl ((bound z set) (i j set) (T class)) #"A. z (z es. i -> z es. j) -> T e. i -> T e. j"
 			'(Lsyl (!! sxuSub z) (bi2i (!! aleqi z (imeq2i mMember)))))
-		# a rule keeps its edges on larger sets: AT is its edge, a case has its names and its number of premises
+		# a rule keeps its edges on larger sets: AT is its edge, a case has its names and its number of premises, `only` for 1
+		# without a condition
 		(define (mono at . cases)
 			(let ((case (λ (c)
 						(foldr (λ (x p) `(!! eximd ,x ,p))
 							(case (cadr c)
-								((0) '(La1i Lid)) ((1) '(anim1d @ anim1d (!! sxuIncl z)))
+								((0) '(La1i Lid))
+								((only) '(anim1d (!! sxuIncl z)))
+								((1) '(anim1d @ anim1d (!! sxuIncl z)))
 								(else '(anim1d @ animd (!! sxuIncl z) (!! sxuIncl z))))
 							(car c)))))
 				`(!! ax_gen r @ !! ax_gen s @ !! iald y @ exp @ Lsyl (bi2i ,at) @ Lmpd (Lsyl (bi1i ,at) anr) @ Lsyl
