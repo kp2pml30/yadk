@@ -1,0 +1,4 @@
+import "blocks.mm0";
+--| What the lowering knows at the start of a block is so for all arguments of the types of its parameters
+theorem obl_paramsKnown (S G: class): $ sx_isList__OTy S /\ yb_types G = sxd_from1 (yod_ty S) ->
+  obl_known (ol_params S (sx_B1 sx_Z)) G $;

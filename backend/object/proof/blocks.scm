@@ -6,11 +6,13 @@
 		(only (logic nat peano logic cong) congr-lemmas)
 		(backend object proof tac)
 		(only (backend object proof eval) equation)
-		(prefix (only (backend object proof get) F) backend/object/proof/get:))
+		(prefix (only (backend object proof get) F) backend/object/proof/get:)
+		(prefix (only (backend object proof jumpty) F) backend/object/proof/jumpty:))
 	(export F)
 	(begin
 		(define F (unit "backend/object/proof/blocks"))
 		(import-unit F backend/object/proof/get:F)
+		(import-unit F backend/object/proof/jumpty:F)
 		(define V 'xSetS)
 		(define (mps f . args) (fold (λ (acc a) `(Lmpd ,a ,acc)) `(Lsyl ,f ,(car args)) (cdr args)))
 		(define cons-set '(La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set))))
@@ -43,7 +45,6 @@
 			`(Lsyl (!! sx_abE u v congr_obl_blockCase) (!! sx_isOBlockInd a b
 				(exp (sylc (!! sx_abI u v congr_obl_blockCase) (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_oBlock_set))) obl_blockIs)))))
 
-		(define F (congr-lemmas F '((sxd_cons 2 #f))))
 		(define lowered-set '(xSetP (ax_mp sxd_trSet sxd_from1Set) sxd_trSet))
 		(theorem F obl_consUpC ((A M W class) (i y set) (hW #"xSet W")) #"y = ms i -> (pr y W e. sxd_cons A M <-> pr i W e. M)"
 			(of-names '((w1 hW)) '(imp HERE (iff (wcel (pr y w1) MAP) (wcel (pr i w1) M))) 'obl_consUp))
