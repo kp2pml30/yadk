@@ -1,0 +1,55 @@
+import "../wasip1.mm0";
+import "execute.mm0";
+import "hi_vectors.mm0";
+
+--| The three output octets: ASCII h, i, LF.
+def hi_text: class = $
+  seq_cons (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))
+    (seq_cons (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) (seq_cons (Tb0 (Tb1 u2)) mz)) $;
+--| The sole active segment: one little-endian (pointer=8,length=3) iovec and its payload.
+def hi_image: class = $
+  bytes_cat (mem_raw_le u4 u8) u4 (bytes_cat (mem_raw_le u4 (Tb1 u1)) u4 hi_text) $;
+--| The single page before data initialization.
+def hi_page: class = $ seq_rep mz u10000 $;
+--| The 11-byte segment installed at zero.
+def hi_before: class = $ seq_write hi_page mz hi_image (Tb1 (Tb1 u2)) $;
+--| The successful write stores the count at aligned offset 16.
+def hi_after: class = $ seq_write hi_before u10 (mem_raw_le u4 (Tb1 u1)) u4 $;
+--| Consume the success errno as proc_exit's status, without a normal return.
+def hi_exitCode: class = $ seq_cons (w32_call u1) mz $;
+--| Call fd_write and then proc_exit.
+def hi_calls: class = $ seq_cons (w32_call mz) hi_exitCode $;
+--| Supply fd=1, iovs=0, iovs_len=1 and nwritten=16.
+def hi_code: class = $
+  seq_cons (w32_const u20 u1) (seq_cons (w32_const u20 mz)
+    (seq_cons (w32_const u20 u1) (seq_cons (w32_const u20 u10) hi_calls))) $;
+--| Type indices agree with function indices.
+def hi_types: class = $ seq_cons wp1_ioSig (seq_cons wp1_exitSig (seq_cons (w32_sig mz mz) mz)) $;
+--| The two imports in declaration order.
+def hi_imports: class = $
+  seq_cons (w32_import wp1_module wp1_write mz) (seq_cons (w32_import wp1_module wp1_exit u1) mz) $;
+--| The two imports and the only definition, with no extra locals.
+def hi_functions: class = $ w32_cat hi_imports (bytes_one (w32_defined u2 mz hi_code)) $;
+--| Memory 0 and the command entry point at function index 2.
+def hi_exports: class = $
+  seq_cons (w32_export wp1_memory u2 mz) (seq_cons (w32_export wp1_start mz u2) mz) $;
+--| One-page command with no table, globals, elements or core start function.
+def hi_module: class = $
+  w32_module hi_types hi_functions mz (w32_limits u1 u1) mz mz
+    (bytes_one (w32_segment mz hi_image)) hi_exports mz $;
+--| One successful full transfer on stdout.
+def hi_write: class = $ linux_amd64_writeEvent u1 hi_text (Tb1 u1) $;
+
+--| The exported names differ already at their first octet.
+theorem hi_distinct: $ ~ wp1_memory = wp1_start $;
+--| These are actual octets, in the order in which the host gathers them.
+theorem hi_textSeq: $ seq_of hi_text (Tb1 u1) seq_octets $;
+--| Both descriptor words and the output fit the declared segment length.
+theorem hi_imageSeq: $ seq_of hi_image (Tb1 (Tb1 u2)) seq_octets $;
+--| Both imports are looked up at their own structural types.
+theorem hi_fd: $ w32_funcAt hi_module mz (w32_import wp1_module wp1_write mz) wp1_ioSig $;
+theorem hi_exit: $ w32_funcAt hi_module u1 (w32_import wp1_module wp1_exit u1) wp1_exitSig $;
+--| The entry point has neither arguments nor results.
+theorem hi_start: $ w32_funcAt hi_module u2 (w32_defined u2 mz hi_code) (w32_sig mz mz) $;
+--| Memory zero is fixed at one page.
+theorem hi_limits: $ w32_memLimits hi_module u1 u1 $;
