@@ -1,145 +1,145 @@
 #use(std/code)
 #use(std/xref)
 
-#section{ADR22: Objects In The Core, Kinds, And Rights From Dialects}::
+#section(prefix: "ADR" n: 22){Objects In The Core, Kinds, And Rights From Dialects}::
 
-Accepted in its main lines, 2026-12-23; what an item calls proposed is not agreed; ADR22.6, ADR22.8, ADR22.10,
-ADR22.16 and ADR22.18 superseded in part by ADR24. Concerns
-#doc-ref("yair/core") and #doc-ref("yair/ref"); builds on ADR2, ADR7, ADR11 and ADR15; changes Y2, Y4.5, Y6, Y7,
-Y8.9, Y9, Y10 and Y13, and replaces the draft of #code{ref}. It supersedes ADR11.6, ADR11.8, ADR11.10 and
-ADR11.18, and takes back "no equality" from ADR2.4, ADR7.4, ADR15.2 and ADR20.11
+Accepted in its main lines, 2026-12-23; what an item calls proposed is not agreed; #ref{ADR22.6}, #ref{ADR22.8}, #ref{ADR22.10},
+#ref{ADR22.16} and #ref{ADR22.18} superseded in part by #ref{ADR24}. Concerns
+#doc-ref("yair/core") and #doc-ref("yair/ref"); builds on #ref{ADR2}, #ref{ADR7}, #ref{ADR11} and #ref{ADR15}; changes #ref{Y2}, #ref{Y4.5}, #ref{Y6}, #ref{Y7},
+#ref{Y8.9}, #ref{Y9}, #ref{Y10} and #ref{Y13}, and replaces the draft of #code{ref}. It supersedes #ref{ADR11.6}, #ref{ADR11.8}, #ref{ADR11.10} and
+#ref{ADR11.18}, and takes back "no equality" from #ref{ADR2.4}, #ref{ADR7.4}, #ref{ADR15.2} and #ref{ADR20.11}
 
 #section{Context}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR22.1} The draft of #code{ref} put objects, their ops and their layout into 1 dialect. Weak
+			The draft of #code{ref} put objects, their ops and their layout into 1 dialect. Weak
 			references, immutable values, freezing, small numbers and values of a host each wanted a place in it, and
 			each would have changed programs already checked
 		#item
-			#strong{ADR22.2} #code{(is t v)} asked for the exact type of an #code{any} at run time (ADR11.6), which
-			costs space in every value and fixes a fat pointer as the representation (ADR11.10)
+			#code{(is t v)} asked for the exact type of an #code{any} at run time (#ref{ADR11.6}), which
+			costs space in every value and fixes a fat pointer as the representation (#ref{ADR11.10})
 		#item
-			#strong{ADR22.3} A language needs identity, and an opaque value had no equality (ADR2, ADR11.18): a frontend
+			A language needs identity, and an opaque value had no equality (#ref{ADR2}, #ref{ADR11.18}): a frontend
 			would keep a number of its own in every object
 		#item
-			#strong{ADR22.4} The Lisp gets a compiler that runs inside the compiled program, so code made at run time
+			The Lisp gets a compiler that runs inside the compiled program, so code made at run time
 			meets code made before
 
 #section{Decision}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR22.5} Objects are state of the core: a kind, slots of #code{any}, octets (Y2.7). The ops that
-			read and write them are of the core and take an #code{any} (Y6.13 to Y6.19). The core makes no object
+			Objects are state of the core: a kind, slots of #code{any}, octets (#ref{Y2.7}). The ops that
+			read and write them are of the core and take an #code{any} (#ref{Y6.13} to #ref{Y6.19}). The core makes no object
 		#item
-			#strong{ADR22.6} Every #code{any} has a kind, a word; its lowest bit says whether its dialect gives the
-			right to compare (Y2.8). #code{is} goes: #code{any-get-kind} is the only test at run time. Proposed: the numbers, 0 for a
+			Every #code{any} has a kind, a word; its lowest bit says whether its dialect gives the
+			right to compare (#ref{Y2.8}). #code{is} goes: #code{any-get-kind} is the only test at run time. Proposed: the numbers, 0 for a
 			#code{code} value and 1 for an ordinary object
 		#item
-			#strong{ADR22.7} #code{any-eq} is in the core (Y6.14). Proposed, its laws: it is an equivalence, what it
+			#code{any-eq} is in the core (#ref{Y6.14}). Proposed, its laws: it is an equivalence, what it
 			calls equal behaves the same from then on, and it depends on the 2 values only; it does not say that 2
 			objects made apart differ
 		#item
-			#strong{ADR22.8} The ops ask for rights, #code{any_readable}, #code{any_writable} and, for #code{any-eq},
-			#code{any_comparable}, that the core states and does not prove (Y6.15). The dialect that owns a kind proves
-			them for its objects, with or without a condition (Y10.7). A #code{code} value has none
+			The ops ask for rights, #code{any_readable}, #code{any_writable} and, for #code{any-eq},
+			#code{any_comparable}, that the core states and does not prove (#ref{Y6.15}). The dialect that owns a kind proves
+			them for its objects, with or without a condition (#ref{Y10.7}). A #code{code} value has none
 		#item
-			#strong{ADR22.9} Proposed: a right is about a whole value. A finer grain is open (YD26)
+			Proposed: a right is about a whole value. A finer grain is open (#ref{YD26})
 		#item
-			#strong{ADR22.10} #code{ref} is 1 such dialect: kind 1, the ordinary object, both rights without condition,
+			#code{ref} is 1 such dialect: kind 1, the ordinary object, both rights without condition,
 			and the maker #code{ref_new}. Sizes are in octets and are words of the platform. No types and no null: a slot
 			starts as #code{(ref_empty)}
 		#item
-			#strong{ADR22.11} A maker is a terminator of 2 targets, #code{ok} and #code{fail}, each a block with its
+			A maker is a terminator of 2 targets, #code{ok} and #code{fail}, each a block with its
 			arguments, ghost arguments and theorem, as in #code{jump}. #code{ok} gets the object first; by convention
-			#code{fail} gets the same further arguments (Y7.5, YR9.1)
+			#code{fail} gets the same further arguments (#ref{Y7.5}, #ref{YR9.1})
 		#item
-			#strong{ADR22.12} Proposed: there is 1 object without slots and octets (YR9.3)
+			Proposed: there is 1 object without slots and octets (#ref{YR9.3})
 		#item
-			#strong{ADR22.13} The layout of objects belongs to a bottom layer, written for a set of dialects (Y10.8).
+			The layout of objects belongs to a bottom layer, written for a set of dialects (#ref{Y10.8}).
 			The specification allows a kind in a header and a kind in a fat pointer alike. Objects may move, and code
 			made at run time is collected
 		#item
-			#strong{ADR22.14} Proposed, as a direction for the generic layer on amd64: an #code{any} is 1 word whose kind
-			comes from the range of addresses it lies in (YR11.1)
+			Proposed, as a direction for the generic layer on amd64: an #code{any} is 1 word whose kind
+			comes from the range of addresses it lies in (#ref{YR11.1})
 		#item
-			#strong{ADR22.15} A program that can compile at run time fixes its world: 1 image has 1 set of dialects,
-			representations, calling conventions, 1 bottom layer and 1 collector (Y10.6). Proposed: what Y10.6 lists
+			A program that can compile at run time fixes its world: 1 image has 1 set of dialects,
+			representations, calling conventions, 1 bottom layer and 1 collector (#ref{Y10.6}). Proposed: what #ref{Y10.6} lists
 			under it
+		#item(n: 34)
+			The proofs of a module are checked against the core and the dialects it declares, and
+			nothing else (#ref{Y4.5})
 		#item
-			#strong{ADR22.34} The proofs of a module are checked against the core and the dialects it declares, and
-			nothing else (Y4.5)
-		#item
-			#strong{ADR22.35} A race on an object is not UB: a read gives a value that was written, a slot whole, octets
-			one by one (Y9.6)
+			A race on an object is not UB: a read gives a value that was written, a slot whole, octets
+			one by one (#ref{Y9.6})
 
 #section{Reasons}
-	#list(style: "-")
-		#item
-			#strong{ADR22.16} A value of a kind whose dialect a module does not use cannot be touched, and no rule says
-			so: its proofs are checked without the theorem (ADR22.34), unless its #code{pre} hands it the right. A rule
+	#list(indexed: #t)
+		#item(n: 16)
+			A value of a kind whose dialect a module does not use cannot be touched, and no rule says
+			so: its proofs are checked without the theorem (#ref{ADR22.34}), unless its #code{pre} hands it the right. A rule
 			about the names in slots would not do, as a lemma of the module could use the theorem inside. So a new
 			dialect adds kinds and changes no checked module
 		#item
-			#strong{ADR22.36} The rights of an ordinary object hold without condition, so a race cannot be UB, or a
-			checked program would reach UB without an #code{assume} (ADR22.35). A program that must be deterministic
+			The rights of an ordinary object hold without condition, so a race cannot be UB, or a
+			checked program would reach UB without an #code{assume} (#ref{ADR22.35}). A program that must be deterministic
 			proves that it has no race
 		#item
-			#strong{ADR22.37} The targets of a maker are blocks and not #code{code} values: a #code{code} value takes no
-			ghost arguments, and a contract over one that mentions another, such as a saved return, is circular (YD2)
-		#item
-			#strong{ADR22.17} The right to write an ordinary object holds without condition, so nothing added later can
-			break a proof about one. Proposed: an object that can lose a right would be of another kind (YR8.4)
-		#item
-			#strong{ADR22.18} Comparison asks for a right of its own, so a module without it cannot observe identity and
+			The targets of a maker are blocks and not #code{code} values: a #code{code} value takes no
+			ghost arguments, and a contract over one that mentions another, such as a saved return, is circular (#ref{YD2})
+		#item(n: 17)
+			The right to write an ordinary object holds without condition, so nothing added later can
+			break a proof about one. Proposed: an object that can lose a right would be of another kind (#ref{YR8.4})
+		#item(n: 18)
+			Comparison asks for a right of its own, so a module without it cannot observe identity and
 			its determinism can be proven. The lowest bit is the 1 thing a kind tells everyone; whether it alone gives
 			the right is open (YD29)
-		#item
-			#strong{ADR22.19} Slots are of the core, so reachability is, and a collector needs to know no dialect but
-			one that keeps state of its own in an object (Y8.9)
-		#item
-			#strong{ADR22.20} A maker as a terminator makes the arguments it passes on the whole root set at the only
+		#item(n: 19)
+			Slots are of the core, so reachability is, and a collector needs to know no dialect but
+			one that keeps state of its own in an object (#ref{Y8.9})
+		#item(n: 20)
+			A maker as a terminator makes the arguments it passes on the whole root set at the only
 			place a collection happens, and gives the facts about the new object without a test at every site
-		#item
-			#strong{ADR22.21} Equality costs 1 comparison under either layout and is right under a collector that moves.
+		#item(n: 21)
+			Equality costs 1 comparison under either layout and is right under a collector that moves.
 			Silence about objects made apart leaves a maker free to share what nothing could tell apart
-		#item
-			#strong{ADR22.22} Every check at run time has a proof that replaces it: a kind comes from a branch or from a
+		#item(n: 22)
+			Every check at run time has a proof that replaces it: a kind comes from a branch or from a
 			theorem, for 1 value or for all slots of an object
 
 #section{Turned Down}
-	#list(style: "-")
-		#item
-			#strong{ADR22.23} A type of an object in the core, read by an op: a frontend keeps it in a slot or in the
+	#list(indexed: #t)
+		#item(n: 23)
+			A type of an object in the core, read by an op: a frontend keeps it in a slot or in the
 			octets, and the core stays without a data model
-		#item: #strong{ADR22.24} A null kind: an object without slots and octets stands in its place
-		#item
-			#strong{ADR22.25} A comparison whose answer 0 means nothing for some objects, so that a collector may merge
+		#item(n: 24): A null kind: an object without slots and octets stands in its place
+		#item(n: 25)
+			A comparison whose answer 0 means nothing for some objects, so that a collector may merge
 			them: the trace would depend on when it runs
-		#item
-			#strong{ADR22.26} Reference counting, probably: freeing a long chain recurses, and counting needs to know
+		#item(n: 26)
+			Reference counting, probably: freeing a long chain recurses, and counting needs to know
 			where a copy dies
-		#item
-			#strong{ADR22.27} A maker that returns an error bit: every site tests it, and nothing is known of the object
+		#item(n: 27)
+			A maker that returns an error bit: every site tests it, and nothing is known of the object
 			before the test
-		#item
-			#strong{ADR22.28} Weak references, freezing, immutable values and finalizers in #code{ref}: if they come, they
-			are kinds of other dialects (YR12); whether freezing comes is not decided, and finalizers wait for an
+		#item(n: 28)
+			Weak references, freezing, immutable values and finalizers in #code{ref}: if they come, they
+			are kinds of other dialects (#ref{YR12}); whether freezing comes is not decided, and finalizers wait for an
 			interface to the collector
 
 #section{Consequences}
-	#list(style: "-")
-		#item
-			#strong{ADR22.29} The exact type of a #code{code} value is known by proof only (Y6.12). WASM
-			#code{call_indirect} has to keep a mark of the signature beside the value and test that; WF4.3 and WF5.7
-			still speak of tables and of #code{is} (ADR11.15) and are to be rewritten
-		#item
-			#strong{ADR22.30} #code{any} is no fat pointer by default (ADR11.10): only a kind must be readable from it
-		#item
-			#strong{ADR22.31} Tables are gone from the core (ADR6): an object of slots only takes their place, and block
-			parameters are the root set (ADR15.2)
-		#item
-			#strong{ADR22.32} The object layer of the bootstrap compiler, #code{refboot}, is a stand-in for this and is
+	#list(indexed: #t)
+		#item(n: 29)
+			The exact type of a #code{code} value is known by proof only (#ref{Y6.12}). WASM
+			#code{call_indirect} has to keep a mark of the signature beside the value and test that; #ref{WF4.3} and #ref{WF5.7}
+			still speak of tables and of #code{is} (#ref{ADR11.15}) and are to be rewritten
+		#item(n: 30)
+			#code{any} is no fat pointer by default (#ref{ADR11.10}): only a kind must be readable from it
+		#item(n: 31)
+			Tables are gone from the core (#ref{ADR6}): an object of slots only takes their place, and block
+			parameters are the root set (#ref{ADR15.2})
+		#item(n: 32)
+			The object layer of the bootstrap compiler, #code{refboot}, is a stand-in for this and is
 			replaced by it; nothing was proven about its lowering
-		#item
-			#strong{ADR22.33} Open: a maker in the core (YD25), the grain of rights (YD26), rights and threads (YD27),
-			who numbers the kinds (YD28), the right to compare from the bit alone (YD29)
+		#item(n: 33)
+			Open: a maker in the core (#ref{YD25}), the grain of rights (#ref{YD26}), rights and threads (#ref{YD27}),
+			who numbers the kinds (#ref{YD28}), the right to compare from the bit alone (YD29)

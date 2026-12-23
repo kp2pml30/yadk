@@ -1,72 +1,72 @@
 #use(std/code)
 #use(std/xref)
 
-#section{ADR23: yart Is Made Of Parts, And A Program Starts From 1 Object}::
+#section(prefix: "ADR" n: 23){yart Is Made Of Parts, And A Program Starts From 1 Object}::
 
-Accepted, 2026-12-23. Concerns #doc-ref("yart/index"); builds on ADR21 and ADR22; supersedes ADR21.4 and ADR21.10
-where they name #code{yart_proc_start} and its parameters, and ADR20.39 where it puts the startup into
+Accepted, 2026-12-23. Concerns #doc-ref("yart/index"); builds on #ref{ADR21} and #ref{ADR22}; supersedes #ref{ADR21.4} and #ref{ADR21.10}
+where they name #code{yart_proc_start} and its parameters, and #ref{ADR20.39} where it puts the startup into
 #code{yart-impl}
 
 #section{Context}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR23.1} ADR21 hands the first block its ways to end, its sources and its sinks as parameters. A program
+			#ref{ADR21} hands the first block its ways to end, its sources and its sinks as parameters. A program
 			also needs arguments, an environment and files, and each more parameter changes the type of that block
 		#item
-			#strong{ADR23.2} The stream of a system and that of another module are used in the same way, but what is behind
+			The stream of a system and that of another module are used in the same way, but what is behind
 			them is state of different types
 
 #section{Decision}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR23.3} #code{yart} is made of parts, each with contracts of its own: 1 for the entry, 1 for IO, 1 for
+			#code{yart} is made of parts, each with contracts of its own: 1 for the entry, 1 for IO, 1 for
 			files
 		#item
-			#strong{ADR23.4} The block that a program provides is #code{yart_entry}. It replaces #code{yart_proc_start}
+			The block that a program provides is #code{yart_entry}. It replaces #code{yart_proc_start}
 		#item
-			#strong{ADR23.5} It takes 1 object, a plain #code{any}. Its contract gives the right to read the given slots and
+			It takes 1 object, a plain #code{any}. Its contract gives the right to read the given slots and
 			octets, and no right to write them. No type and no op is added for it
 		#item
-			#strong{ADR23.6} The slots are #code{ok}, #code{fail}, #code{args}, #code{env}, #code{file_streams} and
-			#code{preopened_dirs}. #code{ok} and #code{fail} are the #code{code} values of ADR21.4;
+			The slots are #code{ok}, #code{fail}, #code{args}, #code{env}, #code{file_streams} and
+			#code{preopened_dirs}. #code{ok} and #code{fail} are the #code{code} values of #ref{ADR21.4};
 			#code{fail} takes no argument, and on Linux it is always #code{exit(1)}
 		#item
-			#strong{ADR23.7} In #code{file_streams} 0, 1 and 2 are stdin, stdout and stderr, as always
+			In #code{file_streams} 0, 1 and 2 are stdin, stdout and stderr, as always
 		#item
-			#strong{ADR23.8} The contract of IO is generic over a type #code{T}: the streams of the system are over one
+			The contract of IO is generic over a type #code{T}: the streams of the system are over one
 			#code{T}, those of another module over another. How it is stated is open
 		#item
-			#strong{ADR23.9} There is no clock for now, neither a part nor a slot
+			There is no clock for now, neither a part nor a slot
 		#item
-			#strong{ADR23.10} #code{yart} bridges the bottoms of the platforms for the programs of this project. A program
+			#code{yart} bridges the bottoms of the platforms for the programs of this project. A program
 			may use a bottom directly, as the SX compiler does. Start code belongs to the bottom
 
 #section{Reasons}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR23.11} With 1 object the type of the first block stays the same whatever is handed over, and the
+			With 1 object the type of the first block stays the same whatever is handed over, and the
 			contract alone says what is in it
-		#item: #strong{ADR23.12} A contract over an #code{any} needs only the rights that the core has (Y6.15)
+		#item: A contract over an #code{any} needs only the rights that the core has (#ref{Y6.15})
 
 #section{Turned Down}
-	#list(style: "-")
-		#item: #strong{ADR23.13} The name #code{yart_unix} for the part of the entry
+	#list(indexed: #t)
+		#item: The name #code{yart_unix} for the part of the entry
 		#item
-			#strong{ADR23.14} 1 list of handles, with the directories after the 3 streams: they are 2 slots
-		#item
-			#strong{ADR23.19} A kind that can only be read, for the object of ADR23.5: how a maker would fill such an object,
+			1 list of handles, with the directories after the 3 streams: they are 2 slots
+		#item(n: 19)
+			A kind that can only be read, for the object of #ref{ADR23.5}: how a maker would fill such an object,
 			or an array, is a problem of its own
 		#item
-			#strong{ADR23.20} Events from the ops of a bottom only. A program is proven against the traces of what it calls,
-			and what is below must satisfy those axioms, so ADR20.8 and ADR21.7 stay
+			Events from the ops of a bottom only. A program is proven against the traces of what it calls,
+			and what is below must satisfy those axioms, so #ref{ADR20.8} and #ref{ADR21.7} stay
 
 #section{Consequences}
-	#list(style: "-")
-		#item
-			#strong{ADR23.15} ADR21.5 to ADR21.9 stay: how a program ends, sinks and sources, no imports, events, and that
+	#list(indexed: #t)
+		#item(n: 15)
+			#ref{ADR21.5} to #ref{ADR21.9} stay: how a program ends, sinks and sources, no imports, events, and that
 			only #code{flush} promises output and gives a result
-		#item: #strong{ADR23.16} Y7.4, YR10.4 and YU3.4 change
-		#item
-			#strong{ADR23.17} An ordinary object of #code{ref} is always writable (YR8.4), so the object of ADR23.5 is of
-			another kind, the opaque one of ADR24
-		#item: #strong{ADR23.18} Open: the items YTD of #doc-ref("yart/index")
+		#item(n: 16): #ref{Y7.4}, #ref{YR10.4} and #ref{YU3.4} change
+		#item(n: 17)
+			An ordinary object of #code{ref} is always writable (#ref{YR8.4}), so the object of #ref{ADR23.5} is of
+			another kind, the opaque one of #ref{ADR24}
+		#item(n: 18): Open: the items YTD of #doc-ref("yart/index")

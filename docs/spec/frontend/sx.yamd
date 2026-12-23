@@ -1,5 +1,6 @@
 #use(std/code)
 #use(std/xref)
+#index-prefix("SX")
 
 #section{SX}::
 
@@ -8,156 +9,158 @@ are exported to MM0 definitions, a proof-producing evaluator proves what a run c
 exported definitions to the hand-written ones of R3. Paths below are relative to #code{bootstrap/sx/} unless they
 start with the name of a root of #code{elab/roots} or #code{elab/}
 
-#section{Principles}
-	#list(style: "-")
+#index-sections
+
+#section(n: 0){Principles}
+	#list(indexed: #t)
 		#item
-			#strong{SX0.1} 1 source: a program runs as ordinary ya-lisp, and the same checked data is exported to MM0; there
+			1 source: a program runs as ordinary ya-lisp, and the same checked data is exported to MM0; there
 			is no second copy of the compiler to keep in step
 		#item
-			#strong{SX0.2} Nothing of SX is trusted: the checker, the export, the evaluator, the bridges and the command make
+			Nothing of SX is trusted: the checker, the export, the evaluator, the bridges and the command make
 			declarations and proofs, mm0-c checks them. A bug in them can make a proof fail, never a false theorem
 		#item
-			#strong{SX0.3} A theorem is about the definitions the export made, whatever they are; that they compute what the
-			old definitions describe is what a bridge states (SX6)
+			A theorem is about the definitions the export made, whatever they are; that they compute what the
+			old definitions describe is what a bridge states (#ref{SX6})
 		#item
-			#strong{SX0.4} Pure: no #code{set!}, no host numbers, no closures as values, no effects; recursion is structural
-			or by fuel (SX4.13)
+			Pure: no #code{set!}, no host numbers, no closures as values, no effects; recursion is structural
+			or by fuel (#ref{SX4.13})
 
 #section{Programs}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{SX1.1} #code{(define-sx NAME (DEP ...) FORM ...)}, library #code{(bootstrap sx lang sx)} (#code{lang/sx.scm}),
+			#code{(define-sx NAME (DEP ...) FORM ...)}, library #code{(bootstrap sx lang sx)} (#code{lang/sx.scm}),
 			binds #code{NAME} to the checked program and each function to ya-lisp code compiled from the checked data. A
 			refusal ends the load with #code{SX refused:}
 		#item
-			#strong{SX1.2} #code{DEP} are programs of #code{define-sx}, checked again from their sources; their types and
+			#code{DEP} are programs of #code{define-sx}, checked again from their sources; their types and
 			functions are visible to #code{FORM}, and the program's data lists them closed under deps, deps first
 		#item
-			#strong{SX1.3} #code{FORM} is #code{(define-type NAME (or SHAPE ...))}, #code{(define-type (NAME PARAM ...) (or
+			#code{FORM} is #code{(define-type NAME (or SHAPE ...))}, #code{(define-type (NAME PARAM ...) (or
 			SHAPE ...))} or #code{(define-fn (F (X TYPE) ...) TYPE EXPR)}; #code{SHAPE} is #code{'H} or #code{('H TYPE ...)}
 		#item
-			#strong{SX1.4} #code{EXPR}: a variable; a numeral; #code{'DATUM}; a quasiquote #code{`(H ,E DATUM ...)}; a call
-			#code{(F E ...)} of a top-level SX function or of a function parameter (SX1.8); #code{let}, #code{let*}; #code{(if E E E)};
+			#code{EXPR}: a variable; a numeral; #code{'DATUM}; a quasiquote #code{`(H ,E DATUM ...)}; a call
+			#code{(F E ...)} of a top-level SX function or of a function parameter (#ref{SX1.8}); #code{let}, #code{let*}; #code{(if E E E)};
 			#code{(match E (PAT E) ...)}; #code{(sx-equal? E E)}
 		#item
-			#strong{SX1.5} #code{PAT}: #code{_}, a variable, a numeral, #code{'DATUM}, #code{('H PAT ...)},
+			#code{PAT}: #code{_}, a variable, a numeral, #code{'DATUM}, #code{('H PAT ...)},
 			#code{(or PAT ...)}; the alternatives of an #code{or} bind the same variables
 		#item
-			#strong{SX1.6} #code{if} takes a #code{Bool}, declared #code{(or 'True 'False)}; #code{sx-equal?} is the
+			#code{if} takes a #code{Bool}, declared #code{(or 'True 'False)}; #code{sx-equal?} is the
 			structural equality of 2 values of 1 type, a #code{Bool}
 		#item
-			#strong{SX1.7} A type is a type name with its arguments, a type parameter, or a type variable: a symbol in a
+			A type is a type name with its arguments, a type parameter, or a type variable: a symbol in a
 			#code{define-fn} type that names no type, rigid in the body and instantiated per call
 		#item
-			#strong{SX1.8} A parameter of type #code{(-> A ... R)} takes a top-level function or an own function parameter.
+			A parameter of type #code{(-> A ... R)} takes a top-level function or an own function parameter.
 			Every specialization a program reaches is an instance, so no function value exists at run time or in MM0
-		#item: #strong{SX1.9} A function's result type may be #code{Nat+}, a non-zero #code{Nat}; nothing else has that type
+		#item: A function's result type may be #code{Nat+}, a non-zero #code{Nat}; nothing else has that type
 		#item
-			#strong{SX1.10} The data of a program, which the export reads and nothing else:
+			The data of a program, which the export reads and nothing else:
 			#code{(sx-program (DEP ...) (TYPE ...) (FN ...) (INSTANCE ...))}, documented at the head of #code{lang/sx.scm}
 
 #section{Data}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{SX2.1} A value is a symbol-tagged S-expression: a constant #code{'None}, or a head symbol applied to
+			A value is a symbol-tagged S-expression: a constant #code{'None}, or a head symbol applied to
 			values, #code{('Some x)}, #code{('pair a b)}. A constant is the symbol: #code{'(None)} and #code{('None)} are
 			refused
 		#item
-			#strong{SX2.2} A type is an #code{or} of shapes, with parameters allowed:
+			A type is an #code{or} of shapes, with parameters allowed:
 			#code{(define-type (Option t) (or ('Some t) 'None))}. There are no untagged unions: #code{('Some X) | 'None},
 			never #code{X | 'None}
-		#item: #strong{SX2.3} Heads within 1 #code{or} differ, and a head has 1 arity across all types of a program
+		#item: Heads within 1 #code{or} differ, and a head has 1 arity across all types of a program
 		#item
-			#strong{SX2.4} #code{Nat} is declared with the shapes of #code{(define-type Nat (or 'Z ('B0 Nat) ('B1 Nat)))}, in
+			#code{Nat} is declared with the shapes of #code{(define-type Nat (or 'Z ('B0 Nat) ('B1 Nat)))}, in
 			any order: binary, least significant bit first, no leading zero, so #code{('B0 'Z)} is not a #code{Nat}.
-			#code{Bool} is declared with the shapes of SX1.6
-		#item: #strong{SX2.5} A numeral in source, inside quotes and patterns too, is a #code{Nat} at expansion time; host numbers do not exist
+			#code{Bool} is declared with the shapes of #ref{SX1.6}
+		#item: A numeral in source, inside quotes and patterns too, is a #code{Nat} at expansion time; host numbers do not exist
 		#item
-			#strong{SX2.6} Arithmetic is SX code: #code{nat-inc}, #code{nat-add}, #code{nat-mul}, #code{nat-le} and others
+			Arithmetic is SX code: #code{nat-inc}, #code{nat-add}, #code{nat-mul}, #code{nat-le} and others
 			in #code{lang/nat.scm}, #code{nat-sub}, #code{nat-shr}, #code{nat-mod2k} and others in #code{bootstrap/sx-compiler/src/base.scm}
-		#item: #strong{SX2.7} A word is a #code{Nat} below #code{2^N}; there is no word type
-		#item: #strong{SX2.8} Bytes are a #code{(List Nat)} of octets, #code{Nat}s below 256; there is no bytes primitive
+		#item: A word is a #code{Nat} below #code{2^N}; there is no word type
+		#item: Bytes are a #code{(List Nat)} of octets, #code{Nat}s below 256; there is no bytes primitive
 
 #section{Checker}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{SX3.1} #code{(sx-check DEPS FORMS)} returns the program or #code{(sx-refused KEY MESSAGE (DATUM ...))};
+			#code{(sx-check DEPS FORMS)} returns the program or #code{(sx-refused KEY MESSAGE (DATUM ...))};
 			a syntax refusal comes already at expansion
 		#item
-			#strong{SX3.2} Refused, by key
+			Refused, by key
 			#list(style: "-")
-				#item: #code{syntax}: a form or expression outside SX1.3 to SX1.5
-				#item: #code{host-number}: a number that is not a numeral of SX2.5
+				#item: #code{syntax}: a form or expression outside #ref{SX1.3} to #ref{SX1.5}
+				#item: #code{host-number}: a number that is not a numeral of #ref{SX2.5}
 				#item: #code{set!}
 				#item: #code{closure}: a #code{lambda}, a function or a function parameter used as a value
 				#item: #code{non-sx-call}: a call of a non-SX function, a variable applied
 				#item: #code{fn-param}: a function type other than a parameter's, data passed for a function, a function with function parameters passed
 				#item: #code{type}: a mismatch, an unknown type, wrong type arguments, a match on a value of a type variable, a type not determined, #code{Nat+} other than as a result
-				#item: #code{overlap}, #code{arity}: SX2.3 broken, a constructor with the wrong number of arguments
+				#item: #code{overlap}, #code{arity}: #ref{SX2.3} broken, a constructor with the wrong number of arguments
 				#item: #code{canonical}: #code{Nat} or #code{Bool} declared otherwise; a #code{'B0} whose argument is not known non-zero; a #code{Nat+} result not known non-zero
 				#item: #code{non-exhaustive}, #code{unreachable}: a #code{match} that does not cover its type, an arm no value reaches
 				#item: #code{or-pattern}: alternatives binding different variables
 				#item: #code{duplicate}, #code{shadow}, #code{unbound}: a name defined twice, a binder hiding a variable or a function, an unbound variable
-				#item: #code{name}, #code{mangle}: SX3.3 broken
+				#item: #code{name}, #code{mangle}: #ref{SX3.3} broken
 				#item: #code{dep}: a dep that is not the checker's program of its sources
 		#item
-			#strong{SX3.3} Names are a letter, then letters, digits, #code{-}, #code{?} and #code{->}, without #code{--};
-			distinct names have distinct MM0 names (SX4.3), which do not start with a prefix of the encoding (#code{sx_},
+			Names are a letter, then letters, digits, #code{-}, #code{?} and #code{->}, without #code{--};
+			distinct names have distinct MM0 names (#ref{SX4.3}), which do not start with a prefix of the encoding (#code{sx_},
 			#code{sxe_}, #code{sxn_}, #code{sxr_}, #code{sxt_}, #code{sym_}, #code{ws_}, #code{natv}, #code{rec_}) and are
 			not names the recursion generator makes (#code{rec/names.scm})
-		#item: #strong{SX3.4} Exhaustiveness takes #code{Nat} as canonical: #code{'B0} holds a #code{Nat+}
-		#item: #strong{SX3.5} Not checked here: termination and mutual recursion, which the export refuses (SX4.14)
+		#item: Exhaustiveness takes #code{Nat} as canonical: #code{'B0} holds a #code{Nat+}
+		#item: Not checked here: termination and mutual recursion, which the export refuses (#ref{SX4.14})
 
 #section{Export}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{SX4.1} #code{(generate F (sx-export PROGRAM [PREFIX [DEP-PREFIXES [TYPING]]]))}, library
+			#code{(generate F (sx-export PROGRAM [PREFIX [DEP-PREFIXES [TYPING]]]))}, library
 			#code{(bootstrap sx export export)}, adds the program's declarations to the unit #code{F}, which imports
 			#code{bootstrap/sx/export/rec} itself or through a dep's unit; the unit's #code{.mm0} lists them, as for every unit
 		#item
-			#strong{SX4.2} A name already in the environment is taken when its declaration is the one the export makes, up
+			A name already in the environment is taken when its declaration is the one the export makes, up
 			to the names of variables, else the export fails. So a program is exported in 1 unit, and that unit is imported
 			where its dependents are exported
 		#item
-			#strong{SX4.3} Names: #code{-} becomes #code{_}, #code{?} becomes #code{__p}, #code{->} becomes #code{__t}
+			Names: #code{-} becomes #code{_}, #code{?} becomes #code{__p}, #code{->} becomes #code{__t}
 			(#code{enc/gen.scm}); #code{PREFIX} goes before the names of functions and types, so after #code{sx_is},
 			#code{sxr_} or #code{sxt_} in a type's declarations: with #code{c_}, #code{r34-compile} is #code{c_r34_compile}, #code{Module} is #code{sx_isc_Module}. The
 			program declaring #code{Nat} has no prefix
 		#item
-			#strong{SX4.4} Symbol #code{S}: #code{def sym_S: class}, the number whose base-256 digits, least significant
+			Symbol #code{S}: #code{def sym_S: class}, the number whose base-256 digits, least significant
 			first, are the UTF-8 octets of the name, written in #code{Tb0} / #code{Tb1} over #code{mz} without a leading
 			#code{Tb0}. No global table: every unit computes the same #code{sym_S}. #code{sym_S_ne_T} separates the heads of
 			1 type
 		#item
-			#strong{SX4.5} Node: #code{sx_node S A = ws_pr S A} on the tagged pairs of #code{model/wasm/core/pair};
+			Node: #code{sx_node S A = ws_pr S A} on the tagged pairs of #code{model/wasm/core/pair};
 			argument list #code{mz} or #code{ws_pr X L}. Constructor of arity #code{k}, at most 8:
 			#code{sx_S (X1 .. Xk) = sx_node sym_S (ws_pr X1 (.. (ws_pr Xk mz)))}, a constant #code{sx_S = sx_node sym_S mz}.
 			Access: #code{sx_head}, #code{sx_args}, #code{sx_arg1} to #code{sx_arg8} (#code{enc/node.mm0})
 		#item
-			#strong{SX4.6} Type #code{T}: its rule #code{sxr_T}, the relation of 1 derivation step;
+			Type #code{T}: its rule #code{sxr_T}, the relation of 1 derivation step;
 			#code{sx_isT (T.. X): wff} is #code{sx_ind (sxr_T T..) X}, the least class closed under the constructors;
 			#code{sxt_T} the class of its values. A type parameter is a class #code{T}, its condition #code{a ec. T}. Per
 			type also the intros #code{sx_isT_S}, the induction #code{sx_isTInd} and #code{sx_isTSized}
 		#item
-			#strong{SX4.7} Types are predicates: a definition is total on all sets, with junk outside its type, and a
+			Types are predicates: a definition is total on all sets, with junk outside its type, and a
 			theorem that needs a type takes #code{sx_isT X} as a premise
 		#item
-			#strong{SX4.8} Recursive groups of types share their parameters; refused: non-uniform recursion, a shape
+			Recursive groups of types share their parameters; refused: non-uniform recursion, a shape
 			recursing more than twice, a shape of more than 8 arguments
 		#item
-			#strong{SX4.9} Function #code{f}: #code{def f (X1 .. Xn: class): class} without dummies. #code{if C A B} is
+			Function #code{f}: #code{def f (X1 .. Xn: class): class} without dummies. #code{if C A B} is
 			#code{ws_if (C = sx_True) A B}, or #code{ws_if (A = B) ..} when #code{C} is #code{(sx-equal? A B)}; #code{match} is #code{ws_if TEST BODY REST}, #code{TEST} the head tests
 			#code{sx_head P = sym_S} at the pattern's paths of #code{sx_argK}, the last arm untested
 		#item
-			#strong{SX4.10} Helpers: #code{let x} is #code{def f_x} over the parameters its value uses, a scrutinee that is
+			Helpers: #code{let x} is #code{def f_x} over the parameters its value uses, a scrutinee that is
 			not a variable, or a leaf, #code{def f__K}, so terms are shared, not copied; an instance at function arguments #code{g ..} is
 			#code{f__at_g ..}
 		#item
-			#strong{SX4.11} Per function: #code{fEq} (congruence), #code{fSet} (sethood), #code{fTy} (the parameters' types give the result's)
+			Per function: #code{fEq} (congruence), #code{fSet} (sethood), #code{fTy} (the parameters' types give the result's)
 			and #code{fNz} for a #code{Nat+} result. #code{TYPING} #code{#t}, the default, refuses a function it cannot type;
 			#code{'best} leaves it and its callers untyped
 		#item
-			#strong{SX4.12} A recursive #code{f} goes through #code{(bootstrap sx rec gen)} (#code{rec/gen.scm}) on its packed
+			A recursive #code{f} goes through #code{(bootstrap sx rec gen)} (#code{rec/gen.scm}) on its packed
 			argument #code{X}: #code{X1}, or #code{ws_pr X1 (.. (ws_pr Xn-1 Xn))}. #code{f__rc_step (R X)} is the body
 			with a call written #code{rec_app R t}, under the guard of the measure's parameter #code{P} (#code{sx_isNat P}
 			or #code{sx_sized P}, else #code{mz}); #code{f__rc_L} the calls with the guard of each call site,
@@ -165,137 +168,139 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 			#code{f_eq: ws_isSet X1 -> .. -> f X1 .. = f__rc_step f__rc_G X}, no typing premise; when the body's sethood is
 			not found, #code{ws_isSet (f__rc_step f__rc_G X)} is 1 more premise
 		#item
-			#strong{SX4.13} The graph is a function by #code{rec_eq} (#code{rec/rec.mm0}) from a natural measure that every
+			The graph is a function by #code{rec_eq} (#code{rec/rec.mm0}) from a natural measure that every
 			call lowers, 1 local theorem #code{f__rc_dec<i>} per call site. The export picks, in this order
 			#list(style: "-")
 				#item: structural on a #code{Nat}: #code{natv} of a parameter that every call takes to an #code{sx_arg1} chain of it
 				#item: structural on a value: #code{sx_size} of a parameter that every call takes to an #code{sx_argK} chain of it, under the guard #code{sx_sized}
 				#item: fuel: #code{natv} of a #code{Nat} parameter that a call takes to #code{nat-pred} of it under the test that it is not #code{'Z}
 		#item
-			#strong{SX4.14} Refused: no such measure, a call that does not lower it, a recursive call in a recursive call's
+			Refused: no such measure, a call that does not lower it, a recursive call in a recursive call's
 			argument, a recursive call's argument using a value bound after a recursive call, mutual recursion of
 			functions, a recursive function without arguments. A run makes each recursive call that it gets to, so also
 			refused: a call that the value does not use, as in #code{(let ((r (f x))) 'Z)}, and one that is lowered only under
 			a test of the function that it is an argument of
 		#item
-			#strong{SX4.15} A worklist loop is a fuel loop, #code{loop(n, s) = if done s then s else loop(n - 1, step s)};
+			A worklist loop is a fuel loop, #code{loop(n, s) = if done s then s else loop(n - 1, step s)};
 			#code{rec/fold} relates it to #code{foldVal}, as #code{bootstrap/sx-compiler/rec/r34} does for #code{r34_fin}
 
 #section{Evaluator}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{SX5.1} #code{(bootstrap sx eval eval)} (#code{eval/eval.scm}) computes a closed term call by value and proves
+			#code{(bootstrap sx eval eval)} (#code{eval/eval.scm}) computes a closed term call by value and proves
 			#code{TERM = VALUE} by refine terms over the exported definitions, their #code{f_eq} and congruences, and the
 			rules #code{sxe_*} of the unit #code{bootstrap/sx/eval/lemmas}
 		#item
-			#strong{SX5.2} #code{ws_if} is decided by proving its condition or its negation; distinct heads by
+			#code{ws_if} is decided by proving its condition or its negation; distinct heads by
 			#code{sym_S_ne_T}, or by a generated numeral inequality
 		#item
-			#strong{SX5.3} Sharing: each compound value is 1 def #code{PREFIX_vN}; each call on values is evaluated once,
+			Sharing: each compound value is 1 def #code{PREFIX_vN}; each call on values is evaluated once,
 			its proof copied when short and at its first 2 uses, then a theorem #code{PREFIX_cN}; a call on a compound
 			value goes through 1 case lemma per path that the body of its function takes, #code{PREFIX_sN}, whose
 			hypotheses are the calls and the facts that the path needs
 		#item
-			#strong{SX5.4} #code{(sx-eval-goals ENV PREFIX GOALS [OPTIONS])} gives #code{pub NAME: EXPR = VALUE} per goal,
+			#code{(sx-eval-goals ENV PREFIX GOALS [OPTIONS])} gives #code{pub NAME: EXPR = VALUE} per goal,
 			its helpers local; #code{OPTIONS} an alist of #code{intros}, #code{rules}, #code{equations}, #code{congs},
 			#code{ctors}, #code{nes}, and #code{(mutation . M)}, a negative control
-		#item: #strong{SX5.5} Values deeper than 256 in a statement are tied to theirs by #code{PREFIX_bN}, for mm0-c's stack
+		#item: Values deeper than 256 in a statement are tied to theirs by #code{PREFIX_bN}, for mm0-c's stack
 		#item
-			#strong{SX5.6} Lazy branches: in a call whose arguments are all ground, or inside a case lemma, the parameters
+			Lazy branches: in a call whose arguments are all ground, or inside a case lemma, the parameters
 			its definition uses only in branches of its #code{ws_if} are not evaluated before it is unfolded, so only the
 			branch taken runs; such calls on ground values are memoized as calls on values are. Other calls are by value
-			(SXD7)
+			(#ref{SXD7})
 
 #section{Bridges}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{SX6.1} A bridge of an exported #code{g} to an old #code{o} is #code{decode (g X) = o (decode X)}, or
+			A bridge of an exported #code{g} to an old #code{o} is #code{decode (g X) = o (decode X)}, or
 			#code{<->} when #code{o} is a #code{wff}, for every typed #code{X}
 		#item
-			#strong{SX6.2} Decoders #code{sxb_*} (#code{bootstrap/sx-compiler/decode/}, #code{bootstrap/sx-compiler/README.md}; WASM's in
+			Decoders #code{sxb_*} (#code{bootstrap/sx-compiler/decode/}, #code{bootstrap/sx-compiler/README.md}; WASM's in
 			#code{bootstrap/sx-compiler/bridge/wasm}): #code{natv} for #code{Nat} to
 			the ZF numeral; #code{sxb_irl} for lists to #code{ir_pair} chains; #code{sxb_bytes} for octet lists to byte
 			strings; #code{sxb_case} for enums to tags; #code{sxb_opt}; a #code{Bool} #code{C} as #code{C = sx_True};
 			#code{sxb_mod} for WASM modules; #code{sxb_nats}
 		#item
-			#strong{SX6.3} Bridges of the compiler are #code{sxc_*} in #code{bootstrap/sx-compiler/bridge/}, 1 unit per old source file. A
+			Bridges of the compiler are #code{sxc_*} in #code{bootstrap/sx-compiler/bridge/}, 1 unit per old source file. A
 			bridge is proved by #code{f_eq}, the decoders' equations and the callees' bridges, by induction on the typed
 			argument for a recursive #code{g}
 		#item
-			#strong{SX6.4} The old definitions of R3 are not edited. The old theorems are universal, so they are
+			The old definitions of R3 are not edited. The old theorems are universal, so they are
 			instantiated at decoded values (#code{M := sxb_mod m}); none is proved again
 		#item
-			#strong{SX6.5} #code{sxtop_final} (#code{bootstrap/sx-compiler/top/final.mm0}): #code{r34_e2e} (#code{e2e/r34.mm0}) for the generated compiler
+			#code{sxtop_final} (#code{bootstrap/sx-compiler/top/final.mm0}): #code{r34_e2e} (#code{e2e/r34.mm0}) for the generated compiler
 			#code{c_r34_compile} itself, its result decoded, for typed inputs. It is partial: #code{c_r34_fin m = sx_Some V}
-			is a premise, and the bridges not proved yet are premises too (SXD4)
+			is a premise, and the bridges not proved yet are premises too (#ref{SXD4})
 		#item
-			#strong{SX6.6} #code{sxc_e2e} (#code{cmd/e2e.mm0}): from a theorem #code{c_r34_compile Mi Ai Bi Ki = sx_ok O}
-			of SX7, the old premises for the decoded module and the composite bridge, #code{r34_e2e} for
+			#code{sxc_e2e} (#code{cmd/e2e.mm0}): from a theorem #code{c_r34_compile Mi Ai Bi Ki = sx_ok O}
+			of #ref{SX7}, the old premises for the decoded module and the composite bridge, #code{r34_e2e} for
 			the ELF #code{sxb_bytes O}
 
 #section{Commands}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{SX7.1} #code{ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--strip] [--control
+			#code{ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--strip] [--control
 			out|result|differ|input] [--unit PATH] [--long]} (#code{cmd/driver/sx.sh}): a certifying run of an SX function
 		#item
-			#strong{SX7.2} #code{RUNNER} is a library of a root (#code{elab/roots}) whose #code{cmd} is
+			#code{RUNNER} is a library of a root (#code{elab/roots}) whose #code{cmd} is
 			#code{(sx-command (unit LIB ...) (prefix . P) (program . PROGRAM) (fn . F) (code . CLOSURE) (mode M) (options
 			. EVAL-OPTIONS) [(facts (PRED X ...) ...)])}, #code{LIB} the export unit of #code{PROGRAM}. Runners: #code{cmd/sqrt}, #code{cmd/demo},
 			#code{cmd/data}, #code{cmd/tabs}, #code{cmd/cc} (#code{r34-compile}), #code{cmd/sxc} (#code{sxc-main}, the SX compiler)
 		#item
-			#strong{SX7.3} #code{IN} holds 1 datum per parameter of #code{F}: a numeral is a #code{Nat}, a symbol a
+			#code{IN} holds 1 datum per parameter of #code{F}: a numeral is a #code{Nat}, a symbol a
 			constant, #code{(H X ...)} a constructor
 		#item
-			#strong{SX7.4} Modes: #code{value}, the result's datum with #code{Nat}s as numerals and a newline;
+			Modes: #code{value}, the result's datum with #code{Nat}s as numerals and a newline;
 			#code{octets}, the result a #code{(List Nat)} of octets, written as bytes; #code{octets-ok}, the result
 			#code{('ok L)}, #code{L} written as for #code{octets}
 		#item
-			#strong{SX7.5} Steps
+			Steps
 			#list(style: "-")
 				#item: run: #code{F} on #code{IN} in ya-lisp (#code{stage.scm}), giving the claim #code{theorem sx_cmd_result: F IN.. = OUT} and a proof program
 				#item: prove: the evaluator over the export unit, cached per unit and per generated theorem; the MMB pruned to what the claim's theorems refer to
 				#item: judge: mm0-c, the MMB against the claim joined with the shipped #code{.mm0} files, those of the roots next to ya-elab
 				#item: read: #code{OUT} read back from the judged #code{.mm0} (#code{extract.scm}) and written, by a rename, only when it is the run's
 		#item
-			#strong{SX7.6} A run proves #code{sx_cmd_result: F A1 .. An = V}, without binders or hypotheses, its
+			A run proves #code{sx_cmd_result: F A1 .. An = V}, without binders or hypotheses, its
 			value cut into nullary defs: #code{sx_cmd_opK}, 1 per subterm whose height reaches 64, and
 			#code{sx_cmd_oN}, 1 per octet N of it (#code{chunk.scm}); and for each of the command's facts
 			#code{sx_cmd_tK: PRED X .. A}, #code{A} the argument number #code{K}, from 0, as #code{sx_cmd_result} has it.
 			#code{cmd/sxc} has #code{sx_isList sxt_Nat A}, so that #code{sxc_mainElf} applies to a run
 		#item
-			#strong{SX7.7} Trusted for a run: mm0-c; the statements of the shipped #code{.mm0} files, among them #code{F}'s
+			Trusted for a run: mm0-c; the statements of the shipped #code{.mm0} files, among them #code{F}'s
 			definition; ZF's axioms, and #code{mz}, #code{ms}, #code{Tb0}, #code{Tb1}, #code{ws_pr}, #code{sx_node},
 			#code{wceq} as pinned in #code{trust.scm}; the read-back, which is the ya-lisp runtime and the MM0 parser. Not
 			trusted: the checker, the export, the evaluator, the run, ya-elab
 		#item
-			#strong{SX7.8} Negative controls (#code{--control}), for gates: #code{out}, the claim states another value than
+			Negative controls (#code{--control}), for gates: #code{out}, the claim states another value than
 			the run; #code{result}, the evaluator claims a wrong value with the honest proof; #code{differ}, the run's
 			output is not the theorem's; #code{input}, the theorem is about another input. Gate: #code{cmd/check.sh}
-		#item: #strong{SX7.9} #code{--unit PATH} writes the claim and its proof as the unit #code{PATH}, for other units to import
+		#item: #code{--unit PATH} writes the claim and its proof as the unit #code{PATH}, for other units to import
 		#item
-			#strong{SX7.10} #code{ya-prove sx-prem MODULE B K [ARG...]} (#code{cmd/driver/prem.sh}) proves the premises
+			#code{ya-prove sx-prem MODULE B K [ARG...]} (#code{cmd/driver/prem.sh}) proves the premises
 			of #code{sxc_e2e} but its extent bound for a literal module, #code{theorem sxp_premises}; with
 			#code{--decoders}, the decoders of the inputs instead
 
+#index-sections(#f)
+
 #section{Open}
-	#list(style: "-")
+	#list(prefix: "D")
 		#item
-			#strong{SXD1} Proof size per output octet: a run costs per evaluated call; #code{r34-data} on the octet example
+			Proof size per output octet: a run costs per evaluated call; #code{r34-data} on the octet example
 			is about 66000 calls, 13.9 MB of MMB and 713 s. The whole #code{c_r34_compile} of that example, with the heap
 			zeros left to the startup's mappings, is 1140 s, 1.5 GB and 52.5 MB of MMB. No bound per output octet is set
-		#item
-			#strong{SXD3} #code{memory.grow}: neither R3 nor SX grows a memory. The startup reserves the heap at its most
+		#item(n: 3)
+			#code{memory.grow}: neither R3 nor SX grows a memory. The startup reserves the heap at its most
 			(#code{r34_hmax}, 4 GiB) and commits the initial pages, so growth is to be 1 more commit in place
 		#item
-			#strong{SXD4} Bridges still premises: #code{sxtop_final} takes the backend's slot facts (#code{p4c_E} against
+			Bridges still premises: #code{sxtop_final} takes the backend's slot facts (#code{p4c_E} against
 			#code{bk_at}) at the invocation's blocks and data, #code{sxc_e2e} the composite bridge from
 			#code{c_r34_compile} to #code{p4c_compile}
-		#item: #strong{SXD5} Mutual recursion of functions, a recursive call in a recursive call's argument, mutual induction over a group of types
+		#item: Mutual recursion of functions, a recursive call in a recursive call's argument, mutual induction over a group of types
 		#item
-			#strong{SXD6} Descriptions that cannot run (least closed sets, #code{the y with ...}) are met by the code only
+			Descriptions that cannot run (least closed sets, #code{the y with ...}) are met by the code only
 			through the R3 bridges; a direct theorem per description is not written
 		#item
-			#strong{SXD7} The export lifts a #code{match} with recursive calls in its arms into a helper that takes both arms
-			as arguments (#code{c_p4c_E_spine__1__at_cv_eq}), so by value both run and the work doubles per step; SX5.6
+			The export lifts a #code{match} with recursive calls in its arms into a helper that takes both arms
+			as arguments (#code{c_p4c_E_spine__1__at_cv_eq}), so by value both run and the work doubles per step; #ref{SX5.6}
 			avoids it. The export could keep such arms in the helper's body instead

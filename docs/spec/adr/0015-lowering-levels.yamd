@@ -1,48 +1,48 @@
 #use(std/code)
 #use(std/xref)
 
-#section{ADR15: Dialects Lower Inside YAIR, A Lower IR Follows}::
+#section(prefix: "ADR" n: 15){Dialects Lower Inside YAIR, A Lower IR Follows}::
 
-Accepted as a direction, 2026-12-09; the lower IR has no specification yet. Concerns #doc-ref("yair/core"); builds on ADR3
-and ADR7
+Accepted as a direction, 2026-12-09; the lower IR has no specification yet. Concerns #doc-ref("yair/core"); builds on #ref{ADR3}
+and #ref{ADR7}
 
 #section{Context}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR15.1} Y10.2 makes every backend lower every dialect op and represent every dialect opaque type; a
+			#ref{Y10.2} makes every backend lower every dialect op and represent every dialect opaque type; a
 			garbage collector would be written once per backend
 		#item
-			#strong{ADR15.2} References of a collected heap fit opaque values: no bits and no equality, so objects may move.
-			Opaque values are kept in block parameters and tables only (Y2.6), so around a call every live reference sits
+			References of a collected heap fit opaque values: no bits and no equality, so objects may move.
+			Opaque values are kept in block parameters and tables only (#ref{Y2.6}), so around a call every live reference sits
 			in a table, and tables are the complete root set: no stack maps
 		#item
-			#strong{ADR15.3} A #code{code} value has no address (ADR3) and a memory holds octets, so heap objects of lowered
+			A #code{code} value has no address (#ref{ADR3}) and a memory holds octets, so heap objects of lowered
 			code cannot hold a #code{code} value inside YAIR
 
 #section{Decision}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR15.4} A dialect may be implemented by a proven YAIR to YAIR lowering instead of by each backend: its
+			A dialect may be implemented by a proven YAIR to YAIR lowering instead of by each backend: its
 			ops and opaque types are rewritten into a smaller set of dialects plus runtime code. Garbage collection is
 			done this way
 		#item
-			#strong{ADR15.5} Below YAIR sits a lower IR, working name YALLIR, entered before instruction selection: it has
+			Below YAIR sits a lower IR, working name YALLIR, entered before instruction selection: it has
 			neither memories nor tables nor opaque values, only words, pointers and what an assembly language has; a
 			#code{code} value is a pointer there
 
 #section{Reasons}
-	#list(style: "-")
-		#item: #strong{ADR15.6} A lowering is proven once and every backend gains the dialect
+	#list(indexed: #t)
+		#item: A lowering is proven once and every backend gains the dialect
 		#item
-			#strong{ADR15.7} ADR3 keeps addresses out of YAIR so that frontends and proofs never depend on layout; the
+			#ref{ADR3} keeps addresses out of YAIR so that frontends and proofs never depend on layout; the
 			lower IR is where layout exists, so addresses belong there
 
 #section{Consequences}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR15.8} The lowering of a collected heap is correct only up to a renaming of objects; reference
+			The lowering of a collected heap is correct only up to a renaming of objects; reference
 			equality, when a dialect offers it, is identity of objects
-		#item: #strong{ADR15.9} Keeping live references in tables around calls costs spills; it is the price of ADR15.2
+		#item: Keeping live references in tables around calls costs spills; it is the price of #ref{ADR15.2}
 		#item
-			#strong{ADR15.10} Open: the lower IR itself and its semantics; how the existing direct YAIR to amd64 proof
+			Open: the lower IR itself and its semantics; how the existing direct YAIR to amd64 proof
 			relates to it (YD24); creation of memories and tables at run time (YD6, YD19)
