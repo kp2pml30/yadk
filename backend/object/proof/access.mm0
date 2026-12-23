@@ -1,0 +1,17 @@
+import "heapset.mm0";
+import "../../amd64-bootstrap/proof/prog.mm0";
+--| What an access of the program to the object at `v` is in the arena: slots, then octets
+theorem obl_slotGet (W L A H P N: class) {o k r b s d v p x q y: set}: $ obl_heap W L A H P N /\ yo_has H o k r b s d ->
+  (pr o v e. A /\ obl_slotAt v p q) /\ (paLT p r /\ pr p x e. s) -> E. y (obl_any L A x y /\ mem_raw_loadRel W q u8 y) $;
+theorem obl_slotFits (W L A H P N: class) {o k r b s d v p q: set}: $ obl_heap W L A H P N /\ yo_has H o k r b s d ->
+  (pr o v e. A /\ obl_slotAt v p q) /\ paLT p r -> mem_raw_readable W q u8 $;
+theorem obl_slotPut (W L A H P N W2: class) {o k r b s d v p q: set} (x y: set):
+  $ obl_heap W L A H P N /\ yo_has H o k r b s d -> (pr o v e. A /\ obl_slotAt v p q) /\ paLT p r ->
+    obl_any L A x y /\ mem_raw_storeRel W q u8 y W2 -> obl_heap W2 L A (yb_set H o (yo_object k r b (yb_set s p x) d)) P N $;
+theorem obl_octetsGet (W L A H P N Q K X: class) {o k r b s d v: set}: $ obl_heap W L A H P N /\ yo_has H o k r b s d ->
+  pr o v e. A /\ pNat Q -> mem_raw_loadRel d Q K X -> mem_raw_loadRel W (pAdd v Q) K X $;
+theorem obl_octetsFits (W L A H P N Q K X: class) {o k r b s d v: set} (e: set): $ obl_heap W L A H P N /\ yo_has H o k r b s d ->
+  pr o v e. A /\ pNat Q -> mem_raw_storeRel d Q K X e -> mem_raw_readable W (pAdd v Q) K $;
+theorem obl_octetsPut (W L A H P N Q K X W2: class) {o k r b s d v q: set} (e: set): $ obl_heap W L A H P N /\ yo_has H o k r b s d ->
+  pr o v e. A /\ (pNat Q /\ pAdd v Q = q) -> mem_raw_storeRel d Q K X e /\ mem_raw_storeRel W q K X W2 ->
+  obl_heap W2 L A (yb_set H o (yo_object k r b s e)) P N $;

@@ -77,7 +77,7 @@
 		(define g-zone `(Lsyl obl_zoneOf (iand ,g-heap (iand ,g-has ,g-at))))
 		(define g-win `(iand ,(snd g-zone) ,g-in))
 		(define old-body `(Lsyl (imp obl_heapBody) (iand (iand ,g-heap ,g-has) ,g-at)))
-		(theorem F pub obl_heapSet ((W L A H P N Q K X W2 class) (bound o k r b s d v set) (t e set))
+		(theorem F obl_heapSet1 ((W L A H P N Q K X W2 class) (bound o k r b s d v set) (t e set))
 			#"(obl_heap W L A H P N /\ yo_has H o k r b s d) /\ (pr o v e. A /\ ~ o = mz) -> (obl_inside v r b Q K /\ mem_raw_storeRel W Q K X W2) /\ obl_body W2 L A v r b t e -> obl_heap W2 L A (yb_set H o (yo_object k r b t e)) P N"
 			`(exp (iand
 				(iand
@@ -101,4 +101,12 @@
 						,(mps '(!! obl_zonesAt i j f c l m n p) `(Lsyl (Lsyl anl (Lsyl anr ,g-heap)) ,(up 3))
 							(mps '(!! obl_zoneSet o k r b s d j i f c) `(Lsyl ,g-has ,(up 3)) (at 3 1))
 							(mps '(!! obl_zoneSet o k r b s d m l n p) `(Lsyl ,g-has ,(up 3)) (at 3 2)) 'anr)))))
-					(Lsyl (obl_addrsSet ,obj) (Lsyl anr (Lsyl anr ,g-heap)))))))))
+					(Lsyl (obl_addrsSet ,obj) (Lsyl anr (Lsyl anr ,g-heap)))))))
+		# the content before may be that after
+		(theorem F pub obl_heapSet ((W L A H P N Q K X W2 class) (bound o k r b v set) (s d t e set))
+			#"(obl_heap W L A H P N /\ yo_has H o k r b s d) /\ (pr o v e. A /\ ~ o = mz) -> (obl_inside v r b Q K /\ mem_raw_storeRel W Q K X W2) /\ obl_body W2 L A v r b t e -> obl_heap W2 L A (yb_set H o (yo_object k r b t e)) P N"
+			(of-names `((s1 ,V) (d1 ,V))
+				'(imp (and (and (obl_heap W L A H P N) (yo_has H o k r b s1 d1)) (and (wcel (pr o v) A) (not (= o (mz)))))
+					(imp (and (and (obl_inside v r b Q K) (mem_raw_storeRel W Q K X W2)) (obl_body W2 L A v r b t e))
+						(obl_heap W2 L A (yb_set H o (yo_object k r b t e)) P N)))
+				'(!! obl_heapSet1 o k r b s1 d1 v)))))

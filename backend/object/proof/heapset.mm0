@@ -2,7 +2,7 @@ import "heap.mm0";
 --| The window of `K` at `Q` is in the region of the object
 def obl_inside (V R B Q K: class) (.u .n: set): wff = $ A. u A. n (obl_region V R B u n -> obl_within Q K u n) $;
 --| A store to a window of an object changes that object only
-theorem obl_heapSet (W L A H P N Q K X W2: class) {o k r b s d v: set} (t e: set):
+theorem obl_heapSet (W L A H P N Q K X W2: class) {o k r b v: set} (s d t e: set):
   $ (obl_heap W L A H P N /\ yo_has H o k r b s d) /\ (pr o v e. A /\ ~ o = mz) ->
     (obl_inside v r b Q K /\ mem_raw_storeRel W Q K X W2) /\ obl_body W2 L A v r b t e ->
     obl_heap W2 L A (yb_set H o (yo_object k r b t e)) P N $;
