@@ -1,0 +1,15 @@
+import "rules.mm0";
+--| The rules of `skr_run` stop at a body `J` from which `yl_until` is known, such as a call
+theorem lk_stops (Q: wff) (P N X Q1 R K Z V H M G J: class) (l: set) {x: set} (hJ: $ xSet J $)
+  (go: $ (Q /\ ((xSet H /\ xSet M) /\ xSet G)) /\ x = pr (yo_state H M G J) l -> yl_until (yl_step P N X Q1 R) K Z V x $):
+  $ Q -> skr_run lk_one mz (yl_open P N) (lk_at (yl_step P N X Q1 R) K Z V l) H M G J mz $;
+--| The entry of a block that starts with a let: not undefined, and `yl_until` is known 1 step on
+theorem lk_first (P N X Q R K Z V: class) (h m g j a l: set) {x y: set}: $
+  skr_first lk_one mz (yl_open P N) (lk_at (yl_step P N X Q R) K Z V l) h m g j mz /\ (pr V l e. K /\ a = yo_state h m g j) ->
+  ~ run_ub (yl_step P N X Q R) a /\ A. x A. y (x = pr a l /\ iterEdge x y (run_step (yl_step P N X Q R)) -> yl_until (yl_step P N X Q R) K Z V y) $;
+--| `lk_reply` for the rules of `skr_run`
+theorem lk_answer (Q: wff) (P N X Q1 R K V H G2 E F B D A W: class) (c h m g l: set) (hF: $ xSet F $) (hB: $ xSet B $) (hD: $ xSet D $) (hA: $ xSet A $)
+  (sE: $ Q -> xSet E $) (ok: $ Q -> yb_argsOk G2 A $) (ar: $ Q -> yb_args G2 A = E $)
+  (to: $ Q -> skv_is G2 D W $) (is: $ Q -> skv_is g B W $) (ready: $ Q -> yl_ready (yl_open P N) R c (pr h m) g $)
+  (row: $ Q -> pr c (pr (yl_at h m g) (pr F (pr B (yl_at H m E)))) e. R $) (k1: $ Q -> pr V l e. K $) (k2: $ Q -> pr (pr F V) l e. K $):
+  $ Q -> skr_run lk_one mz (yl_open P N) (lk_at (yl_step P N X Q1 R) K (yl_answers (yl_open P N) R K c h m g V) V l) H m G2 (yb_jumpInd D A) mz $;
