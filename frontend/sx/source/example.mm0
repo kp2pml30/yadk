@@ -1,5 +1,5 @@
 import "machine.mm0";
-import "../../../model/linux/io-history.mm0";
+import "chain.mm0";
 --| 3 programs of 1 function each, with parameter 0. `ex_copy` gives 'ok of it
 def ex_ok: class = $ sxm_con (Tb1 u2) (sxm_arg (sxm_var mz) sxm_nil) $;
 def ex_main (A: class): class = $ bytes_one (pr (sxm_pArg (sxm_pVar mz) sxm_pNil) A) $;

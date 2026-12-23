@@ -1,0 +1,4 @@
+import "../../../model/linux/io-history.mm0";
+--| The 1st step of a chain: `y` is `x`, or reached from a next one of `x`
+theorem io_chainHead (x y: set) (R: class) {t: set}: $ io_chain x R y -> y = x \/ E. t (iterEdge x t R /\ io_chain t R y) $;
+theorem io_chainCons (x t y: set) (R: class): $ iterEdge x t R /\ io_chain t R y -> io_chain x R y $;
