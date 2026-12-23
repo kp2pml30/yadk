@@ -17,7 +17,7 @@ cmd/sxv.sh cat.sx cat.elf cat.run --says bootstrap/sx-compiler/top/cat-says
 
 ## The YAIR compiler
 
-It is an SX program (`bootstrap/yair-compiler/main.scm`), so an ELF of the SX compiler makes it, with no certified run (BS1.3). `yc.elf` then takes the raw text of the bottom subset, as `example/yair/hello.yair`:
+It is an SX program (`bootstrap/yair-compiler/main.scm`), so an ELF of the SX compiler makes it, with no certified run (BS1.3). `yc.elf` then takes the raw text of a program for the bottom, as `example/yair/hello.yair`, or with objects (the dialect `ref`), as `example/yair/reverse.yair`:
 
 ```sh
 ya-elab -I . elab/tests/sx-text/elf.scm bootstrap/yair-compiler/main.scm sx-yair-compiler yc-main yc text
@@ -30,6 +30,8 @@ yc.elf <example/yair/hello.yair >hello
 - **What it takes from a real machine**: 2 runs that exited with 0. The one of `sxc.elf` that read `yc.sx` and wrote `yc.elf`, and yours of `yc.elf` that read the text and wrote the ELF
 - **Its other premises**: `sxc.elf` is the ELF that the certified compile of the SX compiler's own text gives, and `yc.sx` is a text of the program `yc_prog`, which `bootstrap/yair-compiler/text.sh yc.sx DIR` proves
 - **A refusal**: exit 1 and no output, which is tested. Proved is that then nothing is written and the exit isn't 0. `cmd/yc.scm`, the same compiler in ya-lisp, says which rule and where
+- **Objects**: they lie in a store of a fixed size that nothing collects; `ref_new` takes its second target when it is full
+- **What it doesn't have yet**: `ref_newOpaque`, `any-get-kind`, `any-num-slots` and `any-num-octets`, and the ops of `code_ptr` in a program with objects. It refuses them, and `cmd/yc.scm` names the op. It also refuses a constant above 2^61 - 3 as the index of a slot
 - **A text with proof slots**: `cmd/yair-erase.scm` writes its raw text. It is untrusted, and the theorem is about what it wrote
 
 ## A large program
