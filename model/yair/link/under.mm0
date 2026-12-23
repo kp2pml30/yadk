@@ -1,0 +1,15 @@
+import "link.mm0";
+--| `f` causes `e` through a library that causes `C1` itself, with `Q`, `R` linked to one that causes `C`
+def yl_via (C1 Q R C: class) (.w .f .e .g: set): class = $ {w | E. f E. e (w = pr f e /\
+  (pr f e e. C1 /\ ~ yl_eventOf Q R e \/ E. g ((pr f g e. C1 /\ yl_eventOf Q R g) /\ pr g e e. C)))} $;
+--| `P2`, a part of `A`, keeps to its contracts when `B`, whose names are all of `N`, is linked below it: from the call to the
+--| answer, a run of `A` with `B` follows the one of `A` with `N` open
+theorem yl_doesBelow (A B P2 N1 Q1 R1 C1 N X Q R C M Y O S: class) {b s c: set}
+  (names: $ yl_names A B N X Q R M Y O S $)
+  (only: $ A. b (yl_has B b -> E. s E. c pr b (pr s c) e. N) $)
+  (plain: $ yl_plain P2 $)
+  (own1: $ yl_ownEvents Q1 R1 (yl_or Q O) (yl_or R S) $)
+  (own2: $ yl_ownEvents Q R O S $)
+  (upper: $ yl_does (yl_up A N M) (yl_upStep A N X Q R M Y O S) P2 N1 Q1 R1 (yl_cause Q1 R1 C1) $)
+  (lower: $ yl_does (yl_lo A B M) (yl_loStep A B M Y O S) B N Q R (yl_cause Q R C) $):
+  $ yl_does (yl_lo A B M) (yl_loStep A B M Y O S) P2 N1 Q1 R1 (yl_cause Q1 R1 (yl_via C1 Q R C)) $;
