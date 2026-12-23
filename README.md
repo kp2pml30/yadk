@@ -26,7 +26,7 @@ nix develop
 | `frontend/sx/` | SX → YAIR with the dialect `sx` (`model/yair/sx.scm`), not proved yet |
 | `backend/amd64/` | YAIR → an x86-64 Linux ELF and its proof |
 | `backend/amd64-bootstrap/` | The bottom subset of YAIR → an x86-64 Linux ELF, in SX, and its proof (`elab/corpus/check.sh --test amd64-bootstrap`) |
-| `backend/object/` | YAIR with objects (`model/yair/object`) → its bottom subset, in SX, objects in an arena without a collector, not proved yet; `proof/` has the steps of its source (`elab/corpus/check.sh --test object-example`) |
+| `backend/object/` | YAIR with objects (`model/yair/object`) → its bottom subset, in SX, objects in an arena without a collector, and its proof (`elab/corpus/check.sh --test object-lower`). Its [README](backend/object/README.md) says what it refuses and what the proof leaves open |
 | `e2e/` | Both composed: WASM → ELF |
 | `bootstrap/lisp/` | `ya-lisp`, the Scheme that all tools run on |
 | `bootstrap/sx/` | SX, the language of compilers written as MM0 definitions: its evaluator and libraries |
@@ -82,7 +82,7 @@ In the YADK checkout, both modes read the working copies of **tracked proof libr
 
 By default each gate checks the selected proof against **the `.mm0` currently in the tree**, including the primitive allowlist. For example, `elab/corpus/check.sh wasm-extended` does not detect an intentional weakening of the model if the proof still satisfies it
 
-Run `elab/r111/check.sh --test`, `elab/hello/check.sh --test`, and `elab/corpus/check.sh --test` for the full regression gates. Only `--test` checks the verdict and MMB pins (`verdict.sha256` in `elab/r111` and `elab/hello`, `elab/corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and `example/sum/audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
+Run `elab/r111/check.sh --test`, `elab/hello/check.sh --test`, and `elab/corpus/check.sh --test --all` for the full regression gates. Without `--all` the last one leaves out the tasks that `elab/corpus/tasks.txt` marks `all`, such as `amd64-bootstrap`, `object-example` and `object-lower`. Only `--test` checks the verdict and MMB pins (`verdict.sha256` in `elab/r111` and `elab/hello`, `elab/corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and `example/sum/audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
 
 ### Proofs in steps
 
