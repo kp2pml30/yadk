@@ -9,16 +9,21 @@
 		(only (frontend sx text rules) intro)
 		(only (frontend sx text terms) open sym num-set)
 		(only (frontend sx baseline proof queue-loop) clash-nodes facts)
-		(frontend sx baseline proof tac)
+		(prefix (only (frontend sx baseline proof tac) renamed with-sets) tac-)
+		(except (frontend sx baseline proof tac) renamed with-sets)
 		(prefix (only (frontend sx source det) F) frontend/sx/source/det:)
 		(prefix (only (frontend sx source match) F) frontend/sx/source/match:)
 		(prefix (only (frontend sx baseline proof placed) F) frontend/sx/baseline/proof/placed:))
-	(export F term leaf-cong leaf-set closed any anys rule-in spec for-classes by-number val-set field-parts)
+	(export F renamed with-sets term leaf-cong leaf-set closed any anys rule-in spec for-classes by-number val-set field-parts)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/sim-rel"))
 		(import-unit F frontend/sx/baseline/proof/placed:F)
 		(import-unit F frontend/sx/source/det:F)
 		(import-unit F frontend/sx/source/match:F)
+		# those of tac.scm, by the lemma that natv has under its own name
+		(define (by-natvEq p) (cond ((pair? p) (cons (by-natvEq (car p)) (by-natvEq (cdr p)))) ((eq? p 'congr_natv) 'natvEq) (else p)))
+		(define (renamed given k) (by-natvEq (tac-renamed given k)))
+		(define (with-sets specs body) (by-natvEq (tac-with-sets specs body)))
 		(define any '(La1i xSetS))
 		(define (anys names) (map (λ (x) (list x any)) names))
 		(define (closed thm . ps) (fold (λ (t p) `(ax_mp ,p ,t)) thm ps))
@@ -239,7 +244,6 @@
 
 		# -- The patterns left
 
-		(theorem F congr_natv ((A1 B1 class)) #"A1 = B1 -> natv A1 = natv B1" 'natvEq)
 		(theorem F congr_srd_pat ((A1 B1 class)) #"A1 = B1 -> srd_pat A1 = srd_pat B1" 'sxb_trEq)
 		(theorem F congr_sk_count ((A1 B1 class)) #"A1 = B1 -> sk_count A1 = sk_count B1" 'sk_countEq)
 		(define F (congr-lemmas F '((sxm_pArg 2 #f))))
