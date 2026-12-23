@@ -1,0 +1,22 @@
+import "shapes.mm0";
+import "does.mm0";
+--| A client that holds 2 totals: 0 makes one, 1 adds 3 to it, 2 makes another, 3 adds 1 to that, 10 gets the 1st, 11 exits with it, and
+--| 4, where there was no memory, exits with 1. The one that a call is not about goes through it as `x`
+def ma_0: class = $ yb_let u1 (yb_addr u1) (yb_let u2 (yb_addr u4) (yb_let (Tb1 u1) (yo_toAny u1) (yb_jump (Tb1 u2) (sxd_from1 (sxd_cons
+  u1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz))))))) $;
+def ma_1: class = $ yb_let (Tb1 u1) (yb_const u40 (Tb1 u1)) (yb_let u4 (yb_addr u2) (yb_jump u8 (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1
+  u1) (sxd_cons u4 (sxd_cons u2 mz))))))) $;
+def ma_2: class = $ yb_let (Tb1 u1) (yb_addr (Tb1 u1)) (yb_let u4 (yb_addr u4) (yb_jump (Tb1 u2) (sxd_from1 (sxd_cons (Tb1 u1) (sxd_cons
+  u4 (sxd_cons u1 mz)))))) $;
+def ma_3: class = $ yb_let (Tb1 u1) (yb_const u40 u1) (yb_let u4 (yb_addr (Tb0 (Tb1 u2))) (yb_jump u8 (sxd_from1 (sxd_cons u1 (sxd_cons
+  (Tb1 u1) (sxd_cons u4 (sxd_cons u2 mz))))))) $;
+def ma_4: class = $ yb_let u2 (yb_const u40 u1) (linux_amd64_exit u2) $;
+def ma_10: class = $ yb_let (Tb1 u1) (yb_addr (Tb1 (Tb1 u2))) (yb_jump (Tb1 u4) (sxd_from1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u1
+  mz))))) $;
+def ma_11: class = $ linux_amd64_exit u2 $;
+def ma_prog: class = $ yb_set (yb_set (yb_set (yb_set (yb_set (yb_set (yb_set mz mz (pr mz ma_0)) u1 (pr ac_tObj ma_1)) u2 (pr ac_tObj
+  ma_2)) (Tb1 u1) (pr ac_tObj ma_3)) u4 (pr ac_tNone ma_4)) (Tb0 (Tb1 u2)) (pr ac_tObj ma_10)) (Tb1 (Tb1 u2)) (pr ac_tVal ma_11) $;
+--| With the interface alone it is safe and exits with 3 or 1: the 2nd total changes nothing of the 1st. `J` is not known, only its laws
+theorem ma_safe (J F: class) (laws: $ ac_laws J F $): $ yl_safe (yl_start ma_prog ac_N) (yl_step ma_prog ac_N mz (ac_Q J) (ac_R J F)) $;
+theorem ma_exits (J F: class) (h e c: set) (laws: $ ac_laws J F $):
+  $ h ec. yl_traces ma_prog ac_N mz (ac_Q J) (ac_R J F) /\ (io_has h e /\ e = linux_amd64_exitEvent c) -> c = Tb1 u1 \/ c = u1 $;

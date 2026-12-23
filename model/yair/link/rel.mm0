@@ -1,0 +1,34 @@
+import "match.mm0";
+--| 1 step of an open program and of the one that it is linked to
+def yl_eventOf (Q R E: class) (.c .x .v: set): wff = $ E. c E. x (pr c (pr x E) e. Q \/ E. v pr c (pr x (pr E v)) e. R) $;
+--| The events of the linked machine: silence, the calls of the system and the events of `Q` and `R`
+def yl_sys (E: class) (.f .g .m .v .n .w: set): wff = $
+  E. f E. g E. m E. v E. n linux_amd64_op f g m v n E \/ E. w E = linux_amd64_exitEvent w $;
+def yl_low (Q R E: class): wff = $ (E = mz \/ yl_sys E) \/ yl_eventOf Q R E $;
+--| An interface speaks of its own contracts only, and one that never comes back has no answer
+def yl_own (N X Q R: class) (.b .s .c: set): wff = $
+  A. c (((c ec. X \/ yl_has Q c) \/ yl_has R c -> E. b E. s pr b (pr s c) e. N) /\ ~ (c ec. X /\ yl_has R c)) $;
+def yl_apart (N1 N: class) (.b .d .s .r .c: set): wff = $
+  ~ E. b E. d E. s E. r E. c (pr b (pr s c) e. N1 /\ pr d (pr r c) e. N) $;
+--| `P1` calls the interface `N1`, which `P2` implements, and both may call `N`
+def yl_names (P1 P2 N1 X1 Q1 R1 N X Q R: class): wff = $
+  (yl_fits P1 P2 N1 N /\ yl_plain P1) /\ (yl_apart N1 N /\ (yl_own N1 X1 Q1 R1 /\ yl_own N X Q R)) $;
+def yl_upStep (P1 N1 X1 Q1 R1 N X Q R: class): class = $ yl_step P1 (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $;
+def yl_loStep (P1 P2 N X Q R: class): class = $ yl_step (yl_or P1 P2) N X Q R $;
+--| The states `S` of the open program and `T` of the linked one: both have ended, or they have the same store, memory and
+--| environment, and bodies of 1 name, or both wait for the same answer
+def yl_rel (P2 N1 N S T: class) (.h .m .g .p .q .b .c: set): wff = $ S = mz /\ T = mz \/
+  E. h E. m E. g E. p E. q ((S = yo_state h m g p /\ T = yo_state h m g q) /\ (yl_fun g /\ (
+    yl_twinOf P2 N1 N p (yb_types g) q \/ E. b E. c ((p = q /\ q = yl_wait (pr b c)) /\ pr b (pr (yb_types g) c) e. N)))) $;
+--| `S` is at a call of `N1` and `T` at the entry of the block of `P2`
+def yl_enter (P2 N1 S T: class) (.h .m .g .b .c .q: set): wff = $
+  E. h E. m E. g E. b E. c E. q ((S = yo_state h m g (yl_out b) /\ T = yo_state h m g q) /\
+    (yl_fun g /\ (pr b (pr (yb_types g) c) e. N1 /\ yo_enters P2 b g q))) $;
+--| Where the open program is defined the linked one is, and it does nothing that the open one does not, up to a call of `N1`
+theorem yl_relGo (P1 P2 N1 X1 Q1 R1 N X Q R: class) (s t: set): $
+  (yl_names P1 P2 N1 X1 Q1 R1 N X Q R /\ yl_rel P2 N1 N s t) /\ ~ run_ub (yl_upStep P1 N1 X1 Q1 R1 N X Q R) s ->
+  yl_enter P2 N1 s t \/ ~ run_ub (yl_loStep P1 P2 N X Q R) t $;
+theorem yl_relTo (P1 P2 N1 X1 Q1 R1 N X Q R: class) (s t e r: set) {o: set}: $
+  ((yl_names P1 P2 N1 X1 Q1 R1 N X Q R /\ yl_rel P2 N1 N s t) /\ ~ run_ub (yl_upStep P1 N1 X1 Q1 R1 N X Q R) s) /\
+    pr t (pr e r) e. yl_loStep P1 P2 N X Q R ->
+  yl_enter P2 N1 s t \/ yl_low Q R e /\ E. o (pr s (pr e o) e. yl_upStep P1 N1 X1 Q1 R1 N X Q R /\ yl_rel P2 N1 N o r) $;

@@ -1,0 +1,31 @@
+import "run.mm0";
+--| The last jump of a module: to the code value `w` at the argument `k` of the call, with the environment `n`, which
+--| `R`, the interface that it implements, allows; `S` is that of the program around it
+theorem lk_reply (P N X Q S R K V: class) (x h m g i g2 n f k a d w l y: set): $
+  (((yb_argsOk g2 a /\ yb_args g2 a = n) /\ (skv_is g2 d w /\ skv_is g k w)) /\
+    (pr x (pr (yl_at h m g) (pr f (pr k (yl_at i m n)))) e. R /\ yl_ready (yl_open P N) R x (pr h m) g)) /\
+    ((pr V l e. K /\ pr (pr f V) l e. K) /\ y = pr (yo_state i m g2 (yb_jumpInd d a)) l) ->
+  yl_until (yl_step P N X Q S) K (yl_answers (yl_open P N) R K x h m g V) V y $;
+--| A call of the name `b` with the contract `c`, the only one of `b` that allows it here, and the wait for its answer
+theorem lk_call (G: wff) (P N X Q R K Z V: class) (h m g b c l x: set) {e d: set}
+  (row: $ G -> pr b (pr (yb_types g) c) e. N $) (one: $ (G /\ pr b (pr (yb_types g) d) e. N) /\ pr d (pr (yl_at h m g) e) e. Q -> d = c $) (back: $ G -> ~ c ec. X $)
+  (some: $ G -> E. e pr c (pr (yl_at h m g) e) e. Q $) (hist: $ G -> pr V l e. K /\ x = pr (yo_state h m g (yl_out b)) l $)
+  (go: $ G /\ pr c (pr (yl_at h m g) e) e. Q ->
+    ~ e = mz /\ yl_until (yl_step P N X Q R) K Z V (pr (yo_state h m g (yl_wait (pr b c))) (pr e l)) $):
+  $ G -> yl_until (yl_step P N X Q R) K Z V x $;
+theorem lk_wait (G: wff) (P N X Q R K Z V: class) (h m g b c l x: set) {e k i n a r: set}
+  (row: $ G -> pr b (pr (yb_types g) c) e. N $) (ready: $ G -> yl_ready (yl_open P N) R c (pr h m) g $)
+  (some: $ G -> E. e E. k E. i E. n E. a pr c (pr (yl_at h m g) (pr e (pr k (yl_at i n a)))) e. R $)
+  (hist: $ G -> pr V l e. K /\ x = pr (yo_state h m g (yl_wait (pr b c))) l $)
+  (go: $ G /\ (pr c (pr (yl_at h m g) (pr e (pr k (yl_at i n a)))) e. R /\ yl_back (yl_open P N) g k i n a r) ->
+    ~ e = mz /\ yl_until (yl_step P N X Q R) K Z V (pr r (pr e l)) $):
+  $ G -> yl_until (yl_step P N X Q R) K Z V x $;
+theorem lk_exit (P N X Q R K Z V: class) (h m g c w l x: set): $
+  (skv_is g c (pr (yb_bv u40) w) /\ (pr V l e. K /\ pr V (pr (linux_amd64_exitEvent w) l) e. K)) /\
+    x = pr (yo_state h m g (linux_amd64_exit c)) l -> yl_until (yl_step P N X Q R) K Z V x $;
+--| The blocks of a program with open names, and those of a module that is linked
+theorem lk_block (P N: class) (b s q: set): $ skv_is P b (pr s q) /\ ~ yl_has N b -> skv_is (yl_open P N) b (pr s q) $;
+theorem lk_blockOut (P N: class) (b s c: set) {t d: set}
+  (one: $ pr b (pr t d) e. N -> t = s $): $ ~ yl_has P b /\ pr b (pr s c) e. N -> skv_is (yl_open P N) b (pr s (yl_out b)) $;
+theorem lk_blockIn (P1 P2 N1 N: class) (b s q: set): $ yl_fits P1 P2 N1 N /\ skv_is P2 b (pr s q) ->
+  skv_is (yl_lo P1 P2 N) b (pr s q) $;

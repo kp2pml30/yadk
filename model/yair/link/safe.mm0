@@ -1,0 +1,13 @@
+import "../../linux/io-history.mm0";
+--| Safety of a machine `S` of `trace.mm0` from the states `I`, whatever its events are, and the block rule for it
+def yl_next (S: class) (.s .t .e: set): class = $ relationClass s t (E. e pr s (pr e t) e. S) $;
+def yl_safe (I S: class) (.a .s: set): wff = $ A. a A. s (a ec. I -> io_chain a (yl_next S) s -> ~ run_ub S s) $;
+--| The steps of `R` that do not start in `C`
+def yl_off (R C: class) (.x .y: set): class = $ relationClass x y (iterEdge x y R /\ ~ x ec. C) $;
+--| No run from `s` is undefined before it is in `C`; `s` has a step, and none is after 1 step
+def yl_ok (S C: class) (s .t: set): wff = $ A. t (io_chain s (yl_off (yl_next S) C) t -> t ec. C \/ ~ run_ub S t) $;
+def yl_go (S C: class) (s .e .t: set): wff = $ ~ run_ub S s /\ A. e A. t (pr s (pr e t) e. S -> yl_ok S C t) $;
+theorem yl_okIn (S C: class) (s: set): $ s ec. C -> yl_ok S C s $;
+theorem yl_okStep (S C: class) (s: set): $ yl_go S C s -> yl_ok S C s $;
+--| `C` holds the entry states of all blocks at which their `pre` holds
+theorem yl_blocks (I S C: class) {s: set}: $ A. s (s ec. I -> yl_ok S C s) -> A. s (s ec. C -> yl_go S C s) -> yl_safe I S $;
