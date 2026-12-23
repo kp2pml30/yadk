@@ -46,6 +46,7 @@ amd64-layout all none backend/amd64/layout/layout backend/amd64/layout/layout.mm
 amd64-bootstrap all none backend/amd64-bootstrap/proof/backend backend/amd64-bootstrap/proof/backend.mm0
 amd64-bootstrap-example all none backend/amd64-bootstrap/proof/example backend/amd64-bootstrap/proof/example.mm0
 object-example all none backend/object/proof/example backend/object/proof/example.mm0
+object-lower all none backend/object/proof/correct backend/object/proof/correct.mm0
 SX-elf all none bootstrap/sx-compiler/top/elf bootstrap/sx-compiler/top/elf.mm0
 SX-run all none bootstrap/sx-compiler/fast/run bootstrap/sx-compiler/fast/run.mm0
 linux-trace all none model/linux/trace/all model/linux/trace/all.mm0
