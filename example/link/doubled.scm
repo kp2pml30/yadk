@@ -3,7 +3,7 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
-		(only (frontend sx baseline proof tac) uses im-ex map-ex renamed with-sets up at fst snd pth ex same pS num ne named note split wits put-as cong2 to tr2 all-of)
+		(only (frontend sx baseline proof tac) uses im-ex renamed with-sets up at fst snd same pS num ne named split wits put-as cong2 to tr2 all-of)
 		(frontend sx baseline proof exec)
 		(only (model yair link tac) el el-ex el-or leaf)
 		(only (model yair link step) V vars inj iands state-eq)
@@ -91,7 +91,6 @@
 		(define ONE " /\\ (pr b (pr (yb_types g) d) e. tw_N /\\ pr d (pr (yl_at h m g) e) e. tw_Q J) -> d = c")
 		# the one of `acc`, whose block is N, gives that of the library, whose block is B
 		(define (one-by b n key k rule row)
-			(define base (λ (d) (fst (fst (fst (fst (up d)))))))
 			(named (wits `((b1 ,(num n)) (c1 ,(one k)))
 				(uses '(c2 e2) `(Lsyl (!! twQOut c2 e2 ,AT) ,(snd (snd (up 2))))
 					(uses '(t1) `(Lsyl (!! twNOut t1 (yoTypesSetC xSetS)) ,(fst (snd (up 3))))

@@ -2,7 +2,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (model yair link tac) uses ex up at fst snd same pS num named wits put-as cong2 el el-ex leaf)
+		(only (model yair link tac) uses up at fst snd same pS num named wits put-as cong2 el el-ex leaf)
 		(only (model yair link rel) wait-set)
 		(only (model yair link step) V vars iands state-eq)
 		(prefix (only (example link ask) F) example/link/ask:))

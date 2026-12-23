@@ -53,7 +53,7 @@
 			],
 			"example/link/forward",
 			"twRunAdd",
-			"unify"
+			"u2 (pr (yb_bv u40) n2)"
 		],
 		[
 			"library-hides-its-import",
@@ -76,7 +76,7 @@
 			],
 			"example/link/twice",
 			"twCIn",
-			"unify"
+			"(b1 = mz <-> "
 		],
 		[
 			"private-blocks-forgotten",
@@ -94,7 +94,7 @@
 			],
 			"model/yair/link/below",
 			"yl_linksBelow",
-			"unify"
+			"yl_fits (yl_or P1 (yl_private P3 "
 		]
 	]
 }

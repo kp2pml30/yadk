@@ -2,7 +2,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (frontend sx baseline proof tac) uses up at fst snd same pS num ne named split wits put-as tr2)
+		(only (frontend sx baseline proof tac) uses up at fst snd pS num ne named split wits put-as tr2)
 		(frontend sx baseline proof exec)
 		(only (model yair link tac) el el-ex el-or leaf)
 		(only (model yair link step) V inj)
@@ -12,7 +12,6 @@
 	(begin
 		(define F (unit "example/link/ways"))
 		(import-unit F example/link/doubled:F)
-		(define Z '(xSetN pZeroNat))
 		(define (str . xs) (foldr string-append "" xs))
 
 		# The client has the names 0 to 4
