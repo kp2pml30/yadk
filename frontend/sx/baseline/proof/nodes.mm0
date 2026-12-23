@@ -1,0 +1,9 @@
+import "trees.mm0";
+--| The object `O` is no node, so a change of it keeps all values
+def skt_free (H O: class) {.t .q .u: set}: wff = $ ~ E. t E. q E. u skt_node H O t q u $;
+theorem skt_freeNew (H R B O G: class): $ yo_makes H R B O G /\ ~ (R = mz /\ B = mz) -> skt_free H O $;
+theorem skt_keepsSet (H G O X: class): $ skt_keeps H G /\ skt_free H O -> skt_keeps H (yb_set G O X) $;
+theorem skt_keepsRef (H: class): $ skt_keeps H H $;
+--| An object with a word of `T` and `R` is a node
+theorem skt_nodeSet (G O T R S D W: class): $ ((xSet O /\ (xSet S /\ xSet D)) /\ (pNat T /\ (pNat R /\ paLT R u100))) /\
+  (mem_raw_loadRel D mz u8 W /\ W = pAdd (pMul u100 T) R) -> skt_node (yb_set G O (yo_object yo_refKind R u8 S D)) O T R S $;
