@@ -9,9 +9,9 @@ def sxf_len (I: class): class = $ list_len (ab_puts I sx_noLabel sx_Nil) $;
 --| The end of a jump to block `B`, after the moves of its arguments
 def sxf_go (B: class): class = $ sx_Cons (sx_iRaw (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) sx_Nil)) (sx_Cons (sx_iLab B) (ab_ret sx_Nil)) $;
 theorem sxf_codeEq (T L R T1 L1 R1: class): $ T = T1 -> L = L1 -> R = R1 -> sxf_code T L R = sxf_code T1 L1 R1 $;
-theorem sxf_codeSet (T L R: class): $ sx_isBTerm T -> sx_isLabels L -> ws_isSet R -> ws_isSet (sxf_code T L R) $;
+theorem sxf_codeSet (T L R: class): $ ws_isSet (sxf_code T L R) $;
 theorem sxf_sizeTy (T: class): $ sx_isBTerm T -> sx_isNat (sxf_size T) $;
-theorem sxf_putsSet(I L R: class): $ sx_isList sxt_Ins I -> sx_isLabels L -> ws_isSet R -> ws_isSet (ab_puts I L R) $;
+theorem sxf_putsSet (I L R: class): $ ws_isSet (ab_puts I L R) $;
 theorem sxf_goTy (B: class): $ sx_isNat B -> sx_isList sxt_Ins (sxf_go B) $;
 
 --| `ab_puts` by the first instruction
@@ -54,6 +54,6 @@ theorem sxf_sizeExit (C: class): $ sx_isNat C -> sxf_size (sx_bExit C) = sxf_len
 --| The blocks and their layout by those
 theorem sxf_blocksCons (P T R L: class): $ sx_isList sxt_BBlock (sx_Cons (sx_bBlock P T) R) -> sx_isLabels L ->
   ab_blocks (sx_Cons (sx_bBlock P T) R) L = sxf_code T L (ab_blocks R L) $;
-theorem sxf_blocksSet (B L: class): $ sx_isList sxt_BBlock B -> sx_isLabels L -> ws_isSet (ab_blocks B L) $;
+theorem sxf_blocksSet (B L: class): $ ws_isSet (ab_blocks B L) $;
 theorem sxf_layCons (Y T R N P K: class): $ sx_isList sxt_BBlock (sx_Cons (sx_bBlock Y T) R) -> sx_isNat N -> sx_isNat P -> sx_isLabels K ->
   ab_lay (sx_Cons (sx_bBlock Y T) R) N P K = ab_lay R (nat_inc N) (nat_add P (sxf_size T)) (ab_label K N (ab_quad P)) $;
