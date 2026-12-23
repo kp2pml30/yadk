@@ -89,6 +89,17 @@ check fs-not-bytes 1 "error: not a bytevector, a list of bytes or a list of byte
 	"(define (main sys) (write-file (sys-fs sys) \"x\" '(256)))"
 check fs-not-chunks 1 "error: not a bytevector, a list of bytes or a list of bytevectors: '(#u8(1) 2)" \
 	"(define (main sys) (write-file (sys-fs sys) \"x\" (list (bytevector 1) 2)))"
+# after what is there, from bytes and from a file longer than the copy's buffer
+check fs-append 0 $'#true\n#true\n#true\n#true\n#false\n#false' "(define (main sys)
+	(lets ((fs (sys-fs sys)) (b (make-bytevector 70000 65)))
+		(delete-file fs \"tail\")
+		(debug-print (append-file fs \"tail\" (list b (bytevector 1))))
+		(debug-print (write-file fs \"whole\" '(7)))
+		(debug-print (and (append-file-from fs \"whole\" \"tail\") (append-file fs \"whole\" (bytevector 9))))
+		(debug-print (equal? (read-file fs \"whole\") (bytevector-append (bytevector 7) b (bytevector 1 9))))
+		(debug-print (append-file-from fs \"whole\" \"missing\"))
+		(debug-print (append-file-from fs \"missing\" \"tail\"))
+		0))"
 # a list of bytevectors is written in order, so a file can pass 16 MiB
 check fs-chunks 0 '#true' "(define (main sys)
 	(let ((b (make-bytevector 9000000 65)))

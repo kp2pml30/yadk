@@ -35,6 +35,7 @@ extern const uint nexts;
 extern const char *const ext_tags[]; /* userdata tag → its name in errors */
 
 word prim_less(word a, word b);
+word par_save(const word *args);
 word ext_cons(word a, word d);
 word ext_string(const char *s);
 word bytes_join_room(const word *args);

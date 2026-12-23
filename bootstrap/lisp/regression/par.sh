@@ -39,10 +39,11 @@ check() {
 		expect "$lisp" $jobs vm-error 1 'error: car on non-pair 7'
 		expect "$lisp" $jobs try 0 '(#false #false (#false) (3) #false #false (#false) (7))'
 		# par-dag against sequential evaluation, in par-dag.scm
-		for mode in diamond chain wide all shared; do
+		for mode in diamond chain wide all shared saved; do
 			expect "$lisp" $jobs dag-$mode 0 '(*'
 		done
 		expect "$lisp" $jobs dag-share-error 1 "error: share failed: 'b"
+		expect "$lisp" $jobs dag-save-fs 1 "error: par-dag: not an fs value: 'fs"
 		expect "$lisp" $jobs dag-empty 0 '()'
 		expect "$lisp" $jobs dag-cycle 1 "error: par-dag: a cycle through 'a"
 		expect "$lisp" $jobs dag-unknown 1 "error: par-dag: an unknown dependency 'z"

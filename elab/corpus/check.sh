@@ -12,8 +12,10 @@
 # - every statement equal to mm0-rs's own elaboration of the same tree
 # A committed task, and every task:
 # - the libraries: ya-elab's (core, mm0, out) and the committed ones, in 1 tree
-# - ya-elab --out on the result cache (none with --cold); copies of 1 file in 2
+# - ya-elab --out on the result cache; copies of 1 file in 2
 #   tasks share a cache entry when their transpiled text and imports are the same
+# - with --cold --test on a cache of this run alone, empty at its start: every theorem is proved in this run.
+#   --cold uses at most 4 workers unless YA_LISP_JOBS says, as each holds a heap
 # - our MMB, as YA_MMB says (proof-gate.sh): written from the proofs in memory, the default, or
 #   converted from our MMU. An MMU is made besides only to compare statements, of a transpiled task
 #   or with --switch, and then it must be the MMU of the judged MMB (mm0-rs's stripped MMB of it)
@@ -49,7 +51,6 @@ d=elab/corpus
 CACHE=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
 all= update= switch=
 tasks=()
-((${#cold[@]} == 0)) || CACHE=
 while (($#)); do
 	case $1 in
 	--update) update=1 ;;
@@ -62,8 +63,8 @@ while (($#)); do
 	esac
 	shift
 done
-if [[ -n $update && -n $CACHE ]]; then
-	echo "--update pins the MMB of a run with no cache: give --cold too" >&2
+if [[ -n $update && ${#cold[@]} == 0 ]]; then
+	echo "--update pins the MMB of a run that proves every theorem: give --cold too" >&2
 	exit 2
 fi
 if [[ -n $update && $YA_MMB == mm0-rs ]]; then
@@ -99,6 +100,12 @@ time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
+if ((${#cold[@]})); then
+	CACHE=$s/cache
+	cpus=$(nproc)
+	export YA_LISP_JOBS=${YA_LISP_JOBS:-$((cpus < 4 ? cpus : 4))}
+fi
+opts=(--cache "$CACHE")
 start=$SECONDS
 
 fail() {
@@ -165,7 +172,7 @@ stage() {
 }
 
 # edited NAME UNIT: the task's tree with control NAME's edits (controls.py) in ct, $o.ctl.NAME, its
-# top.scm proving UNIT's library against UNIT.mm0; opts the cache options for it
+# top.scm proving UNIT's library against UNIT.mm0
 edited() {
 	ct=$o.ctl.$1
 	cp -r "$o.ctl" "$ct"
@@ -173,8 +180,6 @@ edited() {
 	python3 -I -B $d/controls.py edit "$d/$t.controls" "$1" "$ct" || fail "$t: control $1: its edits"
 	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$2")" "$2" >"$ct/top.scm"
-	opts=()
-	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
 }
 
 for t in "${tasks[@]}"; do
@@ -225,8 +230,6 @@ for t in "${tasks[@]}"; do
 	fi
 	cp -r "$o" "$o.bad"
 	[[ ! -e $d/$t.controls ]] || cp -r "$o" "$o.ctl"
-	opts=()
-	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
 	code=0
 	timed ya-elab "$lisp" "$o/top.scm" check --out "$o/out.$out_format" "${opts[@]}" >"$o/elab.out" 2>&1 || code=$?
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
@@ -244,14 +247,14 @@ for t in "${tasks[@]}"; do
 	((code != 3)) || rs-failed "$t" 124 "converting our MMU"
 	((code == 0)) || fail "$t: verdict: judged $code" "$(cat "$o/out.rs.log" "$o/out.c.log" | tail -n 5)"
 	strip_mmb "$o/out" || fail "$t: our MMB cannot be stripped"
-	[[ -z $CACHE ]] || same_again "$o/out" "$lisp" "$o/top.scm" check "${opts[@]}" || fail "$t: the warm ${out_format^^} differs"
+	same_again "$o/out" "$lisp" "$o/top.scm" check "${opts[@]}" || fail "$t: the warm ${out_format^^} differs"
 	[[ $YA_MMB != ours ]] || compare_stripped_mmb "$o/out.mmu" || fail "$t: our stripped MMB is not mm0-rs's"
-	# the verdict .mm0 and our MMB, pinned: the MMB as a run with no cache made it, and mm0-rs of its MMU
+	# the verdict .mm0 and our MMB, pinned: the MMB as a cold run made it, and mm0-rs of its MMU
 	if [[ -n $update ]]; then
 		mmu "$t"
 		(cd "$o" && sha256sum joined.mm0 out.stripped.mmb out.mmb) >"$d/$t.sha256"
 	fi
-	pinned "$o" "$d/$t.sha256" joined.mm0 out.stripped.mmb out.mmb || fail "$t: the joined .mm0 or our MMB${CACHE:+ on the cache} is not as pinned"
+	pinned "$o" "$d/$t.sha256" joined.mm0 out.stripped.mmb out.mmb || fail "$t: the joined .mm0 or our MMB is not as pinned"
 	# the statements against mm0-rs's: of the same tree, or of the .mm1 tree at --switch's commit
 	if [[ $mode == transpiled ]]; then
 		mmu "$t"
@@ -300,7 +303,7 @@ for t in "${tasks[@]}"; do
 		done < <(python3 -I -B $d/controls.py runs "$d/$t.controls" || echo "! controls.py")
 	fi
 	lap runs
-	# the counts, those of a run with no cache, and the runs
+	# the counts, each theorem as elaborated, and the runs
 	{
 		[[ $mode == committed ]] || cat "$o/report.txt"
 		echo "$summary" | sed 's/; [0-9]* unification steps$//' |
@@ -319,8 +322,6 @@ for t in "${tasks[@]}"; do
 	done
 	[[ -n $name ]] || fail "$t: negative proof: no file with 2 theorems"
 	mv "$bad/$scm.new" "$bad/$scm"
-	opts=()
-	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
 	code=0
 	"$lisp" "$bad/top.scm" check "${opts[@]}" >"$bad/elab.out" 2>&1 || code=$?
 	[[ $code == 1 ]] && grep -q "error\[\(unify\|sort\|dv\|goals\|unsolved\|arity\|unknown\|unknown-name\|replay\|fuel\|occurs\)\] in $name" "$bad/elab.out" ||

@@ -7,7 +7,7 @@ that image (c/par.c), decodes an element, applies f and returns the encoded resu
 cross threads. Elements and results are encoded as `fasl-encode` does, so procedures and userdata
 among them fail.
 
-`$YA_LISP_JOBS` threads, the core count when unset; with 1, and in a job, a worker VM runs on the calling thread. An
+`$YA_LISP_JOBS` threads, one per CPU the process may use when unset; with 1, and in a job, a worker VM runs on the calling thread. An
 error in a job is an error of the caller, that of the lowest index failing; a job has no effects
 but writing to stdout and stderr, others fail it. `(par-try f xs)` is the list of `((f x))` for each x, `#false` for
 one whose job had an error.
@@ -19,7 +19,9 @@ levels, a node's level 1 above its deepest dependency; a job starts once its dep
 are there, which go to it as the bytes their jobs gave. With 1 job or 1 node the worker needs no extra thread.
 An error is that of the lowest failing node in that order; a cycle, an unknown dependency or a key
 twice is an error. `(par-dag f nodes share)` gives a node's dependents `(share RESULT)` in place of
-its result, computed in its job, so that they take less than the caller keeps.
+its result, computed in its job, so that they take less than the caller keeps. With `(par-dag f nodes
+share fs save)`, share `#false` for none, a job whose `(save KEY RESULT)` is `(PATH BYTEVECTOR ...)`, not
+`#false`, writes that file as `write-file-atomic` does, before its dependents start.
 |#
 
 (define-library (ya par)
@@ -28,7 +30,7 @@ its result, computed in its job, so that they take less than the caller keeps.
 		par-map  # f (x ...) → (y ...), as map
 		par-try  # f (x ...) → ((y) | #false ...), #false after an error
 		par-image # f → (bytevector ...), the image the workers of f run
-		par-dag  # f ((key dep ...) ...) [share] → ((f key dep-results) ...)
+		par-dag  # f ((key dep ...) ...) [share [fs save]] → ((f key dep-results) ...)
 		par-jobs) # sys → the threads a par-map uses, 1 in a job
 
 	(import
@@ -44,7 +46,7 @@ its result, computed in its job, so that they take less than the caller keeps.
 		(owl syscall)
 		(only (owl intern) make-interner interner-intern)
 		(only (owl eval env) verbose-vm-error empty-env)
-		(only (ya sys) sys?) (ya fasl))
+		(only (ya sys) sys? fs?) (ya fasl))
 
 	(begin
 
@@ -134,8 +136,24 @@ its result, computed in its job, so that they take less than the caller keeps.
 			(let ((x (find (λ (k) (equal? (car k) key)) keyed)))
 				(if x (cdr x) (error "par-dag: an unknown dependency" key))))
 
-		(define (par-dag f nodes . share)
-			(lets ((n (length nodes))
+		# (PATH BYTEVECTOR ...) written from a job; a path with a NUL would name a prefix of itself
+		(define (save-file file)
+			(and (not (memq 0 (string->list (car file))))
+				(ext (declared "par-save") (c-string (car file)) (cdr file) #f)))
+
+		(define (par-dag f nodes . options)
+			(lets ((share fs save
+						(cond
+							((null? options) (values #f #f #f))
+							((null? (cdr options)) (values (car options) #f #f))
+							(else (values (car options) (cadr options) (caddr options)))))
+					(_ (if (and save (not (fs? fs))) (error "par-dag: not an fs value:" fs)))
+					(run
+						(λ (x)
+							(lets ((y (f (car x) (cdr x))) (file (and save (save (car x) y))))
+								(if file (save-file file))
+								y)))
+					(n (length nodes))
 					(node (fold (λ (ff k) (put ff (cdr k) (car k))) empty (zip cons nodes (iota 0 1 n))))
 					(keyed (zip cons (map car nodes) (iota 0 1 n)))
 					(deps
@@ -164,8 +182,8 @@ its result, computed in its job, so that they take less than the caller keeps.
 							empty
 							(lets ((pos (fold (λ (ff ip) (put ff (car ip) (cdr ip))) empty (zip cons order (iota 0 1 n))))
 									(ys (par-call
-											(worker-image (λ (x) (f (car x) (cdr x))) (λ (blobs) (cons (fasl-decode (car blobs)) (map fasl-decode (cdr blobs))))
-												(and (pair? share) (car share)) #f)
+											(worker-image run (λ (blobs) (cons (fasl-decode (car blobs)) (map fasl-decode (cdr blobs))))
+												share #f)
 											(map (λ (i) (fasl-encode (car (get node i #f)))) order)
 											(map (λ (i) (map (λ (j) (get pos j #f)) (get deps i '()))) order))))
 								(fold (λ (rs iy) (put rs (car iy) (cdr iy))) empty (zip cons order ys))))))
