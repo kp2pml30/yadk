@@ -1,5 +1,4 @@
-# What keeps runs of decoded programs functional: maps with 1 value at a name, expressions whose rows are such maps, and
-# continuations of these
+# What keeps runs of decoded programs functional: maps with 1 value at a name, and expressions whose rows are such maps
 (define-library (frontend sx source good)
 	(import (owl toplevel)
 		(core file)
