@@ -147,17 +147,16 @@
 						(unit-path (string-append tree unit))
 						(mutation (equal? control "result")))
 					(define (put-file path data) (if (not (write-file fs (string-append dir "/" path) data)) (fail "cannot write " path)))
-					(define (def-lines defs)
-						(string-concatenate
-							(map (λ (d) (string-append "def " (symbol->string (car d)) ": class = $ " (text (cadr d)) " $;\n")) defs)))
+					(define (bytes . parts) (list->bytevector (string->bytes (string-concatenate parts))))
+					(define (def-lines defs) (map (λ (d) (bytes "def " (symbol->string (car d)) ": class = $ " (text (cadr d)) " $;\n")) defs))
+					# a bytevector a line: 1 holds at most 16 MB
 					(put-file "claim.mm0"
-						(string->bytes
-							(string-append "import \"" tree "/bootstrap/sx/eval/lemmas.mm0\";\nimport \"" unit-path "\";\n"
-								(def-lines in-defs)
-								(string-concatenate
-									(map (λ (g) (string-append "theorem " (symbol->string (car g)) ": $ " (text (cadr g)) " $;\n")) (sx-cmd-facts call facts)))
-								(def-lines defs)
-								"theorem sx_cmd_result: $ " (text call) " = " (text rhs) " $;\n")))
+						(append
+							(list (bytes "import \"" tree "/bootstrap/sx/eval/lemmas.mm0\";\nimport \"" unit-path "\";\n"))
+							(def-lines in-defs)
+							(map (λ (g) (bytes "theorem " (symbol->string (car g)) ": $ " (text (cadr g)) " $;\n")) (sx-cmd-facts call facts))
+							(def-lines defs)
+							(list (bytes "theorem sx_cmd_result: $ " (text call) " = " (text rhs) " $;\n"))))
 					(put-file "proof.scm"
 						(string->bytes
 							(string-append "(import (owl toplevel) (core file) (core main) (only (cmd driver chunk) sx-cmd-goals) "
