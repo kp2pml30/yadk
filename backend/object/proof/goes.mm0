@@ -1,7 +1,7 @@
 import "run.mm0";
 --| `S` has 1 step from `a`, a silent one, to a state that goes on to one that `R` relates to `b`
-def obl_only (S A C: class) (.t: set): wff = $ A. t (pr A t e. S -> t = pr mz C) $;
-def obl_goes (S R: class) (a b .c: set): wff = $ E. c ((pr a (pr mz c) e. S /\ obl_only S a c) /\ pr c b e. obl_expand S R) $;
+def obl_sole (S A C: class) (.t: set): wff = $ A. t (pr A t e. S -> t = pr mz C) $;
+def obl_goes (S R: class) (a b .c: set): wff = $ E. c ((pr a (pr mz c) e. S /\ obl_sole S a c) /\ pr c b e. obl_expand S R) $;
 theorem obl_goesStep (S R: class) (a b e c: set): $ obl_goes S R a b -> pr a (pr e c) e. S -> e = mz /\ pr c b e. obl_expand S R $;
 theorem obl_goesUb (S R: class) (a b: set): $ obl_goes S R a b -> ~ run_ub S a $;
 theorem obl_goesRun (S R: class) (a b: set): $ obl_goes S R a b -> pr a b e. obl_expand S R $;

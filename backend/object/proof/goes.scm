@@ -13,9 +13,9 @@
 		(define V 'xSetS)
 		(define (mps f . args) (fold (λ (acc a) `(Lmpd ,a ,acc)) `(Lsyl ,f ,(car args)) (cdr args)))
 
-		(def F obl_only ((S A C class) (dummy t set)) wff #"A. t (pr A t e. S -> t = pr mz C)")
-		(define F (congr-lemmas F '((obl_only 3 #t))))
-		(def F obl_goes ((S R class) (a b set) (dummy c set)) wff #"E. c ((pr a (pr mz c) e. S /\ obl_only S a c) /\ pr c b e. obl_expand S R)")
+		(def F obl_sole ((S A C class) (dummy t set)) wff #"A. t (pr A t e. S -> t = pr mz C)")
+		(define F (congr-lemmas F '((obl_sole 3 #t))))
+		(def F obl_goes ((S R class) (a b set) (dummy c set)) wff #"E. c ((pr a (pr mz c) e. S /\ obl_sole S a c) /\ pr c b e. obl_expand S R)")
 		(theorem F pub obl_goesStep ((S R class) (a b e c set)) #"obl_goes S R a b -> pr a (pr e c) e. S -> e = mz /\ pr c b e. obl_expand S R"
 			`(!! eex d (exp (Lmpd
 				(!! opsUse p (La1i ,(pS V V))
@@ -34,7 +34,7 @@
 			(let ((lay (λ (k) (pth (up k) 'anl 'anr 'anl 'anl))) (env (λ (k) (pth (up k) 'anl 'anr 'anl 'anr)))
 					(det (λ (k) (pth (up k) 'anl 'anr 'anr 'anl))) (step (λ (k) (pth (up k) 'anl 'anr 'anr 'anr))) (a-is (λ (k) (pth (up k) 'anl 'anl))))
 				`(exp (exp ,(put-names '() `((c ,V)) (λ (lf eq)
-					(lf '(and (and (wcel (pr a (pr (mz) c)) (yb_step P L)) (obl_only (yb_step P L) a c)) (wcel (pr c b) (obl_expand (yb_step P L) R)))
+					(lf '(and (and (wcel (pr a (pr (mz) c)) (yb_step P L)) (obl_sole (yb_step P L) a c)) (wcel (pr c b) (obl_expand (yb_step P L) R)))
 						`(iand
 							(iand (sylc xElL (Lsyl xEq1 (opsSym ,(a-is 0))) ,(step 0))
 								(!! iald q (exp (!! opsUse s (La1i ,(pS (num 0) V)) (mEqTrd

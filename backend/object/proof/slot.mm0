@@ -1,0 +1,22 @@
+import "temps.mm0";
+import "words.mm0";
+import "access.mm0";
+--| A name of the program that holds an object holds its address in the output
+theorem obl_readsObj (W L A H M N G P Q: class) (a: set) {o v: set}: $ obl_heap W L A H M N ->
+  yb_at G a yo_any (yo_ofObj o) /\ pr o v e. A -> obl_reads L A G P Q (ms (ms a)) (yb_bv u40) v $;
+--| The address `q` of the slot `p` of the object at `v` comes into the name 0, from a known index or from the name `I`
+theorem obl_slotKnown (P L R L2 A G B E Y J C: class) (a b m t v p q: set) (hY: $ xSet Y $) (hJ: $ xSet J $) (hB: $ xSet B $)
+  (hE: $ xSet E $) (hC: $ xSet C $):
+  $ a = yb_state m t (yb_let mz (yb_const u40 C) (yb_let mz (yb_sub Y mz) J)) -> yb_layout P L /\ obl_env L2 A G t B E ->
+    (obl_reads L2 A G B E Y (yb_bv u40) v /\ yb_bits u40 v) /\ (obl_slotAt v p q /\ C = pAdd (pMul u8 p) u10) ->
+    obl_then (yb_step P L) R L2 A G B E (yb_bv u40) q J m b -> obl_goes (yb_step P L) R a b $;
+theorem obl_slotAny (P L R L2 A G B E Y I J: class) (a b m t v p q: set) (hY: $ xSet Y $) (hI: $ xSet I $) (hJ: $ xSet J $)
+  (hB: $ xSet B $) (hE: $ xSet E $): $ a = yb_state m t (yb_let mz (yb_const u40 u2) (yb_let mz (yb_add I mz)
+      (yb_let mz (yb_shl (Tb1 u1) mz) (yb_let mz (yb_sub Y mz) J)))) -> yb_layout P L /\ obl_env L2 A G t B E ->
+    (obl_reads L2 A G B E Y (yb_bv u40) v /\ yb_bits u40 v) /\ (obl_slotAt v p q /\ obl_reads L2 A G B E I (yb_bv u40) p) ->
+    obl_then (yb_step P L) R L2 A G B E (yb_bv u40) q J m b -> obl_goes (yb_step P L) R a b $;
+--| So does the address of the octet `p`
+theorem obl_octetAt (P L R L2 A G B E Y I J: class) (a b m t v p q: set) (hY: $ xSet Y $) (hI: $ xSet I $) (hJ: $ xSet J $)
+  (hB: $ xSet B $) (hE: $ xSet E $): $ a = yb_state m t (yb_let mz (yb_add Y I) J) -> yb_layout P L /\ obl_env L2 A G t B E ->
+    (obl_reads L2 A G B E Y (yb_bv u40) v /\ obl_reads L2 A G B E I (yb_bv u40) p) /\ (pAdd v p = q /\ yb_bits u40 q) ->
+    obl_then (yb_step P L) R L2 A G B E (yb_bv u40) q J m b -> obl_goes (yb_step P L) R a b $;
