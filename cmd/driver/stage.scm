@@ -8,14 +8,15 @@
 # result, Nats as numerals; octets, the result a (List Nat) of octets, written as they are; octets-ok,
 # the result ('ok L) with L as for octets. Fact number K is proved of parameter K's value IN, as
 # theorem sx_cmd_tK: PRED X .. IN. (sx-stage sys COMMAND) with arguments IN DIR TREE [CONTROL]
-# writes into DIR: claim.mm0 (those, and theorem sx_cmd_result: F IN.. = OUT, importing LIB's .mm0 of TREE, roots.sh),
+# writes into DIR: claim.mm0 (those, and theorem sx_cmd_result: F IN.. = OUT, importing LIB's .mm0 of TREE, roots.sh;
+# IN.. and OUT in pieces, the defs sx_cmd_oK of chunk.scm),
 # proof.scm (the proof program that proves it by (bootstrap sx eval eval)), untrusted.out (the run's output),
 # request (the MM0 name of F, then the mode). CONTROL is a negative control: out, the claim states
 # another value than the run; result, the evaluator claims a wrong value with the honest proof, and
 # the claim states it; differ, untrusted.out is not the run's; input, the run and the claim are on
 # another first argument than IN's
 (define-library (cmd driver stage)
-	(import (owl toplevel) (ya sys) (only (cmd driver chunk) sx-cmd-cut sx-cmd-facts sx-cmd-wrong)
+	(import (owl toplevel) (ya sys) (only (cmd driver chunk) sx-cmd-cut sx-cmd-cut-call sx-cmd-defs sx-cmd-facts sx-cmd-wrong)
 		(only (bootstrap sx lang sx) sx-mangle number->nat nat->number sx-program-deps sx-program-types sx-program-fns
 			sx-type-name sx-type-params sx-type-shapes sx-fn-name sx-fn-params sx-fn-tvars sx-fn-fn-params))
 	(export sx-stage sx-value-datum)
@@ -136,9 +137,9 @@
 				(lets ((ins (if (equal? control "input") (cons (bump (car ins)) (cdr ins)) ins))
 						(v (apply (field cmd 'code) ins))
 						(claimed (if (equal? control "out") (bump v) v))
-						(call (cons name (map term ins)))
+						(call in-defs (sx-cmd-cut-call (cons name (map term ins))))
 						(facts (let ((x (assq 'facts (cdr cmd)))) (if x (cdr x) '())))
-						(top defs (sx-cmd-cut (term claimed)))
+						(top defs (sx-cmd-cut (term claimed) (length in-defs)))
 						(rhs (if (equal? control "result") (sx-cmd-wrong top) top))
 						(run (output mode v))
 						(run (if (equal? control "differ") (let ((r (reverse run))) (reverse (cons (remainder (+ 1 (car r)) 256) (cdr r)))) run))
@@ -146,13 +147,16 @@
 						(unit-path (string-append tree unit))
 						(mutation (equal? control "result")))
 					(define (put-file path data) (if (not (write-file fs (string-append dir "/" path) data)) (fail "cannot write " path)))
+					(define (def-lines defs)
+						(string-concatenate
+							(map (λ (d) (string-append "def " (symbol->string (car d)) ": class = $ " (text (cadr d)) " $;\n")) defs)))
 					(put-file "claim.mm0"
 						(string->bytes
 							(string-append "import \"" tree "/bootstrap/sx/eval/lemmas.mm0\";\nimport \"" unit-path "\";\n"
+								(def-lines in-defs)
 								(string-concatenate
 									(map (λ (g) (string-append "theorem " (symbol->string (car g)) ": $ " (text (cadr g)) " $;\n")) (sx-cmd-facts call facts)))
-								(string-concatenate
-									(map (λ (d) (string-append "def " (symbol->string (car d)) ": class = $ " (text (cadr d)) " $;\n")) defs))
+								(def-lines defs)
 								"theorem sx_cmd_result: $ " (text call) " = " (text rhs) " $;\n")))
 					(put-file "proof.scm"
 						(string->bytes
@@ -160,7 +164,9 @@
 								"(prefix (only (bootstrap sx eval lemmas) F) lemmas:) (prefix (only " (str lib) " F) top:))\n"
 								"(define P (proof-file \"claim.mm0\"))\n"
 								"(import-unit P lemmas:F)\n(import-unit P top:F)\n"
-								"(generate P (λ (env param) (sx-cmd-goals env '" (str call) " '" (str facts) " '" (str (field cmd 'options)) " " (if mutation "#true" "#false") ")))\n"
+								# apart, so that the environment of the goals has them
+								"(generate P (λ (env param) '" (str (sx-cmd-defs in-defs)) "))\n"
+								"(generate P (λ (env param) (sx-cmd-goals env '" (str call) " " (str (length in-defs)) " '" (str facts) " '" (str (field cmd 'options)) " " (if mutation "#true" "#false") ")))\n"
 								"(define main (proof-main P))\n")))
 					(put-file "untrusted.out" run)
 					(put-file "request" (string->bytes (string-append (symbol->string name) "\n" (symbol->string mode) "\n")))
