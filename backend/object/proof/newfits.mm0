@@ -1,0 +1,20 @@
+import "rel.mm0";
+import "sizes.mm0";
+import "targets.mm0";
+import "../../amd64-bootstrap/proof/valshift.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/shift.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/pow.mm0";
+theorem obl_andTrue (X Y: class): $ sx_isBool X /\ bool_and X Y = sx_True -> X = sx_True /\ Y = sx_True $;
+--| What the checks of the lowering say: a name of a ref_new is below 4093
+theorem obl_belowStep (X L: class): $ (sx_isNat X /\ sx_isList sxt_Nat L) /\ ol_below (sx_Cons X L) = sx_True ->
+  ~ natv X = (natv (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))))))))) /\
+    ol_below L = sx_True $;
+theorem obl_belowAvoid (X: class): $ sx_isList sxt_Nat X /\ ol_below X = sx_True ->
+  obl_avoid (sxd_nats X) (natv (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))))))))) $;
+--| Counts that are known and pass are below `2^32` and not both 0, and the size and the front of the output are those of `obl_sizes`
+theorem obl_sizedOf (I J: class): $ (sx_isNat I /\ sx_isNat J) /\ ol_sized I J = sx_True ->
+  (paLT (natv I) u100000000 /\ paLT (natv J) u100000000) /\ ~ (natv I = mz /\ natv J = mz) $;
+theorem obl_sizesText (I J P X Y U Q E N G W K H V: class): $ (sx_isNat I /\ sx_isNat J) /\ (X = natv I /\ Y = natv J) ->
+  obl_sizes P X Y U Q E N G W K H V ->
+    G = natv (ol_8 (nat_add I (nat_shr (nat_add J (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) (sx_B1 (sx_B1 sx_Z))))) /\
+      H = natv (ol_8 (nat_inc I)) $;
