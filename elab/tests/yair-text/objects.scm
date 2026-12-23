@@ -124,6 +124,11 @@
 						(w (if (null? full) w (lets ((w b (pick w full)) (w i (roll w (length (car (object w b)))))) (read-slot (write-slot w b i y) b i))))
 						(w (bind w (list 'cast (type-text t) (last-name w)) t next)))
 					(go w (- left 1) next '() args (close w b head (list 'jump-indirect (last-name w) (map car args)) done))))
+			# from 2^32 slots or octets on the lowering takes the second target
+			((= k 3)
+				(lets ((w r (pick w '(0 1 4294967296 18446744073709551615))) (w o (pick w (if (< r 2) '(4294967296 18446744073709551608) '(0 8 4294967296))))
+						(w x (index w r)) (w y (index w o)))
+					(jump-to w '() (λ (xs) (list 'ref_new x y '(made ()) (list next xs))))))
 			(else
 				(lets ((w r (roll w 6)) (w o (pick w '(0 1 7 8 9 16 40))) (w x (index w r)) (w y (index w o))
 						# the kinds of 0 slots and 0 octets are 1 object
@@ -133,7 +138,7 @@
 
 (define (a-program s)
 	(lets ((s left (rnd s 12)) (s blocks status (go (list s 0 '() '((0 () ())) '()) left 'start '() '() '())))
-		(values s (append '((dialect int) (dialect ref) (dialect linux_amd64)) (append blocks '((block full () (let z (const 64 98)) (linux_amd64_exit z))))) status)))
+		(values s (append '((dialect int) (dialect ref) (dialect linux_amd64)) (append blocks '((block full () (let z (const 64 98)) (linux_amd64_exit z)) (block made ((o any)) (let z (const 64 99)) (linux_amd64_exit z))))) status)))
 
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (count (string->number (car args) 10)) (dir (caddr args)))
