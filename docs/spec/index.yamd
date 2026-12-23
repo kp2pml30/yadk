@@ -8,10 +8,15 @@ with a verified WASM frontend first and every proof checked by MM0
 
 Ids are stable and referenced across documents: #code{Y*} in YAIR, #code{YM*} in #code{mem_raw}, #code{YW*} in
 #code{wasm_mem}, #code{YC*} in #code{code_ptr}, #code{YR*} in the dialect of references, #code{YS*} in spans,
-#code{YU*} in untrusted YAIR, #code{WF*} in the WASM frontend, #code{L*} in ya-lisp, #code{SX*} in SX, #code{EL*} in the elaborator, #code{TB*} in the trusted base, #code{BS*} in the bootstrap, #code{ADR*} in the decision records; ids ending in
+#code{YU*} in untrusted YAIR, #code{YT*} in #code{yart}, #code{WF*} in the WASM frontend, #code{L*} in ya-lisp, #code{SX*} in SX, #code{EL*} in the elaborator, #code{TB*} in the trusted base, #code{BS*} in the bootstrap, #code{ADR*} in the decision records; ids ending in
 #code{D} plus a number are open decisions. #code{WB*} was the WASM backend, whose document is removed. Bare ids
 of other prefixes (#code{P}, #code{A}, #code{B}, #code{F}, #code{K}, #code{Q}, #code{R}) point into the project
 roadmap, which is kept outside this specification
+
+#code{yamd} writes the ids from #code{#index-prefix} and the numbers of sections and items. A new item goes to the end
+of its list; one that stands elsewhere gets #code{n:} with a free number, and so does the item after a removed one. The
+number of a removed item is not used again, also where it was the last. A mention is a #code{#ref}; an id that no longer
+exists stays plain text
 
 #toctree(depth: 1)
 	frontend/index.yamd
@@ -38,7 +43,7 @@ roadmap, which is kept outside this specification
 			subgraph YAIR
 				program["program<br/>YAIR dialects"]
 				program -- "generic<br/>optimizations" --> program
-				yart["yart contracts<br/>yart_proc_start, yart_io_*"]
+				yart["yart contracts<br/>yart_entry, yart_io_*, yart_fs"]
 				impl["yart-impl.linux-amd64"]
 				linked["linked whole<br/>dialects + sys.linux.amd64"]
 				bottom["bottom subset<br/>core + mem_raw + code_ptr + sys.linux.amd64"]
