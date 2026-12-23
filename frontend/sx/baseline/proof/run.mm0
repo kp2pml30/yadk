@@ -29,3 +29,8 @@ theorem skr_jump (Q: wff) (I T P R H M G B N A E S J: class) (hN: $ xSet N $) (h
   (ok: $ Q -> yb_argsOk G A $) (ar: $ Q -> yb_args G A = E $) (ty: $ Q -> yb_types E = S $)
   (at: $ Q -> skv_is P N (pr S J) $) (go: $ Q -> skr_run I T P R H M E J B $):
   $ Q -> skr_run I T P R H M G (yb_jump N A) B $;
+--| To the block `N` that the value at `C` names
+theorem skr_jumpInd (Q: wff) (I T P R H M G B N C A E S J: class) (hN: $ xSet N $) (hC: $ xSet C $) (hA: $ xSet A $) (hS: $ xSet S $)
+  (hJ: $ xSet J $) (ok: $ Q -> yb_argsOk G A $) (ar: $ Q -> yb_args G A = E $) (ty: $ Q -> yb_types E = S $)
+  (to: $ Q -> skv_is G C (pr (yb_code S) N) $) (at: $ Q -> skv_is P N (pr S J) $) (go: $ Q -> skr_run I T P R H M E J B $):
+  $ Q -> skr_run I T P R H M G (yb_jumpInd C A) B $;

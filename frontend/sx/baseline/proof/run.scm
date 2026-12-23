@@ -7,7 +7,7 @@
 		(frontend sx baseline proof tac)
 		(prefix (only (frontend sx baseline proof maps) F) frontend/sx/baseline/proof/maps:)
 		(prefix (only (backend amd64-bootstrap proof sitejump) F) backend/amd64-bootstrap/proof/sitejump:))
-	(export F)
+	(export F state-specs run-sets lifted in-q step-at)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/run"))
 		(import-unit F frontend/sx/baseline/proof/maps:F)
@@ -206,6 +206,41 @@
 					(λ (d lf rl safe)
 						`(!! skrJumpSet p e c dd t k j2 ,(rl '(yb_argsOk g a) (in-q d 'ok)) ,(rl '(= (yb_args g a) g2) (in-q d 'ar))
 							,(rl '(= (yb_types g2) s) (in-q d 'ty)) ,(rl '(skv_is P n (pr s j)) (in-q d 'at))
+							,(safe '(yo_state h m g2 j)
+								(list (car (run-sets d)) (cadr (run-sets d)) (args-set d) (list-ref (run-sets d) 3)) 'go))))))
+
+		# A jump to a code value: its type and its block are those of the value
+		(theorem F skrCodeEq ((G C A S N class)) #"yb_types (yb_args G A) = S -> (yb_at G C (yb_code (yb_types (yb_args G A))) N <-> yb_at G C (yb_code S) N)"
+			'(Lsyl skrElL (Lsyl xEq2 (Lsyl xEq1 xEq2))))
+		(theorem F skrEnterB ((P G J B N class)) #"B = N -> (yo_enters P B G J <-> yo_enters P N G J)" '(Lsyl skrElL xEq1))
+		(define code-set `(xSetP ,(num 1) ,V))
+		(theorem F skrJumpIndSet ((Q wff) (I T P R class) (h m g c a n g2 s j b set) (bound p e c2 d t k b2 j2 set)
+				(ok #"Q -> yb_argsOk g a") (ar #"Q -> yb_args g a = g2") (ty #"Q -> yb_types g2 = s")
+				(to #"Q -> skv_is g c (pr (yb_code s) n)") (at #"Q -> skv_is P n (pr s j)")
+				(go #"Q -> skr_safe I T (yo_step P) R (yo_state h m g2 j) b"))
+			#"Q -> skr_safe I T (yo_step P) R (yo_state h m g (yb_jumpInd c a)) b"
+			`(!! skrOne p e c2 d t ,(pS V V V (num 9) V V) ,(pS V V V V) ,V
+				(mpbid (Lsyl skrElL (Lsyl xEq2 ,jump-to))
+					(Lsyl (obp_jumpInd ,V ,V ,V ,V ,V ,V ,V abp_sjSetArgs) (iand ok (iand
+						(mpbird (Lsyl skrCodeEq ,types-of) (Lsyl skv_val to)) (mpbird (Lsyl skrEnterEq ,types-of) (Lsyl skv_val at))))))
+				(exp (!! opsUse k (La1i ,(pS (num 9) V V))
+					,(uses '(b2 j2) (snd `(sylc (!! obp_jumpIndE b2 j2) anr ,(step-at #f)))
+						(note (snd `(Lsyl (skvTyped ,code-set ,V ,code-set ,V)
+								(iand (Lsyl to ,(up 3)) (mpbid (Lsyl skrCodeEq (Lsyl ,types-of ,(up 3))) ,(fst (fst 'anr))))))
+							`(mEqTrd ,(snd (at 2 1))
+								(Lsyl xEq2 (Lsyl congr_yo_state (iand (La1i mEqId) (iand (La1i mEqId) (iand (Lsyl ar ,(up 4))
+									,(snd `(Lsyl (skvTyped ,V ,V ,V ,V) (iand (Lsyl at ,(up 4))
+										(mpbid (Lsyl skrEnterEq (Lsyl ,types-of ,(up 4))) (mpbid (Lsyl skrEnterB anr) ,(snd (fst (at 2 1)))))))))))))))))) go))
+		(theorem F pub skr_jumpInd ((Q wff) (I T P R H M G B N C A E S J class) (hN #"xSet N") (hC #"xSet C") (hA #"xSet A") (hS #"xSet S")
+				(hJ #"xSet J") (ok #"Q -> yb_argsOk G A") (ar #"Q -> yb_args G A = E") (ty #"Q -> yb_types E = S")
+				(to #"Q -> skv_is G C (pr (yb_code S) N)") (at #"Q -> skv_is P N (pr S J)") (go #"Q -> skr_run I T P R H M E J B"))
+			#"Q -> skr_run I T P R H M G (yb_jumpInd C A) B"
+			(let ((args-set (λ (d) `(Lsyl (!! skrArgsSet g0 a0) (iand (iand ,(list-ref (run-sets d) 2) (La1i hA)) ,(in-q d 'ar))))))
+				(lifted `((c (La1i hC)) (n (La1i hN)) (a (La1i hA)) (g2 ,(args-set 0)) (s (La1i hS)) (j (La1i hJ))) '(yb_jumpInd c a)
+					(λ (d lf rl safe)
+						`(!! skrJumpIndSet p e c2 dd t k b2 j2 ,(rl '(yb_argsOk g a) (in-q d 'ok)) ,(rl '(= (yb_args g a) g2) (in-q d 'ar))
+							,(rl '(= (yb_types g2) s) (in-q d 'ty)) ,(rl '(skv_is g c (pr (yb_code s) n)) (in-q d 'to))
+							,(rl '(skv_is P n (pr s j)) (in-q d 'at))
 							,(safe '(yo_state h m g2 j)
 								(list (car (run-sets d)) (cadr (run-sets d)) (args-set d) (list-ref (run-sets d) 3)) 'go))))))
 ))
