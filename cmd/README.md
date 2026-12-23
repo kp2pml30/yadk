@@ -2,6 +2,17 @@
 
 `sxv.sh TEXT OUT DIR` compiles an SX program with the verified compiler and proves what the ELF `OUT` does, the theorem `sxv_elf` in `DIR`. Its head comment and that of `sxc-elf.sh` say what is where. `ya-prove sx` (SX7 in [docs/spec/frontend/sx.yamd](../docs/spec/frontend/sx.yamd)) runs any other SX function
 
+## What an ELF does
+
+`sxv_elf` is about the program that a text means. That this program computes a certain function is a theorem of its own, by a link (`frontend/sx/link`) of the program to its export. `--says UNIT` puts both together, for a UNIT about the program of the text:
+
+```sh
+ya-elab -I elab -I . cmd/sxtext.scm cmd/sx/cat.scm cat cat.sx
+cmd/sxv.sh cat.sx cat.elf cat.run --says bootstrap/sx-compiler/top/cat-says
+```
+
+`cat.run/joined.mm0` then ends with the theorem `sxv_cat_says`, which has no premise about the compiler, the text or the ELF: what the octets `sxv_out` write is a start of what they read, and all of it after exit 0. UNIT states it for any `Text` and `Elf` with 3 premises, which `sxc-elf.sh` takes from the run: the text is octets, `sxv_main` gives the ELF for it, and its program is the one that UNIT names. The third comes from the evaluation of the second, so it costs nothing. A text of another program is refused, also when only a variable has another name
+
 ## A large program
 
 A text of 6.6 KB takes about half an hour on 1 thread, one of 70 KB hours. Run such a compile as a service of its own, so that it outlives the terminal and running out of memory ends nothing else:

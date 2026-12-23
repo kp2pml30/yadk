@@ -160,5 +160,5 @@
 					(sx-eval-stream env 'sxcmd os
 						(λ (st)
 							(lets ((ds st (goals st call k wrong))
-									(more st (parts st (map (λ (g) (cons (car g) (put-input (cdr g) (cadr call)))) also))))
+									(more st (parts st (map (λ (g) (list (car g) (put-input (cadr g) (cadr call)) (caddr g))) also))))
 								(values (append ds more) st)))))))))

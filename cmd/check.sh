@@ -158,14 +158,27 @@ fact cat-fact-hyp 's/: \$/: $ sx_isNat sx_Z $ > $/'
 YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxc-elf.sh" "$s/cat" "$s/cat-elf" >"$s/cat-elf.log" 2>&1 || { cat "$s/cat-elf.log" >&2; fail cat-elf; }
 grep -q '^theorem sxc_elf {k p b: set}:$' "$s/cat-elf/joined.mm0" || fail "cat-elf: no sxc_elf"
 echo "ok: cat-elf"
+# elf NAME SED PLACE [DIR]: the theorem of DIR, cat-elf unless given, changed by SED
 elf() {
-	sed "$2" "$s/cat-elf/joined.mm0" >"$s/$1.mm0"
-	! cmp -s "$s/cat-elf/joined.mm0" "$s/$1.mm0" || fail "$1: unchanged"
-	rejected "$1" "at $3" "$mm0c" "$s/cat-elf/proof.mmb" <"$s/$1.mm0"
+	local dir=$s/${4:-cat-elf}
+	sed "$2" "$dir/joined.mm0" >"$s/$1.mm0"
+	! cmp -s "$dir/joined.mm0" "$s/$1.mm0" || fail "$1: unchanged"
+	rejected "$1" "at $3" "$mm0c" "$dir/proof.mmb" <"$s/$1.mm0"
 }
 elf cat-elf-out '/^def sxc_out: /s/sx_cmd_o127/sx_cmd_o69/' sxc_out
 elf cat-elf-in '/^def sxc_in: /s/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' sxc_in
 elf cat-elf-refines 's/refines (elf_traces (sxd_bytes sxc_out)) (yb_traces (sxd_prog b))/refines (yb_traces (sxd_prog b)) (elf_traces (sxd_bytes sxc_out))/' sxc_elf
+# sxv.sh: the text of cat to its ELF, and that this ELF copies, a theorem without premises about the run
+"$lisp" -I elab -I . "$t/sxtext.scm" "$t/sx/cat.scm" cat "$s/copy.sx"
+YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxv.sh" "$s/copy.sx" "$s/copy.elf" "$s/copy" --says bootstrap/sx-compiler/top/cat-says >"$s/copy.log" 2>&1 || { cat "$s/copy.log" >&2; fail copy; }
+chmod +x "$s/copy.elf"
+[[ $(echo hello | "$s/copy.elf") == hello ]] || fail "copy: not its input"
+grep -A 1 '^theorem sxv_cat_says ' "$s/copy/joined.mm0" | grep -q '^  \$ sx_isList abs_byte X -> (h ec\. elf_traces (sxd_bytes sxv_out) ' || fail "copy: no sxv_cat_says"
+echo "ok: copy"
+elf copy-out '/^def sxv_out: /s/sx_cmd_o127/sx_cmd_o69/' sxv_out copy
+elf copy-text '/^def sxv_text: /s/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' sxv_text copy
+elf copy-exit '/^theorem sxv_cat_says /,/;$/s/~ io_exits h u1/~ io_exits h u2/' sxv_cat_says copy
+elf copy-whole '/^theorem sxv_cat_says /,/;$/s/io_exits h mz -> b = i/io_exits h u1 -> b = i/' sxv_cat_says copy
 # the end to end theorems the commands rest on: sxc_e2e (sx-prem's premises to R3), sxc_bk_e2e (yaircc's)
 for u in e2e bke2e; do
 	"$prove" "$t/$u.scm" "$t/$u.mm0" >"$s/$u.log" 2>&1 || { cat "$s/$u.log" >&2; fail "$u"; }
