@@ -18,7 +18,10 @@ ends() {
 }
 
 "$lisp" -I . -I elab elab/tests/sxelf/export.scm
-python3 -I elab/tests/sxelf/cpu.py "$lisp" "$s"
+for backend in amd64-bootstrap amd64-baseline; do
+	mkdir -p "$s/$backend"
+	python3 -I elab/tests/sxelf/cpu.py "$lisp" "$s/$backend" "$backend"
+done
 
 "$lisp" -I . -I elab/tests/sx elab/tests/sxelf/progs.scm "$s" >"$s/cases"
 n=0 refused= full= right=
