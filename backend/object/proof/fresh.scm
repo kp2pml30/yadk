@@ -28,7 +28,7 @@
 		(theorem F obl_voidFresh ((P class)) #"pNat P -> obl_fresh obl_void P"
 			(named (all '(o e) `(exp (mtbird (Lsyl ordLtCongR ,(fst (sole 'anr))) (Lsyl ordZeroLeast anl))))))
 		(theorem F obl_emptyIs ((k r b s d set)) #"yo_object k r b s d = yo_object yo_refKind mz mz mz mz -> (r = mz /\ b = mz) /\ (s = mz /\ d = mz)"
-			(of-names `((k1 ,(num 1)) (r1 ,(num 0)) (b1 ,(num 0)) (s1 ,(num 0)) (d1 ,(num 0)))
+			(of-names `((k1 ,(num 7)) (r1 ,(num 0)) (b1 ,(num 0)) (s1 ,(num 0)) (d1 ,(num 0)))
 				'(imp (= OBJ (yo_object k1 r1 b1 s1 d1)) (and (and (= r r1) (= b b1)) (and (= s s1) (= d d1)))) 'obl_objInj))
 		(theorem F obl_voidCells ((W L P N class)) #"T. -> obl_cells W L obl_nowhere obl_void P N"
 			(named (all '(o k r b s d) `(exp (Lmpd (Lsyl (obl_soleAt ,V ,obj) anr) (exp (orld
@@ -36,7 +36,7 @@
 		(theorem F obl_voidAddrs () #"T. -> obl_addrs obl_void obl_nowhere"
 			(named `(iand (mpbird (La1i (obl_setAt ,(num 0) ,(num 0))) (orld (iand ,same ,same))) (iand
 				,(all '(o v w) `(exp (exp (mEqTrd ,(snd (sole 'anlr)) (opsSym ,(snd (sole 'anr)))))))
-				,(all '(o v) `(exp (!! xPut e ,(pS (num 1) (num 0) (num 0) (num 0) (num 0)) (mpbird (La1i (obl_setAt ,V ,V)) (orld (iand ,(fst (sole 'anlr)) anr))))))))))
+				,(all '(o v) `(exp (!! xPut e ,(pS (num 7) (num 0) (num 0) (num 0) (num 0)) (mpbird (La1i (obl_setAt ,V ,V)) (orld (iand ,(fst (sole 'anlr)) anr))))))))))
 		(theorem F obl_voidHeap ((W L P N class)) #"obl_space W P N -> obl_heap W L obl_nowhere obl_void P N"
 			(named `(iand (iand Lid (iand (Lsyl obl_voidFresh anll) (La1i (ax_mp tru obl_voidCells))))
 				(iand ,(all '(o v r b e w c f) `(exp (exp (exp (Lsyl (obl_voidZone ,V ,V) anllr))))) (La1i (ax_mp tru obl_voidAddrs))))))

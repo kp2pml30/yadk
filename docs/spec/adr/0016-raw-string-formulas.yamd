@@ -1,37 +1,37 @@
 #use(std/code)
 #use(std/xref)
 
-#section{ADR16: Formulas Are Raw Strings}::
+#section(prefix: "ADR" n: 16){Formulas Are Raw Strings}::
 
-Accepted, 2026-12-10. Concerns #doc-ref("yair/core"); supersedes ADR12.5 to ADR12.8 and ADR12.12
+Accepted, 2026-12-10. Concerns #doc-ref("yair/core"); supersedes #ref{ADR12.5} to #ref{ADR12.8} and #ref{ADR12.12}
 
 #section{Context}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR16.1} ADR12 made a formula an ordinary string literal so that the stock Owl reader reads YAIR; since
+			#ref{ADR12} made a formula an ordinary string literal so that the stock Owl reader reads YAIR; since
 			#code{\} starts an escape there, #code{/\} and #code{\/} were replaced by #code{∧} and #code{∨}
 		#item
-			#strong{ADR16.2} The Lisp is now our own, starting from a vendored Owl, so its reader is ours to extend
-		#item: #strong{ADR16.3} The logic library, the #code{.mm0} files and every existing proof write #code{/\} and #code{\/}
+			The Lisp is now our own, starting from a vendored Owl, so its reader is ours to extend
+		#item: The logic library, the #code{.mm0} files and every existing proof write #code{/\} and #code{\/}
 
 #section{Decision}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR16.4} The reader has a raw string literal: #code{#"}, then any characters, then #code{"}. It has no
+			The reader has a raw string literal: #code{#"}, then any characters, then #code{"}. It has no
 			escapes: #code{\} is an ordinary character
-		#item: #strong{ADR16.5} A formula is a raw string: #code{(pre #"readable heap p n /\ code ret (r => true)")} (Y3.1)
-		#item: #strong{ADR16.6} Conjunction is #code{/\} and disjunction #code{\/}, as in MM0; #code{∧} and #code{∨} are not used
-		#item: #strong{ADR16.7} A formula does not contain #code{"}
+		#item: A formula is a raw string: #code{(pre #"readable heap p n /\ code ret (r => true)")} (#ref{Y3.1})
+		#item: Conjunction is #code{/\} and disjunction #code{\/}, as in MM0; #code{∧} and #code{∨} are not used
+		#item: A formula does not contain #code{"}
 
 #section{Reasons}
-	#list(style: "-")
-		#item: #strong{ADR16.8} 1 spelling of a formula in YAIR, in proof files and in #code{.mm0}; nothing is mapped
-		#item: #strong{ADR16.9} A raw string is 1 small reader rule; no Unicode is needed to type a proof
+	#list(indexed: #t)
+		#item: 1 spelling of a formula in YAIR, in proof files and in #code{.mm0}; nothing is mapped
+		#item: A raw string is 1 small reader rule; no Unicode is needed to type a proof
 
 #section{Consequences}
-	#list(style: "-")
-		#item: #strong{ADR16.10} A stock Scheme reader no longer reads YAIR or proof files
+	#list(indexed: #t)
+		#item: A stock Scheme reader no longer reads YAIR or proof files
 		#item
-			#strong{ADR16.11} The position still makes a string a formula (ADR12.6); an ordinary string in that position is
+			The position still makes a string a formula (#ref{ADR12.6}); an ordinary string in that position is
 			an error
-		#item: #strong{ADR16.12} The M-hello fixtures written under ADR12 are to be rewritten; their pins change with them
+		#item: The M-hello fixtures written under #ref{ADR12} are to be rewritten; their pins change with them

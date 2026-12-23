@@ -1,0 +1,16 @@
+# The calls of the backend
+(define-library (bootstrap yair-compiler link image)
+	(import (owl toplevel)
+		(core file)
+		(only (backend amd64-bootstrap ins) sx-ab-ins)
+		(only (backend amd64-bootstrap select) sx-ab-select)
+		(only (backend amd64-bootstrap image) sx-ab-image)
+		(only (bootstrap yair-compiler link gen) yair-link)
+		(prefix (only (bootstrap yair-compiler link base) F) bootstrap/yair-compiler/link/base:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/yair-compiler/link/image"))
+		(import-unit F bootstrap/yair-compiler/link/base:F)
+		(generate F (yair-link sx-ab-ins))
+		(generate F (yair-link sx-ab-select))
+		(generate F (yair-link sx-ab-image))))

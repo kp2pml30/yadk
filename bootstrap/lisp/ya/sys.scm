@@ -24,6 +24,8 @@ code: `make-sys` is visible only to the runtime.
 		read-file         # fs path → bytevector | #false
 		read-file-chunks  # fs path → (bytevector ...) | #false, any length, 8 MiB each but the last
 		write-file        # fs path bytevector|(byte ...)|(bytevector ...) → bool, the chunks in order
+		append-file       # fs path bytevector|(bytevector ...) → bool, after what the file has, if any
+		append-file-from  # fs path from → bool, the bytes of the file from after what the file at path has
 		write-file-atomic # fs path bytevector|(bytevector ...) → bool: atomic, making missing parent directories
 		delete-file       # fs path → bool, whether no file is left at path
 		read-file-string  # fs path → string | #false, also when the file is not UTF-8
@@ -136,11 +138,24 @@ code: `make-sys` is visible only to the runtime.
 				(else
 					(error "not a bytevector, a list of bytes or a list of bytevectors:" data))))
 
+		(define (check-chunks data)
+			(if (not (or (bytevector? data) (and (list? data) (all bytevector? data))))
+				(error "not a bytevector or a list of bytevectors:" data)))
+
 		(define (write-file-atomic fs path data)
 			(check-fs fs path)
-			(if (or (bytevector? data) (and (list? data) (all bytevector? data)))
-				(io-write-file-atomic path data)
-				(error "not a bytevector or a list of bytevectors:" data)))
+			(check-chunks data)
+			(io-write-file-atomic path data))
+
+		(define (append-file fs path data)
+			(check-fs fs path)
+			(check-chunks data)
+			(io-append-file path data))
+
+		(define (append-file-from fs path from)
+			(check-fs fs path)
+			(check-fs fs from)
+			(io-append-file-from path from))
 
 		(define (delete-file fs path)
 			(check-fs fs path)

@@ -133,7 +133,7 @@
 		(define (read-op env i obj load)
 			`(Lsyl (skv_opReadOctets ,(num 1) ,(num i) ,(num 8) ,(num 64) skv64)
 				(iand ,stores (iand (iand (iand ,(look env 1) ,obj) (iand ,(look env i) ,load)) (La1i (iani ,(num 0) ,V))))))
-		(define OBJ (pS (num 1) (num 0) (num 8) V V))
+		(define OBJ (pS (num 7) (num 0) (num 8) V V))
 		(theorem F acAddRun ((bound c h m g l w t a n o s d z x q i set) (Q (wff c h m g l w t a n o s d z x q)) (P1 N X Q1 R V class) (hV #"xSet V")
 				(fits #"Q -> yl_fits P1 ac_prog ac_N N") (cis #"Q -> c = ac_cAdd t") (ready #"Q -> yl_ready (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J ac_F) c (pr h m) g")
 				(hist #"Q -> pr V l e. yl_cause (ac_Q ac_J) (ac_R ac_J ac_F) mz")

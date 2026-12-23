@@ -82,7 +82,7 @@
 			(named
 				(with-names '((o hO) (r hR) (b hB) (c hS) (d hD))
 					(λ (lf eq) `(orrd ,(ex '(o r b c d) `(iand ,(eq #f '(yo_ofObj o)) ,(lf '(yo_has H o K r b c d) 'Lid))))))))
-		(theorem F pub obp_kindCode ((H S B class) (hS #"xSet S") (hB #"xSet B")) #"yo_kind H (yo_ofCode S B) mz"
+		(theorem F pub obp_kindCode ((H S B class) (hS #"xSet S") (hB #"xSet B")) #"yo_kind H (yo_ofCode S B) yo_codeKind"
 			(named `(ax_mp tru ,(with-names '((s hS) (b hB)) (λ (lf eq) `(orld ,(ex '(s b) `(iand ,(eq #f '(yo_ofCode s b)) ,same))))))))
 
 		# The ops on an object, HAS the path of its 2 facts, the disjunct I of those that read, 0, or write, 1
@@ -90,7 +90,7 @@
 		(define (object has i specs body)
 			(named
 				`(orld (orrd (iand
-					,(with-names `((a hA) (o hO) (k ,(num 1)) (r hR) (b hB) (s hS) (d hD) ,@specs)
+					,(with-names `((a hA) (o hO) (k ,(num 7)) (r hR) (b hB) (s hS) (d hD) ,@specs)
 						(λ (lf eq)
 							(ex '(a o k r b s d)
 								`(iand

@@ -68,7 +68,7 @@
 				,(from1 'skv_typesFrom (types-are vals)) ,(look env c) ,at ,go))
 
 		# The module: new makes the object O
-		(define fresh-set `(abp_setSet ,V (xSetP ,V ,(pS (num 1) (num 0) (num 8) `(ax_mp (iani ,(bkM-nat 0) ,(pS (num 1) Z)) skv_repSet) `(ax_mp (iani ,(bkM-nat 8) ,Z) skv_repSet)))))
+		(define fresh-set `(abp_setSet ,V (xSetP ,V ,(pS (num 7) (num 0) (num 8) `(ax_mp (iani ,(bkM-nat 0) ,(pS (num 1) Z)) skv_repSet) `(ax_mp (iani ,(bkM-nat 8) ,Z) skv_repSet)))))
 		(define NEW "yb_set h o (yo_object yo_refKind mz u8 (seq_rep (yo_ofObj mz) mz) (seq_rep mz u8))")
 		(theorem F exMakes ((h o set)) (str "pNat o /\\ ~ yl_has h o -> yo_makes h mz u8 o (" NEW ")")
 			(named `(orrd (iand (La1i (mt anr ,(ne 8 0))) (iand Lid ,same)))))
@@ -93,7 +93,7 @@
 							(iand (La1i ,fresh-set) (Lsyl exMakes free))
 							(mpbird (Lsyl exEnvC ,(new-args env '(1 3))) ,(jump-ind 'hW1 2 '(1 3) (enter (made V)) (list (cons ANY `(La1i ,OBJECT)) any-val) TYPES 'at 'go))))))))))
 
-		(define OBJ (pS (num 1) (num 0) (num 8) V V))
+		(define OBJ (pS (num 7) (num 0) (num 8) V V))
 		# the facts of J in Q: t = the object o, o in the store, its octets
 		(define tis (fst 'j)) (define obj (fst (snd 'j))) (define load (snd (snd 'j)))
 		(define G-OBJ `(mpbid (Lsyl congr_skv_is ,(iands same same `(Lsyl xEq2 ,tis))) g1))

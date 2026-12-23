@@ -63,7 +63,7 @@
 		# A class {w | E. VS (w = T /\ C)}, or without C: what is in it, and a tuple T that is
 		(define (at-of vs cond?) `(!! mBeta x ,(foldr (λ (v k) `(!! exeqd ,v ,k)) (if cond? '(aneq1d (Lsyl Teqeq1 (bi2i mSetEq))) '(Lsyl Teqeq1 (bi2i mSetEq))) vs)))
 		(define AT (pS (pS V V) V))
-		(define OBJ (pS (num 1) (num 0) (num 8) V V))
+		(define OBJ (pS (num 7) (num 0) (num 8) V V))
 		(define (ev-set a b) (pS (num 16) a b))
 		(define OBJS `(skxFromSet (skxConsSet (xSetP ,ANY ,V) (skxConsSet (xSetP ,ANY ,V) ,Z))))
 		(define NONES `(skxFromSet (skxConsSet (xSetP ,ANY ,V) ,Z)))
@@ -153,7 +153,7 @@
 				(let ((obj (λ (p) `(Lsyl acObjIs ,(fst (snd (p (up 2))))))))
 					(wits `((w ,OBJ))
 						(note `(Lsyl skv_only (iand ,(obj fst) (sylc xElL ,(cong2 `(opsSym ,(at 2 1)) '(opsSym anr)) (Lsyl skv_val ,(obj snd)))))
-							(let* ((e (inj (num 1) (pS (num 0) (num 8) V V) (num 1) (pS (num 0) (num 8) V V) (tr2 'anr (at 3 2))))
+							(let* ((e (inj (num 7) (pS (num 0) (num 8) V V) (num 7) (pS (num 0) (num 8) V V) (tr2 'anr (at 3 2))))
 									(f (inj (num 0) (pS (num 8) V V) (num 0) (pS (num 8) V V) (snd e))) (g (inj (num 8) (vars 2) (num 8) (vars 2) (snd f))) (h (inj V V V V (snd g))))
 								`(Lsyl skvLoadOnly (iand ,(snd (snd (fst (up 3)))) (mpbird (Lsyl acLoadD ,(snd h)) ,(snd (snd (snd (up 3)))))))))))))
 		(theorem F acAgree ((h i t o1 set) (bound o x set)) #"A. o (pr (pr t h) o e. ac_F -> A. x (pr o x e. h <-> pr o x e. i)) -> pr (pr t h) o1 e. ac_F -> A. x (pr o1 x e. h <-> pr o1 x e. i)"

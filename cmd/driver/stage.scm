@@ -16,7 +16,7 @@
 # the claim states it; differ, untrusted.out is not the run's; input, the run and the claim are on
 # another first argument than IN's
 (define-library (cmd driver stage)
-	(import (owl toplevel) (ya sys) (only (cmd driver chunk) sx-cmd-cut sx-cmd-cut-call sx-cmd-defs sx-cmd-facts sx-cmd-wrong)
+	(import (owl toplevel) (ya sys) (cmd driver data) (only (cmd driver chunk) sx-cmd-cut sx-cmd-cut-call sx-cmd-defs sx-cmd-facts sx-cmd-wrong)
 		(only (bootstrap sx lang sx) sx-mangle number->nat nat->number sx-program-deps sx-program-types sx-program-fns
 			sx-type-name sx-type-params sx-type-shapes sx-fn-name sx-fn-params sx-fn-tvars sx-fn-fn-params))
 	(export sx-stage sx-value-datum)
@@ -129,7 +129,7 @@
 					(fn (or (find (λ (x) (eq? (sx-fn-name x) f)) (sx-program-fns program)) (fail "no function " f)))
 					(types (append-map sx-program-types (cons program (sx-program-deps program))))
 					(src (or (read-file-string fs in) (fail "cannot read " in)))
-					(ins (map datum-value (force-ll (read-ll src))))
+					(ins (map datum-value (or (read-data src) (fail in ": not read as data"))))
 					(name (string->symbol (string-append (field cmd 'prefix) (mm f)))))
 				(if (not (and (null? (sx-fn-tvars fn)) (null? (sx-fn-fn-params fn)))) (fail f ": a type variable or function parameter"))
 				(if (not (= (length ins) (length (sx-fn-params fn)))) (fail in ": " (length ins) " values for " (length (sx-fn-params fn)) " parameters of " f))
@@ -147,17 +147,16 @@
 						(unit-path (string-append tree unit))
 						(mutation (equal? control "result")))
 					(define (put-file path data) (if (not (write-file fs (string-append dir "/" path) data)) (fail "cannot write " path)))
-					(define (def-lines defs)
-						(string-concatenate
-							(map (λ (d) (string-append "def " (symbol->string (car d)) ": class = $ " (text (cadr d)) " $;\n")) defs)))
+					(define (bytes . parts) (list->bytevector (string->bytes (string-concatenate parts))))
+					(define (def-lines defs) (map (λ (d) (bytes "def " (symbol->string (car d)) ": class = $ " (text (cadr d)) " $;\n")) defs))
+					# a bytevector a line: 1 holds at most 16 MB
 					(put-file "claim.mm0"
-						(string->bytes
-							(string-append "import \"" tree "/bootstrap/sx/eval/lemmas.mm0\";\nimport \"" unit-path "\";\n"
-								(def-lines in-defs)
-								(string-concatenate
-									(map (λ (g) (string-append "theorem " (symbol->string (car g)) ": $ " (text (cadr g)) " $;\n")) (sx-cmd-facts call facts)))
-								(def-lines defs)
-								"theorem sx_cmd_result: $ " (text call) " = " (text rhs) " $;\n")))
+						(append
+							(list (bytes "import \"" tree "/bootstrap/sx/eval/lemmas.mm0\";\nimport \"" unit-path "\";\n"))
+							(def-lines in-defs)
+							(map (λ (g) (bytes "theorem " (symbol->string (car g)) ": $ " (text (cadr g)) " $;\n")) (sx-cmd-facts call facts))
+							(def-lines defs)
+							(list (bytes "theorem sx_cmd_result: $ " (text call) " = " (text rhs) " $;\n"))))
 					(put-file "proof.scm"
 						(string->bytes
 							(string-append "(import (owl toplevel) (core file) (core main) (only (cmd driver chunk) sx-cmd-goals) "
@@ -166,7 +165,9 @@
 								"(import-unit P lemmas:F)\n(import-unit P top:F)\n"
 								# apart, so that the environment of the goals has them
 								"(generate P (λ (env param) '" (str (sx-cmd-defs in-defs)) "))\n"
-								"(generate P (λ (env param) (sx-cmd-goals env '" (str call) " " (str (length in-defs)) " '" (str facts) " '" (str (field cmd 'options)) " " (if mutation "#true" "#false") ")))\n"
+								# for cmd/sxc-elf.sh, which puts equations of parts of the run there
+								"(define also '())\n"
+								"(generate P (λ (env param) (sx-cmd-goals env '" (str call) " " (str (length in-defs)) " '" (str facts) " '" (str (field cmd 'options)) " " (if mutation "#true" "#false") " also)))\n"
 								"(define main (proof-main P))\n")))
 					(put-file "untrusted.out" run)
 					(put-file "request" (string->bytes (string-append (symbol->string name) "\n" (symbol->string mode) "\n")))

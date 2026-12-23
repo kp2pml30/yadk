@@ -158,14 +158,74 @@ fact cat-fact-hyp 's/: \$/: $ sx_isNat sx_Z $ > $/'
 YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxc-elf.sh" "$s/cat" "$s/cat-elf" >"$s/cat-elf.log" 2>&1 || { cat "$s/cat-elf.log" >&2; fail cat-elf; }
 grep -q '^theorem sxc_elf {k p b: set}:$' "$s/cat-elf/joined.mm0" || fail "cat-elf: no sxc_elf"
 echo "ok: cat-elf"
+# elf NAME SED PLACE [DIR]: the theorem of DIR, cat-elf unless given, changed by SED
 elf() {
-	sed "$2" "$s/cat-elf/joined.mm0" >"$s/$1.mm0"
-	! cmp -s "$s/cat-elf/joined.mm0" "$s/$1.mm0" || fail "$1: unchanged"
-	rejected "$1" "at $3" "$mm0c" "$s/cat-elf/proof.mmb" <"$s/$1.mm0"
+	local dir=$s/${4:-cat-elf}
+	sed "$2" "$dir/joined.mm0" >"$s/$1.mm0"
+	! cmp -s "$dir/joined.mm0" "$s/$1.mm0" || fail "$1: unchanged"
+	rejected "$1" "at $3" "$mm0c" "$dir/proof.mmb" <"$s/$1.mm0"
 }
 elf cat-elf-out '/^def sxc_out: /s/sx_cmd_o127/sx_cmd_o69/' sxc_out
 elf cat-elf-in '/^def sxc_in: /s/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' sxc_in
 elf cat-elf-refines 's/refines (elf_traces (sxd_bytes sxc_out)) (yb_traces (sxd_prog b))/refines (yb_traces (sxd_prog b)) (elf_traces (sxd_bytes sxc_out))/' sxc_elf
+# sxv.sh: the text of cat to its ELF, and that this ELF copies, a theorem without premises about the run
+"$lisp" -I elab -I . "$t/sxtext.scm" "$t/sx/cat.scm" cat "$s/copy.sx"
+YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxv.sh" "$s/copy.sx" "$s/copy.elf" "$s/copy" --says bootstrap/sx-compiler/top/cat-says >"$s/copy.log" 2>&1 || { cat "$s/copy.log" >&2; fail copy; }
+chmod +x "$s/copy.elf"
+[[ $(echo hello | "$s/copy.elf") == hello ]] || fail "copy: not its input"
+grep -A 1 '^theorem sxv_cat_says ' "$s/copy/joined.mm0" | grep -q '^  \$ sx_isList abs_byte X -> (h ec\. elf_traces (sxd_bytes sxv_out) ' || fail "copy: no sxv_cat_says"
+echo "ok: copy"
+elf copy-out '/^def sxv_out: /s/sx_cmd_o127/sx_cmd_o69/' sxv_out copy
+elf copy-text '/^def sxv_text: /s/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' sxv_text copy
+elf copy-exit '/^theorem sxv_cat_says /,/;$/s/~ io_exits h u1/~ io_exits h u2/' sxv_cat_says copy
+elf copy-whole '/^theorem sxv_cat_says /,/;$/s/io_exits h mz -> io_allRead h/io_exits h u2 -> io_allRead h/' sxv_cat_says copy
+elf copy-read '/^theorem sxv_cat_says /,/;$/s/(~ b = mz -> io_allRead h /(io_allRead h /' sxv_cat_says copy
+# sxv NAME TEXT [ARGUMENT ...]: sxv.sh for a control; the octets that the theorem names are not those of another file; a run
+# kept elsewhere or a unit out of the tree is refused at once
+sxv() { YA_ELAB=$lisp MM0_C=${judge:-$mm0c} bash "$t/sxv.sh" "$2" "$s/$1.elf" "$s/$1" "${@:3}"; }
+says=(--says bootstrap/sx-compiler/top/cat-says)
+rejected copy-other-text 'not the octets of the file' "$lisp" -I elab -I . "$t/sxoctets.scm" "$s/copy/joined.mm0" sxv_text "$s/cat.in" sxv_out "$s/copy.elf"
+rejected copy-keep 'not where --keep says' sxv copy-keep "$s/copy.sx" "${says[@]}" --keep "$s/elsewhere"
+rejected copy-dots 'no unit' sxv copy-dots "$s/copy.sx" --says cmd/../bootstrap/sx-compiler/top/cat-says
+# OUT changed after the run, by the mm0-c that judges the final theorem
+mkdir "$s/judge"
+printf '#!/usr/bin/env bash\n"%s" "$@" || exit\n[[ ! -e "%s" ]] || printf x >>"%s"\n' "$mm0c" "$s/copy-changed.elf" "$s/copy-changed.elf" >"$s/judge/mm0-c"
+chmod +x "$s/judge/mm0-c"
+judge=$s/judge/mm0-c rejected copy-changed 'not the octets of the file' sxv copy-changed "$s/copy.sx" "${says[@]}"
+# the text of another program, 1 variable of which has another name; no theorem of an older run stays
+sed 's/\binput\b/inpux/g' "$s/copy.sx" >"$s/copy-program.sx"
+! cmp -s "$s/copy.sx" "$s/copy-program.sx" || fail "copy-program: unchanged"
+mkdir "$s/copy-program"
+cp "$s/copy/joined.mm0" "$s/copy/proof.mmb" "$s/copy-program/"
+rejected copy-program 'another value than the expected one' sxv copy-program "$s/copy-program.sx" "${says[@]}"
+[[ ! -e $s/copy-program/joined.mm0 && ! -e $s/copy-program/proof.mmb ]] || fail "copy-program: an older theorem is left"
+# a unit with an axiom of its own, in a copy of this tree
+mkdir "$s/x-says"
+git ls-files -z | tar --null -T - -cf - | tar -C "$s/x-says" -xf -
+cp -r "$s/copy/run" "$s/x-says.run"
+here=$(realpath -e .)
+sed -i "s|^import \"$here/|import \"$s/x-says/|" "$s/x-says.run/claim.mm0"
+cat >"$s/x-says/bootstrap/sx-compiler/top/bad-says.mm0" <<'END'
+import "cat-says.mm0";
+axiom ax_bad (ph: wff): $ ph $;
+theorem bad_says (Text Elf: class) (x: set)
+  (t: $ sx_isList abs_byte Text $) (r: $ sxv_main Text = sx_ok Elf $) (p: $ ex_program (sx_arg1 (rd_text Text)) = sx_Some cat_prog $):
+  $ ~ x = x $;
+END
+cat >"$s/x-says/bootstrap/sx-compiler/top/bad-says.scm" <<'END'
+(define-library (bootstrap sx-compiler top bad-says)
+	(import (owl toplevel) (core file) (prefix (only (bootstrap sx-compiler top cat-says) F) says:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/top/bad-says"))
+		(import-unit F says:F)
+		(axiom F ax_bad ((ph wff)) #"ph")
+		(theorem F pub bad_says
+			((Text Elf class) (x set) (t #"sx_isList abs_byte Text") (r #"sxv_main Text = sx_ok Elf") (p #"ex_program (sx_arg1 (rd_text Text)) = sx_Some cat_prog"))
+			#"~ x = x" 'ax_bad)))
+END
+rejected x-says 'trusts other primitives' env YA_ELAB="$lisp" MM0_C="$mm0c" bash "$s/x-says/$t/sxc-elf.sh" "$s/x-says.run" "$s/x-says.elf" bootstrap/sx-compiler/top/bad-says
+grep -q '^> axiom ax_bad ' "$s/x-says.log" || fail "x-says: another primitive"
 # the end to end theorems the commands rest on: sxc_e2e (sx-prem's premises to R3), sxc_bk_e2e (yaircc's)
 for u in e2e bke2e; do
 	"$prove" "$t/$u.scm" "$t/$u.mm0" >"$s/$u.log" 2>&1 || { cat "$s/$u.log" >&2; fail "$u"; }

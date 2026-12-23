@@ -82,6 +82,6 @@
 				(exp @ sylc absurd (La1i mNoBits) anr)))))
 		(theorem F ylFunNone () #"yl_fun mz" (named '(!! ax_gen i (!! ax_gen x (!! ax_gen y ylInNone)))))
 		(theorem F ylStoreSet () #"xSet (yb_set mz mz (yo_object yo_refKind mz mz mz mz))"
-			`(yl_setSet ,nil-set ,(pS nil-set (num 1) nil-set nil-set nil-set nil-set)))
+			`(yl_setSet ,nil-set ,(pS nil-set (num 7) nil-set nil-set nil-set nil-set)))
 		(theorem F ylStartAt ((P class) (s set) (bound k set)) #"s ec. yo_start P <-> E. k (pr mz (pr mz k) e. P /\ s = yo_state (yb_set mz mz (yo_object yo_refKind mz mz mz mz)) mz mz k)"
 			(named '(!! mBeta x (!! exeqd k (aneq2d (Lsyl Teqeq1 (bi2i mSetEq)))))))))
