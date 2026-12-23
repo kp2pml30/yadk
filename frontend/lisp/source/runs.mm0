@@ -1,7 +1,8 @@
 import "primitives.mm0";
 import "example.mm0";
 --| The proof program derives, for each expression of the tests that writes nothing and is short enough, that this machine gives
---| the value that the executable one of eval.scm gives: `lm_gives lp_table E V`. Here 3 of them in words.
+--| the value that the executable one of eval.scm gives: `lm_gives lp_table E V`, and for some of the errors that it gets to a
+--| state from which it can only end by one. Here 3 of the values in words.
 --| A call with 1 operand, with 2; a lambda with 1 parameter, with 2
 def lmr_call (F A: class): class = $ lm_call (lm_arg F (lm_arg A lm_end)) $;
 def lmr_call2 (F A B: class): class = $ lm_call (lm_arg F (lm_arg A (lm_arg B lm_end))) $;

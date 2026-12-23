@@ -1,0 +1,12 @@
+import "text.mm0";
+import "../../sx/text/unique.mm0";
+import "../../sx/source/example.mm0";
+--| `main` and `x` as numbers
+def lte_main: class = $ Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0
+  (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))))))))))))))))))))))))))) $;
+def lte_x: class = $ sxt_x $;
+--| `(define main (lambda (x) 0))` is a program: it defines `main`, calls it, and exits with what it gives
+theorem lte_text: $ lm_text
+  (lt_3 sxt_open lt_d sxt_e (lt_3 sxt_f sxt_i sxt_n (lt_3 sxt_e sxt_space lt_m (lt_3 sxt_a sxt_i sxt_n (lt_3 sxt_space sxt_open lt_l
+    (lt_3 sxt_a lt_m lt_b (lt_3 lt_d sxt_a sxt_space (lt_3 sxt_open sxt_x sxt_close (lt_3 sxt_space sxt_c0 sxt_close (lt_1 sxt_close mz))))))))))
+  (lt_let lte_main (lm_rec (yb_set mz lte_main (pr (lm_qArg lte_x lm_qEnd) (lm_const (lp_nat mz)))) (lm_var lte_main)) (lt_exit lte_main)) $;

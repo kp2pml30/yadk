@@ -1,0 +1,5 @@
+import "linux.mm0";
+--| A program that ends well does nothing on Linux but exit with 0
+theorem lke_ok (C G H: class): $ lk_event C lm_ok G H <-> H = pr (linux_amd64_exitEvent mz) G $;
+--| An error with an empty message may exit with 1 at once
+theorem lke_error (C: class) (g: set): $ lk_event C (lm_err bytes_empty) g (pr (linux_amd64_exitEvent u1) g) $;

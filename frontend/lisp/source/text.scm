@@ -4,10 +4,11 @@
 		(core mm1)
 		(prefix (only (frontend lisp source primitives) F) frontend/lisp/source/primitives:)
 		(prefix (only (frontend sx text grammar) F) frontend/sx/text/grammar:))
-	(export F flat)
+	(export F flat params-rule expr-rule forms-rule)
 	(begin
 		# a formula written on more lines, without its tabs, which are no white space in MM0
 		(define (flat s) (list->string (remove (λ (c) (eq? c #\tab)) (string->list s))))
+		(define (rule body) (str "relationClass i y (" body ")"))
 		(define F (unit "frontend/lisp/source/text"))
 		(import-unit F frontend/lisp/source/primitives:F)
 		(import-unit F frontend/sx/text/grammar:F)
@@ -77,15 +78,16 @@
 		(def F lt_add ((T N class) (dummy x set)) class #"{x | x ec. T \/ x = N}")
 		(def F lt_both ((S T class) (dummy x set)) class #"{x | x ec. S \/ x ec. T}")
 		(def F lt_names ((R class) (dummy x v set)) class #"{x | E. v pr x v e. R}")
-		(def F lt_paramsRule ((E U class) (dummy i y x n d q t set)) class
-			(flat #"relationClass i y (y = pr sx_dNil (pr E U) \/
-				E. x E. n E. d E. q E. t ((pr d (pr q t) e. i /\ (lt_free x n /\ ~ n ec. t)) /\ y = pr (sx_dPair x d) (pr (lm_qArg n q) (lt_add t n))))"))
+		(define params-rule
+			(flat #"y = pr sx_dNil (pr E U) \/
+				E. x E. n E. d E. q E. t ((pr d (pr q t) e. i /\ (lt_free x n /\ ~ n ec. t)) /\ y = pr (sx_dPair x d) (pr (lm_qArg n q) (lt_add t n)))"))
+		(def F lt_paramsRule ((E U class) (dummy i y x n d q t set)) class (rule params-rule))
 		(def F lt_params ((D E U Q T class)) wff #"sx_ind (lt_paramsRule E U) (pr D (pr Q T))")
 		(def F lt_isE ((S D E class)) class #"pr mz (pr S (pr D E))")
 		(def F lt_isA ((S D E class)) class #"pr u1 (pr S (pr D E))")
 		(def F lt_isR ((S D E class)) class #"pr u2 (pr S (pr D E))")
-		(def F lt_exprRule ((dummy i y s x n v k a b c d e f g q r t set)) class
-			(flat #"relationClass i y (
+		(define expr-rule
+			(flat #"
 				E. s E. x E. n (lt_free x n /\ (n ec. s /\ y = lt_isE s x (lm_var n) \/
 					~ n ec. s /\ E. v (lt_global x v /\ y = lt_isE s x (lm_const v)))) \/
 				E. s E. x (sx_isNat x /\ y = lt_isE s (sx_dNumber x) (lm_const (lp_nat (natv x)))) \/
@@ -103,13 +105,14 @@
 				E. s E. a E. d E. e E. f ((lt_isE s a e e. i /\ lt_isA s d f e. i) /\ y = lt_isA s (sx_dPair a d) (lm_arg e f)) \/
 				E. s y = lt_isR s sx_dNil mz \/
 				E. s E. x E. n E. a E. d E. q E. b E. r (((lt_free x n /\ ~ n ec. lt_names r) /\
-					(lt_isE s a (lm_lam q b) e. i /\ lt_isR s d r e. i)) /\ y = lt_isR s (sx_dPair (lt_l2 x a) d) (yb_set r n (pr q b))))"))
+					(lt_isE s a (lm_lam q b) e. i /\ lt_isR s d r e. i)) /\ y = lt_isR s (sx_dPair (lt_l2 x a) d) (yb_set r n (pr q b)))"))
+		(def F lt_exprRule ((dummy i y s x n v k a b c d e f g q r t set)) class (rule expr-rule))
 		(def F lt_expr ((S D E class)) wff #"sx_ind lt_exprRule (lt_isE S D E)")
 		(def F lt_let ((N A B class)) class #"lm_call (lm_arg (lm_lam (lm_qArg N lm_qEnd) B) (lm_arg A lm_end))")
 		(def F lt_exit ((N class)) class
 			#"lm_call (lm_arg (lm_const (lm_prim lp_exit)) (lm_arg (lm_var mz) (lm_arg (lm_call (lm_arg (lm_var N) (lm_arg (lm_var mz) lm_end))) lm_end)))")
-		(def F lt_formsRule ((dummy i y s x m n k a b d e f q set)) class
-			(flat #"relationClass i y (
+		(define forms-rule
+			(flat #"
 				E. s E. m E. n ((lt_is lt_main m /\ lt_name m n) /\ (n ec. s /\ y = pr s (pr sx_dNil (lt_exit n)))) \/
 				E. s E. k E. x E. n E. a E. d E. q E. b E. f (((lt_is lt_define k /\ lt_free x n) /\
 					(lt_expr (lt_add s n) a (lm_lam q b) /\ pr (lt_add s n) (pr d f) e. i)) /\
@@ -117,6 +120,7 @@
 				E. s E. k E. x E. n E. a E. d E. e E. f (((lt_is lt_define k /\ lt_free x n) /\
 					((lt_expr s a e /\ ~ E. q E. b e = lm_lam q b) /\ pr (lt_add s n) (pr d f) e. i)) /\
 					y = pr s (pr (sx_dPair (lt_l3 k x a) d) (lt_let n e f))) \/
-				E. s E. a E. d E. e E. f ((lt_expr s a e /\ pr s (pr d f) e. i) /\ y = pr s (pr (sx_dPair a d) (lt_let u1 e f))))"))
+				E. s E. a E. d E. e E. f ((lt_expr s a e /\ pr s (pr d f) e. i) /\ y = pr s (pr (sx_dPair a d) (lt_let u1 e f)))"))
+		(def F lt_formsRule ((dummy i y s x m n k a b d e f q set)) class (rule forms-rule))
 		(def F lt_forms ((D E class)) wff #"sx_ind lt_formsRule (pr mz (pr D E))")
 		(def F lm_text ((I E class) (dummy d set)) wff #"E. d (sxt_text I d /\ lt_forms d E)")))

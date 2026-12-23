@@ -15,13 +15,14 @@ find "$dir" -name '*.scm' -print0 | sort -zV | xargs -0 -P "$jobs" -I{} bash -c 
 	if grep -q "carry-simple-recursion: variable lambda\|closurize: unknown exp type" "$f.err"; then
 		echo "$f" >>"$3/refused"
 	else
-		{ echo "$code"; cat "$f.out"; } | cmp -s - "$f.want" || echo "$f" >>"$3/failed"
+		{ echo "$code"; cat "$f.out"; } >"$f.got"
+		cmp -s "$f.got" "$f.want" || echo "$f" >>"$3/failed"
 	fi' _ "$lisp" {} "$dir"
 [[ ! -e $dir/refused ]] || echo "$(wc -l <"$dir/refused") programs that the compiler of ya-lisp fails on"
 if [[ -s $dir/failed ]]; then
 	# the smallest programs that differ
 	while read -r f; do echo "$(wc -c <"$f.scm") $f"; done <"$dir/failed" | sort -n | sed -n '1,8s/^[0-9]* //p' | while read -r f; do
-		printf '%s\n\twant %s\n\tgot %s\n' "$(tail -n 1 "$f.scm")" "$(tr '\n' ' ' <"$f.want")" "$(cat "$f.out" "$f.err" | head -c 300)"
+		printf '%s\n\twant %s\n\tgot %s\n' "$(tail -n 1 "$f.scm")" "$(tr '\n' ' ' <"$f.want")" "$(cat "$f.got" "$f.err" | tr '\n' ' ' | head -c 300)"
 	done
 	echo "$(wc -l <"$dir/failed") programs differ" >&2
 	exit 1
