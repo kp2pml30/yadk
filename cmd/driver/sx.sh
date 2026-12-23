@@ -95,6 +95,7 @@ clean() {
 }
 trap clean EXIT
 [[ -z $keep ]] || hold_dir "$keep"
+[[ -z $cache ]] || hold_cache "$cache"
 rm -f -- "$out"
 tmp=$(mktemp "$out.XXXXXX")
 if [[ -n $keep ]]; then
