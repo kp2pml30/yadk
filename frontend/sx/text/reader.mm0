@@ -1,0 +1,7 @@
+import "sound.mm0";
+import "export/program.mm0";
+--| Text to program, the 2 steps of the reader (read.scm, program.scm): a list of functions that some reading of the text `I`,
+--| by the grammar, gives, and that every reading of it gives
+theorem sxt_readerSound (I D P: class) {d: set}: $ sx_isList abs_byte I -> rd_text I = sx_Some D -> ex_program D = sx_Some P ->
+  sx_isList sxt_SFun P /\
+  (E. d (sxt_text (sxd_bytes I) d /\ ex_program d = sx_Some P) /\ A. d (sxt_text (sxd_bytes I) d -> ex_program d = sx_Some P)) $;
