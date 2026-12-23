@@ -15,7 +15,6 @@
 		(define V 'xSetS)
 		(define (mps f . args) (fold (λ (acc a) `(Lmpd ,a ,acc)) `(Lsyl ,f ,(car args)) (cdr args)))
 
-		(theorem F congr_list_len ((A1 B1 class)) #"A1 = B1 -> list_len A1 = list_len B1" 'list_lenEq)
 		# The positions of the blocks are below their number, no position has 2, and there is a map of these to themselves
 		(def F local obl_layOnly ((L class) (dummy b w set)) wff #"A. b A. w (pr b w e. L -> w = b)")
 		(def F local obl_layHas ((L N class) (dummy b set)) wff #"A. b (pNat b /\ paLT b N -> pr b b e. L)")

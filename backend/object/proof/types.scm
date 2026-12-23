@@ -12,7 +12,6 @@
 		(import-unit F backend/object/proof/maps:F)
 
 		(theorem F congr_yod_ty ((A1 B1 class)) #"A1 = B1 -> yod_ty A1 = yod_ty B1" 'sxb_trEq)
-		(theorem F congr_sx_isNat ((A1 B1 class)) #"A1 = B1 -> (sx_isNat A1 <-> sx_isNat B1)" 'sx_indCong)
 		(theorem F congr_sx_isOTy ((A1 B1 class)) #"A1 = B1 -> (sx_isOTy A1 <-> sx_isOTy B1)" 'sx_isOTyCong)
 		(theorem F congr_sx_isList__OTy ((A1 B1 class)) #"A1 = B1 -> (sx_isList__OTy A1 <-> sx_isList__OTy B1)" 'sx_isList__OTyCong)
 		(theorem F congr_sx_oBv ((A1 B1 class)) #"A1 = B1 -> sx_oBv A1 = sx_oBv B1" 'sx_oBv_eq)

@@ -41,11 +41,11 @@
 		# the bits of the address, of the count below it, of 2 and of P + 2, all for a word V
 		(theorem F obl_slotBits ((V P Q W class)) #"yb_bits W V /\ obl_slotAt V P Q -> yb_bits W Q" '(sylc obl_bitsLe anl (iand (Lsyl (Lsyl anr anl) anr) (Lsyl obl_slotLe anr))))
 		(theorem F obl_baseBits ((V P Q C W class)) #"yb_bits W V /\ (obl_slotAt V P Q /\ C = pAdd (pMul u8 P) u10) -> yb_bits W C"
-			`(sylc obl_bitsLe anl (iand (mpbird (Lsyl congr_pNat anrr) (Lsyl ,base-nat anr)) (Lsyl obl_slotBaseLe anr))))
+			`(sylc obl_bitsLe anl (iand (mpbird (Lsyl obl_natC anrr) (Lsyl ,base-nat anr)) (Lsyl obl_slotBaseLe anr))))
 		(theorem F obl_twoBits ((V P Q W class)) #"yb_bits W V /\ obl_slotAt V P Q -> yb_bits W u2"
 			`(sylc obl_bitsLe anl (iand (La1i ,(bkM-nat 2)) (Lsyl obl_slotTwoLe anr))))
 		(theorem F obl_idxBits ((V P Q I W class)) #"yb_bits W V /\ (obl_slotAt V P Q /\ pAdd P u2 = I) -> yb_bits W I"
-			`(sylc obl_bitsLe anl (iand (mpbid (Lsyl congr_pNat anrr) (sylc pAddNat (Lsyl (Lsyl anll anl) anr) (La1i ,(bkM-nat 2)))) (Lsyl obl_slotIdxLe anr))))
+			`(sylc obl_bitsLe anl (iand (mpbid (Lsyl obl_natC anrr) (sylc pAddNat (Lsyl (Lsyl anll anl) anr) (La1i ,(bkM-nat 2)))) (Lsyl obl_slotIdxLe anr))))
 
 		# --The subtraction, last in both
 		(theorem F obl_slotSub ((P L R L2 A G B E Y J C class) (b m t v p q set) (hY #"xSet Y") (hJ #"xSet J") (hB #"xSet B") (hE #"xSet E") (hC #"xSet C"))

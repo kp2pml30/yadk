@@ -17,7 +17,8 @@
 		(import-unit F backend/object/proof/step:F)
 		(import-unit F backend/amd64-bootstrap/proof/exist:F)
 		(import-unit F backend/amd64-bootstrap/proof/sim/det:F)
-		(define F (congr-lemmas F '((abp_ybOpFun 5 #t) (abp_ybDet 5 #t) (yb_op 8 #t) (pNat 1 #t))))
+		(define F (congr-lemmas F '((abp_ybOpFun 5 #t) (abp_ybDet 5 #t) (yb_op 8 #t))))
+		(theorem F obl_natC ((A B class)) #"A = B -> (pNat A <-> pNat B)" '(:steps (by congr)))
 		(define V 'xSetS)
 		# the theorem F at proofs of its premises
 		(define (mps f . args) (fold (λ (acc a) (list 'Lmpd a acc)) (list 'Lsyl f (car args)) (cdr args)))

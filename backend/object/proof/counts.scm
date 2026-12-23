@@ -76,5 +76,5 @@
 		(theorem F pub obl_newSize ((P X Y Q E J V class))
 			#"(pNat P /\ (pNat X /\ pNat Y)) /\ (pNat Q /\ (pNat E /\ paLT E u8)) -> pAdd (pMul u8 Q) E = pAdd Y (Tb1 (Tb1 (Tb1 u1))) -> J = pMul u8 (pAdd X Q) /\ V = pAdd P (pMul u8 (pAdd X u1)) -> obl_region V X Y P (pAdd (pMul u8 (pAdd X u1)) Y) /\ ~ paLT J (pAdd (pMul u8 (pAdd X u1)) Y)"
 			`(exp (exp (Lmpd ,(mps 'obl_newSize1 'anll 'anlr 'anr) (exp
-				(iand (iand (iand (iand (mpbird (Lsyl congr_pNat (Lsyl (Lsyl anr anr) anl)) ,(pth 'anr 'anl 'anl 'anl 'anl)) ,(pth 'anr 'anl 'anl 'anl 'anr)) ,(pth 'anr 'anl 'anl 'anr)) ,(pth 'anr 'anl 'anr)) (Lsyl anr anr)))))))
+				(iand (iand (iand (iand (mpbird (Lsyl obl_natC (Lsyl (Lsyl anr anr) anl)) ,(pth 'anr 'anl 'anl 'anl 'anl)) ,(pth 'anr 'anl 'anl 'anl 'anr)) ,(pth 'anr 'anl 'anl 'anr)) ,(pth 'anr 'anl 'anr)) (Lsyl anr anr)))))))
 		))

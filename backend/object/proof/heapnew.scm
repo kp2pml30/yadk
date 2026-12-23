@@ -65,7 +65,7 @@
 
 		# --Names and addresses
 		(theorem F obl_aboveNat ((A B class) (bound e set)) #"pNat A -> paLT A B -> pNat B"
-			`(exp (Lmpd anr ,(elim '(e) `(mpbid (Lsyl congr_pNat (Lsyl anr anr)) (sylc pAddNat (Lsyl pSuccNat anll) (Lsyl indNatCv (Lsyl anl anr))))))))
+			`(exp (Lmpd anr ,(elim '(e) `(mpbid (Lsyl obl_natC (Lsyl anr anr)) (sylc pAddNat (Lsyl pSuccNat anll) (Lsyl indNatCv (Lsyl anl anr))))))))
 		(theorem F obl_aboveMore_ ((P J I class)) #"(pNat P /\ pNat J) /\ pNat I -> paLT (pAdd P J) I -> paLT P I" (proof (by lia :cert ((0 1)))))
 		(theorem F obl_aboveMore ((P J I class)) #"pNat P /\ pNat J -> paLT (pAdd P J) I -> paLT P I"
 			`(exp ,(mps 'obl_aboveMore_ `(iand anl ,(mps '(!! obl_aboveNat e) '(Lsyl (imp pAddNat) anl) 'anr)) 'anr)))

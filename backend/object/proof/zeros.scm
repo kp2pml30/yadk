@@ -21,7 +21,7 @@
 			'(!! eex r (Lsyl obl_zeroBelow (iand (Lsyl indNatCv anll) anlr))))
 		(theorem F obl_divZero ((X K class) (bound r set)) #"(pNat K /\ paLT mz K) /\ X = mz -> word_div X K mz"
 			`(!! xPut r ,(num 0) (iand
-				(iand (Lsyl powFin (mpbird (Lsyl congr_pNat anr) (La1i pZeroNat))) (mpbird (Lsyl word_ltCongL anr) (Lsyl anr anll)))
+				(iand (Lsyl powFin (mpbird (Lsyl obl_natC anr) (La1i pZeroNat))) (mpbird (Lsyl word_ltCongL anr) (Lsyl anr anll)))
 				(mEqTrd (sylc pAddEq (Dmul01 (Lsyl anl anll)) anr) (mEqTrd (Dadd02 (La1i pZeroNat)) (opsSym anlr))))))
 		(theorem F obl_octetZero ((x b set) (bound i w set)) #"word_octet x i b -> x = mz -> b = mz"
 			`(exp (Lmpd (Lsyl (!! abpD_octDiv i w) anl) (!! opsElim w (exp
@@ -33,7 +33,7 @@
 			`(!! mAbsCond t @ !! exeqd i @ !! exeqd b @ aneq2d @ ibid
 				(exp (iand anrl (Lsyl (!! eex x (sylc (!! obl_octetZero i w) anr anl)) anrr)))
 				(exp (iand anrl (!! xPut x ,(num 0) (iand anr
-					(Lmpd (Lsyl (!! xOctet i c) (iand (Lsyl powFin (mpbird (Lsyl congr_pNat anr) (La1i pZeroNat))) (Lsyl anl (Lsyl anrl anl))))
+					(Lmpd (Lsyl (!! xOctet i c) (iand (Lsyl powFin (mpbird (Lsyl obl_natC anr) (La1i pZeroNat))) (Lsyl anl (Lsyl anrl anl))))
 						(!! opsElim c (exp (mpbid (word_octetCong (La1i eqid) (La1i eqid) (Lsyl (bi1i mSetEq)
 							(mEqTrd (sylc (!! obl_octetZero i w) anr anlr) (opsSym (Lsyl anrr anll))))) anr))))))))))
 

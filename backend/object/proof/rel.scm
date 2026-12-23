@@ -21,7 +21,6 @@
 
 		(theorem F congr_sx_head ((A1 B1 class)) #"A1 = B1 -> sx_head A1 = sx_head B1" 'sx_headEq)
 		(theorem F congr_sx_kNum ((A1 B1 class)) #"A1 = B1 -> sx_kNum A1 = sx_kNum B1" 'sx_kNum_eq)
-		(theorem F congr_natv ((A1 B1 class)) #"A1 = B1 -> natv A1 = natv B1" 'natvEq)
 		(theorem F congr_ol_known ((A1 A2 B1 B2 class)) #"A1 = B1 /\ A2 = B2 -> ol_known A1 A2 = ol_known B1 B2" '(sylc ol_knownEq anl anr))
 		(theorem F congr_ol_term ((A1 A2 B1 B2 class)) #"A1 = B1 /\ A2 = B2 -> ol_term A1 A2 = ol_term B1 B2" '(sylc ol_termEq anl anr))
 		(theorem F congr_ol_fits ((A1 B1 class)) #"A1 = B1 -> ol_fits A1 = ol_fits B1" 'ol_fitsEq)

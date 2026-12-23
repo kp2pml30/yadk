@@ -35,7 +35,6 @@
 		(def F obl_names ((L A G N class) (dummy x v w set)) wff
 			#"A. x A. v (pr x v e. G -> E. w (obl_val L A v w /\ pr (ms (ms x)) w e. N))")
 		(define F (congr-lemmas F '((obl_val 4 #t) (obl_names 4 #t))))
-		(theorem F congr_ms ((A1 B1 class)) #"A1 = B1 -> ms A1 = ms B1" 'Tsuceq)
 		(theorem F pub obl_namesAt((L A G N X V class) (bound w set) (hX #"xSet X") (hV #"xSet V"))
 			#"obl_names L A G N -> pr X V e. G -> E. w (obl_val L A V w /\ pr (ms (ms X)) w e. N)"
 			(of-names '((x hX) (v hV))
