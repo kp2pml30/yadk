@@ -1,0 +1,24 @@
+import "memops.mm0";
+import "octs.mm0";
+--| A step of the program at an op of memory or a system call says that the op of the output has an outcome, and that each is one of
+--| the program
+theorem obl_readDoes (P D Q L X A N V H2 M2: class) (t m g h n v p q e: set) (hX: $ xSet X $) (hA: $ xSet A $) (hN: $ xSet N $):
+  $ obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (linux_amd64_read X A N) h n g V H2 M2 e ->
+    obl_callDoes P D Q L (linux_amd64_read (ms (ms X)) (ms (ms A)) (ms (ms N))) (linux_amd64_read X A N) t m g h n v p q $;
+theorem obl_writeDoes (P D Q L X A N V H2 M2: class) (t m g h n v p q e: set) (hX: $ xSet X $) (hA: $ xSet A $) (hN: $ xSet N $):
+  $ obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (linux_amd64_write X A N) h n g V H2 M2 e ->
+    obl_callDoes P D Q L (linux_amd64_write (ms (ms X)) (ms (ms A)) (ms (ms N))) (linux_amd64_write X A N) t m g h n v p q $;
+theorem obl_mmapDoes (P D Q L N V H2 M2: class) (t m g h n v p q e: set) (hN: $ xSet N $):
+  $ obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (linux_amd64_mmap N) h n g V H2 M2 e ->
+    obl_callDoes P D Q L (linux_amd64_mmap (ms (ms N))) (linux_amd64_mmap N) t m g h n v p q $;
+theorem obl_forgetDoes (P D Q L A N V H2 M2: class) (t m g h n v p q e: set) (hA: $ xSet A $) (hN: $ xSet N $):
+  $ obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (mem_raw_forget A N) h n g V H2 M2 e ->
+    obl_doDoes P D Q L (mem_raw_forget (ms (ms A)) (ms (ms N))) (mem_raw_forget A N) t m g h n v p q $;
+theorem obl_storeDoes (P D Q L A K B V H2 M2: class) (t m g h n v p q e: set) (hA: $ xSet A $) (hK: $ xSet K $) (hB: $ xSet B $):
+  $ obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (mem_raw_store A K B) h n g V H2 M2 e ->
+    obl_doDoes P D Q L (mem_raw_store (ms (ms A)) K (ms (ms B))) (mem_raw_store A K B) t m g h n v p q $;
+--| A load gives 1 value, the same in both
+theorem obl_rawLoadDoes (P D Q L A K V H2 M2 E: class) (t m g h n v p q: set) {x: set} (hA: $ xSet A $) (hK: $ xSet K $):
+  $ obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (mem_raw_load A K) h n g V H2 M2 E ->
+    E. x ((V = pr (yb_bv (pMul u8 K)) x /\ yb_bits (pMul u8 K) x) /\ obl_does P D (mem_raw_load (ms (ms A)) K) t m (yb_bv (pMul u8 K)) x) /\
+      (H2 = h /\ (M2 = n /\ E = mz)) $;
