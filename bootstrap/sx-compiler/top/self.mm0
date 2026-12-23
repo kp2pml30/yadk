@@ -1,0 +1,9 @@
+import "link.mm0";
+import "../link/main.mm0";
+--| The constructors of input and output have the numbers of the machine in the compiler's own program
+theorem self_io: $ slk_io sxv_prog_table $;
+--| When the SX compiler gives the octets `E` for a text `T` of its own program `sxv_prog`, each history of the ELF `E` is one that
+--| `sxv_main` allows. That the text of the compiler has this program is a hypothesis here, not a theorem
+theorem self_correct (T E: class) {x d i: set}:
+  $ (sx_isList abs_byte T /\ sxv_main T = sx_ok E) /\ (sxt_text (sxd_bytes T) d /\ ex_program d = sx_Some sxv_prog) ->
+    refines (elf_traces (sxd_bytes E)) (io_traces i (slk_out x (sxv_main x) i)) $;
