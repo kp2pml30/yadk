@@ -88,6 +88,7 @@
 		# --The environment
 		(def F obl_env ((L A G T P Q class)) wff
 			#"(abp_ybEnv T /\ obl_names L A G T) /\ (yb_at T u1 (yb_bv u40) P /\ yb_at T u2 (yb_bv u40) Q)")
+		(define F (congr-lemmas F '((obl_env 6 #t))))
 		(define word (pS (num 0) (num 64)))
 		# the entry of Y, a name that is not the one set by EQ to a value of the set VAL
 		(define (keep set-x val y eq hp ne at) `(mpbird ,(mps `(obl_setThere ,set-x ,val ,(num y) (xSetP ,word ,hp)) eq ne) ,at))
