@@ -80,9 +80,9 @@
 
 		# -- All of it
 
-		(define at-end (string-append "(" given " /\\ (" placed " /\\ sk_step (sx_dEval e v k) l A = sx_mEnd U J))"))
-		(theorem F sksEndEval ((X Q A I T R B N U J class) (e v k l z s set) (bound w set)
-				(number #"(((skd_rules I T (yod_prog Q) R B /\ sksOn X Q A I T R B s) /\ sks_sim Q A (sx_dEval e v k) z s) /\ (skq_placed Q A N (sx_dEval e v k) l /\ sk_step (sx_dEval e v k) l A = sx_mEnd U J)) /\ (sx_head e = sym_eCon /\ sk_word e = sx_Some w) -> skd_does I T (yod_prog Q) R B U z"))
+		(define at-end (string-append "((" given " /\\ C) /\\ (" placed " /\\ sk_step (sx_dEval e v k) l A = sx_mEnd U J))"))
+		(theorem F sksEndEval ((X Q A I T R B N U J class) (C wff) (e v k l z s set) (bound w set)
+				(number #"((((skd_rules I T (yod_prog Q) R B /\ sksOn X Q A I T R B s) /\ sks_sim Q A (sx_dEval e v k) z s) /\ C) /\ (skq_placed Q A N (sx_dEval e v k) l /\ sk_step (sx_dEval e v k) l A = sx_mEnd U J)) /\ (sx_head e = sym_eCon /\ sk_word e = sx_Some w) -> skd_does I T (yod_prog Q) R B U z"))
 			(string-append at-end " -> " ends "U z")
 			(let*
 				((step (λ (n) (down '(Lsyl anr anr) n))) (place (λ (n) (down '(Lsyl anl anr) n))) (types (λ (n) (down 'anr (- n 1)))) (v-ty (λ (n) (pth (types n) 'anl 'anl 'anr)))
@@ -90,14 +90,14 @@
 					(no (λ (kind n lemma given) (never kind `(Lsyl ,lemma ,given) (step n))))
 					(known (λ (n) `(iand ,(v-ty n) ,(pth (types n) 'anr 'anl))))
 					(frame (λ (lemma) (λ (kind) (let ((val `(mEqTrd (Lsyl ,lemma ,(facts (e-is 3) (other-head kind 'kRet is))) (Lsyl sksFramedC ,(e-is 3)))))
-						(end val (step 3) `(Lsyl sksEndFrame (iand (iand ,(down 'anl 3) ,(known 3)) (iand ,(place 3) ,val)))))))))
+						(end val (step 3) `(Lsyl sksEndFrame (iand (iand ,(down '(Lsyl anl anl) 3) ,(known 3)) (iand ,(place 3) ,val)))))))))
 				(note '(Lsyl (iand (Lsyl sksdEvalTy anl) anr) (Lsyl anl (Lsyl skq_type (Lsyl anl anr))))
 					(open `(Lsyl (!! sksSExp a1 b1 c1 m1 m2 m3) ,(pth (types 1) 'anl 'anl 'anl))
 						(list '() (no 'mBad 2 'sksEvalNil 'anr))
 						(list '(a1) (open `(Lsyl (!! skqOptions a3 m1) (sxn_syl3 sk_findTy ,(v-ty 2) (Lsyl anl anr) (La1i (ax_mp sx_isNat_Z sx_isNat_B1))))
 							(list '() (no 'mBad 3 'sksEvalNoVar (facts (e-is 3) 'anr)))
 							(list '(a3) (end `(Lsyl sksEvalVar ,(facts (e-is 3) is)) (step 3)
-								`(Lsyl sksEndVar (iand (iand ,(down 'anl 3) (iand (iand ,(down 'anr 1) (iand (Lsyl sx_isNat_elE (Lsyl anl anr)) ,is)) ,(known 3))) ,(place 3)))))))
+								`(Lsyl sksEndVar (iand (iand ,(down '(Lsyl anl anl) 3) (iand (iand ,(down 'anr 1) (iand (Lsyl sx_isNat_elE (Lsyl anl anr)) ,is)) ,(known 3))) ,(place 3)))))))
 						(list '(a1 b1 c1) (by-kont (pth (types 2) 'anl 'anr) (no 'mGo 3 'sksEvalLet (facts (e-is 3) is)) (frame 'sksEvalLetFrame)))
 						(list '(a1 b1) (open `(Lsyl (!! skqOptions w m1) (Lsyl sk_wordTy ,(pth (types 2) 'anl 'anl 'anl)))
 							(list '() (let ((word (λ (n) (tr2 `(Lsyl sk_wordEq ,(e-is n)) (down 'anr (- n 3))))))
