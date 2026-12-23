@@ -1,0 +1,9 @@
+import "slots.mm0";
+import "heapnew.mm0";
+--| What the program starts with, the empty object only, and its address
+def obl_void: class = $ yb_set mz mz (yo_object yo_refKind mz mz mz mz) $;
+def obl_nowhere: class = $ yb_set mz mz mz $;
+--| The store at the start: an arena of the window that the output has mapped, or an empty one
+theorem obl_mapped (L K R Q: class) (n: set) (hK: $ xSet K $): $ (pNat R /\ pNat K) /\ ~ paLT u800000000000 (pAdd R K) ->
+  n = seq_write mz R (seq_rep mz K) K /\ pAdd R K = Q -> obl_store n mz obl_void L obl_nowhere R Q $;
+theorem obl_unmapped (L: class): $ obl_store mz mz obl_void L obl_nowhere mz mz $;
