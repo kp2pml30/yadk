@@ -6,3 +6,11 @@ def skl_env3 (O A B: class): class = $ sxd_from1 (sxd_cons (pr yo_any (yo_ofObj 
 --| That of block 8: a new object, a number, a list and 2 addresses
 def skl_env8 (O X Z A B: class): class = $ sxd_from1 (sxd_cons (pr yo_any (yo_ofObj O)) (sxd_cons (pr yo_any (yo_ofObj X))
   (sxd_cons (pr yo_any (yo_ofObj Z)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) B) mz))))) $;
+--| That of block 6: a number, a list, 2 addresses, an octet, the count of its bits and the bit that the number is not 0; that of
+--| block 7: a new object before them, and its word after them
+def skl_env6 (X Z A B Y C G: class): class = $ sxd_from1 (sxd_cons (pr yo_any (yo_ofObj X)) (sxd_cons (pr yo_any (yo_ofObj Z))
+  (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) B) (sxd_cons (pr (yb_bv u8) Y) (sxd_cons (pr (yb_bv u40) C)
+  (sxd_cons (pr (yb_bv u1) G) mz))))))) $;
+def skl_env7 (O X Z A B Y C W: class): class = $ sxd_from1 (sxd_cons (pr yo_any (yo_ofObj O)) (sxd_cons (pr yo_any (yo_ofObj X))
+  (sxd_cons (pr yo_any (yo_ofObj Z)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) B) (sxd_cons (pr (yb_bv u8) Y)
+  (sxd_cons (pr (yb_bv u40) C) (sxd_cons (pr (yb_bv u40) W) mz)))))))) $;
