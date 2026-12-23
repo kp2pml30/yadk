@@ -18,3 +18,13 @@ def skt_val (H K O V: class) (.t .r .s .l: set): wff =
 theorem skt_slotsE (H: class) (k s p r l: set) {n m o t q u a b: set}: $ skt_slots H k s p r l -> pNat k /\ (p = r /\ l = mz \/
   E. n E. m E. o E. t E. q E. u E. a E. b (((paLT p r /\ (paLT n k /\ paLT m k)) /\ (skv_is s p (yo_ofObj o) /\ skt_node H o t q u)) /\
     ((skt_slots H n u mz q a /\ skt_slots H m s (ms p) r b) /\ l = pr (pr t a) b))) $;
+theorem skt_slotsI0 (H: class) (k s r: set): $ pNat k -> skt_slots H k s r r mz $;
+theorem skt_slotsI (H: class) (k s p r n m o t q u a b: set): $ (((paLT p r /\ (paLT n k /\ paLT m k)) /\
+    (skv_is s p (yo_ofObj o) /\ skt_node H o t q u)) /\ (skt_slots H n u mz q a /\ skt_slots H m s (ms p) r b)) /\ pNat k ->
+  skt_slots H k s p r (pr (pr t a) b) $;
+--| The store `G` has all nodes that `H` has
+def skt_keeps (H G: class) {.o .t .q .u: set}: wff = $ A. o A. t A. q A. u (skt_node H o t q u -> skt_node G o t q u) $;
+theorem skt_keep (H G: class) {o t q u: set}: $ skt_keeps H G -> skt_node H o t q u -> skt_node G o t q u $;
+theorem skt_slotsKeep (H G P: class) (k s r l: set) (hP: $ xSet P $):
+  $ skt_keeps H G /\ skt_slots H k s P r l -> skt_slots G k s P r l $;
+theorem skt_slotsMore (H: class) (j k s p r l: set): $ skt_slots H k s p r l /\ (pNat j /\ paLT k j) -> skt_slots H j s p r l $;
