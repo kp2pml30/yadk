@@ -25,8 +25,11 @@ sxc.elf <yc.sx >yc.elf
 yc.elf <example/yair/hello.yair >hello
 ```
 
-- **What it guarantees**: `yc_compiles` in `bootstrap/yair-compiler/runs.mm0`, whose comments name the 1 thing it takes from a real machine
-- **A refusal**: exit 1 and no output. `cmd/yc.scm`, the same compiler in ya-lisp, says which rule and where
+- **What it guarantees**: `yc_compiles` in `bootstrap/yair-compiler/runs.mm0`. After exit 0 the text has 1 meaning, is well typed, and the ELF does only what it allows
+- **Not with UB**: from the first op whose obligation is false, the text allows everything, and so the ELF may do anything. The compiler doesn't look for such ops; that there are none is for the author of the text to prove
+- **What it takes from a real machine**: 2 runs that exited with 0. The one of `sxc.elf` that read `yc.sx` and wrote `yc.elf`, and yours of `yc.elf` that read the text and wrote the ELF
+- **Its other premises**: `sxc.elf` is the ELF that the certified compile of the SX compiler's own text gives, and `yc.sx` is a text of the program `yc_prog`, which `bootstrap/yair-compiler/text.sh yc.sx DIR` proves
+- **A refusal**: exit 1 and no output, which is tested. Proved is that then nothing is written and the exit isn't 0. `cmd/yc.scm`, the same compiler in ya-lisp, says which rule and where
 - **A text with proof slots**: `cmd/yair-erase.scm` writes its raw text. It is untrusted, and the theorem is about what it wrote
 
 ## A large program
