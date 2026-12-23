@@ -1,0 +1,52 @@
+import "step.mm0";
+--| The outcomes of the ops of the machine with objects, 1 per form. Those that touch no object, by the ops of the bottom
+theorem obp_opConst (P H M G N X: class) (hN: $ xSet N $) (hX: $ xSet X $):
+  $ yb_bits N X -> yo_op P (yb_const N X) H M G (pr (yb_bv N) X) H M mz $;
+theorem obp_opInt (P F H M G V: class): $ yb_int F G V -> yo_op P F H M G V H M mz $;
+theorem obp_opMem (P F H M G V N: class): $ mem_raw_op F G M V N -> yo_op P F H M G V H N mz $;
+theorem obp_opSys (P F H M G V N E: class): $ linux_amd64_op F G M V N E -> yo_op P F H M G V H N E $;
+--| Values: a block, the empty object, to `any` from `any` and from `code`, the kind, back to `code`, and equality
+theorem obp_opAddr (P H M G B S K: class) (hB: $ xSet B $) (hS: $ xSet S $) (hK: $ xSet K $):
+  $ pr B (pr S K) e. P -> yo_op P (yb_addr B) H M G (pr (yb_code S) B) H M mz $;
+theorem obp_opEmpty (P H M G: class): $ yo_op P yo_refEmpty H M G (pr yo_any (yo_ofObj mz)) H M mz $;
+theorem obp_opToAny (P H M G A X: class) (hA: $ xSet A $) (hX: $ xSet X $):
+  $ yb_at G A yo_any X -> yo_op P (yo_toAny A) H M G (pr yo_any X) H M mz $;
+theorem obp_opOfCode (P H M G A S B: class) (hA: $ xSet A $) (hS: $ xSet S $) (hB: $ xSet B $):
+  $ yb_at G A (yb_code S) B -> yo_op P (yo_toAny A) H M G (pr yo_any (yo_ofCode S B)) H M mz $;
+theorem obp_opGetKind (P H M G A X K: class) (hA: $ xSet A $) (hX: $ xSet X $) (hK: $ xSet K $):
+  $ yb_at G A yo_any X /\ yo_kind H X K -> yo_op P (yo_getKind A) H M G (pr (yb_bv u40) K) H M mz $;
+theorem obp_opCast (P H M G A S B: class) (hA: $ xSet A $) (hS: $ xSet S $) (hB: $ xSet B $):
+  $ yb_at G A yo_any (yo_ofCode S B) -> yo_op P (yo_cast S A) H M G (pr (yb_code S) B) H M mz $;
+theorem obp_opEq (P H M G A C X Y Z: class) (hA: $ xSet A $) (hC: $ xSet C $) (hX: $ xSet X $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
+  $ (yb_at G A yo_any X /\ yb_at G C yo_any Y) /\
+      ((yo_comparable H X /\ yo_comparable H Y) /\ (X = Y /\ Z = u1 \/ ~ X = Y /\ Z = mz)) ->
+    yo_op P (yo_eq A C) H M G (pr (yb_bv u1) Z) H M mz $;
+--| An object of the store is of its kind, a `code` value of `mz`
+theorem obp_kindObj (H O K R B S D: class) (hO: $ xSet O $) (hR: $ xSet R $) (hB: $ xSet B $) (hS: $ xSet S $) (hD: $ xSet D $):
+  $ yo_has H O K R B S D -> yo_kind H (yo_ofObj O) K $;
+theorem obp_kindCode (H S B: class) (hS: $ xSet S $) (hB: $ xSet B $): $ yo_kind H (yo_ofCode S B) mz $;
+--| The ops on an object of `ref`: its counts, a read and a write of a slot and of octets
+theorem obp_opNumSlots (P H M G A O R B S D: class) (hA: $ xSet A $) (hO: $ xSet O $) (hR: $ xSet R $) (hB: $ xSet B $)
+  (hS: $ xSet S $) (hD: $ xSet D $):
+  $ yb_at G A yo_any (yo_ofObj O) /\ yo_has H O yo_refKind R B S D -> yo_op P (yo_numSlots A) H M G (pr (yb_bv u40) R) H M mz $;
+theorem obp_opNumOctets (P H M G A O R B S D: class) (hA: $ xSet A $) (hO: $ xSet O $) (hR: $ xSet R $) (hB: $ xSet B $)
+  (hS: $ xSet S $) (hD: $ xSet D $):
+  $ yb_at G A yo_any (yo_ofObj O) /\ yo_has H O yo_refKind R B S D -> yo_op P (yo_numOctets A) H M G (pr (yb_bv u40) B) H M mz $;
+theorem obp_opReadSlot (P H M G A O R B S D I W X: class) (hA: $ xSet A $) (hO: $ xSet O $) (hR: $ xSet R $) (hB: $ xSet B $)
+  (hS: $ xSet S $) (hD: $ xSet D $) (hI: $ xSet I $) (hW: $ xSet W $) (hX: $ xSet X $):
+  $ (yb_at G A yo_any (yo_ofObj O) /\ yo_has H O yo_refKind R B S D) /\ (yb_at G I (yb_bv u40) W /\ (paLT W R /\ pr W X e. S)) ->
+    yo_op P (yo_readSlot A I) H M G (pr yo_any X) H M mz $;
+theorem obp_opReadOctets (P H M G A O R B S D I W N X: class) (hA: $ xSet A $) (hO: $ xSet O $) (hR: $ xSet R $) (hB: $ xSet B $)
+  (hS: $ xSet S $) (hD: $ xSet D $) (hI: $ xSet I $) (hW: $ xSet W $) (hN: $ xSet N $) (hX: $ xSet X $):
+  $ (yb_at G A yo_any (yo_ofObj O) /\ yo_has H O yo_refKind R B S D) /\ (yb_at G I (yb_bv u40) W /\ mem_raw_loadRel D W N X) ->
+    yo_op P (yo_readOctets N A I) H M G (pr (yb_bv (pMul u8 N)) X) H M mz $;
+theorem obp_opWriteSlot (P H M G A O R B S D I W C X: class) (hA: $ xSet A $) (hO: $ xSet O $) (hR: $ xSet R $) (hB: $ xSet B $)
+  (hS: $ xSet S $) (hD: $ xSet D $) (hI: $ xSet I $) (hW: $ xSet W $) (hC: $ xSet C $) (hX: $ xSet X $):
+  $ (yb_at G A yo_any (yo_ofObj O) /\ yo_has H O yo_refKind R B S D) /\ (yb_at G I (yb_bv u40) W /\ (paLT W R /\ yb_at G C yo_any X)) ->
+    yo_op P (yo_writeSlot A I C) H M G mz (yb_set H O (yo_object yo_refKind R B (yb_set S W X) D)) M mz $;
+theorem obp_opWriteOctets (P H M G A O R B S D I W N C X E: class) (hA: $ xSet A $) (hO: $ xSet O $) (hR: $ xSet R $)
+  (hB: $ xSet B $) (hS: $ xSet S $) (hD: $ xSet D $) (hI: $ xSet I $) (hW: $ xSet W $) (hN: $ xSet N $) (hC: $ xSet C $)
+  (hX: $ xSet X $) (hE: $ xSet E $):
+  $ (yb_at G A yo_any (yo_ofObj O) /\ yo_has H O yo_refKind R B S D) /\
+      (yb_at G I (yb_bv u40) W /\ (yb_at G C (yb_bv (pMul u8 N)) X /\ mem_raw_storeRel D W N X E)) ->
+    yo_op P (yo_writeOctets N A I C) H M G mz (yb_set H O (yo_object yo_refKind R B S E)) M mz $;

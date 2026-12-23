@@ -1,0 +1,41 @@
+import "../../amd64-bootstrap/proof/ops.mm0";
+import "../../../model/yair/object/machine.mm0";
+--| The steps of the machine with objects, 1 per form of body
+theorem obp_let (P F H M G V I N E X J: class) (hF: $ xSet F $) (hH: $ xSet H $) (hM: $ xSet M $) (hG: $ xSet G $)
+  (hV: $ xSet V $) (hI: $ xSet I $) (hN: $ xSet N $) (hE: $ xSet E $) (hX: $ xSet X $) (hJ: $ xSet J $):
+  $ yo_op P F H M G V I N E /\ ~ V = mz ->
+    pr (yo_state H M G (yb_let X F J)) (pr E (yo_state I N (yb_set G X V) J)) e. yo_step P $;
+theorem obp_do (P F H M G I N E J: class) (hF: $ xSet F $) (hH: $ xSet H $) (hM: $ xSet M $) (hG: $ xSet G $)
+  (hI: $ xSet I $) (hN: $ xSet N $) (hE: $ xSet E $) (hJ: $ xSet J $):
+  $ yo_op P F H M G mz I N E -> pr (yo_state H M G (yb_do F J)) (pr E (yo_state I N G J)) e. yo_step P $;
+theorem obp_exit (P H M G C W: class) (hH: $ xSet H $) (hM: $ xSet M $) (hG: $ xSet G $) (hC: $ xSet C $) (hW: $ xSet W $):
+  $ yb_at G C (yb_bv u40) W -> pr (yo_state H M G (linux_amd64_exit C)) (pr (linux_amd64_exitEvent W) mz) e. yo_step P $;
+theorem obp_branch1 (P H M G C I J: class) (hH: $ xSet H $) (hM: $ xSet M $) (hG: $ xSet G $) (hC: $ xSet C $)
+  (hI: $ xSet I $) (hJ: $ xSet J $):
+  $ yb_at G C (yb_bv u1) u1 -> pr (yo_state H M G (yb_branch C I J)) (pr mz (yo_state H M G I)) e. yo_step P $;
+theorem obp_branch0 (P H M G C I J: class) (hH: $ xSet H $) (hM: $ xSet M $) (hG: $ xSet G $) (hC: $ xSet C $)
+  (hI: $ xSet I $) (hJ: $ xSet J $):
+  $ yb_at G C (yb_bv u1) mz -> pr (yo_state H M G (yb_branch C I J)) (pr mz (yo_state H M G J)) e. yo_step P $;
+theorem obp_jump (P H M G B A J: class) (hH: $ xSet H $) (hM: $ xSet M $) (hG: $ xSet G $) (hB: $ xSet B $)
+  (hA: $ xSet A $) (hJ: $ xSet J $) (hR: $ xSet (yb_args G A) $):
+  $ yb_argsOk G A /\ yo_enters P B (yb_args G A) J ->
+    pr (yo_state H M G (yb_jump B A)) (pr mz (yo_state H M (yb_args G A) J)) e. yo_step P $;
+theorem obp_jumpInd (P H M G C B A J: class) (hH: $ xSet H $) (hM: $ xSet M $) (hG: $ xSet G $) (hC: $ xSet C $)
+  (hB: $ xSet B $) (hA: $ xSet A $) (hJ: $ xSet J $) (hR: $ xSet (yb_args G A) $):
+  $ yb_argsOk G A /\ (yb_at G C (yb_code (yb_types (yb_args G A))) B /\ yo_enters P B (yb_args G A) J) ->
+    pr (yo_state H M G (yb_jumpInd C A)) (pr mz (yo_state H M (yb_args G A) J)) e. yo_step P $;
+--| ref_new to its 1st target with the object `O`, and to its 2nd
+theorem obp_new (P H M G R B U A C D X Y J L O I: class) {o: set} (hH: $ xSet H $) (hM: $ xSet M $) (hG: $ xSet G $)
+  (hR: $ xSet R $) (hB: $ xSet B $) (hU: $ xSet U $) (hA: $ xSet A $) (hC: $ xSet C $) (hD: $ xSet D $) (hX: $ xSet X $)
+  (hY: $ xSet Y $) (hJ: $ xSet J $) (hL: $ xSet L $) (hO: $ xSet O $) (hI: $ xSet I $) (hS: $ xSet (yo_newArgs G A O) $):
+  $ ((yb_at G R (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y) /\
+      (((yb_argsOk G A /\ ~ E. o pr u1 o e. A) /\ yo_enters P U (yo_newArgs G A mz) J) /\
+        (yb_argsOk G D /\ yo_enters P C (yb_args G D) L))) /\ yo_makes H X Y O I ->
+    pr (yo_state H M G (yo_new R B U A C D)) (pr mz (yo_state I M (yo_newArgs G A O) J)) e. yo_step P $;
+theorem obp_newFail (P H M G R B U A C D X Y J L: class) {o: set} (hH: $ xSet H $) (hM: $ xSet M $) (hG: $ xSet G $)
+  (hR: $ xSet R $) (hB: $ xSet B $) (hU: $ xSet U $) (hA: $ xSet A $) (hC: $ xSet C $) (hD: $ xSet D $) (hX: $ xSet X $)
+  (hY: $ xSet Y $) (hJ: $ xSet J $) (hL: $ xSet L $) (hS: $ xSet (yb_args G D) $):
+  $ ((yb_at G R (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y) /\
+      (((yb_argsOk G A /\ ~ E. o pr u1 o e. A) /\ yo_enters P U (yo_newArgs G A mz) J) /\
+        (yb_argsOk G D /\ yo_enters P C (yb_args G D) L))) /\ ~ (X = mz /\ Y = mz) ->
+    pr (yo_state H M G (yo_new R B U A C D)) (pr mz (yo_state H M (yb_args G D) L)) e. yo_step P $;
