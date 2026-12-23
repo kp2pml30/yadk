@@ -5,8 +5,8 @@
 # has them, and theorem sxc_elf, sxc_mainElf (bootstrap/sx-compiler/top/elf) at them without its premises, which
 # UNIT proves; then its proof DIR/proof.mmb, which mm0-c judges against DIR/joined.mm0, the .mm0 files of this tree
 # joined and cut to what sxc_elf refers to. Of a UNIT made with cmd/sxv.scm: sxv_text, sxv_out and sxv_elf, sxv_correct
-# (bootstrap/sx-compiler/top/verified) at them, whose hypothesis on the pass to YAIR with objects stays. UNIT is a path
-# without extension under a root of this tree. YA_ELAB and MM0_C are the programs to run, else the flake's
+# (bootstrap/sx-compiler/top/verified) at them. UNIT is a path without extension under a root of this tree. YA_ELAB and
+# MM0_C are the programs to run, else the flake's
 set -euo pipefail
 (($# == 2)) || { echo "usage: cmd/sxc-elf.sh UNIT DIR" >&2; exit 2; }
 unit=$(realpath -m -- "$1")
@@ -23,7 +23,7 @@ in=$(sed -n "s/$result/\1/p" "$unit.mm0")
 out=$(sed -n "s/$result/\2/p" "$unit.mm0")
 [[ -n $in && -n $out ]] || { echo "sxc-elf: $1 is not about a compile of sxc_main or sxv_main" >&2; exit 1; }
 if [[ $c == sxc ]]; then
-	i=sxc_in elf=bootstrap/sx-compiler/top/elf vars='k p b' hyp='' proof='sxc_mainElf k p b'
+	i=sxc_in elf=bootstrap/sx-compiler/top/elf vars='k p b' proof='sxc_mainElf k p b'
 	read='sxc_read sxc_in sx_Nil sx_Nil sx_Nil sx_Nil sx_Nil'
 	says="E. k E. p E. b ((
     ((sx_isNat k /\\ sx_isCProg p) /\\ sx_isList sxt_BBlock b) /\\
@@ -31,8 +31,7 @@ if [[ $c == sxc ]]; then
       (lo_prog (fb_prog p) k = sx_Some b /\\ ab_image b = sx_Some sxc_out))) /\\
     refines (elf_traces (sxd_bytes sxc_out)) (yb_traces (sxd_prog b)))"
 else
-	i=sxv_text elf=bootstrap/sx-compiler/top/verified vars='d p x q' proof='sxv_correct d p x q sim'
-	hyp='sx_isList sxt_SFun x /\ sk_compile x = sx_Some q -> refines (yo_traces (yod_prog q)) (sxm_traces (srd_prog x))'
+	i=sxv_text elf=bootstrap/sx-compiler/top/verified vars='d p' proof='sxv_correct d p'
 	says="E. p (
     (E. d (sxt_text (sxd_bytes sxv_text) d /\\ ex_program d = sx_Some p) /\\
       A. d (sxt_text (sxd_bytes sxv_text) d -> ex_program d = sx_Some p)) /\\
@@ -41,7 +40,7 @@ fi
 {
 	printf 'import "%s.mm0";\nimport "%s.mm0";\n' "$(basename "$unit")" "$(realpath -m --relative-to="$(dirname "$unit")" "$tree/$elf")"
 	printf 'def %s: class = $ %s $;\ndef %s_out: class = $ %s $;\n' "$i" "$in" "$c" "$out"
-	printf 'theorem %s_elf {%s: set}%s:\n  $ %s $;\n' "$c" "$vars" "${hyp:+ (sim: \$ $hyp \$)}" "$says"
+	printf 'theorem %s_elf {%s: set}:\n  $ %s $;\n' "$c" "$vars" "$says"
 } >"$unit-elf.mm0"
 cat >"$unit-elf.scm" <<END
 (define-library (${rel//\// }-elf)
@@ -55,7 +54,7 @@ cat >"$unit-elf.scm" <<END
 		(import-unit F elf:F)
 		(def F pub $i () class "$in")
 		(def F pub ${c}_out () class "$out")
-		(theorem F pub ${c}_elf ((bound $vars set)${hyp:+ (sim #\"$hyp\")})
+		(theorem F pub ${c}_elf ((bound $vars set))
 			#"$says"
 			'(ax_mp sx_cmd_result (ax_mp sx_cmd_t0 (!! $proof))))))
 END

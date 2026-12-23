@@ -9,6 +9,7 @@
 		(prefix (only (bootstrap sx-compiler top image) F) bootstrap/sx-compiler/top/image:)
 		(prefix (only (frontend sx text reader) F) frontend/sx/text/reader:)
 		(prefix (only (frontend sx source dec) F) frontend/sx/source/dec:)
+		(prefix (only (frontend sx baseline proof correct) F) frontend/sx/baseline/proof/correct:)
 		(prefix (only (backend object proof correct) F) backend/object/proof/correct:))
 	(export F)
 	(begin
@@ -16,23 +17,9 @@
 		(import-unit F bootstrap/sx-compiler/export/sx/verified:F)
 		(import-unit F frontend/sx/text/reader:F)
 		(import-unit F frontend/sx/source/dec:F)
+		(import-unit F frontend/sx/baseline/proof/correct:F)
 		(import-unit F backend/object/proof/correct:F)
 		(import-unit F bootstrap/sx-compiler/top/image:F)
-
-		# --The pass from SX to YAIR with objects, at classes that are sets
-		(define (sim x q)
-			(s "(sx_isList sxt_SFun " x " /\\ sk_compile " x " = sx_Some " q " -> refines (yo_traces (yod_prog " q ")) (sxm_traces (srd_prog " x ")))"))
-		(define F (congr-lemmas F '((yo_traces 1 #f) (sxm_step 1 #f) (sxm_gives 3 #t) (sxm_run 2 #f) (sxm_traces 1 #f))))
-		(theorem F local sxve_refCg((P Q X Y class))
-			#"P = Q /\ X = Y -> (refines (yo_traces P) (sxm_traces X) <-> refines (yo_traces Q) (sxm_traces Y))"
-			'(Lsyl congr_refines (iand (Lsyl congr_yo_traces anl) (Lsyl congr_sxm_traces anr))))
-		(theorem F local sxve_simCg ((X Y P Q class)) (s "X = Y /\\ P = Q -> (" (sim "X" "P") " <-> " (sim "Y" "Q") ")")
-			`(imeqd (aneqd (Lsyl sx_indCong anl) (Teqeqd (Lsyl sk_compileEq anl) (Lsyl sx_Some_eq anr)))
-				(Lsyl sxve_refCg (iand (Lsyl sxb_spEq anr) (Lsyl sxb_spEq anl)))))
-		(theorem F local sxve_sim ((X Q class) (bound x q set)
-				(sim #"sx_isList sxt_SFun x /\ sk_compile x = sx_Some q -> refines (yo_traces (yod_prog q)) (sxm_traces (srd_prog x))"))
-			(s "ws_isSet Q -> ws_isSet X -> " (sim "X" "Q"))
-			'(!! eex q (Lcom12 (!! eex x (exp (mpbid (Lsyl sxve_simCg Lid) (La1i sim)))))))
 
 		# --The parts of a run of sxv-main that gives octets
 		(define D "(sx_arg1 (rd_text I))")
@@ -47,13 +34,13 @@
 		(define (body p)
 			(s "((E. d (sxt_text (sxd_bytes I) d /\\ ex_program d = sx_Some " p ") /\\ A. d (sxt_text (sxd_bytes I) d -> ex_program d = sx_Some " p
 				")) /\\ refines (elf_traces (sxd_bytes O)) (sxm_traces (srd_prog " p ")))"))
+		(define F (congr-lemmas F '((sxm_step 1 #f) (sxm_gives 3 #t) (sxm_run 2 #f) (sxm_traces 1 #f))))
 		(theorem F local sxve_meansCg ((T P Q class)) #"P = Q -> (refines T (sxm_traces P) <-> refines T (sxm_traces Q))"
 			`(Lsyl congr_refines (iand ,refl congr_sxm_traces)))
 		(theorem F local sxve_bodyCg ((I O P Q class) (bound d set)) (s "P = Q -> (" (body "P") " <-> " (body "Q") ")")
 			(let ((is '(Lsyl Teqeq2 sx_Some_eq)))
 				`(aneqd (aneqd (!! exeqd d (aneqd (La1i Lbiid) ,is)) (!! aleqd d (imeqd (La1i Lbiid) ,is))) (Lsyl sxve_meansCg sxb_spEq))))
-		(theorem F pub sxv_correct ((I O class) (bound d p x q set)
-				(sim #"sx_isList sxt_SFun x /\ sk_compile x = sx_Some q -> refines (yo_traces (yod_prog q)) (sxm_traces (srd_prog x))"))
+		(theorem F pub sxv_correct ((I O class) (bound d p set))
 			(s "sx_isList abs_byte I -> sxv_main I = sx_ok O -> E. p " (body "p"))
 			(lets ((part (λ (i) (fold (λ (p i) `(Lsyl anr ,p)) '(Lsyl sxve_run anr) (iota 0 1 i))))
 					(head (λ (i) `(Lsyl anl ,(part i))))
@@ -67,7 +54,7 @@
 					(tL `(Lsyl ol_programTy ,tQ)) (lower (mp* 'obl_lower tQ (is tL 3))) (tB `(Lsyl anl ,lower))
 					(tA `(Lsyl ab_imageTy ,tB)) (eO `(Lsyl sx_ok_inj1 ,(part 5)))
 					(sO `(mpbid (Lsyl sxce_setCg ,eO) ,(set `(Lsyl sx_isList_elE ,(of tA 4)))))
-					(means (mp* '(!! sxve_sim x q sim) (set tQ) (set tP) `(iand ,tP ,(is tK 2))))
+					(means `(Lsyl sks_correct (iand ,tP ,(is tK 2))))
 					(image (mp* '(!! sxce_sound b o) sO (set tB) `(iand ,tB ,(tr (is tA 4) `(Lsyl sx_Some_eq ,eO))))))
 				`(exp ,(mp* '(!! sxce_exI p (!! sxve_bodyCg d)) (set tP)
 					`(iand (Lsyl anr ,read) ,(mp* 'refines_trans (mp* 'refines_trans image `(Lsyl anr ,lower)) means))))))))
