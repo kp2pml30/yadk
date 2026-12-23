@@ -242,7 +242,7 @@
 		(theorem F sklNoIndex ((i set) (Q wff)) #"word_below mz i -> Q" '(absurd bytes_noZeroIndex))
 		(theorem F sklSliceNone ((W class) (bound i b j set)) #"bytes_seq (bytes_slice W mz mz) mz -> bytes_slice W mz mz = mz"
 			`(Lmpd (La1i (!! ax_gen i (!! ax_gen b
-							(ibii (Lsyl sklNoIndex(Lsyl anl (bi1i (!! bytes_sliceAt j)))) (absurd bytes_emptyAt)))))
+							(ibii (Lsyl sklNoIndex (Lsyl anl (bi1i (!! bytes_sliceAt j)))) (absurd bytes_emptyAt)))))
 				(Lmpd (La1i bytes_emptySeq) (!! bytes_ext i b))))
 		(theorem F sklSeqC ((D E R class)) #"D = E /\ R = mz -> (bytes_seq D R <-> bytes_seq E mz)" (proof (by congr)))
 		(theorem F sklSliceC ((D W R class)) #"D = bytes_slice W mz R /\ R = mz -> D = bytes_slice W mz mz" '(mEqTrd anl (Lsyl skmSliceLenC anr)))
