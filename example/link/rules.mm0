@@ -1,10 +1,11 @@
 import "run.mm0";
---| The last jump of a module: to the code value `w` at the argument `k` of the call, with the environment `n`, which `R` allows
-theorem lk_reply (P N X Q R K V: class) (x h m g i g2 n f k a d w l y: set): $
+--| The last jump of a module: to the code value `w` at the argument `k` of the call, with the environment `n`, which
+--| `R`, the interface that it implements, allows; `S` is that of the program around it
+theorem lk_reply (P N X Q S R K V: class) (x h m g i g2 n f k a d w l y: set): $
   (((yb_argsOk g2 a /\ yb_args g2 a = n) /\ (skv_is g2 d w /\ skv_is g k w)) /\
     (pr x (pr (yl_at h m g) (pr f (pr k (yl_at i m n)))) e. R /\ yl_ready (yl_open P N) R x (pr h m) g)) /\
     ((pr V l e. K /\ pr (pr f V) l e. K) /\ y = pr (yo_state i m g2 (yb_jumpInd d a)) l) ->
-  yl_until (yl_step P N X Q R) K (yl_answers (yl_open P N) R K x h m g V) V y $;
+  yl_until (yl_step P N X Q S) K (yl_answers (yl_open P N) R K x h m g V) V y $;
 --| A call of the name `b` with the contract `c`, and the wait for its answer
 theorem lk_call (G: wff) (P N X Q R K Z V: class) (h m g b c l x: set) {e d: set}
   (row: $ G -> pr b (pr (yb_types g) c) e. N $) (one: $ G /\ pr b (pr (yb_types g) d) e. N -> d = c $) (back: $ G -> ~ c ec. X $)

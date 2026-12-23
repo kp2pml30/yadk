@@ -121,8 +121,8 @@
 							(iand (mpbird (Lsyl congr_yl_back ,(iands same same (at 7 2) (at 7 3) (at 7 4) (at 7 5) (at 7 6))) ,(fst (snd (up 7))))
 								(sylc xElL ,(cong2 `(Lsyl xEq1 ,(e 1)) (e 7)) ,(snd (snd (up 7)))))))
 					'(f1 k1 i1 n1 a1 t1 l1))))
-		(theorem F pub lk_reply ((P N X Q R K V class) (x h m g i g2 n f k a d w l y set))
-			(str "(" reply " /\\ (pr x (pr (yl_at h m g) (pr f (pr k (yl_at i m n)))) e. R /\\ yl_ready " O " R x (pr h m) g)) /\\ ((pr V l e. K /\\ pr (pr f V) l e. K) /\\ y = pr (yo_state i m g2 (yb_jumpInd d a)) l) -> yl_until " T " K (yl_answers " O " R K x h m g V) V y")
+		(theorem F pub lk_reply ((P N X Q S R K V class) (x h m g i g2 n f k a d w l y set))
+			(str "(" reply " /\\ (pr x (pr (yl_at h m g) (pr f (pr k (yl_at i m n)))) e. R /\\ yl_ready " O " R x (pr h m) g)) /\\ ((pr V l e. K /\\ pr (pr f V) l e. K) /\\ y = pr (yo_state i m g2 (yb_jumpInd d a)) l) -> yl_until (yl_step P N X Q S) K (yl_answers " O " R K x h m g V) V y")
 			(let*
 				((hyp (λ (d) (fst (fst (up d))))) (row (λ (d) (fst (snd (fst (up d)))))) (ready (λ (d) (snd (snd (fst (up d)))))) (last (λ (d) (snd (up d)))))
 				(named (wits `((s ,(pS V V V (num 9) V V)))
