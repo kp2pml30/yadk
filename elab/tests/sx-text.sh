@@ -27,6 +27,12 @@ elf bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main "$s/self"
 chmod +x "$s/self.elf"
 "$s/self.elf" <"$s/self.sx" >"$s/self2.elf"
 cmp "$s/self.elf" "$s/self2.elf"
+# the compiler with registers: compiled by the one above, then by itself, and that one again
+elf elab/tests/sx-text/regs.scm sx-top-regs bl-main "$s/regs"
+chmod +x "$s/regs.elf"
+"$s/regs.elf" <"$s/regs.sx" >"$s/regs2.elf"
+chmod +x "$s/regs2.elf"
+"$s/regs2.elf" <"$s/regs.sx" | cmp - "$s/regs2.elf"
 # today's compiler, compiled: by the ELF as by ya-lisp
 elf bootstrap/sx-compiler/src/sx/main.scm sx-top-main sxc-main "$s/old"
 "$s/self.elf" <"$s/old.sx" | cmp - "$s/old.elf"

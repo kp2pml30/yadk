@@ -13,14 +13,14 @@
 
 			# -- The lengths of the code of a body, which the addresses do not change: in all, then of each arm of its branch
 
-			(define-type Sizes (or ('whole Nat) ('arms Nat Sizes Sizes)))
-			(define-fn (bl-total (z Sizes)) Nat (match z ((or ('whole n) ('arms n _ _)) n)))
+			(define-type Sizes (or ('whole Nat) ('fork Nat Sizes Sizes)))
+			(define-fn (bl-total (z Sizes)) Nat (match z ((or ('whole n) ('fork n _ _)) n)))
 			(define-fn (bl-len (is (List Ins))) Nat (list-len (ab-puts is 'noLabel 'Nil)))
 			(define-fn (bl-more (is (List Ins)) (z Sizes)) Sizes
-				(let ((m (bl-len is))) (match z (('whole n) `(whole ,(nat-add m n))) (('arms n a b) `(arms ,(nat-add m n) ,a ,b)))))
+				(let ((m (bl-len is))) (match z (('whole n) `(whole ,(nat-add m n))) (('fork n a b) `(fork ,(nat-add m n) ,a ,b)))))
 			# after the test IS, 6 octets for the jump
 			(define-fn (bl-both (is (List Ins)) (a Sizes) (b Sizes)) Sizes
-				`(arms ,(nat-add (bl-len is) (nat-add 6 (nat-add (bl-total a) (bl-total b)))) ,a ,b))
+				`(fork ,(nat-add (bl-len is) (nat-add 6 (nat-add (bl-total a) (bl-total b)))) ,a ,b))
 			(define-fn (bl-sizes (t BTerm) (s Regs)) Sizes
 				(match t
 					(('bLet x f k)
@@ -49,7 +49,7 @@
 								(match k
 									(('bBranch _ u v)
 										(match z
-											(('arms _ y w)
+											(('fork _ y w)
 												(bl-fork (bl-test s f) ls j (bl-total y) (bl-code u (bl-set s x '(pConst 1)) y ls (nat-sub p (bl-total w)))
 													(bl-code v (bl-set s x '(pConst 0)) w ls p)))
 											(_ 'Nil)))
@@ -57,7 +57,7 @@
 					(('bDo g m) (ab-puts (bl-op s g) ls (bl-code m s z ls p)))
 					(('bBranch c a b)
 						(match z
-							(('arms _ y w)
+							(('fork _ y w)
 								(bl-fork (bl-test s `(bWord ,c)) ls #x84 (bl-total y) (bl-code a s y ls (nat-sub p (bl-total w))) (bl-code b s w ls p)))
 							(_ 'Nil)))
 					(_ (ab-puts (bl-end s t ls p) ls 'Nil))))
