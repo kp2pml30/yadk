@@ -1,0 +1,2 @@
+import "grows.mm0";
+theorem skd_numberRule (I T P R B: class): $ skd_code P B T -> skd_ruleNum I T P R B $;

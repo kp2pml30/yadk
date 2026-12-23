@@ -1,0 +1,4 @@
+import "leave.mm0";
+import "placed.mm0";
+--| A compiled program has the blocks of `sk-io` at their places: those for input and output, and the routines
+theorem skf_blocks (X Q: class): $ sx_isList sxt_SFun X /\ sk_compile X = sx_Some Q -> skl_blocks (yod_prog Q) /\ skd_blocks (yod_prog Q) $;

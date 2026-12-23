@@ -1,0 +1,4 @@
+import "routines.mm0";
+import "../../source/det.mm0";
+--| A stack of `W` slots, from the map `S`, has `Z` without the last `N` of them
+def skd_under (H S W N Z: class) (.u: set): wff = $ E. u ((pNat u /\ pAdd u N = W) /\ sx_ind (skd_slotsRule H S) (pr u Z)) $;

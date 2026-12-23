@@ -1,0 +1,4 @@
+import "calls.mm0";
+--| Where the program returns to: with only the value `v` on the stack, the run leaves with what `v` asks for
+theorem skd_goesLeave {i: set} (F: class i) (I P R: class) (v f: set):
+  $ skl_blocks P /\ skl_only v f -> skd_goes I (io_step i F) P R (io_result f mz) (Tb0 (Tb1 u2)) (pr (skd_val v) mz) $;
