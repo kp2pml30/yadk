@@ -2,14 +2,18 @@
 # SX functions means, given what such a program does (machine.mm0):
 #   - a text is (define-type NAME (or SHAPE ...)) and (define-fn (F (X TYPE) ...) TYPE E) in any order. Function 0 gives its
 #     argument to the function `main`, the others are numbered from 1 in the order of the text
-#   - types mean nothing, but a constructor has to be in one: its number, and how many fields it has, come from there
+#   - types mean nothing, but they say which constructors there are: a constructor's number, and how many fields it has, come
+#     from there. The 8 that `ex-start` has are there without a type
 #   - a variable's number is its name's, so the innermost one of a name is meant. The name of a function or a form is no
-#     variable's: where a parameter, a `let` or a pattern has it, the text is refused
+#     variable's: where a parameter, a `let` or a pattern has it, the text is refused. So is a constructor's in a pattern, where
+#     it is a slip for the constructor
 #   - `let` is `let*`: where they could differ, a name of a `let` again in a later binding of it, the text is refused
 #   - `if` is a match on 'True, else the second branch; an `or` in a pattern is a row for each alternative, all with 1 body
-# `None` for all else, among it: a name defined twice, a function or a constructor that is not there or has another number of
-# arguments, `sx-equal?`, function parameters. Not looked for here: types, a variable that is not there, a match that is not
-# exhaustive or whose alternatives have other variables. The compiler refuses the second, the last 2 have no result
+# `None` for all else, among it: a function or a type defined twice, a constructor twice in a type or with 2 numbers of fields, a
+# function or a constructor that is not there or has another number of arguments, a variable twice in a pattern or in the
+# parameters, alternatives with different variables, a 'B0 of 0 in a pattern, `sx-equal?`, function parameters. Not looked for
+# here: whether an expression has its type, a variable that is not there, a match that is not exhaustive. The compiler refuses
+# the second; the third has no result where no row fits
 
 (define-library (frontend sx text program)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (frontend sx source syntax)
@@ -33,8 +37,9 @@
 					('Z (match g ('nNone `(nAt ,w nNone nNone)) (('nAt _ a b) `(nAt ,w ,a ,b))))
 					(('B0 y) (match g ('nNone `(nAt wNone ,(ex-put 'nNone y w) nNone)) (('nAt u c d) `(nAt ,u ,(ex-put c y w) ,d))))
 					(('B1 z) (match g ('nNone `(nAt wNone nNone ,(ex-put 'nNone z w))) (('nAt v e f) `(nAt ,v ,e ,(ex-put f z w)))))))
-			# the constructor H is under the name H', which no text has
+			# the constructor H is under the name H' and the type H under H(, which no text has
 			(define-fn (ex-quoted (h Nat)) Nat (nat-add 39 (nat-mul 256 h)))
+			(define-fn (ex-typed (h Nat)) Nat (nat-add 40 (nat-mul 256 h)))
 			(define-fn (ex-forms) Names
 				(ex-put (ex-put (ex-put (ex-put (ex-put (ex-put (ex-put (ex-put (ex-put (ex-put (ex-put 'nNone
 					#x646566696e652d74797065 'wType) # define-type
@@ -60,6 +65,10 @@
 					#x5472756527 '(wCon 6 0)) # True
 					#x46616c736527 '(wCon 7 0))) # False
 			(define-fn (ex-length (d Datum)) Nat (match d (('dPair _ r) (nat-inc (ex-length r))) (_ 0)))
+			(define-fn (ex-has (xs (List Nat)) (x Nat)) Bool
+				(match xs ('Nil 'False) (('Cons y r) (if (nat-eq x y) 'True (ex-has r x)))))
+			(define-fn (ex-distinct (xs (List Nat))) Bool
+				(match xs ('Nil 'True) (('Cons x r) (if (ex-has r x) 'False (ex-distinct r)))))
 
 			# -- The names a text defines; the numbers of the next constructor and the next function
 
@@ -73,6 +82,11 @@
 							(('wCon _ m) (if (nat-eq m n) s 'dBad))
 							(_ 'dBad)))
 					('dBad 'dBad)))
+			# the constructor of a shape
+			(define-fn (ex-head (d Datum)) Nat
+				(match d (('dPair ('dPair _ ('dPair ('dName i) _)) _) i) (('dPair _ ('dPair ('dName j) _)) j) (_ 0)))
+			(define-fn (ex-heads (d Datum)) (List Nat)
+				(match d (('dPair a r) `(Cons ,(ex-head a) ,(ex-heads r))) (_ 'Nil)))
 			(define-fn (ex-shapes (d Datum) (g Names) (s Defined)) Defined
 				(match d
 					('dNil s)
@@ -81,6 +95,11 @@
 					(('dPair ('dPair ('dPair ('dName p) ('dPair ('dName k) 'dNil)) ts) l)
 						(match (ex-at g p) ('wQuote (ex-shapes l g (ex-shape k (nat-inc (ex-length ts)) s))) (_ 'dBad)))
 					(_ 'dBad)))
+			# the type of the name X
+			(define-fn (ex-type (x Nat) (s Defined)) Defined
+				(match s
+					(('defined g t f) (match (ex-at g (ex-typed x)) ('wNone `(defined ,(ex-put g (ex-typed x) 'wType) ,t ,f)) (_ 'dBad)))
+					('dBad 'dBad)))
 			(define-fn (ex-define (d Datum) (s Defined)) Defined
 				(match s
 					(('defined g t f)
@@ -89,7 +108,17 @@
 								(match (ex-at g w)
 									('wType
 										(match b
-											(('dPair ('dName o) l) (match (ex-at g o) ('wOr (match r ('dNil (ex-shapes l g s)) (_ 'dBad))) (_ 'dBad)))
+											(('dPair ('dName o) l)
+												(match (ex-at g o)
+													('wOr
+														(match r
+															('dNil
+																(match a
+																	((or ('dName n) ('dPair ('dName n) _))
+																		(if (ex-distinct (ex-heads l)) (ex-shapes l g (ex-type n s)) 'dBad))
+																	(_ 'dBad)))
+															(_ 'dBad)))
+													(_ 'dBad)))
 											(_ 'dBad)))
 									('wFn
 										(match a
@@ -142,7 +171,11 @@
 							(_ 'Nil)))
 					('mPlain
 						(match d
-							(('dName x) (match (ex-at g x) ('wAny '(Cons pAny Nil)) ('wNone `(Cons (pVar ,x) Nil)) (_ 'Nil)))
+							(('dName x)
+								(match (ex-at g x)
+									('wAny '(Cons pAny Nil))
+									('wNone (match (ex-at g (ex-quoted x)) ('wNone `(Cons (pVar ,x) Nil)) (_ 'Nil)))
+									(_ 'Nil)))
 							(('dNumber i) `(Cons ,(ex-pnum i) Nil))
 							(('dPair ('dName w) l)
 								(match (ex-at g w)
@@ -153,6 +186,23 @@
 								(match (ex-at g q) ('wQuote (ex-pcon (ex-at g (ex-quoted j)) (ex-length d) (ex-pats ps '(mAll mPlain) g))) (_ 'Nil)))
 							(_ 'Nil)))
 					(_ 'Nil)))
+			(define-fn (ex-vars (q SPat)) (List Nat)
+				(match q (('pVar x) `(Cons ,x Nil)) (('pCon _ r) (ex-vars r)) (('pArg a b) (list-append (ex-vars a) (ex-vars b))) (_ 'Nil)))
+			(define-fn (ex-within (xs (List Nat)) (ys (List Nat))) Bool
+				(match xs ('Nil 'True) (('Cons x r) (if (ex-has ys x) (ex-within r ys) 'False))))
+			# no field of a 'B0 is 'Z
+			(define-fn (ex-canonical (q SPat)) Bool
+				(match q
+					(('pCon 1 ('pArg ('pCon 0 _) _)) 'False)
+					(('pCon _ r) (ex-canonical r))
+					(('pArg a b) (bool-and (ex-canonical a) (ex-canonical b)))
+					(_ 'True)))
+			# Q has every variable of XS once and no other
+			(define-fn (ex-binds (q SPat) (xs (List Nat))) Bool
+				(let ((ys (ex-vars q))) (if (ex-distinct ys) (if (ex-within xs ys) (ex-within ys xs) 'False) 'False)))
+			(define-fn (ex-alike (qs (List SPat)) (xs (List Nat))) Bool
+				(match qs ('Nil 'True) (('Cons q r) (if (bool-and (ex-canonical q) (ex-binds q xs)) (ex-alike r xs) 'False))))
+			(define-fn (ex-good (qs (List SPat))) Bool (match qs ('Nil 'False) (('Cons q _) (ex-alike qs (ex-vars q)))))
 			(define-fn (ex-goto (qs (List SPat)) (j Nat) (rest (List SRow))) (List SRow)
 				(match qs ('Nil rest) (('Cons q r) `(Cons (row ,q ,j) ,(ex-goto r j rest)))))
 			# those of the arms D, the first of which has body J
@@ -161,7 +211,7 @@
 					('dNil '(Some Nil))
 					(('dPair ('dPair p _) r)
 						(match (ex-rows r (nat-inc j) g)
-							(('Some rs) (match (ex-pats p 'mPlain g) ('Nil 'None) (qs `(Some ,(ex-goto qs j rs)))))
+							(('Some rs) (let ((qs (ex-pats p 'mPlain g))) (if (ex-good qs) `(Some ,(ex-goto qs j rs)) 'None)))
 							('None 'None)))
 					(_ 'None)))
 
@@ -263,7 +313,10 @@
 					(_ 'None)))
 			(define-fn (ex-fun (params (Option SPat)) (body (Option SExp)) (rest (Option (List SFun)))) (Option (List SFun))
 				(match params
-					(('Some qs) (match body (('Some e) (match rest (('Some fs) `(Some (Cons (fun ,qs ,e) ,fs))) ('None 'None))) ('None 'None)))
+					(('Some qs)
+						(if (ex-distinct (ex-vars qs))
+							(match body (('Some e) (match rest (('Some fs) `(Some (Cons (fun ,qs ,e) ,fs))) ('None 'None))) ('None 'None))
+							'None))
 					('None 'None)))
 			(define-fn (ex-funs (d Datum) (g Names)) (Option (List SFun))
 				(match d
