@@ -1,0 +1,6 @@
+import "sims.mm0";
+import "octs.mm0";
+--| The ops of the program on the octets and slots of an object, but the read of a slot
+theorem obl_simLoad (P D Q L: class) (x j y i k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oLoad j y i) k) $;
+theorem obl_simStore (P D Q L: class) (j y i z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oDo (sx_oStore j y i z) k) $;
+theorem obl_simSet (P D Q L: class) (y i z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oDo (sx_oSet y i z) k) $;

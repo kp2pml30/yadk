@@ -1,9 +1,10 @@
 # Proofs of `yb_layout P D -> obl_sims P D Q L S`, by the form of S. In the context there are the layout, the states and the
 # step of the program, then D facts more
 (define-library (backend object proof simtac)
-	(import (owl toplevel) (backend object proof tac) (only (backend object proof text) op-decoder))
+	(import (owl toplevel) (backend object proof tac) (only (backend object proof text) decoder op-decoder))
 	(export V nat mps congr elim guard inbody typed binds known fits store env a-is step sims let-parts named-parts lower-b ms2-set
-		text-is text-let split let-op let-r let-to let-goes sim-let)
+		text-is text-let split let-op let-r let-to let-goes let-body sim-let
+		do-parts do-body do-goes sim-do)
 	(begin
 		(define V 'xSetS)
 		(define nat 'sxd_natvSet)
@@ -52,17 +53,44 @@
 		(define (let-to layout d sets text value known does)
 			(mps `(obl_letTo ,@sets) `(iand (iand ,(layout d) (iand ,(inbody d) (iand ,(store d) ,(env d)))) ,text) (let-r d) value `(iand ,known ,does)))
 		# By a lemma for the first step of the output, whose text is CODE with x1 and the names of NAMES, with their sets. The type and
-		# the value have the sets HT and HY. (GIVE D LF A-IS SIDES NEXT GOOD) proves the step in the context without those names
-		(define (let-goes layout d ht hy text value known names code give)
+		# the value have the sets HT and HY. (GIVE D LF A-IS SIDES NEXT GOOD) proves the step in the context without those names.
+		# (VAL-IS EQ DOWN), if there, proves that the value with the names is that one, DOWN of a proof without them
+		(define (let-goes layout d ht hy text value known names code give . val-is)
 			(let* ((k (+ d 1)) (up-1 (λ (p) `(Lsyl ,p anl))) (good (mps `(obl_letGood ,ht ,hy ,V ,V ,V ,V ,V) `(iand ,(inbody k) ,(up-1 known)) 'anr))
 					(names (cons `(x1 ,nat) names)) (down (λ (p) `(Lsyl ,p ,(up (length names))))))
 				`(!! opsUse d1 (La1i ,(pS V V `(abp_setSet ,V (xSetP ,nat (xSetP ,ht ,hy))) 'sxd_trSet)) ,(mps 'obl_meetsGoes
 					(with-names names (λ (lf eq)
-						(let ((g-is `(opsSym ,(eq #f '(yb_set g x1 VAL)))) (nonzero (fst `(Lsyl obl_fitsLet ,(inbody k 'anl)))))
+						(let ((g-is (congr 'congr_yb_set same (eq 'x1 #f) (if (pair? val-is) ((car val-is) eq down) same))) (nonzero (fst `(Lsyl obl_fitsLet ,(inbody k 'anl)))))
 							(give k lf (lf `(= a (yb_state m t ,code)) (up-1 text))
 								(λ (with-store?) (if with-store?
 									(lf '(and LAYOUT (and STATE (not (= x1 mz)))) `(iand ,(layout k) (iand (iand ,(store k) ,(env k)) ,nonzero)))
 									(lf '(and LAYOUT (and ENV (not (= x1 mz)))) `(iand ,(layout k) (iand ,(env k) ,nonzero)))))
 								(mps 'obl_nextG g-is (down (mps 'obl_goodNext good (store k))))
 								(mps 'obl_goodG g-is (down good))))))
-					(mps 'obl_letEnd (let-r k) (up-1 value) 'anr)))))))
+					(mps 'obl_letEnd (let-r k) (up-1 value) 'anr)))))
+		(define (body-is d eq lowered facts body)
+			`(mEqTrd ,(a-is d) ,(congr 'congr_yb_state same same
+				`(mEqTrd (Lsyl congr_sxd_term (mEqTrd (sylc ,eq ,(typed d) ,(binds d)) ,lowered)) ,(cdr ((decoder facts) body))))))
+		# the text of a let of the op F of the program that becomes (BODY REST) by LOWERED, REST the code after it
+		(define (let-body d f lowered facts body)
+			(let* ((form (λ path (apply pth (cons `(Lsyl obl_formLet ,(typed d)) path)))) (rest `(ol_term k (sx_Cons (sx_kBind x (ol_result ,f)) e0)))
+					(rest-ty `(sylc ol_termTy ,(form 'anr 'anr)
+						(sylc sx_isList_Cons (Lsyl sx_isOBind_el (sylc sx_isOBind_kBind ,(form 'anl) (Lsyl ol_resultTy ,(form 'anr 'anl)))) ,(binds d)))))
+				(body-is d 'obq_termLet lowered (append `((x . ,(form 'anl)) (,rest . ,rest-ty)) facts) (body rest))))
+
+		# --A do, in the same way
+		(define (do-parts . forms) (λ (d) (fold (λ (p f) `(Lsyl ,f ,p)) `(Lsyl anl (Lsyl obl_formDo ,(typed d))) forms)))
+		(define (sim-do op-set yod body)
+			(sims `(Lmpd ,(mps `(!! obl_doStep v2 n2 i2 e2 ,op-set) `(iand ,(typed 0) ,yod) (step 0)) ,(elim '(v2 n2 i2 e2) body))))
+		(define (do-body d lowered facts body)
+			(let* ((rest '(ol_term k e0)) (rest-ty `(sylc ol_termTy (Lsyl anr (Lsyl obl_formDo ,(typed d))) ,(binds d))))
+				(body-is d 'obq_termDo lowered (cons (cons rest rest-ty) facts) (body rest))))
+		# HH is the set of the store of the program after it, CHANGES that it is that and that nothing else changes
+		(define (do-goes layout d hh text changes names code give)
+			(let ((k (+ d 1)))
+				`(!! opsUse d1 (La1i ,(pS hh V V 'sxd_trSet)) ,(mps 'obl_meetsGoes
+					(with-names names (λ (lf eq)
+						(give k lf (lf `(= a (yb_state m t ,code)) `(Lsyl ,text anl))
+							(lf '(and LAYOUT STATE) `(iand ,(layout k) (iand ,(store k) ,(env k))))
+							`(Lsyl (obl_relGood ,hh ,V ,V ,V ,V ,V) ,(lf '(and BODY STATE) `(iand (Lsyl obl_inDo ,(inbody k)) anr))))))
+					(mps 'obl_doEnd (let-r k) `(Lsyl ,changes anl) 'anr)))))))
