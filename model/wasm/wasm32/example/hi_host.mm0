@@ -1,0 +1,15 @@
+import "hi_calls.mm0";
+import "hi_join.mm0";
+
+--| The fixed Preview 1 host actually returns the count-updated page, write event and zero errno.
+theorem hi_replyWrite: $
+  w32_hostReply wp1_host (w32_hostInput (w32_importId mz wp1_module wp1_write) wp1_ioSig hi_args hi_before mz)
+    hi_after hi_write (wp1_return mz) $;
+--| The fixed host preserves the updated page and emits the genuine exit event.
+theorem hi_replyExit: $
+  w32_hostReply wp1_host (w32_hostInput (w32_importId u1 wp1_module wp1_exit) wp1_exitSig hi_status hi_after mz)
+    hi_after (linux_amd64_exitEvent mz) (w32_hostExit mz) $;
+--| The write resumes the caller with its errno, leaving only the exit call.
+theorem hi_resume: $ w32_step hi_module wp1_host hi_output hi_write (hi_run hi_after hi_exitCode hi_status) $;
+--| proc_exit consumes its zero argument and ends the run; there is no _start return.
+theorem hi_halt: $ w32_step hi_module wp1_host hi_terminate (linux_amd64_exitEvent mz) mz $;

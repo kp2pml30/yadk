@@ -1,0 +1,8 @@
+import "ind_program.mm0";
+
+--| The installed entry at slot 0 resolves to function 1 with the expected signature.
+theorem w32ex_indLookup: $ w32_indirect w32ex_indModule w32ex_indStore mz mz (w32_some u1) $;
+--| Indirect tail transfer consumes the slot and enters the target with the same request continuation.
+theorem w32ex_indStep: $ w32_step w32ex_indModule mz
+  (w32ex_run w32ex_indStore w32ex_indTail (seq_cons (w32_val u20 mz) mz))
+  mz (w32ex_run w32ex_indStore w32ex_target mz) $;

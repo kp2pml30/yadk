@@ -1,0 +1,6 @@
+import "small.mm0";
+
+--| The exact missing-import fixture is valid before linkage is checked.
+theorem w32ex_missingValid: $ wasm32_valid w32ex_missing $;
+--| The absence of an entry request is admissible on the exact missing-import fixture.
+theorem w32ex_missingRequestOk: $ w32_requestOk w32ex_missing mz $;

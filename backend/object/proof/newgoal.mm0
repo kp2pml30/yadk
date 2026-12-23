@@ -1,0 +1,16 @@
+import "simjump.mm0";
+--| What a step of the program at ref_new says: its counts, and the bodies of both targets
+theorem obl_srcNew (P: class) (h m g r b j a c d k t: set) {x y i w o: set}: $ k = yo_new r b j a c d -> yo_newStep P h m g k t ->
+  E. x E. y E. i E. w ((yb_at g r (yb_bv u40) x /\ yb_at g b (yb_bv u40) y) /\
+    (((yb_argsOk g a /\ ~ E. o pr u1 o e. a) /\ yo_enters P j (yo_newArgs g a mz) i) /\ (yb_argsOk g d /\ yo_enters P c (yb_args g d) w))) $;
+theorem obl_fitsNew (G A O: class) (hO: $ xSet O $): $ obl_fitsEnv G -> obl_fitsEnv (yo_newArgs G A O) $;
+--| The 1st target and the 2nd: the lowered block, which goes on for the program's
+theorem obl_to1I (X Z U D L M H Y W J B: class) (g q k n i: set) {s t: set} (hM: $ xSet M $) (hJ: $ xSet J $) (hB: $ xSet B $):
+  $ ((obl_matched X /\ Z = sxd_cons U (sxd_prog (ol_blocks X))) /\ obl_fitsEnv g) /\ ((obl_avoid n k /\ obl_up n B) /\
+      (yb_argsOk g (sxd_from1 (sxd_from1 n)) /\ yo_enters (yod_prog X) J (yo_newArgs g (sxd_from1 (sxd_from1 n)) mz) i)) ->
+    E. s E. t obl_to1 Z D (obl_rel L) M H Y W L g q k n B s (ms J) t i $;
+theorem obl_to2I (X Z U D L M H J B: class) (g a p q k n i: set) {s t: set} (hM: $ xSet M $) (hH: $ xSet H $) (hJ: $ xSet J $)
+  (hB: $ xSet B $):
+  $ ((obl_matched X /\ Z = sxd_cons U (sxd_prog (ol_blocks X))) /\ obl_fitsEnv g) /\ ((obl_avoid n k /\ obl_up n B) /\
+      (yb_argsOk g (sxd_from1 n) /\ yo_enters (yod_prog X) J (yb_args g (sxd_from1 n)) i)) ->
+    E. s E. t obl_to2 Z D (obl_rel L) M H L a g p q k n B s (ms J) t i $;

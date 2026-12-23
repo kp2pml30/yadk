@@ -1,0 +1,16 @@
+import "echo_command.mm0";
+import "echo_memory.mm0";
+
+--| After allocation, with the sole active data segment still pending.
+def echo_allocated: class = $
+  w32_boot wp1_request (w32_bootElems (w32_store hi_page mz mz) mz (bytes_one (w32_segment mz echo_image))) $;
+--| Data phase, after skipping the empty element section.
+def echo_copy: class = $
+  w32_boot wp1_request (w32_bootData (w32_store hi_page mz mz) (bytes_one (w32_segment mz echo_image))) $;
+--| Data phase after installation, about to enter the command.
+def echo_ready: class = $ w32_boot wp1_request (w32_bootData (w32_store echo_before mz mz) mz) $;
+--| Actual allocation, element, active data and invocation edges in the fixed machine.
+theorem echo_allocate: $ w32_step echo_module wp1_host (w32_boot wp1_request mz) mz echo_allocated $;
+theorem echo_advance: $ w32_step echo_module wp1_host echo_allocated mz echo_copy $;
+theorem echo_install: $ w32_step echo_module wp1_host echo_copy mz echo_ready $;
+theorem echo_enter: $ w32_step echo_module wp1_host echo_ready mz (hi_run echo_before echo_code mz) $;

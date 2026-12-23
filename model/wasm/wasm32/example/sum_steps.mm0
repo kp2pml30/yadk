@@ -1,0 +1,13 @@
+import "sum_memory.mm0";
+
+--| A full-width store consumes the sum and its address, then resumes with the updated page.
+theorem w32ex_writeStep (K N: class) (sk: $ seq_of K N seq_univ $):
+  $ w32_step w32ex_success mz
+      (w32ex_run (w32_store w32ex_page mz mz) (seq_cons (w32_storeInt u20 u4 mz mz) K) w32ex_sum)
+      mz (w32ex_run (w32_store w32ex_written mz mz) K mz) $;
+--| The full-width load consumes address zero, yielding the stored sum in the frame.
+theorem w32ex_readStep:
+  $ w32_step w32ex_success mz
+      (w32ex_run (w32_store w32ex_written mz mz) (seq_cons (w32_load u20 u4 mz mz mz) mz)
+        (seq_cons (w32_val u20 mz) mz))
+      mz (w32ex_run (w32_store w32ex_written mz mz) mz (seq_cons (w32_val u20 u2) mz)) $;

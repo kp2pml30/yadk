@@ -8,6 +8,8 @@
 	(begin
 		(define (from-list l) (let loop ((l l) (out '())) (if (eq? l 'Nil) (reverse out) (loop (caddr l) (cons (cadr l) out)))))
 		(define n nat->number)
+		# of a variable in an environment: an `ff` compares large numbers by address
+		(define (key x) (string->symbol (number->string (n x))))
 
 		(define (value-of-nat x) (cond ((= x 0) '(0)) ((= (modulo x 2) 0) (list 1 (value-of-nat (quotient x 2)))) (else (list 2 (value-of-nat (quotient x 2))))))
 		(define (nat-of-value v)
@@ -31,7 +33,7 @@
 			(define (bind q v env)
 				(if (eq? q 'pAny) env
 					(case (car q)
-						((pVar) (put env (n (cadr q)) v))
+						((pVar) (put env (key (cadr q)) v))
 						((pCon) (and (= (n (cadr q)) (car v)) (bind-all (caddr q) (cdr v) env)))
 						(else #false))))
 			(cond
@@ -54,8 +56,8 @@
 						(if h (let ((e (nth-of bodies (n (caddr (cadr rs)))))) (and e (walk e h))) (rows (caddr rs) v bodies env)))))
 			(define (walk e env)
 				(case (car e)
-					((eVar) (get env (n (cadr e)) #false))
-					((eLet) (let ((v (walk (caddr e) env))) (and v (walk (cadddr e) (put env (n (cadr e)) v)))))
+					((eVar) (get env (key (cadr e)) #false))
+					((eLet) (let ((v (walk (caddr e) env))) (and v (walk (cadddr e) (put env (key (cadr e)) v)))))
 					((eCon) (let ((vs (all (caddr e) env))) (and vs (cons (n (cadr e)) vs))))
 					((eCall) (let ((vs (all (caddr e) env))) (and vs (call (n (cadr e)) vs))))
 					((eMatch) (let ((v (walk (cadr e) env))) (and v (rows (caddr e) v (cadddr e) env))))

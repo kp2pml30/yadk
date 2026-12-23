@@ -1,0 +1,4 @@
+import "bump.mm0";
+--| The store with a new object of 0 octets and slots of `mz`, for which nothing is written: the free part was all 0
+theorem obl_heapNew (W L A H P N J K M: class) (k v r b s d: set): $ obl_heap W L A H P N -> obl_bump P N J K M v r b ->
+  obl_empty r b s d -> obl_heap W L (yb_set A v v) (yb_set H v (yo_object k r b s d)) (pAdd P J) K $;

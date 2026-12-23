@@ -41,8 +41,8 @@ them without a copy. A direction; nothing here is implemented. Terms are those o
 			#strong{YS3.2} #code{(wasm_mem_span k m a n thm)}: over a range of a WASM memory
 			(#doc-ref("yair/wasm-mem")); obligation #code{a + n <= size m}
 		#item
-			#strong{YS3.3} A span is made only over octets that never move. An object of #doc-ref("yair/ref") may move,
-			so it has no maker; its octets are read and written by its own ops
+			#strong{YS3.3} A span is made only over octets that never move. An object (Y2.7) may move, so it has no
+			maker; its octets are read and written by the ops of the core (Y6.19)
 		#item: #strong{YS3.4} A new owner of octets that do not move adds 1 maker and no twin of any op on octets
 
 #section{Contracts}

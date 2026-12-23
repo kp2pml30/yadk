@@ -27,9 +27,9 @@ case_() {
 case_ demo "$t/demo.scm" 20 5
 case_ demo-zero "$t/demo.scm" 0 0
 case_ demo-big "$t/demo.scm" 1000003 250000
-# a result 298 deep, stated in pieces sx_cmd_oK
+# a result 298 deep, stated in pieces sx_cmd_opK
 case_ demo-deep "$t/demo.scm" "$(python3 -c 'print(2**300 + 5)')" "$(python3 -c 'print((2**300 + 5) // 4)')"
-grep -q '^def sx_cmd_o3: ' "$s/demo-deep/joined.mm0" || fail "demo-deep: not in pieces"
+grep -q '^def sx_cmd_op3: ' "$s/demo-deep/joined.mm0" || fail "demo-deep: not in pieces"
 # the pilot: isqrt by structural recursion, exported by track E
 case_ sqrt "$t/sqrt.scm" 998001 "(Some 999)"
 case_ sqrt-none "$t/sqrt.scm" 1000003 None
@@ -78,9 +78,9 @@ sed 's|^\(theorem sx_cmd_result: .*\) = .* \$;$|\1 = sx_B0 (sx_B1 sx_Z) $;|' "$s
 rejected spec 'at sx_cmd_result: expression mismatch' "$mm0c" "$s/demo/proof.mmb" <"$s/spec.mm0"
 rejected spec-strip 'expression mismatch' "$mm0c" "$s/strip/proof.mmb" <"$s/spec.mm0"
 # a piece of the result one bit off
-sed '/^def sx_cmd_o0: /s/sx_B0 (/sx_B1 (/' "$s/demo-deep/joined.mm0" >"$s/piece.mm0"
+sed '/^def sx_cmd_op0: /s/sx_B0 (/sx_B1 (/' "$s/demo-deep/joined.mm0" >"$s/piece.mm0"
 ! cmp -s "$s/demo-deep/joined.mm0" "$s/piece.mm0" || fail "piece control unchanged"
-rejected piece 'sx_cmd_o0' "$mm0c" "$s/demo-deep/proof.mmb" <"$s/piece.mm0"
+rejected piece 'sx_cmd_op0' "$mm0c" "$s/demo-deep/proof.mmb" <"$s/piece.mm0"
 # the pruned pair's axiom list tampered: 1 dropped, 1 added, 1 weakened
 [[ $(wc -c <"$s/sqrt/joined.mm0") -lt $(wc -c <"$s/sqrt/full.mm0") ]] || fail "sqrt: not pruned"
 grep -q '^axiom ax_mp (ph ps: wff): \$ ph \$ > \$ ph -> ps \$ > \$ ps \$;$' "$s/sqrt/joined.mm0" || fail "sqrt: no ax_mp to tamper"
@@ -132,16 +132,14 @@ grep -q '^def Tb0 (A:class): class = \$ pAdd A (ms A) \$;$' "$s/x-pinned.joined.
 rejected x-pinned 'def Tb0 is not the expected one' extract "$s/x-pinned.joined.mm0" "$s/x-pinned.mm0" "$s/x-pinned" x-pinned
 # the SX compiler on the Core of cat: both premises of sxc_mainElf, and the ELF runs
 printf '%s\n' '(Cons 3 (Cons 5 (Cons 0 (Cons 5 (Cons 6 (Cons 5 (Cons 7 (Cons 11 (Cons 1 (Cons 14 (Cons 16 Nil)))))))))))' >"$s/cat.in"
-unit=$t/gate-cat-$$
-trap 'rm -f -- "$unit.scm" "$unit.mm0" "$unit-elf.scm" "$unit-elf.mm0"; rm -rf -- "$s"' EXIT
-"$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat.elf" --keep "$s/cat" --unit "$unit" >"$s/cat.log" 2>&1 || { cat "$s/cat.log" >&2; fail cat; }
+"$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat.elf" --keep "$s/cat" >"$s/cat.log" 2>&1 || { cat "$s/cat.log" >&2; fail cat; }
 chmod +x "$s/cat.elf"
 [[ $(echo hello | "$s/cat.elf") == hello ]] || fail "cat: not its input"
 grep -q '^theorem sx_cmd_t0: \$ sx_isList sxt_Nat (' "$s/cat/joined.mm0" || fail "cat: no typing of its input"
 grep -q '^theorem sx_cmd_result: \$ sxc_main (' "$s/cat/joined.mm0" || fail "cat: not about sxc_main"
 echo "ok: cat"
-rejected cat-out 'error[statement] in sx_cmd_o' "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-out.out" --control out
-judged cat-out 'error[statement] in sx_cmd_o' 'sx_cmd_o[0-9]*'
+rejected cat-out 'error[statement] in sx_cmd_op' "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-out.out" --control out
+judged cat-out 'error[statement] in sx_cmd_op' 'sx_cmd_op[0-9]*'
 rejected cat-result 'error[unify] in sx_cmd_result' "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-result.out" --control result
 judged cat-result 'error[unify] in sx_cmd_result'
 rejected cat-differ "the theorem's output differs from the run's" "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-differ.out" --control differ
@@ -157,7 +155,7 @@ fact cat-fact-input 's/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/'
 fact cat-fact-number 's/sx_cmd_t0/sx_cmd_t1/'
 fact cat-fact-hyp 's/: \$/: $ sx_isNat sx_Z $ > $/'
 # what the ELF of cat does, a closed theorem; the same of another ELF, input or in the other direction is rejected
-YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxc-elf.sh" "$unit" "$s/cat-elf" >"$s/cat-elf.log" 2>&1 || { cat "$s/cat-elf.log" >&2; fail cat-elf; }
+YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxc-elf.sh" "$s/cat" "$s/cat-elf" >"$s/cat-elf.log" 2>&1 || { cat "$s/cat-elf.log" >&2; fail cat-elf; }
 grep -q '^theorem sxc_elf {k p b: set}:$' "$s/cat-elf/joined.mm0" || fail "cat-elf: no sxc_elf"
 echo "ok: cat-elf"
 elf() {
@@ -165,7 +163,7 @@ elf() {
 	! cmp -s "$s/cat-elf/joined.mm0" "$s/$1.mm0" || fail "$1: unchanged"
 	rejected "$1" "at $3" "$mm0c" "$s/cat-elf/proof.mmb" <"$s/$1.mm0"
 }
-elf cat-elf-out '/^def sxc_out: /s/sx_cmd_o0/sx_cmd_o1/' sxc_out
+elf cat-elf-out '/^def sxc_out: /s/sx_cmd_o127/sx_cmd_o69/' sxc_out
 elf cat-elf-in '/^def sxc_in: /s/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' sxc_in
 elf cat-elf-refines 's/refines (elf_traces (sxd_bytes sxc_out)) (yb_traces (sxd_prog b))/refines (yb_traces (sxd_prog b)) (elf_traces (sxd_bytes sxc_out))/' sxc_elf
 # the end to end theorems the commands rest on: sxc_e2e (sx-prem's premises to R3), sxc_bk_e2e (yaircc's)
@@ -173,6 +171,8 @@ for u in e2e bke2e; do
 	"$prove" "$t/$u.scm" "$t/$u.mm0" >"$s/$u.log" 2>&1 || { cat "$s/$u.log" >&2; fail "$u"; }
 	echo "ok: $u"
 done
+# driver/check.sh: how the runs of both commands end and hold their directory
+YA_PROVE=$prove bash "$t/driver/check.sh"
 # prem/check.sh: sx-prem's premises, decoders and controls
 YA_ELAB=$lisp YA_PROVE=$prove bash "$t/prem/check.sh"
 # wasmcc.sh: its decoder; its end to end run with WASMCC_E2E=1

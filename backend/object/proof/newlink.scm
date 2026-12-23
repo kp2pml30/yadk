@@ -1,0 +1,26 @@
+# The ends of ref_new in the output are those of the program
+(define-library (backend object proof newlink)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(backend object proof tac)
+		(prefix (only (backend object proof arrive) F) backend/object/proof/arrive:)
+		(prefix (only (backend object proof step) F) backend/object/proof/step:))
+	(export F)
+	(begin
+		(define F (unit "backend/object/proof/newlink"))
+		(import-unit F backend/object/proof/arrive:F)
+		(import-unit F backend/object/proof/step:F)
+		(define V 'xSetS)
+		(define from1 '(ax_mp hN2 sxd_from1Set))
+		(define from2 '(ax_mp (ax_mp hN sxd_from1Set) sxd_from1Set))
+		(define args-set `(obl_argsSetC hG ,from1))
+		(define made-set `(abp_setSet (obl_argsSetC hG ,from2) (xSetP ,(num 1) (xSetP ,(pS (num 2) (num 0)) (xSetP ,(num 1) ,V)))))
+		(define (sets . last) `(hH hM hG hR hB hU ,from2 hC ,from1 hX hY hI hI2 ,@last))
+		(define (to end step) `(sylc xElL (Lsyl xEq2 (Lsyl xEq2 (opsSym ,end))) ,step))
+		(theorem F pub obl_newLink ((P H M G R B U C X Y N I N2 I2 class) (t set) (bound o set) (hH #"xSet H") (hM #"xSet M") (hG #"xSet G")
+				(hR #"xSet R") (hB #"xSet B") (hU #"xSet U") (hC #"xSet C") (hX #"xSet X") (hY #"xSet Y") (hN #"xSet N") (hI #"xSet I") (hN2 #"xSet N2") (hI2 #"xSet I2"))
+			#"(yb_at G R (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y) /\ (((yb_argsOk G (sxd_from1 (sxd_from1 N)) /\ ~ E. o pr u1 o e. sxd_from1 (sxd_from1 N)) /\ yo_enters P U (yo_newArgs G (sxd_from1 (sxd_from1 N)) mz) I) /\ (yb_argsOk G (sxd_from1 N2) /\ yo_enters P C (yb_args G (sxd_from1 N2)) I2)) -> obl_newTo M H X Y G N I N2 I2 t -> pr (yo_state H M G (yo_new R B U (sxd_from1 (sxd_from1 N)) C (sxd_from1 N2))) (pr mz t) e. yo_step P"
+			`(exp (Lmpd anr (eord
+				(!! opsElim o1 (!! opsElim h1 (exp ,(to 'anrr `(Lsyl (!! obp_new o ,@(sets V V made-set)) (iand ,(up 2) anrl))))))
+				(exp ,(to 'anrr `(Lsyl (!! obp_newFail o ,@(sets args-set)) (iand ,(up 2) anrl))))))))))

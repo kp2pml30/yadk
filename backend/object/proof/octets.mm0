@@ -1,0 +1,14 @@
+import "body.mm0";
+--| A slice as a sequence of its own: what a load or a store at `P` in it is in the whole
+theorem obl_sliceSlice (W U P K B: class): $ ((pNat U /\ pNat P) /\ (pNat K /\ pNat B)) /\ ~ paLT B (pAdd P K) ->
+  bytes_slice (bytes_slice W U B) P K = bytes_slice W (pAdd U P) K $;
+theorem obl_sliceBound (W U P K B: class): $ pNat P /\ pNat B -> mem_raw_size K ->
+  bytes_seq (bytes_slice (bytes_slice W U B) P K) K -> ~ paLT B (pAdd P K) $;
+theorem obl_writeSlice (W U P K B Y: class): $ ((pNat U /\ pNat P) /\ (pNat K /\ pNat B)) /\ ~ paLT B (pAdd P K) ->
+  bytes_slice (seq_write W (pAdd U P) Y K) U B = seq_write (bytes_slice W U B) P Y K $;
+--| The octets of an object: a load and a store
+theorem obl_octetsLoad (W L A V R B S D P K X: class): $ obl_body W L A V R B S D /\ pNat P ->
+  mem_raw_loadRel D P K X -> mem_raw_loadRel W (pAdd V P) K X $;
+theorem obl_octetsStore (W L A V R B S D P K X D2: class): $ obl_body W L A V R B S D /\ pNat P -> mem_raw_storeRel D P K X D2 ->
+  mem_raw_storeRel W (pAdd V P) K X (seq_write W (pAdd V P) (mem_raw_le K X) K) /\
+    obl_body (seq_write W (pAdd V P) (mem_raw_le K X) K) L A V R B S D2 $;

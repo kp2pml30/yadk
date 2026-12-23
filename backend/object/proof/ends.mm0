@@ -1,0 +1,10 @@
+import "values.mm0";
+import "simnew.mm0";
+--| The ends of a body and a branch
+theorem obl_simBranch (P D Q L: class) (c k j: set): $ yb_layout P D -> obl_sims P D Q L (sx_oBranch c k j) $;
+theorem obl_simExit (P D Q L: class) (z: set): $ yb_layout P D -> obl_sims P D Q L (sx_oExit z) $;
+theorem obl_simsJump (X U P D Q L: class) (l c: set): $ obl_compiled X U P D Q L -> obl_sims P D Q L (sx_oJump l c) $;
+theorem obl_simsJumpInd (X U P D Q L: class) (y c: set): $ obl_compiled X U P D Q L -> obl_sims P D Q L (sx_oJumpInd y c) $;
+theorem obl_simsNew (X U P D Q L: class) (r b l c z d: set): $ obl_compiled X U P D Q L -> obl_sims P D Q L (sx_oNew r b l c z d) $;
+--| The read of a slot
+theorem obl_simsGet (P D Q L: class) (x y i k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oGet y i) k) $;

@@ -1,0 +1,10 @@
+import "arithmetic.mm0";
+
+--| At address zero, store the i32 sum of two ones and read back all four octets.
+def w32ex_sumCode: class = $
+  seq_cons (w32_const u20 mz) (seq_cons (w32_const u20 u1) (seq_cons (w32_const u20 u1)
+  (seq_cons (w32_binop w32_op_add u20) (seq_cons (w32_storeInt u20 u4 mz mz)
+  (seq_cons (w32_const u20 mz) (seq_cons (w32_load u20 u4 mz mz mz) mz)))))) $;
+--| Check the seven instructions and the empty suffix by an eight-row certificate.
+theorem w32ex_sumBody (M A H: class) (mem: $ w32_memLimits M A H $) (ok: $ w32_limitsOk A H $):
+  $ w32_bodyOk M mz (bytes_one u20) mz w32ex_sumCode $;

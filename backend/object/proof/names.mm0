@@ -1,0 +1,25 @@
+import "low.mm0";
+--| `W` is a word, that of `K` in the map `M`
+def obl_entry (M K W: class): wff = $ yb_bits u40 W /\ pr K W e. M $;
+--| The value `W` of the output for `V` of the program, at the words `L` of its blocks, by their types and names, and the
+--| addresses `A` of objects. A word is itself, `code` is the word of its block, and an `any` that of its object or code
+def obl_val (L A V W: class) (.n .x .s .b .o .w: set): wff = $
+  ((E. n E. x (V = pr (yb_bv n) x /\ W = pr (yb_bv n) x) \/
+  E. s E. b E. w ((sx_isList__OTy s /\ obl_entry L (pr (sxd_from1 (yod_ty s)) b) w) /\
+    (V = pr (yb_code (sxd_from1 (yod_ty s))) b /\ W = pr (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w))) \/
+  E. o E. w (obl_entry A o w /\ (V = pr yo_any (yo_ofObj o) /\ W = pr (yb_bv u40) w))) \/
+  E. s E. b E. w (obl_entry L (pr s b) w /\ (V = pr yo_any (yo_ofCode s b) /\ W = pr (yb_bv u40) w)) $;
+theorem obl_valLow (L A: class) (t x u y: set): $ obl_val L A (pr t x) (pr u y) -> obl_low t u $;
+--| The name `X` of the program is `X + 2` in the output
+def obl_names (L A G N: class) (.x .v .w: set): wff = $
+  A. x A. v (pr x v e. G -> E. w (obl_val L A v w /\ pr (ms (ms x)) w e. N)) $;
+theorem obl_namesAt (L A G N X V: class) {w: set} (hX: $ xSet X $) (hV: $ xSet V $):
+  $ obl_names L A G N -> pr X V e. G -> E. w (obl_val L A V w /\ pr (ms (ms X)) w e. N) $;
+theorem obl_setAt (G X U A W: class) (hA: $ xSet A $) (hW: $ xSet W $):
+  $ pr A W e. yb_set G X U <-> A = X /\ W = U \/ ~ A = X /\ pr A W e. G $;
+theorem obl_namesSet(L A G N X V W: class) (hX: $ xSet X $) (hV: $ xSet V $) (hW: $ xSet W $):
+  $ obl_names L A G N /\ obl_val L A V W -> obl_names L A (yb_set G X V) (yb_set N (ms (ms X)) W) $;
+--| `Y` is a name of the output that is none of the program's: 0, 1 or 2 for one that has no name 0
+def obl_own (G Y: class) (.x .v: set): wff = $ A. x A. v (pr x v e. G -> ~ ms (ms x) = Y) $;
+theorem obl_namesTmp (L A G N Y W: class) (hY: $ xSet Y $) (hW: $ xSet W $):
+  $ obl_names L A G N /\ obl_own G Y -> obl_names L A G (yb_set N Y W) $;

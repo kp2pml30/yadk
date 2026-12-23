@@ -1,0 +1,35 @@
+import "../../amd64-bootstrap/proof/frame.mm0";
+import "../../amd64-bootstrap/proof/exist.mm0";
+--| Memory `N` of the output is `M`, that of the program, and `W`, the arena, which have no address in common
+def obl_split (N M W: class) (.i .b: set): wff = $
+  A. i (A. b (bytes_at N i b <-> bytes_at M i b \/ bytes_at W i b) /\ ~ (E. b bytes_at M i b /\ E. b bytes_at W i b)) $;
+--| `W` has no octet in the window of `K` at `A`; the same as `mmap` says it
+def obl_apart (W A K: class) (.i .b: set): wff = $ A. i (seq_win A K i -> ~ E. b bytes_at W i b) $;
+def obl_free (N A K: class) (.i .b: set): wff = $ A. i A. b (bytes_at N i b -> ~ seq_win A K i) $;
+theorem obl_splitSym (N M W: class): $ obl_split N M W -> obl_split N W M $;
+--| A window that `M` has whole is the same in `N`
+theorem obl_sliceIn (N M W A K: class): $ obl_split N M W /\ pNat A -> bytes_seq (bytes_slice M A K) K ->
+  bytes_slice N A K = bytes_slice M A K $;
+--| A write to a window apart from `W` leaves `W` as it is. That is one that `M` has whole, or one free in `N`
+theorem obl_writeIn (N M W A V K: class): $ obl_split N M W -> obl_apart W A K ->
+  obl_split (seq_write N A V K) (seq_write M A V K) W $;
+theorem obl_winIn (N M W A K: class): $ obl_split N M W /\ pNat A -> bytes_seq (bytes_slice M A K) K -> obl_apart W A K $;
+theorem obl_winFree (N M W A K: class): $ obl_split N M W -> obl_free N A K -> obl_apart W A K $;
+--| What an op of the program does in `N` it may do in `M`, if its window is whole in `M`: else it has no step there. An `mmap`
+--| may do the same whatever `N` is, 0 octets and a refusal included
+theorem obl_readable (N M W A K: class): $ obl_split N M W /\ pNat A -> mem_raw_readable M A K -> mem_raw_readable N A K $;
+theorem obl_loadIn (N M W A K X: class): $ obl_split N M W /\ pNat A -> mem_raw_readable M A K ->
+  (mem_raw_loadRel N A K X <-> mem_raw_loadRel M A K X) $;
+theorem obl_storeIn (N M W A K X N2: class): $ obl_split N M W /\ pNat A -> mem_raw_writable M A K ->
+  mem_raw_storeRel N A K X N2 -> mem_raw_storeRel M A K X (seq_write M A (mem_raw_le K X) K) /\
+  obl_split N2 (seq_write M A (mem_raw_le K X) K) W $;
+theorem obl_forgetIn (N M W A K N2: class) {w: set}: $ obl_split N M W /\ pNat A -> mem_raw_writable M A K ->
+  mem_raw_forgetRel N A K N2 -> E. w (mem_raw_forgetRel M A K (seq_write M A w K) /\ obl_split N2 (seq_write M A w K) W) $;
+theorem obl_readIn (N M W F A K R N2 E: class) {w: set}: $ obl_split N M W /\ pNat A -> mem_raw_writable M A K ->
+  linux_amd64_readRel N F A K R N2 E ->
+  E. w (linux_amd64_readRel M F A K R (seq_write M A w K) E /\ obl_split N2 (seq_write M A w K) W) $;
+theorem obl_writeOut (N M W F A K R E: class): $ obl_split N M W /\ pNat A -> mem_raw_readable M A K ->
+  (linux_amd64_writeRel N F A K R E <-> linux_amd64_writeRel M F A K R E) $;
+theorem obl_mmapIn (N M W K R N2: class): $ obl_split N M W -> linux_amd64_mmapRel N K R N2 ->
+  linux_amd64_mmapRel M K R M /\ obl_split N2 M W \/
+  linux_amd64_mmapRel M K R (seq_write M R (seq_rep mz K) K) /\ obl_split N2 (seq_write M R (seq_rep mz K) K) W $;

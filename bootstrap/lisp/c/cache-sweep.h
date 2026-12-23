@@ -85,14 +85,41 @@ static int cache_sweep_due(int root, uint64_t limit) {
    close(fd);
    return due;
 }
-/* spec = (limit-MiB keep-seconds namespace ...); each namespace is a list of path components. */
+/* The processes that hold a namespace share a lock on its .live, whose mtime is no later than the start of the oldest.
+   The lock ends with its process, however that ends. */
+static int cache_held = -1;
+static int cache_hold(const char *dir) {
+   size_t len = strlen(dir);
+   char *live = malloc(len + sizeof "/.live");
+   if (!live) return 0;
+   memcpy(live, dir, len);
+   memcpy(live + len, "/.live", sizeof "/.live");
+   int fd = make_parents(live) ? open(live, O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK, 0600) : -1;
+   free(live);
+   if (fd < 0) return 0;
+   if (!flock(fd, LOCK_EX | LOCK_NB)) futimens(fd, NULL);
+   /* waits for a sweep in progress */
+   if (flock(fd, LOCK_SH)) { close(fd); return 0; }
+   if (cache_held >= 0) close(cache_held);
+   cache_held = fd;
+   return 1;
+}
+/* → the time from which another process may hold what was used, 0 when none holds root; *lock keeps new ones out until closed */
+static time_t cache_live(int root, int *lock) {
+   struct stat st;
+   *lock = openat(root, ".live", O_RDWR | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
+   if (*lock < 0 || !flock(*lock, LOCK_EX | LOCK_NB)) return 0;
+   /* a hit within the hour of its last use does not touch the entry */
+   return fstat(*lock, &st) ? 1 : st.st_mtime - 3600;
+}
+/* spec = (limit-MiB namespace ...); each namespace is a list of path components. This process holds nothing after it. */
 static word sweep_cache(const char *path, word spec) {
-   if (!pairp(spec) || !fixnump(G(spec, 1)) || !pairp(G(spec, 2)) || !fixnump(G(G(spec, 2), 1))) return IFALSE;
+   if (!pairp(spec) || !fixnump(G(spec, 1))) return IFALSE;
    uint64_t limit = immval(G(spec, 1)) * (uint64_t)1048576;
-   double keep = immval(G(G(spec, 2), 1));
-   time_t now = time(NULL);
-   spec = G(spec, 2);
-   int base = cache_dir(AT_FDCWD, path), roots[16], n = 0;
+   if (cache_held >= 0) close(cache_held);
+   cache_held = -1;
+   int base = cache_dir(AT_FDCWD, path), roots[16], locks[16], n = 0;
+   time_t live[16];
    if (base < 0) return IFALSE;
    struct cache_files fs = {0};
    for (word ns = G(spec, 2); pairp(ns) && n < 16; ns = G(ns, 2)) {
@@ -107,21 +134,29 @@ static word sweep_cache(const char *path, word spec) {
       }
       if (fd < 0) continue;
       if (!n && !cache_sweep_due(fd, limit)) { close(fd); break; }
-      roots[n++] = fd;
+      live[n] = cache_live(fd, &locks[n]);
+      roots[n] = fd;
       char prefix[6] = {0};
       int scan = dup(fd);
-      if (scan >= 0) cache_scan(&fs, fd, scan, prefix, 0);
+      if (scan >= 0) cache_scan(&fs, n, scan, prefix, 0);
+      n++;
    }
    if (fs.bytes > limit) {
       qsort(fs.v, fs.n, sizeof(*fs.v), cache_oldest);
       for (size_t i = 0; i < fs.n && fs.bytes > limit; i++) {
          struct cache_file *f = &fs.v[i];
-         if (keep && difftime(now, f->used.tv_sec) < keep) break;
-         int fd = dup(f->root);
+         if (live[f->root] && f->used.tv_sec >= live[f->root]) continue;
+         int fd = dup(roots[f->root]);
          for (int j = 0; *f->prefix && j < 6 && fd >= 0; j += 3) {
             int sub = cache_dir(fd, f->prefix + j);
             close(fd);
             fd = sub;
+         }
+         struct stat st;
+         /* used since the scan, by a process that started after it */
+         if (fd >= 0 && live[f->root] && !fstatat(fd, f->name, &st, AT_SYMLINK_NOFOLLOW) && st.st_mtime >= live[f->root]) {
+            close(fd);
+            fd = -1;
          }
          if (fd >= 0) {
             if (!unlinkat(fd, f->name, 0) || errno == ENOENT) fs.bytes -= f->bytes;
@@ -130,7 +165,10 @@ static word sweep_cache(const char *path, word spec) {
       }
    }
    free(fs.v);
-   while (n) close(roots[--n]);
+   while (n) {
+      close(roots[--n]);
+      if (locks[n] >= 0) close(locks[n]);
+   }
    close(base);
    return ITRUE;
 }

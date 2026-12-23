@@ -1,0 +1,13 @@
+import "sims.mm0";
+--| The ops of the program that only make a value: `ref_empty`, to `any`, back to `code`, `eq`, and the address of a block
+theorem obl_simEmpty (P D Q L: class) (x k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x sx_oEmpty k) $;
+theorem obl_simToAny (P D Q L: class) (x y k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oToAny y) k) $;
+theorem obl_simCast (P D Q L: class) (x s y k: set):
+  $ yb_layout P D /\ obl_codes L P D -> obl_sims P D Q L (sx_oLet x (sx_oCast s y) k) $;
+theorem obl_simSame (P D Q L: class) (x y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oSame y z) k) $;
+--| `P` is `U` and then the lowered blocks of `X`, `D` its layout, `Q` the program and `L` the words of its blocks
+def obl_compiled (X U P D Q L: class): wff = $
+  ((obl_matched X /\ P = sxd_cons U (sxd_prog (ol_blocks X))) /\ (yb_layout P D /\ Q = yod_prog X)) /\ L = obl_words X D $;
+theorem obl_simAddr (X U P D Q L: class) (x l k: set): $ obl_compiled X U P D Q L -> obl_sims P D Q L (sx_oLet x (sx_oAddr l) k) $;
+theorem obl_simBAddr (X U P D Q L: class) (x l k: set):
+  $ obl_compiled X U P D Q L -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bAddr l)) k) $;

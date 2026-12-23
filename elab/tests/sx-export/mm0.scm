@@ -6,10 +6,11 @@
 	(only (bootstrap sx export test prefixed) sx-export-prefixed)
 	(only (bootstrap sx export test sized) sx-export-sized)
 	(only (model yair refboot) sx-yair-refboot) (only (frontend sx core) sx-fs-core) (only (frontend sx refboot) sx-fs-refboot)
-	(only (bootstrap arena refboot) sx-ar-refboot) (only (bootstrap sx-compiler src sx main) sx-top-main))
+	(only (bootstrap arena refboot) sx-ar-refboot) (only (bootstrap sx-compiler src sx main) sx-top-main)
+	(only (frontend sx baseline io) sx-baseline-io) (only (bootstrap sx-compiler src sx verified) sx-top-verified))
 
-# (PATH EXPORT ...), an EXPORT the arguments of sx-export; a unit after those it imports, but for those that
-# backend/amd64-bootstrap/proof/export/mm0.scm writes
+# (PATH EXPORT ...), an EXPORT the arguments of sx-export; a unit after those it imports, but for those that the mm0.scm of
+# backend/amd64-bootstrap/proof/export, backend/object/proof/export, frontend/sx/text/export and frontend/sx/baseline/export write
 (define units
 	(list
 		(list "bootstrap/sx/export/test/own.mm0" (list sx-export-test))
@@ -20,7 +21,8 @@
 		(list "bootstrap/sx-compiler/export/sx/core.mm0" (list sx-fs-core))
 		(list "bootstrap/sx-compiler/export/sx/front.mm0" (list sx-fs-refboot))
 		(list "bootstrap/sx-compiler/export/sx/arena.mm0" (list sx-ar-refboot))
-		(list "bootstrap/sx-compiler/export/sx/main.mm0" (list sx-top-main))))
+		(list "bootstrap/sx-compiler/export/sx/main.mm0" (list sx-top-main))
+		(list "bootstrap/sx-compiler/export/sx/verified.mm0" (list sx-top-verified "" (list (cons sx-baseline-io "k_"))))))
 
 (define (main sys)
 	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))

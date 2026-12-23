@@ -1,15 +1,18 @@
-# The theorem of `ya-prove sx` with its value in pieces: mm0-c's stack holds terms some 20000 deep, an
-# ELF as a list is 80000. (sx-cmd-cut TERM) → (values TOP DEFS): each subterm, the root aside, whose
-# height reaches 64 becomes the nullary def sx_cmd_oK, K in postorder, and so does each distinct numeral of
-# 1 to 255 that is not the rest of a longer one, 1 def for all its places; DEFS ((NAME BODY) ...), each after
-# those it uses, TOP the root over them. (sx-cmd-facts CALL FACTS) → ((sx_cmd_tK W) ...), W the
-# fact number K of FACTS, a list, with argument K of CALL after it. (sx-cmd-goals ENV CALL FACTS OPTIONS WRONG) the
-# declarations for (generate F ...): pub sx_cmd_tK of those facts, the evaluator's of CALL = V (bootstrap sx eval
-# eval), the defs of V cut, the local lemmas sx_cmd_eK: sx_cmd_oK = W (W the evaluator's value at its first place,
-# by the congruences sx_S_eq of the encoding) and pub sx_cmd_result: CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
+# The theorem of `ya-prove sx` with its values in pieces: mm0-c's stack holds terms some 40000 deep, an
+# ELF as a list is 80000. (sx-cmd-cut TERM K) → (values TOP DEFS): each subterm, the root aside, whose
+# height reaches 64 becomes the nullary def sx_cmd_opN, N from K in postorder, and each distinct numeral N of
+# 1 to 255 that is not the rest of a longer one sx_cmd_oN, 1 def for all its places, so other octets leave its name
+# as it is; DEFS ((NAME BODY) ...), each after those it uses, TOP the root over them. (sx-cmd-cut-call CALL) → (values
+# CALL' DEFS): so its arguments from K = 0, but the numerals stay, and an argument of height 64 is a def itself.
+# (sx-cmd-defs DEFS) the declarations of DEFS. (sx-cmd-facts CALL FACTS) → ((sx_cmd_tK W) ...), W the fact number K of
+# FACTS, a list, with argument K of CALL after it. (sx-cmd-goals ENV CALL K FACTS OPTIONS WRONG) the declarations for
+# (generate F ...), CALL cut by K defs, which ENV has: pub sx_cmd_tK of those facts, the evaluator's of CALL = V
+# (bootstrap sx eval eval), the defs of V cut from K, for each sx_cmd_oX of them the local lemma sx_cmd_eX: sx_cmd_oX = W
+# (W the evaluator's value at its first place, by the congruences sx_S_eq of the encoding) and pub sx_cmd_result:
+# CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
 (define-library (cmd driver chunk)
 	(import (owl toplevel) (only (mm0 env) env-names) (only (bootstrap sx eval eval) sx-eval-stream sx-eval sx-eval-view sx-eval-goals))
-	(export sx-cmd-cut sx-cmd-facts sx-cmd-goals sx-cmd-wrong auto-options)
+	(export sx-cmd-cut sx-cmd-cut-call sx-cmd-defs sx-cmd-facts sx-cmd-goals sx-cmd-wrong auto-options)
 	(begin
 		(define height 64)
 
@@ -28,14 +31,14 @@
 					((or (= bit 256) (not (digit? e))) #f)
 					(else (loop (cadr e) (* 2 bit) (if (eq? (car e) 'sx_B1) (+ n bit) n))))))
 
-		# a term → (values TERM' HEIGHT DEFS K OCTETS), DEFS newest first, OCTETS an ff of octet → its def's name; at
-		# says where e is: root, digit, the rest of a numeral, or arg
+		# a term → (values TERM' HEIGHT DEFS K OCTETS), DEFS newest first, OCTETS an ff of octet → its def's name, or keep
+		# for the numerals to stay; at says where e is: root, digit, the rest of a numeral, or arg
 		(define (cut e defs k octets at)
-			(let ((n (and (eq? at 'arg) (digit? e) (octet e))))
+			(let ((n (and (not (eq? octets 'keep)) (eq? at 'arg) (digit? e) (octet e))))
 				(cond
 					((null? (cdr e)) (values e 1 defs k octets))
 					((and n (get octets n #f)) => (λ (name) (values (list name) 1 defs k octets)))
-					(n (let ((name (sym "sx_cmd_o" k))) (values (list name) 1 (cons (list name e) defs) (+ k 1) (put octets n name))))
+					(n (let ((name (sym "sx_cmd_o" n))) (values (list name) 1 (cons (list name e) defs) k (put octets n name))))
 					(else
 						(lets ((below (if (digit? e) 'digit 'arg))
 								(args h defs k octets
@@ -46,11 +49,17 @@
 												(loop (cdr xs) (cons x out) (max h hx) defs k octets)))))
 								(e (cons (car e) args)) (h (+ h 1)))
 							(if (and (>= h height) (not (eq? at 'root)))
-								(let ((name (sym "sx_cmd_o" k))) (values (list name) 1 (cons (list name e) defs) (+ k 1) octets))
+								(let ((name (sym "sx_cmd_op" k))) (values (list name) 1 (cons (list name e) defs) (+ k 1) octets))
 								(values e h defs k octets)))))))
 
-		(define (sx-cmd-cut e)
-			(lets ((top h defs k octets (cut e '() 0 empty 'root))) (values top (reverse defs))))
+		(define (sx-cmd-cut e k)
+			(lets ((top h defs k octets (cut e '() k empty 'root))) (values top (reverse defs))))
+
+		(define (sx-cmd-cut-call call)
+			(lets ((top h defs k octets (cut call '() 0 'keep 'root))) (values top (reverse defs))))
+
+		(define (sx-cmd-defs defs)
+			(map (λ (d) (list 'pub (list 'def (car d) '() '(class ()) '() (cadr d)) #f)) defs))
 
 		(define (ax-mps name ps) (fold (λ (acc p) (list 'ax_mp p acc)) name ps))
 
@@ -86,12 +95,12 @@
 			(append (map (λ (o) (let ((m (assq (car o) more))) (if m (append o (cdr m)) o))) os) (filter (λ (m) (not (assq (car m) os))) more)))
 
 		# the evaluation from st, and the declarations after its helpers: (values DECLS ST)
-		(define (goals st call wrong)
+		(define (goals st call k wrong)
 			(lets ((v p st (sx-eval st call))
 					(see (λ (w) (sx-eval-view st w)))
 					# the value written out
 					(tree (let tree ((w v)) (let ((n (see w))) (cons (car n) (map tree (cdr n))))))
-					(top defs (sx-cmd-cut tree))
+					(top defs (sx-cmd-cut tree k))
 					(cuts (list->ff (map (λ (d) (cons (car d) (cadr d))) defs))))
 				# a proof of c = w, c a cut term over defs, w the evaluator's value it writes out; #false by unfolding
 				(define (same c w lemma)
@@ -114,7 +123,7 @@
 						(q (same top v lemma)))
 					(values
 						(append
-							(map (λ (d) (list 'pub (list 'def (car d) '() '(class ()) '() (cadr d)) #f)) defs)
+							(sx-cmd-defs defs)
 							(map
 								(λ (d)
 									(let ((w (get places (car d) #f)))
@@ -129,8 +138,8 @@
 			(zip (λ (k w) (list (sym "sx_cmd_t" k) w)) (iota 0 1 (length facts))
 				(zip (λ (f x) (append f (list x))) facts (cdr call))))
 
-		(define (sx-cmd-goals env call facts options wrong)
+		(define (sx-cmd-goals env call k facts options wrong)
 			(lets ((os (if (assq 'auto options) (with-options (auto-options env) (filter (λ (o) (not (eq? (car o) 'auto))) options)) options))
 					# helpers of a prefix of their own, so that those of the evaluation keep their names
 					(typing (sx-eval-goals env 'sxty (map (λ (g) (list (car g) (list 'fact (cadr g)))) (sx-cmd-facts call facts)) os)))
-				(append typing (sx-eval-stream env 'sxcmd os (λ (st) (goals st call wrong))))))))
+				(append typing (sx-eval-stream env 'sxcmd os (λ (st) (goals st call k wrong))))))))

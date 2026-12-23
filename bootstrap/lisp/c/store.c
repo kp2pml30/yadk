@@ -334,6 +334,11 @@ static uint32_t rank(const struct store_data *s, Id x) {
    return s->nodes[x].kind == APP && s->nodes[x].head < s->cap_def_of && s->def_of[s->nodes[x].head] ? s->rank_of[s->nodes[x].head] : 0;
 }
 
+/* whether x is an app of a head that f_close defined */
+static int closed(const struct store_data *s, Id x) {
+   return rank(s, x) && !s->defs[s->def_of[s->nodes[x].head] - 1].body;
+}
+
 /* x with its definition unfolded, a new metavariable in state st for each dummy, or 0 failed by
    ext_fail */
 static Id unfold(struct store_data *s, Id x, word st) {
@@ -370,6 +375,9 @@ static int unify(struct store_data *s, word st, Id a, Id b, Id *cx, Id *cy) {
             fail = CLASH;
          for (uint32_t i = p.nargs; i-- && !fail;)
             push(s, s->args[p.args + i]), push(s, s->args[q.args + i]);
+      } else if (closed(s, rank(s, x) > rank(s, y) ? x : y)) {
+         s->steps += s->fuel, s->fuel = 0;
+         fail = FUEL;
       } else if (rank(s, x) > rank(s, y)) {
          if ((u = unfold(s, x, st)))
             push(s, u), push(s, y);
@@ -504,22 +512,19 @@ static int mentions(struct store_data *s, Id t, uint32_t head) {
    return 0;
 }
 
-/* state head body → state; definitions stay acyclic, so unfolding ends: a body mentions neither
-   its head nor a head defined later */
-static word f_define(const word *a) {
-   GET_STATE(s, a[0]);
-   Id x;
+/* a[1] defined by body x, or by none when x is 0: definitions stay acyclic, so unfolding ends: a body
+   mentions neither its head nor a head defined later */
+static word define(struct store_data *s, const word *a, Id x) {
    uint32_t head = immval(a[1]);
-   CHECK_TERM(s, x, a[2]);
    if (head < s->cap_def_of && s->def_of[head])
       return ext_fail("a head defined already", a[1]);
-   if (s->nodes[x].flags & HAS_META)
+   if (x && s->nodes[x].flags & HAS_META)
       return ext_fail("a definition with a metavariable", a[2]);
    restamp(s);
-   if (mentions(s, x, head))
+   if (x && mentions(s, x, head))
       return ext_fail("a definition that mentions its head", a[1]);
    for (uint32_t i = 0; i < s->nd; i++)
-      if (mentions(s, s->defs[i].body, head))
+      if (s->defs[i].body && mentions(s, s->defs[i].body, head))
          return ext_fail("a head an earlier definition mentions", a[1]);
    if (head >= s->cap_def_of) {
       uint32_t old = s->cap_def_of;
@@ -531,6 +536,20 @@ static word f_define(const word *a) {
    s->defs[s->nd++] = (Def){ head, x };
    s->def_of[head] = s->rank_of[head] = s->nd;
    return next(s);
+}
+
+/* state head body → state */
+static word f_define(const word *a) {
+   GET_STATE(s, a[0]);
+   Id x;
+   CHECK_TERM(s, x, a[2]);
+   return define(s, a, x);
+}
+
+/* state head → state: head has a definition that is not here; unify spends all its fuel where it would unfold it */
+static word f_close(const word *a) {
+   GET_STATE(s, a[0]);
+   return define(s, a, 0);
 }
 
 /* state head rank → state: unify unfolds the higher ranked of 2 definitions first; a definition's
@@ -691,6 +710,7 @@ const struct ext exts[] = {
    { "store-instance", 3, { K_STATE, TERM, K_LIST }, 6, f_instance },
    { "store-resolve", 2, { K_STATE, TERM }, 6, f_resolve },
    { "store-define", 3, { K_STATE, K_FIX, TERM }, 3, f_define },
+   { "store-close", 2, { K_STATE, K_FIX }, 3, f_close },
    { "store-rank", 3, { K_STATE, K_FIX, K_FIX }, 3, f_rank },
    { "store-fresh", 1, { K_STATE }, 6, f_fresh },
    { "store-unify", 3, { K_STATE, TERM, TERM }, 18, f_unify },
@@ -726,6 +746,7 @@ const struct ext exts[] = {
    { "bytevector-uint-le", 2, { K_ANY, K_FIX }, 1 + (8 + W - 1) / W, bytes_uint_le },
    { "string-leaf-utf8", 1, { K_ANY }, 0, bytes_utf8, bytes_utf8_room },
    { "string-join-ascii", 1, { K_ANY }, 0, string_join, string_join_room },
+   { "image-digest", 1, { K_ANY }, 8, image_digest },
 };
 
 const uint nexts = sizeof exts / sizeof *exts;

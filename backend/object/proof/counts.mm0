@@ -1,0 +1,18 @@
+import "words.mm0";
+import "moves.mm0";
+--| The ops of the output that work out the size of a new object
+theorem obl_doesLshr (P L G M A K D X E Z: class) (hA: $ xSet A $) (hK: $ xSet K $) (hD: $ pNat D $) (hX: $ xSet X $)
+  (hE: $ xSet E $) (hZ: $ xSet Z $):
+  $ yb_at G A (yb_bv u40) X /\ pow2 K = D -> (pNat E /\ paLT E D) /\ pAdd (pMul D Z) E = X -> yb_bits u40 Z ->
+    obl_does P L (yb_lshr K A) G M (yb_bv u40) Z $;
+theorem obl_doesLtu (P L G M A B X Y Z: class) (hA: $ xSet A $) (hB: $ xSet B $) (hX: $ xSet X $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
+  $ yb_at G A (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y -> paLT X Y /\ Z = u1 \/ ~ paLT X Y /\ Z = mz ->
+    obl_does P L (yb_ltu A B) G M (yb_bv u1) Z $;
+theorem obl_pow32: $ pow2 u20 = u100000000 $;
+theorem obl_quo (D X: class) {q e: set}: $ pNat X /\ (pNat D /\ paLT mz D) ->
+  E. q E. e ((finiteNat q /\ finiteNat e) /\ (paLT e D /\ pAdd (pMul D q) e = X)) $;
+theorem obl_bits48 (X: class): $ pNat X /\ paLT X u1000000000000 -> yb_bits u40 X $;
+--| `X` slots and `Y` octets take the `J` octets from `P` on, `M` of them used; `V` is where the octets start
+theorem obl_newSize (P X Y Q E J V: class): $ (pNat P /\ (pNat X /\ pNat Y)) /\ (pNat Q /\ (pNat E /\ paLT E u8)) ->
+  pAdd (pMul u8 Q) E = pAdd Y (Tb1 (Tb1 (Tb1 u1))) -> J = pMul u8 (pAdd X Q) /\ V = pAdd P (pMul u8 (pAdd X u1)) ->
+  obl_region V X Y P (pAdd (pMul u8 (pAdd X u1)) Y) /\ ~ paLT J (pAdd (pMul u8 (pAdd X u1)) Y) $;

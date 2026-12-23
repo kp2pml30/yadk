@@ -1,0 +1,21 @@
+import "args.mm0";
+import "rel.mm0";
+--| A number that the lowering knows
+theorem obl_numForm (K: class) {c: set}: $ sx_isOKnown K /\ sx_head K = sym_kNum -> E. c (sx_isNat c /\ K = sx_kNum c) $;
+--| After a let: the body, its environment and what is known there
+theorem obl_inNext (E T W f: class) (g x k: set) (hT: $ xSet T $) (hV: $ xSet W $):
+  $ obl_inBody (sx_oLet x f k) E g /\ (obl_knownAt (ol_result f) T W /\ obl_fitsVal (pr T W)) ->
+    obl_inBody k (sx_Cons (sx_kBind x (ol_result f)) E) (yb_set g (natv x) (pr T W)) $;
+theorem obl_knownAny (K W: class): $ K = sx_kAny -> obl_knownAt K yo_any W $;
+theorem obl_fitsAny (W: class) (hV: $ xSet W $): $ obl_fitsVal (pr yo_any W) $;
+--| A step of the program from a let whose op decodes to `O`
+theorem obl_letStep (Q O f: class) (h n g x k r: set) {v2 n2 i2 e2: set} (hO: $ xSet O $):
+  $ sx_isOTerm (sx_oLet x f k) /\ yod_op f = O -> pr (yo_state h n g (yod_term (sx_oLet x f k))) r e. yo_step Q ->
+    E. v2 E. n2 E. i2 E. e2 (yo_op Q O h n g v2 i2 n2 e2 /\
+      (~ v2 = mz /\ r = pr e2 (yo_state i2 n2 (yb_set g (natv x) v2) (yod_term k)))) $;
+--| `slot`: a step of the program at the lowered body is a step of the output that goes on to the next state of the program
+theorem obl_simGet (P D L Q: class) (a e m t h n g v p q x y i k r: set) {d: set}:
+  $ yb_layout P D /\ (obl_inBody (sx_oLet x (sx_oGet y i) k) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) ->
+    a = yb_state m t (sxd_term (ol_term (sx_oLet x (sx_oGet y i) k) e)) ->
+    pr (yo_state h n g (yod_term (sx_oLet x (sx_oGet y i) k))) r e. yo_step Q ->
+    E. d (r = pr mz d /\ obl_goes (yb_step P D) (obl_rel L) a d) $;

@@ -1,0 +1,77 @@
+# What the theorems about the SX compilers need of their last step: the result of a run by its head, and the backend's theorem
+# at the values of SX data
+(define-library (bootstrap sx-compiler top image)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
+		(prefix (only (bootstrap sx-compiler export yair) F) bootstrap/sx-compiler/export/yair:)
+		(prefix (only (backend amd64-bootstrap proof backend) F) backend/amd64-bootstrap/proof/backend:))
+	(export F s tr sym refl mp* up at hd no other elf)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/top/image"))
+		(import-unit F logic/nat/peano/logic/cong:F)
+		(import-unit F bootstrap/sx-compiler/export/yair:F)
+		(import-unit F backend/amd64-bootstrap/proof/backend:F)
+		(define (s . xs) (apply string-append xs))
+		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
+		(define (tr . l) (trl l))
+		(define (sym p) `(Lsyl Teqcom ,p))
+		(define refl '(La1i mEqId))
+		(define (mp* f . ps) (fold (λ (acc p) (list 'Lmpd p acc)) (list 'Lsyl f (car ps)) (cdr ps)))
+		# hypothesis I of D in a context that nests to the left
+		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
+		(define (at d i) (if (= d i) 'anr (list 'Lsyl 'anr (up (- d i)))))
+		(define hd '(La1i (ax_mp sx_headNode Teqcom)))
+		# the goal from H, X = C .., and a proof that the head of X is D
+		(define (no c d h p) `(sylc absurd (La1i ,(sx-sym-ne c d)) ,(tr hd (sym `(Lsyl sx_headEq ,h)) p)))
+		(define (other c d) `(Lsyl (ax_mp ,(sx-sym-ne c d) absurd) (mEqTrd ,hd Lid)))
+
+		# --A value of a type by its head
+		(theorem F local sxce_ifOk ((p wff) (A O class)) #"ws_if p A sx_err = sx_ok O -> p /\ A = sx_ok O"
+			`(casesd (exp (iand anr (mEqTrd ,(sym '(Lsyl ws_ifT anr)) anl)))
+				(exp (sylc absurd (La1i ,(sx-sym-ne 'err 'ok))
+					,(tr hd `(Lsyl sx_headEq (mEqTrd ,(sym '(Lsyl ws_ifF anr)) anl)) '(La1i sx_headNode))))))
+		(theorem F local sxce_and ((a b c wff) (h #"a -> b")) #"c /\ a -> c /\ b" '(iand anl (Lsyl h anr)))
+		(theorem F local sxce_someTy ((T X class)) #"sx_isOption T X -> sx_head X = sym_Some -> sx_arg1 X e. T"
+			`(exp (Lmpd (Lsyl sx_isOptionInv anl) (eord (exp ,(no 'None 'Some 'anr '(Lsyl anr anl))) (exp (Lsyl anr anr))))))
+		(define (some x) (s "(sx_head " x " = sym_Some -> " x " = sx_Some (sx_arg1 " x "))"))
+		(theorem F local sxce_someCg ((A B class)) (s "A = B -> (" (some "A") " <-> " (some "B") ")") '(:steps (by congr)))
+		(theorem F local sxce_some ((T X class)) (s "sx_isOption T X -> " (some "X"))
+			(lets ((abI '(!! sx_abI w u sxce_someCg))
+					(hn `(ax_mp ,(other 'None 'Some) (ax_mp sx_None_set ,abI)))
+					(hs `(sylc ,abI (La1i (ax_mp ws_setSet sx_Some_set)) (La1i (La1i (ax_mp (ax_mp sx_arg1Node sx_Some_eq) Teqcom))))))
+				`(Lsyl (!! sx_abE w u sxce_someCg) (!! sx_isOptionInd a ,hn ,hs))))
+		(theorem F local sxce_setCg ((A B class)) #"A = B -> (ws_isSet A <-> ws_isSet B)" '(:steps (by congr)))
+		(theorem F local sxce_exI((A class) (bound x set) (P (wff x)) (q wff) (h #"x = A -> (P <-> q)")) #"ws_isSet A -> q -> E. x P"
+			'(Lcom12 @ !! eximd x @ Lcom12 @ bi2d h))
+
+		# --The backend's theorem at the values of SX data
+		(define (elf b o) (s "refines (elf_traces (sxd_bytes " o ")) (yb_traces (sxd_prog " b "))"))
+		(define (image b o) (s "(sx_isList sxt_BBlock " b " /\\ ab_image " b " = sx_Some " o ")"))
+		# written out: by congr unfolds the defs, and has too many dummies
+		(define image-cg '(aneqd (Lsyl sx_indCong anl) (Teqeqd (Lsyl ab_imageEq anl) (Lsyl sx_Some_eq anr))))
+		(theorem F local sxce_put((G q wff) (bound x set) (A class) (ha #"xSet A") (h #"G /\ x = A -> q")) #"G -> q"
+			'(Lsyl (!! eex x Lid) (!! xPut x ha h)))
+		(define (corr p x) (s "(pr " p " " x " e. abs_B -> refines (elf_traces " x ") (yb_traces " p "))"))
+		(theorem F local sxce_corrCg ((P Q X Y class)) (s "P = Q /\\ X = Y -> (" (corr "P" "X") " <-> " (corr "Q" "Y") ")") '(:steps (by congr)))
+		(theorem F local sxce_corr ((P X class) (bound p x set) (hp #"xSet P") (hx #"xSet X")) (corr "P" "X")
+			'(ax_mp tru (!! sxce_put p hp (!! sxce_put x hx (mpbid (Lsyl sxce_corrCg (iand (Lsyl anr anl) anr))
+				(La1i (ax_mp (ax_mp abp_elfBackend (!! eal p)) (!! eal x))))))))
+		(define (inB b o p x) (s "(" (image b o) " /\\ (" p " = sxd_prog " b " /\\ " x " = sxd_bytes " o "))"))
+		(theorem F local sxce_inCg ((B C O U P X class)) (s "B = C /\\ O = U -> (" (inB "B" "O" "P" "X") " <-> " (inB "C" "U" "P" "X") ")")
+			`(aneqd ,image-cg (aneqd (Lsyl Teqeq2 (Lsyl sxb_spEq anl)) (Lsyl Teqeq2 (Lsyl sxd_bytesEq anr)))))
+		(theorem F local sxce_in ((c u set) (bound p x b o set)) (s (image "c" "u") " -> pr (sxd_prog c) (sxd_bytes u) e. abs_B")
+			`(Lsyl (!! xRelI p x sxd_spSet sxd_spSet)
+				(!! xPut p sxd_spSet (!! xPut x sxd_spSet (iand (iand ,(at 2 1) ,(at 2 2))
+					(!! xPut b xSetS (!! xPut o xSetS (mpbird (Lsyl sxce_inCg (iand ,(at 4 3) ,(at 4 4)))
+						(iand ,(up 4) (iand ,(at 4 1) ,(at 4 2)))))))))))
+		(theorem F local sxce_refCg ((P Q X Y class))
+			#"P = Q /\ X = Y -> (refines (elf_traces X) (yb_traces P) <-> refines (elf_traces Y) (yb_traces Q))" '(:steps (by congr)))
+		(theorem F local sxce_elfCg ((B C O U class)) (s "B = C /\\ O = U -> (" (elf "B" "O") " <-> " (elf "C" "U") ")")
+			'(Lsyl sxce_refCg (iand (Lsyl sxb_spEq anl) (Lsyl sxd_bytesEq anr))))
+		(define (sound b o)(s "(" (image b o) " -> " (elf b o) ")"))
+		(theorem F local sxce_soundCg ((B C O U class)) (s "B = C /\\ O = U -> (" (sound "B" "O") " <-> " (sound "C" "U") ")") `(imeqd ,image-cg sxce_elfCg))
+		(theorem F pub sxce_sound ((B O class) (bound b o set)) (s "ws_isSet O -> ws_isSet B -> " (sound "B" "O"))
+			'(!! eex o (Lcom12 (!! eex b (exp (mpbid (Lsyl sxce_soundCg Lid)
+				(La1i (Lsyl (!! sxce_corr p x sxd_spSet sxd_spSet) (!! sxce_in p x b1 o1)))))))))))

@@ -1,0 +1,7 @@
+import "maps.mm0";
+--| A list of types is known from what it decodes to, so equal types of the source have equal lowered types
+theorem obl_tyCases (X: class) {a: set}:
+  $ sx_isOTy X -> (X = sx_oAny \/ E. a (sx_isNat a /\ X = sx_oBv a)) \/ E. a (sx_isList__OTy a /\ X = sx_oCodeOf a) $;
+theorem obl_tysCases (X: class) {a b: set}:
+  $ sx_isList__OTy X -> X = sx_Nil \/ E. a E. b ((sx_isOTy a /\ sx_isList__OTy b) /\ X = sx_Cons a b) $;
+theorem obl_tysInj (S T: class): $ (sx_isList__OTy S /\ sx_isList__OTy T) /\ obl_same (yod_ty S) (yod_ty T) -> S = T $;

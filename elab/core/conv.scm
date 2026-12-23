@@ -21,7 +21,7 @@
 		# the value of definition name at args, its dummies named dums, or #false
 		(define (unfold-at c name args dums)
 			(let ((d (ctx-def c name)))
-				(and d (cadr d) (= (length args) (length (car d))) (= (length dums) (length (caddr d)))
+				(and d (cadr d) (not (eq? (cadr d) #true)) (= (length args) (length (car d))) (= (length dums) (length (caddr d)))
 					(subst (cadr d)
 						(fold (λ (sub nx) (put sub (car nx) (cdr nx)))
 							empty
@@ -55,7 +55,8 @@
 					(define (walk e1 e2 st)
 						(let ((e1 (deref e1 st)) (e2 (deref e2 st)))
 							(cond
-								((equal? e1 e2) (values #f st))
+								# equal terms that are not 1 object go down to here, once, not compared whole at each level
+								((eq? e1 e2) (values #f st))
 								((placeholder? e1) (values #f (bind e1 e2 st)))
 								((placeholder? e2) (values #f (bind e2 e1 st)))
 								((and (pair? e1) (pair? e2) (eq? (car e1) (car e2)))
@@ -80,7 +81,7 @@
 								(dums (map (λ (i) (string->symbol (string-append "?%" (number->string (+ n i) 10)))) (iota 0 1 (length dummies))))
 								(st (list (car st) (+ n (length dums))
 										(fold (λ (s px) (put s (car px) (cdr px))) (caddr st) (zip cons dums (map cadr dummies)))))
-								(u (unfold-at c (car e) (cdr e) dums))
+								(u (or (unfold-at c (car e) (cdr e) dums) (k 'fail)))
 								(inner st (walk u other st)))
 							(values (list ':unfold (car e) (cdr e) dums (or inner u)) st)))
 					(lets ((x st (walk e1 e2 (list empty 0 empty))))
@@ -173,7 +174,7 @@
 							(y (deref (list-ref (car todo) 2) binds))
 							(todo (cdr todo)))
 						(cond
-							((equal? x y) (loop todo binds))
+							((eq? x y) (loop todo binds))
 							((meta-symbol? x)
 								(if (occurs? x y binds) (list 'occurs x (reverse px) y (reverse py)) (loop todo (put binds x y))))
 							((meta-symbol? y)

@@ -1,0 +1,9 @@
+import "execute.mm0";
+import "load.mm0";
+
+--| A declared zero-page memory and a function that attempts to load four bytes at zero.
+def w32ex_oob: class = $ w32ex_single w32ex_loadCode mz $;
+--| Static validation accepts the load, independently of its runtime bounds.
+theorem w32ex_oobValid: $ wasm32_valid w32ex_oob $;
+--| After admission, allocation, element/data phases and the literal, the load emits a terminal trap.
+theorem w32ex_oobTrace: $ pr w32_trapEvent mz e. wasm32_traces w32ex_oob mz mz w32ex_query $;

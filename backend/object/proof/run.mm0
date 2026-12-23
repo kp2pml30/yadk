@@ -1,0 +1,24 @@
+import "sim.mm0";
+import "step.mm0";
+import "../../amd64-bootstrap/proof/exist.mm0";
+import "../../amd64-bootstrap/proof/sim/det.mm0";
+--| Names and values are sets that need not be variables. What an environment has after the name `X` is set to `V`
+theorem obl_setHere (g g2: set) (X V: class) (hX: $ xSet X $) (hV: $ xSet V $): $ g2 = yb_set g X V -> pr X V e. g2 $;
+theorem obl_setThere (g g2: set) (X V Y W: class) (hX: $ xSet X $) (hV: $ xSet V $) (hY: $ xSet Y $) (hW: $ xSet W $):
+  $ g2 = yb_set g X V -> ~ Y = X -> (pr Y W e. g2 <-> pr Y W e. g) $;
+theorem obl_setEnv (g g2: set) (X T W: class) (hX: $ xSet X $) (hT: $ xSet T $) (hW: $ xSet W $):
+  $ g2 = yb_set g X (pr T W) -> pNat W -> abp_ybEnv g -> abp_ybEnv g2 $;
+--| An op of 1 outcome, silent and without an effect on memory, in a let: the output does what it does after the let. The same
+--| for a branch
+theorem obl_runLet (P L R X F J V: class) (m g b: set) {g2: set} (hX: $ xSet X $) (hF: $ xSet F $) (hJ: $ xSet J $) (hV: $ xSet V $):
+  $ (yb_layout P L /\ abp_ybEnv g) /\ (abp_ybFunOp F /\ (yb_op P L F g m V m mz /\ ~ V = mz)) ->
+    A. g2 (g2 = yb_set g X V -> pr (yb_state m g2 J) b e. obl_expand (yb_step P L) R) ->
+    pr (yb_state m g (yb_let X F J)) b e. obl_expand (yb_step P L) R $;
+theorem obl_runBranch1 (P L R C I J: class) (m g b: set) (hC: $ xSet C $) (hI: $ xSet I $) (hJ: $ xSet J $):
+  $ (yb_layout P L /\ abp_ybEnv g) /\ yb_at g C (yb_bv u1) u1 -> pr (yb_state m g I) b e. obl_expand (yb_step P L) R ->
+    pr (yb_state m g (yb_branch C I J)) b e. obl_expand (yb_step P L) R $;
+theorem obl_runBranch0 (P L R C I J: class) (m g b: set) (hC: $ xSet C $) (hI: $ xSet I $) (hJ: $ xSet J $):
+  $ (yb_layout P L /\ abp_ybEnv g) /\ yb_at g C (yb_bv u1) mz -> pr (yb_state m g J) b e. obl_expand (yb_step P L) R ->
+    pr (yb_state m g (yb_branch C I J)) b e. obl_expand (yb_step P L) R $;
+--| A state of the relation is one of the states that go to it
+theorem obl_runEnd (S R A: class) (b: set) (hA: $ xSet A $): $ pr A b e. R -> pr A b e. obl_expand S R $;

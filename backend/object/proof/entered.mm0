@@ -1,0 +1,7 @@
+import "params.mm0";
+import "targets.mm0";
+--| A block `B` of the program `X` that is entered with the environment `G` has its lowered one in the output `Z`, 1 block after it
+theorem obl_entersBody (X G B I Z U: class) {s t: set} (hB: $ xSet B $) (hG: $ xSet G $) (hI: $ xSet I $):
+  $ (obl_matched X /\ Z = sxd_cons U (sxd_prog (ol_blocks X))) /\ (yo_enters (yod_prog X) B G I /\ obl_fitsEnv G) ->
+    E. s E. t ((I = yod_term t /\ obl_inBody t (ol_params s (sx_B1 sx_Z)) G) /\
+      obl_leads Z G s (ms B) (sxd_term (ol_term t (ol_params s (sx_B1 sx_Z))))) $;

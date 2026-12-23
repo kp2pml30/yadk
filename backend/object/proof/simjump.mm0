@@ -1,0 +1,16 @@
+import "entered.mm0";
+import "codes.mm0";
+import "../../amd64-bootstrap/proof/jumpbot.mm0";
+--| The arguments of a jump have the bits of their types
+theorem obl_fitsArgs (G A: class): $ obl_fitsEnv G -> obl_fitsEnv (yb_args G A) $;
+--| A jump of the program, and one by a `code` value: the output goes on at the lowered block
+theorem obl_simJump (X P U D Q L: class) (a e m t h n g v p q l c r: set) {d: set}:
+  $ ((obl_matched X /\ P = sxd_cons U (sxd_prog (ol_blocks X))) /\ (yb_layout P D /\ Q = yod_prog X)) /\
+      (obl_inBody (sx_oJump l c) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) ->
+    a = yb_state m t (sxd_term (ol_term (sx_oJump l c) e)) -> pr (yo_state h n g (yod_term (sx_oJump l c))) r e. yo_step Q ->
+    E. d (r = pr mz d /\ obl_goes (yb_step P D) (obl_rel L) a d) $;
+theorem obl_simJumpInd (X P U D Q L: class) (a e m t h n g v p q y c r: set) {d: set}:
+  $ (((obl_matched X /\ P = sxd_cons U (sxd_prog (ol_blocks X))) /\ (yb_layout P D /\ Q = yod_prog X)) /\ L = obl_words X D) /\
+      (obl_inBody (sx_oJumpInd y c) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) ->
+    a = yb_state m t (sxd_term (ol_term (sx_oJumpInd y c) e)) -> pr (yo_state h n g (yod_term (sx_oJumpInd y c))) r e. yo_step Q ->
+    E. d (r = pr mz d /\ obl_goes (yb_step P D) (obl_rel L) a d) $;

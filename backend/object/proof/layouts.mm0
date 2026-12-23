@@ -1,0 +1,4 @@
+import "blocks.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/lcase.mm0";
+--| A program whose blocks are fewer than the words has a layout: the word of each block is its number
+theorem obl_hasLayout (X: class) {l: set}: $ sx_isList sxt_BBlock X /\ paLT (natv (list_len X)) word_mod64 -> E. l yb_layout (sxd_prog X) l $;

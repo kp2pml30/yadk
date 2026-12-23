@@ -1,0 +1,15 @@
+import "grow.mm0";
+--| The object `v` of `r` slots and `b` octets at the start of the free part, in the window of `M` there. What is free after it is
+--| from `P + J` on. Its address is its name, one that no other object has
+def obl_bump (P N J K M: class) (v r b: set): wff = $
+  obl_region v r b P M /\ ((pNat J /\ pNat K) /\ (~ paLT J M /\ pAdd J K = N)) $;
+def obl_empty (r b s d: set): wff = $ s = seq_rep (yo_ofObj mz) r /\ d = seq_rep mz b $;
+theorem obl_newName (W L A H P N J K M: class) (v r b: set) {e u: set}: $ obl_heap W L A H P N -> obl_bump P N J K M v r b ->
+  ~ E. e pr v e e. H /\ ~ E. u pr v u e. A $;
+theorem obl_newBody (W L A P N J K M: class) (v r b s d: set): $ pr mz mz e. A /\ obl_space W P N -> obl_bump P N J K M v r b ->
+  obl_empty r b s d -> obl_body W L A v r b s d $;
+--| It has nothing of the objects that there were, nor of what is free now
+theorem obl_newOff (P N J K M: class) (v r b: set): $ obl_bump P N J K M v r b -> obl_off v r b (pAdd P J) K $;
+theorem obl_newDisjoint (P N J K M V R B: class) (v r b: set): $ obl_bump P N J K M v r b /\ (pNat P /\ pNat N) -> obl_off V R B P N ->
+  obl_disjoint V R B v r b $;
+theorem obl_disjointSym (V R B W C F: class): $ obl_disjoint V R B W C F -> obl_disjoint W C F V R B $;

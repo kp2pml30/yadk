@@ -1,0 +1,6 @@
+import "nones.mm0";
+import "ints.mm0";
+import "fields.mm0";
+import "raws.mm0";
+--| From every body, whatever it is, the output meets each step of the program
+theorem obl_everyBody (X U P D Q L S: class): $ sx_isOTerm S -> obl_compiled X U P D Q L -> obl_sims P D Q L S $;

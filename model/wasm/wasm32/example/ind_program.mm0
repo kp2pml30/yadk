@@ -1,0 +1,23 @@
+import "loop_cert.mm0";
+
+--| Tail transfer using the expected signature at type index 0.
+def w32ex_indTail: class = $ seq_cons (w32_returnCallIndirect mz) mz $;
+--| Exported caller pushes table slot 0, not the target function index.
+def w32ex_indCode: class = $ seq_cons (w32_const u20 mz) w32ex_indTail $;
+--| Definitions 0 and 1 share the type [] -> [i32]; the target returns 1.
+def w32ex_indFuncs: class = $
+  seq_cons (w32_defined mz mz w32ex_indCode) (seq_cons (w32_defined mz mz w32ex_target) mz) $;
+--| Segment payload and intended final table: one boxed function index.
+def w32ex_indTable: class = $ bytes_one (w32_some u1) $;
+--| One active element segment writes at offset 0.
+def w32ex_indElems: class = $ bytes_one (w32_segment mz w32ex_indTable) $;
+--| One table slot, no memory, globals, data segments or start function.
+def w32ex_indModule: class = $ w32ex_program w32ex_indFuncs (w32_some u1) mz mz w32ex_indElems $;
+--| The table is still null immediately after allocation.
+def w32ex_indBlank: class = $ w32_store mz (seq_rep mz u1) mz $;
+--| The store after the element phase.
+def w32ex_indStore: class = $ w32_store mz w32ex_indTable mz $;
+
+theorem w32ex_indSize: $ w32_tableSize w32ex_indModule u1 $;
+theorem w32ex_indType: $ w32_typeAt w32ex_indModule mz (w32_sig mz (bytes_one u20)) $;
+theorem w32ex_indAt: $ w32_funcAt w32ex_indModule u1 (w32_defined mz mz w32ex_target) (w32_sig mz (bytes_one u20)) $;

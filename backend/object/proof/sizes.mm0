@@ -1,0 +1,19 @@
+import "room.mm0";
+--| What the code of ref_new works out for `X` slots and `Y` octets, with the free part of the arena from `P` on: the size `J` of
+--| the object, `N` words, its end `W`, the octets `H` in front of its own, and its address `V`
+def obl_sizes (P X Y U Q E N J W I H V: class): wff = $
+  (((pAdd Y (Tb1 (Tb1 (Tb1 u1))) = U /\ yb_bits u40 U) /\ (((pNat E /\ paLT E u8) /\ pAdd (pMul u8 Q) E = U) /\ yb_bits u40 Q)) /\
+    ((pAdd X Q = N /\ yb_bits u40 N) /\ (pMul u8 N = J /\ yb_bits u40 J))) /\
+  (((pAdd X u1 = I /\ yb_bits u40 I) /\ (pMul u8 I = H /\ yb_bits u40 H)) /\
+    ((obl_region V X Y P (pAdd (pMul u8 (pAdd X u1)) Y) /\ ~ paLT J (pAdd (pMul u8 (pAdd X u1)) Y)) /\
+      (pNat J /\ (pAdd P H = V /\ (pAdd P J = W /\ yb_bits u40 W))))) $;
+theorem obl_sizesOf (P X Y: class) {u q e n j w i h v: set}: $ (pNat P /\ ~ paLT u800000000000 P) /\
+  ((pNat X /\ paLT X u100000000) /\ (pNat Y /\ paLT Y u100000000)) ->
+    E. u E. q E. e E. n E. j E. w E. i E. h E. v obl_sizes P X Y u q e n j w i h v $;
+theorem obl_highOf (X: class) {c e: set}: $ yb_bits u40 X -> E. c E. e (obl_high X c e /\ (finiteNat c /\ paLT c u100000000)) $;
+theorem obl_highSum (C D: class): $ (pNat C /\ paLT C u100000000) /\ (pNat D /\ paLT D u100000000) -> yb_bits u40 (pAdd C D) $;
+theorem obl_highSome (X Y C D E I: class): $ (obl_high X C E /\ pNat C) /\ (obl_high Y D I /\ pNat D) ->
+  X = mz /\ Y = mz -> pAdd C D = mz $;
+theorem obl_highNone (X Y C D E I: class): $ (obl_high X C E /\ pNat C) /\ (obl_high Y D I /\ pNat D) -> pAdd C D = mz ->
+  paLT X u100000000 /\ paLT Y u100000000 $;
+theorem obl_noneOf (X Y: class): $ pNat X /\ pNat Y -> pAdd X Y = mz -> X = mz /\ Y = mz $;

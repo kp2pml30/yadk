@@ -1,0 +1,20 @@
+import "body.mm0";
+import "i32.mm0";
+import "../../../../logic/word/lia.mm0";
+
+--| The operand widths consumed by full-width i32.store and by i32.add.
+def w32ex_two: class = $ seq_cons u20 (bytes_one u20) $;
+--| The two summands above a preserved i32 address.
+def w32ex_three: class = $ seq_cons u20 w32ex_two $;
+--| A small integer payload, also the result of the addition.
+theorem w32ex_bitsTwo: $ yb_bits u20 u2 $;
+theorem w32ex_twoStack: $ w32_stack w32ex_two $;
+theorem w32ex_threeStack: $ w32_stack w32ex_three $;
+--| The binary numeric effect is expressed by a repetition, unlike the store effect.
+theorem w32ex_twoRep: $ w32ex_two = seq_rep u20 u2 $;
+--| A literal does not consume the existing stack.
+theorem w32ex_popNone (S: class) (s: $ w32_stack S $): $ w32_pop S mz S $;
+--| Pushing one value on a preserved suffix agrees with cons.
+theorem w32ex_pushOne (S: class): $ w32_cat (bytes_one u20) S = seq_cons u20 S $;
+--| Preserve the third operand while the top two are consumed.
+theorem w32ex_popTwo: $ w32_pop w32ex_three w32ex_two (bytes_one u20) $;

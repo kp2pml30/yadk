@@ -1,0 +1,22 @@
+import "program.mm0";
+import "i32.mm0";
+
+--| Arguments to fd_write in declaration order: fd, iovecs, count, and result address.
+def hi_args: class = $
+  seq_cons (w32_val u20 u1) (seq_cons (w32_val u20 mz)
+    (seq_cons (w32_val u20 u1) (bytes_one (w32_val u20 u10)))) $;
+--| The same arguments on the operand stack, top first.
+def hi_stack: class = $
+  seq_cons (w32_val u20 u10) (seq_cons (w32_val u20 u1)
+    (seq_cons (w32_val u20 mz) (seq_cons (w32_val u20 u1) mz))) $;
+
+theorem hi_paramSeq: $ seq_of (seq_rep u20 u4) u4 seq_univ $;
+theorem hi_paramWidths: $ w32_widths (seq_rep u20 u4) $;
+--| The four i32 widths in top-first order, with the final width a singleton.
+theorem hi_paramRev: $ w32_rev (seq_rep u20 u4) = seq_cons u20 (seq_cons u20 (seq_cons u20 (bytes_one u20))) $;
+--| The declaration-order argument vector has the fd_write parameter types.
+theorem hi_typedArgs: $ w32_typed hi_args (seq_rep u20 u4) $;
+--| The four top-first operands become the declaration-order arguments.
+theorem hi_takeTyped: $ w32_takeTyped hi_stack (seq_rep u20 u4) hi_args $;
+--| The call consumes the entire operand stack.
+theorem hi_dropStack: $ seq_drop hi_stack (w32_len (seq_rep u20 u4)) = mz $;

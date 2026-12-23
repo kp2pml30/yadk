@@ -1,0 +1,19 @@
+import "goes.mm0";
+import "envs.mm0";
+--| `Y` is a name of the output that has the value `X` of the type `U` all through a step of the program
+def obl_reads (L A G P Q Y U X: class) (.t: set): wff = $ A. t (obl_env L A G t P Q -> yb_at t Y U X) $;
+theorem obl_readsWord (L A G P Q N X: class) (a: set) (hN: $ xSet N $) (hX: $ xSet X $):
+  $ yb_at G a (yb_bv N) X -> obl_reads L A G P Q (ms (ms a)) (yb_bv N) X $;
+--| The body `J` goes on to `b` from every such environment where the name 0 is `X`
+def obl_then (S R L A G P Q U X J: class) (m b .g: set): wff = $
+  A. g (obl_env L A G g P Q /\ yb_at g mz U X -> pr (yb_state m g J) b e. obl_expand S R) $;
+--| An op of 1 outcome with the name 0 for its value: as the first step, or as one after it
+theorem obl_tmpGoes (P L R L2 A G B E U X F J: class) (m t b a: set) (hF: $ xSet F $) (hJ: $ xSet J $) (hU: $ xSet U $)
+  (hX: $ xSet X $) (hB: $ xSet B $) (hE: $ xSet E $): $ a = yb_state m t (yb_let mz F J) ->
+    (yb_layout P L /\ obl_env L2 A G t B E) /\ (abp_ybFunOp F /\ (yb_op P L F t m (pr U X) m mz /\ pNat X)) ->
+    obl_then (yb_step P L) R L2 A G B E U X J m b -> obl_goes (yb_step P L) R a b $;
+theorem obl_tmpRun (P L R L2 A G B E U X F J: class) (m t b: set) (hF: $ xSet F $) (hJ: $ xSet J $) (hU: $ xSet U $)
+  (hX: $ xSet X $) (hB: $ xSet B $) (hE: $ xSet E $):
+  $ (yb_layout P L /\ obl_env L2 A G t B E) /\ (abp_ybFunOp F /\ (yb_op P L F t m (pr U X) m mz /\ pNat X)) ->
+    obl_then (yb_step P L) R L2 A G B E U X J m b ->
+    pr (yb_state m t (yb_let mz F J)) b e. obl_expand (yb_step P L) R $;

@@ -1,0 +1,4 @@
+import "effects.mm0";
+--| Bodies that the lowering refuses, by the op that they start with
+theorem obl_refusedLet (P D Q L f: class) (x k: set) (no: $ ol_fits_let f = sx_False $): $ obl_sims P D Q L (sx_oLet x f k) $;
+theorem obl_refusedDo (P D Q L f: class) (k: set) (no: $ ol_fits_do f = sx_False $): $ obl_sims P D Q L (sx_oDo f k) $;

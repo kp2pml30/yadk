@@ -1,0 +1,35 @@
+import "slot.mm0";
+import "arena.mm0";
+import "lets.mm0";
+theorem obl_goodNext (S R M H L A G P Q J: class) (b n: set):
+  $ obl_good S R M H L A G P Q J b -> obl_store n M H L A P Q -> obl_next S R L A G P Q J n b $;
+--| A word of the program is a number
+theorem obl_envNat (L A G P Q N X: class) (t i: set) (hN: $ xSet N $) (hX: $ xSet X $):
+  $ obl_env L A G t P Q -> yb_at G i (yb_bv N) X -> pNat X $;
+--| Reads and writes of the slot `p` of the object `o` by the output, the index known first and then not
+theorem obl_goesGetK (P D R M H L A G B E K C: class) (a b m t x y i: set) {o h r n s d p c: set} (hK: $ xSet K $) (hB: $ xSet B $)
+  (hE: $ xSet E $) (hC: $ xSet C $): $ a = yb_state m t (yb_let mz (yb_const u40 C) (yb_let mz (yb_sub (ms (ms y)) mz)
+      (yb_let (ms (ms x)) (mem_raw_load mz u8) K))) ->
+    yb_layout P D /\ ((obl_store m M H L A B E /\ obl_env L A G t B E) /\ ~ x = mz) ->
+    ((yb_at G y yo_any (yo_ofObj o) /\ yo_has H o h r n s d) /\ (yb_at G i (yb_bv u40) p /\ (paLT p r /\ pr p c e. s))) /\
+      C = pAdd (pMul u8 p) u10 ->
+    obl_good (yb_step P D) R M H L A (yb_set G x (pr yo_any c)) B E K b -> obl_goes (yb_step P D) R a b $;
+theorem obl_goesGet (P D R M H L A G B E K: class) (a b m t x y i: set) {o h r n s d p c: set} (hK: $ xSet K $) (hB: $ xSet B $)
+  (hE: $ xSet E $): $ a = yb_state m t (yb_let mz (yb_const u40 u2) (yb_let mz (yb_add (ms (ms i)) mz)
+      (yb_let mz (yb_shl (Tb1 u1) mz) (yb_let mz (yb_sub (ms (ms y)) mz) (yb_let (ms (ms x)) (mem_raw_load mz u8) K))))) ->
+    yb_layout P D /\ ((obl_store m M H L A B E /\ obl_env L A G t B E) /\ ~ x = mz) ->
+    (yb_at G y yo_any (yo_ofObj o) /\ yo_has H o h r n s d) /\ (yb_at G i (yb_bv u40) p /\ (paLT p r /\ pr p c e. s)) ->
+    obl_good (yb_step P D) R M H L A (yb_set G x (pr yo_any c)) B E K b -> obl_goes (yb_step P D) R a b $;
+theorem obl_goesSetK (P D R M H L A G B E K C: class) (a b m t y i z: set) {o h r n s d p c: set} (hK: $ xSet K $) (hB: $ xSet B $)
+  (hE: $ xSet E $) (hC: $ xSet C $): $ a = yb_state m t (yb_let mz (yb_const u40 C) (yb_let mz (yb_sub (ms (ms y)) mz)
+      (yb_do (mem_raw_store mz u8 (ms (ms z))) K))) ->
+    yb_layout P D /\ (obl_store m M H L A B E /\ obl_env L A G t B E) ->
+    ((yb_at G y yo_any (yo_ofObj o) /\ yo_has H o h r n s d) /\ (yb_at G i (yb_bv u40) p /\ (paLT p r /\ yb_at G z yo_any c))) /\
+      C = pAdd (pMul u8 p) u10 ->
+    obl_good (yb_step P D) R M (yb_set H o (yo_object h r n (yb_set s p c) d)) L A G B E K b -> obl_goes (yb_step P D) R a b $;
+theorem obl_goesSet (P D R M H L A G B E K: class) (a b m t y i z: set) {o h r n s d p c: set} (hK: $ xSet K $) (hB: $ xSet B $)
+  (hE: $ xSet E $): $ a = yb_state m t (yb_let mz (yb_const u40 u2) (yb_let mz (yb_add (ms (ms i)) mz)
+      (yb_let mz (yb_shl (Tb1 u1) mz) (yb_let mz (yb_sub (ms (ms y)) mz) (yb_do (mem_raw_store mz u8 (ms (ms z))) K))))) ->
+    yb_layout P D /\ (obl_store m M H L A B E /\ obl_env L A G t B E) ->
+    (yb_at G y yo_any (yo_ofObj o) /\ yo_has H o h r n s d) /\ (yb_at G i (yb_bv u40) p /\ (paLT p r /\ yb_at G z yo_any c)) ->
+    obl_good (yb_step P D) R M (yb_set H o (yo_object h r n (yb_set s p c) d)) L A G B E K b -> obl_goes (yb_step P D) R a b $;

@@ -1,0 +1,21 @@
+import "loop_admit.mm0";
+
+--| The active loop saves its restart body, its continuation and an empty stack.
+def w32ex_loopLabels: class = $
+  seq_cons (w32_label (w32_sig mz mz) (w32_some w32ex_cycle) w32ex_tail mz) w32ex_labels $;
+--| Inside function 0's loop, execution still returns directly to the request.
+def w32ex_inside (X C V: class): class = $
+  w32_run (w32ex_flagStore X) C V mz w32ex_loopLabels w32_afterRequest $;
+--| At br_if the new global is already zero but the old value is on the stack.
+def w32ex_test (X: class): class = $
+  w32ex_inside mz (seq_cons (w32_brIf mz) mz) (seq_cons (w32_val u20 X) mz) $;
+
+theorem w32ex_loopEnter: $ w32_step w32ex_loopModule mz
+  (w32ex_run (w32ex_flagStore u1) w32ex_loopCode mz) mz (w32ex_inside u1 w32ex_cycle mz) $;
+--| The first br_if takes the backedge, preserving the loop label.
+theorem w32ex_backedge: $ w32_step w32ex_loopModule mz (w32ex_test u1) mz (w32ex_inside mz w32ex_cycle mz) $;
+--| The second br_if consumes zero and falls through without branching.
+theorem w32ex_fallThrough: $ w32_step w32ex_loopModule mz (w32ex_test mz) mz (w32ex_inside mz mz mz) $;
+--| Leave the loop, popping exactly its label and restoring the saved tail call.
+theorem w32ex_loopLeave: $ w32_step w32ex_loopModule mz (w32ex_inside mz mz mz) mz
+  (w32ex_run (w32ex_flagStore mz) w32ex_tail mz) $;

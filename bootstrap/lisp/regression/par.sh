@@ -60,6 +60,8 @@ check() {
 		expect "$lisp" $jobs captured-store 1 'error: image-encode: a worker closure captures userdata: *'
 		expect "$lisp" $jobs effect 1 'error: par-map: a system call in a job: 4'
 	done
+	expect "$lisp" 1 digest 0 '(#true #true #false #false #false #false #false)'
+	expect "$lisp" 1 digest-store 1 'error: image-digest: captures userdata, or points to a newer object: *'
 }
 
 check "$(realpath "$1")"

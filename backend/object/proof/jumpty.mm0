@@ -1,0 +1,9 @@
+import "jump.mm0";
+--| The types of the arguments of a jump: those of the output are the lowered ones of the program
+theorem obl_sigFront (S: class): $ sx_isList__OTy S ->
+  sxd_from1 (sxd_ty (obl_sig S)) = obl_front (yb_bv u40) (yb_bv u40) (sxd_ty (ol_types S)) $;
+theorem obl_argsTypes (L A G N M M2 P Q S X Y: class) (hP: $ xSet P $) (hQ: $ xSet Q $) (hX: $ xSet X $) (hY: $ xSet Y $):
+  $ ((obl_names L A G N /\ obl_up M M2) /\ (yb_argsOk G (sxd_from1 M) /\ abp_ybMap N)) /\
+    ((yb_at N P (yb_bv u40) X /\ yb_at N Q (yb_bv u40) Y) /\
+      (sx_isList__OTy S /\ yb_types (yb_args G (sxd_from1 M)) = sxd_from1 (yod_ty S))) ->
+    yb_types (yb_args N (obl_front P Q M2)) = sxd_from1 (sxd_ty (obl_sig S)) $;

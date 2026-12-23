@@ -1,0 +1,19 @@
+import "octets.mm0";
+--| `M` is 'ok of a list of numbers, or another constructor: what the type of main's result says, for each of its constructors
+def slk_res (M: class) (.o: set): wff = $ E. o (M = sx_ok o /\ sx_isList sxt_Nat o) \/ slk_ok M /\ ~ sx_head M = sym_ok $;
+theorem slk_resC (M N: class): $ M = N -> (slk_res M <-> slk_res N) $;
+theorem slk_resOk (O: class): $ sx_isList sxt_Nat O -> slk_res (sx_ok O) $;
+theorem slk_resNode (S L: class) (h: $ ws_isSet S $) (n: $ ~ S = sym_ok $): $ slk_oks L -> slk_res (sx_node S L) $;
+--| The run of a decoded program whose function 0 gives the value of `R` at the value of the list of numbers `X`
+theorem slk_runOk (C P X O: class) (h: $ slk_io C $): $ sx_isList sxt_SFun P -> sx_isList sxt_Nat X ->
+  sxm_gives (srd_prog P) (slk_val C X) (slk_val C (sx_ok O)) -> sx_isList sxt_Nat O ->
+  sxm_run (srd_prog P) (sxd_bytes X) = io_ok (sxd_bytes O) $;
+theorem slk_runErr (C P X R: class) (h: $ slk_io C $): $ sx_isList sxt_SFun P -> sx_isList sxt_Nat X ->
+  sxm_gives (srd_prog P) (slk_val C X) (slk_val C R) -> slk_ok R /\ ~ sx_head R = sym_ok ->
+  sxm_run (srd_prog P) (sxd_bytes X) = io_err $;
+--| No result: on what is the octets of no list of numbers, and of 'ok with something else than such a list
+theorem slk_runBad (C P: class) (i: set) {x: set} (h: $ slk_io C $):
+  $ ~ E. x (sx_isList sxt_Nat x /\ i = sxd_bytes x) -> sxm_run P i = mz $;
+theorem slk_runNone (C P X Y: class) (h: $ slk_io C $): $ sx_isList sxt_SFun P -> sx_isList sxt_Nat X ->
+  sxm_gives (srd_prog P) (slk_val C X) (slk_val C (sx_ok Y)) -> slk_ok Y /\ ~ sx_isList sxt_Nat Y ->
+  sxm_run (srd_prog P) (sxd_bytes X) = mz $;
