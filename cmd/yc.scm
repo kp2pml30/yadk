@@ -10,7 +10,7 @@
 		(whyOp . "no such op, name or block here, or not the operands of this op") (whyEnd . "a body has 1 end, behind all else")
 		(whyLater . "this compiler does not have this op yet") (ykLater . "this compiler does not have this op yet")
 		(ykStart . "the first block is the start, and it has no parameters") (ykNames . "more than 4095 names, or 4092 next to objects")
-		(ykCodePtr . "no code_ptr in a program with objects")
+		(ykCodePtr . "no code_ptr in a program with objects") (ykIndex . "a constant above 2^61 - 3 as the index of a slot")
 		(ykWidth . "a width is 1 to 64") (ykOctets . "an access is of 1 or 8 octets") (ykConst . "a constant that does not fit its width")
 		(ykResize . "int_zext does not narrow, int_trunc does not widen") (ykType . "an operand of another type")
 		(ykArgs . "not the arguments that the block takes") (ykNoValue . "an op without a value in a let")

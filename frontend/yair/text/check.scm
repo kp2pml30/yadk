@@ -11,9 +11,11 @@
 			# the first block has parameters or is not there; more than 4095 names, or 4092 next to objects; a width that is not 1 to
 			# 64, an access that is not of 1 or 8 octets, a constant that does not fit its width; a zext to fewer bits or a trunc to
 			# more; an operand of another type; arguments that are not those of the block; a `let` of an op without a value, an op alone
-			# that has one; an op of `code_ptr` next to objects; an op that is not there yet
+			# that has one; an op of `code_ptr` next to objects; an op that is not there yet; a constant above 2^61 - 3 as the index of
+			# a slot
 			(define-type YkWhy
-				(or 'ykStart 'ykNames 'ykWidth 'ykOctets 'ykConst 'ykResize 'ykType 'ykArgs 'ykNoValue 'ykUnused 'ykCodePtr 'ykLater))
+				(or 'ykStart 'ykNames 'ykWidth 'ykOctets 'ykConst 'ykResize 'ykType 'ykArgs 'ykNoValue 'ykUnused 'ykCodePtr 'ykLater
+					'ykIndex))
 			# the place is a block, an item in it, then for a `branch` an arm and an item in that, and so on, each counted from 0. A block
 			# alone is its parameters, no place the whole program
 			(define-type YkRes (or 'ykOk ('ykNo YkWhy (List Nat))))
@@ -94,15 +96,21 @@
 					(('bForget y z) (yk-does (yk-words `(Cons ,y (Cons ,z Nil)) e)))
 					((or ('bRead x y z) ('bWrite x y z)) (yk-gives (yk-words `(Cons ,x (Cons ,y (Cons ,z Nil))) e) `(oBv ,(yk-word))))
 					(('bMmap y) (yk-gives (yk-is (yk-word) y e) `(oBv ,(yk-word))))))
-			(define-fn (yk-op (f OOp) (e (YMap OTy)) (bs (YMap (List OTy))) (o Bool)) YkOp
+			# FS has the names of the constants of which the lowering makes no offset of a slot: 8 (c + 2) is no word
+			(define-fn (yk-far (x Nat) (f OOp) (fs (YMap Bool))) (YMap Bool)
+				(match f
+					(('oB g) (match g (('bConst _ c) (if (nat-lt c #x1ffffffffffffffe) fs (yr-put fs x 'True))) (_ fs)))
+					(_ fs)))
+			(define-fn (yk-slot (i Nat) (fs (YMap Bool)) (o YkOp)) YkOp (match (yr-at fs i) (('Some _) '(ykBad ykIndex)) ('None o)))
+			(define-fn (yk-op (f OOp) (e (YMap OTy)) (fs (YMap Bool)) (bs (YMap (List OTy))) (o Bool)) YkOp
 				(match f
 					(('oB g) (yk-bottom g e o))
 					(('oAddr l) (match (yr-at bs l) (('Some s) `(ykIs (oCodeOf ,s))) ('None '(ykBad ykType))))
 					(('oToAny y) (match (yr-at e y) (('Some t) (match t (('oBv _) '(ykBad ykType)) (_ '(ykIs oAny)))) ('None '(ykBad ykType))))
 					(('oCast s y) (if (yk-types s) (yk-gives (yk-any y e) `(oCodeOf ,s)) '(ykBad ykWidth)))
 					(('oSame y z) (yk-gives (bool-and (yk-any y e) (yk-any z e)) '(oBv 1)))
-					(('oGet y i) (yk-gives (bool-and (yk-any y e) (yk-is (yk-word) i e)) 'oAny))
-					(('oSet y i z) (yk-does (bool-and (yk-any y e) (bool-and (yk-is (yk-word) i e) (yk-any z e)))))
+					(('oGet y i) (yk-slot i fs (yk-gives (bool-and (yk-any y e) (yk-is (yk-word) i e)) 'oAny)))
+					(('oSet y i z) (yk-slot i fs (yk-does (bool-and (yk-any y e) (bool-and (yk-is (yk-word) i e) (yk-any z e))))))
 					(('oLoad k y i) (yk-octets k (yk-gives (bool-and (yk-any y e) (yk-is (yk-word) i e)) `(oBv ,(nat-mul 8 k)))))
 					(('oStore k y i z)
 						(yk-octets k (yk-does (bool-and (yk-any y e) (bool-and (yk-is (yk-word) i e) (yk-is (nat-mul 8 k) z e))))))
@@ -128,19 +136,19 @@
 										(if (bool-and (yk-same `(Cons ,t Nil) `(Cons ,u Nil)) (yk-args xs r e)) 'ykOk (yk-here 'ykArgs)))
 									('Nil (yk-here 'ykArgs))))))
 					('None (yk-here 'ykType))))
-			(define-fn (yk-body (t OTerm) (e (YMap OTy)) (bs (YMap (List OTy))) (o Bool)) YkRes
+			(define-fn (yk-body (t OTerm) (e (YMap OTy)) (fs (YMap Bool)) (bs (YMap (List OTy))) (o Bool)) YkRes
 				(match t
 					(('oLet x f k)
-						(match (yk-op f e bs o)
-							(('ykIs s) (if (yk-room x o) (yk-next (yk-body k (yr-put e x s) bs o)) (yk-here 'ykNames)))
+						(match (yk-op f e fs bs o)
+							(('ykIs s) (if (yk-room x o) (yk-next (yk-body k (yr-put e x s) (yk-far x f fs) bs o)) (yk-here 'ykNames)))
 							('ykNone (yk-here 'ykNoValue))
 							(('ykBad w) (yk-here w))))
 					(('oDo g m)
-						(match (yk-op g e bs o)
-							('ykNone (yk-next (yk-body m e bs o)))
+						(match (yk-op g e fs bs o)
+							('ykNone (yk-next (yk-body m e fs bs o)))
 							(('ykIs _) (yk-here 'ykUnused))
 							(('ykBad v) (yk-here v))))
-					(('oBranch c u v) (if (yk-is 1 c e) (yk-arms (yk-body u e bs o) (yk-body v e bs o)) (yk-here 'ykType)))
+					(('oBranch c u v) (if (yk-is 1 c e) (yk-arms (yk-body u e fs bs o) (yk-body v e fs bs o)) (yk-here 'ykType)))
 					(('oJump l xs) (yk-jump l 'Nil xs e bs))
 					(('oJumpInd y ys)
 						(match (yr-at e y) (('Some ('oCodeOf us)) (if (yk-args ys us e) 'ykOk (yk-here 'ykArgs))) (_ (yk-here 'ykType))))
@@ -157,7 +165,7 @@
 			(define-fn (yk-block (ts (List OTy)) (t OTerm) (bs (YMap (List OTy))) (o Bool)) YkRes
 				(if (yk-types ts)
 					(if (yk-room (list-len ts) o)
-						(match (yk-body t (yk-scope ts 1 'yLeaf) bs o) ('ykOk 'ykOk) (('ykNo w p) `(ykNo ,w (Cons 0 ,p))))
+						(match (yk-body t (yk-scope ts 1 'yLeaf) 'yLeaf bs o) ('ykOk 'ykOk) (('ykNo w p) `(ykNo ,w (Cons 0 ,p))))
 						(yk-here 'ykNames))
 					(yk-here 'ykWidth)))
 			(define-fn (yk-blocks (p (List OBlock)) (bs (YMap (List OTy))) (o Bool)) YkRes
