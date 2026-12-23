@@ -56,7 +56,7 @@
 					(Lsyl Teqeq2 (sylc rd_revEq (Lsyl sx_arg2Eq ,step) ,refl))))))
 		(theorem F sxqTop ((K class)) #"sx_isOpen K -> sx_head K = sym_oTop -> K = sx_oTop"
 			(let ((no (λ (s) `(exp (sylc absurd ,(differ (fst 'anl) s 'oTop) anr))))) `(Lsyl (eori (eori ax_1 ,(no 'oList)) ,(no 'oMark)) sx_isOpenInv)))
-		(theorem F sxqLastLive ((D R class)) #"sx_isRead R /\ sxqLast D R -> sxsLive D R bytes_empty"
+		(theorem F sxqLastLive ((D R class)) #"sx_isReadState R /\ sxqLast D R -> sxsLive D R bytes_empty"
 			(lets ((heads (fst 'anr)) (types `(Lmpd ,(fst heads) (Lsyl sxsReadTy anl)))
 					(no (λ (s) `(exp (sylc absurd ,(differ (down (fst (snd heads))) 'tNone s) anr)))))
 				`(iand ,(fst heads) (iand (iand
@@ -70,7 +70,7 @@
 						,(no 'tNote))
 					(iand ,(no 'tHash) ,(no 'tHex)))
 					(iand ,(no 'tName) ,(no 'tNumber))))))
-		(theorem F sxqEndLive ((D S class)) #"sx_isRead S /\ sxqEnd D S -> sxsLive D S bytes_empty"
+		(theorem F sxqEndLive ((D S class)) #"sx_isReadState S /\ sxqEnd D S -> sxsLive D S bytes_empty"
 			(lets ((head (fst 'anr)) (types `(Lmpd ,head (Lsyl sxsReadTy anl))) (ten `(La1i (ax_mp ,(num 10) anl))) (line '(La1i sx_isClass_cLine)))
 				`(iand ,head
 					(Lmpd
@@ -102,12 +102,12 @@
 							(sylc rd_allEq (La1i sx_arg2Node) (Lmpd ,refl (Lmpd ,refl (Lmpd ,refl (sylc rd_stepEq ,x (Lsyl rd_classEq ,x))))))
 							,refl)))))
 		(def F local sxqGoes ((D X class) (dummy s set)) wff
-			#"A. s (sx_isRead s -> sxqEnd D (rd_all X s) -> sxsLive D s (sxd_bytes X))")
+			#"A. s (sx_isReadState s -> sxqEnd D (rd_all X s) -> sxsLive D s (sxd_bytes X))")
 		(theorem F sxqGoesAt ((bound s set) (D X class))
-			#"sxqGoes D X <-> A. s (sx_isRead s -> sxqEnd D (rd_all X s) -> sxsLive D s (sxd_bytes X))" 'biid)
+			#"sxqGoes D X <-> A. s (sx_isReadState s -> sxqEnd D (rd_all X s) -> sxsLive D s (sxd_bytes X))" 'biid)
 		(theorem F sxqGoesC ((D X Y class)) #"X = Y -> (sxqGoes D X <-> sxqGoes D Y)"
 			`(!! aleqd s (imeq2d (imeqd (Lsyl sxqEndC (sylc rd_allEq Lid ,refl)) (Lsyl sxqLiveT sxd_bytesEq)))))
-		(theorem F sxqGoesOf ((D X R class)) #"sxqGoes D X /\ sx_isRead R -> sxqEnd D (rd_all X R) -> sxsLive D R (sxd_bytes X)"
+		(theorem F sxqGoesOf ((D X R class)) #"sxqGoes D X /\ sx_isReadState R -> sxqEnd D (rd_all X R) -> sxsLive D R (sxd_bytes X)"
 			`(!! opsUse r1 ,(set 'anr)
 				(mpbid (imeqd (Lsyl sxqEndC (sylc rd_allEq ,refl anr)) (Lsyl sxsLiveC anr))
 					(Lmpd (mpbird (Lsyl sx_indCong anr) ,(snd 'anl)) (Lsyl (!! eal r1) (Lsyl (bi1i (!! sxqGoesAt r1)) ,(fst 'anl)))))))
@@ -154,7 +154,7 @@
 					(lets ((ends `(Lsyl sxwTopInv ,(snd 'anr))))
 						`(mpbird (Lsyl sx_indCong ,(pair refl (pair (tr (fst ends) '(La1i (ax_mp xSetS sxzRevNil))) (sym (snd ends))))) ,(fst 'anr))))))
 		(theorem F pub sxt_textSound ((I D class)) #"sx_isList abs_byte I -> rd_text I = sx_Some D -> sxt_text (sxd_bytes I) D"
-			(let ((start '(La1i (ax_mp sx_isOpen_oTop (ax_mp sx_isDatum_dNil (ax_mp sx_isToken_tNone sx_isRead_rAt))))))
+			(let ((start '(La1i (ax_mp sx_isOpen_oTop (ax_mp sx_isDatum_dNil (ax_mp sx_isToken_tNone sx_isReadState_rAt))))))
 				`(exp (Lsyl sxqDone (Lsyl sxsIsNone
 					(Lmpd (Lmpd (Lsyl sxqTextIs anr) (Lsyl sxqGoesOf (iand (Lsyl sxqGoesAll ,(fst '(Lsyl abs_octSeq anl))) ,start)))
 						(Lsyl sxsAt ,refl)))))))

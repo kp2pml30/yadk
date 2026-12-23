@@ -1,5 +1,5 @@
-# What a state of the reader (read.scm, `Read`) says of the rest of the text: with it, the whole is the list D. Each rule of the
-# grammar keeps that
+# What a state of the reader (read.scm, `ReadState`) says of the rest of the text: with it, the whole is the list D. Each rule
+# of the grammar keeps that
 (define-library (frontend sx text states)
 	(import (owl toplevel)
 		(core file)

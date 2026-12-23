@@ -15,7 +15,7 @@
 			# first; a mark waits for its datum
 			(define-type Open (or 'oTop ('oList Datum Open) ('oMark Nat Open)))
 			# the datums of the innermost list, the last one first
-			(define-type Read (or 'rBad ('rAt Token Datum Open)))
+			(define-type ReadState (or 'rBad ('rAt Token Datum Open)))
 
 			(define-fn (rd-among (c Nat) (l (List Nat))) Bool
 				(match l ('Nil 'False) (('Cons x r) (if (nat-eq c x) 'True (rd-among c r)))))
@@ -41,12 +41,12 @@
 
 			(define-fn (rd-rev (d Datum) (acc Datum)) Datum (match d (('dPair x r) (rd-rev r `(dPair ,x ,acc))) (_ acc)))
 			# the datum D is complete
-			(define-fn (rd-give (d Datum) (ds Datum) (k Open)) Read
+			(define-fn (rd-give (d Datum) (ds Datum) (k Open)) ReadState
 				(match k
 					(('oMark w r) (rd-give `(dPair (dName ,w) (dPair ,d dNil)) ds r))
 					(_ `(rAt tNone (dPair ,d ,ds) ,k))))
 			# the octet c of class Q, with nothing open
-			(define-fn (rd-start (c Nat) (q Class) (ds Datum) (k Open)) Read
+			(define-fn (rd-start (c Nat) (q Class) (ds Datum) (k Open)) ReadState
 				(match q
 					((or 'cSpace 'cLine) `(rAt tNone ,ds ,k))
 					('cHash `(rAt tHash ,ds ,k))
@@ -57,11 +57,11 @@
 					('cDigit `(rAt (tNumber 10 ,(rd-value c)) ,ds ,k))
 					((or 'cInner 'cBad) 'rBad)))
 			# the same behind the name or numeral D
-			(define-fn (rd-after (d Datum) (c Nat) (q Class) (ds Datum) (k Open)) Read
+			(define-fn (rd-after (d Datum) (c Nat) (q Class) (ds Datum) (k Open)) ReadState
 				(match (rd-give d ds k) (('rAt _ es r) (rd-start c q es r)) ('rBad 'rBad)))
-			(define-fn (rd-digit (base Nat) (n Nat) (c Nat) (ds Datum) (k Open)) Read
+			(define-fn (rd-digit (base Nat) (n Nat) (c Nat) (ds Datum) (k Open)) ReadState
 				(let ((v (rd-value c))) (if (nat-lt v base) `(rAt (tNumber ,base ,(rd-more base n v)) ,ds ,k) 'rBad)))
-			(define-fn (rd-step (c Nat) (q Class) (t Token) (ds Datum) (k Open)) Read
+			(define-fn (rd-step (c Nat) (q Class) (t Token) (ds Datum) (k Open)) ReadState
 				(match t
 					('tNone (rd-start c q ds k))
 					('tNote (match q ('cLine `(rAt tNone ,ds ,k)) (_ `(rAt tNote ,ds ,k))))
@@ -79,7 +79,7 @@
 							((or 'cLetter 'cDigit) (rd-digit base n c ds k))
 							('cInner 'rBad)
 							(_ (rd-after `(dNumber ,n) c q ds k))))))
-			(define-fn (rd-all (text (List Nat)) (s Read)) Read
+			(define-fn (rd-all (text (List Nat)) (s ReadState)) ReadState
 				(match text
 					('Nil s)
 					(('Cons c r) (match s (('rAt t ds k) (rd-all r (rd-step c (rd-class c) t ds k))) ('rBad 'rBad)))))

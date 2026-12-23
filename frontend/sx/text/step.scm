@@ -38,10 +38,10 @@
 
 		# -- Types
 
-		(theorem F sxsReadTy ((S class)) #"sx_isRead S -> sx_head S = sym_rAt -> sx_isToken (sx_arg1 S) /\ (sx_isDatum (sx_arg2 S) /\ sx_isOpen (sx_arg3 S))"
+		(theorem F sxsReadTy ((S class)) #"sx_isReadState S -> sx_head S = sym_rAt -> sx_isToken (sx_arg1 S) /\ (sx_isDatum (sx_arg2 S) /\ sx_isOpen (sx_arg3 S))"
 			`(Lsyl (eori
 				(exp (sylc absurd (mtbird (Lsyl Teqeq1 (mEqTrd (Lsyl sx_headEq anl) (La1i sx_headNode))) (La1i sym_rBad_ne_rAt)) anr))
-				(a1d anr)) sx_isReadInv))
+				(a1d anr)) sx_isReadStateInv))
 		# from what a token has, by its head: the case I of 6 in `sx_isTokenInv`
 		(define (token i name)
 			(lets ((heads '(tNone tNote tHash tHex tName tNumber))
