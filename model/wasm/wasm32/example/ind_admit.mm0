@@ -1,0 +1,12 @@
+import "ind_program.mm0";
+
+--| Check the operand stack for the selector and the result type for tail transfer.
+theorem w32ex_indEffect:
+  $ w32_callEffect w32ex_indModule (w32_returnCallIndirect mz) mz (bytes_one u20) (bytes_one u20) $;
+--| Both bodies share a certificate, with different root rows.
+theorem w32ex_indTargetBody: $ w32_bodyOk w32ex_indModule mz (bytes_one u20) mz w32ex_target $;
+theorem w32ex_indBody: $ w32_bodyOk w32ex_indModule mz (bytes_one u20) mz w32ex_indCode $;
+--| Validation includes the active element payload's reference to function 1.
+theorem w32ex_indValid: $ wasm32_valid w32ex_indModule $;
+theorem w32ex_indLinked: $ w32_linked w32ex_indModule mz $;
+theorem w32ex_indRequest: $ w32_requestOk w32ex_indModule w32ex_query $;

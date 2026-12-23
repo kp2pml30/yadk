@@ -1,0 +1,8 @@
+import "stack.mm0";
+
+--| Two i32 operands become one i32 result.
+theorem w32ex_addEffect (M L B: class):
+  $ w32_effect M L B (w32_binop w32_op_add u20) w32ex_two (bytes_one u20) $;
+--| A full i32 store pops the value and address, in that order.
+theorem w32ex_storeEffect (M L B A H: class) (mem: $ w32_memLimits M A H $) (ok: $ w32_limitsOk A H $):
+  $ w32_effect M L B (w32_storeInt u20 u4 mz mz) w32ex_two mz $;

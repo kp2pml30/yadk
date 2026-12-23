@@ -1,0 +1,27 @@
+import "body.mm0";
+
+--| One type, one export of function 0, no data segments and no start function.
+def w32ex_program (F T D G E: class): class = $
+  w32_module (bytes_one (w32_sig mz (bytes_one u20))) F T D G E mz (bytes_one (w32_export mz mz mz)) mz $;
+--| Memory examples have a single definition, no globals and equal min/max page counts.
+def w32ex_single (C P: class): class = $
+  w32ex_program (bytes_one (w32_defined mz mz C)) mz (w32_limits P P) mz mz $;
+--| Empty arguments match an empty parameter list.
+theorem w32ex_emptyTyped: $ w32_typed mz mz $;
+--| Resolve export name 0 to function 0 with no arguments.
+theorem w32ex_resolve:
+  $ w32_resolveRequest (bytes_one (w32_export mz mz mz)) (w32_exportRequest mz mz) (w32_request mz mz) $;
+--| Look up a definition of the sole signature, independently of its body's validity.
+theorem w32ex_lookup (F T D G E I C: class)
+  (f: $ xSet F $) (t: $ xSet T $) (d: $ xSet D $) (g: $ xSet G $) (e: $ xSet E $)
+  (c: $ xSet C $) (at: $ w32_hasAt F I (w32_defined mz mz C) $):
+  $ w32_funcAt (w32ex_program F T D G E) I (w32_defined mz mz C) (w32_sig mz (bytes_one u20)) $;
+--| Request admission depends on the exported signature, not code typing.
+theorem w32ex_request (F T D G E C: class)
+  (f: $ xSet F $) (t: $ xSet T $) (d: $ xSet D $) (g: $ xSet G $) (e: $ xSet E $)
+  (c: $ xSet C $) (at: $ w32_hasAt F mz (w32_defined mz mz C) $):
+  $ w32_requestOk (w32ex_program F T D G E) (w32_exportRequest mz mz) $;
+--| The single-function module declares memory even when P = 0.
+theorem w32ex_memory (C P: class) (c: $ xSet C $): $ w32_memLimits (w32ex_single C P) P P $;
+--| With only a definition, no import needs an offer.
+theorem w32ex_singleLinked (C P: class) (c: $ xSet C $) (p: $ pNat P $): $ w32_linked (w32ex_single C P) mz $;

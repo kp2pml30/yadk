@@ -1,0 +1,10 @@
+import "echo_control.mm0";
+import "echo_host.mm0";
+
+--| One actual command history, newest first: read ASCII A, write that byte, then exit(0).
+theorem echo_trace: $
+  pr (linux_amd64_exitEvent mz) (pr (linux_amd64_writeEvent u1 echo_byte u1)
+    (pr (linux_amd64_readEvent mz u1 u1 echo_byte) mz)) e. wasip1_traces echo_module $;
+--| Another history of the same command: a successful zero-byte read and exit(0), no write.
+theorem echo_eofTrace: $
+  pr (linux_amd64_exitEvent mz) (pr (linux_amd64_readEvent mz u1 mz mz) mz) e. wasip1_traces echo_module $;

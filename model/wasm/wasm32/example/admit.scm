@@ -1,0 +1,106 @@
+(define-library (model wasm wasm32 example admit)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(only (model wasm wasm32 example small) w32ex-at w32ex-up w32ex-puts w32ex-ands w32ex-zero-set w32ex-all)
+		(only (model wasm wasm32 example body) w32ex-pairs w32ex-pairEq w32ex-refl w32ex-transport w32ex-equal w32ex-nset)
+		(only (model wasm wasm32 example program) w32ex-fields w32ex-programEq w32ex-fset w32ex-resultSet w32ex-sigSet w32ex-exportSet)
+		(prefix (only (model wasm wasm32 example program) F) program:)
+		(prefix (only (model wasm wasm32 example i32) F) i32:))
+	(export F)
+	(begin
+		(define F (unit "model/wasm/wasm32/example/admit"))
+		(import-unit F program:F)
+		(import-unit F i32:F)
+		(define F (congr-lemmas F '((w32_widths 1 #t) (w32_sigOk 1 #t) (w32_list 1 #t)
+			(w32_bodyOk 5 #t) (w32_funcsOk 3 #t) (w32_resourcesOk 2 #t) (w32_globalsOk 1 #t) (w32_elemsOk 3 #t) (w32_exportIndexOk 6 #t))))
+		(define z w32ex-zero-set)
+		(define zero (w32ex-refl 'mz))
+		(define (idx i) (w32ex-at 9 i))
+		(define (oneList x) `(w32ex_listOf (w32ex_oneSeq ,x) w32ex_bitsOne))
+		(theorem F w32ex_signature () #"w32_sigOk (w32_sig mz (bytes_one u20))"
+			`(ax_mp tru @ !! xPut p ,z @ !! xPut r ,w32ex-resultSet @ iand
+				(iand (opsSym (sylc xPairEq anlr anr)) ,(w32ex-transport 'congr_w32_widths 'w32ex_emptyWidths 'anlr))
+				,(w32ex-transport 'congr_w32_widths 'w32ex_i32Widths 'anr)))
+		(theorem F w32ex_types ((Y class) (bound i v set))
+			#"Y = bytes_one (w32_sig mz (bytes_one u20)) -> A. i A. v (bytes_at Y i v -> w32_sigOk v)"
+			'(!! iald i @ !! iald v @ exp @ mpbird (Lsyl congr_w32_sigOk @ Lsyl anr @ Lsyl (bi1i bytes_oneAt) @ mpbid (Lsyl seq_edgeCong anl) anr) (La1i w32ex_signature)))
+
+		# Any second export in the singleton map necessarily has the same index.
+		(theorem F w32ex_oneIndex ((X V A B class))
+			#"X = bytes_one V -> w32_hasAt X A B -> A = mz"
+			'(Lcom12 @ !! eex k @ !! eex v @ exp @ mEqTrd (opsSym (Lsyl anll anl))
+				(Lsyl anl (Lsyl (bi1i bytes_oneAt) (mpbid (Lsyl seq_edgeCong anr) (Lsyl anr anl))))))
+		(theorem F w32ex_index ((F T D G K J V class) (v #"xSet V") (at #"w32_hasAt F mz V"))
+			#"K = mz /\ J = mz -> w32_exportIndexOk F T D G K J"
+			(with-dummies ()
+				`(iand (mpbird (Lsyl xBits (iand (La1i (! mEqId u20)) anr)) (La1i w32ex_bitsZero))
+					(orld @ orld @ orld @ iand anl @ !! xPut val v
+						,(w32ex-transport 'congr_w32_hasAt 'at (w32ex-refl 'F) 'anlr 'anr)))))
+		(theorem F w32ex_exports ((F T D G X Fs V class) (v #"xSet V") (at #"w32_hasAt F mz V"))
+			#"Fs = F /\ X = bytes_one (w32_export mz mz mz) -> w32_exportsOk Fs T D G X"
+			(let* ((hit '(Lsyl (bi1i bytes_oneAt) (mpbid (Lsyl seq_edgeCong anlr) anr)))
+					(ctx (w32ex-up 3)) (row `(Lsyl ,hit ,ctx)) (feq `(Lsyl anll ,ctx)) (xeq `(Lsyl anlr ,ctx)))
+				`(iand ,(w32ex-transport 'congr_w32_list (oneList w32ex-exportSet) 'anr)
+					(!! iald i @ !! iald x @ exp ,(w32ex-puts `((n ,z) (k ,z) (j ,z))
+						(w32ex-ands
+							`(mEqTrd (Lsyl anr ,row) (opsSym ,(w32ex-pairEq (w32ex-at 3 1) 'anlr 'anr)))
+							`(mpbird (Lsyl congr_w32_exportIndexOk (iand ,feq (La1i (iani mEqId (iani mEqId (iani mEqId (iani mEqId mEqId)))))))
+								(Lsyl (w32ex_index v at) (iand anlr anr)))
+							(w32ex-all '(b h d) `(exp @ mEqTrd (sylc w32ex_oneIndex (Lsyl ,xeq anl) anr)
+								(opsSym (Lsyl anl (Lsyl ,row anl)))))))))))
+		(theorem F pub w32ex_valid ((F T D G E V class)
+				(f #"xSet F") (t #"xSet T") (d #"xSet D") (g #"xSet G") (e #"xSet E")
+				(v #"xSet V") (at #"w32_hasAt F mz V")
+				(fs #"w32_funcsOk (w32ex_program F T D G E) (bytes_one (w32_sig mz (bytes_one u20))) F")
+				(res #"w32_resourcesOk T D") (gl #"w32_globalsOk G") (el #"w32_elemsOk T F E"))
+			#"wasm32_valid (w32ex_program F T D G E)"
+			(with-dummies (ii ff)
+				`(ax_mp tru ,(w32ex-puts (w32ex-fields 'f 't 'd 'g 'e)
+					(w32ex-ands (w32ex-programEq 9)
+						(w32ex-transport 'congr_w32_list (oneList w32ex-sigSet) (idx 1))
+						`(Lsyl (!! w32ex_types i val) ,(idx 1))
+						(w32ex-transport 'congr_w32_funcsOk 'fs (w32ex-refl '(w32ex_program F T D G E)) (idx 1) (idx 2))
+						(w32ex-transport 'congr_w32_resourcesOk 'res (idx 3) (idx 4))
+						(w32ex-transport 'congr_w32_globalsOk 'gl (idx 5))
+						(w32ex-transport 'congr_w32_elemsOk 'el (idx 3) (idx 2) (idx 6))
+						`(Lsyl w32ex_emptyData ,(idx 7))
+						`(Lsyl (w32ex_exports v at) (iand ,(idx 2) ,(idx 8)))
+						`(orld ,(idx 9)))))))
+
+		# One defined function, with no imported prefix. The judgment table is supplied by body.
+		(theorem F w32ex_funcs ((M C class) (c0 #"xSet C") (body #"w32_bodyOk M mz (bytes_one u20) mz C"))
+			#"w32_funcsOk M (bytes_one (w32_sig mz (bytes_one u20))) (bytes_one (w32_defined mz mz C))"
+			(let* ((fn (w32ex-fset 'c0)) (sq `(w32ex_oneSeq ,fn))
+					(eq `(mEqTrd (sylc ws_appEq anlr anr) (La1i (ws_appEmptyL ,sq))))
+					(ctx (w32ex-up 5)) (j (w32ex-at 5 1)) (p (w32ex-at 5 2)) (r (w32ex-at 5 3))
+					(hit `(Lsyl anr @ Lsyl (bi1i bytes_oneAt) @ mpbid (Lsyl seq_edgeCong (Lsyl anlr ,ctx)) (Lsyl anr ,ctx))))
+				(with-dummies (m n y)
+					`(ax_mp tru ,(w32ex-puts `((a ,z) (b (xOneSet ,fn)))
+						(w32ex-ands `(opsSym ,eq) '(Lsyl w32ex_emptyListEq anlr)
+							(w32ex-transport 'congr_w32_list (oneList fn) 'anr)
+							(w32ex-all '(i f) '(Lsyl w32ex_emptyAt anlr))
+							(w32ex-all '(i f) `(exp ,(w32ex-puts `((j ,z) (p ,z) (r ,w32ex-resultSet) (l ,z) (c c0))
+								(w32ex-ands
+									`(mEqTrd ,hit (opsSym ,(w32ex-pairEq (w32ex-refl 'u1) j 'anlr 'anr)))
+									`(mpbird (Lsyl xBits (iand (La1i (! mEqId u20)) ,j)) (La1i w32ex_bitsZero))
+									(w32ex-transport 'congr_w32_hasAt `(w32ex_atZero ,w32ex-sigSet)
+										(w32ex-refl '(bytes_one (w32_sig mz (bytes_one u20)))) j (w32ex-pairEq p r))
+									(w32ex-transport 'congr_w32_bodyOk 'body (w32ex-refl 'M) p r 'anlr 'anr)))))))))))
+		(define (single-args p) `((xOneSet ,(w32ex-fset 'c)) ,z (xSetP ,p ,p) ,z ,z))
+		(theorem F w32ex_memoryResource ((P class) (lim #"w32_limitsOk P P"))
+			#"w32_resourcesOk mz (w32_limits P P)"
+			(let ((ps '(xSetN (ax_mp lim (Lsyl anl anll)))))
+				(with-dummies (n)
+					`(iani (orl mEqId) @ orr @ ax_mp tru @ !! xPut l ,ps @ !! xPut h ,ps @ iand
+						(opsSym (sylc xPairEq anlr anr)) ,(w32ex-transport 'congr_w32_limitsOk 'lim 'anlr 'anr)))))
+		(theorem F pub w32ex_singleValid ((C P class) (c #"xSet C") (lim #"w32_limitsOk P P")
+				(body #"w32_bodyOk (w32ex_single C P) mz (bytes_one u20) mz C"))
+			#"wasm32_valid (w32ex_single C P)"
+			`(w32ex_valid ,@(single-args '(xSetN (ax_mp lim (Lsyl anl anll))))
+				,(w32ex-fset 'c) (w32ex_atZero ,(w32ex-fset 'c))
+				(w32ex_funcs c body) (w32ex_memoryResource lim) (w32ex_emptyGlobals mEqId) (w32ex_emptyElems mEqId)))
+		(theorem F pub w32ex_singleRequest ((C P class) (c #"xSet C") (p #"pNat P"))
+			#"w32_requestOk (w32ex_single C P) (w32_exportRequest mz mz)"
+			`(w32ex_request ,@(single-args '(xSetN p)) c (w32ex_atZero ,(w32ex-fset 'c))))))

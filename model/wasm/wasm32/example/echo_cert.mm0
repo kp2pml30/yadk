@@ -1,0 +1,4 @@
+import "echo_program.mm0";
+
+--| A finite certificate checks the read, full-width count load and both isolated arms.
+theorem echo_body: $ w32_bodyOk echo_module mz mz mz echo_code $;

@@ -1,0 +1,12 @@
+import "loop_global.mm0";
+import "complete.mm0";
+
+--| The exported invocation actually takes the backedge and restarts with global 0 cleared.
+theorem w32ex_restarted: $ w32ex_here w32ex_loopModule (w32ex_inside mz w32ex_cycle mz) $;
+--| After the second test the saved direct tail call is next, outside the loop.
+theorem w32ex_loopExit: $ w32ex_here w32ex_loopModule (w32ex_run (w32ex_flagStore mz) w32ex_tail mz) $;
+--| The direct tail step reaches definition 1 with the original request continuation.
+theorem w32ex_tailEntered: $ w32ex_here w32ex_loopModule (w32ex_run (w32ex_flagStore mz) w32ex_target mz) $;
+--| A complete history: the tail target returns 1 and the request emits done, reaching mz.
+theorem w32ex_loopTrace:
+  $ pr (w32_doneEvent (bytes_one (w32_val u20 u1))) mz e. wasm32_traces w32ex_loopModule mz mz w32ex_query $;

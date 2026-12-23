@@ -1,0 +1,24 @@
+import "direct.mm0";
+import "stack.mm0";
+
+--| Read the old flag, clear it while retaining that operand, then branch on it.
+def w32ex_cycle: class = $
+  seq_cons (w32_globalGet mz) (seq_cons (w32_const u20 mz)
+  (seq_cons (w32_globalSet mz) (seq_cons (w32_brIf mz) mz))) $;
+--| The suffix after the loop transfers to definition 1 without saving a caller.
+def w32ex_tail: class = $ seq_cons (w32_returnCall u1) mz $;
+--| Exported function 0 enters a parameterless loop with no results.
+def w32ex_loopCode: class = $ seq_cons (w32_loop (w32_sig mz mz) w32ex_cycle) w32ex_tail $;
+--| The tail target returns one i32 by falling through its body.
+def w32ex_target: class = $ seq_cons (w32_const u20 u1) mz $;
+--| Both definitions have signature [] -> [i32], and neither declares locals.
+def w32ex_loopFuncs: class = $
+  seq_cons (w32_defined mz mz w32ex_loopCode) (seq_cons (w32_defined mz mz w32ex_target) mz) $;
+--| A single mutable i32 initially holds 1. No memory, table, segments or start.
+def w32ex_loopModule: class = $
+  w32ex_program w32ex_loopFuncs mz mz (bytes_one (w32_global u1 (w32_val u20 u1))) mz $;
+
+theorem w32ex_targetAt: $ w32_funcAt w32ex_loopModule u1 (w32_defined mz mz w32ex_target) (w32_sig mz (bytes_one u20)) $;
+--| Check the target and caller at separate roots of the same certificate.
+theorem w32ex_targetBody: $ w32_bodyOk w32ex_loopModule mz (bytes_one u20) mz w32ex_target $;
+theorem w32ex_loopBody: $ w32_bodyOk w32ex_loopModule mz (bytes_one u20) mz w32ex_loopCode $;

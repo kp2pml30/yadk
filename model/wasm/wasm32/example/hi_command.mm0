@@ -1,0 +1,12 @@
+import "hi_valid.mm0";
+
+--| Resolve the literal name _start to the definition after the two imports.
+theorem hi_resolve: $ w32_resolveRequest hi_exports wp1_request (w32_request u2 mz) $;
+--| The fixed Preview 1 offers satisfy all imports by name and structural type.
+theorem hi_linked: $ w32_linked hi_module wp1_offers $;
+--| Request admission checks the empty argument vector against the actual exported signature.
+theorem hi_requestOk: $ w32_requestOk hi_module wp1_request $;
+--| A linked command with its own exported memory and a [] -> [] _start.
+theorem hi_command: $ wasip1_command hi_module $;
+--| The start set contains the actual unallocated boot of this command.
+theorem hi_initial: $ w32_boot wp1_request mz e. wasip1_starts hi_module $;

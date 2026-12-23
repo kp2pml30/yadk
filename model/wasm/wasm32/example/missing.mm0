@@ -1,0 +1,12 @@
+import "refusal.mm0";
+
+--| One `[] -> []` type and one function import at type index zero, with no other declarations.
+def w32ex_missing: class = $
+  w32_module (bytes_one (w32_sig mz mz)) (bytes_one (w32_import mz mz mz)) mz mz mz mz mz mz mz $;
+
+--| The import cannot be matched against an empty host offer set.
+theorem w32ex_missingNotLinked: $ ~ w32_linked w32ex_missing mz $;
+--| With no offers and no entry request, the linker refuses to admit any boot.
+theorem w32ex_missingNoStarts: $ wasm32_starts w32ex_missing mz mz = mz $;
+--| With no admitted boot, there are no histories.
+theorem w32ex_missingNoTraces: $ wasm32_traces w32ex_missing mz mz mz = mz $;

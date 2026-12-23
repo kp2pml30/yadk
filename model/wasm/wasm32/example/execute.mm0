@@ -1,0 +1,27 @@
+import "boot.mm0";
+import "trace.mm0";
+
+--| A real run with an empty history from an admitted request.
+def w32ex_here (M A: class): wff = $
+  w32ex_reach (wasm32_starts M mz w32ex_query) (w32_steps M mz) A $;
+--| Advance by a genuine silent step.
+theorem w32ex_silent (M A B: class) (a: $ xSet A $) (b: $ xSet B $)
+  (run: $ w32ex_here M A $) (step: $ w32_step M mz A mz B $): $ w32ex_here M B $;
+--| Terminate with one actual event after a silent run.
+theorem w32ex_finish (M A E: class) (a: $ xSet A $) (e: $ xSet E $) (ne: $ ~ E = mz $)
+  (run: $ w32ex_here M A $) (step: $ w32_step M mz A E mz $):
+  $ pr E mz e. wasm32_traces M mz mz w32ex_query $;
+--| Validate and boot through entry, retaining the allocated memory for execution.
+theorem w32ex_ready (C P B: class) (c: $ xSet C $) (lim: $ w32_limitsOk P P $)
+  (b: $ xSet B $) (size: $ B = seq_rep mz (pMul P u10000) $)
+  (body: $ w32_bodyOk (w32ex_single C P) mz (bytes_one u20) mz C $):
+  $ w32ex_here (w32ex_single C P) (w32ex_run (w32_store B mz mz) C mz) $;
+--| Fetch a concrete instruction, with the actual tail of the code vector.
+theorem w32ex_fetch (I G K V L B R N: class) (ins: $ xSet I $) (k: $ seq_of K N seq_univ $):
+  $ w32_fetch (w32_run G (seq_cons I K) V L B R) I G K V L B R $;
+--| Execute an integer literal, preserving the rest of the operand stack and the current frame.
+theorem w32ex_const (M G K V L B R N U X: class)
+  (sg: $ xSet G $) (sk: $ seq_of K N seq_univ $) (sv: $ seq_of V U seq_univ $)
+  (sl: $ xSet L $) (sb: $ xSet B $) (sr: $ xSet R $) (bits: $ yb_bits u20 X $):
+  $ w32_step M mz (w32_run G (seq_cons (w32_const u20 X) K) V L B R) mz
+    (w32_run G K (seq_cons (w32_val u20 X) V) L B R) $;

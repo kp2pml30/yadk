@@ -1,0 +1,12 @@
+import "hi_memory.mm0";
+
+--| The three-byte transfer count as a 64-bit word.
+theorem hi_three64: $ yb_bits u40 (Tb1 u1) $;
+--| Standard output's descriptor as a 64-bit word.
+theorem hi_one64: $ yb_bits u40 u1 $;
+--| The successful exit status as a 64-bit word.
+theorem hi_zero64: $ yb_bits u40 mz $;
+--| One descriptor gathers the three output bytes and leaves memory unchanged.
+theorem hi_join: $ wp1_join u1 hi_before mz u1 hi_text (Tb1 u1) hi_before $;
+--| A successful stdout write reports all three bytes and stores that count last.
+theorem hi_transfer: $ wp1_transfer u1 u1 hi_before mz u1 u10 hi_after hi_write (wp1_return mz) $;

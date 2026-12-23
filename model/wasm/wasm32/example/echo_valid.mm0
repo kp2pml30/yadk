@@ -1,0 +1,4 @@
+import "echo_cert.mm0";
+
+--| Validate every section, including the actual type, function, data and export vectors.
+theorem echo_valid: $ wasm32_valid echo_module $;

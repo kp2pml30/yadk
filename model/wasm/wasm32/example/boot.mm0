@@ -1,0 +1,15 @@
+import "entry.mm0";
+import "admit.mm0";
+
+--| Declared memory produces the all-zero byte vector at the minimum page count.
+theorem w32ex_alloc (C P B: class) (c: $ xSet C $) (lim: $ w32_limitsOk P P $)
+  (b: $ xSet B $) (size: $ B = seq_rep mz (pMul P u10000) $):
+  $ w32_allocStore (w32ex_single C P) (w32_store B mz mz) $;
+--| The first boot step chooses the allocated store and the module's segment lists.
+theorem w32ex_begin (F T D G E S: class)
+  (f: $ xSet F $) (t: $ xSet T $) (d: $ xSet D $) (g: $ xSet G $) (e: $ xSet E $)
+  (store: $ xSet S $) (alloc: $ w32_allocStore (w32ex_program F T D G E) S $):
+  $ w32_step (w32ex_program F T D G E) mz w32ex_initial mz (w32ex_elements S E) $;
+--| When there are no remaining element segments, advance to data.
+theorem w32ex_advance (M S: class) (store: $ xSet S $):
+  $ w32_step M mz (w32ex_elements S mz) mz (w32ex_data S) $;

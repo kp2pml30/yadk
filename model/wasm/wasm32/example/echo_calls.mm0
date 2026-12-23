@@ -1,0 +1,28 @@
+import "echo_boot.mm0";
+import "echo_vectors.mm0";
+
+--| Both arms run with one void label over the function label; there is no outer suffix.
+def echo_labels: class = $ seq_cons (w32_label (w32_sig mz mz) mz mz mz) hi_labels $;
+--| The active arm, with the current page, code and operand stack.
+def echo_arm (B C V: class): class = $ w32_run (w32_store B mz mz) C V mz echo_labels w32_afterRequest $;
+--| Resume the same arm with the entire operand stack consumed by the import.
+def echo_back (K: class): class = $ w32_toCaller K mz mz echo_labels w32_afterRequest $;
+--| A fresh read on the initialized page. The caller saves the load and if.
+def echo_input: class = $
+  w32_pending (w32_importId u2 wp1_module wp1_read) wp1_ioSig echo_args mz
+    (w32_store echo_before mz mz) (hi_back echo_test) $;
+--| A fresh write on the page after scatter and count store.
+def echo_output: class = $
+  w32_pending (w32_importId mz wp1_module wp1_write) wp1_ioSig hi_args mz
+    (w32_store echo_full mz mz) (echo_back hi_exitCode) $;
+--| Both arms invoke proc_exit with status zero, keeping their respective pages.
+def echo_end (B: class): class = $
+  w32_pending (w32_importId u1 wp1_module wp1_exit) wp1_exitSig hi_status mz
+    (w32_store B mz mz) (echo_back mz) $;
+
+--| Resolve each ordinary import call, collecting all operands in declaration order.
+theorem echo_receive: $
+  w32_step echo_module wp1_host (hi_run echo_before (seq_cons (w32_call u2) echo_test) echo_stack) mz echo_input $;
+theorem echo_send: $ w32_step echo_module wp1_host (echo_arm echo_full hi_calls hi_stack) mz echo_output $;
+theorem echo_stop (B: class) (b: $ xSet B $): $
+  w32_step echo_module wp1_host (echo_arm B hi_exitCode hi_status) mz (echo_end B) $;
