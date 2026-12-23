@@ -70,7 +70,7 @@
 							(at (λ (n) (mp* n (type x ty) j-t l-t w-s))))
 						(case (car i)
 							((sx_iRaw)
-								(lets ((u (list 'ab_puts j l w)) (t1 q wrap (octets x u (mp* 'sxf_putsSet j-t l-t w-s) ty)))
+								(lets ((u (list 'ab_puts j l w)) (t1 q wrap (octets x u '(La1i sxf_putsSet) ty)))
 									(values (let in ((a t1)) (if (equal? a u) t (list 'sx_Cons (cadr a) (in (caddr a))))) (tr (at 'sxf_pRaw) q (wrap p)))))
 							((sx_iQuad) (values (list 'ab_quad_put (list 'ab_quad x) t) (tr (at 'sxf_pQuad) `(sylc ab_quad_putEq ,refl ,p))))
 							(else (values (list 'ab_quad_put (list 'ab_quad_at l x) t) (tr (at 'sxf_pLab) `(sylc ab_quad_putEq ,refl ,p)))))))))
