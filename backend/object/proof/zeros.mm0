@@ -1,0 +1,5 @@
+import "heapset.mm0";
+import "moves.mm0";
+--| A window of the free part of the arena is all 0 too, and a word in it is 0
+theorem obl_spaceIn (W P N J K: class): $ obl_space W P N -> (pNat J /\ pNat K) /\ ~ paLT N (pAdd J K) -> obl_space W (pAdd P J) K $;
+theorem obl_spaceLoad (W Q: class): $ obl_space W Q u8 -> mem_raw_loadRel W Q u8 mz $;
