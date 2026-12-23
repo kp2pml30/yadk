@@ -28,7 +28,8 @@ where they name #code{yart_proc_start} and its parameters, and ADR20.39 where it
 			octets, and no right to write them. No type and no op is added for it
 		#item
 			#strong{ADR23.6} The slots are #code{ok}, #code{fail}, #code{args}, #code{env}, #code{file_streams} and
-			#code{preopened_dirs}. #code{ok} and #code{fail} are the #code{code} values of ADR21.4
+			#code{preopened_dirs}. #code{ok} and #code{fail} are the #code{code} values of ADR21.4;
+			#code{fail} takes no argument, and on Linux it is always #code{exit(1)}
 		#item
 			#strong{ADR23.7} In #code{file_streams} 0, 1 and 2 are stdin, stdout and stderr, as always
 		#item

@@ -33,7 +33,7 @@ platform is proven to provide them. A direction; the contracts are not written a
 			#list(style: "-")
 				#item
 					#code{ok}, #code{fail}: #code{code} values, the ways to end. A jump to one ends the instance and is the
-					last event of the trace (Y7.4)
+					last event of the trace (Y7.4). #code{fail} takes no argument; on Linux it is always #code{exit(1)}
 				#item: #code{args}: the arguments of the program
 				#item: #code{env}: its environment
 				#item: #code{file_streams}: an object with a stream per slot; 0, 1 and 2 are stdin, stdout and stderr, as always
@@ -115,9 +115,6 @@ platform is proven to provide them. A direction; the contracts are not written a
 		#item
 			#strong{YTD7} Proposed: #code{yart_fs} opens only relative to a directory that was handed over; there is no
 			global open
-		#item
-			#strong{YTD8} What a program can say when it fails: #code{fail} takes no number. It may take some #code{any},
-			for a part of the program that has an entry of its own
 		#item
 			#strong{YTD9} Proposed: the slots of YT2.4 have the numbers 0 to 5 in the order written there, and a later one
 			goes to the end
