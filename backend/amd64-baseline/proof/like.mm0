@@ -1,0 +1,9 @@
+import "../../amd64-bootstrap/proof/sx/cat.mm0";
+import "../../amd64-bootstrap/proof/sx/len.mm0";
+import "movelist.mm0";
+--| The code of `I` is as long as that of `J`, if both are lists of instructions
+def abg_like (I J: class): wff =
+  $ sx_isList sxt_Ins I /\ sx_isList sxt_Ins J -> list_len (ab_puts I sx_noLabel sx_Nil) = list_len (ab_puts J sx_noLabel sx_Nil) $;
+--| The code of a body's end is as long for all labels and all addresses of its end
+theorem abg_endLen (S T L M P Q: class): $ (sx_isRegs S /\ sx_isBTerm T) /\ ((sx_isLabels L /\ sx_isNat P) /\ (sx_isLabels M /\ sx_isNat Q)) ->
+  list_len (ab_puts (bl_end S T L P) L sx_Nil) = list_len (ab_puts (bl_end S T M Q) M sx_Nil) $;
