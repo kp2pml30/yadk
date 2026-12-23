@@ -43,7 +43,7 @@
 			(named `(orld (iand Lid ,(ands same same)))))
 		(theorem F pub obl_storeNull ((N M H L A P Q class)) #"obl_store N M H L A P Q -> obl_entry A mz mz"
 			(named `(Lmpd Lid ,(elim '(w k) `(iand (La1i (obl_bits48 (iani ,(bkM-nat 0) ,(bkM-lt 0 (expt 2 48))))) (Lsyl obl_addrNull ,(pth 'anr 'anr 'anl 'anr 'anr)))))))
-		(theorem F obl_newMap ((H X Y S D class) (v h k set) (bound e set))
+		(theorem F obl_newMap ((H X Y S D class) (v k set) (bound e set))
 			#"(~ (X = mz /\ Y = mz) /\ (pNat v /\ ~ E. e pr v e e. H)) /\ (k = yo_refKind /\ (S = seq_rep (yo_ofObj mz) X /\ D = seq_rep mz Y)) -> yo_makes H X Y v (yb_set H v (yo_object k X Y S D))"
 			(named `(orrd (iand anll (iand anlr
 				(Lsyl congr_yb_set (iand ,same (iand ,same (Lsyl congr_yo_object (iand (Lsyl anl anr) (iand ,same (iand ,same (Lsyl anr anr)))))))))))))
