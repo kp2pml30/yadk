@@ -117,11 +117,12 @@
 				`(ax_mp tru (!! interpIndD x y ,c ,c ,c ,c
 					,(upto-by `(sylc absurd (Lsyl ordZeroLeast (Lsyl sktSize ,(snd 'anr))) ,(pth 'anr 'anl 'anl)))
 					(exp ,(upto-by `(Lsyl skd_uptoStep (iand (iand ,(snd (up 1)) ,(pth 'anl 'anl 'anr)) anr))))))))
-		(theorem F skd_slotsLen ((H class) (k s r l set) (bound n y set)) #"skt_slots H k s mz r l -> skd_len r l"
+		(theorem F skdSlotsLen ((H class) (k s r l set) (bound n y set)) #"skt_slots H k s mz r l -> skd_len r l"
 			(named (let ((nk '(Lsyl (sktSizeE ,(num 0)) Lid)))
 				(uses '(n) `(Lsyl (bi1i (!! skdFilledAt n)) (Lsyl (skdUptoE ,(num 0)) (iand (Lsyl skdUptoAll (Lsyl pSuccNat (sktSizeE ,(num 0)))) (iand (iand (Lsyl sktSuc (sktSizeE ,(num 0))) (La1i pZeroNat)) Lid))))
 					(map-ex '(y) `(Lsyl (!! skdFitsZ y ,(num 0)) ,(snd 'anr))
 						(renamed `((r . (opsSym (Lsyl skdSumZ ,(fst (snd 'anl)))))) (λ (lf rl eq) (rl '(skd_push r l (mz) y) 'anr))))))))
+		(theorem F skd_slotsLen ((H class) (k s r l set)) #"skt_slots H k s mz r l -> skd_len r l" (named 'skdSlotsLen))
 		(theorem F skdLenAt ((K L class) (bound y set)) #"skd_len K L <-> E. y skd_push K L mz y" (named '(ibii Lid Lid)))
 		(theorem F skdLenSame ((k r l set) (bound y z set)) #"skd_len k l /\ skd_len r l -> k = r"
 			(uses '(y) '(Lsyl (bi1i (!! skdLenAt y)) anl) `(Lsyl (skdLenOnly ,(num 0)) (iand anr
