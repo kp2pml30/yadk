@@ -1,0 +1,17 @@
+import "jumpty.mm0";
+import "envs.mm0";
+--| `G` without its name `K`, which becomes the name `K + 2` that the output uses for its own values
+def obl_but (G K: class) (.x .v: set): class = $ relationClass x v (~ x = K /\ pr x v e. G) $;
+theorem obl_butAt (G K X V: class) (hX: $ xSet X $) (hV: $ xSet V $): $ pr X V e. obl_but G K <-> ~ X = K /\ pr X V e. G $;
+theorem obl_butNames (L A G K N: class): $ obl_names L A G N -> obl_names L A (obl_but G K) N $;
+theorem obl_butOwn (G: class) (k: set): $ obl_own (obl_but G k) (ms (ms k)) $;
+--| Arguments that do not have the name are the same
+def obl_avoid (A K: class) (.i .x: set): wff = $ A. i A. x (pr i x e. A -> ~ x = K) $;
+theorem obl_avoidFrom (M K: class): $ obl_avoid M K -> obl_avoid (sxd_from1 M) K $;
+theorem obl_butArgs (G K A: class): $ obl_avoid A K -> yb_args (obl_but G K) A = yb_args G A $;
+theorem obl_butOk (G K A: class): $ obl_avoid A K /\ yb_argsOk G A -> yb_argsOk (obl_but G K) A $;
+--| The arguments of ref_new, with the object as the value of that name
+theorem obl_newArgs (G M V: class) (k: set) (hV: $ xSet V $): $ obl_avoid M k ->
+  yb_args (yb_set (obl_but G k) k V) (sxd_from1 (sxd_cons k M)) = yb_set (yb_args G (sxd_from1 (sxd_from1 M))) u1 V $;
+theorem obl_newOk (G M V: class) (k: set) (hV: $ xSet V $): $ obl_avoid M k /\ yb_argsOk G (sxd_from1 (sxd_from1 M)) ->
+  yb_argsOk (yb_set (obl_but G k) k V) (sxd_from1 (sxd_cons k M)) $;
