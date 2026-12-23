@@ -2,8 +2,8 @@
 	"spec": [
 		[
 			"refines-swapped",
-			"refines (elf_traces (sxd_bytes O)) (yb_traces (sxd_prog p))",
-			"refines (yb_traces (sxd_prog p)) (elf_traces (sxd_bytes O))"
+			"refines (elf_traces (sxd_bytes O)) (yt_traces p)",
+			"refines (yt_traces p) (elf_traces (sxd_bytes O))"
 		],
 		[
 			"any-input",
@@ -24,6 +24,16 @@
 			"less-is-greater",
 			"F = yb_ltu a b /\\ (N = u1 /\\ (paLT x y /\\ Z = u1",
 			"F = yb_ltu a b /\\ (N = u1 /\\ (paLT y x /\\ Z = u1"
+		],
+		[
+			"objects-on-the-bottom",
+			"ws_if (sx_head (yt_bottom P) = sym_Some)",
+			"ws_if (sx_head (yt_bottom P) = sym_None)"
+		],
+		[
+			"a-new-object-is-an-old-one",
+			"((pNat O /\\ ~ E. e pr O e e. H) /\\",
+			"((pNat O /\\ E. e pr O e e. H) /\\"
 		]
 	],
 	"source": [
@@ -31,7 +41,7 @@
 			"compiler-gives-its-input",
 			[
 				["bootstrap/yair-compiler/main.scm", "(('Some elf) `(ok ,elf))", "(('Some _) `(ok ,text))"],
-				["bootstrap/yair-compiler/export.mm0", "(sx_ok (sx_arg1 (yc_main__4 X1)))", "(sx_ok X1)"]
+				["bootstrap/yair-compiler/export.mm0", "(sx_ok (sx_arg1 (yc_main__5 X1)))", "(sx_ok X1)"]
 			],
 			"bootstrap/yair-compiler/correct",
 			"ycc_run"
@@ -57,7 +67,7 @@
 		],
 		[
 			"sub-is-read-as-add",
-			[["frontend/yair/text/program.scm", "('ySub `(Some (yOp (bSub ,w ,y ,z) ,w)))", "('ySub `(Some (yOp (bAdd ,w ,y ,z) ,w)))"]],
+			[["frontend/yair/text/program.scm", "('ySub (yr-is `(bSub ,w ,y ,z) w))", "('ySub (yr-is `(bAdd ,w ,y ,z) w))"]],
 			"frontend/yair/text/export/program",
 			"yr_op",
 			"statement"
