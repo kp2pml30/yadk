@@ -48,4 +48,53 @@
 						`(iand (iand (iand ,o (iand (iand (Lsyl abpD_natSet ,(pth w 'anl 'anr 'anr 'anl)) (La1i ,(num 8))) (iand ,s ,d)))
 								(Lsyl skv_here (iand ,o (Lsyl abpD_prSet (Lsyl abpD_prSet (Lsyl abpD_prSet (Lsyl abpD_prSet ,d)))))))
 							(mpbid (Lsyl sktLoadC ,(pth w 'anr 'anr)) ,(pth w 'anr 'anl))))))))))))
+
+		(def F skt_is ((H O V class) (dummy k set)) wff #"E. k skt_val H k O V")
+		(def F skt_rest ((H S P R L class) (dummy k set)) wff #"E. k skt_slots H k S P R L")
+		(define F (congr-lemmas F '((skt_is 3 #t) (skt_rest 5 #t))))
+		(theorem F sktIsAt ((H O V class) (bound k t r s l set))
+			#"skt_is H O V <-> E. k E. t E. r E. s E. l (V = pr t l /\ (skt_node H O t r s /\ skt_slots H k s mz r l))" (named '(ibii Lid Lid)))
+		(theorem F sktRestAt ((H S P R L class) (bound k set)) #"skt_rest H S P R L <-> E. k skt_slots H k S P R L" (named '(ibii Lid Lid)))
+		(theorem F sktNodeSets1 ((H O T R S class) (bound d set)) #"skt_node H O T R S -> (xSet O /\ xSet T) /\ (xSet R /\ xSet S)"
+			(let ((at '(Lsyl anl (bi1i (!! sktNodeAt d)))))
+				(uses '(d) '(Lsyl anr (bi1i (!! sktNodeAt d)))
+					`(iand (iand ,(pth 'anr 'anl 'anl 'anl) (Lsyl abpD_natSet (Lsyl anl (Lsyl ,at ,(up 1)))))
+						(iand (Lsyl abpD_natSet (Lsyl anl (Lsyl anr (Lsyl ,at ,(up 1))))) ,(pth 'anr 'anl 'anl 'anr 'anr 'anl))))))
+		(theorem F skt_nodeSets ((H O T R S class)) #"skt_node H O T R S -> (xSet O /\ xSet T) /\ (xSet R /\ xSet S)" (named 'sktNodeSets1))
+		(theorem F skt_keepC ((H G O T R S class)) #"skt_keeps H G /\ skt_node H O T R S -> skt_node G O T R S"
+			(let ((s (λ path (apply pth (cons '(Lsyl skt_nodeSets anr) path)))))
+				(named (with-sets `((q1 ,(s 'anl 'anl)) (q2 ,(s 'anl 'anr)) (q3 ,(s 'anr 'anl)) (q4 ,(s 'anr 'anr)))
+					(λ (d lf rl eq) (lf '(skt_node G q1 q2 q3 q4) `(sylc (!! skt_keep q1 q2 q3 q4) ,(fst (up d)) ,(rl '(skt_node H q1 q2 q3 q4) (snd (up d))))))))))
+		(define is-names '(k t r s l))
+		(theorem F sktIsKeep ((H G O V class) (bound k t r s l set)) #"skt_keeps H G /\ skt_is H O V -> skt_is G O V"
+			`(Lsyl (bi2i (!! sktIsAt k t r s l)) ,(map-ex is-names '(Lsyl (bi1i (!! sktIsAt k t r s l)) anr)
+				(let ((h (fst (up 1))))
+					`(iand ,(fst 'anr) (iand (Lsyl skt_keepC (iand ,h ,(pth 'anr 'anr 'anl))) (Lsyl (skt_slotsKeep ,(num 0)) (iand ,h ,(pth 'anr 'anr 'anr)))))))))
+		(theorem F pub skt_isKeep ((H G O V class)) #"skt_keeps H G /\ skt_is H O V -> skt_is G O V" (named 'sktIsKeep))
+		(theorem F pub skt_restNil ((H class) (s r set)) #"skt_rest H s r r mz"
+			(named `(ax_mp tru (Lsyl (bi2i (!! sktRestAt q1)) ,(put-as 'q1 (num 0) '(Lsyl skt_slotsI0 (mpbird (Lsyl bNatCong anr) (La1i pZeroNat))))))))
+		(theorem F sktLtL ((K M class)) #"pNat K /\ pNat M -> paLT K (ms (pAdd K M))" (proof (by lia)))
+		(theorem F sktLtR ((K M class)) #"pNat K /\ pNat M -> paLT M (ms (pAdd K M))" (proof (by lia)))
+		(theorem F sktRestCons ((H class) (s p r o v b set) (bound j f m k t r1 s1 l set))
+			#"(paLT p r /\ skv_is s p (yo_ofObj o)) /\ (skt_is H o v /\ skt_rest H s (ms p) r b) -> skt_rest H s p r (pr v b)"
+			(uses '(k t r1 s1 l) '(Lsyl (bi1i (!! sktIsAt k t r1 s1 l)) (Lsyl anl anr))
+				(uses '(m) `(Lsyl (bi1i (!! sktRestAt m)) ,(pth (up 1) 'anr 'anr))
+					(let* ((w (up 2)) (it (at 2 1)) (more 'anr) (nk `(Lsyl (sktSizeE ,(num 0)) ,(pth it 'anr 'anr))) (nm `(Lsyl (sktSizeE (ax_mp xSetS skvSucSet)) ,more)) (n2 `(iand ,nk ,nm))
+							(d (λ (p) `(Lsyl ,p ,(up 2)))))
+						`(Lsyl (bi2i (!! sktRestAt j)) ,(put-in 'j 'f `(Lsyl abpD_natSet (Lsyl pSuccNat (sylc pAddNat ,nk ,nm)))
+							(renamed `((j . ,put-eq)) (λ (lfj rlj eqj) (renamed `((v . ,(d (fst it)))) (λ (lf rl eq)
+								(rl '(skt_slots H j s p r (pr v b)) `(Lsyl skt_slotsI (iand
+									(iand
+										(iand (iand ,(pth (up 4) 'anl 'anl) (iand ,(rlj '(paLT k j) (d `(Lsyl sktLtL ,n2))) ,(rlj '(paLT m j) (d `(Lsyl sktLtR ,n2)))))
+											(iand ,(pth (up 4) 'anl 'anr) ,(d (pth it 'anr 'anl))))
+										(iand ,(d (pth it 'anr 'anr)) ,(d more)))
+									,(rlj '(pNat j) (d `(Lsyl pSuccNat (sylc pAddNat ,nk ,nm)))))))))))))))))
+		(theorem F pub skt_restCons ((H class) (s p r o v b set))
+			#"(paLT p r /\ skv_is s p (yo_ofObj o)) /\ (skt_is H o v /\ skt_rest H s (ms p) r b) -> skt_rest H s p r (pr v b)" (named 'sktRestCons))
+		(theorem F sktIsNode ((H class) (o t r s l set) (bound k k1 t1 r1 s1 l1 set)) #"skt_node H o t r s /\ skt_rest H s mz r l -> skt_is H o (pr t l)"
+			(uses '(k) '(Lsyl (bi1i (!! sktRestAt k)) anr)
+				`(Lsyl (bi2i (!! sktIsAt k1 t1 r1 s1 l1)) ,(let ((names '(k1 t1 r1 s1 l1)))
+					(foldr (λ (n p) (put-as n V p)) (renamed (zip (λ (n i) (cons n (at 6 (+ i 1)))) names (iota 1 1 6)) (λ (lf rl eq)
+						`(iand ,(eq '(pr t1 l1)) ,(rl '(and (skt_node H o t1 r1 s1) (skt_slots H k1 s1 mz r1 l1)) `(iand ,(fst (up 6)) ,(at 6 1)))))) names)))))
+		(theorem F pub skt_isNode ((H class) (o t r s l set)) #"skt_node H o t r s /\ skt_rest H s mz r l -> skt_is H o (pr t l)" (named 'sktIsNode))
 ))
