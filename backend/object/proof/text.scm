@@ -38,6 +38,7 @@
 			(define (nats t)
 				(cond
 					((assoc t facts) => (λ (f) (cons (cdr f) same)))
+					((equal? t '(sx_Nil)) '((La1i sx_isList_Nil) . (La1i sxd_natsNil)))
 					((eq? (car t) 'ol_xs) (value t (cons `(Lsyl ol_xsTy ,(car (nats (cadr t)))) same)))
 					(else
 						(let ((x (nat (cadr t))) (r (nats (caddr t))))

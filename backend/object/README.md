@@ -19,9 +19,10 @@ To take `oKind`, `oSlots` and `oOctets`, `ref_new` will have to write the reserv
 
 ## What a proof of it does not say
 
-The proof in `proof/` is not finished. It is to say that each history of the output is one of the source, where a source without a
-step may do anything. That leaves open:
+`obl_lower` (`proof/correct.mm0`): if `ol_program` gives a program for a typed one, that is typed too, and each history of it is one
+of the source, where a source without a step may do anything. That leaves open:
 
+- **Silence.** `refines` (`model/trace.mm0`) compares histories only. An output that runs on forever in silence is allowed
 - **Refusals.** It is about the programs that the pass takes. A pass that refuses all of them satisfies it
 - **Allocation.** `ref_new` may always take its second target, but for an object of 0 slots and 0 octets. So a pass whose `ref_new`
   never finds room satisfies it too. That one succeeds while the arena has room is a theorem of its own, not stated yet

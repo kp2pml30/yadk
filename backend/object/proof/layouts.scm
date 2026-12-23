@@ -38,7 +38,7 @@
 		(theorem F obl_layBelow ((B N M class)) #"pNat B /\ pNat N -> paLT B N /\ paLT N M -> paLT B M" (proof (by lia :cert ((0 1) (1 1)))))
 
 		(theorem F obl_blocksSized () #"sxx_allSized sxt_BBlock" '(!! ax_gen x (Lsyl sx_isBBlockSized (Lsyl sx_isBBlock_elE (Lsyl sx_elOf Lid)))))
-		(theorem F obl_natFin ((y set) (bound n set)) #"pNat y -> finiteNat y" '(!! eex n @ mpbid (Lsyl bFin (Lsyl (bi1i mSetEq) anr)) anl))
+		(theorem F obl_layFin ((y set) (bound n set)) #"pNat y -> finiteNat y" '(!! eex n @ mpbid (Lsyl bFin (Lsyl (bi1i mSetEq) anr)) anl))
 		(theorem F obl_lenNil () #"natv (list_len sx_Nil) = mz" '(mEqTr (ax_mp (ax_mp (ax_mp sx_isList_Nil (ax_mp obl_blocksSized sx_isListSized)) sxa_lenN) natvEq) natv_Z))
 		(theorem F obl_lenNat ((L class)) #"sx_isList sxt_BBlock L -> pNat (natv (list_len L))" '(Lsyl natvNat (sylc list_lenTy Lid (La1i obl_blocksSized))))
 		(theorem F obl_lenCons ((H L class)) #"sx_isBBlock H /\ sx_isList sxt_BBlock L -> natv (list_len (sx_Cons H L)) = ms (natv (list_len L))"
@@ -88,7 +88,7 @@
 					(same (λ (d b w i) `(Lmpd ,(at d i) (Lsyl (!! obl_layIs ,b ,w) ,(fst (at d 1)))))) (b-is-c `(mEqTrd (opsSym ,(same 5 'b1 'w1 2)) ,(same 5 'c1 'w1 3))))
 				(named `(Lmpd (Lsyl anr (Lsyl obl_layAll anl)) (!! eximd l (exp (iand (iand
 					(!! iald b1 (!! iald d1 (exp (Lmpd (Lmpd anr (Lsyl (!! eal d1) (Lsyl (!! eal b1) ,(pth (lay 2) 'anl 'anl)))) (exp
-						(Lsyl (!! obl_layWord w1) (iand (Lmpd anr (Lsyl (!! obl_layIn b1) ,(snd (at 3 1)))) (iand (Lsyl (!! obl_natFin n1)(Lsyl anl anr))
+						(Lsyl (!! obl_layWord w1) (iand (Lmpd anr (Lsyl (!! obl_layIn b1) ,(snd (at 3 1)))) (iand (Lsyl (!! obl_layFin n1)(Lsyl anl anr))
 							,(mps 'obl_layBelow `(iand (Lsyl anl anr) (Lsyl obl_lenNat ,(pth (up 3) 'anl))) `(iand (Lsyl anr anr) ,(pth (up 3) 'anr)))))))))))
 					(!! iald b1 (!! iald c1 (!! iald d1 (exp (exp (mEqTrd ,(same 3 'b1 'c1 2) (opsSym ,(same 3 'b1 'd1 3)))))))))
 					(!! iald b1 (!! iald c1 (!! iald w1 (!! iald d1 (!! iald e1 (exp (exp (exp (exp (Lmpd (sylc xElL (Lsyl xEq1 (opsSym ,b-is-c)) anr) (Lmpd anlr

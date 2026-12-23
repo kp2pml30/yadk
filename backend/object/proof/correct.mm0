@@ -1,0 +1,6 @@
+import "heads.mm0";
+import "runs.mm0";
+--| The lowering is correct: what it gives for a typed program is a typed program of the bottom machine, and each history of that
+--| is one of the program with objects. It gives none for a program that it does not take
+theorem obl_lower (P B: class): $ sx_isList sxt_OBlock P -> ol_program P = sx_Some B ->
+  sx_isList sxt_BBlock B /\ refines (yb_traces (sxd_prog B)) (yo_traces (yod_prog P)) $;
