@@ -62,6 +62,8 @@ SX-verified all none bootstrap/sx-compiler/top/verified bootstrap/sx-compiler/to
 SX-link all none bootstrap/sx-compiler/top/cat bootstrap/sx-compiler/top/cat.mm0
 SX-says all none bootstrap/sx-compiler/top/cat-says bootstrap/sx-compiler/top/cat-says.mm0
 SX-self all none bootstrap/sx-compiler/top/self-says bootstrap/sx-compiler/top/self-says.mm0
+yair-compiler all none bootstrap/yair-compiler/correct bootstrap/yair-compiler/correct.mm0
+yair-compiler-runs all none bootstrap/yair-compiler/runs bootstrap/yair-compiler/runs.mm0
 SX-run all none bootstrap/sx-compiler/fast/run bootstrap/sx-compiler/fast/run.mm0
 linux-trace all none model/linux/trace/all model/linux/trace/all.mm0
 linux-io fast none model/linux/io-history model/linux/io-history.mm0

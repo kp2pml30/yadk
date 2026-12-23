@@ -1,0 +1,41 @@
+#use(std/code)
+#use(std/xref)
+
+#section{Dialect int}::
+
+Arithmetic on words. A dialect of the bottom subset that a backend takes. It has no state, no obligation and no event: every
+op gives a value on all operands of the right types. The model is #code{model/yair/bottom/int.mm0}. Terms are those of
+#doc-ref("yair/core")
+
+#section{Words}
+	#list(style: "-")
+		#item
+			#strong{YI1.1} A word of #code{w} bits is a number below #code{2^w}, for #code{w} from 1 to 64; it has no sign
+		#item
+			#strong{YI1.2} Operands are names (Y5.6), but for the widths and counts below, which are numbers in the text of
+			the op and stand before the operand
+
+#section{Ops}
+	#list(style: "-")
+		#item
+			#strong{YI2.1} #code{(int_add x y)}, #code{(int_sub x y)}: #code{x + y} and #code{x - y} modulo #code{2^w}, for
+			#code{x} and #code{y} of the same width #code{w}, which is that of the result. Nothing says that it wrapped
+		#item
+			#strong{YI2.2} #code{(int_eq x y)}, #code{(int_ltu x y)}: a #code{(bv 1)}, 1 where #code{x = y} or
+			#code{x < y}, else 0, for #code{x} and #code{y} of the same width
+		#item
+			#strong{YI2.3} #code{(int_zext k x)}: the number #code{x} as a word of #code{k} bits; #code{k} is not below the
+			width of #code{x}
+		#item
+			#strong{YI2.4} #code{(int_trunc k x)}: #code{x} modulo #code{2^k}, a word of #code{k} bits; #code{k} is at least 1
+			and not above the width of #code{x}
+		#item
+			#strong{YI2.5} #code{(int_shl k x)}, #code{(int_lshr k x)}: #code{x * 2^k} modulo #code{2^w}, and the whole part
+			of #code{x / 2^k}, for #code{x} of #code{w} bits, which is the width of the result. The count #code{k} is any
+			number, and from #code{w} on the result is 0: it is not taken modulo the width, as amd64 does
+		#item
+			#strong{YI2.6} Where a width does not fit YI2.1 to YI2.4 the program is not valid (Y1.5)
+
+#section{Open}
+	#list(style: "-")
+		#item: #strong{YID1} Shifts by a word instead of a constant, products, quotients and compares of signed words
