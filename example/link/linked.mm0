@@ -1,0 +1,6 @@
+import "main.mm0";
+import "../../backend/amd64-bootstrap/proof/scmem.mm0";
+--| The client linked with the module: nothing is assumed any more
+theorem ma_links: $ yl_links ma_prog ac_prog ac_N mz (ac_Q ac_J) (ac_R ac_J ac_F) mz mz mz mz mz $;
+theorem ma_linked: $ yl_safe (yo_start (yl_or ma_prog ac_prog)) (yo_step (yl_or ma_prog ac_prog)) $;
+theorem ma_linkedExits (h e c: set): $ h ec. yo_traces (yl_or ma_prog ac_prog) /\ (io_has h e /\ e = linux_amd64_exitEvent c) -> c = Tb1 u1 \/ c = u1 $;
