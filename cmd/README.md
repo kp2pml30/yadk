@@ -15,6 +15,20 @@ cmd/sxv.sh cat.sx cat.elf cat.run --says bootstrap/sx-compiler/top/cat-says
 
 `sxv.sh` ends with success only when `mm0-c` accepts the theorems, `joined.mm0` trusts just the primitives of `elab/hello/primitives.allow`, so UNIT adds no axiom, and the octets of `sxv_text` and `sxv_out` in it are those of `TEXT` and `OUT`
 
+## The YAIR compiler
+
+It is an SX program (`bootstrap/yair-compiler/main.scm`), so an ELF of the SX compiler makes it, with no certified run (BS1.3). `yc.elf` then takes the raw text of the bottom subset, as `example/yair/hello.yair`:
+
+```sh
+ya-elab -I . elab/tests/sx-text/elf.scm bootstrap/yair-compiler/main.scm sx-yair-compiler yc-main yc text
+sxc.elf <yc.sx >yc.elf
+yc.elf <example/yair/hello.yair >hello
+```
+
+- **What it guarantees**: `yc_compiles` in `bootstrap/yair-compiler/runs.mm0`, whose comments name the 1 thing it takes from a real machine
+- **A refusal**: exit 1 and no output. `cmd/yc.scm`, the same compiler in ya-lisp, says which rule and where
+- **A text with proof slots**: `cmd/yair-erase.scm` writes its raw text. It is untrusted, and the theorem is about what it wrote
+
 ## A large program
 
 A text of 6.6 KB takes about half an hour on 1 thread, one of 70 KB hours. Run such a compile as a service of its own, so that it outlives the terminal and running out of memory ends nothing else:
