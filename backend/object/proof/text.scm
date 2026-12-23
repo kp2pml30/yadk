@@ -19,8 +19,11 @@
 		(define ops
 			'((sx_bConst 2 0 1) (sx_bAddr 2 0) (sx_bAdd 2 1 2) (sx_bSub 2 1 2) (sx_bEq 2 0 1) (sx_bLtu 2 0 1) (sx_bZext 2 0 1)
 				(sx_bTrunc 2 0 1) (sx_bShl 2 1 2) (sx_bLshr 2 0 1) (sx_bWord 2 0) (sx_bLoad 2 0 1) (sx_bStore 2 0 1 2)))
-		(define (decoder facts)
-			(define (nat t)
+		# VALUES, if given, has proofs of the values of terms that are others than the usual ones
+		(define (decoder facts . values)
+			(define (value t r) (let ((v (and (pair? values) (assoc t (car values))))) (if v (cons (car r) (cdr v)) r)))
+			(define (nat t) (value t (nat-of t)))
+			(define (nat-of t)
 				(cond
 					((assoc t facts) => (λ (f) (cons (cdr f) same)))
 					((number-of t) => (λ (n) (cons `(La1i ,(sxb-isnat n)) (sxb-natv n))))
@@ -34,7 +37,7 @@
 			(define (nats t)
 				(cond
 					((assoc t facts) => (λ (f) (cons (cdr f) same)))
-					((eq? (car t) 'ol_xs) (cons `(Lsyl ol_xsTy ,(car (nats (cadr t)))) same))
+					((eq? (car t) 'ol_xs) (value t (cons `(Lsyl ol_xsTy ,(car (nats (cadr t)))) same)))
 					(else
 						(let ((x (nat (cadr t))) (r (nats (caddr t))))
 							(cons `(sylc sx_isList_Cons (Lsyl sx_isNat_el ,(car x)) ,(car r))

@@ -7,7 +7,7 @@
 		(backend object proof tac)
 		(prefix (only (backend object proof arrive) F) backend/object/proof/arrive:)
 		(prefix (only (backend object proof sizes) F) backend/object/proof/sizes:))
-	(export F)
+	(export F new new-of)
 	(begin
 		(define F (unit "backend/object/proof/new"))
 		(import-unit F backend/object/proof/arrive:F)
