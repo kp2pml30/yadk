@@ -1,63 +1,66 @@
 #use(std/code)
 #use(std/xref)
+#index-prefix("WF")
 
 #section{WASM Frontend}::
 
 WASM to #doc-ref("yair/core") (F1, R3.1)
 
+#index-sections
+
 #section{Source Semantics}
-	#list(style: "-")
-		#item: #strong{WF1.1} The WASM specification, with every choice it leaves to the implementation fixed or kept as stated below
-		#item: #strong{WF1.2} Stack exhaustion is deterministic: a budget #code{B} in value slots, see WF6
-		#item: #strong{WF1.3} NaN bits stay nondeterministic (Q1); a deterministic mode canonicalizes them (Q1.1)
+	#list(indexed: #t)
+		#item: The WASM specification, with every choice it leaves to the implementation fixed or kept as stated below
+		#item: Stack exhaustion is deterministic: a budget #code{B} in value slots, see #ref{WF6}
+		#item: NaN bits stay nondeterministic (Q1); a deterministic mode canonicalizes them (Q1.1)
 		#item
-			#strong{WF1.4} #code{memory.grow} and #code{table.grow} fail only at the declared maximum, never by choice of the
+			#code{memory.grow} and #code{table.grow} fail only at the declared maximum, never by choice of the
 			implementation
 
 #section{Theorem}
-	#list(style: "-")
-		#item: #strong{WF2.1} #code{safe (compile w)} for every valid module #code{w}, with no #code{assume} in the output (Y1.3, Y8.5)
-		#item: #strong{WF2.2} Every behavior of #code{compile w} is a behavior of #code{w} under budget #code{B}
+	#list(indexed: #t)
+		#item: #code{safe (compile w)} for every valid module #code{w}, with no #code{assume} in the output (#ref{Y1.3}, #ref{Y8.5})
+		#item: Every behavior of #code{compile w} is a behavior of #code{w} under budget #code{B}
 
 #section{Values}
-	#list(style: "-")
-		#item: #strong{WF3.1} #code{i32}, #code{i64}: #code{(bv 32)}, #code{(bv 64)}, ops of the #code{int} dialect
-		#item: #strong{WF3.2} #code{f32}, #code{f64}: #code{(bv 32)}, #code{(bv 64)}, ops of the #code{float} dialect
+	#list(indexed: #t)
+		#item: #code{i32}, #code{i64}: #code{(bv 32)}, #code{(bv 64)}, ops of the #code{int} dialect
+		#item: #code{f32}, #code{f64}: #code{(bv 32)}, #code{(bv 64)}, ops of the #code{float} dialect
 		#item
-			#strong{WF3.3} #code{funcref}: index into the function table of the instance; #code{externref}: opaque
+			#code{funcref}: index into the function table of the instance; #code{externref}: opaque
 			#code{(bv 64)} given by the host
-		#item: #strong{WF3.4} #code{v128}: later, #code{(bv 128)} and a #code{simd} dialect
+		#item: #code{v128}: later, #code{(bv 128)} and a #code{simd} dialect
 
 #section{Instance State}
 	YAIR state is block parameters and memories only, so everything else of an instance lives in memories, except
-	#code{code} values (WF4.3, WF5.6)
+	#code{code} values (#ref{WF4.3}, #ref{WF5.6})
 
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{WF4.1} Each WASM memory: 1 YAIR memory of address width 32, or 64 for memory64
+			Each WASM memory: 1 YAIR memory of address width 32, or 64 for memory64
 			#list(style: "-")
 				#item: mapped set: the prefix #code{[0, size)}; the size in pages is kept in the instance memory
 				#item
 					access: compare with the size, jump to the trap block or #code{load} / #code{store} with the theorem that the
 					compare gives
-		#item: #strong{WF4.2} #code{instance}: globals, memory sizes, table sizes
+		#item: #code{instance}: globals, memory sizes, table sizes
 		#item
-			#strong{WF4.3} #code{tables}: each WASM table is 1 YAIR table of #code{any} (Y2.6); an entry is the
+			#code{tables}: each WASM table is 1 YAIR table of #code{any} (#ref{Y2.6}); an entry is the
 			#code{code} value of a function entry block made #code{any}
-		#item: #strong{WF4.4} #code{stack}: frames, mapped size #code{8 × B} octets
-		#item: #strong{WF4.5} Data and element segments: written by an init block that runs before #code{start}
+		#item: #code{stack}: frames, mapped size #code{8 × B} octets
+		#item: Data and element segments: written by an init block that runs before #code{start}
 
 #section{Functions And Control}
-	#list(style: "-")
-		#item: #strong{WF5.1} Function: an entry block with the WASM parameters plus #code{sp}, #code{used} and #code{ret}
+	#list(indexed: #t)
+		#item: Function: an entry block with the WASM parameters plus #code{sp}, #code{used} and #code{ret}
 		#item
-			#strong{WF5.2} #code{block}, #code{loop}, #code{if}: split into YAIR blocks at every join and loop header;
+			#code{block}, #code{loop}, #code{if}: split into YAIR blocks at every join and loop header;
 			#code{br} is #code{jump}
-		#item: #strong{WF5.3} #code{br_table}: nested #code{branch}; a table of #code{code} values (Y7.3) needs #doc-ref("yair/ref")
-		#item: #strong{WF5.4} Operand stack: #code{let} names, and block parameters across a split
-		#item: #strong{WF5.5} Locals: slots of the frame; promoting them to block parameters is an optimization
+		#item: #code{br_table}: nested #code{branch}; a table of #code{code} values (#ref{Y7.3}) needs #doc-ref("yair/ref")
+		#item: Operand stack: #code{let} names, and block parameters across a split
+		#item: Locals: slots of the frame; promoting them to block parameters is an optimization
 		#item
-			#strong{WF5.6} #code{call}: store live values into the frame, save own #code{ret}, #code{jump} to the callee entry
+			#code{call}: store live values into the frame, save own #code{ret}, #code{jump} to the callee entry
 			with #code{ret} set to the continuation block
 			#list(style: "-")
 				#item
@@ -65,66 +68,68 @@ WASM to #doc-ref("yair/core") (F1, R3.1)
 					table that grows beside the stack; returning casts it back with a proof from the stack invariant, nothing
 					is checked
 		#item
-			#strong{WF5.7} #code{call_indirect}: bounds check on the table, #code{table-get}, #code{is} against the
+			#code{call_indirect}: bounds check on the table, #code{table-get}, #code{is} against the
 			expected signature, #code{cast} and #code{jump-indirect}; either failure traps
-		#item: #strong{WF5.8} #code{return}: #code{jump-indirect} to #code{ret} with #code{errored = 0} and the results
-		#item: #strong{WF5.9} Tail calls: #code{jump} to the callee with the own #code{ret}, frame released first
+		#item: #code{return}: #code{jump-indirect} to #code{ret} with #code{errored = 0} and the results
+		#item: Tail calls: #code{jump} to the callee with the own #code{ret}, frame released first
 		#item
-			#strong{WF5.10} Trap: #code{jump} to 1 block doing #code{(exit 1)}; nothing unwinds (Y8.4)
+			Trap: #code{jump} to 1 block doing #code{(exit 1)}; nothing unwinds (#ref{Y8.4})
 			#list(style: "-")
 				#item
 					#code{unreachable}, access out of bounds, division by 0, overflow of #code{div_s} and #code{trunc},
 					#code{call_indirect} mismatch, stack exhaustion
 
 #section{Stack Budget}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{WF6.1} Cost of a function: slots of its parameters and locals, plus its maximal operand stack height,
+			Cost of a function: slots of its parameters and locals, plus its maximal operand stack height,
 			plus a constant for #code{ret} and #code{used}; all known from validation
 			#list(style: "-")
 				#item: #code{v128} counts as 2 slots
 		#item
-			#strong{WF6.2} #code{used}: a word passed through every call; the entry block adds the cost and traps when the sum
+			#code{used}: a word passed through every call; the entry block adds the cost and traps when the sum
 			exceeds #code{B}
 		#item
-			#strong{WF6.3} The trap point is defined by #code{used} on the source module, never by #code{sp}: optimizations
+			The trap point is defined by #code{used} on the source module, never by #code{sp}: optimizations
 			may shrink frames, they may not move the trap
 		#item
-			#strong{WF6.4} Invariant: octets of #code{stack} in use #code{≤ 8 × used}; with WF4.4 it gives #code{writable} for
+			Invariant: octets of #code{stack} in use #code{≤ 8 × used}; with #ref{WF4.4} it gives #code{writable} for
 			every frame access
-		#item: #strong{WF6.5} A host function declares its cost in its contract
+		#item: A host function declares its cost in its contract
 
 #section{Code Contracts}
-	#list(style: "-")
-		#item: #strong{WF7.1} WASM code may loop forever, which YAIR allows (Y5.4)
-		#item: #strong{WF7.2} Every continuation and table entry has a #code{code} contract
+	#list(indexed: #t)
+		#item: WASM code may loop forever, which YAIR allows (#ref{Y5.4})
+		#item: Every continuation and table entry has a #code{code} contract
 		#item
-			#strong{WF7.3} These contracts are circular: the instance invariant says each table entry is safe to enter under
-			the instance invariant; blocked on YD2
+			These contracts are circular: the instance invariant says each table entry is safe to enter under
+			the instance invariant; blocked on #ref{YD2}
 			#list(style: "-")
 				#item
 					its candidate restriction suffices: table entries and saved #code{ret} values are #code{code} values of blocks
 					from a fixed list
 
 #section{Host}
-	#list(style: "-")
-		#item: #strong{WF8.1} Imported function: an imported block with a contract (Y4.3), or a #code{sys} op
-		#item: #strong{WF8.2} Exported function: an exported entry block
+	#list(indexed: #t)
+		#item: Imported function: an imported block with a contract (#ref{Y4.3}), or a #code{sys} op
+		#item: Exported function: an exported entry block
 
 #section{Scope}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{WF9.1} First: WASM 1.0, multi-value, sign extension, saturating truncation, bulk memory, multi-memory,
+			First: WASM 1.0, multi-value, sign extension, saturating truncation, bulk memory, multi-memory,
 			tail calls
-		#item: #strong{WF9.2} Later: SIMD, threads, exceptions, memory64
-		#item: #strong{WF9.3} Not planned: GC, the Component Model; host components are a separate YAIR design
+		#item: Later: SIMD, threads, exceptions, memory64
+		#item: Not planned: GC, the Component Model; host components are a separate YAIR design
+
+#index-sections(#f)
 
 #section{Open}
-	#list(style: "-")
+	#list(prefix: "D")
 		#item
-			#strong{WFD1} The constant of WF6.1 and whether cost counts slots or octets: it is observable, changing it later
+			The constant of #ref{WF6.1} and whether cost counts slots or octets: it is observable, changing it later
 			changes which programs trap
-		#item: #strong{WFD2} #code{memory.grow}: #code{wasm_mem_grow} of the dialect of WASM memory (YW2.4)
-		#item: #strong{WFD3} #code{B}: fixed per instance, or supplied by the host at start
-		#item: #strong{WFD4} Multiple instances and linking of WASM modules: 1 #code{instance} memory each, or 1 shared layout
-		#item: #strong{WFD5} Fuel / gas metering: another counter beside #code{used} (Y8.3), or out of scope
+		#item: #code{memory.grow}: #code{wasm_mem_grow} of the dialect of WASM memory (#ref{YW2.4})
+		#item: #code{B}: fixed per instance, or supplied by the host at start
+		#item: Multiple instances and linking of WASM modules: 1 #code{instance} memory each, or 1 shared layout
+		#item: Fuel / gas metering: another counter beside #code{used} (#ref{Y8.3}), or out of scope

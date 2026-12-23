@@ -54,8 +54,8 @@
 			[
 				[
 					"bootstrap/sx-compiler/top/verified.scm",
-					"(iand ,tP ,(is tK 2))",
-					"(iand ,tP ,(is tL 3))"
+					"(cons 'objects (is tK 2))",
+					"(cons 'objects (is tL 3))"
 				]
 			],
 			"bootstrap/sx-compiler/top/verified",

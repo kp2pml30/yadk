@@ -1,28 +1,31 @@
 #use(std/code)
 #use(std/xref)
+#index-prefix("Y")
 
 #section{YAIR Core}::
 
 The core language: frontends compile into it, backends compile it into machine code
 
-#section{Principles}
-	#list(style: "-")
+#index-sections
+
+#section(n: 0){Principles}
+	#list(indexed: #t)
 		#item
-			#strong{Y0.1} Minimal core; integers, floats, memory, the kinds of objects and their makers, atomics, host
+			Minimal core; integers, floats, memory, the kinds of objects and their makers, atomics, host
 			calls are dialects
-		#item: #strong{Y0.2} Every obligation is proven explicitly: an op that can go wrong has a proof slot, nothing is inferred
-		#item: #strong{Y0.3} No own logic (P1): a proposition is an MM0 formula, a proof is an MM0 theorem
-		#item: #strong{Y0.4} No hidden state: no call stack, no frames, no pointer kinds, no provenance
-		#item: #strong{Y0.5} Proofs are erased: they never change what the machine does
+		#item: Every obligation is proven explicitly: an op that can go wrong has a proof slot, nothing is inferred
+		#item: No own logic (P1): a proposition is an MM0 formula, a proof is an MM0 theorem
+		#item: No hidden state: no call stack, no frames, no pointer kinds, no provenance
+		#item: Proofs are erased: they never change what the machine does
 
 #section{Layers}
-	#list(style: "-")
-		#item: #strong{Y1.1} Raw program: the code with proof slots removed; its semantics is defined for every validated program and includes UB
+	#list(indexed: #t)
+		#item: Raw program: the code with proof slots removed; its semantics is defined for every validated program and includes UB
 		#item
-			#strong{Y1.2} Checked program: every slot is filled; checking yields the MM0 theorem #code{safe p}: UB is reached
+			Checked program: every slot is filled; checking yields the MM0 theorem #code{safe p}: UB is reached
 			only through a false #code{assume}, and every block keeps its contract
 		#item
-			#strong{Y1.3} A frontend is certifying or verified (A2)
+			A frontend is certifying or verified (A2)
 			#list(style: "-")
 				#item
 					certifying: emits a checked program per source program, every slot filled; its lowering is the definition
@@ -30,44 +33,44 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item
 					verified: the source has its own semantics; #code{safe (compile w)} and refinement are proven once for
 					all #code{w}, and no slot is filled
-		#item: #strong{Y1.4} Backends consume a raw program plus #code{safe p}
-		#item
-			#strong{Y1.6} The lowering templates of a certifying frontend are the ops of a dialect of that frontend and
+		#item: Backends consume a raw program plus #code{safe p}
+		#item(n: 6)
+			The lowering templates of a certifying frontend are the ops of a dialect of that frontend and
 			are kept with it
-		#item
-			#strong{Y1.5} Validation comes before both layers and needs no proofs: every name is defined, every operand
+		#item(n: 5)
+			Validation comes before both layers and needs no proofs: every name is defined, every operand
 			and every jump argument has the type its position asks for; a program that fails it is rejected and has no
 			semantics
 
 #section{State}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{Y2.1} Values: words and opaque values
+			Values: words and opaque values
 			#list(style: "-")
 				#item: #code{(bv n)}: a word of #code{n ≥ 1} bits
 				#item
-					opaque: #code{(code t ...)}, a block to jump to whose parameters have the types #code{t ...} (Y6.2);
-					types added by dialects (Y10.1)
+					opaque: #code{(code t ...)}, a block to jump to whose parameters have the types #code{t ...} (#ref{Y6.2});
+					types added by dialects (#ref{Y10.1})
 				#item
-					#code{any}: a #code{code} value made one (Y6.10), an object (Y2.7), or a value of a dialect type that
-					its dialect says is one; words are not, and a span is not (YS1.2)
+					#code{any}: a #code{code} value made one (#ref{Y6.10}), an object (#ref{Y2.7}), or a value of a dialect type that
+					its dialect says is one; words are not, and a span is not (#ref{YS1.2})
 				#item
-					an opaque value has no conversion to or from bits; the only equality is #code{any-eq} (Y6.14), and
-					only with the right to compare (Y6.15)
+					an opaque value has no conversion to or from bits; the only equality is #code{any-eq} (#ref{Y6.14}), and
+					only with the right to compare (#ref{Y6.15})
 		#item
-			#strong{Y2.2} The core has no address space. That of a process is the state of the dialect
+			The core has no address space. That of a process is the state of the dialect
 			#doc-ref("yair/mem_raw"); a memory of WASM is a value of #doc-ref("yair/wasm-mem"); a program that uses
-			neither has none. What the core has in place of a memory is the store of objects (Y2.7)
-		#item: #strong{Y2.3} Thread: the current block and the values of its parameters
-		#item: #strong{Y2.4} Ghost state: exists only in the logic, erased from the machine (permissions, Y9.2)
+			neither has none. What the core has in place of a memory is the store of objects (#ref{Y2.7})
+		#item: Thread: the current block and the values of its parameters
+		#item: Ghost state: exists only in the logic, erased from the machine (permissions, #ref{Y9.2})
 		#item
-			#strong{Y2.5} Trace: the events emitted so far, by dialect ops, by calls to unlinked imports and by jumps to the
-			#code{code} values of the host (ADR21.7)
+			Trace: the events emitted so far, by dialect ops, by calls to unlinked imports and by jumps to the
+			#code{code} values of the host (#ref{ADR21.7})
 		#item
-			#strong{Y2.6} An opaque value is kept in a block parameter, or in a slot of an object (Y2.7); the core has
+			An opaque value is kept in a block parameter, or in a slot of an object (#ref{Y2.7}); the core has
 			no other place for one
 		#item
-			#strong{Y2.7} Objects: the core has a store of them. An object has a kind (Y2.8), slots, and octets
+			Objects: the core has a store of them. An object has a kind (#ref{Y2.8}), slots, and octets
 			#list(style: "-")
 				#item: a slot holds an #code{any} and no word; the octets hold plain data
 				#item
@@ -75,38 +78,38 @@ The core language: frontends compile into it, backends compile it into machine c
 					#code{any_kind v}, #code{any_numSlots v} and #code{any_numOctets v}
 				#item
 					a dialect may keep state of its own beside them for objects of its kind, such as what a weak
-					reference points to (Y10.7)
+					reference points to (#ref{Y10.7})
 				#item
 					slots and octets are counted, not measured: nothing here says how wide a slot is, where the kind is
-					kept, or that an object has an address (Y10.8)
-				#item: the core makes no object: a maker is an op of the dialect that owns the kind (Y10.7)
+					kept, or that an object has an address (#ref{Y10.8})
+				#item: the core makes no object: a maker is an op of the dialect that owns the kind (#ref{Y10.7})
 		#item
-			#strong{Y2.8} Kind: every #code{any} has one, a word of the 1 width that the platform fixes
+			Kind: every #code{any} has one, a word of the 1 width that the platform fixes
 			#list(style: "-")
 				#item
-					its lowest 4 bits say what everyone may do with such a value (Y6.15): bit 0 compare, bit 1 read, bit 2
+					its lowest 4 bits say what everyone may do with such a value (#ref{Y6.15}): bit 0 compare, bit 1 read, bit 2
 					write, bit 3 that it is a #code{code} value; the rest names a class
 				#item: a kind with bit 1 or bit 2 is one of objects. A #code{code} value has the kind 8, bit 3 alone
 				#item
 					the opaque kind is 0: nobody may do more with such an object than pass it, store it in a slot and ask its
-					kind, except by a right that was handed over (Y6.15). It is the same for every maker, so it does not tell
+					kind, except by a right that was handed over (#ref{Y6.15}). It is the same for every maker, so it does not tell
 					who made the object. Proposed: it is of the core, as a contract names it for modules of any dialect; the
-					core has no maker of one (YR9.5)
+					core has no maker of one (#ref{YR9.5})
 				#item
-					every other kind belongs to 1 dialect; the numbers are fixed for an image (Y10.6, YD28), and nothing
+					every other kind belongs to 1 dialect; the numbers are fixed for an image (#ref{Y10.6}, #ref{YD28}), and nothing
 					lets a program conclude that it knows them all
 
 #section{Syntax}
-	#list(style: "-")
-		#item: #strong{Y3.1} S-expressions as read by the Lisp reader: a comment starts with #code{#} and a space, a word in hexadecimal is #code{#xff}; a formula is a raw string #code{#"..."}, which has no escapes and ends at the next #code{"}
+	#list(indexed: #t)
+		#item: S-expressions as read by the Lisp reader: a comment starts with #code{#} and a space, a word in hexadecimal is #code{#xff}; a formula is a raw string #code{#"..."}, which has no escapes and ends at the next #code{"}
 		#item
-			#strong{Y3.2} Inside a formula
+			Inside a formula
 			#list(style: "-")
 				#item: a parameter or #code{let} name is its value
 				#item: everything else is MM0 notation of the logic library; the notation in this file is illustrative until R0.2
 				#item: conjunction is #code{/\}, disjunction #code{\/}; a formula does not contain #code{"}
 		#item
-			#strong{Y3.3} A name is an MM0 identifier: a letter or #code{_}, then letters, digits and #code{_}; it is used
+			A name is an MM0 identifier: a letter or #code{_}, then letters, digits and #code{_}; it is used
 			in MM0 as written
 			#list(style: "-")
 				#item
@@ -114,17 +117,17 @@ The core language: frontends compile into it, backends compile it into machine c
 					#code{int_addZero}
 
 #section{Module}
-	#list(style: "-")
-		#item: #strong{Y4.2} #code{(block name ...)}, see Y5
-		#item: #strong{Y4.3} #code{(import name ...)}: a block contract without a body
-		#item: #strong{Y4.4} #code{(export name)}
+	#list(indexed: #t)
+		#item(n: 2): #code{(block name ...)}, see #ref{Y5}
+		#item: #code{(import name ...)}: a block contract without a body
+		#item: #code{(export name)}
 		#item
-			#strong{Y4.5} #code{(dialect name)}: makes the ops #code{name_*} available
+			#code{(dialect name)}: makes the ops #code{name_*} available
 			#list(style: "-")
 				#item
 					the proofs of a module are checked against an MM0 file that holds the core and the dialects the module
 					declares, and nothing else: no proof of it, however indirect, uses a theorem of another dialect
-				#item: a theorem proven so holds in every larger file, so linking keeps it (Y11.2)
+				#item: a theorem proven so holds in every larger file, so linking keeps it (#ref{Y11.2})
 
 #section{Blocks}
 	#code(lang: "plain")
@@ -135,61 +138,61 @@ The core language: frontends compile into it, backends compile it into machine c
 			op ...
 			terminator)
 
-	#list(style: "-")
-		#item: #strong{Y5.1} The only unit of code: there are no functions and no calls
-		#item: #strong{Y5.2} Parameters are words or opaque values; ghost parameters are logic variables, erased
-		#item: #strong{Y5.3} #code{pre}: a formula over parameters, ghost parameters and the state at entry
-		#item: #strong{Y5.4} No termination claim: any block may run forever, see Y8.3
+	#list(indexed: #t)
+		#item: The only unit of code: there are no functions and no calls
+		#item: Parameters are words or opaque values; ghost parameters are logic variables, erased
+		#item: #code{pre}: a formula over parameters, ghost parameters and the state at entry
+		#item: No termination claim: any block may run forever, see #ref{Y8.3}
 		#item
-			#strong{Y5.5} Body: straight-line ops, then 1 terminator; #code{branch} makes it a tree, there are no joins and no
+			Body: straight-line ops, then 1 terminator; #code{branch} makes it a tree, there are no joins and no
 			loops inside a block
-		#item: #strong{Y5.6} #code{(let x op)} names a result; no shadowing; operands are names, never nested ops
-		#item: #strong{Y5.7} Contract of a block: entered in a state satisfying #code{pre}, it does not reach UB
+		#item: #code{(let x op)} names a result; no shadowing; operands are names, never nested ops
+		#item: Contract of a block: entered in a state satisfying #code{pre}, it does not reach UB
 		#item
-			#strong{Y5.8} An obligation is a formula over the entry state: the state at an op is a term built from the entry
+			An obligation is a formula over the entry state: the state at an op is a term built from the entry
 			state and earlier results, so no proof goes stale
 			#list(style: "-")
 				#item
 					hypotheses available: #code{pre}, every earlier #code{assume}, #code{have} and #code{choose} formula, the
 					conditions of enclosing #code{branch} arms
-		#item: #strong{Y5.9} A slot holds the name of an MM0 theorem whose statement is the obligation
+		#item: A slot holds the name of an MM0 theorem whose statement is the obligation
 
 #section{Core Ops}
-	#list(style: "-")
-		#item: #strong{Y6.1} #code{(const n v)}: the word #code{v} of #code{n} bits
+	#list(indexed: #t)
+		#item: #code{(const n v)}: the word #code{v} of #code{n} bits
 		#item
-			#strong{Y6.2} #code{(addr b)}: the #code{code} value of block #code{b}
+			#code{(addr b)}: the #code{code} value of block #code{b}
 			#list(style: "-")
 				#item: its type lists the types of the parameters of #code{b}; ghost parameters are not a part of it
 				#item: the only fact about it: #code{code (addr b) Q} where #code{Q} is #code{pre} of #code{b}
 				#item
 					it has no address at this level: no op of the core and no axiom yields one; #doc-ref("yair/code-ptr") gives it a word
 				#item: no axiom says that the #code{code} values of 2 blocks differ, so a backend may give them 1 address
-		#item
-			#strong{Y6.5} #code{(assume #"P")}: no obligation; UB when #code{P} is false; the only source of UB in a checked
+		#item(n: 5)
+			#code{(assume #"P")}: no obligation; UB when #code{P} is false; the only source of UB in a checked
 			program
-		#item: #strong{Y6.6} #code{(have #"P" thm)}: no effect; obligation #code{P}, kept as a hypothesis
+		#item: #code{(have #"P" thm)}: no effect; obligation #code{P}, kept as a hypothesis
 		#item
-			#strong{Y6.7} #code{(choose n #"x => P" thm)}: any word #code{x} of #code{n} bits satisfying #code{P}; the only
+			#code{(choose n #"x => P" thm)}: any word #code{x} of #code{n} bits satisfying #code{P}; the only
 			source of nondeterminism in the core
 			#list(style: "-")
 				#item: obligation: #code{∃ x, P}
-		#item
-			#strong{Y6.10} #code{(to-any v)}: the opaque value #code{v} as an #code{any}, for a type that may be one
-			(Y2.1); #code{v} itself if it is an #code{any}
-		#item
-			#strong{Y6.12} #code{(cast t v thm)}: the #code{any} value #code{v} as a value of type #code{t}, nothing checked
+		#item(n: 10)
+			#code{(to-any v)}: the opaque value #code{v} as an #code{any}, for a type that may be one
+			(#ref{Y2.1}); #code{v} itself if it is an #code{any}
+		#item(n: 12)
+			#code{(cast t v thm)}: the #code{any} value #code{v} as a value of type #code{t}, nothing checked
 			#list(style: "-")
 				#item: obligation: #code{v} came from a value of type #code{t}
 				#item
 					no op tells the type of a #code{code} value at run time: #code{any-get-kind} tells only that it is
 					one. A frontend that must check a signature keeps a mark of its own beside the value
 		#item
-			#strong{Y6.13} #code{(any-get-kind v)}: the kind of the #code{any} value #code{v} (Y2.8), a word; no
-			obligation. A branch on a bit of it gives a right (Y6.15), also to code that came without a proof. A contract
+			#code{(any-get-kind v)}: the kind of the #code{any} value #code{v} (#ref{Y2.8}), a word; no
+			obligation. A branch on a bit of it gives a right (#ref{Y6.15}), also to code that came without a proof. A contract
 			that leaves the kind of a value open lets a program observe a choice, so it says the kind or that it is opaque
 		#item
-			#strong{Y6.14} #code{(any-eq a b thm)}: a #code{(bv 1)}; obligation
+			#code{(any-eq a b thm)}: a #code{(bv 1)}; obligation
 			#code{any_comparable a /\ any_comparable b}
 			#list(style: "-")
 				#item
@@ -206,46 +209,46 @@ The core language: frontends compile into it, backends compile it into machine c
 					the above and from what the maker says of a new object; where nothing could, the maker says
 					whether they are 1 value
 		#item
-			#strong{Y6.15} Rights: #code{any_readable v}, #code{any_writable v} and #code{any_comparable v} are formulas
-			over a value and the state. A #code{code} value has none of them. A bound in Y6.17 to Y6.19 is a formula, so it
+			Rights: #code{any_readable v}, #code{any_writable v} and #code{any_comparable v} are formulas
+			over a value and the state. A #code{code} value has none of them. A bound in #ref{Y6.17} to #ref{Y6.19} is a formula, so it
 			needs no right; a count is read at run time only with the right to read
 			#list(style: "-")
 				#item
-					the core proves a right from its bit in the kind (Y2.8), in every module and without condition. As the
+					the core proves a right from its bit in the kind (#ref{Y2.8}), in every module and without condition. As the
 					kind of a value never changes, neither does such a right
 				#item
-					any other right comes from the dialect that owns the kind, by a theorem under a condition (Y10.7), or is a
-					fact that the maker of the object gives (YR9.5) and a #code{pre} hands on
+					any other right comes from the dialect that owns the kind, by a theorem under a condition (#ref{Y10.7}), or is a
+					fact that the maker of the object gives (#ref{YR9.5}) and a #code{pre} hands on
 				#item
-					a right that a maker gave holds in every later state: it is ghost state (Y2.4) that only grows, and no
+					a right that a maker gave holds in every later state: it is ghost state (#ref{Y2.4}) that only grows, and no
 					op takes it back. It does not say that nobody else writes; that is a promise of its own
 				#item
 					an op whose right does not hold is UB, whatever the layout would allow, so no proof gets a right from the
 					opaque kind or from what the op would do
 		#item
-			#strong{Y6.16} #code{(any-num-slots v thm)}, #code{(any-num-octets v thm)}: the 2 counts, words of the 1 width
+			#code{(any-num-slots v thm)}, #code{(any-num-octets v thm)}: the 2 counts, words of the 1 width
 			that the platform fixes; obligation #code{any_readable v}. They are facts about the value: no op changes
 			them
 		#item
-			#strong{Y6.17} #code{(any-read-slot v i thm)}: the #code{any} in slot #code{i}; obligation
+			#code{(any-read-slot v i thm)}: the #code{any} in slot #code{i}; obligation
 			#code{any_readable v /\ i < any_numSlots v}
 		#item
-			#strong{Y6.18} #code{(any-write-slot v i x thm)}: puts the #code{any} value #code{x} into slot #code{i};
+			#code{(any-write-slot v i x thm)}: puts the #code{any} value #code{x} into slot #code{i};
 			obligation #code{any_writable v /\ i < any_numSlots v}
 		#item
-			#strong{Y6.19} #code{(any-read-octets n v a thm)}: #code{n} bits at octet #code{a}, little endian; obligation
+			#code{(any-read-octets n v a thm)}: #code{n} bits at octet #code{a}, little endian; obligation
 			#code{any_readable v /\ a + n/8 <= any_numOctets v}. #code{(any-write-octets n v a x thm)} likewise, with
 			#code{any_writable v}
 
 #section{Terminators}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{Y7.1} #code{(jump b (args) (ghost-args) thm)}
+			#code{(jump b (args) (ghost-args) thm)}
 			#list(style: "-")
 				#item: obligation: #code{pre} of #code{b} at the current state
-				#item: the number and types of the arguments match the parameters of #code{b}, by validation (Y1.5)
+				#item: the number and types of the arguments match the parameters of #code{b}, by validation (#ref{Y1.5})
 		#item
-			#strong{Y7.2} #code{(jump-indirect v (args) thm)}: #code{v} is a #code{code} value whose type matches the
+			#code{(jump-indirect v (args) thm)}: #code{v} is a #code{code} value whose type matches the
 			arguments, by validation
 			#list(style: "-")
 				#item: obligation: #code{code v Q}, and #code{Q} of the arguments and the current state
@@ -253,126 +256,126 @@ The core language: frontends compile into it, backends compile it into machine c
 					#code{code v Q}: #code{v} is the #code{code} value of a block that, entered with arguments and state in
 					#code{Q}, does not reach UB
 		#item
-			#strong{Y7.3} #code{(branch c body body)}: #code{c} is a #code{(bv 1)}; the 1st body runs under the hypothesis
+			#code{(branch c body body)}: #code{c} is a #code{(bv 1)}; the 1st body runs under the hypothesis
 			#code{c = 1}, the 2nd under #code{c = 0}. There is no terminator of more ways: such a branch is a
-			#code{jump-indirect} to a #code{code} value taken from a slot of an object by its number (YR10.3)
+			#code{jump-indirect} to a #code{code} value taken from a slot of an object by its number (#ref{YR10.3})
 		#item
-			#strong{Y7.4} No terminator ends a program. An instance ends by a #code{jump-indirect} to #code{ok} or
-			#code{fail}, #code{code} values in the slots of the object that it was given at its start (YT2.4 of
-			#doc-ref("yart/index")); the jump is the last event of the trace (Y2.5)
+			No terminator ends a program. An instance ends by a #code{jump-indirect} to #code{ok} or
+			#code{fail}, #code{code} values in the slots of the object that it was given at its start (#ref{YT2.4} of
+			#doc-ref("yart/index")); the jump is the last event of the trace (#ref{Y2.5})
 		#item
-			#strong{Y7.5} A dialect may add a terminator. A maker of objects is one: it can fail, and what lives across
-			it is then exactly the arguments it passes on (Y8.9). Proposed: such a terminator has 2 ways at most, as
+			A dialect may add a terminator. A maker of objects is one: it can fail, and what lives across
+			it is then exactly the arguments it passes on (#ref{Y8.9}). Proposed: such a terminator has 2 ways at most, as
 			#code{branch} has
 
 #section{Conventions Built On The Core}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{Y8.1} Call: a jump passing a continuation, a #code{code} value; return: #code{jump-indirect} to it
+			Call: a jump passing a continuation, a #code{code} value; return: #code{jump-indirect} to it
 			#list(style: "-")
 				#item: the callee states #code{code ret Q} in its #code{pre}, see Example
 		#item
-			#strong{Y8.2} Stack: a range of #code{mem_raw} and a word pointing into it, both ordinary; or frame objects
+			Stack: a range of #code{mem_raw} and a word pointing into it, both ordinary; or frame objects
 			#list(style: "-")
-				#item: a range holds octets only: a saved continuation is a #code{code} value and goes into a slot of an object (Y2.6)
+				#item: a range holds octets only: a saved continuation is a #code{code} value and goes into a slot of an object (#ref{Y2.6})
 				#item: "needs at most #code{n} octets of stack" is the #code{pre} formula #code{writable (sp - n) n}
 				#item: recursion error: compare #code{sp} with the limit, jump to the error path
 				#item: frames are not a concept; a frontend wanting a frame count passes a counter
 				#item: the layout is chosen by the frontend, so the bound and the point of exhaustion are the same on every backend
 		#item
-			#strong{Y8.3} Termination: not a notion of the core
+			Termination: not a notion of the core
 			#list(style: "-")
 				#item: fuel, when wanted: a counter word decremented on every jump that can close a cycle, error path at 0
 				#item: a termination theorem, when wanted, is stated and proven in the logic about the program; no slot asks for it
 		#item
-			#strong{Y8.4} Errors: the continuation takes #code{errored : (bv 1)} as its 1st argument, details are stored
+			Errors: the continuation takes #code{errored : (bv 1)} as its 1st argument, details are stored
 			elsewhere
 			#list(style: "-")
 				#item: a frontend may pass a separate handler continuation instead; both are plain jumps
-				#item: a WASM trap is a jump to #code{fail} (Y7.4)
+				#item: a WASM trap is a jump to #code{fail} (#ref{Y7.4})
 		#item
-			#strong{Y8.5} UB of C: the frontend emits #code{assume}; the WASM frontend emits none, so its output has no UB
+			UB of C: the frontend emits #code{assume}; the WASM frontend emits none, so its output has no UB
 			syntactically
 		#item
-			#strong{Y8.6} NaN (Q1): #code{float_*} ops are specified through #code{choose} over the allowed bit patterns; Q1.1
+			NaN (Q1): #code{float_*} ops are specified through #code{choose} over the allowed bit patterns; Q1.1
 			canonicalizes right after
 		#item
-			#strong{Y8.7} Refined types: a word plus a named MM0 predicate in #code{pre}, such as #code{aligned4 a}
+			Refined types: a word plus a named MM0 predicate in #code{pre}, such as #code{aligned4 a}
 			#list(style: "-")
 				#item: alignment is asked by no op; a language that requires it states the predicate or an #code{assume}
 				#item: a fact about a value always holds; which facts about memory survive a store is said by its dialect
 		#item
-			#strong{Y8.8} Backtrace: a walk over the frames the frontend keeps (Y8.2), given their layout; a frame records
+			Backtrace: a walk over the frames the frontend keeps (#ref{Y8.2}), given their layout; a frame records
 			an id of its function, since a #code{code} value has no address
 		#item
-			#strong{Y8.9} Collected heap: an object is live when it is in a block parameter or reached from one through
-			slots (Y2.7), so block parameters are the root set and no stack map exists. Slots are of the core, so this
-			needs to know no dialect, except one that keeps state of its own in an object (Y10.7)
+			Collected heap: an object is live when it is in a block parameter or reached from one through
+			slots (#ref{Y2.7}), so block parameters are the root set and no stack map exists. Slots are of the core, so this
+			needs to know no dialect, except one that keeps state of its own in an object (#ref{Y10.7})
 
 #section{Concurrency}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{Y9.1} State becomes a set of threads over 1 store of objects and 1 state of the dialects;
+			State becomes a set of threads over 1 store of objects and 1 state of the dialects;
 			#code{thread_spawn} is a dialect op
 			taking a #code{code} value
 		#item
-			#strong{Y9.2} Permissions are ghost state: per octet, #code{excl t}, #code{shared ts} or #code{atomic}
+			Permissions are ghost state: per octet, #code{excl t}, #code{shared ts} or #code{atomic}
 			#list(style: "-")
 				#item: #code{readable} and #code{writable} are formulas over it, not kinds of pointer
 				#item: ghost ops move permissions; a thread gives away only what it holds
 		#item
-			#strong{Y9.3} #code{ord}, an operand of every access of a memory dialect: #code{na}, #code{rlx}, #code{acq},
+			#code{ord}, an operand of every access of a memory dialect: #code{na}, #code{rlx}, #code{acq},
 			#code{rel}, #code{sc}; #code{na} in sequential code
 			#list(style: "-")
 				#item: #code{na} needs a held permission, so it is race free and behaves sequentially
 				#item: the others need #code{atomic} and follow the weak memory model
 		#item
-			#strong{Y9.4} Weak memory model: operational and view-based: a location holds timestamped messages, a thread holds
+			Weak memory model: operational and view-based: a location holds timestamped messages, a thread holds
 			a view
 		#item
-			#strong{Y9.5} Y5.8 holds as written only for state the thread owns; facts about shared state must be stable under
+			#ref{Y5.8} holds as written only for state the thread owns; facts about shared state must be stable under
 			steps of other threads
 		#item
-			#strong{Y9.6} A race on an object is not UB: the rights of Y6.15 may hold without condition, and
-			#code{assume} stays the only source of UB (Y6.5)
+			A race on an object is not UB: the rights of #ref{Y6.15} may hold without condition, and
+			#code{assume} stays the only source of UB (#ref{Y6.5})
 			#list(style: "-")
 				#item: a read of a slot gives a value that was written to that slot, whole: a slot never tears
 				#item: a read of octets gives, for each octet, one that was written to it; an access of several octets may tear
-				#item: which writes a read may see is said by the memory model (Y9.4)
+				#item: which writes a read may see is said by the memory model (#ref{Y9.4})
 				#item
 					such a program is not deterministic. One that must be proves that it has no race, with the
-					permissions of Y9.2 (YD27)
+					permissions of #ref{Y9.2} (#ref{YD27})
 
 #section{Dialects}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{Y10.1} A dialect is a set of ops and of opaque types (Y2.1); an op declares
+			A dialect is a set of ops and of opaque types (#ref{Y2.1}); an op declares
 			#list(style: "-")
 				#item: operand and result types
 				#item: its obligation
 				#item: its transition as an MM0 relation over state and trace; it must take finitely many steps
-				#item: beside ops it may bring terminators (Y7.5), kinds of objects and theorems (Y10.7)
+				#item: beside ops it may bring terminators (#ref{Y7.5}), kinds of objects and theorems (#ref{Y10.7})
 		#item
-			#strong{Y10.2} A backend supports a dialect by giving, per op, a lowering and a theorem that the lowering refines
+			A backend supports a dialect by giving, per op, a lowering and a theorem that the lowering refines
 			the transition, and per opaque type a representation
 		#item
-			#strong{Y10.3} The compiler correctness theorem is parametric over the dialects in use and over the bottom
-			layer (Y10.8)
+			The compiler correctness theorem is parametric over the dialects in use and over the bottom
+			layer (#ref{Y10.8})
 		#item
-			#strong{Y10.4} Planned: #code{int}, #code{float}, #code{thread}, #code{mem_raw}, #code{code_ptr},
+			Planned: #code{int}, #code{float}, #code{thread}, #code{mem_raw}, #code{code_ptr},
 			#code{wasm_mem}, #code{ref},
 			#code{span}, and 1 dialect of system calls per platform
 		#item
-			#strong{Y10.5} Instead of Y10.2, a dialect may come with a proven YAIR to YAIR lowering into other dialects and
+			Instead of #ref{Y10.2}, a dialect may come with a proven YAIR to YAIR lowering into other dialects and
 			runtime code; no backend then knows it. Planned this way: garbage collection
 		#item
-			#strong{Y10.6} A program that can compile at run time fixes its world. Code made by a #code{compile} that is
+			A program that can compile at run time fixes its world. Code made by a #code{compile} that is
 			a function of the language itself must agree with the program it joins, so 1 program image has 1 set of
 			dialects, of features, of representations and calling conventions, and 1 collector, chosen when the image is
 			built
 			#list(style: "-")
 				#item
-					the freedom of a backend, of a lowering or of a bottom layer to choose (Y10.2, Y10.5, Y10.8, Y13.5) is
+					the freedom of a backend, of a lowering or of a bottom layer to choose (#ref{Y10.2}, #ref{Y10.5}, #ref{Y10.8}, #ref{Y13.5}) is
 					used once per image, never per module and never at run time
 				#item: proposed: the compiler inside the image lowers the dialects it was built with and refuses any other
 				#item
@@ -382,29 +385,29 @@ The core language: frontends compile into it, backends compile it into machine c
 					proposed: another collector or another representation is another image; a value from one is foreign
 					to it
 		#item
-			#strong{Y10.7} A dialect may own kinds (Y2.8). For each it gives a maker and the bits of Y2.8, which are the
+			A dialect may own kinds (#ref{Y2.8}). For each it gives a maker and the bits of #ref{Y2.8}, which are the
 			rights that hold without condition. For a right whose bit is 0 it may give a theorem that proves it for objects
 			of the kind under a condition on its own state
 			#list(style: "-")
 				#item
 					a module that does not use the dialect has none of these theorems, in a slot or inside a proof of its
-					own (Y4.5). Unless a bit of the kind or its #code{pre} gives
-					it a right, it can prove no obligation of Y6.14 and Y6.16 to Y6.19 for a value of such a kind: it can
+					own (#ref{Y4.5}). Unless a bit of the kind or its #code{pre} gives
+					it a right, it can prove no obligation of #ref{Y6.14} and #ref{Y6.16} to #ref{Y6.19} for a value of such a kind: it can
 					only pass the value on, keep it in a slot and ask its kind. No rule of its own says so
 				#item: a dialect adds kinds and ops and changes no module that was checked without it
 				#item
 					a kind may prove no right and bring ops of its own, such as a weak reference, whose target is state
-					of its dialect (Y2.7). What a collector must know of such a kind comes with the bottom layer
+					of its dialect (#ref{Y2.7}). What a collector must know of such a kind comes with the bottom layer
 		#item
-			#strong{Y10.8} Bottom layer: the layout of objects belongs to it, and it is written for a set of dialects
+			Bottom layer: the layout of objects belongs to it, and it is written for a set of dialects
 			#list(style: "-")
 				#item
-					it lowers the store of objects, #code{to-any}, #code{cast} and the ops Y6.13 to Y6.19, the makers
+					it lowers the store of objects, #code{to-any}, #code{cast} and the ops #ref{Y6.13} to #ref{Y6.19}, the makers
 					of the set, and brings the collector; it is a lowering from YAIR to YAIR with runtime code, proven to
-					refine the store, as Y10.5 has it for a dialect
-				#item: it chooses the representation of an #code{any}; that of every other opaque value stays with the backend (Y13.5)
+					refine the store, as #ref{Y10.5} has it for a dialect
+				#item: it chooses the representation of an #code{any}; that of every other opaque value stays with the backend (#ref{Y13.5})
 				#item
-					whatever the layout, a slot is written whole (Y9.6): one wider than the machine writes at once pays
+					whatever the layout, a slot is written whole (#ref{Y9.6}): one wider than the machine writes at once pays
 					for it where threads share objects
 				#item
 					no dialect fixes a layout, so a kind in an object header and a kind in a fat pointer are both
@@ -412,15 +415,15 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item
 					a generic layer gives every kind of slots and octets 1 layout, and a new such kind costs it nothing; a
 					layer written for 1 set may lay out each kind in its own way, for the speed of 1 language
-				#item: an image has 1 bottom layer (Y10.6)
+				#item: an image has 1 bottom layer (#ref{Y10.6})
 
 #section{Linking}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{Y11.1} Linking is the union of modules, each #code{import} resolved to a block whose contract implies the
+			Linking is the union of modules, each #code{import} resolved to a block whose contract implies the
 			imported one
 		#item
-			#strong{Y11.2} Blocks are checked against contracts only, never against bodies, so #code{safe} of the parts gives
+			Blocks are checked against contracts only, never against bodies, so #code{safe} of the parts gives
 			#code{safe} of the whole (B3)
 
 #section{Example}
@@ -453,47 +456,49 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item: #code{sum_done}: #code{pre /\ done = 1 -> code ret (r => true)}
 
 #section{Backends}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{Y13.1} Values live in registers and in a scratch area; a block has no loops, so the area has a static size
-			per thread and is not the stack of Y8.2
-		#item: #strong{Y13.2} Native: #code{jump} is a jump; recognizing Y8.1 and emitting #code{call} / #code{ret} is an optimization
-		#item: #strong{Y13.3} WASM: not specified
+			Values live in registers and in a scratch area; a block has no loops, so the area has a static size
+			per thread and is not the stack of #ref{Y8.2}
+		#item: Native: #code{jump} is a jump; recognizing #ref{Y8.1} and emitting #code{call} / #code{ret} is an optimization
+		#item: WASM: not specified
+		#item(n: 5)
+			Opaque values: the representation is chosen by the backend, except that of an #code{any}
+			(#ref{Y10.8}); a #code{code} value is a code address on native
 		#item
-			#strong{Y13.5} Opaque values: the representation is chosen by the backend, except that of an #code{any}
-			(Y10.8); a #code{code} value is a code address on native
-		#item
-			#strong{Y13.6} Objects never reach a backend: the bottom layer of the set of dialects in use (Y10.8) has
+			Objects never reach a backend: the bottom layer of the set of dialects in use (#ref{Y10.8}) has
 			lowered them before
 
+#index-sections(#f)
+
 #section{Open}
-	#list(style: "-")
-		#item
-			#strong{YD2} #code{code} contracts whose #code{Q} mentions #code{code}: circular, needs step indexing or a
+	#list(prefix: "D")
+		#item(n: 2)
+			#code{code} contracts whose #code{Q} mentions #code{code}: circular, needs step indexing or a
 			restriction
 			#list(style: "-")
 				#item
 					candidate restriction: the obligation is #code{v = addr b} for some #code{b} of a listed set of blocks, plus
-					#code{pre} of each; first-order, enough for WF7.3
-		#item: #strong{YD3} Reasoning about shared state (Y9.5): global invariant, rely / guarantee, or protocols
-		#item: #strong{YD4} Which weak memory model exactly, and whether load buffering is allowed
-		#item: #strong{YD5} Ghost ops of Y9.2: their list and obligations
-		#item: #strong{YD9} Size of the state terms of Y5.8 for long blocks (R0.3)
-		#item
-			#strong{YD13} #code{choose} over an arbitrary formula has no generic lowering, a backend needs a way to compute a
+					#code{pre} of each; first-order, enough for #ref{WF7.3}
+		#item: Reasoning about shared state (#ref{Y9.5}): global invariant, rely / guarantee, or protocols
+		#item: Which weak memory model exactly, and whether load buffering is allowed
+		#item: Ghost ops of #ref{Y9.2}: their list and obligations
+		#item(n: 9): Size of the state terms of #ref{Y5.8} for long blocks (R0.3)
+		#item(n: 13)
+			#code{choose} over an arbitrary formula has no generic lowering, a backend needs a way to compute a
 			witness: allow it only inside dialect op transitions, or attach an erased realizer. As written it is also a
-			way around the rights of Y6.15: a formula may say that 2 values are equal or what a slot holds, and asks none
-		#item
-			#strong{YD22} Content facts (Y8.7) proven instead of assumed: ownership and framing in contracts, what a block
+			way around the rights of #ref{Y6.15}: a formula may say that 2 values are equal or what a slot holds, and asks none
+		#item(n: 22)
+			Content facts (#ref{Y8.7}) proven instead of assumed: ownership and framing in contracts, what a block
 			leaves untouched across a jump; needed for a language whose types guarantee memory safety
-		#item
-			#strong{YD25} A maker in the core, #code{any-new} with the kind as an operand and an obligation that the
+		#item(n: 25)
+			A maker in the core, #code{any-new} with the kind as an operand and an obligation that the
 			dialect of the kind proves. As written each maker is lowered by the bottom layer, so a new kind of slots
-			and octets is not free under a generic one (Y10.8)
+			and octets is not free under a generic one (#ref{Y10.8})
 		#item
-			#strong{YD26} The grain of the rights (Y6.15): per value as written, or per slot and per octet, which a field
+			The grain of the rights (#ref{Y6.15}): per value as written, or per slot and per octet, which a field
 			that is written once needs
 		#item
-			#strong{YD27} Objects and threads: how the permissions of Y9.2 let a program prove that it has no race on an
-			object (Y9.6), and whether the ops Y6.17 to Y6.19 take #code{ord} (Y9.3) from the start
-		#item: #strong{YD28} Who gives kinds their numbers: a list in this specification, or each dialect, checked at linking
+			Objects and threads: how the permissions of #ref{Y9.2} let a program prove that it has no race on an
+			object (#ref{Y9.6}), and whether the ops #ref{Y6.17} to #ref{Y6.19} take #code{ord} (#ref{Y9.3}) from the start
+		#item: Who gives kinds their numbers: a list in this specification, or each dialect, checked at linking
