@@ -52,6 +52,12 @@
 			(by-cases '(mpbird (Lsyl slk_okC (Lsyl ws_ifT anr)) h1) '(mpbird (Lsyl slk_okC (Lsyl ws_ifF anr)) h2)))
 		(theorem F slk_either ((G p Q wff) (h1 #"G /\ p -> Q") (h2 #"G /\ ~ p -> Q")) #"G -> Q" (by-cases 'h1 'h2))
 
+		# -- A run, of equal arguments and results
+		(theorem F slkGvC ((C L E M X Y class)) #"X = Y -> (slk_gv C L E M X <-> slk_gv C L E M Y)" '(:steps (by congr)))
+		(theorem F slk_gvAs ((G wff) (C L E M X Y class) (e #"G -> X = Y") (h #"G -> slk_gv C L E M Y")) #"G -> slk_gv C L E M X" '(mpbird (Lsyl slkGvC e) h))
+		(theorem F slkRunC2 ((C L N X Y V W class)) #"X = Y /\ V = W -> (slk_run C L N X V <-> slk_run C L N Y W)" '(:steps (by congr)))
+		(theorem F slk_runC ((C L N X Y V W class)) #"X = Y -> V = W -> (slk_run C L N X V <-> slk_run C L N Y W)" '(exp slkRunC2))
+
 		# -- Values by parts
 		(theorem F slk_okArgs ((X S L class)) #"X = sx_node S L -> slk_ok X -> slk_oks L"
 			`(exp ,(open '(Lsyl (bi1i (!! slkNodeIs s l)) (Lsyl (ax_mp (! slkParts X mz) anl) (Lsyl anr anr)))

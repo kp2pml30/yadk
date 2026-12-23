@@ -1,10 +1,12 @@
 # The generator of links: from the text of a program and its export, that the program of the text, run by the source machine,
 # gives what the exported function `main` says. It is not trusted: what it makes is proved
-#   (sx-link NAME OCTETS PROGRAM [PREFIX [DEP-PREFIXES]])   for `generate`, in a unit with the export of PROGRAM under PREFIX
-#                                                           and (frontend sx link walk). It makes
-#   NAME               the program, as `ex_program` gives it for OCTETS (checked elsewhere): NAME_q<i> and NAME_b<i> the
-#                      parameters and the body of function i, NAME_l<i> the functions from i on
-#   NAME_table         the numbers of the constructors, and NAME_names: no 2 constructors have 1 number
+#   (sx-link NAME PROGRAM [PREFIX [DEP-PREFIXES]])   for `generate`, in a unit with the export of PROGRAM under PREFIX and
+#                                                    (frontend sx link walk). It makes
+#   NAME               the program, as `ex_program` gives it for the forms of PROGRAM and its deps (that a text has these is
+#                      checked elsewhere): NAME_q<i> and NAME_b<i> the parameters and the body of function i, NAME_l<i> the
+#                      functions from i on
+#   NAME_table         the numbers of the constructors, and NAME_names: no 2 constructors have 1 number. PROGRAM has to declare
+#                      those that input, output and `if` need: Z B0 B1 Nil Cons ok True False
 #   NAME_r<i>          a call of function i gives the value of its exported function
 #   NAME_gives         and so does the program, at the values of the type of the input
 # A walk goes down an expression E of the text, its checked form C and its exported value V together. What it makes at a node is
@@ -13,7 +15,8 @@
 (define-library (frontend sx link gen)
 	(import (owl toplevel)
 		(mm0 env)
-		(only (bootstrap sx lang sx) number->nat nat->number sx-program-deps sx-program-fns sx-fn-name sx-fn-params sx-fn-tvars sx-fn-body)
+		(only (bootstrap sx lang sx) number->nat nat->number sx-program-deps sx-program-fns sx-fn-name sx-fn-params sx-fn-tvars sx-fn-body sx-fn-source
+			sx-program-types sx-type-name sx-type-params sx-type-shapes)
 		(only (bootstrap sx enc gen) sx-sym-ne-decls)
 		(bootstrap sx export util)
 		(bootstrap sx export prove)
@@ -22,7 +25,6 @@
 		(only (frontend sx text terms) nat suc ne num-set)
 		(only (frontend sx text literal) num)
 		(only (frontend sx source eval) from-list)
-		(only (frontend sx text read) rd-text)
 		(only (frontend sx text program) ex-program))
 	(export sx-link)
 	(begin
@@ -38,10 +40,24 @@
 
 		# -- What the text defines
 
-		(define (sx-list l) (foldr (λ (x r) (list 'Cons (number->nat x) r)) 'Nil l))
 		(define (octets-number l) (fold (λ (n c) (+ (* 256 n) c)) 0 l))
 		(define (octets-of n) (let loop ((n n) (l '())) (if (= n 0) l (loop (quotient n 256) (cons (remainder n 256) l)))))
 		(define (name-number s) (octets-number (string->bytes (symbol->string s))))
+		(define (datum x)
+			(cond ((number? x) (list 'dNumber (number->nat x))) ((symbol? x) (list 'dName (number->nat (name-number x))))
+				(else (foldr (λ (x r) (list 'dPair (datum x) r)) 'dNil x))))
+		(define (program-forms prog)
+			(append-map
+				(λ (p)
+					(append
+						(map
+							(λ (t)
+								(let ((name (sx-type-name t)) (vars (sx-type-params t)))
+									(list 'define-type (if (null? vars) name (cons name vars))
+										(cons 'or (map (λ (sh) (let ((h (list 'quote (car sh)))) (if (null? (cdr sh)) h (cons h (cdr sh))))) (sx-type-shapes t))))))
+							(sx-program-types p))
+						(map sx-fn-source (sx-program-fns p))))
+				(append (sx-program-deps prog) (list prog))))
 		(define (datums d) (if (eq? d 'dNil) '() (cons (cadr d) (datums (caddr d)))))
 		(define (head-is? d s) (and (pair? d) (eq? (car d) 'dPair) (equal? (cadr d) (list 'dName (number->nat (name-number s))))))
 		# the names of the functions, as numbers, in the order of the text
@@ -182,7 +198,7 @@
 			(define (arity-of s) (any (λ (i) (let ((sh (assq s (list-ref i 3)))) (and sh (length (cdr sh))))) (cdr (assq 'infos w0))))
 			(define (head= x s) (list 'wceq (list 'sx_head x) (head s)))
 			(define (case-of s ds)
-				(find (λ (d) (or (equal? d (list 'wceq (cadr (cadr d)) (list (sym "sx_" (mm s))))) (and (eq? (car d) 'wa) (equal? (caddr (cadr d)) (head s))))) ds))
+				(find (λ (d) (if (nullary? d) (equal? (caddr d) (list (sym "sx_" (mm s)))) (equal? (caddr (cadr d)) (head s)))) ds))
 			(define (nullary? d) (eq? (car d) 'wceq))
 			(define (head-item info s)
 				(lets ((key (cadr info)) (vars (param-names info)) (is (λ (x) (append (cons (car info) vars) (list x)))) (n (arity-of s))
@@ -200,12 +216,12 @@
 														`(slk_cutNo ,set ,((cdr (assq 'ne w0)) (car (head (car other))) (car (head s))) ,(fields-eq n field)))))
 											(fold (λ (p _) (list 'La1i p)) p (iota 0 1 k))))))))
 					(list
-						(thm in (append (classes vars) (list (reg 'X 'class) (list 'bound 'x 'set '())))
-							(list 'wi (is 'X) (list 'wcel 'X (list 'slk_cut 'x (head s) (fields n '(cv x)))))
+						(thm in (append (classes vars) (list (reg 'X 'class) (list 'bound 'c 'set '())))
+							(list 'wi (is 'X) (list 'wcel 'X (list 'slk_cut 'c (head s) (fields n '(cv c)))))
 							`(!! ,(sym (car info) "Ind") ,@bound ,@(map case-proof ind)))
 						(thm (nm "_d_" key "_" (mm s)) (classes (append vars '(X)))
 							(list 'wi (is 'X) (list 'wi (head= 'X s) (list 'wceq 'X (list 'sx_node (head s) (fields n 'X)))))
-							`(Lsyl (!! slk_cutAt x ,(fields-eq n field)) (!! ,in x)))
+							`(Lsyl (!! slk_cutAt c ,(fields-eq n field)) (!! ,in c)))
 						(lets ((inv ((cdr (assq 'inv w0)) (is 'X))) (mine (case-of s (cdr inv)))
 								(cases (map
 									(λ (d)
@@ -436,7 +452,9 @@
 			(define (run i xs v) (list 'slk_run C P (term (number->nat i)) (list-of xs) v))
 			# facts H.. and that XS are fine, with each of the latter
 			(define (start w hyps xs)
-				(lets ((ctx (ctx-of w (append hyps (list (list 'slk_oks (list-of xs)))))) (oks (ctx-fact ctx (list 'slk_oks (list-of xs)))))
+				(known-fine (ctx-of w (append hyps (list (list 'slk_oks (list-of xs))))) xs))
+			(define (known-fine ctx xs)
+				(let ((oks (ctx-fact ctx (list 'slk_oks (list-of xs)))))
 					(fold (λ (ctx j) (hold ctx (list 'slk_ok (list-ref xs (- j 1))) (list 'Lsyl 'anl (nth-fine j oks)))) ctx (iota1 (length xs)))))
 			# G -> the run of function I at XS, by its body, which GIVES proves in its environment
 			(define (by-body w ctx i xs gives)
@@ -446,15 +464,78 @@
 			(define (function-items c tys)
 				(lets ((f (car c)) (i (number-of f)) (value helpers rec notes info tys (fn-exported (λ (m) (error* m)) env fns f (cdr c) tys))
 						(w (cons (cons 'tys tys) (with-calls w0 tys (λ (w ctx E K) (call-goal tys w ctx E K)) (λ (w ctx E) (typeof-of tys w ctx E)))))
-						(xs (caddr info)) (hyps (cadddr info)) (pmap (mapn cons (sx-fn-tvars f) (cadr info))))
-					(if rec (error* "recursive: " (sx-fn-name f)))
-					(values
-						(list
+						(xs (caddr info)) (hyps (cadddr info)) (pmap (mapn cons (sx-fn-tvars f) (cadr info)))
+						(direct-note (λ (t) (if (and (pair? t) (pair? (car t))) (map (λ (p) (cons (car p) (direct f (cdr p)))) t) (direct f t))))
+						(walk (λ (self) (walker w helpers (map (λ (n) (cons (car n) (direct-note (cdr n)))) notes) pmap self)))
+						(body-at (λ (xs ctx vars self v) ((walk self) (caddr (list-ref source i)) (sx-fn-body f) v vars ctx (nm "_wb" i) (mapn cons (caddr info) xs))))
+						(lemma (λ (prove)
 							(thm (call-lemma i) (classes (append (cadr info) xs)) (implies hyps (list 'wi (list 'slk_oks (list-of xs)) (run i xs (cons (def-name f '()) xs))))
-								(curry (+ 1 (length hyps))
-									(let ((ctx (start w hyps xs)))
-										(by-body w ctx i xs (λ (vars) ((walker w helpers notes pmap #f) (caddr (list-ref source i)) (sx-fn-body f) value vars ctx (nm "_wb" i) '())))))))
+								(curry (+ 1 (length hyps)) (prove (start w hyps xs)))))))
+					(values
+						(if rec (recursive-items f i value helpers info w lemma body-at)
+							(list (lemma (λ (ctx) (by-body w ctx i xs (λ (vars) (body-at xs ctx vars #f value)))))))
 						tys)))
+
+			# ((GUARD . ARGUMENT) ...), the calls at x of a recursive function, from the value of its relation of calls, which has the
+			# last one first
+			(define (edge-sites rel)
+				(let loop ((e (subst-term (caddr (cadddr rel)) (list (cons (list 'cv (caddr rel)) '(cv x))))) (l '()))
+					(if (eq? (car e) 'rec_cs) (loop (cadddr e) (cons (cons (cadr e) (caddr e)) l)) l)))
+
+			# A recursive function through its graph, on its N arguments packed, as (bootstrap sx export export) types it:
+			# NAME_u<i>, its value by its body, and NAME_s<i>, a set X of which that is so with all that are less than it is one of
+			# {Y | the parts of Y are of the types and fine -> the run at them}
+			(define (recursive-items f i value helpers info w lemma body-at)
+				(lets ((name (def-name f '())) (rname (sym name "__rc")) (graph (list (sym rname "_G"))) (xs (caddr info)) (n (length xs)) (hyps (cadddr info)) (cvars (cadr info))
+						(no (λ (m) (error* m)))
+						(table (put (put (fold (λ (t h) (put t (car h) (cons (sym (car h) "Eq") (map (λ (_) 'c) (cadr h))))) table helpers) 'slk_run '(slk_runC - - - c c)) 'slk_oks '(slkOksC c)))
+						(step (list-ref (env-term env (sym rname "_step")) 5)) (measured (cadr step))
+						(at (λ (Y) (map (λ (j) (proj j n Y)) (iota1 n))))
+						(put* (λ (e ts) (subst-term e (mapn cons xs ts))))
+						(leaves (λ (ts) (map (λ (j) (cons (proj j n (pack ts)) (proj-pr j ts))) (iota1 n))))
+						(conv (λ (ts e kind) (if (= n 1) (if (eq? kind 'w) 'biidd refl) (cong-walk no table (leaves ts) e kind 0))))
+						(ty (λ (ts) (conj (append (map (λ (h) (put* h ts)) hyps) (list (list 'slk_oks (list-of ts)))))))
+						(goal (λ (ts) (run i ts (cons name ts))))
+						(Q (λ (Y) (list 'wi (ty (at Y)) (goal (at Y))))) (class-of (list 'cab 'y (Q '(cv y))))
+						(cong (λ (pf) (cong-walk no table (list (cons '(cv y) pf)) (Q '(cv y)) 'w 0)))
+						(unfolded (direct f value))
+						(set-of (λ (ctx t) (list 'Lsyl 'anl (fine w ctx t))))
+						(pack-set (λ (ctx ts) (let loop ((ss (map (λ (t) (set-of ctx t)) ts))) (if (null? (cdr ss)) (car ss) (list 'sylc 'ws_prSet (car ss) (loop (cdr ss)))))))
+						# the run at TS, from the facts that make them one of the class, and P that then their pack is one
+						(at-pack (λ (ctx ts p)
+							(let* ((facts (append (map (λ (h) (let ((h (put* h ts))) (proved (solve w ctx (λ (cx) (prove-hyp w cx h))) (str h)))) hyps)
+											(list (ctx-fact ctx (list 'slk_oks (list-of ts))))))
+									(typed (fold (λ (acc p) (list 'iand acc p)) (car facts) (cdr facts))))
+								`(mpbid ,(conv ts (goal (at (pack ts))) 'w) (Lmpd (mpbird ,(conv ts (ty (at (pack ts))) 'w) ,typed) ,p)))))
+						(L (list (sym rname "_L"))) (IH (list 'wal 'z (list 'wi (list 'iterEdge 'z 'x L) (list 'welc 'z class-of))))
+						(sites (edge-sites (list-ref (env-term env (car L)) 5))) (ns (length sites))
+						(guard (λ (ctx s) (let ((e (eval-wff w ctx (car s)))) (and (eq? (car e) 't) (cadr e)))))
+						(self (λ (w ctx v)
+							(and (eq? (car v) name)
+								(lets ((ts (cdr v)) (ctx (known-fine (ctx-extend w ctx (list 'slk_oks (list-of ts)) #f) ts)) (t (pack ts))
+										(k (let loop ((ss sites) (k 1)) (cond ((null? ss) (error* "no call site of " v)) ((and (equal? (cdr (car ss)) t) (guard ctx (car ss))) k) (else (loop (cdr ss) (+ k 1))))))
+										(sel (let loop ((j ns) (p (list 'sylc 'rec_csI1 (list 'Lsyl (guard ctx (list-ref sites (- k 1))) 'anl) 'anr))) (if (<= j k) p (loop (- j 1) (list 'Lsyl 'rec_csI2 p)))))
+										(less (list 'exp (list 'Lsyl (list 'bi2i (list '! (sym rname "_Lat") 'w 'x)) sel))))
+									(list 'exp (at-pack ctx ts (list 'Lsyl (list '!! 'sx_abE 'y 'v (cong 'Lid)) (list '!! 'sxx_ihAt 'z 'w (ctx-fact ctx IH) less (pack-set ctx ts)))))))))
+						(x* (at '(cv x)))
+						(less-cases (list 'Lsyl (fold (λ (p k) (list 'rec_csE (list '! (sym rname "_dec" k) 'x 'z) p)) 'rec_mzE (iota1 ns)) (list 'bi1i (list '! (sym rname "_Lat") 'z 'x)))))
+					(list
+						(thm (nm "_u" i) (classes xs) (implies (append (map (λ (x) (list 'ws_isSet x)) xs) (list (subst-term measured (list (cons 'X (pack xs)))))) (list 'wceq (cons name xs) unfolded))
+							(curry (+ n 1)
+								(list 'mEqTrd (apply-hyps (sym name "_eq") (map (λ (j) (acc (+ n 1) j)) (iota1 n)))
+									(list 'mEqTrd (list 'Lsyl 'ws_ifT 'anr) (conv xs (subst-term (caddr step) (list (cons 'X (pack xs)) (cons 'R graph))) 'c)))))
+						(thm (nm "_s" i) (append (classes cvars) (list (list 'bound 'x 'set '()) (list 'bound 'y 'set '()))) (list 'welc 'x class-of)
+							(lets ((ctx (known-fine (ctx-of w (list IH (ty x*))) x*))
+									(sized (cadr (eval-wff w ctx (subst-term measured '((X . (cv x))))))) (m (if (= n 1) sized (list 'mpbird (conv x* (subst-term measured (list (cons 'X (pack x*)))) 'w) sized))))
+								(list '!! 'rec_ind 'x 'z less-cases (list '! (sym rname "_hM") 'x 'z)
+									(list 'Lsyl (list 'bi2i (list '!! 'mBeta 'y (cong '(bi2i mSetEq))))
+										(list 'exp
+											(by-body w ctx i x*
+												(λ (vars) (list 'slk_gvAs (apply-hyps (nm "_u" i) (append (map (λ (x) (set-of ctx x)) x*) (list m))) (body-at x* ctx vars self (put* unfolded x*))))))))))
+						(lemma (λ (ctx)
+							(at-pack ctx xs
+								(list 'Lsyl (list '!! 'eex 'a (list 'Lsyl (list '!! 'sx_abE 'y 'v (cong 'Lid)) (list 'mpbid 'sxx_elEq (list 'La1i (list 'sx_elOf (append (cons '! (cons (nm "_s" i) cvars)) '(a y)))))))
+									(pack-set ctx xs))))))))
 
 			(define (main-items tys)
 				(lets ((i (nat->number (cadr (caddr (car source))))) (f (find (λ (f) (eqv? (number-of f) i)) fns)) (info (cdr (assq (def-name f '()) tys)))
@@ -482,12 +563,12 @@
 					(literals (distinct (append (map (λ (c) (number->nat (cdr c))) constructors) (map number->nat (iota 0 1 many)) (append-map (λ (f) (append (numbers (cadr f)) (numbers (caddr f)))) source)))))
 				(append (number-items literals) program-items constructor-items (map apart-item apart-names) (head-items names) walks)))
 
-		(define (sx-link name octets prog . opts)
+		(define (sx-link name prog . opts)
 			(λ (env param)
 				(call/cc (λ (no)
 					(lets ((opt (λ (i default) (if (> (length opts) i) (list-ref opts i) default)))
 							(fns order w0 table (sx-exported no env prog (opt 0 "") (opt 1 '())))
-							(d (cadr (rd-text (sx-list octets)))) (ds (datums d))
+							(d (datum (program-forms prog))) (ds (datums d))
 							(source (from-list (cadr (ex-program d)))))
 						(link-items env name ds source w0 table order fns
 							# the number of an exported function: that of its name in the text

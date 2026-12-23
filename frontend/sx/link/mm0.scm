@@ -1,10 +1,11 @@
 # ya-elab -I . -I elab frontend/sx/link/mm0.scm [--write]: the .mm0 of each unit of links against what its generators print, or
 # written
 (import (owl toplevel) (ya sys) (only (bootstrap sx export mm0) items-mm0) (only (bootstrap sx export export) sx-export) (only (cmd sx cat) cat)
-	(only (frontend sx link gen) sx-link) (only (frontend sx link pilot texts) cat-text))
+	(only (frontend sx link gen) sx-link) (only (frontend sx link pilot nat) link-nat))
 
 (define units
-	(list (list "frontend/sx/link/pilot/cat.mm0" (sx-export cat "" '()) (sx-link 'cat_prog cat-text cat "" '()))))
+	(list (list "frontend/sx/link/pilot/cat.mm0" (sx-export cat "" '()) (sx-link 'cat_prog cat))
+		(list "frontend/sx/link/pilot/nat.mm0" (sx-export link-nat "nat_" '()) (sx-link 'nat_prog link-nat "nat_"))))
 
 (define (main sys)
 	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))

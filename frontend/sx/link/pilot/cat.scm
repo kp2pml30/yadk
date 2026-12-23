@@ -4,7 +4,6 @@
 		(core file)
 		(only (bootstrap sx export export) sx-export)
 		(only (cmd sx cat) cat)
-		(only (frontend sx link pilot texts) cat-text)
 		(only (frontend sx link gen) sx-link)
 		(prefix (only (frontend sx text literal) F) frontend/sx/text/literal:)
 		(prefix (only (bootstrap sx-compiler export yair) F) bootstrap/sx-compiler/export/yair:)
@@ -16,4 +15,4 @@
 		(import-unit F frontend/sx/text/literal:F)
 		(import-unit F bootstrap/sx-compiler/export/yair:F)
 		(generate F (sx-export cat "" '()))
-		(generate F (sx-link 'cat_prog cat-text cat "" '()))))
+		(generate F (sx-link 'cat_prog cat))))
