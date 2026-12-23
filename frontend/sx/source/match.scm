@@ -30,8 +30,8 @@
 			`((() (v1 g1) (((0 . 0) . v1) g1 . g1)) (() (x1 v1 g1) (((1 . x1) . v1) g1 . ,(the 'e '(smSetSet xSetS (xSetP xSetS xSetS)))))
 				(#true (t1 q1 v1 g1 h1) (((2 t1 . q1) . (t1 . v1)) g1 . h1)) (() (g1) (((3 . 0) . 0) g1 . g1))
 				(#true (q1 r1 v1 w1 g1 h1 k1) (((4 q1 . r1) . (v1 . w1)) g1 . h1))))
-		(define (bind-inst ok)
-			(inst '(q1 v1 g1 h1 u1) '(q v g h u) ok
+		(define (bind-inst g ok)
+			(inst '(q1 v1 g1 h1 u1) `(q v ,g h u) ok
 				(λ (p)
 					(let ((e (λ (i) (at 5 i))))
 						`(mpbid (aneqd (imeqd (Lsyl smBindC (iand (iand ,(e 1) ,(e 2)) (iand ,(e 3) ,(e 5)))) (sylc sxrEqC ,(e 4) ,(e 5)))
@@ -39,7 +39,7 @@
 							(Lmpd (sylc xPairEq (sylc xPairEq ,(sym (e 1)) ,(sym (e 2))) (sylc xPairEq ,(sym (e 3)) ,(sym (e 4)))) ,p))))))
 		(theorem F srdBindIH ((bound x z set) (i q v g h u set))
 			#"A. z (z es. i -> z ec. {x | srdBindOk x}) /\ sxm_bind q v g h e. i -> (sxm_binds q v g u -> h = u) /\ (srd_map g -> srd_map h)"
-			(bind-inst (hyp-in 'srdBindOkC)))
+			(bind-inst 'g (hyp-in 'srdBindOkC)))
 		(theorem F srdBindKeep ((bound x z set) (i q v g h set))
 			#"A. z (z es. i -> z ec. {x | srdBindOk x}) /\ sxm_bind q v g h e. i -> srd_map g -> srd_map h" '(Lsyl anr (! srdBindIH x z i q v g h g)))
 		# the 2 halves of a case, from the equations F and the premises M of the edge: DET from a match with the case's pattern and
@@ -80,7 +80,10 @@
 							(λ (m hyp) (kept (kept m (hyp 1 '(Lsyl anl anl))) (hyp 1 '(Lsyl anr anl))))))))))
 		(theorem F srdBind ((Y class)) #"sx_ind sxm_bindRule Y -> srdBindOk Y" (ind-by 'srdBindOkC '(!! srdBindStep x z)))
 		(theorem F srdBinds ((q v g h u set)) #"sxm_binds q v g h -> (sxm_binds q v g u -> h = u) /\ (srd_map g -> srd_map h)"
-			(bind-inst 'srdBind))
+			(bind-inst 'g 'srdBind))
+		(theorem F srdBinds0 ((q v h u set)) #"sxm_binds q v mz h -> (sxm_binds q v mz u -> h = u) /\ (srd_map mz -> srd_map h)"
+			(bind-inst 0 'srdBind))
+		(theorem F srdBinds0Map ((q v h set)) #"sxm_binds q v mz h -> srd_map h" '(sylc (Lsyl anr (! srdBinds0 q v h h)) Lid (La1i srdMapZ)))
 		(theorem F srdBindsMap ((q v g h set)) #"sxm_binds q v g h -> srd_map g -> srd_map h" '(Lsyl anr (! srdBinds q v g h g)))
 
 		# -- The bodies of a spine
@@ -136,6 +139,8 @@
 			#"sxm_first r v g j h -> E. n E. q ((pr n (pr q j) e. r /\ sxm_binds q v g h) /\ srdNone r v g n)"
 			'(!! eximi n @ !! eximi q @ iand (iand anl (Lsyl anl anr)) @ Lsyl
 				(bi1i (ax_mp tru (!! aleqd m @ !! aleqd p @ !! aleqd k @ imeq2d @ imeq2d @ noteqd @ !! exeqd i biidd))) (Lsyl anr anr)))
+		(theorem F srdFirstMap ((r v g j h set)) #"sxm_first r v g j h -> srd_map g -> srd_map h"
+			(open '(!! srdFirstE n1 q1) (list '(n1 q1) `(Lsyl srdBindsMap ,(snd (fst 'anr))))))
 		(theorem F srdLe ((A B class)) #"(pNat A /\ pNat B) /\ ~ paLT B A -> A = B \/ paLT A B" (proof (by lia :cert ((0 1)))))
 		(theorem F srdTri ((A B class)) #"((pNat A /\ pNat B) /\ ~ paLT A B) /\ ~ paLT B A -> A = B"
 			'(Lmpd (Lsyl srdLe (iand anll anr)) (eord (La1i Lid) (Lsyl absurd anlr))))

@@ -10,7 +10,7 @@
 		(prefix (only (frontend sx text rules) F) frontend/sx/text/rules:)
 		(prefix (only (frontend sx source forms) F) frontend/sx/source/forms:)
 		(prefix (only (frontend sx source dec) F) frontend/sx/source/dec:))
-	(export F)
+	(export F rule-at rule-mono rule-inv rule-intro)
 	(begin
 		(define F (unit "frontend/sx/source/good"))
 		(import-unit F frontend/sx/text/rules:F)
@@ -107,15 +107,16 @@
 			(good-inv '(4 a r . b) (λ (f derived p) `(iand ,(both f derived (fst p)) (mpbird (Lsyl srdTableC ,(f 'r)) ,(snd p))))))
 		(theorem F srdGoodArg ((a b set)) #"srdGood (sxm_arg a b) -> srdGood a /\ srdGood b" (good-inv '(6 a . b) both))
 
-		# the same rules forwards, for classes. NAMES with the proofs of their sets, PREMS the names of the premises
-		(define (good-intro n t names prems more)
+		# case N of the 7 of a rule forwards, for classes. NAMES with the proofs of their sets, PREMS the names of the premises
+		(define (rule-intro at n t names prems more)
 			(lets ((cls (λ (x) (cdr (assq x names)))) (sets (map (λ (n) (list (string->symbol (str (car n) "1")) (cadr n))) names)))
-				(intro n 7 good-at (map (λ (p) (list 'Lsyl 'Lid p)) prems)
+				(intro n 7 at (map (λ (p) (list 'Lsyl 'Lid p)) prems)
 					(let loop ((t t)) (cond ((number? t) `(La1i ,(num-set t))) ((pair? t) `(sylc sxd_prSet ,(loop (car t)) ,(loop (cdr t)))) (else (car (cls t)))))
 					sets
 					(λ (is mem y g)
 						(let ((is (λ (x) (is (string->symbol (str x "1"))))))
 							(let ((eq (y (tcong t is))) (cond* (more is mem g))) (if cond* `(iand ,cond* ,eq) eq)))))))
+		(define (good-intro n t names prems more) (rule-intro good-at n t names prems more))
 		(define (one x) (λ (is mem g) (mem 1 (sym (is x)))))
 		(define (two is mem g) `(iand ,(mem 1 (sym (is 'a))) ,(mem 2 (sym (is 'b)))))
 		(theorem F srdVarI ((G wff) (X class) (hx #"G -> xSet X")) #"G -> srdGood (sxm_var X)" (good-intro 0 '(0 . x) '((x hx)) '() (λ (is mem g) #false)))
