@@ -196,7 +196,7 @@
 						(let ((state (λ (p k) `(mEqTrd ,p (opsSym ,(state-eq (at 5 1) (at 5 2) (at 5 3) k))))))
 							`(iand (iand ,(state (fst (fst (up 5))) (at 5 4)) ,(state (snd (fst (up 5))) (at 5 5)))
 								(iand (mpbird (Lsyl congr_yl_fun ,(at 5 3)) ,(fst (snd (up 5))))
-									(orld (mpbird (Lsyl congr_yl_twinOf ,(iands same same same (at 5 4) `(Lsyl congr_yb_types ,(at 5 3)) (at 5 5))) ,(snd (snd (up 5))))))))
+									(orld (mpbird (Lsyl congr_yl_twinOf ,(iands same same same (at 5 4) `(Lsyl ylc_yb_types ,(at 5 3)) (at 5 5))) ,(snd (snd (up 5))))))))
 						'(h1 m1 g1 p1 w1)))))
 		(theorem F ylRelW ((P2 N1 N S T class) (h m g b c k set))
 			#"(S = yo_state h m g k /\ T = yo_state h m g k) /\ (yl_fun g /\ (k = yl_wait (pr b c) /\ pr b (pr (yb_types g) c) e. N)) -> yl_rel P2 N1 N S T"
@@ -207,7 +207,7 @@
 									(orrd ,(put-as 'b1 V (put-as 'c1 V
 											`(iand (iand (mEqTrd ,(at 7 4) (opsSym ,(at 7 5)))
 													(mEqTrd ,(at 7 5) (mEqTrd ,(fst hyp) (opsSym (Lsyl congr_yl_wait ,(cong2 (at 7 6) (at 7 7)))))))
-												(sylc xElL (opsSym ,(cong2 (at 7 6) (cong2 `(Lsyl congr_yb_types ,(at 7 3)) (at 7 7)))) ,(snd hyp)))))))))
+												(sylc xElL (opsSym ,(cong2 (at 7 6) (cong2 `(Lsyl ylc_yb_types ,(at 7 3)) (at 7 7)))) ,(snd hyp)))))))))
 						'(h1 m1 g1 p1 w1)))))
 		(theorem F ylAtEq ((g k a j i set))
 			#"yl_fun g /\ (yb_at g k (yb_code (yb_types a)) j /\ yb_at g k (yb_code (yb_types a)) i) -> j = i"
@@ -240,14 +240,14 @@
 						,(snd 'anr)))))
 
 		# Events of `yo_step`
-		(define F (congr-lemmas F '((linux_amd64_op 6 #t))))
+		(define F (own-congr F '((linux_amd64_op 6 #t))))
 		(theorem F ylOpLow ((P F H M G V H2 M2 E class) (hf #"xSet F") (hg #"xSet G") (hm #"xSet M") (hv #"xSet V") (hn #"xSet M2"))
 			#"yo_op P F H M G V H2 M2 E -> E = mz \/ yl_sys E"
 			(named (el 'Lid (el-or
 				(el-or (el-and2 (leaf `(orld ,(snd (snd (at 2 1)))))) (leaf `(orld ,(snd (snd 'anr)))))
 				(el-and2 (el-or (leaf `(orld ,(snd 'anr)))
 						(leaf `(orrd (orld ,(put-as 'f1 'hf (put-as 'g1 'hg (put-as 'm1 'hm (put-as 'v1 'hv (put-as 'n1 'hn
-											`(mpbird (Lsyl congr_linux_amd64_op ,(iands (at 5 1) (at 5 2) (at 5 3) (at 5 4) (at 5 5) same)) ,(at 7 2))))))))))))))))
+											`(mpbird (Lsyl ylc_linux_amd64_op ,(iands (at 5 1) (at 5 2) (at 5 3) (at 5 4) (at 5 5) same)) ,(at 7 2))))))))))))))))
 		(theorem F ylCaseLow ((P class) (h m g k e r set)) #"yoCase P h m g k e r -> e = mz \/ yl_sys e"
 			(named
 				(let ((op `(Lsyl (ylOpLow ,V ,V ,V ,V ,V) ,(at 2 1))) (silent `(orld ,(at 2 1))))

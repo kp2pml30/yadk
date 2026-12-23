@@ -25,7 +25,7 @@
 		# what `yo_step` says of the state after with its event
 		(def F local yoCase ((P H M G K E R class) (dummy x f j i v n c a b w set)) wff
 			#"E. x E. f E. j E. v E. n E. i (yo_op P f H M G v i n E /\ (K = yb_let x f j /\ (~ v = mz /\ R = yo_state i n (yb_set G x v) j) \/ K = yb_do f j /\ (v = mz /\ R = yo_state i n G j))) \/ E. c E. w (K = linux_amd64_exit c /\ (yb_at G c (yb_bv u40) w /\ (E = linux_amd64_exitEvent w /\ R = mz))) \/ E = mz /\ (E. c E. i E. j (K = yb_branch c i j /\ (yb_at G c (yb_bv u1) u1 /\ R = yo_state H M G i \/ yb_at G c (yb_bv u1) mz /\ R = yo_state H M G j)) \/ E. a E. j ((yb_argsOk G a /\ R = yo_state H M (yb_args G a) j) /\ (E. b (K = yb_jump b a /\ yo_enters P b (yb_args G a) j) \/ E. c E. b (K = yb_jumpInd c a /\ (yb_at G c (yb_code (yb_types (yb_args G a))) b /\ yo_enters P b (yb_args G a) j)))) \/ yo_newStep P H M G K R)")
-		(define F (congr-lemmas F '((yoCase 7 #t) (yb_args 2 #f) (yb_types 1 #f) (yb_code 1 #f) (yl_fun 1 #t) (yl_after 2 #t) (yl_has 2 #t) (yl_uses 3 #t))))
+		(define F (congr-lemmas (own-congr F '((yb_args 2 #f) (yb_types 1 #f) (yb_code 1 #f))) '((yoCase 7 #t) (yl_fun 1 #t) (yl_after 2 #t) (yl_has 2 #t) (yl_uses 3 #t))))
 
 		(define V 'xSetS)
 		(define (vars n) (apply pS (map (λ (_) V) (iota 0 1 n))))
@@ -81,7 +81,7 @@
 		(theorem F yoHasI ((P B X class) (hx #"xSet X")) #"pr B X e. P -> yl_has P B"
 			(put-as 'x 'hx '(sylc xElL (Lsyl xEq2 (opsSym anr)) anl)))
 		(theorem F yoTypesSetC ((G class) (hg #"xSet G")) #"xSet (yb_types G)"
-			(named `(ax_mp tru ,(wits '((g hg) (t yl_typesSet)) `(Lsyl (!! iex t) (mEqTrd ,(at 2 2) (Lsyl congr_yb_types ,(at 2 1))))))))
+			(named `(ax_mp tru ,(wits '((g hg) (t yl_typesSet)) `(Lsyl (!! iex t) (mEqTrd ,(at 2 2) (Lsyl ylc_yb_types ,(at 2 1))))))))
 		(theorem F yoEntersHas ((P B G K class) (hg #"xSet G") (hk #"xSet K")) #"yo_enters P B G K -> yl_has P B" '(yoHasI (xSetP (yoTypesSetC hg) hk)))
 		(theorem F ylAnd2 ((A B G Q wff) (h #"A -> G /\ B -> Q")) #"A /\ B -> G -> Q" '(exp @ sylc h (Lsyl anl anl) (iand anr (Lsyl anr anl))))
 		(theorem F yoAddrHas ((P F H M G V H2 M2 E class) (b set)) #"F = yb_addr b /\ yo_op P F H M G V H2 M2 E -> yl_has P b"
@@ -128,7 +128,7 @@
 						(iand ,(fst 'anl)
 							(iand ,(fst 'anr)
 								(sylc xElL
-									(opsSym ,(cong2 (fst (snd 'anl)) `(Lsyl xEq1 (Lsyl congr_yb_code (Lsyl congr_yb_types (Lsyl congr_yb_args (iand (La1i mEqId) ,(snd (snd 'anl)))))))))
+									(opsSym ,(cong2 (fst (snd 'anl)) `(Lsyl xEq1 (Lsyl ylc_yb_code (Lsyl ylc_yb_types (Lsyl ylc_yb_args (iand (La1i mEqId) ,(snd (snd 'anl)))))))))
 									,(snd 'anr))))))))))
 		(theorem F yoNewArgsSet ((g a o set)) #"xSet (yo_newArgs g a o)" `(yl_setSet yl_argsSet ,(pS (num 1) (pS (num 2) (num 0)) (num 1) V)))
 		(theorem F yoNewArgsSet0 ((g a set)) #"xSet (yo_newArgs g a mz)" `(yl_setSet yl_argsSet ,(pS (num 1) (pS (num 2) (num 0)) (num 1) (num 0))))

@@ -38,7 +38,7 @@
 			#"E. s E. l E. t E. u (Y = pr s l /\ ((ylUR (yl_start P1 (yl_or N1 N)) (yl_upStep P1 N1 X1 Q1 R1 N X Q R) t u /\ pr u l e. K) /\ yl_rel P2 N1 N t s))")
 		(def F local ylJb ((P1 P2 N1 X1 Q1 R1 N X Q R K Y class) (dummy h m g c w v set)) wff
 			#"E. h E. m E. g E. c E. w E. v ((ylCall N1 X1 h m g w c /\ ylUR (yl_start P1 (yl_or N1 N)) (yl_upStep P1 N1 X1 Q1 R1 N X Q R) w v) /\ yl_until (yl_loStep P1 P2 N X Q R) K (yl_answers (yl_lo P1 P2 N) R1 K c h m g v) v Y)")
-		(define F (congr-lemmas F '((yl_until 5 #t) (yl_answers 8 #f) (ylJa 12 #t) (ylJb 12 #t) (ylUR 4 #t))))
+		(define F (congr-lemmas F '((yl_until 5 #t) (yl_answers 8 #f) (ylUR 4 #t))))
 		(define nil-set '(xSetN pZeroNat))
 
 		# Runs of 1 machine
@@ -288,9 +288,10 @@
 					`(orrd ,(ex '(h m g c w v) `(iand ,(fst (at 2 1)) (Lsyl ylUntilS (iand (iand ,(snd (at 2 1)) anr) ,(snd (up 2)))))))))))))
 
 		(def F local ylJ ((P1 P2 N1 X1 Q1 R1 N X Q R K class) (dummy y set)) class #"{y | ylJa P1 P2 N1 X1 Q1 R1 N X Q R K y \/ ylJb P1 P2 N1 X1 Q1 R1 N X Q R K y}")
+		(theorem F ylJaC ((P1 P2 N1 X1 Q1 R1 N X Q R K Y W class)) #"Y = W -> (ylJa P1 P2 N1 X1 Q1 R1 N X Q R K Y <-> ylJa P1 P2 N1 X1 Q1 R1 N X Q R K W)" (proof (by congr)))
+		(theorem F ylJbC ((P1 P2 N1 X1 Q1 R1 N X Q R K Y W class)) #"Y = W -> (ylJb P1 P2 N1 X1 Q1 R1 N X Q R K Y <-> ylJb P1 P2 N1 X1 Q1 R1 N X Q R K W)" (proof (by congr)))
 		(theorem F ylJAt ((P1 P2 N1 X1 Q1 R1 N X Q R K class) (y set)) #"y ec. ylJ P1 P2 N1 X1 Q1 R1 N X Q R K <-> ylJa P1 P2 N1 X1 Q1 R1 N X Q R K y \/ ylJb P1 P2 N1 X1 Q1 R1 N X Q R K y"
-			(let ((all (iands same same same same same same same same same same same '(bi2i mSetEq))))
-				`(!! mBeta z (oreqd (Lsyl congr_ylJa ,all) (Lsyl congr_ylJb ,all)))))
+			'(!! mBeta z (oreqd (Lsyl ylJaC (bi2i mSetEq)) (Lsyl ylJbC (bi2i mSetEq)))))
 		(theorem F ylJS ((P1 P2 N1 X1 Q1 R1 N X Q R K class) (bound v w set)) #"((yl_links P1 P2 N1 X1 Q1 R1 N X Q R K /\ yl_safe (yl_start P1 (yl_or N1 N)) (yl_upStep P1 N1 X1 Q1 R1 N X Q R)) /\ v ec. ylJ P1 P2 N1 X1 Q1 R1 N X Q R K) /\ iterEdge v w (run_step (yl_loStep P1 P2 N X Q R)) -> w ec. ylJ P1 P2 N1 X1 Q1 R1 N X Q R K"
 			`(Lsyl (bi2i ylJAt)
 				,(split '(Lsyl (bi1i ylJAt) (Lsyl anr anl))
@@ -343,7 +344,7 @@
 									(iand (iand ,(state `(mEqTrd ,(at 4 2) ,(fst (fst (snd (at 4 1)))))) ,(state (snd (fst (snd (at 4 1))))))
 										(iand (mpbird (Lsyl congr_yl_fun ,(at 4 4)) (La1i ylFunNone))
 											(Lsyl (yl_twinE (yoTypesSetC ,V))
-												(sylc xElL (Lsyl xEq2 (Lsyl xEq1 (opsSym (Lsyl congr_yb_types ,(at 4 4)))))
+												(sylc xElL (Lsyl xEq2 (Lsyl xEq1 (opsSym (Lsyl ylc_yb_types ,(at 4 4)))))
 													,(snd (snd (at 4 1)))))))))))))))
 		(theorem F ylStartBack ((P1 P2 N1 X1 Q1 R1 N X Q R class) (s set) (bound t set))
 			#"yl_names P1 P2 N1 X1 Q1 R1 N X Q R /\ s ec. yl_start P1 (yl_or N1 N) -> E. t t ec. yl_start (yl_or P1 P2) N"

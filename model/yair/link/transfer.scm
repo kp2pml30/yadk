@@ -10,7 +10,7 @@
 	(begin
 		(define F (unit "model/yair/link/transfer"))
 		(import-unit F model/yair/link/step:F)
-		(define F (congr-lemmas F '((yo_makes 5 #t) (yo_newArgs 3 #f))))
+		(define F (own-congr F '((yo_makes 5 #t) (yo_newArgs 3 #f))))
 
 		# A step of `A` from what `B` has too is one of `B`
 		(theorem F yoAllUses ((B class) (k g c set) (bound b set)) #"A. b (yl_uses k g b -> yl_has B b) -> yl_uses k g c -> yl_has B c"
@@ -92,13 +92,13 @@
 				(let ((st (λ (p b) `(mEqTrd ,p (opsSym ,(state-eq (at 5 1) (at 5 2) (at 5 3) b))))))
 					`(iand (iand ,(st (fst (fst (up 5))) (at 5 5)) ,(st (snd (fst (up 5))) (at 5 4)))
 						(iand (sylc yoFunC (opsSym ,(at 5 3)) ,(fst (snd (up 5))))
-							(sylc xElL (opsSym ,(cong2 (at 5 4) (cong2 `(Lsyl congr_yb_types ,(at 5 3)) (at 5 5)))) ,(snd (snd (up 5)))))))))))))))
+							(sylc xElL (opsSym ,(cong2 (at 5 4) (cong2 `(Lsyl ylc_yb_types ,(at 5 3)) (at 5 5)))) ,(snd (snd (up 5)))))))))))))))
 		(theorem F yoMakesAs ((h m g y z a k r set) (bound o i p j set))
 			#"E. o E. i (yo_makes h y z o i /\ r = yo_state i m (yo_newArgs g a o) k) -> E. p E. j (yo_makes h y z p j /\ r = yo_state j m (yo_newArgs g a p) k)"
 			(named (el-ex '(o i) (put-as 'p V (put-as 'j V
 				(let ((o '(opsSym (Lsyl anr anl))) (i '(opsSym anr)))
-					`(iand (mpbid (Lsyl congr_yo_makes ,(iands same same same o i)) ,(fst (up 2)))
-						(mEqTrd ,(snd (up 2)) ,(state-eq i same `(Lsyl congr_yo_newArgs ,(iands same same o)) same)))))))))
+					`(iand (mpbid (Lsyl ylc_yo_makes ,(iands same same same o i)) ,(fst (up 2)))
+						(mEqTrd ,(snd (up 2)) ,(state-eq i same `(Lsyl ylc_yo_newArgs ,(iands same same o)) same)))))))))
 		# of a context G /\ ..: the match, the environment, and `yl_has` from a use
 		(define (match d) (fst (fst (fst (up d)))))
 		(define (fun d) (snd (fst (fst (up d)))))

@@ -29,7 +29,7 @@
 		(def F yl_start ((P N class)) class #"yo_start (yl_open P N)")
 		(def F yl_traces ((P N X Q R class)) class #"traces (yl_start P N) (yl_step P N X Q R)")
 
-		(define F (congr-lemmas F '((yo_newStep 6 #t) (yo_valueOp 5 #t) (yo_step 1 #f) (yo_start 1 #f) (traces 2 #f))))
+		(define F (own-congr F '((yo_step 1 #f) (yo_start 1 #f) (traces 2 #f))))
 		(theorem F yoNone ((A class) (Q wff)) #"A e. mz -> Q" '(Lsyl xNone (iand (La1i mEqId) Lid)))
 		(theorem F yoOpen0 ((P class)) #"yl_open P mz = P"
 			`(!! ax_gen y (bitr
@@ -51,9 +51,9 @@
 		(theorem F yoStep0 ((P class)) #"yl_step P mz mz mz mz = yo_step P"
 			(with-dummies ,(dummies 7) '(Teqtr
 				(ax_mp tru @ !! mAbsCond p @ !! exeqd s @ !! exeqd t @ aneq2d @ La1i @ ibii
-					(eori (xElR (ax_mp yoOpen0 congr_yo_step))
+					(eori (xElR (ax_mp yoOpen0 ylc_yo_step))
 						(!! eex h @ !! eex m @ !! eex g @ !! eex b @ !! eex c @ Lsyl yoNone anl))
-					(Lsyl orl (xElR (Teqcom (ax_mp yoOpen0 congr_yo_step)))))
+					(Lsyl orl (xElR (Teqcom (ax_mp yoOpen0 ylc_yo_step)))))
 				(!! yoStepRel s t))))
 		(theorem F pub yl_closed ((P class)) #"yl_traces P mz mz mz mz = yo_traces P"
-			'(ax_mp (iani (ax_mp yoOpen0 congr_yo_start) yoStep0) congr_traces))))
+			'(ax_mp (iani (ax_mp yoOpen0 ylc_yo_start) yoStep0) ylc_traces))))

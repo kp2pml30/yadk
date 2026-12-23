@@ -5,10 +5,25 @@
 		(core mm1)
 		(only (core tactic) state-get state-put result-ok? result-value result-state ok)
 		(only (core error) error-get)
+		(only (core form) assert-text)
 		(only (ya store) store-checkpoint store-rollback store-commit)
 		(only (model amd64 mem sem) bkM-nat bkM-lt))
-	(export up at fst snd pth same ex note uses uses2 split split-ex case-ex wits put-as cong2 to tr2 all-of eqs pS num ne dis el el-ex el-and el-and2 el-or leaf named)
+	(export up at fst snd pth same ex note uses uses2 split split-ex case-ex wits put-as cong2 to tr2 all-of eqs pS num ne dis el el-ex el-and el-and2 el-or leaf named own-congr)
 	(begin
+		# `congr-lemmas` of (logic nat peano logic cong) with names `ylc_f`, for definitions of other units, whose `congr_f` a unit that
+		# imports this one may have too
+		(define (own-congr u forms)
+			(fold
+				(λ (u form)
+					(lets ((f (car form)) (n (cadr form)) (wff? (caddr form)) (is (iota 1 1 (+ n 1))) (var (λ (c i) (string-append c (number->string i))))
+							(app (λ (c) (fold (λ (s i) (string-append s " " (var c i))) (symbol->string f) is)))
+							(eqs (foldr (λ (i s) (let ((e (string-append (var "A" i) " = " (var "B" i)))) (if s (string-append e " /\\ (" s ")") e))) #f is))
+							(binders (map (λ (v) (list (string->symbol v) 'class)) (append (map (λ (i) (var "A" i)) is) (map (λ (i) (var "B" i)) is))))
+							(name (string->symbol (string-append "ylc_" (symbol->string f))))
+							(stmt (string-append eqs " -> (" (app "A") (if wff? " <-> " " = ") (app "B") ")")))
+						(put u 'decls
+							(cons (list 'theorem name 'local (assert-text "theorem" name binders stmt) (cons '(:steps (by congr)) binders)) (get u 'decls '())))))
+				u forms))
 		# `(at d i)` proves Pi, `(up k)` drops the last k
 		(define (up k) (cond ((= k 0) 'Lid) ((= k 1) 'anl) (else (list 'Lsyl (up (- k 1)) 'anl))))
 		(define (at d i) (if (= d i) 'anr (list 'Lsyl 'anr (up (- d i)))))
