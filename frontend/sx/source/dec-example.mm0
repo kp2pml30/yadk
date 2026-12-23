@@ -1,0 +1,15 @@
+import "../text/rules.mm0";
+import "dec.mm0";
+import "example.mm0";
+--| The programs of example.mm0 as SX values: the decoder gives exactly these
+def srx_ok: class = $ sx_eCon (sx_B1 (sx_B0 (sx_B1 sx_Z))) (sx_eArg (sx_eVar sx_Z) sx_eNil) $;
+def srx_match (R B: class): class = $ sx_eMatch (sx_eCon (sx_B1 sx_Z) sx_eNil) R B $;
+def srx_row (T J: class): class = $ sx_row (sx_pCon T sx_pNil) J $;
+def srx_main (A: class): class = $ sx_Cons (sx_fun (sx_pArg (sx_pVar sx_Z) sx_pNil) A) sx_Nil $;
+def srx_copy: class = $ srx_main srx_ok $;
+def srx_none: class = $ srx_main (srx_match (sx_Cons (srx_row (sx_B0 (sx_B1 sx_Z)) sx_Z) sx_Nil) (sx_eArg (sx_eVar sx_Z) sx_eNil)) $;
+def srx_second: class = $ srx_main (srx_match (sx_Cons (srx_row (sx_B0 (sx_B1 sx_Z)) (sx_B1 sx_Z)) (sx_Cons (srx_row (sx_B1 sx_Z) sx_Z) sx_Nil))
+  (sx_eArg srx_ok (sx_eArg (sx_eVar sx_Z) sx_eNil))) $;
+theorem srx_copyDec: $ sx_isList sxt_SFun srx_copy /\ srd_prog srx_copy = ex_copy $;
+theorem srx_noneDec: $ sx_isList sxt_SFun srx_none /\ srd_prog srx_none = ex_none $;
+theorem srx_secondDec: $ sx_isList sxt_SFun srx_second /\ srd_prog srx_second = ex_second $;

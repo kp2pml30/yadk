@@ -1,0 +1,28 @@
+import "new.mm0";
+import "../../../../backend/amd64-bootstrap/proof/sim/det.mm0";
+import "../../../../backend/amd64-bootstrap/proof/eff.mm0";
+--| The ops of `int` have 1 outcome: that of known operands, whose word is `Z`
+theorem skv_opAdd (P H M G A B W X Y Z: class) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
+      (yb_bits W Z /\ paRem (pAdd X Y) (pow2 W) Z)) -> skv_op P (yb_add A B) H M G (pr (yb_bv W) Z) H M $;
+theorem skv_opSub (P H M G A B W X Y Z: class) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
+      (yb_bits W Z /\ paRem (pAdd Z Y) (pow2 W) X)) -> skv_op P (yb_sub A B) H M G (pr (yb_bv W) Z) H M $;
+theorem skv_opEq (P H M G A B W X Y Z: class) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
+      (X = Y /\ Z = u1 \/ ~ X = Y /\ Z = mz)) -> skv_op P (yb_eq A B) H M G (pr (yb_bv u1) Z) H M $;
+theorem skv_opLtu (P H M G A B W X Y Z: class) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
+      (paLT X Y /\ Z = u1 \/ ~ paLT X Y /\ Z = mz)) -> skv_op P (yb_ltu A B) H M G (pr (yb_bv u1) Z) H M $;
+theorem skv_opTrunc (P H M G K A W X Z: class) (hK: $ xSet K $) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ ((skv_is G A (pr (yb_bv W) X) /\ (pNat X /\ ~ paLT W K)) /\ (yb_bits K Z /\ paRem X (pow2 K) Z)) ->
+    skv_op P (yb_trunc K A) H M G (pr (yb_bv K) Z) H M $;
+theorem skv_opShl (P H M G K A W X Z: class) (hK: $ xSet K $) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ ((skv_is G A (pr (yb_bv W) X) /\ pNat X) /\ (yb_bits W Z /\ paRem (pMul X (pow2 K)) (pow2 W) Z)) ->
+    skv_op P (yb_shl K A) H M G (pr (yb_bv W) Z) H M $;
+theorem skv_opLshr (P H M G K A W X Z: class) (hK: $ xSet K $) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ ((skv_is G A (pr (yb_bv W) X) /\ pNat X) /\ (yb_bits W Z /\ word_div X (pow2 K) Z)) ->
+    skv_op P (yb_lshr K A) H M G (pr (yb_bv W) Z) H M $;
+theorem skv_opZext (P H M G K A W X: class) (hK: $ xSet K $) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ ((skv_is G A (pr (yb_bv W) X) /\ (pNat X /\ ~ paLT K W)) /\ yb_bits K X) ->
+    skv_op P (yb_zext K A) H M G (pr (yb_bv K) X) H M $;

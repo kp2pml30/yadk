@@ -1,0 +1,43 @@
+# All blocks of `sk-io` together
+(define-library (frontend sx baseline proof inout)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(frontend sx baseline proof tac)
+		(frontend sx baseline proof exec)
+		(only (frontend sx baseline proof blocks) block-of types number-text)
+		(prefix (only (frontend sx baseline proof frame) F) frontend/sx/baseline/proof/frame:))
+	(export F)
+	(begin
+		(define F (unit "frontend/sx/baseline/proof/inout"))
+		(import-unit F frontend/sx/baseline/proof/frame:F)
+		(define V 'xSetS)
+		(define ALL 15)
+		(define (block-text n) (string-append "skv_is P " (number-text n) " (pr " (types n) " skb_" (str n) ")"))
+		(def F skl_blocks ((P class)) wff
+			(let loop ((n 0)) (if (= n (- ALL 1)) (block-text n) (string-append (block-text n) " /\\ (" (loop (+ n 1)) ")"))))
+		# block N, from the proof P of all, in the context with D parts more
+		(define (block p d n)
+			(let ((rest (map (λ (_) 'anr) (iota 0 1 n)))) `(Lsyl ,(apply pth (cons p (if (= n (- ALL 1)) rest (append rest '(anl))))) ,(up d))))
+		(define (body-set n) (set-of-body (cadr (block-of n))))
+		(define give2 `(La1i (skl_give2 (xSetP ,(num 1) (xSetP ,V ,(num 0))) (xPairNe ,(num 1)))))
+		(theorem F sklSome1 () #"~ (u1 = mz /\ mz = mz)" `(mt anl ,(ne 1 0)))
+		(theorem F pub skl_enter ((bound i a f m h o z v set) (F (class i)) (Q (wff i)) (I P R H M G K class) (hK #"xSet K") (dom #"Q -> E. f io_at i F a f")
+				(code #"Q -> skl_blocks P") (main #"Q -> skv_is P (Tb1 (Tb0 (Tb1 (Tb1 u1)))) (pr skl_ends K)")
+				(go #"Q /\ ((io_at i F a f /\ sxm_nats a v) /\ (skt_is h z v /\ skl_stack0 h o z)) -> skr_run I (io_step i F) P R h m (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr (yb_bv u40) u2) mz))) K (io_result f mz)"))
+			#"Q -> skr_run I (io_step i F) P R H M G skb_0 (io_reading mz)"
+			(let* ((b (λ (d n) (block 'code d n))) (read (at 2 1)) (list-is (fst (at 2 2))) (made (snd (at 2 2)))
+						(kept `(Lsyl skt_isKeep (iand ,(fst 'anr) (Lsyl skt_isKeep (iand ,(fst `(Lsyl skt_keepsNew (iand ,(snd (at 3 2)) (La1i sklSome1)))) ,(pth (at 3 2) 'anl 'anl)))))))
+				(named
+					`(!! skl_input i q1 a m f q2 q3 ,(body-set 4) dom ,(b 0 1) ,(b 0 2) ,(b 0 3) ,(b 0 4)
+						(!! skl_inputList q4 z v q5 q6 ,(body-set 9) ,(snd 'anr) ,(pth 'anr 'anl 'anl)
+							(iand (iand (iand (iand ,(b 1 1) ,give2) ,(b 1 5)) ,(b 1 6)) (iand ,(b 1 7) ,(b 1 8))) ,(b 1 9)
+							(!! skl_firstFrame h o hK ,(b 2 1) ,give2 ,(b 2 10) ,(b 2 14) (Lsyl main ,(up 2))
+								(Lsyl go (iand ,(up 3) (iand (iand ,(snd (fst (at 3 1))) ,(snd (fst (at 3 2)))) (iand ,kept ,(snd 'anr)))))))))))
+		(theorem F pub skl_leave ((bound i s n set) (F (class i)) (Q (wff i)) (I P R H O K N S D W class) (m v l f set)
+				(code #"Q -> skl_blocks P") (nw #"Q -> pNat W") (obj #"Q -> skv_obj H O K N S D /\ (paLT mz K /\ skv_is S mz (yo_ofObj l))")
+				(is #"Q -> skt_is H l v") (out #"Q -> skl_only v f"))
+			#"Q -> skr_run I (io_step i F) P R H m (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj O)) (sxd_cons (pr (yb_bv u40) W) mz))) skb_10 (io_result f mz)"
+			(let ((b (λ (n) (block 'code 0 n))))
+				(named `(!! skl_result i q1 q2 (iand (iand (iand ,(b 1) ,give2) ,(b 11)) ,(b 12)) ,(b 2) ,(b 13) nw obj is out))))
+))

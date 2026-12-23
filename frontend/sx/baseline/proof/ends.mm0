@@ -1,0 +1,12 @@
+import "write.mm0";
+--| `F` is the only thing that the value `V` of main may ask for
+def skl_only (V F: class) (.g: set): wff = $ A. g (sxm_out V g -> F = g) $;
+--| Block 10, where the program returns to: slot 0 of the stack `O` has the value `v`, which asks for `f`. The run does that, or
+--| exits with 2 or 3
+theorem skl_result {i s n: set} (F: class i) (Q: wff i) (I P R H O K N S D W: class) (m v l f: set)
+  (code: $ Q -> skl_codeOut P (io_result f mz) (io_step i F) $) (b2: $ Q -> skv_is P u2 (pr (sxd_from1 mz) skb_2) $)
+  (b13: $ Q -> skv_is P (Tb1 (Tb0 (Tb1 u1))) (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) skb_13) $)
+  (nw: $ Q -> pNat W $) (obj: $ Q -> skv_obj H O K N S D /\ (paLT mz K /\ skv_is S mz (yo_ofObj l)) $)
+  (is: $ Q -> skt_is H l v $) (out: $ Q -> skl_only v f $):
+  $ Q -> skr_run I (io_step i F) P R H m (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj O)) (sxd_cons (pr (yb_bv u40) W) mz)))
+    skb_10 (io_result f mz) $;

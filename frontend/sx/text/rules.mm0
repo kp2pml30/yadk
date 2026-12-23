@@ -1,0 +1,2 @@
+import "grammar.mm0";
+import "../../../logic/word/lia.mm0";

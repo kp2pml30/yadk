@@ -1,0 +1,4 @@
+import "rules.mm0";
+import "../../../logic/nat/peano/ops/summand.mm0";
+--| A text is at most 1 list of datums
+theorem sxt_textUnique (I D E: class): $ xSet E -> sxt_text I D -> sxt_text I E -> D = E $;

@@ -1,0 +1,11 @@
+import "check.mm0";
+import "low.mm0";
+--| Block 11 with an empty buffer. The run exits with 2, or the value `v` is a list of numbers `s`, of any size each, and block 13
+--| begins with their octets modulo 256 in the buffer
+theorem skl_check {s n: set} (Q: wff) (I T P R H U B: class) (m v l: set)
+  (code: $ Q -> skl_codeOut P B T $)
+  (b13: $ Q -> skv_is P (Tb1 (Tb0 (Tb1 u1))) (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) skb_13) $)
+  (inv: $ Q -> skl_inv m U mz $) (is: $ Q -> skt_is H l v $)
+  (go: $ Q /\ (sxm_nats s v /\ skm_buf n U u100000000 (io_low s)) ->
+    skr_run I T P R H n (skl_env U (pAdd U (x_len (io_low s)))) skb_13 B $):
+  $ Q -> skr_run I T P R H m (skl_env3 l U U) skb_11 B $;

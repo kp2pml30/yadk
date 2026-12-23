@@ -1,0 +1,92 @@
+import "buffer.mm0";
+--| The bodies of the blocks of io.scm and stack-io.scm. 0: a new buffer. 1: exit 2. 2: exit 3
+def skb_0: class = $ yb_let u2 (yb_const u40 u100000000) (yb_let u1 (linux_amd64_mmap u2)
+  (yb_let u2 (yb_const u40 u800000000000) (yb_let (Tb1 u1) (yb_ltu u1 u2)
+  (yb_branch (Tb1 u1) (yb_jump (Tb1 u1) (sxd_from1 (sxd_cons u1 (sxd_cons u1 mz)))) (yb_jump u2 (sxd_from1 mz)))))) $;
+def skb_1: class = $ yb_let u1 (yb_const u40 u2) (linux_amd64_exit u1) $;
+def skb_2: class = $ yb_let u1 (yb_const u40 (Tb1 u1)) (linux_amd64_exit u1) $;
+--| 3: a read into the rest of the buffer; `skb_got` is what follows it
+def skb_got: class = $ yb_let (Tb1 u2) (yb_ltu (Tb1 u1) (Tb0 (Tb1 u1))) (yb_branch (Tb1 u2) (yb_jump u2 (sxd_from1 mz))
+  (yb_let (Tb1 u2) (yb_const u40 mz) (yb_let (Tb1 u2) (yb_eq (Tb0 (Tb1 u1)) (Tb1 u2)) (yb_branch (Tb1 u2)
+    (yb_let (Tb1 u2) (yb_const u40 u8) (yo_new u4 (Tb1 u2) u4 (sxd_from1 (sxd_from1 (sxd_cons u1 (sxd_cons u2 mz)))) u1 (sxd_from1 mz)))
+    (yb_let u2 (yb_add u2 (Tb0 (Tb1 u1))) (yb_jump (Tb1 u1) (sxd_from1 (sxd_cons u1 (sxd_cons u2 mz))))))))) $;
+def skb_3: class = $ yb_let (Tb1 u1) (yb_const u40 u100000000) (yb_let (Tb1 u1) (yb_add u1 (Tb1 u1))
+  (yb_let (Tb1 u1) (yb_sub (Tb1 u1) u2) (yb_let u4 (yb_const u40 mz)
+  (yb_let (Tb1 u2) (yb_const u40 mz) (yb_let (Tb1 u2) (yb_eq (Tb1 u1) (Tb1 u2)) (yb_branch (Tb1 u2) (yb_jump u1 (sxd_from1 mz))
+    (yb_let (Tb0 (Tb1 u1)) (linux_amd64_read u4 u2 (Tb1 u1)) skb_got))))))) $;
+--| 4: the empty list becomes 'Nil. 5: the octet before the list, or the end
+def skb_4: class = $ yb_let u4 (yb_const u40 mz) (yb_let (Tb1 u2) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))
+  (yb_do (yo_writeOctets u8 u1 u4 (Tb1 u2)) (yb_jump (Tb1 u2) (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz))))))) $;
+def skb_5: class = $ yb_let u4 (yb_const u40 mz) (yb_let (Tb1 u2) (yb_const u40 u1) (yb_let (Tb0 (Tb1 u1)) (yb_const u40 u8)
+  (yb_let (Tb1 (Tb1 u1)) (yb_eq u2 (Tb1 u1)) (yb_branch (Tb1 (Tb1 u1))
+    (yo_new (Tb1 u2) u4 (Tb1 u4) (sxd_from1 (sxd_from1 (sxd_cons u1 mz))) u1 (sxd_from1 mz))
+    (yb_let (Tb1 u1) (yb_sub (Tb1 u1) (Tb1 u2)) (yb_let u8 (mem_raw_load (Tb1 u1) u1) (yb_let (Tb1 u4) (yb_const u1 mz)
+    (yo_new u4 (Tb0 (Tb1 u1)) (Tb0 (Tb1 u1)) (sxd_from1 (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u8
+      (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons (Tb1 u4) mz)))))))) u1 (sxd_from1 mz))))))))) $;
+--| 6: the next bit of the octet. `skb_bit` is what follows its test
+def skb_bit: class = $ yb_branch (Tb0 (Tb1 u2)) (yb_let (Tb1 (Tb1 u2)) (yb_const u40 (Tb1 u100))
+    (yo_new (Tb1 u4) u8 (Tb1 (Tb1 u1)) (sxd_from1 (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons (Tb1 u2)
+      (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons (Tb1 (Tb1 u2)) mz))))))))) u1 (sxd_from1 mz)))
+  (yb_branch (Tb1 (Tb1 u1)) (yb_let (Tb1 (Tb1 u2)) (yb_const u40 (Tb1 u80))
+    (yo_new (Tb1 u4) u8 (Tb1 (Tb1 u1)) (sxd_from1 (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons (Tb1 u2)
+      (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons (Tb1 (Tb1 u2)) mz))))))))) u1 (sxd_from1 mz)))
+  (yb_jump (Tb0 (Tb1 u1)) (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons (Tb1 u2)
+    (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons (Tb1 (Tb1 u1)) mz)))))))))) $;
+def skb_6: class = $ yb_let u8 (yb_const u40 u8) (yb_let (Tb1 u4) (yb_const u40 mz) (yb_let (Tb1 u4) (yb_eq (Tb0 (Tb1 u1)) (Tb1 u4))
+  (yb_branch (Tb1 u4)
+    (yb_let (Tb1 u4) (yb_const u40 u2)
+    (yo_new (Tb1 u4) u8 u8 (sxd_from1 (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz)))))) u1 (sxd_from1 mz)))
+    (yb_let (Tb1 u4) (yb_const u40 u1) (yb_let (Tb0 (Tb1 u1)) (yb_sub (Tb0 (Tb1 u1)) (Tb1 u4))
+    (yb_let (Tb0 (Tb1 u2)) (yb_lshr (Tb1 (Tb1 u1)) (Tb1 u2)) (yb_let (Tb0 (Tb1 u2)) (yb_trunc u1 (Tb0 (Tb1 u2)))
+    (yb_let (Tb1 u2) (yb_shl u1 (Tb1 u2)) skb_bit)))))))) $;
+--| 7: a number of 1 bit more. 8: 'Cons of the number and the list
+def skb_7: class = $ yb_let (Tb1 u4) (yb_const u40 mz) (yb_do (yo_writeSlot u1 (Tb1 u4) u2) (yb_do (yo_writeOctets u8 u1 (Tb1 u4) u8)
+  (yb_let (Tb1 u4) (yb_const u1 u1) (yb_jump (Tb0 (Tb1 u1)) (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons (Tb1 u2)
+    (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons (Tb1 (Tb1 u1)) (sxd_cons (Tb1 u4) mz)))))))))))) $;
+def skb_8: class = $ yb_let (Tb0 (Tb1 u1)) (yb_const u40 mz) (yb_let (Tb1 (Tb1 u1)) (yb_const u40 u1)
+  (yb_let u8 (yb_const u40 (Tb0 (Tb1 u100))) (yb_do (yo_writeSlot u1 (Tb0 (Tb1 u1)) u2) (yb_do (yo_writeSlot u1 (Tb1 (Tb1 u1)) (Tb1 u1))
+  (yb_do (yo_writeOctets u8 u1 (Tb0 (Tb1 u1)) u8) (yb_jump (Tb1 u2) (sxd_from1 (sxd_cons u1 (sxd_cons u4 (sxd_cons (Tb1 u2) mz)))))))))) $;
+--| 9: a new stack. 10: the result is the only value on it: a buffer for the octets of an 'ok, or the exit with 1
+def skb_9: class = $ yb_let (Tb1 u1) (yb_const u40 u10000000) (yb_let u4 (yb_const u40 mz)
+  (yo_new (Tb1 u1) u4 (Tb0 (Tb1 (Tb1 u1))) (sxd_from1 (sxd_from1 (sxd_cons u2 mz))) u1 (sxd_from1 mz))) $;
+def skb_10: class = $ yb_let (Tb1 u1) (yb_const u40 mz) (yb_let u1 (yo_readSlot u1 (Tb1 u1)) (yb_let u4 (yo_readOctets u8 u1 (Tb1 u1))
+  (yb_let (Tb1 u2) (yb_const u40 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))))) (yb_let (Tb1 u2) (yb_eq u4 (Tb1 u2))
+  (yb_branch (Tb1 u2)
+    (yb_let u1 (yo_readSlot u1 (Tb1 u1)) (yb_let (Tb1 u1) (yb_const u40 u100000000) (yb_let u2 (linux_amd64_mmap (Tb1 u1))
+      (yb_let (Tb1 u1) (yb_const u40 u800000000000) (yb_let u4 (yb_ltu u2 (Tb1 u1)) (yb_branch u4
+        (yb_jump (Tb1 (Tb1 u2)) (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons u2 mz))))) (yb_jump u2 (sxd_from1 mz))))))))
+    (yb_let u4 (yb_lshr u8 u4) (yb_let (Tb1 u2) (yb_const u40 (Tb1 u2)) (yb_let (Tb1 u2) (yb_eq u4 (Tb1 u2)) (yb_branch (Tb1 u2)
+      (yb_jump u1 (sxd_from1 mz)) (yb_let u1 (yb_const u40 u1) (linux_amd64_exit u1))))))))))) $;
+--| 11: the next number of the list, or the end. 12: its next bit, from the lowest one, or its octet into the buffer
+def skb_11: class = $ yb_let u4 (yb_const u40 mz) (yb_let (Tb1 u2) (yo_readOctets u8 u1 u4) (yb_let (Tb0 (Tb1 u1)) (yb_const u40 (Tb0 (Tb1 u100)))
+  (yb_let (Tb0 (Tb1 u1)) (yb_eq (Tb1 u2) (Tb0 (Tb1 u1))) (yb_branch (Tb0 (Tb1 u1))
+    (yb_let (Tb0 (Tb1 u1)) (yb_const u40 u100000000) (yb_let (Tb0 (Tb1 u1)) (yb_add u2 (Tb0 (Tb1 u1)))
+      (yb_let (Tb0 (Tb1 u1)) (yb_eq (Tb1 u1) (Tb0 (Tb1 u1))) (yb_branch (Tb0 (Tb1 u1)) (yb_jump u1 (sxd_from1 mz))
+        (yb_let (Tb0 (Tb1 u1)) (yb_const u40 u1) (yb_let (Tb1 (Tb1 u1)) (yo_readSlot u1 u4) (yb_let u8 (yo_readSlot u1 (Tb0 (Tb1 u1)))
+          (yb_let (Tb1 u4) (yb_const u8 mz) (yb_let (Tb0 (Tb1 u2)) (yb_const u8 u1) (yb_let (Tb1 (Tb1 u2)) (yb_const u1 mz)
+          (yb_jump (Tb0 (Tb0 (Tb1 u1))) (sxd_from1 (sxd_cons (Tb1 (Tb1 u1)) (sxd_cons u8 (sxd_cons u2 (sxd_cons (Tb1 u1)
+            (sxd_cons (Tb1 u4) (sxd_cons (Tb0 (Tb1 u2)) (sxd_cons (Tb1 (Tb1 u2)) mz)))))))))))))))))))
+    (yb_let (Tb0 (Tb1 u1)) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))) (yb_let (Tb0 (Tb1 u1)) (yb_eq (Tb1 u2) (Tb0 (Tb1 u1)))
+      (yb_branch (Tb0 (Tb1 u1)) (yb_jump (Tb1 (Tb0 (Tb1 u1))) (sxd_from1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz)))) (yb_jump u1 (sxd_from1 mz))))))))) $;
+def skb_12: class = $ yb_let u8 (yb_const u40 mz) (yb_let (Tb1 u4) (yo_readOctets u8 u1 u8) (yb_let (Tb0 (Tb1 u2)) (yb_const u40 mz)
+  (yb_let (Tb0 (Tb1 u2)) (yb_eq (Tb1 u4) (Tb0 (Tb1 u2))) (yb_branch (Tb0 (Tb1 u2))
+    (yb_branch (Tb1 (Tb1 u1)) (yb_jump u1 (sxd_from1 mz)) (yb_do (mem_raw_store u4 u1 (Tb1 u2)) (yb_let (Tb0 (Tb1 u2)) (yb_const u40 u1)
+      (yb_let u4 (yb_add u4 (Tb0 (Tb1 u2))) (yb_jump (Tb1 (Tb1 u2)) (sxd_from1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz)))))))))
+    (yb_let (Tb0 (Tb1 u2)) (yb_const u40 (Tb1 u80)) (yb_let (Tb0 (Tb1 u2)) (yb_eq (Tb1 u4) (Tb0 (Tb1 u2))) (yb_branch (Tb0 (Tb1 u2))
+      (yb_let (Tb0 (Tb1 u1)) (yb_shl u1 (Tb0 (Tb1 u1))) (yb_let (Tb1 (Tb1 u1)) (yb_const u1 u1) (yb_let u1 (yo_readSlot u1 u8)
+        (yb_jump (Tb0 (Tb0 (Tb1 u1))) (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons (Tb1 u2)
+          (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons (Tb1 (Tb1 u1)) mz))))))))))))
+      (yb_let (Tb0 (Tb1 u2)) (yb_const u40 (Tb1 u100)) (yb_let (Tb0 (Tb1 u2)) (yb_eq (Tb1 u4) (Tb0 (Tb1 u2))) (yb_branch (Tb0 (Tb1 u2))
+        (yb_let (Tb1 u2) (yb_add (Tb1 u2) (Tb0 (Tb1 u1))) (yb_let (Tb0 (Tb1 u1)) (yb_shl u1 (Tb0 (Tb1 u1))) (yb_let (Tb1 (Tb1 u1)) (yb_const u1 mz)
+          (yb_let u1 (yo_readSlot u1 u8) (yb_jump (Tb0 (Tb0 (Tb1 u1))) (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1)
+            (sxd_cons u4 (sxd_cons (Tb1 u2) (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons (Tb1 (Tb1 u1)) mz)))))))))))))
+        (yb_jump u1 (sxd_from1 mz)))))))))))) $;
+--| 13: a write of the rest of the buffer; `skb_wrote` is what follows it. 14: the frame of function 0
+def skb_wrote: class = $ yb_let (Tb1 u2) (yb_const u40 mz) (yb_let (Tb1 u2) (yb_eq u4 (Tb1 u2)) (yb_branch (Tb1 u2) (yb_jump u2 (sxd_from1 mz))
+  (yb_let (Tb1 u2) (yb_ltu (Tb1 u1) u4) (yb_branch (Tb1 u2) (yb_jump u2 (sxd_from1 mz))
+    (yb_let u1 (yb_add u1 u4) (yb_jump (Tb1 (Tb0 (Tb1 u1))) (sxd_from1 (sxd_cons u1 (sxd_cons u2 mz))))))))) $;
+def skb_13: class = $ yb_let (Tb1 u1) (yb_eq u1 u2) (yb_branch (Tb1 u1) (yb_let u1 (yb_const u40 mz) (linux_amd64_exit u1))
+  (yb_let (Tb1 u1) (yb_sub u2 u1) (yb_let u4 (yb_const u40 u1) (yb_let u4 (linux_amd64_write u4 u1 (Tb1 u1)) skb_wrote)))) $;
+def skb_14: class = $ yb_let (Tb1 u1) (yb_addr (Tb0 (Tb1 u2))) (yb_let (Tb1 u1) (yo_toAny (Tb1 u1)) (yb_let u4 (yb_const u40 mz)
+  (yb_do (yo_writeSlot u1 u4 (Tb1 u1)) (yb_let u4 (yb_const u40 u1) (yb_do (yo_writeSlot u1 u4 u2) (yb_let u4 (yb_const u40 u2)
+  (yb_jump (Tb1 (Tb0 (Tb1 (Tb1 u1)))) (sxd_from1 (sxd_cons u1 (sxd_cons u4 mz)))))))))) $;
