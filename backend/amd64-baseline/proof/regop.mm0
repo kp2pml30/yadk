@@ -1,0 +1,19 @@
+import "goes.mm0";
+import "form.mm0";
+theorem abl_goEq (N X P Q R T K M: class): $ P = Q /\ (R = T /\ K = M) -> (abl_go N X P R K <-> abl_go N X Q T M) $;
+--| The process at the position `p` in the code `W`
+def abl_atCode (N W: class) (p k: set): wff = $ (xSet W /\ elf_image k N = W) /\ pNat p $;
+theorem abl_regSet (r: set) (J: class): $ xSet (x_reg r J) $;
+--| An instruction to `Q` that keeps the memory: `H`, or `D` by another name, is what it does with the registers
+theorem abl_goKeep (G: wff) (N X W Q: class) (p r k: set) {q s m q2 s2 m2 s3: set} (H: wff s) (D: wff s3)
+  (hw: $ G -> abl_atCode N W p k $) (hq: $ G -> pNat Q $) (hs: $ G -> E. s3 D $) (hd: $ G /\ D -> cpu_reg W p r k Q s3 k $)
+  (hh: $ G /\ cpu_reg W p r k q s m -> (q = Q /\ m = k) /\ H $) (hx: $ G /\ H -> abl_go N X Q s k $): $ G -> abl_go N X p r k $;
+--| `REX.W O /r`
+def abl_rrAt (V P O J B: class): wff =
+  $ (a64_at V P u1 O /\ cpu_two V P u2 cpu_xC0 J B) /\ (abl_quad O /\ (pNat O /\ (pNat J /\ pNat B))) $;
+theorem abl_goRR (G: wff) (N X W O J B: class) (p r k: set) {s s3: set} (hw: $ G -> abl_atCode N W p k $) (hc: $ G -> abl_rrAt W p O J B $)
+  (hs: $ G -> E. s3 cpu_quadOp r s3 O J (x_reg r B) $)
+  (hx: $ G /\ cpu_quadOp r s O J (x_reg r B) -> abl_go N X (pAdd p (Tb1 u1)) s k $): $ G -> abl_go N X p r k $;
+--| Its MOV
+theorem abl_goMov (G: wff) (N X W J B: class) (p r k: set) {s: set} (hw: $ G -> abl_atCode N W p k $) (hc: $ G -> abl_rrAt W p cpu_x8B J B $)
+  (hx: $ G /\ x_movEffect r s J (x_reg r B) -> abl_go N X (pAdd p (Tb1 u1)) s k $): $ G -> abl_go N X p r k $;

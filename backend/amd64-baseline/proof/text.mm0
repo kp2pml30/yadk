@@ -1,0 +1,14 @@
+import "../../amd64-bootstrap/proof/sx/omove.mm0";
+--| The octets `L` lie at `I + K` in the code `V`, and end at `E`
+def abl_text (V E L I K: class): wff = $ sx_isList abs_byte L /\ (abs_win V I K L /\ pAdd (pAdd I K) (natv (list_len L)) = E) $;
+theorem abl_textEq (V E L M I K: class): $ L = M -> (abl_text V E L I K <-> abl_text V E M I K) $;
+--| The first octet of them, and the rest; and the place of the rest as a new start
+theorem abl_textCons (V E A L I K K2: class): $ (pNat I /\ (pNat K /\ ms K = K2)) /\ abl_text V E (sx_Cons A L) I K ->
+  abs_ob V (pAdd I K) (natv A) /\ abl_text V E L I K2 $;
+theorem abl_textOn (V E L I K: class): $ (pNat I /\ pNat K) /\ abl_text V E L I K -> abl_text V E L (pAdd I K) mz $;
+--| The octets of a raw instruction before those of the rest; of 1 with the octets `A :: C`, those of `C` after `A`
+theorem abl_putsRaw (C J L T: class): $ sx_isList abs_ins (ab_raw C J) /\ (ws_isSet L /\ ws_isSet T) ->
+  (sx_isList abs_byte C /\ sx_isList abs_ins J) /\ ab_puts (ab_raw C J) L T = list_append C (ab_puts J L T) $;
+theorem abl_textRaw (V E A C R I K K2: class):
+  $ (pNat I /\ (pNat K /\ ms K = K2)) /\ ((sx_isList abs_byte (sx_Cons A C) /\ ws_isSet R) /\ abl_text V E (list_append (sx_Cons A C) R) I K) ->
+  abs_ob V (pAdd I K) (natv A) /\ ((sx_isList abs_byte C /\ ws_isSet R) /\ abl_text V E (list_append C R) I K2) $;
