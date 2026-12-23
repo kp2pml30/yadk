@@ -1,0 +1,56 @@
+import "../../../backend/amd64-bootstrap/proof/sx/dec.mm0";
+import "../text/export/source.mm0";
+import "machine.mm0";
+--| The syntax of machine.mm0 from the SX values of syntax.scm. A number is its value, a list the map from positions, from 0.
+--| `srd_xR1v` and `srd_xR2v` are the at most 2 parts of a node of the same type, `sx_Nil` for none, and `srd_xCv Y D` is the
+--| result at node `Y` if `D` is the pair of theirs. The theorems say the same as an equation per constructor
+--| SPat
+def srd_patR1v (Y: class): class = $ ws_if (sx_head Y = sym_pCon) (sx_arg2 Y) (ws_if (sx_head Y = sym_pArg) (sx_arg1 Y) sx_Nil) $;
+def srd_patR2v (Y: class): class = $ ws_if (sx_head Y = sym_pArg) (sx_arg2 Y) sx_Nil $;
+def srd_patCv (Y D: class): class = $ ws_if (sx_head Y = sym_pAny) sxm_pAny (ws_if (sx_head Y = sym_pVar) (sxm_pVar (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_pCon) (sxm_pCon (natv (sx_arg1 Y)) (ws_fst D)) (ws_if (sx_head Y = sym_pNil) sxm_pNil (sxm_pArg (ws_fst D) (ws_snd D))))) $;
+def srd_patR1 {.y: set}: class = $ sxb_fn y (srd_patR1v y) $;
+def srd_patR2 {.y: set}: class = $ sxb_fn y (srd_patR2v y) $;
+def srd_patC {.y .d: set}: class = $ sxb_fn2 y d (srd_patCv y d) $;
+def srd_pat (X: class): class = $ sxb_tr srd_patR1 srd_patR2 srd_patC sym_Nil mz X $;
+theorem srd_patSet (X: class): $ ws_isSet (srd_pat X) $;
+theorem srd_patAny: $ srd_pat sx_pAny = sxm_pAny $;
+theorem srd_patVar (X: class): $ sx_isNat X -> srd_pat (sx_pVar X) = sxm_pVar (natv X) $;
+theorem srd_patCon (T Q: class): $ sx_isNat T -> sx_isSPat Q -> srd_pat (sx_pCon T Q) = sxm_pCon (natv T) (srd_pat Q) $;
+theorem srd_patNil: $ srd_pat sx_pNil = sxm_pNil $;
+theorem srd_patArg (Q R: class): $ sx_isSPat Q -> sx_isSPat R -> srd_pat (sx_pArg Q R) = sxm_pArg (srd_pat Q) (srd_pat R) $;
+--| SRow to `pr Q J`, and the rows of a match
+def srd_row (X: class): class = $ pr (srd_pat (sx_arg1 X)) (natv (sx_arg2 X)) $;
+def srd_rowE {.x: set}: class = $ sxb_fn x (srd_row x) $;
+def srd_rows (X: class): class = $ sxb_lst sym_Nil srd_rowE sxd_consK mz X $;
+theorem srd_rowEq (X Y: class): $ X = Y -> srd_row X = srd_row Y $;
+theorem srd_rowSet (X: class): $ ws_isSet (srd_row X) $;
+theorem srd_rowRow (Q J: class): $ srd_row (sx_row Q J) = pr (srd_pat Q) (natv J) $;
+theorem srd_rowsSet (X: class): $ ws_isSet (srd_rows X) $;
+theorem srd_rowsNil: $ srd_rows sx_Nil = mz $;
+theorem srd_rowsCons (H L: class): $ sx_isSRow H -> sx_isList sxt_SRow L -> srd_rows (sx_Cons H L) = sxd_cons (srd_row H) (srd_rows L) $;
+--| SExp
+def srd_expR1v (Y: class): class = $ ws_if (sx_head Y = sym_eLet) (sx_arg2 Y) (ws_if (sx_head Y = sym_eCon) (sx_arg2 Y) (ws_if (sx_head Y = sym_eCall) (sx_arg2 Y) (ws_if (sx_head Y = sym_eMatch) (sx_arg1 Y) (ws_if (sx_head Y = sym_eArg) (sx_arg1 Y) sx_Nil)))) $;
+def srd_expR2v (Y: class): class = $ ws_if (sx_head Y = sym_eLet) (sx_arg3 Y) (ws_if (sx_head Y = sym_eMatch) (sx_arg3 Y) (ws_if (sx_head Y = sym_eArg) (sx_arg2 Y) sx_Nil)) $;
+def srd_expCv (Y D: class): class = $ ws_if (sx_head Y = sym_eVar) (sxm_var (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_eLet) (sxm_let (natv (sx_arg1 Y)) (ws_fst D) (ws_snd D)) (ws_if (sx_head Y = sym_eCon) (sxm_con (natv (sx_arg1 Y)) (ws_fst D)) (ws_if (sx_head Y = sym_eCall) (sxm_call (natv (sx_arg1 Y)) (ws_fst D)) (ws_if (sx_head Y = sym_eMatch) (sxm_match (ws_fst D) (srd_rows (sx_arg2 Y)) (ws_snd D)) (ws_if (sx_head Y = sym_eNil) sxm_nil (sxm_arg (ws_fst D) (ws_snd D))))))) $;
+def srd_expR1 {.y: set}: class = $ sxb_fn y (srd_expR1v y) $;
+def srd_expR2 {.y: set}: class = $ sxb_fn y (srd_expR2v y) $;
+def srd_expC {.y .d: set}: class = $ sxb_fn2 y d (srd_expCv y d) $;
+def srd_exp (X: class): class = $ sxb_tr srd_expR1 srd_expR2 srd_expC sym_Nil mz X $;
+theorem srd_expSet (X: class): $ ws_isSet (srd_exp X) $;
+theorem srd_expVar (X: class): $ sx_isNat X -> srd_exp (sx_eVar X) = sxm_var (natv X) $;
+theorem srd_expLet (X A B: class): $ sx_isNat X -> sx_isSExp A -> sx_isSExp B -> srd_exp (sx_eLet X A B) = sxm_let (natv X) (srd_exp A) (srd_exp B) $;
+theorem srd_expCon (T A: class): $ sx_isNat T -> sx_isSExp A -> srd_exp (sx_eCon T A) = sxm_con (natv T) (srd_exp A) $;
+theorem srd_expCall (N A: class): $ sx_isNat N -> sx_isSExp A -> srd_exp (sx_eCall N A) = sxm_call (natv N) (srd_exp A) $;
+theorem srd_expMatch (A R B: class): $ sx_isSExp A -> sx_isList sxt_SRow R -> sx_isSExp B -> srd_exp (sx_eMatch A R B) = sxm_match (srd_exp A) (srd_rows R) (srd_exp B) $;
+theorem srd_expNil: $ srd_exp sx_eNil = sxm_nil $;
+theorem srd_expArg (A B: class): $ sx_isSExp A -> sx_isSExp B -> srd_exp (sx_eArg A B) = sxm_arg (srd_exp A) (srd_exp B) $;
+--| SFun to `pr PARAMS BODY`, and a program
+def srd_fun (X: class): class = $ pr (srd_pat (sx_arg1 X)) (srd_exp (sx_arg2 X)) $;
+def srd_funE {.x: set}: class = $ sxb_fn x (srd_fun x) $;
+def srd_prog (X: class): class = $ sxb_lst sym_Nil srd_funE sxd_consK mz X $;
+theorem srd_funEq (X Y: class): $ X = Y -> srd_fun X = srd_fun Y $;
+theorem srd_funSet (X: class): $ ws_isSet (srd_fun X) $;
+theorem srd_funFun (Q A: class): $ srd_fun (sx_fun Q A) = pr (srd_pat Q) (srd_exp A) $;
+theorem srd_progSet (X: class): $ ws_isSet (srd_prog X) $;
+theorem srd_progNil: $ srd_prog sx_Nil = mz $;
+theorem srd_progCons (H L: class): $ sx_isSFun H -> sx_isList sxt_SFun L -> srd_prog (sx_Cons H L) = sxd_cons (srd_fun H) (srd_prog L) $;
