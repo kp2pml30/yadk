@@ -112,8 +112,9 @@
 			#"skdDropOk H S (pr n (pr q r)) /\ sx_ind (skd_slotsRule H S) (pr w q) -> pNat n /\ skd_under H S w n r"
 			(get2 '(n q r w) '(pr q1 (pr q2 q3)) '(sx_ind (skd_slotsRule H S) (pr q4 q2)) '(and (pNat q1) (skd_under H S q4 q1 q3))))
 		# the equations of the case C with the tuple T, that of the property, as `renamed` takes them, for the names NAMES
-		(define (case-names t c names)
-			(let ((l (meet t (caddr c) (tr2 (fst (at 2 1)) (if (cadr c) (snd 'anr) 'anr))))) (map (λ (n) (cons n (cdr (assq n l)))) names)))
+		(define (names-by eq t c names)
+			(let ((l (meet t (caddr c) (tr2 eq (if (cadr c) (snd 'anr) 'anr))))) (map (λ (n) (cons n (cdr (assq n l)))) names)))
+		(define (case-names t c names) (names-by (fst (at 2 1)) t c names))
 		(theorem F skdDropStep ((H S class) (bound x z p x2 set) (i y set))
 			#"A. z (z es. i -> z ec. {x | skdDropOk H S x}) /\ iterEdge i y skd_dropRule -> skdDropOk H S y"
 			(let ((slots '(sx_ind (skd_slotsRule H S) (pr w q))) (goal '(and (pNat n) (skd_under H S w n r))) (given (snd (at 2 1))))
@@ -152,6 +153,142 @@
 							(uses '(p x2) `(Lsyl (!! skd_underPop p x2 u ,val-set) (iand ,(snd 'anr) ,(fst 'anr)))
 								`(iand (Lsyl pSuccNat ,(fst (at 2 1))) (Lsyl skdUnderI (iand ,(snd (snd 'anr)) ,(fst (snd 'anr))))))))))))))
 		(theorem F skd_pushUnder ((H S class) (k l q r w set)) #"skd_push k l q r /\ sx_ind (skd_slotsRule H S) (pr w r) -> pNat k /\ skd_under H S w k q"
-			`(Lsyl (skdPushGetC xSetS) (iand (Lsyl ,(ind-by 'skdPushOkC '(!! skdPushStep x z p x2 u)) anl) anr)))))
+			`(Lsyl (skdPushGetC xSetS) (iand (Lsyl ,(ind-by 'skdPushOkC '(!! skdPushStep x z p x2 u)) anl) anr)))
+		# from a push of no value, and of 1 more
+		(define (inv-of t) (λ (e) (at-of (meet t e (tr2 (snd (up 1)) (if (eq? e (caddr (lref pushes 0))) 'anr (snd 'anr)))))))
+		(define (push-inv t none more) # each from the equations of the case
+			(let ((eqs (λ (n) ((inv-of t) (caddr (lref pushes n))))))
+				`(!! srdInv y j z skdPushMono
+					,(open `(Lsyl (bi1i ,push-at) (Lsyl anr anl)) (list '(z1) (none (eqs 0))) (list '(k1 l1 v1 w1 z1) (more (eqs 1)))))))
+		(define derived `(Lsyl (!! smAllIn z) (iand ,(fst (fst (up 1))) ,(fst 'anr))))
+		(theorem F skdPushMono () #"sx_mono skd_pushRule" (rule-mono push-at pushes))
+		(theorem F skd_pushEnd ((l q r set)) #"skd_push mz l q r -> q = r"
+			(named (push-inv `(,(the 'n (num 0)) l q . r) (λ (f) (to (f 'q) (f 'r))) (λ (f) `(sylc absurd (La1i smMsNe) ,(f 'n))))))
+		(theorem F skd_pushMore ((n l q r set) (bound v m set)) #"skd_push (ms n) l q r -> E. v E. m (l = pr v m /\ skd_push n m (pr (skd_val v) q) r)"
+			(named (push-inv `(,(the 'n 'smMsSet) l q . r) (λ (f) `(sylc absurd (La1i smMsNe) (opsSym ,(f 'n))))
+				(λ (f) `(!! xPut v (! xSetS v1) @ !! xPut m (! xSetS l1)
+					,(renamed `((v . ,(at 2 1)) (m . ,(at 2 2)) (n . (Lsyl srdMsInj (Lsyl ,(f 'n) ,(up 2)))) (q . (Lsyl ,(f 'q) ,(up 2))) (r . (Lsyl ,(f 'r) ,(up 2))))
+						(λ (lf rl eq) `(iand (mEqTrd (Lsyl ,(f 'l) ,(up 2)) ,(eq '(pr v m)))
+							,(rl '(skd_push n m (pr (skd_val v) q) r) `(Lsyl ,derived ,(up 2)))))))))))
+
+		# -- A write at the position W
+
+		(theorem F skdNil1 ((H S class) (bound p1 x1 e1 z1 i y set)) #"sx_ind (skd_slotsRule H S) (pr mz mz)"
+			`(ax_mp ,(pS (num 0) (num 0)) (ax_mp tru (!! sx_indI0c y (exp (!! iald i (Lsyl (bi2i ,slots-at) (orld anr))))))))
+		(theorem F skdNil ((H S class)) #"sx_ind (skd_slotsRule H S) (pr mz mz)" (named 'skdNil1))
+		(theorem F skdSlotIn1 ((H S class) (p x e z set) (bound p1 x1 e1 z1 i a y set))
+			#"(skv_is S p x /\ skd_slot H x e) /\ sx_ind (skd_slotsRule H S) (pr p z) -> sx_ind (skd_slotsRule H S) (pr (ms p) (pr e z))"
+			`(Lmpd (La1i (xSetP smMsSet (xSetP xSetS xSetS))) (Lmpd anr (!! sx_indI1c a y (exp (exp (!! iald i (exp (Lsyl (bi2i ,slots-at) (orrd
+				(!! xPut p1 (! xSetS p) @ !! xPut x1 (! xSetS x) @ !! xPut e1 (! xSetS e) @ !! xPut z1 (! xSetS z)
+					,(renamed `((p1 . ,(at 7 4)) (x1 . ,(at 7 5)) (e1 . ,(at 7 6)) (z1 . ,(at 7 7))) (λ (lf rl eq)
+						(rl '(and (and (and (skv_is S p1 x1) (skd_slot H x1 e1)) (wcel (pr p1 z1) i)) (= y (pr (ms p1) (pr e1 z1))))
+							`(iand (iand ,(fst (up 7)) (mpbid (Lsyl skrElL ,(at 7 1)) (Lsyl sx_elOf (Lsyl (bi2i mMember) ,(at 7 3))))) ,(at 7 2))))))))))))))))
+		(theorem F skdSlotIn0 ((H S class) (p x e z set))
+			#"(skv_is S p x /\ skd_slot H x e) /\ sx_ind (skd_slotsRule H S) (pr p z) -> sx_ind (skd_slotsRule H S) (pr (ms p) (pr e z))" (named 'skdSlotIn1))
+		(theorem F skdSlotAt ((H X E class) (bound v o n set))
+			#"skd_slot H X E <-> E. v E. o (E = skd_val v /\ (X = yo_ofObj o /\ skt_is H o v)) \/ E. n (E = skd_ret n /\ X = yo_ofCode skl_ends n)" (named '(ibii Lid Lid)))
+		(theorem F skdSlotSet1 ((H X E class) (bound v o n set)) #"skd_slot H X E -> xSet E"
+			(let ((is (λ (set) `(mpbird (Lsyl congr_xSet ,(fst 'anr)) (La1i ,set)))))
+				`(Lmpd (bi1i (!! skdSlotAt v o n)) (eord ,(case-ex '(v o) (is val-set)) ,(case-ex '(n) (is (pS (num 0) V)))))))
+		(theorem F skd_slotSet ((H X E class)) #"skd_slot H X E -> xSet E" (named 'skdSlotSet1))
+		(theorem F skd_slotIn ((H S W X E class) (z set))
+			#"(skv_is S W X /\ skd_slot H X E) /\ sx_ind (skd_slotsRule H S) (pr W z) -> sx_ind (skd_slotsRule H S) (pr (ms W) (pr E z))"
+			(let ((is (fst 'anl)))
+				(named (with-sets `((q1 (Lsyl skv_name ,is)) (q2 (Lsyl skv_set ,is)) (q3 (Lsyl skd_slotSet ,(snd 'anl))))
+					(λ (d lf rl eq)
+						(lf '(sx_ind (skd_slotsRule H S) (pr (ms q1) (pr q3 z)))
+							`(Lsyl skdSlotIn0 ,(rl '(and (and (skv_is S q1 q2) (skd_slot H q2 q3)) (sx_ind (skd_slotsRule H S) (pr q1 z))) (up d)))))))))
+
+		(theorem F skdSlotKeep1 ((H G X E class) (bound v o n set)) #"skt_keeps H G /\ skd_slot H X E -> skd_slot G X E"
+			`(Lsyl (bi2i (!! skdSlotAt v o n)) (Lmpd (Lsyl (bi1i (!! skdSlotAt v o n)) anr) (orimd
+				,(im-ex '(v o) `(iand ,(fst 'anr) (iand ,(pth 'anr 'anr 'anl) (Lsyl skt_isKeep (iand ,(fst (up 1)) ,(pth 'anr 'anr 'anr))))))
+				,(im-ex '(n) 'anr)))))
+		(theorem F skd_slotKeep ((H G X E class)) #"skt_keeps H G /\ skd_slot H X E -> skd_slot G X E" (named 'skdSlotKeep1))
+		(def F local skd_same ((S U W class) (dummy p x set)) wff #"A. p A. x (paLT p W /\ skv_is S p x -> skv_is U p x)")
+		(theorem F skdSameI ((S U W class) (bound p x set)) #"A. p A. x (paLT p W /\ skv_is S p x -> skv_is U p x) -> skd_same S U W" (named 'Lid))
+		(theorem F skdSameE1 ((S U W class) (bound p x set) (p0 x0 set)) #"skd_same S U W /\ (paLT p0 W /\ skv_is S p0 x0) -> skv_is U p0 x0"
+			(inst '(p x) '(p0 x0) 'anl (λ (h) (renamed `((p . ,(at 2 1)) (x . ,(at 2 2))) (λ (lf rl eq)
+				(lf '(skv_is U p x) `(Lmpd ,(rl '(and (paLT p W) (skv_is S p x)) (snd (up 2))) ,h)))))))
+		(theorem F skdSameE ((S U W class) (p x set)) #"skd_same S U W /\ (paLT p W /\ skv_is S p x) -> skv_is U p x" (named 'skdSameE1))
+
+		# the first W slots are still there where S and U are the same under N >= W and all values are kept
+		(def F local skd_kept ((H G S U N class)) wff #"(skt_keeps H G /\ skd_same S U N) /\ pNat N")
+		(def F local skd_moved ((H G S U N W R class)) wff #"skd_kept H G S U N /\ ~ paLT N W -> sx_ind (skd_slotsRule G U) (pr W R)")
+		(define F (congr-lemmas F '((skd_moved 7 #t))))
+		(def F local skdKeepOk ((H G S U N Y class) (dummy w r set)) wff #"A. w A. r (Y = pr w r -> pNat w /\ skd_moved H G S U N w r)")
+		(theorem F skdKeepOkC ((H G S U N X Y class)) #"X = Y -> (skdKeepOk H G S U N X <-> skdKeepOk H G S U N Y)" (all* '(w r) '(imeq1d Teqeq1)))
+		(theorem F skdKeepGet ((H G S U N class) (w r set)) #"skdKeepOk H G S U N (pr w r) -> pNat w /\ skd_moved H G S U N w r"
+			(get '(w r) '(pr q1 q2) '(and (pNat q1) (skd_moved H G S U N q1 q2))))
+		(theorem F skdUnderNext ((N P class)) #"(pNat N /\ pNat P) /\ ~ paLT N (ms P) -> paLT P N /\ ~ paLT N P" (proof (by lia :cert (((0 1)) ((0 1))))))
+		(theorem F skdKeepStep ((H G S U N class) (bound x z set) (i y set))
+			#"A. z (z es. i -> z ec. {x | skdKeepOk H G S U N x}) /\ iterEdge i y (skd_slotsRule H S) -> skdKeepOk H G S U N y"
+			(let ((goal '(and (pNat w) (skd_moved H G S U N w r))))
+				(step '(w r) slots-at
+					(list '() (renamed (names-by (at 2 1) '(w . r) (lref slots 0) '(w r)) (λ (lf rl eq) (rl goal '(La1i (iani pZeroNat (La1i skdNil)))))))
+					(list '(p1 x1 e1 z1) (renamed (names-by (at 2 1) '(w . r) (lref slots 1) '(w r)) (λ (lf rl eq)
+						(rl goal
+							(note (ih 'skdKeepOkC 'skdKeepGet (snd (fst 'anr)))
+								`(iand (Lsyl pSuccNat ,(fst 'anr))
+									(exp ,(note `(Lsyl skdUnderNext (iand (iand ,(snd (fst 'anr)) ,(fst (at 2 1))) ,(snd 'anr)))
+										(let ((kept (fst (at 2 1))) (slot (fst (fst '(Lsyl anr (Lsyl anl (Lsyl anl anl)))))))
+											`(Lsyl skd_slotIn (iand
+												(iand (Lsyl skdSameE (iand ,(snd (fst kept)) (iand ,(fst 'anr) ,(fst slot))))
+													(Lsyl skd_slotKeep (iand ,(fst (fst kept)) ,(snd slot))))
+												(Lmpd (iand ,kept ,(snd 'anr)) ,(snd (at 3 1)))))))))))))))))
+		(theorem F skd_slotsKeep ((H G S U N class) (w r set)) #"sx_ind (skd_slotsRule H S) (pr w r) -> pNat w /\ skd_moved H G S U N w r"
+			`(Lsyl skdKeepGet ,(ind-by 'skdKeepOkC '(!! skdKeepStep x z))))
+
+		# The object of the stack is no node, as it has no octets
+		(define SLOTS (expt 2 28))
+		(define rep-set `(ax_mp (iani pZeroNat ,(num 0)) skv_repSet))
+		(define (stack-set s) (pS (num 1) (num SLOTS) (num 0) s rep-set))
+		(theorem F skdFree1 ((H O class) (s set) (bound t q u d w set)) #"skv_obj H O u10000000 mz s (seq_rep mz mz) -> skt_free H O"
+			`(Lsyl (bi2i (!! sktFreeAt t q u)) (mtd (La1i ,(ne 0 8)) ,(case-ex '(t q u) (uses '(d) `(Lsyl (!! sktNodeIs d) anr)
+				(let ((obj (snd (up 3))))
+					(wits `((w ,(stack-set V)))
+						(note `(Lsyl skv_only (iand ,(at 2 1) (mpbird (Lsyl skrElL (Lsyl xEq2 anr)) (Lsyl skv_val ,obj))))
+							(let* ((e (tr2 (at 2 1) 'anr)) (tail (λ (x r) `(xSetP ,x ,r))) (d1 (pS V rep-set)) (d2 (pS V V))
+									(e2 (snd `(xInjD ,(num 1) ,(tail (num SLOTS) (tail (num 0) d1)) ,(num 1) ,(tail V (tail (num 8) d2)) ,e)))
+									(e3 (snd `(xInjD ,(num SLOTS) ,(tail (num 0) d1) ,V ,(tail (num 8) d2) ,e2))))
+								(fst `(xInjD ,(num 0) ,d1 ,(num 8) ,d2 ,e3)))))))))))
+		(theorem F skd_free ((H O class) (s set)) #"skv_obj H O u10000000 mz s (seq_rep mz mz) -> skt_free H O" (named 'skdFree1))
+
+		# E, from the value X, goes to the slot w of the stack with the slots s, whose first w have z
+		(theorem F skdRoom ((W class)) #"pNat W /\ paLT W u10000000 -> ~ paLT u10000000 (ms W)" (proof (by lia :cert ((0 1)))))
+		(theorem F skdStackAt ((H O W Z class) (bound s set))
+			#"skd_stack H O W Z <-> ~ paLT u10000000 W /\ E. s (skv_obj H O u10000000 mz s (seq_rep mz mz) /\ sx_ind (skd_slotsRule H s) (pr W Z))" (named '(ibii Lid Lid)))
+		(theorem F skdLtSelf ((W class)) #"pNat W -> ~ paLT W W" (proof (by lia)))
+		(theorem F skd_ltNe ((P W class)) #"paLT P W /\ pNat W -> ~ P = W" `(mtd (Lsyl skdLtSelf anr) (exp (mpbid (Lsyl word_ltCongL anr) ,(fst (up 1))))))
+		(theorem F skdSameSet ((S X class) (w set) (bound p x set)) #"pNat w /\ xSet X -> skd_same S (yb_set S w X) w"
+			`(Lsyl (!! skdSameI p x) (!! iald p (!! iald x (exp (Lsyl skv_there (iand (Lsyl skd_ltNe (iand ,(fst 'anr) ,(fst (up 1)))) ,(snd 'anr))))))))
+		(theorem F skdSameSet0 ((S X class) (w set)) #"pNat w /\ xSet X -> skd_same S (yb_set S w X) w" (named 'skdSameSet))
+		(define (writes w)
+			(let ((g (str "(yb_set H O (yo_object yo_refKind u10000000 mz (yb_set s " w " X) (seq_rep mz mz)))")))
+				(str "(skv_obj H O u10000000 mz s (seq_rep mz mz) /\\ sx_ind (skd_slotsRule H s) (pr " w " z)) /\\ ((pNat " w " /\\ paLT " w " u10000000) /\\ (xSet X /\\ skd_slot H X E)) -> skd_stack "
+					g " O (ms " w ") (pr E z) /\\ skt_keeps H " g)))
+		(define wrote '(yb_set H O (yo_object (yo_refKind) (u10000000) (mz) (yb_set s w X) (seq_rep (mz) (mz)))))
+		(theorem F skdStackI1 ((H O W Z class) (u set) (bound s set))
+			#"~ paLT u10000000 W /\ (skv_obj H O u10000000 mz u (seq_rep mz mz) /\ sx_ind (skd_slotsRule H u) (pr W Z)) -> skd_stack H O W Z"
+			`(Lsyl (bi2i (!! skdStackAt s)) (iand anl ,(put-as 's V (renamed '((s . anr)) (λ (lf rl eq)
+				(rl '(and (skv_obj H O (u10000000) (mz) s (seq_rep (mz) (mz))) (sx_ind (skd_slotsRule H s) (pr W Z))) (snd 'anl))))))))
+		(theorem F skd_stackI ((H O W Z class) (u set))
+			#"~ paLT u10000000 W /\ (skv_obj H O u10000000 mz u (seq_rep mz mz) /\ sx_ind (skd_slotsRule H u) (pr W Z)) -> skd_stack H O W Z" (named 'skdStackI1))
+		(theorem F skdWrite1 ((H O X E class) (s w z set) (bound u set)) (writes "w")
+			(let ((nat (pth 'anr 'anl 'anl)) (set (pth 'anr 'anr 'anl)))
+				(let ((slots `(Lsyl skvSetSet (iand (La1i xSetS) (iand (La1i xSetS) (Lsyl ,set anl))))))
+					(note `(Lsyl skt_keepsSet (iand (La1i skt_keepsRef) (Lsyl skd_free ,(fst 'anl))))
+						`(iand
+							(!! opsUse u ,slots ,(note `(Lsyl (iand
+									(Lsyl sklPutObj (iand ,(pth 'anl 'anl 'anl 'anl 'anl) (iand (La1i (iani ,(num SLOTS) ,(num 0))) (iand ,slots (La1i ,rep-set)))))
+									(Lsyl skd_slotIn (iand
+										(iand (Lsyl skv_here (iand (La1i xSetS) (Lsyl ,set anl))) (Lsyl skd_slotKeep (iand anr (Lsyl ,(pth 'anr 'anr 'anr) anl))))
+										(Lmpd (iand (iand (iand anr (Lsyl skdSameSet0 (iand (Lsyl ,nat anl) (Lsyl ,set anl)))) (Lsyl ,nat anl)) (Lsyl skdLtSelf (Lsyl ,nat anl)))
+											,(snd `(Lsyl skd_slotsKeep ,(pth 'anl 'anl 'anr))))))) anl)
+								`(Lsyl skd_stackI ,(renamed `((u . ,(snd (up 1)))) (λ (lf rl eq)
+									`(iand (Lsyl skdRoom (Lsyl ,(pth 'anr 'anl) ,(pth 'anl 'anl 'anl)))
+										,(rl `(and (skv_obj ,wrote O (u10000000) (mz) u (seq_rep (mz) (mz))) (sx_ind (skd_slotsRule ,wrote u) (pr (ms w) (pr E z)))) 'anr)))))))
+							anr)))))
+		(theorem F skdWrite0 ((H O X E class) (s w z set)) (writes "w") (named 'skdWrite1))
+))
 
 
