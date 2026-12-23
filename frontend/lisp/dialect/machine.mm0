@@ -1,0 +1,85 @@
+import "../source/primitives.mm0";
+import "../../../model/yair/bottom/machine.mm0";
+--| The dialect `lisp`: the steps of `../source/machine.mm0` over blocks and names in place of expressions. A name of a block has one
+--| of 3 opaque types: a value, an environment, a continuation. No op here can go wrong but by a wrong type; what a program does
+--| wrong shows where a value is returned or a procedure is applied
+def yl_value: class = $ pr (Tb1 u1) mz $;
+def yl_env: class = $ pr u4 mz $;
+def yl_cont: class = $ pr (Tb1 u2) mz $;
+--| A value is one of the machine, but a closure has the number of its parameters for these, a block for its body, and an environment
+--| as below. `R` of a closure is the group of lambdas that it is one of, or `mz`.
+--| An environment is a list of frames, the last bound first. A frame is the arguments `A` of a call, or a group `R`, which maps a
+--| position to `pr N B`. So a variable is 2 numbers, and no frame holds itself
+def yl_args (A: class): class = $ pr mz A $;
+def yl_group (R: class): class = $ pr u1 R $;
+--| `T` is the list `A` without its first `I`
+def yl_dropRule (.i .y .v .a .j .t: set): class = $ relationClass i y (
+  E. a y = pr a (pr mz a) \/ E. v E. a E. j E. t (pr a (pr j t) e. i /\ y = pr (lm_pair v a) (pr (pAdd j u1) t))) $;
+def yl_drop (A I T: class): wff = $ sx_ind yl_dropRule (pr A (pr I T)) $;
+--| The variable `J` of the frame `I` of `G` has the value `V`
+def yl_look (G I J V: class) (.t .a .u .r .n .b: set): wff = $ E. t (
+  E. a E. u (yl_drop G I (lm_pair (yl_args a) t) /\ yl_drop a J (lm_pair V u)) \/
+  E. r E. n E. b (yl_drop G I (lm_pair (yl_group r) t) /\ (pr J (pr n b) e. r /\ V = lm_clo n b r t))) $;
+--| The environment `H` of the body of a closure, but for the frame of its arguments
+def yl_within (R G H: class): wff = $ R = mz /\ H = G \/ ~ R = mz /\ H = lm_pair (yl_group R) G $;
+--| A continuation is `mz` or `pr B D`: go on at the block `B` with the names `D` and with the value for its parameter 0. Block `B`
+--| with parameters of the types in `D` has the body `K`; that of a closure takes an environment and a continuation
+def yl_enters (P B D K: class): wff = $ pr B (pr (yb_types D) K) e. P $;
+def yl_entry (G K: class): class = $ yb_set (yb_set mz mz (pr yl_env G)) u1 (pr yl_cont K) $;
+def yl_resume (D V: class): class = $ yb_set D mz (pr yl_value V) $;
+--| The ops. `V` is a constant; `G`, `X` are names, `N` a number of parameters, `B` a block, `A` maps the position of an argument to
+--| its name. In this order: a constant; a variable; a closure; the environment with a group more; the continuation that goes on at
+--| `B` with `A`; is it `#f`, a word of 1 bit
+def yl_const (V: class): class = $ pr (Tb1 (Tb1 (Tb1 u1))) (pr mz V) $;
+def yl_var (G I J: class): class = $ pr (Tb1 (Tb1 (Tb1 u1))) (pr u1 (pr G (pr I J))) $;
+def yl_closure (N B G: class): class = $ pr (Tb1 (Tb1 (Tb1 u1))) (pr u2 (pr N (pr B G))) $;
+def yl_rec (R G: class): class = $ pr (Tb1 (Tb1 (Tb1 u1))) (pr (Tb1 u1) (pr R G)) $;
+def yl_frame (B A: class): class = $ pr (Tb1 (Tb1 (Tb1 u1))) (pr u4 (pr B A)) $;
+def yl_isFalse (X: class): class = $ pr (Tb1 (Tb1 (Tb1 u1))) (pr (Tb1 u2) X) $;
+--| The ends of a body, beside `yb_branch`: go on with the value `X`; call `F` with the values of the list `L` of names
+def yl_return (K X: class): class = $ pr (Tb1 (Tb0 (Tb1 u1))) (pr K X) $;
+def yl_apply (F L K: class): class = $ pr (Tb0 (Tb1 (Tb1 u1))) (pr F (pr L K)) $;
+--| Op `F` of the program `P` gives the value `V` where the names are `D`
+def yl_op (P D F V: class) (.v .g .e .i .j .n .b .k .r .a .x .z: set): wff = $
+  E. v (F = yl_const v /\ V = pr yl_value v) \/
+  E. g E. e (yb_at D g yl_env e /\ (
+    E. i E. j E. v (F = yl_var g i j /\ (yl_look e i j v /\ V = pr yl_value v)) \/
+    E. n E. b E. k (F = yl_closure n b g /\ (yl_enters P b (yl_entry mz mz) k /\ V = pr yl_value (lm_clo n b mz e))) \/
+    E. r (F = yl_rec r g /\ (A. i A. n A. b (pr i (pr n b) e. r -> E. k yl_enters P b (yl_entry mz mz) k) /\
+      V = pr yl_env (lm_pair (yl_group r) e))))) \/
+  E. b E. a E. k (F = yl_frame b a /\ (((yb_argsOk D a /\ ~ E. x pr mz x e. a) /\ yl_enters P b (yl_resume (yb_args D a) mz) k) /\
+    V = pr yl_cont (pr b (yb_args D a)))) \/
+  E. x E. v E. z (F = yl_isFalse x /\ (yb_at D x yl_value v /\
+    (V = pr (yb_bv u1) z /\ (v = lm_false /\ z = u1 \/ ~ v = lm_false /\ z = mz)))) $;
+--| The names of the list `L` have the values of the list `A`
+def yl_listRule (D: class) (.i .y .x .l .v .a: set): class = $ relationClass i y (
+  y = pr mz lm_nil \/ E. x E. l E. v E. a ((pr l a e. i /\ yb_at D x yl_value v) /\ y = pr (pr x l) (lm_pair v a))) $;
+def yl_list (D L A: class): wff = $ sx_ind (yl_listRule D) (pr L A) $;
+--| The states: run the body `K` with the names `D`; `lm_rt`, go on with values; `lm_ap`, call a procedure. `mz` has ended
+def yl_run (D K: class): class = $ pr mz (pr D K) $;
+def yl_runStep (P S T: class) (.d .x .f .j .v .c .m .a .l .k .g: set): wff = $ E. d (
+  E. x E. f E. j E. v (S = yl_run d (yb_let x f j) /\ (yl_op P d f v /\ T = yl_run (yb_set d x v) j)) \/
+  E. c E. j E. m (S = yl_run d (yb_branch c j m) /\
+    (yb_at d c (yb_bv u1) u1 /\ T = yl_run d j \/ yb_at d c (yb_bv u1) mz /\ T = yl_run d m)) \/
+  E. c E. x E. k E. v (S = yl_run d (yl_return c x) /\ ((yb_at d c yl_cont k /\ yb_at d x yl_value v) /\ T = lm_rt (lm_one v) k)) \/
+  E. f E. l E. c E. k E. v E. a (S = yl_run d (yl_apply f l c) /\
+    ((yb_at d c yl_cont k /\ (yb_at d f yl_value v /\ yl_list d l a)) /\ T = lm_ap v a k))) $;
+def yl_rtStep (P S T: class) (.v .b .d .j: set): wff = $ E. v E. b E. d E. j (
+  S = lm_rt (lm_one v) (pr b d) /\ (yl_enters P b (yl_resume d v) j /\ T = yl_run (yl_resume d v) j)) $;
+def yl_apStep (P S T: class) (.n .b .r .g .a .k .h .j: set): wff = $ E. n E. b E. r E. g E. a E. k E. h E. j (
+  S = lm_ap (lm_clo n b r g) a k /\ ((yl_drop a n lm_nil /\ yl_within r g h) /\
+    (yl_enters P b (yl_entry (lm_pair (yl_args a) h) k) j /\ T = yl_run (yl_entry (lm_pair (yl_args a) h) k) j))) $;
+--| The primitives have the table `Q` of the meaning
+def yl_go (Q P S E T: class): wff = $ E = mz /\ (yl_runStep P S T \/ yl_rtStep P S T \/ yl_apStep P S T) \/ lm_primStep Q S E T $;
+def yl_goes (Q P S: class) (.e .t: set): wff = $ E. e E. t yl_go Q P S e t $;
+def yl_hands (S: class) (.g .a .k: set): wff = $ E. a E. k (S = lm_rt a k \/ E. g S = lm_ap g a k) $;
+--| Values that nothing takes and a call that is not one are an error, as in the meaning. Before any step, an error too, the program may
+--| give up. A body that can't go on has no step at all, so that this is undefined behaviour
+def yl_step (Q P: class) (.s .y .e .t .m .n: set): class = $ relationClass s y (E. e E. t (y = pr e t /\ (
+  yl_go Q P s e t \/
+  ((yl_hands s /\ ~ yl_goes Q P s) /\ (E. m E. n (bytes_seq m n /\ e = lm_err m) /\ t = mz)) \/
+  (yl_goes Q P s \/ yl_hands s) /\ (e = lm_gaveUp /\ t = mz)))) $;
+--| A run starts at block 0, with an environment that has the value of `main`, one of `A`, and a continuation that takes nothing
+def yl_start (A P: class) (.s .a .k: set): class = $ {s | E. a E. k (a ec. A /\
+  (yl_enters P mz (yl_entry (lm_one (yl_args (lm_one a))) mz) k /\ s = yl_run (yl_entry (lm_one (yl_args (lm_one a))) mz) k))} $;
+def yl_traces (Q A P: class): class = $ traces (yl_start A P) (yl_step Q P) $;
