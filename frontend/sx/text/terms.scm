@@ -24,7 +24,7 @@
 		(define (sym p) (list 'opsSym p))
 		(define (to a b) (list 'mEqTrd a (sym b)))
 		(define (eqs p) (list 'Lsyl '(bi2i mSetEq) p))
-		(define (pair a b) (list 'sylc 'xPairEq a b))
+		(define (pair a b) (list 'sylc 'ws_prEq a b))
 		(define (pair* . xs) (let ((r (reverse xs))) (fold (λ (t x) (pair x t)) (car r) (cdr r))))
 		(define (all names p) (foldr (λ (x p) `(!! exeqd ,x ,p)) p names))
 		(define (nth-or i n p)

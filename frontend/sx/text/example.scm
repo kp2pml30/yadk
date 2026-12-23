@@ -118,17 +118,14 @@
 			(let ((is (λ (b) (leaf (not= 41 b 'anl (fst 'anr))))))
 				`(eori ,(is 39) (eori ,(is 44) ,(is 96)))))
 		(theorem F sxeCloseStep ((bound x i z set) (d y set) (Q wff))
-			#"iterEdge i y sxt_datumsRule -> y = pr (seq_cons sxt_close bytes_empty) (pr d bytes_empty) -> Q"
+			#"iterEdge i y sxt_datumsRule -> y = ws_pr (seq_cons sxt_close bytes_empty) (ws_pr d bytes_empty) -> Q"
 			# the context of a case is y = <`)`, ..> and the case, where P proves y = <X, ..>: that X = `)`
-			(lets ((end '(ax_mp sxrSeq0 sxrSeqSet)) (nil '(ax_mp sx_dNil_set Lid))
-					(text `(ax_mp (ax_mp sxrSeq0 (ax_mp ,(num-set 41) sxrSeqCons)) sxrSeqSet))
-					(start (λ (p) `(sylc sxrFst (La1i ,text) ,(tr2 p 'anl)))))
+			(let ((start (λ (p) (fst `(Lsyl ws_prInj ,(tr2 p 'anl))))))
 				`(Lsyl
 					(eori (eori (eori (eori (eori
 						,(el-ex '(i1) (leaf
 							`(sylc absurd (La1i (sxrConsNe ,(num-set 41))) (mEqTrd (opsSym ,(start (snd 'anr)))
-								,(snd (list 'xInjD nil 'xSetS 'xSetS end
-									(snd (list 'xInjD 'xSetS (list 'xSetP nil 'xSetS) text (list 'xSetP 'xSetS end) (tr2 (snd 'anr) 'anl)))))))))
+								,(snd `(Lsyl ws_prInj ,(snd `(Lsyl ws_prInj ,(tr2 (snd 'anr) 'anl)))))))))
 						,(el-ex '(c1 i1 d1 j1) (leaf `(sylc sxeCloseBlank ,(snd (fst 'anr)) ,(close (start (snd 'anr)))))))
 						,(el-ex '(k1 i1 d1 j1) (leaf `(Lsyl (sxeCloseIs ,(num-set 35) ,(ne 35 41)) ,(start (snd 'anr))))))
 						,(el-ex '(k1 x1 i1 d1 j1) (leaf `(sylc sxeCloseAtom ,(snd (fst 'anr)) ,(start (snd 'anr))))))
@@ -136,7 +133,7 @@
 						,(el-ex '(c1 x1 i1 e1 d1 j1) (leaf `(sylc sxeCloseMark ,(snd (fst 'anr)) ,(close (start (snd 'anr)))))))
 					(bi1i (!! sxrDatumsAt c1 d1 e1 i1 j1 k1 n1 x1)))))
 		(theorem F sxeCloseInd ((d set) (bound x set) (X class))
-			#"sx_ind sxt_datumsRule X -> X e. {x | ~ x = pr (seq_cons sxt_close bytes_empty) (pr d bytes_empty)}"
+			#"sx_ind sxt_datumsRule X -> X e. {x | ~ x = ws_pr (seq_cons sxt_close bytes_empty) (ws_pr d bytes_empty)}"
 			'(!! sx_indInd2 i y z @ La1i @ Lsyl (bi2i (!! mBeta x @ noteqd @ Lsyl Teqeq1 (bi2i mSetEq))) @ Lsyl inot @ !! sxeCloseStep x i z))
 		(theorem F pub sxe_close ((d set)) #"~ sxt_text (seq_cons sxt_close bytes_empty) d"
 			`(ax_mp (sylc absurd (Lsyl (!! sx_abE x w (noteqd Teqeq1)) (!! sxeCloseInd x)) (La1i mEqId)) inot))))

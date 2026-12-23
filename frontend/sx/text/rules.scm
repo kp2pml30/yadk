@@ -23,30 +23,6 @@
 		(theorem F sxrPut ((G wff) (bound x set) (A class) (P (wff x)) (ha #"G -> xSet A") (h #"G /\ x = A -> P")) #"G -> E. x P"
 			'(Lmpd ha @ !! eximd x @ exp h))
 		(theorem F sxrSetC ((A B class)) #"A = B -> (xSet A <-> xSet B)" '(!! exeqd a Teqeq2))
-		(theorem F sxrSetP ((A B class)) #"xSet A -> xSet B -> xSet (pr A B)"
-			`(exp @ !! opsUse a anl @ !! opsUse b ,(at 2 1) @ mpbid (Lsyl sxrSetC ,(pair (at 2 1) (at 2 2))) (La1i (xSetP xSetS xSetS))))
-
-		# Of equal pairs the 1st components are equal if 1 of them is a set, as `pr A B` has an empty element where A is none
-		(theorem F sxrIsSet ((bound y set) (A class)) #"y = A -> xSet A" '(!! iex y))
-		(theorem F sxrFstSet ((A B D class) (c set)) #"xSet A -> pr A B = pr c D -> A = c"
-			'(exp @ !! opsUse b anl @ mEqTrd (opsSym anr) (Lsyl (xFst xSetS xSetS) (mEqTrd (Lsyl xEq1 anr) anlr))))
-		(theorem F sxrFstNone ((A B D class) (c set)) #"~ xSet A -> pr A B = pr c D -> A = c"
-			(lets ((none (λ (x d member) `(sylc absurd (Lsyl (!! xInNe ,x) (Lsyl (bi2i mMember) ,member)) (Lsyl mZeroBridge ,(at d 1)))))
-					(empty `(Lsyl (bi2i (!! xMemC y)) @ orld @ !! iald y @ ibid (exp ,(none 'y 3 'anr)) (exp @ sylc absurd ,(fst (up 3)) (Lsyl sxrIsSet anr))))
-					(one `(Lmpd (Lsyl (bi1i (!! xMemC y)) (mpbid (Lsyl (!! eal e) ,(snd (up 2))) ,empty)) (eord
-						(exp @ mpbird (Lsyl (!! xSingleC y) anr) ,(at 3 2)) (exp @ mpbird (Lsyl (!! xDoubleC y) anr) (orld ,(at 3 2)))))))
-				`(exp @ !! opsUse e (La1i emptySet) @ !! opsUse z (La1i xSetS) ,(none 'z 2 one))))
-		(theorem F sxrFst ((A B C D class)) #"xSet C -> pr A B = pr C D -> A = C"
-			`(exp @ !! opsUse c anl @ mEqTrd
-				(Lsyl (cases sxrFstSet sxrFstNone) (mEqTrd ,(snd 'anl) (Lsyl xEq1 (opsSym anr)))) anr))
-		(theorem F sxrInj ((G wff) (A B C D class) (hc #"G -> xSet C") (hb #"G -> xSet B") (hd #"G -> xSet D") (e #"G -> pr A B = pr C D"))
-			#"G -> A = C /\ B = D"
-			`(iand (sylc sxrFst hc e)
-				,(gets 0 '((c hc) (b hb) (d hd))
-					`(mEqTrd ,(sym (at 3 2)) (mEqTrd
-						,(snd `(xInjD xSetS xSetS xSetS xSetS (mEqTrd ,(pair (at 3 1) (at 3 2)) (mEqTrd
-							(Lsyl xEq1 ,(sym `(Lsyl (sylc sxrFst hc e) ,(up 3)))) ,(to `(Lsyl e ,(up 3)) (pair (at 3 1) (at 3 3)))))))
-						,(at 3 3))))))
 
 		# -- Sequences
 
@@ -81,13 +57,13 @@
 		(define eqy `(Lsyl Teqeq1 ,(eqs 'anr)))
 		(define (one names) (all names `(aneqd (aneq1d ,in) ,eqy)))
 		(theorem F sxrRunAt ((bound b n m c v i j k set) (r y set))
-			#"iterEdge r y sxt_runRule <-> (E. b E. n E. i (~ E. c E. k (i = seq_cons c k /\ sxt_inner c) /\ y = pr i (pr (pr b n) (pr n i))) \/ E. b E. n E. c E. v E. i E. m E. j ((pr i (pr (pr b (pAdd (pMul b n) v)) (pr m j)) e. r /\ sxt_digit b c v) /\ y = pr (seq_cons c i) (pr (pr b n) (pr m j))))"
+			#"iterEdge r y sxt_runRule <-> (E. b E. n E. i (~ E. c E. k (i = seq_cons c k /\ sxt_inner c) /\ y = ws_pr i (ws_pr (ws_pr b n) (ws_pr n i))) \/ E. b E. n E. c E. v E. i E. m E. j ((ws_pr i (ws_pr (ws_pr b (pAdd (pMul b n) v)) (ws_pr m j)) e. r /\ sxt_digit b c v) /\ y = ws_pr (seq_cons c i) (ws_pr (ws_pr b n) (ws_pr m j))))"
 			`(!! relationAt r1 y1 @ exp @ oreqd ,(all '(b n i) `(aneq2d ,eqy)) ,(one '(b n c v i m j))))
 		(theorem F sxrNoteAt ((bound c i j set) (r y set))
-			#"iterEdge r y sxt_noteRule <-> (y = pr bytes_empty bytes_empty \/ E. c E. i (sxt_lineEnd c /\ y = pr (seq_cons c i) i) \/ E. c E. i E. j ((pr i j e. r /\ ~ sxt_lineEnd c) /\ y = pr (seq_cons c i) j))"
+			#"iterEdge r y sxt_noteRule <-> (y = ws_pr bytes_empty bytes_empty \/ E. c E. i (sxt_lineEnd c /\ y = ws_pr (seq_cons c i) i) \/ E. c E. i E. j ((ws_pr i j e. r /\ ~ sxt_lineEnd c) /\ y = ws_pr (seq_cons c i) j))"
 			`(!! relationAt r1 y1 @ exp @ oreqd (oreqd ,eqy ,(all '(c i) `(aneq2d ,eqy))) ,(one '(c i j))))
 		(theorem F sxrDatumsAt ((bound c d e i j k n x set) (r y set))
-			#"iterEdge r y sxt_datumsRule <-> (E. i (E. n seq_of i n seq_univ /\ y = pr i (pr sx_dNil i)) \/ E. c E. i E. d E. j ((pr i (pr d j) e. r /\ (c = sxt_tab \/ (c = sxt_space \/ sxt_lineEnd c))) /\ y = pr (seq_cons c i) (pr d j)) \/ E. k E. i E. d E. j ((pr i (pr d j) e. r /\ sxt_note k i) /\ y = pr (seq_cons sxt_hash k) (pr d j)) \/ E. k E. x E. i E. d E. j ((pr i (pr d j) e. r /\ sxt_atom k x i) /\ y = pr k (pr (sx_dPair x d) j)) \/ E. k E. e E. i E. d E. j ((pr k (pr e (seq_cons sxt_close i)) e. r /\ pr i (pr d j) e. r) /\ y = pr (seq_cons sxt_open k) (pr (sx_dPair e d) j)) \/ E. c E. x E. i E. e E. d E. j ((pr i (pr (sx_dPair e d) j) e. r /\ sxt_mark c x) /\ y = pr (seq_cons c i) (pr (sx_dPair (sx_dPair x (sx_dPair e sx_dNil)) d) j)))"
+			#"iterEdge r y sxt_datumsRule <-> (E. i (E. n seq_of i n seq_univ /\ y = ws_pr i (ws_pr sx_dNil i)) \/ E. c E. i E. d E. j ((ws_pr i (ws_pr d j) e. r /\ (c = sxt_tab \/ (c = sxt_space \/ sxt_lineEnd c))) /\ y = ws_pr (seq_cons c i) (ws_pr d j)) \/ E. k E. i E. d E. j ((ws_pr i (ws_pr d j) e. r /\ sxt_note k i) /\ y = ws_pr (seq_cons sxt_hash k) (ws_pr d j)) \/ E. k E. x E. i E. d E. j ((ws_pr i (ws_pr d j) e. r /\ sxt_atom k x i) /\ y = ws_pr k (ws_pr (sx_dPair x d) j)) \/ E. k E. e E. i E. d E. j ((ws_pr k (ws_pr e (seq_cons sxt_close i)) e. r /\ ws_pr i (ws_pr d j) e. r) /\ y = ws_pr (seq_cons sxt_open k) (ws_pr (sx_dPair e d) j)) \/ E. c E. x E. i E. e E. d E. j ((ws_pr i (ws_pr (sx_dPair e d) j) e. r /\ sxt_mark c x) /\ y = ws_pr (seq_cons c i) (ws_pr (sx_dPair (sx_dPair x (sx_dPair e sx_dNil)) d) j)))"
 			`(!! relationAt r1 y1 @ exp @
 				oreqd (oreqd (oreqd (oreqd (oreqd ,(all '(i) `(aneq2d ,eqy)) ,(one '(c i d j))) ,(one '(k i d j))) ,(one '(k x i d j)))
 					,(all '(k e i d j) `(aneqd (aneqd ,in ,in) ,eqy))) ,(one '(c x i e d j))))
@@ -112,7 +88,7 @@
 			#"C = D -> ((C = sxt_tab \/ (C = sxt_space \/ sxt_lineEnd C)) <-> (D = sxt_tab \/ (D = sxt_space \/ sxt_lineEnd D)))"
 			'(oreqd Teqeq1 (oreqd Teqeq1 sxrLineEndC)))
 		(theorem F sxrNoteC ((I J K L class)) #"I = K /\ J = L -> (sxt_note I J <-> sxt_note K L)"
-			'(aneqd (Lsyl sx_indCong (sylc xPairEq anl anr)) (!! aleqd c @ !! aleqd k @ imeq1d @ Lsyl Teqeq1 anl)))
+			'(aneqd (Lsyl sx_indCong (sylc ws_prEq anl anr)) (!! aleqd c @ !! aleqd k @ imeq1d @ Lsyl Teqeq1 anl)))
 		(theorem F sxrAtomC ((I X J K Y L class)) #"(I = K /\ X = Y) /\ J = L -> (sxt_atom I X J <-> sxt_atom K Y L)"
 			(lets ((i '(Lsyl Teqeq1 anll)) (x '(Lsyl Teqeq1 anlr)) (run `(Lsyl sx_indCong ,(pair* refl refl refl 'anr)))
 					(num `(aneqd (!! exeqd v (aneq2d ,run)) ,x)))
@@ -141,7 +117,7 @@
 						prems))))
 		(define (cons-of c k) `(mEqTrd (Lsyl seq_consCongX ,c) (Lsyl seq_consCong ,k)))
 		(define seq-set '(Lsyl sxrSeqSet hi))
-		(define (tuple . xs) (let ((r (reverse xs))) (fold (λ (t x) `(sylc sxrSetP ,x ,t)) (car r) (cdr r))))
+		(define (tuple . xs) (let ((r (reverse xs))) (fold (λ (t x) `(sylc ws_prSet ,x ,t)) (car r) (cdr r))))
 
 		(define run-at '(!! sxrRunAt b1 n1 m1 c1 v1 i1 j1 k1))
 		(theorem F sxrStop ((G wff) (bound c k set) (B N I class) (hb #"G -> xSet B") (hn #"G -> xSet N") (hi #"G -> sxrSeq I")
@@ -168,16 +144,16 @@
 						,(y (pair* (cons-of (is 'c1) (is 'i1)) (pair (is 'b1) (is 'n1)) (is 'm1) (is 'j1)))))))
 
 		(define note-at '(!! sxrNoteAt c1 i1 j1))
-		(theorem F sxrNote0 () #"sx_ind sxt_noteRule (pr bytes_empty bytes_empty)"
-			`(ax_mp tru ,(intro 0 3 note-at '() '(La1i (ax_mp (ax_mp sxrSeq0 sxrSeqSet) (ax_mp (ax_mp sxrSeq0 sxrSeqSet) sxrSetP))) '()
+		(theorem F sxrNote0 () #"sx_ind sxt_noteRule (ws_pr bytes_empty bytes_empty)"
+			`(ax_mp tru ,(intro 0 3 note-at '() '(La1i (ax_mp (ax_mp sxrSeq0 sxrSeqSet) (ax_mp (ax_mp sxrSeq0 sxrSeqSet) ws_prSet))) '()
 				(λ (is mem y g) (y refl)))))
 		(theorem F sxrNoteLine ((G wff) (C I class) (hc #"G -> xSet C") (hi #"G -> sxrSeq I") (t #"G -> sxt_lineEnd C"))
-			#"G -> sx_ind sxt_noteRule (pr (seq_cons C I) I)"
+			#"G -> sx_ind sxt_noteRule (ws_pr (seq_cons C I) I)"
 			(intro 1 3 note-at '() (tuple '(sylc sxrSetCons hc hi) seq-set) `((c1 hc) (i1 ,seq-set))
 				(λ (is mem y g) `(iand (mpbird (Lsyl sxrLineEndC ,(is 'c1)) ,(g 't)) ,(y (pair (cons-of (is 'c1) (is 'i1)) (is 'i1)))))))
 		(theorem F sxrNoteMore ((G wff) (C I J class) (hc #"G -> xSet C") (hi #"G -> sxrSeq I") (hj #"G -> xSet J") (t #"G -> ~ sxt_lineEnd C")
-				(h #"G -> sx_ind sxt_noteRule (pr I J)"))
-			#"G -> sx_ind sxt_noteRule (pr (seq_cons C I) J)"
+				(h #"G -> sx_ind sxt_noteRule (ws_pr I J)"))
+			#"G -> sx_ind sxt_noteRule (ws_pr (seq_cons C I) J)"
 			(intro 2 3 note-at '(h) (tuple '(sylc sxrSetCons hc hi) 'hj) `((c1 hc) (i1 ,seq-set) (j1 hj))
 				(λ (is mem y g)
 					`(iand (iand ,(mem 1 (pair (sym (is 'i1)) (sym (is 'j1)))) (mpbird (Lsyl (noteqd sxrLineEndC) ,(is 'c1)) ,(g 't)))
@@ -185,7 +161,7 @@
 		(theorem F sxrNoteEmpty () #"sxt_note bytes_empty bytes_empty"
 			'(ax_mp tru @ iand (La1i sxrNote0) (La1i (!! ax_gen c @ !! ax_gen k @ sylc absurd (La1i (sxrConsNe xSetS)) Teqcom))))
 		(theorem F sxrNoteStart ((G wff) (C I J class) (hi #"G -> sxrSeq I") (t #"G -> (C = sxt_space \/ sxt_lineEnd C)")
-				(h #"G -> sx_ind sxt_noteRule (pr (seq_cons C I) J)"))
+				(h #"G -> sx_ind sxt_noteRule (ws_pr (seq_cons C I) J)"))
 			#"G -> sxt_note (seq_cons C I) J"
 			`(iand h (!! iald c @ !! iald k @ exp @ mpbird
 				(Lsyl (oreqd Teqeq1 sxrLineEndC) (sylc sxrHead (Lsyl hi anl) (opsSym anr))) (Lsyl t anl))))
