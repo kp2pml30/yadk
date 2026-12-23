@@ -1,0 +1,12 @@
+import "octets.mm0";
+--| A value of the store, opened: its constructor `t`, and what its slots hold
+theorem skt_open (H O V: class) (k: set) {t r s l d: set}: $ skt_val H k O V -> E. t E. r E. s E. l E. d ((V = pr t l /\
+  (pNat t /\ (pNat r /\ paLT r u100))) /\ ((skv_obj H O r u8 s d /\ mem_raw_loadRel d mz u8 (pAdd (pMul u100 t) r)) /\ skt_slots H k s mz r l)) $;
+--| The word tells the constructor and the number of its fields
+theorem skt_word (T R C N: class): $ ((pNat T /\ (pNat R /\ paLT R u100)) /\ (pNat C /\ (pNat N /\ paLT N u100))) /\
+  pAdd (pMul u100 T) R = pAdd (pMul u100 C) N -> T = C /\ R = N $;
+--| No slots are left, and 1 slot more; its value has a smaller derivation
+theorem skt_noSlots (H P: class) (k s r l: set) (hP: $ pNat P $): $ skt_slots H k s P r l /\ P = r -> l = mz $;
+theorem skt_moreSlots (H P: class) (k s r l: set) {n m o v b: set} (hP: $ pNat P $): $ skt_slots H k s P r l /\ paLT P r ->
+  E. n E. m E. o E. v E. b (((paLT n k /\ paLT m k) /\ (skv_is s P (yo_ofObj o) /\ skt_val H n o v)) /\
+    (skt_slots H m s (ms P) r b /\ l = pr v b)) $;
