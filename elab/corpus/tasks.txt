@@ -48,6 +48,7 @@ amd64-bootstrap all none backend/amd64-bootstrap/proof/backend backend/amd64-boo
 amd64-bootstrap-example all none backend/amd64-bootstrap/proof/example backend/amd64-bootstrap/proof/example.mm0
 object-example all none backend/object/proof/example backend/object/proof/example.mm0
 object-lower all none backend/object/proof/correct backend/object/proof/correct.mm0
+yair-link all none example/link/linked example/link/linked.mm0
 SX-text all none frontend/sx/text/reader frontend/sx/text/reader.mm0
 SX-text-example all none frontend/sx/text/example frontend/sx/text/example.mm0
 SX-source-dec all none frontend/sx/source/dec frontend/sx/source/dec.mm0

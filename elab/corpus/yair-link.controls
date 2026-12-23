@@ -1,0 +1,110 @@
+{
+	"spec": [
+		[
+			"linked-exits-fail-only",
+			"h ec. yo_traces (yl_or ma_prog ac_prog) /\\ (io_has h e /\\ e = linux_amd64_exitEvent c) -> c = Tb1 u1 \\/ c = u1",
+			"h ec. yo_traces (yl_or ma_prog ac_prog) /\\ (io_has h e /\\ e = linux_amd64_exitEvent c) -> c = u1"
+		],
+		[
+			"add-may-change-others",
+			"(yb_bits u40 z /\\ paRem (pAdd a N) (pow2 u40) z)) /\\ yl_only F T H I $;",
+			"(yb_bits u40 z /\\ paRem (pAdd a N) (pow2 u40) z)) $;"
+		],
+		[
+			"never-returns-with-an-answer",
+			" /\\ ~ (c ec. X /\\ yl_has R c)) $;",
+			") $;"
+		],
+		[
+			"client-of-any-interface",
+			"theorem ma_exits (J F: class) (h e c: set) (laws: $ ac_laws J F $):",
+			"theorem ma_exits (J F: class) (h e c: set):"
+		]
+	],
+	"source": [
+		[
+			"module-breaks-its-contract",
+			[
+				[
+					"example/link/acc.mm0",
+					"(yb_jumpInd u2 (sxd_from1 (sxd_cons u1 (sxd_cons u4 mz))))",
+					"(yb_jumpInd u2 (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1 u1) mz))))"
+				],
+				[
+					"example/link/acc.scm",
+					"(yb_jumpInd u2 (sxd_from1 (sxd_cons u1 (sxd_cons u4 mz))))",
+					"(yb_jumpInd u2 (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1 u1) mz))))"
+				],
+				[
+					"example/link/does.scm",
+					"(oJumpInd 2 (1 4))",
+					"(oJumpInd 2 (1 3))"
+				],
+				[
+					"example/link/does.scm",
+					",(set-of-args '(1 4))",
+					",(set-of-args '(1 3))"
+				],
+				[
+					"example/link/does.scm",
+					",(args-ok env4 '(1 4))",
+					",(args-ok env4 '(1 3))"
+				],
+				[
+					"example/link/does.scm",
+					",(jump-args env4 '(1 4))",
+					",(jump-args env4 '(1 3))"
+				]
+			],
+			"example/link/does",
+			"acGetRun",
+			"expected pr (yb_bv u40) mz = "
+		],
+		[
+			"client-calls-against-the-contract",
+			[
+				[
+					"example/link/acc.mm0",
+					"(ac_ev u2 mz)) /\\ (pr t (pr a h) e. J /\\",
+					"(ac_ev u2 mz)) /\\ (pr t (pr mz h) e. J /\\"
+				],
+				[
+					"example/link/acc.scm",
+					"((J class) (dummy w h m g t a set)) class #\"{w | E. h E. m E. g E. t E. a ( w = pr (ac_cGet t) (pr (yl_at h m g) (ac_ev u2 mz)) /\\ (pr t (pr a h)",
+					"((J class) (dummy w h m g t a set)) class #\"{w | E. h E. m E. g E. t E. a ( w = pr (ac_cGet t) (pr (yl_at h m g) (ac_ev u2 mz)) /\\ (pr t (pr mz h)"
+				],
+				[
+					"example/link/acc.scm",
+					"#\"w ec. ac_getQ J <-> E. h E. m E. g E. t E. a (w = pr (ac_cGet t) (pr (yl_at h m g) (ac_ev u2 mz)) /\\ (pr t (pr a h)",
+					"#\"w ec. ac_getQ J <-> E. h E. m E. g E. t E. a (w = pr (ac_cGet t) (pr (yl_at h m g) (ac_ev u2 mz)) /\\ (pr t (pr mz h)"
+				],
+				[
+					"example/link/acc.scm",
+					"(theorem F acQGet ((J class) (bound h m g t a set)) (str \"pr t (pr a h)",
+					"(theorem F acQGet ((J class) (bound h m g t a set)) (str \"pr t (pr mz h)"
+				]
+			],
+			"example/link/main",
+			"maAskGet",
+			"e. J /\\ ?"
+		],
+		[
+			"never-returns-with-an-answer",
+			[
+				[
+					"example/link/linked.scm",
+					"(theorem F maOwn ((J F class)) #\"yl_own ac_N mz (ac_Q J) (ac_R J F)\"",
+					"(theorem F maOwn ((J F X class) (bound c set) (never #\"c ec. X -> c = ac_cNew\")) #\"yl_own ac_N X (ac_Q J) (ac_R J F)\""
+				],
+				[
+					"example/link/linked.scm",
+					"(Lsyl (!! maContract b s t) (eori (eori maInNone ,(uses '(x) '(Lsyl (!! ylHasE x) Lid) '(Lsyl (!! maQC t) anr)))",
+					"(Lsyl (!! maContract b s t) (eori (eori (Lsyl orl (Lsyl orl never)) ,(uses '(x) '(Lsyl (!! ylHasE x) Lid) '(Lsyl (!! maQC t) anr)))"
+				]
+			],
+			"example/link/linked",
+			"maOwn",
+			"yl_has (ac_R J F) c"
+		]
+	]
+}

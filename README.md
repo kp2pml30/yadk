@@ -33,7 +33,7 @@ nix develop
 | `bootstrap/arena/` | The dialect `sx` → plain YAIR, trees in an arena without a collector, not proved yet |
 | `bootstrap/sx-compiler/` | The WASM → ELF compiler in SX, and its proof against `e2e/`; `src/sx/` composes the SX → ELF compiler |
 | `cmd/` | Certified commands (`wasmcc.sh`, `yaircc.sh`), the untrusted `sxcc.sh` and `sxelf.sh` (SX → ELF) and `cmd/driver/`, which `ya-prove sx` runs |
-| `example/` | Compiled programs with their proofs: `sum`, `hello`, `octet` |
+| `example/` | Compiled programs with their proofs: `sum`, `hello`, `octet`; and `link`, a YAIR module and its client, proved apart and linked (`elab/corpus/check.sh --test yair-link`) |
 | `elab/` | The elaborator, `ya-prove` and the regression gates |
 
 A unit is 2 files side by side: `NAME.mm0` states, `NAME.scm` proves. Of `logic`, `model`, `frontend` and `backend`, `e2e`, `bootstrap/sx-compiler`, `cmd`, each imports only those before it (`frontend` and `backend` not each other), and `bootstrap/sx` only the first 2. There are 2 exceptions: `backend/amd64/layout/{refFrame,refMem}` import heap lemmas of `frontend/wasm/instr/{mem,memFacts}`, and `backend/amd64-bootstrap/proof`, about a backend written in SX, imports `bootstrap/sx` and of `bootstrap/sx-compiler` the exported `export/base` and the lemmas of `decode`. A file of SX code has no `.mm0` and also imports the language, `bootstrap/sx/lang`, and the types and helpers of `bootstrap/sx-compiler/src`: so far `model/yair/sx`, `model/yair/bottom/syntax`, `model/yair/object/syntax`, `frontend/sx`, `backend/amd64-bootstrap`, `backend/object/lower` and `bootstrap/arena`
