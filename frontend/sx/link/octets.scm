@@ -26,7 +26,7 @@
 
 		(theorem F pub slk_okNat ((X class)) #"sx_isNat X -> slk_ok X" '(iand sx_indSet sx_natSized))
 		(theorem F pub slk_okList ((X class)) #"sx_isList sxt_Nat X -> slk_ok X"
-			'(iand sx_indSet (!! rec_sizedList i1 y1 z1 w1 v1 x1 a1 b1 (!! ax_gen x (Lsyl sx_natSized (Lsyl sx_isNat_elE (Lsyl sx_elOf Lid)))))))
+			'(iand sx_indSet (!! rec_sizedList i1 y1 z1 w1 v1 x1 a1 b1 (!! ax_gen x1 (Lsyl sx_natSized (Lsyl sx_isNat_elE (Lsyl sx_elOf Lid)))))))
 
 		# -- The value of a node of 0, 1 or 2 fields, whose name has the number N
 		(define cons-nil '(sylc (slk_valsCons h) Lid (La1i slk_oksNil)))
@@ -51,7 +51,7 @@
 			`(Lsyl (slkNode1 ,names ,(natset 'sym_B1_nat) ,(number 'anl 'anr 'anl)) slk_okNat))
 		(theorem F slkValCons ((C X L class) (h #"slk_io C"))
 			#"sx_isNat X /\ sx_isList sxt_Nat L -> slk_val C (sx_Cons X L) = sxm_Cons (slk_val C X) (slk_val C L)"
-			`(Lsyl (slkNode2 ,names ,(natset 'sym_Cons_nat) ,(number 'anr 'anl)) (animd (La1i slk_okNat) (La1i slk_okList))))
+			`(Lsyl (slkNode2 ,names ,(natset 'sym_Cons_nat) ,(number 'anr 'anl)) (iand (Lsyl slk_okNat anl) (Lsyl slk_okList anr))))
 		(theorem F pub slk_valOk ((C X class) (h #"slk_io C")) #"slk_ok X -> slk_val C (sx_ok X) = sxm_ok (slk_val C X)"
 			`(slkNode1 ,names ,(natset 'sym_ok_nat) ,(number 'anr 'anr)))
 		# the fields of a value of the machine
@@ -61,7 +61,7 @@
 		# -- From the export to the machine
 		(theorem F slkNatC ((C X Y class)) #"X = Y -> (sxm_nat (natv X) (slk_val C X) <-> sxm_nat (natv Y) (slk_val C Y))"
 			'(Lsyl sx_indCong (sylc xPairEq natvEq slk_valEq)))
-		(theorem F slkListC ((C X Y class)) #"X = Y -> (sxm_nats (sxd_bytes X) (slk_val C X) <-> sxm_nats (sxd_bytes Y) (slk_val C Y))"
+		(theorem F slkNatsC ((C X Y class)) #"X = Y -> (sxm_nats (sxd_bytes X) (slk_val C X) <-> sxm_nats (sxd_bytes Y) (slk_val C Y))"
 			'(Lsyl sx_indCong (sylc xPairEq sxd_bytesEq slk_valEq)))
 		# sets N and V for the parts of X, in its number and its value
 		(define (nat-parts body) (gets 0 '((n (La1i sxd_natvSet)) (v (La1i slk_valSet))) body))
@@ -88,8 +88,8 @@
 			(let ((ih (abs-at 'slkNatC (snd 'anl))))
 				`(Lsyl (!! sx_abE u v slkNatC)
 					(!! sx_isNatInd x (ax_mp (mpbir (ax_mp (slkValZs h) sx_indCong) skn_zero) (ax_mp sx_Z_set (!! sx_abI u v slkNatC)))
-						(exp (exp (exp ,(in-abs 'slkNatC '(Lsyl sx_B0_set (La1i ws_setSet)) `(Lsyl (slkNatB0 h) (iand (iand ,(fst 'anl) anr) ,ih))))))
-						(exp (exp ,(in-abs 'slkNatC '(Lsyl sx_B1_set (La1i ws_setSet)) `(Lsyl (slkNatB1 h) (iand anl ,(abs-at 'slkNatC 'anr))))))))))
+						(exp (exp ,(in-abs 'slkNatC '(Lsyl sx_B0_set (La1i ws_setSet)) `(Lsyl (slkNatB0 h) (iand (iand ,(fst 'anl) anr) ,ih)))))
+						(exp ,(in-abs 'slkNatC '(Lsyl sx_B1_set (La1i ws_setSet)) `(Lsyl (slkNatB1 h) (iand anl ,(abs-at 'slkNatC 'anr)))))))))
 		(theorem F slkListCons ((C X L class) (h #"slk_io C"))
 			#"sx_isNat X /\ (sx_isList sxt_Nat L /\ sxm_nats (sxd_bytes L) (slk_val C L)) -> sxm_nats (sxd_bytes (sx_Cons X L)) (slk_val C (sx_Cons X L))"
 			(lets ((all (up 4)) (nat (fst all)) (list (fst (snd all)))
@@ -102,10 +102,10 @@
 							(iand ,refl (iand ,at-list (mpbird (Lsyl sx_indCong (sylc xPairEq ,(at 4 1) ,(at 4 2))) (Lsyl (slk_natVal h) ,nat))))
 							(sylc sxrSetCons (La1i xSetS) (Lsyl srdListSeq ,at-list))))))))
 		(theorem F pub slk_listVal ((C X class) (h #"slk_io C")) #"sx_isList sxt_Nat X -> sxm_nats (sxd_bytes X) (slk_val C X)"
-			`(Lsyl (!! sx_abE u v slkListC)
-				(!! sx_isListInd x l (ax_mp (mpbir (ax_mp (slkValNils h) sx_indCong) skn_nil) (ax_mp sx_Nil_set (!! sx_abI u v slkListC)))
-					(exp (exp (exp ,(in-abs 'slkListC '(sylc sx_Cons_set (La1i ws_setSet) (La1i ws_setSet))
-						`(Lsyl (slkListCons h) (iand (Lsyl sx_isNat_elE (Lsyl sx_elOf ,(fst 'anl))) (iand ,(snd 'anl) ,(abs-at 'slkListC 'anr)))))))))))
+			`(Lsyl (!! sx_abE u v slkNatsC)
+				(!! sx_isListInd x l (ax_mp (mpbir (ax_mp (slkValNils h) sx_indCong) skn_nil) (ax_mp sx_Nil_set (!! sx_abI u v slkNatsC)))
+					(exp (exp ,(in-abs 'slkNatsC '(sylc sx_Cons_set (La1i ws_setSet) (La1i ws_setSet))
+						`(Lsyl (slkListCons h) (iand (Lsyl sx_isNat_elE (Lsyl sx_elOf ,(fst 'anl))) (iand ,(snd 'anl) ,(abs-at 'slkNatsC 'anr))))))))))
 
 		# -- From the machine to the export: what the rules give is the number and the value of some X
 		(def F local slkNumOf ((C Y class) (dummy x set)) wff #"E. x (sx_isNat x /\ Y = pr (natv x) (slk_val C x))")
@@ -132,8 +132,9 @@
 									(made `(Lsyl sx_isNat_B1 ,nat) 'Tb1eq `(Lsyl natv_B1 ,nat) 'slkValB1 'anr)
 									(let ((nz `(mtd ,(fst 'anr) (exp ,(tr (down (fst ps)) '(Lsyl (mEqTrd natvEq (La1i natv_Z)) anr))))))
 										(made `(sylc sx_isNat_B0 ,nat ,nz) 'Tb0eq `(sylc natv_B0 ,nat ,nz) 'slkValB0 (snd 'anr))))))))))
+		(theorem F slkNumAll ((C Y class) (h #"slk_io C")) #"sx_ind sxm_natRule Y -> slkNumOf C Y" (ind-by 'slkNumOfC '(!! slkNumStep x z h)))
 		(theorem F pub slk_natOf ((C class) (n v set) (bound x set) (h #"slk_io C")) #"sxm_nat n v -> E. x (sx_isNat x /\ (n = natv x /\ v = slk_val C x))"
-			`(Lsyl (!! eximi x (iand anl ,(parts 'sxd_natvSet 'anr))) ,(ind-by 'slkNumOfC '(!! slkNumStep x z h))))
+			`(Lsyl (!! eximi x (iand anl ,(parts 'sxd_natvSet 'anr))) (slkNumAll h)))
 		(theorem F slkListStep ((C class) (bound x z set) (i y set) (h #"slk_io C"))
 			#"A. z (z es. i -> z ec. {x | slkListOf C x}) /\ iterEdge i y sxm_natsRule -> slkListOf C y"
 			(open '(Lsyl (bi1i (!! srdListAt n2 s2 v2 w2)) anr)
@@ -141,13 +142,14 @@
 				(list '(s2 v2 n2 w2)
 					(open `(Lsyl ,(hyp-in 'slkListOfC) (iand ,(fst 'anl) ,(fst (fst 'anr))))
 						(list '(l2)
-							(open `(Lsyl (!! slk_natOf x3 h) ,(down (snd (fst 'anr))))
+							(open `(Lsyl (!! slk_natOf x2 h) ,(down (snd (fst 'anr))))
 								(list '(x2)
 									(lets ((ps (parts 'sxd_spSet (down (snd 'anr)))) (list (down (fst 'anr))) (nat (fst 'anr)) (is (snd 'anr)))
 										`(Lsyl slkListIn (iand (sylc sx_isList_Cons (Lsyl sx_isNat_el ,nat) ,list)
 											,(tr (downs 2 (snd 'anr)) `(sylc xPairEq
 													,(to (tr `(Lsyl seq_consCongX ,(fst is)) `(Lsyl seq_consCong ,(fst ps))) `(sylc sxd_bytesCons ,nat ,list))
 													,(to (cons-eq (snd is) (snd ps)) `(Lsyl (slkValCons h) (iand ,nat ,list)))))))))))))))
+		(theorem F slkListAll ((C Y class) (h #"slk_io C")) #"sx_ind sxm_natsRule Y -> slkListOf C Y" (ind-by 'slkListOfC '(!! slkListStep x z h)))
 		(theorem F pub slk_listOf ((C class) (s v set) (bound x set) (h #"slk_io C"))
 			#"sxm_nats s v -> E. x (sx_isList sxt_Nat x /\ (s = sxd_bytes x /\ v = slk_val C x))"
-			`(Lsyl (!! eximi x (iand anl ,(parts 'sxd_spSet 'anr))) ,(ind-by 'slkListOfC '(!! slkListStep x z h))))))
+			`(Lsyl (!! eximi x (iand anl ,(parts 'sxd_spSet 'anr))) (slkListAll h)))))
