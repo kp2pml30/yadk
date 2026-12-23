@@ -54,6 +54,7 @@ SX-source-dec-example all none frontend/sx/source/dec-example frontend/sx/source
 SX-source-det all none frontend/sx/source/det frontend/sx/source/det.mm0
 SX-baseline-queue all none frontend/sx/baseline/proof/queue frontend/sx/baseline/proof/queue.mm0
 SX-elf all none bootstrap/sx-compiler/top/elf bootstrap/sx-compiler/top/elf.mm0
+SX-verified all none bootstrap/sx-compiler/top/verified bootstrap/sx-compiler/top/verified.mm0
 SX-run all none bootstrap/sx-compiler/fast/run bootstrap/sx-compiler/fast/run.mm0
 linux-trace all none model/linux/trace/all model/linux/trace/all.mm0
 linux-io fast none model/linux/io-history model/linux/io-history.mm0
