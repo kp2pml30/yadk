@@ -1,0 +1,85 @@
+# The body of a row by its number: `sk_body` takes the one that the source does
+(define-library (frontend sx baseline proof sim-body)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (frontend sx text terms) sym)
+		(only (frontend sx baseline proof queue-calls) calls)
+		(only (frontend sx baseline proof queue-loop) clash-nodes facts)
+		(only (frontend sx baseline proof sim-rel) closed term rule-in spec)
+		(frontend sx baseline proof tac)
+		(prefix (only (frontend sx baseline proof sim-state) F) frontend/sx/baseline/proof/sim-state:))
+	(export F)
+	(begin
+		(define F (unit "frontend/sx/baseline/proof/sim-body"))
+		(import-unit F frontend/sx/baseline/proof/sim-state:F)
+		(define V 'xSetS)
+		(define any `(La1i ,V))
+		(define (down-by p) `(Lsyl ,p anl))
+		(define (set x) (list 'ws_isSet x))
+		(define (value name vars e . more)
+			(list name (append vars '(J)) (append (list (list 'sx_sized e)) (map set vars) (list (set 'J)) more) (list 'sk_body e 'J)))
+		(generate F (λ (env mutation)
+			(calls env '()
+				(list
+					(value 'sksBodyNil '() '(sx_eNil)) (value 'sksBodyVar '(X) '(sx_eVar X)) (value 'sksBodyLet '(X A B) '(sx_eLet X A B))
+					(value 'sksBodyCon '(X A) '(sx_eCon X A)) (value 'sksBodyCall '(X A) '(sx_eCall X A)) (value 'sksBodyMatch '(X A B) '(sx_eMatch X A B))
+					(value 'sksBodyZ '(A B) '(sx_eArg A B) '(wceq J (sx_Z)))
+					(value 'sksBodyS '(A B) '(sx_eArg A B) '(wn (wceq (sx_head J) (sym_Z))))))))
+
+		(define body-at '(!! smBodyAt j1 a1 b1 c1))
+		(define nths
+			`(((a1 b1) #false (0 (6 a1 . b1) . a1))
+				((j1 a1 b1 c1) m (,(term 'm 'smMsSet (λ (is) `(Lsyl Tsuceq ,(is 'j1))) (λ (of) `(Lsyl sksMsSet ,(of 'j1)))) (6 c1 . b1) . a1))))
+		(theorem F sksNthZ ((A B class) (ha #"xSet A") (hb #"xSet B")) #"sxm_nth mz (sxm_arg A B) A"
+			`(ax_mp tru ,(rule-in body-at nths 0 '() '((a1 (La1i ha)) (b1 (La1i hb))) (λ (is mem g) #false))))
+		(theorem F sksNthS ((J A B C class) (hj #"xSet J") (ha #"xSet A") (hb #"xSet B") (hc #"xSet C")) #"sxm_nth J B A -> sxm_nth (ms J) (sxm_arg C B) A"
+			(rule-in body-at nths 1 '(Lid) '((j1 (La1i hj)) (a1 (La1i ha)) (b1 (La1i hb)) (c1 (La1i hc))) (λ (is mem g) (mem 1 '(j1 b1 . a1)))))
+
+		(define (at-body e y) (string-append "(sx_isNat " y " /\\ sk_body " e " " y " = sx_Some a -> sxm_nth (natv " y ") (srd_exp " e ") (srd_exp a))"))
+		(def F local sksBody ((a set) (E class) (dummy y set)) wff (string-append "A. y " (at-body "E" "y")))
+		(theorem F sksBodyC ((a set) (X Y class)) #"X = Y -> (sksBody a X <-> sksBody a Y)" (proof (by congr)))
+		(theorem F sksBodyAtC ((a set) (E X Y class)) (string-append "X = Y -> (" (at-body "E" "X") " <-> " (at-body "E" "Y") ")") (proof (by congr)))
+		(theorem F sksBodyE ((a set) (E Y class) (bound y2 set) (hy #"xSet Y")) (string-append "sksBody a E -> " (at-body "E" "Y"))
+			(spec '(y2) 'sksBodyAtC '((La1i hy)) 'Lid))
+		(theorem F sksBodyI ((a set) (E class) (bound y set)) (string-append "A. y " (at-body "E" "y") " -> sksBody a E") 'Lid)
+		# no spine has no body
+		(define (no thm n)
+			`(Lsyl (!! sksBodyI y) (!! iald y (exp ,(clash-nodes 'Some 'None
+				(tr2 '(Lsyl anr anr) `(Lsyl ,thm ,(apply facts (cons '(Lsyl sx_isSExpSized anl) (map (λ (i) any) (iota 0 1 (+ n 1))))))))))))
+		(theorem F sksBodyNo0 ((a set)) #"sx_isSExp sx_eNil -> sksBody a sx_eNil" (no 'sksBodyNil 0))
+		(theorem F sksBodyNo1 ((a x set)) #"sx_isSExp (sx_eVar x) -> sksBody a (sx_eVar x)" (no 'sksBodyVar 1))
+		(theorem F sksBodyNo2 ((a x e f set)) #"sx_isSExp (sx_eLet x e f) -> sksBody a (sx_eLet x e f)" (no 'sksBodyLet 3))
+		(theorem F sksBodyNo3 ((a x e set)) #"sx_isSExp (sx_eCon x e) -> sksBody a (sx_eCon x e)" (no 'sksBodyCon 2))
+		(theorem F sksBodyNo4 ((a x e set)) #"sx_isSExp (sx_eCall x e) -> sksBody a (sx_eCall x e)" (no 'sksBodyCall 2))
+		(theorem F sksBodyNo5 ((a x e f set)) #"sx_isSExp (sx_eMatch x e f) -> sksBody a (sx_eMatch x e f)" (no 'sksBodyMatch 3))
+		(theorem F sksBodyArg ((a e f set)) #"(sx_isSExp e /\ sx_isSExp f) /\ sksBody a f -> sksBody a (sx_eArg e f)"
+			(let* ((e-ty (down-by (down-by '(Lsyl anl anl)))) (f-ty (down-by (down-by '(Lsyl anr anl)))) (nat '(Lsyl anl (Lsyl anr anl)))
+					(is (λ (thm more) (tr2 `(Lsyl ,thm ,(facts `(Lsyl sx_isSExpSized (sylc sx_isSExp_eArg ,e-ty ,f-ty)) any any any more)) '(Lsyl anr (Lsyl anr anl)))))
+					(spine `(sylc srd_expArg ,e-ty ,f-ty)))
+				`(Lsyl (!! sksBodyI y) (!! iald y (exp (Lmpd (La1i em) (eord
+					(exp (mpbird (Lsyl congr_sxm_nth (iand (mEqTrd (Lsyl natvEq anr) (La1i natv_Z)) (iand ,spine ,(sym `(Lsyl congr_srd_exp (Lsyl sx_Some_inj1 ,(is 'sksBodyZ 'anr)))))))
+						(La1i (sksNthZ srd_expSet srd_expSet))))
+					(exp (mpbid (Lsyl congr_sxm_nth (iand (sylc sxa_predV ,nat anr) (iand ,(sym spine) ,refl)))
+						(Lsyl (sksNthS sxd_natvSet srd_expSet srd_expSet srd_expSet)
+							(Lmpd (iand (Lsyl nat_predTy ,nat) ,(is 'sksBodyS `(Lsyl skqHeadZ (iand ,nat anr)))) (Lsyl (!! sksBodyE y2 (ax_mp ,V nat_predSet)) ,(down-by (down-by 'anr))))))))))))))
+		(theorem F sksBodyAll ((X class) (a set)) #"sx_isSExp X -> sksBody a X"
+			(let* ((in (λ (set p) `(sylc (!! sx_abI q v sksBodyC) (La1i ,set) ,p)))
+					(cong '(!! sx_abE q v sksBodyC))
+					(sets (λ (thm n) (apply closed (cons thm (map (λ (i) V) (iota 0 1 n))))))
+					(exps (λ (n p) (fold (λ (p i) `(exp ,p)) p (iota 0 1 n))))
+					# the hypothesis I of a case of N + 1
+					(hyp (λ (n i) (if (= i 0) (up n) (at n i)))))
+				`(Lsyl ,cong (!! sx_isSExpInd a1 b1 c1
+					(ax_mp tru ,(in 'sx_eNil_set '(La1i (ax_mp sx_isSExp_eNil sksBodyNo0))))
+					,(in (sets 'sx_eVar_set 1) '(Lsyl sksBodyNo1 sx_isSExp_eVar))
+					,(exps 4 (in (sets 'sx_eLet_set 3) `(Lsyl sksBodyNo2 (sxn_syl3 sx_isSExp_eLet ,(hyp 4 0) ,(hyp 4 1) ,(hyp 4 3)))))
+					,(exps 2 (in (sets 'sx_eCon_set 2) `(Lsyl sksBodyNo3 (sylc sx_isSExp_eCon ,(hyp 2 0) ,(hyp 2 1)))))
+					,(exps 2 (in (sets 'sx_eCall_set 2) `(Lsyl sksBodyNo4 (sylc sx_isSExp_eCall ,(hyp 2 0) ,(hyp 2 1)))))
+					,(exps 4 (in (sets 'sx_eMatch_set 3) `(Lsyl sksBodyNo5 (sxn_syl3 sx_isSExp_eMatch ,(hyp 4 0) ,(hyp 4 2) ,(hyp 4 3)))))
+					,(exps 3 (in (sets 'sx_eArg_set 2) `(Lsyl sksBodyArg (iand (iand ,(hyp 3 0) ,(hyp 3 2)) (Lsyl ,cong (Lsyl sx_elOf anr))))))))))
+		(theorem F sksBodyOf ((B J E class) (bound a y2 set) (hj #"xSet J") (he #"xSet E"))
+			#"(sx_isSExp B /\ sx_isNat J) /\ sk_body B J = sx_Some E -> sxm_nth (natv J) (srd_exp B) (srd_exp E)"
+			`(!! opsUse a (La1i he) (mpbid (Lsyl congr_sxm_nth (iand ,refl (iand ,refl (Lsyl congr_srd_exp anr))))
+				(Lmpd (iand (Lsyl (Lsyl anr anl) anl) (mEqTrd (Lsyl anr anl) (opsSym (Lsyl sx_Some_eq anr))))
+					(Lsyl (!! sksBodyE y2 hj) (Lsyl sksBodyAll (Lsyl (Lsyl anl anl) anl)))))))))
