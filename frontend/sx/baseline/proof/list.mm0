@@ -1,0 +1,8 @@
+import "fresh.mm0";
+import "read.mm0";
+import "../../source/machine.mm0";
+--| The environment of block 5: a list and 2 addresses
+def skl_env3 (O A B: class): class = $ sxd_from1 (sxd_cons (pr yo_any (yo_ofObj O)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) B) mz))) $;
+--| That of block 8: a new object, a number, a list and 2 addresses
+def skl_env8 (O X Z A B: class): class = $ sxd_from1 (sxd_cons (pr yo_any (yo_ofObj O)) (sxd_cons (pr yo_any (yo_ofObj X))
+  (sxd_cons (pr yo_any (yo_ofObj Z)) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) B) mz))))) $;

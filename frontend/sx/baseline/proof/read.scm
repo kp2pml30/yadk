@@ -87,7 +87,6 @@
 					(run-let k BV64
 						(word-op 'skv_opAdd stores (look env1 2) (look env1 6) (known 'ne) (known 'nr) end (known 'lt) `(Lsyl skxRemSelf (iand ,end ,(known 'lt))))
 						(run-jump 3 (put-word 2 end env1) '(1 2) (list (word-of (known 'na)) (word-of end)) WORDS body3 (known 'b3) (known 'go)))))))
-		(define ANY `(xSetP ,(num 2) ,(num 0)))
 		(define (new-args env) `(mEqTrd (La1i skv_newArgs) (Lsyl sxd_from1Eq (sylc sxd_consEq ,refl ,(args-are env '(1 2))))))
 		(theorem F skl_gotEnd ((Q wff) (I T P R H M G B A E C W K class) (bound o j set) (hK #"xSet K")
 				(g1 #"Q -> skv_is G u1 (pr (yb_bv u40) A)") (g2 #"Q -> skv_is G u2 (pr (yb_bv u40) E)")

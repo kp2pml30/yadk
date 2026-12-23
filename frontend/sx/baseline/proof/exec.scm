@@ -72,10 +72,10 @@
 		# the environment of a block with the arguments VALS
 		(define places '(skxOne skxTwo skxThree skxFour skxFive skxSix skxSeven skxEight))
 		(define (enter vals)
-			(zip (λ (v i eq)
+			(zip (λ (v i)
 				(list i `(mpd (Lsyl skv_from1 ,(foldr (λ (_ p) `(Lsyl skv_consS ,p)) `(Lsyl skv_cons0 (Lsyl abpD_prSet ,(cdr v))) (iota 1 1 i)))
-						(La1i (ax_mp (iani (iani mEqId ,eq) mEqId) skv_isEq))) #f))
-				vals (iota 1 1 (+ 1 (length vals))) (take places (length vals))))
+						(La1i (ax_mp (iani (iani mEqId ,(list-ref places (- i 1))) mEqId) skv_isEq))) #f))
+				vals (iota 1 1 (+ 1 (length vals)))))
 		# to block N, S-SET and J-SET prove that its types and its body are sets
 		(define (run-jump n env xs vals s-set j-set at go)
 			`(skr_jump ,(num n) ,(set-of-args xs) ,s-set ,j-set (Lsyl skv_okFrom ,(args-ok env xs)) ,(from1 'skv_argsFrom (args-are env xs))
