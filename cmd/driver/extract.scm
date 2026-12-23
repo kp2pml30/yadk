@@ -13,7 +13,7 @@
 # octets (Cons/Nil of Nats below 256); octets-ok, ('ok L), L as for octets. OUT is written only when
 # those octets are UNTRUSTED's. SPEC is what mm0-c accepted with the MMB, so the output is the checked
 # theorem's. Independent of the SX tools and of the evaluator. Exit status 1 on any mismatch
-(import (mm0 env) (cmd driver trust))
+(import (mm0 env) (cmd driver data) (cmd driver trust))
 
 (define (say sys . parts)
 	(write-stdout sys (string-append (string-concatenate (map (λ (x) (if (string? x) x (str x))) parts)) "\n")))
@@ -127,7 +127,7 @@
 												(fail (decl-name d) " is not a fact of the argument of " fn " of its number, without binders and hypotheses"))))
 									(filter fact? decls))
 								(lets ((src (or (read-file-string fs in) (fail "cannot read " in)))
-										(ins (map input (let ((r (read-ll src))) (if r (force-ll r) (fail in ": not read as data")))))
+										(ins (map input (or (read-data src) (fail in ": not read as data"))))
 										(args (map value (cdr (cadr c))))
 										(v (value (caddr c)))
 										(bytes

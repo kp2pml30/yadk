@@ -16,7 +16,7 @@
 # the claim states it; differ, untrusted.out is not the run's; input, the run and the claim are on
 # another first argument than IN's
 (define-library (cmd driver stage)
-	(import (owl toplevel) (ya sys) (only (cmd driver chunk) sx-cmd-cut sx-cmd-cut-call sx-cmd-defs sx-cmd-facts sx-cmd-wrong)
+	(import (owl toplevel) (ya sys) (cmd driver data) (only (cmd driver chunk) sx-cmd-cut sx-cmd-cut-call sx-cmd-defs sx-cmd-facts sx-cmd-wrong)
 		(only (bootstrap sx lang sx) sx-mangle number->nat nat->number sx-program-deps sx-program-types sx-program-fns
 			sx-type-name sx-type-params sx-type-shapes sx-fn-name sx-fn-params sx-fn-tvars sx-fn-fn-params))
 	(export sx-stage sx-value-datum)
@@ -129,7 +129,7 @@
 					(fn (or (find (λ (x) (eq? (sx-fn-name x) f)) (sx-program-fns program)) (fail "no function " f)))
 					(types (append-map sx-program-types (cons program (sx-program-deps program))))
 					(src (or (read-file-string fs in) (fail "cannot read " in)))
-					(ins (map datum-value (force-ll (read-ll src))))
+					(ins (map datum-value (or (read-data src) (fail in ": not read as data"))))
 					(name (string->symbol (string-append (field cmd 'prefix) (mm f)))))
 				(if (not (and (null? (sx-fn-tvars fn)) (null? (sx-fn-fn-params fn)))) (fail f ": a type variable or function parameter"))
 				(if (not (= (length ins) (length (sx-fn-params fn)))) (fail in ": " (length ins) " values for " (length (sx-fn-params fn)) " parameters of " f))
