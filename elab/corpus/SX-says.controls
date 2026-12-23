@@ -2,13 +2,18 @@
 	"spec": [
 		[
 			"all-copied-at-exit-2",
-			"(io_exits h mz -> b = i) /\\ ~ io_exits h u1) $;",
-			"(io_exits h u2 -> b = i) /\\ ~ io_exits h u1) $;"
+			"(io_exits h mz -> io_allRead h /\\ b = i) /\\ ~ io_exits h u1) $;",
+			"(io_exits h u2 -> io_allRead h /\\ b = i) /\\ ~ io_exits h u1) $;"
 		],
 		[
 			"no-exit-2",
-			"(io_exits h mz -> b = i) /\\ ~ io_exits h u1) $;",
-			"(io_exits h mz -> b = i) /\\ ~ io_exits h u2) $;"
+			"(io_exits h mz -> io_allRead h /\\ b = i) /\\ ~ io_exits h u1) $;",
+			"(io_exits h mz -> io_allRead h /\\ b = i) /\\ ~ io_exits h u2) $;"
+		],
+		[
+			"all-read-before-a-write",
+			"(~ b = mz -> io_allRead h /\\ io_starts i b)",
+			"(io_allRead h /\\ (~ b = mz -> io_starts i b))"
 		],
 		[
 			"the-text-of-any-program",
@@ -22,13 +27,13 @@
 		],
 		[
 			"no-exit-1-for-err",
-			"(sxv_main X = sx_err -> b = mz /\\ ~ io_exits h mz) $;",
-			"(sxv_main X = sx_err -> b = mz /\\ ~ io_exits h u1) $;"
+			"(sxv_main X = sx_err -> b = mz /\\ (~ io_exits h mz /\\ (io_exits h u1 -> io_allRead h))) $;",
+			"(sxv_main X = sx_err -> b = mz /\\ (~ io_exits h u1 /\\ (io_exits h u1 -> io_allRead h))) $;"
 		],
 		[
 			"compiled-without-exit-0",
-			"/\\ (io_in h i /\\ io_out h b) -> io_exits h mz ->\n    E. p",
-			"/\\ (io_in h i /\\ io_out h b) ->\n    E. p"
+			"/\\ (io_in h i /\\ io_out h b) -> io_exits h mz ->\n    io_allRead h /\\ E. p",
+			"/\\ (io_in h i /\\ io_out h b) ->\n    io_allRead h /\\ E. p"
 		]
 	],
 	"source": [

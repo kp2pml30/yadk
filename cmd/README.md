@@ -11,7 +11,7 @@ ya-elab -I elab -I . cmd/sxtext.scm cmd/sx/cat.scm cat cat.sx
 cmd/sxv.sh cat.sx cat.elf cat.run --says bootstrap/sx-compiler/top/cat-says
 ```
 
-`cat.run/joined.mm0` then ends with the theorem `sxv_cat_says`, which has no premise about the compiler, the text or the ELF: what the octets `sxv_out` write is a start of what they read, and all of it after exit 0. UNIT states it for any `Text` and `Elf` with 3 premises, which `sxc-elf.sh` takes from the run: the text is octets, `sxv_main` gives the ELF for it, and its program is the one that UNIT names. The third comes from the evaluation of the second, so it costs nothing. A text of another program is refused, also when only a variable has another name
+`cat.run/joined.mm0` then ends with the theorem `sxv_cat_says`, which has no premise about the compiler, the text or the ELF: what the octets `sxv_out` write is a start of what they read, and all of it after exit 0, and they write only once their input is read to its end. UNIT states it for any `Text` and `Elf` with 3 premises, which `sxc-elf.sh` takes from the run: the text is octets, `sxv_main` gives the ELF for it, and its program is the one that UNIT names. The third comes from the evaluation of the second, so it costs nothing. A text of another program is refused, also when only a variable has another name
 
 `sxv.sh` ends with success only when `mm0-c` accepts the theorems, `joined.mm0` trusts just the primitives of `elab/hello/primitives.allow`, so UNIT adds no axiom, and the octets of `sxv_text` and `sxv_out` in it are those of `TEXT` and `OUT`
 
