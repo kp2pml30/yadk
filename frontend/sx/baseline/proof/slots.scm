@@ -11,7 +11,7 @@
 		(frontend sx baseline proof tac)
 		(prefix (only (frontend sx source det) F) frontend/sx/source/det:)
 		(prefix (only (frontend sx baseline proof routines) F) frontend/sx/baseline/proof/routines:))
-	(export F)
+	(export F get get2 step ih names-by pushes push-at push-inv derived val-set)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/slots"))
 		(import-unit F frontend/sx/baseline/proof/routines:F)
