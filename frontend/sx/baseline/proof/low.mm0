@@ -1,0 +1,13 @@
+import "octets.mm0";
+import "../../../../backend/amd64-bootstrap/proof/sx/bcat.mm0";
+--| The octets of a result are its numbers modulo 256
+theorem skw_nil: $ io_low mz = mz $;
+theorem skw_cons (T S: class) (n y: set): $ T = seq_cons n S /\ (pNat y /\ paRem n u100 y) ->
+  io_low T = bytes_cat (bytes_one y) u1 (io_low S) $;
+--| The octet of `n` after `D` and then those of `S` are the octets of `n` and `S` after `D`
+theorem skw_more (D S T: class) (n y: set): $ (x_seq D /\ x_seq (io_low S)) /\ (T = seq_cons n S /\ (pNat y /\ paRem n u100 y)) ->
+  io_cat D (io_low T) = io_cat (io_cat D (bytes_one y)) (io_low S) /\ x_seq (io_low T) $;
+--| An octet is stored after the octets `D` in the buffer
+theorem skw_put (M A N D M2: class) (x: set): $ (skm_buf M A N D /\ (paLT (x_len D) N /\ (pNat x /\ paLT x u100))) /\
+  mem_raw_storeRel M (pAdd A (x_len D)) u1 x M2 ->
+  skm_buf M2 A N (io_cat D (bytes_one x)) /\ x_len (io_cat D (bytes_one x)) = pAdd (x_len D) u1 $;

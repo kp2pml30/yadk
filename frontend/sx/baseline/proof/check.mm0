@@ -1,0 +1,18 @@
+import "open.mm0";
+--| Blocks 11 and 12 and exit 2, for a run that may exit so from `B`
+def skl_codeOut (P B T: class): wff = $ ((skv_is P u1 (pr (sxd_from1 mz) skb_1) /\ pr B (pr (linux_amd64_exitEvent u2) mz) e. T) /\
+    skv_is P (Tb1 (Tb1 u2)) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) skb_11)) /\
+  skv_is P (Tb0 (Tb0 (Tb1 u1))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+    (sxd_cons (yb_bv u8) (sxd_cons (yb_bv u8) (sxd_cons (yb_bv u1) mz)))))))) skb_12) $;
+--| Block 12 may take any value for a number: the run exits with 2, or goes on as it may for that number `n`, with
+--| `(Y + Q * n) mod 256` at `W`. `G` is 1 after a bit 0, so that `n` must not be 0
+def skl_number (I T P R H M L U W B Y Q G V: class) (.n .x .d: set): wff = $ A. n A. x A. d (
+  ((pNat n /\ (sxm_nat n V /\ (~ G = u1 \/ ~ n = mz))) /\ (pNat x /\ paRem (pAdd Y (pMul Q n)) u100 x)) /\ mem_raw_storeRel M W u1 x d ->
+    skr_run I T P R H d (skl_env3 L U (pAdd W u1)) skb_11 B) $;
+def skl_env12 (X L U W Y Q G: class): class = $ sxd_from1 (sxd_cons (pr yo_any (yo_ofObj X)) (sxd_cons (pr yo_any (yo_ofObj L))
+  (sxd_cons (pr (yb_bv u40) U) (sxd_cons (pr (yb_bv u40) W) (sxd_cons (pr (yb_bv u8) Y) (sxd_cons (pr (yb_bv u8) Q)
+  (sxd_cons (pr (yb_bv u1) G) mz))))))) $;
+theorem skl_isNumber (I T P R H M U W B: class) (x v z: set):
+  $ (skl_codeOut P B T /\ ((pNat U /\ pNat W) /\ (paLT (pAdd W u1) word_mod64 /\ mem_raw_writable M W u1))) /\
+      (skt_is H x v /\ skl_number I T P R H M z U W B mz u1 mz v) ->
+    skr_run I T P R H M (skl_env12 x z U W mz u1 mz) skb_12 B $;

@@ -1,0 +1,23 @@
+import "list.mm0";
+import "nums.mm0";
+--| Blocks 5 to 8 and exit 2, for a run that may exit so from `B`
+def skl_code (P B T: class): wff = $ (((skv_is P u1 (pr (sxd_from1 mz) skb_1) /\ pr B (pr (linux_amd64_exitEvent u2) mz) e. T) /\
+    skv_is P (Tb1 u2) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) skb_5)) /\
+    skv_is P (Tb0 (Tb1 u1)) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+      (sxd_cons (yb_bv u8) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) mz)))))))) skb_6)) /\
+  (skv_is P (Tb1 (Tb1 u1)) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+      (sxd_cons (yb_bv u8) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))) skb_7) /\
+    skv_is P u8 (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))) skb_8)) $;
+--| Block 5 runs safely on any object of a list of the numbers `S`
+def skl_list (I T P R M U E B S: class) (.h .z .v: set): wff =
+  $ A. h A. z A. v (skt_is h z v /\ sxm_nats S v -> skr_run I T P R h M (skl_env3 z U E) skb_5 B) $;
+--| Block 6 does with `C` bits left of an octet, the first ones of `y`: `n` of the bits before, and `X` is `256 * n + y`
+def skl_bits (I T P R M U E B Z L C X: class) (.h .x .v .n .y .g: set): wff =
+  $ A. h A. x A. v A. n A. y A. g (((skt_is h x v /\ sxm_nat n v) /\ skt_is h Z L) /\ (((pNat n /\ pNat y) /\ paLT y u100) /\
+      (X = pAdd (pMul u100 n) y /\ (~ n = mz /\ g = u1 \/ n = mz /\ g = mz))) ->
+    skr_run I T P R h M (skl_env6 x Z U E y C g) skb_6 B) $;
+--| An octet goes to the front of the list
+theorem skl_octet (I T P R M U E B S: class) (a s l z o h: set):
+  $ (skl_code P B T /\ ((pNat U /\ pNat E) /\ (finiteNat a /\ paLT a u100))) /\
+      ((skl_list I T P R M U E B S /\ (S = seq_cons a s /\ xSet S)) /\ (sxm_nats s l /\ skt_is h z l)) /\ skt_is h o sxm_Z ->
+    skr_run I T P R h M (skl_env6 o z U E a u8 mz) skb_6 B $;

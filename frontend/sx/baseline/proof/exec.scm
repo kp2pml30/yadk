@@ -7,7 +7,7 @@
 		(frontend sx baseline proof tac)
 		(only (frontend sx baseline proof blocks) block-of)
 		(prefix (only (frontend sx baseline proof blocks) F) frontend/sx/baseline/proof/blocks:))
-	(export F BV64 ANY look put-word put-test run-let run-do object-of enter const-op test-op word-op set-of-body set-of-args set-of-types args-ok args-are types-are from1 word-of run-jump)
+	(export F BV64 ANY look put-word put-test run-let run-do object-of enter const-op test-op word-op set-of-body set-of-args set-of-types args-ok args-are types-are from1 word-of run-jump run-new)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/exec"))
 		(import-unit F frontend/sx/baseline/proof/blocks:F)
@@ -126,4 +126,20 @@
 		(theorem F pub skx_to3 ((Q wff) (I T P R H M G B class) (at #"Q -> skv_is P u2 (pr (sxd_from1 mz) skb_2)")
 				(ev #"Q -> pr B (pr (linux_amd64_exitEvent (Tb1 u1)) mz) e. T"))
 			#"Q -> skr_run I T P R H M G (yb_jump u2 (sxd_from1 mz)) B" (exit-jump 2 'skx_exit3))
+
+		# The ref_new K of X slots and Y octets: a new object O, by its making J, goes before the values VALS to the block whose
+		# body is a set by J-SET, and is there by AT. GO has yo_makes at the end of its context. No object: block 1, by ONE and EV
+		(define (new-args env xs) `(mEqTrd (La1i skv_newArgs) (Lsyl sxd_from1Eq (sylc sxd_consEq ,refl ,(args-are env xs)))))
+		(define (run-new o j k env x y vals j-set at one ev go)
+			(if (not (eq? (car k) 'oNew)) (error "exec: this is no ref_new:" k))
+			(let ((none (set-of-args '())) (slots (list-ref k 1)) (octets (list-ref k 2)) (to (list-ref k 3)) (xs (list-ref k 4)))
+				`(!! skr_new ,o ,j ,(num slots) ,(num octets) ,(num to) (skxFromSet ,(set-of-args xs)) ,(num (list-ref k 5)) ,none ,(num x) ,(num y)
+					,(set-of-types (cons ANY (map car vals))) ,j-set ,none ,(set-of-body (cadr (block-of 1)))
+					(iand ,(look env slots) ,(look env octets))
+					(iand (Lsyl skv_okFrom (Lsyl skv_okFrom ,(args-ok env xs))) (La1i (!! skv_noOne ,o)))
+					(mEqTrd (Lsyl skxTypesC ,(new-args env xs))
+						,(from1 'skv_typesFrom (types-are (cons (cons ANY `(La1i (xSetP ,(num 1) ,(num 0)))) vals))))
+					,at (La1i (ax_mp skv_okNil skv_okFrom)) (La1i (Teqtr (skxTypesI skxNoArgs) skxNoTypes)) ,one
+					(mpbird (Lsyl skxEnvC (Lsyl ,(new-args env xs) anl)) ,go)
+					(skx_exit2 (Lsyl ,ev anl)))))
 ))

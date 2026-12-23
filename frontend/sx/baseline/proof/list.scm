@@ -11,7 +11,7 @@
 		(prefix (only (frontend sx source machine) F) frontend/sx/source/machine:)
 		(prefix (only (frontend sx baseline proof read) F) frontend/sx/baseline/proof/read:)
 		(prefix (only (frontend sx baseline proof fresh) F) frontend/sx/baseline/proof/fresh:))
-	(export F)
+	(export F MZ BV8 BIT set-content)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/list"))
 		(import-unit F frontend/sx/baseline/proof/fresh:F)
