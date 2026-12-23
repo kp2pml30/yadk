@@ -17,6 +17,9 @@
 
 		(def F skr_run ((I T P R H M G K B class)) wff
 			#"(xSet H /\ xSet M) /\ (xSet G /\ xSet B) -> skr_safe I T (yo_step P) R (yo_state H M G K) B")
+		(theorem F pub skr_sets ((Q wff) (I T P R H M G K B class) (h #"Q /\ (xSet H /\ xSet M) -> skr_run I T P R H M G K B"))
+			#"Q -> skr_run I T P R H M G K B"
+			'(exp (Lmpd anr (Lsyl h (iand anl (Lsyl anl anr))))))
 		(def F skv_op ((P F H M G V I N class) (dummy v i n e set)) wff
 			#"(xSet V /\ (xSet I /\ xSet N)) /\ (yo_op P F H M G V I N mz /\ A. v A. i A. n A. e (yo_op P F H M G v i n e -> (v = V /\ i = I) /\ (n = N /\ e = mz)))")
 		(define F (congr-lemmas F '((xSet 1 #t) (skr_safe 6 #t) (skr_run 9 #t) (skv_is 3 #t) (skv_op 8 #t))))

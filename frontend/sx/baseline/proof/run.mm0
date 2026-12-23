@@ -3,6 +3,9 @@ import "../../../../backend/amd64-bootstrap/proof/sitejump.mm0";
 --| From the store `H`, the memory `M` and the environment `G` the body `K` runs safely while `T` is in `B`
 def skr_run (I T P R H M G K B: class): wff =
   $ (xSet H /\ xSet M) /\ (xSet G /\ xSet B) -> skr_safe I T (yo_step P) R (yo_state H M G K) B $;
+--| A run may take its store and its memory for sets
+theorem skr_sets (Q: wff) (I T P R H M G K B: class) (h: $ Q /\ (xSet H /\ xSet M) -> skr_run I T P R H M G K B $):
+  $ Q -> skr_run I T P R H M G K B $;
 --| The op `F` has 1 outcome: `V`, `mz` for none, with the store `I` and the memory `N`, in silence
 def skv_op (P F H M G V I N: class) (.v .i .n .e: set): wff = $ (xSet V /\ (xSet I /\ xSet N)) /\
   (yo_op P F H M G V I N mz /\ A. v A. i A. n A. e (yo_op P F H M G v i n e -> (v = V /\ i = I) /\ (n = N /\ e = mz))) $;
