@@ -12,5 +12,6 @@ theorem skt_moreSlots (H P: class) (k s r l: set) {n m o v b: set} (hP: $ pNat P
     (skt_slots H m s (ms P) r b /\ l = pr v b)) $;
 theorem skt_one (H: class) (k s r l: set) {n o v: set}: $ skt_slots H k s mz r l /\ r = u1 ->
   E. n E. o E. v ((paLT n k /\ (skv_is s mz (yo_ofObj o) /\ skt_val H n o v)) /\ l = pr v mz) $;
-theorem skt_two (H: class) (k s r l: set) {o v p w: set}: $ skt_slots H k s mz r l /\ r = u2 ->
-  E. o E. v E. p E. w (((skv_is s mz (yo_ofObj o) /\ skt_is H o v) /\ (skv_is s u1 (yo_ofObj p) /\ skt_is H p w)) /\ l = pr v (pr w mz)) $;
+theorem skt_two (H: class) (k s r l: set) {n o v p w: set}: $ skt_slots H k s mz r l /\ r = u2 ->
+  E. n E. o E. v E. p E. w (((skv_is s mz (yo_ofObj o) /\ skt_is H o v) /\ (skv_is s u1 (yo_ofObj p) /\ (skt_val H n p w /\ paLT n k))) /\
+    l = pr v (pr w mz)) $;
