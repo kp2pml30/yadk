@@ -23,7 +23,7 @@
 		(theorem F obl_noBelow ((A R class)) #"pNat A /\ R = mz -> ~ paLT A R" (proof (by lia :cert ((0 1)))))
 		(theorem F obl_slotNn ((W L A H P N class) (bound o k r b s d p set))
 			#"obl_heap W L A H P N /\ yo_has H o k r b s d -> pNat p /\ paLT p r -> ~ o = mz"
-			`(exp (Lmpd ,(mps 'obl_cellsAt '(Lsyl anlr anll) 'anlr) (eord
+			`(exp (Lmpd ,(mps 'obl_cellsAt '(Lsyl (Lsyl anr anlr) anll) 'anlr) (eord
 				(exp (sylc absurd (Lsyl obl_noBelow (iand (Lsyl anl anlr) (Lsyl anll (Lsyl anr anr)))) (Lsyl anr anlr)))
 				(exp anrl)))))
 		(theorem F obl_someBelow1 ((P K class)) #"pNat P /\ K = u1 -> paLT mz (pAdd P K)" (proof (by lia :cert ((0 -1)))))
@@ -37,7 +37,7 @@
 				idd))
 		(theorem F obl_octetsNn ((W L A H P N Q K class) (bound o k r b s d set))
 			#"obl_heap W L A H P N /\ yo_has H o k r b s d -> pNat Q -> mem_raw_size K /\ mem_raw_readable d Q K -> ~ o = mz"
-			`(exp (exp (Lmpd ,(mps 'obl_cellsAt '(Lsyl anlr (Lsyl anl anll)) '(Lsyl anr anll)) (eord
+			`(exp (exp (Lmpd ,(mps 'obl_cellsAt '(Lsyl (Lsyl anr anlr) (Lsyl anl anll)) '(Lsyl anr anll)) (eord
 				(exp (sylc absurd (Lsyl obl_noOctets (iand (Lsyl anr (Lsyl anr anr)) (Lsyl anlr anl))) anlr))
 				(exp anrl))))))
 

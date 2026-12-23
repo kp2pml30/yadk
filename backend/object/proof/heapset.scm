@@ -59,6 +59,15 @@
 			(named `(iand obl_addrNull (iand anrl ,(all '(i v) `(exp (Lmpd ,(mps '(!! obl_addrDom i v f) 'anl 'anr) (casesd
 				(exp (exp (Lsyl (obl_setDom hU) anlr)))
 				(exp (!! eximd f (exp (mpbird (La1i (obl_setAt ,V ,V)) (orrd (iand anlr anr))))))))))))))
+		(theorem F obl_freshAt ((H P class) (bound o e set)) #"obl_fresh H P -> pr o e e. H -> ~ paLT P o" '(Lsyl (!! eal e) (!! eal o)))
+		(theorem F obl_freshOf ((H P C class) (o set) (hC #"xSet C")) #"obl_fresh H P /\ pr o C e. H -> ~ paLT P o"
+			`(!! opsUse o1 (La1i ,V) (!! opsUse e1 (La1i hC) (mpbid (noteqd (Lsyl congr_paLT (iand ,same anlr)))
+,(mps '(!! obl_freshAt o1 e1) '(Lsyl anl anll) `(sylc xElL (opsSym (Lsyl congr_pr (iand anlr anr))) (Lsyl anr anll)))))))
+		(theorem F obl_freshSet ((H P C U class) (o set) (bound e set) (hC #"xSet C"))
+			#"obl_fresh H P -> pr o C e. H -> obl_fresh (yb_set H o U) P"
+			`(exp ,(all '(i e) `(exp (Lmpd (Lsyl (bi1i (obl_setAt ,V ,V)) anr) (eord
+				(exp (mpbird (noteqd (Lsyl congr_paLT (iand ,same anrl))) (Lsyl (obl_freshOf hC) anll)))
+				(exp ,(mps '(!! obl_freshAt i e) (up 3) 'anrr))))))))
 		(theorem F obl_cellOther
 			((bound v set) (G wff) (W L A P N O R B S D Q K X W2 class) (hc #"G -> obl_cell W L A P N O R B S D")
 				(hs #"G -> (pNat Q /\ pNat K) /\ mem_raw_storeRel W Q K X W2") (ho #"G -> ~ O = mz -> pr O v e. A -> obl_off v R B Q K"))
@@ -84,18 +93,18 @@
 					,(mps 'obl_spaceSet `(iand (Lsyl anl (Lsyl anl ,g-heap)) ,g-store)
 						`(iand (Lsyl anl (Lsyl obl_insideNat ,g-win))
 							,(mps 'obl_insideClear `(iand ,g-win (Lsyl anl (Lsyl anl (Lsyl anl ,g-heap)))) (snd old-body))))
-					,(all '(i j f c m l) `(exp (Lmpd (Lsyl (bi1i (obl_setAt ,V ,obj)) anr) (eord
+					(iand (sylc (!! obl_freshSet w ,obj) (Lsyl anl (Lsyl anr (Lsyl anl ,g-heap))) ,g-has) ,(all '(i j f c m l) `(exp (Lmpd (Lsyl (bi1i (obl_setAt ,V ,obj)) anr) (eord
 						(exp ,(let ((eqs '(Lsyl obl_objInj anrr)))
 							`(mpbird ,(congr 'congr_obl_cell same same same same same 'anrl (fst (fst eqs)) (snd (fst eqs)) (fst (snd eqs)) (snd (snd eqs)))
 								(Lsyl (orrd (iand (Lsyl anr ,g-at) ,(put-names '() `((v1 ,V)) (λ (lf eq)
 									(lf '(and (wcel (pr o v1) A) (and (obl_body W2 L A v1 r b t e) (obl_off v1 r b P N)))
 										`(iand (Lsyl anl ,g-at) (iand ,g-body ,(snd old-body)))))))) ,(up 2)))))
 						(exp (!! obl_cellOther w
-							,(mps '(!! obl_cellsAt i j f c m l) `(Lsyl (Lsyl anr (Lsyl anl ,g-heap)) ,(up 2)) 'anrr)
+							,(mps '(!! obl_cellsAt i j f c m l) `(Lsyl (Lsyl anr (Lsyl anr (Lsyl anl ,g-heap))) ,(up 2)) 'anrr)
 							(Lsyl (iand (Lsyl obl_insideNat ,g-win) ,g-store) ,(up 2))
 							(exp (exp ,(mps 'obl_insideOff `(Lsyl ,g-win ,(up 4))
 								(mps '(!! obl_zonesAt i w f c o v r b) `(Lsyl (Lsyl anl (Lsyl anr ,g-heap)) ,(up 4))
-									(mps 'obl_zoneI '(Lsyl anrr anll) '(iand anr anlr)) `(Lsyl ,(fst g-zone) ,(up 4)) '(Lsyl anrl anll))))))))))))
+									(mps 'obl_zoneI '(Lsyl anrr anll) '(iand anr anlr)) `(Lsyl ,(fst g-zone) ,(up 4)) '(Lsyl anrl anll)))))))))))))
 				(iand
 					,(all '(i j f c l m n p) `(exp (exp (exp
 						,(mps '(!! obl_zonesAt i j f c l m n p) `(Lsyl (Lsyl anl (Lsyl anr ,g-heap)) ,(up 3))

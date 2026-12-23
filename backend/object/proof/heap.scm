@@ -33,7 +33,8 @@
 			#"A. o A. v A. r A. b A. e A. w A. c A. f (obl_zone H A o v r b -> obl_zone H A e w c f -> ~ o = e -> obl_disjoint v r b w c f)")
 		(def F obl_addrs ((H A class) (dummy o v w e set)) wff
 			#"pr mz mz e. A /\ (A. o A. v A. w (pr o v e. A -> pr o w e. A -> v = w) /\ A. o A. v (pr o v e. A -> E. e pr o e e. H))")
-		(def F obl_heap ((W L A H P N class)) wff #"(obl_space W P N /\ obl_cells W L A H P N) /\ (obl_zones H A /\ obl_addrs H A)")
+		(def F obl_fresh ((H P class) (dummy o e set)) wff #"A. o A. e (pr o e e. H -> ~ paLT P o)")
+		(def F obl_heap ((W L A H P N class)) wff #"(obl_space W P N /\ (obl_fresh H P /\ obl_cells W L A H P N)) /\ (obl_zones H A /\ obl_addrs H A)")
 		(define F (congr-lemmas F '((obl_off 5 #t) (obl_disjoint 6 #t) (obl_cell 10 #t))))
 
 		(theorem F obl_cellsAt ((W L A H P N class) (bound o k r b s d set)) #"obl_cells W L A H P N -> yo_has H o k r b s d -> obl_cell W L A P N o r b s d"
@@ -48,7 +49,7 @@
 		(theorem F pub obl_heapBody ((W L A H P N class) (bound o k r b s d v set))
 			#"obl_heap W L A H P N /\ yo_has H o k r b s d -> pr o v e. A /\ ~ o = mz -> obl_body W L A v r b s d /\ obl_off v r b P N"
 			(let ((is (mps 'obl_addrFun `(Lsyl ,addrs (Lsyl anl (Lsyl anl anll))) 'anrl '(Lsyl anl (Lsyl anr anll)))))
-				`(exp (Lmpd ,(mps 'obl_cellsAt '(Lsyl anlr anll) 'anlr) (eord (exp (sylc absurd (Lsyl anr anlr) (Lsyl anl anr)))
+				`(exp (Lmpd ,(mps 'obl_cellsAt '(Lsyl (Lsyl anr anlr) anll) 'anlr) (eord (exp (sylc absurd (Lsyl anr anlr) (Lsyl anl anr)))
 					(exp (Lmpd (Lsyl anr anr) ,(elim '(w)
 						`(iand
 							(mpbid ,(congr 'congr_obl_body same same same is same same same same) (Lsyl anl anrr))

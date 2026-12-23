@@ -17,8 +17,10 @@ def obl_zones (H A: class) (.o .v .r .b .e .w .c .f: set): wff = $ A. o A. v A. 
   (obl_zone H A o v r b -> obl_zone H A e w c f -> ~ o = e -> obl_disjoint v r b w c f) $;
 def obl_addrs (H A: class) (.o .v .w .e: set): wff = $ pr mz mz e. A /\ (A. o A. v A. w (pr o v e. A -> pr o w e. A -> v = w) /\
   A. o A. v (pr o v e. A -> E. e pr o e e. H)) $;
+--| No object has a name above `P`, so that a new one can have its address for a name
+def obl_fresh (H P: class) (.o .e: set): wff = $ A. o A. e (pr o e e. H -> ~ paLT P o) $;
 def obl_heap (W L A H P N: class): wff = $
-  (obl_space W P N /\ obl_cells W L A H P N) /\ (obl_zones H A /\ obl_addrs H A) $;
+  (obl_space W P N /\ (obl_fresh H P /\ obl_cells W L A H P N)) /\ (obl_zones H A /\ obl_addrs H A) $;
 --| What a use of an object finds
 theorem obl_heapBody (W L A H P N: class) {o k r b s d v: set}: $ obl_heap W L A H P N /\ yo_has H o k r b s d ->
   pr o v e. A /\ ~ o = mz -> obl_body W L A v r b s d /\ obl_off v r b P N $;
