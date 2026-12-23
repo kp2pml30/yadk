@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# The SX compiler from text (bootstrap/sx-compiler/src/sx/verified.scm): its reader on small texts and against the reader of
+# checked programs on every `define-sx` of the tree, programs that it compiles, and the compiler compiling itself
+# Usage: sx-text.sh YA-ELAB SCRATCH
+set -euo pipefail
+lisp=$(realpath "$1")
+s=$(realpath "$2")/sx-text
+cd "$(dirname "$0")/../.."
+mkdir -p "$s"
+ulimit -c 0
+fail() { echo "sx-text: $*" >&2; exit 1; }
+
+"$lisp" -I . elab/tests/sx-text/cases.scm
+
+grep -rno '^[[:space:]]*(define-sx [a-z0-9-]*' --include='*.scm' backend bootstrap/arena bootstrap/sx bootstrap/sx-compiler cmd elab \
+	frontend model | sed -E 's/:[0-9]+:[[:space:]]*\(define-sx / /' >"$s/programs"
+mapfile -t programs < <(tr ' ' '\n' <"$s/programs")
+"$lisp" -I . elab/tests/sx-text/same.scm "${programs[@]}" >"$s/same"
+ok=$(grep -c ': OK, ' "$s/same") refused=$(grep -c ': refused, ' "$s/same")
+((ok >= 40 && refused >= 15 && 2 * (ok + refused) == ${#programs[@]})) || fail "$ok programs and $refused refused of ${#programs[@]}"
+
+elf() { "$lisp" -I . elab/tests/sx-text/elf.scm "$@"; }
+elf bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main "$s/self"
+chmod +x "$s/self.elf"
+"$s/self.elf" <"$s/self.sx" >"$s/self2.elf"
+cmp "$s/self.elf" "$s/self2.elf"
+# today's compiler, compiled: by the ELF as by ya-lisp
+elf bootstrap/sx-compiler/src/sx/main.scm sx-top-main sxc-main "$s/old"
+"$s/self.elf" <"$s/old.sx" | cmp - "$s/old.elf"
+sed 's/^# .*//' cmd/sx/cat.scm | grep -o '(define-\(type\|fn\).*' | sed '$s/)))$//' >"$s/cat.sx"
+"$s/self.elf" <"$s/cat.sx" >"$s/cat.elf"
+chmod +x "$s/cat.elf"
+head -c 200000 "$lisp" >"$s/big"
+"$s/cat.elf" <"$s/big" | cmp - "$s/big"
+got=0
+head -c -3 "$s/self.sx" | "$s/self.elf" >"$s/out" || got=$?
+[[ $got == 1 && ! -s $s/out ]] || fail "exit $got, not 1, for a text that is cut"
+echo "sx-text: OK, $ok programs, the compiler compiles its text of $(stat -c %s "$s/self.sx") octets to $(stat -c %s "$s/self.elf")"
