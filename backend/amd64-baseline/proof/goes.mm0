@@ -1,0 +1,18 @@
+import "old.mm0";
+import "../../amd64-bootstrap/proof/exist.mm0";
+import "sure.mm0";
+--| From position `P` with registers `R` and memory `K`, the process of a file of `N` octets is sure to come to `X`
+def abl_go (N X P R K: class) (.a: set): wff = $ A. a (a = elf_state P R K -> abl_sure (elf_regStep N) X a) $;
+theorem abl_goNow (N X: class) (p r k: set): $ elf_state p r k e. X -> abl_go N X p r k $;
+theorem abl_goVia (G: wff) (N X Y: class) (p r k: set) {c: set} (ha: $ G -> abl_go N Y p r k $)
+  (hc: $ G /\ c ec. Y -> abl_sure (elf_regStep N) X c $): $ G -> abl_go N X p r k $;
+--| At an instruction of `cpu_reg` the process has the steps of `cpu_reg` and no other
+theorem abl_newGo (N V: class) (p r k q s m: set): $ xSet V -> elf_image k N = V -> cpu_reg V p r k q s m ->
+  elf_image m N = V -> pr (elf_state p r k) (pr mz (elf_state q s m)) e. elf_regStep N $;
+theorem abl_newOnly (N V Q T M: class) (p r k u: set) {q s m: set}: $ elf_image k N = V /\ cpu_reg V p r k Q T M ->
+  pr (elf_state p r k) u e. elf_regStep N ->
+  E. q E. s E. m (u = pr mz (elf_state q s m) /\ (cpu_reg V p r k q s m /\ elf_image m N = V)) $;
+--| So there it is enough that the instruction has an outcome, and that each one goes on
+theorem abl_goStep (G: wff) (N X V: class) (p r k: set) {q s m q2 s2 m2: set} (hv: $ G -> xSet V $) (hi: $ G -> elf_image k N = V $)
+  (hs: $ G -> E. q2 E. s2 E. m2 (cpu_reg V p r k q2 s2 m2 /\ elf_image m2 N = V) $)
+  (hx: $ G /\ (cpu_reg V p r k q s m /\ elf_image m N = V) -> abl_go N X q s m $): $ G -> abl_go N X p r k $;

@@ -55,7 +55,7 @@
 				,(binds 'eximi '(s d) `(anim2 ,(binds 'eximi '(p r k e u v)
 					`(anim2 (orim ,(binds 'eximi '(q r2 k2) '(anim2 (anim1 (orim (anim2 orl) Lid)))) Lid)))))
 				(!! xRelE s d xSetS xSetS))))
-		(theorem F abl_live ((N T class) (a set) (ht #"xSet T")) #"pr a T e. elf_regStep N -> ~ a = mz"
+		(theorem F abl_state ((N T class) (a set) (ht #"xSet T")) #"pr a T e. elf_regStep N -> ~ a = mz"
 			(let ((state `(mEqTrd (opsSym ,(p 'anl 'anl 'anl)) ,(p 'anl 'anr 'anl 'anl 'anl))))
 				(with-dummies (q r2 k2) `(Lsyl ,(binds 'eex '(s d) `(imp (Lcom12 ,(binds 'eex '(p r k e u v)
 						`(Lcom12 (exp (mtd (La1i (xPairNe xSetS)) (exp (mEqTrd (opsSym ,state) anr)))))))))
@@ -80,7 +80,7 @@
 							(sylc (!! abl_only w ,set2) ,(p 'anl 'anr) ,(p 'anl 'anl 'anr)))
 						(Lsyl abl_sameI (opsSym anr)))))))
 					(exp (Lsyl orr (mpbid (Lsyl abpS_ubCong ,(same (p 'anl 'anl)))
-						(iand (Lsyl (abl_live ,set2) ,(p 'anl 'anr)) anr))))))))
+						(iand (Lsyl (abl_state ,set2) ,(p 'anl 'anr)) anr))))))))
 		(theorem F pub abl_oldTraces ((X class)) #"refines (elf_regTraces X) (elf_traces X)"
 			(let ((into '(mpbird (Lsyl xClel (Lsyl (bi1i mSetEq) anr)) anl)))
 				`(ax_mp tru (!! abp_simRefines a b c d e
