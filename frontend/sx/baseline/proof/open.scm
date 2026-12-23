@@ -13,8 +13,6 @@
 		(import-unit F frontend/sx/baseline/proof/octets:F)
 		(define V 'xSetS)
 		(define (puts names p) (foldr (λ (n p) (put-as n V p)) p names))
-		# the names NEW, put for the names OLD of the context, which has D parts
-		(define (chosen new old d) (zip (λ (n o) (cons n o)) new (map (λ (i) (at (+ d (length new)) (+ d i))) (iota 1 1 (+ 1 (length new))))))
 		(theorem F sktValAt ((H K O V class) (bound t r s l set)) #"skt_val H K O V <-> E. t E. r E. s E. l (V = pr t l /\ (skt_node H O t r s /\ skt_slots H K s mz r l))" (named '(ibii Lid Lid)))
 		(theorem F pub skt_open ((H O V class) (k set) (bound t r s l d set))
 			#"skt_val H k O V -> E. t E. r E. s E. l E. d ((V = pr t l /\ (pNat t /\ (pNat r /\ paLT r u100))) /\ ((skv_obj H O r u8 s d /\ mem_raw_loadRel d mz u8 (pAdd (pMul u100 t) r)) /\ skt_slots H k s mz r l))"
@@ -58,4 +56,33 @@
 		(theorem F pub skt_moreSlots ((H P class) (k s r l set) (bound n m o v b set) (hP #"pNat P"))
 			#"skt_slots H k s P r l /\ paLT P r -> E. n E. m E. o E. v E. b (((paLT n k /\ paLT m k) /\ (skv_is s P (yo_ofObj o) /\ skt_val H n o v)) /\ (skt_slots H m s (ms P) r b /\ l = pr v b))"
 			(named '(skt_moreSlotsE hP)))
+		(theorem F sktPairE ((A B C class)) #"B = C -> pr A B = pr A C" (proof (by congr)))
+		(define (r-lt eq lt) `(mpbird (Lsyl ordLtCongR ,eq) (La1i ,lt)))
+		(define more-names '(n1 m1 o1 v1 b1))
+		(theorem F sktOne ((H class) (k s r l set) (bound n o v n1 m1 o1 v1 b1 set))
+			#"skt_slots H k s mz r l /\ r = u1 -> E. n E. o E. v ((paLT n k /\ (skv_is s mz (yo_ofObj o) /\ skt_val H n o v)) /\ l = pr v mz)"
+			(uses more-names `(Lsyl (!! skt_moreSlots n1 m1 o1 v1 b1 pZeroNat) (iand anl ,(r-lt 'anr 'sklLt01)))
+				(puts '(n o v) (renamed `((n . ,(at 4 2)) (o . ,(at 4 3)) (v . ,(at 4 4))) (λ (lf rl eq)
+					(let* ((c (λ path (apply pth (cons (at 4 1) path)))) (end `(Lsyl (skt_noSlots (ax_mp pZeroNat pSuccNat)) (iand ,(c 'anr 'anl) (mEqTrd (La1i skxOne) (opsSym ,(snd (up 4))))))))
+						`(iand (iand ,(rl '(paLT n k) (c 'anl 'anl 'anl)) ,(rl '(and (skv_is s mz (yo_ofObj o)) (skt_val H n o v)) (c 'anl 'anr)))
+							,(rl '(= l (pr v mz)) `(mEqTrd ,(c 'anr 'anr) (Lsyl sktPairE ,end))))))))))
+		(theorem F pub skt_one ((H class) (k s r l set) (bound n o v set))
+			#"skt_slots H k s mz r l /\ r = u1 -> E. n E. o E. v ((paLT n k /\ (skv_is s mz (yo_ofObj o) /\ skt_val H n o v)) /\ l = pr v mz)" (named 'sktOne))
+		(theorem F sktIsHas ((H O V class) (bound k set)) #"skt_is H O V <-> E. k skt_val H k O V" (named '(ibii Lid Lid)))
+		(theorem F skt_isVal ((H O V class) (k set)) #"skt_val H k O V -> skt_is H O V"
+			(named `(Lsyl (bi2i (!! sktIsHas q1)) ,(put-as 'q1 V (renamed '((q1 . anr)) (λ (lf rl eq) (rl '(skt_val H q1 O V) 'anl)))))))
+		(theorem F sktTwo ((H class) (k s r l set) (bound o v p w n1 m1 o1 v1 b1 n2 m2 o2 v2 b2 set))
+			#"skt_slots H k s mz r l /\ r = u2 -> E. o E. v E. p E. w (((skv_is s mz (yo_ofObj o) /\ skt_is H o v) /\ (skv_is s u1 (yo_ofObj p) /\ skt_is H p w)) /\ l = pr v (pr w mz))"
+			(uses more-names `(Lsyl (!! skt_moreSlots n1 m1 o1 v1 b1 pZeroNat) (iand anl ,(r-lt 'anr 'sklLt02)))
+				(uses '(n2 m2 o2 v2 b2) `(Lsyl (!! skt_moreSlots n2 m2 o2 v2 b2 (ax_mp pZeroNat pSuccNat)) (iand ,(pth 'anr 'anr 'anl) ,(r-lt (snd 'anl) 'sklLt12)))
+					(puts '(o v p w) (renamed `((o . ,(at 6 3)) (v . ,(at 6 4)) (p . ,(at 6 5)) (w . ,(at 6 6))) (λ (lf rl eq)
+						(let* ((c (λ path (apply pth (cons (at 6 1) path)))) (d (λ path (apply pth (cons (at 6 2) path))))
+									(end `(Lsyl (skt_noSlots (ax_mp (ax_mp pZeroNat pSuccNat) pSuccNat)) (iand ,(d 'anr 'anl) (mEqTrd (La1i skxTwo) (opsSym ,(snd (up 6))))))))
+							`(iand (iand ,(rl '(and (skv_is s mz (yo_ofObj o)) (skt_is H o v)) `(iand ,(c 'anl 'anr 'anl) (Lsyl skt_isVal ,(c 'anl 'anr 'anr))))
+									,(rl '(and (skv_is s u1 (yo_ofObj p)) (skt_is H p w)) `(iand (mpbid (La1i (ax_mp skxOne sklPosC)) ,(d 'anl 'anr 'anl)) (Lsyl skt_isVal ,(d 'anl 'anr 'anr)))))
+								,(rl '(= l (pr v (pr w mz))) `(mEqTrd ,(c 'anr 'anr) (Lsyl sktPairE (mEqTrd ,(d 'anr 'anr) (Lsyl sktPairE ,end)))))))))))))
+		(theorem F pub skt_two ((H class) (k s r l set) (bound o v p w set))
+			#"skt_slots H k s mz r l /\ r = u2 -> E. o E. v E. p E. w (((skv_is s mz (yo_ofObj o) /\ skt_is H o v) /\ (skv_is s u1 (yo_ofObj p) /\ skt_is H p w)) /\ l = pr v (pr w mz))" (named 'sktTwo))
+		(theorem F skt_valNat ((H O V class) (k set)) #"skt_val H k O V -> pNat k"
+			(named (uses '(q1 q2 q3 q4) '(bi1i (!! sktValAt q1 q2 q3 q4)) `(Lsyl (sktSizeE ,(num 0)) ,(pth 'anr 'anr 'anr)))))
 ))
