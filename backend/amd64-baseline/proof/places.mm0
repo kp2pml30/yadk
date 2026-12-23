@@ -1,0 +1,7 @@
+import "export/select.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/arith.mm0";
+
+--| The place put at the name N is the place of N, and any other name has the place it had
+theorem abl_atName (L N Q: class): $ sx_isPlaces L -> sx_isNat N -> sx_isPlace Q -> bl_place (bl_put L N Q) N = Q $;
+theorem abl_atNameNe (L N M Q: class): $ sx_isPlaces L -> sx_isNat N -> sx_isNat M -> sx_isPlace Q -> ~ M = N ->
+  bl_place (bl_put L N Q) M = bl_place L M $;
