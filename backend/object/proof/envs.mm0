@@ -6,9 +6,9 @@ theorem obl_valWord (L A N X W: class) (hN: $ xSet N $) (hX: $ xSet X $): $ obl_
 theorem obl_valObj (L A O W: class) {w: set} (hO: $ xSet O $):
   $ obl_val L A (pr yo_any (yo_ofObj O)) W -> E. w (obl_entry A O w /\ W = pr (yb_bv u40) w) $;
 theorem obl_valOfCode (L A S B W: class) {w: set} (hS: $ xSet S $) (hB: $ xSet B $):
-  $ obl_val L A (pr yo_any (yo_ofCode S B)) W -> E. w (obl_entry L (ms B) w /\ W = pr (yb_bv u40) w) $;
+  $ obl_val L A (pr yo_any (yo_ofCode S B)) W -> E. w (obl_entry L (pr S B) w /\ W = pr (yb_bv u40) w) $;
 theorem obl_valCode (L A S B W: class) {s w: set} (hS: $ xSet S $) (hB: $ xSet B $): $ obl_val L A (pr (yb_code S) B) W ->
-  E. s E. w (((sx_isList__OTy s /\ obl_entry L (ms B) w) /\ S = sxd_from1 (yod_ty s)) /\ W = pr (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w) $;
+  E. s E. w (((sx_isList__OTy s /\ obl_entry L (pr S B) w) /\ S = sxd_from1 (yod_ty s)) /\ W = pr (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w) $;
 theorem obl_valAny (L A X W: class) {w: set} (hX: $ xSet X $):
   $ obl_val L A (pr yo_any X) W -> E. w ((yb_bits u40 w /\ obl_val L A (pr yo_any X) (pr (yb_bv u40) w)) /\ W = pr (yb_bv u40) w) $;
 --| The environment `T` of the output for `G`, with the free part of the arena from `P` to `Q`
@@ -30,5 +30,5 @@ theorem obl_envAny (L A G P Q X: class) (t a: set) {w: set} (hX: $ xSet X $):
   $ obl_env L A G t P Q -> yb_at G a yo_any X ->
     E. w ((yb_bits u40 w /\ obl_val L A (pr yo_any X) (pr (yb_bv u40) w)) /\ yb_at t (ms (ms a)) (yb_bv u40) w) $;
 theorem obl_envCode (L A G P Q S B: class) (t a: set) {s w: set} (hS: $ xSet S $) (hB: $ xSet B $):
-  $ obl_env L A G t P Q -> yb_at G a (yb_code S) B -> E. s E. w (((sx_isList__OTy s /\ obl_entry L (ms B) w) /\
+  $ obl_env L A G t P Q -> yb_at G a (yb_code S) B -> E. s E. w (((sx_isList__OTy s /\ obl_entry L (pr S B) w) /\
     S = sxd_from1 (yod_ty s)) /\ yb_at t (ms (ms a)) (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w) $;

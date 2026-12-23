@@ -50,21 +50,21 @@
 						`(mpbird ,(congr 'congr_obl_entry same `(Lsyl anr (xInjD ,(num 1) hO ,(num 1) ,V (Lsyl anr (xInjD ,any-ty ,(pS (num 1) 'hO) ,any-ty ,(pS (num 1) V) anrl)))) same) anl)))
 					(3 . ,(not-this 1 'hO 0 (pS V V))))))
 		(theorem F pub obl_valOfCode ((L A S B W class) (bound w set) (hS #"xSet S") (hB #"xSet B"))
-			#"obl_val L A (pr yo_any (yo_ofCode S B)) W -> E. w (obl_entry L (ms B) w /\ W = pr (yb_bv u40) w)"
+			#"obl_val L A (pr yo_any (yo_ofCode S B)) W -> E. w (obl_entry L (pr S B) w /\ W = pr (yb_bv u40) w)"
 			(by-form 2 (num 0) (pS (num 0) 'hS 'hB)
 				`((2 . ,(not-this 0 (pS 'hS 'hB) 1 V))
-					(3 . ,(word-is '(obl_entry L (ms B) w)
+					(3 . ,(word-is '(obl_entry L (pr S B) w)
 						`(mpbird
-							,(congr 'congr_obl_entry same `(Lsyl Tsuceq (Lsyl anr (xInjD hS hB ,V ,V (Lsyl anr (xInjD ,(num 0) ,(pS 'hS 'hB) ,(num 0) ,(pS V V)
-								(Lsyl anr (xInjD ,any-ty ,(pS (num 0) 'hS 'hB) ,any-ty ,(pS (num 0) V V) anrl))))))) same)
+							,(congr 'congr_obl_entry same `(Lsyl anr (xInjD ,(num 0) ,(pS 'hS 'hB) ,(num 0) ,(pS V V)
+								(Lsyl anr (xInjD ,any-ty ,(pS (num 0) 'hS 'hB) ,any-ty ,(pS (num 0) V V) anrl)))) same)
 							anl))))))
 		(theorem F pub obl_valCode ((L A S B W class) (bound s w set) (hS #"xSet S") (hB #"xSet B"))
-			#"obl_val L A (pr (yb_code S) B) W -> E. s E. w (((sx_isList__OTy s /\ obl_entry L (ms B) w) /\ S = sxd_from1 (yod_ty s)) /\ W = pr (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w)"
+			#"obl_val L A (pr (yb_code S) B) W -> E. s E. w (((sx_isList__OTy s /\ obl_entry L (pr S B) w) /\ S = sxd_from1 (yod_ty s)) /\ W = pr (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w)"
 			(let ((inj `(xInjD ,(pS (num 1) 'hS) hB ,(pS (num 1) from-set) ,V anrl)))
 				(by-form 1 'hS 'hB
 					`((1 . ,(put-names '() `((s ,V) (w ,V)) (λ (lf eq)
-						(lf '(and (and (and (sx_isList__OTy s) (obl_entry L (ms B) w)) (= S (sxd_from1 (yod_ty s)))) (= W (pr (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w)))
-							`(iand (iand (iand (Lsyl anl anl) (mpbird ,(congr 'congr_obl_entry same `(Lsyl Tsuceq ,(snd inj)) same) (Lsyl anr anl)))
+						(lf '(and (and (and (sx_isList__OTy s) (obl_entry L (pr S B) w)) (= S (sxd_from1 (yod_ty s)))) (= W (pr (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w)))
+							`(iand (iand (iand (Lsyl anl anl) (mpbird ,(congr 'congr_obl_entry same `(Lsyl congr_pr (iand (Lsyl anr (xInjD ,(num 1) hS ,(num 1) ,from-set ,(fst inj))) ,(snd inj))) same) (Lsyl anr anl)))
 								(Lsyl anr (xInjD ,(num 1) hS ,(num 1) ,from-set ,(fst inj)))) anrr)))))))))
 		(theorem F obl_anyForm ((L A X W class) (bound w set) (hX #"xSet X")) #"obl_val L A (pr yo_any X) W -> E. w (yb_bits u40 w /\ W = pr (yb_bv u40) w)"
 			(let ((it (word-is '(yb_bits (u40) w) '(Lsyl anl anl)))) (by-form 2 (num 0) 'hX `((2 . ,it) (3 . ,it)))))
@@ -127,5 +127,5 @@
 			#"obl_env L A G t P Q -> yb_at G a yo_any X -> E. w ((yb_bits u40 w /\ obl_val L A (pr yo_any X) (pr (yb_bv u40) w)) /\ yb_at t (ms (ms a)) (yb_bv u40) w)"
 			(operand '(w) '(!! obl_valAny w hX) `(xSetP ,any-ty hX)))
 		(theorem F pub obl_envCode ((L A G P Q S B class) (t a set) (bound s w set) (hS #"xSet S") (hB #"xSet B"))
-			#"obl_env L A G t P Q -> yb_at G a (yb_code S) B -> E. s E. w (((sx_isList__OTy s /\ obl_entry L (ms B) w) /\ S = sxd_from1 (yod_ty s)) /\ yb_at t (ms (ms a)) (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w)"
+			#"obl_env L A G t P Q -> yb_at G a (yb_code S) B -> E. s E. w (((sx_isList__OTy s /\ obl_entry L (pr S B) w) /\ S = sxd_from1 (yod_ty s)) /\ yb_at t (ms (ms a)) (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w)"
 			(operand '(s w) '(!! obl_valCode s w hS hB) `(xSetP ,(pS (num 1) 'hS) hB)))))
