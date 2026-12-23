@@ -66,6 +66,6 @@ where they name #code{yart_proc_start} and its parameters, and ADR20.39 where it
 			only #code{flush} promises output and gives a result
 		#item: #strong{ADR23.16} Y7.4, YR10.4 and YU3.4 change
 		#item
-			#strong{ADR23.17} An object of #code{ref} is always writable (YR8.4), so a program that tests the kind can write
-			the object of ADR23.5. It harms only itself: #code{yart-impl} never relies on that object after the start
-		#item: #strong{ADR23.18} Open: YTD1 to YTD14 of #doc-ref("yart/index")
+			#strong{ADR23.17} An ordinary object of #code{ref} is always writable (YR8.4), so the object of ADR23.5 is of
+			another kind, the opaque one of ADR24
+		#item: #strong{ADR23.18} Open: the items YTD of #doc-ref("yart/index")

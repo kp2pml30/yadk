@@ -22,8 +22,9 @@ platform is proven to provide them. A direction; the contracts are not written a
 			#strong{YT2.1} #code{yart_entry} is the block that a program provides and where it starts. It takes 1 parameter,
 			an object, as a plain #code{any}
 		#item
-			#strong{YT2.2} Its #code{pre} gives the right to read the given slots and octets (Y6.15) and no right to write
-			them. #code{yart} adds no type and no op for this
+			#strong{YT2.2} The object and those below it that #code{yart} defines are opaque (Y2.8). The #code{pre} gives the
+			right to read them (Y6.15), their counts and their contents, and no other right. #code{yart} adds no type and no
+			op for this
 		#item
 			#strong{YT2.3} The #code{pre} says what each slot holds. A slot gives an #code{any}, so a #code{code} value taken
 			from one is cast with a proof from it (Y6.12)
@@ -38,14 +39,18 @@ platform is proven to provide them. A direction; the contracts are not written a
 				#item: #code{file_streams}: an object with a stream per slot; 0, 1 and 2 are stdin, stdout and stderr, as always
 				#item: #code{preopened_dirs}: the directories that were handed over. They are not among the streams
 		#item
-			#strong{YT2.5} Nothing keeps a program that tests the kind of the object from writing it (YR8.3). #code{yart-impl}
-			never relies on the object after the start, so a write harms only the program, whose own proof must cope
+			#strong{YT2.5} So a program can neither write nor compare them, and cannot observe whether the platform shares 1
+			object between 2 places. Their kind is the same on every platform
 
 #section{IO}
 	#list(style: "-")
 		#item
-			#strong{YT3.1} A sink is an object whose slots hold the #code{code} values of #code{write} and #code{flush}, a
-			source one that holds that of #code{read}. The object is the 1st argument of each (ADR21.5)
+			#strong{YT3.1} A sink is an opaque object whose slots hold the #code{code} values of #code{write} and
+			#code{flush}, a source one that holds that of #code{read}. The object is the 1st argument of each (ADR21.5)
+		#item
+			#strong{YT3.7} Its contract gives the right to read it, and fixes its counts and what each slot holds. A slot that
+			holds state of the module behind it holds an opaque value, of which the contract says no more and gives no
+			right: an ordinary one would give its rights to everyone
 		#item
 			#strong{YT3.2} The contracts are generic over a type #code{T}: the streams of the system are over one #code{T},
 			those of another module over another. How #code{T} enters them is open (YTD1, YTD2)
@@ -97,10 +102,15 @@ platform is proven to provide them. A direction; the contracts are not written a
 			#strong{YTD1} Proposed: a sink over #code{T} is #code{T}, a relation #code{holds(t, s)} between a #code{t} and the
 			octets #code{s} accepted so far, and #code{write} and #code{flush}, whose contracts mention only #code{s}. Each
 			instance adds what its #code{flush} promises
-		#item: #strong{YTD2} Proposed: by default #code{T} is hidden in the object, next to the #code{code} values
+		#item
+			#strong{YTD2} Proposed: by default #code{T} is hidden in the object, in 1 slot next to the #code{code} values
+			(YT3.7)
 		#item
 			#strong{YTD4} Imports are to be redesigned: what an #code{import} states, so that what is proven against it stays
 			true with an implementation in its place, and whether a host may hand one out (YU3.3, YU4.3, WF8.1)
+		#item
+			#strong{YTD5} Proposed: #code{yart-impl}, which made the objects of YT2.2 and may write them, does not do so after
+			the start. Else what a program read of them is not known to hold after its next call
 		#item: #strong{YTD6} Proposed: a part that a program needs and the platform lacks is a link error
 		#item
 			#strong{YTD7} Proposed: #code{yart_fs} opens only relative to a directory that was handed over; there is no
@@ -112,9 +122,6 @@ platform is proven to provide them. A direction; the contracts are not written a
 			#strong{YTD9} Proposed: the slots of YT2.4 have the numbers 0 to 5 in the order written there, and a later one
 			goes to the end
 		#item
-			#strong{YTD11} Whether YT2.2 covers the objects in the slots too, and how it is stated for some slots only while a
-			right is about a whole value (YD26)
-		#item
 			#strong{YTD12} The form of #code{args}, of #code{env} and of an entry of #code{preopened_dirs}, such as whether
 			it has a name; what #code{linux-amd64}, which hands over no directories, puts there
 		#item
@@ -125,28 +132,5 @@ platform is proven to provide them. A direction; the contracts are not written a
 			contract over #code{T} serves a program whose theorem speaks of the trace. Proposed: an event belongs to a level,
 			and linking maps the event of a call to the events of its implementation, possibly none
 		#item
-			#strong{YTD15} YT2.2 leaves the kind of the object open, and #code{any-get-kind} has no obligation (Y6.13), so a
-			program can observe what the platform chose and is not deterministic. Proposed: the object, those below it that
-			#code{yart} defines, and every sink and source are of 1 opaque kind
-			#list(style: "-")
-				#item
-					the low bits of a kind say what everyone may do with the value: compare, read, write, and whether it is
-					#code{code}. An ordinary object has the first 3, a #code{code} value only its own, an opaque object none
-				#item
-					a #code{pre} can give more than the bits. An opaque object is made as by #code{ref_new}; its maker has
-					the rights from the facts of that op, fills it, and passes on those it wants
-				#item
-					#code{yart_entry} then gives the right to read alone, with counts and contents, and YT2.5 goes. It would
-					change Y2.8, Y6.15, Y10.7, YR8 and YR9, and settle YD29 with yes
-		#item
-			#strong{YTD16} What YTD15 has to settle too
-			#list(style: "-")
-				#item
-					a right that is not in the bits must be state of the logic, or a program proves it from the kind and the
-					meaning of the ops. It only grows, so it never goes stale; that nobody else writes is a promise of its own
-				#item
-					the right to read covers every slot (Y6.17), so a slot of a sink that holds a hidden #code{T} must hold an
-					opaque value: an ordinary one gives its own rights to everyone
-				#item
-					#code{choose} takes any formula (Y6.7), so it gives identity and contents with no right (YD13); the word of
-					a #code{code} value (YC2.1) tells whether 2 sinks share a block
+			#strong{YTD16} Ways around YT2.5: #code{choose} takes any formula (Y6.7), so it gives identity and contents with
+			no right (YD13); the word of a #code{code} value (YC2.1) tells whether 2 sinks share a block

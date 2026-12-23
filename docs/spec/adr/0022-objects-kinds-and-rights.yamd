@@ -3,7 +3,8 @@
 
 #section{ADR22: Objects In The Core, Kinds, And Rights From Dialects}::
 
-Accepted in its main lines, 2026-12-23; what an item calls proposed is not agreed. Concerns
+Accepted in its main lines, 2026-12-23; what an item calls proposed is not agreed; ADR22.6, ADR22.8, ADR22.10,
+ADR22.16 and ADR22.18 superseded in part by ADR24. Concerns
 #doc-ref("yair/core") and #doc-ref("yair/ref"); builds on ADR2, ADR7, ADR11 and ADR15; changes Y2, Y4.5, Y6, Y7,
 Y8.9, Y9, Y10 and Y13, and replaces the draft of #code{ref}. It supersedes ADR11.6, ADR11.8, ADR11.10 and
 ADR11.18, and takes back "no equality" from ADR2.4, ADR7.4, ADR15.2 and ADR20.11
