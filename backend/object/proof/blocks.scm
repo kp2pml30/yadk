@@ -48,7 +48,9 @@
 		(define lowered-set '(xSetP (ax_mp sxd_trSet sxd_from1Set) sxd_trSet))
 		(theorem F obl_consUpC ((A M W class) (i y set) (hW #"xSet W")) #"y = ms i -> (pr y W e. sxd_cons A M <-> pr i W e. M)"
 			(of-names '((w1 hW)) '(imp HERE (iff (wcel (pr y w1) MAP) (wcel (pr i w1) M))) 'obl_consUp))
-		(theorem F obl_consZeroC ((A M W class) (y set) (hW #"xSet W")) #"y = mz -> (pr y W e. sxd_cons A M <-> W = A)"
+		(theorem F obl_consAfter ((A M W class) (i set) (hW #"xSet W")) #"pr i W e. M -> pr (ms i) W e. sxd_cons A M"
+			'(!! opsUse y1 (La1i obl_msSet) (sylc xElL (Lsyl xEq1 anr) (mpbird (Lsyl (obl_consUpC hW) anr) anl))))
+		(theorem F obl_consZeroC((A M W class) (y set) (hW #"xSet W")) #"y = mz -> (pr y W e. sxd_cons A M <-> W = A)"
 			(of-names '((w1 hW)) '(imp HERE (iff (wcel (pr y w1) MAP) (= w1 A))) 'obl_consZero))
 		(theorem F obl_matchedNil ()#"obl_matched sx_Nil"
 			(named `(ax_mp tru (!! iald i1 (!! iald w1 (exp (Lsyl xNone (iand (La1i yod_progNil) anr))))))))

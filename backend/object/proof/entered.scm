@@ -16,8 +16,6 @@
 		(define lowered-set '(xSetP (ax_mp sxd_trSet sxd_from1Set) sxd_trSet))
 		(define one '(ax_mp sx_isNat_Z sx_isNat_B1))
 
-		(theorem F obl_consAfter ((A M W class) (i set) (hW #"xSet W")) #"pr i W e. M -> pr (ms i) W e. sxd_cons A M"
-			'(!! opsUse y1 (La1i obl_msSet) (sylc xElL (Lsyl xEq1 anr) (mpbird (Lsyl (obl_consUpC hW) anr) anl))))
 		(theorem F obl_entersAt ((X Z U class) (k g set) (bound b w s t set))
 			#"((obl_matched X /\ Z = sxd_cons U (sxd_prog (ol_blocks X))) /\ obl_fitsEnv g) /\ ((pr b w e. yod_prog X /\ w = pr (yb_types g) k)) -> E. s E. t ((k = yod_term t /\ obl_inBody t (ol_params s (sx_B1 sx_Z)) g) /\ obl_leads Z g s (ms b) (sxd_term (ol_term t (ol_params s (sx_B1 sx_Z)))))"
 			(let* ((h 'anl) (typed (pth 'anr 'anl)) (s-ty (pth typed 'anl 'anl)) (types '(ax_mp xSetS (!! abp_sjTypesC s2))))

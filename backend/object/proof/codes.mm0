@@ -1,0 +1,14 @@
+import "blocks.mm0";
+import "moves.mm0";
+import "newstore.mm0";
+--| The words of the blocks of the program `X`, by their types and names: those that the layout `D` gives to the lowered blocks
+def obl_words (X D: class) (.p .w .s .b .k: set): class = $ relationClass p w (E. s E. b E. k (
+  (sx_isList__OTy s /\ p = pr (sxd_from1 (yod_ty s)) b) /\
+  (pr b (pr (sxd_from1 (yod_ty s)) k) e. yod_prog X /\ pr (ms b) w e. D))) $;
+theorem obl_from1Inj (S T: class): $ (sx_isList__OTy S /\ sx_isList__OTy T) /\ sxd_from1 (yod_ty S) = sxd_from1 (yod_ty T) -> S = T $;
+theorem obl_wordsAre (X D Z U: class): $ obl_matched X /\ Z = sxd_cons U (sxd_prog (ol_blocks X)) -> obl_codes (obl_words X D) Z D $;
+--| The address of a block of the program: the lowered one has a word, and so the `code` value has one
+theorem obl_addrIs (X D Z U: class) (b s k: set) {r w j: set}:
+  $ (obl_matched X /\ Z = sxd_cons U (sxd_prog (ol_blocks X))) /\ yb_layout Z D -> pr b (pr s k) e. yod_prog X ->
+    E. r E. w E. j (((sx_isList__OTy r /\ s = sxd_from1 (yod_ty r)) /\ obl_entry (obl_words X D) (pr s b) w) /\
+      (pr (ms b) (pr (sxd_from1 (sxd_ty (obl_sig r))) j) e. Z /\ pr (ms b) w e. D)) $;
