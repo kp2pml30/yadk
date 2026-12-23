@@ -28,8 +28,11 @@
 		(def F abl_atSys ((N V M P K class)) wff #"(abp_cSys V P /\ pNat P) /\ ((xSet V /\ elf_image K N = V) /\ abp_mem N K M)")
 		(def F abl_ask ((N V M P R K F B L C class)) wff
 			#"abl_atSys N V M P K /\ ((x_reg R x_rdi = F /\ x_reg R x_rsi = B) /\ (x_reg R x_rdx = L /\ x_reg R x_rax = C))")
-		(def F abl_back ((N V P R D S K2 M2 class)) wff
-			#"(D = elf_state (pAdd P u2) S K2 /\ elf_image K2 N = V) /\ (x_callEffect R S (x_reg S x_rax) /\ abp_mem N K2 M2)")
+		(def F abl_back ((N V P R K D S K2 M2 class)) wff
+			#"(D = elf_state (pAdd P u2) S K2 /\ elf_image K2 N = V) /\ (x_callEffect R S (x_reg S x_rax) /\ (abp_mem N K2 M2 /\ abp_cellsEq K K2))")
+		(theorem F abl_readCells ((N K M F B L R K2 E class)) #"(mem_raw_readable M B L /\ abp_mem N K M) /\ linux_amd64_readRel K F B L R K2 E -> abp_cellsEq K K2"
+			`(Lmpd (Lsyl anr anr) (Lcom12 (!! eex w (!! eex d (Lcom12 (exp
+				(mpbird (Lsyl abp_scCeC ,(pth 'anr 'anl 'anr)) (Lsyl (sylc abp_scCells anl anr) ,(pth 'anl 'anl))))))))))
 		# P unfolded
 		(define (at-sys p) `(Lsyl abl_atSysE ,p))
 		(define (ask p) `(Lsyl abl_askE ,p))
@@ -134,16 +137,18 @@
 		(define (args e) `(iand (iand ,rdi2 ,rsi2) (iand ,rdx2 ,e)))
 		(define (io k has body) `(exp (Lmpd ,(only '(Lsyl abl_askSys anl) (not-exit k rax1) has) (!! eximd s (!! eximd m (exp ,body))))))
 		(theorem F pub abl_readStep ((N V class) (F B L n p r k e c set) (bound s m n2 set))
-			#"abl_ask N V n p r k F B L mz /\ (mem_raw_readable n B L /\ pNat B) -> pr (elf_state p r k) (pr e c) e. elf_regStep N -> E. s E. m E. n2 (abl_back N V p r c s m n2 /\ linux_amd64_readRel n F B L (x_reg s x_rax) n2 e)"
-			(let ((sr `(Lmpd ,sys2 (Lsyl abp_sysRead ,rax2))))
-				(io 0 read-has `(Lmpd (Lmpd ,mem2 (Lmpd ,nat2 (Lmpd ,readable2 (Lsyl (!! abp_scRdT n2) (mpbid (Lsyl abp_scRrC ,(args same)) ,(snd sr))))))
-					(!! eximd n2 (exp (iand (iand (Lsyl (iand ,c2 ,img2) anl) (iand (Lsyl ,(fst sr) anl) ,(pth 'anr 'anr))) ,(pth 'anr 'anl))))))))
+			#"abl_ask N V n p r k F B L mz /\ (mem_raw_readable n B L /\ pNat B) -> pr (elf_state p r k) (pr e c) e. elf_regStep N -> E. s E. m E. n2 (abl_back N V p r k c s m n2 /\ linux_amd64_readRel n F B L (x_reg s x_rax) n2 e)"
+			(let* ((sr `(Lmpd ,sys2 (Lsyl abp_sysRead ,rax2))) (rel `(mpbid (Lsyl abp_scRrC ,(args same)) ,(snd sr)))
+					(cells `(Lsyl abl_readCells (iand (iand ,readable2 ,mem2) ,rel))))
+				(io 0 read-has `(Lmpd (Lmpd ,mem2 (Lmpd ,nat2 (Lmpd ,readable2 (Lsyl (!! abp_scRdT n2) ,rel))))
+					(!! eximd n2 (exp (iand (iand (Lsyl (iand ,c2 ,img2) anl) (iand (Lsyl ,(fst sr) anl) (iand ,(pth 'anr 'anr) (Lsyl ,cells anl)))) ,(pth 'anr 'anl))))))))
 		(theorem F pub abl_writeStep ((N V class) (F B L n p r k e c set) (bound s m set))
-			#"abl_ask N V n p r k F B L u1 /\ (mem_raw_readable n B L /\ pNat B) -> pr (elf_state p r k) (pr e c) e. elf_regStep N -> E. s E. m (abl_back N V p r c s m n /\ linux_amd64_writeRel n F B L (x_reg s x_rax) e)"
+			#"abl_ask N V n p r k F B L u1 /\ (mem_raw_readable n B L /\ pNat B) -> pr (elf_state p r k) (pr e c) e. elf_regStep N -> E. s E. m (abl_back N V p r k c s m n /\ linux_amd64_writeRel n F B L (x_reg s x_rax) e)"
 			(let* ((sw `(Lmpd ,sys2 (Lsyl abp_sysWrite ,rax2)))
 					(rel `(mpbid (Lsyl abp_scWwC ,(args same)) ,(fst (snd sw))))
 					(slice `(Lmpd ,readable2 (Lmpd ,mem2 (Lsyl abp_scSlEq ,nat2)))))
-				(io 1 write-has `(iand (iand (iand ,c2 ,img2) (iand ,(fst sw) (mpbird (Lsyl abp_scMemC (iand ,(snd (snd sw)) ,same)) ,mem2)))
+				(io 1 write-has `(iand (iand (iand ,c2 ,img2) (iand ,(fst sw)
+					(iand (mpbird (Lsyl abp_scMemC (iand ,(snd (snd sw)) ,same)) ,mem2) (mpbird (Lsyl abp_scCeC ,(snd (snd sw))) (La1i abp_cellsId)))))
 					(iand ,readable2 (mpbid (Lsyl abp_scEvC ,slice) ,(snd rel)))))))
 
 		(theorem F abl_mmapOld ((N V M class) (p r k set) (bound w set))
@@ -157,7 +162,7 @@
 		(theorem F abl_atSysCode ((N V M class) (p k set)) #"abl_atSys N V M p k -> (abp_cSys V p /\ pNat p) /\ (xSet V /\ elf_image k N = V)"
 			`(iand (Lsyl anl abl_atSysE) (Lsyl ,(pth 'anr 'anl) abl_atSysE)))
 		(theorem F pub abl_mmapStep ((N V L class) (n p r k e c set) (bound s m n2 set))
-			#"(abl_atSys N V n p k /\ pNat N) /\ ((x_reg r x_rax = Tb1 u4 /\ elf_mmapAsk r) /\ x_reg r x_rsi = L) -> pr (elf_state p r k) (pr e c) e. elf_regStep N -> E. s E. m E. n2 (abl_back N V p r c s m n2 /\ (linux_amd64_mmapRel n L (x_reg s x_rax) n2 /\ e = mz))"
+			#"(abl_atSys N V n p k /\ pNat N) /\ ((x_reg r x_rax = Tb1 u4 /\ elf_mmapAsk r) /\ x_reg r x_rsi = L) -> pr (elf_state p r k) (pr e c) e. elf_regStep N -> E. s E. m E. n2 (abl_back N V p r k c s m n2 /\ (linux_amd64_mmapRel n L (x_reg s x_rax) n2 /\ e = mz))"
 			(let* ((g (λ (p) `(Lsyl ,p ,(pth 'anl 'anl)))) (a (at-sys (g (pth 'anl 'anl))))
 					(sm `(Lmpd ,sys2 (Lsyl abp_sysMmap ,(g (pth 'anr 'anl 'anl)))))
 					(img `(mEqTrd ,img2 (opsSym (Lsyl ,(pth 'anr 'anl 'anr) ,a))))
@@ -165,7 +170,8 @@
 				`(exp (Lmpd ,(only `(Lsyl abl_atSysCode ,(pth 'anl 'anl)) (not-exit 9 (pth 'anr 'anl 'anl)) `(Lsyl (!! abl_mmapOld w) (iand ,(pth 'anl 'anl) ,(pth 'anr 'anl))))
 					(!! eximd s (!! eximd m (exp (Lmpd
 						(Lmpd ,rel (Lmpd ,img (Lmpd (Lsyl ,(pth 'anr 'anr) ,a) (Lsyl (!! abp_mmBot n2) ,(g (pth 'anl 'anr))))))
-						(!! eximd n2 (exp (iand (iand (Lsyl (iand ,c2 ,img2) anl) (iand (Lsyl ,(fst sm) anl) ,(pth 'anr 'anr)))
+						(!! eximd n2 (exp (iand (iand (Lsyl (iand ,c2 ,img2) anl) (iand (Lsyl ,(fst sm) anl)
+								(iand ,(pth 'anr 'anr) (Lsyl ,(snd `(sylc abp_mmKeep (Lsyl ,(pth 'anr 'anr) ,a) ,rel)) anl))))
 							(iand ,(pth 'anr 'anl) (Lsyl ,(snd (snd (snd sm))) anl)))))))))))))
 
 		(theorem F abl_exitOld ((N V M class) (p r k set) (bound w set))

@@ -6,8 +6,10 @@ import "../../amd64-bootstrap/proof/progbr.mm0";
 def abl_atSys (N V M P K: class): wff = $ (abp_cSys V P /\ pNat P) /\ ((xSet V /\ elf_image K N = V) /\ abp_mem N K M) $;
 --| It calls number `C` with rdi `F`, rsi `B` and rdx `L`
 def abl_ask (N V M P R K F B L C: class): wff = $ abl_atSys N V M P K /\ ((x_reg R x_rdi = F /\ x_reg R x_rsi = B) /\ (x_reg R x_rdx = L /\ x_reg R x_rax = C)) $;
---| `D` is a state after the call at `P`: registers `S` and memory `K2`, which has the code and the bottom's memory `M2`
-def abl_back (N V P R D S K2 M2: class): wff = $ (D = elf_state (pAdd P u2) S K2 /\ elf_image K2 N = V) /\ (x_callEffect R S (x_reg S x_rax) /\ abp_mem N K2 M2) $;
+--| `D` is a state after the call at `P`: registers `S` and memory `K2`, which has the code, the bottom's memory `M2` and the
+--| cells of the names as they were in `K`
+def abl_back (N V P R K D S K2 M2: class): wff =
+  $ (D = elf_state (pAdd P u2) S K2 /\ elf_image K2 N = V) /\ (x_callEffect R S (x_reg S x_rax) /\ (abp_mem N K2 M2 /\ abp_cellsEq K K2)) $;
 --| Where the bottom may do the call the process has a step, and each one is an outcome of the call in the bottom's memory
 theorem abl_readHas (N V: class) (F B L n p r k: set) {w: set}: $ abl_ask N V n p r k F B L mz /\ (mem_raw_readable n B L /\ pNat B) ->
   E. w pr (elf_state p r k) w e. elf_regStep N $;
@@ -15,16 +17,16 @@ theorem abl_writeHas (N V: class) (F B L n p r k: set) {w: set}: $ abl_ask N V n
   E. w pr (elf_state p r k) w e. elf_regStep N $;
 theorem abl_readStep (N V: class) (F B L n p r k e c: set) {s m n2: set}: $ abl_ask N V n p r k F B L mz /\ (mem_raw_readable n B L /\ pNat B) ->
   pr (elf_state p r k) (pr e c) e. elf_regStep N ->
-  E. s E. m E. n2 (abl_back N V p r c s m n2 /\ linux_amd64_readRel n F B L (x_reg s x_rax) n2 e) $;
+  E. s E. m E. n2 (abl_back N V p r k c s m n2 /\ linux_amd64_readRel n F B L (x_reg s x_rax) n2 e) $;
 theorem abl_writeStep (N V: class) (F B L n p r k e c: set) {s m: set}: $ abl_ask N V n p r k F B L u1 /\ (mem_raw_readable n B L /\ pNat B) ->
   pr (elf_state p r k) (pr e c) e. elf_regStep N ->
-  E. s E. m (abl_back N V p r c s m n /\ linux_amd64_writeRel n F B L (x_reg s x_rax) e) $;
+  E. s E. m (abl_back N V p r k c s m n /\ linux_amd64_writeRel n F B L (x_reg s x_rax) e) $;
 theorem abl_mmapHas (N V M: class) (p r k: set) {w: set}: $ abl_atSys N V M p k /\ (x_reg r x_rax = Tb1 u4 /\ elf_mmapAsk r) ->
   E. w pr (elf_state p r k) w e. elf_regStep N $;
 theorem abl_mmapStep (N V L: class) (n p r k e c: set) {s m n2: set}:
   $ (abl_atSys N V n p k /\ pNat N) /\ ((x_reg r x_rax = Tb1 u4 /\ elf_mmapAsk r) /\ x_reg r x_rsi = L) ->
   pr (elf_state p r k) (pr e c) e. elf_regStep N ->
-  E. s E. m E. n2 (abl_back N V p r c s m n2 /\ (linux_amd64_mmapRel n L (x_reg s x_rax) n2 /\ e = mz)) $;
+  E. s E. m E. n2 (abl_back N V p r k c s m n2 /\ (linux_amd64_mmapRel n L (x_reg s x_rax) n2 /\ e = mz)) $;
 theorem abl_exitHas (N V M: class) (p r k: set) {w: set}: $ abl_atSys N V M p k /\ (x_reg r x_rax = x_exitNr /\ xSet (x_reg r x_rdi)) ->
   E. w pr (elf_state p r k) w e. elf_regStep N $;
 theorem abl_exitStep (N V M: class) (p r k e c: set): $ abl_atSys N V M p k /\ (x_reg r x_rax = x_exitNr /\ xSet (x_reg r x_rdi)) ->
