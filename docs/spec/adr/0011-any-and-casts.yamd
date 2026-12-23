@@ -1,69 +1,69 @@
 #use(std/code)
 #use(std/xref)
 
-#section{ADR11: A Top Opaque Type With Checked And Unchecked Casts}::
+#section(prefix: "ADR" n: 11){A Top Opaque Type With Checked And Unchecked Casts}::
 
 Accepted, 2026-12-05. Concerns #doc-ref("yair/core"); builds on ADR2, ADR5, ADR6 and ADR7; closes WFD6
 
 #section{Context}
-	#list(style: "-")
-		#item: #strong{ADR11.1} A table has 1 element type (ADR6), and a #code{code} type lists its parameter types (ADR5)
+	#list(indexed: #t)
+		#item: A table has 1 element type (ADR6), and a #code{code} type lists its parameter types (ADR5)
 		#item
-			#strong{ADR11.2} WASM tables mix functions of different signatures, and saved continuations differ by result
+			WASM tables mix functions of different signatures, and saved continuations differ by result
 			signature (ADR5.10)
 		#item
-			#strong{ADR11.3} The 2 options considered both bend the program around the table: 1 table per signature splits
+			The 2 options considered both bend the program around the table: 1 table per signature splits
 			every WASM table, a uniform signature moves all arguments of indirect calls through memory
 
 #section{Decision}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR11.4} The core has an opaque type #code{any}: every opaque value, of the core or of a dialect, is
+			The core has an opaque type #code{any}: every opaque value, of the core or of a dialect, is
 			also an #code{any}; words are not (Y2.1)
 		#item
-			#strong{ADR11.5} #code{(to-any v)} turns an opaque value into an #code{any}; it is total; on an #code{any} it is
+			#code{(to-any v)} turns an opaque value into an #code{any}; it is total; on an #code{any} it is
 			the identity (Y6.10)
 		#item
-			#strong{ADR11.6} #code{(is t v)} tests whether the #code{any} value #code{v} came from a value of type
+			#code{(is t v)} tests whether the #code{any} value #code{v} came from a value of type
 			#code{t}; it gives a #code{(bv 1)} and compares types, never values (Y6.11)
 		#item
-			#strong{ADR11.7} #code{(cast t v thm)} is an unchecked cast, a #code{reinterpret_cast}: its obligation is
+			#code{(cast t v thm)} is an unchecked cast, a #code{reinterpret_cast}: its obligation is
 			#code{v} is of type #code{t}, so on a raw program a wrong type is UB (Y6.12)
 		#item
-			#strong{ADR11.8} A checked cast is not an op: #code{is}, then #code{branch}, then #code{cast} in the arm where
+			A checked cast is not an op: #code{is}, then #code{branch}, then #code{cast} in the arm where
 			the test gave 1, whose hypothesis discharges the obligation; the other arm is the frontend's choice, a trap
 			for WASM
-		#item: #strong{ADR11.9} Types are equal structurally; ghost parameters are not a part of a #code{code} type (ADR5.8)
+		#item: Types are equal structurally; ghost parameters are not a part of a #code{code} type (ADR5.8)
 		#item
-			#strong{ADR11.10} Default backend representation of #code{any}: a fat pointer, the payload and a pointer to
+			Default backend representation of #code{any}: a fat pointer, the payload and a pointer to
 			metadata that identifies the type; how the metadata of a dialect type is laid out is left to the backend
 
 #section{Reasons}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR11.11} 1 table holds functions of any signature, so a WASM table stays 1 table and direct and
+			1 table holds functions of any signature, so a WASM table stays 1 table and direct and
 			indirect calls keep typed block parameters
-		#item: #strong{ADR11.12} When a proof gives the type, nothing is checked at run time: the cast is free
-		#item: #strong{ADR11.13} The checked cast reuses #code{branch}, so the core gains no terminator
+		#item: When a proof gives the type, nothing is checked at run time: the cast is free
+		#item: The checked cast reuses #code{branch}, so the core gains no terminator
 		#item
-			#strong{ADR11.14} Only values of type #code{any} carry metadata; a value whose type is known statically is
+			Only values of type #code{any} carry metadata; a value whose type is known statically is
 			represented as before
 
 #section{Consequences}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR11.15} WASM #code{call_indirect}: #code{table-get} of an #code{any}, #code{is} against the expected
+			WASM #code{call_indirect}: #code{table-get} of an #code{any}, #code{is} against the expected
 			signature, trap on 0, #code{cast} and #code{jump-indirect} on 1 (WF5.7); the separate type ids of WF4.3 and ADR3.9 go: the
 			check reads the metadata of the #code{any}, not the #code{code} value
 		#item
-			#strong{ADR11.16} Continuations of every result signature share 1 table of #code{any}; returning casts with a
+			Continuations of every result signature share 1 table of #code{any}; returning casts with a
 			proof taken from the stack invariant, so no check runs
 		#item
-			#strong{ADR11.17} #code{cast} gives a value but no fact: #code{code v Q} for it still comes from an invariant
+			#code{cast} gives a value but no fact: #code{code v Q} for it still comes from an invariant
 			over the table (ADR6.7)
 		#item
-			#strong{ADR11.18} #code{any} has no equality, like every opaque type (Y2.1); #code{is} on type equality is the
+			#code{any} has no equality, like every opaque type (Y2.1); #code{is} on type equality is the
 			only observation
 		#item
-			#strong{ADR11.19} Metadata identity across separately linked images (pointer equality or a structural compare)
+			Metadata identity across separately linked images (pointer equality or a structural compare)
 			is open, as is a header naming the dialect of a type

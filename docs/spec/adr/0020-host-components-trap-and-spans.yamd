@@ -1,181 +1,181 @@
 #use(std/code)
 #use(std/xref)
 
-#section{ADR20: The Host Is Components: Trap, Call Events And Borrowed Octets}::
+#section(prefix: "ADR" n: 20){The Host Is Components: Trap, Call Events And Borrowed Octets}::
 
 Proposed as a direction, 2026-12-22; none of it has a specification yet; ADR20.6 to ADR20.8, ADR20.19 to ADR20.21,
 ADR20.30, ADR20.31 and ADR20.39 superseded by ADR21, in part or whole. Concerns #doc-ref("yair/core"); builds on ADR7,
 ADR11, ADR13 and ADR15; changes Y2, Y4, Y6, Y7.4, Y9 and Y11
 
 #section{Context}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR20.1} A compiler that compiles itself has to read its source and write an image. The core can only
+			A compiler that compiles itself has to read its source and write an image. The core can only
 			#code{(exit errored)} with 1 bit (Y7.4), and the only output is a test op that writes 1 octet
 		#item
-			#strong{ADR20.2} The host was decided to be components: values handed to #code{main}, each with a contract, the
+			The host was decided to be components: values handed to #code{main}, each with a contract, the
 			system being 1 of them. What a contract says about octets passed to a component, and what a theorem about a
 			program with such calls says, was not decided
 		#item
-			#strong{ADR20.3} A theorem about a program must not depend on the backend or on the system it will run on
+			A theorem about a program must not depend on the backend or on the system it will run on
 		#item
-			#strong{ADR20.4} Octets must reach a component without a copy, from any owner of octets that do not move: a range
+			Octets must reach a component without a copy, from any owner of octets that do not move: a range
 			of #code{mem_raw}, a memory of WASM. A component that is chosen at run time
 			cannot be compiled once per kind of owner
 		#item
-			#strong{ADR20.5} Linking is a union of modules whose imports are blocks (Y11.1), and it gives safety only
+			Linking is a union of modules whose imports are blocks (Y11.1), and it gives safety only
 			(Y11.2): a call to an import is not an event, and no type crosses a module
 
 #section{Decision}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR20.6} Trap. The core has no terminator that ends the instance: #code{(exit errored)} leaves it.
+			Trap. The core has no terminator that ends the instance: #code{(exit errored)} leaves it.
 			An instance ends by a call to #code{trap}, an import of the host whose contract has no continuation. It takes an
 			outcome, an opaque value of the host (ADR20.11) that the instance was given and cannot make; nothing inside the
 			instance observes the call, and the host decides what follows
 		#item
-			#strong{ADR20.7} The call is the last event of the trace and names the outcome passed. No outcome has a meaning
+			The call is the last event of the trace and names the outcome passed. No outcome has a meaning
 			in the core: an exit with 0 is a trap with the outcome that the host calls success. The memory of the instance is not a part of
 			it: it stays with whoever provided it, who reads it as its own once the instance has stopped
 		#item
-			#strong{ADR20.8} Call events. A call to an unlinked import is an event, and so is its
+			Call events. A call to an unlinked import is an event, and so is its
 			return: the instance called, the op, the octets passed as they are at the call, the reply. A call into linked
 			code is not an event
 		#item
-			#strong{ADR20.9} A program is proven against the trace of its open calls, with each contract giving the replies
+			A program is proven against the trace of its open calls, with each contract giving the replies
 			allowed after the trace so far. This statement is the one that does not depend on a backend (ADR20.3)
 		#item
-			#strong{ADR20.10} Linking a component rewrites the events of the import it resolves into the events of the
+			Linking a component rewrites the events of the import it resolves into the events of the
 			component's own imports. The last layer is a dialect of system calls whose ops emit the events of the system
 			model; the composition down to it is the end-to-end theorem
 		#item
-			#strong{ADR20.11} A module may declare an opaque type with a representation, as a dialect does (ADR7).
+			A module may declare an opaque type with a representation, as a dialect does (ADR7).
 			#code{seal} and #code{unseal} of that type validate only inside the declaring module and lower to nothing; an
 			import may name the type without the representation. Where the value passes through an #code{any}, the check
 			is #code{is} and #code{cast} of ADR11, with nothing added
 		#item
-			#strong{ADR20.12} Span. A borrow of octets is a value of a dialect type, #code{(span ro)} or #code{(span rw)}:
+			Span. A borrow of octets is a value of a dialect type, #code{(span ro)} or #code{(span rw)}:
 			a run of octets from 0 with a length. Its ops are a length, a load, a store on #code{rw} only, and a narrowing;
 			the obligation of an access is that it is below the length
 		#item
-			#strong{ADR20.13} A span is made from a range of #code{mem_raw} or of a #code{wasm_mem} value, by 1 op per
+			A span is made from a range of #code{mem_raw} or of a #code{wasm_mem} value, by 1 op per
 			owner, and only over octets that never move. An object may move, so no span is made over one: its octets are
 			read and written by ops of its own and reach a borrowing call by a copy. An op that takes octets exists once,
 			over spans
 		#item
-			#strong{ADR20.14} The span dialect is implemented by a proven YAIR to YAIR lowering into #code{mem_raw}
+			The span dialect is implemented by a proven YAIR to YAIR lowering into #code{mem_raw}
 			(ADR15.4): a span becomes 2 words, an address and a length. No backend
 			knows the type
 		#item
-			#strong{ADR20.15} A span is a block parameter only: it is stored nowhere and is no #code{any}. A #code{code} value
+			A span is a block parameter only: it is stored nowhere and is no #code{any}. A #code{code} value
 			has no environment (ADR3), so no span is left once a continuation runs that does not take one
 		#item
-			#strong{ADR20.16} Footprint. The contract of a call says what it may change: the octets of the #code{rw} spans
+			Footprint. The contract of a call says what it may change: the octets of the #code{rw} spans
 			it was given and a private region of the component. It is a formula over the state as every #code{pre} is
 			(Y5.3): the #code{pre} of the continuation says that the state agrees with the state at the call outside those
 			octets. No ownership is passed at a call, and no release is proven: a later call that uses an old range breaks
 			its own contract
 		#item
-			#strong{ADR20.17} Races. A race on a plain access is UB. Its obligation is that the thread holds the permission
+			Races. A race on a plain access is UB. Its obligation is that the thread holds the permission
 			(Y9.2); a frontend discharges it with a proof or with #code{assume}, per access (ADR13). The holder of a
 			permission is a thread, and permissions move where threads meet, not at calls
 		#item
-			#strong{ADR20.18} With threads an event carries its thread, and a contract speaks of the projection of the trace
+			With threads an event carries its thread, and a contract speaks of the projection of the trace
 			onto the caller's events, since other threads add theirs between a call and its return
-		#item
-			#strong{ADR20.41} Memory leaves the core for 2 dialects. #code{mem_raw} is the 1 address space of the
+		#item(n: 41)
+			Memory leaves the core for 2 dialects. #code{mem_raw} is the 1 address space of the
 			process, without a handle, which a backend knows and every other memory is lowered into. #code{wasm_mem} is
 			a memory as WASM has it, a value naming octets from 0 up to a size that grows in place. There is no memory of
 			the core and no handle of one
 		#item
-			#strong{ADR20.42} Tables leave the core. An opaque value is kept in a block parameter or in a slot of an
+			Tables leave the core. An opaque value is kept in a block parameter or in a slot of an
 			object of the dialect of references; #code{code} values and the
 			indirect jump stay in the core
-		#item
-			#strong{ADR20.19} #code{yart} holds contracts and no code. A host provides #code{proc.trap}, and #code{io}: a
+		#item(n: 19)
+			#code{yart} holds contracts and no code. A host provides #code{proc.trap}, and #code{io}: a
 			sink with #code{write} of an #code{ro} span giving a count and #code{flush}, a source with #code{read} into an
 			#code{rw} span giving a count. A program provides #code{proc.entrypoint}. Sinks, sources and outcomes are
 			sealed values (ADR20.11); a file descriptor is not a concept here
-		#item
-			#strong{ADR20.20} #code{proc.entrypoint} takes the outcomes and the standard sinks and sources. The outcomes
+		#item(n: 20)
+			#code{proc.entrypoint} takes the outcomes and the standard sinks and sources. The outcomes
 			are 1 reference with at least 2 references under it: number 0 is success, the others are failures. Until
 			references exist they are 2 parameters
-		#item
-			#strong{ADR20.39} #code{yart-impl}, 1 per platform, holds code proven to provide #code{yart}: the bodies of
+		#item(n: 39)
+			#code{yart-impl}, 1 per platform, holds code proven to provide #code{yart}: the bodies of
 			#code{io} over a descriptor, of #code{proc.trap}, and a startup that makes the standard values and jumps to
 			#code{proc.entrypoint}. It is written over spans and the system call dialect of its platform. A program is
 			proven against #code{yart} alone, and linking puts #code{yart-impl} in its place (ADR20.10)
 
 #section{Reasons}
-	#list(style: "-")
-		#item
-			#strong{ADR20.21} Exit 0 is a case of leaving to the host, as a trap is. The core has no exit codes and no
+	#list(indexed: #t)
+		#item(n: 21)
+			Exit 0 is a case of leaving to the host, as a trap is. The core has no exit codes and no
 			outcomes, and ending is a call like any other. An outcome as a value lets a host offer as many as it has,
 			and a program end only in the ways it was handed; the whole memory at the end is not made observable, which
 			would bind a backend to every octet of it
-		#item
-			#strong{ADR20.22} Events at the open calls let 1 proof of a program serve every host: a host adds a theorem
+		#item(n: 22)
+			Events at the open calls let 1 proof of a program serve every host: a host adds a theorem
 			about its component and never touches the program's
-		#item
-			#strong{ADR20.23} The octets are copied in the event, in the logic only; at run time the callee gets the address
-		#item
-			#strong{ADR20.24} A span gives the octets of any owner 1 shape, so a component chosen at run time has 1 body, and
+		#item(n: 23)
+			The octets are copied in the event, in the logic only; at run time the callee gets the address
+		#item(n: 24)
+			A span gives the octets of any owner 1 shape, so a component chosen at run time has 1 body, and
 			a new owner of octets adds 1 op instead of 1 twin of every op on octets
-		#item
-			#strong{ADR20.25} The footprint is built of what the model has: the obligation of an access and the frame of
+		#item(n: 25)
+			The footprint is built of what the model has: the obligation of an access and the frame of
 			1 store, taken over a range and a whole call. It needs no assertion that cannot be copied, which a formula
 			cannot express
-		#item
-			#strong{ADR20.26} Race as UB gives the footprint its meaning with threads by 1 theorem: in a run without UB the
+		#item(n: 26)
+			Race as UB gives the footprint its meaning with threads by 1 theorem: in a run without UB the
 			octets a thread holds are changed by that thread only. A run in which another thread touches them is that
 			thread's UB
-		#item
-			#strong{ADR20.27} A span that lives in block parameters only cannot outlive the call it was lent to. A lowered
+		#item(n: 27)
+			A span that lives in block parameters only cannot outlive the call it was lent to. A lowered
 			span is an address that no collector corrects, since YAIR has no map of block parameters; it stays right
 			because its octets never move
-		#item
-			#strong{ADR20.28} Turned down: a permission passed at every call, a separating #code{pre}. It makes ownership
+		#item(n: 28)
+			Turned down: a permission passed at every call, a separating #code{pre}. It makes ownership
 			a notion of every contract, and sequential code has no holder to give it to
-		#item
-			#strong{ADR20.29} Turned down: a memory per thread, confined by its handle. A span without overhead is a bare
+		#item(n: 29)
+			Turned down: a memory per thread, confined by its handle. A span without overhead is a bare
 			address, which a handle cannot confine, and C has 1 address space in which a thread may point into the stack of
 			another
-		#item
-			#strong{ADR20.30} Turned down: #code{write} that writes all or traps. A count with a #code{flush} is the
+		#item(n: 30)
+			Turned down: #code{write} that writes all or traps. A count with a #code{flush} is the
 			interface below every buffer; writing all is library code over it
 
 #section{Consequences}
-	#list(style: "-")
-		#item
-			#strong{ADR20.31} Y7.4 and Y8.4: #code{(exit errored)} goes; a WASM trap and a return of #code{main} are calls
+	#list(indexed: #t)
+		#item(n: 31)
+			Y7.4 and Y8.4: #code{(exit errored)} goes; a WASM trap and a return of #code{main} are calls
 			to #code{trap}, and a program without that import does not end. The amd64 backend and the proofs of R3 state outcomes over the bit of
 			#code{exit}; the cost of moving them is not measured
-		#item
-			#strong{ADR20.32} Y2.5: events come from calls to unlinked imports as well as from dialect ops, and the semantics of a program
+		#item(n: 32)
+			Y2.5: events come from calls to unlinked imports as well as from dialect ops, and the semantics of a program
 			with unlinked imports lets the environment pick any reply its contract allows
-		#item
-			#strong{ADR20.33} Y11: resolving an import maps traces, not only safety; the linking theorem of the model gives
+		#item(n: 33)
+			Y11: resolving an import maps traces, not only safety; the linking theorem of the model gives
 			safety only today. Imports name types as well as blocks
-		#item
-			#strong{ADR20.34} The frame lemmas of 1 store are in the WASM frontend, about its heap; they move to the model,
+		#item(n: 34)
+			The frame lemmas of 1 store are in the WASM frontend, about its heap; they move to the model,
 			for any memory, and the exception in the layering that lets the backend import them goes
-		#item
-			#strong{ADR20.35} An unfinished run leaves a prefix, so a statement about output holds of every prefix, next to
+		#item(n: 35)
+			An unfinished run leaves a prefix, so a statement about output holds of every prefix, next to
 			the fact that the run has stopped: a trace alone does not tell a trap from a run that goes on
-		#item
-			#strong{ADR20.36} A theorem that rests on an #code{assume} of ADR20.17 anywhere in the linked whole is
+		#item(n: 36)
+			A theorem that rests on an #code{assume} of ADR20.17 anywhere in the linked whole is
 			conditional on it; the final statement lists them
-		#item
-			#strong{ADR20.37} Until #code{mem_raw} and the span dialect exist, an op on octets takes a handle, an address
+		#item(n: 37)
+			Until #code{mem_raw} and the span dialect exist, an op on octets takes a handle, an address
 			and a length, the form a span lowers to on the handle model, with the clauses of ADR20.16. The first compiler
 			that compiles itself is built on that
-		#item
-			#strong{ADR20.40} A unit that joins 1 frontend with 1 backend by hand goes. With every step stated as an
+		#item(n: 40)
+			A unit that joins 1 frontend with 1 backend by hand goes. With every step stated as an
 			inclusion of traces, the statement from source to image is their composition and names no YAIR; what stays
 			per compile are the limits of 1 run, as premises. Until the theorems of R3 are restated so, the unit that
 			joins them stays
-		#item
-			#strong{ADR20.38} Open: the reply of #code{read} and #code{write} at the end of input and on an error, a second
+		#item(n: 38)
+			Open: the reply of #code{read} and #code{write} at the end of input and on an error, a second
 			result or a trap inside the component; whether #code{trap} also takes an #code{ro} span, for a result or the reason of a failure;
 			how the private region of a component is named and
 			kept apart from its callers' octets under #code{mem_raw}; the name of an instance in an event,

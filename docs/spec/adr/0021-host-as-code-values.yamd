@@ -1,67 +1,67 @@
 #use(std/code)
 #use(std/xref)
 
-#section{ADR21: The Host Is Handed Over As Code Values}::
+#section(prefix: "ADR" n: 21){The Host Is Handed Over As Code Values}::
 
 Accepted, 2026-12-23. Concerns #doc-ref("yart/index") and #doc-ref("yair/core"); supersedes ADR20.6, ADR20.7, ADR20.19
 to ADR20.21, ADR20.30 and ADR20.31, and ADR20.8 and ADR20.39 where they speak of imports of the host
 
 #section{Context}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR21.1} ADR20 ends an instance by a call to an import, #code{proc.trap}, with an opaque outcome that the
+			ADR20 ends an instance by a call to an import, #code{proc.trap}, with an opaque outcome that the
 			instance was given. So a program needs 2 things to end, the import and the outcome, and any block may use the
 			import
 		#item
-			#strong{ADR21.2} A return is already a jump to a #code{code} value that was passed (Y8.1). An end differs from it
+			A return is already a jump to a #code{code} value that was passed (Y8.1). An end differs from it
 			only in who made the value
-		#item: #strong{ADR21.3} A host that runs a guest inside itself has to get control back when the guest ends
+		#item: A host that runs a guest inside itself has to get control back when the guest ends
 
 #section{Decision}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR21.4} End. An instance ends by a #code{jump-indirect} to a #code{code} value that the host gave it.
+			End. An instance ends by a #code{jump-indirect} to a #code{code} value that the host gave it.
 			#code{yart_proc_start} takes 1 such value per way to end: #code{ok} and #code{fail}. There is no import that
 			ends an instance, and no value for an outcome
 		#item
-			#strong{ADR21.5} Sinks and sources. A sink is an object whose slots hold the #code{code} values of
+			Sinks and sources. A sink is an object whose slots hold the #code{code} values of
 			#code{write} and #code{flush}, a source one that holds that of #code{read}. A #code{code} value has no
 			environment, so the object is the 1st argument of each
 		#item
-			#strong{ADR21.6} So #code{yart} has no imports: all that a program may do outside itself, it was handed.
+			So #code{yart} has no imports: all that a program may do outside itself, it was handed.
 			#code{import} stays for modules that are linked
 		#item
-			#strong{ADR21.7} Events. A jump to a #code{code} value of the host is an event, with the octets passed as they
+			Events. A jump to a #code{code} value of the host is an event, with the octets passed as they
 			are at the jump, and so is the return from it. A jump to #code{ok} or #code{fail} is the last event of the
 			trace and names which of them
 		#item
-			#strong{ADR21.8} A failure that a lowering adds, such as a check that fails, jumps to #code{fail} as well. The
+			A failure that a lowering adds, such as a check that fails, jumps to #code{fail} as well. The
 			lowering takes it from the context (YR10.1)
 		#item
-			#strong{ADR21.9} #code{write} gives the count of octets that the sink accepted, and promises no more. Only
+			#code{write} gives the count of octets that the sink accepted, and promises no more. Only
 			#code{flush} promises that all that was accepted has reached the system, and it gives a result, since the
 			system may refuse them then
-		#item: #strong{ADR21.10} Names carry the prefix: #code{yart_proc_start}, #code{yart_io_write} (Y3.3)
+		#item: Names carry the prefix: #code{yart_proc_start}, #code{yart_io_write} (Y3.3)
 
 #section{Reasons}
-	#list(style: "-")
-		#item: #strong{ADR21.11} To end is to return, so 1 rule covers both and the core needs no word for it
+	#list(indexed: #t)
+		#item: To end is to return, so 1 rule covers both and the core needs no word for it
 		#item
-			#strong{ADR21.12} A block that was not given #code{fail}, nor anything it could take it from, cannot fail. An
+			A block that was not given #code{fail}, nor anything it could take it from, cannot fail. An
 			import is there for every block
 		#item
-			#strong{ADR21.13} A host inside YAIR passes blocks of its own and goes on in them once the guest ends; a test
+			A host inside YAIR passes blocks of its own and goes on in them once the guest ends; a test
 			does the same, and no process has to end
 
 #section{Consequences}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR21.14} Y2.5, Y7.4, Y8.4, YR10.4 and YU4.3 change. What is behind a value is the platform's: on
+			Y2.5, Y7.4, Y8.4, YR10.4 and YU4.3 change. What is behind a value is the platform's: on
 			#code{linux-amd64} #code{ok} and #code{fail} make the system call #code{exit}, on #code{wasip1}
 			#code{proc_exit}, with a code of their own
 		#item
-			#strong{ADR21.15} A call of a sink is an indirect jump. Where the value is known, linking or an optimization may
+			A call of a sink is an indirect jump. Where the value is known, linking or an optimization may
 			make it a direct one
 		#item
-			#strong{ADR21.16} A program that ends without #code{flush} may lose output; neither #code{ok} nor #code{fail}
+			A program that ends without #code{flush} may lose output; neither #code{ok} nor #code{fail}
 			knows the sinks

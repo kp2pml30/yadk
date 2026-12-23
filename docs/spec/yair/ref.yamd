@@ -1,5 +1,6 @@
 #use(std/code)
 #use(std/xref)
+#index-prefix("YR")
 
 #section{Dialect ref}::
 
@@ -8,39 +9,41 @@ of a language that has no raw memory. A direction; nothing here is implemented, 
 not agreed. Terms are those of #doc-ref("yair/core"). The ids YR1 to YR5 belonged to the draft that ADR22 replaced
 and are not used again
 
-#section{Purpose}
-	#list(style: "-")
+#index-sections
+
+#section(n: 7){Purpose}
+	#list(indexed: #t)
 		#item
-			#strong{YR7.1} Objects, their slots and octets, and every op that reads or writes them are of the core (Y2.7,
+			Objects, their slots and octets, and every op that reads or writes them are of the core (Y2.7,
 			Y6.13 to Y6.19). This dialect adds the 1 thing the core lacks: a way to make an object, and with it a kind
 		#item
-			#strong{YR7.2} A language with objects, such as Lisp, Java or JavaScript, gets creation, reference fields
+			A language with objects, such as Lisp, Java or JavaScript, gets creation, reference fields
 			beside plain data, and a collector from here, and declares no data model of its own to YAIR
-		#item: #strong{YR7.3} A language without raw memory needs no memory dialect: this one is its heap
+		#item: A language without raw memory needs no memory dialect: this one is its heap
 		#item
-			#strong{YR7.4} No types, no null, no weak references and no freezing: a frontend keeps its types itself
+			No types, no null, no weak references and no freezing: a frontend keeps its types itself
 			(YR10.5), and the rest, if they come, are kinds of other dialects (YR12)
 
 #section{Kind}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YR8.1} #code{(ref_kind)}: the kind of an ordinary object, a word whose lowest bit is 1 (Y2.8, YR8.6).
+			#code{(ref_kind)}: the kind of an ordinary object, a word whose lowest bit is 1 (Y2.8, YR8.6).
 			Proposed: the word is 1
-		#item: #strong{YR8.2} Theorem #code{ref_kindReadable}: #code{any_kind v = ref_kind -> any_readable v}
-		#item: #strong{YR8.3} Theorem #code{ref_kindWritable}: #code{any_kind v = ref_kind -> any_writable v}
-		#item
-			#strong{YR8.6} Theorem #code{ref_kindComparable}: #code{any_kind v = ref_kind -> any_comparable v}, so such
+		#item: Theorem #code{ref_kindReadable}: #code{any_kind v = ref_kind -> any_readable v}
+		#item: Theorem #code{ref_kindWritable}: #code{any_kind v = ref_kind -> any_writable v}
+		#item(n: 6)
+			Theorem #code{ref_kindComparable}: #code{any_kind v = ref_kind -> any_comparable v}, so such
 			objects are compared by #code{any-eq} (Y6.14)
-		#item
-			#strong{YR8.4} All 3 hold without condition, so nothing added later can take a right from an object of this
+		#item(n: 4)
+			All 3 hold without condition, so nothing added later can take a right from an object of this
 			kind. Proposed: an object that can lose a right is of another kind, and is born so
-		#item
-			#strong{YR8.5} An object does not grow. What must grow is reached through a slot and replaced
+		#item(n: 5)
+			An object does not grow. What must grow is reached through a slot and replaced
 
 #section{Ops}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YR9.1} #code{(ref_new r b (ok (args) (ghost-args) thm) (fail (args) (ghost-args) thm))}: a terminator
+			#code{(ref_new r b (ok (args) (ghost-args) thm) (fail (args) (ghost-args) thm))}: a terminator
 			(Y7.5) of 2 targets, each as in #code{jump} (Y7.1): a block, arguments, ghost arguments and a theorem. It
 			jumps to #code{ok} with a new object and then its arguments, or to #code{fail} with its arguments alone
 			#list(style: "-")
@@ -64,92 +67,94 @@ and are not used again
 					the same ones, so that it can raise an error of the language or free something and try again
 				#item: a continuation known only at run time is reached through a block that jumps on to it
 		#item
-			#strong{YR9.2} #code{(ref_empty)}: an object of kind #code{ref_kind} with no slot and no octet, the same
+			#code{(ref_empty)}: an object of kind #code{ref_kind} with no slot and no octet, the same
 			value at every use. It is not made, so it cannot fail. It stands where a language wants a null, and it is
 			what every slot starts as
 		#item
-			#strong{YR9.3} Proposed: #code{ref_new} with #code{r} and #code{b} both 0 gives #code{(ref_empty)}, not a
+			Proposed: #code{ref_new} with #code{r} and #code{b} both 0 gives #code{(ref_empty)}, not a
 			new object, and never takes #code{fail}. Then there is 1 object without slots and octets, and Y6.14 leaves
 			nothing open for this dialect
 		#item
-			#strong{YR9.4} A slot holds no word (Y2.7): a number is in the octets, of this object or of one a slot names
+			A slot holds no word (Y2.7): a number is in the octets, of this object or of one a slot names
 
 #section{Use}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YR10.1} Context: a block takes 1 object as its first parameter, by convention, and reaches globals,
+			Context: a block takes 1 object as its first parameter, by convention, and reaches globals,
 			thread locals and its frames through it. It is an ordinary parameter, pinned to no register
 		#item
-			#strong{YR10.2} A frame is an object. A saved continuation is a #code{code} value in a slot of it; returning
+			A frame is an object. A saved continuation is a #code{code} value in a slot of it; returning
 			takes it out, casts it with a proof from the invariant of the frame (Y6.12), and jumps
 		#item
-			#strong{YR10.3} A jump of many ways is a #code{code} value taken from a slot by its number
+			A jump of many ways is a #code{code} value taken from a slot by its number
 		#item
-			#strong{YR10.4} A set of values handed to a program is 1 object with them in its slots: a sink of
+			A set of values handed to a program is 1 object with them in its slots: a sink of
 			#doc-ref("yart/index") is such an object, with the #code{code} values of #code{write} and #code{flush}
 		#item
-			#strong{YR10.5} Types belong to the frontend. Java: slot 0 is the class object, whose slots hold #code{code}
+			Types belong to the frontend. Java: slot 0 is the class object, whose slots hold #code{code}
 			values, and a test of the class is 1 #code{any-eq}; a Lisp may keep a number in the octets instead. A field
 			goes to the slots or to the octets; a pointer into an object is the object and an offset
 		#item
-			#strong{YR10.6} JavaScript, Python: a typed array is the octets; an object or an array starts with some slots
+			JavaScript, Python: a typed array is the octets; an object or an array starts with some slots
 			and moves into a hash map held in another object when it grows
-		#item: #strong{YR10.7} WASM table: an object of slots only, replaced by a larger one on growth
+		#item: WASM table: an object of slots only, replaced by a larger one on growth
 		#item
-			#strong{YR10.8} Identity is #code{any-eq}. A number to hash by is the frontend's, in the octets, since an
+			Identity is #code{any-eq}. A number to hash by is the frontend's, in the octets, since an
 			object has no address
 		#item
-			#strong{YR10.9} A value from a slot is an #code{any}: what it is comes from its kind (Y6.13), by a branch or
+			A value from a slot is an #code{any}: what it is comes from its kind (Y6.13), by a branch or
 			by a proof. A fact about all slots of an object, such as that none holds a #code{code} value, is proven once
 			and then costs nothing
 
 #section{Lowering}
 	By the bottom layer of the set of dialects in use (Y10.8). What follows is proposed, for the generic one on amd64
 
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YR11.1} At its start the program reserves 2 ranges of addresses with no access, 1 for objects and 1
+			At its start the program reserves 2 ranges of addresses with no access, 1 for objects and 1
 			for code made at run time, and commits pages as they are needed. An #code{any} is 1 word: 0 is
 			#code{(ref_empty)}, a word in the range of objects is an object whose header holds the kind and the 2
 			counts, any other is a #code{code} value (#doc-ref("yair/code-ptr")). A slot is 1 word, an access 1 move
 		#item
-			#strong{YR11.2} First, no collector: objects are cut from the range by a pointer that only grows; a full
+			First, no collector: objects are cut from the range by a pointer that only grows; a full
 			range takes #code{fail}
 		#item
-			#strong{YR11.3} Later, a collector that moves objects: the roots are the block parameters of every thread
+			Later, a collector that moves objects: the roots are the block parameters of every thread
 			(Y8.9). #code{ref_new} is a terminator, so what lives across a collection is what it passes on. No span names
 			an object (YS3.3), so nothing but an #code{any} is corrected
-		#item: #strong{YR11.4} The 2 are layers for 1 dialect: a program does not change between them
+		#item: The 2 are layers for 1 dialect: a program does not change between them
 		#item
-			#strong{YR11.5} Code made at run time is collected too. A #code{code} value in a slot keeps alive the unit it
+			Code made at run time is collected too. A #code{code} value in a slot keeps alive the unit it
 			points into; a unit keeps what its code refers to; the block that a thread runs is a root. A unit goes when
 			nothing reaches it, and no op unloads one
 		#item
-			#strong{YR11.6} A race on a slot or on octets is not UB (Y9.6). A slot of 1 word is written whole by the
+			A race on a slot or on octets is not UB (Y9.6). A slot of 1 word is written whole by the
 			machine, so this layout pays nothing for it
 
 #section{Kinds To Come}
 	Not of this dialect, and not decided beyond what an item says is. Each would be a dialect that owns its kind
 	(Y10.7)
 
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YR12.1} Weak reference. Decided: it is not comparable, and there are no finalizers. Proposed: a cell
+			Weak reference. Decided: it is not comparable, and there are no finalizers. Proposed: a cell
 			made from an object, read by an op of its own that gives the object, or #code{(ref_empty)} once nothing else
 			reaches it; when that is seen depends on the collector
 		#item
-			#strong{YR12.2} Proposed: objects that are or become immutable, as kinds whose right to write is absent or
+			Proposed: objects that are or become immutable, as kinds whose right to write is absent or
 			holds under a condition (YR8.4)
-		#item: #strong{YR12.3} Proposed: a small number kept in a slot without an object; a value of a host
+		#item: Proposed: a small number kept in a slot without an object; a value of a host
+
+#index-sections(#f)
 
 #section{Open}
-	#list(style: "-")
-		#item
-			#strong{YRD3} Facts about what a slot holds, for a certifying frontend: an invariant of the heap, an
+	#list(prefix: "D")
+		#item(n: 3)
+			Facts about what a slot holds, for a certifying frontend: an invariant of the heap, an
 			#code{assume}, or a check
-		#item: #strong{YRD6} A frame object per call, unless a layer proves that frames obey a stack
-		#item: #strong{YRD7} Entry from a host: where the context comes from when YAIR is entered again, a root outside YAIR
-		#item: #strong{YRD8} Atomic access to slots and octets, and a compare and swap of a slot (YD27)
-		#item
-			#strong{YRD10} A sealed type of a module: how the right to make an object of it is kept apart from the right
+		#item(n: 6): A frame object per call, unless a layer proves that frames obey a stack
+		#item: Entry from a host: where the context comes from when YAIR is entered again, a root outside YAIR
+		#item: Atomic access to slots and octets, and a compare and swap of a slot (YD27)
+		#item(n: 10)
+			A sealed type of a module: how the right to make an object of it is kept apart from the right
 			to test for it

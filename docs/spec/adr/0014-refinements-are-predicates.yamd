@@ -1,43 +1,43 @@
 #use(std/code)
 #use(std/xref)
 
-#section{ADR14: Refinements Are Predicates}::
+#section(prefix: "ADR" n: 14){Refinements Are Predicates}::
 
 Accepted, 2026-12-09. Concerns #doc-ref("yair/core"); builds on ADR13
 
 #section{Context}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR14.1} Source languages have types finer than a word: a pointer to a 32 bit integer is aligned, an
+			Source languages have types finer than a word: a pointer to a 32 bit integer is aligned, an
 			index is below a length
-		#item: #strong{ADR14.2} The core has words and opaque values only (Y2.1), and no pointer kinds (Y0.4)
-		#item: #strong{ADR14.3} #code{load} and #code{store} ask for #code{readable} / #code{writable} and nothing else
+		#item: The core has words and opaque values only (Y2.1), and no pointer kinds (Y0.4)
+		#item: #code{load} and #code{store} ask for #code{readable} / #code{writable} and nothing else
 
 #section{Decision}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR14.4} A refined type is a word type plus a named MM0 predicate stated in #code{pre}: the jump proves
+			A refined type is a word type plus a named MM0 predicate stated in #code{pre}: the jump proves
 			it, the body has it as a hypothesis
-		#item: #strong{ADR14.5} No opaque type is introduced for a refinement
+		#item: No opaque type is introduced for a refinement
 		#item
-			#strong{ADR14.6} Alignment is not an obligation of the core: a language that requires it states it as a
+			Alignment is not an obligation of the core: a language that requires it states it as a
 			predicate, or as an #code{assume} where a violation is UB of the source
-		#item: #strong{ADR14.7} Address 0 is an address like any other; whether it is mapped is a fact about the memory
+		#item: Address 0 is an address like any other; whether it is mapped is a fact about the memory
 
 #section{Reasons}
-	#list(style: "-")
-		#item: #strong{ADR14.8} Refinement typing is what #code{pre} and slots already do, with MM0 as the refinement logic
-		#item: #strong{ADR14.9} An opaque pointer type would need an op for every use of arithmetic and equality
+	#list(indexed: #t)
+		#item: Refinement typing is what #code{pre} and slots already do, with MM0 as the refinement logic
+		#item: An opaque pointer type would need an op for every use of arithmetic and equality
 
 #section{Consequences}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR14.10} 3 kinds of facts, by what breaks them
+			3 kinds of facts, by what breaks them
 			#list(style: "-")
 				#item: about the value (#code{aligned4 a}): nothing breaks them
 				#item: about the mapped set (#code{readable m a 4}): a #code{store} keeps them, unmapping breaks them
 				#item: about the content ("a valid #code{bool} at #code{a}"): any #code{store} that may overlap breaks them
 		#item
-			#strong{ADR14.11} Content facts need framing. A frontend that assumes them at every use (C) needs no more;
+			Content facts need framing. A frontend that assumes them at every use (C) needs no more;
 			proving them from ownership needs permissions in ghost state (Y9.2) and is open (YD22)
-		#item: #strong{ADR14.12} Sugar that attaches a predicate to a parameter is open (YD23)
+		#item: Sugar that attaches a predicate to a parameter is open (YD23)

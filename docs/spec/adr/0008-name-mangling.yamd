@@ -1,62 +1,62 @@
 #use(std/code)
 #use(std/xref)
 
-#section{ADR8: Names Are Free, Mangled Into MM0 Identifiers}::
+#section(prefix: "ADR" n: 8){Names Are Free, Mangled Into MM0 Identifiers}::
 
 Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair/core")
 
 #section{Context}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR8.1} An MM0 identifier is a letter or #code{_} followed by letters, digits and #code{_}; names of ops,
+			An MM0 identifier is a letter or #code{_} followed by letters, digits and #code{_}; names of ops,
 			blocks and slots end up as such identifiers (Y0.3)
 		#item
-			#strong{ADR8.2} The spec writes #code{int.add} and #code{sum-load}: neither is an MM0 identifier
-		#item: #strong{ADR8.3} A restriction on names at the YAIR level hurts more than it helps
+			The spec writes #code{int.add} and #code{sum-load}: neither is an MM0 identifier
+		#item: A restriction on names at the YAIR level hurts more than it helps
 
 #section{Decision}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR8.4} A YAIR name is any non-empty string without whitespace, #code{(}, #code{)} and the formula
+			A YAIR name is any non-empty string without whitespace, #code{(}, #code{)} and the formula
 			delimiter of Y3.1
 		#item
-			#strong{ADR8.5} Mangling: a letter or a digit stays; every other character becomes its name between 2
+			Mangling: a letter or a digit stays; every other character becomes its name between 2
 			#code{_}; case is preserved
 		#item
-			#strong{ADR8.6} #code{.} is the namespace separator and the symbol with the empty name: it becomes #code{__}
+			#code{.} is the namespace separator and the symbol with the empty name: it becomes #code{__}
 		#item
-			#strong{ADR8.7} A character without a name becomes #code{_uHEX_}: its code point in lowercase hex without leading
+			A character without a name becomes #code{_uHEX_}: its code point in lowercase hex without leading
 			zeros. A digit that opens a name is written the same way. A symbol name consists of lowercase letters and is
 			never #code{u} followed by hex digits only
 		#item
-			#strong{ADR8.8} Demangling: at #code{_} read up to the next #code{_} and look the name up. An unknown name, an
+			Demangling: at #code{_} read up to the next #code{_} and look the name up. An unknown name, an
 			unclosed #code{_}, or #code{_uHEX_} where ADR8.5 or a plain character applies makes the identifier not a YAIR
 			name
-		#item: #strong{ADR8.9} The table of names is Y3.5
+		#item: The table of names is Y3.5
 
 #section{Reasons}
-	#list(style: "-")
-		#item: #strong{ADR8.10} Mangling is injective and demangling is its exact inverse; 1 pass without lookahead
-		#item: #strong{ADR8.11} The mangled form stays readable in the audited #code{.mm0}: #code{sum_minus_load}
-		#item: #strong{ADR8.12} 1 uniform rule: the separator is not a special case, empty segments are legal
+	#list(indexed: #t)
+		#item: Mangling is injective and demangling is its exact inverse; 1 pass without lookahead
+		#item: The mangled form stays readable in the audited #code{.mm0}: #code{sum_minus_load}
+		#item: 1 uniform rule: the separator is not a special case, empty segments are legal
 
 #section{Alternatives}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR8.13} Restricted names, #code{_} as the separator and camel case inside a namespace
+			Restricted names, #code{_} as the separator and camel case inside a namespace
 			(#code{i32_addZero}): no mangling, but the restriction of ADR8.3
 		#item
-			#strong{ADR8.14} #code{.} as a single #code{_} with letter codes after #code{__} (#code{sum__dload}): keeps
+			#code{.} as a single #code{_} with letter codes after #code{__} (#code{sum__dload}): keeps
 			#code{i32_add}, but is unreadable and needs counting of #code{_} runs to decode
 		#item
-			#strong{ADR8.15} #code{.} as a single #code{_} together with ADR8.5: not injective, #code{a.plus.b} and
+			#code{.} as a single #code{_} together with ADR8.5: not injective, #code{a.plus.b} and
 			#code{a+b} would both give #code{a_plus_b}
 
 #section{Consequences}
-	#list(style: "-")
-		#item: #strong{ADR8.16} The namespace separator in MM0 is #code{__}: #code{i32.add} is #code{i32__add}
+	#list(indexed: #t)
+		#item: The namespace separator in MM0 is #code{__}: #code{i32.add} is #code{i32__add}
 		#item
-			#strong{ADR8.17} An MM0 identifier outside the image, such as #code{le_trans}, has no YAIR spelling; a library
+			An MM0 identifier outside the image, such as #code{le_trans}, has no YAIR spelling; a library
 			meant to be visible from YAIR is written with #code{__}
-		#item: #strong{ADR8.18} Naming a symbol later changes the mangled form of names that use it (YD20)
-		#item: #strong{ADR8.19} What a name may contain inside a formula is a separate question (YD21)
+		#item: Naming a symbol later changes the mangled form of names that use it (YD20)
+		#item: What a name may contain inside a formula is a separate question (YD21)

@@ -1,79 +1,84 @@
 #use(std/code)
 #use(std/xref)
+#index-prefix("YS")
 
 #section{Dialect span}::
 
 A borrow of octets: 1 shape for a run of octets of any owner, so that an op on octets exists once and a callee gets
 them without a copy. A direction; nothing here is implemented. Terms are those of #doc-ref("yair/core")
 
+#index-sections
+
 #section{Value}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YS1.1} #code{(span ro)} and #code{(span rw)}: an opaque value that names a run of octets from 0 with a
+			#code{(span ro)} and #code{(span rw)}: an opaque value that names a run of octets from 0 with a
 			length. No address of the machine appears here
 		#item
-			#strong{YS1.2} A span is a block parameter or a #code{let} name only: it is kept in no slot and is no
+			A span is a block parameter or a #code{let} name only: it is kept in no slot and is no
 			#code{any}. A #code{code} value has no environment, so no span is left once a continuation runs that does not
 			take one
 		#item
-			#strong{YS1.3} In the logic a span has a range, the octets of its owner that it names. Whoever made the span
+			In the logic a span has a range, the octets of its owner that it names. Whoever made the span
 			knows the range; a callee does not
 
 #section{Ops}
-	#list(style: "-")
-		#item: #strong{YS2.1} #code{(span_len s)}: the length in octets, a word
+	#list(indexed: #t)
+		#item: #code{(span_len s)}: the length in octets, a word
 		#item
-			#strong{YS2.2} #code{(span_load n s i ord thm)}: #code{n} bits at octet #code{i}, little endian; obligation
+			#code{(span_load n s i ord thm)}: #code{n} bits at octet #code{i}, little endian; obligation
 			#code{i + n/8 <= span_len s}
-		#item: #strong{YS2.3} #code{(span_store n s i v ord thm)}: on #code{(span rw)} only, by validation; the same obligation
+		#item: #code{(span_store n s i v ord thm)}: on #code{(span rw)} only, by validation; the same obligation
 		#item
-			#strong{YS2.4} #code{(span_sub s i n thm)}: a span of the same kind over #code{n} octets from octet #code{i};
+			#code{(span_sub s i n thm)}: a span of the same kind over #code{n} octets from octet #code{i};
 			obligation #code{i + n <= span_len s}. An #code{rw} span may be narrowed to #code{ro}
 
 #section{Makers}
 	1 per owner of octets, an op of the owner's dialect
 
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YS3.1} #code{(mem_raw_span k a n thm)}: over a range of the address space
+			#code{(mem_raw_span k a n thm)}: over a range of the address space
 			(#doc-ref("yair/mem_raw")); obligation #code{readable a n}, or #code{writable a n} for #code{rw}
 		#item
-			#strong{YS3.2} #code{(wasm_mem_span k m a n thm)}: over a range of a WASM memory
+			#code{(wasm_mem_span k m a n thm)}: over a range of a WASM memory
 			(#doc-ref("yair/wasm-mem")); obligation #code{a + n <= size m}
 		#item
-			#strong{YS3.3} A span is made only over octets that never move. An object (Y2.7) may move, so it has no
+			A span is made only over octets that never move. An object (Y2.7) may move, so it has no
 			maker; its octets are read and written by the ops of the core (Y6.19)
-		#item: #strong{YS3.4} A new owner of octets that do not move adds 1 maker and no twin of any op on octets
+		#item: A new owner of octets that do not move adds 1 maker and no twin of any op on octets
 
 #section{Contracts}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YS4.1} The contract of a call says what it may change: the octets of the #code{rw} spans it was given
+			The contract of a call says what it may change: the octets of the #code{rw} spans it was given
 			and a private region of the callee. The #code{pre} of the continuation says that the state agrees with the
 			state at the call outside them
 		#item
-			#strong{YS4.2} It is a formula over the state, as every #code{pre} is (Y5.3). No ownership is passed at a
+			It is a formula over the state, as every #code{pre} is (Y5.3). No ownership is passed at a
 			call and no release is proven: a later call that uses an old range breaks its own contract
-		#item: #strong{YS4.3} An #code{ro} span has no store by validation, so its octets are among those that did not change
+		#item: An #code{ro} span has no store by validation, so its octets are among those that did not change
 		#item
-			#strong{YS4.4} An event of a call that takes a span holds the octets as they are at the call; the copy is in
+			An event of a call that takes a span holds the octets as they are at the call; the copy is in
 			the logic only
 
 #section{Lowering}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YS5.1} Into #code{mem_raw}, by a proven pass from YAIR to YAIR: a span becomes 2 words, an address and
+			Into #code{mem_raw}, by a proven pass from YAIR to YAIR: a span becomes 2 words, an address and
 			a length; an access adds the index to the address; a maker is an addition at most. No backend knows the type
-		#item: #strong{YS5.2} The range of a span becomes a range of addresses, and a contract of YS4.1 a fact of #code{mem_raw}
+		#item: The range of a span becomes a range of addresses, and a contract of YS4.1 a fact of #code{mem_raw}
 		#item
-			#strong{YS5.3} A lowered span is an address that nothing corrects: a collector has no map of the block
+			A lowered span is an address that nothing corrects: a collector has no map of the block
 			parameters (Y8.9). It stays right because of YS3.3
 
+#index-sections(#f)
+
 #section{Open}
-	#list(style: "-")
-		#item: #strong{YSD1} Whether a span may go to another thread; as written (YS1.2) it may not
+	#list(prefix: "D")
+		#item: Whether a span may go to another thread; as written (YS1.2) it may not
 		#item
-			#strong{YSD2} #code{mem_raw} and #code{wasm_mem} have a load and a store of their own beside those of a
+			#code{mem_raw} and #code{wasm_mem} have a load and a store of their own beside those of a
 			span: whether theirs stay, or every access to their octets goes through a span
-		#item: #strong{YSD3} How the private region of a callee is named in a contract (YMD2)
-		#item: #strong{YSD4} An op of the system call dialect takes an address and a length; where a span turns into them
+		#item: How the private region of a callee is named in a contract (YMD2)
+		#item: An op of the system call dialect takes an address and a length; where a span turns into them

@@ -1,88 +1,93 @@
 #use(std/code)
 #use(std/xref)
+#index-prefix("YU")
 
 #section{Untrusted YAIR}::
 
 How a host accepts a YAIR program that it did not make: what it reads, what it asks a proof of, and what it then knows.
 A direction; nothing here is implemented. Terms are those of #doc-ref("yair/core")
 
+#index-sections
+
 #section{What Arrives}
-	#list(style: "-")
-		#item: #strong{YU1.1} A program, as data, and optionally an MMB
+	#list(indexed: #t)
+		#item: A program, as data, and optionally an MMB
 		#item
-			#strong{YU1.2} A WASM module needs none of this: its frontend is verified, so #code{safe} of what it emits
+			A WASM module needs none of this: its frontend is verified, so #code{safe} of what it emits
 			holds for every module (Y1.3)
 
 #section{The Statement}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YU2.1} The host writes the #code{.mm0} itself: its own axioms, its own model of YAIR and of every
+			The host writes the #code{.mm0} itself: its own axioms, its own model of YAIR and of every
 			dialect it allows, and 1 theorem, #code{safe P}, where #code{P} is the program that arrived, as a term (Y1.2)
 		#item
-			#strong{YU2.2} #code{mm0-c} checks the MMB that arrived against that #code{.mm0}. A sender cannot choose what is
+			#code{mm0-c} checks the MMB that arrived against that #code{.mm0}. A sender cannot choose what is
 			proven, only prove it; no program is read out of an MMB
-		#item: #strong{YU2.3} The sender owes nothing but that proof
+		#item: The sender owes nothing but that proof
 
 #section{The Policy}
 	The host checks it by reading the program; it needs no proof and is a part of validation (Y1.5)
 
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YU3.1} Only dialects that the host allows are declared and used. A host that confines its guest does
+			Only dialects that the host allows are declared and used. A host that confines its guest does
 			not allow #code{mem_raw}; this is how it knows that the program has no raw memory
 		#item
-			#strong{YU3.2} There is no #code{assume}. It is the only source of UB in a checked program (Y6.5), so
+			There is no #code{assume}. It is the only source of UB in a checked program (Y6.5), so
 			#code{safe P} then says that #code{P} does not reach UB
-		#item: #strong{YU3.3} Every import is one that the host hands out
-		#item: #strong{YU3.4} The entry block has the contract of #code{yart_proc_start} of #doc-ref("yart/index")
+		#item: Every import is one that the host hands out
+		#item: The entry block has the contract of #code{yart_proc_start} of #doc-ref("yart/index")
 
 #section{What The Host Knows}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YU4.1} Every access is inside what the program was given: at the level of #code{wasm_mem},
+			Every access is inside what the program was given: at the level of #code{wasm_mem},
 			of objects (Y6.17 to Y6.19) and of #code{span} an access outside is UB, and there is none
 		#item
-			#strong{YU4.2} The lowering into #code{mem_raw} is the host's and is proven once, so the octets of the host
+			The lowering into #code{mem_raw} is the host's and is proven once, so the octets of the host
 			are not touched
-		#item: #strong{YU4.3} The program has no effect but jumps to the imports and to the #code{code} values it was given
+		#item: The program has no effect but jumps to the imports and to the #code{code} values it was given
 		#item
-			#strong{YU4.4} The host compiles the program itself. The theorem of its compiler has #code{safe P} as a
+			The host compiles the program itself. The theorem of its compiler has #code{safe P} as a
 			premise, which the MMB supplies; together they reach the trace of system calls
 		#item
-			#strong{YU4.5} Nothing about termination or about how much it uses: fuel, growth of memory and preemption
+			Nothing about termination or about how much it uses: fuel, growth of memory and preemption
 			stay with the host
 
 #section{Without A Proof}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YU5.1} A slot is self-evident when its obligation is the condition of a #code{branch} that encloses
+			A slot is self-evident when its obligation is the condition of a #code{branch} that encloses
 			it. Validation accepts such a slot with no theorem
 		#item
-			#strong{YU5.2} A program whose slots are all self-evident is accepted with no MMB. It runs with its checks,
+			A program whose slots are all self-evident is accepted with no MMB. It runs with its checks,
 			as a WASM module does
 		#item
-			#strong{YU5.3} A proof then only removes checks: a program may come with some slots proven and the others
+			A proof then only removes checks: a program may come with some slots proven and the others
 			self-evident
 
 #section{Trusted By The Host}
-	#list(style: "-")
-		#item: #strong{YU6.1} The printer of a program as an MM0 term (YU2.1)
-		#item: #strong{YU6.2} The reader of the policy (YU3)
-		#item: #strong{YU6.3} #code{mm0-c}, the axioms, and the models of YAIR and of the allowed dialects
-		#item: #strong{YU6.4} Not the sender, not the MMB, and not the elaborator that made it
+	#list(indexed: #t)
+		#item: The printer of a program as an MM0 term (YU2.1)
+		#item: The reader of the policy (YU3)
+		#item: #code{mm0-c}, the axioms, and the models of YAIR and of the allowed dialects
+		#item: Not the sender, not the MMB, and not the elaborator that made it
+
+#index-sections(#f)
 
 #section{Open}
-	#list(style: "-")
+	#list(prefix: "D")
 		#item
-			#strong{YUD1} The policy inside the theorem, as predicates of #code{P}, in place of the reader of YU6.2: less
+			The policy inside the theorem, as predicates of #code{P}, in place of the reader of YU6.2: less
 			trusted code, more proof
 		#item
-			#strong{YUD2} Sender and host must have the same models, octet for octet; how a version of them is named
+			Sender and host must have the same models, octet for octet; how a version of them is named
 		#item
-			#strong{YUD3} An MMB holds everything from the axioms on. Sharing the proofs of a library between many
+			An MMB holds everything from the axioms on. Sharing the proofs of a library between many
 			programs is not designed
 		#item
-			#strong{YUD4} Threads: with a race as UB and no #code{assume}, every plain access needs a proof that the
+			Threads: with a race as UB and no #code{assume}, every plain access needs a proof that the
 			thread holds the permission
-		#item: #strong{YUD5} Whether a self-evident slot is a notion of the core or of validation alone
-		#item: #strong{YUD6} The statement that the certified command from YAIR to an image builds today, to be reused here
+		#item: Whether a self-evident slot is a notion of the core or of validation alone
+		#item: The statement that the certified command from YAIR to an image builds today, to be reused here
