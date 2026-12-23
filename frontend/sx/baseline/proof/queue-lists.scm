@@ -44,6 +44,7 @@
 					(skqFunsCN (A X) (,@cons-sets (wceq (sk_funs X) (sx_None))) (sk_funs ,cons-ax))
 					(skqFunsCP (A X Z) (,@cons-sets (wceq (sk_funs X) (sx_Some Z)) (wceq (sk_params (sx_arg1 A) (sx_vAnon (sx_vNone))) (sx_None)))
 						(sk_funs ,cons-ax))
+					(skqAritiesC (A X) ,cons-sets (sk_arities ,cons-ax))
 					(skqLoopZ (D L A X Y O) ((sx_isNat (sx_Z)) ,@(map set '(D L A X Y O))) (sk_loop (sx_Z) D L A X Y O))
 					(skqLoopBad (N D L A X Y O) ,(loops '(sx_mBad) 'X 'Y) ,loop)
 					(skqLoopGo (N D L A X Y O C I) ,(loops '(sx_mGo C I) 'X 'Y) ,loop)
