@@ -72,6 +72,10 @@
 			"(define-fn (last (l (List Nat)) (x Nat)) Nat (match l ('Nil x) (('Cons y r) (last r y))))(define-fn(zero)Nat 0)") '(4 5 6) '(6))
 		# a constructor before its type, and one in 2 types
 		(list (string-append (body-list "(match 'Late ('Late 1))") "(define-type A (or 'Late 'Both)) (define-type B (or 'Both ('Nil2 A)))") '() '(1))
+		# constructors with the names of types, that of a field and their own
+		(list (string-append (body-list "(match '(Nat A) (('Nat 'A) 1) (_ 2))") "(define-type A (or 'A ('Nat A) ('C Nat)))") '() '(1))
+		# a parameter and a `let` with the name of a constructor
+		(list (string-append (body-list "(let ((Leaf 1)) (f Leaf))") "(define-fn (f (Node Nat)) Nat (nat-inc Node))(define-fn (nat-inc (x Nat)) Nat `(B0 ,x))") '() '(2))
 		# without a result: no row fits
 		(list (body-list "(match l ('Nil 1))") '(1) 'none)
 		(list (body-list "(match 'Leaf)") '() 'none)))
@@ -111,13 +115,48 @@
 		(cons (main-of "(match l (('Cons quote _) 'err) (_ 'err))") 'program) (cons (main-of "(match l ((or 'Nil main) 'err))") 'program)
 		# variables are not looked up before the compiler
 		(cons (main-of "x") 'compiler) (cons (main-of "main") 'compiler) (cons (main-of "_") 'compiler)
-		(cons (main-of "(match l ((or 'Nil ('Cons a _)) `(ok (Cons ,a Nil))))") 'compiler)
 		(cons (main-of "(match (let ((x l)) x) (_ `(ok ,x)))") 'compiler)))
+
+# what the reader refuses as the checker of SX does, by its key there, or by `more` where that one takes it
+(define checked
+	(list
+		# alternatives that bind different variables, where an outer one has the name and where a row has it by another `or`
+		(cons (body-list "(let ((x 3)) (match l ((or ('Cons x _) 'Nil) x)))") 'or-pattern)
+		(cons (body-list "(match l ((or ('Cons x _) 'Nil) 1))") 'or-pattern)
+		(cons (body-list "(match l ((or 'Nil ('Cons x _)) 1))") 'or-pattern)
+		(cons (body-list "(match l ((or ('Cons x _) ('Cons _ ('Cons y _))) 1) (_ 2))") 'or-pattern)
+		(cons (body-list "(match l (('Cons (or 1 a) (or 'Nil ('Cons a _))) 1) (_ 2))") 'or-pattern)
+		# a variable twice
+		(cons (body-list "(match '(pair 1 2) (('pair x x) x))") 'duplicate)
+		(cons (body-list "(match l (('Cons x ('Cons _ ('Cons x _))) x) (_ 1))") 'duplicate)
+		(cons (body-list "(match l ((or ('Cons x ('Cons x _)) ('Cons x _)) x) (_ 1))") 'duplicate)
+		(cons (string-append (body-list "(f 1 2)") "(define-fn (f (x Nat) (x Nat)) Nat x)") 'duplicate)
+		(cons (string-append (body-list "(f 1 2 3)") "(define-fn (f (x Nat) (y Nat) (x Nat)) Nat x)") 'duplicate)
+		# a constructor's name for a variable, also of a type that is behind
+		(cons (body-list "(match l (Nil 1) (_ 2))") 'shadow)
+		(cons (string-append (body-list "(match 'Late (Late 1))") "(define-type L (or 'Late 'Later))") 'shadow)
+		(cons (body-list "(match l (('Cons Leaf _) 1) (_ 2))") 'more)
+		# a type twice, with parameters or not, and a constructor twice in 1 type
+		(cons (string-append (main-of "'err") "(define-type Tree (or 'Stone))") 'duplicate)
+		(cons (string-append (main-of "'err") "(define-type (Tree t) (or 'Stone))") 'duplicate)
+		(cons (string-append (main-of "'err") "(define-type (List t) (or 'Stone))") 'duplicate)
+		(cons (string-append (main-of "'err") "(define-type A (or 'a 'a))") 'overlap)
+		(cons (string-append (main-of "'err") "(define-type A (or ('a Nat) 'b ('a Out)))") 'overlap)
+		# a pattern of a number that no number is
+		(cons (body-list "(match l (('Cons ('B0 'Z) _) 1) (_ 2))") 'unreachable)
+		(cons (body-list "(match l (('Cons '(B1 (B0 Z)) _) 1) (_ 2))") 'unreachable)
+		(cons (body-list "(match l (('Cons ('B0 (or 1 0)) _) 1) (_ 2))") 'more)))
 
 (define (main sys)
 	(define (check text in want)
 		(let ((got (outcome text in))) (if (not (equal? got want)) (error "sx-text: " (list text 'on in 'wants want 'gets got)))))
 	(for-each (λ (c) (check (car c) (cadr c) (caddr c))) good)
 	(for-each (λ (c) (check (car c) '() (cdr c))) bad)
-	(write-stdout sys (string-append "cases: OK, " (str (length good)) " and " (str (length bad)) " refused\n"))
+	(for-each
+		(λ (c)
+			(check (car c) '() 'program)
+			(lets ((p (sx-check '() (force-ll (read-ll (car c))))) (key (if (sx-refused? p) (sx-refusal-key p) 'more)))
+				(if (not (eq? key (cdr c))) (error "sx-text: the checker of SX: " (list (car c) 'wants (cdr c) 'gets key)))))
+		checked)
+	(write-stdout sys (string-append "cases: OK, " (str (length good)) " and " (str (+ (length bad) (length checked))) " refused\n"))
 	0)
