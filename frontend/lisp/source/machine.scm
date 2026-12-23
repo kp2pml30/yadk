@@ -62,5 +62,9 @@
 		(def F lm_quiet ((P class) (dummy s t set)) class #"relationClass s t (pr s (pr mz t) e. lm_step P)")
 		(def F lm_gives ((P E V class) (dummy s t n set)) wff
 			#"E. s E. t E. n ((s = lm_ev E mz mz /\ t = lm_rt (lm_one V) mz) /\ foldVal s (lm_quiet P) n t)")
-		(def F lm_traces ((P A E class) (dummy s a set)) class
-			#"traces {s | E. a (a ec. A /\ s = lm_ev E (yb_set mz mz a) mz)} (lm_step P)")))
+		(def F lm_start ((A E class) (dummy s a set)) class #"{s | E. a (a ec. A /\ s = lm_ev E (yb_set mz mz a) mz)}")
+		(def F lm_traces ((P A E class)) class #"traces (lm_start A E) (lm_step P)")
+		(def F lm_gaveUp () class #"pr u4 mz")
+		(def F lm_stepLimited ((P class) (dummy s y set)) class
+			#"relationClass s y (pr s y e. lm_step P \/ ~ s = mz /\ y = pr lm_gaveUp mz)")
+		(def F lm_limited ((P A E class)) class #"traces (lm_start A E) (lm_stepLimited P)")))

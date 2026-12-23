@@ -1,0 +1,37 @@
+(define-library (frontend lisp source linux)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (frontend lisp source text) flat)
+		(prefix (only (frontend lisp source text) F)frontend/lisp/source/text:)
+		(prefix (only (model linux io-history) F) model/linux/io-history:)
+		(prefix (only (model linux elf) F) model/linux/elf:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/source/linux"))
+		(import-unit F frontend/lisp/source/text:F)
+		(import-unit F model/linux/io-history:F)
+		(import-unit F model/linux/elf:F)
+		(def F lk_next ((S T B N class)) wff #"paLT mz N /\ (bytes_seq B N /\ io_starts S (io_cat T B))")
+		(def F lk_write ((F S class) (dummy x y t b n r g set)) class
+			#"relationClass x y (E. t E. b E. n E. r E. g ((lk_next S t b n /\ io_moved n r) /\ (x = pr t g /\ y = pr (io_cat t (seq_take b r)) (pr (linux_amd64_writeEvent F b r) g))))")
+		(def F lk_writes ((F S T G H class) (dummy x y set)) wff #"E. x E. y ((x = pr mz G /\ y = pr T H) /\ io_chain x (lk_write F S) y)")
+		(def F lk_fails ((F S T G H class) (dummy b n r set)) wff
+			#"E. b E. n E. r ((lk_next S T b n /\ (r = mz \/ linux_amd64_error r)) /\ H = pr (linux_amd64_writeEvent F b r) G)")
+		(def F lk_tells ((S G H class) (dummy t g set)) wff
+			#"E. t E. g (lk_writes u2 S t G g /\ (t = S /\ H = g \/ lk_fails u2 S t g H))")
+		(def F lk_event ((C E G H class) (dummy n m s t g r set)) wff
+			(flat #"E. n (E = lm_exit n /\ H = pr (linux_amd64_exitEvent n) G) \/
+				E. m E. g ((E = lm_err m /\ lk_tells m G g) /\ H = pr (linux_amd64_exitEvent u1) g) \/
+				E. n E. m E. g ((E = lm_gaveUp /\ (bytes_seq m n /\ lk_tells m G g)) /\ H = pr (linux_amd64_exitEvent C) g) \/
+				E. s E. t E. g ((E = lm_out s t /\ lk_writes u1 s t G g) /\ (t = s /\ H = g \/ ~ t = s /\ lk_fails u1 s t g H)) \/
+				E. s E. n E. r ((E = lm_in s /\ H = pr (linux_amd64_readEvent mz n r s) G) /\
+					(io_moved n r /\ bytes_seq s r \/ paLT mz n /\ (r = mz /\ s = mz))) \/
+				E. n E. r ((E = lm_inFailed /\ H = pr (linux_amd64_readEvent mz n r mz) G) /\ (paLT mz n /\ linux_amd64_error r))"))
+		(def F lk_step ((C class) (dummy x y h g e k set)) class
+			#"relationClass x y (E. h E. g E. e E. k ((x = pr h g /\ y = pr (pr e h) k) /\ lk_event C e g k))")
+		(def F lm_linux ((C H class) (dummy x y h g k set)) class
+			#"{g | E. x E. y E. h E. k (((x = pr mz mz /\ y = pr h k) /\ (h ec. H /\ io_chain x (lk_step C) y)) /\ io_chain g io_adds k)}")
+		(def F lm_correct ((C K class) (dummy i o p q a set)) wff
+			#"A. i A. o (pr i o e. K -> E. p ((lm_text i p /\ A. q (lm_text i q -> q = p)) /\ refines (elf_traces o) (lm_linux C (lm_limited lp_table {a | a = lp_sys} p))))")
+		(def F lm_total ((K F class) (dummy i o p set)) wff #"A. i (i ec. F /\ E. p lm_text i p -> E. o pr i o e. K)")))

@@ -92,5 +92,10 @@ def lm_quiet (P: class) (.s .t: set): class = $ relationClass s t (pr s (pr mz t
 def lm_gives (P E V: class) (.s .t .n: set): wff = $ E. s E. t E. n (
   (s = lm_ev E mz mz /\ t = lm_rt (lm_one V) mz) /\ foldVal s (lm_quiet P) n t) $;
 --| The histories of the program `E`, which has the name `mz` for the value that `main` gets, any one of `A`
-def lm_traces (P A E: class) (.s .a: set): class =
-  $ traces {s | E. a (a ec. A /\ s = lm_ev E (yb_set mz mz a) mz)} (lm_step P) $;
+def lm_start (A E: class) (.s .a: set): class = $ {s | E. a (a ec. A /\ s = lm_ev E (yb_set mz mz a) mz)} $;
+def lm_traces (P A E: class): class = $ traces (lm_start A E) (lm_step P) $;
+--| The same where memory has an end: at any moment the program may also give up, an event of its own
+def lm_gaveUp: class = $ pr u4 mz $;
+def lm_stepLimited (P: class) (.s .y: set): class =
+  $ relationClass s y (pr s y e. lm_step P \/ ~ s = mz /\ y = pr lm_gaveUp mz) $;
+def lm_limited (P A E: class): class = $ traces (lm_start A E) (lm_stepLimited P) $;
