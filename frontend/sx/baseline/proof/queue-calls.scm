@@ -49,6 +49,11 @@
 										(let ((b (decide (caddr w))))
 											(if (car b) (cons #true `(iand ,(cdr a) ,(cdr b))) (cons #false `(mtd ,(cdr b) (La1i anr)))))
 										(cons #false `(mtd ,(cdr a) (La1i anl))))))
+							((eq? (car w) 'or)
+								(lets ((a (decide (cadr w))))
+									(if (car a) (cons #true `(orld ,(cdr a)))
+										(let ((b (decide (caddr w))))
+											(if (car b) (cons #true `(orrd ,(cdr b))) (cons #false `(Lsyl (bi2i notor) (iand ,(cdr a) ,(cdr b)))))))))
 							((and (eq? (car w) 'wceq) (not (eq? (car (cadr w)) 'sx_head)))
 								(lets ((x p (simp (cadr w))) (no (fact (list 'wn (list 'wceq x (caddr w))))))
 									(cond
