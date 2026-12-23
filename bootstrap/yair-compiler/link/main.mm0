@@ -1,0 +1,4 @@
+import "front.mm0";
+import "program.mm0";
+import "image.mm0";
+theorem yc_prog_gives (x: set) (v: set): $ sx_isList sxt_Nat x -> (sxm_gives (srd_prog yc_prog) (slk_val yc_prog_table x) v <-> v = slk_val yc_prog_table (yc_top_main x)) $;

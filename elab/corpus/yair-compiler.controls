@@ -1,0 +1,66 @@
+{
+	"spec": [
+		[
+			"refines-swapped",
+			"refines (elf_traces (sxd_bytes O)) (yb_traces (sxd_prog p))",
+			"refines (yb_traces (sxd_prog p)) (elf_traces (sxd_bytes O))"
+		],
+		[
+			"any-input",
+			"$ sx_isList abs_byte I -> yc_main I = sx_ok O ->",
+			"$ yc_main I = sx_ok O ->"
+		],
+		[
+			"compile-failed",
+			"yc_main I = sx_ok O -> E. p",
+			"yc_main I = sx_ycText -> E. p"
+		],
+		[
+			"other-readings-too",
+			"/\\ A. d (sxt_text (sxd_bytes I) d -> yr_program d = sx_yIs p)) /\\",
+			"/\\ A. d (yr_program d = sx_yIs p)) /\\"
+		],
+		[
+			"less-is-greater",
+			"F = yb_ltu a b /\\ (N = u1 /\\ (paLT x y /\\ Z = u1",
+			"F = yb_ltu a b /\\ (N = u1 /\\ (paLT y x /\\ Z = u1"
+		]
+	],
+	"source": [
+		[
+			"compiler-gives-its-input",
+			[
+				["bootstrap/yair-compiler/main.scm", "(('Some elf) `(ok ,elf))", "(('Some _) `(ok ,text))"],
+				["bootstrap/yair-compiler/export.mm0", "(sx_ok (sx_arg1 (yc_main__4 X1)))", "(sx_ok X1)"]
+			],
+			"bootstrap/yair-compiler/correct",
+			"ycc_run"
+		],
+		[
+			"no-check-of-types",
+			[
+				["bootstrap/yair-compiler/main.scm", "(match (yk-program p)", "(match 'ykOk"],
+				[
+					"bootstrap/yair-compiler/export.mm0",
+					"def yc_main__3 (X1: class): class = $ yk_program (sx_arg1 (yc_main__2 X1)) $;\ntheorem yc_main__3Eq (X1: class) (Y1: class): $ X1 = Y1 -> yc_main__3 X1 = yc_main__3 Y1 $;\ntheorem yc_main__3Set (X1: class): $ ws_isSet X1 -> ws_isSet (yc_main__3 X1) $;",
+					"def yc_main__3: class = $ sx_ykOk $;\ntheorem yc_main__3Set: $ ws_isSet yc_main__3 $;"
+				],
+				["bootstrap/yair-compiler/export.mm0", "sx_head (yc_main__3 X1) = sym_ykOk", "sx_head yc_main__3 = sym_ykOk"],
+				[
+					"bootstrap/yair-compiler/export.mm0",
+					"(sx_ycCheck (sx_arg1 (yc_main__3 X1)) (sx_arg2 (yc_main__3 X1)))",
+					"(sx_ycCheck (sx_arg1 yc_main__3) (sx_arg2 yc_main__3))"
+				]
+			],
+			"bootstrap/yair-compiler/correct",
+			"ycc_run"
+		],
+		[
+			"sub-is-read-as-add",
+			[["frontend/yair/text/program.scm", "('ySub `(Some (yOp (bSub ,w ,y ,z) ,w)))", "('ySub `(Some (yOp (bAdd ,w ,y ,z) ,w)))"]],
+			"frontend/yair/text/export/program",
+			"yr_op",
+			"statement"
+		]
+	]
+}
