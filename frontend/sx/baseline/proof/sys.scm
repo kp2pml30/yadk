@@ -183,4 +183,70 @@
 									(orrd ,(map-ex '(d) `(Lsyl go (iand ,(fst (up 2)) ,(snd 'anr)))
 										(renamed `((v . ,(fst (fst (at 2 1)))) (i . ,(snd (fst (at 2 1)))))
 											(λ (lf rl eq) `(iand ,(fst 'anr) ,(rl '(skr_run I T P R i m (yb_set G X v) J d) (snd 'anr)))))))))))))))
+
+		# A write: the memory stays
+		(theorem F skvWriteE ((G M W M2 E class) (f a n x p c set) (bound r n1 c1 r1 f1 a1 x1 p1 set))
+			#"linux_amd64_op (linux_amd64_write f a n) G M W M2 E -> (skv_is G f (pr (yb_bv u40) x) /\ skv_is G a (pr (yb_bv u40) p)) /\ skv_is G n (pr (yb_bv u40) c) -> E. r (W = pr (yb_bv u40) r /\ (linux_amd64_writeRel M x p c r E /\ M2 = M))"
+			(sys-inv 1 TRIPLE
+				(let* ((ops (inj V (pS V V) V (pS V V) (rest 1 TRIPLE))) (ops2 (inj V V V V (snd ops))) (name (λ (p) `(Lsyl (opsSym ,p) anl))))
+					(put-as 'r V
+						(renamed `((n1 . ,(name (snd ops2))) (f1 . ,(name (fst ops))) (a1 . ,(name (fst ops2))))
+							(λ (lf rl eq)
+								(renamed `((c1 . ,(word-of `(Lsyl anr ,(up 4)) (lf '(yb_at G n1 (yb_bv u40) c1) (fst (at 4 1)))))
+										(x1 . ,(word-of (pth (up 4) 'anl 'anl) (lf '(yb_at G f1 (yb_bv u40) x1) (fst (at 4 2)))))
+										(p1 . ,(word-of (pth (up 4) 'anl 'anr) (lf '(yb_at G a1 (yb_bv u40) p1) (snd (at 4 2))))) (r1 . (opsSym anr)))
+									(λ (lf rl eq)
+										`(iand ,(lf '(= W (pr (yb_bv u40) r1)) (snd (at 4 1)))
+											(iand ,(lf '(linux_amd64_writeRel M x1 p1 c1 r1 E) (fst (snd (at 4 3)))) ,(snd (snd (at 4 3)))))))))))))
+		(theorem F skvWriteI ((G M E class) (f a n x p c r set))
+			#"((skv_is G f (pr (yb_bv u40) x) /\ skv_is G a (pr (yb_bv u40) p)) /\ skv_is G n (pr (yb_bv u40) c)) /\ linux_amd64_writeRel M x p c r E -> linux_amd64_op (linux_amd64_write f a n) G M (pr (yb_bv u40) r) M E"
+			(let ((known (λ (p d) `(Lsyl skv_val (Lsyl ,p ,(up d))))))
+				(sys-op (pth 'anl 'anr)
+					(λ (lf eq)
+						`(orld ,(put-names (map (λ (x) (cons x (eq x #f))) '(n1 c1 r1)) (map (λ (x) (list x V)) '(f1 a1 x1 p1))
+							(λ (lf2 eq2)
+								`(iand (iand ,(lf2 '(yb_at G f1 (yb_bv u40) x1) (known (pth 'anl 'anl 'anl) 3)) ,(lf2 '(yb_at G a1 (yb_bv u40) p1) (known (pth 'anl 'anl 'anr) 3)))
+									(orrd (iand ,(eq2 #f '(linux_amd64_write f1 a1 n1)) (iand ,(lf2 '(linux_amd64_writeRel M x1 p1 c1 r1 E) `(Lsyl anr ,(up 3))) ,refl)))))))))))
+		(theorem F skvWriteEx ((m x p c set) (bound r e w set)) #"mem_raw_readable m p c -> E. r E. e linux_amd64_writeRel m x p c r e"
+			`(!! opsUse w (Lsyl abp_scSliceSet Lid)
+				,(map-ex '(r) '(La1i (ax_mp tru (!! skvErrEx r e)))
+					(put-as 'e (pS (num 1) V V V)
+						`(iand ,(up 3) (iand (mEqTrd anr (Lsyl xEq2 (Lsyl xEq2 ,(cong2 (at 3 1) refl)))) (orrd ,(at 3 2))))))))
+		(define write-known "(xSet H /\\ xSet M) /\\ (((skv_is G F (pr (yb_bv u40) Y) /\\ skv_is G A (pr (yb_bv u40) U)) /\\ skv_is G N (pr (yb_bv u40) C)) /\\ ((pNat Y /\\ pNat U) /\\ (pNat C /\\ mem_raw_readable M U C)))")
+		(theorem F skvWriteSome ((P H M G F A N Y U C class) (bound v i q e r e1 w e2 set))
+			(string-append write-known " -> E. v E. i E. q E. e yo_op P (linux_amd64_write F A N) H M G v i q e")
+			(let ((specs (append store-specs read-names)))
+				(with-sets specs
+					(λ (d lf rl eq)
+						(uses '(r e1) `(Lsyl (!! skvWriteEx r e1 w) ,(rl '(mem_raw_readable m p c) (pth (up d) 'anr 'anr 'anr 'anr)))
+							(put-as 'v VALUE (put-as 'i V (put-as 'q V (put-as 'e V
+								(outcome-is specs 5 '(linux_amd64_write f a n) `(opsSym ,(at 5 2)) `(opsSym ,(at 5 3)) `(opsSym ,(at 5 4)) `(opsSym ,(at 5 5))
+									`(Lsyl skvWriteI
+										(iand ,(renamed (sets-given specs 5) (λ (lf rl eq) (rl read-at (pth (up (+ d 5)) 'anr 'anl)))) ,(at 5 1)))))))))))))
+		(theorem F skvWriteOnly ((P H M G F A N Y U C class) (bound v i q e r r1 n1 c1 f1 a1 x1 p1 set))
+			(string-append "(" write-known ") /\\ yo_op P (linux_amd64_write F A N) H M G v i q e -> E. r ((v = pr (yb_bv u40) r /\\ i = H) /\\ (linux_amd64_writeRel M Y U C r e /\\ q = M))")
+			(let ((specs (map (λ (s) (list (car s) `(Lsyl ,(cadr s) anl))) read-names)))
+				(with-sets specs
+					(λ (d lf rl eq)
+						(note `(Lsyl skvOpSysE ,(rl '(yo_op P (linux_amd64_write f a n) H M G v i q e) (snd (up d))))
+							(map-ex '(r) `(sylc (!! skvWriteE r n1 c1 r1 f1 a1 x1 p1) ,(fst 'anr)
+									,(renamed (sets-given specs 1) (λ (lf rl eq) (rl read-at (pth (up (+ d 1)) 'anl 'anr 'anl)))))
+								(renamed (sets-given specs 2)
+									(λ (lf rl eq) `(iand (iand ,(fst 'anr) ,(snd (at 2 1))) (iand ,(lf '(linux_amd64_writeRel M x p c r e) (fst (snd 'anr))) ,(snd (snd 'anr))))))))))))
+		(theorem F pub skr_letWrite ((Q wff) (I T P R H M G B X F A N Y U C J class) (bound r m v i e d set) (hX #"xSet X") (hF #"xSet F")
+				(hA #"xSet A") (hN #"xSet N") (hJ #"xSet J")
+				(at #"Q -> (skv_is G F (pr (yb_bv u40) Y) /\ skv_is G A (pr (yb_bv u40) U)) /\ skv_is G N (pr (yb_bv u40) C)")
+				(buf #"Q -> (pNat Y /\ pNat U) /\ (pNat C /\ mem_raw_readable M U C)")
+				(go #"Q /\ linux_amd64_writeRel M Y U C r e -> E. d (pr B (pr e d) e. T /\ skr_run I T P R H M (yb_set G X (pr (yb_bv u40) r)) J d)"))
+			#"Q -> skr_run I T P R H M G (yb_let X (linux_amd64_write F A N) J) B"
+			(let ((known `(iand anr (iand (Lsyl at anl) (Lsyl buf anl)))))
+				`(skr_sets (!! skr_letAny v i m e d hX (xSetP ,(num 4) (xSetP ,(num 1) (xSetP hF (xSetP hA hN)))) hJ
+					(Lsyl (!! skvWriteSome v i m e r q1 e1 w1) ,known)
+					,(uses '(r) `(Lsyl (!! skvWriteOnly v i m e r r1 n1 c1 f1 a1 x1 p1) (iand (Lsyl ,known anl) anr))
+						(renamed `((v . ,(fst (fst 'anr))) (i . ,(snd (fst 'anr))))
+							(λ (lf rl eq)
+								`(iand ,(rl '(not (= v mz)) `(La1i (xPairNe ,BV64)))
+									(orrd ,(map-ex '(d) `(Lsyl go (iand ,(fst (up 2)) ,(fst (snd 'anr))))
+										(renamed `((v . ,(fst (fst (at 2 1)))) (i . ,(snd (fst (at 2 1)))) (m . ,(snd (snd (at 2 1)))))
+											(λ (lf rl eq) `(iand ,(fst 'anr) ,(rl '(skr_run I T P R i m (yb_set G X v) J d) (snd 'anr)))))))))))))))
 ))
