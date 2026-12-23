@@ -2,8 +2,8 @@
 # step of the program, then D facts more
 (define-library (backend object proof simtac)
 	(import (owl toplevel) (backend object proof tac) (only (backend object proof text) decoder op-decoder))
-	(export V nat mps congr elim guard inbody typed binds known fits store env a-is step sims let-parts named-parts lower-b ms2-set
-		text-is text-let split let-op let-r let-to let-goes let-body sim-let
+	(export V nat mps congr elim guard inbody typed binds known fits store env states-of a-is b-is step sims let-parts named-parts lower-b ms2-set
+		text-is text-let split let-op let-r let-to let-goes body-is let-body sim-let
 		do-parts do-body do-goes sim-do)
 	(begin
 		(define V 'xSetS)
@@ -21,7 +21,9 @@
 		(define fits (states 'anl 'anl 'anr 'anr 'anr))
 		(define store (states 'anl 'anr 'anl))
 		(define env (states 'anl 'anr 'anr))
+		(define states-of (states 'anl))
 		(define a-is (states 'anr 'anl))
+		(define b-is (states 'anr 'anr))
 		(define (step d) `(sylc xElL (Lsyl xEq1 ,((states 'anr 'anr) d)) (Lsyl anr ,(up d))))
 		(define (sims p) `(!! obl_simsI a0 b0 e0 m0 t0 h0 n0 g0 v0 p0 q0 r0 ,p))
 

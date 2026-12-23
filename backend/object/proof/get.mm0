@@ -14,7 +14,7 @@ theorem obl_letStep (Q O f: class) (h n g x k r: set) {v2 n2 i2 e2: set} (hO: $ 
     E. v2 E. n2 E. i2 E. e2 (yo_op Q O h n g v2 i2 n2 e2 /\
       (~ v2 = mz /\ r = pr e2 (yo_state i2 n2 (yb_set g (natv x) v2) (yod_term k)))) $;
 --| `slot`: a step of the program at the lowered body is a step of the output that goes on to the next state of the program
-theorem obl_simGet (P D L Q: class) (a e s m t h n g v p q x y i k r: set) {d: set}:
+theorem obl_simGet (P D L Q: class) (a e m t h n g v p q x y i k r: set) {d: set}:
   $ yb_layout P D /\ (obl_inBody (sx_oLet x (sx_oGet y i) k) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) ->
     a = yb_state m t (sxd_term (ol_term (sx_oLet x (sx_oGet y i) k) e)) ->
     pr (yo_state h n g (yod_term (sx_oLet x (sx_oGet y i) k))) r e. yo_step Q ->

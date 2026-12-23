@@ -121,7 +121,7 @@
 
 		# The output reads the slot, and both go on with the value under the name
 		(define (set-env name) `(abp_setSet ,V ,(pS name any-ty V)))
-		(theorem F pub obl_simGet ((P D L Q class) (a e s m t h n g v p q x y i k r set) (bound d set))
+		(theorem F pub obl_simGet ((P D L Q class) (a e m t h n g v p q x y i k r set) (bound d set))
 			#"yb_layout P D /\ (obl_inBody (sx_oLet x (sx_oGet y i) k) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) -> a = yb_state m t (sxd_term (ol_term (sx_oLet x (sx_oGet y i) k) e)) -> pr (yo_state h n g (yod_term (sx_oLet x (sx_oGet y i) k))) r e. yo_step Q -> E. d (r = pr mz d /\ obl_goes (yb_step P D) (obl_rel L) a d)"
 			(let* ((body (λ (dep) (pth (up dep) 'anl 'anr 'anl))) (typed (λ (dep) (pth (body dep) 'anl 'anl))) (state (λ (dep) (pth (up dep) 'anl 'anr 'anr)))
 					(layout (λ (dep) (pth (up dep) 'anl 'anl))) (source (λ (dep) (pth (body dep) 'anr))) (facts (λ (dep) (at dep 2)))
