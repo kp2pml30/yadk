@@ -141,29 +141,8 @@
 		(def F abl_to ((R class) (b set) (dummy a set)) class #"{a | pr a b e. R}")
 		(theorem F abl_toAt ((R class) (a b set)) #"a ec. abl_to R b <-> pr a b e. R"
 			'(!! mBeta x (Lsyl abl_elL (Lsyl xEq1 (bi2i mSetEq)))))
-		(def F local abl_waits ((S R class) (dummy a b set)) class #"relationClass a b (abl_sure S (abl_to R b) a)")
 		(theorem F abl_sureC ((S X class) (a c set)) #"c = a -> (abl_sure S X c <-> abl_sure S X a)"
 			`(!! aleqd x (imeqd (!! exeqd n (Lsyl foldInit ,(sets 'Lid))) (La1i Lbiid))))
 		(theorem F abl_move ((S R class) (a b x y set)) #"(x = a /\ y = b) /\ abl_sure S (abl_to R b) a -> abl_sure S (abl_to R y) x"
 			`(!! abl_sureVia c (mpbird (Lsyl abl_sureC anll) anr)
-				(Lsyl abl_sureNow (Lsyl (bi2i abl_toAt) (sylc xElL (Lsyl xEq2 (opsSym ,(pth 'anl 'anl 'anr))) (Lsyl (bi1i abl_toAt) anr))))))
-		(theorem F abl_waitsE ((S R class) (a b set)) #"pr a b e. abl_waits S R -> abl_sure S (abl_to R b) a"
-			`(Lsyl (!! eex x (!! eex y (Lsyl abl_move (iand (iand (opsSym ,(pth 'anl 'anl)) (opsSym ,(pth 'anl 'anr))) anr))))
-				(!! xRelE x y xSetS xSetS)))
-		(theorem F abl_waitsI ((S R class) (a b set)) #"abl_sure S (abl_to R b) a -> pr a b e. abl_waits S R"
-			`(!! opsUse x (La1i xSetS) (!! opsUse y (La1i xSetS) (Lsyl (!! xRelI x y xSetS xSetS) (Lsyl (!! iex x) (Lsyl (!! iex y)
-				(iand (iand anlr anr) (Lsyl abl_move (iand (iand anlr anr) anll)))))))))
-		(theorem F pub abl_sureRefines ((G wff) (I1 S1 I2 S2 R class) (bound a b c d e set)
-				(st #"G -> E. b b ec. I2 -> E. a a ec. I1")
-				(hi #"G -> a ec. I1 -> E. b (b ec. I2 /\ abl_sure S1 (abl_to R b) a)")
-				(hu #"G -> pr a b e. R -> run_ub S1 a -> run_ub S2 b")
-				(hs #"G -> pr a b e. R -> pr a (pr e c) e. S1 -> e = mz /\ abl_sure S1 (abl_to R b) c \/ E. d (pr b (pr e d) e. S2 /\ abl_sure S1 (abl_to R d) c) \/ run_ub S2 b"))
-			#"G -> refines (traces I1 S1) (traces I2 S2)"
-			(let ((sure `(Lsyl abl_waitsE ,(pth 'anl 'anr))) (rel (λ (p) `(Lsyl (bi1i abl_toAt) ,p))))
-				`(!! abp_simRefines a b c d e st
-					(syl6 (!! eximi b (anim2 abl_waitsI)) hi)
-					(exp (exp (Lmpd anr (sylc hu ,(pth 'anl 'anl) ,(rel `(Lsyl abl_sureUb (iand ,sure anr)))))))
-					(exp (exp (casesd
-						(exp (Lsyl (orim (orim (anim2 abl_waitsI) (!! eximi d (anim2 abl_waitsI))) Lid)
-							(Lmpd anlr (sylc hs ,(pth 'anl 'anl 'anl) ,(rel 'anr)))))
-						(exp (orld (orld (Lsyl (anim2 abl_waitsI) (Lsyl abl_sureNext (iand (iand (Lsyl ,sure anl) anr) anlr))))))))))))))
+				(Lsyl abl_sureNow (Lsyl (bi2i abl_toAt) (sylc xElL (Lsyl xEq2 (opsSym ,(pth 'anl 'anl 'anr))) (Lsyl (bi1i abl_toAt) anr))))))))
