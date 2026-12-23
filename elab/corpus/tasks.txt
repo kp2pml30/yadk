@@ -60,6 +60,8 @@ SX-baseline-correct all none frontend/sx/baseline/proof/correct frontend/sx/base
 SX-elf all none bootstrap/sx-compiler/top/elf bootstrap/sx-compiler/top/elf.mm0
 SX-verified all none bootstrap/sx-compiler/top/verified bootstrap/sx-compiler/top/verified.mm0
 SX-link all none bootstrap/sx-compiler/top/cat bootstrap/sx-compiler/top/cat.mm0
+SX-says all none bootstrap/sx-compiler/top/cat-says bootstrap/sx-compiler/top/cat-says.mm0
+SX-self all none bootstrap/sx-compiler/top/self-says bootstrap/sx-compiler/top/self-says.mm0
 SX-run all none bootstrap/sx-compiler/fast/run bootstrap/sx-compiler/fast/run.mm0
 linux-trace all none model/linux/trace/all model/linux/trace/all.mm0
 linux-io fast none model/linux/io-history model/linux/io-history.mm0

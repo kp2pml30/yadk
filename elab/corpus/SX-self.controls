@@ -1,0 +1,55 @@
+{
+	"spec": [
+		[
+			"runs-as-the-text-of-any-program",
+			"theorem self_runs (Text Elf: class) (X O: class) {i: set} (h b: set)\n  (t: $ sx_isList abs_byte Text $) (r: $ sxv_main Text = sx_ok Elf $) (p: $ ex_program (sx_arg1 (rd_text Text)) = sx_Some sxv_prog $):",
+			"theorem self_runs (Text Elf: class) (X O: class) {i: set} (h b: set)\n  (t: $ sx_isList abs_byte Text $) (r: $ sxv_main Text = sx_ok Elf $):"
+		],
+		[
+			"compiles-as-any-elf",
+			"theorem self_compiles (Text Elf: class) (X: class) {d q i: set} (h b: set)\n  (t: $ sx_isList abs_byte Text $) (r: $ sxv_main Text = sx_ok Elf $)",
+			"theorem self_compiles (Text Elf: class) (X: class) {d q i: set} (h b: set)\n  (t: $ sx_isList abs_byte Text $)"
+		],
+		[
+			"compiled-at-exit-1",
+			"-> io_exits h mz ->\n    E. q (",
+			"-> io_exits h u1 ->\n    E. q ("
+		],
+		[
+			"other-readings-too",
+			"A. d (sxt_text i d -> ex_program d = sx_Some q)",
+			"A. d (ex_program d = sx_Some q)"
+		],
+		[
+			"refines-swapped",
+			"refines (elf_traces b) (sxm_traces (srd_prog q))",
+			"refines (sxm_traces (srd_prog q)) (elf_traces b)"
+		]
+	],
+	"source": [
+		[
+			"the-text-as-its-program",
+			[
+				[
+					"bootstrap/sx-compiler/top/self-says.scm",
+					"'(!! scs_compiler i self_io (scs_run t r p) selfGivesAt)",
+					"'(!! scs_compiler i self_io (scs_run t r r) selfGivesAt)"
+				]
+			],
+			"bootstrap/sx-compiler/top/self-says",
+			"self_runs"
+		],
+		[
+			"cons-has-the-number-of-ok",
+			[
+				[
+					"bootstrap/sx-compiler/top/self.scm",
+					"(iani ,(at 'sxv_prog_c_Cons 'sxv_prog_n4)",
+					"(iani ,(at 'sxv_prog_c_Cons 'sxv_prog_n5)"
+				]
+			],
+			"bootstrap/sx-compiler/top/self",
+			"self_io"
+		]
+	]
+}
