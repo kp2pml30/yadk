@@ -200,26 +200,28 @@
 			(named (el 'Lid (el-ex '(c x) (el-or (leaf '(Lsyl (!! maQEv y) anr)) (el-ex '(v) (leaf '(Lsyl (!! maREv y) anr))))))))
 		(theorem F maReadEv ((K F B L R N E class) (bound d w set)) #"linux_amd64_readRel K F B L R N E -> E. d E = linux_amd64_readEvent F L R d"
 			(named (el 'anr (el-ex '(w) (list 'Lcom12 (im-ex '(d) (pth 'anr 'anr 'anl)))))))
-		(theorem F maRead ((K F B L R N E class) (y set) (Q wff) (hF #"xSet F") (hL #"xSet L") (hR #"xSet R")) #"E = pr u10 y /\ linux_amd64_readRel K F B L R N E -> Q"
+		(theorem F maRead ((K F B L R N E D class) (y set) (Q wff) (hD #"xSet D") (n0 #"~ D = mz") (hF #"xSet F") (hL #"xSet L") (hR #"xSet R")) #"E = pr D y /\ linux_amd64_readRel K F B L R N E -> Q"
 			(named (uses '(d) '(Lsyl (!! maReadEv d) anr)
-				`(sylc absurd (La1i ,(ne 16 0)) ,(fst (inj (num 16) V Z (pS 'hF 'hL 'hR V) (tr2 (fst 'anl) 'anr)))))))
-		(theorem F maWrite ((K F B L R E class) (y set) (Q wff) (hF #"xSet F") (hR #"xSet R")) #"E = pr u10 y /\ linux_amd64_writeRel K F B L R E -> Q"
+				`(sylc absurd (La1i n0) ,(fst (inj 'hD V Z (pS 'hF 'hL 'hR V) (tr2 (fst 'anl) 'anr)))))))
+		(theorem F maWrite ((K F B L R E D class) (y set) (Q wff) (hD #"xSet D") (n1 #"~ D = u1") (hF #"xSet F") (hR #"xSet R")) #"E = pr D y /\ linux_amd64_writeRel K F B L R E -> Q"
 			(named `(!! opsUse z (Lsyl abp_scSliceSet (Lsyl anl anr))
-				(sylc absurd (La1i ,(ne 16 1)) ,(fst (inj (num 16) V (num 1) (pS 'hF V 'hR)
+				(sylc absurd (La1i n1) ,(fst (inj 'hD V (num 1) (pS 'hF V 'hR)
 						(tr2 (fst 'anl) `(mEqTrd ,(pth 'anl 'anr 'anr 'anl) (Lsyl xEq2 (Lsyl xEq2 (Lsyl xEq1 (opsSym anr))))))))))))
-		(theorem F maOp ((O G M V N e y set) (Q wff) (bound n c r f a x p set)) #"e = pr u10 y /\ linux_amd64_op O G M V N e -> Q"
+		(theorem F maOp ((O G M V N e y set) (D class) (Q wff) (bound n c r f a x p set) (hD #"xSet D") (n0 #"~ D = mz") (n1 #"~ D = u1")) #"e = pr D y /\ linux_amd64_op O G M V N e -> Q"
 			(named (el 'anr (el-ex '(n c r) (el-and (el-or
 				(el-ex '(f a x p) (el-and (el-or
-					(leaf `(Lsyl (maRead ,V ,V ,V) (iand ,(fst (up 3)) ,(snd 'anr))))
-					(leaf `(Lsyl (maWrite ,V ,V) (iand ,(fst (up 3)) ,(fst (snd 'anr))))))))
-				(leaf `(sylc absurd (La1i (xPairNe ,(num 16))) ,(tr2 (fst (up 2)) (snd (snd 'anr)))))))))))
+					(leaf `(Lsyl (maRead hD n0 ,V ,V ,V) (iand ,(fst (up 3)) ,(snd 'anr))))
+					(leaf `(Lsyl (maWrite hD n1 ,V ,V) (iand ,(fst (up 3)) ,(fst (snd 'anr))))))))
+				(leaf `(sylc absurd (La1i (xPairNe hD)) ,(tr2 (fst (up 2)) (snd (snd 'anr)))))))))))
+		(theorem F maSys ((e y set) (D class) (Q wff) (hD #"xSet D") (n0 #"~ D = mz") (n1 #"~ D = u1") (n60 #"~ D = Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))")) #"e = pr D y /\ (e = mz \/ yl_sys e) -> Q"
+			(named (el 'anr (el-or
+				(leaf `(sylc absurd (La1i (xPairNe hD)) ,(tr2 (fst (up 1)) 'anr)))
+				(el-or
+					(el-ex '(f g m v n) (leaf `(Lsyl (!! maOp n1 c1 r1 f1 a1 x1 p1 hD n0 n1) (iand ,(fst (up 1)) anr))))
+					(el-ex '(w) (leaf `(sylc absurd (La1i n60) ,(fst (inj 'hD V (num 60) V (tr2 (fst (up 1)) 'anr)))))))))))
 		(theorem F maLow ((e y set) (Q wff)) #"e = pr u10 y /\ yl_low mz mz e -> Q"
 			(named (el 'anr (el-or
-				(el-or
-					(leaf `(sylc absurd (La1i (xPairNe ,(num 16))) ,(tr2 (fst (up 1)) 'anr)))
-					(el-or
-						(el-ex '(f g m v n) (leaf `(Lsyl (!! maOp n1 c1 r1 f1 a1 x1 p1) (iand ,(fst (up 1)) anr))))
-						(el-ex '(w) (leaf `(sylc absurd (La1i ,(ne 16 60)) ,(fst (inj (num 16) V (num 60) V (tr2 (fst (up 1)) 'anr))))))))
+				(leaf `(Lsyl (maSys ,(num 16) ,(ne 16 0) ,(ne 16 1) ,(ne 16 60)) (iand ,(fst (up 1)) anr)))
 				(el-ex '(c x) (el-or (leaf (no-mz 'anr)) (el-ex '(v) (leaf (no-mz 'anr)))))))))
 		(theorem F maOwnEvents ((J F class)) #"yl_ownEvents (ac_Q J) (ac_R J F) mz mz"
 			(named `(!! ax_gen e ,(uses '(y) '(Lsyl (!! maEvent y c x v) Lid) '(Lmpd (exp (Lsyl maLow (iand (Lsyl anr anl) anr))) (La1i inot))))))

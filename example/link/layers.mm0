@@ -1,0 +1,17 @@
+import "outside.mm0";
+--| 3 layers: the client 0 calls the library 2, which imports another, 1, that exits with 7. Each is proved with the import below it
+--| alone, and linked from the top
+def la_c: class = $ pr (Tb1 (Tb1 u4)) mz $;
+def la_body: class = $ yb_let u1 (yb_const u40 mz) (yb_jump u1 (sxd_from1 mz)) $;
+def la_prog: class = $ yb_set mz u2 (pr (sxd_from1 mz) la_body) $;
+def lc_body: class = $ yb_let u1 (yb_const u40 mz) (yb_jump u2 (sxd_from1 mz)) $;
+def lc_prog: class = $ yb_set mz mz (pr mz lc_body) $;
+--| The import of 2 says that it calls 1
+def la_C: class = $ nv_C la_c os_c $;
+theorem lc_safe: $ yl_safe (yl_start lc_prog (nv_N u2 la_c)) (yl_step lc_prog (nv_N u2 la_c) (nv_X la_c) (nv_Q la_c) mz) $;
+--| Here the interface that stays open is not empty
+theorem la_links: $ yl_links lc_prog la_prog (nv_N u2 la_c) (nv_X la_c) (nv_Q la_c) mz la_C (nv_N u1 os_c) (nv_X os_c) (nv_Q os_c) mz $;
+theorem la_osLinks: $ yl_links (yl_or lc_prog la_prog) os_prog (nv_N u1 os_c) (nv_X os_c) (nv_Q os_c) mz os_C mz mz mz mz $;
+theorem la_linked: $ yl_safe (yo_start (yl_or (yl_or lc_prog la_prog) os_prog)) (yo_step (yl_or (yl_or lc_prog la_prog) os_prog)) $;
+--| From the imports: an exit has the reason that 1 gives, a call from 2, and that one is with 7
+theorem la_exits (h e c: set): $ h ec. yo_traces (yl_or (yl_or lc_prog la_prog) os_prog) /\ (io_has h e /\ e = linux_amd64_exitEvent c) -> c = Tb1 (Tb1 u1) $;
