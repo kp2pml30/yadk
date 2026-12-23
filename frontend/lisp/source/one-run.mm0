@@ -24,7 +24,7 @@ def lm_choice (P S E F: class) (.g .w .m: set): wff =
 --| Two steps from 1 state have such events, and with the same event they get to the same state
 theorem lm_stepOnce (P: class) (s e t o z: set):
   $ lm_clear P s /\ (pr s (pr e t) e. lm_step P /\ pr s (pr o z) e. lm_step P) -> lm_choice P s e o /\ (e = o -> t = z) $;
---| A run gets from `x` to `y`, each a state with the history before it
+--| A run gets from `x` to `y`, each a state with the history before it. Giving up is no step of `lm_step`
 def lm_gets (P: class) (x y: set): wff = $ io_chain x (run_step (lm_step P)) y $;
 def lm_allClear (P: class) (x .y .s .h: set): wff = $ A. y A. s A. h (lm_gets P x y /\ y = pr s h -> lm_clear P s) $;
 --| The runs from `x` to `y` and to `z` are 1 run until the state `s` with the history `h`, where they part by the events `a` and `b`
