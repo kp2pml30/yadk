@@ -1,0 +1,14 @@
+import "echo_calls.mm0";
+import "echo_join.mm0";
+
+--| Both successful fd_read replies resume the load with errno zero and their own updated page.
+theorem echo_gotByte: $ w32_step echo_module wp1_host echo_input (linux_amd64_readEvent mz u1 u1 echo_byte)
+  (hi_run echo_full echo_test hi_status) $;
+theorem echo_gotEOF: $ w32_step echo_module wp1_host echo_input (linux_amd64_readEvent mz u1 mz mz)
+  (hi_run echo_empty echo_test hi_status) $;
+--| Successful fd_write resumes inside the true arm with its zero errno.
+theorem echo_wrote: $ w32_step echo_module wp1_host echo_output (linux_amd64_writeEvent u1 echo_byte u1)
+  (echo_arm echo_after hi_exitCode hi_status) $;
+--| proc_exit on either resulting page emits exit(0) and actually terminates the machine.
+theorem echo_halt (B: class) (s: $ seq_of B u10000 seq_octets $): $
+  w32_step echo_module wp1_host (echo_end B) (linux_amd64_exitEvent mz) mz $;
