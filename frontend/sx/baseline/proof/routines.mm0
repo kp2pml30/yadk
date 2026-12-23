@@ -60,9 +60,9 @@ def skd_ruleField (I T P R B: class) (.m .i .l .d .t .a .b .u .y .z: set): wff =
     skd_goes I T P R B (natv l) (pr (skd_val u) z) ->
   skd_does I T P R B (sk_to (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))) (sx_Cons m (sx_Cons i sx_Nil)) (sx_Cons l sx_Nil)) z) $;
 --| 25: to `l` if the last value has the constructor `t` and `k` fields, else to `j` without the last `d` slots
-def skd_ruleTest (I T P R B: class) (.i .d .l .j .t .k .v .y .x .z .a: set): wff = $ A. i A. d A. l A. j A. t A. k A. v A. y A. x A. z (
+def skd_ruleTest (I T P R B: class) (.i .d .l .j .t .k .v .y .x .z .a .b: set): wff = $ A. i A. d A. l A. j A. t A. k A. v A. y A. x A. z (
   ((((sx_isNat i /\ sx_isNat d) /\ (sx_isNat l /\ sx_isNat j)) /\ (natv i = pAdd (pMul u100 t) k /\ ((pNat t /\ paLT t u10000) /\ (pNat k /\ paLT k u100)))) /\
-    (z = pr (skd_val v) y /\ skd_drop (natv d) z x)) /\
+    ((E. b skv_is P (natv l) (pr skl_ends b) /\ E. b skv_is P (natv j) (pr skl_ends b)) /\ (z = pr (skd_val v) y /\ skd_drop (natv d) z x))) /\
     ((E. a (v = pr t a /\ skd_len k a) -> skd_goes I T P R B (natv l) z) /\ (~ E. a (v = pr t a /\ skd_len k a) -> skd_goes I T P R B (natv j) x)) ->
   skd_does I T P R B (sk_to (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))) (sx_Cons i (sx_Cons d sx_Nil)) (sx_Cons l (sx_Cons j sx_Nil))) z) $;
 --| 26: return the last value to the block under `d` slots
