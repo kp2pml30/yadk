@@ -30,7 +30,7 @@
 						,(puts '((d1 xSetS) (d2 xSetS))
 							`(iand (iand (Lsyl anr anl) anr)
 								(mpbird (oreqd (Lsyl slkEvStepC ,eqs) (Lsyl slkRtStepC ,eqs)) (Lsyl anr (Lsyl anl anl)))))))))
-		(theorem F slkStep ((G wff) (P S T class) (hs #"xSet S") (ht #"xSet T") (h #"G -> sxm_evStep S T \/ sxm_rtStep P S T")) #"G -> slk_to P S T"
+		(theorem F slkRunStep ((G wff) (P S T class) (hs #"xSet S") (ht #"xSet T") (h #"G -> sxm_evStep S T \/ sxm_rtStep P S T")) #"G -> slk_to P S T"
 			`(Lsyl (bi2i (!! slkToIs s t))
 				,(puts '((s hs) (t ht))
 					`(iand (iand (Lsyl anr anl) anr)
@@ -67,7 +67,7 @@
 					(p (wits (map (λ (x) (list x (hyp x))) all)
 							((if ev? (λ (p) `(orld (Lsyl (bi2i (!! slkEvIs x a b r g k)) ,p))) (λ (p) `(orrd (Lsyl (bi2i (!! slkRtIs x a b r g h j v k)) ,p))))
 								(ex (if ev? '(g k) '(v k)) (nth-or i (if ev? 7 6) (ex ns (body place n (is s) (is t)))))))))
-				`(slkStep ,(tset (closed s)) ,(tset (closed t)) ,p)))
+				`(slkRunStep ,(tset (closed s)) ,(tset (closed t)) ,p)))
 		(define (both place n s-is t-is) `(iand ,s-is ,t-is))
 		(theorem F slkVar ((G wff) (P X A M K class) (hx #"xSet X") (ha #"xSet A") (hg #"xSet M") (hk #"xSet K") (h #"G -> pr X A e. M"))
 			#"G -> slk_to P (sxm_ev (sxm_var X) M K) (sxm_rt A K)"
