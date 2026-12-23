@@ -1,0 +1,16 @@
+import "buffer.mm0";
+--| The bodies of the blocks of io.scm and stack-io.scm. 0: a new buffer. 1: exit 2. 2: exit 3
+def skb_0: class = $ yb_let u2 (yb_const u40 u100000000) (yb_let u1 (linux_amd64_mmap u2)
+  (yb_let u2 (yb_const u40 u800000000000) (yb_let (Tb1 u1) (yb_ltu u1 u2)
+  (yb_branch (Tb1 u1) (yb_jump (Tb1 u1) (sxd_from1 (sxd_cons u1 (sxd_cons u1 mz)))) (yb_jump u2 (sxd_from1 mz)))))) $;
+def skb_1: class = $ yb_let u1 (yb_const u40 u2) (linux_amd64_exit u1) $;
+def skb_2: class = $ yb_let u1 (yb_const u40 (Tb1 u1)) (linux_amd64_exit u1) $;
+--| 3: a read into the rest of the buffer; `skb_got` is what follows it
+def skb_got: class = $ yb_let (Tb1 u2) (yb_ltu (Tb1 u1) (Tb0 (Tb1 u1))) (yb_branch (Tb1 u2) (yb_jump u2 (sxd_from1 mz))
+  (yb_let (Tb1 u2) (yb_const u40 mz) (yb_let (Tb1 u2) (yb_eq (Tb0 (Tb1 u1)) (Tb1 u2)) (yb_branch (Tb1 u2)
+    (yb_let (Tb1 u2) (yb_const u40 u8) (yo_new u4 (Tb1 u2) u4 (sxd_from1 (sxd_from1 (sxd_cons u1 (sxd_cons u2 mz)))) u1 (sxd_from1 mz)))
+    (yb_let u2 (yb_add u2 (Tb0 (Tb1 u1))) (yb_jump (Tb1 u1) (sxd_from1 (sxd_cons u1 (sxd_cons u2 mz))))))))) $;
+def skb_3: class = $ yb_let (Tb1 u1) (yb_const u40 u100000000) (yb_let (Tb1 u1) (yb_add u1 (Tb1 u1))
+  (yb_let (Tb1 u1) (yb_sub (Tb1 u1) u2) (yb_let u4 (yb_const u40 mz)
+  (yb_let (Tb1 u2) (yb_const u40 mz) (yb_let (Tb1 u2) (yb_eq (Tb1 u1) (Tb1 u2)) (yb_branch (Tb1 u2) (yb_jump u1 (sxd_from1 mz))
+    (yb_let (Tb0 (Tb1 u1)) (linux_amd64_read u4 u2 (Tb1 u1)) skb_got))))))) $;

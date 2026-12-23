@@ -1,0 +1,6 @@
+import "exec.mm0";
+import "../../../../logic/word/lia.mm0";
+--| The arguments of block 3: the start of the buffer and the end of the octets in it
+def skl_env (A B: class): class = $ sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) B) mz)) $;
+--| The octets `A` were read so far. They begin a buffer of 2^32 octets at `P`, which ends by 2^47
+def skl_inv (M P A: class): wff = $ skm_buf M P u100000000 A /\ ~ paLT u800000000000 (pAdd P u100000000) $;

@@ -1,0 +1,10 @@
+import "blocks.mm0";
+--| Block 1 and block 2 end the run with 2 and with 3, whatever the environment is
+theorem skx_exit2 (Q: wff) (I T P R H M G B: class) (ev: $ Q -> pr B (pr (linux_amd64_exitEvent u2) mz) e. T $):
+  $ Q -> skr_run I T P R H M G skb_1 B $;
+theorem skx_exit3 (Q: wff) (I T P R H M G B: class) (ev: $ Q -> pr B (pr (linux_amd64_exitEvent (Tb1 u1)) mz) e. T $):
+  $ Q -> skr_run I T P R H M G skb_2 B $;
+theorem skx_to2 (Q: wff) (I T P R H M G B: class) (at: $ Q -> skv_is P u1 (pr (sxd_from1 mz) skb_1) $)
+  (ev: $ Q -> pr B (pr (linux_amd64_exitEvent u2) mz) e. T $): $ Q -> skr_run I T P R H M G (yb_jump u1 (sxd_from1 mz)) B $;
+theorem skx_to3 (Q: wff) (I T P R H M G B: class) (at: $ Q -> skv_is P u2 (pr (sxd_from1 mz) skb_2) $)
+  (ev: $ Q -> pr B (pr (linux_amd64_exitEvent (Tb1 u1)) mz) e. T $): $ Q -> skr_run I T P R H M G (yb_jump u2 (sxd_from1 mz)) B $;
