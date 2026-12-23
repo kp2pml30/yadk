@@ -133,7 +133,7 @@
 		(define (run-new o j k env x y vals j-set at one ev go)
 			(if (not (eq? (car k) 'oNew)) (error "exec: this is no ref_new:" k))
 			(let ((none (set-of-args '())) (slots (list-ref k 1)) (octets (list-ref k 2)) (to (list-ref k 3)) (xs (list-ref k 4)))
-				`(!! skr_new ,o ,j ,(num slots) ,(num octets) ,(num to) (skxFromSet ,(set-of-args xs)) ,(num (list-ref k 5)) ,none ,(num x) ,(num y)
+				`(!! skr_new ,o ,j ,(num slots) ,(num octets) ,(num to) (skxFromSet ,(set-of-args xs)) ,(num (list-ref k 5)) ,none ,(if (number? x) (num x) x) ,(num y)
 					,(set-of-types (cons ANY (map car vals))) ,j-set ,none ,(set-of-body (cadr (block-of 1)))
 					(iand ,(look env slots) ,(look env octets))
 					(iand (Lsyl skv_okFrom (Lsyl skv_okFrom ,(args-ok env xs))) (La1i (!! skv_noOne ,o)))
