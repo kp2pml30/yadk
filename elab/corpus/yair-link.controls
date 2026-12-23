@@ -19,6 +19,21 @@
 			"client-of-any-interface",
 			"theorem ma_exits (J F: class) (h e c: set) (laws: $ ac_laws J F $):",
 			"theorem ma_exits (J F: class) (h e c: set):"
+		],
+		[
+			"exits-with-another-code",
+			"lv_ends (yl_or ma_prog ac_prog) (Tb1 u1) $;",
+			"lv_ends (yl_or ma_prog ac_prog) u2 $;"
+		],
+		[
+			"library-hides-its-exit",
+			"$ ~ yl_does (yl_lo P1 os_prog N)",
+			"$ yl_does (yl_lo P1 os_prog N)"
+		],
+		[
+			"middle-library-hides-its-import",
+			"def la_C: class = $ nv_C la_c os_c $;",
+			"def la_C: class = $ mz $;"
 		]
 	],
 	"source": [
@@ -27,33 +42,33 @@
 			[
 				[
 					"example/link/acc.mm0",
-					"(yb_jumpInd u2 (sxd_from1 (sxd_cons u1 (sxd_cons u4 mz))))",
-					"(yb_jumpInd u2 (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1 u1) mz))))"
+					"(sxd_cons (Tb1 u2) (sxd_cons (Tb1 u1) mz))",
+					"(sxd_cons u4 (sxd_cons (Tb1 u1) mz))"
 				],
 				[
 					"example/link/acc.scm",
-					"(yb_jumpInd u2 (sxd_from1 (sxd_cons u1 (sxd_cons u4 mz))))",
-					"(yb_jumpInd u2 (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1 u1) mz))))"
+					"(sxd_cons (Tb1 u2) (sxd_cons (Tb1 u1) mz))",
+					"(sxd_cons u4 (sxd_cons (Tb1 u1) mz))"
 				],
 				[
 					"example/link/does.scm",
-					"(oJumpInd 2 (1 4))",
-					"(oJumpInd 2 (1 3))"
+					"(oJumpInd 2 (1 5 3))",
+					"(oJumpInd 2 (1 4 3))"
 				],
 				[
 					"example/link/does.scm",
-					",(set-of-args '(1 4))",
-					",(set-of-args '(1 3))"
+					",(set-of-args '(1 5 3))",
+					",(set-of-args '(1 4 3))"
 				],
 				[
 					"example/link/does.scm",
-					",(args-ok env4 '(1 4))",
-					",(args-ok env4 '(1 3))"
+					",(args-ok env5 '(1 5 3))",
+					",(args-ok env5 '(1 4 3))"
 				],
 				[
 					"example/link/does.scm",
-					",(jump-args env4 '(1 4))",
-					",(jump-args env4 '(1 3))"
+					",(jump-args env5 '(1 5 3))",
+					",(jump-args env5 '(1 4 3))"
 				]
 			],
 			"example/link/does",
@@ -105,6 +120,42 @@
 			"example/link/linked",
 			"maOwn",
 			"yl_has (ac_R J F) c"
+		],
+		[
+			"library-hides-its-exit",
+			[
+				[
+					"example/link/outside.mm0",
+					"$ nv_C os_c (linux_amd64_exitEvent (Tb1 (Tb1 u1))) $",
+					"$ mz $"
+				],
+				[
+					"example/link/outside.scm",
+					"(def F os_C () class #\"nv_C os_c (linux_amd64_exitEvent (Tb1 (Tb1 u1)))\")",
+					"(def F os_C () class #\"mz\")"
+				]
+			],
+			"example/link/outside",
+			"osExit",
+			"e. os_C, got pr "
+		],
+		[
+			"library-hides-its-import",
+			[
+				[
+					"example/link/layers.mm0",
+					"$ nv_C la_c os_c $",
+					"$ mz $"
+				],
+				[
+					"example/link/layers.scm",
+					"(def F la_C () class #\"nv_C la_c os_c\")",
+					"(def F la_C () class #\"mz\")"
+				]
+			],
+			"example/link/layers",
+			"laMore",
+			"pr la_c os_c e. la_C, got pr "
 		]
 	]
 }

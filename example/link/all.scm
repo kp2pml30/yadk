@@ -1,0 +1,10 @@
+(define-library (example link all)
+	(import (owl toplevel)
+		(core file)
+		(prefix (only (example link exits) F) example/link/exits:)
+		(prefix (only (example link layers) F) example/link/layers:))
+	(export F)
+	(begin
+		(define F (unit "example/link/all"))
+		(import-unit F example/link/exits:F)
+		(import-unit F example/link/layers:F)))

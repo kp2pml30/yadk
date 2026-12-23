@@ -1,6 +1,6 @@
 import "outside.mm0";
 --| 3 layers: the client 0 calls the library 2, which imports another, 1, that exits with 7. Each is proved with the import below it
---| alone, and linked from the top
+--| alone, and linked from the top. The calls never answer: that an answer crosses 2 links is in `yl_link`, but not shown here
 def la_c: class = $ pr (Tb1 (Tb1 u4)) mz $;
 def la_body: class = $ yb_let u1 (yb_const u40 mz) (yb_jump u1 (sxd_from1 mz)) $;
 def la_prog: class = $ yb_set mz u2 (pr (sxd_from1 mz) la_body) $;
