@@ -138,8 +138,8 @@ chmod +x "$s/cat.elf"
 grep -q '^theorem sx_cmd_t0: \$ sx_isList sxt_Nat (' "$s/cat/joined.mm0" || fail "cat: no typing of its input"
 grep -q '^theorem sx_cmd_result: \$ sxc_main (' "$s/cat/joined.mm0" || fail "cat: not about sxc_main"
 echo "ok: cat"
-rejected cat-out 'error[statement] in sx_cmd_o' "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-out.out" --control out
-judged cat-out 'error[statement] in sx_cmd_o' 'sx_cmd_o[0-9]*'
+rejected cat-out 'error[statement] in sx_cmd_op' "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-out.out" --control out
+judged cat-out 'error[statement] in sx_cmd_op' 'sx_cmd_op[0-9]*'
 rejected cat-result 'error[unify] in sx_cmd_result' "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-result.out" --control result
 judged cat-result 'error[unify] in sx_cmd_result'
 rejected cat-differ "the theorem's output differs from the run's" "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-differ.out" --control differ
