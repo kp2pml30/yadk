@@ -29,11 +29,11 @@
 # decided by proving its condition or its negation; sx_head, sx_argK;
 # a constructor def (body sx_node sym_S (ws_pr X1 .. mz)); a function: H_eq (premises -> H X.. = R) if
 # the environment has it, else a def without dummies, unfolded; such a def's arguments it uses only in
-# branches of its ws_if are not evaluated before, so only the branch taken is. Each call of a function on values is
+# branches of its ws_if, once on a path, are not evaluated before, so only the branch taken is. Each call of a function on values is
 # evaluated once; its proof is PREFIX_cN: H VALUES = VALUE from the 3rd use on, copied before or when short. Arguments
 # that are no values are evaluated first and rewritten by congruence: HEq or H_eq of that shape
-# (A = B -> .. -> H A.. = H B..), or H_cong (hypotheses), if the environment has it, else PREFIX_kN,
-# generated from the body of def H. A call on a compound value goes through the case lemma of H for
+# (A = B -> .. -> H A.. = H B..) or H_cong (hypotheses), if the environment has it, else by the body of def H;
+# all but the last as PREFIX_kN, with hypotheses. A call on a compound value goes through the case lemma of H for
 # the path its body takes there, made once: PREFIX_sN (premises) (zi: CALL = Vi) (ai: FACT): H SHAPE = R,
 # the body evaluated over variables; the calls it makes on the path and the facts on the variables that
 # no rule proves are hypotheses. The arguments start as variables: a test on one, or on a call's value, opens
@@ -444,31 +444,30 @@
 		# (values PROOF ST), PROOF of H A.. = H B.. from ps, of A1 = B1 .. or #false each
 		(define cong
 			(let ()
-				# (FORM NAME), FORM imp or inf
-				(define (cong-rule st h ps)
-					(let ((env (env-of st)) (eqn (sym h "Eq")) (ceq (sym h "_eq")) (cn (sym h "_cong")))
-						(cond
-							((assq h base-rules) => (λ (r) (values (cdr r) st)))
-							((memo st 'congs h) => (λ (r) (values r st)))
-							((cong-form env h eqn) => (λ (f) (values (list f eqn) st)))
-							((cong-form env h ceq) => (λ (f) (values (list f ceq) st)))
-							((cong-form env h cn) => (λ (f) (values (list f cn) st)))
-							((def-of env h) (make-cong st h (filter (λ (i) (list-ref ps i)) (iota 0 1 (length ps)))))
-							(else (error "sx-eval: no congruence for" h)))))
+				# (FORM NAME), FORM imp or inf, or (part NAME POSITIONS), or #false
+				(define (given st h)
+					(let* ((base (assq h base-rules))
+							(form (λ (name) (let ((f (cong-form (env-of st) h name))) (and f (list f name))))))
+						(or (and base (cdr base)) (memo st 'congs h) (form (sym h "Eq")) (form (sym h "_eq")) (form (sym h "_cong")))))
+
+				# with every argument's proof, mEqId's for one that does not change
+				(define (all-args st h ps) (zip (λ (p s) (or p (refl s))) ps (arg-sorts (env-of st) h)))
 
 				(define (cong st h ps)
-					(if (all not ps)
-						(values #f st)
-						(lets ((r st (cong-rule st h ps)) (args (zip (λ (p s) (or p (refl s))) ps (arg-sorts (env-of st) h))))
-							(case (car r)
-								((inf) (values (cons (cadr r) args) st))
-								((pinf) (values (cons (cadr r) (map (λ (i) (list-ref args i)) (caddr r))) st))
-								# only the arguments it varies; the others must be unchanged
-								((part)
-									(if (any (λ (i) (and (list-ref ps i) (not (memv i (caddr r))))) (iota 0 1 (length ps)))
-										(error "sx-eval: congruence" (cadr r) "keeps an argument that changes" h)
-										(values (proofs-of (cadr r) '() (map (λ (i) (list-ref args i)) (caddr r))) st)))
-								(else (values (proofs-of (cadr r) '() args) st))))))
+					(let ((r (given st h)))
+						(cond
+							((all not ps) (values #f st))
+							((and r (eq? (car r) 'inf)) (values (cons (cadr r) (all-args st h ps)) st))
+							(else
+								(lets ((name st (helper st h r (filter (λ (i) (list-ref ps i)) (iota 0 1 (length ps))))))
+									(values (cons name (filter (λ (p) p) ps)) st))))))
+
+				# (values PROOF ST) of H A.. = H B.. from ps by r, of the form imp or part
+				(define (by-imp st h r ps)
+					(let ((is (if (eq? (car r) 'part) (caddr r) (iota 0 1 (length ps)))) (args (all-args st h ps)))
+						(if (any (λ (i) (and (list-ref ps i) (not (memv i is)))) (iota 0 1 (length ps)))
+							(error "sx-eval: congruence" (cadr r) "keeps an argument that changes" h)
+							(values (proofs-of (cadr r) '() (map (λ (i) (list-ref args i)) is)) st))))
 
 				# the congruence of t, its variables those of vp: ((X . PROOF) ...)
 				(define (body-cong st t vp)
@@ -476,32 +475,34 @@
 						(values (let ((b (assq t vp))) (if b (cdr b) (error "sx-eval: a dummy in a body:" t))) st)
 						(lets ((ps st (gather st (λ (st x) (body-cong st x vp)) (cdr t)))) (cong st (car t) ps))))
 
-				# PREFIX_kN: (hi: Ai = Bi) for i in vary : H A.. = H A'.., A' A with Bi at i, by H's body; once
-				# per H and vary
-				(define (make-cong st h vary)
+				# PREFIX_kN: (hi: Ai = Bi) for i in vary : H A.. = H A'.., A' A with Bi at i, by r, or by H's body
+				# without; once per H and vary. Its hypotheses are proved when H A.. is known, unlike those of an
+				# ax_mp, so an argument that H ignores is known too
+				(define (helper st h r vary)
 					(lets ((env (env-of st)) (d (def-of env h)) (k (fold (λ (s i) (sym s "/" i)) h vary)))
 						(cond
-							((memo st 'pcongs k) => (λ (r) (values r st)))
-							((not (open-body? d)) (error "sx-eval: no body without dummies for the congruence of" h))
+							((memo st 'pcongs k) => (λ (name) (values name st)))
+							((not (or r (open-body? d))) (error "sx-eval: no congruence, and no body without dummies for one, of" h))
 							(else
-								(lets ((n (length (def-args d))) (sorts (arg-sorts env h))
+								(lets ((sorts (arg-sorts env h)) (n (length sorts))
 										(names (λ (x) (map (λ (i) (sym x i)) (iota 1 1 (+ n 1)))))
 										(as (names "A")) (bs (names "B")) (hs (names "h"))
 										(at (λ (i) (memv i vary)))
 										(bs2 (map (λ (i) (if (at i) (list-ref bs i) (list-ref as i))) (iota 0 1 n)))
 										(rel (λ (s) (if (eq? s 'wff) 'wb 'wceq)))
-										(p st (body-cong st (def-value d) (zip (λ (a i) (cons a (and (at i) (list-ref hs i)))) (def-args d) (iota 0 1 n))))
-										(name st (fresh st "k"))
-										(rule (list 'pinf name vary)))
-									(values rule
+										(ps (map (λ (i) (and (at i) (list-ref hs i))) (iota 0 1 n)))
+										(p st (if r (by-imp st h r ps) (body-cong st (def-value d) (zip cons (def-args d) ps))))
+										(name st (fresh st "k")))
+									(values name
 										(remember
 											(emit st 'local name
 												(append (zip (λ (a s) (list 'reg a s '())) as sorts)
 													(map (λ (i) (list 'reg (list-ref bs i) (list-ref sorts i) '())) vary))
 												(map (λ (i) (list (list-ref hs i) (list (rel (list-ref sorts i)) (list-ref as i) (list-ref bs i)))) vary)
 												(list (rel (ret-sort env h)) (cons h as) (cons h bs2))
-												(or p (refl (ret-sort env h))))
-											'pcongs k rule)))))))
+												# the 2 sides are 1 body, that of an H that ignores what changes
+												(or p (list '! (refl (ret-sort env h)) (subst (def-value d) (zip cons (def-args d) as)))))
+											'pcongs k name)))))))
 
 				cong))
 
@@ -616,8 +617,18 @@
 						(if (not (open-body? d)) (error "sx-eval: no equation and no body without dummies for" h))
 						(values #f '() '() (subst (def-value d) (zip cons (def-args d) vs)))))))
 
+		# how often a path of body t uses x at most
+		(define (uses x t)
+			(cond
+				((symbol? t) (if (eq? t x) 1 0))
+				((not (pair? t)) 0)
+				((and (eq? (car t) 'ws_if) (= (length t) 4))
+					(+ (uses x (cadr t)) (max (uses x (caddr t)) (uses x (cadddr t)))))
+				(else (fold (λ (n y) (+ n (uses x y))) 0 (cdr t)))))
+
 		# (values IS ST): the positions of the parameters of def h, a body without dummies and no equation, that
-		# occur only in the branches of a ws_if of it; '() for any other head
+		# occur only in the branches of a ws_if of it, and at most once on a path, as each use evaluates the
+		# argument again; '() for any other head
 		(define (lazy-of st h)
 			(let ((m (memo st 'lazy h)))
 				(if m
@@ -632,7 +643,7 @@
 															((and (eq? (car t) 'ws_if) (= (length t) 4))
 																(walk (cadddr t) #t (walk (caddr t) #t (walk (cadr t) in acc))))
 															(else (fold (λ (acc x) (walk x in acc)) acc (cdr t)))))))
-										(filter (λ (i) (not (memq (list-ref xs i) strict))) (iota 0 1 (length xs))))
+										(filter (λ (i) (let ((x (list-ref xs i))) (and (not (memq x strict)) (<= (uses x (def-value d)) 1)))) (iota 0 1 (length xs))))
 									'())))
 						(values is (remember st 'lazy h is))))))
 
@@ -1106,7 +1117,7 @@
 						((wceq)
 							(lets ((a pa st (sx-eval st (cadr c))) (b pb st (sx-eval st (caddr c))))
 								(if (same? st a b)
-									(values #t (cond ((not pb) (or pa 'mEqId)) ((not pa) (list 'sxe_sym pb)) (else (list 'sxe_eqJoin pa pb))) st)
+									(values #t (cond ((not pb) (or pa (list '! 'mEqId a))) ((not pa) (list 'sxe_sym pb)) (else (list 'sxe_eqJoin pa pb))) st)
 									(lets ((n st (ne st a b all-facts)))
 										(cond
 											((and (not n) (ground? st a) (ground? st b)) (error "sx-eval: no proof that these differ:" (list a b)))
@@ -1115,7 +1126,7 @@
 											(else (values #f n st)))))))
 						((wn)
 							(lets ((b p st (decide st (cadr c))))
-								(cond ((eq? b 'unknown) (values b #f st)) (b (values #f (list 'ax_mp p 'notnot1) st)) (else (values #t p st)))))
+								(cond ((eq? b 'unknown) (values b #f st)) (b (values #f (list 'sxe_notnot p) st)) (else (values #t p st)))))
 						((wa)
 							(lets ((a pa st (decide st (cadr c))))
 								(cond

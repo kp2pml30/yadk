@@ -16,6 +16,7 @@ theorem sxe_nanR (a b: wff) (h: $ ~ b $): $ ~ (a /\ b) $;
 theorem sxe_orL (a b: wff) (h: $ a $): $ a \/ b $;
 theorem sxe_orR (a b: wff) (h: $ b $): $ a \/ b $;
 theorem sxe_nor (a b: wff) (h: $ ~ a $) (k: $ ~ b $): $ ~ (a \/ b) $;
+theorem sxe_notnot (a: wff) (h: $ a $): $ ~~a $;
 theorem sxe_msNe (A B: class) (h: $ pNat A $) (k: $ pNat B $) (n: $ ~ A = B $): $ ~ ms A = ms B $;
 theorem sxe_tb0Nat (A: class) (h: $ pNat A $): $ pNat (Tb0 A) $;
 theorem sxe_tb1Nat (A: class) (h: $ pNat A $): $ pNat (Tb1 A) $;
