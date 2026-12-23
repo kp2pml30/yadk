@@ -41,7 +41,7 @@
 					(mpbid (Lsyl congr_obl_low (iand (Lsyl anl (xInjD ,V ,V ,V ,V (mEqTrd (opsSym (Lsyl anl anrl)) (Lsyl anr anll)))) ,same)) anrr)
 					(sylc xElL (Lsyl xEq2 (Lsyl anr anrl)) (Lsyl anrr anl))))
 
-		(theorem F obl_has ((L A G N M class) (bound j k t a u y set))
+		(theorem F obl_hasArg ((L A G N M class) (bound j k t a u y set))
 			#"obl_names L A G N /\ (yb_argsOk G (sxd_from1 M) /\ pr j k e. M) -> E. t E. a E. u E. y ((obl_low t u /\ pr (ms (ms k)) (pr u y) e. N) /\ pr k (pr t a) e. G)"
 			`(!! opsUse i (La1i obl_msSet) @ Lmpd ,(mps '(!! obl_okHas i k v) (pth 'anl 'anr 'anl) '(mpbird (Lsyl obl_fromUp anr) (Lsyl anrr anl))) @ !! opsElim v @ exp @
 				Lmpd (Lmpd anr (Lsyl (!! eal v) (Lsyl (!! eal k) ,(pth 'anl 'anl 'anl)))) @ !! opsElim w @ exp @
@@ -74,7 +74,7 @@
 					Lmpd (Lsyl (bi1i (!! obl_argsAt z ,V ,VV)) anr) @ !! opsElim z @ exp @
 					Lmpd (Lsyl (bi1i (!! obl_frontAt j)) anrl) @ eord (eord ,(own 'orld at-p) ,(own 'orrd at-q)) @ !! opsElim j @ exp @
 					Lmpd (mpbid (Lsyl (!! eal z) (Lsyl (!! eal j) ,(up-of (pth (up 3) 'anl)))) anrr) @ !! opsElim k @ exp @
-					Lmpd (Lsyl (!! obl_has j k t a u y) (iand ,(names-of-g (pth (up 4) 'anl)) (iand ,(ok-of (pth (up 4) 'anl)) anrl))) @
+					Lmpd (Lsyl (!! obl_hasArg j k t a u y) (iand ,(names-of-g (pth (up 4) 'anl)) (iand ,(ok-of (pth (up 4) 'anl)) anrl))) @
 					!! opsElim t @ !! opsElim a @ !! opsElim u @ !! opsElim y @ exp @
 					Lmpd (Lmpd (mpbird (Lsyl (!! obl_typedAt j t a k) ,(types-of (pth (up 5) 'anl))) (Lsyl (!! iex a) (Lsyl (!! iex k) (iand (Lsyl anrl anl) anrr))))
 						(Lsyl (!! eal t) (Lsyl (!! eal j) ,(fst (lows-of (pth (up 5) 'anl)))))) @ !! opsElim u2 @ exp @
