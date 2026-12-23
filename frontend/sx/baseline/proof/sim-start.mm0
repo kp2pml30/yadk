@@ -1,0 +1,8 @@
+import "placed.mm0";
+import "../../source/det.mm0";
+--| Block 29, which `skl_enter` (inout.mm0) goes to with the input's value above the return block 10: the source gets there too,
+--| by the steps of the call of function 0
+theorem sks_start {d l t: set} (X Q: class) (w: set):
+  $ sx_isList sxt_SFun X /\ sk_compile X = sx_Some Q -> E. d E. l E. t (
+    (skq_placed Q (sk_arities X) (Tb1 (Tb0 (Tb1 (Tb1 u1)))) d l /\
+      sks_sim Q (sk_arities X) d (pr (skd_val w) (pr (skd_ret (Tb0 (Tb1 u2))) mz)) t) /\ sks_ran X w t) $;

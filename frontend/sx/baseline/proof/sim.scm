@@ -27,7 +27,7 @@
 		(def F sks_kont ((Q A K V Z C class)) wff #"sx_ind (sks_kontRule Q A) (sks_node K V Z C)")
 		(def F sks_from ((M P R class) (dummy x y set)) wff #"A. x A. y (pNat x -> (pr (pAdd P x) y e. M <-> pr x y e. R))")
 		(def F sks_past ((M P U G class) (dummy x q j h set)) wff
-			#"A. x A. q A. j (paLT x P -> pr x (pr q j) e. M -> ~ E. h sxm_binds q U G h)")
+			#"pNat P /\ A. x A. q A. j (paLT x P -> pr x (pr q j) e. M -> ~ E. h sxm_binds q U G h)")
 		(def F sks_fieldsRule ((V Z class) (dummy i y q m f l s w d t a b x set)) class
 			#"relationClass i y (y = pr sx_Nil (pr sxm_pNil mz) \/ E. q E. m E. f E. l E. s E. w E. d E. t E. a E. b E. x (((pr l (pr s w) e. i /\ (natv (sk_size V) = pAdd (ms (natv m)) d /\ skd_drop d Z (pr (skd_val (pr t a)) x))) /\ (skd_drop (natv f) a b /\ skd_len (natv (sk_count q)) b)) /\ y = pr (sx_Cons (sx_fields q m f) l) (pr (sxm_pArg (srd_pat q) s) (pr b w))))")
 		(def F sks_fields ((V Z L S W class)) wff #"sx_ind (sks_fieldsRule V Z) (pr L (pr S W))")
@@ -47,7 +47,7 @@
 		(def F sks_rows ((Q A D Z S class) (dummy m p b u g c set)) wff
 			#"E. m E. p E. b E. u E. g E. c (S = sxm_rt u (pr (sxm_kMatch m b g) c) /\ (sks_past m p u g /\ sks_row Q A D Z m p b u g c))")
 		(def F sks_pats ((Q A D Z S class) (dummy m p b u g c l v n a f e q j h s w x y d set)) wff
-			#"E. m E. p E. b E. u E. g E. c E. l E. v E. n E. a E. f E. e E. q E. j E. h E. s E. w E. x (((D = sx_dPats l v n a f e /\ S = sxm_rt u (pr (sxm_kMatch m b g) c)) /\ ((sks_past m p u g /\ pr p (pr q j) e. m) /\ sxm_nth j b (srd_exp e))) /\ (((sks_env v h Z /\ sks_kont Q A (sx_kRet n) v Z c) /\ (sks_asks v Z l s w /\ A. y (sxm_binds q u g y <-> sxm_binds s w h y))) /\ (skd_drop (natv a) Z x /\ (natv f = Tb1 (Tb1 (Tb1 u1)) \/ E. d E. y (skq_placed Q A (natv f) d y /\ sks_row Q A d x m (ms p) b u g c)))))")
+			#"E. m E. p E. b E. u E. g E. c E. l E. v E. n E. a E. f E. e E. q E. j E. h E. s E. w E. x (((D = sx_dPats l v n a f e /\ S = sxm_rt u (pr (sxm_kMatch m b g) c)) /\ ((sks_past m p u g /\ skv_is m p (pr q j)) /\ sxm_nth j b (srd_exp e))) /\ (((sks_env v h Z /\ sks_kont Q A (sx_kRet n) v Z c) /\ (sks_asks v Z l s w /\ A. y (sxm_binds q u g y <-> sxm_binds s w h y))) /\ (skd_drop (natv a) Z x /\ (natv f = Tb1 (Tb1 (Tb1 u1)) \/ E. d E. y (skq_placed Q A (natv f) d y /\ sks_row Q A d x m (ms p) b u g c)))))")
 		(def F sks_sim ((Q A D Z S class)) wff
 			#"(sks_eval Q A D Z S \/ sks_spine Q A D Z S) \/ (sks_give Q A D Z S \/ (sks_rows Q A D Z S \/ sks_pats Q A D Z S))")
 		(def F sks_ran ((X W S class) (dummy s t set)) wff
