@@ -1,7 +1,8 @@
 import "says.mm0";
 import "cat.mm0";
 --| When the SX compiler gave the octets `Elf` for a text of cat's program, that ELF copies: for a history `h` that read `i`,
---| the octets of a list `X`, and wrote `b`, `b` is a start of `i`, after exit 0 it is `i`, and there is no exit 1
+--| the octets of a list `X`, and wrote `b`, `b` is a start of `i`, after exit 0 it is `i`, and there is no exit 1. The ELF may
+--| still exit with 2 or 3 after a part of it, or never exit
 theorem cat_says (Text Elf: class) (X: class) {i: set} (h b: set)
   (t: $ sx_isList abs_byte Text $) (r: $ sxv_main Text = sx_ok Elf $) (p: $ ex_program (sx_arg1 (rd_text Text)) = sx_Some cat_prog $):
   $ sx_isList abs_byte X -> (h ec. elf_traces (sxd_bytes Elf) /\ i = sxd_bytes X) /\ (io_in h i /\ io_out h b) ->
