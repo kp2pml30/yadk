@@ -1,11 +1,13 @@
 # ya-elab -I . -I elab bootstrap/yair-compiler/mm0.scm [--write]: the .mm0 of each unit of exports and links against what its
 # generators print, or written
 (import (owl toplevel) (ya sys) (only (bootstrap sx export mm0) items-mm0) (only (bootstrap sx export export) sx-export)
-	(only (frontend yair text program) sx-yair-program) (only (frontend yair text check) sx-yair-check)
+	(only (frontend yair text bottom) sx-yair-low) (only (frontend yair text program) sx-yair-program)
+	(only (frontend yair text check) sx-yair-check)
 	(only (bootstrap yair-compiler main) sx-yair-compiler) (only (bootstrap yair-compiler link gen) link-yair yair-main yair-link))
 
 (define units
-	(list (list "frontend/yair/text/export/program.mm0" (sx-export sx-yair-program "" '()))
+	(list (list "frontend/yair/text/export/bottom.mm0" (sx-export sx-yair-low "" '()))
+		(list "frontend/yair/text/export/program.mm0" (sx-export sx-yair-program "" '()))
 		(list "frontend/yair/text/export/check.mm0" (sx-export sx-yair-check "" '()))
 		(list "bootstrap/yair-compiler/export.mm0" (sx-export sx-yair-compiler "" '()))
 		# the units between these have no public statements

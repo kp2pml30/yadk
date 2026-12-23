@@ -1,11 +1,11 @@
 # A 2nd reading of YAIR's text: random programs of well-typed blocks, printed with other names each time and spaces and comments
-# anywhere. The reader must give each one back, the check of types and the backend must take it. The printer knows the
-# spelling of each op by itself
+# anywhere, every other one with objects. The reader must give each one back, the check of types, the lowering and the backend
+# must take it. The printer knows the spelling of each op by itself
 # Usage: ya-elab -I . THIS COUNT SEED [DIR]: with DIR the programs have only ops of the core and `int`, and those that end, by
 # eval.scm, become DIR/N.yair and DIR/N.status
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (frontend sx text read) (frontend yair text program) (frontend yair text check)
-	(backend amd64-bootstrap image) (elab tests yair-text eval))
+	(only (bootstrap yair-compiler main) yc-lower) (backend amd64-bootstrap image) (elab tests yair-text eval))
 
 (define (str n) (number->string n 10))
 (define (sx-list l) (foldr (λ (x r) (list 'Cons x r)) 'Nil l))
@@ -15,19 +15,28 @@
 (define (rnd s n) (let ((t (modulo (+ (* s 6364136223846793005) 1442695040888963407) 18446744073709551616))) (values t (modulo (quotient t 4294967296) n))))
 (define (pick s l) (lets ((s i (rnd s (length l)))) (values s (list-ref l i))))
 
-# -- Types: a width, or `(code TYPE ...)`
+# KINDS of ops: only those of the core and `int` that need no object, all those of the bottom, those with objects
+(define pure 11)
+(define bottom 20)
+(define objects 30)
+
+# -- Types: a width, `any`, or `(code TYPE ...)`
 
 (define widths '(1 1 7 8 8 32 63 64 64 64 64))
-(define (types s n depth)
+(define (types s n depth kinds)
 	(if (= n 0) (values s '())
 		(lets ((s k (rnd s 5)) (s m (rnd s 3))
-				(s t (if (or (> k 0) (= depth 0)) (pick s widths) (lets ((s ts (types s m (- depth 1)))) (values s (cons 'code ts)))))
-				(s r (types s (- n 1) depth)))
+				(s t
+					(if (or (> k 0) (= depth 0)) (pick s (if (= kinds objects) (append '(any any any any) widths) widths))
+						(lets ((s ts (types s m (- depth 1) kinds))) (values s (cons 'code ts)))))
+				(s r (types s (- n 1) depth kinds)))
 			(values s (cons t r)))))
-(define (sx-types ts)
-	(sx-list (map (λ (t) (if (number? t) (list 'bBv (number->nat t)) (list 'bCodeOf (sx-types (cdr t))))) ts)))
+(define (sx-types ts bv code)
+	(sx-list
+		(map (λ (t) (cond ((number? t) (list bv (number->nat t))) ((pair? t) (list code (sx-types (cdr t) bv code))) (else 'oAny))) ts)))
+(define (object-types ts) (sx-types ts 'oBv 'oCodeOf))
 (define (block-name b) (string->symbol (string-append "b" (str b))))
-(define (type-text t) (if (number? t) (list 'bv t) (cons 'code (map type-text (cdr t)))))
+(define (type-text t) (cond ((number? t) (list 'bv t)) ((pair? t) (cons 'code (map type-text (cdr t)))) (else t)))
 
 # -- Bodies. The scope E is ((POSITION TYPE NAME) ...). A step gives the program as SX data and its text as a datum
 
@@ -42,31 +51,60 @@
 					(lets ((s n (rnd s 1000000))) (values s (string->symbol (string-append (if (< k 4) "v" "a-long-name_") (str n))))))))
 		(if (memq x (map caddr e)) (fresh s e) (values s x))))
 
-# (values S OP TEXT TYPE), the type #false for none. KINDS is 20, or 11 for only the ops of the core and `int`
+# an op on objects, as `an-op`, by K from 20 on
+(define (object-op s k e)
+	(lets ((anys (of-type e 'any)) (s i (pick s (of-type e 64))) (s one (rnd s 2)) (bytes (if (= one 0) 1 8)) (n (* 8 bytes)) (v (of-type e n)))
+		(define (empty) (values s 'oEmpty '(ref_empty) 'any))
+		(cond
+			((= k 20) (values s '(bConst (B0 (B0 (B0 (B0 (B0 (B0 (B1 Z))))))) (B1 (B1 (B1 Z)))) '(ref_kind) 64))
+			((= k 21)
+				(let ((l (filter (λ (b) (not (number? (cadr b)))) e)))
+					(if (null? l) (empty) (lets ((s x (pick s l))) (values s (list 'oToAny (position x)) (list 'to-any (caddr x)) 'any)))))
+			((or (null? anys) (= k 22)) (empty))
+			(else
+				(lets ((s x (pick s anys)) (s y (pick s anys)))
+					(cond
+						((= k 23)
+							(lets ((s m (rnd s 3)) (s ts (types s m 1 objects)))
+								(values s (list 'oCast (object-types ts) (position x)) (list 'cast (type-text (cons 'code ts)) (caddr x)) (cons 'code ts))))
+						((= k 24) (values s (list 'oSame (position x) (position y)) (list 'any-eq (caddr x) (caddr y)) 1))
+						((= k 25) (values s (list 'oGet (position x) (position i)) (list 'any-read-slot (caddr x) (caddr i)) 'any))
+						((= k 26) (values s (list 'oSet (position x) (position i) (position y)) (list 'any-write-slot (caddr x) (caddr i) (caddr y)) #false))
+						((or (= k 27) (null? v))
+							(values s (list 'oLoad (number->nat bytes) (position x) (position i)) (list 'any-read-octets n (caddr x) (caddr i)) n))
+						(else
+							(lets ((s w (pick s v)))
+								(values s (list 'oStore (number->nat bytes) (position x) (position i) (position w))
+									(list 'any-write-octets n (caddr x) (caddr i) (caddr w)) #false)))))))))
+
+# (values S OP TEXT TYPE), the type #false for none
 (define (an-op s e heads kinds)
 	(lets ((s k (rnd s kinds)) (s w (rnd s (length (words e)))) (y (list-ref (words e) w)) (n (cadr y)) (s z (pick s (of-type e n)))
 			(ptrs (of-type e 64)) (codes (filter (λ (b) (pair? (cadr b))) e)))
 		(define (two con name t)
 			(values s (append (list con) (if (memq con '(bAdd bSub)) (list (number->nat n)) '()) (list (position y) (position z))) (list name (caddr y) (caddr z)) t))
 		(define (constant)
-			(lets ((s n (pick s widths)) (s v (rnd s 65536)) (s big (rnd s 3)) (v (if (= big 0) (- (expt 2 n) 1) (modulo v (expt 2 n)))))
+			# the lowering takes no constant of 64 bits above 2^61 - 3 as the index of a slot
+			(lets ((s n (pick s widths)) (s v (rnd s 65536)) (s big (rnd s 3)) (top (expt 2 (if (= kinds objects) (min n 60) n)))
+					(v (if (= big 0) (- top 1) (modulo v top))))
 				(values s (list 'bConst (number->nat n) (number->nat v)) (list 'const n v) n)))
 		(cond
-			((or (null? ptrs) (< k 2)) (constant))
+			((or (null? ptrs) (< k 2) (and (= kinds objects) (memv k '(11 12)))) (constant))
+			((>= k 20) (object-op s k e))
 			((= k 2) (two 'bAdd 'int_add n)) ((= k 3) (two 'bSub 'int_sub n)) ((= k 4) (two 'bEq 'int_eq 1)) ((= k 5) (two 'bLtu 'int_ltu 1))
 			((= k 6) (lets ((s m (rnd s (- 65 n))) (m (+ n m))) (values s (list 'bZext (number->nat m) (position y)) (list 'int_zext m (caddr y)) m)))
 			((= k 7) (lets ((s m (rnd s n)) (m (+ m 1))) (values s (list 'bTrunc (number->nat m) (position y)) (list 'int_trunc m (caddr y)) m)))
 			((= k 8) (lets ((s c (rnd s 70))) (values s (list 'bShl (number->nat n) (number->nat c) (position y)) (list 'int_shl c (caddr y)) n)))
 			((= k 9) (lets ((s c (rnd s 70))) (values s (list 'bLshr (number->nat c) (position y)) (list 'int_lshr c (caddr y)) n)))
-			((= k 10) (lets ((s b (rnd s (length heads)))) (values s (list 'bAddr (number->nat b)) (list 'addr (block-name b)) (cons 'code (list-ref heads b)))))
+			((= k 10) (lets ((s b (rnd s (length heads)))) (values s (list 'oAddr (number->nat b)) (list 'addr (block-name b)) (cons 'code (list-ref heads b)))))
 			((and (= k 11) (pair? codes)) (lets ((s c (pick s codes))) (values s (list 'bWord (position c)) (list 'code_ptr_word (caddr c)) 64)))
 			(else
 				(lets ((s p (pick s ptrs)) (s q (pick s ptrs)) (s r (pick s ptrs)) (s one (rnd s 2)) (bytes (if (= one 0) 1 8)) (v (of-type e (* 8 bytes))))
 					(define (three con name) (values s (list con (position p) (position q) (position r)) (list name (caddr p) (caddr q) (caddr r)) 64))
 					(cond
 						((= k 12)
-							(lets ((s n (rnd s 3)) (s ts (types s n 1)))
-								(values s (list 'bCode (sx-types ts) (position p)) (list 'code_ptr_code (type-text (cons 'code ts)) (caddr p)) (cons 'code ts))))
+							(lets ((s n (rnd s 3)) (s ts (types s n 1 kinds)))
+								(values s (list 'bCode (sx-types ts 'bBv 'bCodeOf) (position p)) (list 'code_ptr_code (type-text (cons 'code ts)) (caddr p)) (cons 'code ts))))
 						((= k 13) (values s (list 'bLoad (position p) (number->nat bytes)) (list 'mem_raw_load (caddr p) bytes 'na) (* 8 bytes)))
 						((and (< k 16) (pair? v))
 							(lets ((s x (pick s v))) (values s (list 'bStore (position p) (number->nat bytes) (position x)) (list 'mem_raw_store (caddr p) bytes (caddr x) 'na) #false)))
@@ -97,28 +135,41 @@
 					(cons (list 'let (d (+ k 3)) (list 'int_sub (d (+ k 2)) (d k)))
 						(cons (list 'let (d (+ k 2)) (list 'int_shl 5 (d k))) (cons (list 'let (d (+ k 1)) (list 'int_zext 64 (caddr (car l)))) out))))))))
 
-# (values S TERM ITEMS): SIZE more items, the next position I. With KINDS 11 the text of an exit is that of `digest` and TERM
-# is not for use
+(define (sx-op f) (if (and (pair? f) (memq (car f) '(bConst bAdd bSub bEq bLtu bZext bTrunc bShl bLshr bWord bCode bLoad bStore bForget bRead bWrite bMmap))) (list 'oB f) f))
+# (values S B XS) for a block that takes names in scope behind the types FIRST, B #false if the one that S picks does not
+(define (a-target s first heads e)
+	(lets ((s b (rnd s (length heads))) (ts (list-ref heads b)) (k (length first)))
+		(if (and (>= (length ts) k) (equal? (take ts k) first))
+			(lets ((s xs (arguments s (drop ts k) e))) (values s (and xs b) xs))
+			(values s #false #false))))
+(define (sx-names xs) (sx-list (map position xs)))
+
+# (values S TERM ITEMS): SIZE more items, the next position I. With the kinds `pure` the text of an exit is that of `digest` and
+# TERM is not for use
 (define (a-body s e i size heads kinds)
 	(lets ((s k (rnd s 6)) (bits (of-type e 1)))
 		(cond
 			((and (= k 0) (pair? bits) (> size 0))
 				(lets ((s c (pick s bits)) (half (quotient size 2)) (s t text (a-body s e i half heads kinds)) (s u text2 (a-body s e i half heads kinds)))
-					(values s (list 'bBranch (position c) t u) (list (list 'branch (caddr c) text text2)))))
+					(values s (list 'oBranch (position c) t u) (list (list 'branch (caddr c) text text2)))))
 			((or (> size 0) (null? (of-type e 64)))
 				(lets ((s f text t (if (null? (words e)) (values s '(bConst (B0 (B0 (B0 (B0 (B0 (B0 (B1 Z))))))) Z) '(const 64 0) 64) (an-op s e heads kinds))))
 					(if t
 						(lets ((s x (fresh s e)) (s k rest (a-body s (cons (list i t x) e) (+ i 1) (- size 1) heads kinds)))
-							(values s (list 'bLet (number->nat i) f k) (cons (list 'let x text) rest)))
-						(lets ((s k rest (a-body s e i (- size 1) heads kinds))) (values s (list 'bDo f k) (cons text rest))))))
+							(values s (list 'oLet (number->nat i) (sx-op f) k) (cons (list 'let x text) rest)))
+						(lets ((s k rest (a-body s e i (- size 1) heads kinds))) (values s (list 'oDo (sx-op f) k) (cons text rest))))))
 			(else
-				(lets ((s b (rnd s (length heads))) (s xs (arguments s (list-ref heads b) e)) (s v (pick s (of-type e 64)))
+				(lets ((s b xs (a-target s '() heads e)) (s v (pick s (of-type e 64)))
 						(codes (filter (λ (b) (pair? (cadr b))) e)) (s j (if (null? codes) (values s #false) (pick s codes)))
-						(s ys (if j (arguments s (cdr (cadr j)) e) (values s #false))))
+						(s ys (if j (arguments s (cdr (cadr j)) e) (values s #false)))
+						(s h as (if (= kinds objects) (a-target s '(any) heads e) (values s #false #false))) (s w (pick s (of-type e 64))))
 					(cond
-						((and ys (< k 4)) (values s (list 'bJumpInd (position j) (sx-list (map position ys))) (list (list 'jump-indirect (caddr j) (map caddr ys)))))
-						(xs (values s (list 'bJump (number->nat b) (sx-list (map position xs))) (list (list 'jump (block-name b) (map caddr xs)))))
-						(else (values s (list 'bExit (position v)) (if (= kinds 11) (digest e) (list (list 'linux_amd64_exit (caddr v))))))))))))
+						((and h b)
+							(values s (list 'oNew (position v) (position w) (number->nat h) (sx-names as) (number->nat b) (sx-names xs))
+								(list (list 'ref_new (caddr v) (caddr w) (list (block-name h) (map caddr as)) (list (block-name b) (map caddr xs))))))
+						((and ys (< k 4)) (values s (list 'oJumpInd (position j) (sx-names ys)) (list (list 'jump-indirect (caddr j) (map caddr ys)))))
+						(b (values s (list 'oJump (number->nat b) (sx-names xs)) (list (list 'jump (block-name b) (map caddr xs)))))
+						(else (values s (list 'oExit (position v)) (if (= kinds pure) (digest e) (list (list 'linux_amd64_exit (caddr v))))))))))))
 
 (define (scope s ts i e)
 	(if (null? ts) (values s e) (lets ((s x (fresh s e))) (scope s (cdr ts) (+ i 1) (cons (list i (car ts) x) e)))))
@@ -127,18 +178,18 @@
 	(if (= l (length heads)) (values s '() '())
 		(lets ((ts (list-ref heads l)) (s e (scope s ts 1 '())) (s size (rnd s 25)) (s t items (a-body s e (+ (length ts) 1) size heads kinds))
 				(s bs texts (blocks s (+ l 1) heads kinds)))
-			(values s (cons (list 'bBlock (sx-types ts) t) bs)
+			(values s (cons (list 'oBlock (object-types ts) t) bs)
 				(cons (cons 'block (cons (block-name l) (cons (map (λ (b) (list (caddr b) (type-text (cadr b)))) (reverse e)) items))) texts)))))
-(define (some-heads s n)
-	(if (= n 0) (values s '()) (lets ((s k (rnd s 5)) (s ts (types s k 2)) (s r (some-heads s (- n 1)))) (values s (cons ts r)))))
+(define (some-heads s n kinds)
+	(if (= n 0) (values s '()) (lets ((s k (rnd s 5)) (s ts (types s k 2 kinds)) (s r (some-heads s (- n 1) kinds))) (values s (cons ts r)))))
 # the dialects among the forms, at any place
 (define (mix s ds forms)
 	(cond
 		((null? ds) (values s forms))
 		(else (lets ((s i (rnd s (+ (length forms) 1)))) (mix s (cdr ds) (append (take forms i) (cons (list 'dialect (car ds)) (drop forms i))))))))
 (define (a-program s kinds)
-	(lets ((s n (rnd s 6)) (s heads (some-heads s n)) (s bs texts (blocks s 0 (cons '() heads) kinds))
-			(s forms (mix s '(int mem_raw code_ptr linux_amd64) texts)))
+	(lets ((s n (rnd s 6)) (s heads (some-heads s n kinds)) (s bs texts (blocks s 0 (cons '() heads) kinds))
+			(s forms (mix s (cons (if (= kinds objects) 'ref 'code_ptr) '(int mem_raw linux_amd64)) texts)))
 		(values s (sx-list bs) forms)))
 
 # -- The text of a datum, with some blanks between its parts
@@ -164,19 +215,23 @@
 # the programs as data against their texts, all octets of which it gives
 (define (check n s octets)
 	(if (= n 0) octets
-		(lets ((s p forms (a-program s 20)) (s out (text s forms)) (d (rd-text (nats (string->bytes out)))))
+		(lets ((s p forms (a-program s (if (even? n) objects bottom))) (s out (text s forms)) (d (rd-text (nats (string->bytes out)))))
 			(define (fail why) (error (string-append "yair-text random: " why) out))
 			(if (eq? d 'None) (fail "not datums")
 				(let ((r (yr-program (cadr d))))
 					(cond
 						((not (equal? r (list 'yIs p))) (fail (string-append "another program: " (list->string (render r '())) "\nand not " (list->string (render p '())))))
 						((not (eq? (yk-program p) 'ykOk)) (fail (string-append "the check refuses it: " (list->string (render (yk-program p) '())))))
-						((eq? (ab-image p) 'None) (fail "the backend refuses it"))
-						(else (check (- n 1) s (+ octets (string-length out))))))))))
+						(else
+							(let ((b (yc-lower p)))
+								(cond
+									((eq? b 'None) (fail "the lowering refuses it"))
+									((eq? (ab-image (cadr b)) 'None) (fail "the backend refuses it"))
+									(else (check (- n 1) s (+ octets (string-length out)))))))))))))
 # writes those that end, and gives how many they are
 (define (write-runs fs dir n s runs)
 	(if (= n 0) runs
-		(lets ((s _ forms (a-program s 11)) (s out (text s forms)) (status (yair-status forms 10000)))
+		(lets ((s _ forms (a-program s pure)) (s out (text s forms)) (status (yair-status forms 10000)))
 			(define (write end what) (write-file-string fs (string-append dir "/" (str n) end) what))
 			(if status (begin (write ".yair" out) (write ".status" (string-append (str status) "\n"))))
 			(write-runs fs dir (- n 1) s (if status (+ runs 1) runs)))))

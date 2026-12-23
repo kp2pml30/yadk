@@ -24,7 +24,7 @@
 			`(Lsyl (eori ,field
 				(exp (sylc absurd (La1i ,(sx-sym-ne 'yIs 'yNo)) ,(tr (sym (head 'anr)) (fst 'anl))))) sx_isYResInv))
 		(theorem F pub yr_readerSound ((I D P class) (bound d set))
-			#"sx_isList abs_byte I -> rd_text I = sx_Some D -> yr_program D = sx_yIs P -> sx_isList sxt_BBlock P /\ (E. d (sxt_text (sxd_bytes I) d /\ yr_program d = sx_yIs P) /\ A. d (sxt_text (sxd_bytes I) d -> yr_program d = sx_yIs P))"
+			#"sx_isList abs_byte I -> rd_text I = sx_Some D -> yr_program D = sx_yIs P -> sx_isList sxt_OBlock P /\ (E. d (sxt_text (sxd_bytes I) d /\ yr_program d = sx_yIs P) /\ A. d (sxt_text (sxd_bytes I) d -> yr_program d = sx_yIs P))"
 			(lets ((datum `(Lsyl sx_isDatum_elE (sylc yrp_some (Lsyl rd_textTy ,(fst `(Lsyl abs_octSeq ,(up 2)))) ,(at 2 1))))
 					(text `(sylc sxt_textSound ,(up 2) ,(at 2 1)))
 					(program (λ (is) (tr `(Lsyl yr_programEq ,is) (down 'anr)))))
