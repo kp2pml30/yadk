@@ -1,0 +1,29 @@
+import "values.mm0";
+--| A `code` value as an `any`
+theorem skv_opOfCode (P H M G A S B: class) (hA: $ xSet A $) (hS: $ xSet S $):
+  $ (xSet H /\ xSet M) /\ (xSet B /\ skv_is G A (pr (yb_code S) B)) ->
+    skv_op P (yo_toAny A) H M G (pr yo_any (yo_ofCode S B)) H M $;
+--| Writes to a slot and to the octets of an object, and a read of its octets
+theorem skv_opWriteSlot (P H M G A I C O R B S D W X: class) (hA: $ xSet A $) (hI: $ xSet I $) (hC: $ xSet C $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr yo_any (yo_ofObj O)) /\ skv_obj H O R B S D) /\
+      ((skv_is G I (pr (yb_bv u40) W) /\ paLT W R) /\ skv_is G C (pr yo_any X))) /\ (xSet W /\ xSet X)) ->
+    skv_op P (yo_writeSlot A I C) H M G mz (yb_set H O (yo_object yo_refKind R B (yb_set S W X) D)) M $;
+theorem skv_opWriteOctets (P H M G A I C O R B S D W N T X E: class) (hA: $ xSet A $) (hI: $ xSet I $) (hC: $ xSet C $)
+  (hN: $ xSet N $) (hT: $ xSet T $) (is: $ pMul u8 N = T $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr yo_any (yo_ofObj O)) /\ skv_obj H O R B S D) /\
+      ((skv_is G I (pr (yb_bv u40) W) /\ skv_is G C (pr (yb_bv T) X)) /\ mem_raw_storeRel D W N X E)) /\ ((xSet W /\ xSet X) /\ xSet E)) ->
+    skv_op P (yo_writeOctets N A I C) H M G mz (yb_set H O (yo_object yo_refKind R B S E)) M $;
+theorem skv_opReadOctets (P H M G A I O R B S D W N T X: class) (hA: $ xSet A $) (hI: $ xSet I $) (hN: $ xSet N $)
+  (hT: $ xSet T $) (is: $ pMul u8 N = T $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr yo_any (yo_ofObj O)) /\ skv_obj H O R B S D) /\
+      (skv_is G I (pr (yb_bv u40) W) /\ mem_raw_loadRel D W N X)) /\ (xSet W /\ xSet X)) ->
+    skv_op P (yo_readOctets N A I) H M G (pr (yb_bv T) X) H M $;
+--| A load from memory and a store
+theorem skv_opLoad (P H M G A W N T X: class) (hA: $ xSet A $) (hN: $ xSet N $) (hT: $ xSet T $) (is: $ pMul u8 N = T $):
+  $ (xSet H /\ xSet M) /\ ((skv_is G A (pr (yb_bv u40) W) /\ mem_raw_loadRel M W N X) /\ (xSet W /\ xSet X)) ->
+    skv_op P (mem_raw_load A N) H M G (pr (yb_bv T) X) H M $;
+theorem skv_opStore (P H M G A C W N T X E: class) (hA: $ xSet A $) (hC: $ xSet C $) (hN: $ xSet N $) (hT: $ xSet T $)
+  (is: $ pMul u8 N = T $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv u40) W) /\ skv_is G C (pr (yb_bv T) X)) /\ mem_raw_storeRel M W N X E) /\
+      ((xSet W /\ xSet X) /\ xSet E)) ->
+    skv_op P (mem_raw_store A N C) H M G mz H E $;
