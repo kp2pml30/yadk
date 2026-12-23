@@ -36,28 +36,29 @@
 		(define (names is . xs) (map (λ (x) (assq x is)) xs))
 		(define W `((w1 ,(pS V AT V V AT))))
 		(define (out at) `(Lsyl (bi1i ,at) (Lsyl ylMem (iand anr anl))))
-		(theorem F acMadeOut ((J class) (c h m g f k i n a set) (bound t set))
-			(str ANS "ac_madeR J -> c = ac_cNew /\\ E. t (((f = ac_ev (Tb1 u1) u1 /\\ k = u1) /\\ (n = m /\\ a = ac_vObj t)) /\\ pr t (pr mz i) e. J)")
+		(theorem F acMadeOut ((J F class) (c h m g f k i n a set) (bound t set))
+			(str ANS "ac_madeR J F -> c = ac_cNew /\\ E. t (((f = ac_ev (Tb1 u1) u1 /\\ k = u1) /\\ (n = m /\\ a = ac_vObj t)) /\\ (pr t (pr mz i) e. J /\\ (yl_only F t h i /\\ yl_fresh F t h)))")
 			(named (wits W
 				(el (out '(!! acMadeAt h1 m1 g1 i1 t1)) (el-ex '(h1 m1 g1 i1 t1) (leaf
 					(let ((is (answer-is (tr2 (at 2 1) (fst 'anr)) NEW (ev-set (num 3) (num 1)) (num 1) (ac-sets 'objs))))
 						`(iand ,(part is 'c) ,(put-as 't V
 							(let ((u (λ (p) `(Lsyl ,p anl))))
 								`(iand (iand ,(fst (u (head is))) (iand ,(fst (u (snd (head is)))) (mEqTrd ,(snd (snd (u (head is)))) (Lsyl congr_ac_vObj (opsSym anr)))))
-									(sylc xElL ,(cong2 '(opsSym anr) `(Lsyl xEq2 (opsSym ,(u (part is 'i))))) ,(u (snd 'anr))))))))))))))
+									,(renamed (list (cons 't 'anr) (cons 'h (u (part is 'h))) (cons 'i (u (part is 'i))))
+										(λ (lf rl eq) (rl '(and (wcel (pr t (pr mz i)) J) (and (yl_only F t h i) (yl_fresh F t h))) (u (snd 'anr))))))))))))))))
 		(theorem F acFullOut ((c h m g f k i n a set))
 			(str ANS "ac_fullR -> c = ac_cNew /\\ ((f = ac_ev (Tb1 u1) mz /\\ k = u2) /\\ (n = m /\\ a = sxd_from1 mz))")
 			(named (wits W
 				(el (out '(!! acFullAt h1 m1 g1)) (el-ex '(h1 m1 g1) (leaf
 					(let ((is (answer-is (tr2 (at 2 1) 'anr) NEW (ev-set (num 3) Z) (num 2) (ac-sets 'none))))
 						`(iand ,(part is 'c) ,(head is)))))))))
-		(theorem F acAddROut ((J class) (c h m g f k i n a set) (bound t d set))
-			(str ANS "ac_addR J -> E. t E. d ((c = ac_cAdd t /\\ ((f = ac_ev u4 mz /\\ k = Tb1 u1) /\\ (n = m /\\ a = ac_vObj t))) /\\ (yb_at g u2 (yb_bv u40) d /\\ ac_sum J t d h i))")
+		(theorem F acAddROut ((J F class) (c h m g f k i n a set) (bound t d set))
+			(str ANS "ac_addR J F -> E. t E. d ((c = ac_cAdd t /\\ ((f = ac_ev u4 mz /\\ k = Tb1 u1) /\\ (n = m /\\ a = ac_vObj t))) /\\ (yb_at g u2 (yb_bv u40) d /\\ ac_sum J F t d h i))")
 			(named (wits W
 				(el (out '(!! acAddRAt h1 m1 g1 i1 t d)) (el-ex '(h1 m1 g1 i1) (list 'Lcom12 (im-ex '(t d)
 					(let ((is (answer-is (tr2 (at 2 1) (fst 'anr)) (one 1) (ev-set (num 4) Z) (num 3) (ac-sets 'objs))))
 						`(iand (iand ,(part is 'c) ,(head is))
-							,(renamed (names is 'h 'g 'i) (λ (lf rl eq) (rl '(and (yb_at g u2 (yb_bv u40) d) (ac_sum J t d h i)) (snd 'anr)))))))))))))
+							,(renamed (names is 'h 'g 'i) (λ (lf rl eq) (rl '(and (yb_at g u2 (yb_bv u40) d) (ac_sum J F t d h i)) (snd 'anr)))))))))))))
 		(theorem F acGetROut ((J class) (c h m g f k i n a set) (bound t z set))
 			(str ANS "ac_getR J -> E. t E. z ((c = ac_cGet t /\\ ((f = ac_ev (Tb1 u2) z /\\ k = u2) /\\ (n = m /\\ a = ac_vVal t z))) /\\ pr t (pr z h) e. J)")
 			(named (wits W
@@ -76,8 +77,8 @@
 			(el (or-at p) (el-or
 				(list 'Lsyl (el-or a b) (list 'bi1i (list '!! 'ylOrAt 'z1 'x1 RSET)))
 				(list 'Lsyl (el-or c d) (list 'bi1i (list '!! 'ylOrAt 'z1 'x1 RSET))))))
-		(theorem F pub ac_answersNew ((J class) (c h m g f k i n a set) (bound t set))
-			(str "c = ac_cNew /\\ " ANS "ac_R J -> E. t (((f = ac_ev (Tb1 u1) u1 /\\ k = u1) /\\ (n = m /\\ a = ac_vObj t)) /\\ pr t (pr mz i) e. J) \\/ (f = ac_ev (Tb1 u1) mz /\\ k = u2) /\\ (n = m /\\ a = sxd_from1 mz)")
+		(theorem F pub ac_answersNew ((J F class) (c h m g f k i n a set) (bound t set))
+			(str "c = ac_cNew /\\ " ANS "ac_R J F -> E. t (((f = ac_ev (Tb1 u1) u1 /\\ k = u1) /\\ (n = m /\\ a = ac_vObj t)) /\\ (pr t (pr mz i) e. J /\\ (yl_only F t h i /\\ yl_fresh F t h))) \\/ (f = ac_ev (Tb1 u1) mz /\\ k = u2) /\\ (n = m /\\ a = sxd_from1 mz)")
 			(named (four 'anr
 				(leaf `(orld ,(snd '(Lsyl (!! acMadeOut t) anr))))
 				(leaf `(orrd ,(snd '(Lsyl acFullOut anr))))
@@ -85,18 +86,18 @@
 				(leaf (uses '(t2 d2) '(Lsyl (!! acGetROut t2 d2) anr) (clash 0 2 (fst (up 2)) (fst (fst 'anr))))))))
 		# T is that of the contract
 		(define (same-t k p q) (snd (inj (num k) V (num k) V (tr2 p q))))
-		(theorem F pub ac_answersAdd ((J class) (c h m g f k i n a t set) (bound d set))
-			(str "c = ac_cAdd t /\\ " ANS "ac_R J -> E. d (((f = ac_ev u4 mz /\\ k = Tb1 u1) /\\ (n = m /\\ a = ac_vObj t)) /\\ (yb_at g u2 (yb_bv u40) d /\\ ac_sum J t d h i))")
+		(theorem F pub ac_answersAdd ((J F class) (c h m g f k i n a t set) (bound d set))
+			(str "c = ac_cAdd t /\\ " ANS "ac_R J F -> E. d (((f = ac_ev u4 mz /\\ k = Tb1 u1) /\\ (n = m /\\ a = ac_vObj t)) /\\ (yb_at g u2 (yb_bv u40) d /\\ ac_sum J F t d h i))")
 			(named (four 'anr
 				(leaf (clash 1 0 (fst (up 1)) (fst '(Lsyl (!! acMadeOut t2) anr))))
 				(leaf (clash 1 0 (fst (up 1)) (fst '(Lsyl acFullOut anr))))
 				(leaf (el '(Lsyl (!! acAddROut t2 d) anr) (el-ex '(t2) (list 'Lcom12 (im-ex '(d)
 					(let ((e (same-t 1 (fst (up 2)) (fst (fst 'anr)))) (hd (snd (fst 'anr))))
 						`(iand (iand ,(fst hd) (iand ,(fst (snd hd)) (mEqTrd ,(snd (snd hd)) (Lsyl congr_ac_vObj (opsSym ,e)))))
-							,(renamed `((t . ,e)) (λ (lf rl eq) (rl '(and (yb_at g u2 (yb_bv u40) d) (ac_sum J t d h i)) (snd 'anr)))))))))))
+							,(renamed `((t . ,e)) (λ (lf rl eq) (rl '(and (yb_at g u2 (yb_bv u40) d) (ac_sum J F t d h i)) (snd 'anr)))))))))))
 				(leaf (uses '(t2 d2) '(Lsyl (!! acGetROut t2 d2) anr) (clash 1 2 (fst (up 2)) (fst (fst 'anr))))))))
-		(theorem F pub ac_answersGet ((J class) (c h m g f k i n a t set) (bound z set))
-			(str "c = ac_cGet t /\\ " ANS "ac_R J -> E. z (((f = ac_ev (Tb1 u2) z /\\ k = u2) /\\ (n = m /\\ a = ac_vVal t z)) /\\ pr t (pr z h) e. J)")
+		(theorem F pub ac_answersGet ((J F class) (c h m g f k i n a t set) (bound z set))
+			(str "c = ac_cGet t /\\ " ANS "ac_R J F -> E. z (((f = ac_ev (Tb1 u2) z /\\ k = u2) /\\ (n = m /\\ a = ac_vVal t z)) /\\ pr t (pr z h) e. J)")
 			(named (four 'anr
 				(leaf (clash 2 0 (fst (up 1)) (fst '(Lsyl (!! acMadeOut t2) anr))))
 				(leaf (clash 2 0 (fst (up 1)) (fst '(Lsyl acFullOut anr))))

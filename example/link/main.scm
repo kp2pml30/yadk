@@ -26,7 +26,7 @@
 		(define Z '(xSetN pZeroNat))
 		(define (str . xs) (foldr string-append "" xs))
 		(define (set-eq p) `(Lsyl (bi1i mSetEq) ,p))
-		(define T "(yl_step ma_prog ac_N mz (ac_Q J) (ac_R J))")
+		(define T "(yl_step ma_prog ac_N mz (ac_Q J) (ac_R J F))")
 		(define O "(yl_open ma_prog ac_N)")
 		(define (until x) (str "yl_until " T " ma_K mz mz " x))
 		(define TYPES (ac-sets 'obj))
@@ -156,7 +156,7 @@
 		(define (run g k) (str "skr_run lk_one mz " O " (lk_at " T " ma_K mz mz l) h m " g " " k " mz"))
 		(define (until-at eq p) `(mpbird (Lsyl congr_yl_until ,(iands same same same same eq)) ,p))
 		(define STATE "(pr (yo_state h m a q) l)")
-		(theorem F maEnter ((J G C class) (h m a q l set) (hG #"xSet G") (hC #"xSet C"))
+		(theorem F maEnter ((J F G C class) (h m a q l set) (hG #"xSet G") (hC #"xSet C"))
 			(str "(pr mz l e. ma_K /\\ " (run "G" "C") ") /\\ (a = G /\\ q = C) -> " (until STATE))
 			(named (wits `((s1 ,(pS V V V V)) (x1 ,(pS (pS V V V V) V)))
 				(until-at '(opsSym anr)
@@ -170,7 +170,7 @@
 
 		# 4: no memory
 		(define EXIT1 (set-of-body '(oExit 1)))
-		(theorem F maGo4 ((J class) (h m l set)) (str "pr mz l e. ma_K -> " (run "(sxd_from1 mz)" "ma_4"))
+		(theorem F maGo4 ((J F class) (h m l set)) (str "pr mz l e. ma_K -> " (run "(sxd_from1 mz)" "ma_4"))
 			(let ((env (put-word 1 `(La1i ,(bkM-nat 1)) '())))
 				(run-let ma4 BV64 (const-op stores 1)
 					`(!! lk_stops x2 ,EXIT1
@@ -179,7 +179,7 @@
 								(let ((k (fst (fst (up d)))))
 									`(Lsyl lk_exit (iand (iand ,(rl '(skv_is g c (pr (yb_bv u40) w)) (list 'Lsyl (look env 1) k)) (iand ,k (Lsyl maKExitC (iand ,k (orrd ,(at d 3))))))
 											(mEqTrd ,(snd (up d)) (Lsyl xEq1 ,(eq '(yo_state h m g (linux_amd64_exit c))))))))))))))
-		(theorem F maRun4 ((J class) (h m a q l set)) (str "pr mz l e. ma_K /\\ (a = sxd_from1 mz /\\ q = ma_4) -> " (until STATE))
+		(theorem F maRun4 ((J F class) (h m a q l set)) (str "pr mz l e. ma_K /\\ (a = sxd_from1 mz /\\ q = ma_4) -> " (until STATE))
 			`(Lsyl (maEnter ,NONE ,(set-of-body ma4)) (iand (iand anl (Lsyl maGo4 anl)) anr)))
 
 		# 3: the total is 3
@@ -187,7 +187,7 @@
 		(define any-val (cons ANY `(La1i ,V)))
 		(define word-val (cons BV64 `(La1i ,V)))
 		(define (code-val n) (cons (CODE (cadr (assq n blocks))) `(La1i ,(num n))))
-		(theorem F maRun3 ((J class) (h m a q l t v set)) (str "(pr mz l e. ma_K /\\ v = Tb1 u1) /\\ (a = ac_vVal t v /\\ q = ma_3) -> " (until STATE))
+		(theorem F maRun3 ((J F class) (h m a q l t v set)) (str "(pr mz l e. ma_K /\\ v = Tb1 u1) /\\ (a = ac_vVal t v /\\ q = ma_3) -> " (until STATE))
 			(with-sets `((c (La1i ,(num 2))) (x (La1i ,(pS (pS V V V V) V))))
 				(λ (d lf rl eq)
 					(let ((p (up d)))
@@ -199,9 +199,9 @@
 
 		# What the laws give
 		(define (laws-of p) `(Lmpd ,p ,(all-of '(t a h) '(La1i (ax_mp laws (bi1i (!! acLawAt t a b h n i)))))))
-		(theorem F maLawOne ((J class) (bound t a h b n i set) (laws #"ac_laws J")) #"pr t (pr a h) e. J /\ pr t (pr b h) e. J -> b = a"
+		(theorem F maLawOne ((J F class) (bound t a h b n i set) (laws #"ac_laws J F")) #"pr t (pr a h) e. J /\ pr t (pr b h) e. J -> b = a"
 			`(Lmpd anr ,(all-of '(b) (fst (laws-of 'anl)))))
-		(theorem F maLawAdd ((J class) (bound t a h b n i set) (laws #"ac_laws J")) #"pr t (pr a h) e. J /\ yb_bits u40 n -> E. i ac_sum J t n h i"
+		(theorem F maLawAdd ((J F class) (bound t a h b n i set) (laws #"ac_laws J F")) #"pr t (pr a h) e. J /\ yb_bits u40 n -> E. i ac_sum J F t n h i"
 			`(Lmpd anr ,(all-of '(n) (snd (laws-of 'anl)))))
 		(theorem F maPlus1 ((A B D class)) #"A = B -> pAdd A D = pAdd B D" (proof (by congr)))
 		(theorem F maPlus2 ((A B D class)) #"A = B -> pAdd D A = pAdd D B" (proof (by congr)))
@@ -209,9 +209,9 @@
 		(define three-ok `(iani ,(bkM-nat 3) ,(bkM-lt 3 (expt 2 64))))
 		(theorem F maBits3 ((v set)) #"v = Tb1 u1 -> yb_bits u40 v" `(mpbird (Lsyl congr_yb_bits (iand ,same Lid)) (La1i (ax_mp ,three-ok skxBits))))
 		# 3 more than 0
-		(theorem F maThree ((J class) (bound t o h i d v b n a set) (laws #"ac_laws J"))
-			#"((pr t (pr o h) e. J /\ o = mz) /\ d = Tb1 u1) /\ ac_sum J t d h i -> E. v (pr t (pr v i) e. J /\ v = Tb1 u1)"
-			(named (el '(Lsyl (bi1i (!! acSumAt a v)) anr) (el-ex '(a) (list 'Lcom12 (im-ex '(v)
+		(theorem F maThree ((J F class) (bound t o h i d v b n a set) (laws #"ac_laws J F"))
+			#"((pr t (pr o h) e. J /\ o = mz) /\ d = Tb1 u1) /\ ac_sum J F t d h i -> E. v (pr t (pr v i) e. J /\ v = Tb1 u1)"
+			(named (el (fst '(Lsyl (bi1i (!! acSumAt a v)) anr)) (el-ex '(a) (list 'Lcom12 (im-ex '(v)
 				(let*
 					((a-is `(mEqTrd (Lsyl (!! maLawOne t o h a n i laws) (iand ,(fst (fst (fst (up 1)))) ,(fst (fst 'anr)))) ,(snd (fst (fst (up 1))))))
 						(sum `(mEqTrd (Lsyl maPlus1 ,a-is) (mEqTrd (Lsyl maPlus2 ,(snd (fst (up 1)))) (La1i maPlus3)))))
@@ -271,7 +271,7 @@
 		(define (call-is n) (str "x = pr (yo_state h m g (yl_out " n ")) l -> " (until "x")))
 		(define (arg d k) (let ((p (snd (snd (fst (up d)))))) (case k ((1) (fst p)) ((2) (snd p)))))
 
-		(theorem F maAskGet ((J class) (bound t v h m g l x set) (laws #"ac_laws J"))
+		(theorem F maAskGet ((J F class) (bound t v h m g l x set) (laws #"ac_laws J F"))
 			(str "((pr mz l e. ma_K /\\ (pr t (pr v h) e. J /\\ v = Tb1 u1)) /\\ ((yb_types g = ac_tGet /\\ yl_fun g) /\\ (skv_is g u1 (pr yo_any t) /\\ skv_is g u2 (pr (yb_code ac_tVal) (Tb1 u1))))) /\\ " (call-is "(Tb1 u4)"))
 			(let* ((fact (λ (d) (snd (fst (fst (up d)))))) (t-at (λ (d) `(Lsyl skv_val ,(arg d 1)))) (fun (λ (d) (snd (fst (snd (fst (up d))))))))
 				(ask 9 (pS (num 2) V) '(!! acNGet t)
@@ -299,16 +299,16 @@
 									(mEqTrd ,(snd (up d)) (Lsyl xEq1 ,(eq (list 'yo_state 'h 'm 'g (list 'yl_out (list-ref '((Tb1 u2) #f #f u8 (Tb1 u4)) (- n 5)))))))))))))))
 		(define HIST "(pr mz l e. ma_K /\\ ")
 		(define IS3 "(pr t (pr v h) e. J /\\ v = Tb1 u1)")
-		(theorem F maGo2 ((J class) (bound t v h m l set) (laws #"ac_laws J")) (str HIST IS3 ") -> " (run "(ac_vObj t)" "ma_2"))
+		(theorem F maGo2 ((J F class) (bound t v h m l set) (laws #"ac_laws J F")) (str HIST IS3 ") -> " (run "(ac_vObj t)" "ma_2"))
 			(let ((env (cons (list 2 (addr-is 3) #t) (enter (list any-val)))))
 				(named (run-let ma2 (CODE TVAL) (addr-op 3)
 					(jump-call 9 'get env '(1 2) (list any-val (code-val 3)) '(!! maAskGet t v h m g l x2 laws)
 						(λ (rl at-arg known) `(iand ,(rl '(skv_is g u1 (pr yo_any t)) (at-arg 1)) ,(rl '(skv_is g u2 (pr (yb_code ac_tVal) (Tb1 u1))) (at-arg 2)))))))))
-		(theorem F maRun2 ((J class) (bound t v h m a q l set) (laws #"ac_laws J")) (str "(" HIST IS3 ") /\\ (a = ac_vObj t /\\ q = ma_2)) -> " (until STATE))
+		(theorem F maRun2 ((J F class) (bound t v h m a q l set) (laws #"ac_laws J F")) (str "(" HIST IS3 ") /\\ (a = ac_vObj t /\\ q = ma_2)) -> " (until STATE))
 			`(Lsyl (maEnter (skxFromSet (skxConsSet (xSetP ,ANY ,V) ,Z)) ,(set-of-body ma2)) (iand (iand ,(fst 'anl) (Lsyl (!! maGo2 t v h m l laws) anl)) anr)))
 
 		(define IS0 "((pr t (pr o h) e. J /\\ o = mz) /\\ n = Tb1 u1)")
-		(theorem F maAskAdd ((J class) (bound t o n h m g l x set) (laws #"ac_laws J"))
+		(theorem F maAskAdd ((J F class) (bound t o n h m g l x set) (laws #"ac_laws J F"))
 			(str "(" HIST IS0 ") /\\ ((yb_types g = ac_tAdd /\\ yl_fun g) /\\ (skv_is g u1 (pr yo_any t) /\\ (skv_is g u2 (pr (yb_bv u40) n) /\\ skv_is g (Tb1 u1) (pr (yb_code ac_tObj) u2))))) /\\ " (call-is "u8"))
 			(let* ((fact (λ (d) (snd (fst (fst (up d)))))) (t-at (λ (d) `(Lsyl skv_val ,(arg d 1)))) (fun (λ (d) (snd (fst (snd (fst (up d)))))))
 					(n-at (λ (d) `(Lsyl skv_val ,(fst (arg d 2))))) (bits (λ (d) `(Lsyl maBits3 ,(snd (fact d))))) (total (λ (d) (fst (fst (fact d))))))
@@ -325,7 +325,7 @@
 											(mEqTrd ,(snd (inj BV64 V BV64 V `(Lsyl (lkOnly (xSetP ,BV64 ,V)) (iand ,(fst (arg 6 2)) ,(fst (snd 'anr)))))) ,(snd (fact 6))))
 										,(snd (snd 'anr))))
 								(goes 7 (fst (at 7 6)) (pS (num 4) Z) 3 2 'maFObj 'maTObj (snd (arg 7 2)) '(!! maRun2 t v i m2 a q l1 laws) 'anr)))))))
-		(theorem F maGo1 ((J class) (bound t o n h m l set) (laws #"ac_laws J")) (str HIST IS0 ") -> " (run "(ac_vObj t)" "ma_1"))
+		(theorem F maGo1 ((J F class) (bound t o n h m l set) (laws #"ac_laws J F")) (str HIST IS0 ") -> " (run "(ac_vObj t)" "ma_1"))
 			(let ((env (cons (list 3 (addr-is 2) #t) (put-word 2 `(La1i ,(bkM-nat 3)) (enter (list any-val))))))
 				(named (run-let ma1 BV64 (const-op stores 3)
 					(run-let (cadddr ma1) (CODE TYPES) (addr-op 2)
@@ -334,12 +334,12 @@
 								`(iand ,(rl '(skv_is g u1 (pr yo_any t)) (at-arg 1))
 									(iand (mpbird (Lsyl congr_skv_is ,(iands same same `(Lsyl xEq2 ,(known (snd (snd 'Lid)))))) ,(rl '(skv_is g u2 (pr (yb_bv u40) (Tb1 u1))) (at-arg 2)))
 										,(rl '(skv_is g (Tb1 u1) (pr (yb_code ac_tObj) u2)) (at-arg 3)))))))))))
-		(theorem F maRun1 ((J class) (bound t o h m a q l set) (laws #"ac_laws J")) (str "(" HIST "(pr t (pr o h) e. J /\\ o = mz)) /\\ (a = ac_vObj t /\\ q = ma_1)) -> " (until STATE))
+		(theorem F maRun1 ((J F class) (bound t o h m a q l set) (laws #"ac_laws J F")) (str "(" HIST "(pr t (pr o h) e. J /\\ o = mz)) /\\ (a = ac_vObj t /\\ q = ma_1)) -> " (until STATE))
 			(named (wits `((n ,(num 3)))
 				`(Lsyl (maEnter (skxFromSet (skxConsSet (xSetP ,ANY ,V) ,Z)) ,(set-of-body ma1))
 					(iand (iand ,(fst (fst (up 1))) (Lsyl (!! maGo1 t o n h m l laws) (iand ,(fst (fst (up 1))) (iand ,(snd (fst (up 1))) anr)))) ,(snd (up 1)))))))
 
-		(theorem F maAskNew ((J class) (bound h m g l x set) (laws #"ac_laws J"))
+		(theorem F maAskNew ((J F class) (bound h m g l x set) (laws #"ac_laws J F"))
 			(str "(" HIST "T.) /\\ ((yb_types g = ac_tNew /\\ yl_fun g) /\\ (skv_is g u1 (pr (yb_code ac_tObj) u1) /\\ skv_is g u2 (pr (yb_code ac_tNone) u4)))) /\\ " (call-is "(Tb1 u2)"))
 			(ask 5 (pS Z Z) '(!! acNNew t1)
 				`(Lsyl ac_oneNew (iand (iand ,(at 4 1) ,(at 4 2)) ,(at 4 3)))
@@ -349,9 +349,9 @@
 					(el `(Lsyl (!! ac_answersNew t) (iand ,(at 5 2) ,row)) (el-or
 						(el-ex '(t) (leaf (wits `((o ,Z))
 							(goes 7 (fst (at 7 6)) (pS (num 3) (num 1)) 1 1 'maFObj 'maTObj (arg 7 1) '(!! maRun1 t o i m2 a q l1 laws)
-								`(iand (sylc xElL (Lsyl xEq2 (Lsyl xEq1 (opsSym anr))) ,(snd (at 7 6))) anr)))))
+								`(iand (sylc xElL (Lsyl xEq2 (Lsyl xEq1 (opsSym anr))) ,(fst (snd (at 7 6)))) anr)))))
 						(leaf (goes 6 'anr (pS (num 3) Z) 2 4 'maFNil 'skxNoTypes (arg 6 2) 'maRun4 #f)))))))
-		(theorem F maGo0 ((J class) (bound h m l set) (laws #"ac_laws J")) (str HIST "T.) -> " (run "mz" "ma_0"))
+		(theorem F maGo0 ((J F class) (bound h m l set) (laws #"ac_laws J F")) (str HIST "T.) -> " (run "mz" "ma_0"))
 			(let* ((env1 (list (list 1 (addr-is 1) #t))) (env (cons (list 2 (addr-is 4) #t) env1)))
 				(named (run-let ma0 (CODE TYPES) (addr-op 1)
 					(run-let (cadddr ma0) (CODE NONE) (addr-op 4)
@@ -359,7 +359,7 @@
 							(λ (rl at-arg known)
 								`(iand ,(rl '(skv_is g u1 (pr (yb_code ac_tObj) u1)) (at-arg 1)) ,(rl '(skv_is g u2 (pr (yb_code ac_tNone) u4)) (at-arg 2))))))))))
 		(define START "s ec. yl_start ma_prog ac_N -> ")
-		(theorem F maStart ((J class) (bound s set) (laws #"ac_laws J")) (str START (until "(pr s mz)"))
+		(theorem F maStart ((J F class) (bound s set) (laws #"ac_laws J F")) (str START (until "(pr s mz)"))
 			(named (uses '(k) '(Lsyl (bi1i (!! ylStartAt k)) Lid)
 				(wits `((h ylStoreSet) (m ,Z) (a ,Z) (l ,Z))
 					(until-at (cong2 `(mEqTrd ,(snd (at 5 1)) ,(state-eq `(opsSym ,(at 5 2)) `(opsSym ,(at 5 3)) `(opsSym ,(at 5 4)) same)) `(opsSym ,(at 5 5)))
@@ -367,9 +367,9 @@
 							`(Lsyl (maEnter ,Z ,(set-of-body ma0))
 								(iand (iand ,hist (Lsyl (!! maGo0 h m l laws) (iand ,hist (La1i tru))))
 									(iand ,(at 5 4) ,(snd (inj Z V Z (set-of-body ma0) `(Lsyl (lkOnly (xSetP ,Z ,V)) (iand (La1i maAt0) ,(fst (at 5 1)))))))))))))))
-		(theorem F pub ma_safe ((J class) (laws #"ac_laws J")) #"yl_safe (yl_start ma_prog ac_N) (yl_step ma_prog ac_N mz (ac_Q J) (ac_R J))"
+		(theorem F pub ma_safe ((J F class) (laws #"ac_laws J F")) #"yl_safe (yl_start ma_prog ac_N) (yl_step ma_prog ac_N mz (ac_Q J) (ac_R J F))"
 			(named '(!! lk_safe s (!! maStart s laws))))
-		(theorem F pub ma_exits ((J class) (h e c set) (laws #"ac_laws J"))
-			#"h ec. yl_traces ma_prog ac_N mz (ac_Q J) (ac_R J) /\ (io_has h e /\ e = linux_amd64_exitEvent c) -> c = Tb1 u1 \/ c = u1"
+		(theorem F pub ma_exits ((J F class) (h e c set) (laws #"ac_laws J F"))
+			#"h ec. yl_traces ma_prog ac_N mz (ac_Q J) (ac_R J F) /\ (io_has h e /\ e = linux_amd64_exitEvent c) -> c = Tb1 u1 \/ c = u1"
 			(named '(sylc maKOut (Lsyl (!! lk_traces s (!! maStart s laws)) anl) anr)))
 ))

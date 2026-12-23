@@ -1,5 +1,6 @@
 import "ends.mm0";
 import "../../model/yair/link/drop.mm0";
+import "../../model/yair/link/frame.mm0";
 import "../../backend/object/proof/zeros.mm0";
 --| A module that hides a total in an object: 5 new(ok, fail), 6 made(o, ok), 7 full(fail), 8 add(o, n, ret), 9 get(o, ret). Parameters
 --| are named from 1 on
@@ -22,7 +23,7 @@ def ac_get: class = $ yb_let (Tb1 u1) (yb_const u40 mz) (yb_let u4 (yo_readOctet
 def ac_prog: class = $ yb_set (yb_set (yb_set (yb_set (yb_set mz (Tb1 u2) (pr ac_tNew ac_new)) (Tb0 (Tb1 u1)) (pr ac_tMade ac_made))
   (Tb1 (Tb1 u1)) (pr ac_tFull ac_full)) u8 (pr ac_tAdd ac_add)) (Tb1 u4) (pr ac_tGet ac_get) $;
 
---| Its interface, for any `J`: `<t, <a, h>>`, the object `t` has the total `a` in the store `h`. The contracts are those of new, and of
+--| Its interface, for any `J`: `<t, <a, h>>`, the object `t` has the total `a` in the store `h`; `F` is what is private to `t`. The contracts are those of new, and of
 --| add and get of each `t`. The events have a number of their own, so that they are no system calls
 def ac_cNew: class = $ pr mz mz $;
 def ac_cAdd (T: class): class = $ pr u1 T $;
@@ -39,26 +40,31 @@ def ac_addQ (J: class) (.w .h .m .g .t .a .n: set): class = $ {w | E. h E. m E. 
 def ac_getQ (J: class) (.w .h .m .g .t .a: set): class = $ {w | E. h E. m E. g E. t E. a (
   w = pr (ac_cGet t) (pr (yl_at h m g) (ac_ev u2 mz)) /\ (pr t (pr a h) e. J /\ yb_at g u1 yo_any t))} $;
 def ac_Q (J: class): class = $ yl_or ac_newQ (yl_or (ac_addQ J) (ac_getQ J)) $;
---| From `H` to `I` the total of `T` grew by `N`
-def ac_sum (J T N H I: class) (.a .z: set): wff = $
-  E. a E. z ((pr T (pr a H) e. J /\ pr T (pr z I) e. J) /\ (yb_bits u40 z /\ paRem (pAdd a N) (pow2 u40) z)) $;
---| new answers ok(t) with the total 0, or fail()
-def ac_madeR (J: class) (.w .h .m .g .i .t: set): class = $ {w | E. h E. m E. g E. i E. t (
-  w = pr ac_cNew (pr (yl_at h m g) (pr (ac_ev (Tb1 u1) u1) (pr u1 (yl_at i m (ac_vObj t))))) /\ pr t (pr mz i) e. J)} $;
+--| From `H` to `I` the total of `T` grew by `N`, and nothing else changed
+def ac_sum (J F T N H I: class) (.a .z: set): wff = $
+  E. a E. z ((pr T (pr a H) e. J /\ pr T (pr z I) e. J) /\ (yb_bits u40 z /\ paRem (pAdd a N) (pow2 u40) z)) /\ yl_only F T H I $;
+--| new answers ok(t), a new t with the total 0, or fail()
+def ac_madeR (J F: class) (.w .h .m .g .i .t: set): class = $ {w | E. h E. m E. g E. i E. t (
+  w = pr ac_cNew (pr (yl_at h m g) (pr (ac_ev (Tb1 u1) u1) (pr u1 (yl_at i m (ac_vObj t))))) /\
+  (pr t (pr mz i) e. J /\ (yl_only F t h i /\ yl_fresh F t h)))} $;
 def ac_fullR (.w .h .m .g: set): class = $ {w | E. h E. m E. g
   w = pr ac_cNew (pr (yl_at h m g) (pr (ac_ev (Tb1 u1) mz) (pr u2 (yl_at h m (sxd_from1 mz)))))} $;
-def ac_addR (J: class) (.w .h .m .g .i .t .n: set): class = $ {w | E. h E. m E. g E. i E. t E. n (
+def ac_addR (J F: class) (.w .h .m .g .i .t .n: set): class = $ {w | E. h E. m E. g E. i E. t E. n (
   w = pr (ac_cAdd t) (pr (yl_at h m g) (pr (ac_ev u4 mz) (pr (Tb1 u1) (yl_at i m (ac_vObj t))))) /\
-  (yb_at g u2 (yb_bv u40) n /\ ac_sum J t n h i))} $;
+  (yb_at g u2 (yb_bv u40) n /\ ac_sum J F t n h i))} $;
 def ac_getR (J: class) (.w .h .m .g .t .z: set): class = $ {w | E. h E. m E. g E. t E. z (
   w = pr (ac_cGet t) (pr (yl_at h m g) (pr (ac_ev (Tb1 u2) z) (pr u2 (yl_at h m (ac_vVal t z))))) /\ pr t (pr z h) e. J)} $;
-def ac_R (J: class): class = $ yl_or (yl_or (ac_madeR J) ac_fullR) (yl_or (ac_addR J) (ac_getR J)) $;
+def ac_R (J F: class): class = $ yl_or (yl_or (ac_madeR J F) ac_fullR) (yl_or (ac_addR J F) (ac_getR J)) $;
 --| What a client may use of `J`: an object has 1 total, and any word can be added to it. Without the 2nd a call of add could have no
 --| answer, and no client would be safe
-def ac_laws (J: class) (.t .a .b .h .n .i: set): wff = $ A. t A. a A. h (pr t (pr a h) e. J ->
-  A. b (pr t (pr b h) e. J -> b = a) /\ A. n (yb_bits u40 n -> E. i ac_sum J t n h i)) $;
+def ac_laws (J F: class) (.t .a .b .h .n .i: set): wff = $ A. t A. a A. h (pr t (pr a h) e. J ->
+  A. b (pr t (pr b h) e. J -> b = a) /\ A. n (yb_bits u40 n -> E. i ac_sum J F t n h i)) $;
 
 --| What the module hides
 def ac_J (.w .t .a .h .o .s .d: set): class = $ {w | E. t E. a E. h E. o E. s E. d (w = pr t (pr a h) /\
   (t = yo_ofObj o /\ (skv_obj h o mz u8 s d /\ mem_raw_loadRel d mz u8 a)))} $;
-theorem ac_lawful: $ ac_laws ac_J $;
+def ac_F (.w .t .h .o: set): class = $ {w | E. t E. h E. o (w = pr (pr t h) o /\ t = yo_ofObj o)} $;
+theorem ac_lawful: $ ac_laws ac_J ac_F $;
+theorem ac_hides: $ yl_hides ac_J ac_F $;
+--| An add to `t` leaves the total of every other object
+theorem ac_others {s t a h n i: set}: $ (pr s (pr a h) e. ac_J /\ ~ s = t) /\ ac_sum ac_J ac_F t n h i -> pr s (pr a i) e. ac_J $;

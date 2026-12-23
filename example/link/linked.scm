@@ -162,7 +162,7 @@
 		(define (cddddr p) (cdr (cdddr p)))
 		(theorem F maQC ((J class) (c x set) (bound t set)) (str "pr c x e. ac_Q J" CONTRACTS)
 			(named (wits `((w1 ,(vars 2))) (el (up 1) (in-q (vars 2) contract-of)))))
-		(theorem F maRC ((J class) (c x set) (bound t set)) (str "pr c x e. ac_R J" CONTRACTS)
+		(theorem F maRC ((J F class) (c x set) (bound t set)) (str "pr c x e. ac_R J F" CONTRACTS)
 			(named (wits `((w1 ,(vars 2))) (el (up 1) (in-r (vars 2) contract-of)))))
 		(define EVENT " -> E. y e = pr u10 y")
 		(define (event-of c-set)
@@ -173,7 +173,7 @@
 								(Lsyl xEq2 (opsSym anr))))))))
 		(theorem F maQEv ((J class) (c x e set) (bound y set)) (str "pr c (pr x e) e. ac_Q J" EVENT)
 			(named (wits `((w1 ,(vars 3))) (el (up 1) (in-q (vars 3) (event-of V))))))
-		(theorem F maREv ((J class) (c x e v set) (bound y set)) (str "pr c (pr x (pr e v)) e. ac_R J" EVENT)
+		(theorem F maREv ((J F class) (c x e v set) (bound y set)) (str "pr c (pr x (pr e v)) e. ac_R J F" EVENT)
 			(named (wits `((w1 ,(vars 4))) (el (up 1) (in-r (vars 4) (event-of (vars 2)))))))
 
 		(theorem F maContract ((c set) (bound b s t set)) #"(c = ac_cNew \/ E. t c = ac_cAdd t) \/ E. t c = ac_cGet t -> E. b E. s pr b (pr s c) e. ac_N"
@@ -182,7 +182,7 @@
 				(named `(eori (eori ,(arm 5 'new '(!! acNNew t)) (!! eex t ,(arm 8 'add '(!! acNAdd t)))) (!! eex t ,(arm 9 'get '(!! acNGet t)))))))
 		(define (no-mz p) `(Lsyl xNone (iand (La1i mEqId) ,p)))
 		(theorem F maInNone ((c set) (Q wff)) #"c ec. mz -> Q" '(Lsyl lkNoneS Lid))
-		(theorem F maOwn ((J class)) #"yl_own ac_N mz (ac_Q J) (ac_R J)"
+		(theorem F maOwn ((J F class)) #"yl_own ac_N mz (ac_Q J) (ac_R J F)"
 			(named `(!! ax_gen c (iani
 				(Lsyl (!! maContract b s t) (eori (eori maInNone ,(uses '(x) '(Lsyl (!! ylHasE x) Lid) '(Lsyl (!! maQC t) anr))) ,(uses '(x) '(Lsyl (!! ylHasE x) Lid) '(Lsyl (!! maRC t) anr))))
 				(ax_mp (Lsyl maInNone anl) inot)))))
@@ -193,7 +193,7 @@
 		(theorem F maApart ((N class)) #"yl_apart N mz" (named `(mt (!! maNoRow b d s r c) ,(ne 1 0))))
 
 		# None of its events is one of the linked program
-		(theorem F maEvent ((J class) (e set) (bound y c x v set)) (str "yl_eventOf (ac_Q J) (ac_R J) e" EVENT)
+		(theorem F maEvent ((J F class) (e set) (bound y c x v set)) (str "yl_eventOf (ac_Q J) (ac_R J F) e" EVENT)
 			(named (el 'Lid (el-ex '(c x) (el-or (leaf '(Lsyl (!! maQEv y) anr)) (el-ex '(v) (leaf '(Lsyl (!! maREv y) anr))))))))
 		(theorem F maReadEv ((K F B L R N E class) (bound d w set)) #"linux_amd64_readRel K F B L R N E -> E. d E = linux_amd64_readEvent F L R d"
 			(named (el 'anr (el-ex '(w) (list 'Lcom12 (im-ex '(d) (pth 'anr 'anr 'anl)))))))
@@ -218,10 +218,10 @@
 						(el-ex '(f g m v n) (leaf `(Lsyl (!! maOp n1 c1 r1 f1 a1 x1 p1) (iand ,(fst (up 1)) anr))))
 						(el-ex '(w) (leaf `(sylc absurd (La1i ,(ne 16 60)) ,(fst (inj (num 16) V (num 60) V (tr2 (fst (up 1)) 'anr))))))))
 				(el-ex '(c x) (el-or (leaf (no-mz 'anr)) (el-ex '(v) (leaf (no-mz 'anr)))))))))
-		(theorem F maOwnEvents ((J class)) #"yl_ownEvents (ac_Q J) (ac_R J) mz mz"
+		(theorem F maOwnEvents ((J F class)) #"yl_ownEvents (ac_Q J) (ac_R J F) mz mz"
 			(named `(!! ax_gen e ,(uses '(y) '(Lsyl (!! maEvent y c x v) Lid) '(Lmpd (exp (Lsyl maLow (iand (Lsyl anr anl) anr))) (La1i inot))))))
 
-		(theorem F pub ma_links () #"yl_links ma_prog ac_prog ac_N mz (ac_Q ac_J) (ac_R ac_J) mz mz mz mz (yl_drop (ac_Q ac_J) (ac_R ac_J))"
+		(theorem F pub ma_links () #"yl_links ma_prog ac_prog ac_N mz (ac_Q ac_J) (ac_R ac_J ac_F) mz mz mz mz (yl_drop (ac_Q ac_J) (ac_R ac_J ac_F))"
 			'(iani (iani (iani maFits maPlain) (iani maApart (iani maOwn maOwn0))) (iani (iani maOwnEvents yl_dropKeeps) (ac_does maFits))))
 
 		# Without other open names the machines are those of the client alone, and of the whole program
@@ -229,9 +229,9 @@
 		(theorem F maOrNone ((A class) (bound y set)) #"yl_or A mz = A"
 			(named '(!! ax_gen y (bitr (!! mBeta x (oreqd xClel xClel)) (ibii (eori Lid maInNone) orl)))))
 		(theorem F maUpStart () #"yl_start ma_prog (yl_or ac_N mz) = yl_start ma_prog ac_N" '(ax_mp (iani mEqId (!! maOrNone y)) ylc_yl_start))
-		(theorem F maUpStep ((J class)) #"yl_upStep ma_prog ac_N mz (ac_Q J) (ac_R J) mz mz mz mz = yl_step ma_prog ac_N mz (ac_Q J) (ac_R J)"
+		(theorem F maUpStep ((J F class)) #"yl_upStep ma_prog ac_N mz (ac_Q J) (ac_R J F) mz mz mz mz = yl_step ma_prog ac_N mz (ac_Q J) (ac_R J F)"
 			(named '(ax_mp (iani mEqId (iani (!! maOrNone y) (iani (!! maOrNone y) (iani (!! maOrNone y) (!! maOrNone y))))) ylc_yl_step)))
-		(theorem F maUpSafe () #"yl_safe (yl_start ma_prog (yl_or ac_N mz)) (yl_upStep ma_prog ac_N mz (ac_Q ac_J) (ac_R ac_J) mz mz mz mz)"
+		(theorem F maUpSafe () #"yl_safe (yl_start ma_prog (yl_or ac_N mz)) (yl_upStep ma_prog ac_N mz (ac_Q ac_J) (ac_R ac_J ac_F) mz mz mz mz)"
 			'(ax_mp (ma_safe ac_lawful) (bi2i (ax_mp (iani maUpStart maUpStep) ylc_yl_safe))))
 		(theorem F maLoStart ((P class)) #"yl_start P mz = yo_start P" '(ax_mp yoOpen0 ylc_yo_start))
 		(theorem F pub ma_linked () #"yl_safe (yo_start (yl_or ma_prog ac_prog)) (yo_step (yl_or ma_prog ac_prog))"

@@ -1,4 +1,4 @@
 import "acc.mm0";
 --| The module does what its interface says, whatever program `P1` it is linked with, and whatever interface `N` that one leaves open
 theorem ac_does (P1 N X Q R: class) (fits: $ yl_fits P1 ac_prog ac_N N $):
-  $ yl_does (yl_lo P1 ac_prog N) (yl_loStep P1 ac_prog N X Q R) ac_prog ac_N (ac_Q ac_J) (ac_R ac_J) (yl_drop (ac_Q ac_J) (ac_R ac_J)) $;
+  $ yl_does (yl_lo P1 ac_prog N) (yl_loStep P1 ac_prog N X Q R) ac_prog ac_N (ac_Q ac_J) (ac_R ac_J ac_F) (yl_drop (ac_Q ac_J) (ac_R ac_J ac_F)) $;

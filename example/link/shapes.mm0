@@ -1,15 +1,15 @@
 import "ask.mm0";
 import "acc.mm0";
 --| The answers that the interface of the total allows, by the contract
-theorem ac_answersNew (J: class) (c h m g f k i n a: set) {t: set}: $
-  c = ac_cNew /\ pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. ac_R J ->
-  E. t (((f = ac_ev (Tb1 u1) u1 /\ k = u1) /\ (n = m /\ a = ac_vObj t)) /\ pr t (pr mz i) e. J) \/
+theorem ac_answersNew (J F: class) (c h m g f k i n a: set) {t: set}: $
+  c = ac_cNew /\ pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. ac_R J F ->
+  E. t (((f = ac_ev (Tb1 u1) u1 /\ k = u1) /\ (n = m /\ a = ac_vObj t)) /\ (pr t (pr mz i) e. J /\ (yl_only F t h i /\ yl_fresh F t h))) \/
   (f = ac_ev (Tb1 u1) mz /\ k = u2) /\ (n = m /\ a = sxd_from1 mz) $;
-theorem ac_answersAdd (J: class) (c h m g f k i n a t: set) {d: set}: $
-  c = ac_cAdd t /\ pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. ac_R J ->
-  E. d (((f = ac_ev u4 mz /\ k = Tb1 u1) /\ (n = m /\ a = ac_vObj t)) /\ (yb_at g u2 (yb_bv u40) d /\ ac_sum J t d h i)) $;
-theorem ac_answersGet (J: class) (c h m g f k i n a t: set) {z: set}: $
-  c = ac_cGet t /\ pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. ac_R J ->
+theorem ac_answersAdd (J F: class) (c h m g f k i n a t: set) {d: set}: $
+  c = ac_cAdd t /\ pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. ac_R J F ->
+  E. d (((f = ac_ev u4 mz /\ k = Tb1 u1) /\ (n = m /\ a = ac_vObj t)) /\ (yb_at g u2 (yb_bv u40) d /\ ac_sum J F t d h i)) $;
+theorem ac_answersGet (J F: class) (c h m g f k i n a t: set) {z: set}: $
+  c = ac_cGet t /\ pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. ac_R J F ->
   E. z (((f = ac_ev (Tb1 u2) z /\ k = u2) /\ (n = m /\ a = ac_vVal t z)) /\ pr t (pr z h) e. J) $;
 --| Each call and each answer has an event with the number of the interface
 theorem ac_eventQ (J: class) (c h m g e: set) {x: set}: $ pr c (pr (yl_at h m g) e) e. ac_Q J -> E. x e = pr u10 x $;
