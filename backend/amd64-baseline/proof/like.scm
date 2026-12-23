@@ -6,7 +6,6 @@
 		(mm0 env)
 		(only (backend object proof eval) equation)
 		(only (backend object proof tac) at up pth fst snd)
-		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (bootstrap sx lib context) tr sym mp*)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat)
 		(backend amd64-baseline proof tac)
@@ -170,12 +169,7 @@
 						(Lmpd ,order (Lsyl abg_loadsAt (iand (Lmpd ,m (Lsyl abg_loadsAll (iand (iand ,eS ,(both back))
 							(Lsyl abg_backAt (iand (Lmpd ,past (Lsyl abg_backAll (iand (iand ,eS ,tails) anr))) ,k))))) ,oS))))))))
 					,k))))
-		(define terms '(bLet bDo bBranch bJump bJumpInd bExit))
 		(theorem F abg_likeSame ((I class)) #"abg_like I I" '(a1i mEqId))
-		# from a typed body in the part T and its head, of the form C, in the part H: what its inversion says at C
-		(define (at-form c t h)
-			(let ((arms (map (λ (d) (if (eq? c d) '(exp (Lsyl anr anr)) `(exp (sylc absurd (La1i ,(sx-sym-ne d c)) ,(tr (sym '(Lsyl anl anr)) `(Lsyl ,h anl)))))) terms)))
-				`(Lmpd (Lsyl sx_isBTermInv ,t) ,(fold (λ (acc a) `(eord ,acc ,a)) (car arms) (cdr arms)))))
 		(theorem F abg_endLike ((S T L M P Q class))
 			#"(sx_isRegs S /\ sx_isBTerm T) /\ ((sx_isLabels L /\ sx_isNat P) /\ (sx_isLabels M /\ sx_isNat Q)) -> abg_like (bl_end S T L P) (bl_end S T M Q)"
 			(let* ((e `(Lsyl anl (Lsyl anr (Lsyl sx_isRegsInv ,(pth 'anl 'anl 'anl))))) (jump (at-form 'bJump (pth 'anl 'anl 'anr) 'anr))
