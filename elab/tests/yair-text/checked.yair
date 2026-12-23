@@ -1,0 +1,36 @@
+# example/yair/sum.yair with slots, for cmd/yair-erase.scm; no proof has these names
+(dialect int)
+(dialect mem_raw)
+(dialect linux_amd64)
+
+(block start () (ghost) (pre #"true")
+	(let size (const 64 4096))
+	(let p (linux_amd64_mmap size))
+	(let end (const 64 #x800000000000))
+	(let good (int_ltu p end))
+	(let zero (const 64 0))
+	(branch good
+		((have #"writable p size" start_fresh)
+			(let n (linux_amd64_read zero p size start_read))
+			(let bad (int_ltu size n))
+			(let ret (addr leave))
+			(branch bad ((linux_amd64_exit zero)) ((assume #"n <= 4096") (jump sum (p n zero ret) () start_sum))))
+		((linux_amd64_exit zero))))
+
+(block leave ((acc (bv 64))) (ghost) (pre #"true")
+	(linux_amd64_exit acc))
+
+(block sum ((p (bv 64)) (n (bv 64)) (acc (bv 64)) (ret (code (bv 64))))
+	(ghost (j nat))
+	(pre #"readable p n /\ code ret (r => true)")
+	(let zero (const 64 0))
+	(let done (int_eq n zero))
+	(branch done
+		((jump-indirect ret (acc) sum_done))
+		((let x (mem_raw_load p 1 na sum_load))
+			(let wide (int_zext 64 x))
+			(let acc2 (int_add acc wide))
+			(let one (const 64 1))
+			(let p2 (int_add p one))
+			(let n2 (int_sub n one))
+			(jump sum (p2 n2 acc2 ret) (j) sum_step))))

@@ -5,7 +5,8 @@
 #   - an item is (let X OP) or OP alone; the last one of a body is (branch C (ITEM ...) (ITEM ...)), (jump B (X ...)),
 #     (jump-indirect X (X ...)) or (linux_amd64_exit X), and nothing else is
 #   - the operands are names, but for constants, blocks, types and the order `na`. A name is a parameter or a `let` before it
-#     in the same body or around it, and is not set again there; it becomes its position, the first parameter 1
+#     in the same body or around it, and is not set again there; it becomes its position, the first parameter 1. A name `na`
+#     hides the order, so that no load or store can follow it
 # Refused is all else, among it a name that is not there and an op of a dialect that the text does not declare. Not looked for:
 # whether an operand has the type that its op asks for, and whether an op has a value just where it is in a `let` (check.scm)
 
