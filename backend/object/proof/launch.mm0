@@ -1,0 +1,18 @@
+import "bodies.mm0";
+import "fresh.mm0";
+import "wraps.mm0";
+--| The output has no store and waits for its arena, of 2^40 octets
+def obl_waits (A J: class) (.m .t: set): wff = $ E. m E. t (((m = mz /\ abp_ybEnv t) /\ yb_at t mz (yb_bv u40) u10000000000) /\
+  A = yb_state m t (yb_let u1 (linux_amd64_mmap mz) J)) $;
+--| What it does with that: names 1 and 2 are the start and the end of the arena, both 0 if there is none
+def obl_arena: class = $ yb_let u2 (yb_add u1 mz) (yb_let mz (yb_ltu u2 u1) (yb_branch mz
+  (yb_let u1 (yb_const u40 mz) (yb_jump (ms mz) (obl_front u1 u1 mz))) (yb_jump (ms mz) (obl_front u1 u2 mz)))) $;
+--| Whatever `mmap` gives, the output comes to the first block of the program
+theorem obl_launched (X P U D L: class) (a e c b: set):
+  $ ((obl_matched X /\ P = sxd_cons U (sxd_prog (ol_blocks X))) /\ yb_layout P D) /\ b ec. yo_start (yod_prog X) ->
+    obl_waits a obl_arena -> pr a (pr e c) e. yb_step P D -> e = mz /\ pr c b e. obl_expand (yb_step P D) (obl_rel L) $;
+theorem obl_waitsGo (P D J: class) (a: set) (hJ: $ xSet J $): $ obl_waits a J -> ~ run_ub (yb_step P D) a $;
+def obl_waitsIn (J R: class) (b .a: set): wff = $ A. a (obl_waits a J -> pr a b e. R) $;
+theorem obl_launchTo (P D R J: class) (s b: set) (hJ: $ xSet J $): $ yb_layout P D ->
+  s = yb_state mz mz (yb_let mz (yb_const u40 u10000000000) (yb_let u1 (linux_amd64_mmap mz) J)) ->
+  obl_waitsIn J R b -> pr s b e. obl_expand (yb_step P D) R $;
