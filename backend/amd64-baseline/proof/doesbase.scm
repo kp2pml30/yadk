@@ -9,10 +9,12 @@
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
 		(only (backend amd64-baseline proof does) c-i c-p c-sets c-code raw two)
 		(only (backend amd64-baseline proof doesconst) octet rest)
+		(prefix (only (backend amd64-bootstrap proof progstore) F) backend/amd64-bootstrap/proof/progstore:)
 		(prefix (only (backend amd64-baseline proof baseop) F) backend/amd64-baseline/proof/baseop:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/doesbase"))
+		(import-unit F backend/amd64-bootstrap/proof/progstore:F)
 		(import-unit F backend/amd64-baseline/proof/baseop:F)
 		(define same '(La1i mEqId))
 		(define (ands ps) (foldr (λ (p q) (if q (list 'iand p q) p)) #f ps))
@@ -37,16 +39,16 @@
 			`(!! abl_doesI i p (!! abl_goLoadAt s ,c-code ,(base-at #x8B 'hr) (Lsyl hu anl)
 				,(rest (n 4) (snd rw) same '(Lsyl hx (iand (Lsyl anl anl) anr))))))
 
-		# in the context of `abl_doesI` /\ more: a part of its `abl_set`, and the address of the store, a number not below the cells
+		# in the context of `abl_doesI` /\ more: a part of its `abl_set`, and of hr
 		(define (old . path) `(Lsyl ,(apply pth (append '(anr anl anl) path)) anl))
-		(define addr-nat `(Lsyl (Lsyl anl ,(pth 'anl 'anr 'anl 'anr)) (Lsyl hr (Lsyl anl anl))))
-		(define above '(Lsyl anr (Lsyl hr (Lsyl anl anl))))
-		(theorem F pub abl_doStoreAt ((G wff) (N X V E L T R B J class) (r k set) (bound m m3 set)
-				(hr #"G -> (abl_num R /\ abl_base r B) /\ ~ paLT (x_reg r (natv B)) u10000000")
+		(define (store . path) `(Lsyl ,(apply pth path) (Lsyl hr (Lsyl anl anl))))
+		(define addr-nat `(Lsyl anl ,(store 'anl 'anr 'anl 'anr)))
+		(theorem F pub abl_doStoreAt ((G wff) (N X V E L T R B J M class) (r k set) (bound m m3 set)
+				(hr #"G -> (abl_num R /\ abl_base r B) /\ (abp_mem N k M /\ mem_raw_readable M (x_reg r (natv B)) u8)")
 				(hs #"G -> E. m3 mem_raw_storeRel k (x_reg r (natv B)) u8 (x_reg r (natv R)) m3")
 				(hx #"G /\ mem_raw_storeRel k (x_reg r (natv B)) u8 (x_reg r (natv R)) m -> abl_does N X V E L T J r m"))
 			#"G -> abl_does N X V E L T (bl_rm (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R B J) r k"
-			(let ((image (tr (mp* 'abp_storeImage (old 'anl 'anr 'anr 'anl) (old 'anl 'anr 'anr 'anr) addr-nat above 'anr) (old 'anl 'anl 'anr)))
+			(let ((image (tr (mp* '(!! abp_imgKeep a b c a1 a2 a3) (store 'anr 'anl) (store 'anr 'anr) addr-nat 'anr) (old 'anl 'anl 'anr)))
 					(set `(iand (iand (iand ,(old 'anl 'anl 'anl) (Lsyl anr anr))
 						(iand ,(mp* 'abp_readKeep addr-nat '(Lsyl anl anr) (old 'anl 'anr 'anl)) ,(old 'anl 'anr 'anr))) ,(old 'anr))))
 				`(!! abl_doesI i p (!! abl_goStoreAt m m3 ,c-code ,(base-at #x89 '(Lsyl anl hr))

@@ -1,3 +1,4 @@
+import "../../amd64-bootstrap/proof/progstore.mm0";
 import "baseop.mm0";
 --| `B` holds an address, and is neither rsp nor r12
 def abl_base (R B: class): wff = $ (abl_num B /\ x_word (x_reg R (natv B))) /\ (~ natv B = cpu_rsp /\ ~ natv B = cpu_r12) $;
@@ -6,8 +7,9 @@ theorem abl_doLoadAt (G: wff) (N X V E L T R B J U: class) (r k: set) {s: set}
   (hr: $ G -> abl_num R /\ abl_base r B $) (hu: $ G -> pNat U /\ mem_raw_loadRel k (x_reg r (natv B)) u8 U $)
   (hx: $ G /\ x_movEffect r s (natv R) U -> abl_does N X V E L T J s k $):
   $ G -> abl_does N X V E L T (bl_rm (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R B J) r k $;
-theorem abl_doStoreAt (G: wff) (N X V E L T R B J: class) (r k: set) {m m3: set}
-  (hr: $ G -> (abl_num R /\ abl_base r B) /\ ~ paLT (x_reg r (natv B)) u10000000 $)
+--| The store is one that the bottom's memory `M` allows, so it is outside the frame
+theorem abl_doStoreAt (G: wff) (N X V E L T R B J M: class) (r k: set) {m m3: set}
+  (hr: $ G -> (abl_num R /\ abl_base r B) /\ (abp_mem N k M /\ mem_raw_readable M (x_reg r (natv B)) u8) $)
   (hs: $ G -> E. m3 mem_raw_storeRel k (x_reg r (natv B)) u8 (x_reg r (natv R)) m3 $)
   (hx: $ G /\ mem_raw_storeRel k (x_reg r (natv B)) u8 (x_reg r (natv R)) m -> abl_does N X V E L T J r m $):
   $ G -> abl_does N X V E L T (bl_rm (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R B J) r k $;
