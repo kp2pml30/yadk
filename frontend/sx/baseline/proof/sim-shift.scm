@@ -40,7 +40,7 @@
 		# S + 1 slots with D + 1 of them below A
 		(theorem F sksMore ((S T A D class) (ha #"xSet A")) #"(T = ms S /\ S = pAdd A D) /\ pNat D -> T = pAdd A (ms D)"
 			`(mEqTrd (Lsyl anl anl) (mEqTrd (Lsyl Tsuceq (Lsyl anr anl)) (opsSym (Lsyl (sksAddS ha) anr)))))
-		(theorem F sksKontPush ((Q A E class) (n v s c set) (bound d u w x2 k2 l2 d1 u1 w1 set) (he #"xSet E"))
+		(theorem F sksKontPush ((Q A E class) (n v s c set) (he #"xSet E"))
 			#"sx_isSEnv v /\ sks_kont Q A (sx_kRet n) v s c -> sks_kont Q A (sx_kRet n) (sx_vAnon v) (pr E s) c"
 			(uses '(d1 u1 w1) `(Lsyl (!! sksRet d1 u1 w1 x2 k2 l2) anr)
 				`(Lsyl (!! sksRetI d u w x2 k2 l2 ,V (ax_mp ,V sx_vAnon_set) (xSetP he ,V) ,V)
@@ -57,24 +57,24 @@
 				(list '() `(mpbird (Lsyl sx_indCong anr) (La1i sksFields0I)))
 				(list '(q1 m1 f1 l1 s1 w1 d1 t1 a1 b1 x1)
 					(let* ((size '(Lsyl anr anl)) (one (fst 'anr)) (drop (pth one 'anl 'anr 'anr)) (kept `(xSetP (xSetP ,(num 1) (xSetP ,V ,V)) ,V)))
-						`(mpbird (Lsyl sx_indCong ,(snd 'anr)) (Lsyl (sksFieldsI ,V ,V ,V smMsSet ,V)
+						`(mpbird (Lsyl sx_indCong ,(snd 'anr)) (Lsyl (sksFieldsI ,V ,V ,V smMsSet ,V ,V)
 							(iand (iand (Lmpd ,size (Lsyl ,(hyp-in 'sksShiftedC) (iand (Lsyl anl (Lsyl anl anl)) ,(pth one 'anl 'anl))))
 									(iand (Lsyl (sksMore (ax_mp sxd_natvSet sksMsSet)) (iand (iand ,size ,(pth one 'anl 'anr 'anl)) (Lsyl (sksDropNat ,V ,V ,kept) ,drop)))
 										(Lsyl (sksDropSI ,V he ,V ,kept) ,drop)))
 								,(snd one)))))))))
-		(theorem F sksFieldsShift ((V W L S X E class) (z0 set) (bound i y z q1 m1 f1 l1 s1 w1 d1 t1 a1 b1 x1 set) (he #"xSet E"))
+		(theorem F sksFieldsShift ((V W L S X E class) (z0 set) (he #"xSet E"))
 			#"natv (sk_size W) = ms (natv (sk_size V)) /\ sks_fields V z0 L S X -> sks_fields W (pr E z0) L S X"
 			`(Lmpd anl (Lsyl ,(ind-by 'sksShiftedC '(!! sksShiftStep x z q1 m1 f1 l1 s1 w1 d1 t1 a1 b1 x1 he)) anr)))
 
 		# -- With a value on top the stack has more than the frame
 
 		(theorem F sksNoneMore ((N D class)) #"(pNat N /\ pNat D) /\ mz = pAdd N D -> ~ paLT mz D" (proof (by lia :cert ((0 -1)))))
-		(theorem F sksFilled ((Q A class) (n v u x s c set))
-			#"((sx_isNat n /\ sx_isSEnv v) /\ s = pr (skd_val u) x) /\ sks_kont Q A (sx_kRet n) v s c -> ~ sk_size v = sx_Z"
+		(theorem F sksFilled ((Q A U class) (n v x s c set) (hu #"xSet U"))
+			#"((sx_isNat n /\ sx_isSEnv v) /\ s = pr (skd_val U) x) /\ sks_kont Q A (sx_kRet n) v s c -> ~ sk_size v = sx_Z"
 			`(mtand (La1i ,(ne 1 0)) ,(uses '(d3 u3 w3) `(Lsyl (!! sksRet d3 u3 w3 x2 k2 l2) (Lsyl anr anl))
-				(let* ((val `(xSetP ,(num 1) ,V)) (ret `(xSetP ,(num 0) ,V)) (drop (pth 'anr 'anl 'anr)) (nat `(Lsyl (sksDropNat ,V ,V (xSetP ,ret ,V)) ,drop)))
+				(let* ((val `(xSetP ,(num 1) hu)) (ret `(xSetP ,(num 0) ,V)) (drop (pth 'anr 'anl 'anr)) (nat `(Lsyl (sksDropNat ,V ,V (xSetP ,ret ,V)) ,drop)))
 					(note `(Lmpd (Lsyl sksNoneMore (iand (iand (Lsyl natvNat (Lsyl anl ,(pth 'anl 'anl 'anl 'anl))) ,nat)
 								(mEqTrd (opsSym (mEqTrd (Lsyl natvEq (Lsyl anr anl)) (La1i natv_Z))) ,(pth 'anr 'anl 'anl))))
 							(Lsyl Lcon1 (Lsyl ordNonzero ,nat)))
-						(fst `(xInjD ,(num 1) ,V ,(num 0) ,V
+						(fst `(xInjD ,(num 1) hu ,(num 0) ,V
 							,(fst `(xInjD ,val ,V ,ret ,V (Lsyl (sksDrop0 (xSetP ,val ,V) (xSetP ,ret ,V)) (mpbid (Lsyl congr_skd_drop (iand anr (iand ,(pth (up 3) 'anl 'anr) ,refl))) (Lsyl ,drop anl))))))))))))))
