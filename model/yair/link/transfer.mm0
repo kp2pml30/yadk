@@ -1,0 +1,5 @@
+import "step.mm0";
+--| A step of `A` from a body whose names `B` has too is one of `B`
+theorem yl_stepTo (A B M: class) (h m g k e r: set) {b o: set}:
+  $ ((yl_match A B M /\ yl_fun g) /\ A. b (yl_uses k g b -> yl_has B b)) /\ pr (yo_state h m g k) (pr e r) e. yo_step A ->
+    E. o (pr (yo_state h m g k) (pr e o) e. yo_step B /\ yl_ends k r o M) $;

@@ -1,0 +1,25 @@
+import "env.mm0";
+--| 1 step of `yo_step` in 2 programs that differ in the bodies of some names
+def yl_has (P B: class) (.x: set): wff = $ E. x pr B x e. P $;
+--| `y` is what is left of the body `x` after its first op or its branch
+def yl_sub (.x .y .a .f .i: set): class = $ relationClass x y (E. a E. f E. i (
+  x = yb_let a f y \/ x = yb_do f y \/ x = yb_branch a y i \/ x = yb_branch a i y)) $;
+--| No part of the body `k` is a call of an open name, which only `yl_open` makes
+def yl_body (k: set) (.j .b: set): wff = $ A. j A. b (io_chain k yl_sub j -> ~ (j = yl_out b \/ j = yl_wait b)) $;
+def yl_plain (P: class) (.b .s .k: set): wff = $ A. b A. s A. k (pr b (pr s k) e. P -> yl_body k) $;
+--| A step from the body `K` in the environment `G` looks up the name `B`
+def yl_uses (K G B: class) (.x .j .a .c .r .s .d: set): wff = $
+  E. x E. j K = yb_let x (yb_addr B) j \/ E. j K = yb_do (yb_addr B) j \/ E. a K = yb_jump B a \/
+  E. c E. a (K = yb_jumpInd c a /\ yb_at G c (yb_code (yb_types (yb_args G a))) B) \/
+  E. r E. s E. a E. c E. d K = yo_new r s B a c d \/ E. r E. s E. j E. a E. d K = yo_new r s j a B d $;
+--| A name of `B` with the body `q` in `A` has a body `p` in `B` with the same types `s`, and `<p, <s, q>>` is in `M`
+def yl_match (A B M: class) (.b .s .q .p: set): wff = $ A. b A. s A. q (yl_has B b -> pr b (pr s q) e. A ->
+  E. p (pr b (pr s p) e. B /\ pr p (pr s q) e. M)) $;
+--| The states `R` and `O` after the step from the body `K`: the same, with a part of `K`, or both at the entry of 1 name
+def yl_after (K R: class) (.h .m .g .p: set): wff = $
+  R = mz \/ E. h E. m E. g E. p ((R = yo_state h m g p /\ pr K p e. yl_sub) /\ yl_fun g) $;
+def yl_ends (K R O M: class) (.h .m .g .p .q: set): wff = $ O = R /\ yl_after K R \/
+  E. h E. m E. g E. p E. q ((R = yo_state h m g q /\ O = yo_state h m g p) /\ (yl_fun g /\ pr p (pr (yb_types g) q) e. M)) $;
+theorem yl_stepNone (P: class) (h m g k b t: set) (Q: wff):
+  $ (k = yl_out b \/ k = yl_wait b) /\ pr (yo_state h m g k) t e. yo_step P -> Q $;
+theorem yl_stepUses (P: class) (h m g k b t: set): $ (yl_fun g /\ yl_uses k g b) /\ pr (yo_state h m g k) t e. yo_step P -> yl_has P b $;
