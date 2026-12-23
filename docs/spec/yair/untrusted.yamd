@@ -34,7 +34,7 @@ A direction; nothing here is implemented. Terms are those of #doc-ref("yair/core
 			#strong{YU3.2} There is no #code{assume}. It is the only source of UB in a checked program (Y6.5), so
 			#code{safe P} then says that #code{P} does not reach UB
 		#item: #strong{YU3.3} Every import is one that the host hands out
-		#item: #strong{YU3.4} The entry block has the contract of #code{yart_proc_start} of #doc-ref("yart/index")
+		#item: #strong{YU3.4} The entry block has the contract of #code{yart_entry} of #doc-ref("yart/index")
 
 #section{What The Host Knows}
 	#list(style: "-")

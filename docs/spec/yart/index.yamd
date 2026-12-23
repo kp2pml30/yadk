@@ -5,21 +5,57 @@
 
 The contracts between a program and the platform it runs on. #code{yart} holds no code and has no imports: a program
 is handed all that it may do outside itself (ADR21). It is proven against these contracts, and #code{yart-impl} of a
-platform is proven to provide them. The contracts themselves are not specified yet
+platform is proven to provide them. A direction; the contracts are not written as formulas yet. Terms are those of
+#doc-ref("yair/core")
 
-#list(style: "-")
-	#item
-		#code{yart_proc_start}: what a program provides, the block where it starts. It takes the standard sources and
-		sinks, and the #code{code} values #code{ok} and #code{fail}
-	#item: #code{ok}, #code{fail}: a jump to one ends the instance; there is no other way to end
-	#item
-		#code{yart_io_write}, #code{yart_io_flush}: the contracts of the 2 #code{code} values in the slots of a sink.
-		#code{write} takes an #code{ro} span and gives the count of octets accepted; #code{flush} gives whether all that
-		was accepted has reached the system
-	#item: #code{yart_io_read}: that of the value in the slot of a source; it takes an #code{rw} span and gives a count
-	#item
-		#code{yart-impl}: per platform, the blocks behind these values and the startup that makes them and jumps to
-		#code{yart_proc_start}; #code{linux-amd64} first
+#section{Parts}
+	#list(style: "-")
+		#item: #strong{YT1.1} #code{yart} is made of parts, each with contracts of its own
+		#item: #strong{YT1.2} #code{yart_entry}: how a program starts, what it is handed, and how it ends (YT2)
+		#item: #strong{YT1.3} #code{yart_io}: sinks and sources of octets (YT3)
+		#item: #strong{YT1.4} #code{yart_fs}: files. Its contracts are not designed (YTD7)
+		#item: #strong{YT1.5} There is no clock for now, neither a part nor a slot of YT2.4
+
+#section{Entry}
+	#list(style: "-")
+		#item
+			#strong{YT2.1} #code{yart_entry} is the block that a program provides and where it starts. It takes 1 parameter,
+			an object, as a plain #code{any}
+		#item
+			#strong{YT2.2} Its #code{pre} gives the right to read the given slots and octets (Y6.15) and no right to write
+			them. #code{yart} adds no type and no op for this
+		#item
+			#strong{YT2.3} The #code{pre} says what each slot holds. A slot gives an #code{any}, so a #code{code} value taken
+			from one is cast with a proof from it (Y6.12)
+		#item
+			#strong{YT2.4} The slots
+			#list(style: "-")
+				#item
+					#code{ok}, #code{fail}: #code{code} values, the ways to end. A jump to one ends the instance and is the
+					last event of the trace (Y7.4)
+				#item: #code{args}: the arguments of the program
+				#item: #code{env}: its environment
+				#item: #code{file_streams}: an object with a stream per slot; 0, 1 and 2 are stdin, stdout and stderr, as always
+				#item: #code{preopened_dirs}: the directories that were handed over. They are not among the streams
+
+#section{IO}
+	#list(style: "-")
+		#item
+			#strong{YT3.1} A sink is an object whose slots hold the #code{code} values of #code{write} and #code{flush}, a
+			source one that holds that of #code{read}. The object is the 1st argument of each (ADR21.5)
+		#item
+			#strong{YT3.2} The contracts are generic over a type #code{T}: the streams of the system are over one #code{T},
+			those of another module over another. How #code{T} enters them is open (YTD1, YTD2)
+		#item
+			#strong{YT3.3} #code{yart_io_write} takes an #code{ro} span and gives the count of octets accepted. It promises no
+			output
+		#item
+			#strong{YT3.4} #code{yart_io_flush} gives a result: whether all that was accepted has reached what is behind the
+			sink, for a stream of the system the system. Only it promises that
+		#item: #strong{YT3.5} #code{yart_io_read} takes an #code{rw} span and gives the count of octets read
+		#item
+			#strong{YT3.6} A program that ends without #code{flush} may lose output: neither #code{ok} nor #code{fail} knows
+			the sinks
 
 #section{Layers}
 	#code(lang: "plain")
@@ -33,16 +69,60 @@ platform is proven to provide them. The contracts themselves are not specified y
 
 	#list(style: "-")
 		#item
-			A bottom is what a platform gives, as YAIR: for #code{linux-amd64} #doc-ref("yair/mem_raw") and the system
-			calls, for #code{wasip1} a linear memory and the imports of WASI Preview 1
+			#strong{YT4.1} A bottom is what a platform gives, as YAIR: for #code{linux-amd64} #doc-ref("yair/mem_raw") and
+			the system calls, for #code{wasip1} a linear memory and the imports of WASI Preview 1
 		#item
-			#code{yart} is a bridge over the bottoms for the programs of this project, as WASI is one over systems. It is
-			no part of a backend, and no theorem about a backend mentions it
+			#strong{YT4.2} #code{yart} is a bridge over the bottoms for the programs of this project, as WASI is one over
+			systems. It is no part of a backend, and no theorem about a backend mentions it
 		#item
-			A program may use a bottom directly and then runs on that platform alone. The SX compiler and the programs
-			that it compiles do so, with a part of the bottom of #code{linux-amd64}: #code{read}, #code{write},
+			#strong{YT4.3} #code{yart-impl}, 1 per bottom, holds the blocks behind the #code{code} values that a program is
+			handed; #code{linux-amd64} first
+		#item
+			#strong{YT4.4} A program may use a bottom directly and then runs on that platform alone. The SX compiler and the
+			programs that it compiles do so, with a part of the bottom of #code{linux-amd64}: #code{read}, #code{write},
 			#code{mmap} and #code{exit}
 		#item
-			How a run starts is part of a bottom: a program there starts at its block 0, which has no parameters. The
-			startup of #code{yart-impl} is such a block: it makes the sources, the sinks and the ways to end, and jumps to
-			#code{yart_proc_start}
+			#strong{YT4.5} Start code belongs to the bottom: a program there starts at its block 0, which has no parameters.
+			For a program over #code{yart} that block leads to #code{yart_entry}, with the object of YT2 made from the
+			blocks of #code{yart-impl}
+
+#section{Open}
+	YTD1 to YTD9 are proposed and not agreed; no rule above rests on them
+
+	#list(style: "-")
+		#item
+			#strong{YTD1} Proposed: a sink over #code{T} is #code{T}, a relation #code{holds(t, s)} between a #code{t} and the
+			octets #code{s} accepted so far, and #code{write} and #code{flush}, whose contracts mention only #code{s}. Each
+			instance adds what its #code{flush} promises
+		#item: #strong{YTD2} Proposed: by default #code{T} is hidden in the object, next to the #code{code} values
+		#item
+			#strong{YTD3} Proposed: only ops of a bottom emit events; a call of a value of the host or of an import does not.
+			It would change Y2.5, ADR20.8, ADR20.10, ADR20.32, ADR20.33 and ADR21.7
+		#item
+			#strong{YTD4} Proposed: #code{import} is only between modules of ours and never for the host, it states
+			everything that a caller may use, and a finished image has no open import. It would change YU3.3, YU4.3 and
+			WF8.1
+		#item: #strong{YTD5} Proposed: the object given to #code{yart_entry} never changes
+		#item: #strong{YTD6} Proposed: a part that a program needs and the platform lacks is a link error
+		#item
+			#strong{YTD7} Proposed: #code{yart_fs} opens only relative to a directory that was handed over; there is no
+			global open
+		#item: #strong{YTD8} Proposed: exit codes other than those of #code{ok} and #code{fail}. How is not said
+		#item
+			#strong{YTD9} Proposed: the slots of YT2.4 have the numbers 0 to 5 in the order written there, and a later one
+			goes to the end
+		#item
+			#strong{YTD10} What "no right to write" forbids. If the object is of kind #code{ref_kind}, a program that tests
+			the kind has the right from YR8.3. To keep it out the object needs a kind without that theorem (YR12.2)
+		#item
+			#strong{YTD11} Whether YT2.2 covers the objects in the slots too, and how it is stated for some slots only while a
+			right is about a whole value (YD26)
+		#item
+			#strong{YTD12} The form of #code{args}, of #code{env} and of an entry of #code{preopened_dirs}, such as whether
+			it has a name; what #code{linux-amd64}, which hands over no directories, puts there
+		#item
+			#strong{YTD13} The type of the result of #code{flush}, 1 bit or an error value; what #code{read} and
+			#code{write} give at the end of input and on an error (ADR20.38)
+		#item
+			#strong{YTD14} A stream of another module emits no event of its own, one of the system does (Y2.5): how 1
+			contract over #code{T} serves a program whose theorem speaks of the trace. YTD3 is 1 answer

@@ -240,8 +240,8 @@ The core language: frontends compile into it, backends compile it into machine c
 			#code{jump-indirect} to a #code{code} value taken from a slot of an object by its number (YR10.3)
 		#item
 			#strong{Y7.4} No terminator ends a program. An instance ends by a #code{jump-indirect} to #code{ok} or
-			#code{fail}, #code{code} values that it was given at its start (#doc-ref("yart/index")); the jump is the last
-			event of the trace (Y2.5)
+			#code{fail}, #code{code} values in the slots of the object that it was given at its start (YT2.4 of
+			#doc-ref("yart/index")); the jump is the last event of the trace (Y2.5)
 		#item
 			#strong{Y7.5} A dialect may add a terminator. A maker of objects is one: it can fail, and what lives across
 			it is then exactly the arguments it passes on (Y8.9). Proposed: such a terminator has 2 ways at most, as
