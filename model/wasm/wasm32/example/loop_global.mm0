@@ -1,0 +1,11 @@
+import "loop_control.mm0";
+
+--| Reading the flag leaves its cell unchanged and pushes its old value.
+theorem w32ex_globalRead (X K N: class) (bits: $ yb_bits u20 X $) (cont: $ seq_of K N seq_univ $): $
+  w32_step w32ex_loopModule mz (w32ex_inside X (seq_cons (w32_globalGet mz) K) mz) mz
+  (w32ex_inside X K (seq_cons (w32_val u20 X) mz)) $;
+--| Writing zero consumes only the top operand and preserves the saved flag.
+theorem w32ex_globalClear (X K N: class) (bits: $ yb_bits u20 X $) (cont: $ seq_of K N seq_univ $): $
+  w32_step w32ex_loopModule mz
+  (w32ex_inside X (seq_cons (w32_globalSet mz) K) (seq_cons (w32_val u20 mz) (seq_cons (w32_val u20 X) mz))) mz
+  (w32ex_inside mz K (seq_cons (w32_val u20 X) mz)) $;
