@@ -6,7 +6,7 @@
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(frontend sx text terms)
 		(prefix (only (frontend sx baseline proof queue-lists) F) frontend/sx/baseline/proof/queue-lists:))
-	(export F at-part clash-nodes)
+	(export F by facts part part-set at-part set-of clash-nodes rev-ty len-ty len-nat nil-ty sized-nil loop-facts)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/queue-loop"))
 		(import-unit F frontend/sx/baseline/proof/queue-lists:F)
