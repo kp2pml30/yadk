@@ -1,4 +1,5 @@
-# Equations of exported SX functions at symbolic arguments, as implications: (equation ENV (NAME VARS HYPS LHS)) is the theorem
+# Equations of exported SX functions at symbolic arguments, as implications: (equation ENV (NAME VARS HYPS LHS) SHUT ..), the calls
+# of the functions SHUT staying as they are, is the theorem
 # NAME: H1 -> .. -> LHS = R, R what LHS comes to. HYPS are typings `sx_isT X`, which make X a set and sized, equations of calls
 # and `~ sx_head X = S`. A call whose tests they do not decide stays, but LHS opens in any case
 (define-library (backend object proof eval)
@@ -19,7 +20,7 @@
 		(define (hyp k n) (cond ((= n 1) 'Lid) ((= k n) 'anr) (else `(Lsyl ,(hyp k (- n 1)) anl))))
 		(define (exps n p) (if (<= n 1) p `(exp ,(exps (- n 1) p))))
 
-		(define (evaluator env facts top)
+		(define (evaluator env facts top shut)
 			(define (def-of h) (let ((d (env-term env h))) (and d (eq? (car d) 'def) d)))
 			(define (body-of h) (let ((d (def-of h))) (and d (list-ref d 5))))
 			(define (ctor? t) (and (pair? t) (or (eq? (car t) 'ws_pr) (let ((b (body-of (car t)))) (and (pair? b) (eq? (car b) 'sx_node))))))
@@ -76,6 +77,7 @@
 				(let* ((t (car r)) (h (car t)) (step (cat h "__rc_step")) (sets (and (def-of step) (map set-of (cdr t)))))
 					(cond
 						((fact-eq t) => (λ (e) (then (cdr r) e)))
+						((memq h shut) r)
 						(sets
 							(if (and (any ctor? (cdr t)) (all (λ (p) p) sets))
 								(kept r
@@ -141,10 +143,10 @@
 						((sx_isList) (list set (sized `(ax_mp ,(cat (car (cadr w)) "Sized") sx_isListSized))))
 						((sx_isNat sx_isOOp sx_isOBlock) (list set))
 						(else '())))))
-		(define (equation env row)
+		(define (equation env row . shut)
 			(let* ((name (car row)) (vars (cadr row)) (hyps (caddr row)) (lhs (cadddr row)) (n (length hyps))
 					(facts (apply append (zip (λ (w k) (facts-of w (hyp k n))) hyps (iota 1 1 (+ n 1)))))
-					(r ((evaluator env facts lhs) lhs)) (p (or-refl (cdr r))))
+					(r ((evaluator env facts lhs shut) lhs)) (p (or-refl (cdr r))))
 				(list 'local
 					(list 'theorem name (map (λ (x) (list 'reg x 'class '())) vars) '()
 						(foldr (λ (h acc) (list 'wi h acc)) (list 'wceq lhs (car r)) hyps))
