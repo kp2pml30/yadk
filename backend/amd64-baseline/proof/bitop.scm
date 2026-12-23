@@ -61,7 +61,7 @@
 							(mpbid ,(cg 'congr_x_movEffect same same same '(Lsyl anr anl)) anr))))))))))))
 		(theorem F abl_low8Is((R S J Y class) (bound q o set)) #"pNat Y /\ (paLT Y word_mod8 /\ cpu_low8 R S J Y) -> abl_others J R S /\ paRem (x_reg S J) word_mod8 Y"
 			(with-dummies (i) (cases-ex (pth 'anr 'anr) '(q o)
-				`(iand (Lsyl abl_othersOf (iand ,(pth 'anr 'anr) ,same))
+				`(iand (Lsyl abl_othersOf (iand (iand ,(pth 'anr 'anr) ,same) (sylc pAddNat (sylc pMulNat ,(pth 'anr 'anl 'anl 'anl) ,(n 256)) ,(pth 'anl 'anl))))
 					,(mp* 'abp_remMk1 (pth 'anr 'anl 'anl 'anl) (sym `(Lsyl abl_movHas ,(pth 'anr 'anr))) (pth 'anl 'anr 'anl))))))
 
 		(theorem F abl_notSys ((A V P class) (h #"~ A = x_syscall")) #"a64_at V P u1 A -> ~ a64_at V P u1 x_syscall" '(mtd (La1i h) (exp (bkM_atFun anl anr))))

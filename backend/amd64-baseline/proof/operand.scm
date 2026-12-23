@@ -47,7 +47,7 @@
 					`(iand (mpbird (Lsyl abl_homeCg ,arg-is) ,(pth 'anr 'anr 'anl)) ,(tr `(Lsyl abl_regNo ,arg-is) (pth 'anr 'anr 'anr)))
 					(no 'pCell) (no 'pConst) (no 'pLab))))
 
-		(def F abl_others ((J R S class) (dummy i set)) wff #"A. i (~ i = J -> x_reg S i = x_reg R i)")
+		(def F abl_others ((J R S class) (dummy i set)) wff #"A. i (~ i = J -> x_reg S i = x_reg R i) /\ (pNat (x_reg R x_rax) -> pNat (x_reg S x_rax))")
 		(theorem F pub abl_doOpMov ((G wff) (N X V E L T Q R Y J U class) (r k set) (bound s set)
 				(hr #"G -> abl_num R /\ (x_word U /\ abl_held (bl_place Q Y) L r k Y U)")
 				(hx #"G /\ x_movEffect r s (natv R) U -> abl_does N X V E L T J s k"))
@@ -65,9 +65,13 @@
 					(code (tr (chosen 'pLab 'pConst) (mp* 'bl_lowEq same `(Lsyl sx_iLab_eq ,arg-is) same))
 						`(!! abl_doLow s (iand ,num ,(pth 'anr 'anr 'anl)) ,down)))))
 
-		(theorem F abl_othersSame ((J R S class)) #"S = R -> abl_others J R S" '(!! iald i (exp (Lsyl congr_x_reg (iand anl (La1i mEqId))))))
-		(theorem F abl_othersOf ((J I R S V class)) #"x_movEffect R S I V /\ I = J -> abl_others J R S"
-			'(mpbid (!! aleqd i (imeq1d (noteqd (Lsyl Teqeq2 anr)))) (Lsyl anr anl)))
+		(theorem F abl_othersSame ((J R S class)) #"S = R -> abl_others J R S"
+			`(iand (!! iald i (exp (Lsyl congr_x_reg (iand anl ,same)))) (exp (mpbird (Lsyl bNatCong (Lsyl congr_x_reg (iand anl ,same))) anr))))
+		(theorem F abl_othersOf ((J I R S V class)) #"(x_movEffect R S I V /\ I = J) /\ pNat V -> abl_others J R S"
+			`(iand (mpbid (!! aleqd i (imeq1d (noteqd (Lsyl Teqeq2 (Lsyl anr anl))))) ,(pth 'anl 'anl 'anr))
+				(exp (casesda
+					(mpbird (Lsyl bNatCong ,(tr `(Lsyl congr_x_reg (iand ,same anr)) `(Lsyl abl_movHas ,(pth 'anl 'anl 'anl 'anl)))) ,(pth 'anl 'anl 'anr))
+					(mpbird (Lsyl bNatCong (Lsyl abl_movKeep (iand ,(pth 'anl 'anl 'anl 'anl) (iand (La1i pZeroNat) anr)))) ,(pth 'anl 'anr))))))
 		(theorem F abl_doesReg ((N X V E L T J R S K class)) #"S = R -> (abl_does N X V E L T J S K <-> abl_does N X V E L T J R K)" '(:steps (by congr)))
 		(theorem F abl_numOf ((D C class)) #"D = C -> (abl_num D <-> abl_num C)" '(:steps (by congr)))
 		(theorem F pub abl_doOpLoad ((G wff) (N X V E L T Q D Y J U class) (r k set) (bound s set)
@@ -79,7 +83,7 @@
 					,(branch 'ws_ifT self `(!! opsUse s (La1i xSetS) (mpbid (Lsyl abl_doesReg anr) (Lsyl hx (iand ,(up 2) (iand (Lsyl abl_othersSame anr)
 						(iand (mpbird (Lsyl abl_numOf ,is-arg) (Lsyl anl ,(fst held)))
 							,(tr `(Lsyl abl_regNo ,is-arg) '(Lsyl congr_x_reg (iand anr (La1i mEqId))) (snd held)))))))))
-					,(branch 'ws_ifF self `(!! abl_doOpMov s (Lsyl hr anl) (Lsyl hx (iand ,(up 2) (iand (Lsyl abl_othersOf (iand anr ,same))
+					,(branch 'ws_ifF self `(!! abl_doOpMov s (Lsyl hr anl) (Lsyl hx (iand ,(up 2) (iand (Lsyl abl_othersOf (iand (iand anr ,same) (Lsyl (Lsyl anl ,(pth 'anr 'anl)) (Lsyl hr ,(up 2)))))
 						(iand (mpbird (Lsyl abl_numOf ,is-d) (Lsyl (Lsyl anl hr) ,(up 2))) ,(tr `(Lsyl abl_regNo ,is-d) '(Lsyl abl_movHas anr)))))))))))
 
 		(theorem F abl_numOne () #"abl_num (sx_B1 sx_Z)"
@@ -119,7 +123,7 @@
 									,(has 3 (kept 0) n-is) ,(then 3 (kept 1) n-is)))))
 						,(branch 'ws_ifF (λ (p) (tr p (mp* 'bl_constEq same `(Lsyl ,arg-is anl) same)))
 							(let* ((n-is (λ (d) `(Lsyl ,(pth 'anl 'anr 'anr 'anr) ,(up d)))) (t-rcx (λ (d) `(Lsyl ,(tr '(Lsyl abl_movHas anr) (n-is 1)) ,(up d))))
-									(kept (λ (d) `(Lsyl abl_othersOf (iand (Lsyl anr ,(up d)) ,(sxb-natv 1))))))
+									(kept (λ (d) `(Lsyl abl_othersOf (Lsyl (iand (iand anr ,(sxb-natv 1)) (Lsyl natvNat ,(pth 'anl 'anl 'anr 'anr 'anl))) ,(up d))))))
 								`(!! abl_doConst t
 									(iand (La1i abl_numOne) (iand ,(pth 'anl 'anr 'anr 'anl) (mpbird (Lsyl word_ltCongL ,(n-is 0)) (Lsyl anr ,(h 2 'anr 'anl)))))
 									(!! abl_doRR s s3 (iand ,(quad 3) (iand ,(h 3 'anl 'anr) (La1i abl_numOne))) ,(has 3 (kept 0) (t-rcx 0)) ,(then 3 (kept 1) (t-rcx 0))))))))

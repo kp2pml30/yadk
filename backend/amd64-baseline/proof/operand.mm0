@@ -6,8 +6,8 @@ def abl_held (P L R K Y U: class) {.d: set}: wff =
   $ (E. d (P = sx_pReg d /\ (abl_home d /\ x_reg R (natv d) = U)) \/ P = sx_pCell /\ (abl_cellNo Y /\ mem_raw_loadRel K (abp_cell (natv Y)) u8 U)) \/
     (E. d (P = sx_pConst d /\ (sx_isNat d /\ natv d = U)) \/ E. d (P = sx_pLab d /\ (abl_fourI L (sx_iLab d) U /\ paLT U u80000000))) $;
 theorem abl_heldReg (P L R K Y U: class): $ abl_held P L R K Y U /\ sx_head P = sym_pReg -> abl_home (sx_arg1 P) /\ x_reg R (natv (sx_arg1 P)) = U $;
---| The registers `R` and `S` are the same but for `J`
-def abl_others (J R S: class) {.i: set}: wff = $ A. i (~ i = J -> x_reg S i = x_reg R i) $;
+--| The registers `R` and `S` are the same but for `J`, and rax is a number in `S` if it is one in `R`
+def abl_others (J R S: class) {.i: set}: wff = $ A. i (~ i = J -> x_reg S i = x_reg R i) /\ (pNat (x_reg R x_rax) -> pNat (x_reg S x_rax)) $;
 --| `bl_mov`: the word of a name to a register
 theorem abl_doOpMov (G: wff) (N X V E L T Q R Y J U: class) (r k: set) {s: set}
   (hr: $ G -> abl_num R /\ (x_word U /\ abl_held (bl_place Q Y) L r k Y U) $)
