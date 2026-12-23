@@ -1,0 +1,34 @@
+import "names.mm0";
+import "../../amd64-bootstrap/proof/sim/det.mm0";
+import "../../../logic/word/lia.mm0";
+--| What the value of the output for one of the program is, by the form of that one
+theorem obl_valWord (L A N X W: class) (hN: $ xSet N $) (hX: $ xSet X $): $ obl_val L A (pr (yb_bv N) X) W -> W = pr (yb_bv N) X $;
+theorem obl_valObj (L A O W: class) {w: set} (hO: $ xSet O $):
+  $ obl_val L A (pr yo_any (yo_ofObj O)) W -> E. w (obl_entry A O w /\ W = pr (yb_bv u40) w) $;
+theorem obl_valOfCode (L A S B W: class) {w: set} (hS: $ xSet S $) (hB: $ xSet B $):
+  $ obl_val L A (pr yo_any (yo_ofCode S B)) W -> E. w (obl_entry L (ms B) w /\ W = pr (yb_bv u40) w) $;
+theorem obl_valCode (L A S B W: class) {s w: set} (hS: $ xSet S $) (hB: $ xSet B $): $ obl_val L A (pr (yb_code S) B) W ->
+  E. s E. w (((sx_isList__OTy s /\ obl_entry L (ms B) w) /\ S = sxd_from1 (yod_ty s)) /\ W = pr (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w) $;
+theorem obl_valAny (L A X W: class) {w: set} (hX: $ xSet X $):
+  $ obl_val L A (pr yo_any X) W -> E. w ((yb_bits u40 w /\ obl_val L A (pr yo_any X) (pr (yb_bv u40) w)) /\ W = pr (yb_bv u40) w) $;
+--| The environment `T` of the output for `G`, with the free part of the arena from `P` to `Q`
+def obl_env (L A G T P Q: class): wff = $
+  (abp_ybEnv T /\ obl_names L A G T) /\ (yb_at T u1 (yb_bv u40) P /\ yb_at T u2 (yb_bv u40) Q) $;
+--| The name 0 is for the output; a name of the program is set in both
+theorem obl_envTmp (L A G P Q U X: class) (t t2: set) (hU: $ xSet U $) (hX: $ xSet X $) (hP: $ xSet P $) (hQ: $ xSet Q $):
+  $ obl_env L A G t P Q -> t2 = yb_set t mz (pr U X) /\ pNat X -> obl_env L A G t2 P Q /\ yb_at t2 mz U X $;
+theorem obl_envSet (L A G P Q V U Y: class) (t t2 x: set) (hV: $ xSet V $) (hU: $ xSet U $) (hY: $ xSet Y $) (hP: $ xSet P $)
+  (hQ: $ xSet Q $):
+  $ obl_env L A G t P Q /\ ~ x = mz -> t2 = yb_set t (ms (ms x)) (pr U Y) /\ (pNat Y /\ obl_val L A V (pr U Y)) ->
+    obl_env L A (yb_set G x V) t2 P Q $;
+--| Operands: a word of the program, an object, and any value
+theorem obl_envWord (L A G P Q N X: class) (t a: set) (hN: $ xSet N $) (hX: $ xSet X $):
+  $ obl_env L A G t P Q -> yb_at G a (yb_bv N) X -> yb_at t (ms (ms a)) (yb_bv N) X $;
+theorem obl_envObj (L A G P Q O: class) (t a: set) {w: set} (hO: $ xSet O $):
+  $ obl_env L A G t P Q -> yb_at G a yo_any (yo_ofObj O) -> E. w (obl_entry A O w /\ yb_at t (ms (ms a)) (yb_bv u40) w) $;
+theorem obl_envAny (L A G P Q X: class) (t a: set) {w: set} (hX: $ xSet X $):
+  $ obl_env L A G t P Q -> yb_at G a yo_any X ->
+    E. w ((yb_bits u40 w /\ obl_val L A (pr yo_any X) (pr (yb_bv u40) w)) /\ yb_at t (ms (ms a)) (yb_bv u40) w) $;
+theorem obl_envCode (L A G P Q S B: class) (t a: set) {s w: set} (hS: $ xSet S $) (hB: $ xSet B $):
+  $ obl_env L A G t P Q -> yb_at G a (yb_code S) B -> E. s E. w (((sx_isList__OTy s /\ obl_entry L (ms B) w) /\
+    S = sxd_from1 (yod_ty s)) /\ yb_at t (ms (ms a)) (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w) $;
