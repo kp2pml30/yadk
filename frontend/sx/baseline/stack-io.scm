@@ -1,5 +1,5 @@
-# The first blocks of a program of stack.scm: those of io.scm, but for the call of function 0 and the end of it, then the
-# routines. S is the stack, 1 object of 2^28 slots, and P the number of those in use: a routine gets S, P, some words and the
+# The first blocks of a program of stack.scm: those of io.scm, with the call of function 0 and what is done with its result
+# between them, then the routines. S is the stack, 1 object of 2^28 slots, and P the number of those in use: a routine gets S, P, some words and the
 # block to go to with S and the new P. A frame is the block to return to, in a slot, and what is above it
 
 (define-library (frontend sx baseline stack-io)
@@ -21,11 +21,10 @@
 			# a new object of a slots and b octets goes to block l with XS; y and z are used
 			(define-fn (sk-new (a Nat) (b Nat) (l Nat) (xs (List Nat)) (y Nat) (z Nat)) OTerm
 				(io-w y a (io-w z b `(oNew ,y ,z ,l ,xs 1 Nil))))
-			(define-fn (sk-drop (l (List t)) (n Nat)) (List t) (match l ('Nil 'Nil) (('Cons _ r) (match n ('Z l) (_ (sk-drop r (nat-pred n)))))))
 
 			(define-fn (sk-main) (List OBlock)
-				# 9: the list is 2
-				`(Cons (oBlock ,(sb-back) ,(sk-new (sk-slots) 0 14 '(Cons 2 Nil) 3 4))
+				# 9: the list is 2; 1 is an object of no use here
+				`(Cons (oBlock (Cons oAny (Cons oAny Nil)) ,(sk-new (sk-slots) 0 14 '(Cons 2 Nil) 3 4))
 				# 10: the result is the only value on the stack
 				(Cons (oBlock ,(sk-state)
 					,(io-w 3 0 (sk-get 1 1 3
@@ -35,7 +34,7 @@
 				Nil)))
 			(define-fn (sk-routines) (List OBlock)
 				# 14: the frame of function 0 with the list 2; 15: no result
-				`(Cons (oBlock ,(sb-back)
+				`(Cons (oBlock (Cons oAny (Cons oAny Nil))
 					(oLet 3 (oAddr 10) (oLet 3 (oToAny 3)
 						,(io-w 4 0 (sk-set 1 4 3 (io-w 4 1 (sk-set 1 4 2 (io-w 4 2 `(oJump ,(sk-first) (Cons 1 (Cons 4 Nil)))))))))))
 				(Cons (oBlock ,(sk-state) ,(io-exit 2))
@@ -85,4 +84,4 @@
 							'(oJump 28 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 5 Nil))))))))))))))
 				Nil))))))))))))))))
 			(define-fn (sk-io) (List OBlock)
-				(let ((io (sb-io))) (list-append (list-take io 9) (list-append (sk-main) (list-append (sk-drop io 11) (sk-routines)))))))))
+				(list-append (io-read) (list-append (sk-main) (list-append (io-write) (sk-routines))))))))
