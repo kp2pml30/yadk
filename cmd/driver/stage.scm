@@ -9,7 +9,7 @@
 # the result ('ok L) with L as for octets. Fact number K is proved of parameter K's value IN, as
 # theorem sx_cmd_tK: PRED X .. IN. (sx-stage sys COMMAND) with arguments IN DIR TREE [CONTROL]
 # writes into DIR: claim.mm0 (those, and theorem sx_cmd_result: F IN.. = OUT, importing LIB's .mm0 of TREE, roots.sh;
-# IN.. and OUT in pieces, the defs sx_cmd_oK of chunk.scm),
+# IN.. and OUT in pieces, the defs sx_cmd_oX of chunk.scm),
 # proof.scm (the proof program that proves it by (bootstrap sx eval eval)), untrusted.out (the run's output),
 # request (the MM0 name of F, then the mode). CONTROL is a negative control: out, the claim states
 # another value than the run; result, the evaluator claims a wrong value with the honest proof, and

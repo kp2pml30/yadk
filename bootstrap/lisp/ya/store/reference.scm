@@ -170,17 +170,29 @@ old value.
 							((eq? (head n) h) #true)
 							(else (loop (append (args n) (cdr todo)) (put seen x #true))))))))
 
+		(define (mentioned? st h)
+			(ff-fold (λ (found k d) (or found (and (cdr d) (mentions? st (cdr d) h)))) #false (field st 'defs)))
+
+		# body is #false for a closed head
+		(define (define-as st h body)
+			(let ((nd (+ (field st 'ndefs) 1)))
+				(put-field (put-field st 'ndefs nd) 'defs (put (field st 'defs) h (cons nd body)))))
+
 		(define (define-head st h body)
 			(cond
 				((not (index? h)) (error "store-define: argument 2 is not a fixnum:" h))
 				((get (field st 'defs) h #false) (error "store-define: a head defined already:" h))
 				((has? (node st body) has-meta) (error "store-define: a definition with a metavariable:" body))
 				((mentions? st body h) (error "store-define: a definition that mentions its head:" h))
-				((ff-fold (λ (found k d) (or found (mentions? st (cdr d) h))) #false (field st 'defs))
-					(error "store-define: a head an earlier definition mentions:" h))
-				(else
-					(let ((nd (+ (field st 'ndefs) 1)))
-						(put-field (put-field st 'ndefs nd) 'defs (put (field st 'defs) h (cons nd body)))))))
+				((mentioned? st h) (error "store-define: a head an earlier definition mentions:" h))
+				(else (define-as st h body))))
+
+		(define (close-head st h)
+			(cond
+				((not (index? h)) (error "store-close: argument 2 is not a fixnum:" h))
+				((get (field st 'defs) h #false) (error "store-close: a head defined already:" h))
+				((mentioned? st h) (error "store-close: a head an earlier definition mentions:" h))
+				(else (define-as st h #false))))
 
 		(define (rank-head st h r)
 			(let ((d (get (field st 'defs) h #false)))
@@ -217,6 +229,9 @@ old value.
 					(let ((d (get (field st 'defs) (head n) #false)))
 						(if d (car d) 0))
 					0)))
+
+		(define (closed? st x)
+			(and (> (rank st x) 0) (not (cdr (get (field st 'defs) (head (node st x)) #false)))))
 
 		(define (unfold st x)
 			(lets ((n (node st x))
@@ -255,6 +270,8 @@ old value.
 										(else
 											(lets ((rx (rank st x)) (ry (rank st y)))
 												(cond
+													((closed? st (if (> rx ry) x y))
+														(fail '(fuel) (put-field (put-field st 'steps (+ (field st 'steps) (field st 'fuel))) 'fuel 0)))
 													((> rx ry) (lets ((u st (unfold st x))) (loop (cons (cons u y) todo) st)))
 													((> ry 0) (lets ((u st (unfold st y))) (loop (cons (cons x u) todo) st)))
 													(else (fail (list 'clash x y) st)))))))))))))
@@ -291,4 +308,4 @@ old value.
 		(define reference-store
 			(make-store
 				new (λ (f) (f (new))) mkapp (mkleaf lvar "store-lvar") (mkleaf formal "store-formal") view deref instance
-				resolve define-head rank-head fresh unify checkpoint rollback commit set-fuel stats))))
+				resolve define-head close-head rank-head fresh unify checkpoint rollback commit set-fuel stats))))

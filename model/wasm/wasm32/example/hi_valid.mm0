@@ -1,0 +1,6 @@
+import "hi_cert.mm0";
+
+--| Both normalized memory limits are exactly one page.
+theorem hi_limitOk: $ w32_limitsOk u1 u1 $;
+--| Validate every section, including the actual type, function, data and export vectors.
+theorem hi_valid: $ wasm32_valid hi_module $;

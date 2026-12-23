@@ -37,7 +37,7 @@ roadmap, which is kept outside this specification
 			subgraph YAIR
 				program["program<br/>YAIR dialects"]
 				program -- "generic<br/>optimizations" --> program
-				yart["yart contracts<br/>proc.entrypoint, proc.trap, io.*"]
+				yart["yart contracts<br/>yart_proc_start, yart_io_*"]
 				impl["yart-impl.linux-amd64"]
 				linked["linked whole<br/>dialects + sys.linux.amd64"]
 				bottom["bottom subset<br/>core + mem_raw + code_ptr + sys.linux.amd64"]
@@ -56,21 +56,22 @@ roadmap, which is kept outside this specification
 			run["run under model/amd64 + model/linux<br/>syscall trace"]
 
 			wasm --> program
-			sx --> program
+			sx -- "uses the platform itself, no yart" --> linked
 			lisp --> program
 			bottom --> elf
 			elf --> run
 
 	#list(style: "-")
 		#item
-			A frontend gives a program whose events are calls to unlinked imports, by default the contracts of
-			#code{yart}; #code{sx} is the subset of ya-lisp that the first compiler is written in
+			A frontend gives a program whose events are jumps to the #code{code} values it was given, by default under the
+			contracts of #code{yart}, and calls to unlinked imports. #code{sx}, the subset of ya-lisp that the first
+			compiler is written in, is an exception: its programs make the system calls themselves and need no #code{yart}
 		#item: A dotted line is a contract: #code{yart} holds no code, it is what a program and a platform agree on
 		#item
 			Linking puts #code{yart-impl} in the place of #code{yart}; the events become those of the system call dialect
 		#item
 			Every solid arrow inside YAIR is a pass from YAIR to YAIR that keeps the trace: an optimization before linking
-			keeps the calls to unlinked imports, one after it may look into their bodies, a lowering leaves fewer dialects
+			keeps these jumps and calls, one after it may look into the bodies behind them, a lowering leaves fewer dialects
 		#item
 			The backend takes the bottom subset whole; the 2 models at the end are trusted, with nothing to prove between
 			them

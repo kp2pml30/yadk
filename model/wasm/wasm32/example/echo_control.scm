@@ -1,0 +1,133 @@
+(define-library (model wasm wasm32 example echo_control)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(only (logic word lia) lia-nat lia-mul)
+		(only (model wasm wasm32 example small) w32ex-at w32ex-puts w32ex-ands w32ex-zero-set)
+		(only (model wasm wasm32 example vec) w32ex-vecSeq)
+		(only (model wasm wasm32 example body) w32ex-pairs w32ex-pairEq w32ex-nset w32ex-refl w32ex-transport w32ex-equal)
+		(only (model wasm wasm32 example edge) w32ex-step)
+		(only (model wasm wasm32 example execute) w32ex-fetchWits w32ex-fetchEq)
+		(only (model wasm wasm32 example hi_program) hi-code hi-bits)
+		(only (model wasm wasm32 example hi_boot) hi-labels hi-return hi-store)
+		(only (model wasm wasm32 example hi_calls) hi-status)
+		(only (model wasm wasm32 example echo_program) echo-if echo-else echo-load)
+		(only (model wasm wasm32 example echo_calls) echo-full echo-empty)
+		(prefix (only (model wasm wasm32 example echo_calls) F) echo_calls:)
+		(prefix (only (model wasm wasm32 example direct) F) direct:))
+	(export F echo-decision)
+	(begin
+		(define F (unit "model/wasm/wasm32/example/echo_control"))
+		(import-unit F echo_calls:F)
+		(import-unit F direct:F)
+		(def F echo_decide ((B X class)) class #"hi_run B (seq_cons echo_if mz) (seq_cons (w32_val u20 X) mz)")
+		(define z w32ex-zero-set)
+		(define one (w32ex-nset 1))
+		(define t (w32ex-nset 32))
+		(define four (w32ex-nset 4))
+		(define addr (w32ex-nset 16))
+		(define zero (w32ex-refl 'mz))
+		(define width (w32ex-refl 'u20))
+		(define empty '(! seq_emptySeq seq_univ))
+		(define code `(w32ex_consSeq ,echo-if ,empty))
+		(define (operand x) `(ws_seqSet (w32ex_consSeq (xSetP ,t ,x) ,empty)))
+		(define (echo-decision b x) (w32ex-pairs z (hi-store b) `(ws_seqSet ,code) (operand x) z hi-labels hi-return))
+
+		# Specialized transports keep the proof independent of other examples' registrations.
+		(theorem F echo_leEq ((A B class)) #"A = B -> mem_raw_le u4 A = mem_raw_le u4 B" (proof (by congr)))
+		(theorem F echo_fitEq ((B A K class)) #"A = u10 /\ K = u4 -> (w32_fits B A K <-> w32_fits B u10 u4)" (proof (by congr)))
+		(theorem F echo_bitsEq ((B A K N S Z X class))
+			#"A = u10 /\ (K = u4 /\ (N = u20 /\ (S = mz /\ Z = X))) -> (w32_loadBits B A K N S Z <-> w32_loadBits B u10 u4 u20 mz X)"
+			(proof (by congr)))
+		(theorem F echo_runEq ((I B V W C X class))
+			#"I = w32_load u20 u4 mz u10 mz /\ (B = C /\ (V = hi_status /\ W = seq_cons (w32_val u20 X) mz)) -> (w32_loadRun I B V mz W <-> w32_loadRun (w32_load u20 u4 mz u10 mz) C hi_status mz (seq_cons (w32_val u20 X) mz))"
+			(proof (by congr)))
+		(theorem F echo_base () #"w32_numAt hi_status mz u20 mz"
+			`(iani (iani (orl mEqId) w32ex_bitsZero) (w32ex_atZero (xSetP ,t ,z))))
+		(theorem F echo_decode ((B X class) (x #"xSet X") (bits #"yb_bits u20 X") (count #"bytes_slice B u10 u4 = mem_raw_le u4 X"))
+			#"w32_loadBits B u10 u4 u20 mz X"
+			`(ax_mp tru @ !! xPut x x @ iand
+				(iand (mpbird (Lsyl xBits (iand (La1i ,(lia-mul 8 4)) anr)) (La1i bits))
+					(mEqTrd (La1i count) (opsSym (Lsyl echo_leEq anr))))
+				(orld (iand ,zero (opsSym anr)))))
+		(theorem F echo_loadRun ((B X class) (x #"xSet X") (bits #"yb_bits u20 X") (fit #"w32_fits B u10 u4")
+				(count #"bytes_slice B u10 u4 = mem_raw_le u4 X"))
+			#"w32_loadRun (w32_load u20 u4 mz u10 mz) B hi_status mz (seq_cons (w32_val u20 X) mz)"
+			(let ((at (lambda (i) (w32ex-at 7 i))) (hit (lambda (i) (w32ex-at 8 i))))
+				`(ax_mp tru ,(w32ex-puts `((n ,t) (k ,four) (s ,z) (o ,addr) (a ,z) (x ,z) (d ,addr))
+					(w32ex-ands
+						`(opsSym ,(w32ex-equal 'congr_w32_load (at 1) (at 2) (at 3) (at 4) (at 5)))
+						(w32ex-transport 'congr_w32_loadWidth 'i32_loadWidth (at 1) (at 2) (at 3))
+						(w32ex-transport 'xBits (hi-bits 16) width (at 4))
+						(w32ex-transport 'congr_w32_numAt 'echo_base (w32ex-refl 'hi_status) zero width 'anlr)
+						`(mEqTrd anr (opsSym (mEqTrd (sylc pAddEq anlr ,(at 4)) (La1i (Tadd01 ,(lia-nat 16))))))
+						`(orld @ iand ,(w32ex-transport 'echo_fitEq 'fit 'anr (at 2))
+							(!! xPut z x ,(w32ex-ands
+								(w32ex-transport 'echo_bitsEq '(echo_decode x bits count) 'anlr (hit 2) (hit 1) (hit 3) 'anr)
+								zero `(opsSym ,(w32ex-equal 'congr_seq_cons (w32ex-pairEq (hit 1) 'anr)
+									`(La1i (w32ex_dropOne (xSetP ,t ,z)))))))))))))
+		(define (load-step b bytes page x bits fit count)
+			(let* ((at (lambda (i) (w32ex-at 14 i))) (m (at 8)) (j (at 11)) (q (at 12))
+					(ws (w32ex-fetchWits echo-load (hi-store page) `(ws_seqSet ,code) hi-status z hi-labels hi-return)))
+				(w32ex-step 2 `(xPairNe ,z)
+					`(ax_mp tru ,(w32ex-puts (append ws `((m ,page) (a ,one) (h ,one) (j ,z) (q ,z) (c ,page) (w ,(operand x))))
+						(w32ex-ands
+							(w32ex-fetchEq 14 `(hi_run ,b echo_test hi_status) echo-load code)
+							`(mEqTrd ,(at 2) (opsSym ,(w32ex-pairEq m j q)))
+							(w32ex-transport 'congr_w32_memLimits 'echo_limits (w32ex-refl 'echo_module) (at 9) (at 10))
+							(w32ex-transport 'congr_w32_limitsOk 'hi_limitOk (at 9) (at 10))
+							(w32ex-transport 'congr_bytes_seq `(mpbir seq_bytes ,bytes) m
+								`(mEqTrd (Lsyl ws_lenEq ,m) (La1i (ws_lenOf ,bytes))))
+							`(orld @ orld @ orld @ orld @ orld @ iand (mEqTrd anlr (opsSym ,m))
+								,(w32ex-transport 'echo_runEq `(echo_loadRun ,x ,bits ,fit ,count) (at 1) m (at 4) 'anr))
+							`(orld @ iand ,zero (opsSym ,(w32ex-equal 'congr_w32_run (w32ex-pairEq 'anlr j q)
+								(at 3) 'anr (at 5) (at 6) (at 7))))))))))
+		(theorem F pub echo_loadFull () #"w32_step echo_module wp1_host (hi_run echo_full echo_test hi_status) mz (echo_decide echo_full u1)"
+			(with-dummies (p) (load-step 'echo_full 'echo_fullSeq echo-full one 'w32ex_bitsOne 'echo_fullFits 'echo_fullCount)))
+		(theorem F pub echo_loadEmpty () #"w32_step echo_module wp1_host (hi_run echo_empty echo_test hi_status) mz (echo_decide echo_empty mz)"
+			(with-dummies (p) (load-step 'echo_empty 'echo_emptySeq echo-empty z 'w32ex_bitsZero 'echo_emptyFits 'echo_emptyCount)))
+
+		(theorem F echo_enterEq ((Y C K V G L B R T D S class))
+			#"Y = w32_sig mz mz /\ (C = D /\ (K = mz /\ (V = mz /\ (G = S /\ (L = mz /\ (B = hi_labels /\ R = w32_afterRequest)))))) -> (w32_enter Y mz C K V G L B R T <-> w32_enter (w32_sig mz mz) mz D mz mz S mz hi_labels w32_afterRequest T)"
+			(proof (by congr)))
+		(theorem F echo_testEq ((V X Y class))
+			#"V = seq_cons (w32_val u20 Y) mz /\ X = Y -> (w32_i32At V mz X <-> w32_i32At (seq_cons (w32_val u20 Y) mz) mz Y)"
+			(proof (by congr)))
+		(theorem F echo_enterArm ((B C class))
+			#"w32_enter (w32_sig mz mz) mz C mz mz (w32_store B mz mz) mz hi_labels w32_afterRequest (echo_arm B C mz)"
+			(let* ((p (w32ex-at 3 1)) (len `(mEqTrd (Lsyl ws_lenEq ,p) (La1i ws_lenEmpty)))
+					(saved `(mEqTrd ,(w32ex-equal 'congr_seq_drop zero len) (La1i (w32ex_dropZero ,empty))))
+					(lab (w32ex-pairEq zero (w32ex-refl '(w32_sig mz mz)) zero zero saved)))
+				`(ax_mp tru @ !! xPut p ,z @ !! xPut r ,z @ !! xPut a ,z
+					,(w32ex-ands `(opsSym ,(w32ex-pairEq p 'anlr))
+						(w32ex-transport 'congr_w32_takeTyped 'w32ex_takeNil zero p 'anr)
+						`(opsSym ,(w32ex-equal 'congr_w32_run (w32ex-refl '(w32_store B mz mz)) (w32ex-refl 'C)
+							'(mEqTrd (Lsyl ws_revEq anr) (La1i hi_revNil)) zero
+							(w32ex-equal 'congr_seq_cons lab (w32ex-refl 'hi_labels)) (w32ex-refl 'w32_afterRequest)))))))
+		(theorem F echo_nonzero () #"~ u1 = mz"
+			'(mt (opsSym Lid) (xLtNe pZeroNat (mpbir (ordLtCongR Tb10) (ordLtSuccSelf pZeroNat)))))
+		(define (branch full?)
+			(let* ((x (if full? one z)) (b (if full? echo-full echo-empty)) (at (lambda (i) (w32ex-at 11 i)))
+					(state (if full? '(echo_decide echo_full u1) '(echo_decide echo_empty mz)))
+					(ws `((g ,(hi-store b)) (v ,(operand x)) (l ,z) (b ,hi-labels) (r ,hi-return) (i ,echo-if) (k ,z)
+						(y (xSetP ,z ,z)) (c (ws_seqSet ,(w32ex-vecSeq hi-code))) (d (ws_seqSet ,(w32ex-vecSeq echo-else))) (x ,x)))
+					(test `(iani (w32ex_consHead (xSetP ,t ,x) ,empty) ,(if full? 'w32ex_bitsOne 'w32ex_bitsZero)))
+					(rest `(mEqTrd ,(w32ex-equal 'congr_seq_drop (at 2) (w32ex-refl 'u1)) (La1i (w32ex_dropCons ,empty))))
+					(arm (w32ex-transport 'echo_enterEq 'echo_enterArm (at 8) (if full? (at 9) 'anlr) (at 7) rest (at 1) (at 3) (at 4) (at 5))))
+				(w32ex-step 4 `(xPairNe ,z)
+					`(ax_mp tru ,(w32ex-puts (take ws 5)
+						`(orrd ,(w32ex-puts (take (drop ws 5) 2)
+							`(iand ,(apply w32ex-transport (append (list 'congr_w32_fetch `(w32ex_fetch ,echo-if ,empty) (w32ex-refl state))
+								(map (lambda (i) (w32ex-at 7 i)) '(6 1 7 2 3 4 5))))
+								(orrd @ iand ,zero @ orld @ orrd ,(w32ex-puts (take (drop ws 7) 2)
+									`(orrd ,(w32ex-puts (drop ws 9)
+										(w32ex-ands
+											`(mEqTrd ,(at 6) (opsSym ,(w32ex-pairEq (w32ex-refl 'u2) (w32ex-refl 'u4) (at 8) (at 9) 'anlr)))
+											(w32ex-transport 'echo_testEq test (at 2) 'anr)
+											(if full? `(orrd (iand (mtd (La1i echo_nonzero) (bi1d (Lsyl Teqeq1 anr))) ,arm))
+												`(orld (iand anr ,arm))))))))))))))))
+		(theorem F pub echo_yes () #"w32_step echo_module wp1_host (echo_decide echo_full u1) mz (echo_arm echo_full hi_code mz)"
+			(with-dummies (j) (branch #t)))
+		(theorem F pub echo_no () #"w32_step echo_module wp1_host (echo_decide echo_empty mz) mz (echo_arm echo_empty echo_else mz)"
+			(with-dummies (j) (branch #f)))))

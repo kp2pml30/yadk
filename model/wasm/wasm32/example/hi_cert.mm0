@@ -1,0 +1,7 @@
+import "hi_program.mm0";
+
+--| The two structurally normalized import signatures are well formed.
+theorem hi_ioOk: $ w32_sigOk wp1_ioSig $;
+theorem hi_exitOk: $ w32_sigOk wp1_exitSig $;
+--| A finite derivation for all six instructions, ending with an empty stack.
+theorem hi_body: $ w32_bodyOk hi_module mz mz mz hi_code $;

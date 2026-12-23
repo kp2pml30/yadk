@@ -1,0 +1,15 @@
+import "cert.mm0";
+
+--| A finite derivation table; each occupied index carries a checked judgment.
+def w32ex_rows (M L R W: class) (.i .j: set): wff = $
+  A. i A. j (bytes_at W i j -> w32_rowOk M L R W i j) $;
+--| Introduce a no-argument, no-local body returning one i32 by its root and checked rows.
+theorem w32ex_bodyI (M C W K: class)
+  (rw: $ w32_widths (bytes_one u20) $) (v: $ w32_vec W $) (k: $ pNat K $)
+  (root: $ w32_hasAt W K (w32_jdg (bytes_one (bytes_one u20)) C mz (bytes_one u20)) $)
+  (rows: $ w32ex_rows M mz (bytes_one u20) W $):
+  $ w32_bodyOk M mz (bytes_one u20) mz C $;
+--| Use normalized suffix code and stack in the certificate for a fallthrough instruction.
+theorem w32ex_next (W H B C U K Z C2 A: class)
+  (c: $ seq_drop C u1 = C2 $) (a: $ w32_cat U K = A $) (p: $ w32_prior W H B C2 A Z $):
+  $ w32_prior W H B (seq_drop C u1) (w32_cat U K) Z $;

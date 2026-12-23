@@ -1,0 +1,25 @@
+{
+	"spec": [
+		["skip-linkage", "wasm32_valid M /\\ w32_linked M O /\\ w32_requestOk M Q", "wasm32_valid M /\\ O = O /\\ w32_requestOk M Q"],
+		["unguarded-io-trap", "(wp1_fault B P K Q /\\ wp1_trap B T E X)", "wp1_trap B T E X"],
+		["reload-one", "w32_val u20 u2))) mz e. wasm32_traces w32ex_success", "w32_val u20 u1))) mz e. wasm32_traces w32ex_success"],
+		["tail-returns-zero", "w32_val u20 u1))) mz e. wasm32_traces w32ex_loopModule", "w32_val u20 mz))) mz e. wasm32_traces w32ex_loopModule"],
+		["indirect-returns-two", "w32_val u20 u1))) mz e. wasm32_traces w32ex_indModule", "w32_val u20 u2))) mz e. wasm32_traces w32ex_indModule"],
+		["oob-returns-zero", "pr w32_trapEvent mz e. wasm32_traces w32ex_oob", "pr (w32_doneEvent (bytes_one (w32_val u20 mz))) mz e. wasm32_traces w32ex_oob"],
+		["illtyped-valid", "w32ex_illInvalid: $ ~ wasm32_valid w32ex_ill", "w32ex_illInvalid: $ wasm32_valid w32ex_ill"],
+		["missing-linked", "w32ex_missingNotLinked: $ ~ w32_linked w32ex_missing mz", "w32ex_missingNotLinked: $ w32_linked w32ex_missing mz"],
+		["hi-excess-count", "linux_amd64_writeEvent u1 hi_text (Tb1 u1)) mz)", "linux_amd64_writeEvent u1 hi_text u4) mz)"],
+		["echo-writes-to-stdin", "pr (linux_amd64_writeEvent u1 echo_byte u1)", "pr (linux_amd64_writeEvent mz echo_byte u1)"],
+		["eof-zero-request", "linux_amd64_readEvent mz u1 mz mz) mz) e. wasip1_traces echo_module", "linux_amd64_readEvent mz mz mz mz) mz) e. wasip1_traces echo_module"]
+	],
+	"source": [
+		["prove-oob-return", [
+			["model/wasm/wasm32/example/oob.mm0", "pr w32_trapEvent mz e. wasm32_traces w32ex_oob", "pr (w32_doneEvent (bytes_one (w32_val u20 mz))) mz e. wasm32_traces w32ex_oob"],
+			["model/wasm/wasm32/example/oob.scm", "pr w32_trapEvent mz e. wasm32_traces w32ex_oob", "pr (w32_doneEvent (bytes_one (w32_val u20 mz))) mz e. wasm32_traces w32ex_oob"]
+		], "model/wasm/wasm32/example/oob", "w32ex_oobTrace"],
+		["prove-hi-exit-one", [
+			["model/wasm/wasm32/example/hi.mm0", "linux_amd64_exitEvent mz) (pr (linux_amd64_writeEvent u1 hi_text", "linux_amd64_exitEvent u1) (pr (linux_amd64_writeEvent u1 hi_text"],
+			["model/wasm/wasm32/example/hi.scm", "linux_amd64_exitEvent mz) (pr (linux_amd64_writeEvent u1 hi_text", "linux_amd64_exitEvent u1) (pr (linux_amd64_writeEvent u1 hi_text"]
+		], "model/wasm/wasm32/example/hi", "hi_trace"]
+	]
+}

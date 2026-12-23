@@ -1,0 +1,7 @@
+import "../validation.mm0";
+import "../../../yair/bottom/example.mm0";
+
+--| Failed import linkage admits no initial state.
+theorem w32ex_unlinkedNoStarts (M O Q: class): $ ~ w32_linked M O -> wasm32_starts M O Q = mz $;
+--| Without initial states there are no histories, not even the empty history.
+theorem w32ex_noStartsNoTraces (M O H Q: class): $ wasm32_starts M O Q = mz -> wasm32_traces M O H Q = mz $;

@@ -1,0 +1,8 @@
+import "sum_steps.mm0";
+import "complete.mm0";
+
+--| The one-page module validates with an i32 result.
+theorem w32ex_successValid: $ wasm32_valid w32ex_success $;
+--| From an admitted empty-argument request, add two ones, store, reload and return the result.
+theorem w32ex_successTrace:
+  $ pr (w32_doneEvent (bytes_one (w32_val u20 u2))) mz e. wasm32_traces w32ex_success mz mz w32ex_query $;

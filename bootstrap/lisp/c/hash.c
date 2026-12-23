@@ -31,12 +31,16 @@ static void hash32(const byte *hash, char *out) {
    *out = 0;
 }
 
-void image_hash_init(char *out, const byte *image, size_t len) {
+void bytes_blake3(const byte *p, size_t len, byte *hash) {
    blake3_hasher h;
-   byte hash[HASH_BYTES];
    blake3_hasher_init(&h);
-   blake3_hasher_update(&h, image, len);
+   blake3_hasher_update(&h, p, len);
    blake3_hasher_finalize(&h, hash, HASH_BYTES);
+}
+
+void image_hash_init(char *out, const byte *image, size_t len) {
+   byte hash[HASH_BYTES];
+   bytes_blake3(image, len, hash);
    hash32(hash, out);
 }
 

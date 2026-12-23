@@ -1,0 +1,14 @@
+import "execute.mm0";
+
+--| Reversing an empty value or width vector leaves it empty.
+theorem w32ex_revNil: $ w32_rev mz = mz $;
+--| Taking the empty argument list from the empty stack yields the empty argument vector.
+theorem w32ex_takeNil: $ w32_takeTyped mz mz mz $;
+--| Direct tail call to the known definition consumes no inputs and has an i32 result.
+theorem w32ex_tailEffect (M C: class) (c: $ xSet C $)
+  (at: $ w32_funcAt M u1 (w32_defined mz mz C) (w32_sig mz (bytes_one u20)) $):
+  $ w32_callEffect M (w32_returnCall u1) mz mz (bytes_one u20) $;
+--| Enter the known definition by a silent direct tail step, retaining the request continuation.
+theorem w32ex_directTail (M G C: class) (g: $ xSet G $) (c: $ xSet C $)
+  (at: $ w32_funcAt M u1 (w32_defined mz mz C) (w32_sig mz (bytes_one u20)) $):
+  $ w32_step M mz (w32ex_run G (seq_cons (w32_returnCall u1) mz) mz) mz (w32ex_run G C mz) $;

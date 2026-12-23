@@ -1,0 +1,22 @@
+import "vec.mm0";
+
+--| Subtyping is reflexive on bounded stacks.
+theorem w32ex_subRefl (A: class): $ w32_stack A -> w32_sub A A $;
+--| Pop a whole stack by leaving the empty preserved suffix.
+theorem w32ex_popAll (A: class) (s: $ w32_vec A $) (t: $ w32_stack A $): $ w32_pop A A mz $;
+--| Certify an earlier judgment by a lookup at a strictly smaller natural index.
+theorem w32ex_priorI (W H B C A Z I: class) (n: $ pNat I $) (l: $ paLT I H $)
+  (at: $ w32_hasAt W I (w32_jdg B C A Z) $): $ w32_prior W H B C A Z $;
+--| An empty suffix keeps its stack unchanged.
+theorem w32ex_endRow (M L R W H B A: class) (b: $ w32_vec B $) (a: $ w32_stack A $):
+  $ w32_rowOk M L R W H (w32_jdg B mz A A) $;
+--| Construct a fallthrough row from an effect, a compatible pop and an earlier suffix row.
+theorem w32ex_effectRow (M L R W H B C A Z I N U K: class)
+  (b: $ w32_vec B $) (c: $ w32_vec C $) (a: $ w32_stack A $) (z: $ w32_stack Z $)
+  (ins: $ xSet I $) (hd: $ w32_hasAt C mz I $) (eff: $ w32_effect M L B I N U $)
+  (n: $ xSet N $) (u: $ xSet U $) (k: $ xSet K $) (pop: $ w32_pop A N K $)
+  (p: $ w32_prior W H B (seq_drop C u1) (w32_cat U K) Z $):
+  $ w32_rowOk M L R W H (w32_jdg B C A Z) $;
+--| Transfer a checked certificate row to its actual vector index and payload.
+theorem w32ex_rowAt (M L R W N V K X: class) (i j: set):
+  $ seq_of W N V -> w32_hasAt W K X -> w32_rowOk M L R W K X -> bytes_at W i j -> i = K -> w32_rowOk M L R W i j $;

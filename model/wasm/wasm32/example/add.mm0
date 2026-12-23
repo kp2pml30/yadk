@@ -1,0 +1,16 @@
+import "sum.mm0";
+import "execute.mm0";
+
+--| Two one-valued operands above the address zero.
+def w32ex_operands: class = $ seq_cons (w32_val u20 u1) (seq_cons (w32_val u20 u1) (seq_cons (w32_val u20 mz) mz)) $;
+--| Value and address for the next store.
+def w32ex_sum: class = $ seq_cons (w32_val u20 u2) (seq_cons (w32_val u20 mz) mz) $;
+--| Peel two present entries, retaining the original suffix.
+theorem w32ex_dropTwo (X Y K N: class) (hy: $ xSet Y $) (hk: $ seq_of K N seq_univ $):
+  $ seq_drop (seq_cons X (seq_cons Y K)) u2 = K $;
+--| Read the operand beneath the top entry.
+theorem w32ex_second (X Y K N: class) (hy: $ xSet Y $) (hk: $ seq_of K N seq_univ $):
+  $ w32_hasAt (seq_cons X (seq_cons Y K)) u1 Y $;
+--| Execute addition in the live frame, preserving the address beneath both summands.
+theorem w32ex_add (M G K N: class) (sg: $ xSet G $) (sk: $ seq_of K N seq_univ $):
+  $ w32_step M mz (w32ex_run G (seq_cons (w32_binop w32_op_add u20) K) w32ex_operands) mz (w32ex_run G K w32ex_sum) $;

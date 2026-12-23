@@ -1,0 +1,6 @@
+import "hi_host.mm0";
+
+--| Actual command history, newest first: exit(0) after a complete write(1,"hi\n",3).
+theorem hi_trace: $
+  pr (linux_amd64_exitEvent mz) (pr (linux_amd64_writeEvent u1 hi_text (Tb1 u1)) mz)
+    e. wasip1_traces hi_module $;
