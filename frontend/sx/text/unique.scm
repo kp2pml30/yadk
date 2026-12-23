@@ -91,4 +91,325 @@
 									((eq? t u) `(sxuParts ,@(sum t hc p) ,(snd p) ,(snd q)))
 									((or (eq? t 'name) (eq? u 'name)) (clash (cdr (assq t bases)) (cdr (assq u bases)) b a #false))
 									(else (clash (cdr (assq t ranges)) (cdr (assq u ranges)) (fst p) (fst q) (octet t hc p))))))))))
+
+		# -- Induction
+
+		(theorem F sxuCons ((G wff) (c d set) (K L class) (hk #"G -> sxrSeq K") (hl #"G -> sxrSeq L") (e #"G -> seq_cons c K = seq_cons d L"))
+			#"G -> c = d /\ K = L"
+			`(!! opsUse n hk @ !! opsUse m (Lsyl hl anl) @ iand
+				(sxn_syl3 seq_consInjX ,(at 2 1) ,(at 2 2) (Lsyl e ,(up 2))) (sxn_syl3 seq_consInjS ,(at 2 1) ,(at 2 2) (Lsyl e ,(up 2)))))
+		(theorem F sxuSub ((bound z set) (r set) (P T class)) #"A. z (z es. r -> z ec. P) -> T e. r -> T e. P"
+			`(exp @ !! opsUse u (Lsyl (bi1i (!! df_clel u)) anr) @ Lsyl (bi2i (!! df_clel u)) @ Lsyl (!! iex u) @ iand ,(fst 'anr)
+				(sylc (!! sx_hypAt z) ,(fst 'anl) (Lsyl (bi1i mMember) ,(snd 'anr)))))
+		(def F local sxuOf ((R class) (dummy x set)) class #"{x | sx_ind R x}")
+		(theorem F sxuOfAt ((R T class)) #"T e. sxuOf R -> sx_ind R T" '(!! sx_abE x v sx_indCong))
+		(theorem F sxuOfAll ((R class) (j set) (bound z set)) #"A. z (z es. j -> sx_ind R z) -> A. z (z es. j -> z ec. sxuOf R)"
+			'(bi2i (!! aleqi z (imeq2i (ax_mp mEqId (!! indBeta x sx_indCong))))))
+		(theorem F sxuInv
+			((R X class) (Q wff) (bound x j z set) (m #"sx_mono R")
+				(h #"(A. z (z es. j -> z ec. sxuOf R) /\ iterEdge j x R) /\ x = X -> Q"))
+			#"sx_ind R X -> Q"
+			`(Lsyl
+				(!! eex x (sylc (Lcom12 (!! eex j (exp (Lsyl h (iand (iand (Lsyl (!! sxuOfAll z) ,(fst 'anl)) ,(snd 'anl)) anr))))) anl anr))
+				(ax_mp m (!! sx_indInv x j z))))
+		(theorem F sxuIncl ((bound z set) (i j set) (T class)) #"A. z (z es. i -> z es. j) -> T e. i -> T e. j"
+			'(Lsyl (!! sxuSub z) (bi2i (!! aleqi z (imeq2i mMember)))))
+		# a rule keeps its edges on larger sets: AT is its edge, a case has its names and its number of premises
+		(define (mono at . cases)
+			(let ((case (λ (c)
+						(foldr (λ (x p) `(!! eximd ,x ,p))
+							(case (cadr c)
+								((0) '(La1i Lid)) ((1) '(anim1d @ anim1d (!! sxuIncl z)))
+								(else '(anim1d @ animd (!! sxuIncl z) (!! sxuIncl z))))
+							(car c)))))
+				`(!! ax_gen r @ !! ax_gen s @ !! iald y @ exp @ Lsyl (bi2i ,at) @ Lmpd (Lsyl (bi1i ,at) anr) @ Lsyl
+					,(let ((ps (map case cases))) (fold (λ (l r) (list 'orimd l r)) (car ps) (cdr ps))) anl)))
+		# of Z = <A, B>, that A is the 1st of Z, and B the 2nd
+		(define (left p) `(mEqTrd (Lsyl ws_fstEq ,p) (La1i ws_fstPr)))
+		(define (right p) `(mEqTrd (Lsyl ws_sndEq ,p) (La1i ws_sndPr)))
+
+		# -- The digits: the cases of an edge, whose premises are in P, by the parts of its conclusion
+
+		(def F local sxuStop ((I class) (dummy c k set)) wff #"~ E. c E. k (I = seq_cons c k /\ sxt_inner c)")
+		(def F local sxuRunMore ((P B N I M J class) (dummy c v i set)) wff
+			#"E. c E. v E. i ((ws_pr i (ws_pr (ws_pr B (pAdd (pMul B N) v)) (ws_pr M J)) e. P /\ sxt_digit B c v) /\ I = seq_cons c i)")
+		(def F local sxuRunF ((P B N I M J class)) wff #"(sxuStop I /\ (M = N /\ J = I)) \/ sxuRunMore P B N I M J")
+		(theorem F sxuStopAt ((bound c k set) (I class)) #"sxuStop I <-> ~ E. c E. k (I = seq_cons c k /\ sxt_inner c)" 'biid)
+		(theorem F sxuStopC ((I K class)) #"I = K -> (sxuStop I <-> sxuStop K)" '(noteqd @ !! exeqd c @ !! exeqd k @ aneq1d Teqeq1))
+		(theorem F sxuRunMoreAt ((bound c v i set) (P B N I M J class))
+			#"sxuRunMore P B N I M J <-> E. c E. v E. i ((ws_pr i (ws_pr (ws_pr B (pAdd (pMul B N) v)) (ws_pr M J)) e. P /\ sxt_digit B c v) /\ I = seq_cons c i)"
+			'biid)
+		(define (run-eqs p)
+			(let ((bn (left (right p))) (mj (right (right p)))) (list (left p) (left bn) (right bn) (left mj) (right mj))))
+		(define (conjuncts p) (let ((bn (fst (snd p))) (mj (snd (snd p)))) (list (fst p) (fst bn) (snd bn) (fst mj) (snd mj))))
+		(theorem F sxuRunAt ((bound z set) (r y set) (P B N I M J class))
+			#"(A. z (z es. r -> z ec. P) /\ iterEdge r y sxt_runRule) /\ (I = ws_fst y /\ ((B = ws_fst (ws_fst (ws_snd y)) /\ N = ws_snd (ws_fst (ws_snd y))) /\ (M = ws_fst (ws_snd (ws_snd y)) /\ J = ws_snd (ws_snd (ws_snd y))))) -> sxuRunF P B N I M J"
+			(let ((at-rule (λ (k)
+						(lets ((e (zip tr (conjuncts (snd (up 1))) (run-eqs (snd 'anr)))))
+							(k (λ (x) (cdr (assq x (zip cons '(i b n m j) e)))))))))
+				(open `(Lsyl (bi1i (!! sxrRunAt b n m c v i j k)) ,(snd 'anl))
+					(list '(b n i) (at-rule (λ (is)
+						`(orld (iand (mpbird (Lsyl sxuStopC ,(is 'i)) (Lsyl (bi2i (!! sxuStopAt c k)) ,(fst 'anr)))
+							(iand ,(to (is 'm) (is 'n)) ,(to (is 'j) (is 'i))))))))
+					(list '(b n c v i m j) (at-rule (λ (is)
+						`(orrd (Lsyl (bi2i (!! sxuRunMoreAt c v i)) ,(ex '(c v i) `(iand
+							(iand
+								(sylc xElL ,(pair* refl (pair (sym (is 'b)) `(sylc pAddEq (sylc pMulEq ,(sym (is 'b)) ,(sym (is 'n))) ,refl))
+										(sym (is 'm)) (sym (is 'j)))
+									(sylc (!! sxuSub z) ,(fst (fst (up 1))) ,(fst (fst 'anr))))
+								(mpbird (Lsyl sxrDigitC (iand (iand ,(is 'b) ,refl) ,refl)) ,(snd (fst 'anr))))
+							,(is 'i)))))))))))
+		(theorem F sxuRunMono () #"sx_mono sxt_runRule" (mono '(!! sxrRunAt b n m c v i j k) '((b n i) 0) '((b n c v i m j) 1)))
+		(define (run-tuple xs) `(iand ,(lref xs 0) (iand (iand ,(lref xs 1) ,(lref xs 2)) (iand ,(lref xs 3) ,(lref xs 4)))))
+		(define run-all (run-tuple (list refl refl refl refl refl)))
+		(theorem F sxuRunInv ((B N I M J class)) #"sxt_run B N I M J -> sxuRunF (sxuOf sxt_runRule) B N I M J"
+			`(!! sxuInv x j z sxuRunMono (Lsyl (!! sxuRunAt z) (iand anl ,(run-tuple (map sym (run-eqs 'anr)))))))
+
+		# only a sequence is behind digits if a sequence is left
+		(theorem F sxuRunSeqF
+			((bound v i set) (P B N I M J class)
+				(h #"ws_pr i (ws_pr (ws_pr B (pAdd (pMul B N) v)) (ws_pr M J)) e. P -> sxrSeq J -> sxrSeq i"))
+			#"sxuRunF P B N I M J -> sxrSeq J -> sxrSeq I"
+			(let ((stop `(mpbid (Lsyl sxrSeqC ,(snd (snd (up 1)))) anr)))
+				`(eori (exp ,stop)
+					(Lsyl ,(el-ex '(c v i) `(exp @ mpbird (Lsyl sxrSeqC ,(snd 'anl)) @ sylc sxrSeqCons (La1i xSetS) @ sylc h ,(fst (fst 'anl)) anr))
+						(bi1i (!! sxuRunMoreAt c v i))))))
+		(def F local sxuRunSeqs ((dummy x set)) class #"{x | sxrSeq (ws_snd (ws_snd (ws_snd x))) -> sxrSeq (ws_fst x)}")
+		(theorem F sxuRunSeqsAt ((I K M J class)) #"ws_pr I (ws_pr K (ws_pr M J)) e. sxuRunSeqs -> sxrSeq J -> sxrSeq I"
+			`(!! sx_abE x v (imeqd (Lsyl sxrSeqC ,(right (right (right 'Lid)))) (Lsyl sxrSeqC ,(left 'Lid)))))
+		(theorem F sxuRunSeqsIn ((y set)) #"(sxrSeq (ws_snd (ws_snd (ws_snd y))) -> sxrSeq (ws_fst y)) -> y ec. sxuRunSeqs"
+			'(bi2i (ax_mp mEqId (!! indBeta x (imeqd (Lsyl sxrSeqC (Lsyl ws_sndEq (Lsyl ws_sndEq ws_sndEq))) (Lsyl sxrSeqC ws_fstEq))))))
+		(theorem F sxuRunSeq ((B N I M J class)) #"sxt_run B N I M J -> sxrSeq J -> sxrSeq I"
+			`(Lsyl sxuRunSeqsAt (!! sx_indInd2 r y z @ exp @ Lsyl sxuRunSeqsIn @
+				Lsyl (!! sxuRunSeqF v i sxuRunSeqsAt) @ Lsyl (!! sxuRunAt z) @ iand Lid ,run-all)))
+
+		# the number of the digits and what is left are functions of the text
+		(def F local sxuRunQ ((B N I M J class) (dummy m j set)) wff
+			#"(sxrSeq J -> sxrSeq I) /\ (pNat B -> pNat N -> sxrSeq J -> A. m A. j (sxrSeq j -> sxt_run B N I m j -> M = m /\ J = j))")
+		(theorem F sxuRunQAt ((bound m j set) (B N I M J class))
+			#"sxuRunQ B N I M J <-> (sxrSeq J -> sxrSeq I) /\ (pNat B -> pNat N -> sxrSeq J -> A. m A. j (sxrSeq j -> sxt_run B N I m j -> M = m /\ J = j))"
+			'biid)
+		(theorem F sxuRunQC ((B N I M J A O K L P class))
+			#"I = K /\ ((B = A /\ N = O) /\ (M = L /\ J = P)) -> (sxuRunQ B N I M J <-> sxuRunQ A O K L P)"
+			(lets ((e (conjuncts 'Lid)) (i (lref e 0)) (b (lref e 1)) (n (lref e 2)) (m (lref e 3)) (j (lref e 4)) (seq-j `(Lsyl sxrSeqC ,j)))
+				`(aneqd (imeqd ,seq-j (Lsyl sxrSeqC ,i)) (imeqd (Lsyl bNatCong ,b) (imeqd (Lsyl bNatCong ,n) (imeqd ,seq-j
+					(!! aleqd m1 @ !! aleqd j1 @ imeq2d (imeqd (Lsyl sx_indCong ,(pair* i (pair b n) refl)) (aneqd (Lsyl Teqeq1 ,m) (Lsyl Teqeq1 ,j))))))))))
+		(def F local sxuRunQs ((dummy x set)) class
+			#"{x | sxuRunQ (ws_fst (ws_fst (ws_snd x))) (ws_snd (ws_fst (ws_snd x))) (ws_fst x) (ws_fst (ws_snd (ws_snd x))) (ws_snd (ws_snd (ws_snd x)))}")
+		(theorem F sxuRunQsAt ((B N I M J class)) #"ws_pr I (ws_pr (ws_pr B N) (ws_pr M J)) e. sxuRunQs -> sxuRunQ B N I M J"
+			`(!! sx_abE x v (Lsyl sxuRunQC ,(run-tuple (run-eqs 'Lid)))))
+		(theorem F sxuRunQsIn ((y set))
+			#"sxuRunQ (ws_fst (ws_fst (ws_snd y))) (ws_snd (ws_fst (ws_snd y))) (ws_fst y) (ws_fst (ws_snd (ws_snd y))) (ws_snd (ws_snd (ws_snd y))) -> y ec. sxuRunQs"
+			(lets ((o (λ (f g) `(Lsyl ,f ,g))) (f 'ws_fstEq) (s 'ws_sndEq))
+				`(bi2i (ax_mp mEqId (!! indBeta x (Lsyl sxuRunQC ,(run-tuple
+					(list f (o f (o f s)) (o s (o f s)) (o f (o s s)) (o s (o s s))))))))))
+		(theorem F sxuRunQSeq ((B N I M J class)) #"ws_pr I (ws_pr (ws_pr B N) (ws_pr M J)) e. sxuRunQs -> sxrSeq J -> sxrSeq I"
+			'(Lsyl anl (Lsyl (bi1i (!! sxuRunQAt m j)) sxuRunQsAt)))
+		# of 2 digits in front of 2 sequences, that the values are equal, and so what is behind them
+		(theorem F sxuDigitTwo ((B C D V W class))
+			#"((xSet C /\ C = D) /\ (sxt_digit B C V /\ sxt_digit B D W)) -> V = W"
+			`(Lsyl sxuDigitFun (iand (iand ,(fst 'anl) ,(fst 'anr)) (mpbird (Lsyl sxrDigitC (iand (iand ,refl ,(snd 'anl)) ,refl)) ,(snd 'anr)))))
+		(theorem F sxuStopMore ((P B N I M J class) (Q wff)) #"sxuStop I -> sxuRunMore P B N I M J -> Q"
+			`(Lcom12 (Lsyl
+				,(el-ex '(c v i) (leaf `(sylc absurd (Lsyl (bi1i (!! sxuStopAt c i)) anl)
+					,(ex '(c i) `(iand ,(snd 'anr) (Lsyl sxuDigitInner (iand (La1i xSetS) ,(snd (fst 'anr)))))))))
+				(bi1i (!! sxuRunMoreAt c v i)))))
+		(theorem F sxuRunMoreMore ((bound m j set) (B N I M J class))
+			#"((pNat B /\ pNat N) /\ (sxrSeq J /\ sxrSeq j)) /\ (sxuRunMore sxuRunQs B N I M J /\ sxuRunMore (sxuOf sxt_runRule) B N I m j) -> M = m /\ J = j"
+			(open `(Lsyl (bi1i (!! sxuRunMoreAt c v i)) ,(fst 'anr))
+				(list '(c v i) (open `(Lsyl (bi1i (!! sxuRunMoreAt d w k)) ,(snd (snd (up 1))))
+					(list '(d w k)
+						(lets ((hyp (fst (up 2))) (hb (fst (fst hyp))) (hn (snd (fst hyp))) (hj (fst (snd hyp))) (hk (snd (snd hyp)))
+								(a (at 2 1)) (b 'anr) (in-1 (fst (fst a))) (run-2 `(Lsyl sxuOfAt ,(fst (fst b))))
+								(same `(sxuCons (sylc sxuRunQSeq ,in-1 ,hj) (sylc sxuRunSeq ,run-2 ,hk) ,(tr (sym (snd a)) (snd b))))
+								(value `(Lsyl sxuDigitTwo (iand (iand (La1i xSetS) ,(fst same)) (iand ,(snd (fst a)) ,(snd (fst b))))))
+								(nat-l `(sylc pAddNat (sylc pMulNat ,hb ,hn) (Lsyl sxuDigitNat (iand (La1i xSetS) ,(snd (fst a)))))))
+							`(Lmpd
+								(mpbird (Lsyl sx_indCong ,(pair* (snd same) (pair refl `(sylc pAddEq ,refl ,value)) refl)) ,run-2)
+								(Lmpd ,hk @ Lsyl (!! eal j) @ Lsyl (!! eal m) @ Lmpd ,hj @ Lmpd ,nat-l @ Lmpd ,hb
+									,(snd `(Lsyl (bi1i (!! sxuRunQAt m j)) (Lsyl sxuRunQsAt ,in-1)))))))))))
+		(theorem F sxuRunStep ((B N I M J class)) #"sxuRunF sxuRunQs B N I M J -> sxuRunQ B N I M J"
+			# the context: F, B and N naturals, J and j sequences, the 2nd run; and the cases of the 1st and the 2nd
+			`(Lsyl (bi2i (!! sxuRunQAt m j)) (iand (!! sxuRunSeqF v i sxuRunQSeq)
+				(exp @ exp @ exp @ !! iald m @ !! iald j @ exp @ exp
+					,(let ((second `(Lsyl sxuRunInv ,(at 6 5))) (a (at 2 1)) (b 'anr))
+						(open (up 5)
+							(list '() (open second
+								(list '() `(iand ,(to (fst (snd a)) (fst (snd b))) ,(to (snd (snd a)) (snd (snd b)))))
+								(list '() `(sylc sxuStopMore ,(fst a) ,b))))
+							(list '() (open second
+								(list '() `(sylc sxuStopMore ,(fst b) ,a))
+								(list '() `(Lsyl (!! sxuRunMoreMore m j) (iand
+									(iand (iand ,(at 7 1) ,(at 7 2)) (iand ,(at 7 3) ,(at 7 4))) (iand ,a ,b))))))))))))
+		(theorem F sxuRunFun ((bound m j set) (B N I M J class))
+			#"((pNat B /\ pNat N) /\ (sxrSeq J /\ sxrSeq j)) /\ (sxt_run B N I M J /\ sxt_run B N I m j) -> M = m /\ J = j"
+			(lets ((hyp 'anl)
+					(all `(!! sx_indInd2 r y z @ exp @ Lsyl sxuRunQsIn @ Lsyl sxuRunStep @ Lsyl (!! sxuRunAt z) @ iand Lid ,run-all)))
+				`(Lmpd ,(snd 'anr) @ Lmpd ,(snd (snd hyp)) @ Lsyl (!! eal j) @ Lsyl (!! eal m) @ Lmpd ,(fst (snd hyp)) @
+					Lmpd ,(snd (fst hyp)) @ Lmpd ,(fst (fst hyp))
+						,(snd `(Lsyl (bi1i (!! sxuRunQAt m j)) (Lsyl sxuRunQsAt (Lsyl ,all ,(fst 'anr))))))))
+
+		# -- What is behind the `#` of a comment, in the same way
+
+		(def F local sxuNoteLine ((I J class) (dummy c set)) wff #"E. c (sxt_lineEnd c /\ I = seq_cons c J)")
+		(def F local sxuNoteMore ((P I J class) (dummy c i set)) wff
+			#"E. c E. i ((ws_pr i J e. P /\ ~ sxt_lineEnd c) /\ I = seq_cons c i)")
+		(def F local sxuNoteF ((P I J class)) wff #"(I = bytes_empty /\ J = bytes_empty) \/ sxuNoteLine I J \/ sxuNoteMore P I J")
+		(theorem F sxuNoteLineAt ((bound c set) (I J class)) #"sxuNoteLine I J <-> E. c (sxt_lineEnd c /\ I = seq_cons c J)" 'biid)
+		(theorem F sxuNoteMoreAt ((bound c i set) (P I J class))
+			#"sxuNoteMore P I J <-> E. c E. i ((ws_pr i J e. P /\ ~ sxt_lineEnd c) /\ I = seq_cons c i)" 'biid)
+		(theorem F sxuNoteAt ((bound z set) (r y set) (P I J class))
+			#"(A. z (z es. r -> z ec. P) /\ iterEdge r y sxt_noteRule) /\ (I = ws_fst y /\ J = ws_snd y) -> sxuNoteF P I J"
+			(lets ((is-i (tr (fst (snd (up 1))) (left (snd 'anr)))) (is-j (tr (snd (snd (up 1))) (right (snd 'anr)))))
+				(open `(Lsyl (bi1i (!! sxrNoteAt c i j)) ,(snd 'anl))
+					(list '() `(orld (orld (iand ,(tr (fst (snd (up 1))) (left 'anr)) ,(tr (snd (snd (up 1))) (right 'anr))))))
+					(list '(c i) `(orld (orrd (Lsyl (bi2i (!! sxuNoteLineAt c)) ,(ex '(c)
+						`(iand ,(fst 'anr) ,(tr is-i `(Lsyl seq_consCong ,(sym is-j)))))))))
+					(list '(c i j) `(orrd (Lsyl (bi2i (!! sxuNoteMoreAt c i)) ,(ex '(c i)
+						`(iand (iand (sylc xElL ,(pair refl (sym is-j)) (sylc (!! sxuSub z) ,(fst (fst (up 1))) ,(fst (fst 'anr)))) ,(snd (fst 'anr)))
+							,is-i))))))))
+		(theorem F sxuNoteMono () #"sx_mono sxt_noteRule" (mono '(!! sxrNoteAt c i j) '(() 0) '((c i) 0) '((c i j) 1)))
+		(theorem F sxuNoteInv ((I J class)) #"sx_ind sxt_noteRule (ws_pr I J) -> sxuNoteF (sxuOf sxt_noteRule) I J"
+			`(!! sxuInv x j z sxuNoteMono (Lsyl (!! sxuNoteAt z) (iand anl (iand ,(sym (left 'anr)) ,(sym (right 'anr)))))))
+		(theorem F sxuNoteSeqF ((bound i set) (P I J class) (h #"ws_pr i J e. P -> sxrSeq J -> sxrSeq i"))
+			#"sxuNoteF P I J -> sxrSeq J -> sxrSeq I"
+			(let ((before (λ (at names seq)
+						`(Lsyl ,(el-ex names `(exp @ mpbird (Lsyl sxrSeqC ,(snd 'anl)) @ sylc sxrSeqCons (La1i xSetS) ,seq)) (bi1i (!! ,@at))))))
+				`(eori (eori (exp (mpbird (Lsyl sxrSeqC ,(fst 'anl)) (La1i sxrSeq0))) ,(before '(sxuNoteLineAt c) '(c) 'anr))
+					,(before '(sxuNoteMoreAt c i) '(c i) `(sylc h ,(fst (fst 'anl)) anr)))))
+		(def F local sxuNoteSeqs ((dummy x set)) class #"{x | sxrSeq (ws_snd x) -> sxrSeq (ws_fst x)}")
+		(theorem F sxuNoteSeqsAt ((I J class)) #"ws_pr I J e. sxuNoteSeqs -> sxrSeq J -> sxrSeq I"
+			`(!! sx_abE x v (imeqd (Lsyl sxrSeqC ,(right 'Lid)) (Lsyl sxrSeqC ,(left 'Lid)))))
+		(theorem F sxuNoteSeqsIn ((y set)) #"(sxrSeq (ws_snd y) -> sxrSeq (ws_fst y)) -> y ec. sxuNoteSeqs"
+			'(bi2i (ax_mp mEqId (!! indBeta x (imeqd (Lsyl sxrSeqC ws_sndEq) (Lsyl sxrSeqC ws_fstEq))))))
+		(define note-all `(iand ,refl ,refl))
+		(theorem F sxuNoteSeq ((I J class)) #"sx_ind sxt_noteRule (ws_pr I J) -> sxrSeq J -> sxrSeq I"
+			`(Lsyl sxuNoteSeqsAt (!! sx_indInd2 r y z @ exp @ Lsyl sxuNoteSeqsIn @
+				Lsyl (!! sxuNoteSeqF i sxuNoteSeqsAt) @ Lsyl (!! sxuNoteAt z) @ iand Lid ,note-all)))
+
+		(def F local sxuNoteQ ((I J class) (dummy j set)) wff
+			#"(sxrSeq J -> sxrSeq I) /\ (sxrSeq J -> A. j (sxrSeq j -> sx_ind sxt_noteRule (ws_pr I j) -> J = j))")
+		(theorem F sxuNoteQAt ((bound j set) (I J class))
+			#"sxuNoteQ I J <-> (sxrSeq J -> sxrSeq I) /\ (sxrSeq J -> A. j (sxrSeq j -> sx_ind sxt_noteRule (ws_pr I j) -> J = j))" 'biid)
+		(theorem F sxuNoteQC ((I J K L class)) #"I = K /\ J = L -> (sxuNoteQ I J <-> sxuNoteQ K L)"
+			`(aneqd (imeqd (Lsyl sxrSeqC anr) (Lsyl sxrSeqC anl)) (imeqd (Lsyl sxrSeqC anr)
+				(!! aleqd j @ imeq2d (imeqd (Lsyl sx_indCong ,(pair 'anl refl)) (Lsyl Teqeq1 anr))))))
+		(def F local sxuNoteQs ((dummy x set)) class #"{x | sxuNoteQ (ws_fst x) (ws_snd x)}")
+		(theorem F sxuNoteQsAt ((I J class)) #"ws_pr I J e. sxuNoteQs -> sxuNoteQ I J"
+			`(!! sx_abE x v (Lsyl sxuNoteQC (iand ,(left 'Lid) ,(right 'Lid)))))
+		(theorem F sxuNoteQsIn ((y set)) #"sxuNoteQ (ws_fst y) (ws_snd y) -> y ec. sxuNoteQs"
+			'(bi2i (ax_mp mEqId (!! indBeta x (Lsyl sxuNoteQC (iand ws_fstEq ws_sndEq))))))
+		(theorem F sxuNoteQSeq ((I J class)) #"ws_pr I J e. sxuNoteQs -> sxrSeq J -> sxrSeq I"
+			'(Lsyl anl (Lsyl (bi1i (!! sxuNoteQAt j)) sxuNoteQsAt)))
+		(theorem F sxuNoteStep ((I J class)) #"sxuNoteF sxuNoteQs I J -> sxuNoteQ I J"
+			# the context: F, J and j sequences, the 2nd note; and the cases A of the 1st and B of the 2nd
+			(lets ((hj (at 5 1)) (hk (at 5 2)) (a (at 2 1)) (b 'anr)
+					(cases (λ (p c i empty line more)
+						(el p `(eori (eori ,(leaf empty) (Lsyl ,(el-ex (list c) (leaf line)) (bi1i (!! sxuNoteLineAt ,c))))
+							(Lsyl ,(el-ex (list c i) (leaf more)) (bi1i (!! sxuNoteMoreAt ,c ,i)))))))
+					(no (λ (more empty) `(sylc absurd (La1i (sxrConsNe xSetS)) ,(tr (sym (snd more)) (fst empty)))))
+					(in-a (fst (fst a))) (run-b `(Lsyl sxuOfAt ,(fst (fst b))))
+					(seq-a `(sylc sxuNoteQSeq ,in-a ,hj)) (seq-b `(sylc sxuNoteSeq ,run-b ,hk))
+					(same (λ (seq-a seq-b) `(sxuCons ,seq-a ,seq-b ,(tr (sym (snd a)) (snd b)))))
+					(second (λ (empty line more) (cases `(Lsyl sxuNoteInv ,(at 4 3)) 'd 'k empty line more)))
+					(step (cases (up 3) 'c 'i
+						(second (to (snd a) (snd b)) (no b a) (no b a))
+						(second (no a b) (snd (same hj hk))
+							`(sylc absurd ,(snd (fst b)) (mpbid (Lsyl sxrLineEndC ,(fst (same hj seq-b))) ,(fst a))))
+						(second (no a b)
+							`(sylc absurd ,(snd (fst a)) (mpbird (Lsyl sxrLineEndC ,(fst (same seq-a hk))) ,(fst b)))
+							`(Lmpd (mpbird (Lsyl sx_indCong ,(pair (snd (same seq-a seq-b)) refl)) ,run-b)
+								(Lmpd ,hk @ Lsyl (!! eal j) @ Lmpd ,hj ,(snd `(Lsyl (bi1i (!! sxuNoteQAt j)) (Lsyl sxuNoteQsAt ,in-a)))))))))
+				`(Lsyl (bi2i (!! sxuNoteQAt j)) (iand (!! sxuNoteSeqF i sxuNoteQSeq) (exp @ !! iald j @ exp @ exp ,step)))))
+		(theorem F sxuNoteOf ((bound c k set) (I J class))
+			#"sxt_note I J <-> sx_ind sxt_noteRule (ws_pr I J) /\ A. c A. k (I = seq_cons c k -> c = sxt_space \/ sxt_lineEnd c)" 'biid)
+		(theorem F sxuNoteInd ((I J class)) #"sxt_note I J -> sx_ind sxt_noteRule (ws_pr I J)" '(Lsyl anl (bi1i (!! sxuNoteOf c k))))
+		(theorem F sxuNoteFun ((bound j set) (I J class)) #"(sxrSeq J /\ sxrSeq j) /\ (sxt_note I J /\ sxt_note I j) -> J = j"
+			(lets ((all `(!! sx_indInd2 r y z @ exp @ Lsyl sxuNoteQsIn @ Lsyl sxuNoteStep @ Lsyl (!! sxuNoteAt z) @ iand Lid ,note-all)))
+				`(Lmpd (Lsyl sxuNoteInd ,(snd 'anr)) @ Lmpd ,(snd 'anl) @ Lsyl (!! eal j) @ Lmpd ,(fst 'anl)
+					,(snd `(Lsyl (bi1i (!! sxuNoteQAt j)) (Lsyl sxuNoteQsAt (Lsyl ,all (Lsyl sxuNoteInd ,(fst 'anr)))))))))
+
+		# -- Names and numerals
+
+		(theorem F sxuConsC
+			((G wff) (C D K L class) (hc #"G -> xSet C") (hd #"G -> xSet D") (hk #"G -> sxrSeq K") (hl #"G -> sxrSeq L")
+				(e #"G -> seq_cons C K = seq_cons D L"))
+			#"G -> C = D /\ K = L"
+			(gets 0 '((c hc) (d hd)) (let ((is `(sxuCons (Lsyl hk ,(up 2)) (Lsyl hl ,(up 2))
+						,(to `(mEqTrd (Lsyl seq_consCongX ,(at 2 1)) (Lsyl e ,(up 2))) `(Lsyl seq_consCongX ,(at 2 2))))))
+				`(iand ,(to (tr (sym (at 2 1)) (fst is)) (sym (at 2 2))) ,(snd is)))))
+		(theorem F sxuNatFun ((X Y N M class)) #"((sx_isNat X /\ natv X = N) /\ (sx_isNat Y /\ natv Y = M)) /\ N = M -> X = Y"
+			(let ((x (fst 'anl)) (y (snd 'anl)))
+				`(sxn_syl3 natvInj ,(fst x) ,(fst y) ,(tr (snd x) (to 'anr (snd y))))))
+		(theorem F sxuDigitsFun ((bound m j set) (B C V W K N J class))
+			#"((xSet C /\ pNat B) /\ (sxrSeq J /\ sxrSeq j)) /\ ((sxt_digit B C V /\ sxt_run B V K N J) /\ (sxt_digit B C W /\ sxt_run B W K m j)) -> N = m /\ J = j"
+			(lets ((set (fst (fst 'anl))) (a (fst 'anr)) (b (snd 'anr)) (v `(Lsyl sxuDigitFun (iand (iand ,set ,(fst a)) ,(fst b)))))
+				`(Lsyl (!! sxuRunFun m j) (iand
+					(iand (iand ,(snd (fst 'anl)) (Lsyl sxuDigitNat (iand ,set ,(fst a)))) ,(snd 'anl))
+					(iand ,(snd a) (mpbird (Lsyl sx_indCong ,(pair* refl (pair refl v) refl)) ,(snd b)))))))
+		(def F local sxuDigits ((B C K N J class) (dummy v set)) wff #"E. v (sxt_digit B C v /\ sxt_run B v K N J)")
+		(theorem F sxuDigitsAt ((bound v set) (B C K N J class)) #"sxuDigits B C K N J <-> E. v (sxt_digit B C v /\ sxt_run B v K N J)" 'biid)
+		(theorem F sxuDigitsC ((B C K N J D L class)) #"C = D /\ K = L -> (sxuDigits B C K N J <-> sxuDigits B D L N J)"
+			`(!! exeqd v (aneqd (Lsyl sxrDigitC (iand (iand ,refl anl) ,refl)) (Lsyl sx_indCong ,(pair* 'anr refl refl refl)))))
+		(theorem F sxuDigitsSeq ((B C K N J class)) #"sxuDigits B C K N J -> sxrSeq J -> sxrSeq K"
+			'(Lsyl (!! eex v (Lsyl sxuRunSeq anr)) (bi1i (!! sxuDigitsAt v))))
+		(theorem F sxuDigitsOne ((bound m j set) (B C K N J class))
+			#"((xSet C /\ pNat B) /\ (sxrSeq J /\ sxrSeq j)) /\ (sxuDigits B C K N J /\ sxuDigits B C K m j) -> N = m /\ J = j"
+			(open `(Lsyl (bi1i (!! sxuDigitsAt v)) ,(fst 'anr))
+				(list '(v) (open `(Lsyl (bi1i (!! sxuDigitsAt w)) ,(snd (snd (up 1))))
+					(list '(w) `(Lsyl (!! sxuDigitsFun m j) (iand ,(fst (up 2)) (iand ,(at 2 1) anr))))))))
+
+		(def F local sxuAtomF ((I X J C K N Y class)) wff
+			#"(sx_isNat Y /\ natv Y = N) /\ ((I = seq_cons C K /\ (sxt_letter C /\ (sxt_run u100 C K N J /\ X = sx_dName Y))) \/ (I = seq_cons C K /\ (sxt_decimal C /\ (sxuDigits (Tb0 (Tb1 (Tb0 u1))) C K N J /\ X = sx_dNumber Y))) \/ (I = seq_cons sxt_hash (seq_cons sxt_x (seq_cons C K)) /\ (sxuDigits u10 C K N J /\ X = sx_dNumber Y)))")
+		(theorem F sxuAtomAt ((bound c k n x set) (I X J class)) #"sxt_atom I X J <-> E. c E. k E. n E. x sxuAtomF I X J c k n x" 'biid)
+		(define set '(La1i xSetS))
+		(define letter '(or (or (in 97 122) (in 65 90)) (= 95)))
+		(define decimal '(in 48 57))
+		(define (octet-set n) `(La1i ,(num-set n)))
+		# the parts of a case T of an atom with the proof A: that its 1st octet is a set, that what is behind is a sequence, the equation
+		# of the text, and the digits. HJ : J is a sequence
+		(define (atom-parts t a hj)
+			(if (eq? t 'hex)
+				(lets ((run (fst (snd a))) (seq `(sylc sxuDigitsSeq ,run ,hj)))
+					(values (octet-set 35) `(sylc sxrSeqCons ,(octet-set 120) (sylc sxrSeqCons ,set ,seq)) (fst a) run seq))
+				(lets ((run (fst (snd (snd a)))) (seq `(sylc ,(if (eq? t 'letter) 'sxuRunSeq 'sxuDigitsSeq) ,run ,hj)))
+					(values set seq (fst a) run seq))))
+		(theorem F sxuAtomTwo ((bound m j set) (I X Y J class) (c k n x d l z set))
+			#"(sxrSeq J /\ sxrSeq j) /\ (sxuAtomF I X J c k n x /\ sxuAtomF I Y j d l m z) -> X = Y /\ J = j"
+			(lets ((hyp (up 2)) (hj (fst (fst hyp))) (hk (snd (fst hyp))) (atom-1 (fst (snd hyp))) (atom-2 (snd (snd hyp))) (a (at 2 1)) (b 'anr)
+					# the end, from N = M /\ J = j, for the constructor with the congruence CON
+					(end (λ (con value both)
+						`(iand ,(tr (value a) (to `(Lsyl ,con (Lsyl sxuNatFun (iand (iand ,(fst atom-1) ,(fst atom-2)) ,(fst both)))) (value b)))
+							,(snd both))))
+					(digits-end (λ (base set-c value same run-a run-b)
+						(end 'sx_dNumber_eq value
+							`(Lsyl (!! sxuDigitsOne m j) (iand (iand (iand ,set-c (La1i ,(nat base))) ,(fst hyp))
+								(iand ,run-a (mpbird (Lsyl sxuDigitsC ,same) ,run-b)))))))
+					(case-2 (λ (t u)
+						(lets ((sa ka ea ra qa (atom-parts t a hj)) (sb kb eb rb qb (atom-parts u b hk))
+								(same `(sxuConsC ,sa ,sb ,ka ,kb ,(tr (sym ea) eb))) (oct (fst same))
+								(is (λ (t p) (fst (snd p)))) (tree (λ (t) (if (eq? t 'letter) letter decimal)))
+								(cong (λ (t) (if (eq? t 'letter) 'sxrLetterC 'sxrDecimalC))))
+							(cond
+								((and (eq? t 'letter) (eq? u 'letter))
+									(end 'sx_dName_eq (λ (p) (snd (snd (snd p))))
+										`(Lsyl (!! sxuRunFun m j) (iand (iand (iand (La1i ,(nat 256)) (sylc sxuLetterNat ,set ,(is t a))) ,(fst hyp))
+											(iand ,ra (mpbird (Lsyl sx_indCong ,(pair* (snd same) (pair refl oct) refl)) ,rb))))))
+								((and (eq? t 'hex) (eq? u 'hex))
+									(lets ((x (octet-set 120)) (more (λ (q) `(sylc sxrSeqCons ,set ,q)))
+											(tail `(sxuConsC ,x ,x ,(more qa) ,(more qb) ,(snd same))))
+										(digits-end 16 set (λ (p) (snd (snd p))) `(sxuCons ,qa ,qb ,(snd tail)) ra rb)))
+								((eq? t u) (digits-end 10 set (λ (p) (snd (snd (snd p)))) same ra rb))
+								((eq? u 'hex) (clash (tree t) '(= 35) (is t a) oct #false))
+								((eq? t 'hex) (clash (tree u) '(= 35) `(mpbird (Lsyl ,(cong u) ,oct) ,(is u b)) refl #false))
+								(else (clash (tree t) (tree u) (is t a) `(mpbird (Lsyl ,(cong u) ,oct) ,(is u b))
+									`(sylc ,(if (eq? t 'letter) 'sxuLetterNat 'sxuDecimalNat) ,set ,(is t a))))))))
+					(shapes '(letter decimal hex)))
+				(apply open (cons (snd (fst 'anr))
+					(map (λ (t) (list '() (apply open (cons (snd (snd (snd (up 1)))) (map (λ (u) (list '() (case-2 t u))) shapes))))) shapes)))))
+		(theorem F sxuAtomFun ((bound j set) (I X Y J class))
+			#"(sxrSeq J /\ sxrSeq j) /\ (sxt_atom I X J /\ sxt_atom I Y j) -> X = Y /\ J = j"
+			(open `(Lsyl (bi1i (!! sxuAtomAt c k n x)) ,(fst 'anr))
+				(list '(c k n x) (open `(Lsyl (bi1i (!! sxuAtomAt d l m z)) ,(snd (snd (up 1))))
+					(list '(d l m z) `(Lsyl (!! sxuAtomTwo m j) (iand ,(fst (up 2)) (iand ,(at 2 1) anr))))))))
 ))

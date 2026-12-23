@@ -2,7 +2,7 @@
 # A /\ P1 /\ ... /\ Pd, `(up d)` proves A
 (define-library (frontend sx text terms)
 	(import (owl toplevel) (only (logic word lia) lia-nat lia-add))
-	(export up at fst snd el el-ex el-or leaf ex gets tr2 sym to eqs pair pair* all nth-or nat suc lt ne num-set refl note
+	(export up at fst snd open tr el el-ex el-or leaf ex gets tr2 sym to eqs pair pair* all nth-or nat suc lt ne num-set refl note
 		within not= outside cases* down downs split clash)
 	(begin
 		(define (up k) (cond ((= k 0) 'Lid) ((= k 1) 'anl) (else (list 'Lsyl (up (- k 1)) 'anl))))
@@ -14,6 +14,8 @@
 		(define (el-ex names k) (foldr (λ (x k) (list '!! 'eex x k)) k names))
 		(define (el-or ks) (fold (λ (l r) (list 'eori l r)) (car ks) (cdr ks)))
 		(define (leaf body) (list 'Lcom12 (list 'exp body)))
+		# G -> Q from P : G -> a disjunction, a CASE of it `(NAMES BODY)` for E. NAMES R, where BODY : G /\ R -> Q
+		(define (open p . cases) (el p (el-or (map (λ (c) (el-ex (car c) (leaf (cadr c)))) cases))))
 		(define (note p body) (list 'Lmpd p (list 'exp body)))
 		(define (ex names p) (foldr (λ (x p) (list 'Lsyl (list '!! 'iex x) p)) p names))
 		# a set (NAME PROOF) for each class, PROOF that it is one from A, D facts behind A before the 1st
@@ -22,6 +24,7 @@
 				`(!! opsUse ,(caar xs) (Lsyl ,(cadar xs) ,(up d)) ,(gets (+ d 1) (cdr xs) body))))
 		(define (tr2 a b) (list 'sylc 'Teqtr3 a b))
 		(define (sym p) (list 'opsSym p))
+		(define (tr a b) (list 'mEqTrd a b))
 		(define (to a b) (list 'mEqTrd a (sym b)))
 		(define (eqs p) (list 'Lsyl '(bi2i mSetEq) p))
 		(define (pair a b) (list 'sylc 'ws_prEq a b))
