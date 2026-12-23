@@ -20,20 +20,22 @@
 		(theorem F abl_add0 ((p set)) #"pAdd p mz = p"
 			`(ax_mp tru (!! opsUse x (La1i xSetS) (!! opsUseZero z (!! opsUsePlus z c (Lsyl finiteZero anr)
 				(!! opsAddBase x z c ,(p 'anl 'anl 'anr) anlr anr))))))
-		(theorem F abl_at ((V R K N S K2 T L M U L2 class) (p set))
-			#"cpu_reg V p R K N S K2 -> ~ cpu_ins V p T L M U L2 /\ ~ x_byte V p = x_escape"
-			'(iand (Lsyl anl abl_apart) (mtd (Lsyl anr (! abl_apart V p R K N S K2 T L M U L2))
-				(exp (mEqTrd (Lsyl congr_x_byte (iand (La1i mEqId) (La1i abl_add0))) anr)))))
+		(theorem F abl_callI ((V class) (p set)) #"x_byte V p = x_escape /\ a64_at V p u1 x_syscall -> abl_call V p"
+			'(iand (mEqTrd (Lsyl congr_x_byte (iand (La1i mEqId) (La1i abl_add0))) anl) anr))
 		# Where `cpu_reg` has a step the old relation has none
 		(theorem F abl_none ((Z wff) (N class) (a p r k v q s m set) (bound w q2 r2 k2 set))
 			#"E. w pr a w e. elf_step N -> cpu_reg v p r k q s m /\ (a = elf_state p r k /\ v = elf_image k N) -> Z"
 			(let* ((image (p 'anl 'anr 'anr 'anr))
 					(step `(sylc xElL (Lsyl congr_pr (iand ,(p 'anr 'anr 'anl) (La1i mEqId))) anl))
-					(esc `(mtd (Lsyl anr (Lsyl (! abl_at v r k q s m v v v v v p) ,(p 'anr 'anl)))
-						(exp (mEqTrd (Lsyl congr_x_byte (iand ,image (La1i mEqId))) anr))))
-					(clash `(sylc absurd (Lsyl anl (Lsyl abl_at ,(p 'anl 'anr 'anl)))
+					# in 2 cases: the second octet is that of `syscall`, so the first is not, or it is not
+					(esc `(mtd (Lsyl anr (Lsyl (! abl_apart v p r k q s m v v v v v) ,(p 'anl 'anr 'anl)))
+						(exp (Lsyl abl_callI (iand (mEqTrd (Lsyl congr_x_byte (iand (Lsyl ,image anl) (La1i mEqId))) anr)
+							(mpbird (Lsyl congr_a64_at (iand (Lsyl ,image anl) (iand (La1i mEqId) (iand (La1i mEqId) (La1i mEqId))))) ,(p 'anl 'anr)))))))
+					(step2 `(casesd (exp (sylc (!! abp_elfOne q2 r2 k2) ,esc (Lsyl ,step anl)))
+						(exp (sylc (!! abp_elfIns q2 r2 k2) anr (Lsyl ,step anl)))))
+					(clash `(sylc absurd (Lsyl anl (Lsyl abl_apart ,(p 'anl 'anr 'anl)))
 						(mpbid (Lsyl abp_insC (iand (iand (opsSym ,image) (La1i mEqId)) (iand (La1i mEqId) (La1i mEqId)))) ,(p 'anr 'anr 'anl)))))
-				`(!! eex w (exp (Lmpd (sylc (!! abp_elfOne q2 r2 k2) ,esc ,step)
+				`(!! eex w (exp (Lmpd ,step2
 					(Lcom12 ,(binds 'eex '(q2 r2 k2) `(Lcom12 (exp ,clash)))))))))
 		(theorem F abl_only ((N T class) (a set) (bound w set) (ht #"xSet T"))
 			#"E. w pr a w e. elf_step N -> pr a T e. elf_regStep N -> pr a T e. elf_step N"

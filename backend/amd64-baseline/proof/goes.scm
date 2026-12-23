@@ -17,9 +17,10 @@
 		(import-unit F backend/amd64-baseline/proof/sure:F)
 		(define F
 			(congr-lemmas F
-				'((cpu_and 3 #t) (cpu_two 6 #t) (cpu_quadOp 5 #t) (cpu_cellAt 5 #t) (cpu_baseAt 5 #t) (cpu_regReg 7 #t) (cpu_regCell 7 #t)
+				'((cpu_and 3 #t) (cpu_or 3 #t) (cpu_less 2 #t) (cpu_signedLt 2 #t) (cpu_cmpSigned 3 #t)
+					(cpu_two 6 #t) (cpu_quadOp 5 #t) (cpu_cellAt 5 #t) (cpu_baseAt 5 #t) (cpu_regReg 7 #t) (cpu_regCell 7 #t)
 					(cpu_regImm 7 #t) (cpu_regAt 7 #t) (cpu_regOctet 7 #t) (cpu_regShift 7 #t) (cpu_regLow 7 #t) (cpu_regWord 7 #t)
-					(cpu_jmp 7 #t) (cpu_reg 7 #t))))
+					(cpu_jmp 7 #t) (cpu_regMul 7 #t) (cpu_regWide 7 #t) (cpu_signed 7 #t) (cpu_reg 7 #t))))
 		(define same '(La1i mEqId))
 		(define (ands ps) (foldr (λ (p q) (if q (list 'iand p q) p)) #f ps))
 		(define (cg f . ps) `(Lsyl ,f ,(ands ps)))
@@ -58,9 +59,11 @@
 								(iand (orld (iand ,(w 'ea) (orrd ,ins))) (mEqTrd ,(img 'kb) (mEqTrd ,(at d 3) (opsSym ,(w 'va))))))))))))))
 				`(exp @ exp @ exp ,(uses ws `(Lsyl (!! xRelI sa ta ,set3 (xSetP ,set0 ,set3)) ,body)))))
 
-		(theorem F abl_trapOct ((V P Q class)) #"x_trap V P Q -> x_byte V P = x_escape"
+		(theorem F abl_sysCall ((V class) (p set)) #"x_sysPrefix V p -> abl_call V p"
+			`(Lsyl abl_callI (iand ,(pth 'anr 'anl) (iand ,(pth 'anl 'anr) (opsSym ,(pth 'anr 'anr))))))
+		(theorem F abl_trapCall ((V Q class) (p set)) #"x_trap V p Q -> abl_call V p"
 			(let ((no (λ (v) `(absurd ,(bkM-ne 5 v)))))
-				`(eori (Lsyl (eori (eori ,(no 184) ,(no 186)) (eori ,(no 190) ,(no 191))) ,(pth 'anl 'anl 'anr)) ,(pth 'anl 'anr 'anl))))
+				`(eori (Lsyl (eori (eori ,(no 184) ,(no 186)) (eori ,(no 190) ,(no 191))) ,(pth 'anl 'anl 'anr)) (Lsyl abl_sysCall anl))))
 		# a step whose state, code and octets are those of the instruction: G /\ the step's equations /\ what it does
 		(theorem F abl_newBody ((N V Q T M class) (p r k u s0 t0 pa ra ka ea ua va set) (bound q s m set))
 			#"((elf_image k N = V /\ cpu_reg V p r k Q T M) /\ (s0 = elf_state p r k /\ t0 = u)) /\ ((s0 = elf_state pa ra ka /\ t0 = pr ea ua) /\ va = elf_image ka N) -> E. q E. s E. m (ua = elf_state q s m /\ ((ea = mz /\ (cpu_ins va pa ra ka q s m \/ cpu_reg va pa ra ka q s m) \/ x_trap va pa q /\ elf_syscall ka ra s m ea) /\ elf_image m N = va)) \/ x_sysPrefix va pa /\ (x_reg ra x_rax = x_exitNr /\ (ea = linux_amd64_exitEvent (x_reg ra x_rdi) /\ ua = mz)) -> E. q E. s E. m (u = pr mz (elf_state q s m) /\ (cpu_reg V p r k q s m /\ elf_image m N = V))"
@@ -71,16 +74,16 @@
 					# G /\ (va = V /\ (p = pa /\ (r = ra /\ k = ka))) from here on
 					(eqs (λ (d) (ands (list `(Lsyl ,(pth 'anr 'anl) ,(up d)) `(opsSym (Lsyl ,(pth 'anr 'anr 'anl) ,(up d)))
 						`(opsSym (Lsyl ,(pth 'anr 'anr 'anr 'anl) ,(up d))) `(opsSym (Lsyl ,(pth 'anr 'anr 'anr 'anr) ,(up d))) same same same))))
-					(apart (λ (d) `(Lsyl (! abl_at va ra ka Q T M ra ka q s m pa) (mpbird (Lsyl congr_cpu_reg ,(eqs d)) (Lsyl ,(pth 'anl 'anl 'anr) ,(up (+ d 1)))))))
+					(apart (λ (d) `(Lsyl (! abl_apart va pa ra ka Q T M ra ka q s m) (mpbird (Lsyl congr_cpu_reg ,(eqs d)) (Lsyl ,(pth 'anl 'anl 'anr) ,(up (+ d 1)))))))
 					# the last conjunct is `ea = mz /\ ..` and so on, after `ua = .. /\ (.. /\ ..)`
 					(hit `(iand (mEqTrd (opsSym (Lsyl ,(pth 'anl 'anr 'anr) ,(up 3)))
 							(mEqTrd (Lsyl ,(pth 'anr 'anl 'anr) ,(up 3)) (Lsyl congr_pr (iand ,(pth 'anr 'anl) ,(pth 'anl 'anr 'anl)))))
 						(iand (Lmpd ,(pth 'anr 'anr) (eord (exp (sylc absurd (Lsyl anl ,(apart 3)) anr))
 								(exp (mpbid (Lsyl congr_cpu_reg ,(eqs 3)) anr))))
 							(mEqTrd ,(pth 'anl 'anr 'anr 'anr) (Lsyl ,(pth 'anr 'anl) ,(up 2))))))
-					(trap `(sylc absurd (Lsyl anr ,(apart 2)) (Lsyl abl_trapOct ,(pth 'anr 'anl))))
+					(trap `(sylc absurd (Lsyl anr ,(apart 2)) (Lsyl abl_trapCall ,(pth 'anr 'anl))))
 					(goes `(!! eximd q (!! eximd s (!! eximd m (exp (Lmpd ,(pth 'anr 'anr 'anl) (eord (exp ,hit) (exp ,trap))))))))
-					(exit `(exp (sylc absurd (Lsyl anr ,(apart 1)) ,(pth 'anr 'anl 'anr 'anl)))))
+					(exit `(exp (sylc absurd (Lsyl anr ,(apart 1)) (Lsyl abl_sysCall ,(pth 'anr 'anl))))))
 				`(Lmpd (iand ,code (iand ,(fst i1) ,i2)) (exp (eord ,goes ,exit)))))
 		(theorem F pub abl_newOnly ((N V Q T M class) (p r k u set) (bound q s m set))
 			#"elf_image k N = V /\ cpu_reg V p r k Q T M -> pr (elf_state p r k) u e. elf_regStep N -> E. q E. s E. m (u = pr mz (elf_state q s m) /\ (cpu_reg V p r k q s m /\ elf_image m N = V))"

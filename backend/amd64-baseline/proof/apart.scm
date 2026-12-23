@@ -79,6 +79,9 @@
 			`(ex (0) (a j b x)
 				(alt ((0 255 (0 anl anl)))
 					(dis (0 anl anr) ,(ea '(1 anr anl anl) 1 6 0 '(2)) ,(ea '(1 anr anl anl) 1 6 3 '(2))))))
+		# `cpu_taken` or `cpu_kept`: its opcode O is the octet 1, N hypotheses up
+		(define (jcc n k) `(alt ((1 ,k (,n anl anr) ,(λ (h) (h '(0 anl))))) #f))
+		(define jccs `(dis (0 anl) (dis (0) ,(jcc 3 131) ,(jcc 3 132)) ,(jcc 2 133)))
 		# the 16 forms in the shape of `cpu_ins`
 		(define old
 			`(dis (0)
@@ -99,15 +102,16 @@
 							(ex (0) (w x) (dis (0 anl) (alt ((0 106 (0 anr))) #f) (alt ((0 104 (0 anr))) #f))))
 						(dis (0)
 							(alt ((0 72 (0 anl anl)) (1 184 (0 anl anr))) #f)
-							(ex (0) (o d) (alt ((0 15 (0 anl anl))) #f)))))
+							(ex (0) (o d) (alt ((0 15 (0 anl anl))) (dis (0 anr anr) ,jccs ,jccs))))))
 				(dis (0)
 					(dis (0)
 						(dis (0)
 							(alt ((0 72 (0 anl anl anl)) (1 193 (0 anl anl anr)))
 								(dis (0 anr anr) (alt ((2 224 (0 anl))) #f) (alt ((2 232 (0 anl))) #f)))
-							(ex (0) (b) (alt ((0 15 (0 anl anl))) #f)))
+							(ex (0) (b)
+								(alt ((0 15 (0 anl anl))) (dis (0 anr anl) (alt ((1 148 (0 anl))) #f) (alt ((1 146 (0 anl))) #f)))))
 						(dis (0)
-							(ex (0) (x) (alt ((0 15 (0 anl anl))) #f))
+							(ex (0) (x) (alt ((0 15 (0 anl anl)) (1 182 (0 anl anr))) #f))
 							(alt ((0 136 (0 anl anl))) #f)))
 					(dis (0)
 						(dis (0)
@@ -128,88 +132,105 @@
 		(theorem F abl_mapped ((M P K B W class)) #"bkM_rg M P K B W -> x_fetch M (pAdd P K)"
 			'(!! eex v (Lsyl anl anr)))
 		(define (dummies n) (if (= n 0) '() (append (dummies (- n 1)) (list (string->symbol (string-append "v" (number->string n)))))))
-		# G -> ~ cpu_ins /\ ~ the escape, from the FACTS in G, the first of octet 0; N dummies of the forms are left
+		(def F abl_call ((V P class)) wff #"x_byte V (pAdd P mz) = x_escape /\ a64_at V P u1 x_syscall")
+		# G -> ~ cpu_ins /\ ~ the call, from the FACTS in G, the first of octet 0; N dummies of the forms are left
 		(define (none-of n facts)
 			(with-dummies ,(dummies n) `(iand (Lsyl inot (exp ,(walk facts old 1 '())))
-				(Lsyl inot (exp ,(clash facts 1 (list (list 0 15 1 `(iand (Lsyl abl_mapped ,(gat 1 (cadddr (car facts)))) anr)))))))))
+				(Lsyl inot (exp ,(clash facts 1 (list
+					(list 0 15 1 `(iand (Lsyl abl_mapped ,(gat 1 (cadddr (car facts)))) ,(pth '(anr anl)))) (list 1 5 1 (pth '(anr anr))))))))))
 		(define (none facts) (none-of 13 facts))
 		(define (both ps) `(iand ,(car ps) ,(cadr ps)))
 		(define f0 '(0 72 8 (anl)))
 		(define f1 (λ (v) (list 1 v 1 '(anr anl))))
 
 		# A REX.W octet, the opcode and a range of the ModRM
-		(define (op-2 v b) (none-of (if (memv v '(35 129)) 13 12) (list f0 (f1 v) (list 2 b 64 '(anr anr)))))
+		(define (op-2 v b) (none-of (if (memv v '(11 35 129)) 13 12) (list f0 (f1 v) (list 2 b 64 '(anr anr)))))
 		(theorem F abl_mov2 ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x8B u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x8B u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-2 139 192))
 		(theorem F abl_add2 ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x03 u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x03 u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-2 3 192))
 		(theorem F abl_sub2 ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x2B u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x2B u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-2 43 192))
 		(theorem F abl_and2 ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x23 u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x23 u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-2 35 192))
+		(theorem F abl_or2 ((V P T L M U L2 class))
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x0B u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
+			(op-2 11 192))
 		(theorem F abl_cmp2 ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x3B u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x3B u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-2 59 192))
 		(theorem F abl_imm2 ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x81 u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x81 u1 /\ bkM_rg V P u2 cpu_xC0 u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-2 129 192))
 		(theorem F abl_movC ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x8B u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x8B u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-2 139 0))
 		(theorem F abl_addC ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x03 u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x03 u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-2 3 0))
 		(theorem F abl_subC ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x2B u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x2B u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-2 43 0))
 		(theorem F abl_andC ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x23 u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x23 u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-2 35 0))
+		(theorem F abl_orC ((V P T L M U L2 class))
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x0B u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
+			(op-2 11 0))
 		(theorem F abl_cmpC ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x3B u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x3B u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-2 59 0))
 		(theorem F abl_stC ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x89 u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x89 u1 /\ bkM_rg V P u2 mz u40) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-2 137 0))
 		# those that share octets with old forms, which G excludes
 		(define (op-at v) (none (list f0 (f1 v) '(2 64 64 (anr anr anl)) (list 'not '((0 72) (2 67)) '(anr anr anr) both))))
 		(theorem F abl_movA ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x8B u1 /\ (bkM_rg V P u2 u40 u40 /\ ~ (a64_at V P mz x_rexW /\ a64_at V P u2 cpu_x43))) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x8B u1 /\ (bkM_rg V P u2 u40 u40 /\ ~ (a64_at V P mz x_rexW /\ a64_at V P u2 cpu_x43))) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-at 139))
 		(theorem F abl_stA ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x89 u1 /\ (bkM_rg V P u2 u40 u40 /\ ~ (a64_at V P mz x_rexW /\ a64_at V P u2 cpu_x43))) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_x89 u1 /\ (bkM_rg V P u2 u40 u40 /\ ~ (a64_at V P mz x_rexW /\ a64_at V P u2 cpu_x43))) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(op-at 137))
 		(theorem F abl_shift2 ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_xC1 u1 /\ (bkM_rg V P u2 cpu_xC0 u40 /\ ~ (a64_at V P mz x_rexW /\ (a64_at V P u2 cpu_xE0 \/ a64_at V P u2 cpu_xE8)))) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 cpu_xC1 u1 /\ (bkM_rg V P u2 cpu_xC0 u40 /\ ~ (a64_at V P mz x_rexW /\ (a64_at V P u2 cpu_xE0 \/ a64_at V P u2 cpu_xE8)))) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(none-of 17 (list f0 (f1 193) '(2 192 64 (anr anr anl))
 				(list 'not '((0 72) (2 224)) '(anr anr anr) (λ (ps) `(iand ,(car ps) (Lsyl orl ,(cadr ps)))))
 				(list 'not '((0 72) (2 232)) '(anr anr anr) (λ (ps) `(iand ,(car ps) (Lsyl orr ,(cadr ps))))))))
 		(theorem F abl_movW ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 x_movRax u8 /\ ~ (a64_at V P mz x_rexW /\ a64_at V P u1 x_movRax)) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ (bkM_rg V P u1 x_movRax u8 /\ ~ (a64_at V P mz x_rexW /\ a64_at V P u1 x_movRax)) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(none (list f0 '(1 184 8 (anr anl)) (list 'not '((0 72) (1 184)) '(anr anr) both))))
 		(theorem F abl_low1 ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_movRax u8 /\ (~ a64_at V P mz cpu_xBB /\ ~ a64_at V P mz cpu_xBC) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_movRax u8 /\ (~ a64_at V P mz cpu_xBB /\ ~ a64_at V P mz cpu_xBC) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(none (list '(0 184 8 (anl)) (list 'not '((0 187)) '(anr anl) car) (list 'not '((0 188)) '(anr anr) car))))
 		(theorem F abl_low2 ((V P T L M U L2 class))
-			#"bkM_rg V P mz cpu_x41 u1 /\ (bkM_rg V P u1 x_movRax u8 /\ ~ a64_at V P u1 cpu_xBA) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz cpu_x41 u1 /\ (bkM_rg V P u1 x_movRax u8 /\ ~ a64_at V P u1 cpu_xBA) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(none (list '(0 65 1 (anl)) '(1 184 8 (anr anl)) (list 'not '((1 186)) '(anr anr) car))))
 		# those that 1 or 2 octets decide
 		(theorem F abl_zx2 ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ bkM_rg V P u1 x_escape u1 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ bkM_rg V P u1 x_escape u1 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(none (list f0 '(1 15 1 (anr)))))
 		(theorem F abl_st82 ((V P T L M U L2 class))
-			#"bkM_rg V P mz x_rexW u8 /\ bkM_rg V P u1 cpu_x88 u1 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz x_rexW u8 /\ bkM_rg V P u1 cpu_x88 u1 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(none (list f0 '(1 136 1 (anr)))))
 		(theorem F abl_jmp1 ((V P T L M U L2 class))
-			#"bkM_rg V P mz cpu_xE9 u1 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz cpu_xE9 u1 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(none '((0 233 1 (Lid)))))
 		(theorem F abl_jmp2 ((V P T L M U L2 class))
-			#"bkM_rg V P mz cpu_xFF u1 /\ bkM_rg V P u1 cpu_xE1 u1 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"bkM_rg V P mz cpu_xFF u1 /\ bkM_rg V P u1 cpu_xE1 u1 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(none '((0 255 1 (anl)) (1 225 1 (anr)))))
+		(theorem F abl_wide2 ((V P T L M U L2 class))
+			#"bkM_rg V P mz x_rexW u8 /\ bkM_rg V P u1 cpu_xF7 u1 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
+			(none (list f0 '(1 247 1 (anr)))))
+		(theorem F abl_setl2 ((V P T L M U L2 class))
+			#"bkM_rg V P mz x_escape u1 /\ bkM_rg V P u1 cpu_x9C u1 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
+			(none '((0 15 1 (anl)) (1 156 1 (anr)))))
+		(theorem F abl_jge2 ((V P T L M U L2 class))
+			#"bkM_rg V P mz x_escape u1 /\ bkM_rg V P u1 cpu_x8D u1 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
+			(none '((0 15 1 (anl)) (1 141 1 (anr)))))
 
 		# The forms
 		(theorem F abl_two ((V P I M J B class))
@@ -219,28 +240,28 @@
 					(bkM_rgI (Lsyl anl (bkM_modrmV ,(pth '(anl anl anr)) ,(pth '(anl anr anr))))
 						(Lsyl anr (bkM_modrmV ,(pth '(anl anl anr)) ,(pth '(anl anr anr)))) ,(pth '(anr anl anr)))))))))
 		(theorem F abl_ops ((R S O J X class))
-			#"cpu_quadOp R S O J X -> (O = cpu_x8B \/ O = cpu_x03) \/ (O = cpu_x2B \/ (O = cpu_x23 \/ O = cpu_x3B))"
-			(with-dummies (y f) '(orim (orim anl anl) (orim anl (orim anl anl)))))
+			#"cpu_quadOp R S O J X -> (O = cpu_x8B \/ O = cpu_x03) \/ (O = cpu_x2B \/ (O = cpu_x23 \/ (O = cpu_x0B \/ O = cpu_x3B)))"
+			(with-dummies (y f) '(orim (orim anl anl) (orim anl (orim anl (orim anl anl))))))
 		(define (eq-octet v eq at) `(bkM_rgC ,(bkM-nat v) (mpbid (aneq2d (Lsyl Teqeq2 ,eq)) ,at)))
 		# with REX, the octets O of AT and the ModRM by TWO in the context, a case for each opcode by OPS
 		(define (by-op ops two at)
 			(define (case-of v lemma)
 				`(exp (Lsyl ,lemma (iand (Lsyl anl (Lsyl abl_two ,(list 'Lsyl two 'anl)))
 					(iand ,(eq-octet v 'anr (list 'Lsyl at 'anl)) (Lsyl anr (Lsyl abl_two ,(list 'Lsyl two 'anl))))))))
-			(λ (mov add sub and cmp)
+			(λ (mov add sub and or cmp)
 				`(Lmpd (Lsyl abl_ops ,ops)
 					(eord (eord ,(case-of 139 mov) ,(case-of 3 add))
-						(eord ,(case-of 43 sub) (eord ,(case-of 35 and) ,(case-of 59 cmp)))))))
+						(eord ,(case-of 43 sub) (eord ,(case-of 35 and) (eord ,(case-of 11 or) ,(case-of 59 cmp))))))))
 		(theorem F abl_regReg ((V P R K N S K2 T L M U L2 class))
-			#"cpu_regReg V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"cpu_regReg V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			`(!! eex o (!! eex j (!! eex b
-				,((by-op (pth '(anr anl)) (pth '(anl anr)) (pth '(anl anl))) 'abl_mov2 'abl_add2 'abl_sub2 'abl_and2 'abl_cmp2)))))
+				,((by-op (pth '(anr anl)) (pth '(anl anr)) (pth '(anl anl))) 'abl_mov2 'abl_add2 'abl_sub2 'abl_and2 'abl_or2 'abl_cmp2)))))
 		(theorem F abl_cellLoad ((V P R K S O J A T L M U L2 class) (bound x set))
-			#"cpu_cellAt V P O J A -> E. x (mem_raw_loadRel K A u8 x /\ cpu_quadOp R S O J x) -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"cpu_cellAt V P O J A -> E. x (mem_raw_loadRel K A u8 x /\ cpu_quadOp R S O J x) -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			`(Lcom12 (!! eex x (Lcom12 (exp
-				,((by-op (pth '(anr anr)) (pth '(anl anl anr)) (pth '(anl anl anl))) 'abl_movC 'abl_addC 'abl_subC 'abl_andC 'abl_cmpC))))))
+				,((by-op (pth '(anr anr)) (pth '(anl anl anr)) (pth '(anl anl anl))) 'abl_movC 'abl_addC 'abl_subC 'abl_andC 'abl_orC 'abl_cmpC))))))
 		(theorem F abl_regCell ((V P R K N S K2 T L M U L2 class))
-			#"cpu_regCell V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"cpu_regCell V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(let ((two (pth '(anl anl anl anr))))
 				(with-dummies (x) `(!! eex o (!! eex j (!! eex a
 					(Lmpd ,(pth '(anr anr))
@@ -248,26 +269,26 @@
 							(exp (Lsyl abl_stC (iand (Lsyl anl (Lsyl abl_two ,two))
 								(iand ,(eq-octet 137 (pth '(anr anl)) (pth '(anl anl anl anl))) (Lsyl anr (Lsyl abl_two ,two))))))))))))))
 		(theorem F abl_regImm ((V P R K N S K2 T L M U L2 class))
-			#"cpu_regImm V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"cpu_regImm V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			`(!! eex g (!! eex b (!! eex o (!! eex x (Lsyl abl_imm2
 				(iand (Lsyl anl (Lsyl abl_two ,(pth '(anl anr))))
 					(iand (bkM_rgC ,(bkM-nat 129) ,(pth '(anl anl))) (Lsyl anr (Lsyl abl_two ,(pth '(anl anr))))))))))))
 		(theorem F abl_regAt ((V P R K N S K2 T L M U L2 class))
-			#"cpu_regAt V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"cpu_regAt V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(let* ((two `(Lsyl abl_two ,(pth '(anl anl anl anl))))
 					(case-of (λ (v lemma)
 						`(exp (Lsyl ,lemma (iand (Lsyl anl ,two)
 							(iand (bkM_rgC ,(bkM-nat v) ,(pth '(anr anl))) (iand (Lsyl anr ,two) ,(pth '(anl anl anr))))))))))
 				(with-dummies (x) `(!! eex j (!! eex b (Lmpd ,(pth '(anr anr)) (eord ,(case-of 139 'abl_movA) ,(case-of 137 'abl_stA))))))))
 		(theorem F abl_regOctet ((V P R K N S K2 T L M U L2 class))
-			#"cpu_regOctet V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"cpu_regOctet V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(let* ((rex (λ (steps) `(Lsyl anl (Lsyl abl_two ,(pth steps)))))
 					(zx (λ (steps) `(exp (Lsyl abl_zx2 (iand ,(rex steps) (bkM_rgC ,(bkM-nat 15) ,(pth '(anl anl anl)))))))))
 				`(!! eex j (!! eex b (!! eex x (eor
 					(Lmpd ,(pth '(anr anr)) (eord ,(zx '(anr anl anl)) ,(zx '(anr anl))))
 					(Lsyl abl_st82 (iand ,(rex '(anl anr anl)) (bkM_rgC ,(bkM-nat 136) ,(pth '(anl anl)))))))))))
 		(theorem F abl_regShift ((V P R K N S K2 T L M U L2 class))
-			#"cpu_regShift V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"cpu_regShift V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(with-dummies (q t) `(!! eex g (!! eex b (!! eex c (Lsyl abl_shift2
 				(iand (Lsyl anl (Lsyl abl_two ,(pth '(anl anl anr))))
 					(iand (bkM_rgC ,(bkM-nat 193) ,(pth '(anl anl anl)))
@@ -279,7 +300,7 @@
 			`(Lsyl con3 (exp (Lmpd (mEqTrd (bkM_atFun (Lsyl h anl) anr) (La1i (Teqcom e)))
 				(Lmpd (La1i ,(bkM-nat 184)) (sylc word_cancel (Lsyl anl (Lsyl hl anl)) (La1i nn)))))))
 		(theorem F abl_regLow ((V P R K N S K2 T L M U L2 class))
-			#"cpu_regLow V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"cpu_regLow V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(let* ((low (pth '(anl anl anl)))
 					(is (λ (n at ne) `(Lmpd ,ne (abl_lowIs ,(bkM-nat n) ,(bkM-add 184 n) ,low ,at))))
 					(one (pth '(anr anl anl)))
@@ -290,13 +311,26 @@
 					(exp (Lsyl abl_low2 (iand (bkM_rgC ,(bkM-nat 65) ,(pth '(anr anl anl)))
 						(iand (bkM_rgOp ,low ,two) ,(is 2 two (pth '(anr anr anr))))))))))))))
 		(theorem F abl_regWord ((V P R K N S K2 T L M U L2 class))
-			#"cpu_regWord V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"cpu_regWord V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			`(Lsyl abl_movW (iand (Lsyl bkM_v0movI ,(pth '(anl anl))) (iand (Lsyl bkM_v1movI ,(pth '(anl anl))) anr))))
 		(theorem F abl_jmp ((V P R K N S K2 T L M U L2 class))
-			#"cpu_jmp V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
+			#"cpu_jmp V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
 			(with-dummies (d) `(Lsyl (eor (Lsyl abl_jmp1 (bkM_rgC ,(bkM-nat 233) anl))
 				(Lsyl abl_jmp2 (iand (bkM_rgC ,(bkM-nat 255) ,(pth '(anl anl))) (bkM_rgC ,(bkM-nat 225) ,(pth '(anl anr)))))) anr)))
+		(theorem F abl_regMul ((V P R K N S K2 T L M U L2 class))
+			#"cpu_regMul V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
+			`(!! eex j (!! eex b (Lsyl abl_zx2 (iand (Lsyl anl (Lsyl abl_two ,(pth '(anl anr)))) (bkM_rgC ,(bkM-nat 15) ,(pth '(anl anl anl))))))))
+		(theorem F abl_regWide ((V P R K N S K2 T L M U L2 class))
+			#"cpu_regWide V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
+			(with-dummies (t) `(!! eex g (!! eex b (!! eex h (!! eex l
+				(Lsyl abl_wide2 (iand (Lsyl anl (Lsyl abl_two ,(pth '(anl anl anr)))) (bkM_rgC ,(bkM-nat 247) ,(pth '(anl anl anl)))))))))))
+		(theorem F abl_signed ((V P R K N S K2 T L M U L2 class))
+			#"cpu_signed V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
+			(let ((case-of (λ (v lemma) `(exp (Lsyl ,lemma (iand (bkM_rgC ,(bkM-nat 15) ,(pth '(anl anl anl anl))) (bkM_rgC ,(bkM-nat v) ,(pth '(anr anl anl)))))))))
+				(with-dummies (d) `(!! eex b (Lmpd anr (eord ,(case-of 156 'abl_setl2) ,(case-of 141 'abl_jge2)))))))
 		(theorem F pub abl_apart ((V P R K N S K2 T L M U L2 class))
-			#"cpu_reg V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ x_byte V (pAdd P mz) = x_escape"
-			'(eor (eor (eor abl_regReg abl_regCell) (eor abl_regImm abl_regAt))
-				(eor (eor abl_regOctet abl_regShift) (eor (eor abl_regLow abl_regWord) abl_jmp))))))
+			#"cpu_reg V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P"
+			'(eor
+				(eor (eor (eor abl_regReg abl_regCell) (eor abl_regImm abl_regAt))
+					(eor (eor abl_regOctet abl_regShift) (eor (eor abl_regLow abl_regWord) abl_jmp)))
+				(eor (eor abl_regMul abl_regWide) abl_signed)))))

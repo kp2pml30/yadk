@@ -38,9 +38,9 @@
 		# the store's opcode is not one of `cpu_quadOp`
 		(theorem F abl_storeNo ((O class)) #"O = cpu_x89 -> ~ abl_quad O"
 			(let ((no (λ (v) `(mtbird Teqeq1 (La1i ,(bkM-ne 137 v))))) (nor (λ (p q) `(mpbird (La1i notor) (iand ,p ,q)))))
-				(nor (nor (no 139) (no 3)) (nor (no 43) (nor (no 35) (no 59))))))
+				(nor (nor (no 139) (no 3)) (nor (no 43) (nor (no 35) (nor (no 11) (no 59)))))))
 		(theorem F abl_opQuad ((R S O J X class)) #"cpu_quadOp R S O J X -> abl_quad O"
-			(with-dummies (y f) '(orim (orim anl anl) (orim anl (orim anl anl)))))
+			(with-dummies (y f) '(orim (orim anl anl) (orim anl (orim anl (orim anl anl))))))
 		(theorem F abl_loadQuad ((K A R S O J class) (bound x set)) #"E. x (mem_raw_loadRel K A u8 x /\ cpu_quadOp R S O J x) -> abl_quad O"
 			'(!! eex x (Lsyl abl_opQuad anr)))
 		(theorem F abl_loadIs ((K R S O J A Y C D B class) (bound x set))
@@ -63,12 +63,12 @@
 					(only `(Lsyl abl_rcOnly (iand ,(rc 2) ,(pth 'anr 'anl)))))
 				(with-dummies (y)
 				`(!! abl_goKeep q s m q2 s2 m2 s3 hw ,next hs
-					(orld (orld (orrd ,(put 'o (num (rc 1) 'anl) (put 'j (num (rc 2) 'anr 'anl) (put 'a (num (rc 3) 'anr 'anr)
+					(orld (orld (orld (orrd ,(put 'o (num (rc 1) 'anl) (put 'j (num (rc 2) 'anr 'anl) (put 'a (num (rc 3) 'anr 'anr)
 						`(iand ,(cell-at (rc 4) 3) (iand ,same (orld (iand
 							(!! abl_put x (Lsyl (Lsyl anl hy) ,(up 4)) (iand
 								(mpbird ,(cg 'congr_mem_raw_loadRel same (at 4 3) same (at 4 4)) (Lsyl (Lsyl anr hy) ,(up 5)))
 								(mpbird ,(cg 'congr_cpu_quadOp same same (at 4 1) (at 4 2) (at 4 4)) (Lsyl anr ,(up 4)))))
-							,same))))))))))
+							,same)))))))))))
 					,(cases-ex '(Lmpd anr (Lsyl abl_regCellOf (Lsyl (iand (Lsyl anl (Lsyl anl hc)) (Lsyl anr hc)) anl))) '(o j a)
 						`(Lmpd ,(pth 'anr 'anr 'anr) (eord
 							(exp (iand (iand ,(pth 'anl 'anr 'anr 'anl) ,(pth 'anr 'anr))
@@ -89,10 +89,10 @@
 				`(!! abl_goStep q s m q2 s2 m2 (Lsyl ,(pth 'anl 'anl) hw) (Lsyl ,(pth 'anl 'anr) hw)
 					,(cases-ex 'hs '(m3) `(!! abl_put q2 (Lsyl (Lsyl abl_natSet ,next) anl) (!! abl_put s2 (La1i xSetS) (!! abl_put m2 (La1i xSetS)
 						(iand
-							(orld (orld (orrd ,(put 'o (num (rc 4) 'anl) (put 'j (num (rc 5) 'anr 'anl) (put 'a (num (rc 6) 'anr 'anr)
+							(orld (orld (orld (orrd ,(put 'o (num (rc 4) 'anl) (put 'j (num (rc 5) 'anr 'anl) (put 'a (num (rc 6) 'anr 'anr)
 								`(iand ,(cell-at (rc 7) 6) (iand ,(at 6 1) (orrd (iand ,(at 6 4) (iand
 									(mpbird ,(cg 'congr_mem_raw_storeRel same (at 6 6) same (cg 'congr_x_reg same (at 6 5)) (at 6 3)) (Lsyl anl ,(at 6 0)))
-									,(at 6 2))))))))))))
+									,(at 6 2)))))))))))))
 							(mEqTrd ,(cg 'congr_bytes_slice (at 3 3) same same) (Lsyl anr ,(at 3 0))))))))
 					(Lmpd (Lmpd ,(pth 'anr 'anl) (Lsyl abl_cellRegOf (Lsyl (Lsyl anl hc) anl)))
 						(Lcom12 ,(binds 'eex '(o j a) `(Lcom12 (exp (Lmpd ,(pth 'anr 'anr 'anr) (eord

@@ -64,15 +64,18 @@ INVENTORY = (
 	('SYSCALL mmap', '5E 31 FF 6A 03 5A 41 BA 22 40 00 00 6A FF 41 58 45 31 C9 6A 09 58 0F 05'),
 	('SYSCALL exit', '5F 6A 3C 58 0F 05'),
 	# regs.mm0: `40` a REX with W, R and B, `m` a ModRM of 2 registers of any number
-	('MOV/ADD/SUB/AND/CMP r, r', '48|49|4C|4D 8B|03|2B|23|3B C0+m'),
-	('MOV/ADD/SUB/AND/CMP r, [d32]; MOV [d32], r', '48|4C 8B|03|2B|23|3B|89 04+m 25 d32'),
-	('ADD/AND/SUB/CMP r, imm32', '48|49 81 C0+m id'),
+	('MOV/ADD/SUB/AND/OR/CMP r, r', '48|49|4C|4D 8B|03|2B|23|0B|3B C0+m'),
+	('MOV/ADD/SUB/AND/OR/CMP r, [d32]; MOV [d32], r', '48|4C 8B|03|2B|23|0B|3B|89 04+m 25 d32'),
+	('ADD/OR/AND/SUB/CMP r, imm32', '48|49 81 C0+m id'),
 	('MOV r, [r + 0]; MOV [r + 0], r', '48|49|4C|4D 8B|89 40+m 00'),
 	('MOVZX r, byte [r + 0]; MOVZX r, r8; MOV byte [r + 0], r8', '48|49|4C|4D 0F B6 40+m 00; 0F B6 C0+m; 88 40+m 00'),
 	('SHL/SHR r, imm8 < 64', '48|49 C1 C0+m ib'),
 	('MOV r32, imm32', 'B8+r id; 41 B8+r id'),
 	('MOV r, imm64', '48|49 B8+r io'),
 	('JMP rel32; JMP rcx', 'E9 id; FF E1'),
+	('IMUL r, r', '48|49|4C|4D 0F AF C0+m'),
+	('MUL/DIV r', '48|49 F7 C0+m'),
+	('SETL al; JGE rel32', '0F 9C C0; 0F 8D id'),
 )
 
 # -- The .mm0 definitions that name numbers, octets and the ELF, evaluated
@@ -256,11 +259,19 @@ ANY = object()
 
 class Flags:
 	"""
-	RFLAGS: the bits in MASK are those of VALUE, the others are not known
+	RFLAGS: the bits in MASK are those of VALUE, the others are not known; LESS is whether SF differs from OF, or None
 	"""
 
-	def __init__(self, value, mask=WORD - 1):
+	def __init__(self, value, mask=WORD - 1, less=None):
 		self.value, self.mask = value, mask
+		self.less = self.differ(value) if mask == WORD - 1 else less
+
+	@staticmethod
+	def differ(x):
+		return (x >> 7 ^ x >> 11) & 1
+
+	def agrees(self, x):
+		return not (x ^ self.value) & self.mask and self.less in (None, self.differ(x))
 
 	def bit(self, p):
 		if not self.mask & p:
@@ -330,8 +341,8 @@ class Model:
 		s.regs[RSP] = (s.reg(RSP) + 8) % WORD
 		return x
 
-	def cmp(self, s, a, c):
-		s.flags = Flags((1 if a < c else 0) | (0x40 if a == c else 0), 0x41)
+	def cmp(self, s, a, c, less=None):
+		s.flags = Flags((1 if a < c else 0) | (0x40 if a == c else 0), 0x41, less)
 
 	def step(self, s):
 		"""
@@ -366,12 +377,15 @@ class Model:
 		if o == 0x8B:
 			s.regs[j] = x
 		elif o == 0x3B:
-			self.cmp(s, a, x)
+			signed = 0 if self.mutation == 'CMP has no sign' else HALF
+			self.cmp(s, a, x, int((a + signed) % WORD < (x + signed) % WORD))
 		else:
 			if o == 0x23 and self.mutation == 'AND is OR':
 				s.regs[j] = a | x
+			elif o == 0x0B and self.mutation == 'OR is XOR':
+				s.regs[j] = a ^ x
 			else:
-				s.regs[j] = {0x03: a + x, 0x2B: a - x, 0x23: a & x}[o] % WORD
+				s.regs[j] = {0x03: a + x, 0x2B: a - x, 0x23: a & x, 0x0B: a | x}[o] % WORD
 			s.flags = Flags(0, 0)
 
 	def any_regs(self, s):
@@ -379,7 +393,7 @@ class Model:
 		The forms of regs.mm0
 		"""
 		f = lambda k: self.fetch(s, s.rip + k)
-		o, quads = f(0), (0x8B, 0x03, 0x2B, 0x23, 0x3B)
+		o, quads = f(0), (0x8B, 0x03, 0x2B, 0x23, 0x0B, 0x3B)
 		if o in (0x48, 0x49, 0x4C, 0x4D):
 			p = f(1)
 			if p in quads and (e := self.two(s, 2, 0xC0)):
@@ -394,8 +408,8 @@ class Model:
 					self.quad_op(s, p, e[0], self.load(s, a, 8))
 				s.rip += 8
 				return True
-			if p == 0x81 and (e := self.two(s, 2, 0xC0)) and e[0] in (0, 4, 5, 7):
-				self.quad_op(s, {0: 0x03, 4: 0x23, 5: 0x2B, 7: 0x3B}[e[0]], e[1], self.imm(s, 3, 4))
+			if p == 0x81 and (e := self.two(s, 2, 0xC0)) and e[0] in (0, 1, 4, 5, 7):
+				self.quad_op(s, {0: 0x03, 1: 0x0B, 4: 0x23, 5: 0x2B, 7: 0x3B}[e[0]], e[1], self.imm(s, 3, 4))
 				s.rip += 7
 				return True
 			if p in (0x8B, 0x89) and (e := self.base(s, 2)) and not (o == 0x48 and f(2) == 0x43):
@@ -415,6 +429,25 @@ class Model:
 					s.rip += 5
 					return True
 				return False
+			if (p, f(2)) == (0x0F, 0xAF) and (e := self.two(s, 3, 0xC0)):
+				s.regs[e[0]] = s.reg(e[0]) * s.reg(e[1]) % WORD
+				s.flags = Flags(0, 0)
+				s.rip += 4
+				return True
+			if p == 0xF7 and (e := self.two(s, 2, 0xC0)) and e[0] in (4, 6):
+				a, b, high = s.reg(RAX), s.reg(e[1]), s.reg(RDX)
+				if e[0] == 4:
+					h, l = divmod(a * b, WORD)
+				else:
+					if b <= high:
+						return False
+					l, h = divmod((0 if self.mutation == 'DIV without rdx' else high * WORD) + a, b)
+				if self.mutation == 'the halves swapped':
+					h, l = l, h
+				s.regs[RAX], s.regs[RDX] = l, h
+				s.flags = Flags(0, 0)
+				s.rip += 3
+				return True
 			if p == 0x88 and (e := self.base(s, 2)):
 				self.store(s, s.reg(e[1]), 1, s.reg(e[0]) & 0xFF)
 				s.rip += 4
@@ -443,6 +476,16 @@ class Model:
 			return True
 		if (o, f(1)) == (0xFF, 0xE1):
 			s.rip = s.reg(RCX)
+			return True
+		if (o, f(1)) == (0x0F, 0x8D) or (o, f(1), f(2)) == (0x0F, 0x9C, 0xC0):
+			if s.flags.less is None:
+				raise LookupError('the model reads SF and OF, which it left open')
+			if f(1) == 0x9C:
+				s.regs[RAX] = s.reg(RAX) & ~0xFF | s.flags.less
+				s.rip += 3
+			else:
+				d = self.imm(s, 2, 4)
+				s.rip = s.rip + 6 if s.flags.less else (s.rip + 6 + d) % WORD
 			return True
 		return False
 
@@ -648,7 +691,8 @@ def compare(case, got, mutation=None):
 	status, out = got
 	s = case.predict(mutation)
 	if s is None:
-		return None if status == SEGV else f'no step in the model, the CPU ends with {status}'
+		# DIV raises SIGFPE
+		return None if status in (SEGV, -signal.SIGFPE) else f'no step in the model, the CPU ends with {status}'
 	if case.exits:
 		if s.regs[RAX] != 60 or status != s.regs[RDI] % 256:
 			return f'exit {status}, rax {s.regs[RAX]} and rdi {s.regs[RDI]} in the model'
@@ -663,8 +707,8 @@ def compare(case, got, mutation=None):
 	for r in range(16):
 		if s.regs[r] is not ANY and s.regs[r] != words[r]:
 			return f'r{r} {words[r]:#x} on the CPU, {s.regs[r]:#x} in the model'
-	if (words[16] ^ s.flags.value) & s.flags.mask:
-		return f'RFLAGS {words[16]:#x} on the CPU, {s.flags.value:#x} on {s.flags.mask:#x} in the model'
+	if not s.flags.agrees(words[16]):
+		return f'RFLAGS {words[16]:#x} on the CPU, {s.flags.value:#x} on {s.flags.mask:#x}, less {s.flags.less} in the model'
 	for i in range(AREA):
 		if mem[i] != s.mem[SEG2 + i]:
 			return f'octet {SEG2 + i:#x} {mem[i]:#x} on the CPU, {s.mem[SEG2 + i]:#x} in the model'
@@ -794,7 +838,7 @@ def reg_cases():
 	"""
 	The forms of regs.mm0 on all registers, the octets that it leaves to ins.mm0 among them
 	"""
-	quads = (0x8B, 0x03, 0x2B, 0x23, 0x3B)
+	quads = (0x8B, 0x03, 0x2B, 0x23, 0x0B, 0x3B)
 	every = [(j, b) for j in range(16) for b in range(16)]
 	some = [(j, b) for j, b in every if b in (j, (5 * j + 3) % 16, (j + 8) % 16)]
 	values = ((0, 0), (5, 7), (7, 5), (WORD - 1, 1), (HALF, HALF - 1), (PATTERN, 0x0F0FF0F0AA5533CC))
@@ -813,7 +857,7 @@ def reg_cases():
 	for j in range(16):
 		yield Case(f'mov [d32], r{j}', two([0x89], 0, j, 4, [0x25, *le(at + 8, 4)]))
 	yield Case('mov [d32] in the code', two([0x89], 0, RDX, 4, [0x25, *le(ENTRY, 4)]))
-	for g in (0, 4, 5, 7):
+	for g in (0, 1, 4, 5, 7):
 		for b in range(16):
 			yield Case(f'81 /{g} r{b}, 100', two([0x81], 0xC0, g, b, le(100, 4)), regs=((b, PATTERN),))
 		for x in (0, 1, 100, 2**31, HALF, WORD - 1, PATTERN):
@@ -843,6 +887,43 @@ def reg_cases():
 	yield Case('jmp back', lambda after, before, third: [0xE9] + le((before - after) % 2**32, 4))
 	yield Case('jmp to the next', [0xE9, 0, 0, 0, 0])
 	yield Case('jmp rcx', lambda after, before, third: mov_imm(RCX, third or 0) + [0xFF, 0xE1], steps=2)
+	yield from wide_cases(every, some)
+	yield from signed_cases()
+
+
+def wide_cases(every, some):
+	"""
+	IMUL, MUL and DIV; DIV too with a quotient that does not fit
+	"""
+	for j, b in every:
+		yield Case(f'imul r{j}, r{b}', two([0x0F, 0xAF], 0xC0, j, b), regs=((b, PATTERN | 1), (j, PATTERN)))
+	for x in BOUNDARY:
+		for y in (0, 1, 3, 2**32, HALF, WORD - 1):
+			yield Case(f'imul r9={x:#x}, rsi={y:#x}', two([0x0F, 0xAF], 0xC0, R9, RSI), regs=((R9, x), (RSI, y)))
+			yield Case(f'mul rax={x:#x}, rcx={y:#x}', two([0xF7], 0xC0, 4, RCX), regs=((RAX, x), (RCX, y)))
+			for high in (0, 1, y - 1, y):
+				if 0 <= high:
+					yield Case(f'div {high:#x}:{x:#x}, rcx={y:#x}', two([0xF7], 0xC0, 6, RCX), regs=((RDX, high), (RAX, x), (RCX, y)))
+	for b in range(16):
+		yield Case(f'mul r{b}', two([0xF7], 0xC0, 4, b), regs=((RAX, PATTERN), (b, PATTERN | 5)))
+		yield Case(f'div r{b}', two([0xF7], 0xC0, 6, b), regs=((RAX, PATTERN), (RDX, 3), (b, 0x1234567)))
+		yield Case(f'div r{b}, rdx = 0', two([0xF7], 0xC0, 6, b), regs=((RAX, PATTERN), (b, 0x1234567), (RDX, 0)))
+
+
+def signed_cases():
+	jge = lambda to, after: [0x0F, 0x8D] + le((to - after) % 2**32, 4)
+	for a in BOUNDARY:
+		for b in sorted({0, 1, a, (a + 1) % WORD, (a - 1) % WORD, HALF - 1, HALF, WORD - 1}):
+			regs = ((R9, a), (RSI, b))
+			compare_them = two([0x3B], 0xC0, R9, RSI)
+			yield Case(f'cmp r9={a:#x}, rsi={b:#x}; setl', compare_them + [0x0F, 0x9C, 0xC0], regs=regs, steps=2)
+			yield Case(f'cmp r9={a:#x}, rsi={b:#x}; jge', lambda after, before, third, c=compare_them: c + jge(third or 0, after), regs=regs, steps=2)
+		for i in (0, 1, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF):
+			yield Case(f'cmp r14={a:#x}, {i:#x}; setl', two([0x81], 0xC0, 7, 14, le(i, 4)) + [0x0F, 0x9C, 0xC0], regs=((14, a),), steps=2)
+	# SF, 0x80, and OF, 0x800, as they are set
+	for flags in (0x202, 0x282, 0xA02, 0xA82):
+		yield Case(f'setl, flags {flags:#x}', [0x0F, 0x9C, 0xC0], flags=flags)
+		yield Case(f'jge back, flags {flags:#x}', lambda after, before, third: jge(before, after), flags=flags)
 
 
 def mmap_sequence():
@@ -883,7 +964,11 @@ def main():
 	if (tree / 'backend/amd64-bootstrap').is_dir():
 		failures += [f'not in the inventory: {x}' for x in check_inventory(tree)]
 	tests = [*cases(), *reg_cases()]
-	mutations = ('disp8 unsigned', 'SETB reads ZF', 'REX.B ignored', 'AND is OR')
+	# each with a part of the names of cases that refute it
+	mutations = {
+		'disp8 unsigned': 'push [rbx-', 'SETB reads ZF': 'set92', 'REX.B ignored': '8b r', 'AND is OR': '23 r', 'OR is XOR': '0b r',
+		'CMP has no sign': 'setl', 'DIV without rdx': 'div ', 'the halves swapped': 'mul ',
+	}
 	with tempfile.TemporaryDirectory() as tmp:
 		for k, c in enumerate(tests):
 			c.elf = c.build()
@@ -902,8 +987,8 @@ def main():
 			d = compare(c, g)
 			if d:
 				failures.append(f'{c.name}: {d}')
-		for mutation in mutations:
-			if not any(compare(c, g, mutation) for c, g in zip(tests, got, strict=True)):
+		for mutation, part in mutations.items():
+			if not any(compare(c, g, mutation) for c, g in zip(tests, got, strict=True) if part in c.name):
 				failures.append(f'the wrong model "{mutation}" agrees with the CPU')
 		# mmap as select.scm asks: the model's registers before the call satisfy elf_mmapAsk, and Linux gives fresh
 		# memory or an error
