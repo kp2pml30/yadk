@@ -78,7 +78,7 @@
 					,(exps 2 (in (sets 'sx_eCall_set 2) `(Lsyl sksBodyNo4 (sylc sx_isSExp_eCall ,(hyp 2 0) ,(hyp 2 1)))))
 					,(exps 4 (in (sets 'sx_eMatch_set 3) `(Lsyl sksBodyNo5 (sxn_syl3 sx_isSExp_eMatch ,(hyp 4 0) ,(hyp 4 2) ,(hyp 4 3)))))
 					,(exps 3 (in (sets 'sx_eArg_set 2) `(Lsyl sksBodyArg (iand (iand ,(hyp 3 0) ,(hyp 3 2)) (Lsyl ,cong (Lsyl sx_elOf anr))))))))))
-		(theorem F sksBodyOf ((B J E class) (bound a y2 set) (hj #"xSet J") (he #"xSet E"))
+		(theorem F sksBodyOf ((B J E class) (hj #"xSet J") (he #"xSet E"))
 			#"(sx_isSExp B /\ sx_isNat J) /\ sk_body B J = sx_Some E -> sxm_nth (natv J) (srd_exp B) (srd_exp E)"
 			`(!! opsUse a (La1i he) (mpbid (Lsyl congr_sxm_nth (iand ,refl (iand ,refl (Lsyl congr_srd_exp anr))))
 				(Lmpd (iand (Lsyl (Lsyl anr anl) anl) (mEqTrd (Lsyl anr anl) (opsSym (Lsyl sx_Some_eq anr))))
