@@ -7,7 +7,7 @@
 (define-library (out link)
 	(import (owl toplevel) (mm0 env) (out mmu)
 		(only (out mmb) mmb-compile item-proof-pair msg le cmd check-width end-byte stmt-sort proof-dummy unify-dummy proof-thm proof-thm-save))
-	(export mmb-link mmb-chunks object-of)
+	(export mmb-link mmb-link-spooled mmb-chunks object-of)
 	(begin
 		# --Bytes. A rope is (), a bytevector or (ROPE . ROPE), in order. Pack completed sections in
 		# blocks, not byte lists
@@ -183,6 +183,15 @@
 					((null? ss) (if (= n 0) out (rope out (le word n))))
 					(else (loop (cdr ss) (+ n 1) (+ word (<< (cadr (car ss)) (* 8 n))) out)))))
 
+		# new, decls with those place put on old: (values DECLS STREAM), the statement of that declaration
+		# taken off as STREAM and its length left
+		(define (cut new old)
+			(if (eq? new old)
+				(values new '())
+				(lets ((d (car new)) (stmt (caddr d)))
+					(values (cons (list (car d) (cadr d) (rope-length stmt) (cadddr d)) old) stmt))))
+
+		# the file of decls, cut, around their statements: (values CHUNKS CHUNKS)
 		(define (assemble decls strip? fail)
 			(lets ((of (λ (kind) (filter (λ (x) (eq? (car x) kind)) decls)))
 					(sorts (of 'sort)) (terms (of 'term)) (thms (of 'thm))
@@ -194,48 +203,68 @@
 					(stmt-ps end (let loop ((ds decls) (pos p-proof) (ps '()))
 							(if (null? ds)
 								(values (reverse ps) pos)
-								(loop (cdr ds) (+ pos (rope-length (caddr (car ds)))) (cons pos ps)))))
+								(loop (cdr ds) (+ pos (caddr (car ds))) (cons pos ps)))))
 					(p-index tail (if strip? (values 0 (zeros 4)) (index (zip cons decls stmt-ps) (+ end 1))))
 					(headers (λ (xs ps) (rope-bytes (fold rope '() (zip (λ (x p) (entry-header (car x) (cadr x) p)) (map cadr xs) ps))))))
-				(rope-chunks (list
+				(values
+					(append
 						(rope-bytes
 							(rope (rope (header (length sorts) (length terms) (length thms) p-terms p-thms p-proof p-index)
 									(sort-flags sorts))
 								(zeros (padding (+ 40 (length sorts))))))
 						(headers terms term-ps)
-						term-data (zeros (padding pos)) (headers thms thm-ps) thm-data
-						(map caddr decls) (rope-bytes (rope end-byte tail))) '())))
+						(rope-bytes (list term-data (zeros (padding pos))))
+						(headers thms thm-ps)
+						(rope-bytes thm-data))
+					(rope-bytes (rope end-byte tail)))))
 
 		# object x itself: (stored NAME READ) stands for one that READ gives, or #false when it is gone
 		(define (object-of x fail)
 			(if (eq? (car x) 'stored) (or ((caddr x)) (fail "its object is no longer in the result cache: run again to have it made")) x))
 
-		# objects in order, each after those it refers to, as an MMB, without the index when strip?:
-		# (BYTEVECTOR ...). fail takes a message and the name of the object it is on, or #false
+		(define spool-size 1048576)
+
+		# objects in order, each after those it refers to, as an MMB, without the index when strip?: the
+		# chunks before its statements and after them, (values CHUNKS CHUNKS OUT). The statements, in order,
+		# go to (spool OUT CHUNKS) → OUT as they are linked, about spool-size at a time. fail takes a message
+		# and the name of the object it is on, or #false
+		(define (mmb-link-spooled objects strip? fail spool out)
+			(let loop ((xs objects) (st link-empty) (decls '()) (stream '()) (n 0) (out out))
+				(cond
+					((or (>= n spool-size) (and (null? xs) (> n 0)))
+						(loop xs st decls '() 0 (spool out (rope-bytes stream))))
+					((null? xs)
+						(lets ((head tail (assemble (reverse decls) strip? (λ (m) (fail m #f))))) (values head tail out)))
+					(else
+						(lets ((fail (λ (m) (fail m (cadr (car xs)))))
+								(st new (place st (object-of (car xs) fail) decls fail))
+								(decls stmt (cut new decls)))
+							(loop (cdr xs) st decls (rope stream stmt) (+ n (rope-length stmt)) out))))))
+
+		# the same in memory: (BYTEVECTOR ...)
 		(define (mmb-link objects strip? fail)
-			(let loop ((xs objects) (st link-empty) (decls '()))
-				(if (null? xs)
-					(assemble (reverse decls) strip? (λ (m) (fail m #f)))
-					(lets ((fail (λ (m) (fail m (cadr (car xs))))) (st decls (place st (object-of (car xs) fail) decls fail)))
-						(loop (cdr xs) st decls)))))
+			(lets ((head tail out (mmb-link-spooled objects strip? fail (λ (out chunks) (append (reverse chunks) out)) '())))
+				(append head (reverse out) tail)))
 
 		# the MMB of items read from MMU, compiled and linked 1 by 1, so the first error in the file is the
 		# one reported: (values (BYTEVECTOR ...) atoms) or (values message atoms)
 		(define (mmb-chunks items atoms strip?)
 			(define r (call/cc
 				(λ (k)
-					(let loop ((xs items) (sorts empty) (terms empty) (thms empty) (st link-empty) (decls '()) (atoms atoms))
+					(let loop ((xs items) (sorts empty) (terms empty) (thms empty) (st link-empty) (decls '()) (stream '()) (atoms atoms))
 						(define (fail m) (k (cons m atoms)))
 						(define (lookup kind name) (get (case kind ((sort) sorts) ((term) terms) (else thms)) name #f))
 						(if (null? xs)
-							(cons (assemble (reverse decls) strip? fail) atoms)
+							(lets ((head tail (assemble (reverse decls) strip? fail))) (cons (append head (rope-bytes stream) tail) atoms))
 							(lets ((x (car xs)) (d (item-decl x)) (name (decl-name d))
 									(_ (if (not (eq? (item-kind x) 'sort)) (check-unused st name (λ (m) (fail (msg name ": " m))))))
 									(pf atoms (item-proof-pair x atoms fail))
 									(o info (mmb-compile lookup (λ (m) (k (cons m atoms))) d (item-vis x) pf))
-									(st decls (place st o decls fail)))
+									(st new (place st o decls fail))
+									(decls stmt (cut new decls))
+									(stream (rope stream stmt)))
 								(case (car o)
-									((sort) (loop (cdr xs) (put sorts name info) terms thms st decls atoms))
-									((term) (loop (cdr xs) sorts (put terms name info) thms st decls atoms))
-									(else (loop (cdr xs) sorts terms (put thms name info) st decls atoms)))))))))
+									((sort) (loop (cdr xs) (put sorts name info) terms thms st decls stream atoms))
+									((term) (loop (cdr xs) sorts (put terms name info) thms st decls stream atoms))
+									(else (loop (cdr xs) sorts terms (put thms name info) st decls stream atoms)))))))))
 			(values (car r) (cdr r)))))

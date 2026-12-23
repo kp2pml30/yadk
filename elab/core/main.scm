@@ -106,9 +106,16 @@
 										(loop (fold (λ (t r) (cons (cdr r) t)) (cdr todo) (caddr (object-of o (λ (m) (fail m (cadr o)))))) (put keep (car todo) #t))
 										(loop (cdr todo) keep)))))))))
 
-		# the file of entries in run's format: (CHUNKS DECLARATIONS SHARED ...), or a message, which says when
-		# the declaration that does not link was read from the cache; with --prune ROOTS only what they refer
-		# to, transitively, and (CHUNKS DECLARATIONS SHARED (kept NAME ...)), the names of its terms and theorems
+		(define (chunks-length bvs) (fold + 0 (map bytevector-length bvs)))
+
+		# where the statements of an MMB are until its length before them is known
+		(define (spool-path run) (string-append (opt run 'out) ".statements"))
+
+		# the file of entries in run's format: (FILE DECLARATIONS SHARED ...), or a message, which says when
+		# the declaration that does not link was read from the cache, or #false when it cannot be written; with
+		# --prune ROOTS only what they refer to, transitively, and (FILE DECLARATIONS SHARED (kept NAME ...)), the
+		# names of its terms and theorems. FILE is an MMU's chunks, or (spooled HEAD TAIL BYTES), an MMB's before
+		# and after its statements, of BYTES bytes in the file at spool-path
 		(define (output run entries done)
 			(let ((r (entries-pieces run entries done)))
 				(define (cached? name)
@@ -124,17 +131,32 @@
 					(let ((mmb
 								(call/cc
 									(λ (k)
-										(mmb-link objects (opt run 'strip)
-											(λ (m name)
-												(k
-													(if (cached? name)
-														(msg m "; " name " is from the result cache " (opt run 'cache)
-															": run with no cache, or delete that directory to have it made again")
-														m))))))))
+										(define (fail m name)
+											(k
+												(if (cached? name)
+													(msg m "; " name " is from the result cache " (opt run 'cache)
+														": run with no cache, or delete that directory to have it made again")
+													m)))
+										(define (spool n chunks)
+											(if (append-file (opt run 'fs) (spool-path run) chunks) (+ n (chunks-length chunks)) (k #f)))
+										(delete-file (opt run 'fs) (spool-path run))
+										(lets ((head tail bytes (mmb-link-spooled objects (opt run 'strip) fail spool 0)))
+											(list 'spooled head tail bytes))))))
 						(cond
-							((string? mmb) mmb)
+							((not (pair? mmb)) mmb)
 							(kept (list mmb (length objects) (caddr r) (cons 'kept kept)))
 							(else (cons mmb (cdr r))))))))))
+
+		# output's FILE at path: its length, or #false
+		(define (write-output run path file)
+			(let ((fs (opt run 'fs)))
+				(if (eq? (car file) 'spooled)
+					(lets ((head (cadr file)) (tail (caddr file)) (bytes (cadddr file)))
+						(and (write-file fs path head)
+							(or (= bytes 0) (append-file-from fs path (spool-path run)))
+							(append-file fs path tail)
+							(+ (chunks-length head) bytes (chunks-length tail))))
+					(and (write-file fs path file) (chunks-length file)))))
 
 		(define (strip-conv p)
 			(cond
@@ -443,15 +465,18 @@
 											(kept (and (pair? r) (pair? (cdddr r)) (pair? (cadddr r)) (eq? (car (cadddr r)) 'kept) (cdr (cadddr r)))))
 										(cond
 											((string? r) (refuse path "out: " path " not written: " r) #f)
+											((not r) (unwritten "out" path) #f)
 											((and kept
 													(not (write-file-string fs (string-append path ".keep")
 														(string-concatenate (map (λ (n) (string-append (symbol->string n) "\n")) kept)))))
 												(unwritten "out" (string-append path ".keep")) #f)
-											((write-file fs path (car r))
-												(say sys "out: " path ": " (cadr r) " declarations, " (fold + 0 (map bytevector-length (car r))) " bytes, "
-													(caddr r) " shared subproofs" (if kept (msg ", pruned to the closure of " (opt run 'prune) ", their names in " path ".keep") ""))
-												#t)
+											((write-output run path (car r))
+												=> (λ (bytes)
+													(say sys "out: " path ": " (cadr r) " declarations, " bytes " bytes, "
+														(caddr r) " shared subproofs" (if kept (msg ", pruned to the closure of " (opt run 'prune) ", their names in " path ".keep") ""))
+													#t))
 											(else (unwritten "out" path) #f)))))))
+					(if (and (opt run 'out) (eq? (opt run 'format) 'mmb)) (delete-file fs (spool-path run)))
 					(say sys (opt run 'file) ": " (length done) " theorems elaborated and replay-checked, " (length errors) " errors"
 						(let ((n (length (filter (λ (e) (and (eq? (cadddr e) 'cached) (eq? (decl-kind (cadr e)) 'theorem))) pubs))))
 							(if (> n 0) (msg ", " n " theorems from the cache") ""))

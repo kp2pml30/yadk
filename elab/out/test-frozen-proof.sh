@@ -99,7 +99,7 @@ unwritten() {
 	shift 2
 	echo stale >"$file"
 	(trap '' XFSZ && ulimit -f "$blocks" && exec "$@") 2>&1 | cat >"$s/write.log" || code=$?
-	[[ $code == 1 && ! -e $file ]] && grep -q "cannot write $file$" "$s/write.log" || fail "a failed write of $file, $blocks blocks: exit $code" "$(tail -n 3 "$s/write.log")"
+	[[ $code == 1 && ! -e $file && ! -e $file.statements ]] && grep -q "cannot write $file$" "$s/write.log" || fail "a failed write of $file, $blocks blocks: exit $code" "$(tail -n 3 "$s/write.log")"
 }
 for blocks in 0 1; do
 	for format in mmu mmb; do unwritten $blocks "$s/deep.$format" "$LISP" "$s/deep.scm" check --out "$s/deep.$format"; done
