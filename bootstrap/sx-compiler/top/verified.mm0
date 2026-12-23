@@ -3,9 +3,14 @@ import "../../../frontend/sx/text/reader.mm0";
 import "../../../frontend/sx/source/dec.mm0";
 import "../../../backend/object/proof/correct.mm0";
 import "image.mm0";
---| The SX compiler is correct: when it gives the octets `O` for the text `I`, then `I` has a reading by the grammar, all of its
---| readings are the 1 program `p`, and each history of events of the ELF `O` is one of `p`: it reads stdin, runs `main` on it
---| and writes the result. As `refines` compares histories only, an ELF that runs on forever in silence is allowed too.
+--| When the SX compiler gives the octets `O` for the text `I`, then `I` has a reading by the grammar, all of its readings are the
+--| 1 program `p`, and each history of events of the ELF `O` is one that `p` allows. So every octet that it writes to stdout
+--| belongs to the output, which is the list of numbers in the 'ok of main on the octets of stdin, each modulo 256. Exit 0 says
+--| that all of it was written; exit 1 that main gave another constructor, and nothing was written.
+--| Not said: that it ends or succeeds. At any moment it may exit with 2 (no result, or a limit reached) or 3 (a call failed),
+--| also when a part was written, or loop in silence, as `refines` compares histories only. Nor that the compiler takes any text.
+--| What a text means is by definition: `sxt_text` gives its datums, `ex_program`, the compiler's own pass, their program, and
+--| `sxm_traces` what that does; only the first is a grammar apart from the compiler.
 --| `sim` is the theorem of the pass from SX to YAIR with objects
 theorem sxv_correct (I O: class) {d p x q: set}
   (sim: $ sx_isList sxt_SFun x /\ sk_compile x = sx_Some q -> refines (yo_traces (yod_prog q)) (sxm_traces (srd_prog x)) $):
