@@ -184,4 +184,6 @@
 			(class-inv 'mem 2 (λ (d) `(iand anr (iand ,(at d 1) ,(at d 2))))))
 		(theorem F pub obp_opSysE ((P F H M G V H2 M2 E X class))
 			#"F = pr u4 X -> yo_op P F H M G V H2 M2 E -> linux_amd64_op F G M V M2 E /\ H2 = H"
-			(class-inv 'sys 4 (λ (d) `(iand anr ,(at d 1)))))))
+			(class-inv 'sys 4 (λ (d) `(iand anr ,(at d 1)))))
+		# a `code` value has no word here, so the ops of `code_ptr` have no step
+		(theorem F pub obp_opCodeE ((P F H M G V H2 M2 E X class) (Q wff)) #"F = pr (Tb1 u1) X -> yo_op P F H M G V H2 M2 E -> Q" (class-inv 'none 3 #f))))
