@@ -83,7 +83,14 @@
 		(theorem F sxdDigit ((B C class))
 			#"(sx_isNat C /\ (sxt_letter (natv C) \/ sxt_decimal (natv C))) /\ ((B = Tb0 (Tb1 (Tb0 u1)) \/ B = u10) /\ paLT (natv (rd_value C)) B) -> sxt_digit B (natv C) (natv (rd_value C))"
 			`(Lsyl sxdDigitOf (iand (iand (iand (Lsyl natvNat ,(fst 'anl)) (Lsyl natvNat (Lsyl rd_valueTy ,(fst 'anl)))) anr) (Lsyl sxdValue anl))))
-		(theorem F sxdComm ((A B class)) #"pNat A -> pNat B -> pAdd A B = pAdd B A" (proof (by lia)))
+		(theorem F sxdBelow65 ((C class)) #"pNat C -> paLT C (ms sxt_c9) -> paLT C sxt_cA" (proof (by lia :cert ((0 1)))))
+		(theorem F sxdFirst ((C class)) #"sx_isNat C /\ sxt_decimal (natv C) -> sxt_digit (Tb0 (Tb1 (Tb0 u1))) (natv C) (natv (rd_value C))"
+			(lets ((c 'anl) (n `(Lsyl natvNat ,c)))
+				(nth-or 1 3 `(iand (orld ,refl) (iand anr (sxn_syl3 sxdDecimal ,n (Lsyl natvNat (Lsyl rd_valueTy ,c))
+					(Lsyl (sxdSub ,(num 48)) (iand
+						(iand ,c (Lsyl ws_ifT (mpbird (Lsyl (sxdLt ,(num 65)) ,c) (sylc sxdBelow65 ,n ,(snd 'anr)))))
+						(sxn_syl3 sxdNotLt (La1i ,(nat 48)) ,n ,(fst 'anr))))))))))
+		(theorem F sxdComm((A B class)) #"pNat A -> pNat B -> pAdd A B = pAdd B A" (proof (by lia)))
 		(theorem F sxdMore((B N V class)) #"sx_isNat B -> sx_isNat N -> sx_isNat V -> pAdd (pMul (natv B) (natv N)) (natv V) = natv (rd_more B N V)"
 			(lets ((b (fst 'anl)) (n (snd 'anl)) (v 'anr) (bn `(sylc nat_mulTy ,b ,n)))
 				`(exp (exp ,(tr `(sylc pAddEq ,(sym `(sylc sxa_mulV ,b ,n)) ,refl)

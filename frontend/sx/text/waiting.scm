@@ -191,4 +191,21 @@
 		(theorem F sxwGive ((D X A K class) (bound e j set))
 			#"(sx_isDatum X /\ sx_isDatum A) /\ sx_isOpen K -> sx_arg1 (rd_give X A K) = sx_tNone /\ (sxwDone D (sx_arg2 (rd_give X A K)) (sx_arg3 (rd_give X A K)) e j -> sxwDone D A K (sx_dPair X e) j)"
 			'(Lsyl (!! sxwGiveOf e j) (iand anl (Lsyl sxwGivesAll anr))))
+		(theorem F sxwGivesZero ((K class)) #"sx_isOpen K -> sxwGives mz K" 'sxwGivesAll)
+		(theorem F sxwGiveNone ((X A K class)) #"(sx_isDatum X /\ sx_isDatum A) /\ sx_isOpen K -> sx_arg1 (rd_give X A K) = sx_tNone"
+			(fst '(Lsyl (!! sxwGiveOf e j) (iand anl (Lsyl sxwGivesZero anr)))))
+		# an open list has its parts
+		(def F local sxwPartsOf ((K class)) wff
+			#"sx_head K = sym_oList -> K = sx_oList (sx_arg1 K) (sx_arg2 K) /\ (sx_isDatum (sx_arg1 K) /\ sx_isOpen (sx_arg2 K))")
+		(theorem F sxwPartsC ((K L class)) #"K = L -> (sxwPartsOf K <-> sxwPartsOf L)"
+			'(imeqd (Lsyl Teqeq1 sx_headEq) (aneqd (sylc sxrEqC Lid (sylc sx_oList_eq sx_arg1Eq sx_arg2Eq))
+				(aneqd (Lsyl sx_indCong sx_arg1Eq) (Lsyl sx_indCong sx_arg2Eq)))))
+		(theorem F sxwParts ((K class)) #"sx_isOpen K -> sx_head K = sym_oList -> K = sx_oList (sx_arg1 K) (sx_arg2 K) /\ (sx_isDatum (sx_arg1 K) /\ sx_isOpen (sx_arg2 K))"
+			(lets ((in (λ (s p) `(sylc (!! sx_abI q v sxwPartsC) ,s ,p))) (one '(La1i sx_arg1Node)) (two '(La1i sx_arg2Node))
+					(no (λ (k) `(exp (sylc absurd (mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne k 'oList))) anr)))))
+				`(Lsyl (!! sx_abE q v sxwPartsC) (!! sx_isOpenInd b k
+					(ax_mp tru ,(in '(La1i sx_oTop_set) (no 'oTop)))
+					(exp (exp ,(in `(sylc sx_oList_set ,any ,any) `(a1d (iand(sylc sx_oList_eq ,(sym one) ,(sym two))
+						(iand (mpbird (Lsyl sx_indCong ,one) ,(fst 'anl)) (mpbird (Lsyl sx_indCong ,two) ,(snd 'anl))))))))
+					(exp (exp ,(in `(sylc sx_oMark_set ,any ,any) (no 'oMark))))))))
 ))

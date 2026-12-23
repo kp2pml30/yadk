@@ -66,7 +66,7 @@
 		# -- The class of an octet
 
 		(def F local sxoPlain ((C Q class)) wff
-			#"~ sxt_lineEnd C /\ (sx_head Q = sym_cSpace /\ (C = sxt_tab \/ C = sxt_space) \/ sx_head Q = sym_cHash /\ C = sxt_hash \/ sx_head Q = sym_cOpen /\ C = sxt_open \/ sx_head Q = sym_cClose /\ C = sxt_close \/ sx_head Q = sym_cMark /\ sxt_mark C (sx_dName (sx_arg1 Q)) \/ sx_head Q = sym_cLetter /\ sxt_letter C \/ sx_head Q = sym_cDigit /\ sxt_decimal C \/ sx_head Q = sym_cInner /\ sxt_inner C \/ sx_head Q = sym_cBad)")
+			#"~ sxt_lineEnd C /\ (sx_head Q = sym_cSpace /\ (C = sxt_tab \/ C = sxt_space) \/ sx_head Q = sym_cHash /\ C = sxt_hash \/ sx_head Q = sym_cOpen /\ C = sxt_open \/ sx_head Q = sym_cClose /\ C = sxt_close \/ sx_head Q = sym_cMark /\ (sx_isNat (sx_arg1 Q) /\ sxt_mark C (sx_dName (sx_arg1 Q))) \/ sx_head Q = sym_cLetter /\ sxt_letter C \/ sx_head Q = sym_cDigit /\ sxt_decimal C \/ sx_head Q = sym_cInner /\ sxt_inner C \/ sx_head Q = sym_cBad)")
 		(define line '(or (= 10) (= 13)))
 		(define letter '(or (or (in 97 122) (in 65 90)) (= 95)))
 		(define extra '(or (or (= 42) (= 43)) (or (= 45) (or (= 62) (= 63)))))
@@ -101,8 +101,12 @@
 									,(nth-or (cadr s) 9 (head
 										(case class
 											((cInner) `(orrd ,fact))
-											((cMark) `(mpbird (Lsyl sxrMarkC (iand ,refl (Lsyl sx_dName_eq (mEqTrd (Lsyl sx_arg1Eq ,e) (La1i sx_arg1Node)))))
-												,(place '(or (= 39) (or (= 44) (= 96))) (cadr tree) `(iand ,fact (La1i (ax_mp tru ,(name ks '())))))))
+											((cMark)
+												(let ((is-name `(mEqTrd (Lsyl sx_arg1Eq ,e) (La1i sx_arg1Node))))
+													`(iand
+														(mpbird (Lsyl sxrNatC ,is-name) (La1i (ax_mp ,(num (fold (λ (n c) (+ (* 256 n) c)) 0 ks)) anl)))
+														(mpbird (Lsyl sxrMarkC (iand ,refl (Lsyl sx_dName_eq ,is-name)))
+															,(place '(or (= 39) (or (= 44) (= 96))) (cadr tree) `(iand ,fact (La1i (ax_mp tru ,(name ks '())))))))))
 											(else fact)))))))))))
 				(cond
 					((eq? class 'cLetter) (end `(sylc sxoLetter ,(up d) anr) d e))
