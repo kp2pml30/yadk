@@ -12,7 +12,7 @@
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/sim-start"))
 		(import-unit F frontend/sx/baseline/proof/sim-state:F)
-		(define F (congr-lemmas F '((sks_sim 5 #t) (sks_ran 3 #t))))
+		(define F (congr-lemmas F '((sks_ran 3 #t))))
 		(define V 'xSetS)
 
 		(define ret "(pr (skd_ret (Tb0 (Tb1 u2))) mz)")

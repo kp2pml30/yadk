@@ -124,4 +124,5 @@
 		(theorem F sksOfSpine ((Q A D Z S class)) #"sks_spine Q A D Z S -> sks_sim Q A D Z S" '(orld (orrd Lid)))
 		(theorem F sksOfGive ((Q A D Z S class)) #"sks_give Q A D Z S -> sks_sim Q A D Z S" '(orrd (orld Lid)))
 		(theorem F sksOfRows ((Q A D Z S class)) #"sks_rows Q A D Z S -> sks_sim Q A D Z S" '(orrd (orrd (orld Lid))))
-		(theorem F sksOfPats ((Q A D Z S class)) #"sks_pats Q A D Z S -> sks_sim Q A D Z S" '(orrd (orrd (orrd Lid))))))
+		(theorem F sksOfPats ((Q A D Z S class)) #"sks_pats Q A D Z S -> sks_sim Q A D Z S" '(orrd (orrd (orrd Lid))))
+		(define F (congr-lemmas F '((sks_sim 5 #t))))))

@@ -10,7 +10,7 @@
 		(only (frontend sx baseline proof sim-rel) closed val-set)
 		(frontend sx baseline proof tac)
 		(prefix (only (frontend sx baseline proof sim-shift) F) frontend/sx/baseline/proof/sim-shift:))
-	(export F left-is same-by)
+	(export F left-is with-left asks frame)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/sim-left"))
 		(import-unit F frontend/sx/baseline/proof/sim-shift:F)
@@ -87,7 +87,7 @@
 													(sylc xPairEq ,(fst `(xInjD ,V ,V ,value ,V ,(tr2 (snd env) z-is))) ,refl)))))
 											(Lsyl sksEnvHasI ,(fst env)))
 										(Lsyl (sksKontSize ,(closed 'sx_vAnon_set V) ,(closed 'sx_vHas_set V V)) (iand anr ,(old (snd frame)))))
-									(iand (Lsyl sksOnFields (mpbid(Lsyl sksFieldsSize anr) ,(fst got)))
+									(iand (Lsyl sksOnFields (mpbid (Lsyl sksFieldsSize anr) ,(fst got)))
 										,(same-by `(sksSkipVar sxd_natvSet ,V ,V)
 											`(mEqTrd ,(pth got 'anr 'anr 'anl) ,(pat-arg (pat-is (old (fst cond-of)) `(Lsyl srd_patVar ,(old (pth cond-of 'anr 'anl)))))) (pth got 'anr 'anr 'anr)
 											(old same))))))))))))
