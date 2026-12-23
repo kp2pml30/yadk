@@ -22,7 +22,7 @@
 		(define arena-set
 			(pS (num 5) N2 (pS N1 Z N1 Z) (pS (num 5) Z (pS N1 (num 3) N2 N1) (pS (num 7) Z (pS (num 5) N1 (pS Z Z (num 64) Z) (jump-set N1)) (jump-set N2)))))
 		(define launch-set (pS (num 5) Z (pS Z Z (num 64) (num (expt 2 40))) (pS (num 5) N1 (pS (num 4) N2 Z) arena-set)))
-		(define void-set `(abp_setSet ,Z (xSetP ,Z ,(pS N1 Z Z Z Z))))
+		(define void-set `(abp_setSet ,Z (xSetP ,Z ,(pS (num 7) Z Z Z Z))))
 
 		(def F obl_launch () class #"yb_let mz (yb_const u40 u10000000000) (yb_let u1 (linux_amd64_mmap mz) obl_arena)")
 		(def F obl_hasFirst ((Q class) (dummy k set)) wff #"E. k pr mz (pr mz k) e. Q")
