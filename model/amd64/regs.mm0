@@ -1,0 +1,81 @@
+import "ins.mm0";
+--| The instructions that `backend/amd64-baseline` has besides those of `cpu_ins`, with the arguments of that one: on 64 bits,
+--| with any registers. No octets are both a form here and one there: where they would be, the form here excludes them, and
+--| `cpu_ins` says the same of them. `cpu.py` runs every form on the CPU, the excluded octets too
+def cpu_x23: class = $ Tb1 (Tb1 (Tb0 (Tb0 (Tb0 u1)))) $;
+def cpu_x25: class = $ Tb1 (Tb0 (Tb1 (Tb0 (Tb0 u1)))) $;
+def cpu_x43: class = $ Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 u1))))) $;
+def cpu_xE1: class = $ Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) $;
+def cpu_xE9: class = $ Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1)))))) $;
+def cpu_r12: class = $ Tb0 (Tb0 (Tb1 u1)) $;
+--| Bit `K` of the word `Z` is that of `X` and that of `Y`, for all 64
+def cpu_and (X Y Z: class) (.k .a .b: set): wff = $ x_word Z /\ A. k (pNat k -> paLT k u40 -> E. a E. b (
+  (a64_bit a /\ a64_bit b) /\ ((cpu_bit X (a64_pow2 k) a /\ cpu_bit Y (a64_pow2 k) b) /\ cpu_bit Z (a64_pow2 k) (pMul a b)))) $;
+--| REX.W at `P` and a ModRM `M + 8 reg + r/m` at `P + I`, which name the registers `J` by `reg` and `B` by `r/m`
+def cpu_two (V P I M J B: class) (.h .l .g .m: set): wff = $ E. h E. l E. g E. m (
+  ((a64_bit h /\ a64_low l) /\ (a64_bit g /\ a64_low m)) /\
+  ((a64_at V P mz (a64_rex h g) /\ a64_at V P I (pAdd M (pAdd (pMul u8 l) m))) /\ (J = a64_gpr h l /\ B = a64_gpr g m))) $;
+--| The opcode `O` with destination `J` and the other operand `X`: MOV `8B`, ADD `03`, SUB `2B`, AND `23`, CMP `3B`. ADD, SUB
+--| and AND set any flags
+def cpu_quadOp (R S O J X: class) (.y .f: set): wff = $
+  (O = cpu_x8B /\ x_movEffect R S J X \/ O = cpu_x03 /\ a64_arith R S J (a64_wrap (pAdd (x_reg R J) X))) \/
+  (O = cpu_x2B /\ E. y ((x_word y /\ a64_wrap (pAdd y X) = x_reg R J) /\ a64_arith R S J y) \/
+   (O = cpu_x23 /\ E. y (cpu_and (x_reg R J) X y /\ a64_arith R S J y) \/
+    O = cpu_x3B /\ E. f (cpu_cmpFlags f (x_reg R J) X /\ x_movEffect R S x_flags f))) $;
+
+--| `REX.W O /r`, 2 registers
+def cpu_regReg (V P R K N S K2: class) (.o .j .b: set): wff = $ E. o E. j E. b (
+  (a64_at V P u1 o /\ cpu_two V P u2 cpu_xC0 j b) /\ (cpu_quadOp R S o j (x_reg R b) /\ (N = pAdd P (Tb1 u1) /\ K2 = K))) $;
+--| `REX.W O /r` with ModRM `MOD = 00`, `r/m = 100` and SIB `25`: register `J` and the word at the address `A`, a sign-extended
+--| disp32. `MOV [A], J` is `89`
+def cpu_cellAt (V P O J A: class): wff = $ (a64_at V P u1 O /\ cpu_two V P u2 mz J cpu_rsp) /\
+  (a64_at V P (Tb1 u1) cpu_x25 /\ cpu_imm V P u4 u4 A) $;
+def cpu_regCell (V P R K N S K2: class) (.o .j .a .x: set): wff = $ E. o E. j E. a (cpu_cellAt V P o j a /\ (N = pAdd P u8 /\ (
+  E. x (mem_raw_loadRel K a u8 x /\ cpu_quadOp R S o j x) /\ K2 = K \/
+  o = cpu_x89 /\ (mem_raw_storeRel K a u8 (x_reg R j) K2 /\ S = R)))) $;
+--| `REX.W 81 /G id`: ADD `/0`, AND `/4`, SUB `/5`, CMP `/7` of a register and the sign-extended immediate
+def cpu_regImm (V P R K N S K2: class) (.g .b .o .x: set): wff = $ E. g E. b E. o E. x (
+  (a64_at V P u1 cpu_x81 /\ cpu_two V P u2 cpu_xC0 g b) /\
+  ((((g = mz /\ o = cpu_x03 \/ g = u4 /\ o = cpu_x23) \/ (g = Tb1 u2 /\ o = cpu_x2B \/ g = Tb1 (Tb1 u1) /\ o = cpu_x3B)) /\
+    cpu_imm V P (Tb1 u1) u4 x) /\ (cpu_quadOp R S o b x /\ (N = pAdd P (Tb1 (Tb1 u1)) /\ K2 = K)))) $;
+--| ModRM `MOD = 01` at `P + I` with the displacement 0 after it: the address is register `B`, not rsp nor r12, for which there
+--| would be a SIB
+def cpu_baseAt (V P I J B: class): wff = $ cpu_two V P I u40 J B /\ (a64_at V P (ms I) mz /\ ~ (B = cpu_rsp \/ B = cpu_r12)) $;
+--| `REX.W 8B /r` and `89 /r`: MOV of the word at a register; but `48 8B 43 00` and `48 89 43 00` are in `cpu_quad`
+def cpu_regAt (V P R K N S K2: class) (.j .b .x: set): wff = $ E. j E. b (
+  (cpu_baseAt V P u2 j b /\ ~ (a64_at V P mz x_rexW /\ a64_at V P u2 cpu_x43)) /\ (N = pAdd P u4 /\ (
+    a64_at V P u1 cpu_x8B /\ (E. x (mem_raw_loadRel K (x_reg R b) u8 x /\ x_movEffect R S j x) /\ K2 = K) \/
+    a64_at V P u1 cpu_x89 /\ (mem_raw_storeRel K (x_reg R b) u8 (x_reg R j) K2 /\ S = R)))) $;
+--| `REX.W 0F B6 /r`: MOVZX of the octet at a register, and of the low octet of one; `REX.W 88 /r`: MOV of a low octet to memory
+def cpu_regOctet (V P R K N S K2: class) (.j .b .x: set): wff = $ E. j E. b E. x (
+  (a64_at V P u1 x_escape /\ a64_at V P u2 cpu_xB6) /\ ((x_movEffect R S j x /\ K2 = K) /\ (
+    cpu_baseAt V P (Tb1 u1) j b /\ (N = pAdd P (Tb1 u2) /\ mem_raw_loadRel K (x_reg R b) u1 x) \/
+    cpu_two V P (Tb1 u1) cpu_xC0 j b /\ (N = pAdd P u4 /\ paRem (x_reg R b) word_mod8 x))) \/
+  (a64_at V P u1 cpu_x88 /\ cpu_baseAt V P u2 j b) /\
+    ((N = pAdd P u4 /\ S = R) /\ (paRem (x_reg R j) word_mod8 x /\ mem_raw_storeRel K (x_reg R b) u1 x K2))) $;
+--| `REX.W C1 /4 ib` SHL and `/5 ib` SHR, count below 64, any flags; but those of rax are in `cpu_shift`
+def cpu_regShift (V P R K N S K2: class) (.g .b .c .q .t: set): wff = $ E. g E. b E. c (
+  ((a64_at V P u1 cpu_xC1 /\ cpu_two V P u2 cpu_xC0 g b) /\
+    (~ (a64_at V P mz x_rexW /\ (a64_at V P u2 cpu_xE0 \/ a64_at V P u2 cpu_xE8)) /\ (a64_at V P (Tb1 u1) c /\ paLT c u40))) /\
+  ((N = pAdd P u4 /\ K2 = K) /\ (
+    g = u4 /\ a64_arith R S b (a64_wrap (pMul (x_reg R b) (a64_pow2 c))) \/
+    g = Tb1 u2 /\ E. q E. t ((pNat q /\ (pNat t /\ paLT t (a64_pow2 c))) /\
+      (x_reg R b = pAdd (pMul q (a64_pow2 c)) t /\ a64_arith R S b q))))) $;
+--| `MOV r32, imm32`, zero-extended, `B8+r id` or `41 B8+r id`; but ebx, esp and r10d are in `cpu_mov32`
+def cpu_regLow (V P R K N S K2: class) (.l .i .j: set): wff = $ E. l E. i E. j (
+  (a64_low l /\ (
+    (a64_at V P mz (pAdd x_movRax l) /\ (i = u1 /\ j = l)) /\ ~ (l = Tb1 u1 \/ l = u4) \/
+    (a64_at V P mz cpu_x41 /\ a64_at V P u1 (pAdd x_movRax l)) /\ ((i = u2 /\ j = pAdd u8 l) /\ ~ l = u2))) /\
+  ((cpu_four V P i /\ x_movEffect R S j (cpu_d4 V P i)) /\ (N = pAdd (pAdd P i) u4 /\ K2 = K))) $;
+--| `MOV r64, imm64`; but rax is in `cpu_movI`
+def cpu_regWord (V P R K N S K2: class): wff = $
+  (a64_movI V P R N S /\ K2 = K) /\ ~ (a64_at V P mz x_rexW /\ a64_at V P u1 x_movRax) $;
+--| `JMP rel32`, `E9 cd`, and `JMP rcx`, `FF E1`
+def cpu_jmp (V P R K N S K2: class) (.d: set): wff = $ (S = R /\ K2 = K) /\ (
+  a64_at V P mz cpu_xE9 /\ E. d (cpu_imm V P u1 u4 d /\ N = a64_wrap (pAdd (pAdd P (Tb1 u2)) d)) \/
+  (a64_at V P mz cpu_xFF /\ a64_at V P u1 cpu_xE1) /\ N = x_reg R x_rcx) $;
+--| Any of them
+def cpu_reg (V P R K N S K2: class): wff = $
+  ((cpu_regReg V P R K N S K2 \/ cpu_regCell V P R K N S K2) \/ (cpu_regImm V P R K N S K2 \/ cpu_regAt V P R K N S K2)) \/
+  ((cpu_regOctet V P R K N S K2 \/ cpu_regShift V P R K N S K2) \/
+   ((cpu_regLow V P R K N S K2 \/ cpu_regWord V P R K N S K2) \/ cpu_jmp V P R K N S K2)) $;

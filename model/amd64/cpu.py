@@ -1,13 +1,13 @@
 """
-The trusted model of the bootstrap backend's instructions (model/amd64/ins.mm0) and of its ELF (model/linux/elf.mm0)
-against the CPU. Each case is an ELF of the layout of backend/amd64-bootstrap/image.scm: its code sets memory, RFLAGS
-and all registers, runs the instructions under test, then writes the registers, RFLAGS and memory to stdout. A
-transcription of the model here predicts them; what the model leaves open is not compared. The octets and registers
-that ins.mm0 names, and `elf_file` and `elf_mmapAsk` themselves, are evaluated from the .mm0 text. Then the negative
-controls: 2 wrong models, each of which must disagree with the CPU.
+The trusted model of the instructions of the 2 backends (model/amd64/ins.mm0 and regs.mm0) and of their ELF
+(model/linux/elf.mm0) against the CPU. Each case is an ELF of the layout of backend/amd64-bootstrap/image.scm: its code
+sets memory, RFLAGS and all registers, runs the instructions under test, then writes the registers, RFLAGS and memory to
+stdout. A transcription of the model here predicts them; what the model leaves open is not compared, and no octets may be
+a form of both files. The octets and registers that the .mm0 name, and `elf_file` and `elf_mmapAsk` themselves, are
+evaluated from the .mm0 text. Then the negative controls: wrong models, each of which must disagree with the CPU.
 
-Where the tree, or the one named, has backend/amd64-bootstrap, also checks that every octet written in hex in its
-select.scm and ins.scm is in INVENTORY.
+Where the tree, or the one named, has the backends, also checks that every octet written in hex in their select.scm,
+ins.scm and image.scm is in INVENTORY.
 
 Usage: python3 -I model/amd64/cpu.py [BACKEND-TREE], from the root of the tree
 """
@@ -63,6 +63,16 @@ INVENTORY = (
 	('SYSCALL read 0, write 1', '5F 5E 5A 6A ib 58 0F 05'),
 	('SYSCALL mmap', '5E 31 FF 6A 03 5A 41 BA 22 40 00 00 6A FF 41 58 45 31 C9 6A 09 58 0F 05'),
 	('SYSCALL exit', '5F 6A 3C 58 0F 05'),
+	# regs.mm0: `40` a REX with W, R and B, `m` a ModRM of 2 registers of any number
+	('MOV/ADD/SUB/AND/CMP r, r', '48|49|4C|4D 8B|03|2B|23|3B C0+m'),
+	('MOV/ADD/SUB/AND/CMP r, [d32]; MOV [d32], r', '48|4C 8B|03|2B|23|3B|89 04+m 25 d32'),
+	('ADD/AND/SUB/CMP r, imm32', '48|49 81 C0+m id'),
+	('MOV r, [r + 0]; MOV [r + 0], r', '48|49|4C|4D 8B|89 40+m 00'),
+	('MOVZX r, byte [r + 0]; MOVZX r, r8; MOV byte [r + 0], r8', '48|49|4C|4D 0F B6 40+m 00; 0F B6 C0+m; 88 40+m 00'),
+	('SHL/SHR r, imm8 < 64', '48|49 C1 C0+m ib'),
+	('MOV r32, imm32', 'B8+r id; 41 B8+r id'),
+	('MOV r, imm64', '48|49 B8+r io'),
+	('JMP rel32; JMP rcx', 'E9 id; FF E1'),
 )
 
 # -- The .mm0 definitions that name numbers, octets and the ELF, evaluated
@@ -74,6 +84,7 @@ DEFS_FILES = (
 	'model/amd64/cpu/decode.mm0',
 	'model/amd64/cpu/host.mm0',
 	'model/amd64/ins.mm0',
+	'model/amd64/regs.mm0',
 	'model/linux/elf.mm0',
 )
 
@@ -205,6 +216,7 @@ def check_names(defs):
 		'x_rexW': 0x48, 'x_movRax': 0xB8, 'x_escape': 0x0F, 'x_syscall': 0x05, 'x_exitNr': 60, 'x_rax': RAX,
 		'x_rcx': RCX, 'x_rdx': RDX, 'cpu_rbx': RBX, 'cpu_rsp': RSP, 'x_rsi': RSI, 'x_rdi': RDI, 'cpu_r8': R8,
 		'cpu_r9': R9, 'cpu_r10': R10, 'x_r11': R11, 'x_flags': 16, 'elf_entry': ENTRY,
+		'cpu_r12': 12,
 	}
 	bad += [n for n, v in names.items() if value(defs, n) != v]
 	return bad
@@ -325,10 +337,114 @@ class Model:
 		"""
 		Run 1 instruction on S; False where there is no step
 		"""
+		before = State(s.rip, s.regs, s.flags, s.mem)
 		try:
-			return self.run(s)
+			if self.run(s):
+				if self.any_regs(before):
+					raise AssertionError('octets that are a form of ins.mm0 and of regs.mm0')
+				return True
+			return self.any_regs(s)
 		except KeyError:
 			return False
+
+	def two(self, s, i, mod):
+		"""
+		`cpu_two`: the registers of REX.W and of the ModRM at I with this MOD
+		"""
+		rex, m = self.fetch(s, s.rip), self.fetch(s, s.rip + i)
+		if rex not in (0x48, 0x49, 0x4C, 0x4D) or m & 0xC0 != mod:
+			return None
+		b = 0 if self.mutation == 'REX.B ignored' else 8 * (rex & 1)
+		return 8 * (rex >> 2 & 1) + (m >> 3 & 7), b + (m & 7)
+
+	def base(self, s, i):
+		e = self.two(s, i, 0x40)
+		return e if e and self.fetch(s, s.rip + i + 1) == 0 and e[1] not in (4, 12) else None
+
+	def quad_op(self, s, o, j, x):
+		a = s.reg(j)
+		if o == 0x8B:
+			s.regs[j] = x
+		elif o == 0x3B:
+			self.cmp(s, a, x)
+		else:
+			if o == 0x23 and self.mutation == 'AND is OR':
+				s.regs[j] = a | x
+			else:
+				s.regs[j] = {0x03: a + x, 0x2B: a - x, 0x23: a & x}[o] % WORD
+			s.flags = Flags(0, 0)
+
+	def any_regs(self, s):
+		"""
+		The forms of regs.mm0
+		"""
+		f = lambda k: self.fetch(s, s.rip + k)
+		o, quads = f(0), (0x8B, 0x03, 0x2B, 0x23, 0x3B)
+		if o in (0x48, 0x49, 0x4C, 0x4D):
+			p = f(1)
+			if p in quads and (e := self.two(s, 2, 0xC0)):
+				self.quad_op(s, p, e[0], s.reg(e[1]))
+				s.rip += 3
+				return True
+			if p in (*quads, 0x89) and (e := self.two(s, 2, 0)) and e[1] == 4 and f(3) == 0x25:
+				a = self.imm(s, 4, 4)
+				if p == 0x89:
+					self.store(s, a, 8, s.reg(e[0]))
+				else:
+					self.quad_op(s, p, e[0], self.load(s, a, 8))
+				s.rip += 8
+				return True
+			if p == 0x81 and (e := self.two(s, 2, 0xC0)) and e[0] in (0, 4, 5, 7):
+				self.quad_op(s, {0: 0x03, 4: 0x23, 5: 0x2B, 7: 0x3B}[e[0]], e[1], self.imm(s, 3, 4))
+				s.rip += 7
+				return True
+			if p in (0x8B, 0x89) and (e := self.base(s, 2)) and not (o == 0x48 and f(2) == 0x43):
+				if p == 0x8B:
+					s.regs[e[0]] = self.load(s, s.reg(e[1]), 8)
+				else:
+					self.store(s, s.reg(e[1]), 8, s.reg(e[0]))
+				s.rip += 4
+				return True
+			if p == 0x0F and f(2) == 0xB6:
+				if e := self.two(s, 3, 0xC0):
+					s.regs[e[0]] = s.reg(e[1]) & 0xFF
+					s.rip += 4
+					return True
+				if e := self.base(s, 3):
+					s.regs[e[0]] = self.load(s, s.reg(e[1]), 1)
+					s.rip += 5
+					return True
+				return False
+			if p == 0x88 and (e := self.base(s, 2)):
+				self.store(s, s.reg(e[1]), 1, s.reg(e[0]) & 0xFF)
+				s.rip += 4
+				return True
+			if p == 0xC1 and (e := self.two(s, 2, 0xC0)) and e[0] in (4, 5) and f(3) < 64:
+				if o == 0x48 and f(2) in (0xE0, 0xE8):
+					return False
+				x = s.reg(e[1])
+				s.regs[e[1]] = (x << f(3)) % WORD if e[0] == 4 else x >> f(3)
+				s.flags = Flags(0, 0)
+				s.rip += 4
+				return True
+			if o in (0x48, 0x49) and 0xB8 <= p < 0xC0 and (o, p) != (0x48, 0xB8):
+				s.regs[8 * (o & 1) + p - 0xB8] = sum(f(2 + k) << (8 * k) for k in range(8))
+				s.rip += 10
+				return True
+			return False
+		if 0xB8 <= o < 0xC0 and o not in (0xBB, 0xBC) or o == 0x41 and 0xB8 <= f(1) < 0xC0 and f(1) != 0xBA:
+			i = 2 if o == 0x41 else 1
+			j = f(1) - 0xB8 + 8 if o == 0x41 else o - 0xB8
+			s.regs[j] = sum(f(i + k) << (8 * k) for k in range(4))
+			s.rip += i + 4
+			return True
+		if o == 0xE9:
+			s.rip = (s.rip + 5 + self.imm(s, 1, 4)) % WORD
+			return True
+		if (o, f(1)) == (0xFF, 0xE1):
+			s.rip = s.reg(RCX)
+			return True
+		return False
 
 	def run(self, s):
 		f = lambda k: self.fetch(s, s.rip + k)
@@ -670,6 +786,65 @@ def cases():
 	yield Case('exit', [0xFF] + m(6, RBX, 0) + [0x5F, 0x6A, 0x3C, 0x58, 0x0F, 0x05], mem=((CELLS, 300),), steps=4, exits=True)
 
 
+def two(o, mod, j, b, rest=()):
+	return [0x48 + 4 * (j >> 3) + (b >> 3), *o, mod + 8 * (j & 7) + (b & 7), *rest]
+
+
+def reg_cases():
+	"""
+	The forms of regs.mm0 on all registers, the octets that it leaves to ins.mm0 among them
+	"""
+	quads = (0x8B, 0x03, 0x2B, 0x23, 0x3B)
+	every = [(j, b) for j in range(16) for b in range(16)]
+	some = [(j, b) for j, b in every if b in (j, (5 * j + 3) % 16, (j + 8) % 16)]
+	values = ((0, 0), (5, 7), (7, 5), (WORD - 1, 1), (HALF, HALF - 1), (PATTERN, 0x0F0FF0F0AA5533CC))
+	at = SEG2 + 0x2000
+	for o in quads:
+		for j, b in every if o == 0x8B else some:
+			yield Case(f'{o:02x} r{j}, r{b}', two([o], 0xC0, j, b), regs=((b, PATTERN | 1), (j, PATTERN)))
+		for x, y in values:
+			yield Case(f'{o:02x} r9={x:#x}, rsi={y:#x}', two([o], 0xC0, R9, RSI), regs=((R9, x), (RSI, y)))
+			yield Case(f'{o:02x} r13={x:#x}, [d32]={y:#x}', two([o], 0, 13, 4, [0x25, *le(at, 4)]), regs=((13, x),), mem=((at, y),))
+		for j in range(16):
+			yield Case(f'{o:02x} r{j}, [d32]', two([o], 0, j, 4, [0x25, *le(at + 8 * j, 4)]), mem=((at + 8 * j, PATTERN),))
+		# below the 2nd segment, and the last addresses
+		for d in (SEG2 - 4, 0x80000000, 0xFFFFFFF8):
+			yield Case(f'{o:02x} rdx, [{d:#x}]', two([o], 0, RDX, 4, [0x25, *le(d, 4)]))
+	for j in range(16):
+		yield Case(f'mov [d32], r{j}', two([0x89], 0, j, 4, [0x25, *le(at + 8, 4)]))
+	yield Case('mov [d32] in the code', two([0x89], 0, RDX, 4, [0x25, *le(ENTRY, 4)]))
+	for g in (0, 4, 5, 7):
+		for b in range(16):
+			yield Case(f'81 /{g} r{b}, 100', two([0x81], 0xC0, g, b, le(100, 4)), regs=((b, PATTERN),))
+		for x in (0, 1, 100, 2**31, HALF, WORD - 1, PATTERN):
+			for i in (0, 1, 100, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF):
+				yield Case(f'81 /{g} r14={x:#x}, {i:#x}', two([0x81], 0xC0, g, 14, le(i, 4)), regs=((14, x),))
+	for j, b in every:
+		if b in (4, 12):
+			continue
+		regs = ((j, PATTERN), (b, at))
+		yield Case(f'mov r{j}, [r{b}+0]', two([0x8B], 0x40, j, b, [0]), regs=regs, mem=((at, WORD - 5),))
+		yield Case(f'mov [r{b}+0], r{j}', two([0x89], 0x40, j, b, [0]), regs=regs)
+		yield Case(f'movzx r{j}, byte [r{b}+0]', two([0x0F, 0xB6], 0x40, j, b, [0]), regs=regs, mem=((at, PATTERN),))
+		yield Case(f'mov byte [r{b}+0], r{j}', two([0x88], 0x40, j, b, [0]), regs=regs, mem=((at, WORD - 1),))
+	for j, b in every:
+		yield Case(f'movzx r{j}, r{b} octet', two([0x0F, 0xB6], 0xC0, j, b), regs=((b, PATTERN ^ 0x80),))
+	for a in (0, SEG2 - 1, HALF, WORD - 1):
+		yield Case(f'mov r8, [r9={a:#x}]', two([0x8B], 0x40, R8, R9, [0]), regs=((R9, a),))
+		yield Case(f'mov [r9={a:#x}], r8', two([0x89], 0x40, R8, R9, [0]), regs=((R9, a),))
+	for b in range(16):
+		for k in (0, 1, 31, 32, 63):
+			yield Case(f'shl r{b}, {k}', two([0xC1], 0xC0, 4, b, [k]), regs=((b, PATTERN),))
+			yield Case(f'shr r{b}, {k}', two([0xC1], 0xC0, 5, b, [k]), regs=((b, PATTERN),))
+		for x in (0, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF):
+			yield Case(f'mov r{b}d, {x:#x}', [0x41] * (b >> 3) + [0xB8 + (b & 7)] + le(x, 4))
+		yield Case(f'mov r{b}, imm64', mov_imm(b, PATTERN ^ b))
+	yield Case('jmp forward', lambda after, before, third: [0xE9] + le(((third or 0) - after) % 2**32, 4))
+	yield Case('jmp back', lambda after, before, third: [0xE9] + le((before - after) % 2**32, 4))
+	yield Case('jmp to the next', [0xE9, 0, 0, 0, 0])
+	yield Case('jmp rcx', lambda after, before, third: mov_imm(RCX, third or 0) + [0xFF, 0xE1], steps=2)
+
+
 def mmap_sequence():
 	"""
 	bMmap of select.scm with the length in cell 0, its registers before the syscall in the model
@@ -681,7 +856,7 @@ def mmap_sequence():
 
 def check_inventory(tree):
 	"""
-	The octets of the backend's instructions that INVENTORY does not have
+	The octets of the backends' instructions that INVENTORY does not have
 	"""
 	listed = set()
 	for _, octets in INVENTORY:
@@ -689,9 +864,11 @@ def check_inventory(tree):
 			listed.add(int(t, 16))
 	known = listed
 	missing = []
-	for name in ('select.scm', 'ins.scm'):
-		text = (tree / 'backend/amd64-bootstrap' / name).read_text()
-		for t in re.findall(r'#x([0-9A-Fa-f]+)', text):
+	for name in ('amd64-bootstrap/select.scm', 'amd64-bootstrap/ins.scm', 'amd64-baseline/select.scm', 'amd64-baseline/image.scm'):
+		path = tree / 'backend' / name
+		if not path.exists():
+			continue
+		for t in re.findall(r'#x([0-9A-Fa-f]+)', path.read_text()):
 			v = int(t, 16)
 			if v < 256 and v not in known:
 				missing.append(f'{name}: #x{t}')
@@ -705,7 +882,8 @@ def main():
 	tree = Path(sys.argv[1]) if len(sys.argv) > 1 else root
 	if (tree / 'backend/amd64-bootstrap').is_dir():
 		failures += [f'not in the inventory: {x}' for x in check_inventory(tree)]
-	tests = list(cases())
+	tests = [*cases(), *reg_cases()]
+	mutations = ('disp8 unsigned', 'SETB reads ZF', 'REX.B ignored', 'AND is OR')
 	with tempfile.TemporaryDirectory() as tmp:
 		for k, c in enumerate(tests):
 			c.elf = c.build()
@@ -724,7 +902,7 @@ def main():
 			d = compare(c, g)
 			if d:
 				failures.append(f'{c.name}: {d}')
-		for mutation in ('disp8 unsigned', 'SETB reads ZF'):
+		for mutation in mutations:
 			if not any(compare(c, g, mutation) for c, g in zip(tests, got, strict=True)):
 				failures.append(f'the wrong model "{mutation}" agrees with the CPU')
 		# mmap as select.scm asks: the model's registers before the call satisfy elf_mmapAsk, and Linux gives fresh
@@ -746,7 +924,7 @@ def main():
 		print(f'FAIL: amd64 cpu: {line}', file=sys.stderr)
 	if failures:
 		sys.exit(1)
-	print(f'ok: amd64 cpu, {len(tests)} ELFs, the names of the .mm0, 2 wrong models refused')
+	print(f'ok: amd64 cpu, {len(tests)} ELFs, the names of the .mm0, {len(mutations)} wrong models refused')
 
 
 if __name__ == '__main__':
