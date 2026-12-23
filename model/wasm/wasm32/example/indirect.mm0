@@ -1,0 +1,12 @@
+import "ind_admit.mm0";
+import "ind_boot.mm0";
+import "ind_call.mm0";
+import "complete.mm0";
+
+--| Allocation, active element installation and export resolution enter function 0.
+theorem w32ex_indReady: $ w32ex_here w32ex_indModule (w32ex_run w32ex_indStore w32ex_indCode mz) $;
+--| The selector is consumed and the target inherits the request continuation.
+theorem w32ex_indEntered: $ w32ex_here w32ex_indModule (w32ex_run w32ex_indStore w32ex_target mz) $;
+--| Function 1 returns i32 1; the resulting done event ends the history at mz.
+theorem w32ex_indTrace:
+  $ pr (w32_doneEvent (bytes_one (w32_val u20 u1))) mz e. wasm32_traces w32ex_indModule mz mz w32ex_query $;

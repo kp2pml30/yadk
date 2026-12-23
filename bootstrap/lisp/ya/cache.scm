@@ -1,7 +1,7 @@
 (define-library (ya cache)
-   (export make-cache make-cached cache-key cache-lookup cache-file cache-store cache-sweep)
+   (export make-cache make-cached cache-key cache-lookup cache-file cache-store cache-hold cache-sweep)
    (import (owl core) (owl list) (owl math) (owl string) (owl function)
-           (only (owl list-extra) length) (only (owl io) sweep-cache read-cache-file getenv) (only (owl syscall) error) (ya sys) (ya hash) (ya fasl))
+           (only (owl list-extra) length) (only (owl io) hold-cache sweep-cache read-cache-file getenv) (only (owl syscall) error) (ya sys) (ya hash) (ya fasl))
    (begin
       (define (make-cache fs dir)
          (if (and (fs? fs) (string? dir)) (cons fs dir)
@@ -36,11 +36,16 @@
          (let ((file (cache-file cache key value)))
             (write-file-atomic (car cache) (car file) (cdr file))))
 
-      # an entry used in the last KEEP seconds, 0 unless given, is not deleted
-      (define (cache-sweep cache namespaces limit-env . keep)
+      # the entries of namespace, a list of path components, that this process uses are kept by the sweeps of
+      # others, until its own or its end
+      (define (cache-hold cache namespace)
+         (if (not (fs? (car cache))) (error "cache-hold: no fs" cache)
+            (hold-cache (fold (lambda (path part) (string-append path "/" part)) (cdr cache) namespace))))
+
+      (define (cache-sweep cache namespaces limit-env)
          (if (not (fs? (car cache))) (error "cache-sweep: no fs" cache)
             (let ((xs (string->list (or (getenv limit-env) ""))))
-               (sweep-cache (cdr cache) namespaces (if (pair? keep) (car keep) 0)
+               (sweep-cache (cdr cache) namespaces
                   (if (and (pair? xs) (< (length xs) 9) (every (lambda (x) (and (<= 48 x) (<= x 57))) xs))
                      (fold (lambda (n x) (+ (* n 10) (- x 48))) 0 xs) 4096)))))
 

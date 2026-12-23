@@ -5,14 +5,16 @@
 #       (NAME EXPR) or (NAME EXPR EXPECTED), and gives pub NAME: EXPR = VALUE, or EXPR = EXPECTED when
 #       EXPECTED unfolds to VALUE, VALUE written out; or (NAME (fact W)), pub NAME: W, a wff proved as a
 #       premise is, its arguments evaluated; the helpers before it are local: defs PREFIX_vN,
-#       theorems PREFIX_cN, PREFIX_sN, PREFIX_kN, PREFIX_nN, PREFIX_fN, PREFIX_oN, PREFIX_bN; names taken are skipped
+#       theorems PREFIX_cN, PREFIX_sN, PREFIX_kN, PREFIX_nN, PREFIX_fN, PREFIX_oN, PREFIX_bN, N a hash
+#       of the body or statement
 #   OPTIONS an alist: (intros NAME ...) rules PREMISES -> FACT for the premises, tried in order with
 #       backtracking; (rules NAME ...) theorems PREMISES -> L = R that rewrite a term matching L, as it
 #       is and again after its arguments are evaluated, and defs D, D's body folded back to D X..;
 #       (by-value F ...) functions whose calls the rules see only once the arguments are evaluated;
 #       (equations NAME ...) the equations of functions, instead of H_eq; (congs NAME ...) congruences,
 #       instead of HEq, H_eq, H_cong; (ctors NAME ...) constructors besides those of the encoding;
-#       (nes NAME ...) rules PREMISES -> ~ L = R for values of those; (mutation . M), M "result"
+#       (nes NAME ...) rules PREMISES -> ~ L = R for values of those; (name-length . N) the digits of
+#       a hash in a name; (mutation . M), M "result"
 #       claims a wrong value of the first goal with the honest proof (negative control)
 #   (sx-eval-start ENV PREFIX [OPTIONS]) a state; (sx-eval ST EXPR) (values VALUE PROOF ST), PROOF a
 #       refine term of EXPR = VALUE or #false when they unfold to the same; (sx-eval-decls ST) the helpers so
@@ -39,7 +41,7 @@
 # no rule proves are hypotheses. The arguments start as variables: a test on one, or on a call's value, opens
 # it 1 constructor deep, and one between variables is assumed as it came out (on-path)
 (define-library (bootstrap sx eval eval)
-	(import (owl toplevel) (mm0 env) (only (bootstrap sx enc gen) sx-num-ne))
+	(import (owl toplevel) (mm0 env) (only (bootstrap sx enc gen) sx-num-ne) (only (ya hash) blake3 hash32))
 	(export sx-eval-start sx-eval sx-eval-decls sx-eval-stream sx-eval-stats sx-eval-goals sx-eval-view sx-eval-tree)
 	(begin
 		(define (sym . parts)
@@ -47,14 +49,15 @@
 				(string-concatenate
 					(map (λ (p) (cond ((string? p) p) ((symbol? p) (symbol->string p)) (else (number->string p 10)))) parts))))
 
-		(define (key e)
-			(string->symbol
-				(string-concatenate
-					(reverse
-						(let walk ((e e) (out '()))
-							(if (pair? e)
-								(cons ")" (fold (λ (o x) (walk x (cons " " o))) (cons "(" out) e))
-								(cons (symbol->string e) out)))))))
+		(define (text e)
+			(string-concatenate
+				(reverse
+					(let walk ((e e) (out '()))
+						(if (pair? e)
+							(cons ")" (fold (λ (o x) (walk x (cons " " o))) (cons "(" out) e))
+							(cons (symbol->string e) out))))))
+
+		(define (key e) (string->symbol (text e)))
 
 		(define (gather st f xs)
 			(if (null? xs)
@@ -198,6 +201,9 @@
 		(define sized-first '(sxe_okSet sxe_okSized sxe_sized sxe_lsized sx_lsizedZ))
 		(define sized-intros '(sx_natSized ws_natSet pZeroNat sxe_tb0Nat sxe_tb1Nat))
 
+		# base32 digits of a hash in a name: of 10^6 helpers 2 share theirs in 1 run of 2000
+		(define name-length 10)
+
 		(define (sx-eval-start env prefix . options)
 			(let* ((o (if (pair? options) (car options) '()))
 					(opt (λ (f) (let ((x (assq f o))) (if x (cdr x) '()))))
@@ -224,7 +230,8 @@
 											((part-form env h n) => (λ (is) (list 'part n is)))
 											(else (error "sx-eval: no congruence:" n)))))))
 						(cons 'calls empty) (cons 'nes empty) (cons 'facts empty) (cons 'vals empty) (cons 'vnames empty)
-						(cons 'ifs 0) (cons 'evals 0)
+						(cons 'ifs 0) (cons 'evals 0) (cons 'names empty)
+						(cons 'name-length (let ((x (assq 'name-length o))) (if x (cdr x) name-length)))
 						(cons 'progress (let ((x (assq 'progress o))) (and x (cdr x))))))))
 
 		# option (progress . N): every N evaluations the counts and the most applied heads to stderr; reports only
@@ -238,13 +245,20 @@
 
 		(define (env-of st) (get st 'env #f))
 
-		# a name of none of the environment's declarations, such as an import's helper of the same prefix
-		(define (fresh st tag)
-			(let loop ((n (get st 'n 0)))
-				(let ((name (sym (get st 'prefix #f) "_" tag n)) (env (env-of st)))
-					(if (or (env-term env name) (env-thm env name) (memq name (get st 'reserved '())))
-						(loop (+ n 1))
-						(values name (put st 'n (+ n 1)))))))
+		(define (memo st table k) (get (get st table empty) k #f))
+		(define (remember st table k v) (put st table (put (get st table empty) k v)))
+		(define (bump st field) (put st field (+ 1 (get st field 0))))
+
+		# PREFIX_TAGHASH, HASH of the text content, so that other input leaves the names of equal helpers as they
+		# are; one taken, by other content or an import's helper of the same prefix, gets the suffix _1 or the next free
+		(define (fresh st tag content)
+			(lets ((env (env-of st))
+					(base (sym (get st 'prefix #f) "_" tag (substring (hash32 (blake3 (string->utf8 content))) 0 (get st 'name-length 0))))
+					(taken? (λ (name) (or (memo st 'names name) (env-term env name) (env-thm env name) (memq name (get st 'reserved '()))))))
+				(let loop ((name base) (i 1))
+					(if (taken? name)
+						(loop (sym base "_" i) (+ i 1))
+						(values name (remember (bump st 'n) 'names name #t))))))
 
 		# helpers of a piece of sx-eval-stream
 		(define piece 16384)
@@ -266,9 +280,10 @@
 		(define (emit st vis name args hyps concl proof)
 			(declare st (list vis (list 'theorem name args hyps concl) proof)))
 
-		(define (memo st table k) (get (get st table empty) k #f))
-		(define (remember st table k v) (put st table (put (get st table empty) k v)))
-		(define (bump st field) (put st field (+ 1 (get st field 0))))
+		# (values NAME ST), NAME the local theorem of that statement
+		(define (emit-local st tag args hyps concl proof)
+			(lets ((name st (fresh st tag (text (append (map (λ (a) (list (cadr a) (caddr a))) args) hyps (list concl))))))
+				(values name (emit st 'local name args hyps concl proof))))
 
 		(define (sx-eval-decls st) (reverse (get st 'out '())))
 
@@ -352,7 +367,7 @@
 							(lets ((k (vkey st h vs)) (m (memo st 'vnames k)))
 								(if m
 									(values m st)
-									(lets ((name st (fresh st "v")) (v (list name))
+									(lets ((name st (fresh st "v" (text n))) (v (list name))
 											(st (declare st (list 'local (list 'def name '() '(class ()) '() n) #f))))
 										(values v (remember (remember st 'vals name n) 'vnames k v))))))))))
 
@@ -492,17 +507,15 @@
 										(rel (λ (s) (if (eq? s 'wff) 'wb 'wceq)))
 										(ps (map (λ (i) (and (at i) (list-ref hs i))) (iota 0 1 n)))
 										(p st (if r (by-imp st h r ps) (body-cong st (def-value d) (zip cons (def-args d) ps))))
-										(name st (fresh st "k")))
-									(values name
-										(remember
-											(emit st 'local name
+										(name st
+											(emit-local st "k"
 												(append (zip (λ (a s) (list 'reg a s '())) as sorts)
 													(map (λ (i) (list 'reg (list-ref bs i) (list-ref sorts i) '())) vary))
 												(map (λ (i) (list (list-ref hs i) (list (rel (list-ref sorts i)) (list-ref as i) (list-ref bs i)))) vary)
 												(list (rel (ret-sort env h)) (cons h as) (cons h bs2))
 												# the 2 sides are 1 body, that of an H that ignores what changes
-												(or p (list '! (refl (ret-sort env h)) (subst (def-value d) (zip cons (def-args d) as)))))
-											'pcongs k name)))))))
+												(or p (list '! (refl (ret-sort env h)) (subst (def-value d) (zip cons (def-args d) as)))))))
+									(values name (remember st 'pcongs k name)))))))
 
 				cong))
 
@@ -528,8 +541,8 @@
 								(cong st (car e) ps)))
 						((memo st 'bridges (key e)) => (λ (n) (values n st)))
 						(else
-							(lets ((p st (link st e v bridge-chunk)) (name st (fresh st "b")))
-								(values name (remember (emit st 'local name '() '() (list 'wceq e v) (or p 'mEqId)) 'bridges (key e) name))))))
+							(lets ((p st (link st e v bridge-chunk)) (name st (emit-local st "b" '() '() (list 'wceq e v) (or p 'mEqId))))
+								(values name (remember st 'bridges (key e) name))))))
 
 				bridge))
 
@@ -545,12 +558,10 @@
 					((env-thm env bwd) (values (list 'sxn_necom bwd) st))
 					((memo st 'nes k) => (λ (n) (values n st)))
 					(else
-						(lets ((name st (fresh st "n")))
-							(values name
-								(remember
-									(emit st 'local name '() '() (list 'wn (list 'wceq (list s) (list t)))
-										(sx-num-ne (def-value (def-of env s)) (def-value (def-of env t))))
-									'nes k name)))))))
+						(lets ((name st
+									(emit-local st "n" '() '() (list 'wn (list 'wceq (list s) (list t)))
+										(sx-num-ne (def-value (def-of env s)) (def-value (def-of env t))))))
+							(values name (remember st 'nes k name)))))))
 
 		# a and b the same value: equal, or nullary constructors of one symbol
 		(define (same? st a b)
@@ -666,8 +677,8 @@
 								(lets ((p st (ne-of st a b sa facts)))
 									(if (not p)
 										(values #f st)
-										(lets ((name st (fresh st "n")))
-											(values name (remember (emit st 'local name '() '() (list 'wn (list 'wceq a b)) p) 'nes (key (list a b)) name)))))))))
+										(lets ((name st (emit-local st "n" '() '() (list 'wn (list 'wceq a b)) p)))
+											(values name (remember st 'nes (key (list a b)) name)))))))))
 
 				(define (ne-of st a b sa facts) (if sa (ne-args st a b facts) (by-nes st a b facts)))
 
@@ -771,13 +782,12 @@
 					((memo st 'oks k) => (λ (o) (values o st)))
 					(else
 						(lets ((names (λ (x) (map (λ (i) (sym x i)) (iota 1 1 (+ 1 (length as)))))) (xs (names "A")) (hs (names "a"))
-								(ps st (facts st (list (list 'ws_isSet (list s))))) (name st (fresh st "o")))
-							(values name
-								(remember
-									(emit st 'local name (map (λ (x) (list 'reg x 'class '())) xs)
+								(ps st (facts st (list (list 'ws_isSet (list s)))))
+								(name st
+									(emit-local st "o" (map (λ (x) (list 'reg x 'class '())) xs)
 										(zip (λ (h x) (list h (list 'sxe_ok x))) hs xs) (list 'sxe_ok (cons (car n) xs))
-										(ilist (sym "sxe_ok" (length as)) (car ps) hs))
-									'oks k name)))))))
+										(ilist (sym "sxe_ok" (length as)) (car ps) hs))))
+							(values name (remember st 'oks k name)))))))
 
 		# (values PROOF ST) of fact w: sxe_ok of a constructor by its lemma, any other by the intros
 		(define (by-structure st w facts)
@@ -795,7 +805,7 @@
 		(define (inline-fact? st w p) (or (small? p fact-inline) (all (λ (x) (not (and (pair? x) (memo st 'vals (car x))))) (cdr w))))
 
 		(define (emit-fact st k w p)
-			(lets ((name st (fresh st "f"))) (values name (remember (emit st 'local name '() '() w p) 'facts k name))))
+			(lets ((name st (emit-local st "f" '() '() w p))) (values name (remember st 'facts k name))))
 
 		# (values PROOF ST) of fact w, of key k, proved before as m, a term
 		(define (reuse-fact st k w m)
@@ -1009,7 +1019,7 @@
 										(emit-call st k e w p)))))))
 
 				(define (emit-call st k e w p)
-					(lets ((name st (fresh st "c")) (st (emit st 'local name '() '() (list 'wceq e w) p)))
+					(lets ((name st (emit-local st "c" '() '() (list 'wceq e w) p)))
 						(values w name (remember st 'calls k (cons name w)))))
 
 				# (values PROOF BODY ST), PROOF of H vs = BODY
@@ -1082,14 +1092,14 @@
 							(pps (let loop ((pps pps) (hn hn)) (cond ((null? pps) '()) ((car pps) (cons (car pps) (loop (cdr pps) hn))) (else (cons (car hn) (loop (cdr pps) (cdr hn)))))))
 							(start (and name (proofs-of name (take pps (length hs)) (drop pps (length hs)))))
 							(w q st (sx-eval (put st 'stop stop) (unfold-head st body)))
-							(zcalls (get st 'zcalls '())) (zfacts (get st 'zfacts '())) (lname st (fresh st "s"))
-							(xs (vars-in (append shape (map cadr zcalls)) '())))
-						(cons (list 'lemma lname zcalls prems w (map car zfacts))
-							(emit st 'local lname (map (λ (y) (list 'reg y 'class '())) xs)
-								(append (zip (λ (h p) (list h p)) hn prems)
-									(map (λ (zc) (list (caddr zc) (list 'wceq (car zc) (cadr zc)))) zcalls)
-									(map (λ (f) (list (cadr f) (car f))) zfacts))
-								(list 'wceq (cons h shape) w) (or (tr start q) 'mEqId)))))
+							(zcalls (get st 'zcalls '())) (zfacts (get st 'zfacts '()))
+							(lname st
+								(emit-local st "s" (map (λ (y) (list 'reg y 'class '())) (vars-in (append shape (map cadr zcalls)) '()))
+									(append (zip (λ (h p) (list h p)) hn prems)
+										(map (λ (zc) (list (caddr zc) (list 'wceq (car zc) (cadr zc)))) zcalls)
+										(map (λ (f) (list (cadr f) (car f))) zfacts))
+									(list 'wceq (cons h shape) w) (or (tr start q) 'mEqId))))
+						(cons (list 'lemma lname zcalls prems w (map car zfacts)) st)))
 
 				# body e of a def with the defs at its head unfolded, such as the step function of a recursion
 				(define (unfold-head st e)

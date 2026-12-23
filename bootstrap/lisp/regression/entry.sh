@@ -294,6 +294,25 @@ both define-dag 0 '#true' \
 	'(lets ((c st ((store-app S) st 1 #n)) (st ((store-define S) st 5 c)) (y st ((store-app S) st 5 #n))
 			(st ((store-define S) st 6 y)) (z st ((store-app S) st 6 #n)) (r st ((store-unify S) st z c)))
 		(debug-print r))'
+# a closed head is equal to itself, a metavariable takes it, and a definition of higher rank unfolds to it; what
+# would unfold it is out of fuel, and all after it too, equal terms or not
+both close-same 0 '#true #true #true (4 1 1)' \
+	'(lets ((st ((store-close S) st 5)) (x st ((store-app S) st 5 #n)) (st ((store-define S) st 6 x)) (y st ((store-app S) st 6 #n))
+			(m st ((store-fresh S) st)) (r1 st ((store-unify S) st m x)) (st ((store-set-fuel S) st 2)) (r2 st ((store-unify S) st y x))
+			(st ((store-set-fuel S) st 1)) (r3 st ((store-unify S) st x x)))
+		(debug-print r1 " " r2 " " r3 " " (take ((store-stats S) st) 3)))'
+both close-opened 0 '(fuel) (fuel) (7 0)' \
+	'(lets ((c st ((store-app S) st 1 #n)) (st ((store-close S) st 5)) (x st ((store-app S) st 5 #n)) (st ((store-set-fuel S) st 7))
+			(r1 st ((store-unify S) st x c)) (r2 st ((store-unify S) st c c)))
+		(debug-print r1 " " r2 " " (take ((store-stats S) st) 2)))'
+both close-rank 0 '(fuel)' \
+	'(lets ((st ((store-close S) st 5)) (x st ((store-app S) st 5 #n)) (st ((store-define S) st 6 x)) (y st ((store-app S) st 6 #n))
+			(st ((store-rank S) st 5 3)) (r st ((store-unify S) st y x)))
+		(debug-print r))'
+both close-twice 1 'error: store-close: a head defined already: 5' \
+	'((store-close S) ((store-close S) st 5) 5)'
+both close-late 1 'error: store-close: a head an earlier definition mentions: 5' \
+	'(lets ((x st ((store-app S) st 5 #n))) ((store-close S) ((store-define S) st 6 x) 5))'
 # a formal past a definition's arguments is a dummy: each unfolding makes its own metavariable
 both define-dummy 0 '#true 2' \
 	'(lets ((c st ((store-app S) st 1 #n)) (f0 st ((store-formal S) st 0)) (f1 st ((store-formal S) st 1))

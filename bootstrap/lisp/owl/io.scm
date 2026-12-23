@@ -15,7 +15,8 @@ library.
       append-file             # path bytevector|(bytevector ...) → bool, after what the file has, if any
       append-file-from        # path from → bool, the bytes of the file from after what the file at path has
       write-file-atomic       # path bytevector|(bytevector ...) → bool, a new file renamed over path, parents made
-      sweep-cache             # path namespaces keep-seconds max-MiB → bool, what was used within keep-seconds stays
+      sweep-cache             # path namespaces max-MiB → bool, what a process that holds a namespace may read stays
+      hold-cache              # path of a namespace → bool, held until this process sweeps or ends
       read-cache-file         # path → (bytevector ...) | #false as read-file-chunks, a hit marked for sweep-cache
       delete-file             # path → bool, whether no file is left at path
       getenv                  # name → string | #false, the process environment's value by utf8-decode, #false if it fails
@@ -67,19 +68,23 @@ library.
 
       (define (append-file path bvec)
          (let ((path (c-path path)))
-            (and path (sys-prim 18 path bvec #f))))
+            (and path (sys-prim 19 path bvec #f))))
 
       (define (append-file-from path from)
          (lets ((path (c-path path)) (from (c-path from)))
-            (and path from (sys-prim 19 path from #f))))
+            (and path from (sys-prim 20 path from #f))))
 
       (define (write-file-atomic path bvec)
          (let ((path (c-path path)))
             (and path (sys-prim 9 path bvec #f))))
 
-      (define (sweep-cache path namespaces keep mib)
+      (define (sweep-cache path namespaces mib)
          (let ((p (c-path path)))
-            (and p (sys-prim 11 p (ilist mib keep (map (lambda (parts) (map c-path parts)) namespaces)) #f))))
+            (and p (sys-prim 11 p (cons mib (map (lambda (parts) (map c-path parts)) namespaces)) #f))))
+
+      (define (hold-cache path)
+         (let ((p (c-path path)))
+            (and p (sys-prim 18 p #f #f))))
 
       (define (read-cache-file path)
          (lets ((c (c-path path)) (data (and c (sys-prim 3 c 8388608 #f))))

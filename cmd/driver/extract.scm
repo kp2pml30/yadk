@@ -1,7 +1,7 @@
 # The output a checked `ya-prove sx` theorem names, from the .mm0 mm0-c judged (as hello-extract.scm):
 #   ya-elab cmd/driver/extract.scm SPEC.mm0 CLAIM.mm0 ROOT FN MODE IN UNTRUSTED OUT
 # SPEC's declarations must be CLAIM's and the shipped files' under ROOT ((cmd driver trust): ZF's axioms, the
-# expected numerals and pairs), CLAIM's own nullary defs sx_cmd_oK, theorems sx_cmd_tK: P .. A, A argument
+# expected numerals and pairs), CLAIM's own nullary defs sx_cmd_oX, theorems sx_cmd_tK: P .. A, A argument
 # K (from 0) of sx_cmd_result as it stands there, no binders and no hypotheses, and, last, theorem sx_cmd_result.
 # SPEC must have theorem sx_cmd_result: FN A1 .. An = V, no binders and no hypotheses, FN a def. The
 # Ai and V must be values: a constructor def sx_S (X1 .. Xk) = sx_node sym_S (ws_pr X1 (.. (ws_pr Xk

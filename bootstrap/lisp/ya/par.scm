@@ -29,7 +29,7 @@ share fs save)`, share `#false` for none, a job whose `(save KEY RESULT)` is `(P
 	(export
 		par-map  # f (x ...) → (y ...), as map
 		par-try  # f (x ...) → ((y) | #false ...), #false after an error
-		par-image # f → (bytevector ...), the image the workers of f run
+		par-digest # f → 32-byte bytevector, a hash of the code and data of f
 		par-dag  # f ((key dep ...) ...) [share [fs save]] → ((f key dep-results) ...)
 		par-jobs) # sys → the threads a par-map uses, 1 in a job
 
@@ -129,8 +129,10 @@ share fs save)`, share `#false` for none, a job whose `(save KEY RESULT)` is `(P
 
 		(define (par-try f xs) (map-jobs f xs #t))
 
-		# all of the code and data f's result depends on but its argument, for the key of a cached result
-		(define (par-image f) (worker-image f fasl-decode #f #t))
+		# of all that f's result depends on but its argument, for the key of a cached result: the same for code
+		# compiled by this process and the same code loaded, unless f reaches an ff of 2 symbols or more, whose
+		# order is that of their addresses
+		(define (par-digest f) (ext (declared "image-digest") f #f #f))
 
 		(define (index-of key keyed)
 			(let ((x (find (λ (k) (equal? (car k) key)) keyed)))

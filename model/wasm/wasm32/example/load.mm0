@@ -1,0 +1,9 @@
+import "body.mm0";
+import "i32.mm0";
+
+--| Address zero, followed by a full i32 load at offset zero, alignment exponent zero.
+def w32ex_loadCode: class = $
+  seq_cons (w32_const u20 mz) (seq_cons (w32_load u20 u4 mz mz mz) mz) $;
+--| The load validates even when memory has zero pages.
+theorem w32ex_loadBody (M A H: class) (mem: $ w32_memLimits M A H $) (ok: $ w32_limitsOk A H $):
+  $ w32_bodyOk M mz (bytes_one u20) mz w32ex_loadCode $;

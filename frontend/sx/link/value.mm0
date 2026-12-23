@@ -1,0 +1,36 @@
+import "../../../bootstrap/sx/rec/size.mm0";
+import "../../../bootstrap/sx/export/base.mm0";
+import "../../../backend/amd64-bootstrap/proof/sx/dec.mm0";
+--| A value of an exported function as one of the source machine (frontend sx source machine): `slk_val C` puts the number
+--| `C` gives in place of each constructor's name, and `pr` for the pair of the export. It changes nothing else, as
+--| `slk_valNode` to `slk_valsCons` say, and by `slk_valInj` no 2 values become 1
+--| The recursion is over keys: `(0, node)`, `(1, list)` for a list that is not empty, and `(2, _)`, where it stops
+def slk_key (L: class): class = $ ws_pr (ws_if (L = mz) u2 u1) L $;
+def slk_R1v (Y: class): class = $ ws_if (ws_fst Y = mz) (ws_pr u2 mz) (ws_pr mz (ws_fst (ws_snd Y))) $;
+def slk_R2v (Y: class): class = $ slk_key (ws_snd (ws_snd Y)) $;
+def slk_Kv (C Y D: class): class = $ pr (ws_if (ws_fst Y = mz) (sxb_ap C (ws_fst (ws_snd Y))) (ws_fst D)) (ws_snd D) $;
+def slk_R1 (.y: set): class = $ sxb_fn y (slk_R1v y) $;
+def slk_R2 (.y: set): class = $ sxb_fn y (slk_R2v y) $;
+def slk_K (C: class) (.y .d: set): class = $ sxb_fn2 y d (slk_Kv C y d) $;
+def slk_tr (C K: class): class = $ sxb_tr slk_R1 slk_R2 (slk_K C) u2 mz K $;
+def slk_val (C X: class): class = $ slk_tr C (ws_pr mz X) $;
+def slk_vals (C L: class): class = $ slk_tr C (slk_key L) $;
+theorem slk_valEq (C X Y: class): $ X = Y -> slk_val C X = slk_val C Y $;
+theorem slk_valsEq (C L M: class): $ L = M -> slk_vals C L = slk_vals C M $;
+theorem slk_valSet (C X: class): $ ws_isSet (slk_val C X) $;
+theorem slk_valsSet (C L: class): $ ws_isSet (slk_vals C L) $;
+--| `C` gives each name a set, and no 2 names the same one
+def slk_names (C: class) (.s .t: set): wff = $ A. s (ws_isSet (sxb_ap C s) /\ A. t (sxb_ap C s = sxb_ap C t -> s = t)) $;
+theorem slk_valsNil (C: class): $ slk_vals C mz = mz $;
+--| A value and a list of values, each of finite size: every value of an exported type is `slk_ok`
+def slk_ok (X: class): wff = $ ws_isSet X /\ sx_sized X $;
+def slk_oks (L: class): wff = $ ws_isSet L /\ sx_lsized L $;
+theorem slk_okC (X Y: class): $ X = Y -> (slk_ok X <-> slk_ok Y) $;
+theorem slk_oksNil: $ slk_oks mz $;
+theorem slk_oksCons (X L: class): $ slk_ok X -> slk_oks L -> slk_oks (ws_pr X L) $;
+theorem slk_okNode (S L: class) (h: $ ws_isSet S $): $ slk_oks L -> slk_ok (sx_node S L) $;
+theorem slk_valNode (C S L: class) (h: $ slk_names C $) (hs: $ ws_isSet S $):
+  $ slk_oks L -> slk_val C (sx_node S L) = pr (sxb_ap C S) (slk_vals C L) $;
+theorem slk_valsCons (C X L: class) (h: $ slk_names C $):
+  $ slk_ok X -> slk_oks L -> slk_vals C (ws_pr X L) = pr (slk_val C X) (slk_vals C L) $;
+theorem slk_valInj (C X Y: class) (h: $ slk_names C $): $ slk_ok X -> slk_ok Y -> slk_val C X = slk_val C Y -> X = Y $;

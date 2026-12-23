@@ -541,9 +541,9 @@ static inline word bytes_compare(word a, word b) {
    switch (immval(op)) {
       case 4: /* write-file path bvec|(bvec ...) → bool */
          return (path = cstring(a)) ? write_file(path, b, O_TRUNC) : IFALSE;
-      case 18: /* append-file path bvec|(bvec ...) → bool */
+      case 19: /* append-file path bvec|(bvec ...) → bool */
          return (path = cstring(a)) ? write_file(path, b, O_APPEND) : IFALSE;
-      case 19: { /* append-file-from path from → bool */
+      case 20: { /* append-file-from path from → bool */
          const char *from = cstring(b);
          return BOOL((path = cstring(a)) && from && append_from(path, from));
       }
@@ -551,6 +551,8 @@ static inline word bytes_compare(word a, word b) {
          return (path = cstring(a)) ? sweep_cache(path, b) : IFALSE;
       case 12: /* touch a cache hit path → bool */
          return BOOL((path = cstring(a)) && cache_touch(path));
+      case 18: /* hold a cache namespace until its sweep or the end of this process → bool */
+         return BOOL((path = cstring(a)) && cache_hold(path));
       case 9: /* write-file-atomic path bvec|(bvec ...) → bool */
          return (path = cstring(a)) ? write_file_atomic(path, b) : IFALSE;
       case 5: /* delete-file path → bool, whether no file is left at path */

@@ -1,0 +1,6 @@
+import "execute.mm0";
+
+--| An empty function body with its one i32 result returns to the request and emits normal completion.
+theorem w32ex_complete (M G X: class) (sg: $ xSet G $) (bits: $ yb_bits u20 X $)
+  (run: $ w32ex_here M (w32ex_run G mz (seq_cons (w32_val u20 X) mz)) $):
+  $ pr (w32_doneEvent (bytes_one (w32_val u20 X))) mz e. wasm32_traces M mz mz w32ex_query $;

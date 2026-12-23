@@ -1,0 +1,5 @@
+import "fns.mm0";
+theorem ev_nDiffer: $ differ (sx_pair (sx_B1 sx_Z) (sx_B1 (sx_B1 sx_Z))) = sx_True $;
+theorem ev_nDeep: $ deep2 (sx_B1 (sx_B1 sx_Z)) = sx_Z $;
+theorem ev_nQuad: $ quad (sx_B1 (sx_B1 sx_Z)) = sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))) $;
+theorem ev_nOdd: $ both_odd (sx_pair (sx_B1 sx_Z) (sx_B1 (sx_B1 sx_Z))) = sx_True $;

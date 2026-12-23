@@ -32,6 +32,7 @@ SX-arm-zext fast none bootstrap/sx-compiler/bridge/srcx1 bootstrap/sx-compiler/b
 SX-arm-const fast none bootstrap/sx-compiler/bridge/srcx3 bootstrap/sx-compiler/bridge/srcx3.mm0
 SX-arm-get fast none bootstrap/sx-compiler/bridge/srcx2 bootstrap/sx-compiler/bridge/srcx2.mm0
 SX-mids fast none bootstrap/sx-compiler/bridge/srcs bootstrap/sx-compiler/bridge/srcs.mm0
+wasm32 all none model/wasm/wasm32/example/all model/wasm/wasm32/example/all.mm0
 wasm-instr all none frontend/wasm/gate-instr frontend/wasm/gate-instr.mm0
 wasm-module all none frontend/wasm/gate-module frontend/wasm/gate-module.mm0
 amd64-frame all none backend/amd64/gate-frame backend/amd64/gate-frame.mm0
@@ -55,6 +56,7 @@ SX-source-det all none frontend/sx/source/det frontend/sx/source/det.mm0
 SX-baseline-correct all none frontend/sx/baseline/proof/correct frontend/sx/baseline/proof/correct.mm0
 SX-elf all none bootstrap/sx-compiler/top/elf bootstrap/sx-compiler/top/elf.mm0
 SX-verified all none bootstrap/sx-compiler/top/verified bootstrap/sx-compiler/top/verified.mm0
+SX-link all none bootstrap/sx-compiler/top/link bootstrap/sx-compiler/top/link.mm0
 SX-run all none bootstrap/sx-compiler/fast/run bootstrap/sx-compiler/fast/run.mm0
 linux-trace all none model/linux/trace/all model/linux/trace/all.mm0
 linux-io fast none model/linux/io-history model/linux/io-history.mm0

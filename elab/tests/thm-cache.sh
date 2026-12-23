@@ -12,7 +12,7 @@ mkdir -p "$s/tree"
 ln -s "$PWD"/elab/{core,mm0,out,tests} "$s/tree/"
 cp elab/tests/thm-jobs/gen.scm "$s/tree/"
 # all the theorems a job can take (thm-jobs.sh)
-all=1191
+all=1263
 
 fail() {
 	printf 'thm-cache: %s\n' "$@" >&2
@@ -63,8 +63,30 @@ changed statement $((all - 1))
 # the def that each d unfolds to: all t, and the u of 3 kinds on them
 changed base $((all - 910))
 
+# a def that has the name of a sort
+changed nat $all
+run plain-nat-changed nat-changed 2 1
+run nat-changed nat-changed 2 1
+diff <(grep -v '^cache: ' "$s/plain-nat-changed.log") <(grep -v '^cache: ' "$s/nat-changed.log") >&2 || fail 'nat-changed: another report'
+
+# the 1st run of new libraries, which compiles them, and the 2nd, which loads them
+rm -rf -- "$s/cache"
+for name in compiled loaded; do YA_LISP_CACHE=$s/lisp run $name good 2 0; done
+expect compiled 0
+expect loaded $all
+
 run fuel good 2 0 --fuel 3999999
 expect fuel 0
+# the code that makes the jobs
+rm -- "$s/tree/core"
+cp -r elab/core "$s/tree/core"
+run same-code good 2 0
+expect same-code $all
+printf '# changed\n' >>"$s/tree/core/thm-jobs.scm"
+run other-code good 2 0
+expect other-code 0
+rm -r -- "$s/tree/core"
+ln -s "$PWD/elab/core" "$s/tree/core"
 cp -- "$lisp" "$s/other-vm"
 chmod u+w "$s/other-vm"
 printf 'another binary' >>"$s/other-vm"
@@ -108,10 +130,27 @@ for case in failed ahead twice sort crash; do
 	(($(hits warm) > 0)) || fail "$case: no hits"
 done
 
-# a sweep keeps what runs in progress may hold, whatever the limit
-YA_ELAB_CACHE_MIB=0 run swept good 2 0
-YA_ELAB_CACHE_MIB=0 run warm good 2 0
+# the sweep when a run ends keeps what another in progress may hold, those used since it started, whatever the
+# limit; once none is in progress, killed ones too, the limit holds
+entries() { find "$s/cache/elab/theorem" -type f ! -name '.*' | wc -l; }
+run warm good 2 0
 expect warm $all
+held=$(entries)
+unused=$s/cache/elab/theorem/00/00/$(printf '%048d' 0)
+mkdir -p -- "${unused%/*}"
+truncate -s 2M "$unused"
+touch -d '3 hours ago' "$unused"
+exec {live}<"$s/cache/elab/theorem/.live"
+flock -s "$live"
+YA_ELAB_CACHE_MIB=0 run beside good 2 0
+[[ ! -e $unused ]] || fail 'an unused entry escaped the limit'
+[[ $(entries) == "$held" ]] || fail "$(entries) of $held entries left beside a run in progress"
+exec {live}<&-
+YA_ELAB_CACHE_MIB=1 run swept good 2 0
+expect swept $all
+(($(find "$s/cache/elab/theorem" -type f ! -name '.*' -printf '%s\n' | awk '{ n += $1 } END { print n + 0 }') <= 1048576)) || fail 'the limit does not hold'
+YA_ELAB_CACHE_MIB=0 run swept good 2 0
+[[ $(entries) == 0 ]] || fail "$(entries) entries with a limit of 0"
 
 # a .mm0 at a relative path that imports by an absolute one is read again when that file changed
 cp elab/tests/steps/logic.mm0 "$s/logic.mm0"

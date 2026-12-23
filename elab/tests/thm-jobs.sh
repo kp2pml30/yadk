@@ -28,7 +28,7 @@ run() {
 # the theorems proven in jobs in run JOBS
 proven() { awk '/ theorems proven in jobs, / { n += $4 } END { print n + 0 }' "$s/$1.err"; }
 
-for case in good failed ahead twice sort crash; do
+for case in good failed ahead twice sort mark crash; do
 	status=1
 	[[ $case != good ]] || status=0
 	run 1 "$case" $status
@@ -41,8 +41,8 @@ for case in good failed ahead twice sort crash; do
 		(($(proven $jobs) > 0)) || fail "$case, $jobs jobs: none proven in jobs"
 		if [[ $case == good ]]; then
 			cmp "$s/1.mmb" "$s/$jobs.mmb" || fail "$jobs jobs: another MMB"
-			# 700 t, 420 u of 6 kinds, 70 v and id
-			[[ $(proven $jobs) == 1191 ]] || fail "$jobs jobs: $(proven $jobs) proven in jobs"
+			# 700 t, 420 u of 6 kinds, 70 v, 70 w, id, cg and long
+			[[ $(proven $jobs) == 1263 ]] || fail "$jobs jobs: $(proven $jobs) proven in jobs"
 		else
 			[[ ! -e $s/$jobs.mmb ]] || fail "$case, $jobs jobs: an MMB"
 		fi

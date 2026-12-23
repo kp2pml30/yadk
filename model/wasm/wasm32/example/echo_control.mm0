@@ -1,0 +1,16 @@
+import "echo_calls.mm0";
+import "direct.mm0";
+
+--| The count read back from memory is now the operand of if.
+def echo_decide (B X: class): class = $
+  hi_run B (seq_cons echo_if mz) (seq_cons (w32_val u20 X) mz) $;
+--| Use the full four-byte count store in each successful read reply.
+theorem echo_loadFull: $
+  w32_step echo_module wp1_host (hi_run echo_full echo_test hi_status) mz (echo_decide echo_full u1) $;
+theorem echo_loadEmpty: $
+  w32_step echo_module wp1_host (hi_run echo_empty echo_test hi_status) mz (echo_decide echo_empty mz) $;
+--| Consume the count, push the void label and enter the selected code with no operands.
+theorem echo_yes: $
+  w32_step echo_module wp1_host (echo_decide echo_full u1) mz (echo_arm echo_full hi_code mz) $;
+theorem echo_no: $
+  w32_step echo_module wp1_host (echo_decide echo_empty mz) mz (echo_arm echo_empty echo_else mz) $;

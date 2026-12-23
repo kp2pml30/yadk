@@ -17,7 +17,7 @@
 #              predicate of a term and LEMMA from it to K's, else #f
 (define-library (bootstrap sx export prove)
 	(import (owl toplevel) (bootstrap sx export util))
-	(export ctx-of ctx-extend ctx-fact solve eval-wff tymem head-of nonzero prove-hyp seq need-path)
+	(export ctx-of ctx-extend ctx-fact solve eval-wff tymem head-of nonzero prove-hyp seq need-path type-fact contradiction)
 	(begin
 		(define (w-get w key) (cdr (assq key w)))
 		(define (ok pf) (list 'ok pf))

@@ -1,0 +1,19 @@
+import "hi_boot.mm0";
+
+--| Saved caller for an ordinary import call: code tail K, no saved operands.
+def hi_back (K: class): class = $ w32_toCaller K mz mz hi_labels w32_afterRequest $;
+--| The successful i32 errno is the sole argument for proc_exit.
+def hi_status: class = $ bytes_one (w32_val u20 mz) $;
+--| First pending invocation with the installed page and a fresh host token.
+def hi_output: class = $
+  w32_pending (w32_importId mz wp1_module wp1_write) wp1_ioSig hi_args mz
+    (w32_store hi_before mz mz) (hi_back hi_exitCode) $;
+--| Second pending invocation, now with the count already stored.
+def hi_terminate: class = $
+  w32_pending (w32_importId u1 wp1_module wp1_exit) wp1_exitSig hi_status mz
+    (w32_store hi_after mz mz) (hi_back mz) $;
+--| The single zero return value is a well-typed i32.
+theorem hi_statusTyped: $ w32_typed hi_status (bytes_one u20) $;
+--| Both calls go through actual imports, not a shortcut to the host relation.
+theorem hi_send: $ w32_step hi_module wp1_host (hi_run hi_before hi_calls hi_stack) mz hi_output $;
+theorem hi_stop: $ w32_step hi_module wp1_host (hi_run hi_after hi_exitCode hi_status) mz hi_terminate $;

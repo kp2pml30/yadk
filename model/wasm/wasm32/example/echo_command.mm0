@@ -1,0 +1,12 @@
+import "echo_valid.mm0";
+
+--| Resolve the literal name _start to the definition after the three imports.
+theorem echo_resolve: $ w32_resolveRequest echo_exports wp1_request (w32_request (Tb1 u1) mz) $;
+--| The fixed Preview 1 offers satisfy all imports by name and structural type.
+theorem echo_linked: $ w32_linked echo_module wp1_offers $;
+--| Request admission checks the empty argument vector against the actual exported signature.
+theorem echo_requestOk: $ w32_requestOk echo_module wp1_request $;
+--| A linked command with its own exported memory and a [] -> [] _start.
+theorem echo_command: $ wasip1_command echo_module $;
+--| The start set contains the actual unallocated boot of this command.
+theorem echo_initial: $ w32_boot wp1_request mz e. wasip1_starts echo_module $;

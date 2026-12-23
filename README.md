@@ -44,7 +44,7 @@ The main theorem is `r34_e2e` in [e2e/r34.mm0](e2e/r34.mm0): for a valid module 
 
 - **the joined `.mm0`** that `mm0-c` reads: the axioms, the theorem's statement and the definitions it reaches. The other theorems in it need no reading, nor does any `.scm`. The definitions that build the ELF need not be right: with a mistake there the theorem holds of other octets than intended, or its premises do
 - **the axioms**: all are in [logic/zf/set.mm0](logic/zf/set.mm0), and the gates compare them with `elab/hello/primitives.allow`
-- **the models**: `model/wasm` (validity and runs), `model/amd64` (the CPU and the loaded process), `model/elf` and `model/linux`, and the definitions of `logic/` that all use: numerals, `paLT`, pairs, bytes, sequences and words. A few word constants come from `model/yair/word.mm0`
+- **the models**: `model/wasm` (validity and runs, not `model/wasm/wasm32`), `model/amd64` (the CPU and the loaded process), `model/elf` and `model/linux`, and the definitions of `logic/` that all use: numerals, `paLT`, pairs, bytes, sequences and words. A few word constants come from `model/yair/word.mm0`
 - **definitions outside `model/`** that the statement uses: the run of the ELF `p4c_run` with its byte and `mmap` instructions (`backend/amd64/step/defs.mm0`, `backend/amd64/layout/{isa,sys,wr8}.mm0`, `bk_ten` in `backend/amd64/block/defs.mm0`), the WASM outcomes `fe_wRet` and `fe_wTrap` (`frontend/wasm/instr/sim.mm0`), the function `fe_fn` (`frontend/wasm/instr/defs.mm0`), the limits `fg_room` and `fg_stk` (`frontend/wasm/module/defs.mm0`) and `r34_depth` (`e2e/deep.mm0`). For `sxc_e2e` also the decoders `sxb_mod` and `sxb_nats` (`bootstrap/sx-compiler/bridge/wasm.mm0`), `sxb_bytes` (`bootstrap/sx-compiler/decode/bytes.mm0`) and `natv` (`bootstrap/sx/enc/natv.mm0`), and the types `sx_isc_Module` and `sx_isc_Seq` (`bootstrap/sx-compiler/export/fe/wasm.mm0`) and `sx_isNat` (`bootstrap/sx/enc/types.mm0`), the wrapper `sx_ok` of a result (`bootstrap/sx-compiler/export/yair.mm0`), with what these are built from in the same directories
 - **`mm0-c`**, the checker, pinned by the flake
 
@@ -63,6 +63,8 @@ The elaborator, its tactics, the result cache and the MMB they write are not tru
 - **what a program may do**: `io_traces` in [model/linux/io.mm0](model/linux/io.mm0), for a program that computes a function of its stdin
 
 The other passes need not be right, nor the models of YAIR: they are in the proof only
+
+The [Wasm32 examples](model/wasm/wasm32/example/all.mm0) are separate from these compiler theorems. To interpret their statements, trust the example terms and the definitions they reach in `model/wasm/wasm32` ([decoded Wasm32](model/wasm/wasm32/CROSSWALK.md) and the [WASI Preview 1 subset](model/wasm/wasm32/WASI.md)), and their dependencies, including `model/trace.mm0` for histories and `model/yair/bottom/linux_amd64.mm0` for I/O events. The examples prove particular histories or refusals, not that a decoder or a host implements these models
 
 ## Usage
 

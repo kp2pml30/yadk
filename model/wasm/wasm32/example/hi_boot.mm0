@@ -1,0 +1,21 @@
+import "hi_command.mm0";
+import "hi_memory.mm0";
+
+--| After allocation, with the sole active data segment still pending.
+def hi_allocated: class = $
+  w32_boot wp1_request (w32_bootElems (w32_store hi_page mz mz) mz (bytes_one (w32_segment mz hi_image))) $;
+--| Data phase, after skipping the empty element section.
+def hi_copy: class = $
+  w32_boot wp1_request (w32_bootData (w32_store hi_page mz mz) (bytes_one (w32_segment mz hi_image))) $;
+--| Data phase after installation, about to enter the command.
+def hi_ready: class = $ w32_boot wp1_request (w32_bootData (w32_store hi_before mz mz) mz) $;
+--| Only the implicit void function label is present.
+def hi_labels: class = $ bytes_one (w32_funcLabel mz) $;
+--| The command's empty local frame with the current memory, code and operand stack.
+def hi_run (B C V: class): class = $ w32_run (w32_store B mz mz) C V mz hi_labels w32_afterRequest $;
+
+--| Actual allocation, element, active data and invocation edges in the fixed machine.
+theorem hi_allocate: $ w32_step hi_module wp1_host (w32_boot wp1_request mz) mz hi_allocated $;
+theorem hi_advance: $ w32_step hi_module wp1_host hi_allocated mz hi_copy $;
+theorem hi_install: $ w32_step hi_module wp1_host hi_copy mz hi_ready $;
+theorem hi_enter: $ w32_step hi_module wp1_host hi_ready mz (hi_run hi_before hi_code mz) $;
