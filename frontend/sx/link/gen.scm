@@ -2,8 +2,8 @@
 # gives what the exported function `main` says. It is not trusted: what it makes is proved
 #   (sx-link NAME PROGRAM [PREFIX [DEP-PREFIXES [TEXT [PIECE]]]])   for `generate`, in a unit with the export of PROGRAM under
 #                      PREFIX and (frontend sx link walk). TEXT is the program that is run, if it is another one with the same
-#                      functions. With PIECE it makes only that, in a unit that has the pieces before it: 'base, all but the
-#                      lemmas of functions, then a dep or PROGRAM itself, those of its functions, then 'main. It makes
+#                      functions. With PIECE it makes only that: 'base, all but the lemmas of functions, then a dep or PROGRAM
+#                      itself, those of its functions, in a unit that has the pieces of what they call, then 'main. It makes
 #   NAME               the program, as `ex_program` gives it for the forms of TEXT and its deps (that a text has these is
 #                      checked elsewhere): NAME_q<i> and NAME_b<i> the parameters and the body of function i, NAME_l<i> the
 #                      functions from i on
@@ -252,7 +252,9 @@
 			(define (field-items info s n vars is whole whole-is)
 				(lets ((ind (env-thm-parts env (sym (car info) "Ind"))) (in (nm "_i_" (cadr info) "_" (mm s)))
 						(field (λ (j) (list 'Lsyl (sym "sxx_arg" j "Eq") 'Lid)))
-						(bound (map cadr (filter (λ (b) (eq? (car b) 'bound)) (car ind))))
+						(fits (list 'slk_cut 'y0 (head s) (fields n '(cv y0))))
+						# all classes of the induction are this one, those of the lists of a type too, which nothing else would say
+						(args (map (λ (b) (let ((x (cadr b))) (if (or (eq? (car b) 'bound) (eq? x 'X) (memq x vars)) x fits))) (car ind)))
 						(case-proof
 							(λ (h)
 								(let loop ((f (cadr h)) (k 0))
@@ -265,8 +267,8 @@
 											(fold (λ (p _) (list 'La1i p)) p (iota 0 1 k))))))))
 					(list
 						(thm in (append (classes vars) (list (reg 'X 'class) (list 'bound 'y0 'set '())))
-							(list 'wi (is 'X) (list 'wcel 'X (list 'slk_cut 'y0 (head s) (fields n '(cv y0)))))
-							`(!! ,(sym (car info) "Ind") ,@bound ,@(map case-proof (cadr ind))))
+							(list 'wi (is 'X) (list 'wcel 'X fits))
+							`(! ,(sym (car info) "Ind") ,@args ,@(map case-proof (cadr ind))))
 						(thm whole (classes (append vars '(X))) whole-is `(Lsyl (!! slk_cutAt y0 ,(fields-eq n field)) (!! ,in y0))))))
 			(define (all-shapes) (append-map (λ (i) (list-ref i 3)) (cdr (assq 'infos w0))))
 			(define (param-names info) (let ((ps (list-ref info 2))) (if (= (length ps) 1) '(T) (map (λ (k) (sym "T" k)) (iota1 (length ps))))))
@@ -293,7 +295,7 @@
 			(define (fine w ctx t)
 				(cond
 					((ctx-fact ctx (list 'slk_ok t)) => (λ (p) p))
-					((and (pair? t) (field-of t))
+					((field-of t)
 						=> (λ (j)
 							(let ((u (cadr t)))
 								(by-heads w ctx u (λ (ctx) (list 'Lsyl 'anl (nth-fine j (fine-fields w ctx u (symbol-at w ctx u)))))))))
@@ -302,13 +304,26 @@
 					(else (error* "not known to be of finite size: " t))))
 			# K of a context where the head of T is known: of each that it can have
 			(define (by-heads w ctx t k)
-				(if (head-of w ctx t) (k ctx)
-					(let loop ((shapes (list-ref (assq (car (car (typed w ctx t))) (cdr (assq 'infos w))) 3)) (ctx ctx))
-						(if (null? shapes) (nothing w ctx)
-							(let ((F (head= t (car (car shapes)))))
-								(if (eq? (car (eval-wff w ctx F)) 'f) (loop (cdr shapes) ctx)
-									(either w ctx F k (λ (ctx) (loop (cdr shapes) ctx)))))))))
-			(define (field-of t) (index-of (car t) '(sx_arg1 sx_arg2 sx_arg3 sx_arg4 sx_arg5 sx_arg6 sx_arg7 sx_arg8)))
+				(cond
+					((head-of w ctx t) (k ctx))
+					# a field has a type where the head of the whole is known
+					((and (field-of t) (not (type-fact w ctx t)))
+						(let ((u (cadr t)))
+							(by-heads w ctx u
+								(λ (ctx)
+									(learn w (list 'pCon (number->nat (cdr (assq (symbol-at w ctx u) constructors))) 'pNil) u ctx
+										(λ (ctx) (typed w ctx t) (by-heads w ctx t k)))))))
+					(else
+						(let loop ((shapes (list-ref (assq (car (car (typed w ctx t))) (cdr (assq 'infos w))) 3)) (ctx ctx))
+							(cond
+								# no case is split where none is left, as nothing would use its fact
+								((contradiction w ctx) => (λ (p) p))
+								((null? shapes) (nothing w ctx))
+								(else
+									(let ((F (head= t (car (car shapes)))))
+										(if (eq? (car (eval-wff w ctx F)) 'f) (loop (cdr shapes) ctx)
+											(either w ctx F (λ (ctx) (or (contradiction w ctx) (k ctx))) (λ (ctx) (loop (cdr shapes) ctx)))))))))))
+			(define (field-of t) (and (pair? t) (index-of (car t)'(sx_arg1 sx_arg2 sx_arg3 sx_arg4 sx_arg5 sx_arg6 sx_arg7 sx_arg8))))
 			(define (fine-fields w ctx t s) (list 'sylc 'slk_okArgs (by-head "d" w ctx t s) (fine w ctx t)))
 			# the 1st of the list from J on, and the list behind it
 			(define (nth-fine j p) (list 'Lsyl 'slk_oksPr (if (= j 1) p (list 'Lsyl 'anr (nth-fine (- j 1) p)))))
@@ -630,7 +645,7 @@
 					(functions tys
 						(let loop ((cs reached) (out '()) (tys '()))
 							(if (null? cs) (values out tys) (lets ((its tys (function-items (car cs) tys))) (loop (cdr cs) (append out its) tys)))))
-					(walks (append functions (if (memq piece '(#f main)) (main-items tys) '())))
+					(walks (append functions (if (memq piece '(#f base main)) (main-items tys) '())))
 					(proofs (map caddr walks)) (names (uses (symbol->string (nm "_")) proofs '()))
 					# the NAMES that are P and a digit and more
 					(numbered (λ (p)
@@ -640,7 +655,9 @@
 					(literals (distinct (append (map (λ (c) (number->nat (cdr c))) constructors) (map number->nat (iota 0 1 many)) (append-map (λ (f) (append (numbers (cadr f)) (numbers (caddr f)))) source)))))
 				(append (if (memq piece '(#f base)) (append (number-items literals) program-items constructor-items) '())
 					# those that no piece before this one has made
-					(remove (λ (item) (env-thm env (cadr (cadr item)))) (append (append-map numeral-items numerals) (map apart-item (numbered "_ne_")) (head-items names))) walks)))
+					(remove (λ (item) (env-thm env (cadr (cadr item)))) (append (append-map numeral-items numerals) (map apart-item (numbered "_ne_")) (head-items names)))
+					# 'base has walked them for the names alone
+					(if (eq? piece 'base) '() walks))))
 
 		(define (sx-link name prog . opts)
 			(λ (env param)
@@ -655,4 +672,4 @@
 						(link-items env name ds source w0 table order fns
 							# its number, that of its name in the text
 							(λ (f) (index-of (name-number (sx-fn-name (mine f))) names))
-							piece (λ (f) (or (not piece) (and (pair? piece) (memq (mine f) (sx-program-fns piece)))))))))))))
+							piece (λ (f) (or (memq piece '(#f base)) (and (pair? piece) (memq (mine f) (sx-program-fns piece)))))))))))))
