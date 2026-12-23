@@ -97,7 +97,7 @@
 		(cons (main-of "(match l (('Cons a) 'err))") 'program) (cons (main-of "(match l ((Cons a b) 'err))") 'program)
 		(cons (main-of "(match l ((or) 'err))") 'program) (cons (main-of "(match l ((or 'Nil 'Nope) 'err))") 'program)
 		(cons (main-of "(match l (_ 'err 'err))") 'program) (cons (main-of "(match l (`(Cons ,a Nil) 'err))") 'program)
-		(cons (main-of "(let ((x l) (y x)) 'err)") 'program) (cons (main-of "(let (x) 'err)") 'program) (cons (main-of "(let ((x)) 'err)") 'program)
+		(cons (main-of "(let ((x l) (y x)) 'err)") 'program) (cons (main-of "(let ((x l) (x 2)) 'err)") 'program) (cons (main-of "(let (x) 'err)") 'program) (cons (main-of "(let ((x)) 'err)") 'program)
 		(cons (main-of "(let ((x l)) 'err 'err)") 'program)
 		# variables are not looked up before the compiler
 		(cons (main-of "x") 'compiler) (cons (main-of "main") 'compiler) (cons (main-of "_") 'compiler)
