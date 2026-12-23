@@ -209,7 +209,7 @@ language is what this document lists. Paths below are relative to #code{bootstra
 			with GC-managed contents; it cannot tell an old state from the current one
 		#item
 			#strong{L3.9} #code{(par-map f xs)} of #code{(ya par)} (#code{ya/par.scm}, #code{c/par.c}) is
-			#code{(map f xs)}, computed on #code{$YA_LISP_JOBS} threads (the core count when unset), each running its
+			#code{(map f xs)}, computed on #code{$YA_LISP_JOBS} threads (1 per CPU it may use when unset), each running its
 			own VM booted from a fasl image of #code{f}; only bytes cross threads. The elements and results are
 			encoded as #code{fasl-encode} does, so a procedure or userdata among them is an error. With 1 job, and
 			inside a job, the worker runs on the calling thread in its own VM. Captured userdata cannot enter the worker

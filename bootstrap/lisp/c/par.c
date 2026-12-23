@@ -4,9 +4,10 @@
    the jobs before it that it depends on and takes their result blobs too. Only bytes cross threads,
    and the queue below, behind its mutex, is the only state they share */
 
-#define _POSIX_C_SOURCE 200809L
+#define _GNU_SOURCE /* sched_getaffinity */
 
 #include <pthread.h>
+#include <sched.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -177,12 +178,18 @@ static void *worker(void *arg) {
    }
 }
 
+/* the CPUs this process may use, as taskset or a cpuset limits them */
+static long cpus(void) {
+   cpu_set_t set;
+   return sched_getaffinity(0, sizeof set, &set) == 0 ? CPU_COUNT(&set) : sysconf(_SC_NPROCESSORS_ONLN);
+}
+
 static long jobs_wanted(void) {
    const char *s = getenv("YA_LISP_JOBS");
    char *end;
    long n;
    if (!s || !*s) {
-      n = sysconf(_SC_NPROCESSORS_ONLN);
+      n = cpus();
       return n < 1 ? 1 : n > MAXJOBS ? MAXJOBS : n;
    }
    n = strtol(s, &end, 10);
@@ -201,7 +208,7 @@ void par_free(struct par *p) {
    free(p);
 }
 
-/* () → the threads a par-map uses: 1 in a worker, else $YA_LISP_JOBS or the core count */
+/* () → the threads a par-map uses: 1 in a worker, else $YA_LISP_JOBS or the count of cpus */
 word par_jobs(const word *args) {
    (void)args;
    long n = cur_vm->par ? 1 : jobs_wanted();

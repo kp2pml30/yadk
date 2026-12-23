@@ -7,7 +7,7 @@ that image (c/par.c), decodes an element, applies f and returns the encoded resu
 cross threads. Elements and results are encoded as `fasl-encode` does, so procedures and userdata
 among them fail.
 
-`$YA_LISP_JOBS` threads, the core count when unset; with 1, and in a job, a worker VM runs on the calling thread. An
+`$YA_LISP_JOBS` threads, one per CPU the process may use when unset; with 1, and in a job, a worker VM runs on the calling thread. An
 error in a job is an error of the caller, that of the lowest index failing; a job has no effects
 but writing to stdout and stderr, others fail it. `(par-try f xs)` is the list of `((f x))` for each x, `#false` for
 one whose job had an error.

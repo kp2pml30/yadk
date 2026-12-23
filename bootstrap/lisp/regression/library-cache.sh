@@ -111,6 +111,10 @@ printf '(import (owl toplevel) (ya par))\n(define F (par-jobs))\n(define (main s
 if "$lisp" jobs.scm >/dev/null 2>&1; then fail 'library construction observed scheduler width'; fi
 printf '(import (owl toplevel) (ya par))\n(define (main sys) (if (= 4 (par-jobs sys)) 0 1))\n' >jobs.scm
 YA_LISP_JOBS=4 "$lisp" jobs.scm || fail 'main cannot observe scheduler width'
+printf '(import (owl toplevel) (ya par))\n(define (main sys) (if (= 1 (par-jobs sys)) 0 1))\n' >jobs.scm
+cpu=$(sed -n 's/^Cpus_allowed_list:[[:space:]]*\([0-9]*\).*/\1/p' /proc/self/status)
+env -u YA_LISP_JOBS taskset -c "$cpu" "$lisp" jobs.scm || fail 'more threads than CPUs the process may use'
+if YA_LISP_JOBS=2 taskset -c "$cpu" "$lisp" jobs.scm; then fail 'YA_LISP_JOBS is not above the CPUs the process may use'; fi
 
 # Image exports are filtered before a user library is built (also under --preload).
 printf '(import (t probe))\n(define (main sys) 0)\n' >probe.scm
