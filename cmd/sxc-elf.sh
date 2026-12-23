@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # What the ELF of 1 certified compile does, as 1 closed theorem:
 #   ya-prove sx cmd/sxc.scm IN OUT --unit UNIT && cmd/sxc-elf.sh UNIT DIR
-# writes the unit UNIT-elf: defs sxc_in and sxc_out, the values of IN and of OUT's octets as UNIT's sx_cmd_result
+# writes UNIT-elf.mm0: defs sxc_in and sxc_out, the values of IN and of OUT's octets as UNIT's sx_cmd_result
 # has them, and theorem sxc_elf, sxc_mainElf (bootstrap/sx-compiler/top/elf) at them without its premises, which
-# UNIT proves; then its proof DIR/proof.mmb, which mm0-c judges against DIR/joined.mm0, the .mm0 files of this tree
+# UNIT proves; then its proof DIR/proof.mmb, by the program DIR/top.scm, which mm0-c judges against DIR/joined.mm0, the .mm0 files of this tree
 # joined and cut to what sxc_elf refers to. Of a UNIT made with cmd/sxv.scm: sxv_text, sxv_out and sxv_elf, sxv_correct
 # (bootstrap/sx-compiler/top/verified) at them. UNIT is a path without extension under a root of this tree. YA_ELAB and
 # MM0_C are the programs to run, else the flake's
@@ -42,25 +42,26 @@ fi
 	printf 'def %s: class = $ %s $;\ndef %s_out: class = $ %s $;\n' "$i" "$in" "$c" "$out"
 	printf 'theorem %s_elf {%s: set}:\n  $ %s $;\n' "$c" "$vars" "$says"
 } >"$unit-elf.mm0"
-cat >"$unit-elf.scm" <<END
-(define-library (${rel//\// }-elf)
-	(import (owl toplevel) (core file)
-		(prefix (only (${rel//\// }) F) run:)
-		(prefix (only (${elf//\// }) F) elf:))
-	(export F)
-	(begin
-		(define F (unit "$rel-elf"))
-		(import-unit F run:F)
-		(import-unit F elf:F)
-		(def F pub $i () class "$in")
-		(def F pub ${c}_out () class "$out")
-		(theorem F pub ${c}_elf ((bound $vars set))
-			#"$says"
-			'(ax_mp sx_cmd_result (ax_mp sx_cmd_t0 (!! $proof))))))
-END
 mkdir -p -- "$dir"
-printf '(import (core file) (core main) (prefix (only (%s-elf) F) top:))\n(define P (proof-file "%s-elf.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
-	"${rel//\// }" "$rel" >"$dir/top.scm"
+# the run's program goes on here: as an imported unit all its theorems would be proved again, by 1 thread, where a
+# program has those that the run left in the cache
+mapfile -t body <"$unit.scm"
+[[ ${body[1]} == $'\t(import '*')' && ${body[4]} == $'\t\t(define F (unit "'*'"))' && ${body[-1]} == '))' ]] ||
+	{ echo "sxc-elf: $1.scm is not a unit of ya-prove sx" >&2; exit 1; }
+imports=${body[1]#$'\t(import '}
+{
+	printf '(import %s (prefix (only (%s) F) elf:))\n(define F (proof-file "%s-elf.mm0"))\n' "${imports%')'}" "${elf//\// }" "$rel"
+	printf '%s\n' "${body[@]:5:${#body[@]}-6}"
+	cat <<END
+(import-unit F elf:F)
+(def F pub $i () class "$in")
+(def F pub ${c}_out () class "$out")
+(theorem F pub ${c}_elf ((bound $vars set))
+	#"$says"
+	'(ax_mp sx_cmd_result (ax_mp sx_cmd_t0 (!! $proof))))
+(define main (proof-main F))
+END
+} >"$dir/top.scm"
 cache=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
 "$lisp" -I elab -I . "$dir/top.scm" check --base "$tree" --errors line --cache "$cache" --prune "${c}_elf" --out "$dir/proof.mmb" \
 	${YA_PROVE_PROGRESS:+--progress "$YA_PROVE_PROGRESS"} >"$dir/prove.log" 2>&1 || { tail -20 "$dir/prove.log" >&2; exit 1; }
