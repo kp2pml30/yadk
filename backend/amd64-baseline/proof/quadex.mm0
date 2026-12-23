@@ -1,0 +1,10 @@
+import "../../amd64-bootstrap/proof/progcmp.mm0";
+import "../../amd64-bootstrap/proof/progtail.mm0";
+import "shiftop.mm0";
+--| A register `J` but the flags; the registers after an operation on it exist
+def abl_dest (J: class): wff = $ xSet J /\ ~ J = x_flags $;
+theorem abl_exAdd (J X: class) (r: set) {s: set}: $ abl_dest J -> E. s cpu_quadOp r s cpu_x03 J X $;
+theorem abl_exSub (J X: class) (r: set) {s: set}: $ abl_dest J /\ (x_word (x_reg r J) /\ x_word X) -> E. s cpu_quadOp r s cpu_x2B J X $;
+theorem abl_exCmp (J X: class) (r: set) {s: set}: $ E. s cpu_quadOp r s cpu_x3B J X $;
+theorem abl_exShl (J C: class) (r: set) {s: set}: $ abl_dest J -> E. s abl_shOp r s u4 J C $;
+theorem abl_exShr (J C: class) (r: set) {s: set}: $ abl_dest J /\ (pNat (x_reg r J) /\ pNat C) -> E. s abl_shOp r s (Tb1 u2) J C $;
