@@ -31,7 +31,7 @@
 #   headline first) proved by the proof of the theorem before it, rejected by ya-elab; the last
 #   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
 # - a committed task's elab/corpus/TASK.controls (controls.py): named spec edits of the joined
-#   .mm0 rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem (a
+#   .mm0, well-formed to mm0-rs, rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem (a
 #   program edit alone may instead name the declaration that differs from the .mm0), an audit script that accepts our MMB and rejects the MMB of each named leak (source edits) with its
 #   text, the declarations of an older .mm0 it keeps, and the files its defs name run with the exit
 #   status it says
@@ -341,6 +341,7 @@ for t in "${tasks[@]}"; do
 		n=0
 		while read -r cn cf; do
 			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
+			"${rs[@]}" compile -q "$cf" >"$cf.log" 2>&1 || fail "$t: spec control $cn: the edit is no well-formed .mm0:" "$(grep -m1 -A3 error "$cf.log")"
 			code=0
 			"$c" "$o/out.mmb" <"$cf" >"$cf.log" 2>&1 || code=$?
 			((code == 255)) || fail "$t: spec control $cn: mm0-c exit $code, not 255"

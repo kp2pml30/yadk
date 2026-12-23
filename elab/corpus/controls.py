@@ -2,7 +2,7 @@
 A committed task's mutation controls (elab/corpus/TASK.controls, JSON), run by elab/corpus/check.sh.
 
 "spec": [NAME, BEFORE, AFTER]: the joined .mm0 with BEFORE (once) replaced by AFTER; BEFORE "" appends
-AFTER, BEFORE null replaces the whole text. mm0-c must reject it against the task's MMB.
+AFTER, BEFORE null replaces the whole text. It must be a well-formed .mm0, and mm0-c must reject it against the task's MMB.
 "source": [NAME, [[FILE, BEFORE, AFTER]...], UNIT, CULPRIT, REASON?]: FILE a committed .scm or a .mm0 by its path
 in the tree, BEFORE once replaced by AFTER; ya-elab, proving UNIT's library against UNIT.mm0,
 must reject theorem CULPRIT in its proof, an error line of it holding the text REASON if given; CULPRIT "-": the
