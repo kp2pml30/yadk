@@ -1,0 +1,32 @@
+import "regs.mm0";
+import "made.mm0";
+import "newstore.mm0";
+--| The parameters of the block `K` of the program with the types of the environment `G` are `S`, and `J` is its body in the output
+def obl_leads (P G S K J: class): wff = $
+  (sx_isList__OTy S /\ yb_types G = sxd_from1 (yod_ty S)) /\ pr K (pr (sxd_from1 (sxd_ty (obl_sig S))) J) e. P $;
+--| The 1st target of ref_new, with the arguments `N`, `B` in the output, and the 2nd. `I` is the body in the program, where the
+--| run goes on
+def obl_to1 (P D R M H X Y L G E K N B S F J I: class) (.o .h .f .n .u: set): wff = $
+  ((obl_avoid N K /\ obl_up N B) /\ (yb_argsOk G (sxd_from1 (sxd_from1 N)) /\ obl_leads P (yo_newArgs G (sxd_from1 (sxd_from1 N)) mz) S F J)) /\
+  A. o A. h A. f A. n A. u (yo_makes H X Y o h /\ u = yo_state h M (yo_newArgs G (sxd_from1 (sxd_from1 N)) o) I ->
+    obl_good (yb_step P D) R M h L f (yo_newArgs G (sxd_from1 (sxd_from1 N)) o) n E J u) $;
+def obl_to2 (P D R M H L A G Q E K N B S F J I: class) (.u: set): wff = $
+  ((obl_avoid N K /\ obl_up N B) /\ (yb_argsOk G (sxd_from1 N) /\ obl_leads P (yb_args G (sxd_from1 N)) S F J)) /\
+  A. u (u = yo_state H M (yb_args G (sxd_from1 N)) I -> obl_good (yb_step P D) R M H L A (yb_args G (sxd_from1 N)) Q E J u) $;
+theorem obl_onFail (P D R M H L A E B S F J I Z Y: class) (m g k q n u: set) (hE: $ xSet E $) (hB: $ xSet B $) (hF: $ xSet F $)
+  (hJ: $ xSet J $): $ yb_layout P D /\ obl_store m M H L A q E -> obl_to2 P D R M H L A g q E k n B S F J I ->
+    u = yo_state H M (yb_args g (sxd_from1 n)) I ->
+    obl_on (yb_step P D) R L A (obl_but g k) q E k Z Y (yb_jump F (obl_front u1 u2 B)) m u $;
+--| The object `o` at its place, where the free part of the arena starts at `p` after it
+theorem obl_onPlaced (P D R M H X Y L A E B S F J I: class) (m g k q n u o h f p: set) (hE: $ xSet E $) (hB: $ xSet B $)
+  (hF: $ xSet F $) (hJ: $ xSet J $): $ (yb_layout P D /\ obl_store m M h L f p E) /\ (obl_more A f /\ obl_entry f o o) ->
+    obl_to1 P D R M H X Y L g E k n B S F J I ->
+    yo_makes H X Y o h /\ u = yo_state h M (yo_newArgs g (sxd_from1 (sxd_from1 n)) o) I ->
+    obl_on (yb_step P D) R L A (obl_but g k) q E k (pr (yb_bv u40) p) (pr (yb_bv u40) o)
+      (yb_jump F (obl_front mz u2 (sxd_cons (ms (ms k)) B))) m u $;
+--| The object of nothing
+theorem obl_onNone (P D R M X Y L E B S F J I V: class) (m g k q n u c a: set) (hE: $ xSet E $) (hB: $ xSet B $) (hF: $ xSet F $)
+  (hJ: $ xSet J $): $ (yb_layout P D /\ obl_store m M c L a q E) /\ ~ k = mz -> obl_to1 P D R M c X Y L g E k n B S F J I ->
+    (X = mz /\ Y = mz) /\ u = yo_state c M (yo_newArgs g (sxd_from1 (sxd_from1 n)) mz) I ->
+    obl_on (yb_step P D) R L a (obl_but g k) q E k (pr (yb_bv u40) mz) V
+      (yb_jump F (obl_front u1 u2 (sxd_cons mz B))) m u $;
