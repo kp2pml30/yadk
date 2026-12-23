@@ -12,7 +12,7 @@
 		(only (example link acc) ac-sets)
 		(prefix (only (example link does) F) example/link/does:)
 		(prefix (only (example link shapes) F) example/link/shapes:))
-	(export F)
+	(export F ma-prog ma-blocks)
 	(begin
 		(define F (unit "example/link/main"))
 		(import-unit F example/link/shapes:F)
@@ -87,6 +87,8 @@
 		(define ma4 '(oLet 1 (bConst 64 1) (oExit 1)))
 		(define blocks (list (list 4 NONE ma4) (list 3 TVAL ma3) (list 2 TYPES ma2) (list 1 TYPES ma1) (list 0 Z ma0)))
 		(define prog (map (λ (b) (list (car b) `(La1i ,(pS (cadr b) (set-of-body (caddr b)))) #t)) blocks))
+		(define ma-prog prog)
+		(define ma-blocks blocks)
 		(theorem F maNName ((B class) (x set) (bound t set) (hB #"xSet B")) #"pr B x e. ac_N -> E. t ((B = Tb1 u2 \/ B = u8) \/ B = Tb1 u4)"
 			(named (wits `((w1 (xSetP hB ,V)))
 				(map-ex '(t) '(Lsyl (bi1i (!! acNAt t)) (Lsyl ylMem (iand anr anl)))

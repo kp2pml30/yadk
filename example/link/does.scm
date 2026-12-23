@@ -9,7 +9,7 @@
 		(only (model yair link step) V vars inj iands state-eq)
 		(only (example link acc) ac-sets)
 		(prefix (only (example link acc) F) example/link/acc:))
-	(export F)
+	(export F ac-prog ac-blocks)
 	(begin
 		(define F (unit "example/link/does"))
 		(import-unit F example/link/acc:F)
@@ -37,6 +37,8 @@
 		(define blocks
 			(list (list 9 (ac-sets 'get) get) (list 8 (ac-sets 'add) add) (list 7 TFULL full) (list 6 TMADE made) (list 5 (ac-sets 'new) new)))
 		(define prog (map (λ (b) (list (car b) `(La1i ,(pS (cadr b) (set-of-body (caddr b)))) #t)) blocks))
+		(define ac-prog prog)
+		(define ac-blocks blocks)
 		(theorem F acBlock ((P1 P2 N1 N B S J class) (hB #"xSet B") (hS #"xSet S") (hJ #"xSet J"))
 			#"yl_fits P1 P2 N1 N /\ skv_is P2 B (pr S J) -> skv_is (yl_open (yl_or P1 P2) N) B (pr S J)"
 			(with-sets '((b (La1i hB)) (s (La1i hS)) (j (La1i hJ)))
