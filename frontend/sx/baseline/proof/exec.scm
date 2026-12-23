@@ -7,7 +7,7 @@
 		(frontend sx baseline proof tac)
 		(only (frontend sx baseline proof blocks) block-of)
 		(prefix (only (frontend sx baseline proof blocks) F) frontend/sx/baseline/proof/blocks:))
-	(export F BV64 ANY look put-word put-test run-let run-do object-of enter const-op test-op word-op set-of-op set-of-body set-of-args set-of-types args-ok args-are types-are from1 word-of run-jump run-new)
+	(export F BV64 ANY look put-word put-test run-let run-do object-of enter const-op test-op word-op set-of-op set-of-body set-of-args type-set set-of-types args-ok args-are types-are from1 word-of run-jump run-new)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/exec"))
 		(import-unit F frontend/sx/baseline/proof/blocks:F)

@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(prefix (only (frontend sx baseline proof inout) F) frontend/sx/baseline/proof/inout:)
 		(prefix (only (frontend sx baseline export stack) F) frontend/sx/baseline/export/stack:))
 	(export F)
@@ -34,6 +35,8 @@
 			#"E. k (skv_is P N (pr skl_ends k) /\ A. h A. m A. o A. w (skd_stack h o w Z -> skr_safe I T (yo_step P) R (yo_state h m (skd_env o w) k) B))")
 		(def F skd_does ((I T P R B U Z class) (dummy h m o w set)) wff
 			#"A. h A. m A. o A. w (skd_stack h o w Z -> skr_next I T (yo_step P) R (yo_state h m (skd_env o w) (yod_term U)) B)")
+
+		(define F (congr-lemmas F '((skd_val 1 #f) (skd_ret 1 #f) (skd_drop 3 #t) (skd_push 4 #t) (skd_len 2 #t))))
 
 		# -- The rules, by the number of the routine
 

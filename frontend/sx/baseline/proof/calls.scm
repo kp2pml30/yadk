@@ -3,7 +3,6 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (logic nat peano logic cong) congr-lemmas)
 		(only (frontend sx text terms) tr)
 		(only (frontend sx source tac) all*)
 		(only (frontend sx source match) ind-by)
@@ -68,7 +67,6 @@
 
 		# -- A block to return to is pushed
 
-		(define F (congr-lemmas F '((skd_ret 1 #f))))
 		(theorem F skdRetSlot1 ((H N class) (bound v o n set) (hN #"xSet N")) #"skd_slot H (yo_ofCode skl_ends N) (skd_ret N)"
 			`(ax_mp (ax_mp tru (orrd (!! xPut n hN ,(renamed '((n . anr)) (λ (lf rl eq) `(iand ,(eq '(skd_ret n)) ,(eq '(yo_ofCode (skl_ends) n)))))))) (bi2i (!! skdSlotAt v o n))))
 		(theorem F skd_retSlot ((H N class) (hN #"xSet N")) #"skd_slot H (yo_ofCode skl_ends N) (skd_ret N)" (named '(skdRetSlot1 hN)))

@@ -17,7 +17,7 @@
 		(import-unit F frontend/sx/baseline/proof/routines:F)
 		(import-unit F frontend/sx/source/det:F)
 		(define V 'xSetS)
-		(define F (congr-lemmas F '((skd_slot 3 #t) (skd_slotsRule 2 #f) (sx_ind 2 #t) (skd_drop 3 #t) (skd_push 4 #t))))
+		(define F (congr-lemmas F '((skd_slot 3 #t) (skd_slotsRule 2 #f) (sx_ind 2 #t))))
 		(define (next x) (the x 'smMsSet))
 		(define (cong p) `(Lsyl sx_indCong ,p))
 
@@ -69,7 +69,7 @@
 
 		# W slots without the last N have Z
 		(def F skd_under ((H S W N Z class) (dummy u set)) wff #"E. u ((pNat u /\ pAdd u N = W) /\ sx_ind (skd_slotsRule H S) (pr u Z))")
-		(define F (congr-lemmas F '((skd_under 5 #t) (skd_val 1 #f))))
+		(define F (congr-lemmas F '((skd_under 5 #t))))
 		(theorem F skdUnderAt ((H S W N Z class) (bound u set)) #"skd_under H S W N Z <-> E. u ((pNat u /\ pAdd u N = W) /\ sx_ind (skd_slotsRule H S) (pr u Z))"
 			(named '(ibii Lid Lid)))
 		(theorem F skdUnderI ((H S N class) (w u r set)) #"sx_ind (skd_slotsRule H S) (pr u r) /\ (pNat u /\ pAdd u N = w) -> skd_under H S w N r"

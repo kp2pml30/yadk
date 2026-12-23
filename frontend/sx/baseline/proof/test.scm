@@ -3,7 +3,6 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (logic nat peano logic cong) congr-lemmas)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(only (frontend sx source tac) ialds)
 		(frontend sx baseline proof tac)
@@ -41,7 +40,6 @@
 						`(iand (iand (mpbid (Lsyl skdIsC ,(fst 'anr)) ,(pth (at 3 1) 'anl 'anl)) ,(snd 'anr)) ,(snd (at 3 1)))))))))))
 
 		# The constructor t with k fields, by that of the value and its number
-		(define F (congr-lemmas F '((skd_len 2 #t))))
 		(def F local skd_has ((V T K class) (dummy a set)) wff #"E. a (V = pr T a /\ skd_len K a)")
 		(theorem F skd_tagYes ((v t k t1 r1 l1 set) (bound a set))
 			#"((v = pr t1 l1 /\ skd_len r1 l1) /\ (t1 = t /\ r1 = k)) -> E. a (v = pr t a /\ skd_len k a)"

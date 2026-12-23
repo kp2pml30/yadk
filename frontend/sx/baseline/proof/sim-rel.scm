@@ -53,7 +53,7 @@
 				,(apply open (cons `(Lsyl (bi1i ,at) (Lsyl anr anl))
 					(zip (λ (c h) (list (car c) (h (at-of (meet t (caddr c) (tr2 '(Lsyl anr anl) (if (cadr c) (snd 'anr) 'anr)))) (fst 'anr)))) cases handlers)))))
 		(define (derived p) `(Lsyl (!! smAllIn z) (iand (Lsyl anl (Lsyl anl anl)) ,p)))
-		(define F (congr-lemmas F '((sks_env 3 #t) (skd_drop 3 #t) (skd_push 4 #t) (skd_val 1 #f))))
+		(define F (congr-lemmas F '((sks_env 3 #t))))
 
 		# -- The variables
 
@@ -127,7 +127,7 @@
 		(define (for-classes specs names fact thm goal)
 			(named (with-sets specs (λ (d lf rl eq)
 				(map-ex names `(Lsyl ,thm ,(rl fact (up d))) (renamed (sets-given specs 1) (λ (lf rl eq) (lf goal 'anr))))))))
-		(define F (congr-lemmas F '((sks_done 5 #t) (skd_ret 1 #f) (skd_len 2 #t) (sks_kont 6 #t) (sks_fields 5 #t))))
+		(define F (congr-lemmas F '((sks_done 5 #t) (sks_kont 6 #t) (sks_fields 5 #t))))
 		(theorem F sksDropS ((K S R class) (bound e t set) (hk #"xSet K") (hs #"xSet S") (hr #"xSet R")) #"skd_drop (ms K) S R -> E. e E. t (S = pr e t /\ skd_drop K t R)"
 			(for-classes '((q1 (La1i hk)) (q2 (La1i hs)) (q3 (La1i hr))) '(e t) '(skd_drop (ms q1) q2 q3) '(!! sksDropS1 e t) '(and (= q2 (pr e t)) (skd_drop q1 t q3))))
 		# induction over a number: P of any, from that of 0 and that of the next
