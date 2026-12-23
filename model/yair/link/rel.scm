@@ -7,7 +7,7 @@
 		(only (model yair link step) V vars inj iands state-eq clash step-cases jump-case new-case)
 		(only (model yair link match) out-set)
 		(prefix (only (model yair link match) F) model/yair/link/match:))
-	(export F)
+	(export F state-set wait-set types-set row-set at-set ans-set ans-end or-in or-cases map-ex n-fits with-body)
 	(begin
 		(define F (unit "model/yair/link/rel"))
 		(import-unit F model/yair/link/match:F)
