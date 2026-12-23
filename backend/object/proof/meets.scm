@@ -62,12 +62,25 @@
 
 		(theorem F obl_nextG ((S R L A G P Q K G2 class) (m b set)) #"G2 = G -> obl_next S R L A G P Q K m b -> obl_next S R L A G2 P Q K m b"
 			(named `(exp (!! iald g1 (exp (Lmpd (mpbid ,(congr 'congr_obl_env same same 'anll same same same) anr) (Lsyl (!! eal g1) anlr)))))))
+		(theorem F obl_goodG ((S R M H L A G P Q K G2 class) (b set)) #"G2 = G -> obl_good S R M H L A G P Q K b -> obl_good S R M H L A G2 P Q K b"
+			(named `(exp (!! iald n1 (!! iald g1 (exp (Lmpd (iand anrl (mpbid ,(congr 'congr_obl_env same same 'anll same same same) anrr))
+				(Lsyl (!! eal g1) (Lsyl (!! eal n1) anlr)))))))))
+		# the state after an op, with the equations of what it gives
+		(theorem F obl_letEnd ((Q W X K H M class) (b g r v2 n2 i2 e2 d set))
+			#"pr b r e. yo_step Q /\ r = pr e2 (yo_state i2 n2 (yb_set g X v2) K) -> v2 = W /\ (i2 = H /\ (n2 = M /\ e2 = mz)) -> d = yo_state H M (yb_set g X W) K -> pr b (pr mz d) e. yo_step Q"
+			`(exp (exp (sylc xElL (Lsyl xEq2 (mEqTrd ,(pth (up 2) 'anr) (sylc xPairEq ,(pth 'anlr 'anr 'anr 'anr)
+				(mEqTrd ,(congr 'congr_yo_state (pth 'anlr 'anr 'anl) (pth 'anlr 'anr 'anr 'anl) (congr 'congr_yb_set same same (pth 'anlr 'anl)) same) (opsSym anr)))))
+				,(pth (up 2) 'anl)))))
+		(theorem F obl_doEnd ((Q K H M class) (b g r n2 i2 e2 d set))
+			#"pr b r e. yo_step Q /\ r = pr e2 (yo_state i2 n2 g K) -> i2 = H /\ (n2 = M /\ e2 = mz) -> d = yo_state H M g K -> pr b (pr mz d) e. yo_step Q"
+			`(exp (exp (sylc xElL (Lsyl xEq2 (mEqTrd ,(pth (up 2) 'anr) (sylc xPairEq ,(pth 'anlr 'anr 'anr)
+				(mEqTrd ,(congr 'congr_yo_state (pth 'anlr 'anl) (pth 'anlr 'anr 'anl) same same) (opsSym anr)))))
+				,(pth (up 2) 'anl)))))
 		(theorem F pub obl_letTo ((P D L Q F T Y U Z f class) (a b e m t h n g v p q x k r v2 n2 i2 e2 set) (hF #"xSet F") (hT #"xSet T") (hY #"xSet Y") (hU #"xSet U") (hZ #"xSet Z"))
 			(str "(yb_layout P D /\\ (obl_inBody (sx_oLet x f k) e g /\\ (obl_store m n h L v p q /\\ obl_env L v g t p q))) /\\ a = yb_state m t (yb_let (ms (ms (natv x))) F (sxd_term (ol_term k (sx_Cons (sx_kBind x (ol_result f)) e)))) -> "
 				"pr b r e. yo_step Q /\\ r = pr e2 (yo_state i2 n2 (yb_set g (natv x) v2) (yod_term k)) -> v2 = pr T Y /\\ (i2 = h /\\ (n2 = n /\\ e2 = mz)) -> "
 				"(obl_knownAt (ol_result f) T Y /\\ obl_fitsVal (pr T Y)) /\\ (obl_does P D F t m U Z /\\ obl_val L v (pr T Y) (pr U Z)) -> obl_meets P D Q L a b")
-			(let* ((first (λ (d . path) (apply pth (cons (up d) (cons 'anll path))))) (value (λ (d . path) (apply pth (cons (up d) (cons 'anr path)))))
-					(step (λ (d . path) (apply pth (cons (up d) (cons 'anlr path))))) (env-set `(abp_setSet ,V (xSetP sxd_natvSet (xSetP hT hY)))))
+			(let* ((first (λ (d . path) (apply pth (cons (up d) (cons 'anll path))))) (env-set `(abp_setSet ,V (xSetP sxd_natvSet (xSetP hT hY)))))
 				`(exp (exp (exp (!! opsUse d1 (La1i ,(pS V V env-set 'sxd_trSet)) ,(mps 'obl_meetsGoes
 					(with-names '((x1 sxd_natvSet)) (λ (lf eq)
 						(mps `(obl_letGoes hF sxd_trSet (xSetP hT hY) hU hZ ,V ,V)
@@ -78,7 +91,5 @@
 							(mps 'obl_nextG `(opsSym ,(eq #f '(yb_set g x1 VAL)))
 								`(Lsyl ,(mps 'obl_goodNext (mps `(obl_letGood hT hY ,V ,V ,V ,V ,V) `(iand ,(first 2 'anl 'anr 'anl) ,(fst (at 2 1))) 'anr)
 									(first 2 'anl 'anr 'anr 'anl)) anl)))))
-					`(sylc xElL (Lsyl xEq2 (mEqTrd ,(step 2 'anr) (sylc xPairEq ,(value 2 'anr 'anr 'anr)
-							(mEqTrd ,(congr 'congr_yo_state (value 2 'anr 'anl) (value 2 'anr 'anr 'anl) (congr 'congr_yb_set same same (value 2 'anl)) same) (opsSym anr)))))
-						,(step 2 'anl)))))))))
+					(mps 'obl_letEnd `(Lsyl anlr ,(up 2)) `(Lsyl anr ,(up 2)) 'anr))))))))
 		))
