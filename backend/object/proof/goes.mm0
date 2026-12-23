@@ -1,0 +1,20 @@
+import "run.mm0";
+--| `S` has 1 step from `a`, a silent one, to a state that goes on to one that `R` relates to `b`
+def obl_only (S A C: class) (.t: set): wff = $ A. t (pr A t e. S -> t = pr mz C) $;
+def obl_goes (S R: class) (a b .c: set): wff = $ E. c ((pr a (pr mz c) e. S /\ obl_only S a c) /\ pr c b e. obl_expand S R) $;
+theorem obl_goesStep (S R: class) (a b e c: set): $ obl_goes S R a b -> pr a (pr e c) e. S -> e = mz /\ pr c b e. obl_expand S R $;
+theorem obl_goesUb (S R: class) (a b: set): $ obl_goes S R a b -> ~ run_ub S a $;
+theorem obl_goesRun (S R: class) (a b: set): $ obl_goes S R a b -> pr a b e. obl_expand S R $;
+--| The first step, from a let, from a do that may change memory, and from a branch
+theorem obl_goesLet (P L R X F J V: class) (m g b a: set) {g2: set} (hX: $ xSet X $) (hF: $ xSet F $) (hJ: $ xSet J $) (hV: $ xSet V $):
+  $ a = yb_state m g (yb_let X F J) -> (yb_layout P L /\ abp_ybEnv g) /\ (abp_ybFunOp F /\ (yb_op P L F g m V m mz /\ ~ V = mz)) ->
+    A. g2 (g2 = yb_set g X V -> pr (yb_state m g2 J) b e. obl_expand (yb_step P L) R) -> obl_goes (yb_step P L) R a b $;
+theorem obl_goesDo (P L R F J: class) (m n g b a: set) (hF: $ xSet F $) (hJ: $ xSet J $):
+  $ a = yb_state m g (yb_do F J) -> (yb_layout P L /\ abp_ybEnv g) /\ (abp_ybFunOp F /\ yb_op P L F g m mz n mz) ->
+    pr (yb_state n g J) b e. obl_expand (yb_step P L) R -> obl_goes (yb_step P L) R a b $;
+theorem obl_goesBranch1 (P L R C I J: class) (m g b a: set) (hC: $ xSet C $) (hI: $ xSet I $) (hJ: $ xSet J $):
+  $ a = yb_state m g (yb_branch C I J) -> (yb_layout P L /\ abp_ybEnv g) /\ yb_at g C (yb_bv u1) u1 ->
+    pr (yb_state m g I) b e. obl_expand (yb_step P L) R -> obl_goes (yb_step P L) R a b $;
+theorem obl_goesBranch0 (P L R C I J: class) (m g b a: set) (hC: $ xSet C $) (hI: $ xSet I $) (hJ: $ xSet J $):
+  $ a = yb_state m g (yb_branch C I J) -> (yb_layout P L /\ abp_ybEnv g) /\ yb_at g C (yb_bv u1) mz ->
+    pr (yb_state m g J) b e. obl_expand (yb_step P L) R -> obl_goes (yb_step P L) R a b $;
