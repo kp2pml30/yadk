@@ -23,7 +23,7 @@
 		(theorem F pub abl_listBoth ((G wff) (A B C M class) (bound x set) (h #"G /\ (x e. A /\ x e. B) -> x e. C"))
 			#"G -> sx_isList A M /\ sx_isList B M -> sx_isList C M"
 			(let ((cg '(imeqd sx_indCong sx_indCong)))
-				`(impd ,(by-list cg '(La1i sx_isList_Nil)
+				`(impd ,(by-list cg '(La1i (La1i sx_isList_Nil))
 					`(exp (sylc sx_isList_Cons (Lsyl h (iand ,(up 4) (iand (Lsyl sx_elOf ,(at 4 1)) (Lsyl anl (Lsyl abl_listCons anr)))))
 						(Lmpd (Lsyl anr (Lsyl abl_listCons anr)) ,(ih cg 4))))))))
 
@@ -44,7 +44,7 @@
 					# bl_reads at the longer list is false, by the last hypothesis, so its first move is not from D
 					(is `(mEqTrd (opsSym ,(mp* 'abl_readsCons `(sylc sx_isList_Cons (Lsyl sx_elOf ,(at 4 1)) ,(at 4 2)) `(Lsyl sx_indSet ,(up 4)))) anr))
 					(ne `(mtd (La1i obq_neFT) (exp (mEqTrd (opsSym (Lsyl ,is anl)) (Lsyl ws_ifT anr))))))
-				(by-list cg '(La1i sx_isList_Nil)
+				(by-list cg '(La1i (La1i sx_isList_Nil))
 					`(exp (sylc sx_isList_Cons
 						(sylc abl_noFromI (Lsyl sx_elSet (Lsyl sx_elOf ,(at 4 1)))
 							(mtd ,ne (exp (mpbird (sylc sxa_eqV (Lsyl ,source anl) ,(up 5)) ,(mp* 'natvInj `(Lsyl ,source anl) (up 5) 'anr)))))

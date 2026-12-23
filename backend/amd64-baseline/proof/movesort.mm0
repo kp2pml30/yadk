@@ -1,0 +1,11 @@
+import "movepar.mm0";
+import "domove.mm0";
+theorem abl_moverTy (R Z M: class): $ sx_isList (abl_mover R Z) M -> sx_isList sxt_Move M $;
+--| The code J comes to X from all registers that the moves M take to Z
+def abl_rest (N X V E L T J Z M K: class) {.s: set}: wff = $ A. s (abl_par s Z M -> abl_does N X V E L T J s K) $;
+theorem abl_restAt (N X V E L T J Z M K: class) (r: set): $ abl_rest N X V E L T J Z M K -> abl_par r Z M -> abl_does N X V E L T J r K $;
+theorem abl_doesOf (N X V E L T J Q R K: class): $ J = Q -> (abl_does N X V E L T J R K <-> abl_does N X V E L T Q R K) $;
+theorem abl_restOf (N X V E L T J Z M Q K: class): $ M = Q -> (abl_rest N X V E L T J Z M K <-> abl_rest N X V E L T J Z Q K) $;
+--| The moves that `bl_sort` does in turn, before J, which does those that it leaves
+theorem abl_sortDoes (N X V E L T J Z M: class) (r k: set):
+  $ (ws_isSet J /\ abl_par r Z M) /\ abl_rest N X V E L T J Z (sx_arg2 (bl_sort M sx_Nil)) k -> abl_does N X V E L T (bl_seq (sx_arg1 (bl_sort M sx_Nil)) J) r k $;
