@@ -1,5 +1,5 @@
 # The verified YAIR compiler: a compile that succeeds went through a value of each pass, and the theorems of the reader and of the
-# backend are about these. The check of types only refuses
+# backend are about these. Of the check of types it says only that it took the program
 (define-library (bootstrap yair-compiler correct)
 	(import (owl toplevel)
 		(core file)
@@ -35,16 +35,19 @@
 				`(Lsyl (!! sx_abE w u ycc_isCg) (!! sx_isYResInd a b
 					(sylc ,abI (La1i (ax_mp ws_setSet sx_yIs_set)) (La1i (La1i (ax_mp (ax_mp sx_arg1Node sx_yIs_eq) Teqcom))))
 					(exp (sylc ,abI (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_yNo_set))) (La1i ,(other 'yNo 'yIs))))))))
+		(theorem F local ycc_taken ((X class)) #"sx_isYkRes X -> sx_head X = sym_ykOk -> X = sx_ykOk"
+			`(exp (Lmpd (Lsyl sx_isYkResInv anl) (eord (exp anr)
+				(exp (sylc absurd (La1i ,(sx-sym-ne 'ykNo 'ykOk)) (mEqTrd ,(sym '(Lsyl anl anr)) (Lsyl anr anl))))))))
 
 		(define (body p)
-			(s "((E. d (sxt_text (sxd_bytes I) d /\\ yr_program d = sx_yIs " p ") /\\ A. d (sxt_text (sxd_bytes I) d -> yr_program d = sx_yIs " p
-				")) /\\ refines (elf_traces (sxd_bytes O)) (yb_traces (sxd_prog " p ")))"))
+			(s "(((E. d (sxt_text (sxd_bytes I) d /\\ yr_program d = sx_yIs " p ") /\\ A. d (sxt_text (sxd_bytes I) d -> yr_program d = sx_yIs " p
+				")) /\\ yk_program " p " = sx_ykOk) /\\ refines (elf_traces (sxd_bytes O)) (yb_traces (sxd_prog " p ")))"))
 		(theorem F local ycc_bodyCg ((I O P Q class) (bound d set)) (s "P = Q -> (" (body "P") " <-> " (body "Q") ")")
 			(let ((is '(Lsyl Teqeq2 sx_yIs_eq)))
-				`(aneqd (aneqd (!! exeqd d (aneqd (La1i Lbiid) ,is)) (!! aleqd d (imeqd (La1i Lbiid) ,is)))
+				`(aneqd (aneqd (aneqd (!! exeqd d (aneqd (La1i Lbiid) ,is)) (!! aleqd d (imeqd (La1i Lbiid) ,is))) (Lsyl Teqeq1 yk_programEq))
 					(Lsyl sxce_refCg (iand sxb_spEq ,refl)))))
-		# from sx_isList abs_byte I /\ yc_main I = sx_ok O, D a bound name: `read` what yr_readerSound says of the program P, `list` that
-		# O is a list of numbers, `image` that O is the ELF of P
+		# from sx_isList abs_byte I /\ yc_main I = sx_ok O, D a bound name: `read` what yr_readerSound says of the program P, `taken`
+		# that the check of types takes P, `list` that O is a list of numbers, `image` that O is the ELF of P
 		(define (yc-run d)
 			(lets ((part (λ (i) (fold (λ (p i) `(Lsyl anr ,p)) '(Lsyl ycc_run anr) (iota 0 1 i)))) (head (λ (i) `(Lsyl anl ,(part i))))
 					(tR '(Lsyl rd_textTy (Lsyl anl (Lsyl abs_octSeq anl))))
@@ -54,10 +57,11 @@
 				(λ (what)
 					(case what
 						((read) read)
+						((taken) `(sylc ycc_taken (Lsyl yk_programTy (Lsyl anl ,read)) ,(head 2)))
 						((list) `(mpbid (Lsyl sx_indCong ,eO) (Lsyl sx_isList_elE (sylc sxce_someTy ,tA ,(head 3)))))
 						((image) (tr `(sylc sxce_some ,tA ,(head 3)) `(Lsyl sx_Some_eq ,eO)))))))
 		(theorem F pub yc_correct ((I O class) (bound d p set))
 			(s "sx_isList abs_byte I -> yc_main I = sx_ok O -> E. p " (body "p"))
 			(lets ((run (yc-run 'd)) (set (λ (t) `(Lsyl sx_indSet ,t))) (typed `(Lsyl anl ,(run 'read))))
 				`(exp ,(mp* '(!! sxce_exI p (!! ycc_bodyCg d)) (set typed)
-					`(iand (Lsyl anr ,(run 'read)) ,(mp* '(!! sxce_sound b o) (set (run 'list)) (set typed) `(iand ,typed ,(run 'image))))))))))
+					`(iand (iand (Lsyl anr ,(run 'read)) ,(run 'taken)) ,(mp* '(!! sxce_sound b o) (set (run 'list)) (set typed) `(iand ,typed ,(run 'image))))))))))

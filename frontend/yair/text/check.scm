@@ -1,5 +1,6 @@
 # The types of a program (docs/spec/yair/core.yamd, Y1.5). It only refuses, and what it refuses has a place where the machine has
-# no step (model/yair/bottom/machine.mm0) or that the backend does not take. So no theorem is about it
+# no step (model/yair/bottom/machine.mm0) or that the backend does not take. No theorem says that; yc_correct
+# (bootstrap/yair-compiler/correct.mm0) says that what was compiled is what this takes
 
 (define-library (frontend yair text check)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
