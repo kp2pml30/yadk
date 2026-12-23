@@ -239,10 +239,10 @@
 							(Lsyl go (iand (Lsyl anl anl) anr)))))))
 
 		# The buffer after a read of R octets, and the octets D that it gave
-		(theorem F absurdBelow ((i set) (Q wff)) #"word_below mz i -> Q" '(absurd bytes_noZeroIndex))
+		(theorem F sklNoIndex ((i set) (Q wff)) #"word_below mz i -> Q" '(absurd bytes_noZeroIndex))
 		(theorem F sklSliceNone ((W class) (bound i b j set)) #"bytes_seq (bytes_slice W mz mz) mz -> bytes_slice W mz mz = mz"
 			`(Lmpd (La1i (!! ax_gen i (!! ax_gen b
-							(ibii (Lsyl absurdBelow (Lsyl anl (bi1i (!! bytes_sliceAt j)))) (absurd bytes_emptyAt)))))
+							(ibii (Lsyl sklNoIndex(Lsyl anl (bi1i (!! bytes_sliceAt j)))) (absurd bytes_emptyAt)))))
 				(Lmpd (La1i bytes_emptySeq) (!! bytes_ext i b))))
 		(theorem F sklSeqC ((D E R class)) #"D = E /\ R = mz -> (bytes_seq D R <-> bytes_seq E mz)" (proof (by congr)))
 		(theorem F sklSliceC ((D W R class)) #"D = bytes_slice W mz R /\ R = mz -> D = bytes_slice W mz mz" '(mEqTrd anl (Lsyl skmSliceLenC anr)))
@@ -305,4 +305,95 @@
 					(exp (!! skl_toRead r m v w e d ,(q 1 'st) anr
 						,(uses '(x y) '(Lsyl anr anr)
 							(split (pth 'anr 'anr 'anr) `(casesd (exp ,ended) (exp ,short)) failed)))))))
+
+		# Block 3 with fewer than N octets left, by induction on N
+		(def F local skl_all ((I T P R H U N class) (dummy c k a set)) wff
+			#"A. c A. k A. a (paLT c N /\ skl_at k U a c -> skr_run I T P R H k (skl_env U (pAdd U (x_len a))) skb_3 (io_reading a))")
+		(theorem F sklAllAt ((I T P R H U N class) (bound c k a set))
+			#"skl_all I T P R H U N <-> A. c A. k A. a (paLT c N /\ skl_at k U a c -> skr_run I T P R H k (skl_env U (pAdd U (x_len a))) skb_3 (io_reading a))" 'Lbiid)
+		(theorem F sklAllC ((I T P R H U N M class) (bound c k a set)) #"N = M -> (skl_all I T P R H U N <-> skl_all I T P R H U M)"
+			'(syl5bb (!! sklAllAt c k a) @ syl6bb (!! sklAllAt c k a) @ !! aleqd c @ !! aleqd k @ !! aleqd a @ imeq1d @ aneq1d ordLtCongR))
+		(theorem F sklFewer ((C N Y class)) #"(pNat Y /\ paLT C (ms Y)) /\ ((pNat C /\ pNat N) /\ paLT N C) -> paLT N Y" (proof (by lia :cert ((1 1) (0 1)))))
+		(define ih-at (λ (goal) `(Lsyl (bi2i (!! sklAllAt c k a)) (!! iald c @ !! iald k @ !! iald a (exp ,goal)))))
+		(theorem F skl_loop ((bound i a m f o j s t set) (F (class i)) (G (wff i)) (I P R H U K N class) (hK #"xSet K") (dom #"G -> E. f io_at i F a f")
+				(b1 #"G -> skv_is P u1 (pr (sxd_from1 mz) skb_1)") (b2 #"G -> skv_is P u2 (pr (sxd_from1 mz) skb_2)")
+				(b3 #"G -> skv_is P (Tb1 u1) (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) skb_3)")
+				(b4 #"G -> skv_is P u4 (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) K)")
+				(end #"G /\ ((skl_inv m U a /\ io_at i F a f) /\ yo_makes H mz u8 o j) -> skr_run I (io_step i F) P R j m (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr (yb_bv u40) U) (sxd_cons (pr (yb_bv u40) (pAdd U (x_len a))) mz)))) K (io_result f mz)"))
+			#"G -> pNat N -> skl_all I (io_step i F) P R H U N"
+			(let ((g (λ (n p) `(Lsyl ,p ,(up n)))) (h (λ (d) (at d 3))))
+				(named
+					`(!! interpIndD s t sklAllC sklAllC sklAllC sklAllC
+						,(ih-at `(sylc absurd (Lsyl ordZeroLeast ,(pth 'anr 'anr 'anr 'anl)) ,(fst 'anr)))
+						(exp ,(ih-at
+							`(!! skl_turn i a c k r m v w e d x y f b n o j hK ,(snd 'anr) ,(g 3 'dom) ,(g 3 'b1) ,(g 3 'b2) ,(g 3 'b3) ,(g 3 'b4)
+								(Lsyl end (iand ,(up 4) anr))
+								(Lmpd (iand (Lsyl sklFewer (iand (iand ,(at 4 1) ,(fst (h 4))) (iand (iand ,(pth (h 4) 'anr 'anr 'anl) ,(pth 'anr 'anr 'anr 'anl)) ,(fst 'anr)))) ,(snd 'anr))
+									,(all-of '(n m b) `(Lsyl (bi1i (!! sklAllAt n m b)) ,(at 4 2)))))))))))
+
+		# Block 0, 1 lemma per answer to mmap. Its result is over 2^47 exactly if it is an error
+		(theorem F sklErrHigh1 ((R class) (e set)) #"pNat R /\ ((word_below u1000 e /\ paLT mz e) /\ pAdd R e = word_mod64) -> ~ paLT R u800000000000" (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F sklErrHigh ((R class) (bound e set)) #"linux_amd64_error R -> ~ paLT R u800000000000"
+			(uses '(e) '(Lsyl anr (!! sklErrE e)) '(Lsyl sklErrHigh1 (iand (Lsyl sklErrNat anl) anr))))
+		(theorem F sklNewLow ((R class)) #"pNat R /\ ~ paLT u800000000000 (pAdd R u100000000) -> paLT R u800000000000" (proof (by lia :cert ((0 1)))))
+		(define asked (cadddr (cadddr (cadr (block-of 0)))))
+		(define (after-mmap nr case z rule go)
+			(let* ((e1 (put-word 1 nr (put-word 2 `(La1i ,(bkM-nat (expt 2 32))) '()))) (high `(La1i ,(bkM-nat (expt 2 47))))
+					(e2 (put-word 2 high e1)) (e3 (put-test 3 z e2)) (k (cadddr asked)))
+				`(skr_sets ,(run-let asked BV64 (const-op stores (expt 2 47))
+					(run-let k BIT (test-op 'skv_opLtu stores (look e2 1) (look e2 2) nr high case)
+						(branch rule (cadddr k) e3 (go e3)))))))
+		(theorem F skl_noBuffer ((Q wff) (I T P R H M G B U class) (er #"Q -> linux_amd64_error U")
+				(b2 #"Q -> skv_is P u2 (pr (sxd_from1 mz) skb_2)") (ev #"Q -> pr B (pr (linux_amd64_exitEvent (Tb1 u1)) mz) e. T"))
+			#"Q -> skr_run I T P R H M (yb_set (yb_set G u2 (pr (yb_bv u40) u100000000)) u1 (pr (yb_bv u40) U)) (yb_let u2 (yb_const u40 u800000000000) (yb_let (Tb1 u1) (yb_ltu u1 u2) (yb_branch (Tb1 u1) (yb_jump (Tb1 u1) (sxd_from1 (sxd_cons u1 (sxd_cons u1 mz)))) (yb_jump u2 (sxd_from1 mz))))) B"
+			(named (after-mmap `(Lsyl sklErrNat ,(known 'er)) `(orrd (iand (Lsyl sklErrHigh ,(known 'er)) ,refl)) 0 'skr_branch0
+					(λ (env) `(skx_to3 ,(known 'b2) ,(known 'ev))))))
+		(theorem F skl_buffer ((Q wff) (I T P R H M G B U class) (nu #"Q -> pNat U") (lo #"Q -> ~ paLT u800000000000 (pAdd U u100000000)")
+				(b3 #"Q -> skv_is P (Tb1 u1) (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) skb_3)")
+				(go #"Q -> skr_run I T P R H M (skl_env U U) skb_3 B"))
+			#"Q -> skr_run I T P R H M (yb_set (yb_set G u2 (pr (yb_bv u40) u100000000)) u1 (pr (yb_bv u40) U)) (yb_let u2 (yb_const u40 u800000000000) (yb_let (Tb1 u1) (yb_ltu u1 u2) (yb_branch (Tb1 u1) (yb_jump (Tb1 u1) (sxd_from1 (sxd_cons u1 (sxd_cons u1 mz)))) (yb_jump u2 (sxd_from1 mz))))) B"
+			(let ((nr (known 'nu)))
+				(after-mmap nr `(orld (iand (Lsyl sklNewLow (iand ,nr ,(known 'lo))) ,refl)) 1 'skr_branch1
+					(λ (env) (run-jump 3 env '(1 1) (list (word-of nr) (word-of nr)) WORDS body3 (known 'b3) (known 'go))))))
+
+		# The loop from an empty buffer
+		(theorem F sklLenNil ((A class)) #"A = mz -> x_len A = mz" '(mEqTrd sklLenC (La1i (ax_mp bytes_emptySeq x_seqLength))))
+		(theorem F sklStart ((L U C class)) #"(L = mz /\ C = u100000000) /\ pNat U -> (paLT C (ms u100000000) /\ (pNat C /\ pAdd L C = u100000000)) /\ pAdd U L = U"
+			(proof (by lia :cert ((((1 1)) (#false ((0 1) (1 1)))) ((0 1))))))
+		(theorem F sklBeginC ((I T P R H M U E E2 J A B class)) #"E = E2 /\ A = B -> (skr_run I T P R H M (skl_env U E) J (io_reading A) <-> skr_run I T P R H M (skl_env U E2) J (io_reading B))"
+			(proof (by congr)))
+		(theorem F skl_begin ((I T P R H U class) (bound c k a set))
+			#"skl_all I T P R H U (ms u100000000) /\ skl_inv k U mz -> skr_run I T P R H k (skl_env U U) skb_3 (io_reading mz)"
+			(wits `((c ,(num (expt 2 32))) (a ,(num 0)))
+				(let* ((q (up 2)) (nil '(opsSym anr)) (inv `(Lsyl anr ,q))
+						(sums `(Lsyl sklStart (iand (iand (Lsyl sklLenNil anr) ,(at 2 1)) (Lsyl ,inv-p ,inv)))))
+					`(mpbid (Lsyl sklBeginC (iand ,(snd sums) anr))
+						(Lmpd (iand ,(pth sums 'anl 'anl) (iand (mpbid (Lsyl sklInvC ,nil) ,inv) ,(pth sums 'anl 'anr)))
+							,(all-of '(c k a) `(Lsyl (bi1i (!! sklAllAt c k a)) (Lsyl anl ,q))))))))
+		(theorem F sklMmapAt ((M N R M2 class) (bound i b set))
+			#"linux_amd64_mmapRel M N R M2 <-> linux_amd64_error R /\ M2 = M \/ (pNat R /\ ~ paLT u800000000000 (pAdd R N)) /\ (A. i A. b (bytes_at M i b -> ~ seq_win R N i) /\ M2 = seq_write M R (seq_rep mz N) N)" 'Lbiid)
+		(theorem F sklNewNat ((M N R M2 class) (bound i b set)) #"linux_amd64_mmapRel M N R M2 -> pNat R"
+			'(Lsyl (eori (Lsyl sklErrNat anl) (Lsyl anl anl)) (bi1i (!! sklMmapAt i b))))
+		# Block 0 until the end of the input: a buffer, then block 4 with it, its start and the end of the octets A, all that was read
+		(theorem F pub skl_input ((bound i u a m f o j set) (F (class i)) (Q (wff i)) (I P R H M G K class) (hK #"xSet K") (dom #"Q -> E. f io_at i F a f")
+				(b1 #"Q -> skv_is P u1 (pr (sxd_from1 mz) skb_1)") (b2 #"Q -> skv_is P u2 (pr (sxd_from1 mz) skb_2)")
+				(b3 #"Q -> skv_is P (Tb1 u1) (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) skb_3)")
+				(b4 #"Q -> skv_is P u4 (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) K)")
+				(end #"Q /\ ((skl_inv m u a /\ io_at i F a f) /\ yo_makes H mz u8 o j) -> skr_run I (io_step i F) P R j m (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr (yb_bv u40) u) (sxd_cons (pr (yb_bv u40) (pAdd u (x_len a))) mz)))) K (io_result f mz)"))
+			#"Q -> skr_run I (io_step i F) P R H M G skb_0 (io_reading mz)"
+			(let* ((k0 (cadr (block-of 0))) (size `(La1i ,(bkM-nat (expt 2 32)))) (g (λ (p) `(Lsyl ,p ,(up 3)))) (rel (at 3 2))
+					(new `(Lsyl skm_bufNew (iand (iand ,rel anr) ,size))))
+				(named
+					`(skr_sets
+						,(run-let k0 BV64 (const-op stores (expt 2 32))
+							`(!! skr_letMmap u k v w e d ,(num 1) ,(num 2) ,(set-of-body asked)
+								(iand ,(look (put-word 2 size '()) 2) ,size)
+								(casesd
+									(exp (skl_noBuffer anr ,(g 'b2) (La1i (skl_give3 (xSetP ,(num 0) ,(num 0)) (xPairNe ,(num 0))))))
+									(exp (skl_buffer (Lsyl sklNewNat ,rel) (Lsyl anr ,new) ,(g 'b3)
+										(Lsyl (!! skl_begin c k a)
+											(iand
+												(Lmpd (La1i ,(bkM-nat (+ 1 (expt 2 32)))) (!! skl_loop i a m f o j s t hK ,(g 'dom) ,(g 'b1) ,(g 'b2) ,(g 'b3) ,(g 'b4)
+														(Lsyl end (iand ,(up 4) anr))))
+												,new)))))))))))
 ))
