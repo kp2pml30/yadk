@@ -3,7 +3,7 @@
 (define-library (frontend sx text terms)
 	(import (owl toplevel) (only (logic word lia) lia-nat lia-add))
 	(export up at fst snd el el-ex el-or leaf ex gets tr2 sym to eqs pair pair* all nth-or nat suc lt ne num-set refl note
-		within not= outside)
+		within not= outside cases* down downs split clash)
 	(begin
 		(define (up k) (cond ((= k 0) 'Lid) ((= k 1) 'anl) (else (list 'Lsyl (up (- k 1)) 'anl))))
 		(define (at d i) (if (= d i) 'anr (list 'Lsyl 'anr (up (- d i)))))
@@ -56,4 +56,28 @@
 			`(sylc absurd
 				,@(if (< n b)
 					(list `(La1i ,(nlt b (+ n 1))) `(mpbid (Lsyl ordLtCongR (mEqTrd (Lsyl Tsuceq ,p) (La1i ,(suc n)))) ,(fst q)))
-					(list `(La1i ,(nlt n (+ e 1))) `(mpbid (La1i (ax_mp ,(suc e) ordLtCongR)) (mpbid (Lsyl word_ltCongL ,p) ,(snd q)))))))))
+					(list `(La1i ,(nlt n (+ e 1))) `(mpbid (La1i (ax_mp ,(suc e) ordLtCongR)) (mpbid (Lsyl word_ltCongL ,p) ,(snd q)))))))
+		# G -> Q by cases of a disjunction P, each with its fact behind G
+		(define (cases* p l r) `(Lmpd ,p (eord (exp ,l) (exp ,r))))
+		(define (down p) (list 'Lsyl p 'anl))
+		(define (downs d p) (if (= d 0) p (list 'Lsyl p (up d))))
+		# G -> Q by the cases of P, a disjunction nested as the pairs of T: K of a leaf, of the proof of its case, and of how many
+		# facts are behind G there
+		(define (split t p k)
+			(let loop ((t t) (p p) (d 0))
+				(if (pair? t) (cases* p (loop (car t) 'anr (+ d 1)) (loop (cdr t) 'anr (+ d 1))) (k t p d))))
+		# anything, from 2 facts of 1 octet that exclude each other, P by the tree S and Q by the tree T: `(= N)`, `(in B E)`,
+		# `(or S T)`, and `(fst T)` or `(snd T)` for a conjunction of which only that part is used. C proves that it is a natural
+		(define (clash s t p q c)
+			(case (car s)
+				((or) (cases* p (clash (cadr s) t 'anr (down q) (down c)) (clash (caddr s) t 'anr (down q) (down c))))
+				((fst) (clash (cadr s) t (fst p) q c))
+				((snd) (clash (cadr s) t (snd p) q c))
+				(else
+					(cond
+						((not (memq (car t) '(= in))) (clash t s q p c))
+						((eq? (car s) '=)
+							(if (eq? (car t) '=) (not= (cadr s) (cadr t) p q) (outside (cadr s) (cadr t) (caddr t) p q)))
+						((eq? (car t) '=) (clash t s q p c))
+						((< (caddr t) (cadr s)) (clash t s q p c))
+						(else `(sylc (sxuApart ,(nat (caddr s)) ,(lt (caddr s) (cadr t))) ,c (iand ,(snd p) ,(fst q))))))))))

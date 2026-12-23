@@ -81,7 +81,7 @@
 		(define eqy `(Lsyl Teqeq1 ,(eqs 'anr)))
 		(define (one names) (all names `(aneqd (aneq1d ,in) ,eqy)))
 		(theorem F sxrRunAt ((bound b n m c v i j k set) (r y set))
-			#"iterEdge r y sxt_runRule <-> (E. b E. n E. i (~ E. c E. k (i = seq_cons c k /\ sxt_inner c) /\ y = pr (pr b n) (pr i (pr n i))) \/ E. b E. n E. c E. v E. i E. m E. j ((pr (pr b (pAdd (pMul b n) v)) (pr i (pr m j)) e. r /\ sxt_digit b c v) /\ y = pr (pr b n) (pr (seq_cons c i) (pr m j))))"
+			#"iterEdge r y sxt_runRule <-> (E. b E. n E. i (~ E. c E. k (i = seq_cons c k /\ sxt_inner c) /\ y = pr i (pr (pr b n) (pr n i))) \/ E. b E. n E. c E. v E. i E. m E. j ((pr i (pr (pr b (pAdd (pMul b n) v)) (pr m j)) e. r /\ sxt_digit b c v) /\ y = pr (seq_cons c i) (pr (pr b n) (pr m j))))"
 			`(!! relationAt r1 y1 @ exp @ oreqd ,(all '(b n i) `(aneq2d ,eqy)) ,(one '(b n c v i m j))))
 		(theorem F sxrNoteAt ((bound c i j set) (r y set))
 			#"iterEdge r y sxt_noteRule <-> (y = pr bytes_empty bytes_empty \/ E. c E. i (sxt_lineEnd c /\ y = pr (seq_cons c i) i) \/ E. c E. i E. j ((pr i j e. r /\ ~ sxt_lineEnd c) /\ y = pr (seq_cons c i) j))"
@@ -147,24 +147,25 @@
 		(theorem F sxrStop ((G wff) (bound c k set) (B N I class) (hb #"G -> xSet B") (hn #"G -> xSet N") (hi #"G -> sxrSeq I")
 				(h #"G -> ~ E. c E. k (I = seq_cons c k /\ sxt_inner c)"))
 			#"G -> sxt_run B N I N I"
-			(intro 0 2 '(!! sxrRunAt b1 n1 m1 c v1 i1 j1 k) '() (tuple (tuple 'hb 'hn) seq-set 'hn seq-set) `((b1 hb) (n1 hn) (i1 ,seq-set))
+			(intro 0 2 '(!! sxrRunAt b1 n1 m1 c v1 i1 j1 k) '() (tuple seq-set (tuple 'hb 'hn) 'hn seq-set) `((b1 hb) (n1 hn) (i1 ,seq-set))
 				(λ (is mem y g)
 					`(iand (mpbird (Lsyl (noteqd @ !! exeqd c @ !! exeqd k @ aneq1d Teqeq1) ,(is 'i1)) ,(g 'h))
-						,(y (pair* (pair (is 'b1) (is 'n1)) (is 'i1) (is 'n1) (is 'i1)))))))
+						,(y (pair* (is 'i1) (pair (is 'b1) (is 'n1)) (is 'n1) (is 'i1)))))))
 		(theorem F sxrMore ((G wff) (B N C V L I M J class) (hb #"G -> xSet B") (hn #"G -> xSet N") (hc #"G -> xSet C") (hv #"G -> xSet V")
 				(hi #"G -> sxrSeq I") (hm #"G -> xSet M") (hj #"G -> xSet J") (e #"G -> pAdd (pMul B N) V = L") (t #"G -> sxt_digit B C V")
 				(h #"G -> sxt_run B L I M J"))
 			#"G -> sxt_run B N (seq_cons C I) M J"
-			(intro 1 2 run-at '(h) (tuple (tuple 'hb 'hn) '(sylc sxrSetCons hc hi) 'hm 'hj)
+			(intro 1 2 run-at '(h) (tuple '(sylc sxrSetCons hc hi) (tuple 'hb 'hn) 'hm 'hj)
 				`((b1 hb) (n1 hn) (c1 hc) (v1 hv) (i1 ,seq-set) (m1 hm) (j1 hj))
 				(λ (is mem y g)
 					`(iand
 						(iand
 							,(mem 1
-								(pair* (pair (sym (is 'b1)) (sym `(mEqTrd (sylc pAddEq (sylc pMulEq ,(is 'b1) ,(is 'n1)) ,(is 'v1)) ,(g 'e))))
-									(sym (is 'i1)) (sym (is 'm1)) (sym (is 'j1))))
+								(pair* (sym (is 'i1))
+									(pair (sym (is 'b1)) (sym `(mEqTrd (sylc pAddEq (sylc pMulEq ,(is 'b1) ,(is 'n1)) ,(is 'v1)) ,(g 'e))))
+									(sym (is 'm1)) (sym (is 'j1))))
 							(mpbird (Lsyl sxrDigitC (iand (iand ,(is 'b1) ,(is 'c1)) ,(is 'v1))) ,(g 't)))
-						,(y (pair* (pair (is 'b1) (is 'n1)) (cons-of (is 'c1) (is 'i1)) (is 'm1) (is 'j1)))))))
+						,(y (pair* (cons-of (is 'c1) (is 'i1)) (pair (is 'b1) (is 'n1)) (is 'm1) (is 'j1)))))))
 
 		(define note-at '(!! sxrNoteAt c1 i1 j1))
 		(theorem F sxrNote0 () #"sx_ind sxt_noteRule (pr bytes_empty bytes_empty)"
@@ -193,7 +194,7 @@
 		# the atom rule I, from the proof BODY of what it asks of the octet and the run
 		(define (atom-rule i text body name)
 			(lets ((names '((c1 hc) (k1 hk) (n1 hn) (x1 hx))) (is (λ (k) (at 4 k))) (g (λ (h) `(Lsyl ,h ,(up 4))))
-					(run (λ (n) `(mpbird (Lsyl sx_indCong ,(pair* (pair refl n) (is 2) (is 3) refl)) ,(g 'r)))))
+					(run (λ (n) `(mpbird (Lsyl sx_indCong ,(pair* (is 2) (pair refl n) (is 3) refl)) ,(g 'r)))))
 				(gets 0 names
 					`(Lsyl (bi2i ,atom-at) ,(ex (map car names)
 						`(iand (mpbird (aneqd (Lsyl sxrNatC ,(is 4)) (sylc sxrEqC (Lsyl natvEq ,(is 4)) ,(is 3))) ,(g 'w))
@@ -207,7 +208,7 @@
 			(let ((is (λ (k) `(Lsyl ,(is k) anl))) (g2 (λ (h) `(Lsyl ,(g h) anl))))
 				`(!! sxrPut v1 ,(g 'hv) (iand
 					(mpbird (Lsyl sxrDigitC (iand (iand ,refl ,(is 1)) anr)) ,(g2 't))
-					(mpbird (Lsyl sx_indCong ,(pair* (pair refl 'anr) (is 2) (is 3) refl)) ,(g2 'r))))))
+					(mpbird (Lsyl sx_indCong ,(pair* (is 2) (pair refl 'anr) (is 3) refl)) ,(g2 'r))))))
 		(theorem F sxrAtomDecimal ((G wff) (C K V N X J class) (hc #"G -> xSet C") (hk #"G -> xSet K") (hv #"G -> xSet V") (hn #"G -> xSet N")
 				(hx #"G -> xSet X") (t #"G -> sxt_digit (Tb0 (Tb1 (Tb0 u1))) C V") (l #"G -> sxt_decimal C")
 				(w #"G -> sx_isNat X /\ natv X = N") (r #"G -> sxt_run (Tb0 (Tb1 (Tb0 u1))) V K N J"))

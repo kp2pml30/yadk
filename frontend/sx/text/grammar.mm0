@@ -57,10 +57,10 @@ def sxt_digit (B C V: class): wff = $
 
 --| The digits from `I` on, all that are there, behind those of the number `N`: together the number `M`; `J` is left
 def sxt_runRule (.r .y .b .n .m .c .v .i .j .k: set): class = $ relationClass r y (
-  E. b E. n E. i (~ E. c E. k (i = seq_cons c k /\ sxt_inner c) /\ y = pr (pr b n) (pr i (pr n i))) \/
-  E. b E. n E. c E. v E. i E. m E. j ((pr (pr b (pAdd (pMul b n) v)) (pr i (pr m j)) e. r /\ sxt_digit b c v) /\
-    y = pr (pr b n) (pr (seq_cons c i) (pr m j)))) $;
-def sxt_run (B N I M J: class): wff = $ sx_ind sxt_runRule (pr (pr B N) (pr I (pr M J))) $;
+  E. b E. n E. i (~ E. c E. k (i = seq_cons c k /\ sxt_inner c) /\ y = pr i (pr (pr b n) (pr n i))) \/
+  E. b E. n E. c E. v E. i E. m E. j ((pr i (pr (pr b (pAdd (pMul b n) v)) (pr m j)) e. r /\ sxt_digit b c v) /\
+    y = pr (seq_cons c i) (pr (pr b n) (pr m j)))) $;
+def sxt_run (B N I M J: class): wff = $ sx_ind sxt_runRule (pr I (pr (pr B N) (pr M J))) $;
 --| A name or a numeral. A name is the number that its octets are in base 256
 def sxt_atom (I X J: class) (.c .v .k .n .x: set): wff = $ E. c E. k E. n E. x ((sx_isNat x /\ natv x = n) /\
   ((I = seq_cons c k /\ (sxt_letter c /\ (sxt_run u100 c k n J /\ X = sx_dName x))) \/

@@ -50,8 +50,8 @@
 		(def F sxt_digit ((B C V class)) wff
 			#"(B = u100 /\ (sxt_inner C /\ V = C)) \/ ((B = Tb0 (Tb1 (Tb0 u1)) \/ B = u10) /\ (sxt_decimal C /\ C = pAdd V sxt_c0)) \/ (B = u10 /\ ((sxt_from sxt_a C sxt_f /\ pAdd C (Tb0 (Tb1 (Tb0 u1))) = pAdd V sxt_a) \/ (sxt_from sxt_cA C sxt_cF /\ pAdd C (Tb0 (Tb1 (Tb0 u1))) = pAdd V sxt_cA)))")
 		(def F sxt_runRule ((dummy r y b n m c v i j k set)) class
-			#"relationClass r y (E. b E. n E. i (~ E. c E. k (i = seq_cons c k /\ sxt_inner c) /\ y = pr (pr b n) (pr i (pr n i))) \/ E. b E. n E. c E. v E. i E. m E. j ((pr (pr b (pAdd (pMul b n) v)) (pr i (pr m j)) e. r /\ sxt_digit b c v) /\ y = pr (pr b n) (pr (seq_cons c i) (pr m j))))")
-		(def F sxt_run ((B N I M J class)) wff #"sx_ind sxt_runRule (pr (pr B N) (pr I (pr M J)))")
+			#"relationClass r y (E. b E. n E. i (~ E. c E. k (i = seq_cons c k /\ sxt_inner c) /\ y = pr i (pr (pr b n) (pr n i))) \/ E. b E. n E. c E. v E. i E. m E. j ((pr i (pr (pr b (pAdd (pMul b n) v)) (pr m j)) e. r /\ sxt_digit b c v) /\ y = pr (seq_cons c i) (pr (pr b n) (pr m j))))")
+		(def F sxt_run ((B N I M J class)) wff #"sx_ind sxt_runRule (pr I (pr (pr B N) (pr M J)))")
 		(def F sxt_atom ((I X J class) (dummy c v k n x set)) wff
 			#"E. c E. k E. n E. x ((sx_isNat x /\ natv x = n) /\ ((I = seq_cons c k /\ (sxt_letter c /\ (sxt_run u100 c k n J /\ X = sx_dName x))) \/ (I = seq_cons c k /\ (sxt_decimal c /\ (E. v (sxt_digit (Tb0 (Tb1 (Tb0 u1))) c v /\ sxt_run (Tb0 (Tb1 (Tb0 u1))) v k n J) /\ X = sx_dNumber x))) \/ (I = seq_cons sxt_hash (seq_cons sxt_x (seq_cons c k)) /\ (E. v (sxt_digit u10 c v /\ sxt_run u10 v k n J) /\ X = sx_dNumber x))))")
 		(def F sxt_lineEnd ((C class)) wff #"C = sxt_lf \/ C = sxt_cr")
