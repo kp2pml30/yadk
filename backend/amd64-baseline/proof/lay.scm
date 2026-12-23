@@ -72,10 +72,31 @@
 		(theorem F abg_keepsIn ((J K N M Q class)) #"M = Q -> ((sx_isNat M /\ paLT (natv M) (natv N) -> ab_quad_at J M = ab_quad_at K M) <-> (sx_isNat Q /\ paLT (natv Q) (natv N) -> ab_quad_at J Q = ab_quad_at K Q))"
 			'(:steps (by congr)))
 		(theorem F abg_keepsAt ((J K N M class)) #"abg_keeps J K N /\ ws_isSet M -> sx_isNat M /\ paLT (natv M) (natv N) -> ab_quad_at J M = ab_quad_at K M" (inst 'abg_keepsIn))
+		# the labels J have at M an address below Q; and so at each number below M, if it is not below N
+		(def F local abg_under ((J M Q class) (dummy r set)) wff #"E. r ((sx_isNat r /\ ab_quad_at J M = ab_quad r) /\ paLT (natv r) (natv Q))")
+		(theorem F abg_underCg ((J I M N Q class)) #"ab_quad_at J M = ab_quad_at I N -> (abg_under J M Q <-> abg_under I N Q)" '(!! exeqd r (aneq1d (aneq2d Teqeq1))))
+		(theorem F abg_underR ((J M Q R S class)) #"R = S -> ((sx_isNat R /\ ab_quad_at J M = ab_quad R) /\ paLT (natv R) (natv Q) <-> (sx_isNat S /\ ab_quad_at J M = ab_quad S) /\ paLT (natv S) (natv Q))"
+			'(:steps (by congr)))
+		(theorem F abg_underI ((J M Q R class)) #"(sx_isNat R /\ ab_quad_at J M = ab_quad R) /\ paLT (natv R) (natv Q) -> abg_under J M Q"
+			`(sylc (!! abs_spExI r abg_underR) ,(set-of (pth 'anl 'anl)) Lid))
+		(def F local abg_rises ((J N M Q class) (dummy m set)) wff #"A. m (sx_isNat m /\ paLT (natv m) (natv M) -> paLT (natv m) (natv N) \/ abg_under J m Q)")
+		(theorem F abg_risesIn ((J N M Q A B class))
+			#"A = B -> ((sx_isNat A /\ paLT (natv A) (natv M) -> paLT (natv A) (natv N) \/ abg_under J A Q) <-> (sx_isNat B /\ paLT (natv B) (natv M) -> paLT (natv B) (natv N) \/ abg_under J B Q))"
+			'(:steps (by congr)))
+		(theorem F abg_risesAt ((J N M Q A class)) #"abg_rises J N M Q /\ ws_isSet A -> sx_isNat A /\ paLT (natv A) (natv M) -> paLT (natv A) (natv N) \/ abg_under J A Q" (inst 'abg_risesIn))
+		(theorem F abg_ltNe ((M N class)) #"sx_isNat M /\ paLT (natv M) (natv N) -> ~ M = N"
+			`(mtd (Lsyl ordIrrefl ,(num 'anl)) (exp (mpbird (Lsyl ordLtCongR (Lsyl natvEq anr)) (Lsyl anr anl)))))
+		(theorem F abg_ltInc ((M N class)) #"(sx_isNat M /\ sx_isNat N) /\ paLT (natv M) (natv N) -> paLT (natv M) (natv (nat_inc N))"
+			`(mpbird (Lsyl ordLtCongR (Lsyl sxa_incV ,(pth 'anl 'anr))) ,(mp* 'ordTrans (num (pth 'anl 'anl)) 'anr `(Lsyl ordLtSuccSelf ,(num (pth 'anl 'anr))))))
+		(theorem F abg_ltMs ((A B class)) #"(pNat A /\ pNat B) /\ paLT A (ms B) -> paLT A B \/ A = B"
+			`(Lmpd (sylc ordSuccBound ,(pth 'anl 'anl) anr) (eord (exp (Lsyl orr (mpbid (Lsyl (imp pPeano2) (Lsyl anl anl)) anr))) (exp (Lsyl orl (mpbid (Lsyl (imp ordSucc) (Lsyl anl anl)) anr))))))
+		(theorem F abg_incLt ((M N class)) #"(sx_isNat M /\ sx_isNat N) /\ paLT (natv M) (natv (nat_inc N)) -> paLT (natv M) (natv N) \/ M = N"
+			`(Lmpd (Lsyl abg_ltMs (iand (iand ,(num (pth 'anl 'anl)) ,(num (pth 'anl 'anr))) (mpbid (Lsyl ordLtCongR (Lsyl sxa_incV ,(pth 'anl 'anr))) anr)))
+				(eord (a1i orl) (exp (Lsyl orr (sxn_syl3 natvInj ,(pth 'anl 'anl 'anl) ,(pth 'anl 'anl 'anr) anr))))))
 		# from the number N, the address P and the labels K they go on with D from M, Q and J, after the octets Y
 		(def F local abg_walked ((L D X N P K M Q J Y class)) wff
 			(string-append #"((sx_isNat M /\ natv M = pAdd (natv N) (natv (list_len X))) /\ (sx_isNat Q /\ natv Q = pAdd (natv P) (natv (list_len Y)))) /\ "
-				#"(((sx_isLabels J /\ (abs_lb K -> abs_lb J)) /\ abg_keeps J K N) /\ ((sx_isList sxt_Nat Y /\ (abs_lb L -> sx_isList abs_byte Y)) /\ "
+				#"(((sx_isLabels J /\ (abs_lb K -> abs_lb J)) /\ (abg_keeps J K N /\ abg_rises J N M Q)) /\ ((sx_isList sxt_Nat Y /\ (abs_lb L -> sx_isList abs_byte Y)) /\ "
 				#"(bl_lay (bl_all_sizes (list_append X D)) N P K = bl_lay (bl_all_sizes D) M Q J /\ "
 				"bl_blocks (list_append X D) (bl_all_sizes (list_append X D)) L P = list_append Y (bl_blocks D (bl_all_sizes D) L Q))))"))
 		(define tuple '("(ws_fst s)" "(ws_fst (ws_snd s))" "(ws_fst (ws_snd (ws_snd s)))" "(ws_snd (ws_snd (ws_snd s)))"))
@@ -108,7 +129,7 @@
 			(let* ((d (pth 'anl 'anl)) (n (pth 'anr 'anl)) (p (pth 'anr 'anr 'anl)) (k (pth 'anr 'anr 'anr)) (none `(Lsyl abs_appNilT ,(set-of d))) (sizes `(Lsyl bl_all_sizesEq ,none))
 					(plus (λ (x) (sym (tr '(Lsyl Taddeq2 (La1i abg_lenNil)) `(Dadd02 ,(num x)))))))
 				`(iand (iand (iand ,n ,(plus n)) (iand ,p ,(plus p)))
-					(iand (iand (iand ,k (La1i id)) (!! iald m (exp ,same))) (iand (iand ,nil-t (La1i (a1i sx_isList_Nil)))
+					(iand (iand (iand ,k (La1i id)) (iand (!! iald m (exp ,same)) (!! iald m (exp (Lsyl orl ,(pth 'anr 'anr)))))) (iand (iand ,nil-t (La1i (a1i sx_isList_Nil)))
 						(iand ,(mp* 'bl_layEq sizes same same same)
 							,(tr (mp* 'bl_blocksEq none sizes same same) (sym `(Lsyl abs_appNilT ,(set-of (mp* 'bl_blocksTy d `(Lsyl bl_all_sizesTy ,d) (pth 'anl 'anr) p)))))))))))
 		(theorem F abg_walkStep ((L D H R N P K M Q J Y class))
@@ -119,20 +140,24 @@
 					(own `(Lsyl abg_ownTy ,h)) (total `(Lsyl bl_totalTy ,own)) (text `(Lsyl abg_textIs (iand ,h (iand ,l ,p)))) (text-ty (fst (fst text))) (y-ty (pth 'anr 'anr 'anr 'anl 'anl)) (y-len `(Lsyl natvNat ,(len y-ty)))
 					(number (tr (pth 'anr 'anl 'anl 'anr) `(Lsyl Taddeq1 ,inc) `(DaddS1 ,(num n) ,(num r-len))
 						(sym (tr `(Lsyl Taddeq2 ,(tr `(Lsyl natvEq (Lsyl abg_blockCons ,all)) `(Lsyl sxa_incV ,r-len))) `(DaddS2 ,(num n) ,(num r-len))))))
-					(address (tr (pth 'anr 'anl 'anr 'anr) `(Lsyl Taddeq1 (sylc sxa_addV ,p ,total)) `(Daddass ,(num p) ,(num total) ,y-len)
-						(sym `(Lsyl Taddeq2 ,(tr `(sylc abs_lenAppV ,text-ty ,y-ty) `(Lsyl Taddeq1 ,(snd text)))))))
+					(sum (tr (pth 'anr 'anl 'anr 'anr) `(Lsyl Taddeq1 (sylc sxa_addV ,p ,total)) `(Daddass ,(num p) ,(num total) ,y-len)))
+					(address (tr sum (sym `(Lsyl Taddeq2 ,(tr `(sylc abs_lenAppV ,text-ty ,y-ty) `(Lsyl Taddeq1 ,(snd text)))))))
 					(labels `(exp (Lmpd ,(mp* 'abs_lbLabel (in k) 'anr (in n) (in `(Lsyl abs_quadQb ,p))) ,(in (pth 'anr 'anr 'anl 'anl 'anr)))))
 					# in /\ (sx_isNat m /\ paLT (natv m) (natv N))
-					(m-nat (pth 'anr 'anl)) (m-num (num m-nat)) (below (pth 'anr 'anr))
-					(ne `(mtd (Lsyl ordIrrefl ,m-num) (exp (mpbird (Lsyl ordLtCongR (Lsyl natvEq anr)) (Lsyl ,below anl)))))
-					(keeps `(!! iald m (exp ,(tr `(Lmpd (iand ,m-nat (mpbird (Lsyl ordLtCongR ,(in inc)) ,(mp* 'ordTrans m-num below `(Lsyl ordLtSuccSelf ,(in (num n))))))
-							(Lsyl abg_keepsAt (iand ,(in (pth 'anr 'anr 'anl 'anr)) (La1i ws_setSet))))
-						(mp* 'abs_atLabelNe (in k) (in n) m-nat (in `(Lsyl ab_quadTy ,p)) ne)))))
+					(m-nat (pth 'anr 'anl)) (keeps-at (λ (m lt) `(Lmpd (iand ,m ,lt) (Lsyl abg_keepsAt (iand ,(in (pth 'anr 'anr 'anl 'anr 'anl)) ,(set-of m)))))) (quad `(Lsyl ab_quadTy ,p))
+					(keeps `(!! iald m (exp ,(tr (keeps-at m-nat `(Lsyl abg_ltInc (iand (iand ,m-nat ,(in n)) ,(pth 'anr 'anr)))) (mp* 'abs_atLabelNe (in k) (in n) m-nat (in quad) '(Lsyl abg_ltNe anr))))))
+					# the block's own label: at N is P, which is below Q as its code is not empty
+					(own-at (tr (keeps-at (in n) `(mpbird (Lsyl ordLtCongR ,(in inc)) (Lsyl ordLtSuccSelf ,(in (num n))))) (in (mp* 'abs_atLabel k n quad))))
+					(some `(sylc ordNonzero ,(num total) (Lsyl abg_sizeSome (Lsyl abg_blockTy ,h)))) (climbs `(mpbird (Lsyl ordLtCongR ,sum) ,(mp* 'abs_lfLt1 (num p) (num total) y-len some)))
+					(rises `(!! iald m (exp (Lmpd (Lmpd anr (Lsyl abg_risesAt (iand ,(in (pth 'anr 'anr 'anl 'anr 'anr)) (La1i ws_setSet)))) (eord
+						(exp (Lmpd (Lsyl abg_incLt (iand (iand (Lsyl ,m-nat anl) ,(in (in n))) anr)) (eord (a1i orl) (exp (Lsyl orr (mpbird (Lsyl abg_underCg (sylc ab_quad_atEq ,same anr))
+							,(in (in `(Lsyl abg_underI (iand (iand ,(in p) ,own-at) ,(in climbs)))))))))))
+						(a1i orr))))))
 					(joined (app-cons all h r (set-of d))) (joined-ty (app-ty r d)) (all-ty `(sylc sx_isList_Cons ,h ,joined-ty))
 					(sizes (tr `(Lsyl bl_all_sizesEq ,joined) `(Lsyl abg_allCons ,all-ty))) (sizes-ty `(sylc sx_isList_Cons (Lsyl sx_isSizes_el ,own) (Lsyl bl_all_sizesTy ,joined-ty)))
 					(go (pth 'anr 'anr 'anr 'anr)) (rest-ty (mp* 'bl_blocksTy d `(Lsyl bl_all_sizesTy ,d) l (pth 'anr 'anl 'anr 'anl))))
 				`(iand (iand (iand ,(pth 'anr 'anl 'anl 'anl) ,number) (iand ,(pth 'anr 'anl 'anr 'anl) ,address))
-					(iand (iand (iand ,(pth 'anr 'anr 'anl 'anl 'anl) ,labels) ,keeps)
+					(iand (iand (iand ,(pth 'anr 'anr 'anl 'anl 'anl) ,labels) (iand ,keeps ,rises))
 						(iand (iand (sxn_syl3 list_appendTy ,text-ty ,y-ty ,nat-sized)
 								(exp (sxn_syl3 list_appendTy (Lmpd anr ,(in (snd (fst text)))) (Lmpd anr ,(in (pth 'anr 'anr 'anr 'anl 'anr))) (La1i abs_byteSized))))
 							(iand ,(tr (mp* 'bl_layEq sizes same same same) (mp* 'abg_layCons sizes-ty (set-of n) (set-of p) (set-of k)) (fst go))
@@ -161,7 +186,7 @@
 		# the number M of H, its address Q, the octets X before its code and Y after it
 		(def F local abg_put ((L B A H N P K M Q X Y class)) wff
 			(string-append #"((sx_isNat M /\ natv M = pAdd (natv N) (natv (list_len A))) /\ (sx_isNat Q /\ natv Q = pAdd (natv P) (natv (list_len X)))) /\ "
-				#"((ab_quad_at (sx_arg2 (bl_lay (bl_all_sizes B) N P K)) M = ab_quad Q /\ "
+				#"(((ab_quad_at (sx_arg2 (bl_lay (bl_all_sizes B) N P K)) M = ab_quad Q /\ abg_rises (sx_arg2 (bl_lay (bl_all_sizes B) N P K)) N M Q) /\ "
 					#"natv (sx_arg1 (bl_lay (bl_all_sizes B) N P K)) = pAdd (pAdd (natv Q) (natv (bl_total (abg_own H)))) (natv (list_len Y))) /\ "
 				#"(((sx_isList sxt_Nat X /\ sx_isList sxt_Nat Y) /\ (abs_lb L -> sx_isList abs_byte X /\ sx_isList abs_byte Y)) /\ "
 				"bl_blocks B (bl_all_sizes B) L P = list_append X (list_append (abg_text H L Q) Y)))"))
@@ -181,11 +206,16 @@
 					(sizes `(Lsyl abg_allCons ,all)) (sizes-ty `(sylc sx_isList_Cons (Lsyl sx_isSizes_el (Lsyl abg_ownTy ,h)) (Lsyl bl_all_sizesTy ,c)))
 					(laid (tr (one 'anr 'anr 'anr 'anl) (mp* 'bl_layEq sizes same same same) (mp* 'abg_layCons sizes-ty (set-of m) (set-of q) (set-of j)) (mp* 'bl_layEq `(Lsyl bl_all_sizesEq ,end) same same same)
 						(two 'anr 'anr 'anr 'anl) (mp* 'bl_layEq no-sizes same same same) (none 'abg_layNil (set-of r) (set-of s) (set-of v))))
-					(kept `(Lmpd (iand ,m (mpbird (Lsyl ordLtCongR (Lsyl sxa_incV ,m)) (Lsyl ordLtSuccSelf ,(num m)))) (Lsyl abg_keepsAt (iand ,(two 'anr 'anl 'anr) ,(set-of m)))))
+					(labels (tr `(Lsyl sxx_arg2Eq ,laid) '(La1i sx_arg2Node)))
+					(kept `(Lmpd (iand ,m (mpbird (Lsyl ordLtCongR (Lsyl sxa_incV ,m)) (Lsyl ordLtSuccSelf ,(num m)))) (Lsyl abg_keepsAt (iand ,(two 'anr 'anl 'anr 'anl) ,(set-of m)))))
+					(in (λ (p) `(Lsyl ,p anl))) (i (pth 'anr 'anl))
+					(as-was (tr `(sylc ab_quad_atEq ,(in labels) ,same) `(Lmpd (iand ,i (Lsyl abg_ltInc (iand (iand ,i ,(in m)) ,(pth 'anr 'anr)))) (Lsyl abg_keepsAt (iand ,(in (two 'anr 'anl 'anr 'anl)) ,(set-of i))))
+						(mp* 'abs_atLabelNe (in j) (in m) i (in quad) '(Lsyl abg_ltNe anr))))
+					(rises `(!! iald m (exp (Lmpd (Lmpd anr (Lsyl abg_risesAt (iand ,(in (one 'anr 'anl 'anr 'anr)) (La1i ws_setSet)))) (eord (a1i orl) (exp (Lsyl orr (mpbird (Lsyl abg_underCg ,(in as-was)) anr))))))))
 					(rest (tr (mp* 'bl_blocksEq end `(Lsyl bl_all_sizesEq ,end) same same) (two 'anr 'anr 'anr 'anr)
 						`(sylc list_appendEq ,same ,(none 'abg_blocksNil '(La1i (ax_mp sx_Nil_set bl_all_sizesSet)) (set-of l) (set-of s))) `(Lsyl (ax_mp sxt_NatSized abg_appNil) ,y-ty))))
 				`(iand ,(one 'anl)
-					(iand (iand ,(tr `(sylc ab_quad_atEq ,(tr `(Lsyl sxx_arg2Eq ,laid) '(La1i sx_arg2Node)) ,same) kept (mp* 'abs_atLabel j m quad))
+					(iand (iand (iand ,(tr `(sylc ab_quad_atEq ,labels ,same) kept (mp* 'abs_atLabel j m quad)) ,rises)
 							,(tr `(Lsyl natvEq ,(tr `(Lsyl sxx_arg1Eq ,laid) '(La1i sx_arg1Node))) (two 'anl 'anr 'anr) `(Lsyl Taddeq1 (sylc sxa_addV ,q ,total))))
 						(iand (iand (iand ,x-ty ,y-ty) (exp (iand (Lmpd anr (Lsyl ,(one 'anr 'anr 'anl 'anr) anl)) (Lmpd anr (Lsyl ,(two 'anr 'anr 'anl 'anr) anl)))))
 							,(tr (one 'anr 'anr 'anr 'anr) `(sylc list_appendEq ,same ,(tr (mp* 'bl_blocksEq same sizes same same) (mp* 'abg_blocksCons all sizes-ty (set-of l) (set-of q))
