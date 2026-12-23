@@ -165,7 +165,9 @@
 								"(import-unit P lemmas:F)\n(import-unit P top:F)\n"
 								# apart, so that the environment of the goals has them
 								"(generate P (λ (env param) '" (str (sx-cmd-defs in-defs)) "))\n"
-								"(generate P (λ (env param) (sx-cmd-goals env '" (str call) " " (str (length in-defs)) " '" (str facts) " '" (str (field cmd 'options)) " " (if mutation "#true" "#false") ")))\n"
+								# for cmd/sxc-elf.sh, which puts equations of parts of the run there
+								"(define also '())\n"
+								"(generate P (λ (env param) (sx-cmd-goals env '" (str call) " " (str (length in-defs)) " '" (str facts) " '" (str (field cmd 'options)) " " (if mutation "#true" "#false") " also)))\n"
 								"(define main (proof-main P))\n")))
 					(put-file "untrusted.out" run)
 					(put-file "request" (string->bytes (string-append (symbol->string name) "\n" (symbol->string mode) "\n")))
