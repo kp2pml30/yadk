@@ -2,7 +2,7 @@
 # the machine, with names X + 2 for `ol_x X`. FACTS has the types of the parts that stay, as (TERM . PROOF)
 (define-library (backend object proof text)
 	(import (owl toplevel) (only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv))
-	(export decoder numeral)
+	(export decoder op-decoder numeral)
 	(begin
 		(define same '(La1i mEqId))
 		(define (cat . xs) (string->symbol (string-concatenate (map (λ (x) (if (symbol? x) (symbol->string x) x)) xs))))
@@ -18,9 +18,10 @@
 		# The model has an op as a pair of tags, so many, then the operands with these numbers
 		(define ops
 			'((sx_bConst 2 0 1) (sx_bAddr 2 0) (sx_bAdd 2 1 2) (sx_bSub 2 1 2) (sx_bEq 2 0 1) (sx_bLtu 2 0 1) (sx_bZext 2 0 1)
-				(sx_bTrunc 2 0 1) (sx_bShl 2 1 2) (sx_bLshr 2 0 1) (sx_bWord 2 0) (sx_bLoad 2 0 1) (sx_bStore 2 0 1 2)))
+				(sx_bTrunc 2 0 1) (sx_bShl 2 1 2) (sx_bLshr 2 0 1) (sx_bWord 2 0) (sx_bLoad 2 0 1) (sx_bStore 2 0 1 2)
+				(sx_bForget 2 0 1) (sx_bRead 2 0 1 2) (sx_bWrite 2 0 1 2) (sx_bMmap 2 0)))
 		# VALUES, if given, has proofs of the values of terms that are others than the usual ones
-		(define (decoder facts . values)
+		(define (decoders facts values)
 			(define (value t r) (let ((v (and (pair? values) (assoc t (car values))))) (if v (cons (car r) (cdr v)) r)))
 			(define (nat t) (value t (nat-of t)))
 			(define (nat-of t)
@@ -57,4 +58,6 @@
 							((sx_bJumpInd) (node 'sx_isBTerm_bJumpInd 'sxd_termJumpInd (list same) (list (nat (cadr t)) (args (caddr t)))))
 							((sx_bExit) (node 'sx_isBTerm_bExit 'sxd_termExit (list same same) (list (nat (cadr t)))))
 							(else (error "decoder: no body" t))))))
-			term)))
+			(cons term op))
+		(define (decoder facts . values) (car (decoders facts values)))
+		(define (op-decoder facts . values) (cdr (decoders facts values)))))
