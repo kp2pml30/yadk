@@ -1,0 +1,21 @@
+import "rel.mm0";
+import "moveeqs.mm0";
+import "places.mm0";
+theorem abl_listCase (T X: class) {a b: set}: $ sx_isList T X -> X = sx_Nil \/ E. a E. b ((a e. T /\ sx_isList T b) /\ X = sx_Cons a b) $;
+theorem abl_slotI (B C Q A Y: class): $ (sx_isList sxt_Slot B /\ sx_isList sxt_Slot C) /\ Q = list_append B (sx_Cons (sx_slot A Y) C) -> abl_slotAt Q A Y $;
+theorem abl_slotNil (A Y: class): $ ws_isSet A /\ ws_isSet Y -> ~ abl_slotAt sx_Nil A Y $;
+theorem abl_slotCons (H R A Y: class): $ (H e. sxt_Slot /\ sx_isList sxt_Slot R) /\ (ws_isSet A /\ ws_isSet Y) ->
+  (abl_slotAt (sx_Cons H R) A Y <-> H = sx_slot A Y \/ abl_slotAt R A Y) $;
+theorem abl_slotCat (Q R A Y: class): $ sx_isList sxt_Slot R /\ (ws_isSet A /\ ws_isSet Y) -> sx_isList sxt_Slot Q ->
+  (abl_slotAt (list_append Q R) A Y <-> abl_slotAt Q A Y \/ abl_slotAt R A Y) $;
+--| The register `A` is not in the queue `Q`
+def abl_out (Q A: class) {.z: set}: wff = $ A. z ~ abl_slotAt Q A z $;
+--| The queue `Q` has registers for names, each one once
+def abl_queue (Q: class) {.a .y .z .b .c: set}: wff =
+  $ A. a A. y A. b A. c ((sx_isList sxt_Slot b /\ sx_isList sxt_Slot c) /\ Q = list_append b (sx_Cons (sx_slot a y) c) ->
+     abl_home a /\ A. z (~ abl_slotAt b a z /\ ~ abl_slotAt c a z)) $;
+theorem abl_queueNil: $ abl_queue sx_Nil $;
+theorem abl_queueCons (H R: class): $ H e. sxt_Slot /\ sx_isList sxt_Slot R ->
+  (abl_queue (sx_Cons H R) <-> (abl_home (sx_arg1 H) /\ abl_out R (sx_arg1 H)) /\ abl_queue R) $;
+theorem abl_queueSnoc (Q D X: class): $ (sx_isNat D /\ sx_isNat X) /\ abl_home D -> sx_isList sxt_Slot Q ->
+  abl_queue Q /\ abl_out Q D -> abl_queue (list_append Q (sx_Cons (sx_slot D X) sx_Nil)) $;
