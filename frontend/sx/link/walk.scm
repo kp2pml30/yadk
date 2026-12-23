@@ -36,6 +36,11 @@
 				(h2 #"G /\ slk_ok V -> slk_sel C L R B V M X"))
 			#"G -> slk_gv C L (sx_eMatch A R B) M X" '(slk_gvMatch he hg h1 (Lmpd (Lsyl anl h1) (exp h2))))
 
+		(theorem F slk_gvCallTo
+			((G wff) (C L N A M X Y class) (he #"sx_isSExp (sx_eCall N A)") (hg #"xSet M") (h1 #"G -> slk_gvs C L A M Y")
+				(h2 #"G -> slk_oks Y -> slk_run C L N Y X"))
+			#"G -> slk_gv C L (sx_eCall N A) M X" '(slk_gvCall he hg h1 (Lmpd (Lsyl anl h1) h2)))
+
 		# -- Cases of `ws_if`
 		(define (by-cases yes no) `(Lmpd (La1i em) (eord (exp ,yes) (exp ,no))))
 		(theorem F slkSelAs ((C L R B V M X Y class)) #"X = Y -> (slk_sel C L R B V M X <-> slk_sel C L R B V M Y)" '(:steps (by congr)))
@@ -95,7 +100,7 @@
 		# -- Tables: the number N of the name S is behind that of T
 		(theorem F slk_nameTo ((S T M N C class) (hs #"ws_isSet S") (hn #"ws_isSet N") (n #"~ S = T") (h #"sxb_ap C S = N")) #"sxb_ap (slk_name T M C) S = N"
 			'(mEqTr (slkNamePast hs (ax_mp (ax_mp hn (ax_mp (ax_mp h Teqcom) sxx_setEq)) Lid) n) h))
-		(theorem F slk_nameNat ((T X N C S class) (h #"sx_isNat X /\ natv X = N") (e #"sxb_ap C S = N")) #"sxb_ap C S = natv X" '(mEqTr e (ax_mp (ax_mp h anr) Teqcom)))
+		(theorem F slk_nameNat ((X N C S class) (h #"sx_isNat X /\ natv X = N") (e #"sxb_ap C S = N")) #"sxb_ap C S = natv X" '(mEqTr e (ax_mp (ax_mp h anr) Teqcom)))
 
 		# -- A program at its input, by its function 0
 		(theorem F slkFnCk ((P N J V U W class) (k set)) #"N = J /\ V = U -> (slk_to P (sxm_rt V (pr (sxm_kCall N) k)) (sxm_rt W k) <-> slk_to P (sxm_rt U (pr (sxm_kCall J) k)) (sxm_rt W k))"

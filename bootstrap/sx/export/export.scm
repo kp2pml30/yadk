@@ -27,7 +27,7 @@
 		(bootstrap sx export util)
 		(bootstrap sx export prove))
 	(export sx-export sx-export-items sx-exported fn-exported class-pred type-class with-calls call-goal typeof-of set-of-fact pat-test pat-binds
-		def-name value-params subst-term proj pack rec-sites)
+		def-name value-params subst-term proj pack unpack rec-sites infer-tvars cong-walk proj-pr)
 	(begin
 
 		# --Equality up to the names of variables
@@ -1924,7 +1924,8 @@
 													(if why (cons (cons (def-name (car (car cs)) (cdr (car cs))) why) drops) drops)))))))
 							(if (eq? typing 'drops) (cdr defs) (fresh-items no env (append syms types (car defs)))))))))
 
-		# the world of an export of PROG with PREFIX that is in ENV: (values FNS ORDER W), ORDER the functions, its deps' too, callees first
+		# the world of an export of PROG with PREFIX that is in ENV: (values FNS ORDER W TABLE), ORDER the functions, its deps' too,
+		# callees first, TABLE the congruences of cong-walk
 		(define (sx-exported no env prog prefix dep-prefixes)
 			(lets ((prog (renamed no prog prefix dep-prefixes))
 					(all-progs (append (sx-program-deps prog) (list prog)))
@@ -1932,7 +1933,8 @@
 					(fns (append-map sx-program-fns all-progs))
 					(roots (append (map (λ (f) (cons f '())) (filter (λ (f) (null? (sx-fn-fn-params f))) fns))
 							(append-map (λ (p) (map (λ (i) (cons (fn-of fns (cadr i)) (caddr i))) (sx-program-instances p))) all-progs))))
-				(values fns (fn-order no fns fns roots '())
-					(make-world no (map (λ (t) (list (sx-type-name t) (sx-type-params t) (sx-type-shapes t))) types) types (λ (s) (env-thm env s))))))
+				(lets ((tdecls (map (λ (t) (list (sx-type-name t) (sx-type-params t) (sx-type-shapes t))) types)) (order (fn-order no fns fns roots '()))
+						(w (make-world no tdecls types (λ (s) (env-thm env s)))))
+					(values fns order w (base-table env w tdecls order)))))
 
 		(define (sx-export prog . opts) (λ (env param) (apply sx-export-items (cons env (cons prog opts)))))))
