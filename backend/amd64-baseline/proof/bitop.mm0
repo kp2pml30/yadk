@@ -1,0 +1,15 @@
+import "../../amd64-bootstrap/proof/form.mm0";
+import "../../amd64-bootstrap/proof/opstore1.mm0";
+import "octetop.mm0";
+import "operand.mm0";
+import "split.mm0";
+--| `SETcc` of the opcode `O` finds `B` in the flags `F`: SETE in ZF, SETB in CF
+def abl_cc (O F B: class): wff = $ (O = cpu_x94 /\ cpu_bit F u40 B \/ O = cpu_x92 /\ cpu_bit F u1 B) /\ (B = mz \/ B = u1) $;
+theorem abl_goSetcc (G: wff) (N X W O Y: class) (p r k: set) {s: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> ((a64_at W p mz x_escape /\ a64_at W p u2 cpu_xC0) /\ a64_at W p u1 O) /\ (abl_cc O (x_reg r x_flags) Y /\ pNat (x_reg r x_rax)) $)
+  (hx: $ G /\ cpu_low8 r s x_rax Y -> abl_go N X (pAdd p (Tb1 u1)) s k $): $ G -> abl_go N X p r k $;
+--| `bl_bit`: it goes to `D`, after which rax may have changed
+theorem abl_doBit (G: wff) (N X V E L T O D Y: class) (r k: set) {t s: set}
+  (hr: $ G -> abl_num D /\ (abl_cc (natv O) (x_reg r x_flags) Y /\ pNat (x_reg r x_rax)) $)
+  (hx: $ G /\ (abl_others x_rax r t /\ x_movEffect t s (natv D) Y) -> abl_does N X V E L T sx_Nil s k $):
+  $ G -> abl_does N X V E L T (bl_bit O D) r k $;
