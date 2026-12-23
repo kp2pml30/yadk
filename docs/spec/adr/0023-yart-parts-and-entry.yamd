@@ -52,6 +52,12 @@ where they name #code{yart_proc_start} and its parameters, and ADR20.39 where it
 		#item: #strong{ADR23.13} The name #code{yart_unix} for the part of the entry
 		#item
 			#strong{ADR23.14} 1 list of handles, with the directories after the 3 streams: they are 2 slots
+		#item
+			#strong{ADR23.19} A kind that can only be read, for the object of ADR23.5: how a maker would fill such an object,
+			or an array, is a problem of its own
+		#item
+			#strong{ADR23.20} Events from the ops of a bottom only. A program is proven against the traces of what it calls,
+			and what is below must satisfy those axioms, so ADR20.8 and ADR21.7 stay
 
 #section{Consequences}
 	#list(style: "-")
@@ -60,6 +66,6 @@ where they name #code{yart_proc_start} and its parameters, and ADR20.39 where it
 			only #code{flush} promises output and gives a result
 		#item: #strong{ADR23.16} Y7.4, YR10.4 and YU3.4 change
 		#item
-			#strong{ADR23.17} A right is about a whole value (ADR22.9, proposed), and an object of #code{ref} is always
-			writable (YR8.4). What "no right to write" then forbids is open (YTD10)
-		#item: #strong{ADR23.18} Open: YTD1 to YTD14 of #doc-ref("yart/index"), of which YTD1 to YTD9 are proposals
+			#strong{ADR23.17} An object of #code{ref} is always writable (YR8.4), so a program that tests the kind can write
+			the object of ADR23.5. It harms only itself: #code{yart-impl} never relies on that object after the start
+		#item: #strong{ADR23.18} Open: YTD1 to YTD14 of #doc-ref("yart/index")
