@@ -14,8 +14,8 @@
 # - the libraries: ya-elab's (core, mm0, out) and the committed ones, in 1 tree
 # - ya-elab --out on the result cache; copies of 1 file in 2
 #   tasks share a cache entry when their transpiled text and imports are the same
-# - with --cold --test on a cache of this run alone, empty at its start: every theorem is proved in this run,
-#   those of a big task in steps, a process each, before the run that joins them
+# - with --cold --test on a cache of this run alone, empty at its start: every theorem is proved in this run.
+#   --cold uses at most 4 workers unless YA_LISP_JOBS says, as each holds a heap
 # - our MMB, as YA_MMB says (proof-gate.sh): written from the proofs in memory, the default, or
 #   converted from our MMU. An MMU is made besides only to compare statements, of a transpiled task
 #   or with --switch, and then it must be the MMU of the judged MMB (mm0-rs's stripped MMB of it)
@@ -100,7 +100,11 @@ time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
-((${#cold[@]} == 0)) || CACHE=$s/cache
+if ((${#cold[@]})); then
+	CACHE=$s/cache
+	cpus=$(nproc)
+	export YA_LISP_JOBS=${YA_LISP_JOBS:-$((cpus < 4 ? cpus : 4))}
+fi
 opts=(--cache "$CACHE")
 start=$SECONDS
 
@@ -136,7 +140,6 @@ rs-failed() {
 # mm0-rs makes the judged MMB
 mmu() {
 	[[ $out_format != mmu ]] || return 0
-	((${#cold[@]} == 0)) || out_format=mmu fill
 	"$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/mmu.out" 2>&1 &&
 		compare_stripped_mmb "$o/out.mmu" "$o/out.stripped.mmb" ||
 		fail "$1: our MMU is not the judged MMB's" "$(tail -2 "$o/mmu.out")"
@@ -166,42 +169,6 @@ stage() {
 	*) return 1 ;;
 	esac
 	echo "$out"
-}
-
-# prove-units UNIT...: the units' theorems and those of their closures into the result cache, for a run that writes
-# $out_format. It judges nothing: a theorem that fails here fails again in the run that joins them
-prove-units() {
-	local i code=0
-	(($#)) || return 0
-	{
-		echo '(import (core file) (core main)'
-		for ((i = 1; i <= $#; i++)); do echo "	(prefix (only (${!i}) F) u$i:)"; done
-		printf ')\n(define P (proof-file "step.mm0"))\n'
-		for ((i = 1; i <= $#; i++)); do echo "(import-unit P u$i:F)"; done
-		echo '(define main (proof-main P))'
-	} >"$o/step.scm"
-	"$lisp" "$o/step.scm" check --out "$o/step.$out_format" "${opts[@]}" >"$o/step.out" 2>&1 || code=$?
-	# 1: step.mm0, which is empty, has not what the units declare
-	((code <= 1)) && grep -q '^cache: ' "$o/step.out" || fail "$t: a step of the cold run: exit $code" "$(tail -3 "$o/step.out")"
-}
-
-# fill: the task's closure proved into the result cache, by a process per step_size octets of source in import order,
-# as a process holds all that it proves; nothing for a closure of 1 step
-step_size=800000
-fill() {
-	local f size=0 units=() t0=$EPOCHREALTIME
-	(($(find -H "${dirs[@]/#/$o/}" -name '*.scm' -exec cat {} + | wc -c) > step_size)) || return 0
-	: >"$o/step.mm0"
-	"$lisp" elab/import-order.scm "$o" "${lib// //}.scm" >"$o/order" || fail "$t: the import order of its libraries"
-	while read -r f; do
-		! grep -qE '^\s*\(define F \(unit "' "$o/$f" || units+=("$(tr / ' ' <<<"${f%.scm}")")
-		size=$((size + $(stat -c %s "$o/$f")))
-		((size >= step_size)) || continue
-		prove-units "${units[@]}"
-		size=0 units=()
-	done <"$o/order"
-	prove-units "${units[@]}"
-	awk -v f="$out_format" -v a="$t0" -v b="$EPOCHREALTIME" 'BEGIN { printf "%s-steps %.2f\n", f, b - a }' >>"$s/T.time"
 }
 
 # edited NAME UNIT: the task's tree with control NAME's edits (controls.py) in ct, $o.ctl.NAME, its
@@ -263,7 +230,6 @@ for t in "${tasks[@]}"; do
 	fi
 	cp -r "$o" "$o.bad"
 	[[ ! -e $d/$t.controls ]] || cp -r "$o" "$o.ctl"
-	((${#cold[@]} == 0)) || fill
 	code=0
 	timed ya-elab "$lisp" "$o/top.scm" check --out "$o/out.$out_format" "${opts[@]}" >"$o/elab.out" 2>&1 || code=$?
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
