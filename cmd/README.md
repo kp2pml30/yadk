@@ -13,6 +13,8 @@ cmd/sxv.sh cat.sx cat.elf cat.run --says bootstrap/sx-compiler/top/cat-says
 
 `cat.run/joined.mm0` then ends with the theorem `sxv_cat_says`, which has no premise about the compiler, the text or the ELF: what the octets `sxv_out` write is a start of what they read, and all of it after exit 0. UNIT states it for any `Text` and `Elf` with 3 premises, which `sxc-elf.sh` takes from the run: the text is octets, `sxv_main` gives the ELF for it, and its program is the one that UNIT names. The third comes from the evaluation of the second, so it costs nothing. A text of another program is refused, also when only a variable has another name
 
+`sxv.sh` ends with success only when `mm0-c` accepts the theorems, `joined.mm0` trusts just the primitives of `elab/hello/primitives.allow`, so UNIT adds no axiom, and the octets of `sxv_text` and `sxv_out` in it are those of `TEXT` and `OUT`
+
 ## A large program
 
 A text of 6.6 KB takes about half an hour on 1 thread, one of 70 KB hours. Run such a compile as a service of its own, so that it outlives the terminal and running out of memory ends nothing else:
@@ -27,7 +29,7 @@ systemd-run --user --unit=sxv-big --collect -p MemoryMax=16G -p MemorySwapMax=0 
 ```
 
 - **Sources**: a tree that nobody edits while it runs, as every step reads its files
-- **Progress**: `run/run/prove.log`, a line each `YA_PROVE_PROGRESS` theorems; then `run/prove.log` for the final theorem. `log` ends with `mm0-c accepts sxv_elf`
+- **Progress**: `run/run/prove.log`, a line each `YA_PROVE_PROGRESS` theorems; then `run/prove.log` for the final theorem. `log` ends with `sxv: sxv_text is ..`, after `mm0-c accepts sxv_elf`
 - **Stop**: `systemctl --user stop sxv-big`
 - **Resume**: the same command. The theorems of finished batches come from the cache, those after them are proved again. A change of the `ya-elab` binary or of what the theorems use makes them miss
 - **Threads**: `YA_LISP_JOBS`, each with a heap of its own. 1 needs the least memory

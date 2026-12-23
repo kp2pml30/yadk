@@ -8,7 +8,8 @@
 # of IN, as bootstrap/sx-compiler/top/cat-says: each theorem T of UNIT.mm0 that begins with (Text Elf: class) and has
 # the premises t, r and p of `scs_run` (bootstrap/sx-compiler/top/says) becomes theorem sxv_T at sxv_text and sxv_out
 # without them. DIR/proof.mmb is the proof, which mm0-c judges against DIR/joined.mm0,
-# the .mm0 files of this tree joined and cut to what the theorems refer to. The run's theorems come from the result
+# the .mm0 files of this tree joined and cut to what the theorems refer to, which trusts the primitives of
+# elab/hello/primitives.allow and no other. The run's theorems come from the result
 # cache: RUN is not imported as a unit, as a unit's theorems are proved again. YA_ELAB and MM0_C are the programs to
 # run, else the flake's
 set -euo pipefail
@@ -49,7 +50,7 @@ else
 fi
 names=${c}_elf also= imports=() closed=()
 if [[ -n $unit ]]; then
-	[[ $c == sxv && $unit =~ ^[A-Za-z0-9_.+/-]+$ && -f $unit.mm0 ]] || { echo "sxc-elf: $unit is no unit about a run of cmd/sxv.scm" >&2; exit 2; }
+	[[ $c == sxv && $unit =~ ^[A-Za-z0-9_.+/-]+$ && $unit != /* && /$unit/ != */../* && -f $unit.mm0 ]] || { echo "sxc-elf: $unit is no unit about a run of cmd/sxv.scm" >&2; exit 2; }
 	imports=("$unit")
 	# NAME, the binders but the first, the program and the statement of each such theorem
 	premises='\(t: \$ sx_isList abs_byte Text \$\) \(r: \$ sxv_main Text = sx_ok Elf \$\) \(p: \$ ex_program \(sx_arg1 \(rd_text Text\)\) = sx_Some (\w+) \$\)'
@@ -62,6 +63,7 @@ if [[ -n $unit ]]; then
 	[[ $(grep -c "^(define also '())\$" "$run/proof.scm") == 1 ]] || { echo "sxc-elf: $1/proof.scm has no place for the program of the text" >&2; exit 1; }
 fi
 mkdir -p -- "$dir"
+rm -f -- "$dir/joined.mm0" "$dir/proof.mmb"
 {
 	grep '^import ' "$run/claim.mm0"
 	printf "import \"$tree/%s.mm0\";\n" "$elf" "${imports[@]}"
@@ -84,7 +86,7 @@ mkdir -p -- "$dir"
 		"'(ax_mp sx_cmd_result (ax_mp sx_cmd_t0 (!! $proof)))"
 	for t in "${closed[@]}"; do
 		IFS=$'\t' read -r name binders _ states <<<"$t"
-		bound=$(grep -oE '\{[^}]*\}' <<<"$binders" | tr -d '{}' | cut -d : -f 1 | tr '\n' ' ')
+		bound=$({ grep -oE '\{[^}]*\}' <<<"$binders" || true; } | tr -d '{}' | cut -d : -f 1 | tr '\n' ' ')
 		binders=$(sed -E 's/\{([^:}]*): (\w+)\}/(bound \1 \2)/g; s/\(([^:)]*): (\w+)\)/(\1 \2)/g' <<<"$binders")
 		printf "(theorem P pub sxv_%s (%s)\n\t#\"%s\"\n\t'(!! %s %ssx_cmd_t0 sx_cmd_result sxv_program))\n" "$name" "$binders" "$states" "$name" "$bound"
 	done
@@ -95,5 +97,10 @@ cache=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
 	${YA_PROVE_PROGRESS:+--progress "$YA_PROVE_PROGRESS"} >"$dir/prove.log" 2>&1 || { tail -20 "$dir/prove.log" >&2; exit 1; }
 "$lisp" elab/mm0-join.scm "$dir/claim.mm0" "$dir/full.mm0"
 "$lisp" elab/mm0-prune.scm "$dir/full.mm0" "$dir/proof.mmb.keep" "$dir/joined.mm0" >"$dir/prune.log"
+"$lisp" elab/hello-audit.scm "$dir/joined.mm0" >"$dir/prims" || { tail -5 "$dir/prims" >&2; exit 1; }
+diff elab/hello/primitives.allow "$dir/prims" >&2 || { echo "sxc-elf: $2/joined.mm0 trusts other primitives" >&2; exit 1; }
+for name in ${names//,/ }; do
+	grep -q "^theorem $name[ :]" "$dir/joined.mm0" || { echo "sxc-elf: no theorem $name in $2/joined.mm0" >&2; exit 1; }
+done
 "$mm0c" "$dir/proof.mmb" <"$dir/joined.mm0"
 echo "sxc-elf: mm0-c accepts ${names//,/ }, $(stat -c %s "$dir/proof.mmb") bytes"
