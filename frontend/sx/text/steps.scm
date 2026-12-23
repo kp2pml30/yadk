@@ -93,6 +93,11 @@
 		(theorem F sx_arg1Eq ((X Y class)) #"X = Y -> sx_arg1 X = sx_arg1 Y" '(Lsyl ws_fstEq ws_sndEq))
 		(theorem F sx_arg2Eq ((X Y class)) #"X = Y -> sx_arg2 X = sx_arg2 Y" '(Lsyl ws_fstEq (Lsyl ws_sndEq ws_sndEq)))
 		(theorem F sx_arg3Eq ((X Y class)) #"X = Y -> sx_arg3 X = sx_arg3 Y" '(Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl ws_sndEq ws_sndEq))))
+		(theorem F sxsAmong ((C X class))
+			#"sx_sized X /\ (ws_isSet C /\ ws_isSet X) -> rd_among C X = ws_if (sx_head X = sym_Nil) sx_False (ws_if (nat_eq C (sx_arg1 X) = sx_True) sx_True (rd_among C (sx_arg2 X)))"
+			(tr '(sylc rd_among_eq (Lsyl anl anr) (Lsyl anr anr)) (tr (sized sx)
+				`(sxn_syl3 ws_ifEq ,(hd sx) ,refl (sxn_syl3 ws_ifEq (Lsyl Teqeq1 (sylc nat_eqEq ,fx ,(on 'sx_arg1Eq sx))) ,refl
+					,(tr '(La1i rd_among__rc_app) `(sylc rd_amongEq ,fx ,(on 'sx_arg2Eq sx))))))))
 		(theorem F sxsRev ((X R class))
 			#"sx_sized X /\ (ws_isSet X /\ ws_isSet R) -> rd_rev X R = ws_if (sx_head X = sym_dPair) (rd_rev (sx_arg2 X) (sx_dPair (sx_arg1 X) R)) R"
 			(tr '(sylc rd_rev_eq (Lsyl anl anr) (Lsyl anr anr)) (tr (sized fx)
