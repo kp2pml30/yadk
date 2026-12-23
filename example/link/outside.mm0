@@ -1,0 +1,11 @@
+import "never.mm0";
+--| What a library does outside belongs to its import. This one has the name 1, which never answers: it exits with 7. So it does what
+--| its import says only if that lists the exit, and a client that is linked with it can know of it
+def os_c: class = $ pr (Tb0 (Tb1 u4)) mz $;
+def os_body: class = $ yb_let u1 (yb_const u40 (Tb1 (Tb1 u1))) (linux_amd64_exit u1) $;
+def os_prog: class = $ yb_set mz u1 (pr (sxd_from1 mz) os_body) $;
+def os_C: class = $ nv_C os_c (linux_amd64_exitEvent (Tb1 (Tb1 u1))) $;
+theorem os_listed (P1 N X Q R: class):
+  $ yl_does (yl_lo P1 os_prog N) (yl_loStep P1 os_prog N X Q R) os_prog (nv_N u1 os_c) (nv_Q os_c) mz (yl_cause (nv_Q os_c) mz os_C) $;
+theorem os_hidden (P1 N X Q R: class):
+  $ ~ yl_does (yl_lo P1 os_prog N) (yl_loStep P1 os_prog N X Q R) os_prog (nv_N u1 os_c) (nv_Q os_c) mz (yl_cause (nv_Q os_c) mz mz) $;

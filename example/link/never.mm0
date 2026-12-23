@@ -1,0 +1,14 @@
+import "linked.mm0";
+--| An interface of 1 call that never answers: the name `B`, without parameters, has the contract `C`, which is its event as well
+def nv_N (B C: class) (.w: set): class = $ {w | w = pr B (pr (sxd_from1 mz) C)} $;
+def nv_X (C: class) (.w: set): class = $ {w | w = C} $;
+def nv_Q (C: class) (.w .h .m .g: set): class = $ {w | E. h E. m E. g w = pr C (pr (yl_at h m g) C)} $;
+--| `C` causes `E` and nothing else
+def nv_C (C E: class) (.w: set): class = $ {w | w = pr C E} $;
+--| Its call ends the run
+theorem nv_call (P K Z V B C: class) (h m g l x: set) (hB: $ xSet B $) (hC: $ xSet C $) (no: $ ~ C = mz $): $
+  (yb_types g = sxd_from1 mz /\ (pr V l e. K /\ pr V (pr C l) e. K)) /\ x = pr (yo_state h m g (yl_out B)) l ->
+  yl_until (yl_step P (nv_N B C) (nv_X C) (nv_Q C) mz) K Z V x $;
+theorem nv_block (P B C: class) (hB: $ xSet B $) (hC: $ xSet C $) (no: $ ~ yl_has P B $):
+  $ skv_is (yl_open P (nv_N B C)) B (pr (sxd_from1 mz) (yl_out B)) $;
+theorem nv_own (B C: class) (hB: $ xSet B $) (hC: $ xSet C $): $ yl_own (nv_N B C) (nv_X C) (nv_Q C) mz $;
