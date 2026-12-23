@@ -1,0 +1,90 @@
+# Among the arguments of a constructor or a call: `sks_args` at the 1st one, and with the value of one more
+(define-library (frontend sx baseline proof sim-args)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(only (frontend sx text terms) open sym)
+		(only (frontend sx baseline proof queue-calls) calls)
+		(only (frontend sx baseline proof queue-loop) clash-nodes facts)
+		(only (frontend sx baseline proof queue-run) exists)
+		(only (frontend sx baseline proof sim-rel) val-set)
+		(frontend sx baseline proof tac)
+		(prefix (only (frontend sx baseline proof sim-done) F) frontend/sx/baseline/proof/sim-done:))
+	(export F)
+	(begin
+		(define F (unit "frontend/sx/baseline/proof/sim-args"))
+		(import-unit F frontend/sx/baseline/proof/sim-done:F)
+		(define F (congr-lemmas F '((sks_head 4 #t) (sxm_kCon 1 #f) (sxm_kCall 1 #f))))
+		(define V 'xSetS)
+		(define any `(La1i ,V))
+
+		# -- Their number
+
+		(generate F (λ (env mutation)
+			(calls env '()
+				'((sksCountArgsNil () ((sx_sized (sx_eNil))) (sk_count_args (sx_eNil)))
+					(sksCountArgsArg (E R) ((sx_sized (sx_eArg E R)) (ws_isSet E) (ws_isSet R)) (sk_count_args (sx_eArg E R)))))))
+		(theorem F sksArgsNil () #"natv (sk_count_args sx_eNil) = mz" '(mEqTr (ax_mp (ax_mp (ax_mp sx_isSExp_eNil sx_isSExpSized) sksCountArgsNil) natvEq) natv_Z))
+		(theorem F sksArgsArg ((E R class)) #"sx_isSExp E /\ sx_isSExp R -> natv (sk_count_args (sx_eArg E R)) = ms (natv (sk_count_args R))"
+			'(mEqTrd (Lsyl natvEq (Lsyl sksCountArgsArg (iand (iand (Lsyl sx_isSExpSized (sylc sx_isSExp_eArg anl anr)) (Lsyl sx_indSet anl)) (Lsyl sx_indSet anr))))
+				(Lsyl sxa_incV (Lsyl sk_count_argsTy anr))))
+		(theorem F sksArgsNat ((E class)) #"sx_isSExp E -> pNat (natv (sk_count_args E))" '(Lsyl natvNat sk_count_argsTy))
+
+		# -- What they are for
+
+		(define (con-of w t) (string-append "((natv " w " = pAdd (pMul u100 " t ") K /\\ ((pNat " t " /\\ paLT " t " u10000) /\\ paLT K u100)) /\\ C = sxm_kCon " t ")"))
+		(define (call-of f a) (string-append "((natv " a " = K /\\ sk_nth A " f " = sx_Some " a ") /\\ C = sxm_kCall (natv " f "))"))
+		(define (con-head t w) (string-append "(H = sx_hCon " w " /\\ " (con-of w t) ")"))
+		(define (call-head f a) (string-append "(H = sx_hCall " f " " a " /\\ " (call-of f a) ")"))
+		(define heads (string-append "(E. t E. w " (con-head "t" "w") " \\/ E. f E. a " (call-head "f" "a") ")"))
+		(theorem F sksHeadIs ((A H K C class) (bound t w f a set)) (string-append heads " -> sks_head A H K C") 'Lid)
+		(theorem F sksHeadHas ((A H K C class) (bound t w f a set)) (string-append "sks_head A H K C -> " heads) 'Lid)
+		(theorem F sksHeadConC ((H K C T W S X class)) (string-append "T = S /\\ W = X -> (" (con-head "T" "W") " <-> " (con-head "S" "X") ")") (proof (by congr)))
+		(theorem F sksHeadCallC ((A H K C T W S X class)) (string-append "T = S /\\ W = X -> (" (call-head "T" "W") " <-> " (call-head "S" "X") ")") (proof (by congr)))
+		(theorem F sksHeadConI ((A H K C T W class) (bound t w f a set) (ht #"xSet T") (hw #"xSet W")) (string-append (con-head "T" "W") " -> sks_head A H K C")
+			`(Lsyl (!! sksHeadIs t w f a) (orld ,(exists '(t w) 'sksHeadConC '((La1i ht) (La1i hw)) 'Lid))))
+		(theorem F sksHeadCallI ((A H K C T W class) (bound t w f a set) (ht #"xSet T") (hw #"xSet W")) (string-append (call-head "T" "W") " -> sks_head A H K C")
+			`(Lsyl (!! sksHeadIs t w f a) (orrd ,(exists '(f a) 'sksHeadCallC '((La1i ht) (La1i hw)) 'Lid))))
+		(theorem F sksConOfC ((K C W X T S class)) (string-append "W = X /\\ T = S -> (" (con-of "W" "T") " <-> " (con-of "X" "S") ")") (proof (by congr)))
+		(theorem F sksCallOfC ((A K C W X T S class)) (string-append "W = X /\\ T = S -> (" (call-of "W" "T") " <-> " (call-of "X" "S") ")") (proof (by congr)))
+		(theorem F sksHeadCon ((A W K C class) (bound t t1 w1 f1 a1 set)) (string-append "sks_head A (sx_hCon W) K C -> E. t " (con-of "W" "t"))
+			(open '(!! sksHeadHas t1 w1 f1 a1)
+				(list '(t1 w1) `(!! xPut t ,V (mpbird (Lsyl sksConOfC (iand (Lsyl (Lsyl sx_hCon_inj1 ,(fst 'anr)) anl) anr)) (Lsyl ,(snd 'anr) anl))))
+				(list '(f1 a1) (clash-nodes 'hCon 'hCall (fst 'anr)))))
+		(theorem F sksHeadCall ((A M W K C class) (bound t1 w1 f1 a1 set)) (string-append "sks_head A (sx_hCall M W) K C -> " (call-of "M" "W"))
+			(open '(!! sksHeadHas t1 w1 f1 a1)
+				(list '(t1 w1) (clash-nodes 'hCall 'hCon (fst 'anr)))
+				(list '(f1 a1) `(mpbird (Lsyl sksCallOfC (iand (Lsyl sx_hCall_inj1 ,(fst 'anr)) (Lsyl sx_hCall_inj2 ,(fst 'anr)))) ,(snd 'anr)))))
+
+		# -- The place
+
+		(define (place j h)
+			(string-append "((sks_env U G Z /\\ natv (sk_size U) = pAdd (natv (sk_size O)) " j ") /\\ (sks_done Y (pr " h " D) " j " Z C /\\ sks_head A H (pAdd " j " N) " h "))"))
+		(define here (string-append "E. j E. h " (place "j" "h")))
+		(theorem F sksArgsIs ((A U O H G Z N Y D C class) (bound j h set)) (string-append here " -> sks_args A U O H G Z N Y D C") 'Lid)
+		(theorem F sksArgsHas ((A U O H G Z N Y D C class) (bound j h set)) (string-append "sks_args A U O H G Z N Y D C -> " here) 'Lid)
+		(theorem F sksPlaceC ((A U O H G Z N Y D C J E K R class)) (string-append "J = K /\\ E = R -> (" (place "J" "E") " <-> " (place "K" "R") ")") (proof (by congr)))
+		(theorem F sksArgsI ((A U O H G Z N Y D C J E class) (bound j h set) (hj #"xSet J") (he #"xSet E")) (string-append (place "J" "E") " -> sks_args A U O H G Z N Y D C")
+			`(Lsyl (!! sksArgsIs j h) ,(exists '(j h) 'sksPlaceC '((La1i hj) (La1i he)) 'Lid)))
+		(theorem F sksToSelf ((S class) (hs #"xSet S")) #"sksTo mz S S" '(sksTo0 hs))
+		(theorem F sksDoneNat1 ((Y D J class) (r c set) (bound q set) (hj #"xSet J") (hy #"xSet Y") (hd #"xSet D")) #"sks_done Y D J r c -> pNat J"
+			(uses '(q) `(Lsyl (!! sksCollected q hj hy hd) (iand Lid (La1i (sksToSelf ,(pS (num 1) (num 0) V))))) (pth 'anr 'anl 'anl)))
+		(theorem F sksDoneNat ((Y D J class) (r c set) (hj #"xSet J") (hy #"xSet Y") (hd #"xSet D")) #"sks_done Y D J r c -> pNat J" (named '(sksDoneNat1 hj hy hd)))
+		(theorem F sksArgsStart ((A H K C class) (v g z d set) (hc #"xSet C"))
+			#"(sks_env v g z /\ sx_isSEnv v) /\ (pNat K /\ sks_head A H K C) -> sks_args A v v H g z K z d (pr C d)"
+			(with-dummies (j h)
+				`(Lsyl (sksArgsI ,(num 0) hc) (iand
+					(iand (Lsyl anl anl) ,(sym '(Lsyl pAdd0 (Lsyl sksSizeNat (Lsyl anr anl)))))
+					(iand (La1i (sksDone0 ,V (xSetP hc ,V))) (mpbird (Lsyl congr_sks_head (iand ,refl (iand ,refl (iand (Lsyl skqAdd0 (Lsyl anl anr)) ,refl)))) (Lsyl anr anr)))))))
+		(theorem F sksArgsGive ((A N class) (v o h g z q d c u set) (bound j1 h1 set))
+			#"(pNat N /\ sx_isSEnv v) /\ sks_args A v o h g z (ms N) q d c -> sks_args A (sx_vAnon v) o h g (pr (skd_val u) z) N q d (pr (sxm_kRest u) c)"
+			(with-dummies (j e)
+				(uses '(j1 h1) '(Lsyl (!! sksArgsHas j1 h1) anr)
+					(let ((done (pth 'anr 'anr 'anl)) (up1 (λ (p) `(Lsyl ,p anl))))
+						(note `(Lsyl (sksDoneNat ,V ,V (xSetP ,V ,V)) ,done)
+							`(Lsyl (sksArgsI smMsSet ,V) (iand
+								(iand (Lsyl (sksEnvAnonI ,(val-set V)) ,(up1 (pth 'anr 'anl 'anl)))
+									(mEqTrd (Lsyl sksSizeA ,(up1 (pth 'anl 'anl 'anr))) (mEqTrd (Lsyl Tsuceq ,(up1 (pth 'anr 'anl 'anr))) ,(sym '(Lsyl (sksAddS sxd_natvSet) anr)))))
+								(iand (Lsyl (sksDoneS ,V ,V ,V ,V) ,(up1 done))
+									(mpbid (Lsyl congr_sks_head (iand ,refl (iand ,refl (iand (sylc skqAddM anr ,(up1 (pth 'anl 'anl 'anl))) ,refl)))) ,(up1 (pth 'anr 'anr 'anr)))))))))))))
