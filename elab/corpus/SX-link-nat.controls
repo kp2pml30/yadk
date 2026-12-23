@@ -1,0 +1,23 @@
+{
+	"spec": [
+		[
+			"2-rows-swapped",
+			"def nat_prog_b2: class = $ sx_eMatch (sx_eVar (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))) (sx_Cons (sx_row (sx_pCon sx_Z sx_pNil) sx_Z) (sx_Cons (sx_row (sx_pCon (sx_B1 sx_Z) (sx_pArg sx_pAny sx_pNil)) (sx_B1 sx_Z))",
+			"def nat_prog_b2: class = $ sx_eMatch (sx_eVar (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))) (sx_Cons (sx_row (sx_pCon (sx_B1 sx_Z) (sx_pArg sx_pAny sx_pNil)) (sx_B1 sx_Z)) (sx_Cons (sx_row (sx_pCon sx_Z sx_pNil) sx_Z)"
+		]
+	],
+	"source": [
+		[
+			"the-cases-of-a-row-swapped",
+			[["frontend/sx/link/gen.scm", "(list 'slk_either (yes (extend w ctx F)) (no (otherwise w ctx F)))", "(list 'slk_either (no (otherwise w ctx F)) (yes (extend w ctx F)))"]],
+			"frontend/sx/link/pilot/nat",
+			"nat_prog_r2"
+		],
+		[
+			"a-recursive-call-under-the-guard-of-another",
+			[["frontend/sx/link/gen.scm", "(loop (cadddr e) (cons (cons (cadr e) (caddr e)) l)) l)))", "(loop (cadddr e) (cons (cons (cadr e) (caddr e)) l)) (reverse l))))"]],
+			"frontend/sx/link/pilot/nat",
+			"nat_prog_s3"
+		]
+	]
+}
