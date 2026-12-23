@@ -29,10 +29,11 @@
 	"(define (whole a b) (if (not (and (integer? a) (integer? b))) (error \"no integers:\" (list a b))))
 (define (add a b) (whole a b) (+ a b)) (define (sub a b) (whole a b) (- a b)) (define (mul a b) (whole a b) (* a b))
 (define (equal a b) (whole a b) (= a b)) (define (less a b) (whole a b) (< a b)) (define (write sys l) (write-stdout sys l))
+(define (fail l) (error (list->string l)))
 ")
 (define (surface d)
 	(cond
-		((symbol? d) (case d ((true) #true) ((false) #false) ((callcc) 'call/cc) ((cwv) 'call-with-values) (else d)))
+		((symbol? d) (case d ((true) #true) ((false) #false) ((callcc) 'call/cc) ((cwv) 'call-with-values) ((error) 'fail) (else d)))
 		((not (pair? d)) d)
 		((eq? (car d) 'quote) d)
 		((eq? (car d) 'rec) (ilist 'letrec (map (λ (b) (list (car b) (surface (cadr b)))) (cadr d)) (map surface (cddr d))))
@@ -49,18 +50,27 @@
 		(else (str d))))
 (define (text forms) (foldr (λ (d t) (str (renders d) "\n" t)) "" (map surface forms)))
 
-# -- Runs of the machine: (STATUS OUTPUT OPEN), #f without an end
+# -- Runs of the machine: (STATUS OUTPUT OPEN END SAID), #f without an end. END is how it shows on stderr: `quiet` for nothing, `load` for a
+# text that is no program, `error`; SAID is all of stderr where the meaning fixes it, else #f
 (define fuel 3000000)
 (define (output events)
 	(list->string (foldr (λ (e l) (if (and (pair? e) (= (car e) 2)) (append (cddr e) l) l)) '() (reverse events))))
-(define (result forms)
+# `(exit sys N)` for N in 1 .. 255, an error of the program, of which ya-lisp says nothing: in `differences`
+(define (silent? s)
+	(let ((n (and (= (car s) 2) (equal? (cadr s) '(6 . 19)) (pair? (caddr s)) (equal? (cadr (caddr s)) '(11 . 0)) (cadr (cddr (caddr s))))))
+		(and n (= (car n) 8) (< 0 (cdr n) 256))))
+(define (result forms world)
 	(let ((e (program forms)))
 		(if (eq? (car e) 'no)
-			(list 1 "" #false)
-			(lets ((r (run (start e) '() fuel)) (es (cadr r)))
-				(if (eq? (caar r) 'fuel)
-					#false
-					(list (if (and (eq? (caar r) 'ended) (equal? (car es) '(0 . 0))) 0 1) (output es) (caddr r)))))))
+			(list 1 "" #false 'load #false)
+			(lets ((r (run (start e) world fuel)) (es (cadr r)) (out (output es)) (open (caddr r)))
+				(case (caar r)
+					((fuel) #false)
+					((error) (list 1 out open (if (silent? (cdar r)) 'quiet 'error) #false))
+					(else
+						(if (equal? (car es) '(0 . 0))
+							(list 0 out open 'quiet "")
+							(list 1 out open 'error (str "error: " (list->string (cdar es)) "\n")))))))))
 
 # -- Random programs. Each node has a number of its own, from that of its parent
 (define (mix s k) (modulo (+ (* (+ s k 1) 6364136223846793005) 1442695040888963407) 18446744073709551616))
@@ -130,30 +140,43 @@
 
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (dir (car args)) (seed (string->number (cadr args) 10)) (count (string->number (caddr args) 10)) (fs (sys-fs sys)))
-		(define (save n source status out)
-			(if (not (and (write-file-string fs (str dir "/" n ".scm") source) (write-file-string fs (str dir "/" n ".want") (str status "\n" out))))
-				(error "cannot write" dir)))
+		(define (put name text) (if (not (write-file-string fs (str dir "/" name) text)) (error "cannot write" dir)))
+		(define (save n source status out end said)
+			(put (str n ".scm") source)
+			(put (str n ".want") (str status " " end "\n" out))
+			(if said (put (str n ".said") said)))
+		(define (save-as n forms r) (save n (str shim (text forms)) (car r) (cadr r) (cadddr r) (cadddr (cdr r))))
+		# (STATUS OUTPUT FORMS WORLD) as the machine has it, but for how an error shows
 		(define (right? c)
-			(lets ((r (result (caddr c))) (ok (equal? r (list (car c) (cadr c) #false))))
+			(lets ((r (result (caddr c) (cadddr c))) (ok (and r (equal? (cons (if (eq? (cadddr r) 'load) 'load (car r)) (take (cdr r) 2)) (list (car c) (cadr c) #false)))))
 				(if (not ok) (debug-print "the machine gives " r ", not " (car c) " " (cadr c) ": " (renders (last (caddr c) 0))))
 				ok))
+		(define (body e) (list (list 'define 'main (list 'lambda '(sys) e))))
 		(define hand
 			(append
-				(map (λ (c) (list 0 (car c) (whole (cadr c)))) expressions)
-				(map (λ (c) (list 1 (car c) (whole (cadr c)))) failures)
-				(map (λ (c) (list (cadr c) (car c) (map outer (cddr c)))) programs)))
-		(define wrong (remove right? (append hand (map (λ (c) (list (cadr c) (car c) (whole (caddr c)))) differences))))
+				(map (λ (c) (list 0 (car c) (whole (cadr c)) calm)) expressions)
+				(map (λ (c) (list 1 (car c) (whole (cadr c)) calm)) failures)
+				(map (λ (c) (list (cadr c) (car c) (map outer (cddr c)) calm)) programs)))
+		(define stuck (cons '() (make-list 8 0)))
+		(define to-full (map (λ (c) (list (car c) "" (body (cadr c)) stuck)) full))
+		(define wrong
+			(remove right?
+				(append hand to-full
+					(map (λ (c) (list (cadr c) (car c) (whole (caddr c)) calm)) differences)
+					(map (λ (c) (list (cadddr c) (caddr c) (body (cadr (cdddr c))) (cons (car c) (cadr c)))) worlds))))
 		(define n
 			(if (null? wrong)
-				(fold (λ (n c) (save n (str shim (text (caddr c))) (car c) (cadr c)) (+ n 1)) 0 hand)
+				(fold (λ (n c) (save-as n (caddr c) (result (caddr c) calm)) (+ n 1)) 0 hand)
 				(error "wrong on the machine:" (length wrong))))
+		(define n1
+			(fold (λ (n c) (save-as n (caddr c) (result (caddr c) stuck)) (put (str n ".full") "") (+ n 1)) n to-full))
 		(define n2
 			(fold
 				(λ (n forms)
 					(if (not (eq? (car (program forms)) 'no)) (error "a program:" (text forms)))
-					(save n (str shim (text forms)) 1 "")
+					(save-as n forms (result forms calm))
 					(+ n 1))
-				n refused))
+				n1 refused))
 		(define n3
 			(fold
 				(λ (n c)
@@ -162,18 +185,20 @@
 							(if (car l)
 								(str shim (text prelude) "(define (main sys) (define (t v) (write-stdout sys (show v)) v) (write-stdout sys (show " (car l) ")) 0)\n")
 								(str shim (text (whole (caddr c)))))
-							(caddr l) (cadr l)))
+							(caddr l) (cadr l) (cadddr l) (and (pair? (cddddr l)) (car (cddddr l)))))
 					(+ n 1))
 				n2 differences))
 		(let loop ((i 0) (n n3) (skipped 0) (failed 0))
 			(if (= i count)
 				(begin
-					(debug-print (str (length expressions) " expressions, " (length failures) " failures, " (length programs) " programs, " (length refused) " refused, "
-						(length differences) " differences by hand; " count " random, " failed " of them end in an error, " skipped " left out as open or endless"))
+					(debug-print (str (length expressions) " expressions, " (length failures) " failures, " (length programs) " programs, " (length full) " with a full stdout, "
+						(length refused) " refused, " (length differences) " differences by hand; " (length worlds) " for the machine alone; "
+						count " random, " failed " of them end in an error, " skipped " left out as open or endless"))
 					0)
-				(lets ((forms (whole (random (mix seed i) (+ 2 (modulo i 4)) '() 'any))) (r (result forms)))
+				(lets ((forms (whole (random (mix seed i) (+ 2 (modulo i 4)) '() 'any))) (r (result forms calm)))
 					(if (or (not r) (caddr r))
 						(loop (+ i 1) n (+ skipped 1) failed)
 						(begin
-							(save n (str shim (text forms)) (car r) (cadr r))
+							(save-as n forms r)
+							(put (str n ".random") "")
 							(loop (+ i 1) (+ n 1) skipped (+ failed (car r))))))))))

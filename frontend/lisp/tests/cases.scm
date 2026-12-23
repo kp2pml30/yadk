@@ -2,7 +2,7 @@
 # at the end its value is written. A symbol is written as ', a procedure as p
 (define-library (frontend lisp tests cases)
 	(import (owl toplevel))
-	(export expressions failures programs refused differences)
+	(export expressions failures programs worlds full refused differences)
 	(begin
 		# (OUTPUT E)
 		(define expressions
@@ -112,31 +112,60 @@
 				("3" 0 (define p (callcc (lambda (k) (cons k 0)))) (define go (lambda (p) (if (less (cdr p) 3) ((car p) (cons (car p) (add 1 (cdr p)))) (cdr p))))
 					(define r (go p)) (out r))))
 
+		# (READS WRITES OUTPUT STATUS E): a main with the body E in the world (READS . WRITES) of eval.scm
+		(define worlds
+			'(
+				(((65 66 67)) () "AB" 0 (if (write sys (read sys 2)) 0 1)) (((65 66 67)) () "ABC" 0 (if (write sys (read sys 3)) 0 1))
+				(((65 66 67)) () "ABC" 0 ((lambda (a b) 0) (write sys (read sys 2)) (write sys (read sys 9)))) (((65) (66)) () "A" 0 (if (write sys (read sys 9)) 0 1))
+				# the end, and that it may not be the last word
+				(() () "" 0 (if (null? (read sys 5)) 0 1)) (((65)) () "" 0 ((lambda (a b) (if (null? b) 0 1)) (read sys 5) (read sys 5)))
+				((() (65)) () "A" 0 ((lambda (a b) (if (null? a) (if (write sys b) 0 1) 1)) (read sys 5) (read sys 5)))
+				# a failed read gives false, and the next may work
+				((failed) () "" 0 (if (read sys 5) 1 0)) (((65) failed (66)) () "AB" 0 ((lambda (a b c) (if b 1 (if (write sys a) (if (write sys c) 0 1) 1))) (read sys 5) (read sys 5) (read sys 5)))
+				((failed) () "" 1 (car (read sys 5))) (((65)) () "" 1 (read sys 0)) (((65)) () "" 1 (read sys (sub 0 1))) (((65)) () "" 1 (read 5 1)) (((65)) () "" 1 (read sys 'a)) (((65)) () "" 1 (read sys))
+				# a write that fails, at once or after some octets, gives false, and what it wrote stays
+				(() (0) "" 0 (if (write sys '(65 66)) 1 0)) (() (1) "A" 0 (if (write sys '(65 66)) 1 0)) (() (2) "AB" 0 (if (write sys '(65 66)) 0 1))
+				(() (1) "AC" 0 (if (write sys '(65 66)) 1 (if (write sys '(67)) 0 1))) (() (0) "" 1 (car (write sys '(65)))) (() (0) "" 0 (if (write sys '()) 0 1))))
+
+		# (STATUS E): a main with the body E when stdout takes nothing, for ya-lisp too
+		(define full
+			'((0 (if (write sys '(65)) 1 0)) (0 (if (write sys '()) 0 1)) (0 ((lambda (a b) (if a 1 (if b 1 0))) (write sys '(65)) (write sys '(66)))) (1 (car (write sys '(65))))))
+
 		# Texts that are no program, which ya-lisp does not load either
 		(define refused
 			'(((define f (lambda () g)) (define g 1) (define main (lambda (sys) 0))) ((define main (lambda (sys) nobody))) ((define x x) (define main (lambda (sys) 0)))
 				((define f (lambda (x x) x)) (define main (lambda (sys) 0))) ((define main (lambda (sys) (rec ((f (lambda () 1)) (f (lambda () 2))) 0))))
-				((define notmain 0)) () ((define main (lambda (sys) ())))))
+				((define notmain 0)) ()))
 
-		# (OUTPUT STATUS E TEXT OUTPUT2 STATUS2): where ya-lisp differs: E by the machine, and TEXT, the same for ya-lisp, by it today.
-		# Without a TEXT it is that of E; an E of `(forms FORM ...)` is a whole program
+		# (OUTPUT STATUS E TEXT OUTPUT2 STATUS2 END2 [SAID2]): where ya-lisp differs: E by the machine, and TEXT, the same for ya-lisp, by it
+		# today, with how it ends and all of stderr. Without a TEXT it is that of E; an E of `(forms FORM ...)` is a whole program;
+		# a STATUS `load` is that of a text that is no program
 		(define differences
-			'(("" 1 (forms (define main (lambda (sys) 7))) #false "" 7) ("" 1 (exit sys 255) #false "" 255)
-				("" 1 (less 1 'a) "(< 1 'a)" "#f" 0) ("" 1 (equal 1 '()) "(= 1 '())" "#f" 0)
+			'(("" 1 (forms (define main (lambda (sys) 7))) #false "" 7 quiet) ("" 1 (exit sys 255) #false "" 255 quiet)
+				# the octets of a message are a list there, and it is written as one
+				("" 1 (error '(65)) "(error '(65))" "" 1 error "error: (65)\n")
+				("" 1 (less 1 'a) "(< 1 'a)" "#f" 0 quiet) ("" 1 (equal 1 '()) "(= 1 '())" "#f" 0 quiet)
 				# a list taken for an integer: the pairs of a big one are the same in memory
-				("" 1 ((lambda (x) 1) (add 0 '(1))) "((lambda (x) 1) (+ 0 '(1)))" "1" 0) ("" 1 (mul 0 '(1)) "(* 0 '(1))" "0" 0)
+				("" 1 ((lambda (x) 1) (add 0 '(1))) "((lambda (x) 1) (+ 0 '(1)))" "1" 0 quiet) ("" 1 (mul 0 '(1)) "(* 0 '(1))" "0" 0 quiet)
 				# a call of a lambda written there: a wrong number of arguments fails the load, or for no parameters is let pass
-				("12" 1 ((lambda (x) x) (t 1) (t 2)) #false "" 1) ("2" 1 ((lambda () 1) (t 2)) #false "1" 0)
+				("12" 1 ((lambda (x) x) (t 1) (t 2)) #false "" 1 error) ("2" 1 ((lambda () 1) (t 2)) #false "1" 0 quiet)
 				# the compiler fails: a lambda with a rest parameter in an operand for a letrec procedure; an operator that is a call-with-values
-				("p" 0 (rec ((f (lambda (n a) (if (less n 1) a (f (sub n 1) a))))) (f 1 (lambda () r r))) #false "" 1)
-				("3" 0 ((cwv (lambda () (values 1 2)) (lambda (a b) (lambda (x) (add a b)))) 0) #false "" 1)
+				("p" 0 (rec ((f (lambda (n a) (if (less n 1) a (f (sub n 1) a))))) (f 1 (lambda () r r))) #false "" 1 compiler)
+				("3" 0 ((cwv (lambda () (values 1 2)) (lambda (a b) (lambda (x) (add a b)))) 0) #false "" 1 compiler)
 				# a top-level form with a number of values other than 1
-				("" 1 (forms (values 1 2) (define main (lambda (sys) 0))) #false "" 0) ("" 1 (forms (define x (values 1 2)) (define main (lambda (sys) 0))) #false "" 0)
-				("3" 0 (cwv (lambda () (callcc (lambda (k) (k 1 2)))) (lambda (a b) (add a b))) #false "" 1)
-				("0" 0 (cwv (lambda () (callcc (lambda (k) (k)))) (lambda () 0)) #false "" 1)
+				("" 1 (forms (values 1 2) (define main (lambda (sys) 0))) #false "" 0 quiet)
+				("" 1 (forms (define x (values 1 2)) (define main (lambda (sys) 0))) #false "" 0 quiet)
+				("3" 0 (cwv (lambda () (callcc (lambda (k) (k 1 2)))) (lambda (a b) (add a b))) #false "" 1 error)
+				("0" 0 (cwv (lambda () (callcc (lambda (k) (k)))) (lambda () 0)) #false "" 1 error)
 				# call-with-values is syntax there, for a lambda with a fixed number of parameters, and values no procedure
-				("3" 0 (cwv (lambda () (values 1 2)) add) #false "" 1) ("(1 2 3)" 0 (cwv (lambda () (values 1 2 3)) (lambda () r r)) #false "" 1)
-				("()" 0 (cwv values (lambda () r r)) #false "" 1) ("(2 3)" 0 (cwv (lambda () (values 1 2 3)) (lambda (a) r r)) #false "" 1)
-				("1" 1 (cwv (lambda () (t 1)) 5) #false "" 1) ("4" 0 (apply values '(4)) #false "" 1)
-				("(1 2)" 0 (cwv (lambda () (apply values '(1 2))) (lambda () r r)) #false "" 1)
-				("120" 0 ((lambda (a) ((lambda (b) 0) (t 2))) (t 1)) "(let () (define a (begin (t 1) (g))) (define b (t 2)) (define (g) 1) 0)" "210" 0)))))
+				("3" 0 (cwv (lambda () (values 1 2)) add) #false "" 1 load) ("(1 2 3)" 0 (cwv (lambda () (values 1 2 3)) (lambda () r r)) #false "" 1 load)
+				("()" 0 (cwv values (lambda () r r)) #false "" 1 load) ("(2 3)" 0 (cwv (lambda () (values 1 2 3)) (lambda (a) r r)) #false "" 1 load)
+				("1" 1 (cwv (lambda () (t 1)) 5) #false "" 1 load) ("4" 0 (apply values '(4)) #false "" 1 load)
+				("(1 2)" 0 (cwv (lambda () (apply values '(1 2))) (lambda () r r)) #false "" 1 load)
+				# at most 64 arguments there
+				("0" 0 (forms (define long (lambda (n l) (if (less n 1) l (long (sub n 1) (cons n l))))) (define all (lambda () r r))
+					(define main (lambda (sys) (if (write sys (cons (add 47 (car (apply all (long 65 '())))) '())) 0 1)))) #false "" 1 error)
+				# () is a constant there without a quote
+				("" load (forms (define main (lambda (sys) (if () 0 1)))) #false "" 0 quiet)
+				# internal defines, in the order of dependency there
+				("120" 0 ((lambda (a) ((lambda (b) 0) (t 2))) (t 1)) "(let () (define a (begin (t 1) (g))) (define b (t 2)) (define (g) 1) 0)" "210" 0 quiet)))))

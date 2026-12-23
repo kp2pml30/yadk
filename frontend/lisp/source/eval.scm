@@ -2,7 +2,7 @@
 # states are the tuples of the .mm0 files, `pr A B` as `(A . B)`; a map is 0, `(set MAP NAME VALUE)` or `(rec R G)`
 (define-library (frontend lisp source eval)
 	(import (owl toplevel))
-	(export name program expression start step run lookup one value->int)
+	(export name program expression start step run calm lookup one value->int)
 	(begin
 		# -- text.mm0. A name is the number of its octets; NO takes what is no program
 		(define (name x) (fold (λ (n c) (+ (* 256 n) c)) 0 (string->list (symbol->string x))))
@@ -96,13 +96,13 @@
 				((1) (list 'set g (cdr q) a))
 				(else (and (pair-value? a) (binds (cddr q) (cddr a) (list 'set g (cadr q) (cadr a)))))))
 
-		# -- primitives.mm0: (EVENT VALUES OPEN), OPEN when the table has another row; #f for no row
+		# -- primitives.mm0: (EVENT VALUES OPEN), #f for no row. OPEN when the table has another row, and for 2 different procedures, as
+		# ya-lisp makes 1 of some
 		(define (same small)
 			(λ (x y)
-				(cond
-					((and (proc? x) (proc? y)) (list 0 (one (bool (equal? x y))) #true))
-					((equal? x y) (list 0 (one (bool #true)) (not (or (memv (car x) '(0 1 7 10 11)) (small x)))))
-					(else (list 0 (one (bool #false)) #false)))))
+				(let ((same? (equal? x y)))
+					(list 0 (one (bool same?))
+						(if same? (not (or (memv (car x) '(0 1 7 10 11)) (small x))) (and (proc? x) (proc? y)))))))
 		(define (pure v) (list 0 (one v) #false))
 		(define (test ok) (λ (x) (pure (bool (ok x)))))
 		(define (arith f) (λ (x y) (and (int? x) (int? y) (f (value->int x) (value->int y)))))
@@ -131,21 +131,39 @@
 				(cons 11 (divided remainder))
 				(cons 12 (arith (λ (x y) (pure (bool (= x y))))))
 				(cons 13 (arith (λ (x y) (pure (bool (< x y))))))
-				(cons 19 (λ (s n) (and (sys? s) (equal? n '(8 . 0)) (list '(0 . 0) 0 #false))))
-				(cons 20 (λ (s x) (let ((l (octets x))) (and (sys? s) l (list (ilist 2 l l) (one (bool #true)) #false)))))))
-		# INPUT: the octets of stdin, all there at once
-		(define (primitive n as input)
+				(cons 19 (λ (s n) (and (sys? s) (equal? n '(8 . 0)) (list '(0 . 0) 0 #false))))))
+		# A world is (READS . WRITES), what is to come: of stdin, each a list of octets or `failed`, and after the last its end; of
+		# stdout, how many octets each write takes, and after the last all
+		(define calm '(() . ()))
+		(define (read-from reads n)
+			(cond
+				((null? reads) (list '(3) (one '(0 . 0)) #false))
+				((eq? (car reads) 'failed) (list '(5 . 0) (one (bool #false)) #false))
+				(else (let ((l (take (car reads) n))) (list (cons 3 l) (one (values-of (map (λ (b) (cons 8 b)) l))) #false)))))
+		(define (write-to writes l)
+			(let ((t (if (null? writes) l (take l (car writes))))) (list (ilist 2 l t) (one (bool (equal? t l))) #false)))
+		# the world behind the event E
+		(define (behind world e)
+			(let ((reads (car world)) (writes (cdr world)))
+				(case (and (pair? e) (car e))
+					((2) (cons reads (if (null? writes) '() (cdr writes))))
+					((3)
+						(if (null? reads) world
+							(let ((more (drop (car reads) (length (cdr e))))) (cons (if (null? more) (cdr reads) (cons more (cdr reads))) writes))))
+					((5) (cons (cdr reads) writes))
+					(else world))))
+		(define (primitive n as world)
 			(cond
 				((not as) #false)
-				((and (= n 21) (= (length as) 2) (sys? (car as)) (= (car (cadr as)) 8) (> (cdr (cadr as)) 0))
-					(let ((l (take input (cdr (cadr as))))) (list (cons 3 l) (one (values-of (map (λ (b) (cons 8 b)) l))) #false)))
+				((and (= n 20) (= (length as) 2) (sys? (car as)) (octets (cadr as))) => (λ (l) (write-to (cdr world) l)))
+				((and (= n 21) (= (length as) 2) (sys? (car as)) (= (car (cadr as)) 8) (> (cdr (cadr as)) 0)) (read-from (car world) (cdr (cadr as))))
 				((and (= (length as) 1) (assv n unary)) => (λ (f) ((cdr f) (car as))))
 				((and (= (length as) 2) (assv n binary)) => (λ (f) ((cdr f) (car as) (cadr as))))
 				(else #false)))
 
 		# -- machine.mm0: (EVENT STATE OPEN), or #f where the machine has no step of its own
 		(define (go s) (list 0 s #false))
-		(define (step s input)
+		(define (step s world)
 			(let ((a (cadr s)))
 				(case (car s)
 					((0)
@@ -185,20 +203,20 @@
 										((2) (and (= n 2) (go `(2 ,(car l) (0 . 0) (4 . ,(cadr l)) . ,k))))
 										(else (and (= n 2) (items (cadr l)) (go `(2 ,(car l) ,(cadr l) . ,k))))))
 								((6)
-									(let ((r (primitive x l input)))
+									(let ((r (primitive x l world)))
 										(and r (list (car r) (if (equal? (cadr r) 0) 0 (ilist 1 (cadr r) k)) (caddr r)))))
 								(else #false)))))))
 		(define (start e) `(0 ,e (set 0 0 (11 . 0)) . 0))
-		# (END EVENTS OPEN): END is `(values . V)` at a state with nothing to go on with, `(ended)`, `(error)`, or `(fuel)`; the events
-		# are the last first; OPEN when some step had another choice
-		(define (run s input fuel)
-			(let loop ((s s) (input input) (es '()) (open #false) (fuel fuel))
+		# (END EVENTS OPEN): END is `(values . V)` at a state with nothing to go on with, `(ended)`, `(error . S)` for the state S without
+		# a step, or `(fuel)`; the events are the last first; OPEN when some step was
+		(define (run s world fuel)
+			(let loop ((s s) (world world) (es '()) (open #false) (fuel fuel))
 				(cond
 					((equal? s 0) (list '(ended) es open))
 					((= fuel 0) (list '(fuel) es open))
-					((step s input) =>
+					((step s world) =>
 						(λ (r)
-							(lets ((e (car r)) (es (if (equal? e 0) es (cons e es))))
-								(loop (cadr r) (if (and (pair? e) (= (car e) 3)) (drop input (length (cdr e))) input) es (or open (caddr r)) (- fuel 1)))))
+							(let ((e (car r)))
+								(loop (cadr r) (behind world e) (if (equal? e 0) es (cons e es)) (or open (caddr r)) (- fuel 1)))))
 					((and (= (car s) 1) (equal? (cddr s) 0)) (list (cons 'values (cadr s)) es open))
-					(else (list '(error) es open)))))))
+					(else (list (cons 'error s) es open)))))))

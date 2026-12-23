@@ -9,7 +9,7 @@
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset meet clashed)
 		(only (logic nat peano logic cong) congr-lemmas)
-		(only (frontend lisp source eval) expression step)
+		(only (frontend lisp source eval) expression step calm)
 		(only (frontend lisp tests cases) expressions failures)
 		(only (frontend lisp source steps) wits make unnamed from-next invert)
 		(only (frontend lisp source text) flat)
@@ -236,6 +236,7 @@
 		(theorem F lmrUnary ((N X V class) (hx #"xSet X") (h #"lp_unary N X V")) #"lp_pure N (lm_one X) V"
 			(with-dummies (d1) (closed (wits '((x1 hx))
 				(list 'orld (ex '(x1) `(iand (sylc xPairEq ,refl (sylc xPairEq ,(sym 'anr) ,refl)) (mpbird (Lsyl lmrUnaryC anr) (La1i h)))))))))
+		(theorem F lmrDiffC ((Z A B C D class)) #"A = C /\ B = D -> (lp_diff Z A B <-> lp_diff Z C D)" (proof (by congr)))
 		# the rows of 1 argument
 		(theorem F lmrCar ((A D class) (hd #"xSet D")) #"lp_unary lp_car (lm_pair A D) A"
 			(with-dummies (d1) (closed (nth-or 0 8 `(iand ,refl (!! xPut y hd (sylc xPairEq ,refl (sylc xPairEq ,refl ,(sym 'anr)))))))))
@@ -245,13 +246,24 @@
 			(with-dummies (d1 d2) (closed (nth-or 2 8 `(iand ,refl (La1i h))))))
 		(theorem F lmrPair ((bound y n set) (X V class) (h #"lp_says V (E. y E. n X = lm_pair y n)")) #"lp_unary lp_isPair X V"
 			(closed (nth-or 3 8 `(iand ,refl (La1i h)))))
+		(theorem F lmrInt ((X V class) (h #"lp_says V (lp_isInt X)")) #"lp_unary lp_isInteger X V"
+			(with-dummies (d1 d2) (closed (nth-or 4 8 `(iand ,refl (La1i h))))))
+		(theorem F lmrSymbol ((bound n set) (X V class) (h #"lp_says V (E. n X = lp_sym n)")) #"lp_unary lp_isSymbol X V"
+			(with-dummies (d1) (closed (nth-or 5 8 `(iand ,refl (La1i h))))))
+		(theorem F lmrBoolean ((X V class) (h #"lp_says V (X = lp_true \/ X = lm_false)")) #"lp_unary lp_isBoolean X V"
+			(with-dummies (d1 d2) (closed (nth-or 6 8 `(iand ,refl (La1i h))))))
+		(theorem F lmrProcedure ((X V class) (h #"lp_says V (lp_isProc X)")) #"lp_unary lp_isProcedure X V"
+			(with-dummies (d1 d2) (closed (nth-or 7 8 `(iand ,refl (La1i h))))))
+		(theorem F lmrIsInt ((X A B class) (ha #"xSet A") (hb #"xSet B") (h #"lp_diff X A B")) #"lp_isInt X"
+			(closed (wits '((a1 ha) (b1 hb)) (ex '(a1 b1) `(mpbird (Lsyl lmrDiffC (iand ,(at 2 1) ,(at 2 2))) (La1i h))))))
+		(theorem F lmrNoInt ((bound n set) (X class) (hp #"X = lp_nat n -> mz = u1") (hn #"X = lp_neg n -> mz = u1")) #"~ lp_isInt X"
+			`(mt (!! eex a @ !! eex b ,(el 'anr (el-ex '(n) (leaf (cases* (snd 'anr) (list 'Lsyl 'hp (fst 'anr)) (list 'Lsyl 'hn (fst 'anr))))))) ,(ne 0 1)))
 		(theorem F lmrTwoC ((N X Y Z W V class))
 			#"X = Z /\ Y = W -> (lp_binary N X Y V \/ lp_arith N X Y V <-> lp_binary N Z W V \/ lp_arith N Z W V)" (proof (by congr)))
 		(theorem F lmrTwo ((N X Y V class) (hx #"xSet X") (hy #"xSet Y") (h #"lp_binary N X Y V \/ lp_arith N X Y V")) #"lp_pure N (lp_two X Y) V"
 			(closed (wits '((x1 hx) (y1 hy))
 				(list 'orrd (ex '(x1 y1) `(iand (sylc xPairEq ,refl (sylc xPairEq ,(sym (at 2 1)) (sylc xPairEq ,refl (sylc xPairEq ,(sym (at 2 2)) ,refl))))
 					(mpbird (Lsyl lmrTwoC (iand ,(at 2 1) ,(at 2 2))) (La1i h))))))))
-		(theorem F lmrDiffC ((Z A B C D class)) #"A = C /\ B = D -> (lp_diff Z A B <-> lp_diff Z C D)" (proof (by congr)))
 		(theorem F lmrDiffE ((Z A B C D class) (ha #"A = C") (hb #"B = D") (h #"lp_diff Z C D")) #"lp_diff Z A B"
 			'(ax_mp h (bi2i (ax_mp (iani ha hb) lmrDiffC))))
 		(define (diff side rest)
@@ -272,6 +284,22 @@
 		(theorem F lmrEqual ((X Y V A B C D class) (h #"lp_says V (X = Y)")) #"lmrOp lp_equal X Y V A B C D" (with-dummies (d1) (op-at 3)))
 		(theorem F lmrLess ((X Y V A B C D class) (h #"lp_says V (paLT (pAdd A D) (pAdd C B))")) #"lmrOp lp_less X Y V A B C D"
 			(with-dummies (d1) (op-at 4)))
+		(def F local lmrDiv ((Q R X Y A B M P O K S class)) wff
+			#"((lp_diff X A B /\ (A = mz \/ B = mz)) /\ (A = pAdd (pMul M P) K /\ B = pAdd (pMul M O) S)) /\ (((paLT K M /\ paLT S M) /\ lp_diff R K S) /\ (lp_diff Y M mz /\ lp_diff Q P O \/ lp_diff Y mz M /\ lp_diff Q O P))")
+		(theorem F lmrDivC ((Q R X Y A B M P O K S a b m p o k s class))
+			#"(((A = a /\ B = b) /\ (M = m /\ P = p)) /\ ((O = o /\ K = k) /\ S = s)) -> (lmrDiv Q R X Y A B M P O K S <-> lmrDiv Q R X Y a b m p o k s)"
+			(proof (by congr)))
+		(theorem F lmrDivides ((Q R X Y A B M P O K S class) (ha #"xSet A") (hb #"xSet B") (hm #"xSet M") (hp #"xSet P") (ho #"xSet O") (hk #"xSet K") (hs #"xSet S")
+				(h #"lmrDiv Q R X Y A B M P O K S"))
+			#"lp_divides Q R X Y"
+			(closed (wits '((a1 ha) (b1 hb) (m1 hm) (p1 hp) (q1 ho) (r1 hk) (s1 hs))
+				(ex '(a1 b1 m1 p1 q1 r1 s1)
+					`(mpbird (Lsyl lmrDivC (iand (iand (iand ,(at 7 1) ,(at 7 2)) (iand ,(at 7 3) ,(at 7 4))) (iand (iand ,(at 7 5) ,(at 7 6)) ,(at 7 7)))) (La1i h))))))
+		(theorem F lmrDividesC ((Q R X Y U V class)) #"Q = U /\ R = V -> (lp_divides Q R X Y <-> lp_divides U V X Y)" (proof (by congr)))
+		(theorem F lmrQuotient ((X Y V R A B C D class) (hr #"xSet R") (h #"lp_divides V R X Y")) #"lmrOp lp_quotient X Y V A B C D"
+			(closed (wits '((r1 hr)) (nth-or 5 7 `(iand ,refl (Lsyl (!! iex r1) (mpbird (Lsyl lmrDividesC (iand ,refl anr)) (La1i h))))))))
+		(theorem F lmrRemainder ((X Y V Q A B C D class) (hq #"xSet Q") (h #"lp_divides Q V X Y")) #"lmrOp lp_remainder X Y V A B C D"
+			(closed (wits '((r1 hq)) (nth-or 6 7 `(iand ,refl (Lsyl (!! iex r1) (mpbird (Lsyl lmrDividesC (iand anr ,refl)) (La1i h))))))))
 		(theorem F lmrNotLt ((A B class) (hb #"pNat B") (h #"paLT B A")) #"~ paLT A B" '(mt (ax_mp h (ax_mp hb ordTrans)) (ordIrrefl hb)))
 		(theorem F lmrOpC ((N X Y V A B C D I J K L class)) #"(A = I /\ B = J) /\ (C = K /\ D = L) -> (lmrOp N X Y V A B C D <-> lmrOp N X Y V I J K L)"
 			(proof (by congr)))
@@ -303,6 +331,16 @@
 					((< x y) `(ax_mp ,(lt x y) (bi2i ,same)))
 					((= x y) `(mt (bi1i ,same) (ordIrrefl ,(nat x))))
 					(else `(mt (bi1i ,same) (lmrNotLt ,(nat y) ,(lt y x)))))))
+		# that X is A - B, Y is C - D, Q their quotient and R the remainder
+		(define (divides q r x y a b c d)
+			(lets ((m (+ c d)) (p (quotient a m)) (o (quotient b m)) (k (remainder a m)) (s (remainder b m))
+					(split (λ (t u v) `(Teqcom (Teqtr (Taddeq1 ,(lia-mul m u)) ,(lia-add (* m u) v)))))
+					(pick (λ (left? p) `(ax_mp ,p ,(if left? 'orl 'orr)))))
+				`(lmrDivides ,@(map num-set (list a b m p o k s))
+					(iani (iani (iani ,(is-diff x a b) ,(pick (= a 0) 'mEqId)) (iani ,(split a p k) ,(split b o s)))
+						(iani (iani (iani ,(lt k m) ,(lt s m)) ,(is-diff r k s))
+							,(pick (= d 0) `(iani ,(is-diff y c d) ,(if (= d 0) (is-diff q p o) (is-diff q o p)))))))))
+		(define (int->value n) (if (< n 0) (cons 9 (- -1 n)) (cons 8 n)))
 		(define true '(7 . 0))
 		(define (arith n x y v)
 			(lets ((yes? (equal? v true)) (i (literal x)) (j (literal y)) (a (car i)) (b (cdr i)) (c (car j)) (d (cdr j)))
@@ -311,6 +349,8 @@
 						((7) `(lmrAdd (lmrDiffE ,(lia-add a c) ,(lia-add b d) ,(is-diff v (+ a c) (+ b d)))))
 						((8) `(lmrSub (lmrDiffE ,(lia-add a d) ,(lia-add b c) ,(is-diff v (+ a d) (+ b c)))))
 						((9) `(lmrMul (lmrDiffE ,(products a c b d) ,(products a d b c) ,(is-diff v (+ (* a c) (* b d)) (+ (* a d) (* b c))))))
+						((10) (let ((r (int->value (remainder (- a b) (- c d))))) `(lmrQuotient ,(tset r) ,(divides v r x y a b c d))))
+						((11) (let ((q (int->value (quotient (- a b) (- c d))))) `(lmrRemainder ,(tset q) ,(divides q v x y a b c d))))
 						((12) `(lmrEqual ,(says yes? (if yes? 'mEqId (differ x y)))))
 						(else `(lmrLess ,(says yes? (below a d c b))))))))
 		(define (unary n x v)
@@ -320,17 +360,40 @@
 						((1) `(lmrCar ,(tset (cddr x))))
 						((2) `(lmrCdr ,(tset (cadr x))))
 						((3) `(lmrNull ,(says yes? (if yes? 'mEqId (differ x '(0 . 0))))))
+						((14)
+							`(lmrInt ,(says yes?
+								(if yes?
+									(let ((l (literal x))) `(lmrIsInt ,(num-set (car l)) ,(num-set (cdr l)) ,(is-diff x (car l) (cdr l))))
+									`(!! lmrNoInt n ,(clashed (meet x '(8 . n) 'Lid)) ,(clashed (meet x '(9 . n) 'Lid)))))))
+						((15)
+							`(!! lmrSymbol n ,(says yes?
+								(if yes? (closed `(!! xPut n ,(tset (cdr x)) (sylc xPairEq ,refl ,(sym 'anr)))) `(!! nexi n ,(differ x '(10 . n)))))))
+						((16)
+							`(lmrBoolean ,(says yes?
+								(if yes? `(ax_mp mEqId ,(if (= (car x) 7) 'orl 'orr))
+									`(mt (eori ,(clashed (meet x '(7 . 0) 'Lid)) ,(clashed (meet x '(1 . 0) 'Lid))) ,(ne 0 1))))))
+						((17)
+							`(lmrProcedure ,(says yes?
+								(if yes?
+									(closed `(!! xPut x1 ,(tset (cdr x))
+										,(let ((is `(sylc xPairEq ,refl ,(sym 'anr))))
+											(case (car x) ((3) `(orld (orld ,is))) ((4) `(orld (orrd ,is))) ((5) `(orrd (orld ,is))) (else `(orrd (orrd ,is)))))))
+									`(!! nexi x1 (mt (eori (eori ,@(map (λ (t) (clashed (meet x (cons t 'x1) 'Lid))) '(3 4)))
+										(eori ,@(map (λ (t) (clashed (meet x (cons t 'x1) 'Lid))) '(5 6)))) ,(ne 0 1)))))))
 						(else
 							`(!! lmrPair y n ,(says yes?
 								(if yes?
 									(closed `(!! xPut y ,(tset (cadr x)) (!! xPut n ,(tset (cddr x))
 										(sylc xPairEq ,refl (sylc xPairEq ,(sym (at 2 1)) ,(sym (at 2 2)))))))
 									`(!! nexi y (!! nexi n ,(differ x '(2 y . n))))))))))))
-		(define primitives '(0 1 2 3 4 7 8 9 12 13))
 		(define (primitive n as v)
 			(let ((x (cadr as)))
 				(cond
-					((memv n '(1 2 3 4)) (unary n x v))
+					((memv n '(1 2 3 4 14 15 16 17)) (unary n x v))
+					((memv n '(5 6))
+						(let ((y (cadr (cddr as))))
+							`(lmrTwo ,(tset x) ,(tset y) ,(closed (nth-or 0 2 (nth-or (- n 4) 3
+								`(iand ,refl ,(if (equal? v true) `(orld (iand ,refl ,refl)) `(orrd (iand ,refl (La1i (mt anl ,(differ x y)))))))))))))
 					((= n 0) `(lmrTwo ,(tset x) ,(tset (cadr (cddr as))) ,(closed (nth-or 0 2 (nth-or 0 3 `(iand ,refl ,refl))))))
 					(else (let ((y (cadr (cddr as)))) `(lmrTwo ,(tset x) ,(tset y) ,(arith n x y v)))))))
 
@@ -411,13 +474,13 @@
 							(else
 								(let ((w (cadr (cadr t)))) `(lmrPrim ,@(map tset (list x b w k)) ,(primitive x b w)))))))))
 		(define (final? s) (and (= (car s) 1) (equal? (cddr s) 0)))
-		# the states from S to the last, #f where the proofs do not reach: an event, another primitive, or more than LEFT steps
+		# the states from S to the last, #f where the proofs do not reach: an event, or more than LEFT steps
 		(define (trace s left)
 			(cond
 				((= left 0) #false)
-				((step s '()) =>
+				((step s calm) =>
 					(λ (r)
-						(and (equal? (car r) 0) (pair? (cadr r)) (or (not (= (car s) 2)) (not (= (caadr s) 6)) (memv (cdadr s) primitives))
+						(and (equal? (car r) 0) (pair? (cadr r))
 							(let ((l (trace (cadr r) (- left 1)))) (and l (cons s l))))))
 				(else (list s))))
 		# whether no rule has the form of the last state S: the others need more than its form to see that they do not apply
@@ -471,6 +534,101 @@
 				(run-of
 					(call (lam '(0) '(0 . 0) `(4 ,(call (prim 4) x) ,(call (call (prim 1) x) (call (prim 2) x)) . ,x))
 						(call '(1 5 . 1) (lam '(0) '(0 . 0) (call (prim 0) x (call (prim 0) x (int 5)))))))))
+		# -- The rows with an event
+		(define (spares k) (map (λ (i) (string->symbol (str "d" i))) (iota 1 1 (+ k 1))))
+		(theorem F lmrEffectC ((N A E V M B D U class)) #"(N = M /\ A = B) /\ (E = D /\ V = U) -> (lp_effect N A E V <-> lp_effect M B D U)" (proof (by congr)))
+		(theorem F lmrEffect ((N A E V class) (hn #"xSet N") (ha #"xSet A") (he #"xSet E") (hv #"xSet V"))
+			#"lp_effect N A E V -> pr N (pr A (pr E V)) e. lp_table"
+			(let ((y (tset `(,(the 'A 'ha) ,(the 'E 'he) . ,(the 'V 'hv)))))
+				(with-dummies (d1)
+					(wits `((n1 hn) (y1 ,y) (a1 ha) (e1 he) (v1 hv))
+						`(Lsyl (!! xRelI n1 y1 hn ,y)
+							,(ex '(n1 y1) `(iand (iand ,(at 5 1) ,(at 5 2))
+								,(ex '(a1 e1 v1) `(iand ,(tr (at 5 2) `(sylc xPairEq ,(sym (at 5 3)) (sylc xPairEq ,(sym (at 5 4)) ,(sym (at 5 5)))))
+									(orrd (mpbird (Lsyl lmrEffectC (iand (iand ,(at 5 1) ,(at 5 3)) (iand ,(at 5 4) ,(at 5 5)))) ,(up 5))))))))))))
+		(define (effect n a e v body) `(Lsyl (lmrEffect ,@(map tset (list n a e v))) ,body))
+		(define (pair a b) (list 'sylc 'xPairEq a b))
+		# `(sys X)` is it with the value that IS says is X
+		(define (two-sys is) (pair refl (pair refl (pair refl (pair (sym is) refl)))))
+		(theorem F lmrOctetsC ((L S M T class)) #"L = M /\ S = T -> (lp_octets L S <-> lp_octets M T)" (proof (by congr)))
+		(define (octets-of l s p) `(mpbird (Lsyl lmrOctetsC (iand ,l ,s)) ,p))
+
+		(def F local lmrOctetsP ((i y set) (dummy b l s set)) wff
+			#"y = pr lm_nil bytes_empty \/ E. b E. l E. s ((pr l s e. i /\ word_below word_mod8 b) /\ y = pr (lm_pair (lp_nat b) l) (seq_cons b s))")
+		(theorem F lmrOctetsPC ((i y j z set)) #"i = j /\ y = z -> (lmrOctetsP i y <-> lmrOctetsP j z)" (proof (by congr)))
+		(theorem F lmrOctetsAt ((i y set)) #"iterEdge i y lp_octetsRule <-> lmrOctetsP i y"
+			(with-dummies ,(spares 3) `(!! relationAt i1 y1 (exp (Lsyl lmrOctetsPC (iand ,(eqs 'anl) ,(eqs 'anr)))))))
+		(theorem F lmrOctetC ((b c set)) #"b = c -> (word_below word_mod8 b <-> word_below word_mod8 c)"
+			'(aneqd (Lsyl opsFiniteEq (Lsyl (bi1i mSetEq) Lid)) word_ltCongL))
+		(theorem F lmrConsC ((X S Y T class)) #"X = Y /\ S = T -> seq_cons X S = seq_cons Y T" (proof (by congr)))
+		(theorem F lmrBytesSet ((S N class)) #"bytes_seq S N -> xSet S" '(Lsyl (!! seq_materialize s) (bi1i seq_bytes)))
+		(theorem F pub lmr_octetsEnd () #"lp_octets lm_nil bytes_empty"
+			(with-dummies ,(spares 3)
+				(closed `(Lmpd (La1i ,(tset '((0 . 0) . 0))) (!! sx_indI0c y1 @ exp @ !! iald i1 @ Lsyl (bi2i lmrOctetsAt) (orld anr))))))
+		(theorem F lmrConsSeq ((S N class) (b set)) #"word_below word_mod8 b /\ bytes_seq S N -> bytes_seq (seq_cons b S) (pAdd (ms mz) N)"
+			`(sylc bytes_catSeq (sylc bytes_oneSeq anl ,refl) anr))
+		(theorem F lmrPairSet ((A B class)) #"xSet A /\ xSet B -> xSet (pr A B)"
+			`(!! opsUse a1 anl @ !! opsUse b1 ,(snd (up 1)) @ Lmpd (La1i (xSetP xSetS xSetS)) @ !! eximd p @ exp ,(tr 'anr (pair (at 3 1) (at 3 2)))))
+		(theorem F pub lmr_octetsCons ((b l s k set)) #"word_below word_mod8 b /\ (lp_octets l s /\ bytes_seq s k) -> lp_octets (lm_pair (lp_nat b) l) (seq_cons b s)"
+			`(Lmpd (Lsyl lmrPairSet (iand (La1i ,(tset '(2 (8 . b) . l))) (Lsyl lmrBytesSet (Lsyl lmrConsSeq (iand anl ,(snd 'anr))))))
+				(Lmpd ,(fst 'anr) (!! sx_indI1c x1 y1 @ exp @ exp @ !! iald i1 @ exp
+					,(wits '((b1 xSetS) (l1 xSetS) (s1 xSetS))
+						`(Lsyl (bi2i lmrOctetsAt) (orrd ,(ex '(b1 l1 s1)
+							`(iand
+								(iand (sylc xElL ,(pair (sym (at 6 5)) (sym (at 6 6))) (Lsyl smMem (iand ,(at 6 1) ,(at 6 3))))
+									(mpbird (Lsyl lmrOctetC ,(at 6 4)) ,(fst (up 6))))
+								,(tr (at 6 2) (pair (pair refl (pair (pair refl (sym (at 6 4))) (sym (at 6 5)))) `(Lsyl lmrConsC (iand ,(sym (at 6 4)) ,(sym (at 6 6)))))))))))))))
+		(theorem F pub lmr_error ((l s set)) #"lp_octets l s -> pr lp_error (pr (lm_one l) (pr (lm_err s) mz)) e. lp_table"
+			(with-dummies ,(spares 4)
+				(wits '((x1 xSetS) (s1 xSetS))
+					(effect 18 '(2 l 0 . 0) '(1 . s) 0
+						(nth-or 0 4 `(iand (iand ,refl ,refl)
+							,(ex '(x1 s1) `(iand (iand ,(pair refl (pair (sym (at 2 1)) refl)) ,(octets-of (at 2 1) (at 2 2) (up 2))) ,(pair refl (sym (at 2 2)))))))))))
+		(theorem F pub lmr_exit () #"pr lp_exit (pr (lp_two lp_sys (lp_nat mz)) (pr lm_ok mz)) e. lp_table"
+			(with-dummies ,(spares 6)
+				(closed (effect 19 '(2 (11 . 0) 2 (8 . 0) 0 . 0) '(0 . 0) 0 (nth-or 1 4 `(iand (iand ,refl ,refl) (iand ,refl ,refl)))))))
+		(theorem F lmrStartsC ((S A T B class)) #"S = T /\ A = B -> (io_starts S A <-> io_starts T B)" (proof (by congr)))
+		# the row of `write` where T of S is written, with the answer W; SAYS that it is right, OCTETS and STARTS from the hypothesis
+		(define (writes t w octets starts says)
+			(wits `((x1 xSetS) (s1 xSetS) (t1 xSetS) (w1 ,(tset w)))
+				(effect 20 '(2 (11 . 0) 2 l 0 . 0) (ilist 2 's t) (ilist 2 w '(0 . 0))
+					(nth-or 2 4 `(iand ,refl
+						,(ex '(x1 s1 t1 w1)
+							`(iand
+								(iand (iand ,(two-sys (at 4 1)) ,(octets-of (at 4 1) (at 4 2) octets))
+									(iand ,(pair refl (pair (sym (at 4 2)) (sym (at 4 3)))) (mpbird (Lsyl lmrStartsC (iand ,(at 4 2) ,(at 4 3))) ,starts)))
+								(iand ,(pair refl (pair (sym (at 4 4)) refl)) ,says))))))))
+		(theorem F pub lmr_writeAll ((l s set)) #"lp_octets l s /\ io_starts s s -> pr lp_write (pr (lp_two lp_sys l) (pr (lm_out s s) (lm_one lp_true))) e. lp_table"
+			(with-dummies ,(spares 2)
+				(writes 's '(7 . 0) (fst (up 4)) (snd (up 4)) `(orld (iand ,(at 4 4) ,(tr (at 4 3) (sym (at 4 2))))))))
+		(theorem F pub lmr_writeSome ((l s t set))
+			#"(lp_octets l s /\ io_starts s t) /\ ~ t = s -> pr lp_write (pr (lp_two lp_sys l) (pr (lm_out s t) (lm_one lm_false))) e. lp_table"
+			(with-dummies ,(spares 2)
+				(writes 't '(1 . 0) (fst (fst (up 4))) (snd (fst (up 4)))
+					`(orrd (iand ,(at 4 4) (mtbird (bitrd (Lsyl Teqeq1 ,(at 4 3)) (Lsyl Teqeq2 ,(at 4 2))) ,(snd (up 4))))))))
+		(theorem F lmrSeqC ((S K T L class)) #"S = T /\ K = L -> (bytes_seq S K <-> bytes_seq T L)" (proof (by congr)))
+		(theorem F lmrFitsC ((n m k j set)) #"n = m /\ k = j -> (finiteNat n /\ ~ paLT n k <-> finiteNat m /\ ~ paLT m j)"
+			'(aneqd (Lsyl opsFiniteEq (Lsyl (bi1i mSetEq) anl)) (noteqd (bitrd (Lsyl word_ltCongL anl) (Lsyl ordLtCongR anr)))))
+		(theorem F pub lmr_read ((n k l s set))
+			#"(lp_octets l s /\ bytes_seq s k) /\ (paLT mz n /\ (finiteNat n /\ ~ paLT n k)) -> pr lp_read (pr (lp_two lp_sys (lp_nat n)) (pr (lm_in s) (lm_one l))) e. lp_table"
+			(with-dummies ,(spares 2)
+				(wits '((n1 xSetS) (x1 xSetS) (s1 xSetS) (k1 xSetS))
+					(effect 21 '(2 (11 . 0) 2 (8 . n) 0 . 0) '(3 . s) '(2 l 0 . 0)
+						(nth-or 3 4 `(iand ,refl
+							,(ex '(n1)
+								`(iand (iand ,(pair refl (pair refl (pair refl (pair (pair refl (sym (at 4 1))) refl)))) (mpbird (Lsyl ordLtCongR ,(at 4 1)) ,(fst (snd (up 4)))))
+									(orrd ,(ex '(x1 s1 k1)
+										`(iand
+											(iand (mpbird (Lsyl lmrSeqC (iand ,(at 4 3) ,(at 4 4))) ,(snd (fst (up 4)))) (mpbird (Lsyl lmrFitsC (iand ,(at 4 1) ,(at 4 4))) ,(snd (snd (up 4)))))
+											(iand (iand ,(pair refl (sym (at 4 3))) ,(pair refl (pair (sym (at 4 2)) refl))) ,(octets-of (at 4 2) (at 4 3) (fst (fst (up 4))))))))))))))))
+		(theorem F pub lmr_readFailed ((n set)) #"paLT mz n -> pr lp_read (pr (lp_two lp_sys (lp_nat n)) (pr lm_inFailed (lm_one lm_false))) e. lp_table"
+			(with-dummies ,(spares 5)
+				(wits '((n1 xSetS))
+					(effect 21 '(2 (11 . 0) 2 (8 . n) 0 . 0) '(5 . 0) '(2 (1 . 0) 0 . 0)
+						(nth-or 3 4 `(iand ,refl
+							,(ex '(n1)
+								`(iand (iand ,(pair refl (pair refl (pair refl (pair (pair refl (sym (at 1 1))) refl)))) (mpbird (Lsyl ordLtCongR ,(at 1 1)) ,(up 1)))
+									(orld (iand ,refl ,refl))))))))))
 		# the theorem NAMEi of the case Ci of CASES, by its states L, when OK? takes the last
 		(define (add-runs u name cases ok? stmt proof)
 			(cdr
