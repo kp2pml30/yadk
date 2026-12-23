@@ -1,0 +1,16 @@
+import "../../amd64-bootstrap/proof/csop.mm0";
+import "baseop.mm0";
+--| `REX.W 0F B6 /r`: MOVZX of the octet `U` at the register `B`, and of the low octet of it
+theorem abl_goLoadOctet (G: wff) (N X W J B U: class) (p r k: set) {s: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> ((a64_at W p u1 x_escape /\ a64_at W p u2 cpu_xB6) /\ cpu_baseAt W p (Tb1 u1) J B) /\ (pNat J /\ pNat B) $)
+  (hu: $ G -> pNat U /\ mem_raw_loadRel k (x_reg r B) u1 U $)
+  (hx: $ G /\ x_movEffect r s J U -> abl_go N X (pAdd p (Tb1 u2)) s k $): $ G -> abl_go N X p r k $;
+theorem abl_goZext (G: wff) (N X W J B U: class) (p r k: set) {s: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> ((a64_at W p u1 x_escape /\ a64_at W p u2 cpu_xB6) /\ cpu_two W p (Tb1 u1) cpu_xC0 J B) /\ (pNat J /\ pNat B) $)
+  (hu: $ G -> pNat U /\ paRem (x_reg r B) word_mod8 U $)
+  (hx: $ G /\ x_movEffect r s J U -> abl_go N X (pAdd p u4) s k $): $ G -> abl_go N X p r k $;
+--| `REX.W 88 /r`: MOV of the register `J`, which holds an octet, to there
+theorem abl_goStoreOctet (G: wff) (N X W J B: class) (p r k: set) {m m3: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> (a64_at W p u1 cpu_x88 /\ cpu_baseAt W p u2 J B) /\ ((pNat J /\ pNat B) /\ (pNat (x_reg r J) /\ paLT (x_reg r J) word_mod8)) $)
+  (hs: $ G -> E. m3 (mem_raw_storeRel k (x_reg r B) u1 (x_reg r J) m3 /\ elf_image m3 N = W) $)
+  (hx: $ G /\ (mem_raw_storeRel k (x_reg r B) u1 (x_reg r J) m /\ elf_image m N = W) -> abl_go N X (pAdd p u4) r m $): $ G -> abl_go N X p r k $;
