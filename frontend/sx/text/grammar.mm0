@@ -51,9 +51,9 @@ def sxt_inner (C: class): wff = $ (sxt_letter C \/ sxt_decimal C) \/
 --| The octet `C` is the digit `V` in base `B`, one of 10, 16 and, for a name, 256
 def sxt_digit (B C V: class): wff = $
   (B = u100 /\ (sxt_inner C /\ V = C)) \/
-  ((B = Tb0 (Tb1 (Tb0 u1)) \/ B = u10) /\ (sxt_decimal C /\ C = pAdd sxt_c0 V)) \/
-  (B = u10 /\ ((sxt_from sxt_a C sxt_f /\ pAdd C (Tb0 (Tb1 (Tb0 u1))) = pAdd sxt_a V) \/
-    (sxt_from sxt_cA C sxt_cF /\ pAdd C (Tb0 (Tb1 (Tb0 u1))) = pAdd sxt_cA V))) $;
+  ((B = Tb0 (Tb1 (Tb0 u1)) \/ B = u10) /\ (sxt_decimal C /\ C = pAdd V sxt_c0)) \/
+  (B = u10 /\ ((sxt_from sxt_a C sxt_f /\ pAdd C (Tb0 (Tb1 (Tb0 u1))) = pAdd V sxt_a) \/
+    (sxt_from sxt_cA C sxt_cF /\ pAdd C (Tb0 (Tb1 (Tb0 u1))) = pAdd V sxt_cA))) $;
 
 --| The digits from `I` on, all that are there, behind those of the number `N`: together the number `M`; `J` is left
 def sxt_runRule (.r .y .b .n .m .c .v .i .j .k: set): class = $ relationClass r y (

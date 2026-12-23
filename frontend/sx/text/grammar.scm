@@ -48,7 +48,7 @@
 		(def F sxt_inner ((C class)) wff
 			#"(sxt_letter C \/ sxt_decimal C) \/ ((C = sxt_star \/ C = sxt_plus) \/ (C = sxt_minus \/ (C = sxt_greater \/ C = sxt_question)))")
 		(def F sxt_digit ((B C V class)) wff
-			#"(B = u100 /\ (sxt_inner C /\ V = C)) \/ ((B = Tb0 (Tb1 (Tb0 u1)) \/ B = u10) /\ (sxt_decimal C /\ C = pAdd sxt_c0 V)) \/ (B = u10 /\ ((sxt_from sxt_a C sxt_f /\ pAdd C (Tb0 (Tb1 (Tb0 u1))) = pAdd sxt_a V) \/ (sxt_from sxt_cA C sxt_cF /\ pAdd C (Tb0 (Tb1 (Tb0 u1))) = pAdd sxt_cA V)))")
+			#"(B = u100 /\ (sxt_inner C /\ V = C)) \/ ((B = Tb0 (Tb1 (Tb0 u1)) \/ B = u10) /\ (sxt_decimal C /\ C = pAdd V sxt_c0)) \/ (B = u10 /\ ((sxt_from sxt_a C sxt_f /\ pAdd C (Tb0 (Tb1 (Tb0 u1))) = pAdd V sxt_a) \/ (sxt_from sxt_cA C sxt_cF /\ pAdd C (Tb0 (Tb1 (Tb0 u1))) = pAdd V sxt_cA)))")
 		(def F sxt_runRule ((dummy r y b n m c v i j k set)) class
 			#"relationClass r y (E. b E. n E. i (~ E. c E. k (i = seq_cons c k /\ sxt_inner c) /\ y = pr (pr b n) (pr i (pr n i))) \/ E. b E. n E. c E. v E. i E. m E. j ((pr (pr b (pAdd (pMul b n) v)) (pr i (pr m j)) e. r /\ sxt_digit b c v) /\ y = pr (pr b n) (pr (seq_cons c i) (pr m j))))")
 		(def F sxt_run ((B N I M J class)) wff #"sx_ind sxt_runRule (pr (pr B N) (pr I (pr M J)))")
