@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (frontend sx source tac) the meet at-of ialds)
-		(only (frontend sx source good) rule-at)
+		(only (frontend sx source good) rule-at rule-mono)
 		(only (frontend sx source match) ind-by hyp-in)
 		(only (frontend sx text terms) open sym)
 		(only (frontend sx baseline proof queue-loop) facts)
@@ -29,6 +29,7 @@
 			#"iterEdge i y (sks_doneRule Y D) <-> y = pr mz (pr Y D) \/ E. j1 E. v1 E. z1 E. c1 (pr j1 (pr z1 c1) e. i /\ y = pr (ms j1) (pr (pr (skd_val v1) z1) (pr (sxm_kRest v1) c1)))"
 			(rule-at dones))
 		(define done-at '(!! sksDoneAt j1 v1 z1 c1))
+		(theorem F sksDoneMono ((Y D class)) #"sx_mono (sks_doneRule Y D)" (rule-mono done-at dones))
 		(theorem F sksDone0 ((Y D class) (hy #"xSet Y") (hd #"xSet D")) #"sks_done Y D mz Y D"
 			`(ax_mp tru ,(rule-in done-at dones 0 '() '() (λ (is mem g) #false))))
 		(theorem F sksDoneS ((Y D J U Z C class) (hj #"xSet J") (hu #"xSet U") (hz #"xSet Z") (hc #"xSet C"))
