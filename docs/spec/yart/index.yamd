@@ -126,18 +126,27 @@ platform is proven to provide them. A direction; the contracts are not written a
 			and linking maps the event of a call to the events of its implementation, possibly none
 		#item
 			#strong{YTD15} YT2.2 leaves the kind of the object open, and #code{any-get-kind} has no obligation (Y6.13), so a
-			program can observe what the platform chose and is not deterministic. Proposed: it asks for a right of its own,
-			#code{any_inspectable v}, beside those of Y6.15
+			program can observe what the platform chose and is not deterministic. Proposed: the object, those below it that
+			#code{yart} defines, and every sink and source are of 1 opaque kind
 			#list(style: "-")
 				#item
-					#code{ref} proves it from #code{any_kind v = ref_kind}, as YR8.6 does for comparison; the core proves it
-					for a #code{code} value
+					the low bits of a kind say what everyone may do with the value: compare, read, write, and whether it is
+					#code{code}. An ordinary object has the first 3, a #code{code} value only its own, an opaque object none
 				#item
-					#code{yart_entry} gives #code{any_readable} alone, with the counts and contents, for its object and those
-					below it. Kind, identity and sharing are then not observed, and YT2.5 goes: no write can be proven
-				#item: it would change Y6.13, Y6.15, Y10.7, YR8 and YR10.9, and settle YD29 with no
+					a #code{pre} can give more than the bits. An opaque object is made as by #code{ref_new}; its maker has
+					the rights from the facts of that op, fills it, and passes on those it wants
+				#item
+					#code{yart_entry} then gives the right to read alone, with counts and contents, and YT2.5 goes. It would
+					change Y2.8, Y6.15, Y10.7, YR8 and YR9, and settle YD29 with yes
 		#item
-			#strong{YTD16} What YTD15 does not close: #code{choose} takes any formula (Y6.7), so #code{x = any_kind v} gives
-			the kind with no right, and likewise identity (YD13); the word of a #code{code} value (YC2.1) tells whether 2
-			sinks share a block; #code{any_readable} covers every slot, so a hidden #code{T} in a slot has to be an
-			#code{any} of which nothing is said
+			#strong{YTD16} What YTD15 has to settle too
+			#list(style: "-")
+				#item
+					a right that is not in the bits must be state of the logic, or a program proves it from the kind and the
+					meaning of the ops. It only grows, so it never goes stale; that nobody else writes is a promise of its own
+				#item
+					the right to read covers every slot (Y6.17), so a slot of a sink that holds a hidden #code{T} must hold an
+					opaque value: an ordinary one gives its own rights to everyone
+				#item
+					#code{choose} takes any formula (Y6.7), so it gives identity and contents with no right (YD13); the word of
+					a #code{code} value (YC2.1) tells whether 2 sinks share a block
