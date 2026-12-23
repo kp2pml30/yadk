@@ -61,7 +61,29 @@
 					`(exp (iand (iand ,o (iand (iand (Lsyl abpD_natSet ,r) (Lsyl abpD_natSet ,b)) (iand ,slots ,octets)))
 						(sylc skv_isEq (iand (iand (opsSym ,(pth 'anr 'anr 'anr)) ,refl) ,refl)
 							(Lsyl skv_here (iand ,o (Lsyl abpD_prSet (Lsyl abpD_prSet (Lsyl abpD_prSet (Lsyl abpD_prSet ,octets)))))))))))))
-		(theorem F skv64 () #"pMul u8 u8 = u40" (proof (by lia)))
+		(theorem F sktKeepsC ((H G I class)) #"G = I -> (skt_keeps H G <-> skt_keeps H I)" (proof (by congr)))
+		(theorem F pub skt_keepsNew ((H R B O G class)) #"yo_makes H R B O G /\ ~ (R = mz /\ B = mz) -> skt_keeps H G /\ skt_free H O"
+			(named `(iand ,(el2 '(Lsyl (bi1i (!! skvMakes q1)) anl) `(exp (sylc absurd ,(snd (up 1)) ,(fst 'anr)))
+				`(exp (mpbird (Lsyl sktKeepsC ,(pth 'anr 'anr 'anr)) (Lsyl skt_keepsSet (iand (La1i skt_keepsRef) (Lsyl skt_freeNew ,(up 1))))))) skt_freeNew)))
+		(theorem F pub skt_tagged ((H G O T R S D W E class))
+			#"((skv_obj G O R u8 S D /\ mem_raw_storeRel D mz u8 W E) /\ (skt_keeps H G /\ skt_free H O)) /\ ((pNat T /\ (pNat R /\ paLT R u100)) /\ (xSet E /\ W = pAdd (pMul u100 T) R)) -> skt_keeps H (yb_set G O (yo_object yo_refKind R u8 S E)) /\ skt_node (yb_set G O (yo_object yo_refKind R u8 S E)) O T R S"
+			(let ((obj (pth 'anl 'anl 'anl 'anl)))
+				`(iand (Lsyl skt_keepsSet (Lsyl anr anl))
+					(Lsyl skt_nodeSet (iand (iand (iand ,(pth obj 'anl) (iand ,(pth obj 'anr 'anr 'anl) ,(pth 'anr 'anr 'anl))) ,(fst 'anr))
+						(iand (Lmpd ,(pth 'anl 'anl 'anr) (La1i (ax_mp pZeroNat mem_raw_storeLoad))) ,(pth 'anr 'anr 'anr)))))))
+		(define (at-names specs goal whole thm) (named (with-sets specs (λ (d lf rl eq) (lf goal `(Lsyl ,thm ,(rl whole (snd (up d)))))))))
+		(theorem F pub skt_isNodeC ((H O T R S L class)) #"xSet L /\ (skt_node H O T R S /\ skt_rest H S mz R L) -> skt_is H O (pr T L)"
+			(let ((s (λ path (apply pth (cons `(Lsyl skt_nodeSets ,(fst 'anr)) path)))))
+				(at-names `((q1 ,(s 'anl 'anl)) (q2 ,(s 'anl 'anr)) (q3 ,(s 'anr 'anl)) (q4 ,(s 'anr 'anr)) (q5 anl))
+					'(skt_is H q1 (pr q2 q5)) '(and (skt_node H q1 q2 q3 q4) (skt_rest H q4 mz q3 q5)) 'skt_isNode)))
+		(theorem F pub skt_restNilC ((H S R class)) #"xSet S /\ xSet R -> skt_rest H S R R mz"
+			(named (with-sets '((q1 anl) (q2 anr)) (λ (d lf rl eq) (lf '(skt_rest H q1 q2 q2 mz) '(La1i skt_restNil))))))
+		(theorem F pub skt_restConsC ((H S P R O V B class))
+			#"((xSet S /\ xSet P) /\ ((xSet R /\ xSet O) /\ (xSet V /\ xSet B))) /\ ((paLT P R /\ skv_is S P (yo_ofObj O)) /\ (skt_is H O V /\ skt_rest H S (ms P) R B)) -> skt_rest H S P R (pr V B)"
+			(at-names `((q1 ,(pth 'anl 'anl 'anl)) (q2 ,(pth 'anl 'anl 'anr)) (q3 ,(pth 'anl 'anr 'anl 'anl)) (q4 ,(pth 'anl 'anr 'anl 'anr))
+					(q5 ,(pth 'anl 'anr 'anr 'anl)) (q6 ,(pth 'anl 'anr 'anr 'anr)))
+				'(skt_rest H q1 q2 q3 (pr q5 q6)) '(and (and (paLT q2 q3) (skv_is q1 q2 (yo_ofObj q4))) (and (skt_is H q4 q5) (skt_rest H q1 (ms q2) q3 q6))) 'skt_restCons))
+		(theorem F skv64 ()#"pMul u8 u8 = u40" (proof (by lia)))
 		(theorem F skvBitsC ((N M X class)) #"N = M -> (yb_bits N X <-> yb_bits M X)" (proof (by congr)))
 		(theorem F skvNoLt8 () #"~ paLT u8 u8" (proof (by lia)))
 		(theorem F skvRepWritable () #"mem_raw_writable (seq_rep mz u8) mz u8"
