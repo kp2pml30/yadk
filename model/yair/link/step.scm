@@ -148,7 +148,7 @@
 					(op (λ (eq) `(Lsyl yoAddrHas (iand (opsSym ,eq) ,(at 3 2)))))
 					(to-b (λ (has eq p) `(Lmpd (Lsyl ,has ,p) (Lsyl yoHasC (opsSym ,eq)))))
 					(new (λ (d) (rest 12 new-set new-set (at d 1) is-new)))
-					(targets (λ (d) (snd (inj V (pS V (vars 2) V V) V (pS V (vars 2) V V) (new d))))) 
+					(targets (λ (d) (snd (inj V (pS V (vars 2) V V) V (pS V (vars 2) V V) (new d)))))
 					(pairs (λ (d) (inj (vars 2) (vars 2) (vars 2) (vars 2) (snd (inj V (pS (vars 2) V V) V (pS (vars 2) V V) (targets d)))))))
 				(named
 					(el (snd (fst 'Lid))
