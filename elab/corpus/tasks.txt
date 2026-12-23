@@ -53,9 +53,15 @@ SX-text-example all none frontend/sx/text/example frontend/sx/text/example.mm0
 SX-source-dec all none frontend/sx/source/dec frontend/sx/source/dec.mm0
 SX-source-dec-example all none frontend/sx/source/dec-example frontend/sx/source/dec-example.mm0
 SX-source-det all none frontend/sx/source/det frontend/sx/source/det.mm0
+SX-link-cat fast none frontend/sx/link/pilot/cat frontend/sx/link/pilot/cat.mm0
+SX-link-nat fast none frontend/sx/link/pilot/nat frontend/sx/link/pilot/nat.mm0
+SX-link-read all none frontend/sx/link/pilot/read frontend/sx/link/pilot/read.mm0
 SX-baseline-correct all none frontend/sx/baseline/proof/correct frontend/sx/baseline/proof/correct.mm0
 SX-elf all none bootstrap/sx-compiler/top/elf bootstrap/sx-compiler/top/elf.mm0
 SX-verified all none bootstrap/sx-compiler/top/verified bootstrap/sx-compiler/top/verified.mm0
+SX-link all none bootstrap/sx-compiler/top/cat bootstrap/sx-compiler/top/cat.mm0
+SX-says all none bootstrap/sx-compiler/top/cat-says bootstrap/sx-compiler/top/cat-says.mm0
+SX-self all none bootstrap/sx-compiler/top/self-says bootstrap/sx-compiler/top/self-says.mm0
 SX-run all none bootstrap/sx-compiler/fast/run bootstrap/sx-compiler/fast/run.mm0
 linux-trace all none model/linux/trace/all model/linux/trace/all.mm0
 linux-io fast none model/linux/io-history model/linux/io-history.mm0

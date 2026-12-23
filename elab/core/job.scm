@@ -125,6 +125,11 @@
 								(entry (list (list (cons i (reverse (cadr entry)))) (list (reverse (car entry)) (if (opt run 'proofs) outs (map proofless outs)) (caddr r))))
 								(else 'world)))))))
 
+		# the file of unit i's entry when result r of its job is one, else #false
+		(define (unit-file cache key i r)
+			(and (string? key) (pair? r) (cadr r)
+				(entry-file cache key (cons (car (cadr r)) (cdr (assq i (car r)))))))
+
 		# what a job gives the jobs depending on it: 'world, or its own (INDEX . STEPS) list, not its pieces
 		(define (job-share r) (if (pair? r) (car r) r))
 
@@ -141,9 +146,10 @@
 				(ff-fold (λ (seen i _) (visit seen i)) empty table)))
 
 		# the units of original not in entries, an ff of index → (PIECES . STEPS), in jobs. → (values HITS
-		# DONE NEW): HITS the entries that hold, DONE ((INDEX PIECES STEPS OUTS SHARED) ...) of the jobs,
-		# NEW ((INDEX . ENTRY) ...) of those whose result may be an entry
-		(define (run-units run S original entries)
+		# DONE): HITS the entries that hold, DONE ((INDEX PIECES STEPS OUTS SHARED) ...) of the jobs. A job
+		# writes its unit's entry to cache as it ends, under the key keys has for it, so that a run killed
+		# later has it; keys are of units whose result may be an entry
+		(define (run-units run S original entries cache keys)
 			(lets ((table (ff-map (λ (i u)
 						(let ((r (get entries i #f)))
 							(list (car u) #f (if r
@@ -169,7 +175,8 @@
 					(deps (λ (i) (reverse (ff-fold (λ (out k v) (if (get job k #f) (cons k out) out)) '() (get closure i empty)))))
 					(js (filter (λ (i) (get job i #f)) is))
 					(jrun (fold (λ (ff k) (put ff k (opt run k))) (put (put empty 'proofs (proofs? run)) 'objects (opt run 'objects)) result-options))
-					(rs (zip cons js (if (null? js) '() (par-dag (λ (i rs) (unit-job jrun S table i rs)) (map (λ (i) (cons i (deps i))) js) job-share))))
+					(rs (zip cons js (if (null? js) '() (par-dag (λ (i rs) (unit-job jrun S table i rs)) (map (λ (i) (cons i (deps i))) js) job-share
+						(and cache (car cache)) (and cache (λ (i r) (unit-file cache (get keys i #f) i r)))))))
 					# an entry is of a run in which no import changed its Lisp world, which its key, of
 					# the interfaces of the imports, does not say
 					(worlds (map car (filter (λ (ir) (eq? (cdr ir) 'world)) rs)))
@@ -179,7 +186,5 @@
 						(λ (ir)
 							(lets ((i (car ir)) (ifaces (cadr ir)) (x (caddr ir)))
 								(list i (car x) (cdr (assq i ifaces)) (cadr x) (caddr x))))
-						(filter (λ (ir) (and (pair? (cdr ir)) (caddr ir))) rs)))
-					(replayable (replayable-units original)))
-				(values hits done
-					(map (λ (d) (cons (car d) (cons (cadr d) (caddr d)))) (filter (λ (d) (get replayable (car d) #f)) done)))))))
+						(filter (λ (ir) (and (pair? (cdr ir)) (caddr ir))) rs))))
+				(values hits done)))))

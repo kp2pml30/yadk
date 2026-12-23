@@ -1,0 +1,43 @@
+# Certified commands
+
+`sxv.sh TEXT OUT DIR` compiles an SX program with the verified compiler and proves what the ELF `OUT` does, the theorem `sxv_elf` in `DIR`. Its head comment and that of `sxc-elf.sh` say what is where. `ya-prove sx` (SX7 in [docs/spec/frontend/sx.yamd](../docs/spec/frontend/sx.yamd)) runs any other SX function
+
+## What an ELF does
+
+`sxv_elf` is about the program that a text means. That this program computes a certain function is a theorem of its own, by a link (`frontend/sx/link`) of the program to its export. `--says UNIT` puts both together, for a UNIT about the program of the text:
+
+```sh
+ya-elab -I elab -I . cmd/sxtext.scm cmd/sx/cat.scm cat cat.sx
+cmd/sxv.sh cat.sx cat.elf cat.run --says bootstrap/sx-compiler/top/cat-says
+```
+
+`cat.run/joined.mm0` then ends with the theorem `sxv_cat_says`, which has no premise about the compiler, the text or the ELF: what the octets `sxv_out` write is a start of what they read, and all of it after exit 0. UNIT states it for any `Text` and `Elf` with 3 premises, which `sxc-elf.sh` takes from the run: the text is octets, `sxv_main` gives the ELF for it, and its program is the one that UNIT names. The third comes from the evaluation of the second, so it costs nothing. A text of another program is refused, also when only a variable has another name
+
+`sxv.sh` ends with success only when `mm0-c` accepts the theorems, `joined.mm0` trusts just the primitives of `elab/hello/primitives.allow`, so UNIT adds no axiom, and the octets of `sxv_text` and `sxv_out` in it are those of `TEXT` and `OUT`
+
+## A large program
+
+A text of 6.6 KB takes about half an hour on 1 thread, one of 70 KB hours. Run such a compile as a service of its own, so that it outlives the terminal and running out of memory ends nothing else:
+
+```sh
+git worktree add --detach /var/tmp/big/tree && cd /var/tmp/big/tree
+systemd-run --user --unit=sxv-big --collect -p MemoryMax=16G -p MemorySwapMax=0 -p WorkingDirectory="$PWD" \
+	-p StandardOutput=append:/var/tmp/big/log -p StandardError=append:/var/tmp/big/log \
+	--setenv=PATH="$PATH" --setenv=YA_LISP_JOBS=1 --setenv=YA_PROVE_PROGRESS=1000 \
+	--setenv=YA_ELAB_CACHE=/var/tmp/big/cache \
+	bash cmd/sxv.sh /var/tmp/big/program.sx /var/tmp/big/out.elf /var/tmp/big/run
+```
+
+- **Sources**: a tree that nobody edits while it runs, as every step reads its files
+- **Progress**: `run/run/prove.log`, a line each `YA_PROVE_PROGRESS` theorems; then `run/prove.log` for the final theorem. `log` ends with `sxv: sxv_text is ..`, after `mm0-c accepts sxv_elf`
+- **Stop**: `systemctl --user stop sxv-big`
+- **Resume**: the same command. The theorems of finished batches come from the cache, those after them are proved again. A change of the `ya-elab` binary or of what the theorems use makes them miss
+- **Threads**: `YA_LISP_JOBS`, each with a heap of its own. 1 needs the least memory
+- **Cache**: a run holds the theorems it uses until it ends, whatever `YA_ELAB_CACHE_MIB` (4096 unless set) allows. That does not protect a stopped run, whose theorems a sweep of another run may take, so give a large program a cache of its own. It takes about 16 KB a theorem
+
+`ya-prove sx --long` does the part on memory and stopping for 1 run, but `sxv.sh` has a second step after it
+
+## Limits
+
+- `mm0-c` holds the names of 65,536 terms, a file of 4 GB and a joined `.mm0` of 512 MB
+- 1 statement of a `.mm0`, and the generated proof program, have at most 16 MB

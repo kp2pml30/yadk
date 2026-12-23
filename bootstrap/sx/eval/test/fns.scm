@@ -36,6 +36,17 @@
 		(def F arity_ne2 ((X class)) class #"ws_if (sx_B1 X = sx_B1p X X) sx_Z (sx_B1 sx_Z)")
 		# a test 2 constructors deep
 		(def F deep2 ((X class)) class #"ws_if (sx_head (sx_arg1 X) = sym_B1) sx_Z (sx_B1 sx_Z)")
+		# no test, only a projection
+		(def F second ((X class)) class #"sx_arg2 X")
+		# arguments ignored, under a congruence, in an equality and below a constructor
+		(def F ign_all ((X class)) class #"sx_Z")
+		(def F ign_fst ((X Y class)) class #"Y")
+		(def F ign_const ((X class)) class #"ws_if (sx_head X = sym_Z) sx_Z (sx_B0 (ign_all X))")
+		(def F ign_snd ((X class)) class #"ws_if (sx_head X = sym_Z) sx_Z (sx_B0 (ign_fst X sx_Z))")
+		(def F ign_eq ((X Y class)) class #"ws_if (~ ign_fst (nat_dbl X) Y = ign_fst Y (ign_fst X Y)) X (sx_Some (sx_pair (ign_fst (nat_dbl X) Y) (ign_fst (ign_fst X Y) (nat_dbl X))))")
+		# C used twice on a path, in a branch only
+		(def F twice ((X C class)) class #"ws_if (sx_head X = sym_Z) sx_Z (nat_half (sx_arg1 (sx_pair (nat_half C) (nat_dbl C))))")
+		(def F nest ((X class)) class #"twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (nat_dbl (sx_arg1 X)))))))))))))")
 		# a constant computed by an if
 		(def F kk () class #"ws_if (sx_Z = sx_Z) (sx_B1 sx_Z) sx_Z")
 		# a def of mz, and a second constructor of None

@@ -26,7 +26,8 @@
 		(only (core mm1) with-dummies)
 		(bootstrap sx export util)
 		(bootstrap sx export prove))
-	(export sx-export sx-export-items)
+	(export sx-export sx-export-items sx-exported fn-exported class-pred type-class with-calls call-goal typeof-of set-of-fact pat-test pat-binds
+		def-name value-params subst-term proj pack unpack rec-sites infer-tvars match-ty cong-walk proj-pr)
 	(begin
 
 		# --Equality up to the names of variables
@@ -872,6 +873,10 @@
 		# a recursive function's 1 argument: its N arguments packed, and the Jth of them
 		(define (pack ts) (if (null? (cdr ts)) (car ts) (list 'ws_pr (car ts) (pack (cdr ts)))))
 		(define (unpack t n) (if (= n 1) (list t) (cons (cadr t) (unpack (caddr t) (- n 1)))))
+		# a run makes each recursive call it gets to; the value of F says nothing of one it does not use, which may not end
+		(define (fail-unused no f arg)
+			(fail no "function " (sx-fn-name f) ": a run makes the recursive call "
+				(cons (sx-fn-name f) (unpack arg (length (value-params f)))) ", but its value does not use it"))
 		(define (proj j n X) (cond ((= n 1) X) ((= j 1) (list 'ws_fst X)) (else (proj (- j 1) (- n 1) (list 'ws_snd X)))))
 		# G -> proj A = proj B from G -> A = B; G -> proj (pack ts) = t_j
 		(define (proj-cong j n pf) (cond ((= n 1) pf) ((= j 1) (list 'Lsyl 'ws_fstEq pf)) (else (proj-cong (- j 1) (- n 1) (list 'Lsyl 'ws_sndEq pf)))))
@@ -986,8 +991,9 @@
 					(sits table (set-items env table name formals value)))
 				(values (append its sits) table)))
 
-		# --Translation: a body as MM0 terms over X1 .., (values VALUE HELPERS REC?), HELPERS ((NAME
-		# FORMALS VALUE TYPE) ...) in order, TYPE an SX type or #f. A recursive body is a spine of conditions
+		# --Translation: a body as MM0 terms over X1 .., (values VALUE HELPERS REC? NOTES), HELPERS ((NAME
+		# FORMALS VALUE TYPE) ...) in order, TYPE an SX type or #f, NOTES ((NODE . TERM) ...) the term of a let's value, of a
+		# match's scrutinee and, for a leaf with a helper, ((C . CALL) ...). A recursive body is a spine of conditions
 		# without recursive calls; a part with calls is a helper of the calls' results C1 .. (a leaf), applied
 		# to (rec_app R ARGS)
 
@@ -1031,7 +1037,8 @@
 						((if equal) (append-map (λ (a) (self-calls a bound)) (cdr e)))
 						((match) (append (self-calls (cadr e) bound) (append-map (λ (arm) (self-calls (cadr arm) (append (pat-vars (car arm)) bound))) (cdddr e))))
 						(else '())))
-				# ST (HELPERS-NEWEST-FIRST K LET-NAMES)
+				# ST (HELPERS-NEWEST-FIRST K NOTES)
+				(define (note e x st) (list (car st) (cadr st) (cons (cons e x) (caddr st))))
 				# a helper of the formals its value uses
 				(define (helper hname fs value ty st)
 					(let ((fs (filter (λ (x) (occurs? x value)) fs)))
@@ -1057,7 +1064,8 @@
 										(values (cons (def-name (car target) (cdr target)) as) st)))))
 						((pcall) (lets ((as st (tr-list (cddr e) env fs calls st))) (values (cons (mm (cdr (assq (cadr e) fpmap))) as) st)))
 						((let)
-							(lets ((v st (tr (list-ref e 3) env fs calls st)) (hname st (let-name (cadr e) st)) (h st (helper hname fs v (caddr e) st)))
+							(lets ((v st (tr (list-ref e 3) env fs calls st)) (hname st (let-name (cadr e) st))
+									(h st (helper hname fs v (caddr e) st)) (st (note e h st)))
 								(tr (list-ref e 4) (cons (cons (cadr e) h) env) fs calls st)))
 						((if)
 							(lets ((c st (cond-of (cadr e) env fs calls st)) (bs st (tr-list (cddr e) env fs calls st)))
@@ -1069,7 +1077,8 @@
 					(lets ((v st (tr (cadr e) env fs calls st))
 							(t st (if (or (eq? (car (cadr e)) 'var) (symbol? v))
 									(values v st)
-									(lets ((hname st (num-name st))) (helper hname fs v (caddr e) st)))))
+									(lets ((hname st (num-name st))) (helper hname fs v (caddr e) st))))
+							(st (note e t st)))
 						(let arms ((as (cdddr e)) (st st))
 							(lets ((test (pat-test (car (car as)) t))
 									(body st (arm-tr (cadr (car as)) (append (pat-binds (car (car as)) t) env) st)))
@@ -1100,7 +1109,10 @@
 										(lets ((cs (map (λ (j) (sym "C" j)) (iota1 (length calls))))
 												(v st (tr e env (append xs cs) (mapn cons calls cs) st))
 												(hname st (num-name st))
-												(app st (helper hname (append xs cs) v #f st)))
+												(app st (helper hname (append xs cs) v #f st))
+												(st (note e (mapn cons cs ts) st))
+												(lost (find (λ (c) (not (memq (car c) app))) (zip cons cs ts)))
+												(_ (if lost (fail-unused no f (caddr (cdr lost))))))
 											(values (subst-term app (mapn cons cs ts)) st))))))))
 				(define (spine e env st)
 					(if (not (has-self? e))
@@ -1114,7 +1126,8 @@
 							((let)
 								(if (has-self? (list-ref e 3))
 									(leaf e env st)
-									(lets ((v st (tr (list-ref e 3) env xs '() st)) (hname st (let-name (cadr e) st)) (h st (helper hname xs v (caddr e) st)))
+									(lets ((v st (tr (list-ref e 3) env xs '() st)) (hname st (let-name (cadr e) st))
+											(h st (helper hname xs v (caddr e) st)) (st (note e h st)))
 										(spine (list-ref e 4) (cons (cons (cadr e) h) env) st))))
 							((match) (if (has-self? (cadr e)) (leaf e env st) (tr-match e env xs '() st spine)))
 							(else (leaf e env st)))))
@@ -1124,7 +1137,7 @@
 						(st0 (list '() 0 '())))
 					(if (and rec (null? xs)) (fail no "recursive function " (sx-fn-name f) " without arguments"))
 					(lets ((v st (if rec (spine (sx-fn-body f) env0 st0) (tr (sx-fn-body f) env0 xs '() st0))))
-						(values v (reverse (car st)) rec)))))
+						(values v (reverse (car st)) rec (caddr st))))))
 
 		# --Recursive functions through (bootstrap sx rec gen): the measure natv of a Nat parameter that every call
 		# takes to an sx_arg1 chain of it, f_step guarded by that parameter's type
@@ -1140,8 +1153,9 @@
 				(let ((e (cons (car e) (map (λ (a) (rec-inline env a)) (cdr e)))))
 					(cond ((and (any has-R? (cdr e)) (env-unfold env e)) => (λ (u) (rec-inline env u))) (else e)))
 				e))
-		(define (rec-sites env e g)
-			(let walk ((e (rec-inline env e)) (g g))
+		# where E has them, with nothing unfolded: the calls that a run makes
+		(define (rec-calls e g)
+			(let walk ((e e) (g g))
 				(cond
 					((not (pair? e)) '())
 					((and (eq? (car e) 'rec_app) (eq? (cadr e) 'R)) (list (cons g (caddr e))))
@@ -1151,6 +1165,11 @@
 								(append (walk (caddr e) g) (walk (cadddr e) g))
 								(append (walk (caddr e) (list 'wa g (cadr e))) (walk (cadddr e) (list 'wa g (list 'wn (cadr e))))))))
 					(else (append-map (λ (a) (walk a g)) (cdr e))))))
+		(define (rec-sites env e g) (rec-calls (rec-inline env e) g))
+		# SITE is what is left of CALL: the same argument, under the same guard or more
+		(define (site-of? call site)
+			(and (equal? (cdr call) (cdr site))
+				(let loop ((g (car site))) (or (equal? g (car call)) (and (pair? g) (eq? (car g) 'wa) (loop (cadr g)))))))
 
 		# K where T is sx_arg1^K P, K > 0, else #f
 		(define (arg1-depth T P) (let loop ((T T) (k 0)) (cond ((equal? T P) (and (> k 0) k)) ((and (pair? T) (eq? (car T) 'sx_arg1)) (loop (cadr T) (+ k 1))) (else #f))))
@@ -1459,42 +1478,47 @@
 							(str (cadr r))
 							(cons typ (typing-thms name info 'pub (cadr r))))))))
 
+		# INFO of fn-info for a polymorphic f that recurses on a size or calls one that needs it: with sxx_allSized of each type variable
+		(define (sized-info env fns f fpmap value rec info tys)
+			(lets ((n (length (value-params f))) (xs (map (λ (j) (sym "X" j)) (iota1 n))))
+				(if (and info (pair? (cadr info))
+						(or (and rec (let ((m (rec-measure f (rec-sites env (subst-term value (mapn (λ (x j) (cons x (proj j n 'X))) xs (iota1 n))) '(wtru)) n)))
+									(and m (eq? (car m) 'size))))
+							(any (λ (c) (let ((t (assq (def-name (car c) (cdr c)) tys))) (and t (has-prem? (list-ref (cdr t) 3)))))
+								(body-calls fns (sx-fn-body f) fpmap))))
+					(with-prems info)
+					info)))
+		# the class of helper H of f with INFO, and its info at a class: its formals' types, the let's or scrutinee's type, a leaf's f's
+		(define (helper-info h info pmap sub)
+			(lets ((hname (car h)) (fs (cadr h)) (xs (caddr info))
+					(hyps (append-map
+						(λ (x)
+							(let ((j (index-of x xs)))
+								(if j
+									(list (list-ref (cadddr info) (- j 1)))
+									(let ((c (class-pred (list-ref info 4) x)))
+										(if (list-ref info 5) (list c (list 'wn (list 'wceq x '(sx_Z)))) (list c))))))
+						fs))
+					(K (if (cadddr h) (type-class (subst-type (cadddr h) sub) pmap) (list-ref info 4)))
+					# the premises of the type variables a call can fix
+					(hprems (filter (λ (p) (any (λ (h) (occurs? (cadr p) h)) (cons K hyps))) (drop (cadddr info) (length xs))))
+					(hvars (filter (λ (v) (any (λ (h) (occurs? v h)) (cons K hyps))) (cadr info))))
+				(values K (λ (K) (list (sym hname "Ty") hvars fs (append hyps hprems) K (and (equal? K natP) (sym hname "Nz")))))))
+
 		# the items of 1 function and its helpers; TABLE with their congruences, TYS with their typing:
 		# (values ITEMS TABLE TYS); DEP? only the defs a dep's export makes here, a recursive one's step for (bootstrap sx rec gen)'s
 		(define (fn-decls no env w fns f fpmap table tys typing dep?)
 			(lets ((name (def-name f fpmap))
 					(n (length (value-params f)))
 					(xs (map (λ (j) (sym "X" j)) (iota1 n)))
-					(value helpers rec (translate no fns f fpmap))
+					(value helpers rec _ (translate no fns f fpmap))
 					(fi (if typing (fn-info no fns f fpmap) (list #f '() '())))
 					(pmap (cadr fi)) (sub (caddr fi))
-					# a polymorphic f that recurses on a size or calls one that needs it: sxx_allSized of each type variable
-					(info (let ((i (car fi)))
-						(if (and i (pair? (cadr i))
-								(or (and rec (let ((m (rec-measure f (rec-sites env (subst-term value (mapn (λ (x j) (cons x (proj j n 'X))) xs (iota1 n))) '(wtru)) n)))
-											(and m (eq? (car m) 'size))))
-									(any (λ (c) (let ((t (assq (def-name (car c) (cdr c)) tys))) (and t (has-prem? (list-ref (cdr t) 3)))))
-										(body-calls fns (sx-fn-body f) fpmap))))
-							(with-prems i)
-							i)))
-					(prems (if info (drop (cadddr info) n) '()))
+					(info (sized-info env fns f fpmap value rec (car fi) tys))
 					(typed (λ (r what) (if (string? r) (fail no "typing of " what ": " r) r))))
-				# a helper's typing: its formals' types, the let's or scrutinee's type, a leaf's f's; a Nat as Nat+ if it is one
+				# a helper's typing, a Nat as Nat+ if it is one
 				(define (helper-typing h tys)
-					(lets ((hname (car h)) (fs (cadr h))
-							(hyps (append-map
-								(λ (x)
-									(let ((j (index-of x xs)))
-										(if j
-											(list (list-ref (cadddr info) (- j 1)))
-											(let ((c (class-pred (list-ref info 4) x)))
-												(if (list-ref info 5) (list c (list 'wn (list 'wceq x '(sx_Z)))) (list c))))))
-								fs))
-							(K (if (cadddr h) (type-class (subst-type (cadddr h) sub) pmap) (list-ref info 4)))
-							# the premises of the type variables a call can fix
-							(hprems (filter (λ (p) (any (λ (h) (occurs? (cadr p) h)) (cons K hyps))) prems))
-							(hvars (filter (λ (v) (any (λ (h) (occurs? v h)) (cons K hyps))) (cadr info)))
-							(hinfo (λ (K) (list (sym hname "Ty") hvars fs (append hyps hprems) K (and (equal? K natP) (sym hname "Nz")))))
+					(lets ((hname (car h)) (fs (cadr h)) (K hinfo (helper-info h info pmap sub))
 							(nz (and (equal? K '(sxt_Nat)) (typing-items w tys hname (hinfo natP) (caddr h) 'local)))
 							(its (if (pair? nz) nz (typing-items w tys hname (hinfo K) (caddr h) 'local))))
 						# a helper needing its caller's facts, as a head its arm tested, is typed inline at each call
@@ -1514,8 +1538,12 @@
 							(lets ((rname (sym name "__rc"))
 									(px (mapn (λ (x j) (cons x (proj j n 'X))) xs (iota1 n)))
 									(sites (rec-sites env (subst-term value px) '(wtru)))
+									(calls (rec-calls value '(wtru)))
+									(packed (λ (c) (cons (subst-term (car c) px) (subst-term (cdr c) px))))
+									(lost (find (λ (c) (not (any (λ (s) (site-of? (packed c) s)) sites))) calls))
+									(_ (if lost (fail-unused no f (cdr lost))))
 									# natv of a Nat parameter, else sx_size of any, C's decreases picked by 'auto
-									(rm (or (rec-measure f sites n)
+									(rm (or (and (rec-measure f (map packed calls) n) (rec-measure f sites n))
 										(fail no "function " (sx-fn-name f) ": no parameter that every recursive call takes to a part of it, "
 											"sx_arg1^K or nat_pred of a Nat, sx_argK of sx_argK .. of any")))
 									(m (and (eq? (car rm) 'natv) (cdr rm)))
@@ -1564,6 +1592,21 @@
 												table)))
 									(tits (if typing (typed (rec-typing-items no w table tys name rname info body sites) (sx-fn-name f)) '())))
 								(values (append items its wrap tits) table (if typing (cons (cons name info) tys) tys))))))))
+
+		# F as an export into ENV has it: (values VALUE HELPERS REC? NOTES INFO TYS), TYS with the typings of F and its helpers
+		(define (fn-exported no env fns f fpmap tys)
+			(lets ((value helpers rec notes (translate no fns f fpmap))
+					(fi (fn-info no fns f fpmap))
+					(info (sized-info env fns f fpmap value rec (car fi) tys))
+					(tys (fold
+							(λ (tys h)
+								(lets ((K hinfo (helper-info h info (cadr fi) (caddr fi))) (there? (λ (end) (env-thm env (sym (car h) end)))))
+									(cons
+										(cond ((there? "Nz") (cons (car h) (hinfo natP))) ((there? "Ty") (cons (car h) (hinfo K)))
+											(else (list (car h) 'inline (cadr h) (caddr h) K)))
+										tys)))
+							tys helpers)))
+				(values value helpers rec notes info (cons (cons (def-name f fpmap) info) tys))))
 
 		# the defs to make: ((F . FPMAP) ...), callees first; a function may call itself, not 2 each other
 		(define (fn-order no fns own roots theirs)
@@ -1880,5 +1923,18 @@
 												(loop (cdr cs) (append items (car r)) (cadr r) (caddr r)
 													(if why (cons (cons (def-name (car (car cs)) (cdr (car cs))) why) drops) drops)))))))
 							(if (eq? typing 'drops) (cdr defs) (fresh-items no env (append syms types (car defs)))))))))
+
+		# the world of an export of PROG with PREFIX that is in ENV: (values FNS ORDER W TABLE), ORDER the functions, its deps' too,
+		# callees first, TABLE the congruences of cong-walk
+		(define (sx-exported no env prog prefix dep-prefixes)
+			(lets ((prog (renamed no prog prefix dep-prefixes))
+					(all-progs (append (sx-program-deps prog) (list prog)))
+					(types (append-map sx-program-types all-progs))
+					(fns (append-map sx-program-fns all-progs))
+					(roots (append (map (λ (f) (cons f '())) (filter (λ (f) (null? (sx-fn-fn-params f))) fns))
+							(append-map (λ (p) (map (λ (i) (cons (fn-of fns (cadr i)) (caddr i))) (sx-program-instances p))) all-progs))))
+				(lets ((tdecls (map (λ (t) (list (sx-type-name t) (sx-type-params t) (sx-type-shapes t))) types)) (order (fn-order no fns fns roots '()))
+						(w (make-world no tdecls types (λ (s) (env-thm env s)))))
+					(values fns order w (base-table env w tdecls order)))))
 
 		(define (sx-export prog . opts) (λ (env param) (apply sx-export-items (cons env (cons prog opts)))))))

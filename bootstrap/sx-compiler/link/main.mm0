@@ -1,0 +1,6 @@
+import "front.mm0";
+import "program.mm0";
+import "stack.mm0";
+import "lower.mm0";
+import "image.mm0";
+theorem sxv_prog_gives (x: set) (v: set): $ sx_isList sxt_Nat x -> (sxm_gives (srd_prog sxv_prog) (slk_val sxv_prog_table x) v <-> v = slk_val sxv_prog_table (top_main x)) $;

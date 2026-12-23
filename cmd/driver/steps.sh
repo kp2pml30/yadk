@@ -1,10 +1,20 @@
-# What sx.sh and prem.sh share; me is the name in their messages
+# What sx.sh, prem.sh and sxv.sh share; me is the name in their messages
 
 # hold_dir DIR: DIR, made when missing, is this run's until its processes, which hold the lock, are dead
 hold_dir() {
 	mkdir -p -- "$1/.lock" || return
 	exec {lock}<"$1/.lock"
 	flock -n "$lock" || { echo "$me: $1 is in use by another run" >&2; return 2; }
+}
+
+# hold_cache CACHE: the theorems of the result cache that this run uses stay there until its processes are dead, as a
+# later step takes them from it: without, the sweep after the proof leaves what YA_ELAB_CACHE_MIB allows. The lock is
+# that of ya-elab (cache_hold in bootstrap/lisp/c/cache-sweep.h): shared, .live no newer than the oldest holder's start
+hold_cache() {
+	mkdir -p -- "$1/elab/theorem" || return
+	exec {held}<>"$1/elab/theorem/.live" || return
+	! flock -n "$held" || touch -- "$1/elab/theorem/.live"
+	flock -s "$held"
 }
 
 now() { date +%s.%N; }

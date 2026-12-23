@@ -5,11 +5,12 @@
 # as it is; DEFS ((NAME BODY) ...), each after those it uses, TOP the root over them. (sx-cmd-cut-call CALL) → (values
 # CALL' DEFS): so its arguments from K = 0, but the numerals stay, and an argument of height 64 is a def itself.
 # (sx-cmd-defs DEFS) the declarations of DEFS. (sx-cmd-facts CALL FACTS) → ((sx_cmd_tK W) ...), W the fact number K of
-# FACTS, a list, with argument K of CALL after it. (sx-cmd-goals ENV CALL K FACTS OPTIONS WRONG) the declarations for
+# FACTS, a list, with argument K of CALL after it. (sx-cmd-goals ENV CALL K FACTS OPTIONS WRONG ALSO) the declarations for
 # (generate F ...), CALL cut by K defs, which ENV has: pub sx_cmd_tK of those facts, the evaluator's of CALL = V
 # (bootstrap sx eval eval), the defs of V cut from K, for each sx_cmd_oX of them the local lemma sx_cmd_eX: sx_cmd_oX = W
 # (W the evaluator's value at its first place, by the congruences sx_S_eq of the encoding) and pub sx_cmd_result:
-# CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
+# CALL = TOP, or = the evaluator's wrong value of TOP when WRONG; then for each (NAME E W) of ALSO the local lemma NAME:
+# E = W, the 1st argument of CALL in E for the name `input`. What the evaluation of CALL has of them is not proved again
 (define-library (cmd driver chunk)
 	(import (owl toplevel) (only (mm0 env) env-names) (only (bootstrap sx eval eval) sx-eval-stream sx-eval sx-eval-view sx-eval-goals))
 	(export sx-cmd-cut sx-cmd-cut-call sx-cmd-defs sx-cmd-facts sx-cmd-goals sx-cmd-wrong auto-options)
@@ -138,8 +139,26 @@
 			(zip (λ (k w) (list (sym "sx_cmd_t" k) w)) (iota 0 1 (length facts))
 				(zip (λ (f x) (append f (list x))) facts (cdr call))))
 
-		(define (sx-cmd-goals env call k facts options wrong)
+		(define (put-input e x) (cond ((eq? e 'input) x) ((pair? e) (cons (car e) (map (λ (e) (put-input e x)) (cdr e)))) (else e)))
+
+		# local NAME: E = W for each (NAME E W) of ALSO, by the evaluations that st has: (values DECLS ST)
+		(define (parts st also)
+			(if (null? also)
+				(values '() st)
+				(lets ((g (car also)) (name (car g)) (e (cadr g)) (w (caddr g)) (v p st (sx-eval st e)) (u q st (sx-eval st w)))
+					(if (not (equal? v u)) (error "sx-cmd-goals: another value than the expected one:" name))
+					(lets ((ds st (parts st (cdr also))))
+						(values
+							(cons (list 'local (list 'theorem name '() '() (list 'wceq e w)) (list 'mEqTr (or p 'mEqId) (if q (list 'sxe_sym q) 'mEqId))) ds)
+							st)))))
+
+		(define (sx-cmd-goals env call k facts options wrong also)
 			(lets ((os (if (assq 'auto options) (with-options (auto-options env) (filter (λ (o) (not (eq? (car o) 'auto))) options)) options))
 					# helpers of a prefix of their own, so that those of the evaluation keep their names
 					(typing (sx-eval-goals env 'sxty (map (λ (g) (list (car g) (list 'fact (cadr g)))) (sx-cmd-facts call facts)) os)))
-				(append typing (sx-eval-stream env 'sxcmd os (λ (st) (goals st call k wrong))))))))
+				(append typing
+					(sx-eval-stream env 'sxcmd os
+						(λ (st)
+							(lets ((ds st (goals st call k wrong))
+									(more st (parts st (map (λ (g) (list (car g) (put-input (cadr g) (cadr call)) (caddr g))) also))))
+								(values (append ds more) st)))))))))

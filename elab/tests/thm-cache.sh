@@ -151,4 +151,18 @@ expect swept $all
 (($(find "$s/cache/elab/theorem" -type f ! -name '.*' -printf '%s\n' | awk '{ n += $1 } END { print n + 0 }') <= 1048576)) || fail 'the limit does not hold'
 YA_ELAB_CACHE_MIB=0 run swept good 2 0
 [[ $(entries) == 0 ]] || fail "$(entries) entries with a limit of 0"
+
+# a .mm0 at a relative path that imports by an absolute one is read again when that file changed
+cp elab/tests/steps/logic.mm0 "$s/logic.mm0"
+printf 'import "%s/logic.mm0";\n' "$(realpath "$s")" >"$s/tree/model.mm0"
+cat >"$s/tree/model.scm" <<'EOF'
+(import (core file) (core main) (prefix (tests steps logic) logic:))
+(define F (proof-file "model.mm0"))
+(import-unit F logic:F)
+(define main (proof-main F))
+EOF
+model() { (cd "$s/tree" && "$lisp" model.scm check --cache "$s/cache") >"$s/model.log" 2>&1; }
+model || fail 'an absolute import: rejected' "$(<"$s/model.log")"
+sed -i 's,= \$ a /\\ a \$;,= $ a $;,' "$s/logic.mm0"
+! model || fail 'an absolute import: its old text taken from the cache'
 echo 'thm-cache: hits and misses as expected, every MMB and report as with no cache'

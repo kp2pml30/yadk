@@ -1,0 +1,16 @@
+# The calls of the backend
+(define-library (bootstrap sx-compiler link image)
+	(import (owl toplevel)
+		(core file)
+		(only (backend amd64-bootstrap ins) sx-ab-ins)
+		(only (backend amd64-bootstrap select) sx-ab-select)
+		(only (backend amd64-bootstrap image) sx-ab-image)
+		(only (bootstrap sx-compiler link gen) verified-link)
+		(prefix (only (bootstrap sx-compiler link base) F) bootstrap/sx-compiler/link/base:))
+	(export F)
+	(begin
+		(define F (unit "bootstrap/sx-compiler/link/image"))
+		(import-unit F bootstrap/sx-compiler/link/base:F)
+		(generate F (verified-link sx-ab-ins))
+		(generate F (verified-link sx-ab-select))
+		(generate F (verified-link sx-ab-image))))

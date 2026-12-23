@@ -1,0 +1,6 @@
+import "value.mm0";
+import "../../../model/yair/bottom/example.mm0";
+--| A table of constructors, by names: `slk_name S N C` gives the name `S` the number `N`, and others what `C` does.
+--| `slk_none` gives each name a set of its own that is no number
+def slk_none (.s: set): class = $ sxb_fn s (pr s mz) $;
+def slk_name (S N C: class) (.s: set): class = $ sxb_fn s (ws_if (s = S) N (sxb_ap C s)) $;
