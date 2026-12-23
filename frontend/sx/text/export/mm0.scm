@@ -1,8 +1,9 @@
 # ya-elab -I . -I elab frontend/sx/text/export/mm0.scm [--write]: each export unit's .mm0 against the one the export prints,
 # or written
-(import (owl toplevel) (ya sys) (bootstrap sx export mm0) (only (frontend sx text datum) sx-datum))
+(import (owl toplevel) (ya sys) (bootstrap sx export mm0) (only (frontend sx text datum) sx-datum) (only (frontend sx text read) sx-text-read))
 
-(define units (list (list "frontend/sx/text/export/datum.mm0" (list sx-datum "" '()))))
+(define units
+	(list (list "frontend/sx/text/export/datum.mm0" (list sx-datum "" '())) (list "frontend/sx/text/export/read.mm0" (list sx-text-read "" '()))))
 
 (define (main sys)
 	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))
