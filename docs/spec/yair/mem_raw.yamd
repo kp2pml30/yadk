@@ -41,7 +41,7 @@ direction; the model has memories with handles today. Terms are those of #doc-re
 			Nothing else changes the map: no other op of this dialect, no op of the core, no jump. Ops of
 			other dialects change it only as they say, system calls among them. So a load gives what the last store
 			there put, however many blocks ran between the 2
-		#item(n: 4): #code{ord} is that of Y9.3; alignment is asked by neither op
+		#item(n: 4): #code{ord} is that of #ref{Y9.3}; alignment is asked by neither op
 
 #section{Facts}
 	#list(indexed: #t)
@@ -53,17 +53,17 @@ direction; the model has memories with handles today. Terms are those of #doc-re
 			the callee. The #code{pre} of the continuation says that the state agrees with the state at the call outside
 			them
 		#item
-			A plain access needs the permission of its thread for the octets (Y9.2). 2 threads that touch
+			A plain access needs the permission of its thread for the octets (#ref{Y9.2}). 2 threads that touch
 			1 octet without it race, which is UB; a frontend proves the permission or assumes it
 		#item
-			In a run without UB the octets that a thread holds are changed by that thread only, so YM3.2
+			In a run without UB the octets that a thread holds are changed by that thread only, so #ref{YM3.2}
 			holds with threads as without
 
 #section{Use}
 	#list(indexed: #t)
 		#item
 			Stack: a range and a word pointing into it; "needs at most #code{n} octets" is the #code{pre}
-			formula #code{writable (sp - n) n} (Y8.2). A frame that is left is forgotten (YM2.5), so a pass may drop
+			formula #code{writable (sp - n) n} (#ref{Y8.2}). A frame that is left is forgotten (#ref{YM2.5}), so a pass may drop
 			the stores into it; #code{readable} and #code{writable} stay facts of the system and say nothing of what
 			a program still uses
 		#item: A C whose memory safety is assumed emits these ops with #code{assume} for their obligations
@@ -82,4 +82,4 @@ direction; the model has memories with handles today. Terms are those of #doc-re
 			An access to an address that is reserved and has no content: UB, or a trap that is defined.
 			The second lets a lowering drop a compare
 		#item: A backend whose target has no address space of this kind, as WASM
-		#item: The ghost ops that move permissions, and what the atomic orders mean (YD3, YD4, YD5)
+		#item: The ghost ops that move permissions, and what the atomic orders mean (#ref{YD3}, #ref{YD4}, #ref{YD5})

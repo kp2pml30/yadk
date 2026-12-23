@@ -3,7 +3,7 @@
 
 #section(prefix: "ADR" n: 5){Code Values Carry A Signature, Mismatches Are Rejected}::
 
-Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on ADR2 and ADR3
+Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on #ref{ADR2} and #ref{ADR3}
 
 #section{Context}
 	#list(indexed: #t)
@@ -15,17 +15,17 @@ Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on ADR2 and ADR3
 
 #section{Decision}
 	#list(indexed: #t)
-		#item: The type of a #code{code} value lists the types of the parameters of its block: #code{(code t ...)} (Y2.1, Y6.2)
+		#item: The type of a #code{code} value lists the types of the parameters of its block: #code{(code t ...)} (#ref{Y2.1}, #ref{Y6.2})
 		#item
 			A validation step checks names, operand types and jump arguments before any semantics applies;
-			it needs no proofs (Y1.5)
+			it needs no proofs (#ref{Y1.5})
 		#item: A program that fails validation is rejected: it has no raw semantics, so the mismatch is not UB
 
 #section{Consequences}
 	#list(indexed: #t)
-		#item: #code{assume} stays the only source of UB that a checked program has (Y6.5)
+		#item: #code{assume} stays the only source of UB that a checked program has (#ref{Y6.5})
 		#item: Ghost parameters are not a part of the type; what a jump owes about them stays in #code{code v Q}
-		#item: A table of #code{code} values has 1 signature for all its entries (ADR6)
+		#item: A table of #code{code} values has 1 signature for all its entries (#ref{ADR6})
 		#item
 			A frontend whose functions differ in signature has to pick a table per signature or a uniform
 			signature (WFD6)

@@ -4,7 +4,7 @@
 
 #section{Dialect code_ptr}::
 
-A #code{code} value as a word and back, so that octets can hold it. A #code{code} value of the core has no bits (Y6.2);
+A #code{code} value as a word and back, so that octets can hold it. A #code{code} value of the core has no bits (#ref{Y6.2});
 this dialect is the only way around that. It belongs to the bottom subset that a backend takes. A direction; nothing
 here is implemented. Terms are those of #doc-ref("yair/core")
 
@@ -17,7 +17,7 @@ here is implemented. Terms are those of #doc-ref("yair/core")
 			the run and no op changes it; nothing says which words it holds
 		#item
 			2 #code{code} values of 1 type with the same word are the same value. This does not say that the
-			values of 2 blocks differ (Y6.2)
+			values of 2 blocks differ (#ref{Y6.2})
 
 #section{Ops}
 	#list(indexed: #t)
@@ -27,25 +27,25 @@ here is implemented. Terms are those of #doc-ref("yair/core")
 			word is #code{w}; obligation: there is one
 		#item
 			The word is an ordinary word: it may be stored, copied octet by octet, compared, and changed and
-			changed back. Only its value counts for YC2.2, not where it has been
+			changed back. Only its value counts for #ref{YC2.2}, not where it has been
 
 #section{Facts}
 	#list(indexed: #t)
 		#item
-			There and back is the same value (YC1.2), so what was known of it, #code{code v Q} (Y7.2), holds of
+			There and back is the same value (#ref{YC1.2}), so what was known of it, #code{code v Q} (#ref{Y7.2}), holds of
 			what comes back
 		#item
-			The obligation of YC2.2 is a fact about a word and never goes stale. That a cell still holds the
+			The obligation of #ref{YC2.2} is a fact about a word and never goes stale. That a cell still holds the
 			word is a fact of the dialect that owns the cell
 
 #section{Use}
 	#list(indexed: #t)
 		#item
-			The bottom layer (Y10.8), lowering objects into #doc-ref("yair/mem_raw"), keeps the #code{code}
+			The bottom layer (#ref{Y10.8}), lowering objects into #doc-ref("yair/mem_raw"), keeps the #code{code}
 			value of a slot as its word: saved continuations, method tables
 		#item: C: a function pointer in memory, and its conversion to and from an integer
 		#item
-			A host does not allow this dialect to a program it does not trust (YU3.1): the word tells where
+			A host does not allow this dialect to a program it does not trust (#ref{YU3.1}): the word tells where
 			code lies
 
 #section{Backend}
@@ -57,6 +57,6 @@ here is implemented. Terms are those of #doc-ref("yair/core")
 #section{Open}
 	#list(prefix: "D")
 		#item
-			C asks that pointers to 2 functions compare unequal. YC1.2 does not give that, since a backend may
+			C asks that pointers to 2 functions compare unequal. #ref{YC1.2} does not give that, since a backend may
 			give 2 blocks 1 address; it could promise not to for blocks whose word is taken
 		#item: Whether an #code{any} of another opaque type may have a word as well, or only #code{code}

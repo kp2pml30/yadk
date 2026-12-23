@@ -14,7 +14,7 @@ Accepted, 2026-11-26. Concerns #doc-ref("yair/core")
 
 #section{Decision}
 	#list(indexed: #t)
-		#item: Besides #code{(bv n)} the core has opaque value types (Y2.1)
+		#item: Besides #code{(bv n)} the core has opaque value types (#ref{Y2.1})
 		#item: An opaque value has no equality and no conversion to or from bits
 		#item: #code{code} and memory handles #code{(mem w)} are opaque values
 
@@ -24,6 +24,6 @@ Accepted, 2026-11-26. Concerns #doc-ref("yair/core")
 		#item
 			A memory holds octets, so it cannot hold an opaque value; saved continuations and function tables
 			need another store (YD14, leaning to tables as in WASM)
-		#item: A dialect op declares operand and result types, not widths (Y10.1)
-		#item: A backend chooses the representation of each opaque type (Y13.5)
+		#item: A dialect op declares operand and result types, not widths (#ref{Y10.1})
+		#item: A backend chooses the representation of each opaque type (#ref{Y13.5})
 		#item: Open: whether table values are linear and whether a dialect may add opaque types (YD15)

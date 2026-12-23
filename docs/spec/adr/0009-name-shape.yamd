@@ -3,7 +3,7 @@
 
 #section(prefix: "ADR" n: 9){Shape Of Names}::
 
-Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair/core"); narrows ADR8
+Superseded by #ref{ADR10}, 2026-11-27. Concerns #doc-ref("yair/core"); narrows #ref{ADR8}
 
 #section{Context}
 	#list(indexed: #t)
@@ -11,11 +11,11 @@ Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair/core"); narrows ADR8
 			The purpose of free names is to name theorems by their statement, #code{a+b=b+a}, and to
 			namespace with #code{.}; arbitrary strings are not needed
 		#item
-			Under ADR8 #code{_} becomes #code{_underscore_}, so an existing MM0 library with names like
-			#code{le_trans} has no YAIR spelling (ADR8.17)
+			Under #ref{ADR8} #code{_} becomes #code{_underscore_}, so an existing MM0 library with names like
+			#code{le_trans} has no YAIR spelling (#ref{ADR8.17})
 		#item
 			MM1 gives a meaning to #code{:}, #code{'}, #code{,}, #code{"}, #code{@}, brackets and a leading
-			#code{.}; its Lisp atoms already accept the symbols of ADR9.5
+			#code{.}; its Lisp atoms already accept the symbols of #ref{ADR9.5}
 		#item
 			Inside a formula #code{n-1} and #code{n - 1} differ by spaces only
 
@@ -23,12 +23,12 @@ Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair/core"); narrows ADR8
 	#list(indexed: #t)
 		#item
 			A name starts with an ASCII letter; the symbols are those of Y3.5: #code{.} and 13 operator
-			characters. This replaces ADR8.4
+			characters. This replaces #ref{ADR8.4}
 		#item
 			#code{_} is not a symbol. A name with #code{_} consists of letters, digits and #code{_} and
 			is the MM0 identifier itself
 		#item
-			A name with #code{_} that decodes by ADR8.8 is rejected: each identifier has 1 spelling,
+			A name with #code{_} that decodes by #ref{ADR8.8} is rejected: each identifier has 1 spelling,
 			#code{a+b} and not #code{a_plus_b}
 		#item
 			Demangling is total on MM0 identifiers: the decoded name, or the identifier itself when it does
@@ -36,7 +36,7 @@ Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair/core"); narrows ADR8
 		#item
 			A name that can occur in a formula has no symbol besides #code{.} (Y3.6)
 		#item
-			#code{_uHEX_} of ADR8.7 stays reserved for characters outside ASCII and is not used; the rule
+			#code{_uHEX_} of #ref{ADR8.7} stays reserved for characters outside ASCII and is not used; the rule
 			for a leading digit is dropped
 
 #section{Reasons}
@@ -45,14 +45,14 @@ Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair/core"); narrows ADR8
 			Upstream libraries keep their names: none of the declarations of #code{peano.mm1},
 			#code{set.mm0}, #code{set.mm1} and #code{x86.mm0} at the pinned revision decodes as a mangled name
 		#item: Every name is an MM1 Lisp atom already, so MM1 needs no new token rules to accept it
-		#item: Mangling stays injective: a name has either #code{_} or symbols, and ADR9.7 removes the overlap
+		#item: Mangling stays injective: a name has either #code{_} or symbols, and #ref{ADR9.7} removes the overlap
 
 #section{Alternatives}
 	#list(indexed: #t)
 		#item: Renaming vendored libraries to #code{__}: a permanent diff against upstream
 		#item: Accepting both #code{a_plus_b} and #code{a+b}: 2 spellings of 1 theorem in the sources
 		#item
-			Operator symbols in value names with the whitespace rule of MM0: legal, but ADR9.4 is a trap
+			Operator symbols in value names with the whitespace rule of MM0: legal, but #ref{ADR9.4} is a trap
 			in every obligation
 		#item: #code{'} for primed names: it is the quote of MM1 Lisp
 
@@ -60,4 +60,4 @@ Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair/core"); narrows ADR8
 	#list(indexed: #t)
 		#item: #code{_} and a symbol do not mix: #code{le_trans.left} is not a name
 		#item: A name of a theorem about an application needs a spelling without parentheses
-		#item: ADR8.17 no longer holds; YD21 is closed by ADR9.9
+		#item: #ref{ADR8.17} no longer holds; YD21 is closed by #ref{ADR9.9}

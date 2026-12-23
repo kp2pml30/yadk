@@ -3,17 +3,17 @@
 
 #section(prefix: "ADR" n: 21){The Host Is Handed Over As Code Values}::
 
-Accepted, 2026-12-23. Concerns #doc-ref("yart/index") and #doc-ref("yair/core"); supersedes ADR20.6, ADR20.7, ADR20.19
-to ADR20.21, ADR20.30 and ADR20.31, and ADR20.8 and ADR20.39 where they speak of imports of the host
+Accepted, 2026-12-23. Concerns #doc-ref("yart/index") and #doc-ref("yair/core"); supersedes #ref{ADR20.6}, #ref{ADR20.7}, #ref{ADR20.19}
+to #ref{ADR20.21}, #ref{ADR20.30} and #ref{ADR20.31}, and #ref{ADR20.8} and #ref{ADR20.39} where they speak of imports of the host
 
 #section{Context}
 	#list(indexed: #t)
 		#item
-			ADR20 ends an instance by a call to an import, #code{proc.trap}, with an opaque outcome that the
+			#ref{ADR20} ends an instance by a call to an import, #code{proc.trap}, with an opaque outcome that the
 			instance was given. So a program needs 2 things to end, the import and the outcome, and any block may use the
 			import
 		#item
-			A return is already a jump to a #code{code} value that was passed (Y8.1). An end differs from it
+			A return is already a jump to a #code{code} value that was passed (#ref{Y8.1}). An end differs from it
 			only in who made the value
 		#item: A host that runs a guest inside itself has to get control back when the guest ends
 
@@ -36,12 +36,12 @@ to ADR20.21, ADR20.30 and ADR20.31, and ADR20.8 and ADR20.39 where they speak of
 			trace and names which of them
 		#item
 			A failure that a lowering adds, such as a check that fails, jumps to #code{fail} as well. The
-			lowering takes it from the context (YR10.1)
+			lowering takes it from the context (#ref{YR10.1})
 		#item
 			#code{write} gives the count of octets that the sink accepted, and promises no more. Only
 			#code{flush} promises that all that was accepted has reached the system, and it gives a result, since the
 			system may refuse them then
-		#item: Names carry the prefix: #code{yart_proc_start}, #code{yart_io_write} (Y3.3)
+		#item: Names carry the prefix: #code{yart_proc_start}, #code{yart_io_write} (#ref{Y3.3})
 
 #section{Reasons}
 	#list(indexed: #t)
@@ -56,7 +56,7 @@ to ADR20.21, ADR20.30 and ADR20.31, and ADR20.8 and ADR20.39 where they speak of
 #section{Consequences}
 	#list(indexed: #t)
 		#item
-			Y2.5, Y7.4, Y8.4, YR10.4 and YU4.3 change. What is behind a value is the platform's: on
+			#ref{Y2.5}, #ref{Y7.4}, #ref{Y8.4}, #ref{YR10.4} and #ref{YU4.3} change. What is behind a value is the platform's: on
 			#code{linux-amd64} #code{ok} and #code{fail} make the system call #code{exit}, on #code{wasip1}
 			#code{proc_exit}, with a code of their own
 		#item

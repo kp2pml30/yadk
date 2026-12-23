@@ -7,16 +7,16 @@ Accepted, 2026-11-26. Concerns #doc-ref("yair/core")
 
 #section{Context}
 	#list(indexed: #t)
-		#item: The core carries proofs: an obligation is a formula over the state at an op (Y3.2, Y5.8)
-		#item: Every block entry has a contract, and blocks are checked against contracts only (Y5.7, Y11.2)
+		#item: The core carries proofs: an obligation is a formula over the state at an op (#ref{Y3.2}, #ref{Y5.8})
+		#item: Every block entry has a contract, and blocks are checked against contracts only (#ref{Y5.7}, #ref{Y11.2})
 		#item: The semantics is an MM0 relation that every backend proof is stated against
 
 #section{Decision}
 	#list(indexed: #t)
-		#item: The core is in SSA form: a block is a tree of straight-line ops and names are never reassigned (Y5.5, Y5.6)
+		#item: The core is in SSA form: a block is a tree of straight-line ops and names are never reassigned (#ref{Y5.5}, #ref{Y5.6})
 		#item
 			There is no phi: every join and loop header is a block boundary, and values merge through block
-			parameters given by #code{jump} (Y5.2, Y7.1)
+			parameters given by #code{jump} (#ref{Y5.2}, #ref{Y7.1})
 		#item
 			The core is not a sea of nodes; an optimizer may use one internally and has to return to this form
 			with a proof
@@ -42,4 +42,4 @@ Accepted, 2026-11-26. Concerns #doc-ref("yair/core")
 		#item
 			Optimizations across blocks get no help from the core: they need their own representation and a
 			proof or a validation of the way back
-		#item: The size of state terms (YD9) is not addressed by this decision
+		#item: The size of state terms (#ref{YD9}) is not addressed by this decision

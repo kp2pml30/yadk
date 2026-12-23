@@ -3,7 +3,7 @@
 
 #section(prefix: "ADR" n: 3){Code Has No Address}::
 
-Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on ADR2
+Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on #ref{ADR2}
 
 #section{Context}
 	#list(indexed: #t)
@@ -14,7 +14,7 @@ Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on ADR2
 
 #section{Decision}
 	#list(indexed: #t)
-		#item: A #code{code} value has no address at the level of YAIR: no op and no axiom yields one (Y6.2)
+		#item: A #code{code} value has no address at the level of YAIR: no op and no axiom yields one (#ref{Y6.2})
 		#item
 			No axiom says that the #code{code} values of 2 blocks differ, so 2 blocks may share an address by
 			default
@@ -26,7 +26,7 @@ Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on ADR2
 		#item: A backend may merge blocks and pick any representation; neither is observable
 		#item
 			Equality of #code{code} terms still exists in the logic, as for every MM0 sort; the candidate
-			restriction of YD2 uses such equalities and no distinctness
-		#item: A type check of an indirect call cannot inspect the #code{code} value: the type id is kept beside it (WF4.3)
-		#item: A continuation cannot be saved into a stack frame (WF5.6); blocked on YD14
+			restriction of #ref{YD2} uses such equalities and no distinctness
+		#item: A type check of an indirect call cannot inspect the #code{code} value: the type id is kept beside it (#ref{WF4.3})
+		#item: A continuation cannot be saved into a stack frame (#ref{WF5.6}); blocked on YD14
 		#item: The op keeps the name #code{addr} for now, which no longer describes it

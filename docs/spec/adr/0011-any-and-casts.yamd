@@ -3,14 +3,14 @@
 
 #section(prefix: "ADR" n: 11){A Top Opaque Type With Checked And Unchecked Casts}::
 
-Accepted, 2026-12-05. Concerns #doc-ref("yair/core"); builds on ADR2, ADR5, ADR6 and ADR7; closes WFD6
+Accepted, 2026-12-05. Concerns #doc-ref("yair/core"); builds on #ref{ADR2}, #ref{ADR5}, #ref{ADR6} and #ref{ADR7}; closes WFD6
 
 #section{Context}
 	#list(indexed: #t)
-		#item: A table has 1 element type (ADR6), and a #code{code} type lists its parameter types (ADR5)
+		#item: A table has 1 element type (#ref{ADR6}), and a #code{code} type lists its parameter types (#ref{ADR5})
 		#item
 			WASM tables mix functions of different signatures, and saved continuations differ by result
-			signature (ADR5.10)
+			signature (#ref{ADR5.10})
 		#item
 			The 2 options considered both bend the program around the table: 1 table per signature splits
 			every WASM table, a uniform signature moves all arguments of indirect calls through memory
@@ -19,21 +19,21 @@ Accepted, 2026-12-05. Concerns #doc-ref("yair/core"); builds on ADR2, ADR5, ADR6
 	#list(indexed: #t)
 		#item
 			The core has an opaque type #code{any}: every opaque value, of the core or of a dialect, is
-			also an #code{any}; words are not (Y2.1)
+			also an #code{any}; words are not (#ref{Y2.1})
 		#item
 			#code{(to-any v)} turns an opaque value into an #code{any}; it is total; on an #code{any} it is
-			the identity (Y6.10)
+			the identity (#ref{Y6.10})
 		#item
 			#code{(is t v)} tests whether the #code{any} value #code{v} came from a value of type
 			#code{t}; it gives a #code{(bv 1)} and compares types, never values (Y6.11)
 		#item
 			#code{(cast t v thm)} is an unchecked cast, a #code{reinterpret_cast}: its obligation is
-			#code{v} is of type #code{t}, so on a raw program a wrong type is UB (Y6.12)
+			#code{v} is of type #code{t}, so on a raw program a wrong type is UB (#ref{Y6.12})
 		#item
 			A checked cast is not an op: #code{is}, then #code{branch}, then #code{cast} in the arm where
 			the test gave 1, whose hypothesis discharges the obligation; the other arm is the frontend's choice, a trap
 			for WASM
-		#item: Types are equal structurally; ghost parameters are not a part of a #code{code} type (ADR5.8)
+		#item: Types are equal structurally; ghost parameters are not a part of a #code{code} type (#ref{ADR5.8})
 		#item
 			Default backend representation of #code{any}: a fat pointer, the payload and a pointer to
 			metadata that identifies the type; how the metadata of a dialect type is laid out is left to the backend
@@ -53,16 +53,16 @@ Accepted, 2026-12-05. Concerns #doc-ref("yair/core"); builds on ADR2, ADR5, ADR6
 	#list(indexed: #t)
 		#item
 			WASM #code{call_indirect}: #code{table-get} of an #code{any}, #code{is} against the expected
-			signature, trap on 0, #code{cast} and #code{jump-indirect} on 1 (WF5.7); the separate type ids of WF4.3 and ADR3.9 go: the
+			signature, trap on 0, #code{cast} and #code{jump-indirect} on 1 (#ref{WF5.7}); the separate type ids of #ref{WF4.3} and #ref{ADR3.9} go: the
 			check reads the metadata of the #code{any}, not the #code{code} value
 		#item
 			Continuations of every result signature share 1 table of #code{any}; returning casts with a
 			proof taken from the stack invariant, so no check runs
 		#item
 			#code{cast} gives a value but no fact: #code{code v Q} for it still comes from an invariant
-			over the table (ADR6.7)
+			over the table (#ref{ADR6.7})
 		#item
-			#code{any} has no equality, like every opaque type (Y2.1); #code{is} on type equality is the
+			#code{any} has no equality, like every opaque type (#ref{Y2.1}); #code{is} on type equality is the
 			only observation
 		#item
 			Metadata identity across separately linked images (pointer equality or a structural compare)

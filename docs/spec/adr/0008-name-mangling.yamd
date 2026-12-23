@@ -3,13 +3,13 @@
 
 #section(prefix: "ADR" n: 8){Names Are Free, Mangled Into MM0 Identifiers}::
 
-Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair/core")
+Superseded by #ref{ADR10}, 2026-11-27. Concerns #doc-ref("yair/core")
 
 #section{Context}
 	#list(indexed: #t)
 		#item
 			An MM0 identifier is a letter or #code{_} followed by letters, digits and #code{_}; names of ops,
-			blocks and slots end up as such identifiers (Y0.3)
+			blocks and slots end up as such identifiers (#ref{Y0.3})
 		#item
 			The spec writes #code{int.add} and #code{sum-load}: neither is an MM0 identifier
 		#item: A restriction on names at the YAIR level hurts more than it helps
@@ -18,7 +18,7 @@ Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair/core")
 	#list(indexed: #t)
 		#item
 			A YAIR name is any non-empty string without whitespace, #code{(}, #code{)} and the formula
-			delimiter of Y3.1
+			delimiter of #ref{Y3.1}
 		#item
 			Mangling: a letter or a digit stays; every other character becomes its name between 2
 			#code{_}; case is preserved
@@ -30,7 +30,7 @@ Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair/core")
 			never #code{u} followed by hex digits only
 		#item
 			Demangling: at #code{_} read up to the next #code{_} and look the name up. An unknown name, an
-			unclosed #code{_}, or #code{_uHEX_} where ADR8.5 or a plain character applies makes the identifier not a YAIR
+			unclosed #code{_}, or #code{_uHEX_} where #ref{ADR8.5} or a plain character applies makes the identifier not a YAIR
 			name
 		#item: The table of names is Y3.5
 
@@ -44,12 +44,12 @@ Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair/core")
 	#list(indexed: #t)
 		#item
 			Restricted names, #code{_} as the separator and camel case inside a namespace
-			(#code{i32_addZero}): no mangling, but the restriction of ADR8.3
+			(#code{i32_addZero}): no mangling, but the restriction of #ref{ADR8.3}
 		#item
 			#code{.} as a single #code{_} with letter codes after #code{__} (#code{sum__dload}): keeps
 			#code{i32_add}, but is unreadable and needs counting of #code{_} runs to decode
 		#item
-			#code{.} as a single #code{_} together with ADR8.5: not injective, #code{a.plus.b} and
+			#code{.} as a single #code{_} together with #ref{ADR8.5}: not injective, #code{a.plus.b} and
 			#code{a+b} would both give #code{a_plus_b}
 
 #section{Consequences}

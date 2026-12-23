@@ -15,8 +15,8 @@
 			Not trusted: #code{mm0-c} checks the output of every run against the #code{.mm0}, so a mistake
 			here gives a rejected proof and never a false theorem
 		#item: The same inputs give the same octets, so an output can be pinned and a result cached
-		#item: A build checks and does not search: what a search found is written in the source (EL3.5)
-		#item: A build never changes a source; only #code{ya-prove fix} writes, and only when asked (EL3.6)
+		#item: A build checks and does not search: what a search found is written in the source (#ref{EL3.5})
+		#item: A build never changes a source; only #code{ya-prove fix} writes, and only when asked (#ref{EL3.6})
 		#item: A limit is a count of steps and never a time, so a verdict does not depend on the load
 
 #section{Units}
@@ -90,5 +90,5 @@
 #section{Open}
 	#list(prefix: "D")
 		#item: This document is drawn from the README and the notes of #code{elab/}; the forms have no grammar here
-		#item: What a key of EL5.3 covers is said only in #code{elab/core/cache.scm} for a unit and in #code{elab/core/thm-jobs.scm} for a generated theorem
+		#item: What a key of #ref{EL5.3} covers is said only in #code{elab/core/cache.scm} for a unit and in #code{elab/core/thm-jobs.scm} for a generated theorem
 		#item: The list of error kinds and of tactics that come with the elaborator

@@ -3,7 +3,7 @@
 
 #section(prefix: "ADR" n: 19){The Compiler Is Written In Typed Pure Lisp}::
 
-Accepted as a direction, 2026-12-19. Concerns #doc-ref("frontend/sx") and #doc-ref("frontend/lisp"); builds on ADR13
+Accepted as a direction, 2026-12-19. Concerns #doc-ref("frontend/sx") and #doc-ref("frontend/lisp"); builds on #ref{ADR13}
 
 #section{Context}
 	#list(indexed: #t)
@@ -55,7 +55,7 @@ Accepted as a direction, 2026-12-19. Concerns #doc-ref("frontend/sx") and #doc-r
 			head; distinct heads in an #code{or} make a pattern's head determine its shape
 		#item
 			Types as predicates keep every definition total on all sets, so an equation has no typing
-			premise and evaluation needs no typing; this is ADR14's refinement by predicates, for data
+			premise and evaluation needs no typing; this is #ref{ADR14}'s refinement by predicates, for data
 		#item
 			Symbols by their names: every unit computes the same #code{sym_S}, distinct names give
 			distinct numbers, and no unit owns a table
@@ -79,8 +79,8 @@ Accepted as a direction, 2026-12-19. Concerns #doc-ref("frontend/sx") and #doc-r
 	#list(indexed: #t)
 		#item
 			The trusted base of a run is mm0-c, ZF, the statements of the shipped #code{.mm0} files and a
-			small read-back of the output (SX7.7)
-		#item: The cost of a certified compile grows with the steps of the run (SXD1)
+			small read-back of the output (#ref{SX7.7})
+		#item: The cost of a certified compile grows with the steps of the run (#ref{SXD1})
 		#item
 			Recursion is limited to what has a natural measure the export finds: structural on a
 			#code{Nat} or a value, or fuel; a worklist becomes a fuel loop whose fuel bound is a separate theorem
@@ -88,5 +88,5 @@ Accepted as a direction, 2026-12-19. Concerns #doc-ref("frontend/sx") and #doc-r
 			R3's encodings stay as they are; SX values reach them only through decoders, and a theorem
 			about SX output is stated through them
 		#item
-			R3's backend half is the YAIR to x86 baseline of ADR19.13, with an entry of its own for YAIR
+			R3's backend half is the YAIR to x86 baseline of #ref{ADR19.13}, with an entry of its own for YAIR
 			input; R3's WASM frontend stays, as migrating it cost less than dropping it

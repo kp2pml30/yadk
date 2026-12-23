@@ -5,8 +5,8 @@
 #section{Dialect wasm_mem}::
 
 A memory as WASM has it: octets from 0 up to a size that only grows. It is not an address space, and not an object
-of the core (Y2.7): it is big, grows in place and never moves. A direction; nothing here is implemented. The
-dialect is named #code{wasm_mem} in a program, since a name has no hyphen (Y3.3). Terms are those of
+of the core (#ref{Y2.7}): it is big, grows in place and never moves. A direction; nothing here is implemented. The
+dialect is named #code{wasm_mem} in a program, since a name has no hyphen (#ref{Y3.3}). Terms are those of
 #doc-ref("yair/core")
 
 #index-sections
@@ -15,7 +15,7 @@ dialect is named #code{wasm_mem} in a program, since a name has no hyphen (Y3.3)
 	#list(indexed: #t)
 		#item
 			#code{(wasm_mem w)}: an opaque value that names 1 memory; #code{w}, 32 or 64, is the width of
-			an index. Copying it is aliasing; it may be kept wherever an opaque value may (Y2.6)
+			an index. Copying it is aliasing; it may be kept wherever an opaque value may (#ref{Y2.6})
 		#item: State of a memory: a size and the octets at the indices below it
 		#item: An index is a number, not a pointer: no address of the machine appears here
 
@@ -31,7 +31,7 @@ dialect is named #code{wasm_mem} in a program, since a name has no hyphen (Y3.3)
 		#item
 			#code{(wasm_mem_grow m d)}: a #code{(bv 1)}. On 1 the size is larger by #code{d} and the new
 			octets are 0; it may refuse, and then nothing changed
-		#item: #code{(wasm_mem_span k m a n thm)}: a range of a memory as a span, to lend to a call (YS3.2)
+		#item: #code{(wasm_mem_span k m a n thm)}: a range of a memory as a span, to lend to a call (#ref{YS3.2})
 
 #section{Facts}
 	#list(indexed: #t)
@@ -48,22 +48,22 @@ dialect is named #code{wasm_mem} in a program, since a name has no hyphen (Y3.3)
 			Into #code{mem_raw}, by a proven pass from YAIR to YAIR: #code{max} of address space is
 			reserved, growth commits more of it, the value becomes the base and an access adds the index to it
 		#item: The runtime code of the pass asks the system through the system call dialect of the platform
-		#item: Confinement holds by the obligation of YW2.3 and is proven once, in the pass
+		#item: Confinement holds by the obligation of #ref{YW2.3} and is proven once, in the pass
 
 #index-sections(#f)
 
 #section{Open}
 	#list(prefix: "D")
-		#item: Who makes a memory: the op of YW2.1, or a host that hands one over
+		#item: Who makes a memory: the op of #ref{YW2.1}, or a host that hands one over
 		#item(n: 7)
-			A memory kept in a slot (YW1.1) must be an #code{any} with a kind of this dialect (Y2.1,
-			Y2.8); nothing here says so yet
+			A memory kept in a slot (#ref{YW1.1}) must be an #code{any} with a kind of this dialect (#ref{Y2.1},
+			#ref{Y2.8}); nothing here says so yet
 		#item(n: 2)
 			No compare at all for an index of 32 bits over a reservation of 4 GiB: needs an access to a
-			reserved page to be a defined trap (YMD3)
+			reserved page to be a defined trap (#ref{YMD3})
 		#item(n: 3): When a memory is freed: with its instance, or when nothing reaches it
 		#item(n: 4): A memory shared by threads: a mark on the type, and the atomic orders
 		#item(n: 5)
 			A #code{max} that is unknown or too large to reserve: growth would have to move the memory,
-			which breaks YW3.3
+			which breaks #ref{YW3.3}
 		#item(n: 6): The stack of the WASM frontend: a 2nd memory of this dialect, or frame objects

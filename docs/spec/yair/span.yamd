@@ -44,8 +44,8 @@ them without a copy. A direction; nothing here is implemented. Terms are those o
 			#code{(wasm_mem_span k m a n thm)}: over a range of a WASM memory
 			(#doc-ref("yair/wasm-mem")); obligation #code{a + n <= size m}
 		#item
-			A span is made only over octets that never move. An object (Y2.7) may move, so it has no
-			maker; its octets are read and written by the ops of the core (Y6.19)
+			A span is made only over octets that never move. An object (#ref{Y2.7}) may move, so it has no
+			maker; its octets are read and written by the ops of the core (#ref{Y6.19})
 		#item: A new owner of octets that do not move adds 1 maker and no twin of any op on octets
 
 #section{Contracts}
@@ -55,7 +55,7 @@ them without a copy. A direction; nothing here is implemented. Terms are those o
 			and a private region of the callee. The #code{pre} of the continuation says that the state agrees with the
 			state at the call outside them
 		#item
-			It is a formula over the state, as every #code{pre} is (Y5.3). No ownership is passed at a
+			It is a formula over the state, as every #code{pre} is (#ref{Y5.3}). No ownership is passed at a
 			call and no release is proven: a later call that uses an old range breaks its own contract
 		#item: An #code{ro} span has no store by validation, so its octets are among those that did not change
 		#item
@@ -67,18 +67,18 @@ them without a copy. A direction; nothing here is implemented. Terms are those o
 		#item
 			Into #code{mem_raw}, by a proven pass from YAIR to YAIR: a span becomes 2 words, an address and
 			a length; an access adds the index to the address; a maker is an addition at most. No backend knows the type
-		#item: The range of a span becomes a range of addresses, and a contract of YS4.1 a fact of #code{mem_raw}
+		#item: The range of a span becomes a range of addresses, and a contract of #ref{YS4.1} a fact of #code{mem_raw}
 		#item
 			A lowered span is an address that nothing corrects: a collector has no map of the block
-			parameters (Y8.9). It stays right because of YS3.3
+			parameters (#ref{Y8.9}). It stays right because of #ref{YS3.3}
 
 #index-sections(#f)
 
 #section{Open}
 	#list(prefix: "D")
-		#item: Whether a span may go to another thread; as written (YS1.2) it may not
+		#item: Whether a span may go to another thread; as written (#ref{YS1.2}) it may not
 		#item
 			#code{mem_raw} and #code{wasm_mem} have a load and a store of their own beside those of a
 			span: whether theirs stay, or every access to their octets goes through a span
-		#item: How the private region of a callee is named in a contract (YMD2)
+		#item: How the private region of a callee is named in a contract (#ref{YMD2})
 		#item: An op of the system call dialect takes an address and a length; where a span turns into them

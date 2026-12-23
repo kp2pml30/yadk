@@ -3,22 +3,22 @@
 
 #section(prefix: "ADR" n: 7){Dialects May Add Opaque Types}::
 
-Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on ADR2
+Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on #ref{ADR2}
 
 #section{Context}
 	#list(indexed: #t)
-		#item: ADR2 left open whether the set of opaque types is closed
+		#item: #ref{ADR2} left open whether the set of opaque types is closed
 		#item
 			Values handed out by a host or a runtime, such as an external reference or a thread, have no
 			meaningful bits for the program
 
 #section{Decision}
 	#list(indexed: #t)
-		#item: A dialect declares opaque types next to its ops (Y10.1)
-		#item: Such a type obeys Y2.1: no equality and no conversion to or from bits, unless an op of the dialect provides it
+		#item: A dialect declares opaque types next to its ops (#ref{Y10.1})
+		#item: Such a type obeys #ref{Y2.1}: no equality and no conversion to or from bits, unless an op of the dialect provides it
 
 #section{Consequences}
 	#list(indexed: #t)
-		#item: A backend that supports the dialect gives a representation for each of its types (Y10.2)
-		#item: A table may hold values of such a type (Y2.6)
-		#item: The core stays minimal: a new kind of value does not change it (Y0.1)
+		#item: A backend that supports the dialect gives a representation for each of its types (#ref{Y10.2})
+		#item: A table may hold values of such a type (#ref{Y2.6})
+		#item: The core stays minimal: a new kind of value does not change it (#ref{Y0.1})

@@ -3,12 +3,12 @@
 
 #section(prefix: "ADR" n: 16){Formulas Are Raw Strings}::
 
-Accepted, 2026-12-10. Concerns #doc-ref("yair/core"); supersedes ADR12.5 to ADR12.8 and ADR12.12
+Accepted, 2026-12-10. Concerns #doc-ref("yair/core"); supersedes #ref{ADR12.5} to #ref{ADR12.8} and #ref{ADR12.12}
 
 #section{Context}
 	#list(indexed: #t)
 		#item
-			ADR12 made a formula an ordinary string literal so that the stock Owl reader reads YAIR; since
+			#ref{ADR12} made a formula an ordinary string literal so that the stock Owl reader reads YAIR; since
 			#code{\} starts an escape there, #code{/\} and #code{\/} were replaced by #code{∧} and #code{∨}
 		#item
 			The Lisp is now our own, starting from a vendored Owl, so its reader is ours to extend
@@ -19,7 +19,7 @@ Accepted, 2026-12-10. Concerns #doc-ref("yair/core"); supersedes ADR12.5 to ADR1
 		#item
 			The reader has a raw string literal: #code{#"}, then any characters, then #code{"}. It has no
 			escapes: #code{\} is an ordinary character
-		#item: A formula is a raw string: #code{(pre #"readable heap p n /\ code ret (r => true)")} (Y3.1)
+		#item: A formula is a raw string: #code{(pre #"readable heap p n /\ code ret (r => true)")} (#ref{Y3.1})
 		#item: Conjunction is #code{/\} and disjunction #code{\/}, as in MM0; #code{∧} and #code{∨} are not used
 		#item: A formula does not contain #code{"}
 
@@ -32,6 +32,6 @@ Accepted, 2026-12-10. Concerns #doc-ref("yair/core"); supersedes ADR12.5 to ADR1
 	#list(indexed: #t)
 		#item: A stock Scheme reader no longer reads YAIR or proof files
 		#item
-			The position still makes a string a formula (ADR12.6); an ordinary string in that position is
+			The position still makes a string a formula (#ref{ADR12.6}); an ordinary string in that position is
 			an error
-		#item: The M-hello fixtures written under ADR12 are to be rewritten; their pins change with them
+		#item: The M-hello fixtures written under #ref{ADR12} are to be rewritten; their pins change with them

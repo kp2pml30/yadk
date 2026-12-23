@@ -4,7 +4,7 @@
 
 #section{Bootstrap}::
 
-The road from a Lisp that runs on a VM in C to an optimizing Lisp compiler written in its own language. BS2 is being
+The road from a Lisp that runs on a VM in C to an optimizing Lisp compiler written in its own language. #ref{BS2} is being
 finished; all after it is a direction and does not exist yet
 
 #code(lang: "plain")
@@ -49,14 +49,14 @@ finished; all after it is a direction and does not exist yet
 		#item: The SX compiler is written in SX (#doc-ref("frontend/sx")), from text to an ELF
 		#item: It is verified, for every program
 		#item
-			It is certified on its own source. With BS1.4 this gives a theorem that names the octets of a
+			It is certified on its own source. With #ref{BS1.4} this gives a theorem that names the octets of a
 			verified compiler, and the VM in C is not needed to compile SX any more
 
 #section{The YAIR Compiler}
 	#list(indexed: #t)
 		#item
 			A compiler from the text of YAIR to an image: the lowerings and the backend that the SX compiler
-			has already, behind a reader of YAIR. It is written in SX, verified, and built by the compiler of BS2.4
+			has already, behind a reader of YAIR. It is written in SX, verified, and built by the compiler of #ref{BS2.4}
 		#item
 			It makes YAIR the low level language of the project. There is no separate one, as it would need a
 			meaning and a compiler of its own
@@ -65,7 +65,7 @@ finished; all after it is a direction and does not exist yet
 	#list(indexed: #t)
 		#item
 			What is tedious in plain YAIR is written with macros in ya-lisp, as the text of YAIR is Lisp data
-			(ADR17): offsets of fields, nested expressions, loops, calls, and the values that are passed on at each jump
+			(#ref{ADR17}): offsets of fields, nested expressions, loops, calls, and the values that are passed on at each jump
 		#item
 			A program means what its expansion means. So a macro has no meaning to define and is not trusted,
 			and a wrong one makes a proof fail
@@ -73,7 +73,7 @@ finished; all after it is a direction and does not exist yet
 			A macro makes proofs along with code, or each proof would see the plain offsets again. A
 			structure gives the lemmas of its fields, a loop takes an invariant, a call uses the contract of the callee
 		#item
-			Macros and tactics together are a certifying compiler (ADR13), run when we build. It does not
+			Macros and tactics together are a certifying compiler (#ref{ADR13}), run when we build. It does not
 			replace the baseline compiler, which gets programs that come without a proof
 		#item
 			The expansion and its proof are enough to check and to build the program, with no macro run. The
@@ -91,12 +91,12 @@ finished; all after it is a direction and does not exist yet
 		#item: It is linear in the size of its input, in time and memory, down to the backend
 		#item
 			It never traps and never returns an error for a well-formed program. Memory can not run out
-			while it runs (BS5.8)
+			while it runs (#ref{BS5.8})
 		#item
-			BS5.3 to BS5.5 are about a program after macro expansion: a macro of the Lisp is code of the user
+			#ref{BS5.3} to #ref{BS5.5} are about a program after macro expansion: a macro of the Lisp is code of the user
 			and may do anything
 		#item
-			It does not use the collected heap, so it can run inside an image and compile for it (Y10.6)
+			It does not use the collected heap, so it can run inside an image and compile for it (#ref{Y10.6})
 		#item
 			It runs in an arena that the caller gives, a range of #code{mem_raw}, and allocates nothing else;
 			the output is in the arena too
@@ -106,7 +106,7 @@ finished; all after it is a direction and does not exist yet
 					the #code{pre} of the compiler, so the caller checks it before the start and is the one to report that
 					there is too little
 				#item
-					#code{need} looks at the length of the input only and is linear in it, which is the half of BS5.4 about
+					#code{need} looks at the length of the input only and is linear in it, which is the half of #ref{BS5.4} about
 					memory. The size of the output differs per target, so it takes the largest of all
 				#item
 					#code{need} and the layout of the arena are the same on every bottom: fields have fixed widths, and a link
@@ -130,33 +130,33 @@ finished; all after it is a direction and does not exist yet
 				#item
 					the whole image: an optimization may look at all of it, and change conventions and layouts that do not
 					leave it
-				#item: 1 function: the others stay optimized, and the function meets them in the shared ABI (BS6.4)
+				#item: 1 function: the others stay optimized, and the function meets them in the shared ABI (#ref{BS6.4})
 		#item
 			It shares the ABI with the baseline compiler, and with it the layout of objects and what the
 			collector knows of the stack, wherever code of both meets in 1 image: at a function that fell back alone, and at
-			code compiled at run time, which joins an image that is there already (Y10.6)
+			code compiled at run time, which joins an image that is there already (#ref{Y10.6})
 
 #section{The End Of The VM In C}
 	#list(indexed: #t)
 		#item
 			The bootstrap makes the VM in C obsolete, and it is deleted. The baseline compiler then builds what
-			ran on it, the prover and the macros of BS4. This does not wait for BS6
+			ran on it, the prover and the macros of #ref{BS4}. This does not wait for #ref{BS6}
 		#item
 			It takes a baseline compiler and a runtime for all that the prover uses of ya-lisp, and a port of
-			what the VM has in C: the term store and the threads of #code{par-map} (L3.8, L3.9)
+			what the VM has in C: the term store and the threads of #code{par-map} (#ref{L3.8}, #ref{L3.9})
 		#item
-			A build from nothing then starts from the image of BS2.4, whose certificate #code{mm0-c} checks,
-			and the expansions of BS4.5. No older Lisp is needed. #code{mm0-c} stays, as the trusted checker
+			A build from nothing then starts from the image of #ref{BS2.4}, whose certificate #code{mm0-c} checks,
+			and the expansions of #ref{BS4.5}. No older Lisp is needed. #code{mm0-c} stays, as the trusted checker
 
 #index-sections(#f)
 
 #section{Open}
 	#list(prefix: "D")
 		#item(n: 2)
-			The cost model that BS5.4 is stated in
+			The cost model that #ref{BS5.4} is stated in
 		#item(n: 4)
 			Where macros of the Lisp run. Inside the compiler this needs a model of code that is added to a
 			running program; as processes of their own, 1 per stage, they do not
 		#item
-			The convention for calls that the macros of BS4 and both Lisp compilers share: the order of the
-			context (YR10.1), the continuation and the saved values of the caller
+			The convention for calls that the macros of #ref{BS4} and both Lisp compilers share: the order of the
+			context (#ref{YR10.1}), the continuation and the saved values of the caller

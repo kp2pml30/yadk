@@ -15,7 +15,8 @@ roadmap, which is kept outside this specification
 
 #code{yamd} writes the ids from #code{#index-prefix} and the numbers of sections and items. A new item goes to the end
 of its list; one that stands elsewhere gets #code{n:} with a free number, and so does the item after a removed one. The
-number of a removed item is not used again, also where it was the last
+number of a removed item is not used again, also where it was the last. A mention is a #code{#ref}; an id that no longer
+exists stays plain text
 
 #toctree(depth: 1)
 	frontend/index.yamd

@@ -8,7 +8,7 @@ Accepted, 2026-12-09. Concerns #doc-ref("yair/core")
 #section{Context}
 	#list(indexed: #t)
 		#item
-			Y1.3 knew 1 kind of frontend: it proves #code{safe (compile w)} once for all #code{w}, as the
+			#ref{Y1.3} knew 1 kind of frontend: it proves #code{safe (compile w)} once for all #code{w}, as the
 			WASM frontend does
 		#item
 			The project is a compiler framework: plugging in a language must not start with a formal
@@ -34,7 +34,7 @@ Accepted, 2026-12-09. Concerns #doc-ref("yair/core")
 
 #section{Reasons}
 	#list(indexed: #t)
-		#item: Backends consume a raw program plus #code{safe p} (Y1.4) and do not care how it was obtained
+		#item: Backends consume a raw program plus #code{safe p} (#ref{Y1.4}) and do not care how it was obtained
 		#item: Either way the result is an MM0 theorem; the frontend and the checker stay untrusted
 
 #section{Consequences}

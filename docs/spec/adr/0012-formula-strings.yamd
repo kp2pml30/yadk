@@ -3,11 +3,11 @@
 
 #section(prefix: "ADR" n: 12){Formulas Are String Literals}::
 
-Accepted, 2026-12-09; ADR12.5 to ADR12.8 and ADR12.12 superseded by ADR16. Concerns #doc-ref("yair/core")
+Accepted, 2026-12-09; #ref{ADR12.5} to #ref{ADR12.8} and #ref{ADR12.12} superseded by #ref{ADR16}. Concerns #doc-ref("yair/core")
 
 #section{Context}
 	#list(indexed: #t)
-		#item: Y3.1 wrote formulas between #code{$}, as MM1 does, so YAIR needed a reader of its own
+		#item: #ref{Y3.1} wrote formulas between #code{$}, as MM1 does, so YAIR needed a reader of its own
 		#item
 			The planned Owl Lisp front end parses #code{$} only inside #code{.mm0} files; proof files
 			are read by the stock Owl reader
@@ -19,7 +19,7 @@ Accepted, 2026-12-09; ADR12.5 to ADR12.8 and ADR12.12 superseded by ADR16. Conce
 
 #section{Decision}
 	#list(indexed: #t)
-		#item: A formula is a string literal: #code{(pre "readable heap p n ∧ code ret (r => true)")} (Y3.1)
+		#item: A formula is a string literal: #code{(pre "readable heap p n ∧ code ret (r => true)")} (#ref{Y3.1})
 		#item: Its contents are the math string, unchanged; the position makes a string a formula
 		#item: Conjunction is #code{∧} and disjunction #code{∨}; #code{/\} and #code{\/} are not used
 		#item: A formula contains neither #code{\} nor #code{"}; no other token is renamed
@@ -29,7 +29,7 @@ Accepted, 2026-12-09; ADR12.5 to ADR12.8 and ADR12.12 superseded by ADR16. Conce
 		#item: A stock reader reads a YAIR file, so the toolchain has no reader of its own
 		#item
 			A string keeps the notation and its precedence; formulas written as S-expressions would
-			either rename the tokens of ADR12.3 or spell every term by its MM0 constant name
+			either rename the tokens of #ref{ADR12.3} or spell every term by its MM0 constant name
 		#item: Without #code{\} and #code{"}, a formula needs no escapes
 
 #section{Consequences}

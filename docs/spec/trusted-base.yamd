@@ -29,11 +29,11 @@ What a reader has to believe, and cannot have checked, to believe a theorem of t
 		#item
 			The step from the theorem to a file: a theorem is about octets and about a program as a term.
 			What reads the input into a term, or writes the octets of a theorem into a file, is trusted; for a certified
-			command see SX7.7 of #doc-ref("frontend/sx")
+			command see #ref{SX7.7} of #doc-ref("frontend/sx")
 
 #section{Not Trusted}
 	#list(indexed: #t)
-		#item: The elaborator, its tactics and its cache (EL1.1 of #doc-ref("elab/index")), and #code{ya-lisp} where it only makes proofs
+		#item: The elaborator, its tactics and its cache (#ref{EL1.1} of #doc-ref("elab/index")), and #code{ya-lisp} where it only makes proofs
 		#item: Any proof, the #code{.scm} files and the MMB: #code{mm0-c} checks the MMB
 		#item: A frontend, a pass or a backend that has a theorem, as far as the theorem says
 

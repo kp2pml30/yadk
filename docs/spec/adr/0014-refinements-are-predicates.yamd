@@ -3,14 +3,14 @@
 
 #section(prefix: "ADR" n: 14){Refinements Are Predicates}::
 
-Accepted, 2026-12-09. Concerns #doc-ref("yair/core"); builds on ADR13
+Accepted, 2026-12-09. Concerns #doc-ref("yair/core"); builds on #ref{ADR13}
 
 #section{Context}
 	#list(indexed: #t)
 		#item
 			Source languages have types finer than a word: a pointer to a 32 bit integer is aligned, an
 			index is below a length
-		#item: The core has words and opaque values only (Y2.1), and no pointer kinds (Y0.4)
+		#item: The core has words and opaque values only (#ref{Y2.1}), and no pointer kinds (#ref{Y0.4})
 		#item: #code{load} and #code{store} ask for #code{readable} / #code{writable} and nothing else
 
 #section{Decision}
@@ -39,5 +39,5 @@ Accepted, 2026-12-09. Concerns #doc-ref("yair/core"); builds on ADR13
 				#item: about the content ("a valid #code{bool} at #code{a}"): any #code{store} that may overlap breaks them
 		#item
 			Content facts need framing. A frontend that assumes them at every use (C) needs no more;
-			proving them from ownership needs permissions in ghost state (Y9.2) and is open (YD22)
+			proving them from ownership needs permissions in ghost state (#ref{Y9.2}) and is open (#ref{YD22})
 		#item: Sugar that attaches a predicate to a parameter is open (YD23)

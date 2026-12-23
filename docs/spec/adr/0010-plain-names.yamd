@@ -3,12 +3,12 @@
 
 #section(prefix: "ADR" n: 10){Names Are MM0 Identifiers}::
 
-Accepted, 2026-11-27. Concerns #doc-ref("yair/core"); supersedes ADR8 and ADR9
+Accepted, 2026-11-27. Concerns #doc-ref("yair/core"); supersedes #ref{ADR8} and #ref{ADR9}
 
 #section{Context}
 	#list(indexed: #t)
 		#item
-			ADR8 and ADR9 let a YAIR name differ from the MM0 identifier it denotes: #code{int.add} is
+			#ref{ADR8} and #ref{ADR9} let a YAIR name differ from the MM0 identifier it denotes: #code{int.add} is
 			#code{int__add}, #code{a+b=b+a} is #code{a_plus_b_eq_b_plus_a}
 		#item
 			MM1 accepts such names in proofs but not in declarations, so declaring one needs a carried
@@ -43,8 +43,8 @@ Accepted, 2026-11-27. Concerns #doc-ref("yair/core"); supersedes ADR8 and ADR9
 	#list(indexed: #t)
 		#item
 			A namespace is not syntax: #code{int_add_zero} does not say where it ends, only the
-			convention of ADR10.7 does, and nothing enforces it
+			convention of #ref{ADR10.7} does, and nothing enforces it
 		#item: A theorem cannot be named by its statement
 		#item
-			Free names can come back without renaming: under ADR9.6 a name with #code{_} is its own
+			Free names can come back without renaming: under #ref{ADR9.6} a name with #code{_} is its own
 			identifier

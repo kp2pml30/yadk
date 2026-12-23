@@ -3,15 +3,15 @@
 
 #section(prefix: "ADR" n: 20){The Host Is Components: Trap, Call Events And Borrowed Octets}::
 
-Proposed as a direction, 2026-12-22; none of it has a specification yet; ADR20.6 to ADR20.8, ADR20.19 to ADR20.21,
-ADR20.30, ADR20.31 and ADR20.39 superseded by ADR21, in part or whole. Concerns #doc-ref("yair/core"); builds on ADR7,
-ADR11, ADR13 and ADR15; changes Y2, Y4, Y6, Y7.4, Y9 and Y11
+Proposed as a direction, 2026-12-22; none of it has a specification yet; #ref{ADR20.6} to #ref{ADR20.8}, #ref{ADR20.19} to #ref{ADR20.21},
+#ref{ADR20.30}, #ref{ADR20.31} and #ref{ADR20.39} superseded by #ref{ADR21}, in part or whole. Concerns #doc-ref("yair/core"); builds on #ref{ADR7},
+#ref{ADR11}, #ref{ADR13} and #ref{ADR15}; changes #ref{Y2}, #ref{Y4}, #ref{Y6}, #ref{Y7.4}, #ref{Y9} and #ref{Y11}
 
 #section{Context}
 	#list(indexed: #t)
 		#item
 			A compiler that compiles itself has to read its source and write an image. The core can only
-			#code{(exit errored)} with 1 bit (Y7.4), and the only output is a test op that writes 1 octet
+			#code{(exit errored)} with 1 bit (#ref{Y7.4}), and the only output is a test op that writes 1 octet
 		#item
 			The host was decided to be components: values handed to #code{main}, each with a contract, the
 			system being 1 of them. What a contract says about octets passed to a component, and what a theorem about a
@@ -23,15 +23,15 @@ ADR11, ADR13 and ADR15; changes Y2, Y4, Y6, Y7.4, Y9 and Y11
 			of #code{mem_raw}, a memory of WASM. A component that is chosen at run time
 			cannot be compiled once per kind of owner
 		#item
-			Linking is a union of modules whose imports are blocks (Y11.1), and it gives safety only
-			(Y11.2): a call to an import is not an event, and no type crosses a module
+			Linking is a union of modules whose imports are blocks (#ref{Y11.1}), and it gives safety only
+			(#ref{Y11.2}): a call to an import is not an event, and no type crosses a module
 
 #section{Decision}
 	#list(indexed: #t)
 		#item
 			Trap. The core has no terminator that ends the instance: #code{(exit errored)} leaves it.
 			An instance ends by a call to #code{trap}, an import of the host whose contract has no continuation. It takes an
-			outcome, an opaque value of the host (ADR20.11) that the instance was given and cannot make; nothing inside the
+			outcome, an opaque value of the host (#ref{ADR20.11}) that the instance was given and cannot make; nothing inside the
 			instance observes the call, and the host decides what follows
 		#item
 			The call is the last event of the trace and names the outcome passed. No outcome has a meaning
@@ -43,16 +43,16 @@ ADR11, ADR13 and ADR15; changes Y2, Y4, Y6, Y7.4, Y9 and Y11
 			code is not an event
 		#item
 			A program is proven against the trace of its open calls, with each contract giving the replies
-			allowed after the trace so far. This statement is the one that does not depend on a backend (ADR20.3)
+			allowed after the trace so far. This statement is the one that does not depend on a backend (#ref{ADR20.3})
 		#item
 			Linking a component rewrites the events of the import it resolves into the events of the
 			component's own imports. The last layer is a dialect of system calls whose ops emit the events of the system
 			model; the composition down to it is the end-to-end theorem
 		#item
-			A module may declare an opaque type with a representation, as a dialect does (ADR7).
+			A module may declare an opaque type with a representation, as a dialect does (#ref{ADR7}).
 			#code{seal} and #code{unseal} of that type validate only inside the declaring module and lower to nothing; an
 			import may name the type without the representation. Where the value passes through an #code{any}, the check
-			is #code{is} and #code{cast} of ADR11, with nothing added
+			is #code{is} and #code{cast} of #ref{ADR11}, with nothing added
 		#item
 			Span. A borrow of octets is a value of a dialect type, #code{(span ro)} or #code{(span rw)}:
 			a run of octets from 0 with a length. Its ops are a length, a load, a store on #code{rw} only, and a narrowing;
@@ -64,20 +64,20 @@ ADR11, ADR13 and ADR15; changes Y2, Y4, Y6, Y7.4, Y9 and Y11
 			over spans
 		#item
 			The span dialect is implemented by a proven YAIR to YAIR lowering into #code{mem_raw}
-			(ADR15.4): a span becomes 2 words, an address and a length. No backend
+			(#ref{ADR15.4}): a span becomes 2 words, an address and a length. No backend
 			knows the type
 		#item
 			A span is a block parameter only: it is stored nowhere and is no #code{any}. A #code{code} value
-			has no environment (ADR3), so no span is left once a continuation runs that does not take one
+			has no environment (#ref{ADR3}), so no span is left once a continuation runs that does not take one
 		#item
 			Footprint. The contract of a call says what it may change: the octets of the #code{rw} spans
 			it was given and a private region of the component. It is a formula over the state as every #code{pre} is
-			(Y5.3): the #code{pre} of the continuation says that the state agrees with the state at the call outside those
+			(#ref{Y5.3}): the #code{pre} of the continuation says that the state agrees with the state at the call outside those
 			octets. No ownership is passed at a call, and no release is proven: a later call that uses an old range breaks
 			its own contract
 		#item
 			Races. A race on a plain access is UB. Its obligation is that the thread holds the permission
-			(Y9.2); a frontend discharges it with a proof or with #code{assume}, per access (ADR13). The holder of a
+			(#ref{Y9.2}); a frontend discharges it with a proof or with #code{assume}, per access (#ref{ADR13}). The holder of a
 			permission is a thread, and permissions move where threads meet, not at calls
 		#item
 			With threads an event carries its thread, and a contract speaks of the projection of the trace
@@ -95,7 +95,7 @@ ADR11, ADR13 and ADR15; changes Y2, Y4, Y6, Y7.4, Y9 and Y11
 			#code{yart} holds contracts and no code. A host provides #code{proc.trap}, and #code{io}: a
 			sink with #code{write} of an #code{ro} span giving a count and #code{flush}, a source with #code{read} into an
 			#code{rw} span giving a count. A program provides #code{proc.entrypoint}. Sinks, sources and outcomes are
-			sealed values (ADR20.11); a file descriptor is not a concept here
+			sealed values (#ref{ADR20.11}); a file descriptor is not a concept here
 		#item(n: 20)
 			#code{proc.entrypoint} takes the outcomes and the standard sinks and sources. The outcomes
 			are 1 reference with at least 2 references under it: number 0 is success, the others are failures. Until
@@ -104,7 +104,7 @@ ADR11, ADR13 and ADR15; changes Y2, Y4, Y6, Y7.4, Y9 and Y11
 			#code{yart-impl}, 1 per platform, holds code proven to provide #code{yart}: the bodies of
 			#code{io} over a descriptor, of #code{proc.trap}, and a startup that makes the standard values and jumps to
 			#code{proc.entrypoint}. It is written over spans and the system call dialect of its platform. A program is
-			proven against #code{yart} alone, and linking puts #code{yart-impl} in its place (ADR20.10)
+			proven against #code{yart} alone, and linking puts #code{yart-impl} in its place (#ref{ADR20.10})
 
 #section{Reasons}
 	#list(indexed: #t)
@@ -147,14 +147,14 @@ ADR11, ADR13 and ADR15; changes Y2, Y4, Y6, Y7.4, Y9 and Y11
 #section{Consequences}
 	#list(indexed: #t)
 		#item(n: 31)
-			Y7.4 and Y8.4: #code{(exit errored)} goes; a WASM trap and a return of #code{main} are calls
+			#ref{Y7.4} and #ref{Y8.4}: #code{(exit errored)} goes; a WASM trap and a return of #code{main} are calls
 			to #code{trap}, and a program without that import does not end. The amd64 backend and the proofs of R3 state outcomes over the bit of
 			#code{exit}; the cost of moving them is not measured
 		#item(n: 32)
-			Y2.5: events come from calls to unlinked imports as well as from dialect ops, and the semantics of a program
+			#ref{Y2.5}: events come from calls to unlinked imports as well as from dialect ops, and the semantics of a program
 			with unlinked imports lets the environment pick any reply its contract allows
 		#item(n: 33)
-			Y11: resolving an import maps traces, not only safety; the linking theorem of the model gives
+			#ref{Y11}: resolving an import maps traces, not only safety; the linking theorem of the model gives
 			safety only today. Imports name types as well as blocks
 		#item(n: 34)
 			The frame lemmas of 1 store are in the WASM frontend, about its heap; they move to the model,
@@ -163,11 +163,11 @@ ADR11, ADR13 and ADR15; changes Y2, Y4, Y6, Y7.4, Y9 and Y11
 			An unfinished run leaves a prefix, so a statement about output holds of every prefix, next to
 			the fact that the run has stopped: a trace alone does not tell a trap from a run that goes on
 		#item(n: 36)
-			A theorem that rests on an #code{assume} of ADR20.17 anywhere in the linked whole is
+			A theorem that rests on an #code{assume} of #ref{ADR20.17} anywhere in the linked whole is
 			conditional on it; the final statement lists them
 		#item(n: 37)
 			Until #code{mem_raw} and the span dialect exist, an op on octets takes a handle, an address
-			and a length, the form a span lowers to on the handle model, with the clauses of ADR20.16. The first compiler
+			and a length, the form a span lowers to on the handle model, with the clauses of #ref{ADR20.16}. The first compiler
 			that compiles itself is built on that
 		#item(n: 40)
 			A unit that joins 1 frontend with 1 backend by hand goes. With every step stated as an
@@ -179,6 +179,6 @@ ADR11, ADR13 and ADR15; changes Y2, Y4, Y6, Y7.4, Y9 and Y11
 			result or a trap inside the component; whether #code{trap} also takes an #code{ro} span, for a result or the reason of a failure;
 			how the private region of a component is named and
 			kept apart from its callers' octets under #code{mem_raw}; the name of an instance in an event,
-			since an opaque value has no equality (ADR2); whether a span may go to another thread; tagging an
-			#code{any} that holds a declared type across images linked apart (ADR11.19); type parameters of a contract, a
+			since an opaque value has no equality (#ref{ADR2}); whether a span may go to another thread; tagging an
+			#code{any} that holds a declared type across images linked apart (#ref{ADR11.19}); type parameters of a contract, a
 			sink of any type, and the erased sink that needs references; whether linking and lowering commute, or the order is fixed

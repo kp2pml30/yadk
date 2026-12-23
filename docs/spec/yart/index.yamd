@@ -4,7 +4,7 @@
 #section{yart}::
 
 The contracts between a program and the platform it runs on. #code{yart} holds no code and has no imports: a program
-is handed all that it may do outside itself (ADR21). It is proven against these contracts, and #code{yart-impl} of a
+is handed all that it may do outside itself (#ref{ADR21}). It is proven against these contracts, and #code{yart-impl} of a
 platform is proven to provide them. The contracts themselves are not specified yet
 
 #list(style: "-")

@@ -14,27 +14,27 @@ A direction; nothing here is implemented. Terms are those of #doc-ref("yair/core
 		#item: A program, as data, and optionally an MMB
 		#item
 			A WASM module needs none of this: its frontend is verified, so #code{safe} of what it emits
-			holds for every module (Y1.3)
+			holds for every module (#ref{Y1.3})
 
 #section{The Statement}
 	#list(indexed: #t)
 		#item
 			The host writes the #code{.mm0} itself: its own axioms, its own model of YAIR and of every
-			dialect it allows, and 1 theorem, #code{safe P}, where #code{P} is the program that arrived, as a term (Y1.2)
+			dialect it allows, and 1 theorem, #code{safe P}, where #code{P} is the program that arrived, as a term (#ref{Y1.2})
 		#item
 			#code{mm0-c} checks the MMB that arrived against that #code{.mm0}. A sender cannot choose what is
 			proven, only prove it; no program is read out of an MMB
 		#item: The sender owes nothing but that proof
 
 #section{The Policy}
-	The host checks it by reading the program; it needs no proof and is a part of validation (Y1.5)
+	The host checks it by reading the program; it needs no proof and is a part of validation (#ref{Y1.5})
 
 	#list(indexed: #t)
 		#item
 			Only dialects that the host allows are declared and used. A host that confines its guest does
 			not allow #code{mem_raw}; this is how it knows that the program has no raw memory
 		#item
-			There is no #code{assume}. It is the only source of UB in a checked program (Y6.5), so
+			There is no #code{assume}. It is the only source of UB in a checked program (#ref{Y6.5}), so
 			#code{safe P} then says that #code{P} does not reach UB
 		#item: Every import is one that the host hands out
 		#item: The entry block has the contract of #code{yart_proc_start} of #doc-ref("yart/index")
@@ -43,7 +43,7 @@ A direction; nothing here is implemented. Terms are those of #doc-ref("yair/core
 	#list(indexed: #t)
 		#item
 			Every access is inside what the program was given: at the level of #code{wasm_mem},
-			of objects (Y6.17 to Y6.19) and of #code{span} an access outside is UB, and there is none
+			of objects (#ref{Y6.17} to #ref{Y6.19}) and of #code{span} an access outside is UB, and there is none
 		#item
 			The lowering into #code{mem_raw} is the host's and is proven once, so the octets of the host
 			are not touched
@@ -69,8 +69,8 @@ A direction; nothing here is implemented. Terms are those of #doc-ref("yair/core
 
 #section{Trusted By The Host}
 	#list(indexed: #t)
-		#item: The printer of a program as an MM0 term (YU2.1)
-		#item: The reader of the policy (YU3)
+		#item: The printer of a program as an MM0 term (#ref{YU2.1})
+		#item: The reader of the policy (#ref{YU3})
 		#item: #code{mm0-c}, the axioms, and the models of YAIR and of the allowed dialects
 		#item: Not the sender, not the MMB, and not the elaborator that made it
 
@@ -79,7 +79,7 @@ A direction; nothing here is implemented. Terms are those of #doc-ref("yair/core
 #section{Open}
 	#list(prefix: "D")
 		#item
-			The policy inside the theorem, as predicates of #code{P}, in place of the reader of YU6.2: less
+			The policy inside the theorem, as predicates of #code{P}, in place of the reader of #ref{YU6.2}: less
 			trusted code, more proof
 		#item
 			Sender and host must have the same models, octet for octet; how a version of them is named
