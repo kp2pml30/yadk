@@ -13,7 +13,7 @@
 		(prefix (only (frontend sx source det) F) frontend/sx/source/det:)
 		(prefix (only (frontend sx source match) F) frontend/sx/source/match:)
 		(prefix (only (frontend sx baseline proof placed) F) frontend/sx/baseline/proof/placed:))
-	(export F rule-in back derived term closed any anys)
+	(export F term leaf-cong leaf-set closed any anys spec for-classes by-number val-set field-parts)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/sim-rel"))
 		(import-unit F frontend/sx/baseline/proof/placed:F)
