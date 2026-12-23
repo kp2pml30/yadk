@@ -12,8 +12,10 @@
 		(import-unit F backend/object/proof/low:F)
 		(define V 'xSetS)
 
+		(def F obl_entry ((M K W class)) wff #"yb_bits u40 W /\ pr K W e. M")
+		(define F (congr-lemmas F '((obl_entry 3 #t))))
 		(def F obl_val ((L A V W class) (dummy n x s b o w set)) wff
-			#"((E. n E. x (V = pr (yb_bv n) x /\ W = pr (yb_bv n) x) \/ E. s E. b E. w ((sx_isList__OTy s /\ pr (ms b) w e. L) /\ (V = pr (yb_code (sxd_from1 (yod_ty s))) b /\ W = pr (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w))) \/ E. o E. w (pr o w e. A /\ (V = pr yo_any (yo_ofObj o) /\ W = pr (yb_bv u40) w))) \/ E. s E. b E. w (pr (ms b) w e. L /\ (V = pr yo_any (yo_ofCode s b) /\ W = pr (yb_bv u40) w))")
+			#"((E. n E. x (V = pr (yb_bv n) x /\ W = pr (yb_bv n) x) \/ E. s E. b E. w ((sx_isList__OTy s /\ obl_entry L (ms b) w) /\ (V = pr (yb_code (sxd_from1 (yod_ty s))) b /\ W = pr (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w))) \/ E. o E. w (obl_entry A o w /\ (V = pr yo_any (yo_ofObj o) /\ W = pr (yb_bv u40) w))) \/ E. s E. b E. w (obl_entry L (ms b) w /\ (V = pr yo_any (yo_ofCode s b) /\ W = pr (yb_bv u40) w))")
 
 		# the types of 2 pairs that are equal to those of a form of obl_val, whose sets are given
 		(define from-set '(ax_mp sxd_trSet sxd_from1Set))
