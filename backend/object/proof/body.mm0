@@ -1,0 +1,17 @@
+import "names.mm0";
+import "regions.mm0";
+import "mem.mm0";
+--| 1 object in the memory `W` of the arena, at the address `V`: `R` slots `S` and `B` octets `D`
+def obl_any (L A X Y: class): wff = $ obl_val L A (pr yo_any X) (pr (yb_bv u40) Y) $;
+def obl_slots (W L A V R S: class) (.i .x .q .y: set): wff = $ A. i A. x A. q (paLT i R -> pr i x e. S -> obl_slotAt V i q ->
+  E. y (obl_any L A x y /\ mem_raw_loadRel W q u8 y)) $;
+def obl_held (W V R B: class) (.u .n: set): wff = $ E. u E. n (obl_region V R B u n /\ mem_raw_readable W u n) $;
+def obl_body (W L A V R B S D: class): wff = $ obl_held W V R B /\ (obl_slots W L A V R S /\ bytes_slice W V B = D) $;
+--| The window of `K` at `Q` has nothing of the object
+def obl_off (V R B Q K: class) (.u .n: set): wff = $ A. u A. n (obl_region V R B u n -> obl_clear u n Q K) $;
+--| A store to a window that has nothing of an object keeps the object
+theorem obl_bodyKeep (W L A V R B S D Q K X W2: class): $ obl_body W L A V R B S D ->
+  (pNat Q /\ pNat K) /\ (obl_off V R B Q K /\ mem_raw_storeRel W Q K X W2) -> obl_body W2 L A V R B S D $;
+--| A store to a slot, or to the octets, of the object
+theorem obl_bodySlot (W L A V R B S D P Q X Y W2: class) (hP: $ xSet P $) (hX: $ xSet X $) (hY: $ xSet Y $): $ obl_body W L A V R B S D ->
+  (obl_slotAt V P Q /\ paLT P R) /\ (obl_any L A X Y /\ mem_raw_storeRel W Q u8 Y W2) -> obl_body W2 L A V R B (yb_set S P X) D $;
