@@ -1,0 +1,14 @@
+import "ends.mm0";
+--| A call and its answer in 1 rule. An answer that `R` allows finds the block `j` with the body `q`, and the run goes on from there
+theorem lk_ask (G: wff) (P N X Q R K Z V: class) (h m g b c l x: set) {e d f k i n a j q: set}
+  (row: $ G -> pr b (pr (yb_types g) c) e. N $) (one: $ (G /\ pr b (pr (yb_types g) d) e. N) /\ pr d (pr (yl_at h m g) e) e. Q -> d = c $) (back: $ G -> ~ c ec. X $)
+  (some: $ G -> E. e pr c (pr (yl_at h m g) e) e. Q $) (hist: $ G -> pr V l e. K /\ x = pr (yo_state h m g (yl_out b)) l $)
+  (open: $ G /\ pr c (pr (yl_at h m g) e) e. Q -> ~ e = mz /\ pr V (pr e l) e. K $)
+  (has: $ G -> E. f E. k E. i E. n E. a pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. R $)
+  (go: $ (G /\ pr c (pr (yl_at h m g) e) e. Q) /\ pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. R -> ~ f = mz /\ E. j E. q (
+    (yl_fun a /\ (skv_is g k (pr (yb_code (yb_types a)) j) /\ skv_is (yl_open P N) j (pr (yb_types a) q))) /\
+    yl_until (yl_step P N X Q R) K Z V (pr (yo_state i n a q) (pr f (pr e l)))) $):
+  $ G -> yl_until (yl_step P N X Q R) K Z V x $;
+--| A machine of which `yl_until` is known from all starts is safe, and `K` holds of all its histories
+theorem lk_safe (I T K V: class) {s: set} (st: $ s ec. I -> yl_until T K mz V (pr s mz) $): $ yl_safe I T $;
+theorem lk_traces (I T K V: class) (h: set) {s: set} (st: $ s ec. I -> yl_until T K mz V (pr s mz) $): $ h ec. traces I T -> pr V h e. K $;

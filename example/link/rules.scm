@@ -144,7 +144,7 @@
 
 		# A call and its answers
 		(theorem F pub lk_call ((G wff) (P N X Q R K Z V class) (h m g b c l x set) (bound e d set)
-				(row #"G -> pr b (pr (yb_types g) c) e. N") (one #"G /\ pr b (pr (yb_types g) d) e. N -> d = c") (back #"G -> ~ c ec. X")
+				(row #"G -> pr b (pr (yb_types g) c) e. N") (one #"(G /\ pr b (pr (yb_types g) d) e. N) /\ pr d (pr (yl_at h m g) e) e. Q -> d = c") (back #"G -> ~ c ec. X")
 				(some #"G -> E. e pr c (pr (yl_at h m g) e) e. Q") (hist #"G -> pr V l e. K /\ x = pr (yo_state h m g (yl_out b)) l")
 				(go #"G /\ pr c (pr (yl_at h m g) e) e. Q -> ~ e = mz /\ yl_until (yl_step P N X Q R) K Z V (pr (yo_state h m g (yl_wait (pr b c))) (pr e l))"))
 			(str "G -> yl_until " T " K Z V x")
@@ -162,7 +162,7 @@
 																	(mEqTrd ,(at 7 4) ,(state-eq same same same `(Lsyl congr_yl_wait ,(cong2 `(opsSym ,(at 7 6)) `(opsSym ,(at 7 7)))))))))))))))))
 						(iand ,(fst (of 2 'hist)) (mEqTrd ,(snd (of 2 'hist)) (Lsyl xEq1 (opsSym (mEqTrd anr ,(state-eq same same same (at 2 1)))))))
 						,(el `(Lsyl ylStepOut (iand ,(at 4 1) (sylc xElL (Lsyl xEq1 ,(at 4 2)) ,(at 4 3)))) (el-ex '(b1 d) (leaf
-							(let* ((c-is `(Lsyl one (iand ,(up 5) (sylc xElL (Lsyl xEq1 (opsSym ,(snd (inj (num 13) V (num 13) V (tr2 (at 5 1) (fst (fst 'anr))))))) ,(snd (fst 'anr))))))
+							(let* ((c-is `(Lsyl one (iand (iand ,(up 5) (sylc xElL (Lsyl xEq1 (opsSym ,(snd (inj (num 13) V (num 13) V (tr2 (at 5 1) (fst (fst 'anr))))))) ,(snd (fst 'anr)))) ,(fst (snd 'anr)))))
 									(b-is (snd (inj (num 13) V (num 13) V (tr2 (at 5 1) (fst (fst 'anr))))))
 									(went `(Lsyl go (iand ,(up 5) (sylc xElL (Lsyl xEq1 ,c-is) ,(fst (snd 'anr)))))))
 								(split (snd (snd 'anr))

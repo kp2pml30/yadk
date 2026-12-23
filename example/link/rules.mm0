@@ -6,9 +6,9 @@ theorem lk_reply (P N X Q S R K V: class) (x h m g i g2 n f k a d w l y: set): $
     (pr x (pr (yl_at h m g) (pr f (pr k (yl_at i m n)))) e. R /\ yl_ready (yl_open P N) R x (pr h m) g)) /\
     ((pr V l e. K /\ pr (pr f V) l e. K) /\ y = pr (yo_state i m g2 (yb_jumpInd d a)) l) ->
   yl_until (yl_step P N X Q S) K (yl_answers (yl_open P N) R K x h m g V) V y $;
---| A call of the name `b` with the contract `c`, and the wait for its answer
+--| A call of the name `b` with the contract `c`, the only one of `b` that allows it here, and the wait for its answer
 theorem lk_call (G: wff) (P N X Q R K Z V: class) (h m g b c l x: set) {e d: set}
-  (row: $ G -> pr b (pr (yb_types g) c) e. N $) (one: $ G /\ pr b (pr (yb_types g) d) e. N -> d = c $) (back: $ G -> ~ c ec. X $)
+  (row: $ G -> pr b (pr (yb_types g) c) e. N $) (one: $ (G /\ pr b (pr (yb_types g) d) e. N) /\ pr d (pr (yl_at h m g) e) e. Q -> d = c $) (back: $ G -> ~ c ec. X $)
   (some: $ G -> E. e pr c (pr (yl_at h m g) e) e. Q $) (hist: $ G -> pr V l e. K /\ x = pr (yo_state h m g (yl_out b)) l $)
   (go: $ G /\ pr c (pr (yl_at h m g) e) e. Q ->
     ~ e = mz /\ yl_until (yl_step P N X Q R) K Z V (pr (yo_state h m g (yl_wait (pr b c))) (pr e l)) $):
