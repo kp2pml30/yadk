@@ -7,6 +7,7 @@
 		(bootstrap sx lang nat)
 		(only (frontend sx link gen) sx-link)
 		(prefix (only (frontend sx text literal) F) frontend/sx/text/literal:)
+		(prefix (only (bootstrap sx-compiler export yair) F) bootstrap/sx-compiler/export/yair:)
 		(prefix (only (frontend sx link walk) F) frontend/sx/link/walk:))
 	(export F link-nat)
 	(begin
@@ -17,5 +18,6 @@
 		(define F (unit "frontend/sx/link/pilot/nat"))
 		(import-unit F frontend/sx/link/walk:F)
 		(import-unit F frontend/sx/text/literal:F)
+		(import-unit F bootstrap/sx-compiler/export/yair:F)
 		(generate F (sx-export link-nat "nat_" '()))
 		(generate F (sx-link 'nat_prog link-nat "nat_"))))

@@ -1,8 +1,9 @@
 # The generator of links: from the text of a program and its export, that the program of the text, run by the source machine,
 # gives what the exported function `main` says. It is not trusted: what it makes is proved
-#   (sx-link NAME PROGRAM [PREFIX [DEP-PREFIXES]])   for `generate`, in a unit with the export of PROGRAM under PREFIX and
-#                                                    (frontend sx link walk). It makes
-#   NAME               the program, as `ex_program` gives it for the forms of PROGRAM and its deps (that a text has these is
+#   (sx-link NAME PROGRAM [PREFIX [DEP-PREFIXES [TEXT]]])   for `generate`, in a unit with the export of PROGRAM under PREFIX
+#                                                           and (frontend sx link walk). TEXT is the program that is run, if
+#                                                           it is another one with the same functions. It makes
+#   NAME               the program, as `ex_program` gives it for the forms of TEXT and its deps (that a text has these is
 #                      checked elsewhere): NAME_q<i> and NAME_b<i> the parameters and the body of function i, NAME_l<i> the
 #                      functions from i on
 #   NAME_table         the numbers of the constructors, and NAME_names: no 2 constructors have 1 number. PROGRAM has to declare
@@ -553,7 +554,7 @@
 								(list 'slk_givesIs (tail-formed 0)
 									(list 'slk_gives NAMES ok (list 'Lmpd (list 'sylc 'slk_oksCons ok '(La1i slk_oksNil)) (call-lemma 0))))))))))
 
-			(lets ((reached order)
+			(lets ((reached (filter (λ (c) (number-of (car c))) order))
 					(functions tys
 						(let loop ((cs reached) (out '()) (tys '()))
 							(if (null? cs) (values out tys) (lets ((its tys (function-items (car cs) tys))) (loop (cdr cs) (append out its) tys)))))
@@ -568,7 +569,7 @@
 				(call/cc (λ (no)
 					(lets ((opt (λ (i default) (if (> (length opts) i) (list-ref opts i) default)))
 							(fns order w0 table (sx-exported no env prog (opt 0 "") (opt 1 '())))
-							(d (datum (program-forms prog))) (ds (datums d))
+							(d (datum (program-forms (opt 2 prog)))) (ds (datums d))
 							(source (from-list (cadr (ex-program d)))))
 						(link-items env name ds source w0 table order fns
 							# the number of an exported function: that of its name in the text
