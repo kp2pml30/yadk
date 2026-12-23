@@ -1,0 +1,14 @@
+import "hi_program.mm0";
+
+--| All three memories are actual page-sized octet sequences.
+theorem hi_pageSeq: $ seq_of hi_page u10000 seq_octets $;
+theorem hi_beforeSeq: $ seq_of hi_before u10000 seq_octets $;
+theorem hi_afterSeq: $ seq_of hi_after u10000 seq_octets $;
+--| The count field fits after the descriptor and payload.
+theorem hi_countFits: $ w32_fits hi_before u10 u4 $;
+--| All three bytes are in range and gathered from the installed segment.
+theorem hi_buffer: $ w32_fits hi_before u8 (Tb1 u1) $;
+--| The descriptor words really decode from guest memory, not from a separate input.
+theorem hi_pointer: $ wp1_word hi_before mz u8 $;
+theorem hi_length: $ wp1_word hi_before u4 (Tb1 u1) $;
+theorem hi_payload: $ bytes_slice hi_before u8 (Tb1 u1) = hi_text $;
