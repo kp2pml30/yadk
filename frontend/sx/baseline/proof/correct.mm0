@@ -1,1 +1,5 @@
 import "next.mm0";
+import "sim-end.mm0";
+--| Every history of the compiled program is one of its source program
+theorem sks_correct (X Q: class): $ sx_isList sxt_SFun X /\ sk_compile X = sx_Some Q ->
+  refines (yo_traces (yod_prog Q)) (sxm_traces (srd_prog X)) $;

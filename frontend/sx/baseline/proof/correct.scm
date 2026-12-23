@@ -1,4 +1,4 @@
-# A compiled program does only what its source does, from `sks_go` and `sks_end` as hypotheses
+# A compiled program does only what its source does
 (define-library (frontend sx baseline proof correct)
 	(import (owl toplevel)
 		(core file)
@@ -8,11 +8,13 @@
 		(only (frontend sx baseline proof exec) set-of-body)
 		(frontend sx baseline proof tac)
 		(only (frontend sx baseline proof next) GO END T at-end names all others result-set state-eq)
-		(prefix (only (frontend sx baseline proof next) F) frontend/sx/baseline/proof/next:))
+		(prefix (only (frontend sx baseline proof next) F) frontend/sx/baseline/proof/next:)
+		(prefix (only (frontend sx baseline proof sim-end) F) frontend/sx/baseline/proof/sim-end:))
 	(export F)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/correct"))
 		(import-unit F frontend/sx/baseline/proof/next:F)
+		(import-unit F frontend/sx/baseline/proof/sim-end:F)
 		(define V 'xSetS)
 
 		# -- The stack that the first frame has, as the one of the simulation
@@ -97,4 +99,6 @@
 								(Lmpd (Lsyl (!! skfStart ,@names ,@more k0 z1 start) (Lsyl anl ,(up 2)))
 									(Lsyl skr_safeEq (iand (opsSym (mEqTrd ,(snd (at 2 1)) (sylc xPairEq ,refl (sylc xPairEq ,refl (sylc xPairEq ,refl ,same))))) (opsSym anr))))))))
 					(exp (Lsyl (!! sksNext1 ,@all ,@others go end) (iand (Lsyl (iand anl (iand skf_blocks funs)) anl) anr)))))))
+		(theorem F pub sks_correct ((X Q class)) #"sx_isList sxt_SFun X /\ sk_compile X = sx_Some Q -> refines (yo_traces (yod_prog Q)) (sxm_traces (srd_prog X))"
+			`(!! skfCorrect ,@all ,@others p1 q1 z3 w3 (!! sks_go s) (!! sks_end s2 n2 d2 l2 z2 v2) (!! sks_start d l t) skq_funs (bi2i (!! mBeta r3 (Lsyl Teqeq1 (bi2i mSetEq))))))
 ))
