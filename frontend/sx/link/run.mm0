@@ -1,0 +1,14 @@
+import "octets.mm0";
+--| The run of a decoded program whose function 0 gives the value of `R` at the value of the list of numbers `X`
+theorem slk_runOk (C P X O: class) (h: $ slk_io C $): $ sx_isList sxt_SFun P -> sx_isList sxt_Nat X ->
+  sxm_gives (srd_prog P) (slk_val C X) (slk_val C (sx_ok O)) -> sx_isList sxt_Nat O ->
+  sxm_run (srd_prog P) (sxd_bytes X) = io_ok (sxd_bytes O) $;
+theorem slk_runErr (C P X R: class) (h: $ slk_io C $): $ sx_isList sxt_SFun P -> sx_isList sxt_Nat X ->
+  sxm_gives (srd_prog P) (slk_val C X) (slk_val C R) -> slk_ok R /\ ~ sx_head R = sym_ok ->
+  sxm_run (srd_prog P) (sxd_bytes X) = io_err $;
+--| No result: on what is the octets of no list of numbers, and of 'ok with something else than such a list
+theorem slk_runBad (C P: class) (i: set) {x: set} (h: $ slk_io C $):
+  $ ~ E. x (sx_isList sxt_Nat x /\ i = sxd_bytes x) -> sxm_run P i = mz $;
+theorem slk_runNone (C P X Y: class) (h: $ slk_io C $): $ sx_isList sxt_SFun P -> sx_isList sxt_Nat X ->
+  sxm_gives (srd_prog P) (slk_val C X) (slk_val C (sx_ok Y)) -> slk_ok Y /\ ~ sx_isList sxt_Nat Y ->
+  sxm_run (srd_prog P) (sxd_bytes X) = mz $;
