@@ -1,9 +1,13 @@
 import "../../amd64-bootstrap/proof/sx/cat.mm0";
 import "../../amd64-bootstrap/proof/sx/len.mm0";
 import "movelist.mm0";
---| The code of `I` is as long as that of `J`, if both are lists of instructions
+--| The code of `I` is as long as that of `J` and not empty, if both are lists of instructions
 def abg_like (I J: class): wff =
-  $ sx_isList sxt_Ins I /\ sx_isList sxt_Ins J -> list_len (ab_puts I sx_noLabel sx_Nil) = list_len (ab_puts J sx_noLabel sx_Nil) $;
---| The code of a body's end is as long for all labels and all addresses of its end
-theorem abg_endLen (S T L M P Q: class): $ (sx_isRegs S /\ sx_isBTerm T) /\ ((sx_isLabels L /\ sx_isNat P) /\ (sx_isLabels M /\ sx_isNat Q)) ->
-  list_len (ab_puts (bl_end S T L P) L sx_Nil) = list_len (ab_puts (bl_end S T M Q) M sx_Nil) $;
+  $ sx_isList sxt_Ins I /\ sx_isList sxt_Ins J -> list_len (ab_puts I sx_noLabel sx_Nil) = list_len (ab_puts J sx_noLabel sx_Nil) /\
+    ~ natv (list_len (ab_puts I sx_noLabel sx_Nil)) = mz $;
+--| The bodies that `bl_end` gives code for
+def abg_isEnd (T: class): wff = $ sx_head T = sym_bJump \/ (sx_head T = sym_bJumpInd \/ sx_head T = sym_bExit) $;
+--| The code of a body's end is as long for all labels and all addresses of its end, and not empty
+theorem abg_endLen (S T L M P Q: class): $ ((sx_isRegs S /\ sx_isBTerm T) /\ abg_isEnd T) /\ ((sx_isLabels L /\ sx_isNat P) /\ (sx_isLabels M /\ sx_isNat Q)) ->
+  list_len (ab_puts (bl_end S T L P) L sx_Nil) = list_len (ab_puts (bl_end S T M Q) M sx_Nil) /\
+  ~ natv (list_len (ab_puts (bl_end S T L P) L sx_Nil)) = mz $;

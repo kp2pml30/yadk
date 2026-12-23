@@ -5,7 +5,7 @@
 		(core mm1)
 		(only (backend object proof eval) equation)
 		(only (backend object proof tac) at up pth fst snd)
-		(only (backend amd64-bootstrap proof sx lits) suc add)
+		(only (backend amd64-bootstrap proof sx lits) suc add nat)
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (bootstrap sx lib context) tr sym mp*)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
@@ -43,12 +43,8 @@
 					(abg_codeDo (F K S Z L P) ,(known '(sx_bDo F K) 'S 'Z 'L 'P) (bl_code (sx_bDo F K) S Z L P))
 					(abg_codeBranch (C U V S Z L P) (,@(known '(sx_bBranch C U V) 'S 'Z 'L 'P) ,fork) (bl_code (sx_bBranch C U V) S Z L P)))
 				(map (λ (e) `(,(cat "abg_sizes" (car e)) (,@(cddr e) S) ,(known (cadr e) 'S) (bl_sizes ,(cadr e) S))) ends)
-				(map (λ (e) `(,(cat "abg_code" (car e)) (,@(cddr e) S Z L P) ,(known (cadr e) 'S 'Z 'L 'P) (bl_code ,(cadr e) S Z L P))) ends)
-				'((abg_quadPut (Q) () (ab_quad_put Q (sx_Nil)))
-					(abg_encRaw (C L B) () (ab_enc (sx_iRaw C) L B))
-					(abg_natCons (X R) ((sx_isList (sxt_Nat) (sx_Cons X R))) (list_len (sx_Cons X R)))
-					(abg_natNil () ((sx_isList (sxt_Nat) (sx_Nil))) (list_len (sx_Nil))))))
-		(define shut '(bl_more bl_both bl_fuse bl_op bl_test bl_after bl_set bl_end bl_total bl_fork bl_len bl_sizes bl_code ab_puts ab_enc ab_quad ab_quad_put list_append list_len nat_sub nat_inc))
+				(map (λ (e) `(,(cat "abg_code" (car e)) (,@(cddr e) S Z L P) ,(known (cadr e) 'S 'Z 'L 'P) (bl_code ,(cadr e) S Z L P))) ends)))
+		(define shut '(bl_more bl_both bl_fuse bl_op bl_test bl_after bl_set bl_end bl_total bl_fork bl_len bl_sizes bl_code ab_puts nat_sub))
 		(generate F (λ (env mutation)
 			(map (λ (r) (apply equation (append (list env r) (remove (λ (f) (eq? f (car (cadddr r)))) shut)))) goals)))
 
@@ -56,20 +52,11 @@
 
 		(define (len ty) `(sylc list_lenTy ,ty ,nat-sized))
 		(define (num n) `(Lsyl natvNat ,n))
-		(theorem F abg_lenCons ((X R class)) #"sx_isNat X /\ sx_isList sxt_Nat R -> sx_isList sxt_Nat (sx_Cons X R) /\ natv (list_len (sx_Cons X R)) = ms (natv (list_len R))"
-			(let ((ty '(sylc sx_isList_Cons (Lsyl sx_isNat_el anl) anr)))
-				`(iand ,ty ,(tr `(Lsyl natvEq (Lsyl abg_natCons ,ty)) `(Lsyl sxa_incV ,(len 'anr))))))
-		(theorem F abg_lenNil () #"natv (list_len sx_Nil) = mz" '(mEqTr (ax_mp (ax_mp sx_isList_Nil abg_natNil) natvEq) natv_Z))
 		(theorem F abg_lenPuts ((I L R class))
 			#"(sx_isList sxt_Ins I /\ sx_isLabels L) /\ sx_isList sxt_Nat R -> natv (list_len (ab_puts I L R)) = pAdd (natv (bl_len I)) (natv (list_len R))"
 			(let* ((i (pth 'anl 'anl)) (l (pth 'anl 'anr)) (own `(sxn_syl3 ab_putsTy ,i ,l ,nil-t)))
 				(tr `(Lsyl natvEq (Lsyl list_lenEq (sxn_syl3 abs_putsApp ,i ,l (Lsyl sx_indSet anr)))) `(sylc abs_lenAppV ,own anr)
 					`(sylc pAddEq (Lsyl natvEq ,(mp* 'abs_putsLen i l lab nil-t nil-t same)) ,same))))
-		(theorem F abg_quadLen ((Q class)) #"sx_isQuad Q -> sx_isList sxt_Nat (ab_quad_put Q sx_Nil) /\ natv (list_len (ab_quad_put Q sx_Nil)) = u4"
-			(let* ((parts '(Lsyl anr sx_isQuadInv)) (arg (λ (k) (cond ((= k 4) `(Lsyl anr (Lsyl anr (Lsyl anr ,parts)))) (else (fst (let loop ((k k) (p parts)) (if (= k 1) p (loop (- k 1) (snd p)))))))))
-					(cell (λ (k rest) `(Lsyl abg_lenCons (iand ,(arg k) ,rest)))) (c4 (cell 4 nil-t)) (c3 (cell 3 (fst c4))) (c2 (cell 2 (fst c3))) (c1 (cell 1 (fst c2)))
-					(up1 (λ (c k rest) (tr (snd c) `(Lsyl Tsuceq ,rest) `(La1i ,(suc k))))))
-				`(iand (sylc ab_quad_putTy Lid ,nil-t) ,(tr '(Lsyl natvEq (Lsyl list_lenEq (La1i abg_quadPut))) (up1 c1 3 (up1 c2 2 (up1 c3 1 (up1 c4 0 '(La1i abg_lenNil)))))))))
 		(def F local abg_jcc ((J N class)) class #"sx_Cons (sx_iRaw (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))) (sx_Cons J sx_Nil))) (sx_Cons (sx_iQuad N) sx_Nil)")
 		(theorem F abg_jccLen ((J N class)) #"sx_isNat J /\ sx_isNat N -> sx_isList sxt_Ins (abg_jcc J N) /\ natv (bl_len (abg_jcc J N)) = Tb0 (Tb1 u1)"
 			(let* ((set (λ (p) `(Lsyl sx_indSet ,p))) (last `(sylc sx_isList_Cons (Lsyl sx_isIns_el (Lsyl sx_isIns_iQuad anr)) ,nil-t))
@@ -108,7 +95,8 @@
 		# -- The code of a body and its sizes
 
 		(def F local abg_ready ((S Z L P class)) wff #"(sx_isRegs S /\ sx_isSizes Z) /\ (sx_isLabels L /\ sx_isNat P)")
-		(def F local abg_long ((T S Z L P class)) wff #"abg_ready S Z L P /\ abl_arms Z (bl_sizes T S) -> natv (list_len (bl_code T S Z L P)) = natv (bl_total (bl_sizes T S))")
+		(def F local abg_long ((T S Z L P class)) wff
+			#"abg_ready S Z L P /\ abl_arms Z (bl_sizes T S) -> natv (list_len (bl_code T S Z L P)) = natv (bl_total (bl_sizes T S)) /\ ~ natv (bl_total (bl_sizes T S)) = mz")
 		(def F local abg_long1 ((L T S Z class) (dummy p set)) wff #"A. p abg_long T S Z L p")
 		(def F local abg_long2 ((L T S class) (dummy z set)) wff #"A. z abg_long1 L T S z")
 		(def F local abg_longAll ((L T class) (dummy s set)) wff #"A. s abg_long2 L T s")
@@ -119,30 +107,35 @@
 		(theorem F abg_longAtS ((L T S class)) #"abg_longAll L T /\ ws_isSet S -> abg_long2 L T S" (inst 'abg_longCgS))
 		(theorem F abg_longAtZ ((L T S Z class)) #"abg_long2 L T S /\ ws_isSet Z -> abg_long1 L T S Z" (inst 'abg_longCgZ))
 		(theorem F abg_longAtP ((L T S Z P class)) #"abg_long1 L T S Z /\ ws_isSet P -> abg_long T S Z L P" (inst 'abg_longCgP))
-		(theorem F abg_longAt ((L T S Z P class)) #"abg_longAll L T /\ (abg_ready S Z L P /\ abl_arms Z (bl_sizes T S)) -> natv (list_len (bl_code T S Z L P)) = natv (bl_total (bl_sizes T S))"
+		(theorem F abg_longAt ((L T S Z P class))
+			#"abg_longAll L T /\ (abg_ready S Z L P /\ abl_arms Z (bl_sizes T S)) -> natv (list_len (bl_code T S Z L P)) = natv (bl_total (bl_sizes T S)) /\ ~ natv (bl_total (bl_sizes T S)) = mz"
 			(let ((set (λ steps `(Lsyl sx_indSet ,(apply pth (append '(anr anl) steps))))))
 				`(Lmpd anr (Lsyl abg_longAtP (iand (Lsyl abg_longAtZ (iand (Lsyl abg_longAtS (iand anl ,(set 'anl 'anl))) ,(set 'anl 'anr))) ,(set 'anr 'anr))))))
 
 		# after instructions, a body
 		(theorem F abg_longMore ((I T S Z L P W class))
-			#"((sx_isList sxt_Ins I /\ sx_isBTerm T) /\ abg_longAll L T) /\ ((abg_ready S Z L P /\ abl_arms Z W) /\ W = bl_more I (bl_sizes T S)) -> natv (list_len (ab_puts I L (bl_code T S Z L P))) = natv (bl_total W)"
+			#"((sx_isList sxt_Ins I /\ sx_isBTerm T) /\ abg_longAll L T) /\ ((abg_ready S Z L P /\ abl_arms Z W) /\ W = bl_more I (bl_sizes T S)) -> natv (list_len (ab_puts I L (bl_code T S Z L P))) = natv (bl_total W) /\ ~ natv (bl_total W) = mz"
 			(let* ((i (pth 'anl 'anl 'anl)) (t (pth 'anl 'anl 'anr)) (ready (pth 'anr 'anl 'anl)) (s `(Lsyl ,(pth 'anl 'anl) ,ready)) (z `(Lsyl ,(pth 'anl 'anr) ,ready)) (l `(Lsyl ,(pth 'anr 'anl) ,ready)) (p `(Lsyl ,(pth 'anr 'anr) ,ready))
-					(eq (pth 'anr 'anr)) (arms `(Lsyl abg_armsMore (mpbid (Lsyl abg_armsEq (iand ,same ,eq)) ,(pth 'anr 'anl 'anr)))))
-				(tr `(Lsyl abg_lenPuts (iand (iand ,i ,l) ,(mp* 'bl_codeTy t s z l p))) `(sylc pAddEq ,same (Lsyl abg_longAt (iand ,(pth 'anl 'anr) (iand ,ready ,arms))))
-					(sym (tr `(Lsyl natvEq (Lsyl sxx_arg1Eq ,eq)) `(Lsyl abg_moreSize (iand ,i (sylc bl_sizesTy ,t ,s))))))))
+					(eq (pth 'anr 'anr)) (arms `(Lsyl abg_armsMore (mpbid (Lsyl abg_armsEq (iand ,same ,eq)) ,(pth 'anr 'anl 'anr))))
+					(sizes `(sylc bl_sizesTy ,t ,s)) (total (tr `(Lsyl natvEq (Lsyl sxx_arg1Eq ,eq)) `(Lsyl abg_moreSize (iand ,i ,sizes)))) (rest `(Lsyl abg_longAt (iand ,(pth 'anl 'anr) (iand ,ready ,arms)))))
+				`(iand ,(tr `(Lsyl abg_lenPuts (iand (iand ,i ,l) ,(mp* 'bl_codeTy t s z l p))) `(sylc pAddEq ,same ,(fst rest)) (sym total))
+					(mtbird (Lsyl Teqeq1 ,total) (Lsyl abg_someR (iand (iand ,(num `(Lsyl bl_lenTy ,i)) ,(num `(Lsyl bl_totalTy ,sizes))) ,(snd rest)))))))
 		# after a test, 2 bodies
 		(theorem F abg_longFork ((I J U V R S Z L P W class))
-			#"(((sx_isList sxt_Ins I /\ sx_isNat J) /\ (sx_isBTerm U /\ sx_isBTerm V)) /\ (abg_longAll L U /\ abg_longAll L V)) /\ (((sx_isRegs R /\ sx_isRegs S) /\ (sx_isSizes Z /\ (sx_isLabels L /\ sx_isNat P))) /\ (abl_arms Z W /\ W = bl_both I (bl_sizes U R) (bl_sizes V S))) -> natv (list_len (bl_fork I L J (bl_total (sx_arg2 Z)) (bl_code U R (sx_arg2 Z) L (nat_sub P (bl_total (sx_arg3 Z)))) (bl_code V S (sx_arg3 Z) L P))) = natv (bl_total W)"
+			#"(((sx_isList sxt_Ins I /\ sx_isNat J) /\ (sx_isBTerm U /\ sx_isBTerm V)) /\ (abg_longAll L U /\ abg_longAll L V)) /\ (((sx_isRegs R /\ sx_isRegs S) /\ (sx_isSizes Z /\ (sx_isLabels L /\ sx_isNat P))) /\ (abl_arms Z W /\ W = bl_both I (bl_sizes U R) (bl_sizes V S))) -> natv (list_len (bl_fork I L J (bl_total (sx_arg2 Z)) (bl_code U R (sx_arg2 Z) L (nat_sub P (bl_total (sx_arg3 Z)))) (bl_code V S (sx_arg3 Z) L P))) = natv (bl_total W) /\ ~ natv (bl_total W) = mz"
 			(let* ((i (pth 'anl 'anl 'anl 'anl)) (j (pth 'anl 'anl 'anl 'anr)) (u (pth 'anl 'anl 'anr 'anl)) (v (pth 'anl 'anl 'anr 'anr)) (r (pth 'anr 'anl 'anl 'anl)) (s (pth 'anr 'anl 'anl 'anr))
 					(l (pth 'anr 'anl 'anr 'anr 'anl)) (p (pth 'anr 'anl 'anr 'anr 'anr)) (eq (pth 'anr 'anr 'anr))
 					(arms `(Lsyl anr (Lsyl abg_armsBoth (mpbid (Lsyl abg_armsEq (iand ,same ,eq)) ,(pth 'anr 'anr 'anl))))) (ea (fst arms)) (eb (snd arms))
 					(su `(sylc bl_sizesTy ,u ,r)) (sv `(sylc bl_sizesTy ,v ,s)) (typed (λ (e ty) `(mpbird (Lsyl sx_indCong ,e) ,ty))) (za (typed ea su)) (zb (typed eb sv))
 					(p2 `(sylc nat_subTy ,p (Lsyl bl_totalTy ,zb))) (own (λ (e) `(mpbird (Lsyl abg_armsEq (iand ,e ,same)) (La1i abg_armsSame))))
 					(ready (λ (s z p) `(iand (iand ,s ,z) (iand ,l ,p))))
-					(cu `(Lsyl abg_longAt (iand ,(pth 'anl 'anr 'anl) (iand ,(ready r za p2) ,(own ea))))) (cv `(Lsyl abg_longAt (iand ,(pth 'anl 'anr 'anr) (iand ,(ready s zb p) ,(own eb))))))
-				(tr `(Lsyl abg_forkLen (iand (iand (iand ,i ,l) (iand ,j (Lsyl bl_totalTy ,za))) (iand ,(mp* 'bl_codeTy u r za l p2) ,(mp* 'bl_codeTy v s zb l p))))
-					`(sylc pAddEq ,same (sylc pAddEq ,same (sylc pAddEq ,cu ,cv)))
-					(sym (tr `(Lsyl natvEq (Lsyl sxx_arg1Eq ,eq)) `(Lsyl abg_bothSize (iand ,i (iand ,su ,sv))))))))
+					(cu `(Lsyl abg_longAt (iand ,(pth 'anl 'anr 'anl) (iand ,(ready r za p2) ,(own ea))))) (cv `(Lsyl abg_longAt (iand ,(pth 'anl 'anr 'anr) (iand ,(ready s zb p) ,(own eb)))))
+					(total (tr `(Lsyl natvEq (Lsyl sxx_arg1Eq ,eq)) `(Lsyl abg_bothSize (iand ,i (iand ,su ,sv)))))
+					(both `(sylc pAddNat ,(num `(Lsyl bl_totalTy ,su)) ,(num `(Lsyl bl_totalTy ,sv)))) (six `(La1i ,(nat 6))))
+				`(iand ,(tr `(Lsyl abg_forkLen (iand (iand (iand ,i ,l) (iand ,j (Lsyl bl_totalTy ,za))) (iand ,(mp* 'bl_codeTy u r za l p2) ,(mp* 'bl_codeTy v s zb l p))))
+					`(sylc pAddEq ,same (sylc pAddEq ,same (sylc pAddEq ,(fst cu) ,(fst cv)))) (sym total))
+					(mtbird (Lsyl Teqeq1 ,total) (Lsyl abg_someR (iand (iand ,(num `(Lsyl bl_lenTy ,i)) (sylc pAddNat ,six ,both))
+						(Lsyl abg_someL (iand (iand ,six ,both) (mtbird (Lsyl Teqeq1 ,(sym `(La1i ,(suc 5)))) (La1i (ax_mp ,(nat 5) pPeano1)))))))))))
 
 		(theorem F abg_fuseBranch ((X O K class)) #"~ sx_head (bl_fuse X O K) = sym_Z -> sx_head K = sym_bBranch"
 			`(ax_mp ,(tr '(Lsyl sx_headEq ws_ifF) '(La1i sx_headNode)) con1))
@@ -156,6 +149,8 @@
 		# at the body typed by T, with the labels typed by L: the equation LEMMA of its code, of its sizes
 		(define (code-is lemma t l . more) `(Lsyl natvEq (Lsyl list_lenEq ,(apply mp* (append (list lemma) (of-body t) (list set set `(Lsyl sx_indSet ,l) set) more)))))
 		(define (sizes-is lemma t . more) (apply mp* (append (list lemma) (of-body t) (list set) more)))
+		# from EQ: the code's length is that of a code that P says it for
+		(define (then eq p) `(iand ,(tr eq (fst p)) ,(snd p)))
 		(define (in p) `(Lsyl ,p anl))
 		# from READY and ARMS, the facts of the state, in G /\ (abg_ready s z L p /\ arms)
 		(define-values (ready arms) (values (pth 'anr 'anl) (pth 'anr 'anr)))
@@ -170,35 +165,33 @@
 					(put (λ (v) `(sxn_syl3 bl_setTy ,(in rS) ,(in x) (La1i (ax_mp ,(sxb-isnat v) sx_isPlace_pConst)))))
 					(z-fork (fst `(Lsyl abg_armsBoth (mpbid (Lsyl abg_armsEq (iand ,same ,sizes)) ,(in arms))))))
 				`(iand ,(every-state `(casesda
-						,(tr (code-is 'abg_codeLet (in t) (in rL) 'anr) `(Lsyl abg_longMore (iand (iand (iand ,(in op) ,(in k)) (Lsyl anl ,(in full))) (iand (iand ,(in after) ,(in arms)) ,(sizes-is 'abg_sizesLet (in t) 'anr)))))
-						,(tr (code-is 'abg_codeFuse (in t) (in rL) 'anr head z-fork)
+						,(then (code-is 'abg_codeLet (in t) (in rL) 'anr) `(Lsyl abg_longMore (iand (iand (iand ,(in op) ,(in k)) (Lsyl anl ,(in full))) (iand (iand ,(in after) ,(in arms)) ,(sizes-is 'abg_sizesLet (in t) 'anr)))))
+						,(then (code-is 'abg_codeFuse (in t) (in rL) 'anr head z-fork)
 							`(Lsyl abg_longFork (iand
 								(iand (iand (iand (sylc bl_testTy ,(in rS) ,(in f)) (sxn_syl3 bl_fuseTy ,(in x) ,(in f) ,(in k))) ,(snd branch)) (Lmpd ,head (Lsyl anr ,(in full))))
 								(iand (iand (iand ,(put 1) ,(put 0)) (iand ,(in rZ) ,(in (snd ready)))) (iand ,(in arms) ,sizes)))))))
 					,(no-branch 'bLet))))
 		(theorem F abg_longDo ((L O K class)) #"(sx_isBOp O /\ sx_isBTerm K) /\ abg_longFull L K -> abg_longFull L (sx_bDo O K)"
 			(let* ((f (pth 'anl 'anl 'anl)) (k (pth 'anl 'anl 'anr)) (t `(sylc sx_isBTerm_bDo ,f ,k)))
-				`(iand ,(every-state (tr (code-is 'abg_codeDo t rL) `(Lsyl abg_longMore (iand (iand (iand (sylc bl_opTy ,rS ,f) ,k) ,(pth 'anl 'anr 'anl)) (iand (iand ,ready ,arms) ,(sizes-is 'abg_sizesDo t))))))
+				`(iand ,(every-state (then (code-is 'abg_codeDo t rL) `(Lsyl abg_longMore (iand (iand (iand (sylc bl_opTy ,rS ,f) ,k) ,(pth 'anl 'anr 'anl)) (iand (iand ,ready ,arms) ,(sizes-is 'abg_sizesDo t))))))
 					,(no-branch 'bDo))))
 		(theorem F abg_longBranch ((L C U V class))
 			#"(sx_isNat C /\ (sx_isBTerm U /\ sx_isBTerm V)) /\ (abg_longFull L U /\ abg_longFull L V) -> abg_longFull L (sx_bBranch C U V)"
 			(let* ((c (pth 'anl 'anl 'anl)) (u (pth 'anl 'anl 'anr 'anl)) (v (pth 'anl 'anl 'anr 'anr)) (t `(sxn_syl3 sx_isBTerm_bBranch ,c ,u ,v)) (sizes (sizes-is 'abg_sizesBranch t))
 					(z-fork (fst `(Lsyl abg_armsBoth (mpbid (Lsyl abg_armsEq (iand ,same ,sizes)) ,arms)))) (all (λ (side) `(Lsyl anl (Lsyl ,side anr)))))
-				`(iand ,(every-state (tr (code-is 'abg_codeBranch t rL z-fork)
+				`(iand ,(every-state (then (code-is 'abg_codeBranch t rL z-fork)
 						`(Lsyl abg_longFork (iand
 							(iand (iand (iand (sylc bl_testTy ,rS (Lsyl sx_isBOp_bWord ,c)) (La1i ,(sxb-isnat #x84))) (iand ,u ,v)) (Lsyl (iand ,(all 'anl) ,(all 'anr)) anl))
 							(iand (iand (iand ,rS ,rS) (iand ,rZ ,(snd ready))) (iand ,arms ,sizes))))))
 					(exp (iand (mpbird (Lsyl abg_longCg (La1i sx_arg2Node)) ,(in (all 'anl))) (mpbird (Lsyl abg_longCg (La1i sx_arg3Node)) ,(in (all 'anr))))))))
-		# a body's end, by its typing TY and the equations at it
-		(define (end-long c ty codes sizes)
-			(let ((t `(Lsyl ,ty anl)) (total '(Lsyl natvEq (La1i sx_arg1Node))))
-				`(iand ,(every-state (tr (code-is codes t rL)
-						`(Lsyl natvEq (Lsyl abg_endLen (iand (iand ,rS ,t) (iand (iand ,rL ,rP) (iand ,lab (La1i sx_isNat_Z))))))
-						(sym (tr `(Lsyl natvEq (Lsyl sxx_arg1Eq ,(sizes-is sizes t))) total))))
-					,(no-branch c))))
-		(theorem F abg_longJump ((L C U class)) #"sx_isNat C /\ sx_isList sxt_Nat U -> abg_longFull L (sx_bJump C U)" (end-long 'bJump '(sylc sx_isBTerm_bJump anl anr) 'abg_codeJump 'abg_sizesJump))
-		(theorem F abg_longJumpInd ((L C U class)) #"sx_isNat C /\ sx_isList sxt_Nat U -> abg_longFull L (sx_bJumpInd C U)" (end-long 'bJumpInd '(sylc sx_isBTerm_bJumpInd anl anr) 'abg_codeJumpInd 'abg_sizesJumpInd))
-		(theorem F abg_longExit ((L C class)) #"sx_isNat C -> abg_longFull L (sx_bExit C)" (end-long 'bExit 'sx_isBTerm_bExit 'abg_codeExit 'abg_sizesExit))
+		# a body's end, by its typing TY, the equations at it, and END: it is one
+		(define (end-long c ty codes sizes end)
+			(let* ((t `(Lsyl ,ty anl)) (total (tr `(Lsyl natvEq (Lsyl sxx_arg1Eq ,(sizes-is sizes t))) '(Lsyl natvEq (La1i sx_arg1Node))))
+					(both `(Lsyl abg_endLen (iand (iand (iand ,rS ,t) ,(end '(La1i sx_headNode))) (iand (iand ,rL ,rP) (iand ,lab (La1i sx_isNat_Z)))))) (own (tr total (sym `(Lsyl natvEq ,(fst both))))))
+				`(iand ,(every-state `(iand ,(tr (code-is codes t rL) (sym own)) (mtbird (Lsyl Teqeq1 ,own) ,(snd both)))) ,(no-branch c))))
+		(theorem F abg_longJump ((L C U class)) #"sx_isNat C /\ sx_isList sxt_Nat U -> abg_longFull L (sx_bJump C U)" (end-long 'bJump '(sylc sx_isBTerm_bJump anl anr) 'abg_codeJump 'abg_sizesJump (λ (p) `(Lsyl orl ,p))))
+		(theorem F abg_longJumpInd ((L C U class)) #"sx_isNat C /\ sx_isList sxt_Nat U -> abg_longFull L (sx_bJumpInd C U)" (end-long 'bJumpInd '(sylc sx_isBTerm_bJumpInd anl anr) 'abg_codeJumpInd 'abg_sizesJumpInd (λ (p) `(Lsyl orr (Lsyl orl ,p)))))
+		(theorem F abg_longExit ((L C class)) #"sx_isNat C -> abg_longFull L (sx_bExit C)" (end-long 'bExit 'sx_isBTerm_bExit 'abg_codeExit 'abg_sizesExit (λ (p) `(Lsyl orr (Lsyl orr ,p)))))
 
 		(theorem F abg_longTerm ((L T class)) #"sx_isBTerm T -> abg_longFull L T"
 			(let* ((held (λ (p) `(Lsyl (!! sx_abE v w abg_fullCg) (Lsyl sx_elOf ,p)))) (ctx (λ (n k) (at (- n 1) (- k 1)))) (first (λ (n) (if (= n 1) 'Lid (up (- n 1)))))
@@ -213,5 +206,7 @@
 					,(case 1 `(ax_mp ,s sx_bExit_set) 'abg_longExit 'Lid)))))
 		(theorem F pub abg_codeLen ((T S Z L P class))
 			#"(sx_isBTerm T /\ (sx_isRegs S /\ sx_isSizes Z)) /\ ((sx_isLabels L /\ sx_isNat P) /\ abl_arms Z (bl_sizes T S)) -> natv (list_len (bl_code T S Z L P)) = natv (bl_total (bl_sizes T S))"
-			`(Lsyl abg_longAt (iand (Lsyl anl (Lsyl abg_longTerm ,(pth 'anl 'anl))) (iand (iand ,(pth 'anl 'anr) ,(pth 'anr 'anl)) ,(pth 'anr 'anr)))))
+			(fst `(Lsyl abg_longAt (iand (Lsyl anl (Lsyl abg_longTerm ,(pth 'anl 'anl))) (iand (iand ,(pth 'anl 'anr) ,(pth 'anr 'anl)) ,(pth 'anr 'anr))))))
+		(theorem F pub abg_sizeSome ((T S class)) #"sx_isBTerm T /\ sx_isRegs S -> ~ natv (bl_total (bl_sizes T S)) = mz"
+			(snd `(Lsyl abg_longAt (iand (Lsyl anl (Lsyl abg_longTerm anl)) (iand (iand (iand anr (imp bl_sizesTy)) (iand ,lab (La1i sx_isNat_Z))) (La1i abg_armsSame))))))
 ))

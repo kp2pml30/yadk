@@ -7,3 +7,5 @@ theorem abg_armsBoth (Z I A B: class): $ abl_arms Z (bl_both I A B) -> sx_head Z
 --| The code of a body is as long as its computed size, for all labels and all addresses of its end
 theorem abg_codeLen (T S Z L P: class): $ (sx_isBTerm T /\ (sx_isRegs S /\ sx_isSizes Z)) /\ ((sx_isLabels L /\ sx_isNat P) /\ abl_arms Z (bl_sizes T S)) ->
   natv (list_len (bl_code T S Z L P)) = natv (bl_total (bl_sizes T S)) $;
+--| No body's code is empty, so 2 blocks have not 1 word
+theorem abg_sizeSome (T S: class): $ sx_isBTerm T /\ sx_isRegs S -> ~ natv (bl_total (bl_sizes T S)) = mz $;
