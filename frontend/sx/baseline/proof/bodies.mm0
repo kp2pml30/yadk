@@ -1,0 +1,17 @@
+import "slots.mm0";
+import "../../../../backend/object/proof/dec.mm0";
+import "../../../../bootstrap/sx/eval/lemmas.mm0";
+--| A jump to the routine `G` with 1 word or 2, then none, 1 or 2 blocks
+theorem skd_to11 (G I L: class): $ (sx_isNat G /\ sx_isNat I) /\ sx_isNat L ->
+  yod_term (sk_to G (sx_Cons I sx_Nil) (sx_Cons L sx_Nil)) = yb_let (Tb1 u1) (yb_const u40 (natv I)) (yb_let u4 (yb_addr (natv L))
+    (yb_jump (natv G) (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz))))))) $;
+theorem skd_to10 (G I: class): $ sx_isNat G /\ sx_isNat I ->
+  yod_term (sk_to G (sx_Cons I sx_Nil) sx_Nil) = yb_let (Tb1 u1) (yb_const u40 (natv I))
+    (yb_jump (natv G) (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz))))) $;
+theorem skd_to21 (G I M L: class): $ ((sx_isNat G /\ sx_isNat I) /\ sx_isNat M) /\ sx_isNat L ->
+  yod_term (sk_to G (sx_Cons I (sx_Cons M sx_Nil)) (sx_Cons L sx_Nil)) = yb_let (Tb1 u1) (yb_const u40 (natv I)) (yb_let u4 (yb_const u40 (natv M))
+    (yb_let (Tb1 u2) (yb_addr (natv L)) (yb_jump (natv G) (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons (Tb1 u2) mz)))))))))$;
+theorem skd_to22 (G I M L J: class): $ (((sx_isNat G /\ sx_isNat I) /\ sx_isNat M) /\ sx_isNat L) /\ sx_isNat J ->
+  yod_term (sk_to G (sx_Cons I (sx_Cons M sx_Nil)) (sx_Cons L (sx_Cons J sx_Nil))) =
+    yb_let (Tb1 u1) (yb_const u40 (natv I)) (yb_let u4 (yb_const u40 (natv M)) (yb_let (Tb1 u2) (yb_addr (natv L)) (yb_let (Tb0 (Tb1 u1)) (yb_addr (natv J))
+      (yb_jump (natv G) (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons (Tb1 u2) (sxd_cons (Tb0 (Tb1 u1)) mz)))))))))))$;

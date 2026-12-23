@@ -1,0 +1,48 @@
+import "arrive.mm0";
+import "sizes.mm0";
+--| ref_new for `x` slots and `y` octets, each below `2^32` and not both 0: the octets that it takes, then the object
+theorem obl_onSized (P D R M L E B S F J I B2 S2 F2 J2 I2 Y: class) (m c a g k p x y r s n n2: set) {u: set} (hM: $ xSet M $)
+  (hE: $ xSet E $) (hB: $ xSet B $) (hF: $ xSet F $) (hJ: $ xSet J $) (hI: $ xSet I $) (hB2: $ xSet B2 $) (hF2: $ xSet F2 $)
+  (hJ2: $ xSet J2 $) (hI2: $ xSet I2 $) (hY: $ xSet Y $):
+  $ ((yb_layout P D /\ obl_store m M c L a p E) /\ ~ k = mz) /\
+      (obl_to1 P D R M c x y L g E k n B S F J I /\ obl_to2 P D R M c L a g p E k n2 B2 S2 F2 J2 I2) ->
+    (yb_at (obl_but g k) r (yb_bv u40) x /\ yb_at (obl_but g k) s (yb_bv u40) y) /\
+      ((pNat x /\ paLT x u100000000) /\ (pNat y /\ paLT y u100000000)) -> ~ (x = mz /\ y = mz) ->
+    E. u (obl_newTo M c x y g n I n2 I2 u /\ obl_on (yb_step P D) R L a (obl_but g k) p E k (pr (yb_bv u40) mz) Y
+      (yb_let mz (yb_const u40 (Tb1 (Tb1 (Tb1 u1)))) (yb_let mz (yb_add (ms (ms s)) mz) (yb_let mz (yb_lshr (Tb1 u1) mz)
+        (yb_let mz (yb_add (ms (ms r)) mz) (yb_let mz (yb_shl (Tb1 u1) mz)
+          (yb_let mz (yb_add u1 mz) (yb_let (ms (ms k)) (yb_ltu u2 mz) (yb_branch (ms (ms k)) (yb_jump F2 (obl_front u1 u2 B2))
+            (yb_let (ms (ms k)) (yb_const u40 u1) (yb_let (ms (ms k)) (yb_add (ms (ms r)) (ms (ms k)))
+              (yb_let (ms (ms k)) (yb_shl (Tb1 u1) (ms (ms k))) (yb_let (ms (ms k)) (yb_add u1 (ms (ms k)))
+                (yb_jump F (obl_front mz u2 (sxd_cons (ms (ms k)) B))))))))))))))) m u) $;
+--| ref_new, whatever its counts are
+theorem obl_goesNew (P D R M L E B S F J I B2 S2 F2 J2 I2: class) (b t m c a g k p x y r s n n2: set) {u: set} (hM: $ xSet M $)
+  (hE: $ xSet E $) (hB: $ xSet B $) (hF: $ xSet F $) (hJ: $ xSet J $) (hI: $ xSet I $) (hB2: $ xSet B2 $) (hF2: $ xSet F2 $)
+  (hJ2: $ xSet J2 $) (hI2: $ xSet I2 $):
+  $ b = yb_state m t
+      (yb_let (ms (ms k)) (yb_lshr u20 (ms (ms r))) (yb_let mz (yb_lshr u20 (ms (ms s))) (yb_let (ms (ms k)) (yb_add (ms (ms k)) mz)
+        (yb_let mz (yb_const u40 mz) (yb_let (ms (ms k)) (yb_eq (ms (ms k)) mz) (yb_branch (ms (ms k))
+          (yb_let (ms (ms k)) (yb_add (ms (ms r)) (ms (ms s))) (yb_let (ms (ms k)) (yb_eq (ms (ms k)) mz) (yb_branch (ms (ms k))
+            (yb_jump F (obl_front u1 u2 (sxd_cons mz B)))
+            (yb_let mz (yb_const u40 (Tb1 (Tb1 (Tb1 u1)))) (yb_let mz (yb_add (ms (ms s)) mz) (yb_let mz (yb_lshr (Tb1 u1) mz)
+              (yb_let mz (yb_add (ms (ms r)) mz) (yb_let mz (yb_shl (Tb1 u1) mz)
+                (yb_let mz (yb_add u1 mz) (yb_let (ms (ms k)) (yb_ltu u2 mz) (yb_branch (ms (ms k)) (yb_jump F2 (obl_front u1 u2 B2))
+                  (yb_let (ms (ms k)) (yb_const u40 u1) (yb_let (ms (ms k)) (yb_add (ms (ms r)) (ms (ms k)))
+                    (yb_let (ms (ms k)) (yb_shl (Tb1 u1) (ms (ms k))) (yb_let (ms (ms k)) (yb_add u1 (ms (ms k)))
+                      (yb_jump F (obl_front mz u2 (sxd_cons (ms (ms k)) B))))))))))))))))))
+          (yb_jump F2 (obl_front u1 u2 B2)))))))) ->
+    (((yb_layout P D /\ obl_store m M c L a p E) /\ ~ k = mz) /\
+      (obl_to1 P D R M c x y L g E k n B S F J I /\ obl_to2 P D R M c L a g p E k n2 B2 S2 F2 J2 I2)) /\ obl_env L a g t p E ->
+    (yb_at (obl_but g k) r (yb_bv u40) x /\ yb_at (obl_but g k) s (yb_bv u40) y) /\ (yb_bits u40 x /\ yb_bits u40 y) ->
+    E. u (obl_newTo M c x y g n I n2 I2 u /\ obl_goes (yb_step P D) R b u) $;
+--| ref_new with the size `j` and the front `h` known
+theorem obl_goesNewOf (P D R M L E B S F J I B2 S2 F2 J2 I2: class) (b t m c a g k p x y z q e i d j w h v n n2: set) {u: set}
+  (hM: $ xSet M $) (hE: $ xSet E $) (hB: $ xSet B $) (hF: $ xSet F $) (hJ: $ xSet J $) (hI: $ xSet I $) (hB2: $ xSet B2 $)
+  (hF2: $ xSet F2 $) (hJ2: $ xSet J2 $) (hI2: $ xSet I2 $):
+  $ b = yb_state m t (yb_let mz (yb_const u40 j) (yb_let mz (yb_add u1 mz) (yb_let (ms (ms k)) (yb_ltu u2 mz) (yb_branch (ms (ms k))
+      (yb_jump F2 (obl_front u1 u2 B2)) (yb_let (ms (ms k)) (yb_const u40 h) (yb_let (ms (ms k)) (yb_add u1 (ms (ms k)))
+        (yb_jump F (obl_front mz u2 (sxd_cons (ms (ms k)) B))))))))) ->
+    (((yb_layout P D /\ obl_store m M c L a p E) /\ ~ k = mz) /\
+      (obl_to1 P D R M c x y L g E k n B S F J I /\ obl_to2 P D R M c L a g p E k n2 B2 S2 F2 J2 I2)) /\ obl_env L a g t p E ->
+    obl_sizes p x y z q e i j w d h v /\ ~ (x = mz /\ y = mz) ->
+    E. u (obl_newTo M c x y g n I n2 I2 u /\ obl_goes (yb_step P D) R b u) $;

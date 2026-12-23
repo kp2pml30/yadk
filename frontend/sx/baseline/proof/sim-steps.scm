@@ -1,0 +1,148 @@
+# Runs of the source, a theorem per rule of its steps: a run to the state before it goes on to the one after it
+(define-library (frontend sx baseline proof sim-steps)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (core form) assert-text)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(only (frontend sx text terms) nth-or sym)
+		(only (frontend sx baseline proof queue-loop) facts)
+		(frontend sx baseline proof tac)
+		(prefix (only (frontend sx baseline proof sim-kont) F) frontend/sx/baseline/proof/sim-kont:))
+	(export F show add subst split-facts prove thm-name)
+	(begin
+		(define F (unit "frontend/sx/baseline/proof/sim-steps"))
+		(import-unit F frontend/sx/baseline/proof/sim-kont:F)
+		(define F (congr-lemmas F '((sxm_evStep 2 #t) (sxm_rtStep 3 #t))))
+
+		(theorem F sksStepAt ((P class) (s t set)) #"iterEdge s t (sxm_step P) <-> (sxm_evStep s t \/ sxm_rtStep P s t)"
+			(let ((l '(Lsyl (bi2i mSetEq) anl)) (r '(Lsyl (bi2i mSetEq) anr)))
+				`(!! relationAt s2 t2 @ exp (oreqd (Lsyl congr_sxm_evStep (iand ,l ,r)) (Lsyl congr_sxm_rtStep (iand ,refl (iand ,l ,r)))))))
+		(def F local sksTo ((P S T class) (dummy s t set)) wff #"E. s E. t ((s = S /\ t = T) /\ sxm_to P s t)")
+		(theorem F sksTo0 ((P S class) (hs #"xSet S")) #"sksTo P S S"
+			`(ax_mp tru (!! xPut s hs (!! xPut t hs (iand (iand ,(at 2 1) anr) (Lsyl ioR0 (mEqTrd anr (opsSym ,(at 2 1)))))))))
+		(theorem F sksToMore ((P R S T class) (C wff) (bound r s t set) (ht #"xSet T") (h #"(s = S /\ t = T) /\ C -> iterEdge s t (sxm_step P)"))
+			#"sksTo P R S /\ C -> sksTo P R T"
+			(uses '(r s) 'anl (ex '(r) `(!! xPut t ht (iand (iand ,(pth 'anl 'anr 'anl 'anl) anr)
+				(Lsyl ioRS (iand ,(pth 'anl 'anr 'anr) (Lsyl h (iand (iand ,(pth 'anl 'anr 'anl 'anr) anr) ,(pth 'anl 'anl 'anr))))))))))
+
+		# -- The rules: `(NAME WHERE NAMES BODY)`, WHERE the outer names and which of how many. BODY is in the capital letters, `s`
+		# before and `t` after the step
+
+		(define ev '(G K))
+		(define rt '(V K))
+		(define rules
+			`((EvLet ,ev 1 7 (X A B) (and (= s (sxm_ev (sxm_let X A B) G K)) (= t (sxm_ev A G (pr (sxm_kLet X B G) K)))))
+				(EvCon ,ev 2 7 (X A) (and (= s (sxm_ev (sxm_con X A) G K)) (= t (sxm_ev A G (pr (sxm_kCon X) K)))))
+				(EvCall ,ev 3 7 (X A) (and (= s (sxm_ev (sxm_call X A) G K)) (= t (sxm_ev A G (pr (sxm_kCall X) K)))))
+				(EvMatch ,ev 4 7 (A R B) (and (= s (sxm_ev (sxm_match A R B) G K)) (= t (sxm_ev A G (pr (sxm_kMatch R B G) K)))))
+				(EvNil ,ev 5 7 () (and (= s (sxm_ev (sxm_nil) G K)) (= t (sxm_rt (mz) K))))
+				(EvArg ,ev 6 7 (A B) (and (= s (sxm_ev (sxm_arg A B) G K)) (= t (sxm_ev A G (pr (sxm_kArg B G) K)))))
+				(RtLet ,rt 0 6 (X B G) (and (= s (sxm_rt V (pr (sxm_kLet X B G) K))) (= t (sxm_ev B (yb_set G X V) K))))
+				(RtCon ,rt 1 6 (X) (and (= s (sxm_rt V (pr (sxm_kCon X) K))) (= t (sxm_rt (pr X V) K))))
+				(RtCall ,rt 2 6 (X A B H) (and (and (= s (sxm_rt V (pr (sxm_kCall X) K))) (in (pr X (pr A B)) P)) (and (sxm_binds A V (mz) H) (= t (sxm_ev B H K)))))
+				(RtMatch ,rt 3 6 (R B G J H A)
+					(and (= s (sxm_rt V (pr (sxm_kMatch R B G) K))) (and (and (sxm_first R V G J H) (sxm_nth J B A)) (= t (sxm_ev A H K)))))
+				(RtArg ,rt 4 6 (B G) (and (= s (sxm_rt V (pr (sxm_kArg B G) K))) (= t (sxm_ev B G (pr (sxm_kRest V) K)))))
+				(RtRest ,rt 5 6 (X) (and (= s (sxm_rt V (pr (sxm_kRest X) K))) (= t (sxm_rt (pr X V) K))))))
+		# a term as text
+		(define (show t)
+			(let ((infix (λ (op) (string-append "(" (show (cadr t)) op (show (caddr t)) ")"))))
+				(cond
+					((symbol? t) (symbol->string t))
+					((eq? (car t) 'and) (infix " /\\ "))
+					((eq? (car t) '=) (infix " = "))
+					((eq? (car t) 'in) (infix " e. "))
+					((null? (cdr t)) (symbol->string (car t)))
+					(else (string-append "(" (foldr (λ (x s) (if (equal? s "") (show x) (string-append (show x) " " s))) "" t) ")")))))
+		(define (lettered l) (λ (x) (string->symbol (string-append (symbol->string x) l))))
+		(define (subst t names l) (cond ((symbol? t) (if (memq t names) ((lettered l) t) t)) ((null? t) t) (else (cons (car t) (map (λ (x) (subst x names l)) (cdr t))))))
+		(define (thm-name . parts) (string->symbol (foldr string-append "" (map (λ (p) (if (symbol? p) (symbol->string p) p)) parts))))
+		(define (set-hyp x) (list (thm-name "h" x) (string-append "xSet " (symbol->string x))))
+		(define (hyp x) (thm-name "h" x))
+		(define tags '((sxm_ev . 0) (sxm_rt . 1) (sxm_kLet . 0) (sxm_kCon . 1) (sxm_kCall . 2) (sxm_kMatch . 3) (sxm_kArg . 4) (sxm_kRest . 5)))
+		(define (set-of t)
+			(cond
+				((symbol? t) (hyp t))
+				((eq? (car t) 'mz) (num 0))
+				((eq? (car t) 'pr) `(xSetP ,(set-of (cadr t)) ,(set-of (caddr t))))
+				((eq? (car t) 'yb_set) `(smSetSet ,(set-of (cadr t)) (xSetP ,(set-of (caddr t)) ,(set-of (cadddr t)))))
+				(else (apply pS (cons (num (cdr (assq (car t) tags))) (map set-of (cdr t)))))))
+		# the state after `=` for `s` or `t`, and the wffs of a body that aren't those equations
+		(define (state x t)
+			(cond ((not (pair? t)) #false) ((and (eq? (car t) '=) (eq? (cadr t) x)) (caddr t))
+				((eq? (car t) 'and) (or (state x (cadr t)) (state x (caddr t)))) (else #false)))
+		(define (proper t)
+			(cond ((eq? (car t) 'and) (append (proper (cadr t)) (proper (caddr t)))) ((and (eq? (car t) '=) (memq (cadr t) '(s t))) '()) (else (list t))))
+		(define (joined ws) (fold (λ (l r) (list 'and l r)) (car ws) (cdr ws)))
+		# a proof of the body T from the facts (WFF . PROOF)
+		(define (prove t known)
+			(let ((p (assoc t known)))
+				(cond (p (cdr p)) ((eq? (car t) 'and) `(iand ,(prove (cadr t) known) ,(prove (caddr t) known))) (else (error "sim-steps: no proof of" t)))))
+		(define (split-facts t p)
+			(if (and (eq? (car t) 'and) (pair? (cdr t))) (append (split-facts (cadr t) (fst p)) (split-facts (caddr t) (snd p))) (list (cons t p))))
+		# the declaration as the `theorem` form of (core file) adds it
+		(define (add u name binders stmt value)
+			(put u 'decls (cons (list 'theorem name 'local (assert-text "theorem" name binders stmt) (cons value binders)) (get u 'decls '()))))
+		# a variable has the rule with a premise below another E.
+		(define (var-body x a g k)
+			(string-append "(s = sxm_ev (sxm_var " x ") " g " " k " /\\ (pr " x " " a " e. " g " /\\ t = sxm_rt " a " " k "))"))
+		(define var-case "E. X1 (s = sxm_ev (sxm_var X1) G1 K1 /\\ E. A1 (pr X1 A1 e. G1 /\\ t = sxm_rt A1 K1))")
+		# the steps of 1 kind with all names, those of `ev-names` and `rt-names`
+		(define ev-names '(X1 A1 B1 R1 G1 K1))
+		(define rt-names '(X1 A1 B1 R1 G1 H1 J1 V1 K1))
+		(define (exs names s) (foldr (λ (x s) (string-append "E. " (symbol->string x) "1 " s)) s names))
+		(define (unfolded outer first)
+			(let ((cases (map (λ (r) (exs (lref r 4) (show (subst (lref r 5) (append outer (lref r 4)) "1")))) (filter (λ (r) (eq? (car (lref r 1)) (car outer))) rules))))
+				(exs outer (string-append "(" (fold (λ (l r) (string-append l " \\/ " r)) (or first (car cases)) (if first cases (cdr cases))) ")"))))
+		(theorem F sksEvAt ((s t set) (bound X1 A1 B1 R1 G1 K1 set)) (string-append (unfolded ev var-case) " -> sxm_evStep s t") 'Lid)
+		(theorem F sksRtAt ((P class) (s t set) (bound X1 A1 B1 R1 G1 H1 J1 V1 K1 set)) (string-append (unfolded rt #false) " -> sxm_rtStep P s t") 'Lid)
+		(define (step-by outer p)
+			(if (eq? (car outer) 'G) `(Lsyl (bi2i sksStepAt) (orld (Lsyl (!! sksEvAt ,@ev-names) ,p))) `(Lsyl (bi2i sksStepAt) (orrd (Lsyl (!! sksRtAt ,@rt-names) ,p)))))
+		(define F
+			(fold (λ (F rule)
+				(lets ((name (car rule)) (outer (lref rule 1)) (names (lref rule 4)) (body (lref rule 5)) (all (append outer names)) (n (length all))
+						(one (lettered "1")) (cong (thm-name "sks" name "C")) (edge (thm-name "sks" name "E"))
+						(bound (if (eq? (car outer) 'G) ev-names rt-names)) (S (state 's body)) (T (state 't body)) (more (proper body)))
+					(let*
+						((F (add F cong `((,@(if (eq? name 'RtCall) '(P) '()) ,@all ,@(map one all) class) (s t set))
+								(string-append (show (joined (map (λ (x) (list '= (one x) x)) all))) " -> (" (show (subst body all "1")) " <-> " (show body) ")")
+								'(:steps (by congr))))
+							(F (add F edge `((P ,@all class) (s t set) (bound ,@bound set) ,@(map set-hyp all))
+								(string-append (show body) " -> iterEdge s t (sxm_step P)")
+								(wits (map (λ (x) (list (one x) (hyp x))) all) (step-by outer
+									(ex (map one outer) (nth-or (lref rule 2) (lref rule 3) (ex (map one names)
+										`(mpbird (Lsyl ,cong ,(apply facts (map (λ (i) (at n i)) (iota 1 1 (+ n 1))))) ,(up n)))))))))
+							(more-text (if (null? more) "" (string-append " /\\ " (show (joined more)))))
+							(known (append (list (cons (list '= 's S) '(Lsyl anl anl)) (cons (list '= 't T) '(Lsyl anr anl)))
+								(if (null? more) '() (split-facts (joined more) 'anr))))
+							(step `(!! sksToMore r s t ,(set-of T) (Lsyl (!! ,edge ,@bound ,@(map hyp all)) ,(prove body known))))
+							(stmt (string-append "sksTo P Q " (show S) more-text " -> sksTo P Q " (show T)))
+							(F (add F (thm-name "sks" name "1") `((P Q ,@all class) (bound ,@bound r s t set) ,@(map set-hyp all)) stmt
+								(if (null? more) `(Lsyl ,step (iand Lid (La1i tru))) step))))
+						(add F (thm-name "sks" name) `((P Q ,@all class) ,@(map set-hyp all)) stmt (named (cons (thm-name "sks" name "1") (map hyp all)))))))
+				F rules))
+		(theorem F sksEvVarC ((X A G K X1 A1 G1 K1 class) (s t set))
+			(string-append "((X1 = X /\\ A1 = A) /\\ G1 = G) /\\ K1 = K -> (" (var-body "X1" "A1" "G1" "K1") " <-> " (var-body "X" "A" "G" "K") ")") (proof (by congr)))
+		(theorem F sksEvVarE ((P X A G K class) (s t set) (bound X1 A1 B1 R1 G1 K1 set) (hX #"xSet X") (hA #"xSet A") (hG #"xSet G") (hK #"xSet K"))
+			#"(s = sxm_ev (sxm_var X) G K /\ t = sxm_rt A K) /\ pr X A e. G -> iterEdge s t (sxm_step P)"
+			(wits '((X1 hX) (A1 hA) (G1 hG) (K1 hK)) (step-by ev
+				(note `(mpbird (Lsyl sksEvVarC ,(facts (at 4 1) (at 4 2) (at 4 3) (at 4 4))) (Lsyl (iand (Lsyl anl anl) (iand anr (Lsyl anr anl))) ,(up 4)))
+					(ex '(G1 K1) (nth-or 0 7 (ex '(X1) `(iand ,(fst 'anr) ,(ex '(A1) (snd 'anr))))))))))
+		(theorem F sksEvVar1 ((P Q X A G K class) (bound X1 A1 B1 R1 G1 K1 r s t set) (hX #"xSet X") (hA #"xSet A") (hG #"xSet G") (hK #"xSet K"))
+			#"sksTo P Q (sxm_ev (sxm_var X) G K) /\ pr X A e. G -> sksTo P Q (sxm_rt A K)"
+			`(!! sksToMore r s t ,(pS (num 1) 'hA 'hK) (!! sksEvVarE X1 A1 B1 R1 G1 K1 hX hA hG hK)))
+		(theorem F sksEvVar ((P Q X A G K class) (hX #"xSet X") (hA #"xSet A") (hG #"xSet G") (hK #"xSet K"))
+			#"sksTo P Q (sxm_ev (sxm_var X) G K) /\ pr X A e. G -> sksTo P Q (sxm_rt A K)" (named '(sksEvVar1 hX hA hG hK)))
+
+		# from function 0 at the value W to its body
+		(define start "(sxm_ev (sxm_call mz (sxm_arg (sxm_var mz) sxm_nil)) (yb_set mz mz W) mz)")
+		(theorem F sksCalled ((P W A B H class) (hw #"xSet W") (ha #"xSet A") (hb #"xSet B") (hh #"xSet H"))
+			(string-append "pr mz (pr A B) e. P /\\ sxm_binds A (pr W mz) mz H -> sksTo P " start " (sxm_ev B H mz)")
+			(let* ((o (num 0)) (env `(smSetSet ,o (xSetP ,o hw))) (nil (pS (num 5) o)) (var (pS o o)) (args (pS (num 6) var nil)) (call (pS (pS (num 2) o) o))
+					(here `(ax_mp tru (Lsyl (bi2i (smSetAt ,o hw)) (orld (iand ,refl ,refl)))))
+					(arg `(ax_mp (ax_mp (sksTo0 ,(pS o (pS (num 3) o args) env o)) (sksEvCall ,env ,o ,o ,args)) (sksEvArg ,env ,call ,var ,nil)))
+					(value `(ax_mp (iani ,arg ,here) (sksEvVar ,o hw ,env ,(pS (pS (num 4) nil env) call)))))
+				`(Lsyl (sksRtCall (xSetP hw ,o) ,o ,o ha hb hh) (iand
+					(La1i (ax_mp (ax_mp (ax_mp ,value (sksRtArg hw ,call ,nil ,env)) (sksEvNil ,env ,(pS (pS (num 5) 'hw) call))) (sksRtRest ,o ,call hw)))
+					Lid))))))

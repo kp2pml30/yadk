@@ -2,12 +2,14 @@
 # and the options by which the SX evaluator (bootstrap sx eval eval) takes the equations of ./code and ./ops
 (define-library (bootstrap sx-compiler fast names)
 	(import (owl toplevel))
-	(export sxf-ops sxf-name sxf-options)
+	(export sxf-ops sxf-name sxf-octets sxf-options)
 	(begin
 		(define sxf-ops
 			'(Const Addr Add AddN Sub SubN Eq Ltu Zext Word Code Trunc TruncN Shl ShlN ShlOut Lshr LshrOut
 				Load0 Load1 Load8 Store0 Store1 Store8 Forget Read Write Mmap Branch Exit))
 		(define (sxf-name prefix op) (string->symbol (string-append prefix (symbol->string op))))
+		# the theorems of ./text, by octet
+		(define sxf-octets (map (λ (n) (string->symbol (string-append "sxf_oct" (number->string n 10)))) (iota 0 1 256)))
 		(define sxf-options
 			(list
 				(cons 'rules

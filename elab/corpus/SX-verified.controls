@@ -1,0 +1,65 @@
+{
+	"spec": [
+		[
+			"refines-swapped",
+			"refines (elf_traces (sxd_bytes O)) (sxm_traces (srd_prog p))",
+			"refines (sxm_traces (srd_prog p)) (elf_traces (sxd_bytes O))"
+		],
+		[
+			"any-input",
+			"$ sx_isList abs_byte I -> sxv_main I = sx_ok O ->",
+			"$ sxv_main I = sx_ok O ->"
+		],
+		[
+			"compile-failed",
+			"sxv_main I = sx_ok O -> E. p",
+			"sxv_main I = sx_err -> E. p"
+		],
+		[
+			"other-readings-too",
+			"/\\ A. d (sxt_text (sxd_bytes I) d -> ex_program d = sx_Some p)",
+			"/\\ A. d (ex_program d = sx_Some p)"
+		],
+		[
+			"exit-0-with-a-part-written",
+			"E. o E. w (S = io_result (io_ok o) w /\\ w = io_low o) /\\ E = linux_amd64_exitEvent mz",
+			"E. o E. w (S = io_result (io_ok o) w /\\ w = mz) /\\ E = linux_amd64_exitEvent mz"
+		],
+		[
+			"any-row-that-matches",
+			"A. m A. p A. k (paLT m n -> pr m (pr p k) e. R -> ~ E. h sxm_binds p V G h)",
+			"A. m A. p A. k (paLT n m -> pr m (pr p k) e. R -> ~ E. h sxm_binds p V G h)"
+		]
+	],
+	"source": [
+		[
+			"compiler-gives-its-input",
+			[
+				[
+					"bootstrap/sx-compiler/src/sx/verified.scm",
+					"(('Some elf) `(ok ,elf))",
+					"(('Some _) `(ok ,text))"
+				],
+				[
+					"bootstrap/sx-compiler/export/sx/verified.mm0",
+					"(sx_ok (sx_arg1 (sxv_main__5 X1)))",
+					"(sx_ok X1)"
+				]
+			],
+			"bootstrap/sx-compiler/top/verified",
+			"sxve_run"
+		],
+		[
+			"blocks-of-another-pass",
+			[
+				[
+					"bootstrap/sx-compiler/top/verified.scm",
+					"(iand ,tP ,(is tK 2))",
+					"(iand ,tP ,(is tL 3))"
+				]
+			],
+			"bootstrap/sx-compiler/top/verified",
+			"sxv_correct"
+		]
+	]
+}

@@ -1,0 +1,19 @@
+import "newfits.mm0";
+import "newgoal.mm0";
+--| A ref_new that the lowering takes: its names are not 4093, and its code is that of known counts that pass, or the general one
+theorem obl_newNames (R B L A C D: class): $ sx_isOTerm (sx_oNew R B L A C D) /\ ol_fits (sx_oNew R B L A C D) = sx_True ->
+  (~ natv R = (natv (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))))))))) /\
+    ~ natv B = (natv (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))))))))) /\
+  (obl_avoid (sxd_nats A) (natv (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))))))))) /\
+    obl_avoid (sxd_nats D) (natv (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))))))))) $;
+theorem obl_newCode (R B L A C D E: class) {i j: set}: $ sx_isOTerm (sx_oNew R B L A C D) /\ sx_isList sxt_OBind E ->
+  E. i E. j ((((sx_isNat i /\ ol_known R E = sx_kNum i) /\ (sx_isNat j /\ ol_known B E = sx_kNum j)) /\ ol_sized i j = sx_True) /\
+      ol_term (sx_oNew R B L A C D) E = ol_new_of i j L A C D) \/
+    ol_term (sx_oNew R B L A C D) E = ol_new (ol_x R) (ol_x B) L A C D $;
+--| A step of the program at it
+theorem obl_srcNewText (P: class) (h m g w r b l a c d: set) {x y i u o: set}:
+  $ sx_isOTerm (sx_oNew r b l a c d) /\ pr (yo_state h m g (yod_term (sx_oNew r b l a c d))) w e. yo_step P ->
+    E. x E. y E. i E. u ((yb_at g (natv r) (yb_bv u40) x /\ yb_at g (natv b) (yb_bv u40) y) /\
+      (((yb_argsOk g (sxd_from1 (sxd_from1 (sxd_nats a))) /\ ~ E. o pr u1 o e. sxd_from1 (sxd_from1 (sxd_nats a))) /\
+          yo_enters P (natv l) (yo_newArgs g (sxd_from1 (sxd_from1 (sxd_nats a))) mz) i) /\
+        (yb_argsOk g (sxd_from1 (sxd_nats d)) /\ yo_enters P (natv c) (yb_args g (sxd_from1 (sxd_nats d))) u))) $;

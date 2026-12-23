@@ -1,0 +1,8 @@
+import "effects.mm0";
+--| The ops of the program on raw memory, and its system calls
+theorem obl_simBLoad (P D Q L: class) (x y i k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bLoad y i)) k) $;
+theorem obl_simBStore (P D Q L: class) (y i z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oDo (sx_oB (sx_bStore y i z)) k) $;
+theorem obl_simBForget (P D Q L: class) (y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oDo (sx_oB (sx_bForget y z)) k) $;
+theorem obl_simBRead (P D Q L: class) (x y z w k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bRead y z w)) k) $;
+theorem obl_simBWrite (P D Q L: class) (x y z w k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bWrite y z w)) k) $;
+theorem obl_simBMmap (P D Q L: class) (x y k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bMmap y)) k) $;

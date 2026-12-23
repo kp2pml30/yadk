@@ -1,0 +1,19 @@
+import "room.mm0";
+import "targets.mm0";
+--| Where a step of ref_new goes: to the 1st target with an object, or to the 2nd, as `yo_newStep` has it
+def obl_newTo (M H X Y G N I N2 I2 T: class) (.o .h: set): wff = $
+  E. o E. h (yo_makes H X Y o h /\ T = yo_state h M (yo_newArgs G (sxd_from1 (sxd_from1 N)) o) I) \/
+  ~ (X = mz /\ Y = mz) /\ T = yo_state H M (yb_args G (sxd_from1 N2)) I2 $;
+--| The part of ref_new from its size `j` on, `T` its code that puts the octets in front of the object's, `h`, at a name: the
+--| object `v` is made if the arena has room for it, up to `w`
+theorem obl_onArena (P D R M L E U B S F J I B2 S2 F2 J2 I2 T Y: class) (m c a g k p x y v j w h n n2: set) {u i: set} (hM: $ xSet M $)
+  (hE: $ xSet E $) (hB: $ xSet B $) (hF: $ xSet F $) (hJ: $ xSet J $) (hI: $ xSet I $) (hB2: $ xSet B2 $) (hF2: $ xSet F2 $)
+  (hJ2: $ xSet J2 $) (hI2: $ xSet I2 $) (hT: $ xSet T $) (hY: $ xSet Y $):
+  $ ((yb_layout P D /\ obl_store m M c L a p E) /\ ~ k = mz) /\
+      (obl_to1 P D R M c x y L g E k n B S F J I /\ obl_to2 P D R M c L a g p E k n2 B2 S2 F2 J2 I2) ->
+    (obl_region v x y p U /\ ~ paLT j U) /\ ((pNat j /\ ~ (x = mz /\ y = mz)) /\ (pAdd p h = v /\ (pAdd p j = w /\ yb_bits u40 w))) ->
+    A. i (obl_on (yb_step P D) R L a (obl_but g k) p E k (pr (yb_bv u40) w) (pr (yb_bv u40) h)
+        (yb_let (ms (ms k)) (yb_add u1 (ms (ms k))) (yb_jump F (obl_front mz u2 (sxd_cons (ms (ms k)) B)))) m i ->
+      obl_on (yb_step P D) R L a (obl_but g k) p E k (pr (yb_bv u40) w) (pr (yb_bv u1) mz) T m i) ->
+    E. u (obl_newTo M c x y g n I n2 I2 u /\ obl_on (yb_step P D) R L a (obl_but g k) p E k (pr (yb_bv u40) j) Y
+      (yb_let mz (yb_add u1 mz) (yb_let (ms (ms k)) (yb_ltu u2 mz) (yb_branch (ms (ms k)) (yb_jump F2 (obl_front u1 u2 B2)) T))) m u) $;

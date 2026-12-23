@@ -1,0 +1,53 @@
+{
+	"spec": [
+		[
+			"any-output",
+			"$ sx_isList sxt_SFun X /\\ sk_compile X = sx_Some Q ->\n  refines (yo_traces (yod_prog Q)) (sxm_traces (srd_prog X)) $",
+			"$ sx_isList sxt_SFun X ->\n  refines (yo_traces (yod_prog Q)) (sxm_traces (srd_prog X)) $"
+		],
+		[
+			"refines-swapped",
+			"refines (yo_traces (yod_prog Q)) (sxm_traces (srd_prog X))",
+			"refines (sxm_traces (srd_prog X)) (yo_traces (yod_prog Q))"
+		],
+		[
+			"last-row-that-matches",
+			"A. m A. p A. k (paLT m n -> pr m (pr p k) e. R -> ~ E. h sxm_binds p V G h)",
+			"A. m A. p A. k (paLT n m -> pr m (pr p k) e. R -> ~ E. h sxm_binds p V G h)"
+		],
+		[
+			"success-exits-with-1",
+			"E. o E. w (S = io_result (io_ok o) w /\\ w = io_low o) /\\ E = linux_amd64_exitEvent mz \\/",
+			"E. o E. w (S = io_result (io_ok o) w /\\ w = io_low o) /\\ E = linux_amd64_exitEvent u1 \\/"
+		],
+		[
+			"block-at-the-next-number",
+			"-> pr N (pr (sxd_from1 (yod_ty sk_state)) (yod_term T)) e. yod_prog Q $",
+			"-> pr (ms N) (pr (sxd_from1 (yod_ty sk_state)) (yod_term T)) e. yod_prog Q $"
+		],
+		[
+			"any-program",
+			"$ sx_isList sxt_SFun P /\\ sk_compile P = sx_Some Q -> sx_isList sxt_OBlock Q $",
+			"$ sk_compile P = sx_Some Q -> sx_isList sxt_OBlock Q $"
+		]
+	],
+	"source": [
+		[
+			"return-1-value-short",
+			[
+				[
+					"frontend/sx/baseline/stack.scm",
+					"`(Cons ,(nat-inc (nat-sub (sk-size env) n)) Nil)",
+					"`(Cons ,(nat-sub (sk-size env) n) Nil)"
+				],
+				[
+					"frontend/sx/baseline/export/stack.mm0",
+					"(sx_Cons (nat_inc (nat_sub (sk_size X1) (sx_arg1 X2))) sx_Nil)",
+					"(sx_Cons (nat_sub (sk_size X1) (sx_arg1 X2)) sx_Nil)"
+				]
+			],
+			"frontend/sx/baseline/proof/correct",
+			"sksEndGive"
+		]
+	]
+}

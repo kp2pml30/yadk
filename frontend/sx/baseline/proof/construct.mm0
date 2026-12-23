@@ -1,0 +1,2 @@
+import "fields.mm0";
+theorem skd_constructRule (I T P R B: class): $ skd_code P B T -> skd_ruleCon I T P R B $;

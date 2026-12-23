@@ -1,0 +1,17 @@
+import "opinv.mm0";
+--| What a step of the machine with objects is, by the form of the body
+theorem obp_letE (P: class) (h m g k x f j t: set) {v n i e: set}: $ k = yb_let x f j -> pr (yo_state h m g k) t e. yo_step P ->
+  E. v E. n E. i E. e (yo_op P f h m g v i n e /\ (~ v = mz /\ t = pr e (yo_state i n (yb_set g x v) j))) $;
+theorem obp_doE (P: class) (h m g k f j t: set) {v n i e: set}: $ k = yb_do f j -> pr (yo_state h m g k) t e. yo_step P ->
+  E. v E. n E. i E. e (yo_op P f h m g v i n e /\ (v = mz /\ t = pr e (yo_state i n g j))) $;
+theorem obp_exitE (P: class) (h m g k c t: set) {w: set}: $ k = linux_amd64_exit c -> pr (yo_state h m g k) t e. yo_step P ->
+  E. w (yb_at g c (yb_bv u40) w /\ t = pr (linux_amd64_exitEvent w) mz) $;
+theorem obp_branchE (P: class) (h m g k c i j t: set): $ k = yb_branch c i j -> pr (yo_state h m g k) t e. yo_step P ->
+  yb_at g c (yb_bv u1) u1 /\ t = pr mz (yo_state h m g i) \/ yb_at g c (yb_bv u1) mz /\ t = pr mz (yo_state h m g j) $;
+theorem obp_jumpE (P: class) (h m g k b a t: set) {j: set}: $ k = yb_jump b a -> pr (yo_state h m g k) t e. yo_step P ->
+  yb_argsOk g a /\ E. j (yo_enters P b (yb_args g a) j /\ t = pr mz (yo_state h m (yb_args g a) j)) $;
+theorem obp_jumpIndE (P: class) (h m g k c a t: set) {b j: set}: $ k = yb_jumpInd c a -> pr (yo_state h m g k) t e. yo_step P ->
+  yb_argsOk g a /\ E. b E. j ((yb_at g c (yb_code (yb_types (yb_args g a))) b /\ yo_enters P b (yb_args g a) j) /\
+    t = pr mz (yo_state h m (yb_args g a) j)) $;
+theorem obp_newE (P: class) (h m g k r b j a c d t: set) {u: set}: $ k = yo_new r b j a c d -> pr (yo_state h m g k) t e. yo_step P ->
+  E. u (t = pr mz u /\ yo_newStep P h m g k u) $;

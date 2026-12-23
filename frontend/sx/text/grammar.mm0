@@ -1,0 +1,102 @@
+import "export/datum.mm0";
+import "../../../model/yair/bottom/example.mm0";
+--| Which datums (datum.scm) a text is, as a relation of octets, whatever a reader does. A text is a sequence of octets `I`; a
+--| rule says what is read from its start and which octets `J` are left
+
+--| Octets: tab, the 2 ends of a line, space, # ( ) ' , `
+def sxt_tab: class = $ Tb1 (Tb0 (Tb0 u1)) $;
+def sxt_lf: class = $ Tb0 (Tb1 (Tb0 u1)) $;
+def sxt_cr: class = $ Tb1 (Tb0 (Tb1 u1)) $;
+def sxt_space: class = $ u20 $;
+def sxt_hash: class = $ Tb1 (Tb1 (Tb0 (Tb0 (Tb0 u1)))) $;
+def sxt_open: class = $ Tb0 (Tb0 (Tb0 (Tb1 (Tb0 u1)))) $;
+def sxt_close: class = $ Tb1 (Tb0 (Tb0 (Tb1 (Tb0 u1)))) $;
+def sxt_tick: class = $ Tb1 (Tb1 (Tb1 (Tb0 (Tb0 u1)))) $;
+def sxt_comma: class = $ Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1)))) $;
+def sxt_back: class = $ Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) $;
+--| * + - > ? _
+def sxt_star: class = $ Tb0 (Tb1 (Tb0 (Tb1 (Tb0 u1)))) $;
+def sxt_plus: class = $ Tb1 (Tb1 (Tb0 (Tb1 (Tb0 u1)))) $;
+def sxt_minus: class = $ Tb1 (Tb0 (Tb1 (Tb1 (Tb0 u1)))) $;
+def sxt_greater: class = $ Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))) $;
+def sxt_question: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))) $;
+def sxt_under: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 u1))))) $;
+--| 0 9 A F Z a f z, and x of `#x`
+def sxt_c0: class = $ Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) $;
+def sxt_c9: class = $ Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1)))) $;
+def sxt_cA: class = $ Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 u1))))) $;
+def sxt_cF: class = $ Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 u1))))) $;
+def sxt_cZ: class = $ Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 u1))))) $;
+def sxt_a: class = $ Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) $;
+def sxt_f: class = $ Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) $;
+def sxt_z: class = $ Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) $;
+def sxt_x: class = $ Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) $;
+--| e i n o q s t u, for the 3 names of the marks
+def sxt_e: class = $ Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) $;
+def sxt_i: class = $ Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) $;
+def sxt_n: class = $ Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) $;
+def sxt_o: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) $;
+def sxt_q: class = $ Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) $;
+def sxt_s: class = $ Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) $;
+def sxt_t: class = $ Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1))))) $;
+def sxt_u: class = $ Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1))))) $;
+
+--| `C` is one of `A` .. `B`
+def sxt_from (A C B: class): wff = $ paLT A (ms C) /\ paLT C (ms B) $;
+def sxt_letter (C: class): wff = $ (sxt_from sxt_a C sxt_z \/ sxt_from sxt_cA C sxt_cZ) \/ C = sxt_under $;
+def sxt_decimal (C: class): wff = $ sxt_from sxt_c0 C sxt_c9 $;
+--| An octet that a name has behind its first
+def sxt_inner (C: class): wff = $ (sxt_letter C \/ sxt_decimal C) \/
+  ((C = sxt_star \/ C = sxt_plus) \/ (C = sxt_minus \/ (C = sxt_greater \/ C = sxt_question))) $;
+--| The octet `C` is the digit `V` in base `B`, one of 10, 16 and, for a name, 256
+def sxt_digit (B C V: class): wff = $
+  (B = u100 /\ (sxt_inner C /\ V = C)) \/
+  ((B = Tb0 (Tb1 (Tb0 u1)) \/ B = u10) /\ (sxt_decimal C /\ C = pAdd V sxt_c0)) \/
+  (B = u10 /\ ((sxt_from sxt_a C sxt_f /\ pAdd C (Tb0 (Tb1 (Tb0 u1))) = pAdd V sxt_a) \/
+    (sxt_from sxt_cA C sxt_cF /\ pAdd C (Tb0 (Tb1 (Tb0 u1))) = pAdd V sxt_cA))) $;
+
+--| The digits from `I` on, all that are there, behind those of the number `N`: together the number `M`; `J` is left
+def sxt_runRule (.r .y .b .n .m .c .v .i .j .k: set): class = $ relationClass r y (
+  E. b E. n E. i (~ E. c E. k (i = seq_cons c k /\ sxt_inner c) /\ y = ws_pr i (ws_pr (ws_pr b n) (ws_pr n i))) \/
+  E. b E. n E. c E. v E. i E. m E. j ((ws_pr i (ws_pr (ws_pr b (pAdd (pMul b n) v)) (ws_pr m j)) e. r /\ sxt_digit b c v) /\
+    y = ws_pr (seq_cons c i) (ws_pr (ws_pr b n) (ws_pr m j)))) $;
+def sxt_run (B N I M J: class): wff = $ sx_ind sxt_runRule (ws_pr I (ws_pr (ws_pr B N) (ws_pr M J))) $;
+--| A name or a numeral. A name is the number that its octets are in base 256
+def sxt_atom (I X J: class) (.c .v .k .n .x: set): wff = $ E. c E. k E. n E. x ((sx_isNat x /\ natv x = n) /\
+  ((I = seq_cons c k /\ (sxt_letter c /\ (sxt_run u100 c k n J /\ X = sx_dName x))) \/
+   (I = seq_cons c k /\ (sxt_decimal c /\ (E. v (sxt_digit (Tb0 (Tb1 (Tb0 u1))) c v /\ sxt_run (Tb0 (Tb1 (Tb0 u1))) v k n J) /\
+     X = sx_dNumber x))) \/
+   (I = seq_cons sxt_hash (seq_cons sxt_x (seq_cons c k)) /\ (E. v (sxt_digit u10 c v /\ sxt_run u10 v k n J) /\
+     X = sx_dNumber x)))) $;
+
+--| What is behind the `#` of a comment, up to the end of its line or of the text
+def sxt_lineEnd (C: class): wff = $ C = sxt_lf \/ C = sxt_cr $;
+def sxt_noteRule (.r .y .c .i .j: set): class = $ relationClass r y (
+  y = ws_pr bytes_empty bytes_empty \/
+  E. c E. i (sxt_lineEnd c /\ y = ws_pr (seq_cons c i) i) \/
+  E. c E. i E. j ((ws_pr i j e. r /\ ~ sxt_lineEnd c) /\ y = ws_pr (seq_cons c i) j)) $;
+def sxt_note (I J: class) (.c .k: set): wff = $ sx_ind sxt_noteRule (ws_pr I J) /\
+  A. c A. k (I = seq_cons c k -> c = sxt_space \/ sxt_lineEnd c) $;
+
+def sxt_quote: class = $ seq_cons sxt_q (seq_cons sxt_u (seq_cons sxt_o (seq_cons sxt_t (seq_cons sxt_e bytes_empty)))) $;
+def sxt_unquote: class = $ seq_cons sxt_u (seq_cons sxt_n sxt_quote) $;
+def sxt_quasiquote: class = $ seq_cons sxt_q (seq_cons sxt_u (seq_cons sxt_a (seq_cons sxt_s (seq_cons sxt_i sxt_quote)))) $;
+--| The mark `C` stands for the name `W`
+def sxt_mark (C W: class): wff = $ (C = sxt_tick /\ sxt_atom sxt_quote W bytes_empty) \/
+  ((C = sxt_comma /\ sxt_atom sxt_unquote W bytes_empty) \/ (C = sxt_back /\ sxt_atom sxt_quasiquote W bytes_empty)) $;
+
+--| The datums from `I` on are the list `D`, and `J` is left. In this order: none; white space; a comment; a name or a numeral;
+--| a list; a mark, for a list of its name and the datum behind it. `none` asks for a sequence, so only sequences are read
+def sxt_datumsRule (.r .y .c .d .e .i .j .k .n .x: set): class = $ relationClass r y (
+  E. i (E. n seq_of i n seq_univ /\ y = ws_pr i (ws_pr sx_dNil i)) \/
+  E. c E. i E. d E. j ((ws_pr i (ws_pr d j) e. r /\ (c = sxt_tab \/ (c = sxt_space \/ sxt_lineEnd c))) /\
+    y = ws_pr (seq_cons c i) (ws_pr d j)) \/
+  E. k E. i E. d E. j ((ws_pr i (ws_pr d j) e. r /\ sxt_note k i) /\ y = ws_pr (seq_cons sxt_hash k) (ws_pr d j)) \/
+  E. k E. x E. i E. d E. j ((ws_pr i (ws_pr d j) e. r /\ sxt_atom k x i) /\ y = ws_pr k (ws_pr (sx_dPair x d) j)) \/
+  E. k E. e E. i E. d E. j ((ws_pr k (ws_pr e (seq_cons sxt_close i)) e. r /\ ws_pr i (ws_pr d j) e. r) /\
+    y = ws_pr (seq_cons sxt_open k) (ws_pr (sx_dPair e d) j)) \/
+  E. c E. x E. i E. e E. d E. j ((ws_pr i (ws_pr (sx_dPair e d) j) e. r /\ sxt_mark c x) /\
+    y = ws_pr (seq_cons c i) (ws_pr (sx_dPair (sx_dPair x (sx_dPair e sx_dNil)) d) j))) $;
+def sxt_datums (I D J: class): wff = $ sx_ind sxt_datumsRule (ws_pr I (ws_pr D J)) $;
+--| The text `I` is the list `D` of datums
+def sxt_text (I D: class): wff = $ sxt_datums I D bytes_empty $;

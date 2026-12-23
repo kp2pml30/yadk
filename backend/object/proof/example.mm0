@@ -1,0 +1,27 @@
+import "stepinv.mm0";
+import "../../amd64-bootstrap/proof/prog.mm0";
+--| Names and types: the parameters of a block with 1 parameter of type `any`
+def obx_any1: class = $ yb_set mz u1 yo_any $;
+--| Block 0 makes an object of 1 slot and 8 octets, for block 1 or, if there is no room, block 2, which exits with 2. Block 1 puts
+--| the address of block 3 into the slot and 42 into the octets, takes the address out again and jumps to it with the object
+def obx_b0: class = $ yb_let u1 (yb_const u40 u1) (yb_let u2 (yb_const u40 u8) (yo_new u1 u2 u1 mz u2 mz)) $;
+def obx_b1: class = $
+  yb_let u2 (yb_addr (Tb1 u1)) (yb_let (Tb1 u1) (yo_toAny u2) (yb_let u4 (yb_const u40 mz)
+  (yb_do (yo_writeSlot u1 u4 (Tb1 u1))
+  (yb_let (Tb1 u2) (yb_const u40 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))
+  (yb_do (yo_writeOctets u8 u1 u4 (Tb1 u2))
+  (yb_let (Tb0 (Tb1 u1)) (yo_readSlot u1 u4)
+  (yb_let (Tb1 (Tb1 u1)) (yo_cast obx_any1 (Tb0 (Tb1 u1)))
+  (yb_jumpInd (Tb1 (Tb1 u1)) (yb_set mz u1 u1))))))))) $;
+def obx_b2: class = $ yb_let u1 (yb_const u40 u2) (linux_amd64_exit u1) $;
+--| Block 3 exits with the octets of its object
+def obx_b3: class = $ yb_let u2 (yb_const u40 mz) (yb_let (Tb1 u1) (yo_readOctets u8 u1 u2) (linux_amd64_exit (Tb1 u1))) $;
+def obx_prog: class = $ yb_set (yb_set (yb_set (yb_set mz
+  (Tb1 u1) (pr obx_any1 obx_b3)) u2 (pr mz obx_b2)) u1 (pr obx_any1 obx_b1)) mz (pr mz obx_b0) $;
+--| It exits with 42
+theorem obx_exits (h: set): $ h = pr (linux_amd64_exitEvent (Tb0 (Tb1 (Tb0 (Tb1 u2))))) mz -> h ec. yo_traces obx_prog $;
+--| A read of slot 0 of the empty object has no step, in any program
+theorem obx_stuck (P: class) (j s: set):
+  $ s = yo_state (yb_set mz mz (yo_object yo_refKind mz mz mz mz)) mz
+      (yb_set (yb_set mz u1 (pr yo_any (yo_ofObj mz))) u2 (pr (yb_bv u40) mz)) (yb_let (Tb1 u1) (yo_readSlot u1 u2) j) ->
+    run_ub (yo_step P) s $;

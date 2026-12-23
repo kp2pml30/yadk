@@ -1,0 +1,11 @@
+import "sim.mm0";
+--| What ends the compilation of a placed block is the only body with its number
+theorem skq_body (Q A N D L U J: class):
+  $ skq_placed Q A N D L /\ sk_step D L A = sx_mEnd U J -> skv_is (yod_prog Q) N (pr skl_ends (yod_term U)) $;
+--| Induction over the moves of a block. They end, as the compiler gave a program
+theorem skq_ind (Q A N D L P: class) {d l c j: set}
+  (s: $ skq_placed Q A N d l /\ A. c A. j (sk_step d l A = sx_mGo c j -> pr c (nat_add l (list_len j)) e. P) -> pr d l e. P $):
+  $ skq_placed Q A N D L -> pr D L e. P $;
+theorem skq_there {k: set} (Q A N D L: class): $ skq_placed Q A N D L -> E. k skv_is (yod_prog Q) N (pr skl_ends k) $;
+--| The calls of a compiled program find their functions
+theorem skq_funs (P Q: class): $ sx_isList sxt_SFun P /\ sk_compile P = sx_Some Q -> sks_funs P Q (sk_arities P) $;

@@ -1,0 +1,32 @@
+import "run.mm0";
+import "../../amd64-bootstrap/proof/prog.mm0";
+import "../../../logic/word/lia.mm0";
+--| The op `F` has 1 outcome, the value `X` of the type `U`, and changes nothing else
+def obl_does (P L F G M U X: class): wff = $ abp_ybFunOp F /\ (yb_op P L F G M (pr U X) M mz /\ pNat X) $;
+--| The ops of the output on words of 64 bits, those whose exact result fits
+theorem obl_doesConst (P L G M N X: class) (hN: $ xSet N $) (hX: $ xSet X $):
+  $ yb_bits N X -> obl_does P L (yb_const N X) G M (yb_bv N) X $;
+theorem obl_doesAdd (P L G M A B X Y Z: class) (hA: $ xSet A $) (hB: $ xSet B $) (hX: $ xSet X $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
+  $ yb_at G A (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y -> pAdd X Y = Z /\ yb_bits u40 Z ->
+    obl_does P L (yb_add A B) G M (yb_bv u40) Z $;
+theorem obl_doesSub (P L G M A B X Y Z: class) (hA: $ xSet A $) (hB: $ xSet B $) (hX: $ xSet X $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
+  $ yb_at G A (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y -> pAdd Z Y = X /\ (yb_bits u40 X /\ yb_bits u40 Z) ->
+    obl_does P L (yb_sub A B) G M (yb_bv u40) Z $;
+theorem obl_doesEq (P L G M A B X Y Z: class) (hA: $ xSet A $) (hB: $ xSet B $) (hX: $ xSet X $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
+  $ yb_at G A (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y -> X = Y /\ Z = u1 \/ ~ X = Y /\ Z = mz ->
+    obl_does P L (yb_eq A B) G M (yb_bv u1) Z $;
+theorem obl_doesZext (P L G M A X: class) (hA: $ xSet A $) (hX: $ xSet X $):
+  $ yb_at G A (yb_bv u40) X -> yb_bits u40 X -> obl_does P L (yb_zext u40 A) G M (yb_bv u40) X $;
+theorem obl_doesShl3 (P L G M A X Z: class) (hA: $ xSet A $) (hX: $ xSet X $) (hZ: $ xSet Z $):
+  $ yb_at G A (yb_bv u40) X /\ pNat X -> pMul u8 X = Z /\ yb_bits u40 Z -> obl_does P L (yb_shl (Tb1 u1) A) G M (yb_bv u40) Z $;
+--| The word of a `code` value and back
+theorem obl_doesWord (P L G M A S W: class) (hA: $ xSet A $) (hS: $ xSet S $) (hW: $ xSet W $):
+  $ yb_at G A (yb_code S) W -> pNat W -> obl_does P L (code_ptr_word A) G M (yb_bv u40) W $;
+theorem obl_doesCode (P L G M A S W K: class) (hA: $ xSet A $) (hS: $ xSet S $) (hW: $ xSet W $) (hK: $ xSet K $):
+  $ yb_at G A (yb_bv u40) W /\ pNat W -> yb_blockAt P L S W K -> obl_does P L (code_ptr_code S A) G M (yb_code S) W $;
+theorem obl_doesLoad (P L G M A N X Y: class) (hA: $ xSet A $) (hN: $ xSet N $) (hX: $ xSet X $) (hY: $ xSet Y $):
+  $ yb_at G A (yb_bv u40) X -> mem_raw_loadRel M X N Y -> obl_does P L (mem_raw_load A N) G M (yb_bv (pMul u8 N)) Y $;
+--| A store, for a do
+theorem obl_doesStore (P L G M A N B X Y M2: class) (hA: $ xSet A $) (hN: $ xSet N $) (hB: $ xSet B $) (hX: $ xSet X $) (hY: $ xSet Y $):
+  $ yb_at G A (yb_bv u40) X /\ yb_at G B (yb_bv (pMul u8 N)) Y -> mem_raw_storeRel M X N Y M2 ->
+    abp_ybFunOp (mem_raw_store A N B) /\ yb_op P L (mem_raw_store A N B) G M mz M2 mz $;

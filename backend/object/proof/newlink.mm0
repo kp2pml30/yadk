@@ -1,0 +1,12 @@
+import "arrive.mm0";
+import "step.mm0";
+--| Where the output goes at ref_new, the program does too
+theorem obl_newLink (P H M G R B U C X Y N I N2 I2: class) (t: set) {o: set} (hH: $ xSet H $) (hM: $ xSet M $) (hG: $ xSet G $)
+  (hR: $ xSet R $) (hB: $ xSet B $) (hU: $ xSet U $) (hC: $ xSet C $) (hX: $ xSet X $) (hY: $ xSet Y $) (hN: $ xSet N $)
+  (hI: $ xSet I $) (hN2: $ xSet N2 $) (hI2: $ xSet I2 $):
+  $ (yb_at G R (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y) /\
+      (((yb_argsOk G (sxd_from1 (sxd_from1 N)) /\ ~ E. o pr u1 o e. sxd_from1 (sxd_from1 N)) /\
+        yo_enters P U (yo_newArgs G (sxd_from1 (sxd_from1 N)) mz) I) /\
+        (yb_argsOk G (sxd_from1 N2) /\ yo_enters P C (yb_args G (sxd_from1 N2)) I2)) ->
+    obl_newTo M H X Y G N I N2 I2 t ->
+    pr (yo_state H M G (yo_new R B U (sxd_from1 (sxd_from1 N)) C (sxd_from1 N2))) (pr mz t) e. yo_step P $;

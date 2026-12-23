@@ -1,0 +1,178 @@
+# A buffer and what mmap and read leave in it
+(define-library (frontend sx baseline proof buffer)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-lt)
+		(frontend sx baseline proof tac)
+		(prefix (only (logic word lia) F) logic/word/lia:)
+		(prefix (only (model linux io-history) F) model/linux/io-history:)
+		(prefix (only (frontend sx baseline proof sys) F) frontend/sx/baseline/proof/sys:))
+	(export F)
+	(begin
+		(define F (unit "frontend/sx/baseline/proof/buffer"))
+		(import-unit F frontend/sx/baseline/proof/sys:F)
+		(import-unit F model/linux/io-history:F)
+		(import-unit F logic/word/lia:F)
+
+		# Slices of slices, and a slice in 2 parts
+		(theorem F skmIn ((L K N class) (i j set)) #"((pNat L /\ pNat K) /\ (pNat N /\ ~ paLT N (pAdd L K))) /\ (word_below K i /\ j = pAdd L i) -> paLT j N" (proof (by lia :cert ((0 1) (1 1) (2 1)))))
+		(theorem F skmMove ((A L class) (i j k set)) #"(pNat A /\ pNat L) /\ ((finiteNat i /\ j = pAdd L i) /\ k = pAdd A j) -> pAdd (pAdd A L) i = k" (proof (by lia :cert ((1 -1) (0 -1)))))
+		(theorem F skmSliceSliceAt ((M A N L K class) (i b set) (bound j k q set))
+			#"(pNat A /\ ((pNat L /\ pNat K) /\ (pNat N /\ ~ paLT N (pAdd L K)))) /\ word_below K i -> (bytes_at (bytes_slice (bytes_slice M A N) L K) i b <-> bytes_at (bytes_slice M (pAdd A L) K) i b)"
+			(let ((l (pth 'anl 'anr 'anl 'anl)))
+				`(!! opsUseNat j (sylc pAddNat ,l (word_belowNat anr)) @
+					!! opsUseNat k (sylc pAddNat ,(pth (up 1) 'anl 'anl) (Lsyl indNatCv ,(fst 'anr)))
+						(bitrd (abp_ix ,(snd (up 2)) (opsSym ,(snd (at 2 1))))
+							(bitrd (abp_ix (iand ,(fst (at 2 1)) (Lsyl skmIn (iand ,(pth (up 2) 'anl 'anr) (iand ,(snd (up 2)) ,(snd (at 2 1)))))) (opsSym ,(snd 'anr)))
+								(Lsyl bicom (abp_ix ,(snd (up 2))
+										(Lsyl skmMove (iand (iand ,(pth (up 2) 'anl 'anl) (Lsyl ,l ,(up 2)))
+											(iand (iand ,(fst (snd (up 2))) ,(snd (at 2 1))) ,(snd 'anr)))))))))))
+		(define below '(La1i (Lsyl anl (bi1i (!! bytes_sliceAt q)))))
+		(define (raw-eq iff left right)
+			`(!! mAbsCond t @ !! exeqd i @ !! exeqd b @ aneq2d @ bitrd (La1i (bicom (!! ,left j))) @ bitrd ,iff (La1i (!! ,right j))))
+		(theorem F skmSliceSlice ((M A N L K class) (bound i b t j k q set))
+			#"pNat A /\ ((pNat L /\ pNat K) /\ (pNat N /\ ~ paLT N (pAdd L K))) -> bytes_slice (bytes_slice M A N) L K = bytes_slice M (pAdd A L) K"
+			(raw-eq `(seq_guardIff ,below ,below (exp (!! skmSliceSliceAt j k q))) 'bytes_sliceAt 'bytes_sliceAt))
+		(theorem F skmNotOver ((L K N class)) #"(pNat L /\ pNat K) /\ (pNat N /\ ~ paLT N (pAdd L K)) -> pAdd L K = N \/ paLT (pAdd L K) N" (proof (by lia :cert ((0 1)))))
+		(theorem F skmReadPart ((M A N L K class) (bound i b t j k q set))
+			#"(pNat A /\ ((pNat L /\ pNat K) /\ (pNat N /\ ~ paLT N (pAdd L K)))) /\ mem_raw_readable M A N -> mem_raw_readable M (pAdd A L) K"
+			`(mpbid (Lsyl xSeqC (Lsyl (!! skmSliceSlice i b t j k q) anl))
+				(Lmpd (Lsyl skmNotOver ,(pth 'anl 'anr)) (Lmpd ,(pth 'anl 'anr 'anl 'anr) (Lmpd ,(pth 'anl 'anr 'anl 'anl) (Lsyl bytes_sliceSeq anr))))))
+		# The same from the start on
+		(theorem F skmHeadNats ((A K N class)) #"pNat A /\ ((pNat K /\ pNat N) /\ ~ paLT N K) -> (pNat A /\ ((pNat mz /\ pNat K) /\ (pNat N /\ ~ paLT N (pAdd mz K)))) /\ pAdd A mz = A"
+			(proof (by lia :cert ((#false (#false (#false ((0 1))))) #false))))
+		(theorem F skmSliceAtC ((M A B K class)) #"A = B -> bytes_slice M A K = bytes_slice M B K" (proof (by congr)))
+		(theorem F skmSliceHead ((M A N K class) (bound i b t j k q set)) #"pNat A /\ ((pNat K /\ pNat N) /\ ~ paLT N K) -> bytes_slice (bytes_slice M A N) mz K = bytes_slice M A K"
+			`(mEqTrd (Lsyl (!! skmSliceSlice i b t j k q) (Lsyl anl skmHeadNats)) (Lsyl skmSliceAtC (Lsyl anr skmHeadNats))))
+		(theorem F skmReadHead ((M A N K class) (bound i b t j k q set)) #"(pNat A /\ ((pNat K /\ pNat N) /\ ~ paLT N K)) /\ mem_raw_readable M A N -> mem_raw_readable M A K"
+			`(mpbid (Lsyl xSeqC (Lsyl skmSliceAtC (Lsyl anr (Lsyl skmHeadNats anl))))
+				(Lsyl (!! skmReadPart i b t j k q) (iand (Lsyl anl (Lsyl skmHeadNats anl)) anr))))
+		(theorem F skmGapLt ((L I class)) #"(pNat L /\ pNat I) /\ ~ paLT I L -> paLT L (ms I)" (proof (by lia :cert ((0 1)))))
+		(theorem F skmGapSum ((L I class) (j set)) #"((pNat L /\ pNat I) /\ finiteNat j) /\ pAdd (ms L) j = ms I -> pAdd L j = I" (proof (by lia :cert ((0 1)))))
+		(theorem F skmRestLt ((L R class) (i j set)) #"((pNat L /\ pNat R) /\ word_below (pAdd L R) i) /\ (finiteNat j /\ pAdd L j = i) -> paLT j R" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F skmGap ((L I class) (bound j set)) #"(pNat L /\ pNat I) /\ ~ paLT I L -> E. j (finiteNat j /\ pAdd L j = I)"
+			(map-ex '(j) 'skmGapLt `(iand ,(fst 'anr) (Lsyl skmGapSum (iand (iand ,(fst 'anl) ,(fst 'anr)) ,(snd 'anr))))))
+		(theorem F skmRest ((L R class) (i j set)) #"((pNat L /\ pNat R) /\ word_below (pAdd L R) i) /\ (finiteNat j /\ pAdd L j = i) -> word_below R j"
+			`(iand ,(fst 'anr) (Lsyl skmRestLt Lid)))
+		(define parts-ctx "((pNat A /\\ (pNat L /\\ pNat R)) /\\ (bytes_seq (bytes_slice M A L) L /\\ bytes_seq (bytes_slice M (pAdd A L) R) R))")
+		(theorem F skmCatAt ((M A L R class) (bound i b j k set))
+			(string-append parts-ctx " /\\ word_below (pAdd L R) i -> (bytes_at (bytes_slice M A (pAdd L R)) i b <-> bytes_at (bytes_cat (bytes_slice M A L) L (bytes_slice M (pAdd A L) R)) i b)")
+			(let ((nats (pth 'anl 'anl)) (sa (pth 'anl 'anr 'anl)) (sb (pth 'anl 'anr 'anr)))
+				`(!! opsUseNat k (sylc pAddNat ,(fst nats) (word_belowNat anr)) @ bitrd (abp_ix anlr (opsSym ,(snd 'anr))) @ Lsyl bicom @ casesd
+					(exp (bitrd (sylc bytes_catLeftAt (Lsyl ,sb ,(up 2)) (iand ,(fst (snd (up 2))) anr))
+						(abp_ix (iand ,(fst (snd (up 2))) anr) (opsSym ,(snd (at 2 1))))))
+					(exp (!! opsUse j (Lsyl (!! skmGap j) (iand (iand ,(pth (up 2) 'anl 'anl 'anr 'anl) (word_belowNat ,(snd (up 2)))) anr))
+						(bitrd (Lmpd ,(snd 'anr) (Lmpd ,(fst 'anr) (sylc bytes_catRightAt (Lsyl ,sa ,(up 3)) (Lsyl ,sb ,(up 3)))))
+							(abp_ix (Lsyl skmRest (iand (iand ,(pth (up 3) 'anl 'anl 'anr) ,(snd (up 3))) anr))
+								(Lsyl skmMove (iand (iand ,(pth (up 3) 'anl 'anl 'anl) ,(pth (up 3) 'anl 'anl 'anr 'anl))
+									(iand (iand ,(fst 'anr) (opsSym ,(snd 'anr))) ,(snd (at 3 1))))))))))))
+		(theorem F skmCat ((M A L R class) (bound i b j k set))
+			(string-append parts-ctx " /\\ bytes_seq (bytes_slice M A (pAdd L R)) (pAdd L R) -> bytes_slice M A (pAdd L R) = bytes_cat (bytes_slice M A L) L (bytes_slice M (pAdd A L) R)")
+			(let ((cat `(sylc bytes_catSeq ,(pth 'anl 'anr 'anl) ,(pth 'anl 'anr 'anr))))
+				`(Lmpd (!! iald i @ !! iald b @ seq_guardIff (exp ,(fst '(sylc bytes_bound anlr anr))) (exp ,(fst `(sylc bytes_bound (Lsyl ,cat anl) anr)))
+						(exp (Lsyl (!! skmCatAt i b j k) (iand anll anr))))
+					(sylc bytes_ext anr ,cat))))
+
+		# The octets D at the start of the buffer of N octets at A
+		(def F skm_buf ((M A N D class)) wff
+			#"((pNat A /\ pNat N) /\ (x_seq D /\ ~ paLT N (x_len D))) /\ (mem_raw_readable M A N /\ bytes_slice M A (x_len D) = D)")
+		(define buf-a (pth 'anl 'anl 'anl))
+		(define buf-n (pth 'anl 'anl 'anr))
+		(define buf-seq (pth 'anl 'anr 'anl))
+		(define buf-read (pth 'anr 'anl))
+		(define buf-is (pth 'anr 'anr))
+		(theorem F skmLen ((D class)) #"x_seq D -> pNat (x_len D)" 'bytes_nat)
+		(theorem F skmRestNats ((L C N class)) #"(pNat L /\ pNat C) /\ (pNat N /\ pAdd L C = N) -> ~ paLT N (pAdd L C)" (proof (by lia :cert ((0 1)))))
+		(theorem F pub skm_bufRest ((M A N D C class) (bound i b t j k q set))
+			#"skm_buf M A N D /\ (pNat C /\ pAdd (x_len D) C = N) -> pNat (pAdd A (x_len D)) /\ mem_raw_writable M (pAdd A (x_len D)) C"
+			(let ((len `(Lsyl skmLen (Lsyl ,buf-seq anl))))
+				`(iand (sylc pAddNat (Lsyl ,buf-a anl) ,len)
+					(Lsyl (!! skmReadPart i b t j k q)
+						(iand (iand (Lsyl ,buf-a anl) (iand (iand ,len ,(fst 'anr))
+									(iand (Lsyl ,buf-n anl) (Lsyl skmRestNats (iand (iand ,len ,(fst 'anr)) (iand (Lsyl ,buf-n anl) ,(snd 'anr)))))))
+							(Lsyl ,buf-read anl))))))
+		# What a read of R octets of C leaves: W is what the buffer has from the end of D on
+		(define wrote "seq_write M (pAdd A (x_len D)) W C")
+		(define read-ctx "(skm_buf M A N D /\\ (pNat C /\\ pAdd (x_len D) C = N)) /\\ (bytes_seq W C /\\ (pNat R /\\ ~ paLT C R))")
+		(define at-buf (λ (p) `(Lsyl ,p ,(pth 'anl 'anl))))
+		(define len `(Lsyl skmLen ,(at-buf buf-seq)))
+		(define end `(sylc pAddNat ,(at-buf buf-a) ,len))
+		(define as-octets (λ (p) `(Lsyl (bi1i seq_bytes) ,p)))
+		(theorem F skmReadKeep ((M A N D C W R class))
+			(string-append read-ctx " -> mem_raw_readable (" wrote ") A N")
+			`(Lsyl (bi2i seq_bytes) (Lmpd ,(as-octets (at-buf buf-read)) (Lmpd ,(as-octets (fst 'anr)) (Lsyl abp_sliceSeq ,end)))))
+		# D is before the octets written, W is they
+		(theorem F skmApart ((A L class)) #"pNat A /\ pNat L -> ~ paLT (pAdd A L) (pAdd A L)" (proof (by lia)))
+		(theorem F skmReadOld ((M A N D C W R class))
+			(string-append read-ctx " -> bytes_slice (" wrote ") A (x_len D) = D")
+			`(mEqTrd (Lmpd (orrd (Lsyl skmApart (iand ,(at-buf buf-a) ,len))) (sylc abp_sliceKeep ,end ,(at-buf buf-a))) ,(at-buf buf-is)))
+		(theorem F skmReadNew ((M A N D C W R class) (bound i b t j k q set))
+			(string-append read-ctx " -> bytes_slice (" wrote ") (pAdd A (x_len D)) C = W")
+			`(Lmpd (!! iald i @ !! iald b @ seq_writeSliceAt ,(as-octets (fst 'anr)) ,end)
+				(sylc bytes_ext
+					(Lsyl (bi2i seq_bytes) (Lmpd ,(as-octets (snd '(Lsyl (!! skm_bufRest i b t j k q) anl))) (Lmpd ,(as-octets (fst 'anr)) (Lsyl abp_sliceSeq ,end))))
+					,(fst 'anr))))
+		(define count (pth 'anr 'anr 'anl))
+		(define count-c (pth 'anl 'anr 'anl))
+		(theorem F skmReadTake ((M A N D C W R class) (bound i b t j k q set))
+			(string-append read-ctx " -> bytes_slice (" wrote ") (pAdd A (x_len D)) R = bytes_slice W mz R")
+			`(mEqTrd (opsSym (Lsyl (!! skmSliceHead i b t j k q) (iand ,end (iand (iand ,count ,count-c) ,(pth 'anr 'anr 'anr)))))
+				(Lsyl xSliceC (!! skmReadNew i b t j k q))))
+		(theorem F skmTakeOver ((C R class)) #"(pNat C /\ pNat R) /\ ~ paLT C R -> pAdd mz R = C \/ paLT (pAdd mz R) C" (proof (by lia :cert ((0 1)))))
+		(theorem F skmTakeSeq ((W C R class)) #"bytes_seq W C /\ (pNat R /\ ~ paLT C R) -> bytes_seq (bytes_slice W mz R) R"
+			`(Lmpd (Lsyl skmTakeOver (iand (iand (Lsyl bytes_nat anl) ,(fst 'anr)) ,(snd 'anr))) (Lmpd ,(fst 'anr) (Lmpd (La1i pZeroNat) (Lsyl bytes_sliceSeq anl)))))
+		(theorem F skmFits ((L C N R class)) #"((pNat L /\ pNat C) /\ (pNat N /\ pAdd L C = N)) /\ (pNat R /\ ~ paLT C R) -> ~ paLT N (pAdd L R)" (proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F skmCatC ((A B C D N class)) #"A = C /\ B = D -> bytes_cat A N B = bytes_cat C N D" (proof (by congr)))
+		(define taken `(Lsyl skmTakeSeq anr))
+		(define new-len `(Lsyl x_seqLength (sylc bytes_catSeq ,(at-buf buf-seq) ,taken)))
+		(define fits `(Lsyl skmFits (iand (iand (iand ,len ,count-c) (iand ,(at-buf buf-n) ,(pth 'anl 'anr 'anr))) ,(snd 'anr))))
+		(define new-seq (λ (p) `(sylc bytes_catSeq ,(at-buf buf-seq) ,taken)))
+		(theorem F skmReadIs ((M A N D C W R class) (bound i b t j k q set))
+			(string-append read-ctx " -> bytes_slice (" wrote ") A (pAdd (x_len D) R) = bytes_cat D (x_len D) (bytes_slice W mz R)")
+			`(mEqTrd
+				(Lsyl (!! skmCat i b j k)
+					(iand (iand (iand ,(at-buf buf-a) (iand ,len ,count))
+							(iand (mpbird (Lsyl xSeqC skmReadOld) ,(at-buf buf-seq)) (mpbird (Lsyl xSeqC (!! skmReadTake i b t j k q)) ,taken)))
+						(Lsyl (!! skmReadHead i b t j k q) (iand (iand ,(at-buf buf-a) (iand (iand (sylc pAddNat ,len ,count) ,(at-buf buf-n)) ,fits)) skmReadKeep))))
+				(Lsyl skmCatC (iand skmReadOld (!! skmReadTake i b t j k q)))))
+		(theorem F skmSliceLenC ((M A K L class)) #"K = L -> bytes_slice M A K = bytes_slice M A L" (proof (by congr)))
+		(theorem F skmBufC ((M M2 A N D class)) #"M2 = M -> (skm_buf M2 A N D <-> skm_buf M A N D)"
+			'(aneq2d (aneqd (Lsyl xSeqC xSliceC) (Lsyl Teqeq1 xSliceC))))
+		(theorem F skmBufWrote ((M A N D C W R class) (bound i b t j k q set))
+			(string-append read-ctx " -> skm_buf (" wrote ") A N (io_cat D (bytes_slice W mz R))")
+			`(iand (iand (iand ,(at-buf buf-a) ,(at-buf buf-n))
+					(iand (Lsyl ioCatSeq (iand ,(at-buf buf-seq) ,taken)) (mpbird (noteqd (Lsyl ordLtCongR ,new-len)) ,fits)))
+				(iand skmReadKeep (mEqTrd (Lsyl skmSliceLenC ,new-len) (!! skmReadIs i b t j k q)))))
+		(theorem F pub skm_bufRead ((M A N D C W R M2 class) (bound i b t j k q set))
+			(string-append "(" read-ctx ") /\\ M2 = " wrote " -> skm_buf M2 A N (io_cat D (bytes_slice W mz R)) /\\ x_len (io_cat D (bytes_slice W mz R)) = pAdd (x_len D) R")
+			`(iand (mpbird (Lsyl skmBufC anr) (Lsyl (!! skmBufWrote i b t j k q) anl)) (Lsyl ,new-len anl)))
+
+		# After mmap the buffer is empty
+		(theorem F skmRepC ((A B N class)) #"A = B -> seq_rep A N = seq_rep B N" (proof (by congr)))
+		(theorem F skmRepSeq ((N class) (bound z set)) #"pNat N -> seq_of (seq_rep mz N) N seq_octets"
+			(let ((at0 (λ (cong k) `(mpbird (Lsyl ,cong anr) (La1i ,k)))))
+				`(!! opsUse z (La1i ,(num 0))
+					(mpbid (Lsyl seq_ofCong (Lsyl skmRepC anr))
+						(sylc seq_repSeq anl (Lsyl (bi2i seq_octetsAt) (iand (Lsyl lit_fin ,(at0 'bNatCong 'pZeroNat)) ,(at0 'word_ltCongL (bkM-lt 0 256)))))))))
+		(theorem F skmNewIs ((M A N class) (bound i b t j set)) #"pNat A /\ pNat N -> bytes_slice (seq_write M A (seq_rep mz N) N) A N = seq_rep mz N"
+			'(!! mAbsCond t @ !! exeqd i @ !! exeqd b @ aneq2d @ bitrd (La1i (bicom (!! bytes_sliceAt j))) @
+				bitrd (seq_writeSliceAt (Lsyl (!! skmRepSeq i) anr) anl) (La1i seq_repAt)))
+		(theorem F skmNil ((B class) (bound i b set)) #"bytes_seq B mz -> B = mz"
+			`(Lmpd (!! iald i @ !! iald b @ binthd
+					(Lsyl inot (exp (sylc absurd (La1i bytes_noZeroIndex) ,(fst '(sylc bytes_bound anl anr))))) (La1i bytes_emptyAt))
+				(Lmpd (La1i bytes_emptySeq) bytes_ext)))
+		(theorem F skmNot0 ((N class)) #"pNat N -> ~ paLT N mz" (proof (by lia)))
+		(theorem F skmNewOf ((M A N class) (bound i b t j k q set))
+			#"pNat A /\ pNat N -> skm_buf (seq_write M A (seq_rep mz N) N) A N mz"
+			(let ((len '(La1i (ax_mp bytes_emptySeq x_seqLength))))
+				(note `(mpbird (Lsyl xSeqC (!! skmNewIs i b t j)) (Lsyl (bi2i seq_bytes) (Lsyl (!! skmRepSeq i) anr)))
+					`(iand (iand anl (iand (La1i (ax_mp bytes_emptySeq x_seqView)) (mpbird (noteqd (Lsyl ordLtCongR ,len)) (Lsyl skmNot0 ,(snd 'anl)))))
+						(iand anr (mEqTrd (Lsyl skmSliceLenC ,len) (Lsyl (!! skmNil i b)
+							(Lsyl (!! skmReadHead i b t j k q) (iand (iand ,(fst 'anl) (iand (iand (La1i pZeroNat) ,(snd 'anl)) (Lsyl skmNot0 ,(snd 'anl)))) anr)))))))))
+		(theorem F pub skm_bufNew ((M N R M2 class) (bound i b t j k q set))
+			#"(linux_amd64_mmapRel M N R M2 /\ ~ linux_amd64_error R) /\ pNat N -> skm_buf M2 R N mz /\ ~ paLT u800000000000 (pAdd R N)"
+			(with-dummies (d1 d2)
+				(split (fst 'anl) `(sylc absurd ,(pth 'anl 'anl 'anr) ,(fst 'anr))
+					`(iand (mpbird (Lsyl skmBufC ,(pth 'anr 'anr 'anr)) (Lsyl (!! skmNewOf i b t j k q) (iand ,(pth 'anr 'anl 'anl) ,(snd 'anl)))) ,(pth 'anr 'anl 'anr)))))
+))

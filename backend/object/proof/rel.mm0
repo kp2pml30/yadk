@@ -1,0 +1,36 @@
+import "slots.mm0";
+import "stepinv.mm0";
+import "forms.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/arith.mm0";
+--| What the lowering knows, `K`, of a name with the value `V` of the type `T`: it is an `any` or not, or its number
+def obl_knownAt (K T W: class) (.c: set): wff = $
+  (sx_head K = sym_kAny <-> T = yo_any) /\ A. c (K = sx_kNum c -> W = natv c) $;
+def obl_known (E G: class) (.y .t .x: set): wff = $
+  A. y A. t A. x (sx_isNat y -> pr (natv y) (pr t x) e. G -> obl_knownAt (ol_known y E) t x) $;
+--| A word of the program has the bits of its type
+def obl_fitsVal (W: class) (.n .x: set): wff = $ A. n A. x (W = pr (yb_bv n) x -> yb_bits n x) $;
+def obl_fitsEnv (G: class) (.y .v: set): wff = $ A. y A. v (pr y v e. G -> obl_fitsVal v) $;
+--| The body `S` of the program with the environment `G`, `E` what the lowering knows there
+def obl_source (E G: class): wff = $ sx_isList sxt_OBind E /\ (obl_known E G /\ obl_fitsEnv G) $;
+def obl_inBody (S E G: class): wff = $ (sx_isOTerm S /\ ol_fits S = sx_True) /\ obl_source E G $;
+theorem obl_knownIs (E T X: class) (g y: set) (hT: $ xSet T $) (hX: $ xSet X $):
+  $ obl_known E g /\ sx_isNat y -> pr (natv y) (pr T X) e. g -> obl_knownAt (ol_known y E) T X $;
+theorem obl_knownNum (K T W C: class): $ obl_knownAt K T W -> sx_isNat C /\ K = sx_kNum C -> W = natv C $;
+theorem obl_sourceSet (E K T W X: class) (g: set) (hT: $ xSet T $) (hV: $ xSet W $):
+  $ obl_source E g /\ ((sx_isNat X /\ sx_isOKnown K) /\ (obl_knownAt K T W /\ obl_fitsVal (pr T W))) ->
+    obl_source (sx_Cons (sx_kBind X K) E) (yb_set g (natv X) (pr T W)) $;
+--| A let that the lowering takes
+theorem obl_fitsLet (X P K: class): $ sx_isOTerm (sx_oLet X P K) /\ ol_fits (sx_oLet X P K) = sx_True ->
+  ~ natv X = mz /\ ol_fits K = sx_True $;
+--| The states of the output and of the program at a body, and the ends of both
+def obl_rels (L A B: class) (.e .s .m .t .h .n .g .v .p .q: set): wff = $ A = mz /\ B = mz \/
+  E. e E. s E. m E. t E. h E. n E. g E. v E. p E. q (((obl_inBody s e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) /\
+    A = yb_state m t (sxd_term (ol_term s e))) /\ B = yo_state h n g (yod_term s)) $;
+def obl_rel (L: class) (.a .b: set): class = $ relationClass a b (obl_rels L a b) $;
+theorem obl_relI (L H M G A P Q S E: class) (m t: set) (hH: $ xSet H $) (hM: $ xSet M $) (hG: $ xSet G $) (hA: $ xSet A $)
+  (hP: $ xSet P $) (hQ: $ xSet Q $): $ obl_inBody S E G /\ (obl_store m M H L A P Q /\ obl_env L A G t P Q) ->
+    pr (yb_state m t (sxd_term (ol_term S E))) (yo_state H M G (yod_term S)) e. obl_rel L $;
+--| So the lowered body goes on from every state of the output for one of the program
+theorem obl_relGood (T L H M G A P Q S E: class) (b: set) (hH: $ xSet H $) (hM: $ xSet M $) (hG: $ xSet G $) (hA: $ xSet A $)
+  (hP: $ xSet P $) (hQ: $ xSet Q $): $ obl_inBody S E G /\ b = yo_state H M G (yod_term S) ->
+    obl_good T (obl_rel L) M H L A G P Q (sxd_term (ol_term S E)) b $;

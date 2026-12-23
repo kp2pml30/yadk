@@ -1,0 +1,15 @@
+import "run.mm0";
+--| The end of a run: `T` ends with the same event
+theorem skr_exit (Q: wff) (I T P R H M G B C W: class) (hC: $ xSet C $) (hW: $ xSet W $)
+  (at: $ Q -> skv_is G C (pr (yb_bv u40) W) $) (ev: $ Q -> pr B (pr (linux_amd64_exitEvent W) mz) e. T $):
+  $ Q -> skr_run I T P R H M G (linux_amd64_exit C) B $;
+--| ref_new of `X` slots and `Y` octets: any object that it may make, and no object unless both counts are 0
+theorem skr_new (Q: wff) (I T P R H M G B C D U A F W X Y S J S2 L: class) {o i: set} (hC: $ xSet C $) (hD: $ xSet D $) (hU: $ xSet U $)
+  (hA: $ xSet A $) (hF: $ xSet F $) (hW: $ xSet W $) (hX: $ xSet X $) (hY: $ xSet Y $) (hS: $ xSet S $) (hJ: $ xSet J $)
+  (hS2: $ xSet S2 $) (hL: $ xSet L $)
+  (cnt: $ Q -> skv_is G C (pr (yb_bv u40) X) /\ skv_is G D (pr (yb_bv u40) Y) $)
+  (ok: $ Q -> yb_argsOk G A /\ ~ E. o pr u1 o e. A $) (ty: $ Q -> yb_types (yo_newArgs G A mz) = S $) (at: $ Q -> skv_is P U (pr S J) $)
+  (ok2: $ Q -> yb_argsOk G W $) (ty2: $ Q -> yb_types (yb_args G W) = S2 $) (at2: $ Q -> skv_is P F (pr S2 L) $)
+  (go: $ Q /\ yo_makes H X Y o i -> skr_run I T P R i M (yo_newArgs G A o) J B $)
+  (no: $ Q /\ ~ (X = mz /\ Y = mz) -> skr_run I T P R H M (yb_args G W) L B $):
+  $ Q -> skr_run I T P R H M G (yo_new C D U A F W) B $;

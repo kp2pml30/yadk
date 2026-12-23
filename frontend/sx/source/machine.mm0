@@ -1,0 +1,94 @@
+import "../../../bootstrap/sx/enc/ind.mm0";
+import "../../../model/linux/io.mm0";
+--| The meaning of a program of SX functions (syntax.scm), untyped. A value is `pr T L`: constructor `T` and the list `L` of its
+--| fields; a list is `mz` or `pr V L`. An environment maps variables to values, and a program `P` a function to its
+--| parameters and body
+def sxm_pAny: class = $ pr mz mz $;
+def sxm_pVar (X: class): class = $ pr u1 X $;
+def sxm_pCon (T Q: class): class = $ pr u2 (pr T Q) $;
+def sxm_pNil: class = $ pr (Tb1 u1) mz $;
+def sxm_pArg (Q R: class): class = $ pr u4 (pr Q R) $;
+def sxm_var (X: class): class = $ pr mz X $;
+def sxm_let (X A B: class): class = $ pr u1 (pr X (pr A B)) $;
+def sxm_con (T A: class): class = $ pr u2 (pr T A) $;
+def sxm_call (F A: class): class = $ pr (Tb1 u1) (pr F A) $;
+--| `R` maps a row's number to `pr Q J`, pattern and body; `B` is the spine of the bodies
+def sxm_match (A R B: class): class = $ pr u4 (pr A (pr R B)) $;
+def sxm_nil: class = $ pr (Tb1 u2) mz $;
+def sxm_arg (A B: class): class = $ pr (Tb0 (Tb1 u1)) (pr A B) $;
+--| `<<Q, V>, <G, H>>`: pattern `Q` matches `V`, and takes the environment `G` to `H`; a spine matches a list
+def sxm_bind (Q V G H: class): class = $ pr (pr Q V) (pr G H) $;
+def sxm_bindRule (.i .y .q .r .v .w .g .h .k .t .x: set): class = $ relationClass i y (
+  E. v E. g (y = sxm_bind sxm_pAny v g g) \/
+  E. x E. v E. g (y = sxm_bind (sxm_pVar x) v g (yb_set g x v)) \/
+  E. t E. q E. v E. g E. h (sxm_bind q v g h e. i /\ y = sxm_bind (sxm_pCon t q) (pr t v) g h) \/
+  E. g (y = sxm_bind sxm_pNil mz g g) \/
+  E. q E. r E. v E. w E. g E. h E. k ((sxm_bind q v g k e. i /\ sxm_bind r w k h e. i) /\
+    y = sxm_bind (sxm_pArg q r) (pr v w) g h)) $;
+def sxm_binds (Q V G H: class): wff = $ sx_ind sxm_bindRule (sxm_bind Q V G H) $;
+--| Row `N` of `R` is the first whose pattern matches `V`; it goes to body `J` with the environment `H`
+def sxm_first (R V G J H: class) (.n .m .q .p .k .h: set): wff = $
+  E. n E. q (pr n (pr q J) e. R /\ (sxm_binds q V G H /\
+    A. m A. p A. k (paLT m n -> pr m (pr p k) e. R -> ~ E. h sxm_binds p V G h))) $;
+--| Body `J` of the spine `B` is `A`
+def sxm_nthRule (.i .y .j .a .b .c: set): class = $ relationClass i y (
+  E. a E. b (y = pr mz (pr (sxm_arg a b) a)) \/
+  E. j E. a E. b E. c (pr j (pr b a) e. i /\ y = pr (ms j) (pr (sxm_arg c b) a))) $;
+def sxm_nth (J B A: class): wff = $ sx_ind sxm_nthRule (pr J (pr B A)) $;
+--| The states: evaluate `E` in `G`, then go on with `K`; go on with the value `V`. `K` is `mz` or `pr C K`, `C` one of
+--| the waiting forms below. The arguments of a spine give a list
+def sxm_ev (E G K: class): class = $ pr mz (pr E (pr G K)) $;
+def sxm_rt (V K: class): class = $ pr u1 (pr V K) $;
+def sxm_kLet (X B G: class): class = $ pr mz (pr X (pr B G)) $;
+def sxm_kCon (T: class): class = $ pr u1 T $;
+def sxm_kCall (F: class): class = $ pr u2 F $;
+def sxm_kMatch (R B G: class): class = $ pr (Tb1 u1) (pr R (pr B G)) $;
+def sxm_kArg (B G: class): class = $ pr u4 (pr B G) $;
+def sxm_kRest (V: class): class = $ pr (Tb1 u2) V $;
+def sxm_evStep (S T: class) (.x .a .b .r .g .k: set): wff = $ E. g E. k (
+  E. x (S = sxm_ev (sxm_var x) g k /\ E. a (pr x a e. g /\ T = sxm_rt a k)) \/
+  E. x E. a E. b (S = sxm_ev (sxm_let x a b) g k /\ T = sxm_ev a g (pr (sxm_kLet x b g) k)) \/
+  E. x E. a (S = sxm_ev (sxm_con x a) g k /\ T = sxm_ev a g (pr (sxm_kCon x) k)) \/
+  E. x E. a (S = sxm_ev (sxm_call x a) g k /\ T = sxm_ev a g (pr (sxm_kCall x) k)) \/
+  E. a E. r E. b (S = sxm_ev (sxm_match a r b) g k /\ T = sxm_ev a g (pr (sxm_kMatch r b g) k)) \/
+  S = sxm_ev sxm_nil g k /\ T = sxm_rt mz k \/
+  E. a E. b (S = sxm_ev (sxm_arg a b) g k /\ T = sxm_ev a g (pr (sxm_kArg b g) k))) $;
+def sxm_rtStep (P S T: class) (.x .a .b .r .g .h .j .v .k: set): wff = $ E. v E. k (
+  E. x E. b E. g (S = sxm_rt v (pr (sxm_kLet x b g) k) /\ T = sxm_ev b (yb_set g x v) k) \/
+  E. x (S = sxm_rt v (pr (sxm_kCon x) k) /\ T = sxm_rt (pr x v) k) \/
+  E. x E. a E. b E. h ((S = sxm_rt v (pr (sxm_kCall x) k) /\ pr x (pr a b) e. P) /\ (sxm_binds a v mz h /\ T = sxm_ev b h k)) \/
+  E. r E. b E. g E. j E. h E. a (S = sxm_rt v (pr (sxm_kMatch r b g) k) /\
+    ((sxm_first r v g j h /\ sxm_nth j b a) /\ T = sxm_ev a h k)) \/
+  E. b E. g (S = sxm_rt v (pr (sxm_kArg b g) k) /\ T = sxm_ev b g (pr (sxm_kRest v) k)) \/
+  E. x (S = sxm_rt v (pr (sxm_kRest x) k) /\ T = sxm_rt (pr x v) k)) $;
+def sxm_step (P: class) (.s .t: set): class = $ relationClass s t (sxm_evStep s t \/ sxm_rtStep P s t) $;
+def sxm_to (P: class) (s t: set) (.n: set): wff = $ E. n foldVal s (sxm_step P) n t $;
+--| Function 0 of `P` at the value `W` gives the value `V`
+def sxm_gives (P W V: class) (.s .t: set): wff = $ E. s E. t (
+  (s = sxm_ev (sxm_call mz (sxm_arg (sxm_var mz) sxm_nil)) (yb_set mz mz W) mz /\ t = sxm_rt V mz) /\ sxm_to P s t) $;
+--| The constructors that input and output are made of: 'Z, 'B0, 'B1, 'Nil, 'Cons, 'ok
+def sxm_Z: class = $ pr mz mz $;
+def sxm_B0 (N: class): class = $ pr u1 (pr N mz) $;
+def sxm_B1 (N: class): class = $ pr u2 (pr N mz) $;
+def sxm_Nil: class = $ pr (Tb1 u1) mz $;
+def sxm_Cons (H T: class): class = $ pr u4 (pr H (pr T mz)) $;
+def sxm_ok (V: class): class = $ pr (Tb1 u2) (pr V mz) $;
+--| The number `N` as a value, least significant bit first and without a leading zero; the numbers `S` as a list
+def sxm_natRule (.i .y .n .v: set): class = $ relationClass i y (
+  y = pr mz sxm_Z \/
+  E. n E. v (pr n v e. i /\ (y = pr (Tb1 n) (sxm_B1 v) \/ ~ n = mz /\ y = pr (Tb0 n) (sxm_B0 v)))) $;
+def sxm_nat (N V: class): wff = $ sx_ind sxm_natRule (pr N V) $;
+def sxm_natsRule (.i .y .s .v .n .w: set): class = $ relationClass i y (
+  y = pr bytes_empty sxm_Nil \/
+  E. s E. v E. n E. w ((pr s v e. i /\ sxm_nat n w) /\ y = pr (seq_cons n s) (sxm_Cons w v))) $;
+def sxm_nats (S V: class): wff = $ sx_ind sxm_natsRule (pr S V) $;
+--| What the value `V` of main asks for: ('ok L) to write the octets `L`, another constructor to fail. Nothing for ('ok X) of
+--| an `X` that is no list of numbers
+def sxm_out (V F: class) (.s .w .t: set): wff = $
+  E. s E. w ((V = sxm_ok w /\ sxm_nats s w) /\ F = io_ok s) \/
+  E. t E. w ((V = pr t w /\ ~ t = Tb1 u2) /\ F = io_err) $;
+--| The `F` of `io_traces` for `P`: its result on the octets `I`. Where main gives none, by a match without a row or by not
+--| ending, this is `mz`, no result at all: `io_traces` then allows to read to the end and to give up
+def sxm_run (P I: class) (.x .w .v .f: set): class =
+  $ {x | E. w E. v E. f ((sxm_nats I w /\ (sxm_gives P w v /\ sxm_out v f)) /\ x es. f)} $;
+def sxm_traces (P: class) (.i: set): class = $ io_traces i (sxm_run P i) $;

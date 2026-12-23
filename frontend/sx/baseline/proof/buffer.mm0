@@ -1,0 +1,16 @@
+import "sys.mm0";
+import "../../../../model/linux/io-history.mm0";
+--| The buffer of `N` octets at `A` in the memory `M` begins with the octets `D`
+def skm_buf (M A N D: class): wff = $ ((pNat A /\ pNat N) /\ (x_seq D /\ ~ paLT N (x_len D))) /\
+  (mem_raw_readable M A N /\ bytes_slice M A (x_len D) = D) $;
+--| The `C` octets after `D` may be written
+theorem skm_bufRest (M A N D C: class) {i b t j k q: set}: $ skm_buf M A N D /\ (pNat C /\ pAdd (x_len D) C = N) ->
+  pNat (pAdd A (x_len D)) /\ mem_raw_writable M (pAdd A (x_len D)) C $;
+--| A read into them of `R` octets, the first ones of `W`, puts these after `D`
+theorem skm_bufRead (M A N D C W R M2: class) {i b t j k q: set}: $
+  ((skm_buf M A N D /\ (pNat C /\ pAdd (x_len D) C = N)) /\ (bytes_seq W C /\ (pNat R /\ ~ paLT C R))) /\
+    M2 = seq_write M (pAdd A (x_len D)) W C ->
+  skm_buf M2 A N (io_cat D (bytes_slice W mz R)) /\ x_len (io_cat D (bytes_slice W mz R)) = pAdd (x_len D) R $;
+--| A new one is empty
+theorem skm_bufNew (M N R M2: class) {i b t j k q: set}: $ (linux_amd64_mmapRel M N R M2 /\ ~ linux_amd64_error R) /\ pNat N ->
+  skm_buf M2 R N mz /\ ~ paLT u800000000000 (pAdd R N) $;

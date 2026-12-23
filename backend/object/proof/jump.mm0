@@ -1,0 +1,5 @@
+import "args.mm0";
+--| The arguments of a jump in the output are as good as those of the program, and have the lowered types
+theorem obl_argsOk (L A G N M P Q M2 V W: class) (hV: $ xSet V $) (hW: $ xSet W $):
+  $ ((obl_names L A G N /\ obl_up M M2) /\ yb_argsOk G (sxd_from1 M)) /\ (pr P V e. N /\ pr Q W e. N) ->
+    yb_argsOk N (obl_front P Q M2) $;

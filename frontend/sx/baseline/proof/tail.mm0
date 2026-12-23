@@ -1,0 +1,2 @@
+import "test.mm0";
+theorem skd_tailRule (I T P R B: class): $ skd_code P B T -> skd_ruleTail I T P R B $;

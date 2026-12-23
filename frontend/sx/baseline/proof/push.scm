@@ -1,0 +1,72 @@
+# Block 16: a value goes to the next slot of the stack, or the run ends as there is none
+(define-library (frontend sx baseline proof push)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (logic nat peano logic cong) congr-lemmas)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(frontend sx baseline proof tac)
+		(frontend sx baseline proof exec)
+		(only (frontend sx baseline proof blocks) block-of after)
+		(only (frontend sx baseline proof list) MZ BIT slot-op)
+		(only (frontend sx baseline proof check) lit branch)
+		(only (frontend sx baseline proof starts) ENDS CODE code-of)
+		(prefix (only (frontend sx baseline proof starts) F) frontend/sx/baseline/proof/starts:))
+	(export F code-at body-set jump-to put-slot rep-is SLOTS)
+	(begin
+		(define F (unit "frontend/sx/baseline/proof/push"))
+		(import-unit F frontend/sx/baseline/proof/starts:F)
+		(define V 'xSetS)
+		(define SLOTS (expt 2 28))
+		# block N, 1 or from 15 to 28, or the exit, from the proof P of `skd_code`
+		(define (code-at p n)
+			(case n
+				((1) (pth p 'anl 'anr))
+				((exit) (pth p 'anl 'anl 'anr))
+				(else (apply pth (append (list p 'anr) (map (λ (_) 'anr) (iota 15 1 n)) (if (= n 28) '() '(anl)))))))
+		(define (body-set n) (set-of-body (cadr (block-of n))))
+
+		# The name C goes to the slot that the name I has, of the object at name A; I-SET and SET prove that both are sets
+		(define (put-slot stores env a i c obj lt i-set set)
+			`(Lsyl (skv_opWriteSlot ,(num a) ,(num i) ,(num c))
+				(iand ,stores (iand (iand (iand ,(look env a) ,obj) (iand (iand ,(look env i) ,lt) ,(look env c))) (iand ,i-set ,set)))))
+		# the octets of the stack, none, are a set
+		(define rep-is `(La1i (ax_mp (iani pZeroNat ,MZ) skv_repSet)))
+		# A jump to the block of the compiler with the body k, a set, that the name C has from ENV, with the arguments 1 and 2, of the
+		# stack O and the word W by their sets; AT is the block and STACK what `skd_run` asks
+		(define (jump-to c env o-set w-nat to at stack)
+			(let ((vals (list (object-of o-set) (word-of w-nat))))
+				`(skr_jumpInd ,V ,(num c) ,(set-of-args '(1 2)) ,ENDS ,V (Lsyl skv_okFrom ,(args-ok env '(1 2))) ,(from1 'skv_argsFrom (args-are env '(1 2)))
+					,(from1 'skv_typesFrom (types-are vals)) ,to ,at (Lsyl skd_run ,stack))))
+
+		(def F local skd_env16 ((O W X L class)) class
+			#"sxd_from1 (sxd_cons (pr yo_any (yo_ofObj O)) (sxd_cons (pr (yb_bv u40) W) (sxd_cons (pr yo_any X) (sxd_cons (pr (yb_code skl_ends) L) mz))))")
+		(define F (congr-lemmas F '((skd_env16 4 #f) (skd_goes 7 #t))))
+		(theorem F skdNext ((W class)) #"pNat W /\ paLT W u10000000 -> (pNat (ms W) /\ paLT (ms W) word_mod64) /\ pAdd W u1 = ms W" (proof (by lia :cert ((#false ((0 1))) #false))))
+		(define k16 (cadr (block-of 16)))
+		(theorem F skdPush1 ((Q wff) (I T P R H M O B E X class) (w l z set) (bound k s set) (code #"Q -> skd_code P B T")
+				(st #"Q -> skd_stack H O w z") (x #"Q -> xSet X /\ skd_slot H X E") (go #"Q -> skd_goes I T P R B l (pr E z)"))
+			#"Q -> skr_run I T P R H M (skd_env16 O w X l) skb_16 B"
+			(let* ((d 4) (known (λ (p) `(Lsyl ,p ,(up d)))) (stores (at d 1)) (sets (known '(Lsyl skd_stackSets st))) (nw (snd sets)) (xs (fst (known 'x)))
+						(vals (list (object-of (fst sets)) (word-of nw) (cons ANY xs) (code-of `(La1i ,V)))) (e0 (enter vals)) (opened (at d 3))
+						(k1 (cadddr k16)) (k2 (cadddr k1)) (yes (caddr k2)) (k3 (caddr yes)) (k4 (cadddr k3))
+						(e1 (put-word 5 (lit SLOTS) e0)) (e2 (λ (b) (put-test 6 b e1))) (e3 (put-word 6 (lit 1) (e2 1)))
+						(next `(Lsyl skdNext (iand ,nw anr))) (e4 (put-word 2 (fst (fst next)) e3))
+						(set `(Lsyl skvSetSet (iand (La1i ,V) (iand (La1i ,V) ,xs))))
+						(stores2 `(iand (Lsyl sklPutSet (iand ,(fst stores) (iand ,(fst sets) ,rep-is))) ,(snd stores)))
+						(wrote `(Lsyl skdWrite0 (iand ,opened (iand (iand ,nw anr) ,(known 'x)))))
+						(test (λ (b case) (λ (go) `(exp ,(run-let k16 BV64 (const-op stores SLOTS)
+							(run-let k1 BIT (test-op 'skv_opLtu stores (look e1 2) (look e1 5) nw (lit SLOTS) case) (branch b k2 (look (e2 b) 6) go))))))))
+				`(skr_sets ,(uses '(k) '(Lsyl (!! skdGoesFrom k) (Lsyl go anl)) (uses '(s) `(Lsyl anr (Lsyl (bi1i (!! skdStackIs s)) (Lsyl st ,(up 2))))
+					`(casesd
+						,((test 1 `(orld (iand anr ,refl)))
+							(run-do yes (put-slot stores (e2 1) 1 2 3 (fst opened) 'anr `(La1i ,V) xs)
+								(run-let k3 BV64 (const-op stores2 1)
+									(run-let k4 BV64 (word-op 'skv_opAdd stores2 (look e3 2) (look e3 6) nw (lit 1) (fst (fst next)) (snd (fst next))
+											`(mpbird (Lsyl skxRemC ,(snd next)) (Lsyl skxRemSelf ,(fst next))))
+										(jump-to 4 e4 (fst sets) (fst (fst next)) (look e4 4) (fst (at d 2)) `(iand ,(snd (at d 2)) (iand ,(fst wrote) (iand ,(fst sets) ,(fst (fst next))))))))))
+						,((test 0 `(orrd (iand anr ,refl))) `(skx_to2 ,(code-at (known 'code) 1) ,(code-at (known 'code) 'exit)))))))))
+		(theorem F skd_run16 ((Q wff) (I T P R H M O B E X class) (w l z set) (code #"Q -> skd_code P B T")
+				(st #"Q -> skd_stack H O w z") (x #"Q -> xSet X /\ skd_slot H X E") (go #"Q -> skd_goes I T P R B l (pr E z)"))
+			#"Q -> skr_run I T P R H M (skd_env16 O w X l) skb_16 B" (named '(skdPush1 code st x go)))
+))

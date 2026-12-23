@@ -1,0 +1,61 @@
+import "../../amd64-bootstrap/proof/sx/dec.mm0";
+import "export/syntax.mm0";
+import "../../../model/yair/object/machine.mm0";
+--| OTy and its list, as `sxd_ty`: R1 the list of `oCodeOf`, the head of `Cons`; R2 the tail of `Cons`
+def yod_tyR1v (Y: class): class = $ ws_if (sx_head Y = sym_oCodeOf) (sx_arg1 Y) (ws_if (sx_head Y = sym_Cons) (sx_arg1 Y) sx_Nil) $;
+def yod_tyR2v (Y: class): class = $ ws_if (sx_head Y = sym_Cons) (sx_arg2 Y) sx_Nil $;
+def yod_tyCv (Y D: class): class = $ ws_if (sx_head Y = sym_oBv) (yb_bv (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_oCodeOf) (yb_code (sxd_from1 (ws_fst D))) (ws_if (sx_head Y = sym_oAny) yo_any (sxd_cons (ws_fst D) (ws_snd D)))) $;
+def yod_tyR1 {.y: set}: class = $ sxb_fn y (yod_tyR1v y) $;
+def yod_tyR2 {.y: set}: class = $ sxb_fn y (yod_tyR2v y) $;
+def yod_tyC {.y .d: set}: class = $ sxb_fn2 y d (yod_tyCv y d) $;
+def yod_ty (X: class): class = $ sxb_tr yod_tyR1 yod_tyR2 yod_tyC sym_Nil mz X $;
+theorem yod_tyNil: $ yod_ty sx_Nil = mz $;
+theorem yod_tyBv (N: class): $ sx_isNat N -> yod_ty (sx_oBv N) = yb_bv (natv N) $;
+theorem yod_tyAny: $ yod_ty sx_oAny = yo_any $;
+theorem yod_tyCodeOf (S: class): $ sx_isList__OTy S -> yod_ty (sx_oCodeOf S) = yb_code (sxd_from1 (yod_ty S)) $;
+theorem yod_tyCons (H T: class): $ sx_isOTy H -> sx_isList__OTy T -> yod_ty (sx_Cons H T) = sxd_cons (yod_ty H) (yod_ty T) $;
+--| OOp, a case per form: the model's op over the operands it takes; `oB` is the bottom's own op
+def yod_op (X: class): class = $ ws_if (sx_head X = sym_oB) (sxd_op (sx_arg1 X)) (ws_if (sx_head X = sym_oAddr) (yb_addr (natv (sx_arg1 X))) (ws_if (sx_head X = sym_oToAny) (yo_toAny (natv (sx_arg1 X))) (ws_if (sx_head X = sym_oCast) (yo_cast (sxd_from1 (yod_ty (sx_arg1 X))) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_oKind) (yo_getKind (natv (sx_arg1 X))) (ws_if (sx_head X = sym_oSame) (yo_eq (natv (sx_arg1 X)) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_oSlots) (yo_numSlots (natv (sx_arg1 X))) (ws_if (sx_head X = sym_oOctets) (yo_numOctets (natv (sx_arg1 X))) (ws_if (sx_head X = sym_oGet) (yo_readSlot (natv (sx_arg1 X)) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_oSet) (yo_writeSlot (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (ws_if (sx_head X = sym_oLoad) (yo_readOctets (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (ws_if (sx_head X = sym_oStore) (yo_writeOctets (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X)) (natv (sx_arg4 X))) yo_refEmpty))))))))))) $;
+theorem yod_opCong (X Y: class): $ X = Y -> yod_op X = yod_op Y $;
+theorem yod_opSet (X: class): $ ws_isSet (yod_op X) $;
+theorem yod_opB (X1: class): $ yod_op (sx_oB X1) = sxd_op X1 $;
+theorem yod_opAddr (X1: class): $ yod_op (sx_oAddr X1) = yb_addr (natv X1) $;
+theorem yod_opToAny (X1: class): $ yod_op (sx_oToAny X1) = yo_toAny (natv X1) $;
+theorem yod_opCast (X1 X2: class): $ yod_op (sx_oCast X1 X2) = yo_cast (sxd_from1 (yod_ty X1)) (natv X2) $;
+theorem yod_opKind (X1: class): $ yod_op (sx_oKind X1) = yo_getKind (natv X1) $;
+theorem yod_opSame (X1 X2: class): $ yod_op (sx_oSame X1 X2) = yo_eq (natv X1) (natv X2) $;
+theorem yod_opSlots (X1: class): $ yod_op (sx_oSlots X1) = yo_numSlots (natv X1) $;
+theorem yod_opOctets (X1: class): $ yod_op (sx_oOctets X1) = yo_numOctets (natv X1) $;
+theorem yod_opGet (X1 X2: class): $ yod_op (sx_oGet X1 X2) = yo_readSlot (natv X1) (natv X2) $;
+theorem yod_opSetSlot (X1 X2 X3: class): $ yod_op (sx_oSet X1 X2 X3) = yo_writeSlot (natv X1) (natv X2) (natv X3) $;
+theorem yod_opLoad (X1 X2 X3: class): $ yod_op (sx_oLoad X1 X2 X3) = yo_readOctets (natv X1) (natv X2) (natv X3) $;
+theorem yod_opStore (X1 X2 X3 X4: class): $ yod_op (sx_oStore X1 X2 X3 X4) = yo_writeOctets (natv X1) (natv X2) (natv X3) (natv X4) $;
+theorem yod_opEmpty: $ yod_op (sx_oEmpty) = yo_refEmpty $;
+--| Arguments, from position 1
+def yod_args (X: class): class = $ sxd_from1 (sxd_nats X) $;
+--| OTerm: R1 the body after `oLet` and `oDo`, the 1st branch; R2 the 2nd branch
+def yod_termR1v (Y: class): class = $ ws_if (sx_head Y = sym_oLet) (sx_arg3 Y) (ws_if (sx_head Y = sym_oDo) (sx_arg2 Y) (ws_if (sx_head Y = sym_oBranch) (sx_arg2 Y) sx_Nil)) $;
+def yod_termR2v (Y: class): class = $ ws_if (sx_head Y = sym_oBranch) (sx_arg3 Y) sx_Nil $;
+def yod_termCv (Y D: class): class = $ ws_if (sx_head Y = sym_oLet) (yb_let (natv (sx_arg1 Y)) (yod_op (sx_arg2 Y)) (ws_fst D)) (ws_if (sx_head Y = sym_oDo) (yb_do (yod_op (sx_arg1 Y)) (ws_fst D)) (ws_if (sx_head Y = sym_oBranch) (yb_branch (natv (sx_arg1 Y)) (ws_fst D) (ws_snd D)) (ws_if (sx_head Y = sym_oJump) (yb_jump (natv (sx_arg1 Y)) (yod_args (sx_arg2 Y))) (ws_if (sx_head Y = sym_oJumpInd) (yb_jumpInd (natv (sx_arg1 Y)) (yod_args (sx_arg2 Y))) (ws_if (sx_head Y = sym_oExit) (linux_amd64_exit (natv (sx_arg1 Y))) (yo_new (natv (sx_arg1 Y)) (natv (sx_arg2 Y)) (natv (sx_arg3 Y)) (sxd_from1 (yod_args (sx_arg4 Y))) (natv (sx_arg5 Y)) (yod_args (sx_arg6 Y)))))))) $;
+def yod_termR1 {.y: set}: class = $ sxb_fn y (yod_termR1v y) $;
+def yod_termR2 {.y: set}: class = $ sxb_fn y (yod_termR2v y) $;
+def yod_termC {.y .d: set}: class = $ sxb_fn2 y d (yod_termCv y d) $;
+def yod_term (X: class): class = $ sxb_tr yod_termR1 yod_termR2 yod_termC sym_Nil mz X $;
+theorem yod_termLet (X F K: class): $ sx_isNat X -> sx_isOOp F -> sx_isOTerm K -> yod_term (sx_oLet X F K) = yb_let (natv X) (yod_op F) (yod_term K) $;
+theorem yod_termDo (F K: class): $ sx_isOOp F -> sx_isOTerm K -> yod_term (sx_oDo F K) = yb_do (yod_op F) (yod_term K) $;
+theorem yod_termBranch (C K J: class): $ sx_isNat C -> sx_isOTerm K -> sx_isOTerm J -> yod_term (sx_oBranch C K J) = yb_branch (natv C) (yod_term K) (yod_term J) $;
+theorem yod_termJump (B A: class): $ sx_isNat B -> sx_isList sxt_Nat A -> yod_term (sx_oJump B A) = yb_jump (natv B) (yod_args A) $;
+theorem yod_termJumpInd (V A: class): $ sx_isNat V -> sx_isList sxt_Nat A -> yod_term (sx_oJumpInd V A) = yb_jumpInd (natv V) (yod_args A) $;
+theorem yod_termExit (C: class): $ sx_isNat C -> yod_term (sx_oExit C) = linux_amd64_exit (natv C) $;
+--| The first arguments of `ref_new` are from position 2, after the object
+theorem yod_termNew (R B J A C D: class): $ ((sx_isNat R /\ sx_isNat B) /\ (sx_isNat J /\ sx_isList sxt_Nat A)) /\ (sx_isNat C /\ sx_isList sxt_Nat D) ->
+  yod_term (sx_oNew R B J A C D) = yo_new (natv R) (natv B) (natv J) (sxd_from1 (yod_args A)) (natv C) (yod_args D) $;
+--| OBlock to `pr S K`, the parameter types from position 1; a program to its blocks from 0
+def yod_block (X: class): class = $ pr (sxd_from1 (yod_ty (sx_arg1 X))) (yod_term (sx_arg2 X)) $;
+theorem yod_blockEq (X Y: class): $ X = Y -> yod_block X = yod_block Y $;
+theorem yod_blockSet (X: class): $ ws_isSet (yod_block X) $;
+theorem yod_blockBlock (S K: class): $ yod_block (sx_oBlock S K) = pr (sxd_from1 (yod_ty S)) (yod_term K) $;
+def yod_blockE {.x: set}: class = $ sxb_fn x (yod_block x) $;
+def yod_prog (X: class): class = $ sxb_lst sym_Nil yod_blockE sxd_consK mz X $;
+theorem yod_progNil: $ yod_prog sx_Nil = mz $;
+theorem yod_progCons (H L: class): $ sx_isOBlock H -> sx_isList sxt_OBlock L -> yod_prog (sx_Cons H L) = sxd_cons (yod_block H) (yod_prog L) $;

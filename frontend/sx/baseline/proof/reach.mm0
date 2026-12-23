@@ -1,0 +1,3 @@
+import "construct.mm0";
+theorem skd_varRule (I T P R B: class): $ skd_code P B T -> skd_ruleVar I T P R B $;
+theorem skd_fieldRule (I T P R B: class): $ skd_code P B T -> skd_ruleField I T P R B $;

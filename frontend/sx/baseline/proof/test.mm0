@@ -1,0 +1,3 @@
+import "push.mm0";
+import "lengths.mm0";
+theorem skd_testRule (I T P R B: class): $ skd_code P B T -> skd_ruleTest I T P R B $;

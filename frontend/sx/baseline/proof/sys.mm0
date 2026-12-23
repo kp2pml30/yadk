@@ -1,0 +1,23 @@
+import "values.mm0";
+import "../../../../backend/amd64-bootstrap/proof/scmem.mm0";
+--| A let of mmap: whatever Linux answers, the run goes on in silence
+theorem skr_letMmap (Q: wff) (I T P R H M G B X N C J: class) {r m v i e d: set} (hX: $ xSet X $) (hN: $ xSet N $) (hJ: $ xSet J $)
+  (at: $ Q -> skv_is G N (pr (yb_bv u40) C) /\ pNat C $)
+  (go: $ Q /\ linux_amd64_mmapRel M C r m -> skr_run I T P R H m (yb_set G X (pr (yb_bv u40) r)) J B $):
+  $ Q -> skr_run I T P R H M G (yb_let X (linux_amd64_mmap N) J) B $;
+--| A let of read: `T` does what the call did, whatever that was
+theorem skr_letRead (Q: wff) (I T P R H M G B X F A N Y U C J: class) {r m v i e d: set} (hX: $ xSet X $) (hF: $ xSet F $)
+  (hA: $ xSet A $) (hN: $ xSet N $) (hJ: $ xSet J $)
+  (at: $ Q -> (skv_is G F (pr (yb_bv u40) Y) /\ skv_is G A (pr (yb_bv u40) U)) /\ skv_is G N (pr (yb_bv u40) C) $)
+  (buf: $ Q -> (pNat Y /\ pNat U) /\ (pNat C /\ mem_raw_writable M U C) $)
+  (go: $ Q /\ linux_amd64_readRel M Y U C r m e ->
+    E. d (pr B (pr e d) e. T /\ skr_run I T P R H m (yb_set G X (pr (yb_bv u40) r)) J d) $):
+  $ Q -> skr_run I T P R H M G (yb_let X (linux_amd64_read F A N) J) B $;
+--| A let of write, which leaves the memory as it is
+theorem skr_letWrite (Q: wff) (I T P R H M G B X F A N Y U C J: class) {r m v i e d: set} (hX: $ xSet X $) (hF: $ xSet F $)
+  (hA: $ xSet A $) (hN: $ xSet N $) (hJ: $ xSet J $)
+  (at: $ Q -> (skv_is G F (pr (yb_bv u40) Y) /\ skv_is G A (pr (yb_bv u40) U)) /\ skv_is G N (pr (yb_bv u40) C) $)
+  (buf: $ Q -> (pNat Y /\ pNat U) /\ (pNat C /\ mem_raw_readable M U C) $)
+  (go: $ Q /\ linux_amd64_writeRel M Y U C r e ->
+    E. d (pr B (pr e d) e. T /\ skr_run I T P R H M (yb_set G X (pr (yb_bv u40) r)) J d) $):
+  $ Q -> skr_run I T P R H M G (yb_let X (linux_amd64_write F A N) J) B $;

@@ -1,0 +1,8 @@
+import "result.mm0";
+--| Block 13 with the octets of the result in the buffer, whatever Linux answers to each write: the run exits with 3, or with 0
+--| when all octets are written. Without any it exits with 0 at once
+theorem skl_written {i s: set} (F: class i) (Q: wff i s) (I P R H U: class) (m: set)
+  (buf: $ Q -> skm_buf m U u100000000 (io_low s) $) (high: $ Q -> ~ paLT u800000000000 (pAdd U u100000000) $)
+  (b2: $ Q -> skv_is P u2 (pr (sxd_from1 mz) skb_2) $)
+  (b13: $ Q -> skv_is P (Tb1 (Tb0 (Tb1 u1))) (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) skb_13) $):
+  $ Q -> skr_run I (io_step i F) P R H m (skl_env U (pAdd U (x_len (io_low s)))) skb_13 (io_result (io_ok s) mz) $;

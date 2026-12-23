@@ -1,0 +1,11 @@
+import "get.mm0";
+import "jumpty.mm0";
+--| The block `S`, `T` as the machine with objects has it, and its lowered one
+def obl_blockOf (S T: class): class = $ pr (sxd_from1 (yod_ty S)) (yod_term T) $;
+def obl_loweredOf (S T: class): class = $
+  pr (sxd_from1 (sxd_ty (obl_sig S))) (sxd_term (ol_term T (ol_params S (sx_B1 sx_Z)))) $;
+--| Block by block, the program `X` and its lowered one have those of 1 typed block that the lowering takes
+def obl_typedBlock (S T: class): wff = $ (sx_isList__OTy S /\ sx_isOTerm T) /\ ol_fits T = sx_True $;
+def obl_matched (X: class) (.i .w .s .t: set): wff = $ A. i A. w (pr i w e. yod_prog X -> E. s E. t (obl_typedBlock s t /\
+  (w = obl_blockOf s t /\ pr i (obl_loweredOf s t) e. sxd_prog (ol_blocks X)))) $;
+theorem obl_blocksMatched (X: class): $ sx_isList sxt_OBlock X /\ ol_fits_all X = sx_True -> obl_matched X $;
