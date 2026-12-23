@@ -20,7 +20,7 @@
 		(define (hyps-of t) (if (eq? (car t) 'wi) (cons (cadr t) (hyps-of (caddr t))) '()))
 		(define (conj ps) (if (null? (cdr ps)) (car ps) (list 'wa (car ps) (conj (cdr ps)))))
 		(define node-head '(ax_mp sx_headNode Teqcom))
-		(define (form-row env type con)
+		(define (form-row env type prefix con)
 			(let* ((rule (statement env (cat type "_" con))) (hyps (hyps-of rule)) (n (length hyps)) (whole (last-of rule)))
 				(define (part i) (if (= i (- n 1)) (foldr (λ (_ p) `(Lsyl anr ,p)) 'anrr (iota 0 1 i)) `(Lsyl anl ,(foldr (λ (_ p) `(Lsyl anr ,p)) 'anrr (iota 0 1 i)))))
 				(define (moved i) `(mpbid (La1i (ax_mp ,(cat "sx_arg" (number->string (+ i 1)) "Node") sx_indCong)) ,(part i)))
@@ -33,9 +33,11 @@
 						(other (rest-of (car (caddr t)) 3) `(mEqTrd (La1i ,node-head) (mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode))))))
 				(define (cases t) (if (eq? (car t) 'or) `(eord ,(cases (cadr t)) ,(cases (caddr t))) `(exp ,(leaf t))))
 				(list 'local
-					(list 'theorem (cat "obl_form" (rest-of con 1)) (list-ref (env-thm env (cat type "_" con)) 2) '() (list 'wi whole (conj hyps)))
+					(list 'theorem (cat prefix (rest-of con 1)) (list-ref (env-thm env (cat type "_" con)) 2) '() (list 'wi whole (conj hyps)))
 					`(Lmpd ,(cat type "Inv") ,(cases (caddr (statement env (cat type "Inv"))))))))
 		(generate F
 			(λ (env mutation)
-				(append (map (λ (c) (form-row env 'sx_isOTerm c)) '(oLet oDo oBranch oJump oJumpInd oExit oNew))
-					(map (λ (c) (form-row env 'sx_isOOp c)) '(oB oAddr oToAny oCast oSame oGet oSet oLoad oStore)))))))
+				(append (map (λ (c) (form-row env 'sx_isOTerm "obl_form" c)) '(oLet oDo oBranch oJump oJumpInd oExit oNew))
+					(map (λ (c) (form-row env 'sx_isOOp "obl_form" c)) '(oB oAddr oToAny oCast oSame oGet oSet oLoad oStore))
+					(map (λ (c) (form-row env 'sx_isBOp "obl_formB" c))
+						'(bConst bAddr bAdd bSub bEq bLtu bZext bTrunc bShl bLshr bLoad bStore bForget bRead bWrite bMmap)))))))

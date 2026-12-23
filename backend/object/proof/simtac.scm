@@ -1,0 +1,41 @@
+# Proofs of `yb_layout P D -> obl_sims P D Q L S`, by the form of S. In the context there are the layout, the states and the
+# step of the program, then D facts more
+(define-library (backend object proof simtac)
+	(import (owl toplevel) (backend object proof tac) (only (backend object proof text) op-decoder))
+	(export V mps congr elim guard inbody typed binds known fits store env a-is step sims sim-let let-parts lower-b as-op ms2-set)
+	(begin
+		(define V 'xSetS)
+		(define (mps f . args) (fold (λ (acc a) `(Lmpd ,a ,acc)) `(Lsyl ,f ,(car args)) (cdr args)))
+		(define (congr name . eqs) `(Lsyl ,name ,(foldr (λ (p q) (if q (list 'iand p q) p)) #f eqs)))
+		(define (elim names p) (foldr (λ (x p) `(!! opsElim ,x ,p)) `(exp ,p) names))
+		(define (ms2-set p) `(obl_msSetC (obl_msSetC ,p)))
+		(define (part . path) (λ (d . more) (apply pth (cons (up d) (cons 'anll (cons 'anr (append path more)))))))
+		(define (guard d) `(Lsyl anll ,(up d)))
+		(define (states . path) (λ (d . more) (apply pth (cons (up d) (cons 'anlr (append path more))))))
+		(define inbody (states 'anl 'anl))
+		(define typed (states 'anl 'anl 'anl 'anl))
+		(define binds (states 'anl 'anl 'anr 'anl))
+		(define known (states 'anl 'anl 'anr 'anr 'anl))
+		(define fits (states 'anl 'anl 'anr 'anr 'anr))
+		(define store (states 'anl 'anr 'anl))
+		(define env (states 'anl 'anr 'anr))
+		(define a-is (states 'anr 'anl))
+		(define (step d) `(sylc xElL (Lsyl xEq1 ,((states 'anr 'anr) d)) (Lsyl anr ,(up d))))
+		(define (sims p) `(!! obl_simsI a0 b0 e0 m0 t0 h0 n0 g0 v0 p0 q0 r0 ,p))
+		# the types of the operands of the op of a let, by its forms, the outermost first
+		(define (let-parts . forms) (λ (d) (fold (λ (p f) `(Lsyl ,f ,p)) `(Lsyl anl (Lsyl anr (Lsyl obl_formLet ,(typed d)))) forms)))
+		(define (lower-b eq) `(La1i (Teqtr obq_letB (ax_mp mEqId (ax_mp ,eq (ax_mp mEqId sx_bLet_eq))))))
+		(define (as-op p) `(sylc xPairEq ,same ,p))
+		# A let of an op with the set OP-SET that YOD decodes to, lowered to the 1 op B by LOWERED, with the types FACTS of its names.
+		# (BODY OP TO): (OP D) is the op of the step, and (TO D SETS VALUE FACTS DOES) ends the proof by obl_letTo
+		(define (sim-let op-set yod lowered b facts body)
+			(let ((op (λ (d) (fst (at d 1)))) (to-r (λ (d) (pth (at d 1) 'anr 'anr))))
+				(define (to d sets value known does)
+					(let ((r ((op-decoder (facts d)) b)))
+						(mps `(obl_letTo ,@sets)
+							`(iand (iand ,(guard d) (iand ,(inbody d) (iand ,(store d) ,(env d)))) (mEqTrd ,(a-is d) ,(congr 'congr_yb_state same same
+								`(mEqTrd ,(mps 'obl_textLet `(iand (iand ,(typed d) ,(binds d)) ,same) `(iand ,(lowered d) ,(car r)))
+									(sylc xPairEq ,same (sylc xPairEq ,same (sylc xPairEq ,(cdr r) ,same)))))))
+							`(iand (Lsyl anr ,(up d)) ,(to-r d))
+							value `(iand ,known ,does))))
+				(sims `(Lmpd ,(mps `(!! obl_letStep v2 n2 i2 e2 ,op-set) `(iand ,(typed 0) ,yod) (step 0)) ,(elim '(v2 n2 i2 e2) (body op to))))))))

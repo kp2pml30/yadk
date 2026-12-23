@@ -35,14 +35,14 @@
 			(let ((form `(Lsyl obl_formBranch ,(pth 'anl 'anl))) (fits `(Lsyl obl_ifThen (mEqTrd (opsSym (Lsyl obq_fitsBranch ,(pth 'anl 'anl))) ,(pth 'anl 'anr)))))
 				`(iand (iand (iand ,(pth form 'anr 'anl) ,(fst fits)) anr) (iand (iand ,(pth form 'anr 'anr) ,(snd fits)) anr))))
 
-		(theorem F pub obl_textLet ((B K class) (e x f k set))
+		(theorem F pub obl_textLet ((B K f class) (e x k set))
 			#"(sx_isOTerm (sx_oLet x f k) /\ sx_isList sxt_OBind e) /\ K = ol_term k (sx_Cons (sx_kBind x (ol_result f)) e) -> ol_let (ol_x x) f e K = sx_bLet (ol_x x) B K /\ sx_isBOp B -> sxd_term (ol_term (sx_oLet x f k) e) = yb_let (ms (ms (natv x))) (sxd_op B) (sxd_term K)"
 			(let* ((typed 'anll) (form `(Lsyl obl_formLet (Lsyl anl ,typed))) (x-ty (pth form 'anl))
 					(rest-ty `(mpbird (Lsyl sx_indCong anlr) (sylc ol_termTy ,(pth form 'anr 'anr)
 						(sylc sx_isList_Cons (Lsyl sx_isOBind_el (sylc sx_isOBind_kBind ,x-ty (Lsyl ol_resultTy ,(pth form 'anr 'anl)))) (Lsyl anr ,typed))))))
 				`(exp (mEqTrd (Lsyl congr_sxd_term (mEqTrd (sylc obq_termLet (Lsyl anl ,typed) (Lsyl anr ,typed)) (mEqTrd ,(mps 'ol_letEq same same same '(opsSym anlr)) anrl)))
 					(mEqTrd ,(mps 'sxd_termLet `(Lsyl ol_xTy ,x-ty) 'anrr rest-ty) (sylc xPairEq ,same (sylc xPairEq (Lsyl obl_xVal ,x-ty) ,same)))))))
-		(theorem F pub obl_textDo ((B class) (e f k set))
+		(theorem F pub obl_textDo ((B f class) (e k set))
 			#"sx_isOTerm (sx_oDo f k) /\ sx_isList sxt_OBind e -> ol_do f e (ol_term k e) = sx_bDo B (ol_term k e) /\ sx_isBOp B -> sxd_term (ol_term (sx_oDo f k) e) = yb_do (sxd_op B) (sxd_term (ol_term k e))"
 			`(exp (mEqTrd (Lsyl congr_sxd_term (mEqTrd (Lsyl (imp obq_termDo) anl) anrl))
 				,(mps 'sxd_termDo 'anrr '(sylc ol_termTy (Lsyl anr (Lsyl obl_formDo anll)) anlr)))))
@@ -62,7 +62,7 @@
 
 		(theorem F obl_nextG ((S R L A G P Q K G2 class) (m b set)) #"G2 = G -> obl_next S R L A G P Q K m b -> obl_next S R L A G2 P Q K m b"
 			(named `(exp (!! iald g1 (exp (Lmpd (mpbid ,(congr 'congr_obl_env same same 'anll same same same) anr) (Lsyl (!! eal g1) anlr)))))))
-		(theorem F pub obl_letTo ((P D L Q F T Y U Z class) (a b e m t h n g v p q x f k r v2 n2 i2 e2 set) (hF #"xSet F") (hT #"xSet T") (hY #"xSet Y") (hU #"xSet U") (hZ #"xSet Z"))
+		(theorem F pub obl_letTo ((P D L Q F T Y U Z f class) (a b e m t h n g v p q x k r v2 n2 i2 e2 set) (hF #"xSet F") (hT #"xSet T") (hY #"xSet Y") (hU #"xSet U") (hZ #"xSet Z"))
 			(str "(yb_layout P D /\\ (obl_inBody (sx_oLet x f k) e g /\\ (obl_store m n h L v p q /\\ obl_env L v g t p q))) /\\ a = yb_state m t (yb_let (ms (ms (natv x))) F (sxd_term (ol_term k (sx_Cons (sx_kBind x (ol_result f)) e)))) -> "
 				"pr b r e. yo_step Q /\\ r = pr e2 (yo_state i2 n2 (yb_set g (natv x) v2) (yod_term k)) -> v2 = pr T Y /\\ (i2 = h /\\ (n2 = n /\\ e2 = mz)) -> "
 				"(obl_knownAt (ol_result f) T Y /\\ obl_fitsVal (pr T Y)) /\\ (obl_does P D F t m U Z /\\ obl_val L v (pr T Y) (pr U Z)) -> obl_meets P D Q L a b")

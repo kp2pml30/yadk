@@ -14,17 +14,17 @@ theorem obl_letGood (S E T W L M H A P Q f: class) (g x k d: set) (hT: $ xSet T 
 theorem obl_inDo (E G f k: class): $ obl_inBody (sx_oDo f k) E G -> obl_inBody k E G $;
 theorem obl_inBranch (E G c k j: class): $ obl_inBody (sx_oBranch c k j) E G -> obl_inBody k E G /\ obl_inBody j E G $;
 --| What a let and a do that become 1 op decode to
-theorem obl_textLet (B K: class) (e x f k: set):
+theorem obl_textLet (B K f: class) (e x k: set):
   $ (sx_isOTerm (sx_oLet x f k) /\ sx_isList sxt_OBind e) /\ K = ol_term k (sx_Cons (sx_kBind x (ol_result f)) e) ->
     ol_let (ol_x x) f e K = sx_bLet (ol_x x) B K /\ sx_isBOp B ->
     sxd_term (ol_term (sx_oLet x f k) e) = yb_let (ms (ms (natv x))) (sxd_op B) (sxd_term K) $;
-theorem obl_textDo (B: class) (e f k: set): $ sx_isOTerm (sx_oDo f k) /\ sx_isList sxt_OBind e ->
+theorem obl_textDo (B f: class) (e k: set): $ sx_isOTerm (sx_oDo f k) /\ sx_isList sxt_OBind e ->
   ol_do f e (ol_term k e) = sx_bDo B (ol_term k e) /\ sx_isBOp B -> sxd_term (ol_term (sx_oDo f k) e) = yb_do (sxd_op B) (sxd_term (ol_term k e)) $;
 theorem obl_doStep (Q O f: class) (h n g k r: set) {v2 n2 i2 e2: set} (hO: $ xSet O $):
   $ sx_isOTerm (sx_oDo f k) /\ yod_op f = O -> pr (yo_state h n g (yod_term (sx_oDo f k))) r e. yo_step Q ->
     E. v2 E. n2 E. i2 E. e2 (yo_op Q O h n g v2 i2 n2 e2 /\ (v2 = mz /\ r = pr e2 (yo_state i2 n2 g (yod_term k)))) $;
 --| An op of 1 outcome in the output for one of the program that gives a value
-theorem obl_letTo (P D L Q F T Y U Z: class) (a b e m t h n g v p q x f k r v2 n2 i2 e2: set) (hF: $ xSet F $) (hT: $ xSet T $)
+theorem obl_letTo (P D L Q F T Y U Z f: class) (a b e m t h n g v p q x k r v2 n2 i2 e2: set) (hF: $ xSet F $) (hT: $ xSet T $)
   (hY: $ xSet Y $) (hU: $ xSet U $) (hZ: $ xSet Z $):
   $ (yb_layout P D /\ (obl_inBody (sx_oLet x f k) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q))) /\
       a = yb_state m t (yb_let (ms (ms (natv x))) F (sxd_term (ol_term k (sx_Cons (sx_kBind x (ol_result f)) e)))) ->
