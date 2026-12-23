@@ -1,0 +1,29 @@
+{
+	"spec": [
+		[
+			"nil-has-the-number-of-cons",
+			"(slk_name sym_Nil (Tb1 (Tb1 mz)) (slk_name sym_Cons (Tb0 (Tb0 (Tb1 mz)))",
+			"(slk_name sym_Nil (Tb0 (Tb0 (Tb1 mz))) (slk_name sym_Cons (Tb1 (Tb1 mz))"
+		],
+		[
+			"gives-its-input-alone",
+			"<-> v = slk_val cat_prog_table (cat_main x)) $;",
+			"<-> v = slk_val cat_prog_table x) $;"
+		]
+	],
+	"source": [
+		[
+			"the-number-of-another-constructor",
+			[["frontend/sx/link/gen.scm", "(list 'slk_gvCon NAMES he (head-set s1) (number-at s1)", "(list 'slk_gvCon NAMES he (head-set s1) (number-at 'err)"]],
+			"frontend/sx/link/pilot/cat",
+			"cat_prog_r1"
+		],
+		[
+			"the-export-of-another-main",
+			[["frontend/sx/link/pilot/cat.scm", "(define-fn (main (input (List Nat))) Out `(ok ,input))", "(define-fn (main (input (List Nat))) Out `(ok (Cons 0 ,input)))"]],
+			"frontend/sx/link/pilot/cat",
+			"-",
+			"the variable"
+		]
+	]
+}
