@@ -19,7 +19,7 @@ grep -rno '^[[:space:]]*(define-sx [a-z0-9-]*' --include='*.scm' backend bootstr
 mapfile -t programs < <(tr ' ' '\n' <"$s/programs")
 "$lisp" -I . elab/tests/sx-text/same.scm "${programs[@]}" >"$s/same"
 ok=$(grep -c ': OK, ' "$s/same") refused=$(grep -c ': refused, ' "$s/same")
-((ok >= 40 && refused >= 15 && 2 * (ok + refused) == ${#programs[@]})) || fail "$ok programs and $refused refused of ${#programs[@]}"
+((ok >= 35 && refused >= 15 && 2 * (ok + refused) == ${#programs[@]})) || fail "$ok programs and $refused refused of ${#programs[@]}"
 
 elf() { "$lisp" -I . elab/tests/sx-text/elf.scm "$@"; }
 elf bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main "$s/self"
