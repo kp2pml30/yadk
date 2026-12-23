@@ -49,18 +49,26 @@ at fae981bae14809d91f9bc2d63852d461f331d161][abi].
   outside read destinations. The successful four-byte count store is last,
   even over descriptors or buffers. Failure skips that store; aliased bytes
   can still change. See `tools/witx-docs.md:40-58`, `tools/witx/src/abi.rs:748-782`.
-- Rejection before I/O may trap or silently return any nonzero Preview 1
-  errno (1-76), independently of Linux error numbering. Even after a count,
-  the call may fail, e.g. on the result pointer. Keep the event and effects,
-  then return errno or use token `u1` to trap. Both `wp1_io` and `wp1_failed`
-  deliberately permit traps **even with valid pointers**: we place no
-  reliability assumption on the host or backing stream. A YAIR refinement
-  cannot exclude these traps by proving bounds alone; it would need a
-  stronger host contract or corresponding source behavior.
-- Token `mz` always admits rejection on fd calls, without decoding pointers;
-  `u1` always traps without re-decoding memory or repeating I/O. Exit always
-  admits termination. Thus typed linked calls have a reply without host
-  totality premises or fallback UB. This is not a general progress proof.
+- Before or after I/O, the host may return any nonzero Preview 1 errno
+  (1-76), independently of Linux error numbering, or abort silently.
+  `w32_hostAbort` ends the run with no event, not a return, trap or exit.
+  Neither rejection nor abort erases a preceding I/O event or its effects.
+- Visible fd traps are permitted exactly for `wp1_fault` at call time:
+  either the list or result pointer is not four-byte aligned, the complete
+  `8*K`-byte list or four-byte result is out of bounds, or any nonempty
+  buffer is out of bounds. Buffers need no alignment. For K=0 the list
+  may start at memory end but not beyond it without fault. These checks
+  permit traps, not mandatory rejection: unaligned or unused pointers can
+  still succeed where the transfer rules allow it.
+- Bounds and alignment in the original memory exclude visible fd traps.
+  A read clobbering a later descriptor can make a live access fail, but
+  cannot introduce a call-time fault or repair one for this decision.
+  Fresh token `mz` permits immediate rejection, abort or, on fault, trap.
+  After I/O, `wp1_failed` uses the original bytes to authorize token `u1`
+  for a visible trap; `u2` for silent abort is always available. Each token
+  only delivers its outcome, without rechecking memory or repeating I/O.
+  Exit always admits termination. No host totality premise or fallback UB
+  is used; this is not a general progress proof.
 
 ## Host differences and policy
 

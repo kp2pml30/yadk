@@ -50,7 +50,7 @@ rule families to definitions, not theorems or a claim of equivalence to Wasm 3.0
 | Structured control (`control.mm0`, `base.mm0`) | [Contexts][ctx], [unreachable/nop][param], [blocks and branches][ctrl], [function label][vfunc], [traps][trap] | `w32_unreachable`, `w32_nop`, `w32_block`, `w32_loop`, `w32_if`, `w32_br`, `w32_brIf`, `w32_brTable`, `w32_return`. Blocks carry resolved multi-value signatures. `w32_enter` isolates the label's stack, saving operands below the parameters in `w32_label`; `w32_leave` takes exactly the declared results. `w32_branch` trims the active stack and jumps directly by depth: block/if takes results, loop takes parameters and keeps the target label, function label routes to return. `w32_tableDepth` selects unsigned index or default; `w32_i32At` and `w32_takeTyped` check operands. `w32_controlStep` uses `w32_fetch` on `w32_run`; `w32_trapEvent`/`w32_trap` collapse trap propagation into one visible event and terminal state. |
 | Invocation, indirect and tail calls (`invoke.mm0`, `control.mm0`) | [Call and return steps][calls], [table lookup][tableget], [reference cast][cast], [call typing][vcalls] | `w32_call`, `w32_callIndirect`, `w32_returnCall`, `w32_returnCallIndirect`; `w32_typeAt` and `w32_indirect` resolve table 0 against the expected **structural** signature, not type-index identity. Out-of-range, null and signature mismatch trap. `w32_callStep`/`w32_callApply` call `w32_invoke`/`w32_enterFunc`: a defined callee has fresh operands and labels, zero extra locals, and a `w32_funcLabel`; an import starts `w32_pending` with `w32_importId`. `w32_frameDone`, `w32_returnStep` and `w32_resume` deliver results from return or fallthrough through `w32_toCaller`, `w32_afterStart` or `w32_afterRequest`; `w32_request` packages the resolved optional invocation. |
 | Allocation and boot (`init.mm0`) | [Allocation][alloc], [instance index spaces and exports][allocmod], [active segments][act], [table.init][tableinit], [memory.init][meminit], [instantiate and invoke][instantiate] | `w32_allocStore` allocates zero memory, a null table and normalized global cells once. `w32_boot`, `w32_bootElems`, `w32_bootData` and `w32_bootStep` sequence active elements before active data, each in declaration order. `w32_bootElemStep`/`w32_bootDataStep` use `w32_initSegment` for whole-segment writes with natural bounds, including empty segments. OOB traps before dispatch; no segment instances remain for runtime use. `w32_exportRequest`/`w32_resolveRequest`/`w32_bootInvoke` resolve the optional named function request, then enter module start if present. Start must have `[] -> []` and return successfully before the external entry runs. With neither, successful boot completes with no results. |
-| Imported calls (`host.mm0`) | [Abstract host code][hostcode], [host outcomes and contract][hostprose] | `w32_hostInput`, `w32_hostReply`, `w32_hostIO`, `w32_hostStep`; `w32_hostContinue`, `w32_hostReturn`, `w32_hostExit`, `w32_hostTrap`. The event and action protocol is a local embedding choice, described below. |
+| Imported calls (`host.mm0`) | [Abstract host code][hostcode], [host outcomes and contract][hostprose] | `w32_hostInput`, `w32_hostReply`, `w32_hostIO`, `w32_hostStep`; `w32_hostContinue`, `w32_hostReturn`, `w32_hostExit`, `w32_hostTrap`, `w32_hostAbort`. The event and action protocol is a local embedding choice, described below. |
 | Trace adapter (`machine.mm0`) | Local design on [`model/trace.mm0`](../../trace.mm0), not a SpecTec judgement | `w32_step` dispatches the raw live-state relations, including `w32_doneStep`; `w32_steps` packages `(state, (event, next state))`; `w32_starts` is the raw boot singleton and `w32_traces` collects its histories for a fixed module, host and optional request. |
 
 ## Validation and admission
@@ -103,11 +103,13 @@ vector, one event or silence, and an action. Continue retains the pending call
 with the supplied token; return checks result types and resumes its continuation.
 This allows a later host policy to perform multiple Linux-shaped read/write
 interactions within one import. Exit emits a Linux-shaped exit and ends the run;
-host trap emits the distinct semantic trap and ends the run. Continue and
-return preserve the table and globals. The [Linux event definitions][linux] are
+host trap emits the distinct semantic trap and ends the run. Host abort is a
+separate action: only silence and terminal state `mz` are accepted. It retains
+prior events without emitting a trap or completion. Continue and return
+preserve the table and globals. The [Linux event definitions][linux] are
 reused for event shapes, including counts and errors; the shapes do not enforce
 buffer addresses, correspondence between event bytes and memory changes, or
-an import's meaning. There is no WASI ABI or host implementation here.
+an import's meaning. See [WASI Preview 1](WASI.md) for a concrete policy.
 
 Normal completion enters `w32_done A` (state tag 3) after the external request
 returns, after start returns with no request, or after initialization if there
@@ -118,8 +120,7 @@ For an imported return, any read/write event on that return precedes the
 completion event. A host exit ends with its Linux-shaped event, not completion.
 Instruction/boot traps and explicit host traps emit `w32_trapEvent` (`pr u2 mz`)
 and end without completion. The terminal state `mz` alone does not imply success.
-Completion is not Linux exit status 0; a later command wrapper can map it to
-that event.
+Completion is not Linux exit status 0, including for WASI `_start`.
 
 An admitted non-tail invocation (including start and external entry) or an
 admitted import invocation may end silently at `mz` instead of entering the
