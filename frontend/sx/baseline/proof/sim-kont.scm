@@ -12,7 +12,7 @@
 		(only (frontend sx baseline proof sim-rel) term closed any anys leaf-cong leaf-set)
 		(frontend sx baseline proof tac)
 		(prefix (only (frontend sx baseline proof sim-rel) F) frontend/sx/baseline/proof/sim-rel:))
-	(export F exs whole-frame args-text)
+	(export F exs above whole-frame args-text)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/sim-kont"))
 		(import-unit F frontend/sx/baseline/proof/sim-rel:F)

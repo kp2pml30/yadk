@@ -9,7 +9,7 @@
 		(only (frontend sx baseline proof queue-loop) facts)
 		(frontend sx baseline proof tac)
 		(prefix (only (frontend sx baseline proof sim-kont) F) frontend/sx/baseline/proof/sim-kont:))
-	(export F show)
+	(export F show add subst split-facts prove thm-name)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/sim-steps"))
 		(import-unit F frontend/sx/baseline/proof/sim-kont:F)

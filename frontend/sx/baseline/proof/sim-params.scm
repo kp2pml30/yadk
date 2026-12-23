@@ -7,6 +7,8 @@
 		(only (frontend sx baseline proof queue-calls) calls)
 		(only (frontend sx baseline proof queue-loop) clash-nodes facts by)
 		(only (frontend sx baseline proof sim-rel) closed anys rule-in spec by-number val-set)
+		(only (frontend sx baseline proof sim-kont) above)
+		(only (frontend sx baseline proof queue-run) exists)
 		(frontend sx baseline proof tac)
 		(prefix (only (frontend sx baseline proof sim-types) F) frontend/sx/baseline/proof/sim-types:))
 	(export F)
@@ -164,4 +166,27 @@
 					(exp (exp (exp ,(in (closed 'sx_pArg_set V V) '(Lsyl sksParArg (iand (iand (Lsyl (Lsyl anl anl) anl) (Lsyl anr anl)) (Lsyl (!! sx_abE q v sksParC) (Lsyl sx_elOf anr))))))))))))
 		(theorem F sksParams ((X V H L S class) (g z set) (bound k set) (hv #"xSet V") (hh #"xSet H") (hl #"xSet L") (hs #"xSet S"))
 			(string-append "sx_isSPat X /\\ " (pushed "X" "V" "H" "L" "S") " -> E. k " (bound-to "X" "V" "H" "L"))
-			'(Lmpd anr (Lsyl (!! sksParE v2 h2 l2 s2 k hv hh hl hs) (Lsyl sksParAll anl))))))
+			'(Lmpd anr (Lsyl (!! sksParE v2 h2 l2 s2 k hv hh hl hs) (Lsyl sksParAll anl))))
+
+		# -- The frame of a function at its start: the return block to U with W below it, and the parameters
+
+		(theorem F sksEnvFrame ((E S class) (he #"xSet E") (hs #"xSet S")) #"sks_env (sx_vAnon sx_vNone) mz (pr E S)"
+			`(ax_mp tru ,(wits `((v1 sx_vNone_set) (g1 ,(num 0)) (s1 hs))
+				`(mpbid (Lsyl congr_sks_env (iand (Lsyl sx_vAnon_eq ,(at 3 1)) (iand ,(at 3 2) (sylc xPairEq ,refl ,(at 3 3)))))
+					(Lsyl (sksEnvAnonI he) (mpbird (Lsyl congr_sks_env (iand ,(at 3 1) (iand ,(at 3 2) ,refl))) (La1i sksEnvNoneI)))))))
+		(theorem F sksSize1 () #"natv (sk_size (sx_vAnon sx_vNone)) = natv (sx_B1 sx_Z)"
+			(let ((ty 'sx_isSEnv_vNone))
+				`(mEqTr (mEqTr (ax_mp ,ty sksSizeA) (mEqTr (ax_mp sksSize0 Tsuceq) (Teqcom Tb10)))
+					(ax_mp (mEqTr (ax_mp sx_isNat_Z natv_B1) (ax_mp natv_Z Tb1eq)) Teqcom))))
+		(theorem F sksCallee ((Q A X U W L C class) (g z set) (bound k x2 k2 l2 set) (hu #"xSet U") (hw #"xSet W") (hl #"xSet L") (hc #"xSet C"))
+			(string-append "((sx_isSPat X /\\ sk_params X (sx_vAnon sx_vNone) = sx_Some g) /\\ skd_push (natv (sk_count X)) L (pr (skd_ret U) W) z) /\\ "
+				(above "C" "U" "W" "sks_kont Q A k2 x2 W C")
+				" -> E. k ((sxm_binds (srd_pat X) L mz k /\\ sks_env g k z) /\\ sks_kont Q A (sx_kRet (sx_B1 sx_Z)) g z C)")
+			(let ((stack `(xSetP (xSetP ,(num 0) hu) hw)) (push '(Lsyl anr anl)) (given '(Lsyl anl anl)))
+				(map-ex '(k) `(Lsyl (!! sksParams k (ax_mp sx_vNone_set sx_vAnon_set) ,(num 0) hl ,stack)
+						(iand (Lsyl anl ,given) (iand (iand (iand (La1i (ax_mp sx_isSEnv_vNone sx_isSEnv_vAnon)) (Lsyl anr ,given)) (La1i (sksEnvFrame (xSetP ,(num 0) hu) hw))) ,push)))
+					`(iand (Lsyl anl anr) (Lsyl (sksRetI (ax_mp sx_Z_set sx_B1_set) ,V ,V hc)
+						,(exists '(d u w) '(!! sksFrameWC x2 k2 l2) '((La1i sxd_natvSet) (La1i hu) (La1i hw))
+							`(iand (iand (mEqTrd ,(snd 'anr) (sylc pAddEq (La1i sksSize1) ,refl))
+									(Lsyl (sksUnpushed hl ,stack ,V) (iand (Lsyl sksCountNat (Lsyl (Lsyl anl ,given) anl)) (Lsyl ,push anl))))
+								(Lsyl anr anl))))))))))
