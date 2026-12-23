@@ -99,6 +99,16 @@
 		(cons (main-of "(match l (_ 'err 'err))") 'program) (cons (main-of "(match l (`(Cons ,a Nil) 'err))") 'program)
 		(cons (main-of "(let ((x l) (y x)) 'err)") 'program) (cons (main-of "(let ((x l) (x 2)) 'err)") 'program) (cons (main-of "(let (x) 'err)") 'program) (cons (main-of "(let ((x)) 'err)") 'program)
 		(cons (main-of "(let ((x l)) 'err 'err)") 'program)
+		# a parameter, a name of a `let` and of a pattern that is a function's, here `main` and one defined later, or a form's
+		(cons (string-append (main-of "(h l)") "(define-fn (h (g X)) Out (g g)) (define-fn (g (l X)) Out 'err)") 'program)
+		(cons (string-append (main-of "(h l)") "(define-fn (h (main X)) Out 'err)") 'program)
+		(cons (string-append (main-of "(h l)") "(define-fn (h (if X)) Out 'err)") 'program)
+		(cons (string-append (main-of "(h l)") "(define-fn (h (_ X)) Out 'err)") 'program)
+		(cons (string-append (main-of "(let ((g l)) 'err)") "(define-fn (g (l X)) Out 'err)") 'program)
+		(cons (main-of "(let ((match l)) 'err)") 'program) (cons (main-of "(let* ((x l) (main x)) 'err)") 'program)
+		(cons (main-of "(let* ((_ l)) 'err)") 'program)
+		(cons (string-append (main-of "(match l (g 'err))") "(define-fn (g (l X)) Out 'err)") 'program)
+		(cons (main-of "(match l (('Cons quote _) 'err) (_ 'err))") 'program) (cons (main-of "(match l ((or 'Nil main) 'err))") 'program)
 		# variables are not looked up before the compiler
 		(cons (main-of "x") 'compiler) (cons (main-of "main") 'compiler) (cons (main-of "_") 'compiler)
 		(cons (main-of "(match l ((or 'Nil ('Cons a _)) `(ok (Cons ,a Nil))))") 'compiler)

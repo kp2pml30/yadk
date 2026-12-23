@@ -3,7 +3,8 @@
 #   - a text is (define-type NAME (or SHAPE ...)) and (define-fn (F (X TYPE) ...) TYPE E) in any order. Function 0 gives its
 #     argument to the function `main`, the others are numbered from 1 in the order of the text
 #   - types mean nothing, but a constructor has to be in one: its number, and how many fields it has, come from there
-#   - a variable's number is its name's, so the innermost one of a name is meant
+#   - a variable's number is its name's, so the innermost one of a name is meant. The name of a function or a form is no
+#     variable's: where a parameter, a `let` or a pattern has it, the text is refused
 #   - `let` is `let*`: where they could differ, a name of a `let` again in a later binding of it, the text is refused
 #   - `if` is a match on 'True, else the second branch; an `or` in a pattern is a row for each alternative, all with 1 body
 # `None` for all else, among it: a name defined twice, a function or a constructor that is not there or has another number of
@@ -141,7 +142,7 @@
 							(_ 'Nil)))
 					('mPlain
 						(match d
-							(('dName x) (match (ex-at g x) ('wAny '(Cons pAny Nil)) (_ `(Cons (pVar ,x) Nil))))
+							(('dName x) (match (ex-at g x) ('wAny '(Cons pAny Nil)) ('wNone `(Cons (pVar ,x) Nil)) (_ 'Nil)))
 							(('dNumber i) `(Cons ,(ex-pnum i) Nil))
 							(('dPair ('dName w) l)
 								(match (ex-at g w)
@@ -187,14 +188,17 @@
 					(('Some x) (match rows (('Some rs) (match bodies (('Some bs) `(Some (eMatch ,x ,rs ,bs))) ('None 'None))) ('None 'None)))
 					('None 'None)))
 			# the names of the bindings D, their values AS and the body
-			(define-fn (ex-let (d Datum) (as SExp) (body SExp)) (Option SExp)
+			(define-fn (ex-let (d Datum) (as SExp) (body SExp) (g Names)) (Option SExp)
 				(match d
 					('dNil `(Some ,body))
 					(('dPair ('dPair ('dName x) _) r)
-						(match as (('eArg a s) (match (ex-let r s body) (('Some e) `(Some (eLet ,x ,a ,e))) ('None 'None))) (_ 'None)))
+						(match (ex-at g x)
+							('wNone
+								(match as (('eArg a s) (match (ex-let r s body g) (('Some e) `(Some (eLet ,x ,a ,e))) ('None 'None))) (_ 'None)))
+							(_ 'None)))
 					(_ 'None)))
-			(define-fn (ex-lets (d Datum) (vs (Option SExp)) (body (Option SExp))) (Option SExp)
-				(match vs (('Some as) (match body (('Some e) (ex-let d as e)) ('None 'None))) ('None 'None)))
+			(define-fn (ex-lets (d Datum) (vs (Option SExp)) (body (Option SExp)) (g Names)) (Option SExp)
+				(match vs (('Some as) (match body (('Some e) (ex-let d as e g)) ('None 'None))) ('None 'None)))
 			(define-fn (ex-mentions (d Datum) (x Nat)) Bool
 				(match d (('dName y) (nat-eq x y)) (('dPair a r) (bool-or (ex-mentions a x) (ex-mentions r x))) (_ 'False)))
 			# none of the bindings D has the name of one before it
@@ -215,11 +219,11 @@
 									('wLet
 										(match xs
 											(('dPair bs ('dPair b 'dNil))
-												(if (ex-apart bs) (ex-lets bs (ex-walk bs '(mAll mSecond) g) (ex-walk b 'mPlain g)) 'None))
+												(if (ex-apart bs) (ex-lets bs (ex-walk bs '(mAll mSecond) g) (ex-walk b 'mPlain g) g) 'None))
 											(_ 'None)))
 									('wLets
 										(match xs
-											(('dPair cs ('dPair c 'dNil)) (ex-lets cs (ex-walk cs '(mAll mSecond) g) (ex-walk c 'mPlain g)))
+											(('dPair cs ('dPair c 'dNil)) (ex-lets cs (ex-walk cs '(mAll mSecond) g) (ex-walk c 'mPlain g) g))
 											(_ 'None)))
 									('wIf
 										(match xs
@@ -249,11 +253,13 @@
 
 			# -- The functions, in the order of the text
 
-			(define-fn (ex-params (d Datum)) (Option SPat)
+			(define-fn (ex-params (d Datum) (g Names)) (Option SPat)
 				(match d
 					('dNil '(Some pNil))
 					(('dPair ('dPair ('dName x) ('dPair _ 'dNil)) r)
-						(match (ex-params r) (('Some qs) `(Some (pArg (pVar ,x) ,qs))) ('None 'None)))
+						(match (ex-at g x)
+							('wNone (match (ex-params r g) (('Some qs) `(Some (pArg (pVar ,x) ,qs))) ('None 'None)))
+							(_ 'None)))
 					(_ 'None)))
 			(define-fn (ex-fun (params (Option SPat)) (body (Option SExp)) (rest (Option (List SFun)))) (Option (List SFun))
 				(match params
@@ -268,7 +274,7 @@
 								(match a
 									(('dPair _ ps)
 										(match e
-											(('dPair b 'dNil) (ex-fun (ex-params ps) (ex-walk b 'mPlain g) (ex-funs r g)))
+											(('dPair b 'dNil) (ex-fun (ex-params ps g) (ex-walk b 'mPlain g) (ex-funs r g)))
 											(_ 'None)))
 									(_ 'None)))
 							(_ (ex-funs r g))))
