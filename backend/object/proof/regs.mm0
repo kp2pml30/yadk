@@ -1,0 +1,37 @@
+import "jumps.mm0";
+--| The output with 2 values of its own, `Z` at the name 0 and `Y` at the name `K + 2`, each `mz` if it is not known. `G` has no `K`
+def obl_regs (L A G P Q K T Z Y: class): wff = $ obl_env L A G T P Q /\
+  ((Z = mz \/ pr mz Z e. T) /\ (Y = mz \/ pr (ms (ms K)) Y e. T)) $;
+theorem obl_regsLow (L A G P Q K T U X Y: class) (hU: $ xSet U $): $ obl_regs L A G P Q K T (pr U X) Y -> yb_at T mz U X $;
+theorem obl_regsTop (L A G P Q K T Z U X: class) (hU: $ xSet U $): $ obl_regs L A G P Q K T Z (pr U X) -> yb_at T (ms (ms K)) U X $;
+--| The body `J` goes on to `b` from every such environment
+def obl_on (S R L A G P Q K Z Y J: class) (m b .g: set): wff = $
+  A. g (obl_regs L A G P Q K g Z Y -> pr (yb_state m g J) b e. obl_expand S R) $;
+theorem obl_onLow (P D R L A G B E U X F J Z Y: class) (m b k: set) {g: set} (C: wff) (hF: $ xSet F $) (hJ: $ xSet J $)
+  (hU: $ xSet U $) (hX: $ xSet X $) (hB: $ xSet B $) (hE: $ xSet E $) (hY: $ xSet Y $)
+  (hd: $ C /\ obl_regs L A G B E k g Z Y -> obl_does P D F g m U X $): $ C -> yb_layout P D ->
+    obl_on (yb_step P D) R L A G B E k (pr U X) Y J m b -> obl_on (yb_step P D) R L A G B E k Z Y (yb_let mz F J) m b $;
+theorem obl_onTop (P D R L A G B E U X F J Z Y: class) (m b k: set) {g: set} (C: wff) (hF: $ xSet F $) (hJ: $ xSet J $)
+  (hU: $ xSet U $) (hX: $ xSet X $) (hB: $ xSet B $) (hE: $ xSet E $) (hZ: $ xSet Z $)
+  (hd: $ C /\ obl_regs L A G B E k g Z Y -> obl_does P D F g m U X $):
+  $ C -> yb_layout P D /\ (obl_own G (ms (ms k)) /\ ~ k = mz) ->
+    obl_on (yb_step P D) R L A G B E k Z (pr U X) J m b -> obl_on (yb_step P D) R L A G B E k Z Y (yb_let (ms (ms k)) F J) m b $;
+theorem obl_onThen (P D R L A G B E C I J Z Y: class) (m b k: set) {g: set} (H: wff) (hC: $ xSet C $) (hI: $ xSet I $)
+  (hJ: $ xSet J $) (hd: $ H /\ obl_regs L A G B E k g Z Y -> yb_at g C (yb_bv u1) u1 $): $ H -> yb_layout P D ->
+    obl_on (yb_step P D) R L A G B E k Z Y I m b -> obl_on (yb_step P D) R L A G B E k Z Y (yb_branch C I J) m b $;
+theorem obl_onElse (P D R L A G B E C I J Z Y: class) (m b k: set) {g: set} (H: wff) (hC: $ xSet C $) (hI: $ xSet I $)
+  (hJ: $ xSet J $) (hd: $ H /\ obl_regs L A G B E k g Z Y -> yb_at g C (yb_bv u1) mz $): $ H -> yb_layout P D ->
+    obl_on (yb_step P D) R L A G B E k Z Y J m b -> obl_on (yb_step P D) R L A G B E k Z Y (yb_branch C I J) m b $;
+theorem obl_onJump (P D R L A G B E L2 A2 G2 B2 E2 N C J Z Y: class) (m b k: set) {g: set} (H: wff) (hN: $ xSet N $)
+  (hJ: $ xSet J $) (hC: $ xSet C $) (hd: $ H /\ obl_regs L A G B E k g Z Y -> obl_enters P L2 A2 G2 B2 E2 N J g C $):
+  $ H -> yb_layout P D -> obl_next (yb_step P D) R L2 A2 G2 B2 E2 J m b ->
+    obl_on (yb_step P D) R L A G B E k Z Y (yb_jump N C) m b $;
+--| The first step, for the program that may have the name
+theorem obl_goesOnLow (P D R L A G B E U X F J: class) (a b m t k: set) (hF: $ xSet F $) (hJ: $ xSet J $) (hU: $ xSet U $)
+  (hX: $ xSet X $) (hB: $ xSet B $) (hE: $ xSet E $): $ a = yb_state m t (yb_let mz F J) ->
+    (yb_layout P D /\ (obl_env L A G t B E /\ ~ k = mz)) /\ obl_does P D F t m U X ->
+    obl_on (yb_step P D) R L A (obl_but G k) B E k (pr U X) mz J m b -> obl_goes (yb_step P D) R a b $;
+theorem obl_goesOnTop (P D R L A G B E U X F J: class) (a b m t k: set) (hF: $ xSet F $) (hJ: $ xSet J $) (hU: $ xSet U $)
+  (hX: $ xSet X $) (hB: $ xSet B $) (hE: $ xSet E $): $ a = yb_state m t (yb_let (ms (ms k)) F J) ->
+    (yb_layout P D /\ (obl_env L A G t B E /\ ~ k = mz)) /\ obl_does P D F t m U X ->
+    obl_on (yb_step P D) R L A (obl_but G k) B E k mz (pr U X) J m b -> obl_goes (yb_step P D) R a b $;
