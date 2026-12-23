@@ -1,0 +1,29 @@
+import "bodies.mm0";
+--| `P` has the blocks of `sk-routines` at their places
+def skd_blocks (P: class): wff = $
+  skv_is P (Tb1 (Tb1 (Tb1 u1))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) mz))) skb_15) /\ (
+  skv_is P u10 (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons yo_any (sxd_cons (yb_code skl_ends) mz))))) skb_16) /\ (
+  skv_is P (Tb1 u8) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_code skl_ends) mz))))) skb_17) /\ (
+  skv_is P (Tb0 (Tb1 u4)) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_code skl_ends) mz))))) skb_18) /\ (
+  skv_is P (Tb1 (Tb1 u4)) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+    (sxd_cons (yb_code skl_ends) (sxd_cons (yb_bv u40) mz))))))) skb_19) /\ (
+  skv_is P (Tb0 (Tb0 (Tb1 u2))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons (yb_bv u40)
+    (sxd_cons (yb_code skl_ends) (sxd_cons (yb_bv u40) mz)))))) skb_20) /\ (
+  skv_is P (Tb1 (Tb0 (Tb1 u2))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_code skl_ends) mz))))) skb_21) /\ (
+  skv_is P (Tb0 (Tb1 (Tb1 u2))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+    (sxd_cons (yb_code skl_ends) mz)))))) skb_22) /\ (
+  skv_is P (Tb1 (Tb1 (Tb1 u2))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+    (sxd_cons (yb_code skl_ends) (sxd_cons (yb_bv u40) mz)))))))) skb_23) /\ (
+  skv_is P (Tb0 (Tb0 (Tb0 (Tb1 u1)))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+    (sxd_cons (yb_code skl_ends) mz)))))) skb_24) /\ (
+  skv_is P (Tb1 (Tb0 (Tb0 (Tb1 u1)))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+    (sxd_cons (yb_code skl_ends) (sxd_cons (yb_code skl_ends) mz))))))) skb_25) /\ (
+  skv_is P (Tb0 (Tb1 (Tb0 (Tb1 u1)))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) skb_26) /\ (
+  skv_is P (Tb1 (Tb1 (Tb0 (Tb1 u1)))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+    (sxd_cons (yb_code skl_ends) mz)))))) skb_27) /\ (
+  skv_is P (Tb0 (Tb0 (Tb1 (Tb1 u1)))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+    (sxd_cons (yb_code skl_ends) mz)))))) skb_28)
+  ))))))))))))) $;
+--| All that a routine may use: these blocks, and block 1 where a run without room ends, whose exit is in `T`
+def skd_code (P B T: class): wff = $
+  ((xSet B /\ pr B (pr (linux_amd64_exitEvent u2) mz) e. T) /\ skv_is P u1 (pr (sxd_from1 mz) skb_1)) /\ skd_blocks P $;
