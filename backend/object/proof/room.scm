@@ -31,7 +31,7 @@
 		(define (add a b x y sum)
 			(list (pS (num 1) Z (car a) (car b)) word V (mps `(obl_doesAdd ,(car a) ,(car b) ,x ,y ,V) `(iand ,(cdr a) ,(cdr b)) sum)))
 		(define (test op thm a b x y res)
-			(list (pS (num 1) (num op) (car a) (car b)) bit V (mps `(,thm ,(car a) ,(car b) ,x ,y ,V) `(iand ,(cdr a) ,(cdr b)) res)))
+			(list (pS (num 1) (num op) (car a) (car b)) bit 'hw (mps `(,thm ,(car a) ,(car b) ,x ,y hw)`(iand ,(cdr a) ,(cdr b)) res)))
 		(define (lshr thm-a k pow at quo)
 			(mps `(obl_doesLshr ,thm-a ,(num k) ,(bkM-nat (expt 2 k)) ,V ,V ,V) `(iand ,at (La1i ,pow)) `(Lsyl anl ,quo) `(Lsyl anr ,quo)))
 		(define (shr k pow a quo) (list (pS (num 1) (num 7) (num k) (car a)) word V (lshr (car a) k pow (cdr a) quo)))
@@ -54,14 +54,14 @@
 		(define (steps hb low-val top-val . all) `(exp (exp ,(run all hb low-val top-val '(Lsyl anl anll) 'anll))))
 
 		(def F obl_high ((X C E class)) wff #"((pNat E /\ paLT E u100000000) /\ pAdd (pMul u100000000 C) E = X) /\ yb_bits u40 C")
-		(theorem F obl_newHigh1 ((P D R L A G B E J class) (m k s y c d i f w z set) (hB #"xSet B") (hE #"xSet E") (hJ #"xSet J"))
+		(theorem F obl_newHigh1 ((P D R L A G B E J w class) (m k s y c d i f z set) (hB #"xSet B") (hE #"xSet E") (hJ #"xSet J") (hw #"xSet w"))
 			#"yb_layout P D /\ (obl_own G (ms (ms k)) /\ ~ k = mz) -> (yb_at G s (yb_bv u40) y /\ obl_high y d i) /\ ((pAdd c d = f /\ yb_bits u40 f) /\ (f = mz /\ w = u1 \/ ~ f = mz /\ w = mz)) -> obl_on (yb_step P D) R L A G B E k (pr (yb_bv u40) mz) (pr (yb_bv u1) w) J m z -> obl_on (yb_step P D) R L A G B E k mz (pr (yb_bv u40) c) (yb_let mz (yb_lshr u20 (ms (ms s))) (yb_let (ms (ms k)) (yb_add (ms (ms k)) mz) (yb_let mz (yb_const u40 mz) (yb_let (ms (ms k)) (yb_eq (ms (ms k)) mz) J)))) m z"
 			(steps 'hB Z (pS word V)
 				(to low (shr 32 'obl_pow32 (own 'anl 'anl) (fact 'anl 'anr)))
 				(to top (add top low V V (fact 'anr 'anl)))
 				(to low (const Z (small 0)))
 				(to top (test 2 'obl_doesEq top low V Z (fact 'anr 'anr)))))
-		(theorem F pub obl_newHigh ((P D R L A G B E J class) (a m t k r s x y c e d i f w z set) (hB #"xSet B") (hE #"xSet E") (hJ #"xSet J"))
+		(theorem F pub obl_newHigh ((P D R L A G B E J w class) (a m t k r s x y c e d i f z set) (hB #"xSet B") (hE #"xSet E") (hJ #"xSet J") (hw #"xSet w"))
 			#"a = yb_state m t (yb_let (ms (ms k)) (yb_lshr u20 (ms (ms r))) (yb_let mz (yb_lshr u20 (ms (ms s))) (yb_let (ms (ms k)) (yb_add (ms (ms k)) mz) (yb_let mz (yb_const u40 mz) (yb_let (ms (ms k)) (yb_eq (ms (ms k)) mz) J))))) -> yb_layout P D /\ (obl_env L A G t B E /\ ~ k = mz) -> ((yb_at G r (yb_bv u40) x /\ yb_at (obl_but G k) s (yb_bv u40) y) /\ (obl_high x c e /\ obl_high y d i)) /\ ((pAdd c d = f /\ yb_bits u40 f) /\ (f = mz /\ w = u1 \/ ~ f = mz /\ w = mz)) -> obl_on (yb_step P D) R L A (obl_but G k) B E k (pr (yb_bv u40) mz) (pr (yb_bv u1) w) J m z -> obl_goes (yb_step P D) R a z"
 			(let* ((given (λ path (apply pth (append '(anl anr) path)))) (lay (λ path (apply pth (append '(anl anl anr) path))))
 					(j (pS (num 5) Z (pS (num 1) (num 7) (num 32) name) (pS (num 5) name (pS (num 1) Z name Z)
@@ -69,9 +69,9 @@
 				`(exp (exp (exp ,(mps `(obl_goesOnTop ,(pS (num 1) (num 7) (num 32) name) ,j ,word ,V hB hE)
 					(pth 'anl 'anl 'anl)
 					`(iand ,(lay) ,(lshr name 32 'obl_pow32 (mps `(obl_envWord ,(num 64) ,V) (lay 'anr 'anl) (given 'anl 'anl 'anl)) (given 'anl 'anr 'anl)))
-					(mps '(obl_newHigh1 hB hE hJ) `(iand ,(lay 'anl) (iand (La1i obl_butOwn) ,(lay 'anr 'anr)))
+					(mps '(obl_newHigh1 hB hE hJ hw) `(iand ,(lay 'anl) (iand (La1i obl_butOwn) ,(lay 'anr 'anr)))
 						`(iand (iand ,(given 'anl 'anl 'anr) ,(given 'anl 'anr 'anr)) ,(given 'anr)) 'anr)))))))
-		(theorem F pub obl_newSome ((P D R L A G B E J class) (m k r s x y g w z set) (hB #"xSet B") (hE #"xSet E") (hJ #"xSet J"))
+		(theorem F pub obl_newSome ((P D R L A G B E J w class) (m k r s x y g z set) (hB #"xSet B") (hE #"xSet E") (hJ #"xSet J") (hw #"xSet w"))
 			#"yb_layout P D /\ (obl_own G (ms (ms k)) /\ ~ k = mz) -> (yb_at G r (yb_bv u40) x /\ yb_at G s (yb_bv u40) y) /\ ((pAdd x y = g /\ yb_bits u40 g) /\ (g = mz /\ w = u1 \/ ~ g = mz /\ w = mz)) -> obl_on (yb_step P D) R L A G B E k (pr (yb_bv u40) mz) (pr (yb_bv u1) w) J m z -> obl_on (yb_step P D) R L A G B E k (pr (yb_bv u40) mz) (pr (yb_bv u1) u1) (yb_let (ms (ms k)) (yb_add (ms (ms r)) (ms (ms s))) (yb_let (ms (ms k)) (yb_eq (ms (ms k)) mz) J)) m z"
 			(steps 'hB (pS word Z) (pS bit (num 1))
 				(to top (add (own 'anl 'anl) (own 'anl 'anr) V V (fact 'anr 'anl)))
@@ -85,7 +85,7 @@
 				(to low (add (own 'anl 'anl 'anl) low V V (fact 'anr 'anl)))
 				(to low (shl3 low (bits-nat (fact 'anr 'anl 'anr)) (fact 'anr 'anr))))
 				'hB (pS word Z) 'hY 'anll 'anll))))
-		(theorem F pub obl_newRoom ((P D R L A G E J Y class) (m k p j v w z set) (hE #"xSet E") (hJ #"xSet J") (hY #"xSet Y"))
+		(theorem F pub obl_newRoom ((P D R L A G E J Y w class) (m k p j v z set) (hE #"xSet E") (hJ #"xSet J") (hY #"xSet Y") (hw #"xSet w"))
 			#"yb_layout P D /\ (obl_own G (ms (ms k)) /\ ~ k = mz) -> (pAdd p j = v /\ yb_bits u40 v) /\ (paLT E v /\ w = u1 \/ ~ paLT E v /\ w = mz) -> obl_on (yb_step P D) R L A G p E k (pr (yb_bv u40) v) (pr (yb_bv u1) w) J m z -> obl_on (yb_step P D) R L A G p E k (pr (yb_bv u40) j) Y (yb_let mz (yb_add u1 mz) (yb_let (ms (ms k)) (yb_ltu u2 mz) J)) m z"
 			(steps V (pS word V) 'hY
 				(to low (add start low V V (fact 'anl)))

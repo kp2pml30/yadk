@@ -3,7 +3,8 @@ import "counts.mm0";
 --| `X` is `C` times `2^32` and a rest `E`
 def obl_high (X C E: class): wff = $ ((pNat E /\ paLT E u100000000) /\ pAdd (pMul u100000000 C) E = X) /\ yb_bits u40 C $;
 --| The code of ref_new for `x` slots, the word of `r`, and `y` octets, that of `s`: whether both are below `2^32`
-theorem obl_newHigh (P D R L A G B E J: class) (a m t k r s x y c e d i f w z: set) (hB: $ xSet B $) (hE: $ xSet E $) (hJ: $ xSet J $):
+theorem obl_newHigh (P D R L A G B E J w: class) (a m t k r s x y c e d i f z: set) (hB: $ xSet B $) (hE: $ xSet E $)
+  (hJ: $ xSet J $) (hw: $ xSet w $):
   $ a = yb_state m t (yb_let (ms (ms k)) (yb_lshr u20 (ms (ms r))) (yb_let mz (yb_lshr u20 (ms (ms s)))
       (yb_let (ms (ms k)) (yb_add (ms (ms k)) mz) (yb_let mz (yb_const u40 mz) (yb_let (ms (ms k)) (yb_eq (ms (ms k)) mz) J))))) ->
     yb_layout P D /\ (obl_env L A G t B E /\ ~ k = mz) ->
@@ -11,7 +12,8 @@ theorem obl_newHigh (P D R L A G B E J: class) (a m t k r s x y c e d i f w z: s
       ((pAdd c d = f /\ yb_bits u40 f) /\ (f = mz /\ w = u1 \/ ~ f = mz /\ w = mz)) ->
     obl_on (yb_step P D) R L A (obl_but G k) B E k (pr (yb_bv u40) mz) (pr (yb_bv u1) w) J m z -> obl_goes (yb_step P D) R a z $;
 --| Then whether there is something at all, `g` the sum
-theorem obl_newSome (P D R L A G B E J: class) (m k r s x y g w z: set) (hB: $ xSet B $) (hE: $ xSet E $) (hJ: $ xSet J $):
+theorem obl_newSome (P D R L A G B E J w: class) (m k r s x y g z: set) (hB: $ xSet B $) (hE: $ xSet E $) (hJ: $ xSet J $)
+  (hw: $ xSet w $):
   $ yb_layout P D /\ (obl_own G (ms (ms k)) /\ ~ k = mz) ->
     (yb_at G r (yb_bv u40) x /\ yb_at G s (yb_bv u40) y) /\ ((pAdd x y = g /\ yb_bits u40 g) /\ (g = mz /\ w = u1 \/ ~ g = mz /\ w = mz)) ->
     obl_on (yb_step P D) R L A G B E k (pr (yb_bv u40) mz) (pr (yb_bv u1) w) J m z ->
@@ -28,7 +30,8 @@ theorem obl_newBytes (P D R L A G B E J Y: class) (m k r s x y u q e n j z: set)
       (yb_let mz (yb_const u40 (Tb1 (Tb1 (Tb1 u1)))) (yb_let mz (yb_add (ms (ms s)) mz) (yb_let mz (yb_lshr (Tb1 u1) mz)
         (yb_let mz (yb_add (ms (ms r)) mz) (yb_let mz (yb_shl (Tb1 u1) mz) J))))) m z $;
 --| The end `v` of `j` octets from the start `p`, and whether it is above that of the arena
-theorem obl_newRoom (P D R L A G E J Y: class) (m k p j v w z: set) (hE: $ xSet E $) (hJ: $ xSet J $) (hY: $ xSet Y $):
+theorem obl_newRoom (P D R L A G E J Y w: class) (m k p j v z: set) (hE: $ xSet E $) (hJ: $ xSet J $) (hY: $ xSet Y $)
+  (hw: $ xSet w $):
   $ yb_layout P D /\ (obl_own G (ms (ms k)) /\ ~ k = mz) ->
     (pAdd p j = v /\ yb_bits u40 v) /\ (paLT E v /\ w = u1 \/ ~ paLT E v /\ w = mz) ->
     obl_on (yb_step P D) R L A G p E k (pr (yb_bv u40) v) (pr (yb_bv u1) w) J m z ->
