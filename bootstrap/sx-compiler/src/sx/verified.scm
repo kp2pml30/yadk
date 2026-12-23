@@ -8,8 +8,9 @@
 	(export sx-top-verified sxv-main)
 	(begin
 		(define-sx sx-top-verified (sx-text-read sx-text-program sx-stack sx-object-lower sx-ab-image)
-			(define-type Out (or ('ok (List Nat)) 'err))
-			(define-fn (sxv-main (text (List Nat))) Out
+			# the constructors of `Out` in the other compilers of this directory, whose exports have that name
+			(define-type Result (or ('ok (List Nat)) 'err))
+			(define-fn (sxv-main (text (List Nat))) Result
 				(match (rd-text text)
 					(('Some d)
 						(match (ex-program d)
