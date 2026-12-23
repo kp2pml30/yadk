@@ -1,0 +1,30 @@
+import "lets.mm0";
+import "heap.mm0";
+--| The words `L` of blocks, by their types and names, are those that the layout `D` gives to the lowered blocks in `P`
+def obl_codes (L P D: class) (.s .b .w .k: set): wff = $ A. s A. b A. w (sx_isList__OTy s ->
+  pr (pr (sxd_from1 (yod_ty s)) b) w e. L -> E. k yb_blockAt P D (sxd_from1 (sxd_ty (obl_sig s))) w k) $;
+--| The ops of the program that only make a value, each 1 op of the output: `ref_empty`, to `any` and back to `code`, `eq`
+theorem obl_goesEmpty (P D R L A H G B E K: class) (a b m t x: set) (hK: $ xSet K $) (hB: $ xSet B $) (hE: $ xSet E $):
+  $ a = yb_state m t (yb_let (ms (ms x)) (yb_const u40 mz) K) -> yb_layout P D /\ (obl_env L A G t B E /\ ~ x = mz) ->
+    obl_addrs H A -> obl_next (yb_step P D) R L A (yb_set G x (pr yo_any (yo_ofObj mz))) B E K m b ->
+    obl_goes (yb_step P D) R a b $;
+theorem obl_goesAny (P D R L A G B E K X: class) (a b m t x y: set) (hK: $ xSet K $) (hB: $ xSet B $) (hE: $ xSet E $) (hX: $ xSet X $):
+  $ a = yb_state m t (yb_let (ms (ms x)) (yb_zext u40 (ms (ms y))) K) -> yb_layout P D /\ (obl_env L A G t B E /\ ~ x = mz) ->
+    yb_at G y yo_any X -> obl_next (yb_step P D) R L A (yb_set G x (pr yo_any X)) B E K m b -> obl_goes (yb_step P D) R a b $;
+theorem obl_goesOfCode (P D R L A G B E K S C: class) (a b m t x y: set) (hK: $ xSet K $) (hB: $ xSet B $) (hE: $ xSet E $)
+  (hS: $ xSet S $) (hC: $ xSet C $):
+  $ a = yb_state m t (yb_let (ms (ms x)) (code_ptr_word (ms (ms y))) K) -> yb_layout P D /\ (obl_env L A G t B E /\ ~ x = mz) ->
+    yb_at G y (yb_code S) C -> obl_next (yb_step P D) R L A (yb_set G x (pr yo_any (yo_ofCode S C))) B E K m b ->
+    obl_goes (yb_step P D) R a b $;
+theorem obl_goesCast (P D R L A G B E K C: class) (a b m t x y s: set) (hK: $ xSet K $) (hB: $ xSet B $) (hE: $ xSet E $)
+  (hC: $ xSet C $):
+  $ a = yb_state m t (yb_let (ms (ms x)) (code_ptr_code (sxd_from1 (sxd_ty (obl_sig s))) (ms (ms y))) K) ->
+    yb_layout P D /\ (obl_env L A G t B E /\ ~ x = mz) ->
+    (obl_codes L P D /\ sx_isList__OTy s) /\ yb_at G y yo_any (yo_ofCode (sxd_from1 (yod_ty s)) C) ->
+    obl_next (yb_step P D) R L A (yb_set G x (pr (yb_code (sxd_from1 (yod_ty s))) C)) B E K m b -> obl_goes (yb_step P D) R a b $;
+theorem obl_goesEq (P D R W L A H M N G B E K X Y Z: class) (a b m t x y z: set) (hK: $ xSet K $) (hB: $ xSet B $) (hE: $ xSet E $)
+  (hZ: $ xSet Z $):
+  $ a = yb_state m t (yb_let (ms (ms x)) (yb_eq (ms (ms y)) (ms (ms z))) K) -> yb_layout P D /\ (obl_env L A G t B E /\ ~ x = mz) ->
+    (obl_heap W L A H M N /\ (yb_at G y yo_any X /\ yb_at G z yo_any Y)) /\
+      ((yo_comparable H X /\ yo_comparable H Y) /\ (X = Y /\ Z = u1 \/ ~ X = Y /\ Z = mz)) ->
+    obl_next (yb_step P D) R L A (yb_set G x (pr (yb_bv u1) Z)) B E K m b -> obl_goes (yb_step P D) R a b $;

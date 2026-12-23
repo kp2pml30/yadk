@@ -127,6 +127,9 @@
 		(theorem F pub obl_envAny ((L A G P Q X class) (t a set) (bound w set) (hX #"xSet X"))
 			#"obl_env L A G t P Q -> yb_at G a yo_any X -> E. w ((yb_bits u40 w /\ obl_val L A (pr yo_any X) (pr (yb_bv u40) w)) /\ yb_at t (ms (ms a)) (yb_bv u40) w)"
 			(operand '(w) '(!! obl_valAny w hX) `(xSetP ,any-ty hX)))
+		(theorem F pub obl_envOfCode ((L A G P Q S B class) (t a set) (bound w set) (hS #"xSet S") (hB #"xSet B"))
+			#"obl_env L A G t P Q -> yb_at G a yo_any (yo_ofCode S B) -> E. w (obl_entry L (pr S B) w /\ yb_at t (ms (ms a)) (yb_bv u40) w)"
+			(operand '(w) '(!! obl_valOfCode w hS hB) `(xSetP ,any-ty ,(pS (num 0) 'hS 'hB))))
 		(theorem F pub obl_envCode ((L A G P Q S B class) (t a set) (bound s w set) (hS #"xSet S") (hB #"xSet B"))
 			#"obl_env L A G t P Q -> yb_at G a (yb_code S) B -> E. s E. w (((sx_isList__OTy s /\ obl_entry L (pr S B) w) /\ S = sxd_from1 (yod_ty s)) /\ yb_at t (ms (ms a)) (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w)"
 			(operand '(s w) '(!! obl_valCode s w hS hB) `(xSetP ,(pS (num 1) 'hS) hB)))))

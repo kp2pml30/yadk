@@ -29,6 +29,8 @@ theorem obl_envObj (L A G P Q O: class) (t a: set) {w: set} (hO: $ xSet O $):
 theorem obl_envAny (L A G P Q X: class) (t a: set) {w: set} (hX: $ xSet X $):
   $ obl_env L A G t P Q -> yb_at G a yo_any X ->
     E. w ((yb_bits u40 w /\ obl_val L A (pr yo_any X) (pr (yb_bv u40) w)) /\ yb_at t (ms (ms a)) (yb_bv u40) w) $;
+theorem obl_envOfCode (L A G P Q S B: class) (t a: set) {w: set} (hS: $ xSet S $) (hB: $ xSet B $):
+  $ obl_env L A G t P Q -> yb_at G a yo_any (yo_ofCode S B) -> E. w (obl_entry L (pr S B) w /\ yb_at t (ms (ms a)) (yb_bv u40) w) $;
 theorem obl_envCode (L A G P Q S B: class) (t a: set) {s w: set} (hS: $ xSet S $) (hB: $ xSet B $):
   $ obl_env L A G t P Q -> yb_at G a (yb_code S) B -> E. s E. w (((sx_isList__OTy s /\ obl_entry L (pr S B) w) /\
     S = sxd_from1 (yod_ty s)) /\ yb_at t (ms (ms a)) (yb_code (sxd_from1 (sxd_ty (obl_sig s)))) w) $;
