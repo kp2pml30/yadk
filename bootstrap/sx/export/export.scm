@@ -27,7 +27,7 @@
 		(bootstrap sx export util)
 		(bootstrap sx export prove))
 	(export sx-export sx-export-items sx-exported fn-exported class-pred type-class with-calls call-goal typeof-of set-of-fact pat-test pat-binds
-		def-name value-params subst-term proj pack unpack rec-sites infer-tvars cong-walk proj-pr)
+		def-name value-params subst-term proj pack unpack rec-sites infer-tvars match-ty cong-walk proj-pr)
 	(begin
 
 		# --Equality up to the names of variables
