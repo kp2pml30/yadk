@@ -30,8 +30,8 @@ yc.elf <example/yair/hello.yair >hello
 - **What it takes from a real machine**: 2 runs that exited with 0. The one of `sxc.elf` that read `yc.sx` and wrote `yc.elf`, and yours of `yc.elf` that read the text and wrote the ELF
 - **Its other premises**: `sxc.elf` is the ELF that the certified compile of the SX compiler's own text gives, and `yc.sx` is a text of the program `yc_prog`, which `bootstrap/yair-compiler/text.sh yc.sx DIR` proves
 - **A refusal**: exit 1 and no output, which is tested. Proved is that then nothing is written and the exit isn't 0. `cmd/yc.scm`, the same compiler in ya-lisp, says which rule and where
-- **Objects**: they lie in a store of a fixed size that nothing collects; `ref_new` takes its second target when it is full
-- **What it doesn't have yet**: `ref_newOpaque`, `any-get-kind`, `any-num-slots` and `any-num-octets`, and the ops of `code_ptr` in a program with objects. It refuses them, and `cmd/yc.scm` names the op. It also refuses a constant above 2^61 - 3 as the index of a slot
+- **Objects**: they lie in a store of a fixed size that nothing collects. `ref_new` takes its second target when that is full, and always from 2^32 slots or octets on. The theorem allows it at any time, but for an object of nothing. See `backend/object/README.md`
+- **What it doesn't have yet**: `ref_newOpaque`, `any-get-kind`, `any-num-slots` and `any-num-octets`, and the ops of `code_ptr` in a program with objects. It refuses them, as it does a constant above 2^61 - 3 as the index of a slot, and `cmd/yc.scm` says so by name
 - **A text with proof slots**: `cmd/yair-erase.scm` writes its raw text. It is untrusted, and the theorem is about what it wrote
 
 ## A large program
