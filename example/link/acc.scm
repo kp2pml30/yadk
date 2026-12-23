@@ -45,7 +45,7 @@
 		(def F ac_addQ ((J class) (dummy w h m g t a n set)) class #"{w | E. h E. m E. g E. t E. a E. n ( w = pr (ac_cAdd t) (pr (yl_at h m g) (ac_ev u1 n)) /\ (pr t (pr a h) e. J /\ (yb_at g u1 yo_any t /\ (yb_at g u2 (yb_bv u40) n /\ yb_bits u40 n))))}")
 		(def F ac_getQ ((J class) (dummy w h m g t a set)) class #"{w | E. h E. m E. g E. t E. a ( w = pr (ac_cGet t) (pr (yl_at h m g) (ac_ev u2 mz)) /\ (pr t (pr a h) e. J /\ yb_at g u1 yo_any t))}")
 		(def F ac_Q ((J class)) class #"yl_or ac_newQ (yl_or (ac_addQ J) (ac_getQ J))")
-		(def F ac_sum ((J T N H I class) (dummy a z set)) wff #"E. a E. z ((pr T (pr a H) e. J /\ pr T (pr z I) e. J) /\ paRem (pAdd a N) (pow2 u40) z)")
+		(def F ac_sum ((J T N H I class) (dummy a z set)) wff #"E. a E. z ((pr T (pr a H) e. J /\ pr T (pr z I) e. J) /\ (yb_bits u40 z /\ paRem (pAdd a N) (pow2 u40) z))")
 		(def F ac_madeR ((J class) (dummy w h m g i t set)) class #"{w | E. h E. m E. g E. i E. t ( w = pr ac_cNew (pr (yl_at h m g) (pr (ac_ev (Tb1 u1) u1) (pr u1 (yl_at i m (ac_vObj t))))) /\ pr t (pr mz i) e. J)}")
 		(def F ac_fullR ((dummy w h m g set)) class #"{w | E. h E. m E. g w = pr ac_cNew (pr (yl_at h m g) (pr (ac_ev (Tb1 u1) mz) (pr u2 (yl_at h m (sxd_from1 mz)))))}")
 		(def F ac_addR ((J class) (dummy w h m g i t n set)) class #"{w | E. h E. m E. g E. i E. t E. n ( w = pr (ac_cAdd t) (pr (yl_at h m g) (pr (ac_ev u4 mz) (pr (Tb1 u1) (yl_at i m (ac_vObj t))))) /\ (yb_at g u2 (yb_bv u40) n /\ ac_sum J t n h i))}")
@@ -97,9 +97,9 @@
 					`(iand ,(at 2 1) (iand anr (sylc mem_raw_storeLoad (La1i ,(bkM-nat 0)) anr))))))
 		(theorem F acLoadD ((d e a set)) #"d = e -> (mem_raw_loadRel d mz u8 a <-> mem_raw_loadRel e mz u8 a)" (proof (by congr)))
 		(theorem F acSumI ((J T N H I K class)) #"I = K -> (ac_sum J T N H I <-> ac_sum J T N H K)" (proof (by congr)))
-		(theorem F acSumAt ((J T N H I class) (bound a z set)) #"ac_sum J T N H I <-> E. a E. z ((pr T (pr a H) e. J /\ pr T (pr z I) e. J) /\ paRem (pAdd a N) (pow2 u40) z)" '(ibii Lid Lid))
+		(theorem F acSumAt ((J T N H I class) (bound a z set)) #"ac_sum J T N H I <-> E. a E. z ((pr T (pr a H) e. J /\ pr T (pr z I) e. J) /\ (yb_bits u40 z /\ paRem (pAdd a N) (pow2 u40) z))" '(ibii Lid Lid))
 		(theorem F acSum ((bound t h o s d a n z x set))
-			#"(t = yo_ofObj o /\ (skv_obj h o mz u8 s d /\ mem_raw_loadRel d mz u8 a)) /\ (paRem (pAdd a n) (pow2 u40) z /\ mem_raw_loadRel x mz u8 z) -> ac_sum ac_J t n h (yb_set h o (yo_object yo_refKind mz u8 s x))"
+			#"(t = yo_ofObj o /\ (skv_obj h o mz u8 s d /\ mem_raw_loadRel d mz u8 a)) /\ ((yb_bits u40 z /\ paRem (pAdd a n) (pow2 u40) z) /\ mem_raw_loadRel x mz u8 z) -> ac_sum ac_J t n h (yb_set h o (yo_object yo_refKind mz u8 s x))"
 			(with-sets `((i (La1i (abp_setSet ,V ,(pS V OBJ)))))
 				(λ (d lf rl eq)
 					(lf '(ac_sum ac_J t n h i)
@@ -126,7 +126,7 @@
 					`(iand (!! iald b (exp ,(uses '(o1 s1 d1) '(Lsyl (!! acJOut o1 s1 d1) anr) `(Lsyl acOne (iand ,(at 3 1) anr)))))
 						(!! iald n (exp ,(uses '(z x) `(Lsyl (!! acStep z x) (iand ,(snd (snd (at 2 1))) anr))
 							(put-as 'i `(abp_setSet ,V ,(pS V OBJ))
-								`(mpbird (Lsyl acSumI anr) (Lsyl (!! acSum t h o s d a n z x) (iand ,(at 4 1) (iand ,(snd (fst (at 4 3))) ,(snd (snd (at 4 3)))))))))))))))))))))
+								`(mpbird (Lsyl acSumI anr) (Lsyl (!! acSum t h o s d a n z x) (iand ,(at 4 1) (iand ,(fst (at 4 3)) ,(snd (snd (at 4 3)))))))))))))))))))))
 
 		# The interface. X is <c, <<<h, m>, g>, Y>>
 		(define (tup c y) (pS c AT y))

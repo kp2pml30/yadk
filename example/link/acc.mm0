@@ -41,7 +41,7 @@ def ac_getQ (J: class) (.w .h .m .g .t .a: set): class = $ {w | E. h E. m E. g E
 def ac_Q (J: class): class = $ yl_or ac_newQ (yl_or (ac_addQ J) (ac_getQ J)) $;
 --| From `H` to `I` the total of `T` grew by `N`
 def ac_sum (J T N H I: class) (.a .z: set): wff = $
-  E. a E. z ((pr T (pr a H) e. J /\ pr T (pr z I) e. J) /\ paRem (pAdd a N) (pow2 u40) z) $;
+  E. a E. z ((pr T (pr a H) e. J /\ pr T (pr z I) e. J) /\ (yb_bits u40 z /\ paRem (pAdd a N) (pow2 u40) z)) $;
 --| new answers ok(t) with the total 0, or fail()
 def ac_madeR (J: class) (.w .h .m .g .i .t: set): class = $ {w | E. h E. m E. g E. i E. t (
   w = pr ac_cNew (pr (yl_at h m g) (pr (ac_ev (Tb1 u1) u1) (pr u1 (yl_at i m (ac_vObj t))))) /\ pr t (pr mz i) e. J)} $;

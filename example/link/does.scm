@@ -146,7 +146,7 @@
 									,(with-sets `((i (La1i ,H)))
 										(λ (d lf rl eq) (row-by `(Lsyl cis ,(up d)) `((i . ,(at d 1)) (t . (Lsyl tis ,(up d)))) '(_ (yl_at i m (ac_vObj t)))
 												(λ (rl2) `(Lsyl (!! acRAdd h m g i t n) (iand (Lsyl skv_val (Lsyl g2 ,(up d)))
-															,(rl '(ac_sum J t n h i) `(Lsyl (!! acSum t h o s d a n z x) (Lsyl (iand (iand tis (iand obj load)) (iand ,(snd 'sum) ,(snd 'put))) ,(up d))))))))))
+															,(rl '(ac_sum J t n h i) `(Lsyl (!! acSum t h o s d a n z x) (Lsyl (iand (iand tis (iand obj load)) (iand sum ,(snd 'put))) ,(up d))))))))))
 									hist))))))))
 		(theorem F acGetRun ((bound c h m g l w t a o s d set) (Q (wff c h m g l w t a o s d)) (P1 N X Q1 R V class) (hV #"xSet V")
 				(cis #"Q -> c = ac_cGet t") (ready #"Q -> yl_ready (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J) c (pr h m) g")
