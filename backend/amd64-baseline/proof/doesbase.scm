@@ -1,0 +1,55 @@
+# What the MOVs between a register and the word at another one do, wherever they lie
+(define-library (backend amd64-baseline proof doesbase)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) fst snd pth)
+		(only (bootstrap sx lib context) tr mp* sym)
+		(only (backend amd64-bootstrap proof sx lits) nat suc)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(only (backend amd64-baseline proof does) c-i c-p c-sets c-code raw two)
+		(only (backend amd64-baseline proof doesconst) octet rest)
+		(prefix (only (backend amd64-baseline proof baseop) F) backend/amd64-baseline/proof/baseop:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-baseline/proof/doesbase"))
+		(import-unit F backend/amd64-baseline/proof/baseop:F)
+		(define same '(La1i mEqId))
+		(define (ands ps) (foldr (λ (p q) (if q (list 'iand p q) p)) #f ps))
+		(define (cg f . ps) `(Lsyl ,f ,(ands ps)))
+		(define (n k) `(La1i ,(nat k)))
+
+		(def F abl_base ((R B class)) wff #"(abl_num B /\ x_word (x_reg R (natv B))) /\ (~ natv B = cpu_rsp /\ ~ natv B = cpu_r12)")
+
+		(define rw (raw 'abl_raw4))
+		# `abl_atBase` at p for the opcode O, by REGS: G -> abl_num R /\ abl_base r B
+		(define (base-at o regs)
+			(let* ((h (λ path `(Lsyl (Lsyl ,(apply pth path) ,regs) anl))) (nums `(iand ,(h 'anl) ,(h 'anr 'anl 'anl))) (obs (fst rw)))
+				`(iand
+					(iand ,(octet 1 (fst (snd obs)) (sxb-natv o)) (iand ,(two 64 2 nums (fst obs) (fst (snd (snd obs))))
+						(iand (mpbird ,(cg 'congr_a64_at same same `(La1i ,(suc 2)) same) ,(octet 3 (snd (snd (snd obs))) (sxb-natv 0)))
+							(mpbird (La1i notor) ,(h 'anr 'anr)))))
+					(iand (iand (Lsyl natvNat (Lsyl anl ,(fst nums))) (Lsyl natvNat (Lsyl anl ,(snd nums)))) ,(h 'anr 'anl 'anr)))))
+		(theorem F pub abl_doLoadAt ((G wff) (N X V E L T R B J U class) (r k set) (bound s set)
+				(hr #"G -> abl_num R /\ abl_base r B") (hu #"G -> pNat U /\ mem_raw_loadRel k (x_reg r (natv B)) u8 U")
+				(hx #"G /\ x_movEffect r s (natv R) U -> abl_does N X V E L T J s k"))
+			#"G -> abl_does N X V E L T (bl_rm (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R B J) r k"
+			`(!! abl_doesI i p (!! abl_goLoadAt s ,c-code ,(base-at #x8B 'hr) (Lsyl hu anl)
+				,(rest (n 4) (snd rw) same '(Lsyl hx (iand (Lsyl anl anl) anr))))))
+
+		# in the context of `abl_doesI` /\ more: a part of its `abl_set`, and the address of the store, a number not below the cells
+		(define (old . path) `(Lsyl ,(apply pth (append '(anr anl anl) path)) anl))
+		(define addr-nat `(Lsyl (Lsyl anl ,(pth 'anl 'anr 'anl 'anr)) (Lsyl hr (Lsyl anl anl))))
+		(define above '(Lsyl anr (Lsyl hr (Lsyl anl anl))))
+		(theorem F pub abl_doStoreAt ((G wff) (N X V E L T R B J class) (r k set) (bound m m3 set)
+				(hr #"G -> (abl_num R /\ abl_base r B) /\ ~ paLT (x_reg r (natv B)) u10000000")
+				(hs #"G -> E. m3 mem_raw_storeRel k (x_reg r (natv B)) u8 (x_reg r (natv R)) m3")
+				(hx #"G /\ mem_raw_storeRel k (x_reg r (natv B)) u8 (x_reg r (natv R)) m -> abl_does N X V E L T J r m"))
+			#"G -> abl_does N X V E L T (bl_rm (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R B J) r k"
+			(let ((image (tr (mp* 'abp_storeImage (old 'anl 'anr 'anr 'anl) (old 'anl 'anr 'anr 'anr) addr-nat above 'anr) (old 'anl 'anl 'anr)))
+					(set `(iand (iand (iand ,(old 'anl 'anl 'anl) (Lsyl anr anr))
+						(iand ,(mp* 'abp_readKeep addr-nat '(Lsyl anl anr) (old 'anl 'anr 'anl)) ,(old 'anl 'anr 'anr))) ,(old 'anr))))
+				`(!! abl_doesI i p (!! abl_goStoreAt m m3 ,c-code ,(base-at #x89 '(Lsyl anl hr))
+					(Lmpd (Lsyl hs anl) (!! eximd m3 (exp (iand anr ,image))))
+					(Lmpd (iand (iand ,set (Lsyl ,(fst (snd rw)) anl)) (iand (iand ,(pth 'anl 'anr 'anr 'anl) ,(n 4)) (Lsyl ,(snd (snd rw)) anl)))
+						(Lsyl abl_doesOn (Lsyl hx (iand (Lsyl anl anl) (Lsyl anl anr)))))))))))
