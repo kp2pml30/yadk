@@ -8,7 +8,7 @@
 		(only (frontend sx baseline proof queue-run) exists)
 		(only (frontend sx baseline proof queue-lists) by-list for-y hyp sx sl equal-of step-in all-in)
 		(prefix (only (frontend sx baseline proof sim) F) frontend/sx/baseline/proof/sim:))
-	(export F)
+	(export F power-ty power-is)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/placed"))
 		(import-unit F frontend/sx/baseline/proof/sim:F)

@@ -13,7 +13,7 @@
 		(only (frontend sx baseline proof sim-left) left-is with-left asks frame)
 		(frontend sx baseline proof tac)
 		(prefix (only (frontend sx baseline proof sim-left) F) frontend/sx/baseline/proof/sim-left:))
-	(export F mid mid-names)
+	(export F mid mid-names by-left)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/sim-pats"))
 		(import-unit F frontend/sx/baseline/proof/sim-left:F)
