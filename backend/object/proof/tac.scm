@@ -49,6 +49,7 @@
 								((eq? (car t) 'imp) `(imeqd ,(loop (cadr t) #f) ,(loop (caddr t) #f)))
 								((eq? (car t) 'iff) `(bieqd ,(loop (cadr t) #f) ,(loop (caddr t) #f)))
 								((eq? (car t) 'al) `(!! aleqd ,(cadr t) ,(loop (caddr t) #f)))
+								((eq? (car t) 'ex) `(!! exeqd ,(cadr t) ,(loop (caddr t) #f)))
 								(else `(Lsyl ,(congr-name (car t)) ,(ands (map (λ (a) (loop a #t)) (cdr t)))))))))
 					(lf (λ (t p) `(mpbird ,(rw t #f) (Lsyl ,p ,(up d)))))
 					(eq (λ (x t)
