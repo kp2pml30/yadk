@@ -1,5 +1,5 @@
 import "ends.mm0";
-import "../../model/yair/link/drop.mm0";
+import "../../model/yair/link/cause.mm0";
 import "../../model/yair/link/frame.mm0";
 import "../../backend/object/proof/zeros.mm0";
 --| A module that hides a total in an object: 5 new(ok, fail), 6 made(o, ok), 7 full(fail), 8 add(o, n, ret), 9 get(o, ret). Parameters

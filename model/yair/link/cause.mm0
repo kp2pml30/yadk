@@ -1,0 +1,19 @@
+import "rel.mm0";
+import "level.mm0";
+--| What a library does outside, as its import states it: `C` holds `<f, e>`, after the call `f` it may cause the event `e`; with `mz`
+--| it causes none. `yl_cause` relates a history of the client to one below: the events of the interface `Q`, `R` are above only,
+--| caused ones below only, all others in both
+def yl_causeEdge (Q R C: class) (.v .w .u .l .e .f .t: set): class = $ relationClass v w (E. u E. l E. e (v = pr u l /\ (
+  (yl_eventOf Q R e /\ w = pr (pr e u) l \/ ~ yl_eventOf Q R e /\ w = pr (pr e u) (pr e l)) \/
+  E. f E. t ((u = pr f t /\ pr f e e. C) /\ w = pr u (pr e l))))) $;
+def yl_cause (Q R C: class) (.w .z: set): class = $ {w | E. z (z = pr mz mz /\ io_chain z (yl_causeEdge Q R C) w)} $;
+theorem yl_causeOwn (Q R C E: class) (u l: set) (hE: $ xSet E $): $ pr u l e. yl_cause Q R C /\ yl_eventOf Q R E -> pr (pr E u) l e. yl_cause Q R C $;
+theorem yl_causeKeeps (Q R C: class) (u l e: set): $ pr u l e. yl_cause Q R C /\ ~ yl_eventOf Q R e -> pr (pr e u) (pr e l) e. yl_cause Q R C $;
+theorem yl_causeMore (Q R C E: class) (f u l: set) (hE: $ xSet E $):
+  $ pr (pr f u) l e. yl_cause Q R C /\ pr f E e. C -> pr (pr f u) (pr E l) e. yl_cause Q R C $;
+--| What happens below happened above, or a call above caused it
+theorem yl_causeHas (Q R C: class) (u l e: set) {f: set}:
+  $ pr u l e. yl_cause Q R C /\ io_has l e -> io_has u e \/ E. f (io_has u f /\ pr f e e. C) $;
+theorem yl_causeNone (Q R: class) (u l e: set): $ pr u l e. yl_cause Q R mz /\ io_has l e -> io_has u e $;
+--| What happens above happens below, but for the interface
+theorem yl_causeKept (Q R C: class) (u l e: set): $ (pr u l e. yl_cause Q R C /\ ~ yl_eventOf Q R e) /\ io_has u e -> io_has l e $;

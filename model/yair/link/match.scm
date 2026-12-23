@@ -11,7 +11,7 @@
 		(define F (unit "model/yair/link/match"))
 		(import-unit F model/yair/link/transfer:F)
 		(def F yl_fits ((P1 P2 N1 N class) (dummy b s c k set)) wff
-			#"(A. b (~ (yl_has P1 b /\ (yl_has P2 b \/ yl_has N b)) /\ ~ (yl_has P2 b /\ yl_has N b)) /\ yl_fun P2) /\ (A. b A. s A. c (pr b (pr s c) e. N1 -> E. k pr b (pr s k) e. P2) /\ yl_has P1 mz)")
+			#"(A. b (~ (yl_has P1 b /\ (yl_has P2 b \/ yl_has N b)) /\ ~ (yl_has P2 b /\ yl_has N b)) /\ yl_fun P2) /\ (A. b A. s A. c (pr b (pr s c) e. N1 -> E. k pr b (pr s k) e. P2) /\ E. k pr mz (pr mz k) e. P1)")
 		(def F yl_up ((P1 N1 N class)) class #"yl_open P1 (yl_or N1 N)")
 		(def F yl_lo ((P1 P2 N class)) class #"yl_open (yl_or P1 P2) N")
 		(def F yl_twinOf ((P2 N1 N P S Q class) (dummy b c k set)) wff
@@ -49,7 +49,7 @@
 		(define has-b '(Lsyl congr_yl_has (iand (La1i mEqId) (bi2i mSetEq))))
 
 		(theorem F ylFitsAt ((P1 P2 N1 N class) (bound b s c k set))
-			#"yl_fits P1 P2 N1 N <-> (A. b (~ (yl_has P1 b /\ (yl_has P2 b \/ yl_has N b)) /\ ~ (yl_has P2 b /\ yl_has N b)) /\ yl_fun P2) /\ (A. b A. s A. c (pr b (pr s c) e. N1 -> E. k pr b (pr s k) e. P2) /\ yl_has P1 mz)"
+			#"yl_fits P1 P2 N1 N <-> (A. b (~ (yl_has P1 b /\ (yl_has P2 b \/ yl_has N b)) /\ ~ (yl_has P2 b /\ yl_has N b)) /\ yl_fun P2) /\ (A. b A. s A. c (pr b (pr s c) e. N1 -> E. k pr b (pr s k) e. P2) /\ E. k pr mz (pr mz k) e. P1)"
 			'(ibii Lid Lid))
 		(theorem F ylFitsB ((P1 P2 N1 N class) (b set) (bound b0 s c k set))
 			#"yl_fits P1 P2 N1 N -> ~ (yl_has P1 b /\ (yl_has P2 b \/ yl_has N b)) /\ ~ (yl_has P2 b /\ yl_has N b)"

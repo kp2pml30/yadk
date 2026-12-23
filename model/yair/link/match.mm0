@@ -1,8 +1,8 @@
 import "transfer.mm0";
---| Names: each has 1 meaning, each of `N1` is a block of `P2` with the same types, and the run starts in `P1`
+--| Names: each has 1 meaning, each of `N1` is a block of `P2` with the same types, and `P1` has the block 0, without parameters
 def yl_fits (P1 P2 N1 N: class) (.b .s .c .k: set): wff = $
   (A. b (~ (yl_has P1 b /\ (yl_has P2 b \/ yl_has N b)) /\ ~ (yl_has P2 b /\ yl_has N b)) /\ yl_fun P2) /\
-  (A. b A. s A. c (pr b (pr s c) e. N1 -> E. k pr b (pr s k) e. P2) /\ yl_has P1 mz) $;
+  (A. b A. s A. c (pr b (pr s c) e. N1 -> E. k pr b (pr s k) e. P2) /\ E. k pr mz (pr mz k) e. P1) $;
 --| `P1` calls the names of `N1` and `N`; linked with `P2`, only those of `N`
 def yl_up (P1 N1 N: class): class = $ yl_open P1 (yl_or N1 N) $;
 def yl_lo (P1 P2 N: class): class = $ yl_open (yl_or P1 P2) N $;

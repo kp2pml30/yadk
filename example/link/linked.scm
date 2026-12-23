@@ -48,7 +48,8 @@
 						(La1i (ax_mp (Lsyl maHasNone anr) inot))))
 					(La1i acFun))
 				(iand (!! iald b (!! iald s (!! iald c (exp (Lsyl (!! acRows k) anr)))))
-					(Lsyl (yoHasI ,(pS Z (set-of-body (caddr (assq 0 ma-blocks))))) (Lsyl skv_val ,(look ma-prog 0)))))))))
+					,(put-as 'k (set-of-body (caddr (assq 0 ma-blocks)))
+						`(sylc xElL (Lsyl xEq2 (Lsyl xEq2 (opsSym anr))) (Lsyl (Lsyl skv_val ,(look ma-prog 0)) anl)))))))))
 
 		# No body of the client is a call by itself
 		(def F local maSub ((K J class) (dummy v k j set)) class #"{v | v = K \/ E. j (j = J /\ io_chain j yl_sub v)}")
@@ -221,27 +222,19 @@
 		(theorem F maOwnEvents ((J F class)) #"yl_ownEvents (ac_Q J) (ac_R J F) mz mz"
 			(named `(!! ax_gen e ,(uses '(y) '(Lsyl (!! maEvent y c x v) Lid) '(Lmpd (exp (Lsyl maLow (iand (Lsyl anr anl) anr))) (La1i inot))))))
 
-		(theorem F pub ma_links () #"yl_links ma_prog ac_prog ac_N mz (ac_Q ac_J) (ac_R ac_J ac_F) mz mz mz mz (yl_drop (ac_Q ac_J) (ac_R ac_J ac_F))"
-			'(iani (iani (iani maFits maPlain) (iani maApart (iani maOwn maOwn0))) (iani (iani maOwnEvents yl_dropKeeps) (ac_does maFits))))
+		(theorem F pub ma_links () #"yl_links ma_prog ac_prog ac_N mz (ac_Q ac_J) (ac_R ac_J ac_F) mz mz mz mz mz"
+			'(iani (iani (iani maFits maPlain) (iani maApart (iani maOwn maOwn0))) (iani maOwnEvents (ac_does maFits))))
 
-		# Without other open names the machines are those of the client alone, and of the whole program
+		# Without other open names the linked machine is that of the whole program
 		(define F (own-congr F '((yl_start 2 #f) (yl_step 5 #f) (yl_safe 2 #t))))
-		(theorem F maOrNone ((A class) (bound y set)) #"yl_or A mz = A"
-			(named '(!! ax_gen y (bitr (!! mBeta x (oreqd xClel xClel)) (ibii (eori Lid maInNone) orl)))))
-		(theorem F maUpStart () #"yl_start ma_prog (yl_or ac_N mz) = yl_start ma_prog ac_N" '(ax_mp (iani mEqId (!! maOrNone y)) ylc_yl_start))
-		(theorem F maUpStep ((J F class)) #"yl_upStep ma_prog ac_N mz (ac_Q J) (ac_R J F) mz mz mz mz = yl_step ma_prog ac_N mz (ac_Q J) (ac_R J F)"
-			(named '(ax_mp (iani mEqId (iani (!! maOrNone y) (iani (!! maOrNone y) (iani (!! maOrNone y) (!! maOrNone y))))) ylc_yl_step)))
-		(theorem F maUpSafe () #"yl_safe (yl_start ma_prog (yl_or ac_N mz)) (yl_upStep ma_prog ac_N mz (ac_Q ac_J) (ac_R ac_J ac_F) mz mz mz mz)"
-			'(ax_mp (ma_safe ac_lawful) (bi2i (ax_mp (iani maUpStart maUpStep) ylc_yl_safe))))
+		(define part '(ax_mp (ax_mp ma_links anl) yl_partLeft))
 		(theorem F maLoStart ((P class)) #"yl_start P mz = yo_start P" '(ax_mp yoOpen0 ylc_yo_start))
 		(theorem F pub ma_linked () #"yl_safe (yo_start (yl_or ma_prog ac_prog)) (yo_step (yl_or ma_prog ac_prog))"
-			'(ax_mp (yl_linkSafe ma_links maUpSafe) (bi1i (ax_mp (iani maLoStart yoStep0) ylc_yl_safe))))
+			`(ax_mp (yl_linkSafe ma_links ,part (ma_safe ac_lawful)) (bi1i (ax_mp (iani maLoStart yoStep0) ylc_yl_safe))))
 		(theorem F maInEq ((A B class) (h set)) #"A = B -> h ec. A -> h ec. B" '(bi1d (Lsyl bCEval Lid)))
 		(theorem F pub ma_linkedExits ((h e c set)) #"h ec. yo_traces (yl_or ma_prog ac_prog) /\ (io_has h e /\ e = linux_amd64_exitEvent c) -> c = Tb1 u1 \/ c = u1"
 			(named (uses '(u)
-				'(Lsyl (bi1i (!! ylImgAt u)) (Lsyl (ax_mp (yl_link ma_links maUpSafe) refines_at)
+				`(Lsyl (bi1i (!! ylImgAt u)) (Lsyl (ax_mp (yl_link ma_links ,part (ma_safe ac_lawful)) refines_at)
 						(Lsyl (ax_mp (Teqcom yl_closed) maInEq) anl)))
-				`(Lsyl (ma_exits ac_lawful) (iand
-					(Lsyl (ax_mp (ax_mp (iani maUpStart maUpStep) ylc_traces) maInEq) ,(fst 'anr))
-					(iand (Lsyl yl_dropHas (iand ,(snd 'anr) ,(fst (snd 'anl)))) ,(snd (snd 'anl))))))))
+				`(Lsyl (ma_exits ac_lawful) (iand ,(fst 'anr) (iand (Lsyl yl_causeNone (iand ,(snd 'anr) ,(fst (snd 'anl)))) ,(snd (snd 'anl))))))))
 ))
