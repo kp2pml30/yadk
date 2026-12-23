@@ -22,7 +22,6 @@
 			'(mt (ax_mp h (ax_mp hb ordTrans)) (ordIrrefl hb)))
 		(theorem F sxrPut ((G wff) (bound x set) (A class) (P (wff x)) (ha #"G -> xSet A") (h #"G /\ x = A -> P")) #"G -> E. x P"
 			'(Lmpd ha @ !! eximd x @ exp h))
-		(theorem F sxrSetC ((A B class)) #"A = B -> (xSet A <-> xSet B)" '(!! exeqd a Teqeq2))
 
 		# -- Sequences
 

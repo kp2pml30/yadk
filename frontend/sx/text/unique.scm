@@ -533,4 +533,123 @@
 		(theorem F sxuDatumsInv ((I D J class)) #"sxt_datums I D J -> sxuDatumsF (sxuOf sxt_datumsRule) I D J"
 			`(!! sxuInv x j z sxuDatumsMono (Lsyl (!! sxuDatumsAt z)
 				(iand anl (iand ,(sym (left 'anr)) (iand ,(sym (left (right 'anr))) ,(sym (right (right 'anr)))))))))
+
+		# only sequences are read and left
+		(def F local sxuDatumsSeqs ((dummy x set)) class #"{x | sxrSeq (ws_fst x) /\ sxrSeq (ws_snd (ws_snd x))}")
+		(theorem F sxuDatumsSeqsAt ((I D J class)) #"ws_pr I (ws_pr D J) e. sxuDatumsSeqs -> sxrSeq I /\ sxrSeq J"
+			`(!! sx_abE x v (aneqd (Lsyl sxrSeqC ,(left 'Lid)) (Lsyl sxrSeqC ,(right (right 'Lid))))))
+		(theorem F sxuDatumsSeqsOf ((y set)) #"y ec. sxuDatumsSeqs <-> sxrSeq (ws_fst y) /\ sxrSeq (ws_snd (ws_snd y))"
+			'(ax_mp mEqId (!! indBeta x (aneqd (Lsyl sxrSeqC ws_fstEq) (Lsyl sxrSeqC (Lsyl ws_sndEq ws_sndEq))))))
+		(theorem F sxuSubC ((bound z set) (P Q T class) (h #"z ec. P -> z ec. Q")) #"T e. P -> T e. Q"
+			'(Lsyl (bi2i (!! df_clel z)) (Lsyl (!! eximi z (ax_mp h anim2)) (bi1i (!! df_clel z)))))
+		(theorem F sxuDatumsSeqF ((bound z set) (P I D J class) (h #"z ec. P -> z ec. sxuDatumsSeqs"))
+			#"sxuDatumsF P I D J -> sxrSeq I /\ sxrSeq J"
+			(lets ((of (λ (p) `(Lsyl sxuDatumsSeqsAt (Lsyl (!! sxuSubC z h) ,p)))) (one (of (fst (fst 'anr)))) (two (of (snd (fst 'anr))))
+					(starts (λ (e c s j) `(iand (mpbird (Lsyl sxrSeqC ,e) (sylc sxrSeqCons ,c ,s)) ,j))))
+				(open '(Lsyl (bi1i (!! sxuDatumsFAt c d e i k x)) Lid)
+					(list '() `(iand ,(fst 'anr) (mpbird (Lsyl sxrSeqC ,(snd (snd 'anr))) ,(fst 'anr))))
+					(list '(c i) (starts (snd 'anr) set (fst one) (snd one)))
+					(list '(k i) (starts (snd 'anr) (octet-set 35) `(sylc sxuNoteSeq (Lsyl sxuNoteInd ,(snd (fst 'anr))) ,(fst one)) (snd one)))
+					(list '(x i d) `(iand (sylc sxuAtomSeq ,(snd (fst 'anr)) ,(fst one)) ,(snd one)))
+					(list '(k e i d) (starts (fst (snd 'anr)) (octet-set 40) (fst one) (snd two)))
+					(list '(c x i e d) (starts (fst (snd 'anr)) set (fst one) (snd one))))))
+		(define datums-all `(iand ,refl (iand ,refl ,refl)))
+		(theorem F sxuDatumsSeq ((I D J class)) #"sxt_datums I D J -> sxrSeq I /\ sxrSeq J"
+			`(Lsyl sxuDatumsSeqsAt (!! sx_indInd2 r y z @ exp @ Lsyl (bi2i sxuDatumsSeqsOf) @
+				Lsyl (!! sxuDatumsSeqF z Lid) @ Lsyl (!! sxuDatumsAt z) @ iand Lid ,datums-all)))
+
+		# up to an end, the datums and what is left are functions of the text
+		(def F local sxuDatumsQ ((I D J class) (dummy d j set)) wff
+			#"(sxrSeq I /\ sxrSeq J) /\ (sxuStarts u1 J -> A. d A. j (sxuStarts u1 j -> sxt_datums I d j -> D = d /\ J = j))")
+		(theorem F sxuDatumsQAt ((bound d j set) (I D J class))
+			#"sxuDatumsQ I D J <-> (sxrSeq I /\ sxrSeq J) /\ (sxuStarts u1 J -> A. d A. j (sxuStarts u1 j -> sxt_datums I d j -> D = d /\ J = j))"
+			'biid)
+		(theorem F sxuDatumsQC ((I D J K E L class)) #"I = K /\ (D = E /\ J = L) -> (sxuDatumsQ I D J <-> sxuDatumsQ K E L)"
+			(lets ((d (fst 'anr)) (j (snd 'anr)))
+				`(aneqd (aneqd (Lsyl sxrSeqC anl) (Lsyl sxrSeqC ,j)) (imeqd (Lsyl sxuStartsC ,j)
+					(!! aleqd d1 @ !! aleqd j1 @ imeq2d (imeqd (Lsyl sx_indCong ,(pair 'anl refl)) (aneqd (Lsyl Teqeq1 ,d) (Lsyl Teqeq1 ,j))))))))
+		(def F local sxuDatumsQs ((dummy x set)) class #"{x | sxuDatumsQ (ws_fst x) (ws_fst (ws_snd x)) (ws_snd (ws_snd x))}")
+		(theorem F sxuDatumsQsAt ((I D J class)) #"ws_pr I (ws_pr D J) e. sxuDatumsQs -> sxuDatumsQ I D J"
+			`(!! sx_abE x v (Lsyl sxuDatumsQC (iand ,(left 'Lid) (iand ,(left (right 'Lid)) ,(right (right 'Lid)))))))
+		(theorem F sxuDatumsQsOf ((y set)) #"y ec. sxuDatumsQs <-> sxuDatumsQ (ws_fst y) (ws_fst (ws_snd y)) (ws_snd (ws_snd y))"
+			'(ax_mp mEqId (!! indBeta x (Lsyl sxuDatumsQC (iand ws_fstEq (iand (Lsyl ws_fstEq ws_sndEq) (Lsyl ws_sndEq ws_sndEq)))))))
+		(theorem F sxuDatumsQSeqs ((y set)) #"y ec. sxuDatumsQs -> y ec. sxuDatumsSeqs"
+			'(Lsyl (bi2i sxuDatumsSeqsOf) (Lsyl anl (Lsyl (bi1i (!! sxuDatumsQAt d j)) (bi1i sxuDatumsQsOf)))))
+		(theorem F sxuDatumsQSeq ((bound z set) (I D J class)) #"ws_pr I (ws_pr D J) e. sxuDatumsQs -> sxrSeq I /\ sxrSeq J"
+			'(Lsyl sxuDatumsSeqsAt (!! sxuSubC z sxuDatumsQSeqs)))
+		# the hypothesis at a 2nd reading of the same text
+		(theorem F sxuDatumsUse ((I D J E K class))
+			#"(ws_pr I (ws_pr D J) e. sxuDatumsQs /\ (xSet E /\ xSet K)) /\ ((sxuStarts u1 J /\ sxuStarts u1 K) /\ sxt_datums I E K) -> D = E /\ J = K"
+			(gets 0 `((d ,(fst (snd 'anl))) (j ,(snd (snd 'anl))))
+				(lets ((hyp (up 2)) (mem (fst (fst hyp))) (st (fst (snd hyp))) (is-d (at 2 1)) (is-j (at 2 2))
+						(both `(Lmpd (mpbird (Lsyl sx_indCong ,(pair* refl is-d is-j)) ,(snd (snd hyp))) @
+							Lmpd (mpbird (Lsyl sxuStartsC ,is-j) ,(snd st)) @ Lsyl (!! eal j) @ Lsyl (!! eal d) @ Lmpd ,(fst st)
+								,(snd `(Lsyl (bi1i (!! sxuDatumsQAt d j)) (Lsyl sxuDatumsQsAt ,mem))))))
+					`(iand ,(tr (fst both) is-d) ,(tr (snd both) is-j)))))
+		# how the text of the case T with the proof P starts: SEQ makes of a premise that it is about sequences, END : J is an end
+		(define (starts-of t p seq end)
+			(lets ((one (seq (fst (fst p)))) (more (snd (fst p))) (in (λ (c s e k) `(sxuStartsIn ,c ,s ,e ,(kind t k)))))
+				(case t
+					((1) `(mpbid (Lsyl sxuStartsC ,(snd (snd p))) ,end))
+					((2) (in set (fst one) (snd p) more))
+					((3) (in (octet-set 35) `(sylc sxuNoteSeq (Lsyl sxuNoteInd ,more) ,(fst one)) (snd p) `(iand ,refl (Lsyl sxuNoteHex ,more))))
+					((4) `(sylc sxuAtomStarts ,more ,(fst one)))
+					((5) (in (octet-set 40) (fst one) (fst (snd p)) refl))
+					(else (in set (fst one) (fst (snd p)) `(Lsyl sxuMarkOctet ,more))))))
+		(define close-set (octet-set 41))
+		(define (dpair a d) `(sylc sx_dPair_eq ,a ,d))
+		(theorem F sxuDatumsStep ((I D J class)) #"sxuDatumsF sxuDatumsQs I D J -> sxuDatumsQ I D J"
+			# the context: F, J and j ends, the 2nd reading; and the cases A of the 1st and B of the 2nd
+			(lets ((end-1 (at 5 1)) (end-2 (at 5 2)) (a (at 2 1)) (b 'anr)
+					(seq-1 (λ (p) `(Lsyl (!! sxuDatumsQSeq z) ,p))) (seq-2 (λ (p) `(Lsyl sxuDatumsSeq (Lsyl sxuOfAt ,p))))
+					(in-1 (fst (fst a))) (in-2 (fst (fst b))) (more-1 (snd (fst a))) (more-2 (snd (fst b)))
+					(tail-1 (fst (seq-1 in-1))) (tail-2 (fst (seq-2 in-2)))
+					(j-set `(Lsyl sxrSeqSet ,(snd (seq-2 in-2))))
+					# the hypothesis IN at the reading PREM of the text that IS the same, with the datums a set and the rest a set and an end
+					(use (λ (in prem is d-set j-set end-1 end-2)
+						`(Lsyl sxuDatumsUse (iand (iand ,in (iand ,d-set ,j-set)) (iand (iand ,end-1 ,end-2)
+							(mpbird (Lsyl sx_indCong ,(pair is refl)) (Lsyl sxuOfAt ,prem)))))))
+					(rest (λ (is) (use in-1 in-2 is set set end-1 end-2)))
+					(first (λ (c l m e f) `(sxuConsC ,c ,c ,l ,m ,(tr (sym e) f))))
+					(note-seq (λ (more tail) `(sylc sxuNoteSeq (Lsyl sxuNoteInd ,more) ,tail)))
+					(equal (λ (t)
+						(case t
+							((1) `(iand ,(to (fst (snd a)) (fst (snd b))) ,(to (snd (snd a)) (snd (snd b)))))
+							((2) (rest (snd `(sxuCons ,tail-1 ,tail-2 ,(tr (sym (snd a)) (snd b))))))
+							((3)
+								(let ((same (snd (first (octet-set 35) (note-seq more-1 tail-1) (note-seq more-2 tail-2) (snd a) (snd b)))))
+									(rest `(Lsyl (!! sxuNoteFun i2) (iand (iand ,tail-1 ,tail-2)
+										(iand ,more-1 (mpbird (Lsyl sxrNoteC (iand ,same ,refl)) ,more-2)))))))
+							((4)
+								(lets ((atom `(Lsyl (!! sxuAtomFun i2) (iand (iand ,tail-1 ,tail-2) (iand ,more-1 ,more-2)))) (r (rest (snd atom))))
+									`(iand ,(tr (snd a) (to (dpair (fst atom) (fst r)) (snd b))) ,(snd r))))
+							((5)
+								(lets ((inner-1 (fst (seq-1 more-1))) (inner-2 (fst (seq-2 more-2)))
+										(end (λ (s) `(sxuStartsIn ,close-set ,s ,refl ,(kind 1 refl))))
+										(inside (use in-1 in-2 (snd (first (octet-set 40) tail-1 tail-2 (fst (snd a)) (fst (snd b))))
+											set `(sylc sxrSetCons ,close-set ,inner-2) (end inner-1) (end inner-2)))
+										(r (use more-1 more-2 (snd `(sxuConsC ,close-set ,close-set ,inner-1 ,inner-2 ,(snd inside))) set set end-1 end-2)))
+									`(iand ,(tr (snd (snd a)) (to (dpair (fst inside) (fst r)) (snd (snd b)))) ,(snd r))))
+							(else
+								(lets ((same `(sxuCons ,tail-1 ,tail-2 ,(tr (sym (fst (snd a))) (fst (snd b)))))
+										(name `(Lsyl sxuMarkFun (iand ,more-1 (mpbird (Lsyl sxrMarkC (iand ,(fst same) ,refl)) ,more-2))))
+										(r (use in-1 in-2 (snd same) `(sylc sx_dPair_set ,set ,set) set end-1 end-2))
+										(datum `(Lsyl sx_dPair_inj1 ,(fst r))) (others `(Lsyl sx_dPair_inj2 ,(fst r))))
+									`(iand ,(tr (snd (snd a)) (to (dpair (dpair name (dpair datum refl)) others) (snd (snd b)))) ,(snd r)))))))
+					(pair-of (λ (t u)
+						(if (= t u) (equal t)
+							`(sylc absurd (La1i ,(ne t u))
+								(Lsyl sxuStartsFun (iand ,(starts-of t a seq-1 end-1) ,(starts-of u b seq-2 end-2)))))))
+					(cases (λ (p i k x e d c body)
+						(open `(Lsyl (bi1i (!! sxuDatumsFAt ,c ,d ,e ,i ,k ,x)) ,p)
+							(list '() (body 1)) (list (list c i) (body 2)) (list (list k i) (body 3)) (list (list x i d) (body 4))
+							(list (list k e i d) (body 5)) (list (list c x i e d) (body 6))))))
+				`(Lsyl (bi2i (!! sxuDatumsQAt d j)) (iand (!! sxuDatumsSeqF z sxuDatumsQSeqs) (exp @ !! iald d @ !! iald j @ exp @ exp
+					,(cases (up 3) 'i1 'k1 'x1 'e1 'd1 'c1 (λ (t)
+						(cases `(Lsyl sxuDatumsInv ,(snd (up 1))) 'i2 'k2 'x2 'e2 'd2 'c2 (λ (u) (pair-of t u))))))))))
+		(theorem F pub sxt_textUnique ((I D E class)) #"xSet E -> sxt_text I D -> sxt_text I E -> D = E"
+			(let ((all `(!! sx_indInd2 r y z @ exp @ Lsyl (bi2i sxuDatumsQsOf) @ Lsyl sxuDatumsStep @ Lsyl (!! sxuDatumsAt z) @ iand Lid ,datums-all))
+					(end '(La1i (ax_mp tru (Lsyl (bi2i (!! sxuStartsAt c k)) (orld (iand (La1i mEqId) (La1i mEqId))))))))
+				`(exp @ exp ,(fst `(Lsyl sxuDatumsUse (iand (iand (Lsyl ,all ,(at 2 1)) (iand ,(up 2) (La1i (ax_mp sxrSeq0 sxrSeqSet))))
+					(iand (iand ,end ,end) anr)))))))
 ))
