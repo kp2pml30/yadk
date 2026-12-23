@@ -2,4 +2,4 @@ import "twice.mm0";
 --| The library keeps to its contracts whoever calls it, with `acc` as an import. Of `J` it needs that a word can be added to any total,
 --| so that its call has an answer
 theorem tw_does (P1 J F: class) (laws: $ ac_laws J F $) (fits: $ yl_fits P1 tw_prog tw_N ac_N $):
-  $ yl_does (yl_lo P1 tw_prog ac_N) (yl_loStep P1 tw_prog ac_N mz (ac_Q J) (ac_R J F)) tw_prog tw_N (tw_Q J) (tw_R J F) (yl_cause (tw_Q J) (tw_R J F) tw_C) $;
+  $ yl_does (yl_lo P1 tw_prog ac_N) (yl_loStep P1 tw_prog ac_N mz (ac_Q J) (ac_R J F)) tw_prog tw_N (tw_Q J) (tw_R J F) (yl_cause (tw_Q J) (tw_R J F) (tw_C J F)) $;

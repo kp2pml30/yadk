@@ -1,4 +1,4 @@
-import "main.mm0";
+import "linked.mm0";
 import "tail.mm0";
 --| A library above `acc` that counts twice what it adds: 12 new(ok, fail, x), 13 add(o, n, ret, x), 14 get(o, ret, x). Each block ends
 --| with the call of `acc`, which it gives its own return targets and `x`. So the answers of `acc` go to the client and are its own
@@ -24,4 +24,4 @@ def tw_addR (J F: class) (.w .h .m .g .i .x .t .n .d: set): class = $ {w | E. h 
   yo_any x) /\ (tw_twice n d /\ ac_sum J F t d h i)))} $;
 def tw_R (J F: class): class = $ yl_or (tw_sameR J F) (tw_addR J F) $;
 --| Between a call and its answer it causes only events of `acc`
-def tw_C (.w .a .b: set): class = $ {w | E. a E. b w = pr (tw_of a) (pr u10 b)} $;
+def tw_C (J F: class) (.w .a .b: set): class = $ {w | E. a E. b (w = pr (tw_of a) b /\ yl_eventOf (ac_Q J) (ac_R J F) b)} $;

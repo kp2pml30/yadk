@@ -8,12 +8,12 @@
 		(only (model yair link tac) el el-ex el-and el-or leaf)
 		(only (model yair link step) V vars inj iands state-eq)
 		(only (example link acc) ac-sets)
-		(prefix (only (example link main) F) example/link/main:)
+		(prefix (only (example link linked) F) example/link/linked:)
 		(prefix (only (example link tail) F) example/link/tail:))
 	(export F tw-prog tw-blocks)
 	(begin
 		(define F (unit "example/link/twice"))
-		(import-unit F example/link/main:F)
+		(import-unit F example/link/linked:F)
 		(import-unit F example/link/tail:F)
 		(define Z '(xSetN pZeroNat))
 		(define (str . xs) (foldr string-append "" xs))
@@ -28,7 +28,7 @@
 		(def F tw_twice ((N D class)) wff #"yb_bits u40 D /\ paRem (pAdd N N) (pow2 u40) D")
 		(def F tw_addR ((J F class) (dummy w h m g i x t n d set)) class #"{w | E. h E. m E. g E. i E. x E. t E. n E. d (w = pr (tw_of (ac_cAdd t)) (pr (yl_at h m g) (pr (tw_of (ac_ev u4 mz)) (pr (Tb1 u1) (yl_at i m (ac_vObj t x))))) /\ ((yb_at g u2 (yb_bv u40) n /\ yb_at g u4 yo_any x) /\ (tw_twice n d /\ ac_sum J F t d h i)))}")
 		(def F tw_R ((J F class)) class #"yl_or (tw_sameR J F) (tw_addR J F)")
-		(def F tw_C ((dummy w a b set)) class #"{w | E. a E. b w = pr (tw_of a) (pr u10 b)}")
+		(def F tw_C ((J F class) (dummy w a b set)) class #"{w | E. a E. b (w = pr (tw_of a) b /\ yl_eventOf (ac_Q J) (ac_R J F) b)}")
 
 		(define AT (pS (pS V V) V))
 		(define (of s) (pS (num 17) s))
@@ -87,10 +87,12 @@
 			(let ((set (pS (of (one 1)) AT (of (pS (num 16) (num 4) Z)) (num 3) (pS V V) (ac-sets 'objs))))
 				(named (or-in 'orrd set (in-set '(!! twAddAt h m g i x1 t n d) set (ex '(h m g i x1 t n d) '(iand anr anl)))))))
 
-		(theorem F twCAt ((w set) (bound a b set)) #"w ec. tw_C <-> E. a E. b w = pr (tw_of a) (pr u10 b)" (at-of '(a b) #f))
-		(theorem F twCIn ((a b set)) #"pr (tw_of a) (pr u10 b) e. tw_C"
-			(named `(ax_mp tru ,(in-set '(!! twCAt a1 b1) (pS (of V) (num 16) V) (put-as 'a1 V (put-as 'b1 V
-				`(mEqTrd ,(snd (up 2)) ,(cong2 `(Lsyl xEq2 (opsSym ,(at 2 1))) '(Lsyl xEq2 (opsSym anr))))))))))
+		(theorem F twEvC ((Q R E H class)) #"E = H -> (yl_eventOf Q R E <-> yl_eventOf Q R H)" (proof (by congr)))
+		(theorem F twCAt ((J F class) (w set) (bound a b set)) #"w ec. tw_C J F <-> E. a E. b (w = pr (tw_of a) b /\ yl_eventOf (ac_Q J) (ac_R J F) b)" (at-of '(a b) #t))
+		(theorem F twCIn ((J F class) (a b set)) #"yl_eventOf (ac_Q J) (ac_R J F) b -> pr (tw_of a) b e. tw_C J F"
+			(named (in-set '(!! twCAt a1 b1) (pS (of V) V) (put-as 'a1 V (put-as 'b1 V
+				`(iand (mEqTrd ,(snd (up 2)) ,(cong2 `(Lsyl xEq2 (opsSym ,(at 2 1))) '(opsSym anr)))
+					(mpbird (Lsyl twEvC anr) ,(fst (up 2)))))))))
 
 		# The blocks: types and bodies
 		(define new '(oJump 5 (1 2 3)))
@@ -105,27 +107,27 @@
 		(define N1 "(yl_or P1 tw_prog)")
 		(define O (str "(yl_open " N1 " ac_N)"))
 		(define T (str "(yl_step " N1 " ac_N mz (ac_Q J) (ac_R J F))"))
-		(define K "(yl_cause (tw_Q J) (tw_R J F) tw_C)")
+		(define K "(yl_cause (tw_Q J) (tw_R J F) (tw_C J F))")
 		(define H1 (str "(pr (pr e u) l e. " K " /\\ e = tw_of e2)"))
 		(define AT-G "(pr (yl_at h m g) ")
 		(define SAME " /\\ (skv_is g k W /\\ skv_is a k W))")
 
 		# The histories: E is the call of the library, I and F1 are events of `acc`
-		(theorem F twHist ((J F B class) (e u l e2 i set) (hB #"xSet B")) (str H1 " /\\ i = pr u10 B -> ~ i = mz /\\ pr (pr e u) (pr i l) e. " K)
-			(named (wits `((y1 hB))
-				`(iand (mpbird (noteqd (Lsyl Teqeq1 ,(snd 'anl))) (La1i (xPairNe ,(num 16))))
-					(Lsyl (yl_causeMore ,V) (iand ,(fst (fst 'anl))
-						(sylc xElL ,(cong2 `(opsSym ,(snd (fst 'anl))) `(mEqTrd (Lsyl xEq2 ,(at 1 1)) (opsSym ,(snd 'anl)))) (La1i twCIn))))))))
-		(define HISTS (str "(" H1 " /\\ i = pr u10 y) /\\ f = pr u10 B"))
-		(theorem F twTwo ((J F B class) (e u l e2 i y f set) (hB #"xSet B")) (str HISTS " -> ~ f = mz /\\ pr (pr e u) (pr f (pr i l)) e. " K)
+		(define (event i) (str "yl_eventOf (ac_Q J) (ac_R J F) " i))
+		(theorem F twHist ((J F class) (e u l e2 i set)) (str H1 " /\\ " (event "i") " -> ~ i = mz /\\ pr (pr e u) (pr i l) e. " K)
+			(named `(iand
+				,(uses '(y) '(Lsyl (!! maEvent y c x v) anr) `(mpbird (noteqd (Lsyl Teqeq1 anr)) (La1i (xPairNe ,(num 16)))))
+				(Lsyl (yl_causeMore ,V) (iand ,(fst 'anl) (sylc xElL (Lsyl xEq1 (opsSym ,(snd 'anl))) (Lsyl twCIn anr)))))))
+		(define HISTS (str "(" H1 " /\\ " (event "i") ") /\\ " (event "f")))
+		(theorem F twTwo ((J F class) (e u l e2 i f set)) (str HISTS " -> ~ f = mz /\\ pr (pr e u) (pr f (pr i l)) e. " K)
 			(named (wits `((l1 ,(vars 2)))
-				(let ((q `(Lsyl (twHist hB) (iand (iand (sylc xElL (Lsyl xEq2 (opsSym anr)) ,(snd `(Lsyl (twHist ,V) ,(fst (up 1))))) ,(snd (fst (fst (up 1))))) ,(snd (up 1))))))
+				(let ((q `(Lsyl twHist (iand (iand (sylc xElL (Lsyl xEq2 (opsSym anr)) ,(snd `(Lsyl twHist ,(fst (up 1))))) ,(snd (fst (fst (up 1))))) ,(snd (up 1))))))
 					`(iand ,(fst q) (sylc xElL (Lsyl xEq2 (Lsyl xEq2 anr)) ,(snd q)))))))
 		# An answer of `acc` is one of the library
 		(define (go-to p) (str " -> ~ f = mz /\\ E. v E. r E. w ((pr c " AT-G "(pr v (pr r (yl_at o p q)))) e. tw_R J F /\\ (skv_is g r w /\\ skv_is a k w)) /\\ pr (pr v (pr e u)) (pr f (pr i l)) e. " K ")"))
-		(theorem F twGo ((J F B W class) (e u l e2 i y f c h m g a k o p q v1 set) (bound v r w set) (hB #"xSet B") (hW #"xSet W"))
+		(theorem F twGo ((J F W class) (e u l e2 i f c h m g a k o p q v1 set) (bound v r w set) (hW #"xSet W"))
 			(str "(" HISTS ") /\\ (pr c " AT-G "(pr v1 (pr k (yl_at o p q)))) e. tw_R J F" SAME (go-to 0))
-			(named (note '(Lsyl (twTwo hB) anl)
+			(named (note '(Lsyl twTwo anl)
 				`(iand ,(fst 'anr) ,(put-as 'v V (put-as 'r V (put-as 'w 'hW
 					(let ((l (λ (p) (list 'Lsyl p (up 3)))) (v `(opsSym ,(at 3 1))) (r `(opsSym ,(at 3 2))) (w '(opsSym anr)))
 						`(iand
@@ -136,10 +138,10 @@
 									`(sylc xElL ,(cong2 `(Lsyl xEq2 anr) (at 2 1)) (Lsyl (yl_causeOwn ,V) (iand
 										(sylc xElL ,(cong2 '(opsSym anr) `(opsSym ,(at 2 1))) ,(list 'Lsyl (snd 'anr) (up 5)))
 										(Lsyl (ylEvR ,AT ,(pS V (pS V V) V)) ,(list 'Lsyl (fst (snd 'anl)) (up 5)))))))))))))))))
-		(theorem F twGoSame ((J F B W class) (e u l e2 i y f c d h m g a k o p q set) (bound v r w t set) (hB #"xSet B") (hW #"xSet W"))
+		(theorem F twGoSame ((J F W class) (e u l e2 i f c d h m g a k o p q set) (bound v r w t set) (hW #"xSet W"))
 			(str "((" HISTS ") /\\ (c = tw_of d /\\ ~ E. t d = ac_cAdd t)) /\\ (pr d " AT-G "(pr f (pr k (yl_at o p q)))) e. ac_R J F" SAME (go-to 0))
 			(named (wits `((v1 ,(of V)))
-				`(Lsyl (!! twGo v r w hB hW) (iand ,(fst (fst (up 1)))
+				`(Lsyl (!! twGo v r w hW) (iand ,(fst (fst (up 1)))
 					(iand (sylc xElL ,(cong2 `(opsSym ,(fst (snd (fst (up 1))))) '(Lsyl xEq2 (Lsyl xEq1 (opsSym anr))))
 							(Lsyl (!! twRSame t ,V ,AT ,V ,(pS V (pS V V) V)) (iand ,(fst (snd (up 1))) ,(snd (snd (fst (up 1)))))))
 						,(snd (snd (up 1)))))))))

@@ -29,7 +29,7 @@
 		(define O (str "(yl_open " N1 " ac_N)"))
 		(define T (str "(yl_step " N1 " ac_N mz (ac_Q J) (ac_R J F))"))
 		(define RJ "(tw_R J F)")
-		(define K (str "(yl_cause (tw_Q J) " RJ " tw_C)"))
+		(define K (str "(yl_cause (tw_Q J) " RJ " (tw_C J F))"))
 		(define ANSWERS (str "(yl_answers " O " " RJ " " K " c h m g (pr e u))"))
 
 		# The names of `acc` are open in the linked program
@@ -128,20 +128,20 @@
 					(sylc xElL ,(cong2 `(opsSym ,(at 2 1)) (cong2 `(opsSym ,(types 2)) `(opsSym ,(at 2 2)))) (La1i ,row))
 					,one-d (La1i (ax_mp lkNoneS inot)) ,some
 					(iand ,(fst (h1 2)) (mEqTrd ,(snd (up 2)) (Lsyl xEq1 ,(state-eq same same same `(Lsyl xEq2 (opsSym ,(at 2 1)))))))
-					,(uses '(y) `(Lsyl (!! ac_eventQ y) anr) `(Lsyl (twHist ,V) (iand ,(h1 4) anr)))
+					(Lsyl twHist (iand ,(h1 3) (Lsyl (ylEvQ ,AT) anr)))
 					,has ,(ready 2)
-					,(uses '(y) `(Lsyl (!! ac_eventQ y) ,(snd 'anl)) to)))))
+					,to))))
 		# with the equations of its parts, and those of the answer that the library gives
 		(theorem F twAsIs ((D Y B C E R class) (d f k o m p q set))
 			#"(d = D /\ ((f = B /\ k = C) /\ (p = m /\ q = E))) /\ pr D (pr Y (pr B (pr C (yl_at o m E)))) e. R -> pr d (pr Y (pr f (pr k (yl_at o p q)))) e. R"
 			(let* ((is (snd 'anl)) (e (λ (p) `(opsSym ,p))))
 				`(sylc xElL ,(cong2 (e (fst 'anl)) (cong2 same (cong2 (e (fst (fst is))) (cong2 (e (snd (fst is))) (cong2 (cong2 same (e (fst (snd is)))) (e (snd (snd is)))))))) anr)))
 		(define (at-arg is p) `(mpbird (Lsyl congr_skv_is ,(iands same (snd (fst is)) same)) ,p))
-		(define (events d is) `(iand (iand ,(h1 d) ,(at d 5)) ,(fst (fst is))))
+		(define (events d) `(iand (iand ,(h1 d) (Lsyl (ylEvQ ,AT) ,(at d 3))) (Lsyl (ylEvR ,AT ,(pS V (pS V V) V)) ,(at d 4))))
 		# The answer goes on by the argument K of 3, whose value is in WSET
-		(define (go-same d evset wset is not-add k)
-			`(Lsyl (!! twGoSame v r w t ,evset ,wset) (iand
-				(iand ,(events d is) (iand (mEqTrd ,(call-is d) (Lsyl xEq2 (opsSym ,(at d 2)))) (Lsyl ,not-add ,(at d 2))))
+		(define (go-same d wset is not-add k)
+			`(Lsyl (!! twGoSame v r w t ,wset) (iand
+				(iand ,(events d) (iand (mEqTrd ,(call-is d) (Lsyl xEq2 (opsSym ,(at d 2)))) (Lsyl ,not-add ,(at d 2))))
 				(iand (Lsyl (!! twMove g t ,(pS V V (pS V V) V)) (iand (iand (iand (Lsyl ,not-add ,(at d 2)) ,(part (passed d) 3 3)) ,(part (given d) 3 3)) ,(at d 4)))
 					(iand ,(at-arg is (part (given d) k 3)) ,(at-arg is (part (passed d) k 3)))))))
 
@@ -157,17 +157,17 @@
 				`(Lsyl ac_oneNew (iand (iand ,(at 4 1) ,(at 4 2)) ,(at 4 3)))
 				(put-as 'e3 (ev Z Z) `(sylc xElL ,(cong2 `(opsSym ,(at 3 2)) '(Lsyl xEq2 (opsSym anr))) (La1i (!! acQNew h m a))))
 				(has-put 2 (list (ev (num 3) Z) (num 2) V V (ac-sets 'nones)) `(Lsyl (!! acRFull h m a p1) ,(val (part (passed 2) 3 3))))
-				(el `(Lsyl (!! ac_answersNew t1) (iand (iand ,(at 5 2) (iand ,(fun 5) ,(val (part (passed 5) 3 3)))) ,(at 5 4))) (el-or
-					(el-ex '(t1) (leaf (go-same 6 (pS (num 3) (num 1)) `(xSetP ,(CODE TYPES) ,V) (fst 'anr) 'twNotNew 1)))
-					(leaf (go-same 6 (pS (num 3) Z) `(xSetP ,(CODE NONE) ,V) 'anr 'twNotNew 2))))))
+				(el `(Lsyl (!! ac_answersNew t1) (iand (iand ,(at 4 2) (iand ,(fun 4) ,(val (part (passed 4) 3 3)))) ,(at 4 4))) (el-or
+					(el-ex '(t1) (leaf (go-same 5 `(xSetP ,(CODE TYPES) ,V) (fst 'anr) 'twNotNew 1)))
+					(leaf (go-same 5 `(xSetP ,(CODE NONE) ,V) 'anr 'twNotNew 2))))))
 		(theorem F twAskGet ((P1 J F class) (bound e u l e2 c h m g a x w1 p1 s v1 set))
 			(ask-stmt "(ac_cGet s)" "pr s (pr v1 h) e. J" (get-args "g") "ac_tGet" (get-args "a") "(Tb1 u4)")
 			(ask 9 (one 2) '(!! acNGet s)
 				`(Lsyl ac_oneGet (iand (iand (iand ,(at 4 1) (iand ,(fun 4) ,(val (part (passed 4) 1 3)))) ,(at 4 2)) (iand ,(at 4 3) ,(at 4 4))))
 				(put-as 'e3 (ev (num 2) Z) `(sylc xElL ,(cong2 `(opsSym ,(at 3 2)) '(Lsyl xEq2 (opsSym anr))) (Lsyl (!! acQGet h m a s v1) (iand ,(extra 3) ,(val (part (passed 3) 1 3))))))
 				(has-put 2 (list (ev (num 5) V) (num 2) V V (ac-sets 'vals)) `(Lsyl (!! acRGet h m a p1 s v1) (iand ,(extra 2) ,(val (part (passed 2) 3 3)))))
-				(uses '(z1) `(Lsyl (!! ac_answersGet z1) (iand (iand ,(at 5 2) (iand ,(fun 5) ,(val (part (passed 5) 3 3)))) ,(at 5 4)))
-					(go-same 6 (pS (num 5) V) `(xSetP ,(CODE TVAL) ,V) (fst 'anr) 'twNotGet 2))))
+				(uses '(z1) `(Lsyl (!! ac_answersGet z1) (iand (iand ,(at 4 2) (iand ,(fun 4) ,(val (part (passed 4) 3 3)))) ,(at 4 4)))
+					(go-same 5 `(xSetP ,(CODE TVAL) ,V) (fst 'anr) 'twNotGet 2))))
 		(theorem F twBits ((n d set)) #"tw_twice n d -> yb_bits u40 d" 'anl)
 		(theorem F twAskAdd ((P1 J F class) (bound e u l e2 c h m g a x w1 p1 s v2 n n2 set) (laws #"ac_laws J F"))
 			(ask-stmt "(ac_cAdd s)" "(pr s (pr v2 h) e. J /\\ tw_twice n n2)" (add-args "g" "n") "ac_tAdd" (add-args "a" "n2") "u8")
@@ -178,18 +178,18 @@
 							(Lsyl (!! acQAdd h m a s v2 n2) (iand ,(total 3) (iand ,(val (arg 3 1)) (iand ,(val (arg 3 2)) ,(bits 3)))))))
 					(uses '(i1) `(Lsyl (!! maLawAdd s v2 h b1 n2 i1 laws) (iand ,(total 2) ,(bits 2)))
 						(has-put 3 (list (ev (num 4) Z) (num 3) V V (ac-sets 'objs)) `(Lsyl (!! acRAdd h m a i1 p1 s n2) (iand (iand ,(val (arg 3 2)) ,(val (arg 3 4))) anr))))
-					(uses '(d3) `(Lsyl (!! ac_answersAdd d3) (iand (iand ,(at 5 2) (iand ,(fun 5) ,(val (arg 5 4)))) ,(at 5 4)))
+					(uses '(d3) `(Lsyl (!! ac_answersAdd d3) (iand (iand ,(at 4 2) (iand ,(fun 4) ,(val (arg 4 4)))) ,(at 4 4)))
 						(wits `((v3 ,(of (ev (num 4) Z))))
 							(let*
 								((is (fst (at 2 1))) (l (λ (p) (list 'Lsyl p (up 2)))) (k-at (λ (p) (at-arg is p)))
-									(n-is (snd (inj BV64 V BV64 V `(Lsyl (lkOnly (xSetP ,BV64 ,V)) (iand ,(arg 7 2) ,(fst (snd (at 2 1)))))))))
-								`(Lsyl (!! twGo v r w ,(pS (num 4) Z) (xSetP ,(CODE TYPES) ,V)) (iand
-									(iand (iand ,(h1 7) ,(at 7 5)) ,(fst (fst is)))
+									(n-is (snd (inj BV64 V BV64 V `(Lsyl (lkOnly (xSetP ,BV64 ,V)) (iand ,(arg 6 2) ,(fst (snd (at 2 1)))))))))
+								`(Lsyl (!! twGo v r w (xSetP ,(CODE TYPES) ,V)) (iand
+									,(events 6)
 									(iand
-										(Lsyl twAsIs (iand (iand ,(call-is 7) (iand (iand anr ,(snd (fst is))) ,(snd is)))
-											(Lsyl (!! twRAdd h m g o p1 s n n2) (iand (iand ,(val (mine 7 2)) ,(val (mine 7 4)))
-												(iand ,(snd (extra 7)) (mpbid (Lsyl congr_ac_sum ,(iands same same same n-is same same)) ,(snd (snd (at 2 1)))))))))
-										(iand ,(k-at (mine 7 3)) ,(k-at (arg 7 3))))))))))))
+										(Lsyl twAsIs (iand (iand ,(call-is 6) (iand (iand anr ,(snd (fst is))) ,(snd is)))
+											(Lsyl (!! twRAdd h m g o p1 s n n2) (iand (iand ,(val (mine 6 2)) ,(val (mine 6 4)))
+												(iand ,(snd (extra 6)) (mpbid (Lsyl congr_ac_sum ,(iands same same same n-is same same)) ,(snd (snd (at 2 1)))))))))
+										(iand ,(k-at (mine 6 3)) ,(k-at (arg 6 3))))))))))))
 
 		# The runs of the blocks up to these calls
 		(define prog tw-prog)
@@ -256,8 +256,8 @@
 
 		(define CONC (str "~ run_ub " T " s /\\ A. x A. y (x = pr s l /\\ iterEdge x y (run_step " T ") -> yl_until " T " " K " " ANSWERS " (pr e u) y)"))
 		(theorem F twFinish ((Q wff) (P1 J F J0 class) (c h m g j e u l s set) (bound x y set)
-				(run #"Q -> skr_first lk_one mz (yl_open (yl_or P1 tw_prog) ac_N) (lk_at (yl_step (yl_or P1 tw_prog) ac_N mz (ac_Q J) (ac_R J F)) (yl_cause (tw_Q J) (tw_R J F) tw_C) (yl_answers (yl_open (yl_or P1 tw_prog) ac_N) (tw_R J F) (yl_cause (tw_Q J) (tw_R J F) tw_C) c h m g (pr e u)) (pr e u) l) h m g J0 mz")
-				(jis #"Q -> j = J0") (hist #"Q -> pr (pr e u) l e. yl_cause (tw_Q J) (tw_R J F) tw_C") (sis #"Q -> s = yo_state h m g j"))
+				(run #"Q -> skr_first lk_one mz (yl_open (yl_or P1 tw_prog) ac_N) (lk_at (yl_step (yl_or P1 tw_prog) ac_N mz (ac_Q J) (ac_R J F)) (yl_cause (tw_Q J) (tw_R J F) (tw_C J F)) (yl_answers (yl_open (yl_or P1 tw_prog) ac_N) (tw_R J F) (yl_cause (tw_Q J) (tw_R J F) (tw_C J F)) c h m g (pr e u)) (pr e u) l) h m g J0 mz")
+				(jis #"Q -> j = J0") (hist #"Q -> pr (pr e u) l e. yl_cause (tw_Q J) (tw_R J F) (tw_C J F)") (sis #"Q -> s = yo_state h m g j"))
 			(str "Q -> " CONC)
 			'(Lsyl (!! lk_first x y) (iand (mpbird (Lsyl acFirstC jis) run) (iand hist sis))))
 		(define C0
@@ -304,7 +304,7 @@
 											,(snd (snd (snd (q 5))))))
 									(Lsyl twBodyAdd (iand ,(c0 'ent 5) ,(at 5 2))) ,(called 5) ,(c0 'sis 5)))))))))
 		(theorem F pub tw_does ((P1 J F class) (laws #"ac_laws J F") (fits #"yl_fits P1 tw_prog tw_N ac_N"))
-			#"yl_does (yl_lo P1 tw_prog ac_N) (yl_loStep P1 tw_prog ac_N mz (ac_Q J) (ac_R J F)) tw_prog tw_N (tw_Q J) (tw_R J F) (yl_cause (tw_Q J) (tw_R J F) tw_C)"
+			#"yl_does (yl_lo P1 tw_prog ac_N) (yl_loStep P1 tw_prog ac_N mz (ac_Q J) (ac_R J F)) tw_prog tw_N (tw_Q J) (tw_R J F) (yl_cause (tw_Q J) (tw_R J F) (tw_C J F))"
 			(let*
 				((set (pS V AT V)) (or-at (λ (p) `(Lsyl (bi1i (!! ylOrAt z v ,set)) ,p))))
 				(named (foldr (λ (x p) `(!! ax_gen ,x ,p))
