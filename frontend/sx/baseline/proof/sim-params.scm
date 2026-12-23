@@ -59,10 +59,10 @@
 		(define rule-at '(!! smRuleAt q1 r1 v1 w1 g1 h1 k1 t1 x1))
 		(theorem F sksBindAny ((v g set)) #"sxm_binds sxm_pAny v g g"
 			`(ax_mp tru ,(rule-in rule-at '(((v1 g1) #false (((0 . 0) . v1) g1 . g1)) 1 2 3 4) 0 '() (anys '(v1 g1)) (λ (is mem g) #false))))
-		(theorem F sksBindArg ((Q R J class) (v w g h set) (hq #"xSet Q") (hr #"xSet R") (hj #"xSet J"))
-			#"sxm_binds Q v g J /\ sxm_binds R w J h -> sxm_binds (sxm_pArg Q R) (pr v w) g h"
-			`(Lsyl (bi2i (!! smBindArg v1 w1 k1 hq hr (xSetP ,V ,V) ,V))
-				(!! xPut v1 ,V (!! xPut w1 ,V (!! xPut k1 hj
+		(theorem F sksBindArg ((Q R W X J class) (g h set) (hq #"xSet Q") (hr #"xSet R") (hw #"xSet W") (hx #"xSet X") (hj #"xSet J"))
+			#"sxm_binds Q W g J /\ sxm_binds R X J h -> sxm_binds (sxm_pArg Q R) (pr W X) g h"
+			`(Lsyl (bi2i (!! smBindArg v1 w1 k1 hq hr (xSetP hw hx) ,V))
+				(!! xPut v1 hw (!! xPut w1 hx (!! xPut k1 hj
 					(iand (sylc xPairEq (opsSym ,(at 3 1)) (opsSym ,(at 3 2)))
 						(iand (mpbird (Lsyl smBindC (iand (iand ,refl ,(at 3 1)) (iand ,refl anr))) (Lsyl anl ,(up 3)))
 							(mpbird (Lsyl smBindC (iand (iand ,refl ,(at 3 2)) (iand anr ,refl))) (Lsyl anr ,(up 3))))))))))
@@ -142,7 +142,7 @@
 							`(Lmpd (iand (iand (iand ,env-ty (opsSym ,(value is thm sets))) ,env-is) ,(snd (pushes 1)))
 								(Lsyl (!! sksParE v2 h2 l2 s2 k ,env-set ,to-set ,V (xSetP ,(val-set V) ,V)) ,(ih 2)))
 							`(iand (iand (mpbird (Lsyl smBindC (iand (iand (Lsyl (mEqTrd (Lsyl sksPatArgC ,is) ,pat) anl) (Lsyl ,(fst (pushes 1)) anl)) (iand ,refl ,refl)))
-										(Lsyl (sksBindArg ,(if (eq? thm 'sksParamsArgAny) (pS (num 0) (num 0)) `(xSetP ,(num 1) sxd_natvSet)) srd_patSet ,to-set) (iand (La1i ,bind) ,(pth 'anr 'anl 'anl))))
+										(Lsyl (sksBindArg ,(if (eq? thm 'sksParamsArgAny) (pS (num 0) (num 0)) `(xSetP ,(num 1) sxd_natvSet)) srd_patSet ,V ,V ,to-set) (iand (La1i ,bind) ,(pth 'anr 'anl 'anl))))
 									,(pth 'anr 'anl 'anr))
 								(Lsyl sksSizeSum (iand (iand (iand (iand (Lsyl sksSizeNat ,(got 'ty 3)) (Lsyl sksCountNat ,(tb 3))) ,(snd 'anr)) (Lsyl ,env-size anl))
 									(Lsyl sksCountS (iand ,(ta 3) ,(tb 3))))))))))
