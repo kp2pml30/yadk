@@ -5,12 +5,12 @@
 		(core mm1)
 		(only (backend object proof tac) up at fst snd pth)
 		(only (model amd64 mem sem) bkM-nat bkM-ne)
-		(prefix (only (backend amd64-baseline proof goes) F) backend/amd64-baseline/proof/goes:)
+		(prefix (only (backend amd64-baseline proof goins) F) backend/amd64-baseline/proof/goins:)
 		(prefix (only (backend amd64-baseline proof form) F) backend/amd64-baseline/proof/form:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/regop"))
-		(import-unit F backend/amd64-baseline/proof/goes:F)
+		(import-unit F backend/amd64-baseline/proof/goins:F)
 		(import-unit F backend/amd64-baseline/proof/form:F)
 		(define same '(La1i mEqId))
 		(define (ands ps) (foldr (λ (p q) (if q (list 'iand p q) p)) #f ps))
@@ -52,16 +52,25 @@
 		(theorem F abl_put ((G wff) (bound x set) (A class) (P (wff x)) (ha #"G -> xSet A") (h #"G /\ x = A -> P")) #"G -> E. x P"
 			'(Lmpd ha (!! eximd x (exp h))))
 		(theorem F abl_natSet ((A class)) #"pNat A -> xSet A" '(!! eximi a anr))
+		# by STEP, with the hypotheses MORE and the congruence INS of its instructions
+		(define (keep-by step more ins)
+			`(!! ,step q s m q2 s2 m2 (Lsyl ,(pth 'anl 'anl) hw) (Lsyl ,(pth 'anl 'anr) hw) ,@more
+				,(case-ex 'hs 's3 `(!! abl_put q2 (Lsyl (Lsyl abl_natSet hq) anl) (!! abl_put s2 (La1i xSetS) (!! abl_put m2 (La1i xSetS)
+					(iand (mpbird ,(cg ins same same same same (at 3 1) (at 3 2) (at 3 3)) (Lsyl hd ,(up 3)))
+						(mEqTrd ,(cg 'congr_bytes_slice (at 3 3) same same) (Lsyl (Lsyl ,(pth 'anl 'anr) hw) ,(up 4))))))))
+				(Lmpd (Lsyl hh (iand anl ,(pth 'anr 'anl))) (exp
+					(mpbird ,(cg 'abl_goEq (pth 'anr 'anl 'anl) same (pth 'anr 'anl 'anr)) (Lsyl hx (iand ,(pth 'anl 'anl) ,(pth 'anr 'anr))))))))
 		(theorem F pub abl_goKeep ((G wff) (N X W Q class) (p r k set) (bound q s m q2 s2 m2 s3 set) (H (wff s)) (D (wff s3))
 				(hw #"G -> abl_atCode N W p k") (hq #"G -> pNat Q") (hs #"G -> E. s3 D") (hd #"G /\ D -> cpu_reg W p r k Q s3 k")
 				(hh #"G /\ cpu_reg W p r k q s m -> (q = Q /\ m = k) /\ H") (hx #"G /\ H -> abl_go N X Q s k"))
 			#"G -> abl_go N X p r k"
-			`(!! abl_goStep q s m q2 s2 m2 (Lsyl ,(pth 'anl 'anl) hw) (Lsyl ,(pth 'anl 'anr) hw)
-				,(case-ex 'hs 's3 `(!! abl_put q2 (Lsyl (Lsyl abl_natSet hq) anl) (!! abl_put s2 (La1i xSetS) (!! abl_put m2 (La1i xSetS)
-					(iand (mpbird ,(cg 'congr_cpu_reg same same same same (at 3 1) (at 3 2) (at 3 3)) (Lsyl hd ,(up 3)))
-						(mEqTrd ,(cg 'congr_bytes_slice (at 3 3) same same) (Lsyl (Lsyl ,(pth 'anl 'anr) hw) ,(up 4))))))))
-				(Lmpd (Lsyl hh (iand anl ,(pth 'anr 'anl))) (exp
-					(mpbird ,(cg 'abl_goEq (pth 'anr 'anl 'anl) same (pth 'anr 'anl 'anr)) (Lsyl hx (iand ,(pth 'anl 'anl) ,(pth 'anr 'anr))))))))
+			(keep-by 'abl_goStep '() 'congr_cpu_reg))
+		(theorem F pub abl_goKeepIns ((G wff) (N X W Q class) (p r k set) (bound q s m q2 s2 m2 s3 set) (H (wff s)) (D (wff s3))
+				(hw #"G -> abl_atCode N W p k") (hn #"G -> ~ x_byte W p = x_escape \/ ~ a64_at W p u1 x_syscall")
+				(hq #"G -> pNat Q") (hs #"G -> E. s3 D") (hd #"G /\ D -> cpu_ins W p r k Q s3 k")
+				(hh #"G /\ cpu_ins W p r k q s m -> (q = Q /\ m = k) /\ H") (hx #"G /\ H -> abl_go N X Q s k"))
+			#"G -> abl_go N X p r k"
+			(keep-by 'abl_goIns '(hn) 'congr_cpu_ins))
 
 		(def F abl_rrAt ((V P O J B class)) wff
 			#"(a64_at V P u1 O /\ cpu_two V P u2 cpu_xC0 J B) /\ (abl_quad O /\ (pNat O /\ (pNat J /\ pNat B)))")

@@ -1,4 +1,4 @@
-import "goes.mm0";
+import "goins.mm0";
 import "form.mm0";
 theorem abl_goEq (N X P Q R T K M: class): $ P = Q /\ (R = T /\ K = M) -> (abl_go N X P R K <-> abl_go N X Q T M) $;
 --| The process at the position `p` in the code `W`
@@ -8,6 +8,10 @@ theorem abl_regSet (r: set) (J: class): $ xSet (x_reg r J) $;
 theorem abl_goKeep (G: wff) (N X W Q: class) (p r k: set) {q s m q2 s2 m2 s3: set} (H: wff s) (D: wff s3)
   (hw: $ G -> abl_atCode N W p k $) (hq: $ G -> pNat Q $) (hs: $ G -> E. s3 D $) (hd: $ G /\ D -> cpu_reg W p r k Q s3 k $)
   (hh: $ G /\ cpu_reg W p r k q s m -> (q = Q /\ m = k) /\ H $) (hx: $ G /\ H -> abl_go N X Q s k $): $ G -> abl_go N X p r k $;
+theorem abl_goKeepIns (G: wff) (N X W Q: class) (p r k: set) {q s m q2 s2 m2 s3: set} (H: wff s) (D: wff s3)
+  (hw: $ G -> abl_atCode N W p k $) (hn: $ G -> ~ x_byte W p = x_escape \/ ~ a64_at W p u1 x_syscall $)
+  (hq: $ G -> pNat Q $) (hs: $ G -> E. s3 D $) (hd: $ G /\ D -> cpu_ins W p r k Q s3 k $)
+  (hh: $ G /\ cpu_ins W p r k q s m -> (q = Q /\ m = k) /\ H $) (hx: $ G /\ H -> abl_go N X Q s k $): $ G -> abl_go N X p r k $;
 --| `REX.W O /r`
 def abl_rrAt (V P O J B: class): wff =
   $ (a64_at V P u1 O /\ cpu_two V P u2 cpu_xC0 J B) /\ (abl_quad O /\ (pNat O /\ (pNat J /\ pNat B))) $;

@@ -9,7 +9,7 @@
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
 		(prefix (only (backend amd64-baseline proof text) F) backend/amd64-baseline/proof/text:)
 		(prefix (only (backend amd64-baseline proof number) F) backend/amd64-baseline/proof/number:))
-	(export F)
+	(export F c-i c-p c-sets c-code raw octet two rest)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/does"))
 		(import-unit F backend/amd64-baseline/proof/text:F)
@@ -28,6 +28,12 @@
 						`(iand ,(ands (reverse obs)) (iand ,ty (mpbid (Lsyl abl_textEq (Lsyl abs_appNilT ,(snd (fst rest)))) ,(snd rest))))
 						(let ((one `(Lsyl abl_textRaw (iand (iand ,nI (iand ,(n k) (La1i ,(suc k)))) ,rest))))
 							(loop (+ k 1) (snd one) (cons (fst one) obs)))))))
+		(theorem F pub abl_raw1 ((V E A J L T I class))
+			#"(pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A sx_Nil) J) /\ (ws_isSet L /\ ws_isSet T))) /\ abl_text V E (ab_puts (ab_raw (sx_Cons A sx_Nil) J) L T) I mz -> abs_ob V (pAdd I mz) (natv A) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I u1)"
+			(raw-proof 1))
+		(theorem F pub abl_raw2 ((V E A B J L T I class))
+			#"(pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A (sx_Cons B sx_Nil)) J) /\ (ws_isSet L /\ ws_isSet T))) /\ abl_text V E (ab_puts (ab_raw (sx_Cons A (sx_Cons B sx_Nil)) J) L T) I mz -> (abs_ob V (pAdd I mz) (natv A) /\ abs_ob V (pAdd I u1) (natv B)) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I u2)"
+			(raw-proof 2))
 		(theorem F pub abl_raw3 ((V E A B C J L T I class))
 			#"(pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C sx_Nil))) J) /\ (ws_isSet L /\ ws_isSet T))) /\ abl_text V E (ab_puts (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C sx_Nil))) J) L T) I mz -> (abs_ob V (pAdd I mz) (natv A) /\ (abs_ob V (pAdd I u1) (natv B) /\ abs_ob V (pAdd I u2) (natv C))) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I (Tb1 u1))"
 			(raw-proof 3))
@@ -71,7 +77,8 @@
 		(define c-p (pth 'anr 'anr 'anl 'anr))
 		(define c-here (pth 'anr 'anr 'anr))
 		(define c-code `(iand ,(pth 'anr 'anl 'anl 'anl 'anl) (mpbird (Lsyl bNatCong ,c-p) (sylc pAddNat ,(n #x400000) ,c-i))))
-		(define (raw f) `(Lsyl ,f (iand (iand ,c-i (iand ,c-ins (iand (Lsyl sx_indSet ,(pth 'anr 'anl 'anl 'anr 'anl 'anl)) (Lsyl sx_indSet ,(pth 'anr 'anl 'anl 'anr 'anr))))) ,c-here)))
+		(define c-sets `(iand (Lsyl sx_indSet ,(pth 'anr 'anl 'anl 'anr 'anl 'anl)) (Lsyl sx_indSet ,(pth 'anr 'anl 'anl 'anr 'anr))))
+		(define (raw f) `(Lsyl ,f (iand (iand ,c-i (iand ,c-ins ,c-sets)) ,c-here)))
 		# octet K at p, from its place; registers by the ModRM base M at octet I
 		(define (octet k ob) `(mpbird ,(cg 'congr_a64_at same c-p same same) ,(mp* 'abs_a64 c-i (n k) ob)))
 		(define (two m i nums rex modrm)

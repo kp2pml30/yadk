@@ -43,13 +43,24 @@
 				`(iand ,(fst on) (iand (iand ,(snd parts) ,sR) ,(snd on)))))
 		(theorem F DaddS2b ((G wff) (A class) (h #"G -> pNat A")) #"G -> pAdd A u1 = ms A"
 			(tr `(sylc pAddEq ,same (La1i Tb10)) `(DaddS2 h (La1i pZeroNat)) '(Lsyl Tsuceq (Dadd02 h))))
-		(theorem F pub abl_quad4((V E N J L T I K class))
-			#"((pNat I /\ pNat K) /\ (sx_isList abs_ins (sx_Cons (sx_iQuad N) J) /\ (ws_isSet L /\ ws_isSet T))) /\ ((sx_isNat N /\ paLT (natv N) u100000000) /\ abl_text V E (ab_puts (sx_Cons (sx_iQuad N) J) L T) I K) -> (cpu_four V (x_addr I) K /\ cpu_d4 V (x_addr I) K = natv N) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I (pAdd K u4))"
+		(define l8 "(sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))")
+		(define (shr8 x) (string-append "(nat_shr " x " " l8 ")"))
+		(define (low8 x) (string-append "(natv (nat_low " x " " l8 "))"))
+		(theorem F pub abl_quadObs ((V E N J L T I K class))
+			(string-append
+				"((pNat I /\\ pNat K) /\\ (sx_isList abs_ins (sx_Cons (sx_iQuad N) J) /\\ (ws_isSet L /\\ ws_isSet T))) /\\ abl_text V E (ab_puts (sx_Cons (sx_iQuad N) J) L T) I K -> "
+				"((abs_ob V (pAdd I K) " (low8 "N") " /\\ abs_ob V (pAdd I (pAdd K u1)) " (low8 (shr8 "N")) ") /\\ (abs_ob V (pAdd I (pAdd K u2)) "
+				(low8 (shr8 (shr8 "N"))) " /\\ abs_ob V (pAdd I (pAdd K (Tb1 u1))) " (low8 (shr8 (shr8 (shr8 "N"))))
+				")) /\\ (sx_isList abs_ins J /\\ abl_text V E (ab_puts J L T) I (pAdd K u4))")
 			(let* ((nI (pth 'anl 'anl 'anl)) (nK (pth 'anl 'anl 'anr)) (inv `(Lsyl abs_oxInv ,(pth 'anl 'anr 'anl)))
 					(n (λ (k) `(La1i ,(nat k)))) (plus (λ (k) (if (= k 0) nK `(sylc pAddNat ,nK ,(n k)))))
 					(puts (tr (mp* 'abs_oxPutsC (fst inv) (snd inv) (pth 'anl 'anr 'anr 'anl) (pth 'anl 'anr 'anr 'anr)) '(La1i abs_oxEncQ)))
 					(on (λ (k t) `(Lsyl abl_textCons (iand (iand ,nI (iand ,(plus k)
 						,(if (= k 0) `(Lsyl Teqcom (DaddS2b ,nK)) (tr `(Lsyl Teqcom (DaddS2 ,nK ,(n k))) `(sylc pAddEq ,same (La1i ,(suc k))))))) ,t))))
-					(o0 (on 0 `(mpbid (Lsyl abl_textEq ,puts) ,(pth 'anr 'anr)))) (o1 (on 1 (snd o0))) (o2 (on 2 (snd o1))) (o3 (on 3 (snd o2)))
-					(four (mp* 'abs_four nI nK (fst o0) (fst o1) (fst o2) (fst o3))))
-				`(iand (iand ,(fst four) (mEqTrd ,(snd four) (sylc abs_oxQ ,(pth 'anr 'anl 'anl) ,(pth 'anr 'anl 'anr)))) (iand ,(snd inv) ,(snd o3)))))))
+					(o0 (on 0 `(mpbid (Lsyl abl_textEq ,puts) anr))) (o1 (on 1 (snd o0))) (o2 (on 2 (snd o1))) (o3 (on 3 (snd o2))))
+				`(iand (iand (iand ,(fst o0) ,(fst o1)) (iand ,(fst o2) ,(fst o3))) (iand ,(snd inv) ,(snd o3)))))
+		(theorem F pub abl_quad4 ((V E N J L T I K class))
+			#"((pNat I /\ pNat K) /\ (sx_isList abs_ins (sx_Cons (sx_iQuad N) J) /\ (ws_isSet L /\ ws_isSet T))) /\ ((sx_isNat N /\ paLT (natv N) u100000000) /\ abl_text V E (ab_puts (sx_Cons (sx_iQuad N) J) L T) I K) -> (cpu_four V (x_addr I) K /\ cpu_d4 V (x_addr I) K = natv N) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I (pAdd K u4))"
+			(let* ((all `(Lsyl abl_quadObs (iand anl ,(pth 'anr 'anr)))) (ob (λ path `(Lsyl ,(apply pth (cons 'anl path)) ,all)))
+					(four (mp* 'abs_four (pth 'anl 'anl 'anl) (pth 'anl 'anl 'anr) (ob 'anl 'anl) (ob 'anl 'anr) (ob 'anr 'anl) (ob 'anr 'anr))))
+				`(iand (iand ,(fst four) (mEqTrd ,(snd four) (sylc abs_oxQ ,(pth 'anr 'anl 'anl) ,(pth 'anr 'anl 'anr)))) ,(snd all))))))

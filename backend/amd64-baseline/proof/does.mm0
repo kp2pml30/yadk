@@ -1,6 +1,12 @@
 import "text.mm0";
 import "number.mm0";
---| The octets of a raw instruction of 3 or 4 octets at `I`, and the place of the rest; and the 4 of a number at `I + K`
+--| The octets of a raw instruction of 1 to 4 octets at `I`, and the place of the rest
+theorem abl_raw1 (V E A J L T I: class): $ (pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A sx_Nil) J) /\ (ws_isSet L /\ ws_isSet T))) /\
+  abl_text V E (ab_puts (ab_raw (sx_Cons A sx_Nil) J) L T) I mz ->
+  abs_ob V (pAdd I mz) (natv A) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I u1) $;
+theorem abl_raw2 (V E A B J L T I: class): $ (pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A (sx_Cons B sx_Nil)) J) /\ (ws_isSet L /\ ws_isSet T))) /\
+  abl_text V E (ab_puts (ab_raw (sx_Cons A (sx_Cons B sx_Nil)) J) L T) I mz ->
+  (abs_ob V (pAdd I mz) (natv A) /\ abs_ob V (pAdd I u1) (natv B)) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I u2) $;
 theorem abl_raw3 (V E A B C J L T I: class): $ (pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C sx_Nil))) J) /\ (ws_isSet L /\ ws_isSet T))) /\
   abl_text V E (ab_puts (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C sx_Nil))) J) L T) I mz ->
   (abs_ob V (pAdd I mz) (natv A) /\ (abs_ob V (pAdd I u1) (natv B) /\ abs_ob V (pAdd I u2) (natv C))) /\
