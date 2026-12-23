@@ -28,7 +28,7 @@
 		(define (put-test k b env) (cons (list k `(La1i (xSetP (xSetP ,(num 0) ,(num 1)) ,(num b))) #t) env))
 		(define (set-of-args xs) `(skxFromSet ,(foldr (λ (x r) `(skxConsSet ,(num x) ,r)) (num 0) xs)))
 		(define tags
-			'((bConst 0 0) (bAdd 1 0) (bSub 1 1) (bEq 1 2) (bLtu 1 3) (bZext 1 4) (bTrunc 1 5) (bShl 1 6) (bLshr 1 7) (bLoad 2 0) (bStore 2 1)
+			'((bConst 0 0) (oAddr 0 1) (oToAny 10 0) (bAdd 1 0) (bSub 1 1) (bEq 1 2) (bLtu 1 3) (bZext 1 4) (bTrunc 1 5) (bShl 1 6) (bLshr 1 7) (bLoad 2 0) (bStore 2 1)
 				(bRead 4 0) (bWrite 4 1) (bMmap 4 2) (oGet 10 6) (oSet 10 7) (oLoad 10 8) (oStore 10 9)))
 		(define (set-of-op f)
 			(if (eq? (car f) 'oB) (set-of-op (cadr f))

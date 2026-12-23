@@ -1,0 +1,14 @@
+import "ends.mm0";
+--| Blocks 9 and 14 with the list `z`: exit 2, or the stack `o` has block 10 to return to at slot 0 and the list at slot 1, and
+--| block 29, that of function 0, gets it with 2 slots in use
+def skl_ends: class = $ sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) mz)) $;
+def skl_stack0 (H O Z: class) (.s: set): wff = $ E. s (skv_obj H O u10000000 mz s (seq_rep mz mz) /\
+  (skv_is s mz (yo_ofCode skl_ends (Tb0 (Tb1 u2))) /\ skv_is s u1 (yo_ofObj Z))) $;
+theorem skl_firstFrame {h o: set} (Q: wff) (I T P R H M B K: class) (x z: set) (hK: $ xSet K $)
+  (one: $ Q -> skv_is P u1 (pr (sxd_from1 mz) skb_1) $) (ev: $ Q -> pr B (pr (linux_amd64_exitEvent u2) mz) e. T $)
+  (b10: $ Q -> skv_is P (Tb0 (Tb1 u2)) (pr skl_ends skb_10) $)
+  (b14: $ Q -> skv_is P (Tb0 (Tb1 (Tb1 u1))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any mz))) skb_14) $)
+  (main: $ Q -> skv_is P (Tb1 (Tb0 (Tb1 (Tb1 u1)))) (pr skl_ends K) $)
+  (go: $ Q /\ (skt_keeps H h /\ skl_stack0 h o z) ->
+    skr_run I T P R h M (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr (yb_bv u40) u2) mz))) K B $):
+  $ Q -> skr_run I T P R H M (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj x)) (sxd_cons (pr yo_any (yo_ofObj z)) mz))) skb_9 B $;

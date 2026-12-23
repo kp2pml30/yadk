@@ -10,7 +10,7 @@
 		(only (frontend sx baseline proof blocks) block-of after)
 		(only (frontend sx baseline proof list) MZ BV8 BIT set-content)
 		(prefix (only (frontend sx baseline proof open) F) frontend/sx/baseline/proof/open:))
-	(export F out-at)
+	(export F out-at above octet-of bit-of put-octet put-object lit branch cases-of)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/check"))
 		(import-unit F frontend/sx/baseline/proof/open:F)
@@ -153,15 +153,17 @@
 		(define (lit k) `(La1i ,(bkM-nat k)))
 		(define (branch b k at go) # with the bit B, which AT proves
 			`(,(if (= b 1) 'skr_branch1 'skr_branch0) ,(num (cadr k)) ,(set-of-body (caddr k)) ,(set-of-body (cadddr k)) ,at ,go))
-		# The test for the word C with the result B; the last part of the context, N in all, says so. An environment is given for each
-		# length of the context, as ENV, and GO gets the branch and the new one
-		(define (test-word n k env c b go)
-			(let* ((k2 (cadddr k)) (k3 (cadddr k2)) (e2 (put-word 10 (lit c) (env n))) (new (λ (n) (put-test 10 b (put-word 10 (lit c) (env n))))))
-				(run-let k BV64 (const-op (at n 1) c)
-					(run-let k2 BIT (test-op 'skv_opEq (at n 1) (look e2 9) (look e2 10) (word-nat n) (lit c) (if (= b 1) `(orld (iand anr ,refl)) `(orrd (iand anr ,refl))))
-						(branch b k3 (look (new n) 10) (go (if (= b 1) (caddr k3) (cadddr k3)) new))))))
-		# both cases
-		(define (cases-word n k env c yes no) `(casesd (exp ,(test-word (+ n 1) k env c 1 yes)) (exp ,(test-word (+ n 1) k env c 0 no))))
+		# Both cases of the test whether the word at W, by WORD a natural, is C, with C and the result at T: YES and NO get the branch and
+		# the new environment, with 1 part more in the context, which has N. An environment is given for each such number, as ENV
+		(define (cases-of w t word)
+			(λ (n k env c yes no)
+				(let ((test (λ (n b go)
+							(let* ((k2 (cadddr k)) (k3 (cadddr k2)) (e2 (put-word t (lit c) (env n))) (new (λ (n) (put-test t b (put-word t (lit c) (env n))))))
+								(run-let k BV64 (const-op (at n 1) c)
+									(run-let k2 BIT (test-op 'skv_opEq (at n 1) (look e2 w) (look e2 t) (word n) (lit c) (if (= b 1) `(orld (iand anr ,refl)) `(orrd (iand anr ,refl))))
+										(branch b k3 (look (new n) t) (go (if (= b 1) (caddr k3) (cadddr k3)) new))))))))
+					`(casesd (exp ,(test (+ n 1) 1 yes)) (exp ,(test (+ n 1) 0 no))))))
+		(define cases-word (cases-of 9 10 word-nat))
 		# from the word: the constructor T and the number R, by EQ, that the literal is 256 T + R
 		(define (tag-of n t r t-of eq)
 			`(Lsyl skt_word (iand (iand ,(known n 'tags) (La1i (iani ,(bkM-nat t) (iani ,(bkM-nat r) ,(bkM-lt r 256))))) (mEqTrd ,t-of (La1i ,eq)))))

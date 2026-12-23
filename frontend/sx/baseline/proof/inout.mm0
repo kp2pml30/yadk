@@ -1,0 +1,37 @@
+import "frame.mm0";
+--| `P` has the blocks of `sk-io` at their places
+def skl_blocks (P: class): wff = $
+  skv_is P mz (pr (sxd_from1 mz) skb_0) /\ (
+  skv_is P u1 (pr (sxd_from1 mz) skb_1) /\ (
+  skv_is P u2 (pr (sxd_from1 mz) skb_2) /\ (
+  skv_is P (Tb1 u1) (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) skb_3) /\ (
+  skv_is P u4 (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) skb_4) /\ (
+  skv_is P (Tb1 u2) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) skb_5) /\ (
+  skv_is P (Tb0 (Tb1 u1)) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+    (sxd_cons (yb_bv u8) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u1) mz)))))))) skb_6) /\ (
+  skv_is P (Tb1 (Tb1 u1)) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+    (sxd_cons (yb_bv u8) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))))))))) skb_7) /\ (
+  skv_is P u8 (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))))) skb_8) /\ (
+  skv_is P (Tb1 u4) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any mz))) skb_9) /\ (
+  skv_is P (Tb0 (Tb1 u2)) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) mz))) skb_10) /\ (
+  skv_is P (Tb1 (Tb1 u2)) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz)))) skb_11) /\ (
+  skv_is P (Tb0 (Tb0 (Tb1 u1))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40)
+    (sxd_cons (yb_bv u8) (sxd_cons (yb_bv u8) (sxd_cons (yb_bv u1) mz)))))))) skb_12) /\ (
+  skv_is P (Tb1 (Tb0 (Tb1 u1))) (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) mz))) skb_13) /\ (
+  skv_is P (Tb0 (Tb1 (Tb1 u1))) (pr (sxd_from1 (sxd_cons yo_any (sxd_cons yo_any mz))) skb_14)
+  )))))))))))))) $;
+--| From the start to the body `K` of function 0. All of stdin is `a`, the frame has it as the value `v`, and `f` is `F` there.
+--| Or the run exits with 2 or 3 before
+theorem skl_enter {i a f m h o z v: set} (F: class i) (Q: wff i) (I P R H M G K: class) (hK: $ xSet K $)
+  (dom: $ Q -> E. f io_at i F a f $) (code: $ Q -> skl_blocks P $)
+  (main: $ Q -> skv_is P (Tb1 (Tb0 (Tb1 (Tb1 u1)))) (pr skl_ends K) $)
+  (go: $ Q /\ ((io_at i F a f /\ sxm_nats a v) /\ (skt_is h z v /\ skl_stack0 h o z)) -> skr_run I (io_step i F) P R h m
+    (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr (yb_bv u40) u2) mz))) K (io_result f mz) $):
+  $ Q -> skr_run I (io_step i F) P R H M G skb_0 (io_reading mz) $;
+--| From the return of function 0 to the end: slot 0 of the stack `O` has its value `v`
+theorem skl_leave {i s n: set} (F: class i) (Q: wff i) (I P R H O K N S D W: class) (m v l f: set)
+  (code: $ Q -> skl_blocks P $) (nw: $ Q -> pNat W $)
+  (obj: $ Q -> skv_obj H O K N S D /\ (paLT mz K /\ skv_is S mz (yo_ofObj l)) $)
+  (is: $ Q -> skt_is H l v $) (out: $ Q -> skl_only v f $):
+  $ Q -> skr_run I (io_step i F) P R H m (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj O)) (sxd_cons (pr (yb_bv u40) W) mz)))
+    skb_10 (io_result f mz) $;

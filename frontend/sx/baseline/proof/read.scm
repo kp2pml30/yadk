@@ -9,7 +9,7 @@
 		(only (frontend sx baseline proof blocks) block-of after)
 		(prefix (only (logic word lia) F) logic/word/lia:)
 		(prefix (only (frontend sx baseline proof exec) F) frontend/sx/baseline/proof/exec:))
-	(export F)
+	(export F io-step)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/read"))
 		(import-unit F frontend/sx/baseline/proof/exec:F)
