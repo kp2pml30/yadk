@@ -34,7 +34,7 @@
 		# -- What a table gives
 		(define S '(ax_mp ws_setSet Lid))
 		(theorem F slkNoneC ((X Y class)) #"X = Y -> pr X mz = pr Y mz" 'xEq1)
-		(theorem F slkNoneAt ((s set)) #"sxb_ap slk_none s = pr s mz"
+		(theorem F slkFreshAt ((s set)) #"sxb_ap slk_none s = pr s mz"
 			`(ax_mp (ax_mp (xSetP xSetS ,(num-set 0)) Lid) (ax_mp ws_setSet (!! sxb_apFn y slkNoneC))))
 		(theorem F slkNameC ((S N C X Y class)) #"X = Y -> ws_if (X = S) N (sxb_ap C X) = ws_if (Y = S) N (sxb_ap C Y)"
 			`(sxx_ifCd (Lsyl Teqeq1 Lid) (La1i mEqId) (sylc sxb_apEq (La1i mEqId) anl)))
@@ -50,12 +50,12 @@
 			`(ax_mp tru (!! opsUse s1 (La1i (! xSetS s)) (mpbid (noteqd (aneqd (Lsyl bNatCong (sylc sxb_apEq ,refl anr)) (Lsyl word_ltCongL (sylc sxb_apEq ,refl anr))))
 				(La1i (ax_mp h (Lsyl (!! eal s1) (Lsyl anr (bi1i (!! slkOverIs s1))))))))))
 		(theorem F slkNoneSame ((s t set)) #"sxb_ap slk_none s = sxb_ap slk_none t -> s = t"
-			`(Lsyl anl (xInjD xSetS ,(num-set 0) xSetS ,(num-set 0) (mEqTrd (La1i (ax_mp slkNoneAt Teqcom)) (mEqTrd Lid (La1i slkNoneAt))))))
+			`(Lsyl anl (xInjD xSetS ,(num-set 0) xSetS ,(num-set 0) (mEqTrd (La1i (ax_mp slkFreshAt Teqcom)) (mEqTrd Lid (La1i slkFreshAt))))))
 		(theorem F slk_overNone ((K class)) #"slk_over K slk_none"
 			`(ax_mp
-				(ax_mp (!! ax_gen s (mt anl (mpbir (ax_mp (ax_mp slkNoneAt bNatCong) noteq) (slkNoNat xSetS))))
+				(ax_mp (!! ax_gen s (mt anl (mpbir (ax_mp (ax_mp slkFreshAt bNatCong) noteq) (slkNoNat xSetS))))
 					(ax_mp (ax_mp
-							(!! ax_gen s (ax_mp (!! ax_gen t slkNoneSame) (ax_mp (ax_mp (ax_mp (xSetP xSetS ,(num-set 0)) Lid) (ax_mp (ax_mp slkNoneAt Teqcom) sxx_setEq)) ian)))
+							(!! ax_gen s (ax_mp (!! ax_gen t slkNoneSame) (ax_mp (ax_mp (ax_mp (xSetP xSetS ,(num-set 0)) Lid) (ax_mp (ax_mp slkFreshAt Teqcom) sxx_setEq)) ian)))
 							(bi2i (!! slkNamesAt s t))) ian))
 				(bi2i (!! slkOverIs s))))
 		(theorem F slkOverNames ((K C class) (h #"slk_over K C")) #"slk_names C" (with-dummies (d1) '(ax_mp h anl)))
