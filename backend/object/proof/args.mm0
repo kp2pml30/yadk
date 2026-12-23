@@ -1,0 +1,14 @@
+import "names.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/arith.mm0";
+--| The names of a list of arguments, and the environment of a block that they go to
+theorem obl_xVal (X: class): $ sx_isNat X -> natv (ol_x X) = ms (ms (natv X)) $;
+def obl_up (M N: class) (.i .x .y: set): wff = $ A. i A. y (pr i y e. N <-> E. x (pr i x e. M /\ y = ms (ms x))) $;
+theorem obl_xsUp (X: class): $ sx_isList sxt_Nat X -> obl_up (sxd_nats X) (sxd_nats (ol_xs X)) $;
+--| `P` and `Q` in front of `M`, from the position 1
+def obl_front (P Q M: class): class = $ sxd_from1 (sxd_cons P (sxd_cons Q M)) $;
+theorem obl_frontAt (P Q M: class) (i w: set) {j: set}: $ pr i w e. obl_front P Q M <->
+  (i = ms mz /\ w = P \/ i = ms (ms mz) /\ w = Q) \/ E. j (i = ms (ms (ms j)) /\ pr j w e. M) $;
+theorem obl_argsAt (G A I W: class) {x: set} (hI: $ xSet I $) (hW: $ xSet W $):
+  $ pr I W e. yb_args G A <-> E. x (pr I x e. A /\ pr x W e. G) $;
+theorem obl_argsNames(L A G N M P Q M2: class):
+  $ obl_names L A G N /\ obl_up M M2 -> obl_names L A (yb_args G (sxd_from1 M)) (yb_args N (obl_front P Q M2)) $;
