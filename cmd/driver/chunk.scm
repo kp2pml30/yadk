@@ -30,10 +30,10 @@
 					((or (= bit 256) (not (digit? e))) #f)
 					(else (loop (cadr e) (* 2 bit) (if (eq? (car e) 'sx_B1) (+ n bit) n))))))
 
-		# a term → (values TERM' HEIGHT DEFS K OCTETS), DEFS newest first, OCTETS an ff of octet → its def's name, or #false
-		# to keep the numerals; at says where e is: root, digit, the rest of a numeral, or arg
+		# a term → (values TERM' HEIGHT DEFS K OCTETS), DEFS newest first, OCTETS an ff of octet → its def's name, or keep
+		# for the numerals to stay; at says where e is: root, digit, the rest of a numeral, or arg
 		(define (cut e defs k octets at)
-			(let ((n (and octets (eq? at 'arg) (digit? e) (octet e))))
+			(let ((n (and (not (eq? octets 'keep)) (eq? at 'arg) (digit? e) (octet e))))
 				(cond
 					((null? (cdr e)) (values e 1 defs k octets))
 					((and n (get octets n #f)) => (λ (name) (values (list name) 1 defs k octets)))
@@ -55,7 +55,7 @@
 			(lets ((top h defs k octets (cut e '() k empty 'root))) (values top (reverse defs))))
 
 		(define (sx-cmd-cut-call call)
-			(lets ((top h defs k octets (cut call '() 0 #f 'root))) (values top (reverse defs))))
+			(lets ((top h defs k octets (cut call '() 0 'keep 'root))) (values top (reverse defs))))
 
 		(define (sx-cmd-defs defs)
 			(map (λ (d) (list 'pub (list 'def (car d) '() '(class ()) '() (cadr d)) #f)) defs))
