@@ -1,0 +1,18 @@
+import "jumps.mm0";
+--| The 2 targets of ref_new, `S` the types of the parameters and `J` the lowered body: the environments that they go on in.
+--| The 2nd one
+theorem obl_entersFail (R L A G M M2 S P Q K J: class) (g k: set) (hB: $ xSet M2 $) (hP: $ xSet P $) (hQ: $ xSet Q $):
+  $ (obl_env L A (obl_but G k) g P Q /\ (obl_avoid M k /\ obl_up M M2)) /\ yb_argsOk G (sxd_from1 M) ->
+    (sx_isList__OTy S /\ yb_types (yb_args G (sxd_from1 M)) = sxd_from1 (yod_ty S)) /\ pr K (pr (sxd_from1 (sxd_ty (obl_sig S))) J) e. R ->
+    obl_enters R L A (yb_args G (sxd_from1 M)) P Q K J g (obl_front u1 u2 M2) $;
+--| The 1st, where the name `K + 2` has the word `W` of the value `V` in front, and `X` the start of the arena
+theorem obl_entersMade (R L A G M M2 S P Q K J X V W: class) (g k: set) (hB: $ xSet M2 $) (hP: $ xSet P $) (hQ: $ xSet Q $)
+  (hX: $ xSet X $) (hV: $ xSet V $) (hW: $ xSet W $):
+  $ ((obl_names L A (obl_but G k) g /\ abp_ybEnv g) /\ ((yb_at g X (yb_bv u40) P /\ yb_at g u2 (yb_bv u40) Q) /\
+      (obl_val L A V W /\ pr (ms (ms k)) W e. g))) /\ ((obl_avoid M k /\ obl_up M M2) /\ yb_argsOk G (sxd_from1 (sxd_from1 M))) ->
+    (sx_isList__OTy S /\ yb_types (yb_set (yb_args G (sxd_from1 (sxd_from1 M))) u1 V) = sxd_from1 (yod_ty S)) /\
+      pr K (pr (sxd_from1 (sxd_ty (obl_sig S))) J) e. R ->
+    obl_enters R L A (yb_set (yb_args G (sxd_from1 (sxd_from1 M))) u1 V) P Q K J g (obl_front X u2 (sxd_cons (ms (ms k)) M2)) $;
+--| The types do not depend on what the value is
+theorem obl_newTypes (G T X Y: class) (hT: $ xSet T $) (hX: $ xSet X $) (hY: $ xSet Y $):
+  $ yb_types (yb_set G u1 (pr T X)) = yb_types (yb_set G u1 (pr T Y)) $;
