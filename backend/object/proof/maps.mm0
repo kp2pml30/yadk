@@ -1,0 +1,20 @@
+import "dec.mm0";
+import "run.mm0";
+--| The maps from positions of the decoders, at 0 and at a position more
+theorem obl_msInj (i j: set): $ ms i = ms j <-> i = j $;
+theorem obl_msNe (i: set): $ ~ ms i = mz $;
+theorem obl_msSet (i: set): $ xSet (ms i) $;
+theorem obl_fromUp (M: class) (i w y: set): $ y = ms i -> (pr y w e. sxd_from1 M <-> pr i w e. M) $;
+theorem obl_fromZero (M: class) (w y: set): $ y = mz -> ~ pr y w e. sxd_from1 M $;
+theorem obl_consUp (V M: class) (i w y: set): $ y = ms i -> (pr y w e. sxd_cons V M <-> pr i w e. M) $;
+theorem obl_consZero (V M: class) (w y: set): $ y = mz -> (pr y w e. sxd_cons V M <-> w = V) $;
+--| `M` and `N` have the same pairs, so relations are equal
+def obl_same (M N: class) (.i .w: set): wff = $ A. i A. w (pr i w e. M <-> pr i w e. N) $;
+theorem obl_sameEq (M N: class): $ M = N -> obl_same M N $;
+theorem obl_sameAt (M N I W: class) (hI: $ xSet I $) (hW: $ xSet W $): $ obl_same M N -> (pr I W e. M <-> pr I W e. N) $;
+theorem obl_sameFrom (M N: class): $ obl_same (sxd_from1 M) (sxd_from1 N) -> obl_same M N $;
+theorem obl_sameCons (V M W N: class) (hV: $ xSet V $) (hW: $ xSet W $):
+  $ obl_same (sxd_cons V M) (sxd_cons W N) -> V = W /\ obl_same M N $;
+theorem obl_sameNil (V M: class) (hV: $ xSet V $): $ ~ obl_same (sxd_cons V M) mz $;
+theorem obl_relEq {a b c d: set} (P: wff a b) (Q: wff c d):
+  $ obl_same (relationClass a b P) (relationClass c d Q) -> relationClass a b P = relationClass c d Q $;
