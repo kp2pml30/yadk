@@ -11,7 +11,7 @@
 		(only (backend amd64-baseline proof does) c-i c-p c-sets c-code raw two)
 		(only (backend amd64-baseline proof doesconst) octet rest)
 		(prefix (only (backend amd64-baseline proof immop) F) backend/amd64-baseline/proof/immop:))
-	(export F)
+	(export F two-lit)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/shiftop"))
 		(import-unit F backend/amd64-baseline/proof/immop:F)
@@ -32,20 +32,21 @@
 
 		(def F local abl_shRax((V P G class)) wff
 			#"a64_at V P mz x_rexW /\ (G = u4 /\ a64_at V P u2 cpu_xE0 \/ G = Tb1 u2 /\ a64_at V P u2 cpu_xE8)")
-		(define (two-rax v)
+		# `cpu_two` of the registers L and B below 8 at the octets 48 and MOD + 8 L + B
+		(define (two-lit mod l b)
 			(let ((num (λ (e m k) (tr e `(La1i ,(add m k))))))
-				(put 'h (n 0) (put 'l (n v) (put 'g (n 0) (put 'm (n 0) `(iand
-					(iand (iand (orld ,(at 4 1)) (mpbird (Lsyl congr_a64_low ,(at 4 2)) (La1i (iani ,(nat v) ,(lt v 8)))))
-						(iand (orld ,(at 4 3)) (mpbird (Lsyl congr_a64_low ,(at 4 4)) (La1i (iani ,(nat 0) ,(lt 0 8))))))
+				(put 'h (n 0) (put 'l (n l) (put 'g (n 0) (put 'm (n b) `(iand
+					(iand (iand (orld ,(at 4 1)) (mpbird (Lsyl congr_a64_low ,(at 4 2)) (La1i (iani ,(nat l) ,(lt l 8)))))
+						(iand (orld ,(at 4 3)) (mpbird (Lsyl congr_a64_low ,(at 4 4)) (La1i (iani ,(nat b) ,(lt b 8))))))
 					(iand
 						(iand (mpbird ,(cg 'congr_a64_at same same same (num `(sylc pAddEq ,same ,(num `(sylc pAddEq ,(tr `(sylc pMulEq ,same ,(at 4 1)) `(La1i ,(mul 4 0))) ,(at 4 3)) 0 0)) 72 0))
 								(Lsyl anl ,(up 4)))
-							(mpbird ,(cg 'congr_a64_at same same same (num `(sylc pAddEq ,same ,(num `(sylc pAddEq ,(tr `(sylc pMulEq ,same ,(at 4 2)) `(La1i ,(mul 8 v))) ,(at 4 4)) (* 8 v) 0)) 192 (* 8 v)))
+							(mpbird ,(cg 'congr_a64_at same same same (num `(sylc pAddEq ,same ,(num `(sylc pAddEq ,(tr `(sylc pMulEq ,same ,(at 4 2)) `(La1i ,(mul 8 l))) ,(at 4 4)) (* 8 l) b)) mod (+ (* 8 l) b)))
 								(Lsyl anr ,(up 4))))
-						(iand ,(sym (num `(sylc pAddEq ,(tr `(sylc pMulEq ,same ,(at 4 1)) `(La1i ,(mul 8 0))) ,(at 4 2)) 0 v))
-							,(sym (num `(sylc pAddEq ,(tr `(sylc pMulEq ,same ,(at 4 3)) `(La1i ,(mul 8 0))) ,(at 4 4)) 0 0)))))))))))
-		(theorem F abl_twoShl ((V P class)) #"a64_at V P mz x_rexW /\ a64_at V P u2 cpu_xE0 -> cpu_two V P u2 cpu_xC0 u4 mz" (two-rax 4))
-		(theorem F abl_twoShr ((V P class)) #"a64_at V P mz x_rexW /\ a64_at V P u2 cpu_xE8 -> cpu_two V P u2 cpu_xC0 (Tb1 u2) mz" (two-rax 5))
+						(iand ,(sym (num `(sylc pAddEq ,(tr `(sylc pMulEq ,same ,(at 4 1)) `(La1i ,(mul 8 0))) ,(at 4 2)) 0 l))
+							,(sym (num `(sylc pAddEq ,(tr `(sylc pMulEq ,same ,(at 4 3)) `(La1i ,(mul 8 0))) ,(at 4 4)) 0 b)))))))))))
+		(theorem F abl_twoShl ((V P class)) #"a64_at V P mz x_rexW /\ a64_at V P u2 cpu_xE0 -> cpu_two V P u2 cpu_xC0 u4 mz" (two-lit 192 4 0))
+		(theorem F abl_twoShr ((V P class)) #"a64_at V P mz x_rexW /\ a64_at V P u2 cpu_xE8 -> cpu_two V P u2 cpu_xC0 (Tb1 u2) mz" (two-lit 192 5 0))
 		(theorem F abl_shIsRax ((V P G B class))
 			#"cpu_two V P u2 cpu_xC0 G B /\ (a64_at V P mz x_rexW /\ (a64_at V P u2 cpu_xE0 \/ a64_at V P u2 cpu_xE8)) -> B = mz /\ abl_shRax V P G"
 			(let* ((of (λ (l) `(Lsyl (ax_mp ,(nat 192) abl_twoOne) (iand ,(pth 'anl 'anl) (Lsyl ,l (iand ,(pth 'anl 'anr 'anl) anr))))))
