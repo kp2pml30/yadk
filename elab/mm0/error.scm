@@ -49,15 +49,19 @@
 			(decl mm0-error-decl)
 			(message mm0-error-message))
 
-		# Line and column are 1-based; the column counts bytes
-		(define (locate f file bv)
-			(let ((end (min (or (fault-offset f) 0) (bytevector-length bv))))
-				(let loop ((i 0) (line 1) (start 0))
+		# Line and column are 1-based; the column counts bytes. The fault is in piece bv of the file, before those before it
+		(define (locate f file bv before)
+			(define (walk bv end line column k)
+				(let loop ((i 0) (line line) (column column))
 					(cond
-						((= i end)
-							(make-mm0-error (fault-kind f) file line (+ 1 (- end start)) (fault-decl f) (fault-message f)))
-						((eq? (bytevector-u8-ref bv i) 10) (loop (+ i 1) (+ line 1) (+ i 1)))
-						(else (loop (+ i 1) line start))))))
+						((= i end) (k line column))
+						((eq? (bytevector-u8-ref bv i) 10) (loop (+ i 1) (+ line 1) 1))
+						(else (loop (+ i 1) line (+ column 1))))))
+			(let next ((before before) (line 1) (column 1))
+				(if (null? before)
+					(walk bv (min (or (fault-offset f) 0) (bytevector-length bv)) line column
+						(λ (line column) (make-mm0-error (fault-kind f) file line column (fault-decl f) (fault-message f))))
+					(walk (car before) (bytevector-length (car before)) line column (λ (line column) (next (cdr before) line column))))))
 
 		(define (show x)
 			(cond
