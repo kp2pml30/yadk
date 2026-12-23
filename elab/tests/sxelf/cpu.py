@@ -316,7 +316,10 @@ def permutations():
 	# parameters, not constants, so that they are in registers and cells: all moves of 3 at both ends and across, rotations
 	for n in (5, 12, 13, 16):
 		names = [*range(1, n + 1)]
-		orders = [names[k:] + names[:k] for k in (1, 2, n - 1)] + [names[::-1], [2, 2, *names[2:]]]
+		orders = [names[k:] + names[:k] for k in (1, 2, n - 1)] + [
+			names[::-1],
+			[2, 2, *names[2:]],
+		]
 		for at in ((0, 1, 2), (n - 3, n - 2, n - 1), (0, n // 2, n - 1)):
 			for q in itertools.permutations(at):
 				order = [*names]
@@ -390,6 +393,35 @@ def calls():
 	yield result([(4, ('bConst', 64, 77)), (0, name[5]), (4, ('bWrite', 4, 3, 0))]), b''
 	yield result([(4, name[1]), (0, name[0]), (4, ('bWrite', 4, 3, 0))]), b''
 	yield result([(4, name[5]), (('bForget', 3, 4),)]), b''
+	# with 13 parameters, so in every register and a cell: the call keeps them all, whichever are its operands
+	for f, m, c in (
+		(12, 13, 1),
+		(1, 12, 13),
+		(11, 12, 2),
+		(12, 11, 10),
+		(6, 7, 8),
+		(8, 7, 6),
+		(7, 8, 6),
+		(13, 12, 11),
+		(2, 1, 12),
+	):
+		words = [x for x in range(1, 14) if x != m]
+		for call, handle, count, base in (
+			(('bRead', f, m, c), 0, 5, m),
+			(('bWrite', f, m, c), 1, 3, m),
+			(('bWrite', f, m, c), 77, 3, m),
+			(('bMmap', c), 0, SIZE, 20),
+		):
+			steps = [*mapped(m), *((x, ('bConst', 64, 100 + x)) for x in words)]
+			steps += [(f, ('bConst', 64, handle)), (c, ('bConst', 64, count))]
+			seen = words if base == 20 else [*words, 20]
+			yield (
+				[
+					([], let(steps, ('bJump', 1, [*range(1, 14)]))),
+					([64] * 13, let([(20, call)], shown(base, seen, EXIT))),
+				],
+				b'abc',
+			)
 
 
 def random_program(r, many):
@@ -613,7 +645,9 @@ def main():
 			print(f'("{elf}" {program(blocks)})', file=f)
 		for blocks in unfit:
 			print(f'(refused {program(blocks)})', file=f)
-	subprocess.run([lisp, '-I', '.', 'elab/tests/sxelf/elf.scm', backend, jobs], check=True)
+	subprocess.run(
+		[lisp, '-I', '.', 'elab/tests/sxelf/elf.scm', backend, jobs], check=True
+	)
 	# a control: claimed unfit, a program that fits is noticed
 	control = scratch / 'cpu-control.jobs'
 	control.write_text(f'(refused {program(one)})\n')
@@ -644,7 +678,9 @@ def main():
 		sys.exit(
 			f'cpu: {right[:good].count(False)} of {good} wrong, {right[good:].count(True)} wrong expectations hold'
 		)
-	print(f'ok: cpu, {backend}, {good} ELFs, {len(tests) - good} wrong expectations refused')
+	print(
+		f'ok: cpu, {backend}, {good} ELFs, {len(tests) - good} wrong expectations refused'
+	)
 
 
 if __name__ == '__main__':
