@@ -20,3 +20,29 @@ platform is proven to provide them. The contracts themselves are not specified y
 	#item
 		#code{yart-impl}: per platform, the blocks behind these values and the startup that makes them and jumps to
 		#code{yart_proc_start}; #code{linux-amd64} first
+
+#section{Layers}
+	#code(lang: "plain")
+		graph LR
+			yart["yart<br/>contracts, the same everywhere"]
+			bottom["bottom of a platform<br/>its own ops and start"]
+			model["model of the platform<br/>trusted"]
+
+			yart -- "yart-impl, 1 per bottom" --> bottom
+			bottom -- "backend, 1 per bottom" --> model
+
+	#list(style: "-")
+		#item
+			A bottom is what a platform gives, as YAIR: for #code{linux-amd64} #doc-ref("yair/mem_raw") and the system
+			calls, for #code{wasip1} a linear memory and the imports of WASI Preview 1
+		#item
+			#code{yart} is a bridge over the bottoms for the programs of this project, as WASI is one over systems. It is
+			no part of a backend, and no theorem about a backend mentions it
+		#item
+			A program may use a bottom directly and then runs on that platform alone. The SX compiler and the programs
+			that it compiles do so, with a part of the bottom of #code{linux-amd64}: #code{read}, #code{write},
+			#code{mmap} and #code{exit}
+		#item
+			How a run starts is part of a bottom: a program there starts at its block 0, which has no parameters. The
+			startup of #code{yart-impl} is such a block: it makes the sources, the sinks and the ways to end, and jumps to
+			#code{yart_proc_start}

@@ -56,7 +56,7 @@ roadmap, which is kept outside this specification
 			run["run under model/amd64 + model/linux<br/>syscall trace"]
 
 			wasm --> program
-			sx --> program
+			sx -- "uses the platform itself, no yart" --> linked
 			lisp --> program
 			bottom --> elf
 			elf --> run
@@ -64,8 +64,8 @@ roadmap, which is kept outside this specification
 	#list(style: "-")
 		#item
 			A frontend gives a program whose events are jumps to the #code{code} values it was given, by default under the
-			contracts of #code{yart}, and calls to unlinked imports; #code{sx} is the subset of ya-lisp that the first
-			compiler is written in
+			contracts of #code{yart}, and calls to unlinked imports. #code{sx}, the subset of ya-lisp that the first
+			compiler is written in, is an exception: its programs make the system calls themselves and need no #code{yart}
 		#item: A dotted line is a contract: #code{yart} holds no code, it is what a program and a platform agree on
 		#item
 			Linking puts #code{yart-impl} in the place of #code{yart}; the events become those of the system call dialect
