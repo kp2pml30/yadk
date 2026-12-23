@@ -427,9 +427,11 @@
 
 		(define (tr p q) (cond ((not p) q) ((not q) p) (else (list 'mEqTr p q))))
 
-		# a call's proof of fewer nodes is inlined at its first use: the calls it makes, inlined too, are a
+		# a call's proof of fewer nodes is inlined at its first 2 uses: the calls it makes, inlined too, are a
 		# batch proved in the theorem that first holds more, far below mm0-c's 65536 heap per declaration
 		(define call-inline 1024)
+		# and one of fewer nodes at every use, as a theorem costs more than its copies
+		(define call-copy 32)
 
 		(define (refl sort) (if (eq? sort 'wff) 'Lbiid 'mEqId))
 
@@ -865,9 +867,16 @@
 											(k (values v p (remember st 'calls k (list 'inline p v))))
 											(else (values v p st)))))))))
 
-				# (values VALUE PROOF ST) of e, of key k, proved before as m
+				# (values VALUE PROOF ST) of e, of key k, proved before as m: a theorem at the third use, never of a
+				# proof under call-copy nodes
 				(define (recall st k e m)
-					(if (eq? (car m) 'inline) (emit-call st k e (caddr m) (cadr m)) (values (cdr m) (car m) st)))
+					(if (memq (car m) '(inline again))
+						(lets ((p (cadr m)) (v (caddr m)))
+							(cond
+								((small? p call-copy) (values v p st))
+								((eq? (car m) 'inline) (values v p (remember st 'calls k (cons 'again (cdr m)))))
+								(else (emit-call st k e v p))))
+						(values (cdr m) (car m) st)))
 
 				(define (apply-head st e)
 					(lets ((h (car e)) (st (remember st 'applies h (+ 1 (or (memo st 'applies h) 0)))) (lz st (lazy-of st h)))
@@ -931,7 +940,7 @@
 							(else (values (if k (list-ref n k) (list s)) (tr c (if k (sym "sx_arg" k "Node") 'sx_headNode)) st)))))
 
 				# (values VALUE PROOF ST) of call h vs: a proof under call-inline nodes is inlined, kept as
-				# (inline PROOF VALUE); the call met again, or a larger proof, is PREFIX_cN: h vs = VALUE
+				# (inline PROOF VALUE); the call met often (recall), or a larger proof, is PREFIX_cN: h vs = VALUE
 				(define (call st h vs)
 					(lets ((e (cons h vs)) (k (key e)) (m (memo st 'calls k)))
 						(cond
