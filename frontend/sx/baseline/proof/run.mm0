@@ -1,0 +1,31 @@
+import "maps.mm0";
+import "../../../../backend/amd64-bootstrap/proof/sitejump.mm0";
+--| From the store `H`, the memory `M` and the environment `G` the body `K` runs safely while `T` is in `B`
+def skr_run (I T P R H M G K B: class): wff =
+  $ (xSet H /\ xSet M) /\ (xSet G /\ xSet B) -> skr_safe I T (yo_step P) R (yo_state H M G K) B $;
+--| The op `F` has 1 outcome: `V`, `mz` for none, with the store `I` and the memory `N`, in silence
+def skv_op (P F H M G V I N: class) (.v .i .n .e: set): wff = $ (xSet V /\ (xSet I /\ xSet N)) /\
+  (yo_op P F H M G V I N mz /\ A. v A. i A. n A. e (yo_op P F H M G v i n e -> (v = V /\ i = I) /\ (n = N /\ e = mz))) $;
+--| A let whose op has any outcomes, at least 1
+theorem skr_letAny (Q: wff) (I T P R H M G B X F J: class) {v i n e d: set} (hX: $ xSet X $) (hF: $ xSet F $) (hJ: $ xSet J $)
+  (some: $ Q -> E. v E. i E. n E. e yo_op P F H M G v i n e $)
+  (all: $ Q /\ yo_op P F H M G v i n e -> ~ v = mz /\ (e = mz /\ skr_run I T P R i n (yb_set G X v) J B \/
+    E. d (pr B (pr e d) e. T /\ skr_run I T P R i n (yb_set G X v) J d)) $):
+  $ Q -> skr_run I T P R H M G (yb_let X F J) B $;
+theorem skr_let (Q: wff) (I T P R H M G B X F J V O N: class) (hX: $ xSet X $) (hF: $ xSet F $) (hJ: $ xSet J $)
+  (op: $ Q -> skv_op P F H M G V O N /\ ~ V = mz $) (go: $ Q -> skr_run I T P R O N (yb_set G X V) J B $):
+  $ Q -> skr_run I T P R H M G (yb_let X F J) B $;
+theorem skr_do (Q: wff) (I T P R H M G B F J O N: class) (hF: $ xSet F $) (hJ: $ xSet J $)
+  (op: $ Q -> skv_op P F H M G mz O N $) (go: $ Q -> skr_run I T P R O N G J B $):
+  $ Q -> skr_run I T P R H M G (yb_do F J) B $;
+theorem skr_branch1 (Q: wff) (I T P R H M G B C J K: class) (hC: $ xSet C $) (hJ: $ xSet J $) (hK: $ xSet K $)
+  (at: $ Q -> skv_is G C (pr (yb_bv u1) u1) $) (go: $ Q -> skr_run I T P R H M G J B $):
+  $ Q -> skr_run I T P R H M G (yb_branch C J K) B $;
+theorem skr_branch0 (Q: wff) (I T P R H M G B C J K: class) (hC: $ xSet C $) (hJ: $ xSet J $) (hK: $ xSet K $)
+  (at: $ Q -> skv_is G C (pr (yb_bv u1) mz) $) (go: $ Q -> skr_run I T P R H M G K B $):
+  $ Q -> skr_run I T P R H M G (yb_branch C J K) B $;
+--| To the block `N` with parameters of the types `S` and the body `J`
+theorem skr_jump (Q: wff) (I T P R H M G B N A E S J: class) (hN: $ xSet N $) (hA: $ xSet A $) (hS: $ xSet S $) (hJ: $ xSet J $)
+  (ok: $ Q -> yb_argsOk G A $) (ar: $ Q -> yb_args G A = E $) (ty: $ Q -> yb_types E = S $)
+  (at: $ Q -> skv_is P N (pr S J) $) (go: $ Q -> skr_run I T P R H M E J B $):
+  $ Q -> skr_run I T P R H M G (yb_jump N A) B $;
