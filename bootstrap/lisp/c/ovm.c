@@ -439,12 +439,25 @@ static int write_chunks(int fd, word chunks) {
    return close(fd) == 0 && ok;
 }
 
-static word write_file(const char *path, word chunks) {
+/* how: O_TRUNC or O_APPEND */
+static word write_file(const char *path, word chunks, int how) {
    int fd;
    if (!chunksp(chunks))
       return IFALSE;
-   fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0666);
+   fd = open(path, O_WRONLY | O_CREAT | how | O_CLOEXEC, 0666);
    return BOOL(fd != -1 && write_chunks(fd, chunks));
+}
+
+/* the bytes of the file from after those of path, which exists */
+static int append_from(const char *path, const char *from) {
+   byte buf[65536];
+   ssize_t got = -1;
+   int in = open(from, O_RDONLY | O_CLOEXEC), out = open(path, O_WRONLY | O_APPEND | O_CLOEXEC);
+   if (in != -1 && out != -1)
+      while (((got = read(in, buf, sizeof buf)) > 0 && write_all(out, buf, got)) || (got == -1 && errno == EINTR));
+   if (in != -1)
+      close(in);
+   return out != -1 && close(out) == 0 && got == 0;
 }
 
 /* the parent directories of path made where missing */
@@ -503,6 +516,14 @@ static word write_file_atomic(const char *path, word chunks) {
    return BOOL(ok);
 }
 
+/* c-string chunks → bool: write_file_atomic in a job, for what a par-dag saves */
+word par_save(const word *args) {
+   const char *path = cstring(args[0]);
+   if (!cur_vm->par)
+      return ext_fail("not in a par-map worker", IFALSE);
+   return path ? write_file_atomic(path, args[1]) : IFALSE;
+}
+
 #include "cache-sweep.h"
 
 /* a b → #false if a's bytes sort first, 0 if equal, 1 if after, 2 unless both are raw */
@@ -519,7 +540,13 @@ static inline word bytes_compare(word a, word b) {
    const char *path;
    switch (immval(op)) {
       case 4: /* write-file path bvec|(bvec ...) → bool */
-         return (path = cstring(a)) ? write_file(path, b) : IFALSE;
+         return (path = cstring(a)) ? write_file(path, b, O_TRUNC) : IFALSE;
+      case 19: /* append-file path bvec|(bvec ...) → bool */
+         return (path = cstring(a)) ? write_file(path, b, O_APPEND) : IFALSE;
+      case 20: { /* append-file-from path from → bool */
+         const char *from = cstring(b);
+         return BOOL((path = cstring(a)) && from && append_from(path, from));
+      }
       case 11: /* sweep cache namespaces */
          return (path = cstring(a)) ? sweep_cache(path, b) : IFALSE;
       case 12: /* touch a cache hit path → bool */

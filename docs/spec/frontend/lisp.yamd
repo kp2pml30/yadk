@@ -163,6 +163,7 @@ language is what this document lists. Paths below are relative to #code{bootstra
 				#item: #code{(read-file fs path)}: the whole file as a bytevector; #code{#false} when it is missing, unreadable, a directory, or #code{path} holds a NUL; a file longer than #code{2^24 - 1} bytes is the error #code{file longer than 16777215 bytes: PATH}
 				#item: #code{(read-file-chunks fs path)}: the whole file, of any length, as a nonempty list of bytevectors of #code{2^23} bytes each but the last, which is at most that long (1 empty bytevector for an empty file); #code{#false} as for #code{read-file}. Of a FIFO, a device or anything but a regular file at most #code{2^24 - 1} bytes are read, as it could feed the reader forever: a longer one is the error #code{not a regular file, longer than 16777215 bytes: PATH}
 				#item: #code{(write-file fs path data)}: writes the whole file, #code{data} a bytevector, a list of bytes or a nonempty list of bytevectors written in order (so a file may be longer than 1 bytevector); a boolean; a new file gets mode 666 minus the umask
+				#item: #code{(append-file fs path data)}: the same after the bytes the file has, #code{data} a bytevector or a list of bytevectors; #code{(append-file-from fs path from)} appends the bytes of the file #code{from} to an existing file; a boolean
 				#item: #code{(delete-file fs path)}: removes the file; #code{#true} when no file is left at #code{path}, also when there was none or a path component is not a directory
 				#item: #code{(read-file-string fs path)}: the file decoded as strict UTF-8 (no overlong forms, surrogates or code points past #code{U+10FFFF}); #code{#false} when #code{read-file} gives #code{#false} or the bytes are not such UTF-8
 				#item: #code{(write-file-string fs path string)}: writes the string as UTF-8
@@ -209,7 +210,7 @@ language is what this document lists. Paths below are relative to #code{bootstra
 			with GC-managed contents; it cannot tell an old state from the current one
 		#item
 			#strong{L3.9} #code{(par-map f xs)} of #code{(ya par)} (#code{ya/par.scm}, #code{c/par.c}) is
-			#code{(map f xs)}, computed on #code{$YA_LISP_JOBS} threads (the core count when unset), each running its
+			#code{(map f xs)}, computed on #code{$YA_LISP_JOBS} threads (1 per CPU it may use when unset), each running its
 			own VM booted from a fasl image of #code{f}; only bytes cross threads. The elements and results are
 			encoded as #code{fasl-encode} does, so a procedure or userdata among them is an error. With 1 job, and
 			inside a job, the worker runs on the calling thread in its own VM. Captured userdata cannot enter the worker
@@ -219,7 +220,9 @@ language is what this document lists. Paths below are relative to #code{bootstra
 			#code{((KEY DEP ...) ...)} with keys distinct under #code{equal?}, is the list of #code{(f KEY DEP-RESULTS)}
 			in the order of nodes, DEP-RESULTS the results of its DEPs in their order: jobs on 1 worker image per
 			call, a job started once its dependencies' results are there, the error that of the lowest failing node
-			by level. A cycle, an unknown dependency or a key twice is an error. #code{(par-jobs)} is the thread count, 1 in a job
+			by level. A cycle, an unknown dependency or a key twice is an error.
+			#code{(par-dag f nodes share fs save)} writes the file #code{(PATH BYTEVECTOR ...)} that #code{(save KEY RESULT)}
+			gives, atomically, as the job ends. #code{(par-jobs)} is the thread count, 1 in a job
 
 #section{Owl}
 	Where an R7RS-small name #code{ya-lisp} keeps differs from R7RS-small; each item names the file that shows it
