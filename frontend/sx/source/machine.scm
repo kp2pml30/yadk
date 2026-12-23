@@ -61,5 +61,5 @@
 		(def F sxm_out ((V F class) (dummy s w t set)) wff
 			#"E. s E. w ((V = sxm_ok w /\ sxm_nats s w) /\ F = io_ok s) \/ E. t E. w ((V = pr t w /\ ~ t = Tb1 u2) /\ F = io_err)")
 		(def F sxm_run ((P I class) (dummy x w v f set)) class
-			#"{x | A. w A. v A. f (sxm_nats I w -> sxm_gives P w v -> sxm_out v f -> x es. f)}")
+			#"{x | E. w E. v E. f ((sxm_nats I w /\ (sxm_gives P w v /\ sxm_out v f)) /\ x es. f)}")
 		(def F sxm_traces ((P class) (dummy i set)) class #"io_traces i (sxm_run P i)")))

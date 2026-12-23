@@ -88,7 +88,7 @@ def sxm_out (V F: class) (.s .w .t: set): wff = $
   E. s E. w ((V = sxm_ok w /\ sxm_nats s w) /\ F = io_ok s) \/
   E. t E. w ((V = pr t w /\ ~ t = Tb1 u2) /\ F = io_err) $;
 --| The `F` of `io_traces` for `P`: its result on the octets `I`. Where main gives none, by a match without a row or by not
---| ending, this is no set, so `io_traces` allows nothing but to read and to give up
+--| ending, this is `mz`, no result at all: `io_traces` then allows to read to the end and to give up
 def sxm_run (P I: class) (.x .w .v .f: set): class =
-  $ {x | A. w A. v A. f (sxm_nats I w -> sxm_gives P w v -> sxm_out v f -> x es. f)} $;
+  $ {x | E. w E. v E. f ((sxm_nats I w /\ (sxm_gives P w v /\ sxm_out v f)) /\ x es. f)} $;
 def sxm_traces (P: class) (.i: set): class = $ io_traces i (sxm_run P i) $;

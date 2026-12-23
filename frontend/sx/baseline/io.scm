@@ -1,28 +1,14 @@
-# The first blocks of a compiled program: they read stdin to the end into a buffer of 2^32 octets, make the list of the
-# octets, call function 0 on it, and put the numbers of its ('ok L), each modulo 256, into a second buffer. Nothing is
-# written before all of L is seen to be a list of numbers. Exit 0; 1 for another constructor; 2 where the program has no
-# result or a buffer or the memory is full; 3 when a system call fails
+# The blocks of a compiled program that make its system calls. `io-read` reads stdin to the end into a buffer of 2^32 octets
+# and makes the list of the octets; `io-write` puts the numbers of a list, each modulo 256, into a second buffer. Nothing is
+# written before all of it is seen to be a list of numbers. Exit 0; 2 where the program has no result or a buffer or the
+# memory is full; 3 when a system call fails. stack-io.scm has the blocks between
 
 (define-library (frontend sx baseline io)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
 		(model yair object syntax))
-	(export sx-baseline-io sb-io)
+	(export sx-baseline-io)
 	(begin
 		(define-sx sx-baseline-io (sx-yair-object)
-			# the steps of a block before its end; `sIf C T` goes on where C is 1, else it is T
-			(define-type OStep (or ('sLet Nat OOp) ('sDo OOp) ('sIf Nat OTerm)))
-			(define-fn (sb-close (os (List OStep)) (t OTerm)) OTerm
-				(match os
-					('Nil t)
-					(('Cons ('sLet x f) r) (sb-close r `(oLet ,x ,f ,t)))
-					(('Cons ('sDo g) r) (sb-close r `(oDo ,g ,t)))
-					(('Cons ('sIf c e) r) (sb-close r `(oBranch ,c ,t ,e)))))
-
-			# the block that exits with 2, that of function 0, and the types of a block to return to
-			(define-fn (sb-failed) Nat 1)
-			(define-fn (sb-first) Nat 14)
-			(define-fn (sb-back) (List OTy) '(Cons oAny (Cons oAny Nil)))
-
 			(define-fn (io-w (x Nat) (c Nat) (k OTerm)) OTerm `(oLet ,x (oB (bConst 64 ,c)) ,k))
 			(define-fn (io-b (x Nat) (f BOp) (k OTerm)) OTerm `(oLet ,x (oB ,f) ,k))
 			(define-fn (io-exit (c Nat)) OTerm (io-w 1 c '(oExit 1)))
@@ -36,7 +22,8 @@
 				(io-w y c (io-b y `(bEq ,x ,y) `(oBranch ,y ,a ,b))))
 			(define-fn (io-words (n Nat)) (List OTy) (list-rep n '(oBv 64)))
 
-			(define-fn (sb-io) (List OBlock)
+			(define-fn (io-read) (List OBlock)
+				# 0: the start; 1: no result; 2: a failed call
 				`(Cons (oBlock Nil ,(io-buffer 1 2 3 '(oJump 3 (Cons 1 (Cons 1 Nil)))))
 				(Cons (oBlock Nil ,(io-exit 2))
 				(Cons (oBlock Nil ,(io-exit 3))
@@ -51,7 +38,7 @@
 											(io-b 2 '(bAdd 64 2 6) '(oJump 3 (Cons 1 (Cons 2 Nil))))))))))))))
 				# 4: 1 becomes 'Nil
 				(Cons (oBlock (Cons oAny ,(io-words 2)) ,(io-w 4 0 (io-w 5 768 '(oDo (oStore 8 1 4 5) (oJump 5 (Cons 1 (Cons 2 (Cons 3 Nil))))))))
-				# 5: 1 is the list of the octets from 3 on in the buffer 2
+				# 5: 1 is the list of the octets from 3 on in the buffer 2; all of it goes to block 9
 				(Cons (oBlock (Cons oAny ,(io-words 2))
 					,(io-w 4 0 (io-w 5 1 (io-w 6 8 (io-b 7 '(bEq 2 3)
 						`(oBranch 7 (oNew 5 4 9 (Cons 1 Nil) 1 Nil)
@@ -75,17 +62,10 @@
 				(Cons (oBlock (Cons oAny (Cons oAny (Cons oAny ,(io-words 2))))
 					,(io-w 6 0 (io-w 7 1 (io-w 8 1026
 						'(oDo (oSet 1 6 2) (oDo (oSet 1 7 3) (oDo (oStore 8 1 6 8) (oJump 5 (Cons 1 (Cons 4 (Cons 5 Nil)))))))))))
-				# 9: 1 becomes the frame of function 0
-				(Cons (oBlock ,(sb-back)
-					(oLet 3 (oAddr 10) (oLet 3 (oToAny 3) ,(io-w 4 0 `(oDo (oSet 1 4 3) (oJump ,(sb-first) (Cons 1 (Cons 1 (Cons 2 Nil)))))))))
-				# 10: the result is 1
-				(Cons (oBlock ,(sb-back)
-					,(io-w 3 0
-						`(oLet 4 (oLoad 8 1 3)
-							,(io-is 4 1281 5 `(oLet 1 (oGet 1 3) ,(io-buffer 2 3 4 '(oJump 11 (Cons 1 (Cons 2 (Cons 2 Nil))))))
-								(io-b 4 '(bLshr 8 4) (io-is 4 5 5 (io-fail) (io-exit 1)))))))
+				Nil))))))))))
+			(define-fn (io-write) (List OBlock)
 				# 11: the list 1 goes to 3 on in the buffer 2
-				(Cons (oBlock (Cons oAny ,(io-words 2))
+				`(Cons (oBlock (Cons oAny ,(io-words 2))
 					,(io-w 4 0
 						`(oLet 5 (oLoad 8 1 4)
 							,(io-is 5 1026 6
@@ -113,4 +93,4 @@
 							,(io-b 3 '(bSub 64 2 1) (io-w 4 1 (io-b 4 '(bWrite 4 1 3)
 								(io-is 4 0 5 (io-error)
 									(io-b 5 '(bLtu 3 4) `(oBranch 5 ,(io-error) ,(io-b 1 '(bAdd 64 1 4) '(oJump 13 (Cons 1 (Cons 2 Nil)))))))))))))
-				Nil))))))))))))))))))
+				Nil)))))))

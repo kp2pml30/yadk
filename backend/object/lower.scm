@@ -19,9 +19,10 @@
 				(match ts
 					('Nil 'Nil)
 					(('Cons t r)
-						`(Cons
-							,(match t (('oBv n) `(bBv ,n)) ('oAny '(bBv 64)) (('oCodeOf s) `(bCodeOf (Cons (bBv 64) (Cons (bBv 64) ,(ol-types s))))))
-							,(ol-types r)))))
+						(match t
+							(('oBv n) `(Cons (bBv ,n) ,(ol-types r)))
+							('oAny `(Cons (bBv 64) ,(ol-types r)))
+							(('oCodeOf s) `(Cons (bCodeOf (Cons (bBv 64) (Cons (bBv 64) ,(ol-types s)))) ,(ol-types r)))))))
 
 			# -- What is known of a name: it is an `any`, it is the number c
 

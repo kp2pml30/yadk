@@ -1,0 +1,17 @@
+import "trees.mm0";
+--| The object `O` is no node, so a change of it keeps all values
+def skt_free (H O: class) {.t .q .u: set}: wff = $ ~ E. t E. q E. u skt_node H O t q u $;
+theorem skt_freeNew (H R B O G: class): $ yo_makes H R B O G /\ ~ (R = mz /\ B = mz) -> skt_free H O $;
+theorem skt_keepsSet (H G O X: class): $ skt_keeps H G /\ skt_free H O -> skt_keeps H (yb_set G O X) $;
+theorem skt_keepsRef (H: class): $ skt_keeps H H $;
+--| An object with a word of `T` and `R` is a node
+theorem skt_nodeSet (G O T R S D W: class): $ ((xSet O /\ (xSet S /\ xSet D)) /\ (pNat T /\ (pNat R /\ paLT R u100))) /\
+  (mem_raw_loadRel D mz u8 W /\ W = pAdd (pMul u100 T) R) -> skt_node (yb_set G O (yo_object yo_refKind R u8 S D)) O T R S $;
+--| Values without the size of their derivation: of an object, and of the slots `S` from `P` to `R`
+def skt_is (H O V: class) (.k: set): wff = $ E. k skt_val H k O V $;
+def skt_rest (H S P R L: class) (.k: set): wff = $ E. k skt_slots H k S P R L $;
+theorem skt_isKeep (H G O V: class): $ skt_keeps H G /\ skt_is H O V -> skt_is G O V $;
+theorem skt_restNil (H: class) (s r: set): $ skt_rest H s r r mz $;
+theorem skt_restCons (H: class) (s p r o v b: set):
+  $ (paLT p r /\ skv_is s p (yo_ofObj o)) /\ (skt_is H o v /\ skt_rest H s (ms p) r b) -> skt_rest H s p r (pr v b) $;
+theorem skt_isNode (H: class) (o t r s l: set): $ skt_node H o t r s /\ skt_rest H s mz r l -> skt_is H o (pr t l) $;

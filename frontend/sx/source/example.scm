@@ -4,12 +4,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (frontend sx source machine) F) frontend/sx/source/machine:)
-		(prefix (only (model linux io-history) F) model/linux/io-history:))
+		(prefix (only (frontend sx source chain) F) frontend/sx/source/chain:))
 	(export F)
 	(begin
 		(define F (unit "frontend/sx/source/example"))
 		(import-unit F frontend/sx/source/machine:F)
-		(import-unit F model/linux/io-history:F)
+		(import-unit F frontend/sx/source/chain:F)
 
 		# As in model/yair/bottom/example.scm: `(at d i)` proves Pi in A /\ P1 /\ ... /\ Pd, `(up d)` proves A
 		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
@@ -383,27 +383,6 @@
 
 		# Runs: `y` is reached from the state S; a run from S goes on from its next state T; one from S without a step stays there
 		(def F local sm_ends ((R S class) (y set) (dummy s set)) wff #"E. s (s = S /\ io_chain s R y)")
-		(def F local smH ((s set) (R class) (dummy y t set)) class #"{y | y = s \/ E. t (iterEdge s t R /\ io_chain t R y)}")
-		(theorem F smHAt ((s y set) (R class) (bound t set)) #"y ec. smH s R <-> y = s \/ E. t (iterEdge s t R /\ io_chain t R y)"
-			'(!! mBeta u @ oreqd (Lsyl Teqeq1 (bi2i mSetEq)) (!! exeqd t @ aneq2d ioRC)))
-		(theorem F smHS ((G wff) (s v w set) (R class)) #"(G /\ v ec. smH s R) /\ iterEdge v w R -> w ec. smH s R"
-			`(Lsyl (bi2i (!! smHAt t))
-				(Lmpd (Lsyl (bi1i (!! smHAt t)) (Lsyl anr anl)) @ eord
-					(exp @ orrd
-						,(put-as 't 'w
-							`(iand (mpbid (Lsyl edgeL (Lsyl (bi1i mSetEq) ,(at 4 2))) (mpbird (Lsyl edgeR ,(at 4 3)) ,(at 4 1)))
-								(Lsyl ioR0 (opsSym ,(at 4 4))))))
-					(exp @ orrd @ Lmpd anr @ Lsyl (!! eximd t @ exp @ iand ,(fst (at 2 2)) (Lsyl ioRS (iand ,(snd (at 2 2)) ,(at 2 1)))) anl))))
-		(theorem F smHead ((s y set) (R class) (bound t set)) #"io_chain s R y -> y = s \/ E. t (iterEdge s t R /\ io_chain t R y)"
-			'(Lsyl (bi1i (!! smHAt t)) @ Lsyl (!! ioInd v w smHS) @ iand (iand (La1i tru) (Lsyl (bi2i (!! smHAt t)) (La1i (orl mEqId)))) Lid))
-		(def F local smC ((s set) (R class) (dummy y set)) class #"{y | io_chain s R y}")
-		(theorem F smCAt ((s y set) (R class)) #"y ec. smC s R <-> io_chain s R y"
-			'(!! mBeta u ioRC))
-		(theorem F smCS ((G wff) (s v w set) (R class)) #"(G /\ v ec. smC s R) /\ iterEdge v w R -> w ec. smC s R"
-			'(Lsyl (bi2i smCAt) @ Lsyl ioRS @ iand (Lsyl (bi1i smCAt) (Lsyl anr anl)) anr))
-		(theorem F smCons ((s t y set) (R class)) #"iterEdge s t R /\ io_chain t R y -> io_chain s R y"
-			'(Lsyl (bi1i smCAt) @ Lsyl (!! ioInd v w smCS) @
-				iand (iand (La1i tru) (Lsyl (bi2i smCAt) (Lsyl ioRS (iand (Lsyl ioR0 (La1i mEqId)) anl)))) anr))
 		(define (cases-ex names body) (list 'Lcom12 (el-ex names (leaf body))))
 		(theorem F smNext ((G wff) (R S T class) (y set) (bound s t set) (hs #"xSet S") (ht #"xSet T") (h #"s = S -> (iterEdge s t R <-> t = T)")
 				(e #"G /\ y = S -> sm_ends R T y"))
@@ -411,16 +390,16 @@
 			`(ibid
 				(exp
 					,(uses '(s) 'anr
-						`(Lmpd (Lsyl (!! smHead t) ,(snd 'anr)) @ eord
+						`(Lmpd (Lsyl (!! io_chainHead t) ,(snd 'anr)) @ eord
 							(exp @ Lsyl e @ iand ,(up 3) (mEqTrd anr ,(fst (at 3 2))))
 							,(cases-ex '(t) `(Lsyl (!! iex t) (iand (mpbid (Lsyl h ,(fst (at 3 2))) ,(fst 'anr)) ,(snd 'anr)))))))
 				(exp
 					,(uses '(t) 'anr
 						(wits '((s hs))
-							`(Lsyl (!! iex s) @ iand anr @ Lsyl smCons @ iand (mpbird (Lsyl h anr) ,(fst (at 3 2))) ,(snd (at 3 2))))))))
+							`(Lsyl (!! iex s) @ iand anr @ Lsyl io_chainCons @ iand (mpbird (Lsyl h anr) ,(fst (at 3 2))) ,(snd (at 3 2))))))))
 		(theorem F smStuck ((R S class) (y set) (bound s t set) (hs #"xSet S") (h #"s = S -> ~ iterEdge s t R")) #"sm_ends R S y <-> y = S"
 			`(ibii
-				(!! eex s @ Lmpd (Lsyl (!! smHead t) anr) @ eord (exp @ mEqTrd anr ,(fst (up 1)))
+				(!! eex s @ Lmpd (Lsyl (!! io_chainHead t) anr) @ eord (exp @ mEqTrd anr ,(fst (up 1)))
 					,(cases-ex '(t) `(sylc absurd (Lsyl h ,(fst (up 1))) ,(fst 'anr))))
 				,(wits '((s hs)) '(Lsyl (!! iex s) @ iand anr (Lsyl ioR0 (mEqTrd anl (opsSym anr)))))))
 
@@ -668,18 +647,32 @@
 									`(bitrd (La1i (!! smStuck s1 t1 ,(st s) ,stuck))
 										(ibid (exp ,(not-end s)) (exp (sylc absurd (La1i ,(ne 0 1)) anr))))))))
 				,(ne 0 1)))
-		# So `sxm_run` is no result: all sets are in it, but mz is in no pair
-		(theorem F smAll ((x i set)) #"x ec. sxm_run ex_none i"
+		# So `sxm_run` is no result, and that is no pair
+		(theorem F smNone ((i set)) #"sxm_run ex_none i = mz"
 			`(ax_mp
-				(!! ax_gen w1 @ !! ax_gen v1 @ !! ax_gen f1 (La1i @ absurd ex_noneGives))
-				(bi2i (!! mBeta u @ !! aleqd w1 @ !! aleqd v1 @ !! aleqd f1 @ imeq2d @ imeq2d @ imeq2d elemEq))))
-		(theorem F smNoBit ((s set) (A B class) (Q wff) (bound y set) (ha #"xSet A")) #"s = mz /\ s ec. pr A B -> Q"
-			(wits '((y ha))
-				(let ((none (λ (p) `(sylc absurd (La1i mNoBits) (mpbid (Lsyl tagElt ,(up 3)) (Lsyl (bi2i mMember) ,p))))) (all '(Lsyl (!! eal y) anr)))
-					(split `(Lsyl (bi1i (!! xMemC y)) ,(at 2 1)) (none `(mpbird ,all ,(at 3 2))) (none `(mpbird ,all (orld ,(at 3 2))))))))
+				(!! ax_gen x (ax_mp tru (binthd
+					(La1i (mt (bi1i (!! mBeta u @ !! exeqd w1 @ !! exeqd v1 @ !! exeqd f1 @ aneq2d elemEq))
+						(!! nexi w1 @ !! nexi v1 @ !! nexi f1 (mt (Lsyl anl (Lsyl anr anl)) ex_noneGives))))
+					(La1i mNoBits))))
+				(bi2i (!! df_cleq x))))
 		(theorem F smNoSet ((i set) (A B class) (Q wff) (ha #"xSet A")) #"sxm_run ex_none i = pr A B -> Q"
-			(wits `((s1 ,(n 0)))
-				`(Lsyl (!! smNoBit y ha) (iand anr (mpbid (Lsyl tagElt anl) (La1i smAll))))))
+			'(sylc absurd (La1i (xPairNe ha)) (mEqTrd (opsSym Lid) (La1i smNone))))
+		(theorem F pub ex_noneReads () #"pr (linux_amd64_readEvent mz u1 mz mz) mz e. sxm_traces ex_none"
+			(let* ((z (n 0)) (pair (λ (a b) `(sylc xPairEq ,a ,b))) (is (λ (i) (at 9 i)))
+					(event `(xSetP ,z (xSetP ,z (xSetP ,(n 1) (xSetP ,z ,z)))))
+					(state `(Lsyl ioReach0 (iand ,(is 5) ,(is 9)))))
+				`(ax_mp tru ,(wits `((a ,z) (m ,(n 1)) (r ,z) (f ,z) (s (xSetP ,z ,z)) (t (xSetP ,(n 1) (xSetP ,z ,z))) (e ,event) (h (xSetP ,event ,z)) (h0 ,z))
+					`(Lsyl (bi2i (!! df_clel h)) (Lsyl (!! iex h) (iand ,(is 8)
+						(Lsyl (!! ioReachT i) (Lsyl ioReachS (iand
+							(iand ,state
+								(orld (orld (Lsyl (!! ioReadI i a m r f) ,(ex '(a m r f)
+									`(iand
+										(iand ,(to (is 5) `(Lsyl xEq2 ,(is 1)))
+											(iand (mpbird (Lsyl ordLtCongR ,(is 2)) (La1i ,(lt 0 1)))
+												,(to (is 7) `(Lsyl xEq2 (Lsyl xEq2 ,(pair (is 2) (pair (is 3) (is 4))))))))
+										(orld (orrd (iand (iand ,(is 3) ,(is 4))
+											,(ex '(f) `(iand (!! iald i (exp ,(to `(Lsyl ,(is 4) anl) '(La1i smNone)))) ,(to (is 6) `(Lsyl xEq2 (Lsyl xEq1 ,(is 4)))))))))))))))
+							,(to (is 8) (pair (is 7) (is 9)))))))))))))
 		(theorem F pub ex_noneTraces ((h set)) #"h ec. sxm_traces ex_none -> ~ io_exits h mz /\ ~ io_exits h u1"
 			(let ((logs '(!! io_inOut j i b)) (say `(Lmpd ,(fst 'anr) (Lmpd ,(fst (at 2 1)) (Lsyl (! io_tracesSay i o _ h b h),(up 2))))))
 				(uses '(i) (fst logs)

@@ -1,0 +1,30 @@
+import "../../source/chain.mm0";
+--| How a program's machine `S` is shown to do only what machine `T` does, both of `trace.mm0`. `T`, started in `I`, is in state
+--| `B` after the history `H`
+def skr_reach (I T B H: class) (.s .x .y: set): wff =
+  $ E. s E. x E. y ((s ec. I /\ (x = pr s mz /\ y = pr B H)) /\ io_chain x (run_step T) y) $;
+--| `R` relates states of `S` to states of `T`. A state of `S` with its history is at `R` where `T` has a related one with the
+--| same history; it is good where `T` has any with that history and `S` is not undefined
+def skr_at (I T R: class) (.x .s .h .b: set): class = $ {x | E. s E. h E. b (x = pr s h /\ (skr_reach I T b h /\ pr s b e. R))} $;
+def skr_good (I T S: class) (.x .s .h .b: set): class = $ {x | E. s E. h E. b (x = pr s h /\ (skr_reach I T b h /\ ~ run_ub S s))} $;
+--| The steps of `S` that do not start at `R`, and where a run of these stays good until it is at `R`
+def skr_free (I T S R: class) (.x .y: set): class = $ relationClass x y (iterEdge x y (run_step S) /\ ~ x ec. skr_at I T R) $;
+def skr_stays (I T S R: class) (.x .y: set): class =
+  $ {x | A. y (io_chain x (skr_free I T S R) y -> y ec. skr_at I T R \/ y ec. skr_good I T S)} $;
+--| `S` in the state `A` does so while `T` is in `B`, whatever happened before
+def skr_safe (I T S R A B: class) (.h .x: set): wff =
+  $ A. h (skr_reach I T B h -> A. x (x = pr A h -> x ec. skr_stays I T S R)) $;
+--| `S` has a step from `A`, and after each one it is safe, `T` having done the same event or nothing
+def skr_next (I T S R A B: class) (.p .e .c .d: set): wff = $ E. p pr A p e. S /\ A. e A. c (pr A (pr e c) e. S ->
+  e = mz /\ skr_safe I T S R c B \/ E. d (pr B (pr e d) e. T /\ skr_safe I T S R c d)) $;
+theorem skr_safeEq (I T S R A B C D: class): $ A = C /\ B = D -> skr_safe I T S R A B -> skr_safe I T S R C D $;
+theorem skr_in (I T S R A B: class) (hA: $ xSet A $) (hB: $ xSet B $): $ pr A B e. R -> skr_safe I T S R A B $;
+theorem skr_step (I T S R A B: class) (hA: $ xSet A $) (hB: $ xSet B $): $ skr_next I T S R A B -> skr_safe I T S R A B $;
+--| The run has ended
+theorem skr_end (I T S R B: class) {p: set} (hB: $ xSet B $) (h: $ ~ E. p pr mz p e. S $): $ skr_safe I T S R mz B $;
+--| If all starts are safe and so is what follows a related state, `S` does nothing that `T` does not
+theorem skr_refines (G: wff) (I1 S I T R: class) {a b: set}
+  (st: $ G -> E. b b ec. I -> E. a a ec. I1 $)
+  (hi: $ G -> a ec. I1 -> E. b (b ec. I /\ skr_safe I T S R a b) $)
+  (hs: $ G -> pr a b e. R -> skr_next I T S R a b $):
+  $ G -> refines (traces I1 S) (traces I T) $;

@@ -1,0 +1,30 @@
+import "safe.mm0";
+import "../../../../backend/object/proof/stepinv.mm0";
+import "../../../../backend/object/proof/dec.mm0";
+--| `G`, a map as a class of pairs, has exactly the value `V` at `N`. This speaks of environments, stores, slots and programs
+def skv_is (G N V: class) (.w: set): wff = $ (xSet N /\ xSet V) /\ A. w (pr N w e. G <-> w = V) $;
+theorem skv_isEq (G N V G2 N2 V2: class): $ (G = G2 /\ N = N2) /\ V = V2 -> skv_is G N V -> skv_is G2 N2 V2 $;
+theorem skv_name (G N V: class): $ skv_is G N V -> xSet N $;
+theorem skv_set (G N V: class): $ skv_is G N V -> xSet V $;
+theorem skv_val (G N V: class): $ skv_is G N V -> pr N V e. G $;
+theorem skv_only (G N V: class) (w: set): $ skv_is G N V /\ pr N w e. G -> w = V $;
+theorem skv_here (G N V: class): $ xSet N /\ xSet V -> skv_is (yb_set G N V) N V $;
+theorem skv_there (G N V X W: class): $ ~ N = X /\ skv_is G N V -> skv_is (yb_set G X W) N V $;
+--| The maps of lists: at 0, and at a position more
+theorem skv_cons0 (M V: class): $ xSet V -> skv_is (sxd_cons V M) mz V $;
+theorem skv_consS (M N V W: class): $ skv_is M N V -> skv_is (sxd_cons W M) (ms N) V $;
+theorem skv_from1 (M N V: class): $ skv_is M N V -> skv_is (sxd_from1 M) (ms N) V $;
+--| The environment of a block jumped to and its types, for a list of arguments
+theorem skv_argsNil (G: class): $ yb_args G mz = mz $;
+theorem skv_argsCons (G N V M: class): $ skv_is G N V -> yb_args G (sxd_cons N M) = sxd_cons V (yb_args G M) $;
+theorem skv_argsFrom (G M: class): $ yb_args G (sxd_from1 M) = sxd_from1 (yb_args G M) $;
+theorem skv_typesNil: $ yb_types mz = mz $;
+theorem skv_typesCons (T X M: class): $ xSet T /\ xSet X -> yb_types (sxd_cons (pr T X) M) = sxd_cons T (yb_types M) $;
+theorem skv_typesFrom (M: class): $ yb_types (sxd_from1 M) = sxd_from1 (yb_types M) $;
+theorem skv_okNil (G: class): $ yb_argsOk G mz $;
+theorem skv_okCons (G N V M: class): $ skv_is G N V /\ yb_argsOk G M -> yb_argsOk G (sxd_cons N M) $;
+theorem skv_okFrom (G M: class): $ yb_argsOk G M -> yb_argsOk G (sxd_from1 M) $;
+--| The arguments of ref_new are from position 2 on, after the object
+theorem skv_noOne (M: class) {o: set}: $ ~ E. o pr u1 o e. sxd_from1 (sxd_from1 M) $;
+theorem skv_newArgs (G M O: class): $
+  yo_newArgs G (sxd_from1 (sxd_from1 M)) O = sxd_from1 (sxd_cons (pr yo_any (yo_ofObj O)) (yb_args G M)) $;

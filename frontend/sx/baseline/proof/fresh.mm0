@@ -1,0 +1,21 @@
+import "nodes.mm0";
+import "exec.mm0";
+import "../../../../model/yair/bottom/example.mm0";
+--| The slots and the octets of a new object
+theorem skv_repSet (X N: class): $ pNat N /\ xSet X -> xSet (seq_rep X N) $;
+theorem skv_repSlot (X N I: class): $ (pNat I /\ paLT I N) /\ xSet X -> skv_is (seq_rep X N) I X $;
+theorem skv_made (H R B O G: class): $ yo_makes H R B O G /\ (~ (R = mz /\ B = mz) /\ (pNat R /\ pNat B)) ->
+  skv_obj G O R B (seq_rep (yo_ofObj mz) R) (seq_rep mz B) $;
+theorem skt_keepsNew (H R B O G: class): $ yo_makes H R B O G /\ ~ (R = mz /\ B = mz) -> skt_keeps H G /\ skt_free H O $;
+--| An object that gets its word becomes a node
+theorem skt_tagged (H G O T R S D W E: class):
+  $ ((skv_obj G O R u8 S D /\ mem_raw_storeRel D mz u8 W E) /\ (skt_keeps H G /\ skt_free H O)) /\
+      ((pNat T /\ (pNat R /\ paLT R u100)) /\ (xSet E /\ W = pAdd (pMul u100 T) R)) ->
+    skt_keeps H (yb_set G O (yo_object yo_refKind R u8 S E)) /\ skt_node (yb_set G O (yo_object yo_refKind R u8 S E)) O T R S $;
+--| The values of nodes and slots that are no variables
+theorem skt_isNodeC (H O T R S L: class): $ xSet L /\ (skt_node H O T R S /\ skt_rest H S mz R L) -> skt_is H O (pr T L) $;
+theorem skt_restNilC (H S R: class): $ xSet S /\ xSet R -> skt_rest H S R R mz $;
+theorem skt_restConsC (H S P R O V B: class): $ ((xSet S /\ xSet P) /\ ((xSet R /\ xSet O) /\ (xSet V /\ xSet B))) /\
+    ((paLT P R /\ skv_is S P (yo_ofObj O)) /\ (skt_is H O V /\ skt_rest H S (ms P) R B)) -> skt_rest H S P R (pr V B) $;
+--| A word can be stored to 8 new octets
+theorem skv_wordStored (W: class) {d: set}: $ pNat W /\ paLT W word_mod64 -> E. d mem_raw_storeRel (seq_rep mz u8) mz u8 W d $;

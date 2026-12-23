@@ -1,0 +1,14 @@
+import "fresh.mm0";
+import "read.mm0";
+import "../../source/machine.mm0";
+--| How the values for numbers and for lists of them are made
+theorem skn_zero: $ sxm_nat mz sxm_Z $;
+theorem skn_one (n v: set): $ pNat n /\ sxm_nat n v -> sxm_nat (Tb1 n) (sxm_B1 v) $;
+theorem skn_two (n v: set): $ (pNat n /\ ~ n = mz) /\ sxm_nat n v -> sxm_nat (Tb0 n) (sxm_B0 v) $;
+theorem skn_nil: $ sxm_nats bytes_empty sxm_Nil $;
+theorem skn_cons (S: class) (s v n w: set): $ S = seq_cons n s /\ (sxm_nats s v /\ sxm_nat n w) /\ xSet S -> sxm_nats S (sxm_Cons w v) $;
+theorem skn_pow8: $ pow2 u8 = u100 $;
+theorem skn_bits8 (X: class): $ pNat X /\ paLT X u100 -> yb_bits u8 X $;
+--| An octet of the buffer,and the octets from it on
+theorem skn_load (M A N D: class) (i b: set): $ skm_buf M A N D /\ bytes_at D i b -> mem_raw_loadRel M (pAdd A i) u1 b $;
+theorem skn_drop (S N V: class) (k x: set): $ seq_of S N V /\ bytes_at S k x -> seq_drop S k = seq_cons x (seq_drop S (ms k)) $;
