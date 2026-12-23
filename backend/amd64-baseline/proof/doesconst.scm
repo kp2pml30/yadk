@@ -10,7 +10,7 @@
 		(only (backend amd64-baseline proof does) c-i c-p c-sets c-code raw)
 		(prefix (only (backend amd64-baseline proof goconst) F) backend/amd64-baseline/proof/goconst:)
 		(prefix (only (backend amd64-baseline proof movesort) F) backend/amd64-baseline/proof/movesort:))
-	(export F)
+	(export F octet rest nat-p branch down)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/doesconst"))
 		(import-unit F backend/amd64-baseline/proof/goconst:F)

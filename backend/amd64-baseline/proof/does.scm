@@ -9,7 +9,7 @@
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
 		(prefix (only (backend amd64-baseline proof text) F) backend/amd64-baseline/proof/text:)
 		(prefix (only (backend amd64-baseline proof number) F) backend/amd64-baseline/proof/number:))
-	(export F c-i c-p c-sets c-code raw octet two rest)
+	(export F c-i c-p c-sets c-code raw two)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/does"))
 		(import-unit F backend/amd64-baseline/proof/text:F)
