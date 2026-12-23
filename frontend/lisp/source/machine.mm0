@@ -87,7 +87,7 @@ def lm_err (M: class): class = $ pr u1 M $;
 --| arguments or of values, arguments that a primitive does not take. So `run_ub` of `trace.mm0` holds of no state
 def lm_step (P: class) (.s .y .e .t .f .u .m .n: set): class = $ relationClass s y (E. e E. t (y = pr e t /\ (lm_go P s e t \/
   (~ s = mz /\ ~ E. f E. u lm_go P s f u) /\ (E. m E. n (bytes_seq m n /\ e = lm_err m) /\ t = mz)))) $;
---| The closed expression `E` gives the 1 value `V`, without an event
+--| The closed expression `E` may give the 1 value `V`, without an event
 def lm_quiet (P: class) (.s .t: set): class = $ relationClass s t (pr s (pr mz t) e. lm_step P) $;
 def lm_gives (P E V: class) (.s .t .n: set): wff = $ E. s E. t E. n (
   (s = lm_ev E mz mz /\ t = lm_rt (lm_one V) mz) /\ foldVal s (lm_quiet P) n t) $;

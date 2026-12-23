@@ -23,7 +23,7 @@
 		(def F lp_says ((V class) (A wff)) wff #"V = lp_true /\ A \/ V = lm_false /\ ~ A")
 		(def F lp_small ((X class) (dummy n set)) wff
 			#"(((X = lm_nil \/ X = lm_false) \/ (X = lp_true \/ X = lp_sys)) \/ E. n X = lp_sym n) \/ E. n (X = lp_nat n /\ paLT n u1000000 \/ X = lp_neg n /\ paLT (ms n) u1000000)")
-		(def F lp_same ((V X Y class) (A wff)) wff #"V = lp_true /\ (X = Y \/ lp_isProc X /\ lp_isProc Y) \/ V = lm_false /\ ~ (X = Y /\ A)")
+		(def F lp_same ((V X Y class) (A wff)) wff #"V = lp_true /\ X = Y \/ V = lm_false /\ ~ (X = Y /\ A)")
 		(def F lp_divides ((Q R X Y class) (dummy a b m p q r s set)) wff
 			#"E. a E. b E. m E. p E. q E. r E. s (((lp_diff X a b /\ (a = mz \/ b = mz)) /\ (a = pAdd (pMul m p) r /\ b = pAdd (pMul m q) s)) /\ (((paLT r m /\ paLT s m) /\ lp_diff R r s) /\ (lp_diff Y m mz /\ lp_diff Q p q \/ lp_diff Y mz m /\ lp_diff Q q p)))")
 		(def F lp_cons () class #"mz")

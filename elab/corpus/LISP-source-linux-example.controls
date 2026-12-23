@@ -2,16 +2,39 @@
 	"spec": [
 		[
 			"error-is-status-0",
-			"(E = lm_err m /\\ lk_tells m G g) /\\ H = pr (linux_amd64_exitEvent u1) g",
-			"(E = lm_err m /\\ lk_tells m G g) /\\ H = pr (linux_amd64_exitEvent mz) g"
+			"(E = lm_err m /\\ lk_tells (lk_said m) G g) /\\ H = pr (linux_amd64_exitEvent u1) g",
+			"(E = lm_err m /\\ lk_tells (lk_said m) G g) /\\ H = pr (linux_amd64_exitEvent mz) g"
 		],
 		[
 			"any-of-many-programs",
 			"(lm_text i p /\\ A. q (lm_text i q -> q = p))",
 			"lm_text i p"
+		],
+		[
+			"gives-up-with-memory-left",
+			"refines (traces (elf_start o) (lk_granted (x_len o))) (lm_linux (lm_traces lp_table lm_world p))",
+			"refines (traces (elf_start o) (lk_granted (x_len o))) (lm_linux (lm_limited lp_table lm_world p))"
 		]
 	],
 	"source": [
+		[
+			"giving-up-is-status-0",
+			[
+				["frontend/lisp/source/linux.scm", "H = pr (linux_amd64_exitEvent u2) g", "H = pr (linux_amd64_exitEvent mz) g"],
+				["frontend/lisp/source/linux.mm0", "H = pr (linux_amd64_exitEvent u2) g", "H = pr (linux_amd64_exitEvent mz) g"]
+			],
+			"frontend/lisp/source/linux-example",
+			"lke_exit0"
+		],
+		[
+			"giving-up-is-status-1",
+			[
+				["frontend/lisp/source/linux.scm", "H = pr (linux_amd64_exitEvent u2) g", "H = pr (linux_amd64_exitEvent u1) g"],
+				["frontend/lisp/source/linux.mm0", "H = pr (linux_amd64_exitEvent u2) g", "H = pr (linux_amd64_exitEvent u1) g"]
+			],
+			"frontend/lisp/source/linux-example",
+			"lke_exit1"
+		],
 		[
 			"ok-is-status-1",
 			[

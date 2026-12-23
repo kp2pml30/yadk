@@ -19,10 +19,10 @@ def lp_says (V: class) (A: wff): wff = $ V = lp_true /\ A \/ V = lm_false /\ ~ A
 --| Equal values that `eq?` has to find equal: `()`, booleans, symbols, `sys`, and integers below `2^24` in size
 def lp_small (X: class) (.n: set): wff = $ (((X = lm_nil \/ X = lm_false) \/ (X = lp_true \/ X = lp_sys)) \/ E. n X = lp_sym n) \/
   E. n (X = lp_nat n /\ paLT n u1000000 \/ X = lp_neg n /\ paLT (ms n) u1000000) $;
---| `V` is an answer to whether `X` and `Y` are the same. For equal values not in `A`, and for any 2 procedures, both answers are
---| allowed, at each call anew: a program whose result depends on them has more than 1, and a proof that it has 1 fails
-def lp_same (V X Y: class) (A: wff): wff =
-  $ V = lp_true /\ (X = Y \/ lp_isProc X /\ lp_isProc Y) \/ V = lm_false /\ ~ (X = Y /\ A) $;
+--| `V` is an answer to whether `X` and `Y` are the same. True is only for equal values. For those not in `A`, procedures among
+--| them, false is allowed too, at each call anew: a program whose result depends on it has more than 1, and a proof that it has
+--| 1 fails
+def lp_same (V X Y: class) (A: wff): wff = $ V = lp_true /\ X = Y \/ V = lm_false /\ ~ (X = Y /\ A) $;
 --| `Q` and `R` are quotient and remainder of `X` by `Y`, rounded to 0: `X` is `a - b` with 1 of them 0, `Y` is `m` or `-m`
 def lp_divides (Q R X Y: class) (.a .b .m .p .q .r .s: set): wff = $ E. a E. b E. m E. p E. q E. r E. s (
   ((lp_diff X a b /\ (a = mz \/ b = mz)) /\ (a = pAdd (pMul m p) r /\ b = pAdd (pMul m q) s)) /\
