@@ -19,7 +19,10 @@
 		(theorem F lnBothC ((S T U V class)) #"S = U /\ T = V -> lt_both S T = lt_both U V" (proof (by congr)))
 		(theorem F lnNamesC ((R S class)) #"R = S -> lt_names R = lt_names S" (proof (by congr)))
 		(theorem F lnInC ((A B S T class)) #"A = B /\ S = T -> (A e. S <-> B e. T)" (proof (by congr)))
-		(theorem F lnGetsC ((T U X V W Y class)) #"(T = V /\ U = W) /\ X = Y -> (sx_ind (lt_getsRule T U) X <-> sx_ind (lt_getsRule V W) Y)" (proof (by congr)))
+		(theorem F lnSymbolC ((A B class)) #"A = B -> (lt_isSymbol A <-> lt_isSymbol B)" (proof (by congr)))
+		(theorem F lnPairC ((A B class)) #"A = B -> (lt_isPair A <-> lt_isPair B)" (proof (by congr)))
+		(theorem F lnLamC ((A B class)) #"A = B -> (lt_isLam A <-> lt_isLam B)" (proof (by congr)))
+		(theorem F lnGetsC((T U X V W Y class)) #"(T = V /\ U = W) /\ X = Y -> (sx_ind (lt_getsRule T U) X <-> sx_ind (lt_getsRule V W) Y)" (proof (by congr)))
 
 		# -- What is in them
 		(theorem F lnLift ((N S class) (Q wff) (bound x set) (P (wff x)) (hn #"xSet N") (a #"x ec. S <-> P") (h #"x = N -> (P <-> Q)")) #"N e. S <-> Q"
@@ -60,19 +63,20 @@
 						,(cases* `(Lsyl (bi1i ,both-at) anr)
 							`(sylc inclAt ,(fst (at 5 3)) ,(member-of (at 5 1) 'anr))
 							`(sylc inclAt ,(snd (at 5 3)) ,(member-of (at 5 2) 'anr)))))))))
-		(theorem F lnNames0Set () #"xSet (lt_names mz)"
+		# the names of R are in the pairs of what is in R
+		(theorem F lnUnion ((a set) (bound u y set)) #"E. u A. y (zUnionElt y a -> y es. u)" '(!! ax_un u y w))
+		(theorem F lnUnionAt ((a u s set) (bound y set)) #"A. y (zUnionElt y a -> y es. u) -> zUnionElt s a -> s es. u"
+			'(!! get y (exp (exp (mpbid (Lsyl elemEq anll) (Lmpd (mpbird (Lsyl (!! exeqd w (aneq1d elemEq)) anll) anr) anlr))))))
+		(theorem F lnNamesAll ((R class) (hr #"xSet R")) #"xSet (lt_names R)"
 			(closed
-				(wits `((a ,(num-set 0)))
-					'(Lsyl (! bsSep _ a s t) (La1i (!! ax_gen t (Lsyl (ax_mp (lnNames0 xSetS) absurd) sx_elOf)))))))
-		(theorem F lnNamesSet ((R X V class) (hr #"xSet (lt_names R)") (hx #"xSet X") (hv #"xSet V")) #"xSet (lt_names (yb_set R X V))"
-			(closed
-				(wits '((a (lnAddSet hr hx)))
-					`(Lsyl (!! bsSep s t) (!! iald t (exp (Lsyl (bi1i mMember) (Lsyl sx_elAt (sylc xElR ,(sym (at 2 1))
-						(Lsyl (bi2i (lnAddAt xSetS))
-							,(el `(Lsyl (bi1i ,names-at) anr) (el-ex '(v) (leaf
-								(cases* '(Lsyl (bi1i (smSetAt xSetS xSetS)) anr)
-									'(orrd (Lsyl anl anr))
-									'(orld (Lsyl (bi2i (!! lnNamesAt v xSetS)) (Lsyl (!! iex v) (Lsyl anr anr))))))))))))))))))
+				(wits '((a hr) (u lnUnion) (w lnUnion))
+					`(Lsyl (!! bsSep s t) (!! iald t (exp
+						,(el `(Lsyl (bi1i ,names-at) anr) (el-ex '(v) (leaf
+							(el `(Lsyl (bi2i xEdge) (sylc xElR ,(sym (at 5 1)) anr)) (el-ex '(p) (leaf
+								(el (fst 'anr) (el-ex '(q r) (leaf
+									(let ((in (λ (i up low) `(sylc (!! lnUnionAt y) ,(at 7 i) (Lsyl zUnionI (iand ,up ,low))))))
+										(in 3 `(Lsyl upLeft ,(fst (fst 'anr)))
+											(in 2 `(Lsyl upLeft ,(snd 'anr)) `(Lsyl (bi1i mMember) ,(snd (at 7 6)))))))))))))))))))))
 
 		# -- 3 premises
 		(def F local lnStep3 ((R class) (a b g y set) (dummy i set)) wff #"A. i (a es. i -> b es. i -> g es. i -> iterEdge i y R)")

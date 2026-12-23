@@ -188,9 +188,9 @@
 			(let ((zero (num-set 0)))
 				(closed
 					(wits `((y (xSetP (xSetP ,zero ,zero) (xSetP (xSetP ,(num-set 23) hd) ,zero))) (l1 hr))
-						(el `(Lsyl h ,(at 2 1)) (el-ex '(s1) (leaf (el (snd 'anr) (el-ex '(n1) (leaf (ex '(l1)
+						(el `(Lsyl h ,(at 2 1)) (el-ex '(s1) (leaf (el (snd 'anr) (el-ex '(n1) (leaf `(iand (La1i (ax_mp o anl)) ,(ex '(l1)
 							`(iand (mpbird (Lsyl lteOctetsC (iand ,(at 4 2) ,refl)) (La1i (ax_mp o anr)))
-								,(ex '(s1 y n1) `(iand (iand ,(tr (fst (at 4 3)) (pair (sym (at 4 2)) refl)) ,(at 4 1)) anr))))))))))))))
+								,(ex '(s1 y n1) `(iand (iand ,(tr (fst (at 4 3)) (pair (sym (at 4 2)) refl)) ,(at 4 1)) anr)))))))))))))))
 
 		# -- The program: a theorem for each part of the text, that it is the part E of the program
 		(define (fact g stmt . args)

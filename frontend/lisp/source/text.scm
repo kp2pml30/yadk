@@ -18,7 +18,10 @@
 			#"lp_sym (lt_defineWord (lp_c sxt_minus (lp_c3 lt_r sxt_e lt_c (lp_c3 sxt_o lt_r lt_d (lp_c sxt_minus (lp_c2 sxt_t lt_y (lp_c2 lt_p sxt_e lm_nil)))))))")
 		(def F lt_keyword ((X class)) wff
 			#"((X = lt_lambda \/ X = lt_letrec) \/ (X = lt_if \/ X = lr_quote)) \/ (X = lt_define \/ X = lt_recordType)")
-		(def F lt_free ((X class) (dummy l set)) wff #"E. l X = lp_sym l /\ ~ lt_keyword X")
+		(def F lt_isSymbol ((X class) (dummy l set)) wff #"E. l X = lp_sym l")
+		(def F lt_isPair ((X class) (dummy a b set)) wff #"E. a E. b X = lm_pair a b")
+		(def F lt_isLam ((E class) (dummy q b set)) wff #"E. q E. b E = lm_lam q b")
+		(def F lt_free ((X class)) wff #"lt_isSymbol X /\ ~ lt_keyword X")
 		(def F lt_main () class #"lp_sym (lp_c2 lt_m sxt_a (lp_c2 sxt_i sxt_n lm_nil))")
 		(def F lt_has ((L V G class)) class #"yb_set G (lp_sym L) V")
 		(def F lt_globals () class
@@ -67,7 +70,7 @@
 		(define expr-rule
 			(flat #"E. s E. x (lt_free x /\ (x ec. s /\ y = lt_isE s x (lm_var x) \/
 					~ x ec. s /\ E. v (pr x v e. lt_globals /\ y = lt_isE s x (lm_const v)))) \/
-				E. s E. x (~ (E. v x = lp_sym v \/ E. a E. b x = lm_pair a b) /\ y = lt_isE s x (lm_const x)) \/
+				E. s E. x (~ (lt_isSymbol x \/ lt_isPair x) /\ y = lt_isE s x (lm_const x)) \/
 				E. s E. d y = lt_isE s (lp_two lr_quote d) (lm_const d) \/
 				E. s E. d E. q E. t E. b E. e ((lt_params d q t /\ lt_isE (lt_both s t) b e e. i) /\ y = lt_isE s (lt_l3 lt_lambda d b) (lm_lam q e)) \/
 				E. s E. d E. r E. b E. e ((lt_isR (lt_both s (lt_names r)) d r e. i /\ lt_isE (lt_both s (lt_names r)) b e e. i) /\
@@ -95,7 +98,7 @@
 			(flat #"E. s (lt_main e. s /\ y = pr s (pr lm_nil lt_exit)) \/
 				E. s E. x E. a E. d E. q E. b E. f ((lt_free x /\ (lt_expr (lt_add s x) a (lm_lam q b) /\ pr (lt_add s x) (pr d f) e. i)) /\
 					y = pr s (pr (lm_pair (lt_l3 lt_define x a) d) (lt_let x (lm_rec (yb_set mz x (pr q b)) (lm_var x)) f))) \/
-				E. s E. x E. a E. d E. e E. f (((lt_free x /\ (lt_expr s a e /\ ~ E. q E. b e = lm_lam q b)) /\ pr (lt_add s x) (pr d f) e. i) /\
+				E. s E. x E. a E. d E. e E. f (((lt_free x /\ (lt_expr s a e /\ ~ lt_isLam e)) /\ pr (lt_add s x) (pr d f) e. i) /\
 					y = pr s (pr (lm_pair (lt_l3 lt_define x a) d) (lt_let x e f))) \/
 				E. s E. a E. d E. e E. f ((lt_expr s a e /\ pr s (pr d f) e. i) /\ y = pr s (pr (lm_pair a d) (lt_let u1 e f))) \/
 				E. s E. n E. m E. a E. q E. u E. p E. g E. d E. t E. z E. f E. e (

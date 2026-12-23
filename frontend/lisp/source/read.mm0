@@ -186,5 +186,5 @@ def lr_step (.x .y .c .l .r .m .k .n .j .a: set): class = $ relationClass x y (
     lr_alone m k n j /\ y = lr_at3 l n j)) \/
   E. a (x = lr_at3 lm_nil lr_none (pr (lr_open u1 a) mz) /\ y = lr_at3 lm_nil (lr_turn a lm_nil mz) mz)) $;
 --| The text `I`, octets, is the list `D` of datums. It is read as if the end of a line were behind it, which ends the last word
-def lr_reads (I D: class) (.l .s .t .n: set): wff = $ E. l (lp_octets l (io_cat I (bytes_one sxt_lf)) /\ E. s E. t E. n (
+def lr_reads (I D: class) (.l .s .t .n: set): wff = $ x_seq I /\ E. l (lp_octets l (io_cat I (bytes_one sxt_lf)) /\ E. s E. t E. n (
   (s = lr_at3 l lr_none (pr (lr_open u1 lm_nil) mz) /\ t = lr_at3 lm_nil (lr_give D) mz) /\ foldVal s lr_step n t)) $;

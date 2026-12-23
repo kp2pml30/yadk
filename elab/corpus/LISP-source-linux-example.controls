@@ -6,9 +6,9 @@
 			"(E = lm_err m /\\ lk_tells (lk_said m) G g) /\\ H = pr (linux_amd64_exitEvent mz) g"
 		],
 		[
-			"any-of-many-programs",
-			"(lm_text i p /\\ A. q (lm_text i q -> q = p))",
-			"lm_text i p"
+			"text-is-no-program",
+			"E. p (\n  lm_text i p /\\ refines (elf_traces o)",
+			"E. p (\n  refines (elf_traces o)"
 		],
 		[
 			"gives-up-with-memory-left",

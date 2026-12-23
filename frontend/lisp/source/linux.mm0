@@ -32,12 +32,12 @@ def lk_step (.x .y .h .g .e .k: set): class =
 def lm_linux (H: class) (.x .y .h .g .k: set): class = $ {g | E. x E. y E. h E. k (
   ((x = pr mz mz /\ y = pr h k) /\ (h ec. H /\ io_chain x lk_step y)) /\ io_chain g io_adds k)} $;
 def lm_world (.a: set): class = $ {a | a = lp_sys} $;
---| What to prove of a compiler `K`, a class of pairs of a text and an ELF, both octets: the text is 1 program, and what the ELF
---| does is allowed for it. It is not enough for a useful one. The empty `K` satisfies it, as does an ELF that gives up at once or
---| that runs forever in silence: the 1st lacks `lm_total`, the 2nd `lm_frugal`, and the 3rd a statement not made here, that the
---| ELF ends where the program does
-def lm_correct (K: class) (.i .o .p .q: set): wff = $ A. i A. o (pr i o e. K -> E. p (
-  (lm_text i p /\ A. q (lm_text i q -> q = p)) /\ refines (elf_traces o) (lm_linux (lm_limited lp_table lm_world p)))) $;
+--| What to prove of a compiler `K`, a class of pairs of a text and an ELF, both octets: the text is a program, the only one by
+--| `lm_textOnce`, and what the ELF does is allowed for it. It is not enough for a useful one. The empty `K` satisfies it, as does
+--| an ELF that gives up at once or that runs forever in silence: the 1st lacks `lm_total`, the 2nd `lm_frugal`, and the 3rd a
+--| statement not made here, that the ELF ends where the program does
+def lm_correct (K: class) (.i .o .p: set): wff = $ A. i A. o (pr i o e. K -> E. p (
+  lm_text i p /\ refines (elf_traces o) (lm_linux (lm_limited lp_table lm_world p)))) $;
 --| Every program with a text in `F`, those that fit the limits of the compiler, is compiled. That `F` is not empty is to be seen
 --| from it
 def lm_total (K F: class) (.i .o .p: set): wff = $ A. i (i ec. F /\ E. p lm_text i p -> E. o pr i o e. K) $;

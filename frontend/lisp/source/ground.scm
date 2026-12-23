@@ -63,12 +63,11 @@
 
 		# -- Sets of names and maps, `(the (HEAD . PARTS) SET)` with the proof that it is a set
 		(define (map-parts s) (let ((s (cadr s))) (values (cadr s) (caddr s) (cadddr s))))
-		(define (names-set r) (if (eq? r 0) 'lnNames0Set (lets ((g x v (map-parts r))) `(lnNamesSet ,(names-set g) ,(tset x) ,(tset v)))))
 		(define set-heads
 			(list
 				(list 'lt_add (λ (t n) `(lnAddSet ,(tset t) ,(tset n))) (λ (t n) `(Lsyl lnAddC (iand ,t ,n))))
 				(list 'lt_both (λ (s t) `(lnBothSet ,(tset s) ,(tset t))) (λ (s t) `(Lsyl lnBothC (iand ,s ,t))))
-				(list 'lt_names names-set (λ (r) `(Lsyl lnNamesC ,r)))
+				(list 'lt_names (λ (r) `(lnNamesAll ,(tset r))) (λ (r) `(Lsyl lnNamesC ,r)))
 				(list 'yb_set (λ (g x v) `(smSetSet ,(tset g) (xSetP ,(tset x) ,(tset v)))) (λ (g x v) `(Lsyl smSetC (iand (iand ,g ,x) ,v))))))
 		# where the proof that a premise is in the set of the premises has its place
 		(define (in-name name) (string->symbol (str "in " name)))

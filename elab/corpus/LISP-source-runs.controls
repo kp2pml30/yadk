@@ -13,12 +13,12 @@
 	],
 	"source": [
 		[
-			"wrong-sum",
+			"wrong-remainder",
 			[
-				["frontend/lisp/source/eval.scm", "(pure (int (+ x y)))", "(pure (int (+ x y 1)))"]
+				["frontend/lisp/source/eval.scm", "(cons 11 (divided remainder))", "(cons 11 (divided quotient))"]
 			],
 			"frontend/lisp/source/runs",
-			"lmr_values"
+			"lmrRun75"
 		]
 	]
 }

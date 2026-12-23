@@ -35,8 +35,8 @@
 		(def F lm_linux ((H class) (dummy x y h g k set)) class
 			#"{g | E. x E. y E. h E. k (((x = pr mz mz /\ y = pr h k) /\ (h ec. H /\ io_chain x lk_step y)) /\ io_chain g io_adds k)}")
 		(def F lm_world ((dummy a set)) class #"{a | a = lp_sys}")
-		(def F lm_correct ((K class) (dummy i o p q set)) wff
-			#"A. i A. o (pr i o e. K -> E. p ((lm_text i p /\ A. q (lm_text i q -> q = p)) /\ refines (elf_traces o) (lm_linux (lm_limited lp_table lm_world p))))")
+		(def F lm_correct ((K class) (dummy i o p set)) wff
+			#"A. i A. o (pr i o e. K -> E. p (lm_text i p /\ refines (elf_traces o) (lm_linux (lm_limited lp_table lm_world p))))")
 		(def F lm_total ((K F class) (dummy i o p set)) wff #"A. i (i ec. F /\ E. p lm_text i p -> E. o pr i o e. K)")
 		(def F lk_refused ((N S T class) (dummy p r k q j l set)) wff
 			(flat #"E. p E. r E. k E. q E. j E. l ((S = elf_state p r k /\ T = elf_state q j l) /\

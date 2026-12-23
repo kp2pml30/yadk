@@ -173,5 +173,5 @@
 					lr_alone m k n j /\ y = lr_at3 l n j)) \/
 				E. a (x = lr_at3 lm_nil lr_none (pr (lr_open u1 a) mz) /\ y = lr_at3 lm_nil (lr_turn a lm_nil mz) mz))"))
 		(def F lr_reads ((I D class) (dummy l s t n set)) wff
-			(flat #"E. l (lp_octets l (io_cat I (bytes_one sxt_lf)) /\ E. s E. t E. n (
+			(flat #"x_seq I /\ E. l (lp_octets l (io_cat I (bytes_one sxt_lf)) /\ E. s E. t E. n (
 				(s = lr_at3 l lr_none (pr (lr_open u1 lm_nil) mz) /\ t = lr_at3 lm_nil (lr_give D) mz) /\ foldVal s lr_step n t))"))))
