@@ -12,13 +12,18 @@
 		],
 		[
 			"all-written-at-exit-2",
-			"(io_exits h mz -> b = io_low (sxd_bytes O))",
-			"(io_exits h u2 -> b = io_low (sxd_bytes O))"
+			"(io_exits h mz -> io_allRead h /\\ b = io_low (sxd_bytes O))",
+			"(io_exits h u2 -> io_allRead h /\\ b = io_low (sxd_bytes O))"
 		],
 		[
 			"no-output-without-an-error",
-			"-> b = mz /\\ ~ io_exits h mz $;",
-			"-> b = mz /\\ ~ io_exits h u1 $;"
+			"b = mz /\\ (~ io_exits h mz /\\ (io_exits h u1 -> io_allRead h)) $;",
+			"b = mz /\\ (~ io_exits h u1 /\\ (io_exits h u1 -> io_allRead h)) $;"
+		],
+		[
+			"all-read-at-exit-2",
+			"b = mz /\\ (~ io_exits h mz /\\ (io_exits h u1 -> io_allRead h)) $;",
+			"b = mz /\\ (~ io_exits h mz /\\ (io_exits h u2 -> io_allRead h)) $;"
 		],
 		[
 			"2-names-with-1-number",
