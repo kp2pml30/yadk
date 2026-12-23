@@ -1,5 +1,5 @@
 # par-dag, run by par.sh with YA_LISP_JOBS 1, 2 and 8: MODE selects the case
-(import (ya sys) (ya par))
+(import (ya sys) (ya par) (ya fasl))
 
 (define k (expt 3 80))
 
@@ -50,6 +50,18 @@
 			(debug-print rs)
 			(error "par-dag with a share is not sequential evaluation:" rs))))
 
+# each node but a writes its result to a file, read back and deleted here
+(define (check-saved fs)
+	(define (path key) (string-append "par-dag-" (symbol->string key) ".tmp"))
+	(let ((rs (par-dag f diamond #f fs (λ (key r) (and (not (eq? key 'a)) (cons (path key) (fasl-encode r)))))))
+		(for-each
+			(λ (r)
+				(lets ((p (path (car r))) (bytes (read-file-chunks fs p)))
+					(delete-file fs p)
+					(if (not (equal? (and bytes (fasl-decode bytes)) (if (eq? (car r) 'a) #f r))) (error "par-dag saved something else:" (car r)))))
+			rs)
+		(if (equal? rs (sequential diamond)) (debug-print rs) (error "par-dag with a save is not sequential evaluation:" rs))))
+
 (define (main sys)
 	(let ((mode (cadr (command-line sys))))
 		(cond
@@ -60,6 +72,8 @@
 			((equal? mode "shared") (check-shared (append diamond wide)))
 			((equal? mode "share-error") # an error in a share is its node's
 				(par-dag f diamond (λ (r) (if (eq? (car r) 'b) (error "share failed:" (car r)) (share r)))))
+			((equal? mode "saved") (check-saved (sys-fs sys)))
+			((equal? mode "save-fs") (par-dag f diamond #f 'fs (λ (key r) #f)))
 			((equal? mode "empty") (debug-print (par-dag f #n)))
 			((equal? mode "cycle") (par-dag f '((a b) (b c) (c a) (d))))
 			((equal? mode "unknown") (par-dag f '((a) (b a z))))

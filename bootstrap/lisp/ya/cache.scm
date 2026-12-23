@@ -1,5 +1,5 @@
 (define-library (ya cache)
-   (export make-cache make-cached cache-key cache-lookup cache-store cache-sweep)
+   (export make-cache make-cached cache-key cache-lookup cache-file cache-store cache-sweep)
    (import (owl core) (owl list) (owl math) (owl string) (owl function)
            (only (owl list-extra) length) (only (owl io) sweep-cache read-cache-file getenv) (only (owl syscall) error) (ya sys) (ya hash) (ya fasl))
    (begin
@@ -28,8 +28,13 @@
             (let ((blob (read-cache-file (string-append (cdr cache) "/" key))))
                (if blob (fasl-decode-or blob miss) miss))))
 
+      # what cache-store writes, (PATH BYTEVECTOR ...)
+      (define (cache-file cache key value)
+         (cons (string-append (cdr cache) "/" key) (fasl-encode value)))
+
       (define (cache-store cache key value)
-         (write-file-atomic (car cache) (string-append (cdr cache) "/" key) (fasl-encode value)))
+         (let ((file (cache-file cache key value)))
+            (write-file-atomic (car cache) (car file) (cdr file))))
 
       # an entry used in the last KEEP seconds, 0 unless given, is not deleted
       (define (cache-sweep cache namespaces limit-env . keep)

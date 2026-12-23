@@ -5,6 +5,7 @@
 # - an entry of objects that is damaged, or malformed with its sum right, is made again; one citing a
 #   theorem that is not there is an error
 # - no .mmb is left where a declaration failed
+# - a run killed in its last unit leaves the entries of those before it
 #   elab/r111/unit-mmb.sh LISP DIR
 set -euo pipefail
 lisp=$(realpath "$1")
@@ -109,6 +110,29 @@ code=0
 check cites-none --out "$s/out.mmb"
 cmp "$s/out.mmb" "$s/plain.mmb" || fail 'cites, with no cache: another MMB'
 echo "unit MMB: a damaged entry and ${#changes[@]} malformed ones are made again, 1 citing nothing is an error that names the cache"
+
+cp "$s/t/c.scm" "$s/c.scm"
+sed -i -e "s/'(mp ax1 (mp ax1 h))/(proof (by hang))/" -e 's/^\t(theorem F pub last/\t(tactic F hang (λ (goal ctx args cert) (let loop () (loop))))\n&/' "$s/t/c.scm"
+for jobs in 1 3; do
+	cache=$s/cache-killed-$jobs
+	YA_LISP_JOBS=$jobs "$lisp" "$s/top.scm" check --cache "$cache" --out "$s/out.mmb" >"$s/killed.log" 2>&1 &
+	pid=$!
+	for ((i = 0; i < 600; i++)); do
+		(($(find "$cache/elab/unit" -type f ! -name '.*' 2>/dev/null | wc -l) < 2)) && kill -0 "$pid" 2>/dev/null || break
+		sleep 0.1
+	done
+	kill -9 "$pid" || fail "killed: the run ended" "$(<"$s/killed.log")"
+	wait "$pid" 2>/dev/null || true
+	cp "$s/t/c.scm" "$s/hang.scm"
+	cp "$s/c.scm" "$s/t/c.scm"
+	check resumed --cache "$cache" --out "$s/out.mmb"
+	counts resumed 2 1
+	cmp "$s/out.mmb" "$s/plain.mmb" || fail 'resumed: another MMB'
+	cp "$s/hang.scm" "$s/t/c.scm"
+done
+cp "$s/c.scm" "$s/t/c.scm"
+cache=$s/cache-mmb
+echo 'unit MMB: a run killed in its last unit leaves the entries of the others'
 
 sed -i "s/'(mp ax1 (mp ax1 h))/'(mp ax1 h)/" "$s/t/c.scm"
 echo stale >"$s/failed.mmb"

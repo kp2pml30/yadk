@@ -4,7 +4,7 @@
 
 (define-library (core entry)
 	(import (owl toplevel) (ya cache) (only (ya hash) blake3) (only (ya fasl) fasl-encode fasl-decode-or))
-	(export read-entry write-entry cached-step?)
+	(export read-entry entry-file write-entry cached-step?)
 	(begin
 		(define (read-entry cache key)
 			(let ((v (cache-lookup cache key #f)))
@@ -12,8 +12,13 @@
 					(list? (caddr v)) (all bytevector? (caddr v))
 					(equal? (cadr v) (blake3 (caddr v))) (fasl-decode-or (caddr v) #f))))
 
-		(define (write-entry cache key value)
-			(let ((blob (fasl-encode value))) (cache-store cache key (list key (blake3 blob) blob))))
+		(define (summed key value)
+			(let ((blob (fasl-encode value))) (list key (blake3 blob) blob)))
+
+		# what write-entry writes, (PATH BYTEVECTOR ...)
+		(define (entry-file cache key value) (cache-file cache key (summed key value)))
+
+		(define (write-entry cache key value) (cache-store cache key (summed key value)))
 
 		# a cached step (VIS DECL), as far as scope-add and add-frozen take it apart
 		(define (cached-step? s)

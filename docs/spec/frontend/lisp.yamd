@@ -219,7 +219,9 @@ language is what this document lists. Paths below are relative to #code{bootstra
 			#code{((KEY DEP ...) ...)} with keys distinct under #code{equal?}, is the list of #code{(f KEY DEP-RESULTS)}
 			in the order of nodes, DEP-RESULTS the results of its DEPs in their order: jobs on 1 worker image per
 			call, a job started once its dependencies' results are there, the error that of the lowest failing node
-			by level. A cycle, an unknown dependency or a key twice is an error. #code{(par-jobs)} is the thread count, 1 in a job
+			by level. A cycle, an unknown dependency or a key twice is an error.
+			#code{(par-dag f nodes share fs save)} writes the file #code{(PATH BYTEVECTOR ...)} that #code{(save KEY RESULT)}
+			gives, atomically, as the job ends. #code{(par-jobs)} is the thread count, 1 in a job
 
 #section{Owl}
 	Where an R7RS-small name #code{ya-lisp} keeps differs from R7RS-small; each item names the file that shows it

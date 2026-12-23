@@ -503,6 +503,14 @@ static word write_file_atomic(const char *path, word chunks) {
    return BOOL(ok);
 }
 
+/* c-string chunks → bool: write_file_atomic in a job, for what a par-dag saves */
+word par_save(const word *args) {
+   const char *path = cstring(args[0]);
+   if (!cur_vm->par)
+      return ext_fail("not in a par-map worker", IFALSE);
+   return path ? write_file_atomic(path, args[1]) : IFALSE;
+}
+
 #include "cache-sweep.h"
 
 /* a b → #false if a's bytes sort first, 0 if equal, 1 if after, 2 unless both are raw */

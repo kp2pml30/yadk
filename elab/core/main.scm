@@ -174,12 +174,11 @@
 					(entries (ff-fold (λ (ff i key)
 						(let ((v (and (get replayable i #f) (string? key) (read-entry cache key))))
 							(if (unit-entry? run v) (put ff i v) ff))) empty keys))
-					(hits done new (run-units run S units entries))
+					(hits done (run-units run S units entries cache (ff-fold (λ (ff i key) (if (get replayable i #f) (put ff i key) ff)) empty keys)))
 					(name (λ (i) (car (get units i #f))))
 					(results
 						(fold (λ (ff d) (put ff (car d) (list 'par (name (car d)) #f "" (cdr d))))
 							(ff-map (λ (i v) (list 'cached (name i) #f "" v)) hits) done)))
-				(for-each (λ (x) (let ((key (get keys (car x) #f))) (if (string? key) (write-entry cache key (cdr x))))) new)
 				(if (opt run 'cache-trace)
 					(ff-fold (λ (_ i key) (write-stdout sys (msg "cache-unit " (name i) " " key " " (if (get hits i #f) "hit" "miss") "\n"))) #t keys))
 				(if (and cache (not (opt run 'quiet)))
