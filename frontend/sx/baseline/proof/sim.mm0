@@ -38,7 +38,7 @@ def sks_kont (Q A K V Z C: class): wff = $ sx_ind (sks_kontRule Q A) (sks_node K
 --| The rows of the map `M` from `P` on are `R`, and those before `P` do not match the value `U`
 def sks_from (M P R: class) (.x .y: set): wff = $ A. x A. y (pNat x -> (pr (pAdd P x) y e. M <-> pr x y e. R)) $;
 def sks_past (M P U G: class) (.x .q .j .h: set): wff = $
-  A. x A. q A. j (paLT x P -> pr x (pr q j) e. M -> ~ E. h sxm_binds q U G h) $;
+  pNat P /\ A. x A. q A. j (paLT x P -> pr x (pr q j) e. M -> ~ E. h sxm_binds q U G h) $;
 --| The patterns `L`, `fields` only, on the stack `V`, `Z` ask that the spine `S` matches the list `W`. No arity is wrong
 def sks_fieldsRule (V Z: class) (.i .y .q .m .f .l .s .w .d .t .a .b .x: set): class = $ relationClass i y (
   y = pr sx_Nil (pr sxm_pNil mz) \/
@@ -70,7 +70,7 @@ def sks_rows (Q A D Z S: class) (.m .p .b .u .g .c: set): wff = $ E. m E. p E. b
 def sks_pats (Q A D Z S: class) (.m .p .b .u .g .c .l .v .n .a .f .e .q .j .h .s .w .x .y .d: set): wff = $
   E. m E. p E. b E. u E. g E. c E. l E. v E. n E. a E. f E. e E. q E. j E. h E. s E. w E. x (
     ((D = sx_dPats l v n a f e /\ S = sxm_rt u (pr (sxm_kMatch m b g) c)) /\
-      ((sks_past m p u g /\ pr p (pr q j) e. m) /\ sxm_nth j b (srd_exp e))) /\
+      ((sks_past m p u g /\ skv_is m p (pr q j)) /\ sxm_nth j b (srd_exp e))) /\
     (((sks_env v h Z /\ sks_kont Q A (sx_kRet n) v Z c) /\ (sks_asks v Z l s w /\ A. y (sxm_binds q u g y <-> sxm_binds s w h y))) /\
       (skd_drop (natv a) Z x /\
         (natv f = Tb1 (Tb1 (Tb1 u1)) \/ E. d E. y (skq_placed Q A (natv f) d y /\ sks_row Q A d x m (ms p) b u g c))))) $;
