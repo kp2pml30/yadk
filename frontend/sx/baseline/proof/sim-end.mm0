@@ -1,0 +1,14 @@
+import "sim-start.mm0";
+import "sim-go.mm0";
+import "sim-number.mm0";
+--| What ends a block does what is right at its stack, if going on is right at each block whose stack fits a state that the
+--| source gets to, and leaving is at each value that the source ends with
+theorem sks_end (X Q A N D L U J Z I T R B: class) (t: set) {s n d l z v: set}:
+  $ ((skd_rules I T (yod_prog Q) R B /\ sks_funs X Q A) /\
+      (skq_placed Q A N D L /\ sk_step D L A = sx_mEnd U J)) /\
+    (sks_sim Q A D Z t /\
+      (A. n A. d A. l A. z A. s ((skq_placed Q A n d l /\ sks_sim Q A d z s) /\ sxm_to (srd_prog X) t s ->
+          skd_goes I T (yod_prog Q) R B n z) /\
+        A. v A. s (s = sxm_rt v mz /\ sxm_to (srd_prog X) t s ->
+          skd_goes I T (yod_prog Q) R B (Tb0 (Tb1 u2)) (pr (skd_val v) mz)))) ->
+    skd_does I T (yod_prog Q) R B U Z $;

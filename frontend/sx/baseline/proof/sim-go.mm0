@@ -1,0 +1,6 @@
+import "placed.mm0";
+import "../../source/det.mm0";
+--| A step of the compiler within a block: the source gets to a state that fits what is next, and the stack is the same
+theorem sks_go (X Q A N D L C J Z: class) (t: set) {s: set}:
+  $ (sks_funs X Q A /\ skq_placed Q A N D L) /\ (sks_sim Q A D Z t /\ sk_step D L A = sx_mGo C J) ->
+    E. s (sks_sim Q A C Z s /\ sxm_to (srd_prog X) t s) $;

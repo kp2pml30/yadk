@@ -59,7 +59,7 @@
 		(theorem F sksPastIs ((M P U G class) (bound x q j h set)) #"pNat P /\ A. x A. q A. j (paLT x P -> pr x (pr q j) e. M -> ~ E. h sxm_binds q U G h) -> sks_past M P U G" 'Lid)
 		(theorem F sksPastNone ((x set) (Q wff) (bound d set)) #"paLT x mz -> Q"
 			(note (uses '(d) '(Lsyl Lid Lid) '(word_ltI (Lsyl pSuccNat (Lsyl indNatCv (Lsyl anl anr))) (mEqTrd (Lsyl (sksAddS smMsSet) (Lsyl indNatCv (Lsyl anl anr))) (Lsyl Tsuceq (Lsyl anr anr)))))
-				'(sylc absurd (Lsyl ordZeroLeast (sxuBelow pZeroNat (La1i xSetS) anr)) anl)))
+				'(sylc absurd (Lsyl ordZeroLeast (Lsyl (!! sksBelowNat d2) (iand (La1i xSetS) (iand (La1i pZeroNat) anr)))) anl)))
 		(theorem F sksPastZ ((M U G class) (bound x q j h d set)) #"sks_past M mz U G"
 			'(ax_mp (iani pZeroNat (!! ax_gen x (!! ax_gen q (!! ax_gen j (!! sksPastNone d))))) (!! sksPastIs x q j h)))
 		(theorem F sksFromZ ((M class) (bound x y set)) #"sks_from M mz M" '(ax_mp (!! ax_gen x (!! ax_gen y (Lsyl skqPosC skqAdd0))) (!! sksFromI x y)))

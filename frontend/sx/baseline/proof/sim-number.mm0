@@ -1,0 +1,13 @@
+import "number.mm0";
+import "placed.mm0";
+import "../../source/det.mm0";
+--| The case of `sks_end` at an expression that is a number below 2^64: block 21 makes the value that the source evaluates it to
+theorem sks_number {s n d l z v: set} (X Q A N U J I T R B: class) (t e g k m y w: set):
+  $ (((skd_rules I T (yod_prog Q) R B /\ sks_funs X Q A) /\
+      (skq_placed Q A N (sx_dEval e g k) m /\ sk_step (sx_dEval e g k) m A = sx_mEnd U J)) /\
+    (sks_sim Q A (sx_dEval e g k) y t /\
+      (A. n A. d A. l A. z A. s ((skq_placed Q A n d l /\ sks_sim Q A d z s) /\ sxm_to (srd_prog X) t s ->
+          skd_goes I T (yod_prog Q) R B n z) /\
+        A. v A. s (s = sxm_rt v mz /\ sxm_to (srd_prog X) t s ->
+          skd_goes I T (yod_prog Q) R B (Tb0 (Tb1 u2)) (pr (skd_val v) mz))))) /\
+    (sx_head e = sym_eCon /\ sk_word e = sx_Some w) -> skd_does I T (yod_prog Q) R B U y $;

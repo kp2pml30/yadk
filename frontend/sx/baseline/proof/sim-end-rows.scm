@@ -9,7 +9,7 @@
 		(only (frontend sx baseline proof sim-go-pats) down)
 		(frontend sx baseline proof tac)
 		(prefix (only (frontend sx baseline proof sim-end-test) F) frontend/sx/baseline/proof/sim-end-test:))
-	(export F)
+	(export F end never)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/sim-end-rows"))
 		(import-unit F frontend/sx/baseline/proof/sim-end-test:F)

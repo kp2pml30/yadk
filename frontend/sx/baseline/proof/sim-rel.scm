@@ -9,16 +9,21 @@
 		(only (frontend sx text rules) intro)
 		(only (frontend sx text terms) open sym num-set)
 		(only (frontend sx baseline proof queue-loop) clash-nodes facts)
-		(frontend sx baseline proof tac)
+		(prefix (only (frontend sx baseline proof tac) renamed with-sets) tac-)
+		(except (frontend sx baseline proof tac) renamed with-sets)
 		(prefix (only (frontend sx source det) F) frontend/sx/source/det:)
 		(prefix (only (frontend sx source match) F) frontend/sx/source/match:)
 		(prefix (only (frontend sx baseline proof placed) F) frontend/sx/baseline/proof/placed:))
-	(export F term leaf-cong leaf-set closed any anys rule-in spec for-classes by-number val-set field-parts)
+	(export F renamed with-sets term leaf-cong leaf-set closed any anys rule-in spec for-classes by-number val-set field-parts)
 	(begin
 		(define F (unit "frontend/sx/baseline/proof/sim-rel"))
 		(import-unit F frontend/sx/baseline/proof/placed:F)
 		(import-unit F frontend/sx/source/det:F)
 		(import-unit F frontend/sx/source/match:F)
+		# those of tac.scm, by the lemma that natv has under its own name
+		(define (by-natvEq p) (cond ((pair? p) (cons (by-natvEq (car p)) (by-natvEq (cdr p)))) ((eq? p 'congr_natv) 'natvEq) (else p)))
+		(define (renamed given k) (by-natvEq (tac-renamed given k)))
+		(define (with-sets specs body) (by-natvEq (tac-with-sets specs body)))
 		(define any '(La1i xSetS))
 		(define (anys names) (map (λ (x) (list x any)) names))
 		(define (closed thm . ps) (fold (λ (t p) `(ax_mp ,p ,t)) thm ps))
@@ -53,7 +58,7 @@
 				,(apply open (cons `(Lsyl (bi1i ,at) (Lsyl anr anl))
 					(zip (λ (c h) (list (car c) (h (at-of (meet t (caddr c) (tr2 '(Lsyl anr anl) (if (cadr c) (snd 'anr) 'anr)))) (fst 'anr)))) cases handlers)))))
 		(define (derived p) `(Lsyl (!! smAllIn z) (iand (Lsyl anl (Lsyl anl anl)) ,p)))
-		(define F (congr-lemmas F '((sks_env 3 #t) (skd_drop 3 #t) (skd_push 4 #t) (skd_val 1 #f))))
+		(define F (congr-lemmas F '((sks_env 3 #t))))
 
 		# -- The variables
 
@@ -127,7 +132,7 @@
 		(define (for-classes specs names fact thm goal)
 			(named (with-sets specs (λ (d lf rl eq)
 				(map-ex names `(Lsyl ,thm ,(rl fact (up d))) (renamed (sets-given specs 1) (λ (lf rl eq) (lf goal 'anr))))))))
-		(define F (congr-lemmas F '((sks_done 5 #t) (skd_ret 1 #f) (skd_len 2 #t) (sks_kont 6 #t) (sks_fields 5 #t))))
+		(define F (congr-lemmas F '((sks_done 5 #t) (sks_kont 6 #t) (sks_fields 5 #t))))
 		(theorem F sksDropS ((K S R class) (bound e t set) (hk #"xSet K") (hs #"xSet S") (hr #"xSet R")) #"skd_drop (ms K) S R -> E. e E. t (S = pr e t /\ skd_drop K t R)"
 			(for-classes '((q1 (La1i hk)) (q2 (La1i hs)) (q3 (La1i hr))) '(e t) '(skd_drop (ms q1) q2 q3) '(!! sksDropS1 e t) '(and (= q2 (pr e t)) (skd_drop q1 t q3))))
 		# induction over a number: P of any, from that of 0 and that of the next
@@ -239,7 +244,6 @@
 
 		# -- The patterns left
 
-		(theorem F congr_natv ((A1 B1 class)) #"A1 = B1 -> natv A1 = natv B1" 'natvEq)
 		(theorem F congr_srd_pat ((A1 B1 class)) #"A1 = B1 -> srd_pat A1 = srd_pat B1" 'sxb_trEq)
 		(theorem F congr_sk_count ((A1 B1 class)) #"A1 = B1 -> sk_count A1 = sk_count B1" 'sk_countEq)
 		(define F (congr-lemmas F '((sxm_pArg 2 #f))))
