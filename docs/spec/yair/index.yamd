@@ -11,6 +11,7 @@ dialects, gives it (Y10.8). A program is linked against the contracts of #doc-re
 
 #toctree(depth: 1)
 	core.yamd
+	int.yamd
 	mem_raw.yamd
 	code-ptr.yamd
 	linux_amd64.yamd

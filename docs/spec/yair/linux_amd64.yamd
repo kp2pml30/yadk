@@ -32,8 +32,9 @@ are seen from outside a program. The model is #code{model/yair/bottom/linux_amd6
 #section{Trace}
 	#list(style: "-")
 		#item
-			#strong{YL2.1} #code{read}, #code{write} and #code{exit} are events (Y2.5):the number of the call, its arguments,
-			the result, and the octets that were read or that were passed to write, in full also when Linux took fewer
+			#strong{YL2.1} #code{read}, #code{write} and #code{exit} are events (Y2.5): the number of the call, its arguments
+			without the address, the result, and the octets that were read or that were passed to write, in full also when
+			Linux took fewer. An address is not seen from outside
 		#item
 			#strong{YL2.2} #code{linux_amd64_mmap} is no event, so a compiler may add and remove it. The state says what is
 			mapped (YM1.4)
