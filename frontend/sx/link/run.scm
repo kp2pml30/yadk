@@ -10,6 +10,19 @@
 	(begin
 		(define F (unit "frontend/sx/link/run"))
 		(import-unit F frontend/sx/link/octets:F)
+
+		# -- The results of main
+		(def F pub slk_res ((M class) (dummy o set)) wff #"E. o (M = sx_ok o /\ sx_isList sxt_Nat o) \/ slk_ok M /\ ~ sx_head M = sym_ok")
+		(theorem F slkResIs ((M class) (bound o set)) #"slk_res M <-> E. o (M = sx_ok o /\ sx_isList sxt_Nat o) \/ slk_ok M /\ ~ sx_head M = sym_ok"
+			'(ibii Lid Lid))
+		(theorem F pub slk_resC ((M N class)) #"M = N -> (slk_res M <-> slk_res N)"
+			'(oreqd (!! exeqd o1 (aneq1d Teqeq1)) (aneqd slk_okC (noteqd (Lsyl Teqeq1 sx_headEq)))))
+		(theorem F pub slk_resOk ((O class)) #"sx_isList sxt_Nat O -> slk_res (sx_ok O)"
+			`(!! opsUse o1 sx_indSet (Lsyl (bi2i (!! slkResIs o1)) (orld ,(ex '(o1)
+				`(iand (Lsyl sx_ok_eq ,(sym 'anr)) (mpbird (Lsyl sx_indCong anr) anl)))))))
+		(theorem F pub slk_resNode ((S L class) (h #"ws_isSet S") (n #"~ S = sym_ok")) #"slk_oks L -> slk_res (sx_node S L)"
+			`(Lsyl (bi2i (!! slkResIs o1)) (orrd (iand (slk_okNode h) (La1i (mtbir (ax_mp sx_headNode Teqeq1) n))))))
+
 		(define names '(ax_mp h anl))
 		(define ok= '(ax_mp h (Lsyl anr (Lsyl anr anr))))
 		(define (b-eq p) `(sylc xPairEq ,refl (sylc xPairEq ,p ,refl)))

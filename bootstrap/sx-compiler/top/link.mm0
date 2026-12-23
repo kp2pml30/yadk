@@ -4,22 +4,24 @@ import "../../../frontend/sx/link/run.mm0";
 --| octets, those of the list `o` if `M` is 'ok of it, and an error if `M` is another constructor. On other `I` no result
 def slk_out {x: set} (M: class x) (I: class) (.o .z: set): class = $ {z | E. x ((sx_isList sxt_Nat x /\ I = sxd_bytes x) /\
   (E. o ((M = sx_ok o /\ sx_isList sxt_Nat o) /\ z ec. io_ok (sxd_bytes o)) \/ ~ sx_head M = sym_ok /\ z ec. io_err))} $;
+--| The type of the results of the SX compiler, for a main that has it too
+theorem slk_resResult (X: class): $ sx_isResult X -> slk_res X $;
 --| `P` is the program of the text `T`, whose function 0 is `M`, a function of the export that gives 'ok of a list of numbers or
 --| another constructor. When the SX compiler gives the octets `E` for `T`, each history of the ELF `E` is one that `M` allows
-theorem slk_correct {x d i o: set} (C T E P: class) (M: class x) (h: $ slk_io C $) (t: $ sx_isList sxt_SFun P $)
+theorem slk_correct {x d i: set} (C T E P: class) (M: class x) (h: $ slk_io C $)
   (g: $ sx_isList sxt_Nat x -> sxm_gives (srd_prog P) (slk_val C x) (slk_val C M) $)
-  (r: $ sx_isList sxt_Nat x -> E. o (M = sx_ok o /\ sx_isList sxt_Nat o) \/ slk_ok M /\ ~ sx_head M = sym_ok $):
+  (r: $ sx_isList sxt_Nat x -> slk_res M $):
   $ (sx_isList abs_byte T /\ sxv_main T = sx_ok E) /\ (sxt_text (sxd_bytes T) d /\ ex_program d = sx_Some P) ->
     refines (elf_traces (sxd_bytes E)) (io_traces i (slk_out x M i)) $;
 --| The same for 1 input: where main gives ('ok O) on the list of numbers `X`, a history `h` that read the octets of `X` and wrote
 --| `b` never exits with 1, what it wrote is a start of the numbers `O`, each modulo 256, and after exit 0 it is all of them
-theorem slk_correctOk (C T E P X O: class) {d i: set} (h b: set) (c: $ slk_io C $) (t: $ sx_isList sxt_SFun P $):
+theorem slk_correctOk (C T E P X O: class) {d i: set} (h b: set) (c: $ slk_io C $):
   $ (sx_isList abs_byte T /\ sxv_main T = sx_ok E) /\ (sxt_text (sxd_bytes T) d /\ ex_program d = sx_Some P) ->
     (sx_isList sxt_Nat X /\ sx_isList sxt_Nat O) /\ sxm_gives (srd_prog P) (slk_val C X) (slk_val C (sx_ok O)) ->
     (h ec. elf_traces (sxd_bytes E) /\ i = sxd_bytes X) /\ (io_in h i /\ io_out h b) ->
     (~ b = mz -> io_starts (io_low (sxd_bytes O)) b) /\ ((io_exits h mz -> b = io_low (sxd_bytes O)) /\ ~ io_exits h u1) $;
 --| Where main gives another constructor `R`, nothing is written and there is no exit 0
-theorem slk_correctErr (C T E P X R: class) {d i: set} (h b: set) (c: $ slk_io C $) (t: $ sx_isList sxt_SFun P $):
+theorem slk_correctErr (C T E P X R: class) {d i: set} (h b: set) (c: $ slk_io C $):
   $ (sx_isList abs_byte T /\ sxv_main T = sx_ok E) /\ (sxt_text (sxd_bytes T) d /\ ex_program d = sx_Some P) ->
     (sx_isList sxt_Nat X /\ (slk_ok R /\ ~ sx_head R = sym_ok)) /\ sxm_gives (srd_prog P) (slk_val C X) (slk_val C R) ->
     (h ec. elf_traces (sxd_bytes E) /\ i = sxd_bytes X) /\ (io_in h i /\ io_out h b) -> b = mz /\ ~ io_exits h mz $;
