@@ -118,18 +118,21 @@ def lp_decodes (O L: class): wff = $ sx_ind lp_decodesRule (pr O L) $;
 def lp_octetsRule (.i .y .b .l .s: set): class = $ relationClass i y (y = pr lm_nil bytes_empty \/
   E. b E. l E. s ((pr l s e. i /\ word_below word_mod8 b) /\ y = pr (lm_pair (lp_nat b) l) (seq_cons b s))) $;
 def lp_octets (L S: class): wff = $ sx_ind lp_octetsRule (pr L S) $;
---| The events. A program ends in 1 of 3 ways: well, by `lm_err`, by `lm_gaveUp`. Besides: of the octets `S` for stdout the first
---| `T` were written, all or else it failed; the octets `S` came from stdin, none at its end; that failed
+--| The events. A program ends in 1 of 3 ways: well; failed, in silence by `lm_failed` or with a message by `lm_err`; by `lm_gaveUp`.
+--| Besides: of the octets `S` for stdout the first `T` were written, all or else it failed; the octets `S` came from stdin, none at
+--| its end; that failed
 def lm_ok: class = $ pr mz mz $;
+def lm_failed: class = $ pr (Tb0 (Tb1 u1)) mz $;
 def lm_out (S T: class): class = $ pr u2 (pr S T) $;
 def lm_in (S: class): class = $ pr (Tb1 u1) S $;
 def lm_inFailed: class = $ pr (Tb1 u2) mz $;
 --| The primitive `N` gives the values `V` for the arguments `A`, or `mz` for the end, with the event `E`: `(error STRING)`,
---| `(exit sys 0)`, `(write-stdout sys OCTETS)`, whether it wrote all, and `(read-stdin sys N)`, up to `N` octets. To exit with
---| anything else is an error
+--| `(exit sys STATUS)`, `(write-stdout sys OCTETS)`, whether it wrote all, and `(read-stdin sys N)`, up to `N` octets. All of the
+--| statuses 1 to 255 are the same end, and to exit with anything else is an error
 def lp_effect (N A E V: class) (.x .o .s .t .n .k .w: set): wff = $
   (N = lp_error /\ V = mz) /\ E. x E. o E. s ((A = lm_one (lp_str x) /\ (lp_decodes o x /\ lp_octets o s)) /\ E = lm_err s) \/
-  (N = lp_exit /\ V = mz) /\ (A = lp_two lp_sys (lp_nat mz) /\ E = lm_ok) \/
+  (N = lp_exit /\ V = mz) /\ E. n ((A = lp_two lp_sys (lp_nat n) /\ word_below word_mod8 n) /\
+    (n = mz /\ E = lm_ok \/ ~ n = mz /\ E = lm_failed)) \/
   N = lp_write /\ E. x E. s E. t E. w (((A = lp_two lp_sys x /\ lp_octets x s) /\ (E = lm_out s t /\ io_starts s t)) /\
     (V = lm_one w /\ lp_says w (t = s))) \/
   N = lp_read /\ E. n ((A = lp_two lp_sys (lp_nat n) /\ paLT mz n) /\ (E = lm_inFailed /\ V = lm_one lm_false \/

@@ -2,15 +2,17 @@ import "text.mm0";
 import "../../sx/text/unique.mm0";
 import "../../sx/source/example.mm0";
 import "../../../model/wasm/extended/sound/vals.mm0";
---| `# a`, `#`, `#|b|#(define-record-type r (m f) p (f g))`; each line has its end, and `L` behind it
-def lte_1 (L: class): class = $ seq_cons sxt_hash (seq_cons sxt_space (seq_cons sxt_a (seq_cons sxt_lf (seq_cons sxt_hash
+--| `# a` with CR, `#` with CR LF, `# b`, `#`, `#|b|#(define-record-type r (m f) p (f g))`; each other line ends in LF, and `L` is
+--| behind it
+def lte_1 (L: class): class = $ seq_cons sxt_hash (seq_cons sxt_space (seq_cons sxt_a (seq_cons sxt_cr (seq_cons sxt_hash
+  (seq_cons sxt_cr (seq_cons sxt_lf (seq_cons sxt_hash (seq_cons sxt_space (seq_cons lt_b (seq_cons sxt_lf (seq_cons sxt_hash
   (seq_cons sxt_lf (seq_cons sxt_hash (seq_cons lr_bar (seq_cons lt_b (seq_cons lr_bar (seq_cons sxt_hash (seq_cons sxt_open
   (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_e (seq_cons sxt_minus (seq_cons
   lt_r (seq_cons sxt_e (seq_cons lt_c (seq_cons sxt_o (seq_cons lt_r (seq_cons lt_d (seq_cons sxt_minus (seq_cons sxt_t (seq_cons
   lt_y (seq_cons lt_p (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_r (seq_cons sxt_space (seq_cons sxt_open (seq_cons lt_m
   (seq_cons sxt_space (seq_cons sxt_f (seq_cons sxt_close (seq_cons sxt_space (seq_cons lt_p (seq_cons sxt_space (seq_cons
   sxt_open (seq_cons sxt_f (seq_cons sxt_space (seq_cons lt_g (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_lf
-  L))))))))))))))))))))))))))))))))))))))))))))))) $;
+  L)))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
 --| `(define q '("a\"\\\|\a\b\t\n\r\x41;\`, ` b" |c| `, "`d ,d ,@d"
 def lte_2 (L: class): class = $ seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n
   (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_q (seq_cons sxt_space (seq_cons sxt_tick (seq_cons sxt_open (seq_cons
@@ -54,16 +56,16 @@ def lte_5 (L: class): class = $ seq_cons sxt_space (seq_cons sxt_hash (seq_cons 
   lr_slash (seq_cons (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons sxt_space (seq_cons sxt_plus (seq_cons sxt_space (seq_cons
   sxt_plus (seq_cons sxt_a (seq_cons sxt_space (seq_cons lr_point (seq_cons lt_b (seq_cons sxt_lf
   L))))))))))))))))))))))))))))))))))))))))))))))))) $;
---| ` a!$*:<^Z_~ é € 😀 . z))`
+--| ` a!$*:<^Z_~ i.0 é € 😀 . z))`
 def lte_6 (L: class): class = $ seq_cons sxt_space (seq_cons sxt_a (seq_cons lr_bang (seq_cons lr_dollar (seq_cons sxt_star
   (seq_cons lr_colon (seq_cons lr_less (seq_cons lr_hat (seq_cons sxt_cZ (seq_cons sxt_under (seq_cons lr_tilde (seq_cons
-  sxt_space (seq_cons (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))))) (seq_cons (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1
-  mz)))))))) (seq_cons sxt_space (seq_cons (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 mz)))))))) (seq_cons (Tb0 (Tb1 (Tb0 (Tb0 (Tb0
-  (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 mz)))))))) (seq_cons sxt_space (seq_cons (Tb0 (Tb0
-  (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz)))))))) (seq_cons (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons (Tb0 (Tb0 (Tb0
-  (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons sxt_space (seq_cons
-  lr_point (seq_cons sxt_space (seq_cons (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz))))))) (seq_cons sxt_close (seq_cons sxt_close
-  (seq_cons sxt_lf L))))))))))))))))))))))))))))) $;
+  sxt_space (seq_cons sxt_i (seq_cons lr_point (seq_cons sxt_c0 (seq_cons sxt_space (seq_cons (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1
+  (Tb1 mz)))))))) (seq_cons (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 mz)))))))) (seq_cons sxt_space (seq_cons (Tb0 (Tb1 (Tb0 (Tb0
+  (Tb0 (Tb1 (Tb1 (Tb1 mz)))))))) (seq_cons (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons (Tb0 (Tb0 (Tb1 (Tb1 (Tb0
+  (Tb1 (Tb0 (Tb1 mz)))))))) (seq_cons sxt_space (seq_cons (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz)))))))) (seq_cons (Tb1 (Tb1
+  (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons (Tb0 (Tb0 (Tb0
+  (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons sxt_space (seq_cons lr_point (seq_cons sxt_space (seq_cons (Tb0 (Tb1 (Tb0 (Tb1
+  (Tb1 (Tb1 (Tb1 mz))))))) (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_lf L))))))))))))))))))))))))))))))))) $;
 --| `(define main (lambda (s . t)`
 def lte_7 (L: class): class = $ seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n
   (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_m (seq_cons sxt_a (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_space (seq_cons
@@ -99,10 +101,11 @@ def lte_q: class = $ (lm_pair (lp_str (lp_c3 sxt_a lr_double lr_escapes (lp_c3 l
   mz))) (lm_pair (lp_rat (lp_nat (Tb1 mz)) (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))) (lm_pair (lp_rat (lp_neg mz) (Tb0 (Tb1 mz))) (lm_pair
   (lp_sym (lp_c sxt_plus lm_nil)) (lm_pair (lp_sym (lp_c2 sxt_plus sxt_a lm_nil)) (lm_pair (lp_sym (lp_c2 lr_point lt_b lm_nil))
   (lm_pair (lp_sym (lp_c3 sxt_a lr_bang lr_dollar (lp_c3 sxt_star lr_colon lr_less (lp_c3 lr_hat sxt_cZ sxt_under (lp_c lr_tilde
-  lm_nil))))) (lm_pair (lp_sym (lp_c (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 mz)))))))) lm_nil)) (lm_pair (lp_sym (lp_c (Tb0 (Tb0
-  (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))))))))) lm_nil)) (lm_pair (lp_sym (lp_c (Tb0 (Tb0 (Tb0 (Tb0
-  (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 mz))))))))))))))))) lm_nil)) (lp_sym (lp_c (Tb0 (Tb1 (Tb0 (Tb1
-  (Tb1 (Tb1 (Tb1 mz))))))) lm_nil)))))))))))))))))))))))))))))))))))) $;
+  lm_nil))))) (lm_pair (lp_sym (lp_c3 sxt_i lr_point sxt_c0 lm_nil)) (lm_pair (lp_sym (lp_c (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1
+  (Tb1 mz)))))))) lm_nil)) (lm_pair (lp_sym (lp_c (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1
+  mz)))))))))))))) lm_nil)) (lm_pair (lp_sym (lp_c (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1
+  (Tb1 mz))))))))))))))))) lm_nil)) (lp_sym (lp_c (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz)))))))
+  lm_nil))))))))))))))))))))))))))))))))))))) $;
 --| The forms, which are also the name of the record type, as no other form begins there
 def lte_forms: class = $ (lm_pair (lm_pair (lp_sym (lp_c3 lt_d sxt_e sxt_f (lp_c3 sxt_i sxt_n sxt_e (lp_c3 sxt_minus lt_r sxt_e
   (lp_c3 lt_c sxt_o lt_r (lp_c3 lt_d sxt_minus sxt_t (lp_c3 lt_y lt_p sxt_e lm_nil))))))) (lm_pair (lp_sym (lp_c lt_r lm_nil))

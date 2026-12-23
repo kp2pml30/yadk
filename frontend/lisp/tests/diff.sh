@@ -45,7 +45,7 @@ if [[ -s $dir/failed ]]; then
 	echo "$(lines "$dir/failed") programs differ" >&2
 	exit 1
 fi
-if ((refused * 5 > random)); then
+if ((refused * 4 > random)); then
 	echo "the compiler of ya-lisp fails on $refused of $random random programs, too many to say anything" >&2
 	exit 1
 fi

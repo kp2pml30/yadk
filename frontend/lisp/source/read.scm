@@ -40,6 +40,12 @@
 		(def F lr_white ((C class)) wff #"sxt_from sxt_tab C sxt_cr \/ C = sxt_space")
 		(def F lr_inner ((C class)) wff
 			#"(((C = lr_bang \/ sxt_from lr_dollar C lr_and) \/ (sxt_from sxt_star C sxt_plus \/ sxt_from sxt_minus C lr_colon)) \/ ((sxt_from lr_less C sxt_cZ \/ sxt_from lr_hat C sxt_under) \/ (sxt_letter C \/ C = lr_tilde))) \/ paLT lr_delete C")
+		(def F lr_like ((C X class)) wff #"C = X \/ pAdd C u20 = X")
+		(def F lr_unit ((L class) (dummy s c set)) wff #"E. s E. c (L = lp_c2 c s lm_nil /\ ((s = sxt_plus \/ s = sxt_minus) /\ lr_like c sxt_i))")
+		(def F lr_pointed ((L class) (dummy s a b c set)) wff
+			(flat #"E. s (L = lp_c2 lr_point s lm_nil /\ (s = sxt_plus \/ s = sxt_minus)) \/
+				E. s E. a E. b E. c (L = lp_c3 lr_point c b (lp_c2 a s lm_nil) /\ ((s = sxt_plus \/ s = sxt_minus) /\
+					(lr_like a sxt_i /\ (lr_like b sxt_n /\ lr_like c sxt_f) \/ lr_like a sxt_n /\ (lr_like b sxt_a /\ lr_like c sxt_n))))"))
 		(def F lr_ten () class #"Tb0 (Tb1 (Tb0 u1))")
 		(def F lr_number ((S N M V class)) wff #"S = sxt_minus /\ lp_num V mz N M \/ ~ S = sxt_minus /\ lp_num V N mz M")
 		(def F lr_none () class #"mz")
@@ -116,16 +122,16 @@
 				E. s E. n (M = lr_num s n /\ (E. d (sxt_digit lr_ten C d /\ N = lr_num s (pAdd (pMul lr_ten n) d)) \/ C = lr_slash /\ N = lr_over s n)) \/
 				E. s E. n (M = lr_over s n /\ E. d (sxt_digit lr_ten C d /\ N = lr_part s n d)) \/
 				E. s E. n E. m (M = lr_part s n m /\ E. d (sxt_digit lr_ten C d /\ N = lr_part s n (pAdd (pMul lr_ten m) d))) \/
-				E. l (M = lr_word l /\ (lr_inner C /\ N = lr_word (lp_c C l))) \/
-				M = lr_dot /\ (lr_inner C /\ N = lr_word (lp_c2 C lr_point lm_nil))"))
+				E. l (M = lr_word l /\ ((lr_inner C /\ ~ (sxt_decimal C /\ lr_pointed l)) /\ N = lr_word (lp_c C l))) \/
+				M = lr_dot /\ ((lr_inner C /\ ~ sxt_decimal C) /\ N = lr_word (lp_c2 C lr_point lm_nil))"))
 		(def F lr_takeHash ((C M K N J class) (dummy s n d l set)) wff
 			(flat #"(M = lr_comma /\ C = lr_at) /\ (N = lr_none /\ J = pr (lr_mark lr_splicing) K) \/
 				(M = lr_hash /\ C = sxt_open) /\ (N = lr_none /\ J = pr (lr_open sxt_hash lm_nil) K) \/
 				J = K /\ (
 					M = lr_hash /\ (
-						(((C = sxt_space /\ N = lr_line \/ C = sxt_lf /\ N = lr_none) \/ (C = lr_bar /\ N = lr_block mz \/ C = lr_escapes /\ N = lr_char)) \/
+						(((C = sxt_space /\ N = lr_line \/ sxt_lineEnd C /\ N = lr_none) \/ (C = lr_bar /\ N = lr_block mz \/ C = lr_escapes /\ N = lr_char)) \/
 							(C = lr_double /\ N = lr_raw lm_nil \/ C = sxt_x /\ N = lr_hex mz)) \/ (lr_inner C /\ ~ C = sxt_x) /\ N = lr_const (lp_c C lm_nil)) \/
-					M = lr_line /\ (C = sxt_lf /\ N = lr_none \/ ~ C = sxt_lf /\ N = lr_line) \/
+					M = lr_line /\ (sxt_lineEnd C /\ N = lr_none \/ ~ sxt_lineEnd C /\ N = lr_line) \/
 					E. d (M = lr_block d /\ (~ (C = lr_bar /\ d = sxt_hash) /\
 						((C = sxt_hash /\ d = lr_bar) /\ N = lr_none \/ ~ (C = sxt_hash /\ d = lr_bar) /\ N = lr_block C))) \/
 					E. l (M = lr_const l /\ (lr_inner C /\ N = lr_const (lp_c C l))) \/
@@ -145,7 +151,7 @@
 				E. l (M = lr_raw l /\ (C = lr_double /\ N = lr_turn l lm_nil lr_double \/ ~ C = lr_double /\ N = lr_raw (lp_c C l)))"))
 		(def F lr_take ((C M K N J class)) wff
 			#"(M = lr_none /\ lr_takeOpen C K N J \/ lr_takeWord C M N /\ J = K) \/ (lr_takeHash C M K N J \/ lr_takeText C M N /\ J = K)")
-		(def F lr_stay ((C M K N J class) (dummy s n m l v a k set)) wff
+		(def F lr_stay ((C M K N J class) (dummy s n m l v a b k set)) wff
 			(flat #"E. l (M = lr_skip l /\ (~ lr_white C /\ N = lr_text lr_double l)) /\ J = K \/
 				(M = lr_comma /\ ~ C = lr_at) /\ (N = lr_none /\ J = pr (lr_mark lr_unquote) K) \/
 				~ lr_inner C /\ (
@@ -153,11 +159,11 @@
 						E. s (M = lr_sign s /\ N = lr_give (lp_sym (lp_c s lm_nil))) \/
 						E. s E. n E. v (M = lr_num s n /\ (lr_number s n u1 v /\ N = lr_give v)) \/
 						E. s E. n E. m E. v (M = lr_part s n m /\ (lr_number s n m v /\ N = lr_give v)) \/
-						E. l (M = lr_word l /\ N = lr_turn l lm_nil lr_bar) \/
+						E. l (M = lr_word l /\ (~ lr_unit l /\ N = lr_turn l lm_nil lr_bar)) \/
 						E. l E. v (M = lr_const l /\ (lr_constant l v /\ N = lr_give v)) \/
 						E. l E. v (M = lr_named l /\ (lr_character l v /\ N = lr_give (lp_nat v))) \/
 						E. s E. n E. v (M = lr_hexN s n /\ (lr_number s n u1 v /\ N = lr_give v))) \/
-					E. a E. k ((M = lr_dot /\ K = pr (lr_open mz a) k) /\ (N = lr_none /\ J = pr (lr_tail a) k)))"))
+					E. a E. b E. k ((M = lr_dot /\ K = pr (lr_open mz (lm_pair b a)) k) /\ (N = lr_none /\ J = pr (lr_tail (lm_pair b a)) k)))"))
 		(def F lr_alone ((M K N J class) (dummy a b c w v x k set)) wff
 			(flat #"E. a E. b E. c E. w (M = lr_turn (lm_pair c a) b w /\ (N = lr_turn a (lm_pair c b) w /\ J = K)) \/
 				E. b E. w E. v (M = lr_turn lm_nil b w /\ (lr_made w b v /\ (N = lr_give v /\ J = K))) \/

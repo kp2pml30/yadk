@@ -70,7 +70,7 @@
 				(cons 11 (divided remainder))
 				(cons 12 (arith (λ (a m c n) (bool (and (= a c) (= m n))))))
 				(cons 13 (arith (λ (a m c n) (bool (< (* a n) (* c m))))))
-				(cons 19 (λ (s n) (and (sys? s) (equal? n '(8 . 0)) (list '(0 . 0) 0 #false))))))
+				(cons 19 (λ (s n) (and (sys? s) (= (car n) 8) (< (cdr n) 256) (list (if (= (cdr n) 0) '(0 . 0) '(6 . 0)) 0 #false))))))
 		# A world is (READS . WRITES), what is to come: of stdin, each a list of octets or `failed`, and after the last its end; of
 		# stdout, how many octets each write takes, and after the last all
 		(define calm '(() . ()))

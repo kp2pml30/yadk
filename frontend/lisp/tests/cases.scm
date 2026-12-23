@@ -146,7 +146,9 @@
 		(define texts
 			'(("#t" "(same 'a '|a|)") ("#t" "(same 'aB '|a\\x42;|)") ("#t" "(same '|a b\\|| '|a\\x20;b\\x7C;|)") ("#t" "(same 'λ '|\\x3bb;|)") ("#f" "(same 'a 'A)")
 				("#t" "(same ''a '(quote a))") ("#t" "(same '`(a ,b ,@c) '(quasiquote (a (unquote b) (unquote-splicing c))))") ("#t" "(same ', a ',a)")
-				("#t" "(same '( . a) 'a)") ("#t" "(same '(a . (b . (c))) '(a b c))") ("#t" "(same '(a .b) '(a |.b|))") ("#t" "(same '(a.b ... .. -.5 +.a 1/2) '(|a.b| |...| |..| |-.5| |+.a| 2/4))")
+				("#t" "(same '(a . (b . (c))) '(a b c))") ("#t" "(same '(a .b) '(a |.b|))")
+				("#t" "(same '(a.b ... .. ..5 +.a +in -inf.a a.5 1/2) '(|a.b| |...| |..| |..5| |+.a| |+in| |-inf.a| |a.5| 2/4))")
+				("5" "# a\r5") ("5" "#\r5") ("5" "#\r\n5 # a\r\n") ("1" "(call-with-current-continuation (lambda (k) (k 1)))")
 				("#t" "(same '(- + -> -a +-1 ->x) '(|-| |+| |->| |-a| |+-1| |->x|))") ("#t" "(same '(1|a|b'c) '(1 a b (quote c)))") ("p" "\"a\"")
 				("(97 0 7 8 9 10 13 27 32 127 955 40)" "'(#\\a #\\null #\\alarm #\\backspace #\\tab #\\newline #\\return #\\escape #\\space #\\delete #\\λ #\\()")
 				("(255 255 -255 -1 1 0 7)" "'(#xff #x+fF #x-FF -1 +1 -0 007)") ("(1 2 3)" "'(1 # 5 6\n2 #| 7 \n 8 | # |# 3)") ("(#t #f () ())" "'(#true #false #null #n)")
@@ -182,11 +184,16 @@
 				((define notmain 0)) ()))
 
 		# (OUTPUT STATUS E TEXT OUTPUT2 STATUS2 END2 [SAID2]): where ya-lisp differs: E by the machine, and TEXT, the same for ya-lisp, by it
-		# today, with how it ends and all of stderr. Without a TEXT it is that of E; an E of `(forms FORM ...)` is a whole program;
+		# today, with how it ends and all of stderr. Without a TEXT it is that of E; an E of `(forms FORM ...)` or a string is a whole program;
 		# a STATUS `load` is that of a text that is no program
 		(define differences
-			'(("" 1 (forms (define main (lambda (sys) 7))) #false "" 7 quiet) ("" 1 (exit sys 255) #false "" 255 quiet)
+			'(("" 1 (forms (define main (lambda (sys) 7))) #false "" 7 quiet "") ("" 1 (exit sys 255) #false "" 255 quiet "")
 				("" 1 (less 1 'a) #false "#f" 0 quiet) ("" 1 (equal 1 '()) #false "#f" 0 quiet)
+				# numbers of R7RS, symbols there, and a dot with nothing before it
+				("" load "(define x '.5) (define main (lambda (sys) 0))" #false "" 0 quiet) ("" load "(define x '-.5) (define main (lambda (sys) 0))" #false "" 0 quiet)
+				("" load "(define x '+i) (define main (lambda (sys) 0))" #false "" 0 quiet) ("" load "(define x '-I) (define main (lambda (sys) 0))" #false "" 0 quiet)
+				("" load "(define x '+inf.0) (define main (lambda (sys) 0))" #false "" 0 quiet) ("" load "(define x '-NaN.0) (define main (lambda (sys) 0))" #false "" 0 quiet)
+				("" load "(define x '( . 5)) (define main (lambda (sys) 0))" #false "" 0 quiet)
 				# more than 2 arguments
 				("" 1 (add 1 2 3) #false "6" 0 quiet) ("" 1 (less 1 2 3) #false "#t" 0 quiet)
 				# a list taken for an integer: the pairs of a big one are the same in memory

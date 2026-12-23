@@ -1,6 +1,6 @@
 # read.mm0, by (frontend lisp source reader), against the reader of ya-lisp: on FILES, and on COUNT random texts from SEED. Where the
 # grammar gives datums, ya-lisp has to give the same; it may take more only among random
-# texts with touching tokens or vectors
+# texts with touching tokens, vectors or a dot behind an open parenthesis
 #   read-diff.scm SEED COUNT FILE ...
 (import (owl toplevel) (only (frontend lisp source reader) read-text text->chars) (only (owl sexp) read-ll))
 
@@ -26,8 +26,8 @@
 
 (define tokens
 	'("a" "b1" "->x" "..." ".a" "+" "-" "+a" "-1" "+2" "0" "007" "12/8" "-3/9" "340282366920938463463374607431768211456" "#x1F" "#x-a" "#t" "#false" "#n" "#\\a" "#\\(" "#\\space" "#\\#"
-		"\"\"" "\"a b\"" "\"\\x41;\\n\"" "\"a\\ \n b\"" "#\"\\\"" "|a b|" "||" "|\\|x|" "λ" "'" "`" "," ",@a" "(" ")" "(" ")" "(" ")" "#(" "." "()" "# x\n" "#\n" "#| a # | b |#" "{" "#" "\\" "\"" "|" "/" "1" ";"))
-(define gaps '("" "" " " "\n" "\t" "  "))
+		"\"\"" "\"a b\"" "\"\\x41;\\n\"" "\"a\\ \n b\"" "#\"\\\"" "|a b|" "||" "|\\|x|" "λ" "'" "`" "," ",@a" "(" ")" "(" ")" "(" ")" "#(" "." "()" "# x\n" "#\n" "# x" "#| a # | b |#" "{" "#" "\\" "\"" "|" "/" "1" ";"))
+(define gaps '("" "" " " "\n" "\r" "\t" "  "))
 (define (mix s k) (modulo (+ (* (+ s k 1) 6364136223846793005) 1442695040888963407) 18446744073709551616))
 # without what ya-lisp alone takes: touching tokens, and a pair in a vector
 (define plain (remove (λ (t) (string=? t "#(")) tokens))
@@ -49,7 +49,7 @@
 					(debug-print (str (length (cddr args)) " files and " count " random texts: " wrong " wrong; of the random ones " read " have datums, and ya-lisp takes " more " besides"))
 					(if (= wrong 0) 0 1))
 				(lets
-					((s (mix seed i)) (plain? (even? i)) (octets (if plain? (random s plain '(" " "\n")) (random s tokens gaps))) (r (against octets))
+					((s (mix seed i)) (plain? (even? i)) (octets (if plain? (random s plain '(" " "\n" "\r")) (random s tokens gaps))) (r (against octets))
 						(bad? (or (eq? r 'wrong) (and plain? (eq? r 'more)))))
 					(if bad? (debug-print r ": " (bytes->string octets)))
 					(loop (+ i 1) (if bad? (+ wrong 1) wrong) (if (eq? r 'more) (+ more 1) more) (if (read-text octets) (+ read 1) read)))))))

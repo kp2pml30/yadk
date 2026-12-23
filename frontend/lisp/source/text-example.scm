@@ -8,7 +8,7 @@
 		(only (frontend sx text terms) at el el-ex ex fst leaf lt nat num-set refl snd sym tr)
 		(only (frontend lisp source steps) wits)
 		(only (frontend lisp source ground) differ)
-		(only (frontend lisp source reader) decode read-step read-text program)
+		(only (frontend lisp source reader) decimal? inner? decode read-step read-text program)
 		(prefix (only (frontend lisp source text) F) frontend/lisp/source/text:)
 		(prefix (only (frontend sx text unique) F) frontend/sx/text/unique:)
 		(prefix (only (frontend sx source example) F) frontend/sx/source/example:)
@@ -27,12 +27,12 @@
 
 		(define lines
 			(list
-				"# a\n#\n#|b|#(define-record-type r (m f) p (f g))\n"
+				"# a\r#\r\n# b\n#\n#|b|#(define-record-type r (m f) p (f g))\n"
 				"(define q '(\"a\\\"\\\\\\|\\a\\b\\t\\n\\r\\x41;\\\n b\" |c| `d ,d ,@d\n"
 				" #(1 #f #false) #t #true #n #null #\\a #\\null #\\alarm\n"
 				" #\\backspace #\\tab #\\newline #\\return #\\escape #\\space\n"
 				" #\\delete #\"r\" #x1f #x-F -12 +3 1/22 -2/4 + +a .b\n"
-				" a!$*:<^Z_~ é € 😀 . z))\n"
+				" a!$*:<^Z_~ i.0 é € 😀 . z))\n"
 				"(define main (lambda (s . t)\n"
 				" (letrec ((h (lambda (x) x))) (if (h s) 0 (car q)))))\n"
 				"1"))
@@ -150,8 +150,13 @@
 							((= tag 23) (let ((k (open k))) (values 0 (if (and (= (caar k) 0) (= (cadar k) 35)) (expand-all g m) m) k)))
 							((null? os) (values 0 m (open k)))
 							(else
-								(values (- (length os) (length (cdr (decode os))))
-									(if (memv tag '(18 19)) (expand-all g m) m) (if (or (= tag 6) (and (= tag 0) (= (car os) 41))) (open k) k)))))
+								(lets ((r (decode os)) (c (car r)))
+									(values (- (length os) (length (cdr r)))
+										(if (or (memv tag '(18 19)) (and (= tag 5) (or (decimal? c) (not (inner? c))))) (expand-all g m) m)
+										(cond
+											((= tag 6) (lets ((k (open k)) (o (car k))) (cons (ilist (car o) (cadr o) (expand g (cddr o))) (cdr k))))
+											((and (= tag 0) (= c 41)) (open k))
+											(else k)))))))
 					(l (if (and (null? os) (= tag 0)) '(0 . 0) (foldr (λ (o l) (ilist 2 (cons 8 o) l)) (list-ref rs n) (take os n))))
 					(s (ilist l m k)) (cs (constants s)) (vs (map (λ (i) (name-by "V" i)) (iota 1 1 (+ 1 (length cs))))) (hs (map (λ (v) (name-by "h" v)) vs))
 					(p (rename s (zip cons cs vs)))
@@ -333,7 +338,7 @@
 		(define (name-of s) (cons 10 (foldr (λ (c l) (ilist 2 (cons 8 c) l)) '(0 . 0) (string->list s))))
 		(theorem F lteCar () #"pr (lp_sym (lp_c3 lt_c sxt_a lt_r lm_nil)) (lm_prim lp_car) e. lt_globals"
 			(lets ((x (name-of "car")) (hx (term-set x)) (hv (term-set '(6 . 1))))
-				(foldr (λ (other p) `(lteCarNext ,hx ,hv ,(differ x (name-of other)) ,p)) `(lteCarFirst ,hx ,hv) '("values" "call/cc" "call-with-values" "apply" "cons"))))
+				(foldr (λ (other p) `(lteCarNext ,hx ,hv ,(differ x (name-of other)) ,p)) `(lteCarFirst ,hx ,hv) '("values" "call/cc" "call-with-current-continuation" "call-with-values" "apply" "cons"))))
 		(define generated
 			(lets
 				((g (put empty 'names '())) (g rs (texts g octets)) (g ends d (reading g (append octets '(10)) rs)) (n (length octets))

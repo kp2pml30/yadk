@@ -45,9 +45,11 @@ theorem lmr_isNotOf (t u g: set): $ ~ u = t ->
   pr (lp_tester t) (pr (lm_one (lp_record u g)) (pr mz (lm_one lm_false))) e. lp_table $;
 theorem lmr_get (t x v g: set): $ pr x v e. g ->
   pr (lp_getter t x) (pr (lm_one (lp_record t g)) (pr mz (lm_one v))) e. lp_table $;
---| `(exit sys 0)`, `(write-stdout sys L)` where all is written and where only the first octets `t` are, `(read-stdin sys n)`
---| that gives at most `n` octets, none at the end, and one that fails
+--| `(exit sys 0)` and with another status, `(write-stdout sys L)` where all is written and where only the first octets `t` are,
+--| `(read-stdin sys n)` that gives at most `n` octets, none at the end, and one that fails
 theorem lmr_exit: $ pr lp_exit (pr (lp_two lp_sys (lp_nat mz)) (pr lm_ok mz)) e. lp_table $;
+theorem lmr_exitFailed (n: set): $ word_below word_mod8 n /\ ~ n = mz ->
+  pr lp_exit (pr (lp_two lp_sys (lp_nat n)) (pr lm_failed mz)) e. lp_table $;
 theorem lmr_writeAll (l s: set): $ lp_octets l s /\ io_starts s s ->
   pr lp_write (pr (lp_two lp_sys l) (pr (lm_out s s) (lm_one lp_true))) e. lp_table $;
 theorem lmr_writeSome (l s t: set): $ (lp_octets l s /\ io_starts s t) /\ ~ t = s ->

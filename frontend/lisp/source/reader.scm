@@ -2,7 +2,7 @@
 # files, `pr A B` as `(A . B)`, but for the octets that are left, a list
 (define-library (frontend lisp source reader)
 	(import (owl toplevel))
-	(export chars text->chars ratio decode encode read-start read-step read-text program expression)
+	(export chars text->chars decimal? inner? ratio decode encode read-start read-step read-text program expression)
 	(begin
 		# a list of code points as a list of the language, and back
 		(define (chars l) (foldr (λ (c l) (ilist 2 (cons 8 c) l)) '(0 . 0) l))
@@ -31,6 +31,7 @@
 		# -- Characters and numbers
 		(define (one-of s) (let ((l (string->list s))) (λ (c) (memq c l))))
 		(define (white? c) (or (<= 9 c 13) (= c 32)))
+		(define (line-end? c) (or (= c 10) (= c 13)))
 		(define special? (one-of "!$%&*+-./:<=>?@^_~"))
 		(define (decimal? c) (<= 48 c 57))
 		(define (inner? c) (or (> c 127) (decimal? c) (<= 65 c 90) (<= 97 c 122) (special? c)))
@@ -56,6 +57,12 @@
 		(define mark-quasi (cons 3 (sym "quasiquote")))
 		(define mark-unquote (cons 3 (sym "unquote")))
 		(define mark-splicing (cons 3 (sym "unquote-splicing")))
+		# words that are numbers in R7RS, and those that a digit makes one, in capitals too
+		(define (signs l) (append (map (λ (w) (cons #\+ w)) l) (map (λ (w) (cons #\- w)) l)))
+		(define (cases s) (foldr (λ (c l) (append (map (λ (w) (cons c w)) l) (if (<= 97 c 122) (map (λ (w) (cons (- c 32) w)) l) '()))) '(()) (string->list s)))
+		(define (signed-words l) (map (λ (w) (chars (reverse w))) (signs l)))
+		(define units (signed-words (cases "i")))
+		(define pointed (signed-words (append (cases ".") (append (cases "inf.") (cases "nan.")))))
 		(define escapes (zip cons (string->list "abtnr\"\\|") '(7 8 9 10 13 34 92 124)))
 
 		# -- The steps. (N . J) for what is read and open next, #f for no rule
@@ -91,13 +98,13 @@
 					((2) (cond ((number 10 (cdr x)) => (λ (n) (to (ilist 2 (car x) n)))) ((eq? c #\/) (to (cons 3 x))) (else #false)))
 					((3) (let ((d (digit 10 c))) (and d (to (ilist 4 x d)))))
 					((4) (let ((n (number 10 (cdr x)))) (and n (to (ilist 4 (car x) n)))))
-					((5) (and (inner? c) (to (cons 5 (add c x)))))
-					((6) (and (inner? c) (to (cons 5 (add c (add #\. nil))))))
+					((5) (and (inner? c) (not (and (decimal? c) (member x pointed))) (to (cons 5 (add c x)))))
+					((6) (and (inner? c) (not (decimal? c)) (to (cons 5 (add c (add #\. nil))))))
 					((7) (and (eq? c #\@) (ilist 0 mark-splicing k)))
 					((8)
 						(cond
 							((eq? c #\space) (to '(9 . 0)))
-							((eq? c #\newline) (to 0))
+							((line-end? c) (to 0))
 							((eq? c #\() (ilist 0 (ilist 0 #\# nil) k))
 							((eq? c #\|) (to '(10 . 0)))
 							((eq? c #\\) (to '(17 . 0)))
@@ -105,7 +112,7 @@
 							((eq? c #\x) (to '(20 . 0)))
 							((inner? c) (to (cons 19 (add c nil))))
 							(else #false)))
-					((9) (to (if (eq? c #\newline) 0 m)))
+					((9) (to (if (line-end? c) 0 m)))
 					((10) (cond ((and (eq? c #\|) (eq? x #\#)) #false) ((and (eq? c #\#) (eq? x #\|)) (to 0)) (else (to (cons 10 c)))))
 					((11)
 						(cond
@@ -145,8 +152,8 @@
 								((1) (give (cons 10 (add x nil))))
 								((2 21) (give (signed (car x) (cdr x) 1)))
 								((4) (give (signed (caar x) (cdar x) (cdr x))))
-								((5) (cons (ilist 22 (cons x nil) #\|) k))
-								((6) (and (pair? k) (= (caar k) 0) (equal? (cadar k) 0) (ilist 0 (cons 1 (cddar k)) (cdr k))))
+								((5) (and (not (member x units)) (cons (ilist 22 (cons x nil) #\|) k)))
+								((6) (and (pair? k) (= (caar k) 0) (equal? (cadar k) 0) (= (car (cddar k)) 2) (ilist 0 (cons 1 (cddar k)) (cdr k))))
 								((18)
 									(let ((v (if (equal? (cddr x) nil) (cadr x) (find x characters)))) (give (if (number? v) (cons 8 v) v))))
 								((19) (give (find x constants)))
@@ -190,7 +197,7 @@
 		(define keywords (map sym '("lambda" "letrec" "if" "quote" "define" "define-record-type")))
 		(define globals
 			(map (λ (g) (cons (sym (car g)) (cdr g)))
-				'(("values" 5 . 0) ("call/cc" 5 . 1) ("call-with-values" 5 . 2) ("apply" 5 . 3) ("cons" 6 . 0) ("car" 6 . 1) ("cdr" 6 . 2)
+				'(("values" 5 . 0) ("call/cc" 5 . 1) ("call-with-current-continuation" 5 . 1) ("call-with-values" 5 . 2) ("apply" 5 . 3) ("cons" 6 . 0) ("car" 6 . 1) ("cdr" 6 . 2)
 					("null?" 6 . 3) ("pair?" 6 . 4) ("eq?" 6 . 5) ("eqv?" 6 . 6) ("+" 6 . 7) ("-" 6 . 8) ("*" 6 . 9) ("quotient" 6 . 10) ("remainder" 6 . 11)
 					("=" 6 . 12) ("<" 6 . 13) ("integer?" 6 . 14) ("symbol?" 6 . 15) ("boolean?" 6 . 16) ("procedure?" 6 . 17) ("error" 6 . 18) ("exit" 6 . 19)
 					("write-stdout" 6 . 20) ("read-stdin" 6 . 21))))

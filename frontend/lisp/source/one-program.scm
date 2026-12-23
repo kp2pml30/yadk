@@ -65,7 +65,7 @@
 								(cases* (down at-w)
 									`(sylc absurd ,(fst (at 2 1)) ,(fst 'anr))
 									`(Lsyl (ax_mp h (Lsyl (!! eal w) (Lsyl (!! eal v) (!! eal x)))) (iand ,(snd (at 2 1)) ,(snd 'anr))))))))))
-		(theorem F loGlobalsFun () #"loFun lt_globals" (let loop ((n 26)) (if (= n 0) 'loFun0 `(loFunHas ,(loop (- n 1))))))
+		(theorem F loGlobalsFun () #"loFun lt_globals" (let loop ((n 27)) (if (= n 0) 'loFun0 `(loFunHas ,(loop (- n 1))))))
 		(theorem F loGlobal ((bound x v w set) (z set)) #"(pr x v e. lt_globals /\ pr z w e. lt_globals) /\ x = z -> v = w"
 			`(Lsyl (ax_mp loGlobalsFun (Lsyl (!! eal w) (Lsyl (!! eal v) (!! eal x)))) (iand ,(fst 'anl) (sylc xElL (sylc xPairEq ,(sym 'anr) ,refl) ,(snd 'anl)))))
 

@@ -31,7 +31,7 @@
 		(lambda (sys)
 			((lambda (t) ((lambda (x) ((lambda (u) 0) (write sys (show x)))) ,e))
 				(lambda (v) ((lambda (u) v) (write sys (show v))))))))
-(define (whole e) (text-of (if (and (pair? e) (eq? (car e) 'forms)) (cdr e) (append prelude (list (main-of e))))))
+(define (whole e) (if (string? e) e (text-of (if (and (pair? e) (eq? (car e) 'forms)) (cdr e) (append prelude (list (main-of e)))))))
 # the same around an expression that is a text
 (define (around t) (str (text-of prelude) "(define main (lambda (sys) ((lambda (u) 0) (write-stdout sys (show " t "\n)))))\n"))
 (define (outer d) (if (and (pair? d) (eq? (car d) 'out)) `(define main (lambda (sys) (if (write sys (cons (add 48 ,(cadr d)) '())) 0 1))) d))
@@ -41,10 +41,6 @@
 (define fuel 3000000)
 (define (output events)
 	(bytes->string (foldr (λ (e l) (if (and (pair? e) (= (car e) 2)) (append (cddr e) l) l)) '() (reverse events))))
-# `(exit sys N)` for N in 1 .. 255, an error of the program, of which ya-lisp says nothing: in `differences`
-(define (silent? s)
-	(let ((n (and (= (car s) 2) (equal? (cadr s) '(6 . 19)) (pair? (caddr s)) (equal? (cadr (caddr s)) '(11 . 0)) (cadr (cddr (caddr s))))))
-		(and n (= (car n) 8) (< 0 (cdr n) 256))))
 (define (result source world)
 	(let ((e (program (string->bytes source))))
 		(if (eq? (car e) 'no)
@@ -52,11 +48,12 @@
 			(lets ((r (run (start e) world fuel)) (es (cadr r)) (out (output es)) (open (caddr r)))
 				(case (caar r)
 					((fuel) #false)
-					((error) (list 1 out open (if (silent? (cdar r)) 'quiet 'error) #false))
+					((error) (list 1 out open 'error #false))
 					(else
-						(if (equal? (car es) '(0 . 0))
-							(list 0 out open 'quiet "")
-							(list 1 out open 'error (str "error: " (bytes->string (cdar es)) "\n")))))))))
+						(case (caar es)
+							((0) (list 0 out open 'quiet ""))
+							((6) (list 1 out open 'quiet ""))
+							(else (list 1 out open 'error (str "error: " (bytes->string (cdar es)) "\n"))))))))))
 
 # -- Random programs. Each node has a number of its own, from that of its parent
 (define (mix s k) (modulo (+ (* (+ s k 1) 6364136223846793005) 1442695040888963407) 18446744073709551616))

@@ -603,9 +603,24 @@
 					`(iand ,(pair refl (pair (sym (at 3 1)) (sym (at 3 2))))
 						(iand ,(pair refl (pair (pair refl (pair (sym (at 3 1)) (sym (at 3 3)))) refl))
 							(sylc xElL ,(pair (sym (at 3 2)) refl) (sylc xElR ,(sym (at 3 3)) ,(up 3))))))))
-		(theorem F pub lmr_exit () #"pr lp_exit (pr (lp_two lp_sys (lp_nat mz)) (pr lm_ok mz)) e. lp_table"
-			(with-dummies ,(spares 7)
-				(closed (effect 19 '(2 (11 . 0) 2 (8 . 0) 0 . 0) '(0 . 0) 0 (nth-or 1 4 `(iand (iand ,refl ,refl) (iand ,refl ,refl)))))))
+		(theorem F lmrFin ((y set) (bound n set)) #"pNat y -> finiteNat y" '(!! eex n @ mpbid (Lsyl opsFiniteEq (Lsyl (bi1i mSetEq) anr)) anl))
+		(theorem F lmrOctet0 ((n set)) #"n = mz -> word_below word_mod8 n"
+			`(iand (Lsyl (!! lmrFin m) (mpbird bNatCong (La1i ,(nat 0)))) (mpbird word_ltCongL (La1i ,(lt 0 256)))))
+		(theorem F pub lmr_exit ()#"pr lp_exit (pr (lp_two lp_sys (lp_nat mz)) (pr lm_ok mz)) e. lp_table"
+			(with-dummies ,(spares 6)
+				(closed
+					(wits `((n1 ,(num-set 0)))
+						(effect 19 '(2 (11 . 0) 2 (8 . 0) 0 . 0) '(0 . 0) 0
+							(nth-or 1 4 `(iand (iand ,refl ,refl)
+								,(ex '(n1) `(iand (iand ,(two-sys (pair refl (at 1 1))) (Lsyl lmrOctet0 ,(at 1 1))) (orld (iand ,(at 1 1) ,refl)))))))))))
+		(theorem F pub lmr_exitFailed ((n set)) #"word_below word_mod8 n /\ ~ n = mz -> pr lp_exit (pr (lp_two lp_sys (lp_nat n)) (pr lm_failed mz)) e. lp_table"
+			(with-dummies ,(spares 6)
+				(wits '((n1 xSetS))
+					(effect 19 '(2 (11 . 0) 2 (8 . n) 0 . 0) '(6 . 0) 0
+						(nth-or 1 4 `(iand (iand ,refl ,refl)
+							,(ex '(n1)
+								`(iand (iand ,(two-sys (pair refl (at 1 1))) (mpbird (Lsyl lmrOctetC ,(at 1 1)) ,(fst (up 1))))
+									(orrd (iand (mtbird (Lsyl Teqeq1 ,(at 1 1)) ,(snd (up 1))) ,refl))))))))))
 		(theorem F lmrStartsC ((S A T B class)) #"S = T /\ A = B -> (io_starts S A <-> io_starts T B)" (proof (by congr)))
 		# the row of `write` where T of S is written, with the answer W; SAYS that it is right, OCTETS and STARTS from the hypothesis
 		(define (writes t w octets starts says)

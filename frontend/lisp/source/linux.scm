@@ -24,6 +24,7 @@
 			#"io_cat (io_cat (seq_cons sxt_e (seq_cons lt_r (seq_cons lt_r (seq_cons sxt_o (seq_cons lt_r (seq_cons lr_colon (bytes_one sxt_space))))))) M) (bytes_one sxt_lf)")
 		(def F lk_event ((E G H class) (dummy n m s t g r set)) wff
 			(flat #"E = lm_ok /\ H = pr (linux_amd64_exitEvent mz) G \/
+				E = lm_failed /\ H = pr (linux_amd64_exitEvent u1) G \/
 				E. m E. g ((E = lm_err m /\ lk_tells (lk_said m) G g) /\ H = pr (linux_amd64_exitEvent u1) g) \/
 				E. n E. m E. g ((E = lm_gaveUp /\ (bytes_seq m n /\ lk_tells m G g)) /\ H = pr (linux_amd64_exitEvent u2) g) \/
 				E. s E. t E. g ((E = lm_out s t /\ lk_writes u1 s t G g) /\ (t = s /\ H = g \/ ~ t = s /\ lk_fails u1 s t g H)) \/
@@ -37,13 +38,4 @@
 		(def F lm_world ((dummy a set)) class #"{a | a = lp_sys}")
 		(def F lm_correct ((K class) (dummy i o p set)) wff
 			#"A. i A. o (pr i o e. K -> E. p (lm_text i p /\ refines (elf_traces o) (lm_linux (lm_limited lp_table lm_world p))))")
-		(def F lm_total ((K F class) (dummy i o p set)) wff #"A. i (i ec. F /\ E. p lm_text i p -> E. o pr i o e. K)")
-		(def F lk_refused ((N S T class) (dummy p r k q j l set)) wff
-			(flat #"E. p E. r E. k E. q E. j E. l ((S = elf_state p r k /\ T = elf_state q j l) /\
-				((x_trap (elf_image k N) p q /\ x_reg r x_rax = Tb1 u4) /\ linux_amd64_error (x_reg j x_rax)))"))
-		(def F lk_granted ((N class) (dummy s y e t set)) class
-			(flat #"relationClass s y (E. e E. t (pr s (pr e t) e. elf_step N /\
-				(~ lk_refused N s t /\ y = pr e t \/ lk_refused N s t /\ y = pr mz mz)))"))
-		(def F lm_frugal ((K class) (dummy i o p set)) wff
-			(flat #"A. i A. o (pr i o e. K -> E. p (lm_text i p /\
-				refines (traces (elf_start o) (lk_granted (x_len o))) (lm_linux (lm_traces lp_table lm_world p))))"))))
+		(def F lm_total ((K F class) (dummy i o p set)) wff #"A. i (i ec. F /\ E. p lm_text i p -> E. o pr i o e. K)")))

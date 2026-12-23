@@ -27,6 +27,9 @@
 		(def F lt_globals () class
 			(flat #"lt_has (lp_c3 lt_v sxt_a lt_l (lp_c3 sxt_u sxt_e sxt_s lm_nil)) lm_values (
 				lt_has (lp_c3 lt_c sxt_a lt_l (lp_c2 lt_l lr_slash (lp_c2 lt_c lt_c lm_nil))) lm_callcc (
+				lt_has (lp_c3 lt_c sxt_a lt_l (lp_c3 lt_l sxt_minus lt_w (lp_c3 sxt_i sxt_t lt_h (lp_c3 sxt_minus lt_c sxt_u (lp_c3 lt_r lt_r sxt_e
+					(lp_c3 sxt_n sxt_t sxt_minus (lp_c3 lt_c sxt_o sxt_n (lp_c3 sxt_t sxt_i sxt_n (lp_c3 sxt_u sxt_a sxt_t (lp_c3 sxt_i sxt_o sxt_n
+						lm_nil)))))))))) lm_callcc (
 				lt_has (lp_c3 lt_c sxt_a lt_l (lp_c2 lt_l sxt_minus (lp_c3 lt_w sxt_i sxt_t (lp_c2 lt_h sxt_minus
 					(lp_c3 lt_v sxt_a lt_l (lp_c3 sxt_u sxt_e sxt_s lm_nil)))))) lm_cwv (
 				lt_has (lp_c3 sxt_a lt_p lt_p (lp_c2 lt_l lt_y lm_nil)) lm_apply (
@@ -52,7 +55,7 @@
 				lt_has (lp_c3 sxt_e sxt_x sxt_i (lp_c sxt_t lm_nil)) (lm_prim lp_exit) (
 				lt_has (lp_c3 lt_w lt_r sxt_i (lp_c3 sxt_t sxt_e sxt_minus (lp_c3 sxt_s sxt_t lt_d (lp_c3 sxt_o sxt_u sxt_t lm_nil)))) (lm_prim lp_write) (
 				lt_has (lp_c3 lt_r sxt_e sxt_a (lp_c2 lt_d sxt_minus (lp_c3 sxt_s sxt_t lt_d (lp_c2 sxt_i sxt_n lm_nil)))) (lm_prim lp_read)
-				mz)))))))))))))))))))))))))"))
+				mz))))))))))))))))))))))))))"))
 		(def F lt_l3 ((A B C class)) class #"lm_pair A (lp_two B C)")
 		(def F lt_l4 ((A B C D class)) class #"lm_pair A (lt_l3 B C D)")
 		(def F lt_add ((T N class) (dummy x set)) class #"{x | x ec. T \/ x = N}")

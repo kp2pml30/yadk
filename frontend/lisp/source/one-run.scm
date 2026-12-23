@@ -32,8 +32,7 @@
 			#"A. n A. a A. k A. e A. v A. f A. w (S = lm_ap (lm_prim n) a k /\ (lm_row P n a e v /\ lm_row P n a f w) -> lm_alike e f /\ (e = f -> v = w))")
 		(def F lm_clear ((P S class)) wff #"lm_clearName S /\ lm_clearCall P S")
 
-		# -- A class that is no set is not in a pair, as in frontend/sx/baseline/proof/sim-set.scm: its pair is of the empty set and of
-		# that of the 2nd part
+		# -- A class that is no set is not in a pair: its pair is of the empty set and of that of the 2nd part
 		(theorem F lnNoP ((p q wff)) #"~p -> ((q <-> p) <-> ~q)"
 			'(ibid (exp (mtand anl (mpbid (Lsyl anr anl) anr))) (exp (ibid (exp (sylc absurd (Lsyl anr anl) anr)) (exp (sylc absurd (Lsyl anl anl) anr))))))
 		(theorem F lnNotSet ((Z class) (y set)) #"~ xSet Z -> ~ y = Z" '(con3 (mpbid (!! exeqd x1 Teqeq2) (La1i xSetS))))
