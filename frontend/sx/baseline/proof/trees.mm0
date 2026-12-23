@@ -1,0 +1,20 @@
+import "objects.mm0";
+import "../../../../bootstrap/sx/enc/ind.mm0";
+--| Values of the source in the store. The object `O` has the constructor `T` and the `R` slots `S`: its word is `256 T + R`
+def skt_node (H O T R S: class) (.d: set): wff = $ (pNat T /\ (pNat R /\ paLT R u100)) /\
+  E. d (skv_obj H O R u8 S d /\ mem_raw_loadRel d mz u8 (pAdd (pMul u100 T) R)) $;
+--| The slots `S` from `P` to `R` have the values of the list `L`, by a derivation of at most the size `K`
+def skt_item (K S P R L: class): class = $ pr K (pr S (pr P (pr R L))) $;
+def skt_rule (H: class) (.i .y .k .s .p .r .n .m .o .t .q .u .a .b: set): class = $ relationClass i y (
+  E. k E. s E. r (pNat k /\ y = skt_item k s r r mz) \/
+  E. k E. s E. p E. r E. n E. m E. o E. t E. q E. u E. a E. b ((((pNat k /\ paLT p r) /\ (paLT n k /\ paLT m k)) /\
+    (skv_is s p (yo_ofObj o) /\ skt_node H o t q u)) /\ ((skt_item n u mz q a e. i /\ skt_item m s (ms p) r b e. i) /\
+      y = skt_item k s p r (pr (pr t a) b)))) $;
+def skt_slots (H K S P R L: class): wff = $ sx_ind (skt_rule H) (skt_item K S P R L) $;
+--| The object `O` is the value `V`
+def skt_val (H K O V: class) (.t .r .s .l: set): wff =
+  $ E. t E. r E. s E. l (V = pr t l /\ (skt_node H O t r s /\ skt_slots H K s mz r l)) $;
+--| What the slots hold, from their first
+theorem skt_slotsE (H: class) (k s p r l: set) {n m o t q u a b: set}: $ skt_slots H k s p r l -> pNat k /\ (p = r /\ l = mz \/
+  E. n E. m E. o E. t E. q E. u E. a E. b (((paLT p r /\ (paLT n k /\ paLT m k)) /\ (skv_is s p (yo_ofObj o) /\ skt_node H o t q u)) /\
+    ((skt_slots H n u mz q a /\ skt_slots H m s (ms p) r b) /\ l = pr (pr t a) b))) $;
