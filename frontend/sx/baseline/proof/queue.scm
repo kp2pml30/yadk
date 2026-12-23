@@ -144,6 +144,27 @@
 					`(Lsyl (!! skqPair u v ,(is 'Lid refl) ,(is refl 'Lid)) (iand (iand (La1i srd_patSet) (La1i srd_expSet))
 						(mpbird (Lsyl skqIn ,(tr '(Lsyl sxb_spEq (Lsyl anr anr)) `(sylc srd_progCons (Lsyl sx_isSFun_elE ,a-ty) (Lsyl anr (Lsyl anl anr)))))
 							(Lsyl skqFirst (La1i srd_funSet)))))))))
+		# the function F of P at N: G is the environment of its parameters, K the number after those given when its body is compiled
+		(define (body-at g k)
+			(str "sk_params (sx_arg1 f) " env " = sx_Some " g " /\\ skq_placed Q (sk_arities P) (pAdd (natv sk_first) N) (sx_dEval (sx_arg2 f) " g " (sx_kRet (sx_B1 sx_Z))) " k))
+		(theorem F skqBodyC ((P Q N G K H L class) (f set)) (str "G = H /\\ K = L -> (" (body-at "G" "K") " <-> " (body-at "H" "L") ")") (proof (by congr)))
+		(theorem F skqFunction ((bound g k set) (P Q N class) (f set))
+			(str "(" compiled " /\\ pNat N) /\\ pr N f e. sxd_elems P -> E. g E. k (" (body-at "g" "k") ")")
+			# W is the item for F
+			(note '(Lsyl skqCompile (Lsyl anl anl))
+				(let* ((p-ty (λ (d) (downs (+ d 1) '(Lsyl anl (Lsyl anl anl))))) (comp (λ (d) (downs d 'anr))) (funs (λ (d) (fst (fst (comp d))))) (s (λ (d) (snd (fst (comp d)))))
+						(n-ty (λ (d) (downs (+ d 1) '(Lsyl anr anl)))) (el (λ (d) (downs (+ d 1) 'anr)))
+						(param-set '(ax_mp (ax_mp sx_vNone_set sx_vAnon_set) (ax_mp (ax_mp (ax_mp xSetS sxx_sndSet) sxx_fstSet) sk_paramsSet))))
+					(note `(Lmpd (iand (mtbird (Lsyl Teqeq1 ,(funs 0)) (La1i skqSomeNone)) ,(el 0)) (sylc (!! skqSpec y (imeqd (aneq2d skqPosC) (aneq2d skqPosC)))
+							(Lsyl ws_natSet ,(n-ty 0)) (Lsyl (!! skqItems y h) ,(p-ty 0))))
+						(gets 0 '((w (La1i skqItemSet)))
+							(open `(Lsyl (!! skqFound t) (iand (iand ,(s 2) ,(n-ty 2)) (iand ,refl
+									(mpbid (Lsyl skqIn ,(tr `(Lsyl sxb_spEq (Lsyl skqSomeArg ,(funs 2))) (tr `(Lsyl skqElemsCons (iand (Lsyl sx_isSDo_el ,(at-part 'd (s 2))) ,(at-part 'x (s 2))))
+											`(sylc sxd_consEq ,refl (Lsyl sxb_spEq (opsSym ,(tr `(sylc list_appendEq ,refl (Lsyl skqRevN (iand (La1i (ax_mp sx_isList_Nil (ax_mp ,dos sx_isListSized))) (La1i sx_Nil_set))))
+												`(Lsyl (skqAppNil ,dos) ,(at-part 'x (s 2))))))))))
+										(mpbird (Lsyl skqElC anr) (Lsyl anr (Lsyl anr anl)))))))
+								(list '(t) (exists '(g k) 'skqBodyC (list `(La1i (ax_mp (ax_mp ,param-set sxx_sndSet) sxx_fstSet)) any)
+									`(iand ,(downs 2 '(Lsyl anl anr)) (mpbid (Lsyl skqPlacedC ,(facts refl (downs 1 'anr) refl)) anr))))))))))
 		(define (origin q b g k)
 			(str "((sx_isSPat " q " /\\ sx_isSExp " b ") /\\ (u = srd_pat " q " /\\ v = srd_exp " b ")) /\\ ((sk_params " q " " env " = sx_Some " g " /\\ (n = mz -> sk_count " q
 				" = sx_B1 sx_Z)) /\\ skq_placed Q (sk_arities P) (pAdd (natv sk_first) n) (sx_dEval " b " " g " (sx_kRet (sx_B1 sx_Z))) " k ")"))
@@ -151,25 +172,13 @@
 			(proof (by congr)))
 		(theorem F pub skq_start ((bound q b g k set) (P Q class) (n u v set))
 			(str compiled " /\\ pr n (pr u v) e. srd_prog P -> E. q E. b E. g E. k (" (origin "q" "b" "g" "k") ")")
-			# the function F of P at N, then the item for it, W, and the number after those given when it is compiled, T
-			(note '(Lsyl skqCompile anl)
-				(gets 0 '((p (La1i (xSetP xSetS xSetS))))
-					(open `(Lmpd (mpbird (Lsyl skqElC anr) (Lsyl anr (Lsyl anl anl))) (sylc (!! skqSpec y (imeqd skqPosC (!! exeqd f (aneq1d skqPosC)))) ,any
-							(Lsyl (!! skqFunsAt y h f) (Lsyl anl (Lsyl anl (Lsyl anl anl))))))
-						(list '(f) (let* ((p-ty (λ (d) (downs (+ d 3) '(Lsyl anl anl)))) (comp (λ (d) (downs (+ d 2) 'anr))) (funs (λ (d) (fst (fst (comp d))))) (s (λ (d) (snd (fst (comp d)))))
-									(el (λ (d) (downs d '(Lsyl anl anr)))) (inv (λ (d) `(Lsyl anr (Lsyl sx_isSFunInv (Lsyl sx_isSFun_elE (Lsyl anr (Lsyl skqPlace (iand ,(p-ty d) ,(el d)))))))))
-									(parts '(ax_mp xSetS sxx_sndSet)) (param-set '(ax_mp (ax_mp sx_vNone_set sx_vAnon_set) (ax_mp (ax_mp (ax_mp xSetS sxx_sndSet) sxx_fstSet) sk_paramsSet)))
-									(uv `(xInjD xSetS xSetS srd_patSet srd_expSet ,(tr2 (downs 4 'anr) (downs 3 '(Lsyl anr anr))))))
-							(note `(Lmpd (iand (mtbird (Lsyl Teqeq1 ,(funs 0)) (La1i skqSomeNone)) ,(el 0)) (sylc (!! skqSpec y (imeqd (aneq2d skqPosC) (aneq2d skqPosC))) ,any
-									(Lsyl (!! skqItems y h) ,(p-ty 0))))
-								(gets 0 '((w (La1i skqItemSet)))
-									(open `(Lsyl (!! skqFound t) (iand (iand ,(s 2) (Lsyl anl (Lsyl skqPlace (iand ,(p-ty 2) ,(el 2))))) (iand ,refl
-											(mpbid (Lsyl skqIn ,(tr `(Lsyl sxb_spEq (Lsyl skqSomeArg ,(funs 2))) (tr `(Lsyl skqElemsCons (iand (Lsyl sx_isSDo_el ,(at-part 'd (s 2))) ,(at-part 'x (s 2))))
-													`(sylc sxd_consEq ,refl (Lsyl sxb_spEq (opsSym ,(tr `(sylc list_appendEq ,refl (Lsyl skqRevN (iand (La1i (ax_mp sx_isList_Nil (ax_mp ,dos sx_isListSized))) (La1i sx_Nil_set))))
-														`(Lsyl (skqAppNil ,dos) ,(at-part 'x (s 2))))))))))
-												(mpbird (Lsyl skqElC anr) (Lsyl anr (Lsyl anr anl)))))))
-										(list '(t) (exists '(q b g k) 'skqOriginC
-												(list `(La1i (ax_mp ,parts sxx_fstSet)) `(La1i (ax_mp (ax_mp ,parts sxx_sndSet) sxx_fstSet)) `(La1i (ax_mp (ax_mp ,param-set sxx_sndSet) sxx_fstSet)) any)
-												`(iand (iand ,(inv 3) (iand ,(fst uv) ,(snd uv)))
-													(iand (iand ,(downs 2 '(Lsyl anl anr)) (exp (Lsyl skqOneParameter (iand (iand (iand ,(p-ty 4) ,(snd (comp 4))) ,(el 4)) anr))))
-														(mpbid (Lsyl skqPlacedC ,(facts refl (downs 1 'anr) refl)) anr))))))))))))))))
+			(gets 0 '((p (La1i (xSetP xSetS xSetS))))
+				(open `(Lmpd (mpbird (Lsyl skqElC anr) (Lsyl anr anl)) (sylc (!! skqSpec y (imeqd skqPosC (!! exeqd f (aneq1d skqPosC)))) ,any
+						(Lsyl (!! skqFunsAt y h f) (Lsyl anl (Lsyl anl anl)))))
+					(list '(f) (let* ((comp (λ (d) (downs (+ d 1) '(Lsyl anl anl)))) (el (λ (d) (downs d '(Lsyl anl anr)))) (place (λ (d) `(Lsyl skqPlace (iand (Lsyl anl ,(comp d)) ,(el d)))))
+								(parts '(ax_mp xSetS sxx_sndSet)) (uv `(xInjD xSetS xSetS srd_patSet srd_expSet ,(tr2 (downs 2 'anr) (downs 1 '(Lsyl anr anr))))))
+						(open `(Lsyl (!! skqFunction h t) (iand (iand ,(comp 0) (Lsyl anl ,(place 0))) ,(el 0)))
+							(list '(h t) (exists '(q b g k) 'skqOriginC (list `(La1i (ax_mp ,parts sxx_fstSet)) `(La1i (ax_mp (ax_mp ,parts sxx_sndSet) sxx_fstSet)) any any)
+								`(iand (iand (Lsyl anr (Lsyl sx_isSFunInv (Lsyl sx_isSFun_elE (Lsyl anr ,(place 1))))) (iand ,(fst uv) ,(snd uv)))
+									(iand (iand (Lsyl anl anr) (exp (Lsyl skqOneParameter (iand (iand (iand (Lsyl anl ,(comp 2)) (Lsyl anr (Lsyl skqCompile ,(comp 2)))) ,(el 2)) anr))))
+										(Lsyl anr anr)))))))))))))
