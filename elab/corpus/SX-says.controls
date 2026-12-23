@@ -1,0 +1,60 @@
+{
+	"spec": [
+		[
+			"all-copied-at-exit-2",
+			"(io_exits h mz -> b = i) /\\ ~ io_exits h u1) $;",
+			"(io_exits h u2 -> b = i) /\\ ~ io_exits h u1) $;"
+		],
+		[
+			"no-exit-2",
+			"(io_exits h mz -> b = i) /\\ ~ io_exits h u1) $;",
+			"(io_exits h mz -> b = i) /\\ ~ io_exits h u2) $;"
+		],
+		[
+			"the-text-of-any-program",
+			" (p: $ ex_program (sx_arg1 (rd_text Text)) = sx_Some cat_prog $):",
+			":"
+		],
+		[
+			"a-run-with-any-reading",
+			"(sxt_text (sxd_bytes Text) d /\\ ex_program d = sx_Some P)) $;",
+			"ex_program d = sx_Some P) $;"
+		],
+		[
+			"no-exit-1-for-err",
+			"(sxv_main X = sx_err -> b = mz /\\ ~ io_exits h mz) $;",
+			"(sxv_main X = sx_err -> b = mz /\\ ~ io_exits h u1) $;"
+		],
+		[
+			"compiled-without-exit-0",
+			"/\\ (io_in h i /\\ io_out h b) -> io_exits h mz ->\n    E. p",
+			"/\\ (io_in h i /\\ io_out h b) ->\n    E. p"
+		]
+	],
+	"source": [
+		[
+			"cat-gives-an-error",
+			[
+				[
+					"bootstrap/sx-compiler/top/cat-says.scm",
+					"(!! scs_ok i cat_io (scs_run t r p))",
+					"(!! scs_err i cat_io (scs_run t r p))"
+				]
+			],
+			"bootstrap/sx-compiler/top/cat-says",
+			"cat_says"
+		],
+		[
+			"an-error-for-ok",
+			[
+				[
+					"bootstrap/sx-compiler/top/says.scm",
+					",(says 'scs_ok `(sylc scs_octets ,(up 2) anr))",
+					",(says 'scs_err `(sylc scs_octets ,(up 2) anr))"
+				]
+			],
+			"bootstrap/sx-compiler/top/says",
+			"scs_compiler"
+		]
+	]
+}
