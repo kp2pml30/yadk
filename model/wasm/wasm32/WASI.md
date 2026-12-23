@@ -95,6 +95,50 @@ and [Wasmtime v35.0.0][wt] `crates/wasi/src/preview1.rs`.
   codes >=126. `wp1_terminate` permits a Linux exit with the full u32 in all
   cases and additionally a trap at or above 126. It never resumes the guest.
 
+## Optional engine comparison
+
+From the repository root, with Bash, GNU `timeout`, `cmp`, `grep`, WABT's
+`wat2wasm`, Wasmtime 35.0.0 and Go 1.22+ on PATH:
+
+```sh
+bash model/wasm/wasm32/example/run-engines.sh
+```
+
+`WAT2WASM` and `WASMTIME` can name alternative executable paths. The script
+assembles each WAT once and uses the same binary on both engines. It builds
+a small Go driver in a temporary module with the wazero version and checksums
+fixed in the script (first run needs the Go module cache or network access).
+This is not a build or proof dependency.
+
+Observed on Linux x86-64 with WABT 1.0.41, Go 1.25.9, the official Wasmtime
+35.0.0 CLI (`509af9e5f`, x86_64-linux release) and `github.com/tetratelabs/wazero`
+v1.9.0 (`96f2052f6`). Both engines gave these results; `empty` means zero bytes:
+
+| Module | stdin | stdout (hex) | Outcome |
+| --- | --- | --- | --- |
+| `example/hi.wat` | empty | `68 69 0a` | exit 0 |
+| `example/echo.wat` | `41` | `41` | exit 0 |
+| `example/echo.wat` | empty | empty | exit 0 |
+| `example/oob.wat` | empty | empty | out-of-bounds memory trap |
+
+Wasmtime uses `wasmtime run --invoke _start FILE.wasm` for commands and
+`wasmtime run --invoke '' FILE.wasm` for the core module. For the latter
+we require status 134, an invocation diagnostic for the empty name and
+`wasm trap: out of bounds memory access`. Status and trap text alone also
+occur on an out-of-bounds data segment at instantiation. The wazero driver
+disables automatic `_start`, instantiates, resolves the exact export and
+calls it. It requires `*sys.ExitError` with code 0 for commands or the
+memory-access error with a Wasm stack trace from the call for `oob`.
+
+These are hand-written counterparts of `hi_program.mm0`, `echo_program.mm0`
+and `oob.mm0` in `example/`. Echo keeps the repeated I/O type, uses the
+successful read errno (zero) as the base of `i32.load offset=16 align=1`
+(alignment exponent zero), and reuses the buffer at 8. The core example
+exports only function 0 as `""` and has a zero-page memory. The comparison
+checks bytes and outcomes for these inputs, not binary-to-model equivalence,
+internal event histories, error handling or host conformance. The diagnostic
+checks are specific to the tested versions.
+
 [abi]: https://github.com/WebAssembly/WASI/tree/fae981bae14809d91f9bc2d63852d461f331d161
 [wz]: https://github.com/tetratelabs/wazero/tree/96f2052f6d12cccc29193f5452c635b76d8a036d/imports/wasi_snapshot_preview1
 [wt]: https://github.com/bytecodealliance/wasmtime/blob/509af9e5fb6c43f95428c3b297882bbf746faa5e/crates/wasi/src/preview1.rs
