@@ -1,0 +1,28 @@
+import "../../amd64-bootstrap/proof/sim/refines.mm0";
+--| Some number of steps of `R` from `a` to `c`
+def abl_runs (R: class) (a c: set) (.n: set): wff = $ E. n foldVal a R n c $;
+--| Machine `S` is not stuck in state `c`, and each step from it is silent
+def abl_live (S: class) (c: set) (.e .d: set): wff = $ ~ run_ub S c /\ A. e A. d (pr c (pr e d) e. S -> e = mz) $;
+--| The silent steps of `S` from states not in `X`
+def abl_quiet (S X: class) (.a .c: set): class = $ relationClass a c (~ a ec. X /\ pr a (pr mz c) e. S) $;
+--| From state `a`, machine `S` is silent and not stuck until it is in a state of `X`, whatever steps it takes. It may never
+--| get there: `refines` says nothing of a run that goes on in silence
+def abl_sure (S X: class) (a: set) (.c: set): wff = $ A. c (abl_runs (abl_quiet S X) a c -> c ec. X \/ abl_live S c) $;
+
+--| It is there; or it has a step, and each one is silent, to a state from where it is sure
+theorem abl_sureNow (S X: class) (a: set): $ a ec. X -> abl_sure S X a $;
+theorem abl_sureStep (G: wff) (S X: class) (a: set) {p e d: set} (hp: $ G -> E. p pr a p e. S $)
+  (hd: $ G /\ pr a (pr e d) e. S -> e = mz /\ abl_sure S X d $): $ G -> abl_sure S X a $;
+--| By way of the states of `Y`
+theorem abl_sureVia (G: wff) (S X Y: class) (a: set) {c: set} (ha: $ G -> abl_sure S Y a $)
+  (hc: $ G /\ c ec. Y -> abl_sure S X c $): $ G -> abl_sure S X a $;
+--| A backward simulation where `R` relates only some states of `T`, those at an instruction where the source has a step:
+--| between them `T` is silent. The rest is as for `abp_simRefines`
+def abl_to (R: class) (b: set) (.a: set): class = $ {a | pr a b e. R} $;
+theorem abl_sureRefines (G: wff) (I1 S1 I2 S2 R: class) {a b c d e: set}
+  (st: $ G -> E. b b ec. I2 -> E. a a ec. I1 $)
+  (hi: $ G -> a ec. I1 -> E. b (b ec. I2 /\ abl_sure S1 (abl_to R b) a) $)
+  (hu: $ G -> pr a b e. R -> run_ub S1 a -> run_ub S2 b $)
+  (hs: $ G -> pr a b e. R -> pr a (pr e c) e. S1 -> e = mz /\ abl_sure S1 (abl_to R b) c \/
+    E. d (pr b (pr e d) e. S2 /\ abl_sure S1 (abl_to R d) c) \/ run_ub S2 b $):
+  $ G -> refines (traces I1 S1) (traces I2 S2) $;
