@@ -1,0 +1,17 @@
+import "words.mm0";
+--| The store has at `O` exactly the object of `ref` of `R` slots, `S`, and `B` octets, `D`
+def skv_obj (H O R B S D: class): wff = $
+  (xSet O /\ ((xSet R /\ xSet B) /\ (xSet S /\ xSet D))) /\ skv_is H O (yo_object yo_refKind R B S D) $;
+--| The ops of values, each with its 1 outcome
+theorem skv_opConst (P H M G N X: class) (hN: $ xSet N $):
+  $ (xSet H /\ xSet M) /\ yb_bits N X -> skv_op P (yb_const N X) H M G (pr (yb_bv N) X) H M $;
+theorem skv_opAddr (P H M G B S K: class) (hB: $ xSet B $) (hS: $ xSet S $) (hK: $ xSet K $):
+  $ (xSet H /\ xSet M) /\ skv_is P B (pr S K) -> skv_op P (yb_addr B) H M G (pr (yb_code S) B) H M $;
+theorem skv_opCast (P H M G A S B: class) (hA: $ xSet A $) (hS: $ xSet S $):
+  $ (xSet H /\ xSet M) /\ (xSet B /\ skv_is G A (pr yo_any (yo_ofCode S B))) ->
+    skv_op P (yo_cast S A) H M G (pr (yb_code S) B) H M $;
+--| A slot of an object
+theorem skv_opReadSlot (P H M G A I O R B S D W X: class) (hA: $ xSet A $) (hI: $ xSet I $):
+  $ (xSet H /\ xSet M) /\ ((skv_is G A (pr yo_any (yo_ofObj O)) /\ skv_obj H O R B S D) /\
+      ((skv_is G I (pr (yb_bv u40) W) /\ paLT W R) /\ (xSet W /\ skv_is S W X))) ->
+    skv_op P (yo_readSlot A I) H M G (pr yo_any X) H M $;
