@@ -1,0 +1,16 @@
+import "writes.mm0";
+import "blocks.mm0";
+--| From the state `B` the steps `T` have the exit with `W`
+def lz_exits (T B W: class) (.d: set): wff = $ E. d pr B (pr (linux_amd64_exitEvent W) d) e. T $;
+--| The blocks that end the program: `no-memory`, by the jump that every `ref_new` has for it, `finish`, and `told`
+theorem lz_noMemory (I T P R H M G B: class): $ lz_hasRuntime P /\ lz_exits T B u2 -> skr_run I T P R H M G (yb_jump u1 (sxd_from1 mz)) B $;
+theorem lz_finish (I T P R H M G B: class): $ lz_exits T B mz -> skr_run I T P R H M G lzb_5 B $;
+theorem lz_toldEnd (I T P R H M G B: class): $ lz_exits T B u1 -> skr_run I T P R H M G lzb_54 B $;
+--| Which exits Linux has: the last call of an event of `M`; where nothing waits for the result; where the program may give up
+theorem lz_exitsWith (M E W: class) (s g h: set) (hE: $ xSet E $) (hW: $ xSet W $) (ne: $ ~ E = mz $):
+  $ pr s (pr E mz) e. M /\ lk_event E g (pr (linux_amd64_exitEvent W) h) -> lz_exits (lz_callStep M) (pr s (pr g h)) W $;
+theorem lz_exitsOk (M: class) (s g: set): $ pr s (pr lm_ok mz) e. M -> lz_exits (lz_callStep M) (pr s (pr g g)) mz $;
+theorem lz_exitsStop (M: class) (s g: set): $ lz_mayStop M s -> lz_exits (lz_callStep M) (pr s (pr g g)) u2 $;
+--| `ref_new` without memory, on Linux
+theorem lz_gives (I P Y C L H M G W: class) (s: set):
+  $ lz_hasRuntime P /\ lz_mayStop W s -> lz_goes I (lz_callStep W) P Y C L H M G (yb_jump u1 (sxd_from1 mz)) s $;
