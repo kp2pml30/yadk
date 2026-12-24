@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(backend object proof tac)
 		(only (backend object proof simtac) V mps congr elim)
 		(only (backend collector proof kept) all inst sym any-set halves)
@@ -13,6 +14,7 @@
 		(define F (unit "backend/collector/proof/carried"))
 		(import-unit F backend/collector/proof/renames:F)
 		(import-unit F backend/collector/proof/filled:F)
+		(define F (congr-lemmas F '((cgf_env 3 #t))))
 		(define str string-append)
 
 		# --Each argument has a new value
@@ -72,10 +74,10 @@
 				(iand cgrf_imageEnv (iand (Lsyl cgr_fillsMap anrl) (mEqTrd (opsSym (Lsyl cgf_envTypes cgrf_imageEnv)) ,(types 1)))))))))
 
 		# --What the block that loads them finds
-		(theorem F pub cgrf_carried ((F I V A W L X Z R J G B H E T N P M U O K class) (bound e h set))
-			(str given #" /\ ((obl_split U M W /\ cgr_values P L T H) /\ (((cgr_rank cgr_isAny T G /\ cgr_rank cgr_notAny T K) /\ (pNat X /\ pNat J)) /\ "
+		(theorem F pub cgrf_carried ((F I V A W L X Z R J G B H E T N P D M U O K class) (bound e h set))
+			(str given #" /\ ((obl_split U M W /\ cgr_values P D T H) /\ (((cgr_rank cgr_isAny T G /\ cgr_rank cgr_notAny T K) /\ (pNat X /\ pNat J)) /\ "
 				#"(cgr_spots (pAdd X (pMul u8 J)) G /\ (cgr_spots O K /\ cgr_filed W O cgr_notAny T K H)))) -> "
-				#"E. e E. h ((cgf_env F E e /\ (abp_ybMap e /\ yb_types e = T)) /\ (cgr_stored P L U (pAdd X (pMul u8 J)) O T G K h /\ cgr_shown L A e h))")
+				#"E. e E. h ((cgf_env F E e /\ (abp_ybMap e /\ yb_types e = T)) /\ (cgr_stored P D U (pAdd X (pMul u8 J)) O T G K h /\ cgr_shown L A e h))")
 			(let* ((more (λ path (apply pth (cons (up 2) (cons 'anr path))))) (old (λ (p) (p 3))) (ranks (more 'anr 'anl 'anl)) (nats (more 'anr 'anl 'anr))
 					(spots (more 'anr 'anr 'anl)) (rest (more 'anr 'anr 'anr)) (env '(Lsyl anl anlr)))
 				(named `(Lmpd (Lsyl (!! cgrf_moved e) anl) (!! eximd e (exp
