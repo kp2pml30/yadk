@@ -47,3 +47,5 @@
 2: no action where the test fails, see when-do: when	(define main (do@	(when 1 (cons 1 2)) (cons 1 2)))
 2: no action where the test fails, see when-do: unless	(define main (do (cons 1 2)@	(unless 1 (cons 1 2))))
 2: no action where the test fails, see when-do: if	(define main (do (cons 1 2)@	(<- x (if 1 (cons 1 2))) x))
+1: no character behind #\	(define main (cons #\(a 1))
+4: not bound: hid	(define-syntax rules (syntax-rules () ((_ x) (syntax-rules () ((_ e) (define (e) hid))))))@(define-syntax get (rules 1))@(define-syntax put (syntax-rules () ((_ v) (define hid v))))@(put 5) (get f) (define main (f))

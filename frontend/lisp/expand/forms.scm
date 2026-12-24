@@ -200,7 +200,7 @@
 											(define-as (car head) (lambda (c) (make-lambda (cdr head) (cdr (cdr x)) (placed-as d c))) #f)
 											(let ((e (caddr (shape x 3 3 d)))) (define-as (cadr x) #f (put-at (place-of e (car d)) (peel e)))))))
 								((define-syntax)
-									(let* ((x (shape x 3 3 d)) (r (reveal (caddr x) d)) (name (peel (cadr x))) (named (bind-name (cadr x) d)))
+									(let* ((x (shape x 3 3 d)) (r (reveal (caddr x) d)) (name (peel (cadr x))) (named (bind-name (cadr x) (cdr r))))
 										(if (eq? (form-of (car r) (cdr r)) 'syntax-rules)
 											(loop rest (enter name (list 'macro (level d) name (make-rules (cdr (car r)) (cdr r))) named) ds)
 											(wrong d "define-syntax takes syntax-rules only"))))

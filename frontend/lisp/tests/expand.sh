@@ -10,6 +10,7 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "expand: $*" >&2; exit 1; }
 "$lisp" -I . frontend/lisp/tests/expand.scm
+"$lisp" -I . frontend/lisp/tests/expand-read.scm "$seed" 20000
 library=(frontend/lisp/library/list.scm frontend/lisp/library/io.scm)
 expand() { "$lisp" -I . frontend/lisp/expand/main.scm "$@"; }
 

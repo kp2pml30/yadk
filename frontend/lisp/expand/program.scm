@@ -33,5 +33,6 @@
 					(lambda (ds c)
 						(if (pair? (cdr l)) (loop (cdr l) c (append before ds))
 							(let ((used (needed (joined (map (lambda (d) (variables (cadr d))) ds)) before)))
-								(if (not (equal? (meaning 'main c) '(var main))) (complain (cons (car (car l)) 1) "no definition of main"))
+								(if (not (equal? (meaning 'main c) '(var main)))
+									(complain (cons (car (car l)) 1) (if (assq 'main before) "main is defined before the last file" "no definition of main")))
 								(append (filter (lambda (d) (memq (car d) used)) before) ds)))))))))
