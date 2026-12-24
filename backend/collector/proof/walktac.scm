@@ -12,7 +12,10 @@
 #   (branch C ANSWER THEN ELSE)     the end, 2 codes
 #   (jump ARGS OK [SET])            the end, a jump with the names ARGS, OK that its block goes on; SET is that of its number
 #   (go X A ARGS LEADS)             the end, a jump by the `code` value X of the word at A, LEADS that the run goes on there
-# An environment is a list of (NAME TYPE-SET VALUE-SET), the last name set first, then the parameters as (params SET ..)
+#   (end SET GOES)                  the end, GOES of the environment proves the run from there, a body with the set SET
+# An environment is a list of (NAME TYPE-SET VALUE-SET), the last name set first, then the parameters as (params SET ..), or
+# (open SET (NAME VALUE-SET AT) ..) for one with the set SET of which AT, in the context, say that names have words. Such a NAME is a
+# number, or (SET OTHER) for one that isn't written out, OTHER of K a proof in the context that it isn't K
 (define-library (backend collector proof walktac)
 	(import (owl toplevel)
 		(mm0 env)
@@ -22,7 +25,7 @@
 		(backend object proof tac)
 		(only (backend object proof text) decoder op-decoder)
 		(only (backend object proof simtac) V mps))
-	(export walk enter code-set text-of small bv64)
+	(export walk enter code-set env-set env-at look types-are text-of body-text words-of small bv64)
 	(begin
 		(define Z (num 0))
 		(define bv64 (pS Z (num 64)))
@@ -36,8 +39,9 @@
 		(define (ms-is n) `(ax_mp tru ,(string->symbol (string-append "cgr_ms" (number->string n)))))
 
 		# --Sets
+		(define (name-set a) (if (pair? a) (car a) (num a)))
 		(define (op-set op)
-			(let ((x (λ (i) (num (list-ref op i)))))
+			(let ((x (λ (i) (name-set (list-ref op i)))))
 				(case (car op)
 					((num) (pS Z Z (num 64) (x 2)))
 					((const) (pS Z Z (num 64) (list-ref op 2)))
@@ -60,11 +64,13 @@
 					((go) (pS (num 5) (num (cadr op)) (pS (num 3) (num 1) (types-set (list-ref op 3)) (num (caddr op))) (num 9) (num (cadr op)) (names-set (list-ref op 3))))
 					((branch) (pS (num 7) (num (cadr op)) (code-set (list-ref op 3)) (code-set (list-ref op 4))))
 					((store) (pS (num 6) (op-set op) (rest)))
+					((end) (cadr op))
 					(else (pS (num 5) (num (cadr op)) (op-set op) (rest))))))
 		(define (env-set env)
-			(if (eq? (car (car env)) 'params)
-				(from1 (list-set (map (λ (h) (list 'xSetP bv64 h)) (cdr (car env)))))
-				`(abp_setSet ,(env-set (cdr env)) (xSetP ,(num (car (car env))) (xSetP ,(cadr (car env)) ,(caddr (car env)))))))
+			(case (car (car env))
+				((params) (from1 (list-set (map (λ (h) (list 'xSetP bv64 h)) (cdr (car env))))))
+				((open) (cadr (car env)))
+				(else `(abp_setSet ,(env-set (cdr env)) (xSetP ,(num (car (car env))) (xSetP ,(cadr (car env)) ,(caddr (car env))))))))
 
 		# --Lookups: (SET . PROOF), closed
 		(define (type-of env a) (cond ((eq? (car (car env)) 'params) bv64) ((= (car (car env)) a) (cadr (car env))) (else (type-of (cdr env) a))))
@@ -80,12 +86,26 @@
 					(else
 						(let ((r (look (cdr env) a)))
 							(cons (car r) `(cgr_there ,(num (car e)) (xSetP ,(cadr e) ,(caddr e)) ,(num a) (xSetP ,(type-of (cdr env) a) ,(car r)) ,(ne a (car e)) ,(cdr r))))))))
+		# the same in the context, for an open environment too
+		(define (env-at env a)
+			(define (open? env) (or (eq? (car (car env)) 'open) (and (pair? (cdr env)) (open? (cdr env)))))
+			(define (other k) (if (pair? a) ((cadr a) k) `(La1i ,(ne a k))))
+			(define (from env)
+				(let ((e (car env)))
+					(cond
+						((eq? (car e) 'open) (let ((r (assv a (cddr e)))) (list (cadr r) bv64 (caddr r))))
+						((eqv? (car e) a) (list (caddr e) (cadr e) `(La1i (cgr_here ,(num a) (xSetP ,(cadr e) ,(caddr e))))))
+						(else
+							(let ((r (from (cdr env))))
+								(list (car r) (cadr r) (mps `(cgr_past ,(num (car e)) (xSetP ,(cadr e) ,(caddr e)) ,(name-set a) (xSetP ,(cadr r) ,(car r))) (other (car e)) (caddr r))))))))
+			(if (open? env) (let ((r (from env))) (cons (car r) (caddr r))) (let ((r (look env a))) (cons (car r) `(La1i ,(cdr r))))))
+		(define (pair-of p q) (if (and (eq? (car p) 'La1i) (eq? (car q) 'La1i)) `(La1i (iani ,(cadr p) ,(cadr q))) `(iand ,p ,q)))
 		# --The ops
 		# (SET-OF-VALUE TYPE-SET PROOF): PROOF of `obl_does`
 		(define (does op env)
-			(let* ((of (λ (i) (look env (list-ref op i)))) (n (λ (i) (num (list-ref op i)))) (arg (λ (i) (list-ref op i)))
+			(let* ((of (λ (i) (env-at env (list-ref op i)))) (n (λ (i) (name-set (list-ref op i)))) (arg (λ (i) (list-ref op i)))
 					(both (λ (f set . more)
-						(mps `(,f ,(n 2) ,(n 3) ,(car (of 2)) ,(car (of 3)) ,set) `(La1i (iani ,(cdr (of 2)) ,(cdr (of 3)))) (car more))))
+						(mps `(,f ,(n 2) ,(n 3) ,(car (of 2)) ,(car (of 3)) ,set) (pair-of (cdr (of 2)) (cdr (of 3))) (car more))))
 					(answer (λ (f)
 						(let ((yes? (eq? (arg 4) 'yes)))
 							(list (num (if yes? 1 0)) bit (both f (num (if yes? 1 0)) `(,(if yes? 'orld 'orrd) (iand ,(arg 5) ,same))))))))
@@ -98,22 +118,23 @@
 					((shl shr)
 						(let ((k (arg 3)))
 							(list (arg 4) bv64 (mps `(,(if (eq? (car op) 'shl) 'cgr_doesShl 'cgr_doesShr) ,(n 2) ,(n 3) ,(car (of 2)) ,(arg 4)
-									,(bkM-nat (expt 2 k)) ,(cdr (assv k '((1 . obl_pow1) (3 . obl_pow3) (32 . obl_pow32) (33 . cgr_pow33)))))
-								`(La1i ,(cdr (of 2))) (arg 5)))))
-					((shift) (list (arg 3) bv64 (mps `(cgr_doesShr ,(n 2) ,nat ,(car (of 2)) ,(arg 3) word_powNat mEqId) `(La1i ,(cdr (of 2))) (arg 4))))
+									,(bkM-nat (expt 2 k)) ,(cdr (assv k '((1 . obl_pow1) (3 . obl_pow3) (31 . cgr_pow31) (32 . obl_pow32) (33 . cgr_pow33)))))
+								(cdr (of 2)) (arg 5)))))
+					((shift) (list (arg 3) bv64 (mps `(cgr_doesShr ,(n 2) ,nat ,(car (of 2)) ,(arg 3) word_powNat mEqId) (cdr (of 2)) (arg 4))))
 					((eq) (answer 'obl_doesEq))
 					((ltu) (answer 'obl_doesLtu))
-					((load) (list (arg 3) bv64 (mps `(cgr_doesLoad ,(n 2) ,(car (of 2)) ,(arg 3)) `(La1i ,(cdr (of 2))) (arg 4))))
+					((load) (list (arg 3) bv64 (mps `(cgr_doesLoad ,(n 2) ,(car (of 2)) ,(arg 3)) (cdr (of 2)) (arg 4))))
 					(else (error "walk: no value" op)))))
 		# the names of a jump have values, and an environment of words with the sets HS has their types
 		(define (args-of env names)
 			`(La1i (Lsyl cgr_argsFrom ,(foldr (λ (a rest) (mps `(cgr_argsCons ,(num a) (xSetP ,bv64 ,(car (look env a)))) `(iand Lid (La1i ,(cdr (look env a)))) rest))
 				'(La1i cgr_argsNil) names))))
 		(define (types-are hs) `(Lsyl cgr_typesFrom ,(foldr (λ (h p) `(Lsyl (cgr_typesCons ,bv64 ,h) ,p)) '(La1i cgr_typesNil) hs)))
-		# LAYOUT proves that of the output; HM is the set of the memory
-		(define (walk layout hm env code)
+		# LAYOUT proves that of the output; HM is the set of the memory; LEMMA is that for the first op, if it's a let
+		(define (walk-by lemma layout hm env code)
 			(let* ((op (car code)) (hg (env-set env)))
 				(case (car op)
+					((end) ((caddr op) env))
 					((jump) (mps `(cgr_jump ,hm ,hg ,(target op) ,(names-set (cadr op))) `(iand ,layout ,(args-of env (cadr op))) (caddr op)))
 					((go)
 						(let* ((x (cadr op)) (w (look env (caddr op))) (names (list-ref op 3)) (types (types-set names)))
@@ -123,16 +144,17 @@
 					((branch)
 						(let ((yes? (eq? (caddr op) 'yes)))
 							(mps `(,(if yes? 'cgr_yes 'cgr_no) ,hm ,hg ,(num (cadr op)) ,(code-set (list-ref op 3)) ,(code-set (list-ref op 4)))
-								`(iand ,layout (La1i ,(cdr (look env (cadr op))))) (walk layout hm env (list-ref op (if yes? 3 4))))))
+								`(iand ,layout ,(cdr (env-at env (cadr op)))) (walk-by 'cgr_let layout hm env (list-ref op (if yes? 3 4))))))
 					((store)
-						(let ((a (look env (cadr op))) (b (look env (caddr op))) (hm2 (list-ref op 3)))
+						(let ((a (env-at env (cadr op))) (b (env-at env (caddr op))) (hm2 (list-ref op 3)))
 							(mps `(cgr_do ,hm ,hm2 ,hg ,(op-set op) ,(code-set (cdr code)))
-								`(iand ,layout ,(mps `(cgr_doesStore ,(num (cadr op)) ,(num (caddr op)) ,(car a) ,(car b)) `(La1i (iani ,(cdr a) ,(cdr b))) (list-ref op 4)))
-								(walk layout hm2 env (cdr code)))))
+								`(iand ,layout ,(mps `(cgr_doesStore ,(num (cadr op)) ,(num (caddr op)) ,(car a) ,(car b)) (pair-of (cdr a) (cdr b)) (list-ref op 4)))
+								(walk-by 'cgr_let layout hm2 env (cdr code)))))
 					(else
 						(let ((d (does op env)))
-							(mps `(cgr_let ,hm ,hg ,(num (cadr op)) ,(op-set op) ,(code-set (cdr code)) ,(cadr d) ,(car d)) `(iand ,layout ,(caddr d))
-								(walk layout hm (cons (list (cadr op) (cadr d) (car d)) env) (cdr code))))))))
+							(mps `(,lemma ,hm ,hg ,(num (cadr op)) ,(op-set op) ,(code-set (cdr code)) ,(cadr d) ,(car d)) `(iand ,layout ,(caddr d))
+								(walk-by 'cgr_let layout hm (cons (list (cadr op) (cadr d) (car d)) env) (cdr code))))))))
+		(define (walk layout hm env code . first) (walk-by (if (null? first) 'cgr_let (car first)) layout hm env code))
 		# From BLOCK, that the program has `sxd_block` of the call, and TEXT, what that is: the goal is `cgr_ok` for the parameters
 		# with the sets HS
 		(define (enter layout hm hs block text code)
@@ -161,13 +183,38 @@
 					(let ((xs (map n (cdr f))))
 						(cons (cdr (assq (car f) ops)) (if (memq (car f) '(sx_bAdd sx_bSub sx_bShl)) (cdr xs) xs)))))
 			(let loop ((t t))
-				(case (car t)
+				(case (if (symbol? t) t (car t))
 					((sx_bLet) `(yb_let ,(n (cadr t)) ,(op (caddr t)) ,(loop (cadddr t))))
 					((sx_bDo) `(yb_do ,(op (cadr t)) ,(loop (caddr t))))
 					((sx_bBranch) `(yb_branch ,(n (cadr t)) ,(loop (caddr t)) ,(loop (cadddr t))))
 					((sx_bJump) `(yb_jump ,(n (cadr t)) (sxd_from1 ,(args (caddr t)))))
 					((sx_bJumpInd) `(yb_jumpInd ,(n (cadr t)) (sxd_from1 ,(args (caddr t)))))
-					(else (error "text: no body" t)))))
+					(else (list 'sxd_term t)))))
+		# what the call of an item of `equation` comes to
+		(define (value-of item) (let loop ((s (last (cadr item) #f))) (if (eq? (car s) 'wi) (loop (caddr s)) (caddr s))))
+		# of the call T of `cg-words`: (TYPES . PROOF) that it decodes to them
+		(define (words-of env t)
+			# the numbers that it goes through and the lists that it appends, as (TYPING . PROOF)
+			(let* ((ns (let loop ((t (cadr t)))
+						(cons (cons (list 'sx_isNat t) (sxb-isnat (number-of t))) (if (equal? t '(sx_Z)) '() (loop (cadr t))))))
+					(ls (let loop ((k (quotient (number-of (cadr t)) 2)) (l '(sx_Nil)) (p 'sx_isList__BTy_Nil))
+						(cons (cons `(sx_isList (sxt_BTy) ,l) `(ax_mp ,p sx_isList__BTyInst))
+							(if (= k 0) '() (loop (- k 1) `(sx_Cons ,ty64 ,l) `(ax_mp ,p (ax_mp obl_isTy64 sx_isList__BTy_Cons)))))))
+					(hyps (append ns ls)) (words (equation env (list 'none '() (map car hyps) t)))
+					(typed (let loop ((l (value-of words))) (if (equal? l '(sx_Nil)) '((La1i sx_isList__BTy_Nil) . (La1i sxd_tyNil))
+						(let ((r (loop (caddr l))))
+							(cons `(sylc sx_isList__BTy_Cons (La1i obl_isTy64) ,(car r)) `(mEqTrd (sylc sxd_tyCons (La1i obl_isTy64) ,(car r)) (sylc sxd_consEq (La1i obl_ty64) ,(cdr r)))))))))
+				(cons (word-types (number-of (cadr t))) `(mEqTrd (Lsyl congr_sxd_ty (La1i ,(fold (λ (p h) `(ax_mp ,(cdr h) ,p)) (caddr words) hyps))) ,(cdr typed)))))
+		# The text of a body: the item NAME, that HYPS, typings of VARS, imply what `sxd_term CALL` is, where the calls of SHUT, and those
+		# bodies that FACTS have, stay
+		(define (body-text env name vars hyps call facts . shut)
+			(let* ((item (apply equation (cons env (cons (list 'none vars hyps call) shut)))) (n (length hyps)) (value (value-of item))
+					(hyp (λ (i) (if (= n 1) 'Lid (if (= i 1) (up (- n 1)) (at (- n 1) (- i 1))))))
+					(is (fold (λ (p i) `(Lmpd ,(hyp i) ,p)) `(La1i ,(caddr item)) (iota 1 1 (+ n 1)))))
+				(list 'local
+					(list 'theorem name (map (λ (x) (list 'reg x 'class '())) vars) '()
+						(foldr (λ (h acc) (list 'wi h acc)) (list 'wceq (list 'sxd_term call) (body-of '() value)) hyps))
+					(fold (λ (p _) `(exp ,p)) `(mEqTrd (Lsyl congr_sxd_term ,is) ,(cdr ((decoder facts) value))) (iota 1 1 n)))))
 		# the types that a body T makes `code` values of
 		(define (codes-in t)
 			(case (car t)
@@ -194,26 +241,10 @@
 						(else (error "decode: no body" t))))))
 		(define (text-of env name vars hyps call facts values . more)
 			(define given (if (null? more) '() (cdr more)))
-			(define (row hyps t) (equation env (list 'none vars hyps t)))
-			(define (value item) (let loop ((s (last (cadr item) #f))) (if (eq? (car s) 'wi) (loop (caddr s)) (caddr s))))
-			(define (eq item hyps) `(La1i ,(fold (λ (p h) `(ax_mp ,(cdr h) ,p)) (caddr item) hyps)))
-			# of a call of `cg-words`: (TYPES . PROOF) that it decodes to them
-			(define (types-of t) (if (equal? t '(sx_Nil)) '((mz) . (La1i sxd_tyNil)) (words-of t)))
-			(define (words-of t)
-				# the numbers that it goes through and the lists that it appends, as (TYPING . PROOF)
-				(let* ((ns (let loop ((t (cadr t)))
-							(cons (cons (list 'sx_isNat t) (sxb-isnat (number-of t))) (if (equal? t '(sx_Z)) '() (loop (cadr t))))))
-						(ls (let loop ((k (quotient (number-of (cadr t)) 2)) (l '(sx_Nil)) (p 'sx_isList__BTy_Nil))
-							(cons (cons `(sx_isList (sxt_BTy) ,l) `(ax_mp ,p sx_isList__BTyInst))
-								(if (= k 0) '() (loop (- k 1) `(sx_Cons ,ty64 ,l) `(ax_mp ,p (ax_mp obl_isTy64 sx_isList__BTy_Cons)))))))
-						(words (row (map car (append ns ls)) t))
-						(typed (let loop ((l (value words))) (if (equal? l '(sx_Nil)) '((La1i sx_isList__BTy_Nil) . (La1i sxd_tyNil))
-							(let ((r (loop (caddr l))))
-								(cons `(sylc sx_isList__BTy_Cons (La1i obl_isTy64) ,(car r)) `(mEqTrd (sylc sxd_tyCons (La1i obl_isTy64) ,(car r)) (sylc sxd_consEq (La1i obl_ty64) ,(cdr r)))))))))
-					(cons (word-types (number-of (cadr t))) `(mEqTrd (Lsyl congr_sxd_ty ,(eq words (append ns ls))) ,(cdr typed)))))
+			(define (types-of t) (if (equal? t '(sx_Nil)) '((mz) . (La1i sxd_tyNil)) (words-of env t)))
 			# a call without arguments is opened first, as `equation` leaves it
-			(let* ((block-eq (row (map car given) (cond ((pair? more) (car more)) ((null? (cdr call)) (list-ref (env-term env (car call)) 5)) (else call))))
-					(block-is (fold (λ (p g) `(Lmpd ,(cdr g) ,p)) (eq block-eq '()) given)) (block (value block-eq)) (body (caddr block))
+			(let* ((block-eq (equation env (list 'none vars (map car given) (cond ((pair? more) (car more)) ((null? (cdr call)) (list-ref (env-term env (car call)) 5)) (else call)))))
+					(block-is (fold (λ (p g) `(Lmpd ,(cdr g) ,p)) `(La1i ,(caddr block-eq)) given)) (block (value-of block-eq)) (body (caddr block))
 					(types (types-of (cadr block))) (numbers (map (λ (v) (cons (car v) (cddr v))) values))
 					(r (decode body (decoder facts numbers) (op-decoder facts numbers)
 						(map (λ (t) (cons t (cons `(La1i (ax_mp ,(sxb-isnat (number-of (cadr t))) cg_wordsTy)) (cdr (types-of t))))) (codes-in body)))))
