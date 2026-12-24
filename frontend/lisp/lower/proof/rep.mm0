@@ -1,0 +1,84 @@
+import "../../dialect/machine.mm0";
+import "../../../../model/yair/object/machine.mm0";
+import "../../../sx/baseline/proof/safe.mm0";
+--| How the values of the dialect lie in the store `H` of a compiled program (`../runtime.yair`). `Y` maps the list of code points of
+--| a symbol to the symbol's number. `C` maps the names of code below to the blocks of the program: a block `B` of the dialect; the
+--| end of the program; the runner, which carries out an action; and what it does with the result, a call
+def lz_ofBlock (B: class): class = $ pr mz B $;
+def lz_atEnd: class = $ pr u1 mz $;
+def lz_atRun: class = $ pr u1 u1 $;
+def lz_atThen: class = $ pr u1 u2 $;
+--| All code in slots has 3 parameters: for a lambda the continuation, `rt` and the environment; else the frame itself, `rt` and the value
+def lz_sig: class = $ yb_set (yb_set (yb_set mz mz yo_any) u1 yo_any) u2 yo_any $;
+def lz_code (C B Z: class) (.q: set): wff = $ E. q (pr B q e. C /\ Z = yo_ofCode lz_sig q) $;
+--| The `any` `X` is an object with the word `W` at octet 0; with `Z` in slot `P`; with the `N` octets `S` from octet 8 on
+def lz_word (H X W: class) (.o .r .b .s .d: set): wff = $ E. o E. r E. b E. s E. d (
+  (X = yo_ofObj o /\ yo_has H o yo_refKind r b s d) /\ mem_raw_loadRel d mz u8 W) $;
+def lz_slot (H X P Z: class) (.o .r .b .s .d: set): wff = $ E. o E. r E. b E. s E. d (
+  (X = yo_ofObj o /\ yo_has H o yo_refKind r b s d) /\ (paLT P r /\ pr P Z e. s)) $;
+def lz_octets (H X S N: class) (.o .r .b .s .d: set): wff = $ E. o E. r E. b E. s E. d (
+  (X = yo_ofObj o /\ yo_has H o yo_refKind r b s d) /\ (bytes_seq S N /\ bytes_slice d u8 N = S)) $;
+--| The words. Below `2^31` the object is a small value, `V`: `()`, `#f`, `#t`; the primitive `n`; a symbol; an integer from `-2^29` to
+--| `2^29 - 1`, twice, modulo `2^31`. From there on they are `2^31 + 16 N + K`, for the kind `K` and what it counts
+def lz_small (Y V W: class) (.n .m: set): wff = $ paLT W u80000000 /\ (
+  (V = lm_nil /\ W = Tb1 u2 \/ (V = lm_false /\ W = Tb1 (Tb0 (Tb1 u1)) \/ V = lp_true /\ W = Tb1 (Tb0 (Tb1 u2)))) \/
+  E. n (pNat n /\ (
+    (V = lm_prim n /\ W = pAdd (pMul u8 n) (Tb1 u1) \/ E. m ((V = lp_sym m /\ pr m n e. Y) /\ W = pAdd (pMul u8 n) u1)) \/
+    paLT n u20000000 /\ (V = lp_nat n /\ W = pMul u2 n \/ V = lp_neg n /\ pAdd W (pMul u2 (ms n)) = u80000000)))) $;
+def lz_heap (K N: class): class = $ pAdd u80000000 (pAdd (pMul u10 N) K) $;
+def lz_isPair: class = $ lz_heap u1 mz $;
+def lz_isClosure (N: class): class = $ lz_heap (Tb1 u1) N $;
+def lz_isBytes (N: class): class = $ lz_heap (Tb1 u2) N $;
+def lz_isTyped: class = $ lz_heap (Tb1 (Tb1 u1)) mz $;
+def lz_isArgs (N: class): class = $ lz_heap (Tb1 u4) N $;
+def lz_isGroup: class = $ lz_heap (Tb1 (Tb1 u2)) mz $;
+def lz_isCont: class = $ lz_heap (Tb1 (Tb0 (Tb1 u1))) mz $;
+--| The 5 relations, as the members of 1 inductive class: `X` is the value `V`; the environment `G`; the continuation `K`; its slots from
+--| `P` on are the values of the list `A`; what the map `D` has for the names from `P` on, each in the slot of its number
+def lz_mValue (X V: class): class = $ pr mz (pr X V) $;
+def lz_mEnv (X G: class): class = $ pr u1 (pr X G) $;
+def lz_mCont (X K: class): class = $ pr u2 (pr X K) $;
+def lz_mList (X P A: class): class = $ pr (Tb1 u1) (pr (pr X P) A) $;
+def lz_mNames (X P D: class): class = $ pr u4 (pr (pr X P) D) $;
+def lz_valueRow (Y C H: class) (i y: set) (.x .v .w .z .a .c .n .b .r .g .h: set): wff = $ E. x (
+  E. v E. w (y = lz_mValue x v /\ (lz_word H x w /\ lz_small Y v w)) \/
+  E. v E. w E. a E. c ((y = lz_mValue x (lm_pair v w) /\ lz_word H x lz_isPair) /\
+    ((lz_slot H x mz a /\ lz_mValue a v e. i) /\ (lz_slot H x u1 c /\ lz_mValue c w e. i))) \/
+  E. v E. w E. a E. c ((y = lz_mValue x (lp_typed v w) /\ lz_word H x lz_isTyped) /\
+    ((lz_slot H x mz a /\ lz_mValue a v e. i) /\ (lz_slot H x u1 c /\ lz_mValue c w e. i))) \/
+  E. v E. n (y = lz_mValue x (lp_bytes v) /\ (lz_word H x (lz_isBytes n) /\ lz_octets H x v n)) \/
+  E. n E. b E. r E. g E. h E. z E. c ((y = lz_mValue x (lm_clo n b r g) /\ lz_word H x (lz_isClosure n)) /\
+    ((lz_slot H x mz c /\ lz_code C (lz_ofBlock b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. i))))) $;
+--| The frame of a group has a closure for each lambda, and each of these points back to the frame. That cycle is why this row only
+--| says what the slots are: as members `lz_mValue` they would need the frame first, and the least class would have no group
+def lz_member (C H X J N B: class) (.z .c: set): wff = $ E. z E. c ((lz_slot H X (ms J) z /\ lz_word H z (lz_isClosure N)) /\
+  ((lz_slot H z mz c /\ lz_code C (lz_ofBlock B) c) /\ lz_slot H z u1 X)) $;
+--| Nothing reads the environment around all others, so it may be anything
+def lz_envRow (C H: class) (i y: set) (.x .g .z .a .n .r .j .b: set): wff = $ E. x (y = lz_mEnv x lm_nil \/ E. g E. z (
+  (lz_slot H x mz z /\ lz_mEnv z g e. i) /\ (
+    E. a E. n ((y = lz_mEnv x (lm_pair (ll_args a) g) /\ lz_word H x (lz_isArgs n)) /\ (ll_drop a n lm_nil /\ lz_mList x u1 a e. i)) \/
+    E. r ((y = lz_mEnv x (lm_pair (ll_group r) g) /\ lz_word H x lz_isGroup) /\
+      A. j A. n A. b (pr j (pr n b) e. r -> lz_member C H x j n b))))) $;
+def lz_contRow (C H: class) (i y: set) (.x .c .q .b .d .k .z .f .u: set): wff = $ E. x E. c E. q (
+  (lz_word H x lz_isCont /\ (lz_slot H x mz c /\ lz_code C q c)) /\ (
+    (q = lz_atEnd /\ y = lz_mCont x mz) \/
+    E. b E. d ((q = lz_ofBlock b /\ y = lz_mCont x (pr b d)) /\ lz_mNames x u1 d e. i) \/
+    E. k E. z ((q = lz_atRun /\ y = lz_mCont x (pr lm_kRun k)) /\ (lz_slot H x u1 z /\ lz_mCont z k e. i)) \/
+    E. f E. k E. u E. z ((q = lz_atThen /\ y = lz_mCont x (pr (lm_kThen f) k)) /\
+      ((lz_slot H x u1 u /\ lz_mValue u f e. i) /\ (lz_slot H x u2 z /\ lz_mCont z k e. i))))) $;
+def lz_partRow (H: class) (i y: set) (.x .p .v .a .z .d .w .t .q: set): wff = $ E. x E. p (
+  y = lz_mList x p lm_nil \/
+  E. v E. a E. z (y = lz_mList x p (lm_pair v a) /\ ((lz_slot H x p z /\ lz_mValue z v e. i) /\ lz_mList x (ms p) a e. i)) \/
+  E. d (y = lz_mNames x p d /\ ~ E. q E. w (pr q w e. d /\ ~ paLT q p)) \/
+  E. d E. v E. t E. z ((y = lz_mNames x p d /\ A. w (pr p w e. d <-> w = pr t v)) /\ ((lz_slot H x p z /\ lz_mNames x (ms p) d e. i) /\
+    (t = ll_value /\ lz_mValue z v e. i \/ (t = ll_env /\ lz_mEnv z v e. i \/ t = ll_cont /\ lz_mCont z v e. i))))) $;
+def lz_repRule (Y C H: class) (.i .y: set): class = $ relationClass i y (
+  (lz_valueRow Y C H i y \/ lz_envRow C H i y) \/ (lz_contRow C H i y \/ lz_partRow H i y)) $;
+def lz_rep (Y C H X V: class): wff = $ sx_ind (lz_repRule Y C H) (lz_mValue X V) $;
+def lz_env (Y C H X G: class): wff = $ sx_ind (lz_repRule Y C H) (lz_mEnv X G) $;
+def lz_cont (Y C H X K: class): wff = $ sx_ind (lz_repRule Y C H) (lz_mCont X K) $;
+--| The store `I` has all objects of `H` as they are. While the program fills a new object, `H` is the store without it
+def lz_grows (H I: class) (.o .v: set): wff = $ A. o A. v (pr o v e. H -> pr o v e. I) $;
+theorem lz_repKeep (Y C H I X V: class): $ lz_grows H I -> lz_rep Y C H X V -> lz_rep Y C I X V $;
+theorem lz_envKeep (Y C H I X G: class): $ lz_grows H I -> lz_env Y C H X G -> lz_env Y C I X G $;
+theorem lz_contKeep (Y C H I X K: class): $ lz_grows H I -> lz_cont Y C H X K -> lz_cont Y C I X K $;
