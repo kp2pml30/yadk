@@ -1,4 +1,4 @@
-import "../../amd64-bootstrap/proof/csop.mm0";
+import "below.mm0";
 import "baseop.mm0";
 --| `REX.W 0F B6 /r`: MOVZX of the octet `U` at the register `B`, and of the low octet of it
 theorem abl_goLoadOctet (G: wff) (N X W J B U: class) (p r k: set) {s: set} (hw: $ G -> abl_atCode N W p k $)

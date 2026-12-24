@@ -9,6 +9,7 @@
 		(only (backend amd64-baseline proof letops) word-type)
 		(only (backend amd64-baseline proof tac) by-op)
 		(only (backend amd64-baseline proof silent) call inversion)
+		(prefix (only (backend amd64-bootstrap proof dosite) F) backend/amd64-bootstrap/proof/dosite:)
 		(prefix (only (backend amd64-baseline proof opnames) F) backend/amd64-baseline/proof/opnames:)
 		(prefix (only (backend amd64-baseline proof silent) F) backend/amd64-baseline/proof/silent:)
 		(prefix (only (backend amd64-baseline proof onward) F) backend/amd64-baseline/proof/onward:)
@@ -16,6 +17,7 @@
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/dos"))
+		(import-unit F backend/amd64-bootstrap/proof/dosite:F)
 		(import-unit F backend/amd64-baseline/proof/opnames:F)
 		(import-unit F backend/amd64-baseline/proof/silent:F)
 		(import-unit F backend/amd64-baseline/proof/onward:F)

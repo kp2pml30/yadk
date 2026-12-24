@@ -1,3 +1,4 @@
+import "../../amd64-bootstrap/proof/dosite.mm0";
 import "opnames.mm0";
 import "silent.mm0";
 import "onward.mm0";

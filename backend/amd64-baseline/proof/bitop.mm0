@@ -1,4 +1,5 @@
 import "../../amd64-bootstrap/proof/form.mm0";
+import "../../amd64-bootstrap/proof/opcmp.mm0";
 import "../../amd64-bootstrap/proof/opstore1.mm0";
 import "octetop.mm0";
 import "operand.mm0";

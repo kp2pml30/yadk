@@ -7,12 +7,14 @@
 		(only (bootstrap sx lib context) tr mp* sym)
 		(only (backend amd64-bootstrap proof sx lits) nat)
 		(prefix (only (backend amd64-bootstrap proof sx fop) F) backend/amd64-bootstrap/proof/sx/fop:)
+		(prefix (only (backend amd64-bootstrap proof valzero) F) backend/amd64-bootstrap/proof/valzero:)
 		(prefix (only (backend amd64-baseline proof toeqs) F) backend/amd64-baseline/proof/toeqs:)
 		(prefix (only (backend amd64-baseline proof memop) F) backend/amd64-baseline/proof/memop:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/opstate"))
 		(import-unit F backend/amd64-bootstrap/proof/sx/fop:F)
+		(import-unit F backend/amd64-bootstrap/proof/valzero:F)
 		(import-unit F backend/amd64-baseline/proof/toeqs:F)
 		(import-unit F backend/amd64-baseline/proof/memop:F)
 		(define same '(La1i mEqId))
@@ -46,7 +48,7 @@
 					(mpbird (Lsyl ordLtCongR ,whole)
 						(abp_ltLe ,(pth g 'anr 'anl) ,pow (sylc pMulNat ,pow ,pow) ,(pth g 'anr 'anr) ,(mp* 'abpT_mulGe pow pow `(Lsyl abpT_pwPos ,d))))))))))
 		(theorem F pub abl_bvIs ((N class) (w set) (bound n set)) #"pNat N /\ yb_bv w = yb_bv N -> w = N"
-			`(!! opsUse n (Lsyl abpD_natSet anl) ,(tr `(Lsyl anr (xInjD (xSetN pZeroNat) xSetS (xSetN pZeroNat) xSetS ,(tr '(Lsyl anr anl) (sym '(Lsyl abp_csBvC anr))))) 'anr)))
+			`(!! opsUse n (Lsyl abpD_natSet anl) ,(tr `(Lsyl anr (xInjD (xSetN pZeroNat) xSetS (xSetN pZeroNat) xSetS ,(tr '(Lsyl anr anl) (sym '(Lsyl congr_yb_bv anr))))) 'anr)))
 		(theorem F abl_widthsIs ((E G class) (bound y t v n set))
 			#"abl_widths E G <-> A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n))) /\ abl_typed G" 'biid)
 		(theorem F abl_widthCg ((D A B S T class)) #"A = B /\ S = T -> ((paLT mz (natv (ab_width D A)) -> S = yb_bv (natv (ab_width D A))) <-> (paLT mz (natv (ab_width D B)) -> T = yb_bv (natv (ab_width D B))))"
@@ -64,7 +66,7 @@
 			(let* ((nI (pth 'anl 'anl 'anl)) (nY (pth 'anl 'anl 'anr)) (as (mp* 'abs_asT nI (pth 'anl 'anr 'anl) nY (pth 'anr 'anl))) (is `(Lsyl natvEq ,(snd as))))
 				`(Lsyl (!! abl_bvIs n) (iand (Lsyl natvNat ,nI) ,(tr `(Lmpd (mpbid (Lsyl ordLtCongR ,is) ,(pth as 'anl 'anl))
 						(Lsyl (!! abl_widthAt y t v n) (iand ,(pth 'anl 'anr 'anr) (iand (iand ,nY (iand (La1i (xSetP (xSetN pZeroNat) xSetS)) (La1i xSetS))) ,(pth 'anr 'anr)))))
-					(sym `(Lsyl abp_csBvC ,is)))))))
+					(sym `(Lsyl congr_yb_bv ,is)))))))
 
 		# -- Around the op
 

@@ -11,6 +11,7 @@
 		(only (backend amd64-baseline proof does) c-i c-p c-code raw two)
 		(only (backend amd64-baseline proof doesconst) octet rest)
 		(prefix (only (backend amd64-bootstrap proof form) F) backend/amd64-bootstrap/proof/form:)
+		(prefix (only (backend amd64-bootstrap proof opcmp) F) backend/amd64-bootstrap/proof/opcmp:)
 		(prefix (only (backend amd64-bootstrap proof opstore1) F) backend/amd64-bootstrap/proof/opstore1:)
 		(prefix (only (backend amd64-baseline proof octetop) F) backend/amd64-baseline/proof/octetop:)
 		(prefix (only (backend amd64-baseline proof operand) F) backend/amd64-baseline/proof/operand:)
@@ -19,6 +20,7 @@
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/bitop"))
 		(import-unit F backend/amd64-bootstrap/proof/form:F)
+		(import-unit F backend/amd64-bootstrap/proof/opcmp:F)
 		(import-unit F backend/amd64-bootstrap/proof/opstore1:F)
 		(import-unit F backend/amd64-baseline/proof/octetop:F)
 		(import-unit F backend/amd64-baseline/proof/operand:F)

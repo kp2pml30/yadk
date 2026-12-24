@@ -8,10 +8,12 @@
 		(only (backend amd64-bootstrap proof sx lits) nat)
 		(only (bootstrap sx-compiler decode bridge) sxb-natv)
 		(only (backend amd64-baseline proof letops) word-type)
+		(prefix (only (backend amd64-bootstrap proof valforget) F) backend/amd64-bootstrap/proof/valforget:)
 		(prefix (only (backend amd64-baseline proof letops) F) backend/amd64-baseline/proof/letops:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/doops"))
+		(import-unit F backend/amd64-bootstrap/proof/valforget:F)
 		(import-unit F backend/amd64-baseline/proof/letops:F)
 
 		(def F abl_atDo ((N V Ls S Z D H M F R K class)) wff
