@@ -26,6 +26,12 @@ theorem yl_noTrapQuiet (P T P2 N Q R K W F: class) {b c h m g j e u l s: set}: $
 --| Every pass and backend keeps a clean program clean
 theorem yl_cleanRefines (T S F: class): $ refines T S -> yl_clean S F -> yl_clean T F $;
 --| So does a library, if no call causes an event of `F`
+theorem yl_cleanRows (P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R M Y O S F: class)
+  (links: $ yl_linksRows P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R $)
+  (part: $ yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $)
+  (safe: $ yl_safe (yl_start P1 M) (yl_step P1 M Y O S) $)
+  (none: $ yl_harmless (yl_flat C1) F $) (clean: $ yl_clean (yl_traces P1 M Y O S) F $):
+  $ yl_clean (yl_traces (yl_or P1 P2) N X Q R) F $;
 theorem yl_cleanLink (P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S F: class)
   (links: $ yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R $)
   (part: $ yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $)

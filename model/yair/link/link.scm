@@ -9,12 +9,12 @@
 		(only (model yair link rel) state-set wait-set types-set row-set at-set ans-set ans-end or-in or-cases map-ex n-fits with-body)
 		(only (model yair link run) nil-set set-eq)
 		(prefix (only (model yair link widen) F) model/yair/link/widen:)
-		(prefix (only (model yair link cause) F) model/yair/link/cause:))
+		(prefix (only (model yair link rows) F) model/yair/link/rows:))
 	(export F)
 	(begin
 		(define F (unit "model/yair/link/link"))
 		(import-unit F model/yair/link/widen:F)
-		(import-unit F model/yair/link/cause:F)
+		(import-unit F model/yair/link/rows:F)
 		(def F yl_ownEvents ((Q1 R1 Q R class) (dummy e set)) wff
 			#"A. e (yl_eventOf Q1 R1 e -> ~ yl_low Q R e)")
 		(def F local ylKeeps ((K Q R class) (dummy u l e set)) wff
@@ -27,6 +27,10 @@
 			#"A. b A. c A. h A. m A. g A. j A. e A. u A. l A. s ( (((pr b (pr (yb_types g) c) e. N /\ (yl_fun g /\ yo_enters P2 b g j)) /\ (pr c (pr (yl_at h m g) e) e. Q /\ yl_ready P R c (pr h m) g)) /\ pr u l e. K) /\ s = yo_state h m g j -> ~ run_ub T s /\ A. x A. y (x = pr s l /\ iterEdge x y (run_step T) -> yl_until T K (yl_answers P R K c h m g (pr e u)) (pr e u) y))")
 		(def F yl_links ((P1 P2 N1 X1 Q1 R1 C1 N X Q R class)) wff
 			#"yl_names P1 P2 N1 X1 Q1 R1 N X Q R /\ (yl_ownEvents Q1 R1 Q R /\ yl_does (yl_lo P1 P2 N) (yl_loStep P1 P2 N X Q R) P2 N1 Q1 R1 (yl_cause Q1 R1 C1))")
+		(def F yl_linksRows ((P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R class)) wff
+			#"yl_names P1 P2 N1 X1 Q1 R1 N X Q R /\ (yl_ownEvents Q1 R1 Q R /\ yl_does (yl_lo P1 P2 N) (yl_loStep P1 P2 N X Q R) P2 N1 Q1 R1 (yl_rows Q1 R1 C1 B1))")
+		(theorem F ylDoesK ((P T P2 N Q R J K class)) #"J = K -> (yl_does P T P2 N Q R J <-> yl_does P T P2 N Q R K)" (proof (by congr)))
+		(theorem F ylRefinesK ((S T J K class)) #"J = K -> (refines S (yl_img J T) <-> refines S (yl_img K T))" (proof (by congr)))
 		# the same for any relation of histories, and what is asked of it
 		(def F local ylLinks ((P1 P2 N1 X1 Q1 R1 N X Q R K class)) wff
 			#"yl_names P1 P2 N1 X1 Q1 R1 N X Q R /\ ((yl_ownEvents Q1 R1 Q R /\ ylKeeps K Q1 R1) /\ yl_does (yl_lo P1 P2 N) (yl_loStep P1 P2 N X Q R) P2 N1 Q1 R1 K)")
@@ -354,9 +358,9 @@
 
 		# What the import says of the events of the library gives K, and the client may know a part of the interfaces only
 		(define fits '(ax_mp links (Lsyl anl (Lsyl anl anl))))
-		(theorem F ylLinksOf ((P1 P2 N1 X1 Q1 R1 C1 N X Q R class) (links #"yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R")) #"ylLinks P1 P2 N1 X1 Q1 R1 N X Q R (yl_cause Q1 R1 C1)"
+		(theorem F ylLinksOf ((P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R class) (links #"yl_linksRows P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R")) #"ylLinks P1 P2 N1 X1 Q1 R1 N X Q R (yl_rows Q1 R1 C1 B1)"
 			(named '(iani (ax_mp links anl) (iani
-						(iani (ax_mp links (Lsyl anl anr)) (iani ylCauseNil (!! ax_gen u (!! ax_gen l (!! ax_gen e (exp yl_causeKeeps))))))
+						(iani (ax_mp links (Lsyl anl anr)) (iani yl_rowsNil2 (!! ax_gen u (!! ax_gen l (!! ax_gen e (exp yl_rowsKeeps2))))))
 						(ax_mp links (Lsyl anr anr))))))
 		(theorem F ylNamesOf ((P1 P2 N1 N class) (b s c set)) #"yl_fits P1 P2 N1 N -> pr b (pr s c) e. yl_or N1 N -> ~ yl_has P1 b"
 			`(exp (inotda ,(split (or-cases (vars 3) 'anlr)
@@ -364,14 +368,26 @@
 						`(Lmpd (Lsyl (yoHasI ,(vars 2)) anr) (sylc ylFits1N ,(fst (fst 'anl)) ,(snd 'anl)))))))
 		(define names `(!! ax_gen b (!! ax_gen s (!! ax_gen c (ax_mp ,fits ylNamesOf)))))
 		(define start `(ax_mp ,fits ,(snd (snd '(bi1i (!! ylFitsAt b s c k))))))
-		(theorem F pub yl_link ((P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S class) (links #"yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R")
+		(theorem F pub yl_linksAre ((P1 P2 N1 X1 Q1 R1 C1 N X Q R class) (bound k set)) #"yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R <-> yl_linksRows P1 P2 N1 X1 Q1 R1 (yl_any C1) {k | T.} N X Q R"
+			(named '(ax_mp tru (aneq2d (aneq2d (La1i (ax_mp yl_causeIs ylDoesK)))))))
+		(theorem F pub yl_linkRows ((P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R M Y O S class) (links #"yl_linksRows P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R")
 				(part #"yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R)") (safe #"yl_safe (yl_start P1 M) (yl_step P1 M Y O S)"))
-			#"refines (yl_traces (yl_or P1 P2) N X Q R) (yl_img (yl_cause Q1 R1 C1) (yl_traces P1 M Y O S))"
+			#"refines (yl_traces (yl_or P1 P2) N X Q R) (yl_img (yl_rows Q1 R1 C1 B1) (yl_traces P1 M Y O S))"
 			(named `(ax_mp (!! yl_widen b s c k part ,names ,start safe)
 					(ax_mp (ylLinkK (ylLinksOf links) (!! yl_widenSafe b s c k part ,names ,start safe))
-						(yl_imgTrans ylCauseNil (ax_mp (iani part (iani ,names ,start)) ylWideNil))))))
-		(theorem F pub yl_linkSafe ((P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S class) (links #"yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R")
+						(yl_imgTrans yl_rowsNil2 (ax_mp (iani part (iani ,names ,start)) ylWideNil))))))
+		(theorem F pub yl_linkSafeRows ((P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R M Y O S class) (links #"yl_linksRows P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R")
 				(part #"yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R)") (safe #"yl_safe (yl_start P1 M) (yl_step P1 M Y O S)"))
 			#"yl_safe (yl_start (yl_or P1 P2) N) (yl_loStep P1 P2 N X Q R)"
 			(named `(ylLinkSafeK (ylLinksOf links) (!! yl_widenSafe b s c k part ,names ,start safe))))
+		# The rows of a list of causes
+		(define rows '(ax_mp links (bi1i (!! yl_linksAre k))))
+		(theorem F pub yl_link ((P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S class) (links #"yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R")
+				(part #"yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R)") (safe #"yl_safe (yl_start P1 M) (yl_step P1 M Y O S)"))
+			#"refines (yl_traces (yl_or P1 P2) N X Q R) (yl_img (yl_cause Q1 R1 C1) (yl_traces P1 M Y O S))"
+			(named `(ax_mp (yl_linkRows ,rows part safe) (bi2i (ax_mp yl_causeIs ylRefinesK)))))
+		(theorem F pub yl_linkSafe ((P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S class) (links #"yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R")
+				(part #"yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R)") (safe #"yl_safe (yl_start P1 M) (yl_step P1 M Y O S)"))
+			#"yl_safe (yl_start (yl_or P1 P2) N) (yl_loStep P1 P2 N X Q R)"
+			(named `(yl_linkSafeRows ,rows part safe)))
 ))

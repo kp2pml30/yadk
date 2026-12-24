@@ -134,12 +134,18 @@
 		# The theorems
 		(theorem F pub yl_cleanRefines ((T S F class)) #"refines T S -> yl_clean S F -> yl_clean T F"
 			(named `(exp (!! iald h1 (!! iald e1 (exp (Lmpd (iand (Lmpd ,(fst 'anr) (Lsyl refines_at ,(fst (up 1)))) ,(snd 'anr)) ,(all-of '(h1 e1) (snd (up 1))))))))))
+		(theorem F pub yl_cleanRows ((P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R M Y O S F class) (links #"yl_linksRows P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R")
+				(part #"yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R)") (safe #"yl_safe (yl_start P1 M) (yl_step P1 M Y O S)")
+				(none #"yl_harmless (yl_flat C1) F") (clean #"yl_clean (yl_traces P1 M Y O S) F"))
+			#"yl_clean (yl_traces (yl_or P1 P2) N X Q R) F"
+			(named `(!! ax_gen h1 (!! ax_gen e1 ,(uses '(u1) '(Lsyl (bi1i (!! ylImgAt u1)) (Lsyl (ax_mp (yl_linkRows links part safe) refines_at) anl))
+				(el `(Lsyl (!! yl_causeHas f1) (iand (Lsyl yl_rowsFlat ,(snd 'anr)) ,(snd (up 1)))) (el-or
+					(leaf `(Lmpd (iand ,(fst (at 2 1)) anr) ,(all-of '(u1 e1) '(La1i clean))))
+					(el-ex '(f1) (leaf `(Lmpd ,(snd 'anr) ,(all-of '(f1 e1) '(La1i none))))))))))))
 		(theorem F pub yl_cleanLink ((P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S F class) (links #"yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R")
 				(part #"yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R)") (safe #"yl_safe (yl_start P1 M) (yl_step P1 M Y O S)")
 				(none #"yl_harmless C1 F") (clean #"yl_clean (yl_traces P1 M Y O S) F"))
 			#"yl_clean (yl_traces (yl_or P1 P2) N X Q R) F"
-			(named `(!! ax_gen h1 (!! ax_gen e1 ,(uses '(u1) '(Lsyl (bi1i (!! ylImgAt u1)) (Lsyl (ax_mp (yl_link links part safe) refines_at) anl))
-				(el `(Lsyl (!! yl_causeHas f1) (iand ,(snd 'anr) ,(snd (up 1)))) (el-or
-					(leaf `(Lmpd (iand ,(fst (at 2 1)) anr) ,(all-of '(u1 e1) '(La1i clean))))
-					(el-ex '(f1) (leaf `(Lmpd ,(snd 'anr) ,(all-of '(f1 e1) '(La1i none))))))))))))
+			(named `(yl_cleanRows (ax_mp links (bi1i (!! yl_linksAre k))) part safe
+				(!! ax_gen f1 (!! ax_gen e1 (Lsyl (ax_mp tru ,(all-of '(f1 e1) '(La1i none))) yl_flatAny))) clean)))
 ))
