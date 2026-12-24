@@ -1,0 +1,11 @@
+import "leap.mm0";
+import "back.mm0";
+import "../../amd64-bootstrap/proof/callbot.mm0";
+--| At a system call of a let the bottom is undefined, or the process has a step and each one is matched by the bottom, with
+--| the same event, to a state where the process is ahead again
+theorem abj_call (V B L Ls: class) (b e c p r k m g j: set) {w y: set}:
+  $ ((((abl_bodiesOk V B L Ls /\ ((sx_isLabels Ls /\ abs_lb Ls) /\ (pNat (x_len V) /\ ~ paLT u10000000 (pAdd u400000 (x_len V))))) /\ xSet V) /\
+    (abp_ybEnv g /\ (abl_mem (x_len V) V m r k /\ (abp_cSys V p /\ pNat p)))) /\ abl_atCall V B Ls g j p r k) /\ b = yb_state m g j ->
+  (E. w pr (elf_state p r k) w e. (elf_regStep (x_len V)) /\ (pr (elf_state p r k) (pr e c) e. (elf_regStep (x_len V)) ->
+    E. y (pr b (pr e y) e. (yb_step (sxd_prog B) L) /\ abl_ahead (elf_regStep (x_len V)) (yb_step (sxd_prog B) L) (abl_rel (x_len V) V B L Ls) c y))) \/
+  run_ub (yb_step (sxd_prog B) L) b $;
