@@ -16,6 +16,10 @@
 		(def F ll_dropRule ((dummy i y v a j t set)) class
 			#"relationClass i y (E. a y = pr a (pr mz a) \/ E. v E. a E. j E. t (pr a (pr j t) e. i /\ y = pr (lm_pair v a) (pr (pAdd j u1) t)))")
 		(def F ll_drop ((A I T class)) wff #"sx_ind ll_dropRule (pr A (pr I T))")
+		(def F ll_count ((R N class)) class #"pr R N")
+		(def F ll_takesRule ((dummy i y v a r n c set)) class
+			#"relationClass i y (y = pr lm_nil (pr (ll_count mz mz) lm_nil) \/ E. a y = pr a (pr (ll_count u1 mz) (lm_one a)) \/ E. v E. a E. r E. n E. c (pr a (pr (ll_count r n) c) e. i /\ y = pr (lm_pair v a) (pr (ll_count r (pAdd n u1)) (lm_pair v c))))")
+		(def F ll_takes ((A N C class)) wff #"sx_ind ll_takesRule (pr A (pr N C))")
 		(def F ll_look ((G I J V class) (dummy t a u r n b set)) wff
 			#"E. t (E. a E. u (ll_drop G I (lm_pair (ll_args a) t) /\ ll_drop a J (lm_pair V u)) \/ E. r E. n E. b (ll_drop G I (lm_pair (ll_group r) t) /\ (pr J (pr n b) e. r /\ V = lm_clo n b r t)))")
 		(def F ll_within ((R G H class)) wff #"R = mz /\ H = G \/ ~ R = mz /\ H = lm_pair (ll_group R) G")
@@ -40,8 +44,8 @@
 			#"E. d (E. x E. f E. j E. v (S = ll_run d (yb_let x f j) /\ (ll_op P d f v /\ T = ll_run (yb_set d x v) j)) \/ E. c E. j E. m (S = ll_run d (yb_branch c j m) /\ (yb_at d c (yb_bv u1) u1 /\ T = ll_run d j \/ yb_at d c (yb_bv u1) mz /\ T = ll_run d m)) \/ E. c E. x E. k E. v (S = ll_run d (ll_return c x) /\ ((yb_at d c ll_cont k /\ yb_at d x ll_value v) /\ T = lm_rt (lm_one v) k)) \/ E. f E. l E. c E. k E. v E. a (S = ll_run d (ll_apply f l c) /\ ((yb_at d c ll_cont k /\ (yb_at d f ll_value v /\ ll_list d l a)) /\ T = lm_ap v a k)))")
 		(def F ll_rtStep ((P S T class) (dummy v b d j set)) wff
 			#"E. v E. b E. d E. j (S = lm_rt (lm_one v) (pr b d) /\ (ll_enters P b (ll_resume d v) j /\ T = ll_run (ll_resume d v) j))")
-		(def F ll_apStep ((P S T class) (dummy n b r g a k h j set)) wff
-			#"E. n E. b E. r E. g E. a E. k E. h E. j (S = lm_ap (lm_clo n b r g) a k /\ ((ll_drop a n lm_nil /\ ll_within r g h) /\ (ll_enters P b (ll_entry (lm_pair (ll_args a) h) k) j /\ T = ll_run (ll_entry (lm_pair (ll_args a) h) k) j)))")
+		(def F ll_apStep ((P S T class) (dummy n b r g a k c h j set)) wff
+			#"E. n E. b E. r E. g E. a E. k E. c E. h E. j (S = lm_ap (lm_clo n b r g) a k /\ ((ll_takes a n c /\ ll_within r g h) /\ (ll_enters P b (ll_entry (lm_pair (ll_args c) h) k) j /\ T = ll_run (ll_entry (lm_pair (ll_args c) h) k) j)))")
 		(def F ll_thenStep ((S T class) (dummy v f k set)) wff
 			#"E. v E. f E. k (S = lm_rt (lm_one v) (pr (lm_kThen f) k) /\ T = lm_ap f (lm_one v) (pr lm_kRun k))")
 		(def F ll_go ((Q O P S E T class)) wff
