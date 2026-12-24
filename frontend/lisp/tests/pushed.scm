@@ -32,7 +32,7 @@
 (define refused
 	(list
 		(main-is "(#lambda x x)") (main-is "(#lambda (x . y) x)") (main-is "values") (main-is "(values (#quote 1))") (main-is "(apply car (#quote ((1))))")
-		(main-is "(call-with-values car cdr)") (main-is "(#letrec ((f (#lambda x x))) f)")))
+		(main-is "(call-with-values car cdr)") (main-is "(#letrec ((f (#lambda x x))) f)") (main-is "(#quote (1 . 2))")))
 # no programs
 (define none
 	(list
@@ -62,7 +62,7 @@
 		(cons 'bytes (quoted "#u8()" "#u8(1 255)"))
 		(cons 'typed (quoted "\"s\"" "\"\""))
 		(cons 'name (quoted "a" "pure" "op")) (cons 'octet (quoted "0" "1" "255")) (cons 'octets (quoted "()" "(0 255)" "(1 2 3)"))
-		(cons 'any (cons "car" (quoted "a" "write" "(1 a . 2)")))))
+		(cons 'any (cons "car" (quoted "a" "write" "(1 a (2))")))))
 # (NAME RESULT ARGUMENT ...)
 (define primitives
 	'(("cons" list any list) ("cons" any any any) ("cdr" list list) ("car" any list) ("null?" bool list) ("pair?" bool any) ("eq?" bool any any)
