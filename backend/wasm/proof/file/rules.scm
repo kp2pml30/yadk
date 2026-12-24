@@ -7,17 +7,17 @@
 		(backend object proof tac)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (bootstrap sx enc ind) F) bootstrap/sx/enc/ind:)
-		(prefix (only (model wasm wasm32 example vec) F) model/wasm/wasm32/example/vec:)
+		(prefix (only (backend wasm proof arities) F) backend/wasm/proof/arities:)
 		(prefix (only (model wasm wasm32 binary) F) model/wasm/wasm32/binary:))
 	(export F nat-of fin under behind)
 	(begin
 		(define F (unit "backend/wasm/proof/file/rules"))
 		(import-unit F model/wasm/wasm32/binary:F)
-		(import-unit F model/wasm/wasm32/example/vec:F)
+		(import-unit F backend/wasm/proof/arities:F)
 		(import-unit F bootstrap/sx/enc/ind:F)
 		(import-unit F logic/nat/peano/logic/cong:F)
-		(define F (congr-lemmas F '((pr 2 #f) (wcel 2 #t) (paLT 2 #t) (pAdd 2 #f) (pMul 2 #f) (wb_byte 3 #t) (wb_lebLast 4 #t)
-			(bytes_one 1 #f) (seq_cons 2 #f) (w32_cat 2 #f) (w32_len 1 #f) (wb_u 4 #t) (wb_instr 3 #t) (w32_if 3 #f) (w32_sig 2 #f))))
+		# besides those of the units on validity
+		(define F (congr-lemmas F '((wcel 2 #t) (pMul 2 #f) (wb_byte 3 #t) (wb_lebLast 4 #t) (w32_len 1 #f) (wb_u 4 #t) (wb_instr 3 #t))))
 
 		(theorem F pub bwr_byte ((X S N class)) #"xSet X /\ seq_of S N seq_univ -> wb_byte (seq_cons X S) X S"
 			`(iand

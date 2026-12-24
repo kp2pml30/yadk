@@ -1,0 +1,8 @@
+import "code.mm0";
+import "../arities.mm0";
+--| A function with at most `M` parameters whose code the checker takes
+def bwz_fn (T M: class) (.x: set): class = $ {x | sx_isWFunc x /\ (~ paLT (natv M) (natv (sx_arg1 x)) /\ bwk_on (sx_arg2 x) T M)} $;
+--| What the checker knows of a module that it takes
+theorem bwz_valid (M F: class): $ (sx_isNat M /\ sx_isList sxt_WFunc F) /\ bw_valid M F = sx_True ->
+  (paLT (natv M) u1000 /\ paLT (natv (list_len F)) u100000) /\
+    (bwk_env (bw_arities F (sx_B1 (sx_B1 sx_Z)) sx_noArity) M /\ sx_isList (bwz_fn (bw_arities F (sx_B1 (sx_B1 sx_Z)) sx_noArity) M) F) $;

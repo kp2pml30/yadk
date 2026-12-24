@@ -250,8 +250,6 @@
 						(exp (Lsyl bwk_noFork (iand (iand ,(up 4) ,(at 4 2)) anr)))))))))))
 		(theorem F bwk_okOn ((K E T M class)) #"(ws_isSet T /\ ws_isSet M) /\ (sx_isWCode K /\ bw_ok K E T M = sx_True) -> ~ E = sx_wNo"
 			`(mtd (La1i sxa_neTF) (exp (mEqTrd (opsSym (Lsyl (Lsyl anr anr) anl)) (mEqTrd (Lsyl bwk_okS anr) (Lmpd (Lsyl anl anl) (Lsyl bwk_okNo (Lsyl (Lsyl anl anr) anl))))))))
-		(theorem F congr_bw_ok ((A1 A2 A3 A4 B1 B2 B3 B4 class)) #"A1 = B1 /\ (A2 = B2 /\ (A3 = B3 /\ A4 = B4)) -> bw_ok A1 A2 A3 A4 = bw_ok B1 B2 B3 B4"
-			(mp4 'bw_okEq 'anl '(Lsyl anl anr) '(Lsyl anl (Lsyl anr anr)) '(Lsyl anr (Lsyl anr anr))))
 		(theorem F bwk_onI ((K E T M class)) #"ws_isSet E /\ bw_ok K E T M = sx_True -> bwk_on K T M"
 			(get-names '((s anl)) (λ (lf eq) (lf '(= (bw_ok K s T M) sx_True) 'anr))))
 		(theorem F bwk_envSets ((T M class)) #"bwk_env T M -> ws_isSet T /\ ws_isSet M" '(Lsyl (iand anl (Lsyl sx_indSet anr)) (Lsyl anl bwk_envIs)))
