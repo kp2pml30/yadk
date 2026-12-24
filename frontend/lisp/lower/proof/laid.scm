@@ -15,7 +15,7 @@
 		(import-unit F frontend/lisp/lower/proof/stored:F)
 		(import-unit F frontend/lisp/lower/proof/firsts:F)
 		(define V 'xSetS)
-		(def F lz_putWord ((I W J class)) class
+		(def F lz_storeWord ((I W J class)) class
 			(flat #"yb_let (Tb1 u1) (yb_const u40 I) (yb_let u4 (yb_const u40 W) (yb_do (yo_writeOctets u8 u1 (Tb1 u1) u4) J))"))
 		(def F lz_laid ((D N E I class)) wff #"(skm_buf D mz N E /\ x_len E = I) /\ bytes_seq D N")
 		(define nat8 (bkM-nat 8))
@@ -82,10 +82,10 @@
 		(define (set-of env n v) `(ax_mp (iani ,env (iani ,(num n) ,v)) skvSetSet))
 		(define (here n v) `(La1i (ax_mp (iani ,(num n) ,v) skv_here)))
 		(define (past n k p) `(Lsyl skv_there (iand (La1i ,(ne n k)) ,p)))
-		(theorem F pub lz_putWordRun ((Q wff) (I T P X K H M G R N S D E V W J B class) (o set) (bound h d f set) (hG #"xSet G") (hV #"xSet V") (hW #"xSet W") (hJ #"xSet J")
+		(theorem F pub lz_storeWordRun ((Q wff) (I T P X K H M G R N S D E V W J B class) (o set) (bound h d f set) (hG #"xSet G") (hV #"xSet V") (hW #"xSet W") (hJ #"xSet J")
 				(is #"Q -> (skv_is G u1 (pr yo_any (yo_ofObj o)) /\ lz_makingOf K H R N S D o) /\ (lz_laid D N E V /\ ((yb_bits u40 V /\ yb_bits u40 W) /\ ~ paLT N (pAdd V u8)))")
 				(go #"Q /\ ((lz_makingOf K h R N S d o /\ lz_laid d N (io_cat E (mem_raw_le u8 W)) (pAdd V u8)) /\ lz_carries G f mz) -> skr_run I T P X h M f J B"))
-			#"Q -> skr_run I T P X H M G (lz_putWord V W J) B"
+			#"Q -> skr_run I T P X H M G (lz_storeWord V W J) B"
 			(let* ((base (λ (d . path) (apply pth `((Lsyl is ,(up d)) ,@path)))) (store (pS (num 10) (num 9) (num 8) (num 1) (num 3) (num 4))) (v (word-of 'hV)) (w (word-of 'hW))
 					(env (set-of (set-of 'hG 3 v) 4 w)))
 				`(skr_sets

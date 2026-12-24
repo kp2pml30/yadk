@@ -1,7 +1,7 @@
 import "stored.mm0";
 import "firsts.mm0";
 --| The word `W` goes to the octets of the new object from `I` on
-def lz_putWord (I W J: class): class = $ yb_let (Tb1 u1) (yb_const u40 I) (yb_let u4 (yb_const u40 W)
+def lz_storeWord (I W J: class): class = $ yb_let (Tb1 u1) (yb_const u40 I) (yb_let u4 (yb_const u40 W)
   (yb_do (yo_writeOctets u8 u1 (Tb1 u1) u4) J)) $;
 --| The first `I` of the `N` octets `D` are `E`
 def lz_laid (D N E I: class): wff = $ (skm_buf D mz N E /\ x_len E = I) /\ bytes_seq D N $;
@@ -10,9 +10,9 @@ theorem lz_laidNone (N: class): $ pNat N -> lz_laid (seq_rep mz N) N mz mz $;
 theorem lz_laidWord (D N E W I: class): $ lz_laid D N (io_cat (mem_raw_le u8 W) E) I /\ (yb_bits u40 W /\ x_seq E) -> mem_raw_loadRel D mz u8 W $;
 theorem lz_laidFirst (D N W: class): $ lz_laid D N (io_cat mz (mem_raw_le u8 W)) (pAdd mz u8) /\ yb_bits u40 W ->
   lz_laid D N (mem_raw_le u8 W) u8 /\ mem_raw_loadRel D mz u8 W $;
-theorem lz_putWordRun (Q: wff) (I T P X K H M G R N S D E V W J B: class) (o: set) {h d f: set} (hG: $ xSet G $) (hV: $ xSet V $) (hW: $ xSet W $)
+theorem lz_storeWordRun (Q: wff) (I T P X K H M G R N S D E V W J B: class) (o: set) {h d f: set} (hG: $ xSet G $) (hV: $ xSet V $) (hW: $ xSet W $)
   (hJ: $ xSet J $)
   (is: $ Q -> (skv_is G u1 (pr yo_any (yo_ofObj o)) /\ lz_makingOf K H R N S D o) /\
     (lz_laid D N E V /\ ((yb_bits u40 V /\ yb_bits u40 W) /\ ~ paLT N (pAdd V u8))) $)
   (go: $ Q /\ ((lz_makingOf K h R N S d o /\ lz_laid d N (io_cat E (mem_raw_le u8 W)) (pAdd V u8)) /\ lz_carries G f mz) -> skr_run I T P X h M f J B $):
-  $ Q -> skr_run I T P X H M G (lz_putWord V W J) B $;
+  $ Q -> skr_run I T P X H M G (lz_storeWord V W J) B $;
