@@ -51,8 +51,8 @@
 			`(!! iald x (!! iald v (exp (Lsyl skv_there
 				(iand (Lsyl lzFreeNot (iand ,(fst 'anl) ,(fst 'anr))) (Lmpd anr (Lsyl (!! lzKeepsOf x v) ,(snd 'anl)))))))))
 		(theorem F lzKeepsC ((G X Y V W class)) #"X = Y /\ V = W -> (skv_is G (lz_free X) V <-> skv_is G (lz_free Y) W)" (proof (by congr)))
-		(theorem F lzKeepsAt ((G E N W class) (x set) (hW #"xSet W")) #"(lz_keeps G E N /\ paLT x N) /\ skv_is G (lz_free x) W -> skv_is E (lz_free x) W"
-			(wits `((x1 ,V) (v hW))
+		(theorem F lzKeepsAt ((G E N X W class) (hX #"xSet X") (hW #"xSet W")) #"(lz_keeps G E N /\ paLT X N) /\ skv_is G (lz_free X) W -> skv_is E (lz_free X) W"
+			(wits '((x1 hX) (v hW))
 				(let ((same `(Lsyl lzKeepsC (iand ,(at 2 1) ,(at 2 2)))))
 					`(mpbid ,same (Lmpd (iand (mpbird (Lsyl lzLessLeft ,(at 2 1)) ,(snd (fst (up 2)))) (mpbird ,same ,(snd (up 2)))) (Lsyl (!! lzKeepsOf x1 v) ,(fst (fst (up 2)))))))))
 
@@ -65,6 +65,8 @@
 		(theorem F lzNameAnyC ((Y C H G X T V class) (z w set)) (str "w = z -> (" (any-name "w") " <-> " (any-name "z") ")") (proof (by congr)))
 		(theorem F pub lz_nameAny ((Y C H G X T V class) (z set)) (str (any-name "z") " -> lz_nameIs Y C H G X T V")
 			`(orrd ,(put-as 'w V '(mpbird (Lsyl lzNameAnyC anr) anl))))
+		(theorem F pub lz_nameOne ((Y C H G X V class)) #"skv_is G (lz_free X) (pr (yb_bv u1) V) -> lz_nameIs Y C H G X (yb_bv u1) V"
+			(with-dummies (d1) `(orld (iand ,refl Lid))))
 		# a type is no other one
 		(define (other a b) `(Lsyl ,(clashed (meet a b 'Lid)) anl))
 		(define bit '(0 . 1))
@@ -113,6 +115,10 @@
 		(theorem F pub lz_envAt ((Y C H D N G X V class) (bound z set) (hX #"xSet X") (hV #"xSet V")) (any-at "ll_env" "lz_env") (typed '(!! lz_nameEnv z) (pS (num 4) (num 0))))
 		(theorem F pub lz_contAt ((Y C H D N G X V class) (bound z set) (hX #"xSet X") (hV #"xSet V")) (any-at "ll_cont" "lz_cont") (typed '(!! lz_nameCont z) (pS (num 5) (num 0))))
 
+		(theorem F pub lz_keptAt ((Y C H D N G E X T V W class) (hX #"xSet X") (hT #"xSet T") (hV #"xSet V") (hW #"xSet W"))
+			(flat #"(lz_named Y C H D N G /\ lz_keeps G E N) /\ (yb_at D X T V /\ skv_is G (lz_free X) W) -> skv_is E (lz_free X) W")
+			`(Lsyl (lzKeepsAt hX hW) (iand (iand ,(snd 'anl) (Lsyl anl (Lsyl (lz_namedAtAt hX hT hV) (iand ,(fst 'anl) ,(fst 'anr))))) ,(snd 'anr))))
+
 		# -- One more
 		(theorem F lzTakenMore ((D N W class) (bound x v set) (hW #"xSet W")) #"pNat N /\ lzTaken D N -> lzTaken (yb_set D N W) (ms N)"
 			`(!! iald x (ibid
@@ -128,7 +134,7 @@
 						`(Lsyl lzUnderNext (mpbird (Lsyl lzTakenAt ,(snd (up 3))) (Lsyl (lzHasNameI ,V) ,(snd 'anr))))))))))
 		(theorem F lzNameKept ((Y C H G E N class) (x t v set) (bound z set))
 			#"(lz_keeps G E N /\ paLT x N) /\ lz_nameIs Y C H G x t v -> lz_nameIs Y C H E x t v"
-			(let ((keep(λ (set p) `(Lsyl (lzKeepsAt ,set) (iand anl ,p)))))
+			(let ((keep(λ (set p) `(Lsyl (lzKeepsAt ,V ,set) (iand anl ,p)))))
 				`(imp (orimd
 					(exp (iand ,(fst 'anr) ,(keep (pS V V) (snd 'anr))))
 					(!! eximd z (exp (iand ,(keep (pS (pS (num 2) (num 0)) V) (fst 'anr)) ,(snd 'anr))))))))

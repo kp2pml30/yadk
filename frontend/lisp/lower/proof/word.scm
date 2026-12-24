@@ -68,4 +68,14 @@
 					,same) ,same) ,(E '(s n) same)) ,(E '(n b r g) `(anim2d (Lcom12 (!! eex w (Lcom12 (exp (mpbird (Lsyl lzCountC ,(is (fst 'anr))) ,(snd 'anr))))))))))))
 		(theorem F pub lz_repKind ((Y C H W class) (x v set)) #"lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W) -> lz_kind Y H x v W"
 			`(Lsyl lzSaidKind (iand (iand anl ,(snd 'anr)) (Lsyl lzSaidRow (Lsyl lz_repOpen ,(fst 'anr))))))
+		(theorem F lzWordAt ((H X W V class)) #"W = V -> (lz_word H X W <-> lz_word H X V)" (proof (by congr)))
+		(theorem F pub lz_wordNat ((H X W class)) #"lz_word H X W -> pNat W"
+			(foldr (λ (x p) `(!! eex ,x ,p)) (fst (snd (fst (snd 'anr)))) '(o r b s d)))
+		(theorem F lzWordSet ((A class)) #"pNat A -> xSet A" '(!! eximi a anr))
+		(theorem F lzWordEx ((H X W class) (bound w set)) #"lz_word H X W -> E. w lz_word H X w"
+			`(!! opsUse q (Lsyl lzWordSet lz_wordNat) ,(put-as 'w 'xSetS '(mpbird (Lsyl lzWordAt (mEqTrd anr anlr)) (Lsyl anl anl)))))
+		(theorem F pub lz_hasWord ((Y C H class) (x v set) (bound w set)) #"lz_rep Y C H x v -> E. w lz_word H x w"
+			(let ((ex-word (λ (p) `(Lsyl (!! lzWordEx w) ,p))) (E (λ (names p) (foldr (λ (x p) `(!! eex ,x ,p)) p names))))
+				`(Lsyl (eori (eori (eori (eori (!! eximi w anl) ,(ex-word 'anr)) ,(ex-word 'anr)) ,(E '(s n) (ex-word 'anr))) ,(E '(n b r g) '(Lsyl (!! eximi w anl) anr)))
+					(Lsyl lzSaidRow lz_repOpen))))
 		))
