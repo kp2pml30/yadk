@@ -1,0 +1,6 @@
+import "numbers.mm0";
+import "ready.mm0";
+--| What the primitive `N` of 1 argument may give for `X`
+def lz_unaryOf (N X: class) (.y: set): class = $ {y | lp_unary N X y} $;
+theorem lz_unaryIn (N X V: class) (hV: $ xSet V $): $ lp_unary N X V -> V e. lz_unaryOf N X $;
+theorem lz_unaryNone (G: wff) (N X: class) {y: set} (h: $ G /\ lp_unary N X y -> mz = u1 $): $ G -> ~ E. y y e. lz_unaryOf N X $;

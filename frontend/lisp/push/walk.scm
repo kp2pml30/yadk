@@ -162,8 +162,8 @@
 		(define kept-goes #"(lpm_fresh D F /\ pr k w e. D) /\ (lpfKept D A E /\ ~ mz = N) -> lpfKept D (yb_set A N k) (yb_set E N w)")
 		(theorem F lphKept ((D F A E N class) (k w set)) kept-goes '(lpfKeptMore xSetS))
 		(define F (fold (over-classes '(D F A E N)) F (list (list 'lphKept '(k w) kept-goes))))
-		(theorem F lphEntry ((P B J G K class) (hg #"xSet G") (hk #"xSet K")) #"pr B (pr lpd_body J) e. P -> ll_enters P B (ll_entry G K) J"
-			`(sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,(sym '(La1i (lpoEntryTypes hg hk))) ,refl)) Lid))
+		(theorem F lphEntry ((P B J G K class) (hg #"xSet G") (hk #"xSet K")) #"lpg_block P B lpd_body J -> ll_enters P B (ll_entry G K) J"
+			`(iand anl (sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,(sym '(La1i (lpoEntryTypes hg hk))) ,refl)) anr)))
 		(theorem F lphFreshNone () #"lpm_fresh mz mz"
 			(with-dummies (z1) `(ax_mp tru (iand (La1i ,(nat 0)) (!! iald x1 (!! iald y1 (La1i (Lsyl xNone (iand (La1i mEqId) Lid)))))))))
 

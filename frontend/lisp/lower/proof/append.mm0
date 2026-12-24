@@ -1,0 +1,11 @@
+import "blocks.mm0";
+import "../../../../bootstrap/sx-compiler/decode/nat/arith.mm0";
+--| The blocks of `A` have the same numbers in `A` and `B` behind it, and those of `B` have theirs from the count of `A` on
+theorem lz_progLeft (A B N V: class): $ (sx_isList sxt_OBlock A /\ sx_isList sxt_OBlock B) /\ skv_is (yod_prog A) N V ->
+  skv_is (yod_prog (list_append A B)) N V $;
+theorem lz_progRight (A B N V: class): $ (sx_isList sxt_OBlock A /\ sx_isList sxt_OBlock B) /\ (pNat N /\ skv_is (yod_prog B) N V) ->
+  skv_is (yod_prog (list_append A B)) (pAdd (natv (list_len A)) N) V $;
+theorem lz_runtimeLeft (A B: class): $ (sx_isList sxt_OBlock A /\ sx_isList sxt_OBlock B) /\ lz_hasRuntime (yod_prog A) ->
+  lz_hasRuntime (yod_prog (list_append A B)) $;
+theorem lz_linuxLeft (A B: class): $ (sx_isList sxt_OBlock A /\ sx_isList sxt_OBlock B) /\ lz_hasLinux (yod_prog A) ->
+  lz_hasLinux (yod_prog (list_append A B)) $;

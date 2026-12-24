@@ -1,16 +1,7 @@
-import "ends.mm0";
-import "saved.mm0";
-import "arglist.mm0";
---| The map `A` has the names of the list `L` at the numbers from `J` to below `R`
-def lz_argRow (A R I T: class) (.n .x .l .q: set): wff = $ E. n ((T = pr n mz /\ n = R) \/
-  E. x E. l ((T = pr n (pr x l) /\ A. q (pr n q e. A <-> q = x)) /\ pr (ms n) l e. I)) $;
-def lz_argRule (A R: class) (.i .y: set): class = $ relationClass i y (lz_argRow A R i y) $;
-def lz_argNames (A R J L: class): wff = $ sx_ind (lz_argRule A R) (pr J L) $;
---| `A` has the `N` names of `L` at the numbers from 1 on, and nothing else
-def lz_argsIn (A L N: class) (.p .x: set): wff = $ (pNat N /\ paLT N u8000000) /\
-  (A. p A. x (pr p x e. A -> (pNat p /\ ~ p = mz) /\ paLT p (ms N)) /\ lz_argNames A (ms N) u1 L) $;
---| The names have the values of the list `a`
-theorem lz_argsAre (D A L N: class) (a: set) {i v t x p: set} (hL: $ xSet L $):
-  $ lz_argsIn A L N /\ ll_list D L a ->
-    (ll_drop a N lm_nil /\ A. i A. v A. t (ll_drop a i (lm_pair v t) -> E. x (pr (ms i) x e. A /\ yb_at D x ll_value v))) /\
-    A. p A. x (pr p x e. A -> E. v yb_at D x ll_value v) $;
+import "loop.mm0";
+--| The frame `o` with its word, with the environment `h` in slot 0 and then the `N` items of `c`: the state in which a body starts
+theorem lz_called (U Y C L B K H M Z R S D N W E: class) (c h z o: set) (hN: $ xSet N $):
+  $ ((lz_world U Y C L B M Z /\ lz_cont Y C B W E) /\ ((lz_storeOnce K /\ lz_storeOk K) /\ lz_grows B K)) /\
+      ((lz_making K H R S D o /\ (lz_whole R u8 S D /\ mem_raw_loadRel D mz u8 (lz_isArgs N))) /\
+        ((ll_drop c N lm_nil /\ (pNat R /\ paLT N R)) /\ (lz_argsIn Y C K S c /\ (pr mz z e. S /\ lz_env Y C B z h)))) ->
+    lz_world U Y C L H M Z /\ (lz_env Y C H (yo_ofObj o) (lm_pair (ll_args c) h) /\ lz_cont Y C H W E) $;
