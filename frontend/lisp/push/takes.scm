@@ -116,6 +116,14 @@
 					,(by-names '(w a k) '(hw ha hk) (λ (is n)
 						`(iand (iand ,(pair (pair refl (pair (sym (is 'w)) (sym (is 'a)))) (sym (is 'k))) (mpbird (noteqd (Lsyl Teqeq1 ,(is 'w))) ,(downs n 'anr)))
 							(iand (Lsyl lhtTurnC (iand ,(sym (is 'a)) (iand ,refl ,(sym (is 'w))))) ,(sym (is 'k))))))))))
+		(theorem F lhtCloseShut ((C A D K class) (ha #"xSet A") (hd #"xSet D") (hk #"xSet K"))
+			#"C = sxt_close -> lr_take C lr_none (pr (lr_shut A D) K) (lr_turn A D mz) K"
+			(opening 3
+				`(iand Lid (orrd
+					,(by-names '(a d k) '(ha hd hk) (λ (is n)
+						(let ((a (sym (is 'a))) (d (sym (is 'd))) (k (sym (is 'k))))
+							`(iand ,(pair (pair refl (pair a d)) k) (iand (Lsyl lhtTurnC (iand ,a (iand ,d ,refl))) ,k)))))))))
+		(theorem F lhtDot ((C K class)) #"C = lr_point -> lr_take C lr_none K lr_dot K" (opening 11 plain))
 		(theorem F lhtTick ((C K class)) #"C = sxt_tick -> lr_take C lr_none K lr_none (pr (lr_mark lr_quote) K)" (opening 4 plain))
 		(theorem F lhtDouble ((C K class)) #"C = lr_double -> lr_take C lr_none K (lr_text lr_double lm_nil) K"
 			(opening 7 `(iand (iand (orld Lid) ,(pair refl (pair '(Lsyl Teqcom Lid) refl))) ,refl)))
@@ -189,6 +197,11 @@
 		(theorem F lhtEndConst ((C L K class) (hl #"xSet L")) #"~ lr_inner C /\ ~ lr_opensOctets C L -> lr_stay C (lr_const L) K (lr_turn L lm_nil sxt_hash) K"
 			(stay 6 4 (by-names '(l) '(hl) (λ (is n)
 				`(iand ,(pair refl (sym (is 'l))) (iand (mpbird (noteqd (Lsyl lhtOpensC ,(is 'l))) ,(downs n 'anr)) (Lsyl lhtTurnC (iand ,(sym (is 'l)) (iand ,refl ,refl)))))))))
+		(theorem F lhtEndDot ((C S B A K class) (hb #"xSet B") (ha #"xSet A") (hk #"xSet K"))
+			#"~ lr_inner C /\ S = lm_pair B A -> lr_stay C lr_dot (pr (lr_open mz S) K) lr_none (pr (lr_tail S) K)"
+			(unused 4 `(orrd (iand anl (orrd ,(by-names '(a b k) '(ha hb hk) (λ (is n)
+				(let ((s (tr (downs n 'anr) (pair refl (pair (sym (is 'b)) (sym (is 'a)))))) (k (sym (is 'k))))
+					`(iand (iand ,refl ,(pair (pair refl (pair refl s)) k)) (iand ,refl ,(pair (pair refl s) k)))))))))))
 
 		# -- What needs no character
 		(theorem F lhtTurn ((X A B W K class) (hx #"xSet X") (ha #"xSet A") (hb #"xSet B") (hw #"xSet W"))
@@ -213,6 +226,12 @@
 				`(iand ,(pair refl (sym (is 'v))) (orld (orrd (!! xPut w hw (!! xPut a ha
 					,(let ((v (downs 2 (sym (is 'v)))) (k (downs 2 (sym (is 'k)))) (w (sym (at 2 1))) (a (sym (at 2 2))))
 						`(iand ,(pair (pair refl (pair w a)) k) (iand ,refl ,(pair (pair refl (pair w (pair refl (pair v a)))) k)))))))))))))))
+		(theorem F lhtGiveTail ((V A K class) (hv #"xSet V") (ha #"xSet A") (hk #"xSet K"))
+			#"lr_alone (lr_give V) (pr (lr_tail A) K) lr_none (pr (lr_shut A V) K)"
+			(unused 4 `(ax_mp tru (orrd ,(by-names '(v k) '(hv hk) (λ (is n)
+				`(iand ,(pair refl (sym (is 'v))) (orrd (!! xPut a ha
+					,(let ((v (down (sym (is 'v)))) (k (down (sym (is 'k)))) (a (sym 'anr)))
+						`(iand ,(pair (pair refl a) k) (iand ,refl ,(pair (pair refl (pair a v)) k)))))))))))))
 		# the end of the text
 		(theorem F lhtEndStep ((A class) (ha #"xSet A")) #"loStep (lr_at3 lm_nil lr_none (pr (lr_open u1 A) mz)) (lr_at3 lm_nil (lr_turn A lm_nil mz) mz)"
 			(unused 7 `(ax_mp tru (orrd ,(by-names '(a) '(ha) (λ (is n)

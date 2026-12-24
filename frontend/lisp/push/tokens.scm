@@ -73,23 +73,24 @@
 		(def F local lhkTexts ((T M class) (dummy a set)) wff #"E. a lhkText T M a")
 		(def F local lhkTok ((T M class)) wff
 			(string-append "T = sx_lkNone /\\ M = lr_none \\/ T = sx_lkNote /\\ M = lr_line \\/ T = sx_lkHash /\\ M = lr_hash \\/ "
-				"lhkConsts T M \\/ lhkSigns T M \\/ lhkNumbers T M \\/ lhkWords T M \\/ lhkTexts T M"))
-		# the I-th of the 8
-		(define (tok i p) (let loop ((n 8)) (cond ((= n 1) p) ((= i n) `(orrd ,p)) (else `(orld ,(loop (- n 1)))))))
+				"T = sx_lkDot /\\ M = lr_dot \\/ lhkConsts T M \\/ lhkSigns T M \\/ lhkNumbers T M \\/ lhkWords T M \\/ lhkTexts T M"))
+		# the I-th of the 9
+		(define (tok i p) (let loop ((n 9)) (cond ((= n 1) p) ((= i n) `(orrd ,p)) (else `(orld ,(loop (- n 1)))))))
 		(theorem F lhkTokNone () #"lhkTok sx_lkNone lr_none" `(ax_mp tru ,(tok 1 `(iand ,refl ,refl))))
 		(theorem F lhkTokNote () #"lhkTok sx_lkNote lr_line" `(ax_mp tru ,(tok 2 `(iand ,refl ,refl))))
 		(theorem F lhkTokHash () #"lhkTok sx_lkHash lr_hash" `(ax_mp tru ,(tok 3 `(iand ,refl ,refl))))
+		(theorem F lhkTokDot () #"lhkTok sx_lkDot lr_dot" `(ax_mp tru ,(tok 4 `(iand ,refl ,refl))))
 		(theorem F lhkTokConst ((A class) (ha #"xSet A")) #"sx_isList sxt_Nat A -> lhkTok (sx_lkConst A) (lr_const (lpd_chars A))"
-			(tok 4 `(!! xPut a1 ha (mpbird (Lsyl lhkConstC anr) (iand (iand ,refl ,refl) anl)))))
+			(tok 5 `(!! xPut a1 ha (mpbird (Lsyl lhkConstC anr) (iand (iand ,refl ,refl) anl)))))
 		(theorem F lhkTokSign ((A class) (ha #"xSet A")) #"sx_isNat A /\ (natv A = sxt_plus \/ natv A = sxt_minus) -> lhkTok (sx_lkSign A) (lr_sign (natv A))"
-			(tok 5 `(!! xPut a1 ha (mpbird (Lsyl lhkSignC anr) (iand (iand ,refl ,refl) anl)))))
+			(tok 6 `(!! xPut a1 ha (mpbird (Lsyl lhkSignC anr) (iand (iand ,refl ,refl) anl)))))
 		(theorem F lhkTokNumber ((A B L class) (ha #"xSet A") (hb #"xSet B") (hl #"xSet L"))
 			#"(sx_isBool A /\ sx_isNat B) /\ lhwSigned A L -> lhkTok (sx_lkNumber A B) (lr_num L (natv B))"
-			(tok 6 `(!! xPut a1 ha (!! xPut b1 hb (!! xPut l1 hl (mpbird (Lsyl lhkNumberC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) (iand (iand ,refl ,refl) ,(up 3))))))))
+			(tok 7 `(!! xPut a1 ha (!! xPut b1 hb (!! xPut l1 hl (mpbird (Lsyl lhkNumberC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) (iand (iand ,refl ,refl) ,(up 3))))))))
 		(theorem F lhkTokWord ((A class) (ha #"xSet A")) #"sx_isList sxt_Nat A /\ ~ lr_pointed (lpd_chars A) -> lhkTok (sx_lkWord A) (lr_word (lpd_chars A))"
-			(tok 7 `(!! xPut a1 ha (mpbird (Lsyl lhkWordC anr) (iand (iand ,refl ,refl) anl)))))
+			(tok 8 `(!! xPut a1 ha (mpbird (Lsyl lhkWordC anr) (iand (iand ,refl ,refl) anl)))))
 		(theorem F lhkTokText ((A class) (ha #"xSet A")) #"sx_isList lhbAscii A -> lhkTok (sx_lkText A) (lr_text lr_double (lpd_chars A))"
-			(tok 8 `(!! xPut a1 ha (mpbird (Lsyl lhkTextC anr) (iand (iand ,refl ,refl) anl)))))
+			(tok 9 `(!! xPut a1 ha (mpbird (Lsyl lhkTextC anr) (iand (iand ,refl ,refl) anl)))))
 
 		# -- The state S of the pushing is N and J for the grammar; it may be S behind the character C
 		(def F local lhkRelOf ((S N J T D R class) (o set)) wff #"S = sx_lrAt T D R /\ (lhkTok T N /\ lhgAt D R J o)")
@@ -108,7 +109,7 @@
 			(open 'anr (list '() '(Lsyl lhkGoBad anr))
 				(list '(n1 j1) `(Lsyl (lhkGoMake xSetS xSetS) (iand ,(fst 'anr) (Lsyl (!! lhtHeldPath r1) (iand ,(fst 'anl) ,(snd 'anr))))))))
 		(theorem F lhkGoGiven ((C S M K V class) (o j set)) #"lhtPath C M K (lr_give V) j o /\ lhgGiven S V j o -> lhkGo C S M K o"
-			(open 'anr (list '(e1 r1 j1)
+			(open 'anr (list '() '(Lsyl lhkGoBad anr)) (list '(e1 r1 j1)
 				`(Lsyl (lhkGoMake ,(num-set 0) xSetS) (iand
 					(Lsyl (lhkRelMake sx_lkNone_set xSetS xSetS) (iand ,(fst 'anr) (iand (La1i lhkTokNone) ,(fst (snd 'anr)))))
 					(Lsyl (!! lhtPathRun r2) (iand ,(fst 'anl) ,(snd (snd 'anr)))))))))
