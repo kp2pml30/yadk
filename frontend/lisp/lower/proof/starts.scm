@@ -10,7 +10,7 @@
 		(only (frontend sx baseline proof queue-calls) calls)
 		(prefix (only (frontend lisp lower proof consts) F) frontend/lisp/lower/proof/consts:)
 		(prefix (only (frontend lisp lower proof from) F) frontend/lisp/lower/proof/from:))
-	(export F)
+	(export F rec-of const-of)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/starts"))
 		(import-unit F frontend/lisp/lower/proof/consts:F)
