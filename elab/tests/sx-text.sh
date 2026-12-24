@@ -28,6 +28,12 @@ elf bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main "$s/self"
 chmod +x "$s/self.elf"
 "$s/self.elf" <"$s/self.sx" >"$s/self2.elf"
 cmp "$s/self.elf" "$s/self2.elf"
+# from an ELF, which here is the one it gives; a first ELF that fails leaves none
+YA_ELAB=$lisp bash cmd/sxv-bootstrap.sh "$s/boot" "$s/self.elf"
+cmp "$s/self.elf" "$s/boot/compiler.elf"
+printf '#!/usr/bin/env bash\nexit 1\n' >"$s/bad.elf"
+! YA_ELAB=$lisp bash cmd/sxv-bootstrap.sh "$s/boot" "$s/bad.elf" 2>"$s/boot.err" || fail "a bootstrap from a program that fails"
+[[ $(<"$s/boot.err") == *'exit 1 of step0.elf' && ! -e $s/boot/compiler.elf ]] || fail "bootstrap: $(<"$s/boot.err")"
 # today's compiler, compiled: by the ELF as by ya-lisp
 elf bootstrap/sx-compiler/src/sx/main.scm sx-top-main sxc-main "$s/old"
 "$s/self.elf" <"$s/old.sx" | cmp - "$s/old.elf"
