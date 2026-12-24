@@ -1,0 +1,21 @@
+import "stack.mm0";
+--| The typing rules of the model for code that starts with 1 instruction, on judgments with a certificate
+--| `I` takes the stack from `A` to `Z`
+def bwv_step (M L B I A Z: class) (.n .u .k: set): wff = $
+  E. n E. u E. k (w32_effect M L B I n u /\ w32_pop A n k /\ Z = w32_cat u k) $;
+theorem bwv_end (M L R B A: class): $ w32_vec B /\ w32_stack A -> bwv_has M L R (w32_jdg B mz A A) $;
+theorem bwv_goOn (M L R B I C A S Z: class):
+  $ (((xSet I /\ w32_vec C) /\ w32_vec B) /\ (w32_stack A /\ w32_stack Z)) /\ (bwv_step M L B I A S /\ bwv_has M L R (w32_jdg B C S Z)) ->
+    bwv_has M L R (w32_jdg B (seq_cons I C) A Z) $;
+--| Nothing gets behind a transfer: the stack there is any
+theorem bwv_leave (M L R B I C A S Z: class):
+  $ (((xSet I /\ w32_vec C) /\ w32_vec B) /\ (w32_stack A /\ w32_stack Z)) /\ ((w32_transferOk M R I B A /\ w32_stack S) /\ bwv_has M L R (w32_jdg B C S Z)) ->
+    bwv_has M L R (w32_jdg B (seq_cons I C) A Z) $;
+--| An `if` without a type
+theorem bwv_ifRule (M L R B D E C K Z: class):
+  $ (((w32_vec D /\ w32_vec E) /\ w32_vec C) /\ w32_vec B) /\ ((w32_stack K /\ w32_stack (seq_cons u20 K)) /\ w32_stack Z) ->
+    (bwv_has M L R (w32_jdg (seq_cons mz B) D mz mz) /\ bwv_has M L R (w32_jdg (seq_cons mz B) E mz mz)) /\ bwv_has M L R (w32_jdg B C K Z) ->
+    bwv_has M L R (w32_jdg B (seq_cons (w32_if (w32_sig mz mz) D E) C) (seq_cons u20 K) Z) $;
+--| The body of a function without results
+theorem bwv_body (M P L C: class):
+  $ (w32_widths P /\ w32_widths L) /\ bwv_has M (w32_cat P L) mz (w32_jdg (bytes_one mz) C mz mz) -> w32_bodyOk M P mz L C $;
