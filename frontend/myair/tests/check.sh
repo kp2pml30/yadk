@@ -25,18 +25,17 @@ done <frontend/myair/tests/refused.txt
 echo "myair: $count texts are refused with their lines"
 
 # without macros nothing changes
-for f in example/yair/*.yair; do
-	expand "$f" >"$dir/once.yair"
-	expand "$dir/once.yair" | cmp - "$dir/once.yair"
-done
+"$lisp" -I elab -I . frontend/myair/tests/unchanged.scm example/yair/*.yair elab/tests/yair-text/ops.yair backend/collector/tests/*.yair frontend/lisp/lower/runtime.yair
 
 build() {
 	expand "frontend/myair/tests/$1.myair" >"$dir/$1.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
-build forms
-"$dir/forms" || fail "the check $? of forms.myair fails"
+for p in forms names; do
+	build "$p"
+	"$dir/$p" || fail "the check $? of $p.myair fails"
+done
 build sort
 for n in 0 1 2 1000 4096; do
 	head -c "$n" frontend/myair/expand.scm >"$dir/in"

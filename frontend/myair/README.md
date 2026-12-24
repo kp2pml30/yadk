@@ -9,8 +9,9 @@ All of YAIR's text can be used too and comes out unchanged. What is wrong in a u
 - `(define NAME N)`: a number. Numbers known here: numerals, such names, `(size S)`, `(offset S F)`, and `+ - * << >>` of them
 - `(struct NAME FIELD ...)`, or `(struct (NAME START) FIELD ...)` for fields from the offset START on. FIELD is NAME with 8
   octets or (NAME OCTETS); only fields of 1 or 8 octets can be read and written
-- `(macro (NAME ARG ...) TEMPLATE)`: for expressions and items. It uses only macros before it. It isn't hygienic: a name in the
-  template is one of the place of use
+- `(macro (NAME ARG ...) TEMPLATE)`: for expressions and items. It uses only macros before it. What the template sets itself, a `let`, a
+  loop or its parameters, has another name in each use, unless the name is an ARG. A `define`d number in it is that number
+  everywhere. Its other free names are those of the place of use. An ARG that stands twice in it is evaluated twice
 - `(block NAME (PARAM ...) ITEM ...)`: PARAM is (NAME TYPE), or NAME for a word
 
 ## Expressions
@@ -19,6 +20,8 @@ They stand wherever YAIR has a name. Each part becomes a `let` with a name of it
 the width that its place needs, 64 if nothing says so, and 1 constant serves all later uses in the block
 
 - `(+ X Y ...)`, `(- X Y)`, `(* X N)` with a power of 2, `(<< X N)`, `(>> X N)`, `(mask N X)` for the lowest N bits
+  The width of the result is that of the operand: a field of 1 octet is `(bv 8)` and needs `(int_zext 64 X)` before it is shifted into a
+  word. A shift by the width or more is refused in `<<`, `>>` and `*`
 - `(= X Y) (!= X Y) (< X Y) (<= X Y) (> X Y) (>= X Y) (not X)`: 1 bit, without signs. As a condition the negated ones swap the arms
 - `(field P S F)`: the address of a field; `(element P S I)`: that of element I of an array; `(get P S F)`: the value of a field
 - `(if C X Y)`
@@ -32,7 +35,8 @@ the width that its place needs, 64 if nothing says so, and 1 constant serves all
   as parameters. A name set in an arm isn't known behind it
 - `(loop NAME (PARAM ...) ITEM ...)`: a block NAME. PARAM is (X FIRST), a value of the state, or X, a name from outside that keeps its
   value but gets its place among the parameters here. The other names from outside that it uses follow behind these; constants are
-  made again instead. `(NAME NEXT ...)` is the next round, also from inside a loop in it. A body that comes to its end leaves the loop
+  made again instead. `(NAME NEXT ...)` is the next round, also from inside a loop in it. A body that comes to its end leaves the loop.
+  Nothing outside of it can jump to it, and it can't have the name of a macro or of a word of M-YAIR
 - `(invariant ...)` as the first item of a loop has no meaning yet, the notes have it with the parameters
 - `(local ITEM ...)`: the same as `begin`, but the names it sets aren't known behind it
 - `(jump B (X ...))`, `(jump-indirect X (X ...))`, `(ref_new X Y (B (X ...)) (B (X ...)))`, `(linux_amd64_exit X)` end a body
@@ -60,5 +64,5 @@ structure, the parameters of each loop, the frames, and the name, rank and numbe
 
 - `(lowering NAME RANK (PARAM ...) FIRST ITEMS LAST)`: a block with the item FIRST, then the pushes, then the item LAST. ITEMS is
   `(PUSH ...)` or `(if C ITEMS ITEMS)`. The pushes run from the last one to the first, so the first one is on top of the stack
-- A PUSH is an item, normally a use of a macro, and counts as 1; the names it sets are its own. `(macro (NAME ARG ...) (items PUSH ...))`
+- A PUSH is an item, normally a use of a macro. It has to push exactly 1 item and counts as 1, which isn't checked; the names it sets are its own. `(macro (NAME ARG ...) (items PUSH ...))`
   stands for several and counts as these

@@ -1,0 +1,51 @@
+# What a macro sets itself has nothing to do with names at the place of its use. Exits with 0, or with the number of the first check
+# that fails
+(dialect int)
+(dialect mem_raw)
+(dialect linux_amd64)
+
+(define limit 10)
+(struct s (b 1) (pad 7) limit)
+(macro (check n x) (unless x (linux_amd64_exit n)))
+(macro (times n body) (loop again ((i 0)) (when (< i n) body (again (+ i 1)))))
+(macro (add p x) (begin (let v (mem_raw_load p 8 na)) (mem_raw_store p 8 (+ v x) na)))
+(macro (add-twice p x) (begin (let v x) (add p v) (add p v)))
+(macro (small x) (< x limit))
+(macro (counted i first n body) (loop again ((i first)) (when (< i n) body (again (+ i 1)))))
+
+(block start ()
+	(let a (linux_amd64_mmap 4096))
+	# 4 * (0 + 1 + 2)
+	(loop outer ((i 0))
+		(when (< i 3)
+			(times 4 (add a i))
+			(outer (+ i 1))))
+	(check 1 (= (mem_raw_load a 8 na) 12))
+	# 2 * 3 rounds of 5 and 2 * 7
+	(times 2 (times 3 (add a 5)))
+	(let v 7)
+	(add-twice a v)
+	(check 2 (= (mem_raw_load a 8 na) 56))
+	# the name comes from the use, so the body sees it: 56 + 2 + 3 + 4
+	(counted k 2 5 (add a k))
+	(check 3 (= (mem_raw_load a 8 na) 65))
+	(jump constants (a)))
+
+(block constants (a)
+	(let limit 100)
+	(check 4 (not (small 50)))
+	(check 5 (= limit 100))
+	(set a s limit 3)
+	(check 6 (= (mem_raw_load (+ a 8) 8 na) 3))
+	(times 2 (add a 1))
+	(check 7 (= (mem_raw_load a 8 na) 67))
+	(jump arms (a)))
+
+# ops of YAIR as arms, with and without a number in the other one
+(block arms (a)
+	(check 8 (= (if (= a 0) 1 (int_lshr 63 a)) 0))
+	(let x (if (!= a 0) (mem_raw_load a 8 na) 7))
+	(check 9 (= x 67))
+	(let y (if (= a 0) (int_trunc 8 a) (mem_raw_load a 1 na)))
+	(check 10 (= y 67))
+	(linux_amd64_exit 0))
