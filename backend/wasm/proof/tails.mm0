@@ -1,0 +1,24 @@
+import "arms.mm0";
+--| Function `I` of the module is this one and no other: the code `C`, the parameters `P`, the further locals `Z`, and no results
+def bwd_def (M I P J Z C: class) (.f .y: set): wff =
+  $ ((ws_isSet I /\ ws_isSet C) /\ w32_funcAt M I (w32_defined J Z C) (w32_sig P mz)) /\
+    A. f A. y (w32_funcAt M I f y -> f = w32_defined J Z C /\ y = w32_sig P mz) $;
+--| A call of function `I` with the operands `V` runs the code `C` with the locals `D`
+def bwd_enters (M I V C D: class) (.p .j .z .a: set): wff = $ E. p E. j E. z E. a (
+  (bwd_def M I p j z C /\ w32_takeTyped V p a) /\ (D = w32_cat a (w32_zeros z) /\ ws_isSet D)) $;
+--| The start of a function, from a call or from the boot
+theorem bwd_invokeIs (M I C G R H T: class) (p j z a: set): $ bwd_def M I p j z C -> w32_invoke M I a G R H T ->
+  T = w32_run G C mz (w32_cat a (w32_zeros z)) (bytes_one (w32_funcLabel mz)) R \/ (H = u1 /\ T = mz) $;
+theorem bwd_invokeI (M I C G R H: class) (p j z a: set):
+  $ ((bwd_def M I p j z C /\ w32_typed a p) /\ (H = mz \/ H = u1)) /\ ws_isSet (w32_run G C mz (w32_cat a (w32_zeros z)) (bytes_one (w32_funcLabel mz)) R) ->
+    w32_invoke M I a G R H (w32_run G C mz (w32_cat a (w32_zeros z)) (bytes_one (w32_funcLabel mz)) R) $;
+--| Entry `X` of the table in the store `G`, for a call with type number `N`, is function `I`
+def bwd_entry (M G N X I: class) (.z: set): wff = $ ws_isSet N /\ A. z (w32_indirect M G N X z <-> z = w32_some I) $;
+--| A tail call with these operands goes to the function, and nowhere else. An indirect one has the number of the entry on the top
+theorem bwd_onlyTail (M S I K G V L B R C D: class):
+  $ bwd_on S (w32_returnCall I) K G V L B R /\ (bwd_enters M I V C D /\ bwd_labels B) ->
+    bwd_only M S (w32_run G C mz D (bytes_one (w32_funcLabel mz)) R) $;
+theorem bwd_onlyTailInd (M S N X I K G V L B R C D: class):
+  $ (bwd_on S (w32_returnCallIndirect N) K G (seq_cons (w32_val u20 X) V) L B R /\ (bwd_enters M I V C D /\ bwd_labels B)) /\
+    ((w32_vec V /\ yb_bits u20 X) /\ bwd_entry M G N X I) ->
+    bwd_only M S (w32_run G C mz D (bytes_one (w32_funcLabel mz)) R) $;
