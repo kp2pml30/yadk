@@ -18,10 +18,6 @@
 		(theorem F lnAddC ((T N U M class)) #"T = U /\ N = M -> lt_add T N = lt_add U M" (proof (by congr)))
 		(theorem F lnBothC ((S T U V class)) #"S = U /\ T = V -> lt_both S T = lt_both U V" (proof (by congr)))
 		(theorem F lnNamesC ((R S class)) #"R = S -> lt_names R = lt_names S" (proof (by congr)))
-		(theorem F lnSymbolC ((A B class)) #"A = B -> (lt_isSymbol A <-> lt_isSymbol B)" (proof (by congr)))
-		(theorem F lnPairC ((A B class)) #"A = B -> (lt_isPair A <-> lt_isPair B)" (proof (by congr)))
-		(theorem F lnLamC ((A B class)) #"A = B -> (lt_isLam A <-> lt_isLam B)" (proof (by congr)))
-		(theorem F lnGetsC((T U X V W Y class)) #"(T = V /\ U = W) /\ X = Y -> (sx_ind (lt_getsRule T U) X <-> sx_ind (lt_getsRule V W) Y)" (proof (by congr)))
 
 		# -- What is in them
 		(theorem F lnLift ((N S class) (Q wff) (bound x set) (P (wff x)) (hn #"xSet N") (a #"x ec. S <-> P") (h #"x = N -> (P <-> Q)")) #"N e. S <-> Q"
