@@ -260,7 +260,7 @@
 								,(cg-num 2 (nat-add (cg-halves) (nat-dbl s))
 									`(bLet 1 (bMmap 2)
 										,(cg-add 2 1 2 (cg-if-lt 2 1 none (cg-num 2 c (cg-if-lt 1 2 none
-											(cg-plus 3 1 (cg-halves) (cg-store 1 3 (cg-plus 4 3 (if (nat-lt grow s) grow (nat-sub s 8)) (cg-store 4 1
+											(cg-plus 3 1 (cg-halves) (cg-store 1 3 (cg-plus 4 3 (if (nat-lt (nat-add grow 8) s) grow (nat-sub s 8)) (cg-store 4 1
 												'(bJump 1 (Cons 3 (Cons 4 Nil))))))))))))))))))
 
 			# -- What it takes: as ../object/lower.scm, with names below 4080 at a `ref_new` and roots that have room
