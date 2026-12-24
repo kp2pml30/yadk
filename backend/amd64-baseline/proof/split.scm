@@ -1,0 +1,41 @@
+# A raw instruction that is 2 of the CPU
+(define-library (backend amd64-baseline proof split)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) fst snd pth)
+		(only (bootstrap sx lib context) tr sym)
+		(prefix (only (backend amd64-baseline proof does) F) backend/amd64-baseline/proof/does:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-baseline/proof/split"))
+		(import-unit F backend/amd64-baseline/proof/does:F)
+		(define same '(La1i mEqId))
+
+		# A :: C before the octets R, where TY: A :: C are octets, SR: R is a set
+		(define (app ty sR)
+			(let ((parts `(Lsyl abs_wCons ,ty)))
+				`(Lsyl abs_appCons (iand (Lsyl (ax_mp abs_byteSized sx_isListSized) ,ty)
+					(iand (Lsyl sx_indSet (Lsyl anl (Lsyl abs_byteE ,(fst parts)))) (iand (Lsyl sx_indSet ,(snd parts)) ,sR))))))
+		(theorem F abl_app3 ((A B C Q S class)) #"sx_isList abs_byte (sx_Cons A (sx_Cons B (sx_Cons C Q))) /\ ws_isSet S -> list_append (sx_Cons A (sx_Cons B (sx_Cons C Q))) S = sx_Cons A (sx_Cons B (sx_Cons C (list_append Q S)))"
+			(let* ((w1 `(Lsyl abs_wCons anl)) (w2 `(Lsyl abs_wCons ,(snd w1))))
+				(tr (app 'anl 'anr) `(sylc sx_Cons_eq ,same ,(tr (app (snd w1) 'anr) `(sylc sx_Cons_eq ,same ,(app (snd w2) 'anr)))))))
+		(theorem F abl_splitList ((A B C Q J L T class))
+			#"sx_isList abs_ins (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C Q))) J) /\ (ws_isSet L /\ ws_isSet T) -> sx_isList abs_ins (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C sx_Nil))) (ab_raw Q J)) /\ ab_puts (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C sx_Nil))) (ab_raw Q J)) L T = ab_puts (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C Q))) J) L T"
+			(let* ((all '(Lsyl abl_putsRaw Lid)) (ty (fst (fst all))) (tyJ (snd (fst all)))
+					(w1 `(Lsyl abs_wCons ,ty)) (w2 `(Lsyl abs_wCons ,(snd w1))) (w3 `(Lsyl abs_wCons ,(snd w2)))
+					(cons-of (λ (a l) `(sylc sx_isList_Cons ,a ,l)))
+					(three (cons-of (fst w1) (cons-of (fst w2) (cons-of (fst w3) '(La1i sx_isList_Nil)))))
+					(raw-of (λ (l j) (cons-of `(Lsyl abs_insRaw ,l) j)))
+					(tyQ (raw-of (snd w3) tyJ)) (tyN (raw-of three tyQ))
+					(sL (pth 'anr 'anl)) (sT (pth 'anr 'anr))
+					(puts (λ (t) `(Lsyl abl_putsRaw (iand ,t anr))))
+					(set-of (λ (t) `(Lmpd ,sT (Lmpd ,sL (Lsyl ab_putsSet (Lsyl sx_indSet ,t))))))
+					(three-eq (λ (e) `(sylc sx_Cons_eq ,same (sylc sx_Cons_eq ,same (sylc sx_Cons_eq ,same ,e))))))
+				`(iand ,tyN ,(tr (snd (puts tyN)) `(Lsyl abl_app3 (iand ,three ,(set-of tyQ)))
+					(three-eq (tr `(Lsyl abs_appNilT ,(set-of tyQ)) (snd (puts tyQ))))
+					(sym `(Lsyl abl_app3 (iand ,ty ,(set-of tyJ)))) (sym (snd all))))))
+		(theorem F pub abl_doSplit ((N X V E L T A B C Q J R K class))
+			#"abl_does N X V E L T (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C sx_Nil))) (ab_raw Q J)) R K -> abl_does N X V E L T (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C Q))) J) R K"
+			(let ((new `(Lsyl abl_splitList (iand ,(pth 'anr 'anr) (iand (Lsyl sx_indSet ,(pth 'anr 'anl 'anr 'anl 'anl)) (Lsyl sx_indSet ,(pth 'anr 'anl 'anr 'anr)))))))
+				`(exp (mpbid (!! aleqd i (imeq1d (aneq2d (Lsyl abl_textEq ,(snd new))))) (Lmpd (iand ,(pth 'anr 'anl) ,(fst new)) anl)))))))

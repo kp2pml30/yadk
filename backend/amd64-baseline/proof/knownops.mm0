@@ -1,0 +1,29 @@
+import "../../amd64-bootstrap/proof/valzero.mm0";
+import "letops.mm0";
+--| A copy `F` of the name `Y`: no code where its value is known, else as the other ops
+theorem abl_copyStep (G: wff) (N X V E Ls T S F A H M B C Y U: class) (r k: set) {v m: set}
+  (ho: $ G -> bl_op S F = ws_if (bl_known (sx_arg1 S) Y = sx_True) sx_Nil (bl_let S F) $)
+  (ha: $ G -> bl_after S A F = bl_copy S A Y $)
+  (hr: $ G -> (abl_regsOk S /\ abl_now N V Ls (sx_arg1 S) H M r k) /\ (sx_isNat A /\ paLT (natv A) u1000) $)
+  (hy: $ G -> (sx_isNat Y /\ (xSet B /\ xSet U)) /\ yb_at H (natv Y) B U $)
+  (hf: $ G -> xSet C /\ abl_copies F Y $)
+  (hc: $ G -> abl_cont N X V E Ls T (sx_arg1 (bl_after S A F)) (yb_set H (natv A) (pr C U)) M $):
+  $ G -> abl_does N X V E Ls T (bl_op S F) r k $;
+theorem abl_letZext (N X V E Ls T S A Z D H M P L W O J I Y: class) (r k: set):
+  $ (sx_isNat I /\ sx_isNat Y) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bZext I Y) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bZext I Y)) r k $;
+theorem abl_letWord (N X V E Ls T S A Z D H M P L W O J Y: class) (r k: set):
+  $ sx_isNat Y /\ abl_atStep N X V E Ls T S A Z D H M (sx_bWord Y) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bWord Y)) r k $;
+theorem abl_letCode (N X V E Ls T S A Z D H M P L W O J I Y: class) (r k: set):
+  $ (sx_isList sxt_BTy I /\ sx_isNat Y) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bCode I Y) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bCode I Y)) r k $;
+--| A shift by 64 or more is 0
+theorem abl_letShl (N X V E Ls T S A Z D H M P L W O J I C Y: class) (r k: set):
+  $ (sx_isNat I /\ (sx_isNat C /\ sx_isNat Y)) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bShl I C Y) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bShl I C Y)) r k $;
+theorem abl_letLshr (N X V E Ls T S A Z D H M P L W O J C Y: class) (r k: set):
+  $ (sx_isNat C /\ sx_isNat Y) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bLshr C Y) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bLshr C Y)) r k $;
+theorem abl_letConst (N X V E Ls T S A Z D H M P L W O J I C: class) (r k: set):
+  $ (sx_isNat I /\ sx_isNat C) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bConst I C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bConst I C)) r k $;
+--| The words `L` of the blocks of `P` are those that the labels `Ls` give
+def abl_addrOk (P L Ls: class) {.i .b .w: set}: wff = $ A. i A. b A. w (sx_isNat i /\ (pr (natv i) b e. P /\ pr (natv i) w e. L) ->
+  x_word w /\ (abl_fourI Ls (sx_iLab i) w /\ paLT w u80000000)) $;
+theorem abl_letAddr (N X V E Ls T S A Z D H M P L W O J I: class) (r k: set):
+  $ (sx_isNat I /\ abl_addrOk P L Ls) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bAddr I) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bAddr I)) r k $;

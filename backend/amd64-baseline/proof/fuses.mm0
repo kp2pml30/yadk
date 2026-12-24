@@ -1,0 +1,6 @@
+import "branches.mm0";
+import "lets.mm0";
+--| The case of a let whose compare is fused with the branch behind it, from those of the arms
+theorem abj_fuseOk (V B L Ls X F C U W: class): $ ((abj_facts V B L Ls /\ sx_isBTerm (sx_bLet X F (sx_bBranch C U W))) /\
+  ~ sx_head (bl_fuse X F (sx_bBranch C U W)) = sym_Z) /\ (abl_bodyOk (x_len V) V B L Ls U /\ abl_bodyOk (x_len V) V B L Ls W) ->
+  abl_bodyOk (x_len V) V B L Ls (sx_bLet X F (sx_bBranch C U W)) $;

@@ -1,0 +1,63 @@
+# What the MOVs between a register and the word at another one do, wherever they lie
+(define-library (backend amd64-baseline proof doesbase)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) fst snd pth)
+		(only (bootstrap sx lib context) tr mp* sym)
+		(only (backend amd64-bootstrap proof sx lits) nat suc)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(only (backend amd64-baseline proof does) c-i c-p c-sets c-code raw two)
+		(only (backend amd64-baseline proof doesconst) octet rest)
+		(prefix (only (backend amd64-bootstrap proof progstore) F) backend/amd64-bootstrap/proof/progstore:)
+		(prefix (only (backend amd64-baseline proof baseop) F) backend/amd64-baseline/proof/baseop:))
+	(export F base-at base-nums old store addr-nat)
+	(begin
+		(define F (unit "backend/amd64-baseline/proof/doesbase"))
+		(import-unit F backend/amd64-bootstrap/proof/progstore:F)
+		(import-unit F backend/amd64-baseline/proof/baseop:F)
+		(define same '(La1i mEqId))
+		(define (ands ps) (foldr (λ (p q) (if q (list 'iand p q) p)) #f ps))
+		(define (cg f . ps) `(Lsyl ,f ,(ands ps)))
+		(define (n k) `(La1i ,(nat k)))
+
+		(def F abl_base ((R B class)) wff #"(abl_num B /\ x_word (x_reg R (natv B))) /\ (~ natv B = cpu_rsp /\ ~ natv B = cpu_r12)")
+
+		(define rw (raw 'abl_raw4))
+		# from REGS: G -> abl_num R /\ abl_base r B, `cpu_baseAt` at p for the ModRM at octet I, by the places of REX, of it and
+		# of the 0 after it; and that the registers are numbers
+		(define (base-reg regs . path) `(Lsyl (Lsyl ,(apply pth path) ,regs) anl))
+		(define (base-at regs i rex modrm zero)
+			`(iand ,(two 64 i `(iand ,(base-reg regs 'anl) ,(base-reg regs 'anr 'anl 'anl)) rex modrm)
+				(iand (mpbird ,(cg 'congr_a64_at same same `(La1i ,(suc i)) same) ,(octet (+ i 1) zero (sxb-natv 0)))
+					(mpbird (La1i notor) ,(base-reg regs 'anr 'anr)))))
+		(define (base-nums regs)
+			`(iand (Lsyl natvNat (Lsyl anl ,(base-reg regs 'anl))) (Lsyl natvNat (Lsyl anl ,(base-reg regs 'anr 'anl 'anl)))))
+		# `abl_atBase` for the opcode O
+		(define (at-base o regs)
+			(let ((obs (fst rw)))
+				`(iand (iand ,(octet 1 (fst (snd obs)) (sxb-natv o)) ,(base-at regs 2 (fst obs) (fst (snd (snd obs))) (snd (snd (snd obs)))))
+					(iand ,(base-nums regs) ,(base-reg regs 'anr 'anl 'anr)))))
+		(theorem F pub abl_doLoadAt ((G wff) (N X V E L T R B J U class) (r k set) (bound s set)
+				(hr #"G -> abl_num R /\ abl_base r B") (hu #"G -> pNat U /\ mem_raw_loadRel k (x_reg r (natv B)) u8 U")
+				(hx #"G /\ x_movEffect r s (natv R) U -> abl_does N X V E L T J s k"))
+			#"G -> abl_does N X V E L T (bl_rm (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R B J) r k"
+			`(!! abl_doesI i p (!! abl_goLoadAt s ,c-code ,(at-base #x8B 'hr) (Lsyl hu anl)
+				,(rest (n 4) (snd rw) same '(Lsyl hx (iand (Lsyl anl anl) anr))))))
+
+		# in the context of `abl_doesI` /\ more: a part of its `abl_set`, and of hr
+		(define (old . path) `(Lsyl ,(apply pth (append '(anr anl anl) path)) anl))
+		(define (store . path) `(Lsyl ,(apply pth path) (Lsyl hr (Lsyl anl anl))))
+		(define addr-nat `(Lsyl anl ,(store 'anl 'anr 'anl 'anr)))
+		(theorem F pub abl_doStoreAt ((G wff) (N X V E L T R B J M class) (r k set) (bound m m3 set)
+				(hr #"G -> (abl_num R /\ abl_base r B) /\ (abp_mem N k M /\ mem_raw_readable M (x_reg r (natv B)) u8)")
+				(hs #"G -> E. m3 mem_raw_storeRel k (x_reg r (natv B)) u8 (x_reg r (natv R)) m3")
+				(hx #"G /\ mem_raw_storeRel k (x_reg r (natv B)) u8 (x_reg r (natv R)) m -> abl_does N X V E L T J r m"))
+			#"G -> abl_does N X V E L T (bl_rm (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R B J) r k"
+			(let ((image (tr (mp* '(!! abp_imgKeep a b c a1 a2 a3) (store 'anr 'anl) (store 'anr 'anr) addr-nat 'anr) (old 'anl 'anl 'anr)))
+					(set `(iand (iand (iand ,(old 'anl 'anl 'anl) (Lsyl anr anr))
+						(iand ,(mp* 'abp_readKeep addr-nat '(Lsyl anl anr) (old 'anl 'anr 'anl)) ,(old 'anl 'anr 'anr))) ,(old 'anr))))
+				`(!! abl_doesI i p (!! abl_goStoreAt m m3 ,c-code ,(at-base #x89 '(Lsyl anl hr))
+					(Lmpd (Lsyl hs anl) (!! eximd m3 (exp (iand anr ,image))))
+					(Lmpd (iand (iand ,set (Lsyl ,(fst (snd rw)) anl)) (iand (iand ,(pth 'anl 'anr 'anr 'anl) ,(n 4)) (Lsyl ,(snd (snd rw)) anl)))
+						(Lsyl abl_doesOn (Lsyl hx (iand (Lsyl anl anl) (Lsyl anl anr)))))))))))

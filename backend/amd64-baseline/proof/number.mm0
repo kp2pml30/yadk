@@ -1,0 +1,15 @@
+import "../../amd64-bootstrap/proof/sx/oexit.mm0";
+import "export/select.mm0";
+import "regop.mm0";
+--| The number of a register: a natural below 16; its bit in the REX octet and the 3 others
+def abl_num (R: class): wff = $ sx_isNat R /\ paLT (natv R) u10 $;
+def abl_hi (R: class): class = $ natv (nat_shr R (sx_B1 (sx_B1 sx_Z))) $;
+def abl_lo (R: class): class = $ natv (nat_low R (sx_B1 (sx_B1 sx_Z))) $;
+theorem abl_numParts (R: class): $ abl_num R -> (a64_bit (abl_hi R) /\ a64_low (abl_lo R)) /\ natv R = a64_gpr (abl_hi R) (abl_lo R) $;
+theorem abl_rexV (R B: class): $ abl_num R /\ abl_num B -> natv (bl_rex R B) = a64_rex (abl_hi R) (abl_hi B) $;
+theorem abl_modrmV (M R B: class): $ sx_isNat M /\ (abl_num R /\ abl_num B) ->
+  natv (bl_modrm M R B) = pAdd (natv M) (pAdd (pMul u8 (abl_lo R)) (abl_lo B)) $;
+--| The 2 octets that name registers `R` and `B`
+theorem abl_twoAt (V J I M R B: class): $ (pNat J /\ pNat I) /\ (sx_isNat M /\ (abl_num R /\ abl_num B)) ->
+  abs_ob V (pAdd J mz) (natv (bl_rex R B)) /\ abs_ob V (pAdd J I) (natv (bl_modrm M R B)) ->
+  cpu_two V (x_addr J) I (natv M) (natv R) (natv B) $;

@@ -1,0 +1,5 @@
+import "knownops.mm0";
+def abl_isCall (F: class): wff = $ (sx_head F = sym_bRead \/ sx_head F = sym_bWrite) \/ sx_head F = sym_bMmap $;
+--| Every op of the bottom that is no system call is silent whatever its types, and the places after any op are in order
+theorem abl_opSilent (F P L H M V N E: class): $ sx_isBOp F -> yb_op P L (sxd_op F) H M V N E -> abl_isCall F \/ E = mz $;
+theorem abl_opAfterOk (S X F: class): $ sx_isBOp F -> abl_regsOk S /\ sx_isNat X -> abl_regsOk (bl_after S X F) $;

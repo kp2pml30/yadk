@@ -1,0 +1,13 @@
+import "does.mm0";
+import "cells.mm0";
+--| The number of a cell of the 2 banks
+def abl_cellNo (Y: class): wff = $ sx_isNat Y /\ paLT (natv Y) u2000 $;
+--| An op on a register and the word in a cell, and a store of a register to one
+theorem abl_doLoad (G: wff) (N X V E L T O R Y J U: class) (r k: set) {s s3: set}
+  (hr: $ G -> (sx_isNat O /\ abl_quad (natv O)) /\ (abl_num R /\ abl_cellNo Y) $) (hy: $ G -> xSet U /\ mem_raw_loadRel k (abp_cell (natv Y)) u8 U $)
+  (hs: $ G -> E. s3 cpu_quadOp r s3 (natv O) (natv R) U $)
+  (hx: $ G /\ cpu_quadOp r s (natv O) (natv R) U -> abl_does N X V E L T J s k $): $ G -> abl_does N X V E L T (bl_rc O R Y J) r k $;
+theorem abl_doStore (G: wff) (N X V E L T R Y J: class) (r k: set) {m: set}
+  (hr: $ G -> (abl_num R /\ x_word (x_reg r (natv R))) /\ abl_cellNo Y $)
+  (hx: $ G /\ mem_raw_storeRel k (abp_cell (natv Y)) u8 (x_reg r (natv R)) m -> abl_does N X V E L T J r m $):
+  $ G -> abl_does N X V E L T (bl_rc (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R Y J) r k $;

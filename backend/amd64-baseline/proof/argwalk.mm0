@@ -1,0 +1,21 @@
+import "argout.mm0";
+import "../../../logic/word/lia.mm0";
+--| The set of memories `W` keeps each store to a cell of a name or of the second bank
+def abj_free (W: class) {.k .y .u .m: set}: wff =
+  $ A. k A. y A. u A. m ((k e. W /\ (pNat y /\ paLT y u2000)) /\ mem_raw_storeRel k (abp_cell y) u8 u m -> m e. W) $;
+theorem abj_freeAt (W Y U: class) (k m: set): $ (abj_free W /\ k e. W) /\ ((pNat Y /\ paLT Y u2000) /\ (xSet U /\ mem_raw_storeRel k (abp_cell Y) u8 U m)) -> m e. W $;
+--| `S` and `H` differ from the state `R`, `K` by rax and the second bank alone
+def abj_near (R K W S H: class): wff = $ (abl_butRax R S /\ H e. W) /\ abl_cells u1000 K H $;
+--| There is a cell for each of the arguments `X` from the cell `I` on
+def abj_room (I X: class): wff = $ sx_isNat I /\ ~ paLT u1000 (pAdd (natv I) (natv (list_len X))) $;
+theorem abj_roomNext (I X L: class): $ sx_isList sxt_Nat (sx_Cons X L) /\ abj_room I (sx_Cons X L) -> paLT (natv I) u1000 /\ abj_room (nat_inc I) L $;
+--| The code `J` goes well from each state where the arguments `X` wait and the cells before theirs are as in `H`
+def abj_outEnd (N C V E L T J Q R K W I X H: class) {.q .t: set}: wff =
+  $ A. q A. t ((abl_butRax R q /\ t e. W) /\ (abl_cells (abl_slot I) H t /\ abj_all X (natv I) (abj_waits L Q R K t)) -> abl_does N C V E L T J q t) $;
+theorem abj_outEndAt (N C V E L T J Q R K W I X H: class) (q t: set): $ abj_outEnd N C V E L T J Q R K W I X H ->
+  (abl_butRax R q /\ t e. W) /\ (abl_cells (abl_slot I) H t /\ abj_all X (natv I) (abj_waits L Q R K t)) -> abl_does N C V E L T J q t $;
+--| So does `bl_out` for the arguments `X`, wherever it starts
+def abj_outAll (N C V E L T J Q R K W X: class) {.i .s .h: set}: wff =
+  $ A. i A. s A. h ((abj_near R K W s h /\ abj_room i X) /\ abj_outEnd N C V E L T J Q R K W i X h -> abl_does N C V E L T (bl_out Q X i J) s h) $;
+theorem abj_outDoes (N C V E L T J Q R K W X: class): $ ((sx_isPlaces Q /\ ws_isSet J) /\ abj_free W) ->
+  sx_isList (abj_arg L Q R K) X -> abj_outAll N C V E L T J Q R K W X $;

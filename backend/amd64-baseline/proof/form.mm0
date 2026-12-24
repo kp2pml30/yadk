@@ -1,0 +1,37 @@
+import "apart.mm0";
+--| One of the opcodes of `cpu_quadOp`
+def abl_quad (O: class): wff = $ (O = cpu_x8B \/ O = cpu_x03) \/ (O = cpu_x2B \/ (O = cpu_x23 \/ (O = cpu_x0B \/ O = cpu_x3B))) $;
+--| The octets of an instruction name its registers uniquely
+theorem abl_twoOne (V P I M J B C D: class): $ pNat M -> cpu_two V P I M J B /\ cpu_two V P I M C D -> J = C /\ B = D $;
+--| From its first octets `cpu_reg` is the form of them
+theorem abl_regRegOf (V P O J B R K N S K2: class): $ (a64_at V P u1 O /\ cpu_two V P u2 cpu_xC0 J B) /\ abl_quad O ->
+  cpu_reg V P R K N S K2 -> cpu_regReg V P R K N S K2 $;
+theorem abl_regCellOf (V P O J B R K N S K2: class): $ (a64_at V P u1 O /\ cpu_two V P u2 mz J B) /\ abl_quad O ->
+  cpu_reg V P R K N S K2 -> cpu_regCell V P R K N S K2 $;
+theorem abl_cellRegOf (V P J B R K N S K2: class): $ a64_at V P u1 cpu_x89 /\ cpu_two V P u2 mz J B ->
+  cpu_reg V P R K N S K2 -> cpu_regCell V P R K N S K2 $;
+theorem abl_regImmOf (V P J B R K N S K2: class): $ a64_at V P u1 cpu_x81 /\ cpu_two V P u2 cpu_xC0 J B ->
+  cpu_reg V P R K N S K2 -> cpu_regImm V P R K N S K2 $;
+theorem abl_loadAtOf (V P J B R K N S K2: class): $ a64_at V P u1 cpu_x8B /\ cpu_two V P u2 u40 J B ->
+  cpu_reg V P R K N S K2 -> cpu_regAt V P R K N S K2 $;
+theorem abl_storeAtOf (V P J B R K N S K2: class): $ a64_at V P u1 cpu_x89 /\ cpu_two V P u2 u40 J B ->
+  cpu_reg V P R K N S K2 -> cpu_regAt V P R K N S K2 $;
+theorem abl_zextOf (V P I M J B R K N S K2: class): $ (a64_at V P u1 x_escape /\ a64_at V P u2 cpu_xB6) /\ cpu_two V P I M J B ->
+  cpu_reg V P R K N S K2 -> cpu_regOctet V P R K N S K2 $;
+theorem abl_octetAtOf (V P I M J B R K N S K2: class): $ a64_at V P u1 cpu_x88 /\ cpu_two V P I M J B ->
+  cpu_reg V P R K N S K2 -> cpu_regOctet V P R K N S K2 $;
+theorem abl_regShiftOf (V P I M J B R K N S K2: class): $ a64_at V P u1 cpu_xC1 /\ cpu_two V P I M J B ->
+  cpu_reg V P R K N S K2 -> cpu_regShift V P R K N S K2 $;
+theorem abl_regLowOf (V P L R K N S K2: class): $ a64_low L /\ a64_at V P mz (pAdd x_movRax L) ->
+  cpu_reg V P R K N S K2 -> cpu_regLow V P R K N S K2 $;
+theorem abl_regHighOf (V P R K N S K2: class): $ a64_at V P mz cpu_x41 -> cpu_reg V P R K N S K2 -> cpu_regLow V P R K N S K2 $;
+theorem abl_regWordOf (V P H L R K N S K2: class):
+  $ (a64_bit H /\ a64_low L) /\ (a64_at V P mz (a64_rex mz H) /\ a64_at V P u1 (pAdd x_movRax L)) ->
+  cpu_reg V P R K N S K2 -> cpu_regWord V P R K N S K2 $;
+theorem abl_jumpOf (V P R K N S K2: class): $ a64_at V P mz cpu_xE9 -> cpu_reg V P R K N S K2 -> cpu_jmp V P R K N S K2 $;
+theorem abl_jumpRegOf (V P R K N S K2: class): $ a64_at V P mz cpu_xFF -> cpu_reg V P R K N S K2 -> cpu_jmp V P R K N S K2 $;
+theorem abl_regMulOf (V P I M J B R K N S K2: class): $ (a64_at V P u1 x_escape /\ a64_at V P u2 cpu_xAF) /\ cpu_two V P I M J B ->
+  cpu_reg V P R K N S K2 -> cpu_regMul V P R K N S K2 $;
+theorem abl_regWideOf (V P I M J B R K N S K2: class): $ a64_at V P u1 cpu_xF7 /\ cpu_two V P I M J B ->
+  cpu_reg V P R K N S K2 -> cpu_regWide V P R K N S K2 $;
+theorem abl_signedOf (V P R K N S K2: class): $ a64_at V P mz x_escape -> cpu_reg V P R K N S K2 -> cpu_signed V P R K N S K2 $;

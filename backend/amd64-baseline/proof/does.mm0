@@ -1,0 +1,36 @@
+import "text.mm0";
+import "number.mm0";
+--| The octets of a raw instruction of 1 to 5 octets at `I`, and the place of the rest
+theorem abl_raw1 (V E A J L T I: class): $ (pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A sx_Nil) J) /\ (ws_isSet L /\ ws_isSet T))) /\
+  abl_text V E (ab_puts (ab_raw (sx_Cons A sx_Nil) J) L T) I mz ->
+  abs_ob V (pAdd I mz) (natv A) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I u1) $;
+theorem abl_raw2 (V E A B J L T I: class): $ (pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A (sx_Cons B sx_Nil)) J) /\ (ws_isSet L /\ ws_isSet T))) /\
+  abl_text V E (ab_puts (ab_raw (sx_Cons A (sx_Cons B sx_Nil)) J) L T) I mz ->
+  (abs_ob V (pAdd I mz) (natv A) /\ abs_ob V (pAdd I u1) (natv B)) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I u2) $;
+theorem abl_raw3 (V E A B C J L T I: class): $ (pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C sx_Nil))) J) /\ (ws_isSet L /\ ws_isSet T))) /\
+  abl_text V E (ab_puts (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C sx_Nil))) J) L T) I mz ->
+  (abs_ob V (pAdd I mz) (natv A) /\ (abs_ob V (pAdd I u1) (natv B) /\ abs_ob V (pAdd I u2) (natv C))) /\
+    (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I (Tb1 u1)) $;
+theorem abl_raw4 (V E A B C D J L T I: class): $ (pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C (sx_Cons D sx_Nil)))) J) /\ (ws_isSet L /\ ws_isSet T))) /\
+  abl_text V E (ab_puts (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C (sx_Cons D sx_Nil)))) J) L T) I mz ->
+  (abs_ob V (pAdd I mz) (natv A) /\ (abs_ob V (pAdd I u1) (natv B) /\ (abs_ob V (pAdd I u2) (natv C) /\ abs_ob V (pAdd I (Tb1 u1)) (natv D)))) /\
+    (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I u4) $;
+theorem abl_raw5 (V E A B C D O J L T I: class): $ (pNat I /\ (sx_isList abs_ins (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C (sx_Cons D (sx_Cons O sx_Nil))))) J) /\ (ws_isSet L /\ ws_isSet T))) /\
+  abl_text V E (ab_puts (ab_raw (sx_Cons A (sx_Cons B (sx_Cons C (sx_Cons D (sx_Cons O sx_Nil))))) J) L T) I mz ->
+  (abs_ob V (pAdd I mz) (natv A) /\ (abs_ob V (pAdd I u1) (natv B) /\ (abs_ob V (pAdd I u2) (natv C) /\ (abs_ob V (pAdd I (Tb1 u1)) (natv D) /\ abs_ob V (pAdd I u4) (natv O))))) /\
+    (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I (Tb1 u2)) $;
+--| The code is `V`, of `N` octets, the cells are there, `L` are labels and `T` octets
+def abl_set (N V L T K: class): wff = $ ((xSet V /\ elf_image K N = V) /\ (mem_raw_readable K u10000000 u10000 /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)))) /\
+  ((sx_isLabels L /\ abs_lb L) /\ sx_isList abs_byte T) $;
+--| Wherever the instructions `J` lie, with the octets `T` after them up to `E`, the process is sure to come from there to `X`
+def abl_does (N X V E L T J R K: class) (.i: set): wff = $ abl_set N V L T K /\ sx_isList abs_ins J ->
+  A. i (finiteNat i /\ abl_text V E (ab_puts J L T) i mz -> abl_go N X (x_addr i) R K) $;
+theorem abl_doesI (G: wff) (N X V E L T J: class) (r k: set) {i p: set}
+  (h: $ G /\ ((abl_set N V L T k /\ sx_isList abs_ins J) /\ ((pNat i /\ p = x_addr i) /\ abl_text V E (ab_puts J L T) i mz)) -> abl_go N X p r k $):
+  $ G -> abl_does N X V E L T J r k $;
+theorem abl_doesOn (N X V E L T J K S M: class) (i p: set): $ abl_does N X V E L T J S M ->
+  (abl_set N V L T M /\ sx_isList abs_ins J) /\ (((pNat i /\ p = x_addr i) /\ pNat K) /\ abl_text V E (ab_puts J L T) i K) -> abl_go N X (pAdd p K) S M $;
+--| 2 registers
+theorem abl_doRR (G: wff) (N X V E L T O R B J: class) (r k: set) {s s3: set} (hr: $ G -> (sx_isNat O /\ abl_quad (natv O)) /\ (abl_num R /\ abl_num B) $)
+  (hs: $ G -> E. s3 cpu_quadOp r s3 (natv O) (natv R) (x_reg r (natv B)) $)
+  (hx: $ G /\ cpu_quadOp r s (natv O) (natv R) (x_reg r (natv B)) -> abl_does N X V E L T J s k $): $ G -> abl_does N X V E L T (bl_rr O R B J) r k $;

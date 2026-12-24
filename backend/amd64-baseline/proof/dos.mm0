@@ -1,0 +1,17 @@
+import "../../amd64-bootstrap/proof/dosite.mm0";
+import "opnames.mm0";
+import "silent.mm0";
+import "onward.mm0";
+import "doops.mm0";
+--| The memory `O` after the op `F` of a `do` is 1 that the process follows: a store, or a forget that leaves only octets of `M`
+def abl_fine (F M O: class): wff = $ sx_head F = sym_bStore \/ (sx_head F = sym_bForget /\ abl_less M O) $;
+--| If the bottom has a step at the op of a `do`, it has one that the process follows
+theorem abl_opFine (F P L Ls Q R K Z D H E: class) (m o: set) {n d e t u x: set}: $ sx_isBOp F ->
+  abl_known Ls Q R K H /\ (((sx_isList sxt_Bind D /\ abl_widths D H) /\ ab_fits_op F Z D = sx_True) /\ yb_op P L (sxd_op F) H m mz o E) ->
+  E. n (yb_op P L (sxd_op F) H m mz n mz /\ abl_fine F m n) $;
+theorem abl_opRuns (N X V E Ls T S Z D H M F P L O J: class) (r k: set): $ sx_isBOp F ->
+  abl_atDo N V Ls S Z D H M F r k /\ ((yb_op P L (sxd_op F) H M mz O J /\ abl_fine F M O) /\ abl_cont N X V E Ls T (sx_arg1 S) H O) ->
+  abl_does N X V E Ls T (bl_op S F) r k $;
+--| The induction at a `do`
+theorem abl_doBody (V B L Ls F J: class) {m g b p i r k q x y l n c e o d v j s w z a f h t u: set}:
+  $ (abj_facts V B L Ls /\ (sx_isBOp F /\ sx_isBTerm J)) /\ abl_bodyOk (x_len V) V B L Ls J -> abl_bodyOk (x_len V) V B L Ls (sx_bDo F J) $;

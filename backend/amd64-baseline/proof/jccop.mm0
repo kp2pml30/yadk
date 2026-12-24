@@ -1,0 +1,9 @@
+import "goins.mm0";
+import "jumpar.mm0";
+--| Jcc of the opcode `O` with the flags `F` goes on at `T`, by the distance to it, or falls through: it is enough that both go on
+theorem abl_goJcc (G: wff) (N X W O T C: class) (p r k: set) {q s m: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> (a64_at W p mz x_escape /\ a64_at W p u1 O) /\ (cpu_four W p u2 /\ (((pNat (pAdd p (Tb0 (Tb1 u1))) /\ pNat T) /\ (pNat (cpu_d4 W p u2) /\ pNat C)) /\
+    ((paLT (pAdd p (Tb0 (Tb1 u1))) u80000000 /\ paLT T u80000000) /\ pAdd (pAdd (cpu_d4 W p u2) (pMul u100000000 C)) (pAdd p (Tb0 (Tb1 u1))) = pAdd T u100000000))) $)
+  (hd: $ G -> cpu_taken O (x_reg r x_flags) \/ cpu_kept O (x_reg r x_flags) $)
+  (ht: $ G /\ cpu_taken O (x_reg r x_flags) -> abl_go N X T r k $)
+  (hk: $ G /\ cpu_kept O (x_reg r x_flags) -> abl_go N X (pAdd p (Tb0 (Tb1 u1))) r k $): $ G -> abl_go N X p r k $;

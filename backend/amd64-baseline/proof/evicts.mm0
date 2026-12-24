@@ -1,0 +1,12 @@
+import "queue.mm0";
+--| A place in a register is that register
+theorem abl_regEta (P: class): $ sx_isPlace P /\ sx_head P = sym_pReg -> P = sx_pReg (sx_arg1 P) /\ sx_isNat (sx_arg1 P) $;
+theorem abl_holdsIs (E D X: class): $ (sx_isPlaces E /\ sx_isNat D) /\ sx_isNat X -> (bl_holds E D X = sx_True <-> bl_place E X = sx_pReg D) $;
+--| `bl_evict` moves the name `X` from the register `D` to its cell
+theorem abl_evictAt (E D X Y: class): $ ((sx_isPlaces E /\ sx_isNat D) /\ sx_isNat X) /\ sx_isNat Y ->
+  bl_place (bl_evict E D X) Y = ws_if (bl_place E Y = sx_pReg D /\ Y = X) sx_pCell (bl_place E Y) $;
+--| `P` is a register that a system call destroys, given to the name `Y` in the queue `Q`
+def abl_spilled (Q P Y: class): wff = $ (sx_head P = sym_pReg /\ bl_has bl_lost (sx_arg1 P) = sx_True) /\ abl_slotAt Q (sx_arg1 P) Y $;
+--| `bl_evicts` moves all names that are there to their cells
+theorem abl_evictsAt (E Q Y: class): $ sx_isNat Y -> sx_isList sxt_Slot Q -> sx_isPlaces E ->
+  bl_place (bl_evicts E Q) Y = ws_if (abl_spilled Q (bl_place E Y) Y) sx_pCell (bl_place E Y) $;

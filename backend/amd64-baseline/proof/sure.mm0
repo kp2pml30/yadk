@@ -1,0 +1,8 @@
+import "../../amd64-bootstrap/proof/sim/halts.mm0";
+--| It is there; or it has a step, and each one is silent, to a state from where it is sure
+theorem abl_sureNow (S X: class) (a: set): $ a ec. X -> abp_simSure S X a $;
+theorem abl_sureStep (G: wff) (S X: class) (a: set) {p e d: set} (hp: $ G -> E. p pr a p e. S $)
+  (hd: $ G /\ pr a (pr e d) e. S -> e = mz /\ abp_simSure S X d $): $ G -> abp_simSure S X a $;
+--| By way of the states of `Y`
+theorem abl_sureVia (G: wff) (S X Y: class) (a: set) {c: set} (ha: $ G -> abp_simSure S Y a $)
+  (hc: $ G /\ c ec. Y -> abp_simSure S X c $): $ G -> abp_simSure S X a $;

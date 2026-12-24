@@ -1,0 +1,31 @@
+import "rest.mm0";
+import "regs.mm0";
+import "rel.mm0";
+--| The names of `G` have their values where the places `E` say, as in `abl_names`
+def abl_known (Ls E R K G: class) {.y .t .v .n: set}: wff = $ A. y A. t A. v (yb_at G y t v ->
+  E. n (((sx_isNat n /\ natv n = y) /\ paLT y u1000) /\ (x_word v /\ abl_held (bl_place E n) Ls R K n v))) $;
+theorem abl_knownNames (Ls S R K G: class): $ abl_names Ls S R K G <-> abl_known Ls (sx_arg1 S) R K G $;
+theorem abl_knownAt (Ls E R K G X T V: class): $ abl_known Ls E R K G /\ ((sx_isNat X /\ (xSet T /\ xSet V)) /\ yb_at G (natv X) T V) ->
+  paLT (natv X) u1000 /\ (x_word V /\ abl_held (bl_place E X) Ls R K X V) $;
+theorem abl_knownTo (G: wff) (Ls E R K D S M H: class) {n t v: set} (h0: $ G -> abl_known Ls E R K H $)
+  (h: $ G /\ ((sx_isNat n /\ paLT (natv n) u1000) /\ (x_word v /\ (yb_at H (natv n) t v /\ abl_held (bl_place E n) Ls R K n v))) ->
+    abl_held (bl_place D n) Ls S M n v $): $ G -> abl_known Ls D S M H $;
+--| A name goes from its register to its cell
+theorem abl_knownSpill (Ls E D Y R K M G: class): $ (abl_known Ls E R K G /\ ((sx_isPlaces E /\ sx_isNat D) /\ sx_isNat Y)) /\
+  (bl_holds E D Y = sx_True /\ mem_raw_storeRel K (abp_cell (natv Y)) u8 (x_reg R (natv D)) M) -> abl_known Ls (bl_evict E D Y) R M G $;
+--| No name is in the register `D`
+def abl_vacant (E D: class) {.n: set}: wff =
+  $ A. n (sx_isNat n /\ sx_head (bl_place E n) = sym_pReg -> ~ natv (sx_arg1 (bl_place E n)) = D) $;
+theorem abl_vacantFirst (S H R: class): $ abl_regsOk S /\ (sx_arg2 S = sx_Cons H R /\ (H e. sxt_Slot /\ sx_isList sxt_Slot R)) ->
+  abl_vacant (bl_evict (sx_arg1 S) (sx_arg1 H) (sx_arg2 H)) (natv (sx_arg1 H)) $;
+theorem abl_knownSpare (Ls E D R S K G: class): $ (abl_known Ls E R K G /\ abl_vacant E D) /\ abl_spare D R S -> abl_known Ls E S K G $;
+--| The name `X` gets the value `V`, at the place `P`
+theorem abl_knownPut (Ls E X P R K G T V: class): $ (abl_known Ls E R K G /\ ((sx_isPlaces E /\ sx_isNat X) /\ (sx_isPlace P /\ paLT (natv X) u1000))) /\
+  (xSet T /\ (x_word V /\ abl_held P Ls R K X V)) -> abl_known Ls (bl_put E X P) R K (yb_set G (natv X) (pr T V)) $;
+--| The same 3 changes for the words in the registers
+theorem abl_wordsAt (E R Y D: class): $ abl_words E R /\ ((sx_isNat Y /\ ws_isSet D) /\ bl_place E Y = sx_pReg D) ->
+  (abl_home D /\ paLT (natv Y) u1000) /\ x_word (x_reg R (natv D)) $;
+theorem abl_wordsSpill (E D Y R: class): $ abl_words E R /\ ((sx_isPlaces E /\ sx_isNat D) /\ sx_isNat Y) -> abl_words (bl_evict E D Y) R $;
+theorem abl_wordsSpare (E D R S: class): $ (abl_words E R /\ abl_vacant E D) /\ abl_spare D R S -> abl_words E S $;
+theorem abl_wordsPut (E X P R: class): $ (abl_words E R /\ ((sx_isPlaces E /\ sx_isNat X) /\ (sx_isPlace P /\ paLT (natv X) u1000))) /\
+  (sx_head P = sym_pReg -> abl_home (sx_arg1 P) /\ x_word (x_reg R (natv (sx_arg1 P)))) -> abl_words (bl_put E X P) R $;

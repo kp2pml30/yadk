@@ -1,0 +1,15 @@
+import "../../amd64-bootstrap/proof/progstore1.mm0";
+import "octetop.mm0";
+import "doesbase.mm0";
+--| The octet `U` at the register `B` to `R`, zero-extended, and `R`, which holds an octet, to there
+theorem abl_doLoadOctet (G: wff) (N X V E L T R B J U: class) (r k: set) {s: set}
+  (hr: $ G -> abl_num R /\ abl_base r B $) (hu: $ G -> pNat U /\ mem_raw_loadRel k (x_reg r (natv B)) u1 U $)
+  (hx: $ G /\ x_movEffect r s (natv R) U -> abl_does N X V E L T J s k $):
+  $ G -> abl_does N X V E L T (ab_raw (sx_Cons (bl_rex R B) (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))) (sx_Cons (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))))
+    (sx_Cons (bl_modrm (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) R B) (sx_Cons sx_Z sx_Nil))))) J) r k $;
+theorem abl_doStoreOctet (G: wff) (N X V E L T R B J M: class) (r k: set) {m m3: set}
+  (hr: $ G -> (abl_num R /\ abl_base r B) /\ (abp_mem N k M /\ mem_raw_readable M (x_reg r (natv B)) u1) $)
+  (hv: $ G -> pNat (x_reg r (natv R)) /\ paLT (x_reg r (natv R)) word_mod8 $)
+  (hs: $ G -> E. m3 mem_raw_storeRel k (x_reg r (natv B)) u1 (x_reg r (natv R)) m3 $)
+  (hx: $ G /\ mem_raw_storeRel k (x_reg r (natv B)) u1 (x_reg r (natv R)) m -> abl_does N X V E L T J r m $):
+  $ G -> abl_does N X V E L T (bl_rm (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R B J) r k $;
