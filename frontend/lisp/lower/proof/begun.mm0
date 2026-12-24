@@ -1,16 +1,18 @@
 import "cells.mm0";
+--| The store `H` is `K` and the object `o`, which has `R` slots `S` and the `B` octets `D` so far
+def lz_makingOf (K H R B S D: class) (o: set): wff = $ (lz_newIn K H o /\ pNat o) /\ skv_obj H o R B S D $;
 --| An object `o` that is made after `z` might as well be made before it
-theorem lz_moved (K H J N S D R T E: class) (o z: set): $ lz_making K H N S D z /\ lz_making H J R T E o ->
-  lz_making (yb_set K o (yo_object yo_refKind R u8 T E)) J N S D z $;
+theorem lz_moved (K H J N S D R B T E: class) (o z: set): $ lz_making K H N S D z /\ lz_makingOf H J R B T E o ->
+  lz_making (yb_set K o (yo_object yo_refKind R B T E)) J N S D z $;
 --| While the program starts, `rt` is the object `z` of the store `H` and `K` are the others, which never point to it. The first `I`
 --| slots `S` have their constants, as values of `K`, so that filling the next slot changes none of them
-def lz_ready (Y C L K S I: class) (.i .v .x: set): wff = $ A. i A. v (pr i v e. L /\ paLT i I -> E. x (skv_is S i x /\ lz_rep Y C K x v)) $;
+def lz_slotsReady (Y C L K S I: class) (.i .v .x: set): wff = $ A. i A. v (pr i v e. L /\ paLT i I -> E. x (skv_is S i x /\ lz_rep Y C K x v)) $;
 def lz_begun (U Y C L K H M N S D I: class) (z .u: set): wff = $
   (((lz_storeOnce K /\ lz_storeOk K) /\ lz_making K H N S D z) /\ lz_whole N u8 S D) /\
-    (E. u (pr M u e. U /\ mem_raw_loadRel D mz u8 u) /\ lz_ready Y C L K S I) $;
-theorem lz_begunMore (U Y C L K H J M N S D I R T E: class) (o z: set):
-  $ lz_begun U Y C L K H M N S D I z /\ (lz_making H J R T E o /\ lz_whole R u8 T E) ->
-    lz_begun U Y C L (yb_set K o (yo_object yo_refKind R u8 T E)) J M N S D I z /\ lz_grows K (yb_set K o (yo_object yo_refKind R u8 T E)) $;
+    (E. u (pr M u e. U /\ mem_raw_loadRel D mz u8 u) /\ lz_slotsReady Y C L K S I) $;
+theorem lz_begunMore (U Y C L K H J M N S D I R B T E: class) (o z: set):
+  $ lz_begun U Y C L K H M N S D I z /\ (lz_makingOf H J R B T E o /\ lz_whole R B T E) ->
+    lz_begun U Y C L (yb_set K o (yo_object yo_refKind R B T E)) J M N S D I z /\ lz_grows K (yb_set K o (yo_object yo_refKind R B T E)) $;
 theorem lz_begunPut (U Y C L K H J M N S D I X: class) (z: set) {v: set}: $ (lz_begun U Y C L K H M N S D I z /\ (pNat I /\ xSet X)) /\
     (A. v (pr I v e. L -> lz_rep Y C K X v) /\ lz_making K J N (yb_set S I X) D z) ->
   lz_begun U Y C L K J M N (yb_set S I X) D (ms I) z $;

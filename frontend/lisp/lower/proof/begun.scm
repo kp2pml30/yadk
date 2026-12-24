@@ -28,25 +28,26 @@
 				(Lsyl (!! lzbGrown a v) (iand (Lsyl lzGrowsNew ,(fst (up 1))) (mpbird (Lsyl lzbMemC (iand ,refl anr)) (Lsyl skv_val ,(snd (up 1))))))))))
 		(theorem F lzbNoneOf ((H class) (o set) (bound v set)) #"~ E. v pr o v e. H -> ~ lzHere H o" '(ax_mp (!! lzHereE v) con3))
 		(theorem F lzbNoneSo ((H class) (o set) (bound v set)) #"~ lzHere H o -> ~ E. v pr o v e. H" '(ax_mp Lid con3))
-		(define two #"lz_making K H N S D z /\ lz_making H J R T E o")
-		(define obj "(yo_object yo_refKind R u8 T E)")
+		(def F lz_makingOf ((K H R B S D class) (o set)) wff #"(lz_newIn K H o /\ pNat o) /\ skv_obj H o R B S D")
+		(define two #"lz_making K H N S D z /\ lz_makingOf H J R B T E o")
+		(define obj "(yo_object yo_refKind R B T E)")
 		(define old '(Lsyl anl (Lsyl anl anl)))
 		(define new '(Lsyl anl (Lsyl anl anr)))
 		(define is-new '(Lsyl anr (Lsyl anr anr)))
 		(define is-z '(iand (Lsyl anl (Lsyl anl anr)) (Lsyl anr (Lsyl anr anl))))
 		(define (under d p) `(Lsyl ,p ,(up d)))
-		(theorem F lzbMovedGrows ((K H J N S D R T E class) (o z set) (bound a v a1 v1 set)) (str two " -> lz_grows (yb_set K o " obj ") J")
+		(theorem F lzbMovedGrows ((K H J N S D R B T E class) (o z set) (bound a v a1 v1 set)) (str two " -> lz_grows (yb_set K o " obj ") J")
 			`(Lsyl (!! lzGrowsI a v) (!! iald a (!! iald v (exp ,(split '(Lsyl (bi1i skvSetAt) anr)
 				`(mpbird (Lsyl lzbMemC anr) (Lsyl skv_val ,(under 2 is-new)))
 				`(Lsyl (!! lzbGrown a1 v1) (iand ,(under 2 `(Lsyl lzGrowsNew ,new))
 					(Lsyl (!! lzbGrown a1 v1) (iand ,(under 2 `(Lsyl lzGrowsNew ,old)) ,(snd 'anr)))))))))))
-		(theorem F lzbNotHere ((K H J N S D R T E class) (Q wff) (o z v set) (bound v1 v2 set)) (str "(" two ") /\\ pr z v e. yb_set K o " obj " -> Q")
+		(theorem F lzbNotHere ((K H J N S D R B T E class) (Q wff) (o z v set) (bound v1 v2 set)) (str "(" two ") /\\ pr z v e. yb_set K o " obj " -> Q")
 			(split '(Lsyl (bi1i skvSetAt) anr)
 				`(sylc absurd ,(under 2 `(Lsyl (!! lzbNotSame v1 v2) ,is-z)) ,(fst 'anr))
 				`(sylc absurd ,(under 2 `(Lsyl (!! lzbNoneOf v1) (Lsyl (!! lzNewNone v1) ,old))) (Lsyl lzHereI ,(snd 'anr)))))
-		(theorem F lzbMovedNone ((K H J N S D R T E class) (o z set) (bound v v1 v2 w set)) (str two " -> ~ E. v pr z v e. yb_set K o " obj)
+		(theorem F lzbMovedNone ((K H J N S D R B T E class) (o z set) (bound v v1 v2 w set)) (str two " -> ~ E. v pr z v e. yb_set K o " obj)
 			`(Lsyl (!! lzbNoneSo v) (Lsyl inot (exp ,(uses '(w) '(Lsyl (!! lzHereE w) anr) `(Lsyl (!! lzbNotHere v1 v2) (iand ,(fst 'anl) anr)))))))
-		(theorem F lzbMovedOnly ((K H J N S D R T E class) (o z a v set) (bound a1 v1 set))
+		(theorem F lzbMovedOnly ((K H J N S D R B T E class) (o z a v set) (bound a1 v1 set))
 			(str "(" two ") /\\ pr a v e. J -> a = z \\/ pr a v e. yb_set K o " obj)
 			`(casesd
 				(exp (orrd (Lsyl (bi2i skvSetAt) (orld (iand anr (Lsyl lzIsNew (iand ,(under 2 is-new) (iand anr ,(snd (up 1))))))))))
@@ -55,37 +56,37 @@
 					(exp (orrd (Lsyl (bi2i skvSetAt) (orrd (iand ,(snd (up 1))
 						(Lsyl (!! lzIsOld a1 v1) (iand ,(under 3 old) (iand anr
 							(Lsyl (!! lzIsOld a1 v1) (iand ,(under 3 new) (iand ,(snd (up 1)) ,(snd (up 2)))))))))))))))))
-		(theorem F lzbMovedNew ((K H J N S D R T E class) (o z set) (bound a v v1 a1 set)) (str two " -> lz_newIn (yb_set K o " obj ") J z")
+		(theorem F lzbMovedNew ((K H J N S D R B T E class) (o z set) (bound a v v1 a1 set)) (str two " -> lz_newIn (yb_set K o " obj ") J z")
 			`(Lsyl (!! lzNewI a v) (iand (iand (!! lzbMovedGrows a v a1 v1) (!! lzbMovedNone v v1 a1 a)) (!! iald a (!! iald v (exp (!! lzbMovedOnly a1 v1)))))))
-		(theorem F pub lz_moved ((K H J N S D R T E class) (o z set)) (str two " -> lz_making (yb_set K o " obj ") J N S D z")
+		(theorem F pub lz_moved ((K H J N S D R B T E class) (o z set)) (str two " -> lz_making (yb_set K o " obj ") J N S D z")
 			(named `(iand (iand (!! lzbMovedNew a v v1 a1) (Lsyl anr (Lsyl anl anl))) (iand (Lsyl anl (Lsyl anr anl)) (Lsyl (!! lzbStays w a v v1) ,is-z)))))
 
 		# -- `rt` and the constants so far
 
-		(def F lz_ready ((Y C L K S I class) (dummy i v x set)) wff #"A. i A. v (pr i v e. L /\ paLT i I -> E. x (skv_is S i x /\ lz_rep Y C K x v))")
+		(def F lz_slotsReady ((Y C L K S I class) (dummy i v x set)) wff #"A. i A. v (pr i v e. L /\ paLT i I -> E. x (skv_is S i x /\ lz_rep Y C K x v))")
 		(def F local lzbHas ((Y C K S class) (i v set) (dummy x set)) wff #"E. x (skv_is S i x /\ lz_rep Y C K x v)")
 		(def F local lzbBuffer ((U M D class) (dummy u set)) wff #"E. u (pr M u e. U /\ mem_raw_loadRel D mz u8 u)")
 		(def F lz_begun ((U Y C L K H M N S D I class) (z set) (dummy u set)) wff
 			(flat #"(((lz_storeOnce K /\ lz_storeOk K) /\ lz_making K H N S D z) /\ lz_whole N u8 S D) /\
-				(E. u (pr M u e. U /\ mem_raw_loadRel D mz u8 u) /\ lz_ready Y C L K S I)"))
-		(define begun #"(((lz_storeOnce K /\ lz_storeOk K) /\ lz_making K H N S D z) /\ lz_whole N u8 S D) /\ (lzbBuffer U M D /\ lz_ready Y C L K S I)")
+				(E. u (pr M u e. U /\ mem_raw_loadRel D mz u8 u) /\ lz_slotsReady Y C L K S I)"))
+		(define begun #"(((lz_storeOnce K /\ lz_storeOk K) /\ lz_making K H N S D z) /\ lz_whole N u8 S D) /\ (lzbBuffer U M D /\ lz_slotsReady Y C L K S I)")
 		(theorem F lzbBegunE ((U Y C L K H M N S D I class) (z set)) (str "lz_begun U Y C L K H M N S D I z -> " begun) 'Lid)
 		(theorem F lzbBegunI ((U Y C L K H M N S D I class) (z set)) (str begun " -> lz_begun U Y C L K H M N S D I z") 'Lid)
-		(theorem F lzbReadyI ((Y C L K S I class) (bound i v set)) #"A. i A. v (pr i v e. L /\ paLT i I -> lzbHas Y C K S i v) -> lz_ready Y C L K S I" 'Lid)
-		(theorem F lzbReadyAt ((Y C L K S I class) (bound i v set)) #"lz_ready Y C L K S I -> pr i v e. L /\ paLT i I -> lzbHas Y C K S i v" (all-of '(i v) 'Lid))
+		(theorem F lzbReadyI ((Y C L K S I class) (bound i v set)) #"A. i A. v (pr i v e. L /\ paLT i I -> lzbHas Y C K S i v) -> lz_slotsReady Y C L K S I" 'Lid)
+		(theorem F lzbReadyAt ((Y C L K S I class) (bound i v set)) #"lz_slotsReady Y C L K S I -> pr i v e. L /\ paLT i I -> lzbHas Y C K S i v" (all-of '(i v) 'Lid))
 		(theorem F lzbHasKeep ((Y C K G S class) (i v set)) #"lz_grows K G -> lzbHas Y C K S i v -> lzbHas Y C G S i v" (named '(!! eximd x (anim2d lz_repKeep))))
-		(theorem F lzbReadyKeep ((Y C L K G S I class) (bound i v set)) #"lz_grows K G /\ lz_ready Y C L K S I -> lz_ready Y C L G S I"
+		(theorem F lzbReadyKeep ((Y C L K G S I class) (bound i v set)) #"lz_grows K G /\ lz_slotsReady Y C L K S I -> lz_slotsReady Y C L G S I"
 			'(Lsyl (!! lzbReadyI i v) (!! iald i (!! iald v (syld (Lsyl (!! lzbReadyAt i v) anr) (Lsyl lzbHasKeep anl))))))
 
 		(theorem F lzbNoneLess ((K H class) (o set) (bound w a v set)) #"lz_grows K H /\ ~ lzHere H o -> ~ lzHere K o"
 			`(mtd anr (exp ,(uses '(w) '(Lsyl (!! lzHereE w) anr) `(Lsyl lzHereI (Lsyl (!! lzbGrown a v) (iand ,(fst (up 2)) anr)))))))
 		(define (part p . path) (apply pth `((Lsyl lzbBegunE ,p) ,@path)))
-		(define more-text (str "lz_begun U Y C L K H M N S D I z /\\ (lz_making H J R T E o /\\ lz_whole R u8 T E) -> "
+		(define more-text (str "lz_begun U Y C L K H M N S D I z /\\ (lz_makingOf H J R B T E o /\\ lz_whole R B T E) -> "
 			"lz_begun U Y C L (yb_set K o " obj ") J M N S D I z /\\ lz_grows K (yb_set K o " obj ")"))
-		(theorem F lzbFresh ((K H J N S D R T E class) (o z set) (bound w a v set)) (str two " -> lz_newIn K K o")
+		(theorem F lzbFresh ((K H J N S D R B T E class) (o z set) (bound w a v set)) (str two " -> lz_newIn K K o")
 			`(Lsyl (!! lzNewSelf a v) (Lsyl (!! lzbNoneSo v) (Lsyl (!! lzbNoneLess w a v)
 				(iand (Lsyl lzGrowsNew ,old) (Lsyl (!! lzbNoneOf v) (Lsyl (!! lzNewNone v) ,new)))))))
-		(theorem F lzbMore ((U Y C L K H J M N S D I R T E class) (o z set) (bound i v w a set)) more-text
+		(theorem F lzbMore ((U Y C L K H J M N S D I R B T E class) (o z set) (bound i v w a set)) more-text
 			(note `(iand ,(part 'anl 'anl 'anl 'anr) ,(fst 'anr))
 				(note `(Lsyl lz_filled (iand
 						(iand ,(part '(Lsyl anl anl) 'anl 'anl 'anl) (iand (Lsyl (!! lzbFresh w a v) anr) (Lsyl anr (Lsyl anl (Lsyl anr anr)))))
@@ -95,7 +96,7 @@
 								(iand (iand ,(pth 'anr 'anl 'anl) (Lsyl lz_moved ,(snd 'anl))) ,(part (fst q) 'anl 'anr))
 								(iand ,(part (fst q) 'anr 'anl) (Lsyl (!! lzbReadyKeep i v) (iand ,(pth 'anr 'anl 'anr) ,(part (fst q) 'anr 'anr))))))
 							,(pth 'anr 'anl 'anr))))))
-		(theorem F pub lz_begunMore ((U Y C L K H J M N S D I R T E class) (o z set)) more-text (named '(!! lzbMore i v w a)))
+		(theorem F pub lz_begunMore ((U Y C L K H J M N S D I R B T E class) (o z set)) more-text (named '(!! lzbMore i v w a)))
 
 		(theorem F lzbHasC ((Y C K S X Z class) (i v set)) #"X = Z -> (skv_is S i X /\ lz_rep Y C K X v <-> skv_is S i Z /\ lz_rep Y C K Z v)" (proof (by congr)))
 		(theorem F lzbHasJ ((Y C K S class) (i v set) (bound x set)) #"E. x (skv_is S i x /\ lz_rep Y C K x v) -> lzbHas Y C K S i v" 'Lid)
@@ -112,7 +113,7 @@
 		(theorem F lzbNextAt ((Y C L K I X class) (bound v set)) #"lzbNext Y C L K I X -> pr I v e. L -> lz_rep Y C K X v" (all-of '(v) 'Lid))
 		(theorem F lzbNextI ((Y C L K I X class) (bound v set)) #"A. v (pr I v e. L -> lz_rep Y C K X v) -> lzbNext Y C L K I X" 'Lid)
 		(theorem F lzbPutReady((Y C L K S I X class) (bound i v set))
-			#"(lz_ready Y C L K S I /\ (pNat I /\ xSet X)) /\ lzbNext Y C L K I X -> lz_ready Y C L K (yb_set S I X) (ms I)"
+			#"(lz_slotsReady Y C L K S I /\ (pNat I /\ xSet X)) /\ lzbNext Y C L K I X -> lz_slotsReady Y C L K (yb_set S I X) (ms I)"
 			`(Lsyl (!! lzbReadyI i v) (!! iald i (!! iald v (exp (casesd
 				(exp (Lsyl lzbHasI (iand
 					(mpbird (Lsyl lzbIsC anr) (Lsyl skv_here (iand (Lsyl lzWordSet ,(pth (up 2) 'anl 'anr 'anl)) ,(pth (up 2) 'anl 'anr 'anr))))
