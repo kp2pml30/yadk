@@ -27,7 +27,7 @@ cannot tell, and a proof does not use it
 			language compares names
 		#item
 			A #ref{lisp-small-int} is kept in the word itself; a bigger integer is an object. Arithmetic tests for
-			the small case first. That #code{eq?} tests it too is why #ref{LQD1} is decided with the code generator
+			the small case first. #code{eq?} never looks into the object (#ref{LQD1})
 		#item
 			#code{eq?} is 1 comparison of words, and 1 test of the kind where the words are equal and no value of
 			its list: 2 pointers to 1 pair must give #code{#f}
@@ -77,8 +77,8 @@ cannot tell, and a proof does not use it
 		#item: Vectors move behind their runner; 70 makers in 14 files and 27 #code{vector-ref} in 13 on 2026-12-24
 		#item
 			Effects: #code{main} becomes an action; 332 calls of the operations of #code{sys} and #code{fs} in 103
-			files become actions, and their callers up to #code{main} monadic. Whether they lose the #code{sys}
-			argument is #ref{LMD1}
+			files become actions, and their callers up to #code{main} monadic. They lose the #code{sys} argument
+			(#ref{LM4.3})
 		#item: The term store becomes a monad
 		#item
 			#code{call/cc} is deleted: about 25 early exits in #code{ya-elab} and the drivers return a result
