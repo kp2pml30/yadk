@@ -10,7 +10,7 @@
 		(only (backend collector proof kept) all inst sym meet any-set)
 		(only (backend collector proof pure) ref-kind apart elim-in)
 		(prefix (only (backend collector proof pure) F) backend/collector/proof/pure:))
-	(export F)
+	(export F parts)
 	(begin
 		(define F (unit "backend/collector/proof/objects"))
 		(import-unit F backend/collector/proof/pure:F)
