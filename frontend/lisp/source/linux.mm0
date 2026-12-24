@@ -1,6 +1,6 @@
 import "text.mm0";
 import "../../../model/linux/io-history.mm0";
-import "../../../model/linux/elf.mm0";
+import "../../../model/linux/regs.mm0";
 --| What the events of the language are on Linux, and what a compiler for it has to satisfy
 --| 1 write to the file `F` passes the next of the octets `S`, at least 1, where `T` were taken before
 def lk_next (S T B N: class): wff = $ paLT mz N /\ (bytes_seq B N /\ io_starts S (io_cat T B)) $;
@@ -36,7 +36,7 @@ def lm_linux (H: class) (.x .y .h .g .k: set): class = $ {g | E. x E. y E. h E. 
 --| whose ELFs always give up or run forever in silence. What excludes those is not stated here: if the states of the run stay below
 --| a size N, the ELF, granted c*N octets, does not give up and ends where the program does
 def lm_correct (K: class) (.i .o .p: set): wff = $ A. i A. o (pr i o e. K -> E. p (
-  lm_text i p /\ refines (elf_traces o) (lm_linux (lm_limited lp_table lp_operations p)))) $;
+  lm_text i p /\ refines (elf_regTraces o) (lm_linux (lm_limited lp_table lp_operations p)))) $;
 --| Every program with a text in `F`, those that fit the limits of the compiler, is compiled. That `F` is not empty is to be seen
 --| from it
 def lm_total (K F: class) (.i .o .p: set): wff = $ A. i (i ec. F /\ E. p lm_text i p -> E. o pr i o e. K) $;

@@ -31,6 +31,7 @@
 					(bad (λ (q) `(Lsyl lhkGoBad ,(tr (is class) `(La1i ,(cat "lhsAfter" q))))))
 					(ends (λ (q ends)
 						(open `(Lsyl lhgGiveOf (iand ,(snd first) ,(fst second)))
+							(list '() `(Lsyl lhkGoBad ,(tr (is (down class)) `(Lsyl ,(cat "lhsLost" q) anr))))
 							(list '(e1 r1 j1)
 								`(Lsyl lhkGoHeld (iand
 									(Lsyl (!! lhtHeldHeld r2) (iand ,(down `(Lmpd ,ends ,(snd second))) (Lsyl (!! lhtRunHeld r2 ,nat-set) ,(snd (snd 'anr)))))
@@ -41,7 +42,7 @@
 										(Lsyl lhsStart (iand ,(down (fst first)) ,(fst (snd 'anr)))))))))))
 					(bracket (λ (n) `(mpbird (Lsyl lhcEndsC ,fact) (La1i ,(cat "lhcEnds" n))))))
 				`(Lmpd (Lsyl anl anl) (exp (lhcClass ,(bad 'lhInner) ,(ends 'lhLine (snd (snd fact))) ,(ends 'lhSpace (snd (snd fact))) ,(ends 'lhOpen (bracket 40)) ,(ends 'lhClose (bracket 41))
-					,@(map bad '(lhDigit lhSign lhHash lhQuote lhDouble lhBad)))))))
+					,@(map bad '(lhDigit lhSign lhHash lhQuote lhDot lhDouble lhBad)))))))
 
 		# -- The steps of the pushing
 		(define (lit n) (cond ((= n 0) '(sx_Z)) ((even? n) `(sx_B0 ,(lit (quotient n 2)))) (else `(sx_B1 ,(lit (quotient n 2))))))
@@ -83,6 +84,11 @@
 					(row 'lhnTextEscape '(A) (list (class-not 'lhDouble) (is 92)) 'Q '(sx_lkText A))
 					(row 'lhnTextMore '(A) (list (class-not 'lhDouble) (is-not 92) ascii) 'Q '(sx_lkText A))
 					(row 'lhnTextBad '(A) (list (class-not 'lhDouble) (is-not 92) (list 'wn ascii)) 'Q '(sx_lkText A)))
+				# behind a dot
+				(cons (row 'lhnDotOut '() '((wn (wceq (sx_head K) (sym_lnList)))) 'Q '(sx_lkDot))
+					(cons (equation env '(lhnDotFirst (C Q S E R) ((wn (wceq (sx_head S) (sym_ldPair)))) (lps_step C Q (sx_lkDot) S (sx_lnList E R))))
+						(map (λ (q) (equation env (list (cat "lhnDot" q) '(C S E R) '((wceq (sx_head S) (sym_ldPair))) `(lps_step C (,(cat "sx_" q)) (sx_lkDot) S (sx_lnList E R)))))
+							'(lhSpace lhLine lhHash lhOpen lhClose lhQuote lhDot lhDouble lhDigit lhSign lhInner lhBad))))
 				(rows "lhnConst" '(A) '(sx_lkConst A))
 				(rows "lhnSign" '(A) '(sx_lkSign A))
 				(rows "lhnWord" '(A) '(sx_lkWord A)))))
@@ -138,6 +144,48 @@
 							(kept (step 'lhnHashWord 3) `(Lsyl lhkTokConstOne ,(typed 3)) (take 3 (snd letter) `(Lsyl lhtHashWord ,(fst letter)) hash-token word) `(ax_mp ,nil-word sx_lkConst_set) word)
 							(bad (step 'lhnHashBad 3)))))))
 
+		# -- Behind a dot, which only a list with a datum may have
+		(theorem F lhnDotC ((C M K N J L class) (o set)) #"K = L -> (lhtHeld C M K N J o <-> lhtHeld C M L N J o)" (proof (by congr)))
+		(theorem F lhnStartC ((C D Q M R J S K class) (o set)) #"R = S /\ J = K -> (lhkGo C (lps_start D Q M R) lr_none J o <-> lhkGo C (lps_start D Q M S) lr_none K o)" (proof (by congr)))
+		(theorem F lhnStart ((c s o set) (R J class) (hr #"xSet R") (hj #"xSet J")) #"sx_isNat c /\ lhgAt s R J o -> lhkGo (natv c) (lps_start c (lps_class c) s R) lr_none J o"
+			`(!! opsUse r1 (La1i hr) (!! opsUse j1 (La1i hj)
+				(mpbid (Lsyl lhnStartC (iand ,(at 2 1) ,(at 2 2))) (Lsyl lhsStart (iand ,(fst (up 2))
+					(mpbird (Lsyl lhgAtC (iand ,refl (iand ,(at 2 1) ,(at 2 2)))) ,(snd (up 2)))))))))
+		(theorem F lhnDot ((c s r j o set)) #"sx_isNat c /\ lhgAt s r j o -> lhkGo (natv c) (lps_step c (lps_class c) sx_lkDot s r) lr_dot j o"
+			(let*
+				((out (λ (kind eq)
+						(bad `(Lsyl lhnDotOut (mpbird (noteqd (Lsyl Teqeq1 ,(tr `(Lsyl sx_headEq ,eq) '(La1i sx_headNode)))) (La1i ,(sx-sym-ne kind 'lnList)))))))
+					# in a list: behind what is open, that it is a list, that S is no empty one, and the class of the octet
+					(opened (downs 3 'anr)) (list-is (downs 2 'anr)) (pair-is (down 'anr)) (class (fst 'anr)) (fact (snd 'anr)) (typed (downs 4 'anl)) (here (downs 4 'anr))
+					(whole `(Lmpd ,pair-is (Lsyl lhdWholeAll ,(fst (fst here)))))
+					(pair-of (tr `(Lsyl lwkDatumC ,(fst whole)) (mp* 'lpd_datumPair (fst (snd whole)) (snd (snd whole)))))
+					(step (λ (q) (tr (mp* 'lps_stepEq refl class refl refl (fst list-is)) `(Lsyl ,(cat "lhnDot" q) ,pair-is))))
+					(lost (λ (q) (bad (step q))))
+					(around (let ((types (snd (fst opened)))) `(iand ,(fst types) (iand ,(snd types) ,(snd (snd opened))))))
+					(tail-open `(xSetP (xSetP ,(num-set 1) ,datum-set) xSetS))
+					(ends (λ (q ends)
+						`(Lsyl lhkGoHeld (iand
+							(mpbird (Lsyl lhnDotC ,(tr (fst (snd opened)) `(sylc xPairEq ,(snd list-is) ,refl)))
+								(Lsyl (!! lhtStays r1 ,nat-set ,(tset '(6 . 0)) (xSetP (xSetP ,none (xSetP ,none ,datum-set)) xSetS) ,none ,tail-open)
+									(iand ,(snd ends) (Lsyl (lhtEndDot ,datum-set ,datum-set xSetS) (iand ,(fst ends) ,pair-of)))))
+							(mpbird (Lsyl lhkGoC (iand ,(tr (step q) (sym (tr (mp* 'lps_startEq refl class refl refl) `(La1i ,(cat "lhsStart" q))))) ,refl))
+								(Lsyl (lhnStart (ax_mp ws_setSet (ax_mp ws_setSet sx_lnTail_set)) ,tail-open) (iand ,typed (Lsyl lhgOpenTail (iand ,(fst here) ,around)))))))))
+					(blank (snd (snd fact))))
+				(open `(Lsyl (lhgInv xSetS ,datum-set xSetS) ,(snd (snd 'anr)))
+					(list '() (out 'lnTop (fst 'anr)))
+					(list '(d1 k1 f1 j1)
+						(open (fst (fst 'anr))
+							(list '()
+								(test
+									`(Lmpd ,(downs 3 'anl) (exp (lhcClass ,(lost 'lhInner) ,(ends 'lhLine blank) ,(ends 'lhSpace blank)
+										,(ends 'lhOpen `(mpbird (Lsyl lhcEndsC ,fact) (La1i lhcEnds40)))
+										,@(map lost '(lhClose lhDigit lhSign lhHash lhQuote lhDot lhDouble lhBad)))))
+									(bad (tr (mp* 'lps_stepEq refl refl refl refl (fst pair-is)) '(Lsyl lhnDotFirst anr)))))
+							(list '() (out 'lnOctets (fst 'anr)))
+							(list '() (out 'lnTail (fst 'anr)))
+							(list '(e1) (out 'lnShut (fst (fst 'anr))))))
+					(list '(k1 j1) (out 'lnMark (fst (fst 'anr)))))))
+
 		# -- What the octet may end: the state is `lps_after` by EQ behind a datum by DT, and HELD is the run, behind `lhcEnds`
 		(define (ending d eq dt held)
 			`(mpbird (Lsyl lhkGoC (iand ,eq ,refl)) (Lsyl lhnAfter (iand (iand ,(downs d g-typed) ,dt) (iand ,(downs d g-at) (exp ,held))))))
@@ -152,7 +200,7 @@
 				((head (tr '(Lsyl sx_headEq (Lsyl anl anr)) '(La1i sx_headNode)))
 					(no (λ (q) (λ (k) `(mpbird (noteqd (Lsyl Teqeq1 ,head)) (La1i ,(sx-sym-ne q k))))))
 					(else (λ (q) (let ((n (no q))) `(Lsyl other (iand anl (iand ,(n 'lhDigit) (iand ,(n 'lhSign) ,(n 'lhInner)))))))))
-				`(lhcClass inner ,(else 'lhLine) ,(else 'lhSpace) ,(else 'lhOpen) ,(else 'lhClose) digit sign ,(else 'lhHash) ,(else 'lhQuote) ,(else 'lhDouble) ,(else 'lhBad))))
+				`(lhcClass inner ,(else 'lhLine) ,(else 'lhSpace) ,(else 'lhOpen) ,(else 'lhClose) digit sign ,(else 'lhHash) ,(else 'lhQuote) ,(else 'lhDot) ,(else 'lhDouble) ,(else 'lhBad))))
 		# behind the case of `lhnSplit`
 		(define c-class '(Lsyl anl anr))
 		(define c-fact '(Lsyl anr anr))
@@ -271,5 +319,5 @@
 					(as (λ (is p) `(mpbird (Lsyl lhkGoC (iand ,(mp* 'lps_stepEq refl refl (fst is) refl refl) ,(snd is))) ,p)))
 					(plain (λ (lemma) (list '() (as 'anr `(Lsyl ,lemma ,known)))))
 					(with (λ (names lemma) (list names (as (fst 'anr) `(Lsyl ,lemma (iand ,known ,(snd 'anr))))))))
-				(open (fst 'anr) (plain 'lhnNone) (plain 'lhnNote) (plain 'lhnHash)
+				(open (fst 'anr) (plain 'lhnNone) (plain 'lhnNote) (plain 'lhnHash) (plain 'lhnDot)
 					(with '(a1) 'lhnConst) (with '(a1) 'lhnSign) (with '(a1 b1 l1) 'lhnNumber) (with '(a1) 'lhnWord) (with '(a1) 'lhnText))))))

@@ -1,12 +1,18 @@
 import "read.mm0";
+import "../../../../model/yair/link/env.mm0";
 --| What a program finds in the object `x` of a continuation
 def lz_contIn (Y C H X P K: class) (.a: set): wff = $ E. a (lz_slot H X P a /\ lz_cont Y C H a K) $;
 def lz_typedIn (Y C H X P T V: class) (.a: set): wff = $ E. a (lz_slot H X P a /\
   (T = ll_value /\ lz_rep Y C H a V \/ (T = ll_env /\ lz_env Y C H a V \/ T = ll_cont /\ lz_cont Y C H a V))) $;
 --| A block of the dialect is a number, so its code is not that of the runner
-def lz_numbered (C: class) (.b .q: set): wff = $ A. b A. q (pr (lz_ofBlock b) q e. C -> pNat b) $;
+def lz_numbered (C: class) (.b .t .q: set): wff = $ A. b A. t A. q (pr (lz_ofBlock b t) q e. C -> pNat b) $;
+--| The program `W` of the dialect has the blocks that `C` names, with the types that they are entered with
+def lz_entered (C W: class) (.b .t .q .k: set): wff = $ A. b A. q (pr (lz_ofBody b) q e. C -> E. k ll_enters W b (ll_entry mz mz) k) /\
+  A. b A. t A. q (pr (lz_ofBlock b t) q e. C -> pNat b /\ E. k pr b (pr t k) e. W) $;
+theorem lz_enteredNumbered (C W: class): $ lz_entered C W -> lz_numbered C $;
 theorem lz_endAt (Y C H: class) (x: set): $ lz_cont Y C H x mz -> lz_word H x lz_isCont /\ lz_codeIn C H x mz lz_atEnd $;
-theorem lz_blockAt (Y C H: class) (x b d: set): $ pNat b /\ lz_cont Y C H x (pr b d) -> lz_word H x lz_isCont /\ lz_codeIn C H x mz (lz_ofBlock b) $;
+theorem lz_blockAt (Y C H: class) (x b d: set): $ pNat b /\ lz_cont Y C H x (pr b d) ->
+  lz_word H x lz_isCont /\ lz_codeIn C H x mz (lz_ofBlock b (lz_wants d)) $;
 theorem lz_runAt (Y C H: class) (x k: set): $ lz_numbered C /\ lz_cont Y C H x (pr lm_kRun k) ->
   (lz_word H x lz_isCont /\ lz_codeIn C H x mz lz_atRun) /\ lz_contIn Y C H x u1 k $;
 theorem lz_thenAt (Y C H: class) (x f k: set): $ lz_numbered C /\ lz_cont Y C H x (pr (lm_kThen f) k) ->
