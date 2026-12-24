@@ -1,5 +1,5 @@
 import "build.mm0";
-import "../../../../logic/nat/peano/ops/summand.mm0";
+import "names.mm0";
 --| The new object `o` with all its slots and octets: the store is in order and has all of `H`
 theorem lz_filled (H G R B S D: class) (o: set): $ ((lz_storeOnce H /\ lz_storeOk H) /\ (lz_newIn H G o /\ pNat o)) /\
     (((xSet R /\ xSet B) /\ (xSet S /\ xSet D)) /\ lz_whole R B S D) ->

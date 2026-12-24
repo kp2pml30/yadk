@@ -7,12 +7,12 @@
 		(only (model amd64 mem sem) bkM-nat)
 		(frontend sx baseline proof tac)
 		(prefix (only (frontend lisp lower proof build) F) frontend/lisp/lower/proof/build:)
-		(prefix (only (logic nat peano ops summand) F) logic/nat/peano/ops/summand:))
+		(prefix (only (frontend lisp lower proof names) F) frontend/lisp/lower/proof/names:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/filled"))
 		(import-unit F frontend/lisp/lower/proof/build:F)
-		(import-unit F logic/nat/peano/ops/summand:F)
+		(import-unit F frontend/lisp/lower/proof/names:F)
 
 		(define (object r b s d) (str "(yb_set G o (yo_object yo_refKind " r " " b " " s " " d "))"))
 		(define (after j) (str "((lz_storeOnce " j " /\\ lz_storeOk " j ") /\\ lz_grows H " j ") /\\ "))
@@ -46,17 +46,7 @@
 		# -- The objects of small values
 
 		(theorem F lzWholeI ((R B S D class) (bound p x set)) #"A. p (paLT p R -> E. x skv_is S p x) /\ bytes_seq D B -> lz_whole R B S D" 'Lid)
-		(theorem F lzAddMs ((A B class) (bound x y d u v set) (ha #"xSet A")) #"pNat B -> pAdd A (ms B) = ms (pAdd A B)"
-			'(!! opsUse x (La1i ha) @ !! opsUseNat y anl @ !! opsUseSucc d @ !! opsUsePlus y u (anwl anrl) @ !! opsUseSucc v @
-				!! opsAddStep x y d u v (anw4l anr) (anw3l anrr) (anw3l anrl) anllr anlr anr))
-		(theorem F lzPredNat ((p set) (bound a b n set)) #"pNat (ms p) -> pNat p"
-			`(!! opsUse a (La1i xSetS) (!! opsUse b (La1i successorExists) (mpbid (Lsyl bNatCong ,(at 2 1)) (Lsyl indNatCv (sylc finitePred anr
-				(sylc (!! natSet n) (mpbird (Lsyl bNatCong (Lsyl Tsuceq ,(at 2 1))) ,(up 2)) (Lsyl mSuccBridge anr))))))))
-		(theorem F lzLessNat ((p set) (bound d a b n x y e u v set)) #"paLT p mz -> pNat p"
-			(uses '(d) '(Lsyl Lid Lid) (note `(mEqTrd (Lsyl (!! lzAddMs x y e u v skvMsSet) (Lsyl indNatCv ,(fst 'anr))) (Lsyl Tsuceq ,(snd 'anr)))
-				`(Lsyl (!! lzPredNat a b n) (Lmpd (mpbird (Lsyl bNatCong anr) (La1i (ax_mp pZeroNat pSuccNat))) (Lmpd (Lsyl pSuccNat (Lsyl indNatCv ,(fst 'anlr)))
-					(Lsyl pAddNatL (mpbird (noteqd (Lsyl Teqeq1 anr)) (La1i (ax_mp pZeroNat pPeano1))))))))))
-		(theorem F lzNoLess ((p set) (Q wff)) #"paLT p mz -> Q" (named '(sylc absurd (Lsyl ordZeroLeast (!! lzLessNat q1 q2 q3 q4 q5 q6 q7 q8 q9)) Lid)))
+		(theorem F lzNoLess ((p set) (Q wff)) #"paLT p mz -> Q" '(sylc absurd (Lsyl ordZeroLeast (Lsyl lzUnderNat (iand (La1i pZeroNat) lzUnderNext))) Lid))
 		(theorem F lzNoSlots ((B S D class) (bound p x set)) #"bytes_seq D B -> lz_whole mz B S D"
 			'(Lsyl (!! lzWholeI p x) (iand (La1i (!! ax_gen p lzNoLess)) Lid)))
 		(theorem F lzZeroSlots ((B S D class)) #"bytes_seq D B -> lz_whole mz B S D" (named 'lzNoSlots))
