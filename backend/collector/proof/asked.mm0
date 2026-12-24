@@ -1,9 +1,28 @@
-import "state.mm0";
-import "walk.mm0";
---| The output at `w` has a step, and each one is silent and leads to a state that `R` relates to `b`
-def cgm_leads (P D R: class) (w b .e .c: set): wff = $ ~ run_ub (yb_step P D) w /\
-  A. e A. c (pr w (pr e c) e. yb_step P D -> e = mz /\ pr c b e. obl_expand (yb_step P D) R) $;
---| The output at its `mmap` of `k` octets goes on, if it does so from whatever that gives
-theorem cgp_asked (P D R: class) (a m g j k b: set) {r n: set}:
-  $ (abp_ybEnv g /\ (yb_at g u2 (yb_bv u40) k /\ yb_bits u40 k)) /\ a = yb_state m g (yb_let u1 (linux_amd64_mmap u2) j) ->
-    A. r A. n (linux_amd64_mmapRel m k r n -> cgr_goes P D R n (yb_set g u1 (pr (yb_bv u40) r)) j b) -> cgm_leads P D R a b $;
+import "ends.mm0";
+import "picks.mm0";
+import "grown.mm0";
+import "outside.mm0";
+--| What a request wrote to the page at `B` of `W`: `J` slots and `K` octets, and for each target the word of its block, by how much its
+--| other arguments lie behind the roots, which are at `X`, and the collector's last argument. 1 goes with an object, 2 without
+def cgd_asked (W B X J K W1 O1 K1 W2 Y2 O2 K2: class): wff = $
+  (((cgc_word W (pAdd B u8) J /\ cgc_word W (pAdd B u10) K) /\
+    (cgc_word W (pAdd B u20) W1 /\ (cgc_word W (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 u1)))))) O1 /\ cgc_word W (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u1))))))) K1))) /\
+  ((cgc_word W (pAdd B (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) W2 /\ cgc_word W (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) Y2) /\
+    (cgc_word W (pAdd B u40) O2 /\ cgc_word W (pAdd B (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 u1))))))) K2))) /\
+  (yb_bits u40 (pAdd O1 X) /\ (yb_bits u40 (pAdd Y2 X) /\ yb_bits u40 (pAdd O2 X))) $;
+--| These words stay in a store to the first word of the page or behind them, and in a collection, whose window is at the roots
+theorem cgd_askedStore (W B X J K W1 O1 K1 W2 Y2 O2 K2 A V U: class):
+  $ (((pNat B /\ pNat A) /\ (~ paLT (pAdd B u8) (pAdd A u8) \/ ~ paLT A (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1))))))))) /\ mem_raw_storeRel W A u8 V U) /\
+    cgd_asked W B X J K W1 O1 K1 W2 Y2 O2 K2 -> cgd_asked U B X J K W1 O1 K1 W2 Y2 O2 K2 $;
+theorem cgd_askedKept (W U O P T E D N B X J K W1 O1 K1 W2 Y2 O2 K2: class):
+  $ ((cgm_kept W U O P T E D N /\ cgm_sides B O P T E) /\ ((pNat D /\ pNat N) /\ D = pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1)))))))) /\
+    cgd_asked W B X J K W1 O1 K1 W2 Y2 O2 K2 -> cgd_asked U B X J K W1 O1 K1 W2 Y2 O2 K2 $;
+theorem cgd_field (M B C V: class): $ ((pNat B /\ ~ paLT u800000000000 B) /\ (pNat C /\ paLT C (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 u1)))))))) /\
+  cgc_word M (pAdd B C) V -> cgr_field M B C (pAdd B C) V $;
+--| How `cg_end` finds the end `E` of an object of `J` slots and `K` octets at `G`, and `cg_make` its counts `H`
+theorem cgd_until (x y g v n e h: set) {k a b c d i r q1 q2: set}: $ ((pNat x /\ pNat y) /\ (pNat g /\ ~ paLT u800000000000 g)) /\
+  ((cgc_head x y h /\ cgc_tile v x y g n) /\ pAdd g n = e) -> E. a E. b E. c E. d cgr_until x y g a b c d e $;
+theorem cgd_counted (x y h: set) {a b t q1 q2: set}: $ (pNat x /\ pNat y) /\ cgc_head x y h -> E. a E. b cgr_counted x y a b h $;
+--| A shift right gives no more than there was
+theorem cgd_shifted (F H: class) {q r d x y q1 q2: set}: $ (pNat F /\ paLT F u10000000000000000) /\ pNat H ->
+  E. q (cgr_shr (pow2 H) F q /\ (pNat q /\ ~ paLT F q)) $;
