@@ -51,10 +51,10 @@
 
 		# -- A store to the cell I changes nothing for the arguments behind it
 
-		(theorem F abj_behind ((I J class)) #"(pNat I /\ pNat J) /\ ~ paLT J (ms I) -> ~ J = I /\ ~ pAdd J u1000 = I" (proof (by lia :cert ((gt ((0 1))) (gt ((0 1)))))))
+		(theorem F abj_elsewhere ((I J class)) #"(pNat I /\ pNat J) /\ ~ paLT J (ms I) -> ~ J = I /\ ~ pAdd J u1000 = I" (proof (by lia :cert ((gt ((0 1))) (gt ((0 1)))))))
 		(theorem F abj_waitsKeep ((L Q R K I class) (h m v j y set) (bound u set))
 			#"((pNat I /\ mem_raw_storeRel h (abp_cell I) u8 v m) /\ (pNat j /\ ~ paLT j (ms I))) /\ pr j y e. abj_waits L Q R K h -> pr j y e. abj_waits L Q R K m"
-			(let* ((nI (pth 'anl 'anl 'anl)) (nJ (pth 'anl 'anr 'anl)) (apart `(Lsyl abj_behind (iand (iand ,nI ,nJ) ,(pth 'anl 'anr 'anr))))
+			(let* ((nI (pth 'anl 'anl 'anl)) (nJ (pth 'anl 'anr 'anl)) (apart `(Lsyl abj_elsewhere (iand (iand ,nI ,nJ) ,(pth 'anl 'anr 'anr))))
 					(old '(Lsyl (!! abj_waitsAt u) (iand (iand (La1i xSetS) (Lsyl anr anl)) anr)))
 					(kept (λ (nat ne) `(Lsyl abl_cellKeep (Lsyl (iand (iand (iand ,nI ,nat) ,ne) ,(pth 'anl 'anl 'anr)) anl)))))
 				`(!! abj_waitsI u (La1i xSetS) (iand
