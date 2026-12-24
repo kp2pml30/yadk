@@ -36,15 +36,11 @@
 		(define F (fold (over-classes '()) F
 			(list (list 'll_dropZero '(a t) "ll_drop a mz t -> t = a") (list 'll_dropNat '(a n t) "ll_drop a n t -> pNat n") (list 'ldrRestOf '(a n t) "pNat n /\\ ll_drop a (ms n) t -> ldrRest a n t"))))
 
-		(theorem F lzWordC ((H I X Y W V class)) #"H = I /\ (X = Y /\ W = V) -> (lz_word H X W <-> lz_word I Y V)" (proof (by congr)))
 		(theorem F lzSlotC ((H I X Y P Q Z W class)) #"H = I /\ (X = Y /\ (P = Q /\ Z = W)) -> (lz_slot H X P Z <-> lz_slot I Y Q W)" (proof (by congr)))
-		(theorem F lzOctetsC ((H I X Y S T N M class)) #"H = I /\ (X = Y /\ (S = T /\ N = M)) -> (lz_octets H X S N <-> lz_octets I Y T M)" (proof (by congr)))
 		(theorem F lzCodeC ((C D A B Z W class)) #"C = D /\ (A = B /\ Z = W) -> (lz_code C A Z <-> lz_code D B W)" (proof (by congr)))
 		(theorem F lzWithinC ((R S G H J K class)) #"R = S /\ (G = H /\ J = K) -> (ll_within R G J <-> ll_within S H K)" (proof (by congr)))
 		(theorem F lzMemberC ((C D H I X Y J K N M A B class))
 			#"C = D /\ (H = I /\ (X = Y /\ (J = K /\ (N = M /\ A = B)))) -> (lz_member C H X J N A <-> lz_member D I Y K M B)" (proof (by congr)))
-		(theorem F lzClosureC ((N M class)) #"N = M -> lz_isClosure N = lz_isClosure M" (proof (by congr)))
-		(theorem F lzBytesC ((N M class)) #"N = M -> lz_isBytes N = lz_isBytes M" (proof (by congr)))
 		(theorem F lzArgsC ((N M class)) #"N = M -> lz_isArgs N = lz_isArgs M" (proof (by congr)))
 		(theorem F lzBlockC ((N M class)) #"N = M -> lz_ofBlock N = lz_ofBlock M" (proof (by congr)))
 

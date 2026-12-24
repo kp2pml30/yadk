@@ -35,18 +35,18 @@
 				,(split '(Lsyl (!! lzZeroAll i k) anl)
 					'(sylc absurd (La1i (xPairNe h)) anr)
 					`(Lsyl (!! ldPairNo a y h) (iand ,(snd 'anl) (Lmpd ,(snd 'anl) anr))))))
-		(theorem F lzNatC ((A B class)) #"A = B -> (pNat A <-> pNat B)" 'bNatCong)
+		(theorem F lzIsNatC ((A B class)) #"A = B -> (pNat A <-> pNat B)" 'bNatCong)
 
 		# -- The 4 kinds of continuations
 
 		(theorem F lzCodeOfC ((C D A B Z W class)) #"C = D /\ (A = B /\ Z = W) -> (lz_code C A Z <-> lz_code D B W)" (proof (by congr)))
-		(def F local lzAt ((C H X B class)) wff #"lz_word H X lz_isCont /\ lz_codeIn C H X mz B")
+		(def F local lzHead ((C H X B class)) wff #"lz_word H X lz_isCont /\ lz_codeIn C H X mz B")
 		(def F local lzHasCont ((I H X P K class) (dummy a set)) wff #"E. a (lz_slot H X P a /\ lz_mCont a K e. I)")
-		(def F local lzIsBlock ((C H I X B D class)) wff #"lzAt C H X (lz_ofBlock B) /\ lz_mNames X u1 D e. I")
-		(def F local lzIsRun ((C H I X K class)) wff #"lzAt C H X lz_atRun /\ lzHasCont I H X u1 K")
-		(def F local lzIsThen ((C H I X F K class)) wff #"lzAt C H X lz_atThen /\ (lzHas I H X u1 F /\ lzHasCont I H X u2 K)")
+		(def F local lzIsBlock ((C H I X B D class)) wff #"lzHead C H X (lz_ofBlock B) /\ lz_mNames X u1 D e. I")
+		(def F local lzIsRun ((C H I X K class)) wff #"lzHead C H X lz_atRun /\ lzHasCont I H X u1 K")
+		(def F local lzIsThen ((C H I X F K class)) wff #"lzHead C H X lz_atThen /\ (lzHas I H X u1 F /\ lzHasCont I H X u2 K)")
 		(define shut '(:steps (by decide lz_word lz_slot lz_code (same lzWordC lzSlotC lzCodeOfC))))
-		(theorem F lzEndRow ((C H I class) (x set)) #"lz_contRow C H I (lz_mCont x mz) -> lzAt C H x lz_atEnd" shut)
+		(theorem F lzEndRow ((C H I class) (x set)) #"lz_contRow C H I (lz_mCont x mz) -> lzHead C H x lz_atEnd" shut)
 		(def F local lzNoBlock ((B class) (dummy f set)) wff #"B = lm_kRun \/ E. f B = lm_kThen f")
 		(theorem F lzBlockRow ((C H I class) (x b d set)) #"lz_contRow C H I (lz_mCont x (pr b d)) -> lzIsBlock C H I x b d \/ lzNoBlock b" shut)
 		(theorem F lzRunRow ((C H I class) (x k set)) #"lz_contRow C H I (lz_mCont x (pr lm_kRun k)) -> lzIsBlock C H I x lm_kRun k \/ lzIsRun C H I x k" shut)
@@ -59,14 +59,14 @@
 		(theorem F lzHasContIn ((Y C H X P K class)) #"lzHasCont (lz_known Y C H) H X P K -> lz_contIn Y C H X P K" '(!! eximi a (ax_mp lz_knownAt anim2)))
 		(theorem F lzNoBlockNat ((B class) (Q wff) (bound f a y s i k set)) #"pNat B /\ lzNoBlock B -> Q"
 			`(imp (Lcom12 (eori
-				(exp (Lsyl (!! lzNoNat a y s i k ,(num 6)) (mpbid (Lsyl lzNatC anl) anr)))
-				(!! eex f (exp (Lsyl (!! lzNoNat a y s i k ,(num 7)) (mpbid (Lsyl lzNatC anl) anr))))))))
+				(exp (Lsyl (!! lzNoNat a y s i k ,(num 6)) (mpbid (Lsyl lzIsNatC anl) anr)))
+				(!! eex f (exp (Lsyl (!! lzNoNat a y s i k ,(num 7)) (mpbid (Lsyl lzIsNatC anl) anr))))))))
 		(theorem F lzCodeAtC ((A B C class) (q set)) #"A = B -> (pr (lz_ofBlock A) q e. C <-> pr (lz_ofBlock B) q e. C)" (proof (by congr)))
 		(theorem F lzCodeNat ((C H X B class) (bound a q b set) (h #"xSet B")) #"lz_numbered C /\ lz_codeIn C H X mz (lz_ofBlock B) -> pNat B"
 			`(!! opsUse b (La1i h)
 				,(uses '(a) (snd 'anl)
 					(uses '(q) (snd 'anr)
-						`(mpbid (Lsyl lzNatC ,(snd (up 2)))
+						`(mpbid (Lsyl lzIsNatC ,(snd (up 2)))
 							(Lmpd (mpbird (Lsyl lzCodeAtC ,(snd (up 2))) ,(fst 'anr)) (Lsyl (!! lzNumberedAt b q) ,(fst (fst (up 2))))))))))
 		(theorem F lzNoBlockCode ((C H I X A B D class) (Q wff) (bound a q b y s i k set) (ha #"xSet A") (hb #"xSet B")) #"lz_numbered C /\ lzIsBlock C H I X (pr A B) D -> Q"
 			`(Lsyl (!! lzNoNat a y s i k ha) (Lsyl (!! lzCodeNat a q b (xSetP ha hb)) (iand anl ,(snd (fst 'anr))))))
@@ -95,7 +95,7 @@
 		(def F local lzNone ((D P class) (dummy q w set)) wff #"~ E. q E. w (pr q w e. D /\ ~ paLT q P)")
 		(def F local lzFirst ((D P T V class) (dummy w set)) wff #"A. w (pr P w e. D <-> w = pr T V)")
 		(def F local lzTypeIs ((I Z T V class)) wff #"T = ll_value /\ lz_mValue Z V e. I \/ (T = ll_env /\ lz_mEnv Z V e. I \/ T = ll_cont /\ lz_mCont Z V e. I)")
-		(def F local lzMore ((H I X P D class) (dummy v t z set)) wff
+		(def F local lzOneName ((H I X P D class) (dummy v t z set)) wff
 			#"E. v E. t E. z (lzFirst D P t v /\ ((lz_slot H X P z /\ lz_mNames X (ms P) D e. I) /\ lzTypeIs I z t v))")
 		(def F local lzItemRow ((H I T X P class) (dummy v a z set)) wff
 			#"E. v E. a E. z (T = lz_mList X P (lm_pair v a) /\ ((lz_slot H X P z /\ lz_mValue z v e. I) /\ lz_mList X (ms P) a e. I))")
@@ -104,15 +104,15 @@
 		(def F local lzNoneRow ((T X P class) (dummy d set)) wff #"E. d (T = lz_mNames X P d /\ lzNone d P)")
 		(theorem F lzNoneRowE ((T X P class) (bound d set)) #"lzNoneRow T X P -> E. d (T = lz_mNames X P d /\ lzNone d P)" 'Lid)
 		(define more-text #"E. d E. v E. t E. z ((T = lz_mNames X P d /\ lzFirst d P t v) /\ ((lz_slot H X P z /\ lz_mNames X (ms P) d e. I) /\ lzTypeIs I z t v))")
-		(def F local lzMoreRow ((H I T X P class) (dummy d v t z set)) wff more-text)
-		(theorem F lzMoreRowE ((H I T X P class) (bound d v t z set)) (str "lzMoreRow H I T X P -> " more-text) 'Lid)
+		(def F local lzOneNameRow ((H I T X P class) (dummy d v t z set)) wff more-text)
+		(theorem F lzOneNameRowE ((H I T X P class) (bound d v t z set)) (str "lzOneNameRow H I T X P -> " more-text) 'Lid)
 		(theorem F lzPartRowE ((H I T class) (bound x p set))
-			#"lz_partRow H I T -> E. x E. p (T = lz_mList x p lm_nil \/ lzItemRow H I T x p \/ lzNoneRow T x p \/ lzMoreRow H I T x p)" 'Lid)
+			#"lz_partRow H I T -> E. x E. p (T = lz_mList x p lm_nil \/ lzItemRow H I T x p \/ lzNoneRow T x p \/ lzOneNameRow H I T x p)" 'Lid)
 		(theorem F lzNoneC ((D E P Q class)) #"D = E /\ P = Q -> (lzNone D P <-> lzNone E Q)" (proof (by congr)))
-		(theorem F lzMoreC ((H I X Y P Q D E class)) #"X = Y /\ (P = Q /\ D = E) -> (lzMore H I X P D <-> lzMore H I Y Q E)" (proof (by congr)))
-		(theorem F lzMoreIn ((H I X P class) (d set) (bound v t z set))
-			#"E. v E. t E. z (lzFirst d P t v /\ ((lz_slot H X P z /\ lz_mNames X (ms P) d e. I) /\ lzTypeIs I z t v)) -> lzMore H I X P d" 'Lid)
-		(theorem F lzNamesRow ((H I class) (x p d set) (bound x1 p1 d1 v1 a1 t1 z1 set)) #"lz_partRow H I (lz_mNames x p d) -> lzNone d p \/ lzMore H I x p d"
+		(theorem F lzOneNameC ((H I X Y P Q D E class)) #"X = Y /\ (P = Q /\ D = E) -> (lzOneName H I X P D <-> lzOneName H I Y Q E)" (proof (by congr)))
+		(theorem F lzOneNameIn ((H I X P class) (d set) (bound v t z set))
+			#"E. v E. t E. z (lzFirst d P t v /\ ((lz_slot H X P z /\ lz_mNames X (ms P) d e. I) /\ lzTypeIs I z t v)) -> lzOneName H I X P d" 'Lid)
+		(theorem F lzNamesRow ((H I class) (x p d set) (bound x1 p1 d1 v1 a1 t1 z1 set)) #"lz_partRow H I (lz_mNames x p d) -> lzNone d p \/ lzOneName H I x p d"
 			(let ((is (λ (tree e) (meet '(4 (x . p) . d) tree e))) (list-tree '(3 (x1 . p1) . a1)))
 				(uses '(x1 p1) '(!! lzPartRowE x1 p1)
 					(open 'anr
@@ -121,23 +121,23 @@
 						(list '() (uses '(d1) '(Lsyl (!! lzNoneRowE d1) anr)
 								(let ((eq (at-of (is '(4 (x1 . p1) . d1) (fst 'anr)))))
 									`(orld (mpbird (Lsyl lzNoneC (iand ,(eq 'd) ,(eq 'p))) ,(snd 'anr))))))
-						(list '() (uses '(d1 v1 t1 z1) '(Lsyl (!! lzMoreRowE d1 v1 t1 z1) anr)
+						(list '() (uses '(d1 v1 t1 z1) '(Lsyl (!! lzOneNameRowE d1 v1 t1 z1) anr)
 								(let ((eq (at-of (is '(4 (x1 . p1) . d1) (fst (fst 'anr))))))
-									`(orrd (mpbird (Lsyl lzMoreC (iand ,(eq 'x) (iand ,(eq 'p) ,(eq 'd))))
-										(Lsyl (!! lzMoreIn v1 t1 z1) ,(ex '(v1 t1 z1) `(iand ,(snd (fst 'anr)) ,(snd 'anr)))))))))))))
+									`(orrd (mpbird (Lsyl lzOneNameC (iand ,(eq 'x) (iand ,(eq 'p) ,(eq 'd))))
+										(Lsyl (!! lzOneNameIn v1 t1 z1) ,(ex '(v1 t1 z1) `(iand ,(snd (fst 'anr)) ,(snd 'anr)))))))))))))
 
 		(theorem F lzNoneE ((D P class) (bound q w set)) #"lzNone D P -> ~ E. q E. w (pr q w e. D /\ ~ paLT q P)" 'Lid)
 		(theorem F lzOutC ((D P Q W R S class)) #"Q = R /\ W = S -> ((pr Q W e. D /\ ~ paLT Q P) <-> (pr R S e. D /\ ~ paLT R P))" (proof (by congr)))
 		(theorem F lzNoneNot ((D P Q W class) (S wff) (bound q w set) (hq #"xSet Q") (hw #"xSet W")) #"lzNone D P /\ (pr Q W e. D /\ ~ paLT Q P) -> S"
 			`(sylc absurd (Lsyl (!! lzNoneE q w) anl)
 				,(put-as 'q 'hq (put-as 'w 'hw `(mpbird (Lsyl lzOutC (iand ,(snd 'anl) anr)) ,(snd (up 2)))))))
-		(theorem F lzFirstAt ((D P T V class) (bound w set)) #"lzFirst D P T V -> (pr P w e. D <-> w = pr T V)" '(!! eal w))
+		(theorem F lzFirstOf ((D P T V class) (bound w set)) #"lzFirst D P T V -> (pr P w e. D <-> w = pr T V)" '(!! eal w))
 		(theorem F lzValueAtC ((D P W S class)) #"W = S -> (pr P W e. D <-> pr P S e. D)" (proof (by congr)))
 		(theorem F lzFirstIs ((D P T V W class) (bound w set) (hw #"xSet W")) #"lzFirst D P T V /\ pr P W e. D -> W = pr T V"
 			`(!! opsUse w (La1i hw)
-				(mEqTrd (opsSym anr) (mpbid (Lsyl (!! lzFirstAt w) ,(fst 'anl)) (mpbird (Lsyl lzValueAtC anr) ,(snd 'anl))))))
-		(theorem F lzMoreE ((H I X P D class) (bound v t z set))
-			#"lzMore H I X P D -> E. v E. t E. z (lzFirst D P t v /\ ((lz_slot H X P z /\ lz_mNames X (ms P) D e. I) /\ lzTypeIs I z t v))" 'Lid)
+				(mEqTrd (opsSym anr) (mpbid (Lsyl (!! lzFirstOf w) ,(fst 'anl)) (mpbird (Lsyl lzValueAtC anr) ,(snd 'anl))))))
+		(theorem F lzOneNameE ((H I X P D class) (bound v t z set))
+			#"lzOneName H I X P D -> E. v E. t E. z (lzFirst D P t v /\ ((lz_slot H X P z /\ lz_mNames X (ms P) D e. I) /\ lzTypeIs I z t v))" 'Lid)
 		(theorem F lzTypeKnown ((Y C H Z T V class))
 			(flat #"lzTypeIs (lz_known Y C H) Z T V -> T = ll_value /\ lz_rep Y C H Z V \/ (T = ll_env /\ lz_env Y C H Z V \/ T = ll_cont /\ lz_cont Y C H Z V)")
 			(let ((k '(ax_mp lz_knownAt anim2))) `(ax_mp (ax_mp ,k (ax_mp ,k orim)) (ax_mp ,k orim))))
@@ -155,14 +155,14 @@
 			`(exp ,(note `(mpbird (Lsyl lzNameAtC (Lsyl lzPlus0 ,(fst 'anr))) ,(snd (snd 'anr)))
 				(split `(Lsyl ,row anl)
 					`(Lsyl (!! lzNoneNot q w ,V (xSetP ,V ,V)) (iand anr (iand ,(snd 'anl) (Lsyl ordIrrefl ,(fst (snd (up 2)))))))
-					(uses '(v2 t2 z2) '(Lsyl (!! lzMoreE v2 t2 z2) anr)
+					(uses '(v2 t2 z2) '(Lsyl (!! lzOneNameE v2 t2 z2) anr)
 						(let ((same (at-of (meet '(t . v) '(t2 . v2) `(Lsyl (!! lzFirstIs w (xSetP ,V ,V)) (iand ,(fst 'anr) ,(snd (up 2))))))))
 							`(mpbid (Lsyl lzTypedC (iand (Lsyl lzPlus0 ,(fst (snd (up 3)))) (iand (opsSym ,(same 't)) (opsSym ,(same 'v)))))
 								(Lsyl (!! iex z2) (iand ,(fst (fst (snd 'anr))) (Lsyl lzTypeKnown ,(snd (snd 'anr))))))))))))
 		(theorem F lzNamedS ((Y C H class) (x d t v p k set) (bound q w x1 p1 d1 v1 a1 t1 z1 v2 t2 z2 set)) #"pNat k /\ lzNameds Y C H x d t v k -> lzNamed Y C H x d t v (ms k) p"
 			`(exp ,(split row
 				`(Lsyl (!! lzNoneNot q w ldrAddSet (xSetP ,V ,V)) (iand anr (iand ,(snd (snd (snd 'anl))) (Lsyl lzNotUnder (iand ,(fst (snd 'anl)) (Lsyl pSuccNat ,(fst (fst 'anl))))))))
-				(uses '(v2 t2 z2) '(Lsyl (!! lzMoreE v2 t2 z2) anr)
+				(uses '(v2 t2 z2) '(Lsyl (!! lzOneNameE v2 t2 z2) anr)
 					`(!! opsUse q (La1i smMsSet)
 						,(note `(Lsyl lzPlusS (iand (iand ,(fst (snd (up 3))) ,(fst (fst (up 3)))) anr))
 							(let ((base (up 4)))

@@ -46,11 +46,7 @@
 			(flat #"lz_small Y V W \/ (lz_aPair V /\ W = lz_isPair) \/ (lz_aTyped V /\ W = lz_isTyped) \/
 				E. s E. n ((V = lp_bytes s /\ lz_octets H X s n) /\ W = lz_isBytes n) \/
 				E. n E. b E. r E. g (V = lm_clo n b r g /\ W = lz_isClosure n)"))
-		(theorem F lzWordC ((H I X Y W V class)) #"H = I /\ (X = Y /\ W = V) -> (lz_word H X W <-> lz_word I Y V)" (proof (by congr)))
-		(theorem F lzOctetsC ((H I X Y S T N M class)) #"H = I /\ (X = Y /\ (S = T /\ N = M)) -> (lz_octets H X S N <-> lz_octets I Y T M)" (proof (by congr)))
 		(theorem F lzSmallC ((Y Z V U W T class)) #"Y = Z /\ (V = U /\ W = T) -> (lz_small Y V W <-> lz_small Z U T)" (proof (by congr)))
-		(theorem F lzClosureC ((N M class)) #"N = M -> lz_isClosure N = lz_isClosure M" (proof (by congr)))
-		(theorem F lzBytesC ((N M class)) #"N = M -> lz_isBytes N = lz_isBytes M" (proof (by congr)))
 		# the word found in the row, with what it says
 		(def F local lzSaidSmall ((Y H X V class) (dummy w set)) wff #"E. w (lz_word H X w /\ lz_small Y V w)")
 		(def F local lzSaidBytes ((H X V class) (dummy s n set)) wff #"E. s E. n ((V = lp_bytes s /\ lz_octets H X s n) /\ lz_word H X (lz_isBytes n))")

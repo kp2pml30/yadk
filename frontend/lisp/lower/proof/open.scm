@@ -22,6 +22,11 @@
 			#"A. z (z es. j -> sx_ind (lz_repRule Y C H) z) -> A. z (z es. j -> z ec. lz_known Y C H)"
 			'(bi2i (!! aleqi z (imeq2i (ax_mp mEqId (!! indBeta p sx_indCong))))))
 
+		(theorem F lzWordC ((H I X Y W V class)) #"H = I /\ (X = Y /\ W = V) -> (lz_word H X W <-> lz_word I Y V)" (proof (by congr)))
+		(theorem F lzOctetsC ((H I X Y S T N M class)) #"H = I /\ (X = Y /\ (S = T /\ N = M)) -> (lz_octets H X S N <-> lz_octets I Y T M)" (proof (by congr)))
+		(theorem F lzClosureC ((N M class)) #"N = M -> lz_isClosure N = lz_isClosure M" (proof (by congr)))
+		(theorem F lzBytesC ((N M class)) #"N = M -> lz_isBytes N = lz_isBytes M" (proof (by congr)))
+
 		# -- The rows on a larger class of members
 
 		(define (E names p) (foldr (λ (x p) `(!! eximd ,x ,p)) p names))
