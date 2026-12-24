@@ -44,7 +44,9 @@ touch -d '2 hours ago' "$old"
 touch "$root/.tmp.0123456789abcdef"
 hot=$s/cache/$(awk '$1 == "cache-unit" && $2 == "c" {print $3}' "$s/edit.log")
 touch -d '3 days ago' "$hot"
-YA_ELAB_CACHE_MIB=1 "$lisp" "$s/top.scm" check --cache "$s/cache" --out "$s/swept.mmu" >"$s/sweep.log"
+YA_ELAB_CACHE_MIB=1 "$lisp" "$s/top.scm" check --cache "$s/cache" --out "$s/swept.mmu" >"$s/sweep.log" 2>"$s/sweep.err"
+# of the 2 entries over the limit only $old is of the last day
+grep -Fx "cache $s/cache: over its limit of 1 MiB, so 1 entries of the last day are gone, 2048 KiB" "$s/sweep.err"
 [[ ! -e $old && ! -e $root/.tmp.123456789abcdef0 && -e $root/.tmp.0123456789abcdef ]] || { echo 'cache sweep did not respect size and temp age' >&2; exit 1; }
 [[ ! -e $orphan ]] || { echo 'orphaned import memo escaped budget' >&2; exit 1; }
 [[ -f $hot ]] || { echo 'evicted a just-read unit before a stale entry' >&2; exit 1; }
@@ -55,6 +57,11 @@ for ((i=1; i<=16; i++)); do
 	if (( i < 16 )); then [[ -e $root/.tmp.123456789abcdef0 ]] || { echo 'swept before the interval elapsed' >&2; exit 1; }; fi
 done
 [[ ! -e $root/.tmp.123456789abcdef0 ]] || { echo 'scheduled sweep did not run' >&2; exit 1; }
+# Without a limit nothing goes, even at a sweep, which is due when the limit is another than at the last one
+truncate -s 2M "$old"
+touch -d '9 days ago' "$old" "$root/.tmp.123456789abcdef0"
+"$lisp" "$s/top.scm" check --cache "$s/cache" >"$s/share.log" 2>"$s/share.err"
+[[ -e $old && ! -e $root/.tmp.123456789abcdef0 && ! -s $s/share.err ]] || { echo 'the default limit deletes entries' >&2; exit 1; }
 # A library may construct F as plain data without importing the elaborator.
 mkdir -p "$s/source/core" "$s/source/t"
 cp "$PWD"/elab/core/*.scm "$s/source/core/"

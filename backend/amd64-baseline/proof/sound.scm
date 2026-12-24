@@ -50,17 +50,26 @@
 				"(pNat (x_len (sxd_bytes O)) /\\ ~ paLT u10000000 (pAdd u400000 (x_len (sxd_bytes O)))))) /\\ xSet (sxd_bytes O)) /\\ "
 				"(sx_isList sxt_BBlock B /\\ abl_placedOk (sxd_bytes O) B (abg_Lof B) (abg_labels B))")
 			`(iand (iand (iand h (iand ,labels (Lsyl elf_fileLen ,elf-file))) ,v-set) (iand anl ,placed)))
+		# The simulation: `hi`, `hu` and `hs` of `abj_refines` and `abj_halts`
+		(define sim-start
+			`(exp (Lmpd (Lsyl (Lsyl anr ,file) anl) (!! opsElim z (exp (Lsyl (!! abj_start b r j k)
+				(iand (iand (iand (Lsyl h ,(up 2)) (Lsyl (iand anl ,placed) ,(up 2))) (iand (Lsyl (iand (iand ,v-set ,elf-file) ,(pth file 'anl 'anl 'anl 'anr)) ,(up 2)) anr)) (Lsyl anr anl))))))))
+		(define (meets e c) `(Lsyl (! abj_meets _ _ _ _ a b ,e ,c w d) (iand (iand (Lsyl (!! abj_world c z s h) (Lsyl anl anl)) (Lsyl anr anl)) anr)))
+		(define sim-stuck
+			`(exp (Lmpd (Lsyl ,(meets 'a 'a) anl) (eord (exp (Lsyl (!! abj_ubNo w) (iand (Lsyl anr anl) (orld anr))))
+				(exp (Lmpd anr (eord (exp (Lsyl (!! abj_ubNo w) (iand ,(pth (up 2) 'anr) (orrd (Lsyl anl anr))))) (exp anr))))))))
+		(define sim-step
+			`(exp (Lmpd (Lsyl ,(meets 'e 'c) anl) (eord (exp (Lsyl (!! abj_endNo s1 t1 p1 r1 k1 e1 u1 v1) (iand anr (Lsyl anr anl))))
+				(exp (Lmpd anr (orim1d (exp (Lmpd ,(pth (up 2) 'anr) (Lsyl anr anr))))))))))
 		(theorem F abj_core ((B O class) (bound a b c d e w z s s1 t1 p1 r1 k1 e1 u1 v1 set)
 				(h #"sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B)"))
 			(s image " -> refines (elf_regTraces (sxd_bytes O)) (" bottom ")")
-			(let ((meets (λ (e c) `(Lsyl (! abj_meets _ _ _ _ a b ,e ,c w d) (iand (iand (Lsyl (!! abj_world c z s h) (Lsyl anl anl)) (Lsyl anr anl)) anr)))) (no '(!! abj_endNo s1 t1 p1 r1 k1 e1 u1 v1)))
-				`(!! abj_refines a b c d e ,(fst words) (exp (Lsyl ,(pth '(!! abg_file c z a) 'anl 'anl 'anr) anl))
-					(exp (Lmpd (Lsyl (Lsyl anr ,file) anl) (!! opsElim z (exp (Lsyl (!! abj_start b r j k)
-						(iand (iand (iand (Lsyl h ,(up 2)) (Lsyl (iand anl ,placed) ,(up 2))) (iand (Lsyl (iand (iand ,v-set ,elf-file) ,(pth file 'anl 'anl 'anl 'anr)) ,(up 2)) anr)) (Lsyl anr anl)))))))
-					(exp (Lmpd (Lsyl ,(meets 'a 'a) anl) (eord (exp (Lsyl (!! abj_ubNo w) (iand (Lsyl anr anl) (orld anr))))
-						(exp (Lmpd anr (eord (exp (Lsyl (!! abj_ubNo w) (iand ,(pth (up 2) 'anr) (orrd (Lsyl anl anr))))) (exp anr)))))))
-					(exp (Lmpd (Lsyl ,(meets 'e 'c) anl) (eord (exp (Lsyl ,no (iand anr (Lsyl anr anl))))
-						(exp (Lmpd anr (orim1d (exp (Lmpd ,(pth (up 2) 'anr) (Lsyl anr anr))))))))))))
+			`(!! abj_refines a b c d e ,(fst words) (exp (Lsyl ,(pth '(!! abg_file c z a) 'anl 'anl 'anr) anl)) ,sim-start ,sim-stuck ,sim-step))
+		(theorem F abj_coreHalts ((B O H class) (bound a b c d e w z s s1 t1 p1 r1 k1 e1 u1 v1 set) (nil #"mz e. H")
+				(h #"sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B)"))
+			(s "(" image ") /\\ yl_halts (yb_start (sxd_prog B)) (yb_step (sxd_prog B) (abg_Lof B)) H -> yl_halts (elf_start (sxd_bytes O)) (elf_regStep (x_len (sxd_bytes O))) H")
+			(let ((in-image `(iand (iand (Lsyl anl ,(up 2)) (Lsyl anr anl)) anr)))
+				`(!! abj_halts a b c d e nil (Lsyl ,(fst words) anl) (Lsyl ,sim-start anl) (Lsyl ,sim-stuck ,in-image) (Lsyl ,sim-step ,in-image) anr)))
 
 		# -- For the bottom's machine with some layout
 
@@ -87,4 +96,19 @@
 			(let ((low `(Lsyl (abl_lowSoundOf h) (iand Lid (La1i (iani ,(bkM-nat c28) (ax_mp ,(bkM-nat c28) ordIrrefl)))))))
 				`(La1i (La1i (iand (a1d (Lsyl (!! abj_startHas s x) ,(pth '(!! abg_file c z s) 'anl 'anl 'anr)))
 					(!! iald g (exp (Lsyl (!! abj_lowAny l) (Lmpd anr (Lsyl (!! eal g) (Lsyl anr (Lsyl ,low anl))))))))))))
+
+		# -- The end of runs, if the program ends with each layout
+
+		(define (ends l) (s "(yb_layout P " l " /\\ yb_low C " l " -> yl_halts (yb_start P) (yb_step P " l ") H)"))
+		(theorem F abj_endsCg ((C P H M N class)) (s "M = N -> (" (ends "M") " <-> " (ends "N") ")") '(:steps (by congr)))
+		(theorem F abj_endsAt ((C P H L class) (bound l set)) (s "A. l " (ends "l") " /\\ E. l l = L -> " (ends "L"))
+			'(Lsyl (!! eex l (mpbid (Lsyl abj_endsCg anr) anl)) alanex))
+		(theorem F pub abl_haltsOf ((C B O H class) (bound l set) (nil #"mz e. H")
+				(h #"sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B)"))
+			(s "((" image ") /\\ (pNat C /\\ ~ paLT C u10000000)) /\\ A. l (yb_layout (sxd_prog B) l /\\ yb_low C l -> yl_halts (yb_start (sxd_prog B)) (yb_step (sxd_prog B) l) H) -> "
+				"yl_halts (elf_start (sxd_bytes O)) (elf_regStep (x_len (sxd_bytes O))) H")
+			(let ((small `(Lsyl (Lsyl anl anl) (Lsyl abg_image ,(up 2)))))
+				`(Lsyl (!! abj_coreHalts a b c d e w z s s1 t1 p1 r1 k1 e1 u1 v1 nil h) (iand ,(up 2)
+					(Lmpd (iand (Lsyl abg_layout ,small) (Lsyl abg_lowWords (iand ,small (Lsyl anr anl))))
+						(Lsyl (!! abj_endsAt l) (iand anr (Lsyl abj_lofSet ,small))))))))
 ))

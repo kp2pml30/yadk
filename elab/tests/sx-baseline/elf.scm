@@ -2,7 +2,7 @@
 # ops of each kind, and the files themselves
 # Usage: ya-elab -I . THIS DIR [NAME ...]: DIR/NAME.elf, all by default
 
-(import (owl toplevel) (owl ff) (ya sys) (bootstrap sx lang sx) (bootstrap sx-compiler src base) (bootstrap sx-compiler src sx main)
+(import (owl toplevel) (owl ff) (ya sys) (bootstrap sx lang sx) (bootstrap sx-compiler src base) (bootstrap yair-compiler main)
 	(backend amd64-bootstrap image) (backend object lower) (frontend sx source read) (frontend sx source eval) (frontend sx baseline stack)
 	(frontend sx baseline run) (bootstrap sx lang nat))
 
@@ -19,7 +19,7 @@
 	(define-fn (t-spin (l (List Nat))) Out (match l (('Cons x _) `(ok (Cons ,(spin (nat-mul 4096 x) 7) Nil))) ('Nil 'err))))
 
 (define sources
-	(list (list "sxc-main" sx-top-main 'sxc-main) (list "ab-image" sx-ab-image 'ab-image) (list "sk-compile" sx-stack 'sk-compile)
+	(list (list "yc-main" sx-yair-compiler 'yc-main) (list "ab-image" sx-ab-image 'ab-image) (list "sk-compile" sx-stack 'sk-compile)
 		(list "cat" progs 't-cat) (list "rev" progs 't-rev) (list "sum" progs 't-sum) (list "spin" progs 't-spin)))
 # the number of ops, jumps and other ends of each kind, `args` the arguments of all jumps
 (define (kinds blocks)

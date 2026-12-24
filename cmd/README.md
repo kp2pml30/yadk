@@ -19,7 +19,7 @@ cmd/sxv.sh cat.sx cat.elf cat.run --says bootstrap/sx-compiler/top/cat-says
 
 `sxv-bootstrap.sh DIR [OLD]` writes `compiler.sx`, the text of the compiler, and `compiler.elf`, which compiles that text to itself, octet for octet. There are 2 ways to the first ELF:
 
-- **From a certified ELF** `OLD`, in 20 s. The text must still be SX as `OLD` reads it. The theorem `sxv_self_compiles` about `OLD` (`bootstrap/sx-compiler/top/self-says.mm0`) then says that what it wrote, after exit 0, does only what the program in the text allows, and `sxv_correct` says it of that program's own outputs
+- **From a certified ELF** `OLD`, in 1 minute and 1.4 GB. The text must still be SX as `OLD` reads it. The theorem `sxv_self_compiles` about `OLD` (`bootstrap/sx-compiler/top/self-says.mm0` of the commit that it is from) then says that what it wrote, after exit 0, does only what the program in the text allows, and `sxv_correct` says it of that program's own outputs. For the last certified ELF the first theorem is about `elf_traces`, the runs of an ELF of the old backend, and the second about `elf_regTraces` (`model/linux/regs.mm0`), which has more instructions: each covers the ELF that its own compiler makes
 - **From nothing**, without `OLD`, in 30 s: `ya-lisp` runs the source. No theorem is about that run, so the ELF needs a certificate: `--certify` proves the theorems about it, as below for a large program. Estimates, not measured as a whole: 4 to 5 h on 2 cores, about 3 h on 8, when no theorem is in the cache. The theorems took 9.1 GB at the peak and `mm0-c` 773 MB; the peak of the join is unknown
 
 The last certified ELF is of 2026-12-24. The certificate is not in the repository, but commit `34117c9c42857d58e5ee0d4189f40abc583895d2` gives its text and its ELF again, with `elab/tests/sx-text/elf.scm bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main OUT`:
@@ -68,7 +68,7 @@ systemd-run --user --unit=sxv-big --collect -p MemoryMax=16G -p MemorySwapMax=0 
 - **Stop**: `systemctl --user stop sxv-big`
 - **Resume**: the same command. The theorems of finished batches come from the cache, those after them are proved again. A change of the `ya-elab` binary or of what the theorems use makes them miss
 - **Threads**: `YA_LISP_JOBS`, each with a heap of its own. 1 needs the least memory
-- **Cache**: a run holds the theorems it uses until it ends, whatever `YA_ELAB_CACHE_MIB` (4096 unless set) allows. That does not protect a stopped run, whose theorems a sweep of another run may take, so give a large program a cache of its own. It takes about 16 KB a theorem
+- **Cache**: a run holds the theorems it uses until it ends, whatever `YA_ELAB_CACHE_MIB` allows. Unless set, that is 1/4 of the free disk, with the cache counted as free, and at most 32 GiB, once for the theorems and once for all else. A sweep that deletes entries of the last day says so. That does not protect a stopped run, whose theorems a sweep of another run may take, so give a large program a cache of its own. It takes about 16 KB a theorem
 
 `ya-prove sx --long` does the part on memory and stopping for 1 run, but `sxv.sh` has a second step after it
 

@@ -18,6 +18,15 @@
 			(let* ((g '(Lsyl anl anl)) (env `(Lmpd (Lsyl anl anr) (Lmpd (Lsyl anr ,g) (Lsyl abpE_run (Lsyl anl ,g))))))
 				`(Lmpd anr (!! eximd q (exp (iand (Lsyl anl anr) (Lmpd (Lsyl anr anr) (orim1d (exp (!! abl_sureVia c anr
 					(Lsyl abl_sureNow (Lsyl (bi2i ahhToAt) (Lsyl (bi2i abj_withAt) (iand (Lsyl (bi1i ahhToAt) anr) (Lsyl ,env (Lsyl anl anl))))))))))))))))
+		# `hi`, `hu` and `hs` of both theorems below for `abj_with R`
+		(define with-env
+			(let ((env '(Lsyl anr (Lsyl (bi1i abj_withAt) anr))) (rel '(iand (iand anl (Lsyl anr (Lsyl (bi1i abj_withAt) anr))) (Lsyl anl (Lsyl (bi1i abj_withAt) anr)))))
+				`((exp (Lmpd (Lmpd anr (Lsyl hi anl)) (!! eximd b (exp (iand (Lsyl anl anr)
+						(Lsyl abj_aheadWith (iand (iand (Lsyl hl (Lsyl anl anl)) (Lsyl abp_ybEnvStart (Lsyl anl anr))) (Lsyl anr anr))))))))
+					(exp (Lsyl hu ,rel))
+					(exp (exp (Lmpd (Lmpd anr (Lsyl hs (Lsyl ,rel anl))) (orim1d (!! eximd d (exp (iand (Lsyl anl anr)
+						(Lsyl abj_aheadWith (iand (iand (Lsyl hl ,(up 3)) (Lmpd (Lsyl anl anr) (Lmpd (Lsyl ,env (Lsyl anl anl)) (Lsyl abp_ybEnvStep (Lsyl hl ,(up 3))))))
+							(Lsyl anr anr)))))))))))))
 		(theorem F pub abj_refines ((G wff) (I S P L R class) (bound a b c d e set)
 				(hl #"G -> yb_layout P L")
 				(st #"G -> E. b b ec. yb_start P -> E. a a ec. I")
@@ -25,11 +34,12 @@
 				(hu #"(G /\ abp_ybStateEnv b) /\ pr a b e. R -> run_ub S a -> run_ub (yb_step P L) b")
 				(hs #"(G /\ abp_ybStateEnv b) /\ pr a b e. R -> pr a (pr e c) e. S -> E. d (pr b (pr e d) e. yb_step P L /\ abp_simAhead S (yb_step P L) R c d) \/ run_ub (yb_step P L) b"))
 			#"G -> refines (traces I S) (traces (yb_start P) (yb_step P L))"
-			(let ((env '(Lsyl anr (Lsyl (bi1i abj_withAt) anr))) (rel '(iand (iand anl (Lsyl anr (Lsyl (bi1i abj_withAt) anr))) (Lsyl anl (Lsyl (bi1i abj_withAt) anr)))))
-				`(!! abl_aheadRefines a b c d e st
-					(exp (Lmpd (Lmpd anr (Lsyl hi anl)) (!! eximd b (exp (iand (Lsyl anl anr)
-						(Lsyl abj_aheadWith (iand (iand (Lsyl hl (Lsyl anl anl)) (Lsyl abp_ybEnvStart (Lsyl anl anr))) (Lsyl anr anr))))))))
-					(exp (Lsyl hu ,rel))
-					(exp (exp (Lmpd (Lmpd anr (Lsyl hs (Lsyl ,rel anl))) (orim1d (!! eximd d (exp (iand (Lsyl anl anr)
-						(Lsyl abj_aheadWith (iand (iand (Lsyl hl ,(up 3)) (Lmpd (Lsyl anl anr) (Lmpd (Lsyl ,env (Lsyl anl anl)) (Lsyl abp_ybEnvStep (Lsyl hl ,(up 3))))))
-							(Lsyl anr anr)))))))))))))))
+			`(!! abl_aheadRefines a b c d e st ,@with-env))
+		(theorem F pub abj_halts ((G wff) (I S P L R H class) (bound a b c d e set) (nil #"mz e. H")
+				(hl #"G -> yb_layout P L")
+				(hi #"G -> a ec. I -> E. b (b ec. yb_start P /\ abp_simAhead S (yb_step P L) R a b)")
+				(hu #"(G /\ abp_ybStateEnv b) /\ pr a b e. R -> run_ub S a -> run_ub (yb_step P L) b")
+				(hs #"(G /\ abp_ybStateEnv b) /\ pr a b e. R -> pr a (pr e c) e. S -> E. d (pr b (pr e d) e. yb_step P L /\ abp_simAhead S (yb_step P L) R c d) \/ run_ub (yb_step P L) b")
+				(halts #"G -> yl_halts (yb_start P) (yb_step P L) H"))
+			#"G -> yl_halts I S H"
+			`(!! abp_simHalts a b c d e nil ,@with-env halts))))

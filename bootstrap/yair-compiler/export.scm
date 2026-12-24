@@ -7,7 +7,7 @@
 		(prefix (only (frontend sx text export read) F) frontend/sx/text/export/read:)
 		(prefix (only (frontend yair text export check) F) frontend/yair/text/export/check:)
 		(prefix (only (bootstrap yair-compiler export-bottom) F) bootstrap/yair-compiler/export-bottom:)
-		(prefix (only (backend amd64-bootstrap proof export image) F) backend/amd64-bootstrap/proof/export/image:)
+		(prefix (only (backend amd64-baseline proof export image) F) backend/amd64-baseline/proof/export/image:)
 		(prefix (only (bootstrap sx-compiler export yair) F) bootstrap/sx-compiler/export/yair:))
 	(export F)
 	(begin
@@ -15,7 +15,7 @@
 		(import-unit F frontend/sx/text/export/read:F)
 		(import-unit F frontend/yair/text/export/check:F)
 		(import-unit F bootstrap/yair-compiler/export-bottom:F)
-		(import-unit F backend/amd64-bootstrap/proof/export/image:F)
+		(import-unit F backend/amd64-baseline/proof/export/image:F)
 		# the constructor 'ok, which sx-cc-yair has too
 		(import-unit F bootstrap/sx-compiler/export/yair:F)
 		(generate F (sx-export sx-yair-compiler "" '()))))
