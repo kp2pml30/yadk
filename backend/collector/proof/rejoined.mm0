@@ -1,0 +1,13 @@
+import "ahead.mm0";
+import "reached.mm0";
+import "reload.mm0";
+--| From the block `J` that loads the values `H` of a target `N` with the types `S`, whose words lie from `Q` and `O` on: the output goes
+--| on where the program does in `b`. The ghost has the arguments `E` for it, in the store `i` and the memory `n`
+theorem cgrj_loaded (X Y Z R D L N J S E H F K Q O C W: class) (w m n i v p q o b j: set)
+    (hN: $ xSet N $) (hE: $ xSet E $) (hH: $ xSet H $) (hQ: $ xSet Q $) (hO: $ xSet O $) (hC: $ xSet C $):
+  $ (((cgm_matched X Y Z /\ yb_layout Z D) /\
+        (obl_store m n i L v p q /\ cgm_extra w L (natv (sx_arg1 R)) (natv (sx_arg2 R)) v i p q)) /\
+      ((sx_isList sxt_OTy S /\ pr J (sxd_block (cg_reload S)) e. Z) /\ (pr J W e. D /\ pr (ms N) C e. D))) /\
+    (((cgr_stored Z D m Q O (yod_ty S) F K H /\ (pr mz mz e. F /\ pr mz mz e. K)) /\ (cgr_shown L v E H /\ yb_types E = yod_ty S)) /\
+      (yo_enters (yod_prog X) N (sxd_from1 E) j /\ cgf_states o w b (yo_state i n (sxd_from1 E) j))) ->
+  cgr_leads Z D (cgm_rel R Y L) W m (sxd_from1 (cgr_w p (cgr_w q (cgr_w Q (cgr_w O (cgr_w C mz)))))) b $;
