@@ -1,17 +1,17 @@
-# The YAIR compiler: the octets of a text to those of an ELF. The passes: frontend/sx/text/read.scm, frontend/yair/text,
-# backend/object/lower.scm if the program has objects, backend/amd64-bootstrap
+# The octets of a text to those of an ELF. Written by `bootstrap/sx/pipeline/sources.scm --write`, not by hand,
+# from bootstrap/yair-compiler/passes.scm
 
 (define-library (bootstrap yair-compiler main)
-	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
-		(model yair object syntax) (frontend sx text read) (frontend yair text bottom) (frontend yair text program)
-		(frontend yair text check) (backend object lower) (backend amd64-bootstrap image))
-	(export sx-yair-compiler yc-main yc-lower)
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base)
+		(frontend sx text read)
+		(frontend yair text program)
+		(frontend yair text check)
+		(bootstrap yair-compiler bottom)
+		(backend amd64-bootstrap image))
+	(export sx-yair-compiler yc-main)
 	(begin
-		(define-sx sx-yair-compiler (sx-text-read sx-yair-check sx-object-lower sx-ab-image)
-			(define-fn (yc-lower (p (List OBlock))) (Option (List BBlock))
-				(match (yt-bottom p) (('Some b) `(Some ,b)) ('None (ol-program p))))
-			# refused: not the text of datums; by the reader of programs; by the check of types; by the lowering of objects; by the
-			# backend
+		(define-sx sx-yair-compiler (sx-text-read sx-yair-program sx-yair-check sx-yair-lower sx-ab-image)
+			# refused by the reader of datums, by that of programs, by the check of types, by the lowering of objects, by the backend
 			(define-type YcOut
 				(or ('ok (List Nat)) 'ycText ('ycProgram YWhy Datum) ('ycCheck YkWhy (List Nat)) 'ycLower 'ycImage))
 			(define-fn (yc-main (text (List Nat))) YcOut

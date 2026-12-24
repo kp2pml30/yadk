@@ -34,6 +34,17 @@ chmod +x "$s/regs.elf"
 "$s/regs.elf" <"$s/regs.sx" >"$s/regs2.elf"
 chmod +x "$s/regs2.elf"
 "$s/regs2.elf" <"$s/regs.sx" | cmp - "$s/regs2.elf"
+# from an ELF, which here is the one it gives, then from the result itself; a first ELF that fails leaves that as it is
+bootstrap() { YA_ELAB=$lisp bash cmd/sxv-bootstrap.sh "$s/boot" "$1"; }
+booted() { [[ $(ls "$s/boot") == $'compiler.elf\ncompiler.sx' ]] && cmp "$s/self.sx" "$s/boot/compiler.sx" && cmp "$s/self.elf" "$s/boot/compiler.elf"; }
+bootstrap "$s/self.elf"
+booted || fail "bootstrap"
+bootstrap "$s/boot/compiler.elf"
+booted || fail "bootstrap from its own result"
+printf '#!/usr/bin/env bash\nexit 1\n' >"$s/bad.elf"
+! bootstrap "$s/bad.elf" 2>"$s/boot.err" || fail "a bootstrap from a program that fails"
+[[ $(<"$s/boot.err") == *'exit 1 of step0.elf' ]] || fail "bootstrap: $(<"$s/boot.err")"
+booted || fail "a bootstrap that failed changed its directory"
 # today's compiler, compiled: by the ELF as by ya-lisp
 elf bootstrap/sx-compiler/src/sx/main.scm sx-top-main sxc-main "$s/old"
 "$s/self.elf" <"$s/old.sx" | cmp - "$s/old.elf"
