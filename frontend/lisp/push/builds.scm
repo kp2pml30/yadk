@@ -3,9 +3,9 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (core form) assert-text)
 		(frontend sx text terms)
 		(only (frontend lisp push intro) close-0 close-1 close-2)
+		(only (frontend lisp push over) over-classes)
 		(only (frontend sx source tac) tset)
 		(prefix (only (frontend lisp push rules) F) frontend/lisp/push/rules:))
 	(export F)
@@ -113,30 +113,8 @@
 			(close-2 'lpqAt 'lpbArgFrameStep (node-a '(7 e . a) '(5 f (15 4 n . p) . m)) 'anl (fst 'anr) (snd 'anr)))
 
 		# -- The same for classes that are sets: `lpbOp` as `lpbOpAt`
-		(define (set-name v) (string->symbol (str v "1")))
-		# STMT with the names VS for the sets
-		(define (over-sets vs stmt)
-			(let ((word (λ (w) (let ((v (string->symbol (list->string w)))) (string->list (str (if (memq v vs) (set-name v) v)))))))
-				(let loop ((l (string->list stmt)) (w '()) (out '()))
-					(let ((done (λ () (if (null? w) out (append (reverse (word (reverse w))) out)))))
-						(cond
-							((null? l) (list->string (reverse (done))))
-							((memq (car l) '(#\space #\( #\))) (loop (cdr l) '() (cons (car l) (done))))
-							(else (loop (cdr l) (cons (car l) w) out)))))))
-		(define (add u name binders stmt proof) (put u 'decls (cons (list 'theorem name 'local (assert-text "theorem" name binders stmt) (cons proof binders)) (get u 'decls '()))))
-		(define (over-classes u row)
-			(lets ((name (car row)) (vs (cadr row)) (stmt (caddr row)) (n (length vs)) (cong (string->symbol (str name "C")))
-					(classes (map (λ (v) (list v 'class)) (append '(P M) vs))) (hyp (λ (v) (string->symbol (str "h" v))))
-					(all-eqs (foldr (λ (v s) (let ((e (str (set-name v) " = " v))) (if s (str e " /\\ (" s ")") e))) #false vs)))
-				(add
-					(add u cong (append classes (map (λ (v) (list (set-name v) 'set)) vs)) (str all-eqs " -> ((" (over-sets vs stmt) ") <-> (" stmt "))") '(:steps (by congr)))
-					(string->symbol (str name "At")) (append classes (map (λ (v) (list (hyp v) (str "xSet " v))) vs)) stmt
-					(list 'ax_mp 'tru
-						(foldr (λ (v p) `(!! opsUse ,(set-name v) (La1i ,(hyp v)) ,p))
-							`(mpbid (Lsyl ,cong ,(let loop ((i 1)) (if (= i n) (at n i) `(iand ,(at n i) ,(loop (+ i 1)))))) (La1i ,name))
-							vs)))))
 		(define F
-			(fold over-classes F
+			(fold (over-classes '(P M)) F
 				(list (list 'lpbOp '(e s g k f o) op-goes) (list 'lpbCall '(e s g k f j) call-goes) (list 'lpbIf '(a b c s g k f o n m j h) if-goes)
 					(list 'lpbIfFrame '(a b c s g k f n j h m r p) if-frame-goes) (list 'lpbRec '(e s g k f r t n j) rec-goes)
 					(list 'lpbEnd '(s g k f l h r) end-goes) (list 'lpbArg '(e a s g k f l o n j) arg-goes)

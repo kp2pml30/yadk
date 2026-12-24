@@ -297,6 +297,17 @@
 				(if (equal? (car a) f) (cdr a)
 					(let ((c (assq (car f) relations)) (ps (zip (λ (x y) (same-class x y st)) (cdr (car a)) (cdr f))))
 						(and c (all (λ (p) p) ps) (λ (d) `(mpbid ,(apply (cdr c) (map (λ (p) (p d)) ps)) ,((cdr a) d)))))))
+			# ~ G from the same of other names
+			(define (differ-other g st)
+				(let ((c (assq (car g) relations)))
+					(and c
+						(fold
+							(λ (p n)
+								(or p
+									(and (eq? (car (car n)) (car g))
+										(let ((ps (zip (λ (x y) (same-class x y st)) (cdr g) (cdr (car n)))))
+											(and (all (λ (p) p) ps) (λ (d) `(mpbird (noteqd ,(apply (cdr c) (map (λ (p) (p d)) ps))) ,((cdr n) d))))))))
+							#false (get st 'nots '())))))
 			# F as an application of the definition NAME, #f if it is none
 			(define (folded name f)
 				(let ((d (env-term env name)) (xs (binders f)))
@@ -325,7 +336,7 @@
 								((or) (let ((p (derive (list 'wa (list 'wn (cadr g)) (list 'wn (caddr g))) st))) (and p (λ (d) `(Lsyl (bi2i notor) ,(p d))))))
 								(else
 									(let ((a (find (λ (n) (equal? (car n) g)) (get st 'nots '()))))
-										(cond (a (cdr a)) ((eq? (car g) 'wceq) (differ g st)) (else #false)))))))
+										(cond (a (cdr a)) ((eq? (car g) 'wceq) (differ g st)) (else (differ-other g st))))))))
 					((pNat) (is-nat (cadr f) st))
 					((xSet)
 						(let ((s (set-of (norm (cadr f)))) (a (find (λ (a) (equal? (car a) f)) (get st 'atoms '()))))
