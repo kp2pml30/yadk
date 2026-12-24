@@ -29,6 +29,6 @@ theorem cgc_sweepStore (U L A F Q D Z N J B H U2: class): $ cgc_sweep U L A F Q 
   mem_raw_storeRel U B u8 H U2 -> cgc_sweep U2 L A F Q D Z J $;
 theorem cgc_sweepMore (U L A F Q D Z J V N: class) {n: set}: $ cgc_sweep U L A F Q D Z J /\ ~ E. n pr V n e. F ->
   cgc_sweep U L A (yb_set F V N) Q D Z J $;
-theorem cgc_sweepNext (U L A F Q D Z N J U2: class) (x y: set): $ cgc_sweep U L A F Q D Z J /\ cgc_fills Z N ->
+theorem cgc_sweepNext (U L A F Q D Z N U2: class) (J x y: set): $ cgc_sweep U L A F Q D Z J /\ cgc_fills Z N ->
   ((pNat Q /\ pNat D) /\ (pNat N /\ pr J x e. Z)) /\ (Q = D \/ obl_clear Q (pMul u8 N) D (pMul u8 N)) ->
   obl_any L F x y /\ mem_raw_storeRel U (pAdd D (pMul u8 J)) u8 y U2 -> cgc_sweep U2 L A F Q D Z (ms J) $;
