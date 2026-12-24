@@ -1,0 +1,28 @@
+import "export/lower.mm0";
+import "lowlay.mm0";
+import "../../object/proof/newfits.mm0";
+--| The program `X` has the blocks `Y` from number `N` on
+def cgp_from (X N Y: class) (.i .v: set): wff = $ A. i A. v (pr i v e. sxd_prog Y -> pr (pAdd N i) v e. sxd_prog X) $;
+theorem cgp_fromAt (X N Y: class) {i v: set}: $ cgp_from X N Y -> pr i v e. sxd_prog Y -> pr (pAdd N i) v e. sxd_prog X $;
+--| What the lowering takes, by its own tests
+def cgp_takes (R P: class): wff = $ (cg_sane R = sx_True /\ cg_numbered R (cg_program_g P) = sx_True) /\
+  ((ol_starts P = sx_True /\ ol_fits_all P = sx_True) /\ cg_fits_all (cg_program_ss P) P = sx_True) $;
+--| What it gives: the start as block 0, block `b` of the program as `b + 1`, 3 blocks for each pair of types, the collector
+def cgp_info (P: class): class = $ sx_program (cg_program_n P) (cg_program_ss P) (cg_program_ps P) $;
+def cgp_parts (R P B: class): wff = $ (pr mz (sxd_block (cg_start R)) e. sxd_prog B /\ cgp_from B u1 (cg_blocks (cgp_info P) P)) /\
+  (cgp_from B (natv (cg_program_i P)) (cg_triples (cg_program_ps P) (cg_program_i P) (cg_program_g P)) /\
+    cgp_from B (natv (cg_program_g P)) (cg_collector R (cg_program_g P))) $;
+theorem cgp_program (R P B: class): $ sx_isRoom R /\ sx_isList sxt_OBlock P -> cg_program R P = sx_Some B ->
+  sx_isList sxt_BBlock B /\ (cgp_takes R P /\ cgp_parts R P B) $;
+--| It has a layout that keeps the promise
+theorem cgp_low (C S G K P B: class) {l: set}: $ sx_isRoom (sx_room C S G K) /\ sx_isList sxt_OBlock P ->
+  cg_program (sx_room C S G K) P = sx_Some B -> E. l (yb_layout (sxd_prog B) l /\ yb_low (natv C) l) $;
+--| The blocks of the collector whose first one is `N`
+theorem cgp_collector (X C S G K N: class): $ (sx_isRoom (sx_room C S G K) /\ sx_isNat N) /\ cgp_from X (natv N) (cg_collector (sx_room C S G K) N) ->
+  ((pr (natv N) (sxd_block (cg_begin S N)) e. sxd_prog X /\
+    pr (natv (nat_add N (sx_B1 sx_Z))) (sxd_block (cg_slots C N)) e. sxd_prog X) /\
+   (pr (natv (nat_add N (sx_B0 (sx_B1 sx_Z)))) (sxd_block (cg_octets N)) e. sxd_prog X /\
+    pr (natv (nat_add N (sx_B1 (sx_B1 sx_Z)))) (sxd_block (cg_scan N)) e. sxd_prog X)) /\
+  ((pr (natv (nat_add N (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sxd_block (cg_clear N)) e. sxd_prog X /\
+    pr (natv (nat_add N (sx_B1 (sx_B0 (sx_B1 sx_Z))))) (sxd_block (cg_end S G K N)) e. sxd_prog X) /\
+   pr (natv (nat_add N (sx_B0 (sx_B1 (sx_B1 sx_Z))))) (sxd_block cg_make) e. sxd_prog X) $;
