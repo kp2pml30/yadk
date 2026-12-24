@@ -1,0 +1,6 @@
+import "cells.mm0";
+import "../../object/proof/grow.mm0";
+--| A sum is a set, whatever its terms are
+theorem cge_addSet (A B: class): $ xSet (pAdd A B) $;
+--| If `P` has something for each place below `N`, there is a list with 1 of that at each
+theorem cge_picks (P N: class) {i y z: set}: $ A. i (word_below N i -> E. y pr i y e. P) -> E. z (cgc_fills z N /\ obl_more z P) $;
