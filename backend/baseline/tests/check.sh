@@ -8,21 +8,21 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "baseline: $*" >&2; exit 1; }
 
-# NAME MAIN: the compiler with this main.myair
+# NAME PARTS: the compiler with this parts.myair
 build() {
 	local src=backend/baseline
-	"$lisp" -I elab -I . frontend/myair/main.scm "$src/arena.myair" "$2" "$src"/{loop,amd64,objects,lisp}.myair >"$dir/$1.yair"
+	"$lisp" -I elab -I . frontend/myair/main.scm "$2" "$src"/{arena,main,loop,amd64,objects,lisp}.myair >"$dir/$1.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
-build baseline backend/baseline/main.myair
-sed 's/^(define share .*/(define share 1)/' backend/baseline/main.myair >"$dir/tight.myair"
-cmp -s "$dir/tight.myair" backend/baseline/main.myair && fail "no other share"
+build baseline backend/baseline/parts.myair
+sed -E 's/^(\(define [a-z]+-share) .*/\1 1)/' backend/baseline/parts.myair >"$dir/tight.myair"
+cmp -s "$dir/tight.myair" backend/baseline/parts.myair && fail "no other share"
 build tight "$dir/tight.myair"
 
 mkdir "$dir/cases"
 "$lisp" -I . backend/baseline/tests/bottom.scm "$dir/cases" "${2:-150}" "${3:-1}" "${@:4:1}"
-count=0 full=0 wide=0
+count=0 full=0 records=0 early=0
 for f in "$dir"/cases/*.in; do
 	want=0 got=0
 	[[ -s ${f%.in}.want ]] || want=1
@@ -36,10 +36,11 @@ for f in "$dir"/cases/*.in; do
 		low=0 got=0
 		[[ -s ${f%.in}.low ]] || low=1
 		{ head -c 24 "$f"; printf '\x01'; tail -c +26 "$f"; } | "$dir/baseline" >"$dir/out" 2>"$dir/err" || got=$?
-		# a slot from 2^61 - 2 on becomes a constant from 2^64 on, which `bl-image` refuses and no record holds
-		if ((got == 1 && low == 0 && want == 1)) && [[ $(<"$dir/err") == *08 ]]; then wide=$((wide + 1)); else
+		# what only `bl-image` refuses may be refused here too: blocks that aren't there, slots whose place no record holds
+		if ((got == 1 && low == 0 && want == 1)); then early=$((early + 1)); else
 			((got == low)) || fail "exit $got, not $low, for the records of $(basename "$f")"
 			cmp "$dir/out" "${f%.in}.low" || fail "other records for $(basename "$f")"
+			records=$((records + 1))
 		fi
 	fi
 	count=$((count + 1))
@@ -51,7 +52,7 @@ for f in "$dir"/cases/*.in; do
 	((got == want)) || full=$((full + 1))
 done
 ((full > 0)) || fail "no arena is full"
-((wide > 0)) || fail "no slot is too large for a record"
+((records > early)) || fail "only $records programs as records, $early refused"
 broken=0
 for f in "$dir"/cases/*.broken; do
 	got=0

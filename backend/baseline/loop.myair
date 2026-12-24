@@ -1,7 +1,7 @@
 # The loop: an item of the stack, or else a record of the input, and the code for its op
 
 (macro (rank-ops first n) (begin (state! lowest first) (state! ops n)))
-# The N octets at `input`, with ROOM octets at A, at least those of the structure, whatever is in them. Goes to `compiled` or `refused`
+# The N octets at `input`, with ROOM octets at A, `need` of N or more, whatever is in them. Goes to `compiled` or `refused`
 (block compile (A input n room)
 	(state! records 0)
 	(wanted (>= n (size header)) bad-input)
@@ -20,13 +20,12 @@
 	(let blocks (get input header blocks))
 	(let most-blocks (>> n 6))
 	(wanted (< (- blocks 1) most-blocks) bad-input)
-	# a record is a block or makes 1, but the one of the start does both
-	(let fixed (+ (size arena) (* (+ most-blocks 2) 8)))
-	(wanted (>= room (+ fixed slack)) full)
+	(wanted (>= room (need n)) full)
 	(state! stop (+ input n))
 	(state! next (+ input (size header)))
 	(let area (+ A (size arena)))
 	(state! blocks area)
+	# a record is a block or makes 1, but the one of the start does both, and rank 1 adds its own
 	(state! blocks-end (+ most-blocks 2))
 	(state! block-count (+ blocks (state shift)))
 	(state! blocks-seen 0)
@@ -37,15 +36,14 @@
 	(state! wide 0)
 	(state! held 0)
 	(state! top (field A arena stack))
-	# 1 half of the rest for the changes, 1 eighth for the open branches
-	(let rest (- room fixed))
-	(let opens (+ A fixed))
+	# the output has all that the parts before it leave
+	(let opens (+ area (part-of n (size word) (size word))))
 	(state! opens opens)
 	(state! open opens)
-	(let changes (+ opens (>> rest 3)))
+	(let changes (+ opens (part-of n branch-share branch-slack)))
 	(state! opens-end changes)
 	(state! change changes)
-	(let out (+ changes (>> rest 1)))
+	(let out (+ changes (part-of n change-share change-slack)))
 	(state! changes-end out)
 	(state! out out)
 	(state! pos out)
@@ -129,7 +127,7 @@
 	(let op (item op))
 	(wanted (< (- (state pos) (state out)) most) too-long)
 	(wanted (<= (+ (state pos) most-octets (* (item e) octets-a-word)) (state out-end)) full)
-	(wanted (<= (+ (state change) (* (size change) most-changes) (changes-size (item e))) (state changes-end)) full)
+	(wanted (<= (+ (state change) (* (size change) most-changes) (changes-size (* (item e) changes-a-word))) (state changes-end)) full)
 	(when (>= op (state final))
 		(wanted (<= (+ (state top) (* (size work) most-pushes)) (+ (field A arena stack) stack-size)) full))
 	# a block is where no body is open; what else comes there is the 2nd arm of the last branch

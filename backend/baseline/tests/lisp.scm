@@ -24,6 +24,28 @@
 		# splits in both arms, and behind each other in 1
 		(list "arms" #true (long 3 (λ (n) (list 'ltBranch (num 2) (list 'ltBranch (num 1) (closure n) (list 'ltLet (num n) (list 'loFrame (num 0) (sx-list (list (num 2) (num 0)))) (closure (+ n 1)))) (a-branch n)))))))
 
+# a program of rank 1 with a block in an open arm, whose 2nd arm uses what is known from before the branch; and its blocks in a row
+(define any (expt 2 63))
+(define nested
+	(raw-records 3 1
+		(list '(23 0 0 0 0 0 0 0) '(24 64 0 1 0 0 0 3) '(46 0 0 2 0 0 0 0) '(28 0 0 3 1 1 0 0) '(42 0 0 0 3 0 0 0)
+			'(51 0 1 1 1 2 1 1 1) (list 23 0 2 0 2 0 0 0 any 64) '(24 64 0 1 0 0 0 5) '(34 0 0 3 2 0 0 0) '(45 0 0 0 1 0 0 0)
+			'(47 0 0 4 2 1 0 0) '(34 0 0 5 2 0 0 0) '(45 0 0 0 1 0 0 0)
+			'(23 0 0 0 1 0 0 0) '(24 64 0 1 0 0 0 2) '(45 0 0 0 1 0 0 0))))
+(define (o-let x f k) (list 'oLet (num x) f k))
+(define (o-const n) (list 'oB (list 'bConst (num 64) (num n))))
+(define exit-1 (list 'oExit (num 1)))
+(define in-a-row
+	(let ((ones (sx-list (list (num 1)))))
+		(sx-list
+			(list
+				(list 'oBlock 'Nil
+					(o-let 1 (o-const 3) (o-let 2 'oEmpty (o-let 3 (list 'oB (list 'bEq (num 1) (num 1)))
+						(list 'oBranch (num 3) (list 'oNew (num 1) (num 1) (num 1) ones (num 2) 'Nil)
+							(o-let 4 (list 'oGet (num 2) (num 1)) (o-let 5 (list 'oToAny (num 2)) exit-1)))))))
+				(list 'oBlock (sx-list (list 'oAny (list 'oBv (num 64)))) (o-let 1 (o-const 5) (o-let 3 (list 'oToAny (num 2)) exit-1)))
+				(list 'oBlock 'Nil (o-let 1 (o-const 2) exit-1))))))
+
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (dir (cadr args)) (fs (sys-fs sys)) (file (λ (name end) (string-append dir "/" name end))))
 		(define (make)
@@ -37,8 +59,8 @@
 							(let ((rs (dialect-records-of run q)))
 								(write-file fs (file name ".lisp") rs)
 								# the mistake is behind the runtime
-								(lets ((first (length (take-while (λ (r) (< (car r) 55)) (split-records (list-tail (numbers rs) 8)))))
-										(m _ (odd-field rs first (next (+ seed (fold + 0 (string->bytes name)))))))
+								(lets ((low high (take-while (λ (r) (< (car r) 55)) (split-records (list-tail (numbers rs) 8))))
+										(m s (odd-field rs (length low) (next (+ seed (fold + 0 (string->bytes name)))))))
 									(write-file fs (file name ".broken") m)))
 							(if taken?
 								(begin
@@ -51,6 +73,9 @@
 				(append (numbered "e" elves)
 					(append (numbered "t" (map cadr ends))
 						(numbered "r" (map (λ (i) (random-program seed i)) (iota 0 1 (string->number (caddr args) 10)))))))
+			(write-file fs (file "nested" ".lisp") nested)
+			(write-file fs (file "nested" ".want1") (object-records-of in-a-row))
+			(write-file fs (file "nested" ".want0") (records-of (cadr (ol-program in-a-row))))
 			(for-each (λ (c) (if (not (write (car c) (caddr c) (cadr c))) (error "lisp: refused by the pass:" (car c)))) by-hand)
 			(let ((n (length (filter write-text texts))))
 				(write-stdout sys (string-append (number->string n 10) " programs of the Lisp, of " (number->string (length texts) 10) "\n"))))

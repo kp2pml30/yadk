@@ -209,6 +209,9 @@
 		(in-body 8 (list 66 0 2 2 0 0 0 (expt 2 27) 0 0)) (in-body 8 (list 63 0 0 2 0 (expt 2 27) 0 0)) (in-body 5 '(62 0 0 3 0 0 0 0))
 		# 8 octets need 2 words; a word that no small value has
 		(in-body 7 '(60 0 1 0 0 0 0 8 0)) (in-body 8 (list 58 0 0 0 0 0 0 (expt 2 31))) (in-body 8 '(59 0 0 0 0 0 0 16))
+		# a slot that no object has
+		(in-body 8 (list 58 0 0 0 0 (expt 2 27) 0 0)) (in-body 8 (list 59 0 0 0 0 (expt 2 27) 0 1)) (in-body 8 (list 60 0 1 0 0 (expt 2 27) 0 0 0))
+		(in-body 8 (list 59 0 0 0 0 0 (expt 2 27) 1)) (in-body 8 (list 67 0 2 0 1 0 (expt 2 27) 2 0 0))
 		# ops of rank 1, 0 and the compiler's own
 		(in-body 2 '(24 64 0 1 0 0 0 1)) (in-body 2 '(1 64 0 1 0 0 0 1)) (in-body 2 '(72 0 0 0 0 0 0 0)) (in-body 2 '(76 0 0 0 0 0 0 0))
 		(cons '(4 2) (raw-records 2 2 (append ends-with-1 (list '(0 0 0 0 1 0 0 0)))))
