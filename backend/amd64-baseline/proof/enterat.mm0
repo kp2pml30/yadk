@@ -1,0 +1,11 @@
+import "params.mm0";
+import "argzip.mm0";
+--| There is something at the position `J` of the map `M`
+def abl_pos (M J: class) {.t: set}: wff = $ E. t pr J t e. M $;
+--| Where a block has the name `N` at its start: parameter `j` + 1 is in register `j` of `bl_order` while there is one, and every
+--| other name is in its cell
+theorem abl_enterAt (S N: class) {j a: set}: $ sx_isList sxt_BTy S /\ sx_isNat N ->
+  E. j E. a (((pNat j /\ sx_isNat a) /\ natv N = pAdd (natv (sx_B1 sx_Z)) j) /\
+    ((abl_pos (sxd_ty S) j /\ pr j (natv a) e. sxd_nats bl_order) /\ bl_place (sx_arg1 (bl_enter S)) N = sx_pReg a)) \/
+  (bl_place (sx_arg1 (bl_enter S)) N = sx_pCell /\ A. j (pNat j /\ natv N = pAdd (natv (sx_B1 sx_Z)) j ->
+    abl_pos (sxd_ty S) j -> ~ abl_pos (sxd_nats bl_order) j)) $;
