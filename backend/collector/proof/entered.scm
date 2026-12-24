@@ -43,7 +43,7 @@
 		(define (sizes side) `(iand (iand (Lsyl ,nats anl) (Lsyl (!! cgx_belowVals x) (Lsyl (Lsyl anr (Lsyl anl ,side)) anl))) (Lsyl anr anr)))
 		(theorem F cgx_entersEnv ((M B class) (L V G A C E F0 VS S R K C1 C2 class) (t u p q set) (bound x a b c l d e f i v s0 t0 set) (hR #"xSet R") (hK #"xSet K") (h1 #"xSet C1") (h2 #"xSet C2")) (str all-given " -> " (enters env))
 			(let* ((first '(La1i (cgx_placesFirst xSetS xSetS hR)))
-					(last `(Lsyl (sylc (!! cgx_placesLast a b c e f d i l v hK ,from-ty ,from-ty h1 h2) (La1i tru) (iand ,nats (Lsyl cgx_nameZ ,both-lists))) anl))
+					(last `(Lsyl (Lsyl (!! cgx_placesLast a b c e f d i l v hK ,from-ty ,from-ty h1 h2) (iand ,nats (Lsyl cgx_nameZ ,both-lists))) anl))
 					(old (λ p `(Lsyl ,(apply count p) anl)))
 					(target (λ (s has bits) `(!! xPut ,s ,from-ty (iand
 						(sylc xElL (sylc xPairEq ,same (sylc xPairEq (Lsyl congr_yb_code (opsSym anr)) ,same)) (Lsyl ,has anl)) (Lsyl ,bits (Lsyl anl anl)))))))

@@ -48,9 +48,9 @@
 
 		# -- The names from 1 to 4081 are in both environments
 
-		(def F cgx_fine ((K class)) wff (str #"~ K = mz /\ paLT K " (n 4082)))
-		(def F cgx_fines ((M class) (dummy i k set)) wff "A. i A. k (pr i k e. M -> cgx_fine k)")
-		(def F cgx_moves ((T U class) (dummy k w set)) wff "A. k A. w (cgx_fine k -> pr k w e. T -> pr k w e. U)")
+		(def F local cgx_fine((K class)) wff (str #"~ K = mz /\ paLT K " (n 4082)))
+		(def F local cgx_fines((M class) (dummy i k set)) wff "A. i A. k (pr i k e. M -> cgx_fine k)")
+		(def F local cgx_moves((T U class) (dummy k w set)) wff "A. k A. w (cgx_fine k -> pr k w e. T -> pr k w e. U)")
 		(define F (congr-lemmas F '((cgx_fine 1 #t) (cgx_counted 3 #t))))
 		(theorem F cgx_finesAt1 ((M class) (bound i k set)) "cgx_fines M -> pr i k e. M -> cgx_fine k" '(Lsyl (!! eal k) (!! eal i)))
 		(theorem F cgx_finesAt ((M class) (i k set)) "cgx_fines M -> pr i k e. M -> cgx_fine k"
@@ -272,7 +272,7 @@
 			(str (sizes "N" "V") #" -> (pNat j /\ i = pAdd (Tb1 u1) j) /\ (pr j v e. sxd_cons O V /\ paLT (Tb1 u1) i) -> paLT i " (n 4082) #" /\ pr i v e. " whole)
 			(let ((is `(iand ,(pth (up 1) 'anr 'anl 'anr) anrl)) (in `(sylc cgx_belowAt ,(pth (up 2) 'anl 'anr) anrr)))
 				`(exp (Lmpd (Lsyl (bi1i (!! sxd_consAt l)) ,(pth 'anr 'anr 'anl)) (eord
-					(exp (sylc absurd (sylc cgx_atThree (La1i tru) ,is) ,(pth (up 1) 'anr 'anr)))
+					(exp (sylc absurd (sylc cgx_atThree (La1i tru) ,is) ,(pth (up 1) 'anr 'anr 'anr)))
 					(!! opsElim l (exp (iand
 						,(mps 'cgx_lowOne `(iand ,(pth (up 2) 'anl 'anl) ,(fst in)) is (snd in) (pth (up 2) 'anr))
 						(Lsyl (!! cgx_inOne a b c d) (iand (iand ,(fst in) (sylc cgx_oneOn ,(fst in) ,is)) anrr))))))))))
