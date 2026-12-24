@@ -185,7 +185,7 @@
 					(('lLams ls bs) (match c (('lCode t cs) `(lCode (ltLet ,f (loRec ,ls ,g) ,t) ,(list-append bs cs))) (_ 'lNone)))
 					(_ 'lNone)))
 			# the same lambda before those of the environment that R begins with
-			(define-fn (lps-more (p Nat) (n Nat) (c LCode) (r LCode)) LCode
+			(define-fn (lps-joined (p Nat) (n Nat) (c LCode) (r LCode)) LCode
 				(match c
 					(('lCode t bs)
 						(match r
@@ -277,7 +277,7 @@
 											(('Some t)
 												(match (lps-names ps 'Nil)
 													(('Some l)
-														(lps-more (list-len l) n (lps-code 'lmExpr b `(Cons ,l ,t) 0 1 2 (nat-inc n))
+														(lps-joined (list-len l) n (lps-code 'lmExpr b `(Cons ,l ,t) 0 1 2 (nat-inc n))
 															(lps-code '(lmForms True) r t g k f (nat-inc (nat-add n (lps-size b))))))
 													('None 'lNone)))
 											('None 'lNone)))
