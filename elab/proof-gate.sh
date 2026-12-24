@@ -88,7 +88,7 @@ write_key() {
 	cp "$now" "$part" && mv -T "$part" "$pins.key"
 }
 
-# same_again BASE COMMAND...:the run COMMAND, which takes --out, writes BASE.$out_format again
+# same_again BASE COMMAND...: the run COMMAND, which takes --out, writes BASE.$out_format again
 same_again() {
 	local base=$1
 	shift
