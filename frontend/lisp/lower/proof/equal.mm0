@@ -1,0 +1,8 @@
+import "rows.mm0";
+--| The objects `x` and `y` have the same word, of a small value that is no primitive, exactly where `eq?` holds for their values
+theorem lz_sameYes (Y C H: class) (x y a b v w: set):
+  $ (((lz_oneName Y /\ lz_oneNumber Y) /\ lz_storeOnce H) /\ ((lz_rep Y C H x a /\ lz_word H x v) /\ (lz_rep Y C H y b /\ lz_word H y w))) /\
+      (v = w /\ (paLT v u80000000 /\ ~ lp_isProc a)) -> a = b /\ lp_small a $;
+theorem lz_sameNo (Y C H: class) (x y a b v w: set):
+  $ (((lz_oneName Y /\ lz_oneNumber Y) /\ lz_storeOnce H) /\ ((lz_rep Y C H x a /\ lz_word H x v) /\ (lz_rep Y C H y b /\ lz_word H y w))) /\
+      (a = b /\ lp_small a) -> v = w /\ (paLT v u80000000 /\ ~ lp_isProc a) $;

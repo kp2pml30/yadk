@@ -1,0 +1,12 @@
+import "../../dialect/takes.mm0";
+import "fills.mm0";
+import "linked.mm0";
+--| The new frame `X` with the arguments `A` leaves the rest as it was
+theorem lz_argsWorld (U Y C L H M Z J X A: class): $ lz_world U Y C L H M Z /\ lz_newArgs Y C H J X A -> lz_world U Y C L J M Z /\ lz_grows H J $;
+--| Where the frame has 1 argument, 2, or another number of them
+theorem lz_argsOne (Y C H J X: class) (a n: set) {x: set}:
+  $ lz_newArgs Y C H J X a /\ (ll_drop a n lm_nil /\ n = u1) -> E. x (a = lm_one x /\ lz_repIn Y C J X u1 x) $;
+theorem lz_argsTwo (Y C H J X: class) (a n: set) {x y: set}: $ lz_newArgs Y C H J X a /\ (ll_drop a n lm_nil /\ n = u2) ->
+  E. x E. y (a = lp_two x y /\ (lz_repIn Y C J X u1 x /\ lz_repIn Y C J X u2 y)) $;
+theorem lz_argsOther (a n: set) {x y: set}:
+  $ ll_drop a n lm_nil /\ (~ n = u1 /\ ~ n = u2) -> ~ E. x a = lm_one x /\ ~ E. x E. y a = lp_two x y $;
