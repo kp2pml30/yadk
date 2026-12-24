@@ -1,0 +1,10 @@
+import "../../compiler/defined.mm0";
+import "exits.mm0";
+import "entered.mm0";
+--| On Linux the machine of the calls has a step wherever the dialect is to go on, if no run of the program `W` gets stuck
+theorem lz_linuxFollows (W: class): $ lcc_defined W ->
+  lz_follows (lz_callStart (ll_start W)) (lz_callStep lz_linuxCalls (ll_step lp_table lp_operations W)) (ll_step lp_table lp_operations W) $;
+--| Block 1 ends the program as a machine `W` that may give up does
+theorem lz_linuxStops (U I P Y C L W: class): $ lz_stopsAll U I (lz_callStep lz_linuxCalls W) P Y C L W $;
+--| The pass takes only programs with a block 0
+theorem lz_outputEntry (Q R: class) {e: set}: $ sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R -> E. e s_lz_place sx_Z (lz_places Q) = sx_Some e $;
