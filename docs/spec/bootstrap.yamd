@@ -46,7 +46,7 @@ and 4 are in work, and what comes after them does not exist yet
 		#cell
 	#row
 		#cell: 3.b
-		#cell: Compiler from the Lisp to amd64, in the Lisp, and its proof
+		#cell: Compiler from the Lisp to amd64, in M-YAIR, and its proof
 		#cell: The end of the bootstrap
 		#cell
 	#row
@@ -56,12 +56,12 @@ and 4 are in work, and what comes after them does not exist yet
 		#cell
 	#row
 		#cell: 5
-		#cell: Baseline compiler of YAIR and its proof, in YAIR with macros in the Lisp of 3
+		#cell: Baseline compiler of YAIR and its proof, in M-YAIR
 		#cell: The Lisp in C can be dropped
 		#cell
 	#row
 		#cell: 6
-		#cell: Optimizing compiler of YAIR and its proof, in the Lisp of 3
+		#cell: Optimizing compiler of YAIR and its proof, in the Lisp
 		#cell
 		#cell
 
@@ -125,7 +125,7 @@ A section below has the number of its step
 #section{The Lisp Compiler In SX}
 	#list(indexed: #t)
 		#item
-			It is there to build the compiler of #ref{BS3}, so it gets no optimization and no feature beyond what
+			It is there to build the macros that #ref{BS3} needs, so it gets no optimization and no feature beyond what
 			that needs
 		#item: The compiler of #ref{BS1} builds it, so it needs no certificate
 		#item
@@ -135,18 +135,18 @@ A section below has the number of its step
 				#item: Verified, for every program, from the text after macro expansion to the ELF
 				#item: It may be slow, and it may give up on a program that is too big for it
 
-#section{The Lisp In The Lisp}
+#section{The Lisp In M-YAIR}
 	#list(indexed: #t)
 		#item
 			3.a: the language does not fix 1 run of a program but a class of allowed results
 			(#doc-ref("lisp/evaluation")), and a compiler has to give 1 of them. Without this an optimizer could not change
 			the order or the number of evaluations
 		#item
-			3.b: SX is a subset of the Lisp, so the compiler of #ref{BS2} is a program in the Lisp already. 3.b starts from it
-			and grows: a pass in SX stays as it is, with its proof, until one in the full Lisp takes its place
+			3.b: the compiler is written in M-YAIR (#ref{BS7}). The proof of #ref{BS2} is used again: the functions in SX are correct,
+			and the program in M-YAIR computes them
 		#item
-			The compiler of #ref{BS2} builds it once. From then on it builds itself, and nothing in SX is needed to
-			change it: this is the end of the bootstrap
+			The compiler of #ref{BS2} builds the macros. They expand the source of 3.b to YAIR, which the compiler of
+			#ref{BS1.2} takes to an image. From then on 3.b builds the macros itself: this is the end of the bootstrap
 		#item
 			Requirements
 			#list(style: "-")
@@ -154,7 +154,7 @@ A section below has the number of its step
 					The eager run from left to right is among the allowed ones, so the theorem of #ref{BS2} holds for the
 					new meaning too
 				#item: Verified, for every program
-				#item: It compiles its own source
+				#item: It compiles the macros that expand its own source
 
 #section{The Collector}
 	#list(indexed: #t)
@@ -162,8 +162,9 @@ A section below has the number of its step
 			Until here the epsilon collector is enough: it hands out memory and never takes it back. It is the
 			simplest to prove, and the price is the RAM of the bootstrap
 		#item
-			It grows out of 3.b: a collector is a pass from YAIR with objects to the bottom, and as SX is a subset of the Lisp, such a
-			pass in SX joins the compiler of 3.b with its proof. The passes above it do not change
+			It grows out of 3.b: a collector is a pass from YAIR with objects to the bottom, so it joins the compiler of 3.b in
+			the same way as the other passes: a function in SX that is proved, and M-YAIR that computes it. The passes above it do
+			not change
 		#item: It belongs to a bottom, and bottoms may share 1
 		#item
 			Requirements
@@ -175,7 +176,7 @@ A section below has the number of its step
 	#list(indexed: #t)
 		#item
 			It takes YAIR, so every frontend can use it, and it is the one to fall back to when an optimizing
-			compiler gives up. It is written in YAIR with macros (#ref{BS7}), as a program in the Lisp has its values in the
+			compiler gives up. It is written in M-YAIR (#ref{BS7}), as a program in the Lisp has its values in the
 			collected heap and can not promise #ref{BS5.4}
 		#item
 			Requirements: verified, and further. A way to split the proof: the algorithm as a function in SX is correct, and the
@@ -238,13 +239,14 @@ A section below has the number of its step
 			collector knows of the stack, wherever code of both meets in 1 image: at a function that fell back alone, and at
 			code compiled at run time, which joins an image that is there already (#ref{Y10.6})
 
-#section{YAIR With Macros}
+#section{M-YAIR}
 	#list(indexed: #t)
 		#item
-			A tool and no step: what has to be in YAIR itself, as #code{yart-impl} and the baseline compiler, is written with
-			macros in ya-lisp, as the
-			text of YAIR is Lisp data (#ref{ADR17}): offsets of fields, nested expressions, loops, calls, and the values that
-			are passed on at each jump
+			M-YAIR is YAIR processed by macros of the Lisp, as the text of YAIR is Lisp data (#ref{ADR17}). It is a tool and no
+			step. In it are written the compilers of #ref{BS3} and #ref{BS5}, and #code{yart-impl}
+		#item
+			The macros take over what is tedious in plain YAIR: offsets of fields, nested expressions, loops, calls, and the values
+			that are passed on at each jump
 		#item
 			A program means what its expansion means. So a macro has no meaning to define and is not trusted,
 			and a wrong one makes a proof fail
