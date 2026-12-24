@@ -57,7 +57,7 @@ and 4 are in work, and what comes after them does not exist yet
 	#row
 		#cell: 5
 		#cell: Baseline compiler of YAIR and its proof, in the Lisp of 3
-		#cell: The Lisp in C is dropped
+		#cell: The Lisp in C can be dropped
 		#cell
 	#row
 		#cell: 6
@@ -206,11 +206,11 @@ A section below has the number of its step
 			the lowering and the backend need for themselves, as cells for values, has a size fixed when the image is built
 			and is reserved before the program starts. If that fails, the program does not start
 		#item
-			With it the Lisp in C is dropped: what ran on it, the prover and the macros, is compiled. This takes a runtime
-			for all that the prover uses of the Lisp, and a port of what the VM has in C: the term store and the threads of
-			#code{par-map} (#ref{L3.8}, #ref{L3.9})
+			With it the Lisp in C can be dropped: what runs on it, the prover and the macros, is compiled instead. There is
+			no hurry: it stays as long as the prover needs what only the VM has, above all the threads of #code{par-map}
+			(#ref{L3.9}), and the term store (#ref{L3.8})
 		#item
-			A build from nothing then starts from the image of #ref{BS1}, whose certificate #code{mm0-c} checks. No
+			Once it is dropped, a build from nothing starts from the image of #ref{BS1}, whose certificate #code{mm0-c} checks. No
 			older Lisp is needed
 
 #section{The Optimizing Compiler}
