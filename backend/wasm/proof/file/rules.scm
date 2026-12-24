@@ -81,7 +81,7 @@
 		(define leb-set `(sylc xSetPair (sylc xSetPair hs ,(nat-of 'hn)) (sylc xSetPair ho (sylc xSetPair ,(nat-of 'hx) hp))))
 		(theorem F xSetPair ((A B class)) #"xSet A -> xSet B -> xSet (pr A B)"
 			'(exp @ !! opsUse a anl @ !! opsUse b (Lsyl anr anl) @ mpbid (!! exeqd t @ Lsyl Teqeq2 @ sylc xPairEq anlr anr) (La1i (xSetP xSetS xSetS))))
-		(theorem F bwr_lebLast ((G wff) (S N O X P B class) (bound i y set) (hs #"G -> xSet S") (hn #"G -> pNat N") (ho #"G -> xSet O") (hx #"G -> pNat X")
+		(theorem F bwr_lebLast ((G wff) (S N O X P B class)(hs #"G -> xSet S") (hn #"G -> pNat N") (ho #"G -> xSet O") (hx #"G -> pNat X")
 				(hp #"G -> xSet P") (hb #"G -> xSet B") (h #"G -> wb_byte O B P") (l #"G -> wb_lebLast S N B X"))
 			#"G -> wb_ind wb_lebRule (pr (pr S N) (pr O (pr X P)))"
 			(with-dummies (j m) `(!! bwr_in0 i y bwr_lebAt (Lsyl bwr_lebStepC (iand ,same Lid)) ,leb-set
@@ -89,7 +89,7 @@
 					`(iand (iand ,(lf leb-tuple same)
 							(iand (iand ,(fin 'n (λ (x) (eq x #f)) `(Lsyl hn ,(up 7))) ,(fin 'x (λ (x) (eq x #f)) `(Lsyl hx ,(up 7)))) ,(lf '(wb_byte o b q) 'h)))
 						(orld ,(lf '(and (wb_lebLast s n b x) (= p q)) `(iand l ,same)))))))))
-		(theorem F bwr_lebMore ((G wff) (S N O X P B Q J M class) (bound i x1 y set) (hs #"G -> xSet S") (hn #"G -> pNat N") (ho #"G -> xSet O")
+		(theorem F bwr_lebMore ((G wff) (S N O X P B Q J M class)(hs #"G -> xSet S") (hn #"G -> pNat N") (ho #"G -> xSet O")
 				(hx #"G -> pNat X") (hp #"G -> xSet P") (hb #"G -> xSet B") (hq #"G -> xSet Q") (hj #"G -> pNat J /\ ~ J = mz") (hm #"G -> xSet M")
 				(e #"G -> pAdd J wb_7 = N") (h #"G -> wb_byte O B Q") (l #"G -> ~ paLT B u80")
 				(r #"G -> wb_ind wb_lebRule (pr (pr S J) (pr Q (pr M P)))") (v #"G -> pAdd X u80 = pAdd (pMul u80 M) B"))
@@ -129,12 +129,12 @@
 			(proof (by congr)))
 		(theorem F bwr_timesAt ((bound o x p set) (A (wff o x p)) (i y set)) #"iterEdge i y (wb_timesRule o x p A) <-> bwr_timesStep o x p A i y"
 			(with-dummies (n a b l q r) `(!! relationAt i1 y1 (exp (Lsyl bwr_timesC ,edge)))))
-		(theorem F bwr_times0 ((G wff) (bound o x p i y set) (A (wff o x p)) (Q class) (hq #"G -> xSet Q"))
+		(theorem F bwr_times0 ((G wff) (bound o x p set) (A (wff o x p)) (Q class) (hq #"G -> xSet Q"))
 			#"G -> wb_ind (wb_timesRule o x p A) (pr mz (pr Q (pr mz Q)))"
 			(with-dummies (n a b l r)
 				`(!! bwr_in0 i y bwr_timesAt (Lsyl bwr_timesC (iand ,same Lid)) ,(sets `(La1i ,(num 0)) 'hq `(La1i ,(num 0)) 'hq)
 					(orld ,(get-names '((q hq)) (λ (lf eq) (lf '(= (pr mz (pr Q (pr mz Q))) (pr mz (pr q (pr mz q)))) same)))))))
-		(theorem F bwr_times1 ((G wff) (bound o x p i x1 y set) (A (wff o x p)) (N O B L C Q P class) (hn #"G -> pNat N") (ho #"G -> xSet O") (hb #"G -> xSet B")
+		(theorem F bwr_times1 ((G wff) (bound o x p set) (A (wff o x p)) (N O B L C Q P class) (hn #"G -> pNat N") (ho #"G -> xSet O") (hb #"G -> xSet B")
 				(hl #"G -> xSet L") (hc #"G -> xSet C") (hq #"G -> xSet Q") (hp #"G -> xSet P") (e #"G -> w32_cat B L = C")
 				(h #"G -> wb_by o x p A O B Q") (r #"G -> wb_ind (wb_timesRule o x p A) (pr N (pr Q (pr L P)))"))
 			#"G -> wb_ind (wb_timesRule o x p A) (pr (ms N) (pr O (pr C P)))"
@@ -170,7 +170,7 @@
 		(define code-tuple '(= (pr Z (pr O (pr C P))) (pr z (pr o (pr c p)))))
 		(define code-sets (sets 'hz 'ho 'hc 'hp))
 		(define bound-code '((z hz) (o ho) (c hc) (p hp)))
-		(theorem F bwr_codeEnd ((G wff) (Z O P C class) (bound i y set) (hz #"G -> xSet Z") (ho #"G -> xSet O") (hc #"G -> xSet C") (hp #"G -> xSet P")
+		(theorem F bwr_codeEnd ((G wff) (Z O P C class)(hz #"G -> xSet Z") (ho #"G -> xSet O") (hc #"G -> xSet C") (hp #"G -> xSet P")
 				(k #"G -> Z = wb_else \/ Z = wb_end") (h #"G -> wb_byte O Z P") (e #"G -> C = mz"))
 			#"G -> wb_ind wb_codeRule (pr Z (pr O (pr C P)))"
 			(with-dummies (q r s t d a b)
@@ -178,7 +178,7 @@
 					,(get-names bound-code (λ (lf eq)
 						`(iand ,(lf code-tuple same)
 							(orld (orld ,(lf '(and (or (= z wb_else) (= z wb_end)) (and (wb_byte o z p) (= c mz))) '(iand k (iand h e)))))))))))
-		(theorem F bwr_codeOne ((G wff) (Z O P C A Q D class) (bound i x1 y set) (hz #"G -> xSet Z") (ho #"G -> xSet O") (hc #"G -> xSet C") (hp #"G -> xSet P")
+		(theorem F bwr_codeOne ((G wff) (Z O P C A Q D class)(hz #"G -> xSet Z") (ho #"G -> xSet O") (hc #"G -> xSet C") (hp #"G -> xSet P")
 				(ha #"G -> xSet A") (hq #"G -> xSet Q") (hd #"G -> xSet D") (h #"G -> wb_instr O A Q")
 				(n #"G -> wb_ind wb_codeRule (pr Z (pr Q (pr D P)))") (e #"G -> C = seq_cons A D"))
 			#"G -> wb_ind wb_codeRule (pr Z (pr O (pr C P)))"
@@ -189,7 +189,7 @@
 							(orld (orrd ,(get-more (behind '(z o c p)) (under 5 '((a ha) (q hq) (d hd))) (λ (lf2 eq2)
 								(lf2 '(and (and (wb_instr o a q) (wcel (pr z (pr q (pr d p))) i)) (= c (seq_cons a d)))
 									`(iand (iand (Lsyl h ,(up 5)) (Lsyl anr ,(up 4))) (Lsyl e ,(up 5))))))))))))))
-		(theorem F bwr_codeIf ((G wff) (Z O P C Q R S T A B D class) (bound i x1 x2 x3 y set) (hz #"G -> xSet Z") (ho #"G -> xSet O") (hc #"G -> xSet C")
+		(theorem F bwr_codeIf ((G wff) (Z O P C Q R S T A B D class)(hz #"G -> xSet Z") (ho #"G -> xSet O") (hc #"G -> xSet C")
 				(hp #"G -> xSet P") (hq #"G -> xSet Q") (hr #"G -> xSet R") (hs #"G -> xSet S") (ht #"G -> xSet T")
 				(ha #"G -> xSet A") (hb #"G -> xSet B") (hd #"G -> xSet D") (h1 #"G -> wb_byte O u4 Q") (h2 #"G -> wb_byte Q u40 R")
 				(na #"G -> wb_ind wb_codeRule (pr wb_else (pr R (pr A S)))") (nb #"G -> wb_ind wb_codeRule (pr wb_end (pr S (pr B T)))")
