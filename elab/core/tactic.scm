@@ -39,7 +39,7 @@
 # TYPE with TARGET
 
 (define-library (core tactic)
-	(import (owl toplevel) (ya store) (mm0 env) (mm0 lex) (mm0 math)
+	(import (owl toplevel) (only (owl function) bytecode?) (ya store) (mm0 env) (mm0 lex) (mm0 math)
 		(core error) (core context) (core conv) (core replay))
 	(export
 		start-state lisp-state state-get state-put parse-formula formula-dummies elab-term have-term proof-metas node-metas show-metas meta-notes
@@ -65,6 +65,13 @@
 
 		(define (msg . parts)
 			(fold (λ (acc x) (string-append acc (if (string? x) x (list->string (render x '()))))) "" parts))
+
+		# how many arguments procedure f takes, #false if not a fixed number: the bytecode is f or in its field 1, at
+		# most 2 deep, and starts with opcode 60 and the number, 1 more for the continuation
+		(define (arity f)
+			(if (bytecode? f)
+				(and (eq? (ref f 0) 60) (- (ref f 1) 1))
+				(arity (ref f 1))))
 
 		# --State
 
@@ -648,6 +655,12 @@
 					((eq? pre '_) (new-goal s tgt #f path #t))
 					((or (eq? pre '?) (meta-symbol? pre)) (new-goal s tgt pre path #t))
 					((symbol? pre) (elab-app pre '() 'regular tgt path virtual path s))
+					((and (procedure? pre) (not (memv (arity pre) '(2 #f))))
+						(fail-at s 'tactic
+							(if (eqv? (arity pre) 1)
+								"a tactic, as named or with-dummies gives, stands around a whole refine term, not in one: use (by TACTIC) there"
+								(msg "a procedure of " (arity pre) " arguments in a refine term: use (by TACTIC)"))
+							path))
 					((procedure? pre)
 						(let ((r (pre tgt s)))
 							(if (and (result? r) (or (not (result-ok? r)) (node? (result-value r))))
