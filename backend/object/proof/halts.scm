@@ -5,6 +5,7 @@
 		(core mm1)
 		(backend object proof tac)
 		(only (backend object proof simtac) V mps)
+		(only (backend object proof correct) size-is size-more size-less)
 		(prefix (only (backend object proof correct) F) backend/object/proof/correct:)
 		(prefix (only (backend amd64-baseline proof ahead) F) backend/amd64-baseline/proof/ahead:))
 	(export F)
@@ -35,7 +36,7 @@
 
 		# -- The start block, where the output does steps and the program none
 
-		(define given "(((obl_matched X /\\ P = sxd_cons U (sxd_prog (ol_blocks X))) /\\ yb_layout P D) /\\ (U = pr mz obl_launch /\\ obl_hasFirst (yod_prog X)))")
+		(define given "(((obl_matched X /\\ P = sxd_cons U (sxd_prog (ol_blocks X))) /\\ yb_layout P D) /\\ (U = pr mz (obl_launch C) /\\ obl_hasFirst (yod_prog X)))")
 		(define target "(yb_step P D)")
 		(define source "(yo_step (yod_prog X))")
 		(define bodies "(obl_rel (obl_words X D))")
@@ -48,48 +49,51 @@
 				(pS (num 5) N2 (pS N1 Z N1 Z) (pS (num 5) Z (pS N1 (num 3) N2 N1) (pS (num 7) Z (pS (num 5) N1 (pS Z Z (num 64) Z) (jump-set N1)) (jump-set N2))))))
 		(theorem F obl_canGo ((S class) (a set) (bound p set)) #"~ a = mz /\ ~ run_ub S a -> E. p pr a p e. S"
 			(named '(casesda anr (sylc absurd (Lsyl anr anl) (iand (Lsyl anl anl) anr)))))
-		(theorem F obl_waitsNe ((J class) (a set)) #"obl_waits a J -> ~ a = mz"
+		(theorem F obl_waitsNe ((C J class) (a set)) #"obl_waits C a J -> ~ a = mz"
 			(named `(!! eex m (!! eex t (mpbird (noteqd (Lsyl Teqeq1 anr)) (La1i (xPairNe ,V)))))))
-		(theorem F obl_waitsSure ((X P U D class) (a b set))
-			(str given " /\\ (obl_waits a obl_arena /\\ obl_begins (yod_prog X) b) -> " (sure "a"))
+		(theorem F obl_waitsSure ((C X P U D class) (a b set) (hC #"pNat C") (hG #"paLT u1000 C") (hL #"paLT C u1000000000000"))
+			(str given " /\\ (obl_waits C a obl_arena /\\ obl_begins (yod_prog X) b) -> " (sure "a"))
 			(let ((waits '(Lsyl anl anr)))
 				(named `(!! abl_sureStep p e d
-					(Lsyl (!! obl_canGo p) (iand (Lsyl obl_waitsNe ,waits) (Lsyl (obl_waitsGo ,arena-set) ,waits)))
+					(Lsyl (!! obl_canGo p) (iand (Lsyl obl_waitsNe ,waits) (Lsyl (obl_waitsGo hC ,arena-set) ,waits)))
 					(Lsyl (iand anl (Lsyl obl_expandSure anr))
-						,(mps 'obl_launched `(iand ,(pth 'anl 'anl 'anl) (Lsyl (bi2i obl_beginsAt) ,(pth 'anl 'anr 'anr))) (pth 'anl 'anr 'anl) 'anr))))))
-		(theorem F obl_alsoSure ((X P U D class) (a b set))
-			(str given " /\\ pr a b e. obl_also (obl_words X D) (yod_prog X) -> " (sure "a"))
-			(named '(Lmpd (Lsyl (!! obl_alsoE a1 b1) anr) (eord (exp (Lsyl abl_sureNow (Lsyl (bi2i ahhToAt) anr))) (exp (Lsyl obl_waitsSure (iand (Lsyl anl anl) anr)))))))
-		(theorem F obl_beginsAhead ((X P U D class) (bound a b set))
+						,(mps '(obl_launched hC hG hL) `(iand ,(pth 'anl 'anl 'anl) (Lsyl (bi2i obl_beginsAt) ,(pth 'anl 'anr 'anr))) (pth 'anl 'anr 'anl) 'anr))))))
+		(theorem F obl_alsoSure ((C X P U D class) (a b set) (hC #"pNat C") (hG #"paLT u1000 C") (hL #"paLT C u1000000000000"))
+			(str given " /\\ pr a b e. obl_also C (obl_words X D) (yod_prog X) -> " (sure "a"))
+			(named '(Lmpd (Lsyl (!! obl_alsoE a1 b1) anr) (eord (exp (Lsyl abl_sureNow (Lsyl (bi2i ahhToAt) anr))) (exp (Lsyl (obl_waitsSure hC hG hL) (iand (Lsyl anl anl) anr)))))))
+		(theorem F obl_beginsAhead ((C X P U D class) (bound a b set) (hC #"pNat C") (hG #"paLT u1000 C") (hL #"paLT C u1000000000000"))
 			(str given " -> a ec. yb_start P -> E. b (b ec. yo_start (yod_prog X) /\\ " (ahead "a" "b") ")")
-			(named `(exp (Lmpd (Lmpd anr (Lsyl (!! obl_beginsHere a b k k2 c) anl)) (!! eximd b (exp (iand (Lsyl anl anr) (Lsyl abl_aheadHere
-				(!! abl_sureVia c1 (Lsyl obl_expandSure (Lsyl anr anr)) (Lsyl obl_alsoSure (iand ,(pth 'anl 'anl 'anl) (Lsyl (bi1i ahhToAt) anr))))))))))))
+			(named `(exp (Lmpd (Lmpd anr (Lsyl (!! obl_beginsHere a b k k2 c hC hL) anl)) (!! eximd b (exp (iand (Lsyl anl anr) (Lsyl abl_aheadHere
+				(!! abl_sureVia c1 (Lsyl obl_expandSure (Lsyl anr anr)) (Lsyl (obl_alsoSure hC hG hL) (iand ,(pth 'anl 'anl 'anl) (Lsyl (bi1i ahhToAt) anr))))))))))))
 
 		# -- The bodies
 
-		(theorem F obl_stuckAhead ((X P U D class) (bound a b set)) (str given " -> pr a b e. " bodies " -> run_ub " target " a -> run_ub " source " b")
-			(named '(exp (Lmpd (Lsyl (!! obl_alsoI a1 b1) (orld anr)) (Lsyl (!! obl_stuckHere a b) anl)))))
-		(theorem F obl_stepAhead ((X P U D class) (bound a b e c d set))
+		(theorem F obl_stuckAhead ((C X P U D class) (bound a b set) (hC #"pNat C")) (str given " -> pr a b e. " bodies " -> run_ub " target " a -> run_ub " source " b")
+			(named '(exp (Lmpd (Lsyl (!! obl_alsoI a1 b1) (orld anr)) (Lsyl (!! obl_stuckHere a b hC) anl)))))
+		(theorem F obl_stepAhead ((C X P U D class) (bound a b e c d set))
 			(str given " -> pr a b e. " bodies " -> pr a (pr e c) e. " target " -> E. d (pr b (pr e d) e. " source " /\\ " (ahead "c" "d") ") \\/ run_ub " source " b")
 			(let ((compiled `(iand (iand ,(pth (up 2) 'anl 'anl) (iand ,(pth (up 2) 'anl 'anr) ,same)) ,same)))
 				(named `(exp (exp (Lmpd ,(mps '(!! obl_relMeets a b e1 s m t h n g v p q r) compiled (at 2 1)) (eord
 					(exp (sylc absurd (Lsyl obl_stepNe ,(at 3 2)) (Lsyl anl anr)))
 					(exp (Lmpd anr (eord (exp (orrd anr))
 						(exp (orld (Lmpd ,(mps '(!! obl_metAt e c d) 'anr (at 4 2)) (La1i (!! eximi d (iand anl (Lsyl abl_aheadHere (Lsyl obl_expandSure anr))))))))))))))))))
-		(theorem F obl_haltsAt ((X P U D H class) (nil #"mz e. H"))
+		(theorem F obl_haltsAt ((C X P U D H class) (hC #"pNat C") (hG #"paLT u1000 C") (hL #"paLT C u1000000000000") (nil #"mz e. H"))
 			(str given " /\\ yl_halts (yo_start (yod_prog X)) " source " H -> yl_halts (yb_start P) " target " H")
-			(named '(!! abp_simHalts a b c d e nil (Lsyl (!! obl_beginsAhead a b) anl) (Lsyl (!! obl_stuckAhead a b) anl) (Lsyl (!! obl_stepAhead a b e c d) anl) anr)))
+			(named '(!! abp_simHalts a b c d e nil (Lsyl (!! obl_beginsAhead a b hC hG hL) anl) (Lsyl (!! obl_stuckAhead a b hC) anl) (Lsyl (!! obl_stepAhead a b e c d) anl) anr)))
 
 		# -- For what the lowering gives
 
-		(theorem F pub obl_halts ((P B H class) (bound l set) (nil #"mz e. H"))
-			#"(sx_isList sxt_OBlock P /\ ol_program P = sx_Some B) /\ yl_halts (yo_start (yod_prog P)) (yo_step (yod_prog P)) H -> A. l (yb_layout (sxd_prog B) l -> yl_halts (yb_start (sxd_prog B)) (yb_step (sxd_prog B) l) H)"
+		(theorem F pub obl_haltsIn ((A P B H class) (bound l set) (hA #"sx_isNat A") (hG #"paLT u1000 (natv A)") (hL #"paLT (natv A) u1000000000000") (nil #"mz e. H"))
+			#"(sx_isList sxt_OBlock P /\ ol_program_in A P = sx_Some B) /\ yl_halts (yo_start (yod_prog P)) (yo_step (yod_prog P)) H -> A. l (yb_layout (sxd_prog B) l -> yl_halts (yb_start (sxd_prog B)) (yb_step (sxd_prog B) l) H)"
 			(let* ((lowered (up 2)) (typed (fst lowered)) (is `(Lsyl obl_programIs ,lowered)) (starts `(iand ,typed ,(fst (fst is)))))
-				(named `(!! iald l (exp (Lsyl (obl_haltsAt nil) (iand
+				(named `(!! iald l (exp (Lsyl (obl_haltsAt (ax_mp hA natvNat) hG hL nil) (iand
 					(iand
 						(iand (iand (Lsyl obl_blocksMatched (iand ,typed ,(snd (fst is))))
-								(mEqTrd (opsSym (Lsyl congr_sxd_prog ,(snd is))) (Lsyl (sylc sxd_progCons (La1i ol_startTy) ol_blocksTy) ,typed)))
+								(mEqTrd (opsSym (Lsyl congr_sxd_prog ,(snd is))) (Lsyl (sylc sxd_progCons (La1i (ax_mp hA ol_startTy)) ol_blocksTy) ,typed)))
 							anr)
-						(iand (La1i obl_startDecoded) (Lsyl (!! obl_firstBlock k) ,starts)))
+						(iand (La1i (obl_startDecoded hA)) (Lsyl (!! obl_firstBlock k) ,starts)))
 					(Lsyl anr anl))))))))
+		(theorem F pub obl_halts ((P B H class) (bound l set) (nil #"mz e. H"))
+			#"(sx_isList sxt_OBlock P /\ ol_program P = sx_Some B) /\ yl_halts (yo_start (yod_prog P)) (yo_step (yod_prog P)) H -> A. l (yb_layout (sxd_prog B) l -> yl_halts (yb_start (sxd_prog B)) (yb_step (sxd_prog B) l) H)"
+			`(!! obl_haltsIn l ,size-is ,size-more ,size-less nil))
 ))
