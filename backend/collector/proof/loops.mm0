@@ -1,0 +1,26 @@
+import "texts.mm0";
+--| The output `P` has at `I` the block `B` of a collector whose first block is `N`
+def cgr_has (P L N I B: class): wff = $ yb_layout P L /\ (sx_isNat N /\ pr I (sxd_block B) e. P) $;
+--| The block that makes the old half 0: at its end, and by a word
+theorem cgr_clearEnd (P L R N I M X1 X2 X3 X4: class) (b: set) (hM: $ xSet M $) (h1: $ xSet X1 $) (h2: $ xSet X2 $) (h3: $ xSet X3 $)
+  (h4: $ xSet X4 $): $ cgr_has P L N I (cg_clear N) /\ X4 = X1 ->
+    cgr_ok P L R (natv (nat_add N (sx_B1 (sx_B0 (sx_B1 sx_Z))))) M (sxd_from1 (cgr_w X2 (cgr_w X3 mz))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 mz))))) b $;
+theorem cgr_clearNext (P L R N I M M2 X1 X2 X3 X4 Y: class) (b: set) (hM: $ xSet M $) (hN: $ xSet M2 $) (h1: $ xSet X1 $)
+  (h2: $ xSet X2 $) (h3: $ xSet X3 $) (h4: $ xSet X4 $) (hY: $ xSet Y $): $ cgr_has P L N I (cg_clear N) /\
+      ((~ X4 = X1 /\ mem_raw_storeRel M X4 u8 mz M2) /\ (pAdd X4 u8 = Y /\ yb_bits u40 Y)) ->
+    cgr_ok P L R (natv (nat_add N (sx_B0 (sx_B0 (sx_B1 sx_Z))))) M2 (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w Y mz))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 mz))))) b $;
+--| The block that copies octets by words
+theorem cgr_octetsEnd (P L R N I M X1 X2 X3 X4 X5 X6 X7: class) (b: set) (hM: $ xSet M $) (h1: $ xSet X1 $) (h2: $ xSet X2 $)
+  (h3: $ xSet X3 $) (h4: $ xSet X4 $) (h5: $ xSet X5 $) (h6: $ xSet X6 $) (h7: $ xSet X7 $): $ cgr_has P L N I (cg_octets N) /\ X5 = X7 ->
+    cgr_ok P L R (natv (nat_add N (sx_B1 (sx_B1 sx_Z)))) M (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 mz))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 (cgr_w X5 (cgr_w X6 (cgr_w X7 mz)))))))) b $;
+theorem cgr_octetsNext (P L R N I M M2 X1 X2 X3 X4 X5 X6 X7 W Y Z: class) (b: set) (hM: $ xSet M $) (hN: $ xSet M2 $) (h1: $ xSet X1 $)
+  (h2: $ xSet X2 $) (h3: $ xSet X3 $) (h4: $ xSet X4 $) (h5: $ xSet X5 $) (h6: $ xSet X6 $) (h7: $ xSet X7 $) (hW: $ xSet W $)
+  (hY: $ xSet Y $) (hZ: $ xSet Z $): $ cgr_has P L N I (cg_octets N) /\
+      ((~ X5 = X7 /\ (mem_raw_loadRel M X5 u8 W /\ mem_raw_storeRel M X6 u8 W M2)) /\
+        ((pAdd X5 u8 = Y /\ yb_bits u40 Y) /\ (pAdd X6 u8 = Z /\ yb_bits u40 Z))) ->
+    cgr_ok P L R (natv (nat_add N (sx_B0 (sx_B1 sx_Z)))) M2
+      (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 (cgr_w Y (cgr_w Z (cgr_w X7 mz)))))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 (cgr_w X5 (cgr_w X6 (cgr_w X7 mz)))))))) b $;

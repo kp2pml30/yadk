@@ -28,7 +28,11 @@
 			(define-fn (cg-plus (x Nat) (y Nat) (c Nat) (k BTerm)) BTerm (cg-num x c (cg-add x y x k)))
 			(define-fn (cg-if-lt (x Nat) (y Nat) (a BTerm) (b BTerm)) BTerm `(bLet 0 (bLtu ,x ,y) (bBranch 0 ,a ,b)))
 			(define-fn (cg-if-eq (x Nat) (y Nat) (a BTerm) (b BTerm)) BTerm `(bLet 0 (bEq ,x ,y) (bBranch 0 ,a ,b)))
-			(define-fn (cg-words (n Nat)) (List BTy) (match n ('Z 'Nil) (_ `(Cons (bBv 64) ,(cg-words (nat-pred n))))))
+			(define-fn (cg-words (n Nat)) (List BTy)
+				(match n
+					('Z 'Nil)
+					(('B0 x) (let ((ts (cg-words x))) (list-append ts ts)))
+					(('B1 y) (let ((us (cg-words y))) `(Cons (bBv 64) ,(list-append us us))))))
 
 			# where the roots start; the first of them is the new object
 			(define-fn (cg-roots) Nat 88)
@@ -59,17 +63,19 @@
 			(define-type Pair (or ('pair (List OTy) (List OTy))))
 			(define-fn (cg-index (p Pair) (ps (List Pair)) (i Nat)) (Option Nat)
 				(match ps ('Nil 'None) (('Cons q r) (if (sx-equal? p q) `(Some ,i) (cg-index p r (nat-inc i))))))
-			(define-fn (cg-pairs (bs Sigs) (t OTerm) (ps (List Pair))) (List Pair)
+			(define-fn (cg-pairs (bs Sigs) (t OTerm)) (List Pair)
 				(match t
-					(('oLet _ _ k) (cg-pairs bs k ps))
-					(('oDo _ n) (cg-pairs bs n ps))
-					(('oBranch _ u v) (cg-pairs bs v (cg-pairs bs u ps)))
-					(('oNew _ _ l _ m _)
-						(let ((p `(pair ,(cg-types bs l) ,(cg-types bs m))))
-							(match (cg-index p ps 0) ('None (list-append ps `(Cons ,p Nil))) (('Some _) ps))))
-					(_ ps)))
+					(('oLet _ _ k) (cg-pairs bs k))
+					(('oDo _ n) (cg-pairs bs n))
+					(('oBranch _ u v) (list-append (cg-pairs bs u) (cg-pairs bs v)))
+					(('oNew _ _ l _ m _) `(Cons (pair ,(cg-types bs l) ,(cg-types bs m)) Nil))
+					(_ 'Nil)))
+			(define-fn (cg-join (ps (List Pair)) (qs (List Pair))) (List Pair)
+				(match qs
+					('Nil ps)
+					(('Cons q r) (cg-join (match (cg-index q ps 0) ('None (list-append ps `(Cons ,q Nil))) (('Some _) ps)) r))))
 			(define-fn (cg-all-pairs (ss Sigs) (bs (List OBlock)) (ps (List Pair))) (List Pair)
-				(match bs ('Nil ps) (('Cons ('oBlock _ t) r) (cg-all-pairs ss r (cg-pairs ss t ps)))))
+				(match bs ('Nil ps) (('Cons ('oBlock _ t) r) (cg-all-pairs ss r (cg-join ps (cg-pairs ss t))))))
 			(define-type Program (or ('program Nat Sigs (List Pair))))
 			# without memory the end of the free part is 0. The arguments of `ref_new` are where they are for its first target
 			(define-fn (cg-full (p Program) (r Nat) (b Nat) (l Nat) (xs (List Nat)) (m Nat) (ys (List Nat))) BTerm
@@ -95,19 +101,23 @@
 							(cg-if-lt 2 4085 full (cg-plus 4086 r #x80000000 (cg-shl 4086 32 4086 (cg-add 4086 4086 b (cg-made l xs)))))))))))))
 					(ol-fail m ys)))))))
 			(define-fn (cg-sized (r Nat) (b Nat)) Bool (if (nat-lt r #x80000000) (ol-sized r b) 'False))
+			(define-fn (cg-ref-new (p Program) (e (List OBind)) (r Nat) (b Nat) (l Nat) (xs (List Nat)) (m Nat) (ys (List Nat))) BTerm
+				(let* ((y (ol-x r)) (z (ol-x b)) (full (cg-full p y z l xs m ys)))
+					(match (ol-known r e)
+						(('kNum i)
+							(match (ol-known b e)
+								(('kNum j) (if (cg-sized i j) (cg-new-of i j l xs full) (cg-new y z l xs m ys full)))
+								(_ (cg-new y z l xs m ys full))))
+						(_ (cg-new y z l xs m ys full)))))
+			# of this program, as the export opens those of others around a recursive call
+			(define-fn (cg-let (x Nat) (f OOp) (e (List OBind)) (k BTerm)) BTerm (ol-let (ol-x x) f e k))
+			(define-fn (cg-do (f OOp) (e (List OBind)) (k BTerm)) BTerm (ol-do f e k))
 			(define-fn (cg-term (p Program) (t OTerm) (e (List OBind))) BTerm
 				(match t
-					(('oLet x f k) (ol-let (ol-x x) f e (cg-term p k `(Cons (kBind ,x ,(ol-result f)) ,e))))
-					(('oDo g n) (ol-do g e (cg-term p n e)))
+					(('oLet x f k) (cg-let x f e (cg-term p k `(Cons (kBind ,x ,(ol-result f)) ,e))))
+					(('oDo g n) (cg-do g e (cg-term p n e)))
 					(('oBranch c u v) `(bBranch ,(ol-x c) ,(cg-term p u e) ,(cg-term p v e)))
-					(('oNew r b l xs m ys)
-						(let* ((y (ol-x r)) (z (ol-x b)) (full (cg-full p y z l xs m ys)))
-							(match (ol-known r e)
-								(('kNum i)
-									(match (ol-known b e)
-										(('kNum j) (if (cg-sized i j) (cg-new-of i j l xs full) (cg-new y z l xs m ys full)))
-										(_ (cg-new y z l xs m ys full))))
-								(_ (cg-new y z l xs m ys full)))))
+					(('oNew r b l xs m ys) (cg-ref-new p e r b l xs m ys))
 					(_ (ol-term t e))))
 			(define-fn (cg-code (ts (List OTy))) (List BTy) `(Cons (bBv 64) (Cons (bBv 64) ,(ol-types ts))))
 			(define-fn (cg-blocks (p Program) (bs (List OBlock))) (List BBlock)
@@ -250,7 +260,7 @@
 								,(cg-num 2 (nat-add (cg-halves) (nat-dbl s))
 									`(bLet 1 (bMmap 2)
 										,(cg-add 2 1 2 (cg-if-lt 2 1 none (cg-num 2 c (cg-if-lt 1 2 none
-											(cg-plus 3 1 (cg-halves) (cg-store 1 3 (cg-plus 4 3 (if (nat-lt grow s) grow (nat-sub s 8)) (cg-store 4 1
+											(cg-plus 3 1 (cg-halves) (cg-store 1 3 (cg-plus 4 3 (if (nat-lt (nat-add grow 8) s) grow (nat-sub s 8)) (cg-store 4 1
 												'(bJump 1 (Cons 3 (Cons 4 Nil))))))))))))))))))
 
 			# -- What it takes: as ../object/lower.scm, with names below 4080 at a `ref_new` and roots that have room
@@ -273,8 +283,10 @@
 					(('room c s grow shift)
 						(bool-and (bool-and (nat-lt c #x800000000000) (bool-and (nat-lt 0 s) (nat-lt s #x400000000000)))
 							(bool-and (nat-eq (nat-mod2k s 3) 0) (bool-and (nat-lt grow #x400000000000) (bool-and (nat-lt 0 shift) (nat-lt shift 64))))))))
+			# G + 7 blocks have different words from 1 to C - 1, also if they are numbered from 10
+			(define-fn (cg-numbered (r Room) (g Nat)) Bool (match r (('room c _ _ _) (nat-lt (nat-add g 16) c))))
 			(define-fn (cg-program (r Room) (bs (List OBlock))) (Option (List BBlock))
 				(let* ((ss (cg-sigs bs 0 'sNone)) (ps (cg-all-pairs ss bs 'Nil)) (n (list-len bs)) (i (nat-inc n)) (g (nat-add i (nat-mul 3 (list-len ps)))))
-					(if (bool-and (cg-sane r) (bool-and (bool-and (ol-starts bs) (ol-fits-all bs)) (cg-fits-all ss bs)))
+					(if (bool-and (bool-and (cg-sane r) (cg-numbered r g)) (bool-and (bool-and (ol-starts bs) (ol-fits-all bs)) (cg-fits-all ss bs)))
 						`(Some (Cons ,(cg-start r) ,(list-append (cg-blocks `(program ,n ,ss ,ps) bs) (list-append (cg-triples ps i g) (cg-collector r g)))))
 						'None))))))
