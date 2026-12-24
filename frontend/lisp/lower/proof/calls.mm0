@@ -1,5 +1,5 @@
 import "../../source/linux.mm0";
-import "../../../sx/baseline/proof/safe.mm0";
+import "../../../sx/baseline/proof/run.mm0";
 --| A machine `S` with events of the language, started in `I`, as one that does 1 call of Linux at a time. In the state `<s, <g, h>>` `S` is
 --| in `s` after the calls `g`, and those until now are `h`. A call is allowed where it goes on to all calls of a next event; which event
 --| that is shows only when they are done. Every state may wait, so that none is undefined: that one of `S` is not has to be known besides

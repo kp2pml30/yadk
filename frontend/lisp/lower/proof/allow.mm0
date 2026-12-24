@@ -1,0 +1,31 @@
+import "calls.mm0";
+import "../../../sx/baseline/proof/new.mm0";
+--| How a program is shown to do only what `lz_callStep` of a machine `M` allows. `T` may go ahead in silence, as many steps as it takes
+theorem lz_ahead (I T S R A: class) {b c: set}: $ pr b (pr mz c) e. T -> skr_safe I T S R A c -> skr_safe I T S R A b $;
+--| The run ends with an exit, and `T` is in any state after it
+theorem lz_exit (Q: wff) (I T P R H M G B C W: class) {d: set} (hC: $ xSet C $) (hW: $ xSet W $)
+  (at: $ Q -> skv_is G C (pr (yb_bv u40) W) $) (ev: $ Q -> E. d pr B (pr (linux_amd64_exitEvent W) d) e. T $):
+  $ Q -> skr_run I T P R H M G (linux_amd64_exit C) B $;
+--| `M` does a step without an event; the calls of an event are done; 1 more call of one that goes on; its last call
+theorem lz_callSilent (M: class) {s t g h: set}: $ pr s (pr mz t) e. M /\ h = g -> pr (pr s (pr g h)) (pr mz (pr t (pr g h))) e. lz_callStep M $;
+theorem lz_callEvent (M: class) {s f t g h: set}: $ (pr s (pr f t) e. M /\ ~ f = mz) /\ lk_event f g h ->
+  pr (pr s (pr g h)) (pr mz (pr t (pr h h))) e. lz_callStep M $;
+theorem lz_callDo (M: class) {s f t g h e i k: set}: $ (pr s (pr f t) e. M /\ ~ f = mz) /\
+  ((~ e = mz /\ i = pr e h) /\ (lk_event f g k /\ io_chain i io_adds k)) ->
+  pr (pr s (pr g h)) (pr e (pr s (pr g i))) e. lz_callStep M $;
+theorem lz_callLast (M: class) {s f t g h e i: set}: $ (pr s (pr f t) e. M /\ ~ f = mz) /\ ((~ e = mz /\ i = pr e h) /\ lk_event f g i) ->
+  pr (pr s (pr g h)) (pr e (pr s (pr g i))) e. lz_callStep M $;
+--| A write to stdout that took some of the octets left; the event that it was, when all are written or a write failed
+theorem lz_wrote {c t b n r g h: set}: $ (x_seq t /\ lk_writes u1 c t g h) /\ (lk_next c t b n /\ io_moved n r) ->
+  lk_writes u1 c (io_cat t (seq_take b r)) g (pr (linux_amd64_writeEvent u1 b r) h) $;
+theorem lz_outAll {c t g h: set}: $ lk_writes u1 c t g h /\ t = c -> lk_event (lm_out c t) g h $;
+theorem lz_outFailed {c t b n r g h: set}: $ (lk_writes u1 c t g h /\ ~ t = c) /\ (lk_next c t b n /\ (r = mz \/ linux_amd64_error r)) ->
+  lk_event (lm_out c t) g (pr (linux_amd64_writeEvent u1 b r) h) $;
+--| In the state `s` the machine takes any number of the octets `c` as written, so a write of the next ones is allowed, whatever Linux answers
+def lz_outs (M: class) (s c .t .q: set): wff = $ A. t (io_starts c t -> E. q pr s (pr (lm_out c t) q) e. M) $;
+theorem lz_callWrite (M L: class) {s c t b n r g h e i: set}: $
+  (((lz_outs M s c /\ bytes_seq c L) /\ (io_starts c t /\ lk_writes u1 c t g h)) /\ (lk_next c t b n /\ ~ t = c)) /\
+    ((e = linux_amd64_writeEvent u1 b r /\ i = pr e h) /\ (io_moved n r \/ (r = mz \/ linux_amd64_error r))) ->
+  pr (pr s (pr g h)) (pr e (pr s (pr g i))) e. lz_callStep M $;
+--| To give up without a word, before any call of a next event
+theorem lz_gaveUp (g: set): $ lk_event lm_gaveUp g (pr (linux_amd64_exitEvent u2) g) $;

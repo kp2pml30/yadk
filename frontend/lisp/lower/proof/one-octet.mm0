@@ -1,0 +1,17 @@
+import "allow.mm0";
+import "../../../sx/baseline/proof/check.mm0";
+import "../../../sx/baseline/proof/nums.mm0";
+--| That `lz_callStep` fits a real program: 1 that maps an octet, writes it to stdout and exits, with 0 if Linux took it, else with 1. It
+--| exits with 2 if there is no memory
+def lz_oneEnds: class = $ yb_let u4 (yb_eq u4 u1) (yb_branch u4 (yb_let u4 (yb_const u40 mz) (linux_amd64_exit u4)) (linux_amd64_exit u1)) $;
+def lz_oneWrite: class = $ yb_let u4 (yb_const u8 (Tb1 u20)) (yb_do (mem_raw_store u2 u1 u4) (yb_let u4 (linux_amd64_write u1 u2 u1) lz_oneEnds)) $;
+def lz_oneBlock: class = $ yb_let u1 (yb_const u40 u1) (yb_let u2 (linux_amd64_mmap u1) (yb_let (Tb1 u1) (yb_const u40 u800000000000)
+  (yb_let (Tb1 u1) (yb_ltu u2 (Tb1 u1)) (yb_branch (Tb1 u1) lz_oneWrite (yb_let u4 (yb_const u40 u2) (linux_amd64_exit u4)))))) $;
+def lz_one: class = $ yb_set mz mz (pr mz lz_oneBlock) $;
+--| From `s` the machine writes the octets `c`, or a part, and ends: well if it was all, else it failed. Before, it may give up
+def lz_ends (M: class) (s c .t .q .r: set): wff = $ (lz_outs M s c /\ E. q pr s (pr lm_gaveUp q) e. M) /\
+  A. t A. q (pr s (pr (lm_out c t) q) e. M -> (t = c -> E. r pr q (pr lm_ok r) e. M) /\ (~ t = c -> E. r pr q (pr lm_failed r) e. M)) $;
+--| `M`, started in `I`, does no more than that with the octets `C`
+def lz_writer (I M C: class) (.s .c: set): wff = $ E. s s ec. I /\ A. s A. c (s ec. I /\ c = C -> lz_ends M s c) $;
+--| The program does nothing that is not allowed for such a machine
+theorem lz_oneRefines (I M: class): $ lz_writer I M (bytes_one (Tb1 u20)) -> refines (yo_traces lz_one) (lm_linux (traces I M)) $;
