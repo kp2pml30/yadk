@@ -41,10 +41,10 @@
 
 		# -- The compiler
 		(def F lcc_lowersLinux ((L class) (dummy q p set)) wff
-			#"A. q A. p (pr q p e. L -> sx_isList sxt_LBlock q -> lcc_defined (lpd_prog q) /\ lpg_only (lpd_prog q) -> refines (yo_traces (yod_prog p)) (lm_linux (ll_traces lp_table lp_operations (lpd_prog q))))")
+			#"A. q A. p (pr q p e. L -> sx_isList sxt_LBlock q -> lcc_wellMade (lpd_prog q) -> refines (yo_traces (yod_prog p)) (lm_linux (ll_traces lp_table lp_operations (lpd_prog q))))")
 		(def F lcc_makesElf ((B class) (dummy p o set)) wff #"A. p A. o (pr p o e. B -> refines (elf_regTraces (sxd_bytes o)) (yo_traces (yod_prog p)))")
 		(theorem F lccLowers ((L class) (bound q p set))
-			#"lcc_lowersLinux L -> pr q p e. L -> sx_isList sxt_LBlock q -> lcc_defined (lpd_prog q) /\ lpg_only (lpd_prog q) -> refines (yo_traces (yod_prog p)) (lm_linux (ll_traces lp_table lp_operations (lpd_prog q)))"
+			#"lcc_lowersLinux L -> pr q p e. L -> sx_isList sxt_LBlock q -> lcc_wellMade (lpd_prog q) -> refines (yo_traces (yod_prog p)) (lm_linux (ll_traces lp_table lp_operations (lpd_prog q)))"
 			'(Lsyl (!! eal p) (!! eal q)))
 		(theorem F lccMakes ((B class) (bound p o set)) #"lcc_makesElf B -> pr p o e. B -> refines (elf_regTraces (sxd_bytes o)) (yo_traces (yod_prog p))"
 			'(Lsyl (!! eal o) (!! eal p)))
