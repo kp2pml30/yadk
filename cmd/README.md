@@ -15,6 +15,22 @@ cmd/sxv.sh cat.sx cat.elf cat.run --says bootstrap/sx-compiler/top/cat-says
 
 `sxv.sh` ends with success only when `mm0-c` accepts the theorems, `joined.mm0` trusts just the primitives of `elab/hello/primitives.allow`, so UNIT adds no axiom, and the octets of `sxv_text` and `sxv_out` in it are those of `TEXT` and `OUT`
 
+## The SX compiler from its sources
+
+`sxv-bootstrap.sh DIR [OLD]` writes `compiler.sx`, the text of the compiler, and `compiler.elf`, which compiles that text to itself, octet for octet. There are 2 ways to the first ELF:
+
+- **From a certified ELF** `OLD`, in 20 s. The text must still be SX as `OLD` reads it. The theorem `sxv_self_compiles` about `OLD` (`bootstrap/sx-compiler/top/self-says.mm0`) then says that what it wrote, after exit 0, does only what the program in the text allows, and `sxv_correct` says it of that program's own outputs
+- **From nothing**, without `OLD`, in 30 s: `ya-lisp` runs the source. No theorem is about that run, so the ELF needs a certificate: `--certify` proves the theorems about it, as below for a large program. Estimates, not measured as a whole: 4 to 5 h on 2 cores, about 3 h on 8, when no theorem is in the cache. The theorems took 9.1 GB at the peak and `mm0-c` 773 MB; the peak of the join is unknown
+
+The last certified ELF is of 2026-12-24. The certificate is not in the repository, but commit `34117c9c42857d58e5ee0d4189f40abc583895d2` gives its text and its ELF again, with `elab/tests/sx-text/elf.scm bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main OUT`:
+
+| File | Octets | SHA-256 |
+|---|---|---|
+| text | 71,808 | `07660b54fc0444e6082261e20a977290e3674b9d413327ccc3b209bb5b53b68d` |
+| ELF | 950,588 | `02e8c9495fc67ac79a18d54f4d7a200064290028e149a21a1ecab6026e56e321` |
+
+Trusted at the start are the C compiler that builds `ya-lisp` and `mm0-c`, `mm0-c` itself and, for the theorem being about these 2 files, the boot image of `ya-lisp`, which joins the `.mm0` and compares the octets
+
 ## The YAIR compiler
 
 It is an SX program (`bootstrap/yair-compiler/main.scm`), so an ELF of the SX compiler makes it, with no certified run (BS1.3). `yc.elf` then takes the raw text of a program for the bottom, as `example/yair/hello.yair`, or with objects (the dialect `ref`), as `example/yair/reverse.yair`:

@@ -5,7 +5,7 @@
 # eval.scm, become DIR/N.yair and DIR/N.status
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (frontend sx text read) (frontend yair text program) (frontend yair text check)
-	(only (bootstrap yair-compiler main) yc-lower) (backend amd64-bootstrap image) (elab tests yair-text eval))
+	(only (bootstrap yair-compiler bottom) yc-lower) (backend amd64-bootstrap image) (elab tests yair-text eval))
 
 (define (str n) (number->string n 10))
 (define (sx-list l) (foldr (λ (x r) (list 'Cons x r)) 'Nil l))
