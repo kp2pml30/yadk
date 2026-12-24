@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The primitives of the compiled Lisp (primitives.scm), its programs against the machine of the dialect (lower.scm), and a few of
-# them as ELFs (lower-elf.scm)
+# The primitives (primitives.scm) and the runner (runner.scm) of the compiled Lisp, its programs against the machine of the dialect
+# (lower.scm), and a few of them as ELFs (lower-elf.scm)
 # Usage: lower.sh [YA-ELAB [SEED [COUNT]]]
 set -euo pipefail
 lisp=${1:-ya-elab} seed=${2:-1} count=${3:-300}
@@ -14,6 +14,18 @@ chmod +x "$dir/text.elf"
 got=0
 "$dir/text.elf" 2>"$dir/err" || got=$?
 [[ $got == 1 && $(<"$dir/err") == "error: λ on Linux" ]] || fail "text.elf: exit $got: $(<"$dir/err")"
+"$lisp" -I elab -I . frontend/lisp/tests/runner.scm "$dir"
+chmod +x "$dir/echo.elf"
+# a pipe gives less than it is asked for
+seq 40000 >"$dir/in"
+cat "$dir/in" | "$dir/echo.elf" | cmp "$dir/in" - || fail "echo.elf: other output"
+got=0
+"$dir/echo.elf" <"$dir/in" >/dev/full 2>"$dir/err" || got=$?
+[[ $got == 1 && $(<"$dir/err") == "error: write" ]] || fail "echo.elf: exit $got: $(<"$dir/err")"
+got=0
+"$dir/echo.elf" <"$dir" >"$dir/out" 2>"$dir/err" || got=$?
+[[ $got == 1 && $(<"$dir/err") == "error: read" ]] || fail "echo.elf: exit $got: $(<"$dir/err")"
+echo "lower: ELFs of the runtime: OK"
 "$lisp" -I elab -I . frontend/lisp/tests/lower-elf.scm "$dir"
 chmod +x "$dir"/*.elf
 # N STATUS: program N ends with STATUS, and leaves its output in $dir/out and $dir/err
@@ -23,7 +35,6 @@ ends() {
 	[[ $got == "$2" ]] || fail "ELF $1: exit $got, not $2"
 }
 as() { head -c "$1" /dev/zero | tr '\0' A; }
-seq 40000 >"$dir/in"
 ends 0 0 && cmp "$dir/in" "$dir/out"
 ends 1 1 && [[ $(<"$dir/out") == A && $(<"$dir/err") == "error: no such thing" ]] || fail "ELF 1: other output"
 ends 2 0 && [[ $(<"$dir/out") == "(300000 . 0)" ]] || fail "ELF 2: other output"

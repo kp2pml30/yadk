@@ -2,8 +2,8 @@
 # A block is straight code, cut at each op that makes an object: `ref_new` ends a block, and the next one gets the object at
 # position 1, `rt` at 2 and all names so far. The name X of the dialect is at X + 3
 #
-# Refused: an integer of more than 30 bits, a text with more than ASCII, 2^27 parameters, a block that is not there, and a `let`
-# whose name is not the next one. Names and types are not looked at: a program where they are wrong has no meaning
+# Refused: an integer of more than 30 bits, 2^27 octets or parameters, a number above 255 among octets, a block that is not there,
+# and a `let` whose name is not the next one. Names and types are not looked at: a program where they are wrong has no meaning
 
 (define-library (frontend lisp lower lower)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
@@ -25,11 +25,12 @@
 			(define-fn (lz-in (x t) (l (List t))) Bool (match (lz-index x l 0) ('None 'False) (('Some _) 'True)))
 			(define-fn (lz-add (x t) (l (List t))) (List t) (if (lz-in x l) l (list-append l `(Cons ,x Nil))))
 
-			# -- Constants: slot I of `rt` has number I of the list CS, in which the parts of a pair are before it
+			# -- Constants: slot I of `rt` has number I of the list CS, in which the parts of a value are before it
 
 			(define-fn (lz-datum (d LDatum) (cs (List LConst))) (List LConst)
 				(match d
 					(('ldPair a r) (lz-add `(lvDatum ,d) (lz-datum r (lz-datum a cs))))
+					(('ldTyped w x) (lz-add `(lvDatum ,d) (lz-datum x (lz-add `(lvDatum (ldSym ,w)) cs))))
 					(_ (lz-add `(lvDatum ,d) cs))))
 			(define-fn (lz-consts (t LTerm) (cs (List LConst))) (List LConst)
 				(match t
@@ -42,8 +43,17 @@
 					('Nil cs)
 					(('Cons ('lbBody _ t) r) (lz-all-consts r (lz-consts t cs)))
 					(('Cons ('lbRest _ _ u) s) (lz-all-consts s (lz-consts u cs)))))
-			# the symbols that runtime.yair knows by their numbers: utf8
-			(define-fn (lz-names) (List (List Nat)) '(Cons (Cons 117 (Cons 116 (Cons 102 (Cons 56 Nil)))) Nil))
+			# the symbols that runtime.yair knows by their numbers: utf8, pure, bind, op, write, read, fail
+			(define-fn (lz-names) (List (List Nat))
+				'(Cons (Cons 117 (Cons 116 (Cons 102 (Cons 56 Nil)))) (Cons (Cons 112 (Cons 117 (Cons 114 (Cons 101 Nil))))
+					(Cons (Cons 98 (Cons 105 (Cons 110 (Cons 100 Nil)))) (Cons (Cons 111 (Cons 112 Nil))
+					(Cons (Cons 119 (Cons 114 (Cons 105 (Cons 116 (Cons 101 Nil))))) (Cons (Cons 114 (Cons 101 (Cons 97 (Cons 100 Nil))))
+					(Cons (Cons 102 (Cons 97 (Cons 105 (Cons 108 Nil)))) Nil))))))))
+			(define-fn (lz-two (a LDatum) (b LDatum)) LDatum `(ldPair ,a (ldPair ,b ldNil)))
+			# the constants that runtime.yair knows by their slots, with their parts: `(Ok ())` and `(Err io)`
+			(define-fn (lz-known) (List LConst)
+				(lz-datum (lz-two '(ldSym (Cons 69 (Cons 114 (Cons 114 Nil)))) '(ldSym (Cons 105 (Cons 111 Nil))))
+					(lz-datum (lz-two '(ldSym (Cons 79 (Cons 107 Nil))) 'ldNil) 'Nil)))
 			# the names of the symbols, by their numbers
 			(define-fn (lz-symbols (cs (List LConst)) (ns (List (List Nat)))) (List (List Nat))
 				(match cs
@@ -234,7 +244,7 @@
 
 			# -- The start: a block per constant, with the one before at 1 and `rt` at 2
 
-			(define-fn (lz-ascii (l (List Nat))) Bool (match l ('Nil 'True) (('Cons c r) (if (nat-lt c 128) (lz-ascii r) 'False))))
+			(define-fn (lz-are-octets (l (List Nat))) Bool (match l ('Nil 'True) (('Cons c r) (if (nat-lt c 256) (lz-are-octets r) 'False))))
 			# the octets L from octet I of the object at 1 on, 8 at a time; W has those before L in their word, 2^S is the unit of the next
 			(define-fn (lz-octets (l (List Nat)) (i Nat) (s Nat) (w Nat) (k OTerm)) OTerm
 				(match l
@@ -246,17 +256,23 @@
 								(lz-octets r i (nat-add 8 s) v k))))))
 			# what makes a constant: the slots and octets of its object, and its body before K
 			(define-type LzMade (or 'zBad ('zMade Nat Nat OTerm)))
+			# of the kind H, with the constants A and B in its slots
+			(define-fn (lz-of-two (h Nat) (a LDatum) (b LDatum) (cs (List LConst)) (k OTerm)) LzMade
+				(match (lz-index `(lvDatum ,a) cs 0)
+					(('Some i)
+						(match (lz-index `(lvDatum ,b) cs 0)
+							(('Some j) `(zMade 2 8 ,(lz-tag 1 (lz-heap h 0) 3 4 (lz-get 4 2 i 3 (lz-set 1 0 4 3 (lz-get 4 2 j 3 (lz-set 1 1 4 3 k)))))))
+							('None 'zBad)))
+					('None 'zBad)))
 			(define-fn (lz-const (c LConst) (cs (List LConst)) (ns (List (List Nat))) (k OTerm)) LzMade
 				(match c
-					(('lvDatum ('ldPair a r))
-						(match (lz-index `(lvDatum ,a) cs 0)
-							(('Some i)
-								(match (lz-index `(lvDatum ,r) cs 0)
-									(('Some j) `(zMade 2 8 ,(lz-tag 1 (lz-heap 1 0) 3 4 (lz-get 4 2 i 3 (lz-set 1 0 4 3 (lz-get 4 2 j 3 (lz-set 1 1 4 3 k)))))))
-									('None 'zBad)))
-							('None 'zBad)))
-					(('lvDatum ('ldStr l))
-						(if (lz-ascii l) `(zMade 0 ,(nat-add 16 (nat-shl (nat-shr (lz-len l) 3) 3)) ,(lz-tag 1 (lz-heap 5 (lz-len l)) 3 4 (lz-octets l 8 0 0 k))) 'zBad))
+					(('lvDatum ('ldPair a r)) (lz-of-two 1 a r cs k))
+					(('lvDatum ('ldTyped w x)) (lz-of-two 7 `(ldSym ,w) x cs k))
+					(('lvDatum ('ldBytes l))
+						(let ((n (lz-len l)))
+							(if (lz-are-octets l)
+								(if (nat-lt n (nat-pow2 27)) `(zMade 0 ,(nat-add 16 (nat-shl (nat-shr n 3) 3)) ,(lz-tag 1 (lz-heap 5 n) 3 4 (lz-octets l 8 0 0 k))) 'zBad)
+								'zBad)))
 					(_ (match (lz-word c ns) (('Some w) `(zMade 0 8 ,(lz-tag 1 w 3 4 k))) ('None 'zBad)))))
 			(define-type LzStart (or 'zStop ('zStart OTerm (List OBlock))))
 			# the constants TODO go to the slots from I on, the first one is made by a jump to the block L; then the program is entered at P
@@ -276,7 +292,7 @@
 				(match l ('Nil 'Nil) (('Cons x r) (match r ('Nil 'Nil) (_ `(Cons ,x ,(lz-but-last r)))))))
 			# RUN are the blocks of runtime.yair. The block that takes the place of the last one makes `rt`, with the buffer's address
 			(define-fn (lz-lower (run (List OBlock)) (q (List LBlock))) (Option (List OBlock))
-				(let* ((kept (lz-but-last run)) (l (lz-len kept)) (cs (lz-all-consts q 'Nil)) (n (lz-len cs)) (p (nat-add l (nat-add 2 n)))
+				(let* ((kept (lz-but-last run)) (l (lz-len kept)) (cs (lz-all-consts q (lz-known))) (n (lz-len cs)) (p (nat-add l (nat-add 2 n)))
 						(ps (lz-places q p)))
 					(match (lz-place 0 ps)
 						(('Some e)

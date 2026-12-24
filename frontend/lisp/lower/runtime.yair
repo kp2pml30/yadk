@@ -2,7 +2,7 @@
 # this before its blocks, in place of the last one here, `program`, and jumps to the first ones by their numbers
 #
 # A value is an object with a word at octet 0. Below 2^31 the object is a small value, and the word says which:
-#   2 (z mod 2^30) the integer z; 8n + 1 the symbol n; 8n + 3 the primitive n; 5 (), 13 #f, 21 #t, 29 sys
+#   2 (z mod 2^30) the integer z; 8n + 1 the symbol n; 8n + 3 the primitive n; 5 (), 13 #f, 21 #t
 # From 2^31 on the word is 2^31 + 16n + a kind:
 #   1 a pair: car, cdr; 3 a closure of n parameters: code, environment; 5 n octets, which start at octet 8 of the object
 #   7 a typed value: the symbol that is its type, the value in it
@@ -10,6 +10,8 @@
 #   13 a continuation: code, then what the code finds there
 # All code in slots has the parameters (any any any): for the body of a lambda the continuation, `rt` and the environment, for a
 # continuation itself, `rt` and the value. `rt` has the constants of the program in its slots and the buffer's address at octet 0
+# The first symbols are 0 utf8, 1 pure, 2 bind, 3 op, 4 write, 5 read, 6 fail; the slots 0, 1, 3 and 7 of `rt` have Ok, (), (Ok ())
+# and (Err io)
 (dialect int)
 (dialect mem_raw)
 (dialect linux_amd64)
@@ -27,24 +29,24 @@
 	(let two (const 64 2))
 	(linux_amd64_exit two))
 
-# the start of the program: `body` with the environment of `sys` alone and a continuation that takes nothing
+# the start of the program: `body` with the runner for the action that comes back. Nothing reads its environment, here `rt`
 (block enter ((rt any) (body (code any any any)))
 	(let one (const 64 1)) (let eight (const 64 8))
-	(ref_new one eight (enter-sys (rt body)) (no-memory ())))
-(block enter-sys ((k any) (rt any) (body (code any any any)))
-	(let zero (const 64 0)) (let eight (const 64 8))
-	(let w (const 64 #x8000000d)) (any-write-octets 64 k zero w)
-	(let c (addr finish)) (let f (to-any c)) (any-write-slot k zero f)
-	(ref_new zero eight (enter-env (rt body k)) (no-memory ())))
-(block enter-env ((sys any) (rt any) (body (code any any any)) (k any))
+	(ref_new one eight (enter-runner (rt body)) (no-memory ())))
+(block enter-runner ((end any) (rt any) (body (code any any any)))
 	(let zero (const 64 0)) (let two (const 64 2)) (let eight (const 64 8))
-	(let w (const 64 29)) (any-write-octets 64 sys zero w)
-	(ref_new two eight (enter-body (rt body k sys)) (no-memory ())))
-(block enter-body ((g any) (rt any) (body (code any any any)) (k any) (sys any))
+	(let w (const 64 #x8000000d)) (any-write-octets 64 end zero w)
+	(let c (addr finish)) (let f (to-any c)) (any-write-slot end zero f)
+	(ref_new two eight (enter-body (end rt body)) (no-memory ())))
+(block enter-body ((k any) (end any) (rt any) (body (code any any any)))
 	(let zero (const 64 0)) (let one (const 64 1))
-	(let w (const 64 #x80000019)) (any-write-octets 64 g zero w)
-	(any-write-slot g one sys)
-	(jump-indirect body (k rt g)))
+	(let w (const 64 #x8000000d)) (any-write-octets 64 k zero w)
+	(let c (addr run)) (let f (to-any c)) (any-write-slot k zero f)
+	(any-write-slot k one end)
+	(jump-indirect body (k rt rt)))
+# the outermost continuation: the program has ended well
+(block finish ((k any) (rt any) (v any))
+	(let zero (const 64 0)) (linux_amd64_exit zero))
 
 # the call of `f` with `as`, whose slot 0 is still empty
 (block apply ((f any) (as any) (k any) (rt any))
@@ -274,6 +276,146 @@
 			((jump wrong-argument (rt)))))
 		((jump wrong-argument (rt)))))
 
+# -- The runner
+
+# the continuation of an action: it carries out `v` and gives the result to its slot 1
+(block run ((self any) (rt any) (v any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let w (any-read-octets 64 v zero)) (let typed (const 64 #x80000007)) (let is-typed (int_eq w typed))
+	(branch is-typed
+		((let name (any-read-slot v zero)) (let t (any-read-octets 64 name zero)) (let x (any-read-slot v one)) (let k (any-read-slot self one))
+			(let pure (const 64 9)) (let is-pure (int_eq t pure))
+			(branch is-pure ((jump return (x k rt)))
+				((let u (any-read-octets 64 x zero)) (let pair (const 64 #x80000001)) (let is-pair (int_eq u pair))
+					(branch is-pair
+						((let a (any-read-slot x zero)) (let b (any-read-slot x one)) (jump carry-out (t a b k rt)))
+						((jump wrong-argument (rt)))))))
+		((jump wrong-argument (rt)))))
+(block carry-out ((t (bv 64)) (a any) (b any) (k any) (rt any))
+	(let bind (const 64 17)) (let is-bind (int_eq t bind))
+	(branch is-bind
+		((let three (const 64 3)) (let eight (const 64 8)) (ref_new three eight (made-then (a b k rt)) (no-memory ())))
+		((let op (const 64 25)) (let is-op (int_eq t op))
+			(branch is-op
+				((let zero (const 64 0)) (let u (any-read-octets 64 b zero)) (let pair (const 64 #x80000001)) (let some (int_eq u pair))
+					(branch some
+						((let one (const 64 1)) (let r (any-read-slot b one)) (let z (any-read-octets 64 r zero))
+							(let nil (const 64 5)) (let single (int_eq z nil))
+							(branch single
+								((let n (any-read-octets 64 a zero)) (let x (any-read-slot b zero)) (let w (any-read-octets 64 x zero))
+									(jump operation (n x w k rt)))
+								((jump wrong-count (rt)))))
+						((jump wrong-count (rt)))))
+				((jump wrong-argument (rt)))))))
+# `bind`: `f` waits for the value of the action `m`
+(block made-then ((p any) (m any) (f any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1)) (let two (const 64 2)) (let eight (const 64 8))
+	(let w (const 64 #x8000000d)) (any-write-octets 64 p zero w)
+	(let c (addr then)) (let to (to-any c)) (any-write-slot p zero to)
+	(any-write-slot p one f) (any-write-slot p two k)
+	(ref_new two eight (bind-run (p m rt)) (no-memory ())))
+(block bind-run ((r any) (p any) (m any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let w (const 64 #x8000000d)) (any-write-octets 64 r zero w)
+	(let c (addr run)) (let to (to-any c)) (any-write-slot r zero to)
+	(any-write-slot r one p)
+	(jump return (m r rt)))
+# the continuation that calls its slot 1 with `v`, and the runner gives the result of that action to its slot 2
+(block then ((self any) (rt any) (v any))
+	(let two (const 64 2)) (let eight (const 64 8))
+	(ref_new two eight (then-args (self v rt)) (no-memory ())))
+(block then-args ((as any) (self any) (v any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1)) (let two (const 64 2)) (let eight (const 64 8))
+	(let w (const 64 #x80000019)) (any-write-octets 64 as zero w)
+	(any-write-slot as one v)
+	(ref_new two eight (then-run (as self rt)) (no-memory ())))
+(block then-run ((r any) (as any) (self any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1)) (let two (const 64 2))
+	(let w (const 64 #x8000000d)) (any-write-octets 64 r zero w)
+	(let c (addr run)) (let to (to-any c)) (any-write-slot r zero to)
+	(let k (any-read-slot self two)) (any-write-slot r one k)
+	(let f (any-read-slot self one)) (jump apply (f as r rt)))
+
+# the operation with the word `n` of its name, on the 1 argument `x` with the word `w`
+(block operation ((n (bv 64)) (x any) (w (bv 64)) (k any) (rt any))
+	(let write-name (const 64 33)) (let is-write (int_eq n write-name))
+	(branch is-write
+		((let h (int_lshr 31 w)) (let h4 (int_shl 4 h)) (let l (int_trunc 4 w)) (let l4 (int_zext 64 l)) (let g (int_add h4 l4))
+			(let octets (const 64 21)) (let is (int_eq g octets))
+			(branch is
+				((let two (const 64 2)) (let eight (const 64 8)) (ref_new two eight (write (x k rt)) (no-memory ())))
+				((jump wrong-argument (rt)))))
+		((let read-name (const 64 41)) (let is-read (int_eq n read-name))
+			(branch is-read ((jump read (w k rt)))
+				((let fail (const 64 49)) (let is-fail (int_eq n fail))
+					(branch is-fail ((jump say-text (x rt))) ((jump wrong-argument (rt)))))))))
+
+# `at` has the octets, the continuation, and at octet 0 the position from which on they are not written. It is made before the first
+# octet is out, as the program can't give up between that and the last
+(block write ((at any) (x any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1)) (let eight (const 64 8))
+	(any-write-slot at zero x) (any-write-slot at one k)
+	(let buf (any-read-octets 64 rt zero)) (jump out (at eight zero buf rt)))
+# the buffer has `n` octets, and those from octet `i` on follow
+(block out ((at any) (i (bv 64)) (n (bv 64)) (buf (bv 64)) (rt any))
+	(let zero (const 64 0)) (let t (any-read-slot at zero)) (let w (any-read-octets 64 t zero)) (let heap (const 64 #x80000000)) (let v (int_sub w heap))
+	(let c (int_lshr 4 v)) (let eight (const 64 8)) (let end (int_add c eight)) (let all (int_eq i end))
+	(let size (const 64 65536)) (let full (int_eq n size))
+	(branch all ((jump out-put (at i n buf rt)))
+		((branch full ((jump out-put (at i n buf rt)))
+			((let o (any-read-octets 8 t i)) (let q (int_add buf n)) (mem_raw_store q 1 o na)
+				(let one (const 64 1)) (let j (int_add i one)) (let m (int_add n one)) (jump out (at j m buf rt)))))))
+(block out-put ((at any) (i (bv 64)) (n (bv 64)) (buf (bv 64)) (rt any))
+	(let zero (const 64 0)) (any-write-octets 64 at zero i)
+	(let fd (const 64 1)) (let next (addr wrote))
+	(jump put (fd buf n next at at rt)))
+(block wrote ((good (bv 1)) (at any) (y any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1)) (let k (any-read-slot at one))
+	(branch good
+		((let i (any-read-octets 64 at zero)) (let t (any-read-slot at zero)) (let w (any-read-octets 64 t zero)) (let heap (const 64 #x80000000))
+			(let v (int_sub w heap)) (let c (int_lshr 4 v)) (let eight (const 64 8)) (let end (int_add c eight)) (let all (int_eq i end))
+			(branch all
+				((let ok (const 64 3)) (let x (any-read-slot rt ok)) (jump return (x k rt)))
+				((let buf (any-read-octets 64 rt zero)) (jump out (at i zero buf rt)))))
+		((jump io-failed (k rt)))))
+(block io-failed ((k any) (rt any))
+	(let err (const 64 7)) (let x (any-read-slot rt err)) (jump return (x k rt)))
+
+# up to as many octets as the integer with the word `w` says, and as the buffer has
+(block read ((w (bv 64)) (k any) (rt any))
+	(let o (int_trunc 1 w)) (let zero1 (const 1 0)) (let integer (int_eq o zero1))
+	(let n (int_lshr 1 w)) (let zero (const 64 0)) (let none (int_eq n zero))
+	(let half (const 64 #x20000000)) (let positive (int_ltu n half))
+	(branch integer
+		((branch none ((jump wrong-argument (rt)))
+			((branch positive
+				((let size (const 64 65536)) (let fits (int_ltu n size))
+					(branch fits ((jump get (n k rt))) ((jump get (size k rt)))))
+				((jump wrong-argument (rt)))))))
+		((jump wrong-argument (rt)))))
+(block get ((n (bv 64)) (k any) (rt any))
+	(let zero (const 64 0)) (let buf (any-read-octets 64 rt zero))
+	(let r (linux_amd64_read zero buf n)) (let failed (int_ltu n r))
+	(branch failed ((jump io-failed (k rt)))
+		((let three (int_lshr 3 r)) (let whole (int_shl 3 three)) (let more (const 64 16)) (let size (int_add whole more))
+			(ref_new zero size (got (r buf k rt)) (no-memory ())))))
+(block got ((o any) (r (bv 64)) (buf (bv 64)) (k any) (rt any))
+	(let zero (const 64 0))
+	(let kind (const 64 #x80000005)) (let c (int_shl 4 r)) (let w (int_add kind c)) (any-write-octets 64 o zero w)
+	(jump got-fill (zero o r buf k rt)))
+# the octets of the buffer from `i` on go to those of `o`
+(block got-fill ((i (bv 64)) (o any) (r (bv 64)) (buf (bv 64)) (k any) (rt any))
+	(let all (int_eq i r)) (let eight (const 64 8))
+	(branch all
+		((let two (const 64 2)) (ref_new two eight (got-list (o k rt)) (no-memory ())))
+		((let p (int_add buf i)) (let b (mem_raw_load p 1 na)) (let q (int_add i eight)) (any-write-octets 8 o q b)
+			(let one (const 64 1)) (let j (int_add i one)) (jump got-fill (j o r buf k rt)))))
+(block got-list ((l any) (o any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let w (const 64 #x80000001)) (any-write-octets 64 l zero w)
+	(let nil (any-read-slot rt one)) (any-write-slot l zero o) (any-write-slot l one nil)
+	(let ok (any-read-slot rt zero)) (jump two (w ok l k rt)))
+
 # writes the `n` octets at `p` to `fd`, then goes to `next` with whether it could
 (block put ((fd (bv 64)) (p (bv 64)) (n (bv 64)) (next (code (bv 1) any any any)) (x any) (y any) (rt any))
 	(let zero (const 64 0)) (let done (int_eq n zero))
@@ -286,8 +428,6 @@
 
 # -- Errors: `error: `, a message and the end of the line on stderr, then exit 1
 
-# the outermost continuation: nothing takes the value
-(block finish ((k any) (rt any) (v any)) (jump wrong-argument (rt)))
 (block no-procedure ((rt any))
 	(let a (const 64 #x65636f7270206f6e)) (let b (const 64 #x0a65727564)) (let n (const 64 13)) (jump complain (a b n rt)))
 (block wrong-count ((rt any))
