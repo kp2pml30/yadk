@@ -116,7 +116,7 @@
 				(list 'lphRec '(d g a r) rec-goes) (list 'lphFrame '(d n a e k) frame-goes))))
 
 		# -- Names and variables
-		(theorem F lphHas ((D X T V class) (hx #"xSet X") (ht #"xSet T") (hv #"xSet V")) #"yb_at (yb_set D X (pr T V)) X T V" '(lpnHere hx (xSetP ht hv)))
+		(theorem F lphNew ((D X T V class) (hx #"xSet X") (ht #"xSet T") (hv #"xSet V")) #"yb_at (yb_set D X (pr T V)) X T V" '(lpnHere hx (xSetP ht hv)))
 		(theorem F lphOld ((D A W X T V class) (hx #"xSet X") (ht #"xSet T") (hv #"xSet V") (n #"~ X = A") (h #"yb_at D X T V"))
 			#"yb_at (yb_set D A W) X T V" '(ax_mp (orr (iani n h)) (lpnSetIn hx (xSetP ht hv))))
 		(define here-goes "ll_drop a mz a")
