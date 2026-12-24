@@ -5,7 +5,7 @@
 		(core mm1)
 		(frontend sx text terms)
 		(prefix (only (frontend lisp push states) F) frontend/lisp/push/states:))
-	(export F)
+	(export F last-step by)
 	(begin
 		(define F (unit "frontend/lisp/push/values"))
 		(import-unit F frontend/lisp/push/states:F)
