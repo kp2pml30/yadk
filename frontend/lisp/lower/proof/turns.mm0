@@ -1,8 +1,6 @@
 import "blocks.mm0";
+import "leaves.mm0";
 import "waits.mm0";
---| A first step may take its store and its memory for sets
-theorem lz_firstSets (Q: wff) (I T P R H M G K B: class) (h: $ Q /\ (xSet H /\ xSet M) -> skr_first I T P R H M G K B $):
-  $ Q -> skr_first I T P R H M G K B $;
 --| `N` is the only block that `C` has for the code `Q`
 def lz_onlyBlock (C Q N: class) (.q: set): wff = $ A. q (pr Q q e. C -> q = N) $;
 --| Block `return` goes on in the block `N` that the code in slot 0 of the continuation `k` is for
