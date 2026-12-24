@@ -7,7 +7,7 @@
 		(only (model yair link rel) types-set or-in or-cases map-ex)
 		(only (model yair link run) nil-set)
 		(prefix (only (model yair link under) F) model/yair/link/under:))
-	(export F)
+	(export F into sub part gens clash-of)
 	(begin
 		(define F (unit "model/yair/link/below"))
 		(import-unit F model/yair/link/under:F)
