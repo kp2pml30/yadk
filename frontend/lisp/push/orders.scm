@@ -79,13 +79,13 @@
 			`(ax_mp tru (iand (iand (La1i sx_isList_Nil) (La1i (ax_mp sx_Nil_set abs_appNilT)))
 				(!! iald b (exp (mpbird (Lsyl lpqOrderC (iand ,refl (iand ,refl (Lsyl lcgListC (Lsyl abs_appNilT (La1i ws_setSet)))))) (La1i (lcgLastAt lcgListSet))))))))
 		(define one (mp* 'sx_isList_Cons '(Lsyl sx_isNat_el anr) '(La1i sx_isList_Nil)))
-		# [x] before B
-		(theorem F lcgOneApp ((x set) (B class)) #"sx_isNat x /\ ws_isSet B -> list_append (sx_Cons x sx_Nil) B = sx_Cons x B"
+		# [X] before B
+		(theorem F lcgOneApp ((X B class)) #"sx_isNat X /\ ws_isSet B -> list_append (sx_Cons X sx_Nil) B = sx_Cons X B"
 			(tr `(Lsyl abs_appCons
 						(iand (Lsyl (ax_mp sxt_NatSized sx_isListSized) ,(mp* 'sx_isList_Cons '(Lsyl sx_isNat_el anl) '(La1i sx_isList_Nil)))
-							(iand (La1i ws_setSet) (iand (La1i sx_Nil_set) anr))))
+							(iand (Lsyl sx_indSet anl) (iand (La1i sx_Nil_set) anr))))
 				(mp* 'sx_Cons_eq refl '(Lsyl abs_appNilT anr))))
-		(theorem F lcgAppOne ((A B class) (x set)) #"(sx_isList sxt_Nat A /\ sx_isNat x) /\ ws_isSet B -> list_append (list_append A (sx_Cons x sx_Nil)) B = list_append A (sx_Cons x B)"
+		(theorem F lcgAppOne ((A B X class)) #"(sx_isList sxt_Nat A /\ sx_isNat X) /\ ws_isSet B -> list_append (list_append A (sx_Cons X sx_Nil)) B = list_append A (sx_Cons X B)"
 			(tr (mp* 'abs_appAss (fst 'anl) (mp* 'sx_isList_Cons `(Lsyl sx_isNat_el ,(snd 'anl)) '(La1i sx_isList_Nil)) 'anr)
 				(mp* 'list_appendEq refl `(Lsyl lcgOneApp (iand ,(snd 'anl) anr)))))
 		(theorem F lcgThen ((l a x set)) #"lcgIs l a /\ sx_isNat x -> lcgIs (pr l (natv x)) (list_append a (sx_Cons x sx_Nil))"
@@ -100,37 +100,29 @@
 							(Lsyl lcgAllAt (iand ,(snd (fst 'anl)) ,cons-b)))))))))
 
 		# -- The induction over `lpc_names`
-		(def F local lcgTake ((T L A class)) wff #"T = pr L A -> lcgIs L A")
-		(def F local lcgTakes ((T class) (dummy l a set)) wff #"A. l A. a lcgTake T l a")
-		(def F local lcgGood ((dummy t set)) class #"{t | lcgTakes t}")
-		(theorem F lcgTakeC ((T L A M B class)) #"L = M /\ A = B -> (lcgTake T L A <-> lcgTake T M B)" (proof (by congr)))
-		(theorem F lcgTakesC ((T U class)) #"T = U -> (lcgTakes T <-> lcgTakes U)" (proof (by congr)))
-		(theorem F lcgTakesAt ((T class) (l a set)) #"lcgTakes T -> lcgTake T l a" (use-all '(l1 a1) '(l a) 'lcgTakeC))
-		(theorem F lcgAt ((T class)) #"T e. lcgGood -> lcgTakes T" '(!! sx_abE t v lcgTakesC))
-		(theorem F lcgIn ((y set)) #"lcgTakes y -> y ec. lcgGood" '(bi2i (ax_mp mEqId (!! indBeta t lcgTakesC))))
-		(def F local lcgBelow ((i set) (dummy z set)) wff #"A. z (z es. i -> z ec. lcgGood)")
-		(def F local lcgBelowOne ((i z set)) wff #"z es. i -> z ec. lcgGood")
-		(theorem F lcgBelowC ((i z w set)) #"z = w -> (lcgBelowOne i z <-> lcgBelowOne i w)" '(imeqd (Lsyl elemEq (bi1i mSetEq)) (Lsyl xClel (bi1i mSetEq))))
-		(theorem F lcgBelowSet ((i z set)) #"lcgBelow i -> lcgBelowOne i z" (use-all '(z1) '(z) 'lcgBelowC))
-		(theorem F lcgBelowAt ((i set) (X class) (hx #"xSet X")) #"lcgBelow i /\ X e. i -> lcgTakes X"
-			`(Lsyl lcgAt (!! opsUse x1 (La1i hx)
-				(sylc xElL anr (Lsyl sx_elOf (Lmpd (Lsyl (bi1i mMember) (Lsyl sx_elAt (sylc xElL ,(sym 'anr) ,(snd 'anl)))) (Lsyl lcgBelowSet ,(fst 'anl))))))))
-		(theorem F lcgOne ((i y l a set)) #"(lcgBelow i /\ lcgStep i y) /\ y = pr l a -> lcgIs l a"
-			(let ((is (λ (hb hx p) `(xInjD xSetS xSetS ,hb ,hx ,p))) (y (sym (snd 'anl))))
-				`(Lmpd ,(snd 'anl)
-					(eord
-						(exp (mpbird (Lsyl lcgIsC ,(is '(xSetN pZeroNat) 'sx_Nil_set (tr y 'anr))) (La1i lcgFirst)))
-						(Lcom12 ,(el-ex '(m c x) (leaf
-							`(mpbird (Lsyl lcgIsC ,(is '(xSetP xSetS sxd_natvSet) 'lcgAppSet (tr y (snd 'anr))))
-								(Lsyl lcgThen (iand
-									(Lmpd ,refl (Lsyl lcgTakesAt (Lsyl (lcgBelowAt (xSetP xSetS xSetS)) (iand ,(fst (fst 'anl)) ,(fst (fst 'anr))))))
-									,(snd (fst 'anr))))))))))))
-		(theorem F lcgNamesAll ((X class)) #"sx_ind lpc_namesRule X -> X e. lcgGood"
-			`(!! sx_indInd2 i y z (exp (Lsyl lcgIn (!! iald l (!! iald a (exp (Lsyl lcgOne (iand (iand ,(fst 'anl) (Lsyl (bi1i lcgStepAt) ,(snd 'anl))) anr)))))))))
+		(theorem F lcgMember ((P X class) (i set) (bound z set) (hx #"xSet X")) #"A. z (z es. i -> z ec. P) /\ X e. i -> X e. P"
+			`(!! opsUse x1 (La1i hx)
+				(sylc xElL anr (Lsyl sx_elOf (sylc (!! sx_hypAt z) ,(fst 'anl) (Lsyl (bi1i mMember) (Lsyl sx_elAt (sylc xElL ,(sym 'anr) ,(snd 'anl)))))))))
+		(theorem F lcgInduct ((P X class) (bound l a x i y z set) (h0 #"pr mz sx_Nil e. P")
+				(h1 #"pr l a e. P /\ sx_isNat x -> pr (pr l (natv x)) (list_append a (sx_Cons x sx_Nil)) e. P"))
+			#"sx_ind lpc_namesRule X -> X e. P"
+			(let ((is (λ (y p) `(Lsyl sx_elAt (sylc xElL ,(sym y) ,p)))))
+				`(!! sx_indInd2 i y z (exp (Lmpd (Lsyl (bi1i lcgStepAt) anr)
+					(eord (exp ,(is 'anr '(La1i h0)))
+						(Lcom12 ,(el-ex '(l a x) (leaf
+							(is (snd 'anr)
+								`(Lsyl h1 (iand (Lsyl (!! lcgMember z (xSetP xSetS xSetS)) (iand ,(fst 'anl) ,(fst (fst 'anr)))) ,(snd (fst 'anr))))))))))))))
+		(def F local lcgPairs ((dummy l a set)) class #"relationClass l a (lcgIs l a)")
+		(define pairs-goes "pr l a e. lcgPairs <-> lcgIs l a")
+		(theorem F lcgPair ((l a set)) pairs-goes `(ax_mp ,(at-rule 'lcgIsC) (ax_mp (ax_mp xEdge bicom) bitr)))
+		(define F (fold (over-classes '()) F (list (list 'lcgPair '(l a) pairs-goes))))
+		(theorem F lcgNamesAll ((X class)) #"sx_ind lpc_namesRule X -> X e. lcgPairs"
+			'(!! lcgInduct l a x i y z (ax_mp lcgFirst (bi2i (lcgPairAt (xSetN pZeroNat) sx_Nil_set)))
+				(Lsyl (bi2i (lcgPairAt (xSetP xSetS sxd_natvSet) lcgAppSet)) (Lsyl lcgThen (anim1 (bi1i lcgPair))))))
+		(theorem F lcgNames ((l set) (A class)) #"lpc_names l A /\ sx_isList sxt_Nat A -> lcgIs l A"
+			`(!! opsUse a1 (Lsyl sx_indSet anr)
+				(mpbid (Lsyl lcgIsC (iand ,refl anr))
+					(Lsyl (bi1i lcgPair) (sylc xElL (sylc xPairEq ,refl ,(sym 'anr)) (Lsyl lcgNamesAll ,(fst 'anl)))))))
 		(theorem F lcgOrder ((l set) (A class)) #"lpc_names l A /\ sx_isList sxt_Nat A -> lpg_order l mz (lpd_list A)"
-			(let ((is
-						`(Lmpd ,refl (!! opsUse a1 (Lsyl sx_indSet anr)
-							(mpbid (Lsyl lcgTakeC (iand ,refl anr))
-								(Lsyl lcgTakesAt (Lsyl lcgAt (Lsyl lcgNamesAll ,(fst 'anl)))))))))
-				`(mpbid (Lsyl lpqOrderC (iand ,refl (iand (La1i lpd_listNil) (Lsyl lcgListC ,(snd (fst is))))))
-					(Lsyl lcgAllAt (iand ,(snd is) (La1i sx_isList_Nil))))))))
+			`(mpbid (Lsyl lpqOrderC (iand ,refl (iand (La1i lpd_listNil) (Lsyl lcgListC ,(snd (fst 'lcgNames))))))
+				(Lsyl lcgAllAt (iand ,(snd 'lcgNames) (La1i sx_isList_Nil)))))))
