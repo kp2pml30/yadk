@@ -83,7 +83,9 @@ size() { stat -c %s "$1"; }
 # mm0-c and mm0-rs are pinned: a lock naming another mm0-c build fails
 sed 's|^mm0-c [0-9a-z]\{32\}|mm0-c 00000000000000000000000000000000|' tools/pins.lock >"$s/pins.lock"
 ! cmp -s tools/pins.lock "$s/pins.lock" || fail "pins: mm0-c not found in tools/pins.lock"
-! bash tools/pins.sh --lock "$s/pins.lock" 2>/dev/null || fail "pins: a lock with another mm0-c passes"
+! bash tools/pins.sh --lock "$s/pins.lock" 2>"$s/pins.log" || fail "pins: a lock with another mm0-c passes"
+grep -q '^-mm0-c 0\{32\}-' "$s/pins.log" && grep -qF "pins: the flake builds other tools than $s/pins.lock pins" "$s/pins.log" ||
+	fail "pins: a lock with another mm0-c fails for another reason" "$(<"$s/pins.log")"
 # a gate running at once never sees a link replaced: right links stay the same inode (a stale one
 # is not made here, that would race those gates)
 links() { stat -c '%i %N' tools/bin/mm0-c tools/bin/mm0-rs; }

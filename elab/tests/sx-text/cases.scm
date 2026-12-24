@@ -147,16 +147,33 @@
 		(cons (body-list "(match l (('Cons '(B1 (B0 Z)) _) 1) (_ 2))") 'unreachable)
 		(cons (body-list "(match l (('Cons ('B0 (or 1 0)) _) 1) (_ 2))") 'more)))
 
+# a text with 1 reason to be refused, the step that does it, the text without that reason and its octet
+(define twins
+	(let ((f (λ (call . forms) (foldr string-append "" (cons (body-list call) forms)))) (h "(define-fn (h (x Nat)) Nat x)"))
+		(list
+			# the type of a function parameter
+			(list (f "(f 1 2)" "(define-fn (f (g (-> Nat Nat)) (x Nat)) Nat x)") 'datums
+				(f "(f 1 2)" "(define-fn (f (g (Fn Nat Nat)) (x Nat)) Nat x)") 2)
+			# a call of a parameter
+			(list (f "(f 1 2)" h "(define-fn (f (g Nat) (x Nat)) Nat (g x))") 'program
+				(f "(f 1 2)" h "(define-fn (f (g Nat) (x Nat)) Nat (h x))") 2)
+			(list (f "(f 1)" "(define-fn (f (x Nat)) Nat (if (sx-equal? x 1) 5 6))") 'program
+				(f "(f 1)" "(define-fn (f (x Nat)) Nat (if (sx-equal? x 1) 5 6))" "(define-fn (sx-equal? (a Nat) (b Nat)) Bool 'True)") 5)
+			# a variable of a pattern with the name of a constructor
+			(list (f "(match 4 (('B0 s) s) (_ 9))" "(define-type Code (or 'c ('s Code)))") 'program
+				(f "(match 4 (('B0 t) t) (_ 9))" "(define-type Code (or 'c ('s Code)))") 2))))
+
 (define (main sys)
 	(define (check text in want)
 		(let ((got (outcome text in))) (if (not (equal? got want)) (error "sx-text: " (list text 'on in 'wants want 'gets got)))))
 	(for-each (λ (c) (check (car c) (cadr c) (caddr c))) good)
 	(for-each (λ (c) (check (car c) '() (cdr c))) bad)
+	(for-each (λ (c) (check (car c) '() (cadr c)) (check (caddr c) '() (list (cadddr c)))) twins)
 	(for-each
 		(λ (c)
 			(check (car c) '() 'program)
 			(lets ((p (sx-check '() (force-ll (read-ll (car c))))) (key (if (sx-refused? p) (sx-refusal-key p) 'more)))
 				(if (not (eq? key (cdr c))) (error "sx-text: the checker of SX: " (list (car c) 'wants (cdr c) 'gets key)))))
 		checked)
-	(write-stdout sys (string-append "cases: OK, " (str (length good)) " and " (str (+ (length bad) (length checked))) " refused\n"))
+	(write-stdout sys (string-append "cases: OK, " (str (+ (length good) (length twins))) " and " (str (+ (length bad) (length checked) (length twins))) " refused\n"))
 	0)
