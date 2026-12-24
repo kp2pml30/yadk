@@ -1,0 +1,35 @@
+{
+	"spec": [
+		[
+			"octets-in-another-order",
+			"= sx_Cons A (sx_Cons B (sx_Cons C (sx_Cons D S))) $;",
+			"= sx_Cons A (sx_Cons B (sx_Cons D (sx_Cons C S))) $;"
+		]
+	],
+	"source": [
+		[
+			"second-octet-is-the-third",
+			[
+				[
+					"bootstrap/sx-compiler/fast/code.scm",
+					"(c 'sx_arg2Node",
+					"(c 'sx_arg3Node"
+				]
+			],
+			"bootstrap/sx-compiler/fast/code",
+			"sxf_quadPut"
+		],
+		[
+			"octet-256",
+			[
+				[
+					"bootstrap/sx-compiler/fast/text.scm",
+					"(list 'wcel (lit n)",
+					"(list 'wcel (lit (+ n 1))"
+				]
+			],
+			"bootstrap/sx-compiler/fast/text",
+			"sxf_oct255"
+		]
+	]
+}

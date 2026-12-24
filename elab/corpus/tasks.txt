@@ -69,6 +69,7 @@ LISP-source-clear all none frontend/lisp/source/clear frontend/lisp/source/clear
 LISP-source-linux-example all none frontend/lisp/source/linux-example frontend/lisp/source/linux-example.mm0
 SX-baseline-correct all none frontend/sx/baseline/proof/correct frontend/sx/baseline/proof/correct.mm0
 SX-verified all none bootstrap/sx-compiler/top/verified bootstrap/sx-compiler/top/verified.mm0
+SX-run all none bootstrap/sx-compiler/fast/verified bootstrap/sx-compiler/fast/verified.mm0
 SX-link all none bootstrap/sx-compiler/top/cat bootstrap/sx-compiler/top/cat.mm0
 SX-says all none bootstrap/sx-compiler/top/cat-says bootstrap/sx-compiler/top/cat-says.mm0
 SX-self all none bootstrap/sx-compiler/top/self-says bootstrap/sx-compiler/top/self-says.mm0

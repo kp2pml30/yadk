@@ -1,6 +1,0 @@
-import "lsite.mm0";
-import "omove.mm0";
-
---| The octets of the moves of the arguments of a jump: 12 for each, and those of the rest
-theorem abs_movesLen (A I E: class) {w u i e: set}: $ sx_isList sxt_Nat A -> sx_isNat I -> sx_isList sxt_Ins E ->
-  natv (list_len (ab_puts (ab_moves A I E) sx_noLabel sx_Nil)) = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) (natv (list_len A))) (natv (list_len (ab_puts E sx_noLabel sx_Nil))) $;
