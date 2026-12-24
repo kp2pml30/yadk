@@ -1,4 +1,4 @@
-# The example of cmd/sxelf.sh: the input is the output
+# The example of cmd/sxv.sh: the input is the output
 (define-library (cmd sx cat)
 	(import (owl toplevel) (bootstrap sx lang sx))
 	(export cat)
