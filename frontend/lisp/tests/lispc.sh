@@ -7,6 +7,9 @@ cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 export YA_ELAB WASMTIME YA_LISPC=${3:-$dir/none}
+# that ya-lisp compiles is an error only where COMPILERS are given
+note='^lispc: '
+[[ -z ${3:-} ]] || note='^$'
 fail() { echo "lispc: $*" >&2; exit 1; }
 
 # ends STATUS OUT ERR COMMAND ...: with stdin as its input
@@ -14,7 +17,7 @@ ends() {
 	local got=0 status=$1 out=$2 err=$3
 	shift 3
 	timeout 300 "$@" >"$dir/out" 2>"$dir/err" || got=$?
-	[[ $got == "$status" && $(<"$dir/out") == "$out" && $(grep -v '^lispc: ' "$dir/err") == "$err" ]] ||
+	[[ $got == "$status" && $(<"$dir/out") == "$out" && $(grep -v "$note" "$dir/err") == "$err" ]] ||
 		fail "$*: exit $got, stdout $(head -c 500 "$dir/out"), stderr $(head -c 500 "$dir/err")"
 }
 queens=$'.Q....\n...Q..\n.....Q\nQ.....\n..Q...\n....Q.\n
