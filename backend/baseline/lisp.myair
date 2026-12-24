@@ -75,6 +75,9 @@
 (lowering row-program 2 (A)
 	(begin
 		(a-count (item v))
+		(state! stage 1)
+		(state! slot 0)
+		(state! slots (item v))
 		(a-split l)
 		(word! args 0 64)
 		(word! args 1 any-type)
@@ -86,16 +89,22 @@
 		(num 3 0) (put-octets 3 2) (any-of 2 1))
 	(jump next (A)))
 (macro (new-constant r b l) (items (new-object r b 3 4 l 2 1) (open-block l (field A arena types) 2)))
+# c is the next slot, and there is one
+(macro (a-next-slot)
+	(begin (wanted (= (item c) (state slot)) bad-number) (wanted (< (item c) (state slots)) bad-number) (state! slot (+ (item c) 1))))
 # 1 goes to the slot c of `rt`
 (macro (kept-constant) (put-slot 2 (item c) 3 1))
 # a small value, whose word is v
 (lowering row-word 2 (A)
-	(begin (a-count (item c)) (wanted (< (item v) (<< 1 31)) bad-number) (a-split l))
+	(begin (a-next-slot) (wanted (< (item v) (<< 1 31)) bad-number) (a-split l))
 	((new-constant 0 8 l) (tag (item v) 3 4) (kept-constant))
 	(jump next (A)))
 # an object of the kind v with the constants in the slots b and d
 (lowering row-two 2 (A)
-	(begin (a-count (item b)) (a-count (item c)) (a-count (item d)) (wanted (< (item v) 16) bad-number) (a-split l))
+	(begin
+		(a-next-slot)
+		(wanted (< (item b) (item c)) bad-number) (wanted (< (item d) (item c)) bad-number)
+		(wanted (< (item v) 16) bad-number) (a-split l))
 	((new-constant 2 8 l)
 		(tag (heap-word (item v) 0) 3 4)
 		(get-slot 4 2 (item b) 3) (put-slot 1 0 3 4)
@@ -104,7 +113,7 @@
 	(jump next (A)))
 # v octets, 8 in each word of the list, whose last one is not full
 (lowering row-octets 2 (A)
-	(begin (a-count (item c)) (a-count (item v)) (wanted (= (item e) (+ (>> (item v) 3) 1)) bad-list)
+	(begin (a-next-slot) (a-count (item v)) (wanted (= (item e) (+ (>> (item v) 3) 1)) bad-list)
 		(loop octets ((i (mask 3 (item v))) (w (item-word (- (item e) 1)))) (if (= i 0) (wanted (= w 0) not-zero) (octets (- i 1) (>> w 8))))
 		(a-split l))
 	((new-constant 0 (<< (+ (item e) 1) 3) l)
@@ -113,7 +122,7 @@
 		(kept-constant))
 	(jump next (A)))
 (lowering row-enter 2 (A)
-	(begin (a-block (item b)) (word! args 0 2) (word! args 1 3))
+	(begin (wanted (= (state slot) (state slots)) bad-order) (state! stage 2) (word! args 0 2) (word! args 1 3))
 	((push any-addr 0 3 (item b) 0 0) (jump-to run-enter 2))
 	(jump next (A)))
 
@@ -139,7 +148,7 @@
 
 # the constant in the slot b of `rt`
 (lowering row-constant 2 (A)
-	(begin (let n (state wide)) (a-count (item b)) (a-next-name (item a) n any-type))
+	(begin (let n (state wide)) (wanted (< (item b) (state slots)) bad-number) (a-next-name (item a) n any-type))
 	((get-slot (+ n 3) 2 (item b) (+ n 4)))
 	(jump next (A)))
 # the variable c of the environment around b by as many frames as the list has words
@@ -155,7 +164,7 @@
 (lowering row-closure 2 (A)
 	(begin
 		(let n (state wide))
-		(a-block (item b)) (a-lisp-name (item c)) (wanted (< (item v) (<< 1 28)) bad-number) (a-charge 0 n)
+		(a-lisp-name (item c)) (wanted (< (item v) (<< 1 28)) bad-number) (a-charge 0 n)
 		(a-next-name (item a) n any-type)
 		(a-split l)
 		(let x (+ n 3))
@@ -166,12 +175,14 @@
 		(put-slot 1 1 x (+ (item c) 3))
 		(any-of x 1))
 	(jump next (A)))
-# the frame of a group of v lambdas, with the environment b
+# the frame of a group of v lambdas, with the environment b; the lambdas follow for its slots from 1 on
 (lowering row-group 2 (A)
 	(begin
 		(let n (state wide))
 		(a-lisp-name (item b)) (a-count (item v)) (a-charge 0 n)
 		(a-next-name (item a) n any-type)
+		(state! lambda 1)
+		(state! lambda-end (+ (item v) 1))
 		(a-split l)
 		(let x (+ n 3))
 		(let y (+ n 4)))
@@ -184,7 +195,8 @@
 (lowering row-lambda 2 (A)
 	(begin
 		(let n (state wide))
-		(a-block (item b)) (a-lisp-name (item c)) (a-count (item d)) (wanted (< (item v) (<< 1 28)) bad-number) (a-charge 0 n)
+		(wanted (= (item c) (- n 1)) bad-name) (wanted (= (item d) (state lambda)) bad-number) (wanted (< (item v) (<< 1 28)) bad-number) (a-charge 0 n)
+		(state! lambda (+ (item d) 1))
 		(a-split l)
 		(let x (+ n 3))
 		(let y (+ n 4))
@@ -199,7 +211,7 @@
 (lowering row-frame 2 (A)
 	(begin
 		(let n (state wide))
-		(a-block (item b)) (a-count (item v)) (a-charge (item v) n)
+		(a-count (item v)) (a-charge (item v) n)
 		(a-next-name (item a) n any-type)
 		(a-split l)
 		(let x (+ n 3))

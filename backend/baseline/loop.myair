@@ -29,7 +29,11 @@
 	# a record is a block or makes 1, but the one of the start does both, and rank 1 adds its own
 	(state! blocks-end (+ most-blocks 2))
 	(state! block-count (+ blocks (state shift)))
+	(state! given blocks)
 	(state! blocks-seen 0)
+	(state! stage 0)
+	(state! lambda 0)
+	(state! lambda-end 0)
 	(state! body 0)
 	(state! last-block 0)
 	(state! gen 0)
@@ -96,6 +100,9 @@
 	(jump next-record (A)))
 
 (macro (copied p f) (set (field A arena current) work f (get p record f)))
+(macro (a-given-block l) (wanted (< l (state given)) bad-block))
+(macro (opens-a-body op)
+	(if (= op op-block) 1 (if (= op any-block) 1 (if (= op op-start) 1 (<= (- op op-program) (- op-rest op-program))))))
 (block next-record (A)
 	(let p (state next))
 	(state! records (+ (state records) 1))
@@ -113,6 +120,14 @@
 		(when (< i 8)
 			(when (= (mask 1 u) 0) (wanted (= (get (element p word i) word it) 0) not-zero))
 			(unused (+ i 1) (>> u 1))))
+	(let blocks (>> (word-of used op) 7))
+	(when (!= (mask 1 blocks) 0) (a-given-block (get p record b)))
+	(when (>= blocks 2) (a-given-block (get p record c)) (a-given-block (get p record d)))
+	(when (= (state rank) 2)
+		(when (opens-a-body op) (wanted (= (state open) (state opens)) bad-order))
+		(when (>= op op-program)
+			(wanted (= (state stage) (if (= op op-program) 0 (if (<= (- op op-word) (- op-enter op-word)) 1 2))) bad-order)
+			(wanted (= (= op op-lambda) (!= (state lambda) (state lambda-end))) bad-order)))
 	(when (= op op-block)
 		(loop types ((i 0))
 			(when (< i e)
@@ -127,8 +142,6 @@
 	(state! next (+ p (size record) (* e 8)))
 	(jump enter (A)))
 
-(macro (opens-a-body op)
-	(if (= op op-block) 1 (if (= op any-block) 1 (if (= op op-start) 1 (<= (- op op-program) (- op-rest op-program))))))
 (block enter (A)
 	(let op (item op))
 	(wanted (< (- (state pos) (state out)) most) too-long)
@@ -202,6 +215,7 @@
 	(wanted (= (state body) 0) bad-order)
 	(wanted (= (state open) (state opens)) bad-order)
 	(wanted (= (state blocks-seen) (state block-count)) bad-block)
+	(when (= (state rank) 2) (wanted (= (state stage) 2) bad-order))
 	(dispatch rows (field A arena rows) op-finish (A)))
 
 # -- The sink that writes the items as records, in the format of the input

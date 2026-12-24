@@ -24,7 +24,10 @@ A record has the 8 words `op n e a b c d v`, then `e` words, its list. `a` is th
 **What an op doesn't use is 0**, so each program has only 1 form for its order of blocks.
 
 A block is its own record, then those of its body. A branch is followed by its 1st arm, and that by the 2nd one, which starts where the 1st has come to
-its end. Another block may stand at the end of an arm, before the 2nd arm. Block 0 comes first and has no parameters; the others come in any order.
+its end. Block 0 comes first and has no parameters; the others come in any order. In a program of rank 0 or 1 another block may stand at the end of an
+arm, before the 2nd arm: the compiler writes such records itself, for the blocks that it splits off. In a program of rank 2 that is refused.
+
+A record names only blocks of the input, whose numbers are below that of the header.
 
 **The end:** the input ends behind a record, when each body and each arm has its end and all blocks of the header have been there. An input
 that just stops is refused, as is one that goes on.
@@ -69,14 +72,15 @@ the type of objects, 35 takes such an address back.
 
 ### Rank 2
 
-First the runtime's blocks, then 55, the constants, 61, and the blocks. The slots of the constants are counted from 0. In a body the
-names are counted from 0 without a gap; the lambda's or frame's own ones come first.
+First 55, which is there once, then exactly `v` constants for the slots 0, 1 and so on, then 61, then the blocks 56 and 57. The runtime's blocks may
+stand before 55 and between the blocks; block 0 is one of them. In a body the names are counted from 0 without a gap; the lambda's or
+frame's own ones come first.
 
 | Op | Uses | |
 |---|---|---|
 | 55 | `b v` | The start as block `b`, with `v` constants |
 | 58 | `c v` | The constant in the slot `c` is the small value with the word `v` |
-| 59 | `b c d v` | It is an object of the kind `v` with the constants in the slots `b` and `d` |
+| 59 | `b c d v` | It is an object of the kind `v` with the constants in the slots `b` and `d`, which come before it |
 | 60 | `c v` list | It is `v` octets, 8 in each word of the list, whose last one is not full |
 | 61 | `b` | The program begins with the block `b` |
 | 56 | `b` | Block `b` for a lambda: 0 is the environment, 1 the continuation |
@@ -85,8 +89,8 @@ names are counted from 0 without a gap; the lambda's or frame's own ones come fi
 | 63 | `a b c` list | The variable `c` of the environment that is as many frames around `b` as the list has words |
 | 64 | `a b` | Whether `b` is false |
 | 65 | `a b c v` list | A closure of block `b` with the environment `c`. `v` is twice the number of its arguments, 1 more if it takes others too |
-| 66 | `a b v` list | The environment of a group of `v` lambdas, inside of `b` |
-| 67 | `b c d v` list | A closure as in 65 with the environment `c`, to the slot `d` of that |
+| 66 | `a b v` list | The environment of a group of `v` lambdas, inside of `b`. Exactly `v` times 67 follow |
+| 67 | `b c d v` list | A closure as in 65 with the environment `c`, the name of the group, to the slot `d` of that: 1, 2 and so on |
 | 68 | `a b v` list | A continuation: block `b` and the first `v` names of the list |
 | 69 | `b` | A branch |
 | 70 | `b c` | `c` to the continuation `b` |
@@ -101,8 +105,15 @@ so their lists have 1 word for each of these, behind the `v` names of 68 and 71.
 A refused program gives 17 octets on stderr: 16 hexadecimal digits and a newline. The last 2 digits are the reason, those before it the number of
 the record, from 1 on, or 0 for the header. The reasons, which are also all limits of the input, are in `arena.myair` under "What is refused".
 
-Names, widths, blocks and the order are checked, types aren't: a program that adds an object to a word may come out as anything. The
-compiler that writes the records has to check them.
+What has to be checked by the compiler that writes the records, as the output may do anything otherwise:
+
+- Types: an op on an object that needs a word, a jump with other arguments than the block has, a closure of a block for a frame
+- How many variables an environment has, and how many frames are around it (63)
+- That a name is set, in the ranks 0 and 1: some ops notice it, but `exit` doesn't
+
+With records as output, the names and widths of the ranks 0 and 1 aren't all checked. Such records may be refused when they are read again.
+
+Refused although `ol-program` takes it: `forget` in rank 1 (38) with a name from 4096 on.
 
 ## Files
 
