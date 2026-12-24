@@ -2,7 +2,7 @@
 (define-library (backend collector proof texts)
 	(import (owl toplevel)
 		(core file)
-		(only (bootstrap sx-compiler decode bridge) sxb-isnat)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
 		(only (backend collector proof walktac) text-of)
 		(prefix (only (backend collector proof walk) F) backend/collector/proof/walk:)
 		(prefix (only (backend collector proof export lower) F) backend/collector/proof/export/lower:))
@@ -14,11 +14,20 @@
 		(define (sx n) (cond ((= n 0) '(sx_Z)) ((= 1 (remainder n 2)) `(sx_B1 ,(sx (quotient n 2)))) (else `(sx_B0 ,(sx (quotient n 2))))))
 		# the blocks after the block N
 		(define blocks (map (λ (k) (cons `(nat_add N ,(sx k)) `(sylc nat_addTy Lid (La1i ,(sxb-isnat k))))) '(1 2 3 4 5 6)))
+		(define roots '(((cg_roots) . (La1i cg_rootsTy))))
+		(define at-roots `(((cg_roots) 88 . ,(sxb-natv 88))))
 		(generate F (λ (env mutation)
 			(list
 				(text-of env 'cgr_octetsText '(N) '((sx_isNat N)) '(cg_octets N) blocks '())
 				(text-of env 'cgr_clearText '(N) '((sx_isNat N)) '(cg_clear N) blocks '())
-				(text-of env 'cgr_scanText '(N) '((sx_isNat N)) '(cg_scan N) blocks '()))))
+				(text-of env 'cgr_scanText '(N) '((sx_isNat N)) '(cg_scan N) blocks '())
+				(text-of env 'cgr_makeText '(N) '((sx_isNat N)) '(cg_make) roots at-roots))))
+		# in the context sx_isNat S /\ sx_isNat N
+		(define sums `(sylc nat_addTy (La1i (ax_mp cg_halvesTy nat_dblTy)) anl))
+		(generate F (λ (env mutation)
+			(list
+				(text-of env 'cgr_beginText '(S N) '((wa (sx_isNat S) (sx_isNat N))) '(cg_begin S N)
+					(append roots (cons `((nat_add (nat_dbl (cg_halves)) S) . ,sums) (map (λ (b) (cons (car b) `(Lsyl ,(cdr b) anr))) blocks))) at-roots))))
 		# in the context sx_isNat C /\ sx_isNat N
 		(generate F (λ (env mutation)
 			(list

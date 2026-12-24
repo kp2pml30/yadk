@@ -8,12 +8,14 @@
 		(backend object proof tac)
 		(only (backend object proof simtac) V mps congr elim)
 		(prefix (only (backend object proof goes) F) backend/object/proof/goes:)
-		(prefix (only (backend object proof launch) F) backend/object/proof/launch:))
+		(prefix (only (backend object proof launch) F) backend/object/proof/launch:)
+		(prefix (only (backend object proof simjump) F) backend/object/proof/simjump:))
 	(export F)
 	(begin
 		(define F (unit "backend/collector/proof/walk"))
 		(import-unit F backend/object/proof/launch:F)
 		(import-unit F backend/object/proof/goes:F)
+		(import-unit F backend/object/proof/simjump:F)
 		(define str string-append)
 		(define (all names p) (foldr (λ (x p) `(!! iald ,x ,p)) p names))
 		(define word (pS (num 0) (num 64)))
@@ -160,6 +162,49 @@
 					(!! eximd x (exp (mpbird (Lsyl (obl_fromUpC ,(pS V V)) ,(fst (at 2 1))) anr))))))))))))))
 		(theorem F pub cgr_typesFrom ((M S class)) #"yb_types M = S -> yb_types (sxd_from1 M) = sxd_from1 S"
 			`(mEqTrd (La1i (ax_mp tru cgr_typesUp1)) (Lsyl sxd_from1Eq Lid)))
+
+		# --Jumps to a word
+		(def F cgr_leads ((P L R W M G B class) (dummy i set)) wff #"E. i (pr i W e. L /\ cgr_ok P L R i M G B)")
+		(define F (congr-lemmas F '((cgr_leads 7 #t))))
+		(theorem F cgr_nats ((G class) (bound a v t x set)) #"abp_ybNat G -> pr a v e. G -> E. t E. x (v = pr t x /\ pNat x)" '(Lsyl (!! eal v) (!! eal a)))
+		(theorem F cgr_natAt1 ((G class) (a u w set) (bound c v t x set)) #"abp_ybEnv G /\ pr a (pr u w) e. G -> pNat w"
+			`(!! opsUse c (La1i ,V) (!! opsUse v (La1i ,(pS V V)) (Lmpd
+				,(mps '(!! cgr_nats c v t x) (pth (up 2) 'anl 'anr) `(sylc xElL (sylc xPairEq (opsSym ,(at 2 1)) (opsSym anr)) ,(pth (up 2) 'anr)))
+				(!! opsElim t (!! opsElim x (exp (mpbird (Lsyl bNatCong ,(snd `(xInjD ,V ,V ,V ,V (mEqTrd (opsSym anlr) anrl)))) anrr))))))))
+		(theorem F cgr_natAt ((G A U W class) (hA #"xSet A") (hU #"xSet U") (hW #"xSet W")) #"abp_ybEnv G /\ pr A (pr U W) e. G -> pNat W"
+			(of-names '((a hA) (u hU) (w hW)) '(imp (and (abp_ybEnv G) (wcel (pr a (pr u w)) G)) (pNat w)) '(!! cgr_natAt1 c v t x)))
+		(theorem F cgr_jumpInd1 ((P L R B E S W C class) (m g j b set) (hB #"xSet B") (hC #"xSet C") (hW #"xSet W"))
+			#"(yb_layout P L /\ yb_blockAt P L S W j) /\ ((yb_types E = S /\ yb_at g C (yb_code S) W) /\ (abp_ybEnv g -> cgr_args g B E)) -> cgr_goes P L R m E j b -> cgr_goes P L R m g (yb_jumpInd C B) b"
+			(let* ((h (λ steps (apply pth (cons (up 2) steps)))) (env (at 2 2)) (args `(Lmpd ,env ,(h 'anr 'anr))) (is (snd args))
+					(types `(opsSym (mEqTrd (Lsyl congr_yb_types ,is) ,(h 'anr 'anl 'anl)))))
+				`(exp (exp ,(mps `(obl_runDet ,(pS (num 9) 'hC 'hB) ,(pS V `(obl_argsSetC ,V hB) V))
+					`(iand (iand ,(h 'anl 'anl) ,env) (iand (La1i (ax_mp tru (obl_detJumpInd hC hB))) (Lsyl (obl_stepJumpInd hC hB ,V hW) (iand ,(fst args) (iand
+						(sylc xElL (Lsyl xEq2 (Lsyl xEq1 (Lsyl congr_yb_code ,types))) ,(h 'anr 'anl 'anr))
+						(mpbid ,(congr 'congr_yb_blockAt same same types same same) ,(h 'anl 'anr)))))))
+					`(sylc xElL (Lsyl xEq1 ,(congr 'congr_yb_state same `(opsSym ,is) same))
+						(Lmpd (mpbid (Lsyl abpD_envC ,is) (Lsyl (obl_envArgs hB) (iand ,env ,(fst args)))) ,(at 2 1))))))))
+		(define jump-stmt (λ (m g j) `(imp (and (and (yb_layout P L) (yb_blockAt P L S W ,j)) (and (and (= (yb_types E) S) (yb_at ,g C (yb_code S) W)) (imp (abp_ybEnv ,g) (cgr_args ,g B E))))
+			(imp (cgr_goes P L R ,m E ,j b) (cgr_goes P L R ,m ,g (yb_jumpInd C B) b)))))
+		(theorem F cgr_jumpIndC ((P L R B E S W C G class) (m j b set) (hB #"xSet B") (hC #"xSet C") (hW #"xSet W") (hG #"xSet G"))
+			#"(yb_layout P L /\ yb_blockAt P L S W j) /\ ((yb_types E = S /\ yb_at G C (yb_code S) W) /\ (abp_ybEnv G -> cgr_args G B E)) -> cgr_goes P L R m E j b -> cgr_goes P L R m G (yb_jumpInd C B) b"
+			(of-names '((g hG)) (jump-stmt 'm 'g 'j) '(cgr_jumpInd1 hB hC hW)))
+		# the last 2 ops: the word is made a `code` value, and the run goes on where it leads
+		(define set-code `(abp_setSet xSetS (xSetP hX ,(pS (pS (num 1) 'hS) 'hW))))
+		(theorem F cgr_codeJump1 ((P L R X A S K W E class) (m g b set) (bound i j g2 set)
+				(hX #"xSet X") (hA #"xSet A") (hS #"xSet S") (hK #"xSet K") (hW #"xSet W"))
+			#"yb_layout P L /\ (yb_at g A (yb_bv u40) W /\ yb_types E = S) -> (abp_ybEnv (yb_set g X (pr (yb_code S) W)) -> cgr_args (yb_set g X (pr (yb_code S) W)) K E) -> cgr_leads P L R W m E b -> cgr_goes P L R m g (yb_let X (code_ptr_code S A) (yb_jumpInd X K)) b"
+			(let* ((h (λ steps (apply pth (cons (up 5) steps)))) (block `(Lsyl (obl_blockHere ,V) (iand ,(fst (at 5 4)) (sylc xElL (Lsyl xEq2 (Lsyl xEq1 ,(h 'anr 'anr))) ,(fst (at 5 5)))))))
+				`(exp (exp (exp (Lmpd ,(at 3 2) (!! opsElim i (exp (Lmpd ,(snd (at 4 4)) (!! opsElim j (exp (Lmpd ,(at 5 3) ,(mps
+					`(!! cgr_let1 g2 hX ,(pS (num 3) (num 1) 'hS 'hA) ,(pS (num 9) 'hX 'hK) ,(pS (num 1) 'hS) hW)
+					`(iand ,(h 'anl) ,(mps `(obl_doesCode hA hS hW ,V) `(iand ,(h 'anr 'anl) (Lsyl (cgr_natAt hA ,word hW) (iand ,(at 5 3) ,(h 'anr 'anl)))) block))
+					(mps `(cgr_jumpIndC hK hX hW ,set-code) `(iand (iand ,(h 'anl) ,block) (iand (iand ,(h 'anr 'anr) (La1i (cgr_here hX ,(pS (pS (num 1) 'hS) 'hW)))) ,(at 5 1))) (snd (at 5 5))))))))))))))))
+		(theorem F pub cgr_codeJump ((P L R M G X A S K W E class) (b set) (hM #"xSet M") (hG #"xSet G") (hX #"xSet X") (hA #"xSet A") (hS #"xSet S")
+				(hK #"xSet K") (hW #"xSet W"))
+			#"yb_layout P L /\ (yb_at G A (yb_bv u40) W /\ yb_types E = S) -> (abp_ybEnv (yb_set G X (pr (yb_code S) W)) -> cgr_args (yb_set G X (pr (yb_code S) W)) K E) -> cgr_leads P L R W M E b -> cgr_goes P L R M G (yb_let X (code_ptr_code S A) (yb_jumpInd X K)) b"
+			(of-names at-sets `(imp (and (yb_layout P L) (and (yb_at g A (yb_bv (u40)) W) (= (yb_types E) S)))
+					(imp (imp (abp_ybEnv (yb_set g X (pr (yb_code S) W))) (cgr_args (yb_set g X (pr (yb_code S) W)) K E))
+						(imp (cgr_leads P L R W m E b) ,(goes-to 'm 'g '(yb_let X (code_ptr_code S A) (yb_jumpInd X K))))))
+				'(!! cgr_codeJump1 i j g2 hX hA hS hK hW)))
 
 		# --For the tactic: the positions, a type, the ops on memory
 		(theorem F cgr_ms0 () #"T. -> ms mz = u1" (proof (by lia)))

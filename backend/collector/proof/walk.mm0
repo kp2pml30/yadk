@@ -1,5 +1,6 @@
 import "../../object/proof/launch.mm0";
 import "../../object/proof/goes.mm0";
+import "../../object/proof/simjump.mm0";
 --| From the body `K` in the memory `M` and the environment `G`, the output goes on to a state that `R` relates to `B`
 def cgr_goes (P L R M G K B: class): wff = $ abp_ybEnv G -> pr (yb_state M G K) B e. obl_expand (yb_step P L) R $;
 --| The same from the block `I`, entered with `G`
@@ -37,3 +38,9 @@ theorem cgr_typesNil: $ yb_types mz = mz $;
 theorem cgr_typesCons (T X M S: class) (hT: $ xSet T $) (hX: $ xSet X $):
   $ yb_types M = S -> yb_types (sxd_cons (pr T X) M) = sxd_cons T S $;
 theorem cgr_typesFrom (M S: class): $ yb_types M = S -> yb_types (sxd_from1 M) = sxd_from1 S $;
+--| The run goes on in the block with the word `W`, which has the types of `G`: so the 2 ops that end in it do
+def cgr_leads (P L R W M G B: class) (.i: set): wff = $ E. i (pr i W e. L /\ cgr_ok P L R i M G B) $;
+theorem cgr_codeJump (P L R M G X A S K W E: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hX: $ xSet X $) (hA: $ xSet A $)
+  (hS: $ xSet S $) (hK: $ xSet K $) (hW: $ xSet W $): $ yb_layout P L /\ (yb_at G A (yb_bv u40) W /\ yb_types E = S) ->
+    (abp_ybEnv (yb_set G X (pr (yb_code S) W)) -> cgr_args (yb_set G X (pr (yb_code S) W)) K E) ->
+    cgr_leads P L R W M E b -> cgr_goes P L R M G (yb_let X (code_ptr_code S A) (yb_jumpInd X K)) b $;
