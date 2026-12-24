@@ -32,7 +32,7 @@
 					(e4 (put-word 4 '(La1i pZeroNat)(enter (list any any any)))) (e5 (cons `(5 (La1i (xSetP ,ANY ,V)) #t) e4))
 					(e6 (cons (list 6 `(La1i (xSetP (xSetP ,(num 1) ,THREE) hN)) #t) e5))
 					(is-n `(Lmpd ,(fst (at 3 3)) (Lsyl (!! lzOnlyAt q) ,(pth (up 3) 'anl 'anr 'anr)))))
-				`(skr_sets ,(uses '(c) `(Lsyl (!! lzCodeInE c) ,(pth 'anl 'anl 'anr 'anl)) (uses '(q) '(Lsyl (!! lzCodeE q) (Lsyl anr anr))
+				`(skr_sets ,(uses '(c) `(Lsyl (!! lzWaitCodeE c) ,(pth 'anl 'anl 'anr 'anl)) (uses '(q) '(Lsyl (!! lzCodeE q) (Lsyl anr anr))
 					(run-let k26 BV64 (const-op (at 3 1) 0)
 						(run-let l5 ANY `(Lsyl (lz_opSlot ,(num 2) ,(num 4) ,(num 0)) (iand (iand ,(at 3 1) ,(pth (up 3) 'anl 'anl))
 								(iand (iand ,(look e4 2) ,(look e4 4)) ,(fst (at 3 2)))))
