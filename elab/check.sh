@@ -3,6 +3,7 @@
 # the negative controls
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source elab/signals.sh
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
 	exec nix develop -c bash elab/check.sh
 fi
