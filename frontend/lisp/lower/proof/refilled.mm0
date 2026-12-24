@@ -1,0 +1,10 @@
+import "flush.mm0";
+import "fails.mm0";
+--| After a read of `N` octets `W` the buffer of the runtime is as good as before, and begins with `W`
+theorem lz_refilled (M U N W: class): $ lz_buffer M U /\ (bytes_seq W N /\ ~ paLT u10000 N) ->
+  lz_buffer (seq_write M U W N) U /\ skm_buf (seq_write M U W N) U u10000 W $;
+--| It also begins with the first octets of those
+theorem lz_bufHead (M A N W K R: class): $ skm_buf M A N W /\ (bytes_seq W K /\ (pNat R /\ ~ paLT K R)) -> skm_buf M A N (bytes_slice W mz R) $;
+--| The world with another memory
+theorem lz_worldRefilled (Y C L H M Z: class) (e: set) {u: set}:
+  $ (lz_world lz_linuxBuffer Y C L H M Z /\ lz_word H Z u) /\ lz_buffer e u -> lz_world lz_linuxBuffer Y C L H e Z $;

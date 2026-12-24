@@ -1,0 +1,12 @@
+import "taken.mm0";
+import "octet.mm0";
+import "acts.mm0";
+import "onlinux.mm0";
+--| The block `read`: the program gets up to `u` octets of stdin, at most 65536 at a time, or `('Err io)`; a `u` that is no positive
+--| integer is a wrong argument
+theorem lz_readGoes (I P Y C L H M G A W: class) (s v c z k x u w: set):
+  $ ((lz_ready lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step A lp_operations W)) P Y C L (ll_step A lp_operations W) /\
+        (lz_linked Y C L /\ lz_hasLinux P)) /\ (lz_running s v c /\ v = la_op ln_read (lm_one u))) /\
+      (((lz_world lz_linuxBuffer Y C L H M z /\ lz_cont Y C H k c) /\ (lz_rep Y C H x u /\ lz_word H x w)) /\
+        ((skv_is G u1 (pr (yb_bv u40) w) /\ skv_is G u2 (pr yo_any k)) /\ skv_is G (Tb1 u1) (pr yo_any z))) ->
+    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step A lp_operations W)) P Y C L H M G lzb_44 s $;
