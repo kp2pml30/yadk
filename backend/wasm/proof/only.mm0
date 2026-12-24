@@ -1,0 +1,28 @@
+import "family.mm0";
+import "ahead.mm0";
+import "../../amd64-baseline/proof/sure.mm0";
+import "rel.mm0";
+--| `bwd_at` for classes that are sets
+def bwd_on (S O K G V L B R: class): wff = $ S = w32_run G (seq_cons O K) V L B R /\
+  (((ws_isSet O /\ w32_vec K) /\ (ws_isSet G /\ ws_isSet V)) /\ ((ws_isSet L /\ ws_isSet B) /\ ws_isSet R)) $;
+theorem bwd_onSet (S O K G V L B R: class): $ bwd_on S O K G V L B R -> ws_isSet S $;
+theorem bwd_onFetch (S O K G V L B R: class) (i h k w m a q: set): $ bwd_on S O K G V L B R -> w32_fetch S i h k w m a q ->
+  (i = O /\ k = K) /\ (((h = G /\ w = V) /\ (m = L /\ a = B)) /\ q = R) $;
+theorem bwd_onFetchI (S O K G V L B R: class): $ bwd_on S O K G V L B R -> w32_fetch S O G K V L B R $;
+theorem bwd_onNumeric (M H S O K G V L B R E T: class):
+  $ bwd_on S O K G V L B R /\ bwd_fam mz O -> w32_step M H S E T -> w32_numericStep M S E T $;
+theorem bwd_onMemory (M H S O K G V L B R E T: class):
+  $ bwd_on S O K G V L B R /\ bwd_fam u1 O -> w32_step M H S E T -> w32_memoryStep M S E T $;
+theorem bwd_onVariable (M H S O K G V L B R E T: class):
+  $ bwd_on S O K G V L B R /\ bwd_fam (Tb1 u1) O -> w32_step M H S E T -> w32_variableStep M S E T $;
+theorem bwd_onControl (M H S O K G V L B R E T: class):
+  $ (bwd_on S O K G V L B R /\ bwd_fam u2 O) /\ ~ O = w32_return -> w32_step M H S E T -> w32_controlStep M S E T $;
+theorem bwd_onCall (M H S O K G V L B R E T: class):
+  $ bwd_on S O K G V L B R /\ bwd_fam u4 O -> w32_step M H S E T -> w32_callStep M S E T $;
+--| The set `T` is where `S` goes, in silence, and there is no other step
+def bwd_only (M S T: class) (.e .t: set): wff = $ (ws_isSet T /\ w32_step M wp1_host S mz T) /\
+  A. e A. t (w32_step M wp1_host S e t -> e = mz /\ t = T) $;
+--| The module is sure to come from `S` to `X`
+def bwd_ok (M F X S: class) (.a: set): wff = $ A. a (a = S -> abp_simSure (bwd_steps M F) X a) $;
+theorem bwd_okOnly (M F X S T: class): $ bwd_only (bwd_module M F) S T -> bwd_ok M F X T -> bwd_ok M F X S $;
+theorem bwd_okNow (M F X S: class) {a: set}: $ A. a (a = S -> a ec. X) -> bwd_ok M F X S $;
