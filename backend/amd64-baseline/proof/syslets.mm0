@@ -1,0 +1,8 @@
+import "lets.mm0";
+import "asks.mm0";
+import "endop.mm0";
+import "callops.mm0";
+--| The induction at a let of a system call: its code comes to SYSCALL, where the process is compared with the bottom
+theorem abl_callBody (V B L Ls X F J: class) {m g b w i r k e c v n x j s d q z a f h l p t u y a1 a2 a3 a4 b1 b2 b3 b4 b5: set}:
+  $ (abj_facts V B L Ls /\ (sx_isNat X /\ (sx_isBOp F /\ sx_isBTerm J))) /\ (abl_isCall F /\ sx_head (bl_fuse X F J) = sym_Z) ->
+    abl_bodyOk (x_len V) V B L Ls (sx_bLet X F J) $;

@@ -67,18 +67,18 @@
 
 		# -- The induction over the slots, for all places and memories
 
-		(def F local abl_onward ((N X V D Ls T E I H M R class) (dummy m set)) wff #"A. m (abl_now N V Ls E H M R m -> abl_does N X V D Ls T I R m)")
-		(theorem F abl_onwardIs ((N X V D Ls T E I H M R class) (bound m set))
-			#"abl_onward N X V D Ls T E I H M R <-> A. m (abl_now N V Ls E H M R m -> abl_does N X V D Ls T I R m)" 'biid)
-		(theorem F abl_onwardOf ((N X V D Ls T E B I H M R class)) #"E = B -> (abl_onward N X V D Ls T E I H M R <-> abl_onward N X V D Ls T B I H M R)" '(:steps (by congr)))
+		(def F local abl_passOn ((N X V D Ls T E I H M R class) (dummy m set)) wff #"A. m (abl_now N V Ls E H M R m -> abl_does N X V D Ls T I R m)")
+		(theorem F abl_passOnIs ((N X V D Ls T E I H M R class) (bound m set))
+			#"abl_passOn N X V D Ls T E I H M R <-> A. m (abl_now N V Ls E H M R m -> abl_does N X V D Ls T I R m)" 'biid)
+		(theorem F abl_passOnOf ((N X V D Ls T E B I H M R class)) #"E = B -> (abl_passOn N X V D Ls T E I H M R <-> abl_passOn N X V D Ls T B I H M R)" '(:steps (by congr)))
 		(theorem F abl_nowOf ((N V Ls E B H M R K class)) #"E = B -> (abl_now N V Ls E H M R K <-> abl_now N V Ls B H M R K)" '(:steps (by congr)))
 		(theorem F abl_nowAt ((N X V D Ls T E I H M R K J class))
 			#"K = J -> ((abl_now N V Ls E H M R K -> abl_does N X V D Ls T I R K) <-> (abl_now N V Ls E H M R J -> abl_does N X V D Ls T I R J))" '(:steps (by congr)))
-		(theorem F abl_onwardAt ((N X V D Ls T E I H M R class) (k set) (bound m set))
-			#"abl_onward N X V D Ls T E I H M R /\ abl_now N V Ls E H M R k -> abl_does N X V D Ls T I R k"
-			`(Lmpd anr (!! opsUse m (La1i ws_setSet) (mpbid (Lsyl abl_nowAt anr) (Lsyl (!! eal m) (Lsyl (bi1i (!! abl_onwardIs m)) (Lsyl anl anl)))))))
+		(theorem F abl_passOnAt ((N X V D Ls T E I H M R class) (k set) (bound m set))
+			#"abl_passOn N X V D Ls T E I H M R /\ abl_now N V Ls E H M R k -> abl_does N X V D Ls T I R k"
+			`(Lmpd anr (!! opsUse m (La1i ws_setSet) (mpbid (Lsyl abl_nowAt anr) (Lsyl (!! eal m) (Lsyl (bi1i (!! abl_passOnIs m)) (Lsyl anl anl)))))))
 		(define (hyps e k q r)
-			(string-append "((sx_isPlaces " e #" /\ (abl_agree P " e " " q #" /\ abl_queue " q #")) /\ (abl_now N V Ls " e " H M " r " " k #" /\ abl_onward N X V D Ls T (bl_evicts " e " " q ") I H M " r "))"))
+			(string-append "((sx_isPlaces " e #" /\ (abl_agree P " e " " q #" /\ abl_queue " q #")) /\ (abl_now N V Ls " e " H M " r " " k #" /\ abl_passOn N X V D Ls T (bl_evicts " e " " q ") I H M " r "))"))
 		(define (goal e k q) (string-append "(" (hyps e k q "R") " -> abl_does N X V D Ls T (bl_spills P " q " I) R " k ")"))
 		(def F local abl_spillsOk ((N X V D Ls T P I H M R Q class) (dummy e k set)) wff (string-append "A. e A. k " (goal "e" "k" "Q")))
 		(theorem F abl_spillsOkIs ((N X V D Ls T P I H M R Q class) (bound e k set)) (string-append "abl_spillsOk N X V D Ls T P I H M R Q <-> A. e A. k " (goal "e" "k" "Q")) 'biid)
@@ -99,7 +99,7 @@
 					(evicts (λ (k) (mp* 'abl_evictsCons (list-t k) `(Lsyl sx_indSet ,(e k))))) (types (λ (k) `(iand (iand ,(e k) ,(fst (reg k))) ,(snd (reg k)))))
 					(open (λ (k) `(Lsyl abl_spillsNext (iand (iand ,(list-t k) ,(p k)) ,(i k)))))
 					# the queue as the hypothesis wants it, from places F with the equation EQ of the places behind it, in the memory of NOW
-					(on (λ (k f agree now eq) `(Lsyl (!! abl_spillsAt e j) (iand ,(hyp k) (iand (iand ,f (iand ,agree ,(snd (queue k)))) (iand ,now (mpbid (Lsyl abl_onwardOf ,eq) ,(next k))))))))
+					(on (λ (k f agree now eq) `(Lsyl (!! abl_spillsAt e j) (iand ,(hyp k) (iand (iand ,f (iand ,agree ,(snd (queue k)))) (iand ,now (mpbid (Lsyl abl_passOnOf ,eq) ,(next k))))))))
 					# where the register is destroyed
 					(evicts-l (λ (k lost) (tr (evicts k) `(sylc bl_evictsEq (Lsyl ws_ifT ,lost) ,same))))
 					(both `(Lsyl (!! abl_agreeAt a y) (iand ,(agree 3) (iand (iand ,(fst (reg 3)) ,(snd (reg 3))) (Lsyl abl_slotHead ,(cell 3))))))
@@ -123,7 +123,7 @@
 			(let ((all (λ (p) `(Lsyl (bi2i (!! abl_spillsOkIs e k)) (!! iald e (!! ialda k ,p))))))
 				(by-list 'abl_spillsOkCg
 					(all `(mpbird (Lsyl abl_letOf ,(mp* 'abl_spillsNil '(La1i sx_isList_Nil) '(Lsyl anl anl) '(Lsyl anr anl)))
-						(Lsyl (!! abl_onwardAt m) (iand (mpbid (Lsyl abl_onwardOf (sylc abl_evictsNil (La1i sx_isList_Nil) (Lsyl sx_indSet ,(pth 'anr 'anl 'anl)))) ,(pth 'anr 'anr 'anr)) ,(pth 'anr 'anr 'anl)))))
+						(Lsyl (!! abl_passOnAt m) (iand (mpbid (Lsyl abl_passOnOf (sylc abl_evictsNil (La1i sx_isList_Nil) (Lsyl sx_indSet ,(pth 'anr 'anl 'anl)))) ,(pth 'anr 'anr 'anr)) ,(pth 'anr 'anr 'anl)))))
 					(all `(Lsyl (!! abl_spillsStep m) (iand (iand (iand ,(up 4) (iand (Lsyl sx_elOf ,(at 4 1)) ,(at 4 2))) (Lsyl ,(ih 'abl_spillsOkCg 3) anl)) anr))))))
 		(theorem F pub abl_doSpills ((G wff) (N X V E Ls T S I H M class) (r k set) (bound m set)
 				(hr #"G -> (abl_regsOk S /\ ws_isSet I) /\ abl_now N V Ls (sx_arg1 S) H M r k")
@@ -132,5 +132,5 @@
 			(let* ((parts `(Lsyl (bi1i abl_regsParts) ,(pth 'hr 'anl 'anl))) (types `(Lsyl sx_isRegsInv ,(pth parts 'anl 'anl))) (e (pth types 'anr 'anl)))
 				`(Lsyl (!! abl_spillsAt e j) (iand (sylc abl_spillsAll (iand (Lsyl sx_indSet ,e) ,(pth 'hr 'anl 'anr)) ,(pth types 'anr 'anr))
 					(iand (iand ,e (iand (La1i (ax_mp tru (!! abl_agreeSelf a y))) ,(pth parts 'anr 'anr)))
-						(iand ,(snd 'hr) (Lsyl (bi2i (!! abl_onwardIs m)) (!! ialda m (Lsyl hx (iand anl (mpbird (Lsyl abl_nowOf (La1i sx_arg1Node)) anr)))))))))))
+						(iand ,(snd 'hr) (Lsyl (bi2i (!! abl_passOnIs m)) (!! ialda m (Lsyl hx (iand anl (mpbird (Lsyl abl_nowOf (La1i sx_arg1Node)) anr)))))))))))
 ))
