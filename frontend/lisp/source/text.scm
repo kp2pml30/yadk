@@ -4,7 +4,7 @@
 		(core mm1)
 		(only (frontend lisp source machine) flat)
 		(prefix (only (frontend lisp source read) F) frontend/lisp/source/read:))
-	(export F params-rule expr-rule group-rule forms-rule)
+	(export F params-rule expr-rule forms-rule)
 	(begin
 		(define (rule body) (str "relationClass i y (" body ")"))
 		(define F (unit "frontend/lisp/source/text"))

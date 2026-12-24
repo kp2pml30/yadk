@@ -1,18 +1,16 @@
-# The octets of a character and the words of a number stand for 1 of each, and the reader has 1 rule for a token
+# The octets of a character stand for 1, and the reader has 1 rule for a token
 (define-library (frontend lisp source unique)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
 		(frontend sx text terms)
 		(only (logic word lia) lia-add)
-		(only (frontend lisp source primitives) flat)
-		(prefix (only (frontend lisp source ground) F) frontend/lisp/source/ground:)
-		(prefix (only (frontend lisp source decide) F) frontend/lisp/source/decide:))
+		(only (frontend lisp source machine) flat)
+		(prefix (only (frontend lisp source one-made) F) frontend/lisp/source/one-made:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/source/unique"))
-		(import-unit F frontend/lisp/source/ground:F)
-		(import-unit F frontend/lisp/source/decide:F)
+		(import-unit F frontend/lisp/source/one-made:F)
 
 		# -- The octets of a character: X is A more than K, and how many octets there are is seen from the first
 		(def F local luSum ((K A X class)) wff #"pNat A /\ X = pAdd K A")
@@ -33,8 +31,6 @@
 						sxt_from (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))) x (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))))) /\
 					((e = pAdd (pMul a u40) b /\ (f = pAdd (pMul e u40) c /\ C = pAdd (pMul f u40) d)) /\ L = lp_c2 x y (lp_c2 z w M)))"))
 		(theorem F luRuneFun ((c d m k set) (L class)) #"luRune c L m /\ luRune d L k -> c = d /\ m = k" (proof (by decide luSumFun luSumNat)))
-		(theorem F luBelow ((G wff) (A N B class) (nb #"pNat B") (e #"ms B = N") (ha #"xSet A") (h #"G -> paLT A N")) #"G -> pNat A"
-			'(sxuBelow nb (La1i ha) (mpbird (La1i (ax_mp e ordLtCongR)) h)))
 		(theorem F luPos ((A class)) #"pNat A -> paLT mz (ms A)" (proof (by lia)))
 		(theorem F luLow ((K A class)) #"pNat K -> pNat A -> paLT K (ms (pAdd K A))" (proof (by lia)))
 		(theorem F luHigh ((K A N class)) #"pNat K -> pNat N -> pNat A -> paLT A N -> paLT (pAdd K A) (pAdd K N)" (proof (by lia :cert ((0 1)))))
@@ -56,7 +52,7 @@
 						# SUMS: `(X . A)` for the octets, A of NAMES with the proof that it is below its limit
 						(lets
 							((n (length sums)) (d (+ n 1)) (at-rune (λ (e) (at e 1)))
-								(nat-of (λ (s e) `(luBelow ,(nat (- (caddr s) 1)) ,(suc (- (caddr s) 1)) xSetS ,((cadddr s) (at e 1)))))
+								(nat-of (λ (s e) `(lbBelow,(nat (- (caddr s) 1)) ,(suc (- (caddr s) 1)) xSetS ,((cadddr s) (at e 1)))))
 								(k-of (λ (s) (if (eq? s (car sums)) lead 128)))
 								(facts
 									(λ (j) (let ((s (list-ref sums j))) `(iand ,(nat-of s d) ,(at d (+ j 2))))))
@@ -75,7 +71,7 @@
 				(with-dummies ,(map (λ (i) (string->symbol (str "n" i))) (iota 1 1 19)) (open 'Lid
 					(list '()
 						`(!! opsUse x (La1i (! xSetS c))
-							,(lets ((n `(luBelow ,(nat 127) ,(suc 127) xSetS ,(fst (at 2 1)))) (x=c 'anr) (nx `(mpbird (Lsyl lgNatC ,x=c) ,n)))
+							,(lets ((n `(lbBelow,(nat 127) ,(suc 127) xSetS ,(fst (at 2 1)))) (x=c 'anr) (nx `(mpbird (Lsyl lgNatC ,x=c) ,n)))
 								(nth-or 0 4 (ex '(x)
 									`(iand (iand (iand (Lsyl luPos ,nx) (mpbird (Lsyl word_ltCongL ,x=c) (mpbird (La1i (ax_mp ,(suc 127) ordLtCongR)) ,(fst (at 2 1))))) ,nx)
 										(iand ,(sym x=c) ,(tr (snd (at 2 1)) (c= (sym x=c) refl)))))))))
@@ -109,50 +105,23 @@
 		(theorem F ldDecimal ((C V class)) #"pNat C /\ sxt_digit lr_ten C V -> sxt_decimal C" (proof (by decide)))
 		(theorem F luTake ((C M K N J O L class)) #"pNat C /\ (lr_take C M K N J /\ lr_take C M K O L) -> N = O /\ J = L"
 			(proof (by decide ldDecimal ldHex ldDigitFun)))
-		(theorem F luRatioC ((Z P Q A B M class)) #"P = Q -> (lp_ratio Z P A B M <-> lp_ratio Z Q A B M)" (proof (by congr)))
-		# 1 fraction is 1 number: its least denominator, then the numerator over it
-		(theorem F luRatioNat ((Z Q A B M class)) #"lp_ratio Z Q A B M -> pNat Q" (with-dummies (a b) '(Lsyl anl anl)))
-		(theorem F luSwapSum ((A B C D E K class)) #"((pNat A /\ pNat B) /\ ((pNat C /\ pNat D) /\ (pNat E /\ pNat K))) /\ (pAdd A E = pAdd B K /\ pAdd C E = pAdd D K) -> pAdd A D = pAdd B C"
-			(proof (by lia :cert ((1 -1) (0 1)))))
-		(theorem F luRatioFun ((Z W Q A B M class)) #"((pNat A /\ pNat B) /\ (pNat M /\ ~ M = mz)) /\ (lp_ratio Z Q A B M /\ lp_ratio W Q A B M) -> Z = W"
-			(lets ((g (up 2)) (nats (λ (i) `(Lsyl luDiffNat ,(fst (at 2 i)))))
-					(a (fst (fst (fst g)))) (b (snd (fst (fst g)))) (m (fst (snd (fst g)))) (q `(Lsyl luRatioNat ,(fst (snd g))))
-					(z (nats 1)) (w (nats 2)) (c (fst z)) (d (snd z)) (e (fst w)) (f (snd w))
-					(mul (λ (a b) `(sylc pMulNat ,a ,b))))
-				(open (snd (fst (snd 'Lid))) (list '(a1 b1)
-					(open (snd (snd (snd (up 1)))) (list '(a2 b2)
-						`(Lsyl luDiffFun (iand (iand ,(fst (at 2 1)) ,(fst (at 2 2)))
-							(Lsyl (!! luTimesFun d) (iand (iand ,(snd (fst g)) (iand (sylc pAddNat ,c ,f) (sylc pAddNat ,d ,e)))
-								,(tr `(Daddmul ,c ,f ,m)
-									(tr `(Lsyl luSwapSum (iand (iand (iand ,(mul c m) ,(mul d m)) (iand (iand ,(mul e m) ,(mul f m)) (iand ,(mul b q) ,(mul a q))))
-												(iand ,(snd (at 2 1)) ,(snd (at 2 2)))))
-										(sym `(Daddmul ,d ,e ,m))))))))))))))
-		(def F local luBest ((Z Q A B M class) (dummy y p set)) wff #"lp_ratio Z Q A B M /\ A. y A. p (lp_ratio y p A B M -> ~ paLT p Q)")
-		(def F local luLowest ((V A B M class) (dummy z q set)) wff
-			#"((pNat A /\ pNat B) /\ (pNat M /\ ~ M = mz)) /\ E. z E. q (luBest z q A B M /\ (q = u1 /\ V = z \/ ~ q = u1 /\ V = lp_rat z q))")
-		(theorem F luLowestOf ((V A B M class)) #"lp_num V A B M -> luLowest V A B M" 'Lid)
-		(theorem F luBestRatio ((Z Q A B M class)) #"luBest Z Q A B M -> lp_ratio Z Q A B M" (with-dummies (y p) 'anl))
-		(theorem F luBestAt ((Z Q A B M class) (bound y p set)) #"luBest Z Q A B M /\ lp_ratio y p A B M -> ~ paLT p Q"
-			'(Lmpd anr (Lsyl (!! eal p) (Lsyl (!! eal y) (Lsyl anr anl)))))
-		(theorem F luBestFun ((bound z q y p set) (A B M class))
-			#"((pNat A /\ pNat B) /\ (pNat M /\ ~ M = mz)) /\ (luBest z q A B M /\ luBest y p A B M) -> z = y /\ q = p"
-			(lets ((r (λ (side) `(Lsyl luBestRatio (Lsyl ,side anr)))) (nq (λ (side) `(Lsyl luRatioNat ,(r side))))
-					(q=p `(Lsyl luTri (iand (iand ,(nq 'anl) ,(nq 'anr))
-								(iand (Lsyl luBestAt (iand ,(snd 'anr) ,(r 'anl))) (Lsyl luBestAt (iand ,(fst 'anr) ,(r 'anr))))))))
-				`(iand (Lsyl luRatioFun (iand anl (iand ,(r 'anl) (mpbird (Lsyl luRatioC ,q=p) ,(r 'anr))))) ,q=p)))
-		(theorem F luLowestFun ((V W A B M class)) #"luLowest V A B M /\ luLowest W A B M -> V = W" (proof (by decide luBestFun)))
-		(theorem F luNumFun ((V W A B M class)) #"lp_num V A B M /\ lp_num W A B M -> V = W"
-			'(Lsyl luLowestFun (iand (Lsyl luLowestOf anl) (Lsyl luLowestOf anr))))
-		(theorem F luNumberFun ((S N M V W class)) #"lr_number S N M V /\ lr_number S N M W -> V = W" (proof (by decide luNumFun)))
-		(theorem F luNumberC ((S N M T O K V class)) #"(S = T /\ N = O) /\ M = K -> (lr_number S N M V <-> lr_number T O K V)" (proof (by congr)))
-		(theorem F luNumberTwo ((S N M T O K V W class)) #"((S = T /\ N = O) /\ M = K) /\ (lr_number S N M V /\ lr_number T O K W) -> V = W"
-			`(Lsyl luNumberFun (iand ,(fst 'anr) (mpbird (Lsyl luNumberC anl) ,(snd 'anr)))))
 		(theorem F luStay ((C M K N J O L class)) #"pNat C /\ (lr_stay C M K N J /\ lr_stay C M K O L) -> N = O /\ J = L"
-			(proof (by decide luNumberTwo)))
+			(proof (by decide lbNumberTwo)))
 		(theorem F luTakeStay ((C M K N J O L class)) #"pNat C /\ (lr_take C M K N J /\ lr_stay C M K O L) -> mz = u1"
 			(proof (by decide ldDecimal ldHex)))
-		(theorem F luAlone ((M K N J O L class)) #"lr_alone M K N J /\ lr_alone M K O L -> N = O /\ J = L" (proof (by decide)))
-		(theorem F luTakeAlone ((C M K N J O L class)) #"lr_take C M K N J /\ lr_alone M K O L -> mz = u1" (proof (by decide)))
+		(theorem F luOctetsC ((L K S T class)) #"L = K /\ S = T -> (lp_octets L S <-> lp_octets K T)" (proof (by congr)))
+		(theorem F luOctetsTwo ((l k s t set)) #"l = k /\ (lp_octets l s /\ lp_octets k t) -> s = t"
+			(let ((is (λ (l i p) `(mpbird (Lsyl luOctetsC (iand ,l ,(at 3 i))) ,(p (snd (up 3)))))))
+				`(!! opsUse l1 (La1i xSetS) (!! opsUse s1 (La1i xSetS) (!! opsUse t1 (La1i xSetS)
+							,(tr2 (at 3 2)
+								(tr `(Lsyl (!! loBytesOnce l1 s1 t1) (iand ,(is (at 3 1) 2 fst) ,(is (tr (at 3 1) (fst (up 3))) 3 snd))) (at 3 3))))))))
+		(theorem F luDecodesFun ((o p b set)) #"lp_decodes o b /\ lp_decodes p b -> o = p" '(Lsyl lbDecodesFun (iand (La1i xSetS) Lid)))
+		(theorem F luMadeFun ((w b v u set)) #"lr_made w b v /\ lr_made w b u -> v = u" (proof (by decide lbHashedFun luOctetsTwo luDecodesFun)))
+		(theorem F luMadeC ((W X B C V class)) #"W = X /\ B = C -> (lr_made W B V <-> lr_made X C V)" (proof (by congr)))
+		(theorem F luMadeTwo ((w x b c v u set)) #"(w = x /\ b = c) /\ (lr_made w b v /\ lr_made x c u) -> v = u"
+			`(Lsyl luMadeFun (iand ,(fst 'anr) (mpbird (Lsyl luMadeC anl) ,(snd 'anr)))))
+		(theorem F luAlone((M K N J O L class)) #"lr_alone M K N J /\ lr_alone M K O L -> N = O /\ J = L" (proof (by decide luMadeTwo)))
+		(theorem F luTakeAlone((C M K N J O L class)) #"lr_take C M K N J /\ lr_alone M K O L -> mz = u1" (proof (by decide)))
 		(theorem F luStayAlone ((C M K N J O L class)) #"lr_stay C M K N J /\ lr_alone M K O L -> mz = u1" (proof (by decide)))
 		(theorem F luGiven ((M K N J class) (d set)) #"(M = lr_give d /\ K = mz) /\ lr_alone M K N J -> mz = u1" (proof (by decide)))
 		(theorem F luNoneAlone ((M K O L class)) #"M = lr_none /\ lr_alone M K O L -> mz = u1" (proof (by decide)))))
