@@ -103,8 +103,8 @@
 					`(Lsyl lciOp (iand ,know (iand ,gb ,gc)))
 					`(Lsyl lciFrame (iand ,know (iand ,(down (good e)) (iand ,gb ,gc)))))))
 		(theorem F lcmSeqBy ((A E B S G K F N T D class))
-			(str #"((lcmFit A /\ (lcmFit E /\ lcmFit B)) /\ (lpcTyped (lcqOf A E B) S G K F N /\ lps_code sx_lmExpr (lcqOf A E B) S G K F N = sx_lCode T D)) /\ lps_word A = sx_lwSeq -> "
-				"lpc_expr (lcqOf A E B) S G K F N T D")
+			(str #"((lcmFit A /\ (lcmFit E /\ lcmFit B)) /\ (lpcTyped (lcqSeqOf A E B) S G K F N /\ lps_code sx_lmExpr (lcqSeqOf A E B) S G K F N = sx_lCode T D)) /\ lps_word A = sx_lwSeq -> "
+				"lpc_expr (lcqSeqOf A E B) S G K F N T D")
 			(let* ((a (fst h)) (e (fst (snd h))) (b (snd (snd h))) (gb (down (good b)))
 					(know `(iand (iand ,(down (fst code)) ,(down `(iand (iand ,(fst a) ,(fst e)) ,(fst b))))
 							(iand (iand (iand ,(down (mp* (way-of 'lwSeq) (is-set (fst a)) word)) ,(down word)) anr) ,(down (snd code))))))
