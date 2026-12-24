@@ -135,7 +135,7 @@ rejected x-pinned 'def Tb0 is not the expected one' extract "$s/x-pinned.joined.
 printf '%s\n' '(Cons 3 (Cons 5 (Cons 0 (Cons 5 (Cons 6 (Cons 5 (Cons 7 (Cons 11 (Cons 1 (Cons 14 (Cons 16 Nil)))))))))))' >"$s/cat.in"
 "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat.elf" --keep "$s/cat" >"$s/cat.log" 2>&1 || { cat "$s/cat.log" >&2; fail cat; }
 chmod +x "$s/cat.elf"
-[[ $(echo hello | "$s/cat.elf") == hello ]] || fail "cat: not its input"
+echo hello | "$s/cat.elf" | cmp - <(echo hello) || fail "cat: not its input, or not exit 0"
 grep -q '^theorem sx_cmd_t0: \$ sx_isList sxt_Nat (' "$s/cat/joined.mm0" || fail "cat: no typing of its input"
 grep -q '^theorem sx_cmd_result: \$ sxc_main (' "$s/cat/joined.mm0" || fail "cat: not about sxc_main"
 echo "ok: cat"
@@ -177,7 +177,7 @@ elf cat-elf-refines 's/refines (elf_traces (sxd_bytes sxc_out)) (yb_traces (sxd_
 YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxv-bootstrap.sh" "$s/boot" --certify "$s/copy.sx" bootstrap/sx-compiler/top/cat-says >"$s/copy.log" 2>&1 || { cat "$s/copy.log" >&2; fail copy; }
 mv "$s/boot/run" "$s/copy"
 mv "$s/boot/program.elf" "$s/copy.elf"
-[[ $(echo hello | "$s/copy.elf") == hello ]] || fail "copy: not its input"
+echo hello | "$s/copy.elf" | cmp - <(echo hello) || fail "copy: not its input, or not exit 0"
 grep -A 1 '^theorem sxv_cat_says ' "$s/copy/joined.mm0" | grep -q '^  \$ sx_isList abs_byte X -> (h ec\. elf_regTraces (sxd_bytes sxv_out) ' || fail "copy: no sxv_cat_says"
 echo "ok: copy"
 sxv_run() { "$prove" sx "$t/sxv.scm" "$s/copy/in" "$s/$1.out" --control "$2"; }

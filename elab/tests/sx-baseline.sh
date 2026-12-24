@@ -45,8 +45,8 @@ done <"$s/cases"
 head -c 200000 "$lisp" >"$s/big"
 "$s/cat.elf" <"$s/big" | cmp - "$s/big"
 { head -c 100 "$s/big"; sleep 0.1; tail -c +101 "$s/big"; } | "$s/cat.elf" | { sleep 0.1; cmp - "$s/big"; }
-[[ -z $("$s/cat.elf" </dev/null) ]] || fail "output for no input"
-[[ $(printf abc | "$s/rev.elf") == cba ]] || fail "rev"
+"$s/cat.elf" </dev/null | cmp - /dev/null
+printf abc | "$s/rev.elf" | cmp - <(printf cba)
 # the sum of the octets modulo 2^24, a call deep for each
 octets 255 255 255 1 >"$s/in"
 "$s/sum.elf" <"$s/in" | cmp - <(octets 254 2 0)
