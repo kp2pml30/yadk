@@ -1,6 +1,10 @@
 import "save.mm0";
 import "collecting.mm0";
 import "rooted.mm0";
+import "united.mm0";
+import "elsewhere.mm0";
+import "tallies.mm0";
+import "gathered.mm0";
 --| From what `cg_save` leaves to what a collection starts from. The memories of the output with that of the collector as in `W`, but
 --| for the page `B` behind its first word, which it has too
 def cgv_paged (M W B u w: class): wff = $ cgm_both M W mz mz mz mz (pAdd B u8)
@@ -9,6 +13,9 @@ def cgv_beside (M W B: class) (.u .w: set): class = $ {u | E. w cgv_paged M W B 
 theorem cgv_besideOpen (M W B: class) (m: set): $ obl_split m M W /\ (cgv_page B /\ mem_raw_readable W B u10000) ->
   m e. cgv_beside M W B /\ cgv_open (cgv_beside M W B) B u1 $;
 theorem cgv_besideOf (M W B: class) (u: set) {w: set}: $ u e. cgv_beside M W B -> E. w cgv_paged M W B u w $;
+--| What is 0 behind the page stays so
+theorem cgv_pagedSpace (M W B P K: class) (u w: set): $ cgv_paged M W B u w /\ (cgv_page B /\ ~ paLT P (pAdd B u10000)) ->
+  obl_space W P K -> obl_space w P K $;
 --| The places of the words of 1 target: there is one for each argument, and those of the `any`s and of the others lie in 2 windows
 theorem cgv_targetCovers (P L S H F K: class): $ sx_isList sxt_OTy S /\ cgv_target P L S H F K ->
   (cgr_covers (yod_ty S) F /\ cgr_covers (yod_ty S) K) /\ (pr mz mz e. F /\ pr mz mz e. K) $;
