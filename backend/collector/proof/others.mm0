@@ -1,0 +1,10 @@
+import "rooted.mm0";
+import "outside.mm0";
+--| The words of the others stay: in a collection, whose window is that of the roots, and in a store elsewhere
+theorem cgr_othersKept (M W B O P T E D N X S K H Q Y: class) (u w: set):
+  $ ((cgm_both M W O P T E D N u w /\ cgm_sides B O P T E) /\ (pNat D /\ pNat N)) /\ ((cgr_inside X S K Q Y /\ (pNat Q /\ pNat Y)) /\
+      (obl_within Q Y B u10000 /\ obl_clear Q Y D N)) ->
+    cgr_filed W X cgr_notAny S K H -> cgr_filed w X cgr_notAny S K H $;
+theorem cgr_othersStore (W U X S K H Q Y A V: class):
+  $ (cgr_inside X S K Q Y /\ (pNat Q /\ pNat Y)) /\ ((pNat A /\ obl_clear Q Y A u8) /\ mem_raw_storeRel W A u8 V U) ->
+    cgr_filed W X cgr_notAny S K H -> cgr_filed U X cgr_notAny S K H $;

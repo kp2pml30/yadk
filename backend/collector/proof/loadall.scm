@@ -24,7 +24,7 @@
 		(define (cons-of h) `(sx_Cons ,h R))
 		(define kinds '((any (sx_oAny)) (bv (sx_oBv N) N) (code (sx_oCodeOf S) S)))
 		(generate F (λ (env mutation)
-			(cons (equation env '(cgr_loadsNilEq (I J) ((sx_isNat I) (ws_isSet J)) (cg_loads (sx_Nil) I J)) 'cg_code)
+			(cons (equation env '(cgr_loadsNilEq (I J) ((sx_isList (sxt_OTy) (sx_Nil)) (sx_isNat I) (ws_isSet J)) (cg_loads (sx_Nil) I J)) 'cg_code)
 				(zip (λ (k name)
 						(equation env (list name (append (cddr k) '(R I J)) `((sx_isList (sxt_OTy) ,(cons-of (cadr k))) (sx_isNat I) (ws_isSet J)) `(cg_loads ,(cons-of (cadr k)) I J)) 'cg_code))
 					kinds '(cgr_loadsAnyEq cgr_loadsBvEq cgr_loadsCodeEq)))))

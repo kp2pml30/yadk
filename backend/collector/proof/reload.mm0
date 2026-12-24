@@ -1,0 +1,12 @@
+import "loadall.mm0";
+import "seqs.mm0";
+--| The environment that the target is entered with has the types of its block
+theorem cgr_endTypes (P L S H A B: class) (hA: $ xSet A $) (hB: $ xSet B $):
+  $ sx_isList sxt_OTy S /\ cgr_values P L (yod_ty S) H -> yb_types (sxd_from1 (cgr_w A (cgr_w B H))) = sxd_from1 (sxd_ty (obl_sig S)) $;
+--| The block `cg_reload`, entered with the free part of the arena from `A` to `B`, the first root `X`, the first other word `O` and
+--| the word `W` of the target: it goes on in the target with the values `H`
+theorem cgr_reload (P L R I X O S F K H A B W: class) (m c: set) (hX: $ xSet X $) (hO: $ xSet O $) (hA: $ xSet A $) (hB: $ xSet B $)
+  (hW: $ xSet W $):
+  $ ((yb_layout P L /\ sx_isList sxt_OTy S) /\ (cgr_stored P L m X O (yod_ty S) F K H /\ (pr mz mz e. F /\ pr mz mz e. K))) /\
+      (pr I (sxd_block (cg_reload S)) e. P /\ cgr_leads P L R W m (sxd_from1 (cgr_w A (cgr_w B H))) c) ->
+    cgr_ok P L R I m (sxd_from1 (cgr_w A (cgr_w B (cgr_w X (cgr_w O (cgr_w W mz)))))) c $;
