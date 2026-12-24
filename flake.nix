@@ -360,6 +360,7 @@
               self.packages.${system}.ya-lisp
               self.packages.${system}.mm0-c
               self.packages.${system}.mm0-rs
+              pkgs.wasmtime
             ];
           };
         }
