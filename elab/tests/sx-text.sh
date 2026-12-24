@@ -50,4 +50,7 @@ head -c 200000 "$lisp" >"$s/big"
 got=0
 head -c -3 "$s/self.sx" | "$s/self.elf" >"$s/out" || got=$?
 [[ $got == 1 && ! -s $s/out ]] || fail "exit $got, not 1, for a text that is cut"
+got=0
+"$s/self.elf" </dev/null >"$s/out" || got=$?
+[[ $got == 1 && ! -s $s/out ]] || fail "exit $got, not 1, for no text"
 echo "sx-text: OK, $ok programs, the compiler compiles its text of $(stat -c %s "$s/self.sx") octets to $(stat -c %s "$s/self.elf")"

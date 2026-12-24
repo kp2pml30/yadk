@@ -60,6 +60,10 @@ ends 3 "$s/cat.elf" <"$s/big" >/dev/full
 ends 3 "$s/cat.elf" <&- >"$s/out"
 ends 3 "$s/cat.elf" <"$s" >"$s/out"
 [[ ! -s $s/out ]] || fail "output although reading failed"
+# the heap has room for a small input, not for a large one
+head -c 300 "$s/big" | "$s/heap-16.elf" | cmp - <(head -c 300 "$s/big")
+ends 2 "$s/heap-16.elf" <"$s/big" >"$s/out"
+[[ ! -s $s/out ]] || fail "output although the heap is full"
 # the reader is gone: the signal, or the error if that is ignored
 ends 141 bash -c '"$1" <"$2" | :; exit "${PIPESTATUS[0]}"' _ "$s/cat.elf" "$s/big"
 ends 3 bash -c 'trap "" PIPE; "$1" <"$2" | :; exit "${PIPESTATUS[0]}"' _ "$s/cat.elf" "$s/big"
