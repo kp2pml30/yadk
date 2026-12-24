@@ -1,0 +1,13 @@
+import "../../../sx/baseline/proof/objects.mm0";
+import "open.mm0";
+--| The store has 1 object at most for a name, so an object has 1 word
+def lz_storeOnce (H: class) (.o .v .w: set): wff = $ A. o A. v A. w (pr o v e. H /\ pr o w e. H -> v = w) $;
+theorem lz_wordOnce (H X W V: class): $ lz_storeOnce H /\ (lz_word H X W /\ lz_word H X V) -> W = V $;
+--| What the word `W` of the object `X` says of the value `V`
+def lz_aPair (V: class) (.a .c: set): wff = $ E. a E. c V = lm_pair a c $;
+def lz_aTyped (V: class) (.a .c: set): wff = $ E. a E. c V = lp_typed a c $;
+def lz_kind (Y H X V W: class) (.s .n .b .r .g: set): wff = $
+  lz_small Y V W \/ (lz_aPair V /\ W = lz_isPair) \/ (lz_aTyped V /\ W = lz_isTyped) \/
+  E. s E. n ((V = lp_bytes s /\ lz_octets H X s n) /\ W = lz_isBytes n) \/
+  E. n E. b E. r E. g (V = lm_clo n b r g /\ W = lz_isClosure n) $;
+theorem lz_repKind (Y C H W: class) (x v: set): $ lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W) -> lz_kind Y H x v W $;
