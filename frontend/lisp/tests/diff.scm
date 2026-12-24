@@ -7,12 +7,11 @@
 
 (define (lines forms) (foldr (λ (d t) (str (written d) "\n" t)) "" forms))
 # `plus` and so on are for the random programs: with other values than these take ya-lisp gives other results, which are in `differences`.
-# `<` of ya-lisp, and so that of eval.scm, says #t on 2 equal integers below -2^24 + 1
 (define common
 	(lines
 		'((define (integers? a b) (if (integer? a) (if (integer? b) #t (error "no integers")) (error "no integers")))
 			(define (plus a b) (if (integers? a b) (+ a b) 0)) (define (minus a b) (if (integers? a b) (- a b) 0)) (define (times a b) (if (integers? a b) (* a b) 0))
-			(define (level a b) (if (integers? a b) (= a b) 0)) (define (below a b) (if (level a b) #f (< a b)))
+			(define (level a b) (if (integers? a b) (= a b) 0)) (define (below a b) (if (integers? a b) (< a b) 0))
 			(define (is a b) (if (integer? a) (if (integer? b) (= a b) #f) (if (or (symbol? a) (null? a) (boolean? a)) (eq? a b) #f)))
 			(define (size b) (if (bytevector? b) (bytevector-length b) (error "no octets")))
 			(define (at b i) (if (< i (size b)) (bytevector-u8-ref b i) (error "no such octet")))
@@ -57,7 +56,7 @@
 (define (mix s k) (modulo (+ (* (+ s k 1) 6364136223846793005) 1442695040888963407) 18446744073709551616))
 # names that the macros of the 2 preludes use too
 (define pool '(x y l t list loop))
-(define consts '(0 1 2 3 10 -1 255 256 536870911 536870912 16777216 340282366920938463463374607431768211456))
+(define consts '(0 1 2 3 10 -1 255 256 -16777216536870911 536870912 16777216 340282366920938463463374607431768211456))
 (define types '(int bool list fun octets typed))
 (define (random s d env want)
 	(define (r k n) (modulo (quotient (mix s k) 4294967296) n))
