@@ -1,4 +1,4 @@
-import "../../object/proof/runs.mm0";
+import "joined.mm0";
 import "../../amd64-bootstrap/proof/sim/halts.mm0";
 --| By the premises of `cgm_joined`, the output `P` also comes to its end if the program `Q` does: each step of the program is at least 1
 --| and finitely many of the output, whatever the outside answers

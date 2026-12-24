@@ -1,7 +1,8 @@
 import "elf.mm0";
 import "halting.mm0";
 --| No collection goes on forever: if no run of the program with objects whose history stays in `H` is endless or gets stuck in undefined
---| behaviour, then none of the output is or does either, with every layout that has all words of blocks below `C`
+--| behaviour, then none of the output is or does either, with every layout that has all words of blocks below `C`.
+--| It says nothing of a program that can run forever in silence, nor that a `ref_new` succeeds: the program has to end if each fails too
 theorem cgc_lowerHalts (C S G K P B H: class) {l: set} (nil: $ mz e. H $): $
   ((sx_isRoom (sx_room C S G K) /\ sx_isList sxt_OBlock P) /\ cg_program (sx_room C S G K) P = sx_Some B) /\
       yl_halts (yo_start (yod_prog P)) (yo_step (yod_prog P)) H ->
