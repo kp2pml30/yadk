@@ -1,0 +1,13 @@
+import "said.mm0";
+import "copied.mm0";
+--| The octets `T` and `D` are the line of the message `C` up to the octet `j` of `C`: its start
+theorem lz_lineStart (C L: class): $ bytes_seq C L -> io_cat mz lz_head = io_cat lz_head (seq_take C mz) $;
+--| 1 octet more
+theorem lz_lineNext (T D N C L: class) (j: set) {b: set}:
+  $ ((x_seq T /\ bytes_seq D N) /\ io_cat T D = io_cat lz_head (seq_take C j)) /\ (bytes_seq C L /\ (pNat j /\ paLT j L)) ->
+    E. b ((bytes_at C j b /\ yb_bits u8 b) /\ io_cat T (io_cat D (mem_raw_le u1 b)) = io_cat lz_head (seq_take C (pAdd j u1))) $;
+--| Its end, and that what is there until then is a start of the line
+theorem lz_lineEnd (T D N C L: class) (j: set):
+  $ ((x_seq T /\ bytes_seq D N) /\ io_cat T D = io_cat lz_head (seq_take C j)) /\ (bytes_seq C L /\ j = L) ->
+    io_cat T (io_cat D (mem_raw_le u1 sxt_lf)) = lk_said C $;
+theorem lz_linePart (X C L: class) (j: set): $ (bytes_seq C L /\ (pNat j /\ ~ paLT L j)) /\ X = io_cat lz_head (seq_take C j) -> io_starts (lk_said C) X $;

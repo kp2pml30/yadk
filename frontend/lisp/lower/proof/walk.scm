@@ -60,9 +60,9 @@
 
 		# -- The names
 		(theorem F lzNamedKept ((Y C H D N G E class) (bound x t v set)) #"lz_named Y C H D N G /\ lz_keeps G E N -> lz_named Y C H D N E"
-			`(Lsyl lzNamedI (iand ,(fst '(Lsyl lzNamedE anl))
+			`(Lsyl lzNamedI (iand (Lsyl lzNamedOnce anl) (iand ,(fst '(Lsyl lzNamedE anl))
 				(!! iald x (!! iald t (!! iald v (exp ,(note `(Lsyl lz_namedAt (iand ,(fst (up 1)) anr))
-					`(Lsyl (!! lzNameKept z) (iand (iand ,(snd (up 2)) ,(fst 'anr)) ,(snd 'anr)))))))))))
+					`(Lsyl (!! lzNameKept z) (iand (iand ,(snd (up 2)) ,(fst 'anr)) ,(snd 'anr))))))))))))
 		(theorem F lzUnderNot ((N class) (x set)) #"pNat N /\ paLT x N -> ~ lz_free x = ms (lz_free N)"
 			'(Lsyl lzFreeNot (iand (iand anl (Lsyl lzNextOk anl)) anr)))
 		(define F (fold (over-classes '(N)) F (list (list 'lzUnderNot '(x) "pNat N /\\ paLT x N -> ~ lz_free x = ms (lz_free N)"))))

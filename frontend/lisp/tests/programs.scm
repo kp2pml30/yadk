@@ -161,4 +161,5 @@
 				(map (λ (n) (program `(send (grow ,n '())))) '(65536 65537 200000))))
 
 		(define text-of (random-texts (forms shows) '("0" "1" "-1" "2" "3" "10" "536870911" "-536870912") '("*" "quotient" "remainder")))
-		(define (random-program seed i) (text-of (mix seed i)))))
+		# `mix` adds its arguments, so that seeds side by side would have the same programs
+		(define (random-program seed i) (text-of (mix (mix seed 0) i)))))

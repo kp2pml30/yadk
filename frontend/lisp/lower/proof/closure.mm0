@@ -4,14 +4,14 @@ def lz_cutAt (P N S M Z J: class): wff = $ (lz_handed Z N /\ lz_pairs S) /\ skv_
 --| The machine of the dialect is followed, and block 1 gives up where it may
 def lz_inBody (U I T A O W P Y C L N: class): wff = $ (lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\
   (pNat N /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1)) $;
---| The word `V` counts what `Q` counts, and the block `R` is the body `B` of the dialect
+--| The word `V` counts what `Q` counts, and the block `R` is the body `B` of the dialect, if there is one
 def lz_cloWord (Q V: class): wff = $ lz_ofCount Q V /\ (pNat V /\ paLT V word_mod64) $;
-def lz_cloCode (P C B R E: class): wff = $ pr (lz_ofBody B) R e. C /\ skv_is P R (pr lz_sig E) $;
+def lz_cloCode (P C W B R E: class): wff = $ (lz_hasBody W B -> pr (lz_ofBody B) R e. C) /\ skv_is P R (pr lz_sig E) $;
 --| A closure: the word, the address of its code, the environment that the name `G` has
 theorem lz_closureRuns (U I T A O W P Y C L N S M Z Q B G V R E K J: class)
   (hN: $ xSet N $) (hS: $ xSet S $) (hM: $ xSet M $) (hZ: $ xSet Z $) (hQ: $ xSet Q $) (hB: $ xSet B $) (hG: $ xSet G $) (hV: $ xSet V $)
   (hR: $ xSet R $) (hE: $ xSet E $) (hK: $ xSet K $) (hJ: $ xSet J $):
   $ (lz_inBody U I T A O W P Y C L N /\
-      (lz_cutAt P N S M Z (lz_tag N V (lz_setCode N R (lz_setSlot (lz_free N) u1 (lz_free G) (lz_nameIt N J)))) /\ (lz_cloWord Q V /\ lz_cloCode P C B R E))) /\
+      (lz_cutAt P N S M Z (lz_tag N V (lz_setCode N R (lz_setSlot (lz_free N) u1 (lz_free G) (lz_nameIt N J)))) /\ (lz_cloWord Q V /\ lz_cloCode P C W B R E))) /\
     lz_runs U I T P (lz_sim U P Y C L) Y C L (ms N) (yb_set S N yo_any) K J ->
   lz_runs U I T P (lz_sim U P Y C L) Y C L N S (yb_let N (ll_closure Q B G) K) (lz_new N u2 M Z) $;

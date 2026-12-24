@@ -30,7 +30,7 @@
 (define (mm0-text blocks)
 	(str "import \"../../../sx/baseline/proof/blocks.mm0\";\n"
 		"--| Written by `frontend/lisp/tests/blocks.scm`: `lzb_N` is the body of the block `N` of `../runtime.yair`, for all but the last one,\n"
-		"--| and `lz_hasRuntime` says that `P` has these blocks with their types\n"
+		"--| and `P` has these blocks with their types: by `lz_hasLinux` those that read and write, `get` and `put`, by `lz_hasRuntime` the others\n"
 		(fold (λ (out d) (str out (wrap (def-line d) "  "))) "" (runtime-statements blocks))))
 (define (main sys)
 	(let* ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)) (all (yo-host (runtime fs)))

@@ -65,6 +65,10 @@
 		# the bound of sizes, as no program here can reach it
 		(for-each (λ (c) (if (not (eq? (lz-small (number->nat (car c))) (cdr c))) (error "lower: the bound:" (car c))))
 			'((0 . True) (134217727 . True) (134217728 . False)))
+		# 2 blocks with 1 number: the dialect tells them apart by their types
+		(let ((q (cadr (lps-text (nats (string->bytes "(define main ((#lambda (x) (typed (#quote pure) x)) (#quote ())))"))))))
+			(if (eq? (lz-lower run q) 'None) (error "lower: refused:" q))
+			(if (not (eq? (lz-lower run `(Cons (lbRest ,(number->nat 1) Nil (ltReturn ,(number->nat 2) ,(number->nat 0))) ,q)) 'None)) (error "lower: 2 blocks with 1 number:" q)))
 		(debug-print "lower: " (length ends) " with 1 end, " (length outside) " with the world, " (length swept) " swept, " (length refusals) " refused: OK")
 		(debug-print "lower: random " (tally (map (λ (i) (calmly (random-program seed i))) (iota 0 1 count))))
 		0))

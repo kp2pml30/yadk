@@ -1,24 +1,23 @@
 import "errors.mm0";
---| Where the machine ends with an error, Linux has the calls that tell it and exit with 1
-theorem lz_tellErr (M L: class) {s c g: set}: $ pr s (pr (lm_err c) mz) e. M /\ bytes_seq c L -> lz_mayTell (lz_callStep lz_linuxCalls M) s c g $;
-theorem lz_tellAny (M: class) {s g: set}: $ lz_mayFail M s -> lz_mayTellAny (lz_callStep lz_linuxCalls M) s g $;
+--| From the state `s` the steps `T` tell any message by the `put` of `P`, whatever was called before
+def lz_canTell (V P T s: class) (.g: set): wff = $ A. g lz_mayTellAny V P T s g $;
 theorem lz_worldBuffer (Y C L H M Z: class) {u: set}: $ xSet M /\ lz_world lz_linuxBuffer Y C L H M Z -> E. u lz_hasBuffer H M Z u $;
---| The blocks of the errors on Linux, and the jumps to them
-theorem lz_inNoProcedure (I P Y C L H M G W: class) (z: set) {s: set}:
-  $ (lz_hasRuntime P /\ lz_mayFail W s) /\ (lz_world lz_linuxBuffer Y C L H M z /\ skv_is G u1 (pr yo_any z)) ->
-    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls W) P Y C L H M G lzb_50 s $;
-theorem lz_inWrongCount (I P Y C L H M G W: class) (z: set) {s: set}:
-  $ (lz_hasRuntime P /\ lz_mayFail W s) /\ (lz_world lz_linuxBuffer Y C L H M z /\ skv_is G u1 (pr yo_any z)) ->
-    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls W) P Y C L H M G lzb_51 s $;
-theorem lz_inWrongArgument (I P Y C L H M G W: class) (z: set) {s: set}:
-  $ (lz_hasRuntime P /\ lz_mayFail W s) /\ (lz_world lz_linuxBuffer Y C L H M z /\ skv_is G u1 (pr yo_any z)) ->
-    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls W) P Y C L H M G lzb_52 s $;
-theorem lz_goNoProcedure (I P Y C L H M G W A: class) (z: set) {s: set} (hA: $ xSet A $):
-  $ (lz_hasRuntime P /\ lz_mayFail W s) /\ (lz_world lz_linuxBuffer Y C L H M z /\ skv_is G A (pr yo_any z)) ->
-    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls W) P Y C L H M G (yb_jump (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (sxd_from1 (sxd_cons A mz))) s $;
-theorem lz_goWrongCount (I P Y C L H M G W A: class) (z: set) {s: set} (hA: $ xSet A $):
-  $ (lz_hasRuntime P /\ lz_mayFail W s) /\ (lz_world lz_linuxBuffer Y C L H M z /\ skv_is G A (pr yo_any z)) ->
-    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls W) P Y C L H M G (yb_jump (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (sxd_from1 (sxd_cons A mz))) s $;
-theorem lz_goWrongArgument (I P Y C L H M G W A: class) (z: set) {s: set} (hA: $ xSet A $):
-  $ (lz_hasRuntime P /\ lz_mayFail W s) /\ (lz_world lz_linuxBuffer Y C L H M z /\ skv_is G A (pr yo_any z)) ->
-    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls W) P Y C L H M G (yb_jump (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (sxd_from1 (sxd_cons A mz))) s $;
+--| The blocks of the errors, and the jumps to them
+theorem lz_inNoProcedure (V I T P Y C L H M G: class) (z: set) {s: set}:
+  $ (lz_hasRuntime P /\ lz_canTell V P T s) /\ (lz_world lz_linuxBuffer Y C L H M z /\ skv_is G u1 (pr yo_any z)) ->
+    lz_goes lz_linuxBuffer I T P Y C L H M G lzb_50 s $;
+theorem lz_inWrongCount (V I T P Y C L H M G: class) (z: set) {s: set}:
+  $ (lz_hasRuntime P /\ lz_canTell V P T s) /\ (lz_world lz_linuxBuffer Y C L H M z /\ skv_is G u1 (pr yo_any z)) ->
+    lz_goes lz_linuxBuffer I T P Y C L H M G lzb_51 s $;
+theorem lz_inWrongArgument (V I T P Y C L H M G: class) (z: set) {s: set}:
+  $ (lz_hasRuntime P /\ lz_canTell V P T s) /\ (lz_world lz_linuxBuffer Y C L H M z /\ skv_is G u1 (pr yo_any z)) ->
+    lz_goes lz_linuxBuffer I T P Y C L H M G lzb_52 s $;
+theorem lz_goNoProcedure (V I T P Y C L H M G A: class) (z: set) {s: set} (hA: $ xSet A $):
+  $ (lz_hasRuntime P /\ lz_canTell V P T s) /\ (lz_world lz_linuxBuffer Y C L H M z /\ skv_is G A (pr yo_any z)) ->
+    lz_goes lz_linuxBuffer I T P Y C L H M G (yb_jump (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (sxd_from1 (sxd_cons A mz))) s $;
+theorem lz_goWrongCount (V I T P Y C L H M G A: class) (z: set) {s: set} (hA: $ xSet A $):
+  $ (lz_hasRuntime P /\ lz_canTell V P T s) /\ (lz_world lz_linuxBuffer Y C L H M z /\ skv_is G A (pr yo_any z)) ->
+    lz_goes lz_linuxBuffer I T P Y C L H M G (yb_jump (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (sxd_from1 (sxd_cons A mz))) s $;
+theorem lz_goWrongArgument (V I T P Y C L H M G A: class) (z: set) {s: set} (hA: $ xSet A $):
+  $ (lz_hasRuntime P /\ lz_canTell V P T s) /\ (lz_world lz_linuxBuffer Y C L H M z /\ skv_is G A (pr yo_any z)) ->
+    lz_goes lz_linuxBuffer I T P Y C L H M G (yb_jump (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (sxd_from1 (sxd_cons A mz))) s $;
