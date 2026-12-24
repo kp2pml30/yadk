@@ -26,6 +26,12 @@ if "$lisp" -I "$s" -I . -I elab backend/amd64-bootstrap/proof/export/mm0.scm >"$
 	cat "$s/log" >&2
 	exit 1
 fi
+# the ELF that is proved to end does, with what the client gets from the module
+"$lisp" -I . -I elab elab/tests/sx-export/link.scm "$s/link"
+chmod +x "$s/link"
+got=0
+"$s/link" || got=$?
+if [ "$got" != 3 ]; then echo "sx-export: the linked example exits with $got, not 3" >&2; exit 1; fi
 # a name declared in 2 units of 1 import tree clashes once both are imported
 dups=$(cat bootstrap/sx/enc/*.mm0 bootstrap/sx/rec/*.mm0 bootstrap/sx/export/*.mm0 bootstrap/sx/pilot/*.mm0 bootstrap/sx-compiler/rec/*.mm0 bootstrap/sx-compiler/export/*.mm0 bootstrap/sx-compiler/export/*/*.mm0 |
 	grep -oE '^(def|theorem|term|axiom) [A-Za-z0-9_]+' | awk '{print $2}' | sort | uniq -d)
