@@ -110,6 +110,16 @@
 			(outcome value1 7 'w1 '(word_div x1 (pow2 k1) z1)
 				(λ (n rel)
 					`(!! word_quoUniqueD r s (Lsyl abpD_divNat ,rel) ,z1-nat ,(pth known-bits 'anr 'anl) ,rel ,(snd known)))))
+		(theorem F skvMulE ((G class) (a b w x y z v set)) (fun2 "yb_mul" "w" "paRem (pMul x y) (pow2 w) z")
+			(outcome values2 8 'w1 '(paRem (pMul x1 y1) (pow2 w1) z1) same-rem))
+		(theorem F skvDivuE ((G class) (a b w x y z v set) (bound r s set)) (fun2 "yb_divu" "w" "word_div x y z")
+			(outcome values2 9 'w1 '(word_div x1 y1 z1)
+				(λ (n rel)
+					`(!! word_quoUniqueD r s (Lsyl abpD_divNat ,rel) ,z1-nat ,(pth known-bits 'anr 'anl) ,rel ,(snd known)))))
+		(theorem F skvRemuE ((G class) (a b w x y z v set)) (fun2 "yb_remu" "w" "(pNat y /\\ paRem x y z)")
+			(outcome values2 10 'w1 '(paRem x1 y1 z1)
+				(λ (n rel)
+					`(Lmpd ,(pth known 'anr 'anr) (Lmpd ,rel (Lmpd ,(pth known-bits 'anr 'anl) (Lmpd ,z1-nat (Lsyl word_remUnique ,(pth known 'anr 'anl)))))))))
 
 		(theorem F skvIntI ((F G N class) (z set) (hN #"xSet N")) #"yb_bits N z /\ (yb_int2 F G N z \/ yb_int1 F G N z) -> yb_int F G (pr (yb_bv N) z)"
 			(put-names '() `((n1 hN) (z1 ,V))
@@ -134,6 +144,12 @@
 			(int-op-of 2 (num 1) `(Lsyl abp_int2Eq (iand ,at2-given ,(pth 'anr 'anr 'anr))) 'skvEqE))
 		(theorem F skvLtuS ((P H M G class) (a b w x y z set) (bound v i n e set)) (op2 "yb_ltu" "u1" "(paLT x y /\\ z = u1 \\/ ~ paLT x y /\\ z = mz)")
 			(int-op-of 2 (num 1) `(Lsyl abp_int2Ltu (iand ,at2-given ,(pth 'anr 'anr 'anr))) 'skvLtuE))
+		(theorem F skvMulS ((P H M G class) (a b w x y z set) (bound v i n e set)) (op2 "yb_mul" "w" "paRem (pMul x y) (pow2 w) z")
+			(int-op 2 `(Lsyl abp_int2Mul (iand ,at2-given ,(pth 'anr 'anr 'anr))) 'skvMulE))
+		(theorem F skvDivuS ((P H M G class) (a b w x y z set) (bound v i n e r s set)) (op2 "yb_divu" "w" "word_div x y z")
+			(int-op 2 `(Lsyl abp_int2Divu (iand ,at2-given ,(pth 'anr 'anr 'anr))) '(!! skvDivuE r s)))
+		(theorem F skvRemuS ((P H M G class) (a b w x y z set) (bound v i n e set)) (op2 "yb_remu" "w" "(pNat y /\\ paRem x y z)")
+			(int-op 2 `(Lsyl abp_int2Remu (iand ,at2-given ,(pth 'anr 'anr 'anr 'anr))) 'skvRemuE))
 
 		# The same at classes: SPECS names the operands, the goal is the op's statement WHOLE -> GOAL at these names
 		(define (at-names specs whole goal small)
@@ -153,6 +169,16 @@
 			#"(xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\ (yb_bits W Z /\ paRem (pAdd Z Y) (pow2 W) X)) -> skv_op P (yb_sub A B) H M G (pr (yb_bv W) Z) H M"
 			(public2 'yb_sub 'w '(paRem (pAdd z y) (pow2 w) x)
 				`(Lsyl (!! skvSubS v i n e) (iand anl (iand ,(fst 'anr) (iand ,(pth 'anr 'anr 'anl) (iand ,(pth 'anr 'anl 'anr) ,(pth 'anr 'anr 'anr))))))))
+		(theorem F pub skv_opMul ((P H M G A B W X Y Z class) (hW #"xSet W"))
+			#"(xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\ (yb_bits W Z /\ paRem (pMul X Y) (pow2 W) Z)) -> skv_op P (yb_mul A B) H M G (pr (yb_bv W) Z) H M"
+			(public2 'yb_mul 'w '(paRem (pMul x y) (pow2 w) z) '(!! skvMulS v i n e)))
+		(theorem F pub skv_opDivu ((P H M G A B W X Y Z class) (hW #"xSet W"))
+			#"(xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\ (yb_bits W Z /\ word_div X Y Z)) -> skv_op P (yb_divu A B) H M G (pr (yb_bv W) Z) H M"
+			(public2 'yb_divu 'w '(word_div x y z) '(!! skvDivuS v i n e r s)))
+		(theorem F pub skv_opRemu ((P H M G A B W X Y Z class) (hW #"xSet W"))
+			#"(xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\ (yb_bits W Z /\ paRem X Y Z)) -> skv_op P (yb_remu A B) H M G (pr (yb_bv W) Z) H M"
+			(public2 'yb_remu 'w '(paRem x y z)
+				`(Lsyl (!! skvRemuS v i n e) (iand anl (iand ,(fst 'anr) (iand ,(pth 'anr 'anr 'anl) (iand ,(pth 'anr 'anl 'anr 'anr) ,(pth 'anr 'anr 'anr))))))))
 
 		# The word of a test, of 1 bit
 		(theorem F skvWidth1 () #"(pNat u1 /\ paLT mz u1) /\ ~ paLT u40 u1" (proof (by lia)))
