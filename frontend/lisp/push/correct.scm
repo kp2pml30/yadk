@@ -19,8 +19,8 @@
 		(define F (unit "frontend/lisp/push/correct"))
 		(import-unit F frontend/lisp/push/reads:F)
 		(import-unit F frontend/lisp/push/codes:F)
-		(import-unit F frontend/lisp/push/export/text:F)
 		(import-unit F frontend/lisp/push/simulates:F)
+		(import-unit F frontend/lisp/push/export/text:F)
 		(import-unit F frontend/lisp/source/one-program:F)
 		(import-unit F backend/amd64-bootstrap/proof/sx/oct:F)
 
