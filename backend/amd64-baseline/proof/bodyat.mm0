@@ -1,0 +1,30 @@
+import "opstate.mm0";
+import "facts.mm0";
+import "meets.mm0";
+--| `abl_atBody` with its places `S`, its widths `D`, and the code of `J` from `I` to `E`, whose address is `Q`, by the sizes `Z`
+def abj_site (V B Ls M G J I R K S D E Q Z: class): wff = $
+  (((abl_mem (x_len V) V M R K /\ pNat I) /\ (abl_fits B J S D /\ abl_widths D G)) /\ (abl_names Ls S R K G /\ abl_words (sx_arg1 S) R)) /\
+  (((sx_isNat Q /\ sx_isSizes Z) /\ (natv Q = pAdd u400000 E /\ paLT (natv Q) u10000000)) /\
+    (abl_arms Z (bl_sizes J S) /\ abl_text V E (bl_code J S Z Ls Q) I mz)) $;
+theorem abj_siteIs (V B Ls M G J I R K S D E Q Z: class): $ abj_site V B Ls M G J I R K S D E Q Z <->
+  (((abl_mem (x_len V) V M R K /\ pNat I) /\ (abl_fits B J S D /\ abl_widths D G)) /\ (abl_names Ls S R K G /\ abl_words (sx_arg1 S) R)) /\
+  (((sx_isNat Q /\ sx_isSizes Z) /\ (natv Q = pAdd u400000 E /\ paLT (natv Q) u10000000)) /\
+    (abl_arms Z (bl_sizes J S) /\ abl_text V E (bl_code J S Z Ls Q) I mz)) $;
+theorem abj_siteAt (H: wff) (V B L Ls M G J X: class) (i r k: set) {s d e q z: set}
+  (hf: $ H -> abj_facts V B L Ls $)
+  (h: $ H /\ abj_site V B Ls M G J i r k s d e q z -> abl_go (x_len V) X (x_addr i) r k $):
+  $ H -> abl_atBody (x_len V) V B Ls M G J i r k -> abl_go (x_len V) X (x_addr i) r k $;
+--| The code there is that of the instructions `A` before the octets `T`: it is enough what these do
+theorem abj_siteGo (V B L Ls M G J X A T I R K S D E Q Z: class):
+  $ ((abj_facts V B L Ls /\ abj_site V B Ls M G J I R K S D E Q Z) /\ (bl_code J S Z Ls Q = ab_puts A Ls T /\ (sx_isList abs_ins A /\ sx_isList abs_byte T))) /\
+    abl_does (x_len V) X V E Ls T A R K -> abl_go (x_len V) X (x_addr I) R K $;
+--| `abl_bodyOk` where the bottom waits at `J`, and only for the names with which it goes on
+theorem abj_bodyAt (H: wff) (V B L Ls J: class) {m g b w i r k: set}
+  (h: $ (H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L -> abl_atBody (x_len V) V B Ls m g J i r k ->
+    abl_go (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) b) (x_addr i) r k $): $ H -> abl_bodyOk (x_len V) V B L Ls J $;
+--| The same where `J` is only an end
+theorem abj_endAt (H: wff) (V B L Ls J: class) {m g b w s d e q z i r k: set}
+  (hf: $ H -> abj_facts V B L Ls /\ sx_isBTerm J $)
+  (hc: $ H /\ abj_site V B Ls m g J i r k s d e q z -> bl_code J s z Ls q = ab_puts (bl_end s J Ls q) Ls sx_Nil $)
+  (h: $ ((H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L) /\ abj_site V B Ls m g J i r k s d e q z ->
+    abl_does (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) b) V e Ls sx_Nil (bl_end s J Ls q) r k $): $ H -> abl_bodyOk (x_len V) V B L Ls J $;
