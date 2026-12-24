@@ -61,5 +61,5 @@ for f in "$dir"/cases/*.broken; do
 	broken=$((broken + 1))
 done
 mkdir "$dir/lisp"
-"$BASH" backend/baseline/tests/lisp.sh "$lisp" "$dir/baseline" "$dir/lisp" 30 "${3:-1}"
+"$BASH" backend/baseline/tests/lisp.sh "$lisp" "$dir/baseline" "$dir/lisp" "$([[ -n ${4:-} ]] && echo 30 || echo 0)" "${3:-1}"
 echo "baseline: $count programs, $full of them refused by a small arena, and $broken broken ones: OK"

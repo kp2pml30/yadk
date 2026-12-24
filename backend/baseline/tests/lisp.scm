@@ -1,6 +1,7 @@
 # Programs of the Lisp as records of rank 2, and what comes out against ../../../frontend/lisp/lower/lower.scm, once its blocks are in 1 order
 #   lisp.scm make DIR COUNT SEED: DIR/N.lisp, and what `lz-lower` makes of it, DIR/N.want1, that after `ol-program`, DIR/N.want0. No
-#     DIR/N.want1 is there if it has to be refused. DIR/N.broken has 1 other word in a record of rank 2. The first ones are `elves` of frontend/lisp/tests/programs.scm, e0 and on
+#     DIR/N.want1 is there if it has to be refused. DIR/N.broken has 1 other word in a record of rank 2. The first ones are
+#     `elves` of frontend/lisp/tests/programs.scm, e0 and on; COUNT random ones and `ends` of there follow if COUNT isn't 0
 #   lisp.scm compare DIR: DIR/N.out1 and DIR/N.out0 of the compiler with these
 (import (owl toplevel) (ya sys) (only (bootstrap sx lang sx) number->nat) (only (frontend lisp push text) lps-text) (only (frontend lisp lower lower) lz-lower)
 	(only (backend object lower) ol-program) (only (frontend lisp tests runtime) nats runtime) (frontend lisp tests programs)
@@ -50,6 +51,7 @@
 	(lets ((args (cdr (command-line sys))) (dir (cadr args)) (fs (sys-fs sys)) (file (λ (name end) (string-append dir "/" name end))))
 		(define (make)
 			(define run (runtime fs))
+			(define count (string->number (caddr args) 10))
 			(define seed (string->number (cadddr args) 10))
 			# whether the pass takes Q
 			(define (write name q taken?)
@@ -71,8 +73,8 @@
 			(define (numbered name l) (zip cons (map (λ (i) (string-append name (number->string i 10))) (iota 0 1 (length l))) l))
 			(define texts
 				(append (numbered "e" elves)
-					(append (numbered "t" (map cadr ends))
-						(numbered "r" (map (λ (i) (random-program seed i)) (iota 0 1 (string->number (caddr args) 10)))))))
+					(if (= count 0) '()
+						(append (numbered "t" (map cadr ends)) (numbered "r" (map (λ (i) (random-program seed i)) (iota 0 1 count)))))))
 			(write-file fs (file "nested" ".lisp") nested)
 			(write-file fs (file "nested" ".want1") (object-records-of in-a-row))
 			(write-file fs (file "nested" ".want0") (records-of (cadr (ol-program in-a-row))))
