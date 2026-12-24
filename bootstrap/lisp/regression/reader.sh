@@ -38,4 +38,5 @@ printf '(define (main sys) 0) # last' >"$scratch/comment.scm"
 
 # A program may start with a #! line
 printf '#!/usr/bin/env ya-lisp\n(define (main sys) (debug-print "hashbang") 0)\n' >"$scratch/hashbang.scm"
-[[ $("$lisp" "$scratch/hashbang.scm" 2>&1) == hashbang ]]
+out=$("$lisp" "$scratch/hashbang.scm" 2>&1)
+[[ $out == hashbang ]]
