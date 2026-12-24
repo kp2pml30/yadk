@@ -6,6 +6,7 @@ lisp=${1:-ya-lisp} seed=${2:-1} count=${3:-300} jobs=${4:-1}
 cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
+"$lisp" -I . frontend/lisp/tests/names.scm
 "$lisp" -I . frontend/lisp/tests/read-diff.scm "$seed" $((count * 10)) frontend/lisp/*/*.scm
 "$lisp" -I . frontend/lisp/tests/diff.scm "$dir" "$seed" "$count"
 # Per program: N.want has the status, how it ends and the output; N.said, where the meaning fixes it, all of stderr; N.full, that

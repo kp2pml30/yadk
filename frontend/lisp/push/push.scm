@@ -7,7 +7,7 @@
 (define-library (frontend lisp push push)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (frontend lisp push datum)
 		(frontend lisp push read))
-	(export lisp-push lps-push lps-text)
+	(export lisp-push lps-globals lps-push lps-text lps-word)
 	(begin
 		(define-sx lisp-push (lisp-read)
 			# what the first name of a list stands for

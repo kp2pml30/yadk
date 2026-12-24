@@ -2,7 +2,7 @@
 # `pr A B` is `(A . B)`, a number is one, and a map is a list of `(NAME . VALUE)`, or 0 where it is `mz`
 (define-library (frontend lisp tests decode)
 	(import (owl toplevel) (only (owl sexp) read-ll))
-	(export decoder)
+	(export caller decoder entries nat)
 	(begin
 		(define files
 			'("logic/word/widths.mm0" "model/yair/bottom/machine.mm0" "frontend/lisp/source/machine.mm0" "frontend/lisp/source/primitives.mm0"
@@ -73,8 +73,8 @@
 						(else (and (eq? (car x) (car p)) (bind-all (cdr p) (cdr x) env))))))
 			(and (= (length ps) (length xs)) (fold bind env (zip cons ps xs))))
 
-		# from the files of the system FS a function from the blocks of SX to the program of the dialect, `(NUMBER TYPES . BODY)` of each
-		(define (decoder fs)
+		# from the FILES of the system FS the function `(call F ARGUMENTS)` of what they define; MORE does as `basic`, before it
+		(define (caller fs files more)
 			(define rules
 				(fold (λ (t r) (put t (car r) (append (get t (car r) '()) (list (cdr r))))) empty
 					(foldr append '() (map (λ (f) (rules-of (or (read-file-string fs f) (error "cannot read" f)))) files))))
@@ -83,11 +83,15 @@
 					(call (car t) (map (λ (x) (value x env)) (cdr t)))
 					(let ((x (get env t rules))) (if (eq? x rules) (call t '()) x))))
 			(define (call f xs)
-				(let ((g (get basic f #false)))
+				(let ((g (or (get more f #false) (get basic f #false))))
 					(if g
 						(apply g xs)
 						(let loop ((l (get rules f '())))
 							(if (null? l) (error "no equation for" (cons f xs))
 								(let ((env (bind-all (caar l) xs constants)))
 									(if env (value (cadar l) env) (loop (cdr l)))))))))
-			(λ (blocks) (entries (call 'lpd_prog (list blocks)))))))
+			call)
+		# a function from the blocks of SX to the program of the dialect, `(NUMBER TYPES . BODY)` of each
+		(define (decoder fs)
+			(let ((call (caller fs files empty)))
+				(λ (blocks) (entries (call 'lpd_prog (list blocks))))))))
