@@ -94,10 +94,17 @@
 		(theorem F abj_forkIns ((V Ls T J U S W P Y R Q E I class)) (s fork " -> sx_isList abs_ins " fork-jump " /\\ (sx_isList abs_byte " arms-text " /\\ sx_isList abs_byte " behind ")")
 			(let ((jcc `(Lsyl abg_jccB (iand ,byte (Lsyl bl_totalTy ,y-t)))) (both `(sxn_syl3 list_appendTy (Lsyl anl abj_forkBytes) (Lsyl anr abj_forkBytes) (La1i abs_byteSized))))
 				`(iand ,jcc (iand ,both ,(mp* 'abs_putsB jcc labels lb both)))))
-		(define world #"((xSet V /\ elf_image K N = V) /\ (mem_raw_readable K u10000000 u10000 /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))))")
-		(theorem F abj_forkGo ((N X V Ls T J U S W P Y R Q E I O K class))
-			(s "(" fork " /\\ " world ") /\\ abl_does N X V E Ls " behind " T O K -> abl_go N X (x_addr I) O K")
-			(let ((g (λ (p) `(Lsyl ,p ,(pth 'anl 'anl)))))
-				`(Lmpd (iand (iand (iand ,(pth 'anl 'anr) (iand ,(g (pth 'anl 'anr 'anl)) ,(g '(Lsyl anr (Lsyl anr abj_forkIns))))) ,(g ins)) (iand ,(g nI) ,(g text)))
-					(Lsyl abl_doesAt anr))))
+		(theorem F abj_forkEnd ((V Ls T J U S W P Y R Q E I class)) (s fork " -> pNat E")
+			(let ((ends '(Lsyl anl abj_forkEnds)))
+				`(mpbid (Lsyl bNatCong ,(snd ends)) (sylc pAddNat ,(fst ends) (Lsyl natvNat (sylc list_lenTy ,(mp* 'bl_codeTy w-t p-t r-t labels nQ) (La1i sxt_NatSized)))))))
+		# the jump is taken if and only if p holds
+		(theorem F abj_forkSure ((N X V Ls T J U S W P Y R Q E I class) (p wff) (r k set))
+			(s "((" fork " /\\ ((cpu_taken (natv J) (x_reg r x_flags) \\/ cpu_kept (natv J) (x_reg r x_flags)) /\\ "
+				"((cpu_taken (natv J) (x_reg r x_flags) -> p) /\\ (cpu_kept (natv J) (x_reg r x_flags) -> ~ p)))) /\\ "
+				"((p -> abl_does N X V E Ls " fork-second " sx_Nil r k) /\\ (~ p -> abl_does N X V " fork-middle " Ls " fork-first " sx_Nil r k))) -> "
+				"abl_does N X V E Ls " behind " sx_Nil r k")
+			(let ((g (pth 'anl 'anl)) (flags (pth 'anl 'anr)))
+				`(Lsyl abj_putsDoes (iand (iand (Lsyl (Lsyl anl abj_forkIns) ,g) (Lsyl (Lsyl anl (Lsyl anr abj_forkIns)) ,g))
+					(Lsyl abj_forkDoes (iand (iand ,g ,(fst flags))
+						(iand (syld ,(pth flags 'anr 'anl) ,(pth 'anr 'anl)) (syld ,(pth flags 'anr 'anr) ,(pth 'anr 'anr)))))))))
 ))
