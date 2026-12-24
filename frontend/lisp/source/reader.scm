@@ -34,7 +34,7 @@
 		(define (line-end? c) (or (= c 10) (= c 13)))
 		(define special? (one-of "!$%&*+-./:<=>?@^_~"))
 		(define (decimal? c) (<= 48 c 57))
-		(define (letter? c) (or (<= 65 c 90) (<= 97 c 122)))
+		(define (letter? c) (or (<= 65 c 90) (<= 97 c 122) (eq? c #\_)))
 		(define (inner? c) (or (> c 127) (decimal? c) (letter? c) (special? c)))
 		(define (sign? c) (or (eq? c #\+) (eq? c #\-)))
 		(define (digit base c)
