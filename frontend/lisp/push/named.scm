@@ -6,9 +6,8 @@
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(backend object proof eval)
 		(frontend sx text terms)
-		(only (frontend sx source tac) tset)
 		(only (frontend lisp push ops) use-all)
-		(rename (only (frontend lisp push places) F mp* head-ne in-class list-ind names-sized) (F places)))
+		(rename (only (frontend lisp push places) F mp* list-ind names-sized) (F places)))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/named"))
@@ -81,11 +80,8 @@
 						,(either (snd 'anr) (never (tr (sym (snd (down 'anr))) (fst (fst (snd 'anr))))))))))
 
 		# -- Lists behind each other
-		(define cons-set '(Lsyl sx_indSet lwiFrameCons))
 		(define (frame-1 p) `(Lsyl lwiFrameCons (iand ,p (La1i sx_isList_Nil))))
-		(define (put a x) `(list_append ,a (sx_Cons ,x (sx_Nil))))
 		(define (sized-cons p) `(Lsyl ,names-sized (Lsyl lwiFrameCons ,p)))
-		(def F local lwnApp ((A B class)) class #"list_append A B")
 		(theorem F lwnAppC ((A B C D class)) #"A = C /\ B = D -> list_append A B = list_append C D" (proof (by congr)))
 		(theorem F lwnAppCons ((X L B class)) #"lwiCons X L /\ lwiFrame B -> list_append (sx_Cons X L) B = sx_Cons X (list_append L B)"
 			`(Lsyl abs_appCons (iand ,(sized-cons 'anl) (iand (Lsyl lwiElSet ,(fst 'anl)) (iand ,(is-set (snd 'anl)) ,(is-set 'anr))))))
@@ -235,7 +231,6 @@
 		(theorem F lwnAppRight ((A class)) #"lwiFrame A -> list_append A sx_Nil = A" (list-ind 'lwnRightC 'lwnRightNil 'lwnRightCons))
 		(def F local lwnGives ((D A M K class)) wff #"(lwiFrame K /\ M = list_append A K) /\ (lwnApart A K /\ lwnPuts D K)")
 		(theorem F lwnGivesC ((D A M K L class)) #"K = L -> (lwnGives D A M K <-> lwnGives D A M L)" (proof (by congr)))
-		(theorem F lwnGivesDC ((D C A M K class)) #"D = C -> (lwnGives D A M K <-> lwnGives C A M K)" (proof (by congr)))
 		(def F local lwnMore ((D A M class) (dummy k set)) wff #"E. k lwnGives D A M k")
 		(theorem F lwnMoreIn ((D A M K class)) #"lwnGives D A M K -> lwnMore D A M"
 			`(!! opsUse k1 ,(is-set (fst (fst 'Lid))) ,(ex '(k1) '(mpbird (Lsyl lwnGivesC anr) anl))))

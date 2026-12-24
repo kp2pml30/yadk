@@ -52,9 +52,6 @@
 		(theorem F lwiScopeCons ((L S class)) #"lwiConsS L S -> lwiScope (sx_Cons L S)" (mp* 'sx_isList_Cons '(Lsyl sx_isList_el anl) 'anr))
 		(theorem F lwiIndexNil ((W J class)) #"lwiWord W /\ sx_isNat J -> lps_index W sx_Nil J = sx_None"
 			(mp* 'lwiIndexNilE (is-set 'anl) (is-set 'anr) `(Lsyl ,names-sized (La1i sx_isList_Nil))))
-		(define cons-index
-			(mp* 'lwiIndexConsE (is-set (fst 'anl)) (el-set (fst (snd 'anl))) (is-set (snd (snd 'anl))) (is-set (snd 'anl))
-				`(Lsyl ,names-sized (Lsyl lwiFrameCons (Lsyl anr anl)))))
 		(theorem F lwiIndexCons ((W X L J class))
 			#"(lwiWord W /\ lwiCons X L) /\ sx_isNat J -> lps_index W (sx_Cons X L) J = ws_if (X = sx_Some W) (sx_Some J) (lps_index W L (nat_inc J))"
 			(mp* 'lwiIndexConsE (is-set (fst 'anl)) (el-set (fst (snd 'anl))) (is-set (snd (snd 'anl))) (is-set 'anr)

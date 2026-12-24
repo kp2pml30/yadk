@@ -198,20 +198,16 @@
 		(define step '(:steps (by decide lt_free (same lwqFreeC))))
 		(theorem F lwqNoneStep ((y i set)) #"mz = mz /\ y = pr lm_nil (pr lm_qEnd mz) -> loParams i y" step)
 		(theorem F lwqParamsNone () #"lt_params lm_nil lm_qEnd mz" `(ax_mp mEqId ,(close-0 'loParamsAt 'lwqNoneStep '((0 . 0) (0 . 0) . 0))))
-		(theorem F lwqMoreStep ((x d q t s c z y i set))
-			#"((((((lt_free x /\ ~ x ec. t) /\ s = lt_add t x) /\ c = pr d (pr q t)) /\ z = pr d (pr q t)) /\ y = pr (lm_pair x d) (pr (lm_qArg x q) s)) /\ c es. i) /\ z es. i -> loParams i y"
+		(theorem F lwqMoreStep ((x d q t c z y i set))
+			#"(((((lt_free x /\ ~ x e. t) /\ c = pr d (pr q t)) /\ z = pr d (pr q t)) /\ y = pr (lm_pair x d) (pr (lm_qArg x q) (lt_add t x))) /\ c es. i) /\ z es. i -> loParams i y"
 			step)
 		(define add-set '(lnAddSet xSetS xSetS))
-		(theorem F lwqParamsSet ((x d q t s set)) #"((lt_free x /\ ~ x ec. t) /\ s = lt_add t x) /\ lt_params d q t -> lt_params (lm_pair x d) (lm_qArg x q) s"
-			(close-1 'loParamsAt 'lwqMoreStep '((2 x . d) (2 x . q) . s) 'anl 'anr))
-		(theorem F lwqParamsC ((D Q T A B C class)) #"D = A /\ (Q = B /\ T = C) -> (lt_params D Q T <-> lt_params A B C)" (proof (by congr)))
 		(theorem F lwqParamsMore ((x d q t set)) #"(lt_free x /\ ~ x e. t) /\ lt_params d q t -> lt_params (lm_pair x d) (lm_qArg x q) (lt_add t x)"
-			`(!! opsUse s1 (La1i ,add-set) (mpbid (Lsyl lwqParamsC (iand ,refl (iand ,refl anr)))
-				(Lsyl lwqParamsSet (iand (iand (iand ,(fst (fst 'anl)) (mtbid (La1i (ibii sx_elAt sx_elOf)) ,(snd (fst 'anl)))) anr) ,(snd 'anl))))))
+			(close-1 'loParamsAt 'lwqMoreStep `((2 x . d) (2 x . q) . ,(the '(lt_add t x) add-set)) 'anl 'anr))
+		(theorem F lwqParamsC ((D Q T A B C class)) #"D = A /\ (Q = B /\ T = C) -> (lt_params D Q T <-> lt_params A B C)" (proof (by congr)))
 
 		# -- No names
 		(theorem F lwqKeptOf ((Q T class) (x set)) #"lwqKept Q T -> ~ x e. T -> lwxKeeps Q x" (use-all '(x1) '(x) 'lwqKeepC))
-		(theorem F lwqFitC ((D L Q T C K class)) #"D = C /\ L = K -> (lwqFit D L Q T <-> lwqFit C K Q T)" (proof (by congr)))
 		(theorem F lwqLenZero () #"natv (list_len sx_Nil) = mz" `(mEqTr (ax_mp (ax_mp (ax_mp sx_isList_Nil ,names-sized) lwiLenNil) natvEq) natv_Z))
 		(theorem F lwqOnlyNone ((W class)) #"lwqOnlyAt sx_Nil mz W" `(ibid (La1i (La1i lnNot0)) (exp (Lsyl lwiIndexNil (iand anl ,z-nat)))))
 		(theorem F lwqPlaceNone ((Q W J class)) #"lwqPlace Q sx_Nil W J" `(sylc absurd (La1i lwiNoSome) ,(tr (sym `(Lsyl lwiIndexNil (iand anl ,z-nat))) 'anr)))
