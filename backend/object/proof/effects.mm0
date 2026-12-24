@@ -8,6 +8,12 @@ theorem obl_readDoes (P D Q L X A N V H2 M2: class) (t m g h n v p q e: set) (hX
 theorem obl_writeDoes (P D Q L X A N V H2 M2: class) (t m g h n v p q e: set) (hX: $ xSet X $) (hA: $ xSet A $) (hN: $ xSet N $):
   $ obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (linux_amd64_write X A N) h n g V H2 M2 e ->
     obl_callDoes P D Q L (linux_amd64_write (ms (ms X)) (ms (ms A)) (ms (ms N))) (linux_amd64_write X A N) t m g h n v p q $;
+theorem obl_fdReadDoes (P D Q L X A N V H2 M2: class) (t m g h n v p q e: set) (hX: $ xSet X $) (hA: $ xSet A $) (hN: $ xSet N $):
+  $ obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (wasip1_read X A N) h n g V H2 M2 e ->
+    obl_callDoes P D Q L (wasip1_read (ms (ms X)) (ms (ms A)) (ms (ms N))) (wasip1_read X A N) t m g h n v p q $;
+theorem obl_fdWriteDoes (P D Q L X A N V H2 M2: class) (t m g h n v p q e: set) (hX: $ xSet X $) (hA: $ xSet A $) (hN: $ xSet N $):
+  $ obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (wasip1_write X A N) h n g V H2 M2 e ->
+    obl_callDoes P D Q L (wasip1_write (ms (ms X)) (ms (ms A)) (ms (ms N))) (wasip1_write X A N) t m g h n v p q $;
 theorem obl_mmapDoes (P D Q L N V H2 M2: class) (t m g h n v p q e: set) (hN: $ xSet N $):
   $ obl_fitsEnv g /\ (obl_store m n h L v p q /\ obl_env L v g t p q) -> yo_op Q (linux_amd64_mmap N) h n g V H2 M2 e ->
     obl_callDoes P D Q L (linux_amd64_mmap (ms (ms N))) (linux_amd64_mmap N) t m g h n v p q $;

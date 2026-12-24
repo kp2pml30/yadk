@@ -1,8 +1,8 @@
 import "launch.mm0";
---| The first block of the output
-def obl_launch: class = $ yb_let mz (yb_const u40 u10000000000) (yb_let u1 (linux_amd64_mmap mz) obl_arena) $;
+--| The first block of the output, with an arena of C octets
+def obl_launch (C: class): class = $ yb_let mz (yb_const u40 C) (yb_let u1 (linux_amd64_mmap mz) obl_arena) $;
 def obl_hasFirst (Q: class) (.k: set): wff = $ E. k pr mz (pr mz k) e. Q $;
 --| The output, with any layout, does nothing that the program does not do
-theorem obl_refinesAt (X P U D: class):
-  $ ((obl_matched X /\ P = sxd_cons U (sxd_prog (ol_blocks X))) /\ yb_layout P D) /\ (U = pr mz obl_launch /\ obl_hasFirst (yod_prog X)) ->
+theorem obl_refinesAt (C X P U D: class) (hC: $ pNat C $) (hG: $ paLT u1000 C $) (hL: $ paLT C u1000000000000 $):
+  $ ((obl_matched X /\ P = sxd_cons U (sxd_prog (ol_blocks X))) /\ yb_layout P D) /\ (U = pr mz (obl_launch C) /\ obl_hasFirst (yod_prog X)) ->
     refines (traces (yb_start P) (yb_step P D)) (traces (yo_start (yod_prog X)) (yo_step (yod_prog X))) $;

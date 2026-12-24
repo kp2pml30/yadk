@@ -42,7 +42,8 @@
 			'(("Const" (N C) (sx_bConst N C)) ("Addr" (L) (sx_bAddr L)) ("Add" (N Y Z) (sx_bAdd N Y Z)) ("Sub" (N Y Z) (sx_bSub N Y Z)) ("Eq" (Y Z) (sx_bEq Y Z))
 				("Ltu" (Y Z) (sx_bLtu Y Z)) ("Zext" (N Y) (sx_bZext N Y)) ("Trunc" (N Y) (sx_bTrunc N Y)) ("Shl" (N K Y) (sx_bShl N K Y)) ("Lshr" (K Y) (sx_bLshr K Y))
 				("Word" (Y) (sx_bWord Y)) ("Code" (S Y) (sx_bCode S Y)) ("Load" (Y K) (sx_bLoad Y K)) ("Store" (Y K Z) (sx_bStore Y K Z)) ("Forget" (Y Z) (sx_bForget Y Z))
-				("Read" (Y Z W) (sx_bRead Y Z W)) ("Write" (Y Z W) (sx_bWrite Y Z W)) ("Mmap" (Y) (sx_bMmap Y))))
+				("Read" (Y Z W) (sx_bRead Y Z W)) ("Write" (Y Z W) (sx_bWrite Y Z W)) ("Mmap" (Y) (sx_bMmap Y))
+				("FdRead" (Y Z W) (sx_bFdRead Y Z W)) ("FdWrite" (Y Z W) (sx_bFdWrite Y Z W))))
 		(define goals
 			(append
 				(list-rows "obq_xs" '(sxt_Nat) (λ (l) `(ol_xs ,l)) '() '() '(("Cons" (X R) (sx_Cons X R))))

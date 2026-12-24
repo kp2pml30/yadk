@@ -109,8 +109,8 @@
 			`(exp (iand (iand (Lsyl anl anrl) (Lsyl obl_windowReadable ,win)) (iand (Lsyl anl anrr) (mEqTrd (opsSym (Lsyl obl_window ,win)) (Lsyl anr anrr))))))
 		(theorem F obl_heldKeep ((W V R B Q K X W2 class)) #"obl_held W V R B -> pNat Q /\ mem_raw_storeRel W Q K X W2 -> obl_held W2 V R B"
 			`(exp (Lmpd anl (!! opsElim u (!! opsElim n (exp
-				,(put-names '() `((u1 ,V) (n1 ,V)) (λ (lf eq) (lf '(and (obl_region V R B u1 n1) (mem_raw_readable W2 u1 n1))
-					`(iand anrl ,(mps 'abp_readKeep '(Lsyl anl anlr) '(Lsyl anr anlr) 'anrr)))))))))))
+				,(put-names '() `((u1 ,V) (n1 ,V)) (λ (lf eq) (lf '(and (obl_region V R B u1 n1) (obl_holds W2 V R B u1))
+					`(iand anrl ,(mps 'obl_holdsKeep '(Lsyl anl anlr) '(Lsyl anr anlr) 'anrr)))))))))))
 		(theorem F obl_slotsOctets ((W L A V R S P K X W2 class))
 			#"obl_slots W L A V R S -> ((pNat P /\ pNat K) /\ pNat (pAdd V P)) /\ mem_raw_storeRel W (pAdd V P) K X W2 -> obl_slots W2 L A V R S"
 			`(exp (!! iald i @ !! iald x @ !! iald q @ exp @ exp @ exp @ Lmpd

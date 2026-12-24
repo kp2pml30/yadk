@@ -40,7 +40,8 @@
 		(theorem F obl_bumpOctets ((V R B P M N class))
 			#"obl_region V R B P M /\ (pNat N /\ ~ paLT N M) -> ~ paLT N (pAdd (pAdd (pMul u8 R) u8) B) /\ pAdd P (pAdd (pMul u8 R) u8) = V" (proof (by lia :cert (((0 1) (1 -1) (2 1)) ((0 1))))))
 		(theorem F obl_bumpFit ((J K M N class)) #"(pNat J /\ pNat K) /\ (~ paLT J M /\ pAdd J K = N) -> pNat M -> ~ paLT N M" (proof (by lia :cert ((1 1) (0 1)))))
-		(theorem F obl_bumpAll ((P N M class)) #"(pNat P /\ pNat N) /\ (pNat M /\ ~ paLT N M) -> ~ paLT N (pAdd mz M) /\ pAdd P mz = P" (proof (by lia :cert (((0 1)) #false))))
+		(theorem F obl_bumpSlots ((V R B P M N class))
+			#"obl_region V R B P M /\ (pNat N /\ ~ paLT N M) -> ~ paLT N (pAdd mz (pMul u8 R)) /\ pAdd P mz = P" (proof (by lia :cert (((0 1) (1 -1) (2 1)) #false))))
 		(theorem F obl_bumpHas ((W P N J K M class) (v r b set))
 			#"obl_space W P N /\ obl_bump P N J K M v r b -> obl_region v r b P M /\ (pNat N /\ ~ paLT N M)"
 			`(iand anrl (iand (Lsyl (Lsyl anr anl) anl) ,(mps 'obl_bumpFit 'anrr '(Lsyl anr (Lsyl obl_regionNat anrl))))))
@@ -51,11 +52,11 @@
 		(theorem F obl_repEl ((X N class) (i x set) (bound j y set)) #"pr i x e. seq_rep X N -> word_below N i /\ x = X"
 			`(Lsyl (!! eex j (!! eex y (mpbid (aneqd (aneqd (Lsyl bFin (Lsyl (bi1i mSetEq) (Lsyl anl anl))) (Lsyl word_ltCongL (Lsyl anl anl))) (Lsyl Teqeq1 (Lsyl anr anl))) anr)))
 				(!! xRelE j y ,V ,V)))
-		(theorem F obl_heldI ((W V R B U N class)) #"obl_region V R B U N /\ mem_raw_readable W U N -> obl_held W V R B"
+		(theorem F obl_heldI ((W V R B U N class)) #"obl_region V R B U N /\ obl_holds W V R B U -> obl_held W V R B"
 			`(!! opsUseNat u1 (Lsyl (Lsyl anl obl_regionNat) anl) (!! opsUseNat n1 (Lsyl (Lsyl anr obl_regionNat) anll)
 				,(put-names '((u1 . (Lsyl anr anlr)) (n1 . (Lsyl anr anr))) `((u ,V) (n ,V)) (λ (lf eq)
-					(lf '(and (obl_region V R B u n) (mem_raw_readable W u n))
-						`(mpbird (aneqd ,(congr 'congr_obl_region same same same '(Lsyl anr anlr) '(Lsyl anr anr)) ,(congr 'congr_mem_raw_readable same '(Lsyl anr anlr) '(Lsyl anr anr))) anll)))))))
+					(lf '(and (obl_region V R B u n) (obl_holds W V R B u))
+						`(mpbird (aneqd ,(congr 'congr_obl_region same same same '(Lsyl anr anlr) '(Lsyl anr anr)) ,(congr 'congr_obl_holds same same same same '(Lsyl anr anlr))) anll)))))))
 		(theorem F obl_newAny ((L A X class)) #"pr mz mz e. A /\ X = yo_ofObj mz -> obl_any L A X mz"
 			`(mpbird ,(congr 'congr_obl_any same same 'anr same) (Lsyl (obl_valObjI ,(num 0) ,(num 0)) (iand (La1i obl_zeroBits) anl))))
 		(theorem F obl_addrHas ((H A class) (o v set) (bound e set)) #"obl_addrs H A -> pr o v e. A -> E. e pr o e e. H"
@@ -72,18 +73,18 @@
 			(let* ((space (λ (d) (pth (up (- d 1)) 'anr))) (has (λ (d) `(Lsyl obl_bumpHas (iand ,(space d) ,(at d 2))))) (reg (λ (d) (fst (has d))))
 					(nats (λ (d) (fst (reg d)))) (r-nat (λ (d) (pth (nats d) 'anl 'anr))) (b-nat (λ (d) (pth (nats d) 'anr 'anl)))
 					(u8-nat `(La1i ,(bkM-nat 8))) (by8 (λ (n) `(sylc pMulNat ,u8-nat ,n))) (at-d '(Lsyl indNatCv (Lsyl anl anr)))
-					(all `(Lsyl obl_bumpAll (iand ,(fst (space 3)) (iand (Lsyl anr (Lsyl obl_regionNat ,(reg 3))) ,(pth (has 3) 'anr 'anr)))))
 					(slot (mps 'obl_bumpSlot (has 7) (at 7 6) `(iand ,at-d (Lsyl anr anr))))
-					(octets `(Lsyl obl_bumpOctets ,(has 3))))
+					(slots (mps 'obl_spaceAt (space 3) `(iand (iand (La1i pZeroNat) ,(by8 (r-nat 3))) (Lsyl obl_bumpSlots ,(has 3)))))
+					(octets (mps 'obl_spaceAt (space 3) `(iand (iand (sylc pAddNat ,(by8 (r-nat 3)) ,u8-nat) ,(b-nat 3)) (Lsyl obl_bumpOctets ,(has 3))))))
 				`(exp (exp (iand
-					(Lsyl obl_heldI (iand ,(reg 3) (Lsyl anrl ,(mps 'obl_spaceAt (space 3) `(iand (iand (La1i pZeroNat) (Lsyl anr (Lsyl obl_regionNat ,(reg 3)))) ,all)))))
+					(Lsyl obl_heldI (iand ,(reg 3) (iand (Lsyl anrl ,slots) (Lsyl anrl ,octets))))
 					(iand
 						,(all-names '(i x q) `(exp (exp (exp (Lmpd ,(at 6 4) ,(elim '(e)
 							(put-names '() `((y ,(num 0))) (λ (lf eq) (lf '(and (obl_any L A x y) (mem_raw_loadRel W q (u8) y))
 								`(iand
 									(Lsyl obl_newAny (iand ,(pth (up 6) 'anl) (Lsyl anr (Lsyl (!! obl_repEl j z) (sylc xElR ,(pth (at 7 3) 'anl) ,(at 7 5))))))
 									(Lsyl obl_spaceLoad ,(mps 'obl_spaceAt (space 7) `(iand (iand ,(by8 at-d) ,u8-nat) ,slot)))))))))))))
-						(mEqTrd (Lsyl anrr ,(mps 'obl_spaceAt (space 3) `(iand (iand (sylc pAddNat ,(by8 (r-nat 3)) ,u8-nat) ,(b-nat 3)) ,octets)))
+						(mEqTrd (Lsyl anrr ,octets)
 							(opsSym ,(pth (at 3 3) 'anr)))))))))
 
 		# --Windows of it, of the others and of what is free

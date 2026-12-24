@@ -37,10 +37,12 @@ theorem obp_opWriteOctetsE (P H M G V H2 M2 E: class) (n a i c: set) {o k r b s 
     E. o E. k E. r E. b E. s E. d E. p E. x E. e ((yb_at G a yo_any (yo_ofObj o) /\ yo_has H o k r b s d) /\
       (yb_at G i (yb_bv u40) p /\ ((yb_at G c (yb_bv (pMul u8 n)) x /\ mem_raw_storeRel d p n x e) /\
         H2 = yb_set H o (yo_object k r b s e)))) /\ (V = mz /\ (M2 = M /\ E = mz)) $;
---| The ops of `int`, `mem_raw` and `linux_amd64` are those of the bottom
+--| The ops of `int`, `mem_raw`, `linux_amd64` and `wasip1` are those of the bottom
 theorem obp_opIntE (P F H M G V H2 M2 E X: class):
   $ F = pr u1 X -> yo_op P F H M G V H2 M2 E -> yb_int F G V /\ (H2 = H /\ (M2 = M /\ E = mz)) $;
 theorem obp_opMemE (P F H M G V H2 M2 E X: class):
   $ F = pr u2 X -> yo_op P F H M G V H2 M2 E -> mem_raw_op F G M V M2 /\ (H2 = H /\ E = mz) $;
 theorem obp_opSysE (P F H M G V H2 M2 E X: class):
   $ F = pr u4 X -> yo_op P F H M G V H2 M2 E -> linux_amd64_op F G M V M2 E /\ H2 = H $;
+theorem obp_opFdE (P F H M G V H2 M2 E X: class):
+  $ F = pr u10 X -> yo_op P F H M G V H2 M2 E -> wasip1_op F G M V M2 E /\ H2 = H $;

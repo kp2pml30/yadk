@@ -1,16 +1,22 @@
 import "calls.mm0";
 --| Memories after an op as sets, so that they can be the next state
 theorem obl_forgetSet (M A K X: class) (hM: $ xSet M $): $ pNat A -> mem_raw_forgetRel M A K X -> xSet X $;
-theorem obl_readSet (M F A K R X E: class) (hM: $ xSet M $): $ pNat A -> linux_amd64_readRel M F A K R X E -> xSet X $;
 theorem obl_mmapSet (M K R X: class) (hM: $ xSet M $): $ linux_amd64_mmapRel M K R X -> xSet X $;
 --| An op that may be done in the memory `N` may be done in `M`, if the window is there
 theorem obl_forgetCan (N A K X: class) (m: set) {y: set}:
   $ pNat A -> mem_raw_writable m A K -> mem_raw_forgetRel N A K X -> E. y mem_raw_forgetRel m A K y $;
-theorem obl_readCan (N F A K R X E: class) (m: set) {y: set}:
-  $ pNat A -> mem_raw_writable m A K -> linux_amd64_readRel N F A K R X E -> E. y linux_amd64_readRel m F A K R y E $;
+--| So is a read, and what is in `N` besides `M`, if that is `W`, is in the next memory besides that of `M`
+theorem obl_readAny (W N M F A K R X E: class) {y: set} (hM: $ xSet M $):
+  $ pNat A /\ mem_raw_writable M A K -> linux_amd64_readRel N F A K R X E ->
+    E. y (linux_amd64_readRel M F A K R y E /\ (obl_split N M W -> obl_split X y W)) $;
+theorem obl_fdReadAny (W N M F A K R X E: class) {y: set} (hM: $ xSet M $):
+  $ pNat A /\ mem_raw_writable M A K -> wasip1_readRel N F A K R X E ->
+    E. y (wasip1_readRel M F A K R y E /\ (obl_split N M W -> obl_split X y W)) $;
 --| The result of a system call is a word
 theorem obl_readBits (M F A K R X E: class): $ yb_bits u40 K -> linux_amd64_readRel M F A K R X E -> yb_bits u40 R $;
 theorem obl_writeBits (M F A K R E: class): $ yb_bits u40 K -> linux_amd64_writeRel M F A K R E -> yb_bits u40 R $;
+theorem obl_fdReadBits (M F A K R X E: class): $ yb_bits u40 K -> wasip1_readRel M F A K R X E -> yb_bits u40 R $;
+theorem obl_fdWriteBits (M F A K R E: class): $ yb_bits u40 K -> wasip1_writeRel M F A K R E -> yb_bits u40 R $;
 theorem obl_mmapBits (M K R X: class): $ yb_bits u40 K -> linux_amd64_mmapRel M K R X -> yb_bits u40 R $;
 --| An `mmap` may always fail
 theorem obl_mmapCan (M K: class) {r: set}: $ E. r linux_amd64_mmapRel M K r M $;
