@@ -26,7 +26,7 @@ theorem lz_codeRun (Q: wff) (I T P X K H M G N R S D L A E J B: class) (o: set) 
   (is: $ Q -> (skv_is G u1 (pr yo_any (yo_ofObj o)) /\ lz_making K H R S D o) /\ (pNat N /\ (skv_is P L (pr A E) /\ paLT mz R)) $)
   (go: $ Q /\ (lz_making K h R (yb_set S mz (yo_ofCode A L)) D o /\ lz_carries G f N) -> skr_run I T P X h M f J B $):
   $ Q -> skr_run I T P X H M G (yb_let (lz_free N) (yb_addr L) (yb_let (ms (lz_free N)) (yo_toAny (lz_free N))
-    (yb_let (ms (ms (lz_free N))) (yb_const u40 mz) (yb_do (yo_writeSlot u1 (ms (ms (lz_free N))) (ms (lz_free N))) J)))) B $;
+    (yb_let (lz_free N) (yb_const u40 mz) (yb_do (yo_writeSlot u1 (lz_free N) (ms (lz_free N))) J)))) B $;
 --| The object itself as the name `N`
 theorem lz_nameRun (Q: wff) (I T P X H M G N V J B: class) {f: set} (hG: $ xSet G $) (hN: $ xSet N $) (hV: $ xSet V $) (hJ: $ xSet J $)
   (is: $ Q -> skv_is G u1 (pr yo_any V) /\ pNat N $)
