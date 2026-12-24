@@ -11,6 +11,7 @@
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/equal"))
 		(import-unit F frontend/lisp/lower/proof/rows:F)
+		(define V 'xSetS)
 		(define (nat n) `(La1i ,(bkM-nat n)))
 		# any goal from FALSE, a proof of mz = u1
 		(define (never false) `(sylc absurd (La1i ,(ne 0 1)) ,false))
@@ -36,35 +37,42 @@
 		(theorem F lzEqualSymPrim ((v m n set)) #"v = lm_prim n /\ v = lp_sym m -> mz = u1" '(:steps (by decide)))
 		(theorem F lzEqualSymInt ((v w m n set)) #"(v = lp_nat n /\ w = pMul u2 n \/ v = lp_neg n /\ pAdd w (pMul u2 (ms n)) = u80000000) /\ v = lp_sym m -> mz = u1" '(:steps (by decide)))
 		(theorem F lzEqualSymSame ((v m n set)) #"v = lp_sym m /\ v = lp_sym n -> m = n" '(:steps (by decide)))
-		(theorem F lzSymRowC ((Y class) (m n k set)) #"m = n -> (pr m k e. Y <-> pr n k e. Y)" (proof (by congr)))
-		(theorem F lzEqualSym ((Y class) (v w m set) (bound k j set)) #"lz_small Y v w /\ v = lp_sym m -> E. k (pr m k e. Y /\ w = pAdd (pMul u8 k) u1)"
+		(theorem F lzSymRowC ((Y class) (m n k j set)) #"m = n /\ k = j -> (pr m k e. Y <-> pr n j e. Y)" (proof (by congr)))
+		(theorem F lzEightC ((A B class)) #"A = B -> pAdd (pMul u8 A) u1 = pAdd (pMul u8 B) u1" (proof (by congr)))
+		(theorem F lzEqualSymRow ((Y class) (v w m i set) (bound k j set))
+			#"(v = lp_sym j /\ pr j i e. Y) /\ w = pAdd (pMul u8 i) u1 -> (v = lp_sym m -> E. k (pr m k e. Y /\ w = pAdd (pMul u8 k) u1))"
+			(let ((row (fst (up 1))))
+				`(exp ,(put-as 'k V
+					`(iand (mpbird (Lsyl lzSymRowC (iand (Lsyl lzEqualSymSame (iand anlr ,(fst (fst row)))) anr)) ,(snd (fst row))) ,(to (snd row) '(Lsyl lzEightC anr)))))))
+		(theorem F lzEqualSym ((Y class) (v w m set) (bound k j i set)) #"lz_small Y v w /\ v = lp_sym m -> E. k (pr m k e. Y /\ w = pAdd (pMul u8 k) u1)"
 			(let ((sym (λ (d) (snd (up d)))))
-				(split-ex '(Lsyl anr (Lsyl (!! lzSmallE k j) anl)) (never `(Lsyl lzSymOther (iand anr ,(sym 1))))
-					'(k)
+				(split-ex '(Lsyl anr (Lsyl (!! lzSmallE i j) anl)) (never `(Lsyl lzSymOther (iand anr ,(sym 1))))
+					'(i)
 					(split (snd 'anr)
 						(split 'anr
 							(never `(Lsyl lzEqualSymPrim (iand ,(fst 'anr) ,(sym 3))))
-							(uses '(j) 'anr
-								(ex '(k) `(iand (mpbird (Lsyl lzSymRowC (Lsyl lzEqualSymSame (iand ,(sym 4) ,(fst (fst 'anr))))) ,(snd (fst 'anr))) ,(snd 'anr)))))
+							`(Lmpd ,(sym 3) (Lsyl (!! eex j (!! lzEqualSymRow k j)) anr)))
 						(never `(Lsyl lzEqualSymInt (iand ,(snd 'anr) ,(sym 2))))))))
 		(theorem F lzEqualLess ((V W N class)) #"((pNat V /\ pNat W) /\ (pNat N /\ (pAdd V (pMul u2 (ms N)) = u80000000 /\ pAdd W (pMul u2 (ms N)) = u80000000))) -> V = W" (proof (by lia :cert ((1 -1) (0 1)))))
 		(theorem F lzNumberOnce ((Y class) (bound m n k set)) #"lz_oneNumber Y -> pr m n e. Y /\ pr m k e. Y -> n = k" '(Lsyl (!! eal k) (Lsyl (!! eal n) (!! eal m))))
-		(theorem F lzEightC ((A B class)) #"A = B -> pAdd (pMul u8 A) u1 = pAdd (pMul u8 B) u1" (proof (by congr)))
+		(define two-words #"((lz_oneNumber Y /\ (pNat v /\ pNat w)) /\ (lz_small Y a v /\ lz_small Y a w))")
+		(theorem F lzEqualSyms ((Y class) (a v w set) (bound n k j i set)) (str "a = lp_sym n -> (" two-words " -> v = w)")
+			(let ((word (λ (d which names) `(Lsyl (!! lzEqualSym ,@names) (iand ,(which (snd (snd (up d)))) ,(fst (up d)))))))
+				`(exp ,(uses '(k) (word 0 fst '(k j i))
+					(uses '(j) (word 1 snd '(j k i))
+						`(mEqTrd ,(snd 'anlr) ,(to `(Lsyl lzEightC (Lmpd (iand ,(fst 'anlr) ,(fst 'anr)) (Lsyl (!! lzNumberOnce n k j) ,(fst (fst (snd (up 2))))))) (snd 'anr))))))))
 		(define consts #"(v = lm_nil \/ (v = lm_false \/ v = lp_true))")
 		(define small-row (str "((" consts #" \/ E. n v = lp_sym n) \/ E. n (paLT n u20000000 /\ (v = lp_nat n \/ v = lp_neg n)))"))
-		(theorem F lzRowE ((v set) (bound n set)) (str "lp_small v -> " small-row) 'Lid)
+		(theorem F lzSmallRowE ((v set) (bound n set)) (str "lp_small v -> " small-row) 'Lid)
 		(theorem F lzRowI ((v set) (bound n set)) (str small-row " -> lp_small v") 'Lid)
 		(theorem F lzEqualSmall ((Y class) (a v w set) (bound n k j i set))
-			#"((lz_oneNumber Y /\ (pNat v /\ pNat w)) /\ (lz_small Y a v /\ lz_small Y a w)) /\ lp_small a -> v = w"
+			(str two-words #" /\ lp_small a -> v = w")
 			(let*
 				((each (λ (thm d is) (λ (which) `(Lsyl ,thm (iand ,(which (snd (fst (up d)))) ,is)))))
 					(same (λ (thm d) (let ((e (each thm d 'anr))) `(mEqTrd ,(e fst) (opsSym ,(e snd)))))))
-				(split-ex '(Lsyl (!! lzRowE n) anr)
+				(split-ex '(Lsyl (!! lzSmallRowE n) anr)
 					(split 'anr (split 'anr (same 'lzEqualNil 3) (split 'anr (same 'lzEqualFalse 4) (same 'lzEqualTrue 4)))
-						(uses '(n) 'anr
-							(uses '(k) ((each '(!! lzEqualSym k i) 3 'anr) fst)
-								(uses '(j) ((each '(!! lzEqualSym j i) 4 'anlr) snd)
-									`(mEqTrd ,(snd 'anlr) (mEqTrd (Lsyl lzEightC (Lmpd (iand ,(fst 'anlr) ,(fst 'anr)) (Lsyl (!! lzNumberOnce n k j) ,(fst (fst (fst (up 5))))))) (opsSym ,(snd 'anr))))))))
+						`(Lmpd ,(fst (up 2)) (Lsyl (!! eex n (!! lzEqualSyms n k j i)) anr)))
 					'(n)
 					(split (snd 'anr) (same 'lzEqualNat 2)
 						(let ((e (each '(!! lzEqualNeg k i) 2 'anr)))
