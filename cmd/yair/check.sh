@@ -80,7 +80,8 @@ grep -qF "theorem sxy_tyL: \$ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sx_pair
 	fail "bkprem: hello's claim"
 [[ $(tail -n 1 "$s/claim.mm0") == "theorem sxy_premises: \$ sxc_bkPrem (sx_pair (sx_block (sx_vHelper sx_cz) sx_nil "* ]] ||
 	fail "bkprem: no sxy_premises last"
-"$lisp" -I . cmd/bkprem.scm "$t/hello.yair" "$s" "$PWD" 2>/dev/null && fail "bkprem: took a .yair for a term"
+"$lisp" -I . cmd/bkprem.scm "$t/hello.yair" "$s" "$PWD" 2>"$s/bkprem.err" && fail "bkprem: took a .yair for a term"
+grep -qxF "bkprem: $t/hello.yair: not the blocks and data of a backend run" "$s/bkprem.err" || { cat "$s/bkprem.err" >&2; fail "bkprem: a .yair refused for another reason"; }
 echo "ok: bkprem hello"
 # hello's term with its heap replaced by HEAPS (yair.scm writes at most 1, as R3's p4c_src wants): a heap of octets
 # short of its length stated, and 2 heaps or 1 of more octets than its length refused
