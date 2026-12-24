@@ -1,0 +1,10 @@
+import "scan.mm0";
+import "image.mm0";
+import "pure.mm0";
+import "../../object/proof/envs.mm0";
+--| What a word stands for when all copies are whole
+theorem cgc_anyDone (L I F J B: class) (x y: set) {z: set}: $ cgf_heap F I J /\ cgc_addrs J B ->
+  obl_any L F x y -> E. z (cgf_any F x z /\ obl_any L B z y) $;
+--| The store of the copies, which have their addresses for names
+theorem cgc_done (U L C A O P T E G: class) (h f: set) {i a: set}: $ cgc_inv U L C A h f O P T E G mz G G ->
+  E. i E. a (cgf_heap f h i /\ cgc_rest U L C a i T G) $;

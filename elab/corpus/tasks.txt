@@ -49,6 +49,7 @@ amd64-baseline-example all none backend/amd64-baseline/proof/example backend/amd
 amd64-baseline-readonly all none backend/amd64-baseline/proof/readonly backend/amd64-baseline/proof/readonly.mm0
 object-example all none backend/object/proof/zeroed backend/object/proof/zeroed.mm0
 object-lower all none backend/object/proof/correct backend/object/proof/correct.mm0
+object-collector all none backend/collector/proof/halts backend/collector/proof/halts.mm0
 yair-link all none example/link/all example/link/all.mm0
 yair-link-below all none example/link/ways example/link/ways.mm0
 yair-link-claims all none example/link/claims example/link/claims.mm0

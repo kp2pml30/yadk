@@ -1,0 +1,22 @@
+import "listed.mm0";
+--| `W` is the word of the block `I`, and that of the `code` value with the name `A`
+def cgv_blockWord (P L I W: class) (.s .j: set): wff = $ (E. s E. j pr I (pr s j) e. P) /\ (pr I W e. L /\ yb_bits u40 W) $;
+def cgv_codeWord (G A W: class) (.s: set): wff = $ (E. s yb_at G A (yb_code s) W) /\ yb_bits u40 W $;
+--| The memories `S` can be written to from the word `K` of the page on
+def cgv_on (P L S B K: class): wff = $ (yb_layout P L /\ cgv_page B) /\ (cgv_open S B K /\ (pNat K /\ paLT K u2000)) $;
+theorem cgv_onNext (P L S B K K2 W: class) (hn: $ ms K = K2 $): $ cgv_on P L S B K /\ paLT K2 u2000 -> cgv_on P L (cgv_with S B K W) B K2 $;
+--| A run in front of 1 word more, by what the environment `G` of the block has
+theorem cgv_goesPut (P L R G S B Y J W K K2: class) (c: set) (hn: $ ms K = K2 $): $
+  ((cgv_on P L S B K /\ (sx_isNat Y /\ sx_isBTerm J)) /\ ((yb_at G (natv Y) (yb_bv u40) W /\ yb_bits u40 W) /\
+      paLT (natv Y) (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))) ->
+    cgv_goes P L R G (cgv_with S B K W) B K2 J c -> cgv_goes P L R G S B K (cg_put Y J) c $;
+theorem cgv_goesNum (P L R G S B Y J W K K2: class) (c: set) (hn: $ ms K = K2 $): $
+  ((cgv_on P L S B K /\ (sx_isNat Y /\ sx_isBTerm J)) /\ (natv Y = W /\ yb_bits u40 W)) ->
+    cgv_goes P L R G (cgv_with S B K W) B K2 J c -> cgv_goes P L R G S B K (cg_put_num Y J) c $;
+theorem cgv_goesBlock (P L R G S B Y J W K K2: class) (c: set) (hn: $ ms K = K2 $): $
+  ((cgv_on P L S B K /\ (sx_isNat Y /\ sx_isBTerm J)) /\ cgv_blockWord P L (natv Y) W) ->
+    cgv_goes P L R G (cgv_with S B K W) B K2 J c -> cgv_goes P L R G S B K (cg_put_block Y J) c $;
+theorem cgv_goesCode (P L R G S B Y J W K K2: class) (c: set) (hn: $ ms K = K2 $): $
+  ((cgv_on P L S B K /\ (sx_isNat Y /\ sx_isBTerm J)) /\ (cgv_codeWord G (natv Y) W /\
+      paLT (natv Y) (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))) ->
+    cgv_goes P L R G (cgv_with S B K W) B K2 J c -> cgv_goes P L R G S B K (cg_put_code Y J) c $;

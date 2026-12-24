@@ -1,0 +1,21 @@
+import "asked.mm0";
+import "settled.mm0";
+import "paged.mm0";
+import "numbers.mm0";
+--| `cgd_free` with room for an object of `J` slots and `K` octets, once it is made: its name and address are `N`, `G` was the end of the
+--| copies, `E` is that of the object, and the first root, the word at `X`, has it. `w` is the collector's memory without that word
+def cgd_made (M U L C S A I O P T X R Z J K n G N E D: class) (.f .i .h .a .m .e .w .x .t: set): wff = $
+  E. f E. i E. h E. a E. m E. e E. w E. x E. t (((obl_store n m h L (yb_set a N N) E D /\ (obl_split m M e /\ cgm_extra e L C S (yb_set a N N) h E D)) /\
+    ((cgf_heap f I i /\ cgc_addrs i a) /\ yo_makes i J K N h)) /\
+  ((cgm_both M U O P T (pAdd T S) X (pAdd (pMul u8 R) u8) t w /\ cgc_sent w L f X Z R) /\ (mem_raw_storeRel w X u8 N x /\ obl_split n M x))) $;
+--| The run of `cg_make` from `v`, which is `n` without the word at the end `q` of the free part: the object `o` takes the `l` octets
+--| from `g` to `e`
+theorem cgd_making (P0 L0 R0 N0 V M U L C S A I O P T R Z W3 Y2 O2 K2: class) (b v n B g e q J K h o l X W1 O1 K1: set) {y: set}:
+  $ ((cgr_has P0 L0 N0 V cg_make /\ (cgd_free M U L C S A I O P T X R Z n g q /\ mem_raw_storeRel v q u8 B n)) /\
+      ((((pNat J /\ pNat K) /\ ~ (J = mz /\ K = mz)) /\ cgc_head J K h) /\ ((cgc_tile o J K g l /\ pAdd g l = e) /\ ~ paLT q e))) /\
+    ((cgd_asked v B X J K W1 O1 K1 W3 Y2 O2 K2 /\ X = pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1))))))) /\
+      ((pNat C /\ ((pNat R /\ cgc_fills Z R) /\ obl_within X (pAdd (pMul u8 R) u8) B u10000)) /\
+        ((cgm_sides B O P T (pAdd T S) /\ (~ paLT g T /\ ~ paLT (pAdd T S) (pAdd q u8))) /\ (obl_apart M X u8 /\ obl_apart M g l)))) ->
+  A. y (cgd_made M U L C S A I O P T X R Z J K y g o e q ->
+    cgr_leads P0 L0 R0 W1 y (sxd_from1 (cgr_w e (cgr_w q (cgr_w X (cgr_w (pAdd O1 X) (cgr_w K1 mz)))))) b) ->
+  cgr_ok P0 L0 R0 V v (sxd_from1 (cgr_w B (cgr_w g (cgr_w e (cgr_w q mz))))) b $;

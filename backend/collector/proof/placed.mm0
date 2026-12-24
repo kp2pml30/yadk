@@ -1,0 +1,33 @@
+import "lowered.mm0";
+import "fullrun.mm0";
+import "opening.mm0";
+--| The program has values for both targets of a `ref_new`: the 1st one takes the object and the types `VS`, the 2nd one `S`
+def cgx_calls (G E F VS S: class): wff = $
+  ((sx_isList sxt_Nat E /\ sx_isList sxt_Nat F) /\ (cgop_users (sxd_nats E) /\ cgop_users (sxd_nats F))) /\
+  ((yb_argsOk G (sxd_from1 (sxd_from1 (sxd_nats E))) /\ (sx_isList sxt_OTy VS /\
+      yb_types (yo_newArgs G (sxd_from1 (sxd_from1 (sxd_nats E))) mz) = sxd_from1 (yod_ty (sx_Cons sx_oAny VS)))) /\
+    (yb_argsOk G (sxd_from1 (sxd_nats F)) /\ (sx_isList sxt_OTy S /\ yb_types (yb_args G (sxd_from1 (sxd_nats F))) = sxd_from1 (yod_ty S)))) $;
+--| The name `natv X` of the output has the count `W`
+def cgx_counted (T X W: class): wff = $ (sx_isNat X /\ (~ natv X = mz /\
+  paLT (natv X) (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))) /\ (yb_at T (natv X) (yb_bv u40) W /\ yb_bits u40 W) $;
+--| `U` has the words `C1` and `C2` of the targets
+def cgx_aimed (U S1 C1 S2 C2: class): wff = $
+  (yb_at U (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (yb_code (sxd_from1 (sxd_ty (cg_code S1)))) C1 /\ yb_bits u40 C1) /\
+  (yb_at U (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (yb_code (sxd_from1 (sxd_ty (cg_code S2)))) C2 /\ yb_bits u40 C2) $;
+--| The arena, both counts and targets, and between them the `N` values `V` and the `M` values `W`
+def cgx_env (P Q R N V M W K S1 C1 S2 C2: class): class = $ sxd_from1 (sxd_cons (pr (yb_bv u40) P) (sxd_cons (pr (yb_bv u40) Q)
+  (sxd_cons (pr (yb_bv u40) R) (cgx_join N V (cgx_join M W
+    (sxd_cons (pr (yb_bv u40) K) (sxd_cons (pr (yb_code S1) C1) (sxd_cons (pr (yb_code S2) C2) mz)))))))) $;
+--| That is the environment of the jump, and its types are the parameters of the block of `cg_save`
+theorem cgx_placed (L V G A C E F VS S R K C1 C2: class) (t u p q: set)
+  (hR: $ xSet R $) (hK: $ xSet K $) (h1: $ xSet C1 $) (h2: $ xSet C2 $):
+  $ ((obl_env L V G t p q /\ cgx_calls G E F VS S) /\ (cgx_counted t A R /\ cgx_counted t C K)) /\
+      ((abp_ybEnv u /\ cgx_kept t u) /\ cgx_aimed u (sx_Cons sx_oAny VS) C1 S C2) ->
+    cgr_args u (sxd_from1 (sxd_nats (cgx_names A C E F))) (cgx_env p q R (natv (list_len VS)) (yb_args t (sxd_nats (ol_xs E)))
+      (natv (list_len S)) (yb_args t (sxd_nats (ol_xs F))) K (sxd_from1 (sxd_ty (cg_code (sx_Cons sx_oAny VS)))) C1 (sxd_from1 (sxd_ty (cg_code S))) C2) $;
+theorem cgx_blockOf (X Y VS S N V M W P Q R K C1 C2: class) {k: set}
+  (hP: $ xSet P $) (hQ: $ xSet Q $) (hR: $ xSet R $) (hK: $ xSet K $) (h1: $ xSet C1 $) (h2: $ xSet C2 $):
+  $ (sx_isList sxt_OTy VS /\ sx_isList sxt_OTy S) /\ ((N = natv (list_len VS) /\ M = natv (list_len S)) /\
+      (obl_same (yb_types V) (sxd_ty (ol_types VS)) /\ obl_same (yb_types W) (sxd_ty (ol_types S)))) ->
+    E. k sxd_block (cg_save X Y (sx_Cons sx_oAny VS) S) = pr (yb_types (cgx_env P Q R N V M W K
+      (sxd_from1 (sxd_ty (cg_code (sx_Cons sx_oAny VS)))) C1 (sxd_from1 (sxd_ty (cg_code S))) C2)) k $;
