@@ -54,6 +54,7 @@ yair-link all none example/link/all example/link/all.mm0
 yair-link-below all none example/link/ways example/link/ways.mm0
 yair-link-claims all none example/link/claims example/link/claims.mm0
 yair-link-halting all none example/link/halting example/link/halting.mm0
+yair-link-elf all none example/link/elf example/link/elf.mm0
 SX-text all none frontend/sx/text/reader frontend/sx/text/reader.mm0
 SX-text-example all none frontend/sx/text/example frontend/sx/text/example.mm0
 SX-source-dec all none frontend/sx/source/dec frontend/sx/source/dec.mm0
