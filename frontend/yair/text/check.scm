@@ -81,7 +81,7 @@
 						(if (yk-wide n) (if (nat-lt c (nat-pow2 n)) `(ykIs (oBv ,n)) '(ykBad ykConst)) '(ykBad ykWidth)))
 					# the reader gives oAddr
 					(('bAddr _) '(ykBad ykType))
-					((or ('bAdd _ y z) ('bSub _ y z)) (yk-gives (yk-pair y z e) `(oBv ,(yk-width y e))))
+					((or ('bAdd _ y z) ('bSub _ y z) ('bMul _ y z) ('bDivu y z) ('bRemu y z)) (yk-gives (yk-pair y z e) `(oBv ,(yk-width y e))))
 					((or ('bEq y z) ('bLtu y z)) (yk-gives (yk-pair y z e) '(oBv 1)))
 					(('bZext n y) (let ((v (yk-width y e))) (if (nat-eq v 0) '(ykBad ykType) (yk-resize n (nat-le v n)))))
 					(('bTrunc n y) (let ((w (yk-width y e))) (if (nat-eq w 0) '(ykBad ykType) (yk-resize n (nat-le n w)))))
