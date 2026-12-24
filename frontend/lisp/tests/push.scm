@@ -1,7 +1,7 @@
 # The program of the dialect that ../push/dec.mm0 makes of the pushed blocks, run by the rules of ../dialect/machine.mm0, against the
-# machine of (frontend lisp source eval): nothing trusts it. A value is one of eval.scm, but a closure is `(3 (N . B) R . G)`, with `R` 0
-# or a map to `(N . B)`, and `G` a list of frames, `(args V ...)` or `(group . R)`; a continuation is 0, `(B . D)`, where `D` maps a name
-# to `(TYPE . VALUE)`, or one of the runner as eval.scm has it
+# machine of (frontend lisp source eval): nothing trusts it. A value is one of eval.scm, but a closure is `(3 (N . B) R . G)`, where `N` is
+# `(MORE . COUNT)`, `R` 0 or a map to `(N . B)`, and `G` a list of frames, `(args V ...)` or `(group . R)`; a continuation is 0,
+# `(B . D)`, where `D` maps a name to `(TYPE . VALUE)`, or one of the runner as eval.scm has it
 (define-library (frontend lisp tests push)
 	(import (owl toplevel) (only (frontend lisp push text) lps-text) (only (frontend lisp source eval) one step behind)
 		(only (frontend lisp tests decode) decoder))
@@ -58,6 +58,9 @@
 								(and (all cdr e) (not (assv 0 e)) (enter (car x) (cons (ilist 0 val 0) e)) (cons cont (cons (car x) e)))))
 						((5) (let ((v (at d x val))) (and v (cons bit (equal? (cdr v) '(1 . 0))))))
 						(else #false))))
+			# ll_takes: the frame of a call with the arguments AS, or #f
+			(define (taken n more as)
+				(cond ((< (length as) n) #false) ((= more 1) (append (take as n) (list (sequence (drop as n))))) (else (and (= (length as) n) as))))
 			(define first (entry '() '((6 . 0) . 0)))
 			(let run ((d (names first)) (t (enter 0 first)) (world world) (es '()) (fuel fuel))
 				# the state of the runner or of a primitive S is that of the meaning, up to the values that it only hands on
@@ -75,9 +78,9 @@
 				(define (call f as k world es)
 					(case (car f)
 						((3)
-							(lets ((c (cdr f)) (n (caar c)) (b (cdar c)) (r (cadr c)) (g (cddr c)))
-								(if (= n (length as))
-									(let ((d (entry (cons (cons 'args as) (if (equal? r 0) g (cons (cons 'group r) g))) k)))
+							(lets ((c (cdr f)) (vs (taken (cdr (caar c)) (caaar c) as)) (b (cdar c)) (r (cadr c)) (g (cddr c)))
+								(if vs
+									(let ((d (entry (cons (cons 'args vs) (if (equal? r 0) g (cons (cons 'group r) g))) k)))
 										(run (names d) (enter b d) world es (- fuel 1)))
 									(list (ilist 'error f as) es))))
 						((6) (as-meant (ilist 2 f (sequence as) k) world es))

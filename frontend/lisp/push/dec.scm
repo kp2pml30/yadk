@@ -37,7 +37,7 @@
 			`((lm_nil (pr mz mz)) (lm_false (pr u1 mz)) (lm_pair (pr u2 (pr 1 2))) (lm_prim (pr (Tb0 (Tb1 u1)) 1)) (lp_true (pr (Tb1 (Tb1 u1)) mz))
 				(lp_nat (pr u8 1)) (lp_neg (pr (Tb1 u4) 1)) (lp_sym (pr (Tb0 (Tb1 u2)) 1)) (lp_bytes (pr u4 1)) (lp_typed (pr (Tb1 (Tb1 u2)) (pr 1 2)))
 				(ll_value (pr (Tb1 u1) mz)) (ll_env (pr u4 mz)) (ll_cont (pr (Tb1 u2) mz))
-				(ll_const (pr ,op (pr mz 1))) (ll_var (pr ,op (pr u1 (pr 1 (pr 2 3))))) (ll_closure (pr ,op (pr u2 (pr 1 (pr 2 3)))))
+				(ll_const (pr ,op (pr mz 1))) (ll_var (pr ,op (pr u1 (pr 1 (pr 2 3))))) (ll_count (pr 1 2)) (ll_closure (pr ,op (pr u2 (pr 1 (pr 2 3)))))
 				(ll_rec (pr ,op (pr (Tb1 u1) (pr 1 2)))) (ll_frame (pr ,op (pr u4 (pr 1 2)))) (ll_isFalse (pr ,op (pr (Tb1 u2) 1)))
 				(yb_let (pr (Tb1 u2) (pr 1 (pr 2 3)))) (yb_branch (pr (Tb1 (Tb1 u1)) (pr 1 (pr 2 3))))
 				(ll_return (pr (Tb1 (Tb0 (Tb1 u1))) (pr 1 2))) (ll_apply (pr (Tb0 (Tb1 (Tb1 u1))) (pr 1 (pr 2 3))))))
@@ -167,23 +167,32 @@
 		(theorem F pub lpd_constPrim ((X1 class)) #"lpd_const (sx_lvPrim X1) = lm_prim (natv X1)"
 			(closed (sxd-case refl 'lvPrim `((lvDatum . ,refl)) (cong 'lm_prim (nv 1)))))
 
+		(def F lpd_count ((X class)) class #"ll_count (ws_if (sx_head (sx_arg1 X) = sym_True) u1 mz) (natv (sx_arg2 X))")
+		(theorem F lpnCountC ((X Y class)) #"X = Y -> lpd_count X = lpd_count Y" (cong 'll_count (ifq (hq (aq 1 'Lid)) refl refl) (ne 2)))
+		(define (word-set n) `(La1i (ax_mp ,n ws_natSet)))
+		(theorem F lpnCountSet ((X class)) #"ws_isSet (lpd_count X)" (closed (set-of 'll_count (sets (word-set 'tu1) (word-set 'pZeroNat)) nat-set)))
+		(define (count-of name)
+			(closed (cong 'll_count (sxd-case (sxd-arg 1 refl) name `((True . ,refl)) refl) (nv 2))))
+		(theorem F pub lpd_countTrue ((N class)) #"lpd_count (sx_lCount sx_True N) = ll_count u1 (natv N)" (count-of 'True))
+		(theorem F pub lpd_countFalse ((N class)) #"lpd_count (sx_lCount sx_False N) = ll_count mz (natv N)" (count-of 'False))
+
 		# -- Lists of an op
-		(def F lpd_lamE ((dummy x set)) class #"sxb_fn x (pr (natv (sx_arg1 x)) (natv (sx_arg2 x)))")
+		(def F lpd_lamE ((dummy x set)) class #"sxb_fn x (pr (lpd_count (sx_arg1 x)) (natv (sx_arg2 x)))")
 		(def F lpd_lams ((X class)) class #"sxb_lst sym_Nil lpd_lamE sxd_consK mz X")
-		(theorem F lpnLamC ((X Y class)) #"X = Y -> pr (natv (sx_arg1 X)) (natv (sx_arg2 X)) = pr (natv (sx_arg1 Y)) (natv (sx_arg2 Y))"
-			`(sylc xPairEq ,(ne 1) ,(ne 2)))
-		(theorem F lpnLamSet ((A B class)) #"ws_isSet (pr (natv A) (natv B))" (closed `(sylc sxd_prSet ,nat-set ,nat-set)))
-		(theorem F lpnLamAt ((X class)) #"ws_isSet X -> sxb_ap lpd_lamE X = pr (natv (sx_arg1 X)) (natv (sx_arg2 X))"
+		(theorem F lpnLamC ((X Y class)) #"X = Y -> pr (lpd_count (sx_arg1 X)) (natv (sx_arg2 X)) = pr (lpd_count (sx_arg1 Y)) (natv (sx_arg2 Y))"
+			`(sylc xPairEq (Lsyl lpnCountC ,(aq 1 'Lid)) ,(ne 2)))
+		(theorem F lpnLamSet ((A B class)) #"ws_isSet (pr (lpd_count A) (natv B))" (closed `(sylc sxd_prSet (La1i lpnCountSet) ,nat-set)))
+		(theorem F lpnLamAt ((X class)) #"ws_isSet X -> sxb_ap lpd_lamE X = pr (lpd_count (sx_arg1 X)) (natv (sx_arg2 X))"
 			(with-dummies (x) '(sylc (sxb_apFn lpnLamC) Lid (La1i lpnLamSet))))
 		(theorem F lpnLamSets ((bound a set)) #"ws_isSet (sxb_ap lpd_lamE a)"
 			'(ax_mp ws_setSet (sylc sxb_setEq (Lsyl Teqcom lpnLamAt) (La1i lpnLamSet))))
 		(theorem F pub lpd_lamsNil () #"lpd_lams sx_Nil = mz" `(ax_mp sx_nilSet (ax_mp ,nil-set sxb_lstNil)))
 		(theorem F lpnLams ((H L class))
-			#"sx_isLLam H -> sx_isList sxt_LLam L -> lpd_lams (sx_Cons H L) = sxd_cons (pr (natv (sx_arg1 H)) (natv (sx_arg2 H))) (lpd_lams L)"
+			#"sx_isLLam H -> sx_isList sxt_LLam L -> lpd_lams (sx_Cons H L) = sxd_cons (pr (lpd_count (sx_arg1 H)) (natv (sx_arg2 H))) (lpd_lams L)"
 			(lst-cons 'lpnLamAt '(La1i lpnLamSet) 'lpnLamSets '(Lsyl sx_isLLam_el anl) 'sx_nilSet consK))
 		(theorem F pub lpd_lamsCons ((N B L class))
-			#"sx_isLLam (sx_lLam N B) -> sx_isList sxt_LLam L -> lpd_lams (sx_Cons (sx_lLam N B) L) = sxd_cons (pr (natv N) (natv B)) (lpd_lams L)"
-			`(exp ,(tr '(sylc lpnLams anl anr) `(sylc sxd_consEq (sylc xPairEq ,(nv 1) ,(nv 2)) ,refl))))
+			#"sx_isLLam (sx_lLam N B) -> sx_isList sxt_LLam L -> lpd_lams (sx_Cons (sx_lLam N B) L) = sxd_cons (pr (lpd_count N) (natv B)) (lpd_lams L)"
+			`(exp ,(tr '(sylc lpnLams anl anr) `(sylc sxd_consEq (sylc xPairEq (Lsyl lpnCountC ,(sxd-arg 1 refl)) ,(nv 2)) ,refl))))
 		(def F lpd_prK ((dummy a d set)) class #"sxb_fn2 a d (pr a d)")
 		(def F lpd_list ((X class)) class #"sxb_lst sym_Nil sxd_natE lpd_prK mz X")
 		(theorem F lpnPrC ((A B C D class)) #"A = B -> C = D -> pr A C = pr B D" 'xPairEq)
@@ -201,21 +210,21 @@
 
 		# -- Ops
 		(def F lpd_op ((X class)) class
-			#"ws_if (sx_head X = sym_loConst) (ll_const (lpd_const (sx_arg1 X))) (ws_if (sx_head X = sym_loVar) (ll_var (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (ws_if (sx_head X = sym_loClosure) (ll_closure (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (ws_if (sx_head X = sym_loRec) (ll_rec (lpd_lams (sx_arg1 X)) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_loFrame) (ll_frame (natv (sx_arg1 X)) (sxd_from1 (sxd_nats (sx_arg2 X)))) (ll_isFalse (natv (sx_arg1 X)))))))")
+			#"ws_if (sx_head X = sym_loConst) (ll_const (lpd_const (sx_arg1 X))) (ws_if (sx_head X = sym_loVar) (ll_var (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (ws_if (sx_head X = sym_loClosure) (ll_closure (lpd_count (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (ws_if (sx_head X = sym_loRec) (ll_rec (lpd_lams (sx_arg1 X)) (natv (sx_arg2 X))) (ws_if (sx_head X = sym_loFrame) (ll_frame (natv (sx_arg1 X)) (sxd_from1 (sxd_nats (sx_arg2 X)))) (ll_isFalse (natv (sx_arg1 X)))))))")
 		# the 6 values, from N for a number, A for the argument J itself
 		(define (ops n a)
-			`((loConst . ,(cong 'll_const `(Lsyl lpnConstC ,(a 1)))) (loVar . ,(cong 'll_var (n 1) (n 2) (n 3))) (loClosure . ,(cong 'll_closure (n 1) (n 2) (n 3)))
+			`((loConst . ,(cong 'll_const `(Lsyl lpnConstC ,(a 1)))) (loVar . ,(cong 'll_var (n 1) (n 2) (n 3))) (loClosure . ,(cong 'll_closure `(Lsyl lpnCountC ,(a 1)) (n 2) (n 3)))
 				(loRec . ,(cong 'll_rec `(Lsyl sxb_spEq ,(a 1)) (n 2))) (loFrame . ,(cong 'll_frame (n 1) `(Lsyl sxd_from1Eq (Lsyl sxb_spEq ,(a 2)))))
 				(loIsFalse . ,(cong 'll_isFalse (n 1)))))
 		(theorem F lpnOpC ((X Y class)) #"X = Y -> lpd_op X = lpd_op Y"
 			(let loop ((l (ops ne (λ (j) (aq j 'Lid))))) (if (null? (cdr l)) (cdar l) (ifq hx (cdar l) (loop (cdr l))))))
 		(theorem F lpnOpSet ((X class)) #"ws_isSet (lpd_op X)"
-			(closed (sets (set-of 'll_const '(La1i lpnConstSet)) (set-of 'll_var nat-set nat-set nat-set) (set-of 'll_closure nat-set nat-set nat-set)
+			(closed (sets (set-of 'll_const '(La1i lpnConstSet)) (set-of 'll_var nat-set nat-set nat-set) (set-of 'll_closure '(La1i lpnCountSet) nat-set nat-set)
 				(set-of 'll_rec '(La1i sxd_spSet) nat-set) (set-of 'll_frame nat-set '(Lsyl sxd_from1Set (La1i sxd_spSet))) (set-of 'll_isFalse nat-set))))
 		(define (op-is name) (let ((l (ops nv (λ (j) (sxd-arg j refl))))) (closed (sxd-case refl name (reverse (cdr (reverse l))) (cdr (assq 'loIsFalse l))))))
 		(theorem F pub lpd_opConst ((X1 class)) #"lpd_op (sx_loConst X1) = ll_const (lpd_const X1)" (op-is 'loConst))
 		(theorem F pub lpd_opVar ((X1 X2 X3 class)) #"lpd_op (sx_loVar X1 X2 X3) = ll_var (natv X1) (natv X2) (natv X3)" (op-is 'loVar))
-		(theorem F pub lpd_opClosure ((X1 X2 X3 class)) #"lpd_op (sx_loClosure X1 X2 X3) = ll_closure (natv X1) (natv X2) (natv X3)" (op-is 'loClosure))
+		(theorem F pub lpd_opClosure ((X1 X2 X3 class)) #"lpd_op (sx_loClosure X1 X2 X3) = ll_closure (lpd_count X1) (natv X2) (natv X3)" (op-is 'loClosure))
 		(theorem F pub lpd_opRec ((X1 X2 class)) #"lpd_op (sx_loRec X1 X2) = ll_rec (lpd_lams X1) (natv X2)" (op-is 'loRec))
 		(theorem F pub lpd_opFrame ((X1 X2 class)) #"lpd_op (sx_loFrame X1 X2) = ll_frame (natv X1) (sxd_from1 (sxd_nats X2))" (op-is 'loFrame))
 		(theorem F pub lpd_opIsFalse ((X1 class)) #"lpd_op (sx_loIsFalse X1) = ll_isFalse (natv X1)" (op-is 'loIsFalse))

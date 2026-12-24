@@ -7,17 +7,13 @@
 		(backend object proof eval)
 		(frontend sx text terms)
 		(only (frontend lisp source fine) add-theorem)
-		(only (frontend lisp push places) mp*)
-		(only (frontend lisp push tables) digits number is-nat value)
-		(prefix (only (logic word lia) F) logic/word/lia:)
-		(prefix (only (frontend lisp push eqs) F) frontend/lisp/push/eqs:)
+		(rename (only (frontend lisp push letters) F mp* digits number is-nat value) (F letters))
 		(prefix (only (frontend lisp push takes) F) frontend/lisp/push/takes:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/classes"))
 		(import-unit F frontend/lisp/push/takes:F)
-		(import-unit F frontend/lisp/push/eqs:F)
-		(import-unit F logic/word/lia:F)
+		(import-unit F letters)
 		(define (cat . xs) (string->symbol (foldr str "" xs)))
 
 		# -- The tests, for an octet C and a closed number N with the value V
@@ -128,7 +124,7 @@
 				(digit #"G /\ (lps_class C = sx_lhDigit /\ sxt_decimal (natv C)) -> P")
 				(sign #"G /\ (lps_class C = sx_lhSign /\ (natv C = sxt_plus \/ natv C = sxt_minus)) -> P")
 				(hash #"G /\ (lps_class C = sx_lhHash /\ natv C = sxt_hash) -> P")
-				(quote #"G /\ (lps_class C = sx_lhQuote /\ natv C = sxt_tick) -> P")
+				(tick #"G /\ (lps_class C = sx_lhQuote /\ natv C = sxt_tick) -> P")
 				(double #"G /\ (lps_class C = sx_lhDouble /\ natv C = lr_double) -> P")
 				(bad #"G /\ (lps_class C = sx_lhBad /\ (~ sxt_lineEnd (natv C) /\ ~ natv C = lr_double)) -> P"))
 			#"G /\ sx_isNat C -> P"
@@ -142,7 +138,7 @@
 								(space . ,(blank "lhcGap" spaces)) (opens . ,(is 40)) (close . ,(is 41))
 								(digit . ,(λ (typed) `(Lsyl (lhcFrom ,(is-nat 48) ,(is-nat 57) ,(value 48) ,(value 57)) (iand ,typed anr))))
 								(sign . ,(λ (typed) (among '(43 45) typed 'anr (λ (n) (if (= n 43) '(orld anr) '(orrd anr))))))
-								(hash . ,(is 35)) (quote . ,(is 39)) (double . ,(is 34))))
+								(hash . ,(is 35)) (tick . ,(is 39)) (double . ,(is 34))))
 						(d 0) (rest #false))
 					(let ((then (λ (p) (if rest (tr (down rest) p) p))))
 						(if (null? ks)
@@ -186,4 +182,5 @@
 					`(sylc absurd (La1i ,(sx-sym-ne (string->symbol (car k)) (string->symbol kind)))
 						,(tr (sym (tr '(Lsyl sx_headEq (Lsyl anl anr)) '(La1i sx_headNode))) '(Lsyl anr anl))))) kinds)))))
 		(theorem F lhcLineOf ((C class)) #"sx_isNat C /\ sx_head (lps_class C) = sym_lhLine -> sxt_lineEnd (natv C)" (from-head "lhLine" '(Lsyl anl (Lsyl anr anr))))
+		(theorem F lhcOpenOf ((C class)) #"sx_isNat C /\ sx_head (lps_class C) = sym_lhOpen -> natv C = sxt_open" (from-head "lhOpen" '(Lsyl anr anr)))
 		(theorem F lhcDoubleOf ((C class)) #"sx_isNat C /\ sx_head (lps_class C) = sym_lhDouble -> natv C = lr_double" (from-head "lhDouble" '(Lsyl anr anr)))))

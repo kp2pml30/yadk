@@ -131,6 +131,9 @@
 			(define-fn (lz-types (ts (List OTy)) (t OTy)) (List OTy) (list-append ts `(Cons ,t Nil)))
 			(define-fn (lz-heap (kind Nat) (n Nat)) Nat (nat-add #x80000000 (nat-add kind (nat-mul 16 n))))
 
+			# what the word of a closure counts
+			(define-fn (lz-takes (c LCount)) Nat (match c (('lCount r n) (if r (nat-inc (nat-dbl n)) (nat-dbl n)))))
+
 			# the T of `lz-term` around the code C, where the op is not a cut: with an op F for the name X; with T' for T
 			(define-fn (lz-with-let (x Nat) (f OOp) (c LzCode)) LzCode
 				(match c (('zCode t bs) `(zCode (oLet ,x ,f ,t) ,bs)) (_ 'zNone)))
@@ -159,13 +162,13 @@
 			(define-fn (lz-group (ls (List LLam)) (i Nat) (n Nat) (l Nat) (ts (List OTy)) (ps (List LzPlace)) (c LzCode)) LzCode
 				(match ls
 					('Nil c)
-					(('Cons ('lLam p b) r)
+					(('Cons ('lLam a b) r)
 						(match (lz-place b ps)
 							(('Some q)
 								(match (lz-group r (nat-inc i) n (nat-inc l) ts ps c)
 									(('zCode t bs)
-										(let* ((x (lz-to n)) (y (nat-inc x)) (f (nat-pred x)))
-											(if (nat-lt p (nat-pow2 27))
+										(let* ((x (lz-to n)) (y (nat-inc x)) (f (nat-pred x)) (p (lz-takes a)))
+											(if (nat-lt p (nat-pow2 28))
 												(lz-cut (lz-new 2 8 l n) ts
 													`(zCode ,(lz-tag 1 (lz-heap 3 p) x y (lz-set-code 1 q x (lz-set 1 1 f x (lz-set f i 1 x t)))) ,bs))
 												'zNone)))
@@ -187,10 +190,11 @@
 										(('loConst v)
 											(match (lz-index v cs 0) (('Some i) (lz-with-num y i (lz-with-let x `(oGet 2 ,y) c))) ('None 'zNone)))
 										(('loVar g i j) (lz-with-var i (lz-to g) j x y c))
-										(('loClosure p b g)
-											(if (nat-lt p (nat-pow2 27))
-												(lz-cut (lz-new 2 8 l n) ts (lz-made (lz-heap 3 p) (lz-place b ps) `(Cons ,g Nil) n c))
-												'zNone))
+										(('loClosure a b g)
+											(let ((p (lz-takes a)))
+												(if (nat-lt p (nat-pow2 28))
+													(lz-cut (lz-new 2 8 l n) ts (lz-made (lz-heap 3 p) (lz-place b ps) `(Cons ,g Nil) n c))
+													'zNone)))
 										(('loRec ls g)
 											(lz-cut (lz-new (nat-inc (lz-len ls)) 8 l n) ts
 												(lz-frame g n (lz-group ls 1 (nat-inc n) (nat-inc l) (lz-types ts 'oAny) ps c))))
@@ -203,7 +207,7 @@
 						(('ltBranch c u v) (lz-branch (lz-to c) (lz-term u n ts l ps cs) (lz-term v n ts (nat-add l (lz-cuts u)) ps cs)))
 						(('ltReturn k v) `(zCode (oJump ,(lz-return) (Cons ,(lz-to v) (Cons ,(lz-to k) (Cons 2 Nil)))) Nil))
 						(('ltApply f as k)
-							(lz-cut (lz-new (nat-inc (lz-len as)) 8 l n) ts
+							(lz-cut (lz-new (nat-add 2 (lz-len as)) 8 l n) ts
 								`(zCode
 									,(lz-tag 1 (lz-heap 9 (lz-len as)) x y
 										(lz-fill as 1 x `(oJump ,(lz-apply) (Cons ,(lz-to f) (Cons 1 (Cons ,(lz-to k) (Cons 2 Nil)))))))

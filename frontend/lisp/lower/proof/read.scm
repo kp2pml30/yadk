@@ -47,18 +47,18 @@
 		# -- A value
 
 		(define shut
-			'(:steps (by decide lz_word lz_slot lz_octets lz_code ll_within ll_drop lz_member
-				(same lzWordC lzSlotC lzOctetsC lzCodeC lzWithinC lzMemberC ldrDropC lzClosureC lzBytesC lzArgsC lzBlockC))))
+			'(:steps (by decide lz_word lz_takes lz_slot lz_octets lz_code ll_within ll_drop lz_member
+				(same lzWordC lzSlotC lzOctetsC lzCodeC lzWithinC lzMemberC ldrDropC lzTakesC lzBytesC lzArgsC lzBlockC))))
 		(theorem F lzPairRow ((Y C H I class) (x v w set))
 			#"lz_valueRow Y C H I (lz_mValue x (lm_pair v w)) -> lz_word H x lz_isPair /\ (lzHas I H x mz v /\ lzHas I H x u1 w)" shut)
 		(theorem F lzTypedRow ((Y C H I class) (x v w set))
 			#"lz_valueRow Y C H I (lz_mValue x (lp_typed v w)) -> lz_word H x lz_isTyped /\ (lzHas I H x mz v /\ lzHas I H x u1 w)" shut)
-		(def F local lzOfBytes ((H X S class) (dummy n set)) wff #"E. n (lz_word H X (lz_isBytes n) /\ lz_octets H X S n)")
+		(def F local lzOfBytes ((H X S class) (dummy n set)) wff #"E. n ((paLT n u8000000 /\ lz_word H X (lz_isBytes n)) /\ lz_octets H X S n)")
 		(theorem F lzBytesRow ((Y C H I class) (x v set)) #"lz_valueRow Y C H I (lz_mValue x (lp_bytes v)) -> lzOfBytes H x v" shut)
 		(def F local lzOver ((I H X R G class) (dummy h set)) wff #"E. h (ll_within R G h /\ lzHasEnv I H X u1 h)")
 		(theorem F lzClosureRow ((Y C H I class) (x n b r g set))
 			(flat #"lz_valueRow Y C H I (lz_mValue x (lm_clo n b r g)) ->
-				(lz_word H x (lz_isClosure n) /\ lz_codeIn C H x mz (lz_ofBlock b)) /\ lzOver I H x r g") shut)
+				(lz_takes H x n /\ lz_codeIn C H x mz (lz_ofBlock b)) /\ lzOver I H x r g") shut)
 		(theorem F lzOverRep ((Y C H X R G class) (bound h set)) #"lzOver (lz_known Y C H) H X R G -> E. h (ll_within R G h /\ lz_envIn Y C H X u1 h)"
 			'(!! eximi h (ax_mp lzHasEnvRep anim2)))
 		# by the row ROW, for the value that is the set SET
@@ -68,11 +68,11 @@
 			`(Lsyl ,both ,(by-row 'lz_repOpenAt 'lzPairRow (tset '(2 v . w)))))
 		(theorem F pub lz_typedAt ((Y C H class) (x v w set)) #"lz_rep Y C H x (lp_typed v w) -> lz_word H x lz_isTyped /\ (lz_repIn Y C H x mz v /\ lz_repIn Y C H x u1 w)"
 			`(Lsyl ,both ,(by-row 'lz_repOpenAt 'lzTypedRow (tset '(11 v . w)))))
-		(theorem F pub lz_bytesAt ((Y C H class) (x v set) (bound n set)) #"lz_rep Y C H x (lp_bytes v) -> E. n (lz_word H x (lz_isBytes n) /\ lz_octets H x v n)"
+		(theorem F pub lz_bytesAt ((Y C H class) (x v set) (bound n set)) #"lz_rep Y C H x (lp_bytes v) -> E. n ((paLT n u8000000 /\ lz_word H x (lz_isBytes n)) /\ lz_octets H x v n)"
 			(by-row 'lz_repOpenAt 'lzBytesRow (tset '(4 . v))))
 		(theorem F pub lz_closureAt ((Y C H class) (x n b r g set) (bound h set))
 			(flat #"lz_rep Y C H x (lm_clo n b r g) ->
-				(lz_word H x (lz_isClosure n) /\ lz_codeIn C H x mz (lz_ofBlock b)) /\ E. h (ll_within r g h /\ lz_envIn Y C H x u1 h)")
+				(lz_takes H x n /\ lz_codeIn C H x mz (lz_ofBlock b)) /\ E. h (ll_within r g h /\ lz_envIn Y C H x u1 h)")
 			`(Lsyl (ax_mp (!! lzOverRep h) anim2) ,(by-row 'lz_repOpenAt 'lzClosureRow (tset '(3 (n . b) r . g)))))
 
 		# -- An environment
@@ -157,9 +157,9 @@
 											(Lmpd (mpbid (Lsyl lzPlaceC (iand ,(eq 'r) (iand ,refl (iand ,refl ,refl)))) ,(snd (up 4)))
 												(Lsyl (!! lzMembersE j n b) ,(snd 'anr))))))))))))
 		(theorem F lzCloStep ((Y C H class) (i x z c n b r g x1 y1 set))
-			(flat #"(((((lz_slot H z mz c /\ lz_code C (lz_ofBlock b) c) /\ (lz_word H z (lz_isClosure n) /\ lz_slot H z u1 x)) /\ ~ r = mz) /\
+			(flat #"(((((lz_slot H z mz c /\ lz_code C (lz_ofBlock b) c) /\ (lz_takes H z n /\ lz_slot H z u1 x)) /\ ~ r = mz) /\
 				x1 = lz_mEnv x (lm_pair (ll_group r) g)) /\ y1 = lz_mValue z (lm_clo n b r g)) /\ x1 es. i -> lzRow Y C H i y1")
-			'(:steps (by decide lz_word lz_slot lz_octets lz_code (same lzWordC lzSlotC lzOctetsC lzCodeC lzClosureC lzBlockC))))
+			'(:steps (by decide lz_word lz_takes lz_slot lz_octets lz_code (same lzWordC lzSlotC lzOctetsC lzCodeC lzTakesC lzBlockC))))
 		(theorem F lzSome ((R A class)) #"A e. R -> ~ R = mz" '(Lsyl inot (exp (Lsyl xNone (iand anr anl)))))
 		(theorem F lzMemberRep ((Y C H class) (x r g j n b set) (bound z c x1 y1 i set))
 			#"(lz_env Y C H x (lm_pair (ll_group r) g) /\ ~ r = mz) /\ lz_member C H x j n b -> lz_repIn Y C H x (ms j) (lm_clo n b r g)"
