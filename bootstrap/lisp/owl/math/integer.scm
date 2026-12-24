@@ -227,8 +227,7 @@ negative type only at the root node.
                   (else #false)))
             (type-int-
                (case (type b)
-                  (type-int-
-                     (if (big-less a b #false) #false #true))
+                  (type-int- (big-less b a #false))
                   (else #true)))
             (else
                (big-bad-args '< a b))))

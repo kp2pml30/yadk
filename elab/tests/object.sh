@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# YAIR with objects lowered to its bottom subset (backend/object/lower.scm) and compiled by backend/BACKEND: the ELFs
+# YAIR with objects lowered to its bottom subset (backend/object/lower.scm) and compiled by backend/amd64-baseline: the ELFs
 # against an interpreter of the source, the limits of ref_new, and what the lowering refuses
-# Usage: object.sh YA-ELAB SCRATCH BACKEND, BACKEND amd64-bootstrap or amd64-baseline
+# Usage: object.sh YA-ELAB SCRATCH
 set -euo pipefail
 lisp=$(realpath "$1")
-s=$(realpath "$2")/object-$3
+s=$(realpath "$2")/object
 cd "$(dirname "$0")/../.."
 mkdir -p "$s"
 ulimit -c 0
 fail() { echo "object: $*" >&2; exit 1; }
 
-"$lisp" -I . -I elab/tests elab/tests/object/progs.scm "$3" "$s" >"$s/cases"
+"$lisp" -I . -I elab/tests elab/tests/object/progs.scm "$s" >"$s/cases"
 n=0 refused=0
 while read -r name want; do
 	case $want in
@@ -35,4 +35,4 @@ for name in known-0-0 unknown-0-0; do
 	got=0; no_arena "$name" || got=$?
 	[[ $got == 1 ]] || fail "$name without an arena: exit $got, not 1"
 done
-echo "object: OK, $3, $n programs, $refused refused"
+echo "object: OK, $n programs, $refused refused"

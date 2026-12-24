@@ -35,9 +35,8 @@ bash elab/tests/fix.sh "$lisp" "$scratch"
 bash elab/tests/sx.sh "$lisp" "$scratch"
 bash elab/tests/sx-cc.sh "$lisp" "$scratch"
 bash elab/tests/sxc.sh "$lisp" "$scratch"
-bash elab/tests/sxelf.sh "$lisp" "$scratch"
-bash elab/tests/object.sh "$lisp" "$scratch" amd64-bootstrap
-bash elab/tests/object.sh "$lisp" "$scratch" amd64-baseline
+bash elab/tests/cpu.sh "$lisp" "$scratch"
+bash elab/tests/object.sh "$lisp" "$scratch"
 bash elab/tests/sx-baseline.sh "$lisp" "$scratch"
 bash elab/tests/sx-fe.sh "$lisp"
 bash elab/tests/sx-export.sh "$lisp"

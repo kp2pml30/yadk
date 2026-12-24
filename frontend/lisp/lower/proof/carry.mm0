@@ -1,0 +1,24 @@
+import "tests.mm0";
+import "acts.mm0";
+import "symbols.mm0";
+import "bound.mm0";
+--| Each operation of the table `O` takes 1 argument
+def lz_ofOne (O: class) (.n .a .e .w .x: set): wff = $ A. n A. a A. e A. w (pr n (pr a (pr e w)) e. O -> E. x a = lm_one x) $;
+--| The block `carry-out`: an action that is no `pure`, with the name `n` and the pair of `a` and `b`. It is `bind`, or an operation for
+--| which `op` goes on in the block `operation`, or an error
+theorem lz_carryOut (Q: wff) (U I T P Y C L H M A O W: class) (s v c z k n a b o p y t: set) {u x w m: set}
+  (is: $ Q -> ((lz_ready U I T P Y C L (ll_step A O W) /\ (lz_linked Y C L /\ lz_ofOne O)) /\
+      (lz_running s v c /\ (v = lp_typed n (lm_pair a b) /\ ~ n = ln_pure))) /\
+    ((lz_world U Y C L H M z /\ lz_cont Y C H k c) /\ ((lz_rep Y C H o n /\ lz_word H o t) /\ (lz_rep Y C H p a /\ lz_rep Y C H y b))) $)
+  (op: $ Q /\ ((v = la_op a (lm_one u) /\ lz_word H p m) /\ (lz_rep Y C H x u /\ lz_word H x w)) -> lz_goes U I T P Y C L H M
+    (sxd_from1 (sxd_cons (pr (yb_bv u40) m) (sxd_cons (pr yo_any x) (sxd_cons (pr (yb_bv u40) w) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz)))))) lzb_38 s $):
+  $ Q -> lz_goes U I T P Y C L H M
+    (sxd_from1 (sxd_cons (pr (yb_bv u40) t) (sxd_cons (pr yo_any p) (sxd_cons (pr yo_any y) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz)))))) lzb_32 s $;
+--| The runner `r` with the value `v` in `x`
+theorem lz_runGoes (Q: wff) (U I T P Y C L H M A O W: class) (s v c z r x: set) {k n u o m y w: set}
+  (is: $ Q -> ((lz_ready U I T P Y C L (ll_step A O W) /\ (lz_linked Y C L /\ lz_ofOne O)) /\ lz_running s v c) /\
+    ((lz_world U Y C L H M z /\ lz_cont Y C H r (pr lm_kRun c)) /\ lz_rep Y C H x v) $)
+  (op: $ Q /\ ((lz_cont Y C H k c /\ v = la_op n (lm_one u)) /\ ((lz_rep Y C H o n /\ lz_word H o m) /\ (lz_rep Y C H y u /\ lz_word H y w))) ->
+    lz_goes U I T P Y C L H M
+      (sxd_from1 (sxd_cons (pr (yb_bv u40) m) (sxd_cons (pr yo_any y) (sxd_cons (pr (yb_bv u40) w) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz)))))) lzb_38 s $):
+  $ Q -> lz_goes U I T P Y C L H M (lz_anys3 r z x) lzb_31 s $;

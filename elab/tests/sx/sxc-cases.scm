@@ -1,4 +1,4 @@
-# The cases of the tests of both SX compilers (sxc.scm, ../sxelf/progs.scm): functions of sxc-progs, base or nat at values;
+# The cases of the tests of both SX compilers (sxc.scm, ../sx-baseline/cases.scm): functions of sxc-progs, base or nat at values;
 # their results in ya-lisp are the values that a compiled program compares with, by sx-equal?
 
 (define-library (sxc-cases)

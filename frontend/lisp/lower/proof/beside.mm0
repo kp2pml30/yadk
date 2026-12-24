@@ -1,0 +1,16 @@
+import "cells.mm0";
+import "frame.mm0";
+--| A store keeps what it has beside a new object, and all but the object `o` without it
+theorem lz_besideObject (G H R B S D: class) (o p: set): $ lz_newIn G H p /\ skv_obj G o R B S D -> ~ o = p /\ skv_obj H o R B S D $;
+theorem lz_lessObject (H R B S D: class) (o p: set): $ skv_obj H p R B S D /\ ~ p = o -> skv_obj (lz_less H o) p R B S D $;
+theorem lz_objectHas (G R B S D P Z: class) (o: set): $ skv_obj G o R B S D /\ (paLT P R /\ pr P Z e. S) -> lz_slot G (yo_ofObj o) P Z $;
+theorem lz_inSlot (Y C H X P Z W: class) (hZ: $ xSet Z $): $ lz_slot H X P Z /\ lz_rep Y C H Z W -> lz_repIn Y C H X P W $;
+--| The store `G` has all of `K`, the frame `O` with `N + 2` slots `S` and the octets `D`, and, in `L`, the list `T`
+def lz_spread (Y C K G O N S D L T: class): wff =
+  $ ((lz_storeOnce G /\ lz_storeOk G) /\ lz_grows K (lz_less G O)) /\ (skv_obj G O (ms (ms N)) u8 S D /\ lz_rep Y C (lz_less G O) L T) $;
+theorem lz_growsThen (K G H: class): $ lz_grows K G /\ lz_grows G H -> lz_grows K H $;
+--| A new pair `p` before the list
+theorem lz_spreadPair (Y C K G H N S D L T X W E: class) (o p: set) (hX: $ xSet X $) (hL: $ xSet L $) (hW: $ xSet W $) (hT: $ xSet T $):
+  $ (lz_spread Y C K G o N S D L T /\ lz_rep Y C K X W) /\ (lz_making G H u2 (yb_set (yb_set (lz_empty u2) mz X) u1 L) E p /\
+      (mem_raw_loadRel E mz u8 lz_isPair /\ bytes_seq E u8)) ->
+    lz_spread Y C K H o N S D (yo_ofObj p) (lm_pair W T) $;
