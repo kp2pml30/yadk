@@ -1,14 +1,18 @@
 import "ops.mm0";
 import "names.mm0";
 import "forms.mm0";
---| The machine `M`, started in `I`, has a step wherever it gets to between 2 events
-def lz_hasStep (I M: class) (.s .g .h .y: set): wff = $ A. s A. g A. h (
-  skr_reach I (lz_callStep M) (pr s (pr g g)) h -> s = mz \/ E. y pr s y e. M) $;
+--| `T` are the steps of 1 call at a time, on any platform: it has the silent steps of the machine `M` of the dialect. `M` has a step
+--| wherever `T`, started in `I`, gets to between 2 events
+def lz_quiet (T M: class) (.s .t .g: set): wff = $ A. s A. t A. g (pr s (pr mz t) e. M -> pr (pr s (pr g g)) (pr mz (pr t (pr g g))) e. T) $;
+def lz_hasStep (I T M: class) (.s .g .h .y: set): wff = $ A. s A. g A. h (
+  skr_reach I T (pr s (pr g g)) h -> s = mz \/ E. y pr s y e. M) $;
+def lz_follows (I T M: class): wff = $ lz_quiet T M /\ lz_hasStep I T M $;
+theorem lz_quietCalls (E M: class): $ lz_quiet (lz_callStep E M) M $;
 --| Wherever the store and the names match, the program goes on in `J` as the dialect does in the body `K`, with names below `N`
-def lz_runs (I A O W P R Y C L N K J: class) (.h .m .z .e .d .g: set): wff = $ A. h A. m A. z A. e A. d A. g (
-  lz_world Y C L h m z /\ (lz_named Y C h d N e /\ skv_is e u2 (pr yo_any z)) ->
-    skr_run I (lz_callStep (ll_step A O W)) P R h m e J (pr (ll_run d K) (pr g g))) $;
+def lz_runs (U I T P R Y C L N K J: class) (.h .m .z .e .d .g: set): wff = $ A. h A. m A. z A. e A. d A. g (
+  lz_world U Y C L h m z /\ (lz_named Y C h d N e /\ skv_is e u2 (pr yo_any z)) ->
+    skr_run I T P R h m e J (pr (ll_run d K) (pr g g))) $;
 --| A constant, which slot `V` of `rt` has
-theorem lz_constRuns (I A O W P R Y C L N K J V X: class) (hN: $ xSet N $) (hK: $ xSet K $) (hJ: $ xSet J $) (hV: $ xSet V $) (hX: $ xSet X $):
-  $ (lz_hasStep I (ll_step A O W) /\ (pNat N /\ (yb_bits u40 V /\ pr V X e. L))) /\ lz_runs I A O W P R Y C L (ms N) K J ->
-    lz_runs I A O W P R Y C L N (yb_let N (ll_const X) K) (yb_let (ms (lz_free N)) (yb_const u40 V) (yb_let (lz_free N) (yo_readSlot u2 (ms (lz_free N))) J)) $;
+theorem lz_constRuns (U I T A O W P R Y C L N K J V X: class) (hN: $ xSet N $) (hK: $ xSet K $) (hJ: $ xSet J $) (hV: $ xSet V $) (hX: $ xSet X $):
+  $ (lz_follows I T (ll_step A O W) /\ (pNat N /\ (yb_bits u40 V /\ pr V X e. L))) /\ lz_runs U I T P R Y C L (ms N) K J ->
+    lz_runs U I T P R Y C L N (yb_let N (ll_const X) K) (yb_let (ms (lz_free N)) (yb_const u40 V) (yb_let (lz_free N) (yo_readSlot u2 (ms (lz_free N))) J)) $;
