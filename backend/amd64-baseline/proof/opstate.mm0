@@ -20,6 +20,9 @@ theorem abl_widthIs (D H I Y: class) (w a: set): $ ((sx_isNat I /\ sx_isNat Y) /
 theorem abl_readyHas (N V Ls E D H M R K Y T W: class): $ abl_ready N V Ls E D H M R K /\ ((sx_isNat Y /\ (xSet T /\ xSet W)) /\ yb_at H (natv Y) T W) ->
   abl_has Ls E R K Y W $;
 theorem abl_readyClear (N V Ls E D H M R K: class): $ abl_ready N V Ls E D H M R K -> abl_clear E D $;
+--| The code behind an op's result comes to `X` when `U` is in register `D`
+def abl_inReg (N X V E Ls T D U R K: class) {.s: set}: wff = $ A. s (abl_spare D R s /\ x_reg s D = U -> abl_does N X V E Ls T sx_Nil s K) $;
+theorem abl_inRegAt (N X V E Ls T D U R K: class) {s: set}: $ abl_inReg N X V E Ls T D U R K /\ (abl_spare D R s /\ x_reg s D = U) -> abl_does N X V E Ls T sx_Nil s K $;
 --| An op whose result `U` comes to the next register
 theorem abl_letStep (G: wff) (N X V E Ls T S F A H M C U: class) (r k: set) {s m: set}
   (ho: $ G -> bl_op S F = bl_let S F $) (ha: $ G -> bl_after S A F = bl_take S A $)
@@ -27,7 +30,7 @@ theorem abl_letStep (G: wff) (N X V E Ls T S F A H M C U: class) (r k: set) {s m
   (hu: $ G -> xSet C /\ x_word U $)
   (hc: $ G -> abl_cont N X V E Ls T (sx_arg1 (bl_after S A F)) (yb_set H (natv A) (pr C U)) M $)
   (hx: $ G /\ (abl_ready N V Ls (abl_left S) (abl_next S) H M r m /\
-    A. s (abl_spare (natv (abl_next S)) r s /\ x_reg s (natv (abl_next S)) = U -> abl_does N X V E Ls T sx_Nil s m)) ->
+    abl_inReg N X V E Ls T (natv (abl_next S)) U r m) ->
     abl_does N X V E Ls T (bl_to (abl_left S) (abl_next S) F) r m $):
   $ G -> abl_does N X V E Ls T (bl_op S F) r k $;
 --| An op without code, whose result is known to be `P`

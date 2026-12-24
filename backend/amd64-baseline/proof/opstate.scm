@@ -72,18 +72,23 @@
 			#"abl_ready N V Ls E D H M R K /\ ((sx_isNat Y /\ (xSet T /\ xSet W)) /\ yb_at H (natv Y) T W) -> abl_has Ls E R K Y W"
 			`(Lsyl anr (Lsyl abl_knownAt (iand ,(pth 'anl 'anr 'anl 'anl) anr))))
 		(theorem F pub abl_readyClear ((N V Ls E D H M R K class)) #"abl_ready N V Ls E D H M R K -> abl_clear E D" `(iand ,(pth 'anl 'anl 'anr) ,(pth 'anl 'anr)))
-		(theorem F pub abl_letStep ((G wff) (N X V E Ls T S F A H M C U class) (r k set) (bound s m set)
+		(def F abl_inReg ((N X V E Ls T D U R K class) (dummy s set)) wff #"A. s (abl_spare D R s /\ x_reg s D = U -> abl_does N X V E Ls T sx_Nil s K)")
+		(theorem F abl_inRegIs ((N X V E Ls T D U R K class) (bound s set))
+			#"abl_inReg N X V E Ls T D U R K <-> A. s (abl_spare D R s /\ x_reg s D = U -> abl_does N X V E Ls T sx_Nil s K)" 'biid)
+		(theorem F pub abl_inRegAt ((N X V E Ls T D U R K class) (bound s set))
+			#"abl_inReg N X V E Ls T D U R K /\ (abl_spare D R s /\ x_reg s D = U) -> abl_does N X V E Ls T sx_Nil s K" '(Lmpd anr (Lsyl (!! eal s) (Lsyl (bi1i (!! abl_inRegIs s)) anl))))
+		(theorem F pub abl_letStep((G wff) (N X V E Ls T S F A H M C U class) (r k set) (bound s m set)
 				(ho "G -> bl_op S F = bl_let S F") (ha "G -> bl_after S A F = bl_take S A")
 				(hr #"G -> (abl_regsOk S /\ abl_now N V Ls (sx_arg1 S) H M r k) /\ (sx_isNat A /\ paLT (natv A) u1000)")
 				(hu #"G -> xSet C /\ x_word U")
 				(hc "G -> abl_cont N X V E Ls T (sx_arg1 (bl_after S A F)) (yb_set H (natv A) (pr C U)) M")
-				(hx #"G /\ (abl_ready N V Ls (abl_left S) (abl_next S) H M r m /\ A. s (abl_spare (natv (abl_next S)) r s /\ x_reg s (natv (abl_next S)) = U -> abl_does N X V E Ls T sx_Nil s m)) -> abl_does N X V E Ls T (bl_to (abl_left S) (abl_next S) F) r m"))
+				(hx #"G /\ (abl_ready N V Ls (abl_left S) (abl_next S) H M r m /\ abl_inReg N X V E Ls T (natv (abl_next S)) U r m) -> abl_does N X V E Ls T (bl_to (abl_left S) (abl_next S) F) r m"))
 			"G -> abl_does N X V E Ls T (bl_op S F) r k"
 			(let ((g (up 2)))
-				`(mpbird (Lsyl abl_letOf ho) (!! abl_doLet m (Lsyl anl hr) (Lsyl hx (iand anl (iand anr (!! ialda s
+				`(mpbird (Lsyl abl_letOf ho) (!! abl_doLet m (Lsyl anl hr) (Lsyl hx (iand anl (iand anr (Lsyl (bi2i (!! abl_inRegIs s)) (!! ialda s
 					(Lsyl (!! abl_contAt p q) (iand
 						(Lsyl abl_contTo (iand (Lsyl hc ,g) (iand (iand ,same ,same) ,(tr `(Lsyl sxx_arg1Eq (Lsyl ha ,g)) `(Lsyl abl_takeIs (Lsyl ,(pth 'anl 'anl) (Lsyl hr ,g)))))))
-						(Lsyl abl_letEnd (iand (Lsyl anr anl) (iand anr (iand (Lsyl anr (Lsyl hr ,g)) (Lsyl hu ,g)))))))))))))))
+						(Lsyl abl_letEnd (iand (Lsyl anr anl) (iand anr (iand (Lsyl anr (Lsyl hr ,g)) (Lsyl hu ,g))))))))))))))))
 		(theorem F pub abl_setStep ((G wff) (N X V E Ls T S F A H M C U P class) (r k set)
 				(ho "G -> bl_op S F = sx_Nil") (ha "G -> bl_after S A F = bl_set S A P")
 				(hr #"G -> (abl_regsOk S /\ abl_now N V Ls (sx_arg1 S) H M r k) /\ (sx_isNat A /\ paLT (natv A) u1000)")
