@@ -25,25 +25,12 @@
 		(define (str . xs) (fold string-append "" xs))
 		# CTX -> E. VS M -> Q by K at CTX /\ M, VS not in CTX or Q
 		(define (cases vs k) `(Lcom12 ,(foldr (λ (v e) `(!! eex ,v ,e)) `(Lcom12 (exp ,k)) vs)))
-		# CTX -> Q from PATH of CTX -> E. VS M and K of CTX /\ M -> Q, VS not in CTX or Q
-		(define (drop path vs k) `(Lmpd ,path (Lcom12 ,(foldr (λ (v e) `(!! eex ,v ,e)) `(Lcom12 (exp ,k)) vs))))
 		# F applied to the proofs A, then BS
 		(define (ap f a . bs) (fold (λ (acc b) `(Lmpd ,b ,acc)) `(Lsyl ,f ,a) bs))
-		# the steps applied in order
-		(define (pth . steps) (fold (λ (acc st) (list 'Lsyl st acc)) (car steps) (cdr steps)))
-		(define (st-eq p) (pth p 'anr 'anr))
 		# the memory of the ELF is readable where the bottom's is
 		(theorem F abp_memRdK ((N K M A Kn class))
 			#"pNat A -> abp_mem N K M -> mem_raw_readable M A Kn -> mem_raw_readable K A Kn"
 			(exps 2 `(Lsyl (bi2i seq_bytes) ,(ap 'abp_vSeq (up 2) (at 2 1) `(Lsyl (bi1i seq_bytes) ,(at 2 2))))))
-		# a store of a word in the bottom's readable memory keeps the image of the code
-		(theorem F abp_imgKeep ((N M P X K K2 class) (bound v k i a1 a2 a3 set))
-			#"abp_mem N K M -> mem_raw_readable M P u8 -> pNat P -> mem_raw_storeRel K P u8 X K2 -> elf_image K2 N = elf_image K N"
-			(let* ((fr (ap 'abp_imgFr (fst (at 5 5)) (snd (at 5 5))))
-					(h (ap '(!! abp_stWin a1 a2 a3) (up 5) (at 5 1)))
-					(nw `(!! iald v (exp ,(drop (at 4 4) '(k) `(Lmpd ,fr (con2d (Lsyl (!! abp_frSpec a1) ,h)))))))
-					(e `(mEqTrd (Lsyl xSliceC ,(st-eq (at 3 3))) (!! abp_sliceEq2 v ,(at 3 2) (La1i ,(bkM-nat #x400000)) ,nw))))
-				(exps 3 e)))
 		(define ops #"pNat q /\ ((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ ((abp_cPush W (pAdd q (Tb1 (Tb1 u1))) /\ abp_disp W (pAdd q (Tb1 (Tb1 u1))) u2 V) /\ (abp_cPopInd W (pAdd q (Tb1 (Tb0 (Tb1 u1)))) /\ a64_at W (pAdd q (Tb1 (Tb0 (Tb1 u1)))) u2 mz)))")
 		(define then1 #"(p1 = pAdd q (Tb1 (Tb1 u1)) /\ (cpu_ins W q r k p1 s1 m1 /\ elf_image m1 N = W))")
 		(define then2 #"(p2 = pAdd q (Tb1 (Tb0 (Tb1 u1))) /\ (cpu_ins W p1 s1 m1 p2 s2 m2 /\ elf_image m2 N = W))")

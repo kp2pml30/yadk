@@ -139,21 +139,10 @@
 						(body `(iand (iand ,(fst (h 1)) ,ea) (iand (iand (mEqTrd ,(w 'q) (opsSym (Lsyl Taddeq2 ,(w 'j)))) ,(w 'm))
 							(iand ,(ld-eq (h 5) (w 'a) (w 'x)) ,low8)))))
 					`(iand ,(ins-path '(orld orld orrd orld) (ex '(a j x) body)) ,(w 'm))))))
-		# the steps applied in order
-		(define (pth . steps) (fold (λ (acc st) (list 'Lsyl st acc)) (car steps) (cdr steps)))
-		(define (st-eq p) (pth p 'anr 'anr))
 		# the memory of the ELF is readable where the bottom's is
 		(theorem F abp_s1RdK ((N K M A Kn class))
 			#"pNat A -> abp_mem N K M -> mem_raw_readable M A Kn -> mem_raw_readable K A Kn"
 			(exps 2 `(Lsyl (bi2i seq_bytes) ,(ap 'abp_vSeq (up 2) (at 2 1) `(Lsyl (bi1i seq_bytes) ,(at 2 2))))))
-		# a store of an octet in the bottom's readable memory keeps the image of the code
-		(theorem F abp_s1ImgKeep ((N M P X K K2 class) (bound v k i a1 a2 a3 set))
-			#"abp_mem N K M -> mem_raw_readable M P u1 -> pNat P -> mem_raw_storeRel K P u1 X K2 -> elf_image K2 N = elf_image K N"
-			(let* ((fr (ap 'abp_imgFr (fst (at 5 5)) (snd (at 5 5))))
-					(h (ap '(!! abp_stWin1 a1 a2 a3) (up 5) (at 5 1)))
-					(nw `(!! iald v (exp ,(drop (at 4 4) '(k) `(Lmpd ,fr (con2d (Lsyl (!! abp_frSpec1 a1) ,h)))))))
-					(e `(mEqTrd (Lsyl xSliceC ,(st-eq (at 3 3))) (!! abp_sliceEq21 v ,(at 3 2) (La1i ,(bkM-nat #x400000)) ,nw))))
-				(exps 3 e)))
 		# rcx is a natural after MOV to cl of an octet
 		(theorem F abp_s1RcxNat ((R S X class) (bound q o set))
 			#"pNat X -> cpu_low8 R S x_rcx X -> pNat (x_reg S x_rcx)"

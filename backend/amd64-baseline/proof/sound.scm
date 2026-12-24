@@ -23,7 +23,7 @@
 		# -- The end has no step
 
 		(theorem F abj_notEnd ((N class) (x y z set) (bound s t p r k e u v set)) #"pr x (pr y z) e. elf_regStep N -> ~ x = mz"
-			(with-dummies (q r2 k2)
+			(with-dummies (q r2 k2 d)
 				`(Lsyl (!! eex s (!! eex t (Lmpd anl (Lsyl (!! eex p (!! eex r (!! eex k (!! eex e (!! eex u (!! eex v (exp
 						(mpbird (noteqd (Lsyl Teqeq1 ,(tr (sym (pth 'anr 'anl)) (pth 'anl 'anl 'anl 'anl)))) (La1i (xPairNe xSetS)))))))))) anr))))
 					(!! xRelE s t xSetS (xSetP xSetS xSetS)))))
