@@ -1,0 +1,7 @@
+import "leaves.mm0";
+--| What code needs of the module, of its locals and of what the checker knows of the functions
+def bwv_codeEnv (M L As N: class): wff = $ (bwv_env M L /\ bwv_tails M As N) /\ (sx_isNat N /\ sx_isArities As) $;
+--| Code that the checker takes
+theorem bwv_codeRuns (M L As N X S B: class):
+  $ (bwv_codeEnv M L As N /\ sx_isWCode X) /\ ((w32_vec B /\ (sx_isWStack S /\ bwv_low S)) /\ bw_ok X S As N = sx_True) ->
+    bwv_runs M L mz B (bwd_code X) S $;
