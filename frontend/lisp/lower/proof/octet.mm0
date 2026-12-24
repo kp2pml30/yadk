@@ -1,0 +1,19 @@
+import "rests.mm0";
+theorem lz_wordLow (H X W: class): $ lz_word H X W -> paLT W word_mod64 $;
+--| A read of the octet `i` of an object
+theorem lz_opOctet (P H M G A J X S N: class) (i b: set) (hA: $ xSet A $) (hJ: $ xSet J $):
+  $ ((xSet H /\ xSet M) /\ (lz_storeOnce H /\ lz_storeOk H)) /\ ((skv_is G A (pr yo_any X) /\ skv_is G J (pr (yb_bv u40) (pAdd u8 i))) /\
+      (lz_octets H X S N /\ bytes_at S i b)) -> skv_op P (yo_readOctets u1 A J) H M G (pr (yb_bv u8) b) H M $;
+--| What the dialect gives for the octet at `B` of `A`
+def lz_octetOf (A B: class) (.v .y .n .b: set): class = $ {v | E. y E. n E. b ((A = lp_bytes y /\ B = lp_nat n) /\ ((x_seq y /\ bytes_at y n b) /\ v = lp_nat b))} $;
+--| The jump to `octet-at` with 2 objects of the values `a` and `b`, of which `c` says whether `a` is octets, their words, the
+--| continuation and `rt`
+theorem lz_octetAt (U I T P Y C L H M G W S K Z E V1 V2 N1 N2 N3 N4 N5 N6: class) (a b c x y: set) {s: set} (hS: $ xSet S $) (hK: $ xSet K $)
+  (hZ: $ xSet Z $) (hE: $ xSet E $) (h1: $ xSet N1 $) (h2: $ xSet N2 $) (h3: $ xSet N3 $) (h4: $ xSet N4 $) (h5: $ xSet N5 $) (h6: $ xSet N6 $):
+  $ ((lz_ready U I T P Y C L W /\ lz_asks W S E (lz_octetOf a b)) /\ ((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\
+      (((lz_rep Y C H x a /\ lz_word H x V1) /\ (lz_rep Y C H y b /\ lz_word H y V2)) /\
+        (pNat c /\ (c = Tb1 (Tb0 (Tb1 u2)) <-> E. s a = lp_bytes s))))) /\
+      (((skv_is G N1 (pr yo_any x) /\ skv_is G N2 (pr (yb_bv u40) c)) /\ (skv_is G N3 (pr (yb_bv u40) V1) /\ skv_is G N4 (pr (yb_bv u40) V2))) /\
+        (skv_is G N5 (pr yo_any K) /\ skv_is G N6 (pr yo_any Z))) ->
+    lz_goes U I T P Y C L H M G (yb_jump (Tb0 (Tb1 (Tb1 (Tb1 u1)))) (sxd_from1 (sxd_cons N1 (sxd_cons N2 (sxd_cons N3 (sxd_cons N4 (sxd_cons N5 (sxd_cons N6 mz))))))))
+      S $;
