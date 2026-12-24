@@ -36,4 +36,42 @@
 										(iand (Lsyl (lpnSetIn xSetS xSetS) (orrd (iand ,(fst (at 3 1)) (sylc xElL (sylc xPairEq ,refl ,(sym 'anr)) ,(fst (at 3 2))))))
 											,(as (sym 'anr) (snd (at 3 2))))))))))))
 		(theorem F lpsMore ((D A F class) (n k w set)) #"lpm_fresh D F /\ pr k w e. D -> yb_args D (yb_set A n k) = yb_set (yb_args D A) n w"
-			(with-dummies (x1 y1) '(!! mAbsCond p (!! exeqd i1 (!! exeqd v1 (aneq2d lpsMoreAt))))))))
+			(with-dummies (x1 y1) '(!! mAbsCond p (!! exeqd i1 (!! exeqd v1 (aneq2d lpsMoreAt))))))
+
+		# -- The types with 1 more
+		(def F local lpsType ((N I T class)) wff
+			#"((I = mz /\ T = ll_value) \/ (I = u1 /\ T = ll_env)) \/ ((I = u2 /\ T = ll_cont) \/ ((pNat I /\ (paLT u2 I /\ paLT I N)) /\ T = ll_value))")
+		(theorem F lpsTypeC ((N I T J S class)) #"I = J /\ T = S -> (lpsType N I T <-> lpsType N J S)" (proof (by congr)))
+		(theorem F lpsTypeAt ((N class) (i t set)) #"iterEdge i t (lpg_rest N) <-> lpsType N i t"
+			`(!! relationAt a b (exp (Lsyl lpsTypeC (iand ,(eqs 'anl) ,(eqs 'anr))))))
+		(theorem F lpsLtOr ((Y N class)) #"pNat Y -> pNat N -> paLT Y (ms N) -> Y = N \/ paLT Y N"
+			'(exp @ exp @ Lmpd (sylc ordSuccBound anll anr)
+				(orimd (bi1d (sylc pPeano2 anll anlr)) (bi1d (sylc ordSucc anll anlr)))))
+		# in the case T of P, 2 more facts than before: what K, LAST make of it; WAYS puts a proof of a case back
+		(define (types p k last) (cases* p (cases* 'anr (k 0) (k 1)) (cases* 'anr (k 2) last)))
+		(define ways (list (λ (p) `(orld (orld ,p))) (λ (p) `(orld (orrd ,p))) (λ (p) `(orrd (orld ,p))) (λ (p) `(orrd (orrd ,p)))))
+		(theorem F lpsTypesAt ((N class) (i t set))
+			#"pNat N /\ paLT u2 N -> (lpsType (ms N) i t <-> (i = N /\ t = ll_value \/ ~ i = N /\ pr i t e. lpg_rest N))"
+			(lets ((in (λ (p) `(Lsyl (bi1i xEdge) (Lsyl (bi2i lpsTypeAt) ,p)))) (out (λ (p) `(Lsyl (bi1i lpsTypeAt) (Lsyl (bi2i xEdge) ,p))))
+					# not N, for the number K below 3
+					(small (λ (k)
+						`(Lsyl inot (exp (sylc absurd (La1i ,(if (= k 2) `(ordIrrefl ,(nat 2)) `(sxrLtAsym ,(nat k) ,(lt k 2))))
+							(mpbid (Lsyl ordLtCongR ,(tr (sym 'anr) (fst (at 2 1)))) ,(snd (up 4))))))))
+					(below (snd (snd (fst 'anr)))) (number (fst (fst 'anr))))
+				`(ibid
+					(exp ,(types 'anr
+						(λ (k) `(orrd (iand ,(small k) ,(in ((lref ways k) 'anr)))))
+						(cases* `(Lmpd ,below (sylc lpsLtOr ,number ,(fst (up 3))))
+							`(orld (iand anr ,(snd (at 2 1))))
+							`(orrd (iand
+								(Lsyl inot (exp (sylc absurd (Lsyl lpnLtNot ,(fst (up 5))) (mpbid (Lsyl word_ltCongL anr) ,(at 2 1)))))
+								,(in `(orrd (orrd (iand (iand ,(fst (fst (at 2 1))) (iand ,(fst (snd (fst (at 2 1)))) anr)) ,(snd (at 2 1)))))))))))
+					(exp ,(cases* 'anr
+						`(orrd (orrd (iand (iand (mpbird (Lsyl bNatCong ,(fst 'anr)) ,(fst (up 2)))
+							(iand (mpbird (Lsyl ordLtCongR ,(fst 'anr)) ,(snd (up 2)))
+								(mpbird (Lsyl word_ltCongL ,(fst 'anr)) (Lsyl lpnLtSelf ,(fst (up 2)))))) ,(snd 'anr))))
+						(types (out (snd 'anr))
+							(λ (k) ((lref ways k) 'anr))
+							`(orrd (orrd (iand (iand ,number (iand ,(fst (snd (fst 'anr))) (Lsyl lpnLtS (iand (iand ,number ,(fst (up 4))) ,below)))) ,(snd 'anr))))))))))
+		(theorem F lpsTypes ((N class)) #"pNat N /\ paLT u2 N -> lpg_rest (ms N) = yb_set (lpg_rest N) N ll_value"
+			'(!! mAbsCond p (!! exeqd i1 (!! exeqd t1 (aneq2d lpsTypesAt)))))))

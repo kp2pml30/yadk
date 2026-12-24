@@ -27,7 +27,7 @@
 		(def F lpg_saves ((G K L A N R class)) wff #"sx_ind (lpg_savesRule G K) (pr L (pr A (pr N R)))")
 		(def F lpg_rest ((N class) (dummy i t set)) class
 			(flat #"relationClass i t (((i = mz /\ t = ll_value) \/ (i = u1 /\ t = ll_env)) \/
-				((i = u2 /\ t = ll_cont) \/ ((paLT u2 i /\ paLT i N) /\ t = ll_value)))"))
+				((i = u2 /\ t = ll_cont) \/ ((pNat i /\ (paLT u2 i /\ paLT i N)) /\ t = ll_value)))"))
 		(def F lpg_isE ((E S G K F J class)) class #"pr mz (pr (pr (pr E S) (pr G K)) (pr F J))")
 		(def F lpg_isA ((E S G K F L J class)) class #"pr u1 (pr (pr (pr E S) (pr G K)) (pr (pr F L) J))")
 		(def F lpg_choose ((X F J K class)) class #"yb_let F (ll_isFalse X) (yb_branch F K J)")

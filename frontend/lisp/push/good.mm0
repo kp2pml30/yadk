@@ -26,7 +26,7 @@ def lpg_savesRule (G K: class) (.i .y .l .x .a .n .r: set): class = $ relationCl
 def lpg_saves (G K L A N R: class): wff = $ sx_ind (lpg_savesRule G K) (pr L (pr A (pr N R))) $;
 --| The types of the parameters of such a block
 def lpg_rest (N: class) (.i .t: set): class = $ relationClass i t (((i = mz /\ t = ll_value) \/ (i = u1 /\ t = ll_env)) \/
-  ((i = u2 /\ t = ll_cont) \/ ((paLT u2 i /\ paLT i N) /\ t = ll_value))) $;
+  ((i = u2 /\ t = ll_cont) \/ ((pNat i /\ (paLT u2 i /\ paLT i N)) /\ t = ll_value))) $;
 --| The body `J` does the expression `E` of the scope `S`, with the environment `G`, the continuation `K`, and free names from `F`
 --| on; the same for the rest `E` of a spine behind the values `L`
 def lpg_isE (E S G K F J: class): class = $ pr mz (pr (pr (pr E S) (pr G K)) (pr F J)) $;
