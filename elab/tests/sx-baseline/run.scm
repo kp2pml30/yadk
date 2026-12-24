@@ -5,7 +5,7 @@
 
 (import (owl toplevel) (owl ff) (ya sys) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base)
 	(frontend sx source read) (frontend sx source eval) (frontend sx baseline stack)
-	(frontend sx baseline run) (sxc-progs) (model yair object syntax) (frontend sx source syntax) (frontend sx lift) (bootstrap sx-compiler src sx main) (cmd sx cat))
+	(frontend sx baseline run) (sxc-progs) (model yair object syntax) (frontend sx source syntax) (bootstrap yair-compiler main))
 
 (define-sx progs (sx-t-progs)
 	(define-type Out (or ('ok (List Nat)) 'err ('other Nat)))
@@ -159,7 +159,7 @@
 			(lets ((name (car c)) (program (cadr c)) (in (cadddr c)) (r ((caddr c) (sx-list in))) (blocks (cadr (sk-compile (sx-source-of program name)))) (got (yo-run blocks in 4096 plenty 0)))
 				(expect name (list 0 (map (λ (x) (modulo (nat->number x) 256)) (from-list (cadr r)))) (first-2 got))
 				(say name ": OK, " (length (from-list blocks)) " blocks, a run of " (get (caddr got) 'steps 0) " steps and " (get (caddr got) 'octets 0) " octets")))
-		(list (list 't-self self t-self '()) (list 'sxc-main sx-top-main sxc-main (core-octets (sx-core cat 'main) 16))))
+		(list (list 't-self self t-self '()) (list 'yc-main sx-yair-compiler yc-main (bytevector->list (read-file (sys-fs sys) "example/yair/hello.yair")))))
 	(let loop ((i 0) (s (next seed))(refused 0) (exits empty))
 		(if (= i count)
 			(begin
