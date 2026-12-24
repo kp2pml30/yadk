@@ -1,21 +1,4 @@
-import "both.mm0";
-import "envs.mm0";
-import "loads.mm0";
---| From the end of a collection to what the block `cg_reload` finds. `E` has the arguments of a target of the ghost by position, of
---| the types `T`, and `H` the values of the output for them, at the words `L` of blocks and the addresses `A` of objects
-def cgr_shown (L A E H: class) (.j .v .w: set): wff = $ A. j A. v (pr j v e. E -> E. w (obl_val L A v w /\ pr j w e. H)) /\
-  A. j A. w (pr j w e. H -> E. v (obl_val L A v w /\ pr j v e. E)) $;
---| The same of those that are no `any`, in 1 direction
-def cgr_others (L A E H: class) (.j .v .x .w: set): wff = $
-  A. j A. v (pr j v e. E /\ ~ E. x v = pr yo_any x -> E. w (obl_val L A v w /\ pr j w e. H)) $;
---| The contents of the `any`s among `E` are the roots from the number `J` on, in the order that `F` says
-def cgr_rooted (Z J F E: class) (.j .x .k: set): wff = $
-  A. j A. x A. k (pr j (pr yo_any x) e. E /\ pr j k e. F -> pr (pAdd J k) x e. Z) $;
---| `F` says something of each position in the list `T`
-def cgr_covers (T F: class) (.j .t .k: set): wff = $ A. j A. t (pr j t e. T -> E. k pr j k e. F) $;
---| All words of the others lie in the window of `Y` octets at `Q`
-def cgr_inside (O T K Q Y: class) (.j .t .x: set): wff = $
-  A. j A. t A. x ((pr j t e. T /\ t e. cgr_notAny) /\ pr j x e. K -> obl_within (pAdd O (pMul u8 x)) u8 Q Y) $;
+import "rooted.mm0";
 --| 1. The roots `Z` at the end of a collection, by the names of the ghost before it, are roots `z` by those after it
 theorem cgr_rootsNew (W L F I V A X Z R: class) {z: set}:
   $ (cgc_sent W L F X Z R /\ cgc_fills Z R) /\ (cgf_heap F I V /\ cgc_addrs V A) ->
@@ -27,8 +10,8 @@ theorem cgr_othersNew (L A F B E G H: class): $ cgr_shown L A E H /\ cgf_env F E
 theorem cgr_rootsMade (W U L A B X Z R N: class): $ (cgc_sent W L A X Z R /\ (cgc_fills Z R /\ paLT mz R)) /\
     ((pNat X /\ obl_more A B) /\ (obl_entry B N N /\ mem_raw_storeRel W X u8 N U)) ->
   cgc_sent U L B X (yb_set Z mz (yo_ofObj N)) R /\ cgc_fills (yb_set Z mz (yo_ofObj N)) R $;
-theorem cgr_rootedMade (Z F E N: class) {j k: set}: $ abp_ybMap F /\ (pr mz mz e. F /\ cgr_rooted Z mz F E) ->
-  A. j A. k (pr j k e. F /\ ~ j = mz -> ~ k = mz) ->
+theorem cgr_rootedMade (Z F E N: class) {j x k: set}: $ abp_ybMap F /\ (pr mz mz e. F /\ cgr_rooted Z mz F E) ->
+  A. j A. x A. k ((pr j (pr yo_any x) e. E /\ pr j k e. F) /\ ~ j = mz -> pNat k /\ ~ k = mz) ->
     cgr_rooted (yb_set Z mz (yo_ofObj N)) mz F (yb_set E mz (pr yo_any (yo_ofObj N))) $;
 --| 3. The words of the others stay: in a collection, whose window is that of the roots, and in a store elsewhere
 theorem cgr_othersKept (M W B O P T E D N X S K H Q Y: class) (u w: set):

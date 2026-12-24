@@ -7,22 +7,11 @@
 		(backend object proof tac)
 		(only (backend object proof simtac) V nat mps congr elim)
 		(only (backend collector proof kept) all inst)
-		(prefix (only (backend collector proof both) F) backend/collector/proof/both:)
-		(prefix (only (backend collector proof envs) F) backend/collector/proof/envs:)
-		(prefix (only (backend collector proof loads) F) backend/collector/proof/loads:))
+		(prefix (only (backend collector proof rooted) F) backend/collector/proof/rooted:))
 	(export F)
 	(begin
 		(define F (unit "backend/collector/proof/roots"))
-		(import-unit F backend/collector/proof/both:F)
-		(import-unit F backend/collector/proof/envs:F)
-		(import-unit F backend/collector/proof/loads:F)
-		(def F cgr_shown ((L A E H class) (dummy j v w set)) wff
-			#"A. j A. v (pr j v e. E -> E. w (obl_val L A v w /\ pr j w e. H)) /\ A. j A. w (pr j w e. H -> E. v (obl_val L A v w /\ pr j v e. E))")
-		(def F cgr_others ((L A E H class) (dummy j v x w set)) wff #"A. j A. v (pr j v e. E /\ ~ E. x v = pr yo_any x -> E. w (obl_val L A v w /\ pr j w e. H))")
-		(def F cgr_rooted ((Z J F E class) (dummy j x k set)) wff #"A. j A. x A. k (pr j (pr yo_any x) e. E /\ pr j k e. F -> pr (pAdd J k) x e. Z)")
-		(def F cgr_covers ((T F class) (dummy j t k set)) wff #"A. j A. t (pr j t e. T -> E. k pr j k e. F)")
-		(def F cgr_inside((O T K Q Y class) (dummy j t x set)) wff
-			#"A. j A. t A. x ((pr j t e. T /\ t e. cgr_notAny) /\ pr j x e. K -> obl_within (pAdd O (pMul u8 x)) u8 Q Y)")
+		(import-unit F backend/collector/proof/rooted:F)
 		(define str string-append)
 		(define todo 'tru)
 
@@ -37,8 +26,8 @@
 		(theorem F pub cgr_rootsMade ((W U L A B X Z R N class))
 			(str #"(cgc_sent W L A X Z R /\ (cgc_fills Z R /\ paLT mz R)) /\ ((pNat X /\ obl_more A B) /\ (obl_entry B N N /\ mem_raw_storeRel W X u8 N U)) -> "
 				#"cgc_sent U L B X (yb_set Z mz (yo_ofObj N)) R /\ cgc_fills (yb_set Z mz (yo_ofObj N)) R") todo)
-		(theorem F pub cgr_rootedMade ((Z F E N class) (bound j k set))
-			(str #"abp_ybMap F /\ (pr mz mz e. F /\ cgr_rooted Z mz F E) -> A. j A. k (pr j k e. F /\ ~ j = mz -> ~ k = mz) -> "
+		(theorem F pub cgr_rootedMade ((Z F E N class) (bound j x k set))
+			(str #"abp_ybMap F /\ (pr mz mz e. F /\ cgr_rooted Z mz F E) -> A. j A. x A. k ((pr j (pr yo_any x) e. E /\ pr j k e. F) /\ ~ j = mz -> pNat k /\ ~ k = mz) -> "
 				"cgr_rooted (yb_set Z mz (yo_ofObj N)) mz F (yb_set E mz (pr yo_any (yo_ofObj N)))") todo)
 
 		# --The words of the others
