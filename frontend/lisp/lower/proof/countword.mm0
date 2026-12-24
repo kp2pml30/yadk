@@ -1,0 +1,8 @@
+import "closure.mm0";
+import "smalls.mm0";
+--| The bound that the pass checks, and the word of an object of the heap
+theorem lz_fewIs (A: class): $ sx_isNat A /\ s_lz_small A = sx_True -> paLT (natv A) u8000000 $;
+theorem lz_heapIs (K N: class): $ sx_isNat K /\ sx_isNat N -> natv (s_lz_heap K N) = lz_heap (natv K) (natv N) $;
+--| The word that the pass writes for what a lambda takes
+theorem lz_countWord (A: class): $ sx_isLCount A /\ s_lz_small (s_lz_params A) = sx_True ->
+  lz_cloWord (lpd_count A) (natv (s_lz_heap (sx_B1 (sx_B1 sx_Z)) (s_lz_takes A))) $;
