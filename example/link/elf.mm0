@@ -1,0 +1,9 @@
+import "source.mm0";
+import "finish.mm0";
+import "../../backend/object/proof/halts.mm0";
+import "../../backend/amd64-baseline/proof/correct.mm0";
+import "../../bootstrap/sx/eval/lemmas.mm0";
+--| The compiler makes an ELF of the client linked with the module, and every run of the process of that ELF comes to its end, whatever
+--| the system gives it
+theorem ma_elfHalts {b o l: set}: $ E. b E. o ((ol_program ma_source = sx_Some b /\ bl_image b = sx_Some o) /\
+  yl_halts (elf_start (sxd_bytes o)) (elf_regStep (x_len (sxd_bytes o))) {l | T.}) $;

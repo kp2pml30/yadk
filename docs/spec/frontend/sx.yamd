@@ -245,7 +245,7 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 			#code{RUNNER} is a library of a root (#code{elab/roots}) whose #code{cmd} is
 			#code{(sx-command (unit LIB ...) (prefix . P) (program . PROGRAM) (fn . F) (code . CLOSURE) (mode M) (options
 			. EVAL-OPTIONS) [(facts (PRED X ...) ...)])}, #code{LIB} the export unit of #code{PROGRAM}. Runners: #code{cmd/sqrt}, #code{cmd/demo},
-			#code{cmd/data}, #code{cmd/tabs}, #code{cmd/cc} (#code{r34-compile}), #code{cmd/sxc} (#code{sxc-main}, the SX compiler)
+			#code{cmd/data}, #code{cmd/tabs}, #code{cmd/cc} (#code{r34-compile}), #code{cmd/sxv} (#code{sxv-main}, the SX compiler)
 		#item
 			#code{IN} holds 1 datum per parameter of #code{F}: a numeral is a #code{Nat}, a symbol a
 			constant, #code{(H X ...)} a constructor
@@ -265,7 +265,7 @@ start with the name of a root of #code{elab/roots} or #code{elab/}
 			value cut into nullary defs: #code{sx_cmd_opK}, 1 per subterm whose height reaches 64, and
 			#code{sx_cmd_oN}, 1 per octet N of it (#code{chunk.scm}); and for each of the command's facts
 			#code{sx_cmd_tK: PRED X .. A}, #code{A} the argument number #code{K}, from 0, as #code{sx_cmd_result} has it.
-			#code{cmd/sxc} has #code{sx_isList sxt_Nat A}, so that #code{sxc_mainElf} applies to a run
+			#code{cmd/sxv} has #code{sx_isList abs_byte A}, so that #code{sxv_correct} applies to a run
 		#item
 			Trusted for a run: mm0-c; the statements of the shipped #code{.mm0} files, among them #code{F}'s
 			definition; ZF's axioms, and #code{mz}, #code{ms}, #code{Tb0}, #code{Tb1}, #code{ws_pr}, #code{sx_node},

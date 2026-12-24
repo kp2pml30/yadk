@@ -52,10 +52,6 @@ Both with the backend's theorem: a run of the ELF that exits with 0 shows that f
 
 ## Over the bottom subset
 
-A second path, the one meant to compile itself: `lift.scm` (ya-lisp, untrusted) takes a checked program to `core.scm`, first
-order code over numbered cells where matches, joins and continuations are already resolved, and to the octets that the
-compiler reads. `refboot.scm` turns that into blocks over the objects of `model/yair/refboot.scm`, a stand-in for the dialect
-`ref`: it knows a field's index and a tag's number, nothing of their layout. `bootstrap/arena/refboot.scm` lowers these to
-the bottom subset (`model/yair/bottom/syntax.scm`), `backend/amd64-bootstrap` makes the ELF, and
-`bootstrap/sx-compiler/src/sx/main.scm` composes them into a program from stdin to stdout. `cmd/sxelf.sh` runs it. Gate:
-`elab/tests/sxelf.sh`
+The verified compiler, which compiles itself: `text/` reads a program's text, `source/` has its meaning, `baseline/` takes it to
+YAIR with objects. `bootstrap/sx-compiler/src/sx/verified.scm` composes them with `backend/object` and `backend/amd64-baseline`
+into a program from stdin to stdout. Gate: `elab/tests/sx-text.sh`
