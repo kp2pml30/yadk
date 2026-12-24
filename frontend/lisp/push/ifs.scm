@@ -8,7 +8,7 @@
 		(only (frontend sx source tac) tset)
 		(only (frontend lisp push opens) field mp* typed)
 		(prefix (only (frontend lisp push frames) F) frontend/lisp/push/frames:))
-	(export F)
+	(export F size split-by)
 	(begin
 		(define F (unit "frontend/lisp/push/ifs"))
 		(import-unit F frontend/lisp/push/frames:F)

@@ -160,6 +160,14 @@
 		(theorem F lcoGroupAllAt ((H D S N L B R Z class) (hz #"xSet Z")) #"lcoGroupAll H D S N L B R -> lcoGroupDoes H D S N L B R Z"
 			'(!! opsUse z1 (La1i hz) (mpbid (Lsyl lcoGroupDoesC anr) (Lsyl lcoGroupAllSet anl))))
 		(theorem F lcoGroupOut ((H D S N L B class) (bound t set)) #"lpc_group H D S N L B -> E. t ((lcoNamed D S t /\ lpn_keys H t) /\ lcoGroupAll H D S N L B t)" 'Lid)
+		(theorem F lcoGroupWithC ((U V H D S N L B R Z class)) #"U = V -> (lcoGroupWith U H D S N L B R Z <-> lcoGroupWith V H D S N L B R Z)" (proof (by congr)))
+		(theorem F lcoGroupDoesIn ((U H D S N L B R Z class) (hu #"xSet U")) #"lcoGroupWith U H D S N L B R Z -> lcoGroupDoes H D S N L B R Z"
+			`(!! opsUse v1 (La1i hu) ,(ex '(v1) '(mpbird (Lsyl lcoGroupWithC anr) anl))))
+		(def F local lcoGroupOf ((H D S N L B R class)) wff #"(lcoNamed D S R /\ lpn_keys H R) /\ lcoGroupAll H D S N L B R")
+		(theorem F lcoGroupOfC ((H D S N L B R T class)) #"R = T -> (lcoGroupOf H D S N L B R <-> lcoGroupOf H D S N L B T)" (proof (by congr)))
+		(theorem F lcoGroupBack ((H D S N L B class) (bound t set)) #"E. t lcoGroupOf H D S N L B t -> lpc_group H D S N L B" 'Lid)
+		(theorem F lcoGroupIn ((H D S N L B R class) (hr #"xSet R")) #"lcoGroupOf H D S N L B R -> lpc_group H D S N L B"
+			`(!! opsUse t1 (La1i hr) (Lsyl (!! lcoGroupBack t1) ,(ex '(t1) '(mpbird (Lsyl lcoGroupOfC anr) anl)))))
 
 		# -- The parameters of a lambda
 		(def F local lcoBind ((L T S C class)) wff #"lpn_binds S C -> lpn_binds (sx_Cons L S) (lt_both C T)")

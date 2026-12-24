@@ -6,6 +6,7 @@
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset)
 		(only (frontend lisp push ops) use-all)
+		(only (frontend lisp push over) over-classes)
 		(prefix (only (frontend lisp push words) F) frontend/lisp/push/words:)
 		(prefix (only (frontend lisp push conses) F) frontend/lisp/push/conses:)
 		(prefix (only (frontend lisp push opens) F) frontend/lisp/push/opens:)
@@ -146,10 +147,11 @@
 				,(open `(Lsyl (bi1i (!! sxd_consAt j)) (sylc xElL ,(edge refl (sym 'anr)) ,(snd 'anl)))
 					(list '() `(mpbird (Lsyl lckSomeC (xInjD xSetS xSetS xSetS xSetS ,(tr (sym (down 'anr)) (snd 'anr)))) (Lsyl lckSomeIn ,(downs 2 (snd 'anl)))))
 					(list '(j) `(Lmpd (sylc xElL ,(edge refl (down 'anr)) ,(snd 'anr)) (Lsyl lckRestSet ,(downs 2 (fst 'anl))))))))
-		(theorem F lckGroupCons ((M W K R T Z class) (n b q e set) (bound w i j m c set))
-			#"lckMade M W K R T Z n b q e -> lpn_group M (sx_Cons (sx_Some W) K) (sxd_cons (pr n b) R) (yb_set T (lpn_name W) (pr q e)) Z"
-			`(Lsyl lckGroupIn (iand (!! iald w (!! iald j (exp lckOne)))
-				(!! iald i (!! iald m (!! iald c (exp (Lsyl lckRestOne (anim1 (iand (Lsyl anr (Lsyl lckGroupOf ,(snd 'anl))) anr))))))))))
+		(define group-goes #"lckMade M W K R T Z n b q e -> lpn_group M (sx_Cons (sx_Some W) K) (sxd_cons (pr n b) R) (yb_set T (lpn_name W) (pr q e)) Z")
+		(theorem F lckGroupCons ((M W K R T Z class) (n b q e set)) group-goes
+			`(Lsyl lckGroupIn (iand (!! iald w1 (!! iald j1 (exp lckOne)))
+				(!! iald i1 (!! iald m1 (!! iald c1 (exp (Lsyl lckRestOne (anim1 (iand (Lsyl anr (Lsyl lckGroupOf ,(snd 'anl))) anr))))))))))
+		(define F (fold (over-classes '(M W K R T Z)) F (list (list 'lckGroupCons '(n b q e) group-goes))))
 		(theorem F lckGroupNil ((M Z class) (bound w j i m c set)) #"lpn_group M sx_Nil mz mz Z"
 			`(ax_mp (iani
 					(!! ax_gen w (!! ax_gen j (sylc absurd (La1i lwiNoSome) ,(tr (sym `(Lsyl lwiIndexNil (iand anl ,z-nat))) 'anr))))

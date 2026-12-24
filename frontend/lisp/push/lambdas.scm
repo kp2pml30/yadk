@@ -97,7 +97,6 @@
 		(theorem F lclWithin ((A P B L S G K F N T C class) (w q t e z set)) #"lclGiven A P B L S G K F N T C w q t e z -> lpc_within (lclU w N L q e z) (lclOf A P B) N"
 			`(Lsyl (!! ljWithinPart b1 w1 sxd_natvSet lclWSet)
 				(iand (iand ,(fst '(Lsyl lclRange anl)) ,(fst (snd '(Lsyl lclRange anl)))) ,(fst (snd 'anr)))))
-		(define given (λ (x) (know x (fst 'anl))))
 		(define code '(Lsyl lclCodeOf (Lsyl anl anl)))
 		(theorem F lclTerm ((A P B L S G K F N T C class))
 			#"lclKnow A P B L S G K F N T C -> lpd_term T = yb_let (natv F) (lpd_op (sx_loClosure (list_len L) N G)) (ll_return (natv K) (natv F))"
@@ -112,26 +111,39 @@
 					(all `(mpbid (Lsyl (!! ljInCons x1 b1) (iand ,(mp* 'sx_isLBlock_lbBody n (fst typed)) ,(mp* 'list_appendTy (snd typed) nil '(La1i sxt_LBlockSized))))
 							(mpbid (Lsyl ljBlocksC ,(snd (snd code))) anr))))
 				`(iand ,(fst `(Lsyl (!! ljInAppend u3 v3 x3 l3) (iand (iand ,(snd typed) ,nil) ,(fst all)))) (sylc xElL (La1i lpd_blockBody) ,(snd all)))))
+		# what this block does in a program that has it, for any code with a lambda
+		(def F local lclTakes ((L S Q R class)) wff #"(lpg_arity Q (natv (list_len L)) /\ lcoFrames L Q R) /\ lpn_isScope S")
+		(def F local lclPlaced ((M P W B L S N Z class)) wff
+			#"((lpc_agrees M W B (nat_inc N) /\ ljIn (sx_arg2 (lclInner B L S N)) P) /\ pr (natv N) (pr lpd_body (lpd_term (sx_arg1 (lclInner B L S N)))) e. P) /\ lpn_scope M S Z")
+		(theorem F lclBlockRun ((B L S N class) (bound m p set) (w q t e z set))
+			#"(lclTakes L S q t /\ lclBodyRuns w B L S N e q z) /\ lclPlaced m p w B L S N z -> lpc_lambdas p m w /\ ljBody p m (natv N) (lclW L q e z)"
+			(let* ((frame (fst 'anl)) (blocks (fst 'anr))
+					(scope `(Lmpd ,(snd 'anr) ,(fst `(Lsyl lcoScopesAt ,(snd `(Lsyl lcoFramesAt (iand ,(snd (fst frame)) ,(snd frame))))))))
+					(run `(Lmpd (Lsyl ljHereIn (iand ,(fst blocks) ,scope)) (Lsyl (!! lcoRunsAt m p) ,(snd (snd 'anl))))))
+				`(iand ,(fst run)
+					(Lsyl (ljBodyIn sxd_natvSet xSetS xSetS xSetS sxd_trSet)
+						(iand (iand ,refl ,(fst (fst frame))) (iand ,(snd blocks) (mpbid (La1i (ax_mp (iani natv_Z (iani ljOne ljTwo)) lclExprC)) ,(snd run))))))))
 		(theorem F lclRun ((A P B L S G K F N T C class) (bound m p set) (w q t e z set))
 			#"lclGiven A P B L S G K F N T C w q t e z -> lcoRun m p (lclU w N L q e z) (lclOf A P B) S G K F N T C (lm_lam q e) z"
 			(let* ((h '(Lsyl anl anl)) (runs '(Lsyl anr (Lsyl anr anl))) (frames (snd (fst '(Lsyl anr anl)))) (arity (fst (fst '(Lsyl anr anl)))) (here '(Lsyl ljHere anr))
 					(part `(Lsyl (!! ljPartAdd b1 w1 sxd_natvSet lclWSet) (iand (Lsyl lclRange ,h) (iand ,(fst runs) ,(fst (fst here))))))
 					(blocks `(Lsyl lclBlocks (iand ,h ,(snd (fst here)))))
-					(scope `(Lmpd ,(snd here),(fst `(Lsyl lcoScopesAt ,(snd `(Lsyl lcoFramesAt (iand ,frames ,(know 'scope h))))))))
-					(run `(Lmpd (Lsyl ljHereIn (iand (iand ,(fst part) ,(fst blocks)) ,scope))(Lsyl (!! lcoRunsAt m p) ,(snd runs))))
-					(body `(Lsyl (ljBodyIn sxd_natvSet xSetS xSetS xSetS sxd_trSet)
-							(iand (iand ,refl ,arity) (iand ,(snd blocks) (mpbid (La1i (ax_mp (iani natv_Z (iani ljOne ljTwo)) lclExprC)) ,(snd run))))))
+					(made `(Lsyl (!! lclBlockRun m p)
+							(iand (iand (iand (iand ,arity ,frames) ,(know 'scope h)) ,runs) (iand (iand (iand ,(fst part) ,(fst blocks)) ,(snd blocks)) ,(snd here)))))
 					(op `(Lsyl (lclOpStepAt xSetS xSetS xSetS sxd_natvSet sxd_natvSet sxd_natvSet lpnOpSet) (iand ,(snd part) (La1i lpd_opClosure)))))
-				`(exp (iand (Lsyl (!! ljLambdasAdd b1 v1 sxd_natvSet lclWSet) (iand ,(fst run) (iand ,(snd part) ,body)))
+				`(exp (iand (Lsyl (!! ljLambdasAdd b1 v1 sxd_natvSet lclWSet) (iand ,(fst made) (iand ,(snd part) ,(snd made))))
 					(mpbird (Lsyl lpaExprC (Lsyl lclTerm ,h)) (Lsyl (lpbOpAt ,(tset '(2 q . e)) xSetS sxd_natvSet sxd_natvSet sxd_natvSet lpnOpSet) ,op))))))
 
 		# -- The case
+		(theorem F lclMeansBy ((A P B L S class) (q t e set))
+			#"((lclParts3 A P B /\ lps_word A = sx_lwLambda) /\ lpn_isScope S) /\ ((lt_params (lpd_datum P) q t /\ lcoFrames L q t) /\ lcoMeans B (sx_Cons L S) e) -> lcoMeans (lclOf A P B) S (lm_lam q e)"
+			`(!! iald c1 (exp (Lsyl (lpmLamAt xSetS sxd_trSet xSetS xSetS sxd_trSet xSetS sxd_trSet)
+				(iand (iand ,(fst (fst (snd 'anl))) (Lsyl lclDatum ,(fst (fst 'anl))))
+					(Lsyl (lcoMeansAt (lnBothSet xSetS xSetS)) (iand ,(snd (snd 'anl))
+						(Lmpd anr (Lsyl lcoBindsAt ,(fst `(Lsyl lcoFramesAt (iand ,(snd (fst (snd 'anl))) ,(snd (fst 'anl))))))))))))))
 		(theorem F lclMeans ((A P B L S G K F N T C class) (q t e set))
 			#"lclKnow A P B L S G K F N T C /\ ((lt_params (lpd_datum P) q t /\ lcoFrames L q t) /\ lcoMeans B (sx_Cons L S) e) -> lcoMeans (lclOf A P B) S (lm_lam q e)"
-			`(!! iald c1 (exp (Lsyl (lpmLamAt xSetS sxd_trSet xSetS xSetS sxd_trSet xSetS sxd_trSet)
-				(iand (iand ,(fst (fst (snd 'anl))) (Lsyl lclDatum (iand ,(given 'parts) ,(given 'word))))
-					(Lsyl (lcoMeansAt (lnBothSet xSetS xSetS)) (iand ,(snd (snd 'anl))
-						(Lmpd anr (Lsyl lcoBindsAt ,(fst `(Lsyl lcoFramesAt (iand ,(snd (fst (snd 'anl))) ,(given 'scope)))))))))))))
+			`(Lsyl lclMeansBy (anim1 (iand (iand ,(know 'parts 'Lid) ,(know 'word 'Lid)) ,(know 'scope 'Lid)))))
 		(def F local lclAll ((B L S N E class)) wff
 			#"lcoAll B (sx_Cons L S) sx_Z (sx_B1 sx_Z) (sx_B0 (sx_B1 sx_Z)) (nat_inc N) (sx_arg1 (lclInner B L S N)) (sx_arg2 (lclInner B L S N)) E")
 		(theorem F lclAllOf ((A P B L S G K F N T C class) (q t e set) (bound z set))
