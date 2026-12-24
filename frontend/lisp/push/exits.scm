@@ -3,10 +3,10 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (backend object proof eval) equation)
 		(only (bootstrap sx-compiler decode bridge) sxb-lit sxb-isnat sxb-natv)
 		(frontend sx text terms)
-		(only (frontend sx source tac) tset)
+		(only (frontend sx source tac) tset meet clashed)
+		(prefix (only (frontend lisp source ground) F) frontend/lisp/source/ground:)
 		(only (frontend lisp push over) over-classes)
 		(only (frontend lisp push opens) field mp* typed)
 		(prefix (only (frontend lisp push cases) F) frontend/lisp/push/cases:))
@@ -14,6 +14,7 @@
 	(begin
 		(define F (unit "frontend/lisp/push/exits"))
 		(import-unit F frontend/lisp/push/cases:F)
+		(import-unit F frontend/lisp/source/ground:F)
 		(define (is-set p) `(Lsyl sx_indSet ,p))
 		(define (lit n) (str "(" (sxb-lit n) ")"))
 		(define codes '(109 97 105 110))
@@ -34,19 +35,22 @@
 				lwkNameC))
 		(define main-ty '(La1i lceMainTy))
 		(define datum-ty '(La1i (ax_mp lceMainTy sx_isLDatum_ldSym)))
-		(define (nat-term n) (cond ((= n 0) '(sx_Z)) ((even? n) (list 'sx_B0 (nat-term (quotient n 2)))) (else (list 'sx_B1 (nat-term (quotient n 2))))))
-		(generate F
-			(λ (env mutation)
-				(list (equation env (list 'lceNoGlobal '() '() (list 'lps_global (foldr (λ (c r) (list 'sx_Cons (nat-term c) r)) '(sx_Nil) codes)))))))
 
 		# -- It is no primitive, so its op reads its place
+		(theorem F lceNoName () #"~ lt_main e. lt_names lt_globals" (proof (by ground)))
+		(theorem F lceNamed ((J class)) #"lps_global lceMain = sx_Some J -> lt_main e. lt_names lt_globals"
+			`(sylc xElL (La1i lceMainIs)
+				(Lsyl (bi2i (!! lnNamesAt v1 lwkNameSet))
+					(!! xPut v1 (xSetP ,(num-set 6) sxd_natvSet)
+						(sylc xElL (sylc xPairEq ,refl ,(sym 'anr)) ,(down `(Lsyl lwkPrimitive (iand ,main-ty Lid))))))))
+		(theorem F lceNoGlobal ((J class)) #"~ lps_global lceMain = sx_Some J" '(mt lceNamed lceNoName))
 		(def F local lcePlaced ((S G O I J class)) wff "lwsPlaced (lps_place lceMain S sx_Z) G O I J")
 		(def F local lcePlacedIn ((S G O class)) wff "lcePlaced S G O (sx_arg1 (lps_place lceMain S sx_Z)) (sx_arg2 (lps_place lceMain S sx_Z))")
 		(theorem F lceNamedC ((D S G O W V class)) #"W = V -> (lwsNamed D S G O W <-> lwsNamed D S G O V)" (proof (by congr)))
 		(theorem F lcePlacedOf ((S G O class)) #"lwsGiven lceDatum S G O -> lcePlacedIn S G O"
 			(cases* '(Lsyl anr (mpbid (La1i (ax_mp sx_arg1Node lceNamedC)) (Lsyl lwsSymNamed (iand Lid (La1i sx_headNode)))))
 				'anr
-				`(sylc absurd (La1i lwiNoSome) ,(tr (sym '(La1i lceNoGlobal)) (fst (fst (snd 'anr)))))))
+				`(sylc absurd (La1i lceNoGlobal) ,(fst (fst (snd 'anr))))))
 		(theorem F lceTops ((S G O I J class)) #"lcePlaced S G O I J -> lcoTops sx_ldNil S (lm_var lt_main)"
 			`(!! iald c1 (exp (Lsyl (lctMainAt xSetS sxd_trSet)
 				(iand (sylc xElL (La1i lceMainIs) (Lsyl lpnBound (iand (iand anr ,main-ty) ,(fst (fst 'anl))))) (La1i lpd_datumNil))))))
@@ -63,7 +67,7 @@
 			(let* ((code `(Lsyl lpaOpCodeOf (iand ,(typed datum-ty (of 'scope) (of 'g) (of 'k) (of 'f) (of 'n)) anr)))
 					(placed `(Lsyl lcePlacedOf
 							(iand (iand (iand ,datum-ty ,(of 'scope)) ,(of 'g)) (iand (La1i (ax_mp (ax_mp sx_headNode lwsNotPair) lpaNoPair)) ,(fst (fst code))))))
-					(op `(Lmpd ,(snd 'anr) (Lsyl lpaAllAt (Lsyl lceAll ,(down placed)))))
+					(op `(Lmpd ,(snd '(Lsyl ljHere anr)) (Lsyl lpaAllAt (Lsyl lceAll ,(down placed)))))
 					(term (down `(Lsyl lpaOpTerm (iand (iand ,(of 'k) ,(of 'f)) ,code)))))
 				`(Lsyl (lcoFormsIn ,(tset main-var))
 					(iand (Lsyl lceTops ,placed)
@@ -72,7 +76,10 @@
 								(!! iald m1 (!! iald p1 (exp (iand (Lsyl (!! lpaNoLambdas b1 u1) ,refl)
 									(mpbird (Lsyl lpaExprC ,term)
 										(Lsyl (lpbOpAt ,(tset main-var) xSetS sxd_natvSet sxd_natvSet sxd_natvSet lpnOpSet) ,op)))))))))))))
-		(theorem F lceNoStart ((w set)) #"w = lm_nil -> ~ loStarts w" (proof (by decide)))
+		(theorem F lceNoStart ((w set)) #"w = lm_nil -> ~ loStarts w"
+			`(Lsyl inot (exp
+				,(open '(Lsyl (!! lchStartsOut t1 x1 b1 e1) anr)
+					(list '(t1 x1 b1 e1) (clashed (meet '(0 . 0) '(2 t1 . e1) (tr (sym (down 'anl)) (fst 'anr)))))))))
 		(define F (fold (over-classes '()) F (list (list 'lceNoStart '(w) #"w = lm_nil -> ~ loStarts w"))))
 		(theorem F lceEndIn ((S G K F N T B class))
 			#"lpcTyped sx_ldNil S G K F N /\ lps_group G F lchNoLams (lceEnd S F K (nat_inc F)) = sx_lCode T B -> lpc_formsIn sx_Nil sx_ldNil S G K F N T B"
