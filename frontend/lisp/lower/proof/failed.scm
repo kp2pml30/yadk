@@ -9,7 +9,7 @@
 		(only (frontend lisp lower proof makes) body-of)
 		(only (frontend lisp lower proof tests) stores const-let put)
 		(prefix (only (frontend lisp lower proof tests) F) frontend/lisp/lower/proof/tests:))
-	(export F constant-let symbol-set two-set pair-set NIL)
+	(export F constant-let symbol-set two-set pair-set NIL ERR)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/failed"))
 		(import-unit F frontend/lisp/lower/proof/tests:F)
