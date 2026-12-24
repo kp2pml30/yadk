@@ -216,6 +216,7 @@
 (define begun (append (starts 27 8) (list '(67 0 0 0 28 0 0 0) '(62 0 0 0 28 0 0 0))))
 (define (in-body why . rs) (wrong 30 why (append begun rs)))
 (define (in-group v why . rs) (wrong 30 why (append begun (cons (list 72 0 2 2 0 0 0 v 0 0) rs))))
+(define (in-bottom why r) (cons (list 3 why) (raw-records 1 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) r '(22 0 0 0 1 0 0 0)))))
 (define (a-lambda c d) (list 73 0 3 0 2 c d 2 0 0 0))
 (define odd-records
 	(list
@@ -271,6 +272,9 @@
 				(list 26 0 1 0 1 0 0 0 any) '(27 64 0 2 0 0 0 7) '(48 0 0 0 2 0 0 0) '(26 0 0 0 2 0 0 0) '(27 64 0 1 0 0 0 9) '(48 0 0 0 1 0 0 0))))
 		# a jump that would go 1 block too far
 		(cons '(2 2) (raw-records 3 0 (list '(0 0 0 0 0 0 0 0) '(46 0 0 0 1 0 0 0) '(0 0 0 0 1 0 0 0) '(1 64 0 1 0 0 0 1) '(22 0 0 0 1 0 0 0) '(0 0 0 0 2 0 0 0) '(1 64 0 1 0 0 0 2) '(22 0 0 0 1 0 0 0))))
+		# products and divisions: a name that is too high in each place, and a width of 0
+		(in-bottom 5 '(23 64 0 4096 1 1 0 0)) (in-bottom 5 '(23 64 0 2 4096 1 0 0)) (in-bottom 5 '(23 64 0 2 1 4096 0 0)) (in-bottom 6 '(23 0 0 2 3 1 0 0))
+		(in-bottom 5 '(24 0 0 4096 1 1 0 0)) (in-bottom 5 '(24 0 0 2 4096 1 0 0)) (in-bottom 5 '(25 0 0 2 1 4096 0 0))
 		# the compiler's own op for the start
 		(cons '(1 2) (raw-records 2 1 (list '(58 0 0 0 0 0 0 0) '(26 0 0 0 0 0 0 0) '(27 64 0 1 0 0 0 1) '(48 0 0 0 1 0 0 0))))
 		(cons '(4 6) (raw-records 2 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) '(20 0 1 0 1 0 0 0 1) (list 0 0 1 0 1 0 0 0 any) '(3 64 0 2 1 1 0 0) '(22 0 0 0 2 0 0 0))))))
