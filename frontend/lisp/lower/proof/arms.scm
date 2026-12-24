@@ -67,11 +67,9 @@
 		(define whole (λ (w) (str "(sx_head " w " = sym_zCode -> " w " = sx_zCode (sx_arg1 " w ") (sx_arg2 " w "))")))
 		(theorem F lziIfWhole ((p wff) (X Y class)) (whole "(ws_if p (sx_zCode X Y) sx_zNone)")
 			`(mEqTrd (Lsyl anr lziInTest) (sylc sx_zCode_eq ,(sym '(Lsyl anl (Lsyl anr lziIn))) ,(sym '(Lsyl anr (Lsyl anr lziIn))))))
-		(theorem F lziCodeWhole ((X Y class)) (whole "(sx_zCode X Y)") `(La1i (ax_mp tru ,(sym '(sylc sx_zCode_eq (La1i sx_arg1Node) (La1i sx_arg2Node))))))
 		(theorem F lziWholeIs ((X Y class)) (str "X = Y -> (" (whole "X") " <-> " (whole "Y") ")") (proof (by congr)))
 		(theorem F lziTestWhole ((p wff) (C class) (h #"sx_head C = sym_zCode -> C = sx_zCode (sx_arg1 C) (sx_arg2 C)")) (whole "(ws_if p C sx_zNone)")
 			`(Lmpd Lid (mpbird (Lsyl lziWholeIs (Lsyl anr lziInTest)) (La1i h))))
-		(theorem F lziSomeC ((X Y class)) #"X = Y -> ((sx_head X = sym_Some -> X = sx_Some (sx_arg1 X)) <-> (sx_head Y = sym_Some -> Y = sx_Some (sx_arg1 Y)))" (proof (by congr)))
 		(def F local lziSome ((X class)) wff #"sx_head X = sym_Some -> X = sx_Some (sx_arg1 X) /\ sx_isNat (sx_arg1 X)")
 		(theorem F lziSomeC2 ((X Y class)) #"X = Y -> (lziSome X <-> lziSome Y)" (proof (by congr)))
 		(theorem F lziSomeNone () #"lziSome sx_None" `(sylc absurd (La1i ,(sx-sym-ne 'None 'Some)) ,(tr (sym '(La1i sx_headNode)) 'Lid)))
@@ -108,7 +106,6 @@
 		(define (lisp-let n op x is) (sym (tr (mp* 'lpd_termLet n op x) `(Lsyl lzhLetC ,(all refl is refl)))))
 
 		# -- The cases
-		(define (next-names c) (str "(nat_inc N) (s_lz_types S " c ")"))
 		(define (behind ty k) (str "(sx_iss_LzCode Z /\\ lz_codeRuns " codes " X (nat_inc N) (s_lz_types S " ty ") " k " Z)"))
 		(define (given typed) (str "(lz_around " fixed " R D /\\ ((" names " /\\ sx_isNat K) /\\ " typed "))"))
 		(define (by-code body) `(Lsyl lziRunsI (exp ,body)))
