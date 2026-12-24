@@ -5,19 +5,18 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-lt)
 		(frontend sx baseline proof tac)
-		(only (frontend sx baseline proof exec) ANY look run-let enter set-of-body)
+		(only (frontend sx baseline proof exec) ANY look run-let enter set-of-body set-of-types from1 types-are)
 		(only (frontend lisp source machine) flat)
 		(only (frontend lisp lower proof ops) at-all)
 		(only (frontend lisp lower proof makes) run-make body-of has)
 		(only (frontend lisp lower proof answers) run-to)
-		(only (frontend lisp lower proof tests) put)
 		(only (frontend lisp lower proof bound) OBJ any lit do-tag do-slot code-lets run-consts in-order)
-		(prefix (only (frontend lisp lower proof apply) F) frontend/lisp/lower/proof/apply:)
+		(prefix (only (frontend lisp lower proof callees) F) frontend/lisp/lower/proof/callees:)
 		(prefix (only (frontend lisp lower proof bound) F) frontend/lisp/lower/proof/bound:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/thens"))
-		(import-unit F frontend/lisp/lower/proof/apply:F)
+		(import-unit F frontend/lisp/lower/proof/callees:F)
 		(import-unit F frontend/lisp/lower/proof/bound:F)
 		(define V 'xSetS)
 		(define NIL (pS (num 0) (num 0)))
@@ -100,24 +99,51 @@
 					`(iand (mpbid ,(at-all 3 'lzThsStepC 1 2 3) (Lsyl lzStepIn ,go))
 						(mpbid (Lsyl lzThsStopC ,(at 3 1)) (Lsyl lz_mayStopAt (orld (Lsyl (!! lzThsGoes e t) ,go))))))))
 
-		# -- `apply`, from terms
+		# -- The start of `apply` is a state of the relation
 
-		(define given "((lz_ready U I T P Y C L (ll_step Q O W) /\\ lz_refuses U I T P Y C L (ll_step Q O W) lzb_50) /\\ ((lz_entered C W /\\ pr u1 lm_nil e. L) /\\ (lz_prims U I T P Y C L /\\ lz_bodies U I T P Y C L W)))")
-		(define (call h x k a d)
-			(str given " /\\ ((lz_world U Y C L " h " m z /\\ lz_newArgs Y C " h " j " x " " a ") /\\ (lz_rep Y C " h " f v /\\ lz_cont Y C " h " " k " " d ")) -> "
-				"lz_goes U I T P Y C L j m (lz_anys4 f " x " " k " z) lzb_6 (lm_ap v " a " " d ")"))
-		(theorem F lzThsCallC ((U I T P Y C L Q O W H X K A D class) (j m z f v h x k a d set))
-			(str "h = H /\\ (x = X /\\ (k = K /\\ (a = A /\\ d = D))) -> ((" (call "h" "x" "k" "a" "d") ") <-> (" (call "H" "X" "K" "A" "D") "))") (proof (by congr)))
-		(theorem F lzThsCall ((U I T P Y C L Q O W H X K A D class) (j m z f v set) (bound h x k a d set)
-				(hH #"xSet H") (hX #"xSet X") (hK #"xSet K") (hA #"xSet A") (hD #"xSet D")) (call "H" "X" "K" "A" "D")
-			`(ax_mp tru ,(wits '((h hH) (x hX) (k hK) (a hA) (d hD)) `(mpbid ,(at-all 5 'lzThsCallC 1 2 3 4 5) (La1i lz_apply)))))
+		(define (facts h j m z f x k v a c)
+			(str "((lz_world U Y C L " h " " m " " z " /\\ lz_newArgs Y C " h " " j " " x " " a ") /\\ (lz_rep Y C " h " " f " " v " /\\ lz_cont Y C " h " " k " " c "))"))
+		(define (call . names)
+			(apply (λ (h j m z f x k v a c)
+					(str "lz_hasRuntime P /\\ " (apply facts names) " -> lz_goes U I T P Y C L " j " " m " (lz_anys4 " f " " x " " k " " z ") lzb_6 (lm_ap " v " " a " " c ")"))
+				names))
+		(define small '("h" "j" "m" "z" "f" "x" "k" "v" "a" "c"))
+		(define large '("H" "J" "M" "Z" "G" "X" "K" "V" "A" "D"))
+		(define (meets p s names)
+			(apply (λ (h j m z f x k v a c)
+					(str (apply facts names) " /\\ (" s " = lm_ap " v " " a " " c " /\\ lz_enters P lz_applyBlock (lz_anys4 " f " " x " " k " " z ") " j " " m " " p ") -> lz_atApply U P Y C L " p " " s))
+				names))
+		(theorem F lzThsMeetS ((U P Y C L class) (p s set) (bound h j m z f x k v a c set)) (meets "p" "s" small) (ex '(h j m z f x k v a c) 'Lid))
+		(theorem F lzThsMeetC ((U P Y C L B S class) (h j m z f x k v a c h1 j1 m1 z1 f1 x1 k1 v1 a1 c1 p s set))
+			(str "h1 = h /\\ (j1 = j /\\ (m1 = m /\\ (z1 = z /\\ (f1 = f /\\ (x1 = x /\\ (k1 = k /\\ (v1 = v /\\ (a1 = a /\\ (c1 = c /\\ (p = B /\\ s = S)))))))))) -> (("
+				(meets "p" "s" '("h1" "j1" "m1" "z1" "f1" "x1" "k1" "v1" "a1" "c1")) ") <-> (" (meets "B" "S" small) "))") (proof (by congr)))
+		(theorem F lzThsMeetI ((U P Y C L B S class) (h j m z f x k v a c set) (hB #"xSet B") (hS #"xSet S")) (meets "B" "S" small)
+			(let ((new '(h1 j1 m1 z1 f1 x1 k1 v1 a1 c1)))
+				`(ax_mp tru ,(wits (append (map (λ (n) (list n V)) new) '((p hB) (s hS)))
+					`(mpbid ,(at-all 12 'lzThsMeetC 1 2 3 4 5 6 7 8 9 10 11 12) (La1i (!! lzThsMeetS ,@new)))))))
+		(define body6 (set-of-body (body-of 6)))
+		(define after-set (pS (num 2) V V V))
+		(define state6 (pS V V (set-of-types (list (pS ANY V) (pS ANY V) (pS ANY V) (pS ANY V))) body6))
+		(theorem F lzThsMeet ((U I T P Y C L class) (h j m z f x k v a c set) (bound g set)) (apply call small)
+			`(!! iald g (exp (Lsyl (skr_in ,state6 ,(pS after-set V V)) (Lsyl (lz_simAt ,state6 ,after-set) (orrd
+				(Lsyl (lzThsMeetI ,state6 ,after-set)
+					(iand ,(snd 'anl) (iand ,refl (Lsyl (lzEntersAt ,body6)
+						(iand ,(has 6 (fst 'anl)) ,(from1 'skv_typesFrom (types-are (list any any any any))))))))))))))
+		(theorem F lzThsCallC ((U I T P Y C L H J M Z G X K V A D class) (h j m z f x k v a c set))
+			(str "h = H /\\ (j = J /\\ (m = M /\\ (z = Z /\\ (f = G /\\ (x = X /\\ (k = K /\\ (v = V /\\ (a = A /\\ c = D)))))))) -> ((" (apply call small) ") <-> (" (apply call large) "))")
+			(proof (by congr)))
+		(theorem F lzThsCall ((U I T P Y C L H J M Z G X K V A D class) (bound g h j m z f x k v a c set)
+				(hH #"xSet H") (hJ #"xSet J") (hM #"xSet M") (hZ #"xSet Z") (hG #"xSet G") (hX #"xSet X") (hK #"xSet K") (hV #"xSet V") (hA #"xSet A") (hD #"xSet D"))
+			(apply call large)
+			`(ax_mp tru ,(wits '((h hH) (j hJ) (m hM) (z hZ) (f hG) (x hX) (k hK) (v hV) (a hA) (c hD))
+				`(mpbid ,(at-all 10 'lzThsCallC 1 2 3 4 5 6 7 8 9 10) (La1i (!! lzThsMeet g))))))
 
 		# -- `then-run`
 
 		(define ARGS-W #x80000019)
 		(define RUN-W #x8000000d)
 		(define (env-text names) (str "(sxd_from1 " (foldr (λ (n r) (str "(sxd_cons (pr yo_any " n ") " r ")")) "mz" names) ")"))
-		(define linked (str "(" given " /\\ lz_codesOf C)"))
+		(define linked "(lz_ready U I T P Y C L (ll_step Q O W) /\\ lz_codesOf C)")
 		# what the continuation Y has in its slots 1 and 2
 		(define waits "((lz_slot K y u1 p /\\ lz_rep Y C K p f) /\\ (lz_slot K y u2 q /\\ lz_cont Y C K q c))")
 		(define (goes-from j names block) (str "lz_goes U I T P Y C L " j " m " (env-text names) " " block " " before))
@@ -129,15 +155,14 @@
 		(define code (pS (num 0) `(skxFromSet (skxConsSet ,ANY (skxConsSet ,ANY (skxConsSet ,ANY ,(num 0))))) (num 31)))
 		(define here (λ (i set) `(La1i (ax_mp (iani ,(num i) ,set) skv_here))))
 		(define (there i j p) `(Lsyl skv_there (iand (La1i ,(ne i j)) ,p)))
-		(define (ready-at p) (λ (d) (pth p 'anl 'anl)))
 		(define (runtime-in ready) `(Lsyl anr (Lsyl lz_readyHas ,ready)))
 		(define (store-of world) `(Lsyl anl (Lsyl lzWorldE ,world)))
 		(define (st d) `(iand (La1i ,V) ,(snd (at d 1))))
-		(define run-names '(g h1 h2 h3 d d1 k1 e h2x xx kx ax dx s1 e1 t1 dl kl pl ql al vl))
-		(theorem F lzThsRun ((U I T P Y C L K G S D Q O W class) (m o r j x y z v f c p q set) (bound g h1 h2 h3 d d1 k1 e h2x xx kx ax dx s1 e1 t1 dl kl pl ql al vl set)) text37
+		(define run-names '(g h1 h2 h3 d d1 k1 e gx hx jx mx zx fx xx kx vx ax cx s1 e1 t1 dl kl pl ql al vl))
+		(theorem F lzThsRun ((U I T P Y C L K G S D Q O W class) (m o r j x y z v f c p q set) (bound g h1 h2 h3 d d1 k1 e gx hx jx mx zx fx xx kx vx ax cx s1 e1 t1 dl kl pl ql al vl set)) text37
 			(let*
 				((k37 (body-of 37)) (part (λ (path) (λ (d) (apply pth (cons (up d) path)))))
-					(given (part '(anl anl))) (codes (part '(anl anr))) (ready (part '(anl anl anl anl))) (rt (λ (d) (runtime-in (ready d))))
+					(codes (part '(anl anr))) (ready (part '(anl anl))) (rt (λ (d) (runtime-in (ready d))))
 					(world (part '(anr anl anl anl))) (frame (part '(anr anl anl anr))) (whole (part '(anr anl anr anl)))
 					(word (part '(anr anl anr anr anl))) (slot1 (part '(anr anl anr anr anr))) (makes (part '(anr anr anl)))
 					(arg (part '(anr anr anr anl))) (callee (λ (d . path) (apply pth (append (list (up d)) '(anr anr anr anr anl) path))))
@@ -164,14 +189,14 @@
 													(run-to 6 (list (num 12) (num 2) (num 1) (num 4)) (map (λ (x) (look env x)) '(12 2 1 4)) (list any object object any) (rt 6)
 														(all-of '(g) `(Lsyl (lz_goesOn ,BEFORE ,AFTER) (iand
 															(iand ,(fst `(Lsyl lz_readyHas ,(ready 6))) ,(fst '(La1i (ax_mp tru (!! lzThsStep s1 e1 t1)))))
-															(Lsyl (!! lzThsCall h2x xx kx ax dx ,HERE ,OBJ ,OBJ ,ONE ,(pS KRUN V))
+															(Lsyl (!! lzThsCall gx hx jx mx zx fx xx kx vx ax cx ,HERE ,V ,V ,V ,V ,OBJ ,OBJ ,V ,ONE ,(pS KRUN V))
 																,(note `(Lsyl lz_besideObject (iand ,(fst (fst (at 6 5))) ,(snd (frame 6))))
 																	(note `(Lsyl lz_growsThen (iand (Lsyl lz_lessGrows ,(fst (fst (frame 7)))) (Lsyl lz_lessMore ,(snd (at 7 6)))))
 																		(note `(Lsyl lz_lessObject (iand ,(snd (at 8 5)) (Lsyl inot (exp (sylc absurd ,(fst (at 9 7)) (opsSym anr))))))
 																			(let*
 																				((order (store-of (fst (at 9 6)))) (keep (λ (p rule) `(Lmpd ,p (Lsyl ,rule ,(at 9 8)))))
 																					(slot (λ (i is) `(Lsyl lz_objectSlot (iand ,(at 9 9) (iand (La1i ,(bkM-lt i 2)) ,is))))))
-																				`(iand ,(given 9) (iand
+																				`(iand ,(rt 9) (iand
 																					(iand (Lsyl lz_worldKeep (iand (iand ,(world 9) ,(at 9 8)) (Lsyl lz_lessStore ,order)))
 																						(Lsyl lz_oneFrame (iand
 																							(iand (iand (La1i lz_lessNew) ,(snd (fst (frame 9)))) (iand ,(snd (at 9 7)) ,order))
@@ -194,7 +219,7 @@
 				(bound g h1 h2 d e d1 s1 e1 t1 r2 j2 s9 set)) text36
 			(let*
 				((k36 (body-of 36)) (part (λ (path) (λ (d) (apply pth (cons (up d) path)))))
-					(linked (part '(anl))) (ready (part '(anl anl anl anl))) (rt (λ (d) (runtime-in (ready d))))
+					(linked (part '(anl))) (ready (part '(anl anl))) (rt (λ (d) (runtime-in (ready d))))
 					(world (part '(anr anl anl))) (makes (part '(anr anl anr))) (rest (part '(anr anr)))
 					(object (cons ANY `(La1i ,OBJ))) (env (enter (list object any any any))))
 				`(!! iald g (skr_sets ,(run-consts (list 0 1 2 8 ARGS-W) k36 env 'anr (λ (env k)
@@ -211,7 +236,7 @@
 			(str linked " /\\ (lz_world U Y C L K m z /\\ (lz_rep Y C K x v /\\ " waits ")) -> " (goes-from "K" '("y" "z" "x") "lzb_35")))
 		(theorem F lzThsStart ((U I T P Y C L K Q O W class) (m x y z v f c p q set)
 				(bound g h1 h2 d e d1 s1 e1 t1 r2 j2 s9 o3 j3 set)) text35
-			(let* ((ready (λ (d) (pth (up d) 'anl 'anl 'anl 'anl))) (rt (λ (d) (runtime-in (ready d)))) (env (enter (list any any any))))
+			(let* ((ready (λ (d) (pth (up d) 'anl 'anl))) (rt (λ (d) (runtime-in (ready d)))) (env (enter (list any any any))))
 				`(!! iald g (skr_sets ,(run-consts (list 3 8) (body-of 35) env 'anr (λ (env k)
 					(run-make 'o3 'j3 k env (num 3) (num 8) (list any any any) (set-of-body (body-of 36)) (has 36 (rt 1)) (has 1 (rt 1))
 						(stops (ready 1))
@@ -223,18 +248,17 @@
 		(theorem F lzThsLinked ((Y C L class)) #"lz_linked Y C L -> (lz_codesOf C /\ lz_numbered C) /\ (lz_namesOf Y /\ lz_slotsOf L)" 'Lid)
 		(theorem F lzThsRepE ((Y C H X P W class) (bound p set)) #"lz_repIn Y C H X P W -> E. p (lz_slot H X P p /\ lz_rep Y C H p W)" 'Lid)
 		(define (goes-text m)
-			(str "((((lz_ready U I T P Y C L (ll_step Q O W) /\\ lz_refuses U I T P Y C L (ll_step Q O W) lzb_50) /\\ lz_linked Y C L) /\\ "
-				"((lz_entered C W /\\ pr u1 lm_nil e. L) /\\ (lz_prims U I T P Y C L /\\ lz_bodies U I T P Y C L W))) /\\ "
-				"((lz_world U Y C L H " m " z /\\ lz_cont Y C H k (pr (lm_kThen f) c)) /\\ lz_rep Y C H x v)) -> "
+			(str "(lz_ready U I T P Y C L (ll_step Q O W) /\\ lz_linked Y C L) /\\ "
+				"((lz_world U Y C L H " m " z /\\ lz_cont Y C H k (pr (lm_kThen f) c)) /\\ lz_rep Y C H x v) -> "
 				"lz_goes U I T P Y C L H " m " (lz_anys3 k z x) lzb_35 " before))
 		(theorem F lzThsGo ((U I T P Y C L H Q O W class) (m k z x v f c set)
 				(bound p q g h1 h2 d e d1 s1 e1 t1 r2 j2 s9 o3 j3 set)) (goes-text "m")
-			(let ((codes (λ (d) (fst `(Lsyl lzThsLinked ,(pth (up d) 'anl 'anl 'anr))))) (old (λ path (apply pth (cons (up 3) path)))))
+			(let ((codes (λ (d) (fst `(Lsyl lzThsLinked ,(pth (up d) 'anl 'anr))))) (old (λ path (apply pth (cons (up 3) path)))))
 				(note `(Lsyl lz_thenAt (iand ,(snd (codes 0)) ,(pth 'anr 'anl 'anr)))
 					(uses '(p) `(Lsyl (!! lzThsRepE p) ,(pth 'anr 'anr 'anl))
 						(uses '(q) `(Lsyl (!! lzContInE q) ,(snd (snd (at 2 1))))
 							`(Lsyl (!! lzThsStart g h1 h2 d e d1 s1 e1 t1 r2 j2 s9 o3 j3) (iand
-								(iand (iand ,(old 'anl 'anl 'anl) ,(old 'anl 'anr)) ,(fst (codes 3)))
+								(iand ,(old 'anl 'anl) ,(fst (codes 3)))
 								(iand ,(old 'anr 'anl 'anl) (iand ,(old 'anr 'anr) (iand ,(at 3 2) ,(at 3 3)))))))))))
 		(theorem F lzThsGoAt ((U I T P Y C L H Q O W class) (m k z x v f c set)) (goes-text "m") (named 'lzThsGo))
 		(theorem F lzThsMemC ((U I T P Y C L H M Q O W class) (m k z x v f c set)) (str "m = M -> ((" (goes-text "m") ") <-> (" (goes-text "M") "))") (proof (by congr)))
