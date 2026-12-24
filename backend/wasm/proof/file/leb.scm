@@ -10,14 +10,14 @@
 		(only (backend object proof tac) up at same)
 		(prefix (only (logic word lia) F) logic/word/lia:)
 		(prefix (only (backend wasm proof export module) F) backend/wasm/proof/export/module:)
-		(prefix (only (backend amd64-bootstrap proof sx head) F) backend/amd64-bootstrap/proof/sx/head:)
+		(prefix (only (backend wasm proof file wide) F) backend/wasm/proof/file/wide:)
 		(prefix (only (backend wasm proof file rules) F) backend/wasm/proof/file/rules:))
 	(export F)
 	(begin
 		(define F (unit "backend/wasm/proof/file/leb"))
 		(import-unit F backend/wasm/proof/file/rules:F)
 		(import-unit F backend/wasm/proof/export/module:F)
-		(import-unit F backend/amd64-bootstrap/proof/sx/head:F)
+		(import-unit F backend/wasm/proof/file/wide:F)
 		(import-unit F logic/word/lia:F)
 
 		(define (str . xs) (foldr string-append "" (map (λ (x) (cond ((number? x) (number->string x)) ((symbol? x) (symbol->string x)) (else x))) xs)))
@@ -36,7 +36,7 @@
 			'(Lmpd (sylc sxn_tri (Lsyl anr anl) (Lsyl anl anl)) (eord (eord (exp anr) (exp (sylc absurd (Lsyl anl anlr) anr))) (exp (sylc absurd (Lsyl anr anlr) anr)))))
 		(define (low x k) (str "(natv (nat_low " x " " (lit k) "))"))
 		(define (shr x k) (str "(natv (nat_shr " x " " (lit k) "))"))
-		(define (shift-nats x) (list `(Lsyl natvNat (sylc nat_shrTy ,(car x) ,(cadr x))) `(Lsyl natvNat (sylc nat_lowTy ,(car x) ,(cadr x)))))
+		(define (p k) (if (> k 32) `(Lsyl anl ,(sym-of "bwl_low" k)) (sym-of "abs_lowP" k)))
 		(define F
 			(fold
 				(λ (u a)
@@ -44,7 +44,7 @@
 							(facts (str "(((pNat T /\\ pNat V) /\\ (pNat Q /\\ pNat L)) /\\ (pNat W /\\ pNat R)) /\\ ((pAdd (pMul T " (num c) ") V = X /\\ pAdd (pMul Q "
 								(num 128) ") L = W) /\\ pAdd (pMul W " (num d) ") R = X)"))
 							(both (λ (x k) `(iand (Lsyl natvNat (sylc nat_shrTy ,x ,(nn k))) (Lsyl natvNat (sylc nat_lowTy ,x ,(nn k))))))
-							(p (λ (k) (sym-of "abs_lowP" k))) (lt (λ (k) (sym-of "abs_lowLt" k)))
+							(lt (λ (k) (if (> k 32) `(Lsyl anr ,(sym-of "bwl_low" k)) (sym-of "abs_lowLt" k))))
 							(w `(sylc nat_shrTy Lid ,(nn a)))
 							(all `(iand (iand (iand ,(both 'Lid b) ,(both w 7)) ,(both 'Lid a)) (iand (iand (Lsyl ,(p b) Lid) (Lsyl ,(p 7) ,w)) (Lsyl ,(p a) Lid))))
 							(u (add-theorem u (sym-of "bwn_up" a) vars (str facts " /\\ paLT T Q -> ~ paLT V " (num c)) (lia `((3 ,c) (1 ,d) (2 1) (0 -1)))))
@@ -69,7 +69,7 @@
 									(str "(pNat T /\\ pNat V) /\\ pAdd (pMul T " (num d) ") V = X /\\ ~ paLT T " (num t) " -> ~ paLT X " (num (* t d))) (lia `((0 1) (1 ,d))))))
 							(add-theorem u name '((X class)) (str "sx_isNat X -> paLT (natv X) " (num (* t d)) " -> paLT " (shr "X" k) " " (num t))
 								`(con4d (exp (Lsyl ,(sym-of name "_")
-									(iand (Lsyl (iand (iand (Lsyl natvNat (sylc nat_shrTy Lid ,(nn k))) (Lsyl natvNat (sylc nat_lowTy Lid ,(nn k)))) ,(sym-of "abs_lowP" k)) anl) anr))))))))
+									(iand (Lsyl (iand (iand (Lsyl natvNat (sylc nat_shrTy Lid ,(nn k))) (Lsyl natvNat (sylc nat_lowTy Lid ,(nn k)))) ,(p k)) anl) anr))))))))
 				F '((bwn_top32 28 16) (bwn_top31 28 8) (bwn_topLocal 7 32) (bwn_hi64 28 68719476736) (bwn_top36 35 2))))
 
 		# -- Octets

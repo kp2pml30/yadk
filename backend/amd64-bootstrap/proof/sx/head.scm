@@ -89,7 +89,7 @@
 						(list
 							(list (sym-of "abs_lowZ" k) '() '() (list 'nat_low '(sx_Z) (lit k)))
 							(list (sym-of "abs_pred" k) '() '() (list 'nat_pred (lit k)))))
-					(iota 1 1 36))
+					(iota 1 1 33))
 				(list '(abs_headU (S R) () (ab_head (ab_quad S) R)))))
 		(generate F (λ (env mutation) (map (λ (d) (if (eq? (car d) 'pub) (cons 'local (cdr d)) d)) (abs-sym env 'absh options goals))))
 		# P_k: nat_shr X k times 2^k and nat_low X k make X, by cases on X
@@ -134,7 +134,7 @@
 		(generate F
 			(λ (env mutation)
 				(map (λ (k) (list 'local (list 'theorem (sym-of "abs_lowP" k) '((reg X class ())) '() (list 'wi '(sx_isNat X) (pk-stmt k 'X))) (pk-proof k)))
-					(iota 0 1 36))))
+					(iota 0 1 33))))
 		# B_k: nat_low X k is below 2^k
 		(define (bk-stmt k x) `(paLT (natv (nat_low ,x ,(lit k))) ,(num (expt2 k))))
 		(define (bk-proof k)
@@ -150,7 +150,7 @@
 		(generate F
 			(λ (env mutation)
 				(map (λ (k) (list 'local (list 'theorem (sym-of "abs_lowLt" k) '((reg X class ())) '() (list 'wi '(sx_isNat X) (bk-stmt k 'X))) (bk-proof k)))
-					(iota 0 1 36))))
+					(iota 0 1 33))))
 		(define i8 `(La1i ,(sxb-isnat 8)))
 		(define n256 `(La1i ,(nat 256)))
 		(theorem F local abs_lowV ((X class))
