@@ -6,7 +6,7 @@
 		(backend object proof tac)
 		(only (backend object proof simtac) V mps)
 		(prefix (only (backend collector proof sweeps) F) backend/collector/proof/sweeps:))
-	(export F)
+	(export F all-of all elims loop)
 	(begin
 		(define F (unit "backend/collector/proof/rounds"))
 		(import-unit F backend/collector/proof/sweeps:F)
