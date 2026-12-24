@@ -39,7 +39,7 @@
 		(define object `(xSetP ,(num 1) ,V))
 		(define k18 (body-of 18))
 		(define empty-set `(ax_mp (iani ,(bkM-nat 2) (xSetP ,(num 1) ,(num 0))) skv_repSet))
-		(theorem F lzMadeTwoAt ((U I T P Y C L M N R class) (H class) (o j x y a b k z c set) (bound g d set) (hN #"xSet N") (hR #"xSet R"))
+		(theorem F lzMadeTwoAt ((U I T P Y C L M N R class) (H class) (o j x y a b k z c set) (bound g d e1 set) (hN #"xSet N") (hR #"xSet R"))
 			(str "(lz_hasRuntime P /\\ yo_makes H u2 u8 o j) /\\ " given " -> lz_goes U I T P Y C L j M " env18 " lzb_18 " at-end)
 			(let*
 				((q (λ path (λ (n) (apply pth (cons (up n) path))))) (world (q 'anr 'anl 'anl 'anl)) (cont (q 'anr 'anl 'anl 'anr)) (two (q 'anr 'anl 'anr 'anl)) (reps (q 'anr 'anl 'anr 'anr)) (word (q 'anr 'anr))
@@ -71,7 +71,7 @@
 														(Lsyl (lz_wholeSet ,(num 1) ,V) (Lsyl (lz_wholeSet ,(num 0) ,V) (Lsyl lz_wholeNew (iand (La1i ,(bkM-nat 2)) ,(fst (worded 4))))))))
 													(let*
 														((obj (snd (made2 5))) (kept (λ (rep) `(Lmpd ,rep (Lsyl lz_repKeep ,(snd 'anr)))))
-															(slot (λ (i is rep) `(Lsyl lzTwoSlot (iand (Lsyl lz_objectSlot (iand ,obj (iand (La1i ,(bkM-lt i 2)) ,is))) ,(kept rep)))))
+															(slot (λ (i is rep) `(Lsyl (!! lzTwoSlot e1) (iand (Lsyl lz_objectSlot (iand ,obj (iand (La1i ,(bkM-lt i 2)) ,is))) ,(kept rep)))))
 															(slot1 `(La1i (ax_mp (iani ,(num 1) ,V) skv_here)))
 															(slot0 `(Lsyl skv_there (iand (La1i ,(ne 0 1)) (La1i (ax_mp (iani ,(num 0) ,V) skv_here))))))
 														(all-of '(g) `(Lsyl (lz_toReturn ,(num 1) ,(num 5) ,(num 6) ,object ,V ,V hR ,V)
@@ -91,7 +91,7 @@
 		(define given17 (str "(lz_hasRuntime P /\\ lz_stops U I T P Y C L " at-end ") /\\ (" given " /\\ "
 			"(((skv_is G u1 (pr (yb_bv u40) N) /\\ skv_is G u2 (pr yo_any x)) /\\ skv_is G (Tb1 u1) (pr yo_any y)) /\\ (skv_is G u4 (pr yo_any k) /\\ skv_is G (Tb1 u2) (pr yo_any z)))) -> "
 			"lz_goes U I T P Y C L H M G lzb_17 " at-end))
-		(theorem F lzTwoAt ((U I T P Y C L H M G N R class) (x y a b k z c set) (bound g o j g1 d set) (hN #"xSet N") (hR #"xSet R")) given17
+		(theorem F lzTwoAt ((U I T P Y C L H M G N R class) (x y a b k z c set) (bound g o j g1 d e1 set) (hN #"xSet N") (hR #"xSet R")) given17
 			(let*
 				((q (λ path (λ (n) (apply pth (cons (up n) path)))))
 					(env (λ (n) `((1 ,((q 'anr 'anr 'anl 'anl 'anl) n) #f) (2 ,((q 'anr 'anr 'anl 'anl 'anr) n) #f) (3 ,((q 'anr 'anr 'anl 'anr) n) #f) (4 ,((q 'anr 'anr 'anr 'anl) n) #f) (5 ,((q 'anr 'anr 'anr 'anr) n) #f))))
@@ -100,6 +100,6 @@
 					,(const-let k17 1 64 2 env (λ (k env) (const-let k 1 64 8 env (λ (k env)
 						(run-make 'o 'j k (env 1) (num 2) (num 8) vals (set-of-body k18) (has 18 rt) (has 1 rt)
 							(all-of '(g) `(Lsyl lz_stopsAt ,((q 'anl 'anr) 1)))
-							(all-of '(g) `(Lsyl (!! lzMadeTwoAt g1 d hN hR) (iand (iand ,((q 'anl 'anl) 2) anr) ,((q 'anr 'anl) 2)))))))))))))
+							(all-of '(g) `(Lsyl (!! lzMadeTwoAt g1 d e1 hN hR) (iand (iand ,((q 'anl 'anl) 2) anr) ,((q 'anr 'anl) 2)))))))))))))
 		(theorem F pub lz_makesTwo ((U I T P Y C L H M G N R class) (x y a b k z c set) (hN #"xSet N") (hR #"xSet R")) given17 (named '(lzTwoAt hN hR)))
 ))
