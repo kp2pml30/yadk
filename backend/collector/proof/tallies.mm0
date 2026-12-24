@@ -1,0 +1,8 @@
+import "ranks.mm0";
+import "picks.mm0";
+import "../../object/proof/leword.mm0";
+--| A list has 1 type at each position below its length, and no more `any`s, or others, than that
+theorem cgpk_typesFill (N: class): $ sx_isList sxt_OTy N -> cgc_fills (yod_ty N) (natv (list_len N)) $;
+theorem cgpk_counts (N: class): $ sx_isList sxt_OTy N ->
+  (pNat (natv (list_len N)) /\ (pNat (natv (cg_count sx_True N)) /\ pNat (natv (cg_count sx_False N)))) /\
+    (~ paLT (natv (list_len N)) (natv (cg_count sx_True N)) /\ ~ paLT (natv (list_len N)) (natv (cg_count sx_False N))) $;
