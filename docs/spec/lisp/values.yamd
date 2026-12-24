@@ -77,7 +77,7 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 			There are no inexact numbers
 		#item: A bytevector is #ref{lisp-octets} as they are
 		#item
-			#emph{Proposed}: there is no kind of strings. Text is a typed value of the type #code{utf8} over octets
+			There is no kind of strings. Text is a typed value of the type #code{utf8} over octets
 			that hold its UTF-8, in the shortest form and with no surrogate; a literal #code{"abc"} is such a value, and
 			the string procedures of the library take it. So text differs from a bytevector, and nothing of UTF-16 is in
 			the language (#ref{LVD2})
@@ -117,10 +117,9 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 			Closed on 2026-12-24: the range of the #ref{lisp-small-int} is 30 bits with a sign (#ref{LV2.2}). The user
 			asked for at least 16 or 17 bits and left the rest to the lead
 		#item
-			Strings. The user leans to octets as the only kind, with a typed value #code{utf8} for text, as #ref{LV3.4}
-			proposes, and worries about the work in the elaborator, so strings as a kind of their own are not ruled out.
-			Also open: whether a position in a text counts octets or scalar values, where the 2nd makes
-			#code{string-ref} linear
+			Strings. Closed on 2026-12-24 as to the kind: text is a typed value #code{utf8} over octets (#ref{LV3.4}).
+			Open: whether a position in a text counts octets or scalar values, where the 2nd makes #code{string-ref}
+			linear; and how much code of the tree relies on strings being a kind of their own, which is not counted
 		#item
 			Operations of a type, the metatable: a predefined list of operations that a type may give, found by the
 			type name. The list is empty today. Likely first: how #code{equal?} compares 2 values of the type, how the
