@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # model/wasm/wasm32/binary.mm0, as elab/tests/wasm-binary/decode.scm follows it, against wasm-tools: files that both take are the same
-# module, and a file that only wasm-tools takes has something that the definitions leave out. Not a gate: wasm-tools is not in the flake
+# module, and a file that only wasm-tools takes has something that the definitions leave out
 # Usage: wasm-binary.sh YA-ELAB SCRATCH, with WASM_TOOLS or `wasm-tools` on the PATH
 set -euo pipefail
 lisp=$(realpath "$1")
@@ -11,6 +11,7 @@ tools=${WASM_TOOLS:-wasm-tools}
 fail() { echo "wasm-binary: $*" >&2; exit 1; }
 
 "$tools" parse elab/tests/wasm-binary/all.wat | "$tools" strip --all -o "$s/all.wasm"
+"$tools" validate "$s/all.wasm"
 "$lisp" -I elab/tests elab/tests/wasm-binary/cases.scm "$s/all.wasm" "$s" >"$s/list"
 
 # what the definitions leave out, in the text that wasm-tools prints: types, sections, instructions, names, forms of `if`

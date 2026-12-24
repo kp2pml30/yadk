@@ -361,6 +361,7 @@
               self.packages.${system}.mm0-c
               self.packages.${system}.mm0-rs
               pkgs.wasmtime
+              pkgs.wasm-tools
             ];
           };
         }
