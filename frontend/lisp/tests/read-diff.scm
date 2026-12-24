@@ -13,6 +13,7 @@
 		((integer? d) (if (< d 0) (cons 9 (- -1 d)) (cons 8 d)))
 		((symbol? d) (cons 10 (text->chars (symbol->string d))))
 		((string? d) (ilist 11 (cons 10 (text->chars "utf8")) 4 'seq (string->bytes d)))
+		((bytevector? d) (ilist 4 'seq (bytevector->list d)))
 		((pair? d) (tail d))
 		(else (list 'other d))))
 (define (theirs octets) (let ((l (read-ll (bytes->string octets)))) (and l (tuple (force-ll l)))))

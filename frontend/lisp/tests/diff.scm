@@ -1,200 +1,179 @@
-# The machine of (frontend lisp source eval) against ya-lisp: checks the cases by hand on the machine, and writes DIR/N.scm for
-# ya-lisp with DIR/N.want, the status and the output that the machine gives; diff.sh runs them.
+# The compiled Lisp by its machine, (frontend lisp source eval), against ya-lisp. A program is written once, in the forms that both have:
+# for the machine it goes through ../expand with the library, and ya-lisp takes it as it is, with `foreign` before it. Checks the cases
+# by hand on the machine, and writes DIR/N.scm for ya-lisp with DIR/N.want, how it has to end and the output; diff.sh runs them
 #   diff.scm DIR SEED COUNT: COUNT random programs besides, all from SEED
-(import (owl toplevel) (only (frontend lisp source reader) program) (frontend lisp source eval) (frontend lisp tests cases)
-	(frontend lisp tests push))
+(import (owl toplevel) (ya sys) (only (frontend lisp source reader) program) (only (frontend lisp source eval) start run calm)
+	(only (frontend lisp expand program) expand-files) (only (frontend lisp expand print) print-program) (frontend lisp tests cases) (frontend lisp tests push))
 
-(define (text-of forms) (foldr (λ (d t) (str (text d) "\n" t)) "" forms))
-# `plus` and so on are for the random programs: with anything but integers ya-lisp gives other results, which are in `differences`
-(define prelude
-	'((define integers (lambda (a b) (if (integer? a) (if (integer? b) true (error "no integers")) (error "no integers"))))
-		(define plus (lambda (a b) (if (integers a b) (add a b) 0))) (define minus (lambda (a b) (if (integers a b) (sub a b) 0)))
-		(define times (lambda (a b) (if (integers a b) (mul a b) 0))) (define below (lambda (a b) (if (integers a b) (less a b) 0)))
-		(define level (lambda (a b) (if (integers a b) (equal a b) 0)))
-		(define same
-			(lambda (a b)
-				(if (pair? a) (if (pair? b) (if (same (car a) (car b)) (same (cdr a) (cdr b)) false) false)
-					(if (integer? a) (if (integer? b) (equal a b) false) (eqv? a b)))))
-		(define append (lambda (a b) (if (null? a) b (cons (car a) (append (cdr a) b)))))
-		(define digits (lambda (n l) (if (less n 10) (cons (add 48 n) l) (digits (quotient n 10) (cons (add 48 (remainder n 10)) l)))))
-		(define show
-			(rec ((show (lambda (x)
-							(if (integer? x) (if (less x 0) (cons 45 (digits (sub 0 x) '())) (digits x '()))
-								(if (null? x) '(40 41)
-									(if (pair? x) (cons 40 (append (show (car x)) (tail (cdr x))))
-										(if (symbol? x) '(39) (if (boolean? x) (if x '(35 116) '(35 102)) '(112))))))))
-					(tail (lambda (x)
-							(if (null? x) '(41)
-								(if (pair? x) (cons 32 (append (show (car x)) (tail (cdr x)))) (append '(32 46 32) (append (show x) '(41))))))))
-				show))))
-(define (main-of e)
-	`(define main
-		(lambda (sys)
-			((lambda (t) ((lambda (x) ((lambda (u) 0) (write sys (show x)))) ,e))
-				(lambda (v) ((lambda (u) v) (write sys (show v))))))))
-(define (whole e) (if (string? e) e (text-of (if (and (pair? e) (eq? (car e) 'forms)) (cdr e) (append prelude (list (main-of e)))))))
-# the same around an expression that is a text
-(define (around t) (str (text-of prelude) "(define main (lambda (sys) ((lambda (u) 0) (write-stdout sys (show " t "\n)))))\n"))
-(define (outer d) (if (and (pair? d) (eq? (car d) 'out)) `(define main (lambda (sys) (if (write sys (cons (add 48 ,(cadr d)) '())) 0 1))) d))
+(define (lines forms) (foldr (λ (d t) (str (written d) "\n" t)) "" forms))
+# `plus` and so on are for the random programs: with other values than these take ya-lisp gives other results, which are in `differences`.
+# `<` of ya-lisp, and so that of eval.scm, says #t on 2 equal integers below -2^24 + 1
+(define common
+	(lines
+		'((define (integers? a b) (if (integer? a) (if (integer? b) #t (error "no integers")) (error "no integers")))
+			(define (plus a b) (if (integers? a b) (+ a b) 0)) (define (minus a b) (if (integers? a b) (- a b) 0)) (define (times a b) (if (integers? a b) (* a b) 0))
+			(define (level a b) (if (integers? a b) (= a b) 0)) (define (below a b) (if (level a b) #f (< a b)))
+			(define (is a b) (if (integer? a) (if (integer? b) (= a b) #f) (if (or (symbol? a) (null? a) (boolean? a)) (eq? a b) #f)))
+			(define (size b) (if (bytevector? b) (bytevector-length b) (error "no octets")))
+			(define (at b i) (if (< i (size b)) (bytevector-u8-ref b i) (error "no such octet")))
+			(define (digits n l) (if (< n 10) (cons (+ 48 n) l) (digits (quotient n 10) (cons (+ 48 (remainder n 10)) l))))
+			(define (octets b i) (if (= i (bytevector-length b)) '() (cons (bytevector-u8-ref b i) (octets b (+ i 1)))))
+			(define show
+				(letrec
+					((show (lambda (x l)
+							(cond
+								((integer? x) (if (< x 0) (cons 45 (digits (- 0 x) l)) (digits x l))) ((null? x) (cons 40 (cons 41 l)))
+								((pair? x) (cons 40 (show (car x) (tail (cdr x) l)))) ((symbol? x) (cons (if (eq? x 'a) 97 39) l)) ((boolean? x) (cons 35 (cons (if x 116 102) l)))
+								((bytevector? x) (cons 111 (show (octets x 0) l))) ((typed? x) (cons 60 (show (type-name x) (cons 32 (show (inner x) (cons 62 l)))))) (else (cons 112 l)))))
+						(tail (lambda (x l)
+							(if (null? x) (cons 41 l) (if (pair? x) (cons 32 (show (car x) (tail (cdr x) l))) (cons 32 (cons 46 (cons 32 (show x (cons 41 l))))))))))
+					show)))))
+# what ya-lisp has not
+(define foreign
+	(lines
+		'((define-record-type typed-record (make-typed name value) typed? (name typed-name) (value typed-value))
+			(define (typed n x) (if (symbol? n) (make-typed n x) (error "no symbol"))) (define (type-name x) (if (typed? x) (typed-name x) (error "not typed")))
+			(define (inner x) (if (typed? x) (typed-value x) (error "not typed"))))))
+(define (theirs p) (str foreign common (lines (cdr p)) (lines (list (list 'define '(main sys) (list 'write-stdout 'sys (list 'show (car p) ''())) 0)))))
+(define (written-by-main p) (list 'write (list 'list->bytevector (list 'show (car p) ''()))))
 
-# -- Runs of the machine: (STATUS OUTPUT OPEN END SAID), #f without an end. END is how it shows on stderr: `quiet` for nothing, `load` for a
-# text that is no program, `error`; SAID is all of stderr where the meaning fixes it, else #f
+# -- Runs of the machine: (END OUTPUT SAID), #f without an end. END is how it shows on stderr: `quiet` for nothing, or `error`; SAID is
+# all of stderr where the meaning fixes it, else #f
 (define fuel 3000000)
-(define (output events)
-	(bytes->string (foldr (λ (e l) (if (and (pair? e) (= (car e) 2)) (append (cddr e) l) l)) '() (reverse events))))
-# the pushed program has to do what the machine does, R, where only 1 thing may happen, and is refused where there is no program
-(define (check-pushed pushed source r world)
-	(let ((blocks (pushed (string->bytes source))))
-		(if blocks
-			(let ((p (if r (run-pushed blocks world fuel) '((load)))))
-				(if (not (or (and r (or (eq? (caar p) 'fuel) (eq? (caar r) 'fuel) (caddr r))) (and r (eq? (caar p) (caar r)) (equal? (cadr p) (cadr r)))))
-					(error "the pushed program differs:" (list source 'pushed p 'machine r)))))))
-(define (result-of pushed source world)
-	(let ((e (program (string->bytes source))))
-		(if (eq? (car e) 'no)
-			(begin (check-pushed pushed source #false world) (list 1 "" #false 'load #false))
-			(lets ((r (run (start e) world fuel)) (_ (check-pushed pushed source r world)) (es (cadr r)) (out (output es)) (open (caddr r)))
-				(case (caar r)
-					((fuel) #false)
-					((error) (list 1 out open 'error #false))
-					(else
-						(case (caar es)
-							((0) (list 0 out open 'quiet ""))
-							((6) (list 1 out open 'quiet ""))
-							(else (list 1 out open 'error (str "error: " (bytes->string (cdar es)) "\n"))))))))))
+(define (output events) (bytes->string (foldr (λ (e l) (if (= (car e) 2) (append (cdddr e) l) l)) '() (reverse events))))
+# PUSHED gives the blocks of a core text: they have to do what the machine does, where the pushing takes the text
+(define (result pushed core world)
+	(lets ((octets (string->bytes core)) (e (program octets)))
+		(if (eq? (car e) 'no) (error "no program:" core))
+		(lets ((r (run (start e) world fuel)) (end (caar r)) (es (cadr r)) (blocks (pushed octets)) (p (if blocks (run-pushed blocks world fuel) r)))
+			(cond
+				((or (eq? end 'fuel) (eq? (caar p) 'fuel)) #false)
+				((not (and (eq? end (caar p)) (equal? es (cadr p)))) (error "the pushed program differs:" (list core 'pushed p 'machine r)))
+				((eq? end 'error) (list 'error (output es) #false))
+				((= (caar es) 0) (list 'quiet (output es) ""))
+				(else (list 'error (output es) (str "error: " (bytes->string (cddar es)) "\n")))))))
 
 # -- Random programs. Each node has a number of its own, from that of its parent
 (define (mix s k) (modulo (+ (* (+ s k 1) 6364136223846793005) 1442695040888963407) 18446744073709551616))
-(define pool '(x y z u v w))
-(define consts '(0 1 2 3 10 16777215 16777216 340282366920938463463374607431768211456))
+# names that the macros of the 2 preludes use too
+(define pool '(x y l t list loop))
+(define consts '(0 1 2 3 10 -1 255 256 536870911 536870912 16777216 340282366920938463463374607431768211456))
+(define types '(int bool list fun octets typed))
 (define (random s d env want)
 	(define (r k n) (modulo (quotient (mix s k) 4294967296) n))
 	(define (pick k l) (list-ref l (r k (length l))))
 	(define (sub k env want) (random (mix s (+ 100 k)) (- d 1) env want))
-	(define (vars type) (map car (filter (λ (b) (equal? (cdr b) type)) env)))
-	(define (with x type) (cons (cons x type) (remove (λ (b) (eq? (car b) x)) env)))
 	(define (names k n) (let loop ((n n) (i 0) (l '())) (if (= n 0) l (let ((x (pick (+ k i) pool))) (if (memq x l) (loop n (+ i 1) l) (loop (- n 1) (+ i 1) (cons x l)))))))
 	(define (binds xs types) (fold (λ (env b) (cons b (remove (λ (o) (eq? (car o) (car b))) env))) env (zip cons xs types)))
-	(define (list-of l) (foldr (λ (e l) (list 'cons e l)) ''() l))
 	(define (leaf)
-		(let ((l (vars want)))
+		(let ((l (map car (filter (λ (b) (eq? (cdr b) want)) env))))
 			(if (and (pair? l) (< 0 (r 2 4)))
 				(pick 3 l)
-				(case want
-					((int) (pick 3 consts))
-					((bool) (pick 3 '(true false)))
-					((list) (list 'quote (pick 3 '(() (1 2) (3) (0 (1) a)))))
-					((fun) (pick 3 '((lambda (x) x) (lambda () r 1) (lambda (y) (plus y 1)) car)))
-					(else (pick 3 '(0 'a '() car false '(1 . 2) true)))))))
+				(pick 3
+					(case want
+						((int) consts)
+						((bool) '(#t #f))
+						((list) '('() '(1 2) '(3) '(0 (1) a)))
+						((fun) '((lambda (x) x) (lambda r 1) (lambda (y) (plus y 1)) car))
+						((octets) '(#u8() #u8(0 1 255)))
+						((typed) '((typed 'a 5) (typed 'b '(1 2))))
+						(else '(0 'a 'b '() car #f '(1 . 2) #t #u8(7))))))))
 	(cond
+		((= (r 97 60) 0) (list 'error (str "e" (r 96 100))))
 		# now and then another type than asked for
-		((= (r 1 50) 0) (random (mix s 99) d env (pick 4 '(int bool list fun any))))
-		((eq? want 'any) (random (mix s 98) d env (pick 4 '(int bool list fun))))
+		((= (r 1 50) 0) (random (mix s 99) d env (pick 4 (cons 'any types))))
 		((= d 0) (leaf))
+		((eq? want 'any) (random (mix s 98) d env (pick 4 types)))
 		(else
-			(case (r 5 16)
+			(case (r 5 24)
 				((0) (list 'if (sub 0 env (pick 6 '(bool any))) (sub 1 env want) (sub 2 env want)))
 				((1 2)
-					(lets ((n (r 6 4)) (xs (names 7 n)) (types (map (λ (i) (pick (+ 20 i) '(int list fun bool))) (iota 0 1 n))))
-						(ilist (list 'lambda xs (sub 0 (binds xs types) want)) (zip (λ (i t) (sub i env t)) (iota 1 1 (+ n 1)) types))))
+					(lets ((n (r 6 4)) (xs (names 7 n)) (ts (map (λ (i) (pick (+ 20 i) types)) (iota 0 1 n))) (body (sub 0 (binds xs ts) want)) (as (zip (λ (i t) (sub i env t)) (iota 1 1 (+ n 1)) ts)))
+						(if (= (r 9 2) 0) (cons (list 'lambda xs body) as) (list 'let (zip (λ (x a) (list x a)) xs as) body))))
 				((3)
 					(lets ((n (+ 1 (r 6 3))) (xs (names 7 n)) (b (binds xs (cons 'list (map (λ (_) 'int) (cdr xs))))))
-						(ilist (list 'lambda (cdr xs) (car xs) (sub 0 b want)) (map (λ (i) (sub i env 'int)) (iota 1 1 (+ n (r 8 3)))))))
-				((4 5) (let ((k (car (names 7 1)))) (list 'callcc (list 'lambda (list k) (sub 0 (with k (list 'k want)) want)))))
-				((6) (let ((l (vars (list 'k want)))) (if (null? l) (list 't (sub 0 env want)) (list (pick 7 l) (sub 0 env want)))))
+						(cons (list 'lambda (append (cdr xs) (car xs)) (sub 0 b want)) (map (λ (i) (sub i env 'int)) (iota 1 1 (+ n (r 8 3)))))))
+				((4) (list 'begin (sub 0 env 'any) (sub 1 env want)))
+				((5)
+					(lets ((x (car (names 7 1))) (y (car (names 17 1))) (t (pick 8 types)) (u (pick 9 types)) (in (binds (list x) (list t))))
+						(list 'let* (list (list x (sub 0 env t)) (list y (sub 1 in u))) (sub 2 (cons (cons y u) (remove (λ (b) (eq? (car b) y)) in)) want))))
+				((6)
+					(let ((x (car (names 7 1))))
+						(list 'cond (list (sub 0 env 'bool) (sub 1 env want)) (list (sub 2 env 'int) '=> (list 'lambda (list x) (sub 3 (binds (list x) '(int)) want))) (list 'else (sub 4 env want)))))
 				((7)
 					(let ((xs (names 7 2)))
-						(list 'cwv (list 'lambda '() (list 'values (sub 0 env 'int) (sub 1 env 'list))) (list 'lambda xs (sub 2 (binds xs '(int list)) want)))))
-				((8)
-					(let ((xs (names 7 2)))
-						(list 'apply (list 'lambda xs (sub 2 (binds xs '(int fun)) want)) (list-of (list (sub 0 env 'int) (sub 1 env 'fun))))))
+						(list 'call-with-values (list 'lambda '() (list 'values (sub 0 env 'int) (sub 1 env 'list))) (list 'lambda xs (sub 2 (binds xs '(int list)) want)))))
+				((8) (let ((xs (names 7 2))) (list 'apply (list 'lambda xs (sub 2 (binds xs '(int fun)) want)) (list 'cons (sub 0 env 'int) (list 'cons (sub 1 env 'fun) ''())))))
 				((9)
 					(lets ((l (names 7 3)) (f (car l)) (n (cadr l)) (a (caddr l)))
-						(list 'rec
-							(list (list f (list 'lambda (list n a) (list 'if (list 'below n 1) a (list f (list 'minus n 1) (sub 0 (binds (list f n a) (list 'none 'int want)) want))))))
-							(list f (r 9 5) (sub 1 (with f 'none) want)))))
-				((10) (list 't (sub 0 env want)))
+						(list 'let f (list (list n (r 9 5)) (list a (sub 0 (remove (λ (b) (eq? (car b) f)) env) want)))
+							(list 'if (list 'below n 1) a (list f (list 'minus n 1) (sub 1 (binds (list f n a) (list 'none 'int want)) want))))))
+				((10) (list 'or #false (sub 0 env want)))
+				((11) (list 'and (sub 0 env 'int) (sub 1 env want)))
+				((12) (list 'case (sub 0 env 'int) (list '(0 1) (sub 1 env want)) (list '(a 2 10) (sub 2 env want)) (list 'else (sub 3 env want))))
 				(else
 					(case want
 						((int)
-							(case (r 6 5)
+							(case (r 6 8)
 								((0) (list (sub 0 env 'fun) (sub 1 env 'int)))
 								((1) (list 'car (sub 0 env 'list)))
+								((2) (list 'size (sub 0 env 'octets)))
+								((3) (list 'at (sub 0 env 'octets) (r 7 3)))
 								(else (list (pick 7 '(plus minus times plus minus quotient remainder)) (sub 0 env 'int) (sub 1 env 'int)))))
 						((bool)
-							(if (< (r 6 2) 1)
-								(list (pick 7 '(below level eqv? eq?)) (sub 0 env 'int) (sub 1 env 'int))
-								(list (pick 7 '(null? pair? integer? symbol? boolean? procedure?)) (sub 0 env 'any))))
-						((list) (if (= (r 6 3) 0) (list 'cdr (sub 0 env 'list)) (list 'cons (sub 1 env 'int) (sub 2 env 'list))))
-						((fun) (let ((x (car (names 7 1)))) (list 'lambda (list x) (sub 0 (with x 'int) 'int))))
-						(else (leaf))))))))
+							(case (r 6 3)
+								((0) (list (pick 7 '(below level)) (sub 0 env 'int) (sub 1 env 'int)))
+								((1) (list 'is (sub 0 env 'any) (sub 1 env 'any)))
+								(else (list (pick 7 '(null? pair? integer? symbol? boolean? procedure? bytevector? typed?)) (sub 0 env 'any)))))
+						((list)
+							(case (r 6 5)
+								((0) (list 'cdr (sub 0 env 'list)))
+								((1) (list 'append (sub 0 env 'list) (sub 1 env 'list)))
+								((2) (list 'map (sub 0 env 'fun) (sub 1 env 'list)))
+								(else (list 'cons (sub 1 env 'any) (sub 2 env 'list)))))
+						((fun) (let ((x (car (names 7 1)))) (list 'lambda (list x) (sub 0 (binds (list x) '(int)) 'int))))
+						((octets) (if (= (r 6 4) 0) (list 'inner (list 'typed ''a (sub 0 env 'octets))) (list 'list->bytevector (list 'cons (r 7 256) (list 'cons (r 8 256) (sub 0 env 'list))))))
+						(else (if (= (r 6 4) 0) (list 'typed (list 'type-name (sub 0 env 'typed)) (sub 1 env 'any)) (list 'typed (pick 7 '('a 'b)) (sub 1 env 'any))))))))))
 
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (dir (car args)) (seed (string->number (cadr args) 10)) (count (string->number (caddr args) 10)) (fs (sys-fs sys))
-			(pushed (pusher fs)))
-		(define (result source world) (result-of pushed source world))
+			(pushed (pusher fs)) (library (map (λ (f) (cons f (string->bytes (read-file-string fs f)))) '("frontend/lisp/library/list.scm" "frontend/lisp/library/io.scm"))))
+		# the program P by the machine, whose `main` is ACTION
+		(define (ours action p world)
+			(result pushed
+				(print-program (expand-files (append library (list (cons "common" (string->bytes common)) (cons "case" (string->bytes (str (lines (cdr p)) (lines (list (list 'define 'main action))))))))))
+				world))
+		(define (by-machine p) (ours (written-by-main p) p calm))
 		(define (put name text) (if (not (write-file-string fs (str dir "/" name) text)) (error "cannot write" dir)))
-		(define (save n source status out end said)
-			(put (str n ".scm") source)
-			(put (str n ".want") (str status " " end "\n" out))
-			(if said (put (str n ".said") said)))
-		(define (save-as n source r) (save n source (car r) (cadr r) (cadddr r) (cadddr (cdr r))))
-		# (STATUS OUTPUT SOURCE WORLD) as the machine has it, but for how an error shows
-		(define (right? c)
-			(lets ((r (result (caddr c) (cadddr c))) (ok (and r (equal? (cons (if (eq? (cadddr r) 'load) 'load (car r)) (take (cdr r) 2)) (list (car c) (cadr c) #false)))))
-				(if (not ok) (debug-print "the machine gives " r ", not " (car c) " " (cadr c) ": " (let ((s (caddr c))) (substring s (max 0 (- (string-length s) 250)) (string-length s)))))
-				ok))
-		(define (body e) (text-of (list (list 'define 'main (list 'lambda '(sys) e)))))
+		(define (save n p r)
+			(put (str n ".scm") (theirs p))
+			(put (str n ".want") (str (if (eq? (car r) 'quiet) 0 1) " " (car r) "\n" (cadr r)))
+			(if (caddr r) (put (str n ".said") (caddr r))))
+		(define (failed message) (if message (str "error: " message "\n") #false))
+		(define (right? r want p) (or (equal? r want) (begin (debug-print "the machine gives " (str* r) ", not " (str* want) ": " (lines p)) #false)))
 		(define hand
-			(append
-				(map (λ (c) (list 0 (car c) (whole (cadr c)) calm)) expressions)
-				(map (λ (c) (list 1 (car c) (whole (cadr c)) calm)) failures)
-				(map (λ (c) (list (cadr c) (car c) (text-of (map outer (cddr c))) calm)) programs)
-				(map (λ (c) (list 0 (car c) (around (cadr c)) calm)) texts)))
-		(define stuck (cons '() (make-list 8 0)))
-		(define to-full (map (λ (c) (list (car c) "" (body (cadr c)) stuck)) full))
+			(append (map (λ (c) (cons (list 'quiet (car c) "") (cdr c))) expressions) (map (λ (c) (cons (list 'error "" (failed (car c))) (cdr c))) failures)))
 		(define wrong
-			(remove right?
-				(append hand to-full
-					(map (λ (c) (list (cadr c) (car c) (whole (caddr c)) calm)) differences)
-					(map (λ (c) (list (cadddr c) (caddr c) (body (cadr (cdddr c))) (cons (car c) (cadr c)))) worlds))))
-		(define n
-			(if (null? wrong)
-				(fold (λ (n c) (save-as n (caddr c) (result (caddr c) calm)) (+ n 1)) 0 hand)
-				(error "wrong on the machine:" (length wrong))))
-		(define n1
-			(fold (λ (n c) (save-as n (caddr c) (result (caddr c) stuck)) (put (str n ".full") "") (+ n 1)) n to-full))
-		(define n2
-			(fold
-				(λ (n source)
-					(let ((r (result source calm)))
-						(if (not (eq? (cadddr r) 'load)) (error "a program:" source))
-						(save-as n source r)
-						(+ n 1)))
-				n1 (append (map text-of refused) (map (λ (t) (str (text-of '((define main (lambda (sys) 0)))) t "\n")) unreadable))))
-		(define n3
-			(fold
-				(λ (n c)
-					(let ((l (cdddr c)))
-						(save n
-							(if (car l)
-								(str (text-of prelude) "(define (main sys) (define (t v) (write-stdout sys (show v)) v) (write-stdout sys (show " (car l) ")) 0)\n")
-								(whole (caddr c)))
-							(caddr l) (cadr l) (cadddr l) (and (pair? (cddddr l)) (car (cddddr l)))))
-					(+ n 1))
-				n2 differences))
-		(let loop ((i 0) (n n3) (skipped 0) (failed 0))
+			(length
+				(remove (λ (ok) ok)
+					(append (map (λ (c) (right? (by-machine (cdr c)) (car c) (cdr c))) hand)
+						(append
+							(map
+								(λ (c)
+									(lets ((out (caddr c)) (message (cadddr c)) (a (cadddr (cdr c))))
+										(right? (ours a (list a) (cons (car c) (cadr c))) (if (equal? message "") (list 'quiet out "") (list 'error out (failed message))) (list a))))
+								worlds)
+							(map (λ (c) (let ((p (cddddr c))) (right? (take (by-machine p) 2) (list (cadr c) (car c)) p))) differences))))))
+		(if (< 0 wrong) (error "wrong on the machine:" wrong))
+		(define n (fold (λ (n c) (save n (cdr c) (car c)) (+ n 1)) 0 hand))
+		(define n1 (fold (λ (n c) (save n (cddddr c) (list (cadddr c) (caddr c) #false)) (+ n 1)) n differences))
+		(let loop ((i 0) (n n1) (errors 0))
 			(if (= i count)
 				(begin
-					(debug-print (str (length expressions) " expressions, " (length failures) " failures, " (length programs) " programs, " (length texts) " texts, " (length full) " with a full stdout, "
-						(+ (length refused) (length unreadable)) " refused, " (length differences) " differences by hand; " (length worlds) " for the machine alone; "
-						count " random, " failed " of them end in an error, " skipped " left out as open or endless; "
-						(length (filter (λ (c) (pushed (string->bytes (caddr c)))) hand)) " by hand are pushed"))
+					(debug-print (str (length expressions) " expressions, " (length failures) " failures, " (length differences) " differences by hand; " (length worlds) " for the machine alone; "
+						count " random, " errors " of them end in an error, " (- count (- n n1)) " left out as endless"))
 					0)
-				(lets ((source (whole (random (mix seed i) (+ 2 (modulo i 4)) '() 'any))) (r (result source calm)))
-					(if (or (not r) (caddr r))
-						(loop (+ i 1) n (+ skipped 1) failed)
-						(begin
-							(save-as n source r)
-							(put (str n ".random") "")
-							(loop (+ i 1) (+ n 1) skipped (+ failed (car r))))))))))
+				(lets ((p (list (random (mix seed i) (+ 2 (modulo i 4)) '() 'any))) (r (by-machine p)))
+					(if r
+						(begin (save n p r) (put (str n ".random") "") (loop (+ i 1) (+ n 1) (if (eq? (car r) 'error) (+ errors 1) errors)))
+						(loop (+ i 1) n errors)))))))
