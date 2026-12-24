@@ -9,7 +9,7 @@
 		(prefix (only (bootstrap sx enc ind) F) bootstrap/sx/enc/ind:)
 		(prefix (only (model wasm wasm32 example vec) F) model/wasm/wasm32/example/vec:)
 		(prefix (only (model wasm wasm32 binary) F) model/wasm/wasm32/binary:))
-	(export F)
+	(export F nat-of fin under behind)
 	(begin
 		(define F (unit "backend/wasm/proof/file/rules"))
 		(import-unit F model/wasm/wasm32/binary:F)
