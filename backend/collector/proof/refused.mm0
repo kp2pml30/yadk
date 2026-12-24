@@ -1,21 +1,13 @@
-import "launched.mm0";
+import "carried.mm0";
+import "behind.mm0";
 import "settled.mm0";
-import "renames.mm0";
-import "filled.mm0";
-import "others.mm0";
 import "ghosts.mm0";
 import "ahead.mm0";
 import "rejoined.mm0";
---| A list of types has one at each position below its length
-theorem cgrf_fills (S: class): $ sx_isList sxt_OTy S -> cgc_fills (yod_ty S) (natv (list_len S)) $;
---| The arguments `E` of a target, by the names `F` that the objects of `I` have in `V`, behind a collection
-theorem cgrf_moved (F I V A L E H S: class) {e: set}:
-  $ ((cgf_heap F I V /\ cgc_addrs I A) /\ cgr_shown L A E H) /\ ((abp_ybMap E /\ yb_types E = yod_ty S) /\ sx_isList sxt_OTy S) ->
-    E. e (cgf_env F E e /\ (abp_ybMap e /\ yb_types e = yod_ty S)) $;
 --| The premise of `cgd_ends` for an object without room. The program `X` steps from `b` to its 2nd target `N` with the arguments `y`,
 --| those of the ghost are `E2`, and the block `J` loads them. `U` is the collector's memory `n` with `T` at `B`
 theorem cgrf_refused (X Y Z R D L N J M0 W A B O P Q T K1 K2 W1 W2 C1 C2 VS H1 F1 G1 E1 S2 H2 F2 G2 E2 U: class)
-    (b a h m y i k j u w z n v g: set) {r q: set} (hN: $ xSet N $) (hE: $ xSet E2 $) (hC: $ xSet C2 $):
+    (b a h m y i k j u w z n v g: set) {r q: set} (hN: $ xSet N $) (hJ: $ xSet J $) (hE: $ xSet E2 $) (hC: $ xSet C2 $):
   $ (((cgm_matched X Y Z /\ yb_layout Z D) /\ (pr J (sxd_block (cg_reload S2)) e. Z /\ (pr J W2 e. D /\ pr (ms N) C2 e. D))) /\
       ((pr b (pr mz (yo_state h m y j)) e. yo_step (yod_prog X) /\ cgf_near a M0 h m y i k (sxd_from1 E2)) /\
         yo_enters (yod_prog X) N (sxd_from1 E2) j)) /\
