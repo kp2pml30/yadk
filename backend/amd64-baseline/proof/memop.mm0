@@ -1,0 +1,15 @@
+import "../../amd64-bootstrap/proof/progstore.mm0";
+import "valop.mm0";
+import "doesoctet.mm0";
+--| `bLoad`: what the bottom's memory `M` has at `P` comes to `D`
+theorem abl_toLoad (G: wff) (N X V E L T Q D Y C M P U: class) (r k: set) {m: set}
+  (hr: $ G -> (abl_clear Q D /\ abl_has L Q r k Y P) /\ (C = sx_B1 sx_Z \/ C = sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) $)
+  (hu: $ G -> abp_mem N k M /\ mem_raw_loadRel M P (natv C) U $)
+  (hx: $ G /\ (abl_spare (natv D) r m /\ x_reg m (natv D) = U) -> abl_does N X V E L T sx_Nil m k $):
+  $ G -> abl_does N X V E L T (bl_to Q D (sx_bLoad Y C)) r k $;
+--| `bStore`: the process stores where the bottom does, and keeps the registers with names
+theorem abl_opStore (G: wff) (N X V E L T S Y C Z M P U M2: class) (r k: set) {s m: set}
+  (hr: $ G -> (abl_has L (sx_arg1 S) r k Y P /\ abl_has L (sx_arg1 S) r k Z U) /\ (C = sx_B1 sx_Z \/ C = sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) $)
+  (hu: $ G -> abp_mem N k M /\ mem_raw_storeRel M P (natv C) U M2 $)
+  (hx: $ G /\ (abl_spare x_rax r s /\ mem_raw_storeRel k P (natv C) U m) -> abl_does N X V E L T sx_Nil s m $):
+  $ G -> abl_does N X V E L T (bl_op S (sx_bStore Y C Z)) r k $;

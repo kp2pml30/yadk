@@ -1,0 +1,5 @@
+import "orbit.mm0";
+--| Where each member of a class has a next one there, a set in it does so too: no choice and no order of `C` is needed, as the steps
+--| from a set go to all next ones of the least level that has some
+theorem foreverSet (C R: class) (x: set) {z y w: set}: $ x ec. C /\ A. y (y ec. C -> E. w (w ec. C /\ iterEdge y w R)) ->
+  E. z (x es. z /\ A. y (y es. z -> E. w (w es. z /\ iterEdge y w R))) $;

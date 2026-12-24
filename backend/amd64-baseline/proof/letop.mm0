@@ -1,0 +1,19 @@
+import "../../amd64-bootstrap/proof/prog.mm0";
+import "names.mm0";
+--| The next register of the queue of `S`, and the places when the name in it has gone to its cell
+def abl_next (S: class): class = $ sx_arg1 (sx_arg1 (sx_arg2 S)) $;
+def abl_left (S: class): class = $ bl_evict (sx_arg1 S) (abl_next S) (sx_arg2 (sx_arg1 (sx_arg2 S))) $;
+theorem abl_leftOk (S: class): $ abl_regsOk S -> (sx_isPlaces (abl_left S) /\ abl_home (abl_next S)) /\ abl_vacant (abl_left S) (natv (abl_next S)) $;
+theorem abl_takeIs (S X: class): $ abl_regsOk S -> sx_arg1 (bl_take S X) = bl_put (abl_left S) X (sx_pReg (abl_next S)) $;
+--| The names have their values by the places `E`, and register `D` is free
+def abl_ready (N V Ls E D G M R K: class): wff = $ ((sx_isPlaces E /\ abl_home D) /\ abl_vacant E (natv D)) /\
+  ((abl_known Ls E R K G /\ abl_words E R) /\ abl_mem N V M R K) $;
+--| `bl_let`: it is so before the op, also for a name that has just lost its register to the op's result
+theorem abl_doLet (G: wff) (N X V E Ls T S F H M: class) (r k: set) {m: set}
+  (hr: $ G -> abl_regsOk S /\ ((abl_known Ls (sx_arg1 S) r k H /\ abl_words (sx_arg1 S) r) /\ abl_mem N V M r k) $)
+  (hx: $ G /\ abl_ready N V Ls (abl_left S) (abl_next S) H M r m -> abl_does N X V E Ls T (bl_to (abl_left S) (abl_next S) F) r m $):
+  $ G -> abl_does N X V E Ls T (bl_let S F) r k $;
+--| After the op: `D` has the value of the new name `A`
+theorem abl_letEnd (N V Ls E D H M R Q K A T U: class): $ abl_ready N V Ls E D H M R K /\
+  ((abl_spare (natv D) R Q /\ x_reg Q (natv D) = U) /\ ((sx_isNat A /\ paLT (natv A) u1000) /\ (xSet T /\ x_word U))) ->
+  (abl_known Ls (bl_put E A (sx_pReg D)) Q K (yb_set H (natv A) (pr T U)) /\ abl_words (bl_put E A (sx_pReg D)) Q) /\ abl_mem N V M Q K $;

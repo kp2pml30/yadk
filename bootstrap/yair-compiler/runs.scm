@@ -4,8 +4,9 @@
 		(core file)
 		(frontend sx text terms)
 		(only (bootstrap sx-compiler top image) s mp* other)
-		(only (bootstrap sx-compiler top verified) sxv-run)
-		(only (bootstrap yair-compiler correct) yc-run)
+		(only (bootstrap sx pipeline prove) compiler-run)
+		(only (bootstrap sx-compiler passes) sx-verified)
+		(only (bootstrap yair-compiler passes) yair-compiler)
 		(prefix (only (bootstrap sx-compiler top self-says) F) bootstrap/sx-compiler/top/self-says:)
 		(prefix (only (bootstrap yair-compiler correct) F) bootstrap/yair-compiler/correct:)
 		(prefix (only (bootstrap yair-compiler link main) F) bootstrap/yair-compiler/link/main:))
@@ -30,8 +31,8 @@
 
 		# --The results of the 2 compilers
 		(theorem F local ycr_octets ((I O class)) #"sx_isList abs_byte I -> yc_main I = sx_ok O -> sx_isList sxt_Nat O /\ x_seq (sxd_bytes O)"
-			(let ((run (yc-run 'd)))
-				`(exp (iand ,(run 'list) (Lsyl anl (Lsyl anl ,(mp* 'abs_elfFile `(Lsyl anl ,(run 'lower)) (run 'image))))))))
+			(let ((run (compiler-run yair-compiler)))
+				`(exp (iand ,(run 'out) (Lsyl anl (Lsyl anl ,(mp* 'abs_elfFile (run 'in) (run 'eq))))))))
 		(define (ok-is r) (s "(sx_head " r " = sym_ok -> " r " = sx_ok (sx_arg1 " r "))"))
 		(theorem F local ycr_okCg ((R S class)) (s "R = S -> (" (ok-is "R") " <-> " (ok-is "S") ")") '(:steps (by congr)))
 		(define abI '(!! sx_abI u v ycr_okCg))
@@ -64,7 +65,7 @@
 						`(iand anr ,(snd `(Lmpd (Lsyl ,exits anl) ,(fst (snd `(Lmpd anr (Lsyl ,(fst runs) anl)))))))))))))))
 		(theorem F local ycr_ran ((T E P class))
 			#"(sx_isList abs_byte T /\ sxv_main T = sx_ok E) /\ ex_program (sx_arg1 (rd_text T)) = sx_Some P -> scs_ran T E P"
-			(open (fst (snd (mp* '(!! sxt_readerSound d) (fst 'anl) `(Lsyl ,((sxv-run 'd) 'datums) anl) 'anr)))
+			(open (fst (snd (mp* '(!! sxt_readerSound d) (fst 'anl) `(Lsyl ,((compiler-run sx-verified) 'eq 'rd-text) anl) 'anr)))
 				(list '(d) (ex '(d) '(iand (Lsyl anl anl) anr)))))
 
 		# --What the ELF of the YAIR compiler does

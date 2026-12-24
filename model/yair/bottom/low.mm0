@@ -1,0 +1,12 @@
+import "machine.mm0";
+import "../../linux/regs.mm0";
+--| A promise about the words of blocks: none is 0 and all are below `C`, so a program can tell one from 0 and from a word
+--| of `C` or above. The histories are those of `yb_traces` whose layout keeps it, and every pass that relies on it starts
+--| from this set
+def yb_low (C L: class) (.b .w: set): wff = $ A. b A. w (pr b w e. L -> ~ w = mz /\ paLT w C) $;
+def yb_lowTraces (C P: class) (.h .l: set): class =
+  $ {h | E. l ((yb_layout P l /\ yb_low C l) /\ h ec. traces (yb_start P) (yb_step P l))} $;
+--| What a backend for amd64 Linux proves with the promise, of the machine of `linux/regs.mm0`; else as `yb_elfBackend`.
+--| It does not follow for a larger `C`: a program might start only with a layout that has larger words
+def yb_lowBackend (C B: class) (.p .x: set): wff =
+  $ A. p A. x (pr p x e. B -> refines (elf_regTraces x) (yb_lowTraces C p)) $;

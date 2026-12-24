@@ -12,8 +12,18 @@
 		],
 		[
 			"answers-are-free",
-			"(exact: $ yl_exact Q1 R1 A $) (once",
-			"(once"
+			"(exact: $ yl_exact Q1 R1 A $) (once: $ yl_once (",
+			"(once: $ yl_once ("
+		],
+		[
+			"answers-with-events-are-free",
+			"(exact: $ yl_exact Q1 R1 A $) (once: $ yl_onceBut (",
+			"(once: $ yl_onceBut ("
+		],
+		[
+			"flush-writes-to-another-file",
+			"$ yl_linksRows P1 si_prog si_N mz si_Q si_R (fl_C u1) (fl_B u1) N X Q R $;",
+			"$ yl_linksRows P1 si_prog si_N mz si_Q si_R (fl_C u2) (fl_B u2) N X Q R $;"
 		]
 	]
 }

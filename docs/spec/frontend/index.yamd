@@ -7,9 +7,8 @@
 A frontend turns a program of a source language into a YAIR program whose events are jumps to
 the #code{code} values it was given, by default under the contracts of #doc-ref("yart/index"), and calls to unlinked
 imports, with a theorem that the YAIR program does what the source says. SX is the subset of ya-lisp that the first
-compiler is written in
+compiler is written in; ya-lisp itself is #doc-ref("lisp/index")
 
 #toctree(depth: 1)
 	wasm.yamd
 	sx.yamd
-	lisp.yamd

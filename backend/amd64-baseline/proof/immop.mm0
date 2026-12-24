@@ -1,0 +1,16 @@
+import "doesconst.mm0";
+--| The number `G` that selects the operation `O` of `cpu_quadOp` in `REX.W 81 /G id`
+def abl_group (G O: class): wff = $ (G = mz /\ O = cpu_x03 \/ (G = u1 /\ O = cpu_x0B \/ G = u4 /\ O = cpu_x23)) \/
+  (G = Tb1 u2 /\ O = cpu_x2B \/ G = Tb1 (Tb1 u1) /\ O = cpu_x3B) $;
+theorem abl_groupOne (G O Q: class): $ abl_group G O /\ abl_group G Q -> Q = O $;
+--| Its operand `D` below 2^31, which the sign does not change
+theorem abl_goImm (G: wff) (N X W M O B D: class) (p r k: set) {s s3: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> ((a64_at W p u1 cpu_x81 /\ cpu_two W p u2 cpu_xC0 M B) /\ (abl_group M O /\ (pNat M /\ (pNat O /\ pNat B)))) /\
+    ((cpu_four W p (Tb1 u1) /\ cpu_d4 W p (Tb1 u1) = D) /\ paLT D u80000000) $)
+  (hs: $ G -> E. s3 cpu_quadOp r s3 O B D $)
+  (hx: $ G /\ cpu_quadOp r s O B D -> abl_go N X (pAdd p (Tb1 (Tb1 u1))) s k $): $ G -> abl_go N X p r k $;
+theorem abl_doImm (G: wff) (N X V E L T M O R I J D: class) (r k: set) {s s3: set}
+  (hr: $ G -> (((abl_num M /\ nat_lt M (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True) /\ (sx_isNat O /\ abl_group (natv M) (natv O))) /\ abl_num R) /\
+    (abl_fourI L I D /\ paLT D u80000000) $)
+  (hs: $ G -> E. s3 cpu_quadOp r s3 (natv O) (natv R) D $)
+  (hx: $ G /\ cpu_quadOp r s (natv O) (natv R) D -> abl_does N X V E L T J s k $): $ G -> abl_does N X V E L T (bl_ri M R I J) r k $;

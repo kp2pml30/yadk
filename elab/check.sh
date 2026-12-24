@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The E8.3 gate: unit tests, the corpus round trip with the differential check against mm0-rs, and
-# the negative controls
+# the negative controls; then the gates of the MMU (out) and of example/sum (r111)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source elab/signals.sh
@@ -36,13 +36,17 @@ bash elab/tests/sx.sh "$lisp" "$scratch"
 bash elab/tests/sx-cc.sh "$lisp" "$scratch"
 bash elab/tests/sxc.sh "$lisp" "$scratch"
 bash elab/tests/sxelf.sh "$lisp" "$scratch"
-bash elab/tests/object.sh "$lisp" "$scratch"
+bash elab/tests/object.sh "$lisp" "$scratch" amd64-bootstrap
+bash elab/tests/object.sh "$lisp" "$scratch" amd64-baseline
 bash elab/tests/sx-baseline.sh "$lisp" "$scratch"
 bash elab/tests/sx-fe.sh "$lisp"
 bash elab/tests/sx-export.sh "$lisp"
 bash elab/tests/sx-rec.sh "$lisp"
+bash elab/tests/pipeline.sh "$lisp"
 bash elab/tests/sx-text.sh "$lisp" "$scratch"
 bash elab/tests/yair-text.sh "$lisp" "$scratch"
 bash bootstrap/sx/eval/check.sh
 python3 -I model/amd64/cpu.py
+bash elab/out/check.sh
+bash elab/r111/check.sh --test
 echo OK

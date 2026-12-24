@@ -1,0 +1,20 @@
+import "once.mm0";
+import "turns.mm0";
+--| Rows leave open only what `A` calls free, and which answer of the interface `R` comes
+def yl_fixed (C A R: class) (.f .d .e .g: set): wff = $ A. f A. d A. e A. g (pr f (pr d e) e. C /\ pr f (pr d g) e. C ->
+  pr e g e. A \/ (yl_eventOf mz R e /\ yl_eventOf mz R g)) $;
+--| Rows are only for calls: those of `C` for events outside, those of `B` for answers
+def yl_rowsFor (Q R C B: class) (.f .d .e: set): wff = $ A. f A. d A. e (
+  (pr f (pr d e) e. C -> yl_eventOf Q mz f /\ ~ yl_eventOf Q R e) /\ (pr f (pr d e) e. B -> yl_eventOf Q mz f /\ yl_eventOf mz R e)) $;
+--| Deterministic but for which answer of `R` comes
+def yl_onceBut (T A R: class) (.h .e .f: set): wff = $ A. h A. e A. f (pr e h e. T /\ pr f h e. T ->
+  pr e f e. A \/ (yl_eventOf mz R e /\ yl_eventOf mz R f)) $;
+--| A library that causes events outside keeps a program deterministic if its rows are fixed. The client has to be deterministic
+--| whatever is answered, and it needs neither the rows nor the state of the library
+theorem yl_onceRows (P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R M Y O S A: class)
+  (links: $ yl_linksRows P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R $)
+  (part: $ yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $)
+  (safe: $ yl_safe (yl_start P1 M) (yl_step P1 M Y O S) $)
+  (split: $ yl_split Q1 R1 $) (rows: $ yl_rowsFor Q1 R1 C1 B1 $) (fixed: $ yl_fixed (yl_or C1 B1) A mz $)
+  (exact: $ yl_exact Q1 R1 A $) (once: $ yl_onceBut (yl_traces P1 M Y O S) A R1 $):
+  $ yl_once (yl_traces (yl_or P1 P2) N X Q R) A $;

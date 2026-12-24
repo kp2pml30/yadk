@@ -1,0 +1,9 @@
+import "doescell.mm0";
+--| A register from another one, and from a cell
+theorem abl_doMov (G: wff) (N X V E L T A B J: class) (r k: set) {s: set} (hr: $ G -> abl_num A /\ abl_num B $)
+  (hx: $ G /\ x_movEffect r s (natv A) (x_reg r (natv B)) -> abl_does N X V E L T J s k $):
+  $ G -> abl_does N X V E L T (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) A B J) r k $;
+theorem abl_doGet (G: wff) (N X V E L T A Y J U: class) (r k: set) {s: set} (hr: $ G -> abl_num A /\ abl_cellNo Y $)
+  (hy: $ G -> xSet U /\ mem_raw_loadRel k (abp_cell (natv Y)) u8 U $)
+  (hx: $ G /\ x_movEffect r s (natv A) U -> abl_does N X V E L T J s k $):
+  $ G -> abl_does N X V E L T (bl_rc (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) A Y J) r k $;

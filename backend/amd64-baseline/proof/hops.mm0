@@ -1,0 +1,11 @@
+import "../../amd64-bootstrap/proof/sim/det.mm0";
+--| The environment that a jump makes of its arguments is a set, and so are the types of one
+theorem abj_argsSet (a g: set): $ xSet (yb_args g a) $;
+theorem abj_typesSet (G: class): $ xSet G -> xSet (yb_types G) $;
+--| A step from a jump is silent, to the body of its block at the types of the arguments, which have values
+theorem abj_stepJump (P L: class) (m g b a t: set) {j: set}: $ pr (yb_state m g (yb_jump b a)) t e. yb_step P L ->
+  E. j (t = pr mz (yb_state m (yb_args g a) j) /\ (yb_argsOk g a /\ pr b (pr (yb_types (yb_args g a)) j) e. P)) $;
+--| The same from a jump to a code value, to the block that has the word in its name
+theorem abj_stepJumpInd (P L: class) (m g c a t: set) {j w: set}: $ pr (yb_state m g (yb_jumpInd c a)) t e. yb_step P L ->
+  E. j E. w (t = pr mz (yb_state m (yb_args g a) j) /\ (yb_argsOk g a /\
+    (yb_at g c (yb_code (yb_types (yb_args g a))) w /\ yb_blockAt P L (yb_types (yb_args g a)) w j))) $;

@@ -1,0 +1,4 @@
+import "jumpargs.mm0";
+--| The jump to a block, and the one to a code value, whose word goes to rcx before the arguments are moved
+theorem abl_jumpOk (V B L Ls C X: class): $ abj_facts V B L Ls /\ sx_isBTerm (sx_bJump C X) -> abl_bodyOk (x_len V) V B L Ls (sx_bJump C X) $;
+theorem abl_jumpIndOk (V B L Ls C X: class): $ abj_facts V B L Ls /\ sx_isBTerm (sx_bJumpInd C X) -> abl_bodyOk (x_len V) V B L Ls (sx_bJumpInd C X) $;

@@ -1,0 +1,14 @@
+import "spare.mm0";
+--| The queue `Q` knows the register of every name that is in one by the places `E`
+def abl_homesOk (E Q: class) {.a .y: set}: wff =
+  $ A. a A. y (sx_isNat y /\ bl_place E y = sx_pReg a -> abl_slotAt Q a y) $;
+theorem abl_regsParts (S: class): $ abl_regsOk S <->
+  (sx_isRegs S /\ sx_head (sx_arg2 S) = sym_Cons) /\ (abl_homesOk (sx_arg1 S) (sx_arg2 S) /\ abl_queue (sx_arg2 S)) $;
+theorem abl_homesAt (E Q A Y: class): $ abl_homesOk E Q /\ ((ws_isSet A /\ sx_isNat Y) /\ bl_place E Y = sx_pReg A) -> abl_slotAt Q A Y $;
+--| What the backend knows of its registers stays right: for a known name, a name in a register, a system call, and the start
+--| of a block
+theorem abl_setOk (S X P: class): $ (abl_regsOk S /\ sx_isNat X) /\ (sx_isPlace P /\ ~ sx_head P = sym_pReg) -> abl_regsOk (bl_set S X P) $;
+theorem abl_takeOk (S X: class): $ abl_regsOk S /\ sx_isNat X -> abl_regsOk (bl_take S X) $;
+theorem abl_freeOk (S: class): $ abl_regsOk S -> abl_regsOk (bl_free S) $;
+theorem abl_copyOk (S X Y: class): $ (abl_regsOk S /\ sx_isNat X) /\ sx_isNat Y -> abl_regsOk (bl_copy S X Y) $;
+theorem abl_enterOk (T: class): $ sx_isList sxt_BTy T -> abl_regsOk (bl_enter T) $;

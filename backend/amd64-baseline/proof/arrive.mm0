@@ -1,0 +1,5 @@
+import "natlists.mm0";
+--| Behind `bl_args` the arguments are where the block jumped to has its parameters
+theorem abl_landedPlaced (Ls Q R K G X S H: class):
+  $ (abl_known Ls Q R K G /\ (sx_isList sxt_Nat X /\ paLT (natv (list_len X)) u1000)) /\ abj_landed Ls Q R K X S H ->
+    abl_placed Ls S H (yb_args G (sxd_from1 (sxd_nats X))) $;

@@ -1,0 +1,14 @@
+import "../../../bootstrap/sx/rec/lind.mm0";
+import "moveeqs.mm0";
+theorem abl_listCons (T X L: class): $ sx_isList T (sx_Cons X L) -> X e. T /\ sx_isList T L $;
+--| Each element is in A and in B, so in C
+theorem abl_listBoth (G: wff) (A B C M: class) {x: set} (h: $ G /\ (x e. A /\ x e. B) -> x e. C $): $ G -> sx_isList A M /\ sx_isList B M -> sx_isList C M $;
+--| The moves whose target is not I, and those whose source is not I
+def abl_noTo (I: class) {.x: set}: class = $ {x | ~ natv (sx_arg1 x) = I} $;
+def abl_noFrom (I: class) {.x: set}: class = $ {x | ~ natv (sx_arg2 x) = I} $;
+theorem abl_noToIs (I X: class): $ X e. abl_noTo I -> ~ natv (sx_arg1 X) = I $;
+theorem abl_noToI (I X: class): $ ws_isSet X -> ~ natv (sx_arg1 X) = I -> X e. abl_noTo I $;
+theorem abl_noFromIs (I X: class): $ X e. abl_noFrom I -> ~ natv (sx_arg2 X) = I $;
+theorem abl_noFromI (I X: class): $ ws_isSet X -> ~ natv (sx_arg2 X) = I -> X e. abl_noFrom I $;
+--| `bl_reads` finds no move from D
+theorem abl_readsNo (D M: class): $ sx_isNat D /\ bl_reads M D = sx_False -> sx_isList sxt_Move M -> sx_isList (abl_noFrom (natv D)) M $;

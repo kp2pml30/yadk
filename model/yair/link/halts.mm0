@@ -1,0 +1,33 @@
+import "ends.mm0";
+import "notrap.mm0";
+import "../../follow.mm0";
+--| A program that halts with its own interface does so with a larger one that has none of its names
+theorem yl_haltsWiden (P N X Q R M Y O S H: class) {b s c k: set}
+  (part: $ yl_part N X Q R M Y O S $)
+  (names: $ A. b A. s A. c (pr b (pr s c) e. M -> ~ yl_has P b) $) (start: $ E. k pr mz (pr mz k) e. P $)
+  (safe: $ yl_safe (yl_start P N) (yl_step P N X Q R) $)
+  (halts: $ yl_halts (yl_start P N) (yl_step P N X Q R) H $):
+  $ yl_halts (yl_start P M) (yl_step P M Y O S) H $;
+--| An assumption about the outside that holds at the start, and with a history also for the earlier part of it
+def yl_early (H: class) (.x .l: set): wff = $ mz e. H /\ A. x A. l (pr x l e. H -> l ec. H) $;
+theorem yl_earlyAll {l: set}: $ yl_early {l | T.} $;
+theorem yl_earlyUpto (h: set) {z: set}: $ z = mz /\ io_chain z io_adds h -> yl_early (yl_upto h) $;
+--| What the client may assume, `G`, has all that explains what the linked program does, `H`
+def yl_above (K H G: class) (.u .l: set): wff = $ A. u A. l (pr u l e. K /\ l ec. H -> u ec. G) $;
+--| A linked program halts if its client does with the interface and each call returns
+theorem yl_haltsRows (P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R M Y O S G H: class)
+  (links: $ yl_linksRows P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R $)
+  (part: $ yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $)
+  (safe: $ yl_safe (yl_start P1 M) (yl_step P1 M Y O S) $)
+  (returns: $ yl_returns (yl_lo P1 P2 N) (yl_loStep P1 P2 N X Q R) P2 N1 Q1 R1 (yl_rows Q1 R1 C1 B1) H $)
+  (early: $ yl_early H $) (above: $ yl_above (yl_rows Q1 R1 C1 B1) H G $)
+  (halts: $ yl_halts (yl_start P1 M) (yl_step P1 M Y O S) G $):
+  $ yl_halts (yl_start (yl_or P1 P2) N) (yl_loStep P1 P2 N X Q R) H $;
+theorem yl_haltsLink (P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S G H: class)
+  (links: $ yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R $)
+  (part: $ yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $)
+  (safe: $ yl_safe (yl_start P1 M) (yl_step P1 M Y O S) $)
+  (returns: $ yl_returns (yl_lo P1 P2 N) (yl_loStep P1 P2 N X Q R) P2 N1 Q1 R1 (yl_cause Q1 R1 C1) H $)
+  (early: $ yl_early H $) (above: $ yl_above (yl_cause Q1 R1 C1) H G $)
+  (halts: $ yl_halts (yl_start P1 M) (yl_step P1 M Y O S) G $):
+  $ yl_halts (yl_start (yl_or P1 P2) N) (yl_loStep P1 P2 N X Q R) H $;

@@ -1,0 +1,12 @@
+import "rel.mm0";
+import "../../../bootstrap/sx/eval/lemmas.mm0";
+--| 2 blocks: `x1 = 21` and `x2 = x1 + x1`, both of 64 bits, then a jump to the second one, which exits with its argument
+def abj_ex: class = $ sx_Cons
+  (sx_bBlock sx_Nil
+    (sx_bLet (sx_B1 sx_Z) (sx_bConst (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))
+      (sx_bLet (sx_B0 (sx_B1 sx_Z)) (sx_bAdd (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) (sx_B1 sx_Z) (sx_B1 sx_Z))
+        (sx_bJump (sx_B1 sx_Z) (sx_Cons (sx_B0 (sx_B1 sx_Z)) sx_Nil)))))
+  (sx_Cons (sx_bBlock (sx_Cons (sx_bBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) sx_Nil) (sx_bExit (sx_B1 sx_Z))) sx_Nil) $;
+--| The backend makes an ELF of it, so `abl_B` relates a program to an ELF
+theorem abj_exImage {o: set}: $ E. o bl_image abj_ex = sx_Some o $;
+theorem abj_exB {p x: set}: $ E. p E. x pr p x e. abl_B $;

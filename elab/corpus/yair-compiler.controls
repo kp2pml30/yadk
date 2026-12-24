@@ -44,7 +44,7 @@
 				["bootstrap/yair-compiler/export.mm0", "(sx_ok (sx_arg1 (yc_main__5 X1)))", "(sx_ok X1)"]
 			],
 			"bootstrap/yair-compiler/correct",
-			"ycc_run"
+			"yc_mainPrun"
 		],
 		[
 			"no-check-of-types",
@@ -63,7 +63,7 @@
 				]
 			],
 			"bootstrap/yair-compiler/correct",
-			"ycc_run"
+			"yc_mainPrun"
 		],
 		[
 			"sub-is-read-as-add",

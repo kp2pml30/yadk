@@ -1,6 +1,6 @@
 import "../../frontend/sx/text/export/read.mm0";
 import "../../frontend/yair/text/export/check.mm0";
-import "../../backend/object/proof/export/lower.mm0";
+import "export-bottom.mm0";
 import "../../backend/amd64-bootstrap/proof/export/image.mm0";
 import "../sx-compiler/export/yair.mm0";
 def sym_ycText: class = $ Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 mz)))))))))))))))))))))))))))))))))))))))))))))) $;
@@ -60,13 +60,6 @@ theorem sx_isYcOutInv (X: class): $ sx_isYcOut X -> X = sx_ycText \/ X = sx_ycLo
 theorem sx_isYcOutInd (P: class) (X: class) {a: set} {b: set} (h_ycText: $ sx_ycText e. P $) (h_ycLower: $ sx_ycLower e. P $) (h_ycImage: $ sx_ycImage e. P $) (h_ok: $ sx_isList sxt_Nat a -> sx_ok a e. P $) (h_ycProgram: $ sx_isYWhy a -> sx_isDatum b -> sx_ycProgram a b e. P $) (h_ycCheck: $ sx_isYkWhy a -> sx_isList sxt_Nat b -> sx_ycCheck a b e. P $): $ sx_isYcOut X -> X e. P $;
 theorem sx_isYcOutSized (X: class): $ sx_isYcOut X -> sx_sized X $;
 theorem sxt_YcOutSized: $ sxx_allSized sxt_YcOut $;
-def yc_lower__1 (X1: class): class = $ yt_bottom X1 $;
-theorem yc_lower__1Eq (X1: class) (Y1: class): $ X1 = Y1 -> yc_lower__1 X1 = yc_lower__1 Y1 $;
-theorem yc_lower__1Set (X1: class): $ ws_isSet X1 -> ws_isSet (yc_lower__1 X1) $;
-def yc_lower (X1: class): class = $ ws_if (sx_head (yc_lower__1 X1) = sym_Some) (sx_Some (sx_arg1 (yc_lower__1 X1))) (ol_program X1) $;
-theorem yc_lowerEq (X1: class) (Y1: class): $ X1 = Y1 -> yc_lower X1 = yc_lower Y1 $;
-theorem yc_lowerSet (X1: class): $ ws_isSet X1 -> ws_isSet (yc_lower X1) $;
-theorem yc_lowerTy (X1: class): $ sx_isList sxt_OBlock X1 -> sx_isOption (sxt_List sxt_BBlock) (yc_lower X1) $;
 def yc_main__1 (X1: class): class = $ rd_text X1 $;
 theorem yc_main__1Eq (X1: class) (Y1: class): $ X1 = Y1 -> yc_main__1 X1 = yc_main__1 Y1 $;
 theorem yc_main__1Set (X1: class): $ ws_isSet X1 -> ws_isSet (yc_main__1 X1) $;

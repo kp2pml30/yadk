@@ -1,0 +1,16 @@
+import "argzip.mm0";
+import "../../../logic/word/lia.mm0";
+--| If the argument `x` is in a register, that of the value `d` in `S` has its word
+def abj_regs (L Q R K S: class) {.x .d .u: set}: class =
+  $ relationClass x d (sx_head (bl_place Q x) = sym_pReg -> A. u (abl_has L Q R K x u -> x_reg S d = u)) $;
+theorem abj_regsIs (L Q R K S: class) (x d: set) {u: set}: $ pr x d e. abj_regs L Q R K S <->
+  (sx_head (bl_place Q x) = sym_pReg -> A. u (abl_has L Q R K x u -> x_reg S d = u)) $;
+--| The moves `M` are a parallel move from `R` to `Z` that brings the arguments `X` in registers to those of `D`, and goes to no other
+def abj_moved (L Q R K Z M X D: class) {.n: set}: wff = $ (abl_par R Z M /\ ~ paLT (natv (list_len D)) (natv (list_len M))) /\
+  (A. n (abj_out n D -> sx_isList (abl_noTo n) M) /\ abj_zip X D (abj_regs L Q R K Z)) $;
+theorem abj_movedIs (L Q R K Z M X D: class) {n: set}: $ abj_moved L Q R K Z M X D <-> (abl_par R Z M /\ ~ paLT (natv (list_len D)) (natv (list_len M))) /\
+  (A. n (abj_out n D -> sx_isList (abl_noTo n) M) /\ abj_zip X D (abj_regs L Q R K Z)) $;
+--| There are such registers for the moves of `bl_moves` for `X`, with any registers `D`
+def abj_movedAll (L Q R K X: class) {.d .z: set}: wff = $ A. d (abj_frees d -> E. z abj_moved L Q R K z (bl_moves Q X d) X d) $;
+theorem abj_movedAt(L Q R K X D: class) {z: set}: $ abj_movedAll L Q R K X /\ abj_frees D -> E. z abj_moved L Q R K z (bl_moves Q X D) X D $;
+theorem abj_movesDo (L Q K X: class) (r: set): $ sx_isPlaces Q -> sx_isList (abj_arg L Q r K) X -> abj_movedAll L Q r K X $;
