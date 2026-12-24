@@ -1,0 +1,18 @@
+import "../../../model/wasm/wasm32/base.mm0";
+-- The code section of the first `wb_module`: it passes `v` and `p` to wb_sized, which binds them
+def wb_ind (R X: class): wff;
+def wb_byte (O B P: class): wff;
+def wb_u (N O X P: class): wff;
+def wb_func (O X P: class): wff;
+def wb_by {o x p: set} (A: wff o x p) (O X P: class): wff = $ E. o E. x E. p ((o = O /\ (x = X /\ p = P)) /\ A) $;
+def wb_timesRule {o x p: set} (A: wff o x p) (.i .y .n .a .b .l .q .r: set): class = $ relationClass i y (
+  E. q y = pr mz (pr q (pr mz q)) \/
+  E. n E. a E. b E. l E. q E. r ((wb_by o x p A a b q /\ pr n (pr q (pr l r)) e. i) /\ y = pr (ms n) (pr a (pr (w32_cat b l) r)))) $;
+def wb_lists {o x p: set} (A: wff o x p) (O X P: class) (.n .q: set): wff =
+  $ E. n E. q (wb_u u20 O n q /\ wb_ind (wb_timesRule o x p A) (pr n (pr q (pr X P)))) $;
+def wb_list {o x p: set} (A: wff o x p) (O X P: class) (.v: set): wff = $ wb_lists o v p (E. x (v = bytes_one x /\ A)) O X P $;
+def wb_sized {o x p: set} (A: wff o x p) (O X P: class) (.n .q: set): wff =
+  $ E. n E. q (wb_u u20 O n q /\ (wb_by o x p A q X P /\ pAdd n (w32_len P) = w32_len q)) $;
+def wb_section {o x p: set} (N: class) (A: wff o x p) (O X P: class) (.q: set): wff = $ E. q (wb_byte O N q /\ wb_sized o x p A q X P) $;
+def old_code (J C: class) (.o .v .p: set): wff =
+  $ wb_section o v p (Tb0 (Tb1 u2)) (wb_list o v p (wb_sized o v p (wb_func o v p) o v p) o v p) J C mz $;
