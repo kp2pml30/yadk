@@ -1,0 +1,6 @@
+import "state.mm0";
+--| Both programs have a start
+theorem cgm_starts (X Y Z R N: class) {a b: set}: $ cgm_compiled X Y Z R N /\ obl_hasFirst (yod_prog X) ->
+  E. b b ec. yo_start (yod_prog X) /\ E. a a ec. yb_start Z $;
+--| The output is at its end where the program is
+theorem cgm_relEnd (R Y L: class) (a b: set): $ pr a b e. cgm_rel R Y L -> b = mz -> a = mz $;

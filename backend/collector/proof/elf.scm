@@ -1,0 +1,27 @@
+# The lowering with a collector and the backend for amd64
+(define-library (backend collector proof elf)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (bootstrap sx-compiler decode bridge) sxb-natv)
+		(backend object proof tac)
+		(prefix (only (backend collector proof correct) F) backend/collector/proof/correct:)
+		(prefix (only (backend collector proof settings) F) backend/collector/proof/settings:)
+		(prefix (only (backend amd64-baseline proof correct) F) backend/amd64-baseline/proof/correct:))
+	(export F)
+	(begin
+		(define F (unit "backend/collector/proof/elf"))
+		(import-unit F backend/collector/proof/correct:F)
+		(import-unit F backend/collector/proof/settings:F)
+		(import-unit F backend/amd64-baseline/proof/correct:F)
+		(define c28 #x10000000)
+		(theorem F cgm_boundCg ((A B D class)) #"A = B -> (pNat A /\ ~ paLT A D <-> pNat B /\ ~ paLT B D)" '(:steps (by congr)))
+		(theorem F pub cgc_elf ((P B O class))
+			#"(sx_isList sxt_OBlock P /\ cg_program cgc_amd64 P = sx_Some B) /\ bl_image B = sx_Some O -> refines (elf_regTraces (sxd_bytes O)) (yo_traces (yod_prog P))"
+			(let ((lowered '(sylc (!! cgc_lower l) (iand (La1i cgc_amd64Room) anll) anlr)))
+				(named `(sylc refines_trans
+					(Lsyl abl_lowSound (iand (iand ,(pth lowered 'anl 'anl) anr)
+						(mpbird (Lsyl cgm_boundCg ,(sxb-natv c28)) (La1i (iani ,(bkM-nat c28) (ax_mp ,(bkM-nat c28) ordIrrefl))))))
+					,(snd lowered)))))
+		))
