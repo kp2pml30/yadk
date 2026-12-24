@@ -1,0 +1,10 @@
+import "arena.mm0";
+import "../lower/export/lower.mm0";
+import "../lower/export/run.mm0";
+--| The second pass for Linux: `lz-lower` with the runtime
+def lcc_lowerLinux (.q .p: set): class = $ relationClass q p (sx_isList sxt_LBlock q /\ s_lz_lower s_lz_run q = sx_Some p) $;
+--| The compiler of the Lisp to ELFs, without a collector
+def lcc_amd64: class = $ lcc_compiler lcc_lowerLinux lcc_arenaElf $;
+theorem lm_amd64Correct {q p: set}
+  (h: $ A. q A. p (sx_isList sxt_LBlock q /\ s_lz_lower s_lz_run q = sx_Some p -> lcc_defined (lpd_prog q) ->
+    refines (yo_traces (yod_prog p)) (lm_linux (ll_traces lp_table lp_operations (lpd_prog q)))) $): $ lm_correct lcc_amd64 $;
