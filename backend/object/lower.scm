@@ -61,7 +61,9 @@
 					(('bForget y z) `(bForget ,(ol-x y) ,(ol-x z)))
 					(('bRead y z w) `(bRead ,(ol-x y) ,(ol-x z) ,(ol-x w)))
 					(('bWrite y z w) `(bWrite ,(ol-x y) ,(ol-x z) ,(ol-x w)))
-					(('bMmap y) `(bMmap ,(ol-x y)))))
+					(('bMmap y) `(bMmap ,(ol-x y)))
+					(('bFdRead y z w) `(bFdRead ,(ol-x y) ,(ol-x z) ,(ol-x w)))
+					(('bFdWrite y z w) `(bFdWrite ,(ol-x y) ,(ol-x z) ,(ol-x w)))))
 			# 0 := the address of slot i of y, 8 (i + 2) below its octets
 			(define-fn (ol-slot (y Nat) (i Nat) (e (List OBind)) (k BTerm)) BTerm
 				(let ((s `(bLet 0 (bSub 64 ,(ol-x y) 0) ,k)))
