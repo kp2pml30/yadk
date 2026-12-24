@@ -4,4 +4,4 @@ theorem lz_octetsNil: $ lp_octets lm_nil bytes_empty $;
 theorem lz_octetsCons {b l s: set}: $ word_below word_mod8 b /\ lp_octets l s -> lp_octets (lm_pair (lp_nat b) l) (seq_cons b s) $;
 theorem lz_octetsCase (t r: set) {b l s: set}: $ lp_octets t r -> t = lm_nil /\ r = bytes_empty \/
   E. b E. l E. s ((lp_octets l s /\ word_below word_mod8 b) /\ (t = lm_pair (lp_nat b) l /\ r = seq_cons b s)) $;
-theorem lz_octetsSeq (t r: set): $ lp_octets t r -> x_seq r $;
+theorem lz_listedSeq (t r: set): $ lp_octets t r -> x_seq r $;

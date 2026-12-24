@@ -5,11 +5,11 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat)
 		(frontend sx baseline proof tac)
-		(prefix (only (frontend lisp lower proof listed) F) frontend/lisp/lower/proof/listed:))
+		(prefix (only (frontend lisp lower proof octet-list) F) frontend/lisp/lower/proof/octet-list:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/tails"))
-		(import-unit F frontend/lisp/lower/proof/listed:F)
+		(import-unit F frontend/lisp/lower/proof/octet-list:F)
 		(define V 'xSetS)
 		(define rest-text "A. y A. m (lp_octets T y /\\ bytes_seq y m -> E. z (lp_octets V z /\\ bytes_seq z (pAdd N m))) /\\ (E. z lp_octets V z -> E. y lp_octets T y)")
 		(def F lz_rest ((T V N class) (dummy y m z set)) wff rest-text)

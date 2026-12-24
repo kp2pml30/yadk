@@ -149,7 +149,10 @@
 				`(iand (Lsyl lz_newStore (iand (Lsyl anl (Lsyl (!! lzPartlyE r s) anl)) (iand ,(fst 'anr) (Lsyl lzZeroSlots ,(pth 'anr 'anr 'anl 'anl 'anl)))))
 					(Lsyl lzGrowsNew (Lsyl ,(pth 'anl 'anr 'anl) (Lsyl (!! lzPartlyE r s) anl))))))
 		(theorem F pub lz_partlyStore ((H G N D class) (o set)) #"lz_partly H G N D o -> (lz_storeOnce G /\ lz_storeOk G) /\ lz_grows H G" (named 'lzPartlyStore))
-		(define whole-text #"(lz_partly H G N D o /\ paLT N u8000000) /\ bytes_seq D N -> lz_rep Y C G (yo_ofObj o) (lp_bytes D)")
+		(theorem F lzPartlySeq ((H G N D class) (o set) (bound r s set)) #"lz_partly H G N D o -> x_seq D"
+			(uses '(r s) '(Lsyl anr (!! lzPartlyE r s)) (pth 'anr 'anr 'anl 'anr 'anl 'anr 'anl)))
+		(theorem F pub lz_partlySeq ((H G N D class) (o set)) #"lz_partly H G N D o -> x_seq D" (named 'lzPartlySeq))
+		(define whole-text#"(lz_partly H G N D o /\ paLT N u8000000) /\ bytes_seq D N -> lz_rep Y C G (yo_ofObj o) (lp_bytes D)")
 		(theorem F lzPartlyWhole ((Y C H G N D class) (o set) (bound r s set) (hN #"xSet N") (hD #"xSet D")) whole-text
 			(uses '(r s) `(Lsyl anr (Lsyl (!! lzPartlyE r s) ,(fst 'anl)))
 				`(Lsyl (lz_bytesIs (xSetP ,(num 1) ,V) hD hN)
