@@ -28,7 +28,7 @@
 				(add
 					(add
 						(add u (sm f 'S) (append binders (list (cons 'bound (append names '(set))))) small proof)
-						(sm f 'C) (append binders (list (cons 'bound (append names '(set))) (append (map big names) '(class))))
+						(sm f 'C) (append binders (list (append names '(set)) (append (map big names) '(class))))
 						(str all " -> ((" small ") <-> (" large "))") '(:steps (by congr)))
 					(sm f) (append binders (list (append (map big names) '(class))) (map (λ (x) (list (set x) (str "xSet " (big x)))) names))
 					large
@@ -376,4 +376,58 @@
 			`(!! ax_gen t (ibii
 					(Lsyl (!! eex i (!! eex f (Lsyl (!! eex n1 (!! eex n2 (!! eex n3 (Lsyl (absurd wrNoneThere) (Lsyl anl anl))))) anr))) (bi1i (!! relationBit i f)))
 					(absurd mNoBits))))
+
+		# -- The octets of a file, each before the rest P of it
+		(theorem F wrSetOf ((B C class) (e #"B = C") (c #"xSet C")) #"xSet B" '(ax_mp c (bi2i (ax_mp e woSetC))))
+		(theorem F wrOctIn ((C class) (n #"pNat C") (l #"paLT C u100")) #"C e. seq_octets"
+			(closed `(!! opsUse c (La1i (xSetN n)) (sylc xElL anr (Lsyl sx_elOf (Lsyl (bi2i seq_octetsAt) (iand ,(fin '(mpbird (Lsyl lgNatC anr) (La1i n))) (mpbird (Lsyl word_ltCongL anr) (La1i l)))))))))
+		(theorem F wrOctSeq ((B C P N M class) (e #"B = C") (o #"C e. seq_octets") (s #"seq_of P N seq_octets") (m #"ms N = M"))
+			#"seq_of (seq_cons B P) M seq_octets"
+			'(ax_mp (ax_mp s (ax_mp (ax_mp o (ax_mp (Teqcom e) xElL)) ws_consSeq)) (bi1i (ax_mp m seq_lenCong))))
+		(theorem F wrOctet ((B C P N V class) (c #"xSet C") (e #"B = C") (s #"seq_of P N V")) #"wb_byte (seq_cons B P) C P"
+			'(iani (ax_mp (w32ex_consHead (wrSetOf e c) s) (bi1i (ax_mp e wrHasValC))) (Teqcom (ax_mp s w32ex_dropCons))))
+		(theorem F wrSeqSet ((S N V class) (s #"seq_of S N V")) #"xSet S" (with-dummies (t) '(ax_mp s seq_materialize)))
+		(theorem F wrLens ((P R N M K V class) (p #"seq_of P N V") (r #"seq_of R M V") (a #"pAdd K N = M")) #"pAdd K (w32_len P) = w32_len R"
+			'(Teqtr (Taddeq2 (ax_mp p w32ex_lenOf)) (Teqtr a (Teqcom (ax_mp r w32ex_lenOf)))))
+		(theorem F wrDoublePos ((W class)) #"pNat W /\ paLT mz W -> paLT mz (pMul W u2)" (proof (by lia :cert ((0 1)))))
+		(theorem F wrPowC ((X Y class)) #"X = Y -> (paLT mz (word_pow u2 X) <-> paLT mz (word_pow u2 Y))" (proof (by congr)))
+		(theorem F wrPowPos ((N class) (n #"pNat N")) #"paLT mz (pow2 N)"
+			`(ax_mp n (!! interpInd x y wrPowC wrPowC wrPowC wrPowC
+					(mpbir (ordLtCongR (ax_mp ,(nat 2) word_powZero)) (ax_mp pZeroNat ordLtSuccSelf))
+					(exp (mpbird (Lsyl ordLtCongR (sylc word_powSucc (La1i ,(nat 2)) anl)) (Lsyl wrDoublePos (iand (La1i word_powNat) anr)))))))
+		(theorem F wrRepSeqC ((X Y N class)) #"X = Y -> (seq_of (seq_rep X N) N seq_univ <-> seq_of (seq_rep Y N) N seq_univ)" (proof (by congr)))
+		(theorem F wrRepSeq ((X N class) (x #"xSet X") (n #"pNat N")) #"seq_of (seq_rep X N) N seq_univ"
+			(closed '(!! opsUse t (La1i x) (mpbid (Lsyl wrRepSeqC anr) (La1i (ax_mp seq_univAt (ax_mp n seq_repSeq)))))))
+		(theorem F wrTimesC ((R M N O X Y P class)) #"M = N /\ X = Y -> (sx_ind R (pr M (pr O (pr X P))) <-> sx_ind R (pr N (pr O (pr Y P))))" (proof (by congr)))
+		(theorem F wrLists1 ((bound o x p set) (A (wff o x p)) (B wff) (O Q X P K class) (c #"o = Q /\ (x = X /\ p = P) -> (A <-> B)")
+				(ho #"xSet O") (hq #"xSet Q") (hx #"xSet X") (hp #"xSet P") (n #"wb_u u20 O u1 Q") (b #"B") (s #"seq_of X K seq_univ"))
+			#"wb_lists o x p A O X P"
+			`(ax_mp (iani n (ax_mp
+						(ax_mp (iani (!! wrPlain o x p c hq hx hp b) (ax_mp mEqId (wrNone hp hp))) (wrNext (xSetN pZeroNat) hq hx (xSetN pZeroNat) hp hp))
+						(bi1i (ax_mp (iani (Teqcom Tb10) (ax_mp s ws_appEmptyR)) wrTimesC)))) (wrLists ,(num-set 1) ho hx hq hp)))
+
+		# -- The instructions with these octets
+		(theorem F wrLocalGet ((X class)) #"wb_indexed (wb_x u2 mz) X (w32_localGet X)" '(orl (orl (orl (iani mEqId mEqId)))))
+		(theorem F wrLocalSet ((X class)) #"wb_indexed (wb_x u2 u1) X (w32_localSet X)" '(orl (orl (orr (iani mEqId mEqId)))))
+		(theorem F wrCall ((X class)) #"wb_indexed (wb_x u1 mz) X (w32_call X)" '(orl (orr (orl (iani mEqId mEqId)))))
+		(theorem F wrReturnCall ((X class)) #"wb_indexed (wb_x u1 u2) X (w32_returnCall X)" '(orl (orr (orr (iani mEqId mEqId)))))
+		(theorem F wrWrap () #"wb_plain (wb_x wb_a wb_7) w32_wrap" (with-dummies (o) '(orl (orl (orl (orr (iani mEqId mEqId)))))))
+		(theorem F wrLtUOct () #"wb_x wb_5 u4 = pAdd (wb_x wb_5 u1) (ms u2)" (proof (by lia)))
+		(theorem F wrLtUIn () #"~ paLT w32_op_ge_u (ms u2)" (proof (by lia)))
+		(theorem F wrRelopC ((A B N class)) #"A = B -> w32_relop A N = w32_relop B N" (proof (by congr)))
+		(theorem F wrLtU () #"wb_plain (wb_x wb_5 u4) (w32_relop w32_op_lt_u u40)"
+			(closed `(orrd (!! xPut o (xSetN (pSuccNat ,(nat 2))) (iand ,(fin `(mpbird (Lsyl lgNatC anr) (La1i (pSuccNat ,(nat 2))))) (orld (iand
+								(mtbird (Lsyl ordLtCongR anr) (La1i wrLtUIn))
+								(orrd (iand ,(to '(La1i wrLtUOct) '(Lsyl Taddeq2 anr)) ,(sym '(Lsyl wrRelopC anr)))))))))))
+
+		# -- A module
+		(define F (rule-with F "wrModule" '((bound o1 v1 p1 i1 r1 s1 set)) '(y m t n l x e c a b d f g h j o z)
+				(λ (y m t n l x e c a b d f g h j o z)
+					(let ((sec (λ (k item from what to) (str "wb_section o1 v1 p1 " k " (wb_list i1 r1 s1 (" item " i1 r1 s1) o1 v1 p1) " from " " what " " to " /\\ "))))
+						(str "(bytes_seq " o " (w32_len " o ") /\\ seq_take " o " u8 = wb_preamble) /\\ "
+							(sec "u1" "wb_functype" (str "(seq_drop " o " u8)") y a) (sec "u2" "wb_import" a m b) (sec "wb_3" "wb_u u20" b t d)
+							(sec "u4" "wb_table" d (str "(bytes_one " n ")") f) (sec "wb_5" "wb_mem" f (str "(bytes_one " l ")") g)
+							(sec "wb_7" "wb_export" g x h) (sec "wb_9" "wb_elem" h e j) (sec "wb_a" "wb_code" j c "mz") "w32_len " t " = w32_len " c " /\\ "
+							z " = w32_module " y " (w32_cat " m " (wb_funcs " t " " c ")) (w32_some " n ") (w32_limits " l " u10000) mz " e " mz " x " mz -> wb_module " o " " z)))
+				(ex '(y m t n l x e c a b d f g h j) 'Lid)))
 ))
