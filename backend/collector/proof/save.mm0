@@ -1,5 +1,6 @@
 import "saved.mm0";
 import "loops.mm0";
+import "../../amd64-baseline/proof/hops.mm0";
 --| The run of the block that saves the roots, for memories `S` that are closed under stores to the page `B` behind its first word
 theorem cgv_save (P0 L0 R0 J N0 S M G B P Q R K W1 W2 C1 C2 VS H1 F1 K1 S2 H2 F2 K2: class) (b k: set) {u: set}
   (hM: $ xSet M $) (hG: $ xSet G $) (hP: $ xSet P $) (hQ: $ xSet Q $):

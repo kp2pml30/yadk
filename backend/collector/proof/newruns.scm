@@ -70,7 +70,7 @@
 				`(iand (iand ,(pth (up 2) 'anl) anrl) (iand ,(pth (up 2) 'anr 'anl) (iand ,(pth (up 2) 'anr 'anr 'anl) (La1i (xPairNe hU)))))
 				`(!! iald g2 (exp (sylc xElL (Lsyl xEq1 ,(congr 'congr_yb_state same '(opsSym anr) same))
 					(Lmpd (mpbid (Lsyl abpD_envC anr) ,(mps '(obl_setEnv hX hU hY) 'anr (pth (up 3) 'anr 'anr 'anr) (fst (at 3 2)))) ,(at 3 1)))))))))
-		(theorem F cgv_first ((P L R M G X F J U Y class) (a c set) (hM "xSet M") (hG "xSet G") (hX "xSet X") (hF "xSet F") (hJ "xSet J") (hU "xSet U") (hY "xSet Y"))
+		(theorem F cgv_firstLet ((P L R M G X F J U Y class) (a c set) (hM "xSet M") (hG "xSet G") (hX "xSet X") (hF "xSet F") (hJ "xSet J") (hU "xSet U") (hY "xSet Y"))
 			#"yb_layout P L /\ obl_does P L F G M U Y -> cgr_goes P L R M (yb_set G X (pr U Y)) J c -> abp_ybEnv G /\ a = yb_state M G (yb_let X F J) -> obl_goes (yb_step P L) R a c"
 			(of-names '((m hM) (g hG))
 				'(imp (and (yb_layout P L) (obl_does P L F g m U Y)) (imp (cgr_goes P L R m (yb_set g X (pr U Y)) J c)
@@ -193,7 +193,7 @@
 		(define fail-end "cgn_on P L R m G (sxd_term (ol_fail O F)) c")
 		(define (walk-stmt head tree end code) (str head #" /\ " (show (wff-of tree)) " -> " end " -> " (state "G" code)))
 		(define (walked text env code)
-			`(exp ,(mps 'cgv_opened text (walk (in-head 'anl 'anl 'anl) V env code 'cgv_first))))
+			`(exp ,(mps 'cgv_opened text (walk (in-head 'anl 'anl 'anl) V env code 'cgv_firstLet))))
 		(define new-text
 			(mps 'cgv_newText (in-head 'anl 'anr 'anl 'anl 'anl) (in-head 'anl 'anr 'anl 'anr 'anl) (in-head 'anr 'anl 'anl 'anl) (in-head 'anr 'anl 'anl 'anr)
 				(in-head 'anr 'anl 'anr 'anl) (in-head 'anr 'anl 'anr 'anr) (in-head 'anr 'anr)))
