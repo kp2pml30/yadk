@@ -1,0 +1,14 @@
+import "codes.mm0";
+import "../../../bootstrap/sx/rec/fn.mm0";
+theorem bwv_hasOf (S: class) (i x: set): $ bytes_at S i x -> w32_hasAt S i x $;
+--| A vector with 1 more value in front
+theorem bwv_hasHead (X S: class): $ xSet X /\ w32_vec S -> w32_hasAt (seq_cons X S) mz X $;
+theorem bwv_hasNext (X S K Y: class): $ (xSet X /\ w32_vec S) /\ w32_hasAt S K Y -> w32_hasAt (seq_cons X S) (ms K) Y $;
+theorem bwv_consBack (X S: class) (i b: set) {j: set}:
+  $ (xSet X /\ w32_vec S) /\ bytes_at (seq_cons X S) i b -> (i = mz /\ b = X) \/ E. j (i = ms j /\ bytes_at S j b) $;
+theorem bwv_catMt (T: class): $ w32_vec T -> w32_cat mz T = T $;
+theorem bwv_catOne (X S T: class): $ (xSet X /\ w32_vec S) /\ w32_vec T -> w32_cat (seq_cons X S) T = seq_cons X (w32_cat S T) $;
+--| A vector whose value at i is T
+theorem bwv_fnSeq (R N: class) {i b c t: set} (T: class i):
+  $ bytes_at R i b <-> word_below N i /\ b = T $ > $ bytes_at R i c <-> word_below N i /\ c = T $ >
+  $ word_below N i -> xSet T $ > $ t ec. R -> E. i E. b zOp i b t $ > $ pNat N -> seq_of R N seq_univ $;

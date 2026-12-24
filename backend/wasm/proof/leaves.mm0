@@ -1,0 +1,14 @@
+import "reps.mm0";
+import "lines.mm0";
+theorem bwv_ifYes (P: wff) (A: class): $ ws_if P A sx_False = sx_True -> P /\ A = sx_True $;
+theorem bwv_ifNo (P: wff) (A: class): $ ws_if P sx_False A = sx_True -> ~ P /\ A = sx_True $;
+theorem bwv_andYes (A B: class): $ sx_isBool A /\ bool_and A B = sx_True -> A = sx_True /\ B = sx_True $;
+--| What tail calls need of the module: a table and the types of functions of up to N parameters, and the functions with the arities `As`
+def bwv_tails (M As N: class) (.n .j .f .g: set): wff = $
+  (E. n (w32_tableSize M n /\ yb_bits u20 n) /\ A. j ((pNat j /\ ~ paLT (natv N) j) -> w32_typeAt M (pAdd u2 j) (w32_sig (seq_rep u40 j) mz))) /\
+  (paLT (natv N) u1000 /\ A. f ((sx_isNat f /\ ~ sx_head (bw_arity As f) = sym_Z) ->
+    (~ paLT (natv N) (natv (nat_pred (bw_arity As f))) /\ yb_bits u20 (natv f)) /\
+      E. g w32_funcAt M (natv f) g (w32_sig (seq_rep u40 (natv (nat_pred (bw_arity As f)))) mz))) $;
+theorem bwv_leaves (M S As N X B: class):
+  $ ((bwv_tails M As N /\ (sx_isNat N /\ sx_isArities As)) /\ (sx_isWStack S /\ bwv_low S)) /\ (sx_isWIns X /\ bw_leaves X S As N = sx_True) ->
+    bwv_on S /\ w32_transferOk M mz (bwd_ins X) B (bwv_vs S) $;

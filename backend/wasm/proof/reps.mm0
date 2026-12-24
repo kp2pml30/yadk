@@ -1,0 +1,9 @@
+import "stack.mm0";
+--| Vectors of N types that are all 64
+theorem bwv_repNil: $ seq_rep u40 mz = mz $;
+theorem bwv_repCons (N: class): $ pNat N -> seq_cons u40 (seq_rep u40 N) = seq_rep u40 (ms N) $;
+theorem bwv_repRev (N: class): $ pNat N -> w32_rev (seq_rep u40 N) = seq_rep u40 N $;
+theorem bwv_repWidths (N: class): $ pNat N /\ paLT N u10000 -> w32_widths (seq_rep u40 N) $;
+theorem bwv_repStack (N: class): $ pNat N /\ paLT N u10000 -> w32_stack (seq_rep u40 N) $;
+theorem bwv_repSig (N: class): $ pNat N /\ paLT N u10000 -> w32_sigOk (w32_sig (seq_rep u40 N) mz) $;
+theorem bwv_catMz (A: class): $ w32_stack A -> w32_cat A mz = A $;

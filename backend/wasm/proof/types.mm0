@@ -1,0 +1,25 @@
+import "stack.mm0";
+import "dec.mm0";
+--| The stack of `bw-valid` as a stack of the model
+def bwv_ty (X: class): class = $ ws_if (sx_head X = sym_wI32) u20 u40 $;
+def bwv_tyE {.x: set}: class = $ sxb_fn x (bwv_ty x) $;
+def bwv_st (X: class): class = $ sxb_lst sym_Nil bwv_tyE sxd_byK mz X $;
+def bwv_vs (S: class): class = $ bwv_st (sx_arg1 S) $;
+--| It isn't `wNo`; it isn't higher than 4096
+def bwv_on (S: class): wff = $ sx_head S = sym_wIs $;
+def bwv_low (S: class): wff = $ bwv_on S -> ~ paLT u1000 (natv (list_len (sx_arg1 S))) $;
+--| What a pop and a push of type `T`, of `N` bits, say of the stack `S` before them
+def bwv_popOk (T N S: class): wff = $ (bwv_low S -> bwv_low (bw_pop T S)) /\
+  (bwv_on (bw_pop T S) -> bwv_on S /\ bwv_vs S = seq_cons N (bwv_vs (bw_pop T S))) $;
+def bwv_pushOk (T N S: class): wff = $ bwv_low (bw_push T S) /\
+  (bwv_on (bw_push T S) -> bwv_on S /\ bwv_vs (bw_push T S) = seq_cons N (bwv_vs S)) $;
+theorem bwv_onIs (L: class): $ bwv_on (sx_wIs L) $;
+theorem bwv_vsNil: $ bwv_vs (sx_wIs sx_Nil) = mz $;
+theorem bwv_offNo: $ ~ bwv_on sx_wNo $;
+theorem bwv_lowNil: $ bwv_low (sx_wIs sx_Nil) $;
+theorem bwv_ifOk (B S: class): $ sx_isBool B -> (bwv_low S -> bwv_low (bw_if B S)) /\ (bwv_on (bw_if B S) -> B = sx_True /\ bw_if B S = S) $;
+theorem bwv_pop32 (S: class): $ sx_isWStack S -> bwv_popOk sx_wI32 u20 S $;
+theorem bwv_pop64 (S: class): $ sx_isWStack S -> bwv_popOk sx_wI64 u40 S $;
+theorem bwv_push32 (S: class): $ sx_isWStack S -> bwv_pushOk sx_wI32 u20 S $;
+theorem bwv_push64 (S: class): $ sx_isWStack S -> bwv_pushOk sx_wI64 u40 S $;
+theorem bwv_vsStack (S: class): $ (sx_isWStack S /\ bwv_low S) /\ bwv_on S -> w32_stack (bwv_vs S) $;
