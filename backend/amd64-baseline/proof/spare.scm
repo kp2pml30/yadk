@@ -103,16 +103,16 @@
 			#"(sx_isList sxt_Nat S /\ sx_isList sxt_Slot Q) /\ (ws_isSet A /\ ws_isSet Y) -> abl_slotAt Q A Y -> abl_slotAt (bl_spare S Q) A Y"
 			'(exp (mpbird (Lsyl abl_spareSlot anl) (orrd anr))))
 		# the registers that are not in Q
-		(def F local abl_free ((Q class) (dummy d set)) class #"{d | abl_out Q d}")
+		(def F local abl_outs ((Q class) (dummy d set)) class #"{d | abl_out Q d}")
 		(theorem F abl_outCg ((Q A B class)) #"A = B -> (abl_out Q A <-> abl_out Q B)" '(:steps (by congr)))
-		(theorem F abl_freeOf ((Q D class)) #"D e. abl_free Q -> abl_out Q D" '(!! sx_abE d v abl_outCg))
-		(theorem F abl_freeI ((Q D class)) #"ws_isSet D -> abl_out Q D -> D e. abl_free Q" '(!! sx_abI d v abl_outCg))
+		(theorem F abl_freeOf ((Q D class)) #"D e. abl_outs Q -> abl_out Q D" '(!! sx_abE d v abl_outCg))
+		(theorem F abl_freeI ((Q D class)) #"ws_isSet D -> abl_out Q D -> D e. abl_outs Q" '(!! sx_abI d v abl_outCg))
 		(theorem F abl_spareQCg ((S T Q class))
-			#"S = T -> ((sx_isList (abl_free Q) S /\ abl_queue (bl_spare S sx_Nil) -> abl_queue (bl_spare S Q)) <-> (sx_isList (abl_free Q) T /\ abl_queue (bl_spare T sx_Nil) -> abl_queue (bl_spare T Q)))"
+			#"S = T -> ((sx_isList (abl_outs Q) S /\ abl_queue (bl_spare S sx_Nil) -> abl_queue (bl_spare S Q)) <-> (sx_isList (abl_outs Q) T /\ abl_queue (bl_spare T sx_Nil) -> abl_queue (bl_spare T Q)))"
 			'(:steps (by congr)))
 		(define free-reg '(sylc sxx_setEq (La1i (ax_mp sx_arg1Node Teqcom)) (La1i ws_setSet)))
 		(theorem F abl_spareQueue ((S Q class))
-			#"sx_isList sxt_Slot Q /\ abl_queue Q -> sx_isList sxt_Nat S -> sx_isList (abl_free Q) S /\ abl_queue (bl_spare S sx_Nil) -> abl_queue (bl_spare S Q)"
+			#"sx_isList sxt_Slot Q /\ abl_queue Q -> sx_isList sxt_Nat S -> sx_isList (abl_outs Q) S /\ abl_queue (bl_spare S sx_Nil) -> abl_queue (bl_spare S Q)"
 			(let* ((x-in '(Lsyl (Lsyl sx_elOf anr) (Lsyl anl (Lsyl anl anl)))) (l '(Lsyl anr (Lsyl anl anl))) (full `(sylc sx_isList_Cons ,x-in ,l)) (slot `(Lsyl ,spare-slot anl))
 					(q-list (pth (up 4) 'anl)) (rest-t (λ (q) `(sylc bl_spareTy ,l ,q)))
 					(free '(Lsyl abl_listCons (Lsyl anl anr)))
