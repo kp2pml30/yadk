@@ -1,0 +1,47 @@
+import "ghosts.mm0";
+import "jumps.mm0";
+import "../../object/proof/newcode.mm0";
+--| Where the ghost of `b` is at a body `S` and `b` makes an object, `b` is at `S` too, and `S` is a `ref_new`
+theorem cgop_opened (A E S: class) (b z i n g: set) {h m t r p l a c d: set}:
+  $ (cgf_states A E b z /\ cgf_makes b) /\ (z = yo_state i n g (yod_term S) /\ sx_isOTerm S) ->
+    E. h E. m E. t ((cgf_near A E h m t i n g /\ b = yo_state h m t (yod_term S)) /\
+      E. r E. p E. l E. a E. c E. d S = sx_oNew r p l a c d) $;
+--| If it has a step there, the program and the ghost ask for the same
+theorem cgop_asked (A W P: class) (h m t i n g r p l a c d w: set) {r1 b1 l1 a1 c1 d1 x y k j: set}:
+  $ (cgf_near A W h m t i n g /\ obl_fitsEnv g) /\
+      (sx_isOTerm (sx_oNew r p l a c d) /\ pr (yo_state h m t (yod_term (sx_oNew r p l a c d))) w e. yo_step P) ->
+    E. r1 E. b1 E. l1 E. a1 E. c1 E. d1 ((((r1 = natv r /\ b1 = natv p) /\
+        ((l1 = natv l /\ a1 = sxd_from1 (sxd_from1 (sxd_nats a))) /\ (c1 = natv c /\ d1 = sxd_from1 (sxd_nats d)))) /\
+        yod_term (sx_oNew r p l a c d) = yo_new r1 b1 l1 a1 c1 d1) /\
+      E. x E. y E. k E. j (cgh_asks P t r1 b1 l1 a1 c1 d1 x y k j /\ cgh_asks P g r1 b1 l1 a1 c1 d1 x y k j)) $;
+
+--| `X` is a name below 4080, those that a `ref_new` may use; and `A` has only such names
+def cgop_user (X: class): wff = $ pNat X /\ paLT X (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) $;
+def cgop_users (A: class) (.i .x: set): wff = $ A. i A. x (pr i x e. A -> cgop_user x) $;
+theorem cgop_usersFrom (A: class): $ cgop_users A -> cgop_users (sxd_from1 A) $;
+theorem cgop_avoid (A K: class): $ cgop_users A /\ ~ cgop_user K -> obl_avoid A K $;
+--| The names 4084 and 4086
+theorem cgop_avoids (A: class): $ cgop_users A ->
+  obl_avoid A (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) /\
+    obl_avoid A (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) $;
+--| In the output such a name is below 4082
+theorem cgop_lowered (X: class): $ sx_isNat X /\ cgop_user (natv X) -> ~ natv (ol_x X) = mz /\
+  paLT (natv (ol_x X)) (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) $;
+theorem cgop_names (Y: class) (r p l a c d: set):
+  $ (ws_isSet Y /\ sx_isOTerm (sx_oNew r p l a c d)) /\ cg_fits Y (sx_oNew r p l a c d) = sx_True ->
+    (cgop_user (natv r) /\ cgop_user (natv p)) /\ (cgop_users (sxd_nats a) /\ cgop_users (sxd_nats d)) $;
+
+--| `G` with only these names
+def cgop_low (G: class) (.x .v: set): class = $ relationClass x v (cgop_user x /\ pr x v e. G) $;
+theorem cgop_lowAt (G X V: class) (hX: $ xSet X $) (hV: $ xSet V $): $ pr X V e. cgop_low G <-> cgop_user X /\ pr X V e. G $;
+theorem cgop_lowSet (g: set): $ xSet (cgop_low g) $;
+theorem cgop_lowFits (G: class): $ obl_fitsEnv G -> obl_fitsEnv (cgop_low G) $;
+theorem cgop_lowArgs (G A: class): $ cgop_users A -> yb_args (cgop_low G) A = yb_args G A $;
+theorem cgop_lowNew (G A O: class): $ cgop_users A -> yo_newArgs (cgop_low G) A O = yo_newArgs G A O $;
+theorem cgop_lowOk (G A: class): $ cgop_users A /\ yb_argsOk G A -> yb_argsOk (cgop_low G) A $;
+--| The environment `U` has the names from 1 to 4081 of `T`: so it fits these names of the program
+theorem cgop_envLow (L A G T U: class) (p q: set) {i v: set}:
+  $ obl_env L A G T p q /\ (abp_ybEnv U /\
+      A. i A. v (~ i = mz /\ paLT i (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) ->
+        (pr i v e. T <-> pr i v e. U))) ->
+    obl_env L A (cgop_low G) U p q $;

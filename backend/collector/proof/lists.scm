@@ -20,14 +20,14 @@
 		(define (n k) (cond ((= k 1) "u1") ((= k 8) "u8") (else (str (if (= 1 (remainder k 2)) "(Tb1 " "(Tb0 ") (n (quotient k 2)) ")"))))
 		(define (tb k) (cond ((= k 0) '(mz)) ((= 1 (remainder k 2)) `(Tb1 ,(tb (quotient k 2)))) (else `(Tb0 ,(tb (quotient k 2))))))
 		(define place (n 4082))
-		(def F cgv_names ((G I H class) (dummy j k v set)) wff (str #"A. j A. k A. v ((pNat j /\ k = pAdd I j) /\ pr j v e. H -> paLT k " place #" /\ pr k v e. G)"))
+		(def F cgv_names ((G I H class) (dummy j k v set)) wff (str #"A. j A. k A. v ((pNat j /\ k = pAdd I j) /\ (pr j v e. H /\ paLT (Tb1 u1) k) -> paLT k " place #" /\ pr k v e. G)"))
 		(def F cgv_behind ((Q T F D Y class) (dummy j t x set)) wff #"A. j A. t A. x ((pNat j /\ paLT j D) /\ ((pr j t e. T /\ t e. Q) /\ pr j x e. F) -> pNat x /\ paLT x Y)")
 		(define (written u) (str #"A. j A. t A. x A. v A. w ((pNat j /\ paLT j D) /\ ((pr j t e. T /\ t e. Q) /\ (pr j x e. F /\ pr j (pr v w) e. H)) -> mem_raw_loadRel " u " (pAdd X (pMul u8 x)) u8 w)"))
 		(def F cgv_upto ((S X Q T F H D class) (dummy u j t x v w set)) class (str #"{u | u e. S /\ " (written "u") "}"))
 		(def F cgv_frame ((P L G S B C X E I Q T F H class)) wff
 			#"((yb_layout P L /\ cgv_page B) /\ (cgv_open S B C /\ ((pNat C /\ X = pAdd B (pMul u8 C)) /\ (pNat E /\ paLT E u2000)))) /\ ((abp_ybMap T /\ cgr_rank Q T F) /\ (cgr_values P L T H /\ (pNat I /\ cgv_names G I H)))")
 		(def F cgv_here ((C I Q T F D A Y K class)) wff
-			#"((pNat D /\ (sx_isNat A /\ natv A = pAdd I D)) /\ (pr D Y e. F /\ (pNat Y /\ K = pAdd C Y))) /\ cgv_behind Q T F D Y")
+			#"((pNat D /\ (sx_isNat A /\ (natv A = pAdd I D /\ paLT (Tb1 u1) (natv A)))) /\ (pr D Y e. F /\ (pNat Y /\ K = pAdd C Y))) /\ cgv_behind Q T F D Y")
 		(def F cgv_state ((G S B C X E I Q T F H N U M D A Y K class)) wff
 			#"(cgv_here C I Q T F D A Y K /\ (cgr_tail (yod_ty N) T D /\ ~ paLT E (pAdd K (natv (list_len N))))) /\ (U e. cgv_upto S X Q T F H D /\ cgv_env G M (pAdd B (pMul u8 K)))")
 		(define (go q f) (str "A. d A. a A. y A. k A. u A. m (cgv_state G S B C X E I " q " T F H N u m d a y k -> cgr_goes P L R u m (sxd_term (" f " N a J)) O)"))
@@ -53,16 +53,17 @@
 			`(Lmpd (sylc ordSuccBound ,(pth 'anl 'anl) anr) (eord (exp (Lsyl orr (mpbid (Lsyl (imp pPeano2) (Lsyl anl anl)) anr))) (exp (Lsyl orl (mpbid (Lsyl (imp ordSucc) (Lsyl anl anl)) anr))))))
 
 		# --The next position
-		(theorem F cgv_nextNum ((I D A class)) #"(pNat I /\ pNat D) /\ (sx_isNat A /\ natv A = pAdd I D) -> sx_isNat (nat_inc A) /\ natv (nat_inc A) = pAdd I (ms D)"
-			`(iand (Lsyl nat_incTy anrl) (mEqTrd (Lsyl sxa_incV anrl) (mEqTrd (Tsuceqd anrr) (opsSym (DaddS2 anll anlr))))))
-		(theorem F cgv_nextPos ((D A I class)) #"(pNat I /\ (pNat D /\ (sx_isNat A /\ natv A = pAdd I D))) -> pNat (ms D) /\ (sx_isNat (nat_inc A) /\ natv (nat_inc A) = pAdd I (ms D))"
-			`(iand (Lsyl pSuccNat anrl) (Lsyl cgv_nextNum (iand (iand anl anrl) anrr))))
+		(theorem F cgv_nextAbove ((X class)) #"pNat X /\ paLT (Tb1 u1) X -> paLT (Tb1 u1) (ms X)" (proof (by lia :cert ((0 1)))))
+		(theorem F cgv_nextName ((I D A class)) #"(pNat I /\ pNat D) /\ (sx_isNat A /\ (natv A = pAdd I D /\ paLT (Tb1 u1) (natv A))) -> sx_isNat (nat_inc A) /\ (natv (nat_inc A) = pAdd I (ms D) /\ paLT (Tb1 u1) (natv (nat_inc A)))"
+			(let ((next '(Lsyl sxa_incV anrl)))
+				`(iand (Lsyl nat_incTy anrl) (iand (mEqTrd ,next (mEqTrd (Tsuceqd (Lsyl anrl anr)) (opsSym (DaddS2 anll anlr))))
+					(mpbird (Lsyl ordLtCongR ,next) (Lsyl cgv_nextAbove (iand (Lsyl natvNat anrl) (Lsyl anrr anr))))))))
 		(theorem F cgv_ltNext ((X Y class)) #"pNat Y /\ (pNat X /\ paLT X Y) -> pNat X /\ paLT X (ms Y)" (proof (by lia :cert (#false ((0 1))))))
 		(theorem F cgv_sameNext ((X Y class)) #"pNat Y /\ Y = X -> pNat X /\ paLT X (ms Y)" '(iand (mpbid (Lsyl obl_natC anr) anl) (mpbid (Lsyl cgr_ltC anr) (Lsyl ordLtSuccSelf anl))))
 		# in the context ((.. /\ pNat d) /\ ..) /\ .. /\ ((pNat j /\ paLT j (ms d)) /\ ..): BEFORE has j below d, HERE that it is d
 		(define (cases before here) `(exp (Lmpd (Lsyl cgv_ltMs (iand (iand ,(pth 'anr 'anl 'anl) ,(pth 'anl 'anl 'anl 'anr)) ,(pth 'anr 'anl 'anr))) (eord (exp ,before) (exp ,here)))))
 		(define (at-d p) `(sylc xElL (sylc xPairEq anr ,same) ,p))
-		(theorem F cgv_behindIn ((Q T F class) (d y set) (bound j t x a b c set)) #"((abp_ybMap F /\ pNat d) /\ (pr d y e. F /\ pNat y)) /\ cgv_behind Q T F d y -> cgv_behind Q T F (ms d) (ms y)"
+		(theorem F cgv_behindNext ((Q T F class) (d y set) (bound j t x a b c set)) #"((abp_ybMap F /\ pNat d) /\ (pr d y e. F /\ pNat y)) /\ cgv_behind Q T F d y -> cgv_behind Q T F (ms d) (ms y)"
 			(named (all '(j t x) (cases
 				`(Lsyl cgv_ltNext (iand ,(pth 'anl 'anl 'anl 'anr 'anr) ,(mps '(!! cgv_behindAt j t x) (pth 'anl 'anl 'anr) `(iand (iand ,(pth 'anl 'anr 'anl 'anl) anr) ,(pth 'anl 'anr 'anr)))))
 				`(Lsyl cgv_sameNext (iand ,(pth 'anl 'anl 'anl 'anr 'anr) ,(mps `(!! cgv_mapIs a b c ,V ,V ,V) (pth 'anl 'anl 'anl 'anl 'anl) (pth 'anl 'anl 'anl 'anr 'anl) (at-d (pth 'anl 'anr 'anr 'anr)))))))))
@@ -128,9 +129,9 @@
 					(k-is (here 0 'anl 'anr 'anr 'anr)) (rank (f 0 'anr 'anl 'anr)) (fmap `(Lsyl cgv_rankMap ,rank)) (t-at (pth 'anl 'anl 'anr 'anl 'anl)) (t-in (pth 'anl 'anr 'anl))
 					(c-nat (f 0 'anl 'anr 'anr 'anl 'anl)))
 				`(exp (iand (iand
-						(iand (iand (iand (Lsyl pSuccNat ,d-nat) (Lsyl cgv_nextNum (iand (iand ,(f 0 'anr 'anr 'anr 'anl) ,d-nat) ,(here 0 'anl 'anl 'anr))))
+						(iand (iand (iand (Lsyl pSuccNat ,d-nat) (Lsyl cgv_nextName (iand (iand ,(f 0 'anr 'anr 'anr 'anl) ,d-nat) ,(here 0 'anl 'anl 'anr))))
 								(iand ,(mps `(!! cgv_rankIn j1 t1 x1 ,V ,V ,V) rank `(iand (iand ,t-at ,at-y) ,t-in)) (iand (Lsyl pSuccNat ,y-nat) (mEqTrd (Tsuceqd ,k-is) (opsSym (DaddS2 ,c-nat ,y-nat))))))
-							(Lsyl (!! cgv_behindIn j1 t1 x1 a1 b1 c1) (iand (iand (iand ,fmap ,d-nat) (iand ,at-y ,y-nat)) ,(here 0 'anr))))
+							(Lsyl (!! cgv_behindNext j1 t1 x1 a1 b1 c1) (iand (iand (iand ,fmap ,d-nat) (iand ,at-y ,y-nat)) ,(here 0 'anr))))
 						(iand ,(pth 'anl 'anl 'anr 'anl 'anr) ,(pth 'anl 'anl 'anr 'anr)))
 					(iand (Lsyl (!! cgv_uptoIn j1 t1 x1 v1 w1 a1 b1 c1 z1) (iand (iand (iand ,fmap ,d-nat)
 							(iand (iand ,(f 0 'anl 'anl 'anr 'anl) (iand ,(f 0 'anl 'anr 'anr 'anl) ,(here 0 'anl 'anr 'anr))) (iand (iand (Lsyl cgv_valuesMap ,(f 0 'anr 'anr 'anl)) ,at-y) ,(pth 'anl 'anr 'anr))))
@@ -141,7 +142,7 @@
 			(let* ((f (frame-at 'anl 'anl 'anl)) (here (frame-at 'anl 'anl 'anr 'anl 'anl)) (d-nat (here 0 'anl 'anl 'anl)) (t-at (pth 'anl 'anr 'anl 'anl))
 					(left `(iand (iand ,(f 0 'anr 'anl 'anl) ,d-nat) (iand ,t-at anr))))
 				`(iand (iand
-						(iand (iand (iand (Lsyl pSuccNat ,d-nat) (Lsyl cgv_nextNum (iand (iand ,(f 0 'anr 'anr 'anr 'anl) ,d-nat) ,(here 0 'anl 'anl 'anr))))
+						(iand (iand (iand (Lsyl pSuccNat ,d-nat) (Lsyl cgv_nextName (iand (iand ,(f 0 'anr 'anr 'anr 'anl) ,d-nat) ,(here 0 'anl 'anl 'anr))))
 								(iand ,(mps `(!! cgv_rankOut j1 t1 x1 ,V ,V ,V) (f 0 'anr 'anl 'anr) `(iand (iand ,t-at ,(here 0 'anl 'anr 'anl)) anr)) ,(here 0 'anl 'anr 'anr)))
 							(Lsyl (!! cgv_behindOut j1 t1 x1 a1 b1 c1) (iand ,left ,(here 0 'anr))))
 						(iand ,(pth 'anl 'anr 'anl 'anr) ,(pth 'anl 'anr 'anr)))
@@ -175,15 +176,15 @@
 					,(s 0 'anr)))))
 
 		# --The next value
-		(theorem F cgv_namesAt ((G I H class) (bound j k v set)) (str #"cgv_names G I H -> (pNat j /\ k = pAdd I j) /\ pr j v e. H -> paLT k " place #" /\ pr k v e. G") (named (inst '(j k v))))
-		(theorem F cgv_nameIn ((G I H D K W class) (bound j k v set) (hD #"xSet D") (hK #"xSet K") (hW #"xSet W")) (str #"cgv_names G I H -> (pNat D /\ K = pAdd I D) /\ pr D W e. H -> paLT K " place #" /\ pr K W e. G")
-			(of-names '((j hD) (k hK) (v hW)) `(imp (cgv_names G I H) (imp (and (and (pNat j) (= k (pAdd I j))) (wcel (pr j v) H)) (and (paLT k ,(tb 4082)) (wcel (pr k v) G)))) '(!! cgv_namesAt j k v)))
+		(theorem F cgv_namesAt ((G I H class) (bound j k v set)) (str #"cgv_names G I H -> (pNat j /\ k = pAdd I j) /\ (pr j v e. H /\ paLT (Tb1 u1) k) -> paLT k " place #" /\ pr k v e. G") (named (inst '(j k v))))
+		(theorem F cgv_nameIn ((G I H D K W class) (bound j k v set) (hD #"xSet D") (hK #"xSet K") (hW #"xSet W")) (str #"cgv_names G I H -> (pNat D /\ K = pAdd I D) /\ (pr D W e. H /\ paLT (Tb1 u1) K) -> paLT K " place #" /\ pr K W e. G")
+			(of-names '((j hD) (k hK) (v hW)) `(imp (cgv_names G I H) (imp (and (and (pNat j) (= k (pAdd I j))) (and (wcel (pr j v) H) (paLT ,(tb 3) k))) (and (paLT k ,(tb 4082)) (wcel (pr k v) G)))) '(!! cgv_namesAt j k v)))
 		(theorem F cgv_envHas ((G N A D W class) (bound b v set) (hD #"xSet D") (hW #"xSet W")) (str "cgv_env G N A -> paLT D " place #" /\ pr D W e. G -> pr D W e. N")
 			(of-names '((b hD) (v hW)) `(imp (cgv_env G N A) (imp (and (paLT b ,(tb 4082)) (wcel (pr b v) G)) (wcel (pr b v) N))) '(!! cgv_envKeeps b v)))
 		(theorem F cgv_nameAt ((G S B C X E I Q T F H P L N W class) (d a y k u m set) (bound j e v set) (hW #"xSet W"))
 			(str "(" frame #" /\ " (state "N" "u" "m" "d" "a" "y" "k") #") /\ pr d W e. H -> pr (natv a) W e. m")
 			(mps '(!! cgv_envHas e v sxd_natvSet hW) (pth 'anl 'anr 'anr 'anr)
-				(mps `(!! cgv_nameIn j e v ,V sxd_natvSet hW) (pth 'anl 'anl 'anr 'anr 'anr 'anr) `(iand (iand ,(pth 'anl 'anr 'anl 'anl 'anl 'anl 'anl) ,(pth 'anl 'anr 'anl 'anl 'anl 'anl 'anr 'anr)) anr))))
+				(mps `(!! cgv_nameIn j e v ,V sxd_natvSet hW) (pth 'anl 'anl 'anr 'anr 'anr 'anr) `(iand (iand ,(pth 'anl 'anr 'anl 'anl 'anl 'anl 'anl) ,(pth 'anl 'anr 'anl 'anl 'anl 'anl 'anr 'anr 'anl)) (iand anr ,(pth 'anl 'anr 'anl 'anl 'anl 'anl 'anr 'anr 'anr))))))
 		(theorem F cgv_valuesHas ((P L T H class) (bound j t v w set)) #"cgr_values P L T H -> pr j t e. T -> E. v E. w (pr j (pr v w) e. H /\ obl_low t v)" (named `(Lsyl ,(inst '(j t)) ,(pth 'anl 'anr 'anl))))
 		(theorem F cgv_valueAt ((P L T H D U class) (bound j t v w set) (hD #"xSet D") (hU #"xSet U")) #"cgr_values P L T H -> pr D U e. T -> E. v E. w (pr D (pr v w) e. H /\ obl_low U v)"
 			(of-names '((j hD) (t hU)) '(imp (cgr_values P L T H) (imp (wcel (pr j t) T) (ex v (ex w (and (wcel (pr j (pr v w)) H) (obl_low t v)))))) '(!! cgv_valuesHas j t v w)))

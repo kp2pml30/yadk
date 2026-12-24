@@ -47,7 +47,7 @@
 					(ex n (and (mem_raw_storeRel a (pAdd B (pMul (u8) b)) (u8) c n) (wcel n S))))) '(!! cgv_openAt a b c n))
 				anl (iand (iand anrl (iand ,(pth 'anr 'anr 'anl 'anl) (iand (Lsyl ordIrrefl ,(pth 'anr 'anr 'anl 'anl)) ,(pth 'anr 'anr 'anl 'anr)))) ,(pth 'anr 'anr 'anr))))
 		(theorem F cgv_later ((J K class)) #"(pNat K /\ pNat J) /\ ~ paLT J (ms K) -> ~ paLT J K" (proof (by lia :cert ((0 1)))))
-		(theorem F cgv_apart ((B J K class)) #"((pNat B /\ pNat K) /\ pNat J) /\ ~ paLT J (ms K) -> ~ paLT (pAdd B (pMul u8 J)) (pAdd (pAdd B (pMul u8 K)) u8)" (proof (by lia :cert ((0 8)))))
+		(theorem F cgv_wordsApart ((B J K class)) #"((pNat B /\ pNat K) /\ pNat J) /\ ~ paLT J (ms K) -> ~ paLT (pAdd B (pMul u8 J)) (pAdd (pAdd B (pMul u8 K)) u8)" (proof (by lia :cert ((0 8)))))
 		(theorem F cgv_nat ((B K class)) #"pNat B /\ pNat K -> pNat (pAdd B (pMul u8 K))" `(sylc pAddNat anl (sylc pMulNat (La1i ,(bkM-nat 8)) anr)))
 		(theorem F pub cgv_openWith ((S B W class) (k set)) #"(cgv_page B /\ pNat k) /\ cgv_open S B k -> cgv_open (cgv_with S B k W) B (ms k)"
 			(let* ((b `(Lsyl anl ,(pth 'anl 'anl 'anl))) (k-nat (pth 'anl 'anl 'anr)) (g (λ (d . path) (apply pth (cons (up d) path)))) (in (λ (d) `(Lsyl cgv_withE ,(g d 'anr 'anl 'anl)))) (j (λ (d) (g d 'anr 'anl 'anr 'anl)))
@@ -56,10 +56,9 @@
 						`(iand (iand ,(fst (in 0)) (iand ,(j 0) (iand (Lsyl cgv_later (iand (iand ,(pth 'anl 'anl 'anr) ,(j 0)) ,(later 0))) ,(pth 'anr 'anl 'anr 'anr 'anr)))) anrr))
 					(!! eximd n (exp (iand anrl (Lsyl cgv_withI (iand anrr
 						,(mps 'abp_loadKeep `(Lsyl cgv_nat (iand ,b1 ,(j 1))) `(Lsyl cgv_nat (iand ,b1 ,k1))
-							`(orrd (Lsyl cgv_apart (iand (iand (iand ,b1 ,k1) ,(j 1)) ,(later 1)))) 'anrl (snd (in 1))))))))))))))
+							`(orrd (Lsyl cgv_wordsApart (iand (iand (iand ,b1 ,k1) ,(j 1)) ,(later 1)))) 'anrl (snd (in 1))))))))))))))
 
 		# --The environment
-		(theorem F cgv_low () (str "T. -> ~ paLT " eight " " place) (proof (by lia)))
 		(theorem F cgv_low2 () (str "T. -> ~ paLT " word " " place) (proof (by lia)))
 		(define (low-ne lemma) `(mtd (La1i (ax_mp tru ,lemma)) (exp (mpbid (Lsyl cgr_ltC anr) anl))))
 		(theorem F cgv_neWord ((B class)) (str "paLT B " place " -> ~ B = " word) (low-ne 'cgv_low2))

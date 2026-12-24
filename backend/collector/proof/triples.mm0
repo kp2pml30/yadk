@@ -1,0 +1,14 @@
+import "state.mm0";
+import "output.mm0";
+import "fullrun.mm0";
+--| The blocks of the pair of types `S` and `T` from the number `B` on: what saves the roots, and what loads them for each target
+def cgx_triple (Z N S T B: class): wff = $ pr (natv B) (sxd_block (cg_save B N S T)) e. Z /\
+  (pr (ms (natv B)) (sxd_block (cg_reload S)) e. Z /\ pr (ms (ms (natv B))) (sxd_block (cg_reload T)) e. Z) $;
+theorem cgx_pairAt (Z N P X J K: class):
+  $ ((sx_isPair P /\ sx_isNat N) /\ (sx_isList sxt_Pair X /\ sx_isNat J)) /\
+    (cg_index P X sx_Z = sx_Some K /\ cgm_blocksAt Z (natv J) (cg_triples X J N)) ->
+    cgx_triple Z N (sx_arg1 P) (sx_arg2 P) (nat_add J (nat_mul (sx_B1 (sx_B1 sx_Z)) K)) $;
+--| Those that a `ref_new` without room goes on in
+theorem cgx_fullBlock (X Y Z R G A B N E O F I: class):
+  $ (cgx_typed Y A B N E O F /\ cgm_compiled X Y Z R G) /\ cgx_index Y N O = sx_Some I ->
+    sx_isNat (cgx_block Y I) /\ cgx_triple Z G (cg_types (sx_arg2 Y) N) (cg_types (sx_arg2 Y) O) (cgx_block Y I) $;
