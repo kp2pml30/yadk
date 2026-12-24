@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
 		(only (backend object proof text) decoder numeral)
@@ -20,7 +21,7 @@
 		(import-unit F backend/collector/proof/seqs:F)
 		(define str string-append)
 		(define (is n) `(La1i ,(sxb-isnat n)))
-		(define (val n) `(La1i ,(sxb-natv n)))
+		(define val sxb-natv)
 		(define (pairs . ps) (foldr (λ (p rest) (if rest `(sylc xPairEq ,p ,rest) p)) #f ps))
 
 		# --The text, in the context sx_isList sxt_OTy S
@@ -64,7 +65,7 @@
 			#"sx_isList sxt_OTy S /\ cgr_values P L (yod_ty S) H -> yb_types (sxd_from1 (cgr_w A (cgr_w B H))) = sxd_from1 (sxd_ty (obl_sig S))"
 			`(Lsyl cgr_typesFrom (mEqTrd (Lsyl (cgr_typesCons ,bv64 hA) (Lsyl (cgr_typesCons ,bv64 hB) ,same))
 				(mEqTrd (sylc sxd_consEq ,same (Lsyl cgr_consSame (Lsyl cgr_valuesTypes (iand anr (Lsyl obl_typesLow anl))))) (opsSym (Lsyl cgr_codeTypes anl))))))
-		(theorem F cgr_nameNotZero ((K J class)) #"pNat J /\ K = pAdd (Tb0 (Tb1 u1)) J -> ~ K = mz" (proof (by lia)))
+		(theorem F cgr_nameNotZero ((K J class)) #"pNat J /\ K = pAdd (Tb0 (Tb1 u1)) J -> ~ K = mz" (proof (by lia :cert (gt ((0 -1))))))
 		# a name that is not 0 keeps its value
 		(define (kept hv ne has) `(Lsyl (bi2i (obl_setAt ,V ,hv)) (orrd (iand ,ne ,has))))
 		(theorem F cgr_endHas ((P L X O T F K H A B W U I class) (d g set) (bound j k v t i a b set))
@@ -95,7 +96,7 @@
 			(let* ((list-is '(Lsyl anr anll)) (values '(Lsyl anl (Lsyl anl (Lsyl anr anl)))) (typed `(iand ,list-is ,values)) (loading '(Lsyl anl anr)))
 				(named (all '(d i g) `(exp (mpbird
 					,(congr 'congr_cgr_goes same same same same same
-						`(mEqTrd (Lsyl congr_sxd_term ,(mps 'cgr_loadsNilEq `(Lsyl anl (Lsyl anr (Lsyl anl (Lsyl cgr_loadingAt ,loading)))) `(Lsyl sx_indSet (Lsyl cgr_lastTy ,list-is))))
+						`(mEqTrd (Lsyl congr_sxd_term ,(mps 'cgr_loadsNilEq '(La1i sx_isList_Nil) `(Lsyl anl (Lsyl anr (Lsyl anl (Lsyl cgr_loadingAt ,loading)))) `(Lsyl sx_indSet (Lsyl cgr_lastTy ,list-is))))
 							(Lsyl cgr_lastText ,list-is)) same)
 					,(mps `(cgr_codeJump ,V ,V ,(num 0) ,(num 5) (ax_mp ,ty-set sxd_from1Set) ,names-set hW)
 						`(iand (Lsyl anl anll) (iand (Lsyl anl (Lsyl anr (Lsyl cgr_loadingEnv ,loading))) (Lsyl (cgr_endTypes hA hB) ,typed)))
@@ -103,6 +104,7 @@
 						'(Lsyl anr (Lsyl anr anl)))))))))
 
 		# --The start
+		(define F (congr-lemmas F '((cgr_spot 4 #t))))
 		(theorem F cgr_pointsC ((G Z F X D Y class) (bound y set) (hY #"xSet Y")) #"yb_at G Z (yb_bv u40) Y /\ cgr_spot F X D Y -> cgr_points G Z F X D"
 			(of-names '((y hY)) '(imp (and (yb_at G Z (yb_bv (u40)) y) (cgr_spot F X D y)) (cgr_points G Z F X D)) '(!! cgr_pointsI y)))
 		(theorem F cgr_firstPlace ((X class)) #"pNat X -> X = pAdd X (pMul u8 mz)" (proof (by lia)))
