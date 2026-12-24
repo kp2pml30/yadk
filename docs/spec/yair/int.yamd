@@ -36,16 +36,16 @@ obligation (#ref{YI2.8}): every other op gives a value on all operands of the ri
 			#code{(int_shl k x)}, #code{(int_lshr k x)}: #code{x * 2^k} modulo #code{2^w}, and the whole part
 			of #code{x / 2^k}, for #code{x} of #code{w} bits, which is the width of the result. The count #code{k} is any
 			number, and from #code{w} on the result is 0: it is not taken modulo the width, as amd64 does
-		#item(n: 7)
+		#item
+			Where a width does not fit #ref{YI2.1} to #ref{YI2.4}, #ref{YI2.7} or #ref{YI2.8} the program is not
+			valid (#ref{Y1.5})
+		#item
 			#code{(int_mul x y)}: #code{x * y} modulo #code{2^w}, for #code{x} and #code{y} of the same width
 			#code{w}, which is that of the result. Nothing says that it wrapped
-		#item(n: 8)
+		#item
 			#code{(int_divu x y thm)}, #code{(int_remu x y thm)}: the whole part of #code{x / y} and the rest,
 			#code{x} minus #code{y} times that part, for #code{x} and #code{y} of the same width, which is that of the
 			result; obligation: #code{y} is not 0
-		#item(n: 6)
-			Where a width does not fit #ref{YI2.1} to #ref{YI2.4}, #ref{YI2.7} or #ref{YI2.8} the program is not
-			valid (#ref{Y1.5})
 
 #index-sections(#f)
 
