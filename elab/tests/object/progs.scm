@@ -62,6 +62,11 @@
 					'(17 (oLoad 1 3 4)) '(18 (oB (bZext 64 17))) '(19 (oLoad 8 1 5)) '(20 (oLoad 1 1 6)) '(21 (oB (bZext 64 20))))
 				(show '(13 14 15 16 18 19 21)))
 			full)
+		(list 'arithmetic
+			(block '()
+				(list (const 1 #xFEDCBA9876543210) (const 2 1000003) '(3 (oB (bMul 64 1 2))) '(4 (oB (bDivu 1 2))) '(5 (oB (bRemu 1 2)))
+					'(6 (oB (bDivu 2 1))) '(7 (oB (bRemu 2 1))))
+				(show '(3 4 5 6 7))))
 		# a list of 1000 cells made in a loop, then its sum
 		(list 'loop
 			(block '() (list (const 1 1000) '(2 oEmpty)) '(oJump 1 (1 2)))
@@ -94,7 +99,7 @@
 	(let ((u (pick ks word? c)) (v (pick ks word? d)) (x (pick ks any? c)) (y (pick ks any? d)) (a (modulo a 10)))
 		(cond
 			((or (= a 0) (not u)) (add (list 'num (modulo b 4)) (const n (modulo b 4))))
-			((= a 1) (add '(word) (list n `(oB (,(if (even? b) 'bAdd 'bSub) 64 ,(car u) ,(car v))))))
+			((= a 1) (add '(word) (list n `(oB (,(list-ref '(bAdd bSub bMul) (modulo b 3)) 64 ,(car u) ,(car v))))))
 			((= a 2) (add '(word) (list (+ n 1) `(oB (,(if (even? b) 'bEq 'bLtu) ,(car u) ,(car v)))) (list n `(oB (bZext 64 ,(+ n 1))))))
 			((not o) (keep))
 			((= a 3) (index 8 (caddr (cdr o)) (λ (i op) (apply keep (append op (list `((oStore 8 ,(car o) ,i ,(car u)))))))))

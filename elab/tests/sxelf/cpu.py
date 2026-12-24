@@ -2,10 +2,11 @@
 A backend for the bottom subset (backend/amd64-bootstrap or backend/amd64-baseline) against the CPU: programs are run here
 by an interpreter that follows model/yair/bottom, and as ELFs, which must write the same octets and end the same way.
 
-- every op at boundary values and at widths 1, 8, 13 and 64, with name 0 in every place
+- every op at boundary values and at widths 1, 8, 13 and 64, with name 0 in every place; products, quotients and rests at every
+  width
 - random programs: names bound again, name 0 in every role, branches, jumps whose arguments permute, few names and more
   than there are registers
-- accesses outside the memory, which raise SIGSEGV; system calls that fail
+- accesses outside the memory, which raise SIGSEGV; divisions by 0, which raise SIGFPE; system calls that fail
 - negative controls: a wrong expectation has to be noticed
 
 Usage: python3 -I cpu.py YA-ELAB SCRATCH BACKEND, from the root of the tree
@@ -23,6 +24,7 @@ WORD = 2**64
 BASE = 2**46
 SIZE = 65536
 SEGV = -signal.SIGSEGV
+FPE = -signal.SIGFPE
 SEEDS = 150
 
 
@@ -49,8 +51,8 @@ def typed(blocks):
 
 def int_op(op, env):
 	k, *a = op
-	if k in ('bAdd', 'bSub', 'bEq', 'bLtu'):
-		if k in ('bAdd', 'bSub'):
+	if k in ('bAdd', 'bSub', 'bEq', 'bLtu', 'bMul', 'bDivu', 'bRemu'):
+		if k in ('bAdd', 'bSub', 'bMul'):
 			n, *a = a
 		(w, x), (v, y) = env[a[0]], env[a[1]]
 		assert w == v
@@ -58,8 +60,12 @@ def int_op(op, env):
 			return 1, int(x == y)
 		if k == 'bLtu':
 			return 1, int(x < y)
+		if k in ('bDivu', 'bRemu'):
+			if y == 0:
+				raise Stuck
+			return w, x // y if k == 'bDivu' else x % y
 		assert n == w
-		return w, (x + y if k == 'bAdd' else x - y) % 2**w
+		return w, {'bAdd': x + y, 'bSub': x - y, 'bMul': x * y}[k] % 2**w
 	w, x = env[a[-1]]
 	if k == 'bZext':
 		assert a[0] >= w
@@ -249,15 +255,49 @@ def boundary():
 		]
 		return [([], let(steps, EXIT))]
 
-	for n, (x, y, z) in itertools.product((1, 8, 13, 64), PLACES):
+	def pairs(f, n):
 		half = 2 ** (n - 1)
-		pairs = [*itertools.product(sorted({0, 1, half - 1, half, 2 * half - 1}), repeat=2)]
-		for f in (('bAdd', n, y, z), ('bSub', n, y, z), ('bEq', y, z), ('bLtu', y, z)):
+		for a, b in itertools.product(sorted({0, 1, half - 1, half, 2 * half - 1}), repeat=2):
+			if b or f[0] not in ('bDivu', 'bRemu'):
+				yield a, b
+
+	for n, (x, y, z) in itertools.product((1, 8, 13, 64), PLACES):
+		for f in (
+			('bAdd', n, y, z),
+			('bSub', n, y, z),
+			('bEq', y, z),
+			('bLtu', y, z),
+			('bMul', n, y, z),
+			('bDivu', y, z),
+			('bRemu', y, z),
+		):
 			# the operand bound last may be name 0
 			yield program(
 				[(y, ('bConst', n, a)), (z, ('bConst', n, b)), (x, f), (59, ('bZext', 64, x))]
-				for a, b in pairs
+				for a, b in pairs(f, n)
 			)
+	# from memory, as the backend knows the constants
+	for n in range(1, 65):
+		yield program(
+			[
+				(1, ('bConst', 64, SIZE - 8)),
+				(1, ('bAdd', 64, 50, 1)),
+				*(
+					step
+					for x, v in ((2, a), (3, b))
+					for step in (
+						(x, ('bConst', 64, v)),
+						(('bStore', 1, 8, x),),
+						(x, ('bLoad', 1, 8)),
+						(x, ('bTrunc', n, x)),
+					)
+				),
+				(4, f),
+				(59, ('bZext', 64, 4)),
+			]
+			for f in (('bMul', n, 2, 3), ('bDivu', 2, 3), ('bRemu', 2, 3))
+			for a, b in pairs(f, n)
+		)
 	for n, (x, y) in itertools.product(
 		(1, 8, 13, 64), ((3, 4), (40, 33), (3, 3), (0, 4), (3, 0), (0, 0))
 	):
@@ -427,6 +467,25 @@ def calls():
 			)
 
 
+def crowded():
+	"""
+	13 times the same product, quotient or rest next to 13 parameters, which are in every register and a cell: the results go to
+	each register in turn, and all parameters stay as they are
+	"""
+	params = range(1, 14)
+	for k, (y, z) in itertools.product(
+		('bMul', 'bDivu', 'bRemu'),
+		((1, 8), (8, 1), (8, 8), (8, 13), (13, 8), (12, 13), (3, 9)),
+	):
+		f = (k, 64, y, z) if k == 'bMul' else (k, y, z)
+		steps = [*mapped(14), *((x, ('bConst', 64, WORD // (x * x + 1))) for x in params)]
+		results = [(20 + i, f) for i in range(13)]
+		yield [
+			([], let(steps, ('bJump', 1, [*range(1, 15)]))),
+			([64] * 14, let(results, shown(14, [*params, *range(20, 33)], EXIT))),
+		]
+
+
 def random_program(r, many):
 	"""
 	Blocks that jump to later ones; TYPES is the widths of the names in scope, 'p' for the memory, whose words differ. With
@@ -454,11 +513,26 @@ def random_program(r, many):
 			elif kind < 6:
 				n = r.choice([*words])
 				y, z = r.choice(words[n]), r.choice(words[n])
-				f = r.choice(
-					(('bAdd', n, y, z), ('bSub', n, y, z), ('bEq', y, z), ('bLtu', y, z))
+				f, w = r.choice(
+					(
+						(('bAdd', n, y, z), n),
+						(('bSub', n, y, z), n),
+						(('bMul', n, y, z), n),
+						(('bEq', y, z), 1),
+						(('bLtu', y, z), 1),
+						(('bDivu', y, 81), n),
+						(('bRemu', y, 81), n),
+					)
 				)
+				if f[-1] == 81:
+					# 2 z + 1 is not 0
+					steps += [
+						(80, ('bConst', n, 1)),
+						(81, ('bAdd', n, z, z)),
+						(81, ('bAdd', n, 81, 80)),
+					]
 				steps.append((x, f))
-				types[x] = n if len(f) == 4 else 1
+				types[x] = w
 			elif kind < 7:
 				n = r.choice([*words])
 				y, k = r.choice(words[n]), r.randrange(70)
@@ -480,7 +554,7 @@ def random_program(r, many):
 				steps += [(t, ('bConst', 64, d)), (t, ('bAdd', 64, p, t))]
 				types[t] = 'a'
 				wide = [y for y in words.get(64, []) if y != t]
-				if r.random() < 0.3 and x != t:
+				if r.random() < 0.3 and x != t and types.get(x) != 'p':
 					steps.append((x, ('bConst', 64, 5)))
 					types[x] = 64
 					wide = [y for y in wide if y != x]
@@ -565,6 +639,7 @@ def edges():
 			for f in (
 				('bAdd', 64, 1, 1),
 				('bSub', 1, 1, 1),
+				('bMul', 64, 1, 1),
 				('bShl', 64, 1, 1),
 				('bTrunc', 0, 1),
 				('bZext', 65, 1),
@@ -587,7 +662,7 @@ def main():
 	sys.setrecursionlimit(100000)
 	# (blocks, input, output, status)
 	tests = []
-	for blocks in itertools.chain(boundary(), permutations(), code_words()):
+	for blocks in itertools.chain(boundary(), permutations(), code_words(), crowded()):
 		tests.append((blocks, b'', *execute(blocks)))
 	for blocks, stdin in calls():
 		tests.append((blocks, stdin, *execute(blocks, stdin)))
@@ -630,6 +705,9 @@ def main():
 				SEGV,
 			)
 		)
+	for n, k in itertools.product((8, 64), ('bDivu', 'bRemu')):
+		steps = [(1, ('bConst', n, 3)), (2, ('bConst', n, 0)), (1, (k, 1, 2))]
+		tests.append(([([], let(steps, EXIT))], b'', b'', FPE))
 	good = len(tests)
 	blocks, stdin, out, status = tests[0]
 	tests += [

@@ -75,6 +75,7 @@ INVENTORY = (
 	('JMP rel32; JMP rcx', 'E9 id; FF E1'),
 	('IMUL r, r', '48|49|4C|4D 0F AF C0+m'),
 	('MUL/DIV r', '48|49 F7 C0+m'),
+	('of these: MOV rcx, rax; MOV rax, rdx; MOV edx, imm32; IMUL rax, rcx; DIV rcx', '48 8B C8; 48 8B C2; BA id; 48 0F AF C1; 48 F7 F1'),
 	('SETL al; JGE rel32', '0F 9C C0; 0F 8D id'),
 )
 
