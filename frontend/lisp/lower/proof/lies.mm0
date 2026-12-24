@@ -1,0 +1,16 @@
+import "../../push/joins.mm0";
+import "../../push/splits.mm0";
+import "counts.mm0";
+import "from.mm0";
+--| The code of the block `B` of the dialect when it is at `R`, by the places `S` and the constants `D`, with the blocks of its cuts
+def lz_codeOf (B R S D: class): class = $ s_lz_term (sx_arg2 (s_lz_entry B)) (sx_arg3 (s_lz_entry B)) (s_lz_anys (sx_arg3 (s_lz_entry B))) (nat_inc R) S D $;
+--| `P` has the block `B` at `R`, and behind it the blocks of its cuts
+def lz_liesAt (P S D B R: class): wff = $ ((sx_isLBlock B /\ sx_isNat R) /\ s_lz_small (sx_arg3 (s_lz_entry B)) = sx_True) /\
+  (lz_codeOf B R S D = sx_zCode (sx_arg1 (lz_codeOf B R S D)) (sx_arg2 (lz_codeOf B R S D)) /\
+    (skv_is P (natv R) (yod_block (sx_oBlock s_lz_code (sx_arg1 (s_lz_block B (sx_arg3 (s_lz_entry B)) (lz_codeOf B R S D))))) /\
+      lz_blocksFrom P (ms (natv R)) (sx_arg2 (lz_codeOf B R S D)))) $;
+--| Where the blocks `O` of the list `X` are in `P` from `I` on, each number with a place has its block there
+theorem lz_blocksLie (P X S D I O: class) {b q c: set}:
+  $ ((sx_isList sxt_LBlock X /\ sx_isNat I) /\ (sx_isList sxt_s_LzPlace S /\ sx_isList sxt_LConst D)) /\
+      (s_lz_blocks X I S D = sx_Some O /\ lz_blocksFrom P (natv I) O) ->
+    sx_isNat b /\ s_lz_place b (s_lz_places X I) = sx_Some q -> E. c ((lpd_block c e. lpd_prog X /\ sx_arg1 (s_lz_entry c) = b) /\ lz_liesAt P S D c q) $;

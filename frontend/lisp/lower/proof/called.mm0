@@ -1,0 +1,7 @@
+import "loop.mm0";
+--| The frame `o` with its word, with the environment `h` in slot 0 and then the `N` items of `c`: the state in which a body starts
+theorem lz_called (U Y C L B K H M Z R S D N W E: class) (c h z o: set) (hN: $ xSet N $):
+  $ ((lz_world U Y C L B M Z /\ lz_cont Y C B W E) /\ ((lz_storeOnce K /\ lz_storeOk K) /\ lz_grows B K)) /\
+      ((lz_making K H R S D o /\ (lz_whole R u8 S D /\ mem_raw_loadRel D mz u8 (lz_isArgs N))) /\
+        ((ll_drop c N lm_nil /\ (pNat R /\ paLT N R)) /\ (lz_argsIn Y C K S c /\ (pr mz z e. S /\ lz_env Y C B z h)))) ->
+    lz_world U Y C L H M Z /\ (lz_env Y C H (yo_ofObj o) (lm_pair (ll_args c) h) /\ lz_cont Y C H W E) $;

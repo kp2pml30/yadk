@@ -1,0 +1,81 @@
+import "dec.mm0";
+import "export/image.mm0";
+import "../../amd64-bootstrap/proof/sim/halts.mm0";
+import "../../../model/yair/bottom/low.mm0";
+--| The simulation: a run of the module of the functions `F` against the program `P` of the bottom, where the word of block `l` is `l + 3`
+def bwd_words (P: class) (.b .w .k: set): class = $ relationClass b w (E. k pr b k e. sxd_prog P /\ w = pAdd wb_3 b) $;
+--| The octets `B` of the module's memory, in whole pages, hold the bottom's memory `M`, which has nothing below 2^20
+def bwd_mem (B M: class) (.p .i .o: set): wff = $ (bytes_seq B (w32_len B) /\ ~ paLT (w32_len B) u100000) /\
+  (E. p w32_memPages B p /\ A. i A. o (bytes_at M i o -> bytes_at B i o /\ ~ paLT i u100000)) $;
+--| The locals `L` are 4096 words of 64 bits, and the names of `G` have their values there
+def bwd_locals (L G: class) (.i .v .y .t .x: set): wff = $ (seq_of L u1000 seq_univ /\ A. i A. v (bytes_at L i v -> E. x w32_valRel v u40 x)) /\
+  A. y A. t A. v (yb_at G y t v -> w32_hasAt L y (w32_val u40 v)) $;
+--| The names of `G` have types and, where they are words, the widths that `E` tells
+def bwd_widths (E G: class) (.y .b .t .v .n: set): wff = $ A. y A. b (pr y b e. G -> E. t E. v b = pr t v) /\
+  A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n))) $;
+--| The labels `R` end in that of the function
+def bwd_labels (R: class) (.j: set): wff = $ E. j ((finiteNat j /\ ms j = w32_len R) /\ w32_hasAt R j (w32_funcLabel mz)) $;
+--| The table holds the functions `F` from entry 1 on, function `i` as number `i + 3`
+def bwd_table (F: class) (.i .y: set): class = $ relationClass i y (word_below (ms (natv (list_len F))) i /\
+  (i = mz /\ y = mz \/ ~ i = mz /\ y = w32_some (pAdd u2 i))) $;
+--| The module runs the code `C` with the memory `B`, the operands `V`, the locals `L` and the labels `R`
+def bwd_run (F B C V L R: class): class = $ w32_run (w32_store B (bwd_table F) mz) C V L R w32_afterRequest $;
+--| The body `J` fits the program `P` with the names `G`
+def bwd_fits (P J G: class) (.e: set): wff =
+  $ sx_isBTerm J /\ E. e (sx_isList sxt_Bind e /\ (bw_fits J (list_len P) e = sx_True /\ bwd_widths e G)) $;
+--| `A` is a state of the module at the start of the code of the body `J`, where the bottom has memory `M` and names `G`
+def bwd_atBody (P F A M G J: class) (.b .l .r: set): wff = $ E. b E. l E. r (
+  (A = bwd_run F b (bwd_code (bw_body J)) mz l r /\ bwd_fits P J G) /\ ((bwd_mem b M /\ bwd_locals l G) /\ bwd_labels r)) $;
+
+--| The operands `V`, all of 64 bits, are the arguments `A` of a jump out of `G`, the last on the top, and below them 1 more
+def bwd_args (V G A: class) (.i .z .t .x: set): wff = $ w32_typed V (seq_rep u40 (w32_len V)) /\
+  (A. i (E. z pr i z e. A <-> ~ i = mz /\ word_below (w32_len V) i) /\
+    A. i A. t A. x (yb_at (yb_args G A) i t x -> w32_hasAt (w32_rev V) i (w32_val u40 x))) $;
+--| The states at which the module and the bottom are compared, the bottom in state `B`. A jump goes to the function of the block that
+--| the bottom goes to
+def bwd_atJump (F A B: class) (.m .g .j .a .w .k .v .u .l .r .x .c .s: set): wff =
+  $ E. m E. g E. j E. a E. w E. k E. v E. u E. l E. r E. x (
+    ((B = yb_state m g j /\ A = bwd_run F k (seq_cons x mz) v l r) /\ ((bwd_mem k m /\ bwd_labels r) /\ bwd_args u g a)) /\ (
+      j = yb_jump w a /\ (x = w32_returnCall (pAdd wb_5 w) /\ v = u) \/
+      E. c E. s (j = yb_jumpInd c a /\ yb_at g c (yb_code s) w) /\
+        (x = w32_returnCallIndirect (pAdd u2 (w32_len u)) /\ E. c (paRem w u100000000 c /\ v = seq_cons (w32_val u20 c) u)))) $;
+--| proc_exit was called, or the module calls itself forever, for an exit code from 126 on
+def bwd_atExit (F A B: class) (.m .g .c .w .k .i .r .l .n: set): wff = $ E. m E. g E. c E. w E. k (
+  (B = yb_state m g (linux_amd64_exit c) /\ yb_at g c (yb_bv u40) w) /\ (
+    bytes_seq k (w32_len k) /\ paLT w (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))) /\ E. i E. r A = w32_pending (w32_importId u2 wp1_module wp1_exit) wp1_exitSig
+      (bytes_one (w32_val u20 w)) mz (w32_store k (bwd_table F) mz) r \/
+    E. l E. r E. n (bwd_labels r /\ A = bwd_run F k (seq_cons (w32_returnCall u4) mz) mz l r))) $;
+--| The bottom is at the op `O`, whose value goes to the name `X`, before the body `J`; the module has the memory `K`, the locals `L` and
+--| the labels `R` for it
+def bwd_atLet (P B M G O X J K L R: class): wff = $ (B = yb_state M G (sxd_term (sx_bLet X O J)) /\ bwd_fits P (sx_bLet X O J) G) /\
+  ((bwd_mem K M /\ bwd_locals L G) /\ bwd_labels R) $;
+--| fd_read or fd_write was called, with the only buffer at address 0 and the count to go to address 8
+def bwd_atCall (P F A B: class) (.m .g .o .x .j .k .l .r .f .a .n .u .p .c .q .d .h .i .z: set): wff =
+  $ E. m E. g E. o E. x E. j E. k E. l E. r E. f E. a E. n E. u E. p E. c E. q E. d E. h E. i E. z (
+    (bwd_atLet P B m g o x j k l r /\
+      ((sxd_op o = wasip1_read f a n /\ (d = mz /\ q = wp1_read) \/ sxd_op o = wasip1_write f a n /\ (d = u1 /\ q = wp1_write)) /\
+        ((yb_at g f (yb_bv u40) u /\ yb_at g a (yb_bv u40) p) /\ yb_at g n (yb_bv u40) c))) /\
+    (((paRem p u100000000 h /\ wp1_word k mz h) /\ (paRem c u100000000 i /\ wp1_word k u4 i)) /\
+      (paRem u u100000000 z /\ A = w32_pending (w32_importId d wp1_module q) wp1_ioSig
+        (seq_cons (w32_val u20 z) (seq_cons (w32_val u20 mz) (seq_cons (w32_val u20 u1) (bytes_one (w32_val u20 u8))))) mz
+        (w32_store k (bwd_table F) mz) (w32_toCaller (bwd_code (bw_count x (bw_body j))) mz l r w32_afterRequest)))) $;
+--| memory.grow is next, for the pages that the octets take
+def bwd_atGrow (P F A B: class) (.m .g .o .x .j .k .l .r .n .c .q: set): wff =
+  $ E. m E. g E. o E. x E. j E. k E. l E. r E. n E. c E. q (bwd_atLet P B m g o x j k l r /\
+    ((sxd_op o = linux_amd64_mmap n /\ (yb_at g n (yb_bv u40) c /\ paLT c u100000000)) /\
+     ((yb_bits u20 q /\ ~ paLT (pMul q u10000) c) /\
+      A = bwd_run F k (seq_cons w32_memoryGrow (bwd_line (sx_Cons sx_wExtend (sx_Cons (sx_wSet x) sx_Nil)))) (bytes_one (w32_val u20 q)) l
+        (seq_cons (w32_label (w32_sig mz mz) mz (bwd_code (bw_address x (bw_body j))) mz) r)))) $;
+--| An ended run is related to every state, as the module may end at a call, in silence
+def bwd_rel (P F: class) (.a .b: set): class = $ relationClass a b (a = mz \/
+  (bwd_atJump F a b \/ bwd_atExit F a b) \/ (bwd_atCall P F a b \/ bwd_atGrow P F a b)) $;
+
+--| The machines, and what the induction over the body `J` says: from the code of `J` the module comes to a state at which it is
+--| compared, or the bottom to one where it is undefined
+def bwd_steps (M F: class): class = $ w32_steps (bwd_module M F) wp1_host $;
+def bwd_bottom (P: class): class = $ yb_step (sxd_prog P) (bwd_words P) $;
+def bwd_bodyOk (M P F J: class) (.a .b .m .g: set): wff = $ A. a A. b A. m A. g (
+  b = yb_state m g (sxd_term J) /\ bwd_atBody P F a m g J -> abp_simAhead (bwd_steps M F) (bwd_bottom P) (bwd_rel P F) a b) $;
+--| `F` are the functions of the program `P`, in a file with at most `M` parameters, which the backend takes
+def bwd_ofImage (M P F: class) (.o: set): wff = $ (sx_isList sxt_BBlock P /\ (M = nat_inc (bw_most P) /\ F = bw_compile P)) /\
+  E. o bw_image P = sx_Some o $;

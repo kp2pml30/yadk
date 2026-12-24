@@ -19,7 +19,7 @@
 		# `know` is for this too
 		(def F local lcrKnow ((A P B L S G K F N T C class)) wff
 			#"(lpcTyped (lclOf A P B) S G K F N /\ lclParts3 A P B) /\ ((lps_way sx_lmExpr A = sx_lyLetrec /\ (lps_word A = sx_lwLetrec /\ lps_names (lps_firsts P) sx_Nil = sx_Some L)) /\ lps_code sx_lmExpr (lclOf A P B) S G K F N = sx_lCode T C)")
-		(theorem F lcrNames ((A P B L S G K F N T C class)) #"lcrKnow A P B L S G K F N T C -> sx_isList (sxt_Option (sxt_List sxt_Nat)) L"
+		(theorem F lcrNames ((A P B L S G K F N T C class)) #"lcrKnow A P B L S G K F N T C -> lpn_isFrame L"
 			`(Lsyl lcoNames (iand (Lsyl lps_firstsTy ,(know 'p 'Lid)) ,(know 'names 'Lid))))
 		(define scope (mp* 'sx_isList_Cons '(Lsyl sx_isList_el lcrNames) (know 'scope 'Lid)))
 		(theorem F lcrLamsTyped ((A P B L S G K F N T C class)) #"lcrKnow A P B L S G K F N T C -> lpcTyped P (sx_Cons L S) sx_Z (sx_B1 sx_Z) (sx_B0 (sx_B1 sx_Z)) N"
@@ -63,10 +63,10 @@
 		(theorem F lcrLetC ((X F O J class)) #"F = O -> yb_let X F J = yb_let X O J" (proof (by congr)))
 		(theorem F lcrScopeSet ((P L S N class) (r z set)) #"xSet (lcrScope P L S N r z)" '(xSetP (xSetP (xSetN tu1) (xSetP lcrLamsSet xSetS)) xSetS))
 		(theorem F lcrGroupScopeC ((M S L R T Z Q class))
-			#"R = Q -> ((((lpn_isScope S /\ sx_isList (sxt_Option (sxt_List sxt_Nat)) L) /\ ((lpn_keys L T /\ lpn_group M L R T (lpr_group R T Z)) /\ lpn_scope M S Z)) -> lpn_scope M (sx_Cons L S) (lpr_group R T Z)) <-> (((lpn_isScope S /\ sx_isList (sxt_Option (sxt_List sxt_Nat)) L) /\ ((lpn_keys L T /\ lpn_group M L Q T (lpr_group Q T Z)) /\ lpn_scope M S Z)) -> lpn_scope M (sx_Cons L S) (lpr_group Q T Z)))"
+			#"R = Q -> ((((lpn_isScope S /\ lpn_isFrame L) /\ ((lpn_keys L T /\ lpn_group M L R T (lpr_group R T Z)) /\ lpn_scope M S Z)) -> lpn_scope M (sx_Cons L S) (lpr_group R T Z)) <-> (((lpn_isScope S /\ lpn_isFrame L) /\ ((lpn_keys L T /\ lpn_group M L Q T (lpr_group Q T Z)) /\ lpn_scope M S Z)) -> lpn_scope M (sx_Cons L S) (lpr_group Q T Z)))"
 			(proof (by congr)))
 		(theorem F lcrGroupScope ((M S L R class) (t z set) (hr #"xSet R"))
-			#"(lpn_isScope S /\ sx_isList (sxt_Option (sxt_List sxt_Nat)) L) /\ ((lpn_keys L t /\ lpn_group M L R t (lpr_group R t z)) /\ lpn_scope M S z) -> lpn_scope M (sx_Cons L S) (lpr_group R t z)"
+			#"(lpn_isScope S /\ lpn_isFrame L) /\ ((lpn_keys L t /\ lpn_group M L R t (lpr_group R t z)) /\ lpn_scope M S z) -> lpn_scope M (sx_Cons L S) (lpr_group R t z)"
 			'(ax_mp tru (!! opsUse r1 (La1i hr) (mpbid (Lsyl lcrGroupScopeC anr) (La1i lpn_groupScope)))))
 		# the names of a group are lambdas of its scope
 		(theorem F lcrGroup ((M L R T Z class)) #"lpn_group M L R T (lpr_group R T Z) -> lpg_group M Z R T" (with-dummies (w1 j1 n1 b1 q1 e1 k1 i1) 'anr))
@@ -94,14 +94,13 @@
 							(iand (iand (Lsyl lcrGroup ,group) (Lsyl sxa_incV ,(know 'f h))) ,(snd run))))))))
 
 		# -- The case
-		(theorem F lcrNotLam ((Q wff) (t e set)) #"lt_isLam (lm_rec t e) -> Q" (proof (by decide)))
 		(def F local lcrMeant ((A P B L S G K F N T C R E class)) wff
 			#"(lcrKnow A P B L S G K F N T C /\ lpn_keys L R) /\ (lcoNamed P (sx_Cons L S) R /\ lcoMeans B (sx_Cons L S) E)")
 		(theorem F lcrMeans ((A P B L S G K F N T C class) (t e set)) #"lcrMeant A P B L S G K F N T C t e -> lcoMeans (lclOf A P B) S (lm_rec t e)"
 			(let* ((h '(Lsyl anl (Lsyl anl anl)))
 					(binds `(Lsyl lpn_groupBinds (iand (iand ,(know 'scope h) (Lsyl lcrNames ,h)) (iand (Lsyl anr (Lsyl anl anl)) anr)))))
 				`(!! iald c1 (exp (Lsyl (lpmRecAt xSetS sxd_trSet xSetS sxd_trSet xSetS sxd_trSet)
-					(iand (Lsyl lclShape (iand ,(know 'parts h) (mpbid ,(snd (fst (snd (snd `(Lsyl lpn_word ,(know 'a h)))))) ,(know 'word h))))
+					(iand (Lsyl lclShape (iand ,(know 'parts h) (mpbid ,(snd (fst (snd `(Lsyl lpn_word ,(know 'a h))))) ,(know 'word h))))
 						(iand (Lsyl (lcoNamedAt (lnBothSet xSetS (lnNamesAll xSetS))) (iand ,(fst (snd 'anl)) ,binds))
 							(Lsyl (lcoMeansAt (lnBothSet xSetS (lnNamesAll xSetS))) (iand ,(snd (snd 'anl)) ,binds)))))))))
 		(def F local lcrAlls ((P B L S K F N R E class)) wff
@@ -128,5 +127,5 @@
 							(list '(e1)
 								(let ((known `(iand ,(fst (up 2)) ,(snd (fst t)))))
 									`(Lsyl (lcoExprIn ,(tset '(3 t1 . e1)))
-										(iand (iand (Lsyl lcrMeans (iand ,known (iand ,(fst (fst t)) ,(fst (fst e))))) (La1i lcrNotLam))
+										(iand (Lsyl lcrMeans (iand ,known (iand ,(fst (fst t)) ,(fst e))))
 											(Lsyl (!! lcrAllOf z1) (iand ,known (iand ,(snd t) ,(snd e)))))))))))))))

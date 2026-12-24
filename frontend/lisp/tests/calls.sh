@@ -7,6 +7,8 @@ cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 "$lisp" -I . frontend/lisp/tests/calls.scm "$dir" "$seed" "$count"
+# every 16th run sweeps the cache, which takes seconds on a large one: these have their own, and so do those of diff.sh
+export XDG_CACHE_HOME=$dir/cache
 wrong=0
 for f in "$dir"/*.scm; do
 	code=0

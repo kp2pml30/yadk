@@ -2,13 +2,14 @@
 # A block is straight code, cut at each op that makes an object: `ref_new` ends a block, and the next one gets the object at
 # position 1, `rt` at 2 and all names so far. The name X of the dialect is at X + 3
 #
-# Refused: an integer of more than 30 bits, 2^27 octets or parameters, a number above 255 among octets, a block that is not there,
-# and a `let` whose name is not the next one. Names and types are not looked at: a program where they are wrong has no meaning
+# Refused: an integer of more than 30 bits, a number above 255 among octets, a block that is not there, a `let` whose name is not the
+# next one, and 2^27 or more octets, constants, parameters, arguments, names of a frame or lambdas of a group. Names and types are not
+# looked at: a program where they are wrong has no meaning
 
 (define-library (frontend lisp lower lower)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
 		(model yair object syntax) (frontend lisp push datum))
-	(export lisp-lower lz-lower lz-no-memory lz-enter lz-apply lz-return)
+	(export lisp-lower lz-lower lz-small lz-no-memory lz-enter lz-apply lz-return)
 	(begin
 		(define-sx lisp-lower (sx-yair-object lisp-datum)
 			# the blocks of runtime.yair that are jumped to
@@ -19,7 +20,8 @@
 
 			(define-fn (lz-any) OTy 'oAny)
 			(define-fn (lz-code) (List OTy) '(Cons oAny (Cons oAny (Cons oAny Nil))))
-			(define-fn (lz-len (l (List t))) Nat (match l ('Nil 0) (('Cons _ r) (nat-inc (lz-len r)))))
+			# a size that the pass takes
+			(define-fn (lz-small (n Nat)) Bool (nat-lt n (nat-pow2 27)))
 			(define-fn (lz-index (x t) (l (List t)) (i Nat)) (Option Nat)
 				(match l ('Nil 'None) (('Cons y r) (if (sx-equal? x y) `(Some ,i) (lz-index x r (nat-inc i))))))
 			(define-fn (lz-in (x t) (l (List t))) Bool (match (lz-index x l 0) ('None 'False) (('Some _) 'True)))
@@ -27,22 +29,25 @@
 
 			# -- Constants: slot I of `rt` has number I of the list CS, in which the parts of a value are before it
 
-			(define-fn (lz-datum (d LDatum) (cs (List LConst))) (List LConst)
+			# all of L in their order, each once
+			(define-fn (lz-adds (l (List t)) (cs (List t))) (List t) (match l ('Nil cs) (('Cons c r) (lz-adds r (lz-add c cs)))))
+			(define-fn (lz-datum (d LDatum)) (List LConst)
 				(match d
-					(('ldPair a r) (lz-add `(lvDatum ,d) (lz-datum r (lz-datum a cs))))
-					(('ldTyped w x) (lz-add `(lvDatum ,d) (lz-datum x (lz-add `(lvDatum (ldSym ,w)) cs))))
-					(_ (lz-add `(lvDatum ,d) cs))))
-			(define-fn (lz-consts (t LTerm) (cs (List LConst))) (List LConst)
+					(('ldPair a r) (list-append (lz-datum a) (list-append (lz-datum r) `(Cons (lvDatum ,d) Nil))))
+					(('ldTyped w x) `(Cons (lvDatum (ldSym ,w)) ,(list-append (lz-datum x) `(Cons (lvDatum ,d) Nil))))
+					(_ `(Cons (lvDatum ,d) Nil))))
+			(define-fn (lz-of-op (o LOp)) (List LConst)
+				(match o (('loConst c) (match c (('lvDatum d) (lz-datum d)) (('lvPrim _) `(Cons ,c Nil)))) (_ 'Nil)))
+			(define-fn (lz-consts (t LTerm)) (List LConst)
 				(match t
-					(('ltLet _ o k)
-						(lz-consts k (match o (('loConst c) (match c (('lvDatum d) (lz-datum d cs)) (('lvPrim _) (lz-add c cs)))) (_ cs))))
-					(('ltBranch _ u v) (lz-consts v (lz-consts u cs)))
-					(_ cs)))
-			(define-fn (lz-all-consts (bs (List LBlock)) (cs (List LConst))) (List LConst)
+					(('ltLet _ o k) (list-append (lz-of-op o) (lz-consts k)))
+					(('ltBranch _ u v) (list-append (lz-consts u) (lz-consts v)))
+					(_ 'Nil)))
+			(define-fn (lz-all-consts (bs (List LBlock))) (List LConst)
 				(match bs
-					('Nil cs)
-					(('Cons ('lbBody _ t) r) (lz-all-consts r (lz-consts t cs)))
-					(('Cons ('lbRest _ _ u) s) (lz-all-consts s (lz-consts u cs)))))
+					('Nil 'Nil)
+					(('Cons ('lbBody _ t) r) (list-append (lz-consts t) (lz-all-consts r)))
+					(('Cons ('lbRest _ _ u) s) (list-append (lz-consts u) (lz-all-consts s)))))
 			# the symbols that runtime.yair knows by their numbers: utf8, pure, bind, op, write, read, fail
 			(define-fn (lz-names) (List (List Nat))
 				'(Cons (Cons 117 (Cons 116 (Cons 102 (Cons 56 Nil)))) (Cons (Cons 112 (Cons 117 (Cons 114 (Cons 101 Nil))))
@@ -52,8 +57,8 @@
 			(define-fn (lz-two (a LDatum) (b LDatum)) LDatum `(ldPair ,a (ldPair ,b ldNil)))
 			# the constants that runtime.yair knows by their slots, with their parts: `(Ok ())` and `(Err io)`
 			(define-fn (lz-known) (List LConst)
-				(lz-datum (lz-two '(ldSym (Cons 69 (Cons 114 (Cons 114 Nil)))) '(ldSym (Cons 105 (Cons 111 Nil))))
-					(lz-datum (lz-two '(ldSym (Cons 79 (Cons 107 Nil))) 'ldNil) 'Nil)))
+				(list-append (lz-datum (lz-two '(ldSym (Cons 79 (Cons 107 Nil))) 'ldNil))
+					(lz-datum (lz-two '(ldSym (Cons 69 (Cons 114 (Cons 114 Nil)))) '(ldSym (Cons 105 (Cons 111 Nil)))))))
 			# the names of the symbols, by their numbers
 			(define-fn (lz-symbols (cs (List LConst)) (ns (List (List Nat)))) (List (List Nat))
 				(match cs
@@ -109,7 +114,7 @@
 			(define-fn (lz-op-cuts (o LOp)) Nat
 				(match o
 					(('loClosure _ _ _) 1)
-					(('loRec ls _) (nat-inc (lz-len ls)))
+					(('loRec ls _) (nat-inc (list-len ls)))
 					(('loFrame _ _) 1)
 					(_ 0)))
 			(define-fn (lz-cuts (t LTerm)) Nat
@@ -121,6 +126,7 @@
 
 			# a body, and the blocks behind its cuts in their order
 			(define-type LzCode (or 'zNone ('zCode OTerm (List OBlock))))
+			(define-fn (lz-if-small (n Nat) (c LzCode)) LzCode (if (lz-small n) c 'zNone))
 			# C goes on in a block of its own with the names of the types TS behind the new object and `rt`, after T
 			(define-fn (lz-cut (t OTerm) (ts (List OTy)) (c LzCode)) LzCode
 				(match c (('zCode u bs) `(zCode ,t (Cons (oBlock (Cons oAny (Cons oAny ,ts)) ,u) ,bs))) (_ 'zNone)))
@@ -128,11 +134,24 @@
 			(define-type LzPlace (or ('zPlace Nat Nat)))
 			(define-fn (lz-place (b Nat) (ps (List LzPlace))) (Option Nat)
 				(match ps ('Nil 'None) (('Cons ('zPlace c p) r) (if (nat-eq b c) `(Some ,p) (lz-place b r)))))
+			# the number B in the rising list L, if it is a new one
+			(define-fn (lz-insert (b Nat) (l (List Nat))) (Option (List Nat))
+				(match l
+					('Nil `(Some (Cons ,b Nil)))
+					(('Cons c r)
+						(if (nat-lt b c) `(Some (Cons ,b ,l))
+							(if (nat-eq b c) 'None (match (lz-insert b r) (('Some s) `(Some (Cons ,c ,s))) ('None 'None)))))))
+			# the numbers of the blocks, rising, if each block has its own
+			(define-fn (lz-numbers (ps (List LzPlace))) (Option (List Nat))
+				(match ps
+					('Nil '(Some Nil))
+					(('Cons ('zPlace b _) r) (match (lz-numbers r) (('Some l) (lz-insert b l)) ('None 'None)))))
 			(define-fn (lz-types (ts (List OTy)) (t OTy)) (List OTy) (list-append ts `(Cons ,t Nil)))
 			(define-fn (lz-heap (kind Nat) (n Nat)) Nat (nat-add #x80000000 (nat-add kind (nat-mul 16 n))))
 
 			# what the word of a closure counts
 			(define-fn (lz-takes (c LCount)) Nat (match c (('lCount r n) (if r (nat-inc (nat-dbl n)) (nat-dbl n)))))
+			(define-fn (lz-params (c LCount)) Nat (match c (('lCount _ n) n)))
 
 			# the T of `lz-term` around the code C, where the op is not a cut: with an op F for the name X; with T' for T
 			(define-fn (lz-with-let (x Nat) (f OOp) (c LzCode)) LzCode
@@ -167,11 +186,10 @@
 							(('Some q)
 								(match (lz-group r (nat-inc i) n (nat-inc l) ts ps c)
 									(('zCode t bs)
-										(let* ((x (lz-to n)) (y (nat-inc x)) (f (nat-pred x)) (p (lz-takes a)))
-											(if (nat-lt p (nat-pow2 28))
+										(let* ((x (lz-to n)) (y (nat-inc x)) (f (nat-pred x)))
+											(lz-if-small (lz-params a)
 												(lz-cut (lz-new 2 8 l n) ts
-													`(zCode ,(lz-tag 1 (lz-heap 3 p) x y (lz-set-code 1 q x (lz-set 1 1 f x (lz-set f i 1 x t)))) ,bs))
-												'zNone)))
+													`(zCode ,(lz-tag 1 (lz-heap 3 (lz-takes a)) x y (lz-set-code 1 q x (lz-set 1 1 f x (lz-set f i 1 x t)))) ,bs)))))
 									(_ 'zNone)))
 							('None 'zNone)))))
 			(define-fn (lz-branch (c Nat) (yes LzCode) (no LzCode)) LzCode
@@ -189,17 +207,17 @@
 									(match o
 										(('loConst v)
 											(match (lz-index v cs 0) (('Some i) (lz-with-num y i (lz-with-let x `(oGet 2 ,y) c))) ('None 'zNone)))
-										(('loVar g i j) (lz-with-var i (lz-to g) j x y c))
+										(('loVar g i j) (lz-if-small j (lz-with-var i (lz-to g) j x y c)))
 										(('loClosure a b g)
-											(let ((p (lz-takes a)))
-												(if (nat-lt p (nat-pow2 28))
-													(lz-cut (lz-new 2 8 l n) ts (lz-made (lz-heap 3 p) (lz-place b ps) `(Cons ,g Nil) n c))
-													'zNone)))
+											(lz-if-small (lz-params a)
+												(lz-cut (lz-new 2 8 l n) ts (lz-made (lz-heap 3 (lz-takes a)) (lz-place b ps) `(Cons ,g Nil) n c))))
 										(('loRec ls g)
-											(lz-cut (lz-new (nat-inc (lz-len ls)) 8 l n) ts
-												(lz-frame g n (lz-group ls 1 (nat-inc n) (nat-inc l) (lz-types ts 'oAny) ps c))))
+											(lz-if-small (list-len ls)
+												(lz-cut (lz-new (nat-inc (list-len ls)) 8 l n) ts
+													(lz-frame g n (lz-group ls 1 (nat-inc n) (nat-inc l) (lz-types ts 'oAny) ps c)))))
 										(('loFrame b as)
-											(lz-cut (lz-new (nat-inc (lz-len as)) 8 l n) ts (lz-made (lz-heap 13 0) (lz-place b ps) as n c)))
+											(lz-if-small (list-len as)
+												(lz-cut (lz-new (nat-inc (list-len as)) 8 l n) ts (lz-made (lz-heap 13 0) (lz-place b ps) as n c))))
 										(('loIsFalse v)
 											(let ((w (nat-inc y)))
 												(lz-with-num y 0 (lz-with-let w `(oLoad 8 ,(lz-to v) ,y) (lz-with-num y 13 (lz-with-let x `(oB (bEq ,w ,y)) c))))))))
@@ -207,11 +225,12 @@
 						(('ltBranch c u v) (lz-branch (lz-to c) (lz-term u n ts l ps cs) (lz-term v n ts (nat-add l (lz-cuts u)) ps cs)))
 						(('ltReturn k v) `(zCode (oJump ,(lz-return) (Cons ,(lz-to v) (Cons ,(lz-to k) (Cons 2 Nil)))) Nil))
 						(('ltApply f as k)
-							(lz-cut (lz-new (nat-add 2 (lz-len as)) 8 l n) ts
-								`(zCode
-									,(lz-tag 1 (lz-heap 9 (lz-len as)) x y
-										(lz-fill as 1 x `(oJump ,(lz-apply) (Cons ,(lz-to f) (Cons 1 (Cons ,(lz-to k) (Cons 2 Nil)))))))
-									Nil))))))
+							(lz-if-small (list-len as)
+								(lz-cut (lz-new (nat-add 2 (list-len as)) 8 l n) ts
+									`(zCode
+										,(lz-tag 1 (lz-heap 9 (list-len as)) x y
+											(lz-fill as 1 x `(oJump ,(lz-apply) (Cons ,(lz-to f) (Cons 1 (Cons ,(lz-to k) (Cons 2 Nil)))))))
+										Nil)))))))
 
 			# -- Blocks
 
@@ -222,7 +241,7 @@
 			(define-type LzEntry (or ('zEntry Nat LTerm Nat)))
 			# the number of a block, its body and how many names this has
 			(define-fn (lz-entry (b LBlock)) LzEntry
-				(match b (('lbBody i t) `(zEntry ,i ,t 2)) (('lbRest j l u) `(zEntry ,j ,u ,(nat-add 3 (lz-len l))))))
+				(match b (('lbBody i t) `(zEntry ,i ,t 2)) (('lbRest j l u) `(zEntry ,j ,u ,(nat-add 3 (list-len l))))))
 			(define-fn (lz-places (bs (List LBlock)) (p Nat)) (List LzPlace)
 				(match bs
 					('Nil 'Nil)
@@ -239,7 +258,7 @@
 					(('Cons b r)
 						(match (lz-entry b)
 							(('zEntry _ t n)
-								(match (lz-block b n (lz-term t n (lz-anys n) (nat-inc p) ps cs))
+								(match (lz-if-small n (lz-block b n (lz-term t n (lz-anys n) (nat-inc p) ps cs)))
 									(('zCode u ds)
 										(match (lz-blocks r (nat-inc (nat-add p (lz-cuts t))) ps cs)
 											(('Some os) `(Some (Cons (oBlock ,(lz-code) ,u) ,(list-append ds os))))
@@ -273,9 +292,9 @@
 					(('lvDatum ('ldPair a r)) (lz-of-two 1 a r cs k))
 					(('lvDatum ('ldTyped w x)) (lz-of-two 7 `(ldSym ,w) x cs k))
 					(('lvDatum ('ldBytes l))
-						(let ((n (lz-len l)))
+						(let ((n (list-len l)))
 							(if (lz-are-octets l)
-								(if (nat-lt n (nat-pow2 27)) `(zMade 0 ,(nat-add 16 (nat-shl (nat-shr n 3) 3)) ,(lz-tag 1 (lz-heap 5 n) 3 4 (lz-octets l 8 0 0 k))) 'zBad)
+								(if (lz-small n) `(zMade 0 ,(nat-add 16 (nat-shl (nat-shr n 3) 3)) ,(lz-tag 1 (lz-heap 5 n) 3 4 (lz-octets l 8 0 0 k))) 'zBad)
 								'zBad)))
 					(_ (match (lz-word c ns) (('Some w) `(zMade 0 8 ,(lz-tag 1 w 3 4 k))) ('None 'zBad)))))
 			(define-type LzStart (or 'zStop ('zStart OTerm (List OBlock))))
@@ -296,9 +315,9 @@
 				(match l ('Nil 'Nil) (('Cons x r) (match r ('Nil 'Nil) (_ `(Cons ,x ,(lz-but-last r)))))))
 			# RUN are the blocks of runtime.yair. The block that takes the place of the last one makes `rt`, with the buffer's address
 			(define-fn (lz-lower (run (List OBlock)) (q (List LBlock))) (Option (List OBlock))
-				(let* ((kept (lz-but-last run)) (l (lz-len kept)) (cs (lz-all-consts q (lz-known))) (n (lz-len cs)) (p (nat-add l (nat-add 2 n)))
-						(ps (lz-places q p)))
-					(match (lz-place 0 ps)
+				(let* ((kept (lz-but-last run)) (l (list-len kept)) (cs (lz-adds (list-append (lz-known) (lz-all-consts q)) 'Nil)) (n (list-len cs))
+						(p (nat-add l (nat-add 2 n))) (ps (lz-places q p)))
+					(match (if (lz-small n) (match (lz-numbers ps) (('Some _) (lz-place 0 ps)) ('None 'None)) 'None)
 						(('Some e)
 							(match (lz-start cs 0 (nat-add 2 l) e cs (lz-symbols cs (lz-names)))
 								(('zStart t bs)

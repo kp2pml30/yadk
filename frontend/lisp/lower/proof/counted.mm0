@@ -1,0 +1,6 @@
+import "numbered.mm0";
+import "argnames.mm0";
+import "../../push/dec.mm0";
+--| The names of the arguments of a call, as the dialect lists them
+theorem lz_listedArgs (L: class): $ sx_isList sxt_Nat L /\ paLT (natv (list_len L)) u8000000 ->
+  lz_callArgs (sxd_from1 (sxd_nats L)) (lpd_list L) (natv (list_len L)) $;

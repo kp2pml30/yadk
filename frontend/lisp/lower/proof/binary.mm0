@@ -1,0 +1,13 @@
+import "pairs.mm0";
+import "same.mm0";
+import "arith.mm0";
+import "octet.mm0";
+--| The primitives of 2 arguments: the block `binary` with the number `i` and the objects `x` and `y` of the values `a` and `b`,
+--| whose words are `v` and `w`, gets to `return` with a value of the row of `i`, or to an error where `i` has no row for them
+theorem lz_binary (U I T P Y C L H M G W: class) (s c k z x y a b v w i: set):
+  $ ((lz_ready U I T P Y C L W /\ lz_asks W s c (lz_binaryOf i a b)) /\
+      (((lz_world U Y C L H M z /\ lz_cont Y C H k c) /\ (lz_oneName Y /\ lz_oneNumber Y)) /\
+        (((lz_rep Y C H x a /\ lz_word H x v) /\ (lz_rep Y C H y b /\ lz_word H y w)) /\ pNat i))) /\
+      (((skv_is G u1 (pr (yb_bv u40) i) /\ skv_is G u2 (pr yo_any x)) /\ (skv_is G (Tb1 u1) (pr yo_any y) /\ skv_is G u4 (pr (yb_bv u40) v))) /\
+      ((skv_is G (Tb1 u2) (pr (yb_bv u40) w) /\ skv_is G (Tb0 (Tb1 u1)) (pr yo_any k)) /\ skv_is G (Tb1 (Tb1 u1)) (pr yo_any z))) ->
+    lz_goes U I T P Y C L H M G lzb_15 s $;

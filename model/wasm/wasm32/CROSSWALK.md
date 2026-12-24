@@ -38,6 +38,21 @@ rule families to definitions, not theorems or a claim of equivalence to Wasm 3.0
   continuation, not a store snapshot. `w32_afterStart` and `w32_afterRequest`
   are distinct root continuations.
 
+## Binary format
+
+`wb_module O M` (`binary.mm0`): the octets `O` are the module `M`. A definition per
+item of the [grammar][binmodules]; it takes a part of the format, and a file
+with anything else has no module, so no traces by `wasm_traces` (`file.mm0`).
+
+| Family | Pinned source | Realization and choices |
+|---|---|---|
+| Values (`binary.mm0`) | [Integers, lists, names][binvalues] | `wb_u`, `wb_i`, `wb_list`, `wb_name`. LEB128 of any length that the grammar takes. The pinned `BsN(N)` goes on with `BuN(N-7)`, which would give no negative number of 2 octets or more; `wb_i` goes on with `BsN(N-7)`, as the prose says. Names have octets below 128 only, for which UTF-8 is the identity. |
+| Types, limits and sections (`binary.mm0`) | [Types][bintypes], [modules][binmodules] | `wb_valtype`, `wb_functype`, `wb_section`, `wb_module` and an item each. The sections 1, 2, 3, 4, 5, 7, 9 and 10, all present; no custom, tag, global, start, data or data count section. 1 table of `funcref` and 1 memory, both without a maximum; imports of functions only; element segments of form 0 with an `i32.const` for the offset. |
+| Code (`binary.mm0`) | [Instructions][bininstr], [locals][binarylocals] | `wb_instr`, `wb_codeRule`, `wb_func`. `if` has the empty type and an `else`. That the locals of a function are fewer than 2^32 is not asked here but by `w32_bodyOk`. |
+
+`elab/tests/wasm-binary.sh` compares a decoder that follows the definitions with
+wasm-tools.
+
 ## Raw execution
 
 | Family | Pinned source | Realization and choices |
@@ -138,9 +153,10 @@ resolution traps before any exhaustion choice.
 
 ## Boundaries and future obligations
 
-The input is normalized before this machine: no binary or text decoding, no
-constant-expression evaluator, no dynamic linker or general instance graph, and
-no reentrant or repeated external invocation protocol. There is at most one
+The input is normalized before this machine: no text decoding, a binary one only
+for the files of `binary.mm0`, no constant-expression evaluator, no dynamic
+linker or general instance graph, and no reentrant or repeated external
+invocation protocol. There is at most one
 memory32 and one fixed nullable function-index table, both implicitly index 0.
 Only function imports are modeled. Floating point, SIMD/relaxed SIMD, threads
 and atomics, memory64/multi-memory and other table indices are out of scope.
@@ -215,6 +231,10 @@ not those tags. This stage does not formalize or prove such a refinement.
 [vseqprose]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/document/core/valid/instructions.rst#L1357-L1366
 [valstack]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/document/core/appendix/algorithm.rst#L144-L164
 [namesidx]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/1.1-syntax.values.spectec#L85-L114
+[binvalues]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/5.1-binary.values.spectec#L7-L77
+[bintypes]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/5.2-binary.types.spectec#L7-L102
+[bininstr]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/5.3-binary.instructions.spectec#L7-L351
+[binmodules]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/5.4-binary.modules.spectec#L9-L175
 [binarylocals]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/5.4-binary.modules.spectec#L123-L131
 [binarybrtable]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/5.3-binary.instructions.spectec#L31-L39
 [typegroups]: https://github.com/WebAssembly/spec/blob/9d36019973201a19f9c9ebb0f10828b2fe2374aa/specification/wasm-3.0/1.2-syntax.types.spectec#L103-L123

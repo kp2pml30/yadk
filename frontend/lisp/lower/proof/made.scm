@@ -17,7 +17,6 @@
 		(define V 'xSetS)
 
 		(define new-text #"(lz_grows H G /\ ~ E. v pr o v e. H) /\ A. a A. v (pr a v e. G -> a = o \/ pr a v e. H)")
-		(def F lz_newIn ((H G class) (o set) (dummy a v set)) wff new-text)
 		(theorem F lzNewE ((H G class) (o set) (bound a v set)) (str "lz_newIn H G o -> " new-text) 'Lid)
 		(theorem F lzNewI ((H G class) (o set) (bound a v set)) (str new-text " -> lz_newIn H G o") 'Lid)
 		(theorem F lzNewC ((H G I class) (o set)) #"G = I -> (lz_newIn H G o <-> lz_newIn H I o)" (proof (by congr)))
@@ -96,14 +95,14 @@
 
 		(theorem F lzRepInKeep ((Y C H G X P W class)) #"lz_grows H G -> lz_repIn Y C H X P W -> lz_repIn Y C G X P W"
 			(named '(!! eximd q1 (animd lzSlotKeep lz_repKeep))))
-		(def F local lzBufferAt ((H M Z class) (dummy u set)) wff #"E. u (lz_buffer M u /\ lz_word H Z u)")
-		(theorem F lzBufferKeep ((H G M Z class)) #"lz_grows H G -> lzBufferAt H M Z -> lzBufferAt G M Z" (named '(!! eximd q1 (anim2d lzWordKeep))))
+		(def F local lzBufferAt ((U H M Z class) (dummy u set)) wff #"E. u (pr M u e. U /\ lz_word H Z u)")
+		(theorem F lzBufferKeep ((U H G M Z class)) #"lz_grows H G -> lzBufferAt U H M Z -> lzBufferAt U G M Z" (named '(!! eximd q1 (anim2d lzWordKeep))))
 		(def F local lzHasAll ((Y C L H Z class) (dummy i v set)) wff #"A. i A. v (pr i v e. L -> lz_repIn Y C H Z i v)")
 		(theorem F lzHasAllKeep ((Y C L H G Z class)) #"lz_grows H G -> lzHasAll Y C L H Z -> lzHasAll Y C L G Z"
 			(named '(!! alimd q1 (!! alimd q2 (imim2d lzRepInKeep)))))
-		(theorem F lzWorldIn ((Y C L H M Z class)) #"lz_world Y C L H M Z <-> (lz_storeOnce H /\ lz_storeOk H) /\ (lzBufferAt H M Z /\ lzHasAll Y C L H Z)" '(ibii Lid Lid))
-		(theorem F pub lz_worldKeep ((Y C L H G M Z class))
-			#"(lz_world Y C L H M Z /\ lz_grows H G) /\ (lz_storeOnce G /\ lz_storeOk G) -> lz_world Y C L G M Z"
+		(theorem F lzWorldIn ((U Y C L H M Z class)) #"lz_world U Y C L H M Z <-> (lz_storeOnce H /\ lz_storeOk H) /\ (lzBufferAt U H M Z /\ lzHasAll Y C L H Z)" '(ibii Lid Lid))
+		(theorem F pub lz_worldKeep ((U Y C L H G M Z class))
+			#"(lz_world U Y C L H M Z /\ lz_grows H G) /\ (lz_storeOnce G /\ lz_storeOk G) -> lz_world U Y C L G M Z"
 			(let ((old (λ (step) `(snd (Lsyl (bi1i lzWorldIn) ,(fst 'anl))))) (w (snd `(Lsyl (bi1i lzWorldIn) ,(fst 'anl)))))
 				`(Lsyl (bi2i lzWorldIn) (iand anr (iand
 					(Lmpd ,(fst w) (Lsyl lzBufferKeep ,(snd 'anl)))

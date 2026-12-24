@@ -42,7 +42,7 @@
 		(theorem F lzMemberC ((C D H I X Y J K N M A B class))
 			#"C = D /\ (H = I /\ (X = Y /\ (J = K /\ (N = M /\ A = B)))) -> (lz_member C H X J N A <-> lz_member D I Y K M B)" (proof (by congr)))
 		(theorem F lzArgsC ((N M class)) #"N = M -> lz_isArgs N = lz_isArgs M" (proof (by congr)))
-		(theorem F lzBlockC ((N M class)) #"N = M -> lz_ofBlock N = lz_ofBlock M" (proof (by congr)))
+		(theorem F lzBlockC ((N M class)) #"N = M -> lz_ofBody N = lz_ofBody M" (proof (by congr)))
 
 		# -- A value
 
@@ -58,7 +58,7 @@
 		(def F local lzOver ((I H X R G class) (dummy h set)) wff #"E. h (ll_within R G h /\ lzHasEnv I H X u1 h)")
 		(theorem F lzClosureRow ((Y C H I class) (x n b r g set))
 			(flat #"lz_valueRow Y C H I (lz_mValue x (lm_clo n b r g)) ->
-				(lz_takes H x n /\ lz_codeIn C H x mz (lz_ofBlock b)) /\ lzOver I H x r g") shut)
+				(lz_takes H x n /\ lz_codeIn C H x mz (lz_ofBody b)) /\ lzOver I H x r g") shut)
 		(theorem F lzOverRep ((Y C H X R G class) (bound h set)) #"lzOver (lz_known Y C H) H X R G -> E. h (ll_within R G h /\ lz_envIn Y C H X u1 h)"
 			'(!! eximi h (ax_mp lzHasEnvRep anim2)))
 		# by the row ROW, for the value that is the set SET
@@ -72,7 +72,7 @@
 			(by-row 'lz_repOpenAt 'lzBytesRow (tset '(4 . v))))
 		(theorem F pub lz_closureAt ((Y C H class) (x n b r g set) (bound h set))
 			(flat #"lz_rep Y C H x (lm_clo n b r g) ->
-				(lz_takes H x n /\ lz_codeIn C H x mz (lz_ofBlock b)) /\ E. h (ll_within r g h /\ lz_envIn Y C H x u1 h)")
+				(lz_takes H x n /\ lz_codeIn C H x mz (lz_ofBody b)) /\ E. h (ll_within r g h /\ lz_envIn Y C H x u1 h)")
 			`(Lsyl (ax_mp (!! lzOverRep h) anim2) ,(by-row 'lz_repOpenAt 'lzClosureRow (tset '(3 (n . b) r . g)))))
 
 		# -- An environment
@@ -157,7 +157,7 @@
 											(Lmpd (mpbid (Lsyl lzPlaceC (iand ,(eq 'r) (iand ,refl (iand ,refl ,refl)))) ,(snd (up 4)))
 												(Lsyl (!! lzMembersE j n b) ,(snd 'anr))))))))))))
 		(theorem F lzCloStep ((Y C H class) (i x z c n b r g x1 y1 set))
-			(flat #"(((((lz_slot H z mz c /\ lz_code C (lz_ofBlock b) c) /\ (lz_takes H z n /\ lz_slot H z u1 x)) /\ ~ r = mz) /\
+			(flat #"(((((lz_slot H z mz c /\ lz_code C (lz_ofBody b) c) /\ (lz_takes H z n /\ lz_slot H z u1 x)) /\ ~ r = mz) /\
 				x1 = lz_mEnv x (lm_pair (ll_group r) g)) /\ y1 = lz_mValue z (lm_clo n b r g)) /\ x1 es. i -> lzRow Y C H i y1")
 			'(:steps (by decide lz_word lz_takes lz_slot lz_octets lz_code (same lzWordC lzSlotC lzOctetsC lzCodeC lzTakesC lzBlockC))))
 		(theorem F lzSome ((R A class)) #"A e. R -> ~ R = mz" '(Lsyl inot (exp (Lsyl xNone (iand anr anl)))))

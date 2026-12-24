@@ -32,16 +32,23 @@
 		(theorem F rxBut ((T A R class) (bound h e f set)) #"yl_onceBut T A R -> pr e h e. T /\ pr f h e. T -> pr e f e. A \/ (yl_eventOf mz R e /\ yl_eventOf mz R f)" (named (all-of '(h e f) 'Lid)))
 		(theorem F rxTurn ((T Q R class) (bound g u set)) #"yl_turns T Q R -> pr g u e. T -> (yl_eventOf mz R g <-> tuPend Q u)" (named (all-of '(g u) 'Lid)))
 
+		# T has the earlier part of each of its histories
+		(def F local rxTail ((T class) (dummy e h set)) wff #"A. e A. h (pr e h e. T -> h ec. T)")
+		(theorem F rxTl ((T class) (e h set)) #"rxTail T /\ pr e h e. T -> h ec. T"
+			(named (wits `((e1 ,V) (h1 ,V)) `(mpbid (Lsyl xClel (Lsyl (bi1i mSetEq) ,(at 2 2)))
+				(Lmpd (sylc xElL ,(sym (cong2 (at 2 1) (at 2 2))) ,(snd (up 2))) ,(all-of '(e1 h1) (fst (up 2))))))))
+		(theorem F rxTraces ((I S class)) #"rxTail (traces I S)" (named '(!! ax_gen e1 (!! ax_gen h1 traces_tail))))
 		# G has the premises for the histories T of the client
 		(def F local rxGiven ((T Q R C B A class)) wff
-			#"((yl_onceBut T A R /\ yl_turns T Q R) /\ (yl_split Q R /\ yl_exact Q R A)) /\ (yl_rowsFor Q R C B /\ yl_fixed (yl_or C B) A mz)")
+			#"(((yl_onceBut T A R /\ yl_turns T Q R) /\ (yl_split Q R /\ yl_exact Q R A)) /\ (yl_rowsFor Q R C B /\ yl_fixed (yl_or C B) A mz)) /\ rxTail T")
 		(define G "rxGiven T Q R C B A")
-		(define (g-once p) (fst (fst (fst p))))
-		(define (g-turns p) (snd (fst (fst p))))
-		(define (g-split p) (fst (snd (fst p))))
-		(define (g-exact p) (snd (snd (fst p))))
-		(define (g-rows p) (fst (snd p)))
-		(define (g-fixed p) (snd (snd p)))
+		(define (g-once p) (fst (fst (fst (fst p)))))
+		(define (g-turns p) (snd (fst (fst (fst p)))))
+		(define (g-split p) (fst (snd (fst (fst p)))))
+		(define (g-exact p) (snd (snd (fst (fst p)))))
+		(define (g-rows p) (fst (snd (fst p))))
+		(define (g-fixed p) (snd (snd (fst p))))
+		(define g-tail snd)
 		# after the history u, and d below since then: the interface may do g, or a row has x
 		(def F local rxAsk ((Q R B U D E class) (dummy f t set)) wff #"yl_eventOf Q mz E \/ yl_eventOf mz R E /\ A. f A. t (U = pr f t -> pr f (pr D E) e. B)")
 		(def F local rxRow ((C U D E class) (dummy f t set)) wff #"E. f E. t (U = pr f t /\ pr f (pr D E) e. C)")
@@ -161,11 +168,11 @@
 		(theorem F rxSameB ((T Q R C B A class) (x y w v set)) (str G BB "x y v /\\ rxIn T v)) -> w = v")
 			(cases (λ (e f in1 in2) (to (snd e) (snd f))) (λ (e f) (to (snd e) (snd f)))))
 		# the parts of an earlier state
-		(theorem F rxTailA ((I S Q R B class) (g y w set)) #"rxA Q R B g y w /\ rxIn (traces I S) w -> rxIn (traces I S) y"
-			(named (uses '(u l d) 'anl (ex '(u l d) `(iand ,(fst (fst 'anr)) (Lsyl traces_tail (Lsyl ,in-a (iand ,(snd 'anl) ,(snd (fst 'anr)))))))))) 
-		(theorem F rxTailB ((I S Q R C class) (x y w set)) #"rxB Q R C x y w /\ rxIn (traces I S) w -> rxIn (traces I S) y"
-			(named (uses '(u l d) 'anl (ex '(u l d) `(iand ,(fst 'anr) ,(split (snd 'anr)
-				`(Lsyl traces_tail (Lsyl ,in-both (iand ,(snd (up 2)) ,(snd 'anr)))) `(Lsyl ylMem (iand ,same (Lsyl ,in-row (iand ,(snd (up 2)) ,(snd 'anr)))))))))))
+		(theorem F rxTailA ((T Q R B class) (g y w set)) #"rxTail T /\ (rxA Q R B g y w /\ rxIn T w) -> rxIn T y"
+			(named (uses '(u l d) (fst 'anr) (ex '(u l d) `(iand ,(fst (fst 'anr)) (Lsyl rxTl (iand ,(fst 'anl) (Lsyl ,in-a (iand ,(snd (snd 'anl)) ,(snd (fst 'anr))))))))))) 
+		(theorem F rxTailB ((T Q R C class) (x y w set)) #"rxTail T /\ (rxB Q R C x y w /\ rxIn T w) -> rxIn T y"
+			(named (uses '(u l d) (fst 'anr) (ex '(u l d) `(iand ,(fst 'anr) ,(split (snd 'anr)
+				`(Lsyl rxTl (iand ,(fst (up 2)) (Lsyl ,in-both (iand ,(snd (snd (up 2))) ,(snd 'anr))))) `(Lsyl ylMem (iand ,same (Lsyl ,in-row (iand ,(snd (snd (up 2))) ,(snd 'anr)))))))))))
 		(theorem F rxLA ((Q R B L class) (g y w set) (hL #"xSet L")) #"rxA Q R B g y w -> (rxL y L <-> rxL w L)"
 			(named (uses '(u l d) 'Lid
 				# l = L, from an equation of either end at depth 5
@@ -204,27 +211,26 @@
 		(theorem F rxInC ((T Y Z class)) #"Y = Z -> (rxIn T Y <-> rxIn T Z)" (proof (by congr)))
 		(def F local rxHad ((T class) (a set) (dummy y set)) class #"{y | rxIn T y -> rxIn T a}")
 		(theorem F rxDownAt ((T class) (a y set)) #"y ec. rxHad T a <-> (rxIn T y -> rxIn T a)" `(!! mBeta x (imeq1d (Lsyl rxInC ,eq))))
-		(theorem F rxDownS ((I S Q R B class) (a set) (bound v w set))
-			#"(T. /\ v ec. rxHad (traces I S) a) /\ iterEdge v w (rxAdds Q R B) -> w ec. rxHad (traces I S) a"
+		(theorem F rxDownS ((T Q R B class) (a set) (bound v w set))
+			#"(rxTail T /\ v ec. rxHad T a) /\ iterEdge v w (rxAdds Q R B) -> w ec. rxHad T a"
 			(named `(Lsyl (bi2i rxDownAt) (exp ,(uses '(g) `(Lsyl (bi1i (!! rxAddsAt g)) ,(snd 'anl))
-				`(Lmpd (Lsyl rxTailA (iand anr ,(snd (up 1)))) (Lsyl (bi1i rxDownAt) ,(snd (fst (fst (up 1)))))))))))
-		(theorem F rxDown ((I S Q R B class) (a y set)) #"io_chain a (rxAdds Q R B) y /\ rxIn (traces I S) y -> rxIn (traces I S) a"
-			(named `(Lmpd anr (Lsyl (bi1i rxDownAt) (Lsyl (!! ioInd v w rxDownS) (iand (iand (La1i tru) (Lsyl (bi2i rxDownAt) (La1i Lid))) anl))))))
-		(define T "(traces I S)")
-		(define GT "rxGiven (traces I S) Q R C B A")
+				`(Lmpd (Lsyl rxTailA (iand ,(fst (fst (fst (up 1)))) (iand anr ,(snd (up 1))))) (Lsyl (bi1i rxDownAt) ,(snd (fst (fst (up 1)))))))))))
+		(theorem F rxDown ((T Q R B class) (a y set)) #"rxTail T /\ (io_chain a (rxAdds Q R B) y /\ rxIn T y) -> rxIn T a"
+			(named `(Lmpd ,(snd 'anr) (Lsyl (bi1i rxDownAt) (Lsyl (!! ioInd v w rxDownS) (iand (iand anl (Lsyl (bi2i rxDownAt) (La1i Lid))) ,(fst 'anr)))))))
+		(define GT "rxGiven T Q R C B A")
 		# from y, where the interface may do g, or x may happen below
-		(theorem F rxGrow ((I S Q R C B A class) (g y w z set))
-			(str GT " /\\ ((io_chain y (rxAdds Q R B) z /\\ rxIn (traces I S) z) /\\ (rxA Q R B g y w /\\ rxIn (traces I S) w)) -> z = y \\/ io_chain w (rxAdds Q R B) z")
+		(theorem F rxGrow ((T Q R C B A class) (g y w z set))
+			(str GT " /\\ ((io_chain y (rxAdds Q R B) z /\\ rxIn T z) /\\ (rxA Q R B g y w /\\ rxIn T w)) -> z = y \\/ io_chain w (rxAdds Q R B) z")
 			(named (split-ex `(Lsyl (!! ylHead t) ,(fst (fst (snd 'Lid)))) '(orld anr) '(t)
 				(uses '(h) `(Lsyl (bi1i (!! rxAddsAt h)) ,(fst 'anr))
 					`(orrd (mpbid (Lsyl ylChainL (Lsyl (bi1i mSetEq) (Lsyl rxSameA (iand ,(fst (up 2)) (iand
-						(iand anr (Lsyl rxDown (iand ,(snd (at 2 1)) ,(snd (fst (snd (up 2))))))) ,(snd (snd (up 2)))))))) ,(snd (at 2 1))))))))
-		(theorem F rxStay ((I S Q R C B A class) (x y v z set))
-			(str GT " /\\ ((io_chain y (rxAdds Q R B) z /\\ rxIn (traces I S) z) /\\ (rxB Q R C x y v /\\ rxIn (traces I S) v)) -> z = y")
+						(iand anr (Lsyl rxDown (iand ,(g-tail (fst (up 2))) (iand ,(snd (at 2 1)) ,(snd (fst (snd (up 2)))))))) ,(snd (snd (up 2)))))))) ,(snd (at 2 1))))))))
+		(theorem F rxStay ((T Q R C B A class) (x y v z set))
+			(str GT " /\\ ((io_chain y (rxAdds Q R B) z /\\ rxIn T z) /\\ (rxB Q R C x y v /\\ rxIn T v)) -> z = y")
 			(named (split-ex `(Lsyl (!! ylHead t) ,(fst (fst (snd 'Lid)))) 'anr '(t)
 				(uses '(h) `(Lsyl (bi1i (!! rxAddsAt h)) ,(fst 'anr))
 					`(Lsyl rxClash (iand ,(fst (up 2)) (iand
-						(iand anr (Lsyl rxDown (iand ,(snd (at 2 1)) ,(snd (fst (snd (up 2))))))) ,(snd (snd (up 2))))))))))
+						(iand anr (Lsyl rxDown (iand ,(g-tail (fst (up 2))) (iand ,(snd (at 2 1)) ,(snd (fst (snd (up 2)))))))) ,(snd (snd (up 2))))))))))
 
 		# The states W that rows reach
 		(define W "yl_rowsAt Q R C B")
@@ -293,19 +299,19 @@
 						(Lsyl (bi2i rxLastAt) (iand ,(snd (fst 'anr)) (exp (sylc absurd (La1i (xPairNe ,V)) (Lsyl (rxZeroL ,S2) (iand ,(fst (fst (at 2 1))) anr))))))) ,(snd 'anr)))))))))
 
 		# 2 states with 1 history below are on 1 run of the interface
-		(define GI (str "(" GT " /\\ v ec. rxLine (traces I S) Q R C B)"))
+		(define GI (str "(" GT " /\\ v ec. rxLine T Q R C B)"))
 		(define (ih d l z v-l v-in z-w z-l z-in)
 			`(Lmpd (iand (iand ,v-l ,v-in) (iand ,z-w (iand ,z-l ,z-in))) ,(all-of (list l z) `(Lsyl anr (Lsyl (bi1i (!! rxLineAt ,l ,z)) ,(snd (fst (up d))))))))
 		(define (gt d) (fst (fst (up d))))
-		(theorem F rxLineS ((I S Q R C B A class) (bound v w set))
-			(str GI " /\\ iterEdge v w (yl_rowsEdge Q R C B) -> w ec. rxLine (traces I S) Q R C B")
+		(theorem F rxLineS ((T Q R C B A class) (bound v w set))
+			(str GI " /\\ iterEdge v w (yl_rowsEdge Q R C B) -> w ec. rxLine T Q R C B")
 			(let ((w-l (λ (d) (fst (fst (at d 3))))) (w-in (λ (d) (snd (fst (at d 3))))) (z-w (λ (d) (fst (snd (at d 3))))) (z-l (λ (d) (fst (snd (snd (at d 3)))))) (z-in (λ (d) (snd (snd (snd (at d 3))))))
 					(row (λ (d) (at d 2))))
 				# depth 1 is the edge of the relation, 2 the row, 3 what is given for w and z1
 				(named `(Lsyl (bi2i (!! rxLineAt l1 z1)) (iand (Lsyl rwS (iand (Lsyl anl (Lsyl (bi1i (!! rxLineAt l1 z1)) ,(snd 'anl))) anr))
 					(!! iald l1 (!! iald z1 ,(el `(Lsyl (!! rxEdge g x1) anr) (el-or
 						(el-ex '(g) (leaf (note 'Lid `(exp
-							,(split (ih 3 'l1 'z1 `(mpbird (Lsyl (rxLA ,V) ,(snd (row 3))) ,(w-l 3)) `(Lsyl rxTailA (iand ,(snd (row 3)) ,(w-in 3))) (z-w 3) (z-l 3) (z-in 3))
+							,(split (ih 3 'l1 'z1 `(mpbird (Lsyl (rxLA ,V) ,(snd (row 3))) ,(w-l 3)) `(Lsyl rxTailA (iand ,(g-tail (gt 3)) (iand ,(snd (row 3)) ,(w-in 3)))) (z-w 3) (z-l 3) (z-in 3))
 								(split `(Lsyl rxGrow (iand ,(gt 4) (iand (iand anr ,(z-in 4)) (iand ,(snd (row 4)) ,(w-in 4)))))
 									`(orrd (Lsyl ioRS (iand (Lsyl ioR0 ,(sym 'anr)) (Lsyl rxAddsI ,(snd (row 5))))))
 									'(orld anr))
@@ -313,17 +319,17 @@
 						(el-ex '(x1) (leaf (note 'Lid `(exp
 							,(uses '(k1) `(Lsyl (!! rxLB k1 ,V) (iand ,(snd (row 3)) ,(w-l 3)))
 								(uses '(a b) `(Lsyl rxLastOf (iand ,(z-w 4) (mpbid (Lsyl rxLC ,(fst (at 4 4))) ,(z-l 4))))
-									(note `(Lsyl rxDown (iand ,(snd (snd (at 5 5))) ,(z-in 5)))
-										(note `(Lsyl rxTailB (iand ,(fst (snd (at 6 5))) anr))
-											(note `(Lsyl rxTailB (iand ,(snd (row 7)) ,(w-in 7)))
+									(note `(Lsyl rxDown (iand ,(g-tail (gt 5)) (iand ,(snd (snd (at 5 5))) ,(z-in 5))))
+										(note `(Lsyl rxTailB (iand ,(g-tail (gt 6)) (iand ,(fst (snd (at 6 5))) anr)))
+											(note `(Lsyl rxTailB (iand ,(g-tail (gt 7)) (iand ,(snd (row 7)) ,(w-in 7))))
 												(note (split (ih 8 'k1 'a (snd (at 8 4)) 'anr (fst (fst (at 8 5))) (snd (fst (at 8 5))) (at 8 7))
 														`(Lsyl rxStay (iand ,(gt 9) (iand (iand anr ,(at 9 7)) (iand ,(snd (row 9)) ,(w-in 9)))))
 														(sym `(Lsyl rxStay (iand ,(gt 9) (iand (iand anr ,(at 9 8)) (iand ,(fst (snd (at 9 5))) ,(at 9 6)))))))
 													`(orld (mpbid (Lsyl ylChainL (Lsyl (bi1i mSetEq) (Lsyl rxSameB (iand ,(gt 9) (iand
 														(iand (mpbid (Lsyl rxBC (iand anr ,same)) ,(fst (snd (at 9 5)))) ,(at 9 6))
 														(iand ,(snd (row 9)) ,(w-in 9))))))) ,(snd (snd (at 9 5)))))))))))))))))))))))) 
-		(theorem F rxLineOf ((I S Q R C B A class) (y z set) (bound l set))
-			(str GT " /\\ ((y ec. yl_rowsAt Q R C B /\\ (rxL y l /\\ rxIn (traces I S) y)) /\\ (z ec. yl_rowsAt Q R C B /\\ (rxL z l /\\ rxIn (traces I S) z))) -> io_chain y (rxAdds Q R B) z \\/ io_chain z (rxAdds Q R B) y")
+		(theorem F rxLineOf ((T Q R C B A class) (y z set) (bound l set))
+			(str GT " /\\ ((y ec. yl_rowsAt Q R C B /\\ (rxL y l /\\ rxIn T y)) /\\ (z ec. yl_rowsAt Q R C B /\\ (rxL z l /\\ rxIn T z))) -> io_chain y (rxAdds Q R B) z \\/ io_chain z (rxAdds Q R B) y")
 			(named (wits `((z1 ,V)) (uses '(s1) `(Lsyl (!! rxFrom s1) ,(fst (fst (snd 'anl))))
 				(note `(Lsyl (!! ioInd v w rxLineS) (iand (iand ,(fst (fst (up 1))) (Lsyl (bi2i (!! rxLineAt l1 z2)) (iand ,(snd (fst 'anr))
 						(!! iald l1 (!! iald z2 (exp (orld (Lsyl rxNilOf (iand (iand ,(fst (fst (at 2 1))) ,(fst (snd 'anr)))
@@ -342,13 +348,13 @@
 							`(iand (mpbird (Lsyl xClel (Lsyl (bi1i mSetEq) anr)) ,(snd (at 5 4))) (iand
 								,(ex '(u1 d1) `(mEqTrd ,is (Lsyl xEq1 (Lsyl xEq2 ,(at 5 1)))))
 								,(ex '(u1 h1 d1) `(iand ,is ,(fst (at 5 2))))))))))))))
-		(theorem F rxImg ((I S Q R C B A class)) (str GT " -> yl_once (yl_img (yl_rows Q R C B) (traces I S)) A")
+		(theorem F rxImg ((T Q R C B A class)) (str GT " -> yl_once (yl_img (yl_rows Q R C B) T) A")
 			(named `(!! iald h1 (!! iald e1 (!! iald f1 (exp
 				,(uses '(y) `(Lsyl (!! rxTop y ,S2) ,(fst 'anr)) (uses '(z) `(Lsyl (!! rxTop z ,S2) ,(snd (at 2 1)))
 					(uses '(a b) `(Lsyl rxLastOf (iand ,(fst (at 3 2)) ,(fst (snd (at 3 2))))) (uses '(c d) `(Lsyl rxLastOf (iand ,(fst (at 4 3)) ,(fst (snd (at 4 3)))))
-						(note `(iand (iand ,(fst (snd (at 5 4))) (Lsyl rxDown (iand ,(snd (snd (at 5 4))) ,(snd (snd (at 5 2))))))
-								(iand ,(fst (snd (at 5 5))) (Lsyl rxDown (iand ,(snd (snd (at 5 5))) ,(snd (snd (at 5 3)))))))
-							(let* ((in1 (λ (d) `(Lsyl rxTailB ,(fst (at d 6))))) (in2 (λ (d) `(Lsyl rxTailB ,(snd (at d 6)))))
+						(note `(iand (iand ,(fst (snd (at 5 4))) (Lsyl rxDown (iand ,(g-tail (up 5)) (iand ,(snd (snd (at 5 4))) ,(snd (snd (at 5 2)))))))
+								(iand ,(fst (snd (at 5 5))) (Lsyl rxDown (iand ,(g-tail (up 5)) (iand ,(snd (snd (at 5 5))) ,(snd (snd (at 5 3))))))))
+							(let* ((in1 (λ (d) `(Lsyl rxTailB (iand ,(g-tail (up d)) ,(fst (at d 6)))))) (in2 (λ (d) `(Lsyl rxTailB (iand ,(g-tail (up d)) ,(snd (at d 6))))))
 									(state (λ (i in) `(iand ,(fst (fst (at 6 i))) (iand ,(snd (fst (at 6 i))) ,in)))))
 								(note (split `(Lsyl rxLineOf (iand ,(up 6) (iand ,(state 4 (in1 6)) ,(state 5 (in2 6)))))
 										(sym `(Lsyl rxStay (iand ,(up 7) (iand (iand anr ,(in2 7)) ,(fst (at 7 6))))))
@@ -365,7 +371,7 @@
 				(split #"yl_split Q1 R1") (rows #"yl_rowsFor Q1 R1 C1 B1") (fixed #"yl_fixed (yl_or C1 B1) A mz")
 				(exact #"yl_exact Q1 R1 A") (once #"yl_onceBut (yl_traces P1 M Y O S) A R1"))
 			#"yl_once (yl_traces (yl_or P1 P2) N X Q R) A"
-			(named `(ax_mp (ax_mp (iani (iani (iani (ax_mp (iani (!! yl_widen b s c k part ,names ,start safe) once) rxButSub)
-						(ax_mp ,wide (ax_mp (iani (iani (ax_mp links anl) (ax_mp links (Lsyl anl anr))) split) yl_clientTurns))) (iani split exact)) (iani rows fixed)) rxImg)
+			(named `(ax_mp (ax_mp (iani (iani (iani (iani (ax_mp (iani (!! yl_widen b s c k part ,names ,start safe) once) rxButSub)
+						(ax_mp ,wide (ax_mp (iani (iani (ax_mp links anl) (ax_mp links (Lsyl anl anr))) split) yl_clientTurns))) (iani split exact)) (iani rows fixed)) rxTraces) rxImg)
 				(ax_mp (ylLinkK (ylLinksOf links) ,wide) yl_onceRefines))))
 ))

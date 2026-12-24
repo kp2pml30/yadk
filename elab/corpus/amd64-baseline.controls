@@ -120,6 +120,42 @@
 			"the statements do not unify"
 		],
 		[
+			"add-is-sub",
+			[
+				[
+					"backend/amd64-baseline/select.scm",
+					"(bl-alu e #x03 0 d z",
+					"(bl-alu e #x2B 0 d z"
+				],
+				[
+					"backend/amd64-baseline/proof/export/select.mm0",
+					"(bl_alu X1 (sx_B1 (sx_B1 sx_Z)) sx_Z X2 (sx_arg3 X3)",
+					"(bl_alu X1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) sx_Z X2 (sx_arg3 X3)"
+				]
+			],
+			"backend/amd64-baseline/proof/aluop",
+			"abl_toAdd",
+			"the statements do not unify"
+		],
+		[
+			"blocks-1-later",
+			[
+				[
+					"backend/amd64-baseline/image.scm",
+					"(bl-lay zs 0 #x4000BA 'noLabel)",
+					"(bl-lay zs 0 #x4000BB 'noLabel)"
+				],
+				[
+					"backend/amd64-baseline/proof/export/image.mm0",
+					"bl_lay (bl_image_zs X1) sx_Z (sx_B0 (sx_B1",
+					"bl_lay (bl_image_zs X1) sx_Z (sx_B1 (sx_B1"
+				]
+			],
+			"backend/amd64-baseline/proof/file",
+			"abg_image",
+			"the statements do not unify"
+		],
+		[
 			"taken-without-a-spill",
 			[
 				[

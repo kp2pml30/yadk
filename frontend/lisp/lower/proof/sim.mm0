@@ -3,20 +3,25 @@ import "cont.mm0";
 import "word.mm0";
 import "small.mm0";
 --| How a state of the program is one of the dialect. `P` are the blocks of the program; `Y` and `C` are as in `rep.mm0`, `L` maps the
---| slots of `rt` to the constants in them. The pass fixes all 4, no run changes them
+--| slots of `rt` to the constants in them. The pass fixes all 4, no run changes them. `U` is what the platform's buffer may be: `<m, u>`
+--| where the memory `m` has it at `u`
 --| Every object of the store is of `ref`, has 1 value in each slot, and octets
 def lz_storeOk (H: class) (.o .v .r .b .s .d .p .x: set): wff = $ A. o A. v (pr o v e. H -> E. r E. b E. s E. d (
   (pNat o /\ v = yo_object yo_refKind r b s d) /\ (A. p (paLT p r -> E. x skv_is s p x) /\ bytes_seq d b))) $;
---| The buffer of `u10000` octets at `U`, in the lower half of the addresses
+--| On Linux the buffer has `u10000` octets, in the lower half of the addresses
 def lz_buffer (M U: class): wff = $ (pNat U /\ paLT U u800000000000) /\ mem_raw_writable M U u10000 $;
+def lz_linuxBuffer (.x .m .u: set): class = $ {x | E. m E. u (x = pr m u /\ lz_buffer m u)} $;
+theorem lz_linuxBufferAt (m u: set): $ pr m u e. lz_linuxBuffer <-> lz_buffer m u $;
 --| What holds of the store and the memory between any 2 blocks; `Z` is `rt`
-def lz_world (Y C L H M Z: class) (.u .i .v: set): wff = $ (lz_storeOnce H /\ lz_storeOk H) /\
-  (E. u (lz_buffer M u /\ lz_word H Z u) /\ A. i A. v (pr i v e. L -> lz_repIn Y C H Z i v)) $;
+def lz_world (U Y C L H M Z: class) (.u .i .v: set): wff = $ (lz_storeOnce H /\ lz_storeOk H) /\
+  (E. u (pr M u e. U /\ lz_word H Z u) /\ A. i A. v (pr i v e. L -> lz_repIn Y C H Z i v)) $;
+--| The store `G` is `H` and the object `o`, which `H` does not have
+def lz_newIn (H G: class) (o .a .v: set): wff = $ (lz_grows H G /\ ~ E. v pr o v e. H) /\ A. a A. v (pr a v e. G -> a = o \/ pr a v e. H) $;
 --| The store `J` is `H` and the frame `X` for a call with the list `A`, whose first and last slots do not count yet. No value of `H` can
 --| point to it, so that `apply` may write there; it is also the one that then changes the word, where the last slot gets a list
 def lz_newArgs (Y C H J X A: class) (.o .s .d .n .z .i .v .t: set): wff = $ E. o E. s E. d E. n (
-  ((X = yo_ofObj o /\ pNat o) /\ ~ E. v pr o v e. H) /\
-  ((J = yb_set H o (yo_object yo_refKind (ms (ms n)) u8 s d) /\ lz_storeOk J) /\ ((mem_raw_loadRel d mz u8 (lz_isArgs n) /\ ll_drop A n lm_nil) /\
+  (X = yo_ofObj o /\ (lz_newIn H J o /\ pNat o)) /\
+  ((skv_obj J o (ms (ms n)) u8 s d /\ (lz_storeOnce J /\ lz_storeOk J)) /\ (((paLT n u8000000 /\ mem_raw_loadRel d mz u8 (lz_isArgs n)) /\ ll_drop A n lm_nil) /\
     A. i A. v A. t (ll_drop A i (lm_pair v t) -> E. z (pr (ms i) z e. s /\ lz_rep Y C H z v))))) $;
 --| The program `P` is at the start of its block `B` with the parameters `G`
 def lz_enters (P B G H M A: class) (.k: set): wff = $ E. k (yo_enters P B G k /\ A = yo_state H M G k) $;
@@ -27,16 +32,18 @@ def lz_anys4 (A B C D: class): class =
 def lz_returnBlock: class = $ Tb0 (Tb1 (Tb0 (Tb1 u1))) $;
 def lz_applyBlock: class = $ Tb0 (Tb1 u1) $;
 --| The 2 places where the program and the dialect meet: a value goes to a continuation, and a value is called
-def lz_atReturn (P Y C L A S: class) (.h .m .z .x .k .v .c: set): wff = $ E. h E. m E. z E. x E. k E. v E. c (
-  (lz_world Y C L h m z /\ (lz_rep Y C h x v /\ lz_cont Y C h k c)) /\
+def lz_atReturn (U P Y C L A S: class) (.h .m .z .x .k .v .c: set): wff = $ E. h E. m E. z E. x E. k E. v E. c (
+  (lz_world U Y C L h m z /\ (lz_rep Y C h x v /\ lz_cont Y C h k c)) /\
   (S = lm_rt (lm_one v) c /\ lz_enters P lz_returnBlock (lz_anys3 x k z) h m A)) $;
-def lz_atApply (P Y C L A S: class) (.h .j .m .z .f .x .k .v .a .c: set): wff = $ E. h E. j E. m E. z E. f E. x E. k E. v E. a E. c (
-  ((lz_world Y C L h m z /\ lz_newArgs Y C h j x a) /\ (lz_rep Y C h f v /\ lz_cont Y C h k c)) /\
+def lz_atApply (U P Y C L A S: class) (.h .j .m .z .f .x .k .v .a .c: set): wff = $ E. h E. j E. m E. z E. f E. x E. k E. v E. a E. c (
+  ((lz_world U Y C L h m z /\ lz_newArgs Y C h j x a) /\ (lz_rep Y C h f v /\ lz_cont Y C h k c)) /\
   (S = lm_ap v a c /\ lz_enters P lz_applyBlock (lz_anys4 f x k z) j m A)) $;
 --| The relation. At both places no event is begun: the calls `g` are those of the events until now
-def lz_sim (P Y C L: class) (.p .a .s .g: set): class = $ {p | E. a E. s E. g (p = pr a (pr s (pr g g)) /\
-  (lz_atReturn P Y C L a s \/ lz_atApply P Y C L a s))} $;
+def lz_sim (U P Y C L: class) (.p .a .s .g: set): class = $ {p | E. a E. s E. g (p = pr a (pr s (pr g g)) /\
+  (lz_atReturn U P Y C L a s \/ lz_atApply U P Y C L a s))} $;
+--| What the map `D` has at a name is 1 type with 1 value
+def lz_single (D: class) (.x .w .t .v .u: set): wff = $ A. x A. w (pr x w e. D -> E. t E. v A. u (pr x u e. D <-> u = pr t v)) $;
 --| Within a block: the names `D` of the dialect are those below `N`, and `G` has the name `x` at `x + 3`
-def lz_named (Y C H D N G: class) (.x .t .v .z: set): wff = $ A. x (paLT x N <-> E. v pr x v e. D) /\ A. x A. t A. v (pr x (pr t v) e. D ->
+def lz_named (Y C H D N G: class) (.x .t .v .z: set): wff = $ lz_single D /\ (A. x (paLT x N <-> E. v pr x v e. D) /\ A. x A. t A. v (pr x (pr t v) e. D ->
   (t = yb_bv u1 /\ skv_is G (pAdd x (Tb1 u1)) (pr t v)) \/ E. z (skv_is G (pAdd x (Tb1 u1)) (pr yo_any z) /\
-    (t = ll_value /\ lz_rep Y C H z v \/ (t = ll_env /\ lz_env Y C H z v \/ t = ll_cont /\ lz_cont Y C H z v)))) $;
+    (t = ll_value /\ lz_rep Y C H z v \/ (t = ll_env /\ lz_env Y C H z v \/ t = ll_cont /\ lz_cont Y C H z v))))) $;

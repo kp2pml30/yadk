@@ -1,14 +1,14 @@
 import "within.mm0";
 --| The state `A` of the program where the dialect is in `S`, with the calls `g`, is one of the relation
-theorem lz_simAt (P Y C L A S: class) (g: set) (hA: $ xSet A $) (hS: $ xSet S $):
-  $ lz_atReturn P Y C L A S \/ lz_atApply P Y C L A S -> pr A (pr S (pr g g)) e. lz_sim P Y C L $;
-theorem lz_branchRuns (I A O W P R Y C L N X K E J F: class) (hN: $ xSet N $) (hX: $ xSet X $)
+theorem lz_simAt (U P Y C L A S: class) (g: set) (hA: $ xSet A $) (hS: $ xSet S $):
+  $ lz_atReturn U P Y C L A S \/ lz_atApply U P Y C L A S -> pr A (pr S (pr g g)) e. lz_sim U P Y C L $;
+theorem lz_branchRuns (U I T A O W P R Y C L N S X K E J F: class) (hN: $ xSet N $) (hX: $ xSet X $)
   (hK: $ xSet K $) (hE: $ xSet E $) (hJ: $ xSet J $) (hF: $ xSet F $):
-  $ lz_hasStep I (ll_step A O W) /\ (lz_runs I A O W P R Y C L N K J /\ lz_runs I A O W P R Y C L N E F) ->
-    lz_runs I A O W P R Y C L N (yb_branch X K E) (yb_branch (lz_free X) J F) $;
+  $ lz_follows I T (ll_step A O W) /\ (lz_runs U I T P R Y C L N S K J /\ lz_runs U I T P R Y C L N S E F) ->
+    lz_runs U I T P R Y C L N S (yb_branch X K E) (yb_branch (lz_free X) J F) $;
 --| To the block `return` of the runtime, whose body is `J`, where the relation holds again
 def lz_types3: class = $ sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any mz))) $;
-theorem lz_returnRuns (I A O W P Y C L N K X J: class) (hK: $ xSet K $) (hX: $ xSet X $) (hJ: $ xSet J $):
-  $ (lz_hasStep I (ll_step A O W) /\ pNat N) /\ skv_is P lz_returnBlock (pr lz_types3 J) ->
-    lz_runs I A O W P (lz_sim P Y C L) Y C L N (ll_return K X)
+theorem lz_returnRuns (U I T A O W P Y C L N S K X J: class) (hK: $ xSet K $) (hX: $ xSet X $) (hJ: $ xSet J $):
+  $ (lz_follows I T (ll_step A O W) /\ pNat N) /\ skv_is P lz_returnBlock (pr lz_types3 J) ->
+    lz_runs U I T P (lz_sim U P Y C L) Y C L N S (ll_return K X)
       (yb_jump lz_returnBlock (sxd_from1 (sxd_cons (lz_free X) (sxd_cons (lz_free K) (sxd_cons u2 mz))))) $;

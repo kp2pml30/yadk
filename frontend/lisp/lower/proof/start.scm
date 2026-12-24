@@ -1,0 +1,216 @@
+# From the start of the machine to the jump to the program's entry
+(define-library (frontend lisp lower proof start)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(frontend sx baseline proof tac)
+		(frontend sx baseline proof exec)
+		(only (frontend sx text terms) refl sym tr downs)
+		(only (frontend lisp push letters) mp* is-nat value digits)
+		(only (frontend lisp lower proof blocks) block-of)
+		(prefix (only (frontend sx baseline proof read) F) frontend/sx/baseline/proof/read:)
+		(prefix (only (frontend sx baseline proof buffer) F) frontend/sx/baseline/proof/buffer:)
+		(prefix (only (frontend lisp lower proof output) F) frontend/lisp/lower/proof/output:))
+	(export F)
+	(begin
+		(define BIT (pS (num 0) (num 1)))
+		# a premise P inside `skr_sets`
+		(define (known p) `(Lsyl ,p anl))
+		(define F (unit "frontend/lisp/lower/proof/start"))
+		(import-unit F frontend/lisp/lower/proof/output:F)
+		(import-unit F frontend/sx/baseline/proof/read:F)
+		(import-unit F frontend/sx/baseline/proof/buffer:F)
+		(define V 'xSetS)
+		(define Z (num 0))
+		(define enters-is #"lz_world U Y C L h m z /\ skv_is g u2 (pr yo_any z) -> skr_run I T P X h m g (lz_callEntry E) B")
+		(def F lz_entersWell ((I T P X U Y C L E B class) (dummy h m g z set)) wff (str "A. h A. m A. g A. z (" enters-is ")"))
+		(def F lz_stopsWell ((I T P X B class) (dummy m set)) wff #"A. m lz_mayGiveUp I T P X m B")
+		(def F lz_rtBlock ((Q class)) class #"lz_makeRt (natv (list_len (lz_consts Q))) (Tb0 (Tb1 (Tb1 u8)))")
+		(define starts-by
+			(str #"((sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R) /\ s_lz_place sx_Z (lz_places Q) = sx_Some E) /\ "
+				#"(lz_entersWell I T (yod_prog R) X U (lz_symbolsOf (lz_symbols Q)) C (lz_constsOf (lz_consts Q)) (natv E) B /\ lz_stopsWell I T (yod_prog R) X B)"))
+		(def F lz_startsBy ((Q R E I T X U C B class)) wff starts-by)
+		(define by "lz_startsBy Q R E I T X U C B")
+		(theorem F lzrBy ((Q R E I T X U C B class)) (str by " -> " starts-by) 'Lid)
+
+		# -- `rt` with all constants
+
+		(theorem F lzrUnderC ((I J E X N class)) #"I = J -> ((pr I E e. X -> paLT I N) <-> (pr J E e. X -> paLT J N))" (proof (by congr)))
+		(theorem F lzrLessC ((I J N class)) #"I = J -> (paLT I N <-> paLT J N)" (proof (by congr)))
+		(theorem F lzrSlots ((S class) (bound i v c j y u set)) #"sx_isList sxt_LConst S -> A. i A. v (pr i v e. lz_constsOf S -> paLT i (natv (list_len S)))"
+			`(!! iald i (!! iald v (exp ,(uses '(c j) `(Lsyl (!! lzgAtE c j) (Lsyl (bi1i lztConAt) anr))
+				`(mpbird (Lsyl lzrLessC ,(pth 'anr 'anl 'anl))
+					(Lmpd (Lsyl anr (Lsyl (lzpHasOf sxt_LConstSized) (iand (iand (La1i xSetS) ,(up 2)) ,(pth 'anr 'anr 'anr))))
+						(sylc (!! skqSpec y lzrUnderC) (La1i sxd_natvSet) (Lsyl (!! lzlUnder y u sxt_LConstSized) ,(up 2))))))))))
+		(theorem F lzrEntersC ((U Y C L I T P X B E H G M N Z W class))
+			#"M = N /\ Z = W -> ((lz_world U Y C L H M Z /\ skv_is G u2 (pr yo_any Z) -> skr_run I T P X H M G (lz_callEntry E) B) <-> (lz_world U Y C L H N W /\ skv_is G u2 (pr yo_any W) -> skr_run I T P X H N G (lz_callEntry E) B))"
+			(proof (by congr)))
+		(theorem F lzrEnters ((I T P X U Y C L E B class) (bound h m g z set)) (str "lz_entersWell I T P X U Y C L E B -> (" enters-is ")") (all-of '(h m g z) 'Lid))
+		(theorem F lzrEntersAt ((I T P X U Y C L E B M W class) (bound h m g z set) (hW #"xSet W"))
+			#"xSet M /\ lz_entersWell I T P X U Y C L E B -> (lz_world U Y C L h M W /\ skv_is g u2 (pr yo_any W) -> skr_run I T P X h M g (lz_callEntry E) B)"
+			`(!! opsUse m anl (!! opsUse z (La1i hW) (mpbid (Lsyl lzrEntersC (iand ,(at 2 1) ,(at 2 2)))
+				(Lsyl (!! lzrEnters h m g z) ,(pth (up 2) 'anr))))))
+		(define last-given #"(xSet M /\ lz_entersWell I T P X U Y C (lz_constsOf S) E B) /\ sx_isList sxt_LConst S")
+		(theorem F lzrLast ((I T P X U Y C S E B M class) (bound k h s d z g i v c j y u m w set))
+			(str last-given " -> lz_starting I T P X U Y C (lz_constsOf S) M (natv (list_len S)) (natv (list_len S)) (lz_callEntry E) B")
+			`(Lsyl (!! lzwStartingI k h s d z g) ,(foldr (λ (x p) `(!! iald ,x ,p))
+				`(exp (Lmpd (iand (Lsyl (!! lz_begunWorld i v) (iand ,(fst 'anr) (Lsyl (!! lzrSlots i v c j y u) ,(pth 'anl 'anr)))) ,(snd 'anr))
+					(Lsyl (!! lzrEntersAt h m g w ,(pS (num 1) V)) ,(pth 'anl 'anl)))) '(k h s d z g))))
+		(theorem F lzrLastOf ((I T P X U Y C S E B M class))
+			(str last-given " -> lz_starting I T P X U Y C (lz_constsOf S) M (natv (list_len S)) (natv (list_len S)) (lz_callEntry E) B") (named '(!! lzrLast k h s d z g i v c j y u m w)))
+		(theorem F lzrStopsC ((I T P X B M N class)) #"M = N -> (lz_mayGiveUp I T P X M B <-> lz_mayGiveUp I T P X N B)" (proof (by congr)))
+		(theorem F lzrStopsE ((I T P X B class) (bound m set)) #"lz_stopsWell I T P X B -> lz_mayGiveUp I T P X m B" (all-of '(m) 'Lid))
+		(theorem F lzrStopsAt ((I T P X B M class) (bound m set)) #"xSet M /\ lz_stopsWell I T P X B -> lz_mayGiveUp I T P X M B"
+			`(!! opsUse m anl (mpbid (Lsyl lzrStopsC anr) (Lsyl (!! lzrStopsE m) ,(pth 'anl 'anr)))))
+		(theorem F lzrStops ((I T P X B M class)) #"xSet M /\ lz_stopsWell I T P X B -> lz_mayGiveUp I T P X M B" (named '(!! lzrStopsAt m)))
+
+		# -- The block 69
+
+		(theorem F lzrLen () #"natv (s_lz_lower_l s_lz_run) = Tb1 (Tb0 (Tb1 u8))" `(mEqTr (ax_mp lz_runLen natvEq) ,(value 69)))
+		(theorem F lzrSeventy () #"ms (Tb1 (Tb0 (Tb1 u8))) = Tb0 (Tb1 (Tb1 u8))" (proof (by lia)))
+		(theorem F lzrNext () #"ms (natv (s_lz_lower_l s_lz_run)) = Tb0 (Tb1 (Tb1 u8))" '(mEqTr (ax_mp lzrLen Tsuceq) lzrSeventy))
+		(theorem F lzrMakeC ((N K L class)) #"K = L -> pr lz_wordType (lz_makeRt N K) = pr lz_wordType (lz_makeRt N L)" (proof (by congr)))
+		(define lies `(Lsyl lznLies ,(pth 'lzrBy 'anl 'anl)))
+		(theorem F pub lz_startsAt ((Q R E I T X U C B class)) (str by #" -> skv_is (yod_prog R) (Tb1 (Tb0 (Tb1 u8))) (pr lz_wordType (lz_rtBlock Q))")
+			`(Lmpd ,(pth lies 'anr 'anl 'anl 'anl) (La1i (ax_mp (iani (iani mEqId lzrLen) (ax_mp lzrNext lzrMakeC)) skv_isEq))))
+		(define cs "(lz_consts Q)")
+		(define entry "(sx_arg1 (s_lz_lower__2 s_lz_run Q))")
+		(define body "(yod_term (sx_arg1 (s_lz_lower__3 s_lz_run Q)))")
+		(define (starting v j) (str "lz_starting I T (yod_prog R) X U (lz_symbolsOf (lz_symbols Q)) C (lz_constsOf " cs ") M (natv (list_len " cs ")) " v " " j " B"))
+		(define parts `(Lsyl lznParts ,(pth 'lzrBy 'anl 'anl)))
+		(define with-memory (str "xSet M /\\ " by))
+		(define (of-by p) `(Lsyl ,p anr))
+		(define q-ty (of-by (pth 'lzrBy 'anl 'anl 'anl)))
+		(define good `(Lsyl anl (Lsyl lzpCsGood ,q-ty)))
+		(define s-ty `(Lsyl anl ,good))
+		(define n-ty `(sylc s_lz_symbolsTy ,s-ty (La1i s_lz_namesTy)))
+		(define entry-ty (of-by (pth parts 'anl 'anl 'anr 'anr)))
+		(define count-ty `(sylc list_lenTy ,s-ty (La1i sxt_LConstSized)))
+		(define few `(Lsyl lzqFew (iand ,count-ty ,(of-by (pth parts 'anl 'anl 'anl 'anl)))))
+		(define stops `(Lsyl lzrStops (iand anl ,(of-by (pth 'lzrBy 'anr 'anr)))))
+		(define block-1 (of-by (pth lies 'anl 'anl 'anr 'anl)))
+		(theorem F lzrCallC ((E D class)) #"E = D -> lz_callEntry (natv E) = lz_callEntry (natv D)" (proof (by congr)))
+		(theorem F lzrEntry ((Q R E I T X U C B class)) (str by " -> E = " entry)
+			`(Lsyl sx_Some_inj1 ,(tr (sym (pth 'lzrBy 'anl 'anr)) (tr (sym (pth parts 'anl 'anl 'anl 'anr)) (pth parts 'anl 'anl 'anr 'anl)))))
+		(theorem F lzrBase ((Q R E I T X U C B M class))
+			(str with-memory " -> lzgBase I T (yod_prog R) X U C M B " cs " (lz_symbols Q) " entry)
+			`(Lsyl lzgBaseI (iand
+				(iand (iand ,s-ty ,n-ty) (iand ,entry-ty (iand (Lsyl anr ,good) ,few)))
+				(iand (iand ,stops ,block-1)
+					(mpbid (Lsyl lzgStartingC (iand ,refl ,(tr `(Lsyl lzrCallC (Lsyl lzrEntry anr)) (sym `(Lsyl lznEntryIs ,entry-ty)))))
+						(Lsyl lzrLastOf (iand (iand anl ,(of-by (pth 'lzrBy 'anr 'anl))) ,s-ty)))))))
+		(theorem F lzrTwo ((N class)) #"pNat N -> ms (ms N) = pAdd u2 N" (proof (by lia)))
+		(theorem F lzrConsts ((Q R E I T X U C B M class)) (str with-memory " -> " (starting "mz" body))
+			(let ((l-ty `(sylc nat_addTy (La1i ,(is-nat 2)) (La1i lznLen))))
+				`(Lsyl lzgStarts (iand (iand lzrBase ,l-ty) (iand ,(of-by (pth parts 'anl 'anr 'anl))
+					(mpbid (Lsyl lznFromC (iand ,refl ,(tr '(La1i (ax_mp (ax_mp lznLen natvNat) lzrTwo))
+							(sym (tr `(sylc sxa_addV (La1i ,(is-nat 2)) (La1i lznLen)) `(sylc pAddEq (La1i ,(value 2)) ,refl))))))
+						,(of-by (pth lies 'anr 'anl 'anr))))))))
+		(define env "(sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz))")
+		(theorem F pub lz_startsWith ((Q R E I T X U C B H M A class) (hA #"xSet A"))
+			(str by #" /\ ((lz_storeOnce H /\ lz_storeOk H) /\ (pr M A e. U /\ yb_bits u40 A)) -> skr_run I T (yod_prog R) X H M " env " (lz_rtBlock Q) B")
+			(let* ((given `(iand ,(pth 'anr 'anr) ,(pth 'anl 'anl))) (g (λ (p) `(Lsyl ,p ,given))) (n (g `(Lsyl natvNat ,count-ty))))
+				`(skr_sets (Lsyl (lz_opens hA sxd_natvSet ,(num 70) lzoTermSet) (iand ,(pth 'anl 'anr) (iand
+					(iand
+						(Lsyl skxBits (iand ,n (Lsyl lzqLess (iand (iand ,n ,(g few)) (La1i ,(bkM-lt (expt 2 27) (expt 2 64)))))))
+						(iand (Lmpd ,(g (of-by (pth lies 'anr 'anl 'anl 'anr))) (La1i (ax_mp (iani (iani mEqId lzrNext) mEqId) skv_isEq))) ,(g block-1)))
+					(iand ,(g 'lzrConsts) ,(g stops))))))))
+
+		# -- Linux
+
+		(define k0 (cadr (block-of 0)))
+		(define asked (cadddr k0))
+		(define tested (cadddr asked))
+		(define compared (cadddr tested))
+		(define chosen (cadddr compared))
+		(define rt-set (pS (num 5) (num 2) (pS (num 0) (num 0) (num 64) 'sxd_natvSet) (pS (num 5) (num 3) (pS (num 0) (num 0) (num 64) (num 8))
+			(pS (num 12) (num 2) (num 3) (pS (num 70) `(skxFromSet ,(set-of-args '(1)))) (num 1) (set-of-args '())))))
+		(define object "(yo_object yo_refKind mz mz mz mz)")
+		(define store (str "(yb_set mz mz " object ")"))
+		(define store-set `(ax_mp (iani ,Z (iani ,Z ,(pS (num 7) Z Z Z Z))) skvSetSet))
+		(define body-set (set-of-body k0))
+
+		# The store of the start has 1 object, without slots and octets
+		(theorem F lzrNone ((o set) (bound v set)) #"~ E. v pr o v e. mz" '(ax_mp (!! ax_gen v skvNoMz) (bi1i (!! alnex v))))
+		(theorem F lzrNoStore ((bound a v w set)) #"lz_storeOnce mz /\ lz_storeOk mz"
+			'(iani (ax_mp (!! ax_gen a (!! ax_gen v (!! ax_gen w (Lsyl (ax_mp skvNoMz absurd) anl)))) (!! lzStoreOnceI a v w))
+				(ax_mp (!! ax_gen a (!! ax_gen v (ax_mp skvNoMz absurd))) (!! lzStoreOkI a v))))
+		(theorem F lzrStoreC ((A O B class)) (str #"A = O -> ((lz_storeOnce (yb_set mz A B) /\ lz_storeOk (yb_set mz A B)) <-> (lz_storeOnce (yb_set mz O B) /\ lz_storeOk (yb_set mz O B)))") (proof (by congr)))
+		(theorem F lzrWholeI ((R B S D class) (bound p x set)) #"A. p (paLT p R -> E. x skv_is S p x) /\ bytes_seq D B -> lz_whole R B S D" 'Lid)
+		(theorem F lzrWhole ((bound p x set)) #"lz_whole mz mz mz mz"
+			'(ax_mp (iani (!! ax_gen p (ax_mp lzmNone absurd)) bytes_emptySeq) (!! lzrWholeI p x)))
+		(theorem F lzrStore ((bound o a v w p x set)) (str "lz_storeOnce " store " /\\ lz_storeOk " store)
+			(let ((obj-set (pS (num 7) Z Z Z Z)))
+				`(ax_mp ,Z (!! opsUse o Lid (mpbid (Lsyl lzrStoreC anr)
+					(Lsyl lz_newStore (iand
+						(iand (La1i (!! lzrNoStore a v w)) (iand (La1i (ax_mp (ax_mp (!! lzrNone v) (!! lzNewSelf a v)) lz_newSet)) (mpbird (Lsyl bNatCong anr) (La1i ,(bkM-nat 0)))))
+						(La1i (iani (iani (iani ,V (iani (iani ,Z ,Z) (iani ,Z ,Z))) (ax_mp (iani ,V ,obj-set) skv_here)) (!! lzrWhole p x))))))))))
+
+		# `mmap` gives the buffer
+		(theorem F lzrLow ((U class)) #"pNat U /\ ~ paLT u800000000000 (pAdd U u10000) -> paLT U u800000000000" (proof (by lia :cert ((0 1)))))
+		(theorem F lzrZero ((U L class)) #"pNat U /\ L = mz -> pAdd U L = U" (proof (by lia :cert ((0 1)))))
+		(theorem F lzrWritableC ((M A B N class)) #"A = B -> (mem_raw_writable M A N <-> mem_raw_writable M B N)" (proof (by congr)))
+		(theorem F lzrAllOf ((L class)) #"L = mz -> pAdd L u10000 = u10000" (proof (by lia :cert ((0 1)))))
+		(theorem F lzrAll () #"pAdd (x_len mz) u10000 = u10000" '(ax_mp lzvZero lzrAllOf))
+		(theorem F lzrBuffer ((M m r class) (bound i b t j k q set))
+			#"(linux_amd64_mmapRel M u10000 r m /\ ~ linux_amd64_error r) -> lz_buffer m r"
+			(let ((nat '(Lsyl lzNewNat anl)) (new `(Lsyl (!! skm_bufNew i b t j k q) (iand Lid (La1i ,(bkM-nat 65536))))))
+				`(iand (iand ,nat (Lsyl lzrLow (iand ,nat ,(snd new))))
+					(mpbid (Lsyl lzrWritableC (Lsyl lzrZero (iand ,nat (La1i lzvZero))))
+						,(snd `(Lsyl (!! skm_bufRest i b t j k q) (iand ,(fst new) (La1i (iani ,(bkM-nat 65536) lzrAll)))))))))
+
+		(define high `(La1i ,(bkM-nat (expt 2 47))))
+		(define (after-mmap nr case b go)
+			(let* ((e2 (put-word 2 nr (put-word 1 `(La1i ,(bkM-nat 65536)) '()))) (e3 (put-word 3 high e2)) (e4 (put-test 4 b e3)))
+				`(skr_sets ,(run-let tested BV64 (const-op 'anr (expt 2 47))
+					(run-let compared BIT (test-op 'skv_opLtu 'anr (look e3 2) (look e3 3) nr high case)
+						`(,(if (= b 1) 'skr_branch1 'skr_branch0) ,(num 4) ,(set-of-body (caddr chosen)) ,(set-of-body (cadddr chosen)) ,(look e4 4) ,(go e4)))))))
+		(define env2 "(yb_set (yb_set G u1 (pr (yb_bv u40) u10000)) u2 (pr (yb_bv u40) U))")
+		(define rest0 #"(yb_let (Tb1 u1) (yb_const u40 u800000000000) (yb_let u4 (yb_ltu u2 (Tb1 u1)) (yb_branch u4 (yb_jump (Tb1 (Tb0 (Tb1 u8))) (sxd_from1 (sxd_cons u2 mz))) (yb_jump u1 (sxd_from1 mz)))))")
+		(theorem F lzrNoBuffer ((Q wff) (I T P R H M G B U class) (er #"Q -> linux_amd64_error U") (b1 #"Q -> skv_is P u1 (pr (sxd_from1 mz) lzb_1)")
+				(give #"Q -> skr_run I T P R H M (sxd_from1 mz) lzb_1 B"))
+			(str "Q -> skr_run I T P R H M " env2 " " rest0 " B")
+			(after-mmap `(Lsyl sklErrNat ,(known 'er)) `(orrd (iand (Lsyl lzErrHigh ,(known 'er)) ,refl)) 0
+				(λ (env) `(skr_jump ,(num 1) ,(set-of-args '()) ,(set-of-args '()) ,(set-of-body (cadr (block-of 1))) (La1i (ax_mp skv_okNil skv_okFrom)) (La1i skxNoArgs)
+					(La1i skxNoTypes) ,(known 'b1) ,(known 'give)))))
+		(theorem F lzrMapped ((Q wff) (I T P R H M G B U N class) (nu #"Q -> pNat U") (lo #"Q -> paLT U u800000000000")
+				(at #"Q -> skv_is P (Tb1 (Tb0 (Tb1 u8))) (pr lz_wordType (lz_makeRt (natv N) (Tb0 (Tb1 (Tb1 u8)))))")
+				(go #"Q -> skr_run I T P R H M (sxd_from1 (sxd_cons (pr (yb_bv u40) U) mz)) (lz_makeRt (natv N) (Tb0 (Tb1 (Tb1 u8)))) B"))
+			(str "Q -> skr_run I T P R H M " env2 " " rest0 " B")
+			(let ((nr (known 'nu)))
+				(after-mmap nr `(orld (iand ,(known 'lo) ,refl)) 1
+					(λ (env) (run-jump 69 env '(2) (list (word-of nr)) (set-of-types (list BV64)) rt-set (known 'at) (known 'go))))))
+		(theorem F lzrGivesUp ((I T P X M B H class)) #"xSet H /\ lz_mayGiveUp I T P X M B -> skr_run I T P X H M (sxd_from1 mz) lzb_1 B" (named '(!! lzmGivesUp h)))
+		(theorem F lzrLinuxRun ((Q R E I T X C B G class) (bound r m v w e d i b t j k q set))
+			(str #"lz_startsBy Q R E I T X lz_linuxBuffer C B -> skr_run I T (yod_prog R) X " store " mz G lzb_0 B")
+			(let* ((size `(La1i ,(bkM-nat 65536))) (base (up 3)) (rel (at 3 2)) (nr `(Lsyl lzNewNat ,rel))
+					(buffer `(Lsyl (!! lzrBuffer i b t j k q) (iand ,rel anr))) (stops `(Lsyl lzrStops (iand (La1i ,V) ,(pth `(Lsyl lzrBy ,base) 'anr 'anr)))))
+				`(skr_sets ,(run-let k0 BV64 (const-op 'anr 65536)
+					`(!! skr_letMmap r m v w e d ,(num 2) ,(num 1) ,(set-of-body tested) (iand ,(look (put-word 1 size '()) 1) ,size)
+						(casesd
+							(exp (lzrNoBuffer anr (Lsyl ,(pth lies 'anl 'anl 'anr 'anl) ,base) (Lsyl lzrGivesUp (iand (La1i ,store-set) ,stops))))
+							(exp (lzrMapped ,nr ,(pth buffer 'anl 'anr) (Lsyl lz_startsAt ,base)
+								(Lsyl (lz_startsWith ,V) (iand ,base (iand (La1i (!! lzrStore i b t j k q))
+									(iand (Lsyl (bi2i lz_linuxBufferAt) ,buffer) (Lsyl skxBits (iand ,nr (Lsyl lzqLess (iand (iand ,nr ,(pth buffer 'anl 'anr)) (La1i ,(bkM-lt (expt 2 47) (expt 2 64)))))))))))))))))))
+
+		# -- The machine's start
+
+		(def F lz_startOf () class (str "yo_state " store " mz mz lzb_0"))
+		(theorem F lzrStartAt ((P class) (a set) (bound s k set)) (str #"a ec. yo_start P <-> E. k (pr mz (pr mz k) e. P /\ a = yo_state " store " mz mz k)")
+			'(!! mBeta s (!! exeqd k (aneq2d (Lsyl Teqeq1 (bi2i mSetEq))))))
+		(theorem F lzrZeroIs ((P class) (k set) (bound w set)) #"skv_is P mz (pr (sxd_from1 mz) lzb_0) /\ pr mz (pr mz k) e. P -> k = lzb_0"
+			`(!! opsUse w (La1i (xSetP ,Z ,V)) ,(snd `(xInjD ,Z ,V (skxFromSet ,Z) ,body-set
+				(mEqTrd (opsSym anr) (Lsyl skv_only (iand (Lsyl anl anl) (mpbird (Lsyl skrElL (Lsyl xEq2 anr)) (Lsyl anr anl)))))))))
+		(theorem F lzrStartIs ((P class) (a set) (bound s k w set)) #"skv_is P mz (pr (sxd_from1 mz) lzb_0) -> (a ec. yo_start P <-> a = lz_startOf)"
+			`(ibid
+				(exp ,(uses '(k) '(Lsyl (bi1i (!! lzrStartAt s k)) anr)
+					`(mEqTrd ,(snd 'anr) (Lsyl xEq2 (Lsyl xEq2 (Lsyl xEq2 (Lsyl (!! lzrZeroIs w) (iand ,(up 2) ,(fst 'anr)))))))))
+				(exp (Lsyl (bi2i (!! lzrStartAt s k)) (!! xPut k ,body-set
+					(iand (mpbird (Lsyl skrElL (Lsyl xEq2 (mEqTrd (Lsyl xEq2 anr) (Lsyl xEq1 (opsSym (La1i sxd_from1Z)))))) (Lsyl skv_val ,(up 2)))
+						(mEqTrd ,(at 2 1) (Lsyl xEq2 (Lsyl xEq2 (Lsyl xEq2 (opsSym anr)))))))))))
+		(theorem F pub lz_startIs ((P class) (a set)) #"skv_is P mz (pr (sxd_from1 mz) lzb_0) -> (a ec. yo_start P <-> a = lz_startOf)" (named '(!! lzrStartIs s k w)))
+		(theorem F pub lz_linuxStarts ((Q R E I T X C B class) (hB #"xSet B"))
+			#"lz_startsBy Q R E I T X lz_linuxBuffer C B -> skr_safe I T (yo_step (yod_prog R)) X lz_startOf B"
+			(named `(Lmpd (La1i (iani (iani ,store-set ,Z) (iani ,Z hB))) (!! lzrLinuxRun r m v w e d i b t j k q))))
+))

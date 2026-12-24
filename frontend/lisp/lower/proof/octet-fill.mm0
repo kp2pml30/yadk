@@ -1,0 +1,11 @@
+import "octet.mm0";
+import "tails.mm0";
+import "partly.mm0";
+--| The new object `o` with room for the `n` octets `y` of the list `t` in the block `made-octets`: it gets them and goes to `return`
+theorem lz_madeOctets (U I T P Y C L H M W S E R V Z Q: class) (y n t x j o: set)
+  (hS: $ xSet S $) (hE: $ xSet E $) (hV: $ xSet V $) (hZ: $ xSet Z $):
+  $ (((lz_ready U I T P Y C L W /\ lz_asks W S E R) /\ (lz_world U Y C L H M Z /\ lz_cont Y C H V E)) /\
+      ((lp_bytes y e. R /\ bytes_seq y n) /\ paLT n u8000000)) /\
+    ((lp_octets t y /\ lz_rep Y C H x t) /\ (yo_makes H mz Q o j /\ (pNat Q /\ ~ paLT Q (pAdd u8 n)))) ->
+  lz_goes U I T P Y C L j M (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr (yb_bv u40) n) (sxd_cons (pr yo_any x) (sxd_cons (pr yo_any V)
+    (sxd_cons (pr yo_any Z) mz)))))) lzb_28 S $;

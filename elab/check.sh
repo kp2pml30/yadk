@@ -21,6 +21,7 @@ mapfile -d '' sources <"$scratch/sources"
 bash elab/tests/corpus.sh "$lisp" "$scratch"
 bash elab/tests/negative.sh "$lisp"
 bash elab/tests/mm0-join.sh "$lisp" mm0-rs
+bash elab/tests/capture.sh "$lisp" "$scratch"
 bash elab/tests/holes.sh "$lisp" "$scratch"
 bash elab/tests/steps.sh "$lisp" "$scratch"
 bash elab/tests/simplify.sh "$lisp" "$scratch"
@@ -35,9 +36,8 @@ bash elab/tests/fix.sh "$lisp" "$scratch"
 bash elab/tests/sx.sh "$lisp" "$scratch"
 bash elab/tests/sx-cc.sh "$lisp" "$scratch"
 bash elab/tests/sxc.sh "$lisp" "$scratch"
-bash elab/tests/sxelf.sh "$lisp" "$scratch"
-bash elab/tests/object.sh "$lisp" "$scratch" amd64-bootstrap
-bash elab/tests/object.sh "$lisp" "$scratch" amd64-baseline
+bash elab/tests/cpu.sh "$lisp" "$scratch"
+bash elab/tests/object.sh "$lisp" "$scratch"
 bash elab/tests/sx-baseline.sh "$lisp" "$scratch"
 bash elab/tests/sx-fe.sh "$lisp"
 bash elab/tests/sx-export.sh "$lisp"
@@ -45,6 +45,7 @@ bash elab/tests/sx-rec.sh "$lisp"
 bash elab/tests/pipeline.sh "$lisp"
 bash elab/tests/sx-text.sh "$lisp" "$scratch"
 bash elab/tests/yair-text.sh "$lisp" "$scratch"
+bash elab/tests/wasm-binary.sh "$lisp" "$scratch"
 bash bootstrap/sx/eval/check.sh
 python3 -I model/amd64/cpu.py
 bash elab/out/check.sh

@@ -1,0 +1,20 @@
+import "tables.mm0";
+import "forms.mm0";
+--| The program `W` of the dialect has the block `B` with parameters of the types `T`
+def lz_hasRest (W B T: class) (.k: set): wff = $ pNat B /\ E. k pr B (pr T k) e. W $;
+--| The code `M` of a block of `W` begins at the block `K` of the output, by the places `P`; and that of the runtime at its own
+def lz_blockCode (W P M K: class) (.n .r .b .t: set): wff = $ E. n E. r E. b (
+  ((sx_isNat n /\ s_lz_place n P = sx_Some r) /\ (b = natv n /\ K = natv r)) /\
+  (M = lz_ofBody b /\ lz_hasBody W b \/ E. t (M = lz_ofBlock b t /\ lz_hasRest W b t))) $;
+def lz_codeAt (W P M K: class): wff = $ (M = lz_atEnd /\ K = lz_finishBlock \/
+  (M = lz_atRun /\ K = lz_runBlock \/ M = lz_atThen /\ K = lz_thenBlock)) \/ lz_blockCode W P M K $;
+def lz_codes (W P: class) (.m .k: set): class = $ relationClass m k (lz_codeAt W P m k) $;
+theorem lz_codesFixed (W P: class): $ lz_codesOf (lz_codes W P) $;
+theorem lz_codesEntered (W P: class): $ lz_entered (lz_codes W P) W $;
+theorem lz_codesBody (W P N R: class): $ ((sx_isNat N /\ sx_isNat R) /\ s_lz_place N P = sx_Some R) /\ lz_hasBody W (natv N) ->
+  pr (lz_ofBody (natv N)) (natv R) e. lz_codes W P $;
+theorem lz_codesRest (W P N R T: class): $ ((sx_isNat N /\ sx_isNat R) /\ s_lz_place N P = sx_Some R) /\ (xSet T /\ lz_hasRest W (natv N) T) ->
+  pr (lz_ofBlock (natv N) T) (natv R) e. lz_codes W P $;
+--| All that is fixed holds of the tables of the program `Q`, wherever its blocks are
+theorem lz_linkedOf (Q P: class): $ sx_isList sxt_LBlock Q ->
+  lz_linked (lz_symbolsOf (lz_symbols Q)) (lz_codes (lpd_prog Q) P) (lz_constsOf (lz_consts Q)) $;

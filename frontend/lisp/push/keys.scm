@@ -24,11 +24,10 @@
 		(define (edge a b) `(sylc xPairEq ,a ,b))
 
 		(def F local lckNew ((W K class)) wff #"lwiWord W /\ lwiFrame K")
-		(theorem F lckCons ((W K class)) #"lckNew W K -> lwiCons (sx_Some W) K"
-			'(iand (Lsyl sx_isOption_el (Lsyl sx_isOption_Some (Lsyl sx_isList_el anl))) anr))
+		(theorem F lckCons ((W K class)) #"lckNew W K -> lwiCons W K" '(anim1 sx_isList_el))
 		(theorem F lckNameC ((A B class)) #"A = B -> lpn_name A = lpn_name B" (proof (by congr)))
-		(theorem F lckNameNe ((W V class)) #"(lwiWord W /\ lwiWord V) /\ ~ sx_Some V = sx_Some W -> ~ lpn_name W = lpn_name V"
-			`(mtd anr (exp (Lsyl sx_Some_eq (Lsyl Teqcom (Lsyl lwiName (iand ,(fst 'anl) anr)))))))
+		(theorem F lckNameNe ((W V class)) #"(lwiWord W /\ lwiWord V) /\ ~ V = W -> ~ lpn_name W = lpn_name V"
+			`(mtd anr (exp (Lsyl Teqcom (Lsyl lwiName (iand ,(fst 'anl) anr))))))
 
 		# -- The names of a map with 1 entry more
 		(theorem F lckPutC ((R A B C class)) #"A = B -> (lt_names (yb_set R A C) = lt_add (lt_names R) A <-> lt_names (yb_set R B C) = lt_add (lt_names R) B)" (proof (by congr)))
@@ -51,17 +50,17 @@
 		(theorem F lckKeysNil ((bound w set)) #"lpn_keys sx_Nil mz"
 			`(!! ax_gen w (ibid (La1i (La1i (lnNames0 ,name-set))) (exp (Lsyl lwiIndexNil (iand anl ,z-nat))))))
 		(theorem F lckKeysOne ((W K T V X class) (hv #"xSet V"))
-			#"(lckNew W K /\ lpn_keys K T) /\ lwiWord X -> (lps_index X (sx_Cons (sx_Some W) K) sx_Z = sx_None <-> ~ lpn_name X e. lt_names (yb_set T (lpn_name W) V))"
+			#"(lckNew W K /\ lpn_keys K T) /\ lwiWord X -> (lps_index X (sx_Cons W K) sx_Z = sx_None <-> ~ lpn_name X e. lt_names (yb_set T (lpn_name W) V))"
 			(let ((typed `(iand ,(snd 'anl) (Lsyl lckCons ,(fst (fst 'anl))))))
 				(cases* '(La1i em)
 					`(ibid
 						(exp (sylc absurd (La1i lwiNoSome) ,(tr (sym 'anr) (down `(Lsyl lwiIndexHit (iand (iand ,typed ,z-nat) anr))))))
-						(exp (sylc absurd anr (Lsyl (bi2i (lckNamesPut ,name-set ,name-set hv)) (orrd (Lsyl lckNameC (Lsyl sx_Some_inj1 (Lsyl Teqcom ,(snd 'anl)))))))))
+						(exp (sylc absurd anr (Lsyl (bi2i (lckNamesPut ,name-set ,name-set hv)) (orrd (Lsyl lckNameC (Lsyl Teqcom ,(snd 'anl))))))))
 					`(bitrd (Lsyl lckMovedNone (Lsyl lwiIndexTail (iand ,typed anr)))
 						(bitrd (Lmpd ,(snd 'anl) (Lsyl lckKeysOf ,(snd (fst 'anl))))
 							(noteqd (Lsyl bicom (Lsyl (lckNamesOther ,name-set ,name-set hv)
 								(Lsyl lckNameNe (iand (iand ,(snd 'anl) ,(fst (fst (fst 'anl)))) anr))))))))))
-		(theorem F lckKeysCons ((W K T V class) (bound w set) (hv #"xSet V")) #"lckNew W K /\ lpn_keys K T -> lpn_keys (sx_Cons (sx_Some W) K) (yb_set T (lpn_name W) V)"
+		(theorem F lckKeysCons ((W K T V class) (bound w set) (hv #"xSet V")) #"lckNew W K /\ lpn_keys K T -> lpn_keys (sx_Cons W K) (yb_set T (lpn_name W) V)"
 			'(!! iald w (exp (lckKeysOne hv))))
 
 		# -- The only value at a place
@@ -117,11 +116,11 @@
 			`(!! opsUse w1 (Lsyl sx_indSet ,(fst 'anr)) (Lmpd ,(down 'anr) (mpbid (Lsyl lckGroupC (iand anr ,refl)) (Lsyl lckGroupSet ,(down 'anl))))))
 		(def F local lckMade ((M W K R T Z N B Q E class)) wff #"(lckNew W K /\ lpn_group M K R T Z) /\ lpr_only M B (lpr_lambda N Q E Z)")
 		(theorem F lckOne ((M W K R T Z X J class) (n b q e set))
-			#"lckMade M W K R T Z n b q e /\ (lwiWord X /\ lps_index X (sx_Cons (sx_Some W) K) sx_Z = sx_Some J) -> lckHas M (sxd_cons (pr n b) R) (yb_set T (lpn_name W) (pr q e)) (lpn_name X) (natv J) Z"
+			#"lckMade M W K R T Z n b q e /\ (lwiWord X /\ lps_index X (sx_Cons W K) sx_Z = sx_Some J) -> lckHas M (sxd_cons (pr n b) R) (yb_set T (lpn_name W) (pr q e)) (lpn_name X) (natv J) Z"
 			(let* ((new (fst (fst (fst 'anl)))) (word (fst (snd 'anl))) (typed `(iand ,word (Lsyl lckCons ,new))) (is (snd (snd 'anl))))
 				(cases* '(La1i em)
 					`(mpbird
-						(Lsyl lckHasC (iand (Lsyl lckNameC (Lsyl sx_Some_inj1 (Lsyl Teqcom anr)))
+						(Lsyl lckHasC (iand (Lsyl lckNameC (Lsyl Teqcom anr))
 							,(tr `(Lsyl natvEq (Lsyl sx_Some_inj1 ,(tr (sym is) `(Lsyl lwiIndexHit (iand (iand ,typed ,z-nat) anr))))) '(La1i natv_Z))))
 						(Lsyl lckHasIn (Lsyl (lckHere ,name-set) ,(snd (fst 'anl)))))
 					(open `(Lsyl lwiIndexTail (iand ,typed anr))
@@ -147,7 +146,7 @@
 				,(open `(Lsyl (bi1i (!! sxd_consAt j)) (sylc xElL ,(edge refl (sym 'anr)) ,(snd 'anl)))
 					(list '() `(mpbird (Lsyl lckSomeC (xInjD xSetS xSetS xSetS xSetS ,(tr (sym (down 'anr)) (snd 'anr)))) (Lsyl lckSomeIn ,(downs 2 (snd 'anl)))))
 					(list '(j) `(Lmpd (sylc xElL ,(edge refl (down 'anr)) ,(snd 'anr)) (Lsyl lckRestSet ,(downs 2 (fst 'anl))))))))
-		(define group-goes #"lckMade M W K R T Z n b q e -> lpn_group M (sx_Cons (sx_Some W) K) (sxd_cons (pr n b) R) (yb_set T (lpn_name W) (pr q e)) Z")
+		(define group-goes #"lckMade M W K R T Z n b q e -> lpn_group M (sx_Cons W K) (sxd_cons (pr n b) R) (yb_set T (lpn_name W) (pr q e)) Z")
 		(theorem F lckGroupCons ((M W K R T Z class) (n b q e set)) group-goes
 			`(Lsyl lckGroupIn (iand (!! iald w1 (!! iald j1 (exp lckOne)))
 				(!! iald i1 (!! iald m1 (!! iald c1 (exp (Lsyl lckRestOne (anim1 (iand (Lsyl anr (Lsyl lckGroupOf ,(snd 'anl))) anr))))))))))

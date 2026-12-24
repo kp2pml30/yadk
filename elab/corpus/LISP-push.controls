@@ -12,32 +12,32 @@
 		],
 		[
 			"error-at-any-call",
-			"((ll_hands s /\\ ~ ll_goes Q P s) /\\",
+			"((ll_hands s /\\ ~ ll_goes Q O P s) /\\",
 			"(ll_hands s /\\"
 		],
 		[
 			"example-fails",
-			"E. h E. k (h = pr lm_ok k /\\ h ec. ll_traces lp_table lm_world (lpd_prog Q))",
-			"E. h E. k (h = pr lm_failed k /\\ h ec. ll_traces lp_table lm_world (lpd_prog Q))"
+			"E. h E. k (h = pr lm_ok k /\\ h ec. ll_traces lp_table lp_operations (lpd_prog Q))",
+			"E. h E. k (h = pr (lm_err mz) k /\\ h ec. ll_traces lp_table lp_operations (lpd_prog Q))"
 		]
 	],
 	"source": [
 		[
-			"exit-of-the-status-first",
+			"definition-of-no-symbol",
 			[
 				[
 					"frontend/lisp/push/push.scm",
-					"(ltApply 3 (Cons 4 (Cons 0 Nil)) 2)",
-					"(ltApply 3 (Cons 0 (Cons 4 Nil)) 2)"
+					"('ldPair ('ldSym _) ('ldPair e 'ldNil))",
+					"('ldPair _ ('ldPair e 'ldNil))"
 				],
 				[
 					"frontend/lisp/push/export/push.mm0",
-					"(sx_Cons (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_Cons sx_Z sx_Nil))",
-					"(sx_Cons sx_Z (sx_Cons (sx_B0 (sx_B0 (sx_B1 sx_Z))) sx_Nil))"
+					"sx_head (sx_arg1 (sx_arg2 X2)) = sym_ldSym /\\ ",
+					""
 				]
 			],
-			"frontend/lisp/push/exits",
-			"lceExitIs"
+			"frontend/lisp/push/picks",
+			"lcmFormsWay"
 		],
 		[
 			"closure-without-its-names",
