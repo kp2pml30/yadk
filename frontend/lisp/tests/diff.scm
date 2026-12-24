@@ -172,7 +172,8 @@
 					(debug-print (str (length expressions) " expressions, " (length failures) " failures, " (length differences) " differences by hand; " (length worlds) " for the machine alone; "
 						count " random, " errors " of them end in an error, " (- count (- n n1)) " left out as endless"))
 					0)
-				(lets ((p (list (random (mix seed i) (+ 2 (modulo i 4)) '() 'any))) (r (by-machine p)))
+				# `mix` adds its arguments, so that seeds side by side would have the same programs
+				(lets ((p (list (random (mix (mix seed 0) i) (+ 2 (modulo i 4)) '() 'any))) (r (by-machine p)))
 					(if r
 						(begin (save n p r) (put (str n ".random") "") (loop (+ i 1) (+ n 1) (if (eq? (car r) 'error) (+ errors 1) errors)))
 						(loop (+ i 1) n errors)))))))
