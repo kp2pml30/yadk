@@ -4,6 +4,8 @@ import "../../object/proof/goes.mm0";
 def cgr_goes (P L R M G K B: class): wff = $ abp_ybEnv G -> pr (yb_state M G K) B e. obl_expand (yb_step P L) R $;
 --| The same from the block `I`, entered with `G`
 def cgr_ok (P L R I M G B: class) (.j: set): wff = $ E. j (pr I (pr (yb_types G) j) e. P /\ cgr_goes P L R M G j B) $;
+--| The word `X` in front of an environment
+def cgr_w (X M: class): class = $ sxd_cons (pr (yb_bv u40) X) M $;
 theorem cgr_enter (P L R I M G J: class) (b: set) (hJ: $ xSet J $):
   $ pr I (pr (yb_types G) J) e. P -> cgr_goes P L R M G J b -> cgr_ok P L R I M G b $;
 --| The body op by op

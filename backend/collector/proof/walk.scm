@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (logic nat peano logic cong) congr-lemmas)
-		(backend object proof tac)
+		(only (model amd64 mem sem) bkM-mul)		(backend object proof tac)
 		(only (backend object proof simtac) V mps congr elim)
 		(prefix (only (backend object proof goes) F) backend/object/proof/goes:)
 		(prefix (only (backend object proof launch) F) backend/object/proof/launch:))
@@ -21,6 +21,7 @@
 		(def F cgr_goes ((P L R M G K B class)) wff #"abp_ybEnv G -> pr (yb_state M G K) B e. obl_expand (yb_step P L) R")
 		(def F cgr_ok ((P L R I M G B class) (dummy j set)) wff #"E. j (pr I (pr (yb_types G) j) e. P /\ cgr_goes P L R M G j B)")
 		(define F (congr-lemmas F '((cgr_goes 7 #t) (cgr_ok 7 #t))))
+		(def F cgr_w ((X M class)) class #"sxd_cons (pr (yb_bv u40) X) M")
 		(theorem F pub cgr_enter ((P L R I M G J class) (b set) (hJ #"xSet J"))
 			#"pr I (pr (yb_types G) J) e. P -> cgr_goes P L R M G J b -> cgr_ok P L R I M G b"
 			`(exp ,(put-names '() '((j hJ)) (λ (lf eq) (lf '(and (wcel (pr I (pr (yb_types G) j)) P) (cgr_goes P L R M G j b)) 'Lid)))))
@@ -157,4 +158,21 @@
 				(exp (Lmpd (Lsyl (bi1i (!! sxd_from1At j)) anr) (!! opsElim j (exp (Lmpd (Lsyl (bi1i (!! cgr_typesAt x)) anrr)
 					(!! eximd x (exp (mpbird (Lsyl (obl_fromUpC ,(pS V V)) ,(fst (at 2 1))) anr))))))))))))))
 		(theorem F pub cgr_typesFrom ((M S class)) #"yb_types M = S -> yb_types (sxd_from1 M) = sxd_from1 S"
-			`(mEqTrd (La1i (ax_mp tru cgr_typesUp1)) (Lsyl sxd_from1Eq Lid)))))
+			`(mEqTrd (La1i (ax_mp tru cgr_typesUp1)) (Lsyl sxd_from1Eq Lid)))
+
+		# --For the tactic: the positions, a type, the ops on memory
+		(theorem F cgr_ms0 () #"T. -> ms mz = u1" (proof (by lia)))
+		(theorem F cgr_ms1 () #"T. -> ms u1 = u2" (proof (by lia)))
+		(theorem F cgr_ms2 () #"T. -> ms u2 = Tb1 u1" (proof (by lia)))
+		(theorem F cgr_ms3 () #"T. -> ms (Tb1 u1) = u4" (proof (by lia)))
+		(theorem F cgr_ms4 () #"T. -> ms u4 = Tb1 u2" (proof (by lia)))
+		(theorem F cgr_ms5 () #"T. -> ms (Tb1 u2) = Tb0 (Tb1 u1)" (proof (by lia)))
+		(theorem F cgr_ms6 () #"T. -> ms (Tb0 (Tb1 u1)) = Tb1 (Tb1 u1)" (proof (by lia)))
+		(theorem F cgr_ms7 () #"T. -> ms (Tb1 (Tb1 u1)) = u8" (proof (by lia)))
+		(theorem F cgr_ms8 () #"T. -> ms u8 = Tb1 u4" (proof (by lia)))
+		(theorem F cgr_doesLoad ((P L G M A X Y class) (hA #"xSet A") (hX #"xSet X") (hY #"xSet Y"))
+			#"yb_at G A (yb_bv u40) X -> mem_raw_loadRel M X u8 Y -> obl_does P L (mem_raw_load A u8) G M (yb_bv u40) Y"
+			`(exp (mpbid ,(congr 'congr_obl_does same same same same same `(Lsyl congr_yb_bv (La1i ,(bkM-mul 8 8))) same) ,(mps `(obl_doesLoad hA ,(num 8) hX hY) 'anl 'anr))))
+		(theorem F cgr_doesStore ((P L G M A B X Y M2 class) (hA #"xSet A") (hB #"xSet B") (hX #"xSet X") (hY #"xSet Y"))
+			#"yb_at G A (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y -> mem_raw_storeRel M X u8 Y M2 -> abp_ybFunOp (mem_raw_store A u8 B) /\ yb_op P L (mem_raw_store A u8 B) G M mz M2 mz"
+			`(exp ,(mps `(obl_doesStore hA ,(num 8) hB hX hY) '(iand (Lsyl anl anl) (Lsyl obl_at88 (Lsyl anr anl))) 'anr)))))
