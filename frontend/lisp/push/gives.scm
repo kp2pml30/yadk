@@ -271,4 +271,27 @@
 						(exp (exp (sylc ,in (La1i ,list-set) (La1i ,(plain list-set 'lnList)))))
 						(exp (sylc ,in (La1i (ax_mp ws_setSet sx_lnMark_set)) (Lsyl (!! lhgGivesMark d1 s1 j1) (iand anl (Lsyl (!! sx_abE u v lhgGivesC) (Lsyl sx_elOf anr))))))))))
 		(theorem F lhgGive ((o d s r j set)) #"sx_isLDatum d /\ lhgAt s r j o -> lhgGiven (lps_give d s r) (lpd_datum d) j o"
-			`(Lmpd Lid (Lsyl lhgGivesAt (Lsyl lhgGivesAll ,(fst (snd 'anr))))))))
+			`(Lmpd Lid (Lsyl lhgGivesAt (Lsyl lhgGivesAll ,(fst (snd 'anr))))))
+		(theorem F lhgGiveC2 ((D E S R J class) (o set)) #"D = E -> (lhgGiven (lps_give D S R) (lpd_datum D) J o <-> lhgGiven (lps_give E S R) (lpd_datum E) J o)" (proof (by congr)))
+		(theorem F lhgGiveOf ((D class) (o s r j set)) #"sx_isLDatum D /\ lhgAt s r j o -> lhgGiven (lps_give D s r) (lpd_datum D) j o"
+			`(!! opsUse d1 (Lsyl sx_indSet anl) (mpbid (Lsyl lhgGiveC2 anr) (Lsyl lhgGive (iand (mpbird (Lsyl sx_indCong anr) (Lsyl anl anl)) (Lsyl anr anl))))))
+
+		# -- What opens: the text, a list and a mark
+		(define nil-typed-at '(La1i (iani sx_isLDatum_ldNil (!! lhgTurnsNil e1 k1 w1))))
+		# what opens and what is in it are sets by X-SET and A-SET, A= is for another class of the latter, and K for what is open then
+		(define (opening x-set a-set a= k p)
+			`(!! opsUse x1 (La1i ,x-set) (!! opsUse a1 (La1i ,a-set) (mpbid ,(eq3 'lhgOpenC (at 2 1) (if a= (tr (at 2 2) (sym `(La1i ,a=))) (at 2 2)) (k (at 2 2))) ,p))))
+		(theorem F lhgOpenTop ((o set)) #"lhgAt sx_ldNil sx_lnTop (pr (lr_open u1 lm_nil) mz) o"
+			`(ax_mp tru (iand ,nil-typed-at (iand (La1i sx_isLOpen_lnTop)
+				,(opening 'sx_lnTop_set nil-set 'lpd_datumNil (λ (a) (pair (pair refl (pair refl a)) refl)) `(Lsyl lhgTop ,(at 2 1)))))))
+		(theorem F lhgOpenList ((o s r j set)) #"lhgAt s r j o -> lhgAt sx_ldNil (sx_lnList s r) (pr (lr_open mz lm_nil) j) o"
+			(let ((ts (fst (fst 'Lid))) (tr-open (fst (snd 'Lid))))
+				`(iand ,nil-typed-at (iand ,(mp* 'sx_isLOpen_lnList ts tr-open)
+					,(opening (set-of-node 'sx_lnList_set 'ws_setSet 'ws_setSet) nil-set 'lpd_datumNil (λ (a) (pair (pair refl (pair refl a)) refl))
+						`(!! opsUse b1 (La1i ,datum-set) (Lsyl lhgListIn (iand
+							(iand (iand ,(down (at 2 1)) anr) (iand ,(fst (up 3)) ,(fst (snd (up 3)))))
+							(mpbird ,(eq3 'lhgOpenC refl 'anr refl) ,(snd (snd (up 3))))))))))))
+		(theorem F lhgOpenMark ((o s r j set)) #"lhgAt s r j o -> lhgAt s (sx_lnMark r) (pr (lr_mark lr_quote) j) o"
+			`(iand anl (iand (Lsyl sx_isLOpen_lnMark ,(fst (snd 'Lid)))
+				,(opening '(ax_mp ws_setSet sx_lnMark_set) datum-set #false (λ (a) refl)
+					`(Lsyl lhgMarkIn (iand (iand ,(at 2 1) ,(fst (snd (up 2)))) (mpbird ,(eq3 'lhgOpenC refl (at 2 2) refl) ,(snd (snd (up 2))))))))))))
