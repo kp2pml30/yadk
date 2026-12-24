@@ -124,7 +124,7 @@
 				(define (arm step to v-is side)
 					`(Lsyl (lpkMeet ,(tset to)) (iand (Lsyl ,step (iand ,(snd (snd (at 2 1))) anr))
 						(Lsyl (!! lpkChoose z2 ,(after 'xSetS) xSetS smMsSet ,(tset to)) (iand ,(snd (at 3 1))
-							(iand (Lsyl lpyHere ,(fst (at 2 1))) (!! iald z2 (Lsyl (lpyChosen smMsSet)
+							(iand ,(one 3 `(Lsyl lpfNamesFresh (Lsyl (lpfNames xSetS xSetS) ,(downs 3 names))) `(Lsyl lpyHere ,(fst (at 2 1)))) (!! iald z2 (Lsyl (lpyChosen smMsSet)
 								(iand (iand (iand (Lsyl (lpfNames xSetS xSetS) ,(downs 3 names)) ,(downs 3 cont)) ,(downs 3 arms)) (,side (iand ,v-is ,refl)))))))))))
 				(open 'anr
 					(list '(v0)

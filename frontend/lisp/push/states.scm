@@ -38,7 +38,7 @@
 			(flat #"relationClass x y (E. d E. j (x = ll_run d j /\ lpm_does P M d j y) \/
 				E. d E. k E. f E. u E. v E. w E. c (x = ll_run d (ll_return k f) /\ (((yb_at d k ll_cont u /\ A. b (yb_at d k ll_cont b -> b = u)) /\
 					(yb_at d f ll_value v /\ A. b (yb_at d f ll_value b -> b = v))) /\ (y = lm_rt (lm_one w) c /\ (lpr_value M v w /\ lpm_cont P M u c)))) \/
-				E. d E. z E. f E. j E. k E. v (x = ll_run d (lpg_choose z f j k) /\ (yb_at d z ll_value v /\
+				E. d E. z E. f E. j E. k E. v (x = ll_run d (lpg_choose z f j k) /\ ((yb_at d z ll_value v /\ A. b (yb_at d z ll_value b -> b = v)) /\
 					A. w lpm_chosen P M (yb_set d f (pr (yb_bv u1) w)) v j k y)) \/
 				E. d E. z E. j E. k E. v (x = ll_run d (yb_branch z k j) /\ ((yb_at d z (yb_bv u1) v /\ A. w (yb_at d z (yb_bv u1) w -> w = v)) /\
 					((v = u1 /\ lpm_does P M d k y) \/ (v = mz /\ lpm_does P M d j y)))) \/

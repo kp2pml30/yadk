@@ -15,8 +15,8 @@
 		(def F local lpjReturn ((P M X Y class) (dummy d k f u v w c b set)) wff
 			(flat #"E. d E. k E. f E. u E. v E. w E. c (X = ll_run d (ll_return k f) /\ (((yb_at d k ll_cont u /\ A. b (yb_at d k ll_cont b -> b = u)) /\
 				(yb_at d f ll_value v /\ A. b (yb_at d f ll_value b -> b = v))) /\ (Y = lm_rt (lm_one w) c /\ (lpr_value M v w /\ lpm_cont P M u c))))"))
-		(def F local lpjChoose ((P M X Y class) (dummy d z f j k v w set)) wff
-			(flat #"E. d E. z E. f E. j E. k E. v (X = ll_run d (lpg_choose z f j k) /\ (yb_at d z ll_value v /\
+		(def F local lpjChoose ((P M X Y class) (dummy d z f j k v w b set)) wff
+			(flat #"E. d E. z E. f E. j E. k E. v (X = ll_run d (lpg_choose z f j k) /\ ((yb_at d z ll_value v /\ A. b (yb_at d z ll_value b -> b = v)) /\
 				A. w lpm_chosen P M (yb_set d f (pr (yb_bv u1) w)) v j k Y))"))
 		(def F local lpjBranch ((P M X Y class) (dummy d z j k v w set)) wff
 			(flat #"E. d E. z E. j E. k E. v (X = ll_run d (yb_branch z k j) /\ ((yb_at d z (yb_bv u1) v /\ A. w (yb_at d z (yb_bv u1) w -> w = v)) /\
