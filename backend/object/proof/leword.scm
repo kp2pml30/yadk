@@ -18,7 +18,7 @@
 
 		# --Octet j + 1 of 256 q + r is octet j of q
 		(theorem F obl_lowSum ((X Q R class)) #"(pNat Q /\ pNat R) /\ X = pAdd (pMul u100 Q) R -> pAdd (pMul Q u100) R = X" (proof (by lia :cert ((0 -1)))))
-		(theorem F obl_highSum ((A S R Q T X class))
+		(theorem F obl_quoSum ((A S R Q T X class))
 			#"((pNat A /\ pNat S) /\ (pNat R /\ pNat Q)) /\ ((pAdd A S = Q /\ T = pAdd (pMul u100 S) R) /\ X = pAdd (pMul u100 Q) R) -> pAdd (pMul A u100) T = X"
 			(proof (by lia :cert ((2 -1) (1 1) (0 256)))))
 		(theorem F obl_highLt ((S K R T W class))
@@ -84,7 +84,7 @@
 													(iand ,(fst 'anr) (Lsyl obl_highLt (iand (iand (iand ,(ns 2) ,(nk 2)) (iand ,(nr 4) ,(rest 2 'anl 'anr)))
 														(iand (iand ,(snd (rb 4)) ,(snd 'anr)) ,(snd (at 4 3))))))
 													(mEqTrd (Lsyl Taddeq1 (mEqTrd (Lsyl Tmuleq2 ,(snd (at 4 3))) (opsSym (Dmulass ,(np 2) ,(nk 2) ,c8))))
-														(Lsyl obl_highSum (iand (iand (iand (sylc pMulNat ,(np 2) ,(nk 2)) ,(ns 2)) (iand ,(nr 4) ,(nq 4)))
+														(Lsyl obl_quoSum (iand (iand (iand (sylc pMulNat ,(np 2) ,(nk 2)) ,(ns 2)) (iand ,(nr 4) ,(nq 4)))
 															(iand (iand ,(rest 2 'anr) ,(snd 'anr)) ,(x-is 4))))))))
 											,(has 2 'anr))))))))))
 
