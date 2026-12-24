@@ -6,7 +6,7 @@
 		(only (core tactic) tac-orelse)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(only (logic nat peano logic cong) congr-name))
-	(export up at fst snd pth ex dis same pS num ne names-of with-names of-names put-names named)
+	(export up at fst snd pth ex dis same pS num ne names-of names-by with-names of-names put-names named)
 	(begin
 		# A context is G /\ P1 /\ ... /\ Pd: `(at d i)` proves Pi in it, `(up k)` drops the last k
 		(define (up k) (cond ((= k 0) 'Lid) ((= k 1) 'anl) (else (list 'Lsyl (up (- k 1)) 'anl))))
@@ -29,7 +29,7 @@
 		(define (ands ps) (foldr (λ (p q) (if q (list 'iand p q) p)) #f ps))
 		# the congruence of the term F: that of these by its own name, as the proofs of the other passes declare `congr_` ones
 		(define (congr-of f)
-			(let ((own (assq f '((natv . natvEq) (list_len . list_lenEq) (ms . Tsuceq) (sx_isNat . sx_indCong) (pNat . obl_natC)))))
+			(let ((own (assq f '((natv . natvEq) (list_len . list_lenEq) (ms . Tsuceq) (sx_isNat . sx_indCong) (pNat . obl_natC) (sx_isBTerm . sx_indCong)))))
 				(if own (cdr own) (congr-name f))))
 		# SPECS is a list of (NAME SET): a fresh name and a proof that the term it stands for is a set. (BODY LF EQ) proves the
 		# goal: (LF T P) proves T, from a proof P in the context without the names of T with the terms for them; (EQ X T) that
