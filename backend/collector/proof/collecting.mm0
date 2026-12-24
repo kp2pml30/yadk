@@ -2,6 +2,7 @@ import "scanning.mm0";
 import "clearing.mm0";
 import "outside.mm0";
 import "done.mm0";
+import "least.mm0";
 import "state.mm0";
 --| What a collection starts from: the objects `I` from `O` to `P`, the free part up to `Q`, the other half 0, and `R` roots at `X`, of
 --| the contents `Z`
