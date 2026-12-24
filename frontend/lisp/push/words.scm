@@ -27,10 +27,17 @@
 		(theorem F pub lpn_params ((D L class) (bound q t m s z c set))
 			#"sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L -> E. q E. t ((lt_params (lpd_datum D) q t /\ lpg_arity q (natv (list_len L))) /\ A. s (lpn_isScope s -> A. c (lpn_binds s c -> lpn_binds (sx_Cons L s) (lt_both c t)) /\ A. m A. z ((lpn_scope m s z -> lpn_scope m (sx_Cons L s) (lpr_args q z)) /\ (lpn_sys m s z -> lpn_sys m (sx_Cons L s) (lpr_args q z)))))"
 			'Lid)
-		(def F lpn_group ((M L R T Z class) (dummy w j n b q e k set)) wff
-			#"A. w (sx_isList sxt_Nat w -> lps_index w L sx_Z = sx_None /\ ~ lpn_name w e. lt_names T \/ E. j E. n E. b E. q E. e ((lps_index w L sx_Z = sx_Some j /\ A. k (pr (natv j) k e. R <-> k = pr n b)) /\ (A. k (pr (lpn_name w) k e. T <-> k = pr q e) /\ lpr_only M b (lpr_lambda n q e (lpr_group R T Z)))))")
+		(theorem F pub lpn_namesInv ((D L class) (bound w r k set))
+			#"sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L -> D = sx_ldNil /\ L = sx_Nil \/ E. w E. r E. k ((D = sx_ldPair (sx_ldSym w) r /\ L = sx_Cons (sx_Some w) k) /\ ((sx_isList sxt_Nat w /\ lt_free (lpn_name w)) /\ (lps_names r sx_Nil = sx_Some k /\ lps_index w k sx_Z = sx_None)))"
+			'Lid)
+		(def F lpn_keys ((L T class) (dummy w set)) wff #"A. w (sx_isList sxt_Nat w -> (lps_index w L sx_Z = sx_None <-> ~ lpn_name w e. lt_names T))")
+		(theorem F pub lpn_groupBinds ((S L C T class))
+			#"(lpn_isScope S /\ sx_isList (sxt_Option (sxt_List sxt_Nat)) L) /\ (lpn_keys L T /\ lpn_binds S C) -> lpn_binds (sx_Cons L S) (lt_both C (lt_names T))"
+			'Lid)
+		(def F lpn_group ((M L R T Z class) (dummy w j n b q e k i set)) wff
+			#"A. w A. j (sx_isList sxt_Nat w /\ lps_index w L sx_Z = sx_Some j -> E. n E. b E. q E. e (A. k (pr (natv j) k e. R <-> k = pr n b) /\ (A. k (pr (lpn_name w) k e. T <-> k = pr q e) /\ lpr_only M b (lpr_lambda n q e Z)))) /\ A. i A. n A. b (pr i (pr n b) e. R -> E. q E. e lpr_only M b (lpr_lambda n q e Z))")
 		(theorem F pub lpn_groupScope ((M S L class) (r t z set))
-			#"(lpn_isScope S /\ sx_isList (sxt_Option (sxt_List sxt_Nat)) L) /\ (lpn_group M L r t z /\ lpn_scope M S z) -> lpn_scope M (sx_Cons L S) (lpr_group r t z)"
+			#"(lpn_isScope S /\ sx_isList (sxt_Option (sxt_List sxt_Nat)) L) /\ ((lpn_keys L t /\ lpn_group M L r t (lpr_group r t z)) /\ lpn_scope M S z) -> lpn_scope M (sx_Cons L S) (lpr_group r t z)"
 			'Lid)
 		(theorem F pub lpn_simple ((D S G O class) (bound e m z c set))
 			#"((sx_isLDatum D /\ lpn_isScope S) /\ sx_isNat G) /\ (lps_simple__p D = sx_True /\ lps_simple D S G = sx_Some O) -> E. e ((~ lt_isLam e /\ A. c (lpn_binds S c -> lt_expr c (lpd_datum D) e)) /\ A. m A. z (lpn_scope m S z -> lpg_op m z e (natv G) (lpd_op O)))"
