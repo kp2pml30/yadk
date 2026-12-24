@@ -24,14 +24,14 @@
 		(def F lz_inBody ((U I T A O W P Y C L N class)) wff
 			(flat #"(lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ (pNat N /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1))"))
 		(def F lz_cloWord ((Q V class)) wff #"lz_ofCount Q V /\ (pNat V /\ paLT V word_mod64)")
-		(def F lz_cloCode ((P C B R E class)) wff #"pr (lz_ofBody B) R e. C /\ skv_is P R (pr lz_sig E)")
+		(def F lz_cloCode ((P C W B R E class)) wff #"(lz_hasBody W B -> pr (lz_ofBody B) R e. C) /\ skv_is P R (pr lz_sig E)")
 
 		(define F (fold (over-classes '(A O W)) F
-			(list (list 'lz_closureStep '(s e t d x n b g j) (step-of "yb_let x (ll_closure n b g) j" "lz_closureTo t d x n b g j")))))
+			(list (list 'lz_closureStep '(s e t d x n b g j) (step-of "yb_let x (ll_closure n b g) j" "lz_closureTo W t d x n b g j")))))
 		(define F (fold (over-classes '(N K)) F
 			(list (list 'lzFreeNot '(x) "((pNat N /\\ ~ paLT K (lz_free N)) /\\ paLT x N) -> ~ lz_free x = K"))))
-		(theorem F lzClosureToE ((T D N Q B G K class) (bound v set))
-			#"lz_closureTo T D N Q B G K -> E. v (yb_at D G ll_env v /\ T = ll_run (yb_set D N (pr ll_value (lm_clo Q B mz v))) K)" 'Lid)
+		(theorem F lzClosureToE ((W T D N Q B G K class) (bound v set))
+			#"lz_closureTo W T D N Q B G K -> E. v ((yb_at D G ll_env v /\ lz_hasBody W B) /\ T = ll_run (yb_set D N (pr ll_value (lm_clo Q B mz v))) K)" 'Lid)
 
 		# -- Without memory
 		(theorem F lzStopsAllAt ((U I T P Y C L M class) (bound s set)) #"lz_stopsAll U I T P Y C L M /\ lz_mayStop M s -> lz_stops U I T P Y C L s"
@@ -70,7 +70,7 @@
 				(hN #"xSet N") (hS #"xSet S") (hM #"xSet M") (hZ #"xSet Z") (hQ #"xSet Q") (hB #"xSet B") (hG #"xSet G") (hV #"xSet V")
 				(hR #"xSet R") (hE #"xSet E") (hK #"xSet K") (hJ #"xSet J"))
 			(flat #"(lz_inBody U I T A O W P Y C L N /\
-					(lz_cutAt P N S M Z (lz_tag N V (lz_setCode N R (lz_setSlot (lz_free N) u1 (lz_free G) (lz_nameIt N J)))) /\ (lz_cloWord Q V /\ lz_cloCode P C B R E))) /\
+					(lz_cutAt P N S M Z (lz_tag N V (lz_setCode N R (lz_setSlot (lz_free N) u1 (lz_free G) (lz_nameIt N J)))) /\ (lz_cloWord Q V /\ lz_cloCode P C W B R E))) /\
 					lz_runs U I T P (lz_sim U P Y C L) Y C L (ms N) (yb_set S N yo_any) K J ->
 				lz_runs U I T P (lz_sim U P Y C L) Y C L N S (yb_let N (ll_closure Q B G) K) (lz_new N u2 M Z)")
 			(let*
@@ -86,13 +86,13 @@
 					(new (λ (d . path) (apply pth (cons (at d 6) path)))) (made-7 (λ (d) (fst (at d 7)))) (made-8 (λ (d) (fst (at d 8))))
 					(keep-7 (λ (d) (snd (at d 7)))) (keep-8 (λ (d) (snd (at d 8)))) (then (λ (p q) `(Lsyl lz_carriesTrans (iand ,p ,q))))
 					(set-name (name-it-set 'hJ)) (set-slot (set-slot-set 'ldrAddSet (num 1) 'ldrAddSet set-name))
-					(at-g (λ (d) `(Lsyl anl ,(at d 4)))) (env (λ (d) (at d 5)))
+					(at-g (λ (d) (fst (fst (at d 4))))) (env (λ (d) (at d 5)))
 					(under (λ (d) `(Lsyl anl (Lsyl (lz_namedAtAt hG ,(pS (num 4) (num 0)) ,V) (iand ,(named d) ,(at-g d)))))))
 				`(!! iald h (!! iald m (!! iald z (!! iald e (!! iald d (!! iald g (exp
 					(!! lzBySeen d g s e1 t1 h1 y ,(pS (num 5) 'hN (pS (num 15) (num 2) 'hQ 'hB 'hG) 'hK) ,(body 0 'anl 'anl)
 						,(note `(Lsyl (lz_closureStepAt ,V ,V ,V ,V hN hQ hB hG hK) (iand ,(snd 'anl) anr))
 							(uses '(v1) `(Lsyl (!! lzClosureToE v1) ,(snd 'anr))
-								(uses '(z1) `(Lsyl (!! lz_envAt z1 hG ,V) (iand ,(named 4) ,(fst 'anr)))
+								(uses '(z1) `(Lsyl (!! lz_envAt z1 hG ,V) (iand ,(named 4) ,(fst (fst 'anr))))
 									`(!! lz_newRun o1 i1 d1 f1 ,V hN ,(num 2) hM hZ hS ,(set-code-set 'hR set-slot) hV ,V
 										(iand (iand ,(typed 5) ,(rt 5)) (iand (iand ,(nat 5) (La1i (iani ,(bkM-nat 2) ,(bits 2)))) ,(word 5 'anr)))
 										,(cut 5 'anl)
@@ -118,7 +118,7 @@
 																(note
 																	`(Lsyl (!! lzMadeClosure hQ hB ,V hV hR ,V)
 																		(iand (iand (Lsyl anr ,(made-8 10)) ,(new 10 'anl 'anr 'anl))
-																			(iand (iand ,(word 10 'anl) ,(code 10 'anl)) (Lmpd ,(snd (env 10)) (Lsyl lz_envKeep ,(snd 'anr))))))
+																			(iand (iand ,(word 10 'anl) (Lmpd ,(snd (fst (at 10 4))) ,(code 10 'anl))) (Lmpd ,(snd (env 10)) (Lsyl lz_envKeep ,(snd 'anr))))))
 																	(let ((kept (then (then (keep-7 11) (keep-8 11)) (fst (at 11 9)))))
 																		`(Lmpd
 																			(iand ,(fst (at 11 10))

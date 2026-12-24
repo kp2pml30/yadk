@@ -67,34 +67,72 @@
 			#"s = ll_run d (ll_return c x) /\ ll_go A O W s e t -> e = mz /\ lz_returnTo t d c x" step)
 
 		# -- The forms that make an object
-		(def F lz_closureTo ((T D N Q B G K class) (dummy v set)) wff #"E. v (yb_at D G ll_env v /\ T = ll_run (yb_set D N (pr ll_value (lm_clo Q B mz v))) K)")
-		(def F lz_recTo ((T D N R G K class) (dummy v set)) wff #"E. v (yb_at D G ll_env v /\ T = ll_run (yb_set D N (pr ll_env (lm_pair (ll_group R) v))) K)")
-		(def F lz_frameTo ((T D N B A K class)) wff #"yb_argsOk D A /\ T = ll_run (yb_set D N (pr ll_cont (pr B (yb_args D A)))) K")
+		(def F lz_hasBody ((W B class) (dummy k set)) wff #"E. k ll_enters W B (ll_entry mz mz) k")
+		(def F lz_hasBodies ((W R class) (dummy i n b set)) wff #"A. i A. n A. b (pr i (pr n b) e. R -> lz_hasBody W b)")
+		(def F lz_hasFrame ((W B D A class) (dummy x k set)) wff
+			#"(yb_argsOk D A /\ ~ E. x pr mz x e. A) /\ E. k ll_enters W B (ll_resume (yb_args D A) mz) k")
+		(def F lz_closureTo ((W T D N Q B G K class) (dummy v set)) wff
+			#"E. v ((yb_at D G ll_env v /\ lz_hasBody W B) /\ T = ll_run (yb_set D N (pr ll_value (lm_clo Q B mz v))) K)")
+		(def F lz_recTo ((W T D N R G K class) (dummy v set)) wff
+			#"E. v ((yb_at D G ll_env v /\ lz_hasBodies W R) /\ T = ll_run (yb_set D N (pr ll_env (lm_pair (ll_group R) v))) K)")
+		(def F lz_frameTo ((W T D N B A K class)) wff #"lz_hasFrame W B D A /\ T = ll_run (yb_set D N (pr ll_cont (pr B (yb_args D A)))) K")
 		(def F lz_applyTo ((T D H L C class) (dummy k v a set)) wff
 			#"E. k E. v E. a (((yb_at D C ll_cont k /\ yb_at D H ll_value v) /\ ll_list D L a) /\ T = lm_ap v a k)")
-		(def F local lfCloIs ((D N B G Z class) (dummy v set)) wff #"E. v (yb_at D G ll_env v /\ Z = pr ll_value (lm_clo N B mz v))")
-		(def F local lfRecIs ((D R G Z class) (dummy v set)) wff #"E. v (yb_at D G ll_env v /\ Z = pr ll_env (lm_pair (ll_group R) v))")
-		(theorem F lfCloIsE ((D N B G Z class) (bound v set)) #"lfCloIs D N B G Z -> E. v (yb_at D G ll_env v /\ Z = pr ll_value (lm_clo N B mz v))" 'Lid)
-		(theorem F lfRecIsE ((D R G Z class) (bound v set)) #"lfRecIs D R G Z -> E. v (yb_at D G ll_env v /\ Z = pr ll_env (lm_pair (ll_group R) v))" 'Lid)
-		(theorem F lfCloOp ((W class) (d f n b g z set)) #"f = ll_closure n b g /\ ll_op W d f z -> lfCloIs d n b g z" op)
-		(theorem F lfRecOp ((W class) (d f r g z set)) #"f = ll_rec r g /\ ll_op W d f z -> lfRecIs d r g z" op)
-		(def F local lfFrameIs ((D B A Z class) (dummy a set)) wff #"E. a (a = A /\ (yb_argsOk D a /\ Z = pr ll_cont (pr B (yb_args D a))))")
-		(theorem F lfFrameIsE ((D B A Z class) (bound a set)) #"lfFrameIs D B A Z -> E. a (a = A /\ (yb_argsOk D a /\ Z = pr ll_cont (pr B (yb_args D a))))" 'Lid)
-		(theorem F lfFrameIsC ((D B Z class) (a c set)) #"c = a -> (yb_argsOk D c /\ Z = pr ll_cont (pr B (yb_args D c)) <-> yb_argsOk D a /\ Z = pr ll_cont (pr B (yb_args D a)))"
+		# `ll_op` with names for the parts with quantifiers, which `decide` only takes as atoms
+		(def F local lfNoZero ((A class) (dummy x set)) wff #"~ E. x pr mz x e. A")
+		(def F local lfRows ((P D F2 V class) (dummy v g e i j n b k r a x z set)) wff
+			(flat #"E. v (F2 = ll_const v /\ V = pr ll_value v) \/ E. g E. e (yb_at D g ll_env e /\ (
+				E. i E. j E. v (F2 = ll_var g i j /\ (ll_look e i j v /\ V = pr ll_value v)) \/
+				E. n E. b E. k (F2 = ll_closure n b g /\ (ll_enters P b (ll_entry mz mz) k /\ V = pr ll_value (lm_clo n b mz e))) \/
+				E. r (F2 = ll_rec r g /\ (lz_hasBodies P r /\ V = pr ll_env (lm_pair (ll_group r) e))))) \/
+				E. b E. a E. k (F2 = ll_frame b a /\ (((yb_argsOk D a /\ lfNoZero a) /\ ll_enters P b (ll_resume (yb_args D a) mz) k) /\
+					V = pr ll_cont (pr b (yb_args D a)))) \/
+				E. x E. v E. z (F2 = ll_isFalse x /\ (yb_at D x ll_value v /\
+					(V = pr (yb_bv u1) z /\ (v = lm_false /\ z = u1 \/ ~ v = lm_false /\ z = mz))))"))
+		(theorem F lfRowsIs ((P D F2 V class)) #"ll_op P D F2 V -> lfRows P D F2 V" 'Lid)
+		(theorem F lfNoZeroC ((A B class)) #"A = B -> (lfNoZero A <-> lfNoZero B)" (proof (by congr)))
+		(theorem F lfBodiesC ((P Q R S class)) #"P = Q /\ R = S -> (lz_hasBodies P R <-> lz_hasBodies Q S)" (proof (by congr)))
+		(define op-rows '(:steps (by decide ll_look ll_enters yb_at yb_argsOk yb_args lfNoZero lz_hasBodies
+			(same lfAtC lfLookC lfEntersC lfArgsOkC lfNoZeroC lfBodiesC))))
+		(define (by-rows rule) `(Lsyl ,rule (iand anl (Lsyl lfRowsIs anr))))
+		(define frame-text #"((yb_argsOk D a /\ lfNoZero a) /\ ll_enters W c (ll_resume (yb_args D a) mz) k) /\ Z = pr ll_cont (pr c (yb_args D a))")
+		(def F local lfCloIs ((W D N B G Z class) (dummy v k set)) wff #"E. v E. k ((yb_at D G ll_env v /\ ll_enters W B (ll_entry mz mz) k) /\ Z = pr ll_value (lm_clo N B mz v))")
+		(def F local lfRecIs ((W D R G Z class) (dummy r v set)) wff
+			#"E. r E. v (r = R /\ ((yb_at D G ll_env v /\ lz_hasBodies W r) /\ Z = pr ll_env (lm_pair (ll_group r) v)))")
+		(theorem F lfCloIsE ((W D N B G Z class) (bound v k set))
+			#"lfCloIs W D N B G Z -> E. v E. k ((yb_at D G ll_env v /\ ll_enters W B (ll_entry mz mz) k) /\ Z = pr ll_value (lm_clo N B mz v))" 'Lid)
+		(theorem F lfRecIsE ((W D R G Z class) (bound r v set))
+			#"lfRecIs W D R G Z -> E. r E. v (r = R /\ ((yb_at D G ll_env v /\ lz_hasBodies W r) /\ Z = pr ll_env (lm_pair (ll_group r) v)))" 'Lid)
+		(theorem F lfRecIsC ((W Z V class) (r c set)) #"c = r -> (lz_hasBodies W c /\ Z = pr ll_env (lm_pair (ll_group c) V) <-> lz_hasBodies W r /\ Z = pr ll_env (lm_pair (ll_group r) V))"
 			(proof (by congr)))
-		(theorem F lfFrameHas ((W class) (d f b a z set)) #"f = ll_frame b a /\ ll_op W d f z -> lfFrameIs d b a z" op)
-		(theorem F lfFrameOp ((W class) (d f b a z set)) #"f = ll_frame b a /\ ll_op W d f z -> yb_argsOk d a /\ z = pr ll_cont (pr b (yb_args d a))"
-			(open '(Lsyl (!! lfFrameIsE a1) lfFrameHas) (list '(a1) `(mpbid (Lsyl lfFrameIsC ,(fst 'anr)) ,(snd 'anr)))))
-		(define (one-value rule)
-			(λ (is to) (open `(Lsyl (!! ,rule v1) ,is) (list '(v1) (ex '(v1) `(iand ,(fst 'anr) ,(tr (down to) `(Lsyl lfRunC ,(snd 'anr)))))))))
+		(theorem F lfCloOp ((W class) (d f n b g z set)) #"f = ll_closure n b g /\ ll_op W d f z -> lfCloIs W d n b g z" op)
+		(theorem F lfRecHas ((W class) (d f r g z set)) #"f = ll_rec r g /\ lfRows W d f z -> lfRecIs W d r g z" op-rows)
+		(theorem F lfRecOp ((W class) (d f r g z set)) #"f = ll_rec r g /\ ll_op W d f z -> lfRecIs W d r g z" (by-rows 'lfRecHas))
+		(def F local lfFrameIs ((W D B A Z class) (dummy a c x k set)) wff (str "E. a E. c E. k ((a = A /\\ c = B) /\\ (" frame-text "))"))
+		(theorem F lfFrameIsE ((W D B A Z class) (bound a c x k set)) (str "lfFrameIs W D B A Z -> E. a E. c E. k ((a = A /\\ c = B) /\\ (" frame-text "))") 'Lid)
+		(theorem F lfFrameIsC ((W D Z class) (a b c e set)) #"a = b /\ c = e -> (lz_hasFrame W c D a /\ Z = pr ll_cont (pr c (yb_args D a)) <-> lz_hasFrame W e D b /\ Z = pr ll_cont (pr e (yb_args D b)))"
+			(proof (by congr)))
+		(theorem F lfFrameHas ((W class) (d f b a z set)) #"f = ll_frame b a /\ lfRows W d f z -> lfFrameIs W d b a z" op-rows)
+		(theorem F lfFrameOne ((W D B A class) (bound x k set)) #"(yb_argsOk D A /\ ~ E. x pr mz x e. A) /\ ll_enters W B (ll_resume (yb_args D A) mz) k -> lz_hasFrame W B D A"
+			`(iand anl (Lsyl (!! iex k) anr)))
+		(theorem F lfFrameOp ((W class) (d f b a z set)) #"f = ll_frame b a /\ ll_op W d f z -> lz_hasFrame W b d a /\ z = pr ll_cont (pr b (yb_args d a))"
+			(open `(Lsyl (!! lfFrameIsE a1 c1 x1 k1) ,(by-rows 'lfFrameHas)) (list '(a1 c1 k1)
+				`(mpbid (Lsyl lfFrameIsC ,(fst 'anr)) (iand (Lsyl (!! lfFrameOne x1 k1) ,(fst (snd 'anr))) ,(snd (snd 'anr)))))))
+		(theorem F lfBody ((W B class) (bound k set)) #"ll_enters W B (ll_entry mz mz) k -> lz_hasBody W B" '(!! iex k))
 		(theorem F pub lz_closureStep ((A O W class) (s e t d x n b g j set))
-			#"s = ll_run d (yb_let x (ll_closure n b g) j) /\ ll_go A O W s e t -> e = mz /\ lz_closureTo t d x n b g j"
-			(let-form '(15 2 n b . g) 'lfCloOp (one-value 'lfCloIsE)))
+			#"s = ll_run d (yb_let x (ll_closure n b g) j) /\ ll_go A O W s e t -> e = mz /\ lz_closureTo W t d x n b g j"
+			(let-form '(15 2 n b . g) 'lfCloOp
+				(λ (is to) (open `(Lsyl (!! lfCloIsE v1 k1) ,is)
+					(list '(v1 k1) (ex '(v1)
+						`(iand (iand ,(fst (fst 'anr)) (Lsyl (!! lfBody k1) ,(snd (fst 'anr)))) ,(tr (down to) `(Lsyl lfRunC ,(snd 'anr))))))))))
 		(theorem F pub lz_recStep ((A O W class) (s e t d x r g j set))
-			#"s = ll_run d (yb_let x (ll_rec r g) j) /\ ll_go A O W s e t -> e = mz /\ lz_recTo t d x r g j"
-			(let-form '(15 3 r . g) 'lfRecOp (one-value 'lfRecIsE)))
+			#"s = ll_run d (yb_let x (ll_rec r g) j) /\ ll_go A O W s e t -> e = mz /\ lz_recTo W t d x r g j"
+			(let-form '(15 3 r . g) 'lfRecOp
+				(λ (is to) (open `(Lsyl (!! lfRecIsE r1 v1) ,is)
+					(list '(r1 v1) (let ((is `(mpbid (Lsyl lfRecIsC ,(fst 'anr)) (iand ,(snd (fst (snd 'anr))) ,(snd (snd 'anr))))))
+						(ex '(v1) `(iand (iand ,(fst (fst (snd 'anr))) ,(fst is)) ,(tr (down to) `(Lsyl lfRunC ,(snd is)))))))))))
 		(theorem F pub lz_frameStep ((A O W class) (s e t d x b a j set))
-			#"s = ll_run d (yb_let x (ll_frame b a) j) /\ ll_go A O W s e t -> e = mz /\ lz_frameTo t d x b a j"
+			#"s = ll_run d (yb_let x (ll_frame b a) j) /\ ll_go A O W s e t -> e = mz /\ lz_frameTo W t d x b a j"
 			(let-form '(15 4 b . a) 'lfFrameOp (λ (is to) `(iand ,(fst is) ,(tr to `(Lsyl lfRunC ,(snd is)))))))
 		(theorem F pub lz_applyStep ((A O W class) (s e t d f l c set))
 			#"s = ll_run d (ll_apply f l c) /\ ll_go A O W s e t -> e = mz /\ lz_applyTo t d f l c" step)
