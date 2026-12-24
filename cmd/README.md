@@ -48,10 +48,10 @@ sxc.elf <yc.sx >yc.elf
 yc.elf <example/yair/hello.yair >hello
 ```
 
-- **What it guarantees**: `yc_compiles` in `bootstrap/yair-compiler/runs.mm0`. After exit 0 the text has 1 meaning, is well typed, and the ELF does only what it allows
+- **What it guarantees**: `yc_compiles` in `bootstrap/yair-compiler/runs.mm0`. After exit 0 the text has 1 meaning, is well typed, and the ELF does only what it allows. This is conditional for now: no ELF has the certificate that it takes
 - **Not with UB**: from the first op whose obligation is false, the text allows everything, and so the ELF may do anything. The compiler doesn't look for such ops; that there are none is for the author of the text to prove
 - **What it takes from a real machine**: 2 runs that exited with 0. The one of `sxc.elf` that read `yc.sx` and wrote `yc.elf`, and yours of `yc.elf` that read the text and wrote the ELF
-- **Its other premises**: `sxc.elf` is the ELF that the certified compile of the SX compiler's own text gives, and `yc.sx` is a text of the program `yc_prog`, which `bootstrap/yair-compiler/text.sh yc.sx DIR` proves
+- **Its other premises**: `sxc.elf` is what today's SX compiler, `sxv_main`, gives for its own text, and `yc.sx` is a text of the program `yc_prog`, which `bootstrap/yair-compiler/text.sh yc.sx DIR` proves. The first takes a certificate of `sxv-bootstrap.sh --certify` made with the backend with registers, and there is none yet: the last certified ELF, above, is what an older `sxv_main` gives
 - **A refusal**: exit 1 and no output, which is tested. Proved is that then nothing is written and the exit isn't 0. `cmd/yc.scm`, the same compiler in ya-lisp, says which rule and where
 - **Objects**: they lie in a store of a fixed size that nothing collects. `ref_new` takes its second target when that is full, and always from 2^32 slots or octets on. The theorem allows it at any time, but for an object of nothing. See `backend/object/README.md`
 - **What it doesn't have yet**: `ref_newOpaque`, `any-get-kind`, `any-num-slots` and `any-num-octets`, and the ops of `code_ptr` in a program with objects. It refuses them, as it does a constant above 2^61 - 3 as the index of a slot, and `cmd/yc.scm` says so by name
