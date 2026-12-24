@@ -57,16 +57,16 @@
 		(define F (congr-lemmas F '((lz_cont 5 #t) (lz_contIn 6 #t) (lz_codeIn 5 #t) (lm_kThen 1 #f) (lz_slot 4 #t) (lz_code 3 #t))))
 		(define rows '(x c q b d k z f u i y))
 		(define code-in (λ (q) (str "(lz_word H x lz_isCont /\\ lz_codeIn C H x mz " q ")")))
-		(theorem F lzCodeInE ((C H X P B class) (bound a set)) #"lz_codeIn C H X P B -> E. a (lz_slot H X P a /\ lz_code C B a)" 'Lid)
+		(theorem F lzWaitCodeE ((C H X P B class) (bound a set)) #"lz_codeIn C H X P B -> E. a (lz_slot H X P a /\ lz_code C B a)" 'Lid)
 		(theorem F lzContInE ((Y C H X P K class) (bound a set)) #"lz_contIn Y C H X P K -> E. a (lz_slot H X P a /\ lz_cont Y C H a K)" 'Lid)
 		(theorem F lzEndSet ((Y C H class) (bound x c q b d k z f u i y set)) (str (code-in "lz_atEnd") " -> lz_cont Y C H x mz")
-			(uses '(c) '(Lsyl (!! lzCodeInE c) anr) `(Lsyl (!! lzEndOf ,@rows) (iand ,(fst 'anl) anr))))
+			(uses '(c) '(Lsyl (!! lzWaitCodeE c) anr) `(Lsyl (!! lzEndOf ,@rows) (iand ,(fst 'anl) anr))))
 		(theorem F lzRunSet ((Y C H class) (bound x c q b d k z f u i y x1 set)) (str (code-in "lz_atRun") #" /\ lz_contIn Y C H x u1 k -> lz_cont Y C H x (pr lm_kRun k)")
-			(uses '(c) `(Lsyl (!! lzCodeInE c) ,(snd 'anl)) (uses '(z) '(Lsyl (!! lzContInE z) (Lsyl anr anl))
+			(uses '(c) `(Lsyl (!! lzWaitCodeE c) ,(snd 'anl)) (uses '(z) '(Lsyl (!! lzContInE z) (Lsyl anr anl))
 				`(Lsyl (!! lzRunOf ,@rows x1) (iand (iand ,(pth 'anl 'anl 'anl 'anl) ,(at 2 1)) anr)))))
 		(theorem F lzThenSet ((Y C H class) (bound x c q b d k z f u i y x1 z1 set))
 			(str (code-in "lz_atThen") #" /\ (lz_repIn Y C H x u1 f /\ lz_contIn Y C H x u2 k) -> lz_cont Y C H x (pr (lm_kThen f) k)")
-			(uses '(c) `(Lsyl (!! lzCodeInE c) ,(snd 'anl)) (uses '(u) `(Lsyl (!! lzRepInE u) ,(pth 'anl 'anr 'anl)) (uses '(z) `(Lsyl (!! lzContInE z) ,(pth (up 2) 'anr 'anr))
+			(uses '(c) `(Lsyl (!! lzWaitCodeE c) ,(snd 'anl)) (uses '(u) `(Lsyl (!! lzRepInE u) ,(pth 'anl 'anr 'anl)) (uses '(z) `(Lsyl (!! lzContInE z) ,(pth (up 2) 'anr 'anr))
 				`(Lsyl (!! lzThenOf ,@rows x1 z1) (iand (iand ,(pth (up 3) 'anl 'anl) ,(at 3 1)) (iand ,(at 3 2) anr)))))))
 		(theorem F lzEndClass ((Y C H X class) (bound x c q b d k z f u i y set) (hX #"xSet X")) #"lz_word H X lz_isCont /\ lz_codeIn C H X mz lz_atEnd -> lz_cont Y C H X mz"
 			`(!! opsUse x (La1i hX) ,(renamed '((x . anr)) (λ (lf rl eq) (lf '(lz_cont Y C H x mz)
@@ -91,7 +91,7 @@
 		(theorem F lzElCodeC ((B Q C class) (q set)) #"q = Q -> (pr B q e. C <-> pr B Q e. C)" (proof (by congr)))
 		(theorem F lzCodeAt ((C B Q class) (bound q set) (hQ #"xSet Q")) #"pr B Q e. C -> lz_code C B (yo_ofCode lz_sig Q)"
 			(put-as 'q 'hQ '(iand (mpbird (Lsyl lzElCodeC anr) anl) (Lsyl xEq2 (Lsyl xEq2 (opsSym anr))))))
-		(theorem F lzCodeInI ((C H X P B Z class) (bound a set) (hZ #"xSet Z")) #"lz_slot H X P Z /\ lz_code C B Z -> lz_codeIn C H X P B"
+		(theorem F lzWaitCodeI ((C H X P B Z class) (bound a set) (hZ #"xSet Z")) #"lz_slot H X P Z /\ lz_code C B Z -> lz_codeIn C H X P B"
 			(put-as 'a 'hZ (renamed '((a . anr)) (λ (lf rl eq) (rl '(and (lz_slot H X P a) (lz_code C B a)) 'anl)))))
 		(theorem F lzEndHere ((C class) (bound q set)) #"lz_codesOf C -> pr lz_atEnd lz_finishBlock e. C"
 			(wits `((q ,(num 5))) `(mpbid (Lsyl lzElCodeC anr) (mpbird (Lsyl (!! lzEndCode q) anl) anr))))
@@ -103,10 +103,17 @@
 				lz_cont Y C H (yo_ofObj O) mz")
 			`(Lsyl (!! lzEndOpen x) (iand (Lsyl abpD_prSet ,(pth 'anl 'anl 'anl 'anl))
 				(iand (Lsyl lz_objectWord (iand ,(fst 'anl) ,(snd 'anr)))
-					(Lsyl (!! lzCodeInI a ,(pS (num 0) (set-of-types (list ANY ANY ANY)) (num 5)))
+					(Lsyl (!! lzWaitCodeI a ,(pS (num 0) (set-of-types (list ANY ANY ANY)) (num 5)))
 						(iand (Lsyl lz_objectSlot (iand ,(fst 'anl) ,(fst 'anr))) (Lsyl (!! lzCodeAt q ,(num 5)) (Lsyl (!! lzEndHere q) ,(snd 'anl)))))))))
 		(theorem F pub lz_finishIs ((Y C H O R B S D class))
 			(flat #"(skv_obj H O R B S D /\ lz_codesOf C) /\ ((paLT mz R /\ skv_is S mz (yo_ofCode lz_types3 lz_finishBlock)) /\ mem_raw_loadRel D mz u8 lz_isCont) ->
 				lz_cont Y C H (yo_ofObj O) mz")
 			'(!! lzFinishIs x q a))
+
+		(theorem F lzRunCode ((C class) (bound q set)) #"lz_codesOf C -> (pr lz_atRun q e. C <-> q = lz_runBlock)" '(Lsyl (Lsyl anl anr) (!! eal q)))
+		(theorem F lzThenCode ((C class) (bound q set)) #"lz_codesOf C -> (pr lz_atThen q e. C <-> q = lz_thenBlock)" '(Lsyl (Lsyl anr anr) (!! eal q)))
+		(define (here n rule)
+			(named `(Lsyl (!! lzCodeAt q1 ,(num n)) (!! opsUse q1 (La1i ,(num n)) (mpbid (Lsyl lzElCodeC anr) (mpbird (Lsyl (!! ,rule q1) anl) anr))))))
+		(theorem F pub lz_runHere ((C class)) #"lz_codesOf C -> lz_code C lz_atRun (yo_ofCode lz_types3 lz_runBlock)" (here 31 'lzRunCode))
+		(theorem F pub lz_thenHere ((C class)) #"lz_codesOf C -> lz_code C lz_atThen (yo_ofCode lz_types3 lz_thenBlock)" (here 35 'lzThenCode))
 		))

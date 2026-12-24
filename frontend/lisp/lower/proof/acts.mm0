@@ -1,0 +1,18 @@
+import "../../push/steps.mm0";
+import "linked.mm0";
+--| What the dialect does in the state `s`, where the runner has the value `v` and `c` waits for the result: it may always give up
+def lz_running (S V C: class): wff = $ S = lm_rt (lm_one V) (pr lm_kRun C) $;
+theorem lz_runStops (Q O P: class) (s v c: set): $ lz_running s v c -> lz_mayStop (ll_step Q O P) s $;
+theorem lz_runPure (Q O P: class) (s v c w: set): $ lz_running s v c /\ v = la_pure w -> pr s (pr mz (lm_rt (lm_one w) c)) e. ll_step Q O P $;
+theorem lz_runBind (Q O P: class) (s v c m f: set):
+  $ lz_running s v c /\ v = la_bind m f -> pr s (pr mz (lm_rt (lm_one m) (pr lm_kRun (pr (lm_kThen f) c)))) e. ll_step Q O P $;
+theorem lz_runOpEnds (Q O P: class) (s v c n a e: set):
+  $ (lz_running s v c /\ v = la_op n a) /\ pr n (pr a (pr e mz)) e. O -> pr s (pr e mz) e. ll_step Q O P $;
+theorem lz_runOpGives (Q O P: class) (s v c n a e w: set):
+  $ (lz_running s v c /\ v = la_op n a) /\ (pr n (pr a (pr e w)) e. O /\ ~ w = mz) -> pr s (pr e (lm_rt w c)) e. ll_step Q O P $;
+--| What is no action may fail: a value that is not typed; one with an unknown name, or without a pair; an operation that has no row
+theorem lz_failUntyped (Q O P: class) (s v c: set): $ lz_running s v c /\ ~ lz_aTyped v -> lz_mayFail (ll_step Q O P) s $;
+theorem lz_failNamed (Q O P: class) (s v c n x: set):
+  $ (lz_running s v c /\ v = lp_typed n x) /\ (~ n = ln_pure /\ (~ lz_aPair x \/ (~ n = ln_bind /\ ~ n = ln_op))) -> lz_mayFail (ll_step Q O P) s $;
+theorem lz_failOp (Q O P: class) (s v c n a: set) {e w: set}:
+  $ (lz_running s v c /\ v = la_op n a) /\ ~ E. e E. w pr n (pr a (pr e w)) e. O -> lz_mayFail (ll_step Q O P) s $;

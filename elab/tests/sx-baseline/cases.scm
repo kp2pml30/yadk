@@ -3,7 +3,7 @@
 # elab/tests/sx-baseline.sh; `heap-K` and `stack-K` are 1 deep recursion with room for 2^K octets or slots
 # Usage: ya-elab -I . -I elab/tests/sx THIS DIR
 
-(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (backend amd64-bootstrap image) (backend object lower) (frontend sx source read)
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (backend amd64-baseline image) (backend object lower) (frontend sx source read)
 	(frontend sx source eval) (frontend sx baseline stack) (sxc-progs) (sxc-cases))
 
 # the input of the compiler has no `sx-equal?`: the cases about it are left out, and a value is compared as a pattern
@@ -38,7 +38,7 @@
 	(define (lowered name)
 		(made "the lowering" (ol-program (made "the compiler" (sk-compile (sx-source-of program (string->symbol (string-append "main-" name))))))))
 	(define (write name blocks want)
-		(write-file (sys-fs sys) (string-append dir "/" name ".elf") (map nat->number (from-list (made "the backend" (ab-image blocks)))))
+		(write-file (sys-fs sys) (string-append dir "/" name ".elf") (map nat->number (from-list (made "the backend" (bl-image blocks)))))
 		(write-stdout sys (string-append name " " want "\n")))
 	(define down (lowered "down"))
 	(define (sweep name from base ks)

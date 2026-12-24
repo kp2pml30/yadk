@@ -1,0 +1,15 @@
+import "answers.mm0";
+import "pokes.mm0";
+import "beside.mm0";
+--| The slots `S` of a frame have the arguments `A` from slot 1 on
+def lz_argsIn (Y C H S A: class) (.i .v .t .z: set): wff = $ A. i A. v A. t (ll_drop A i (lm_pair v t) -> E. z (pr (ms i) z e. S /\ lz_rep Y C H z v)) $;
+--| The block `rest-done` runs for each list `l` of the arguments behind the first `M`
+def lz_restDone (U I T P Y C L B A N S D M F W Z J E O: class) (.g .l .t: set): wff =
+  $ A. g A. l A. t (lz_spread Y C B g O N S D l t /\ ll_drop A M t -> lz_goes U I T P Y C L g J (sxd_from1 (sxd_cons (pr yo_any l) (sxd_cons
+    (pr (yb_bv u40) M) (sxd_cons (pr yo_any F) (sxd_cons (pr yo_any (yo_ofObj O)) (sxd_cons (pr yo_any W) (sxd_cons (pr yo_any Z) mz))))))) lzb_65 E) $;
+--| The block `rest` with all `n` arguments still in the frame and the empty list
+theorem lz_restRuns (U I T P Y C L B S D F W Z J E: class) (a n m o g l: set) (hF: $ xSet F $) (hW: $ xSet W $) (hZ: $ xSet Z $):
+  $ (((lz_hasRuntime P /\ lz_stops U I T P Y C L E) /\ ((pNat m /\ (ll_drop a n lm_nil /\ paLT n u8000000)) /\ lz_argsIn Y C B S a)) /\
+      lz_restDone U I T P Y C L B a n S D m F W Z J E o) /\ (lz_spread Y C B g o n S D l lm_nil /\ ~ paLT n m) ->
+    lz_goes U I T P Y C L g J (sxd_from1 (sxd_cons (pr yo_any l) (sxd_cons (pr (yb_bv u40) n) (sxd_cons (pr (yb_bv u40) m) (sxd_cons (pr yo_any F)
+      (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr yo_any W) (sxd_cons (pr yo_any Z) mz)))))))) lzb_63 E $;

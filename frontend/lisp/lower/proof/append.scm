@@ -8,6 +8,7 @@
 		(only (frontend sx baseline proof queue-calls) calls)
 		(only (frontend sx baseline proof queue-lists) by-list equal-of step-in all-in)
 		(only (frontend lisp lower proof code) runtime-code)
+		(only (frontend lisp lower proof blocks) shared-blocks platform-blocks)
 		(prefix (only (frontend lisp lower proof blocks) F) frontend/lisp/lower/proof/blocks:)
 		(prefix (only (bootstrap sx-compiler decode nat arith) F) bootstrap/sx-compiler/decode/nat/arith:))
 	(export F)
@@ -88,8 +89,13 @@
 		(theorem F pub lz_progRight ((A B N V class))
 			#"(sx_isList sxt_OBlock A /\ sx_isList sxt_OBlock B) /\ (pNat N /\ skv_is (yod_prog B) N V) -> skv_is (yod_prog (list_append A B)) (pAdd (natv (list_len A)) N) V"
 			'(Lmpd (iand (Lsyl anr anl) anr) (Lsyl lzaRight (Lsyl anl anl))))
+		(define (all-left ns)
+			(foldr (λ (p q) (if q `(iand ,p ,q) p)) #false
+				(map (λ (n) `(Lsyl lz_progLeft (iand anl (Lsyl ,(string->symbol (str "lzHas_" n)) anr)))) ns)))
 		(theorem F pub lz_runtimeLeft ((A B class))
 			#"(sx_isList sxt_OBlock A /\ sx_isList sxt_OBlock B) /\ lz_hasRuntime (yod_prog A) -> lz_hasRuntime (yod_prog (list_append A B))"
-			(let ((ps (map (λ (n) `(Lsyl lz_progLeft (iand anl (Lsyl ,(string->symbol (str "lzHas_" n)) anr)))) (iota 0 1 (length runtime-code)))))
-				(foldr (λ (p q) (if q `(iand ,p ,q) p)) #false ps)))
+			(all-left (shared-blocks (length runtime-code))))
+		(theorem F pub lz_linuxLeft ((A B class))
+			#"(sx_isList sxt_OBlock A /\ sx_isList sxt_OBlock B) /\ lz_hasLinux (yod_prog A) -> lz_hasLinux (yod_prog (list_append A B))"
+			(all-left platform-blocks))
 ))

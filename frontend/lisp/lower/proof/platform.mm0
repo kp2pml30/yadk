@@ -1,0 +1,35 @@
+import "within.mm0";
+import "blocks.mm0";
+--| `V` has what 1 write may do: `N` octets `B` to the file `F` give the result `R` and the event `E`, `mz` for no call. Either a part
+--| of the octets is taken, or the result is 0 or above the count
+def lz_outcome (V F B N R E: class): wff = $ pr (pr F (pr B N)) (pr R E) e. V /\
+  (pNat R /\ (io_moved N R /\ E = linux_amd64_writeEvent F B R \/ ~ io_moved N R /\ (R = mz \/ paLT N R))) $;
+--| The op `O` writes the octets that the names 1 to 3 say, the file, the place and the count, as `V` has it, and changes nothing else
+def lz_writeDoes (O V P H M G F A N: class) (.v .i .q .e .r: set): wff = $
+  ((skv_is G u1 (pr (yb_bv u40) F) /\ skv_is G u2 (pr (yb_bv u40) A)) /\ skv_is G (Tb1 u1) (pr (yb_bv u40) N)) /\
+    (((pNat F /\ paLT F u4) /\ pNat A) /\ ((pNat N /\ ~ paLT u10000 N) /\ mem_raw_readable M A N)) ->
+  E. v E. i E. q E. e yo_op P O H M G v i q e /\ A. v A. i A. q A. e (yo_op P O H M G v i q e ->
+    E. r (((v = pr (yb_bv u40) r /\ i = H) /\ q = M) /\ lz_outcome V F (bytes_slice M A N) N r e)) $;
+def lz_writeOp (O V P: class) (.h .m .g .f .a .n: set): wff = $ A. h A. m A. g A. f A. a A. n lz_writeDoes O V P h m g f a n $;
+--| `lzb_49` with the op `O` for its write; the block 49 of `P` is that, for an op that writes as `V` has it
+def lz_putBlock (O: class): class = $ yb_let u8 (yb_const u40 mz) (yb_let (Tb1 u4) (yb_eq (Tb1 u1) u8) (yb_branch (Tb1 u4) (yb_jumpInd u4 (sxd_from1
+  (sxd_cons (Tb1 u4) (sxd_cons (Tb1 u2) (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons (Tb1 (Tb1 u1)) mz)))))) (yb_let (Tb0 (Tb1 u2))
+  O (yb_let (Tb1 (Tb1 u2)) (yb_ltu (Tb1 u1) (Tb0 (Tb1 u2))) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_eq (Tb0 (Tb1
+  u2)) u8) (yb_let (Tb1 (Tb0 (Tb1 u1))) (yb_const u1 mz) (yb_branch (Tb1 (Tb1 u2)) (yb_jumpInd u4 (sxd_from1 (sxd_cons (Tb1 (Tb0 (Tb1
+  u1))) (sxd_cons (Tb1 u2) (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons (Tb1 (Tb1 u1)) mz)))))) (yb_branch (Tb0 (Tb0 (Tb1 u1))) (yb_jumpInd u4
+  (sxd_from1 (sxd_cons (Tb1 (Tb0 (Tb1 u1))) (sxd_cons (Tb1 u2) (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons (Tb1 (Tb1 u1)) mz)))))) (yb_let (Tb0
+  (Tb1 (Tb1 u1))) (yb_add u2 (Tb0 (Tb1 u2))) (yb_let (Tb1 (Tb1 (Tb1 u1))) (yb_sub (Tb1 u1) (Tb0 (Tb1 u2))) (yb_jump (Tb1 (Tb0 (Tb0 (Tb0
+  (Tb1 u1))))) (sxd_from1 (sxd_cons u1 (sxd_cons (Tb0 (Tb1 (Tb1 u1))) (sxd_cons (Tb1 (Tb1 (Tb1 u1))) (sxd_cons u4 (sxd_cons (Tb1 u2)
+  (sxd_cons (Tb0 (Tb1 u1)) (sxd_cons (Tb1 (Tb1 u1)) mz))))))))))))))))))) $;
+def lz_isPut (O V P: class): wff = $ skv_is P (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (pr (sxd_from1 (sxd_cons (yb_bv u40)
+  (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_code (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons yo_any (sxd_cons yo_any
+    (sxd_cons yo_any mz)))))) (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any mz)))))))) (lz_putBlock O)) /\ lz_writeOp O V P $;
+def lz_canPut (V P: class) (.o: set): wff = $ E. o lz_isPut o V P $;
+--| A let of such an op, where the run goes on from each outcome, with the call or in silence
+theorem lz_letWrite (Q: wff) (I T P R H M G B X O V F A N J: class) {r v i q e d: set} (hX: $ xSet X $) (hO: $ xSet O $) (hJ: $ xSet J $)
+  (op: $ Q -> lz_writeOp O V P $)
+  (at: $ Q -> ((skv_is G u1 (pr (yb_bv u40) F) /\ skv_is G u2 (pr (yb_bv u40) A)) /\ skv_is G (Tb1 u1) (pr (yb_bv u40) N)) /\
+    (((pNat F /\ paLT F u4) /\ pNat A) /\ ((pNat N /\ ~ paLT u10000 N) /\ mem_raw_readable M A N)) $)
+  (go: $ Q /\ lz_outcome V F (bytes_slice M A N) N r e -> e = mz /\ skr_run I T P R H M (yb_set G X (pr (yb_bv u40) r)) J B \/
+    E. d (pr B (pr e d) e. T /\ skr_run I T P R H M (yb_set G X (pr (yb_bv u40) r)) J d) $):
+  $ Q -> skr_run I T P R H M G (yb_let X O J) B $;

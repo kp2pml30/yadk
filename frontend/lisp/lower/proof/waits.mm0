@@ -13,3 +13,6 @@ theorem lz_thenIs (Y C H X F K: class) (hX: $ xSet X $) (hF: $ xSet F $) (hK: $ 
 theorem lz_finishIs (Y C H O R B S D: class): $ (skv_obj H O R B S D /\ lz_codesOf C) /\
     ((paLT mz R /\ skv_is S mz (yo_ofCode lz_types3 lz_finishBlock)) /\ mem_raw_loadRel D mz u8 lz_isCont) ->
   lz_cont Y C H (yo_ofObj O) mz $;
+--| The code of the runner and of `then`
+theorem lz_runHere (C: class): $ lz_codesOf C -> lz_code C lz_atRun (yo_ofCode lz_types3 lz_runBlock) $;
+theorem lz_thenHere (C: class): $ lz_codesOf C -> lz_code C lz_atThen (yo_ofCode lz_types3 lz_thenBlock) $;
