@@ -1,0 +1,5 @@
+import "returns.mm0";
+import "ended.mm0";
+--| The premise of `lz_return` about the end, on Linux
+theorem lz_linuxEnds (Q O W U I P Y C L: class):
+  $ lz_hasRuntime P /\ lz_codesOf C -> lz_endTurns U I (lz_callStep lz_linuxCalls (ll_step Q O W)) P Y C L $;
