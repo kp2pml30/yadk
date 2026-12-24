@@ -12,7 +12,7 @@
 		(prefix (only (frontend lisp lower proof ops) F) frontend/lisp/lower/proof/ops:)
 		(prefix (only (frontend lisp lower proof names) F) frontend/lisp/lower/proof/names:)
 		(prefix (only (frontend lisp lower proof forms) F) frontend/lisp/lower/proof/forms:))
-	(export F)
+	(export F by-form step-of)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/within"))
 		(import-unit F frontend/lisp/lower/proof/ops:F)
@@ -117,6 +117,12 @@
 		(define F (fold (over-classes '(A O W)) F
 			(list (list 'lz_constStep '(s e t d x v j) (step-of "yb_let x (ll_const v) j" "t = ll_run (yb_set d x (pr ll_value v)) j")))))
 
+		# G -> lz_runs of a body, a set by SET, whose step STEP tells of. HAS: G -> lz_hasStep. GO is the run from the state t1 after it,
+		# where 3 facts are behind G /\ (world /\ (names /\ rt)), the last one what STEP says
+		(define (by-form set has step go)
+			`(!! iald h (!! iald m (!! iald z (!! iald e (!! iald d (!! iald g (exp
+				(!! lzByStep d g s e1 t1 h1 y ,set (Lsyl ,has anl) ,(note `(Lsyl ,step (iand ,(snd 'anl) anr)) `(iand ,(fst 'anr) ,go)))))))))))
+
 		# -- The program's side
 		(define next `(ax_mp ldrAddSet skvSucSet))
 		(define ANY (pS (num 2) (num 0)))
@@ -135,10 +141,8 @@
 					(env1 `(ax_mp (iani ,V (iani ,next ,word)) skvSetSet)) (env2 `(ax_mp (iani ,env1 (iani ldrAddSet ,(pS ANY V))) skvSetSet))
 					(read (pS (num 10) (num 6) (num 2) next))
 					(is-rt (λ (d) `(Lsyl skv_there (iand (Lsyl lzNotNext ,(nat d)) ,(base d (pth 'anr 'anr 'anr)))))))
-				`(!! iald h (!! iald m (!! iald z (!! iald e (!! iald d (!! iald g (exp
-					(!! lzByStep d g s e1 t1 h1 y ,(pS (num 5) 'hN (pS (num 15) (num 0) 'hX) 'hK) ,(pth 'anl 'anl 'anl)
-						,(note `(Lsyl (lz_constStepAt ,V ,V ,V ,V hN hX hK) (iand ,(snd 'anl) anr))
-							`(iand ,(fst 'anr) (mpbird (Lsyl lzRunC (Lsyl lzMidC ,(snd 'anr)))
+				(by-form (pS (num 5) 'hN (pS (num 15) (num 0) 'hX) 'hK) (pth 'anl 'anl) `(lz_constStepAt ,V ,V ,V ,V hN hX hK)
+							`(mpbird (Lsyl lzRunC (Lsyl lzMidC ,(snd 'anr)))
 								(skr_sets
 									(skr_let ,next ,(pS (num 0) (num 0) (num 64) 'hV) ,(pS (num 5) 'ldrAddSet read 'hJ)
 										(iand (Lsyl (skv_opConst ,(num 64)) (iand anr ,(base 4 (pth 'anl 'anl 'anr 'anr 'anl)))) (La1i (xPairNe ,(pS (num 0) (num 64)))))
@@ -159,5 +163,5 @@
 																			(Lsyl lz_keepsSet (iand (iand ,(nat 5) (Lsyl lzNextOk ,(nat 5))) (La1i lz_keepsAll))))))
 																	(Lsyl lz_nameAny (iand (La1i (ax_mp (iani ldrAddSet ,(pS ANY V)) skv_here)) (orld (iand ,refl ,(snd 'anr)))))))
 															(Lsyl skv_there (iand (Lsyl lzNotFree ,(nat 5)) ,(is-rt 5)))))
-													(Lsyl (lzRunsAt ,V ,V ,V ,env2 (ax_mp (iani ,V (iani hN ,value)) skvSetSet) ,V) ,(base 5 (pth 'anl 'anr)))))))))))))))))))))
+													(Lsyl (lzRunsAt ,V ,V ,V ,env2 (ax_mp (iani ,V (iani hN ,value)) skvSetSet) ,V) ,(base 5 (pth 'anl 'anr))))))))))))
 		))

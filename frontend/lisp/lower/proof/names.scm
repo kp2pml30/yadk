@@ -4,7 +4,9 @@
 		(core file)
 		(core mm1)
 		(frontend sx baseline proof tac)
+		(only (frontend sx source tac) meet clashed)
 		(only (frontend lisp source machine) flat)
+		(only (frontend lisp push over) over-classes)
 		(prefix (only (frontend lisp lower proof sim) F) frontend/lisp/lower/proof/sim:))
 	(export F)
 	(begin
@@ -63,6 +65,19 @@
 		(theorem F lzNameAnyC ((Y C H G X T V class) (z w set)) (str "w = z -> (" (any-name "w") " <-> " (any-name "z") ")") (proof (by congr)))
 		(theorem F pub lz_nameAny ((Y C H G X T V class) (z set)) (str (any-name "z") " -> lz_nameIs Y C H G X T V")
 			`(orrd ,(put-as 'w V '(mpbird (Lsyl lzNameAnyC anr) anl))))
+		# a type is no other one
+		(define (other a b) `(Lsyl ,(clashed (meet a b 'Lid)) anl))
+		(define bit '(0 . 1))
+		(define types '((3 . 0) (4 . 0) (5 . 0)))
+		(define (by-type t yes) `(eori ,@(map (λ (o) (if (equal? o t) yes (other t o))) (list (car types))) (eori ,@(map (λ (o) (if (equal? o t) yes (other t o))) (cdr types)))))
+		(theorem F lz_nameBit ((Y C H G X V class)) #"lz_nameIs Y C H G X (yb_bv u1) V -> skv_is G (lz_free X) (pr (yb_bv u1) V)"
+			`(eori anr (!! eex z (Lsyl ,(by-type bit #false) anr))))
+		(define (name-of t type rel)
+			(list (str "lz_nameIs Y C H G X " type " V -> E. z (skv_is G (lz_free X) (pr yo_any z) /\\ " rel " Y C H z V)")
+				`(eori ,(other t bit) (!! eximi z (anim2 ,(by-type t 'anr))))))
+		(theorem F lz_nameValue ((Y C H G X V class) (bound z set)) (car (name-of '(3 . 0) "ll_value" "lz_rep")) (cadr (name-of '(3 . 0) "ll_value" "lz_rep")))
+		(theorem F lz_nameEnv ((Y C H G X V class) (bound z set)) (car (name-of '(4 . 0) "ll_env" "lz_env")) (cadr (name-of '(4 . 0) "ll_env" "lz_env")))
+		(theorem F lz_nameCont ((Y C H G X V class) (bound z set)) (car (name-of '(5 . 0) "ll_cont" "lz_cont")) (cadr (name-of '(5 . 0) "ll_cont" "lz_cont")))
 		(theorem F lzNameIsC ((Y C H G X Z T S V W class)) #"X = Z /\ (T = S /\ V = W) -> (lz_nameIs Y C H G X T V <-> lz_nameIs Y C H G Z S W)" (proof (by congr)))
 		(def F local lzHasName ((D X class) (dummy v set)) wff #"E. v pr X v e. D")
 		(theorem F lzHasNameE ((D X class) (bound v set)) #"lzHasName D X -> E. v pr X v e. D" 'Lid)
@@ -88,6 +103,15 @@
 						(Lmpd (mpbird (Lsyl lzEntryC (iand ,(at 3 1) (sylc xPairEq ,@(cdr tv)))) ,(snd (up 3))) (Lsyl (!! lzEachOf x1 t1 v1) ,(fst (up 3))))))))
 		(theorem F pub lz_namedAt ((Y C H D N G class) (x t v set)) #"lz_named Y C H D N G /\ pr x (pr t v) e. D -> paLT x N /\ lz_nameIs Y C H G x t v"
 			`(iand (mpbird (Lsyl lzTakenAt ,(fst '(Lsyl lzNamedE anl))) (Lsyl (lzHasNameI ,TV) anr)) (Lsyl lzEachAt (iand ,(snd '(Lsyl lzNamedE anl)) anr))))
+		(define F ((over-classes '(Y C H D N G)) F (list 'lz_namedAt '(x t v) "lz_named Y C H D N G /\\ pr x (pr t v) e. D -> paLT x N /\\ lz_nameIs Y C H G x t v")))
+		(define (typed thm set) `(Lsyl ,thm (Lsyl anr (lz_namedAtAt hX ,set hV))))
+		(theorem F pub lz_bitAt ((Y C H D N G X V class) (hX #"xSet X") (hV #"xSet V"))
+			#"lz_named Y C H D N G /\ yb_at D X (yb_bv u1) V -> skv_is G (lz_free X) (pr (yb_bv u1) V)" (typed 'lz_nameBit (pS (num 0) (num 1))))
+		(define (any-at type rel)
+			(str "lz_named Y C H D N G /\\ yb_at D X " type " V -> E. z (skv_is G (lz_free X) (pr yo_any z) /\\ " rel " Y C H z V)"))
+		(theorem F pub lz_valueAt ((Y C H D N G X V class) (bound z set) (hX #"xSet X") (hV #"xSet V")) (any-at "ll_value" "lz_rep") (typed '(!! lz_nameValue z) (pS (num 3) (num 0))))
+		(theorem F pub lz_envAt ((Y C H D N G X V class) (bound z set) (hX #"xSet X") (hV #"xSet V")) (any-at "ll_env" "lz_env") (typed '(!! lz_nameEnv z) (pS (num 4) (num 0))))
+		(theorem F pub lz_contAt ((Y C H D N G X V class) (bound z set) (hX #"xSet X") (hV #"xSet V")) (any-at "ll_cont" "lz_cont") (typed '(!! lz_nameCont z) (pS (num 5) (num 0))))
 
 		# -- One more
 		(theorem F lzTakenMore ((D N W class) (bound x v set) (hW #"xSet W")) #"pNat N /\ lzTaken D N -> lzTaken (yb_set D N W) (ms N)"
