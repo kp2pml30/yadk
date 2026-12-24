@@ -11,6 +11,7 @@ def lz_nameIs (Y C H G X T V: class) (.z: set): wff = $
     (T = ll_value /\ lz_rep Y C H z V \/ (T = ll_env /\ lz_env Y C H z V \/ T = ll_cont /\ lz_cont Y C H z V))) $;
 theorem lz_nameAny (Y C H G X T V: class) (z: set): $ (skv_is G (lz_free X) (pr yo_any z) /\
   (T = ll_value /\ lz_rep Y C H z V \/ (T = ll_env /\ lz_env Y C H z V \/ T = ll_cont /\ lz_cont Y C H z V))) -> lz_nameIs Y C H G X T V $;
+theorem lz_nameOne (Y C H G X V: class): $ skv_is G (lz_free X) (pr (yb_bv u1) V) -> lz_nameIs Y C H G X (yb_bv u1) V $;
 --| The name `x`; one more name
 theorem lz_namedAt (Y C H D N G: class) (x t v: set): $ lz_named Y C H D N G /\ pr x (pr t v) e. D -> paLT x N /\ lz_nameIs Y C H G x t v $;
 theorem lz_bitAt (Y C H D N G X V: class) (hX: $ xSet X $) (hV: $ xSet V $):
@@ -21,5 +22,8 @@ theorem lz_envAt (Y C H D N G X V: class) {z: set} (hX: $ xSet X $) (hV: $ xSet 
   $ lz_named Y C H D N G /\ yb_at D X ll_env V -> E. z (skv_is G (lz_free X) (pr yo_any z) /\ lz_env Y C H z V) $;
 theorem lz_contAt (Y C H D N G X V: class) {z: set} (hX: $ xSet X $) (hV: $ xSet V $):
   $ lz_named Y C H D N G /\ yb_at D X ll_cont V -> E. z (skv_is G (lz_free X) (pr yo_any z) /\ lz_cont Y C H z V) $;
+--| An old name in the environment `E`, which keeps those of `G`
+theorem lz_keptAt (Y C H D N G E X T V W: class) (hX: $ xSet X $) (hT: $ xSet T $) (hV: $ xSet V $) (hW: $ xSet W $):
+  $ (lz_named Y C H D N G /\ lz_keeps G E N) /\ (yb_at D X T V /\ skv_is G (lz_free X) W) -> skv_is E (lz_free X) W $;
 theorem lz_namedMore (Y C H D N G E T U: class) (hT: $ xSet T $) (hU: $ xSet U $):
   $ ((lz_named Y C H D N G /\ pNat N) /\ lz_keeps G E N) /\ lz_nameIs Y C H E N T U -> lz_named Y C H (yb_set D N (pr T U)) (ms N) E $;
