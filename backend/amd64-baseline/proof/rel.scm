@@ -48,7 +48,7 @@
 			#"E. c E. w ((J = linux_amd64_exit c /\ yb_at G c (yb_bv u40) w) /\ (x_reg R x_rax = x_exitNr /\ x_reg R x_rdi = w))")
 		(def F abl_asks ((G O R class) (dummy f a n u p c set)) wff
 			(string-append #"E. f E. a E. n E. u E. p E. c ((O = linux_amd64_read f a n /\ x_reg R x_rax = mz \/ O = linux_amd64_write f a n /\ x_reg R x_rax = u1) /\ "
-				#"(((yb_at G f (yb_bv u40) u /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ ((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ x_reg R x_rdx = c))) \/ "
+				#"(((yb_at G f (yb_bv u40) u /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ ((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ (x_reg R x_rdx = c /\ x_word c)))) \/ "
 				#"E. n E. c ((O = linux_amd64_mmap n /\ yb_at G n (yb_bv u40) c) /\ ((x_reg R x_rax = Tb1 u4 /\ elf_mmapAsk R) /\ x_reg R x_rsi = c))"))
 		(def F abl_atCall ((V B Ls G J P R K class) (dummy x f j s e d i y z set)) wff
 			(string-append #"E. x E. f E. j E. s E. e E. d E. i (((J = yb_let (natv x) (sxd_op f) (sxd_term j) /\ (sx_isNat x /\ paLT (natv x) u1000)) /\ "
