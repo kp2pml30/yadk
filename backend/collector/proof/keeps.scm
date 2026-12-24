@@ -9,17 +9,13 @@
 		(only (backend object proof simtac) V mps congr elim)
 		(only (backend collector proof kept) all inst)
 		(prefix (only (backend collector proof cells) F eight) backend/collector/proof/cells:))
-	(export F from place clears copy1 copy2 copies-is ends outside)
+	(export F from eight ends corners store begun-store copies-is core)
 	(begin
 		(define F (unit "backend/collector/proof/keeps"))
 		(import-unit F backend/collector/proof/cells:F)
 		(define str string-append)
 		(define eight backend/collector/proof/cells:eight)
 		(define (from d p) `(Lsyl ,p ,(up d)))
-		(define copy1 "cgc_copy I F v n r b s d q m")
-		(define copy2 "cgc_copy I F w c f t e u k l")
-		(define place #"(~ paLT q T /\ ~ paLT G (pAdd q m)) /\ ((q = X /\ m = Y \/ ~ paLT X (pAdd q m) /\ cgc_whole U L F n r b s d) \/ ~ paLT q S /\ cgc_begun U v r b q)")
-		(define clears (str "A. w A. c A. f A. t A. e A. u A. k A. l (" copy2 " -> ~ v = w -> obl_clear q m k l)"))
 		(define copies-is "cgc_copies U L I F T X Y S G")
 
 		# --The ends of the 2 halves, and where the new copies are in the new half
