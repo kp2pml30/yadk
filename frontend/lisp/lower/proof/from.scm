@@ -11,6 +11,8 @@
 		(define F (unit "frontend/lisp/lower/proof/from"))
 		(import-unit F frontend/lisp/lower/proof/append:F)
 
+		(def F lz_blocksFrom ((P K S class) (dummy i b set)) wff #"A. i A. b (pr i b e. yod_prog S -> skv_is P (pAdd K i) b)")
+
 		(define any '(La1i xSetS))
 		(theorem F lzfNatC ((N M class)) #"N = M -> (pNat N <-> pNat M)" (proof (by congr)))
 		(theorem F lzfPairC ((N M V W G class)) #"N = M /\ V = W -> (pr N V e. G <-> pr M W e. G)" (proof (by congr)))
