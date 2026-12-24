@@ -1,0 +1,113 @@
+# The octets of a text to the list of its datums, 1 pass, as `../source/read.mm0` says. Refused, though they are ya-lisp: \ in strings,
+# characters, symbols in bars, vectors, fractions, `#x`, block comments, all marks but ', dots, octets outside of ASCII
+
+(define-library (frontend lisp push read)
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (frontend lisp push datum))
+	(export lisp-read lps-read)
+	(begin
+		(define-sx lisp-read (lisp-datum)
+			# of an octet. `lhInner` is for what a word has beside digits and signs
+			(define-type LClass (or 'lhSpace 'lhLine 'lhHash 'lhOpen 'lhClose 'lhQuote 'lhDouble 'lhDigit 'lhSign 'lhInner 'lhBad))
+			# what is being read: nothing, a comment, a `#`, a constant behind one, a sign, a number behind the sign or none, a word or a
+			# string, the last octet first
+			(define-type LToken
+				(or 'lkNone 'lkNote 'lkHash ('lkConst LDatum) ('lkSign Nat) ('lkNumber Bool Nat) ('lkWord (List Nat)) ('lkText (List Nat))))
+			# the lists that are open, the innermost one first, each with what is before it in the list around it, the last one first; a
+			# mark waits for its datum
+			(define-type LOpen (or 'lnTop ('lnList LDatum LOpen) ('lnMark LOpen)))
+			(define-type LState (or 'lrBad ('lrAt LToken LDatum LOpen)))
+
+			(define-fn (lps-within (c Nat) (from Nat) (to Nat)) Bool (bool-and (nat-le from c) (nat-le c to)))
+			(define-fn (lps-among (c Nat) (l (List Nat))) Bool
+				(match l ('Nil 'False) (('Cons x r) (if (nat-eq c x) 'True (lps-among c r)))))
+			(define-fn (lps-inner? (c Nat)) Bool
+				(if (lps-within c 97 122) 'True
+					# < = > ? @ and capitals; ^ _; $ % &
+					(if (lps-within c 60 90) 'True
+						(if (lps-within c 94 95) 'True
+							# ! * / : ~
+							(if (lps-within c 36 38) 'True (lps-among c '(Cons 33 (Cons 42 (Cons 47 (Cons 58 (Cons 126 Nil)))))))))))
+			(define-fn (lps-class (c Nat)) LClass
+				(if (lps-inner? c) 'lhInner
+					(if (lps-among c '(Cons 10 (Cons 13 Nil))) 'lhLine
+						(if (lps-among c '(Cons 9 (Cons 11 (Cons 12 (Cons 32 Nil))))) 'lhSpace
+							(if (nat-eq c 40) 'lhOpen
+								(if (nat-eq c 41) 'lhClose
+									(if (lps-within c 48 57) 'lhDigit
+										(if (lps-among c '(Cons 43 (Cons 45 Nil))) 'lhSign
+											(if (nat-eq c 35) 'lhHash
+												(if (nat-eq c 39) 'lhQuote (if (nat-eq c 34) 'lhDouble 'lhBad)))))))))))
+
+			(define-fn (lps-turn (d LDatum) (acc LDatum)) LDatum (match d (('ldPair x r) (lps-turn r `(ldPair ,x ,acc))) (_ acc)))
+			(define-fn (lps-reverse (l (List Nat)) (acc (List Nat))) (List Nat)
+				(match l ('Nil acc) (('Cons x r) (lps-reverse r `(Cons ,x ,acc)))))
+			# the datum D is complete; `quote` is #x71 #x75 #x6f #x74 #x65
+			(define-fn (lps-give (d LDatum) (ds LDatum) (k LOpen)) LState
+				(match k
+					(('lnMark r)
+						(lps-give `(ldPair (ldSym (Cons 113 (Cons 117 (Cons 111 (Cons 116 (Cons 101 Nil)))))) (ldPair ,d ldNil)) ds r))
+					(_ `(lrAt lkNone (ldPair ,d ,ds) ,k))))
+			(define-fn (lps-number (minus Bool) (n Nat)) LDatum
+				(match minus ('False `(ldInt ,n)) ('True (match n ('Z '(ldInt 0)) (_ `(ldNeg ,(nat-pred n)))))))
+			(define-fn (lps-more (n Nat) (c Nat)) Nat (nat-add (nat-sub c 48) (nat-mul 10 n)))
+
+			# `+i`, `-I` and so on, the wrong way round: numbers of R7RS, so no words
+			(define-fn (lps-unit? (l (List Nat))) Bool
+				(match l
+					(('Cons c ('Cons s 'Nil)) (bool-and (lps-among c '(Cons 105 (Cons 73 Nil))) (lps-among s '(Cons 43 (Cons 45 Nil)))))
+					(_ 'False)))
+
+			# the octet C of class Q, with nothing being read
+			(define-fn (lps-start (c Nat) (q LClass) (ds LDatum) (k LOpen)) LState
+				(match q
+					((or 'lhSpace 'lhLine) `(lrAt lkNone ,ds ,k))
+					('lhHash `(lrAt lkHash ,ds ,k))
+					('lhOpen `(lrAt lkNone ldNil (lnList ,ds ,k)))
+					('lhClose (match k (('lnList es r) (lps-give (lps-turn ds 'ldNil) es r)) (_ 'lrBad)))
+					('lhQuote `(lrAt lkNone ,ds (lnMark ,k)))
+					('lhDouble `(lrAt (lkText Nil) ,ds ,k))
+					('lhDigit `(lrAt (lkNumber False ,(nat-sub c 48)) ,ds ,k))
+					('lhSign `(lrAt (lkSign ,c) ,ds ,k))
+					('lhInner `(lrAt (lkWord (Cons ,c Nil)) ,ds ,k))
+					('lhBad 'lrBad)))
+			# the same behind the datum D, which only some octets end
+			(define-fn (lps-after (d LDatum) (c Nat) (q LClass) (ds LDatum) (k LOpen)) LState
+				(match q
+					((or 'lhSpace 'lhLine 'lhOpen 'lhClose) (match (lps-give d ds k) (('lrAt _ es r) (lps-start c q es r)) ('lrBad 'lrBad)))
+					(_ 'lrBad)))
+			(define-fn (lps-step (c Nat) (q LClass) (t LToken) (ds LDatum) (k LOpen)) LState
+				(match t
+					('lkNone (lps-start c q ds k))
+					('lkNote (match q ('lhLine `(lrAt lkNone ,ds ,k)) (_ `(lrAt lkNote ,ds ,k))))
+					('lkHash
+						(match q
+							('lhLine `(lrAt lkNone ,ds ,k))
+							(_ (if (nat-eq c 32) `(lrAt lkNote ,ds ,k)
+								(if (nat-eq c 116) `(lrAt (lkConst ldTrue) ,ds ,k)
+									(if (nat-eq c 102) `(lrAt (lkConst ldFalse) ,ds ,k) 'lrBad))))))
+					(('lkConst d) (lps-after d c q ds k))
+					(('lkText l)
+						(match q
+							('lhDouble (lps-give `(ldStr ,(lps-reverse l 'Nil)) ds k))
+							# \ and what is not ASCII
+							(_ (if (nat-eq c 92) 'lrBad (if (nat-lt c 128) `(lrAt (lkText (Cons ,c ,l)) ,ds ,k) 'lrBad)))))
+					(('lkSign s)
+						(match q
+							('lhDigit `(lrAt (lkNumber ,(nat-eq s 45) ,(nat-sub c 48)) ,ds ,k))
+							((or 'lhSign 'lhInner) `(lrAt (lkWord (Cons ,c (Cons ,s Nil))) ,ds ,k))
+							(_ (lps-after `(ldSym (Cons ,s Nil)) c q ds k))))
+					(('lkNumber m n)
+						(match q ('lhDigit `(lrAt (lkNumber ,m ,(lps-more n c)) ,ds ,k)) (_ (lps-after (lps-number m n) c q ds k))))
+					(('lkWord l)
+						(match q
+							((or 'lhDigit 'lhSign 'lhInner) `(lrAt (lkWord (Cons ,c ,l)) ,ds ,k))
+							(_ (if (lps-unit? l) 'lrBad (lps-after `(ldSym ,(lps-reverse l 'Nil)) c q ds k)))))))
+			(define-fn (lps-all (text (List Nat)) (s LState)) LState
+				(match text
+					('Nil s)
+					(('Cons c r) (match s (('lrAt t ds k) (lps-all r (lps-step c (lps-class c) t ds k))) ('lrBad 'lrBad)))))
+			# the text is read as if a line ended behind it
+			(define-fn (lps-read (text (List Nat))) (Option LDatum)
+				(match (lps-all text '(lrAt lkNone ldNil lnTop))
+					(('lrAt t ds k) (match (lps-step 10 'lhLine t ds k) (('lrAt 'lkNone es 'lnTop) `(Some ,(lps-turn es 'ldNil))) (_ 'None)))
+					('lrBad 'None))))))

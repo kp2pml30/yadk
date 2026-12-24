@@ -1,0 +1,22 @@
+# The data of the pushing: the datums of a text, and the blocks of `../dialect/machine.mm0` that are made of them
+
+(define-library (frontend lisp push datum)
+	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base))
+	(export lisp-datum)
+	(begin
+		(define-sx lisp-datum (sx-cc-base)
+			# a name and a string are their code points; `(ldNeg N)` is -1 - N
+			(define-type LDatum
+				(or 'ldNil 'ldTrue 'ldFalse ('ldInt Nat) ('ldNeg Nat) ('ldSym (List Nat)) ('ldStr (List Nat)) ('ldPair LDatum LDatum)))
+			# a datum, or a primitive by its number in primitives.mm0
+			(define-type LConst (or ('lvDatum LDatum) ('lvPrim Nat)))
+			# a lambda: the number of its parameters, the block of its body
+			(define-type LLam (or ('lLam Nat Nat)))
+			# in the order of the dialect. A frame saves the names of its list as the parameters 1, 2, ... of its block
+			(define-type LOp
+				(or ('loConst LConst) ('loVar Nat Nat Nat) ('loClosure Nat Nat Nat) ('loRec (List LLam) Nat) ('loFrame Nat (List Nat))
+					('loIsFalse Nat)))
+			(define-type LTerm (or ('ltLet Nat LOp LTerm) ('ltBranch Nat LTerm LTerm) ('ltReturn Nat Nat) ('ltApply Nat (List Nat) Nat)))
+			# the first field is the block's number. The body of a lambda, whose parameters are an environment and a continuation; what
+			# goes on with a value, whose parameters are the value, an environment, a continuation and a value for each of the list
+			(define-type LBlock (or ('lbBody Nat LTerm) ('lbRest Nat (List Nat) LTerm))))))

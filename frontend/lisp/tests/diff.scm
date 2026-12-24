@@ -1,7 +1,8 @@
 # The machine of (frontend lisp source eval) against ya-lisp: checks the cases by hand on the machine, and writes DIR/N.scm for
 # ya-lisp with DIR/N.want, the status and the output that the machine gives; diff.sh runs them.
 #   diff.scm DIR SEED COUNT: COUNT random programs besides, all from SEED
-(import (owl toplevel) (only (frontend lisp source reader) program) (frontend lisp source eval) (frontend lisp tests cases))
+(import (owl toplevel) (only (frontend lisp source reader) program) (frontend lisp source eval) (frontend lisp tests cases)
+	(frontend lisp tests push))
 
 (define (text-of forms) (foldr (λ (d t) (str (text d) "\n" t)) "" forms))
 # `plus` and so on are for the random programs: with anything but integers ya-lisp gives other results, which are in `differences`
@@ -41,11 +42,18 @@
 (define fuel 3000000)
 (define (output events)
 	(bytes->string (foldr (λ (e l) (if (and (pair? e) (= (car e) 2)) (append (cddr e) l) l)) '() (reverse events))))
+# the pushed program has to do what the machine does, R, where only 1 thing may happen, and is refused where there is no program
+(define (check-pushed source r world)
+	(let ((blocks (pushed (string->bytes source))))
+		(if blocks
+			(let ((p (if r (run-pushed blocks world fuel) '((load)))))
+				(if (not (or (and r (or (eq? (caar p) 'fuel) (eq? (caar r) 'fuel) (caddr r))) (and r (eq? (caar p) (caar r)) (equal? (cadr p) (cadr r)))))
+					(error "the pushed program differs:" (list source 'pushed p 'machine r)))))))
 (define (result source world)
 	(let ((e (program (string->bytes source))))
 		(if (eq? (car e) 'no)
-			(list 1 "" #false 'load #false)
-			(lets ((r (run (start e) world fuel)) (es (cadr r)) (out (output es)) (open (caddr r)))
+			(begin (check-pushed source #false world) (list 1 "" #false 'load #false))
+			(lets ((r (run (start e) world fuel)) (_ (check-pushed source r world)) (es (cadr r)) (out (output es)) (open (caddr r)))
 				(case (caar r)
 					((fuel) #false)
 					((error) (list 1 out open 'error #false))
@@ -178,7 +186,8 @@
 				(begin
 					(debug-print (str (length expressions) " expressions, " (length failures) " failures, " (length programs) " programs, " (length texts) " texts, " (length full) " with a full stdout, "
 						(+ (length refused) (length unreadable)) " refused, " (length differences) " differences by hand; " (length worlds) " for the machine alone; "
-						count " random, " failed " of them end in an error, " skipped " left out as open or endless"))
+						count " random, " failed " of them end in an error, " skipped " left out as open or endless; "
+						(length (filter (λ (c) (pushed (string->bytes (caddr c)))) hand)) " by hand are pushed"))
 					0)
 				(lets ((source (whole (random (mix seed i) (+ 2 (modulo i 4)) '() 'any))) (r (result source calm)))
 					(if (or (not r) (caddr r))

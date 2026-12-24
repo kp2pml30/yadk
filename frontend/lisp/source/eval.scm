@@ -3,7 +3,7 @@
 (define-library (frontend lisp source eval)
 	(import (owl toplevel)
 		(only (frontend lisp source reader) ratio encode))
-	(export start step run calm lookup one value->int)
+	(export start step run calm behind lookup one value->int)
 	(begin
 		# -- Values
 		(define (one v) (ilist 2 v '(0 . 0)))
