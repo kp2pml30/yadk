@@ -12,4 +12,4 @@
 (define branch-share 256)
 (define out-slack 956)
 (define change-slack 816)
-(define branch-slack 432)
+(define branch-slack 288)

@@ -154,7 +154,8 @@
 (define bad-order 3)
 # a block that is not there, or is there twice
 (define bad-block 4)
-# a name that is not below `names`; in rank 1, 0 or one of the last 3; in rank 2, one that is not set, or that isn't the next one or below 4086
+# a name that is not below `names`; in rank 1, 0 or one of the last 2, for `op-new` of the last 3; in rank 2, one that
+# is not set, or that isn't the next one or below 4086
 (define bad-name 5)
 # an operand's width that isn't that of the op; a width that is not 1 to 64, though a parameter may have more; an access of octets other than 1 or 8
 (define bad-width 6)
