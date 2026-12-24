@@ -1,0 +1,24 @@
+import "../../object/proof/meets.mm0";
+import "../../object/proof/ends.mm0";
+--| What the ops do in the program `P` with the layout `D`, they do in `Q` with `E`
+def cgs_ops (P D Q E: class) (.f .g .m .v .n .e: set): wff = $
+  A. f A. g A. m A. v A. n A. e (yb_op P D f g m v n e -> yb_op Q E f g m v n e) $;
+--| The body `B` is `A` with `J` in place of its end `X`: where `S` goes from `A` to `X`, `T` goes from `B` to `J`
+def cgs_swaps (S T X J A B: class) (.m .g .n .h .a .b .c .d: set): wff = $
+  A. m A. g A. n A. h A. a A. b A. c A. d (abp_ybEnv g /\
+    ((a = yb_state m g A /\ b = yb_state n h X) /\ (c = yb_state m g B /\ d = yb_state n h J)) ->
+    obl_runs S a b -> obl_runs T c d) $;
+theorem cgs_swapsE (S T X J A B: class) {m g n h a b c d: set}: $ cgs_swaps S T X J A B -> abp_ybEnv g /\
+    ((a = yb_state m g A /\ b = yb_state n h X) /\ (c = yb_state m g B /\ d = yb_state n h J)) ->
+  obl_runs S a b -> obl_runs T c d $;
+--| The end itself: an exit has no silent step
+theorem cgs_swapEnd (P D T J: class) (z: set): $ cgs_swaps (yb_step P D) T (linux_amd64_exit z) J (linux_amd64_exit z) J $;
+--| An op of 1 outcome before both
+theorem cgs_swapLet (P D Q E J X O K K2: class) (z: set) (hX: $ xSet X $) (hO: $ xSet O $) (hK: $ xSet K $) (hL: $ xSet K2 $):
+  $ (yb_layout P D /\ yb_layout Q E) /\ (cgs_ops P D Q E /\ abp_ybFunOp O) ->
+    cgs_swaps (yb_step P D) (yb_step Q E) (linux_amd64_exit z) J K K2 ->
+    cgs_swaps (yb_step P D) (yb_step Q E) (linux_amd64_exit z) J (yb_let X O K) (yb_let X O K2) $;
+theorem cgs_swapDo (P D Q E J O K K2: class) (z: set) (hO: $ xSet O $) (hK: $ xSet K $) (hL: $ xSet K2 $):
+  $ (yb_layout P D /\ yb_layout Q E) /\ (cgs_ops P D Q E /\ abp_ybFunOp O) ->
+    cgs_swaps (yb_step P D) (yb_step Q E) (linux_amd64_exit z) J K K2 ->
+    cgs_swaps (yb_step P D) (yb_step Q E) (linux_amd64_exit z) J (yb_do O K) (yb_do O K2) $;
