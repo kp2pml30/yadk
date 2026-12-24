@@ -78,7 +78,7 @@
 			(define-fn (lps-step (c Nat) (q LClass) (t LToken) (ds LDatum) (k LOpen)) LState
 				(match t
 					('lkNone (lps-start c q ds k))
-					('lkNote (match q ('lhLine `(lrAt lkNone ,ds ,k)) (_ `(lrAt lkNote ,ds ,k))))
+					('lkNote (match q ('lhLine `(lrAt lkNone ,ds ,k)) (_ (if (nat-lt c 128) `(lrAt lkNote ,ds ,k) 'lrBad))))
 					('lkHash
 						(match q
 							('lhLine `(lrAt lkNone ,ds ,k))
