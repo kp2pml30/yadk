@@ -1,10 +1,10 @@
 import "movelen.mm0";
---| The registers S are Z but for rax
-def abl_butRax (Z S: class) {.i: set}: wff = $ A. i (~ i = mz -> x_reg S i = x_reg Z i) $;
+--| The registers S are Z but for rax, which is a number in S if it is one in Z
+def abl_butRax (Z S: class) {.i: set}: wff = $ A. i (~ i = mz -> x_reg S i = x_reg Z i) /\ (pNat (x_reg Z x_rax) -> pNat (x_reg S x_rax)) $;
 --| The code J comes to X from all such registers and all memories of P
 def abl_end (N X V E L T J Z P: class) {.s .m: set}: wff = $ A. s A. m (abl_butRax Z s /\ m e. P -> abl_does N X V E L T J s m) $;
 theorem abl_endAt (N X V E L T J Z P: class) (s m: set): $ abl_end N X V E L T J Z P -> abl_butRax Z s /\ m e. P -> abl_does N X V E L T J s m $;
 --| The whole parallel move: from r, where the moves M all at once give z, to z but for rax, in any order and with any cycles
 theorem abl_allDoes (N X V E L T J P M: class) (r z k: set):
-  $ ((abl_bank P /\ ws_isSet J) /\ paLT (natv (list_len M)) u1000) /\ ((abl_par r z M /\ k e. P) /\ abl_end N X V E L T J z P) ->
+  $ ((abl_bank P /\ ws_isSet J) /\ paLT (natv (list_len M)) abl_seats) /\ ((abl_par r z M /\ k e. P) /\ abl_end N X V E L T J z P) ->
   abl_does N X V E L T (bl_all M J) r k $;

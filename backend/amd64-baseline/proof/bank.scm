@@ -14,22 +14,23 @@
 		(import-unit F backend/amd64-baseline/proof/movesort:F)
 		(define (n k) `(La1i ,(nat k)))
 
+		(def F abl_seats () class #"Tb1 (Tb0 (Tb1 u1))")
 		(def F abl_bank ((P class) (dummy k y x m set)) wff
-			#"A. k A. y A. x A. m ((k ec. P /\ (pNat y /\ (~ paLT y u1000 /\ paLT y u2000))) /\ mem_raw_storeRel k (abp_cell y) u8 x m -> m ec. P)")
+			#"A. k A. y A. x A. m ((k ec. P /\ (pNat y /\ (~ paLT y u1000 /\ paLT y (pAdd u1000 abl_seats)))) /\ mem_raw_storeRel k (abp_cell y) u8 x m -> m ec. P)")
 		(theorem F abl_bankCg ((P Y U X W class) (k m set))
-			#"Y = U /\ X = W -> (((k ec. P /\ (pNat Y /\ (~ paLT Y u1000 /\ paLT Y u2000))) /\ mem_raw_storeRel k (abp_cell Y) u8 X m) <-> ((k ec. P /\ (pNat U /\ (~ paLT U u1000 /\ paLT U u2000))) /\ mem_raw_storeRel k (abp_cell U) u8 W m))"
+			#"Y = U /\ X = W -> (((k ec. P /\ (pNat Y /\ (~ paLT Y u1000 /\ paLT Y (pAdd u1000 abl_seats)))) /\ mem_raw_storeRel k (abp_cell Y) u8 X m) <-> ((k ec. P /\ (pNat U /\ (~ paLT U u1000 /\ paLT U (pAdd u1000 abl_seats)))) /\ mem_raw_storeRel k (abp_cell U) u8 W m))"
 			'(:steps (by congr)))
 		(theorem F abl_storeTo ((K A X M H class)) #"M = H -> (mem_raw_storeRel K A u8 X M <-> mem_raw_storeRel K A u8 X H)" '(:steps (by congr)))
 		(theorem F abl_storeOn ((K L A X M class)) #"K = L -> (mem_raw_storeRel K A u8 X M <-> mem_raw_storeRel L A u8 X M)" '(:steps (by congr)))
 		(theorem F abl_bankGet((P class) (k m c d set))
-			#"abl_bank P -> (k ec. P /\ (pNat c /\ (~ paLT c u1000 /\ paLT c u2000))) /\ mem_raw_storeRel k (abp_cell c) u8 d m -> m ec. P"
+			#"abl_bank P -> (k ec. P /\ (pNat c /\ (~ paLT c u1000 /\ paLT c (pAdd u1000 abl_seats)))) /\ mem_raw_storeRel k (abp_cell c) u8 d m -> m ec. P"
 			(let ((m-eq '(imeqd (aneqd (La1i Lbiid) (Lsyl abl_storeTo (bi2i mSetEq))) rec_ecEq))
 					(cg '(imeqd (Lsyl abl_bankCg (iand (bi2i mSetEq) (La1i mEqId))) (La1i Lbiid))) (cg2 '(imeqd (Lsyl abl_bankCg (iand (La1i mEqId) (bi2i mSetEq))) (La1i Lbiid)))
 					(k-eq '(imeqd (aneqd (aneqd rec_ecEq (La1i Lbiid)) (Lsyl abl_storeOn (bi2i mSetEq))) (La1i Lbiid))))
 				`(Lsyl (!! get m2 (bi1d ,m-eq)) (Lsyl (!! get x (bi1d (!! aleqd m2 ,cg2))) (Lsyl (!! get y (bi1d (!! aleqd x (!! aleqd m2 ,cg))))
 					(!! get k2 (bi1d (!! aleqd y (!! aleqd x (!! aleqd m2 ,k-eq))))))))))
 		(theorem F pub abl_bankAt ((P Y X class) (k m set))
-			#"(abl_bank P /\ k ec. P) /\ ((pNat Y /\ (~ paLT Y u1000 /\ paLT Y u2000)) /\ (xSet X /\ mem_raw_storeRel k (abp_cell Y) u8 X m)) -> m ec. P"
+			#"(abl_bank P /\ k ec. P) /\ ((pNat Y /\ (~ paLT Y u1000 /\ paLT Y (pAdd u1000 abl_seats))) /\ (xSet X /\ mem_raw_storeRel k (abp_cell Y) u8 X m)) -> m ec. P"
 			`(!! opsUse c (Lsyl abl_natSet ,(pth 'anr 'anl 'anl)) (!! opsUse d (Lsyl ,(pth 'anr 'anr 'anl) anl)
 				(Lmpd (mpbird (Lsyl abl_bankCg (iand ,(at 2 1) ,(at 2 2)))
 						(Lsyl (iand (iand ,(pth 'anl 'anr) ,(pth 'anr 'anl)) ,(pth 'anr 'anr 'anr)) ,(up 2)))
@@ -72,7 +73,12 @@
 					(mtbird (Lsyl word_ltCongL (Daddcom ,nN ,(n 4096))) (sylc ordAddNot ,(n 4096) ,nN))
 					(mpbird (Lsyl word_ltCongL (Daddcom ,nN ,(n 4096))) (mpbid (Lsyl ordLtCongR (La1i ,(add 4096 4096)))
 						(Lmpd anr (sylc ordAddL ,nN ,(n 4096)))))))))
-		(theorem F pub abl_slotCell ((N class))
+		(theorem F pub abl_seatsIn ((A class)) #"pNat A /\ paLT A abl_seats -> paLT A u1000" (mp* 'ordTrans 'anl 'anr `(La1i ,(lt 13 4096))))
+		(theorem F pub abl_slotSeat ((N class))
+			#"sx_isNat N /\ paLT (natv N) abl_seats -> pNat (abl_slot N) /\ (~ paLT (abl_slot N) u1000 /\ paLT (abl_slot N) (pAdd u1000 abl_seats))"
+			(let* ((nN '(Lsyl natvNat anl)) (in `(Lsyl abl_slotIn (iand anl (Lsyl abl_seatsIn (iand ,nN anr))))))
+				`(iand ,(fst in) (iand ,(pth in 'anr 'anl) (mpbird (Lsyl word_ltCongL (Daddcom ,nN ,(n 4096))) (Lmpd anr (sylc ordAddL ,nN ,(n 4096))))))))
+		(theorem F pub abl_slotCell((N class))
 			#"sx_isNat N /\ paLT (natv N) u1000 -> abl_cellNo (nat_add N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))"
 			`(iand (sylc nat_addTy anl (La1i ,(sxb-isnat 4096))) (mpbird (Lsyl word_ltCongL (Lsyl abl_slotV anl)) (Lsyl anr (Lsyl anr abl_slotIn)))))
 ))
