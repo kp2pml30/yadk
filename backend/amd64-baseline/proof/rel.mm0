@@ -18,9 +18,11 @@ def abl_names (Ls S R K G: class) {.y .t .v .n: set}: wff = $ A. y A. t A. v (yb
 --| a spill stores them
 def abl_words (E R: class) {.y .z: set}: wff =
   $ A. y A. z (sx_isNat y /\ bl_place E y = sx_pReg z -> (abl_home z /\ paLT (natv y) u1000) /\ x_word (x_reg R (natv z))) $;
---| A name of `G` with a width above 0 in `E` is of that many bits
+--| Every value in `G` is a pair of a type and a content
+def abl_typed (G: class) {.y .b .t .v: set}: wff = $ A. y A. b (pr y b e. G -> E. t E. v b = pr t v) $;
+--| A name of `G` with a width above 0 in `E` is of that many bits, and `G` has typed values only
 def abl_widths (E G: class) {.y .t .v .n: set}: wff = $ A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) ->
-  paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n))) $;
+  paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n))) /\ abl_typed G $;
 --| Register `A` is in the queue `Q`, last given to the name `Y`
 def abl_slotAt (Q A Y: class) {.b .c: set}: wff =
   $ E. b E. c ((sx_isList sxt_Slot b /\ sx_isList sxt_Slot c) /\ Q = list_append b (sx_Cons (sx_slot A Y) c)) $;

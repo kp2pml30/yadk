@@ -72,7 +72,7 @@
 			(s "((" base " /\\ (sx_isList sxt_BBlock B /\\ abl_placedOk V B L Ls)) /\\ abp_ybStateEnv b) /\\ pr a b e. " rel " -> a = mz \\/ (" (outcome "a") " \\/ run_ub " step " b)")
 			(let* ((all (pth 'anl 'anl 'anl)) (base (fst all)) (at-a (pth 'anr 'anl 'anl 'anl)) (at-b (pth 'anr 'anl 'anl 'anr)) (mem (pth 'anr 'anl 'anr))
 					(env `(Lsyl abj_envAt (iand ,(pth 'anl 'anl 'anr) ,at-b))) (more (λ (p) `(Lsyl ,p anl))) (more2 (λ (p) `(Lsyl ,p ,(up 2)))) (sys '(Lsyl (Lsyl anl anr) anl))
-					(leap `(iand (iand ,(more (fst env)) (iand ,(more (snd all)) ,(more (pth base 'anl 'anl)))) (iand (iand ,(more mem) anr) ,(more at-b))))
+					(leap `(iand (iand ,(more env) (iand ,(more (snd all)) ,(more (pth base 'anl 'anl)))) (iand (iand ,(more mem) anr) ,(more at-b))))
 					(jump `(casesd (exp (orrd anr)) (exp (orld (iand (Lsyl (!! abj_leapHas w) (Lsyl anr anl)) (exp
 						(Lmpd (Lmpd anr (Lsyl (!! abj_leap y) (Lsyl ,leap ,(up 2)))) (eord (exp anr) (exp (sylc absurd ,(pth 'anl 'anl 'anr) anr)))))))))))
 				`(Lmpd (Lsyl (!! abj_relE p r k m g j) anr) (eord (exp (orld (Lsyl anl anr))) (!! opsElim p (!! opsElim r (!! opsElim k (!! opsElim m (!! opsElim g (!! opsElim j (exp (orrd

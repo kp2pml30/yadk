@@ -48,7 +48,7 @@
 		(theorem F pub abl_bvIs ((N class) (w set) (bound n set)) #"pNat N /\ yb_bv w = yb_bv N -> w = N"
 			`(!! opsUse n (Lsyl abpD_natSet anl) ,(tr `(Lsyl anr (xInjD (xSetN pZeroNat) xSetS (xSetN pZeroNat) xSetS ,(tr '(Lsyl anr anl) (sym '(Lsyl abp_csBvC anr))))) 'anr)))
 		(theorem F abl_widthsIs ((E G class) (bound y t v n set))
-			#"abl_widths E G <-> A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n)))" 'biid)
+			#"abl_widths E G <-> A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n))) /\ abl_typed G" 'biid)
 		(theorem F abl_widthCg ((D A B S T class)) #"A = B /\ S = T -> ((paLT mz (natv (ab_width D A)) -> S = yb_bv (natv (ab_width D A))) <-> (paLT mz (natv (ab_width D B)) -> T = yb_bv (natv (ab_width D B))))"
 			'(:steps (by congr)))
 		(theorem F pub abl_widthAt ((D H Y T V class) (bound y t v n set))
@@ -58,7 +58,7 @@
 					(mpbid (Lsyl abl_widthCg (iand ,(at 4 1) ,(at 4 3)))
 						(Lmpd (iand (mpbird (Lsyl abl_atOf (iand (iand ,(at 4 2) ,(at 4 3)) ,(at 4 4))) ,(pth g 'anr 'anr))
 								(iand (mpbird (Lsyl sx_indCong ,(at 4 1)) ,(pth g 'anr 'anl 'anl)) ,(tr `(Lsyl natvEq ,(at 4 1)) (sym (at 4 2)))))
-							(Lsyl (!! eal n) (Lsyl (!! eal v) (Lsyl (!! eal t) (Lsyl (!! eal y) (Lsyl (bi1i (!! abl_widthsIs y t v n)) ,(pth g 'anl))))))))))))))
+							(Lsyl (!! eal n) (Lsyl (!! eal v) (Lsyl (!! eal t) (Lsyl (!! eal y) (Lsyl anl (Lsyl (bi1i (!! abl_widthsIs y t v n)) ,(pth g 'anl)))))))))))))))
 		(theorem F pub abl_widthIs ((D H I Y class) (w a set))
 			#"((sx_isNat I /\ sx_isNat Y) /\ (sx_isList sxt_Bind D /\ abl_widths D H)) /\ (ab_as I D Y = sx_True /\ yb_at H (natv Y) (yb_bv w) a) -> w = natv I"
 			(let* ((nI (pth 'anl 'anl 'anl)) (nY (pth 'anl 'anl 'anr)) (as (mp* 'abs_asT nI (pth 'anl 'anr 'anl) nY (pth 'anr 'anl))) (is `(Lsyl natvEq ,(snd as))))

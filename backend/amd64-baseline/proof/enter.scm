@@ -83,9 +83,9 @@
 				(sylc (!! abs_elTy x) (Lsyl anl anl) (mpbird (Lsyl abj_posCg anr) (Lsyl anr anl))))))))
 		(theorem F abj_enterAt((V B L Ls G class) (a b m r k w i h set) (hg #"xSet G"))
 			(s blocks " /\\ (((pr i h e. sxd_elems B /\\ pr i w e. L) /\\ sxd_from1 (sxd_ty (sx_arg1 h)) = yb_types G) /\\ "
-				"((abl_mem (x_len V) V m r k /\\ abl_placed Ls r k G) /\\ (a = elf_state w r k /\\ b = yb_state m G (sxd_term (sx_arg2 h))))) -> " (ahead "a" "b"))
+				"((abl_mem (x_len V) V m r k /\\ (abl_placed Ls r k G /\\ abl_typed G)) /\\ (a = elf_state w r k /\\ b = yb_state m G (sxd_term (sx_arg2 h))))) -> " (ahead "a" "b"))
 			(let* ((el (pth 'anr 'anl 'anl 'anl)) (types `(Lsyl abj_blockTy (iand ,(pth 'anl 'anl 'anl) ,el)))
-					(s-ty (fst types)) (names `(Lsyl abj_placedAt (iand ,(pth 'anr 'anr 'anl 'anr) (iand ,s-ty ,(pth 'anr 'anl 'anr)))))
+					(s-ty (fst types)) (names `(Lsyl abj_placedAt (iand ,(pth 'anr 'anr 'anl 'anr 'anl) (iand ,s-ty ,(pth 'anr 'anl 'anr)))))
 					(known '(Lsyl anr anr)) (pos (pth known 'anl 'anl))
 					(at-w `(Lsyl (!! abj_isOne z) (iand ,(pth 'anr 'anl 'anr 'anl) ,(pth 'anl 'anr 'anl 'anl 'anr)))))
 				`(Lmpd (Lmpd ,el (Lsyl (!! abj_blockAt n u j z) ,(pth 'anl 'anl 'anr)))
@@ -93,12 +93,12 @@
 						(iand ,(pth 'anl 'anl 'anr) (iand (iand (Lsyl ,(snd types) anl) (La1i hg))
 							(Lsyl abj_atBodyI (iand (iand (Lsyl sx_indSet (Lsyl bl_enterTy (Lsyl ,s-ty anl))) (Lsyl sx_indSet (sylc ab_paramsTy (Lsyl ,s-ty anl) (La1i ,(sxb-isnat 1)))))
 								(iand (iand ,(pth 'anl 'anr 'anr 'anl 'anl) (iand ,(fst pos) ,(pth known 'anr 'anl)))
-									(iand (iand ,(pth known 'anr 'anr) (Lsyl abj_paramWidths (iand (Lsyl ,s-ty anl) ,(sym (pth 'anl 'anr 'anl 'anr))))) (Lsyl ,names anl)))))))
+									(iand (iand ,(pth known 'anr 'anr) (Lsyl abj_paramWidths (iand (iand (Lsyl ,s-ty anl) ,(sym (pth 'anl 'anr 'anl 'anr))) ,(pth 'anl 'anr 'anr 'anl 'anr 'anr)))) (Lsyl ,names anl)))))))
 						(iand (iand ,(pth 'anl 'anr 'anr 'anr 'anl) ,(tr at-w (snd pos))) ,(pth 'anl 'anr 'anr 'anr 'anr)))))))))))
 		(theorem F abj_restCg ((M G J T class)) #"J = T -> yb_state M G J = yb_state M G T" '(:steps (by congr)))
 		(theorem F pub abj_enter ((V B L Ls G class) (a b m r k w i t set) (hg #"xSet G") (ht #"xSet (yb_types G)"))
 			(s blocks " /\\ ((pr i (pr (yb_types G) t) e. sxd_prog B /\\ pr i w e. L) /\\ "
-				"((abl_mem (x_len V) V m r k /\\ abl_placed Ls r k G) /\\ (a = elf_state w r k /\\ b = yb_state m G t))) -> " (ahead "a" "b"))
+				"((abl_mem (x_len V) V m r k /\\ (abl_placed Ls r k G /\\ abl_typed G)) /\\ (a = elf_state w r k /\\ b = yb_state m G t))) -> " (ahead "a" "b"))
 			`(!! opsUse p (La1i (xSetP ht xSetS)) (Lmpd
 				(sylc (!! abs_progEl h) ,(pth (up 1) 'anl 'anl 'anl) (sylc xElL (Lsyl xEq2 (opsSym anr)) ,(pth (up 1) 'anr 'anl 'anl)))
 				(!! opsElim h (exp ,(let* ((g (up 2)) (parts `(xInjD ht xSetS (ax_mp (ax_mp sxd_trSet sxd_from1Set) Lid) (ax_mp sxd_trSet Lid) (mEqTrd (opsSym anlr) (Lsyl anr anr)))))
