@@ -10,7 +10,7 @@
 		(prefix (only (frontend lisp push opens) F) frontend/lisp/push/opens:)
 		(prefix (only (frontend lisp push orders) F) frontend/lisp/push/orders:)
 		(prefix (only (frontend lisp push means) F) frontend/lisp/push/means:))
-	(export F)
+	(export F know)
 	(begin
 		(define F (unit "frontend/lisp/push/operands"))
 		(import-unit F frontend/lisp/push/opens:F)
