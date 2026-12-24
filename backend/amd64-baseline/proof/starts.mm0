@@ -1,0 +1,11 @@
+import "goconst.mm0";
+import "file.mm0";
+import "back.mm0";
+--| Every start of the process is ahead of a start of the bottom: rbx and rsp get their numbers, then block 0 begins, which is
+--| behind the header and has no parameters
+theorem abj_start (V B L Ls: class) (a h: set) {b r j k: set}:
+  $ ((abl_bodiesOk V B L Ls /\ (sx_isList sxt_BBlock B /\ abl_placedOk V B L Ls)) /\
+    (((xSet V /\ elf_file V) /\ abp_kPro V elf_entry) /\ ((pr mz h e. sxd_elems B /\ sx_arg1 h = sx_Nil) /\
+      pr mz (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))))))))))))))))))) e. L))) /\
+    a ec. elf_start V ->
+  E. b (b ec. yb_start (sxd_prog B) /\ abl_ahead (elf_regStep (x_len V)) (yb_step (sxd_prog B) L) (abl_rel (x_len V) V B L Ls) a b) $;
