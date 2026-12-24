@@ -1,0 +1,20 @@
+import "vars.mm0";
+import "dec.mm0";
+import "../../amd64-bootstrap/proof/sim/det.mm0";
+--| The module `M` has a memory, and the store has the octets `B` of it, the table `T` and the globals `H`
+def bwd_machine (M B T H: class) (.a .h: set): wff =
+  $ (E. a E. h (w32_memLimits M a h /\ w32_limitsOk a h) /\ bytes_seq B (w32_len B)) /\ (ws_isSet T /\ ws_isSet H) $;
+--| A store leaves as many octets
+theorem bwd_writeSeq (B A K Y: class): $ (bytes_seq B (w32_len B) /\ w32_fits B A K) /\ pNat Y ->
+  bytes_seq (seq_write B A (mem_raw_le K Y) K) (w32_len B) $;
+--| A load and a store in the bounds of the memory are the only step
+theorem bwd_onlyLoad (M S N K O C B T H V L R Q X Z: class):
+  $ ((bwd_on S (bwd_ld N K O) C (w32_store B T H) (seq_cons (w32_val u20 X) V) L R Q /\ bwd_machine M B T H) /\ w32_vec V) /\
+    (((w32_loadWidth N K mz /\ yb_bits N Z) /\ (yb_bits u20 O /\ yb_bits u20 X)) /\
+      (w32_fits B (pAdd X O) K /\ w32_loadBits B (pAdd X O) K N mz Z)) ->
+    bwd_only M S (w32_run (w32_store B T H) C (seq_cons (w32_val N Z) V) L R Q) $;
+theorem bwd_onlyStore (M S N K O C B T H V L R Q X Y: class):
+  $ ((bwd_on S (bwd_st N K O) C (w32_store B T H) (seq_cons (w32_val N Y) (seq_cons (w32_val u20 X) V)) L R Q /\
+      bwd_machine M B T H) /\ w32_vec V) /\
+    (((w32_accessWidth N K /\ yb_bits N Y) /\ (yb_bits u20 O /\ yb_bits u20 X)) /\ w32_fits B (pAdd X O) K) ->
+    bwd_only M S (w32_run (w32_store (seq_write B (pAdd X O) (mem_raw_le K Y) K) T H) C V L R Q) $;
