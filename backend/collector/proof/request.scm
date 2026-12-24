@@ -10,14 +10,14 @@
 		(only (backend collector proof kept) all inst)
 		(prefix (only (backend collector proof asked) F) backend/collector/proof/asked:)
 		(prefix (only (backend collector proof tallies) F) backend/collector/proof/tallies:)
-		(prefix (only (backend collector proof save) F) backend/collector/proof/save:)
+		(prefix (only (backend collector proof written) F) backend/collector/proof/written:)
 		(prefix (only (backend collector proof heaped) F) backend/collector/proof/heaped:))
 	(export F)
 	(begin
 		(define F (unit "backend/collector/proof/request"))
 		(import-unit F backend/collector/proof/asked:F)
 		(import-unit F backend/collector/proof/tallies:F)
-		(import-unit F backend/collector/proof/save:F)
+		(import-unit F backend/collector/proof/written:F)
 		(import-unit F backend/collector/proof/heaped:F)
 		(define str string-append)
 		(define few "(Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))")
@@ -26,10 +26,10 @@
 		# -- The sums, for lists of D1 and D2 types behind the first one, with A1 and A2 `any`s and V others in the first list
 		(define (sum n) (str #"(pNat B /\ ~ paLT u800000000000 B) /\ ((((pNat D1 /\ pNat D2) /\ paLT (pAdd D1 D2) " few #") /\ ((pNat A1 /\ pNat V) /\ (~ paLT (ms D1) A1 /\ ~ paLT (ms D1) V))) /\ (pNat A2 /\ ~ paLT D2 A2)) -> "
 			"pNat (pAdd (pMul u8 " n ") " roots #") /\ paLT (pAdd (pMul u8 " n ") " roots ") u10000000000000000"))
-		(theorem F cgd_sum1 ((B D1 D2 A1 A2 V class)) (sum "(ms (pAdd A1 A2))") (proof (by lia)))
-		(theorem F cgd_sum2 ((B D1 D2 A1 A2 V class)) (sum "A1") (proof (by lia)))
-		(theorem F cgd_sum3 ((B D1 D2 A1 A2 V class)) (sum "(ms (pAdd (pAdd A1 A2) V))") (proof (by lia)))
-		(theorem F cgd_someRoot ((A N M class)) #"(pNat N /\ pNat M) /\ A = ms N -> paLT mz (pAdd A M)" (proof (by lia)))
+		(theorem F cgd_sum1 ((B D1 D2 A1 A2 V class)) (sum "(ms (pAdd A1 A2))") (proof (by lia :cert (#false ((0 1) (4 8) (2 8) (1 8))))))
+		(theorem F cgd_sum2 ((B D1 D2 A1 A2 V class)) (sum "A1") (proof (by lia :cert (#false ((0 1) (2 8) (1 8))))))
+		(theorem F cgd_sum3 ((B D1 D2 A1 A2 V class)) (sum "(ms (pAdd (pAdd A1 A2) V))") (proof (by lia :cert (#false ((3 8) (0 1) (4 8) (2 8) (1 16))))))
+		(theorem F cgd_someRoot ((A N M class)) #"(pNat N /\ pNat M) /\ A = ms N -> paLT mz (pAdd A M)" (proof (by lia :cert ((0 -1)))))
 
 		(define any-one '(sx_Cons (sx_oAny) VS))
 		(generate F (λ (env mutation) (list
