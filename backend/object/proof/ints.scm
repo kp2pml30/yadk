@@ -6,6 +6,7 @@
 		(only (logic nat peano logic cong) congr-lemmas)
 		(backend object proof tac)
 		(backend object proof simtac)
+		(backend object proof met)
 		(only (backend object proof opinv) el el-ex el-and el-or leaf inj)
 		(prefix (only (backend object proof sims) F) backend/object/proof/sims:))
 	(export F)
@@ -91,7 +92,7 @@
 							(other result (snd 'anr))
 							`(iand (sylc obl_doesInt (iand (La1i ,(of-names `((a ,set-a) (b ,(ms2-set nat))) `(abp_ybFunOp (,op a b)) `(ax_mp tru ,is-fun)))
 								,(mps up-is (env 3) (fst (at 3 2)))) anr) (La1i (obl_valWordI ,V ,V)))))))))))
-		(theorem F pub obl_simConst ((P D Q L class) (x j c k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bConst j c)) k)"
+		(met-let F obl_simConst obl_letConst ((P D Q L class) (x j c k set)) "yb_layout P D" "x (sx_oB (sx_bConst j c)) k"
 			(let ((names (parts-of 'obl_formBConst '(j c))))
 				(sim-let (pS (num 0) (num 0) nat nat) (decoded 'sxd_opConst)
 					`(Lmpd (Lsyl ,(of-names `((n1 ,nat) (c1 ,nat)) '(imp (yo_op Q (yb_const n1 c1) H M G V H2 M2 E) (and (and (yb_bits n1 c1) (= V (pr (yb_bv n1) c1))) END)) 'obp_opConstE) ,(let-op 1))
@@ -100,20 +101,20 @@
 							`(iand (Lsyl anr anrl) anrr)
 							`(iand (sylc obl_knownConst (iand ,(cdr (assq 'c (names 2))) (La1i obq_resultConst)) (La1i (obl_bvNotAny ,nat))) (Lsyl (obl_fitsBits ,nat ,nat) (Lsyl anl anrl)))
 							`(iand (Lsyl (obl_doesConst ,nat ,nat) (Lsyl anl anrl)) (La1i (obl_valWordI ,nat ,nat)))))))))
-		(theorem F pub obl_simAdd ((P D Q L class) (x j y z k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bAdd j y z)) k)"
+		(met-let F obl_simAdd obl_letAdd ((P D Q L class) (x j y z k set)) "yb_layout P D" "x (sx_oB (sx_bAdd j y z)) k"
 			(sim-int 0 'obl_upAdd 'obl_funAdd 'obl_formBAdd '(j y z) '(sx_bAdd j (ol_x y) (ol_x z)) 'sxd_opAdd 'obq_bottomAdd 'obq_resultAdd))
-		(theorem F pub obl_simSub ((P D Q L class) (x j y z k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bSub j y z)) k)"
+		(met-let F obl_simSub obl_letSub ((P D Q L class) (x j y z k set)) "yb_layout P D" "x (sx_oB (sx_bSub j y z)) k"
 			(sim-int 1 'obl_upSub 'obl_funSub 'obl_formBSub '(j y z) '(sx_bSub j (ol_x y) (ol_x z)) 'sxd_opSub 'obq_bottomSub 'obq_resultSub))
-		(theorem F pub obl_simEq ((P D Q L class) (x y z k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bEq y z)) k)"
+		(met-let F obl_simEq obl_letEq ((P D Q L class) (x y z k set)) "yb_layout P D" "x (sx_oB (sx_bEq y z)) k"
 			(sim-int 2 'obl_upEq 'obl_funEq 'obl_formBEq '(y z) '(sx_bEq (ol_x y) (ol_x z)) 'sxd_opEq 'obq_bottomEq 'obq_resultEq))
-		(theorem F pub obl_simLtu ((P D Q L class) (x y z k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bLtu y z)) k)"
+		(met-let F obl_simLtu obl_letLtu ((P D Q L class) (x y z k set)) "yb_layout P D" "x (sx_oB (sx_bLtu y z)) k"
 			(sim-int 3 'obl_upLtu 'obl_funLtu 'obl_formBLtu '(y z) '(sx_bLtu (ol_x y) (ol_x z)) 'sxd_opLtu 'obq_bottomLtu 'obq_resultLtu))
-		(theorem F pub obl_simZext ((P D Q L class) (x j y k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bZext j y)) k)"
+		(met-let F obl_simZext obl_letZext ((P D Q L class) (x j y k set)) "yb_layout P D" "x (sx_oB (sx_bZext j y)) k"
 			(sim-int 4 'obl_upZext 'obl_funZext 'obl_formBZext '(j y) '(sx_bZext j (ol_x y)) 'sxd_opZext 'obq_bottomZext 'obq_resultZext))
-		(theorem F pub obl_simTrunc ((P D Q L class) (x j y k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bTrunc j y)) k)"
+		(met-let F obl_simTrunc obl_letTrunc ((P D Q L class) (x j y k set)) "yb_layout P D" "x (sx_oB (sx_bTrunc j y)) k"
 			(sim-int 5 'obl_upTrunc 'obl_funTrunc 'obl_formBTrunc '(j y) '(sx_bTrunc j (ol_x y)) 'sxd_opTrunc 'obq_bottomTrunc 'obq_resultTrunc))
-		(theorem F pub obl_simShl ((P D Q L class) (x j i y k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bShl j i y)) k)"
+		(met-let F obl_simShl obl_letShl ((P D Q L class) (x j i y k set)) "yb_layout P D" "x (sx_oB (sx_bShl j i y)) k"
 			(sim-int 6 'obl_upShl 'obl_funShl 'obl_formBShl '(j i y) '(sx_bShl j i (ol_x y)) 'sxd_opShl 'obq_bottomShl 'obq_resultShl))
-		(theorem F pub obl_simLshr ((P D Q L class) (x i y k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bLshr i y)) k)"
+		(met-let F obl_simLshr obl_letLshr ((P D Q L class) (x i y k set)) "yb_layout P D" "x (sx_oB (sx_bLshr i y)) k"
 			(sim-int 7 'obl_upLshr 'obl_funLshr 'obl_formBLshr '(i y) '(sx_bLshr i (ol_x y)) 'sxd_opLshr 'obq_bottomLshr 'obq_resultLshr))
 		))

@@ -34,13 +34,16 @@
 				(append (map (refusal "obq_noLet" 'ol_fits_let) let-refused) (map (refusal "obq_noDo" 'ol_fits_do) do-refused)))))
 
 		(theorem F obl_layoutOf ((X U P D Q L class)) #"obl_compiled X U P D Q L -> yb_layout P D" (pth 'Lid 'anl 'anr 'anl))
-		(theorem F obl_codesOf ((X U P D Q L class)) #"obl_compiled X U P D Q L -> obl_codes L P D"
-			`(mpbird (Lsyl congr_obl_codes (iand anr (iand ,same ,same))) (Lsyl obl_wordsAre ,(pth 'Lid 'anl 'anl))))
 		(def F local obl_met((X U P D Q L S class)) wff #"obl_compiled X U P D Q L -> obl_sims P D Q L S")
 		(theorem F obl_metC ((X U P D Q L S S2 class)) #"S = S2 -> (obl_met X U P D Q L S <-> obl_met X U P D Q L S2)"
 			'(imeqd (La1i Lbiid) obl_simsC))
+		(def F local obl_onLet ((P D Q L X F K class)) wff #"obl_ready P D Q L -> obl_lets P D Q L X F K")
+		(def F local obl_onDo ((P D Q L F K class)) wff #"obl_ready P D Q L -> obl_dos P D Q L F K")
+		(theorem F obl_onLetC ((P D Q L X F F2 K class)) #"F = F2 -> (obl_onLet P D Q L X F K <-> obl_onLet P D Q L X F2 K)" '(imeqd (La1i Lbiid) obl_letsC))
+		(theorem F obl_onDoC ((P D Q L F F2 K class)) #"F = F2 -> (obl_onDo P D Q L F K <-> obl_onDo P D Q L F2 K)" '(imeqd (La1i Lbiid) obl_dosC))
 
 		(define (from-layout thm) `(Lsyl ,thm obl_layoutOf))
+		(define (ready thm) `(Lsyl ,thm obl_readyLayout))
 
 		# --The induction IND over the forms (NAME PROOF AT ARITY), PROOF from the types of the AT parts; CONG is that of the statement
 		(define (setted name n) (fold (λ (p i) `(ax_mp ws_setSet ,p)) (string->symbol (string-append "sx_" name "_set")) (iota 0 1 n)))
@@ -52,8 +55,8 @@
 		(define (by-forms ind bound cong cases) `(Lsyl (!! sx_abE u v ,cong) ,(forms ind bound cong cases)))
 		(define (any-of p) `(La1i ,p))
 		(define (of-b name n p) (list name (any-of p) n n))
-		(define (no-let form) (of-b form (cadr (assoc form let-refused)) `(La1i (obl_refusedLet ,(name "obq_noLet" form)))))
-		(define (no-do form) (of-b form (cadr (assoc form do-refused)) `(La1i (obl_refusedDo ,(name "obq_noDo" form)))))
+		(define (no-let form) (of-b form (cadr (assoc form let-refused)) `(La1i (obl_refusedLetAt ,(name "obq_noLet" form)))))
+		(define (no-do form) (of-b form (cadr (assoc form do-refused)) `(La1i (obl_refusedDoAt ,(name "obq_noDo" form)))))
 
 		(define let-b '(Lsyl obl_metC (Lmpd (La1i mEqId) (Lmpd sx_oB_eq (La1i (ax_mp mEqId sx_oLet_eq))))))
 		(theorem F obl_metLetB1 ((X U P D Q L F class) (x k set) (bound a b c u v set)) #"sx_isBOp F -> obl_met X U P D Q L (sx_oLet x (sx_oB F) k)"

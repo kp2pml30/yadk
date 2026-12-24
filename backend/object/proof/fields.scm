@@ -8,6 +8,7 @@
 		(only (logic nat peano logic cong) congr-lemmas)
 		(backend object proof tac)
 		(backend object proof simtac)
+		(backend object proof met)
 		(only (backend object proof text) numeral)
 		(only (backend object proof eval) equation)
 		(prefix (only (backend object proof sims) F) backend/object/proof/sims:)
@@ -44,13 +45,13 @@
 		# text, code of the output and further facts
 		(define (tmp f k) `(sx_bLet (sx_Z) ,f ,k))
 		(define (at-octet k) (tmp `(sx_bAdd ,n64 (ol_x y) (ol_x i)) k))
-		(theorem F pub obl_simLoad ((P D Q L class) (x j y i k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oLoad j y i) k)"
+		(met-let F obl_simLoad obl_letLoad ((P D Q L class) (x j y i k set)) "yb_layout P D" "x (sx_oLoad j y i) k"
 			(let* ((facts (named-parts (let-parts 'obl_formLoad) '(j y i))) (i-ty (λ (d) (part 'i (facts d))))
 					(at-i (λ (d) (pth (at d 3) 'anr 'anl))) (load (λ (d) (pth (at d 3) 'anr 'anr 'anl)))
 					(facts-of '(and (and (yb_at g y1 T O) HAS) (and (yb_at g i1 N p3) (mem_raw_loadRel d3 p3 j1 c3))))
 					(facts-is (λ (d) `(iand ,(fst (at d 3)) (iand ,(at-i d) ,(load d)))))
 					(ends (λ (lemma lowered body code form is)
-						(let-goes guard 5 (pS (num 0) V) V (let-body 5 '(sx_oLoad j y i) lowered (facts 5) body)
+						(let-goes guard 5 (pS (num 0) V) V (let-body 5 lowered (facts 5) body)
 							`(iand (mEqTrd ,(pth (at 5 3) 'anr 'anr 'anr) (sylc xPairEq (sylc xPairEq ,same (opsSym ,(snd (at 5 4)))) ,same)) ,(at 5 2))
 							`(iand (sylc obl_knownOther (La1i obq_resultOLoad) (La1i (obl_bvNotAny ,V)))
 								(Lsyl (obl_fitsBits ,V ,V) (mpbird ,(congr 'congr_yb_bits (snd (at 5 4)) same) ,(pth (load 5) 'anr 'anl))))
@@ -70,7 +71,7 @@
 								'(yb_let ZERO (yb_add (ms (ms y1)) (ms (ms i1))) (yb_let (ms (ms x1)) (mem_raw_load ZERO j1) K)) facts-of facts-is)))))))))
 
 		(define (heap-set obj) `(abp_setSet ,V (xSetP ,V ,obj)))
-		(theorem F pub obl_simStore ((P D Q L class) (j y i z k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oDo (sx_oStore j y i z) k)"
+		(met-do F obl_simStore obl_doStore ((P D Q L class) (j y i z k set)) "yb_layout P D" "(sx_oStore j y i z) k"
 			(let* ((facts (named-parts (do-parts 'obl_formStore) '(j y i z))) (i-ty (λ (d) (part 'i (facts d)))) (names (append bounds '(e3)))
 					(at-i (λ (d) (pth (at d 3) 'anr 'anl))) (stored (λ (d) (pth (at d 3) 'anr 'anr 'anl)))
 					(facts-of '(and (and (yb_at g y1 T O) HAS) (and (yb_at g i1 N p3) (and (yb_at g z1 (yb_bv (pMul EIGHT j1)) c3) (mem_raw_storeRel d3 p3 j1 c3 e3)))))
@@ -93,7 +94,7 @@
 								'(yb_let ZERO (yb_add (ms (ms y1)) (ms (ms i1))) (yb_do (mem_raw_store ZERO j1 (ms (ms z1))) K)) facts-of facts-is))))))))
 
 		# --A slot, its index known or not
-		(theorem F pub obl_simSet ((P D Q L class) (y i z k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oDo (sx_oSet y i z) k)"
+		(met-do F obl_simSet obl_doSet ((P D Q L class) (y i z k set)) "yb_layout P D" "(sx_oSet y i z) k"
 			(let* ((facts (named-parts (do-parts 'obl_formSet) '(y i z))) (i-ty (λ (d) (part 'i (facts d)))) (at-i (λ (d) (pth (at d 3) 'anr 'anl)))
 					(facts-of '(and (and (yb_at g y1 T O) HAS) (and (yb_at g i1 N p3) (and LESS (yb_at g z1 T c3)))))
 					(facts-is (λ (d) `(iand ,(fst (at d 3)) (iand ,(at-i d) ,(pth (at d 3) 'anr 'anr 'anl)))))
