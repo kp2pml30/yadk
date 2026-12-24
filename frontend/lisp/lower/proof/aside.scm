@@ -40,11 +40,11 @@
 		(theorem F lzAsideNewIn ((H class) (o set)) #"lz_newIn (lz_aside H o) H o" (named 'lzAsideNewIn1))
 
 		# -- What a store has at 1 place
-		(theorem F lzPlaceE ((G N V class) (bound w set)) #"skv_is G N V -> (xSet N /\ xSet V) /\ A. w (pr N w e. G <-> w = V)" 'Lid)
-		(theorem F lzPlaceI ((G N V class) (bound w set)) #"(xSet N /\ xSet V) /\ A. w (pr N w e. G <-> w = V) -> skv_is G N V" 'Lid)
-		(define (place-at d) `(Lsyl (!! eal w) (Lsyl anr (Lsyl (!! lzPlaceE w) ,(snd (up d))))))
+		(theorem F lzAsidePlaceE ((G N V class) (bound w set)) #"skv_is G N V -> (xSet N /\ xSet V) /\ A. w (pr N w e. G <-> w = V)" 'Lid)
+		(theorem F lzAsidePlaceI ((G N V class) (bound w set)) #"(xSet N /\ xSet V) /\ A. w (pr N w e. G <-> w = V) -> skv_is G N V" 'Lid)
+		(define (place-at d) `(Lsyl (!! eal w) (Lsyl anr (Lsyl (!! lzAsidePlaceE w) ,(snd (up d))))))
 		(define (same-place in out)
-			`(Lsyl (!! lzPlaceI w) (iand (Lsyl anl (Lsyl (!! lzPlaceE w) anr)) (!! iald w (ibid (exp (mpbid ,(place-at 1) ,in)) (exp ,out))))))
+			`(Lsyl (!! lzAsidePlaceI w) (iand (Lsyl anl (Lsyl (!! lzAsidePlaceE w) anr)) (!! iald w (ibid (exp (mpbid ,(place-at 1) ,in)) (exp ,out))))))
 		(theorem F lzAsideIs ((H V class) (o p set) (bound w set)) #"~ p = o /\ skv_is H p V -> skv_is (lz_aside H o) p V"
 			(same-place '(Lsyl anl (Lsyl (bi1i lzAsideAt) anr)) `(Lsyl (bi2i lzAsideAt) (iand (mpbird ,(place-at 1) anr) ,(fst (up 1))))))
 		(theorem F pub lz_asideObj ((H R B S D class) (o p set)) #"~ p = o /\ skv_obj H p R B S D -> skv_obj (lz_aside H o) p R B S D"
@@ -55,15 +55,15 @@
 		(theorem F lzAsideMoreC ((H G class) (a v b w set)) #"a = b /\ v = w -> ((pr a v e. H -> pr a v e. G) <-> (pr b w e. H -> pr b w e. G))" (proof (by congr)))
 		(theorem F lzAsideMore ((H G class) (o w set)) #"lz_grows H G -> pr o w e. H -> pr o w e. G"
 			(wits `((a1 ,V) (v1 ,V)) `(mpbid (Lsyl lzAsideMoreC (iand ,(at 2 1) ,(at 2 2))) (Lsyl (!! lzGrowsAt a1 v1) ,(up 2)))))
-		(theorem F lzStaysIs ((H G V class) (o p set) (bound w v w1 a1 v1 set)) #"lz_newIn H G p /\ skv_is H o V -> skv_is G o V"
+		(theorem F lzAsideStays ((H G V class) (o p set) (bound w v w1 a1 v1 set)) #"lz_newIn H G p /\ skv_is H o V -> skv_is G o V"
 			(same-place `(Lsyl (!! lzIsOld a1 v1) (iand ,(fst (up 1)) (iand (Lsyl (!! lzAsideApart v w1) anl) anr)))
 				`(Lmpd (mpbird ,(place-at 1) anr) (Lsyl lzAsideMore (Lsyl lzGrowsNew ,(fst (up 1)))))))
 		(theorem F pub lz_objStays ((H G R B S D class) (o p set)) #"lz_newIn H G p /\ skv_obj H o R B S D -> ~ p = o /\ skv_obj G o R B S D"
 			(named `(iand (Lsyl (con3 Teqcom) (Lsyl (!! lzAsideApart v w1) (iand anl ,(snd 'anr))))
-				(iand ,(fst 'anr) (Lsyl (!! lzStaysIs w v w1 a1 v1) (iand anl ,(snd 'anr)))))))
+				(iand ,(fst 'anr) (Lsyl (!! lzAsideStays w v w1 a1 v1) (iand anl ,(snd 'anr)))))))
 
 		# -- Other slots for the object
-		(theorem F lzLessStore ((K H class) (bound a v w set)) #"lz_grows K H /\ (lz_storeOnce H /\ lz_storeOk H) -> lz_storeOnce K /\ lz_storeOk K"
+		(theorem F lzAsideLess ((K H class) (bound a v w set)) #"lz_grows K H /\ (lz_storeOnce H /\ lz_storeOk H) -> lz_storeOnce K /\ lz_storeOk K"
 			(let ((more (λ (d p) `(Lmpd ,p (Lsyl (!! lzGrowsAt a v) ,(fst (up d)))))))
 				`(iand
 					(Lsyl (!! lzStoreOnceI a v w) (!! iald a (!! iald v (!! iald w (exp
@@ -81,7 +81,7 @@
 						`(iand
 							(iand
 								(Lsyl lz_newStore (iand
-									(iand (Lsyl (!! lzLessStore a v w) (iand (La1i lz_asideGrows) ,(pth 'anl 'anl 'anl)))
+									(iand (Lsyl (!! lzAsideLess a v w) (iand (La1i lz_asideGrows) ,(pth 'anl 'anl 'anl)))
 										(iand (La1i (ax_mp lzAsideNewIn lz_newSet)) ,(pth 'anl 'anl 'anr)))
 									(iand anr ,(pth 'anl 'anr 'anr 'anr))))
 								(La1i (ax_mp (ax_mp lzAsideNewIn lz_newSet) lz_asideNew)))
