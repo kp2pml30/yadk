@@ -45,6 +45,9 @@ def cgm_lowered (Y S T: class): class = $
   pr (sxd_from1 (sxd_ty (obl_sig S))) (sxd_term (cg_term Y T (ol_params S (sx_B1 sx_Z)))) $;
 def cgm_matched (X Y Z: class) (.i .w .s .t: set): wff = $ A. i A. w (pr i w e. yod_prog X -> E. s E. t (
   (obl_typedBlock s t /\ cg_fits (sx_arg2 Y) t = sx_True) /\ (w = obl_blockOf s t /\ pr (ms i) (cgm_lowered Y s t) e. Z))) $;
+--| `Y` has the types of the parameters of each block of `X` by its number
+def cgm_typed (X Y: class) (.n .s .k: set): wff = $ A. n A. s A. k (sx_isNat n /\ sx_isList__OTy s ->
+  pr (natv n) (pr (sxd_from1 (yod_ty s)) k) e. yod_prog X -> cg_types (sx_arg2 Y) n = s) $;
 def cgm_blocksAt (Z N B: class) (.i .h: set): wff = $ A. i A. h (pr i h e. sxd_elems B -> pr (pAdd N i) (sxd_block h) e. Z) $;
 def cgm_compiled (X Y Z R N: class): wff = $ (cgm_matched X Y Z /\ pr mz (sxd_block (cg_start R)) e. Z) /\
   ((sx_isProgram Y /\ sx_isNat N) /\ (cgm_blocksAt Z (natv (nat_inc (sx_arg1 Y))) (cg_triples (sx_arg3 Y) (nat_inc (sx_arg1 Y)) N) /\

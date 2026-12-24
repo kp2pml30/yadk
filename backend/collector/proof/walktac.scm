@@ -4,12 +4,13 @@
 #   (num X C)                       X := the number C, below 2^48
 #   (const X SET BITS)              X := a value with the set SET, BITS that it has 64 bits
 #   (add X A B SET SUM)             X := A + B with the set SET; also sub, and shl and shr by the number B, of `sizes.mm0`
+#   (wrap X A B SET SUM)            the same past 2^64, SUM that A + B = 2^64 + SET and that SET has 64 bits
 #   (shift X A SET REL)             X := A shifted right by a number `natv` that is not written out
 #   (load X A SET REL)              X := the word at A
 #   (store A B SET REL)             memory with the set SET
 #   (eq X A B ANSWER P)             X := 1 or 0, ANSWER yes or no, P that A and B are equal, or not; also ltu
 #   (branch C ANSWER THEN ELSE)     the end, 2 codes
-#   (jump ARGS OK)                  the end, a jump with the names ARGS, OK that its block goes on
+#   (jump ARGS OK [SET])            the end, a jump with the names ARGS, OK that its block goes on; SET is that of its number
 #   (go X A ARGS LEADS)             the end, a jump by the `code` value X of the word at A, LEADS that the run goes on there
 # An environment is a list of (NAME TYPE-SET VALUE-SET), the last name set first, then the parameters as (params SET ..)
 (define-library (backend collector proof walktac)
@@ -21,7 +22,7 @@
 		(backend object proof tac)
 		(only (backend object proof text) decoder op-decoder)
 		(only (backend object proof simtac) V mps))
-	(export walk enter text-of small bv64)
+	(export walk enter code-set text-of small bv64)
 	(begin
 		(define Z (num 0))
 		(define bv64 (pS Z (num 64)))
@@ -31,6 +32,7 @@
 		(define (list-set xs) (foldr cons-set Z xs))
 		(define (from1 s) `(ax_mp ,s sxd_from1Set))
 		(define (small n) `(obl_bits48 (iani ,(bkM-nat n) ,(bkM-lt n (expt 2 48)))))
+		(define (target op) (if (null? (cdddr op)) nat (cadddr op)))
 		(define (ms-is n) `(ax_mp tru ,(string->symbol (string-append "cgr_ms" (number->string n)))))
 
 		# --Sets
@@ -39,7 +41,7 @@
 				(case (car op)
 					((num) (pS Z Z (num 64) (x 2)))
 					((const) (pS Z Z (num 64) (list-ref op 2)))
-					((add) (pS (num 1) Z (x 2) (x 3)))
+					((add wrap) (pS (num 1) Z (x 2) (x 3)))
 					((sub) (pS (num 1) (num 1) (x 2) (x 3)))
 					((eq) (pS (num 1) (num 2) (x 2) (x 3)))
 					((ltu) (pS (num 1) (num 3) (x 2) (x 3)))
@@ -54,7 +56,7 @@
 		(define (code-set code)
 			(let* ((op (car code)) (rest (λ () (code-set (cdr code)))))
 				(case (car op)
-					((jump) (pS (num 8) nat (names-set (cadr op))))
+					((jump) (pS (num 8) (target op) (names-set (cadr op))))
 					((go) (pS (num 5) (num (cadr op)) (pS (num 3) (num 1) (types-set (list-ref op 3)) (num (caddr op))) (num 9) (num (cadr op)) (names-set (list-ref op 3))))
 					((branch) (pS (num 7) (num (cadr op)) (code-set (list-ref op 3)) (code-set (list-ref op 4))))
 					((store) (pS (num 6) (op-set op) (rest)))
@@ -91,6 +93,7 @@
 					((num) (list (n 2) bv64 `(La1i (ax_mp ,(small (arg 2)) (obl_doesConst ,(num 64) ,(n 2))))))
 					((const) (list (arg 2) bv64 `(Lsyl (obl_doesConst ,(num 64) ,(arg 2)) ,(arg 3))))
 					((add) (list (arg 4) bv64 (both 'obl_doesAdd (arg 4) (arg 5))))
+					((wrap) (list (arg 4) bv64 (both 'obl_doesWrap (arg 4) (arg 5))))
 					((sub) (list (arg 4) bv64 (both 'obl_doesSub (arg 4) (arg 5))))
 					((shl shr)
 						(let ((k (arg 3)))
@@ -111,7 +114,7 @@
 		(define (walk layout hm env code)
 			(let* ((op (car code)) (hg (env-set env)))
 				(case (car op)
-					((jump) (mps `(cgr_jump ,hm ,hg ,nat ,(names-set (cadr op))) `(iand ,layout ,(args-of env (cadr op))) (caddr op)))
+					((jump) (mps `(cgr_jump ,hm ,hg ,(target op) ,(names-set (cadr op))) `(iand ,layout ,(args-of env (cadr op))) (caddr op)))
 					((go)
 						(let* ((x (cadr op)) (w (look env (caddr op))) (names (list-ref op 3)) (types (types-set names)))
 							(mps `(cgr_codeJump ,hm ,hg ,(num x) ,(num (caddr op)) ,types ,(names-set names) ,(car w))
@@ -137,7 +140,8 @@
 				(walk layout hm (list (cons 'params hs)) code)))
 
 		# --The text of a block: the item NAME, that HYPS, typings of VARS, imply `sxd_block CALL` is a pair of types and a body. FACTS are
-		# typings as (TERM . PROOF), VALUES proofs of numbers as (TERM N . PROOF)
+		# typings as (TERM . PROOF), VALUES proofs of numbers as (TERM N . PROOF). MORE is empty, or what CALL opens to, by conversion, then
+		# conditions that decide its tests, as (WFF . PROOF)
 		(define (tb n) (cond ((= n 0) '(mz)) ((= 1 (remainder n 2)) `(Tb1 ,(tb (quotient n 2)))) (else `(Tb0 ,(tb (quotient n 2))))))
 		(define ty64 '(sx_bBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_Z))))))))))
 		(define (word-types n) (if (= n 0) '(mz) `(sxd_cons (yb_bv ,(tb 64)) ,(word-types (- n 1)))))
@@ -148,7 +152,7 @@
 				(else #f)))
 		(define ops
 			'((sx_bConst . yb_const) (sx_bAdd . yb_add) (sx_bSub . yb_sub) (sx_bEq . yb_eq) (sx_bLtu . yb_ltu) (sx_bShl . yb_shl)
-				(sx_bLshr . yb_lshr) (sx_bLoad . mem_raw_load) (sx_bStore . mem_raw_store)))
+				(sx_bLshr . yb_lshr) (sx_bLoad . mem_raw_load) (sx_bStore . mem_raw_store) (sx_bMmap . linux_amd64_mmap)))
 		(define (body-of values t)
 			(define (n t) (cond ((number-of t) => tb) ((assoc t values) => (λ (v) (tb (cadr v)))) (else (list 'natv t))))
 			(define (args l) (if (equal? l '(sx_Nil)) '(mz) `(sxd_cons ,(n (cadr l)) ,(args (caddr l)))))
@@ -188,12 +192,14 @@
 						((sx_bDo) (node 'sx_isBTerm_bDo 'sxd_termDo (op (cadr t)) (loop (caddr t))))
 						((sx_bBranch) (node 'sx_isBTerm_bBranch 'sxd_termBranch (name (cadr t)) (loop (caddr t)) (loop (cadddr t))))
 						(else (error "decode: no body" t))))))
-		(define (text-of env name vars hyps call facts values)
+		(define (text-of env name vars hyps call facts values . more)
+			(define given (if (null? more) '() (cdr more)))
 			(define (row hyps t) (equation env (list 'none vars hyps t)))
 			(define (value item) (let loop ((s (last (cadr item) #f))) (if (eq? (car s) 'wi) (loop (caddr s)) (caddr s))))
 			(define (eq item hyps) `(La1i ,(fold (λ (p h) `(ax_mp ,(cdr h) ,p)) (caddr item) hyps)))
 			# of a call of `cg-words`: (TYPES . PROOF) that it decodes to them
-			(define (types-of t)
+			(define (types-of t) (if (equal? t '(sx_Nil)) '((mz) . (La1i sxd_tyNil)) (words-of t)))
+			(define (words-of t)
 				# the numbers that it goes through and the lists that it appends, as (TYPING . PROOF)
 				(let* ((ns (let loop ((t (cadr t)))
 							(cons (cons (list 'sx_isNat t) (sxb-isnat (number-of t))) (if (equal? t '(sx_Z)) '() (loop (cadr t))))))
@@ -206,11 +212,12 @@
 								(cons `(sylc sx_isList__BTy_Cons (La1i obl_isTy64) ,(car r)) `(mEqTrd (sylc sxd_tyCons (La1i obl_isTy64) ,(car r)) (sylc sxd_consEq (La1i obl_ty64) ,(cdr r)))))))))
 					(cons (word-types (number-of (cadr t))) `(mEqTrd (Lsyl congr_sxd_ty ,(eq words (append ns ls))) ,(cdr typed)))))
 			# a call without arguments is opened first, as `equation` leaves it
-			(let* ((block-eq (row '() (if (null? (cdr call)) (list-ref (env-term env (car call)) 5) call))) (block (value block-eq)) (body (caddr block))
+			(let* ((block-eq (row (map car given) (cond ((pair? more) (car more)) ((null? (cdr call)) (list-ref (env-term env (car call)) 5)) (else call))))
+					(block-is (fold (λ (p g) `(Lmpd ,(cdr g) ,p)) (eq block-eq '()) given)) (block (value block-eq)) (body (caddr block))
 					(types (types-of (cadr block))) (numbers (map (λ (v) (cons (car v) (cddr v))) values))
 					(r (decode body (decoder facts numbers) (op-decoder facts numbers)
 						(map (λ (t) (cons t (cons `(La1i (ax_mp ,(sxb-isnat (number-of (cadr t))) cg_wordsTy)) (cdr (types-of t))))) (codes-in body)))))
 				(list 'local
 					(list 'theorem name (map (λ (x) (list 'reg x 'class '())) vars) '()
 						(foldr (λ (h acc) (list 'wi h acc)) (list 'wceq (list 'sxd_block call) `(pr (sxd_from1 ,(car types)) ,(body-of values body))) hyps))
-					`(mEqTrd (Lsyl sxd_blockEq ,(eq block-eq '())) (mEqTrd (La1i sxd_blockBlock) (sylc xPairEq (Lsyl sxd_from1Eq ,(cdr types)) ,(cdr r)))))))))
+					`(mEqTrd (Lsyl sxd_blockEq ,block-is) (mEqTrd (La1i sxd_blockBlock) (sylc xPairEq (Lsyl sxd_from1Eq ,(cdr types)) ,(cdr r)))))))))

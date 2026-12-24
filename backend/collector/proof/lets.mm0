@@ -1,0 +1,10 @@
+import "sims.mm0";
+import "landed.mm0";
+import "program.mm0";
+import "jumps.mm0";
+import "stays.mm0";
+--| The ops: each let and do keeps the relation with the ghost, whose store stays as `cgm_extra` asks
+theorem cgm_simsLet (X Y Z R N D: class) (x f k: set): $ (cgm_roomed R /\ cgm_compiled X Y Z R N) /\
+    (yb_layout Z D /\ yb_low (natv (sx_arg1 R)) D) -> cgm_sims Z D (yod_prog X) R Y (obl_words X D) (sx_oLet x f k) $;
+theorem cgm_simsDo (X Y Z R N D: class) (f k: set): $ (cgm_roomed R /\ cgm_compiled X Y Z R N) /\
+    (yb_layout Z D /\ yb_low (natv (sx_arg1 R)) D) -> cgm_sims Z D (yod_prog X) R Y (obl_words X D) (sx_oDo f k) $;

@@ -112,4 +112,48 @@
 		(theorem F pub obl_relGood ((T L H M G A P Q S E class) (b set) (hH #"xSet H") (hM #"xSet M") (hG #"xSet G") (hA #"xSet A") (hP #"xSet P") (hQ #"xSet Q"))
 			#"obl_inBody S E G /\ b = yo_state H M G (yod_term S) -> obl_good T (obl_rel L) M H L A G P Q (sxd_term (ol_term S E)) b"
 			`(!! iald n1 (!! iald g1 (exp (Lsyl (obl_runEnd ,(pS V V 'sxd_trSet)) (sylc xElL (Lsyl xEq2 (opsSym (Lsyl anr anl)))
-				(Lsyl (obl_relI hH hM hG hA hP hQ) (iand (Lsyl anl anl) anr))))))))))
+				(Lsyl (obl_relI hH hM hG hA hP hQ) (iand (Lsyl anl anl) anr))))))))
+
+		# --The output at any text J and the program at K, both with the objects A in the same arena, and E known of the environment
+		(def F local obl_afters ((L A P Q E J K C D class) (dummy m t h n g set)) wff
+			#"E. m E. t E. h E. n E. g ((obl_source E g /\ (obl_store m n h L A P Q /\ obl_env L A g t P Q)) /\ (C = yb_state m t (sxd_term J) /\ D = yo_state h n g (yod_term K)))")
+		(define F (congr-lemmas F '((obl_afters 9 #t))))
+		(def F local obl_after ((L A P Q E J K class) (dummy c d set)) class #"relationClass c d (obl_afters L A P Q E J K c d)")
+		(define (after-is c d) `(Lsyl congr_obl_afters ,(foldr (λ (p q) `(iand ,p ,q)) `(iand ,c ,d) (list same same same same same same same))))
+		(theorem F obl_aftersI ((L H M G A P Q E J K class) (m t set) (hH #"xSet H") (hM #"xSet M") (hG #"xSet G"))
+			#"obl_source E G /\ (obl_store m M H L A P Q /\ obl_env L A G t P Q) -> obl_afters L A P Q E J K (yb_state m t (sxd_term J)) (yo_state H M G (yod_term K))"
+			(put-names '() `((m1 ,V) (t1 ,V) (h1 hH) (n1 hM) (g1 hG)) (λ (lf eq)
+				`(iand (iand ,(lf '(obl_source E g1) 'anl) (iand ,(lf '(obl_store m1 n1 h1 L A P Q) 'anrl) ,(lf '(obl_env L A g1 t1 P Q) 'anrr)))
+					(iand ,(eq #f '(yb_state m1 t1 (sxd_term J))) ,(eq #f '(yo_state h1 n1 g1 (yod_term K))))))))
+		(theorem F obl_afterI ((L H M G A P Q E J K class) (m t set) (hH #"xSet H") (hM #"xSet M") (hG #"xSet G"))
+			#"obl_source E G /\ (obl_store m M H L A P Q /\ obl_env L A G t P Q) -> pr (yb_state m t (sxd_term J)) (yo_state H M G (yod_term K)) e. obl_after L A P Q E J K"
+			(let ((out (pS V V 'sxd_trSet)) (of (pS 'hH 'hM 'hG 'sxd_trSet)))
+				`(Lsyl (!! xRelI a1 b1 ,out ,of) (!! xPut a1 ,out (!! xPut b1 ,of (iand (iand anlr anr)
+					(mpbird ,(after-is 'anlr 'anr) (Lsyl (obl_aftersI hH hM hG) ,(up 2)))))))))
+		(theorem F obl_afterE ((L A P Q E J K class) (c d set) (bound a1 b1 set)) #"pr c d e. obl_after L A P Q E J K -> obl_afters L A P Q E J K c d"
+			`(Lsyl (!! eex a1 (!! eex b1 (mpbid ,(after-is 'anll 'anlr) anr))) (!! xRelE a1 b1 ,V ,V)))
+		(theorem F obl_afterGood ((T L H M G A P Q E J K class) (b set) (hH #"xSet H") (hM #"xSet M") (hG #"xSet G"))
+			#"obl_source E G /\ b = yo_state H M G (yod_term K) -> obl_good T (obl_after L A P Q E J K) M H L A G P Q (sxd_term J) b"
+			`(!! iald n1 (!! iald g1 (exp (Lsyl (obl_runEnd ,(pS V V 'sxd_trSet)) (sylc xElL (Lsyl xEq2 (opsSym (Lsyl anr anl)))
+				(Lsyl (obl_afterI hH hM hG) (iand (Lsyl anl anl) anr))))))))
+		# The arena's relation is that at the lowered body
+		(theorem F obl_afterRel1 ((L A P Q E k class) (c d set) (bound m t h n g set) (hA #"xSet A") (hP #"xSet P") (hQ #"xSet Q"))
+			#"(sx_isOTerm k /\ ol_fits k = sx_True) /\ pr c d e. obl_after L A P Q E (ol_term k E) k -> pr c d e. obl_rel L"
+			`(Lmpd (Lsyl (!! obl_afterE a1 b1) anr) ,(foldr (λ (x p) `(!! opsElim ,x ,p))
+				`(exp (sylc xElL (sylc xPairEq (opsSym ,(pth 'anr 'anr 'anl)) (opsSym ,(pth 'anr 'anr 'anr)))
+					(Lsyl (obl_relI ,V ,V ,V hA hP hQ) (iand (iand (Lsyl anl anl) ,(pth 'anr 'anl 'anl)) ,(pth 'anr 'anl 'anr))))) '(m t h n g))))
+		(theorem F obl_afterRel ((L A P Q E k class) (c d set) (hA #"xSet A") (hP #"xSet P") (hQ #"xSet Q"))
+			#"(sx_isOTerm k /\ ol_fits k = sx_True) /\ pr c d e. obl_after L A P Q E (ol_term k E) k -> pr c d e. obl_rel L"
+			(named '(obl_afterRel1 hA hP hQ)))
+		(theorem F obl_expandMore ((G wff) (S R R2 class) (c b set) (bound a set) (h #"G /\ pr a b e. R -> pr a b e. R2"))
+			#"G -> pr c b e. obl_expand S R -> pr c b e. obl_expand S R2"
+			'(exp (Lsyl (bi2i (!! obl_expandAt a)) (Lmpd (Lsyl (bi1i (!! obl_expandAt a)) anr) (Lsyl (!! eximd a (exp (iand anrl (Lsyl h (iand anl anrr))))) anl)))))
+		(theorem F obl_goesMore ((G wff) (S R R2 class) (a b set) (bound a1 set) (h #"G /\ pr a1 b e. R -> pr a1 b e. R2"))
+			#"G -> obl_goes S R a b -> obl_goes S R2 a b"
+			(named '(!! eximd c (exp (iand anrl (Lmpd anrr (Lsyl (!! obl_expandMore a1 h) anl)))))))
+		(theorem F obl_termText ((e x k set) (f class))
+			#"sx_isOTerm (sx_oLet x f k) /\ sx_isList sxt_OBind e -> sxd_term (ol_term (sx_oLet x f k) e) = sxd_term (ol_let (ol_x x) f e (ol_term k (sx_Cons (sx_kBind x (ol_result f)) e))) /\ sx_isBTerm (ol_term k (sx_Cons (sx_kBind x (ol_result f)) e))"
+			(let ((form (λ path (apply pth (cons '(Lsyl obl_formLet anl) path)))))
+				`(iand (Lsyl congr_sxd_term (sylc obq_termLet anl anr))
+					(sylc ol_termTy ,(form 'anr 'anr) (sylc sx_isList_Cons (Lsyl sx_isOBind_el (sylc sx_isOBind_kBind ,(form 'anl) (Lsyl ol_resultTy ,(form 'anr 'anl)))) anr)))))
+		))
