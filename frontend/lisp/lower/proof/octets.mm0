@@ -1,0 +1,11 @@
+import "terms.mm0";
+import "../../push/places.mm0";
+import "../../../../backend/amd64-bootstrap/proof/sx/oct.mm0";
+import "../../../../bootstrap/sx-compiler/decode/nat/shift.mm0";
+import "../../../../bootstrap/sx-compiler/decode/nat/pow.mm0";
+import "../../../../backend/amd64-bootstrap/proof/progtail.mm0";
+theorem lz_areOctets (L: class): $ sx_isList sxt_Nat L /\ s_lz_are_octets L = sx_True -> sx_isList abs_byte L $;
+--| `lz-octets` puts all octets of the list `L` behind the first word of an object of `8 D` octets
+theorem lz_octetsPour (I T P X M B N E K L D: class):
+  $ ((sx_isList abs_byte L /\ sx_isOTerm K) /\ x_seq E) /\ ((pNat D /\ N = pMul u8 D) /\ (paLT N (pow2 u40) /\ paLT (pAdd u8 (natv (list_len L))) N)) ->
+    lz_pour I T P X M B N E u8 (sxd_bytes L) (yod_term K) (yod_term (s_lz_octets L (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) sx_Z sx_Z K)) $;
