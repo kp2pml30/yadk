@@ -1,0 +1,13 @@
+import "../../object/proof/runs.mm0";
+import "../../amd64-bootstrap/proof/sim/halts.mm0";
+--| By the premises of `cgm_joined`, the output `P` also comes to its end if the program `Q` does: each step of the program is at least 1
+--| and finitely many of the output, whatever the outside answers
+theorem cgm_joinedHalts (G: wff) (P D Q T H: class) {a b c d e m t w: set} (nil: $ mz e. H $)
+  (st: $ G -> E. b b ec. yo_start Q /\ E. a a ec. yb_start P $)
+  (la: $ G -> a ec. yb_start P /\ b ec. yo_start Q -> E. w (obl_runs (yb_step P D) a w /\ (~ run_ub (yb_step P D) w /\
+    A. e A. c (pr w (pr e c) e. yb_step P D -> e = mz /\ pr c b e. obl_expand (yb_step P D) T))) $)
+  (en: $ G -> pr m b e. T -> b = mz -> m = mz $)
+  (me: $ G -> pr m b e. T -> pr b t e. yo_step Q -> ~ run_ub (yb_step P D) m /\ A. e A. c (pr m (pr e c) e. yb_step P D ->
+    E. d (pr b (pr e d) e. yo_step Q /\ pr c d e. obl_expand (yb_step P D) T)) $)
+  (halts: $ G -> yl_halts (yo_start Q) (yo_step Q) H $):
+  $ G -> yl_halts (yb_start P) (yb_step P D) H $;
