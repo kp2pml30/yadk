@@ -1,5 +1,5 @@
 # Where the code of each block of the dialect begins, and that this is what the simulation asks
-(define-library (frontend lisp lower proof codes)
+(define-library (frontend lisp lower proof entries)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
@@ -10,7 +10,7 @@
 		(prefix (only (frontend lisp lower proof forms) F) frontend/lisp/lower/proof/forms:))
 	(export F)
 	(begin
-		(define F (unit "frontend/lisp/lower/proof/codes"))
+		(define F (unit "frontend/lisp/lower/proof/entries"))
 		(import-unit F frontend/lisp/lower/proof/tables:F)
 		(import-unit F frontend/lisp/lower/proof/forms:F)
 		(define V 'xSetS)
