@@ -20,7 +20,7 @@
 		(theorem F lzCopyParts ((H X S N class) (bound o r b s d set))
 			#"lz_octets H X S N -> E. o E. r E. b E. s E. d ((X = yo_ofObj o /\ yo_has H o yo_refKind r b s d) /\ (bytes_seq S N /\ bytes_slice d u8 N = S))" 'Lid)
 		(theorem F lzCopySeq ((H X S N class) (bound o r b s d set)) #"lz_octets H X S N -> bytes_seq S N" (uses '(o r b s d) '(!! lzCopyParts o r b s d) (pth 'anr 'anr 'anl)))
-		(theorem F pub lz_octetsSeq ((H X S N class)) #"lz_octets H X S N -> bytes_seq S N" (named 'lzCopySeq))
+		(theorem F pub lz_copySeq ((H X S N class)) #"lz_octets H X S N -> bytes_seq S N" (named 'lzCopySeq))
 
 		# -- The octets before it
 

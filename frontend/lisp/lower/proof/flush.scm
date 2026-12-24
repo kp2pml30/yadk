@@ -18,10 +18,10 @@
 
 		(theorem F lzNilSeq () #"x_seq mz" '(ax_mp bytes_emptySeq x_seqView))
 		(theorem F lzNilLen () #"x_len mz = mz" '(ax_mp bytes_emptySeq x_seqLength))
-		(theorem F lzNoneOver ((A N class)) #"pNat A /\ pNat N -> pNat A /\ ((pNat mz /\ pNat N) /\ ~ paLT N mz)" (proof (by lia)))
+		(theorem F lzNothingOver ((A N class)) #"pNat A /\ pNat N -> pNat A /\ ((pNat mz /\ pNat N) /\ ~ paLT N mz)" (proof (by lia)))
 		(theorem F lzBufEmpty ((M U class) (bound i b w j k q set)) #"lz_buffer M U -> skm_buf M U u10000 mz"
 			(let ((nn `(La1i ,(bkM-nat 65536))) (nu (pth 'anl 'anl)))
-				(note `(Lsyl lzNoneOver (iand ,nu ,nn))
+				(note `(Lsyl lzNothingOver (iand ,nu ,nn))
 					`(iand
 						(iand (iand ,(fst 'anr) ,nn) (iand (La1i lzNilSeq) (mpbird (La1i (ax_mp (ax_mp lzNilLen ordLtCongR) con3b)) ,(snd (snd 'anr)))))
 						(iand (Lsyl anr anl) (mEqTrd (La1i (ax_mp lzNilLen skmSliceLenC)) (Lsyl (!! sklSliceAt0 i b j)
