@@ -15,7 +15,7 @@
 		(prefix (only (backend object proof bools) F) backend/object/proof/bools:)
 		(prefix (only (logic word lia) F) logic/word/lia:)
 		(prefix (only (backend wasm proof file ins) F) backend/wasm/proof/file/ins:))
-	(export F)
+	(export F str sym-of add-theorem plain with-arg by-cases mps set sized list-sized)
 	(begin
 		(define F (unit "backend/wasm/proof/file/fit"))
 		(import-unit F backend/wasm/proof/file/ins:F)

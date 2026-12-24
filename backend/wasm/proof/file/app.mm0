@@ -1,0 +1,4 @@
+import "fit.mm0";
+--| A list behind the octets of code is a list behind what follows the code
+theorem bwa_code (C E L R: class): $ sx_isWCode C /\ ((sx_isNat E /\ sx_isList sxt_Nat L) /\ ws_isSet R) ->
+  list_append (bw_code C E L) R = bw_code C E (list_append L R) $;
