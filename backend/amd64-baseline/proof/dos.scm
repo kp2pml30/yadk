@@ -1,0 +1,152 @@
+# The induction over a body at a `do`: a store or a forget
+(define-library (backend amd64-baseline proof dos)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) at up pth fst snd)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(only (bootstrap sx lib context) tr sym mp*)
+		(only (backend amd64-baseline proof letops) word-type)
+		(only (backend amd64-baseline proof tac) by-op)
+		(only (backend amd64-baseline proof silent) call inversion)
+		(prefix (only (backend amd64-baseline proof opnames) F) backend/amd64-baseline/proof/opnames:)
+		(prefix (only (backend amd64-baseline proof silent) F) backend/amd64-baseline/proof/silent:)
+		(prefix (only (backend amd64-baseline proof onward) F) backend/amd64-baseline/proof/onward:)
+		(prefix (only (backend amd64-baseline proof doops) F) backend/amd64-baseline/proof/doops:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-baseline/proof/dos"))
+		(import-unit F backend/amd64-baseline/proof/opnames:F)
+		(import-unit F backend/amd64-baseline/proof/silent:F)
+		(import-unit F backend/amd64-baseline/proof/onward:F)
+		(import-unit F backend/amd64-baseline/proof/doops:F)
+		(define same '(La1i mEqId))
+		(define set '(La1i ws_setSet))
+		(define (s . xs) (string-concatenate xs))
+		(define (cat . xs) (string->symbol (string-concatenate xs)))
+
+		# -- The bottom's step
+
+		(def F abl_fine ((F M O class)) wff #"sx_head F = sym_bStore \/ (sx_head F = sym_bForget /\ abl_less M O)")
+		(theorem F abl_fineIs ((F M O class)) #"abl_fine F M O <-> sx_head F = sym_bStore \/ (sx_head F = sym_bForget /\ abl_less M O)" 'biid)
+		(theorem F abl_namedNot ((F D E class) (bound t w set)) "~ abl_named F D mz E"
+			`(ax_mp (Lmpd (Lsyl anr (bi1i (!! abl_namedIs t w))) (!! opsElim t (!! opsElim w (exp (sylc absurd (La1i (xPairNe xSetS)) (opsSym (Lsyl anl anr))))))) inot))
+		(theorem F abl_opTo ((P L F H M V W N O E D class)) #"V = W /\ (N = O /\ E = D) -> (yb_op P L F H M V N E <-> yb_op P L F H M W O D)" '(:steps (by congr)))
+		(theorem F abl_fineTo ((F M N O class)) "N = O -> (abl_fine F M N <-> abl_fine F M O)" '(:steps (by congr)))
+		(theorem F abl_forgetTo ((P L G M A B C D T N class) (p x set))
+			(s #"A = C /\ B = D -> ((yb_at G A T p /\ (yb_at G B T x /\ mem_raw_forgetRel M p x N) -> yb_op P L (mem_raw_forget A B) G M mz N mz) <-> "
+				#"(yb_at G C T p /\ (yb_at G D T x /\ mem_raw_forgetRel M p x N) -> yb_op P L (mem_raw_forget C D) G M mz N mz))") '(:steps (by congr)))
+		(theorem F abl_opForgets ((P L G M N A B class) (p x set) (bound a b set))
+			#"yb_at G (natv A) (yb_bv u40) p /\ (yb_at G (natv B) (yb_bv u40) x /\ mem_raw_forgetRel M p x N) -> yb_op P L (mem_raw_forget (natv A) (natv B)) G M mz N mz"
+			`(!! opsUse a (La1i sxd_natvSet) (!! opsUse b (La1i sxd_natvSet) (Lmpd ,(up 2) (mpbid (Lsyl abl_forgetTo (iand anlr anr)) (La1i abp_opForget))))))
+		(theorem F abl_forgetIs ((M A X N class) (bound w set)) #"mem_raw_forgetRel M A X N <-> mem_raw_writable M A X /\ E. w (bytes_seq w X /\ N = seq_write M A w X)" 'biid)
+
+		(define (goal f) (s "E. n (yb_op P L (sxd_op " f #") H m mz n mz /\ abl_fine " f " m n)"))
+		(define (fine-all f)
+			(s #"abl_known Ls Q R K H /\ (((sx_isList sxt_Bind D /\ abl_widths D H) /\ ab_fits_op " f #" Z D = sx_True) /\ yb_op P L (sxd_op " f ") H m mz o E) -> " (goal f)))
+		(def F local abl_fineAs ((F P L Ls Q R K Z D H E class) (m o set) (dummy n set)) wff (fine-all "F"))
+		(theorem F abl_opFineIs ((F P L Ls Q R K Z D H E class) (m o set) (bound n set)) (s "abl_fineAs F P L Ls Q R K Z D H E m o <-> (" (fine-all "F") ")") 'biid)
+		(theorem F abl_opFineCg ((P L Ls Q R K Z D H E X Y class) (m o set)) "X = Y -> (abl_fineAs X P L Ls Q R K Z D H E m o <-> abl_fineAs Y P L Ls Q R K Z D H E m o)" '(:steps (by congr)))
+		(theorem F pub abl_opFine ((F P L Ls Q R K Z D H E class) (m o set) (bound n d e t u x set)) (s "sx_isBOp F -> " (fine-all "F"))
+			(let* ((op (pth 'anr 'anr 'anr)) (none (λ (p) `(sylc absurd (La1i (xPairNe ,word-type)) (opsSym ,p))))
+					(elims (λ (names p) (foldr (λ (x p) `(!! opsElim ,x ,p)) p names)))
+					(numbers (λ (n types) (let ((num (λ path `(Lsyl natvNat ,(apply pth (cons types path)))))) (if (= n 1) (num) `(iand (iand ,(num 'anl) ,(num 'anr 'anl)) ,(num 'anr 'anr))))))
+					(io (λ (name types) `(Lsyl (!! ,(cat "abl_inv" name) d e t u) (iand ,(numbers 3 types) (mpbid (Lsyl abl_opOf (La1i ,(cat "sxd_op" name))) ,op)))))
+					(no-io (λ (p) `(Lmpd ,p ,(elims '(d e t u) `(exp ,(none '(Lsyl anr anr))))))))
+				(by-op 'abl_opFineCg '(!! abl_opFineIs n) (λ (name types)
+					(cond
+						((equal? name "Read") (no-io (io name types)))
+						((equal? name "Write") (no-io (snd (io name types))))
+						((equal? name "Mmap") `(Lmpd ,(snd `(Lsyl (!! abl_invMmap d e) (iand ,(numbers 1 types) (mpbid (Lsyl abl_opOf (La1i sxd_opMmap)) ,op)))) ,(elims '(d e) `(exp ,(none '(Lsyl anr anr))))))
+						((equal? name "Store") `(!! xPut n xSetS (iand
+							(mpbird (Lsyl abl_opTo (iand ,same (iand anr (opsSym (Lsyl ,(pth (inversion name types op) 'anl 'anr) anl))))) (Lsyl ,op anl)) (La1i (orl sx_headNode)))))
+						((equal? name "Forget")
+							(let ((word `(Lsyl abl_knownAt (iand ,(pth 'anl 'anr 'anl) (iand (iand (Lsyl (Lsyl anl ,types) anl) (iand (La1i ,word-type) (La1i xSetS))) ,(pth 'anr 'anl))))))
+								`(Lmpd ,(snd (inversion name types op)) (!! opsElim d (!! opsElim e (exp
+									(Lmpd (Lsyl (!! abl_forgetSame n w j b i x l xSetS) (iand ,(pth word 'anr 'anl 'anl) (Lsyl anl (Lsyl (bi1i (!! abl_forgetIs t)) ,(pth 'anr 'anr 'anr)))))
+										(!! eximd n (exp (iand
+											(mpbird (Lsyl abl_opOf (La1i sxd_opForget)) (Lsyl (!! abl_opForgets p q) (iand ,(pth 'anl 'anr 'anl) (iand ,(pth 'anl 'anr 'anr 'anl) ,(pth 'anr 'anl)))))
+											(orrd (iand (La1i sx_headNode) ,(pth 'anr 'anr)))))))))))))
+						(else `(sylc absurd (La1i (!! abl_namedNot t u)) (Lsyl ,(cat "abl_named" name) (iand ,types ,(pth 'anr 'anr))))))))))
+
+		# -- The code
+
+		(define (runs-with f code)
+			(s "abl_atDo N V Ls S Z D H M " f #" r k /\ ((yb_op P L (sxd_op " f #") H M mz O J /\ abl_fine " f #" M O) /\ abl_cont N X V E Ls T (sx_arg1 S) H O) -> abl_does N X V E Ls T " code " r k"))
+		(define (runs-all f) (runs-with f (s "(bl_op S " f ")")))
+		(def F local abl_runsAs ((F N X V E Ls T S Z D H M P L O J class) (r k set)) wff (runs-all "F"))
+		(theorem F abl_opRunsIs ((F N X V E Ls T S Z D H M P L O J class) (r k set)) (s "abl_runsAs F N X V E Ls T S Z D H M P L O J r k <-> (" (runs-all "F") ")") 'biid)
+		(theorem F abl_runsTo ((N X V E Ls T S Z D H M P L O J A B C U class) (r k set)) (s #"A = B /\ C = U -> ((" (runs-with "A" "C") ") <-> (" (runs-with "B" "U") "))") '(:steps (by congr)))
+		(theorem F abl_opRunsCg ((N X V E Ls T S Z D H M P L O J A B class) (r k set)) "A = B -> (abl_runsAs A N X V E Ls T S Z D H M P L O J r k <-> abl_runsAs B N X V E Ls T S Z D H M P L O J r k)"
+			'(bitrd (La1i abl_opRunsIs) (bitrd (Lsyl abl_runsTo (iand Lid (sylc bl_opEq (La1i mEqId) Lid))) (La1i (bicom abl_opRunsIs)))))
+		(theorem F abl_doNow ((N V Ls S Z D H M F R K class)) "abl_atDo N V Ls S Z D H M F R K -> abl_now N V Ls (sx_arg1 S) H M R K" (pth 'anl 'anr))
+		(theorem F pub abl_opRuns ((N X V E Ls T S Z D H M F P L O J class) (r k set)) (s "sx_isBOp F -> " (runs-all "F"))
+			(let* ((fine `(Lsyl (bi1i abl_fineIs) ,(pth 'anr 'anr 'anl 'anr)))
+					(not (λ (name con p) `(sylc absurd (mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne (string->symbol (string-append "b" name)) con))) ,p))))
+				(by-op 'abl_opRunsCg 'abl_opRunsIs (λ (name types)
+					(cond
+						((equal? name "Store") `(Lsyl abl_runStore (iand (iand ,types ,(pth 'anr 'anl)) (iand ,(pth 'anr 'anr 'anl 'anl) ,(pth 'anr 'anr 'anr)))))
+						((equal? name "Forget") `(Lsyl abl_runForget (iand (iand (Lsyl abl_doNow ,(pth 'anr 'anl)) (Lmpd ,fine (eord (exp ,(not name 'bStore 'anr)) (exp (Lsyl anr anr))))) ,(pth 'anr 'anr 'anr))))
+						(else `(Lmpd ,fine (eord (exp ,(not name 'bStore 'anr)) (exp ,(not name 'bForget '(Lsyl anl anr)))))))))))
+
+		# -- The body
+
+		(define of-do #"(abj_facts V B L Ls /\ (sx_isBOp F /\ sx_isBTerm J))")
+		(theorem F abl_doFits ((B F J S D class))
+			(s #"(abl_fits B (sx_bDo F J) S D /\ sx_isList sxt_BBlock B) /\ (sx_isBOp F /\ sx_isBTerm J) -> ab_fits_op F (list_len B) D = sx_True /\ ((sx_isBTerm J /\ sx_isList sxt_Bind D) /\ (ab_fits J (list_len B) D = sx_True /\ abl_regsOk S))")
+			(let* ((typed `(Lsyl abj_fitsE ,(pth 'anl 'anl))) (tD (pth typed 'anl 'anr)) (len `(sylc list_lenTy ,(pth 'anl 'anr) (La1i sxt_BBlockSized)))
+					(split `(Lsyl abs_ifT ,(tr (sym (mp* 'abs_fitsDo (pth typed 'anl 'anl) len tD)) (pth typed 'anr 'anl)))))
+				`(iand ,(fst split) (iand (iand ,(pth 'anr 'anr) ,tD) (iand ,(snd split) ,(pth typed 'anr 'anr))))))
+		(theorem F abl_fitsIs ((B J S E class)) #"abl_fits B J S E <-> (sx_isBTerm J /\ sx_isList sxt_Bind E) /\ (ab_fits J (list_len B) E = sx_True /\ abl_regsOk S)" 'biid)
+		(theorem F abl_atDoI ((N V Ls S Z D H M F R K class))
+			#"(abl_regsOk S /\ ((abl_names Ls S R K H /\ abl_words (sx_arg1 S) R) /\ abl_mem N V M R K)) /\ ((sx_isList sxt_Bind D /\ abl_widths D H) /\ ab_fits_op F Z D = sx_True) -> abl_atDo N V Ls S Z D H M F R K" 'Lid)
+		(theorem F abl_armsLike ((Z A B class)) "A = B -> (abl_arms Z A <-> abl_arms Z B)" '(:steps (by congr)))
+		(theorem F abl_doSite ((V B L Ls F J Y O class) (g m n i r k set) (bound s d e q z a b c f h o t set))
+			(s "((" of-do #" /\ (yb_op (sxd_prog B) L (sxd_op F) g m mz n O /\ abl_fine F m n)) /\ abl_onBody (x_len V) Y V B Ls n g J) -> "
+				"abl_atBody (x_len V) V B Ls m g (sx_bDo F J) i r k -> abl_go (x_len V) Y (x_addr i) r k")
+			(let* ((dof (λ path (apply pth (append '(anl anl anl) path)))) (facts (dof 'anl)) (types (dof 'anr)) (tF (fst types)) (tJ (snd types))
+					(world `(Lsyl (bi1i abj_factsAre) ,facts)) (labels (pth world 'anl 'anl 'anl)) (blocks (pth world 'anr 'anl))
+					(site '(Lsyl (bi1i abj_siteIs) anr)) (fits (pth site 'anl 'anl 'anr 'anl)) (widths (pth site 'anl 'anl 'anr 'anr)) (nums (pth site 'anr 'anl))
+					(typed `(Lsyl abj_fitsE ,fits)) (regs-ok (pth typed 'anr 'anr)) (regs (pth `(Lsyl (bi1i abl_regsParts) ,regs-ok) 'anl 'anl)) (do-t (pth typed 'anl 'anl))
+					(rest `(Lsyl abl_doFits (iand (iand ,fits ,blocks) ,types)))
+					(sized `((Lsyl sx_isBTermSized ,do-t) (Lsyl sx_indSet ,do-t)))
+					(code (apply mp* `(abg_codeDo ,@sized ,set ,set (Lsyl sx_indSet ,labels) ,set)))
+					(arms `(Lsyl abg_armsMore (mpbid (Lsyl abl_armsLike ,(apply mp* `(abg_sizesDo ,@sized ,set))) ,(pth site 'anr 'anr 'anl))))
+					(octets `(Lmpd ,(pth world 'anl 'anl 'anr) (Lsyl abg_codeB (iand (iand ,tJ (iand ,regs ,(pth nums 'anl 'anr))) (iand (iand ,labels ,(pth nums 'anl 'anl)) ,arms)))))
+					(cont `(Lsyl (!! abl_contBody a b c f h o t) (iand (iand (iand ,(pth 'anl 'anr) (La1i xSetS)) (iand (Lsyl (bi2i abl_fitsIs) ,(snd rest)) ,widths)) (iand ,nums ,arms))))
+					(now `(iand (iand ,(pth site 'anl 'anr 'anl) ,(pth site 'anl 'anr 'anr)) ,(pth site 'anl 'anl 'anl 'anl)))
+					(does (mp* 'abl_opRuns tF `(iand (Lsyl abl_atDoI (iand (iand ,regs-ok ,now) (iand (iand ,(pth typed 'anl 'anr) ,widths) ,(fst rest)))) (iand ,(pth 'anl 'anl 'anr) ,cont)))))
+				`(!! abj_siteAt s d e q z ,(pth 'anl 'anl 'anl) (Lsyl abj_siteGo (iand (iand (iand ,(pth 'anl 'anl 'anl 'anl) anr) (iand ,code (iand (sylc abl_opIns ,regs ,tF) ,octets))) ,does)))))
+
+		(theorem F abl_doTo ((M G F J K class)) "J = K -> yb_state M G (yb_do F J) = yb_state M G (yb_do F K)" '(:steps (by congr)))
+		(theorem F abl_doOpened ((P L F J class) (m g b t set) (bound n e o d r v j set) (hf "xSet F") (hj "xSet J"))
+			#"b = yb_state m g (yb_do F J) /\ pr b t e. yb_step P L -> E. n E. e yb_op P L F g m mz n e"
+			`(!! opsUse j (La1i hj) (Lmpd (Lsyl (!! abp_doEF d r v o hf) (mpbid (Lsyl abj_posCg ,(tr (pth 'anl 'anl) '(Lsyl abl_doTo (opsSym anr)))) ,(pth 'anl 'anr)))
+				(!! opsElim d (!! opsElim r (impd (exp (!! opsElim v (!! opsElim o (exp
+					(!! xPut n xSetS (!! xPut e xSetS (mpbird (Lsyl abl_opTo (iand (opsSym (Lsyl ,(pth 'anr 'anr 'anl) ,(up 2))) (iand anlr anr))) (Lsyl ,(pth 'anr 'anl) ,(up 2)))))))))))))))
+		(theorem F abl_steppedTo ((A B C D S class)) #"A = B /\ C = D -> (pr A (pr mz C) e. S <-> pr B (pr mz D) e. S)" '(:steps (by congr)))
+		(theorem F abl_doStepped ((P L F J class) (m g n b c set) (bound j set) (hf "xSet F") (hj "xSet J"))
+			#"(yb_op P L F g m mz n mz /\ b = yb_state m g (yb_do F J)) /\ c = yb_state n g J -> pr b (pr mz c) e. yb_step P L"
+			`(!! opsUse j (La1i hj) (mpbird (Lsyl abl_steppedTo (iand ,(tr (pth 'anl 'anl 'anr) '(Lsyl abl_doTo (opsSym anr))) ,(tr (pth 'anl 'anr) '(Lsyl abj_restCg (opsSym anr)))))
+				(Lsyl (abp_doStep hf) (iand ,(pth 'anl 'anl 'anl) ,same)))))
+		(theorem F abl_doFine ((V B L Ls F J E class) (m g i r k o set) (bound s d n a b c e f h set))
+			(s "(" of-do #" /\ yb_op (sxd_prog B) L (sxd_op F) g m mz o E) /\ abl_atBody (x_len V) V B Ls m g (sx_bDo F J) i r k -> E. n (yb_op (sxd_prog B) L (sxd_op F) g m mz n mz /\ abl_fine F m n)")
+			(let* ((types (pth 'anl 'anl 'anl 'anr)) (fits (pth 'anr 'anr 'anl 'anl)) (blocks (pth `(Lsyl (bi1i abj_factsAre) ,(pth 'anl 'anl 'anl 'anl)) 'anr 'anl))
+					(rest `(Lsyl abl_doFits (iand (iand ,fits ,blocks) ,types))))
+				`(Lmpd (Lsyl (bi1i (!! abj_atIs s d)) anr) (!! opsElim s (!! opsElim d (exp ,(mp* '(!! abl_opFine n a b c e f) (fst types)
+					`(iand (Lsyl (bi1i abl_knownNames) ,(pth 'anr 'anr 'anr 'anl)) (iand (iand (iand ,(pth rest 'anr 'anl 'anr) ,(pth 'anr 'anr 'anl 'anr)) ,(fst rest)) ,(pth 'anl 'anl 'anr))))))))))
+		(define at-do "yb_state m g (sxd_term (sx_bDo F J))")
+		(theorem F abl_doGoes ((V B L Ls F J class) (m g b p i r k set) (bound q x y l n c e o d v j s w z a f h t u set))
+			(s "(((" of-do #" /\ abl_bodyOk (x_len V) V B L Ls J) /\ b = " at-do #") /\ pr b p e. yb_step (sxd_prog B) L) /\ abl_atBody (x_len V) V B Ls m g (sx_bDo F J) i r k -> abl_goesOn V B L Ls m g (sx_bDo F J) b")
+			(let* ((base (λ (k . path) `(Lsyl ,(apply pth (append '(anl anl anl) path)) ,(up k)))) (sets '((ax_mp sxd_opSet Lid) (ax_mp sxd_trSet Lid)))
+					(at-b (tr (pth 'anl 'anl 'anr) `(Lsyl abj_restCg ,(mp* 'sxd_termDo (pth 'anl 'anl 'anl 'anl 'anr 'anl) (pth 'anl 'anl 'anl 'anl 'anr 'anr))))))
+				`(Lmpd (Lsyl (!! abl_doOpened o e u d c v j ,@sets) (iand ,at-b ,(pth 'anl 'anr))) (!! opsElim o (!! opsElim e (exp
+					(Lmpd (Lsyl (!! abl_doFine s d n a c v f h w) (iand (iand (Lsyl ,(pth 'anl 'anl 'anl 'anl) anl) anr) (Lsyl anr anl))) (!! opsElim n (exp
+						(!! opsUse c (La1i (xSetP xSetS (xSetP xSetS (ax_mp sxd_trSet Lid)))) (Lsyl (!! abl_onward q x y l (!! abl_doSite s d w z a f h t u e v j))
+							(iand (iand ,(base 3 'anl) ,(pth 'anl 'anr)) (iand (iand ,(base 3 'anr) (iand (La1i xSetS) anr))
+								(Lsyl (!! abl_doStepped j ,@sets) (iand (iand ,(pth 'anl 'anr 'anl) (Lsyl ,at-b ,(up 3))) anr)))))))))))))))
+		(theorem F pub abl_doBody ((V B L Ls F J class) (bound m g b p i r k q x y l n c e o d v j s w z a f h t u set))
+			(s of-do #" /\ abl_bodyOk (x_len V) V B L Ls J -> abl_bodyOk (x_len V) V B L Ls (sx_bDo F J)")
+			`(!! abl_bodyBy m g b p i r k q (Lmpd anr (Lmpd ,(pth 'anl 'anl) (Lsyl (!! eex p (exp (!! opsElim i (!! opsElim r (!! opsElim k (exp
+				(Lsyl (!! abl_doGoes q x y l n c e o d v j s w z a f h t u) (iand (iand ,(pth 'anl 'anr) ,(pth 'anl 'anl)) anr)))))))) ,(pth 'anl 'anr))))))
+))

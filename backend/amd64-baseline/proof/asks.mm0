@@ -1,0 +1,27 @@
+import "letbody.mm0";
+import "after.mm0";
+import "calls.mm0";
+--| The names but `X`, when the places `E` get `P` for `X`
+theorem abl_knownBut (Ls E X P R K G: class) {n t v y: set}: $ abl_known Ls E R K G /\ ((sx_isPlaces E /\ sx_isNat X) /\ sx_isPlace P) ->
+  abl_known Ls (bl_put E X P) R K (abl_but G (natv X)) $;
+theorem abl_lostPut (E X D R: class) {y z n: set}: $ (abl_words E R /\ abl_vacant E x_r11) /\ ((sx_isPlaces E /\ sx_isNat X) /\ sx_isPlace (sx_pReg D)) ->
+  abj_lost (bl_put E X (sx_pReg D)) X R $;
+--| The 3 system calls of ops, with their arguments in registers
+theorem abl_asksRead (G R Y C Z: class) (u p c: set) {f a n x q d: set}:
+  $ ((yb_at G (natv Y) (yb_bv u40) u /\ yb_at G (natv C) (yb_bv u40) p) /\ yb_at G (natv Z) (yb_bv u40) c) /\
+    (((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ (x_reg R x_rdx = c /\ x_word c)) /\ x_reg R x_rax = mz) ->
+    abl_asks G (linux_amd64_read (natv Y) (natv C) (natv Z)) R $;
+theorem abl_asksWrite (G R Y C Z: class) (u p c: set) {f a n x q d: set}:
+  $ ((yb_at G (natv Y) (yb_bv u40) u /\ yb_at G (natv C) (yb_bv u40) p) /\ yb_at G (natv Z) (yb_bv u40) c) /\
+    (((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ (x_reg R x_rdx = c /\ x_word c)) /\ x_reg R x_rax = u1) ->
+    abl_asks G (linux_amd64_write (natv Y) (natv C) (natv Z)) R $;
+theorem abl_asksMmap (G R Y: class) (c: set) {f a n x q d: set}:
+  $ yb_at G (natv Y) (yb_bv u40) c /\ ((x_reg R x_rax = Tb1 u4 /\ elf_mmapAsk R) /\ x_reg R x_rsi = c) -> abl_asks G (linux_amd64_mmap (natv Y)) R $;
+--| `abl_atCall` from what it has inside
+theorem abl_atCallI (V B Ls G J P R K X F T S E D I: class) {x f j s e d i v y z: set}:
+  $ (((xSet X /\ xSet F) /\ (xSet T /\ xSet S)) /\ ((xSet E /\ xSet D) /\ xSet I)) /\
+    (((J = yb_let (natv X) (sxd_op F) (sxd_term T) /\ (sx_isNat X /\ paLT (natv X) u1000)) /\ (abl_asks G (sxd_op F) R /\ abl_fits B T S E)) /\
+      (((abl_names Ls S R K (abl_but G (natv X)) /\ abl_widths E (abl_but G (natv X))) /\ natv (ab_width E X) = u40) /\
+        ((bl_place (sx_arg1 S) X = sx_pReg D /\ abj_lost (sx_arg1 S) X R) /\
+          ((pNat I /\ P = x_addr I) /\ abl_code V Ls (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) D sx_Z sx_Nil) T S I u2)))) ->
+    abl_atCall V B Ls G J P R K $;

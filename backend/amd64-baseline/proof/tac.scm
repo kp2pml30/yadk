@@ -13,13 +13,14 @@
 		# the ops in the order of their induction, with the numbers of their arguments
 		(define op-forms '(("Const" 2) ("Addr" 1) ("Add" 3) ("Sub" 3) ("Eq" 2) ("Ltu" 2) ("Zext" 2) ("Trunc" 2) ("Shl" 3) ("Lshr" 2) ("Word" 1) ("Code" 2)
 			("Load" 2) ("Store" 3) ("Forget" 2) ("Read" 3) ("Write" 3) ("Mmap" 1)))
-		# sx_isBOp F -> G -> P F, from the congruence CG of G -> P F, and (CASE NAME TYPES) for each form: G -> P in the context
-		# (types of the arguments) /\ G, where TYPES gives a /\ (b /\ c)
-		(define (by-op cg case)
+		# sx_isBOp F -> G -> P F, where IS says that a definition is G -> P F, CG is the congruence of that definition, which keeps
+		# the terms small, and (CASE NAME TYPES) proves P for each form in the context (types of the arguments) /\ G, where TYPES
+		# gives a /\ (b /\ c)
+		(define (by-op cg is case)
 			(let* ((set-of (λ (n s) `(La1i ,(fold (λ (p _) `(ax_mp ws_setSet ,p)) s (iota 0 1 n)))))
 					(form (λ (o)
 						(let* ((name (car o)) (n (cadr o)) (ts (map (λ (k) (at (+ n 1) k)) (iota 1 1 (+ n 1))))
 								(types (cond ((= n 1) (car ts)) ((= n 2) `(iand ,@ts)) (else `(iand ,(car ts) (iand ,@(cdr ts)))))))
-							`(ax_mp tru ,(fold (λ (p _) `(exp ,p)) `(sylc (!! sx_abI v w ,cg) ,(set-of n (string->symbol (string-append "sx_b" (string-append name "_set")))) (exp ,(case name types)))
+							`(ax_mp tru ,(fold (λ (p _) `(exp ,p)) `(sylc (!! sx_abI v w ,cg) ,(set-of n (string->symbol (string-append "sx_b" (string-append name "_set")))) (Lsyl (bi2i ,is) (exp ,(case name types))))
 								(iota 0 1 n)))))))
-				`(Lsyl (!! sx_abE v w ,cg) (!! sx_isBOpInd a b c ,@(map form op-forms)))))))
+				`(Lsyl (bi1i ,is) (Lsyl (!! sx_abE v w ,cg) (!! sx_isBOpInd a b c ,@(map form op-forms))))))))
