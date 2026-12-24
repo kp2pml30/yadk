@@ -1,0 +1,43 @@
+# The pushing of 1 small text, by the evaluator
+(define-library (frontend lisp push correct-example)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (mm0 env) env-names)
+		(only (bootstrap sx eval eval) sx-eval-start sx-eval sx-eval-tree sx-eval-goals)
+		(only (bootstrap sx-compiler decode bridge) sxb-lit)
+		(prefix (only (bootstrap sx eval lemmas) F) bootstrap/sx/eval/lemmas:)
+		(prefix (only (frontend lisp push correct) F) frontend/lisp/push/correct:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/push/correct-example"))
+		(import-unit F frontend/lisp/push/correct:F)
+		(import-unit F bootstrap/sx/eval/lemmas:F)
+		(define text (string->list "(define main (lambda (sys) 0))"))
+		(def F lph_main () class (foldr (λ (c rest) (str "sx_Cons (" (sxb-lit c) ") (" rest ")")) "sx_Nil" text))
+
+		(define (num n) (if (= n 0) '(sx_Z) (list (if (even? n) 'sx_B0 'sx_B1) (num (quotient n 2)))))
+		(define octets (foldr (λ (c rest) (list 'sx_Cons (num c) rest)) '(sx_Nil) text))
+		(define (ends? s p)
+			(let ((n (string-length s)) (m (string-length p))) (and (>= n m) (equal? (substring s (- n m) n) p))))
+		(define (starts? s p)
+			(let ((n (string-length s)) (m (string-length p))) (and (>= n m) (equal? (substring s 0 m) p))))
+		# the lemmas that the export made
+		(define (options env)
+			(let* ((names (map symbol->string (caddr (env-names env))))
+					(of (λ (p) (map string->symbol (filter (λ (s) (or (starts? s "sx_") (starts? s "lps_") (starts? s "list_") (starts? s "nat_"))) (filter p names)))))
+					(pick (λ (end) (of (λ (s) (ends? s end))))))
+				(list
+					(cons 'intros (append '(ws_prSet sx_isNat_Z sx_isNat_B0 sx_isNat_B1 sx_isNat_el sx_isList_Nil sx_isList_Cons)
+						(pick "_set") (pick "__rc_stepSet")))
+					(cons 'rules (append '(ws_fstPr ws_sndPr) (pick "__rc_app")))
+					(cons 'congs (append '(sx_indCong rec_appEqA) (pick "__rcEq")))
+					'(ctors ws_pr))))
+		(generate F
+			(λ (env mutation)
+				(lets ((o (options env)) (v p st (sx-eval (sx-eval-start env 'lphv o) (list 'lps_text octets))) (t (sx-eval-tree st v)))
+					(map (λ (d) (cons 'local (cdr d)))
+						(sx-eval-goals env 'lphv `((lphVal (lps_text ,octets) ,t) (lphValSet (fact (ws_isSet ,(cadr t))))) o)))))
+		(theorem F lphSomeOf ((B W class) (bound o set) (hs #"xSet W") (e #"B = sx_Some W")) #"T. -> E. o B = sx_Some o"
+			'(!! xPut o hs (mEqTrd (La1i e) (Lsyl sx_Some_eq (Lsyl Teqcom anr)))))
+		(theorem F pub lph_example ((bound q set)) #"E. q lps_text lph_main = sx_Some q" '(ax_mp tru (!! lphSomeOf q lphValSet lphVal)))))
