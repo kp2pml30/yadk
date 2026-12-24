@@ -1,0 +1,20 @@
+# A step where the program is not at a `ref_new`
+(define-library (backend collector proof steps)
+	(import (owl toplevel)
+		(core file)
+		(backend object proof tac)
+		(only (backend collector proof kept) all)
+		(prefix (only (backend collector proof split) F) backend/collector/proof/split:)
+		(prefix (only (backend collector proof lets) F) backend/collector/proof/lets:))
+	(export F)
+	(begin
+		(define F (unit "backend/collector/proof/steps"))
+		(import-unit F backend/collector/proof/split:F)
+		(import-unit F backend/collector/proof/lets:F)
+		(define str string-append)
+		(define given #"(cgm_roomed R /\ cgm_compiled X Y Z R N) /\ (yb_layout Z D /\ yb_low (natv (sx_arg1 R)) D)")
+		(theorem F cgp_opsMet ((X Y Z R N D class) (bound x f k set)) (str given " -> cgm_opsMet X Y Z R D")
+			(named `(iand ,(all '(x f k) 'cgm_simsLet) ,(all '(f k) 'cgm_simsDo))))
+		(theorem F pub cgm_step ((X Y Z R N D class) (a b t set)) (str given #" -> pr a b e. cgm_rel R Y (obl_words X D) /\ ~ cgf_makes b -> "
+				"pr b t e. yo_step (yod_prog X) -> cgm_meets Z D (yod_prog X) (cgm_rel R Y (obl_words X D)) a b")
+			`(Lsyl cgm_stepBy (iand Lid (!! cgp_opsMet x f k))))))

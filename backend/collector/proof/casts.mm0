@@ -1,0 +1,9 @@
+import "walk.mm0";
+import "../../object/proof/values.mm0";
+import "../../amd64-baseline/proof/opstate.mm0";
+--| A word of `N` bits as one of 64 and back, and the ops that do that
+theorem cgr_wide (N X: class): $ yb_bits N X -> yb_bits u40 X $;
+theorem cgr_doesZext (P L G M A N X: class) (hA: $ xSet A $) (hN: $ xSet N $) (hX: $ xSet X $):
+  $ yb_at G A (yb_bv N) X -> yb_bits N X -> obl_does P L (yb_zext u40 A) G M (yb_bv u40) X $;
+theorem cgr_doesTrunc (P L G M A N X: class) (hA: $ xSet A $) (hN: $ xSet N $) (hX: $ xSet X $):
+  $ yb_at G A (yb_bv u40) X -> yb_bits N X -> obl_does P L (yb_trunc N A) G M (yb_bv N) X $;
