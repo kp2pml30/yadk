@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (bootstrap sx enc gen) sx-sym-ne)
 		(backend object proof eval)
 		(frontend sx text terms)
 		(only (frontend lisp source fine) add-theorem)
@@ -101,13 +102,27 @@
 		(def F local lhcEnds ((C class)) wff #"~ lr_inner C /\ paLT C u80")
 		(def F local lhcBlank ((C class)) wff #"lr_white C /\ lhcEnds C")
 		(theorem F lhcBlankC ((C D class)) #"C = D -> (lhcBlank C <-> lhcBlank D)" (proof (by congr)))
+		(def F local lhcGap ((C class)) wff #"~ sxt_lineEnd C /\ lhcBlank C")
+		(theorem F lhcGapC ((C D class)) #"C = D -> (lhcGap C <-> lhcGap D)" (proof (by congr)))
 		(define lines '(10 13))
 		(define spaces '(9 11 12 32))
-		(define F (facts F "lhcBlank" "lhcBlank" (append lines spaces)))
+		(define F (facts F "lhcBlank" "lhcBlank" lines))
+		(define F (facts F "lhcGap" "lhcGap" spaces))
+		(theorem F lhcMakes ((C N V class) (n #"sx_isNat N") (v #"natv N = V")) #"sx_isNat C /\ natv C = V -> nat_eq C N = sx_True"
+			`(mpbird ,(mp* 'sxa_eqV 'anl '(La1i n)) ,(mp* 'natvInj 'anl '(La1i n) (tr 'anr '(La1i (ax_mp v Teqcom))))))
+		(theorem F lhcOr ((p wff) (A class)) #"p \/ A = sx_True -> ws_if p sx_True A = sx_True"
+			(cases* '(La1i em) '(Lsyl ws_ifT anr)
+				(tr '(Lsyl ws_ifF anr) (cases* 'anl '(sylc absurd (Lsyl anr anl) anr) 'anr))))
+		(theorem F lhcAmongMakes ((C N L V class) (n #"sx_isNat N") (v #"natv N = V") (l #"sx_isList sxt_Nat (sx_Cons N L)"))
+			#"sx_isNat C /\ (natv C = V \/ lps_among C L = sx_True) -> lps_among C (sx_Cons N L) = sx_True"
+			(tr (mp* 'lhcAmongE 'anl '(La1i l)) `(Lsyl lhcOr ,(cases* 'anr '(orld (Lsyl (lhcMakes n v) (iand (Lsyl anl anl) anr))) '(orrd anr)))))
+		(theorem F lhcLines ((C class)) #"sx_isNat C /\ sxt_lineEnd (natv C) -> lps_among C (sx_Cons (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z)))) sx_Nil)) = sx_True"
+			(let ((makes (λ (ns p) `(Lsyl (lhcAmongMakes ,(is-nat (car ns)) ,(value (car ns)) ,(is-list ns)) (iand (Lsyl anl anl) ,p)))))
+				(cases* 'anr (makes lines '(orld anr)) (makes lines `(orrd ,(makes (cdr lines) '(orld anr)))))))
 		(theorem F lhcClass ((G P wff) (C class)
 				(inner #"G /\ (lps_class C = sx_lhInner /\ lhcWord (natv C)) -> P")
 				(line #"G /\ (lps_class C = sx_lhLine /\ (sxt_lineEnd (natv C) /\ lhcBlank (natv C))) -> P")
-				(space #"G /\ (lps_class C = sx_lhSpace /\ lhcBlank (natv C)) -> P")
+				(space #"G /\ (lps_class C = sx_lhSpace /\ lhcGap (natv C)) -> P")
 				(opens #"G /\ (lps_class C = sx_lhOpen /\ natv C = sxt_open) -> P")
 				(close #"G /\ (lps_class C = sx_lhClose /\ natv C = sxt_close) -> P")
 				(digit #"G /\ (lps_class C = sx_lhDigit /\ sxt_decimal (natv C)) -> P")
@@ -115,24 +130,60 @@
 				(hash #"G /\ (lps_class C = sx_lhHash /\ natv C = sxt_hash) -> P")
 				(quote #"G /\ (lps_class C = sx_lhQuote /\ natv C = sxt_tick) -> P")
 				(double #"G /\ (lps_class C = sx_lhDouble /\ natv C = lr_double) -> P")
-				(bad #"G /\ lps_class C = sx_lhBad -> P"))
+				(bad #"G /\ (lps_class C = sx_lhBad /\ (~ sxt_lineEnd (natv C) /\ ~ natv C = lr_double)) -> P"))
 			#"G /\ sx_isNat C -> P"
 			(lets
 				((is (λ (n) (λ (typed) `(Lsyl (lhcIs ,(is-nat n) ,(value n)) (iand ,typed anr)))))
-					(blank (λ (ns) (λ (typed) (among ns typed 'anr (λ (n) `(mpbird (Lsyl lhcBlankC anr) (La1i ,(cat "lhcBlank" n)))))))))
+					(blank (λ (name ns) (λ (typed) (among ns typed 'anr (λ (n) `(mpbird (Lsyl ,(cat name "C") anr) (La1i ,(cat name n)))))))))
 				(let walk
 					((ks
 							`((inner . ,(λ (typed) `(Lsyl lhcInner (iand ,typed anr))))
-								(line . ,(λ (typed) `(iand ,(among lines typed 'anr (λ (n) (if (= n 10) '(orld anr) '(orrd anr)))) ,((blank lines) typed))))
-								(space . ,(blank spaces)) (opens . ,(is 40)) (close . ,(is 41))
+								(line . ,(λ (typed) `(iand ,(among lines typed 'anr (λ (n) (if (= n 10) '(orld anr) '(orrd anr)))) ,((blank "lhcBlank" lines) typed))))
+								(space . ,(blank "lhcGap" spaces)) (opens . ,(is 40)) (close . ,(is 41))
 								(digit . ,(λ (typed) `(Lsyl (lhcFrom ,(is-nat 48) ,(is-nat 57) ,(value 48) ,(value 57)) (iand ,typed anr))))
 								(sign . ,(λ (typed) (among '(43 45) typed 'anr (λ (n) (if (= n 43) '(orld anr) '(orrd anr))))))
 								(hash . ,(is 35)) (quote . ,(is 39)) (double . ,(is 34))))
 						(d 0) (rest #false))
 					(let ((then (λ (p) (if rest (tr (down rest) p) p))))
-						(if (null? ks) `(Lsyl bad (iand ,(downs d 'anl) ,rest))
+						(if (null? ks)
+							(let ((typed (down (downs d 'anr))))
+								`(Lsyl bad (iand ,(downs d 'anl) (iand ,rest (iand
+									(mtand ,(downs 8 'anr) (Lsyl lhcLines (iand ,typed anr)))
+									(mtand anr (Lsyl (lhcMakes ,(is-nat 34) ,(value 34)) (iand ,typed anr))))))))
 							(cases* '(La1i em)
 								`(Lsyl ,(caar ks) (iand ,(downs (+ d 1) 'anl) (iand ,(then '(Lsyl ws_ifT anr)) ,((cdar ks) (downs (+ d 1) 'anr)))))
 								(walk (cdr ks) (+ d 1) (then '(Lsyl ws_ifF anr)))))))))
 		(theorem F lhcEndsC ((C D class)) #"C = D -> (lhcEnds C <-> lhcEnds D)" (proof (by congr)))
-		(define F (facts F "lhcEnds" "lhcEnds" '(40 41)))))
+		(define F (facts F "lhcEnds" "lhcEnds" '(40 41)))
+
+		# -- Which class is that of the ends of lines, and which that of "
+		(define kinds
+			'(("lhInner" "lhcWord C") ("lhLine" "sxt_lineEnd C /\\ lhcBlank C") ("lhSpace" "lhcGap C") ("lhOpen" "C = sxt_open") ("lhClose" "C = sxt_close")
+				("lhDigit" "sxt_decimal C") ("lhSign" "C = sxt_plus \\/ C = sxt_minus") ("lhHash" "C = sxt_hash") ("lhQuote" "C = sxt_tick")
+				("lhDouble" "C = lr_double") ("lhBad" "~ sxt_lineEnd C /\\ ~ C = lr_double")))
+		(define (says k) (str "(" (cadr k) ")"))
+		(define F
+			(fold (λ (u k) (add-theorem u (cat (car k) "KindC") '((C D class)) (str "C = D -> (" (says k) " <-> " (list->string (map (λ (c) (if (eq? c #\C) #\D c)) (string->list (says k)))) ")") '(:steps (by congr))))
+				F kinds))
+		# natv C = N -> `lps_class` of C is KIND
+		(define (add-only u n kind)
+			(let ((not-it (λ (k) (cat (car k) "Not" n))))
+				(add-theorem
+					(fold (λ (u k) (if (equal? (car k) kind) u
+							(add-theorem u (not-it k) '((C class)) (str "C = " (number n) " -> ~ " (says k)) `(mpbird (noteqd ,(cat (car k) "KindC")) (La1i ,(cat (car k) "No" n))))))
+						(fold (λ (u k) (if (equal? (car k) kind) u
+								(add-theorem u (cat (car k) "No" n) '() (str "~ " (list->string (foldr (λ (c r) (if (eq? c #\C) (append (string->list (number n)) r) (cons c r))) '() (string->list (says k))))) '(:steps (by ground)))))
+							u kinds) kinds)
+					(cat "lhcOnly" n) '((C class)) (str "sx_isNat C /\\ natv C = " (number n) " -> lps_class C = sx_" kind)
+					`(Lmpd anl (exp (lhcClass ,@(map (λ (k) (if (equal? (car k) kind) '(Lsyl anl anr) `(sylc absurd (Lsyl ,(not-it k) (Lsyl anr anl)) (Lsyl anr anr)))) kinds)))))))
+		(define F (add-only (add-only (add-only F 10 "lhLine") 13 "lhLine") 34 "lhDouble"))
+		(theorem F lhcLineHead ((C class)) #"sx_isNat C /\ sxt_lineEnd (natv C) -> lps_class C = sx_lhLine"
+			(cases* 'anr '(Lsyl lhcOnly10 (iand (Lsyl anl anl) anr)) '(Lsyl lhcOnly13 (iand (Lsyl anl anl) anr))))
+		# the other way, of the class by its head
+		(define (from-head kind fact)
+			`(Lmpd anl (exp (lhcClass ,@(map (λ (k)
+				(if (equal? (car k) kind) fact
+					`(sylc absurd (La1i ,(sx-sym-ne (string->symbol (car k)) (string->symbol kind)))
+						,(tr (sym (tr '(Lsyl sx_headEq (Lsyl anl anr)) '(La1i sx_headNode))) '(Lsyl anr anl))))) kinds)))))
+		(theorem F lhcLineOf ((C class)) #"sx_isNat C /\ sx_head (lps_class C) = sym_lhLine -> sxt_lineEnd (natv C)" (from-head "lhLine" '(Lsyl anl (Lsyl anr anr))))
+		(theorem F lhcDoubleOf ((C class)) #"sx_isNat C /\ sx_head (lps_class C) = sym_lhDouble -> natv C = lr_double" (from-head "lhDouble" '(Lsyl anr anr)))))
