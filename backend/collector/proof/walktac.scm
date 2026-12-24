@@ -3,7 +3,7 @@
 # CODE is a list of ops, each with the facts that its lemma needs, proofs in the context of the block's theorem:
 #   (num X C)                       X := the number C, below 2^48
 #   (const X SET BITS)              X := a value with the set SET, BITS that it has 64 bits
-#   (add X A B SET SUM)             X := A + B with the set SET; also sub, shl (B a number), shr (with a set for the rest and the power)
+#   (add X A B SET SUM)             X := A + B with the set SET; also sub, and shl and shr by the number B, of `sizes.mm0`
 #   (load X A SET REL)              X := the word at A
 #   (store A B SET REL)             memory with the set SET
 #   (eq X A B ANSWER P)             X := 1 or 0, ANSWER yes or no, P that A and B are equal, or not; also ltu
@@ -85,6 +85,11 @@
 					((const) (list (arg 2) bv64 `(Lsyl (obl_doesConst ,(num 64) ,(arg 2)) ,(arg 3))))
 					((add) (list (arg 4) bv64 (both 'obl_doesAdd (arg 4) (arg 5))))
 					((sub) (list (arg 4) bv64 (both 'obl_doesSub (arg 4) (arg 5))))
+					((shl shr)
+						(let ((k (arg 3)))
+							(list (arg 4) bv64 (mps `(,(if (eq? (car op) 'shl) 'cgr_doesShl 'cgr_doesShr) ,(n 2) ,(n 3) ,(car (of 2)) ,(arg 4)
+									,(bkM-nat (expt 2 k)) ,(cdr (assv k '((1 . obl_pow1) (3 . obl_pow3) (32 . obl_pow32) (33 . cgr_pow33)))))
+								`(La1i ,(cdr (of 2))) (arg 5)))))
 					((eq) (answer 'obl_doesEq))
 					((ltu) (answer 'obl_doesLtu))
 					((load) (list (arg 3) bv64 (mps `(cgr_doesLoad ,(n 2) ,(car (of 2)) ,(arg 3)) `(La1i ,(cdr (of 2))) (arg 4))))

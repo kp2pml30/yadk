@@ -17,4 +17,10 @@
 		(generate F (λ (env mutation)
 			(list
 				(text-of env 'cgr_octetsText '(N) '((sx_isNat N)) '(cg_octets N) blocks '())
-				(text-of env 'cgr_clearText '(N) '((sx_isNat N)) '(cg_clear N) blocks '()))))))
+				(text-of env 'cgr_clearText '(N) '((sx_isNat N)) '(cg_clear N) blocks '())
+				(text-of env 'cgr_scanText '(N) '((sx_isNat N)) '(cg_scan N) blocks '()))))
+		# in the context sx_isNat C /\ sx_isNat N
+		(generate F (λ (env mutation)
+			(list
+				(text-of env 'cgr_slotsText '(C N) '((wa (sx_isNat C) (sx_isNat N))) '(cg_slots C N)
+					(cons '(C . anl) (map (λ (b) (cons (car b) `(Lsyl ,(cdr b) anr))) blocks)) '()))))))
