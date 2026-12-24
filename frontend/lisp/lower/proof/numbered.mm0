@@ -1,0 +1,11 @@
+import "written.mm0";
+import "../../../../bootstrap/sx/rec/lind.mm0";
+import "fill.mm0";
+import "saved.mm0";
+--| The names of a list from the number 1 on: the numbers that have one, and the slots that the pass writes for them
+theorem lz_listedKeys (L: class) {p x: set}: $ sx_isList sxt_Nat L ->
+  A. p A. x (pr p x e. sxd_from1 (sxd_nats L) -> (pNat p /\ ~ p = mz) /\ paLT p (ms (natv (list_len L)))) $;
+theorem lz_listedTakes (L: class): $ sx_isList sxt_Nat L /\ paLT (ms (natv (list_len L))) word_mod64 ->
+  lz_savesAll (sxd_from1 (sxd_nats L)) (ms (natv (list_len L))) $;
+theorem lz_writtenFill (L N K: class): $ (sx_isList sxt_Nat L /\ sx_isNat N) /\ sx_isOTerm K ->
+  lz_fills (lz_free (natv N)) (sxd_from1 (sxd_nats L)) (yod_term K) u1 (yod_term (s_lz_fill L (sx_B1 sx_Z) (s_lz_to N) K)) $;

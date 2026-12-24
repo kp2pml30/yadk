@@ -16,14 +16,14 @@
 				(match e ('Nil 'False) (('Cons ('tbind x _) r) (if (nat-eq x y) 'True (ab-has r y)))))
 			(define-fn (ab-bparams (bs (List BBlock)) (l Nat)) (List BTy)
 				(match (list-nth-or bs l '(bBlock Nil (bExit 0))) (('bBlock y _) y)))
-			# the type of a let's value; a shift right keeps that of its operand
+			# the type of a let's value; a shift right, a quotient and a rest keep that of their operand
 			(define-fn (ab-lty (bs (List BBlock)) (f BOp) (e (List TBind))) BTy
 				(match f
-					((or ('bConst n _) ('bAdd n _ _) ('bSub n _ _) ('bZext n _) ('bTrunc n _) ('bShl n _ _)) `(bBv ,n))
+					((or ('bConst n _) ('bAdd n _ _) ('bSub n _ _) ('bZext n _) ('bTrunc n _) ('bShl n _ _) ('bMul n _ _)) `(bBv ,n))
 					((or ('bEq _ _) ('bLtu _ _)) '(bBv 1))
-					(('bLshr _ y) (ab-tlook e y))
+					((or ('bLshr _ y) ('bDivu y _) ('bRemu y _)) (ab-tlook e y))
 					(('bLoad _ k) `(bBv ,(nat-mul 8 k)))
-					((or ('bWord _) ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _)) '(bBv 64))
+					((or ('bWord _) ('bRead _ _ _) ('bWrite _ _ _) ('bFdRead _ _ _) ('bFdWrite _ _ _) ('bMmap _)) '(bBv 64))
 					(('bAddr l) `(bCodeOf ,(ab-bparams bs l)))
 					(('bCode s _) `(bCodeOf ,s))
 					((or ('bStore _ _ _) ('bForget _ _)) '(bBv 0))))

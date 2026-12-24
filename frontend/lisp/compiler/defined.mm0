@@ -1,0 +1,8 @@
+import "../push/correct.mm0";
+import "../../sx/baseline/proof/safe.mm0";
+--| No run of the program `P` of the dialect gets to a state where nothing is defined
+def lcc_defined (P: class) (.h .b: set): wff = $ A. h A. b (skr_reach (ll_start P) (ll_step lp_table lp_operations P) b h ->
+  ~ run_ub (ll_step lp_table lp_operations P) b) $;
+--| So it is if its histories are those of a program of the language: after such a state any event may come, also one that the language
+--| does not have
+theorem lcc_definedOf (P E: class): $ refines (ll_traces lp_table lp_operations P) (lm_limited lp_table lp_operations E) -> lcc_defined P $;

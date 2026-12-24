@@ -1,0 +1,21 @@
+import "allow.mm0";
+import "refilled.mm0";
+import "acts.mm0";
+import "../../source/machine.mm0";
+--| The program does the call `E`, which is all of the event `F` that `M` allows from `S` to `X`, and goes on as `M` does in `X`
+theorem lz_eventGoes (U I P Y C L H N G K M S F X A E: class) {d: set}
+  (hS: $ xSet S $) (hF: $ xSet F $) (hX: $ xSet X $) (hA: $ xSet A $) (hE: $ xSet E $):
+  $ ((pr S (pr F X) e. M /\ ~ F = mz) /\ (~ E = mz /\ lk_event F A (pr E A))) /\ lz_goes U I (lz_callStep lz_linuxCalls M) P Y C L H N G K X ->
+    E. d (pr (pr S (pr A A)) (pr E d) e. lz_callStep lz_linuxCalls M /\
+      skr_run I (lz_callStep lz_linuxCalls M) P (lz_sim U P Y C L) H N G K d) $;
+--| What a read of at most `l` octets may be, by the row of `read`: it failed, or some octets
+theorem lz_readFailed (Q W: class) (s a c l: set):
+  $ (lz_running s a c /\ a = la_op ln_read (lm_one (lp_nat l))) /\ (paLT mz l /\ finiteNat l) ->
+    pr s (pr lm_inFailed (lm_rt (lm_one lp_errIo) c)) e. ll_step Q lp_operations W $;
+theorem lz_readGot (Q W S: class) (s a c l r: set) (hS: $ xSet S $):
+  $ ((lz_running s a c /\ a = la_op ln_read (lm_one (lp_nat l))) /\ (paLT mz l /\ finiteNat l)) /\ (bytes_seq S r /\ ~ paLT l r) ->
+    pr s (pr (lm_in S) (lm_rt (lm_one (lp_ok (lp_bytes S))) c)) e. ll_step Q lp_operations W $;
+--| The call of Linux for that
+theorem lz_inFailedEvent (G: class) (n r: set): $ paLT mz n /\ linux_amd64_error r -> lk_event lm_inFailed G (pr (linux_amd64_readEvent mz n r mz) G) $;
+theorem lz_inEvent (S G: class) (n r: set):
+  $ (pNat n /\ paLT mz n) /\ (~ paLT u10000 n /\ (~ paLT n r /\ bytes_seq S r)) -> lk_event (lm_in S) G (pr (linux_amd64_readEvent mz n r S) G) $;

@@ -21,3 +21,4 @@ theorem obl_doMeets (P D Q L F O f: class) (a b e m t h n g v p q k: set) (hF: $
 --| Ops of memory and system calls are the same in both machines
 theorem obl_memDown (P D Q F H M G V H2 M2 E X: class): $ F = pr u2 X -> yo_op Q F H M G V H2 M2 E -> yb_op P D F G M V M2 E /\ E = mz $;
 theorem obl_sysDown (P D Q F H M G V H2 M2 E X: class): $ F = pr u4 X -> yo_op Q F H M G V H2 M2 E -> yb_op P D F G M V M2 E $;
+theorem obl_fdDown (P D Q F H M G V H2 M2 E X: class): $ F = pr u10 X -> yo_op Q F H M G V H2 M2 E -> yb_op P D F G M V M2 E $;

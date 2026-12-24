@@ -1,0 +1,6 @@
+import "../../../model/wasm/wasm32/binary.mm0";
+import "../../../frontend/sx/text/unique.mm0";
+import "../../../frontend/lisp/source/primitives.mm0";
+import "../../../frontend/sx/source/example.mm0";
+--| A file is at most 1 module, so what is proved of 1 module of a file is proved of the file
+theorem wb_moduleOnce (O: class) (m n: set): $ wb_module O m /\ wb_module O n -> m = n $;

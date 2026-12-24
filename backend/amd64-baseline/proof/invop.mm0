@@ -4,6 +4,12 @@ theorem abl_invAdd (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat 
   (N = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ paRem (pAdd a b) (pow2 w) s)) $;
 theorem abl_invSub (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_sub Y Z) G M V N E ->
   (N = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ paRem (pAdd s b) (pow2 w) a)) $;
+theorem abl_invMul (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_mul Y Z) G M V N E ->
+  (N = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ paRem (pMul a b) (pow2 w) s)) $;
+theorem abl_invDivu (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_divu Y Z) G M V N E ->
+  (N = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ word_div a b s)) $;
+theorem abl_invRemu (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_remu Y Z) G M V N E ->
+  (N = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv w) s /\ ((yb_bits w s /\ (yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b)) /\ paRem a b s)) $;
 theorem abl_invEq (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_eq Y Z) G M V N E ->
   (N = M /\ E = mz) /\ E. w E. a E. b E. s (V = pr (yb_bv u1) s /\ ((yb_at G Y (yb_bv w) a /\ yb_at G Z (yb_bv w) b) /\ (a = b /\ s = u1 \/ ~ a = b /\ s = mz))) $;
 theorem abl_invLtu (P L G M V N E Y Z: class) {w a b s: set}: $ (pNat Y /\ pNat Z) /\ yb_op P L (yb_ltu Y Z) G M V N E ->

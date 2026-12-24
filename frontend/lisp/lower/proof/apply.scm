@@ -5,17 +5,19 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(frontend sx baseline proof tac)
-		(only (frontend sx baseline proof exec) ANY BV64 look run-let enter set-of-body)
+		(only (frontend sx baseline proof exec) ANY BV64 look put-word run-let enter set-of-body)
 		(only (frontend sx source tac) tset)
 		(only (frontend lisp lower proof makes) body-of)
 		(only (frontend lisp lower proof answers) run-to BIT pow)
 		(only (frontend lisp lower proof tests) stores width put const-let bits-let branch eq-op ltu-op trunc-let)
 		(only (frontend lisp lower proof into) tail)
-		(prefix (only (frontend lisp lower proof callees) F) frontend/lisp/lower/proof/callees:))
+		(prefix (only (frontend lisp lower proof callees) F) frontend/lisp/lower/proof/callees:)
+		(prefix (only (frontend lisp lower proof leaves) F) frontend/lisp/lower/proof/leaves:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/apply"))
 		(import-unit F frontend/lisp/lower/proof/callees:F)
+		(import-unit F frontend/lisp/lower/proof/leaves:F)
 		(define V 'xSetS)
 		(define WORD (cons BV64 `(La1i ,V)))
 		(define SET (cons ANY `(La1i ,V)))
@@ -123,7 +125,7 @@
 		(define given6 (str "((" ready " /\\ lz_refuses U I T P Y C L (ll_step Q O W) lzb_50) /\\ ((lz_entered C W /\\ pr u1 lm_nil e. L) /\\ (lz_prims U I T P Y C L /\\ lz_bodies U I T P Y C L W)))"))
 		(define at-call (str "(((lz_world U Y C L h u z /\\ lz_cont Y C h k c) /\\ (lz_newArgs Y C h j (yo_ofObj o) a /\\ lz_rep Y C h f v)) /\\ "
 			"((s = lm_ap v a c /\\ lz_word h f w) /\\ " (framed "h") "))"))
-		(define call-text (str given6 " /\\ " at-call " -> " (goes "u" (env-of "yo_any f" "yo_any (yo_ofObj o)" "yo_any k" "yo_any z") "lzb_6")))
+		(define call-text (str given6 " /\\ " at-call " -> lz_leaves U I T P Y C L j u " (env-of "yo_any f" "yo_any (yo_ofObj o)" "yo_any k" "yo_any z") " lzb_6 s"))
 		(theorem F lzApplyAt ((U I T P Y C L Q O W class) (s v a c h j f k z u o t d n w set) (bound g x r i q b r3 g3 e m z1 y1 q1 j1 h1 x2 k2 c2 h4 set)) call-text
 			(let*
 				((ready (X 'anl 'anl 'anl)) (errors (X 'anl 'anl)) (entered (X 'anl 'anr 'anl 'anl)) (has-nil (X 'anl 'anr 'anl 'anr)) (prims (X 'anl 'anr 'anr 'anl)) (bodies (X 'anl 'anr 'anr 'anr))
@@ -198,12 +200,13 @@
 																								(iand (iand ,(ready d) ,(called d))
 																									(iand (iand ,(is d 'anr 'anl) ,(snd ((c-nums 'anl 'anr) d))) (Lsyl lzCountOther (iand ,(n-nat d) anr))))
 																								(iand (iand (iand ,(old d) ,(has-nil d)) ,((frame) d)) ,(callee d))))))))))))))))))))))))))
-				`(!! iald g (skr_sets
+				`(Lsyl (lz_leavesConst ,(num (cadr k6)) ,(num 64) ,(num 0) ,(set-of-body (cadddr k6)))
+					(iand (La1i (ax_mp (iani ,(bkM-nat 0) ,(bkM-lt 0 (expt 2 64))) skxBits)) (!! iald g (skr_sets
 					,(note `(Lsyl lzFrameNums ,((frame 'anr 'anl) 1))
 						(note `(Lsyl lzCallWord ,(word 2))
 							(note `(Lsyl lz_worldKeep (iand (iand ,(fst (old 3)) ,(snd (new 3))) ,(fst (new 3))))
 								(note `(iand (Lsyl anl (Lsyl anl (Lsyl lzWorldE ,(fst (old 4))))) (iand ,(rep 4) ,(word 4)))
-									(const-let k6 5 64 0 env0 (λ (k env) (const-let k 5 64 1 env (λ (k env) (const-let k 5 64 heap env (λ (k env)
+									(const-let (cadddr k6) 5 64 1 (λ (d) (put-word (cadr k6) ((lit 0) d) (env0 d))) (λ (k env) (const-let k 5 64 heap env (λ (k env)
 										(load-let k 5 2 'lzArgsSet env (nums 'anl 'anl 'anl 'anl) (λ (d) `(Lsyl lz_objectWord (iand ,(snd (making d)) ,(loaded d))))
 											(λ (k env) (sub-let k 5 8 (nums 'anl 'anl 'anl 'anl) (nums 'anl 'anl 'anr) (nums 'anl 'anr 'anl) env
 												(λ (k env) (lshr-let k 4 5 9 (nums 'anl 'anl 'anr 'anl) (nums 'anr 'anl 'anl) (λ (d) `(Lsyl (!! lzQuo16By9 x2) ,((nums 'anl 'anr 'anr) d))) env
@@ -215,9 +218,9 @@
 		(theorem F lz_applyAt ((U I T P Y C L Q O W class) (s v a c h j f k z u o t d n w set)) call-text (named 'lzApplyAt))
 		(theorem F lzArgsAtC ((Y C X Z class) (h j a set)) #"X = Z -> (lz_newArgs Y C h j X a <-> lz_newArgs Y C h j Z a)" (proof (by congr)))
 		(define (all-text x s) (str given6 " /\\ ((lz_world U Y C L h m z /\\ lz_newArgs Y C h j x a) /\\ (lz_rep Y C h f v /\\ lz_cont Y C h k c)) -> "
-			"lz_goes U I T P Y C L j m (lz_anys4 f " x " k z) lzb_6 " s))
+			"lz_leaves U I T P Y C L j m (lz_anys4 f " x " k z) lzb_6 " s))
 		(theorem F lzAnysC ((U I T P Y C L X Z S R class) (j m f k z set))
-			#"X = Z /\ S = R -> (lz_goes U I T P Y C L j m (lz_anys4 f X k z) lzb_6 S <-> lz_goes U I T P Y C L j m (lz_anys4 f Z k z) lzb_6 R)" (proof (by congr)))
+			#"X = Z /\ S = R -> (lz_leaves U I T P Y C L j m (lz_anys4 f X k z) lzb_6 S <-> lz_leaves U I T P Y C L j m (lz_anys4 f Z k z) lzb_6 R)" (proof (by congr)))
 		(theorem F lzApplyAll ((U I T P Y C L Q O W class) (h j m z f x k v a c set) (bound s o t d n w set)) (all-text "x" "(lm_ap v a c)")
 			(uses '(o t d n) `(Lsyl (!! lz_frame o t d n) ,(pth 'anr 'anl 'anr))
 				(uses '(w) `(Lsyl (!! lz_hasWord w) ,(pth (up 1) 'anr 'anr 'anl))

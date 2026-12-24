@@ -8,7 +8,7 @@
 (define-library (backend object lower)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
 		(model yair object syntax))
-	(export sx-object-lower ol-program ol-block)
+	(export sx-object-lower ol-program ol-program-in ol-block)
 	(begin
 		(define-sx sx-object-lower (sx-yair-object)
 			(define-fn (ol-x (x Nat)) Nat (match x ('Z 2) (('B0 n) `(B0 ,(nat-inc n))) (('B1 n) `(B1 ,(nat-inc n)))))
@@ -55,13 +55,18 @@
 					(('bTrunc n y) `(bTrunc ,n ,(ol-x y)))
 					(('bShl n k y) `(bShl ,n ,k ,(ol-x y)))
 					(('bLshr k y) `(bLshr ,k ,(ol-x y)))
+					(('bMul n y z) `(bMul ,n ,(ol-x y) ,(ol-x z)))
+					(('bDivu y z) `(bDivu ,(ol-x y) ,(ol-x z)))
+					(('bRemu y z) `(bRemu ,(ol-x y) ,(ol-x z)))
 					((or ('bWord y) ('bCode _ y)) `(bWord ,(ol-x y)))
 					(('bLoad y k) `(bLoad ,(ol-x y) ,k))
 					(('bStore y k z) `(bStore ,(ol-x y) ,k ,(ol-x z)))
 					(('bForget y z) `(bForget ,(ol-x y) ,(ol-x z)))
 					(('bRead y z w) `(bRead ,(ol-x y) ,(ol-x z) ,(ol-x w)))
 					(('bWrite y z w) `(bWrite ,(ol-x y) ,(ol-x z) ,(ol-x w)))
-					(('bMmap y) `(bMmap ,(ol-x y)))))
+					(('bMmap y) `(bMmap ,(ol-x y)))
+					(('bFdRead y z w) `(bFdRead ,(ol-x y) ,(ol-x z) ,(ol-x w)))
+					(('bFdWrite y z w) `(bFdWrite ,(ol-x y) ,(ol-x z) ,(ol-x w)))))
 			# 0 := the address of slot i of y, 8 (i + 2) below its octets
 			(define-fn (ol-slot (y Nat) (i Nat) (e (List OBind)) (k BTerm)) BTerm
 				(let ((s `(bLet 0 (bSub 64 ,(ol-x y) 0) ,k)))
@@ -134,10 +139,10 @@
 			(define-fn (ol-block (b OBlock)) BBlock
 				(match b (('oBlock ts t) `(bBlock (Cons (bBv 64) (Cons (bBv 64) ,(ol-types ts))) ,(ol-term t (ol-params ts 1))))))
 			(define-fn (ol-blocks (bs (List OBlock))) (List BBlock) (match bs ('Nil 'Nil) (('Cons b r) `(Cons ,(ol-block b) ,(ol-blocks r)))))
-			# takes the arena, 2^40 octets of which only those used take memory; an empty one if there is none
-			(define-fn (ol-start) BBlock
-				'(bBlock Nil
-					(bLet 0 (bConst 64 #x10000000000) (bLet 1 (bMmap 0) (bLet 2 (bAdd 64 1 0) (bLet 0 (bLtu 2 1)
+			# takes the arena, A octets of which only those used take memory; an empty one if there is none
+			(define-fn (ol-start (a Nat)) BBlock
+				`(bBlock Nil
+					(bLet 0 (bConst 64 ,a) (bLet 1 (bMmap 0) (bLet 2 (bAdd 64 1 0) (bLet 0 (bLtu 2 1)
 						(bBranch 0 (bLet 1 (bConst 64 0) (bJump 1 (Cons 1 (Cons 1 Nil)))) (bJump 1 (Cons 1 (Cons 2 Nil))))))))))
 
 			# -- What it takes: no name 0 is set, no name that ref_new uses becomes 4095, nothing asks for a kind or a count, an op
@@ -175,5 +180,7 @@
 				(match bs
 					('Nil 'False)
 					(('Cons ('oBlock ts _) _) (match ts ('Nil (nat-lt (list-len bs) #xFFFFFFFFFFFFFFFF)) (('Cons _ _) 'False)))))
-			(define-fn (ol-program (bs (List OBlock))) (Option (List BBlock))
-				(if (bool-and (ol-starts bs) (ol-fits-all bs)) `(Some (Cons ,(ol-start) ,(ol-blocks bs))) 'None)))))
+			(define-fn (ol-program-in (a Nat) (bs (List OBlock))) (Option (List BBlock))
+				(if (bool-and (ol-starts bs) (ol-fits-all bs)) `(Some (Cons ,(ol-start a) ,(ol-blocks bs))) 'None))
+			# for Linux, an arena of 2^40 octets
+			(define-fn (ol-program (bs (List OBlock))) (Option (List BBlock)) (ol-program-in #x10000000000 bs)))))

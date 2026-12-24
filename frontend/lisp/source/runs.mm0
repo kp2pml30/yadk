@@ -1,14 +1,12 @@
 import "primitives.mm0";
 import "example.mm0";
---| The proof program derives, for each expression of the tests that has no event and takes at most 60 steps, that this machine
---| gives the value that the executable one of eval.scm gives, `lm_gives lp_table E V`; each primitive without an event is in
---| some. For an error it derives that the machine gets to a state that is not the end and has no step, but only where the form of
---| the state shows it: not for the arguments of a closure, a primitive or `apply`. Here 3 of the values in words, and the rows
---| of records and of the primitives with an event.
---| A call with 1 operand, with 2; a lambda with 1 parameter, with 2
-def lmr_call (F A: class): class = $ lm_call (lm_arg F (lm_arg A lm_end)) $;
+import "text-example.mm0";
+--| The proof program derives, for each case of tests/cases.scm that has no event and takes at most 40 steps, that this machine
+--| gives the value that the executable one of eval.scm gives, `lm_gives lp_table E V`; the same for each test of a kind on each
+--| kind of value, so that each primitive but `error` is in some. For an error it derives that the machine gets to a state that is not the end and has no step, but only where the form of the state
+--| shows it: not for the arguments of a closure, a primitive or `apply`. Here 4 of the values in words.
+--| A call with 2 operands; a lambda with 2 parameters
 def lmr_call2 (F A B: class): class = $ lm_call (lm_arg F (lm_arg A (lm_arg B lm_end))) $;
-def lmr_lam (X B: class): class = $ lm_lam (lm_qArg X lm_qEnd) B $;
 def lmr_lam2 (X Y B: class): class = $ lm_lam (lm_qArg X (lm_qArg Y lm_qEnd)) B $;
 def lmr_nat (N: class): class = $ lm_const (lp_nat N) $;
 --| `((lambda (x y . z) z) 1 2 3)`
@@ -21,40 +19,10 @@ theorem lmr_values: $ lm_gives lp_table
   (lmr_call2 (lm_const lm_cwv) (lm_lam lm_qEnd (lmr_call2 (lm_const lm_values) (lmr_nat u1) (lmr_nat u2)))
     (lmr_lam2 mz u1 (lmr_call2 (lm_const (lm_prim lp_add)) (lm_var mz) (lm_var u1))))
   (lp_nat (Tb1 u1)) $;
---| `((lambda (p) (if (pair? p) ((car p) (cdr p)) p)) (call/cc (lambda (k) (cons k (cons k 5)))))`: the continuation is entered
---| again 2 times after it was left
-theorem lmr_again: $ lm_gives lp_table
-  (lmr_call
-    (lmr_lam mz (lm_if (lmr_call (lm_const (lm_prim lp_isPair)) (lm_var mz))
-      (lmr_call (lmr_call (lm_const (lm_prim lp_car)) (lm_var mz)) (lmr_call (lm_const (lm_prim lp_cdr)) (lm_var mz)))
-      (lm_var mz)))
-    (lmr_call (lm_const lm_callcc) (lmr_lam mz
-      (lmr_call2 (lm_const (lm_prim lp_cons)) (lm_var mz) (lmr_call2 (lm_const (lm_prim lp_cons)) (lm_var mz) (lmr_nat (Tb1 u2)))))))
-  (lp_nat (Tb1 u2)) $;
---| The octets of a list
-theorem lmr_octetsEnd: $ lp_octets lm_nil bytes_empty $;
-theorem lmr_octetsCons (b l s k: set): $ word_below word_mod8 b /\ (lp_octets l s /\ bytes_seq s k) ->
-  lp_octets (lm_pair (lp_nat b) l) (seq_cons b s) $;
---| `(error STRING)` for the string of the code points `l`, whose octets are `s`
-theorem lmr_error (l o s: set): $ lp_decodes o l /\ lp_octets o s ->
-  pr lp_error (pr (lm_one (lp_str l)) (pr (lm_err s) mz)) e. lp_table $;
---| A record of the type `t` is made; the test of `t` is true of it and false of one of another type; the field `x` of it
-theorem lmr_make (t q a g: set): $ lm_binds q a mz g -> pr (lp_maker t q) (pr a (pr mz (lm_one (lp_record t g)))) e. lp_table $;
-theorem lmr_isOf (t g: set): $ pr (lp_tester t) (pr (lm_one (lp_record t g)) (pr mz (lm_one lp_true))) e. lp_table $;
-theorem lmr_isNotOf (t u g: set): $ ~ u = t ->
-  pr (lp_tester t) (pr (lm_one (lp_record u g)) (pr mz (lm_one lm_false))) e. lp_table $;
-theorem lmr_get (t x v g: set): $ pr x v e. g ->
-  pr (lp_getter t x) (pr (lm_one (lp_record t g)) (pr mz (lm_one v))) e. lp_table $;
---| `(exit sys 0)` and with another status, `(write-stdout sys L)` where all is written and where only the first octets `t` are,
---| `(read-stdin sys n)` that gives at most `n` octets, none at the end, and one that fails
-theorem lmr_exit: $ pr lp_exit (pr (lp_two lp_sys (lp_nat mz)) (pr lm_ok mz)) e. lp_table $;
-theorem lmr_exitFailed (n: set): $ word_below word_mod8 n /\ ~ n = mz ->
-  pr lp_exit (pr (lp_two lp_sys (lp_nat n)) (pr lm_failed mz)) e. lp_table $;
-theorem lmr_writeAll (l s: set): $ lp_octets l s /\ io_starts s s ->
-  pr lp_write (pr (lp_two lp_sys l) (pr (lm_out s s) (lm_one lp_true))) e. lp_table $;
-theorem lmr_writeSome (l s t: set): $ (lp_octets l s /\ io_starts s t) /\ ~ t = s ->
-  pr lp_write (pr (lp_two lp_sys l) (pr (lm_out s t) (lm_one lm_false))) e. lp_table $;
-theorem lmr_read (n k l s: set): $ (lp_octets l s /\ bytes_seq s k) /\ (paLT mz n /\ (finiteNat n /\ ~ paLT n k)) ->
-  pr lp_read (pr (lp_two lp_sys (lp_nat n)) (pr (lm_in s) (lm_one l))) e. lp_table $;
-theorem lmr_readFailed (n: set): $ paLT mz n ->
-  pr lp_read (pr (lp_two lp_sys (lp_nat n)) (pr lm_inFailed (lm_one lm_false))) e. lp_table $;
+--| `(quotient -7 2)` is -3, rounded to 0
+theorem lmr_quotient: $ lm_gives lp_table
+  (lmr_call2 (lm_const (lm_prim lp_quotient)) (lm_const (lp_neg (Tb0 (Tb1 u1)))) (lmr_nat u2)) (lp_neg u2) $;
+--| `(bytevector-u8-ref #u8(7 9) 1)`
+theorem lmr_octet: $ lm_gives lp_table
+  (lmr_call2 (lm_const (lm_prim lp_at)) (lm_const (lp_bytes (seq_cons (Tb1 (Tb1 u1)) (seq_cons (Tb1 u4) mz)))) (lmr_nat u1))
+  (lp_nat (Tb1 u4)) $;

@@ -16,7 +16,7 @@ rm -rf "$out/mmb"
 mkdir -p "$out/mmb"
 git ls-files -z -- "${source_roots[@]/%//*.mm0}" >"$out/files"
 xargs -0 -n 1 dirname <"$out/files" | sort -u | (cd "$out/mmb" && xargs mkdir -p)
-# mm0-rs jobs: YA_CORPUS_JOBS, else nproc but 1 per 700 MB of the memory left, by the machine and each cgroup above
+# mm0-rs jobs: YA_CORPUS_JOBS, else nproc but 1 per 1,700 MB of the memory left, by the machine and each cgroup above
 mm0_jobs() {
 	local kb dir limit left n
 	kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
@@ -28,7 +28,7 @@ mm0_jobs() {
 		fi
 		dir=${dir%/*}
 	done
-	n=$((kb / (700 * 1024)))
+	n=$((kb / (1700 * 1024)))
 	((n <= $(nproc))) || n=$(nproc)
 	echo $((n < 1 ? 1 : n))
 }

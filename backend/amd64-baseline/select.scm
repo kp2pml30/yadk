@@ -148,6 +148,14 @@
 			(define-fn (bl-sys (n Nat) (d Nat)) (List Ins) (bl-low 0 `(iQuad ,n) (ab-raw '(Cons #x0F (Cons #x05 Nil)) (bl-rr #x8B d 0 'Nil))))
 			(define-fn (bl-io (e Places) (n Nat) (f Nat) (p Nat) (l Nat) (d Nat)) (List Ins)
 				(bl-mov e 7 f (bl-mov e 6 p (bl-mov e 2 l (bl-sys n d)))))
+			# IMUL
+			(define-fn (bl-mul (r Nat) (b Nat) (is (List Ins))) (List Ins)
+				(ab-raw `(Cons ,(bl-rex r b) (Cons #x0F (Cons #xAF (Cons ,(bl-modrm 192 r b) Nil)))) is))
+			# rax := y / z, rdx := the rest; what was in rdx, maybe a name, goes to D
+			(define-fn (bl-div (e Places) (d Nat) (y Nat) (z Nat) (is (List Ins))) (List Ins)
+				(bl-mov e 1 z (bl-mov e 0 y (bl-rr #x8B d 2 (bl-const 2 0 (ab-raw '(Cons #x48 (Cons #xF7 (Cons #xF1 Nil))) is))))))
+			# rdx := D, D := rax
+			(define-fn (bl-swap (d Nat)) (List Ins) (bl-rr #x8B 2 d (bl-rr #x8B d 0 'Nil)))
 			# F to register D, which holds no name of E
 			(define-fn (bl-to (e Places) (d Nat) (f BOp)) (List Ins)
 				(match f
@@ -159,6 +167,9 @@
 					(('bTrunc n y) (bl-mov e d y (bl-mask n d 'Nil)))
 					(('bShl n k y) (bl-mov e d y (bl-shift 4 d k (bl-mask n d 'Nil))))
 					(('bLshr k y) (bl-mov e d y (bl-shift 5 d k 'Nil)))
+					(('bMul n y z) (bl-mov e d y (bl-load e z 1 (bl-mul d (bl-reg e z 1) (bl-mask n d 'Nil)))))
+					(('bDivu y z) (bl-div e d y z (bl-swap d)))
+					(('bRemu y z) (bl-div e d y z (bl-rr #x8B 0 2 (bl-swap d))))
 					(('bLoad y k)
 						(let ((b (bl-reg e y 1)))
 							(bl-load e y 1
@@ -170,7 +181,7 @@
 					# PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE
 					(('bMmap n)
 						(bl-mov e 6 n (bl-const 7 0 (bl-const 2 3 (bl-const 10 #x4022 (bl-const 8 #xFFFFFFFFFFFFFFFF (bl-const 9 0 (bl-sys 9 d))))))))
-					((or ('bConst _ _) ('bAddr _) ('bStore _ _ _) ('bForget _ _)) 'Nil)))
+					((or ('bConst _ _) ('bAddr _) ('bStore _ _ _) ('bForget _ _) ('bFdRead _ _ _) ('bFdWrite _ _ _)) 'Nil)))
 			(define-fn (bl-let (s Regs) (f BOp)) (List Ins)
 				(match s (('regs e q) (match q ('Nil 'Nil) (('Cons ('slot d x) _) (bl-spill e d x (bl-to (bl-evict e d x) d f)))))))
 			(define-fn (bl-known (e Places) (y Nat)) Bool

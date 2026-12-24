@@ -1,0 +1,13 @@
+import "dec.mm0";
+--| Numbers in LEB128 as `module.scm` writes them, before the octets `R`
+theorem bwf_32 (X R: class): $ (sx_isNat X /\ paLT (natv X) u100000000) /\ sx_isList sxt_Nat R ->
+  wb_u u20 (sxd_bytes (bw_32 X R)) (natv X) (sxd_bytes R) $;
+theorem bwf_i32 (X R: class): $ (sx_isNat X /\ paLT (natv X) u80000000) /\ sx_isList sxt_Nat R ->
+  wb_i u20 (sxd_bytes (bw_32 X R)) (natv X) (sxd_bytes R) $;
+theorem bwf_i64 (X R: class): $ (sx_isNat X /\ paLT (natv X) word_mod64) /\ sx_isList sxt_Nat R ->
+  wb_i u40 (sxd_bytes (bw_64 X R)) (natv X) (sxd_bytes R) $;
+theorem bwf_local (X R: class): $ (sx_isNat X /\ paLT (natv X) u1000) /\ sx_isList sxt_Nat R ->
+  wb_u u20 (sxd_bytes (bw_local X R)) (natv X) (sxd_bytes R) $;
+--| Part 1: what the backend writes is a file of the module that it means
+theorem bwd_file (M F O: class): $ (sx_isNat M /\ sx_isList sxt_WFunc F) /\ bw_file M F = sx_Some O ->
+  wb_module (sxd_bytes O) (bwd_module M F) $;

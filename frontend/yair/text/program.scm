@@ -32,7 +32,8 @@
 
 			(define-type YForm
 				(or 'yDialect 'yBlock 'yBv 'yCode 'yNa 'yLet 'yBranch 'yJump 'yJumpInd 'yExit 'yConst 'yAddr
-					'yAdd 'ySub 'yEq 'yLtu 'yZext 'yTrunc 'yShl 'yLshr 'yLoad 'yStore 'yForget 'yWord 'yCodeOf 'yRead 'yWrite 'yMmap
+					'yAdd 'ySub 'yEq 'yLtu 'yZext 'yTrunc 'yShl 'yLshr 'yMul 'yDivu 'yRemu
+					'yLoad 'yStore 'yForget 'yWord 'yCodeOf 'yRead 'yWrite 'yMmap
 					'yAny 'yToAny 'yCast 'yGetKind 'ySame 'yNumSlots 'yNumOctets 'yGet 'ySet 'yGetOctets 'ySetOctets
 					'yEmpty 'yKind 'yNew 'yNewOpaque))
 			(define-fn (yr-any (m (YMap YForm))) (YMap YForm)
@@ -62,7 +63,7 @@
 					#x636f6e7374 'yConst) # const
 					#x61646472 'yAddr)) # addr
 			(define-fn (yr-int (m (YMap YForm))) (YMap YForm)
-				(yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put m
+				(yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put (yr-put m
 					#x696e745f616464 'yAdd) # int_add
 					#x696e745f737562 'ySub) # int_sub
 					#x696e745f6571 'yEq) # int_eq
@@ -70,7 +71,10 @@
 					#x696e745f7a657874 'yZext) # int_zext
 					#x696e745f7472756e63 'yTrunc) # int_trunc
 					#x696e745f73686c 'yShl) # int_shl
-					#x696e745f6c736872 'yLshr)) # int_lshr
+					#x696e745f6c736872 'yLshr) # int_lshr
+					#x696e745f6d756c 'yMul) # int_mul
+					#x696e745f64697675 'yDivu) # int_divu
+					#x696e745f72656d75 'yRemu)) # int_remu
 			(define-fn (yr-mem-raw (m (YMap YForm))) (YMap YForm)
 				(yr-put (yr-put (yr-put m
 					#x6d656d5f7261775f6c6f6164 'yLoad) # mem_raw_load
@@ -169,6 +173,9 @@
 							('ySub (yr-is `(bSub ,w ,y ,z) w))
 							('yEq (yr-is `(bEq ,y ,z) 1))
 							('yLtu (yr-is `(bLtu ,y ,z) 1))
+							('yMul (yr-is `(bMul ,w ,y ,z) w))
+							('yDivu (yr-is `(bDivu ,y ,z) w))
+							('yRemu (yr-is `(bRemu ,y ,z) w))
 							('yForget (yr-is `(bForget ,y ,z) 0))
 							('ySame `(Some (yOp (oSame ,y ,z) 1)))
 							('yGet `(Some (yOp (oGet ,y ,z) 0)))

@@ -1,0 +1,5 @@
+import "binary.mm0";
+import "wasip1.mm0";
+--| The histories of the program in the file `O` on a WASIp1 host. A file that is no module, or whose module is not valid, lacks an import
+--| or `_start`, has none, not even `mz`. So `refines (wasm_traces O) S` is false of it when `mz` is in `S`, as it is for every program
+def wasm_traces (O: class) (.h .m: set): class = $ {h | E. m (wb_module O m /\ h ec. wasip1_traces m)} $;

@@ -1,0 +1,20 @@
+import "saved.mm0";
+import "from.mm0";
+import "../../push/dec.mm0";
+import "../export/lower.mm0";
+--| Where `R` puts the block `b` of the dialect, the program `P` has a block for it, and `C` its place
+def lz_placed (P C W R: class) (.b .q .e: set): wff = $ A. b A. q (sx_isNat b /\ s_lz_place b R = sx_Some q -> E. e (
+  (lz_hasBody W (natv b) -> pr (lz_ofBody (natv b)) (natv q) e. C) /\ lz_frameCode P C W (natv b) (natv q) e)) $;
+--| `L` has the constants of the list `D`, each in the slot of its number
+def lz_given (L D: class) (.v .i: set): wff = $ A. v A. i (sx_isLConst v /\ s_lz_index v D sx_Z = sx_Some i ->
+  yb_bits u40 (natv i) /\ pr (natv i) (lpd_const v) e. L) $;
+theorem lz_placedAt (P C W R B Q: class) {e: set}: $ (lz_placed P C W R /\ sx_isList sxt_s_LzPlace R) /\ (sx_isNat B /\ s_lz_place B R = sx_Some Q) ->
+  E. e ((lz_hasBody W (natv B) -> pr (lz_ofBody (natv B)) (natv Q) e. C) /\ lz_frameCode P C W (natv B) (natv Q) e) $;
+theorem lz_givenAt (L D V I: class): $ (lz_given L D /\ sx_isList sxt_LConst D) /\ (sx_isLConst V /\ s_lz_index V D sx_Z = sx_Some I) ->
+  yb_bits u40 (natv I) /\ pr (natv I) (lpd_const V) e. L $;
+--| What stays the same in all codes of 1 program: the machine is followed, the blocks have the places `R` and the constants are `D`
+def lz_around (U I T A O W P Y C L R D: class): wff = $ ((lz_follows I T (ll_step A O W) /\ lz_stopsAll U I T P Y C L (ll_step A O W)) /\ lz_hasRuntime P) /\
+  (((lz_noBits W /\ lz_placed P C W R) /\ (lz_given L D /\ lz_oneName Y)) /\ (sx_isList sxt_s_LzPlace R /\ sx_isList sxt_LConst D)) $;
+--| `Z`, a result of the pass, does what `X` does behind `N` names of the types `S`, if `P` has its blocks from `K` on
+def lz_codeRuns (U I T P Y C L X N S K Z: class): wff = $ sx_head Z = sym_zCode /\ lz_blocksFrom P (natv K) (sx_arg2 Z) ->
+  lz_runs U I T P (lz_sim U P Y C L) Y C L (natv N) (yod_ty S) (lpd_term X) (yod_term (sx_arg1 Z)) $;

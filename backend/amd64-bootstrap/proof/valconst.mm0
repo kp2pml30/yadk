@@ -1,7 +1,0 @@
-import "opadd.mm0";
-import "inv.mm0";
---| Each outcome of the constant `c` of `w` bits, with `c` in cell `X`, is silent, keeps the memory and has as value `c`
-theorem abp_constOut (P L G M K2 X: class) (w c: set) {v n e s: set}:
-  $ mem_raw_loadRel K2 (abp_cell X) u8 c ->
-    A. v A. n A. e (yb_op P L (yb_const w c) G M v n e -> (n = M /\ e = mz) /\
-      E. s (v = pr (yb_bv w) s /\ mem_raw_loadRel K2 (abp_cell X) u8 s)) $;

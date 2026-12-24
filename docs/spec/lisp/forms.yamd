@@ -49,8 +49,8 @@ the core the names people know. The reader of today is #ref{L1}; this document s
 			#code{(#letrec ((NAME LAMBDA) ...) BODY)}: the names are bound to closures that see each other. Only
 			#code{#lambda} forms are bound, so no value holds itself
 		#item
-			#code{(#seq A B)}: the value of #code{B}, after #code{A} was evaluated. The 1 form that promises
-			evaluation; how far, and what else is left free, is #doc-ref("lisp/evaluation")
+			#code{(#seq A B)}: the value of #code{B}, after #code{A} was brought to its #ref{lisp-head-form}. The 1
+			form that promises evaluation (#doc-ref("lisp/evaluation"))
 		#item: #code{(F ARG ...)}: a call
 
 #section{Prelude}
@@ -77,15 +77,27 @@ the core the names people know. The reader of today is #ref{L1}; this document s
 			For now #code{eval} is of the standard library: a procedure, not a form. It takes its environment as an
 			argument, as in R7RS, and never sees the local variables of its caller, so a compiler stays free to optimize
 			them. The VM of today has none (#ref{L2.11}); what is open is #ref{LFD3}
+		#item
+			#code{begin} is #code{#seq}: #code{(begin A)} is #code{A}, and #code{(begin A B ...)} is
+			#code{(#seq A (begin B ...))}. A body or an arm of more than 1 expression is such a #code{begin}
 
 #section{Top Level}
 	#list(indexed: #t)
 		#item
 			The forms of a file are read in order, so a read error is reported for the first form that has one
 		#item
-			#emph{Proposed}: the definitions of a file are 1 #code{#letrec} for the procedures and a chain of
-			bindings for the other values, in the order of the text
+			#emph{Proposed}: the definitions of a file are taken in the order of the text. Definitions of procedures
+			that stand next to each other are 1 #code{#letrec}; any other value is a binding. A procedure sees its group
+			and everything before it, so procedures that call each other stand side by side. 1 #code{#letrec} for all
+			procedures of a file has no order where a value stands between them:
+			#code{(define (f) 1) (define a (f)) (define (h) a)}
+		#item
+			Whether #code{(define x (car 5))} is evaluated, and when, is free as for any argument
 		#item: #emph{Proposed}: a name is bound once per scope, so a 2nd #code{define} of a name at the top level of 1 file is an error of the load; today it binds anew (#ref{L2.3})
+		#item
+			#emph{Proposed}: after expansion a definition at the top level of the name of a primitive, as
+			#code{car}, is no program; the expander renames it. An inner scope may hide such a name
+		#item: #emph{Proposed}: expanded text has only definitions at the top level, 1 of them #code{main}
 
 #index-sections(#f)
 

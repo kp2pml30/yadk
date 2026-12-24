@@ -17,12 +17,19 @@ cmd/sxv.sh cat.sx cat.elf cat.run --says bootstrap/sx-compiler/top/cat-says
 
 ## The SX compiler from its sources
 
-`sxv-bootstrap.sh DIR [OLD]` writes `compiler.sx`, the text of the compiler, and `compiler.elf`, which compiles that text to itself, octet for octet. There are 2 ways to the first ELF:
+`sxv-bootstrap.sh DIR [OLD] [--certify [TEXT [UNIT]]]` writes `compiler.sx`, the text of the compiler, and `compiler.elf`, which compiles that text to itself, octet for octet. There are 2 ways to the first ELF:
 
 - **From a certified ELF** `OLD`, in 1 minute and 1.4 GB. The text must still be SX as `OLD` reads it. The theorem `sxv_self_compiles` about `OLD` (`bootstrap/sx-compiler/top/self-says.mm0` of the commit that it is from) then says that what it wrote, after exit 0, does only what the program in the text allows, and `sxv_correct` says it of that program's own outputs. For the last certified ELF the first theorem is about `elf_traces`, the runs of an ELF of the old backend, and the second about `elf_regTraces` (`model/linux/regs.mm0`), which has more instructions: each covers the ELF that its own compiler makes
-- **From nothing**, without `OLD`, in 30 s: `ya-lisp` runs the source. No theorem is about that run, so the ELF needs a certificate: `--certify` proves the theorems about it, as below for a large program. Estimates, not measured as a whole: 4 to 5 h on 2 cores, about 3 h on 8, when no theorem is in the cache. The theorems took 9.1 GB at the peak and `mm0-c` 773 MB; the peak of the join is unknown
+- **From nothing**, without `OLD`, in 30 s: `ya-lisp` runs the source. No theorem is about that run, so the ELF needs a certificate: `--certify` proves the theorems about it, as below for a large program. That takes a night: 9 to 10 h with 3 threads, about 5 h of it in 1 thread, a final proof of about 1 GB, about 27,000 of the 65,536 places for names and at most 33,000 of the 65,536 of the heap in `mm0-c`. This is estimated from 2 programs, `cat` and the reader of the compiler: 10,689 octets of text to an ELF of 23,891 in 74 minutes and 2.3 GB, on a busy machine and with the theorems about the compiler itself in the cache. The compiler does 9 times as much work on its own text of 91,324 octets. The peak for that is unknown. The last certified ELF, below, was made with the old backend, which took about 52,000 of the places for a text of 71,808 octets
 
-The last certified ELF is of 2026-12-24. The certificate is not in the repository, but commit `34117c9c42857d58e5ee0d4189f40abc583895d2` gives its text and its ELF again, with `elab/tests/sx-text/elf.scm bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main OUT`:
+With a TEXT, `--certify` does the same for a program instead: `compiler.elf` compiles it to `program.elf`, which has to be the ELF of the theorems. A UNIT adds the theorems about what that program does, as `--says` of `sxv.sh`. `cmd/check.sh` does that for `cat`, with the theorems that the cache has, so that the way to a certificate stays tested. `YA_ELAB_CACHE` names another cache, and with an empty one everything is proved again: 44 minutes with 3 threads on a busy machine, 2.6 GB at the peak:
+
+```sh
+ya-elab -I elab -I . cmd/sxtext.scm cmd/sx/cat.scm cat cat.sx
+YA_ELAB_CACHE=$(mktemp -d) cmd/sxv-bootstrap.sh out --certify cat.sx bootstrap/sx-compiler/top/cat-says
+```
+
+The last certified ELF is of 2026-12-24. The certificate is not in the repository, but commit `34117c9c42857d58e5ee0d4189f40abc583895d2` gives its text and its ELF again, with `elab/tests/sx-text/elf.scm bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main OUT`. `elab/tests/sx-text.sh` does that, checks the hash and bootstraps from this ELF:
 
 | File | Octets | SHA-256 |
 |---|---|---|
@@ -33,7 +40,7 @@ Trusted at the start are the C compiler that builds `ya-lisp` and `mm0-c`, `mm0-
 
 ## The YAIR compiler
 
-It is an SX program (`bootstrap/yair-compiler/main.scm`), so an ELF of the SX compiler makes it, with no certified run (BS1.3). `yc.elf` then takes the raw text of a program for the bottom, as `example/yair/hello.yair`, or with objects (the dialect `ref`), as `example/yair/reverse.yair`:
+It is an SX program (`bootstrap/yair-compiler/main.scm`), so an ELF of the SX compiler makes it, with no certified run (BSC2). `yc.elf` then takes the raw text of a program for the bottom, as `example/yair/hello.yair`, or with objects (the dialect `ref`), as `example/yair/reverse.yair`:
 
 ```sh
 ya-elab -I . elab/tests/sx-text/elf.scm bootstrap/yair-compiler/main.scm sx-yair-compiler yc-main yc text
@@ -41,10 +48,10 @@ sxc.elf <yc.sx >yc.elf
 yc.elf <example/yair/hello.yair >hello
 ```
 
-- **What it guarantees**: `yc_compiles` in `bootstrap/yair-compiler/runs.mm0`. After exit 0 the text has 1 meaning, is well typed, and the ELF does only what it allows
+- **What it guarantees**: `yc_compiles` in `bootstrap/yair-compiler/runs.mm0`. After exit 0 the text has 1 meaning, is well typed, and the ELF does only what it allows. This is conditional for now: no ELF has the certificate that it takes
 - **Not with UB**: from the first op whose obligation is false, the text allows everything, and so the ELF may do anything. The compiler doesn't look for such ops; that there are none is for the author of the text to prove
 - **What it takes from a real machine**: 2 runs that exited with 0. The one of `sxc.elf` that read `yc.sx` and wrote `yc.elf`, and yours of `yc.elf` that read the text and wrote the ELF
-- **Its other premises**: `sxc.elf` is the ELF that the certified compile of the SX compiler's own text gives, and `yc.sx` is a text of the program `yc_prog`, which `bootstrap/yair-compiler/text.sh yc.sx DIR` proves
+- **Its other premises**: `sxc.elf` is what today's SX compiler, `sxv_main`, gives for its own text, and `yc.sx` is a text of the program `yc_prog`, which `bootstrap/yair-compiler/text.sh yc.sx DIR` proves. The first takes a certificate of `sxv-bootstrap.sh --certify` made with the backend with registers, and there is none yet: the last certified ELF, above, is what an older `sxv_main` gives
 - **A refusal**: exit 1 and no output, which is tested. Proved is that then nothing is written and the exit isn't 0. `cmd/yc.scm`, the same compiler in ya-lisp, says which rule and where
 - **Objects**: they lie in a store of a fixed size that nothing collects. `ref_new` takes its second target when that is full, and always from 2^32 slots or octets on. The theorem allows it at any time, but for an object of nothing. See `backend/object/README.md`
 - **What it doesn't have yet**: `ref_newOpaque`, `any-get-kind`, `any-num-slots` and `any-num-octets`, and the ops of `code_ptr` in a program with objects. It refuses them, as it does a constant above 2^61 - 3 as the index of a slot, and `cmd/yc.scm` says so by name
@@ -52,7 +59,7 @@ yc.elf <example/yair/hello.yair >hello
 
 ## A large program
 
-A text of 6.6 KB takes about half an hour on 1 thread, one of 70 KB hours. Run such a compile as a service of its own, so that it outlives the terminal and running out of memory ends nothing else:
+A text of 10.7 KB takes about an hour with 3 threads, one of 90 KB a night. Run such a compile as a service of its own, so that it outlives the terminal and running out of memory ends nothing else:
 
 ```sh
 git worktree add --detach /var/tmp/big/tree && cd /var/tmp/big/tree
@@ -74,5 +81,5 @@ systemd-run --user --unit=sxv-big --collect -p MemoryMax=16G -p MemorySwapMax=0 
 
 ## Limits
 
-- `mm0-c` holds the names of 65,536 terms, a file of 4 GB and a joined `.mm0` of 512 MB
+- `mm0-c` has 65,536 places for the names of the terms in the joined `.mm0`, several for each name, and takes a file of 4 GB and a joined `.mm0` of 512 MB
 - 1 statement of a `.mm0`, and the generated proof program, have at most 16 MB

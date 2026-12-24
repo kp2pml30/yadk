@@ -97,7 +97,7 @@
 		(def F obl_compiled ((X U P D Q L class)) wff
 			#"((obl_matched X /\ P = sxd_cons U (sxd_prog (ol_blocks X))) /\ (yb_layout P D /\ Q = yod_prog X)) /\ L = obl_words X D")
 		(theorem F obl_funAddr ((a set)) #"T. -> abp_ybFunOp (yb_addr a)"
-			(named (dis 1 14 (put-names '() `((c ,V)) (λ (lf eq) (lf '(= (yb_addr a) (yb_addr c)) same))))))
+			(named (dis 1 17 (put-names '() `((c ,V)) (λ (lf eq) (lf '(= (yb_addr a) (yb_addr c)) same))))))
 		(theorem F obl_doesAddr ((P D G M B S K class) (w set) (hB #"xSet B") (hS #"xSet S") (hK #"xSet K"))
 			#"pr B (pr S K) e. P /\ pr B w e. D -> pNat w -> obl_does P D (yb_addr B) G M (yb_code S) w"
 			`(exp (iand (La1i ,(of-names '((a hB)) '(abp_ybFunOp (yb_addr a)) '(ax_mp tru obl_funAddr)))

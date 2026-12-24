@@ -219,7 +219,7 @@
 			(let ((o (other 1 3)))
 				(el 'anr
 					(el-ex '(n z)
-						(el-and (el-or (el-ex '(a b w x y) (el-and (el-or o o o o))) (el-ex '(a k w x) (el-and (el-or o o o o)))))))))
+						(el-and (el-or (el-ex '(a b w x y) (el-and (el-or o o o o o o o))) (el-ex '(a k w x) (el-and (el-or o o o o)))))))))
 		(theorem F xNoCptr ((P L F G V Y class) (Q wff)) #"F = pr mz Y /\ code_ptr_op P L F G V -> Q"
 			(with-dummies (k) (el 'anr (el-ex '(a s w) (el-or (other 3 1) (other 3 1))))))
 		(theorem F xNoMem ((F G M V M2 Y class) (Q wff)) #"F = pr mz Y /\ mem_raw_op F G M V M2 -> Q"
@@ -227,7 +227,9 @@
 		(theorem F xNoSys ((F G M V M2 E Y class) (Q wff)) #"F = pr mz Y /\ linux_amd64_op F G M V M2 E -> Q"
 			(el 'anr
 				(el-ex '(n c r) (el-and (el-or (el-ex '(f a x p) (el-and (el-or (other 4 3) (other 4 3)))) (other 4 2))))))
-		(theorem F xConstV ((P L F G V class) (c set)) #"F = yb_const u40 c /\ yb_core P L F G V -> V = pr (yb_bv u40) c"
+		(theorem F xNoWasi ((F G M V M2 E Y class) (Q wff)) #"F = pr mz Y /\ wasip1_op F G M V M2 E -> Q"
+			(let ((o (other 16 2))) (el 'anr (el-ex '(f a n x p c r) (el-and (el-or o o))))))
+		(theorem F xConstV((P L F G V class) (c set)) #"F = yb_const u40 c /\ yb_core P L F G V -> V = pr (yb_bv u40) c"
 			(el 'anr
 				(el-or
 					(el-ex '(n1 x1)
@@ -252,7 +254,7 @@
 							`(Lsyl xNoCptr (iand ,(fst (up 3)) anr)))
 						,(snd 'anr))
 					`(Lsyl xNoMem (iand ,(fst (up 2)) ,(fst 'anr))))
-				`(Lsyl xNoSys (iand ,(fst (up 1)) anr))))
+				(split 'anr `(Lsyl xNoSys (iand ,(fst (up 2)) anr)) `(Lsyl xNoWasi (iand ,(fst (up 2)) anr)))))
 
 		(def F ex_exit ((c set)) class #"bytes_one (pr mz (yb_let mz (yb_const u40 c) (linux_amd64_exit mz)))")
 		(def F local xBody ((c set)) class #"yb_let mz (yb_const u40 c) (linux_amd64_exit mz)")

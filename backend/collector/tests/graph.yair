@@ -1,0 +1,118 @@
+# Random work on objects, from the 8 octets of the input: 20000 steps, then the 8 octets of a sum of all that was seen. Table T has 16
+# objects or nothing. One of r slots has the word 256 b + r at octet 0 and a word at its last 8 octets of b; its slot 0 is
+# code, the others are what was in T, so that there are shared ones and cycles. Table U has 16 boxes of 1 slot and 0 or 1 octets
+(dialect int)
+(dialect mem_raw)
+(dialect ref)
+(dialect linux_amd64)
+
+(block start ()
+	(let size (const 64 4096)) (let buf (linux_amd64_mmap size))
+	(let zero (const 64 0)) (let eight (const 64 8))
+	(let k (linux_amd64_read zero buf eight)) (let good (int_eq k eight))
+	(let sixteen (const 64 16)) (let odd (const 8 171)) (let c (addr seen-one))
+	(branch good
+		((let x (mem_raw_load buf 8 na)) (ref_new sixteen zero (table (buf x odd c)) (full ())))
+		((jump full ()))))
+(block table ((t any) (buf (bv 64)) (x (bv 64)) (odd (bv 8)) (c (code any any any (bv 64) (bv 64) (bv 64) (bv 64) (bv 8) (bv 1))))
+	(let zero (const 64 0)) (let sixteen (const 64 16))
+	(ref_new sixteen zero (tables (t buf x odd c)) (full ())))
+(block tables ((u any) (t any) (buf (bv 64)) (x (bv 64)) (odd (bv 8)) (c (code any any any (bv 64) (bv 64) (bv 64) (bv 64) (bv 8) (bv 1))))
+	(let n (const 64 20000)) (let sum (const 64 0)) (let flag (const 1 1)) (let none (ref_empty))
+	(jump-indirect c (t u none buf x sum n odd flag)))
+
+(block step ((t any) (u any) (last any) (buf (bv 64)) (x0 (bv 64)) (sum (bv 64)) (n (bv 64)) (odd (bv 8)) (flag (bv 1)))
+	(let zero (const 64 0)) (let end (int_eq n zero))
+	(let x1 (int_shl 2 x0)) (let x2 (int_shl 17 x0)) (let x3 (int_shl 35 x0)) (let x4 (int_add x0 x1)) (let x5 (int_add x2 x3))
+	(let x6 (int_add x4 x5)) (let inc (const 64 #x9e3779b97f4a7c15)) (let x (int_add x6 inc))
+	(let i (int_lshr 60 x)) (let j0 (int_shl 4 x)) (let j (int_lshr 60 j0))
+	(let r0 (int_shl 8 x)) (let r (int_lshr 61 r0)) (let b0 (int_shl 11 x)) (let b1 (int_lshr 58 b0))
+	(let kind0 (int_shl 17 x)) (let kind (int_lshr 61 kind0))
+	(let one (const 64 1)) (let m (int_sub n one))
+	(let two (const 64 2)) (let three (const 64 3)) (let four (const 64 4)) (let five (const 64 5))
+	(branch end
+		((mem_raw_store buf 8 sum na) (let eight (const 64 8)) (let k (linux_amd64_write one buf eight)) (linux_amd64_exit zero))
+		((let make (int_ltu kind three))
+			(branch make
+				((let least (const 64 16)) (let b (int_add b1 least)) (ref_new r b (made (t u last buf x sum m odd flag i j r b)) (full ())))
+				((let box (int_eq kind three))
+					(branch box
+						((let b2 (int_trunc 1 b1)) (let b3 (int_zext 64 b2)) (ref_new one b3 (boxed (t u last buf x sum m odd flag i j)) (full ())))
+						((let set (int_eq kind four)) (let o (any-read-slot t i))
+							(branch set
+								((jump put (t u last buf x sum m odd flag o j r)))
+								((let look (int_eq kind five))
+									(branch look
+										((jump open (t u last buf x sum m odd flag i j)))
+										((jump walk (t u last buf x sum m odd flag o r)))))))))))))
+
+# a new object with code of 1 of 2 blocks
+(block made ((o any) (t any) (u any) (last any) (buf (bv 64)) (x (bv 64)) (sum (bv 64)) (m (bv 64)) (odd (bv 8)) (flag (bv 1)) (i (bv 64)) (j (bv 64)) (r (bv 64)) (b (bv 64)))
+	(let zero (const 64 0)) (let eight (const 64 8)) (let e (int_sub b eight))
+	(let old (any-read-octets 64 o e)) (let sum1 (int_add sum old))
+	(let w0 (int_shl 8 b)) (let w (int_add w0 r))
+	(any-write-octets 64 o e x) (any-write-octets 64 o zero w)
+	(any-write-slot t i o) (let d (any-read-slot t j))
+	(let one (const 64 1)) (let none (int_eq r zero)) (let same (any-eq o last)) (let s (int_zext 64 same)) (let sum2 (int_add sum1 s))
+	(let which (int_trunc 1 x))
+	(branch none
+		((jump step (t u o buf x sum2 m odd flag)))
+		((branch which
+			((let c (addr seen-one)) (let f (to-any c)) (any-write-slot o zero f) (jump fill (t u last buf x sum2 m odd flag o d one r)))
+			((let c (addr seen-two)) (let f (to-any c)) (any-write-slot o zero f) (jump fill (t u last buf x sum2 m odd flag o d one r)))))))
+(block fill ((t any) (u any) (last any) (buf (bv 64)) (x (bv 64)) (sum (bv 64)) (m (bv 64)) (odd (bv 8)) (flag (bv 1)) (o any) (d any) (k (bv 64)) (r (bv 64)))
+	(let more (int_ltu k r)) (let one (const 64 1)) (let k1 (int_add k one))
+	(branch more
+		((any-write-slot o k d) (let e (any-read-slot t k)) (jump fill (t u last buf x sum m odd flag o e k1 r)))
+		((jump step (t u o buf x sum m odd flag)))))
+
+(block boxed ((o any) (t any) (u any) (last any) (buf (bv 64)) (x (bv 64)) (sum (bv 64)) (m (bv 64)) (odd (bv 8)) (flag (bv 1)) (i (bv 64)) (j (bv 64)))
+	(let zero (const 64 0)) (let d (any-read-slot t j)) (any-write-slot o zero d) (any-write-slot u i o)
+	(let s (int_zext 64 odd)) (let sum1 (int_add sum s))
+	(jump step (t u last buf x sum1 m odd flag)))
+# what is in a box, and if it is still in T
+(block open ((t any) (u any) (last any) (buf (bv 64)) (x (bv 64)) (sum (bv 64)) (m (bv 64)) (odd (bv 8)) (flag (bv 1)) (i (bv 64)) (j (bv 64)))
+	(let zero (const 64 0)) (let o (any-read-slot u i)) (let none (ref_empty)) (let is (any-eq o none))
+	(branch is
+		((jump step (t u last buf x sum m odd flag)))
+		((let a (any-read-slot o zero)) (let d (any-read-slot t j)) (let same (any-eq a d)) (let s (int_zext 64 same)) (let sum1 (int_add sum s))
+			(let three (const 64 3)) (jump walk (t u last buf x sum1 m odd flag a three)))))
+
+# slot k of o becomes what is in slot j of T, if o has it
+(block put ((t any) (u any) (last any) (buf (bv 64)) (x (bv 64)) (sum (bv 64)) (m (bv 64)) (odd (bv 8)) (flag (bv 1)) (o any) (j (bv 64)) (k (bv 64)))
+	(let zero (const 64 0)) (let none (ref_empty)) (let is (any-eq o none)) (let first (int_eq k zero))
+	(branch is
+		((jump step (t u last buf x sum m odd flag)))
+		((let w (any-read-octets 64 o zero)) (let r8 (int_trunc 8 w)) (let r (int_zext 64 r8)) (let has (int_ltu k r))
+			(branch first
+				((jump step (t u last buf x sum m odd flag)))
+				((branch has
+					((let d (any-read-slot t j)) (any-write-slot o k d) (jump step (t u last buf x sum m odd flag)))
+					((jump step (t u last buf x sum m odd flag)))))))))
+
+# k objects from o on, each by the last slot of the one before; then the code of the last one
+(block walk ((t any) (u any) (last any) (buf (bv 64)) (x (bv 64)) (sum (bv 64)) (m (bv 64)) (odd (bv 8)) (flag (bv 1)) (o any) (k (bv 64)))
+	(let zero (const 64 0)) (let one (const 64 1)) (let none (ref_empty)) (let is (any-eq o none))
+	(branch is
+		((jump step (t u last buf x sum m odd flag)))
+		((let w (any-read-octets 64 o zero)) (let r8 (int_trunc 8 w)) (let r (int_zext 64 r8)) (let b (int_lshr 8 w))
+			(let eight (const 64 8)) (let e (int_sub b eight)) (let y (any-read-octets 64 o e)) (let sum1 (int_shl 1 sum)) (let sum2 (int_add sum1 y))
+			(let sum3 (int_add sum2 w)) (let leaf (int_eq r zero)) (let stop (int_eq k zero)) (let s (int_sub r one)) (let k1 (int_sub k one)) (let single (int_eq s zero))
+			(branch leaf
+				((jump step (t u last buf x sum3 m odd flag)))
+				((branch stop
+					((jump call (t u last buf x sum3 m odd flag o)))
+					((branch single
+						((jump call (t u last buf x sum3 m odd flag o)))
+						((let next (any-read-slot o s)) (jump walk (t u last buf x sum3 m odd flag next k1)))))))))))
+(block call ((t any) (u any) (last any) (buf (bv 64)) (x (bv 64)) (sum (bv 64)) (m (bv 64)) (odd (bv 8)) (flag (bv 1)) (o any))
+	(let zero (const 64 0)) (let f (any-read-slot o zero))
+	(let c (cast (code any any any (bv 64) (bv 64) (bv 64) (bv 64) (bv 8) (bv 1)) f))
+	(jump-indirect c (t u last buf x sum m odd flag)))
+(block seen-one ((t any) (u any) (last any) (buf (bv 64)) (x (bv 64)) (sum (bv 64)) (m (bv 64)) (odd (bv 8)) (flag (bv 1)))
+	(let s (int_zext 64 flag)) (let sum1 (int_add sum s)) (jump step (t u last buf x sum1 m odd flag)))
+(block seen-two ((t any) (u any) (last any) (buf (bv 64)) (x (bv 64)) (sum (bv 64)) (m (bv 64)) (odd (bv 8)) (flag (bv 1)))
+	(let two (const 64 2)) (let sum1 (int_add sum two)) (jump step (t u last buf x sum1 m odd flag)))
+
+(block full ()
+	(let two (const 64 2)) (linux_amd64_exit two))

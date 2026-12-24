@@ -60,7 +60,7 @@
 			#"(obl_matched X /\ Z = sxd_cons U (sxd_prog (ol_blocks X))) /\ pr b (pr s k) e. yod_prog X -> E. r E. t ((sx_isList__OTy r /\ s = sxd_from1 (yod_ty r)) /\ pr (ms b) (obl_loweredOf r t) e. Z)"
 			`(!! opsUse b1 (La1i ,V) (Lmpd (Lsyl (!! obl_matchedAt b1 r t ,V) (iand (Lsyl anl anl) (sylc xElL (Lsyl xEq1 (opsSym anr)) anlr)))
 				(!! eximd r (!! eximd t (exp (iand anrl (sylc xElL (Lsyl xEq1 (Lsyl Tsuceq anlr)) anrr))))))))
-		(theorem F obl_wordOf ((P D B V class) (bound w set) (hB #"xSet B") (hV #"xSet V")) #"yb_layout P D /\ pr B V e. P -> E. w (pr B w e. D /\ word_below word_mod64 w)"
+		(theorem F obl_blockWord ((P D B V class) (bound w set) (hB #"xSet B") (hV #"xSet V")) #"yb_layout P D /\ pr B V e. P -> E. w (pr B w e. D /\ word_below word_mod64 w)"
 			`(sylc ,(of-names '((b1 hB) (v1 hV)) '(imp LAYOUT (imp (wcel (pr b1 v1) P) (ex w (and (wcel (pr b1 w) D) BELOW)))) '(!! abpD_layoutB b1 v1 w)) anl anr))
 		(theorem F obl_wordBits((w set)) #"word_below word_mod64 w -> yb_bits u40 w"
 			`(iand (La1i (iani (iani ,(bkM-nat 64) ,(bkM-lt 0 64)) (ordIrrefl ,(bkM-nat 64)))) (iand (Lsyl indNatCv anl) (Lsyl (bi2i (ordLtCongR abp_pow64)) anr))))
@@ -68,7 +68,7 @@
 			#"(obl_matched X /\ Z = sxd_cons U (sxd_prog (ol_blocks X))) /\ yb_layout Z D -> pr b (pr s k) e. yod_prog X -> E. r E. w E. j (((sx_isList__OTy r /\ s = sxd_from1 (yod_ty r)) /\ obl_entry (obl_words X D) (pr s b) w) /\ (pr (ms b) (pr (sxd_from1 (sxd_ty (obl_sig r))) j) e. Z /\ pr (ms b) w e. D))"
 			(let* ((entry (λ (d) `(Lsyl obl_wordsI (iand ,(pth (at d 2) 'anl 'anl) (iand (sylc xElL (sylc xPairEq ,same (Lsyl xEq1 ,(pth (at d 2) 'anl 'anr))) ,(at d 1)) anrl))))))
 				`(exp (Lmpd (Lsyl (!! obl_matchedAtS r1 t) (iand (Lsyl anl anl) anr)) ,(elim '(r1 t)
-					`(Lmpd (Lsyl (!! obl_wordOf w1 obl_msSet ,lowered-set) (iand ,(pth (up 2) 'anr) anrr)) ,(elim '(w1)
+					`(Lmpd (Lsyl (!! obl_blockWord w1 obl_msSet ,lowered-set) (iand ,(pth (up 2) 'anr) anrr)) ,(elim '(w1)
 						(put-names '() `((r ,V) (w ,V) (j sxd_trSet)) (λ (lf eq) (lf
 							'(and (and (and (sx_isList__OTy r) (= s (sxd_from1 (yod_ty r)))) (obl_entry (obl_words X D) (pr s b) w)) (and (wcel (pr (ms b) (pr (sxd_from1 (sxd_ty (obl_sig r))) j)) Z) (wcel (pr (ms b) w) D)))
 							`(iand (iand ,(pth (at 3 2) 'anl) (iand (Lsyl obl_wordBits anrr) (sylc xElL (Lsyl xEq1 (Lsyl xEq1 (opsSym ,(pth (at 3 2) 'anl 'anr)))) ,(entry 3))))

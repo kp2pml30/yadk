@@ -1,0 +1,34 @@
+import "room.mm0";
+import "stores.mm0";
+--| A word `y` with the content `x`: what is below `C` stays; an object has its copy's address in the word below octet 0, or its counts
+theorem cgc_sendLow (L C A I F: class) (x y: set): $ (cgc_low L I C /\ cgc_addrs I A) /\ cgc_map I F ->
+  obl_any L A x y /\ paLT y C -> obl_any L F x y $;
+theorem cgc_sendOld (U L C A I F O P T E X Y S G: class) (x y: set) {z h: set}: $ cgc_inv U L C A I F O P T E X Y S G ->
+  obl_any L A x y /\ ~ paLT y C ->
+  E. z E. h ((pAdd z u8 = y /\ cgc_word U z h) /\ (paLT h u8000000000000000 -> obl_any L F x h)) $;
+--| Else it gets a copy at `n` of 2 words, in 3 stores
+theorem cgc_sendNew (L C A I F O P T E X Y S G: class) (U x y z h: set) {r b c n g u v w: set}:
+  $ cgc_inv U L C A I F O P T E X Y S G ->
+  (obl_any L A x y /\ ~ paLT y C) /\ ((pAdd z u8 = y /\ cgc_word U z h) /\ ~ paLT h u8000000000000000) ->
+  E. r E. b E. c E. n E. g ((((cgc_head r b h /\ cgc_round b c) /\ (pAdd (pAdd G u8) (pMul u8 r) = n /\ pAdd n c = g)) /\ ~ paLT E g) /\
+    E. u E. v E. w ((mem_raw_storeRel U G u8 y u /\ (mem_raw_storeRel u (pAdd G u8) u8 h v /\ mem_raw_storeRel v z u8 n w)) /\
+      (cgc_inv w L C A I (yb_set F y n) O P T E X Y S g /\ obl_any L (yb_set F y n) x n))) $;
+--| The word at `z` is in the old half, and none of the slots of an object that has a copy
+theorem cgc_sendOff (U L C A I F O P T E X Y S G: class) (x y z h: set): $ cgc_inv U L C A I F O P T E X Y S G ->
+  (obl_any L A x y /\ ~ paLT y C) /\ (pAdd z u8 = y /\ cgc_word U z h) -> pNat z /\ (~ paLT z O /\ ~ paLT P (pAdd z u8)) $;
+theorem cgc_sendClear (U L C A I F O P T E X Y S G M Q R K Z: class) (x y z h: set):
+  $ cgc_inv U L C A I F O P T E X Y S G /\ cgc_hole I F X Y M Q R K Z ->
+  (obl_any L A x y /\ ~ paLT y C) /\ (pAdd z u8 = y /\ cgc_word U z h) -> obl_clear Q (pMul u8 R) z u8 $;
+--| A store to the copy that is being filled, or outside both halves
+theorem cgc_invStore (U L C A I F O P T E X Y S G Q H U2: class): $ cgc_inv U L C A I F O P T E X Y S G ->
+  pNat Q /\ (obl_within Q u8 X Y \/ cgc_off Q u8 O P /\ cgc_off Q u8 T E) -> mem_raw_storeRel U Q u8 H U2 ->
+  cgc_inv U2 L C A I F O P T E X Y S G $;
+--| The words of a sweep: a store elsewhere, more copies, and the next word
+theorem cgc_sweepStore (U L A F Q D Z N J B H U2: class): $ cgc_sweep U L A F Q D Z J /\ cgc_fills Z N ->
+  ((pNat Q /\ pNat D) /\ (pNat N /\ pNat B)) /\ (obl_clear Q (pMul u8 N) B u8 /\ obl_clear D (pMul u8 N) B u8) ->
+  mem_raw_storeRel U B u8 H U2 -> cgc_sweep U2 L A F Q D Z J $;
+theorem cgc_sweepMore (U L A F Q D Z J V N: class) {n: set}: $ cgc_sweep U L A F Q D Z J /\ ~ E. n pr V n e. F ->
+  cgc_sweep U L A (yb_set F V N) Q D Z J $;
+theorem cgc_sweepNext (U L A F Q D Z N U2: class) (J x y: set): $ cgc_sweep U L A F Q D Z J /\ cgc_fills Z N ->
+  ((pNat Q /\ pNat D) /\ (pNat N /\ pr J x e. Z)) /\ (Q = D \/ obl_clear Q (pMul u8 N) D (pMul u8 N)) ->
+  obl_any L F x y /\ mem_raw_storeRel U (pAdd D (pMul u8 J)) u8 y U2 -> cgc_sweep U2 L A F Q D Z (ms J) $;

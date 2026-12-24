@@ -1,0 +1,19 @@
+import "fill.mm0";
+--| A block with `V` names, all in objects
+def lz_allAny (S V: class) (.x .t: set): wff = $ A. x A. t (pr x t e. S <-> paLT x V /\ t = yo_any) $;
+--| `J` reads the slots from `I` to below `V` into their names, and goes on in `E`
+def lz_loadRow (V E I T: class) (.n .k: set): wff = $ E. n ((T = pr n E /\ n = V) \/ E. k ((T = pr n (yb_let (lz_free V) (yb_const u40 n)
+  (yb_let (lz_free n) (yo_readSlot u1 (lz_free V)) k)) /\ paLT n V) /\ pr (ms n) k e. I)) $;
+def lz_loadRule (V E: class) (.i .y: set): class = $ relationClass i y (lz_loadRow V E i y) $;
+def lz_loads (V E I J: class): wff = $ sx_ind (lz_loadRule V E) (pr I J) $;
+--| The body of a lambda, entered with the continuation `Q`, `rt` and the environment `X`
+theorem lz_bodyStarts (U I T P R Y C L S K J H M Z X E Q D: class) {g: set} (hJ: $ xSet J $) (hH: $ xSet H $) (hM: $ xSet M $) (hZ: $ xSet Z $)
+  (hX: $ xSet X $) (hE: $ xSet E $) (hQ: $ xSet Q $) (hD: $ xSet D $):
+  $ (lz_allAny S u2 /\ lz_runs U I T P R Y C L u2 S K J) /\ (lz_world U Y C L H M Z /\ (lz_env Y C H X E /\ lz_cont Y C H Q D)) ->
+    skr_run I T P R H M (lz_anys3 Q Z X) (yb_let u4 (yo_toAny u1) J) (pr (ll_run (ll_entry E D) K) (pr g g)) $;
+--| The rest behind a continuation, entered with its object `Q`, `rt` and the value `X`
+theorem lz_restStarts (U I T P R Y C L V S K F J H M Z X W B Q D: class) {g x t: set} (hF: $ xSet F $) (hJ: $ xSet J $) (hH: $ xSet H $)
+  (hM: $ xSet M $) (hZ: $ xSet Z $) (hX: $ xSet X $) (hW: $ xSet W $) (hB: $ xSet B $) (hQ: $ xSet Q $) (hD: $ xSet D $):
+  $ ((lz_allAny S V /\ lz_runs U I T P R Y C L V S K F) /\ (lz_loads V F u1 J /\ ((pNat V /\ ~ V = mz) /\ paLT V word_mod64))) /\
+      ((lz_world U Y C L H M Z /\ lz_rep Y C H X W) /\ ((pNat B /\ lz_cont Y C H Q (pr B D)) /\ A. x (paLT x V <-> E. t pr x t e. lz_wants D))) ->
+    skr_run I T P R H M (lz_anys3 Q Z X) J (pr (ll_run (ll_resume D W) K) (pr g g)) $;

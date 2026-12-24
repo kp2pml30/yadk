@@ -13,6 +13,7 @@
 		((integer? d) (if (< d 0) (cons 9 (- -1 d)) (cons 8 d)))
 		((symbol? d) (cons 10 (text->chars (symbol->string d))))
 		((string? d) (ilist 11 (cons 10 (text->chars "utf8")) 4 'seq (string->bytes d)))
+		((bytevector? d) (ilist 4 'seq (bytevector->list d)))
 		((pair? d) (tail d))
 		(else (list 'other d))))
 (define (theirs octets) (let ((l (read-ll (bytes->string octets)))) (and l (tuple (force-ll l)))))
@@ -32,7 +33,8 @@
 	(string->bytes (fold (λ (t i) (str t (pick (* 2 i) tokens) (pick (+ 1 (* 2 i)) gaps))) "" (iota 0 1 (+ 1 (modulo s 9))))))
 
 (define (main sys)
-	(lets ((args (cdr (command-line sys))) (seed (string->number (car args) 10)) (count (string->number (cadr args) 10)) (fs (sys-fs sys)))
+	# `mix` adds its arguments, so that seeds side by side would have the same texts
+	(lets ((args (cdr (command-line sys))) (seed (mix (string->number (car args) 10) 0)) (count (string->number (cadr args) 10)) (fs (sys-fs sys)))
 		(define wrong
 			(fold
 				(λ (n f)

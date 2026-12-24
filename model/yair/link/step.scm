@@ -105,7 +105,7 @@
 									(el-ex '(n1 x1) (leaf (clash 1 0 same (rest (pS (num 0) V V)))))
 									(el-ex '(n1 z1)
 										(el-and
-											(el-or (el-ex '(a1 b1 w1 x1 y1) (el-and (el-or (no 1 4) (no 1 4) (no 1 4) (no 1 4))))
+											(el-or (el-ex '(a1 b1 w1 x1 y1) (el-and (apply el-or (map (λ (_) (no 1 4)) (iota 0 1 7)))))
 												(el-ex '(a1 k1 w1 x1) (el-and (el-or (no 1 4) (no 1 4) (no 1 4) (no 1 4)))))))))
 							(el-and2
 								(el-ex '(a1 o1 k1 r1 b1 s1 d1)
@@ -116,8 +116,10 @@
 											(el-and (el-ex '(i1 p1 c1 x1) (el-and (el-or (no 10 5) (el-ex '(n1 e1) (no 10 5))))))))))
 							(el-and2
 								(el-or (el-and2 (el-ex '(a1 p1 k1 b1 x1) (el-and (el-or (no 2 4) (no 2 4) (no 2 4)))))
-									(el-ex '(n1 c1 r1)
-										(el-and (el-or (el-ex '(f1 a1 x1 p1) (el-and (el-or (no 4 4) (no 4 4)))) (no 4 3)))))))))))
+									(el-or
+										(el-ex '(n1 c1 r1)
+											(el-and (el-or (el-ex '(f1 a1 x1 p1) (el-and (el-or (no 4 4) (no 4 4)))) (no 4 3))))
+										(el-ex '(f1 a1 n1 x1 p1 c1 r1) (el-and (el-or (no 16 3) (no 16 3))))))))))))
 
 		(define addr-set (pS (num 0) (num 1) V))
 		(theorem F yoIndTo ((g c a b c1 a1 b1 set))

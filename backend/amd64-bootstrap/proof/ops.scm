@@ -13,9 +13,11 @@
 		(define F
 			(congr-lemmas F
 				'((yb_int2 4 #t) (yb_int1 4 #t) (yb_sub 2 #f) (yb_eq 2 #f) (yb_ltu 2 #f) (yb_zext 2 #f) (yb_trunc 2 #f) (yb_shl 2 #f)
-					(yb_lshr 2 #f) (yb_const 2 #f) (yb_addr 1 #f) (yb_code 1 #f) (code_ptr_word 1 #f) (code_ptr_code 2 #f)
+					(yb_lshr 2 #f) (yb_mul 2 #f) (yb_divu 2 #f) (yb_remu 2 #f)
+					(yb_const 2 #f) (yb_addr 1 #f) (yb_code 1 #f) (code_ptr_word 1 #f) (code_ptr_code 2 #f)
 					(yb_blockAt 5 #t) (mem_raw_load 2 #f) (mem_raw_store 3 #f) (mem_raw_forget 2 #f) (mem_raw_forgetRel 4 #t)
-					(linux_amd64_read 3 #f) (linux_amd64_write 3 #f) (linux_amd64_mmap 1 #f) (wcel 2 #t) (paLT 2 #t) (pMul 2 #f))))
+					(linux_amd64_read 3 #f) (linux_amd64_write 3 #f) (linux_amd64_mmap 1 #f)
+					(wasip1_read 3 #f) (wasip1_write 3 #f) (wasip1_readRel 7 #t) (wasip1_writeRel 6 #t) (wcel 2 #t) (paLT 2 #t) (pMul 2 #f))))
 		(define m '(La1i mEqId))
 		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
 		(define (at d i) (if (= d i) 'anr (list 'Lsyl 'anr (up (- d i)))))
@@ -62,19 +64,31 @@
 		(theorem F pub abp_int2Add ((G class) (a b w x y z set))
 			#"(yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ paRem (pAdd x y) (pow2 w) z -> yb_int2 (yb_add a b) G w z"
 			(witN '(a1 b1 w1 x1 y1) (at2 (λ (lf eq)
-				(dis 0 4 `(iand ,(eq '(yb_add a b)) (iand ,(eq 'w) ,(lf '(paRem (pAdd x y) (pow2 w) z) 'anr))))))))
+				(dis 0 7 `(iand ,(eq '(yb_add a b)) (iand ,(eq 'w) ,(lf '(paRem (pAdd x y) (pow2 w) z) 'anr))))))))
 		(theorem F pub abp_int2Sub ((G class) (a b w x y z set))
 			#"(yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ paRem (pAdd z y) (pow2 w) x -> yb_int2 (yb_sub a b) G w z"
 			(witN '(a1 b1 w1 x1 y1) (at2 (λ (lf eq)
-				(dis 1 4 `(iand ,(eq '(yb_sub a b)) (iand ,(eq 'w) ,(lf '(paRem (pAdd z y) (pow2 w) x) 'anr))))))))
+				(dis 1 7 `(iand ,(eq '(yb_sub a b)) (iand ,(eq 'w) ,(lf '(paRem (pAdd z y) (pow2 w) x) 'anr))))))))
 		(theorem F pub abp_int2Eq ((G class) (a b w x y z set))
 			#"(yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ (x = y /\ z = u1 \/ ~ x = y /\ z = mz) -> yb_int2 (yb_eq a b) G u1 z"
 			(witN '(a1 b1 w1 x1 y1) (at2 (λ (lf eq)
-				(dis 2 4 `(iand ,(eq '(yb_eq a b)) (iand ,m ,(lf '(or (and (= x y) (= z u1)) (and (not (= x y)) (= z mz))) 'anr))))))))
+				(dis 2 7 `(iand ,(eq '(yb_eq a b)) (iand ,m ,(lf '(or (and (= x y) (= z u1)) (and (not (= x y)) (= z mz))) 'anr))))))))
 		(theorem F pub abp_int2Ltu ((G class) (a b w x y z set))
 			#"(yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ (paLT x y /\ z = u1 \/ ~ paLT x y /\ z = mz) -> yb_int2 (yb_ltu a b) G u1 z"
 			(witN '(a1 b1 w1 x1 y1) (at2 (λ (lf eq)
-				(dis 3 4 `(iand ,(eq '(yb_ltu a b)) (iand ,m ,(lf '(or (and (paLT x y) (= z u1)) (and (not (paLT x y)) (= z mz))) 'anr))))))))
+				(dis 3 7 `(iand ,(eq '(yb_ltu a b)) (iand ,m ,(lf '(or (and (paLT x y) (= z u1)) (and (not (paLT x y)) (= z mz))) 'anr))))))))
+		(theorem F pub abp_int2Mul ((G class) (a b w x y z set))
+			#"(yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ paRem (pMul x y) (pow2 w) z -> yb_int2 (yb_mul a b) G w z"
+			(witN '(a1 b1 w1 x1 y1) (at2 (λ (lf eq)
+				(dis 4 7 `(iand ,(eq '(yb_mul a b)) (iand ,(eq 'w) ,(lf '(paRem (pMul x y) (pow2 w) z) 'anr))))))))
+		(theorem F pub abp_int2Divu ((G class) (a b w x y z set))
+			#"(yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ word_div x y z -> yb_int2 (yb_divu a b) G w z"
+			(witN '(a1 b1 w1 x1 y1) (at2 (λ (lf eq)
+				(dis 5 7 `(iand ,(eq '(yb_divu a b)) (iand ,(eq 'w) ,(lf '(word_div x y z) 'anr))))))))
+		(theorem F pub abp_int2Remu ((G class) (a b w x y z set))
+			#"(yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ paRem x y z -> yb_int2 (yb_remu a b) G w z"
+			(witN '(a1 b1 w1 x1 y1) (at2 (λ (lf eq)
+				(dis 6 7 `(iand ,(eq '(yb_remu a b)) (iand ,(eq 'w) ,(lf '(paRem x y z) 'anr))))))))
 		(define (int1 i r) (witN '(a1 k1 w1 x1) (λ (lf eq) `(iand ,(lf '(yb_at G a (yb_bv w) x) 'anl) ,(dis i 4 (r lf eq))))))
 		(theorem F pub abp_int1Zext ((G class) (a k w x set))
 			#"yb_at G a (yb_bv w) x /\ ~ paLT k w -> yb_int1 (yb_zext k a) G k x"
@@ -127,20 +141,35 @@
 					(iand ,(lf '(yb_at G b (yb_bv u40) x) 'anr 'anl) (iand ,(lf '(mem_raw_forgetRel M p x M2) 'anr 'anr) ,m))))))
 		# a call of read or write, R its own disjunct
 		(define (sys r)
-			(named `(orrd ,(wit* '(n1 c1 r1 f1 a1 x1 p1) (λ (lf eq)
+			(named `(orrd (orld ,(wit* '(n1 c1 r1 f1 a1 x1 p1) (λ (lf eq)
 				(ex '(n1 c1 r1)
 					`(iand (iand ,(lf '(yb_at G n (yb_bv u40) c) 'anl 'anr) ,(eq '(pr (yb_bv u40) r)))
 						(orld ,(ex '(f1 a1 x1 p1)
 							`(iand (iand ,(lf '(yb_at G f (yb_bv u40) x) 'anl 'anl 'anl) ,(lf '(yb_at G a (yb_bv u40) p) 'anl 'anl 'anr))
-								,(r lf eq)))))))))))
+								,(r lf eq))))))))))))
+		(define (read-by op rel) (λ (lf eq) `(orld (iand ,(eq op) ,(lf rel 'anr)))))
+		(define (write-by op rel) (λ (lf eq) `(orrd (iand ,(eq op) (iand ,(lf rel 'anr) ,m)))))
 		(theorem F pub abp_opRead ((P L G M M2 E class) (f a n x p c r set))
 			#"((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ linux_amd64_readRel M x p c r M2 E -> yb_op P L (linux_amd64_read f a n) G M (pr (yb_bv u40) r) M2 E"
-			(sys (λ (lf eq) `(orld (iand ,(eq '(linux_amd64_read f a n)) ,(lf '(linux_amd64_readRel M x p c r M2 E) 'anr))))))
+			(sys (read-by '(linux_amd64_read f a n) '(linux_amd64_readRel M x p c r M2 E))))
 		(theorem F pub abp_opWrite ((P L G M E class) (f a n x p c r set))
 			#"((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ linux_amd64_writeRel M x p c r E -> yb_op P L (linux_amd64_write f a n) G M (pr (yb_bv u40) r) M E"
-			(sys (λ (lf eq) `(orrd (iand ,(eq '(linux_amd64_write f a n)) (iand ,(lf '(linux_amd64_writeRel M x p c r E) 'anr) ,m))))))
+			(sys (write-by '(linux_amd64_write f a n) '(linux_amd64_writeRel M x p c r E))))
+		# a call of WASIp1, R its own disjunct
+		(define (fd r)
+			(named `(orrd (orrd ,(wit '(f1 a1 n1 x1 p1 c1 r1) (λ (lf eq)
+				`(iand
+					(iand ,(lf '(and (yb_at G f (yb_bv u40) x) (yb_at G a (yb_bv u40) p)) 'anl 'anl)
+						(iand ,(lf '(yb_at G n (yb_bv u40) c) 'anl 'anr) ,(eq '(pr (yb_bv u40) r))))
+					,(r lf eq))))))))
+		(theorem F pub abp_opFdRead ((P L G M M2 E class) (f a n x p c r set))
+			#"((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ wasip1_readRel M x p c r M2 E -> yb_op P L (wasip1_read f a n) G M (pr (yb_bv u40) r) M2 E"
+			(fd (read-by '(wasip1_read f a n) '(wasip1_readRel M x p c r M2 E))))
+		(theorem F pub abp_opFdWrite ((P L G M E class) (f a n x p c r set))
+			#"((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ wasip1_writeRel M x p c r E -> yb_op P L (wasip1_write f a n) G M (pr (yb_bv u40) r) M E"
+			(fd (write-by '(wasip1_write f a n) '(wasip1_writeRel M x p c r E))))
 		(theorem F pub abp_opMmap ((P L G M M2 class) (n c r set))
 			#"yb_at G n (yb_bv u40) c /\ linux_amd64_mmapRel M c r M2 -> yb_op P L (linux_amd64_mmap n) G M (pr (yb_bv u40) r) M2 mz"
-			(named `(orrd ,(wit '(n1 c1 r1) (λ (lf eq)
+			(named `(orrd (orld ,(wit '(n1 c1 r1) (λ (lf eq)
 				`(iand (iand ,(lf '(yb_at G n (yb_bv u40) c) 'anl) ,(eq '(pr (yb_bv u40) r)))
-					(orrd (iand ,(eq '(linux_amd64_mmap n)) (iand ,(lf '(linux_amd64_mmapRel M c r M2) 'anr) ,m)))))))))))
+					(orrd (iand ,(eq '(linux_amd64_mmap n)) (iand ,(lf '(linux_amd64_mmapRel M c r M2) 'anr) ,m))))))))))))

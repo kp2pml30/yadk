@@ -69,7 +69,8 @@
 										(!! eximd n (exp (iand
 											(mpbird (Lsyl abl_opOf (La1i sxd_opForget)) (Lsyl (!! abl_opForgets p q) (iand ,(pth 'anl 'anr 'anl) (iand ,(pth 'anl 'anr 'anr 'anl) ,(pth 'anr 'anl)))))
 											(orrd (iand (La1i sx_headNode) ,(pth 'anr 'anr)))))))))))))
-						(else `(sylc absurd (La1i (!! abl_namedNot t u)) (Lsyl ,(cat "abl_named" name) (iand ,types ,(pth 'anr 'anr))))))))))
+						(else `(sylc absurd (La1i (!! abl_namedNot t u)) (Lsyl ,(cat "abl_named" name) (iand ,types ,(pth 'anr 'anr)))))))
+					(pth 'anr 'anr 'anl 'anr))))
 
 		# -- The code
 
