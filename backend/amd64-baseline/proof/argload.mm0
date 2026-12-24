@@ -10,7 +10,7 @@ def abj_loadEnd (N C V E L T J Q R K X D S H: class) {.q: set}: wff =
 def abj_loadAll (N C V E L T J Q R K X H: class) {.d .s: set}: wff =
   $ A. d A. s ((abl_cells u1000 K H /\ abj_frees d) /\ (abj_zip X d (abj_regs L Q R K s) /\ abj_loadEnd N C V E L T J Q R K X d s H) ->
     abl_does N C V E L T (bl_loads Q X d J) s H) $;
-theorem abj_loadAt (N C V E L T J Q R K X H D: class) (s: set): $ abj_loadAll N C V E L T J Q R K X H /\ ws_isSet D ->
+theorem abj_loadsAt (N C V E L T J Q R K X H D: class) (s: set): $ abj_loadAll N C V E L T J Q R K X H /\ ws_isSet D ->
   ((abl_cells u1000 K H /\ abj_frees D) /\ (abj_zip X D (abj_regs L Q R K s) /\ abj_loadEnd N C V E L T J Q R K X D s H) ->
     abl_does N C V E L T (bl_loads Q X D J) s H) $;
 theorem abj_loadsDo (N C V E L T J Q R K X: class) (h: set): $ (sx_isPlaces Q /\ ws_isSet J) ->

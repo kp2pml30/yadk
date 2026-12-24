@@ -19,9 +19,9 @@
 
 		(def F abj_kept ((D S P class) (dummy n set)) wff #"A. n (abj_out n D -> x_reg P n = x_reg S n)")
 		(theorem F abj_keptIs ((D S P class) (bound n set)) "abj_kept D S P <-> A. n (abj_out n D -> x_reg P n = x_reg S n)" 'biid)
-		(theorem F abj_keptCg ((D S P A B class)) "A = B -> ((abj_out A D -> x_reg P A = x_reg S A) <-> (abj_out B D -> x_reg P B = x_reg S B))" '(:steps (by congr)))
+		(theorem F abj_keptOf ((D S P A B class)) "A = B -> ((abj_out A D -> x_reg P A = x_reg S A) <-> (abj_out B D -> x_reg P B = x_reg S B))" '(:steps (by congr)))
 		(theorem F pub abj_keptAt ((D S P N class)) #"abj_kept D S P /\ (xSet N /\ abj_out N D) -> x_reg P N = x_reg S N"
-			`(Lmpd (Lsyl anr anr) (!! opsUse n (Lsyl anl anr) (mpbid (Lsyl abj_keptCg anr) (Lsyl (!! eal n) (Lsyl (bi1i (!! abj_keptIs n)) ,(pth 'anl 'anl)))))))
+			`(Lmpd (Lsyl anr anr) (!! opsUse n (Lsyl anl anr) (mpbid (Lsyl abj_keptOf anr) (Lsyl (!! eal n) (Lsyl (bi1i (!! abj_keptIs n)) ,(pth 'anl 'anl)))))))
 		(theorem F pub abj_keptSame ((D S class)) "abj_kept D S S" '(!! ax_gen n (La1i mEqId)))
 
 		# -- What the code J behind the loads may count on, from the registers S and the memory H
@@ -38,7 +38,7 @@
 		(def F abj_loadAll ((N C V E L T J Q R K X H class) (dummy d s set)) wff (s "A. d A. s " (run "X" "d" "s" "H")))
 		(theorem F abj_loadAllCg ((N C V E L T J Q R K X Y H class)) (s "X = Y -> (abj_loadAll " ps " X H <-> abj_loadAll " ps " Y H)") '(:steps (by congr)))
 		(theorem F abj_loadRunCg ((N C V E L T J Q R K X H D I A B class)) (s "D = I /\\ A = B -> (" (run "X" "D" "A" "H") " <-> " (run "X" "I" "B" "H") ")") '(:steps (by congr)))
-		(theorem F pub abj_loadAt ((N C V E L T J Q R K X H D class) (s set)) (s "abj_loadAll " ps " X H /\\ ws_isSet D -> " (run "X" "D" "s" "H"))
+		(theorem F pub abj_loadsAt ((N C V E L T J Q R K X H D class) (s set)) (s "abj_loadAll " ps " X H /\\ ws_isSet D -> " (run "X" "D" "s" "H"))
 			(let ((cg (λ (d a) `(Lsyl abj_loadRunCg (iand ,d ,a)))))
 				`(!! opsUse j anr (mpbid ,(cg 'anr same) (Lsyl (Lsyl (!! get b (bi1d ,(cg same new))) (!! get i (bi1d (!! aleqd b ,(cg new same))))) ,(pth 'anl 'anl))))))
 
@@ -109,7 +109,7 @@
 			`(Lmpd (iand (iand ,(c k 'anl 'anr 'anl 'anl) ,(snd (frees-of k)))
 					(iand (Lsyl abj_regsLate (iand (iand ,(pth (frees-of k) 'anl 'anr) ,one) (Lsyl abj_zipTail (iand ,(typed-of k) ,(zip-of k)))))
 						(Lsyl (!! abj_loadNext q n u) (iand (iand (iand ,(typed-of k) ,(c k 'anl 'anr 'anr 'anr)) (iand ,(pth (frees-of k) 'anl 'anr) ,one)) ,put))))
-				(Lsyl abj_loadAt (iand ,(c k 'anl 'anl 'anr) (La1i xSetS)))))
+				(Lsyl abj_loadsAt (iand ,(c k 'anl 'anl 'anr) (La1i xSetS)))))
 		(define does (s "abl_does N C V E L T (bl_loads Q " full " J) s h"))
 		(theorem F abj_loadHere ((N C V E L T J Q R K class) (x l d t s h set) (bound q n u set)) (s step " /\\ " in-reg " -> " does)
 			`(mpbird (Lsyl abl_doesOf ,(code 0 '(Lsyl ws_ifT anr)))
