@@ -25,8 +25,13 @@
 		(state! block-count (+ (state block-count) 1))))
 # the words of the list from K on are only paid for
 (macro (all-zero k) (loop zeros ((i k)) (when (< i (item e)) (wanted (= (item-word i) 0) not-zero) (zeros (+ i 1)))))
-# the record has a word for each of the N names besides the K of its list, as they go to the next block
-(macro (a-charge k n) (begin (wanted (>= (item e) k) bad-list) (wanted (= (- (item e) k) n) bad-list) (all-zero k)))
+# the list has K of the N names, then a word for each of the N, as they go to the next block
+(macro (a-charge k n)
+	(begin
+		(wanted (>= (item e) k) bad-list)
+		(wanted (= (- (item e) k) n) bad-list)
+		(loop saved ((i 0)) (when (< i k) (wanted (< (item-word i) n) bad-name) (saved (+ i 1))))
+		(all-zero k)))
 
 # -- What is pushed; X and Y are free names
 
@@ -49,7 +54,7 @@
 (macro (rest-of o y z u i) (push-long o (- (item e) 1) (item a) y z u i (+ (item list) 8) (item shift)))
 # the names of the list to the slots of 1 from v on; d is free
 (lowering row-fill 2 (A)
-	(begin (when (!= (item e) 0) (a-lisp-name (item-word 0))))
+	(begin)
 	(if (= (item e) 0) ()
 		((put-slot 1 (item v) (item d) (+ (item-word 0) 3)) (rest-of op-fill 0 0 (item d) (+ (item v) 1))))
 	(jump next (A)))

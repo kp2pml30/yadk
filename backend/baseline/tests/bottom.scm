@@ -220,7 +220,8 @@
 	(list
 		# a charge that is too short; a block that isn't there; too many arguments; a list with too few names, and with one that is not set
 		(in-body 7 '(65 0 1 2 1 0 0 2 0)) (in-body 4 '(65 0 2 2 9 0 0 2 0 0)) (in-body 8 (list 65 0 2 2 1 0 0 (expt 2 28) 0 0))
-		(in-body 7 '(68 0 4 2 1 0 0 3 0 0 0 0)) (in-body 5 '(68 0 3 2 1 0 0 1 7 0 0)) (in-body 7 '(71 0 2 0 0 1 0 3 0 0))
+		(in-body 7 '(68 0 4 2 1 0 0 3 0 0 0 0)) (in-body 5 '(68 0 3 2 1 0 0 1 7 0 0)) (in-body 5 '(68 0 3 2 1 0 0 1 2 0 0))
+		(in-body 5 '(71 0 4 0 0 1 0 2 1 2 0 0)) (in-body 7 '(71 0 2 0 0 1 0 3 0 0))
 		(in-body 8 (list 66 0 2 2 0 0 0 (expt 2 27) 0 0)) (in-body 8 (list 63 0 0 2 0 (expt 2 27) 0 0)) (in-body 5 '(62 0 0 3 0 0 0 0))
 		# 8 octets need 2 words; a word that no small value has
 		(in-start 7 '(60 0 1 0 0 1 0 8 0)) (in-start 8 (list 58 0 0 0 0 1 0 (expt 2 31))) (in-start 8 '(59 0 0 0 0 1 0 16))
