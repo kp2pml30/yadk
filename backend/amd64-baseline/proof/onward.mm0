@@ -1,0 +1,18 @@
+import "knownops.mm0";
+import "letbody.mm0";
+import "bodyat.mm0";
+--| The words of the blocks are those that the code of their labels gives
+theorem abl_addrFrom (V B L Ls: class) {i b w y h n u j z: set}: $ abj_facts V B L Ls -> abl_addrOk (sxd_prog B) L Ls $;
+--| From `b`, where the bottom is at the body `J`, it runs to a state to which the process is sure to come, or is undefined
+def abl_goesOn (V B L Ls M G J: class) (b .q: set): wff = $ E. q (abp_simSilentRun (yb_step (sxd_prog B) L) b q /\
+  (run_ub (yb_step (sxd_prog B) L) q \/ abl_onBody (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) q) V B Ls M G J)) $;
+--| It is enough to show it where the bottom has a step and some process is at the body
+theorem abl_bodyBy (H: wff) (V B L Ls J: class) {m g b p i r k q: set}
+  (h: $ ((H /\ b = yb_state m g (sxd_term J)) /\ E. p pr b p e. yb_step (sxd_prog B) L) /\ E. i E. r E. k abl_atBody (x_len V) V B Ls m g J i r k ->
+    abl_goesOn V B L Ls m g J b $): $ H -> abl_bodyOk (x_len V) V B L Ls J $;
+--| There the bottom does a silent step to `c`, at the body `K`, and the process comes from the code of `J` to that of `K`
+theorem abl_onward (H: wff) (V B L Ls J K G D: class) (m b n c: set) {q i r k: set}
+  (h: $ H /\ abl_onBody (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) q) V B Ls n D K -> abl_atBody (x_len V) V B Ls m G J i r k ->
+    abl_go (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) q) (x_addr i) r k $):
+  $ H /\ ((abl_bodyOk (x_len V) V B L Ls K /\ (xSet D /\ c = yb_state n D (sxd_term K))) /\ pr b (pr mz c) e. yb_step (sxd_prog B) L) ->
+    abl_goesOn V B L Ls m G J b $;

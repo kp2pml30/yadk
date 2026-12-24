@@ -1,0 +1,88 @@
+# The value of each form of op but the system calls has the width that the backend computes for its name
+(define-library (backend amd64-baseline proof opnames)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (core form) assert-text)
+		(only (backend object proof eval) equation)
+		(only (backend object proof tac) at up pth fst snd)
+		(only (bootstrap sx lib context) tr sym mp*)
+		(only (backend amd64-bootstrap proof sx lits) nat)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(only (backend amd64-baseline proof tac) op-forms)
+		(prefix (only (backend amd64-baseline proof knownops) F) backend/amd64-baseline/proof/knownops:)
+		(prefix (only (backend amd64-baseline proof letbody) F) backend/amd64-baseline/proof/letbody:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-baseline/proof/opnames"))
+		(import-unit F backend/amd64-baseline/proof/knownops:F)
+		(import-unit F backend/amd64-baseline/proof/letbody:F)
+		(define same '(La1i mEqId))
+		(define (cat . xs) (string->symbol (string-concatenate xs)))
+
+		(define (has t w) (string-append "(V = pr " t " " w #" /\ (paLT mz (natv (ab_ty F D)) -> " t " = yb_bv (natv (ab_ty F D))))"))
+		(def F abl_named ((F D V E class) (dummy t w set)) wff (string-append #"E = mz /\ E. t E. w " (has "t" "w")))
+		(theorem F pub abl_namedIs ((F D V E class) (bound t w set)) (string-append #"abl_named F D V E <-> E = mz /\ E. t E. w " (has "t" "w")) 'biid)
+		(theorem F abl_namedOf ((F D V T U X W class)) (string-append #"T = X /\ U = W -> (" (has "T" "U") " <-> " (has "X" "W") ")") '(:steps (by congr)))
+		(theorem F abl_namedI ((F D V E T U class) (bound t w set)) (string-append #"E = mz /\ ((xSet T /\ xSet U) /\ " (has "T" "U") ") -> abl_named F D V E")
+			`(!! opsUse t ,(pth 'anr 'anl 'anl) (!! opsUse w ,(pth 'anl 'anr 'anl 'anr) (Lsyl (bi2i (!! abl_namedIs t w)) (iand ,(pth (up 2) 'anl)
+				(Lsyl (!! iex t) (Lsyl (!! iex w) (mpbird (Lsyl abl_namedOf (iand ,(at 2 1) ,(at 2 2))) ,(pth (up 2) 'anr 'anr)))))))))
+
+		# the width that `ab_ty` computes
+		(generate F (λ (env mutation)
+			(map (λ (o) (let ((vars (take '(A B C) (cadr o))))
+					(equation env (list (cat "abl_ty" (car o)) (cons 'D vars) '() `(ab_ty (,(cat "sx_b" (car o)) ,@vars) D)) 'ab_width 'nat_mul)))
+				op-forms)))
+
+		# the op NAME, with the numbers NATS, inverted for the EXS: VALUE is its value of a type by the set TYPE, and WIDTH
+		# proves the width; behind them INNER are bound inside
+		(define (named name nats exs value type set width . inner)
+			(let ((inv `(Lsyl (!! ,(cat "abl_inv" name) ,@(append exs inner)) (iand ,nats (mpbid (Lsyl abl_opOf (La1i ,(cat "sxd_op" name))) ,(pth 'anr 'anr))))))
+				`(Lmpd ,(snd inv) ,(foldr (λ (x p) `(!! opsElim ,x ,p))
+					`(exp (Lsyl (!! abl_namedI t u) (iand (Lsyl ,(snd (fst inv)) anl) (iand (iand ,type ,set) (iand ,value ,width))))) exs))))
+		# the width is by TY that whose type IS gives
+		(define (width-by name is) `(mpbird (Lsyl abl_widthOf (iand ,same (La1i ,(cat "abl_ty" name)))) (a1d ,is)))
+		(define (no-width name) `(mpbird (Lsyl abl_widthOf (iand ,same (La1i ,(cat "abl_ty" name)))) (La1i abl_noWidth)))
+		(theorem F abl_noWidth ((T class)) "paLT mz (natv sx_Z) -> T = yb_bv (natv sx_Z)" '(sylc absurd (La1i (ax_mp pZeroNat ordIrrefl)) (bi1i (ax_mp natv_Z ordLtCongR))))
+		(define (num . path) `(Lsyl natvNat ,(apply pth (cons 'anl path))))
+		(define (bv set) `(La1i (xSetP (xSetN pZeroNat) ,set)))
+		(define any '(La1i xSetS))
+		(define (add u name vars types proof)
+			(let* ((f (string-append "(sx_b" name " " vars ")")) (binders `((Z D H P L M V N E ,@(take '(A B C) (cadr (assoc name op-forms))) class))) (name (cat "abl_named" name))
+					(stmt (string-append types #" /\ (((sx_isList sxt_Bind D /\ abl_widths D H) /\ ab_fits_op " f #" Z D = sx_True) /\ yb_op P L (sxd_op " f ") H M V N E) -> abl_named " f " D V E")))
+				(put u 'decls (cons (list 'theorem name 'local (assert-text "theorem" name binders stmt) (cons proof binders)) (get u 'decls '())))))
+		(define two #"(sx_isNat A /\ sx_isNat B)")
+		(define three #"(sx_isNat A /\ (sx_isNat B /\ sx_isNat C))")
+		(define both `(iand ,(num 'anl) ,(num 'anr)))
+		(define last-two `(iand ,(num 'anr 'anl) ,(num 'anr 'anr)))
+		# in the context with the parts of the inversion: the type of the value is that of the operand Y at AT, of width A by FOP
+		(define (own-width name y at)
+			(let* ((nA (pth 'anl 'anl 'anl)) (binds (pth 'anl 'anr 'anl 'anl))
+					(as `(Lsyl anl ,(mp* 'abs_boolT (mp* 'ab_asTy nA `(Lsyl anl ,binds) y) (tr `(opsSym (La1i ,(cat "abs_fop" name))) (pth 'anl 'anr 'anl 'anr))))))
+				(width-by name `(Lsyl abj_bvCg (Lsyl abl_widthIs (iand (iand (iand ,nA ,y) ,binds) (iand ,as ,at)))))))
+		(define (of-width n) `(Lsyl abj_bvCg (opsSym ,(sxb-natv n))))
+		(define (sum name) (named name last-two '(w a b s) (pth 'anr 'anl) (bv 'xSetS) any (own-width name (pth 'anl 'anl 'anr 'anl) (pth 'anr 'anr 'anl 'anr 'anl))))
+		(define (compare name) (named name both '(w a b s) (pth 'anr 'anl) (bv `(xSetN ,(nat 1))) any (width-by name (of-width 1))))
+		(define F (add F "Const" "A B" two
+			(let ((inv `(Lsyl abl_invConst (iand ,both (mpbid (Lsyl abl_opOf (La1i sxd_opConst)) ,(pth 'anr 'anr))))))
+				`(Lsyl (!! abl_namedI t u) (iand ,(snd (fst inv)) (iand (iand ,(bv 'sxd_natvSet) (La1i sxd_natvSet)) (iand ,(snd (snd inv)) ,(width-by "Const" same))))))))
+		(define F (add F "Addr" "A" "sx_isNat A" (named "Addr" (num) '(e k w) (pth 'anr 'anr) `(La1i (xSetP (xSetN ,(nat 1)) xSetS)) any (no-width "Addr"))))
+		(define F (add F "Add" "A B C" three (sum "Add")))
+		(define F (add F "Sub" "A B C" three (sum "Sub")))
+		(define F (add F "Eq" "A B" two (compare "Eq")))
+		(define F (add F "Ltu" "A B" two (compare "Ltu")))
+		(define F (add F "Zext" "A B" two (named "Zext" both '(w s) (pth 'anr 'anl) (bv 'sxd_natvSet) any (width-by "Zext" same))))
+		(define F (add F "Trunc" "A B" two (named "Trunc" both '(w a s) (pth 'anr 'anl) (bv 'sxd_natvSet) any (width-by "Trunc" same))))
+		(define F (add F "Shl" "A B C" three
+			(named "Shl" last-two '(w a s) (pth 'anr 'anl) (bv 'xSetS) any (own-width "Shl" (pth 'anl 'anl 'anr 'anr) (pth 'anr 'anr 'anl 'anr)))))
+		(define F (add F "Lshr" "A B" two
+			(named "Lshr" both '(w a s) (pth 'anr 'anl) (bv 'xSetS) any `(mpbird (Lsyl abl_widthOf (iand ,same (La1i abl_tyLshr)))
+				(Lsyl (!! abl_widthAt y c v n) (iand ,(pth 'anl 'anr 'anl 'anl 'anr) (iand (iand ,(pth 'anl 'anl 'anr) (iand ,(bv 'xSetS) ,any)) ,(pth 'anr 'anr 'anl 'anr))))))))
+		(define F (add F "Word" "A" "sx_isNat A" (named "Word" (num) '(e w) (pth 'anr 'anr) (bv `(xSetN ,(nat 64))) any (width-by "Word" (of-width 64)))))
+		(define F (add F "Code" "A B" #"(sx_isList sxt_BTy A /\ sx_isNat B)"
+			(named "Code" `(iand (La1i abl_typesSet) ,(num 'anr)) '(w) (pth 'anr 'anr 'anr) `(La1i (xSetP (xSetN ,(nat 1)) abl_typesSet)) any (no-width "Code") 'k)))
+		(define F (add F "Load" "A B" two
+			(named "Load" both '(a s) (pth 'anr 'anr)
+				`(Lsyl (!! abpD_prSetS c d e) (iand (La1i (xSetN pZeroNat)) (Lsyl abpD_natSet (sylc pMulNat (La1i ,(nat 8)) (Lsyl natvNat ,(pth 'anl 'anl 'anr)))))) any
+				(width-by "Load" `(Lsyl abj_bvCg (opsSym ,(tr `(sylc sxa_mulV (La1i ,(sxb-isnat 8)) ,(pth 'anl 'anl 'anr)) `(sylc pMulEq ,(sxb-natv 8) ,same))))))))
+))
