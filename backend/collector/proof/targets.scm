@@ -1,0 +1,106 @@
+# The targets of a `ref_new`: how many parameters they have, and their blocks in the output
+(define-library (backend collector proof targets)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(backend object proof tac)
+		(only (backend object proof simtac) V nat mps congr elim)
+		(prefix (only (backend collector proof opening) F) backend/collector/proof/opening:)
+		(prefix (only (backend collector proof lists) F) backend/collector/proof/lists:)
+		(prefix (only (backend collector proof lets) F) backend/collector/proof/lets:)
+		(prefix (only (backend collector proof ranks) F) backend/collector/proof/ranks:)
+		(prefix (only (backend object proof leword) F) backend/object/proof/leword:))
+	(export F)
+	(begin
+		(define F (unit "backend/collector/proof/targets"))
+		(import-unit F backend/collector/proof/opening:F)
+		(import-unit F backend/collector/proof/lists:F)
+		(import-unit F backend/collector/proof/lets:F)
+		(import-unit F backend/collector/proof/ranks:F)
+		(import-unit F backend/object/proof/leword:F)
+		(define str string-append)
+		(define tr 'sxd_trSet)
+		(define from-set '(ax_mp sxd_trSet sxd_from1Set))
+		(define types "(cg_types (sx_arg2 Y) N)")
+
+		# --How many parameters
+		(theorem F cgtn_less ((A B K class)) #"(pNat A /\ pNat B) /\ pNat K -> paLT (pAdd (ms A) B) K -> paLT (pAdd A B) K" (proof (by lia :cert ((0 1)))))
+		(theorem F pub cgtn_few ((Y V S class) (r p l a c d set))
+			(str #"((ws_isSet Y /\ sx_isOTerm (sx_oNew r p l a c d)) /\ cg_fits Y (sx_oNew r p l a c d) = sx_True) /\ "
+				#"((cg_types Y l = sx_Cons sx_oAny V /\ cg_types Y c = S) /\ (sx_isList sxt_OTy V /\ sx_isList sxt_OTy S)) -> "
+				"paLT (pAdd (natv (list_len V)) (natv (list_len S))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))")
+			(let* ((term (pth 'anl 'anl 'anr)) (ty (λ (i) (let ((p (foldr (λ (_ p) (snd p)) `(Lsyl obl_formNew ,term) (iota 0 1 i)))) (if (= i 5) p (fst p)))))
+					(cons-ty (λ (x l) `(sylc sx_isList_Cons (Lsyl sx_isNat_el ,x) ,l)))
+					(below `(sylc bool_andTy (Lsyl cg_belowTy ,(cons-ty (ty 0) (cons-ty (ty 1) (ty 3)))) (Lsyl cg_belowTy ,(ty 5))))
+					(v-ty (pth 'anr 'anr 'anl)) (s-ty (pth 'anr 'anr 'anr)) (v-list `(Lsyl sx_isList__OTyMem ,v-ty))
+					(v-nat `(Lsyl list_lenOf ,v-ty)) (s-nat `(Lsyl list_lenOf ,s-ty))
+					(all-nat `(Lsyl list_lenOf (Lsyl sx_isList__OTyInst (sylc sx_isList__OTy_Cons (La1i sx_isOTy_oAny) ,v-list))))
+					(lt (snd `(Lsyl obl_andTrue (iand ,below (mEqTrd (opsSym (sylc cgop_fitsNew ,(pth 'anl 'anl 'anl) ,term)) ,(pth 'anl 'anr))))))
+					(lens `(sylc nat_addEq (Lsyl list_lenEq ,(pth 'anr 'anl 'anl)) (Lsyl list_lenEq ,(pth 'anr 'anl 'anr))))
+					(is `(mEqTrd (sylc sxa_addV ,all-nat ,s-nat) (sylc pAddEq (Lsyl anl (Lsyl cgv_lenCons (iand (La1i sx_isOTy_oAny) ,v-list))) ,same))))
+				(mps 'cgtn_less `(iand (iand (Lsyl natvNat ,v-nat) (Lsyl natvNat ,s-nat)) (La1i ,(bkM-nat 4000)))
+					`(mpbid ,(congr 'congr_paLT is (sxb-natv 4000))
+						(mpbid (sylc sxa_ltV (sylc nat_addTy ,all-nat ,s-nat) (La1i ,(sxb-isnat 4000)))
+							(mEqTrd (opsSym (sylc nat_ltEq ,lens ,same)) ,lt))))))
+
+		# --The types of a block that the program enters
+		(theorem F cgtn_typedAt ((X Y N class) (j set) (bound n s k set))
+			#"(cgm_typed X Y /\ (sx_isNat N /\ sx_isList__OTy s)) /\ pr (natv N) (pr (sxd_from1 (yod_ty s)) j) e. yod_prog X -> cg_types (sx_arg2 Y) N = s"
+			`(!! opsUse n (Lsyl sx_indSet ,(pth 'anl 'anr 'anl)) (!! opsUse k (La1i ,V)
+				(mEqTrd (sylc cg_typesEq ,same (opsSym anlr)) (Lmpd (sylc xElL (sylc xPairEq (Lsyl natvEq (opsSym anlr)) (Lsyl xEq2 (opsSym anr))) ,(pth 'anl 'anl 'anr))
+					(Lmpd (iand (mpbird (Lsyl sx_indCong anlr) ,(pth 'anl 'anl 'anl 'anr 'anl)) ,(pth 'anl 'anl 'anl 'anr 'anr))
+						(Lsyl (!! eal k) (Lsyl (!! eal s) (Lsyl (!! eal n) ,(pth 'anl 'anl 'anl 'anl))))))))))
+		# a block of the program at a number, with what `cgl_matchedAt` gives of it in the names s1 and t1
+		(define entered #"(cgm_matched X Y Z /\ cgm_typed X Y) /\ (sx_isNat N /\ yo_enters (yod_prog X) (natv N) T j)")
+		(define (with-block body)
+			`(!! opsUse b1 (La1i ,nat) (Lmpd (Lsyl (!! cgl_matchedAt b1 s1 t1 (ax_mp hT (!! abp_sjTypesC s2)))
+					(iand ,(pth 'anl 'anl 'anl) (sylc xElL (Lsyl xEq1 (opsSym anr)) ,(pth 'anl 'anr 'anr))))
+				,(elim '(s1 t1) body))))
+		(define s-ty (pth 'anr 'anl 'anl))
+		(define s-is `(Lsyl (!! cgtn_typedAt n1 s1 k1) (iand (iand ,(pth (up 2) 'anl 'anr) (iand ,(pth (up 2) 'anr 'anl) ,s-ty))
+			(sylc xElL (Lsyl xEq2 (Lsyl xEq1 ,(pth 'anr 'anl 'anr))) ,(pth (up 2) 'anr 'anr)))))
+		(theorem F cgtn_types ((X Y Z N T class) (j set) (hT "xSet T"))
+			(str entered " -> sx_isList__OTy " types #" /\ yb_types T = sxd_from1 (yod_ty " types ")")
+			(named (with-block `(iand (mpbird (Lsyl sx_isList__OTyCong ,s-is) ,s-ty)
+				(mEqTrd ,(pth 'anr 'anl 'anr) (Lsyl sxd_from1Eq (Lsyl congr_yod_ty (opsSym ,s-is))))))))
+		(theorem F cgtn_block ((X Y Z N T class) (j set) (bound t set) (hT "xSet T"))
+			(str entered " -> E. t pr (ms (natv N)) (cgm_lowered Y " types " t) e. Z")
+			(named (with-block (put-names '() `((t ,V)) (λ (lf eq) (lf '(wcel (pr (ms (natv N)) (cgm_lowered Y (cg_types (sx_arg2 Y) N) t)) Z)
+				`(sylc xElL (sylc xPairEq (Lsyl Tsuceq ,(at 2 1)) ,(congr 'congr_cgm_lowered same `(opsSym ,s-is) same)) ,(snd 'anr))))))))
+		(theorem F cgtn_word ((Z D B Y S class) (t set) (bound w set) (hB "xSet B"))
+			#"yb_layout Z D /\ pr B (cgm_lowered Y S t) e. Z -> E. w (pr B w e. D /\ yb_bits u40 w)"
+			`(Lmpd (!! obl_blockWord w hB (xSetP ,from-set ,tr)) (!! eximd w (exp (iand anrl (Lsyl obl_wordBits anrr))))))
+		(theorem F pub cgtn_target ((X Y Z D N T class) (j set) (bound t w set) (hT "xSet T"))
+			(str #"((cgm_matched X Y Z /\ cgm_typed X Y) /\ yb_layout Z D) /\ (sx_isNat N /\ yo_enters (yod_prog X) (natv N) T j) -> "
+				"(sx_isList sxt_OTy " types #" /\ yb_types T = sxd_from1 (yod_ty " types #")) /\ "
+				"(E. t pr (ms (natv N)) (cgm_lowered Y " types #" t) e. Z /\ E. w (pr (ms (natv N)) w e. D /\ yb_bits u40 w))")
+			(let* ((here '(iand (Lsyl anl anl) anr)) (types-are `(Lsyl (cgtn_types hT) ,here)) (block `(Lsyl (!! cgtn_block t hT) ,here)))
+				`(iand (iand (Lsyl sx_isList__OTyInst ,(fst types-are)) ,(snd types-are))
+					(iand ,block (Lmpd ,block (!! opsElim t (exp (Lsyl (!! cgtn_word w (obl_msSetC ,nat)) (iand ,(pth 'anl 'anl 'anr) anr)))))))))
+
+		# --The first type of the 1st target
+		(theorem F cgtn_onlyAny ((O class) (bound a set)) #"sx_isOTy O /\ yod_ty O = yo_any -> O = sx_oAny"
+			(let ((not-any (λ (ty ne) (elim '(a) `(sylc absurd (La1i ,ne) (mEqTrd (opsSym (mEqTrd (Lsyl congr_yod_ty anrr) (Lsyl ,ty anrl))) (Lsyl anr anl)))))))
+				`(Lmpd (Lsyl (!! obl_tyCases a) anl) (eord (eord idd ,(not-any 'yod_tyBv `(obl_bvNotAny ,nat))) ,(not-any 'yod_tyCodeOf `(obl_codeNotAny ,from-set))))))
+		(theorem F cgtn_newType ((G A O class) (i t set) (bound x set) (hO "xSet O"))
+			#"i = u1 /\ t = yo_any -> pr i t e. yb_types (yo_newArgs G A O)"
+			`(Lsyl (bi2i (!! obl_typesAt x)) ,(put-names '() `((x ,(pS (num 1) 'hO))) (λ (lf eq)
+				`(mpbird (La1i (obl_setAt ,V ,(pS V V))) (orld (iand anll (sylc xPairEq (Lsyl anr anl) ,(eq 'x #f)))))))))
+		(theorem F cgtn_firstOf ((S M class) (i t z set) (bound a b c v set))
+			#"(sx_isList__OTy S /\ M = sxd_from1 (yod_ty S)) /\ ((i = u1 /\ z = mz) /\ (t = yo_any /\ pr i t e. M)) -> E. v (sx_isList sxt_OTy v /\ S = sx_Cons sx_oAny v)"
+			(let* ((in `(mpbid (Lsyl obl_fromUp (mEqTrd (mEqTrd ,(pth 'anr 'anl 'anl) (La1i (ax_mp obl_oneIs Teqcom))) (Lsyl Tsuceq (opsSym ,(pth 'anr 'anl 'anr))))) (mpbid (Lsyl obl_elR ,(pth 'anl 'anr)) ,(pth 'anr 'anr 'anr))))
+					(a-any `(Lsyl (!! cgtn_onlyAny c) (iand ,(pth 'anr 'anl 'anl) (mEqTrd (opsSym (mpbid (Lsyl obl_consZero ,(pth 'anl 'anr 'anl 'anr))
+						(mpbid (Lsyl obl_elR (mEqTrd (Lsyl congr_yod_ty anrr) (Lsyl (imp yod_tyCons) anrl))) (Lsyl ,in anl)))) ,(pth 'anl 'anr 'anr 'anl))))))
+				`(Lmpd (Lsyl (!! obl_tysCases a b) anll) (eord
+					(exp (Lsyl xNone (iand (mEqTrd (Lsyl congr_yod_ty anr) (La1i yod_tyNil)) (Lsyl ,in anl))))
+					,(elim '(a b) (put-names '() `((v ,V)) (λ (lf eq) (lf '(and (sx_isList (sxt_OTy) v) (= S (sx_Cons (sx_oAny) v)))
+						`(iand (Lsyl sx_isList__OTyInst ,(pth 'anr 'anl 'anr)) (mEqTrd anrr (sylc sx_Cons_eq ,a-any ,same)))))))))))
+		(theorem F pub cgtn_first ((X Y Z N G A O class) (j set) (bound v set) (hO "xSet O") (hT "xSet (yo_newArgs G A O)"))
+			(str #"(cgm_matched X Y Z /\ cgm_typed X Y) /\ (sx_isNat N /\ yo_enters (yod_prog X) (natv N) (yo_newArgs G A O) j) -> "
+				#"E. v (sx_isList sxt_OTy v /\ " types " = sx_Cons sx_oAny v)")
+			(named `(!! opsUse i1 (La1i ,(num 1)) (!! opsUse t1 (La1i ,(pS (num 2) (num 0))) (!! opsUse z1 (La1i ,(num 0))
+				(Lsyl (!! cgtn_firstOf a1 b1 c1 v) (iand (Lsyl (cgtn_types hT) ,(up 3))
+					(iand (iand ,(at 3 1) ,(at 3 3)) (iand ,(at 3 2) (Lsyl (!! cgtn_newType x1 hO) (iand ,(at 3 1) ,(at 3 2))))))))))))
+		))
