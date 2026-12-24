@@ -29,7 +29,7 @@ ya-elab -I elab -I . cmd/sxtext.scm cmd/sx/cat.scm cat cat.sx
 YA_ELAB_CACHE=$(mktemp -d) cmd/sxv-bootstrap.sh out --certify cat.sx bootstrap/sx-compiler/top/cat-says
 ```
 
-The last certified ELF is of 2026-12-24. The certificate is not in the repository, but commit `34117c9c42857d58e5ee0d4189f40abc583895d2` gives its text and its ELF again, with `elab/tests/sx-text/elf.scm bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main OUT`:
+The last certified ELF is of 2026-12-24. The certificate is not in the repository, but commit `34117c9c42857d58e5ee0d4189f40abc583895d2` gives its text and its ELF again, with `elab/tests/sx-text/elf.scm bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main OUT`. `elab/tests/sx-text.sh` does that, checks the hash and bootstraps from this ELF:
 
 | File | Octets | SHA-256 |
 |---|---|---|
