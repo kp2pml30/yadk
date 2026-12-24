@@ -1,0 +1,32 @@
+# Records for the baseline compiler from the Lisp, and as text to read
+#   records.scm make CORE OUT: the core text CORE as records of rank 2, by the 1st pass of the Lisp
+#   records.scm show IN: the records IN, 1 in a line, with the fields that aren't 0
+(import (owl toplevel) (ya sys) (only (frontend lisp push text) lps-text) (only (frontend lisp tests runtime) nats runtime)
+	(backend baseline tests records) (only (backend baseline tests dialect) dialect-records-of))
+
+(define bottom
+	'("block" "const" "addr" "add" "sub" "eq" "ltu" "zext" "trunc" "shl" "lshr" "to-word" "to-code" "load" "store" "forget" "read" "write" "mmap"
+		"branch" "jump" "jump-indirect" "exit"))
+(define object (append (take bottom 11) (append '("to-any" "from-any") (list-tail bottom 13))))
+(define names
+	(append bottom (append object (append '("empty" "get" "set" "get-octets" "put-octets" "new" "" "" "")
+		'("start" "lambda-block" "frame-block" "word" "two" "octets" "enter" "constant" "variable" "is-false" "closure" "group" "lambda" "frame" "branch"
+			"return" "apply")))))
+(define blocks '(0 23 55 56 57))
+(define (number n) (if (= n (expt 2 63)) "any" (number->string n 10)))
+(define (shown r)
+	(define fields
+		(foldr (λ (f l) (if (= (cdr f) 0) l (append (list " " (car f) "=" (number (cdr f))) l))) '()
+			(zip cons '("n" "a" "b" "c" "d" "v") (cons (cadr r) (take (list-tail r 3) 5)))))
+	(define words (if (= (caddr r) 0) '() (cons " [" (append (cdr (foldr (λ (w l) (append (list " " (number w)) l)) '() (list-tail r 8))) '("]")))))
+	(foldr string-append "\n" (append (list (if (memv (car r) blocks) "" "\t") (list-ref names (car r))) (append fields words))))
+
+(define (main sys)
+	(lets ((args (cdr (command-line sys))) (fs (sys-fs sys)) (in (read-file fs (cadr args))))
+		(if (not in) (error "records: cannot read" (cadr args)))
+		(if (string=? (car args) "show")
+			(for-each (λ (r) (write-stdout sys (shown r))) (split-records (list-tail (numbers (bytevector->list in)) 8)))
+			(let ((q (lps-text (nats (bytevector->list in)))))
+				(if (eq? q 'None) (error "records: refused by the 1st pass:" (cadr args)))
+				(write-file fs (caddr args) (dialect-records-of (runtime fs) (cadr q)))))
+		0))

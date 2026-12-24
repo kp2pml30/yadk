@@ -8,6 +8,53 @@ Lisp's dialect, of YAIR with objects, or of YAIR's bottom subset. It reads the p
 It exits with 0, with 1 for a program that it refuses, and with 2 if Linux fails or the input has 2^32 octets or more. Nothing here is proved yet; the
 tests compare it with `bl-image`, `ol-program` and `lz-lower`.
 
+## Try it
+
+`lisp.sh` takes a program of the Lisp to an ELF. The expander and the 1st pass of today make the records, the compiler here does the rest. `hello.scm` is
+
+	(define (greet who) (print "Hello, " who "!"))
+	(define main (greet "world"))
+
+and from the root of the repository
+
+	export BASELINE=/tmp/baseline
+	backend/baseline/lisp.sh backend/baseline/hello.scm /tmp/hello /tmp/hello.d
+	/tmp/hello
+
+prints
+
+	114968 octets of records to 60314 octets of ELF in 1.789 ms
+	Hello, world!
+
+The time is that of the baseline alone, with its start and all input and output; 1.5 to 2.7 ms in 6 runs. The program, its library and the runtime are all
+in there. The first run also builds the compiler as the file `BASELINE`, which takes about 20 s; delete that file when the sources change.
+`example/lisp/queens.scm` works as well: 155552 octets of records in 2.3 to 2.6 ms. There is no collector yet, so memory only grows.
+
+`/tmp/hello.d` has the records in between as text: `rank-2` is the input, `rank-1` and `rank-0` are what the same compiler writes for the outputs 2 and 1. A field
+that is 0 is left out, also where 0 is a name. This lambda, which returns a variable of its environment, is block 159:
+
+	lambda-block b=159
+		variable a=2
+		return b=1 c=2
+
+In rank 1 the environment is an object, and the names are 3 higher:
+
+	block b=159 [any any any]
+		to-any a=4 b=1
+		const n=64 a=6 v=1
+		get a=5 b=3 c=6
+		jump b=26 [5 4 2]
+
+In rank 0 it is an address, and the first 2 names are the free part of the heap:
+
+	block b=160 [64 64 64 64 64]
+		zext n=64 a=6 b=3
+		const n=64 a=8 v=1
+		const n=64 v=24
+		sub n=64 b=5
+		load n=8 a=7
+		jump b=27 [1 2 7 6 4]
+
 ## The input
 
 Words of 8 octets, the lowest octet first: 8 for the header, then the records.
@@ -123,4 +170,5 @@ Refused although `ol-program` takes it: `forget` in rank 1 (38) with a name from
 - `main.myair`: stdin, stdout, exits
 - `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 36 octets of address space for each octet of
   the input, all else 132
+- `lisp.sh`, `records.scm`, `hello.scm`: a program of the Lisp through all of it. `records.scm` takes the encoder of the tests
 - `tests/check.sh [YA-ELAB [COUNT [SEED [all]]]]`: all tests but that of the sizes, which is `tests/parts.sh`

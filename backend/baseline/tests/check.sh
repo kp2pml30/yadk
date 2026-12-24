@@ -62,4 +62,7 @@ for f in "$dir"/cases/*.broken; do
 done
 mkdir "$dir/lisp"
 "$BASH" backend/baseline/tests/lisp.sh "$lisp" "$dir/baseline" "$dir/lisp" "$([[ -n ${4:-} ]] && echo 30 || echo 0)" "${3:-1}"
+YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh backend/baseline/hello.scm "$dir/hello" "$dir/hello.d" 2>/dev/null || fail "lisp.sh ends with $?"
+[[ $("$dir/hello") == "Hello, world!" ]] || fail "hello.scm: other output"
+[[ -s $dir/hello.d/rank-2 && -s $dir/hello.d/rank-1 && -s $dir/hello.d/rank-0 ]] || fail "no records of hello.scm as text"
 echo "baseline: $count programs, $full of them refused by a small arena, and $broken broken ones: OK"
