@@ -1,0 +1,7 @@
+import "tests.mm0";
+theorem lz_wordBelow (H X W: class): $ lz_word H X W -> paLT W word_mod64 $;
+--| `H` is the word `W` without its last 31 bits, `T` these, `L` the last 4: `16 H + L` is 21 for octets only
+theorem lz_tagBytes (Y C G H T L W: class) (x v: set) {s: set}:
+  $ (lz_storeOnce G /\ (lz_rep Y C G x v /\ lz_word G x W)) /\
+      ((((pNat H /\ pNat T) /\ (pNat L /\ paLT L u10)) /\ ((paLT T u80000000 /\ pNat W) /\ pAdd (pMul H u80000000) T = W)) /\ paRem W u10 L) ->
+    (pAdd (pMul H u10) L = Tb1 (Tb0 (Tb1 u2)) <-> E. s v = lp_bytes s) $;
