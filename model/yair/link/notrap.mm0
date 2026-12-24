@@ -1,15 +1,34 @@
 import "link.mm0";
---| `F` holds the events of a jump to the `fail` of the program. No run of `T` from `Y` does one before it is in `Z`
-def yl_quiet (T Z F Y: class) (.x .y .s .l .e .r: set): wff = $ A. x A. y A. s A. l A. e A. r (
-  ((x = Y /\ io_chain x (yl_off (run_step T) Z) y) /\ (y = pr s l /\ ~ y ec. Z)) /\ pr s (pr e r) e. T -> ~ e ec. F) $;
---| What an implementation proves beside `yl_does` for the calls in `W`: from the entry to the answer neither it nor what it calls does
---| an event of `F`
-def yl_noTrap (P T P2 N Q R K W F: class) (.b .c .h .m .g .j .e .u .l .s: set): wff = $
-  A. b A. c A. h A. m A. g A. j A. e A. u A. l A. s (
-    (((pr b (pr (yb_types g) c) e. N /\ (yl_fun g /\ yo_enters P2 b g j)) /\
-      (pr c (pr (yl_at h m g) e) e. Q /\ yl_ready P R c (pr h m) g)) /\ pr u l e. K) /\ (s = yo_state h m g j /\ e ec. W) ->
-    yl_quiet T (yl_answers P R K c h m g (pr e u)) F (pr s l)) $;
---| No history of `T` has an event of `F`
+--| `F` holds the events that no caller expects, such as a jump to the `fail` of the program. No history of `T` has one
 def yl_clean (T F: class) (.h .e: set): wff = $ A. h A. e (h ec. T /\ io_has h e -> ~ e ec. F) $;
 --| By the list `C` no call causes one
 def yl_harmless (C F: class) (.f .e: set): wff = $ A. f A. e (pr f e e. C -> ~ e ec. F) $;
+--| The calls of `Q` with an event in `W`
+def yl_only (Q W: class) (.w .c .x .e: set): class = $ {w | w ec. Q /\ E. c E. x E. e (w = pr c (pr x e) /\ e ec. W)} $;
+--| The pairs of `K` whose history below has no event of `F`
+def yl_free (K F: class) (.w .u .l .e: set): class = $ {w | w ec. K /\ A. u A. l A. e (w = pr u l /\ io_has l e -> ~ e ec. F)} $;
+--| What an implementation proves beside `yl_does` for the calls in `W`: if `F` did not happen before the call, neither it nor what it
+--| calls does an event of `F` before the answer
+def yl_noTrap (P T P2 N Q R K W F: class): wff = $ yl_does P T P2 N (yl_only Q W) R (yl_free K F) $;
+--| A library that takes any relation in which its own events may be above does so without an event of `F`
+def yl_owns (K Q R: class) (.u .l .e: set): wff = $ A. u A. l A. e (pr u l e. K /\ yl_eventOf Q R e -> pr (pr e u) l e. K) $;
+theorem yl_ownsCause (Q R C: class): $ yl_owns (yl_cause Q R C) Q R $;
+theorem yl_ownsFree (K Q R F: class): $ yl_owns K Q R -> yl_owns (yl_free K F) Q R $;
+theorem yl_doesOnly (P T P2 N Q R K W: class): $ yl_does P T P2 N Q R K -> yl_does P T P2 N (yl_only Q W) R K $;
+--| No run of `T` from `Y` does an event of `F` before it is in `Z`
+def yl_quiet (T Z F Y: class) (.x .y .s .l .e .r: set): wff = $ A. x A. y A. s A. l A. e A. r (
+  ((x = Y /\ io_chain x (yl_off (run_step T) Z) y) /\ (y = pr s l /\ ~ y ec. Z)) /\ pr s (pr e r) e. T -> ~ e ec. F) $;
+theorem yl_noTrapQuiet (P T P2 N Q R K W F: class) {b c h m g j e u l s: set}: $
+  (yl_noTrap P T P2 N Q R K W F /\ ~ mz e. F) /\
+    ((((pr b (pr (yb_types g) c) e. N /\ (yl_fun g /\ yo_enters P2 b g j)) /\
+      ((pr c (pr (yl_at h m g) e) e. Q /\ e ec. W) /\ yl_ready P R c (pr h m) g)) /\ pr u l e. yl_free K F) /\ s = yo_state h m g j) ->
+  yl_quiet T (yl_answers P R (yl_free K F) c h m g (pr e u)) F (pr s l) $;
+--| Every pass and backend keeps a clean program clean
+theorem yl_cleanRefines (T S F: class): $ refines T S -> yl_clean S F -> yl_clean T F $;
+--| So does a library, if no call causes an event of `F`
+theorem yl_cleanLink (P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S F: class)
+  (links: $ yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R $)
+  (part: $ yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $)
+  (safe: $ yl_safe (yl_start P1 M) (yl_step P1 M Y O S) $)
+  (none: $ yl_harmless C1 F $) (clean: $ yl_clean (yl_traces P1 M Y O S) F $):
+  $ yl_clean (yl_traces (yl_or P1 P2) N X Q R) F $;
