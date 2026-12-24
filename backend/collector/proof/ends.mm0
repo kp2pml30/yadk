@@ -1,18 +1,84 @@
-import "passes.mm0";
-import "state.mm0";
---| The run goes on in the block with the word `W`, which has the types of `G`
-def cgr_leads (P L R W M G B: class) (.i: set): wff = $ E. i (pr i W e. L /\ cgr_ok P L R i M G B) $;
---| `Y` is `X` and the number `C`
-def cgr_plus (X C Y: class): wff = $ cgr_sum X C Y /\ yb_bits u40 C $;
+import "sweeps.mm0";
+--| `V` is the word at `A`, `C` octets behind `B`
+def cgr_field (M B C A V: class): wff = $ cgr_sum B C A /\ mem_raw_loadRel M A u8 V $;
 --| The other half `T` for the memory at `B` and the half `O`, by 2 sums `V` and `W`
 def cgr_other (S B O V W T: class): wff =
-  $ (cgr_plus B (natv (nat_add (nat_dbl cg_halves) S)) V /\ cgr_sum V B W) /\ cgr_diff W O T $;
+  $ ((yb_bits u40 (natv (nat_add (nat_dbl cg_halves) S)) /\ cgr_sum (natv (nat_add (nat_dbl cg_halves) S)) B V) /\ cgr_sum V B W) /\
+    cgr_diff W O T $;
+--| The end `E` of an object of `R` slots and `K` octets, with its counts, that starts at `G`; and those counts `H`
+def cgr_until (R K G T1 T2 T3 T4 E: class): wff = $
+  ((cgr_sum K (Tb1 (Tb1 (Tb1 u1))) T1 /\ cgr_shr u8 T1 T2) /\ (cgr_sum T2 R T3 /\ cgr_shl u8 T3 T4)) /\ cgr_sum G T4 E $;
+def cgr_counted (R K T1 T2 H: class): wff = $ cgr_sum R u80000000 T1 /\ (cgr_shl u100000000 T1 T2 /\ cgr_sum T2 K H) $;
+--| `cgr_other` for `B`, `S`, `O` and `T` as in `cgm_halves`
+theorem cgr_otherAt (S B O T V W: class):
+  $ ((sx_isNat S /\ pNat B) /\ (~ paLT u800000000000 (pAdd B (pAdd u10000 (pMul u2 (natv S)))) /\
+      ((O = pAdd B u10000 /\ T = pAdd O (natv S)) \/ (T = pAdd B u10000 /\ O = pAdd T (natv S))))) /\
+      (V = pAdd (pAdd u20000 (natv S)) B /\ W = pAdd (pAdd (pAdd u20000 (natv S)) B) B) ->
+    cgr_other S B O V W T $;
 --| The first block: the roots at `X` are copied to where they are, `K` octets, and the copies start at `T`
 theorem cgr_begin (P L R N I S M X1 X2 B O T V W Y K X E: class) (b: set) (hM: $ xSet M $) (h1: $ xSet X1 $) (h2: $ xSet X2 $)
   (hB: $ xSet B $) (hO: $ xSet O $) (hT: $ xSet T $) (hV: $ xSet V $) (hW: $ xSet W $) (hY: $ xSet Y $) (hK: $ xSet K $)
   (hX: $ xSet X $) (hE: $ xSet E $):
   $ (cgr_has P L N I (cg_begin S N) /\ sx_isNat S) /\ (((mem_raw_loadRel M X2 u8 B /\ mem_raw_loadRel M B u8 O) /\ cgr_other S B O V W T) /\
-      ((cgr_plus B u18 Y /\ mem_raw_loadRel M Y u8 K) /\ (cgr_plus B (natv cg_roots) X /\ cgr_sum X K E))) ->
+      (cgr_field M B (Tb0 (Tb0 (Tb0 (Tb1 u1)))) Y K /\ (cgr_sum B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1)))))) X /\ cgr_sum X K E))) ->
     cgr_ok P L R (natv (nat_add N (sx_B1 sx_Z))) M
       (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w T (cgr_w T (cgr_w X (cgr_w X (cgr_w E (cgr_w mz (cgr_w mz mz)))))))))) b ->
     cgr_ok P L R I M (sxd_from1 (cgr_w X1 (cgr_w X2 mz))) b $;
+--| The last block: the new object of `S` slots and `K` octets, from `G` to `E`, is the first root, the word at `X`; the free part
+--| ends at `Q`. The run goes on at the word `W`, with where the `any`s are, where all else is, and the target
+theorem cgr_make (P L R N I M M1 M2 M3 B G E Q A1 S A2 K T1 T2 H T3 D V X A3 W A4 O Z A5 J: class) (b: set)
+  (hM: $ xSet M $) (hM1: $ xSet M1 $) (hM2: $ xSet M2 $) (hM3: $ xSet M3 $) (hB: $ xSet B $) (hG: $ xSet G $) (hE: $ xSet E $)
+  (hQ: $ xSet Q $) (a1: $ xSet A1 $) (hS: $ xSet S $) (a2: $ xSet A2 $) (hK: $ xSet K $) (t1: $ xSet T1 $) (t2: $ xSet T2 $)
+  (hH: $ xSet H $) (t3: $ xSet T3 $) (hD: $ xSet D $) (hV: $ xSet V $) (hX: $ xSet X $) (a3: $ xSet A3 $) (hW: $ xSet W $)
+  (a4: $ xSet A4 $) (hO: $ xSet O $) (hZ: $ xSet Z $) (a5: $ xSet A5 $) (hJ: $ xSet J $):
+  $ cgr_has P L N I cg_make /\ (((mem_raw_storeRel M Q u8 B M1 /\ (cgr_field M1 B u8 A1 S /\ cgr_field M1 B u10 A2 K)) /\
+        (cgr_counted S K T1 T2 H /\ ((cgr_shl u8 S T3 /\ cgr_sum G T3 D) /\ mem_raw_storeRel M1 D u8 H M2))) /\
+      ((cgr_sum D u8 V /\ (cgr_sum B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1)))))) X /\ mem_raw_storeRel M2 X u8 V M3)) /\
+        (cgr_field M3 B u20 A3 W /\ ((cgr_field M3 B (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 u1))))) A4 O /\ cgr_sum O X Z) /\
+          cgr_field M3 B (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u1)))))) A5 J)))) ->
+    cgr_leads P L R W M3 (sxd_from1 (cgr_w E (cgr_w Q (cgr_w X (cgr_w Z (cgr_w J mz)))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w B (cgr_w G (cgr_w E (cgr_w Q mz))))) b $;
+--| The end of a copy, with copies up to `G`: the halves change places, and the new object would end at `E`. If that is behind `Q`, the
+--| last word of the half `T`, the run goes on at the word `J` without an object, with `Q` for the end of the free part
+theorem cgr_endFull (P L R N I S C H M M1 M2 B G O V W T A1 U A2 K T1 T2 T3 T4 E Q X A3 J A4 Y1 Z1 A5 Y2 Z2 A6 D: class) (b: set)
+  (hM: $ xSet M $) (hM1: $ xSet M1 $) (hM2: $ xSet M2 $) (hB: $ xSet B $) (hG: $ xSet G $) (hO: $ xSet O $) (hV: $ xSet V $)
+  (hW: $ xSet W $) (hT: $ xSet T $) (a1: $ xSet A1 $) (hU: $ xSet U $) (a2: $ xSet A2 $) (hK: $ xSet K $) (t1: $ xSet T1 $)
+  (t2: $ xSet T2 $) (t3: $ xSet T3 $) (t4: $ xSet T4 $) (hE: $ xSet E $) (hQ: $ xSet Q $) (hX: $ xSet X $) (a3: $ xSet A3 $)
+  (hJ: $ xSet J $) (a4: $ xSet A4 $) (y1: $ xSet Y1 $) (z1: $ xSet Z1 $) (a5: $ xSet A5 $) (y2: $ xSet Y2 $) (z2: $ xSet Z2 $)
+  (a6: $ xSet A6 $) (hD: $ xSet D $):
+  $ (cgr_has P L N I (cg_end S C H N) /\ ((sx_isNat S /\ sx_isNat C) /\ sx_isNat H)) /\
+      ((((mem_raw_loadRel M B u8 O /\ cgr_other S B O V W T) /\ mem_raw_storeRel M B u8 T M1) /\
+        ((cgr_field M1 B u8 A1 U /\ cgr_field M1 B u10 A2 K) /\ (cgr_until U K G T1 T2 T3 T4 E /\
+          (yb_bits u40 (natv (nat_sub S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) /\ cgr_sum T (natv (nat_sub S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) Q)))) /\
+      ((paLT Q E /\ (mem_raw_storeRel M1 Q u8 B M2 /\ cgr_sum B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1)))))) X)) /\
+        ((cgr_field M2 B (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) A3 J /\ (cgr_field M2 B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) A4 Y1 /\ cgr_sum Y1 X Z1)) /\
+          ((cgr_field M2 B u40 A5 Y2 /\ cgr_sum Y2 X Z2) /\ cgr_field M2 B (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 u1)))))) A6 D)))) ->
+    cgr_leads P L R J M2 (sxd_from1 (cgr_w G (cgr_w Q (cgr_w Z1 (cgr_w Z2 (cgr_w D mz)))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w B (cgr_w G mz))) b $;
+--| Else there is room, and the free part ends at `D` for some growth, but not behind `Q`
+theorem cgr_endMost (P L R N I S C H M M1 B G O V W T A1 U A2 K T1 T2 T3 T4 E Q F F1 D1 D: class) (b: set)
+  (hM: $ xSet M $) (hM1: $ xSet M1 $) (hB: $ xSet B $) (hG: $ xSet G $) (hO: $ xSet O $) (hV: $ xSet V $) (hW: $ xSet W $)
+  (hT: $ xSet T $) (a1: $ xSet A1 $) (hU: $ xSet U $) (a2: $ xSet A2 $) (hK: $ xSet K $) (t1: $ xSet T1 $) (t2: $ xSet T2 $)
+  (t3: $ xSet T3 $) (t4: $ xSet T4 $) (hE: $ xSet E $) (hQ: $ xSet Q $) (hF: $ xSet F $) (f1: $ xSet F1 $) (d1: $ xSet D1 $)
+  (hD: $ xSet D $):
+  $ (cgr_has P L N I (cg_end S C H N) /\ ((sx_isNat S /\ sx_isNat C) /\ sx_isNat H)) /\
+      ((((mem_raw_loadRel M B u8 O /\ cgr_other S B O V W T) /\ mem_raw_storeRel M B u8 T M1) /\
+        ((cgr_field M1 B u8 A1 U /\ cgr_field M1 B u10 A2 K) /\ (cgr_until U K G T1 T2 T3 T4 E /\
+          (yb_bits u40 (natv (nat_sub S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) /\ cgr_sum T (natv (nat_sub S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) Q)))) /\
+      ((~ paLT Q E /\ (cgr_diff G T F /\ cgr_shr (pow2 (natv H)) F F1)) /\
+        ((cgr_sum F1 E D1 /\ (yb_bits u40 (natv C) /\ cgr_sum D1 (natv C) D)) /\ paLT Q D))) ->
+    cgr_ok P L R (natv (nat_add N (sx_B0 (sx_B1 (sx_B1 sx_Z))))) M1 (sxd_from1 (cgr_w B (cgr_w G (cgr_w E (cgr_w Q mz))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w B (cgr_w G mz))) b $;
+theorem cgr_endMore (P L R N I S C H M M1 B G O V W T A1 U A2 K T1 T2 T3 T4 E Q F F1 D1 D: class) (b: set)
+  (hM: $ xSet M $) (hM1: $ xSet M1 $) (hB: $ xSet B $) (hG: $ xSet G $) (hO: $ xSet O $) (hV: $ xSet V $) (hW: $ xSet W $)
+  (hT: $ xSet T $) (a1: $ xSet A1 $) (hU: $ xSet U $) (a2: $ xSet A2 $) (hK: $ xSet K $) (t1: $ xSet T1 $) (t2: $ xSet T2 $)
+  (t3: $ xSet T3 $) (t4: $ xSet T4 $) (hE: $ xSet E $) (hQ: $ xSet Q $) (hF: $ xSet F $) (f1: $ xSet F1 $) (d1: $ xSet D1 $)
+  (hD: $ xSet D $):
+  $ (cgr_has P L N I (cg_end S C H N) /\ ((sx_isNat S /\ sx_isNat C) /\ sx_isNat H)) /\
+      ((((mem_raw_loadRel M B u8 O /\ cgr_other S B O V W T) /\ mem_raw_storeRel M B u8 T M1) /\
+        ((cgr_field M1 B u8 A1 U /\ cgr_field M1 B u10 A2 K) /\ (cgr_until U K G T1 T2 T3 T4 E /\
+          (yb_bits u40 (natv (nat_sub S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) /\ cgr_sum T (natv (nat_sub S (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) Q)))) /\
+      ((~ paLT Q E /\ (cgr_diff G T F /\ cgr_shr (pow2 (natv H)) F F1)) /\
+        ((cgr_sum F1 E D1 /\ (yb_bits u40 (natv C) /\ cgr_sum D1 (natv C) D)) /\ ~ paLT Q D))) ->
+    cgr_ok P L R (natv (nat_add N (sx_B0 (sx_B1 (sx_B1 sx_Z))))) M1 (sxd_from1 (cgr_w B (cgr_w G (cgr_w E (cgr_w D mz))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w B (cgr_w G mz))) b $;
