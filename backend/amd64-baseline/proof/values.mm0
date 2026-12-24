@@ -9,3 +9,11 @@ theorem abj_refines (G: wff) (I S P L R: class) {a b c d e: set}
   (hs: $ (G /\ abp_ybStateEnv b) /\ pr a b e. R -> pr a (pr e c) e. S ->
     E. d (pr b (pr e d) e. yb_step P L /\ abp_simAhead S (yb_step P L) R c d) \/ run_ub (yb_step P L) b $):
   $ G -> refines (traces I S) (traces (yb_start P) (yb_step P L)) $;
+--| `abp_simHalts` for the bottom machine, from the same simulation
+theorem abj_halts (G: wff) (I S P L R H: class) {a b c d e: set} (nil: $ mz e. H $)
+  (hl: $ G -> yb_layout P L $)
+  (hi: $ G -> a ec. I -> E. b (b ec. yb_start P /\ abp_simAhead S (yb_step P L) R a b) $)
+  (hu: $ (G /\ abp_ybStateEnv b) /\ pr a b e. R -> run_ub S a -> run_ub (yb_step P L) b $)
+  (hs: $ (G /\ abp_ybStateEnv b) /\ pr a b e. R -> pr a (pr e c) e. S ->
+    E. d (pr b (pr e d) e. yb_step P L /\ abp_simAhead S (yb_step P L) R c d) \/ run_ub (yb_step P L) b $)
+  (halts: $ G -> yl_halts (yb_start P) (yb_step P L) H $): $ G -> yl_halts I S H $;
