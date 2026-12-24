@@ -12,56 +12,67 @@ and 4 are in work, and what comes after them does not exist yet
 	#row
 		#cell: No
 		#cell: What
+		#cell: Written in
 		#cell: Unlocks
 		#cell: Prior works
 	#row
 		#cell: 0.a
 		#cell: #code{mm0-c}
+		#cell: C
 		#cell: Proofs are checked
 		#cell: MM0
 	#row
 		#cell: 0.b
-		#cell: Lisp in C
+		#cell: The Lisp on a VM
+		#cell: C
 		#cell: The elaborator: proofs are written
 		#cell: Owl Lisp
 	#row
 		#cell: 0.c
 		#cell: Models in logic
+		#cell: MM0
 		#cell: Everything below
 		#cell: CompCert
 	#row
 		#cell: 1
-		#cell: Compiler from SX to amd64, in SX, and a certificate
+		#cell: Compiler from SX to amd64, and a certificate
+		#cell: SX
 		#cell: Programs in SX run as they were proved
 		#cell: CakeML
 	#row
 		#cell: 2
-		#cell: Compiler from the Lisp to amd64, in SX
+		#cell: Compiler from the Lisp to amd64, and its proof
+		#cell: SX
 		#cell: The Lisp is verified
 		#cell
 	#row
 		#cell: 3.a
 		#cell: Meaning of the Lisp with classes of allowed results
+		#cell: MM0
 		#cell: Optimizing
 		#cell
 	#row
 		#cell: 3.b
-		#cell: Compiler from the Lisp to amd64, in M-YAIR, and its proof
+		#cell: Compiler from the Lisp to amd64, and its proof
+		#cell: M-YAIR
 		#cell: The end of the bootstrap
 		#cell
 	#row
 		#cell: 4
 		#cell: A collector that frees memory, and its proof
+		#cell: M-YAIR
 		#cell: A bootstrap that fits into RAM
 		#cell
 	#row
 		#cell: 5
-		#cell: Baseline compiler of YAIR and its proof, in M-YAIR
+		#cell: Baseline compiler of YAIR, and its proof
+		#cell: M-YAIR
 		#cell: The Lisp in C can be dropped
 		#cell
 	#row
 		#cell: 6
-		#cell: Optimizing compiler of YAIR and its proof, in the Lisp
+		#cell: Optimizing compiler of YAIR, and its proof
+		#cell: The Lisp
 		#cell
 		#cell
 
