@@ -1,0 +1,4 @@
+import "summand.mm0";
+--| The other summand, for which no closure of the first is needed
+theorem finiteAddend (a b c: set): $ zPlus a b c -> finiteNat b $;
+theorem pAddNatR (A B: class): $ ~ pAdd A B = mz -> pNat B $;
