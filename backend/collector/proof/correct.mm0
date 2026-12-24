@@ -1,6 +1,11 @@
 import "../../object/proof/correct.mm0";
 import "../../../model/yair/bottom/low.mm0";
 import "export/lower.mm0";
+import "joined.mm0";
+import "outer.mm0";
+import "program.mm0";
+import "start.mm0";
+import "makes.mm0";
 --| The lowering with a collector is correct: what it gives is a well-formed program of the bottom machine that has a layout with all
 --| words of blocks below `C`, and each history of it with such a layout is one of the program with objects. The layout says that
 --| `yb_lowTraces` isn't empty for want of words. It gives none for a program that has too many blocks for `C`, or that it does not take
