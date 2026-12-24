@@ -46,7 +46,8 @@ ends() {
 ends 0 '' '' "(define main (typed (#quote pure) (#quote 0)))"
 ends 0 'Hi\n' '' "(define main (typed (#quote op) (cons (#quote write) (cons (#quote #u8(72 105 10)) (#quote ())))))"
 ends 1 '' 'error: wrong value\n' "(define main (car (#quote ())))"
-ends 2 '' '' "(define main (typed (#quote pure) (* (#quote 2) (#quote 3))))"
+# a product outside of the integers
+ends 2 '' '' "(define main (typed (#quote pure) (* (#quote 32768) (#quote 16384))))"
 
 # garbage in each round, and a list from before it that is written at the end
 ends 0 'Hi\n' '' "(define keep (#lambda (x) (cons x (cons (+ x (#quote 33)) (cons (#quote 10) (#quote ()))))))
