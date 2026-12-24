@@ -4,6 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (bootstrap sx enc gen) sx-sym-ne)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat)
 		(only (model amd64 mem sem) bkM-suc)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(backend object proof tac)
@@ -34,7 +35,11 @@
 		(define start-code
 			`(sx_bLet ,n0 (sx_bConst ,n64 ,(numeral (expt 2 40))) (sx_bLet ,n1 (sx_bMmap ,n0) (sx_bLet ,n2 (sx_bAdd ,n64 ,n1 ,n0) (sx_bLet ,n0 (sx_bLtu ,n2 ,n1)
 				(sx_bBranch ,n0 (sx_bLet ,n1 (sx_bConst ,n64 ,n0) ,(jump-to n1)) ,(jump-to n2)))))))
-		(theorem F obl_startDecoded () #"sxd_block ol_start = pr mz obl_launch"
+		# the start block with the arena of `ol_program`
+		(define (text t) (if (null? (cdr t)) (symbol->string (car t)) (str "(" (symbol->string (car t)) " " (text (cadr t)) ")")))
+		(define START (str "(ol_start " (text (numeral (expt 2 40))) ")"))
+		(define start-type `(ax_mp ,(sxb-isnat (expt 2 40)) ol_startTy))
+		(theorem F obl_startDecoded () (str "sxd_block " START " = pr mz obl_launch")
 			`(Teqtr sxd_blockBlock (ax_mp tru (sylc xPairEq (La1i (Teqtr (ax_mp sxd_tyNil sxd_from1Eq) sxd_from1Z))
 				(mEqTrd ,(cdr ((decoder '()) start-code)) (La1i (ax_mp (ax_mp ,(bkM-suc 0) Teqcom)
 					,(of-names `((k ,(num 1))) `(imp (= k (ms (mz))) (= ,launch-tree LAUNCH)) 'obl_launchIs))))))))
@@ -42,21 +47,21 @@
 		# --What the lowering gives
 		(define (head-of eq) `(mEqTrd (Lsyl sx_headEq ,eq) (La1i sx_headNode)))
 		(theorem F obl_programIs ((P B class))
-			#"sx_isList sxt_OBlock P /\ ol_program P = sx_Some B -> (ol_starts P = sx_True /\ ol_fits_all P = sx_True) /\ sx_Cons ol_start (ol_blocks P) = B"
+			(str "sx_isList sxt_OBlock P /\\ ol_program P = sx_Some B -> (ol_starts P = sx_True /\\ ol_fits_all P = sx_True) /\\ sx_Cons " START " (ol_blocks P) = B")
 			`(casesd
 				(exp (iand (Lsyl obl_andTrue (iand (Lsyl ol_startsTy anll) anr)) (Lsyl sx_Some_inj1 (mEqTrd (opsSym (Lsyl ws_ifT anr)) anlr))))
 				(exp (sylc absurd (La1i ,(sx-sym-ne 'None 'Some)) (mEqTrd (opsSym (La1i sx_headNode)) (mEqTrd (Lsyl sx_headEq (mEqTrd (opsSym (Lsyl ws_ifF anr)) anlr)) (La1i sx_headNode)))))))
 		(define taken "sx_isList sxt_OBlock P /\\ (ol_starts P = sx_True /\\ ol_fits_all P = sx_True)")
-		(define out "(sx_Cons ol_start (ol_blocks P))")
+		(define out (str "(sx_Cons " START " (ol_blocks P))"))
 		(define prog (str "(sxd_prog " out ")"))
 		(theorem F obl_outTy ((P class)) (str "sx_isList sxt_OBlock P -> sx_isList sxt_BBlock " out)
-			'(sylc sx_isList_Cons (La1i (ax_mp ol_startTy sx_isBBlock_el)) ol_blocksTy))
+			`(sylc sx_isList_Cons (La1i (ax_mp ,start-type sx_isBBlock_el)) ol_blocksTy))
 		(define starts '(iand anl anrl))
 		(theorem F obl_outLayout ((P class) (bound l set)) (str taken " -> E. l yb_layout " prog " l")
-			`(Lsyl (!! obl_hasLayout l) (iand (Lsyl obl_outTy anl) (sylc obl_outSized ,starts (La1i ol_startTy)))))
+			`(Lsyl (!! obl_hasLayout l) (iand (Lsyl obl_outTy anl) (sylc obl_outSized ,starts (La1i ,start-type)))))
 		(theorem F obl_runsOf ((P class) (l set) (bound k set)) (str "(" taken ") /\\ yb_layout " prog " l -> refines (traces (yb_start " prog ") (yb_step " prog " l)) (yo_traces (yod_prog P))")
 			`(Lsyl obl_refinesAt (iand
-				(iand (iand (Lsyl (Lsyl obl_blocksMatched (iand anl anrr)) anl) (Lsyl (sylc sxd_progCons (La1i ol_startTy) ol_blocksTy) anll)) anr)
+				(iand (iand (Lsyl (Lsyl obl_blocksMatched (iand anl anrr)) anl) (Lsyl (sylc sxd_progCons (La1i ,start-type) ol_blocksTy) anll)) anr)
 				(iand (La1i obl_startDecoded) (Lsyl (Lsyl (!! obl_firstBlock k) ,starts) anl)))))
 		(theorem F obl_lowerOut ((P class) (bound x l h k set)) (str taken " -> refines (yb_traces " prog ") (yo_traces (yod_prog P))")
 			(named '(iand
