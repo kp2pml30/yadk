@@ -1,0 +1,161 @@
+# The scan: a round fills 1 copy, and at the end the word behind the old objects becomes 0
+(define-library (backend collector proof scanning)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat)
+		(backend object proof tac)
+		(only (backend object proof simtac) V mps congr elim)
+		(only (backend collector proof kept) all inst)
+		(prefix (only (backend collector proof sweeping) F) backend/collector/proof/sweeping:)
+		(prefix (only (backend collector proof copying) F) backend/collector/proof/copying:)
+		(prefix (only (backend collector proof scan) F) backend/collector/proof/scan:)
+		(prefix (only (backend collector proof ends) F) backend/collector/proof/ends:)
+		(prefix (only (backend collector proof round) F) backend/collector/proof/round:))
+	(export F)
+	(begin
+		(define F (unit "backend/collector/proof/scanning"))
+		(import-unit F backend/collector/proof/sweeping:F)
+		(import-unit F backend/collector/proof/copying:F)
+		(import-unit F backend/collector/proof/scan:F)
+		(import-unit F backend/collector/proof/ends:F)
+		(import-unit F backend/collector/proof/round:F)
+		(define str string-append)
+		(define eight `(La1i ,(bkM-nat 8)))
+		(define (note p body) `(Lmpd ,p (exp ,body)))
+		(define (uses names p body) `(Lmpd ,p ,(elim names body)))
+		(define slots-block "(natv (nat_add N0 (sx_B1 sx_Z)))")
+		(define octets-block "(natv (nat_add N0 (sx_B0 (sx_B1 sx_Z))))")
+
+		(def F cgm_scanThen ((P0 L0 R0 N0 M W L C A I B O P T E J V N K class) (dummy u s w f set)) wff
+			(str #"A. u A. s (E. w E. f (cgm_going M W L C A I f O P T E s mz s s J V N u w /\ cgm_words T s) -> "
+				"cgr_ok P0 L0 R0 (natv (nat_add N0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) u (sxd_from1 (cgr_w P (cgr_w B (cgr_w s (cgr_w O mz))))) K)"))
+		(def F cgm_rooted ((B O P T E J V N class)) wff #"cgm_sides B O P T E /\ ((pNat N /\ cgc_fills V N) /\ obl_within J (pMul u8 N) B u10000)")
+		(theorem F pub cgm_scanStops ((P0 L0 R0 N0 M W W2 L C A I B O P T E J V N Q class) (b set))
+			(str #"(cgm_rooted B O P T E J V N /\ ((cgc_word W B O /\ cgc_word W Q B) /\ ((pNat Q /\ ~ paLT Q P) /\ (cgc_off Q u8 T E /\ mem_raw_storeRel W Q u8 mz W2)))) /\ "
+				"cgm_scanThen P0 L0 R0 N0 M W2 L C A I B O P T E J V N b -> cgr_scanStops P0 L0 R0 N0 P Q (cgm_scanning M W L C A I O P T E J V N) b")
+			(named 'cgy_scanStops))
+
+		# --The numbers of a round: the object is at `q`, its copy at `x`, the next one at `p`
+		(define room #"((pNat x /\ pNat m) /\ (pNat r /\ pNat c)) /\ (pAdd (pAdd (pMul u8 r) u8) c = m /\ (((pNat s /\ pNat E) /\ (pNat T /\ pAdd x m = p)) /\ ((~ paLT x T /\ ~ paLT s p) /\ ~ paLT E s)))")
+		(define named-as #"((pNat a /\ (pNat k /\ pNat d)) /\ ((a = pAdd x u8 /\ k = pAdd a d) /\ d = pMul u8 r))")
+		(theorem F cgy_newSum ((E T class) (x m r c s p a k d set)) (str room #" /\ " named-as #" -> pAdd k c = p") (proof (by lia :cert ((1 1) (3 1) (0 1) (2 1) (4 1)))))
+		(theorem F cgy_newUnder ((E class) (c s p a k d set))
+			#"(((pNat s /\ pNat E) /\ (pNat c /\ pNat p)) /\ (pNat a /\ (pNat k /\ pNat d))) /\ ((~ paLT s p /\ ~ paLT E s) /\ (pAdd k c = p /\ k = pAdd a d)) -> ~ paLT E a /\ (~ paLT E k /\ ~ paLT E p)"
+			(proof (by lia :cert (((1 -1) (0 1) (2 1) (3 1)) (((0 1) (2 1) (3 1)) ((2 1) (3 1)))))))
+		(theorem F cgy_newWords ((E T class) (x m r c s p a k d set)) (str room #" /\ " named-as #" -> (~ paLT E a /\ (~ paLT E k /\ ~ paLT E p)) /\ pAdd k c = p")
+			(let ((of (λ path (apply pth (cons 'anl path)))) (is (λ path (apply pth (cons 'anr path)))))
+				(note 'cgy_newSum `(iand (Lsyl cgy_newUnder (iand
+						(Lsyl (iand (iand ,(of 'anr 'anr 'anl 'anl) (iand ,(of 'anl 'anr 'anr) (mpbid (Lsyl obl_natC ,(of 'anr 'anr 'anl 'anr 'anr)) (sylc pAddNat ,(of 'anl 'anl 'anl) ,(of 'anl 'anl 'anr))))) ,(is 'anl)) anl)
+						(iand (iand (Lsyl ,(of 'anr 'anr 'anr 'anl 'anr) anl) (Lsyl ,(of 'anr 'anr 'anr 'anr) anl)) (iand anr (Lsyl ,(is 'anr 'anl 'anr) anl))))) anr))))
+		(theorem F cgy_oldWords ((P class) (q r c m e d set))
+			#"(((pNat q /\ pNat r) /\ (pNat c /\ pNat P)) /\ (pNat e /\ pNat d)) /\ ((pAdd (pAdd (pMul u8 r) u8) c = m /\ ~ paLT P (pAdd q m)) /\ (e = pAdd q (pMul u8 r) /\ d = pMul u8 r)) -> (~ paLT P q /\ ~ paLT P e) /\ pAdd q d = e"
+			(proof (by lia :cert ((((3 1)) ((1 1) (0 1) (3 1))) ((1 -1) (2 1))))))
+		(theorem F cgy_oneLess ((E class) (x m r c p n set))
+			#"(((pNat x /\ pNat m) /\ (pNat r /\ pNat c)) /\ (pNat n /\ pNat E)) /\ ((pAdd (pAdd (pMul u8 r) u8) c = m /\ pAdd x m = p) /\ ~ paLT (pAdd x (pMul u8 (ms n))) E) -> ~ paLT (pAdd p (pMul u8 n)) E"
+			(proof (by lia :cert ((2 1) (1 1) (0 1)))))
+		(theorem F cgy_someRoom ((r c m set)) #"(pNat r /\ pNat c) /\ pAdd (pAdd (pMul u8 r) u8) c = m -> ~ m = mz" (proof (by lia :cert (gt ((0 1))))))
+		(theorem F cgy_notDone ((x s set)) #"((pNat x /\ pNat s) /\ ~ paLT s x) /\ ~ x = s -> paLT x s"
+			`(Lmpd (Lsyl cgi_order (Lsyl anl anl)) (eord (exp (sylc absurd anlr anr)) (exp (Lmpd anr (eord (exp anr) (exp (sylc absurd ,(pth 'anl 'anl 'anl 'anr) anr))))))))
+
+		# --The loop over its slots
+		(define sweeping "(cgm_sweeping M W L C A I B O P T E x m p J V N h q x r c z)")
+		(define (sweep-at n) (str "cgm_sweepAt M W L C A I B O P T E x m p J V N h q x r c z u s q x " n))
+		(theorem F cgy_sweepC ((M W L C A I B O P T E J V N U class) (x m p h q r c z u s n set)) (str "n = U -> (" (sweep-at "n") " <-> " (sweep-at "U") ")") (proof (by congr)))
+		(theorem F cgy_sweepBack ((M W L C A I B O P T E J V N class) (x m p h q r c z u s set) (bound n set)) (str (sweep-at "r") " -> pr u (pr s (pr q (pr x r))) e. " sweeping)
+			`(Lsyl (bi2i (!! cgm_sweepIn n ,V)) (!! xPut n ,V (iand anr (mpbird (Lsyl cgy_sweepC anr) anl)))))
+		(define (slots-run x y) (str "pr u (pr s (pr " x " (pr " y " K))) e. D -> cgr_ok P0 L0 R0 " slots-block
+			" u (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w s (cgr_w " x " (cgr_w " y " (cgr_w X7 (cgr_w X8 (cgr_w X9 mz)))))))))) b"))
+		(theorem F cgy_runX ((P0 L0 R0 N0 X1 X2 X3 X7 X8 X9 D K class) (b u s t q y set)) (str "t = q -> ((" (slots-run "t" "y") ") <-> (" (slots-run "q" "y") "))") (proof (by congr)))
+		(theorem F cgy_runY ((P0 L0 R0 N0 X1 X2 X3 X7 X8 X9 D K class) (b u s q y x set)) (str "y = x -> ((" (slots-run "q" "y") ") <-> (" (slots-run "q" "x") "))") (proof (by congr)))
+		(theorem F cgy_slotsAllAt ((P0 L0 R0 N0 C X1 X2 X3 X7 X8 X9 D K class) (b q x set) (bound u s t y set))
+			(str "cgr_slotsAll P0 L0 R0 N0 C X1 X2 X3 X7 X8 X9 D b K -> " (slots-run "q" "x"))
+			`(!! opsUse t (La1i ,V) (!! opsUse y (La1i ,V) (mpbid (Lsyl cgy_runY anr) (mpbid (Lsyl cgy_runX anlr) (Lsyl ,(inst '(u s t y)) anll))))))
+		(theorem F cgy_slotsTurnsC ((C X Y D class)) "X = Y -> (cgr_slotsTurns C X D <-> cgr_slotsTurns C Y D)" (proof (by congr)))
+		(define blocks (str "((cgr_has P0 L0 N0 " slots-block #" (cg_slots C N0) /\ cgr_has P0 L0 N0 " octets-block #" (cg_octets N0)) /\ (sx_isNat C /\ yb_bits u40 (natv C)))"))
+		(define rooted #"(cgm_sides B O P T E /\ ((pNat N /\ cgc_fills V N) /\ obl_within J (pMul u8 N) B u10000))")
+		(define scan-n #"(cgr_scanAll P0 L0 R0 N0 P Q (cgm_scanning M W L (natv C) A I O P T E J V N) b n /\ (pNat n /\ ~ paLT (pAdd p (pMul u8 n)) E))")
+		(define sizes #"(((pNat k /\ pMul u8 k = c) /\ (yb_bits u40 h /\ ~ m = mz)) /\ e = pAdd q (pMul u8 r))")
+		(define at-x #"((pNat x /\ pNat r) /\ ~ paLT x T)")
+		(define slots-env "(sxd_from1 (cgr_w P (cgr_w Q (cgr_w p (cgr_w s (cgr_w q (cgr_w x (cgr_w e (cgr_w h (cgr_w c mz))))))))))")
+		(theorem F cgy_slotsRun ((P0 L0 R0 N0 C M W L A I B O P T E J V N Q class) (b n k x m p h q r c z e set) (bound u s t y w1 f1 s1 t1 n1 set) (hP #"xSet P") (hQ #"xSet Q"))
+			(str "((" blocks #" /\ " rooted #") /\ (" scan-n #" /\ (" sizes #" /\ " at-x #"))) /\ cgm_sweepAt M W L (natv C) A I B O P T E x m p J V N h q x r c z u s q x r -> cgr_ok P0 L0 R0 " slots-block " u " slots-env " b")
+			(let* ((block (λ path (apply pth (append '(anl anl anl) path)))) (root (λ path (apply pth (append '(anl anl anr) path)))) (rest (λ path (apply pth (append '(anl anr) path)))) (nat-x (rest 'anr 'anr 'anl 'anl)) (nat-r (rest 'anr 'anr 'anl 'anr)))
+				`(Lmpd (Lsyl (!! cgy_sweepBack n1) anr) (Lsyl (!! cgy_slotsAllAt u s t y)
+					,(mps `(cgr_slotsLoop hP hQ ,V ,V ,V ,V)
+						`(iand (iand (iand ,(block 'anl 'anl) ,(block 'anr 'anl)) ,(block 'anr 'anr)) (iand
+							(Lsyl (!! cgy_slotsStops u s1 t1 y w1 f1 hP hQ (!! cgm_slotsDone w1 f1)) (iand (iand (iand ,(block 'anl 'anr) ,(root)) ,(rest 'anl)) ,(rest 'anr 'anl)))
+							(mpbird (Lsyl cgy_slotsTurnsC ,(rest 'anr 'anl 'anr)) (Lsyl cgm_slotsTurns (iand (iand ,(block 'anr 'anl) ,(root 'anl)) (iand ,(root 'anr 'anl) (iand ,(root 'anr 'anr)
+								(orld (Lsyl cgy_lastPage (iand (iand (iand ,nat-x ,(root 'anl 'anl 'anr 'anl)) (iand ,(root 'anl 'anl 'anl 'anl) ,(root 'anr 'anr 'anl)))
+									(iand ,(rest 'anr 'anr 'anr) (iand ,(root 'anl 'anr 'anl 'anr 'anr) ,(root 'anr 'anr 'anr 'anr)))))))))))))
+						nat-r)))))
+
+		# --The round
+		(define opened #"((mem_raw_loadRel u x u8 v /\ (cgr_sum x u8 a /\ mem_raw_loadRel u a u8 h)) /\ (cgr_counts h v1 r d w1 b1 s1 q1 c /\ ((cgr_diff v u8 e /\ cgr_diff e d q) /\ (cgr_sum a d k /\ cgr_sum k c p))))")
+		(define opens (str opened #" /\ cgr_ok P0 L0 R0 " slots-block " u " slots-env " b"))
+		(theorem F cgy_roundI ((P0 L0 R0 N0 P Q class) (b u x s set) (bound v h a e q k p v1 r d w1 b1 s1 q1 c set))
+			(str "E. v E. h E. a E. e E. q E. k E. p E. v1 E. r E. d E. w1 E. b1 E. s1 E. q1 E. c (" opens ") -> cgr_scanRound P0 L0 R0 N0 P Q b u x s") 'Lid)
+		(theorem F cgy_loadC ((U A D X class)) "A = D -> (mem_raw_loadRel U A u8 X <-> mem_raw_loadRel U D u8 X)" (proof (by congr)))
+		(define given (str "((" blocks #" /\ " rooted #") /\ (cgr_scanAll P0 L0 R0 N0 P Q (cgm_scanning M W L (natv C) A I O P T E J V N) b n /\ pNat n)) /\ (cgm_scanAt M W L (natv C) A I O P T E J V N u x s (ms n) /\ ~ x = s)"))
+		(theorem F cgy_round ((P0 L0 R0 N0 C M W L A I B O P T E J V N Q class) (b n set)
+				(bound u x s w f v h q r c m p z v2 n2 b1 s2 d2 l v1 d w1 s1 q1 a k e g1 g2 g3 g4 g5 g6 g7 set) (hP #"xSet P") (hQ #"xSet Q"))
+			(str given " -> cgr_scanRound P0 L0 R0 N0 P Q b u x s")
+			(let*
+				# 1 has the memory and the map, 2 that x is below s, 3 the copy, 4 the numbers, 5 the object, 6 the octets as words, 7 the counts, 8 to 10 places as names, 11 and 12 how they lie
+				((block (λ (d) (pth (up d) 'anl 'anl 'anl))) (root (λ (d . path) (apply pth (append (list (up d) 'anl 'anl 'anr) path)))) (rest (λ (d s) (pth (up d) 'anl 'anr s)))
+					(going (λ (d) `(Lsyl cgy_goingE ,(fst (at d 1))))) (words (λ (d) (pth (at d 1) 'anr 'anl 'anr))) (left (λ (d) (pth (at d 1) 'anr 'anr)))
+					(old-places (λ (d) `(Lsyl cgi_places ,(pth (going d) 'anr 'anl)))) (word (λ (d s) (pth (at d 3) 'anl 'anl s))) (copy (λ (d . path) (apply pth (append (list (at d 3) 'anl 'anr) path)))) (inv (λ (d) (pth (at d 3) 'anr 'anl 'anr)))
+					(num (λ (d . path) (apply pth (append (list (at d 4) 'anl) path)))) (nat-q (λ (d) (snd (at d 4)))) (nat-x (λ (d) (num d 'anl 'anl 'anl))) (nat-m (λ (d) (num d 'anl 'anl 'anr))) (nat-r (λ (d) (num d 'anl 'anr 'anl))) (nat-c (λ (d) (num d 'anl 'anr 'anr)))
+					(size (λ (d) (num d 'anr 'anl))) (nat-s (λ (d) (num d 'anr 'anr 'anl 'anl 'anl))) (nat-e (λ (d) (num d 'anr 'anr 'anl 'anl 'anr))) (nat-t (λ (d) (num d 'anr 'anr 'anl 'anr 'anl))) (p-is (λ (d) (num d 'anr 'anr 'anl 'anr 'anr)))
+					(eight-r (λ (d) `(sylc pMulNat ,eight ,(nat-r d)))) (d-is (λ (d) (snd (at d 7)))) (nat-d (λ (d) `(mpbird (Lsyl obl_natC ,(d-is d)) ,(eight-r d)))) (nat-p (λ (d) (root d 'anl 'anl 'anl 'anr 'anr)))
+					(a-is (λ (d) (snd (at d 8)))) (nat-a (λ (d) `(Lsyl indNatCv ,(fst (at d 8))))) (k-is (λ (d) (snd (at d 9)))) (nat-k (λ (d) `(Lsyl indNatCv ,(fst (at d 9))))) (e-is (λ (d) (snd (at d 10)))) (nat-e1 (λ (d) `(Lsyl indNatCv ,(fst (at d 10)))))
+					(nat-p1 `(mpbid (Lsyl obl_natC ,(p-is 12)) (sylc pAddNat ,(nat-x 12) ,(nat-m 12)))) (top (λ (s) (root 12 'anl 'anr 'anr s)))
+					(bits (λ (nat nat-top le top) `(Lsyl anr (Lsyl cgy_wordTo (iand (iand ,nat ,nat-top) (iand ,le ,top)))))) (new (λ (nat . path) (bits nat (nat-e 12) (apply pth (cons (at 12 11) (cons 'anl path))) (top 'anr)))) (old (λ (nat s) (bits nat (nat-p 12) (pth (at 12 12) 'anl s) (top 'anl))))
+					(split (fst `(Lsyl cgy_bothE ,(fst (going 12))))) (bits-e (old (nat-e1 12) 'anr))
+					(load (λ (nat s) (mps 'obl_loaded split `(iand ,nat ,(word 12 s))))))
+				(uses '(w f) '(Lsyl (!! cgy_scanAtE w f) anrl)
+					(note `(Lsyl cgy_notDone (iand (iand (iand (Lsyl (Lsyl anl anl) ,(old-places 1)) (Lsyl (Lsyl anl anl) (Lsyl (!! cgm_free g1) (Lsyl (!! cgi_free g1) ,(pth (going 1) 'anr 'anl))))) (Lsyl (Lsyl anr anr) (Lsyl anr ,(old-places 1)))) ,(pth (up 1) 'anr 'anr)))
+						(uses '(v h q r c m p z) `(Lsyl (!! cgc_scanNext v h q r c m p z) (iand ,(pth (going 2) 'anr 'anl) anr))
+							(note `(Lsyl (!! cgy_numbers g1 g2 g3) (iand ,(inv 3) ,(copy 3 'anl 'anl)))
+								(uses '(v2 n2 b1 s2 d2) `(Lsyl (!! cgc_holeE v2 n2 b1 s2 d2) ,(copy 4 'anl 'anl))
+									(uses '(l) `(Lsyl anl (Lsyl (!! cgi_roundE l) ,(pth '(Lsyl anr anr) 'anl 'anr)))
+										(uses '(v1 d w1 s1 q1) `(Lsyl (!! cgr_countsOf v1 d w1 s1 q1) (iand (iand ,(nat-r 6) (Lsyl cgc_roundNatB ,(pth (at 6 5) 'anr 'anl 'anr))) ,(pth (at 6 5) 'anr 'anl)))
+											`(!! opsUseNat a (sylc pAddNat ,(nat-x 7) ,eight) (!! opsUseNat k (sylc pAddNat ,(nat-a 8) ,(nat-d 8)) (!! opsUseNat e (sylc pAddNat ,(nat-q 9) ,(eight-r 9)) ,(note
+												`(Lsyl cgy_newWords (iand ,(num 10) (iand (iand ,(nat-a 10) (iand ,(nat-k 10) ,(nat-d 10))) (iand (iand ,(a-is 10) ,(k-is 10)) ,(d-is 10)))))
+												(note `(Lsyl cgy_oldWords (iand (iand (iand (iand ,(nat-q 11) ,(nat-r 11)) (iand ,(nat-c 11) ,(nat-p 11))) (iand ,(nat-e1 11) ,(nat-d 11)))
+														(iand (iand ,(size 11) (Lsyl ,(pth 'anl 'anr 'anr) (Lsyl cgc_holeAt (iand ,(inv 11) ,(copy 11 'anl 'anl))))) (iand ,(e-is 11) ,(d-is 11)))))
+													`(Lsyl (!! cgy_roundI v h a e q k p v1 r d w1 b1 s1 q1 c) ,(ex '(v h a e q k p v1 r d w1 b1 s1 q1 c) `(iand
+														(iand
+															(iand ,(load (nat-x 12) 'anl) (iand (iand (opsSym ,(a-is 12)) ,(new (nat-a 12) 'anl)) (mpbird (Lsyl cgy_loadC ,(a-is 12)) ,(load `(sylc pAddNat ,(nat-x 12) ,eight) 'anr))))
+															(iand ,(fst (at 12 7)) (iand
+																(iand (iand (mEqTrd ,(congr 'congr_pAdd (e-is 12) same) ,(copy 12 'anr)) (iand (Lsyl cgs_wordBits ,(word 12 'anl)) ,bits-e))
+																	(iand ,(snd (at 12 12)) (iand ,bits-e ,(old (nat-q 12) 'anl))))
+																(iand (iand (opsSym ,(k-is 12)) ,(new (nat-k 12) 'anr 'anl)) (iand ,(snd (at 12 11)) ,(new nat-p1 'anr 'anr))))))
+														(Lsyl (!! cgy_slotsRun u s g1 g2 g3 g4 g5 g6 g7 hP hQ) (iand
+															(iand (iand ,(block 12) ,(root 12)) (iand
+																(iand ,(rest 12 'anl) (iand ,(rest 12 'anr) (Lsyl cgy_oneLess (iand
+																	(iand (iand (iand ,(nat-x 12) ,(nat-m 12)) (iand ,(nat-r 12) ,(nat-c 12))) (iand ,(rest 12 'anr) ,(nat-e 12)))
+																	(iand (iand ,(size 12) ,(p-is 12)) ,(left 12))))))
+																(iand (iand (iand (iand ,(fst (at 12 6)) (opsSym ,(snd (at 12 6)))) (iand (Lsyl cgs_wordBits ,(word 12 'anr)) (Lsyl cgy_someRoom (iand (iand ,(nat-r 12) ,(nat-c 12)) ,(size 12))))) ,(e-is 12))
+																	(iand (iand ,(nat-x 12) ,(nat-r 12)) ,(num 12 'anr 'anr 'anr 'anl 'anl)))))
+															(Lsyl (!! cgy_sweepStart w f) (iand (iand ,(fst (going 12)) (iand ,(inv 12) ,(pth (going 12) 'anr 'anr))) (iand ,(copy 12 'anl) (iand ,(pth (at 12 3) 'anr 'anr) ,(words 12))))))))))))))))))))))))
+
+		(define round-names '(u x s w f v h q r c m p z v2 n2 b1 s2 d2 l v1 d w1 s1 q1 a k e g1 g2 g3 g4 g5 g6 g7))
+		(theorem F cgy_scanTuple ((M W L C A I O P T E J V N K class) (u x s set) (bound n set) (hK #"xSet K"))
+			"pr u (pr x (pr s K)) e. cgm_scanning M W L C A I O P T E J V N -> cgm_scanAt M W L C A I O P T E J V N u x s K"
+			`(Lsyl (!! eex n (imp (bi1d cgy_scanC))) (bi1i (!! cgm_scanIn n hK))))
+		(define scanning "(cgm_scanning M W L (natv C) A I O P T E J V N)")
+		(theorem F cgy_scanTurns1 ((P0 L0 R0 N0 C M W L A I B O P T E J V N Q class) (b set)
+				(bound n u x s w f v h q r c m p z v2 n2 b1 s2 d2 l v1 d w1 s1 q1 a k e g1 g2 g3 g4 g5 g6 g7 set) (hP #"xSet P") (hQ #"xSet Q"))
+			(str blocks #" /\ " rooted " -> A. u A. x A. s A. n ((pNat n /\\ pr u (pr x (pr s (ms n))) e. " scanning ") /\\ cgr_scanAll P0 L0 R0 N0 P Q " scanning " b n -> ~ x = s -> cgr_scanRound P0 L0 R0 N0 P Q b u x s)")
+			(all '(u x s n) `(exp (exp (Lsyl (!! cgy_round ,@round-names hP hQ) (iand (iand anll (iand ,(pth 'anl 'anr 'anr) ,(pth 'anl 'anr 'anl 'anl)))
+				(iand (Lsyl (!! cgy_scanTuple g1 (obl_msSetC ,V)) ,(pth 'anl 'anr 'anl 'anr)) anr)))))))
+		(define (turns p) (str "(((cgr_has P0 L0 N0 " slots-block #" (cg_slots C N0) /\ cgr_has P0 L0 N0 " octets-block #" (cg_octets N0)) /\ (sx_isNat C /\ yb_bits u40 (natv C))) /\ "
+			"cgm_rooted B O " p " T E J V N -> cgr_scanTurns P0 L0 R0 N0 " p " Q (cgm_scanning M W L (natv C) A I O " p " T E J V N) b)"))
+		(theorem F cgy_scanTurnsAt ((P0 L0 R0 N0 C M W L A I B O T E J V N Q class) (b p1 set) (hQ #"xSet Q")) (turns "p1") (with-dummies ,(names-of 35) `(cgy_scanTurns1 ,V hQ)))
+		(theorem F cgy_turnsP ((P0 L0 R0 N0 C M W L A I B O P T E J V N Q class) (b p1 set)) (str "p1 = P -> (" (turns "p1") " <-> " (turns "P") ")") (proof (by congr)))
+		(theorem F cgy_rootedNat ((B O P T E J V N class)) "cgm_rooted B O P T E J V N -> pNat P" (named (pth 'anl 'anl 'anl 'anr 'anr)))
+		(theorem F cgy_scanTurns2 ((P0 L0 R0 N0 C M W L A I B O P T E J V N Q class) (b set) (bound p1 set) (hQ #"xSet Q")) (turns "P")
+			`(Lmpd Lid (!! opsUseNat p1 (Lsyl cgy_rootedNat anr) (mpbid (Lsyl cgy_turnsP anrr) (La1i (cgy_scanTurnsAt hQ))))))
+		(theorem F pub cgm_scanTurns ((P0 L0 R0 N0 C M W L A I B O P T E J V N Q class) (b set) (hQ #"xSet Q")) (turns "P") (named '(cgy_scanTurns2 hQ)))
+	))

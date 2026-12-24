@@ -6,12 +6,13 @@
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(backend object proof tac)
+		(only (backend object proof simtac) V mps congr guard inbody typed binds states-of a-is b-is sims)
 		(prefix (only (backend object proof meets) F) backend/object/proof/meets:))
 	(export F)
 	(begin
 		(define F (unit "backend/object/proof/sims"))
 		(import-unit F backend/object/proof/meets:F)
-		(define V 'xSetS)
+		(define str string-append)
 		(define names '(a b e m t h n g v p q r))
 		(def F obl_sims ((P D Q L S class) (dummy a b e m t h n g v p q r set)) wff
 			#"A. a A. b A. e A. m A. t A. h A. n A. g A. v A. p A. q A. r ((obl_inBody S e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) /\ (a = yb_state m t (sxd_term (ol_term S e)) /\ b = yo_state h n g (yod_term S)) -> pr b r e. yo_step Q -> obl_meets P D Q L a b)")
@@ -25,6 +26,57 @@
 				(k #"(G /\ ((obl_inBody S e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) /\ (a = yb_state m t (sxd_term (ol_term S e)) /\ b = yo_state h n g (yod_term S)))) /\ pr b r e. yo_step Q -> obl_meets P D Q L a b"))
 			#"G -> obl_sims P D Q L S"
 			(foldr (λ (x p) `(!! iald ,x ,p)) '(exp (exp k)) names))
+
+		# --At a let and a do of the program, the output at that with any text of a body J after it, which it goes on with
+		(define let-names (append names '(j)))
+		(define (at-text ol J) (str "(obl_inBody " (car ol) " e g /\\ (obl_store m n h L v p q /\\ obl_env L v g t p q)) /\\ ((a = yb_state m t (sxd_term (" (cadr ol) " e " J ")) /\\ sx_isBTerm " J ") /\\ b = yo_state h n g (yod_term " (car ol) "))"
+			" -> pr b r e. yo_step Q -> obl_metBy P D Q (obl_after L v p q " (caddr ol) " " J " K) a b"))
+		(define (let-of f) (list (str "(sx_oLet X " f " K)") (str "ol_let (ol_x X) " f) (str "(sx_Cons (sx_kBind X (ol_result " f ")) e)")))
+		(define (do-of f) (list (str "(sx_oDo " f " K)") (str "ol_do " f) "e"))
+		(define a-let (let-of "F"))
+		(define a-do (do-of "F"))
+		(define (at-each ol) (str "A. a A. b A. e A. m A. t A. h A. n A. g A. v A. p A. q A. r A. j (" (at-text ol "j") ")"))
+		(define F (congr-lemmas F '((obl_after 7 #f) (ol_result 1 #f) (sx_kBind 2 #f) (sx_oLet 3 #f) (sx_oDo 2 #f))))
+		(theorem F congr_obl_metBy ((P D Q R P2 D2 Q2 R2 class) (a b set))
+			#"P = P2 /\ (D = D2 /\ (Q = Q2 /\ (R = R2 /\ (a = a /\ b = b)))) -> (obl_metBy P D Q R a b <-> obl_metBy P2 D2 Q2 R2 a b)" (proof (by congr)))
+		(theorem F congr_ol_let ((X F E J X2 F2 E2 J2 class)) #"X = X2 /\ (F = F2 /\ (E = E2 /\ J = J2)) -> ol_let X F E J = ol_let X2 F2 E2 J2"
+			(mps 'ol_letEq 'anl (pth 'anr 'anl) (pth 'anr 'anr 'anl) (pth 'anr 'anr 'anr)))
+		(theorem F congr_ol_do ((F E J F2 E2 J2 class)) #"F = F2 /\ (E = E2 /\ J = J2) -> ol_do F E J = ol_do F2 E2 J2"
+			(mps 'ol_doEq 'anl (pth 'anr 'anl) (pth 'anr 'anr)))
+		(def F local obl_lets ((P D Q L X F K class) (dummy a b e m t h n g v p q r j set)) wff (at-each a-let))
+		(def F local obl_dos ((P D Q L F K class) (dummy a b e m t h n g v p q r j set)) wff (at-each a-do))
+		(define (eq-text of) (str "F = F2 -> ((" (at-text (of "F") "j") ") <-> (" (at-text (of "F2") "j") "))"))
+		(theorem F obl_letsC1 ((P D Q L X F F2 K class) (a b e m t h n g v p q r j set)) (eq-text let-of) (proof (by congr)))
+		(theorem F obl_dosC1 ((P D Q L F F2 K class) (a b e m t h n g v p q r j set)) (eq-text do-of) (proof (by congr)))
+		(define (each-eq by) (foldr (λ (x p) `(!! aleqd ,x ,p)) by '(a1 b1 e1 m1 t1 h1 n1 g1 v1 p1 q1 r1 j1)))
+		(theorem F obl_letsC ((P D Q L X F F2 K class)) #"F = F2 -> (obl_lets P D Q L X F K <-> obl_lets P D Q L X F2 K)" (each-eq 'obl_letsC1))
+		(theorem F obl_dosC ((P D Q L F F2 K class)) #"F = F2 -> (obl_dos P D Q L F K <-> obl_dos P D Q L F2 K)" (each-eq 'obl_dosC1))
+		(define all-of (foldr (λ (x p) `(Lsyl (!! eal ,x) ,p)) 'Lid (reverse let-names)))
+		(define all-in (foldr (λ (x p) `(!! iald ,x ,p)) '(exp (exp k)) let-names))
+		# with a class for the text J
+		(define (at-class by goal)
+			`(exp ,(names-by (λ (s p) `(!! opsUse ,(car s) ,(cadr s) ,p)) '() '((j1 (Lsyl sx_elSet (Lsyl sx_isBTerm_el anl)))) (λ (lf eq back)
+				(back `(imp (and STATES (and (and (= a (yb_state m t (sxd_term ,(car goal)))) (sx_isBTerm j1)) BIS)) (imp STEP (obl_metBy P D Q (obl_after L v p q ,(cadr goal) j1 K) a b)))
+					`(Lsyl ,by ,(up 1)))))))
+		(theorem F obl_letsEj ((P D Q L X F K class) (bound a b e m t h n g v p q r j set)) (str "obl_lets P D Q L X F K -> " (at-text a-let "j")) all-of)
+		(theorem F obl_letsE ((bound a b e m t h n g v p q r set) (P D Q L X F K class) (J (class a b e m t h n g v p q r))) (str "sx_isBTerm J -> obl_lets P D Q L X F K -> " (at-text a-let "J"))
+			(named (at-class '(Lsyl obl_letsEj anr) '((ol_let X1 F e j1) E1))))
+		(theorem F obl_letsI ((G wff) (P D Q L X F K class) (bound a b e m t h n g v p q r j set)
+				(k #"(G /\ ((obl_inBody (sx_oLet X F K) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) /\ ((a = yb_state m t (sxd_term (ol_let (ol_x X) F e j)) /\ sx_isBTerm j) /\ b = yo_state h n g (yod_term (sx_oLet X F K))))) /\ pr b r e. yo_step Q -> obl_metBy P D Q (obl_after L v p q (sx_Cons (sx_kBind X (ol_result F)) e) j K) a b"))
+			#"G -> obl_lets P D Q L X F K" all-in)
+		(theorem F obl_dosEj ((P D Q L F K class) (bound a b e m t h n g v p q r j set)) (str "obl_dos P D Q L F K -> " (at-text a-do "j")) all-of)
+		(theorem F obl_dosE ((bound a b e m t h n g v p q r set) (P D Q L F K class) (J (class a b e m t h n g v p q r))) (str "sx_isBTerm J -> obl_dos P D Q L F K -> " (at-text a-do "J"))
+			(named (at-class '(Lsyl obl_dosEj anr) '((ol_do F e j1) e))))
+		(theorem F obl_dosI ((G wff) (P D Q L F K class) (bound a b e m t h n g v p q r j set)
+				(k #"(G /\ ((obl_inBody (sx_oDo F K) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) /\ ((a = yb_state m t (sxd_term (ol_do F e j)) /\ sx_isBTerm j) /\ b = yo_state h n g (yod_term (sx_oDo F K))))) /\ pr b r e. yo_step Q -> obl_metBy P D Q (obl_after L v p q e j K) a b"))
+			#"G -> obl_dos P D Q L F K" all-in)
+		# at the lowered body
+		(define (at-lowered each text rel)
+			(let ((text `(Lsyl ,text (iand ,(typed 0) ,(binds 0)))))
+				(sims `(Lmpd ,(mps each (snd text) (guard 0)
+					`(iand ,(states-of 0) (iand (iand (mEqTrd ,(a-is 0) ,(congr 'congr_yb_state same same (fst text))) ,(snd text)) ,(b-is 0))) 'anr) (Lsyl (,rel ,V ,V ,V) ,(inbody 0))))))
+		(theorem F obl_letsSims ((P D Q L f class) (x k set)) #"obl_lets P D Q L x f k -> obl_sims P D Q L (sx_oLet x f k)" (at-lowered 'obl_letsE 'obl_termText 'obl_metLetRel))
+		(theorem F obl_dosSims ((P D Q L f class) (k set)) #"obl_dos P D Q L f k -> obl_sims P D Q L (sx_oDo f k)" (at-lowered 'obl_dosE 'obl_termTextDo 'obl_metDoRel))
 
 		(define (head-of eq) `(mEqTrd (Lsyl sx_headEq ,eq) (La1i sx_headNode)))
 		(theorem F pub obl_knownOther ((K T W class)) #"K = sx_kOther -> ~ T = yo_any -> obl_knownAt K T W"
