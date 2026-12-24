@@ -33,7 +33,7 @@
 		(theorem F lctMain ((s w set)) main-goes (close-0 'loFormsAt 'lctMainStep `(s w 0 . ,main)))
 
 		# the parts of the premise of `with-1`: SIDE, that Y is what it is, and that X is in I
-		(define given-side (fst (fst (fst 'anl))))
+		(define given-side (fst (fst (fst (fst 'anl)))))
 		(define given-y (snd (fst 'anl)))
 		(define given-in `(sylc xElL ,(snd (fst (fst (fst 'anl)))) (Lsyl sx_elOf (Lsyl (bi2i mMember) ,(snd 'anl)))))
 		(define def-side #"(((lt_free n /\ ~ n e. lt_taken s) /\ (lt_expr s a e /\ ~ lt_isLambda a)) /\ w = lm_pair (lt_l3 lt_define n a) d)")

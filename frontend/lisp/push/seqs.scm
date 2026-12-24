@@ -45,7 +45,7 @@
 					(iand ,shape (iand ,(means (fst known)) ,(means (snd known)))))))))
 		(theorem F lcqNums ((N M O A E B Y class))
 			#"((pNat N /\ (pNat A /\ (pNat E /\ pNat B))) /\ ((M = ms N /\ O = ms (pAdd N E)) /\ Y = pAdd u2 (pAdd A (pAdd u2 (pAdd E (pAdd u2 (pAdd B u1))))))) -> ((~ paLT M N /\ ~ paLT (pAdd N Y) (pAdd M E)) /\ (~ paLT O N /\ ~ paLT (pAdd N Y) (pAdd O B))) /\ ~ paLT O (pAdd M E)"
-			(proof (by lia)))
+			(proof (by lia :cert (((((0 -1)) ((0 1) (2 -1))) (((1 -1)) ((1 1) (2 -1)))) ((0 1) (1 -1))))))
 		(theorem F lcqSplit ((V A E B S G K F N T D class)) #"lcqKnow V A E B S G K F N T D -> ljSplit (lcqOf A E B) N E (nat_inc N) B (lcfFrom E N)"
 			(let* ((n (is 'n)) (last (mp* 'sx_isLDatum_ldPair (is 'b) no-datum)) (size-ty `(Lsyl lps_sizeTy ,(is 'e)))
 					(sizes (tr `(Lsyl ljPair (iand ,(is 'a) ,(mp* 'sx_isLDatum_ldPair (is 'e) last)))
