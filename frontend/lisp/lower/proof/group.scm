@@ -270,7 +270,7 @@
 		(theorem F lzGroupStep ((I T P X M B C W K R V U D G N S Z E class) (o i y j q b v r e m z k set)
 				(hN #"xSet N") (hS #"xSet S") (hZ #"xSet Z"))
 			(str (goes "(pr (ms j) k)") " /\\ (" cut-text ") -> " (goes "y"))
-			(let* ((suc-set `(ax_mp ,V skvSucSet)) (frame (pS ANY object)) (code-set (pS (num 0) sig-set V))
+			(let* ((suc-set `(ax_mp ,V skvSucSet)) (frame (pS ANY object))
 					# the row, the premises of the relation and its state, with D facts behind them
 					(row (λ (d . path) (apply pth `(,(up d) anl anr ,@path)))) (base (λ (d . path) (apply pth `(,(up d) anr anr anl ,@path))))
 					(state (λ (d . path) (apply pth `(,(at d 2) ,@path)))) (new (λ (d . path) (apply pth `(,(at d 3) ,@path))))
