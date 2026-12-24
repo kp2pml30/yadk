@@ -1,0 +1,535 @@
+# What every compiled program of the Lisp has: calls, returns, the primitives, the start and the ends. The pass (lower.scm) puts
+# this before its blocks, in place of the last one here, `program`, and jumps to the first ones by their numbers
+#
+# A value is an object with a word at octet 0. Below 2^31 the object is a small value, and the word says which:
+#   2 (z mod 2^30) the integer z; 8n + 1 the symbol n; 8n + 3 the primitive n; 5 (), 13 #f, 21 #t
+# From 2^31 on the word is 2^31 + 16n + a kind:
+#   1 a pair: car, cdr; 5 n octets, which start at octet 8 of the object
+#   3 a closure: code, environment; it takes n / 2 arguments, and a list of all others where n is odd
+#   7 a typed value: the symbol that is its type, the value in it
+#   9 the n arguments of a call: the environment around them, then they, and 1 slot more, which `apply` may
+#   fill with such a list; 11 a group of lambdas: the environment, then a closure of each
+#   13 a continuation: code, then what the code finds there
+# All code in slots has the parameters (any any any): for the body of a lambda the continuation, `rt` and the environment, for a
+# continuation itself, `rt` and the value. `rt` has the constants of the program in its slots and the buffer's address at octet 0
+# The first symbols are 0 utf8, 1 pure, 2 bind, 3 op, 4 write, 5 read, 6 fail; the slots 0, 1, 3 and 7 of `rt` have Ok, (), (Ok ())
+# and (Err io)
+(dialect int)
+(dialect mem_raw)
+(dialect linux_amd64)
+(dialect ref)
+
+(block start ()
+	(let size (const 64 65536))
+	(let buf (linux_amd64_mmap size))
+	(let end (const 64 #x800000000000))
+	(let good (int_ltu buf end))
+	(branch good ((jump program (buf))) ((jump no-memory ()))))
+
+# gives up
+(block no-memory ()
+	(let two (const 64 2))
+	(linux_amd64_exit two))
+
+# the start of the program: `body` with the runner for the action that comes back. Nothing reads its environment, here `rt`
+(block enter ((rt any) (body (code any any any)))
+	(let one (const 64 1)) (let eight (const 64 8))
+	(ref_new one eight (enter-runner (rt body)) (no-memory ())))
+(block enter-runner ((end any) (rt any) (body (code any any any)))
+	(let zero (const 64 0)) (let two (const 64 2)) (let eight (const 64 8))
+	(let w (const 64 #x8000000d)) (any-write-octets 64 end zero w)
+	(let c (addr finish)) (let f (to-any c)) (any-write-slot end zero f)
+	(ref_new two eight (enter-body (end rt body)) (no-memory ())))
+(block enter-body ((k any) (end any) (rt any) (body (code any any any)))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let w (const 64 #x8000000d)) (any-write-octets 64 k zero w)
+	(let c (addr run)) (let f (to-any c)) (any-write-slot k zero f)
+	(any-write-slot k one end)
+	(jump-indirect body (k rt rt)))
+# the outermost continuation: the program has ended well
+(block finish ((k any) (rt any) (v any))
+	(let zero (const 64 0)) (linux_amd64_exit zero))
+
+# the call of `f` with `as`, whose first and last slots are still empty
+(block apply ((f any) (as any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let heap (const 64 #x80000000))
+	(let u (any-read-octets 64 as zero)) (let u0 (int_sub u heap)) (let n (int_lshr 4 u0))
+	(let w (any-read-octets 64 f zero)) (let small (int_ltu w heap))
+	(branch small
+		((let low (int_trunc 3 w)) (let three (const 3 3)) (let prim (int_eq low three))
+			(branch prim ((let i (int_lshr 3 w)) (jump primitive (i n as k rt))) ((jump no-procedure (rt)))))
+		((let kind (int_trunc 4 w)) (let closure (const 4 3)) (let is (int_eq kind closure))
+			(branch is
+				((let v (int_sub w heap)) (let p (int_lshr 4 v)) (let n2 (int_shl 1 n)) (let fits (int_eq p n2))
+					(branch fits
+						((let g (any-read-slot f one)) (any-write-slot as zero g)
+							(let c (any-read-slot f zero)) (let body (cast (code any any any) c))
+							(jump-indirect body (k rt as)))
+						((jump apply-rest (p n f as k rt)))))
+				((jump no-procedure (rt)))))))
+
+# -- The primitive `i` of the table lp_table, by the number of its arguments
+
+(block primitive ((i (bv 64)) (n (bv 64)) (as any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1)) (let two (const 64 2))
+	(let is1 (int_eq n one))
+	(branch is1
+		((let a (any-read-slot as one)) (let w (any-read-octets 64 a zero)) (jump unary (i a w k rt)))
+		((let is2 (int_eq n two))
+			(branch is2
+				((let a (any-read-slot as one)) (let b (any-read-slot as two))
+					(let v (any-read-octets 64 a zero)) (let w (any-read-octets 64 b zero))
+					(jump binary (i a b v w k rt)))
+				((jump wrong-count (rt)))))))
+
+(block unary ((i (bv 64)) (a any) (w (bv 64)) (k any) (rt any))
+	(let car (const 64 1)) (let is-car (int_eq i car))
+	(let pair (const 64 #x80000001)) (let is (int_eq w pair))
+	(branch is-car ((let s (const 64 0)) (jump part (is s a k rt)))
+		((let cdr (const 64 2)) (let is-cdr (int_eq i cdr))
+			(branch is-cdr ((let s (const 64 1)) (jump part (is s a k rt)))
+				((jump tests (i a w k rt)))))))
+# what is in slot `s` of `a`, if this is of the right kind
+(block part ((is (bv 1)) (s (bv 64)) (a any) (k any) (rt any))
+	(branch is ((let v (any-read-slot a s)) (jump return (v k rt))) ((jump wrong-argument (rt)))))
+
+(block tests ((i (bv 64)) (a any) (w (bv 64)) (k any) (rt any))
+	(let null (const 64 3)) (let is-null (int_eq i null))
+	(branch is-null ((let nil (const 64 5)) (let t (int_eq w nil)) (jump answer (t k rt)))
+		((let pair (const 64 4)) (let is-pair (int_eq i pair))
+			(branch is-pair ((let p (const 64 #x80000001)) (let t (int_eq w p)) (jump answer (t k rt)))
+				((let integer (const 64 13)) (let is-integer (int_eq i integer))
+					(branch is-integer ((let o (int_trunc 1 w)) (let zero (const 1 0)) (let t (int_eq o zero)) (jump answer (t k rt)))
+						((let symbol (const 64 14)) (let is-symbol (int_eq i symbol))
+							(branch is-symbol ((let low (const 3 1)) (jump small-kind (low w k rt)))
+								((jump tests2 (i a w k rt)))))))))))
+(block tests2 ((i (bv 64)) (a any) (w (bv 64)) (k any) (rt any))
+	(let boolean (const 64 15)) (let is-boolean (int_eq i boolean))
+	(branch is-boolean
+		((let false (const 64 13)) (let f (int_eq w false))
+			(branch f ((jump answer (f k rt))) ((let true (const 64 21)) (let t (int_eq w true)) (jump answer (t k rt)))))
+		((let procedure (const 64 16)) (let is-procedure (int_eq i procedure))
+			(branch is-procedure
+				((let heap (const 64 #x80000000)) (let small (int_ltu w heap))
+					(branch small ((let low (const 3 3)) (jump small-kind (low w k rt)))
+						((let kind (int_trunc 4 w)) (let closure (const 4 3)) (let t (int_eq kind closure)) (jump answer (t k rt)))))
+				((jump tests3 (i a w k rt)))))))
+(block tests3 ((i (bv 64)) (a any) (w (bv 64)) (k any) (rt any))
+	(let of-list (const 64 18)) (let is-of-list (int_eq i of-list))
+	# 16 for no small value, and the last 4 bits: 21 is octets
+	(let h (int_lshr 31 w)) (let h4 (int_shl 4 h)) (let l (int_trunc 4 w)) (let l4 (int_zext 64 l)) (let g (int_add h4 l4))
+	(let octets (const 64 21)) (let is (int_eq g octets))
+	(branch is-of-list ((let zero (const 64 0)) (jump count (a zero a k rt)))
+		((let test (const 64 17)) (let is-test (int_eq i test))
+			(branch is-test ((jump answer (is k rt)))
+				((let length (const 64 19)) (let is-length (int_eq i length))
+					(branch is-length
+						((let heap (const 64 #x80000000)) (let u (int_sub w heap)) (let n (int_lshr 4 u)) (let x (int_shl 1 n))
+							(branch is ((jump small (x k rt))) ((jump wrong-argument (rt)))))
+						((jump tests4 (i a w k rt)))))))))
+(block tests4 ((i (bv 64)) (a any) (w (bv 64)) (k any) (rt any))
+	(let kind (const 64 #x80000007)) (let is (int_eq w kind))
+	(let test (const 64 21)) (let is-test (int_eq i test))
+	(branch is-test ((jump answer (is k rt)))
+		((let name (const 64 23)) (let is-name (int_eq i name))
+			(branch is-name ((let zero (const 64 0)) (jump part (is zero a k rt)))
+				((let inner (const 64 24)) (let is-inner (int_eq i inner))
+					(branch is-inner ((let one (const 64 1)) (jump part (is one a k rt)))
+						((let error (const 64 25)) (let is-error (int_eq i error))
+							(branch is-error ((jump say-text (a rt))) ((jump wrong-count (rt)))))))))))
+# whether `w` is small and ends in `low`
+(block small-kind ((low (bv 3)) (w (bv 64)) (k any) (rt any))
+	(let heap (const 64 #x80000000)) (let small (int_ltu w heap))
+	(branch small ((let l (int_trunc 3 w)) (let t (int_eq l low)) (jump answer (t k rt))) ((jump answer (small k rt)))))
+
+(block binary ((i (bv 64)) (a any) (b any) (v (bv 64)) (w (bv 64)) (k any) (rt any))
+	(let cons (const 64 0)) (let is-cons (int_eq i cons))
+	(branch is-cons
+		((let pair (const 64 #x80000001)) (jump two (pair a b k rt)))
+		((let first (const 64 5)) (let no (int_ltu i first))
+			(branch no ((jump wrong-count (rt)))
+				((let arith (const 64 6)) (let is-eq (int_ltu i arith))
+					(branch is-eq ((jump same (v w k rt)))
+						((let last (const 64 13)) (let is-arith (int_ltu i last))
+							(branch is-arith ((jump arithmetic (i v w k rt)))
+								((let at (const 64 20)) (let is-at (int_eq i at))
+									(branch is-at ((let h (int_lshr 31 v)) (let h4 (int_shl 4 h)) (let l (int_trunc 4 v)) (let l4 (int_zext 64 l)) (let g (int_add h4 l4)) (jump octet-at (a g v w k rt)))
+										((let type (const 64 22)) (let is-type (int_eq i type))
+											(branch is-type ((jump typed (a b v k rt))) ((jump wrong-count (rt)))))))))))))))
+(block typed ((a any) (b any) (v (bv 64)) (k any) (rt any))
+	(let heap (const 64 #x80000000)) (let small (int_ltu v heap)) (let low (int_trunc 3 v)) (let one (const 3 1)) (let is (int_eq low one))
+	(branch small
+		((branch is ((let w (const 64 #x80000007)) (jump two (w a b k rt))) ((jump wrong-argument (rt)))))
+		((jump wrong-argument (rt)))))
+# the value with the word `w` and the slots `a`, `b`
+(block two ((w (bv 64)) (a any) (b any) (k any) (rt any))
+	(let slots (const 64 2)) (let eight (const 64 8)) (ref_new slots eight (made-two (w a b k rt)) (no-memory ())))
+(block made-two ((p any) (w (bv 64)) (a any) (b any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(any-write-octets 64 p zero w)
+	(any-write-slot p zero a) (any-write-slot p one b)
+	(jump return (p k rt)))
+# eq? and eqv?: 1 small value, and no primitive
+(block same ((v (bv 64)) (w (bv 64)) (k any) (rt any))
+	(let is (int_eq v w))
+	(branch is
+		((let heap (const 64 #x80000000)) (let small (int_ltu v heap))
+			(branch small
+				((let low (int_trunc 3 v)) (let three (const 3 3)) (let prim (int_eq low three))
+					(branch prim ((let no (const 1 0)) (jump answer (no k rt))) ((jump answer (is k rt)))))
+				((jump answer (small k rt)))))
+		((jump answer (is k rt)))))
+
+# integers a and b are x - 2^29 and y - 2^29 here
+(block arithmetic ((i (bv 64)) (v (bv 64)) (w (bv 64)) (k any) (rt any))
+	(let zero (const 1 0))
+	(let v0 (int_trunc 1 v)) (let is-v (int_eq v0 zero))
+	(let w0 (int_trunc 1 w)) (let is-w (int_eq w0 zero))
+	(branch is-v
+		((branch is-w
+			((let half (const 30 #x20000000))
+				(let v1 (int_lshr 1 v)) (let v2 (int_trunc 30 v1)) (let v3 (int_add v2 half)) (let x (int_zext 64 v3))
+				(let w1 (int_lshr 1 w)) (let w2 (int_trunc 30 w1)) (let w3 (int_add w2 half)) (let y (int_zext 64 w3))
+				(jump compute (i x y k rt)))
+			((jump wrong-argument (rt)))))
+		((jump wrong-argument (rt)))))
+(block compute ((i (bv 64)) (x (bv 64)) (y (bv 64)) (k any) (rt any))
+	(let add (const 64 6)) (let is-add (int_eq i add))
+	(branch is-add ((let s (int_add x y)) (jump result (s k rt)))
+		((let sub (const 64 7)) (let is-sub (int_eq i sub))
+			(branch is-sub
+				((let all (const 64 #x40000000)) (let z (int_add x all)) (let s (int_sub z y)) (jump result (s k rt)))
+				((let equal (const 64 11)) (let is-equal (int_eq i equal))
+					(branch is-equal ((let t (int_eq x y)) (jump answer (t k rt)))
+						((let less (const 64 12)) (let is-less (int_eq i less))
+							(branch is-less ((let t (int_ltu x y)) (jump answer (t k rt)))
+								((let mul (const 64 8)) (let is-mul (int_eq i mul))
+									(branch is-mul ((jump no-memory ()))
+										((let half (const 64 #x20000000)) (let by-zero (int_eq y half))
+											(branch by-zero ((jump wrong-argument (rt))) ((jump divide (i x y k rt)))))))))))))))
+# the integer s - 2^30, or it gives up where that is not small
+(block result ((s (bv 64)) (k any) (rt any))
+	(let half (const 64 #x20000000)) (let under (int_ltu s half))
+	(branch under ((jump no-memory ()))
+		((let end (const 64 #x60000000)) (let fits (int_ltu s end))
+			(branch fits
+				((let z (int_trunc 30 s)) (let u (int_zext 64 z)) (let w (int_shl 1 u)) (jump small (w k rt)))
+				((jump no-memory ()))))))
+
+(block answer ((t (bv 1)) (k any) (rt any))
+	(branch t ((let w (const 64 21)) (jump small (w k rt))) ((let w (const 64 13)) (jump small (w k rt)))))
+(block small ((w (bv 64)) (k any) (rt any))
+	(let zero (const 64 0)) (let eight (const 64 8))
+	(ref_new zero eight (made-small (w k rt)) (no-memory ())))
+(block made-small ((v any) (w (bv 64)) (k any) (rt any))
+	(let zero (const 64 0)) (any-write-octets 64 v zero w)
+	(jump return (v k rt)))
+(block return ((v any) (k any) (rt any))
+	(let zero (const 64 0)) (let c (any-read-slot k zero)) (let to (cast (code any any any) c))
+	(jump-indirect to (k rt v)))
+
+# -- Octets
+
+# whether `l`, what is left of the list `all` behind its first `n`, are octets
+(block count ((l any) (n (bv 64)) (all any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1)) (let w (any-read-octets 64 l zero))
+	(let nil (const 64 5)) (let end (int_eq w nil))
+	(branch end
+		((let three (int_lshr 3 n)) (let whole (int_shl 3 three)) (let more (const 64 16)) (let size (int_add whole more))
+			(ref_new zero size (made-octets (n all k rt)) (no-memory ())))
+		((let pair (const 64 #x80000001)) (let is (int_eq w pair))
+			(branch is
+				((let x (any-read-slot l zero)) (let v (any-read-octets 64 x zero))
+					(let o (int_trunc 1 v)) (let zero1 (const 1 0)) (let integer (int_eq o zero1))
+					(let high (const 64 512)) (let octet (int_ltu v high))
+					(branch integer
+						((branch octet
+							((let most (const 64 #x07ffffff)) (let full (int_eq n most))
+								(branch full ((jump no-memory ()))
+									((let r (any-read-slot l one)) (let m (int_add n one)) (jump count (r m all k rt)))))
+							((jump wrong-argument (rt)))))
+						((jump wrong-argument (rt)))))
+				((jump wrong-argument (rt)))))))
+(block made-octets ((o any) (n (bv 64)) (l any) (k any) (rt any))
+	(let zero (const 64 0)) (let eight (const 64 8))
+	(let kind (const 64 #x80000005)) (let c (int_shl 4 n)) (let w (int_add kind c)) (any-write-octets 64 o zero w)
+	(jump fill (l eight o k rt)))
+# the list `l` goes to the octets of `o` from `i` on
+(block fill ((l any) (i (bv 64)) (o any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let w (any-read-octets 64 l zero)) (let nil (const 64 5)) (let end (int_eq w nil))
+	(branch end ((jump return (o k rt)))
+		((let x (any-read-slot l zero)) (let v (any-read-octets 64 x zero)) (let c (int_lshr 1 v)) (let b (int_trunc 8 c))
+			(any-write-octets 8 o i b)
+			(let r (any-read-slot l one)) (let j (int_add i one)) (jump fill (r j o k rt)))))
+# the octet of `a` at the position with the word `w`, which is even for integers only and beyond all lengths for negative ones
+(block octet-at ((a any) (h (bv 64)) (v (bv 64)) (w (bv 64)) (k any) (rt any))
+	(let octets (const 64 21)) (let is (int_eq h octets))
+	(let zero (const 1 0)) (let o (int_trunc 1 w)) (let integer (int_eq o zero))
+	(let heap (const 64 #x80000000)) (let u (int_sub v heap)) (let n (int_lshr 4 u))
+	(let i (int_lshr 1 w)) (let in (int_ltu i n))
+	(branch is
+		((branch integer
+			((branch in
+				((let eight (const 64 8)) (let p (int_add i eight)) (let b (any-read-octets 8 a p)) (let c (int_zext 64 b)) (let x (int_shl 1 c))
+					(jump small (x k rt)))
+				((jump wrong-argument (rt)))))
+			((jump wrong-argument (rt)))))
+		((jump wrong-argument (rt)))))
+
+# -- The runner
+
+# the continuation of an action: it carries out `v` and gives the result to its slot 1
+(block run ((self any) (rt any) (v any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let w (any-read-octets 64 v zero)) (let typed (const 64 #x80000007)) (let is-typed (int_eq w typed))
+	(branch is-typed
+		((let name (any-read-slot v zero)) (let t (any-read-octets 64 name zero)) (let x (any-read-slot v one)) (let k (any-read-slot self one))
+			(let pure (const 64 9)) (let is-pure (int_eq t pure))
+			(branch is-pure ((jump return (x k rt)))
+				((let u (any-read-octets 64 x zero)) (let pair (const 64 #x80000001)) (let is-pair (int_eq u pair))
+					(branch is-pair
+						((let a (any-read-slot x zero)) (let b (any-read-slot x one)) (jump carry-out (t a b k rt)))
+						((jump wrong-argument (rt)))))))
+		((jump wrong-argument (rt)))))
+(block carry-out ((t (bv 64)) (a any) (b any) (k any) (rt any))
+	(let bind (const 64 17)) (let is-bind (int_eq t bind))
+	(branch is-bind
+		((let three (const 64 3)) (let eight (const 64 8)) (ref_new three eight (made-then (a b k rt)) (no-memory ())))
+		((let op (const 64 25)) (let is-op (int_eq t op))
+			(branch is-op
+				((let zero (const 64 0)) (let u (any-read-octets 64 b zero)) (let pair (const 64 #x80000001)) (let some (int_eq u pair))
+					(branch some
+						((let one (const 64 1)) (let r (any-read-slot b one)) (let z (any-read-octets 64 r zero))
+							(let nil (const 64 5)) (let single (int_eq z nil))
+							(branch single
+								((let n (any-read-octets 64 a zero)) (let x (any-read-slot b zero)) (let w (any-read-octets 64 x zero))
+									(jump operation (n x w k rt)))
+								((jump wrong-count (rt)))))
+						((jump wrong-count (rt)))))
+				((jump wrong-argument (rt)))))))
+# `bind`: `f` waits for the value of the action `m`
+(block made-then ((p any) (m any) (f any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1)) (let two (const 64 2)) (let eight (const 64 8))
+	(let w (const 64 #x8000000d)) (any-write-octets 64 p zero w)
+	(let c (addr then)) (let to (to-any c)) (any-write-slot p zero to)
+	(any-write-slot p one f) (any-write-slot p two k)
+	(ref_new two eight (bind-run (p m rt)) (no-memory ())))
+(block bind-run ((r any) (p any) (m any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let w (const 64 #x8000000d)) (any-write-octets 64 r zero w)
+	(let c (addr run)) (let to (to-any c)) (any-write-slot r zero to)
+	(any-write-slot r one p)
+	(jump return (m r rt)))
+# the continuation that calls its slot 1 with `v`, and the runner gives the result of that action to its slot 2
+(block then ((self any) (rt any) (v any))
+	(let three (const 64 3)) (let eight (const 64 8))
+	(ref_new three eight (then-args (self v rt)) (no-memory ())))
+(block then-args ((as any) (self any) (v any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1)) (let two (const 64 2)) (let eight (const 64 8))
+	(let w (const 64 #x80000019)) (any-write-octets 64 as zero w)
+	(any-write-slot as one v)
+	(ref_new two eight (then-run (as self rt)) (no-memory ())))
+(block then-run ((r any) (as any) (self any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1)) (let two (const 64 2))
+	(let w (const 64 #x8000000d)) (any-write-octets 64 r zero w)
+	(let c (addr run)) (let to (to-any c)) (any-write-slot r zero to)
+	(let k (any-read-slot self two)) (any-write-slot r one k)
+	(let f (any-read-slot self one)) (jump apply (f as r rt)))
+
+# the operation with the word `n` of its name, on the 1 argument `x` with the word `w`
+(block operation ((n (bv 64)) (x any) (w (bv 64)) (k any) (rt any))
+	(let write-name (const 64 33)) (let is-write (int_eq n write-name))
+	(branch is-write
+		((let h (int_lshr 31 w)) (let h4 (int_shl 4 h)) (let l (int_trunc 4 w)) (let l4 (int_zext 64 l)) (let g (int_add h4 l4))
+			(let octets (const 64 21)) (let is (int_eq g octets))
+			(branch is
+				((let two (const 64 2)) (let eight (const 64 8)) (ref_new two eight (write (x k rt)) (no-memory ())))
+				((jump wrong-argument (rt)))))
+		((let read-name (const 64 41)) (let is-read (int_eq n read-name))
+			(branch is-read ((jump read (w k rt)))
+				((let fail (const 64 49)) (let is-fail (int_eq n fail))
+					(branch is-fail ((jump say-text (x rt))) ((jump wrong-argument (rt)))))))))
+
+# `at` has the octets, the continuation, and at octet 0 the position from which on they are not written. It is made before the first
+# octet is out, as the program can't give up between that and the last
+(block write ((at any) (x any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1)) (let eight (const 64 8))
+	(any-write-slot at zero x) (any-write-slot at one k)
+	(let buf (any-read-octets 64 rt zero)) (jump out (at eight zero buf rt)))
+# the buffer has `n` octets, and those from octet `i` on follow
+(block out ((at any) (i (bv 64)) (n (bv 64)) (buf (bv 64)) (rt any))
+	(let zero (const 64 0)) (let t (any-read-slot at zero)) (let w (any-read-octets 64 t zero)) (let heap (const 64 #x80000000)) (let v (int_sub w heap))
+	(let c (int_lshr 4 v)) (let eight (const 64 8)) (let end (int_add c eight)) (let all (int_eq i end))
+	(let size (const 64 65536)) (let full (int_eq n size))
+	(branch all ((jump out-put (at i n buf rt)))
+		((branch full ((jump out-put (at i n buf rt)))
+			((let o (any-read-octets 8 t i)) (let q (int_add buf n)) (mem_raw_store q 1 o na)
+				(let one (const 64 1)) (let j (int_add i one)) (let m (int_add n one)) (jump out (at j m buf rt)))))))
+(block out-put ((at any) (i (bv 64)) (n (bv 64)) (buf (bv 64)) (rt any))
+	(let zero (const 64 0)) (any-write-octets 64 at zero i)
+	(let fd (const 64 1)) (let next (addr wrote))
+	(jump put (fd buf n next at at rt)))
+(block wrote ((good (bv 1)) (at any) (y any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1)) (let k (any-read-slot at one))
+	(branch good
+		((let i (any-read-octets 64 at zero)) (let t (any-read-slot at zero)) (let w (any-read-octets 64 t zero)) (let heap (const 64 #x80000000))
+			(let v (int_sub w heap)) (let c (int_lshr 4 v)) (let eight (const 64 8)) (let end (int_add c eight)) (let all (int_eq i end))
+			(branch all
+				((let ok (const 64 3)) (let x (any-read-slot rt ok)) (jump return (x k rt)))
+				((let buf (any-read-octets 64 rt zero)) (jump out (at i zero buf rt)))))
+		((jump io-failed (k rt)))))
+(block io-failed ((k any) (rt any))
+	(let err (const 64 7)) (let x (any-read-slot rt err)) (jump return (x k rt)))
+
+# up to as many octets as the integer with the word `w` says, and as the buffer has
+(block read ((w (bv 64)) (k any) (rt any))
+	(let o (int_trunc 1 w)) (let zero1 (const 1 0)) (let integer (int_eq o zero1))
+	(let n (int_lshr 1 w)) (let zero (const 64 0)) (let none (int_eq n zero))
+	(let half (const 64 #x20000000)) (let positive (int_ltu n half))
+	(branch integer
+		((branch none ((jump wrong-argument (rt)))
+			((branch positive
+				((let size (const 64 65536)) (let fits (int_ltu n size))
+					(branch fits ((jump get (n k rt))) ((jump get (size k rt)))))
+				((jump wrong-argument (rt)))))))
+		((jump wrong-argument (rt)))))
+(block get ((n (bv 64)) (k any) (rt any))
+	(let zero (const 64 0)) (let buf (any-read-octets 64 rt zero))
+	(let r (linux_amd64_read zero buf n)) (let failed (int_ltu n r))
+	(branch failed ((jump io-failed (k rt)))
+		((let three (int_lshr 3 r)) (let whole (int_shl 3 three)) (let more (const 64 16)) (let size (int_add whole more))
+			(ref_new zero size (got (r buf k rt)) (no-memory ())))))
+(block got ((o any) (r (bv 64)) (buf (bv 64)) (k any) (rt any))
+	(let zero (const 64 0))
+	(let kind (const 64 #x80000005)) (let c (int_shl 4 r)) (let w (int_add kind c)) (any-write-octets 64 o zero w)
+	(jump got-fill (zero o r buf k rt)))
+# the octets of the buffer from `i` on go to those of `o`
+(block got-fill ((i (bv 64)) (o any) (r (bv 64)) (buf (bv 64)) (k any) (rt any))
+	(let all (int_eq i r)) (let eight (const 64 8))
+	(branch all
+		((let two (const 64 2)) (ref_new two eight (got-list (o k rt)) (no-memory ())))
+		((let p (int_add buf i)) (let b (mem_raw_load p 1 na)) (let q (int_add i eight)) (any-write-octets 8 o q b)
+			(let one (const 64 1)) (let j (int_add i one)) (jump got-fill (j o r buf k rt)))))
+(block got-list ((l any) (o any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let w (const 64 #x80000001)) (any-write-octets 64 l zero w)
+	(let nil (any-read-slot rt one)) (any-write-slot l zero o) (any-write-slot l one nil)
+	(let ok (any-read-slot rt zero)) (jump two (w ok l k rt)))
+
+# writes the `n` octets at `p` to `fd`, then goes to `next` with whether it could
+(block put ((fd (bv 64)) (p (bv 64)) (n (bv 64)) (next (code (bv 1) any any any)) (x any) (y any) (rt any))
+	(let zero (const 64 0)) (let done (int_eq n zero))
+	(branch done ((jump-indirect next (done x y rt)))
+		((let r (linux_amd64_write fd p n))
+			(let failed (int_ltu n r)) (let none (int_eq r zero)) (let no (const 1 0))
+			(branch failed ((jump-indirect next (no x y rt)))
+				((branch none ((jump-indirect next (no x y rt)))
+					((let q (int_add p r)) (let m (int_sub n r)) (jump put (fd q m next x y rt)))))))))
+
+# -- Errors: `error: `, a message and the end of the line on stderr, then exit 1
+
+(block no-procedure ((rt any))
+	(let a (const 64 #x65636f7270206f6e)) (let b (const 64 #x0a65727564)) (let n (const 64 13)) (jump complain (a b n rt)))
+(block wrong-count ((rt any))
+	(let a (const 64 #x6f6320676e6f7277)) (let b (const 64 #x0a746e75)) (let n (const 64 12)) (jump complain (a b n rt)))
+(block wrong-argument ((rt any))
+	(let a (const 64 #x617620676e6f7277)) (let b (const 64 #x0a65756c)) (let n (const 64 12)) (jump complain (a b n rt)))
+# `error: ` before the `n` octets of `a` and `b`
+(block complain ((a (bv 64)) (b (bv 64)) (n (bv 64)) (rt any))
+	(let zero (const 64 0)) (let buf (any-read-octets 64 rt zero))
+	(let e (const 64 #x203a726f727265)) (mem_raw_store buf 8 e na)
+	(let seven (const 64 7)) (let p (int_add buf seven)) (mem_raw_store p 8 a na)
+	(let eight (const 64 8)) (let q (int_add p eight)) (mem_raw_store q 8 b na)
+	(let m (int_add n seven)) (let fd (const 64 2)) (let next (addr told))
+	(jump put (fd buf m next rt rt rt)))
+(block told ((good (bv 1)) (x any) (y any) (rt any))
+	(let one (const 64 1)) (linux_amd64_exit one))
+
+# a text is octets of the type `utf8`, the symbol 0
+(block say-text ((x any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let w (any-read-octets 64 x zero)) (let typed (const 64 #x80000007)) (let is-typed (int_eq w typed))
+	(branch is-typed
+		((let name (any-read-slot x zero)) (let v (any-read-octets 64 name zero)) (let is-text (int_eq v one))
+			(branch is-text ((let t (any-read-slot x one)) (let u (any-read-octets 64 t zero)) (jump say-octets (t u rt))) ((jump wrong-argument (rt)))))
+		((jump wrong-argument (rt)))))
+(block say-octets ((t any) (w (bv 64)) (rt any))
+	(let heap (const 64 #x80000000)) (let small (int_ltu w heap)) (let kind (int_trunc 4 w)) (let octets (const 4 5)) (let is (int_eq kind octets))
+	(branch small ((jump wrong-argument (rt))) ((branch is ((jump say-error (t rt))) ((jump wrong-argument (rt)))))))
+(block say-error ((t any) (rt any))
+	(let zero (const 64 0)) (let buf (any-read-octets 64 rt zero))
+	(let e (const 64 #x203a726f727265)) (mem_raw_store buf 8 e na)
+	(let seven (const 64 7)) (let eight (const 64 8))
+	(jump say (t eight seven buf rt)))
+# the buffer has `n` octets, and the text goes on at its octet `i`
+(block say ((t any) (i (bv 64)) (n (bv 64)) (buf (bv 64)) (rt any))
+	(let zero (const 64 0)) (let w (any-read-octets 64 t zero)) (let heap (const 64 #x80000000)) (let v (int_sub w heap))
+	(let c (int_lshr 4 v)) (let eight (const 64 8)) (let end (int_add c eight)) (let all (int_eq i end))
+	(let size (const 64 65536)) (let full (int_eq n size)) (let one (const 64 1)) (let q (int_add buf n))
+	(branch full ((jump say-part (t i n buf rt)))
+		((branch all
+			((let lf (const 8 10)) (mem_raw_store q 1 lf na) (let m (int_add n one)) (let fd (const 64 2)) (let next (addr told))
+				(jump put (fd buf m next rt rt rt)))
+			((let o (any-read-octets 8 t i)) (mem_raw_store q 1 o na)
+				(let j (int_add i one)) (let m (int_add n one)) (jump say (t j m buf rt)))))))
+# a text that does not fit in the buffer goes on from an object with the position
+(block say-part ((t any) (i (bv 64)) (n (bv 64)) (buf (bv 64)) (rt any))
+	(let zero (const 64 0)) (let eight (const 64 8))
+	(ref_new zero eight (say-write (t i n buf rt)) (no-memory ())))
+(block say-write ((at any) (t any) (i (bv 64)) (n (bv 64)) (buf (bv 64)) (rt any))
+	(let zero (const 64 0)) (any-write-octets 64 at zero i)
+	(let fd (const 64 2)) (let next (addr said))
+	(jump put (fd buf n next t at rt)))
+(block said ((good (bv 1)) (t any) (at any) (rt any))
+	(let zero (const 64 0)) (let i (any-read-octets 64 at zero)) (let buf (any-read-octets 64 rt zero))
+	(branch good ((jump say (t i zero buf rt))) ((let one (const 64 1)) (linux_amd64_exit one))))
+
+# -- A call with other than the `p` / 2 arguments of `f`, which may take a list of all others
+
+(block apply-rest ((p (bv 64)) (n (bv 64)) (f any) (as any) (k any) (rt any))
+	(let takes (int_trunc 1 p)) (let m (int_lshr 1 p)) (let few (int_ltu n m))
+	(branch takes
+		((branch few ((jump wrong-count (rt)))
+			((let one (const 64 1)) (let nil (any-read-slot rt one)) (jump rest (nil n m f as k rt)))))
+		((jump wrong-count (rt)))))
+# `l` has the arguments behind the first `i`
+(block rest ((l any) (i (bv 64)) (m (bv 64)) (f any) (as any) (k any) (rt any))
+	(let all (int_eq i m))
+	(branch all ((jump rest-done (l m f as k rt)))
+		((let two (const 64 2)) (let eight (const 64 8)) (ref_new two eight (rest-pair (l i m f as k rt)) (no-memory ())))))
+(block rest-pair ((p any) (l any) (i (bv 64)) (m (bv 64)) (f any) (as any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let w (const 64 #x80000001)) (any-write-octets 64 p zero w)
+	(let x (any-read-slot as i)) (any-write-slot p zero x) (any-write-slot p one l)
+	(let j (int_sub i one)) (jump rest (p j m f as k rt)))
+# `as` becomes the frame of `m` arguments and the list
+(block rest-done ((l any) (m (bv 64)) (f any) (as any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let c (int_add m one)) (any-write-slot as c l)
+	(let kind (const 64 #x80000009)) (let c16 (int_shl 4 c)) (let w (int_add kind c16)) (any-write-octets 64 as zero w)
+	(let g (any-read-slot f one)) (any-write-slot as zero g)
+	(let a (any-read-slot f zero)) (let body (cast (code any any any) a))
+	(jump-indirect body (k rt as)))
+
+# `quotient` or `remainder` of `x` by `y`, with the numbers of `compute`: it gives up on a negative `x`, and where `y` is not 2 or 256
+(block divide ((i (bv 64)) (x (bv 64)) (y (bv 64)) (k any) (rt any))
+	(let half (const 64 #x20000000)) (let negative (int_ltu x half)) (let a (int_sub x half))
+	(let quotient (const 64 9)) (let whole (int_eq i quotient))
+	(branch negative ((jump no-memory ()))
+		((let two (const 64 #x20000002)) (let by-two (int_eq y two))
+			(branch by-two ((jump halve (whole a k rt)))
+				((let octet (const 64 #x20000100)) (let by-octet (int_eq y octet))
+					(branch by-octet ((jump cut-octet (whole a k rt))) ((jump no-memory ()))))))))
+(block halve ((whole (bv 1)) (a (bv 64)) (k any) (rt any))
+	(branch whole
+		((let q (int_lshr 1 a)) (let w (int_shl 1 q)) (jump small (w k rt)))
+		((let l (int_trunc 1 a)) (let r (int_zext 64 l)) (let w (int_shl 1 r)) (jump small (w k rt)))))
+(block cut-octet ((whole (bv 1)) (a (bv 64)) (k any) (rt any))
+	(branch whole
+		((let q (int_lshr 8 a)) (let w (int_shl 1 q)) (jump small (w k rt)))
+		((let l (int_trunc 8 a)) (let r (int_zext 64 l)) (let w (int_shl 1 r)) (jump small (w k rt)))))
+
+# the first block of the pass is here: it makes `rt` with this buffer and goes to `enter`
+(block program ((buf (bv 64))) (jump no-memory ()))

@@ -1,0 +1,13 @@
+import "rep.mm0";
+import "../../source/primitives.mm0";
+import "../../../sx/source/example.mm0";
+import "../../../sx/text/unique.mm0";
+--| What the slots hold of a value, an environment, a continuation: `lz_rep` and its like backwards
+def lz_known (Y C H: class) (.p: set): class = $ {p | sx_ind (lz_repRule Y C H) p} $;
+theorem lz_knownAt (Y C H T: class): $ T e. lz_known Y C H -> sx_ind (lz_repRule Y C H) T $;
+theorem lz_repOpen (Y C H: class) (x v: set): $ lz_rep Y C H x v -> lz_valueRow Y C H (lz_known Y C H) (lz_mValue x v) $;
+theorem lz_envOpen (Y C H: class) (x g: set): $ lz_env Y C H x g -> lz_envRow C H (lz_known Y C H) (lz_mEnv x g) $;
+theorem lz_contOpen (Y C H: class) (x k: set): $ lz_cont Y C H x k -> lz_contRow C H (lz_known Y C H) (lz_mCont x k) $;
+theorem lz_partOpen (Y C H: class) (x p a: set):
+  $ (lz_mList x p a e. lz_known Y C H -> lz_partRow H (lz_known Y C H) (lz_mList x p a)) /\
+    (lz_mNames x p a e. lz_known Y C H -> lz_partRow H (lz_known Y C H) (lz_mNames x p a)) $;

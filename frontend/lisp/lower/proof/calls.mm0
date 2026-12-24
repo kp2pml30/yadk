@@ -1,0 +1,25 @@
+import "../../source/linux.mm0";
+import "../../../sx/baseline/proof/run.mm0";
+--| A machine `S` with events of the language, started in `I`, as one that does 1 call of its platform at a time. `E` says what the events
+--| are there: `<f, <g, h>>` where the history `g` goes on to `h` by the calls of the event `f`. In the state `<s, <g, h>>` `S` is
+--| in `s` after the calls `g`, and those until now are `h`. A call is allowed where it goes on to all calls of a next event; which event
+--| that is shows only when they are done. Every state may wait, so that none is undefined: that one of `S` is not has to be known besides
+def lz_callStart (I: class) (.x .s: set): class = $ {x | E. s (s ec. I /\ x = pr s (pr mz mz))} $;
+def lz_callRow (E S: class) (x y .s .g .h .e .f .t .i .k: set): wff = $ y = pr mz x \/ E. s E. g E. h (x = pr s (pr g h) /\ (
+  E. t ((pr s (pr mz t) e. S /\ h = g) /\ y = pr mz (pr t (pr g h))) \/
+  E. f E. t ((pr s (pr f t) e. S /\ ~ f = mz) /\ (pr f (pr g h) e. E /\ y = pr mz (pr t (pr h h)) \/
+    E. e E. i E. k (((~ e = mz /\ i = pr e h) /\ (pr f (pr g k) e. E /\ io_chain i io_adds k)) /\ y = pr e (pr s (pr g i))))))) $;
+def lz_callStep (E S: class) (.x .y: set): class = $ relationClass x y (lz_callRow E S x y) $;
+--| The histories of calls for the histories `H` of events, as `lm_linux` has them
+def lz_eventStep (E: class) (.x .y .h .g .e .k: set): class =
+  $ relationClass x y (E. h E. g E. e E. k ((x = pr h g /\ y = pr (pr e h) k) /\ pr e (pr g k) e. E)) $;
+def lz_callsOf (E H: class) (.x .y .h .g .k: set): class = $ {g | E. x E. y E. h E. k (
+  ((x = pr mz mz /\ y = pr h k) /\ (h ec. H /\ io_chain x (lz_eventStep E) y)) /\ io_chain g io_adds k)} $;
+theorem lz_callsRefine (E I S: class): $ refines (traces (lz_callStart I) (lz_callStep E S)) (lz_callsOf E (traces I S)) $;
+--| Linux
+def lz_linuxCalls (.x .e .g .h: set): class = $ {x | E. e E. g E. h (x = pr e (pr g h) /\ lk_event e g h)} $;
+theorem lz_linuxCallsAt (e g h: set): $ pr e (pr g h) e. lz_linuxCalls <-> lk_event e g h $;
+theorem lz_linuxIs (H: class): $ lz_callsOf lz_linuxCalls H = lm_linux H $;
+--| The states of `S` that it gets to are those that `S` gets to
+theorem lz_callsReach (E I S: class) (s p h: set) {j: set}:
+  $ skr_reach (lz_callStart I) (lz_callStep E S) (pr s p) h -> E. j skr_reach I S s j $;

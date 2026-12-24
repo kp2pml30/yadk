@@ -1,0 +1,7 @@
+import "machine.mm0";
+import "../../sx/source/example.mm0";
+import "../../sx/text/unique.mm0";
+--| `ll_drop` backwards: a list without its first 0 is itself, and one without its first `ms n` is its rest without the first `n`
+theorem ll_dropNat (a n t: set): $ ll_drop a n t -> pNat n $;
+theorem ll_dropZero (a t: set): $ ll_drop a mz t -> t = a $;
+theorem ll_dropMore (a n t: set) {v b: set}: $ pNat n /\ ll_drop a (ms n) t -> E. v E. b (a = lm_pair v b /\ ll_drop b n t) $;

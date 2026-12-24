@@ -1,0 +1,26 @@
+import "makes.mm0";
+import "ints.mm0";
+--| The jumps by which a primitive ends, from any names. First, it gives up
+theorem lz_toStop (U I T P Y C L H M G S: class): $ lz_hasRuntime P /\ lz_stops U I T P Y C L S -> lz_goes U I T P Y C L H M G (yb_jump u1 (sxd_from1 mz)) S $;
+--| To `small`: the word at `N` is that of the small value `V`, the continuation is at `A` and `rt` at `B`
+theorem lz_toSmall (U I T P Y C L H M G N A B W K Z V E: class) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $)
+  (hK: $ xSet K $) (hZ: $ xSet Z $) (hV: $ xSet V $) (hE: $ xSet E $):
+  $ (lz_hasRuntime P /\ lz_stops U I T P Y C L (lm_rt (lm_one V) E)) /\
+      (((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\ (lz_small Y V W /\ (pNat W /\ paLT W word_mod64))) /\
+      ((skv_is G N (pr (yb_bv u40) W) /\ skv_is G A (pr yo_any K)) /\ skv_is G B (pr yo_any Z))) ->
+    lz_goes U I T P Y C L H M G (yb_jump (Tb0 (Tb0 (Tb0 (Tb1 u1)))) (sxd_from1 (sxd_cons N (sxd_cons A (sxd_cons B mz))))) (lm_rt (lm_one V) E) $;
+--| A test: `V` says whether `A` holds, and so does the bit `B`
+theorem lz_saysBit (V B: class) (A: wff): $ lp_says V A /\ (A /\ B = u1 \/ ~ A /\ B = mz) -> B = u1 /\ V = lp_true \/ B = mz /\ V = lm_false $;
+theorem lz_toAnswer (U I T P Y C L H M G N A B X K Z V E: class) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $)
+  (hK: $ xSet K $) (hZ: $ xSet Z $) (hV: $ xSet V $) (hE: $ xSet E $):
+  $ (lz_hasRuntime P /\ lz_stops U I T P Y C L (lm_rt (lm_one V) E)) /\
+      (((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\ (X = u1 /\ V = lp_true \/ X = mz /\ V = lm_false)) /\
+      ((skv_is G N (pr (yb_bv u1) X) /\ skv_is G A (pr yo_any K)) /\ skv_is G B (pr yo_any Z))) ->
+    lz_goes U I T P Y C L H M G (yb_jump (Tb1 (Tb1 (Tb1 u2))) (sxd_from1 (sxd_cons N (sxd_cons A (sxd_cons B mz))))) (lm_rt (lm_one V) E) $;
+--| The integer `V = X - 2^30`; the runtime gives up where it is not small
+theorem lz_toResult (U I T P Y C L H M G N A B X K Z V E: class) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $)
+  (hK: $ xSet K $) (hZ: $ xSet Z $) (hV: $ xSet V $) (hE: $ xSet E $):
+  $ (lz_hasRuntime P /\ lz_stops U I T P Y C L (lm_rt (lm_one V) E)) /\
+      (((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\ (lp_diff V X u40000000 /\ (pNat X /\ paLT X word_mod64))) /\
+      ((skv_is G N (pr (yb_bv u40) X) /\ skv_is G A (pr yo_any K)) /\ skv_is G B (pr yo_any Z))) ->
+    lz_goes U I T P Y C L H M G (yb_jump (Tb0 (Tb1 (Tb1 u2))) (sxd_from1 (sxd_cons N (sxd_cons A (sxd_cons B mz))))) (lm_rt (lm_one V) E) $;

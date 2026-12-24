@@ -1,0 +1,26 @@
+import "within.mm0";
+--| What the pass fixes for `../runtime.yair`. The code of a continuation that is no block of the dialect is `finish`, `run` or `then`
+def lz_finishBlock: class = $ Tb1 u2 $;
+def lz_runBlock: class = $ Tb1 (Tb1 (Tb1 (Tb1 u1))) $;
+def lz_thenBlock: class = $ Tb1 (Tb1 (Tb0 (Tb0 (Tb0 u1)))) $;
+def lz_codesOf (C: class) (.q: set): wff = $ A. q ((pr lz_atEnd q e. C <-> q = lz_finishBlock) /\
+  ((pr lz_atRun q e. C <-> q = lz_runBlock) /\ (pr lz_atThen q e. C <-> q = lz_thenBlock))) $;
+--| The symbol `N` has the number `K`; a symbol has 1 number at most
+def lz_isNamed (Y N K: class) (.m: set): wff = $ E. m (N = lp_sym m /\ pr m K e. Y) $;
+def lz_oneNumber (Y: class) (.m .n .k: set): wff = $ A. m A. n A. k (pr m n e. Y /\ pr m k e. Y -> n = k) $;
+def lz_namesOf (Y: class): wff = $ (lz_oneName Y /\ lz_oneNumber Y) /\ ((lz_isNamed Y ln_utf8 mz /\ lz_isNamed Y ln_pure u1) /\
+  ((lz_isNamed Y ln_bind u2 /\ lz_isNamed Y ln_op (Tb1 u1)) /\ (lz_isNamed Y ln_write u4 /\
+    (lz_isNamed Y ln_read (Tb1 u2) /\ lz_isNamed Y ln_fail (Tb0 (Tb1 u1)))))) $;
+--| The slots of `rt` that the runtime reads
+def lz_slotsOf (L: class): wff = $ (pr mz ln_ok e. L /\ pr u1 lm_nil e. L) /\ (pr (Tb1 u1) (lp_ok lm_nil) e. L /\ pr (Tb1 (Tb1 u1)) lp_errIo e. L) $;
+def lz_linked (Y C L: class): wff = $ (lz_codesOf C /\ lz_numbered C) /\ (lz_namesOf Y /\ lz_slotsOf L) $;
+--| Where the store is `H`, the memory `M` and the environment `G` the body `K` does only what the dialect may do from the state `S`,
+--| up to the next state of the relation. `T` are the steps of 1 call at a time, `lz_callStep` on Linux
+def lz_goes (U I T P Y C L H M G K S: class) (.g: set): wff = $ A. g skr_run I T P (lz_sim U P Y C L) H M G K (pr S (pr g g)) $;
+--| In the state `S` the machine `M` may end with any message, or give up
+def lz_mayFail (M S: class) (.m .n: set): wff = $ A. m A. n (bytes_seq m n -> pr S (pr (lm_err m) mz) e. M) $;
+def lz_mayStop (M S: class): wff = $ pr S (pr lm_gaveUp mz) e. M $;
+theorem lz_goesOn (U I T P Y C L H M G K W A B: class) (hA: $ xSet A $) (hB: $ xSet B $):
+  $ (lz_quiet T W /\ pr A (pr mz B) e. W) /\ lz_goes U I T P Y C L H M G K B -> lz_goes U I T P Y C L H M G K A $;
+theorem lz_mayFailAt (Q O W: class) (s: set): $ ll_hands s /\ ~ ll_goes Q O W s -> lz_mayFail (ll_step Q O W) s $;
+theorem lz_mayStopAt (Q O W: class) (s: set): $ ll_goes Q O W s \/ ll_hands s -> lz_mayStop (ll_step Q O W) s $;

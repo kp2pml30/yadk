@@ -1,0 +1,12 @@
+import "ops.mm0";
+import "../../../sx/baseline/proof/fresh.mm0";
+--| The store `G` is `H` and the object `o`, which `H` does not have
+def lz_newIn (H G: class) (o .a .v: set): wff = $ (lz_grows H G /\ ~ E. v pr o v e. H) /\ A. a A. v (pr a v e. G -> a = o \/ pr a v e. H) $;
+theorem lz_newMade (H G R B: class) (o: set): $ yo_makes H R B o G /\ ~ (R = mz /\ B = mz) -> lz_newIn H G o /\ pNat o $;
+theorem lz_newSet (H G X: class) (o: set): $ lz_newIn H G o -> lz_newIn H (yb_set G o X) o $;
+--| Each of the `R` slots has 1 value, and there are `B` octets
+def lz_whole (R B S D: class) (.p .x: set): wff = $ A. p (paLT p R -> E. x skv_is S p x) /\ bytes_seq D B $;
+--| When the new object is whole, all that holds between 2 blocks holds again
+theorem lz_newStore (H G R B S D: class) (o: set): $ ((lz_storeOnce H /\ lz_storeOk H) /\ (lz_newIn H G o /\ pNat o)) /\
+    (skv_obj G o R B S D /\ lz_whole R B S D) -> lz_storeOnce G /\ lz_storeOk G $;
+theorem lz_worldKeep (U Y C L H G M Z: class): $ (lz_world U Y C L H M Z /\ lz_grows H G) /\ (lz_storeOnce G /\ lz_storeOk G) -> lz_world U Y C L G M Z $;
