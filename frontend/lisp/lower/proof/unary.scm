@@ -25,7 +25,7 @@
 		(define said #"skv_is e u1 (pr yo_any X) /\ skv_is e u2 (pr yo_any Z)")
 		(def F lz_listing ((U I T P Y C L H M X K Z S class) (dummy e set)) wff (str "A. e (" listed " -> lz_goes U I T P Y C L H M e lzb_27 S)"))
 		(def F lz_saying ((U I T P Y C L H M X Z S class) (dummy e set)) wff (str "A. e (" said " -> lz_goes U I T P Y C L H M e lzb_55 S)"))
-		(theorem F lzListedC ((U I T P Y C L H M X K Z S G class) (e set))
+		(theorem F lzListingC ((U I T P Y C L H M X K Z S G class) (e set))
 			(str "e = G -> ((" listed " -> lz_goes U I T P Y C L H M e lzb_27 S) <-> ((((skv_is G u1 (pr yo_any X) /\\ skv_is G u2 (pr (yb_bv u40) mz)) /\\ skv_is G (Tb1 u1) (pr yo_any X)) /\\ (skv_is G u4 (pr yo_any K) /\\ skv_is G (Tb1 u2) (pr yo_any Z))) -> lz_goes U I T P Y C L H M G lzb_27 S))")
 			(proof (by congr)))
 		(theorem F lzSayingC ((U I T P Y C L H M X Z S G class) (e set))
@@ -36,7 +36,7 @@
 		(theorem F lzListingAt ((U I T P Y C L H M X K Z S G class) (bound e g set))
 			(str "lz_listing U I T P Y C L H M X K Z S /\\ (((skv_is G u1 (pr yo_any X) /\\ skv_is G u2 (pr (yb_bv u40) mz)) /\\ skv_is G (Tb1 u1) (pr yo_any X)) /\\ "
 				"(skv_is G u4 (pr yo_any K) /\\ skv_is G (Tb1 u2) (pr yo_any Z))) -> lz_goes U I T P Y C L H M G lzb_27 S")
-			(instance 'lzListedC))
+			(instance 'lzListingC))
 		(theorem F lzSayingAt ((U I T P Y C L H M X Z S G class) (bound e g set))
 			#"lz_saying U I T P Y C L H M X Z S /\ (skv_is G u1 (pr yo_any X) /\ skv_is G u2 (pr yo_any Z)) -> lz_goes U I T P Y C L H M G lzb_55 S"
 			(instance 'lzSayingC))
@@ -148,7 +148,12 @@
 									,(fst (world d)))) ,(look (env d) 5)))))))))))
 		(theorem F lzTests4 ((U I T P Y C L H M G W class) (s c k z x v w i set)) (statement 13 of-13) (named '(!! lzTests4At q1 q2 q3 q4 q5 q6)))
 
-		(theorem F lzRowLength ((i v s n set)) (str "i = " (lit 19) " /\\ (v = lp_bytes s /\\ bytes_seq s n) -> lp_unary i v (lp_nat n)") '(:steps (by decide)))
+		(define (length-is s n) (str "(V = lp_bytes " s " /\\ (bytes_seq " s " " n " /\\ lp_nat N = lp_nat " n "))"))
+		(theorem F lzLengthC ((V N A B K M class)) (str "A = K /\\ B = M -> (" (length-is "A" "B") " <-> " (length-is "K" "M") ")") (proof (by congr)))
+		(theorem F lzLengthEx ((V S N class) (bound y m set) (hS #"xSet S") (hN #"xSet N")) (str "V = lp_bytes S /\\ bytes_seq S N -> E. y E. m " (length-is "y" "m"))
+			(put-as 'y 'hS (put-as 'm 'hN `(mpbird (Lsyl lzLengthC (iand anlr anr)) (iand ,(fst (up 2)) (iand ,(snd (up 2)) ,refl))))))
+		(theorem F lzRowLength ((i v s n set)) (str "i = " (lit 19) " /\\ (v = lp_bytes s /\\ bytes_seq s n) -> lp_unary i v (lp_nat n)")
+			(with-dummies (d1 d2) (dis 10 14 `(iand anl (Lsyl (lzLengthEx ,V ,V) anr)))))
 		(define (known-word d) `(iand ,(nat-w d) (Lsyl lz_wordBelow ,(snd (repped d)))))
 		# the lets K: the word at 3 without 2^31, over 16, twice; the facts of each: a natural, below 2^64, what the op asks for
 		(define (measured k env d u q x go)
@@ -221,7 +226,7 @@
 				(λ (k list? env d0)
 					(tag-lets k d0 env 3 nat-w (λ (d) `(Lsyl lz_wordBelow ,(snd (repped d))))
 						(λ (k g env d ng parts) (tests3-end k g env d ng list? d0 (λ (e) `(Lsyl lzTagIs (iand ,(obj e) ,(parts e)))))))))))
-		(theorem F lzTests3 ((U I T P Y C L H M G W class) (s c k z x v w i set)) (statement 12 of-12) (named '(!! lzTests3At q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12 q13)))
+		(theorem F lzTests3 ((U I T P Y C L H M G W class) (s c k z x v w i set)) (statement 12 of-12) (named '(!! lzTests3At q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12)))
 
 		(theorem F lzProcLow ((Y C H class) (x v w r set)) (str "(" known-v " /\\ paLT w u80000000) /\\ " low-in " -> (r = Tb1 u1 <-> lp_isProc v)") '(Lsyl lz_wordPrim (iand (Lsyl anl anl) anr)))
 		(theorem F lzProcHigh ((Y C H class) (x v w set)) (str "(" known-v " /\\ paLT w u80000000) /\\ ~ paLT w u80000000 -> ~ lp_isProc v") `(sylc absurd anr ,(snd 'anl)))

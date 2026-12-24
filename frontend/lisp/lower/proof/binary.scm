@@ -30,11 +30,10 @@
 		(define allowed "(pr S (pr mz (lm_rt (lm_one v) E)) e. W /\\ lz_mayStop W (lm_rt (lm_one v) E))")
 		(theorem F lzAsksFold ((W S E R class) (bound v set)) (str "lz_mayStop W S /\\ (A. v (v e. R -> " allowed ") /\\ (~ E. v v e. R -> lz_mayFail W S)) -> lz_asks W S E R") 'Lid)
 		(theorem F lzAsksMoved ((W S E Q R class) (bound v set)) #"lz_asks W S E Q /\ A. v (v e. Q <-> v e. R) -> lz_asks W S E R"
-			(let ((same (λ (d) (all-of '(v) (snd (up d))))))
-				(note '(Lsyl (!! lzAsksStops v) anl)
-					`(Lsyl (!! lzAsksFold v) (iand ,(fst 'anr) (iand
-						(!! iald v (exp (Lmpd (mpbird ,(same 2) anr) ,(all-of '(v) (fst (snd (up 1)))))))
-						(exp (Lmpd (mtd anr ,(im-ex '(v) `(mpbid ,(same 3) anr))) ,(snd (snd (up 1)))))))))))
+			(note '(Lsyl (!! lzAsksStops v) anl)
+				`(Lsyl (!! lzAsksFold v) (iand ,(fst 'anr) (iand
+					(Lmpd ,(fst (snd 'anr)) (Lsyl (!! al2imi v (exp (exp (Lmpd (mpbird ,(fst (up 1)) anr) ,(snd (up 1)))))) anlr))
+					(exp (Lmpd (mtd anr (Lsyl Lbi1 (Lsyl (!! exeq v) ,(snd (up 2))))) ,(snd (snd (snd (up 1)))))))))))
 		(define either #"(lp_binary i a b v \/ lp_arith i a b v)")
 		(define range (str "(~ paLT i " (lit 6) " /\\ paLT i " (lit 13) ")"))
 		(define octet #"E. y E. n E. e ((a = lp_bytes y /\ b = lp_nat n) /\ ((x_seq y /\ bytes_at y n e) /\ v = lp_nat e))")
@@ -42,9 +41,9 @@
 		(theorem F lzBinaryRows ((i a b v set) (bound y n e set)) (str "lp_binary i a b v -> " rows) 'Lid)
 		(theorem F lzBinaryFold ((i a b v set) (bound y n e set)) (str rows " -> lp_binary i a b v") 'Lid)
 		(define (four p a b c d) `(Lmpd ,p (eord (eord (eord (exp ,a) (exp ,b)) (exp ,c)) (exp ,d))))
-		(theorem F lzZeroBelow6 ((i set)) (str "i = mz -> paLT i " (lit 6)) (proof (by lia)))
-		(theorem F lzNotBelow13 ((i set)) (str "i = " (lit 20) " -> ~ paLT i " (lit 13)) (proof (by lia)))
-		(theorem F lzAboveFive ((i set)) (str "pNat i /\\ ~ paLT i " (lit 6) " -> paLT " (lit 5) " i") (proof (by lia)))
+		(theorem F lzZeroBelow6 ((i set)) (str "i = mz -> paLT i " (lit 6)) (proof (by lia :cert ((0 1)))))
+		(theorem F lzNotBelow13 ((i set)) (str "i = " (lit 20) " -> ~ paLT i " (lit 13)) (proof (by lia :cert ((0 -1)))))
+		(theorem F lzAboveFive ((i set)) (str "pNat i /\\ ~ paLT i " (lit 6) " -> paLT " (lit 5) " i") (proof (by lia :cert ((0 1)))))
 		(theorem F lzArithOnly ((i a b v set)) (str range " /\\ " either " -> lp_arith i a b v")
 			(let ((low (λ (rule) `(sylc absurd ,(pth 'anl 'anl 'anl 'anl) (Lsyl ,rule anr)))) (high (λ (rule) `(sylc absurd (Lsyl ,rule anr) ,(pth 'anl 'anl 'anl 'anr)))))
 				(split 'anr (four '(Lsyl lzBinaryNums anr) (low 'lzZeroBelow6) (low 'lzBelow6) (high 'lzNotBelow13) (high 'lzNotBelow22)) 'anr)))
@@ -82,11 +81,11 @@
 
 		# to block N with the names XS of the values VALS by RT, and there GO with the environment
 		(define (to-block n xs vals rt env d go) (run-to n (map num xs) (map (λ (v) (look (env d) v)) xs) vals rt (all-of '(g) (go (enter vals)))))
-		# to `two` with the word N at T for the value R by ROW, of the KIND that NUM shows; the names XS are of the 2 objects, `k` and `rt`
-		(define (to-two t n side num r row xs env d asks world reps)
+		# to `two` with the word N at T for the value R by ROW, of the kind that WORD shows; the names XS are of the 2 objects, `k` and `rt`
+		(define (to-two t n side word r row xs env d asks world reps)
 			(to-block 17 (cons t xs) (list (word-of (lit-nat n)) any-of-set any-of-set any-of-set any-of-set) (runtime-of (fst asks)) env d
 				(λ (e) `(Lsyl (lzGivesTwo ,(num n) ,r)
-					(iand (iand (iand ,asks (iand ,row (,side (iand (La1i ,num) ,refl)))) (iand (iand ,world ,reps) (La1i (iani ,(bkM-nat n) ,(bkM-lt n (expt 2 64)))))) ,(names-in e))))))
+					(iand (iand (iand ,asks (iand ,row (,side (iand (La1i ,word) ,refl)))) (iand (iand ,world ,reps) (La1i (iani ,(bkM-nat n) ,(bkM-lt n (expt 2 64)))))) ,(names-in e))))))
 		# an error: the block that THM jumps to, where i has no row by NONE, FALSE in the context with 1 fact more
 		(define (to-error thm b env d asks world none)
 			(all-of '(g) `(Lsyl (,thm ,V ,(num b) ,V) (iand (iand ,(fst asks) (iand (Lsyl (!! lz_asksFail j) (iand ,(snd asks) (!! lz_binaryNone j ,none))) ,(fst world))) ,(look (env d) b)))))
@@ -121,7 +120,7 @@
 																				(if is?
 																					(const-let k d3 64 (+ two31 7) env
 																						(λ (_ env)
-																							(to-two (cadr k) (+ two31 7) 'orrd 'lzTypedNum (pS (num 15) V V) `(Lsyl lzRowType (iand ,(is d3) ,kind)) '(1 2 4 5) env d3
+																							(to-two (cadr k) (+ two31 7) 'orrd 'lzTypedNum (pS (num 11) V V) `(Lsyl lzRowType (iand ,(is d3) ,kind)) '(1 2 4 5) env d3
 																								(asks d3) (world d3) `(iand ,(fst (obj d3)) ,(second d3)))))
 																					(wrong env d3 kind))))
 																		(wrong env d3 `(Lsyl lzSymHigh (iand ,(known d3) ,(at d3 d1))))))))))))))))))))))))
@@ -151,7 +150,7 @@
 								(λ (_ env) (to-two (cadr k) (+ two31 1) 'orld 'lzPairNum (pS (num 2) V V) `(Lsyl lzRowCons ,(at d 2)) '(2 3 6 7) env d (asks d) (world d) (reps d))))
 							(test ltu-op k d 5 env (λ (k yes? env d)
 								(if yes?
-									(count env d `(Lsyl lzNoLow (iand (iand ,(deeper (at d 2)) ,(deeper (at d 3))) anr)))
+									(count env d `(Lsyl lzNoLow (iand (iand ,(deeper (nat-i d)) (iand ,(deeper (at d 2)) ,(deeper (at d 3)))) anr)))
 									(test ltu-op k d 6 env (λ (k yes? env d)
 										(if yes?
 											(let ((five `(Lsyl lzFive (iand ,(nat-i d) (iand ,(at d 3) ,(at d 4))))))
