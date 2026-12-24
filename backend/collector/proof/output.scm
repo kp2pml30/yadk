@@ -12,7 +12,7 @@
 		(prefix (only (backend collector proof export lower) F) backend/collector/proof/export/lower:)
 		(prefix (only (backend object proof heads) F) backend/object/proof/heads:)
 		(prefix (only (backend object proof newfits) F) backend/object/proof/newfits:))
-	(export F)
+	(export F by-list number tr sym both)
 	(begin
 		(define F (unit "backend/collector/proof/output"))
 		(import-unit F backend/collector/proof/export/lower:F)

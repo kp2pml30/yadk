@@ -1,4 +1,6 @@
 import "state.mm0";
+import "output.mm0";
+import "lowlay.mm0";
 import "../../../model/yair/bottom/low.mm0";
 --| What `cg_program` gives has a layout with all words of blocks below `C`, and the blocks that the proof of its runs asks for
 theorem cgm_program (R P B: class) {l y n: set}: $ sx_isRoom R /\ sx_isList sxt_OBlock P -> cg_program R P = sx_Some B ->
