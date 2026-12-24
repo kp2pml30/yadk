@@ -1,0 +1,19 @@
+import "drop.mm0";
+--| A list and its tails: a rest of `A` that is `<v, t>` has `v` at `J`, and `A` has the length `N` where the rest without the first
+--| `N` is empty
+theorem ll_dropFirst (a: set): $ ll_drop a mz a $;
+theorem ll_dropNext (v a n t: set): $ pNat n /\ ll_drop a n t -> ll_drop (lm_pair v a) (ms n) t $;
+theorem ll_dropAfter (a j v t: set): $ ll_drop a j (lm_pair v t) -> ll_drop a (ms j) t $;
+theorem ll_dropBefore (a j t: set) {v: set}: $ pNat j /\ ll_drop a (ms j) t -> E. v ll_drop a j (lm_pair v t) $;
+theorem ll_dropUnder (a n m t: set) {d: set}: $ ll_drop a n lm_nil /\ ll_drop a m t -> E. d (pAdd m d = n /\ ll_drop t d lm_nil) $;
+theorem ll_dropAny (a n m d: set) {t: set}: $ ll_drop a n lm_nil /\ ((pNat m /\ pNat d) /\ pAdd m d = n) -> E. t ll_drop a m t $;
+--| `C` has at `I` what `A` has there for `I` below `M`, and at `M` the list `R`
+def ll_restItem (A M R I V: class) (.s: set): wff = $ (paLT I M /\ E. s ll_drop A I (lm_pair V s)) \/ (I = M /\ V = R) $;
+def ll_restFrame (A M R C: class) (.i .v .t: set): wff =
+  $ ll_drop C (ms M) lm_nil /\ A. i A. v A. t (ll_drop C i (lm_pair v t) -> ll_restItem A M R i v) $;
+theorem ll_restAt (A M R C: class) (i v t: set): $ ll_restFrame A M R C -> ll_drop C i (lm_pair v t) -> ll_restItem A M R i v $;
+--| What a call takes: a list of the length `N`, or any with a rest without its first `M`
+theorem ll_takesFixed (a n: set): $ ll_drop a n lm_nil -> ll_takes a (ll_count mz n) a $;
+theorem ll_restLength (A M R C: class): $ ll_restFrame A M R C -> ll_drop C (ms M) lm_nil $;
+theorem ll_takesRest(a m r: set) {c: set}: $ ll_drop a m r -> E. c (ll_takes a (ll_count u1 m) c /\ ll_restFrame a m r c) $;
+theorem ll_takesCount (a r n c: set) {t: set}: $ ll_takes a (ll_count r n) c -> E. t (ll_drop a n t /\ (r = mz -> t = lm_nil)) $;

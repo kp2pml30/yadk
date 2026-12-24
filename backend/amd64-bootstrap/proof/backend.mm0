@@ -1,5 +1,0 @@
-import "codesites.mm0";
-import "sx/fin.mm0";
---| The backend is correct: each history of events of the ELF that it gives for a program is one of the program. As
---| `refines` (`model/trace.mm0`) compares histories only, an ELF that runs on forever in silence is allowed too
-theorem abp_elfBackend: $ yb_elfBackend abs_B $;

@@ -1,0 +1,44 @@
+{
+	"spec": [
+		[
+			"any-file-ends",
+			"(ol_program ma_source = sx_Some b /\\ bl_image b = sx_Some o)",
+			"(ol_program ma_source = sx_Some b /\\ sx_isList sxt_Nat o)"
+		],
+		[
+			"source-is-the-client-alone",
+			"theorem ma_sourceIs: $ yod_prog ma_source = yl_or ma_prog ac_prog $;",
+			"theorem ma_sourceIs: $ yod_prog ma_source = ma_prog $;"
+		],
+		[
+			"lowering-ends-by-itself",
+			"(sx_isList sxt_OBlock P /\\ ol_program P = sx_Some B) /\\ yl_halts (yo_start (yod_prog P)) (yo_step (yod_prog P)) H ->",
+			"(sx_isList sxt_OBlock P /\\ ol_program P = sx_Some B) ->"
+		],
+		[
+			"halts-means-endless",
+			"x = pr a mz -> ~ run_endless (yl_held S H) x",
+			"x = pr a mz -> run_endless (yl_held S H) x"
+		]
+	],
+	"source": [
+		[
+			"exits-with-the-object",
+			[
+				[
+					"example/link/source.scm",
+					"(oBlock ,val (oExit 2))",
+					"(oBlock ,val (oExit 1))"
+				],
+				[
+					"example/link/source.mm0",
+					"(sx_oExit (sx_B0 (sx_B1 sx_Z)))) sx_Nil)))))))))))",
+					"(sx_oExit (sx_B1 sx_Z))) sx_Nil)))))))))))"
+				]
+			],
+			"example/link/source",
+			"so_is11",
+			"the statements do not unify"
+		]
+	]
+}
