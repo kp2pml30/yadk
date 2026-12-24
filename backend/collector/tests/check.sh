@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The collector on Linux amd64: graph.yair with random inputs against the machine with objects, full.yair at the end of memory, long.yair
-# with long objects. Each with a collection at every `ref_new` and with a few
+# with long objects. Each with a collection at every `ref_new`, with some and with few
 # Usage: check.sh [YA-ELAB [COUNT]]
 set -euo pipefail
 lisp=${1:-ya-elab} count=${2:-3}
@@ -12,7 +12,8 @@ tests=backend/collector/tests
 for ((i = 0; i < count; i++)); do head -c 8 /dev/urandom >"$dir/$i.in"; done
 "$lisp" -I elab -I . "$tests/wants.scm" "$tests/graph.yair" "$dir" "$count"
 "$lisp" -I elab -I . "$tests/numbered.scm" "$tests/graph.yair" || fail "the words of blocks"
-for policy in "0 63" "65536 1"; do
+# the last: a growth with no room for the word at the end of the free part in the half
+for policy in "0 63" "65536 1" "1048575 1"; do
 	read -r grow shift <<<"$policy"
 	for name in graph full long; do
 		"$lisp" -I elab -I . "$tests/elf.scm" yair 1048576 "$grow" "$shift" "$tests/$name.yair" "$dir/$name.elf"

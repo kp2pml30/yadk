@@ -1,0 +1,50 @@
+import "rounds.mm0";
+--| The loop over the slots of an object, as in `rounds`: `u` is the memory, `s` where copies go on, `x` and `y` the places. A round
+--| takes a word that stays, one of an object that has a copy, or one of an object that gets one
+def cgr_low (V C: class) (u s x y n .w .v .z .t: set): wff = $ E. w E. v E. z E. t ((mem_raw_loadRel u x u8 w /\
+  (paLT w (natv C) /\ cgr_put u x y w v z t)) /\ pr v (pr s (pr z (pr t n))) e. V) $;
+def cgr_old (V C: class) (u s x y n .w .q .h .v .z .t: set): wff = $ E. w E. q E. h E. v E. z E. t ((mem_raw_loadRel u x u8 w /\
+  ((~ paLT w (natv C) /\ (cgr_diff w u8 q /\ mem_raw_loadRel u q u8 h)) /\ (paLT h u8000000000000000 /\ cgr_put u x y h v z t))) /\
+    pr v (pr s (pr z (pr t n))) e. V) $;
+def cgr_new (V C: class) (u s x y n .w .q .h .a .b .c .d .e .f .g .i .j .k .l .m .o .r .v .z .t: set): wff = $
+  E. w E. q E. h E. a E. b E. c E. d E. e E. f E. g E. i E. j E. k E. l E. m E. o E. r E. v E. z E. t ((mem_raw_loadRel u x u8 w /\
+    ((~ paLT w (natv C) /\ (cgr_diff w u8 q /\ mem_raw_loadRel u q u8 h)) /\ (~ paLT h u8000000000000000 /\
+      (((mem_raw_storeRel u s u8 w m /\ (cgr_sum s u8 a /\ mem_raw_storeRel m a u8 h o)) /\ cgr_counts h b c d e f g i j) /\
+        (((cgr_sum a d k /\ mem_raw_storeRel o q u8 k r) /\ cgr_sum k j l) /\ cgr_put r x y k v z t))))) /\
+    pr v (pr l (pr z (pr t n))) e. V) $;
+def cgr_slotsAll (P L R N C X1 X2 X3 X7 X8 X9 V B A: class) (.u .s .x .y: set): wff = $
+  A. u A. s A. x A. y (pr u (pr s (pr x (pr y A))) e. V -> cgr_ok P L R (natv (nat_add N (sx_B1 sx_Z))) u
+    (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w s (cgr_w x (cgr_w y (cgr_w X7 (cgr_w X8 (cgr_w X9 mz)))))))))) B) $;
+def cgr_slotsStops (P L R N X1 X2 X3 X7 X8 X9 V B: class) (.u .s .x .y .v .z .t .w: set): wff = $
+  A. u A. s A. x A. y (pr u (pr s (pr x (pr y mz))) e. V -> x = X7 /\ E. v E. z E. t E. w ((cgr_put u x y X8 v z t /\ cgr_sum z X9 w) /\
+    cgr_ok P L R (natv (nat_add N (sx_B0 (sx_B1 sx_Z)))) v
+      (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w s (cgr_w z (cgr_w t (cgr_w w mz)))))))) B)) $;
+def cgr_slotsTurns (C X7 V: class) (.u .s .x .y .n: set): wff = $
+  A. u A. s A. x A. y A. n (pNat n /\ pr u (pr s (pr x (pr y (ms n)))) e. V ->
+    ~ x = X7 /\ (cgr_low V C u s x y n \/ (cgr_old V C u s x y n \/ cgr_new V C u s x y n))) $;
+theorem cgr_slotsLoop (P L R N C X1 X2 X3 X7 X8 X9 V A: class) (b: set) (h1: $ xSet X1 $) (h2: $ xSet X2 $) (h3: $ xSet X3 $)
+  (h7: $ xSet X7 $) (h8: $ xSet X8 $) (h9: $ xSet X9 $):
+  $ ((cgr_has P L N (natv (nat_add N (sx_B1 sx_Z))) (cg_slots C N) /\ sx_isNat C) /\ yb_bits u40 (natv C)) /\
+      (cgr_slotsStops P L R N X1 X2 X3 X7 X8 X9 V b /\ cgr_slotsTurns C X7 V) ->
+    pNat A -> cgr_slotsAll P L R N C X1 X2 X3 X7 X8 X9 V b A $;
+--| The loop over the copies. The number is a bound of the rounds that are left. A round runs both loops above, and then this one
+--| with a smaller bound: so `Turns` may use that the run goes on from there
+def cgr_scanAll (P L R N X1 X2 V B A: class) (.u .x .s: set): wff = $ A. u A. x A. s (pr u (pr x (pr s A)) e. V ->
+  cgr_ok P L R (natv (nat_add N (sx_B1 (sx_B1 sx_Z)))) u (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w x (cgr_w s mz))))) B) $;
+def cgr_scanEmpty (V: class) (.u .x .s: set): wff = $ A. u A. x A. s (pr u (pr x (pr s mz)) e. V -> x = s) $;
+def cgr_scanStops (P L R N X1 X2 V B: class) (.u .x .s .n .w .h .v: set): wff = $
+  A. u A. x A. s A. n (pr u (pr x (pr s n)) e. V -> x = s -> E. w E. h E. v (
+    (mem_raw_loadRel u X2 u8 w /\ (mem_raw_loadRel u w u8 h /\ mem_raw_storeRel u X2 u8 mz v)) /\
+    cgr_ok P L R (natv (nat_add N (sx_B0 (sx_B0 (sx_B1 sx_Z))))) v (sxd_from1 (cgr_w X1 (cgr_w w (cgr_w s (cgr_w h mz))))) B)) $;
+def cgr_scanRound (P L R N X1 X2 B: class) (u x s .o .h .a .r .q .k .y .b .c .d .e .f .g .i .j: set): wff = $
+  E. o E. h E. a E. r E. q E. k E. y E. b E. c E. d E. e E. f E. g E. i E. j (
+    ((mem_raw_loadRel u x u8 o /\ (cgr_sum x u8 a /\ mem_raw_loadRel u a u8 h)) /\
+      (cgr_counts h b c d e f g i j /\ ((cgr_diff o u8 r /\ cgr_diff r d q) /\ (cgr_sum a d k /\ cgr_sum k j y)))) /\
+    cgr_ok P L R (natv (nat_add N (sx_B1 sx_Z))) u
+      (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w y (cgr_w s (cgr_w q (cgr_w x (cgr_w r (cgr_w h (cgr_w j mz)))))))))) B) $;
+def cgr_scanTurns (P L R N X1 X2 V B: class) (.u .x .s .n: set): wff = $
+  A. u A. x A. s A. n ((pNat n /\ pr u (pr x (pr s (ms n))) e. V) /\ cgr_scanAll P L R N X1 X2 V B n -> ~ x = s ->
+    cgr_scanRound P L R N X1 X2 B u x s) $;
+theorem cgr_scanLoop (P L R N X1 X2 V A: class) (b: set) (h1: $ xSet X1 $) (h2: $ xSet X2 $):
+  $ cgr_has P L N (natv (nat_add N (sx_B1 (sx_B1 sx_Z)))) (cg_scan N) /\ (cgr_scanEmpty V /\
+      (cgr_scanStops P L R N X1 X2 V b /\ cgr_scanTurns P L R N X1 X2 V b)) -> pNat A -> cgr_scanAll P L R N X1 X2 V b A $;
