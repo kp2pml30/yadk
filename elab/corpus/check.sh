@@ -44,6 +44,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source elab/proof-gate.sh
+source elab/memory.sh
 args=("$@")
 proof_options "$@"
 set -- "${rest[@]}"
@@ -99,7 +100,14 @@ fi
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 s=$(mktemp -d)
-trap 'rm -rf -- "$s"' EXIT
+# the MMU pass that mmu_ahead started, if it is not waited for yet
+mmu_pid=
+stop_mmu() {
+	[[ -n $mmu_pid ]] || return 0
+	kill -- "-$mmu_pid" 2>/dev/null || kill "$mmu_pid" 2>/dev/null || :
+	wait "$mmu_pid" 2>/dev/null || :
+}
+trap 'stop_mmu; rm -rf -- "$s"' EXIT
 if ((${#cold[@]})); then
 	CACHE=$s/cache
 	cpus=$(nproc)
@@ -136,13 +144,28 @@ rs-failed() {
 	fail "$1: mm0-rs $3 failed, exit $2"
 }
 
-# mmu TASK: $o/out.mmu, for a check of the MMU: the converted one, or one made now, of which
-# mm0-rs makes the judged MMB
+# mmu_pass [PREFIX ...]: a run of ya-elab that writes $o/out.mmu; it has no use for the MMB run's entries
+mmu_pass() {
+	"$@" "$time" -a -o "$s/T.time" -f "ya-elab-mmu %e" "$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/mmu.out" 2>&1
+}
+
+# mmu_ahead: with --update the MMU pass starts beside the MMB's, for mmu to wait for, if 24 GB of memory are
+# left, enough for both of the largest task; it is a process group of its own, for stop_mmu
+mmu_ahead() {
+	[[ -n $update && $out_format == mmb ]] && (($(memory_left) >= 24 << 20)) || return 0
+	mmu_pass exec setsid &
+	mmu_pid=$!
+}
+
+# mmu TASK: $o/out.mmu, for a check of the MMU: the converted one, or that of mmu_ahead or of a pass
+# now, of which mm0-rs makes the judged MMB
 mmu() {
+	local code=0
 	[[ $out_format != mmu ]] || return 0
-	"$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/mmu.out" 2>&1 &&
-		compare_stripped_mmb "$o/out.mmu" "$o/out.stripped.mmb" ||
-		fail "$1: our MMU is not the judged MMB's" "$(tail -2 "$o/mmu.out")"
+	if [[ -n $mmu_pid ]]; then wait "$mmu_pid" || code=$?; else mmu_pass || code=$?; fi
+	mmu_pid=
+	((code == 0)) || fail "$1: elaboration to MMU: exit $code" "$(grep -m5 'error' "$o/mmu.out")" "$(tail -2 "$o/mmu.out")"
+	compare_stripped_mmb "$o/out.mmu" "$o/out.stripped.mmb" || fail "$1: our MMU is not the judged MMB's"
 }
 
 # The copy of the roots' tracked files all tasks read: transpiled ones stage in it
@@ -230,6 +253,7 @@ for t in "${tasks[@]}"; do
 	fi
 	cp -r "$o" "$o.bad"
 	[[ ! -e $d/$t.controls ]] || cp -r "$o" "$o.ctl"
+	mmu_ahead
 	code=0
 	timed ya-elab "$lisp" "$o/top.scm" check --out "$o/out.$out_format" "${opts[@]}" >"$o/elab.out" 2>&1 || code=$?
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
