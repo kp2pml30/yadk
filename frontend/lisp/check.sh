@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# ya-lisp against its meaning
+# Core texts as ELFs, and ya-lisp against its meaning
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
 	exec nix develop -c bash frontend/lisp/check.sh
 fi
 
+elab=$(nix build --no-link --print-out-paths .#ya-elab)
+bash frontend/lisp/tests/core.sh "$elab/bin/ya-elab"
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
 bash frontend/lisp/tests/diff.sh "$package/bin/ya-lisp" 1 200 2
