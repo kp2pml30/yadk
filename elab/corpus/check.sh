@@ -28,7 +28,7 @@
 # - ya-elab writes the run's cache entries before these checks; a verdict never rests on them, as the
 #   MMB of every run is judged
 # - negative controls: the last theorem of the last file with 2 theorems (of the closure, or the
-#   headline first) proved by the proof of the theorem before it, rejected by ya-elab; the last
+#   headline and its imports first) proved by the proof of the theorem before it, rejected by ya-elab; the last
 #   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
 # - a committed task's elab/corpus/TASK.controls (controls.py): named spec edits of the joined
 #   .mm0, well-formed to mm0-rs, rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem (a
@@ -241,9 +241,11 @@ for t in "${tasks[@]}"; do
 	ln -s "$PWD/elab/core" "$PWD/elab/mm0" "$PWD/elab/out" "$o/"
 	bash elab/libraries.sh "$s/tree" "$o" "${libs[@]}" >"$s/T.dirs" || fail "$t: the committed libraries it reaches"
 	mapfile -t -O "${#dirs[@]}" dirs <"$s/T.dirs"
-	# committed: the last file with 2 theorems, the headline first, then those of its directory, then of its root
+	# committed: the headline, then the units it imports, as few others rest on them, then the files of its directory and of its root
 	[[ $mode == transpiled ]] ||
-		mapfile -t cands < <(echo "$head.scm" && (cd "$o" && for r in "${head%/*}" "${head%%/*}"; do find "$r" -name '*.scm' ! -path "$head.scm" | sort -r; done))
+		mapfile -t cands < <(cd "$o" && echo "$head.scm" &&
+			{ grep -oP '\(only \(\K[^()]+(?=\) F\))' "$head.scm" || true; } | tac | sed 's| |/|g; s|$|.scm|' &&
+			for r in "${head%/*}" "${head%%/*}"; do find "$r" -name '*.scm' ! -path "$head.scm" | sort -r; done)
 	rel=$(realpath -s --relative-to="$o" "$mm0")
 	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$lib")" "$rel" >"$o/top.scm"
