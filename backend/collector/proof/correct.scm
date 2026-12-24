@@ -12,6 +12,7 @@
 		(prefix (only (backend collector proof joined) F) backend/collector/proof/joined:)
 		(prefix (only (backend collector proof outer) F) backend/collector/proof/outer:)
 		(prefix (only (backend collector proof program) F) backend/collector/proof/program:)
+		(prefix (only (backend collector proof start) F) backend/collector/proof/start:)
 		(prefix (only (backend collector proof makes) F) backend/collector/proof/makes:))
 	(export F)
 	(begin
@@ -22,6 +23,7 @@
 		(import-unit F backend/collector/proof/joined:F)
 		(import-unit F backend/collector/proof/outer:F)
 		(import-unit F backend/collector/proof/program:F)
+		(import-unit F backend/collector/proof/start:F)
 		(import-unit F backend/collector/proof/makes:F)
 		(define str string-append)
 
