@@ -233,8 +233,11 @@
 		(theorem F cgo_restI ((U L C A I O P class))
 			#"((cgc_low L I C /\ (cgc_addrs I A /\ cgc_sound I)) /\ (cgc_apart I O P /\ obl_under U)) /\ cgc_olds U L A I cgc_none -> cgc_rest U L C A I O P" 'Lid)
 		(define asked #"((cgm_extra E L C S A I P Q /\ ~ Q = mz) /\ (obl_store m n I L A P Q /\ obl_split n M E))")
-		(define start (str #"((obl_split m M w /\ cgm_halves C S b o P Q t) /\ ((pNat Q /\ ~ paLT Q P) /\ E. k (mem_raw_readable w o k /\ pAdd o k = P))) /\ "
-			#"(cgm_page w S b o Q t /\ cgc_rest w L C A I o P)"))
+		(define start (str #"(((obl_split m M w /\ cgm_halves C S b o P Q t) /\ ((pNat Q /\ ~ paLT Q P) /\ E. k (mem_raw_readable w o k /\ pAdd o k = P))) /\ "
+			#"(cgm_page w S b o Q t /\ cgc_rest w L C A I o P)) /\ E. k (obl_space w P k /\ pAdd P k = Q)"))
+		(theorem F cgo_spaceC ((U G E class) (c k set)) #"k = c -> (obl_space U G k /\ pAdd G k = E <-> obl_space U G c /\ pAdd G c = E)" (proof (by congr)))
+		(theorem F cgo_spaceSome ((U G E class) (c set) (bound k set)) #"obl_space U G c /\ pAdd G c = E -> E. k (obl_space U G k /\ pAdd G k = E)"
+			`(!! xPut k ,V (mpbird (Lsyl cgo_spaceC anr) anl)))
 		(define store-body #"((obl_split m n a /\ obl_under a) /\ (obl_heap a L A I P c /\ (pAdd P c = Q /\ ~ paLT u800000000000 Q)))")
 		(theorem F cgo_unitedAt ((M E L C S A I P Q class) (m n a c w b o t set) (bound j k set))
 			(str "((" asked #" /\ " store-body #") /\ (obl_split m M w /\ obl_split w E a)) /\ ((cgm_halves C S b o P Q t /\ cgm_page E S b o Q t) /\ (cgm_counts E I o P /\ cgc_apart I o P)) -> " start)
@@ -245,12 +248,13 @@
 					(heap (λ (d) (stored d 'anr 'anl))) (free (λ (d) (pth (heap d) 'anl 'anl 'anl))) (sum (λ (d) (stored d 'anr 'anr 'anl)))
 					(q-nat (λ (d) `(mpbid (Lsyl obl_natC ,(sum d)) (sylc pAddNat ,(fst (free d)) ,(snd (free d)))))))
 				`(Lmpd (Lsyl (!! cgo_olds v3 r3 b3 s3 d3 h3 n3 k3 e3 o3 i3 w3 m3 x3 q3 y3) (iand (iand ,(split 0) ,(met 0 'anr 'anl)) (iand ,(heap 0) ,(extra 0 'anl 'anr 'anl)))) (exp ,(uses '(j) (halves 1 'anr 'anl)
-					`(iand
+					`(iand (iand
 						(iand (iand ,(pth (up 2) 'anl 'anr 'anl) ,(met 2 'anl 'anl)) (iand (iand ,(q-nat 2) (Lsyl cgo_past_ (iand ,(free 2) ,(sum 2))))
 							(Lsyl (!! cgo_halfRead k i3 v3 r3 b3 s3 d3 q3 n3 h3 w3 m3 o3 l3) (iand (iand ,(split 2) (iand ,(met 2 'anr 'anl) ,(at 2 1)))
 								(iand (iand (Lsyl cgo_startNat ,(halves 2 'anl)) (sylc pMulNat ,eight anrl)) anrr)))))
 						(iand ,(mps '(!! cgo_page n3) `(iand ,(split 2) (iand ,(halves 2 'anl 'anl 'anl 'anl) ,(q-nat 2))) (met 2 'anl 'anr))
-							(Lsyl cgo_restI (iand (iand ,(extra 2 'anl) (iand ,(met 2 'anr 'anr) (Lsyl cgo_under (iand ,(split 2) (iand ,(extra 2 'anr) ,(stored 2 'anl 'anr)))))) ,(at 2 1))))))))))
+							(Lsyl cgo_restI (iand (iand ,(extra 2 'anl) (iand ,(met 2 'anr 'anr) (Lsyl cgo_under (iand ,(split 2) (iand ,(extra 2 'anr) ,(stored 2 'anl 'anr)))))) ,(at 2 1)))))
+						(Lsyl (!! cgo_spaceSome k) (iand ,(mps 'cgo_space `(Lsyl obl_splitSym ,(split 2)) (pth (heap 2) 'anl 'anl)) ,(sum 2)))))))))
 		(theorem F cgo_united1 ((M E L C S A I P Q class) (m n set) (bound w b o t k a c i e j set)) (str asked " -> E. w E. b E. o E. t (" start ")")
 			(uses '(a c) '(Lsyl (!! cgo_storeE a c) (Lsyl anl anr)) `(Lmpd ,(mps '(!! cgo_splitSome w i e) `(iand ,(pth 'anr 'anl 'anl) ,(pth 'anl 'anr 'anr)))
 				(!! eximd w (exp (Lmpd (Lsyl anr (Lsyl (!! cgo_extraE b o t) ,(pth (up 1) 'anl 'anl 'anl))) (eord
