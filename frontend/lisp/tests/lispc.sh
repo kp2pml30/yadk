@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# cmd/lispc.sh: the programs of example/lisp in wasmtime and on Linux, and what it refuses
+# cmd/lispc.sh: the programs of example/lisp and one that needs the collector, in wasmtime and on Linux; and what it refuses
 # Usage: lispc.sh [YA-ELAB [WASMTIME [COMPILERS]]]: with the compilers in the directory COMPILERS, else with ya-lisp
 set -euo pipefail
 YA_ELAB=$(command -v -- "${1:-ya-elab}") WASMTIME=$(command -v -- "${2:-wasmtime}")
@@ -19,6 +19,19 @@ ends() {
 	timeout 300 "$@" >"$dir/out" 2>"$dir/err" || got=$?
 	[[ $got == "$status" && $(<"$dir/out") == "$out" && $(grep -v "$note" "$dir/err") == "$err" ]] ||
 		fail "$*: exit $got, stdout $(head -c 500 "$dir/out"), stderr $(head -c 500 "$dir/err")"
+}
+# collects COMMAND ...: programs/garbage.scm, in at most 512 MiB of real memory
+collects() {
+	local pid now got=0
+	"$@" >"$dir/out" 2>"$dir/err" </dev/null &
+	pid=$!
+	# an ended process has no VmHWM
+	while now=$(grep VmHWM "/proc/$pid/status" 2>/dev/null); do
+		((${now//[^0-9]/} <= 524288)) || { kill "$pid"; wait "$pid" || true; fail "$*: more than 512 MiB of memory"; }
+		sleep 0.05
+	done
+	wait "$pid" || got=$?
+	[[ $got == 0 && $(<"$dir/out") == 'all is what it was' ]] || fail "$*: exit $got, $(head -c 300 "$dir/out" "$dir/err")"
 }
 queens=$'.Q....\n...Q..\n.....Q\nQ.....\n..Q...\n....Q.\n
 ..Q...\n.....Q\n.Q....\n....Q.\nQ.....\n...Q..\n
@@ -41,6 +54,8 @@ for target in wasm amd64; do
 	ends 1 '' 'error: line 2: a ] that ends nothing' "${run[@]}" "$dir/brackets" <<<'(a
 		b]'
 	ends 1 '' 'error: line 1: no ) for it' "${run[@]}" "$dir/brackets" <<<'(a'
+	ends 0 '' '' cmd/lispc.sh frontend/lisp/tests/programs/garbage.scm "$dir/garbage" "${option[@]}" </dev/null
+	collects "${run[@]}" "$dir/garbage"
 	echo "lispc: the programs for $target: OK"
 done
 
