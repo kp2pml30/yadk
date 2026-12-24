@@ -1,0 +1,4 @@
+import "linked.mm0";
+--| In the state `S` the machine `W` may give up; it may end with the text in the value `V`, or with any message if there is none
+def lz_tellsText (W S V: class) (.t .n: set): wff = $ lz_mayStop W S /\ (A. t A. n (V = lp_utf8 t /\ bytes_seq t n -> pr S (pr (lm_err t) mz) e. W) /\
+  (~ E. t E. n (V = lp_utf8 t /\ bytes_seq t n) -> lz_mayFail W S)) $;

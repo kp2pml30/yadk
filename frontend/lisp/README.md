@@ -6,6 +6,8 @@ The language of `docs/spec/lisp`, compiled to machine code. A program goes throu
 2. `push/`: core text to the blocks of `dialect/`, verified against the meaning in `source/`
 3. `lower/`: these blocks to YAIR, and the backend from there
 
+`self/` is the compiler from core text on, 2 and 3 with the collector, as a program of this language, for Linux and WASM
+
 ```sh
 cmd/lispc.sh PROGRAM.scm PROGRAM.wasm && wasmtime PROGRAM.wasm
 cmd/lispc.sh PROGRAM.scm PROGRAM --target amd64 && ./PROGRAM
@@ -28,8 +30,9 @@ ya-elab -I elab -I . frontend/lisp/tests/core-elf.scm PROGRAM.core PROGRAM
 		(print "octets: " (length input))))
 ```
 
-`tests/programs/` has larger ones. `tests/expand.sh YA-ELAB LOWER` tests the expander, and its programs as ELFs; LOWER is a tree that
-has `frontend/lisp/lower`.
+`tests/programs/` has larger ones. `check.sh` runs all tests but the fixpoint of the compiler (`tests/fixpoint.sh`) and the proofs, whose
+gates are the `LISP-` tasks of `elab/corpus`. `source/runs` proves of the short cases of `tests/cases.scm` that the evaluator of the
+tests, `source/eval.scm`, does what the meaning says.
 
 ## The expander
 

@@ -20,7 +20,8 @@
 		(def F obl_any ((L A X Y class)) wff #"obl_val L A (pr yo_any X) (pr (yb_bv u40) Y)")
 		(def F obl_slots ((W L A V R S class) (dummy i x q y set)) wff
 			#"A. i A. x A. q (paLT i R -> pr i x e. S -> obl_slotAt V i q -> E. y (obl_any L A x y /\ mem_raw_loadRel W q u8 y))")
-		(def F obl_held ((W V R B class) (dummy u n set)) wff #"E. u E. n (obl_region V R B u n /\ mem_raw_readable W u n)")
+		(def F obl_holds ((W V R B U class)) wff #"mem_raw_readable W U (pMul u8 R) /\ mem_raw_readable W V B")
+		(def F obl_held ((W V R B class) (dummy u n set)) wff #"E. u E. n (obl_region V R B u n /\ obl_holds W V R B u)")
 		(def F obl_body ((W L A V R B S D class)) wff #"obl_held W V R B /\ (obl_slots W L A V R S /\ bytes_slice W V B = D)")
 		(def F obl_off ((V R B Q K class) (dummy u n set)) wff #"A. u A. n (obl_region V R B u n -> obl_clear u n Q K)")
 
@@ -40,7 +41,10 @@
 			#"obl_slots W L A V R S -> paLT i R -> pr i x e. S -> obl_slotAt V i q -> E. y (obl_any L A x y /\ mem_raw_loadRel W q u8 y)"
 			'(Lsyl (!! eal q) (Lsyl (!! eal x) (!! eal i))))
 		(define F (congr-lemmas F '((obl_region 5 #t) (obl_slotAt 3 #t) (obl_any 4 #t)
-			(obl_slots 6 #t) (obl_held 4 #t) (obl_body 8 #t))))
+			(obl_slots 6 #t) (obl_holds 5 #t) (obl_held 4 #t) (obl_body 8 #t))))
+		(theorem F obl_holdsKeep ((W V R B U Q K X W2 class))
+			#"pNat Q -> mem_raw_storeRel W Q K X W2 -> obl_holds W V R B U -> obl_holds W2 V R B U"
+			`(exp (exp (iand ,(mps 'abp_readKeep 'anll 'anlr 'anrl) ,(mps 'abp_readKeep 'anll 'anlr 'anrr)))))
 
 		(theorem F pub obl_bodyKeep ((W L A V R B S D Q K X W2 class))
 			#"obl_body W L A V R B S D -> (pNat Q /\ pNat K) /\ (obl_off V R B Q K /\ mem_raw_storeRel W Q K X W2) -> obl_body W2 L A V R B S D"
@@ -49,8 +53,8 @@
 					# the window that WITHIN gives is clear of the store
 					(off (λ (reg within h) (mps 'obl_offIn `(iand ,reg ,within) `(iand ,(h 'anl) ,(mps '(!! obl_offAt u n) (h 'anrl) reg))))))
 				`(exp (Lmpd (Lsyl anl anl) (!! opsElim u (!! opsElim n (exp (iand
-					,(put-names '() `((u1 ,V) (n1 ,V)) (λ (lf eq) (lf '(and (obl_region V R B u1 n1) (mem_raw_readable W2 u1 n1))
-						`(iand ,reg ,(mps 'abp_readKeep qn st 'anrr)))))
+					,(put-names '() `((u1 ,V) (n1 ,V)) (λ (lf eq) (lf '(and (obl_region V R B u1 n1) (obl_holds W2 V R B u1))
+						`(iand ,reg ,(mps 'obl_holdsKeep qn st 'anrr)))))
 					(iand
 						(!! iald i @ !! iald x @ !! iald q @ exp @ exp @ exp @ Lmpd
 							,(mps '(!! obl_slotsAt i x q y) (pth (up 3) g 'anr 'anl) (at 3 1) (at 3 2) 'anr)
@@ -69,8 +73,8 @@
 			#"obl_body W L A V R B S D -> (obl_slotAt V p Q /\ paLT p R) /\ (obl_any L A x1 y1 /\ mem_raw_storeRel W Q u8 y1 W2) -> obl_body W2 L A V R B (yb_set S p x1) D"
 			(let* ((g 'anll) (reg 'anrl) (at-p '(Lsyl anl (Lsyl anl anlr))) (qn (pth at-p 'anl 'anr)) (st '(Lsyl anr (Lsyl anr anlr))) (c (λ (p) `(Lsyl ,p ,(up 4)))))
 				`(exp (Lmpd (Lsyl anl anl) (!! opsElim u (!! opsElim n (exp (iand
-					,(put-names '() `((u1 ,V) (n1 ,V)) (λ (lf eq) (lf '(and (obl_region V R B u1 n1) (mem_raw_readable W2 u1 n1))
-						`(iand ,reg ,(mps 'abp_readKeep qn st 'anrr)))))
+					,(put-names '() `((u1 ,V) (n1 ,V)) (λ (lf eq) (lf '(and (obl_region V R B u1 n1) (obl_holds W2 V R B u1))
+						`(iand ,reg ,(mps 'obl_holdsKeep qn st 'anrr)))))
 					(iand
 						(!! iald i @ !! iald x @ !! iald q @ exp @ exp @ exp @ Lmpd (Lsyl (bi1i (obl_setAt ,V ,V)) ,(at 3 2)) @ eord
 							(exp ,(put-names '() `((y ,V)) (λ (lf eq) (lf '(and (obl_any L A x y) (mem_raw_loadRel W2 q u8 y))

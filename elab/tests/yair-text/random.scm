@@ -5,7 +5,7 @@
 # eval.scm, become DIR/N.yair and DIR/N.status
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (frontend sx text read) (frontend yair text program) (frontend yair text check)
-	(only (bootstrap yair-compiler bottom) yc-lower) (backend amd64-bootstrap image) (elab tests yair-text eval))
+	(only (bootstrap yair-compiler bottom) yc-lower) (backend amd64-baseline image) (elab tests yair-text eval))
 
 (define (str n) (number->string n 10))
 (define (sx-list l) (foldr (λ (x r) (list 'Cons x r)) 'Nil l))
@@ -226,7 +226,7 @@
 							(let ((b (yc-lower p)))
 								(cond
 									((eq? b 'None) (fail "the lowering refuses it"))
-									((eq? (ab-image (cadr b)) 'None) (fail "the backend refuses it"))
+									((eq? (bl-image (cadr b)) 'None) (fail "the backend refuses it"))
 									(else (check (- n 1) s (+ octets (string-length out)))))))))))))
 # writes those that end, and gives how many they are
 (define (write-runs fs dir n s runs)

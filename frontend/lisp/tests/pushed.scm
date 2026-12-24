@@ -163,7 +163,8 @@
 		(must taken 'ended 'error)
 		(must refused 'refused)
 		(must none 'none)
-		(let ((ends (map (λ (i) (let ((k (check (random-text (mix seed i))))) (if (memq k '(none refused)) (error "refused:" (random-text (mix seed i))) k))) (iota 0 1 count))))
+		# `mix` adds its arguments, so that seeds side by side would have the same programs
+		(let ((ends (map (λ (i) (lets ((t (random-text (mix (mix seed 0) i))) (k (check t))) (if (memq k '(none refused)) (error "refused:" t) k))) (iota 0 1 count))))
 			(write-stdout sys
 				(str "pushed: " (length taken) " + " count " texts do what they mean, of the random ones "
 					(foldr (λ (k s) (str (length (filter (λ (e) (eq? e k)) ends)) " " k (if (equal? s "") "" ", ") s)) "" '(ended error fuel)) "; "

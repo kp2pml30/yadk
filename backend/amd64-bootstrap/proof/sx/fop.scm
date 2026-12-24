@@ -66,7 +66,9 @@
 				(op "Forget" '(Y W) '(sx_bForget Y W))
 				(op "Read" '(D P W) '(sx_bRead D P W))
 				(op "Write" '(D P W) '(sx_bWrite D P W))
-				(op "Mmap" '(W) '(sx_bMmap W))))
+				(op "Mmap" '(W) '(sx_bMmap W))
+				(op "FdRead" '(D P W) '(sx_bFdRead D P W))
+				(op "FdWrite" '(D P W) '(sx_bFdWrite D P W))))
 		(define print? #f)
 		(generate F
 			(λ (env mutation)

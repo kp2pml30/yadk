@@ -1,5 +1,0 @@
-import "hgeo.mm0";
-
---| The sites of the blocks of 2 lists appended: those of the 1st, and those of the 2nd from the address after the code of the 1st
-theorem abs_gAllApp (B P R Q: class): $ sx_isList sxt_BBlock B -> sx_isList sxt_BBlock P -> sx_isList sxt_BBlock R -> sx_isNat Q ->
-  ab_all_sites B (list_append P R) Q = list_append (ab_all_sites B P Q) (ab_all_sites B R (nat_add Q (list_len (ab_blocks P sx_noLabel)))) $;

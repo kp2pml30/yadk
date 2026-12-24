@@ -5,6 +5,7 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-lt bkM-add)
 		(backend object proof tac)
+		(only (backend object proof simtac) elim)
 		(prefix (only (backend object proof calls) F) backend/object/proof/calls:))
 	(export F)
 	(begin
@@ -23,10 +24,6 @@
 		(theorem F pub obl_forgetSet ((M A K X class) (hM #"xSet M")) #"pNat A -> mem_raw_forgetRel M A K X -> xSet X"
 			(named `(exp (Lmpd (Lsyl anr anr) (!! opsElim w (exp (sylc obl_isSet anrr
 				(sylc (!! abp_writeSet j b hM) anll (Lsyl (!! obl_seqFin j b) anrl)))))))))
-		(theorem F obl_readForget ((M F A K R X E class)) #"linux_amd64_readRel M F A K R X E -> mem_raw_forgetRel M A K X"
-			(named '(iand anl (Lsyl (!! eximi w (!! eex d anl)) anr))))
-		(theorem F pub obl_readSet ((M F A K R X E class) (hM #"xSet M")) #"pNat A -> linux_amd64_readRel M F A K R X E -> xSet X"
-			'(exp (sylc (obl_forgetSet hM) anl (Lsyl obl_readForget anr))))
 		(theorem F pub obl_mmapSet ((M K R X class) (hM #"xSet M")) #"linux_amd64_mmapRel M K R X -> xSet X"
 			(named `(eori (sylc obl_isSet anr (La1i hM))
 				(sylc obl_isSet anrr (sylc (!! abp_writeSet j b hM) anll (La1i (!! obl_repFin j b)))))))
@@ -42,27 +39,27 @@
 			`(exp (exp (Lmpd (sylc (!! obl_forgetAt w) anlr anr) (!! opsElim w (exp
 				(Lmpd (sylc (obl_forgetSet xSetS) (Lsyl anll anl) anr)
 					(!! eximd y (exp (mpbird (Lsyl congr_mem_raw_forgetRel (iand ,same (iand ,same (iand ,same anr)))) anlr))))))))))
-		(theorem F obl_readAt ((N M F A K R X E class) (bound w set))
-			#"mem_raw_writable M A K -> linux_amd64_readRel N F A K R X E -> E. w linux_amd64_readRel M F A K R (seq_write M A w K) E"
-			(named
-				`(exp (Lmpd (Lsyl anr anr) (!! eximd w (!! opsElim d (exp (iand anll
-					(!! xPut v xSetS (!! xPut e xSetS (iand
-						(iand (mpbird (Lsyl xSeqC anlr) (Lsyl anll ,(at 3 1)))
-							(Lsyl congr_seq_write (iand ,same (iand ,same (iand (opsSym anlr) ,same)))))
-						(iand
-							(mEqTrd (Lsyl anrl ,(at 3 1))
-								(Lsyl congr_linux_amd64_readEvent (iand ,same (iand ,same (iand ,same (opsSym anr))))))
-							(mpbird
-								(oreqd (aneq2d (bitrd (Lsyl Teqeq1 anr)
-										(Lsyl Teqeq2 (Lsyl congr_bytes_slice (iand anlr (iand ,same ,same))))))
-									(aneq2d (Lsyl Teqeq1 anr)))
-								(Lsyl anrr ,(at 3 1)))))))))))))))
-		(theorem F pub obl_readCan ((N F A K R X E class) (m set) (bound y set))
-			#"pNat A -> mem_raw_writable m A K -> linux_amd64_readRel N F A K R X E -> E. y linux_amd64_readRel m F A K R y E"
-			`(exp (exp (Lmpd (sylc (!! obl_readAt w) anlr anr) (!! opsElim w (exp
-				(Lmpd (sylc (obl_readSet xSetS) (Lsyl anll anl) anr)
-					(!! eximd y (exp (mpbird (Lsyl congr_linux_amd64_readRel
-						(iand ,same (iand ,same (iand ,same (iand ,same (iand ,same (iand anr ,same))))))) anlr))))))))))
+		# A read: in the context ((the address /\ the window) /\ the read) with 1 fact more, the next memory y is SET, by IS. REL
+		# proves the read in M, and SPLIT, with the split of N as 1 more fact, that of the next memories
+		(define (next-is set rel split)
+			`(Lmpd ,set (!! eximd y (exp (iand ,rel (exp (mpbird (Lsyl congr_obl_split (iand ,(car split) (iand ,(at 3 2) ,same))) ,(cdr split))))))))
+		# it moved octets, its names NAMES, the octets w first: WRAP gives the read from what it is for these
+		(define (moved names wrap)
+			(let ((octets (pth (at 2 1) 'anl)))
+				(elim names
+					(next-is `(sylc (!! abp_writeSet j b hM) ,(pth (up 1) 'anl 'anl) (Lsyl (!! obl_seqFin j b) ,(pth (at 1 1) 'anl 'anl)))
+						(wrap (ex names `(iand (iand ,(fst octets) anr) ,(pth (at 2 1) 'anr))))
+						(cons same `(Lsyl obl_wrote (iand (iand (iand anr ,(pth (up 3) 'anl 'anl)) ,(pth (up 3) 'anl 'anr)) ,(pth (at 3 1) 'anl 'anr))))))))
+		(theorem F pub obl_readAny ((W N M F A K R X E class) (bound y set) (hM #"xSet M"))
+			#"pNat A /\ mem_raw_writable M A K -> linux_amd64_readRel N F A K R X E -> E. y (linux_amd64_readRel M F A K R y E /\ (obl_split N M W -> obl_split X y W))"
+			(named `(exp (Lmpd (Lsyl anr anr) ,(moved '(w d) (λ (p) `(iand ,(pth (up 2) 'anl 'anr) ,p)))))))
+		(theorem F pub obl_fdReadAny ((W N M F A K R X E class) (bound y set) (hM #"xSet M"))
+			#"pNat A /\ mem_raw_writable M A K -> wasip1_readRel N F A K R X E -> E. y (wasip1_readRel M F A K R y E /\ (obl_split N M W -> obl_split X y W))"
+			(let ((asks (λ (p) `(iand (iand ,(pth (up 2) 'anr 'anl 'anl) ,(pth (up 2) 'anl 'anr)) ,p))) (none (at 2 1)))
+				(named `(exp (Lmpd (Lsyl anr anr) (eord
+					(exp ,(next-is '(La1i hM) (asks `(orld (iand ,(fst none) (iand anr ,(pth none 'anr 'anr)))))
+						(cons (pth (at 3 1) 'anr 'anl) 'anr)))
+					,(moved '(w s) (λ (p) (asks `(orrd ,p))))))))))
 
 		# --Results
 		(define nat64 `(iani (iani ,(bkM-nat 64) ,(bkM-lt 0 64)) (ordIrrefl ,(bkM-nat 64))))
@@ -81,6 +78,18 @@
 				(eord (exp (sylc obl_countBits ,(up 3) anrl)) (exp (Lsyl obl_errorBits anrl)))))))))))
 		(theorem F pub obl_writeBits ((M F A K R E class)) #"yb_bits u40 K -> linux_amd64_writeRel M F A K R E -> yb_bits u40 R"
 			`(exp (Lmpd (Lsyl anr anrr) (eord (exp (sylc obl_countBits anll anr)) (exp (Lsyl obl_errorBits anr))))))
+		(theorem F obl_fdErrorBits ((R class)) #"wasip1_error R -> yb_bits u40 R"
+			(named `(Lsyl obl_ltBits (iand anl (Lmpd anr (!! opsElim e (exp
+				(sylc obl_errorLt (iand anll (iand ,(pth 'anr 'anl 'anl 'anl 'anr 'anl) ,(pth 'anr 'anl 'anl 'anr))) anrr))))))))
+		(theorem F obl_replyBits ((K S R class)) #"yb_bits u40 K -> wasip1_reply K S R -> yb_bits u40 R"
+			`(exp (Lmpd anr (eord
+				(exp (mpbird (Lsyl congr_yb_bits (iand ,same anrr)) (sylc obl_countBits anll anrl))) (exp (Lsyl obl_fdErrorBits anr))))))
+		(theorem F pub obl_fdReadBits ((M F A K R X E class)) #"yb_bits u40 K -> wasip1_readRel M F A K R X E -> yb_bits u40 R"
+			(named `(exp (Lmpd (Lsyl anr anr) (eord (exp (Lsyl obl_fdErrorBits anrl))
+				(!! opsElim w (!! opsElim s (exp (sylc obl_replyBits anll (Lsyl anrr anr))))))))))
+		(theorem F pub obl_fdWriteBits ((M F A K R E class)) #"yb_bits u40 K -> wasip1_writeRel M F A K R E -> yb_bits u40 R"
+			(named `(exp (Lmpd (Lsyl anr anr) (eord (exp (Lsyl obl_fdErrorBits anrl))
+				(!! opsElim s (exp (sylc obl_replyBits anll anrr))))))))
 		(theorem F obl_mmapLt ((K R class)) #"(pNat K /\ pNat R) -> ~ paLT u800000000000 (pAdd R K) -> paLT R u10000000000000000" (proof (by lia :cert ((0 1)))))
 		(theorem F pub obl_mmapBits ((M K R X class)) #"yb_bits u40 K -> linux_amd64_mmapRel M K R X -> yb_bits u40 R"
 			(named `(exp (Lmpd anr (eord (exp (Lsyl obl_errorBits anrl))

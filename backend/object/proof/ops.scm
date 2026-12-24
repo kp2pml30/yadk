@@ -31,7 +31,9 @@
 		(theorem F pub obp_opMem ((P F H M G V N class)) #"mem_raw_op F G M V N -> yo_op P F H M G V H N mz"
 			(named `(orrd (iand (orld (iand Lid ,same)) ,same))))
 		(theorem F pub obp_opSys ((P F H M G V N E class)) #"linux_amd64_op F G M V N E -> yo_op P F H M G V H N E"
-			(named `(orrd (iand (orrd Lid) ,same))))
+			(named `(orrd (iand (orrd (orld Lid)) ,same))))
+		(theorem F pub obp_opFd ((P F H M G V N E class)) #"wasip1_op F G M V N E -> yo_op P F H M G V H N E"
+			(named `(orrd (iand (orrd (orrd Lid)) ,same))))
 
 		# Values, I of the 4 forms
 		(define (value i specs body) (pure 0 (with-names specs (λ (lf eq) (dis i 4 (body lf eq))))))

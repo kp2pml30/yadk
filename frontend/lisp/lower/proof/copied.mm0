@@ -1,0 +1,13 @@
+import "ops.mm0";
+import "stored.mm0";
+import "../../../sx/baseline/proof/nums.mm0";
+theorem lz_octetsKeep (H G X S N: class): $ lz_grows H G /\ lz_octets H X S N -> lz_octets G X S N $;
+theorem lz_octetsSeq (H X S N: class): $ lz_octets H X S N -> bytes_seq S N $;
+--| The octet `j` of `S`, and what that adds to the octets before it
+theorem lz_octetNext (S N: class) (j: set) {b: set}: $ bytes_seq S N /\ (pNat j /\ paLT j N) ->
+  E. b ((bytes_at S j b /\ yb_bits u8 b) /\ io_cat (seq_take S j) (mem_raw_le u1 b) = seq_take S (pAdd j u1)) $;
+--| The read of this octet of the object `X`
+theorem lz_octetRead (P H M G A I X S N: class) (j b: set) (hA: $ xSet A $) (hI: $ xSet I $):
+  $ ((xSet H /\ xSet M) /\ (lz_storeOnce H /\ lz_storeOk H)) /\
+      ((skv_is G A (pr yo_any X) /\ skv_is G I (pr (yb_bv u40) (pAdd u8 j))) /\ (lz_octets H X S N /\ bytes_at S j b)) ->
+    skv_op P (yo_readOctets u1 A I) H M G (pr (yb_bv u8) b) H M $;

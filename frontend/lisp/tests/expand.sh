@@ -50,7 +50,7 @@ build calc
 programs=frontend/lisp/tests/programs
 ends calc 1 "$(<$programs/calc.out)" 'error: 19 bad lines' <$programs/calc.in
 for i in 0 1 2; do
-	python3 frontend/lisp/tests/calc.py $((seed + i)) 300 "$dir/in" "$dir/want" "$dir/want-err"
+	python3 frontend/lisp/tests/calc.py $((seed * 3 + i)) 300 "$dir/in" "$dir/want" "$dir/want-err"
 	ends calc "$([[ -s $dir/want-err ]] && echo 1 || echo 0)" "$(<"$dir/want")" "$(<"$dir/want-err")" <"$dir/in"
 done
 echo "expand: programs as ELFs: OK"

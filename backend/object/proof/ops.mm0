@@ -5,6 +5,7 @@ theorem obp_opConst (P H M G N X: class) (hN: $ xSet N $) (hX: $ xSet X $):
 theorem obp_opInt (P F H M G V: class): $ yb_int F G V -> yo_op P F H M G V H M mz $;
 theorem obp_opMem (P F H M G V N: class): $ mem_raw_op F G M V N -> yo_op P F H M G V H N mz $;
 theorem obp_opSys (P F H M G V N E: class): $ linux_amd64_op F G M V N E -> yo_op P F H M G V H N E $;
+theorem obp_opFd (P F H M G V N E: class): $ wasip1_op F G M V N E -> yo_op P F H M G V H N E $;
 --| Values: a block, the empty object, to `any` from `any` and from `code`, the kind, back to `code`, and equality
 theorem obp_opAddr (P H M G B S K: class) (hB: $ xSet B $) (hS: $ xSet S $) (hK: $ xSet K $):
   $ pr B (pr S K) e. P -> yo_op P (yb_addr B) H M G (pr (yb_code S) B) H M mz $;

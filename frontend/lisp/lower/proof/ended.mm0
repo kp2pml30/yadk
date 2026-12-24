@@ -1,0 +1,7 @@
+import "exits.mm0";
+import "turns.mm0";
+--| Where a value goes to the outermost continuation, the dialect ends well, and so does the program: it exits with 0
+theorem lz_endStepIn (Q O W: class) (v: set): $ pr (lm_rt (lm_one v) mz) (pr lm_ok mz) e. ll_step Q O W $;
+theorem lz_endsAt (Q O W U I P Y C L H M: class) (x k z v: set):
+  $ (lz_hasRuntime P /\ lz_codesOf C) /\ (lz_world U Y C L H M z /\ lz_cont Y C H k mz) ->
+    lz_goes U I (lz_callStep lz_linuxCalls (ll_step Q O W)) P Y C L H M (lz_anys3 x k z) lzb_26 (lm_rt (lm_one v) mz) $;

@@ -83,17 +83,25 @@
 				(mpbid (Lsyl abj_posCg ,(tr (pth 'anl 'anl 'anl) `(Lsyl abj_letCg (iand (iand (opsSym anlr) ,same) (opsSym anr))))) ,(pth 'anl 'anl 'anr)))))))
 		(define at-let "yb_state m g (sxd_term (sx_bLet X F J))")
 		(define goes "abl_goesOn V B L Ls m g (sx_bLet X F J) b")
+		(theorem F abl_letTaken ((V B L Ls X F J class) (m g set) (bound i r k s d set))
+			#"(abj_facts V B L Ls /\ (sx_isNat X /\ (sx_isBOp F /\ sx_isBTerm J))) /\ E. i E. r E. k abl_atBody (x_len V) V B Ls m g (sx_bLet X F J) i r k -> E. d ab_fits_op F (list_len B) d = sx_True"
+			`(Lmpd anl (Lsyl (!! eex i (!! eex r (!! eex k (exp (Lmpd (Lsyl (bi1i (!! abj_atIs s d)) anl) (!! opsElim s (!! eximd d (exp
+				,(pth `(Lsyl abl_letFits (iand (iand ,(pth 'anr 'anr 'anl 'anl) ,(pth `(Lsyl (bi1i abj_factsAre) ,(pth 'anl 'anr 'anl)) 'anr 'anl)) ,(pth 'anl 'anr 'anr))) 'anl 'anr))))))))) anr)))
+		(theorem F abl_takenSilent ((B F P L H M V N E class) (bound d set))
+			#"E. d ab_fits_op F (list_len B) d = sx_True -> sx_isBOp F /\ yb_op P L (sxd_op F) H M V N E -> abl_isCall F \/ E = mz"
+			`(!! eex d (exp ,(mp* 'abl_opSilent (pth 'anr 'anl) `(iand anl ,(pth 'anr 'anr))))))
 		(theorem F abl_letGoes ((V B L Ls X F J class) (m g b p set) (bound q i r k e c v n x j s d w z a f h o t u set))
-			(s "((" of-let #" /\ abl_bodyOk (x_len V) V B L Ls J) /\ b = " at-let #") /\ pr b p e. yb_step (sxd_prog B) L -> " goes)
+			(s "((" of-let #" /\ abl_bodyOk (x_len V) V B L Ls J) /\ b = " at-let #") /\ (pr b p e. yb_step (sxd_prog B) L /\ E. d ab_fits_op F (list_len B) d = sx_True) -> " goes)
 			(let* ((g (λ path `(Lsyl ,(apply pth path) ,(up 2)))) (types (λ path (apply g (append '(anl anl anl anl anr) path)))) (op (pth 'anr 'anl))
 					(term `(Lsyl abj_restCg (sxn_syl3 sxd_termLet ,(pth 'anl 'anl 'anl 'anl 'anr 'anl) ,(pth 'anl 'anl 'anl 'anl 'anr 'anr 'anl) ,(pth 'anl 'anl 'anl 'anl 'anr 'anr 'anr))))
-					(silent `(Lmpd ,(mp* 'abl_opSilent (types 'anr 'anl) op) (eord (exp (sylc absurd (Lsyl ,(g 'anl 'anl 'anl 'anr 'anl) anl) anr)) (exp anr)))))
-				`(Lmpd (Lsyl (!! abl_letOpened e c v n x j (ax_mp sxd_opSet Lid) sxd_natvSet (ax_mp sxd_trSet Lid)) (iand ,(tr (pth 'anl 'anr) term) anr)) (!! opsElim e (!! opsElim c (impd
+					(silent `(Lmpd ,(mp* '(!! abl_takenSilent d) (g 'anr 'anr) `(iand ,(types 'anr 'anl) ,op)) (eord (exp (sylc absurd (Lsyl ,(g 'anl 'anl 'anl 'anr 'anl) anl) anr)) (exp anr)))))
+				`(Lmpd (Lsyl (!! abl_letOpened e c v n x j (ax_mp sxd_opSet Lid) sxd_natvSet (ax_mp sxd_trSet Lid)) (iand ,(tr (pth 'anl 'anr) term) anrl)) (!! opsElim e (!! opsElim c (impd
 					(exp (!! opsElim v (!! opsElim n (exp (Lsyl (!! abl_onward q i r k (!! abl_letSite s d w x z a f h o t u j)) (iand
 						(iand ,(g 'anl 'anl 'anl) (iand ,op ,(pth 'anr 'anr 'anl)))
 						(iand (iand ,(g 'anl 'anl 'anr) (iand (La1i (abp_setSet xSetS (xSetP sxd_natvSet xSetS))) ,(pth 'anr 'anr 'anr)))
-							(sylc xElL (Lsyl xEq2 ,(tr (pth 'anl 'anr) `(sylc xPairEq ,silent ,same))) ,(g 'anr)))))))))))))))
+							(sylc xElL (Lsyl xEq2 ,(tr (pth 'anl 'anr) `(sylc xPairEq ,silent ,same))) ,(g 'anr 'anl)))))))))))))))
 		(theorem F pub abl_letBody ((V B L Ls X F J class) (bound m g b p i r k q e c v n x j s d w z a f h o t u set))
 			(s of-let #" /\ abl_bodyOk (x_len V) V B L Ls J -> abl_bodyOk (x_len V) V B L Ls (sx_bLet X F J)")
-			`(!! abl_bodyBy m g b p i r k q (Lmpd ,(pth 'anl 'anl) (Lsyl (!! eex p (exp (Lsyl (!! abl_letGoes q i r k e c v n x j s d w z a f h o t u) (iand anr anl)))) ,(pth 'anl 'anr)))))
+			`(!! abl_bodyBy m g b p i r k q (Lmpd (iand ,(pth 'anl 'anl) (Lsyl (!! abl_letTaken i r k s d) (iand ,(pth 'anl 'anl 'anl 'anl 'anl) anr)))
+				(Lsyl (!! eex p (exp (Lsyl (!! abl_letGoes q i r k e c v n x j s d w z a f h o t u) (iand anrl (iand anl anrr))))) ,(pth 'anl 'anr)))))
 ))

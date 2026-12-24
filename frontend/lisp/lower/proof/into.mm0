@@ -1,0 +1,12 @@
+import "called.mm0";
+--| `F` is a closure in the store `B`, and wherever its block starts with a frame that a call with `A` may have, the program goes on as
+--| the dialect in the state `K`: `N` is what the closure takes, `W` the continuation `E`, `Z` is `rt`
+def lz_callee (U I T P Y C L B M F W Z E K A N: class) (.z .y .q .j .h .x .k .c: set): wff = $ E. z E. y E. q E. j E. h (
+  ((lz_slot B F u1 z /\ lz_env Y C B z h) /\ ((lz_slot B F mz y /\ y = yo_ofCode lz_sig q) /\ skv_is P q (pr lz_sig j))) /\
+  A. x A. k A. c (ll_takes A N c /\ (lz_world U Y C L x M Z /\ (lz_env Y C x k (lm_pair (ll_args c) h) /\ lz_cont Y C x W E)) ->
+    lz_goes U I T P Y C L x M (lz_anys3 W Z k) j K)) $;
+--| The block `rest-done`: the list goes into the slot behind the first `m`, and the closure's block starts
+theorem lz_restDoneRuns (U I T P Y C L B S D F W Z J E K: class) (a n m o: set) (hF: $ xSet F $) (hW: $ xSet W $) (hZ: $ xSet Z $):
+  $ ((lz_world U Y C L B J Z /\ lz_cont Y C B W E) /\ lz_argsIn Y C B S a) /\
+      (((pNat m /\ pNat n) /\ (~ paLT n m /\ paLT n u8000000)) /\ lz_callee U I T P Y C L B J F W Z E K a (ll_count u1 m)) ->
+    lz_restDone U I T P Y C L B a n S D m F W Z J K o $;

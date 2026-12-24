@@ -1,0 +1,17 @@
+import "strides.mm0";
+--| Wherever the first `V` slots of `rt`, the name 2, have their constants the body `J` is safe while `T` is in `B`
+def lz_starting (I T P X U Y C L M N V J B: class) (.k .h .s .d .z .g: set): wff = $ A. k A. h A. s A. d A. z A. g (
+  lz_begun U Y C L k h M N s d V z /\ skv_is g u2 (pr yo_any (yo_ofObj z)) -> skr_run I T P X h M g J B) $;
+theorem lz_startingAt (I T P X U Y C L M N V J B K H S D G: class) (z: set) (hG: $ xSet G $):
+  $ lz_starting I T P X U Y C L M N V J B ->
+    lz_begun U Y C L K H M N S D V z /\ (skv_is G u2 (pr yo_any (yo_ofObj z)) /\ xSet K) -> skr_run I T P X H M G J B $;
+--| `E` is the only constant of the slot `V`
+def lz_onlyAt (L V E: class) (.v: set): wff = $ A. v (pr V v e. L -> v = E) $;
+--| The new object `o`, the name 1, is whole and has the constant `E`: it goes to the next slot
+theorem lz_fillNext (Q: wff) (I T P X U Y C L M N J B V K H G S D R O W A F E: class) (o z: set) {h f: set} (hK: $ xSet K $) (hF: $ xSet F $)
+  (hV: $ xSet V $) (hJ: $ xSet J $)
+  (is: $ Q -> lz_starting I T P X U Y C L M N (ms V) J B /\ ((pNat V /\ yb_bits u40 V) /\ (paLT V N /\ lz_onlyAt L V E)) $)
+  (st: $ Q -> lz_begun U Y C L K H M N S D V z /\ (lz_makingOf H G R O W A o /\ lz_whole R O W A) $)
+  (en: $ Q -> skv_is F u1 (pr yo_any (yo_ofObj o)) /\ skv_is F u2 (pr yo_any (yo_ofObj z)) $)
+  (re: $ Q -> lz_rep Y C (yb_set K o (yo_object yo_refKind R O W A)) (yo_ofObj o) E $):
+  $ Q -> skr_run I T P X G M F (lz_place u2 V u1 J) B $;

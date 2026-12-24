@@ -1,0 +1,11 @@
+import "sums.mm0";
+import "numbers.mm0";
+import "ready.mm0";
+--| `X` is `M` times `q` and the rest `r`: what a shift to the right and the last bits of a word are
+def lz_cut (X M Q R: class): wff = $ X = pAdd (pMul M Q) R /\ paLT R M $;
+theorem lz_cutSome (X M: class) {q r: set}: $ pNat X /\ (pNat M /\ paLT mz M) -> E. r E. q ((finiteNat q /\ finiteNat r) /\ lz_cut X M q r) $;
+theorem lz_cutDiv (X M Q: class) (r: set): $ (pNat M /\ (pNat Q /\ finiteNat r)) /\ lz_cut X M Q r -> word_div X M Q $;
+theorem lz_cutRem (X M R: class) (q: set): $ (pNat M /\ (finiteNat q /\ pNat R)) /\ lz_cut X M q R -> paRem X M R $;
+--| 2 words have a difference, though it may be from below 0
+theorem lz_subSome (X Y: class) {z: set}: $ (pNat X /\ paLT X word_mod64) /\ (pNat Y /\ paLT Y word_mod64) ->
+  E. z ((finiteNat z /\ paLT z word_mod64) /\ paRem (pAdd z Y) (pow2 u40) X) $;

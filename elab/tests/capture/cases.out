@@ -1,0 +1,12 @@
+elab/tests/capture/cases.mm0: holds: odd: unknown: x for {x} is free in p = p
+elab/tests/capture/cases.mm0: open: below: captured: x for {x} is free in q = (eq x x)
+elab/tests/capture/cases.mm0: captured: below: captured: x for {x} is free in q = (eq x x)
+elab/tests/capture/cases.mm0: deeper: deep: captured: x for {y} is free in r = (eq x x)
+elab/tests/capture/cases.mm0: given: below: captured: x for {x} is free in q = p
+elab/tests/capture/cases.mm0: twice: two: captured: x for {x} is free in y = x
+elab/tests/capture/cases.mm0: twice: two: captured: x for {y} is free in x = x
+elab/tests/capture/cases.mm0: apart: holds: apart: x for {x} is free in q = (eq x x)
+elab/tests/capture/cases.mm0: unknown: hidden: unknown: x for {x} is free in q = (eq x x)
+elab/tests/capture/cases.mm0: primitive: odd: unknown: x for {x} is free in p = (eq x x)
+elab/tests/capture/cases.mm0: premise: below: captured: x for {x} is free in q = (eq x x)
+mm0-capture: 16 statements; errors 11

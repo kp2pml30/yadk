@@ -22,7 +22,7 @@
 		(define let-refused '(("bWord" 1) ("bCode" 2) ("bStore" 3) ("bForget" 2) ("oKind" 1) ("oSlots" 1) ("oOctets" 1) ("oSet" 3) ("oStore" 4)))
 		(define do-refused
 			'(("bConst" 2) ("bAddr" 1) ("bAdd" 3) ("bSub" 3) ("bEq" 2) ("bLtu" 2) ("bZext" 2) ("bTrunc" 2) ("bShl" 3) ("bLshr" 2) ("bWord" 1)
-				("bCode" 2) ("bLoad" 2) ("bRead" 3) ("bWrite" 3) ("bMmap" 1) ("oEmpty" 0) ("oAddr" 1) ("oToAny" 1) ("oCast" 2) ("oKind" 1)
+				("bCode" 2) ("bLoad" 2) ("bRead" 3) ("bWrite" 3) ("bMmap" 1) ("bFdRead" 3) ("bFdWrite" 3) ("oEmpty" 0) ("oAddr" 1) ("oToAny" 1) ("oCast" 2) ("oKind" 1)
 				("oSame" 2) ("oSlots" 1) ("oOctets" 1) ("oGet" 2) ("oLoad" 3)))
 		(define (name . xs) (string->symbol (string-concatenate xs)))
 		(define (refusal prefix fits)
@@ -64,14 +64,15 @@
 					(of-b "bZext" 2 (from-layout 'obl_simZext)) (of-b "bTrunc" 2 (from-layout 'obl_simTrunc))
 					(of-b "bShl" 3 (from-layout 'obl_simShl)) (of-b "bLshr" 2 (from-layout 'obl_simLshr))
 					(no-let "bWord") (no-let "bCode") (of-b "bLoad" 2 (from-layout 'obl_simBLoad)) (no-let "bStore") (no-let "bForget")
-					(of-b "bRead" 3 (from-layout 'obl_simBRead)) (of-b "bWrite" 3 (from-layout 'obl_simBWrite)) (of-b "bMmap" 1 (from-layout 'obl_simBMmap)))))
+					(of-b "bRead" 3 (from-layout 'obl_simBRead)) (of-b "bWrite" 3 (from-layout 'obl_simBWrite)) (of-b "bMmap" 1 (from-layout 'obl_simBMmap))
+					(of-b "bFdRead" 3 (from-layout 'obl_simBFdRead)) (of-b "bFdWrite" 3 (from-layout 'obl_simBFdWrite)))))
 		(theorem F obl_metLetB ((X U P D Q L F class) (x k set)) #"sx_isBOp F -> obl_met X U P D Q L (sx_oLet x (sx_oB F) k)" (named 'obl_metLetB1))
 		(define do-b '(Lsyl obl_metC (Lmpd (La1i mEqId) (Lsyl sx_oDo_eq sx_oB_eq))))
 		(theorem F obl_metDoB1 ((X U P D Q L F class) (k set) (bound a b c u v set)) #"sx_isBOp F -> obl_met X U P D Q L (sx_oDo (sx_oB F) k)"
 			(by-forms 'sx_isBOpInd '(a b c) do-b
 				(append (map no-do '("bConst" "bAddr" "bAdd" "bSub" "bEq" "bLtu" "bZext" "bTrunc" "bShl" "bLshr" "bWord" "bCode" "bLoad"))
 					(list (of-b "bStore" 3 (from-layout 'obl_simBStore)) (of-b "bForget" 2 (from-layout 'obl_simBForget)))
-					(map no-do '("bRead" "bWrite" "bMmap")))))
+					(map no-do '("bRead" "bWrite" "bMmap" "bFdRead" "bFdWrite")))))
 		(theorem F obl_metDoB ((X U P D Q L F class) (k set)) #"sx_isBOp F -> obl_met X U P D Q L (sx_oDo (sx_oB F) k)" (named 'obl_metDoB1))
 
 		(define let-o '(Lsyl obl_metC (Lmpd (La1i mEqId) (Lmpd Lid (La1i (ax_mp mEqId sx_oLet_eq))))))
