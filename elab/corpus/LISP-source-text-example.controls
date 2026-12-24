@@ -2,13 +2,13 @@
 	"spec": [
 		[
 			"other-number",
-			"(lm_const (lp_nat mz)) (lm_call (lm_arg (lm_const (lm_prim (Tb1 mz)))",
-			"(lm_const (lp_nat (Tb1 mz))) (lm_call (lm_arg (lm_const (lm_prim (Tb1 mz)))"
+			"(lm_const (lp_nat mz))) (lm_call (lm_arg (lm_const (lm_prim (Tb1 mz)))",
+			"(lm_const (lp_nat (Tb1 mz)))) (lm_call (lm_arg (lm_const (lm_prim (Tb1 mz)))"
 		],
 		[
-			"keywords-are-names",
-			"$ lt_isSymbol X /\\ ~ lt_keyword X $",
-			"$ lt_isSymbol X $"
+			"core-forms-are-names",
+			"$ E. l (X = lp_sym l /\\ ~ E. k l = lp_c sxt_hash k) $",
+			"$ E. l E. k (X = lp_sym l /\\ k = k) $"
 		],
 		[
 			"words-backwards",
@@ -24,7 +24,7 @@
 				["frontend/lisp/source/read.mm0", "(sxt_lineEnd C /\\ N = lr_none \\/ ~", "(C = sxt_lf /\\ N = lr_none \\/ ~"]
 			],
 			"frontend/lisp/source/text-example",
-			"lteStep3"
+			"lteStep1839"
 		],
 		[
 			"same-name-twice",
@@ -32,7 +32,7 @@
 				["frontend/lisp/source/text.scm", "(lt_free x /\\ ~ x ec. t)", "(lt_free x /\\ x ec. t)"],
 				["frontend/lisp/source/text.mm0", "(lt_free x /\\ ~ x ec. t)", "(lt_free x /\\ x ec. t)"]
 			],
-			"frontend/lisp/source/ground",
+			"frontend/lisp/source/text-example",
 			"lgTest4"
 		]
 	]

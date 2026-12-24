@@ -2,7 +2,7 @@
 	"spec": [
 		[
 			"no-choice-at-all",
-			"z = pr mz j -> h = j \\/ lm_part P x y z",
+			"z = pr mz j -> h = j \\/ lm_part P O x y z",
 			"z = pr mz j -> h = j"
 		]
 	],
@@ -17,13 +17,13 @@
 			"lnGoOnce"
 		],
 		[
-			"read-like-anything",
+			"answer-not-like-itself",
 			[
-				["frontend/lisp/source/one-run.scm", "(lm_isRead E /\\ lm_isRead F)", "lm_isRead E"],
-				["frontend/lisp/source/one-run.mm0", "(lm_isRead E /\\ lm_isRead F)", "lm_isRead E"]
+				["frontend/lisp/source/one-run.scm", "(E = F \\/ E. s E. t E. u (E = lm_out s t /\\ F = lm_out s u))", "E. s E. t E. u (E = lm_out s t /\\ F = lm_out s u)"],
+				["frontend/lisp/source/one-run.mm0", "(E = F \\/ E. s E. t E. u (E = lm_out s t /\\ F = lm_out s u))", "E. s E. t E. u (E = lm_out s t /\\ F = lm_out s u)"]
 			],
 			"frontend/lisp/source/one-run",
-			"lnAlike1"
+			"lnEqual"
 		]
 	]
 }

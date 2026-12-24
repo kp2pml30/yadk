@@ -1,0 +1,15 @@
+import "group.mm0";
+import "placed.mm0";
+import "numbered.mm0";
+import "counts.mm0";
+import "opened.mm0";
+import "countword.mm0";
+--| The lambdas of a list have the numbers below its length
+theorem lz_groupLams (M: class): $ sx_isList sxt_LLam M /\ s_lz_small (list_len M) = sx_True -> lz_lams (lpd_lams M) (natv (list_len M)) $;
+--| The bodies that the pass writes for the lambdas of a group are those of the rule, and the code `E` has its blocks behind them
+theorem lz_groupWrites (P C W S N L M T R E: class): $ (((sx_isList sxt_LLam M /\ sx_isNat N) /\ (sx_isNat L /\ sx_isList sxt_OTy T)) /\ (sx_isList sxt_s_LzPlace R /\ sx_iss_LzCode E)) /\
+    ((yod_ty T = yb_set S (natv N) yo_any /\ lz_placed P C W R) /\ (sx_head (s_lz_group M (sx_B1 sx_Z) (nat_inc N) L T R E) = sym_zCode /\
+      lz_blocksFrom P (natv L) (sx_arg2 (s_lz_group M (sx_B1 sx_Z) (nat_inc N) L T R E)))) ->
+  (sx_head E = sym_zCode /\ lz_blocksFrom P (pAdd (natv L) (natv (list_len M))) (sx_arg2 E)) /\
+    sx_ind (lz_groupRule P C W (natv N) S (lpd_lams M) (natv (list_len M)) (yod_term (sx_arg1 E)))
+      (pr mz (yod_term (sx_arg1 (s_lz_group M (sx_B1 sx_Z) (nat_inc N) L T R E)))) $;
