@@ -4,13 +4,13 @@ import "aside.mm0";
 theorem lz_groupIs (Y C H X G Z R: class) {j n b: set} (hX: $ xSet X $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hR: $ xSet R $):
   $ (lz_word H X lz_isGroup /\ (lz_slot H X mz Z /\ lz_env Y C H Z G)) /\ A. j A. n A. b (pr j (pr n b) e. R -> lz_member C H X j n b) ->
     lz_env Y C H X (lm_pair (ll_group R) G) $;
+--| `R` has the lambdas of a group, by their numbers below `L`
+def lz_lams (R L: class) (.j .v .w: set): wff = $ (pNat L /\ paLT (ms L) word_mod64) /\ (A. j A. v (pr j v e. R -> pNat j /\ paLT j L) /\
+  A. j A. v A. w (pr j v e. R /\ pr j w e. R -> v = w)) $;
 --| Behind the cut for a closure of a group, whose frame is the name `N`: the word `V`, the block `R`, the frame as the environment, and
 --| the closure in the slot `I` of the frame
 def lz_member1 (N V R I J: class): class = $ lz_tag (ms N) V (lz_setCode (ms N) R (lz_setSlot (lz_free (ms N)) u1 (lz_free N)
   (lz_setIn (lz_free N) (lz_free (ms N)) I u1 J))) $;
---| `R` has the lambdas of a group, by their numbers below `L`
-def lz_lams (R L: class) (.j .v .w: set): wff = $ (pNat L /\ paLT (ms L) word_mod64) /\ (A. j A. v (pr j v e. R -> pNat j /\ paLT j L) /\
-  A. j A. v A. w (pr j v e. R /\ pr j w e. R -> v = w)) $;
 --| The bodies that write the closures of `R` from the number `j` on, and go on in `K` behind the last: `<j, body>`
 def lz_groupRule (P C W N S R L K: class) (.i .y .j .q .b .v .r .e .m .z .k: set): class = $ relationClass i y (y = pr L K \/
   E. j E. q E. b E. v E. r E. e E. m E. z E. k (((pr (ms j) k e. i /\ pr j (pr q b) e. R) /\ (lz_cloWord q v /\ lz_cloCode P C W b r e)) /\

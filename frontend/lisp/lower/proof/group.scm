@@ -7,7 +7,7 @@
 		(frontend sx baseline proof tac)
 		(only (frontend sx baseline proof exec) ANY set-of-types)
 		(only (frontend sx text terms) eqs)
-		(only (frontend sx source match) ind-by hyp-in)
+		(only (frontend sx source match) ind-by)
 		(only (frontend lisp source machine) flat)
 		(only (frontend lisp push over) over-classes)
 		(only (frontend lisp lower proof within) step-of)
@@ -34,24 +34,28 @@
 		(def F local lzGroupHas ((C H X R class) (dummy j n b set)) wff #"A. j A. n A. b (pr j (pr n b) e. R -> lz_member C H X j n b)")
 		(theorem F lzGroupHasE ((C H X R class) (bound j n b set)) #"lzGroupHas C H X R -> A. j A. n A. b (pr j (pr n b) e. R -> lz_member C H X j n b)" 'Lid)
 		(theorem F lzGroupHasI ((C H X R class) (bound j n b set)) #"A. j A. n A. b (pr j (pr n b) e. R -> lz_member C H X j n b) -> lzGroupHas C H X R" 'Lid)
-		(define group-text #"(lz_word H x lz_isGroup /\ (lz_slot H x mz z /\ lz_env Y C H z g)) /\ lzGroupHas C H x r -> lz_env Y C H x (lm_pair (ll_group r) g)")
-		(theorem F lzGroupEnv1 ((Y C H class) (bound x g z a n r j b i x1 y set)) group-text
+		(define (group-text x g z r)
+			(str "(lz_word H " x #" lz_isGroup /\ (lz_slot H " x " mz " z #" /\ lz_env Y C H " z " " g ")) /\\ lzGroupHas C H " x " " r " -> lz_env Y C H " x " (lm_pair (ll_group " r ") " g ")"))
+		(theorem F lzGroupEnv ((Y C H class) (bound x g z a n r j b i x1 y set)) (group-text "x" "g" "z" "r")
 			(let ((g (λ path (apply pth (cons (up 3) path)))))
 				`(Lmpd (La1i ,(pS (num 1) V (num 2) (pS (num 1) V) V)) (Lmpd ,(pth 'anl 'anr 'anr) (!! sx_indI1c x1 y (exp (exp (!! iald i (exp
 					(Lsyl (bi2i lzRowAt) (orld (orrd (Lsyl (!! lzGroupRowI x g z a n r j b) ,(ex '(x) `(orrd ,(ex '(g z)
 						`(iand (iand ,(g 'anl 'anr 'anl) (Lsyl sktMem (iand ,(at 3 1) ,(at 3 3))))
 							(orrd ,(ex '(r) `(iand (iand ,(at 3 2) ,(g 'anl 'anl)) (Lsyl (!! lzGroupHasE j n b) ,(g 'anr))))))))))))))))))))))
-		(theorem F lzGroupEnv ((Y C H class) (x g z r set)) group-text (named 'lzGroupEnv1))
-		(define F (fold (over-classes '(Y C H)) F (list (list 'lzGroupEnv '(x g z r) group-text))))
+		(theorem F lzGroupEnvC ((Y C H X G Z R class) (x g z r set))
+			(str #"(x = X /\ g = G) /\ (z = Z /\ r = R) -> ((" (group-text "x" "g" "z" "r") ") <-> (" (group-text "X" "G" "Z" "R") "))") (proof (by congr)))
 		(theorem F pub lz_groupIs ((Y C H X G Z R class) (bound j n b set) (hX #"xSet X") (hG #"xSet G") (hZ #"xSet Z") (hR #"xSet R"))
 			(flat #"(lz_word H X lz_isGroup /\ (lz_slot H X mz Z /\ lz_env Y C H Z G)) /\ A. j A. n A. b (pr j (pr n b) e. R -> lz_member C H X j n b) ->
 				lz_env Y C H X (lm_pair (ll_group R) G)")
-			'(Lsyl (lzGroupEnvAt hX hG hZ hR) (anim2 (!! lzGroupHasI j n b))))
+			(wits '((x hX) (g hG) (z hZ) (r hR))
+				`(Lmpd (Lsyl (anim2 (!! lzGroupHasI j n b)) ,(up 4))
+					(mpbid (Lsyl lzGroupEnvC (iand (iand ,(at 4 1) ,(at 4 2)) (iand ,(at 4 3) ,(at 4 4)))) (La1i (!! lzGroupEnv x g z a1 n1 r j1 b1 i x1 y))))))
 
 		# -- The lambdas
 		(def F lz_lams ((R L class) (dummy j v w set)) wff
 			(flat #"(pNat L /\ paLT (ms L) word_mod64) /\ (A. j A. v (pr j v e. R -> pNat j /\ paLT j L) /\
 				A. j A. v A. w (pr j v e. R /\ pr j w e. R -> v = w))"))
+		(theorem F lzGroupLength ((R L class)) #"lz_lams R L -> pNat L /\ paLT (ms L) word_mod64" (named 'anl))
 		(theorem F lzGroupIn1 ((R L class) (bound j v set)) #"lz_lams R L -> pr j v e. R -> pNat j /\ paLT j L" (named (all-of '(j v) (pth 'anr 'anl))))
 		(theorem F lzGroupOne1 ((R L class) (bound j v w set)) #"lz_lams R L -> pr j v e. R /\ pr j w e. R -> v = w" (named (all-of '(j v w) (pth 'anr 'anr))))
 		(theorem F lzGroupPlaceC ((R V W class) (j i set)) #"i = j /\ V = W -> (pr i V e. R <-> pr j W e. R)" (proof (by congr)))
@@ -70,15 +74,16 @@
 		(theorem F lzGroupUnder ((N class)) #"pNat N -> paLT N (ms N)" (proof (by lia)))
 		(theorem F lzGroupZero ((N class)) #"pNat N -> paLT mz (ms N)" (proof (by lia)))
 		(theorem F lzGroupNoZero ((N class)) #"pNat N -> ~ mz = ms N" (proof (by lia :cert (lt ()))))
-		(theorem F lzGroupNoneUnder ((i set)) #"pNat i /\ paLT i mz -> mz = u1" (proof (by lia)))
 		(theorem F lzGroupApart ((N class)) #"pNat N -> ~ lz_free N = lz_free (ms N)" (proof (by lia :cert (lt ()))))
 		(theorem F lzGroupOneNot ((N class)) #"pNat N -> ~ u1 = lz_free N" (proof (by lia :cert (lt ()))))
-		(theorem F lzGroupLess ((i j set)) #"((pNat i /\ pNat j) /\ paLT i (ms j)) /\ ~ i = j -> paLT i j" (proof (by lia)))
-		(theorem F lzGroupOther ((i j set)) #"(pNat i /\ pNat j) /\ ~ i = j -> ~ ms i = ms j" (proof (by lia)))
-		(theorem F lzGroupSlot ((V class) (j set)) #"(pNat j /\ pNat V) /\ paLT j V -> paLT (ms j) (ms V)" (proof (by lia)))
-		(theorem F lzGroupBits ((V class) (j set)) #"((pNat j /\ pNat V) /\ paLT j V) /\ paLT (ms V) word_mod64 -> pNat (ms j) /\ paLT (ms j) word_mod64" (proof (by lia)))
+		(theorem F lzGroupSame ((i j set)) #"(pNat i /\ pNat j) /\ ms i = ms j -> i = j" (proof (by lia :cert ((0 1)))))
+		(theorem F lzGroupOther ((i j set)) #"(pNat i /\ pNat j) /\ ~ i = j -> ~ ms i = ms j"
+			`(Lsyl inot (exp (sylc absurd ,(snd 'anl) (Lsyl lzGroupSame (iand ,(fst 'anl) anr))))))
+		(theorem F lzGroupSlot ((V class) (j set)) #"(pNat j /\ pNat V) /\ paLT j V -> paLT (ms j) (ms V)" (proof (by lia :cert ((0 1)))))
+		(theorem F lzGroupBits ((V class) (j set)) #"((pNat j /\ pNat V) /\ paLT j V) /\ paLT (ms V) word_mod64 -> pNat (ms j) /\ paLT (ms j) word_mod64"
+			(proof (by lia :cert (#false ((0 1) (1 1))))))
 		(theorem F lzGroupWord () #"pNat lz_isGroup /\ paLT lz_isGroup word_mod64" (proof (by lia)))
-		(theorem F lzGroupTrans ((H G I class) (bound a v set)) #"lz_grows H G /\ lz_grows G I -> lz_grows H I"
+		(theorem F lzGroupTrans ((H G I class)) #"lz_grows H G /\ lz_grows G I -> lz_grows H I"
 			'(Lsyl (!! lzGrowsI a v) (!! iald a (!! iald v (syld (Lsyl (!! lzGrowsAt a v) anl) (Lsyl (!! lzGrowsAt a v) anr))))))
 
 		# -- A closure in its slot. `H` is the store without the frame, `S` are the slots of the frame, `X`
@@ -94,11 +99,11 @@
 		(theorem F lzGroupMemberI ((C H X J N B class) (bound z c set))
 			(flat #"E. z E. c ((lz_slot H X (ms J) z /\ lz_takes H z N) /\ ((lz_slot H z mz c /\ lz_code C (lz_ofBody B) c) /\ lz_slot H z u1 X)) ->
 				lz_member C H X J N B") 'Lid)
-		(theorem F lzGroupMember ((C H G R B1 S D J N B class) (o set) (bound z c set))
+		(theorem F lzGroupMember ((C H G R B1 S D J N B class) (o set))
 			#"((skv_obj G o R B1 S D /\ paLT (ms J) R) /\ lz_grows H G) /\ lzGroupWrote C H S (yo_ofObj o) J N B -> lz_member C G (yo_ofObj o) J N B"
 			(let ((keep (λ (lemma p) `(Lmpd ,p (Lsyl ,lemma ,(snd (fst (up 1))))))))
-				`(Lsyl (!! lzGroupMemberI z c) ,(uses '(z c) '(Lsyl (!! lzGroupWroteE z c) anr)
-					(ex '(z c)
+				(uses '(z c) '(Lsyl (!! lzGroupWroteE z c) anr)
+					`(Lsyl (!! lzGroupMemberI z c) ,(ex '(z c)
 						`(iand
 							(iand (Lsyl lz_objectSlot (iand ,(pth (up 1) 'anl 'anl 'anl) (iand ,(pth (up 1) 'anl 'anl 'anr) ,(pth 'anr 'anl 'anl)))) ,(keep 'lzTakesKeep (pth 'anr 'anl 'anr)))
 							(iand (iand ,(keep 'lzSlotKeep (pth 'anr 'anr 'anl 'anl)) ,(pth 'anr 'anr 'anl 'anr)) ,(keep 'lzSlotKeep (pth 'anr 'anr 'anr)))))))))
@@ -106,7 +111,7 @@
 			(str "z = Z /\\ c = A -> (" wrote-text #" <-> ((skv_is S (ms J) Z /\ lz_takes H Z N) /\ ((lz_slot H Z mz A /\ lz_code C (lz_ofBody B) A) /\ lz_slot H Z u1 X)))")
 			(proof (by congr)))
 		(define slots "(yb_set (yb_set (lz_empty u2) mz (yo_ofCode lz_sig L)) u1 X)")
-		(theorem F lzGroupNew ((C H S X J Q B L W D class) (p set) (bound z c w q set) (hL #"xSet L") (hX #"xSet X") (hW #"xSet W"))
+		(theorem F lzGroupNew ((C H S X J Q B L W D class) (p set) (hL #"xSet L") (hX #"xSet X") (hW #"xSet W"))
 			(str "(skv_obj H p u2 u8 " slots #" D /\ mem_raw_loadRel D mz u8 W) /\ ((lz_ofCount Q W /\ pr (lz_ofBody B) L e. C) /\ skv_is S (ms J) (yo_ofObj p)) -> lzGroupWrote C H S X J Q B")
 			(let ((slot (λ (n under p) `(Lsyl lz_objectSlot (iand ,(fst 'anl) (La1i (iani ,under ,p)))))) (code (pS (num 0) sig-set 'hL)))
 				(note
@@ -116,8 +121,8 @@
 							(iand ,(slot 0 (bkM-lt 0 2) `(ax_mp (iani ,(ne 0 1) (ax_mp (iani ,(num 0) ,code) skv_here)) skv_there))
 								(Lsyl (!! lzCodeI q hL) (iand ,(pth 'anr 'anl 'anr) (La1i mEqId))))
 							,(slot 1 (bkM-lt 1 2) `(ax_mp (iani ,(num 1) hX) skv_here))))
-					`(Lsyl (!! lzGroupWroteI z c) ,(wits `((z ,object) (c ,code))
-						(ex '(z c) `(mpbird (Lsyl lzGroupMatrixC (iand ,(at 2 1) ,(at 2 2))) ,(at 3 1))))))))
+					(wits `((z ,object) (c ,code))
+						`(Lsyl (!! lzGroupWroteI z c) ,(ex '(z c) `(mpbird (Lsyl lzGroupMatrixC (iand ,(at 2 1) ,(at 2 2))) ,(at 3 1))))))))
 
 		# -- The closures below the number `J`
 		(def F local lzGroupWritten ((C H S X R J class) (dummy i n b set)) wff #"A. i A. n A. b (pr i (pr n b) e. R /\ paLT i J -> lzGroupWrote C H S X i n b)")
@@ -126,13 +131,12 @@
 		(theorem F lzGroupWrittenI ((C H S X R J class) (bound i n b set)) #"A. i A. n A. b (pr i (pr n b) e. R /\ paLT i J -> lzGroupWrote C H S X i n b) -> lzGroupWritten C H S X R J"
 			'Lid)
 		(define (each body) `(Lsyl (!! lzGroupWrittenI i n c) (!! iald i (!! iald n (!! iald c (exp ,body))))))
-		(theorem F lzGroupWrittenNone ((C H S X R L class)) #"lz_lams R L -> lzGroupWritten C H S X R mz"
-			(each `(sylc absurd (La1i ,(ne 0 1)) (Lsyl lzGroupNoneUnder (iand (Lsyl anl (Lsyl (!! lzGroupIn j1 v1) (iand anl ,(fst 'anr)))) ,(snd 'anr))))))
+		(theorem F lzGroupWrittenNone ((C H S X R class) (Q wff)) #"Q -> lzGroupWritten C H S X R mz" (each `(Lsyl lzNoLess ,(snd 'anr))))
 		(theorem F lzGroupWrittenMore ((C H I S X R L W class) (j q b set))
 			(flat #"((lz_lams R L /\ pr j (pr q b) e. R) /\ (lz_grows H I /\ lzGroupWritten C H S X R j)) /\ lzGroupWrote C I (yb_set S (ms j) W) X j q b ->
 				lzGroupWritten C I (yb_set S (ms j) W) X R (ms j)")
 			(let* ((in (λ (d) `(Lsyl (!! lzGroupIn j1 v1) (iand ,(pth (up d) 'anl 'anl 'anl) ,(fst (at d 1))))))
-					(nats (λ (d) `(iand ,(fst (in d)) (Lsyl anl (Lsyl (!! lzGroupIn j1 v1) ,(pth (up d) 'anl 'anl)))))))
+					(nat-i (fst (in 2))) (nat-j `(Lsyl anl (Lsyl (!! lzGroupIn j1 v1) ,(pth (up 2) 'anl 'anl)))))
 				(each `(casesd
 					(exp (mpbird
 						(Lsyl lzGroupWroteC (iand anr (Lsyl (!! lzGroupOne j1 v1 w1) (iand ,(pth (up 2) 'anl 'anl 'anl)
@@ -140,10 +144,10 @@
 						,(snd (up 2))))
 					(exp (Lmpd
 						(Lmpd
-							(Lmpd (iand ,(fst (at 2 1)) (Lsyl lzGroupLess (iand (iand ,(nats 2) ,(snd (at 2 1))) anr)))
+							(Lmpd (iand ,(fst (at 2 1)) (Lsyl lzLastOr (iand (iand ,nat-j ,nat-i) (iand ,(snd (at 2 1)) anr))))
 								(Lsyl (!! lzGroupWrittenE i n c) ,(pth (up 2) 'anl 'anr 'anr)))
 							(Lsyl lzGroupWroteKeep ,(pth (up 2) 'anl 'anr 'anl)))
-						(Lsyl lzGroupWroteSet (Lsyl lzGroupOther (iand ,(nats 2) anr)))))))))
+						(Lsyl lzGroupWroteSet (Lsyl lzGroupOther (iand (iand ,nat-i ,nat-j) anr)))))))))
 
 		# -- The store: `K` is the one before the frame `o`, with `U` in slot 0 and the octets `D`
 		(def F local lzGroupStored ((K V U D H S class) (o set)) wff
@@ -177,7 +181,7 @@
 											(Lsyl lzGroupWrittenMore
 												(iand (iand ,(lams 6) (iand anr ,(pth (up 6) 'anl 'anl 'anr)))
 													(Lmpd
-														(Lsyl (!! lzGroupNew z c w q1 ,V ,object ,V)
+														(Lsyl (lzGroupNew ,V ,object ,V)
 															(iand (iand (Lsyl lz_asideObj (iand ,(fst (at 6 1)) ,(made 6 'anr))) ,(fst (bytes 6)))
 																(iand ,(snd (up 6)) (La1i (ax_mp (iani ,suc-set ,object) skv_here)))))
 														(Lsyl lzGroupWroteKeep ,(snd (fst (at 6 4))))))))))))))))
@@ -229,13 +233,13 @@
 			(flat #"((pr (ms j) k e. i /\ pr j (pr q b) e. R) /\ (lz_cloWord q v /\ lz_cloCode P C W b r e)) /\
 				(lz_cutAt P (ms N) (yb_set S N yo_any) m z (lz_member1 N v r (ms j) k) /\ y = pr j (lz_new (ms N) u2 m z))"))
 		(define row-text (str "y = pr L K \\/ E. j E. q E. b E. v E. r E. e E. m E. z E. k (" cut-text ")"))
-		(def F local lzGroupRow ((P C W N S R L K class) (i y set) (dummy j q b v r e m z k set)) wff row-text)
-		(theorem F lzGroupRowE ((P C W N S R L K class) (i y set) (bound j q b v r e m z k set)) (str "lzGroupRow P C W N S R L K i y -> " row-text) 'Lid)
-		(theorem F lzGroupRowC ((P C W N S R L K class) (i y i2 y2 set)) #"i = i2 /\ y = y2 -> (lzGroupRow P C W N S R L K i y <-> lzGroupRow P C W N S R L K i2 y2)"
+		(def F local lzGroupWrites ((P C W N S R L K class) (i y set) (dummy j q b v r e m z k set)) wff row-text)
+		(theorem F lzGroupWritesE ((P C W N S R L K class) (i y set) (bound j q b v r e m z k set)) (str "lzGroupWrites P C W N S R L K i y -> " row-text) 'Lid)
+		(theorem F lzGroupWritesC ((P C W N S R L K class) (i y i2 y2 set)) #"i = i2 /\ y = y2 -> (lzGroupWrites P C W N S R L K i y <-> lzGroupWrites P C W N S R L K i2 y2)"
 			(proof (by congr)))
 		(def F lz_groupRule ((P C W N S R L K class) (dummy i y j q b v r e m z k set)) class (str "relationClass i y (" row-text ")"))
-		(theorem F lzGroupRuleAt ((P C W N S R L K class) (i y set)) #"iterEdge i y (lz_groupRule P C W N S R L K) <-> lzGroupRow P C W N S R L K i y"
-			(named `(!! relationAt i1 y1 (exp (Lsyl lzGroupRowC (iand ,(eqs 'anl) ,(eqs 'anr)))))))
+		(theorem F lzGroupRuleAt ((P C W N S R L K class) (i y set)) #"iterEdge i y (lz_groupRule P C W N S R L K) <-> lzGroupWrites P C W N S R L K i y"
+			(named `(!! relationAt i1 y1 (exp (Lsyl lzGroupWritesC (iand ,(eqs 'anl) ,(eqs 'anr)))))))
 		(define goes (λ (y) (str "lzGroupGoes " with-all y " o")))
 		(define rule "(lz_groupRule P C W N S R V E)")
 
@@ -273,7 +277,7 @@
 					(nat (λ (d) (base d 'anl 'anl 'anl))) (lams (λ (d) (base d 'anl 'anl 'anr))) (nat-next (λ (d) `(Lsyl lzGroupSuc ,(nat d))))
 					(ok (λ (d) `(iand ,(nat-next d) (Lsyl lzFreeOk ,(nat-next d)))))
 					(in-r (λ (d) (row d 'anl 'anl 'anr))) (in (λ (d) `(Lsyl (!! lzGroupIn j1 v1) (iand ,(lams d) ,(in-r d)))))
-					(j-v (λ (d) `(iand (iand ,(fst (in d)) (Lsyl anl (Lsyl anl ,(lams d)))) ,(snd (in d)))))
+					(j-v (λ (d) `(iand (iand ,(fst (in d)) (Lsyl anl (Lsyl lzGroupLength ,(lams d)))) ,(snd (in d)))))
 					# the steps, each 1 fact: 3 the cut, 4 the code, 5 the slot, 6 the slot of the frame
 					(done (λ (d i) (fst (at d i)))) (keep (λ (d i) (snd (at d i)))) (kept (λ (d) (then (keep d 4) (keep d 5))))
 					(keeps (λ (d carries) `(Lsyl lzKeepsTrans (iand ,(new d 'anr 'anr) (Lsyl lzCarriesKeeps ,carries)))))
@@ -287,7 +291,7 @@
 								(!! lz_newRun o1 i1 d1 f1 ,V ,'(ax_mp hN skvSucSet) ,(num 2) ,V ,V (ax_mp (iani hS (iani hN ,ANY)) skvSetSet) ,(set-code-set V slot) ,V hZ
 									(iand
 										(iand
-											(Lsyl lz_typedMore (iand (iand ,(nat 2) ,(state 2 'anr 'anl 'anl)) (iand ,(base 2 'anr 'anl 'anl) ,(state 2 'anr 'anr))))
+											(Lsyl (lz_typedMore ,ANY ,object) (iand (iand ,(nat 2) ,(state 2 'anr 'anl 'anl)) (iand ,(base 2 'anr 'anl 'anl) ,(state 2 'anr 'anr))))
 											,(state 2 'anr 'anl 'anr))
 										(iand (iand ,(nat-next 2) (La1i (iani ,(bkM-nat 2) ,(bits 2)))) ,(row 2 'anl 'anr 'anl 'anr)))
 									,(row 2 'anr 'anl 'anl)
@@ -304,7 +308,7 @@
 														(Lsyl anr (Lsyl lz_objStays (iand ,(pth (done 5 5) 'anl 'anl) ,(state 5 'anl 'anl 'anr 'anl 'anl)))))
 													(iand ,(ok 5)
 														(iand
-															(iand (Lsyl skxBits (Lsyl lzGroupBits (iand ,(j-v 5) (Lsyl anr (Lsyl anl ,(lams 5)))))) (Lsyl lzGroupSlot ,(j-v 5)))
+															(iand (Lsyl skxBits (Lsyl lzGroupBits (iand ,(j-v 5) (Lsyl anr (Lsyl lzGroupLength ,(lams 5)))))) (Lsyl lzGroupSlot ,(j-v 5)))
 															(iand ,(is-new 5 (kept 5)) (Lsyl lzGroupOneNot ,(nat-next 5))))))
 												,(note
 													`(Lsyl lzGroupMoreStore
@@ -323,14 +327,18 @@
 																			,(is-frame 7 carries))))))))))))
 									(Lsyl (!! lzGroupStopsE h) ,(base 2 'anr 'anl 'anr)))))))))))))))
 
+		(theorem F lzGroupHyp ((bound z set) (P T class) (i set)) #"A. z (z es. i -> z ec. P) /\ T e. i -> T e. P"
+			(uses '(u) '(Lsyl (bi1i (!! df_clel u)) anr)
+				`(sylc xElL ,(fst 'anr) (Lsyl sx_elOf (sylc (!! sx_hypAt z) ,(fst (up 1)) (Lsyl (bi1i mMember) ,(snd 'anr)))))))
 		(theorem F lzGroupGoesAll ((I T P X M B C W K R V U D G N S Z E J class) (p set)
 				(hN #"xSet N") (hS #"xSet S") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E"))
 			(str "sx_ind " rule " J -> lzGroupGoes " with-all "J p")
 			(ind-by 'lzGroupGoesC
-				(split '(Lsyl (!! lzGroupRowE j q b v r e m z2 k) (Lsyl (bi1i lzGroupRuleAt) anr))
+				(split-ex '(Lsyl (!! lzGroupWritesE j q b v r e m z2 k) (Lsyl (bi1i lzGroupRuleAt) anr))
 					'(Lsyl (lzGroupStop hV hE) anr)
-					(uses '(j q b v r e m z2 k) 'anr
-						`(Lsyl (lzGroupStep hN hS hZ) (iand (Lsyl ,(hyp-in 'lzGroupGoesC) (iand ,(pth (up 2) 'anl) ,(pth 'anr 'anl 'anl 'anl))) anr))))))
+					'(j q b v r e m z2 k)
+					`(Lsyl (lzGroupStep hN hS hZ)
+						(iand (Lsyl (!! sx_abE x o lzGroupGoesC) (Lsyl (!! lzGroupHyp z) (iand ,(pth (up 1) 'anl) ,(pth 'anr 'anl 'anl 'anl)))) anr)))))
 
 		# -- Behind the last closure the frame is the environment of the group
 		(define body "(pr (ll_run (yb_set Q N (pr ll_env (lm_pair (ll_group R) a))) L) (pr g g))")
@@ -340,8 +348,8 @@
 				(hN #"xSet N") (hR #"xSet R") (hQ #"xSet Q") (hM #"xSet M") (hZ #"xSet Z"))
 			(str #"((lz_world U Y C J K M Z /\ (lz_named Y C K Q N G /\ lz_typed S G N)) /\ ((pNat N /\ lz_lams R V) /\ (mem_raw_loadRel D mz u8 lz_isGroup /\ "
 				#"lz_env Y C K u a))) /\ lz_runs U I T P X Y C J (ms N) (yb_set S N yo_any) L E -> lzGroupEnds I T P X M " body " C K R V u D G N Z E o")
-			(let* ((given (λ (d . path) (apply pth `(,(up d) anl anl ,@path)))) (state (λ (d . path) (apply pth `(,(at d 1) ,@path))))
-					(obj (λ (d) (state d 'anl 'anl 'anr 'anl 'anl))) (lams (λ (d) (given d 'anr 'anl 'anr))) (nat-v (λ (d) (pth (lams d) 'anl 'anl)))
+			(let* ((given (λ (d . path) (apply pth `(,(up d) anl ,@path)))) (state (λ (d . path) (apply pth `(,(at d 1) ,@path))))
+					(obj (λ (d) (state d 'anl 'anl 'anr 'anl 'anl))) (lams (λ (d) (given d 'anr 'anl 'anr))) (nat-v (λ (d) (fst `(Lsyl lzGroupLength ,(lams d)))))
 					(in `(Lsyl (!! lzGroupIn j1 v1) (iand ,(lams 3) anr))))
 				`(Lsyl (!! lzGroupEndsI h f s) (!! iald h (!! iald f (!! iald s (exp
 					,(note `(Lsyl lzGroupTrans (iand ,(pth 'anr 'anl 'anl 'anl 'anr 'anl) (La1i lz_asideGrows)))
@@ -354,7 +362,7 @@
 									(!! iald j (!! iald n (!! iald b (exp
 										(Lsyl lzGroupMember (iand
 											(iand (iand ,(obj 3) (Lsyl lzGroupSlot (iand (iand ,(fst in) ,(nat-v 3)) ,(snd in)))) (La1i lz_asideGrows))
-											(Lmpd (iand anr ,(snd in)) (Lsyl (!! lzGroupWrittenE i1 n1 b1) ,(state 3 'anl 'anr)))))))))))
+											(Lmpd (iand anr ,(snd in)) (Lsyl (!! lzGroupWrittenE j n b) ,(state 3 'anl 'anr)))))))))))
 							`(Lmpd
 								(iand (Lsyl lz_worldKeep (iand (iand ,(given 3 'anl 'anl) ,(at 3 2)) ,(state 3 'anl 'anl 'anl 'anl)))
 									(Lsyl (lz_madeName ,ENV ,group ,object)
@@ -362,7 +370,7 @@
 											(iand (iand ,(given 3 'anl 'anr) (iand ,(given 3 'anr 'anl 'anl) ,(at 3 2)))
 												(iand ,(state 3 'anr 'anl 'anl) (iand ,(state 3 'anr 'anl 'anr) ,(state 3 'anr 'anr))))
 											(orrd (orld (iand ,refl anr))))))
-								(Lsyl (lzRunsAt ,V hM hZ ,V (ax_mp (iani hQ (iani hN ,(pS ENV group))) skvSetSet) ,V) ,(pth (up 3) 'anl 'anr))))))))))))
+								(Lsyl (lzRunsAt ,V hM hZ ,V (ax_mp (iani hQ (iani hN ,(pS ENV group))) skvSetSet) ,V) ,(snd (up 3)))))))))))))
 
 		# -- The group
 		(define F (fold (over-classes '(A O W)) F
@@ -380,7 +388,7 @@
 				# the premises and the state of the relation, with D facts behind them
 				((of (λ (d . path) (apply pth (cons (up d) path)))) (given (λ (d . path) (apply of `(,d anl anl ,@path))))
 					(body (λ (d . path) (apply given `(,d anl anl ,@path)))) (cut (λ (d . path) (apply given `(,d anl anr ,@path))))
-					(nat (λ (d) (body d 'anr 'anl))) (lams (λ (d) (given d 'anr 'anl))) (nat-v (λ (d) (pth (lams d) 'anl 'anl)))
+					(nat (λ (d) (body d 'anr 'anl))) (lams (λ (d) (given d 'anr 'anl))) (nat-v (λ (d) (fst `(Lsyl lzGroupLength ,(lams d)))))
 					(world (λ (d) (of d 'anr 'anl))) (names (λ (d) (of d 'anr 'anr 'anl))) (rt (λ (d) (of d 'anr 'anr 'anr 'anl))) (typed (λ (d) (of d 'anr 'anr 'anr 'anr)))
 					# the steps, each 1 fact: 6 the cut, 7 the slot, 8 the name
 					(new (λ (d . path) (apply pth (cons (at d 6) path)))) (made (λ (d) (fst (at d 7)))) (kept (λ (d) (then (snd (at d 7)) (fst (at d 8)))))
@@ -391,10 +399,20 @@
 					(stored
 						`(iand
 							(iand
-								(Lsyl lz_newStore (iand (iand ,(fst (world 8)) ,(fst (made 8))) (iand ,(snd (made 8)) ,(whole 8))))
+								(Lsyl lz_newStore (iand (iand (Lsyl anl (Lsyl lzWorldE ,(world 8))) ,(fst (made 8))) (iand ,(snd (made 8)) ,(whole 8))))
 								(iand (Lsyl lz_asideNew ,(pth (made 8) 'anl 'anl)) ,(pth (made 8) 'anl 'anr)))
 							(iand (iand ,(snd (made 8)) ,(whole 8)) (La1i (ax_mp (iani ,(num 0) ,V) skv_here)))))
 					(stops (λ (d) `(Lsyl (!! lzStopsHere s e1 t1 g) (iand ,(body d 'anl 'anr) ,(at d 2)))))
+					# the dialect takes its step behind the last closure, as the program may give up before
+					(ends
+						`(Lsyl (!! lzGroupEndsI h6 f6 s6) (!! iald h6 (!! iald f6 (!! iald s6 (exp
+							(Lsyl (!! lzTakes s e1 t1 g) (iand (iand ,(body 9 'anl 'anl) ,(at 9 2)) (iand ,(fst (at 9 3))
+								(mpbird (Lsyl lzRunFrom ,(snd (at 9 4)))
+									(Lmpd anr (Lsyl (!! lzGroupEndsE h6 f6 s6) (Lsyl (lzGroupEnd hN hR ,V ,V ,V)
+										(iand
+											(iand (iand ,(world 9) (iand ,(names 9) ,(typed 9)))
+												(iand (iand ,(nat 9) ,(lams 9)) (iand ,(new 9 'anl 'anr 'anl) ,(snd (env 9)))))
+											,(of 9 'anl 'anr)))))))))))))))
 					(set-name (name-it-set 'hJ)))
 				`(!! iald h (!! iald m (!! iald z (!! iald e (!! iald d (!! iald g (exp
 					(!! lzBySeen d g s e1 t1 h1 y ,(pS (num 5) 'hN (pS (num 15) (num 3) 'hR 'hG) 'hK) ,(body 0 'anl 'anl)
@@ -403,36 +421,29 @@
 								(uses '(z1) `(Lsyl (!! lz_envAt z1 hG ,V) (iand ,(names 4) ,(fst (fst 'anr))))
 									`(!! lz_newRun o1 i1 d1 f1 ,V hN ,suc-v hM hZ hS ,(set-slot-set 'ldrAddSet (num 0) 'ldrAddSet set-name) (xSetN (ax_mp lzGroupWord anl)) ,V
 										(iand (iand ,(typed 5) ,(rt 5))
-											(iand (iand ,(nat 5) (iand ,(nat-more 5) (Lsyl skxBits (iand ,(nat-more 5) ,(pth (lams 5) 'anl 'anr))))) (La1i lzGroupWord)))
+											(iand (iand ,(nat 5) (iand ,(nat-more 5) (Lsyl skxBits (iand ,(nat-more 5) (Lsyl anr (Lsyl lzGroupLength ,(lams 5))))))) (La1i lzGroupWord)))
 										,(cut 5 'anl)
 										(iand ,(cut 5 'anr) ,(body 5 'anr 'anr))
-										(Lsyl (!! lzTakes s e1 t1 g) (iand (iand ,(body 6 'anl 'anl) ,(at 6 2)) (iand ,(fst (at 6 3))
-											(mpbird (Lsyl lzRunFrom ,(snd (at 6 4)))
-												(!! lz_slotRun h2 f2 ,V ldrAddSet ,(num 0) ldrAddSet ,V ,set-name
-													(iand (iand ,(new 6 'anr 'anl 'anl) ,(new 6 'anl 'anl))
-														(iand (iand ,(nat 6) (Lsyl lzFreeOk ,(nat 6)))
-															(iand (iand (La1i ,(bits 0)) (Lsyl lzGroupZero ,(nat-v 6)))
+										(!! lz_slotRun h2 f2 ,V ldrAddSet ,(num 0) ldrAddSet ,V ,set-name
+											(iand (iand ,(new 6 'anr 'anl 'anl) ,(new 6 'anl 'anl))
+												(iand (iand ,(nat 6) (Lsyl lzFreeOk ,(nat 6)))
+													(iand (iand (La1i ,(bits 0)) (Lsyl lzGroupZero ,(nat-v 6)))
+														(iand
+															(Lsyl (lz_keptAt hG ,ENV ,V ,(pS ANY V)) (iand (iand ,(names 6) ,(new 6 'anr 'anr)) (iand ,(at-g 6) ,(fst (env 6)))))
+															(Lsyl (lzFreeNotAt hG) (iand (iand ,(nat 6) (Lsyl lzFreeOk ,(nat 6))) ,(under 6)))))))
+											(!! lz_nameRun f3 ,V hN ,object hJ
+												(iand (Lsyl (lzCarriesOne ,(pS ANY object)) (iand ,(snd (at 7 7)) ,(new 7 'anr 'anl 'anl))) ,(nat 7))
+												(Lsyl (!! lzGroupGoesAt j3 k3 h5 f5 s5 ,V ,V ,(num 0) hJ)
+													(iand (Lsyl (lzGroupGoesAll hN hS ,V hV hE) ,(given 8 'anr 'anr))
+														(iand
+															(iand
+																(iand (iand ,(nat 8) ,(lams 8)) (iand ,(body 8 'anr 'anr) ,(snd (fst (at 8 4)))))
+																(iand (iand ,(typed 8) (Lsyl (!! lzGroupStopsI h3) (!! iald h3 ,(stops 8)))) ,ends))
+															(iand
+																(iand ,stored lzGroupWrittenNone)
 																(iand
-																	(Lsyl (lz_keptAt hG ,ENV ,V ,(pS ANY V)) (iand (iand ,(names 6) ,(new 6 'anr 'anr)) (iand ,(at-g 6) ,(fst (env 6)))))
-																	(Lsyl (lzFreeNotAt hG) (iand (iand ,(nat 6) (Lsyl lzFreeOk ,(nat 6))) ,(under 6)))))))
-													(!! lz_nameRun f3 ,V hN ,object hJ
-														(iand (Lsyl (lzCarriesOne ,(pS ANY object)) (iand ,(snd (at 7 7)) ,(new 7 'anr 'anl 'anl))) ,(nat 7))
-														(Lsyl (!! lzGroupGoesAt j3 k3 h5 f5 s5 ,V ,V ,(num 0) hJ)
-															(iand (Lsyl (lzGroupGoesAll hN hS ,V hV hE) ,(given 8 'anr 'anr))
-																(iand
-																	(iand
-																		(iand (iand ,(nat 8) ,(lams 8)) (iand ,(body 8 'anr 'anr) ,(snd (fst (at 8 4)))))
-																		(iand (iand ,(typed 8) (Lsyl (!! lzGroupStopsI h3) (!! iald h3 ,(stops 8))))
-																			(Lsyl (lzGroupEnd hN hR ,V ,V ,V)
-																				(iand
-																					(iand (iand ,(world 8) (iand ,(names 8) ,(typed 8)))
-																						(iand (iand ,(nat 8) ,(lams 8)) (iand ,(new 8 'anl 'anr 'anl) ,(snd (env 8)))))
-																					,(of 8 'anl 'anr)))))
-																	(iand
-																		(iand ,stored (Lsyl lzGroupWrittenNone ,(lams 8)))
-																		(iand
-																			(iand (Lsyl lzKeepsTrans (iand ,(new 8 'anr 'anr) (Lsyl lzCarriesKeeps ,(kept 8))))
-																				(Lsyl (lzCarriesTwo ,(pS ANY V)) (iand ,(kept 8) ,(new 8 'anr 'anl 'anr))))
-																			,(snd (at 8 8)))))))))))))
+																	(iand (Lsyl lzKeepsTrans (iand ,(new 8 'anr 'anr) (Lsyl lzCarriesKeeps ,(kept 8))))
+																		(Lsyl (lzCarriesTwo ,(pS ANY V)) (iand ,(kept 8) ,(new 8 'anr 'anl 'anr))))
+																	,(snd (at 8 8)))))))))
 										,(stops 5)))))))))))))))
 	))

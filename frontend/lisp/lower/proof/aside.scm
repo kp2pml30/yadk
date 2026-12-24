@@ -33,7 +33,7 @@
 				(iand (Lmpd anr (Lsyl (!! lzGrowsAt a v) (Lsyl lzGrowsNew anl))) (sylc (!! lzNotNew v1) (Lsyl (!! lzNewNone v1) anl) anr))))))))
 		(theorem F pub lz_asideNew ((K H class) (o set)) #"lz_newIn K H o -> lz_grows K (lz_aside H o)" (named 'lzAsideNew1))
 		(theorem F lzAsideNone ((H class) (o set) (bound v set)) #"~ E. v pr o v e. lz_aside H o"
-			'(ax_mp (!! eex v (sylc absurd (Lsyl anr (bi1i lzAsideAt)) (La1i mEqId))) inot))
+			`(ax_mp ,(ne 0 1) (con3 (!! eex v (sylc absurd (Lsyl anr (bi1i lzAsideAt)) (La1i mEqId))))))
 		(theorem F lzAsideNewIn1 ((H class) (o set) (bound a v set)) #"lz_newIn (lz_aside H o) H o"
 			'(ax_mp (iani (iani lz_asideGrows (!! lzAsideNone v)) (!! ax_gen a (!! ax_gen v (casesd (exp (orld anr)) (exp (orrd (Lsyl (bi2i lzAsideAt) Lid)))))))
 				(!! lzNewI a v)))
@@ -52,9 +52,12 @@
 		(theorem F lzAsideApart ((H G V class) (o p set) (bound v w set)) #"lz_newIn H G p /\ skv_is H o V -> ~ o = p"
 			'(!! opsUse w (Lsyl skv_set anr)
 				(sylc (!! lzNotNew v) (Lsyl (!! lzNewNone v) (Lsyl anl anl)) (mpbird (Lsyl skrElL (Lsyl xEq2 anr)) (Lsyl skv_val (Lsyl anr anl))))))
+		(theorem F lzAsideMoreC ((H G class) (a v b w set)) #"a = b /\ v = w -> ((pr a v e. H -> pr a v e. G) <-> (pr b w e. H -> pr b w e. G))" (proof (by congr)))
+		(theorem F lzAsideMore ((H G class) (o w set)) #"lz_grows H G -> pr o w e. H -> pr o w e. G"
+			(wits `((a1 ,V) (v1 ,V)) `(mpbid (Lsyl lzAsideMoreC (iand ,(at 2 1) ,(at 2 2))) (Lsyl (!! lzGrowsAt a1 v1) ,(up 2)))))
 		(theorem F lzStaysIs ((H G V class) (o p set) (bound w v w1 a1 v1 set)) #"lz_newIn H G p /\ skv_is H o V -> skv_is G o V"
 			(same-place `(Lsyl (!! lzIsOld a1 v1) (iand ,(fst (up 1)) (iand (Lsyl (!! lzAsideApart v w1) anl) anr)))
-				`(Lmpd (mpbird ,(place-at 1) anr) (Lsyl (!! lzGrowsAt o1 w2) (Lsyl lzGrowsNew ,(fst (up 1)))))))
+				`(Lmpd (mpbird ,(place-at 1) anr) (Lsyl lzAsideMore (Lsyl lzGrowsNew ,(fst (up 1)))))))
 		(theorem F pub lz_objStays ((H G R B S D class) (o p set)) #"lz_newIn H G p /\ skv_obj H o R B S D -> ~ p = o /\ skv_obj G o R B S D"
 			(named `(iand (Lsyl (con3 Teqcom) (Lsyl (!! lzAsideApart v w1) (iand anl ,(snd 'anr))))
 				(iand ,(fst 'anr) (Lsyl (!! lzStaysIs w v w1 a1 v1) (iand anl ,(snd 'anr)))))))
