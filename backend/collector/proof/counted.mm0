@@ -1,0 +1,15 @@
+import "added.mm0";
+import "../../object/proof/arena.mm0";
+--| The memory `M` of the output has the ghost's `N` and the arena `W`; `N` has the program's `F` and `E`, the collector's own
+def cge_mem (M N W F E: class): wff = $ (obl_split M N W /\ obl_split N F E) /\ (obl_under W /\ obl_under E) $;
+--| `V` is `E` but for the `J` octets from `P` on
+def cge_kept (E V P J: class) (.a .k: set): wff = $ A. a A. k ((pNat a /\ pNat k) /\ obl_clear P J a k ->
+  bytes_slice V a k = bytes_slice E a k) $;
+theorem cge_keptAt (E V P J A K: class): $ cge_kept E V P J -> (pNat A /\ pNat K) /\ obl_clear P J A K ->
+  bytes_slice V A K = bytes_slice E A K $;
+--| 2 windows of `W` in those octets, at `Z` and `A`, go to `E`, and `H` is stored in the first
+theorem cge_counted (F P J Z A K H: class) (m n w e: set) {t u v x: set}:
+  $ cge_mem m n w F e /\ ((pNat P /\ pNat J) /\ (obl_within Z u8 P J /\ obl_within A K P J)) ->
+    ((mem_raw_readable w Z u8 /\ mem_raw_readable w A K) /\ obl_clear Z u8 A K) /\ yb_bits u40 H ->
+    E. t E. u E. v E. x (((mem_raw_storeRel m Z u8 H t /\ cge_mem t u v F x) /\ v = seq_write (seq_write w Z mz u8) A mz K) /\
+      (cge_kept e x P J /\ (cgc_word x Z H /\ mem_raw_readable x A K))) $;

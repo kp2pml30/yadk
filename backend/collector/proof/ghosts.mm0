@@ -1,0 +1,21 @@
+import "opsim.mm0";
+import "envs.mm0";
+--| What the program `P` needs to be at a `ref_new` of `x` slots and `y` octets, with the bodies `k` and `l` of its targets
+def cgh_asks (P: class) (g r b u a c d x y k l .o: set): wff = $
+  ((yb_at g r (yb_bv u40) x /\ yb_at g b (yb_bv u40) y) /\ (pNat x /\ pNat y)) /\
+    (((yb_argsOk g a /\ ~ E. o pr u1 o e. a) /\ yo_enters P u (yo_newArgs g a mz) k) /\ (yb_argsOk g d /\ yo_enters P c (yb_args g d) l)) $;
+--| To the arguments of a target, for any memory `q` of the ghost
+theorem cgh_nearArgs (A W V: class) (h m g i n t a q: set): $ cgf_near A W h m g i n t /\ obl_split q m V ->
+  cgf_near A V h m (yb_args g a) i q (yb_args t a) $;
+--| To the store `j` after a collection, by the names `f`
+theorem cgh_nearMoved (A W V: class) (h m g i n t f j s q: set): $ (cgf_near A W h m g i n t /\ (cgf_heap f i j /\ cgf_env f t s)) /\ obl_split q m V ->
+  cgf_near (cgf_after A f) V h m g j q s $;
+--| The ghost makes the object `v` in its store `i`: so may the program, under some name `o`, or both the empty object. `t` are the
+--| arguments of the 1st target for the ghost, but for the object, now or after a collection
+theorem cgh_made (P W V: class) (A h m g i n t r b u a c d x y k l v j q: set) {o e f: set}:
+  $ (cgh_asks P g r b u a c d x y k l /\ cgf_near A W h m (yb_args g a) i n t) /\ (yo_makes i x y v j /\ obl_split q m V) ->
+    E. o E. e E. f (pr (yo_state h m g (yo_new r b u a c d)) (pr mz (yo_state e m (yo_newArgs g a o) k)) e. yo_step P /\
+      cgf_near f V e m (yo_newArgs g a o) j q (yb_set t u1 (pr yo_any (yo_ofObj v)))) $;
+--| Without room the program goes to its 2nd target
+theorem cgh_failed (P: class) (h m g r b u a c d x y k l: set): $ cgh_asks P g r b u a c d x y k l /\ ~ (x = mz /\ y = mz) ->
+  pr (yo_state h m g (yo_new r b u a c d)) (pr mz (yo_state h m (yb_args g d) l)) e. yo_step P $;
