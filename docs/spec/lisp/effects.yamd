@@ -119,9 +119,9 @@ go entirely is #ref{LMD1}
 			An error of pure code, as #code{(car 5)} or #code{(error ...)}, is not a result: it ends the program
 			and is for what must not happen
 		#item
-			#emph{Proposed}: where the tests by hand are too many, a monad of failure over the same results:
-			#code{(run-fail ACTION)} is a pure runner that gives #code{('Ok V)}, or #code{('Err E)} at the 1st
-			#code{(op 'fail E)}
+			The standard library has a monad of failure over the same results, for where the tests by hand are too
+			many: #code{(run-fail ACTION)} is a pure runner, written in ya-lisp, that gives #code{('Ok V)}, or
+			#code{('Err E)} at the 1st failure. #emph{Proposed}: the failure is #code{(op 'fail E)}
 
 #index-sections(#f)
 
