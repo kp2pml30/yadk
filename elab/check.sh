@@ -21,6 +21,7 @@ mapfile -d '' sources <"$scratch/sources"
 bash elab/tests/corpus.sh "$lisp" "$scratch"
 bash elab/tests/negative.sh "$lisp"
 bash elab/tests/mm0-join.sh "$lisp" mm0-rs
+bash elab/tests/stale.sh "$lisp" "$scratch"
 bash elab/tests/capture.sh "$lisp" "$scratch"
 bash elab/tests/holes.sh "$lisp" "$scratch"
 bash elab/tests/steps.sh "$lisp" "$scratch"

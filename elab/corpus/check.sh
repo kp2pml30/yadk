@@ -39,8 +39,9 @@
 #   order too, to mm0-rs's elaboration of the task's .mm1 tree at SHA, staged as tasks.txt says there
 # A line per task, then OK when all pass
 #   elab/corpus/check.sh [--test] [--cold] [--all | TASK...]    default: tasks.txt's fast lines
-#   Without --test only prove the headline. With --test, run the checks above; --update --cold and
-#   --switch SHA are test-only options
+#   elab/corpus/check.sh --stale [TASK...]    default: all; runs nothing, says which tasks changed since elab/corpus/TASK.key (keys.py)
+#   Without --test only prove the headline. With --test, run the checks above; --update --cold,
+#   --key and --switch SHA are test-only options. --update and --key write TASK.key when the task passes
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source elab/proof-gate.sh
@@ -49,12 +50,14 @@ proof_options "$@"
 set -- "${rest[@]}"
 d=elab/corpus
 CACHE=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
-all= update= switch=
+all= update= switch= stale= key=
 tasks=()
 while (($#)); do
 	case $1 in
 	--update) update=1 ;;
 	--all) all=1 ;;
+	--stale) stale=1 ;;
+	--key) key=1 ;;
 	--switch)
 		switch=${2:?--switch takes a commit}
 		shift
@@ -63,12 +66,17 @@ while (($#)); do
 	esac
 	shift
 done
+if [[ -n $stale ]]; then
+	[[ -z $test_mode$update$switch$key && ${#cold[@]} == 0 ]] || { echo '--stale takes only tasks' >&2; exit 2; }
+	lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
+	exec python3 -I -B $d/keys.py "$lisp" stale "${tasks[@]}"
+fi
 if [[ -n $update && ${#cold[@]} == 0 ]]; then
 	echo "--update pins the MMB of a run that proves every theorem: give --cold too" >&2
 	exit 2
 fi
-if [[ -n $update && $YA_MMB == mm0-rs ]]; then
-	echo "--update pins the index ya-elab writes: YA_MMB is direct or ours" >&2
+if [[ -n $update$key && $YA_MMB == mm0-rs ]]; then
+	echo "--update and --key are for the index ya-elab writes: YA_MMB is direct or ours" >&2
 	exit 2
 fi
 if ((${#tasks[@]} == 0)); then
@@ -93,7 +101,7 @@ if [[ -n $test_mode ]]; then
 	rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 	c=$(readlink -e tools/bin/mm0-c)
 else
-	[[ -z $switch && -z $update ]] || { echo '--switch and --update require --test' >&2; exit 2; }
+	[[ -z $switch$update$key ]] || { echo '--switch, --update and --key require --test' >&2; exit 2; }
 	prove=$(proof_command)
 fi
 time=${TIME:-/run/current-system/sw/bin/time}
@@ -144,6 +152,14 @@ mmu() {
 		compare_stripped_mmb "$o/out.mmu" "$o/out.stripped.mmb" ||
 		fail "$1: our MMU is not the judged MMB's" "$(tail -2 "$o/mmu.out")"
 }
+
+# The keys before anything is read: a key is written only if the task has the same inputs and tools after its run
+if [[ -n $update$key ]]; then
+	mkdir "$s/keys"
+	for t in "${tasks[@]}"; do
+		! git ls-files --error-unmatch "$(field "$t" 4).scm" &>/dev/null || python3 -I -B $d/keys.py "$lisp" key "$t" >"$s/keys/$t"
+	done
+fi
 
 # The copy of the roots' tracked files all tasks read: transpiled ones stage in it
 if [[ -n $staged ]]; then
@@ -417,6 +433,11 @@ for t in "${tasks[@]}"; do
 		"$(awk '{ sub("mm0-rs", "mm0-rs compile", $1); printf "%s%s %s s", n++ ? ", " : "", $1, $2 }' "$s/T.time")"
 	echo "$t: negative proof $name rejected by ya-elab ($(grep -o "error\[[a-z-]*\] in $name" "$bad/elab.out" | grep -v -m1 statement)), negative statement rejected by mm0-c (exit 255)$controls"
 	laps "$t controls"
+	if [[ -e $s/keys/$t ]]; then
+		python3 -I -B $d/keys.py "$lisp" key "$t" >"$s/keys/$t.now"
+		cmp -s <(grep -v '^pins ' "$s/keys/$t") <(grep -v '^pins ' "$s/keys/$t.now") || fail "$t: its inputs or the gate changed during the run, so no key"
+		cp "$s/keys/$t.now" "$d/$t.key"
+	fi
 done
 [[ -z $test_mode ]] || laps_total
 echo "time: $((SECONDS - start)) s"
