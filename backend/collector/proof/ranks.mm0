@@ -1,0 +1,13 @@
+import "../../object/proof/jump.mm0";
+import "lists.mm0";
+--| `F` counts the types of `Q` in `T` from the position `D`, where it is `Y`, to the end `Z` of the list, where it is `W`
+def cgv_ranks (Q T F D Y Z W: class) (.j .t .x: set): wff = $
+  ((cgr_rank Q T F /\ pNat W) /\ (pr D Y e. F /\ pr Z W e. F)) /\
+  (A. j A. x (pr j x e. F -> (pNat j /\ (~ paLT j D /\ ~ paLT Z j)) /\ (pNat x /\ ~ paLT W x)) /\
+    A. j A. t ((pNat j /\ ~ paLT j D) /\ pr j t e. T -> E. x pr j x e. F)) $;
+theorem cgv_typesMap (N: class): $ sx_isList sxt_OTy N -> abp_ybMap (yod_ty N) $;
+--| There is one for each list, for the `any`s and for all others
+theorem cgv_ranksAny (N: class) {f: set}: $ sx_isList sxt_OTy N ->
+  E. f cgv_ranks cgr_isAny (yod_ty N) f mz mz (natv (list_len N)) (natv (cg_count sx_True N)) $;
+theorem cgv_ranksOther (N: class) {f: set}: $ sx_isList sxt_OTy N ->
+  E. f cgv_ranks cgr_notAny (yod_ty N) f mz mz (natv (list_len N)) (natv (cg_count sx_False N)) $;
