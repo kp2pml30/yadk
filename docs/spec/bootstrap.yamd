@@ -1,100 +1,207 @@
 #use(std/code)
+#use(std/table)
 #use(std/xref)
 #index-prefix("BS")
 
 #section{Bootstrap}::
 
-The road from a Lisp that runs on a VM in C to an optimizing Lisp compiler written in its own language. #ref{BS2} is being
-finished; all after it is a direction and does not exist yet
+The road from a proof checker and a Lisp on a VM in C to an optimizing compiler written in our own Lisp. Step 1 is done, 2
+and 4 are in work, and what comes after them does not exist yet
 
-#code(lang: "plain")
-	graph TD
-		c["ya-lisp on the VM in C<br/>prover, macros"]
-		sx["SX compiler, in SX"]
-		yair["YAIR compiler, in SX"]
-		base["collector, yart-impl, baseline Lisp compiler<br/>in YAIR with macros"]
-		opt["optimizing framework and Lisp compiler<br/>in the Lisp"]
+#table(header: 1)
+	#row
+		#cell: No
+		#cell: What
+		#cell: Written in
+		#cell: Unlocks
+		#cell: Prior works
+	#row
+		#cell: 0.a
+		#cell: #code{mm0-c}
+		#cell: C
+		#cell: Proofs are checked
+		#cell: MM0
+	#row
+		#cell: 0.b
+		#cell: The Lisp on a VM
+		#cell: C
+		#cell: The elaborator: proofs are written
+		#cell: Owl Lisp
+	#row
+		#cell: 0.c
+		#cell: Models in logic
+		#cell: MM0
+		#cell: Everything below
+		#cell: CompCert
+	#row
+		#cell: 1
+		#cell: Compiler from SX to amd64, and a certificate
+		#cell: SX
+		#cell: Programs in SX run as they were proved
+		#cell: CakeML
+	#row
+		#cell: 2
+		#cell: Compiler from the Lisp to amd64, and its proof
+		#cell: SX
+		#cell: The Lisp is verified
+		#cell
+	#row
+		#cell: 3.a
+		#cell: Meaning of the Lisp with classes of allowed results
+		#cell: MM0
+		#cell: Optimizing
+		#cell
+	#row
+		#cell: 3.b
+		#cell: Compiler from the Lisp to amd64, and its proof
+		#cell: M-YAIR
+		#cell: The end of the bootstrap
+		#cell
+	#row
+		#cell: 4
+		#cell: A collector that frees memory, and its proof
+		#cell: M-YAIR
+		#cell: A bootstrap that fits into RAM
+		#cell
+	#row
+		#cell: 5
+		#cell: Baseline compiler of YAIR, and its proof
+		#cell: M-YAIR
+		#cell: The Lisp in C can be dropped
+		#cell
+	#row
+		#cell: 6
+		#cell: Optimizing compiler of YAIR, and its proof
+		#cell: The Lisp
+		#cell
+		#cell
 
-		c -- "first build, certified run" --> sx
-		sx -- "builds" --> yair
-		c -. "expands macros, makes proofs" .-> base
-		yair -- "builds" --> base
-		base -- "builds" --> opt
-		opt -. "error: use the baseline" .-> base
-		base -. "builds prover and macros, makes the VM obsolete" .-> c
-
-#index-sections
+A section below has the number of its step
 
 #section{Terms}
-	#list(indexed: #t)
+	#list(prefix: "T")
 		#item
 			Verified: a theorem about the compiler says that for every source it accepts, the output does only
 			what the source allows
 		#item
 			Certified: a theorem about 1 run of a compiler, that this input gives these octets, made by
 			evaluating the compiler in the logic
+
+#section{Commentary}
+	#list(prefix: "C")
+		#item
+			The theorems of steps 1, 2, 3 and 6 are about runs that finish: if there is an output, it is correct.
+			Nothing says that there is one: such a compiler may refuse a correct program, or run out of memory. Only the
+			baseline compiler promises an output (#ref{BS5})
 		#item
 			Only the SX compiler needs a certified run, on its own source. A later one is verified as a
 			program, and the verified compiler that builds it carries its theorem down to the image
 		#item
 			For this the theorem has to be about the text that is compiled. A compiler in SX needs a
-			theorem, to be generated, that the meaning of its text is the function in MM0 that its proofs are about. For a
-			program in YAIR the proofs are about the program itself, so only the reading of its text is left to relate
+			theorem, to be generated, that the meaning of its text is the function in MM0 that its proofs are about
+
+#index-sections
+
+#section(n: 0){The Ground}
+	#list(indexed: #t)
+		#item
+			#code{mm0-c} checks every proof. It is trusted, so it is small and stays in C to the end
+		#item
+			The Lisp in C (#doc-ref("lisp/vm")) runs the prover, the macros and the first build. It is not trusted:
+			#code{mm0-c} checks what it makes
+		#item
+			The models say what a program means: the CPU, the system, WASM, YAIR, the Lisp. They are trusted, as
+			every theorem below is stated in them
+		#item
+			Requirements
+			#list(style: "-")
+				#item: What is trusted is short enough to be read by a person
+				#item: Every proof goes through #code{mm0-c}, with no axiom but those of the logic and the models
 
 #section{The SX Compiler}
 	#list(indexed: #t)
 		#item
-			ya-lisp on the VM in C (#doc-ref("lisp/vm")) runs the prover and the first build. It is
-			not trusted: #code{mm0-c} checks what it makes
-		#item: The SX compiler is written in SX (#doc-ref("frontend/sx")), from text to an ELF
-		#item: It is verified, for every program
+			Why SX (#doc-ref("frontend/sx")): it can be evaluated in the logic. A function in SX is a program and a definition
+			in MM0 at once, so what runs and what theorems are about have 1 definition, and no model of the
+			compiler stands between them
 		#item
-			It is certified on its own source. With #ref{BS1.4} this gives a theorem that names the octets of a
-			verified compiler, and the VM in C is not needed to compile SX any more
+			The compiler goes from text to an ELF. The same lowerings and backend behind a reader of YAIR are a compiler from the
+			text of YAIR to an image, also in SX and built by this one
+		#item
+			Requirements
+			#list(style: "-")
+				#item: Verified, for every program
+				#item
+					Certified on its own source. This gives a theorem that names the octets of a verified compiler, and the
+					Lisp in C is not needed to compile SX any more
+				#item: The certificate can be made again from the sources
 
-#section{The YAIR Compiler}
+#section{The Lisp Compiler In SX}
 	#list(indexed: #t)
 		#item
-			A compiler from the text of YAIR to an image: the lowerings and the backend that the SX compiler
-			has already, behind a reader of YAIR. It is written in SX, verified, and built by the compiler of #ref{BS2.4}
+			It is there to build the macros that #ref{BS3} needs, so it gets no optimization and no feature beyond what
+			that needs
+		#item: The compiler of #ref{BS1} builds it, so it needs no certificate
 		#item
-			It makes YAIR the low level language of the project. There is no separate one, as it would need a
-			meaning and a compiler of its own
+			Requirements
+			#list(style: "-")
+				#item: A formal meaning of the Lisp (#doc-ref("lisp/index"))
+				#item: Verified, for every program, from the text after macro expansion to the ELF
+				#item: It may be slow, and it may give up on a program that is too big for it
 
-#section{YAIR With Macros}
+#section{The Lisp In M-YAIR}
 	#list(indexed: #t)
 		#item
-			What is tedious in plain YAIR is written with macros in ya-lisp, as the text of YAIR is Lisp data
-			(#ref{ADR17}): offsets of fields, nested expressions, loops, calls, and the values that are passed on at each jump
+			3.a: the language does not fix 1 run of a program but a class of allowed results
+			(#doc-ref("lisp/evaluation")), and a compiler has to give 1 of them. Without this an optimizer could not change
+			the order or the number of evaluations
 		#item
-			A program means what its expansion means. So a macro has no meaning to define and is not trusted,
-			and a wrong one makes a proof fail
+			3.b: the compiler is written in M-YAIR (#ref{BS7}). The proof of #ref{BS2} is used again: the functions in SX are correct,
+			and the program in M-YAIR computes them
 		#item
-			A macro makes proofs along with code, or each proof would see the plain offsets again. A
-			structure gives the lemmas of its fields, a loop takes an invariant, a call uses the contract of the callee
+			The compiler of #ref{BS2} builds the macros. They expand the source of 3.b to YAIR, which the compiler of
+			#ref{BS1.2} takes to an image. From then on 3.b builds the macros itself: this is the end of the bootstrap
 		#item
-			Macros and tactics together are a certifying compiler (#ref{ADR13}), run when we build. It does not
-			replace the baseline compiler, which gets programs that come without a proof
+			Requirements
+			#list(style: "-")
+				#item
+					The eager run from left to right is among the allowed ones, so the theorem of #ref{BS2} holds for the
+					new meaning too
+				#item: Verified, for every program
+				#item: It compiles the macros that expand its own source
+
+#section{The Collector}
+	#list(indexed: #t)
 		#item
-			The expansion and its proof are enough to check and to build the program, with no macro run. The
-			VM in C is needed to change such a program, never to believe it
+			Until here the epsilon collector is enough: it hands out memory and never takes it back. It is the
+			simplest to prove, and the price is the RAM of the bootstrap
+		#item
+			It grows out of 3.b: a collector is a pass from YAIR with objects to the bottom, so it joins the compiler of 3.b in
+			the same way as the other passes: a function in SX that is proved, and M-YAIR that computes it. The passes above it do
+			not change
+		#item: It belongs to a bottom, and bottoms may share 1
+		#item
+			Requirements
+			#list(style: "-")
+				#item: Verified: a program does with it only what it may do without it
+				#item: The bootstrap fits into 12 to 16 GB of RAM on 1 thread
 
 #section{The Baseline Compiler}
 	#list(indexed: #t)
 		#item
-			The baseline Lisp compiler is written in YAIR with macros, as are the collector and
-			#code{yart-impl}, which can not be written in a language that needs them
+			It takes YAIR, so every frontend can use it, and it is the one to fall back to when an optimizing
+			compiler gives up. It is written in M-YAIR (#ref{BS7}), as a program in the Lisp has its values in the
+			collected heap and can not promise #ref{BS5.4}
 		#item
-			It is verified, for every program. This needs a formal meaning of the Lisp. A way to split the
-			proof: the algorithm as a function in SX is correct, and the YAIR program computes that function
-		#item: It always halts
-		#item: It is linear in the size of its input, in time and memory, down to the backend
+			Requirements: verified, and further. A way to split the proof: the algorithm as a function in SX is correct, and the
+			YAIR program computes that function
+		#item: Linear in the size of its input, in time and memory, down to the backend
 		#item
-			It never traps and never returns an error for a well-formed program. Memory can not run out
-			while it runs (#ref{BS5.8})
+			Guaranteed to work: for every correct program it halts with an output. It never traps, never returns
+			an error, and memory can not run out while it runs (#ref{BS5.8})
 		#item
-			#ref{BS5.3} to #ref{BS5.5} are about a program after macro expansion: a macro of the Lisp is code of the user
-			and may do anything
+			Eager: where a language leaves the strategy free, as the Lisp does (#doc-ref("lisp/evaluation")), the way through the
+			baseline compiler takes the eager run
 		#item
 			It does not use the collected heap, so it can run inside an image and compile for it (#ref{Y10.6})
 		#item
@@ -106,7 +213,7 @@ finished; all after it is a direction and does not exist yet
 					the #code{pre} of the compiler, so the caller checks it before the start and is the one to report that
 					there is too little
 				#item
-					#code{need} looks at the length of the input only and is linear in it, which is the half of #ref{BS5.4} about
+					#code{need} looks at the length of the input only and is linear in it, which is the half of #ref{BS5.3} about
 					memory. The size of the output differs per target, so it takes the largest of all
 				#item
 					#code{need} and the layout of the arena are the same on every bottom: fields have fixed widths, and a link
@@ -116,47 +223,67 @@ finished; all after it is a direction and does not exist yet
 			This asks of every bottom that a program which allocates nothing can not run out of memory: what
 			the lowering and the backend need for themselves, as cells for values, has a size fixed when the image is built
 			and is reserved before the program starts. If that fails, the program does not start
+		#item
+			With it the Lisp in C can be dropped: what runs on it, the prover and the macros, is compiled instead. There is
+			no hurry: it stays as long as the prover needs what only the VM has, above all the threads of #code{par-map}
+			(#ref{L3.9}), and the term store (#ref{L3.8})
+		#item
+			Once it is dropped, a build from nothing starts from the image of #ref{BS1}, whose certificate #code{mm0-c} checks. No
+			older Lisp is needed
 
 #section{The Optimizing Compiler}
 	#list(indexed: #t)
 		#item
-			A framework for optimizing compilers is written in the Lisp, and an optimizing Lisp compiler
-			in the framework. The baseline compiler builds both
-		#item: It is verified and always halts. It does not have to be linear
+			A framework for optimizing compilers of YAIR is written in the Lisp, and frontends bring their own rules to
+			it
 		#item
-			It never traps but may return an error, for example when a limit on its work is reached. Then
-			the baseline compiler is used in its place. Both grains are allowed, and an optimizing compiler picks:
+			Requirement: verified, so if it finishes with an output, the output is correct
+		#item
+			Requirement: its time grows slower than the square of the size of its input. The exact bound is open (#ref{BSD6})
+		#item
+			It may return an error, for example when a limit on its work is reached. Then the baseline compiler is used in
+			its place. Both grains are allowed, and an optimizing compiler picks:
 			#list(style: "-")
 				#item
 					the whole image: an optimization may look at all of it, and change conventions and layouts that do not
 					leave it
-				#item: 1 function: the others stay optimized, and the function meets them in the shared ABI (#ref{BS6.4})
+				#item: 1 function: the others stay optimized, and the function meets them in the shared ABI (#ref{BS6.5})
 		#item
 			It shares the ABI with the baseline compiler, and with it the layout of objects and what the
 			collector knows of the stack, wherever code of both meets in 1 image: at a function that fell back alone, and at
 			code compiled at run time, which joins an image that is there already (#ref{Y10.6})
 
-#section{The End Of The VM In C}
+#section{M-YAIR}
 	#list(indexed: #t)
 		#item
-			The bootstrap makes the VM in C obsolete, and it is deleted. The baseline compiler then builds what
-			ran on it, the prover and the macros of #ref{BS4}. This does not wait for #ref{BS6}
+			M-YAIR is YAIR processed by macros of the Lisp, as the text of YAIR is Lisp data (#ref{ADR17}). It is a tool and no
+			step. In it are written the compilers of #ref{BS3} and #ref{BS5}, and #code{yart-impl}
 		#item
-			It takes a baseline compiler and a runtime for all that the prover uses of ya-lisp, and a port of
-			what the VM has in C: the term store and the threads of #code{par-map} (#ref{L3.8}, #ref{L3.9})
+			The macros take over what is tedious in plain YAIR: offsets of fields, nested expressions, loops, calls, and the values
+			that are passed on at each jump
 		#item
-			A build from nothing then starts from the image of #ref{BS2.4}, whose certificate #code{mm0-c} checks,
-			and the expansions of #ref{BS4.5}. No older Lisp is needed. #code{mm0-c} stays, as the trusted checker
+			A program means what its expansion means. So a macro has no meaning to define and is not trusted,
+			and a wrong one makes a proof fail
+		#item
+			A macro makes proofs along with code, or each proof would see the plain offsets again. A
+			structure gives the lemmas of its fields, a loop takes an invariant, a call uses the contract of the callee
+		#item
+			Macros and tactics together are a certifying compiler (#ref{ADR13}), run when we build. It does not
+			replace the baseline compiler, which gets programs that come without a proof
+		#item
+			The expansion and its proof are enough to check and to build the program, with no macro run
 
 #index-sections(#f)
 
 #section{Open}
 	#list(prefix: "D")
 		#item(n: 2)
-			The cost model that #ref{BS5.4} is stated in
+			The cost model that #ref{BS5.3} is stated in
 		#item(n: 4)
 			Where macros of the Lisp run. Inside the compiler this needs a model of code that is added to a
 			running program; as processes of their own, 1 per stage, they do not
 		#item
-			The convention for calls that the macros of #ref{BS4} and both Lisp compilers share: the order of the
+			The convention for calls that the macros of #ref{BS7} and the compilers share: the order of the
 			context (#ref{YR10.1}), the continuation and the saved values of the caller
+		#item
+			The bound on the time of the optimizing compiler, perhaps O(n log n)
