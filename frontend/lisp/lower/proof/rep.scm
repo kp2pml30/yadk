@@ -49,40 +49,40 @@
 		(def F lz_mCont ((X K class)) class #"pr u2 (pr X K)")
 		(def F lz_mList ((X P A class)) class #"pr (Tb1 u1) (pr (pr X P) A)")
 		(def F lz_mNames ((X P D class)) class #"pr u4 (pr (pr X P) D)")
-		(def F lz_valueRow ((Y C H class) (i y set) (dummy x v w z a c n b r g h set)) wff
+		(def F lz_valueRow ((Y C H I T class) (dummy x v w z a c n b r g h set)) wff
 			(flat #"E. x (
-				E. v E. w (y = lz_mValue x v /\ (lz_word H x w /\ lz_small Y v w)) \/
-				E. v E. w E. a E. c ((y = lz_mValue x (lm_pair v w) /\ lz_word H x lz_isPair) /\
-					((lz_slot H x mz a /\ lz_mValue a v e. i) /\ (lz_slot H x u1 c /\ lz_mValue c w e. i))) \/
-				E. v E. w E. a E. c ((y = lz_mValue x (lp_typed v w) /\ lz_word H x lz_isTyped) /\
-					((lz_slot H x mz a /\ lz_mValue a v e. i) /\ (lz_slot H x u1 c /\ lz_mValue c w e. i))) \/
-				E. v E. n (y = lz_mValue x (lp_bytes v) /\ (lz_word H x (lz_isBytes n) /\ lz_octets H x v n)) \/
-				E. n E. b E. r E. g E. h E. z E. c ((y = lz_mValue x (lm_clo n b r g) /\ lz_word H x (lz_isClosure n)) /\
-					((lz_slot H x mz c /\ lz_code C (lz_ofBlock b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. i)))))"))
+				E. v E. w (T = lz_mValue x v /\ (lz_word H x w /\ lz_small Y v w)) \/
+				E. v E. w E. a E. c ((T = lz_mValue x (lm_pair v w) /\ lz_word H x lz_isPair) /\
+					((lz_slot H x mz a /\ lz_mValue a v e. I) /\ (lz_slot H x u1 c /\ lz_mValue c w e. I))) \/
+				E. v E. w E. a E. c ((T = lz_mValue x (lp_typed v w) /\ lz_word H x lz_isTyped) /\
+					((lz_slot H x mz a /\ lz_mValue a v e. I) /\ (lz_slot H x u1 c /\ lz_mValue c w e. I))) \/
+				E. v E. n (T = lz_mValue x (lp_bytes v) /\ (lz_word H x (lz_isBytes n) /\ lz_octets H x v n)) \/
+				E. n E. b E. r E. g E. h E. z E. c ((T = lz_mValue x (lm_clo n b r g) /\ lz_word H x (lz_isClosure n)) /\
+					((lz_slot H x mz c /\ lz_code C (lz_ofBlock b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I)))))"))
 		(def F lz_member ((C H X J N B class) (dummy z c set)) wff
 			(flat #"E. z E. c ((lz_slot H X (ms J) z /\ lz_word H z (lz_isClosure N)) /\
 				((lz_slot H z mz c /\ lz_code C (lz_ofBlock B) c) /\ lz_slot H z u1 X))"))
-		(def F lz_envRow ((C H class) (i y set) (dummy x g z a n r j b set)) wff
-			(flat #"E. x (y = lz_mEnv x lm_nil \/ E. g E. z (
-				(lz_slot H x mz z /\ lz_mEnv z g e. i) /\ (
-					E. a E. n ((y = lz_mEnv x (lm_pair (ll_args a) g) /\ lz_word H x (lz_isArgs n)) /\ (ll_drop a n lm_nil /\ lz_mList x u1 a e. i)) \/
-					E. r ((y = lz_mEnv x (lm_pair (ll_group r) g) /\ lz_word H x lz_isGroup) /\
+		(def F lz_envRow ((C H I T class) (dummy x g z a n r j b set)) wff
+			(flat #"E. x (T = lz_mEnv x lm_nil \/ E. g E. z (
+				(lz_slot H x mz z /\ lz_mEnv z g e. I) /\ (
+					E. a E. n ((T = lz_mEnv x (lm_pair (ll_args a) g) /\ lz_word H x (lz_isArgs n)) /\ (ll_drop a n lm_nil /\ lz_mList x u1 a e. I)) \/
+					E. r ((T = lz_mEnv x (lm_pair (ll_group r) g) /\ lz_word H x lz_isGroup) /\
 						A. j A. n A. b (pr j (pr n b) e. r -> lz_member C H x j n b)))))"))
-		(def F lz_contRow ((C H class) (i y set) (dummy x c q b d k z f u set)) wff
+		(def F lz_contRow ((C H I T class) (dummy x c q b d k z f u set)) wff
 			(flat #"E. x E. c E. q (
 				(lz_word H x lz_isCont /\ (lz_slot H x mz c /\ lz_code C q c)) /\ (
-					(q = lz_atEnd /\ y = lz_mCont x mz) \/
-					E. b E. d ((q = lz_ofBlock b /\ y = lz_mCont x (pr b d)) /\ lz_mNames x u1 d e. i) \/
-					E. k E. z ((q = lz_atRun /\ y = lz_mCont x (pr lm_kRun k)) /\ (lz_slot H x u1 z /\ lz_mCont z k e. i)) \/
-					E. f E. k E. u E. z ((q = lz_atThen /\ y = lz_mCont x (pr (lm_kThen f) k)) /\
-						((lz_slot H x u1 u /\ lz_mValue u f e. i) /\ (lz_slot H x u2 z /\ lz_mCont z k e. i)))))"))
-		(def F lz_partRow ((H class) (i y set) (dummy x p v a z d w t q set)) wff
+					(q = lz_atEnd /\ T = lz_mCont x mz) \/
+					E. b E. d ((q = lz_ofBlock b /\ T = lz_mCont x (pr b d)) /\ lz_mNames x u1 d e. I) \/
+					E. k E. z ((q = lz_atRun /\ T = lz_mCont x (pr lm_kRun k)) /\ (lz_slot H x u1 z /\ lz_mCont z k e. I)) \/
+					E. f E. k E. u E. z ((q = lz_atThen /\ T = lz_mCont x (pr (lm_kThen f) k)) /\
+						((lz_slot H x u1 u /\ lz_mValue u f e. I) /\ (lz_slot H x u2 z /\ lz_mCont z k e. I)))))"))
+		(def F lz_partRow ((H I T class) (dummy x p v a z d w t q set)) wff
 			(flat #"E. x E. p (
-				y = lz_mList x p lm_nil \/
-				E. v E. a E. z (y = lz_mList x p (lm_pair v a) /\ ((lz_slot H x p z /\ lz_mValue z v e. i) /\ lz_mList x (ms p) a e. i)) \/
-				E. d (y = lz_mNames x p d /\ ~ E. q E. w (pr q w e. d /\ ~ paLT q p)) \/
-				E. d E. v E. t E. z ((y = lz_mNames x p d /\ A. w (pr p w e. d <-> w = pr t v)) /\ ((lz_slot H x p z /\ lz_mNames x (ms p) d e. i) /\
-					(t = ll_value /\ lz_mValue z v e. i \/ (t = ll_env /\ lz_mEnv z v e. i \/ t = ll_cont /\ lz_mCont z v e. i)))))"))
+				T = lz_mList x p lm_nil \/
+				E. v E. a E. z (T = lz_mList x p (lm_pair v a) /\ ((lz_slot H x p z /\ lz_mValue z v e. I) /\ lz_mList x (ms p) a e. I)) \/
+				E. d (T = lz_mNames x p d /\ ~ E. q E. w (pr q w e. d /\ ~ paLT q p)) \/
+				E. d E. v E. t E. z ((T = lz_mNames x p d /\ A. w (pr p w e. d <-> w = pr t v)) /\ ((lz_slot H x p z /\ lz_mNames x (ms p) d e. I) /\
+					(t = ll_value /\ lz_mValue z v e. I \/ (t = ll_env /\ lz_mEnv z v e. I \/ t = ll_cont /\ lz_mCont z v e. I)))))"))
 		(def F lz_repRule ((Y C H class) (dummy i y set)) class
 			#"relationClass i y ((lz_valueRow Y C H i y \/ lz_envRow C H i y) \/ (lz_contRow C H i y \/ lz_partRow H i y))")
 		(def F lz_rep ((Y C H X V class)) wff #"sx_ind (lz_repRule Y C H) (lz_mValue X V)")
