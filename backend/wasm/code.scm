@@ -23,7 +23,7 @@
 
 			# -- The stack of operands, the top first
 
-			(define-type WTy (or 'w32 'w64))
+			(define-type WTy (or 'wI32 'wI64))
 			(define-type WStack (or 'wNo ('wIs (List WTy))))
 			(define-fn (bw-pop (t WTy) (s WStack)) WStack
 				(match s
@@ -31,7 +31,7 @@
 					(('wIs l)
 						(match l
 							('Nil 'wNo)
-							(('Cons u r) (match t ('w32 (match u ('w32 `(wIs ,r)) ('w64 'wNo))) ('w64 (match u ('w64 `(wIs ,r)) ('w32 'wNo)))))))))
+							(('Cons u r) (match t ('wI32 (match u ('wI32 `(wIs ,r)) ('wI64 'wNo))) ('wI64 (match u ('wI64 `(wIs ,r)) ('wI32 'wNo)))))))))
 			# `wNo` if B is 'False
 			(define-fn (bw-if (b Bool) (s WStack)) WStack (match b ('True s) ('False 'wNo)))
 			# no stack is higher than 4096
@@ -41,22 +41,22 @@
 			# the stack after an instruction that goes on
 			(define-fn (bw-effect (i WIns) (s WStack)) WStack
 				(match i
-					(('wGet x) (bw-if (nat-lt x 4096) (bw-push 'w64 s)))
-					(('wSet x) (bw-if (nat-lt x 4096) (bw-pop 'w64 s)))
-					(('wConst c) (bw-if (nat-lt c (nat-pow2 64)) (bw-push 'w64 s)))
-					(('wConst32 c) (bw-if (nat-lt c #x80000000) (bw-push 'w32 s)))
-					((or 'wAdd 'wSub 'wShl 'wShr) (bw-push 'w64 (bw-pop 'w64 (bw-pop 'w64 s))))
-					((or 'wEq 'wLtu) (bw-push 'w32 (bw-pop 'w64 (bw-pop 'w64 s))))
-					((or 'wEqz32 'wGrow) (bw-push 'w32 (bw-pop 'w32 s)))
-					('wWrap (bw-push 'w32 (bw-pop 'w64 s)))
-					((or 'wExtend 'wLoad 'wLoad8) (bw-push 'w64 (bw-pop 'w32 s)))
-					((or 'wStore 'wStore8) (bw-pop 'w32 (bw-pop 'w64 s)))
-					(('wLoad32 o) (bw-if (bw-below-32 o) (bw-push 'w32 (bw-pop 'w32 s))))
-					(('wStore32 o) (bw-if (bw-below-32 o) (bw-pop 'w32 (bw-pop 'w32 s))))
+					(('wGet x) (bw-if (nat-lt x 4096) (bw-push 'wI64 s)))
+					(('wSet x) (bw-if (nat-lt x 4096) (bw-pop 'wI64 s)))
+					(('wConst c) (bw-if (nat-lt c (nat-pow2 64)) (bw-push 'wI64 s)))
+					(('wConst32 c) (bw-if (nat-lt c #x80000000) (bw-push 'wI32 s)))
+					((or 'wAdd 'wSub 'wShl 'wShr) (bw-push 'wI64 (bw-pop 'wI64 (bw-pop 'wI64 s))))
+					((or 'wEq 'wLtu) (bw-push 'wI32 (bw-pop 'wI64 (bw-pop 'wI64 s))))
+					((or 'wEqz32 'wGrow) (bw-push 'wI32 (bw-pop 'wI32 s)))
+					('wWrap (bw-push 'wI32 (bw-pop 'wI64 s)))
+					((or 'wExtend 'wLoad 'wLoad8) (bw-push 'wI64 (bw-pop 'wI32 s)))
+					((or 'wStore 'wStore8) (bw-pop 'wI32 (bw-pop 'wI64 s)))
+					(('wLoad32 o) (bw-if (bw-below-32 o) (bw-push 'wI32 (bw-pop 'wI32 s))))
+					(('wStore32 o) (bw-if (bw-below-32 o) (bw-pop 'wI32 (bw-pop 'wI32 s))))
 					(('wCall f)
 						(match (nat-cmp f 2)
-							('Lt (bw-push 'w32 (bw-pop 'w32 (bw-pop 'w32 (bw-pop 'w32 (bw-pop 'w32 s))))))
-							('Eq (bw-pop 'w32 s))
+							('Lt (bw-push 'wI32 (bw-pop 'wI32 (bw-pop 'wI32 (bw-pop 'wI32 (bw-pop 'wI32 s))))))
+							('Eq (bw-pop 'wI32 s))
 							('Gt 'wNo)))
 					((or ('wTail _) ('wTailInd _)) 'wNo)))
 
@@ -83,13 +83,13 @@
 				(match fs ('Nil m) (('Cons ('wFunc n _) r) (bw-arities r (nat-inc l) (bw-put-arity m l (nat-inc n))))))
 			# whether S is n times i64
 			(define-fn (bw-all-64 (l (List WTy))) Bool
-				(match l ('Nil 'True) (('Cons t r) (match t ('w64 (bw-all-64 r)) ('w32 'False)))))
+				(match l ('Nil 'True) (('Cons t r) (match t ('wI64 (bw-all-64 r)) ('wI32 'False)))))
 			(define-fn (bw-has (s WStack) (n Nat)) Bool (match s ('wNo 'False) (('wIs l) (bool-and (nat-eq n (list-len l)) (bw-all-64 l)))))
 			# whether I ends a body with the stack S; no function has more than m parameters
 			(define-fn (bw-leaves (i WIns) (s WStack) (as Arities) (m Nat)) Bool
 				(match i
 					(('wTail f) (match (bw-arity as f) ('Z 'False) ((or ('B0 _) ('B1 _)) (bw-has s (nat-pred (bw-arity as f))))))
-					(('wTailInd n) (bool-and (nat-le n m) (bw-has (bw-pop 'w32 s) n)))
+					(('wTailInd n) (bool-and (nat-le n m) (bw-has (bw-pop 'wI32 s) n)))
 					(_ 'False)))
 			(define-fn (bw-empty (s WStack)) Bool (match s ('wNo 'False) (('wIs l) (match l ('Nil 'True) (('Cons _ _) 'False)))))
 			(define-fn (bw-tail (i WIns)) Bool (match i ((or ('wTail _) ('wTailInd _)) 'True) (_ 'False)))
@@ -103,9 +103,9 @@
 						(if (bw-tail i)
 							(match r ('wEnd (bw-leaves i s as m)) (_ 'False))
 							(bw-ok r (bw-effect i s) as m)))
-					(('wIf a b k) (if (bool-and (bw-line a '(wIs Nil)) (bw-line b '(wIs Nil))) (bw-ok k (bw-pop 'w32 s) as m) 'False))
+					(('wIf a b k) (if (bool-and (bw-line a '(wIs Nil)) (bw-line b '(wIs Nil))) (bw-ok k (bw-pop 'wI32 s) as m) 'False))
 					(('wFork u v)
-						(if (bw-empty (bw-pop 'w32 s)) (if (bw-ok u '(wIs Nil) as m) (bw-ok v '(wIs Nil) as m) 'False) 'False))))
+						(if (bw-empty (bw-pop 'wI32 s)) (if (bw-ok u '(wIs Nil) as m) (bw-ok v '(wIs Nil) as m) 'False) 'False))))
 			(define-fn (bw-all-ok (fs (List WFunc)) (as Arities) (m Nat)) Bool
 				(match fs
 					('Nil 'True)
