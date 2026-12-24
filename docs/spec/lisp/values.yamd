@@ -30,8 +30,9 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 		#item: #def("lisp-empty-list"){Empty list}: #code{()}, 1 value, the end of a list
 		#item
 			#def("lisp-int"){Integer}: an exact integer of any size. To a program there is 1 kind: a
-			#ref{lisp-small-int} and a bigger one differ in the implementation only, with the 1 exception of #ref{LQD1}. A character is an integer, its Unicode
-			scalar value; there is no kind of characters
+			#ref{lisp-small-int} and a bigger one differ in the implementation only, and under #code{eq?}
+			(#doc-ref("lisp/equality")). A character is an integer, its Unicode scalar value; there is no kind of
+			characters
 		#item
 			#def("lisp-symbol"){Symbol}: a name. 2 symbols are the same when their names are, octet by octet; that an
 			implementation keeps 1 object per name is not of the language
@@ -59,8 +60,9 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 			on every implementation and every width of a word. It is the only place where the language tells a small
 			integer from a big one, and every other document refers here
 		#item
-			The range is not decided (#ref{LVD1}). It contains every Unicode scalar value, so a character is always a
-			small integer
+			The range is 30 bits with a sign, from #code{-2^29} to #code{2^29 - 1} (#ref{LVD1}). It fits a word of 32
+			bits beside the tags of an implementation, and contains every Unicode scalar value, so a character is always
+			a small integer
 		#item
 			What depends on it: #code{eq?} and #code{eqv?} (#doc-ref("lisp/equality")). Arithmetic, comparison by
 			#code{=} and #code{equal?} do not: they see integers
@@ -75,8 +77,9 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 			There are no inexact numbers
 		#item: A bytevector is #ref{lisp-octets} as they are
 		#item
-			#emph{Proposed}: a string is a typed value of the type #code{string} over octets that hold its UTF-8, in
-			the shortest form and with no surrogate. So a string differs from a bytevector, and nothing of UTF-16 is in
+			There is no kind of strings. Text is a typed value of the type #code{utf8} over octets
+			that hold its UTF-8, in the shortest form and with no surrogate; a literal #code{"abc"} is such a value, and
+			the string procedures of the library take it. So text differs from a bytevector, and nothing of UTF-16 is in
 			the language (#ref{LVD2})
 		#item
 			#emph{Proposed}: a record of #code{define-record-type} is a typed value of its type over its fields. There
@@ -111,12 +114,19 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 #section{Open}
 	#list(prefix: "D")
 		#item
-			The range of the #ref{lisp-small-int}. It must fit a word of 32 bits beside the tags of an implementation.
-			#emph{Proposed}: 30 bits with a sign, from #code{-2^29} to #code{2^29 - 1}
+			Closed on 2026-12-24: the range of the #ref{lisp-small-int} is 30 bits with a sign (#ref{LV2.2}). The user
+			asked for at least 16 or 17 bits and left the rest to the lead
 		#item
-			Strings. Whether a string is a typed value over octets or bare octets, as in Lua, in which case
-			#code{"abc"} and #code{#u8(97 98 99)} are equal and a string need not be UTF-8; and whether a position in a
-			string counts octets or scalar values, where the 2nd makes #code{string-ref} linear
+			Strings. Closed on 2026-12-24: text is a typed value #code{utf8} over octets (#ref{LV3.4}), and a position
+			in a text and its length count octets, as UTF-8 cannot be indexed by characters. The library walks a text
+			by its characters from both ends and maps over it; there is no index by characters. #emph{Proposed}:
+			the names #code{string-fold}, #code{string-foldr} and #code{string-map}; #code{string-ref} gives the octet
+			at a position; #code{substring} at a position inside a character is an error, so that a text made by the
+			library is always valid UTF-8. What relies on strings as a kind of their own or on positions by characters,
+			on 2026-12-24: the type numbers of strings are named in 5 files, all of #code{bootstrap/lisp}, and the rest
+			goes through procedures; 19 calls of #code{string-ref} in 13 files, which outside #code{bootstrap/lisp/owl}
+			compare with an ASCII sign, so octets give the same answer. Open: 78 calls of #code{substring} in 49 files,
+			not looked at
 		#item
 			Operations of a type, the metatable: a predefined list of operations that a type may give, found by the
 			type name. The list is empty today. Likely first: how #code{equal?} compares 2 values of the type, how the
