@@ -57,27 +57,23 @@
 
 		# The bodies of the output
 		(define n64 (numeral 64))
-		(define whole '(sx_oLet x (sx_oGet y i) k))
-		(define rest '(ol_term k (sx_Cons (sx_kBind x (ol_result (sx_oGet y i))) e)))
 		(define (tmp f k) `(sx_bLet (sx_Z) ,f ,k))
 		(define eights '(nat_dbl (nat_dbl (nat_dbl (ol_x c)))))
-		(define sub-load (tmp `(sx_bSub ,n64 (ol_x y) (sx_Z)) `(sx_bLet (ol_x x) (sx_bLoad (sx_Z) ,(numeral 8)) ,rest)))
+		(define sub-load (tmp `(sx_bSub ,n64 (ol_x y) (sx_Z)) `(sx_bLet (ol_x x) (sx_bLoad (sx_Z) ,(numeral 8)) J)))
 		(define known-body (tmp `(sx_bConst ,n64 ,eights) sub-load))
 		(define any-body
 			(tmp `(sx_bConst ,n64 ,(numeral 2)) (tmp `(sx_bAdd ,n64 (ol_x i) (sx_Z)) (tmp `(sx_bShl ,n64 ,(numeral 3) (sx_Z)) sub-load))))
-		# in the context (sx_isOTerm WHOLE /\ sx_isList sxt_OBind e) /\ G, by SLOT, the equation of `ol_slot`
+		# in the context (sx_isOTerm (sx_oLet x (sx_oGet y i) k) /\ sx_isBTerm J) /\ G, by SLOT, the equation of `ol_slot`
 		(define let-form `(Lsyl obl_formLet ,(pth 'anl 'anl)))
 		(define get-form `(Lsyl obl_formGet ,(pth let-form 'anr 'anl)))
 		(define (text body extra slot)
-			(let ((rest-ty `(sylc ol_termTy ,(pth let-form 'anr 'anr)
-						(sylc sx_isList_Cons (Lsyl sx_isOBind_el (sylc sx_isOBind_kBind ,(pth let-form 'anl) (Lsyl ol_resultTy ,(pth let-form 'anr 'anl)))) ,(pth 'anl 'anr)))))
-				`(mEqTrd (Lsyl congr_sxd_term (mEqTrd (sylc obq_termLet ,(pth 'anl 'anl) ,(pth 'anl 'anr)) (mEqTrd (La1i obq_letGet) ,slot)))
-					,(cdr ((decoder (append extra `((x . ,(pth let-form 'anl)) (y . ,(pth get-form 'anl)) (i . ,(pth get-form 'anr)) (,rest . ,rest-ty)))) body)))))
-		(theorem F obl_textGetK ((e x y i k c set))
-			#"(sx_isOTerm (sx_oLet x (sx_oGet y i) k) /\ sx_isList sxt_OBind e) /\ (sx_isNat c /\ ol_known i e = sx_kNum c) -> sxd_term (ol_term (sx_oLet x (sx_oGet y i) k) e) = yb_let mz (yb_const u40 (natv (nat_dbl (nat_dbl (nat_dbl (ol_x c)))))) (yb_let mz (yb_sub (ms (ms (natv y))) mz) (yb_let (ms (ms (natv x))) (mem_raw_load mz u8) (sxd_term (ol_term k (sx_Cons (sx_kBind x (ol_result (sx_oGet y i))) e)))))"
+			`(mEqTrd (Lsyl congr_sxd_term (mEqTrd (La1i obq_letGet) ,slot))
+				,(cdr ((decoder (append extra `((x . ,(pth let-form 'anl)) (y . ,(pth get-form 'anl)) (i . ,(pth get-form 'anr)) (J . ,(pth 'anl 'anr))))) body))))
+		(theorem F obl_textGetK ((e x y i k c set) (J class))
+			#"(sx_isOTerm (sx_oLet x (sx_oGet y i) k) /\ sx_isBTerm J) /\ (sx_isNat c /\ ol_known i e = sx_kNum c) -> sxd_term (ol_let (ol_x x) (sx_oGet y i) e J) = yb_let mz (yb_const u40 (natv (nat_dbl (nat_dbl (nat_dbl (ol_x c)))))) (yb_let mz (yb_sub (ms (ms (natv y))) mz) (yb_let (ms (ms (natv x))) (mem_raw_load mz u8) (sxd_term J)))"
 			(text known-body '((c . (Lsyl anl anr))) '(Lsyl obq_slotKnown anrr)))
-		(theorem F obl_textGet ((e x y i k set))
-			#"(sx_isOTerm (sx_oLet x (sx_oGet y i) k) /\ sx_isList sxt_OBind e) /\ ~ sx_head (ol_known i e) = sym_kNum -> sxd_term (ol_term (sx_oLet x (sx_oGet y i) k) e) = yb_let mz (yb_const u40 u2) (yb_let mz (yb_add (ms (ms (natv i))) mz) (yb_let mz (yb_shl (Tb1 u1) mz) (yb_let mz (yb_sub (ms (ms (natv y))) mz) (yb_let (ms (ms (natv x))) (mem_raw_load mz u8) (sxd_term (ol_term k (sx_Cons (sx_kBind x (ol_result (sx_oGet y i))) e)))))))"
+		(theorem F obl_textGet ((e x y i k set) (J class))
+			#"(sx_isOTerm (sx_oLet x (sx_oGet y i) k) /\ sx_isBTerm J) /\ ~ sx_head (ol_known i e) = sym_kNum -> sxd_term (ol_let (ol_x x) (sx_oGet y i) e J) = yb_let mz (yb_const u40 u2) (yb_let mz (yb_add (ms (ms (natv i))) mz) (yb_let mz (yb_shl (Tb1 u1) mz) (yb_let mz (yb_sub (ms (ms (natv y))) mz) (yb_let (ms (ms (natv x))) (mem_raw_load mz u8) (sxd_term J)))))"
 			(text any-body '() '(Lsyl obq_slot anr)))
 		(theorem F obl_eights1 ((C class)) #"pNat C -> Tb0 (Tb0 (Tb0 (ms (ms C)))) = pAdd (pMul u8 C) u10" (proof (by lia)))
 		(theorem F obl_eights ((c set)) #"sx_isNat c -> natv (nat_dbl (nat_dbl (nat_dbl (ol_x c)))) = pAdd (pMul u8 (natv c)) u10"
@@ -119,25 +115,25 @@
 								(iand ,(end 'anr 'anl) (iand (Lsyl congr_yb_set (iand ,same (iand ,same ,(fact 'anr 'anr 'anr)))) ,same))))))))
 						'(o1 h1 r1 b1 s1 d1 p1 c1))))))))
 
-		# The output reads the slot, and both go on with the value under the name
+		# The output reads the slot, and both go on with the value under the name, the output at any text J
 		(define (set-env name) `(abp_setSet ,V ,(pS name any-ty V)))
-		(theorem F pub obl_simGet ((P D L Q class) (a e m t h n g v p q x y i k r set) (bound d set))
-			#"yb_layout P D /\ (obl_inBody (sx_oLet x (sx_oGet y i) k) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) -> a = yb_state m t (sxd_term (ol_term (sx_oLet x (sx_oGet y i) k) e)) -> pr (yo_state h n g (yod_term (sx_oLet x (sx_oGet y i) k))) r e. yo_step Q -> E. d (r = pr mz d /\ obl_goes (yb_step P D) (obl_rel L) a d)"
+		(theorem F obl_goesOnGet ((P D L Q J class) (a e m t h n g v p q x y i k r set) (bound d set))
+			#"yb_layout P D /\ (obl_inBody (sx_oLet x (sx_oGet y i) k) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) -> a = yb_state m t (sxd_term (ol_let (ol_x x) (sx_oGet y i) e J)) /\ sx_isBTerm J -> pr (yo_state h n g (yod_term (sx_oLet x (sx_oGet y i) k))) r e. yo_step Q -> E. d (r = pr mz d /\ obl_goes (yb_step P D) (obl_after L v p q (sx_Cons (sx_kBind x (ol_result (sx_oGet y i))) e) J k) a d)"
 			(let* ((body (λ (dep) (pth (up dep) 'anl 'anr 'anl))) (typed (λ (dep) (pth (body dep) 'anl 'anl))) (state (λ (dep) (pth (up dep) 'anl 'anr 'anr)))
 					(layout (λ (dep) (pth (up dep) 'anl 'anl))) (source (λ (dep) (pth (body dep) 'anr))) (facts (λ (dep) (at dep 2)))
 					(get-ty (λ (dep) `(Lsyl obl_formGet ,(pth `(Lsyl obl_formLet ,(typed dep)) 'anr 'anl))))
-					(texted (λ (dep fact) `(iand (iand ,(typed dep) ,(pth (source dep) 'anl)) ,fact)))
+					(texted (λ (dep fact) `(iand (iand ,(typed dep) ,(pth (up dep) 'anr 'anr)) ,fact)))
 					# the step at depth DEP, by LEMMA, with the text of the body by TEXT-IS,which is CODE, and what else it takes, of the form ALSO
 					(goes (λ (dep lemma code text-is also-form also)
 						(with-names '((x1 sxd_natvSet) (y1 sxd_natvSet) (i1 sxd_natvSet)) (λ (lf eq)
 							(let ((fact (facts dep)))
-								(mps lemma (lf `(= a (yb_state m t ,code)) `(mEqTrd ,(pth (up dep) 'anr) (Lsyl congr_yb_state (iand ,same (iand ,same ,text-is)))))
+								(mps lemma (lf `(= a (yb_state m t ,code)) `(mEqTrd ,(pth (up dep) 'anr 'anl) (Lsyl congr_yb_state (iand ,same (iand ,same ,text-is)))))
 									(lf '(and LAYOUT (and STATE (not (= x1 mz))))
 										`(iand ,(layout dep) (iand ,(state dep) (Lsyl anl (Lsyl obl_fitsLet ,(pth (body dep) 'anl))))))
 									(lf (also-form '(and (and (yb_at g y1 T O) HAS) (and (yb_at g i1 N p1) SLOT))) (also (fst fact)))
-									`(Lsyl (obl_relGood ,V ,V ,(set-env V) ,V ,V ,V) (iand
-										,(lf '(obl_inBody k E1 (yb_set g x1 W)) `(Lsyl (obl_inNext ,any-ty ,V)
-											(iand ,(body dep) (iand (La1i (ax_mp obq_resultGet obl_knownAny)) (La1i (obl_fitsAny ,V))))))
+									`(Lsyl (obl_afterGood ,V ,V ,(set-env V)) (iand
+										,(lf '(obl_source E1 (yb_set g x1 W)) `(Lsyl anr (Lsyl (obl_inNext ,any-ty ,V)
+											(iand ,(body dep) (iand (La1i (ax_mp obq_resultGet obl_knownAny)) (La1i (obl_fitsAny ,V)))))))
 										,(lf '(= d (yo_state h n (yb_set g x1 W) K1)) (at dep 3))))))))))
 					(sub-load '(yb_let mz (yb_sub (ms (ms y1)) mz) (yb_let (ms (ms x1)) LOAD K1)))
 					(bounds '(o1 h1 r1 b1 s1 d1 p1 c1)))
@@ -153,4 +149,10 @@
 									`(Lsyl obl_textGetK ,(texted 5 'anr)) (λ (f) `(and ,f CEQ)) (λ (p) `(iand ,p ,(known 5))))))))
 							(exp ,(goes 4 `(!! obl_goesGet ,@bounds sxd_trSet ,V ,V) `(yb_let mz TWO (yb_let mz (yb_add (ms (ms i1)) mz) (yb_let mz SHL ,sub-load)))
 								`(Lsyl obl_textGet ,(texted 4 'anr)) (λ (f) f) (λ (p) p))))))))))))
+		(theorem F pub obl_simGet ((P D L Q class) (a e m t h n g v p q x y i k r set) (bound d set))
+			#"yb_layout P D /\ (obl_inBody (sx_oLet x (sx_oGet y i) k) e g /\ (obl_store m n h L v p q /\ obl_env L v g t p q)) -> a = yb_state m t (sxd_term (ol_term (sx_oLet x (sx_oGet y i) k) e)) -> pr (yo_state h n g (yod_term (sx_oLet x (sx_oGet y i) k))) r e. yo_step Q -> E. d (r = pr mz d /\ obl_goes (yb_step P D) (obl_rel L) a d)"
+			(let* ((body (pth 'anll 'anr 'anl)) (typed (pth body 'anl 'anl)) (text `(Lsyl obl_termText (iand ,typed ,(pth body 'anr 'anl)))))
+				`(exp (exp (Lmpd ,(mps '(!! obl_goesOnGet d) 'anll `(iand (mEqTrd anlr (Lsyl congr_yb_state (iand ,same (iand ,same ,(fst text))))) ,(snd text)) 'anr)
+					(!! eximd d (exp (iand anrl (Lmpd anrr (Lsyl (!! obl_goesMore a1 (obl_afterRel ,V ,V ,V))
+						(iand ,(pth `(Lsyl obl_formLet (Lsyl ,typed anl)) 'anr 'anr) (Lsyl anr (Lsyl obl_fitsLet (Lsyl ,(pth body 'anl) anl))))))))))))))
 		))

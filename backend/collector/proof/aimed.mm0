@@ -1,0 +1,41 @@
+import "arriving.mm0";
+import "opening.mm0";
+import "numbers.mm0";
+import "grown.mm0";
+--| What is known of a jump of the program to the block `N` with the names `C`, where `A` are the arguments and `T` the environment that it enters with
+def cgmk_jump (P G N C A T: class) (j: set): wff = $ ((sx_isNat N /\ sx_isList sxt_Nat C) /\ cgop_users (sxd_nats C)) /\
+  (yb_argsOk G A /\ yo_enters P (natv N) T j) $;
+--| The jump to the 2nd target, by an environment `h` that has only the names of the program below 4080
+theorem cgmk_failed (X Y Z R D L N: class) (w m h i n g v p q c j: set):
+  $ (((cgm_matched X Y Z /\ yb_layout Z D) /\ obl_fitsEnv g) /\ ((obl_store m n i L v p q /\ obl_env L v (cgop_low g) h p q) /\
+      cgm_extra w L (natv (sx_arg1 R)) (natv (sx_arg2 R)) v i p q)) /\
+      cgmk_jump (yod_prog X) g N c (sxd_from1 (sxd_nats c)) (yb_args g (sxd_from1 (sxd_nats c))) j ->
+    cgr_goes Z D (cgm_at R Y L w) m h (sxd_term (ol_fail N c)) (yo_state i n (yb_args g (sxd_from1 (sxd_nats c))) j) $;
+--| To the 1st with the empty object
+theorem cgmk_none (X Y Z R D L N: class) (w m h i n g v p q c j: set):
+  $ (((cgm_matched X Y Z /\ yb_layout Z D) /\ obl_fitsEnv g) /\ ((obl_store m n i L v p q /\ obl_env L v (cgop_low g) h p q) /\
+      cgm_extra w L (natv (sx_arg1 R)) (natv (sx_arg2 R)) v i p q)) /\
+      (yb_at h (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (yb_bv u40) mz /\
+        cgmk_jump (yod_prog X) g N c (sxd_from1 (sxd_from1 (sxd_nats c))) (yo_newArgs g (sxd_from1 (sxd_from1 (sxd_nats c))) mz) j) ->
+    cgr_goes Z D (cgm_at R Y L w) m h (sxd_term (ol_made N (sx_B1 sx_Z)
+      (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))))))) c))
+      (yo_state i n (yo_newArgs g (sxd_from1 (sxd_from1 (sxd_nats c))) mz) j) $;
+--| To the 1st with the new object `o`; `u` and `a` were the start of the free part and the addresses before it
+theorem cgmk_made (X Y Z R D L N: class) (w m h i n g v p q c j a u o: set):
+  $ (((cgm_matched X Y Z /\ yb_layout Z D) /\ obl_fitsEnv g) /\ (obl_store m n i L v p q /\
+      cgm_extra w L (natv (sx_arg1 R)) (natv (sx_arg2 R)) v i p q)) /\
+      (((obl_env L a (cgop_low g) h u q /\ (obl_more a v /\ obl_entry v o o)) /\
+        (yb_at h (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (yb_bv u40) p /\
+          yb_at h (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (yb_bv u40) o)) /\
+        cgmk_jump (yod_prog X) g N c (sxd_from1 (sxd_from1 (sxd_nats c))) (yo_newArgs g (sxd_from1 (sxd_from1 (sxd_nats c))) mz) j) ->
+    cgr_goes Z D (cgm_at R Y L w) m h (sxd_term (ol_made N
+      (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))))))))
+      (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))))))) c))
+      (yo_state i n (yo_newArgs g (sxd_from1 (sxd_from1 (sxd_nats c))) o) j) $;
+--| With room for it, the object `o` of `x` slots and `y` octets is made: with its counts `h` in the memory, all of the state holds
+theorem cgmk_grown (F L C S: class) (m n i v p q e o x y j w z h: set) {b a t u f: set}:
+  $ (((obl_store m n i L v p q /\ obl_split n F e) /\ pNat C) /\ cgm_extra e L C S v i p q) /\
+      (((cgc_tile o x y p j /\ pAdd p j = w) /\ ((pNat x /\ pNat y) /\ ~ (x = mz /\ y = mz))) /\
+        ((cgc_head x y h /\ ~ paLT q w) /\ (pNat z /\ pAdd z u8 = o))) ->
+    E. b E. a E. t E. u E. f (((yo_makes i x y o b /\ (obl_more v a /\ obl_entry a o o)) /\ (mem_raw_storeRel m z u8 h t /\ obl_split u F f)) /\
+      (obl_store t u b L a w q /\ cgm_extra f L C S a b w q)) $;

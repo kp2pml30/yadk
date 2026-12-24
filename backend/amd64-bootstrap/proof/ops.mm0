@@ -11,6 +11,12 @@ theorem abp_int2Eq (G: class) (a b w x y z: set):
 theorem abp_int2Ltu (G: class) (a b w x y z: set):
   $ (yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ (paLT x y /\ z = u1 \/ ~ paLT x y /\ z = mz) ->
     yb_int2 (yb_ltu a b) G u1 z $;
+theorem abp_int2Mul (G: class) (a b w x y z: set):
+  $ (yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ paRem (pMul x y) (pow2 w) z -> yb_int2 (yb_mul a b) G w z $;
+theorem abp_int2Divu (G: class) (a b w x y z: set):
+  $ (yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ word_div x y z -> yb_int2 (yb_divu a b) G w z $;
+theorem abp_int2Remu (G: class) (a b w x y z: set):
+  $ (yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ paRem x y z -> yb_int2 (yb_remu a b) G w z $;
 theorem abp_int1Zext (G: class) (a k w x: set): $ yb_at G a (yb_bv w) x /\ ~ paLT k w -> yb_int1 (yb_zext k a) G k x $;
 theorem abp_int1Trunc (G: class) (a k w x z: set):
   $ yb_at G a (yb_bv w) x /\ (~ paLT w k /\ paRem x (pow2 k) z) -> yb_int1 (yb_trunc k a) G k z $;

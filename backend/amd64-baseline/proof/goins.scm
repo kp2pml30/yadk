@@ -18,10 +18,6 @@
 		(define set3 `(xSetP xSetS ,set2))
 		(define set0 '(xSetN pZeroNat))
 
-		(theorem F abl_insHas ((N V class) (a p r k set) (bound w q s m set))
-			#"(xSet V /\ elf_image k N = V) /\ a = elf_state p r k -> E. q E. s E. m (cpu_ins V p r k q s m /\ elf_image m N = V) -> E. w pr a w e. elf_step N"
-			`(Lcom12 ,(binds 'eex '(q s m) `(Lcom12 (exp (!! xPut w (xSetP ,set0 ,set3) (mpbird (Lsyl ylElL (Lsyl congr_pr (iand ,(pth 'anl 'anl 'anr) anr)))
-				(Lsyl (Lmpd ,(pth 'anr 'anr) (Lmpd ,(pth 'anr 'anl) (Lmpd ,(pth 'anl 'anl 'anr) (Lsyl abp_elfGo ,(pth 'anl 'anl 'anl))))) anl))))))))
 		(theorem F abl_insBack ((N V class) (a p r k e d set) (bound w q s m set))
 			#"((elf_image k N = V /\ (~ x_byte V p = x_escape \/ ~ a64_at V p u1 x_syscall)) /\ a = elf_state p r k) /\ (E. w pr a w e. elf_step N /\ pr a (pr e d) e. elf_regStep N) -> E. q E. s E. m ((e = mz /\ d = elf_state q s m) /\ (cpu_ins V p r k q s m /\ elf_image m N = V))"
 			`(!! opsUse u (La1i ,set2) (Lmpd
@@ -31,10 +27,10 @@
 				,(binds 'eximd '(q s m) `(exp (iand (xInjD xSetS xSetS ,set0 ,set3 (mEqTrd (opsSym ,(pth 'anl 'anr)) ,(pth 'anr 'anl))) ,(pth 'anr 'anr)))))))
 		(theorem F pub abl_goIns ((G wff) (N X V class) (p r k set) (bound q s m q2 s2 m2 set) (hv #"G -> xSet V") (hi #"G -> elf_image k N = V")
 				(hn #"G -> ~ x_byte V p = x_escape \/ ~ a64_at V p u1 x_syscall")
-				(hs #"G -> E. q2 E. s2 E. m2 (cpu_ins V p r k q2 s2 m2 /\ elf_image m2 N = V)")
+				(hs #"G -> E. q2 E. s2 E. m2 cpu_ins V p r (elf_data k N) q2 s2 m2")
 				(hx #"G /\ (cpu_ins V p r k q s m /\ elf_image m N = V) -> abl_go N X q s m"))
 			#"G -> abl_go N X p r k"
-			(let ((old '(Lmpd (Lsyl hs anl) (Lsyl (!! abl_insHas w q2 s2 m2) (iand (iand (Lsyl hv anl) (Lsyl hi anl)) anr)))))
+			(let ((old '(Lmpd (Lsyl (Lmpd hs (Lsyl (!! abp_elfHas q2 s2 m2 w) (iand hv hi))) anl) (Lsyl (!! abl_hasAt w) anr))))
 				`(!! iald a (exp (!! abl_sureStep w e d
 					(Lsyl (!! eximi w abl_more) ,old)
 					(Lmpd (Lsyl (!! abl_insBack w q s m) (iand (iand (iand (Lsyl hi ,(pth 'anl 'anl)) (Lsyl hn ,(pth 'anl 'anl))) ,(pth 'anl 'anr)) (iand (Lsyl ,old anl) anr)))

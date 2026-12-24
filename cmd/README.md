@@ -40,7 +40,7 @@ Trusted at the start are the C compiler that builds `ya-lisp` and `mm0-c`, `mm0-
 
 ## The YAIR compiler
 
-It is an SX program (`bootstrap/yair-compiler/main.scm`), so an ELF of the SX compiler makes it, with no certified run (BS1.3). `yc.elf` then takes the raw text of a program for the bottom, as `example/yair/hello.yair`, or with objects (the dialect `ref`), as `example/yair/reverse.yair`:
+It is an SX program (`bootstrap/yair-compiler/main.scm`), so an ELF of the SX compiler makes it, with no certified run (BSC2). `yc.elf` then takes the raw text of a program for the bottom, as `example/yair/hello.yair`, or with objects (the dialect `ref`), as `example/yair/reverse.yair`:
 
 ```sh
 ya-elab -I . elab/tests/sx-text/elf.scm bootstrap/yair-compiler/main.scm sx-yair-compiler yc-main yc text
@@ -75,7 +75,7 @@ systemd-run --user --unit=sxv-big --collect -p MemoryMax=16G -p MemorySwapMax=0 
 - **Stop**: `systemctl --user stop sxv-big`
 - **Resume**: the same command. The theorems of finished batches come from the cache, those after them are proved again. A change of the `ya-elab` binary or of what the theorems use makes them miss
 - **Threads**: `YA_LISP_JOBS`, each with a heap of its own. 1 needs the least memory
-- **Cache**: a run holds the theorems it uses until it ends, whatever `YA_ELAB_CACHE_MIB` allows. Unless set, that is 1/4 of the free disk, with the cache counted as free, and at most 32 GiB, once for the theorems and once for all else. A sweep that deletes entries of the last day says so. That does not protect a stopped run, whose theorems a sweep of another run may take, so give a large program a cache of its own. It takes about 16 KB a theorem
+- **Cache**: a run holds the theorems it uses until it ends, whatever `YA_ELAB_CACHE_MIB` allows. Unless set, that is 1/4 of the free disk, with the cache counted as free, and at most 32 GiB, once for the theorems and once for all else. With the same limit a sweep comes at most every 10 minutes, on a full disk every minute, so the cache may be larger in between. One that deletes entries of the last day says so. That does not protect a stopped run, whose theorems a sweep of another run may take, so give a large program a cache of its own. It takes about 16 KB a theorem
 
 `ya-prove sx --long` does the part on memory and stopping for 1 run, but `sxv.sh` has a second step after it
 

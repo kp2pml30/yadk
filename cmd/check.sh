@@ -6,7 +6,9 @@
 # input (input), a fact is not about the theorem's argument (cat-fact-*), the kept MMB judged against a
 # joined .mm0 whose theorem states another value (spec) or 1 of whose pieces is another (piece), and the
 # pruned pair with an axiom dropped, added or weakened (ax-*). YA_PROVE is the ya-prove to run, else the
-# flake's; the times and sizes of each run go to the log of the case in the scratch directory
+# flake's; the times and sizes of each run go to the log of the case in the scratch directory.
+# Too long for every run, to be run before a release: frontend/lisp/tests/self.sh, 13 minutes and 4 GB, and
+# frontend/lisp/tests/whole.sh, 3 minutes and 1.5 GB, with the ELF that cmd/sxv-bootstrap.sh makes
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source elab/signals.sh
@@ -242,4 +244,8 @@ else
 	bash backend/baseline/tests/parts.sh "$lisp" 1000
 	echo "pending: large inputs (BASELINE_LARGE=1)"
 fi
+# lispc.sh and what it runs: the quick set of the compiled Lisp, all of it with LISP_ALL=1
+quick=--quick
+[[ -z ${LISP_ALL:-} ]] || quick=
+bash frontend/lisp/check.sh ${quick:+"$quick"}
 echo OK

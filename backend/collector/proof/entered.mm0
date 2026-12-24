@@ -1,0 +1,13 @@
+import "placed.mm0";
+import "target.mm0";
+--| The environment of the jump to the block of `cg_save` is as that block wants it
+theorem cgx_enters (L V G M B X Y A C E F VS S R K C1 C2: class) (t u p q: set) {k: set}
+  (hR: $ xSet R $) (hK: $ xSet K $) (h1: $ xSet C1 $) (h2: $ xSet C2 $):
+  $ (((obl_env L V G t p q /\ cgx_calls G E F VS S) /\ (cgx_counted t A R /\ cgx_counted t C K)) /\
+      ((abp_ybEnv u /\ cgx_kept t u) /\ cgx_aimed u (sx_Cons sx_oAny VS) C1 S C2)) /\
+      (mem_raw_loadRel M q u8 B /\
+        paLT (pAdd (natv (list_len VS)) (natv (list_len S))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) ->
+    (yb_argsOk u (sxd_from1 (sxd_nats (cgx_names A C E F))) /\
+      cgv_enters M (yb_args u (sxd_from1 (sxd_nats (cgx_names A C E F)))) B p q R K C1 C2
+        (sx_Cons sx_oAny VS) (sxd_cons (pr (yb_bv u40) mz) (yb_args t (sxd_nats (ol_xs E)))) S (yb_args t (sxd_nats (ol_xs F)))) /\
+      E. k sxd_block (cg_save X Y (sx_Cons sx_oAny VS) S) = pr (yb_types (yb_args u (sxd_from1 (sxd_nats (cgx_names A C E F))))) k $;

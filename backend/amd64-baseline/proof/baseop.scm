@@ -83,7 +83,7 @@
 		(define (g d p) `(Lsyl ,p ,(up d)))
 		(define ops0 `(iand ,(pth 'anr 'anl) ,(pth 'anl 'anl 'anl)))
 		(theorem F abl_goLoadOld ((G wff) (N X W J B U class) (p r k set) (bound s set) (hw #"G -> abl_atCode N W p k")
-				(hc #"G -> abl_atBase W p r cpu_x8B J B") (hu #"G -> pNat U /\ mem_raw_loadRel k (x_reg r B) u8 U")
+				(hc #"G -> abl_atBase W p r cpu_x8B J B") (hu #"G -> pNat U /\ mem_raw_loadRel (elf_data k N) (x_reg r B) u8 U")
 				(hx #"G /\ x_movEffect r s J U -> abl_go N X (pAdd p u4) s k")
 				(sp #"G -> a64_at W p mz x_rexW /\ a64_at W p u2 cpu_x43"))
 			#"G -> abl_go N X p r k"
@@ -95,7 +95,7 @@
 						(mpbid ,(mov 1 same) anr)))
 					,(cases-ex `(Lmpd anr (Lsyl abp_ldInv (Lsyl (iand (Lsyl anl sp) ,(hc 'anl 'anl)) anl))) '(a x)
 						(let ((is `(Lsyl abl_rm0Of (iand ,(g 2 (snd all0)) ,(pth 'anr 'anl 'anl)))))
-							`(iand (iand ,(snd is) ,(pth 'anr 'anr 'anr)) (mpbird ,(mov 2 (mp* 'abp_loadUniq (g 2 '(Lsyl anr hu))
+							`(iand (iand ,(snd is) ,(pth 'anr 'anr 'anr)) (mpbird ,(mov 2 (mp* 'abp_loadUniq (g 2 '(Lsyl abp_dataLoad (Lsyl anr hu)))
 								`(mpbid ,(cg 'congr_mem_raw_loadRel same (tr (fst is) (sym (g 2 (snd (fst all0))))) same same) ,(pth 'anr 'anl 'anr)))) ,(pth 'anr 'anr 'anl)))))
 					hx)))
 
@@ -107,7 +107,7 @@
 		(define regs `(Lsyl (ax_mp ,(nat 64) abl_twoOne) (iand ,(pth 'anl 'anr 'anl 'anl 'anl) ,(g 3 (hc 'anl 'anr 'anl)))))
 		(define reg-b (cg 'congr_x_reg same (snd regs)))
 		(theorem F abl_goLoadNew ((G wff) (N X W J B U class) (p r k set) (bound s set) (hw #"G -> abl_atCode N W p k")
-				(hc #"G -> abl_atBase W p r cpu_x8B J B") (hu #"G -> pNat U /\ mem_raw_loadRel k (x_reg r B) u8 U")
+				(hc #"G -> abl_atBase W p r cpu_x8B J B") (hu #"G -> pNat U /\ mem_raw_loadRel (elf_data k N) (x_reg r B) u8 U")
 				(hx #"G /\ x_movEffect r s J U -> abl_go N X (pAdd p u4) s k")
 				(ne #"G -> ~ (a64_at W p mz x_rexW /\ a64_at W p u2 cpu_x43)"))
 			#"G -> abl_go N X p r k"
@@ -121,11 +121,11 @@
 					`(Lmpd ,(pth 'anr 'anr 'anr) (eord
 						(exp (iand (iand ,(pth 'anl 'anr 'anr 'anl) ,(pth 'anr 'anr 'anr))
 							(mpbid ,(cg 'congr_x_movEffect same same (fst regs) same) (Lmpd ,(pth 'anr 'anr 'anl)
-								(Lsyl abl_loadMov (mpbird ,(cg 'congr_mem_raw_loadRel same reg-b same same) ,(g 3 '(Lsyl anr hu))))))))
+								(Lsyl abl_loadMov (mpbird ,(cg 'congr_mem_raw_loadRel same reg-b same same) ,(g 3 '(Lsyl abp_dataLoad (Lsyl anr hu)))))))))
 						(exp ,(opcode-no 139 137)))))
 				hx)))
 		(theorem F pub abl_goLoadAt ((G wff) (N X W J B U class) (p r k set) (bound s set) (hw #"G -> abl_atCode N W p k")
-				(hc #"G -> abl_atBase W p r cpu_x8B J B") (hu #"G -> pNat U /\ mem_raw_loadRel k (x_reg r B) u8 U")
+				(hc #"G -> abl_atBase W p r cpu_x8B J B") (hu #"G -> pNat U /\ mem_raw_loadRel (elf_data k N) (x_reg r B) u8 U")
 				(hx #"G /\ x_movEffect r s J U -> abl_go N X (pAdd p u4) s k"))
 			#"G -> abl_go N X p r k"
 			`(casesda (!! abl_goLoadOld s (Lsyl hw anl) (Lsyl hc anl) (Lsyl hu anl) (Lsyl hx (iand (Lsyl anl anl) anr)) anr)
@@ -135,24 +135,23 @@
 		(define (store-by step more ins)
 			`(!! ,step q s m q2 s2 m2 (Lsyl ,(pth 'anl 'anl) hw) (Lsyl ,(pth 'anl 'anr) hw) ,@more
 				,(cases-ex 'hs '(m3) `(!! abl_put q2 (Lsyl (Lsyl abl_natSet hq) anl) (!! abl_put s2 (La1i xSetS) (!! abl_put m2 (La1i xSetS)
-					(iand (mpbird ,(cg ins same same same same (at 3 1) (at 3 2) (at 3 3)) (Lsyl hd (iand ,(pth 'anl 'anl 'anl 'anl) (Lsyl anl ,(at 3 0)))))
-						(mEqTrd ,(cg 'congr_bytes_slice (at 3 3) same same) (Lsyl anr ,(at 3 0))))))))
+					(mpbird ,(cg ins same same same same (at 3 1) (at 3 2) (at 3 3)) (Lsyl hd ,(up 3)))))))
 				(Lmpd (Lsyl hh (iand anl ,(pth 'anr 'anl))) (exp
 					(mpbird ,(cg 'abl_goEq (pth 'anr 'anl 'anl) (pth 'anr 'anl 'anr) same) (Lsyl hx (iand ,(pth 'anl 'anl) (iand ,(pth 'anr 'anr) ,(pth 'anl 'anr 'anr)))))))))
 		(theorem F abl_goPut ((G wff) (N X W Q class) (p r k set) (bound q s m q2 s2 m2 m3 set) (H (wff m)) (D (wff m3))
-				(hw #"G -> abl_atCode N W p k") (hq #"G -> pNat Q") (hs #"G -> E. m3 (D /\ elf_image m3 N = W)") (hd #"G /\ D -> cpu_reg W p r k Q r m3")
+				(hw #"G -> abl_atCode N W p k") (hq #"G -> pNat Q") (hs #"G -> E. m3 D") (hd #"G /\ D -> cpu_reg W p r (elf_data k N) Q r m3")
 				(hh #"G /\ cpu_reg W p r k q s m -> (q = Q /\ s = r) /\ H") (hx #"G /\ (H /\ elf_image m N = W) -> abl_go N X Q r m"))
 			#"G -> abl_go N X p r k"
 			(store-by 'abl_goStep '() 'congr_cpu_reg))
 		(theorem F abl_goPutIns ((G wff) (N X W Q class) (p r k set) (bound q s m q2 s2 m2 m3 set) (H (wff m)) (D (wff m3))
 				(hw #"G -> abl_atCode N W p k") (hn #"G -> ~ x_byte W p = x_escape \/ ~ a64_at W p u1 x_syscall")
-				(hq #"G -> pNat Q") (hs #"G -> E. m3 (D /\ elf_image m3 N = W)") (hd #"G /\ D -> cpu_ins W p r k Q r m3")
+				(hq #"G -> pNat Q") (hs #"G -> E. m3 D") (hd #"G /\ D -> cpu_ins W p r (elf_data k N) Q r m3")
 				(hh #"G /\ cpu_ins W p r k q s m -> (q = Q /\ s = r) /\ H") (hx #"G /\ (H /\ elf_image m N = W) -> abl_go N X Q r m"))
 			#"G -> abl_go N X p r k"
 			(store-by 'abl_goIns '(hn) 'congr_cpu_ins))
 
 		(theorem F abl_goStoreOld ((G wff) (N X W J B class) (p r k set) (bound m m3 set) (hw #"G -> abl_atCode N W p k")
-				(hc #"G -> abl_atBase W p r cpu_x89 J B") (hs #"G -> E. m3 (mem_raw_storeRel k (x_reg r B) u8 (x_reg r J) m3 /\ elf_image m3 N = W)")
+				(hc #"G -> abl_atBase W p r cpu_x89 J B") (hs #"G -> E. m3 mem_raw_storeRel (elf_data k N) (x_reg r B) u8 (x_reg r J) m3")
 				(hx #"G /\ (mem_raw_storeRel k (x_reg r B) u8 (x_reg r J) m /\ elf_image m N = W) -> abl_go N X (pAdd p u4) r m")
 				(sp #"G -> a64_at W p mz x_rexW /\ a64_at W p u2 cpu_x43"))
 			#"G -> abl_go N X p r k"
@@ -165,7 +164,7 @@
 								(mpbid ,(cg 'congr_mem_raw_storeRel same (tr (fst is) (sym (g 2 (snd (fst all0))))) same (sym (val 2)) same) ,(pth 'anr 'anr 'anl)))))
 					hx)))
 		(theorem F abl_goStoreNew ((G wff) (N X W J B class) (p r k set) (bound m m3 set) (hw #"G -> abl_atCode N W p k")
-				(hc #"G -> abl_atBase W p r cpu_x89 J B") (hs #"G -> E. m3 (mem_raw_storeRel k (x_reg r B) u8 (x_reg r J) m3 /\ elf_image m3 N = W)")
+				(hc #"G -> abl_atBase W p r cpu_x89 J B") (hs #"G -> E. m3 mem_raw_storeRel (elf_data k N) (x_reg r B) u8 (x_reg r J) m3")
 				(hx #"G /\ (mem_raw_storeRel k (x_reg r B) u8 (x_reg r J) m /\ elf_image m N = W) -> abl_go N X (pAdd p u4) r m")
 				(ne #"G -> ~ (a64_at W p mz x_rexW /\ a64_at W p u2 cpu_x43)"))
 			#"G -> abl_go N X p r k"
@@ -183,7 +182,7 @@
 							(mpbid ,(cg 'congr_mem_raw_storeRel same reg-b same (cg 'congr_x_reg same (fst regs)) same) ,(pth 'anr 'anr 'anl)))))))
 				hx)))
 		(theorem F pub abl_goStoreAt ((G wff) (N X W J B class) (p r k set) (bound m m3 set) (hw #"G -> abl_atCode N W p k")
-				(hc #"G -> abl_atBase W p r cpu_x89 J B") (hs #"G -> E. m3 (mem_raw_storeRel k (x_reg r B) u8 (x_reg r J) m3 /\ elf_image m3 N = W)")
+				(hc #"G -> abl_atBase W p r cpu_x89 J B") (hs #"G -> E. m3 mem_raw_storeRel (elf_data k N) (x_reg r B) u8 (x_reg r J) m3")
 				(hx #"G /\ (mem_raw_storeRel k (x_reg r B) u8 (x_reg r J) m /\ elf_image m N = W) -> abl_go N X (pAdd p u4) r m"))
 			#"G -> abl_go N X p r k"
 			`(casesda (!! abl_goStoreOld m m3 (Lsyl hw anl) (Lsyl hc anl) (Lsyl hs anl) (Lsyl hx (iand (Lsyl anl anl) anr)) anr)

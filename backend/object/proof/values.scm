@@ -6,6 +6,7 @@
 		(only (logic nat peano logic cong) congr-lemmas)
 		(backend object proof tac)
 		(backend object proof simtac)
+		(backend object proof met)
 		(only (backend object proof text) numeral)
 		(only (backend object proof eval) equation)
 		(prefix (only (backend object proof sims) F) backend/object/proof/sims:))
@@ -33,14 +34,14 @@
 
 		(theorem F obl_addrsHere ((N M H L A P Q class)) #"obl_store N M H L A P Q -> obl_addrs H A"
 			`(Lmpd (!! obl_storeHeap w1 k1) ,(elim '(w1 k1) '(Lsyl obl_addrsOf anr))))
-		(theorem F pub obl_simEmpty ((P D Q L class) (x k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x sx_oEmpty k)"
+		(met-let F obl_simEmpty obl_letEmpty ((P D Q L class) (x k set)) "yb_layout P D" "x sx_oEmpty k"
 			(let ((zero (pS (num 1) (num 0))))
 				(sim-let (pS (num 11) (num 0)) '(La1i yod_opEmpty) `(Lmpd (Lsyl obp_opEmptyE ,(let-op 1)) (exp
 					,(let-goes guard 2 any-ty zero ((text-let '(La1i obq_letEmpty) `(sx_bConst ,n64 (sx_Z)) (λ (d) '())) 2)
 						'anr (any-known 'obq_resultEmpty zero) '() '(yb_let (ms (ms x1)) CONST K)
 						(goes `(obl_goesEmpty sxd_trSet ,V ,V) (λ (k lf) (lf '(obl_addrs h v) `(Lsyl obl_addrsHere ,(store k)))))))))))
 
-		(theorem F pub obl_simToAny ((P D Q L class) (x y k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oToAny y) k)"
+		(met-let F obl_simToAny obl_letToAny ((P D Q L class) (x y k set)) "yb_layout P D" "x (sx_oToAny y) k"
 			(let* ((facts (named-parts (let-parts 'obl_formToAny) '(y))) (at-y (fst (at 3 3))) (value `(iand ,(snd (at 3 3)) ,(at 3 2)))
 					(known-y (λ (ty) (mps `(obl_knownIs ,ty ,V) `(iand ,(known 3) ,(cdr (car (facts 3)))) at-y)))
 					(end (λ (lowered b set code lemma ty)
@@ -57,7 +58,7 @@
 							,(elim '(s3 b3) (end `(Lsyl obq_letOfCode (sylc obl_notAnyHead ,(known-y (pS (num 1) V)) (La1i (obl_codeNotAny ,V))))
 								'(sx_bWord (ol_x y)) (pS (num 0) V V) '(code_ptr_word (ms (ms y1))) `(obl_goesOfCode sxd_trSet ,V ,V ,V ,V) 'T)))))))
 
-		(theorem F pub obl_simCast ((P D Q L class) (x s y k set)) #"yb_layout P D /\ obl_codes L P D -> obl_sims P D Q L (sx_oLet x (sx_oCast s y) k)"
+		(met-let F obl_simCast obl_letCast ((P D Q L class) (x s y k set)) "yb_layout P D /\\ obl_codes L P D" "x (sx_oCast s y) k"
 			(let* ((part (λ (d) ((let-parts 'obl_formCast) d))) (s-ty (λ (d) `(Lsyl sx_isList__OTyMem ,(fst (part d))))) (y-ty (λ (d) (snd (part d))))
 					(ty (pS (num 1) from-set)))
 				(sim-let (pS (num 10) (num 1) from-set nat) '(La1i yod_opCast)
@@ -75,7 +76,7 @@
 								(goes `(obl_goesCast sxd_trSet ,V ,V ,V) (λ (k lf)
 									(lf '(and CODES (yb_at g y1 T X)) `(iand (iand ,(snd (guard k)) ,(s-ty k)) ,(fst (at k 3))))))))))))
 
-		(theorem F pub obl_simSame ((P D Q L class) (x y z k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oSame y z) k)"
+		(met-let F obl_simSame obl_letSame ((P D Q L class) (x y z k set)) "yb_layout P D" "x (sx_oSame y z) k"
 			(let ((facts (named-parts (let-parts 'obl_formSame) '(y z))) (ty (pS (num 0) (num 1))))
 				(sim-let (pS (num 10) (num 3) nat nat) '(La1i yod_opSame)
 					(split `(Lsyl ,(of-names `((a1 ,nat) (c1 ,nat))
@@ -96,15 +97,28 @@
 		# --The address of a block
 		(def F obl_compiled ((X U P D Q L class)) wff
 			#"((obl_matched X /\ P = sxd_cons U (sxd_prog (ol_blocks X))) /\ (yb_layout P D /\ Q = yod_prog X)) /\ L = obl_words X D")
+		# What a let and a do take of the output: its layout, the words of code, and the lowered block for each block of the program
+		(def F local obl_ready ((P D Q L class) (dummy b s k r w j set)) wff
+			#"(yb_layout P D /\ obl_codes L P D) /\ A. b A. s A. k (pr b (pr s k) e. Q -> E. r E. w E. j (((sx_isList__OTy r /\ s = sxd_from1 (yod_ty r)) /\ obl_entry L (pr s b) w) /\ (pr (ms b) (pr (sxd_from1 (sxd_ty (obl_sig r))) j) e. P /\ pr (ms b) w e. D)))")
+		(define F (congr-lemmas F '((obl_ready 4 #t))))
+		(theorem F obl_readyAt ((P D Q L class) (bound b s k r w j set))
+			#"obl_ready P D Q L -> pr b (pr s k) e. Q -> E. r E. w E. j (((sx_isList__OTy r /\ s = sxd_from1 (yod_ty r)) /\ obl_entry L (pr s b) w) /\ (pr (ms b) (pr (sxd_from1 (sxd_ty (obl_sig r))) j) e. P /\ pr (ms b) w e. D))"
+			'(Lsyl (!! eal k) (Lsyl (!! eal s) (Lsyl (!! eal b) anr))))
+		(theorem F obl_readyCodes ((P D Q L class)) #"obl_ready P D Q L -> yb_layout P D /\ obl_codes L P D" (named 'anl))
+		(theorem F obl_readyLayout ((P D Q L class)) #"obl_ready P D Q L -> yb_layout P D" '(Lsyl anl obl_readyCodes))
+		(theorem F obl_readyOf ((X U P D Q L class)) #"obl_compiled X U P D Q L -> obl_ready P D Q L"
+			(let ((blocks (pth 'Lid 'anl 'anl)) (layout (pth 'Lid 'anl 'anr 'anl)))
+				(named `(mpbird ,(congr 'congr_obl_ready same same (pth 'Lid 'anl 'anr 'anr) 'anr)
+					(iand (iand ,layout (Lsyl obl_wordsAre ,blocks)) (!! iald b1 (!! iald s1 (!! iald k1 (Lsyl (!! obl_addrIs r1 w1 j1) (iand ,blocks ,layout))))))))))
 		(theorem F obl_funAddr ((a set)) #"T. -> abp_ybFunOp (yb_addr a)"
-			(named (dis 1 14 (put-names '() `((c ,V)) (λ (lf eq) (lf '(= (yb_addr a) (yb_addr c)) same))))))
+			(named (dis 1 17 (put-names '() `((c ,V)) (λ (lf eq) (lf '(= (yb_addr a) (yb_addr c)) same))))))
 		(theorem F obl_doesAddr ((P D G M B S K class) (w set) (hB #"xSet B") (hS #"xSet S") (hK #"xSet K"))
 			#"pr B (pr S K) e. P /\ pr B w e. D -> pNat w -> obl_does P D (yb_addr B) G M (yb_code S) w"
 			`(exp (iand (La1i ,(of-names '((a hB)) '(abp_ybFunOp (yb_addr a)) '(ax_mp tru obl_funAddr)))
 				(iand (Lsyl ,(of-names '((b hB) (s hS) (k hK)) '(imp (and (wcel (pr b (pr s k)) P) (wcel (pr b w) D)) (yb_op P D (yb_addr b) G M (pr (yb_code s) w) M (mz))) 'abp_opAddr) anl) anr))))
 		(define (inc p) `(((nat_inc l) . (Lsyl sxa_incV ,p))))
 		(define (sim-addr lowered b facts yod result)
-			(let ((block (λ path (apply pth (cons (at 4 4) path)))) (guarded (λ path (apply pth (cons (guard 4) path)))) (ty (pS (num 1) from-set)))
+			(let ((block (λ path (apply pth (cons (at 4 4) path)))) (ty (pS (num 1) from-set)))
 				(define of-type `(mEqTrd ,(snd (at 4 3)) (sylc xPairEq (sylc xPairEq ,same ,(block 'anl 'anl 'anr)) ,same)))
 				(sim-let (pS (num 0) (num 1) nat) yod
 					(split `(Lsyl ,(of-names `((b1 ,nat))
@@ -113,20 +127,23 @@
 						(elim'(s3 k3)
 							`(Lmpd ,(mps (of-names `((b1 ,nat))
 									'(imp SIDES (imp (wcel (pr b1 (pr s3 k3)) Q) (ex r3 (ex w3 (ex j3 (and (and R (and N (wcel (pr (pr s3 b1) w3) L))) (and (wcel (pr (ms b1) (pr T j3)) Z) (wcel (pr (ms b1) w3) D))))))))
-									'(!! obl_addrIs r3 w3 j3))
-								`(iand ,(pth (guard 3) 'anl 'anl) ,(pth (guard 3) 'anl 'anr 'anl))
-								`(sylc xElR ,(pth (guard 3) 'anl 'anr 'anr) ,(fst (at 3 3)))) ,(elim '(r3 w3 j3)
-								(let-to (λ (d) (pth (guard d) 'anl 'anr 'anl)) 4 (list (pS (num 0) (num 1) `(obl_msSetC ,nat)) ty nat ty V)
+									'(!! obl_readyAt b1 s3 k3 r3 w3 j3))
+								(guard 3) (fst (at 3 3))) ,(elim '(r3 w3 j3)
+								(let-to (λ (d) `(Lsyl obl_readyLayout ,(guard d))) 4 (list (pS (num 0) (num 1) `(obl_msSetC ,nat)) ty nat ty V)
 									((text-let lowered b facts (inc (cdr (car (facts 4))))) 4)
 									`(iand ,of-type ,(at 4 2))
 									`(iand (sylc obl_knownOther (La1i ,result) (La1i (obl_codeNotAny ,from-set))) (La1i (obl_fitsCode ,from-set ,nat)))
 									`(iand ,(mps `(obl_doesAddr (obl_msSetC ,nat) ,from-set ,V) (block 'anr) (block 'anl 'anr 'anl 'anr 'anl))
 										(Lsyl (obl_valCodeI ,nat ,V) (iand ,(block 'anl 'anl 'anl)
-											(iand ,(block 'anl 'anr 'anl) (sylc xElR (opsSym ,(guarded 'anr)) (sylc xElL (Lsyl xEq1 (Lsyl xEq1 ,(block 'anl 'anl 'anr))) ,(block 'anl 'anr 'anr)))))))))))))))
+											(iand ,(block 'anl 'anr 'anl) (sylc xElL (Lsyl xEq1 (Lsyl xEq1 ,(block 'anl 'anl 'anr))) ,(block 'anl 'anr 'anr))))))))))))))
 		(define addr-ty (named-parts (let-parts 'obl_formAddr) '(l)))
 		(define baddr-ty (named-parts (let-parts 'obl_formB 'obl_formBAddr) '(l)))
-		(theorem F pub obl_simAddr ((X U P D Q L class) (x l k set)) #"obl_compiled X U P D Q L -> obl_sims P D Q L (sx_oLet x (sx_oAddr l) k)"
+		(theorem F obl_letAddr ((P D Q L class) (x l k set)) #"obl_ready P D Q L -> obl_lets P D Q L x (sx_oAddr l) k"
 			(sim-addr '(La1i obq_letAddr) '(sx_bAddr (nat_inc l)) addr-ty '(La1i yod_opAddr) 'obq_resultOAddr))
-		(theorem F pub obl_simBAddr ((X U P D Q L class) (x l k set)) #"obl_compiled X U P D Q L -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bAddr l)) k)"
+		(theorem F obl_letBAddr ((P D Q L class) (x l k set)) #"obl_ready P D Q L -> obl_lets P D Q L x (sx_oB (sx_bAddr l)) k"
 			(sim-addr (lower-b 'obq_bottomAddr) '(sx_bAddr (nat_inc l)) baddr-ty '(La1i (Teqtr yod_opB sxd_opAddr)) 'obq_resultAddr))
+		(theorem F pub obl_simAddr ((X U P D Q L class) (x l k set)) #"obl_compiled X U P D Q L -> obl_sims P D Q L (sx_oLet x (sx_oAddr l) k)"
+			'(Lsyl obl_letsSims (Lsyl obl_letAddr obl_readyOf)))
+		(theorem F pub obl_simBAddr ((X U P D Q L class) (x l k set)) #"obl_compiled X U P D Q L -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bAddr l)) k)"
+			'(Lsyl obl_letsSims (Lsyl obl_letBAddr obl_readyOf)))
 		))

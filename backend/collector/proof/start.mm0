@@ -1,7 +1,8 @@
-import "state.mm0";
---| The output at `w` has a step, and each one is silent and leads to a state that `R` relates to `b`
-def cgm_leads (P D R: class) (w b .e .c: set): wff = $ ~ run_ub (yb_step P D) w /\
-  A. e A. c (pr w (pr e c) e. yb_step P D -> e = mz /\ pr c b e. obl_expand (yb_step P D) R) $;
+import "mmapped.mm0";
+import "sizes.mm0";
+import "roomy.mm0";
+import "landed.mm0";
+import "outer.mm0";
 --| The output comes to its `mmap`, and whatever that gives, to the first block of the program: with both halves, or without a memory
 --| if it is refused or lies below the words of blocks
 theorem cgm_launched (X Y Z R N D: class) (a b: set) {w: set}: $ cgm_roomed R /\ cgm_compiled X Y Z R N ->

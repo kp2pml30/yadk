@@ -1,0 +1,34 @@
+import "spans.mm0";
+--| What the loops of a collection leave as it was, one after the other
+theorem cgu_keptSelf (W O P T E D N: class): $ cgm_kept W W O P T E D N $;
+theorem cgu_keptThen (W V U O P T E D N: class): $ cgm_kept W V O P T E D N /\ cgm_kept V U O P T E D N -> cgm_kept W U O P T E D N $;
+theorem cgu_keptWide (W V O P T E D N: class): $ cgm_kept W V O P T E mz mz -> cgm_kept W V O P T E D N $;
+theorem cgu_keptStores (W V O P T E D N Q K X W2 V2: class): $ cgm_kept W V O P T E D N /\
+  (mem_raw_storeRel W Q K X W2 /\ mem_raw_storeRel V Q K X V2) -> cgm_kept W2 V2 O P T E D N $;
+--| A word outside of all that, and the words of the roots
+theorem cgu_keptWord (W V O P T E D N Q X: class): $ (cgm_kept W V O P T E D N /\ (((pNat O /\ pNat P) /\ (pNat T /\ pNat E)) /\ (pNat D /\ pNat N))) /\
+  (pNat Q /\ ((cgc_off Q u8 O P /\ cgc_off Q u8 T E) /\ obl_clear D N Q u8)) -> cgc_word W Q X -> cgc_word V Q X $;
+theorem cgu_keptSent (W V L F B O P T E D Z R: class): $ (cgm_kept W V O P T E mz mz /\ cgm_sides B O P T E) /\
+  ((pNat R /\ cgc_fills Z R) /\ obl_within D (pAdd (pMul u8 R) u8) B u10000) -> cgc_sent W L F D Z R -> cgc_sent V L F D Z R $;
+--| The places from `T` to `G` can be read in `U`
+def cgu_held (T G U: class) (.m: set): wff = $ E. m (mem_raw_readable U T m /\ pAdd T m = G) $;
+theorem cgu_heldKeep (T G U X K Y W: class): $ cgu_held T G U /\ (pNat X /\ mem_raw_storeRel U X K Y W) -> cgu_held T G W $;
+--| Those of the collector's memory at the start still can be if they can in the output, as the program has none of them
+theorem cgu_heldEnd (T G N M U W V X: class): $ ((obl_split U M W /\ mem_raw_readable W T N) /\ (pNat T /\ ~ paLT (pAdd T N) G)) /\
+  (obl_split V M X /\ cgu_held T G V) -> cgu_held T G X $;
+theorem cgu_heldStart (T G N U M W K: class): $ ((obl_split U M W /\ mem_raw_readable W T N) /\ (pNat T /\ ~ paLT (pAdd T N) G)) /\
+  (pNat K /\ pAdd T K = G) -> cgu_held T G U $;
+theorem cgu_heldWord (T G U Q: class): $ cgu_held T G U /\ (pNat T /\ ((pNat Q /\ ~ paLT Q T) /\ ~ paLT G (pAdd Q u8))) -> mem_raw_readable U Q u8 $;
+--| The page at `B`
+theorem cgu_heldPage (B U: class): $ cgu_held B (pAdd B u10000) U /\ pNat B -> mem_raw_readable U B u10000 $;
+theorem cgu_keptPage (W V B O P T E: class): $ cgm_kept W V O P T E mz mz /\ cgm_sides B O P T E ->
+  mem_raw_readable W B u10000 -> mem_raw_readable V B u10000 $;
+--| The tuples of `V` with an output in which these places can be read
+def cgu_tuples (V T G: class) (.u .r: set): class = $ relationClass u r (pr u r e. V /\ cgu_held T G u) $;
+theorem cgu_tupleE (V T G U K: class) (hU: $ xSet U $) (hK: $ xSet K $): $ pr U K e. cgu_tuples V T G -> pr U K e. V /\ cgu_held T G U $;
+theorem cgu_tupleI (V T G U K: class) (hU: $ xSet U $) (hK: $ xSet K $): $ pr U K e. V /\ cgu_held T G U -> pr U K e. cgu_tuples V T G $;
+theorem cgu_clearTurns (M W L C A I O P E T G H J X1: class): $ cgr_clearTurns X1 (cgm_clearing M W L C A I O P T G E) ->
+  cgr_clearTurns X1 (cgu_tuples (cgm_clearing M W L C A I O P T G E) H J) $;
+theorem cgu_slotsTurns (M W L C2 A I B O P T E X Y S J V N H Q D R K Z C X7 G1 G2: class):
+  $ pNat D /\ cgr_slotsTurns C X7 (cgm_sweeping M W L C2 A I B O P T E X Y S J V N H Q D R K Z) ->
+  cgr_slotsTurns C X7 (cgu_tuples (cgm_sweeping M W L C2 A I B O P T E X Y S J V N H Q D R K Z) G1 G2) $;

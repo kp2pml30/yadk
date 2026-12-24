@@ -25,12 +25,12 @@
 			(name (string->symbol (str "sx-lisp-" target))) (passes (if (null? (cddr args)) 'all (string->symbol (caddr args))))
 			(forms (force-ll (read-ll (list->string (sx-join fs '(".") "frontend/lisp/self/whole.scm" name)))))
 			(run (list 'quote (datum (target-runtime target (runtime fs))))) (room (list 'quote (datum (target-room target))))
-			(only (λ (e) (list 'match e '((quote None) (quote lcRefused)) '(_ (quote (ok Nil))))))
+			(only (λ (e) (list 'match e '((quote None) (quote LcRefused)) '(_ (quote (ok Nil))))))
 			(body
 				(case passes
 					((all) (list (string->symbol (str "lc-" target)) run room 'input))
 					((push) (only '(lps-text input)))
-					((lower) (list 'match '(lps-text input) (list '((quote Some) q) (only (list 'lz-lower run 'q))) '(_ (quote lcRefused))))
+					((lower) (list 'match '(lps-text input) (list '((quote Some) q) (only (list 'lz-lower run 'q))) '(_ (quote LcRefused))))
 					((bottom) (only (list 'lc-bottom run room 'input)))
 					(else (error "whole-text: no passes" passes))))
 			(more

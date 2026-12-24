@@ -8,12 +8,12 @@
 	(export sx-bw-code bw-valid)
 	(begin
 		(define-sx sx-bw-code (sx-ab-image)
-			# operators are of 64 bits but for `i32.eqz`, `i32.wrap_i64` and `i64.extend_i32_u`, comparisons unsigned; `wLoad` and
+			# operators are of 64 bits but for `i32.eqz`, `i32.wrap_i64` and `i64.extend_i32_u`, and unsigned; `wLoad` and
 			# `wStore` are of 8 octets, `wLoad8` and `wStore8` of 1, `wLoad32` and `wStore32` of 4 at an offset; `wTailInd` is
 			# `return_call_indirect` of a function with n parameters
 			(define-type WIns
 				(or ('wGet Nat) ('wSet Nat) ('wConst Nat) ('wConst32 Nat)
-					'wAdd 'wSub 'wShl 'wShr 'wEq 'wLtu 'wEqz32 'wWrap 'wExtend
+					'wAdd 'wSub 'wShl 'wShr 'wMul 'wDivu 'wRemu 'wEq 'wLtu 'wEqz32 'wWrap 'wExtend
 					'wLoad 'wLoad8 'wStore 'wStore8 ('wLoad32 Nat) ('wStore32 Nat) 'wGrow
 					('wCall Nat) ('wTail Nat) ('wTailInd Nat)))
 			# up to an `end`; an `if` without a type, its 2 arms and what is behind it; an `if` at the end
@@ -45,7 +45,7 @@
 					(('wSet x) (bw-if (nat-lt x 4096) (bw-pop 'wI64 s)))
 					(('wConst c) (bw-if (nat-lt c (nat-pow2 64)) (bw-push 'wI64 s)))
 					(('wConst32 c) (bw-if (nat-lt c #x80000000) (bw-push 'wI32 s)))
-					((or 'wAdd 'wSub 'wShl 'wShr) (bw-push 'wI64 (bw-pop 'wI64 (bw-pop 'wI64 s))))
+					((or 'wAdd 'wSub 'wShl 'wShr 'wMul 'wDivu 'wRemu) (bw-push 'wI64 (bw-pop 'wI64 (bw-pop 'wI64 s))))
 					((or 'wEq 'wLtu) (bw-push 'wI32 (bw-pop 'wI64 (bw-pop 'wI64 s))))
 					((or 'wEqz32 'wGrow) (bw-push 'wI32 (bw-pop 'wI32 s)))
 					('wWrap (bw-push 'wI32 (bw-pop 'wI64 s)))

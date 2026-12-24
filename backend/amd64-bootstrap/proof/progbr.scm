@@ -109,7 +109,7 @@
 		(define ev0 `(xSetP (xSetN ,(bkM-nat 60)) (! xSetS a)))
 		(theorem F pub abp_pExit ((N V class) (p r k set))
 			#"pNat p -> xSet V -> elf_image k N = V -> abp_cSys V p -> x_reg r x_rax = x_exitNr -> xSet (x_reg r x_rdi) -> pr (elf_state p r k) (pr (linux_amd64_exitEvent (x_reg r x_rdi)) mz) e. elf_step N"
-			(with-dummies (q2 r2 k2) (let* ((ws `((va ,(at 6 1)) (sa (La1i ,set3)) (ta (La1i (xSetP ,ev0 ,set0))) (pa (La1i xSetS)) (ra (La1i xSetS))
+			(with-dummies (q2 r2 k2 dd) (let* ((ws `((va ,(at 6 1)) (sa (La1i ,set3)) (ta (La1i (xSetP ,ev0 ,set0))) (pa (La1i xSetS)) (ra (La1i xSetS))
 						(ka (La1i xSetS)) (ea (La1i ,ev0)) (ua (La1i ,set0))))
 					(d (+ 6 (length ws)))
 					(w (λ (x) (at d (+ 7 (- (length ws) (length (memq x (map car ws))))))))

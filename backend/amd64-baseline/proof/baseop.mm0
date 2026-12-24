@@ -2,10 +2,10 @@ import "../../amd64-bootstrap/proof/valload.mm0";
 import "shiftop.mm0";
 --| `REX.W O /r` with the register `J` and the memory at the register `B`, whose word is below 2^64
 def abl_atBase (V P R O J B: class): wff = $ (a64_at V P u1 O /\ cpu_baseAt V P u2 J B) /\ ((pNat J /\ pNat B) /\ x_word (x_reg R B)) $;
---| MOV of the word `U` there, and the store of `J`
+--| MOV of the word `U` there, and the store of `J`, both outside of the code
 theorem abl_goLoadAt (G: wff) (N X W J B U: class) (p r k: set) {s: set} (hw: $ G -> abl_atCode N W p k $)
-  (hc: $ G -> abl_atBase W p r cpu_x8B J B $) (hu: $ G -> pNat U /\ mem_raw_loadRel k (x_reg r B) u8 U $)
+  (hc: $ G -> abl_atBase W p r cpu_x8B J B $) (hu: $ G -> pNat U /\ mem_raw_loadRel (elf_data k N) (x_reg r B) u8 U $)
   (hx: $ G /\ x_movEffect r s J U -> abl_go N X (pAdd p u4) s k $): $ G -> abl_go N X p r k $;
 theorem abl_goStoreAt (G: wff) (N X W J B: class) (p r k: set) {m m3: set} (hw: $ G -> abl_atCode N W p k $)
-  (hc: $ G -> abl_atBase W p r cpu_x89 J B $) (hs: $ G -> E. m3 (mem_raw_storeRel k (x_reg r B) u8 (x_reg r J) m3 /\ elf_image m3 N = W) $)
+  (hc: $ G -> abl_atBase W p r cpu_x89 J B $) (hs: $ G -> E. m3 mem_raw_storeRel (elf_data k N) (x_reg r B) u8 (x_reg r J) m3 $)
   (hx: $ G /\ (mem_raw_storeRel k (x_reg r B) u8 (x_reg r J) m /\ elf_image m N = W) -> abl_go N X (pAdd p u4) r m $): $ G -> abl_go N X p r k $;

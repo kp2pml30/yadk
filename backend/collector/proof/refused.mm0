@@ -1,0 +1,24 @@
+import "carried.mm0";
+import "behind.mm0";
+import "settled.mm0";
+import "ghosts.mm0";
+import "ahead.mm0";
+import "rejoined.mm0";
+--| The premise of `cgd_ends` for an object without room. The program `X` steps from `b` to its 2nd target `N` with the arguments `y`,
+--| those of the ghost are `E2`, and the block `J` loads them. `U` is the collector's memory `n` with `T` at `B`
+theorem cgrf_refused (X Y Z R D L N J M0 W A B O P Q T K1 K2 W1 W2 C1 C2 VS H1 F1 G1 E1 S2 H2 F2 G2 E2 U: class)
+    (b a h m y i k j u w z n v g: set) {r q: set} (hN: $ xSet N $) (hJ: $ xSet J $) (hE: $ xSet E2 $) (hC: $ xSet C2 $):
+  $ (((cgm_matched X Y Z /\ yb_layout Z D) /\ (pr J (sxd_block (cg_reload S2)) e. Z /\ (pr J W2 e. D /\ pr (ms N) C2 e. D))) /\
+      ((pr b (pr mz (yo_state h m y j)) e. yo_step (yod_prog X) /\ cgf_near a M0 h m y i k (sxd_from1 E2)) /\
+        yo_enters (yod_prog X) N (sxd_from1 E2) j)) /\
+    ((((sx_isList sxt_OTy VS /\ sx_isList sxt_OTy S2) /\
+          paLT (pAdd (natv (list_len VS)) (natv (list_len S2))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) /\
+        ((cgv_page B /\ cgv_target Z D S2 H2 F2 G2) /\ (cgr_shown L A E2 H2 /\ (abp_ybMap E2 /\ yb_types E2 = yod_ty S2)))) /\
+      (cgg_collected m W L (natv (sx_arg1 R)) (natv (sx_arg2 R)) A i B O P Q T K1 K2 W1 W2 C1 C2
+          (sx_Cons sx_oAny VS) H1 F1 G1 E1 S2 H2 F2 G2 E2 u w z n v g /\ mem_raw_storeRel n B u8 T U)) ->
+  A. r A. q (cgd_free m U L (natv (sx_arg1 R)) (natv (sx_arg2 R)) A i O P T (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1)))))))
+      (pAdd (cgv_numAny (sx_Cons sx_oAny VS)) (cgv_numAny S2)) z r g q ->
+    cgr_leads Z D (cgmk_ahead (yod_prog X) (cgm_rel R Y L)) W2 r (sxd_from1 (cgr_w g (cgr_w q
+      (cgr_w (pAdd (pMul u8 (cgv_numAny (sx_Cons sx_oAny VS))) (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1))))))))
+        (cgr_w (pAdd (pMul u8 (ms (pAdd (pAdd (cgv_numAny (sx_Cons sx_oAny VS)) (cgv_numAny S2)) (cgv_numOther (sx_Cons sx_oAny VS)))))
+            (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1)))))))) (cgr_w C2 mz)))))) b) $;

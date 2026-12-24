@@ -18,7 +18,7 @@
 		# The model has an op as a pair of tags, so many, then the operands with these numbers
 		(define ops
 			'((sx_bConst 2 0 1) (sx_bAddr 2 0) (sx_bAdd 2 1 2) (sx_bSub 2 1 2) (sx_bEq 2 0 1) (sx_bLtu 2 0 1) (sx_bZext 2 0 1)
-				(sx_bTrunc 2 0 1) (sx_bShl 2 1 2) (sx_bLshr 2 0 1) (sx_bWord 2 0) (sx_bLoad 2 0 1) (sx_bStore 2 0 1 2)
+				(sx_bTrunc 2 0 1) (sx_bShl 2 1 2) (sx_bLshr 2 0 1) (sx_bMul 2 1 2) (sx_bDivu 2 0 1) (sx_bRemu 2 0 1) (sx_bWord 2 0) (sx_bLoad 2 0 1) (sx_bStore 2 0 1 2)
 				(sx_bForget 2 0 1) (sx_bRead 2 0 1 2) (sx_bWrite 2 0 1 2) (sx_bMmap 2 0)
 				(sx_bFdRead 2 0 1 2) (sx_bFdWrite 2 0 1 2)))
 		# VALUES, if given, has proofs of the values of terms that are others than the usual ones

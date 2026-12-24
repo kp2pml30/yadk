@@ -1,0 +1,14 @@
+import "valop.mm0";
+--| `IMUL` of the registers `J` and `B`
+theorem abl_goMul (G: wff) (N X W J B: class) (p r k: set) {s s3: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> ((a64_at W p u1 x_escape /\ a64_at W p u2 cpu_xAF) /\ cpu_two W p (Tb1 u1) cpu_xC0 J B) /\ (pNat J /\ pNat B) $)
+  (hs: $ G -> E. s3 a64_arith r s3 J (a64_wrap (pMul (x_reg r J) (x_reg r B))) $)
+  (hx: $ G /\ a64_arith r s J (a64_wrap (pMul (x_reg r J) (x_reg r B))) -> abl_go N X (pAdd p u4) s k $): $ G -> abl_go N X p r k $;
+--| What the mask to `M` bits leaves of a product
+theorem abl_downProd (V M S U: class): $ ((pNat V /\ pNat M) /\ pNat U) /\ (paRem V (pow2 M) U /\ abl_down (a64_wrap V) M S) -> S = U $;
+--| `bMul`: the result `U` of the op comes to `D`
+theorem abl_toMul (G: wff) (N X V E L T Q D I Y Z A B U: class) (r k: set) {m: set}
+  (hr: $ G -> (abl_clear Q D /\ (abl_has L Q r k Y A /\ abl_has L Q r k Z B)) /\ (sx_isNat Z /\ (sx_isNat I /\ yb_bits (natv I) U)) $)
+  (hu: $ G -> paRem (pMul A B) (pow2 (natv I)) U $)
+  (hx: $ G /\ (abl_spare (natv D) r m /\ x_reg m (natv D) = U) -> abl_does N X V E L T sx_Nil m k $):
+  $ G -> abl_does N X V E L T (bl_to Q D (sx_bMul I Y Z)) r k $;

@@ -3,7 +3,6 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (logic nat peano logic cong) congr-lemmas)
 		(only (model amd64 mem sem) bkM-nat bkM-lt bkM-mul)
 		(backend object proof tac)
 		(only (backend object proof simtac) V mps congr elim)
@@ -15,7 +14,6 @@
 		(define F (unit "backend/collector/proof/cells"))
 		(import-unit F backend/collector/proof/facts:F)
 		(import-unit F logic/nat/peano/ops/summand:F)
-		(define F (congr-lemmas F '((cgc_fills 2 #t))))
 		(define eight `(La1i ,(bkM-nat 8)))
 
 		# --A word with a content is an object's address or that of a block
@@ -44,7 +42,7 @@
 		(theorem F cgs_objI ((I class) (v k r b s d set)) #"~ v = mz /\ pr v (yo_object k r b s d) e. I -> cgc_obj I v r b s d"
 			(named `(iand anl (!! xPut c ,V (sylc xElL (Lsyl xEq2 (Lsyl xEq1 (opsSym anr))) anlr)))))
 		(theorem F cgs_soundAt ((I class) (bound o x k r b s d set))
-			#"cgc_sound I -> pr o x e. I -> E. k E. r E. b E. s E. d (x = yo_object k r b s d /\ (cgc_fills s r /\ (o = mz \/ ~ (r = mz /\ b = mz))))"
+			#"cgc_sound I -> pr o x e. I -> E. k E. r E. b E. s E. d (x = yo_object k r b s d /\ (cgc_fills s r /\ (o = mz <-> (r = mz /\ b = mz))))"
 			(named `(Lsyl ,(inst '(o x)) anr)))
 		(theorem F cgs_objOf ((I class) (bound v e r b s d set)) #"cgc_sound I -> pr v e e. I /\ ~ v = mz -> E. r E. b E. s E. d cgc_obj I v r b s d"
 			`(exp (Lmpd ,(mps '(!! cgs_soundAt v e k r1 b1 s1 d1) 'anl 'anrl) ,(elim '(k r1 b1 s1 d1)
@@ -56,9 +54,8 @@
 					`(!! opsUse x (La1i ,(pS V V V V V)) (Lmpd ,(mps '(!! cgs_soundAt v x k1 r1 b1 s1 d1) (up 3) '(sylc xElL (Lsyl xEq2 (opsSym anr)) anlr))
 						,(elim '(k1 r1 b1 s1 d1) `(iand
 							(mpbird ,(congr 'congr_cgc_fills s r) ,(fst (snd (at 4 4))))
-							(Lmpd ,(snd (snd (at 4 4))) (eord
-								(exp (sylc absurd ,(fst `(Lsyl (!! cgi_objHas k) ,(at 5 1))) anr))
-								(exp (mpbird (noteqd (aneqd (Lsyl Teqeq1 (Lsyl ,r anl)) (Lsyl Teqeq1 (Lsyl ,b anl)))) anr)))))))))))))
+							(mpbird (noteqd (aneqd (Lsyl Teqeq1 ,r) (Lsyl Teqeq1 ,b)))
+								(mtd ,(fst `(Lsyl (!! cgi_objHas k) ,(at 4 1))) (bi2d ,(snd (snd (at 4 4)))))))))))))))
 
 		# --Where the word below octet 0 and the 2 parts of an object are in its tile
 		(theorem F cgs_region_ ((V R B Q N H class)) #"obl_region V R B Q N /\ (pNat H /\ pAdd H u8 = V) -> (pNat H /\ pNat u8) /\ (~ paLT H Q /\ ~ paLT (pAdd Q N) (pAdd H u8))" (proof (by lia :cert (#false (((0 1) (2 -1)) ((2 1) (1 -1)))))))

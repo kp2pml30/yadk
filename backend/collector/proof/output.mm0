@@ -1,0 +1,23 @@
+import "export/lower.mm0";
+import "../../object/proof/heads.mm0";
+import "../../object/proof/newfits.mm0";
+import "../../object/proof/blocks.mm0";
+--| What the lowering takes, by its own tests, and what it gives
+def cgp_tests (R P: class): wff = $ (cg_sane R = sx_True /\ cg_numbered R (cg_program_g P) = sx_True) /\
+  ((ol_starts P = sx_True /\ ol_fits_all P = sx_True) /\ cg_fits_all (cg_program_ss P) P = sx_True) $;
+def cgp_info (P: class): class = $ sx_program (cg_program_n P) (cg_program_ss P) (cg_program_ps P) $;
+def cgp_out (R P: class): class = $ sx_Cons (cg_start R) (list_append (cg_blocks (cgp_info P) P)
+  (list_append (cg_triples (cg_program_ps P) (cg_program_i P) (cg_program_g P)) (cg_collector R (cg_program_g P)))) $;
+theorem cgp_takes (R P B: class): $ sx_isRoom R /\ sx_isList sxt_OBlock P -> cg_program R P = sx_Some B -> cgp_tests R P /\ B = cgp_out R P $;
+theorem cgp_infoTy (P: class): $ sx_isList sxt_OBlock P -> sx_isProgram (cgp_info P) /\ sx_isNat (cg_program_g P) $;
+theorem cgp_outTy (R P: class): $ sx_isRoom R /\ sx_isList sxt_OBlock P -> sx_isList sxt_BBlock (cgp_out R P) $;
+theorem cgp_fewer (R P: class): $ (sx_isRoom R /\ sx_isList sxt_OBlock P) /\ cg_numbered R (cg_program_g P) = sx_True ->
+  paLT (natv (list_len (cgp_out R P))) (natv (sx_arg1 R)) $;
+--| The program `X` has the blocks `Y` from number `N` on: the start is block 0, then come the blocks of the program, 3 for each pair of
+--| types and those of the collector
+def cgp_from (X N Y: class) (.i .v: set): wff = $ A. i A. v (pr i v e. sxd_prog Y -> pr (pAdd N i) v e. sxd_prog X) $;
+theorem cgp_fromAt (X N Y: class) {i v: set}: $ cgp_from X N Y -> pr i v e. sxd_prog Y -> pr (pAdd N i) v e. sxd_prog X $;
+theorem cgp_places (R P: class): $ sx_isRoom R /\ sx_isList sxt_OBlock P ->
+  (pr mz (sxd_block (cg_start R)) e. sxd_prog (cgp_out R P) /\ cgp_from (cgp_out R P) (ms mz) (cg_blocks (cgp_info P) P)) /\
+  (cgp_from (cgp_out R P) (natv (cg_program_i P)) (cg_triples (cg_program_ps P) (cg_program_i P) (cg_program_g P)) /\
+    cgp_from (cgp_out R P) (natv (cg_program_g P)) (cg_collector R (cg_program_g P))) $;

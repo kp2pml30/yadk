@@ -1,0 +1,29 @@
+import "casts.mm0";
+import "export/lower.mm0";
+import "../../object/proof/low.mm0";
+--| The types of the values that the collector looks at, and all others
+def cgr_isAny (.t: set): class = $ {t | t = yo_any} $;
+def cgr_notAny (.t: set): class = $ {t | ~ t = yo_any} $;
+--| `F` counts the types of `Q` in the list `T`: from its value at a position to that at the next one
+def cgr_rank (Q T F: class) (.j .t .x: set): wff = $
+  abp_ybMap F /\ A. j A. t A. x ((pr j t e. T /\ pr j x e. F) -> pr (ms j) (ws_if (t e. Q) (ms x) x) e. F) $;
+--| `H` has a value of the lowered type for each of the types `T`
+def cgr_values (P L T H: class) (.j .t .u .v .w .n .s .k: set): wff = $
+  (abp_ybMap H /\ (A. j A. t (pr j t e. T -> E. u E. w (pr j (pr u w) e. H /\ obl_low t u)) /\ A. j A. v (pr j v e. H -> E. t pr j t e. T))) /\
+  A. j A. u A. w (pr j (pr u w) e. H -> yb_bits u40 w /\
+    (A. n (u = yb_bv n -> yb_bits n w) /\ A. s (u = yb_code s -> E. k yb_blockAt P L s w k))) $;
+--| The word of the value at a position whose type is in `Q` is at the place from `X` on that `F` says
+def cgr_filed (U X Q T F H: class) (.j .t .x .u .w: set): wff = $
+  A. j A. t A. x A. u A. w ((pr j t e. T /\ t e. Q) /\ (pr j x e. F /\ pr j (pr u w) e. H) ->
+    mem_raw_loadRel U (pAdd X (pMul u8 x)) u8 w) $;
+--| All places from `X` on that `F` says are addresses
+def cgr_spots (X F: class) (.j .x: set): wff = $
+  pNat X /\ A. j A. x (pr j x e. F -> pNat x /\ yb_bits u40 (pAdd X (pMul u8 x))) $;
+--| `S` is what follows in `T` from the position `D` on
+def cgr_tail (S T D: class) (.j .t: set): wff = $ A. j A. t (pNat j -> (pr j t e. S <-> pr (pAdd D j) t e. T)) $;
+theorem cgr_tailAll (T: class): $ cgr_tail T T mz $;
+theorem cgr_tailEnd (T: class) (d j t: set) {i: set}: $ (cgr_tail mz T d /\ pNat d) /\ (pNat j /\ pr j t e. T) -> paLT j d $;
+theorem cgr_tailCons (V M T: class) (d: set) {j t y: set} (hV: $ xSet V $):
+  $ cgr_tail (sxd_cons V M) T d /\ pNat d -> pr d V e. T /\ cgr_tail M T (ms d) $;
+theorem cgr_rankIn (Q T F: class) {j t x: set}: $ cgr_rank Q T F -> (pr j t e. T /\ pr j x e. F) /\ t e. Q -> pr (ms j) (ms x) e. F $;
+theorem cgr_rankOut (Q T F: class) {j t x: set}: $ cgr_rank Q T F -> (pr j t e. T /\ pr j x e. F) /\ ~ t e. Q -> pr (ms j) x e. F $;

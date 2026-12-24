@@ -16,9 +16,9 @@ def cgm_halves (C S B O P Q T: class) (.j: set): wff = $
 def cgm_used (I: class) (x .v .r .b .s .d .q .n: set): wff = $
   E. v E. r E. b E. s E. d E. q E. n ((cgc_obj I v r b s d /\ obl_region v r b q n) /\ seq_win q n x) $;
 --| `E` has the counts of each object, and each place from `O` to `P` that is of none
-def cgm_counts (E I O P: class) (.v .r .b .s .d .h .i .x: set): wff = $
+def cgm_counts (E I O P: class) (.v .r .b .s .d .h .i: set): wff = $
   A. v A. r A. b A. s A. d (cgc_obj I v r b s d -> E. h (cgc_headAt E v h /\ cgc_head r b h)) /\
-  A. i (pNat i /\ (~ paLT i O /\ paLT i P) -> E. x bytes_at E i x \/ cgm_used I i) $;
+  A. i (pNat i /\ (~ paLT i O /\ paLT i P) -> mem_raw_readable E i u1 \/ cgm_used I i) $;
 --| The first word of the memory is `O`, and that at `Q` is `B`. What is behind it is 0, and so is the other half
 def cgm_page (E S B O Q T: class) (.n: set): wff = $
   (mem_raw_readable E B u10000 /\ (cgc_word E B O /\ cgc_word E Q B)) /\
@@ -45,6 +45,9 @@ def cgm_lowered (Y S T: class): class = $
   pr (sxd_from1 (sxd_ty (obl_sig S))) (sxd_term (cg_term Y T (ol_params S (sx_B1 sx_Z)))) $;
 def cgm_matched (X Y Z: class) (.i .w .s .t: set): wff = $ A. i A. w (pr i w e. yod_prog X -> E. s E. t (
   (obl_typedBlock s t /\ cg_fits (sx_arg2 Y) t = sx_True) /\ (w = obl_blockOf s t /\ pr (ms i) (cgm_lowered Y s t) e. Z))) $;
+--| `Y` has the types of the parameters of each block of `X` by its number
+def cgm_typed (X Y: class) (.n .s .k: set): wff = $ A. n A. s A. k (sx_isNat n /\ sx_isList__OTy s ->
+  pr (natv n) (pr (sxd_from1 (yod_ty s)) k) e. yod_prog X -> cg_types (sx_arg2 Y) n = s) $;
 def cgm_blocksAt (Z N B: class) (.i .h: set): wff = $ A. i A. h (pr i h e. sxd_elems B -> pr (pAdd N i) (sxd_block h) e. Z) $;
 def cgm_compiled (X Y Z R N: class): wff = $ (cgm_matched X Y Z /\ pr mz (sxd_block (cg_start R)) e. Z) /\
   ((sx_isProgram Y /\ sx_isNat N) /\ (cgm_blocksAt Z (natv (nat_inc (sx_arg1 Y))) (cg_triples (sx_arg3 Y) (nat_inc (sx_arg1 Y)) N) /\

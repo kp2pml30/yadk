@@ -31,6 +31,9 @@
 			# a shift by 64 or more gives 0
 			(define-fn (ab-shl (m Nat) (k Nat) (y Nat) (n Nat) (x Nat)) (List Ins)
 				(if (nat-lt k 64) (ab-get y (ab-shift m k (ab-mask n (ab-put x)))) (ab-raw '(Cons #x6A (Cons 0 Nil)) (ab-pop x 'Nil))))
+			# z to rcx by MOV rcx, rax, y in rax, then the octets O, whose result is in rax
+			(define-fn (ab-wide-op (o (List Nat)) (n Nat) (y Nat) (z Nat) (x Nat)) (List Ins)
+				(ab-get z (ab-raw '(Cons #x48 (Cons #x8B (Cons #xC8 Nil))) (ab-get y (ab-raw o (ab-mask n (ab-put x)))))))
 			# system call C on names, by rdi, rsi and rdx
 			(define-fn (ab-sys (c Nat) (f Nat) (p Nat) (n Nat) (x Nat)) (List Ins)
 				(ab-push f (ab-raw '(Cons #x5F Nil) (ab-push p (ab-raw '(Cons #x5E Nil) (ab-push n
@@ -48,6 +51,15 @@
 					(('bTrunc n y) (ab-get y (ab-mask n (ab-put x))))
 					(('bShl n k y) (ab-shl #xE0 k y n x))
 					(('bLshr k y) (ab-shl #xE8 k y 64 x))
+					# IMUL rax, rcx
+					(('bMul n y z) (ab-wide-op '(Cons #x48 (Cons #x0F (Cons #xAF (Cons #xC1 Nil)))) n y z x))
+					# MOV edx, 0; DIV rcx; for the rest MOV rax, rdx
+					(('bDivu y z)
+						(ab-wide-op '(Cons #xBA (Cons 0 (Cons 0 (Cons 0 (Cons 0 (Cons #x48 (Cons #xF7 (Cons #xF1 Nil)))))))) 64 y z x))
+					(('bRemu y z)
+						(ab-wide-op
+							'(Cons #xBA (Cons 0 (Cons 0 (Cons 0 (Cons 0 (Cons #x48 (Cons #xF7 (Cons #xF1 (Cons #x48 (Cons #x8B (Cons #xC2 Nil)))))))))))
+							64 y z x))
 					(('bLoad y k)
 						(match k
 							((or 'Z ('B1 _)) (ab-get y (ab-raw '(Cons #x0F (Cons #xB6 (Cons #x00 Nil))) (ab-put x))))

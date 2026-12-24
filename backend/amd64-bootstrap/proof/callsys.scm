@@ -230,7 +230,7 @@
 		# a call at `p` to `q` is an ELF step with its event
 		(theorem F abp_scGo0 ((N V class) (p r k q s m e set))
 			#"xSet V -> elf_image k N = V -> x_trap V p q -> elf_syscall k r s m e -> elf_image m N = V -> pr (elf_state p r k) (pr e (elf_state q s m)) e. elf_step N"
-			(let* ((ws `((va ,(up 4)) (sa (La1i ,set3)) (ta (La1i (xSetP xSetS ,set3))) (pa (La1i xSetS)) (ra (La1i xSetS))
+			(with-dummies (dd) (let* ((ws `((va ,(up 4)) (sa (La1i ,set3)) (ta (La1i (xSetP xSetS ,set3))) (pa (La1i xSetS)) (ra (La1i xSetS))
 						(ka (La1i xSetS)) (ea (La1i xSetS)) (ua (La1i ,set3)) (qa (La1i xSetS)) (rb (La1i xSetS)) (kb (La1i xSetS))))
 					(d (+ 4 (length ws)))
 					(w (λ (x) (at d (+ 5 (- (length ws) (length (memq x (map car ws))))))))
@@ -245,7 +245,7 @@
 								,(to (w 'va) `(mEqTrd ,(img 'ka) ,(at d 1))))
 							(orld ,(ex '(qa rb kb) `(iand ,(to (w 'ua) (st 'qa 'rb 'kb))
 								(iand (orrd (iand ,trap ,sys)) (mEqTrd ,(img 'kb) (mEqTrd ,(at d 4) (opsSym ,(w 'va))))))))))))))
-				`(exp @ exp @ exp @ exp ,(uses ws `(Lsyl (!! xRelI sa ta ,set3 (xSetP xSetS ,set3)) ,body)))))
+				`(exp @ exp @ exp @ exp ,(uses ws `(Lsyl (!! xRelI sa ta ,set3 (xSetP xSetS ,set3)) ,body))))))
 		(theorem F pub abp_scGo ((N V class) (p r k s m e set))
 			#"pNat p -> xSet V -> elf_image k N = V -> abp_cSys V p -> elf_syscall k r s m e -> elf_image m N = V -> pr (elf_state p r k) (pr e (elf_state (pAdd p u2) s m)) e. elf_step N"
 			(let* ((h (λ (i) `(Lsyl ,(if (= i 1) (up 5) (at 5 (- i 1))) anl)))

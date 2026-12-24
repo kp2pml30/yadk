@@ -77,6 +77,8 @@ done
 erase() { echo "(block a () (ghost) (pre #\"true\") $1)" >"$s/checked"; "$lisp" -I . cmd/yair-erase.scm "$s/checked" "$s/raw" 2>"$s/err"; }
 erase '(let x (const 64 #x1F)) (jump-indirect x (x) thm)' || fail "the eraser refuses a good block"
 [[ $(<"$s/raw") == '(block a () (let x (const 64 31)) (jump-indirect x (x)))' ]] || fail "erased: $(<"$s/raw")"
+erase '(let x (int_mul a b)) (let y (int_divu x b thm)) (let z (int_remu x b thm)) (linux_amd64_exit z)' || fail "the eraser refuses arithmetic"
+[[ $(<"$s/raw") == '(block a () (let x (int_mul a b)) (let y (int_divu x b)) (let z (int_remu x b)) (linux_amd64_exit z))' ]] || fail "erased: $(<"$s/raw")"
 erase '(let y (cast (code any) x thm)) (any-write-octets 8 x y y thm) (ref_new x y (ok (x) () thm) (fail () (g) thm))' || fail "the eraser refuses objects"
 [[ $(<"$s/raw") == '(block a () (let y (cast (code any) x)) (any-write-octets 8 x y y) (ref_new x y (ok (x)) (fail ())))' ]] || fail "erased: $(<"$s/raw")"
 end='(linux_amd64_exit x)'
@@ -84,6 +86,8 @@ while read -r items; do
 	! erase "$items" || fail "the eraser takes $items"
 	grep -q 'yair-erase: ' "$s/err" || fail "the eraser on $items: $(<"$s/err")"
 done <<END
+(let x (int_divu a b)) $end
+(let x (int_mul a b thm)) $end
 (branch c ($end) ($end) ((z)) junk)
 (branch c ($end) ($end) ($end))
 (branch c ($end) ($end)) $end

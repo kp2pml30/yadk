@@ -8,7 +8,7 @@ theorem abl_cellApart (X Y: class): $ (pNat X /\ pNat Y) /\ ~ X = Y ->
 theorem abl_cellGet (K Y X M: class): $ pNat Y /\ mem_raw_storeRel K (abp_cell Y) u8 X M -> mem_raw_loadRel M (abp_cell Y) u8 X $;
 theorem abl_cellKeep (K Y X M Z U: class): $ ((pNat Y /\ pNat Z) /\ ~ Z = Y) /\ mem_raw_storeRel K (abp_cell Y) u8 X M ->
   mem_raw_loadRel K (abp_cell Z) u8 U -> mem_raw_loadRel M (abp_cell Z) u8 U $;
---| A word fits a cell, and the code stays as it is
+--| A word fits a cell, without the code in memory
 theorem abl_cellPut (N Y X: class) (k: set) {m: set}: $ ((pNat Y /\ paLT Y u2000) /\ x_word X) /\
   (mem_raw_readable k u10000000 u10000 /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) ->
-  E. m (mem_raw_storeRel k (abp_cell Y) u8 X m /\ elf_image m N = elf_image k N) $;
+  E. m mem_raw_storeRel (elf_data k N) (abp_cell Y) u8 X m $;

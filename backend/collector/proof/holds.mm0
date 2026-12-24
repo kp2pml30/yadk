@@ -1,0 +1,9 @@
+import "casts.mm0";
+--| The body op by op as in `walk.mm0`, where the environment is known only by what it has: `N` is `G` with the value `V` at `A`
+def cgr_named (G N A V: class) (.b .v: set): wff = $ pr A V e. N /\ A. b A. v (~ b = A /\ pr b v e. G -> pr b v e. N) $;
+theorem cgr_namedAt (G N A V B W: class) {b v: set} (hB: $ xSet B $) (hW: $ xSet W $):
+  $ cgr_named G N A V -> ~ B = A /\ pr B W e. G -> pr B W e. N $;
+theorem cgr_letAt (P L R X F J U Y: class) (m g c: set) {n b v a: set} (hX: $ xSet X $) (hF: $ xSet F $) (hJ: $ xSet J $)
+  (hU: $ xSet U $) (hY: $ xSet Y $): $ yb_layout P L /\ obl_does P L F g m U Y ->
+    A. n (cgr_named g n X (pr U Y) -> cgr_goes P L R m n J c) -> cgr_goes P L R m g (yb_let X F J) c $;
+theorem cgr_neLt (A B: class): $ pNat B /\ (paLT A B \/ paLT B A) -> ~ A = B $;

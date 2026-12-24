@@ -1,0 +1,17 @@
+import "holds.mm0";
+import "places.mm0";
+--| The words of the values `H` of the types `T` are in the memory `U`: those of `any`s from `X` on, the others from `O` on
+def cgr_stored (P L U X O T F K H: class): wff = $ cgr_values P L T H /\
+  ((cgr_rank cgr_isAny T F /\ (cgr_spots X F /\ cgr_filed U X cgr_isAny T F H)) /\
+    (cgr_rank cgr_notAny T K /\ (cgr_spots O K /\ cgr_filed U O cgr_notAny T K H))) $;
+--| `Y` is the place at the position `D`, and the name `Z` has it
+def cgr_spot (F X D Y: class) (.x: set): wff = $ E. x (pr D x e. F /\ Y = pAdd X (pMul u8 x)) $;
+def cgr_points (G Z F X D: class) (.y: set): wff = $ E. y (yb_at G Z (yb_bv u40) y /\ cgr_spot F X D y) $;
+--| The block that loads the roots before the position `D`, whose name is to be `I`: those before it have their names
+def cgr_loading (G D I X O F K H A B W: class) (.j .k .v: set): wff = $
+  ((pNat D /\ (sx_isNat I /\ natv I = pAdd (Tb0 (Tb1 u1)) D)) /\ (cgr_points G (Tb1 u1) F X D /\ cgr_points G u4 K O D)) /\
+  (((yb_at G u1 (yb_bv u40) A /\ yb_at G u2 (yb_bv u40) B) /\ (yb_at G (Tb1 u2) (yb_bv u40) W /\ yb_at G mz (yb_bv u40) u8)) /\
+    A. j A. k A. v (((pNat j /\ paLT j D) /\ k = pAdd (Tb0 (Tb1 u1)) j) /\ pr j v e. H -> pr k v e. G)) $;
+--| All ops of `cg_loads S I J`, if `S` is what is left of `T`: the run goes on in `J` with a name for each value
+def cgr_loadsGo (P L R M X O T F K H A B W J C S: class) (.d .i .g: set): wff = $ A. d A. i A. g (
+  cgr_loading g d i X O F K H A B W /\ cgr_tail (yod_ty S) T d -> cgr_goes P L R M g (sxd_term (cg_loads S i J)) C) $;

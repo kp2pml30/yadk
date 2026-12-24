@@ -159,14 +159,14 @@
 						(exp (sylc absurd (Lsyl anl anlr) (Lsyl cgp_hitsSome anr)))
 						(exp (mEqTrd (Lsyl anr anlr) (opsSym anrr)))))))))))))))))
 
-		(def F local cgp_takes ((R B K C N class) (dummy x y set)) wff #"A. x (seq_win B K x -> E. y (pr x y e. R /\ seq_win C N y))")
-		(theorem F cgp_takesAt ((R B K C N class) (bound x y set)) #"cgp_takes R B K C N -> seq_win B K x -> E. y (pr x y e. R /\ seq_win C N y)" (named '(!! eal x)))
+		(def F local cgp_fitsIn ((R B K C N class) (dummy x y set)) wff #"A. x (seq_win B K x -> E. y (pr x y e. R /\ seq_win C N y))")
+		(theorem F cgp_fitsInAt ((R B K C N class) (bound x y set)) #"cgp_fitsIn R B K C N -> seq_win B K x -> E. y (pr x y e. R /\ seq_win C N y)" (named '(!! eal x)))
 		(theorem F cgp_mapOnto ((R B K C N class))
-			#"(pNat N /\ (pNat B /\ cgp_inj R)) /\ cgp_takes R B K C N -> cgp_onto (cgp_map R B K C N) N K"
+			#"(pNat N /\ (pNat B /\ cgp_inj R)) /\ cgp_fitsIn R B K C N -> cgp_onto (cgp_map R B K C N) N K"
 			`(Lsyl (!! cgp_ontoI j x y) (iand
 				(Lsyl ,(all '(j x y) `(exp (exp (Lsyl (bi2i mSetEq) ,(mps 'seq_unique '(Lsyl (!! cgp_mapSeq p q r t) anll) '(Lsyl (bi2i xEdge) anlr) '(Lsyl (bi2i xEdge) anr)))))) anl)
 				(!! iald x (exp (!! opsUseNat p (sylc pAddNat ,(pth 'anl 'anl 'anr 'anl) (Lsyl indNatCv anrl)) (Lmpd
-					,(mps '(!! cgp_takesAt p y) '(Lsyl anr anll) `(!! xPut j ,V (iand
+					,(mps '(!! cgp_fitsInAt p y) '(Lsyl anr anll) `(!! xPut j ,V (iand
 						(mpbird (Lsyl (aneqd (Lsyl bFin (bi1i mSetEq)) word_ltCongL) anr) (Lsyl anr anll))
 						(mEqTrd (Lsyl Taddeq2 anr) (opsSym (Lsyl anrr anl))))))
 					(!! opsElim y (exp (Lmpd anrr (!! eximd j (exp (iand anrl (Lsyl (bi1i xEdge) (Lsyl (bi2i (!! cgp_mapAt y)) (iand anrl (orld
@@ -183,8 +183,8 @@
 
 		# --The object `V` has the `M` octets at `U`, and its copy those at `Q`; `W`, which has none, is to have it at `G`
 		(def F local cgr_none ((F W class) (dummy n set)) wff #"~ E. n pr W n e. F")
-		(def F local cgr_put ((F W G V R B Q M class) (dummy n set)) wff #"E. n (pr V n e. F /\ cgc_tile n R B Q M) \/ V = W /\ Q = G")
-		(def F local cgr_row ((I F W G V Q M U R B S D class)) wff #"(cgc_obj I V R B S D /\ cgc_tile V R B U M) /\ cgr_put F W G V R B Q M")
+		(def F local cgr_source ((F W G V R B Q M class) (dummy n set)) wff #"E. n (pr V n e. F /\ cgc_tile n R B Q M) \/ V = W /\ Q = G")
+		(def F local cgr_row ((I F W G V Q M U R B S D class)) wff #"(cgc_obj I V R B S D /\ cgc_tile V R B U M) /\ cgr_source F W G V R B Q M")
 		(def F local cgr_piece ((I F W G V Q M U class) (dummy r b s d set)) wff #"E. r E. b E. s E. d cgr_row I F W G V Q M U r b s d")
 		(def F local cgr_at ((I F W G X Y class) (dummy v q m u i set)) wff
 			#"E. v E. q E. m E. u E. i (cgr_piece I F W G v q m u /\ (word_below m i /\ (pAdd q i = X /\ pAdd u i = Y)))")
@@ -192,7 +192,7 @@
 		(define F (congr-lemmas F '((cgr_none 2 #t) (cgr_piece 8 #t) (cgr_at 6 #t))))
 		(define ctx (str inv #" /\ cgr_none F W"))
 		(theorem F cgr_noneE ((F W class) (bound n set)) #"cgr_none F W -> ~ E. n pr W n e. F" 'Lid)
-		(theorem F cgr_putE ((F W G V R B Q M class) (bound n set)) #"cgr_put F W G V R B Q M -> E. n (pr V n e. F /\ cgc_tile n R B Q M) \/ V = W /\ Q = G" 'Lid)
+		(theorem F cgr_putE ((F W G V R B Q M class) (bound n set)) #"cgr_source F W G V R B Q M -> E. n (pr V n e. F /\ cgc_tile n R B Q M) \/ V = W /\ Q = G" 'Lid)
 		(theorem F cgr_pieceE ((I F W G V Q M U class) (bound r b s d set)) #"cgr_piece I F W G V Q M U -> E. r E. b E. s E. d cgr_row I F W G V Q M U r b s d" 'Lid)
 		(theorem F cgr_pieceI ((I F W G V Q M U class) (bound r b s d set)) #"cgr_row I F W G V Q M U r b s d -> cgr_piece I F W G V Q M U" (named (ex '(r b s d) 'Lid)))
 		(theorem F cgr_atE ((I F W G X Y class) (bound v q m u i set))
@@ -294,8 +294,8 @@
 							(iand (Lsyl anl anlr) (opsSym anrr)))))))))))
 		(define old-half #"((pNat O /\ pNat N) /\ pAdd O N = P)")
 		(define some #"E. y (cgr_at I F W G x y /\ seq_win O N y)")
-		(theorem F cgr_putOld ((F W G V R B Q M class) (bound n set)) #"pr V n e. F /\ cgc_tile n R B Q M -> cgr_put F W G V R B Q M" (named '(orld (!! iex n))))
-		(theorem F cgr_putNew ((F W G R B M class)) #"cgr_put F W G W R B G M" (named '(ax_mp tru (orrd (La1i (iani mEqId mEqId))))))
+		(theorem F cgr_putOld ((F W G V R B Q M class) (bound n set)) #"pr V n e. F /\ cgc_tile n R B Q M -> cgr_source F W G V R B Q M" (named '(orld (!! iex n))))
+		(theorem F cgr_putNew ((F W G R B M class)) #"cgr_source F W G W R B G M" (named '(ax_mp tru (orrd (La1i (iani mEqId mEqId))))))
 		(theorem F cgr_natG ((U L C A I F O P T E X Y S G class)) (str inv " -> pNat G") (named '(Lsyl (!! eex k (Lsyl anl anll)) (!! cgi_free k))))
 		(theorem F cgr_takeOld ((U L C A I F O P T E X Y S G W N class) (bound v n r b s d q m x y u l h g j set))
 			(str "(" ctx #") /\ " old-half #" -> cgc_copy I F v n r b s d q m /\ seq_win q m x -> " some)

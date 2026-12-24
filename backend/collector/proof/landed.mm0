@@ -1,0 +1,7 @@
+import "mapped.mm0";
+import "walk.mm0";
+--| The first block of the program, entered with an arena from `P` to `Q`: the program at its start is there too, and its ghost has
+--| the rest of the memory
+theorem cgp_landed (X Y Z R L D P Q: class) (m b: set) (hP: $ xSet P $) (hQ: $ xSet Q $): $ cgm_matched X Y Z -> b ec. yo_start (yod_prog X) ->
+  cgp_arena m L (natv (sx_arg1 R)) (natv (sx_arg2 R)) P Q ->
+    cgr_ok Z D (cgm_rel R Y L) u1 m (sxd_from1 (cgr_w P (cgr_w Q mz))) b $;

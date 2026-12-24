@@ -30,7 +30,7 @@
 
 		# --The names of the store after an op
 		(theorem F cgf_opE ((P F H M G V I N E class) (bound n x set))
-			#"yo_op P F H M G V I N E -> (yo_valueOp P H F G V \/ E. n E. x (F = yb_const n x /\ (yb_bits n x /\ V = pr (yb_bv n) x)) \/ yb_int F G V) /\ (I = H /\ (N = M /\ E = mz)) \/ yo_objectOp H F G V I /\ (N = M /\ E = mz) \/ (mem_raw_op F G M V N /\ E = mz \/ linux_amd64_op F G M V N E) /\ I = H"
+			#"yo_op P F H M G V I N E -> (yo_valueOp P H F G V \/ E. n E. x (F = yb_const n x /\ (yb_bits n x /\ V = pr (yb_bv n) x)) \/ yb_int F G V) /\ (I = H /\ (N = M /\ E = mz)) \/ yo_objectOp H F G V I /\ (N = M /\ E = mz) \/ (mem_raw_op F G M V N /\ E = mz \/ (linux_amd64_op F G M V N E \/ wasip1_op F G M V N E)) /\ I = H"
 			'Lid)
 		(theorem F cgf_domSelf ((H I class)) #"I = H -> cgf_domIn I H" (all '(o) '(!! eximd e xElR)))
 		(theorem F cgf_opDom ((P M N E class) (f h g v i set)) #"yo_op P f h M g v i N E -> cgf_domIn i h"
@@ -55,10 +55,7 @@
 							,(mps '(!! cgf_toAt o v k r b s d t) '(Lsyl anrr anl) '(Lsyl (bi2i (bitr cgf_turnAt cgf_turnAt)) anr)))))
 						anrl))))
 
-		# --Ops on memory and system calls
-		(theorem F cgf_opMem ((P F H M G V N class)) #"mem_raw_op F G M V N -> yo_op P F H M G V H N mz" (named `(orrd (iand (orld (iand Lid ,same)) ,same))))
-		(theorem F cgf_opSys ((P F H M G V N E class)) #"linux_amd64_op F G M V N E -> yo_op P F H M G V H N E" (named `(orrd (iand (orrd Lid) ,same))))
-		# F is such an op for the ghost: so it is for the program
+		# --Ops on memory and system calls: F is one for the ghost, so it is for the program
 		(theorem F cgf_memToo ((F G2 M2 V2 N2 P H M G V I N E class)) #"mem_raw_op F G2 M2 V2 N2 -> yo_op P F H M G V I N E -> mem_raw_op F G M V N"
 			(let ((case `(exp ,(fst (mps 'obp_opMemE (fst 'anr) (at 3 1))))))
 				`(exp (Lmpd (Lsyl (!! cgf_memE a p k b x) anl) ,(elim '(a p k b x) `(Lmpd ,(snd 'anr) (eord (eord ,case ,case) ,case)))))))
@@ -66,6 +63,9 @@
 			(let* ((case (λ (d is) (fst (mps 'obp_opSysE is (at d 1))))) (call `(exp ,(case 4 (fst 'anr)))))
 				`(exp (Lmpd (Lsyl (!! cgf_sysE f a n1 j p c r) anl) ,(elim-in '(n1 c r) `(eord
 					,(elim '(f a j p) `(Lmpd ,(snd 'anr) (eord ,call ,call))) (exp ,(case 3 (fst 'anr)))))))))
+		(theorem F cgf_fdToo ((F G2 M2 V2 N2 E2 P H M G V I N E class)) #"wasip1_op F G2 M2 V2 N2 E2 -> yo_op P F H M G V I N E -> wasip1_op F G M V N E"
+			(let ((case `(exp ,(fst (mps 'obp_opFdE (fst 'anr) (at 3 1))))))
+				`(exp (Lmpd (Lsyl (!! cgf_fdE f a n1 j p c r) anl) ,(elim '(f a n1 j p c r) `(Lmpd ,(snd 'anr) (eord ,case ,case)))))))
 
 		# --The program and the ghost before an op
 		(def F cgf_near ((A W H M G I N T class)) wff #"(cgf_heap A H I /\ cgf_bounded H) /\ (obl_split N M W /\ (cgf_env A G T /\ abp_ybMap G))")
@@ -86,7 +86,10 @@
 		(define (go-out w-set j-set y-set d-set) `(!! cgf_goOut w j y d ,w-set ,j-set ,y-set ,d-set))
 		(theorem F pub cgf_opGo ((A W P class) (f h m g i n t v o u e set) (bound w j y d set))
 			(string-append near #" -> yo_op P f h m g v o u e -> E. w E. j E. y E. d ((v = mz <-> w = mz) /\ yo_op P f i n t w j y d)")
-			(let ((out (λ (j-set d-set none op) `(Lsyl ,(go-out V j-set V d-set) (iand ,none ,op)))))
+			(let* ((out (λ (j-set d-set none op) `(Lsyl ,(go-out V j-set V d-set) (iand ,none ,op))))
+					(call (λ (go same-env to-op) `(exp (Lmpd ,(mps `(!! ,go a c q) (in 4 raw) 'anr) ,(apart (elim '(a c q)
+						(out V V `(ibid (exp (sylc absurd ,(at 7 5) anr)) (exp (sylc absurd ,(pth 'anl 'anr 'anl) anr)))
+							`(Lsyl ,to-op ,(mps same-env (in 6 env) (snd 'anr)))))))))))
 				`(exp (Lmpd (Lsyl (!! cgf_opE k x) anr) (eord (eord
 					(exp (Lmpd ,(mps '(!! cgf_pureSim k x a) (in 2 `(iand ,sim ,env)) (fst 'anr)) ,(elim '(a)
 						(out V Z `(Lsyl cgf_valNone ,(fst 'anr)) (snd 'anr)))))
@@ -94,10 +97,8 @@
 						(out V Z `(Lsyl cgf_valNone ,(pth 'anr 'anl 'anl)) (snd 'anr))))))
 					(exp (Lmpd ,(fst 'anr) (eord
 						(exp (Lmpd ,(mps '(!! cgf_memGo c) (in 3 raw) (fst 'anr)) ,(elim '(c)
-							(out V Z '(La1i Lbiid) `(Lsyl cgf_opMem ,(mps 'cgf_memEnv (in 4 env) 'anr))))))
-						(exp (Lmpd ,(mps '(!! cgf_sysGo a c q) (in 3 raw) 'anr) ,(apart (elim '(a c q)
-							(out V V `(ibid (exp (sylc absurd ,(at 6 4) anr)) (exp (sylc absurd ,(pth 'anl 'anr 'anl) anr)))
-								`(Lsyl cgf_opSys ,(mps 'cgf_sysEnv (in 5 env) (snd 'anr))))))))))))))))
+							(out V Z '(La1i Lbiid) `(Lsyl obp_opMem ,(mps 'cgf_memEnv (in 4 env) 'anr))))))
+						(exp (Lmpd anr (eord ,(call 'cgf_sysGo 'cgf_sysEnv 'obp_opSys) ,(call 'cgf_fdGo 'cgf_fdEnv 'obp_opFd))))))))))))
 
 		(theorem F cgf_backOut ((A W P V O Z J Y D class) (f h m g w j y d set) (bound v o z set) (hV #"xSet V") (hO #"xSet O") (hZ #"xSet Z"))
 			#"((yo_op P f h m g V O Z D /\ cgf_val A V w) /\ ((cgf_heap A O J /\ cgf_bounded O) /\ obl_split Y Z W)) /\ (j = J /\ (y = Y /\ d = D)) -> E. v E. o E. z ((yo_op P f h m g v o z d /\ cgf_val A v w) /\ ((cgf_heap A o j /\ cgf_bounded o) /\ obl_split y z W))"
@@ -108,8 +109,10 @@
 			# facts: 1 the op of the program, 2 that of the ghost, 3 its kind
 			(let* ((old (λ (d p) `(Lsyl ,p ,(up d)))) (out (λ (op val heap bounded split eqs) `(Lsyl (!! cgf_backOut v o z ,V ,V ,V) (iand (iand (iand ,op ,val) (iand (iand ,heap ,bounded) ,split)) ,eqs))))
 					(own (λ (d) `(Lsyl cgf_envTurn ,(old d env)))) (kind (λ (d . path) (apply pth (cons (at d 3) path))))
-					(raw-out (λ (op to-op to-val d-is) (out `(Lsyl ,to-op (Lsyl anl ,op)) `(Lsyl ,to-val (Lsyl anl ,op)) (old 5 heap) (old 5 bounded) `(Lsyl anr ,op)
-						`(iand ,(kind 5 'anr) (iand ,same ,d-is))))))
+					(raw-out (λ (d to-op to-val d-is) (out `(Lsyl ,to-op ,(fst 'anr)) `(Lsyl ,to-val ,(fst 'anr)) (old d heap) (old d bounded) (snd 'anr)
+						`(iand ,(kind d 'anr) (iand ,same ,d-is)))))
+					(call (λ (back too same-env to-op to-val)
+						`(exp (Lmpd ,(mps `(!! ,back c) (old 5 raw) (mps too 'anr (at 5 1)) (mps same-env (own 5) 'anr)) ,(elim '(c) (raw-out 6 to-op to-val same)))))))
 				`(exp (Lmpd (Lsyl (!! cgf_opE k x) anr) (eord (eord
 					(exp (Lmpd ,(mps '(!! cgf_pureSim k x a) (old 3 turned) (fst 'anr)) ,(elim '(a)
 						(out (snd 'anr) `(Lsyl (bi2i cgf_valTurn) ,(fst 'anr)) (old 4 heap) (old 4 bounded) (old 4 split) (kind 4 'anr)))))
@@ -120,6 +123,6 @@
 							(mps 'cgf_boundedDom `(Lsyl cgf_opDom ,(snd 'anr)) (old 4 bounded)) (old 4 split) `(iand ,same ,(kind 4 'anr)))))))
 					(exp (Lmpd ,(fst 'anr) (eord
 						(exp (Lmpd ,(mps '(!! cgf_memBack c) (old 4 raw) (mps 'cgf_memToo (fst 'anr) (at 4 1)) (mps 'cgf_memEnv (own 4) (fst 'anr))) ,(elim '(c)
-							(raw-out 'anr 'cgf_opMem 'cgf_memVal (snd (at 5 4))))))
-						(exp (Lmpd ,(mps '(!! cgf_sysBack c) (old 4 raw) (mps 'cgf_sysToo 'anr (at 4 1)) (mps 'cgf_sysEnv (own 4) 'anr)) ,(elim '(c)
-							(raw-out 'anr 'cgf_opSys 'cgf_sysVal same))))))))))))))
+							(raw-out 5 'obp_opMem 'cgf_memVal (snd (at 5 4))))))
+						(exp (Lmpd anr (eord ,(call 'cgf_sysBack 'cgf_sysToo 'cgf_sysEnv 'obp_opSys 'cgf_sysVal)
+							,(call 'cgf_fdBack 'cgf_fdToo 'cgf_fdEnv 'obp_opFd 'cgf_fdVal))))))))))))))

@@ -1,0 +1,16 @@
+import "../../../model/linux/elf.mm0";
+import "../../../model/yair/bottom/example.mm0";
+import "exist.mm0";
+--| The memory `D` with the code of `N` octets that `K` has
+def abp_back (K N D: class) (.i .b: set): class = $ relationClass i b (
+  seq_win u400000 N i /\ bytes_at K i b \/ ~ seq_win u400000 N i /\ bytes_at D i b) $;
+theorem abp_dataAt (K N: class) (i b: set): $ bytes_at (elf_data K N) i b <-> bytes_at K i b /\ ~ seq_win u400000 N i $;
+--| What is mapped without the code is outside of it
+theorem abp_dataWin (K N A W: class) (i: set): $ mem_raw_readable (elf_data K N) A W /\ seq_win A W i -> ~ seq_win u400000 N i $;
+--| A load and a store without the code are the same with it, and the store keeps the code
+theorem abp_dataLoad (K N A W X: class): $ mem_raw_loadRel (elf_data K N) A W X -> mem_raw_loadRel K A W X $;
+theorem abp_dataStore (N A W X: class) (k d: set) {m: set}: $ mem_raw_storeRel (elf_data k N) A W X d ->
+  E. m (mem_raw_storeRel k A W X m /\ elf_image m N = elf_image k N) $;
+--| So is an instruction of `cpu_ins`
+theorem abp_dataIns (V P R N Q S: class) (k d: set) {m: set}: $ cpu_ins V P R (elf_data k N) Q S d ->
+  E. m (cpu_ins V P R k Q S m /\ elf_image m N = elf_image k N) $;
