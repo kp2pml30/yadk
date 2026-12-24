@@ -1,5 +1,8 @@
 import "collecting.mm0";
 import "heaped.mm0";
+import "divided.mm0";
+import "emptied.mm0";
+import "swapped.mm0";
 --| After a collection of `I`, with the halves changed: the output is at `n`, the copies end at `g` and the free part at `D`. `M` is the
 --| memory of the program; `i`, `a` and `m` are the store, the addresses and the memory of the new ghost, `f` its names, and `e` has all
 --| that is the collector's own. `U` is the collector's memory from before, with `T` at `B`
@@ -8,7 +11,7 @@ def cgd_free (M U L C S A I O P T X R Z n g D: class) (.f .i .a .m .e .w: set): 
   (cgm_both M U O P T (pAdd T S) X (pAdd (pMul u8 R) u8) n w /\ cgc_sent w L f X Z R)) $;
 --| So it is once the 2 words are stored that `cg_end` changes, `T` at `B` and `B` at the end `D` of the free part. Besides
 --| `cgm_ready` the free part from `P` to `Q` is 0 before the collection, and the object 0 of `I` has no octets
-axiom cgd_settled (M W W2 U L C S A I B O P Q T X R Z g D: class) (u: set) {k v n: set}:
+theorem cgd_settled (M W W2 U L C S A I B O P Q T X R Z g D: class) (u: set) {k v n: set}:
   $ (((cgm_ready W L C S A I B O P Q T X R Z /\ E. k (obl_space W P k /\ pAdd P k = Q)) /\ cgd_void I) /\
       (mem_raw_storeRel W Q u8 mz W2 /\ mem_raw_storeRel W2 B u8 T U)) /\
     (cgm_collected M W2 L C S A I B O P T X R Z u g /\ (pNat D /\ (~ paLT D g /\ ~ paLT (pAdd T S) (pAdd D u8)))) ->
