@@ -232,4 +232,6 @@ YA_ELAB=$lisp YA_PROVE=$prove bash "$t/prem/check.sh"
 YA_PROVE=$prove bash "$t/wasmcc-check.sh"
 # yaircc.sh: its translation and refusals, the backend's ELFs on the CPU; its end to end runs with YAIRCC_E2E=1
 YA_ELAB=$lisp YA_PROVE=$prove bash "$t/yair/check.sh" ${YAIRCC_E2E:+--e2e}
+# the collector: its ELFs on the CPU, with 3 policies of when it runs
+bash backend/collector/tests/check.sh "$lisp"
 echo OK
