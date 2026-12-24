@@ -1,5 +1,5 @@
 import "widen.mm0";
-import "cause.mm0";
+import "rows.mm0";
 --| The events of the interface `Q1`, `R1` are none of those of the linked machine
 def yl_ownEvents (Q1 R1 Q R: class) (.e: set): wff = $ A. e (yl_eventOf Q1 R1 e -> ~ yl_low Q R e) $;
 --| Until a run of `T` from `Y`, a state with its history below, is in `Z`, it is not undefined and the history `V` above explains it
@@ -22,6 +22,22 @@ def yl_does (P T P2 N Q R K: class) (.b .c .h .m .g .j .e .u .l .s .x .y: set): 
 def yl_links (P1 P2 N1 X1 Q1 R1 C1 N X Q R: class): wff = $
   yl_names P1 P2 N1 X1 Q1 R1 N X Q R /\ (yl_ownEvents Q1 R1 Q R /\
     yl_does (yl_lo P1 P2 N) (yl_loStep P1 P2 N X Q R) P2 N1 Q1 R1 (yl_cause Q1 R1 C1)) $;
+--| The same where the import says exactly what is next: `C1` has the rows of the events outside, `B1` those of the answers
+def yl_linksRows (P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R: class): wff = $
+  yl_names P1 P2 N1 X1 Q1 R1 N X Q R /\ (yl_ownEvents Q1 R1 Q R /\
+    yl_does (yl_lo P1 P2 N) (yl_loStep P1 P2 N X Q R) P2 N1 Q1 R1 (yl_rows Q1 R1 C1 B1)) $;
+theorem yl_linksAre (P1 P2 N1 X1 Q1 R1 C1 N X Q R: class) {k: set}:
+  $ yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R <-> yl_linksRows P1 P2 N1 X1 Q1 R1 (yl_any C1) {k | T.} N X Q R $;
+theorem yl_linkRows (P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R M Y O S: class)
+  (links: $ yl_linksRows P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R $)
+  (part: $ yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $)
+  (safe: $ yl_safe (yl_start P1 M) (yl_step P1 M Y O S) $):
+  $ refines (yl_traces (yl_or P1 P2) N X Q R) (yl_img (yl_rows Q1 R1 C1 B1) (yl_traces P1 M Y O S)) $;
+theorem yl_linkSafeRows (P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R M Y O S: class)
+  (links: $ yl_linksRows P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R $)
+  (part: $ yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $)
+  (safe: $ yl_safe (yl_start P1 M) (yl_step P1 M Y O S) $):
+  $ yl_safe (yl_start (yl_or P1 P2) N) (yl_loStep P1 P2 N X Q R) $;
 --| The linking theorem: what the linked program does, `P1` with the interface in place of `P2` explains. `P1` is proved with the
 --| interface `M`, `Y`, `O`, `S` that it knows; of what else `P2` calls it has to know nothing
 theorem yl_link (P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S: class)

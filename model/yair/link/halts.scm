@@ -137,7 +137,7 @@
 		(define LO "(yl_loStep P1 P2 N X Q R)")
 		(define ANS "(yl_answers (yl_lo P1 P2 N) R1 K c h m g q)")
 		(define ALL "P1 P2 N1 X1 Q1 R1 N X Q R K H")
-		(define GIVE (str "((ylLinks P1 P2 N1 X1 Q1 R1 N X Q R K /\\ yl_safe " UST " " UP ") /\\ ((yl_returns (yl_lo P1 P2 N) " LO " P2 N1 Q1 R1 K H /\\ yl_owns K Q1 R1) /\\ yl_above K H G))"))
+		(define GIVE (str "((ylLinks P1 P2 N1 X1 Q1 R1 N X Q R K /\\ yl_safe " UST " " UP ") /\\ ((yl_returns (yl_lo P1 P2 N) " LO " P2 N1 Q1 R1 K H /\\ yl_owns K Q1 mz) /\\ yl_above K H G))"))
 		(define (links p) (fst p))
 		(define (names-in p) (fst (fst (fst p))))
 		(define (events-in p) (fst (fst (snd (fst (fst p))))))
@@ -210,7 +210,7 @@
 														(Lsyl (bi2i hlHeldAt) (iand
 															(Lsyl ylRunI (iand (iand ,(fst (at 7 2)) (orrd (iand ,(at 7 5) ,(at 7 4)))) (iand ,(fst (vy 7)) anr)))
 															(Lsyl hlInI (iand anr (Lmpd
-																(iand (sylc xElL (Lsyl xEq1 (opsSym ,(at 7 4))) (Lsyl (ylOwnsE ,V) (iand ,(owns-in (lk 7)) (iand ,(uk 7) ,(at 7 3))))) ,(lh 7))
+																(iand (sylc xElL (Lsyl xEq1 (opsSym ,(at 7 4))) (Lsyl (ylOwnsE ,V) (iand ,(owns-in (lk 7)) (iand ,(uk 7) (Lsyl (ylEvQ ,at-set) ,(snd (fst (snd (at 7 2))))))))) ,(lh 7))
 																(Lsyl (!! hlAboveE q l) ,(above-in (lk 7))))))))
 														,(ex '(h m g c w q)
 															`(iand
@@ -338,18 +338,28 @@
 								(sylc xElL (opsSym ,(cong2 (at 4 2) (at 4 4))) ,(fst (fst (fst (up 4))))))
 							(Lsyl ylMem (iand ,(at 4 4) ,(snd (fst (fst (up 4)))))))
 						(mpbird (Lsyl congr_yl_rel ,(iands same same same (at 4 1) (at 4 3))) ,(snd (snd (fst (up 4)))))))))))))
-		(define given `(La1i (iani (iani (ylLinksOf links) (!! yl_widenSafe b s c k part ,names ,start safe)) (iani (iani returns yl_ownsCause) above))))
-		(theorem F pub yl_haltsLink ((P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S G H class) (links #"yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R")
+		(theorem F hlCalls ((Q R C B class)) #"yl_owns (yl_rows Q R C B) Q mz" (named '(!! ax_gen u (!! ax_gen l (!! ax_gen e yl_rowsCall2)))))
+		(theorem F hlReturnsK ((P T P2 N Q R J K H class)) #"J = K -> (yl_returns P T P2 N Q R J H <-> yl_returns P T P2 N Q R K H)" (proof (by congr)))
+		(theorem F hlAboveK ((J K H G class)) #"J = K -> (yl_above J H G <-> yl_above K H G)" (proof (by congr)))
+		(define given `(La1i (iani (iani (ylLinksOf links) (!! yl_widenSafe b s c k part ,names ,start safe)) (iani (iani returns hlCalls) above))))
+		(theorem F pub yl_haltsRows ((P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R M Y O S G H class) (links #"yl_linksRows P1 P2 N1 X1 Q1 R1 C1 B1 N X Q R")
 				(part #"yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R)") (safe #"yl_safe (yl_start P1 M) (yl_step P1 M Y O S)")
-				(returns #"yl_returns (yl_lo P1 P2 N) (yl_loStep P1 P2 N X Q R) P2 N1 Q1 R1 (yl_cause Q1 R1 C1) H")
-				(early #"yl_early H") (above #"yl_above (yl_cause Q1 R1 C1) H G") (halts #"yl_halts (yl_start P1 M) (yl_step P1 M Y O S) G"))
+				(returns #"yl_returns (yl_lo P1 P2 N) (yl_loStep P1 P2 N X Q R) P2 N1 Q1 R1 (yl_rows Q1 R1 C1 B1) H")
+				(early #"yl_early H") (above #"yl_above (yl_rows Q1 R1 C1 B1) H G") (halts #"yl_halts (yl_start P1 M) (yl_step P1 M Y O S) G"))
 			#"yl_halts (yl_start (yl_or P1 P2) N) (yl_loStep P1 P2 N X Q R) H"
-			(named `(!! hlHalts a x (yl_linkSafe links part safe) (inotda
+			(named `(!! hlHalts a x (yl_linkSafeRows links part safe) (inotda
 				,(uses '(t) `(Lsyl (!! ylStartRel t) (iand (La1i (ax_mp links anl)) ,(fst 'anl)))
 					(wits `((v ,(pS V nil-set)))
 						`(sylc absurd
 							(Lmpd (iand ,(fst (at 2 1)) anr) (La1i (ax_mp (!! yl_haltsWiden b s c k part ,names ,start safe halts) hlHaltsE)))
 							(Lsyl (!! run_endlessSim z v1 y w t1 (!! hlStep z v1 y w t1)) (iand ,given
 								(iand ,(snd (up 2)) (Lsyl (bi2i hlJAt) (orld (Lsyl hlStart (iand
-									(iand (La1i (iani ylCauseNil (ax_mp early anl))) ,(at 2 1)) (iand ,(snd (fst (up 2))) anr)))))))))))))))
+									(iand (La1i (iani yl_rowsNil2 (ax_mp early anl))) ,(at 2 1)) (iand ,(snd (fst (up 2))) anr)))))))))))))))
+		(theorem F pub yl_haltsLink ((P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S G H class) (links #"yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R")
+				(part #"yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R)") (safe #"yl_safe (yl_start P1 M) (yl_step P1 M Y O S)")
+				(returns #"yl_returns (yl_lo P1 P2 N) (yl_loStep P1 P2 N X Q R) P2 N1 Q1 R1 (yl_cause Q1 R1 C1) H")
+				(early #"yl_early H") (above #"yl_above (yl_cause Q1 R1 C1) H G") (halts #"yl_halts (yl_start P1 M) (yl_step P1 M Y O S) G"))
+			#"yl_halts (yl_start (yl_or P1 P2) N) (yl_loStep P1 P2 N X Q R) H"
+			(named '(yl_haltsRows (ax_mp links (bi1i (!! yl_linksAre k))) part safe (ax_mp returns (bi1i (ax_mp yl_causeIs hlReturnsK))) early
+				(ax_mp above (bi1i (ax_mp yl_causeIs hlAboveK))) halts)))
 ))

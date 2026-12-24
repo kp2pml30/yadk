@@ -1,0 +1,32 @@
+import "cause.mm0";
+--| What a library does outside, exactly. `C` holds `<f, <d, e>>`: after the call `f` and the events `d` below since then, the next one
+--| below may be `e`. `B` says the same of the answer `e`. An edge goes between 2 of `<<u, l>, d>`, a history above, one below and what is
+--| new below since the last event above
+def yl_rowsEdge (Q R C B: class) (.v .w .u .l .d .e .f .t: set): class = $ relationClass v w (E. u E. l E. d E. e (v = pr (pr u l) d /\ (
+  ((yl_eventOf Q mz e \/ yl_eventOf mz R e /\ A. f A. t (u = pr f t -> pr f (pr d e) e. B)) /\ w = pr (pr (pr e u) l) mz \/
+    ~ yl_eventOf Q R e /\ w = pr (pr (pr e u) (pr e l)) mz) \/
+  E. f E. t ((u = pr f t /\ pr f (pr d e) e. C) /\ w = pr (pr u (pr e l)) (pr e d))))) $;
+def yl_rowsAt (Q R C B: class) (.y .z: set): class = $ {y | E. z (z = pr (pr mz mz) mz /\ io_chain z (yl_rowsEdge Q R C B) y)} $;
+def yl_rows (Q R C B: class) (.w .d .y: set): class = $ {w | E. d E. y (y = pr w d /\ y ec. yl_rowsAt Q R C B)} $;
+--| `yl_cause` is the case where what happened since the call doesn't count and any answer may come
+def yl_any (C: class) (.w .f .d .e: set): class = $ {w | E. f E. d E. e (w = pr f (pr d e) /\ pr f e e. C)} $;
+--| Without what happened since the call, rows are a list of causes
+def yl_flat (C: class) (.w .f .d .e: set): class = $ {w | E. f E. d E. e (w = pr f e /\ pr f (pr d e) e. C)} $;
+theorem yl_causeIs (Q R C: class) {k: set}: $ yl_cause Q R C = yl_rows Q R (yl_any C) {k | T.} $;
+theorem yl_rowsFlat (Q R C B: class) (u l: set): $ pr u l e. yl_rows Q R C B -> pr u l e. yl_cause Q R (yl_flat C) $;
+theorem yl_flatAny (C: class) (f e: set): $ pr f e e. yl_flat (yl_any C) -> pr f e e. C $;
+--| How the 3 parts grow
+theorem yl_rowsIn (Q R C B: class) (u l d: set): $ pr (pr u l) d e. yl_rowsAt Q R C B -> pr u l e. yl_rows Q R C B $;
+theorem yl_rowsNil (Q R C B: class): $ pr (pr mz mz) mz e. yl_rowsAt Q R C B $;
+theorem yl_rowsCall (Q R C B E: class) (u l d: set) (hE: $ xSet E $):
+  $ pr (pr u l) d e. yl_rowsAt Q R C B /\ yl_eventOf Q mz E -> pr (pr (pr E u) l) mz e. yl_rowsAt Q R C B $;
+theorem yl_rowsKeeps (Q R C B: class) (u l d e: set):
+  $ pr (pr u l) d e. yl_rowsAt Q R C B /\ ~ yl_eventOf Q R e -> pr (pr (pr e u) (pr e l)) mz e. yl_rowsAt Q R C B $;
+theorem yl_rowsMore (Q R C B E: class) (f t l d: set) (hE: $ xSet E $):
+  $ pr (pr (pr f t) l) d e. yl_rowsAt Q R C B /\ pr f (pr d E) e. C -> pr (pr (pr f t) (pr E l)) (pr E d) e. yl_rowsAt Q R C B $;
+theorem yl_rowsAnswer (Q R C B E: class) (f t l d: set) (hE: $ xSet E $):
+  $ pr (pr (pr f t) l) d e. yl_rowsAt Q R C B /\ (yl_eventOf mz R E /\ pr f (pr d E) e. B) -> pr (pr (pr E (pr f t)) l) mz e. yl_rowsAt Q R C B $;
+--| The same of the pairs
+theorem yl_rowsNil2 (Q R C B: class): $ pr mz mz e. yl_rows Q R C B $;
+theorem yl_rowsCall2 (Q R C B: class) (u l e: set): $ pr u l e. yl_rows Q R C B /\ yl_eventOf Q mz e -> pr (pr e u) l e. yl_rows Q R C B $;
+theorem yl_rowsKeeps2 (Q R C B: class) (u l e: set): $ pr u l e. yl_rows Q R C B /\ ~ yl_eventOf Q R e -> pr (pr e u) (pr e l) e. yl_rows Q R C B $;
