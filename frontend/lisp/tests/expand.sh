@@ -26,6 +26,7 @@ done <frontend/lisp/tests/refused.txt
 ((wrong == 0)) || fail "$wrong of $count texts are not refused as they should"
 echo "expand: $count texts are refused with their lines: OK"
 
+[[ -z ${2:-} || -d $lower/frontend/lisp/lower ]] || fail "no frontend/lisp/lower in $lower"
 [[ -d $lower/frontend/lisp/lower ]] || { echo "expand: no frontend/lisp/lower in $lower, so no ELFs"; exit 0; }
 # build NAME: programs/NAME.scm as $dir/NAME
 build() {

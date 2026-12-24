@@ -86,7 +86,7 @@
 				((failed) () "" "cannot read" read-all) (((65) failed (66)) () "AB" "" (do (<- a (read 5)) (<- b (read 5)) (<- c (read 5)) (when-do (equal? b '(Err io)) (write (cadr a)) (write (cadr c)))))
 				(() (0) "" "cannot write" (print "AB")) (() (1) "A" "cannot write" (print "AB")) (() (1) "AC" "" (do (<- r (write #u8(65 66))) (when-do (equal? r '(Err io)) (write #u8(67))))) (() (0) "" "" (write #u8()))
 				# the end with a message, and errors
-				(() () "A" "no" (do (write #u8(65)) (fail "no") (write #u8(66)))) (() () "A" "e" (do (write #u8(65)) (error "e"))) (() () "A" #f (do (write #u8(65)) (car 5))) (() () "A" #f (do (write #u8(65)) 5))
+				(() () "A" "no" (do (write #u8(65)) (fail "no") (write #u8(66)))) (() () "A" "e" (do (write #u8(65)) (error "e"))) (() () "A" #f (do (write #u8(65)) (car 5))) (() () "A" #f (do (write #u8(65)) (car '(5))))
 				(((65)) () "" #f (read 0)) (((65)) () "" #f (read -1)) (((65)) () "" #f (read 'a)) (() () "" #f (write '(65))) (() () "" #f (fail 'a)) (() () "" #f (op 'other 1)) (() () "" #f 5) (() () "" "" (pure 5))))
 
 		# (OUTPUT END OUTPUT2 END2 E DEFINITION ...): where ya-lisp differs, how the program ends by the machine and how with ya-lisp today.

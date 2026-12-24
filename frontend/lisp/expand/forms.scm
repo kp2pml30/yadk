@@ -12,18 +12,22 @@
 				syntax-rules do))
 		(define core-forms (map (lambda (s) (cons (string->symbol (str "#" s)) s)) '(quote lambda if letrec seq)))
 		(define lambda-forms (list 'lambda 'case-lambda (string->symbol "#lambda")))
-		# the outermost scope
 		(define start
-			(append (map (lambda (s) (list s 'prim s)) primitives)
-				(append (map (lambda (s) (list s 'form s)) forms) (map (lambda (e) (list (car e) 'form (car e))) core-forms))))
+			(outermost
+				(append (map (lambda (s) (list s 'prim s)) primitives)
+					(append (map (lambda (s) (list s 'form s)) forms) (map (lambda (e) (list (car e) 'form (car e))) core-forms)))))
 
 		# -- Expressions of the core
 		(define (prim name . es) (cons 'call (cons (list 'var name) es)))
 		(define (quoted x) (list 'quote x))
 		(define false (quoted #f))
+		# the #f that FORM gives where nothing is taken
+		(define (nothing form c) (list 'quote #f (car c) form))
 		(define (simple? e) (memq (car e) '(var quote)))
+		# E, a var or a constant, if it is no #f, else REST
+		(define (this-or e rest) (cond ((eq? (car e) 'var) (list 'if e e rest)) ((cadr e) e) (else rest)))
 		(define (complaint text) (prim 'error (quoted text)))
-		(define (conjunction es) (if (null? (cdr es)) (car es) (list 'if (car es) (conjunction (cdr es)) false)))
+		(define (conjunction es no) (if (null? (cdr es)) (car es) (list 'if (car es) (conjunction (cdr es) no) no)))
 		(define (either es) (if (null? (cdr es)) (car es) (list 'if (car es) (quoted #t) (either (cdr es)))))
 		(define (joined a b) (if (and (eq? (car a) 'quote) (eq? (car b) 'quote)) (quoted (cons (cadr a) (cadr b))) (prim 'cons a b)))
 		# (K OUTS C') for variables of our own, which no form can name
@@ -60,10 +64,20 @@
 		(define (bindings x c)
 			(map (lambda (b) (let ((l (peel b))) (if (and (list? l) (= (length l) 2)) l (wrong (at b c) "not a name and a value where a name is bound")))) (list-of x c)))
 		(define (names-of ps) (let ((ps (peel ps))) (cond ((pair? ps) (cons (car ps) (names-of (cdr ps)))) ((null? ps) '()) (else (list ps)))))
+		# the names XS with the one in front of X
+		(define (with-first x xs) (if (and (pair? x) (name? (car x)) (not (any (lambda (y) (same? y (peel (car x)))) xs))) (cons (peel (car x)) xs) xs))
 		(define (receiver? l c) (and (pair? (cdr l)) (word? (cadr l) '=> c)))
 
-		(define (ends-with-else? xs c)
-			(if (pair? (cdr xs)) (ends-with-else? (cdr xs) c) (let ((l (peel (car xs)))) (and (pair? l) (word? (car l) 'else c)))))
+		# a constant that E may give, as far as its forms show, or #f
+		(define (constant-of e)
+			(case (car e)
+				((quote) e)
+				((if) (or (constant-of (caddr e)) (constant-of (cadddr e))))
+				((seq letrec) (constant-of (caddr e)))
+				((call) (and (eq? (car (cadr e)) 'lambda) (constant-of (caddr (cadr e)))))
+				(else #f)))
+		(define (small-integer? x) (and (integer? x) (<= -536870912 x) (<= x 536870911)))
+		(define (compared? x) (or (symbol? x) (null? x) (eq? x #t) (eq? x #f) (small-integer? x)))
 
 		# C at the place of D
 		(define (placed-as d c) (context (car d) (cadr c) (cdr (cdr c))))
@@ -91,7 +105,9 @@
 						((<= (length l) 2) l)
 						(else (wrong d (str "nothing is mutated, so a field has no modifier: " (spelled (peel (car l)))))))))
 			(define (among xs ys why) (map (lambda (x) (if (any (lambda (y) (same? x y)) ys) x (wrong c (str why (spelled x))))) xs))
-			(let* ((x (shape x 4 #f c)) (type (plain (cadr x))) (maker (peel (caddr x))) (test (cadddr x)) (fields (map field (cdr (cdr (cdr (cdr x))))))
+			(define (constructor m)
+				(if (or (not m) (name? m) (and (pair? m) (list? m) (all name? m))) m (wrong c "not a constructor of a record")))
+			(let* ((x (shape x 4 #f c)) (type (plain (cadr x))) (maker (constructor (peel (caddr x)))) (test (cadddr x)) (fields (map field (cdr (cdr (cdr (cdr x))))))
 					(names (map (lambda (f) (peel (car f))) fields))
 					(taken (if (pair? maker) (among (map peel (cdr maker)) names "the constructor takes what is no field: ") names))
 					(names (among names taken "a field that the constructor does not take: ")))
@@ -134,7 +150,7 @@
 				(case form
 					((quote) (quoted (plain (cadr (shape x 2 2 c)))))
 					((lambda) (let ((x (shape x 3 #f c))) (make-lambda (cadr x) (cdr (cdr x)) c)))
-					((if) (let ((l (all-of (cdr (shape x 3 4 c)) c))) (list 'if (car l) (cadr l) (if (null? (cdr (cdr l))) false (caddr l)))))
+					((if) (let ((l (all-of (cdr (shape x 3 4 c)) c))) (list 'if (car l) (cadr l) (if (null? (cdr (cdr l))) (nothing 'if c) (caddr l)))))
 					((seq) (cons 'seq (all-of (cdr x) c)))
 					((begin) (sequence (cdr (shape x 2 #f c)) c))
 					((let)
@@ -158,19 +174,19 @@
 								(body (cdr (cdr x)) d))))
 					((letrec*)
 						(let* ((x (shape x 3 #f c)) (bs (bindings (cadr x) c)) (d (bind-names (map car bs) c)))
-							(within (map (lambda (b) (list (out-name (car b) d) #f (cadr b))) bs) d (lambda (c) (body (cdr (cdr x)) c)))))
+							(within (map (lambda (b) (definition (car b) #f (cadr b) d)) bs) d (lambda (c) (body (cdr (cdr x)) c)))))
 					((cond) (clauses (cdr (shape x 2 #f c)) c))
 					((case)
 						(let ((x (shape x 2 #f c))) (naming 'key (expand (cadr x) c) c (lambda (key c) (cases key (cdr (cdr x)) c)))))
-					((and) (if (null? (cdr (shape x 1 #f c))) (quoted #t) (conjunction (all-of (cdr x) c))))
+					((and) (if (null? (cdr (shape x 1 #f c))) (quoted #t) (conjunction (all-of (cdr x) c) (nothing 'and c))))
 					((or)
 						(let loop ((xs (cdr (shape x 1 #f c))) (c c))
 							(cond
 								((null? xs) false)
 								((null? (cdr xs)) (expand (car xs) c))
-								(else (naming 'it (expand (car xs) c) c (lambda (e c) (list 'if e e (loop (cdr xs) c))))))))
-					((when) (let ((x (shape x 3 #f c))) (list 'if (expand (cadr x) c) (sequence (cdr (cdr x)) c) false)))
-					((unless) (let ((x (shape x 3 #f c))) (list 'if (expand (cadr x) c) false (sequence (cdr (cdr x)) c))))
+								(else (naming 'it (expand (car xs) c) c (lambda (e c) (this-or e (loop (cdr xs) c))))))))
+					((when) (let ((x (shape x 3 #f c))) (list 'if (expand (cadr x) c) (sequence (cdr (cdr x)) c) (nothing 'when c))))
+					((unless) (let ((x (shape x 3 #f c))) (list 'if (expand (cadr x) c) (nothing 'unless c) (sequence (cdr (cdr x)) c))))
 					((case-lambda) (with-own '(arguments) c (lambda (outs d) (list 'lambda (car outs) (dispatch (cdr (shape x 2 #f c)) (list 'var (car outs)) d)))))
 					((quasiquote) (quasi (cadr (shape x 2 2 c)) 0 c))
 					((do) (steps (cdr (shape x 2 #f c)) c))
@@ -186,69 +202,76 @@
 				(let* ((d (bind-names (list name) c)) (out (out-name name d)))
 					(list 'letrec (list (list out (make-lambda (map car bs) xs d))) (cons 'call (cons (list 'var out) (all-of (map cadr bs) c))))))
 
-			# -- Definitions. 1 is `(OUT MAKE X)`: MAKE makes a lambda of the context, or is #f and the value is the form X
+			# -- Definitions. 1 is `(OUT NUMBER MAKE X)`: MAKE makes a lambda of the context, or is #f and the value is the form X
+			(define (definition name make x c) (list (out-name name c) (number name c) make x))
 
 			# the definitions that XS begin with, in the innermost scope of C, which gets their names: (K XS C DEFINITIONS)
 			(define (scan xs c k)
-				(let loop ((xs xs) (c c) (ds '()))
+				# USED has the names in front of the forms so far
+				(let loop ((xs xs) (c c) (ds '()) (used '()))
 					(if (null? xs) (k xs c (reverse ds))
-						(let* ((r (reveal (car xs) c)) (x (car r)) (d (cdr r)) (rest (cdr xs)))
+						(let* ((r (reveal (car xs) c)) (x (car r)) (d (cdr r)) (rest (cdr xs)) (used (with-first (peel (car xs)) used)))
+							(define (bound name d)
+								(if (any (lambda (u) (same? u (peel name))) used) (wrong (at name d) (str "used before its definition: " (spelled (peel name)))) (bind-name name d)))
 							(define (define-as name make value)
-								(let ((d (bind-name name d))) (loop rest d (cons (list (out-name name d) make value) ds))))
+								(let ((d (bound name d))) (loop rest d (cons (definition name make value d) ds) used)))
 							(case (form-of x d)
-								((begin) (loop (append (cdr (shape x 1 #f d)) rest) d ds))
+								((begin) (loop (append (cdr (shape x 1 #f d)) rest) d ds used))
 								((define)
 									(let* ((x (shape x 3 #f d)) (head (peel (cadr x))))
 										(if (pair? head)
 											(define-as (car head) (lambda (c) (make-lambda (cdr head) (cdr (cdr x)) (placed-as d c))) #f)
 											(let ((e (caddr (shape x 3 3 d)))) (define-as (cadr x) #f (put-at (place-of e (car d)) (peel e)))))))
 								((define-syntax)
-									(let* ((x (shape x 3 3 d)) (r (reveal (caddr x) d)) (name (peel (cadr x))) (named (bind-name (cadr x) (cdr r))))
+									(let* ((x (shape x 3 3 d)) (r (reveal (caddr x) d)) (name (peel (cadr x))) (named (bound (cadr x) (cdr r))))
 										(if (eq? (form-of (car r) (cdr r)) 'syntax-rules)
-											(loop rest (enter name (list 'macro (level d) name (make-rules (cdr (car r)) (cdr r))) named) ds)
+											(loop rest (enter name (list 'macro (level d) name (make-rules (cdr (car r)) (cdr r))) named) ds used)
 											(wrong d "define-syntax takes syntax-rules only"))))
 								((define-record-type)
 									(let next ((l (record x d)) (d d) (ds ds))
-										(if (null? l) (loop rest d ds)
-											(let ((d (bind-name (car (car l)) d))) (next (cdr l) d (cons (list (out-name (car (car l)) d) (cdr (car l)) #f) ds))))))
+										(if (null? l) (loop rest d ds used)
+											(let ((d (bound (car (car l)) d))) (next (cdr l) d (cons (definition (car (car l)) (cdr (car l)) #f d) ds))))))
 								(else (k xs c (reverse ds))))))))
 			# DS in groups, each `(LAMBDAS? (OUT E) ...)`: lambdas side by side see each other, a value sees what is before it
 			(define (layers ds c)
-				(define (lambda? d) (or (cadr d) (lambda-value? (caddr d) c)))
-				(define (made d c) (list (car d) (if (cadr d) ((cadr d) c) (expand (caddr d) c))))
+				(define (lambda? d) (or (caddr d) (lambda-value? (cadddr d) c)))
+				(define (made d c) (list (car d) (if (caddr d) ((caddr d) c) (expand (cadddr d) c))))
+				(define (before ds) (leave-late (if (null? ds) #f (cadr (car ds))) c))
 				(let loop ((ds ds))
 					(cond
 						((null? ds) '())
 						((lambda? (car ds))
 							(let split ((l ds) (group '()))
 								(if (and (pair? l) (lambda? (car l))) (split (cdr l) (cons (car l) group))
-									(let ((d (leave-late (map car l) c))) (cons (cons #t (map (lambda (x) (made x d)) (reverse group))) (loop l))))))
-						(else (cons (list #f (made (car ds) (leave-late (map car ds) c))) (loop (cdr ds)))))))
+									(let ((d (before l))) (cons (cons #t (map (lambda (x) (made x d)) (reverse group))) (loop l))))))
+						(else (cons (list #f (made (car ds) (before ds))) (loop (cdr ds)))))))
 			(define (within ds c k)
 				(foldr
 					(lambda (l e) (if (car l) (list 'letrec (cdr l) e) (list 'call (list 'lambda (list (car (cadr l))) e) (cadr (cadr l)))))
 					(k c) (layers ds c)))
 			(define (body xs c)
-				(scan xs (inside '() c)
+				(scan xs (inside c)
 					(lambda (xs d ds) (if (null? xs) (wrong c "a body without an expression") (within ds (placed-as c d) (lambda (c) (sequence xs c)))))))
 
 			# -- Choices
 			(define (clauses xs c)
-				(if (null? xs) false
+				(if (null? xs) (nothing 'cond c)
 					(let ((l (clause (car xs) c)) (d (at (car xs) c)))
 						(cond
 							((word? (car l) 'else d) (if (null? (cdr xs)) (sequence (cdr l) d) (wrong d "else before another clause")))
-							((null? (cdr l)) (naming 'it (expand (car l) d) c (lambda (e c) (list 'if e e (clauses (cdr xs) c)))))
+							((null? (cdr l)) (naming 'it (expand (car l) d) c (lambda (e c) (this-or e (clauses (cdr xs) c)))))
 							((receiver? l d)
 								(naming 'it (expand (car l) d) c
 									(lambda (e c) (list 'if e (list 'call (expand (caddr (shape l 3 3 d)) (placed-as d c)) e) (clauses (cdr xs) c)))))
 							(else (list 'if (expand (car l) d) (sequence (cdr l) d) (clauses (cdr xs) c)))))))
 			(define (cases key xs c)
-				(if (null? xs) false
+				(define (constant x d)
+					(let ((v (plain x))) (if (compared? v) v (wrong (at x d) "case takes no constant that eq? is false of, see equal?"))))
+				(if (null? xs) (nothing 'case c)
 					(let* ((l (clause (car xs) c)) (d (at (car xs) c)) (then (if (receiver? l d) (list 'call (expand (caddr (shape l 3 3 d)) d) key) (sequence (cdr l) d))))
 						(cond
 							((not (word? (car l) 'else d))
-								(let ((tests (map (lambda (x) (prim 'eq? key (quoted (plain x)))) (list-of (car l) d))))
+								(let ((tests (map (lambda (x) (prim 'eq? key (quoted (constant x d)))) (list-of (car l) d))))
 									(if (null? tests) (cases key (cdr xs) c) (list 'if (either tests) then (cases key (cdr xs) c)))))
 							((null? (cdr xs)) then)
 							(else (wrong d "else before another clause"))))))
@@ -265,7 +288,7 @@
 			# -- Lists with holes; X is in N quasiquotes more than there are commas around it
 			(define (quasi x n c)
 				(let* ((c (at x c)) (x (peel x)))
-					(define (marked? x w) (and (pair? x) (word? (car x) w c) (= (pairs x) 2)))
+					(define (marked? x w) (and (pair? x) (word? (car x) w c) (shape x 2 2 c)))
 					(define (kept n) (joined (quoted (plain (car x))) (quasi (cdr x) n c)))
 					(cond
 						((not (pair? x)) (quoted (plain x)))
@@ -287,18 +310,13 @@
 								(binding (action (caddr x) d) (list 'lambda (list (out-name (cadr x) inner)) (steps (cdr xs) (placed-as c inner))))))
 						((null? (cdr xs)) (action (car xs) c))
 						(else (binding (action (car xs) c) (with-own '(_) c (lambda (outs d) (list 'lambda outs (steps (cdr xs) d)))))))))
-			# X as a step, which is no action where it gives #f as nothing is taken
+			# X as a step
 			(define (action x c)
-				(let* ((r (reveal x c)) (x1 (car r)) (d (cdr r)) (form (form-of x1 d)))
-					(define (open? clauses) (and (pair? clauses) (not (ends-with-else? clauses d))))
-					(if
-						(case form
-							((when unless) #t)
-							((if) (= (pairs x1) 3))
-							((cond) (open? (cdr x1)))
-							((case) (and (pair? (cdr x1)) (open? (cdr (cdr x1)))))
-							(else #f))
-						(wrong d (str "no action where nothing is taken, see when-do: " form)) (expand x c))))
+				(let* ((e (expand x c)) (v (constant-of e)))
+					(cond
+						((not v) e)
+						((pair? (cddr v)) (wrong (cons (caddr v) (cdr c)) (str "no action where nothing is taken, see when-do: " (cadddr v))))
+						(else (wrong (at x c) "a constant is no action")))))
 			(list scan layers)))
 		(define scan (car knot))
 		(define layers (cadr knot))))

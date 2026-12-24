@@ -90,21 +90,21 @@
 					((null? l) (bad from "a #| without its |#"))
 					((starts? '(124 35) l) (skip line (cdr (cdr l)) k))
 					(else (block from (if (= (car l) 10) (+ line 1) line) (cdr l) k))))
-			# the datums up to a closing parenthesis, onto those of DS
-			(define (items from line l ds k)
+			# the datums up to a closing parenthesis, onto those of DS; NO-DOT is #f, or why there may be no dot
+			(define (items from line l no-dot ds k)
 				(skip line l
 					(lambda (line l)
 						(cond
 							((null? l) (bad from "a ( without its )"))
 							((= (car l) 41) (k (reverse ds) line (cdr l)))
 							((and (= (car l) 46) (not (and (pair? (cdr l)) (inner? (cadr l)))))
-								(if (null? ds) (bad line "a dot with nothing before it")
+								(if (or no-dot (null? ds)) (bad line (or no-dot "a dot with nothing before it"))
 									(datum line (cdr l)
 										(lambda (d line l)
 											(skip line l
 												(lambda (line l)
 													(if (and (pair? l) (= (car l) 41)) (k (reverse-onto ds (peel d)) line (cdr l)) (bad line "not 1 datum behind a dot"))))))))
-							(else (datum line l (lambda (d line l) (items from line l (cons d ds) k))))))))
+							(else (datum line l (lambda (d line l) (items from line l no-dot (cons d ds) k))))))))
 			# what is between two of the octet END, which L is behind the first of; the octets, the last first
 			(define (quoted end from line l out k)
 				(cond
@@ -148,7 +148,7 @@
 								(lambda (w rest)
 									(let ((c (character (cons (cadr l) w)))) (if c (k c (if (= (cadr l) 10) (+ line 1) line) rest) (bad line "no character behind #\\")))))))
 					((starts? '(117 56 40) l)
-						(items line line (cdr (cdr (cdr l))) '()
+						(items line line (cdr (cdr (cdr l))) "not only octets in #u8(" '()
 							(lambda (ds next l) (if (octets? ds) (k (list->bytevector ds) next l) (bad line "not only octets in #u8(")))))
 					((inner? (car l))
 						(word l
@@ -161,7 +161,7 @@
 						(if (null? l) (bad line "the file ends where a datum has to be")
 							(let ((c (car l)) (l (cdr l)))
 								(cond
-									((= c 40) (items line line l '() (lambda (ds next l) (k (at line ds) next l))))
+									((= c 40) (items line line l #f '() (lambda (ds next l) (k (at line ds) next l))))
 									((= c 41) (bad line "a ) without its ("))
 									((= c 39) (marked 'quote line l k))
 									((= c 96) (marked 'quasiquote line l k))

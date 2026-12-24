@@ -45,8 +45,11 @@ its name, unless a primitive or a variable around it has it; then it is `x~1`, `
 
 What the expander does today:
 
-- `if`, `cond` and `case` without an else, `when` and `unless` give `#f` when nothing is taken. As that is no action, each of these is
-  an error as a step of `do`; the library has `when-do`. It is a macro, as a procedure would make the action also where the test fails
+- `if`, `cond` and `case` without an else, `when` and `unless` give `#f` when nothing is taken. As that is no action, a step of `do`
+  that may give such a `#f`, or another constant, is an error. The expander looks through `begin`, `let`, `and`, `or` and the like, but
+  not into procedures. The library has `when-do`. It is a macro, as a procedure would make the action also where the test fails
+- `case` compares with `eq?`, so an integer outside of 30 bits, a text or a list among its constants is an error
+- A name in front of a form of a body or a file can't be defined behind it there: it would mean 2 things in 1 scope
 - `()` needs no quote
 - `letrec` binds lambdas only
 - `letrec*`, and definitions in a body, follow the rule of the top level: in the order of the text, lambdas side by side see each
@@ -59,6 +62,17 @@ What the expander does today:
 - A name that a macro defines out of its own template is not seen outside. For a macro to define `main`, it has to be given the name
 - An error of the expander ends the program with `error: FILE:LINE: REASON`; the errors are not results
 - A text with `"`, `\` or octets outside of ASCII is written as `(typed (#quote utf8) (#quote #u8(...)))`
+
+## Differences to R7RS
+
+Besides those of the specification:
+
+- `+`, `-`, `*`, `=` and `<` take 2 arguments, `error` 1, and `apply` a procedure and 1 list. The expander takes other numbers of
+  arguments; the program then ends with `error: wrong count`, without a place
+- `map` and `for-each` take 1 list
+- There is no `let-values`, `define-values` or `let-syntax`
+- A value is not seen by its own procedures: in `(define f (let ((k 1)) (lambda (n) (f n))))` the inner `f` is used before its
+  definition. `(define f (let ((k 1)) (letrec ((f (lambda (n) (f n)))) f)))` works
 
 ## Missing
 
