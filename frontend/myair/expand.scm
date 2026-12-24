@@ -122,11 +122,16 @@
 
 		# -- The state of an expansion, which goes from body to body: a counter for names, the new blocks, the last one first, what is said
 		# of loops, the jumps to look at again, the name of the block of the text
-		(define-record-type state (state-of n blocks notes jumps name) state? (n st-n) (blocks st-blocks) (notes st-notes) (jumps st-jumps) (name st-name))
+		# PASSED has the names from outside that a loop of the name passes on, as far as they are known
+		(define-record-type state (state-of n blocks notes jumps name passed) state?
+			(n st-n) (blocks st-blocks) (notes st-notes) (jumps st-jumps) (name st-name) (passed st-passed))
 		(define-record-type block (make-block name params items place) block? (name block-name) (params block-params) (items block-items) (place block-place))
-		(define (with-blocks st bs) (state-of (st-n st) bs (st-notes st) (st-jumps st) (st-name st)))
-		(define (with-jump st name n at) (state-of (st-n st) (st-blocks st) (st-notes st) (cons (list name n at) (st-jumps st)) (st-name st)))
-		(define (with-note st x) (state-of (st-n st) (st-blocks st) (cons x (st-notes st)) (st-jumps st) (st-name st)))
+		(define (with-blocks st bs) (state-of (st-n st) bs (st-notes st) (st-jumps st) (st-name st) (st-passed st)))
+		(define (with-jump st name n at) (state-of (st-n st) (st-blocks st) (st-notes st) (cons (list name n at) (st-jumps st)) (st-name st) (st-passed st)))
+		(define (with-passed st name vs) (state-of (st-n st) (st-blocks st) (st-notes st) (st-jumps st) (st-name st) (cons (cons name vs) (st-passed st))))
+		# ST with what the later state LATER knows of loops
+		(define (knowing st later) (state-of (st-n st) (st-blocks st) (st-notes st) (st-jumps st) (st-name st) (st-passed later)))
+		(define (with-note st x) (state-of (st-n st) (st-blocks st) (cons x (st-notes st)) (st-jumps st) (st-name st) (st-passed st)))
 
 		# -- The scope at a place of a body. VARS are (NAME . VALUE), LOOPS those around it, ITEMS the output of this body, the last one
 		# first. VALUES has (VALUE TYPE CONSTANT) for each name of the output that can be used, CONSTANT is (WIDTH . N) or #f
@@ -146,7 +151,7 @@
 			(let loop ((n (+ (st-n st) 1)))
 				(let ((v (string->symbol (str x "+" n))))
 					(if (assq v (sc-values sc)) (loop (+ n 1))
-						(k v (state-of n (st-blocks st) (st-notes st) (st-jumps st) (st-name st)))))))
+						(k v (state-of n (st-blocks st) (st-notes st) (st-jumps st) (st-name st) (st-passed st)))))))
 		(define (free-name x sc st k) (if (assq x (sc-values sc)) (fresh x sc st k) (k x st)))
 
 		(define (cddddr l) (cdr (cdddr l)))
@@ -666,7 +671,7 @@
 									(vars (fold (λ (vs p) (cons (cons (car p) (cadr p)) vs)) (sc-vars sc) ps))
 									(values (fold (λ (vs p) (cons (list (cadr p) (caddr p) #f) vs)) (sc-values sc1) ps)))
 								# a round passes on the names from outside, which are known only when the body is there: until they stay the same
-								(let round ((outer '()))
+								(let round ((outer (let ((p (assq name (st-passed st)))) (if p (cdr p) '()))) (st st))
 									(lets ((r (body items at (scope-of vars (cons (list name params outer) (sc-loops sc)) '() values) (with-blocks st '()) (and more (cons #f more))))
 											(vs (filter (λ (v) (not (find (λ (p) (eq? (cadr p) (car v))) ps))) (taken (car r) (sc-values sc1))))
 											(now (map car (values-only vs))))
@@ -676,11 +681,11 @@
 													(with-note
 														(with-blocks st2 (append (st-blocks st2) (cons (make-block name all (constants-again vs (car r) at) at) (st-blocks st))))
 														(list 'loop name all (and invariant (strip invariant))))))
-											(round now)))))))))
+											(round now (with-passed (knowing st (cdr r)) name now))))))))))
 
 			(let loop ((l ps)) (if (pair? l) (begin (if (assq (car (car l)) (cdr l)) (complain at (str "set before: " (car (car l))))) (loop (cdr l)))))
 			(lets ((sc (scope-of (map (λ (p) (cons (car p) (car p))) ps) '() '() (reverse (map (λ (p) (list (car p) (cdr p) #f)) ps))))
-					(r (body items at sc (state-of 0 '() '() '() name) #f)) (st (cdr r)))
+					(r (body items at sc (state-of 0 '() '() '() name '()) #f)) (st (cdr r)))
 				(list (cons (make-block name ps (car r) at) (reverse (st-blocks st))) (reverse (st-notes st)) (reverse (st-jumps st)))))
 
 		# -- Lowerings: (lowering NAME RANK (PARAM ...) FIRST ITEMS LAST), where ITEMS is (PUSH ...) or (if C ITEMS ITEMS). The pushes are made from the
