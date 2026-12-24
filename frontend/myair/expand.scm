@@ -119,8 +119,12 @@
 				(cons '>> (λ (l) (and (= (count l) 2) (quotient (car l) (expt 2 (cadr l))))))))
 		(define (struct-of x at g)
 			(or (and (name? x) (assq (peel x) (structs-of g))) (complain (place-of x at) (str "no structure: " (strip x)))))
+		# the name that has got a number in `opened-from`, as it stands in the macro
+		(define (written s)
+			(let loop ((l (reverse (string->list (symbol->string s)))) (digits? #f))
+				(cond ((null? l) s) ((<= 48 (car l) 57) (loop (cdr l) #t)) ((and digits? (= (car l) 43) (pair? (cdr l))) (string->symbol (list->string (reverse (cdr l))))) (else s))))
 		(define (field-of s x at)
-			(or (and (name? x) (assq (peel x) (cddr s))) (complain (place-of x at) (str "the structure " (car s) " has no field " (strip x)))))
+			(or (and (name? x) (or (assq (peel x) (cddr s)) (assq (written (peel x)) (cddr s)))) (complain (place-of x at) (str "the structure " (car s) " has no field " (strip x)))))
 		(define (operands x n at)
 			(let ((as (cdr (peel x))))
 				(if (= (count as) n) as (complain (place-of x at) (str (head x) " takes " n " operands, here are " (count as))))))
