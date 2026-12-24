@@ -2,7 +2,7 @@
 # files, `pr A B` as `(A . B)`, but for the octets that are left, a list, and a sequence of octets, `(seq . LIST)`
 (define-library (frontend lisp source reader)
 	(import (owl toplevel))
-	(export chars text->chars decimal? inner? decode read-start read-step read-text program expression)
+	(export chars text->chars decimal? inner? digit decode read-start read-step read-text program expression)
 	(begin
 		# a list of code points as a list of the language, and back
 		(define nil '(0 . 0))
