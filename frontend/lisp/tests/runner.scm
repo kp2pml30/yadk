@@ -63,7 +63,13 @@
 			(λ (x) (fails (built x) '()))
 			(list (typed 'bind 5) (typed 'bind '()) (typed 'bind (octets '(1))) (typed 'op 5) (typed 'op '()) (typed 'op '(write)) (typed 'op '(write . 5))
 				(typed 'op '(fail 1 2)) (typed 'op '(write 1 . 2)) (typed 'op '(5 1)) (typed 'op '(pure 1)) (typed 'op '(a 1)) (typed 'op '((write) 1))
-				(typed 'read 5) (typed 'Ok '())))
+				(typed 'read 5) (typed 'Ok '())
+				# 1 argument that would do, and more behind it
+				(typed 'op (list 'write (octets '(65)) 2)) (typed 'op (cons 'write (cons (octets '(65)) 2))) (typed 'op '(read 1 2)) (typed 'op '(read 1 . 2))))
+		(for-each
+			(λ (c) (same c (list 1 '() (said (string->bytes (car c)))) (first3 (ends (lowered run (cdr c)) '() 4096 plenty 0))))
+			(list (cons "wrong count" (built (typed 'op (list 'fail (typed 'utf8 (octets '(65))) 2)))) (cons "wrong count" `(call (lambda (x) ,done)))
+				(cons "wrong value" ''5) (cons "no procedure" '(call '5))))
 		(for-each (λ (x) (fails (bind (pure 1) (built x)) '())) values-of-each-kind)
 		(fails (bind (pure 1) `(lambda () ,done)) '())
 		(fails (bind (pure 1) `(lambda (x y) ,done)) '())

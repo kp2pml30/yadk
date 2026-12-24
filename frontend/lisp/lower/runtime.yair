@@ -431,9 +431,9 @@
 (block no-procedure ((rt any))
 	(let a (const 64 #x65636f7270206f6e)) (let b (const 64 #x0a65727564)) (let n (const 64 13)) (jump complain (a b n rt)))
 (block wrong-count ((rt any))
-	(let a (const 64 #x756f6320676e6f72)) (let b (const 64 #x0a746e)) (let n (const 64 11)) (jump complain (a b n rt)))
+	(let a (const 64 #x6f6320676e6f7277)) (let b (const 64 #x0a746e75)) (let n (const 64 12)) (jump complain (a b n rt)))
 (block wrong-argument ((rt any))
-	(let a (const 64 #x756c617620676e6f)) (let b (const 64 #x0a65)) (let n (const 64 10)) (jump complain (a b n rt)))
+	(let a (const 64 #x617620676e6f7277)) (let b (const 64 #x0a65756c)) (let n (const 64 12)) (jump complain (a b n rt)))
 # `error: ` before the `n` octets of `a` and `b`
 (block complain ((a (bv 64)) (b (bv 64)) (n (bv 64)) (rt any))
 	(let zero (const 64 0)) (let buf (any-read-octets 64 rt zero))
