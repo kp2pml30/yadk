@@ -1,0 +1,3 @@
+import "dec.mm0";
+--| Part 2: that module is valid, and a command for a WASIp1 host
+theorem bwd_valid (M F O: class): $ (sx_isNat M /\ sx_isList sxt_WFunc F) /\ bw_file M F = sx_Some O -> wasip1_command (bwd_module M F) $;

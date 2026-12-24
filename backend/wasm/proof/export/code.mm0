@@ -532,14 +532,14 @@ def bw_pop (X1: class) (X2: class): class = $ ws_if (sx_head X2 = sym_wNo) sx_wN
 theorem bw_popEq (X1: class) (X2: class) (Y1: class) (Y2: class): $ X1 = Y1 -> X2 = Y2 -> bw_pop X1 X2 = bw_pop Y1 Y2 $;
 theorem bw_popSet (X1: class) (X2: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet (bw_pop X1 X2) $;
 theorem bw_popTy (X1: class) (X2: class): $ sx_isWTy X1 -> sx_isWStack X2 -> sx_isWStack (bw_pop X1 X2) $;
-def bw_push (X1: class) (X2: class): class = $ ws_if (sx_head X2 = sym_wNo) sx_wNo (sx_wIs (sx_Cons X1 (sx_arg1 X2))) $;
-theorem bw_pushEq (X1: class) (X2: class) (Y1: class) (Y2: class): $ X1 = Y1 -> X2 = Y2 -> bw_push X1 X2 = bw_push Y1 Y2 $;
-theorem bw_pushSet (X1: class) (X2: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet (bw_push X1 X2) $;
-theorem bw_pushTy (X1: class) (X2: class): $ sx_isWTy X1 -> sx_isWStack X2 -> sx_isWStack (bw_push X1 X2) $;
 def bw_if (X1: class) (X2: class): class = $ ws_if (sx_head X1 = sym_True) X2 sx_wNo $;
 theorem bw_ifEq (X1: class) (X2: class) (Y1: class) (Y2: class): $ X1 = Y1 -> X2 = Y2 -> bw_if X1 X2 = bw_if Y1 Y2 $;
 theorem bw_ifSet (X1: class) (X2: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet (bw_if X1 X2) $;
 theorem bw_ifTy (X1: class) (X2: class): $ sx_isBool X1 -> sx_isWStack X2 -> sx_isWStack (bw_if X1 X2) $;
+def bw_push (X1: class) (X2: class): class = $ ws_if (sx_head X2 = sym_wNo) sx_wNo (bw_if (nat_lt (list_len (sx_arg1 X2)) (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))) (sx_wIs (sx_Cons X1 (sx_arg1 X2)))) $;
+theorem bw_pushEq (X1: class) (X2: class) (Y1: class) (Y2: class): $ X1 = Y1 -> X2 = Y2 -> bw_push X1 X2 = bw_push Y1 Y2 $;
+theorem bw_pushSet (X1: class) (X2: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet (bw_push X1 X2) $;
+theorem bw_pushTy (X1: class) (X2: class): $ sx_isWTy X1 -> sx_isWStack X2 -> sx_isWStack (bw_push X1 X2) $;
 def bw_below_32 (X1: class): class = $ nat_lt X1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))))))))))))) $;
 theorem bw_below_32Eq (X1: class) (Y1: class): $ X1 = Y1 -> bw_below_32 X1 = bw_below_32 Y1 $;
 theorem bw_below_32Set (X1: class): $ ws_isSet X1 -> ws_isSet (bw_below_32 X1) $;

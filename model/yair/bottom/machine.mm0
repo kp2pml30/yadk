@@ -1,6 +1,7 @@
 import "int.mm0";
 import "code_ptr.mm0";
 import "linux_amd64.mm0";
+import "wasip1.mm0";
 --| The ops of the core: a word `X` of `N` bits, and the `code` value of block `B`
 def yb_const (N X: class): class = $ pr mz (pr mz (pr N X)) $;
 def yb_addr (B: class): class = $ pr mz (pr u1 B) $;
@@ -19,7 +20,7 @@ def yb_core (P L F G V: class) (.n .x .b .s .k .w: set): wff = $
 def yb_op (P L F G M V M2 E: class): wff = $
   (yb_core P L F G V \/ yb_int F G V \/ code_ptr_op P L F G V) /\ (M2 = M /\ E = mz) \/
   mem_raw_op F G M V M2 /\ E = mz \/
-  linux_amd64_op F G M V M2 E $;
+  (linux_amd64_op F G M V M2 E \/ wasip1_op F G M V M2 E) $;
 --| The arguments `A` as the environment of the block jumped to, whose parameters are named 0, 1, ...
 def yb_args (G A: class) (.i .v .x: set): class = $ relationClass i v (E. x (pr i x e. A /\ pr x v e. G)) $;
 --| Every argument has a value, and no position has 2 arguments
