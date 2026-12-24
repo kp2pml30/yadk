@@ -7,3 +7,5 @@ theorem lz_progRight (A B N V: class): $ (sx_isList sxt_OBlock A /\ sx_isList sx
   skv_is (yod_prog (list_append A B)) (pAdd (natv (list_len A)) N) V $;
 theorem lz_runtimeLeft (A B: class): $ (sx_isList sxt_OBlock A /\ sx_isList sxt_OBlock B) /\ lz_hasRuntime (yod_prog A) ->
   lz_hasRuntime (yod_prog (list_append A B)) $;
+theorem lz_linuxLeft (A B: class): $ (sx_isList sxt_OBlock A /\ sx_isList sxt_OBlock B) /\ lz_hasLinux (yod_prog A) ->
+  lz_hasLinux (yod_prog (list_append A B)) $;
