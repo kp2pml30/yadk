@@ -20,7 +20,7 @@ def cgc_fills (S R: class) (.i .x .y: set): wff = $
   A. i A. x A. y (pr i x e. S -> pr i y e. S -> x = y) /\ A. i (E. x pr i x e. S <-> word_below R i) $;
 --| A name has 1 object, with all its slots, and only `mz` is nothing
 def cgc_sound (I: class) (.o .x .y .k .r .b .s .d: set): wff = $ A. o A. x A. y (pr o x e. I -> pr o y e. I -> x = y) /\
-  A. o A. x (pr o x e. I -> E. k E. r E. b E. s E. d (x = yo_object k r b s d /\ (cgc_fills s r /\ (o = mz \/ ~ (r = mz /\ b = mz))))) $;
+  A. o A. x (pr o x e. I -> E. k E. r E. b E. s E. d (x = yo_object k r b s d /\ (cgc_fills s r /\ (o = mz <-> (r = mz /\ b = mz))))) $;
 --| A word is a block or nothing if it is below `C`, else an object. Each has its name for its address
 def cgc_low (L I C: class) (.k .o .w: set): wff = $ paLT mz C /\
   (A. k A. w (pr k w e. L -> paLT w C) /\ A. o A. w (pr o w e. I -> o = mz \/ ~ paLT o C)) $;

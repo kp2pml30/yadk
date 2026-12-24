@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(prefix (only (backend object proof arena) F) backend/object/proof/arena:))
 	(export F)
 	(begin
@@ -19,7 +20,7 @@
 		(def F cgc_fills ((S R class) (dummy i x y set)) wff
 			#"A. i A. x A. y (pr i x e. S -> pr i y e. S -> x = y) /\ A. i (E. x pr i x e. S <-> word_below R i)")
 		(def F cgc_sound ((I class) (dummy o x y k r b s d set)) wff
-			#"A. o A. x A. y (pr o x e. I -> pr o y e. I -> x = y) /\ A. o A. x (pr o x e. I -> E. k E. r E. b E. s E. d (x = yo_object k r b s d /\ (cgc_fills s r /\ (o = mz \/ ~ (r = mz /\ b = mz)))))")
+			#"A. o A. x A. y (pr o x e. I -> pr o y e. I -> x = y) /\ A. o A. x (pr o x e. I -> E. k E. r E. b E. s E. d (x = yo_object k r b s d /\ (cgc_fills s r /\ (o = mz <-> (r = mz /\ b = mz)))))")
 		(def F cgc_low ((L I C class) (dummy k o w set)) wff
 			#"paLT mz C /\ (A. k A. w (pr k w e. L -> paLT w C) /\ A. o A. w (pr o w e. I -> o = mz \/ ~ paLT o C))")
 		(def F cgc_addrs ((I A class) (dummy o w e set)) wff
@@ -50,4 +51,6 @@
 		(def F cgc_sweep ((U L A F Q D Z J class)) wff #"cgc_unsent U L A Q Z J /\ cgc_sent U L F D Z J")
 		(def F cgc_turned ((R S class) (dummy i j x set)) class #"relationClass j x (E. i (pAdd (ms j) i = R /\ pr i x e. S))")
 		(def F cgc_hole ((I F X Y H Q R K Z class) (dummy v n b s d set)) wff
-			#"E. v E. n E. b E. s E. d ((pr v n e. F /\ cgc_obj I v R b s d) /\ ((cgc_head R b H /\ cgc_round b K) /\ ((obl_region v R K Q Y /\ obl_region n R K X Y) /\ Z = cgc_turned R s)))")))
+			#"E. v E. n E. b E. s E. d ((pr v n e. F /\ cgc_obj I v R b s d) /\ ((cgc_head R b H /\ cgc_round b K) /\ ((obl_region v R K Q Y /\ obl_region n R K X Y) /\ Z = cgc_turned R s)))")
+		(define F (congr-lemmas F '((cgc_fills 2 #t) (cgc_tile 5 #t) (cgc_obj 6 #t) (cgc_head 3 #t) (cgc_turned 2 #f) (cgc_whole 8 #t)
+			(cgc_word 3 #t) (cgc_headAt 3 #t) (cgc_sent 6 #t) (cgc_hole 9 #t) (cgc_inv 14 #t) (cgc_sweep 8 #t) (cgc_copy 10 #t) (obl_clear 4 #t))))))
