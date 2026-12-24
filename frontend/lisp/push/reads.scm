@@ -8,8 +8,7 @@
 		(only (frontend sx source tac) tset the)
 		(only (frontend lisp push ops) use-all)
 		(only (bootstrap sx enc gen) sx-sym-ne)
-		(only (frontend lisp push places) mp* head-ne list-ind)
-		(only (frontend lisp push tables) is-nat value)
+		(only (frontend lisp push letters) mp* head-ne list-ind is-nat value)
 		(only (frontend lisp push gives) datum-set nil-set turn-set give-set)
 		(only (frontend lisp push tokens) code)
 		(prefix (only (frontend lisp push nexts) F) frontend/lisp/push/nexts:)
@@ -109,11 +108,12 @@
 						(Lsyl (lhtBack ,(at3-set nil-set (num-set 0) `(xSetP (xSetP ,(num-set 0) (xSetP ,(num-set 1) ,datum-set)) ,(num-set 0))) ,(at3-set nil-set (turn-set datum-set nil-set (num-set 0)) (num-set 0)))
 							(iand (La1i (ax_mp (lhtEndStep ,datum-set) (lhtEdge ,(at3-set nil-set (num-set 0) `(xSetP (xSetP ,(num-set 0) (xSetP ,(num-set 1) ,datum-set)) ,(num-set 0))) ,(at3-set nil-set (turn-set datum-set nil-set (num-set 0)) (num-set 0)))))
 								(Lmpd (Lsyl (lhrHere ,(at3-set nil-set (give-set datum-set) (num-set 0))) (Lsyl anr anl)) (Lsyl lhrTurned ,(fst (fst (fst 'anl))))))))))
-					(not-top (λ (kind p) `(sylc absurd (La1i ,(head-ne 'lnTop kind)) ,(tr (sym (snd (fst 'anl))) p)))))
+					# BEFORE is the way back to what was open
+					(not-top (λ (kind before p) `(sylc absurd (La1i ,(head-ne 'lnTop kind)) ,(tr (sym (list 'Lsyl (snd (fst 'anl)) before)) p)))))
 				(open `(Lsyl (lhgInv xSetS ,datum-set xSetS) ,(snd (snd (fst (fst 'Lid)))))
 					(list '() (top (snd 'anr)))
-					(list '(d1 k1 j1) (not-top 'lnList (fst (fst 'anr))))
-					(list '(k1 j1) (not-top 'lnMark (fst (fst 'anr)))))))
+					(list '(d1 k1 w1 j1) (cases* (fst (fst 'anr)) (not-top 'lnList 'anl (fst 'anr)) (not-top 'lnOctets 'anl (fst 'anr))))
+					(list '(k1 j1) (not-top 'lnMark 'Lid (fst (fst 'anr)))))))
 
 		(define (head x kind) `(wceq (sx_head ,x) (,kind)))
 		(define all-at '(wceq (lps_read__1 I) (sx_lrAt T D K)))
@@ -147,10 +147,10 @@
 				((not (λ (other is) (no-head 'lkNone other (tr (sym (tr `(Lsyl sx_headEq ,is) '(La1i sx_headNode))) (snd 'anl)))))
 					(one (λ (other) (list '() (not other (fst 'anr))))) (more (λ (names other) (list names (not other (fst (fst 'anr)))))))
 				(open (fst 'Lid) (list '() (snd 'anr)) (one 'lkNote) (one 'lkHash)
-					(more '(a1 l1) 'lkConst) (more '(a1) 'lkSign) (more '(a1 b1 l1) 'lkNumber) (more '(a1) 'lkWord) (more '(a1) 'lkText))))
+					(more '(a1) 'lkConst) (more '(a1) 'lkSign) (more '(a1 b1 l1) 'lkNumber) (more '(a1) 'lkWord) (more '(a1) 'lkText))))
 		(theorem F lhrTop ((R class)) #"sx_isLOpen R /\ sx_head R = sym_lnTop -> R = sx_lnTop"
 			(let ((not (λ (other) (list '() (no-head 'lnTop other (tr (sym (fst 'anr)) (snd 'anl)))))))
-				(open '(Lsyl sx_isLOpenInv anl) (list '() 'anr) (not 'lnList) (not 'lnMark))))
+				(open '(Lsyl sx_isLOpenInv anl) (list '() 'anr) (not 'lnList) (not 'lnOctets) (not 'lnMark))))
 		(theorem F lhrPathSetC ((C M K N J R S class) (o set)) #"R = S -> (lhtPathOne C M K N J R o <-> lhtPathOne C M K N J S o)" (proof (by congr)))
 		(theorem F lhrPathNil ((C M K N J class) (o set)) #"lhtPath C M K N J o -> lhtPathOne C M K N J lm_nil o"
 			`(!! opsUse r1 (La1i ,nil-set) (mpbid (Lsyl lhrPathSetC anr) (Lsyl lhtPathAt anl))))
