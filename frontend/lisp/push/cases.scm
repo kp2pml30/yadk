@@ -221,4 +221,39 @@
 			`(Lsyl lchDefNums
 				(iand (iand (iand ,(size (fst 'anl)) ,(size (fst (snd 'anl)))) (iand ,(size (snd (snd 'anl))) ,(size 'anr)))
 					(iand (Lsyl lclSize anl) (Lsyl ljPair (iand ,(parts-ty 'anl) anr))))))
+		(def F local lchDefKnow ((H X E R S G K F N T B L class)) wff
+			(str #"((lpcTyped (sx_ldPair (lclOf H X E) R) S G K F N /\ (lclParts3 H X E /\ sx_isLDatum R)) /\ ((lps_word H = sx_lwDefine /\ ~ lpc_isLambda E) /\ lps_names (sx_ldPair X sx_ldNil) sx_Nil = sx_Some L)) /\ "
+				#"((lps_way sx_lmForms (lclOf H X E) = sx_lyDefine /\ lps_code sx_lmForms (sx_ldPair (lclOf H X E) R) S G K F N = sx_lCode T B) /\ (lpc_good E /\ lpc_good R))"))
+		(define d-typed (fst (fst 'anl)))
+		(define d-parts (snd (fst 'anl)))
+		(define d-name (snd (snd 'anl)))
+		(define d-x (fst (snd (fst d-parts))))
+		(define d-e (snd (snd (fst d-parts))))
+		(define d-frame `(Lsyl lcoNames (iand ,(mp* 'sx_isLDatum_ldPair d-x '(La1i sx_isLDatum_ldNil)) ,d-name)))
+		(theorem F lchDefBy ((H X E R S G K F N T B L V class))
+			#"lchDefKnow H X E R S G K F N T B L /\ lchGiven (sx_ldPair (lclOf H X E) R) S G K F N T B E R L V -> lpc_forms (sx_ldPair (lclOf H X E) R) S G K F N T B"
+			(open `(Lsyl (!! lchNameOf x1) (Lsyl (iand (iand ,d-x ,(field 'scope d-typed)) ,d-name) anl))
+				(list '(x1)
+					(open '(Lsyl (!! lchValueOf e1) (Lsyl anr anl))
+						(list '(e1)
+							(open `(Lsyl (!! lchBehindOut h1) ,(snd (up 2)))
+								(list '(h1)
+									(let* ((know (fst (up 3))) (given (snd (up 3))) (named (at 3 1)) (value (at 3 2)) (means (fst value)))
+										`(Lsyl lchForms
+											(iand (iand ,given (iand ,value anr))
+												(iand ,(fst (snd named))
+													(Lsyl lchDefTops
+														(iand (iand (iand (Lsyl ,d-parts ,know) (Lsyl ,(fst (fst (snd 'anl))) ,know)) ,named)
+															(iand (iand ,(fst means) (mtd (Lsyl ,(snd (fst (snd 'anl))) ,know) ,(snd means))) ,(fst 'anr)))))))))))))))
+		(define (def-given equation way)
+			(let* ((at (λ (p) `(Lsyl ,p anl))) (set (λ (p) (is-set (at p))))
+					(eq (apply mp* (append (list equation '(La1i sx_lmForms_set)) (map set (list (fst (fst d-parts)) d-x d-e (snd d-parts) d-frame))
+									(map (λ (x) (set (field x d-typed))) '(scope g k f n))
+									(list `(Lsyl sx_isLDatumSized ,(at (field 'datum d-typed))) (at (fst (fst 'anr))) (at d-name) 'anr)))))
+				`(Lsyl lchDefBy
+					(iand anl
+						(iand (iand (iand ,(at d-typed) (iand ,(at d-e) ,(at (snd d-parts)))) (iand ,(at d-frame) (Lsyl lchDefSize ,(at d-parts))))
+							(iand (iand (,way (iand anr ,refl)) ,(tr (sym eq) (at (snd (fst 'anr))))) ,(at (snd 'anr))))))))
+		(theorem F lchDef ((H X E R S G K F N T B L class)) #"lchDefKnow H X E R S G K F N T B L -> lpc_forms (sx_ldPair (lclOf H X E) R) S G K F N T B"
+			(cases* `(Lsyl lchBool ,d-e) (def-given 'lpq_defineOp 'orld) (def-given 'lpq_defineThen 'orrd)))
 		))

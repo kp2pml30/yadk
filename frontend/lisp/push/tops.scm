@@ -10,13 +10,15 @@
 		(only (frontend lisp push opens) mp*)
 		(prefix (only (frontend lisp push means) F) frontend/lisp/push/means:)
 		(prefix (only (frontend lisp push opens) F) frontend/lisp/push/opens:)
-		(prefix (only (frontend lisp push groups) F) frontend/lisp/push/groups:))
+		(prefix (only (frontend lisp push groups) F) frontend/lisp/push/groups:)
+		(prefix (only (frontend lisp push params) F) frontend/lisp/push/params:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/tops"))
 		(import-unit F frontend/lisp/push/means:F)
 		(import-unit F frontend/lisp/push/opens:F)
 		(import-unit F frontend/lisp/push/groups:F)
+		(import-unit F frontend/lisp/push/params:F)
 
 		# -- The rules
 		(theorem F lctExprC ((S D E A B C class)) #"S = A /\ (D = B /\ E = C) -> (lt_expr S D E <-> lt_expr A B C)" (proof (by congr)))
@@ -47,7 +49,9 @@
 					(list 'lctNamed '(s n a d q b f w) (goes named-side def-from named-to)))))
 
 		# -- 1 name as the parameters of a lambda
-		(theorem F lctArity ((x set)) #"lpg_arity (lm_qArg x lm_qEnd) u1" 'Lid)
+		(define F (fold (over-classes '()) F (list (list 'lwqArityArg '(q n x) #"pNat n /\ lpg_arity q n -> lpg_arity (lm_qArg x q) (ms n)"))))
+		(theorem F lctArity ((x set)) #"lpg_arity (lm_qArg x lm_qEnd) u1"
+			`(ax_mp (ax_mp (iani pZeroNat lwqArityEnd) (lwqArityArgAt ,(tset '(0 . 0)) (xSetN pZeroNat) xSetS)) (bi1i (ax_mp (iani mEqId (ax_mp sxb_u1 Teqcom)) lwqArityC))))
 		(define names-set '(lnAddSet (xSetN pZeroNat) xSetS))
 		(define params-step '(:steps (by decide lt_free (same lpmFreeC))))
 		(theorem F lctNoneStep ((y i set)) #"mz = mz /\ y = pr lm_nil (pr lm_qEnd mz) -> loParams i y" params-step)
