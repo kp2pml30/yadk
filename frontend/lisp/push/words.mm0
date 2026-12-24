@@ -2,7 +2,7 @@ import "good.mm0";
 import "export/push.mm0";
 import "places.mm0";
 import "vars.mm0";
-import "params.mm0";
+import "simple.mm0";
 --| What the pushing knows of names, for the induction over its codes: `S` is its scope, a list of frames of names, the innermost first
 def lpn_isScope (S: class): wff = $ sx_isList (sxt_List (sxt_Option (sxt_List sxt_Nat))) S $;
 def lpn_name (W: class): class = $ lp_sym (lpd_chars W) $;

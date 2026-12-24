@@ -9,7 +9,8 @@
 		(prefix (only (frontend lisp push good) F) frontend/lisp/push/good:)
 		(prefix (only (frontend lisp push export push) F) frontend/lisp/push/export/push:)
 		(prefix (only (frontend lisp push vars) F) frontend/lisp/push/vars:)
-		(prefix (only (frontend lisp push params) F) frontend/lisp/push/params:))
+		(only (frontend lisp push ops) use-all)
+		(prefix (only (frontend lisp push simple) F) frontend/lisp/push/simple:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/words"))
@@ -17,7 +18,7 @@
 		(import-unit F frontend/lisp/push/export/push:F)
 		(import-unit F places)
 		(import-unit F frontend/lisp/push/vars:F)
-		(import-unit F frontend/lisp/push/params:F)
+		(import-unit F frontend/lisp/push/simple:F)
 		(define name-set `(xSetP ,(tset 10) sxd_spSet))
 		(define z-nat '(La1i sx_isNat_Z))
 		(def F lpn_isScope ((S class)) wff #"sx_isList (sxt_List (sxt_Option (sxt_List sxt_Nat))) S")
@@ -182,13 +183,14 @@
 			(with-dummies (q1 t1 m1 s1 z1 c1 w1 i1 j1) 'lpnParamsOf))
 		(define named-is #"E. w E. r E. k ((D = sx_ldPair (sx_ldSym w) r /\ L = sx_Cons (sx_Some w) k) /\ ((sx_isList sxt_Nat w /\ lt_free (lpn_name w)) /\ (lps_names r sx_Nil = sx_Some k /\ lps_index w k sx_Z = sx_None)))")
 		(def F local lpnNamed ((D L class) (dummy w r k set)) wff named-is)
+		(theorem F lpnFree ((W class)) #"lwiWord W /\ lwnFree W -> lt_free (lpn_name W)" '(iand (La1i lpnSymbol) lwkFree))
 		(theorem F lpnNamesOf ((D L class) (bound w r k set)) #"sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L -> D = sx_ldNil /\ L = sx_Nil \/ lpnNamed D L"
 			(open 'lwnTops
 				(list '() '(orld anr))
 				(list '(w r k)
 					(let ((word (fst (fst (snd 'anr)))))
 						`(orrd ,(ex '(w r k) `(iand ,(fst 'anr)
-							(iand (iand ,(fst word) (iand (La1i lpnSymbol) (Lsyl lwkFree ,word))) ,(snd (snd 'anr))))))))))
+							(iand (iand ,(fst word) (Lsyl lpnFree ,word)) ,(snd (snd 'anr))))))))))
 		(theorem F pub lpn_namesInv ((D L class) (bound w r k set)) (str #"sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L -> D = sx_ldNil /\ L = sx_Nil \/ " named-is) '(!! lpnNamesOf w r k))
 		(def F lpn_keys ((L T class) (dummy w set)) wff #"A. w (sx_isList sxt_Nat w -> (lps_index w L sx_Z = sx_None <-> ~ lpn_name w e. lt_names T))")
 		(theorem F pub lpn_groupBinds ((S L C T class))
@@ -205,6 +207,87 @@
 					(Lsyl (lwxVarGroup ,name-set sxd_natvSet sxd_natvSet) (iand
 						(iand (Lsyl natvNat ,(fst 'anr)) (mpbid (Lmpd ,(snd (fst 'anl)) (Lsyl (!! eal w) ,(fst (fst (snd (fst (fst 'anl))))))) ,(snd 'anl)))
 						,(snd 'anr))))))
+
+		# -- A simple datum: what it means is an E that is no lambda and has the op O
+		(def F local lpnMeansAt ((D S G O E class) (dummy m z c set)) wff
+			#"(~ lt_isLam E /\ A. c (lpn_binds S c -> lt_expr c (lpd_datum D) E)) /\ A. m A. z (lpn_scope m S z -> lpg_op m z E (natv G) (lpd_op O))")
+		(theorem F lpnMeansAtC ((D S G O E B class)) #"E = B -> (lpnMeansAt D S G O E <-> lpnMeansAt D S G O B)" (proof (by congr)))
+		(def F local lpnMeans ((D S G O class) (dummy e set)) wff #"E. e lpnMeansAt D S G O e")
+		(theorem F lpnMeansIn ((D S G O E class) (h #"xSet E")) #"lpnMeansAt D S G O E -> lpnMeans D S G O" '(!! xPut e1 h (mpbird (Lsyl lpnMeansAtC anr) anl)))
+		(theorem F lpnExprC ((C D A E class)) #"D = A -> (lt_expr C D E <-> lt_expr C A E)" (proof (by congr)))
+		(theorem F lpnOpIs ((O K class)) #"O = K -> lpd_op O = lpd_op K" (proof (by congr)))
+		(define (as-op is p) `(mpbird (Lsyl lpqOpC (iand ,refl (iand ,refl (iand ,refl ,is)))) ,p))
+		(define const-set `(xSetP ,(tset 15) (xSetP ,(tset 0) hv)))
+		(theorem F lpnConst ((D S G O V class) (H wff) (bound c m z set) (hv #"xSet V") (expr #"H /\ lpn_binds S c -> lt_expr c (lpd_datum D) (lm_const V)")
+				(self #"H -> lwlSelf m V") (op #"H -> lpd_op O = ll_const V"))
+			#"H -> lpnMeans D S G O"
+			`(Lsyl (lpnMeansIn (xSetP ,(tset 1) hv)) (iand
+				(iand (La1i (lwlConstNoLam hv)) (!! iald c (exp expr)))
+				(!! iald m (!! iald z (exp ,(down (as-op 'op `(Lsyl (lwlOpConstAt xSetS hv sxd_natvSet ,const-set) (iand self ,refl))))))))))
+		(define (const-op is) (tr '(Lsyl lpnOpIs Lid) `(La1i (mEqTr lpd_opConst (ax_mp (ax_mp ,is xEq2) xEq2)))))
+		(theorem F lpnOpDatum ((O X class)) #"O = sx_loConst (sx_lvDatum X) -> lpd_op O = ll_const (lpd_datum X)" (const-op 'lpd_constDatum))
+		(theorem F lpnOpPrim ((O J class)) #"O = sx_loConst (sx_lvPrim J) -> lpd_op O = ll_const (lm_prim (natv J))" (const-op 'lpd_constPrim))
+		(theorem F lpnQuoted ((D S G O A X class) (bound c m z set)) #"lwsQuoted D O A X -> lpnMeans D S G O"
+			`(!! lpnConst c m z sxd_trSet
+				(mpbird (Lsyl lpnExprC ,(snd (snd 'anl))) (Lsyl (lwlQuoteAt xSetS sxd_trSet sxd_trSet) ,(fst (snd 'anl))))
+				(Lsyl lwlData ,(fst 'anl))
+				(Lsyl lpnOpDatum ,(snd 'anl))))
+		(theorem F lpnOther ((D S G O class) (bound c m z set))
+			#"(sx_isLDatum D /\ O = sx_loConst (sx_lvDatum D)) /\ (~ sx_head D = sym_ldPair /\ ~ sx_head D = sym_ldSym) -> lpnMeans D S G O"
+			(let ((sorts `(Lsyl lwkSorts ,(fst (fst 'anl)))))
+				`(!! lpnConst c m z sxd_trSet
+					(Lsyl (lwlConstAt xSetS sxd_trSet) (sylc obq_norI (Lmpd ,(snd (snd 'anl)) ,(fst sorts)) (Lmpd ,(fst (snd 'anl)) ,(snd sorts))))
+					(Lsyl lwlData ,(fst 'anl))
+					(Lsyl lpnOpDatum ,(snd 'anl)))))
+
+		# what a scope says of a word that is a class
+		(define (is-set p) `(Lsyl sx_indSet ,p))
+		(def F local lpnBindsAt ((S T W class)) wff #"lwiWord W -> (lps_place W S sx_Z = sx_lpNone <-> ~ lpn_name W e. T)")
+		(theorem F lpnBindsAtC ((S T W V class)) #"W = V -> (lpnBindsAt S T W <-> lpnBindsAt S T V)" (proof (by congr)))
+		(theorem F lpnBindsSet ((S T class) (w set)) #"lpn_binds S T -> lpnBindsAt S T w" (use-all '(w1) '(w) 'lpnBindsAtC))
+		(theorem F lpnBindsOf ((S T W class)) #"lpn_binds S T /\ lwiWord W -> (lps_place W S sx_Z = sx_lpNone <-> ~ lpn_name W e. T)"
+			`(Lmpd anr (!! opsUse w1 ,(is-set 'anr) (mpbid (Lsyl lpnBindsAtC anr) (Lsyl lpnBindsSet ,(fst 'anl))))))
+		(theorem F lpnBound ((S T W I J class)) #"(lpn_binds S T /\ lwiWord W) /\ lps_place W S sx_Z = sx_lpAt I J -> lpn_name W e. T"
+			(cases* '(La1i em) 'anr `(sylc absurd (La1i lwiNoAt) ,(tr (sym `(mpbird (Lsyl lpnBindsOf ,(fst 'anl)) anr)) (down 'anr)))))
+		(def F local lpnScopeAt ((M S Z W I J class)) wff #"lwiWord W /\ lps_place W S sx_Z = sx_lpAt I J -> lpg_var M Z (lpn_name W) (natv I) (natv J)")
+		(theorem F lpnScopeAtC ((M S Z W I J V K L class)) #"W = V /\ (I = K /\ J = L) -> (lpnScopeAt M S Z W I J <-> lpnScopeAt M S Z V K L)" (proof (by congr)))
+		(theorem F lpnScopeSet ((M S Z class) (w i j set)) #"lpn_scope M S Z -> lpnScopeAt M S Z w i j" (use-all '(w1 i1 j1) '(w i j) 'lpnScopeAtC))
+		(theorem F lpnScopeOf ((M S Z W I J class))
+			#"(lpn_scope M S Z /\ lwiWord W) /\ (lps_place W S sx_Z = sx_lpAt I J /\ (sx_isNat I /\ sx_isNat J)) -> lpg_var M Z (lpn_name W) (natv I) (natv J)"
+			`(Lmpd (iand ,(snd 'anl) ,(fst 'anr))
+				(!! opsUse w1 ,(is-set (snd 'anl)) (!! opsUse i1 ,(down (is-set (fst (snd 'anr)))) (!! opsUse j1 ,(downs 2 (is-set (snd (snd 'anr))))
+					(mpbid (Lsyl lpnScopeAtC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) (Lsyl lpnScopeSet ,(fst (fst (up 3))))))))))
+
+		(def F local lpnWordOf ((D W class)) wff #"lpd_datum D = lpn_name W /\ (lwiWord W /\ lwnFree W)")
+		(theorem F lpnPlaced ((D S G O W I J class) (bound c m z set)) #"lpnWordOf D W /\ lwsPlaced (lps_place W S sx_Z) G O I J -> lpnMeans D S G O"
+			(let ((word (fst (snd (fst 'anl)))))
+				`(Lsyl (lpnMeansIn (xSetP ,(tset 0) ,name-set)) (iand
+					(iand (La1i (lwlNameNoLam ,name-set))
+						(!! iald c (exp (mpbird (Lsyl lpnExprC ,(fst (fst 'anl))) (Lsyl (lwlNameAt xSetS ,name-set) (iand
+							(Lsyl lpnFree ,(snd (fst 'anl)))
+							(Lsyl lpnBound (iand (iand anr ,word) ,(fst (fst (snd 'anl)))))))))))
+					(!! iald m (!! iald z (exp
+						,(as-op (tr `(Lsyl lpnOpIs ,(snd (snd 'anl))) '(La1i lpd_opVar))
+							`(Lsyl (lwlOpVarAt xSetS ,name-set sxd_natvSet sxd_natvSet sxd_natvSet (xSetP ,(tset 15) (xSetP ,(tset 1) (xSetP sxd_natvSet (xSetP sxd_natvSet sxd_natvSet)))))
+								(iand (Lsyl lpnScopeOf (iand (iand anr ,word) ,(fst (snd 'anl)))) ,refl))))))))))
+		(theorem F lpnPrim ((D S G O W J class) (bound c m z set)) #"lpnWordOf D W /\ lwsPrim (lps_place W S sx_Z) (lps_index W lps_globals sx_Z) O J -> lpnMeans D S G O"
+			(let ((prim-set `(xSetP ,(tset 6) sxd_natvSet)) (word (fst (snd (fst 'anl)))) (number (fst (snd (snd 'anl)))))
+				`(!! lpnConst c m z ,prim-set
+					(mpbird (Lsyl lpnExprC ,(fst (fst 'anl))) (Lsyl (lwlKnownAt xSetS ,name-set ,prim-set) (iand
+						(iand (Lsyl lpnFree ,(snd (fst 'anl))) (mpbid (Lsyl lpnBindsOf (iand anr ,word)) ,(fst (snd 'anl))))
+						(Lsyl lwkPrimitive (iand ,word ,(fst number))))))
+					(Lsyl (lwlPlainAt ,prim-set) (Lsyl (lwlPrim sxd_natvSet) (Lsyl natvNat ,(snd (fst (snd 'anr))))))
+					(Lsyl lpnOpPrim ,(snd (snd 'anr))))))
+		(theorem F lpnSimple ((D S G O class) (bound c m z set)) #"lwsGiven D S G O -> lpnMeans D S G O"
+			(cases* '(La1i em)
+				'(Lsyl (!! lpnQuoted c m z) lwsPairQuoted)
+				(cases* '(La1i em)
+					(let ((named `(Lsyl lwsSymNamed (iand ,(up 2) anr))))
+						(cases* (snd named)
+							`(Lsyl (!! lpnPlaced c m z) (iand ,(down (fst named)) anr))
+							`(Lsyl (!! lpnPrim c m z) (iand ,(down (fst named)) anr))))
+					(let ((no `(iand ,(down 'anr) anr)))
+						`(Lsyl (!! lpnOther c m z) (iand (iand ,(fst (fst (fst (up 2)))) (Lsyl lwsOther (iand ,(snd (snd (up 2))) ,no))) ,no))))))
 		(theorem F pub lpn_simple ((D S G O class) (bound e m z c set))
 			#"((sx_isLDatum D /\ lpn_isScope S) /\ sx_isNat G) /\ (lps_simple__p D = sx_True /\ lps_simple D S G = sx_Some O) -> E. e ((~ lt_isLam e /\ A. c (lpn_binds S c -> lt_expr c (lpd_datum D) e)) /\ A. m A. z (lpn_scope m S z -> lpg_op m z e (natv G) (lpd_op O)))"
-			'Lid)))
+			(with-dummies (c1 m1 z1) 'lpnSimple))))
