@@ -1,0 +1,54 @@
+(define same? (#lambda (a b) (#if (pair? a) (#if (pair? b) (#if (same? (car a) (car b)) (same? (cdr a) (cdr b)) (#quote #f)) (#quote #f)) (eq? a b))))
+(define nat-lo (#lambda (x) (#if (pair? x) (car x) x)))
+(define nat-hi (#lambda (x) (#if (pair? x) (cdr x) (#quote 0))))
+(define nat-join (#lambda (l h) (#if (eq? h (#quote 0)) l (cons l h))))
+(define nat-digit (#lambda (s) (#if (< s (#quote 268435456)) s (cons (- s (#quote 268435456)) (#quote 1)))))
+(define nat-sum
+	(#lambda (x y c)
+		(#if (#if (pair? x) (#quote #t) (pair? y)) (nat-carry (+ (+ (nat-lo x) (nat-lo y)) c) (nat-hi x) (nat-hi y)) (nat-digit (+ (+ x y) c)))))
+(define nat-carry
+	(#lambda (s x y) (#if (< s (#quote 268435456)) (cons s (nat-sum x y (#quote 0))) (cons (- s (#quote 268435456)) (nat-sum x y (#quote 1))))))
+(define nat-add (#lambda (x y) (nat-sum x y (#quote 0))))
+(define nat-inc (#lambda (x) (nat-sum x (#quote 1) (#quote 0))))
+(define nat-dbl (#lambda (x) (nat-sum x x (#quote 0))))
+(define nat-odd (#lambda (x) (nat-sum x x (#quote 1))))
+(define nat-less (#lambda (d x y) (#if (< d (#quote 0)) (nat-join (+ d (#quote 268435456)) (nat-subb x y (#quote #t))) (nat-join d (nat-subb x y (#quote #f))))))
+(define nat-subb
+	(#lambda (x y c)
+		(#if (pair? x) (nat-less (- (- (car x) (nat-lo y)) (#if c (#quote 1) (#quote 0))) (cdr x) (nat-hi y)) (- (- x y) (#if c (#quote 1) (#quote 0))))))
+(define nat-lt
+	(#lambda (x y)
+		(#if (pair? x)
+			(#if (pair? y) (#if (same? (cdr x) (cdr y)) (< (car x) (car y)) (nat-lt (cdr x) (cdr y))) (#quote #f))
+			(#if (pair? y) (#quote #t) (< x y)))))
+(define nat-le (#lambda (x y) (#if (nat-lt y x) (#quote #f) (#quote #t))))
+(define nat-eq (#lambda (x y) (same? x y)))
+(define nat-cmp (#lambda (x y) (#if (nat-lt x y) (#quote 0) (#if (same? x y) (#quote 1) (#quote 2)))))
+(define nat-sub (#lambda (x y) (#if (nat-lt x y) (#quote 0) (nat-subb x y (#quote #f)))))
+(define nat-pred (#lambda (x) (#if (eq? x (#quote 0)) x (nat-subb x (#quote 1) (#quote #f)))))
+(define nat-odd? (#lambda (x) (eq? (remainder (nat-lo x) (#quote 2)) (#quote 1))))
+(define nat-half
+	(#lambda (x)
+		(#if (pair? x)
+			(nat-join (+ (quotient (car x) (#quote 2)) (#if (nat-odd? (cdr x)) (#quote 134217728) (#quote 0))) (nat-half (cdr x)))
+			(quotient x (#quote 2)))))
+(define nat-mul
+	(#lambda (x y)
+		(#if (eq? x (#quote 0)) x
+			(#if (nat-odd? x) (nat-add y (nat-mul (nat-half x) (nat-dbl y))) (nat-mul (nat-half x) (nat-dbl y))))))
+(define nat-shr
+	(#lambda (x k)
+		(#if (eq? k (#quote 0)) x
+			(#if (eq? x (#quote 0)) x
+				(#if (pair? k) (#quote 0)
+					(#if (pair? x) (#if (< k (#quote 28)) (nat-shr (nat-half x) (- k (#quote 1))) (nat-shr (cdr x) (- k (#quote 28))))
+						(#if (< k (#quote 8)) (nat-shr (quotient x (#quote 2)) (- k (#quote 1))) (nat-shr (quotient x (#quote 256)) (- k (#quote 8))))))))))
+(define nat-shl
+	(#lambda (x k)
+		(#if (eq? k (#quote 0)) x
+			(#if (eq? x (#quote 0)) x
+				(#if (nat-lt k (#quote 28)) (nat-shl (nat-dbl x) (- k (#quote 1))) (cons (#quote 0) (nat-shl x (nat-sub k (#quote 28)))))))))
+(define nat-pow2 (#lambda (k) (nat-shl (#quote 1) k)))
+(define nat-low
+	(#lambda (x k) (#if (eq? k (#quote 8)) (remainder (nat-lo x) (#quote 256)) (nat-subb x (nat-shl (nat-shr x k) k) (#quote #f)))))
+(define nat-mod2k (#lambda (x k) (nat-low x k)))
