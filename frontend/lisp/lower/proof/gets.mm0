@@ -1,0 +1,11 @@
+import "oklist.mm0";
+import "partly.mm0";
+import "copied.mm0";
+--| The block `got`, with a new object, the length of the octets `s` in the buffer at `a`, the continuation and `rt`: the program gets
+--| `('Ok s)`, or it gives up
+theorem lz_got (U I T P Y C L H M X Q: class) (j o n s a w z c: set):
+  $ (((lz_hasRuntime P /\ lz_linked Y C L) /\ lz_stops U I T P Y C L (lm_rt (lm_one (lp_ok (lp_bytes s))) c)) /\
+      (((lz_world U Y C L H M z /\ lz_cont Y C H w c) /\ (bytes_seq s n /\ skm_buf M a X s)) /\ (paLT n u8000000 /\ paLT (pAdd a n) word_mod64))) /\
+      ((pNat Q /\ ~ paLT Q (pAdd u8 n)) /\ yo_makes H mz Q o j) ->
+    lz_goes U I T P Y C L j M (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr (yb_bv u40) n) (sxd_cons (pr (yb_bv u40) a)
+      (sxd_cons (pr yo_any w) (sxd_cons (pr yo_any z) mz)))))) lzb_46 (lm_rt (lm_one (lp_ok (lp_bytes s))) c) $;
