@@ -301,4 +301,79 @@
 		(theorem F wrDropS ((S K class) (bound i b j set) (k #"pNat K")) #"seq_drop (seq_drop S K) (ms mz) = seq_drop S (ms K)"
 			'(!! wrRelC i b (ax_mp tru (bitrd (La1i (bicom (!! seq_dropAt j))) (bitrd (seq_guardIff
 								(La1i (Lsyl anl (bi1i (!! seq_dropAt j)))) (La1i (Lsyl anl (bi1i (!! seq_dropAt j)))) (La1i (wrDropAt k))) (La1i (!! seq_dropAt j)))))))
+
+		# -- The functions of a module by the heads of their types and codes
+		(def F local wrLater ((S X class) (i set) (dummy j set)) wff #"E. j ((finiteNat j /\ w32_hasAt S j X) /\ pAdd (ms mz) j = i)")
+		(theorem F wrHasAtC ((S X class) (i j set)) #"i = j -> (w32_hasAt S i X <-> w32_hasAt S j X)" (proof (by congr)))
+		(theorem F wrHasOf ((S X N V class) (i set)) #"seq_of S N V /\ w32_hasAt S i X -> finiteNat i"
+			(open 'anr (list '(j x) (fin `(mpbid (Lsyl lgNatC ,(fst (fst (at 1 1)))) (Lsyl indNatCv (Lsyl anl (Lsyl anl (sylc seq_bound ,(fst (up 1)) ,(snd (at 1 1)))))))))))
+		(theorem F wrHasCons ((X S Y N V class) (i set) (s #"seq_of S N V")) #"w32_hasAt (seq_cons X S) i Y -> (i = mz /\ Y = X) \/ wrLater S Y i"
+			(open 'Lid (list '(k x)
+					(lets ((h (λ (n) (at n 1))) (k= (λ (n) (fst (fst (h n))))) (x= (λ (n) (snd (fst (h n))))))
+						(cases* `(Lsyl (bi1i (!! wrConsAt j)) ,(snd 'anr))
+							`(orld (iand ,(tr (sym (k= 2)) (fst 'anr)) ,(tr (sym (x= 2)) (snd 'anr))))
+							`(orrd (!! opsUse j anr (Lsyl (!! iex j) (iand
+											(iand (Lsyl anl (Lsyl anl (sylc seq_bound (La1i s) ,(fst 'anr))))
+												(!! xPut m xSetS ,(ex '(x) `(iand (iand anr ,(down (x= 3))) (mpbird (Lsyl woAtC anr) ,(down (fst 'anr)))))))
+											,(tr (snd 'anr) (k= 3)))))))))))
+		(theorem F wrHasHead ((X S class) (i set) (x #"xSet X")) #"i = mz -> w32_hasAt (seq_cons X S) i X"
+			`(!! xPut k xSetS (!! xPut v x (iand (iand anlr anr) ,(head-of `(iand ,(tr 'anlr (up 2)) anr))))))
+		(theorem F wrHasTail ((X S Y class) (i set)) #"wrLater S Y i -> w32_hasAt (seq_cons X S) i Y"
+			(open 'Lid (list '(j)
+					(open (snd (fst 'anr)) (list '(k v)
+							`(!! xPut m xSetS ,(ex '(v) `(iand (iand anr ,(snd (fst (snd 'anl))))
+										(Lsyl (bi2i (!! wrConsAt l)) (orrd ,(ex '(j) `(iand (mpbid (Lsyl woAtC ,(fst (fst (snd 'anl)))) ,(snd (snd 'anl))) ,(tr (snd (snd (up 2))) (sym 'anr))))))))))))))
+		(theorem F wrNoTail ((I J class)) #"pNat J /\ pAdd (ms mz) J = I -> ~ I = mz" (proof (by lia :cert (gt ((0 1))))))
+		(theorem F wrSameTail ((I J K class)) #"(pNat J /\ pNat K) /\ (pAdd (ms mz) J = I /\ pAdd (ms mz) K = I) -> J = K" (proof (by lia :cert ((1 -1) (0 1)))))
+		(def F local wrFn ((T C class) (i f set) (dummy t l c set)) wff #"E. t E. l E. c ((w32_hasAt T i t /\ w32_hasAt C i (pr l c)) /\ f = w32_defined t l c)")
+		(theorem F wrDefinedC ((T L B X M C class)) #"T = X /\ (L = M /\ B = C) -> w32_defined T L B = w32_defined X M C" (proof (by congr)))
+		(theorem F wrHasValC ((S I X Y class)) #"X = Y -> (w32_hasAt S I X <-> w32_hasAt S I Y)" (proof (by congr)))
+		(theorem F wrFnHead ((T L B X Y class) (i f set) (t #"xSet T") (l #"xSet L") (b #"xSet B"))
+			#"i = mz /\ f = w32_defined T L B -> wrFn (seq_cons T X) (seq_cons (pr L B) Y) i f"
+			(let ((p '(xSetP l b)))
+				`(!! xPut t1 t (!! xPut l1 l (!! xPut c1 b (iand
+								(iand (mpbird (Lsyl wrHasValC ,(at 3 1)) (Lsyl (wrHasHead t) ,(fst (up 3))))
+									(mpbird (Lsyl wrHasValC (sylc xPairEq ,(at 3 2) ,(at 3 3))) (Lsyl (wrHasHead ,p) ,(fst (up 3)))))
+								,(tr (snd (up 3)) (sym `(Lsyl wrDefinedC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3))))))))))))
+		(theorem F wrFnC ((T C class) (i f j g set)) #"i = j /\ f = g -> (wrFn T C i f <-> wrFn T C j g)" (proof (by congr)))
+		(theorem F wrFnAt ((T C class) (i f set)) #"bytes_at (wb_funcs T C) i f <-> wrFn T C i f"
+			(with-dummies ,(spares 3) `(!! relationAt i1 y1 @ exp @ Lsyl wrFnC (iand ,(eqs 'anl) ,(eqs 'anr)))))
+		(theorem F wrFnCons ((T L B X Y N V M W class) (i f set)
+				(t #"xSet T") (l #"xSet L") (b #"xSet B") (x #"seq_of X N V") (y #"seq_of Y M W"))
+			#"wrFn (seq_cons T X) (seq_cons (pr L B) Y) i f <-> bytes_at (seq_cons (w32_defined T L B) (wb_funcs X Y)) i f"
+			(let ((no (λ (tail zero) `(sylc absurd (Lsyl wrNoTail (iand (Lsyl indNatCv ,(fst (fst tail))) ,(snd tail))) ,zero))))
+				`(ibii
+					,(open 'Lid (list '(t1 l1 c1)
+								(let ((is (snd 'anr)))
+									(cases* `(Lsyl (wrHasCons x) ,(fst (fst 'anr)))
+										(cases* `(Lsyl (wrHasCons y) ,(snd (fst (snd 'anl))))
+											(let ((i `(xInjD xSetS xSetS l b ,(snd 'anr))))
+												(head-of `(iand ,(fst 'anr) ,(tr (down (down is)) `(Lsyl wrDefinedC (iand ,(snd (snd (up 1))) ,i))))))
+											`(!! opsUse j anr ,(no 'anr (fst (snd (up 2))))))
+										(cases* `(Lsyl (wrHasCons y) ,(snd (fst (snd 'anl))))
+											`(!! opsUse j ,(snd (up 1)) ,(no 'anr (fst (snd (up 1)))))
+											`(!! opsUse j ,(snd (up 1)) (!! opsUse k ,(snd (up 1))
+													(Lsyl (bi2i (!! wrConsAt m)) (orrd ,(ex '(j) `(iand
+																	(Lsyl (bi2i wrFnAt) ,(ex '(t1 l1 c1) `(iand (iand ,(snd (fst (snd 'anl)))
+																					(mpbird (Lsyl wrHasAtC (Lsyl wrSameTail (iand
+																									(iand (Lsyl indNatCv ,(fst (fst (snd 'anl)))) (Lsyl indNatCv ,(fst (fst 'anr))))
+																									(iand ,(snd (snd 'anl)) ,(snd 'anr)))))
+																						,(snd (fst 'anr))))
+																				,(downs 4 is))))
+																	,(snd (snd 'anl)))))))))))))
+					,(cases* `(Lsyl (bi1i (!! wrConsAt j)) Lid) '(Lsyl (wrFnHead t l b) anr)
+						`(!! opsUse j anr ,(open `(Lsyl (bi1i wrFnAt) ,(fst 'anr)) (list '(t1 l1 c1)
+										(let ((later (λ (h p) `(Lsyl wrHasTail (Lsyl (!! iex j) (iand (iand (Lsyl wrHasOf (iand (La1i ,h) ,p)) ,p) ,(snd (snd 'anl))))))))
+											(ex '(t1 l1 c1) `(iand (iand ,(later (quote x) (fst (fst (quote anr)))) ,(later (quote y) (snd (fst (quote anr))))) ,(snd 'anr)))))))))))
+		(theorem F wrFuncs ((T L B X Y N V M W class)
+				(t #"xSet T") (l #"xSet L") (b #"xSet B") (x #"seq_of X N V") (y #"seq_of Y M W"))
+			#"wb_funcs (seq_cons T X) (seq_cons (pr L B) Y) = seq_cons (w32_defined T L B) (wb_funcs X Y)"
+			(with-dummies ,(spares 6) '(wrRelC (bitr (wrFnCons t l b x y) bytes_catAt))))
+		(theorem F wrNoEdge ((i b set)) #"~ bytes_at mz i b" (with-dummies (t) '(nexi (mt anr mNoBits))))
+		(theorem F wrNoneThere ((X class) (i set)) #"~ w32_hasAt mz i X"
+			`(mt (!! eex k (!! eex x (Lsyl (absurd wrNoEdge) anr))) ,(ne 0 1)))
+		(theorem F wrFuncsNil ((bound i f t set)) #"wb_funcs mz mz = mz"
+			`(!! ax_gen t (ibii
+					(Lsyl (!! eex i (!! eex f (Lsyl (!! eex n1 (!! eex n2 (!! eex n3 (Lsyl (absurd wrNoneThere) (Lsyl anl anl))))) anr))) (bi1i (!! relationBit i f)))
+					(absurd mNoBits))))
 ))
