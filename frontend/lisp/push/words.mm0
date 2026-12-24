@@ -31,9 +31,9 @@ theorem lpn_namesInv (D L: class) {w r k: set}: $ sx_isLDatum D /\ lps_names D s
 --| A name that a form may define behind the scope `S`, in a group with the names `L`; and the frame of only this name
 theorem lpn_new (W S L: class): $ (sx_isList sxt_Nat W /\ (lpn_isScope S /\ lpn_isFrame L)) /\ lps_new__p W S L = sx_True ->
   (lt_free (lpn_name W) /\ ~ lpn_name W e. lt_names lt_globals) /\ (lps_place W S sx_Z = sx_lpNone /\ lps_index W L sx_Z = sx_None) $;
-theorem lpn_one (W S C: class) {m z: set}: $ (sx_isList sxt_Nat W /\ lpn_isScope S) /\ lpn_binds S C ->
+theorem lpn_one (W S C: class) {m z: set}: $ sx_isList sxt_Nat W /\ lpn_isScope S ->
   (lpg_takes (lm_qArg (lpn_name W) lm_qEnd) (ll_count mz u1) (lm_qArg (lpn_name W) lm_qEnd) /\
-    lpn_binds (sx_Cons (sx_Cons W sx_Nil) S) (lt_add C (lpn_name W))) /\
+    (lpn_binds S C -> lpn_binds (sx_Cons (sx_Cons W sx_Nil) S) (lt_add C (lpn_name W)))) /\
   A. m A. z (lpn_scope m S z -> lpn_scope m (sx_Cons (sx_Cons W sx_Nil) S) (lpr_args (lm_qArg (lpn_name W) lm_qEnd) z)) $;
 --| The names `L` are those that `T` defines
 def lpn_keys (L T: class) (.w: set): wff =
