@@ -1,0 +1,80 @@
+{
+	"spec": [
+		[
+			"refines-swapped",
+			"refines (elf_regTraces (sxd_bytes O)) (yo_traces (yod_prog P))",
+			"refines (yo_traces (yod_prog P)) (elf_regTraces (sxd_bytes O))"
+		],
+		[
+			"end-not-asked",
+			"bl_image B = sx_Some O) /\\\n      yl_halts (yo_start (yod_prog P)) (yo_step (yod_prog P)) H ->",
+			"bl_image B = sx_Some O) /\\ T. ->"
+		],
+		[
+			"room-not-asked",
+			"bool_and (cg_sane X1) (cg_numbered X1 (cg_program_g X2))",
+			"cg_numbered X1 (cg_program_g X2)"
+		]
+	],
+	"source": [
+		[
+			"elf-refines-swapped",
+			[
+				[
+					"backend/collector/proof/elf.scm",
+					"refines (elf_regTraces (sxd_bytes O)) (yo_traces (yod_prog P))",
+					"refines (yo_traces (yod_prog P)) (elf_regTraces (sxd_bytes O))"
+				],
+				[
+					"backend/collector/proof/elf.mm0",
+					"refines (elf_regTraces (sxd_bytes O)) (yo_traces (yod_prog P))",
+					"refines (yo_traces (yod_prog P)) (elf_regTraces (sxd_bytes O))"
+				]
+			],
+			"backend/collector/proof/elf",
+			"cgc_elf",
+			"do not unify"
+		],
+		[
+			"elf-end-not-asked",
+			[
+				[
+					"backend/collector/proof/halts.scm",
+					"bl_image B = sx_Some O) /\\ \" ends",
+					"bl_image B = sx_Some O) /\\ T.\""
+				],
+				[
+					"backend/collector/proof/halts.mm0",
+					"bl_image B = sx_Some O) /\\\n      yl_halts (yo_start (yod_prog P)) (yo_step (yod_prog P)) H ->",
+					"bl_image B = sx_Some O) /\\ T. ->"
+				]
+			],
+			"backend/collector/proof/halts",
+			"cgc_elfHalts",
+			"do not unify"
+		],
+		[
+			"blocks-above-the-promise",
+			[
+				[
+					"backend/collector/proof/settings.scm",
+					"(list #x10000000 ",
+					"(list #x20000000 "
+				],
+				[
+					"backend/collector/proof/settings.mm0",
+					"sx_room\n  (sx_B0 (sx_B0 ",
+					"sx_room\n  (sx_B0 (sx_B0 (sx_B0 "
+				],
+				[
+					"backend/collector/proof/settings.mm0",
+					"(sx_B1 sx_Z)))))))))))))))))))))))))))))\n",
+					"(sx_B1 sx_Z))))))))))))))))))))))))))))))\n"
+				]
+			],
+			"backend/collector/proof/elf",
+			"cgc_elf",
+			"do not unify"
+		]
+	]
+}
