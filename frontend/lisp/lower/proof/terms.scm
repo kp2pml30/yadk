@@ -50,10 +50,10 @@
 		(define stored (str "(sx_oDo (sx_oStore " (digits 8) " " (digits 1) " " (digits 3) " " (digits 4) ") K)"))
 		(define store-is (tr (mp* 'yod_termDo store-op 'anr) `(Lsyl lzhDoC ,(all (tr '(La1i yod_opStore) `(Lsyl lzhStoreC (iand ,(all (val 8) (val 1)) ,(all (val 3) (val 4))))) refl))))
 		(define (num-ty x c k) (mp* 's_lz_numTy (nat x) c k))
-		(theorem F pub lz_termPut ((I W K class)) (str #"(sx_isNat I /\ sx_isNat W) /\ sx_isOTerm K -> yod_term (s_lz_num " (digits 3) " I (s_lz_num " (digits 4) " W " stored ")) = lz_putWord (natv I) (natv W) (yod_term K)")
+		(theorem F pub lz_termPut ((I W K class)) (str #"(sx_isNat I /\ sx_isNat W) /\ sx_isOTerm K -> yod_term (s_lz_num " (digits 3) " I (s_lz_num " (digits 4) " W " stored ")) = lz_storeWord (natv I) (natv W) (yod_term K)")
 			(num-is 3 '(Lsyl anl anl) (num-ty 4 '(Lsyl anr anl) store-ty) (num-is 4 '(Lsyl anr anl) store-ty store-is)))
-		(theorem F lzhPutC0 ((I J W K class)) #"I = J -> lz_putWord I W K = lz_putWord J W K" (proof (by congr)))
-		(theorem F pub lz_termTag ((W K class)) (str #"sx_isNat W /\ sx_isOTerm K -> yod_term (s_lz_tag " (digits 1) " W " (digits 3) " " (digits 4) " K) = lz_putWord mz (natv W) (yod_term K)")
+		(theorem F lzhPutC0 ((I J W K class)) #"I = J -> lz_storeWord I W K = lz_storeWord J W K" (proof (by congr)))
+		(theorem F pub lz_termTag ((W K class)) (str #"sx_isNat W /\ sx_isOTerm K -> yod_term (s_lz_tag " (digits 1) " W " (digits 3) " " (digits 4) " K) = lz_storeWord mz (natv W) (yod_term K)")
 			(tr `(Lsyl lz_termPut (iand (iand ,(nat 0) anl) anr)) `(Lsyl lzhPutC0 ,(val 0))))
 
 		(define no-names '(La1i sx_isList_Nil))

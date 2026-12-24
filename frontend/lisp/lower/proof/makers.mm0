@@ -16,7 +16,7 @@ theorem lz_nextStarts (I T P X U Y C L M N V R O J B A: class) (hR: $ xSet R $) 
 --| A small constant, by its word `W`
 theorem lz_madeSmall (I T P X U Y C L M N V J B E W: class) (hV: $ xSet V $) (hJ: $ xSet J $) (hE: $ xSet E $) (hW: $ xSet W $):
   $ (lz_starting I T P X U Y C L M N (ms V) J B /\ ((pNat V /\ yb_bits u40 V) /\ (paLT V N /\ lz_onlyAt L V E))) /\ (lz_small Y E W /\ yb_bits u40 W) ->
-    lz_madeFor I T P X U Y C L M N V mz u8 (lz_putWord mz W (lz_place u2 V u1 J)) B $;
+    lz_madeFor I T P X U Y C L M N V mz u8 (lz_storeWord mz W (lz_place u2 V u1 J)) B $;
 --| A constant of 2 constants before it, `E` in the slot `A` and `F` in the slot `G`: a pair or a typed value
 theorem lz_madeTwo (I T P X U Y C L M N V J B W A E G F D: class) (hV: $ xSet V $) (hJ: $ xSet J $) (hW: $ xSet W $) (hA: $ xSet A $) (hE: $ xSet E $)
   (hG: $ xSet G $) (hF: $ xSet F $):
@@ -24,4 +24,4 @@ theorem lz_madeTwo (I T P X U Y C L M N V J B W A E G F D: class) (hV: $ xSet V 
       (((W = lz_isPair /\ D = lm_pair E F \/ W = lz_isTyped /\ D = lp_typed E F) /\ yb_bits u40 W) /\
         ((pr A E e. L /\ (paLT A V /\ yb_bits u40 A)) /\ (pr G F e. L /\ (paLT G V /\ yb_bits u40 G)))) ->
     lz_madeFor I T P X U Y C L M N V u2 u8
-      (lz_putWord mz W (lz_take A (lz_place u1 mz u4 (lz_take G (lz_place u1 u1 u4 (lz_place u2 V u1 J)))))) B $;
+      (lz_storeWord mz W (lz_take A (lz_place u1 mz u4 (lz_take G (lz_place u1 u1 u4 (lz_place u2 V u1 J)))))) B $;

@@ -94,14 +94,14 @@
 			(fold (λ (p c) `(Lsyl (,(if (= name 1) 'lzCarriesOne 'lzCarriesTwo) ,ANYOBJ) (iand ,c ,p))) (start d 'anr (if (= name 1) 'anl 'anr)) kept))
 		(define (body-of put) `(Lsyl (!! lzwMadeI k h i s d z o g) ,(all-in vars put)))
 		(define (put-word word-bits body go)
-			`(!! lz_putWordRun h1 d1 f1 ,V ,(num 0) hW ,body
+			`(!! lz_storeWordRun h1 d1 f1 ,V ,(num 0) hW ,body
 				(iand (iand ,(start 1 'anr 'anl) ,(start 1 'anl 'anr)) (iand (La1i ,eight) (iand (iand ,(bits 0) ,word-bits) (La1i lzwFits))))
 				,(note `(Lsyl lz_laidFirst (iand ,(pth 'anr 'anl 'anr) (Lsyl ,word-bits anl))) go)))
 		(define (moved d making) `(Lsyl anr (Lsyl lz_moved (iand (Lsyl ,(pth 'lzbBegunE 'anl 'anl 'anr) ,(start d 'anl 'anl)) ,making))))
 
 		(theorem F lzwMadeSmall ((I T P X U Y C L M N V J B D W class) (bound k h i s d z o g h1 d1 f1 h2 f2 set)
 				(hV #"xSet V") (hJ #"xSet J") (hD #"xSet D") (hW #"xSet W"))
-			(str next #" /\ (lz_small Y D W /\ yb_bits u40 W) -> lz_madeFor I T P X U Y C L M N V mz u8 (lz_putWord mz W (lz_place u2 V u1 J)) B")
+			(str next #" /\ (lz_small Y D W /\ yb_bits u40 W) -> lz_madeFor I T P X U Y C L M N V mz u8 (lz_storeWord mz W (lz_place u2 V u1 J)) B")
 			(body-of (put-word (pth (up 1) 'anr 'anr) (place-set 2 'hV 1 'hJ)
 				(let ((making (pth (at 3 2) 'anl 'anl)) (kept (list (snd (at 3 2)))))
 					`(!! lz_fillNext h2 f2 ,V ,V hV hJ
@@ -111,13 +111,13 @@
 						(Lsyl (lzwSmallRep hD hW) (iand ,making (iand ,(snd 'anr) ,(pth (up 3) 'anr 'anl)))))))))
 		(theorem F pub lz_madeSmall ((I T P X U Y C L M N V J B E W class) (hV #"xSet V") (hJ #"xSet J") (hE #"xSet E") (hW #"xSet W"))
 			(flat #"(lz_starting I T P X U Y C L M N (ms V) J B /\ ((pNat V /\ yb_bits u40 V) /\ (paLT V N /\ lz_onlyAt L V E))) /\ (lz_small Y E W /\ yb_bits u40 W) ->
-				lz_madeFor I T P X U Y C L M N V mz u8 (lz_putWord mz W (lz_place u2 V u1 J)) B")
+				lz_madeFor I T P X U Y C L M N V mz u8 (lz_storeWord mz W (lz_place u2 V u1 J)) B")
 			'(!! lzwMadeSmall k h i s d z o g h1 d1 f1 h2 f2 hV hJ hE hW))
 
 		# the slot N of `rt`, by the constant that INFO says it has, then BODY with it as the name 4; D facts before it, STORE the last making
 		(theorem F lzwUnder ((A I N class)) #"yb_bits u40 A /\ (paLT A I /\ paLT I N) -> paLT A N" `(Lmpd ,(snd 'anr) (Lmpd ,(fst 'anr) (Lsyl ordTrans ,(pth 'anl 'anr 'anl)))))
 		(define two-info #"((W = lz_isPair /\ D = lm_pair E F \/ W = lz_isTyped /\ D = lp_typed E F) /\ yb_bits u40 W) /\ ((pr A E e. L /\ (paLT A V /\ yb_bits u40 A)) /\ (pr G F e. L /\ (paLT G V /\ yb_bits u40 G)))")
-		(define two-goal #"lz_madeFor I T P X U Y C L M N V u2 u8 (lz_putWord mz W (lz_take A (lz_place u1 mz u4 (lz_take G (lz_place u1 u1 u4 (lz_place u2 V u1 J)))))) B")
+		(define two-goal #"lz_madeFor I T P X U Y C L M N V u2 u8 (lz_storeWord mz W (lz_take A (lz_place u1 mz u4 (lz_take G (lz_place u1 u1 u4 (lz_place u2 V u1 J)))))) B")
 		(theorem F lzwMadeTwo ((I T P X U Y C L M N V J B W A E G F D class) (bound k h i s d z o g h1 d1 f1 f2 h2 f3 f4 h3 f5 h4 f6 x y i1 v1 set)
 				(hV #"xSet V") (hJ #"xSet J") (hW #"xSet W") (hA #"xSet A") (hE #"xSet E") (hG #"xSet G") (hF #"xSet F"))
 			(str next " /\\ (" two-info ") -> " two-goal)
