@@ -26,10 +26,9 @@
 		(theorem F pub cgu_keptSelf ((W O P T E D N class)) #"cgm_kept W W O P T E D N" (named `(!! ax_gen i (!! ax_gen b ,alike))))
 		(theorem F pub cgu_keptThen ((W V U O P T E D N class)) (str kept #" /\ cgm_kept V U O P T E D N -> cgm_kept W U O P T E D N")
 			(named (all '(i b) `(exp (bitrd ,(mps '(!! cgu_keptAt i b) 'anlr 'anr) ,(mps '(!! cgu_keptAt i b) 'anll 'anr))))))
-		(theorem F cgu_noWin_ ((I class)) #"pNat I /\ ~ paLT I mz -> ~ paLT I (pAdd mz mz)" (proof (by lia :cert ((0 1)))))
+		(theorem F cgu_noWin_ ((I class)) #"pNat I -> ~ paLT I (pAdd mz mz)" (proof (by lia)))
 		(theorem F cgu_noWin ((i set)) #"T. -> ~ seq_win mz mz i"
-			`(casesda (sylc absurd (Lsyl cgu_noWin_ (iand (Lsyl anl (Lsyl cgr_winNat (iand ,zero anr))) (Lsyl abg_notUnder (Lsyl anl (Lsyl cgr_winNat (iand ,zero anr))))))
-				(Lsyl anr (Lsyl anr (Lsyl cgr_winNat (iand ,zero anr))))) anr))
+			(let ((at-i `(Lsyl cgr_winNat (iand ,zero anr)))) `(casesda (sylc absurd (Lsyl cgu_noWin_ ,(fst at-i)) ,(pth at-i 'anr 'anr)) anr)))
 		(theorem F pub cgu_keptWide ((W V O P T E D N class)) (str "cgm_kept W V O P T E mz mz -> " kept)
 			(named (all '(i b) `(exp ,(mps '(!! cgu_keptAt i b) 'anl '(iand anrl (La1i (ax_mp tru cgu_noWin))))))))
 		(theorem F pub cgu_keptStores ((W V O P T E D N Q K X W2 V2 class))
@@ -42,10 +41,12 @@
 		(theorem F cgu_sameAt ((V W Q K class) (bound i b set)) #"cgu_same V W Q K -> seq_win Q K i -> (bytes_at V i b <-> bytes_at W i b)" (named (inst '(i b))))
 		(theorem F cgu_sameSym ((V W Q K class)) #"cgu_same V W Q K -> cgu_same W V Q K" (named (all '(i b) `(exp (Lsyl bicom ,(mps '(!! cgu_sameAt i b) 'anl 'anr))))))
 		(theorem F cgu_winIn ((Q K class) (bound i j set)) #"word_below K i /\ pAdd Q i = j -> seq_win Q K j" (named '(!! iex i)))
+		(theorem F cgu_sameIn ((V W Q K class) (bound i j b set))
+			#"cgu_same V W Q K /\ word_below K i -> E. j (pAdd Q i = j /\ bytes_at V j b) -> E. j (pAdd Q i = j /\ bytes_at W j b)"
+			`(!! eximd j (exp (iand anrl (mpbid ,(mps '(!! cgu_sameAt j b) 'anll '(Lsyl (!! cgu_winIn i j) (iand anlr anrl))) anrr)))))
 		(theorem F cgu_sameTo ((V W Q K class) (bound i j b set))
 			#"cgu_same V W Q K -> word_below K i /\ E. j (pAdd Q i = j /\ bytes_at V j b) -> word_below K i /\ E. j (pAdd Q i = j /\ bytes_at W j b)"
-			`(exp (iand anrl (Lmpd anrr (!! eximd j (exp (iand anrl (mpbid
-				,(mps '(!! cgu_sameAt j b) 'anll `(Lsyl (!! cgu_winIn i j) (iand ,(pth (up 1) 'anr 'anl) anrl))) anrr))))))))
+			'(exp (iand anrl (Lmpd anrr (Lsyl (!! cgu_sameIn i j b) (iand anl anrl))))))
 		(theorem F cgu_sliceSame ((V W Q K class)) #"cgu_same V W Q K -> bytes_slice V Q K = bytes_slice W Q K"
 			(named `(!! mAbsCond t (!! exeqd i (!! exeqd b (aneq2d (ibid (!! cgu_sameTo i j b) (Lsyl (!! cgu_sameTo i j b) cgu_sameSym))))))))
 		(define slices #"bytes_slice V Q K = bytes_slice W Q K -> ")
@@ -65,12 +66,12 @@
 		(define halves #"((pNat O /\ pNat P) /\ (pNat T /\ pNat E))")
 		(define far (str #"((" halves #" /\ (pNat D /\ pNat N)) /\ (pNat Q /\ pNat K)) /\ ((cgc_off Q K O P /\ cgc_off Q K T E) /\ obl_clear D N Q K)"))
 		(theorem F cgu_outOf ((O P T E D N Q K class) (i set)) (str "(" far #") /\ seq_win Q K i -> cgm_out O P T E i /\ ~ seq_win D N i")
-			(let* ((g (λ (d . path) (apply pth (cons (up d) path)))) (q (λ (d) (g d 'anl 'anl 'anr))) (in (λ (d) `(Lsyl cgr_winNat (iand ,(fst (q d)) ,(if (= d 1) 'anr '(Lsyl anr anl))))))
-					(half (λ (n o) `(Lsyl cgu_apart (iand (iand (iand ,(q 1) ,(g 1 'anl 'anl 'anl 'anl n)) ,(g 1 'anl 'anr 'anl o)) ,(in 1)))))
-					(window (λ (d) (g d 'anl 'anl 'anl 'anr))))
+			(let* ((g (λ (d . path) (apply pth (cons (up d) path)))) (q (λ (d) (g d 'anl 'anr))) (in (λ (d) `(Lsyl cgr_winNat (iand ,(fst (q d)) ,(if (= d 1) 'anr '(Lsyl anr anl))))))
+					(half (λ (n o) `(Lsyl cgu_apart (iand (iand (iand ,(q 1) ,(g 1 'anl 'anl 'anl n)) ,(g 1 'anr 'anl o)) ,(in 1)))))
+					(window (λ (d) (g d 'anl 'anl 'anr))))
 				`(iand (iand ,(half 'anl 'anl) ,(half 'anr 'anr))
 					(casesda (sylc absurd
-						(Lsyl cgu_apart (iand (iand (iand ,(q 2) (iand ,(fst (window 2)) (sylc pAddNat ,(fst (window 2)) ,(snd (window 2))))) ,(g 2 'anl 'anr 'anr)) ,(in 2)))
+						(Lsyl cgu_apart (iand (iand (iand ,(q 2) (iand ,(fst (window 2)) (sylc pAddNat ,(fst (window 2)) ,(snd (window 2))))) ,(g 2 'anr 'anr)) ,(in 2)))
 						(Lsyl anr (Lsyl cgr_winNat (iand ,(fst (window 2)) anr)))) anr))))
 		(theorem F cgu_keptSame ((W V O P T E D N Q K class)) (str kept #" /\ (" far ") -> cgu_same V W Q K")
 			(named (all '(i b) `(exp ,(mps '(!! cgu_keptAt i b) 'anll '(Lsyl cgu_outOf (iand anlr anr)))))))
@@ -113,7 +114,7 @@
 			(let ((n-t (pth 'anl 'anr 'anl)))
 				(named `(!! opsUseNat m (Lsyl anl anr) ,(let* ((g (λ path (apply pth (cons 'anl path)))) (is `(mEqTrd (Lsyl Taddeq2 (Lsyl anr anr)) ,(g 'anr 'anr))))
 					`(Lsyl (!! iex m) (iand ,(mps 'obl_readable `(iand (Lsyl obl_splitSym ,(g 'anl 'anl 'anl)) ,(g 'anl 'anr 'anl))
-						(mps 'abp_winRead (g 'anl 'anr 'anl) (g 'anl 'anr 'anl) '(Lsyl indNatCv anr) `(Lsyl cgu_notSelf ,(g 'anl 'anr 'anl))
+						(mps 'abp_winRead (g 'anl 'anr 'anl) (g 'anl 'anr 'anl) '(Lsyl indNatCv (Lsyl anl anr)) `(Lsyl cgu_notSelf ,(g 'anl 'anr 'anl))
 							`(mpbird (noteqd (Lsyl ordLtCongR ,is)) ,(g 'anl 'anr 'anr)) (g 'anl 'anl 'anr))) ,is)))))))
 		(theorem F pub cgu_heldWord ((T G U Q class)) #"cgu_held T G U /\ (pNat T /\ ((pNat Q /\ ~ paLT Q T) /\ ~ paLT G (pAdd Q u8))) -> mem_raw_readable U Q u8"
 			(named `(Lmpd anl (!! opsElim m (exp ,(mps 'abp_winRead (pth 'anl 'anr 'anl) (pth 'anl 'anr 'anr 'anl 'anl) eight (pth 'anl 'anr 'anr 'anl 'anr)
@@ -134,16 +135,18 @@
 
 		# --The loop that clears
 		(define clearing "cgm_clearing M W L C A I O P T G E")
+		(theorem F cgu_blankE ((O P w x n class) (bound j l set))
+			#"cgm_blank O P w x n -> E. j (obl_space w O j /\ pAdd O j = x) /\ (pAdd x (pMul u8 n) = P /\ E. l (mem_raw_readable w O l /\ pAdd O l = P))" 'Lid)
 		(theorem F cgu_clearAtNat1 ((M W L C A I O P T G E u x n class) (bound w j l k set)) "cgm_clearAt M W L C A I O P T G E u x n -> pNat x"
-			`(!! eex w (Lsyl (!! eex j (mpbid (Lsyl obl_natC anr) (sylc pAddNat ,(pth 'anl 'anl 'anl) ,(pth 'anl 'anl 'anr)))) (Lsyl anl anr))))
+			`(!! eex w (Lsyl (!! eex j (mpbid (Lsyl obl_natC anr) (sylc pAddNat ,(pth 'anl 'anl 'anl) ,(pth 'anl 'anl 'anr)))) (Lsyl anl (Lsyl (!! cgu_blankE j l) anr)))))
 		(theorem F cgu_clearAtNat ((M W L C A I O P T G E u x n class)) "cgm_clearAt M W L C A I O P T G E u x n -> pNat x" (named 'cgu_clearAtNat1))
 		(theorem F cgu_clearNat ((M W L C A I O P T G E K class) (u x set) (bound n set) (hK #"xSet K")) (str "pr u (pr x K) e. " clearing " -> pNat x")
 			(named '(Lsyl (!! eex n (Lsyl cgu_clearAtNat anr)) (bi1i (!! cgm_clearIn n hK)))))
 		(theorem F pub cgu_clearTurns ((M W L C A I O P E T G H J X1 class)) (str "cgr_clearTurns X1 (" clearing ") -> cgr_clearTurns X1 (cgu_tuples (" clearing ") H J)")
 			(let* ((tuple `(Lsyl (cgu_tupleE ,V (xSetP ,V (obl_msSetC ,V))) anrr)) (turn (mps (inst '(u x n)) 'anl `(iand anrl ,(fst tuple))))
 					(nx `(Lsyl (cgu_clearNat (obl_msSetC ,V)) ,(fst tuple))))
-				(named `(exp ,(all '(u x n) `(exp (iand ,(fst turn) (Lmpd ,(snd turn) ,(exims '(v z) `(iand anrl (Lsyl (cgu_tupleI ,V ,(pS V V))
-					(iand anrr (Lsyl cgu_heldKeep (iand (Lsyl ,(snd tuple) anl) (iand (Lsyl ,nx anl) ,(pth 'anr 'anl 'anl)))))))))))))))))
+				(named (all '(u x n) `(exp (iand ,(fst turn) (Lmpd ,(snd turn) ,(exims '(v z) `(iand anrl (Lsyl (cgu_tupleI ,V ,(pS V V))
+					(iand anrr (Lsyl cgu_heldKeep (iand (Lsyl ,(snd tuple) anl) (iand (Lsyl ,nx anl) ,(pth 'anr 'anl 'anl)))))))))))))))
 
 		# --The loop over the slots: each case of a round, with the numbers `s` and `y`
 		(define sweeping "cgm_sweeping M W L C2 A I B O P T E X Y S J V N H Q D R K Z")
@@ -163,7 +166,7 @@
 		# a case NAME of the names NAMES. STORES has the stores of a round, each as the proofs that its place is a number and of it
 		(define (keeps into out names stores)
 			`(Lsyl (!! ,into ,@names) (Lmpd (Lsyl (!! ,out ,@names) anl) ,(exims names `(iand anrl (Lsyl (cgu_tupleI ,V ,(pS V V V V))
-				(iand anrr ,(fold (λ (h st) `(Lsyl cgu_heldKeep (iand ,h (iand ,(car st) ,(cdr st))))) (pth (up 1) 'anr 'anl) stores)))))))
+				(iand anrr ,(fold (λ (h st) `(Lsyl cgu_heldKeep (iand ,h (iand ,(car st) ,(cdr st))))) (pth (up 1) 'anr 'anl) stores))))))))
 		(define (low v) (str #"E. w E. v E. z E. t ((mem_raw_loadRel u x u8 w /\ (paLT w (natv C) /\ cgr_put u x y w v z t)) /\ pr v (pr s (pr z (pr t n))) e. " v ")"))
 		(theorem F cgu_lowE ((V C class) (u s x y n set) (bound w v z t set)) (str "cgr_low V C u s x y n -> " (low "V")) 'Lid)
 		(theorem F cgu_lowI ((V C class) (u s x y n set) (bound w v z t set)) (str (low "V") " -> cgr_low V C u s x y n") 'Lid)
