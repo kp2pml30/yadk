@@ -1,0 +1,37 @@
+import "walk.mm0";
+import "export/lower.mm0";
+import "../../object/proof/values.mm0";
+import "../../object/proof/envs.mm0";
+--| The program `X`, the names `A` and `B` of the counts, and both targets with their arguments
+def cgx_typed (X A B N E O F: class): wff = $ (sx_isProgram X /\ (sx_isNat A /\ sx_isNat B)) /\
+  ((sx_isNat N /\ sx_isList sxt_Nat E) /\ (sx_isNat O /\ sx_isList sxt_Nat F)) $;
+def cgx_index (X N O: class): class = $ cg_index (sx_pair (cg_types (sx_arg2 X) N) (cg_types (sx_arg2 X) O)) (sx_arg3 X) sx_Z $;
+--| The names that the block of `cg_save` is entered with, and its number
+def cgx_names (A B E F: class): class = $ sx_Cons (sx_B1 sx_Z) (sx_Cons (sx_B0 (sx_B1 sx_Z)) (sx_Cons A (list_append (ol_xs E)
+  (list_append (ol_xs F) (sx_Cons B
+    (sx_Cons (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))))))))
+      (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))))))) sx_Nil))))))) $;
+def cgx_block (X I: class): class = $ nat_add (nat_inc (sx_arg1 X)) (nat_mul (sx_B1 (sx_B1 sx_Z)) I) $;
+--| All names are in `H` what they are in `G`, but for 0 and those that get the targets
+def cgx_kept (G H: class) (.i .v: set): wff = $ A. i A. v (~ i = mz /\
+  (~ i = Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))) /\
+    ~ i = Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) -> (pr i v e. G <-> pr i v e. H)) $;
+--| The run goes on from the body `K` with each environment of the output that fits `G`
+def cgx_fails (P D R M L V G Y Q K C: class) (.u: set): wff = $ A. u (obl_env L V G u Y Q -> cgr_goes P D R M u K C) $;
+--| It goes on in the block `J` with the arguments `A`, by environments like `T` that have the words `W1` and `W2` of the targets
+def cgx_saves (P D R M T S1 W1 S2 W2 J A C: class) (.u: set): wff = $ A. u (cgx_kept T u /\
+  (pr (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (pr (yb_code S1) W1) e. u /\
+    pr (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (pr (yb_code S2) W2) e. u) ->
+  yb_argsOk u A /\ cgr_ok P D R J M (yb_args u A) C) $;
+--| Without room: the 2nd target, if there is no memory at all or no block for the types of the targets
+theorem cgx_fullFails (P D R L X A B N E O F: class) (m t g v p q c: set):
+  $ (cgx_typed X A B N E O F /\ (yb_layout P D /\ obl_env L v g t p q)) /\ (q = mz \/ cgx_index X N O = sx_None) ->
+    cgx_fails P D R m L v g p q (sxd_term (ol_fail O F)) c -> cgr_goes P D R m t (sxd_term (cg_full X A B N E O F)) c $;
+--| Else the block that asks for a collection
+theorem cgx_fullSaves (P D R X A B N E O F I S1 K1 S2 K2: class) (m t q w1 w2 c: set)
+  (h1: $ xSet S1 $) (k1: $ xSet K1 $) (h2: $ xSet S2 $) (k2: $ xSet K2 $):
+  $ ((cgx_typed X A B N E O F /\ (yb_layout P D /\ yb_at t u2 (yb_bv u40) q)) /\ (~ q = mz /\ cgx_index X N O = sx_Some I)) /\
+      (((pr (ms (natv N)) (pr S1 K1) e. P /\ pr (ms (natv N)) w1 e. D) /\ pNat w1) /\
+        ((pr (ms (natv O)) (pr S2 K2) e. P /\ pr (ms (natv O)) w2 e. D) /\ pNat w2)) ->
+    cgx_saves P D R m t S1 w1 S2 w2 (natv (cgx_block X I)) (sxd_from1 (sxd_nats (cgx_names A B E F))) c ->
+    cgr_goes P D R m t (sxd_term (cg_full X A B N E O F)) c $;

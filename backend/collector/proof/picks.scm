@@ -30,7 +30,7 @@
 				(exp (sylc absurd (La1i mNoBits) anr)))))
 		(theorem F cge_addSome ((A B class) (bound a b c set)) (str sum " -> xSet (pAdd A B)")
 			'(!! eex a (!! eex b (!! eex c (!! xPut z xSetS (mEqTrd anr (Lsyl (!! opsAddPick a b c anll anlr (Lsyl cge_addFin anr) anr) anl)))))))
-		(theorem F pub cge_addSet ((A B class)) #"xSet (pAdd A B)"
+		(theorem F pub cge_sumSet ((A B class)) #"xSet (pAdd A B)"
 			`(cases (!! cge_addSome a b c) (sylc cge_setOf (!! cge_addNone a b c) (La1i ,(num 0)))))
 
 		# --What is below a number
@@ -82,7 +82,9 @@
 			`(exp (!! opsUse i (La1i ,V) (Lmpd ,(mps '(!! cge_hasAt i y) 'anll '(mpbird (aneqd (Lsyl bFin (Lsyl (bi1i mSetEq) anr)) (Lsyl word_ltCongL anr)) anlr))
 				(!! eximd y (exp (sylc xElL (Lsyl xEq1 anlr) anr)))))))
 		(def F local cge_some ((P N class) (dummy z set)) wff #"cge_has P N -> E. z (cgc_fills z N /\ obl_more z P)")
-		(define F (congr-lemmas F '((cge_some 2 #t) (obl_more 2 #t))))
+		(define F (congr-lemmas F '((cge_some 2 #t))))
+		(theorem F cge_moreEq ((A B C class)) #"A = B /\ obl_more B C -> obl_more A C"
+			(named (all '(o v) `(exp ,(mps '(!! obl_moreAt o v) 'anlr '(sylc xElR anll anr))))))
 		(theorem F cge_someUse ((P N class) (bound z set)) #"cge_some P N -> cge_has P N -> E. z (cgc_fills z N /\ obl_more z P)" (named 'Lid))
 		(theorem F cge_fillsNone ((Z N class)) #"cge_empty N /\ Z = mz -> cgc_fills Z N"
 			(named `(Lsyl (!! cge_fillsMake i x y) (iand ,(all '(i x y) '(exp (exp (Lsyl xNone (iand (Lsyl anr anll) anlr)))))
@@ -99,9 +101,9 @@
 				(named `(exp (exp (Lmpd
 					,(mps '(!! cge_someUse z) 'anlr (all '(i) `(exp ,(mps '(!! cge_hasAt i y) 'anlr (below 1 '(orrd anr))))))
 					(!! opsElim z (exp (Lmpd ,(mps '(!! cge_hasHere y) 'anlr (below 1 `(orld ,same))) (!! opsElim y (exp
-						(!! xPut w (abp_setSet ,V ,(pS V V)) (mpbird (aneqd ,(congr 'congr_cgc_fills 'anr same) ,(congr 'congr_obl_more 'anr same)) (iand
-							(Lsyl (cge_fillsSet ,V) (iand ,(fst (at 3 1)) ,(all '(i) `(Lsyl cge_belowS ,(pth (up 3) 'anl 'anl)))))
-							(Lsyl cge_moreSet (iand ,(snd (at 3 1)) ,(at 3 2)))))))))))))))))
+						(!! xPut w (abp_setSet ,V ,(pS V V)) (iand
+							(mpbird ,(congr 'congr_cgc_fills 'anr same) (Lsyl (cge_fillsSet ,V) (iand ,(fst (at 3 1)) ,(all '(i) `(Lsyl cge_belowS ,(pth (up 3) 'anl 'anl))))))
+							(Lsyl cge_moreEq (iand anr (Lsyl cge_moreSet (iand ,(snd (at 3 1)) ,(at 3 2))))))))))))))))))
 		(theorem F cge_someNat ((P N class)) #"pNat N -> cge_some P N"
 			(let ((eq '(Lsyl congr_cge_some (iand (La1i mEqId) Lid))))
 				`(!! interpInd x n ,eq ,eq ,eq ,eq (ax_mp cge_emptyZero cge_someNone) (exp (sylc cge_someS (bytes_catFin anl ,same) anr)))))

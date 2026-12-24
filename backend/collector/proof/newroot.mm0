@@ -1,0 +1,12 @@
+import "renames.mm0";
+import "walk.mm0";
+--| The new object `N` becomes the first root, and the first argument of the target that gets it
+theorem cgr_rootsMade (W U L A B X Z R N: class): $ (cgc_sent W L A X Z R /\ (cgc_fills Z R /\ paLT mz R)) /\
+    ((pNat X /\ obl_more A B) /\ (obl_entry B N N /\ mem_raw_storeRel W X u8 N U)) ->
+  cgc_sent U L B X (yb_set Z mz (yo_ofObj N)) R /\ cgc_fills (yb_set Z mz (yo_ofObj N)) R $;
+theorem cgr_rootedMade (Z F E N: class) {j x k: set}: $ abp_ybMap F /\ (pr mz mz e. F /\ cgr_rooted Z mz F E) ->
+  A. j A. x A. k ((pr j (pr yo_any x) e. E /\ pr j k e. F) /\ ~ j = mz -> pNat k /\ ~ k = mz) ->
+    cgr_rooted (yb_set Z mz (yo_ofObj N)) mz F (yb_set E mz (pr yo_any (yo_ofObj N))) $;
+--| The arguments of a target after `yo_new` by position, with the object before them
+theorem cgr_newArgs (G N O: class):
+  $ yo_newArgs G (sxd_from1 (sxd_from1 N)) O = sxd_from1 (sxd_cons (pr yo_any (yo_ofObj O)) (yb_args G N)) $;
