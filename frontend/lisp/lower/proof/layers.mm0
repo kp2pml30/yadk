@@ -1,0 +1,11 @@
+import "makers.mm0";
+--| A word below `P` with `M` octets gets the next octet on top as its last one
+def lz_top (M P: class) (.w .c: set): wff = $ A. w A. c ((pNat w /\ paLT w P) /\ (pNat c /\ paLT c u100) ->
+  mem_raw_le (ms M) (pAdd w (pMul c P)) = io_cat (mem_raw_le M w) (seq_cons c mz)) $;
+theorem lz_topAt (M P W C: class): $ lz_top M P /\ ((pNat W /\ paLT W P) /\ (pNat C /\ paLT C u100)) ->
+  mem_raw_le (ms M) (pAdd W (pMul C P)) = io_cat (mem_raw_le M W) (seq_cons C mz) $;
+theorem lz_topNone: $ lz_top mz u1 $;
+theorem lz_topMore (M P: class): $ (pNat M /\ pNat P) /\ lz_top M P -> lz_top (ms M) (pMul u100 P) $;
+--| All 8 octets of a word are the first `M` and others
+theorem lz_leStarts (M W: class): $ (pNat M /\ ~ paLT u8 M) /\ yb_bits u40 W ->
+  x_seq (seq_drop (mem_raw_le u8 W) M) /\ mem_raw_le u8 W = io_cat (mem_raw_le M W) (seq_drop (mem_raw_le u8 W) M) $;

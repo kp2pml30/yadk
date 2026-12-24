@@ -1,0 +1,12 @@
+import "argnames.mm0";
+def lz_types4: class = $ sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any mz)))) $;
+--| To the block `apply` of the runtime, with the names `F` and `K`, the new object and `rt`
+def lz_toApply (F K: class): class =
+  $ yb_jump lz_applyBlock (sxd_from1 (sxd_cons (lz_free F) (sxd_cons u1 (sxd_cons (lz_free K) (sxd_cons u2 mz))))) $;
+--| A call: the frame gets the names of the arguments, and `apply` the rest, where the relation holds again
+theorem lz_callRuns (U I T A O W P Y C L N S M Z X G Q V F K J B: class)
+  (hN: $ xSet N $) (hS: $ xSet S $) (hM: $ xSet M $) (hZ: $ xSet Z $) (hG: $ xSet G $) (hQ: $ xSet Q $) (hV: $ xSet V $)
+  (hF: $ xSet F $) (hK: $ xSet K $) (hJ: $ xSet J $) (hB: $ xSet B $):
+  $ ((lz_inBody U I T A O W P Y C L N /\ lz_cutAt P N S M Z (lz_tag N V J)) /\
+      ((lz_callArgs X G Q /\ V = lz_isArgs Q) /\ lz_fills (lz_free N) X (lz_toApply F K) u1 J)) /\ skv_is P lz_applyBlock (pr lz_types4 B) ->
+  lz_runs U I T P (lz_sim U P Y C L) Y C L N S (ll_apply F G K) (lz_new N (ms (ms Q)) M Z) $;

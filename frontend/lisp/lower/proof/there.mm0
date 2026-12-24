@@ -5,4 +5,5 @@ import "../../../../bootstrap/sx/eval/lemmas.mm0";
 import "../../../sx/baseline/proof/exec.mm0";
 --| The pass keeps all blocks of the runtime but the last one, and they are those that the proofs are about
 theorem lz_runKept: $ lz_hasRuntime (yod_prog (s_lz_lower_kept s_lz_run)) $;
+theorem lz_runLinux: $ lz_hasLinux (yod_prog (s_lz_lower_kept s_lz_run)) $;
 theorem lz_runLen: $ list_len (s_lz_lower_kept s_lz_run) = sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) $;
