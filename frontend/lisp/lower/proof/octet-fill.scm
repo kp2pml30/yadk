@@ -5,7 +5,7 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(frontend sx baseline proof tac)
-		(only (frontend sx baseline proof exec) ANY BV64 enter run-let run-do word-op const-op look put-word)
+		(only (frontend sx baseline proof exec) ANY BV64 enter run-let run-do word-op)
 		(only (frontend lisp dialect every) every induct)
 		(only (frontend lisp lower proof makes) body-of)
 		(only (frontend lisp lower proof answers) run-to)
