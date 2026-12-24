@@ -16,7 +16,7 @@
 		(prefix (only (frontend lisp push classes) F) frontend/lisp/push/classes:)
 		(prefix (only (frontend lisp push tables) F) frontend/lisp/push/tables:)
 		(prefix (only (frontend lisp push intro) F) frontend/lisp/push/intro:))
-	(export F datum-set chars-set pair-set give-set)
+	(export F datum-set chars-set nil-set turn-set give-set quote-tree set-of-node)
 	(begin
 		(define F (unit "frontend/lisp/push/gives"))
 		(import-unit F frontend/lisp/push/classes:F)
