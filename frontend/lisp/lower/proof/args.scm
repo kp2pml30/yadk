@@ -72,18 +72,18 @@
 			`(Lsyl (!! lzFrameHas o s d m x1 i v t u ,i ,t) (iand (iand (iand ,(fst (up 1)) ,(fst (snd (up 1)))) (iand ,(car nums) (iand ,(snd (snd (up 1))) ,(cadr nums)))) ,drop)))
 		(define first-nums `(La1i (anli lzFrameFirst)))
 		(define one-text #"lz_newArgs Y C H J X a /\ (ll_drop a n lm_nil /\ n = u1) -> E. x (a = lm_one x /\ lz_repIn Y C J X u1 x)")
-		(theorem F lzArgsOne ((Y C H J X class) (a n set) (bound x b o s d m x1 i v t u set)) one-text
+		(theorem F lzFrameOne ((Y C H J X class) (a n set) (bound x b o s d m x1 i v t u set)) one-text
 			(map-ex '(x) `(Lsyl (!! lzArgsOneOf x b) ,(long 'lzOneNum))
 				`(iand anr ,(slot-of (num 0) NIL (list first-nums '(La1i (anli (anri lzFrameFirst)))) (is 'anr refl (first-of NIL))))))
-		(theorem F pub lz_argsOne ((Y C H J X class) (a n set) (bound x set)) one-text (named '(!! lzArgsOne x)))
+		(theorem F pub lz_argsOne ((Y C H J X class) (a n set) (bound x set)) one-text (named '(!! lzFrameOne x)))
 		(define two-text #"lz_newArgs Y C H J X a /\ (ll_drop a n lm_nil /\ n = u2) -> E. x E. y (a = lp_two x y /\ (lz_repIn Y C J X u1 x /\ lz_repIn Y C J X u2 y))")
-		(theorem F lzArgsTwo ((Y C H J X class) (a n set) (bound x y b c o s d m x1 i v t u set)) two-text
+		(theorem F lzFrameTwo ((Y C H J X class) (a n set) (bound x y b c o s d m x1 i v t u set)) two-text
 			(map-ex '(x y) `(Lsyl (!! lzArgsTwoOf x y b c) ,(long 'lzTwoNum))
 				`(iand anr (iand
 					,(slot-of (num 0) ONE (list first-nums '(La1i (anri (anri lzFrameFirst)))) (is 'anr refl (first-of ONE)))
 					,(slot-of MS1 NIL '((La1i (anli lzFrameNext)) (La1i (anri lzFrameNext)))
 						(is 'anr refl `(La1i (ax_mp (iani pZeroNat (ll_dropFirstAt ,ONE)) (ll_dropNextAt ,V ,ONE ,(num 0) ,ONE)))))))))
-		(theorem F pub lz_argsTwo ((Y C H J X class) (a n set) (bound x y set)) two-text (named '(!! lzArgsTwo x y)))
+		(theorem F pub lz_argsTwo ((Y C H J X class) (a n set) (bound x y set)) two-text (named '(!! lzFrameTwo x y)))
 		(define one-long `(ax_mp (iani pZeroNat (ll_dropFirstAt ,NIL)) (ll_dropNextAt ,V ,NIL ,(num 0) ,NIL)))
 		(define two-long `(ax_mp (iani lzNatOne ,one-long) (ll_dropNextAt ,V ,ONE ,MS1 ,NIL)))
 		(theorem F lzArgsLong ((a n set) (N class) (bound m d c u set) (hN #"xSet N")) #"ll_drop a n lm_nil /\ ll_drop a N lm_nil -> n = N"
