@@ -100,25 +100,36 @@
 			`(exp (Lmpd ,(snd 'anr) ,(all-of '(x y) (snd `(Lmpd ,(fst 'anr) (Lsyl (!! osDoesAt b c h m g j e u l s x y) anl)))))))
 		(theorem F osEnter () #"pr u1 (pr (sxd_from1 mz) os_body) e. os_prog" `(ax_mp (ax_mp (iani mEqId mEqId) orl) (ylSetI ,(num 1) ,(pS NO (set-of-body body)))))
 		# The entry from the environment without values, whose run is the let and the exit
-		(theorem F osFalse ((P1 N X Q R class) (S wff) (bound h m set))
-			"yl_does (yl_lo P1 os_prog N) (yl_loStep P1 os_prog N X Q R) os_prog (nv_N u1 os_c) (nv_Q os_c) mz (yl_cause (nv_Q os_c) mz mz) -> S"
+		(theorem F osFalse ((P1 N X Q R I K class) (S wff) (bound h m g v l1 set)
+				(call #"pr os_c (pr (yl_at h m g) os_c) e. I") (none #"pr mz mz e. K")
+				(silent #"(pr v l1 e. K /\ v = pr os_c mz) /\ l1 = pr (linux_amd64_exitEvent (Tb1 (Tb1 u1))) mz -> S"))
+			#"yl_does (yl_lo P1 os_prog N) (yl_loStep P1 os_prog N X Q R) os_prog (nv_N u1 os_c) I mz K -> S"
 			(named (wits `((c ,EV) (g ,NO) (j ,(set-of-body body)) (b ,(num 1)) (u ,Z) (l ,Z) (e ,EV) (s ,(pS V V V V)) (x (xSetP ,V ,V))
 						(y (xSetP ,S2 ,V)) (z ,(pS Z EXIT V)) (v (xSetP ,V ,V)))
 				(let* ((is (λ (i) (at 12 i))) (back (λ (i) `(opsSym ,(is i))))
 						(types `(mEqTrd (Lsyl congr_yb_types ,(is 2)) (La1i (Teqtr skv_typesFrom (ax_mp skv_typesNil sxd_from1Eq)))))
 						(row (λ (i p) `(sylc xElL ,(cong2 (back 4) (cong2 `(opsSym ,types) (back i))) (La1i ,p))))
 						(entry `(iand (iand (iand ,(row 1 `(nvNI ,(num 1) ,EV)) (iand (mpbird (Lsyl congr_yl_fun ,(is 2)) (La1i (ax_mp ylFunNone ac_funFrom))) ,(row 3 'osEnter)))
-								(iand (sylc xElL ,(cong2 (back 1) (cong2 same (back 7))) (La1i (nvQI ,EV))) (La1i osNoReady)))
-							(sylc xElL ,(cong2 (back 5) (back 6)) (La1i ylCauseNil)))))
+								(iand (sylc xElL ,(cong2 (back 1) (cong2 same (back 7))) (La1i call)) (La1i osNoReady)))
+							(sylc xElL ,(cong2 (back 5) (back 6)) (La1i none)))))
 					(note `(Lmpd (iand (iand ,entry ,(is 8)) (iand ,(is 9)
 									(Lsyl osLet (iand (mEqTrd ,(is 9) (Lsyl xEq1 (mEqTrd ,(is 8) ,(state-eq same same same (is 3))))) ,(is 10)))))
 							(Lsyl (!! osGo b c h m g j e u l s x y) ,(up 12)))
 						(el `(Lsyl (!! ylUntil0 s1 l1) (Lsyl ylUntilS (iand (iand anr (La1i osNoAns)) (Lsyl osOut (iand ,(at 13 10) ,(at 13 11))))))
 							(el-or (leaf '(sylc absurd (La1i osNoAns) anr))
-								(el-ex '(s1 l1) (leaf `(Lsyl osSilent (iand
+								(el-ex '(s1 l1) (leaf `(Lsyl silent (iand
 									(iand (sylc xElL (Lsyl xEq1 (opsSym ,(at 14 12))) ,(snd 'anr)) (mEqTrd ,(at 14 12) ,(cong2 (at 14 7) (at 14 5))))
 									(mEqTrd (opsSym ,(snd (inj Z (list 'xSetP EXIT V) V V (tr2 (at 14 11) (fst (fst 'anr)))))) ,(cong2 same (at 14 6))))))))))))))
 		(theorem F pub os_hidden ((P1 N X Q R class))
 			#"~ yl_does (yl_lo P1 os_prog N) (yl_loStep P1 os_prog N X Q R) os_prog (nv_N u1 os_c) (nv_Q os_c) mz (yl_cause (nv_Q os_c) mz mz)"
-			'(ax_mp (!! osFalse h m) inot))
+			`(ax_mp (!! osFalse h m g v l1 (nvQI ,EV) ylCauseNil osSilent) inot))
+		(theorem F pub os_traps ((P1 N X Q R W F class) (call #"os_c e. W") (trap #"linux_amd64_exitEvent (Tb1 (Tb1 u1)) e. F"))
+			#"~ yl_noTrap (yl_lo P1 os_prog N) (yl_loStep P1 os_prog N X Q R) os_prog (nv_N u1 os_c) (nv_Q os_c) mz (yl_cause (nv_Q os_c) mz os_C) W F"
+			(named `(ax_mp (!! osFalse h m g v l1
+				(ax_mp tru ,(wits `((c ,EV) (e ,EV)) `(sylc xElL ,(cong2 (at 2 1) `(Lsyl xEq2 anr)) (Lsyl (ylAmongI ,AT) (iand (sylc xElL ,(cong2 `(opsSym ,(at 2 1)) '(Lsyl xEq2 (opsSym anr))) (La1i (nvQI ,EV))) (Lsyl ylMem (iand anr (La1i call))))))))
+				(ax_mp ylCauseNil ylFreeNil)
+				,(wits `((x ,EXIT) (z ,Z))
+					`(sylc absurd
+						(Lsyl (ylFreeE xSetS) (iand ,(fst (fst (up 2))) (Lsyl ioHasHere (mEqTrd ,(snd (up 2)) ,(cong2 `(opsSym ,(at 2 1)) '(opsSym anr))))))
+						(Lsyl ylMem (iand ,(at 2 1) (La1i trap)))))) inot)))
 ))

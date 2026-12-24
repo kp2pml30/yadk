@@ -79,7 +79,7 @@ rejected claim "no proof of the premises" "$mods/ex.sxv" 9 5 1 --control claim
 grep -qF 'sx-prem: control: mm0-c rejects the claim with the honest proofs' "$s/claim.log" || { cat "$s/claim.log" >&2; fail "claim: not judged by mm0-c"; }
 grep -q '^at sxp_mod: ' "$s/claim.log" || { cat "$s/claim.log" >&2; fail "claim: mm0-c rejects another declaration"; }
 echo "ok: claim rejected by mm0-c"
-rejected row "no proof of the premises" "$mods/ex.sxv" 9 5 1 --control row
+rejected row 'error[unify] in sxp_f0_ok0' "$mods/ex.sxv" 9 5 1 --control row
 rejected dec-claim "no proof of the premises" "$mods/ex.sxv" 9 5 1 --decoders --control claim
 grep -qF 'sx-prem: control: mm0-c rejects the claim with the honest proofs' "$s/dec-claim.log" || { cat "$s/dec-claim.log" >&2; fail "dec-claim: not judged by mm0-c"; }
 grep -q '^at sxp_decMod: ' "$s/dec-claim.log" || { cat "$s/dec-claim.log" >&2; fail "dec-claim: mm0-c rejects another declaration"; }

@@ -39,17 +39,23 @@ done
 	cmp -s "$s/rs.mm0" "$s/ya.mm0" || fail "mm0-join: sub/d.mm0 joined from its parent differs from mm0-rs join"
 (cd "$c/sub" && "$rs" join ../diamond.mm0 "$s/rs.mm0" >/dev/null 2>&1) && "$lisp" elab/mm0-join.scm "$c/diamond.mm0" "$s/ya.mm0" "$c/sub" &&
 	cmp -s "$s/rs.mm0" "$s/ya.mm0" || fail "mm0-join: diamond.mm0 joined from sub/ differs from mm0-rs join"
+# refused NAME REASON
+refused() {
+	! "$lisp" elab/mm0-join.scm "$c/$1.mm0" "$s/ya.mm0" 2>"$s/refused.log" || fail "mm0-join: $1.mm0 joined"
+	grep -qF -- "$2" "$s/refused.log" || fail "mm0-join: $1.mm0 refused for another reason:" "$(<"$s/refused.log")"
+}
 printf 'sort s;\n--| doc\nimport "a.mm0";\n' >"$c/doc.mm0"
-! "$lisp" elab/mm0-join.scm "$c/doc.mm0" "$s/ya.mm0" 2>/dev/null || fail "mm0-join: an import with a doc comment joined"
+refused doc "$c/doc.mm0: an import with a doc comment at byte 16, which mm0-rs does not join"
 printf 'import "cycle.mm0";\n' >"$c/cycle.mm0"
-! "$lisp" elab/mm0-join.scm "$c/cycle.mm0" "$s/ya.mm0" 2>/dev/null || fail "mm0-join: an import cycle joined"
+refused cycle "an import cycle through $c/cycle.mm0"
 n=8
 if [[ $all == --all ]]; then
 	while read -r f; do
 		code=0
 		same "$PWD/$f" || code=$?
 		if ((code == 2)); then
-			! "$lisp" elab/mm0-join.scm "$PWD/$f" "$s/ya.mm0" 2>/dev/null || fail "mm0-join: $f joined, mm0-rs cannot"
+			! "$lisp" elab/mm0-join.scm "$PWD/$f" "$s/ya.mm0" 2>"$s/refused.log" || fail "mm0-join: $f joined, mm0-rs cannot"
+			grep '^mm0-join: ' "$s/refused.log" || fail "mm0-join: $f: no reason:" "$(<"$s/refused.log")"
 		elif ((code)); then
 			fail "mm0-join: $f differs from mm0-rs join"
 		fi

@@ -9,6 +9,7 @@
 # flake's; the times and sizes of each run go to the log of the case in the scratch directory
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source elab/signals.sh
 prove=${YA_PROVE:-$(nix build --no-link --print-out-paths .#ya-prove)/bin/ya-prove}
 source elab/roots.sh
 t=cmd

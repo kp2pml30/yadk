@@ -1,6 +1,7 @@
 import "run.mm0";
---| Some run of a program ends with a given exit. `skr_run` and `yl_until` speak of all runs, which a program that never ends meets too
-def lv_ends (P W: class) (.h .e: set): wff = $ E. h E. e ((h ec. yo_traces P /\ io_has h e) /\ e = linux_amd64_exitEvent W) $;
+--| Some run of a program does nothing but end with a given exit. `skr_run` and `yl_until` speak of all runs, which a program that
+--| never ends meets too
+def lv_ends (P W: class) (.e: set): wff = $ E. e (e = linux_amd64_exitEvent W /\ pr e mz e. yo_traces P) $;
 --| Some run comes to this state in silence
 def lv_reach (P H M G K: class) (.a .x .y: set): wff = $ E. a E. x E. y (
   ((a ec. yo_start P /\ x = pr a mz) /\ y = pr (yo_state H M G K) mz) /\ io_chain x (run_step (yo_step P)) y) $;
@@ -28,5 +29,13 @@ theorem lv_new (Q: wff) (W P H M G C D U A F E X Y S J S2 L O I: class) {o: set}
   (ok2: $ Q -> yb_argsOk G E $) (ty2: $ Q -> yb_types (yb_args G E) = S2 $) (at2: $ Q -> skv_is P F (pr S2 L) $)
   (is: $ Q -> xSet I /\ yo_makes H X Y O I $) (go: $ Q -> lv_run W P I M (yo_newArgs G A O) J $):
   $ Q -> lv_run W P H M G (yo_new C D U A F E) $;
+--| ref_new without room, whose 2nd target gets the arguments `A`. The 1st, `U` with `B`, has to fit too
+theorem lv_full (Q: wff) (W P H M G C D U B F A X Y S2 L E S J: class) {o: set} (hC: $ xSet C $) (hD: $ xSet D $) (hU: $ xSet U $)
+  (hB: $ xSet B $) (hF: $ xSet F $) (hA: $ xSet A $) (hX: $ xSet X $) (hY: $ xSet Y $) (hL: $ xSet L $) (hJ: $ xSet J $)
+  (cnt: $ Q -> skv_is G C (pr (yb_bv u40) X) /\ skv_is G D (pr (yb_bv u40) Y) $)
+  (ok2: $ Q -> yb_argsOk G B /\ ~ E. o pr u1 o e. B $) (ty2: $ Q -> yb_types (yo_newArgs G B mz) = S2 $) (at2: $ Q -> skv_is P U (pr S2 L) $)
+  (ok: $ Q -> yb_argsOk G A $) (ar: $ Q -> yb_args G A = E $) (ty: $ Q -> yb_types E = S $) (at: $ Q -> skv_is P F (pr S J) $)
+  (some: $ Q -> ~ (X = mz /\ Y = mz) $) (go: $ Q -> lv_run W P H M E J $):
+  $ Q -> lv_run W P H M G (yo_new C D U B F A) $;
 theorem lv_exit (Q: wff) (W P H M G C: class) (hC: $ xSet C $) (hW: $ xSet W $) (at: $ Q -> skv_is G C (pr (yb_bv u40) W) $):
   $ Q -> lv_run W P H M G (linux_amd64_exit C) $;

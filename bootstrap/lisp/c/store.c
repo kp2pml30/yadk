@@ -52,6 +52,15 @@ static void *grow(void *p, uint32_t *cap, uint64_t need, size_t size) {
    return p;
 }
 
+/* as grow, the new entries 0 */
+static uint32_t *grow_zeroed(uint32_t *p, uint32_t *cap, uint64_t need) {
+   uint32_t old = *cap;
+   p = grow(p, cap, need, sizeof *p);
+   if (*cap > old)
+      memset(p + old, 0, (size_t)(*cap - old) * sizeof *p);
+   return p;
+}
+
 static void push(struct store_data *s, Id x) {
    s->stack = grow(s->stack, &s->cap_stack, (uint64_t)s->ns + 1, sizeof *s->stack);
    s->stack[s->ns++] = x;
@@ -512,6 +521,25 @@ static int mentions(struct store_data *s, Id t, uint32_t head) {
    return 0;
 }
 
+/* mentioned_by of each head in body t: to where it is from */
+static void set_mentioned(struct store_data *s, Id t, uint32_t from, uint32_t to) {
+   uint32_t base = s->ns;
+   restamp(s);
+   push(s, t);
+   while (s->ns > base) {
+      Id x = s->stack[--s->ns];
+      if (s->nodes[x].kind != APP || s->memo_at[x] == s->stamp)
+         continue;
+      s->memo_at[x] = s->stamp;
+      uint32_t head = s->nodes[x].head;
+      s->mentioned_by = grow_zeroed(s->mentioned_by, &s->cap_mentioned_by, (uint64_t)head + 1);
+      if (s->mentioned_by[head] == from)
+         s->mentioned_by[head] = to;
+      for (uint32_t i = 0; i < s->nodes[x].nargs; i++)
+         push(s, s->args[s->nodes[x].args + i]);
+   }
+}
+
 /* a[1] defined by body x, or by none when x is 0: definitions stay acyclic, so unfolding ends: a body
    mentions neither its head nor a head defined later */
 static word define(struct store_data *s, const word *a, Id x) {
@@ -523,18 +551,15 @@ static word define(struct store_data *s, const word *a, Id x) {
    restamp(s);
    if (x && mentions(s, x, head))
       return ext_fail("a definition that mentions its head", a[1]);
-   for (uint32_t i = 0; i < s->nd; i++)
-      if (s->defs[i].body && mentions(s, s->defs[i].body, head))
-         return ext_fail("a head an earlier definition mentions", a[1]);
-   if (head >= s->cap_def_of) {
-      uint32_t old = s->cap_def_of;
-      s->def_of = grow(s->def_of, &s->cap_def_of, (uint64_t)head + 1, sizeof *s->def_of);
-      memset(s->def_of + old, 0, (s->cap_def_of - old) * sizeof *s->def_of);
-      s->rank_of = grow(s->rank_of, &s->cap_rank_of, s->cap_def_of, sizeof *s->rank_of);
-   }
+   if (head < s->cap_mentioned_by && s->mentioned_by[head])
+      return ext_fail("a head an earlier definition mentions", a[1]);
+   s->def_of = grow_zeroed(s->def_of, &s->cap_def_of, (uint64_t)head + 1);
+   s->rank_of = grow(s->rank_of, &s->cap_rank_of, s->cap_def_of, sizeof *s->rank_of);
    s->defs = grow(s->defs, &s->cap_defs, (uint64_t)s->nd + 1, sizeof *s->defs);
    s->defs[s->nd++] = (Def){ head, x };
    s->def_of[head] = s->rank_of[head] = s->nd;
+   if (x)
+      set_mentioned(s, x, 0, s->nd);
    return next(s);
 }
 
@@ -616,8 +641,12 @@ static word f_rollback(const word *a) {
    if (k.nodes < s->nn && !next_epoch(s))
       return 0;
    undo(s, k.trail);
-   while (s->nd > k.defs)
-      s->def_of[s->defs[--s->nd].head] = 0;
+   for (; s->nd > k.defs; s->nd--) {
+      Def d = s->defs[s->nd - 1];
+      s->def_of[d.head] = 0;
+      if (d.body)
+         set_mentioned(s, d.body, s->nd, 0);
+   }
    s->nm = k.metas;
    truncate_nodes(s, k.nodes, k.args);
    s->nmk = i;
@@ -662,7 +691,7 @@ static word f_clock(const word *a) {
 
 static void free_data(struct store_data *s) {
    free(s->nodes), free(s->args), free(s->table), free(s->metas), free(s->trail), free(s->defs);
-   free(s->def_of), free(s->rank_of), free(s->marks), free(s->stack), free(s->memo_at), free(s->memo);
+   free(s->def_of), free(s->rank_of), free(s->mentioned_by), free(s->marks), free(s->stack), free(s->memo_at), free(s->memo);
    free(s);
 }
 
