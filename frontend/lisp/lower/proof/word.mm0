@@ -8,6 +8,6 @@ def lz_aPair (V: class) (.a .c: set): wff = $ E. a E. c V = lm_pair a c $;
 def lz_aTyped (V: class) (.a .c: set): wff = $ E. a E. c V = lp_typed a c $;
 def lz_kind (Y H X V W: class) (.s .n .b .r .g: set): wff = $
   lz_small Y V W \/ (lz_aPair V /\ W = lz_isPair) \/ (lz_aTyped V /\ W = lz_isTyped) \/
-  E. s E. n ((V = lp_bytes s /\ lz_octets H X s n) /\ W = lz_isBytes n) \/
-  E. n E. b E. r E. g (V = lm_clo n b r g /\ W = lz_isClosure n) $;
+  E. s E. n ((V = lp_bytes s /\ (paLT n u8000000 /\ lz_octets H X s n)) /\ W = lz_isBytes n) \/
+  E. n E. b E. r E. g (V = lm_clo n b r g /\ lz_ofCount n W) $;
 theorem lz_repKind (Y C H W: class) (x v: set): $ lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W) -> lz_kind Y H x v W $;

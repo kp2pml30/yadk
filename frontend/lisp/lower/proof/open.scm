@@ -24,7 +24,7 @@
 
 		(theorem F lzWordC ((H I X Y W V class)) #"H = I /\ (X = Y /\ W = V) -> (lz_word H X W <-> lz_word I Y V)" (proof (by congr)))
 		(theorem F lzOctetsC ((H I X Y S T N M class)) #"H = I /\ (X = Y /\ (S = T /\ N = M)) -> (lz_octets H X S N <-> lz_octets I Y T M)" (proof (by congr)))
-		(theorem F lzClosureC ((N M class)) #"N = M -> lz_isClosure N = lz_isClosure M" (proof (by congr)))
+		(theorem F lzTakesC ((H I X Y N M class)) #"H = I /\ (X = Y /\ N = M) -> (lz_takes H X N <-> lz_takes I Y M)" (proof (by congr)))
 		(theorem F lzBytesC ((N M class)) #"N = M -> lz_isBytes N = lz_isBytes M" (proof (by congr)))
 
 		# -- The rows on a larger class of members
@@ -72,7 +72,7 @@
 		(define envs "lz_envRow C H")
 		(define conts "lz_contRow C H")
 		(define parts "lz_partRow H")
-		(define shut '(:steps (by decide lz_word lz_slot lz_octets lz_small lz_code lz_member ll_within ll_drop)))
+		(define shut '(:steps (by decide lz_word lz_takes lz_slot lz_octets lz_small lz_code lz_member ll_within ll_drop)))
 		(theorem F lzEnvNoValue ((C H I class) (y x v set) (Q wff)) (is-not envs value) shut)
 		(theorem F lzContNoValue ((C H I class) (y x v set) (Q wff)) (is-not conts value) shut)
 		(theorem F lzPartNoValue ((H I class) (y x v set) (Q wff)) (is-not parts value) shut)

@@ -4,9 +4,11 @@
 # A value is an object with a word at octet 0. Below 2^31 the object is a small value, and the word says which:
 #   2 (z mod 2^30) the integer z; 8n + 1 the symbol n; 8n + 3 the primitive n; 5 (), 13 #f, 21 #t
 # From 2^31 on the word is 2^31 + 16n + a kind:
-#   1 a pair: car, cdr; 3 a closure of n parameters: code, environment; 5 n octets, which start at octet 8 of the object
+#   1 a pair: car, cdr; 5 n octets, which start at octet 8 of the object
+#   3 a closure: code, environment; it takes n / 2 arguments, and a list of all others where n is odd
 #   7 a typed value: the symbol that is its type, the value in it
-#   9 the n arguments of a call: the environment around them, then they; 11 a group of lambdas: the same, then a closure of each
+#   9 the n arguments of a call: the environment around them, then they, and 1 slot more, which `apply` may
+#   fill with such a list; 11 a group of lambdas: the environment, then a closure of each
 #   13 a continuation: code, then what the code finds there
 # All code in slots has the parameters (any any any): for the body of a lambda the continuation, `rt` and the environment, for a
 # continuation itself, `rt` and the value. `rt` has the constants of the program in its slots and the buffer's address at octet 0
@@ -48,7 +50,7 @@
 (block finish ((k any) (rt any) (v any))
 	(let zero (const 64 0)) (linux_amd64_exit zero))
 
-# the call of `f` with `as`, whose slot 0 is still empty
+# the call of `f` with `as`, whose first and last slots are still empty
 (block apply ((f any) (as any) (k any) (rt any))
 	(let zero (const 64 0)) (let one (const 64 1))
 	(let heap (const 64 #x80000000))
@@ -59,12 +61,12 @@
 			(branch prim ((let i (int_lshr 3 w)) (jump primitive (i n as k rt))) ((jump no-procedure (rt)))))
 		((let kind (int_trunc 4 w)) (let closure (const 4 3)) (let is (int_eq kind closure))
 			(branch is
-				((let v (int_sub w heap)) (let p (int_lshr 4 v)) (let fits (int_eq p n))
+				((let v (int_sub w heap)) (let p (int_lshr 4 v)) (let n2 (int_shl 1 n)) (let fits (int_eq p n2))
 					(branch fits
 						((let g (any-read-slot f one)) (any-write-slot as zero g)
 							(let c (any-read-slot f zero)) (let body (cast (code any any any) c))
 							(jump-indirect body (k rt as)))
-						((jump wrong-count (rt)))))
+						((jump apply-rest (p n f as k rt)))))
 				((jump no-procedure (rt)))))))
 
 # -- The primitive `i` of the table lp_table, by the number of its arguments
@@ -322,8 +324,8 @@
 	(jump return (m r rt)))
 # the continuation that calls its slot 1 with `v`, and the runner gives the result of that action to its slot 2
 (block then ((self any) (rt any) (v any))
-	(let two (const 64 2)) (let eight (const 64 8))
-	(ref_new two eight (then-args (self v rt)) (no-memory ())))
+	(let three (const 64 3)) (let eight (const 64 8))
+	(ref_new three eight (then-args (self v rt)) (no-memory ())))
 (block then-args ((as any) (self any) (v any) (rt any))
 	(let zero (const 64 0)) (let one (const 64 1)) (let two (const 64 2)) (let eight (const 64 8))
 	(let w (const 64 #x80000019)) (any-write-octets 64 as zero w)
@@ -483,6 +485,33 @@
 (block said ((good (bv 1)) (t any) (at any) (rt any))
 	(let zero (const 64 0)) (let i (any-read-octets 64 at zero)) (let buf (any-read-octets 64 rt zero))
 	(branch good ((jump say (t i zero buf rt))) ((let one (const 64 1)) (linux_amd64_exit one))))
+
+# -- A call with other than the `p` / 2 arguments of `f`, which may take a list of all others
+
+(block apply-rest ((p (bv 64)) (n (bv 64)) (f any) (as any) (k any) (rt any))
+	(let takes (int_trunc 1 p)) (let m (int_lshr 1 p)) (let few (int_ltu n m))
+	(branch takes
+		((branch few ((jump wrong-count (rt)))
+			((let one (const 64 1)) (let nil (any-read-slot rt one)) (jump rest (nil n m f as k rt)))))
+		((jump wrong-count (rt)))))
+# `l` has the arguments behind the first `i`
+(block rest ((l any) (i (bv 64)) (m (bv 64)) (f any) (as any) (k any) (rt any))
+	(let all (int_eq i m))
+	(branch all ((jump rest-done (l m f as k rt)))
+		((let two (const 64 2)) (let eight (const 64 8)) (ref_new two eight (rest-pair (l i m f as k rt)) (no-memory ())))))
+(block rest-pair ((p any) (l any) (i (bv 64)) (m (bv 64)) (f any) (as any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let w (const 64 #x80000001)) (any-write-octets 64 p zero w)
+	(let x (any-read-slot as i)) (any-write-slot p zero x) (any-write-slot p one l)
+	(let j (int_sub i one)) (jump rest (p j m f as k rt)))
+# `as` becomes the frame of `m` arguments and the list
+(block rest-done ((l any) (m (bv 64)) (f any) (as any) (k any) (rt any))
+	(let zero (const 64 0)) (let one (const 64 1))
+	(let c (int_add m one)) (any-write-slot as c l)
+	(let kind (const 64 #x80000009)) (let c16 (int_shl 4 c)) (let w (int_add kind c16)) (any-write-octets 64 as zero w)
+	(let g (any-read-slot f one)) (any-write-slot as zero g)
+	(let a (any-read-slot f zero)) (let body (cast (code any any any) a))
+	(jump-indirect body (k rt as)))
 
 # the first block of the pass is here: it makes `rt` with this buffer and goes to `enter`
 (block program ((buf (bv 64))) (jump no-memory ()))

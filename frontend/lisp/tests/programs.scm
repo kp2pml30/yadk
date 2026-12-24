@@ -85,11 +85,13 @@
 							((lambda (a b) (letrec ((f (lambda (x) (cons a (cons x b)))) (g (lambda (y) (f (cons y a))))) ((lambda (c) (cons (g c) (f b))) 3))) 1 2)
 							(letrec ((f (lambda (n) (if (= n 0) '(f) (g (- n 1))))) (g (lambda (n) (if (= n 0) '(g) (h (- n 1))))) (h (lambda (n) (if (= n 0) '(h) (f (- n 1)))))) (cons (f 7) (g 7)))
 							(((lambda (x) (lambda (y) (lambda () (cons x y)))) 1) 2) ((((lambda (x) (lambda (y) (lambda () (cons x y)))) 1) 2))
+							((lambda r r)) ((lambda r r) 1) ((lambda r (cons r (cdr r))) 1 2 3) ((lambda (x) ((lambda r (cons x r)) x x)) 7) (procedure? (lambda r r))
+							(letrec ((all (lambda r (if (null? r) '(end) (some (cdr r) r)))) (some (lambda (l r) (if (null? l) (all) (cons r (some (cdr l) l)))))) (all 5 6 7))
 							((lambda (a b c d e f g h) (cons h (cons a (cons g b)))) 1 2 3 4 5 6 7 8) (letrec () 5) ((lambda (car) (car 1)) (lambda (x) 7)))))
 				(map (λ (e) (list 'ended (program e)))
 					'(
 						# no procedure, a wrong count, wrong values, the text of `error`
-						(5 1) ('a) (#f) ('(1) 2) ("a") (#(1) 0) ((lambda (x) x)) ((lambda () 0) 1) ((lambda (x) x) 1 2) (car) (car '(1) 2) (cons 1) (cons 1 2 3) (eq? 1)
+						(5 1) ('a) (#f) ('(1) 2) ("a") (#(1) 0) ((lambda (x) x)) ((lambda () 0) 1) ((lambda (x) x) 1 2) ((lambda (x y) x) 1) (car) (car '(1) 2) (cons 1) (cons 1 2 3) (eq? 1)
 						(+ 1) (null?) (error) (error "a" 1) (typed 'a) (inner) (null? 1 2) (+ 1 2 3)
 						(car 5) (car '()) (cdr 'a) (cdr car) (car "a") (+ 1 'a) (+ 'a 1) (- '(1) 1) (< 1 #f) (= 'a 'a) (* 'a 1) (quotient 1 0) (remainder 1 0) (quotient 1 'a)
 						(list->bytevector 5) (list->bytevector '(256)) (list->bytevector '(-1)) (list->bytevector (cons 1 2)) (list->bytevector '(a)) (bytevector-length "a") (bytevector-u8-ref #(1) 1)

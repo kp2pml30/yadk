@@ -8,9 +8,9 @@ theorem lz_pairAt (Y C H: class) (x v w: set): $ lz_rep Y C H x (lm_pair v w) ->
   lz_word H x lz_isPair /\ (lz_repIn Y C H x mz v /\ lz_repIn Y C H x u1 w) $;
 theorem lz_typedAt (Y C H: class) (x v w: set): $ lz_rep Y C H x (lp_typed v w) ->
   lz_word H x lz_isTyped /\ (lz_repIn Y C H x mz v /\ lz_repIn Y C H x u1 w) $;
-theorem lz_bytesAt (Y C H: class) (x v: set) {n: set}: $ lz_rep Y C H x (lp_bytes v) -> E. n (lz_word H x (lz_isBytes n) /\ lz_octets H x v n) $;
+theorem lz_bytesAt (Y C H: class) (x v: set) {n: set}: $ lz_rep Y C H x (lp_bytes v) -> E. n ((paLT n u8000000 /\ lz_word H x (lz_isBytes n)) /\ lz_octets H x v n) $;
 theorem lz_closureAt (Y C H: class) (x n b r g: set) {h: set}: $ lz_rep Y C H x (lm_clo n b r g) ->
-  (lz_word H x (lz_isClosure n) /\ lz_codeIn C H x mz (lz_ofBlock b)) /\ E. h (ll_within r g h /\ lz_envIn Y C H x u1 h) $;
+  (lz_takes H x n /\ lz_codeIn C H x mz (lz_ofBlock b)) /\ E. h (ll_within r g h /\ lz_envIn Y C H x u1 h) $;
 --| The environment around the frame `f`, and the number of the arguments in a frame of these
 theorem lz_aroundAt (Y C H: class) (x f g: set): $ lz_env Y C H x (lm_pair f g) -> lz_envIn Y C H x mz g $;
 theorem lz_argsAt (Y C H: class) (x a g: set) {n: set}:

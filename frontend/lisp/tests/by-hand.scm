@@ -23,8 +23,8 @@
 				(octets '()) (octets '(0 255 7)) (octets '(1 2 3 4 5 6 7 8)) (typed 'a 5) (typed 'utf8 (octets '(65 206 187))) (typed 'utf8 '(65))
 				(typed 'a (octets '(65))) (typed 'utf8 (vector 'prim 2))))
 
-		# -- Programs: `(NAME E ...)` calls a primitive, `(call F E ...)` the value of F; `(if E A B)`, `(lambda (X ...) E)`, a symbol is a
-		# variable, `(quote D)` and all other atoms are constants
+		# -- Programs: `(NAME E ...)` calls a primitive, `(call F E ...)` the value of F; `(if E A B)`, `(lambda (X ... . REST) E)`, a symbol is
+		# a variable, `(quote D)` and all other atoms are constants
 
 		(define (sx l) (foldr (λ (x r) (list 'Cons x r)) 'Nil l))
 		(define (nat-list l) (sx (map number->nat l)))
@@ -38,6 +38,9 @@
 				((< d 0) (list 'ldNeg (number->nat (- -1 d)))) (else (list 'ldInt (number->nat d)))))
 		(define (const c) (list 'loConst (if (prim? c) (list 'lvPrim (number->nat (vector-ref c 1))) (list 'lvDatum (datum c)))))
 		(define (index x l) (let loop ((l l) (i 0)) (cond ((null? l) #false) ((eq? x (car l)) i) (else (loop (cdr l) (+ i 1))))))
+		# the names of `(X ... . REST)`, and how many are before REST
+		(define (parameters l) (cond ((null? l) '()) ((pair? l) (cons (car l) (parameters (cdr l)))) (else (list l))))
+		(define (count-pairs l) (if (pair? l) (+ 1 (count-pairs (cdr l))) 0))
 		# X in the environment named G, a list of the parameters of each lambda around
 		(define (variable x r g)
 			(let loop ((r r) (i 0))
@@ -55,8 +58,9 @@
 				((not (pair? e)) (value (const e)))
 				((eq? (car e) 'quote) (value (const (cadr e))))
 				((eq? (car e) 'lambda)
-					(lets ((body (compile (caddr e) (cons (cadr e) r) '(0 1) 2 (+ j 1) give-back)) (next (k n s (+ n 1) (cddr body))))
-						(let-term n (cons 'loClosure (map number->nat (list (length (cadr e)) j (car s))))
+					(lets ((all (parameters (cadr e))) (rest (= (length all) (count-pairs (cadr e))))
+							(body (compile (caddr e) (cons all r) '(0 1) 2 (+ j 1) give-back)) (next (k n s (+ n 1) (cddr body))))
+						(let-term n (list 'loClosure (list 'lCount (if rest 'False 'True) (number->nat (count-pairs (cadr e)))) (number->nat j) (number->nat (car s)))
 							(cons (car next)
 								(cons (cons (list 'lbBody (number->nat j) (car body)) (append (cadr body) (cadr next))) (cddr next))))))
 				((eq? (car e) 'if)
