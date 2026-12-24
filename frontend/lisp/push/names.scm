@@ -60,8 +60,8 @@
 			`(!! lpnFreshIn x y z (Lsyl lpnFreshNat anl)
 				,(cases* (of 'anr) (lt-as (fst 'anr) `(iand (La1i pZeroNat) ,(snd (up 2)))) `(Lsyl (lpnFreshAt xSetS) (iand ,(fst (up 2)) ,(snd 'anr))))
 				,(one-value fst)))
-		(theorem F lpnStays ((D A V W class) (x set) (hw #"xSet W")) #"lpm_new D A /\ pr x W e. D -> pr x W e. yb_set D A V"
-			`(Lsyl (lpnSetIn xSetS hw) (orrd (iand (Lsyl inot (exp (sylc absurd (Lsyl (lpnNewNot hw) ,(fst (up 1)))
+		(theorem F lpnStays ((D A V X W class) (hx #"xSet X") (hw #"xSet W")) #"lpm_new D A /\ pr X W e. D -> pr X W e. yb_set D A V"
+			`(Lsyl (lpnSetIn hx hw) (orrd (iand (Lsyl inot (exp (sylc absurd (Lsyl (lpnNewNot hw) ,(fst (up 1)))
 				(sylc xElL (sylc xPairEq anr ,refl) ,(snd (up 1)))))) anr))))
 		(theorem F lpnHere ((D A W class) (ha #"xSet A") (hw #"xSet W")) #"pr A W e. yb_set D A W" '(ax_mp (orl (iani mEqId mEqId)) (lpnSetIn ha hw)))
 

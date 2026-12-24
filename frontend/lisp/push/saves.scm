@@ -15,14 +15,14 @@
 		(theorem F lpsArgsAt ((D A class) (i v set) (bound x set)) #"pr i v e. yb_args D A <-> E. x (pr i x e. A /\ pr x v e. D)" (same-in 'lpsArgsC))
 		(define (as x= p) `(sylc xElL (sylc xPairEq ,x= ,refl) ,p))
 		(define set-of '(lpnSetOf xSetS xSetS))
-		(theorem F lpsMoreAt ((D A F class) (n k w i v set) (bound x y set))
+		(theorem F lpsMoreAt ((D A F n w class) (k i v set) (bound x y set) (hw #"xSet w"))
 			#"lpm_fresh D F /\ pr k w e. D -> (E. x (pr i x e. yb_set A n k /\ pr x v e. D) <-> (i = n /\ v = w \/ ~ i = n /\ pr i v e. yb_args D A))"
 			`(ibid
 				(Lcom12 ,(el-ex '(x)
 					(leaf
 						(cases* `(Lsyl ,set-of ,(fst 'anr))
 							`(orld (iand ,(fst 'anr)
-								(Lsyl (lpnFreshOne xSetS xSetS) (iand ,(fst (up 2)) (iand ,(as (snd 'anr) (snd (at 2 1))) ,(snd (up 2)))))))
+								(Lsyl (lpnFreshOne xSetS hw) (iand ,(fst (up 2)) (iand ,(as (snd 'anr) (snd (at 2 1))) ,(snd (up 2)))))))
 							`(orrd (iand ,(fst 'anr) (Lsyl (bi2i (!! lpsArgsAt x)) (Lsyl (!! iex x) (iand ,(snd 'anr) ,(snd (at 2 1)))))))))))
 				(exp
 					,(cases* 'anr
@@ -35,8 +35,8 @@
 									`(!! xPut x xSetS
 										(iand (Lsyl (lpnSetIn xSetS xSetS) (orrd (iand ,(fst (at 3 1)) (sylc xElL (sylc xPairEq ,refl ,(sym 'anr)) ,(fst (at 3 2))))))
 											,(as (sym 'anr) (snd (at 3 2))))))))))))
-		(theorem F lpsMore ((D A F class) (n k w set)) #"lpm_fresh D F /\ pr k w e. D -> yb_args D (yb_set A n k) = yb_set (yb_args D A) n w"
-			(with-dummies (x1 y1) '(!! mAbsCond p (!! exeqd i1 (!! exeqd v1 (aneq2d lpsMoreAt))))))
+		(theorem F lpsMore ((D A F n w class) (k set) (hw #"xSet w")) #"lpm_fresh D F /\ pr k w e. D -> yb_args D (yb_set A n k) = yb_set (yb_args D A) n w"
+			(with-dummies (x1 y1) '(!! mAbsCond p (!! exeqd i1 (!! exeqd v1 (aneq2d (lpsMoreAt hw)))))))
 
 		# -- The types with 1 more
 		(def F local lpsType ((N I T class)) wff

@@ -56,9 +56,9 @@
 							(let ((at-x (fst (snd (fst 'anr)))) (value (snd (snd (fst 'anr)))))
 								`(mpbird (Lsyl sx_indCong ,(snd 'anr))
 									(Lsyl lpwIn
-										(iand (iand (Lsyl (lpnStays (xSetP ,(tset '(3 . 0)) xSetS)) (iand ,(snd (up 1)) ,at-x)) ,value)
+										(iand (iand (Lsyl (lpnStays xSetS (xSetP ,(tset '(3 . 0)) xSetS)) (iand ,(snd (up 1)) ,at-x)) ,value)
 											(Lsyl sxuOfAt (sylc (!! sxuSub z) ,(fst (fst (up 1))) ,(fst (fst 'anr))))))))))))))
-		(theorem F lpwGrow((M D F V class) (l k c set)) #"lpm_waits M D l k c /\ lpm_new D F -> lpm_waits M (yb_set D F V) l k c"
+		(theorem F lpwGrow ((M D F V class) (l k c set)) #"lpm_waits M D l k c /\ lpm_new D F -> lpm_waits M (yb_set D F V) l k c"
 			'(!! lpnInd i y z lpwGrowStep))
 
 		# -- A list of names with 1 more
