@@ -1,6 +1,6 @@
 # Bottom programs as records, DIR/N.in, and what `bl-image` makes of them, DIR/N.want, which is empty for a refusal: random ones, whose
 # names are below 4096 and whose types may be wrong, those at the limits, and with `all` the lowered programs of
-# elab/tests/sx-baseline/elf.scm. DIR/N.broken are records with mistakes
+# elab/tests/sx-baseline/elf.scm. DIR/N.why is what a refusal says, where only 1 is right. DIR/N.broken are records with mistakes
 # Usage: ya-elab -I . THIS DIR COUNT SEED [all]
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx-compiler src base) (backend amd64-baseline image)
@@ -197,6 +197,28 @@
 			(list (list 'oAny (list 'oBv (num 64)))
 				(list 'oLet (num 3) (list 'oToAny (num 1)) (list 'oLet (num 4) (list 'oToAny (num 2)) (o-exit 2)))))))
 
+# Records that no program stands for, all to refuse: of another rank than the program, and a parameter `any` in rank 0. In front the
+# number of the record that is refused, and the reason
+(define any (expt 2 63))
+(define odd-records
+	(list
+		# a new end of the heap
+		(cons '(4 2) (raw-records 3 1
+			(list '(23 0 0 0 0 0 0 0) '(24 64 0 1 0 0 0 1) '(24 64 0 2 0 0 0 0) '(1 64 0 2 0 0 0 0) '(51 0 0 1 2 1 2 0)
+				(list 23 0 1 0 1 0 0 0 any) '(24 64 0 2 0 0 0 7) '(45 0 0 0 2 0 0 0) '(23 0 0 0 2 0 0 0) '(24 64 0 1 0 0 0 9) '(45 0 0 0 1 0 0 0))))
+		# a jump that would go 1 block too far
+		(cons '(2 2) (raw-records 3 0 (list '(0 0 0 0 0 0 0 0) '(43 0 0 0 1 0 0 0) '(0 0 0 0 1 0 0 0) '(1 64 0 1 0 0 0 1) '(22 0 0 0 1 0 0 0) '(0 0 0 0 2 0 0 0) '(1 64 0 1 0 0 0 2) '(22 0 0 0 1 0 0 0))))
+		# the compiler's own op for the start
+		(cons '(1 2) (raw-records 2 1 (list '(52 0 0 0 0 0 0 0) '(23 0 0 0 0 0 0 0) '(24 64 0 1 0 0 0 1) '(45 0 0 0 1 0 0 0))))
+		(cons '(4 6) (raw-records 2 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) '(20 0 1 0 1 0 0 0 1) (list 0 0 1 0 1 0 0 0 any) '(3 64 0 2 1 1 0 0) '(22 0 0 0 2 0 0 0))))))
+# L with 1 record that has the op of another rank
+(define (mixed l i) (changed-record l i (λ (r) (cons (let ((o (car r))) (if (< o 23) (+ o 23) (if (< o 46) (- o 23) (- o 46)))) (cdr r)))))
+(define odd-words (append constants (list 2 3 12 13 22 23 45 51 52 53 64 65 4092 4093 4095 4096 #x2000000000000000)))
+# L with another word in 1 field of a record
+(define (odd-field l s)
+	(lets ((i s (pick s 1000)) (at s (pick s 8)) (w s (choose s odd-words)))
+		(values (changed-record l i (λ (r) (append (take r at) (cons w (list-tail r (+ at 1)))))) s)))
+
 # L, records, with a few octets changed, or cut
 (define (broken l s)
 	(lets ((n s (pick s 4)) (len (length l)) (cut s (pick s len)) (at s (several (λ (s) (pick s len)) n s)) (xs s (several (λ (s) (pick s 40)) n s)))
@@ -223,16 +245,29 @@
 			(write-file (sys-fs sys) (string-append dir "/" name ".in") (object-records-of p))
 			(write-file (sys-fs sys) (string-append dir "/" name ".want") (if (eq? r 'None) '() (map nat->number (from-list (cadr r)))))
 			(not (eq? r 'None))))
+	(define (write-refused name l)
+		(write-file (sys-fs sys) (string-append dir "/" name ".in") l)
+		(write-file (sys-fs sys) (string-append dir "/" name ".want") '()))
+	(define (digits n k) (let ((s (number->string n 16))) (string-append (list->string (map (λ (_) #\0) (iota 0 1 (- k (string-length s))))) s)))
+	(define (write-odd name l)
+		(write-refused name (cdr l))
+		(write-file (sys-fs sys) (string-append dir "/" name ".why") (string->bytes (string-append (digits (caar l) 14) (digits (cadar l) 2) "\n"))))
+	# mistakes in the records L of the program I
+	(define (write-mistakes name l i s)
+		(lets ((m s (odd-field l s)))
+			(write-file (sys-fs sys) (string-append dir "/field-" name ".broken") m)
+			(write-refused (string-append "mixed-" name) (mixed l (+ i (* 7 i))))
+			s))
 	(define count (string->number (cadr args) 10))
 	(let loop ((i 0) (s (next (string->number (caddr args) 10))) (taken 0))
 		(if (< i count)
-			(lets ((p s (program s)) (name (number->string i 10)) (l s (broken (records-of p) s)))
+			(lets ((p s (program s)) (name (number->string i 10)) (rs (records-of p)) (l s (broken rs s)) (s (write-mistakes name rs i s)))
 				(write-file (sys-fs sys) (string-append dir "/" name ".broken") l)
 				(loop (+ i 1) s (if (write name p) (+ taken 1) taken)))
 			(write-stdout sys (string-append (number->string count 10) " random programs, " (number->string (- count taken) 10) " to refuse\n"))))
 	(let loop ((i 0) (s (next (+ 1 (string->number (caddr args) 10)))) (taken 0))
 		(if (< i count)
-			(lets ((p s (program s)) (p s (with-objects p s)) (name (string-append "o" (number->string i 10))) (l s (broken (object-records-of p) s)))
+			(lets ((p s (program s)) (p s (with-objects p s)) (name (string-append "o" (number->string i 10))) (rs (object-records-of p)) (l s (broken rs s)) (s (write-mistakes name rs i s)))
 				(write-file (sys-fs sys) (string-append dir "/" name ".broken") l)
 				(loop (+ i 1) s (if (write-objects name p) (+ taken 1) taken)))
 			(write-stdout sys (string-append (number->string count 10) " with objects, " (number->string (- count taken) 10) " to refuse\n"))))
@@ -240,6 +275,7 @@
 		(for-each (λ (c) (write (string-append name (number->string (car c) 10)) (cdr c))) (zip cons (iota 0 1 (length l)) l)))
 	(write-limits write "limit-" limits)
 	(write-limits write-objects "o-limit-" object-limits)
+	(write-limits write-odd "odd-" odd-records)
 	(if (pair? (cdddr args))
 		(for-each
 			(λ (c)
