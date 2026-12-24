@@ -1,0 +1,14 @@
+import "dec.mm0";
+--| A running state of the module determines its parts
+theorem bwd_runInj (g c v l b r h d w m a q: set): $ w32_run g c v l b r = w32_run h d w m a q ->
+  ((g = h /\ c = d) /\ (v = w /\ l = m)) /\ (b = a /\ r = q) $;
+--| Code that starts with the instruction `O` gives only that one, and the rest `K`
+theorem bwd_headIs (C O K: class) (i: set): $ C = seq_cons O K /\ w32_vec K -> w32_hasAt C mz i -> i = O $;
+theorem bwd_tailIs (C O K: class): $ C = seq_cons O K /\ w32_vec K -> seq_drop C u1 = K $;
+theorem bwd_fetchIs (S O K: class) (g c v l b r i h k w m a q: set):
+  $ S = w32_run g c v l b r /\ (c = seq_cons O K /\ w32_vec K) -> w32_fetch S i h k w m a q ->
+    (i = O /\ k = K) /\ (((h = g /\ w = v) /\ (m = l /\ a = b)) /\ q = r) $;
+--| It is a fetch, and one that no state without code has
+theorem bwd_fetchI (S O K: class) (g c v l b r: set):
+  $ S = w32_run g c v l b r /\ (c = seq_cons O K /\ (ws_isSet O /\ w32_vec K)) -> w32_fetch S O g K v l b r $;
+theorem bwd_fetchNil (S: class) (g c v l b r i h k w m a q: set): $ S = w32_run g c v l b r /\ c = mz -> ~ w32_fetch S i h k w m a q $;
