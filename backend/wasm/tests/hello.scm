@@ -40,8 +40,14 @@
 	(list (cons "hello" (say "hello\n" 0)) (cons "seven" (say "" 7)) (cons "hang" (say "" 126)) (cons "copy" copy)
 		(cons "grow" (memory (- #x100000000 #x200000))) (cons "too-much" (memory #x100000000))))
 
+# an argument too few, one too many, a call of Linux, as many parameters as no engine takes
+(define refused
+	(list (list (block '() (list 'bJump 1 'Nil)) (block (list w) '(bExit 1))) (list (block '() (word 1 0) (list 'bJump 0 (nats 1))))
+		(list (block '() (word 1 0) '(bLet 1 (bRead 1 1 1)) '(bExit 1))) (list (block '() (word 1 0) '(bExit 1)) (block (make-list 1000 w) '(bExit 1)))))
+
 (define (main sys)
 	(let ((dir (cadr (command-line sys))) (fs (sys-fs sys)))
+		(for-each (λ (p) (if (not (eq? (bw-image (foldr (λ (b r) (list 'Cons b r)) 'Nil p)) 'None)) (error "hello: not refused" p))) refused)
 		(for-each
 			(λ (p)
 				(let ((m (bw-image (foldr (λ (b r) (list 'Cons b r)) 'Nil (cdr p)))))

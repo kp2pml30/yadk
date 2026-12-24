@@ -1,105 +1,94 @@
-# Instruction selection for WASM, 1 op at a time: name x is local x, an i64 whatever its width, and every op reads its operands
-# from locals and writes its result to one. Names take 2 octets, other numbers of 32 bits 5 and constants of 64 bits 10, so an
-# instruction has a length that its operands do not change. The word of block l is l + 1, its index in the table
+# Blocks to functions, 1 op at a time: name x is local x, an i64 whatever its width, and every op reads its operands from locals
+# and writes its result to one. Local 0 is a parameter of every block, for nothing. Block l is function l + 5, behind `_start` and
+# `hang`, and its word l + 3
 # The first page has the cells for the calls of WASIp1: at 0 the address and the length of the buffer, at 8 the count
 
 (define-library (backend wasm select)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
-		(backend amd64-bootstrap ins) (backend amd64-bootstrap select) (backend amd64-bootstrap image))
-	(export sx-bw-select bw-end)
+		(backend amd64-bootstrap ins) (backend amd64-bootstrap select) (backend amd64-bootstrap image) (backend wasm code)
+		(backend wasm module))
+	(export sx-bw-select bw-compile)
 	(begin
-		(define-sx sx-bw-select (sx-ab-image)
-			# -- Numbers in LEB128, before the octets R
+		(define-sx sx-bw-select (sx-bw-module)
+			# -- Before the code K
 
-			# the lowest 7 bits of x, with more to come
-			(define-fn (bw-7 (x Nat) (r (List Nat))) (List Nat) `(Cons ,(nat-add 128 (nat-low x 7)) ,r))
-			(define-fn (bw-14 (x Nat) (r (List Nat))) (List Nat) (bw-7 x (bw-7 (nat-shr x 7) r)))
-			(define-fn (bw-28 (x Nat) (r (List Nat))) (List Nat) (bw-14 x (bw-14 (nat-shr x 14) r)))
-			# x below 2^32 unsigned, or below 2^31 signed
-			(define-fn (bw-32 (x Nat) (r (List Nat))) (List Nat) (bw-28 x `(Cons ,(nat-shr x 28) ,r)))
-			# x below 2^64, signed: the last octet has bit 63 as its lowest 7
-			(define-fn (bw-64 (x Nat) (r (List Nat))) (List Nat)
-				(let ((y (nat-shr x 28)))
-					(bw-28 x (bw-28 y (bw-7 (nat-shr y 28) `(Cons ,(match (nat-shr y 35) ('Z 0) (_ 127)) ,r))))))
-
-			# -- Instructions
-
-			# names are below 2^12
-			(define-fn (bw-get (x Nat) (r (List Nat))) (List Nat) `(Cons #x20 ,(bw-7 x `(Cons ,(nat-shr x 7) ,r))))
-			(define-fn (bw-set (x Nat) (r (List Nat))) (List Nat) `(Cons #x21 ,(bw-7 x `(Cons ,(nat-shr x 7) ,r))))
-			(define-fn (bw-const (c Nat) (r (List Nat))) (List Nat) `(Cons #x42 ,(bw-64 c r)))
-			(define-fn (bw-i32 (c Nat) (r (List Nat))) (List Nat) `(Cons #x41 ,(bw-32 c r)))
-			(define-fn (bw-call (f Nat) (r (List Nat))) (List Nat) `(Cons #x10 ,(bw-32 f r)))
-			(define-fn (bw-tail (f Nat) (r (List Nat))) (List Nat) `(Cons #x12 ,(bw-32 f r)))
-			# name x as an address, or as another number of 32 bits
-			(define-fn (bw-low (x Nat) (r (List Nat))) (List Nat) (bw-get x `(Cons #xA7 ,r)))
-			# an access, opcode O, at the offset I, of any alignment
-			(define-fn (bw-access (o Nat) (i Nat) (r (List Nat))) (List Nat) `(Cons ,o ,(bw-32 0 (bw-32 i r))))
-			# an i32 to name x
-			(define-fn (bw-put32 (x Nat) (r (List Nat))) (List Nat) `(Cons #xAD ,(bw-set x r)))
-			# an `if` without a type; `else` and `end` are octets 5 and 11
-			(define-fn (bw-if (r (List Nat))) (List Nat) `(Cons 4 (Cons #x40 ,r)))
+			(define-fn (bw-get (x Nat) (k WCode)) WCode `(wThen (wGet ,x) ,k))
+			(define-fn (bw-set (x Nat) (k WCode)) WCode `(wThen (wSet ,x) ,k))
+			(define-fn (bw-const (c Nat) (k WCode)) WCode `(wThen (wConst ,c) ,k))
+			(define-fn (bw-const32 (c Nat) (k WCode)) WCode `(wThen (wConst32 ,c) ,k))
+			# name x as an address, or as another number of 32 bits; an i32 to name x
+			(define-fn (bw-low (x Nat) (k WCode)) WCode (bw-get x `(wThen wWrap ,k)))
+			(define-fn (bw-set32 (x Nat) (k WCode)) WCode `(wThen wExtend ,(bw-set x k)))
 
 			# -- Ops
 
 			# the word on the stack mod 2^n
-			(define-fn (bw-mask (n Nat) (r (List Nat))) (List Nat)
-				(if (nat-lt n 64) (let ((m (nat-sub 64 n))) (bw-const m `(Cons #x86 ,(bw-const m `(Cons #x88 ,r))))) r))
-			# x := y O z mod 2^n
-			(define-fn (bw-alu (o Nat) (n Nat) (y Nat) (z Nat) (x Nat) (r (List Nat))) (List Nat)
-				(bw-get y (bw-get z `(Cons ,o ,(bw-mask n (bw-set x r))))))
-			(define-fn (bw-cmp (o Nat) (y Nat) (z Nat) (x Nat) (r (List Nat))) (List Nat) (bw-get y (bw-get z `(Cons ,o ,(bw-put32 x r)))))
-			# x := y shifted by O and k, mod 2^n; a shift by 64 or more gives 0
-			(define-fn (bw-shift (o Nat) (n Nat) (k Nat) (y Nat) (x Nat) (r (List Nat))) (List Nat)
-				(if (nat-lt k 64) (bw-get y (bw-const k `(Cons ,o ,(bw-mask n (bw-set x r))))) (bw-const 0 (bw-set x r))))
-			# fd_read or fd_write, import F: x := the count, or 2^64 - errno
-			(define-fn (bw-io (f Nat) (h Nat) (p Nat) (l Nat) (x Nat) (r (List Nat))) (List Nat)
-				(bw-i32 0 (bw-low p (bw-access #x36 0 (bw-i32 0 (bw-low l (bw-access #x36 4
-					(bw-low h (bw-i32 0 (bw-i32 1 (bw-i32 8 (bw-call f (bw-put32 x
-						(bw-low x `(Cons #x45 ,(bw-if (bw-i32 0 (bw-access #x28 8 (bw-put32 x
-							`(Cons 5 ,(bw-const 0 (bw-get x `(Cons #x7D ,(bw-set x `(Cons 11 ,r)))))))))))))))))))))))))
-			# x := the address of n fresh octets, in whole pages, or -12, as Linux says that there is no memory
-			(define-fn (bw-grow (n Nat) (x Nat) (r (List Nat))) (List Nat)
-				(let ((no (bw-const #xFFFFFFFFFFFFFFF4 (bw-set x `(Cons 11 ,r)))))
-					(bw-get n (bw-const #x100000000 `(Cons #x54 ,(bw-if
-						(bw-get n (bw-const 65535 `(Cons #x7C ,(bw-const 16 `(Cons #x88 (Cons #xA7 (Cons #x40 ,(bw-32 0 (bw-put32 x
-							(bw-get x (bw-const #xFFFFFFFF `(Cons #x54 ,(bw-if
-								(bw-get x (bw-const 16 `(Cons #x86 ,(bw-set x
-									`(Cons 5 ,(bw-const #xFFFFFFFFFFFFFFF4 (bw-set x `(Cons 11 (Cons 5 ,no))))))))))))))))))))))))))))
-			# the code of `bLet x F`, or of `bDo F`
-			(define-fn (bw-op (x Nat) (f BOp) (r (List Nat))) (List Nat)
+			(define-fn (bw-mask (n Nat) (k WCode)) WCode
+				(if (nat-lt n 64) (let ((m (nat-sub 64 n))) (bw-const m `(wThen wShl ,(bw-const m `(wThen wShr ,k))))) k))
+			# x := y O z mod 2^n; x := whether y O z
+			(define-fn (bw-alu (o WIns) (n Nat) (y Nat) (z Nat) (x Nat) (k WCode)) WCode
+				(bw-get y (bw-get z `(wThen ,o ,(bw-mask n (bw-set x k))))))
+			(define-fn (bw-cmp (o WIns) (y Nat) (z Nat) (x Nat) (k WCode)) WCode (bw-get y (bw-get z `(wThen ,o ,(bw-set32 x k)))))
+			# x := y shifted by O and j, mod 2^n; a shift by 64 or more gives 0
+			(define-fn (bw-shift (o WIns) (n Nat) (j Nat) (y Nat) (x Nat) (k WCode)) WCode
+				(if (nat-lt j 64) (bw-get y (bw-const j `(wThen ,o ,(bw-mask n (bw-set x k))))) (bw-const 0 (bw-set x k))))
+			# the import F, fd_read or fd_write: x := the count, or 2^64 - errno
+			(define-fn (bw-io (f Nat) (h Nat) (p Nat) (l Nat) (x Nat) (k WCode)) WCode
+				(bw-const32 0 (bw-low p `(wThen (wStore32 0)
+					,(bw-const32 0 (bw-low l `(wThen (wStore32 4)
+						,(bw-low h (bw-const32 0 (bw-const32 1 (bw-const32 8 `(wThen (wCall ,f)
+							,(bw-set32 x (bw-low x `(wThen wEqz32
+								(wIf (Cons (wConst32 0) (Cons (wLoad32 8) (Cons wExtend (Cons (wSet ,x) Nil))))
+									(Cons (wConst 0) (Cons (wGet ,x) (Cons wSub (Cons (wSet ,x) Nil))))
+									,k))))))))))))))))
+			# x := the address of n fresh octets, in whole pages, or -12, as Linux says that there is no memory. The 1st `if` gives
+			# the number of the first page, or 2^32 - 1
+			(define-fn (bw-grow (n Nat) (x Nat) (k WCode)) WCode
+				(bw-get n (bw-const #x100000000 `(wThen wLtu
+					(wIf
+						(Cons (wGet ,n) (Cons (wConst 65535) (Cons wAdd (Cons (wConst 16) (Cons wShr (Cons wWrap (Cons wGrow
+							(Cons wExtend (Cons (wSet ,x) Nil)))))))))
+						(Cons (wConst #xFFFFFFFF) (Cons (wSet ,x) Nil))
+						,(bw-get x (bw-const #xFFFFFFFF `(wThen wLtu
+							(wIf (Cons (wGet ,x) (Cons (wConst 16) (Cons wShl (Cons (wSet ,x) Nil))))
+								(Cons (wConst #xFFFFFFFFFFFFFFF4) (Cons (wSet ,x) Nil))
+								,k)))))))))
+			# `bLet x F`, or `bDo F`
+			(define-fn (bw-op (x Nat) (f BOp) (k WCode)) WCode
 				(match f
-					(('bConst _ c) (bw-const c (bw-set x r)))
-					(('bAddr l) (bw-const (nat-inc l) (bw-set x r)))
-					(('bAdd n y z) (bw-alu #x7C n y z x r))
-					(('bSub n y z) (bw-alu #x7D n y z x r))
-					(('bEq y z) (bw-cmp #x51 y z x r))
-					(('bLtu y z) (bw-cmp #x54 y z x r))
-					((or ('bZext _ y) ('bWord y) ('bCode _ y)) (bw-get y (bw-set x r)))
-					(('bTrunc n y) (bw-get y (bw-mask n (bw-set x r))))
-					(('bShl n k y) (bw-shift #x86 n k y x r))
-					(('bLshr k y) (bw-shift #x88 64 k y x r))
-					(('bLoad y k) (bw-low y (bw-access (match k ((or 'Z ('B1 _)) #x31) (_ #x29)) 0 (bw-set x r))))
-					(('bStore y k v) (bw-low y (bw-get v (bw-access (match k ((or 'Z ('B1 _)) #x3C) (_ #x37)) 0 r))))
-					(('bFdRead h p l) (bw-io 0 h p l x r))
-					(('bFdWrite h p l) (bw-io 1 h p l x r))
-					(('bMmap n) (bw-grow n x r))
-					# refused but for `bForget`, which does nothing
-					((or ('bForget _ _) ('bRead _ _ _) ('bWrite _ _ _)) r)))
+					(('bConst _ c) (bw-const c (bw-set x k)))
+					(('bAddr l) (bw-const (nat-add 3 l) (bw-set x k)))
+					(('bAdd n y z) (bw-alu 'wAdd n y z x k))
+					(('bSub n y z) (bw-alu 'wSub n y z x k))
+					(('bEq y z) (bw-cmp 'wEq y z x k))
+					(('bLtu y z) (bw-cmp 'wLtu y z x k))
+					((or ('bZext _ y) ('bWord y) ('bCode _ y)) (bw-get y (bw-set x k)))
+					(('bTrunc n y) (bw-get y (bw-mask n (bw-set x k))))
+					(('bShl n j y) (bw-shift 'wShl n j y x k))
+					(('bLshr j y) (bw-shift 'wShr 64 j y x k))
+					(('bLoad y j) (bw-low y `(wThen ,(match j ((or 'Z ('B1 _)) 'wLoad8) (_ 'wLoad)) ,(bw-set x k))))
+					(('bStore y j v) (bw-low y (bw-get v `(wThen ,(match j ((or 'Z ('B1 _)) 'wStore8) (_ 'wStore)) ,k))))
+					(('bFdRead h p l) (bw-io 0 h p l x k))
+					(('bFdWrite h p l) (bw-io 1 h p l x k))
+					(('bMmap n) (bw-grow n x k))
+					# `bForget` does nothing, the others are refused
+					((or ('bForget _ _) ('bRead _ _ _) ('bWrite _ _ _)) k)))
 
-			# -- Ends of bodies
+			# -- Bodies
 
-			(define-fn (bw-gets (xs (List Nat)) (r (List Nat))) (List Nat) (match xs ('Nil r) (('Cons x s) (bw-get x (bw-gets s r)))))
-			# the arguments of a jump: local 0 is a parameter of every block, for nothing
-			(define-fn (bw-args (xs (List Nat)) (r (List Nat))) (List Nat) (bw-const 0 (bw-gets xs r)))
-			# before the blocks are 3 imports, `_start` and `hang`; before their types the 2 of the imports
-			(define-fn (bw-block-at (l Nat)) Nat (nat-add 5 l))
-			(define-fn (bw-type-of (xs (List Nat))) Nat (nat-add 3 (list-len xs)))
-			# a body's end but `bBranch`. A host may trap on an exit code from 126 on, so the run hangs instead
-			(define-fn (bw-end (t BTerm) (r (List Nat))) (List Nat)
+			(define-fn (bw-gets (xs (List Nat)) (k WCode)) WCode (match xs ('Nil k) (('Cons x r) (bw-get x (bw-gets r k)))))
+			(define-fn (bw-args (xs (List Nat)) (k WCode)) WCode (bw-const 0 (bw-gets xs k)))
+			# a host may trap on an exit code from 126 on, so the run hangs instead
+			(define-fn (bw-body (t BTerm)) WCode
 				(match t
-					(('bJump l xs) (bw-args xs (bw-tail (bw-block-at l) r)))
-					(('bJumpInd v ys) (bw-args ys (bw-low v `(Cons #x13 ,(bw-32 (bw-type-of ys) (bw-32 0 r))))))
-					(('bExit c)
-						(bw-get c (bw-const 126 `(Cons #x54 ,(bw-if (bw-low c (bw-call 2 `(Cons 5 ,(bw-tail 4 `(Cons 11 ,r))))))))))
-					(_ r))))))
+					(('bLet x f k) (bw-op x f (bw-body k)))
+					(('bDo g m) (bw-op 0 g (bw-body m)))
+					(('bBranch c u v) (bw-low c `(wFork ,(bw-body u) ,(bw-body v))))
+					(('bJump l xs) (bw-args xs `(wThen (wTail ,(nat-add 5 l)) wEnd)))
+					(('bJumpInd v ys) (bw-args ys (bw-low v `(wThen (wTailInd ,(nat-inc (list-len ys))) wEnd))))
+					(('bExit z) (bw-get z (bw-const 126 `(wThen wLtu (wFork ,(bw-low z '(wThen (wCall 2) wEnd)) (wThen (wTail 4) wEnd))))))))
+			(define-fn (bw-blocks (bs (List BBlock))) (List WFunc)
+				(match bs ('Nil 'Nil) (('Cons ('bBlock ts t) r) `(Cons (wFunc ,(nat-inc (list-len ts)) ,(bw-body t)) ,(bw-blocks r)))))
+			# `_start` enters block 0, `hang` calls itself
+			(define-fn (bw-compile (bs (List BBlock))) (List WFunc)
+				`(Cons (wFunc 0 ,(bw-const 0 '(wThen (wTail 5) wEnd))) (Cons (wFunc 0 (wThen (wTail 4) wEnd)) ,(bw-blocks bs)))))))

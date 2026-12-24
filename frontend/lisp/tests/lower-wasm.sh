@@ -10,6 +10,7 @@ trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "lower-wasm: $*" >&2; exit 1; }
 "$lisp" -I elab -I . backend/wasm/tests/hello.scm "$dir"
 "$lisp" -I elab -I . frontend/lisp/tests/lower-wasm.scm "$dir"
+"$lisp" -I elab/tests -I elab -I . backend/wasm/tests/decode.scm "$dir"/*.wasm
 seq 40000 >"$dir/in"
 # N STATUS: module N ends with STATUS, and leaves its output in $dir/out and $dir/err
 ends() {

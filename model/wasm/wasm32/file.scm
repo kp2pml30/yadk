@@ -1,0 +1,12 @@
+(define-library (model wasm wasm32 file)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (model wasm wasm32 binary) F) model/wasm/wasm32/binary:)
+		(prefix (only (model wasm wasm32 wasip1) F) model/wasm/wasm32/wasip1:))
+	(export F)
+	(begin
+		(define F (unit "model/wasm/wasm32/file"))
+		(import-unit F model/wasm/wasm32/binary:F)
+		(import-unit F model/wasm/wasm32/wasip1:F)
+		(def F wasm_traces ((O class) (dummy h m set)) class #"{h | E. m (wb_module O m /\ h ec. wasip1_traces m)}")))
