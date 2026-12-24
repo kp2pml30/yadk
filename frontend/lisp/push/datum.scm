@@ -5,9 +5,10 @@
 	(export lisp-datum)
 	(begin
 		(define-sx lisp-datum (sx-cc-base)
-			# a name and a string are their code points; `(ldNeg N)` is -1 - N
+			# a name is its code points, bytes their octets; `(ldNeg N)` is -1 - N, and `(ldTyped N X)` is X of the type with the name N
 			(define-type LDatum
-				(or 'ldNil 'ldTrue 'ldFalse ('ldInt Nat) ('ldNeg Nat) ('ldSym (List Nat)) ('ldStr (List Nat)) ('ldPair LDatum LDatum)))
+				(or 'ldNil 'ldTrue 'ldFalse ('ldInt Nat) ('ldNeg Nat) ('ldSym (List Nat)) ('ldBytes (List Nat)) ('ldTyped (List Nat) LDatum)
+					('ldPair LDatum LDatum)))
 			# a datum, or a primitive by its number in primitives.mm0
 			(define-type LConst (or ('lvDatum LDatum) ('lvPrim Nat)))
 			# a lambda: the number of its parameters, the block of its body
