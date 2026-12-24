@@ -5,11 +5,11 @@
 		(core mm1)
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset)
-		(prefix (only (frontend lisp push rules) F) frontend/lisp/push/rules:))
+		(prefix (only (frontend lisp push recs) F) frontend/lisp/push/recs:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/runs"))
-		(import-unit F frontend/lisp/push/rules:F)
+		(import-unit F frontend/lisp/push/recs:F)
 		# -- An op has the value of its expression
 		(def F local lpyGives ((Q M Y V C class) (dummy z w set)) wff #"E. z E. w (V = pr ll_value z /\ (lpr_value M z w /\ lpuTo Q Y (lm_rt (lm_one w) C)))")
 		(theorem F lpyBothC ((Q M Y V C Z W class) (z w set))
@@ -76,8 +76,8 @@
 
 		# -- 1 op, and the body goes on
 		(define contents '(lpm_names lpm_cont lpm_waits lpg_spine lpg_expr (sets lpqMsSet) (same lpcNamesC lpcContC lpcWaitsC lpcSpineC lpoExprC)))
-		(theorem F lpyDoesExpr ((P M D J F T class) (s g k u h c e set) (hf #"xSet F"))
-			#"(lpm_names M D s g k F u h /\ lpm_cont P M u c) /\ (lpg_expr P M e s g k F J /\ T = lm_ev e h c) -> lpm_does P M D J T"
+		(theorem F lpyDoesExpr ((P M D S J F T class) (g k u h c e set) (hs #"xSet S") (hf #"xSet F"))
+			#"(lpm_names M D S g k F u h /\ lpm_cont P M u c) /\ (lpg_expr P M e S g k F J /\ T = lm_ev e h c) -> lpm_does P M D J T"
 			`(:steps (by decide ,@contents)))
 		(theorem F lpyDoesSpine ((P M D J F L T C class) (s g k u h c e set) (hf #"xSet F") (hl #"xSet L") (hc #"xSet C"))
 			#"((lpm_names M D s g k F u h /\ lpm_cont P M u c) /\ lpm_waits M D L c C) /\ (lpg_spine P M e s g k F L J /\ T = lm_ev e h C) -> lpm_does P M D J T"
@@ -110,10 +110,110 @@
 													(iand ,(downs 2 rest) ,refl))))))))))))))
 
 		# -- 1 op, and the body goes on in an arm of an `if`
-		(theorem F lpyChosen ((P M class) (d s g k f u h c w e j l m set) (bound z set) (D V T class) (v set))
-			#"((lpm_names M D s g k f u h /\ lpm_cont P M u c) /\ (lpg_expr P M w s g k (ms f) j /\ lpg_expr P M e s g k (ms f) l)) /\ (v = lm_false /\ T = lm_ev e h c \/ ~ v = lm_false /\ T = lm_ev w h c) -> lpm_chosen P M (yb_set D f V) v j l T"
+		(theorem F lpyChosen ((P M D F V T class) (s g k u h c w e j l v set) (hf #"xSet F"))
+			#"((lpm_names M D s g k F u h /\ lpm_cont P M u c) /\ (lpg_expr P M w s g k (ms F) j /\ lpg_expr P M e s g k (ms F) l)) /\ (v = lm_false /\ T = lm_ev e h c \/ ~ v = lm_false /\ T = lm_ev w h c) -> lpm_chosen P M (yb_set D F V) v j l T"
 			(let* ((names `(iand (Lsyl (lpfNames xSetS xSetS) ,(fst (fst (up 2)))) ,(snd (fst (up 2)))))
-					(does (λ (expr) `(Lsyl (lpyDoesExpr smMsSet) (iand ,names (iand ,(down expr) ,(snd 'anr)))))))
+					(does (λ (expr) `(Lsyl (lpyDoesExpr xSetS (lpqMsSet hf)) (iand ,names (iand ,(down expr) ,(snd 'anr)))))))
 				(cases* 'anr
 					`(orld (iand ,(fst 'anr) ,(does (snd (snd 'anl)))))
-					`(orrd (iand ,(fst 'anr) ,(does (fst (snd 'anl))))))))))
+					`(orrd (iand ,(fst 'anr) ,(does (fst (snd 'anl))))))))
+		(theorem F lpyCaseIf ((Q P M Y class) (d s g k f u h c e a b i o l m t set))
+			#"(((lpm_names M d s g k f u h /\ lpm_cont P M u c) /\ lpuTo Q Y (lm_ev e h c)) /\ (e = lm_if a b i /\ (lpg_op M s a g o /\ (lpg_expr P M b s g k (ms (ms f)) l /\ lpg_expr P M i s g k (ms (ms f)) m)))) /\ lpt_let P t d f o (lpg_choose f (ms f) l m) -> lpkMeets Q P M Y t"
+			(let ((names (fst (fst (fst 'anl)))) (cont (snd (fst (fst 'anl)))) (runs (snd (fst 'anl)))
+					(is (fst (snd 'anl))) (op (fst (snd (snd 'anl)))) (arms (snd (snd (snd 'anl)))))
+				(define (arm step to v-is side)
+					`(Lsyl (lpkMeet ,(tset to)) (iand (Lsyl ,step (iand ,(snd (snd (at 2 1))) anr))
+						(Lsyl (!! lpkChoose z2 ,(after 'xSetS) xSetS smMsSet ,(tset to)) (iand ,(snd (at 3 1))
+							(iand (Lsyl lpyHere ,(fst (at 2 1))) (!! iald z2 (Lsyl (lpyChosen smMsSet)
+								(iand (iand (iand (Lsyl (lpfNames xSetS xSetS) ,(downs 3 names)) ,(downs 3 cont)) ,(downs 3 arms)) (,side (iand ,v-is ,refl)))))))))))
+				(open 'anr
+					(list '(v0)
+						(open `(Lsyl (lpyOpTo ,(tset '((1 b i . h) . c))) (iand (iand (iand ,(down op) ,(down names)) ,(fst 'anr))
+								(Lsyl lpuIf (iand (mpbid (Lsyl lpyEvC ,(down is)) ,(down runs)) ,refl))))
+							(list '(z0 w0)
+								(let ((value (fst (snd (at 2 1)))))
+									(cases* '(La1i em)
+										(arm 'lpuFalse '(0 i h . c) `(Lsyl lpr_valueOfFalse (iand anr ,value)) 'orld)
+										(arm 'lpuTrue '(0 b h . c) `(mtand anr (Lsyl lpr_valueFalse (iand anr ,(down value)))) 'orrd)))))))))
+
+		# -- The op of a group
+		(theorem F lpyRecOut ((P class) (d o r g a v set)) #"(o = ll_rec r g /\ lpoIs d g ll_env a) /\ ll_op P d o v -> v = pr ll_env (lm_pair (ll_group r) a)"
+			(proof (by decide ll_enters (through lpoIsOne) (same lptAtC lptEntersC lpoIsC))))
+		(theorem F lpyRecOf ((P class) (d r g a v set)) #"lpoIs d g ll_env a /\ ll_op P d (ll_rec r g) v -> v = pr ll_env (lm_pair (ll_group r) a)"
+			`(!! opsUse o1 (La1i ,(tset '(15 3 r . g))) (Lsyl lpyRecOut (iand (iand anr ,(fst (up 1)))
+				(mpbird (Lsyl lptOpC (iand ,refl (iand ,refl (iand anr ,refl)))) ,(snd (up 1)))))))
+		(theorem F lpyGroup ((P M class) (d s g k f u h r q v j set))
+			#"(lpm_names M d s g k f u h /\ j = lm_recEnv q h) /\ ll_op P d (ll_rec r g) v -> lpm_names M (yb_set d f v) (lpr_group r q s) f k (ms f) u j"
+			(let* ((names (fst 'anl)) (then `(Lsyl (lpfNames xSetS xSetS) ,names)))
+				`(iand (iand
+						,(open `(Lsyl lpyNamesEnv ,names)
+							(list '(a1)
+								`(!! xPut a2 ,(tset '(2 (1 . r) . a1)) (iand
+									(Lsyl lpyHere ,(tr `(Lsyl lpyRecOf (iand ,(one 4 `(Lsyl lpfNamesFresh ,(downs 2 names)) (fst (at 2 1))) ,(snd (up 2)))) `(sylc xPairEq ,refl ,(sym 'anr))))
+									(mpbird (Lsyl lpoEnvC (iand ,refl (iand ,refl (iand anr ,refl))))
+										(Lsyl lpiGroup (iand ,(snd (fst (up 2))) ,(snd (at 2 1)))))))))
+						(Lsyl lpyNamesAt ,then))
+					(Lsyl lpfNamesFresh ,then))))
+		(theorem F lpyCaseRec ((Q P M Y class) (d s g k f u h c e b q r m t set))
+			#"(((lpm_names M d s g k f u h /\ lpm_cont P M u c) /\ lpuTo Q Y (lm_ev e h c)) /\ (e = lm_rec q b /\ (lpg_group M s r q /\ lpg_expr P M b (lpr_group r q s) f k (ms f) m))) /\ lpt_let P t d f (ll_rec r g) m -> lpkMeets Q P M Y t"
+			(let ((names (fst (fst (fst 'anl)))) (cont (snd (fst (fst 'anl)))) (runs (snd (fst 'anl)))
+					(is (fst (snd 'anl))) (rest (snd (snd (snd 'anl)))))
+				(open 'anr
+					(list '(v0)
+						`(!! opsUse j1 (La1i lpbSet) (Lsyl (lpkMeet ,(tset '(0 b j1 . c))) (iand
+							(Lsyl lpuRec (iand (mpbid (Lsyl lpyEvC ,(downs 2 is)) ,(downs 2 runs)) anr))
+							(Lsyl (lpkRunTo ,(after 'xSetS) xSetS ,(tset '(0 b j1 . c))) (iand ,(snd (at 2 1))
+								(Lsyl (lpyDoesExpr ,(tset '((1 r . q) . s)) smMsSet) (iand (iand (Lsyl lpyGroup (iand (iand ,(downs 2 names) anr) ,(fst (at 2 1)))) ,(downs 2 cont)) (iand ,(downs 2 rest) ,refl))))))))))))
+
+		# -- An argument that is a group with 1 op: 2 ops, so there is a state between them
+		(define (lets-op d f o j g a e s h b m c y)
+			(str "t = ll_run " d " (yb_let " f " " o " " j ") /\\ ((lpg_op M " s " " e " " g " " o " /\\ lpr_env M " s " " a " " h ") /\\ (lpoIs " d " " g " ll_env " a " /\\ (" y " = lm_ev " e " " h
+				" (pr (lm_kArg " b " " m ") " c ") /\\ A. z A. w (lpr_value M z w -> lpm_does P M (yb_set " d " " f " (pr ll_value z)) " j " (lm_ev " b " " m " (pr (lm_kRest w) " c "))))))"))
+		(theorem F lpyLetC ((P M D F O J G A E S H B N C class) (t y d f o j g a e s h b m c set) (bound z w set))
+			(str "d = D /\\ (f = F /\\ (o = O /\\ (j = J /\\ (e = E /\\ (s = S /\\ (g = G /\\ (a = A /\\ (h = H /\\ (b = B /\\ (m = N /\\ c = C)))))))))) -> ("
+				(lets-op "d" "f" "o" "j" "g" "a" "e" "s" "h" "b" "m" "c" "y") " <-> " (lets-op "D" "F" "O" "J" "G" "A" "E" "S" "H" "B" "N" "C" "y") ")")
+			(proof (by congr)))
+		(theorem F lpyLet ((P M D F S A class) (t o j g e h b m c set) (bound z w set) (hd #"xSet D") (hf #"xSet F") (hs #"xSet S") (ha #"xSet A"))
+			(str (lets-op "D" "F" "o" "j" "g" "A" "e" "S" "h" "b" "m" "c" "(lm_ev e h (pr (lm_kArg b m) c))") " -> pr t (lm_ev e h (pr (lm_kArg b m) c)) e. lpm_states P M")
+			(with-dummies (z8) `(!! opsUse y1 (La1i ,(tset '(0 e h (2 b . m) . c))) (mpbid (Lsyl lpkPairC anr) (Lsyl lpjOfLet
+				,(foldr (λ (x p) `(!! xPut ,(car x) ,(cdr x) ,p))
+					`(mpbird (Lsyl (!! lpyLetC z w) ,(given 12 1))
+						(iand ,(fst (up 13)) (iand ,(fst (snd (up 13))) (iand ,(fst (snd (snd (up 13)))) (iand ,(at 13 1) ,(snd (snd (snd (snd (up 13))))))))))
+					'((d1 . hd) (f1 . hf) (o1 . xSetS) (j2 . xSetS) (e1 . xSetS) (s1 . hs) (g1 . xSetS) (a1 . ha) (h1 . xSetS) (b1 . xSetS) (m1 . xSetS) (c1 . xSetS))))))))
+		(theorem F lpuToRec ((Q Y K class) (r b g h set) (hk #"xSet K")) #"lpuTo Q Y (lm_ev (lm_rec r b) g K) /\ h = lm_recEnv r g -> lpuTo Q Y (lm_ev b h K)"
+			(let ((same '(Lsyl lpuToC (iand (La1i mEqId) (Lsyl lpyEvKC anr)))))
+				`(!! opsUse k1 (La1i hk) (mpbid ,same (Lsyl lpuRec (iand (mpbird ,same ,(fst (up 1))) ,(snd (up 1))))))))
+
+		(theorem F lpyArgC ((A B C class)) #"A = B -> lm_arg A C = lm_arg B C" (proof (by congr)))
+		(theorem F lpuToArg ((Q Y A class) (b h x set) (ha #"xSet A")) #"lpuTo Q Y (lm_ev (lm_arg A b) h x) -> lpuTo Q Y (lm_ev A h (pr (lm_kArg b h) x))"
+			`(!! opsUse a1 (La1i ha) (mpbid (Lsyl lpyEvC anr) (Lsyl lpuArg (iand (mpbird (Lsyl lpyEvC (Lsyl lpyArgC anr)) anl) ,refl)))))
+		(theorem F lpyToGroup ((Q Y class) (e q a b h j x set))
+			#"(e = lm_arg (lm_rec q a) b /\ lpuTo Q Y (lm_ev e h x)) /\ j = lm_recEnv q h -> lpuTo Q Y (lm_ev a j (pr (lm_kArg b h) x))"
+			`(Lsyl (lpuToRec ,(tset '((2 b . h) . x))) (iand
+				(Lsyl (lpuToArg ,(tset '(3 q . a))) (mpbid (Lsyl lpyEvC ,(fst 'anl)) ,(snd 'anl))) anr)))
+		(theorem F lpyWaitsTo ((M D F class) (l k c z w set) (hf #"xSet F"))
+			#"(lpm_waits M D l k c /\ lpm_new D F) /\ lpr_value M z w -> lpm_waits M (yb_set D F (pr ll_value z)) (pr l F) k (pr (lm_kRest w) c)"
+			`(!! opsUse e1 (La1i hf) (mpbid (Lsyl lpcWaitsC (iand ,refl (iand (sylc xPairEq ,refl anr) (iand ,refl ,refl))))
+				(Lsyl lpwIn (iand (iand (sylc xElL (sylc xPairEq ,(sym 'anr) ,refl) (La1i (lpnHere hf ,(tset '((3 . 0) . z))))) ,(snd (up 1)))
+					(Lsyl lpwGrow ,(fst (up 1))))))))
+		(theorem F lpyCaseArgRec ((Q P M Y class) (d s g k f u h c x l e a b o q r m t set))
+			#"(((lpm_names M d s g k f u h /\ lpm_cont P M u c) /\ (lpm_waits M d l c x /\ lpuTo Q Y (lm_ev e h x))) /\ (e = lm_arg (lm_rec q a) b /\ (lpg_group M s r q /\ (lpg_op M (lpr_group r q s) a f o /\ lpg_spine P M b s g k (ms (ms f)) (pr l (ms f)) m)))) /\ lpt_let P t d f (ll_rec r g) (yb_let (ms f) o m) -> lpkMeets Q P M Y t"
+			(let* ((names (fst (fst (fst 'anl)))) (cont (snd (fst (fst 'anl)))) (waits (fst (snd (fst 'anl)))) (runs (snd (snd (fst 'anl))))
+					(is (fst (snd 'anl))) (op (fst (snd (snd (snd 'anl))))) (rest (snd (snd (snd (snd 'anl)))))
+					(group `(Lsyl lpyGroup (iand (iand ,(downs 2 names) anr) ,(fst (at 2 1))))) (then `(Lsyl (lpfNames xSetS xSetS) ,(downs 2 names)))
+					(to '(0 a j1 (2 b . h) . x)))
+				(open 'anr
+					(list '(v0)
+						`(!! opsUse j1 (La1i lpbSet) (Lsyl (lpkMeet ,(tset to)) (iand
+							(Lsyl lpyToGroup (iand (iand ,(downs 2 is) ,(downs 2 runs)) anr))
+							,(open `(Lsyl lpyNamesEnv ,group)
+								(list '(a1)
+									`(Lsyl (!! lpyLet z3 w3 ,(after 'xSetS) smMsSet ,(tset '((1 r . q) . s)) xSetS)
+										(iand ,(snd (at 3 1)) (iand (iand ,(downs 3 op) ,(snd 'anr))
+											(iand ,(one 4 `(Lsyl lpfNamesFresh ,(downs 1 group)) (fst 'anr))
+												(iand ,refl (!! iald z3 (!! iald w3 (exp
+													(Lsyl (lpyDoesSpine (lpqMsSet smMsSet) (xSetP xSetS smMsSet) ,(tset '((3 . w3) . x)))
+														(iand (iand (iand (Lsyl (lpfNames xSetS xSetS) ,(downs 2 then)) ,(downs 4 cont))
+																(Lsyl (lpyWaitsTo smMsSet) (iand (iand (Lsyl lpwGrow (iand ,(downs 4 waits) (Lsyl lpnFreshNew (Lsyl lpfNamesFresh ,(downs 4 names)))))
+																	(Lsyl lpnFreshNew (Lsyl lpfNamesFresh ,(downs 2 then)))) anr)))
+															(iand ,(downs 4 rest) ,refl))))))))))))))))))))))
