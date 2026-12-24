@@ -1,0 +1,13 @@
+import "strokes.mm0";
+--| `bind`. In block `bind-run` the new object `o` becomes the runner that goes on in `X`, and the value `v` of the object `m` goes there
+theorem lz_runFrame (U I T P Y C L K M X E: class) (j o m z v: set) (hX: $ xSet X $) (hE: $ xSet E $):
+  $ (lz_hasRuntime P /\ lz_codesOf C) /\ ((lz_world U Y C L K M z /\ yo_makes K u2 u8 o j) /\ (lz_cont Y C K X E /\ lz_rep Y C K m v)) ->
+    lz_goes U I T P Y C L j M (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr yo_any X) (sxd_cons (pr yo_any m) (sxd_cons (pr yo_any z) mz)))))
+      lzb_34 (lm_rt (lm_one v) (pr lm_kRun E)) $;
+--| In block `made-then` `o` becomes the continuation that calls the value `f` of `b`, for the runner that goes on in `k`
+theorem lz_thenFrame (U I T P Y C L K M: class) (j o a b k z m f c: set):
+  $ ((lz_hasRuntime P /\ lz_codesOf C) /\ lz_stops U I T P Y C L (lm_rt (lm_one m) (pr lm_kRun (pr (lm_kThen f) c)))) /\
+      ((lz_world U Y C L K M z /\ yo_makes K (Tb1 u1) u8 o j) /\ (lz_cont Y C K k c /\ (lz_rep Y C K a m /\ lz_rep Y C K b f))) ->
+    lz_goes U I T P Y C L j M
+      (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr yo_any a) (sxd_cons (pr yo_any b) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz))))))
+      lzb_33 (lm_rt (lm_one m) (pr lm_kRun (pr (lm_kThen f) c))) $;
