@@ -339,4 +339,18 @@
 						`(exp ,(down '(mpbird (Lsyl lwqEachC (La1i sx_arg2Node)) (Lsyl (!! sx_abE u v lwqEachC) (Lsyl sx_elOf anr))))))))))))
 		(theorem F lwqParams ((D L class)) #"sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L -> lwqSome D L"
 			`(Lsyl lwqEachOf (iand (iand (Lsyl lwqAll anl) ,(is-set '(Lsyl lwnFrame (iand (iand anl (La1i sx_isList_Nil)) anr)))) anr)))
+
+		# -- The same for classes that are sets
+		(theorem F lwqKeptAt ((Q T X class) (hx #"xSet X")) #"lwqKept Q T /\ ~ X e. T -> lwxKeeps Q X"
+			`(Lmpd anr (!! opsUse x1 (La1i hx) (mpbid (Lsyl lwqKeepC anr) (Lsyl lwqKeptOf ,(fst 'anl))))))
+		(def F local lwqVarIs ((M Q Z X J class)) wff #"lwqGives Q X J -> lpg_var M (lpr_args Q Z) X mz J")
+		(theorem F lwqVarIsC ((M Q Z X J R U Y K class)) #"Q = R /\ (Z = U /\ (X = Y /\ J = K)) -> (lwqVarIs M Q Z X J <-> lwqVarIs M R U Y K)" (proof (by congr)))
+		(theorem F lwqVarAt ((M Q Z X J class) (hq #"xSet Q") (hz #"xSet Z") (hx #"xSet X") (hj #"xSet J")) #"lwqGives Q X J -> lpg_var M (lpr_args Q Z) X mz J"
+			`(ax_mp tru (!! opsUse q1 (La1i hq) (!! opsUse z1 (La1i hz) (!! opsUse x1 (La1i hx) (!! opsUse j1 (La1i hj)
+				(mpbid (Lsyl lwqVarIsC (iand ,(at 4 1) (iand ,(at 4 2) (iand ,(at 4 3) ,(at 4 4))))) (La1i lwqVarSet))))))))
+		(def F local lwqStarts ((Q X class)) wff #"lwxKeeps Q X -> lwqGives (lm_qArg X Q) X mz")
+		(theorem F lwqStartsC ((Q X P Y class)) #"Q = P /\ X = Y -> (lwqStarts Q X <-> lwqStarts P Y)" (proof (by congr)))
+		(theorem F lwqStartsAt ((Q X class) (hq #"xSet Q") (hx #"xSet X")) #"lwxKeeps Q X -> lwqGives (lm_qArg X Q) X mz"
+			`(ax_mp tru (!! opsUse q1 (La1i hq) (!! opsUse x1 (La1i hx)
+				(mpbid (Lsyl lwqStartsC (iand ,(at 2 1) ,(at 2 2))) (La1i (!! lwqReadFirst a1 g1 h1)))))))
 	))

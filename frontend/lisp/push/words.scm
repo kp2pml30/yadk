@@ -8,7 +8,8 @@
 		(rename (only (frontend lisp push places) F mp* head-ne) (F places))
 		(prefix (only (frontend lisp push good) F) frontend/lisp/push/good:)
 		(prefix (only (frontend lisp push export push) F) frontend/lisp/push/export/push:)
-		(prefix (only (frontend lisp push vars) F) frontend/lisp/push/vars:))
+		(prefix (only (frontend lisp push vars) F) frontend/lisp/push/vars:)
+		(prefix (only (frontend lisp push params) F) frontend/lisp/push/params:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/words"))
@@ -16,6 +17,7 @@
 		(import-unit F frontend/lisp/push/export/push:F)
 		(import-unit F places)
 		(import-unit F frontend/lisp/push/vars:F)
+		(import-unit F frontend/lisp/push/params:F)
 		(define name-set `(xSetP ,(tset 10) sxd_spSet))
 		(define z-nat '(La1i sx_isNat_Z))
 		(def F lpn_isScope ((S class)) wff #"sx_isList (sxt_List (sxt_Option (sxt_List sxt_Nat))) S")
@@ -137,16 +139,57 @@
 				(!! iald m (!! iald z (iand
 					(exp (Lsyl (!! lpnScope1 w1 i1 j1) (anim1 anl)))
 					(exp (Lsyl lpnSys1 (iand (iand ,(fst (fst 'anl)) ,(fst 'anr)) ,(snd 'anr)))))))))
-		(theorem F pub lpn_sysFirst ((M class)) #"lpn_sys M (sx_Cons (sx_Cons sx_None sx_Nil) sx_Nil) (lpr_args (lm_qArg mz lm_qEnd) mz)" 'Lid)
+		(theorem F pub lpn_sysFirst ((M class)) #"lpn_sys M (sx_Cons (sx_Cons sx_None sx_Nil) sx_Nil) (lpr_args (lm_qArg mz lm_qEnd) mz)"
+			`(ax_mp tru (iand (La1i lpnNoNil)
+				(mpbird (Lsyl lpnVarC (iand (La1i (mEqTr (ax_mp (iani lpnFrame1Is sx_isList_Nil) lpnPredLen) lwqLenZero)) ,refl))
+					(La1i (ax_mp (ax_mp lwxKeepsEnd (lwqStartsAt ,(tset '(0 . 0)) ,(tset 0))) (lwqVarAt ,(tset '(2 0 0 . 0)) ,(tset 0) ,(tset 0) ,(tset 0))))))))
 		(theorem F pub lpn_word ((D class))
 			#"sx_isLDatum D -> (lps_word D = sx_lwNone <-> ~ lt_keyword (lpd_datum D)) /\ (((lps_word D = sx_lwQuote <-> lpd_datum D = lr_quote) /\ (lps_word D = sx_lwIf <-> lpd_datum D = lt_if)) /\ (((lps_word D = sx_lwLambda <-> lpd_datum D = lt_lambda) /\ (lps_word D = sx_lwLetrec <-> lpd_datum D = lt_letrec)) /\ ((lps_word D = sx_lwDefine <-> lpd_datum D = lt_define) /\ (lps_word D = sx_lwRecord <-> lpd_datum D = lt_recordType))))"
-			'Lid)
-		(theorem F pub lpn_params ((D L class) (bound q t m s z c set))
-			#"sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L -> E. q E. t ((lt_params (lpd_datum D) q t /\ lpg_arity q (natv (list_len L))) /\ A. s (lpn_isScope s -> A. c (lpn_binds s c -> lpn_binds (sx_Cons L s) (lt_both c t)) /\ A. m A. z ((lpn_scope m s z -> lpn_scope m (sx_Cons L s) (lpr_args q z)) /\ (lpn_sys m s z -> lpn_sys m (sx_Cons L s) (lpr_args q z)))))"
-			'Lid)
-		(theorem F pub lpn_namesInv ((D L class) (bound w r k set))
-			#"sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L -> D = sx_ldNil /\ L = sx_Nil \/ E. w E. r E. k ((D = sx_ldPair (sx_ldSym w) r /\ L = sx_Cons (sx_Some w) k) /\ ((sx_isList sxt_Nat w /\ lt_free (lpn_name w)) /\ (lps_names r sx_Nil = sx_Some k /\ lps_index w k sx_Z = sx_None)))"
-			'Lid)
+			'lwkWords)
+
+		# a scope with a frame of parameters
+		(def F local lpnFits ((D L S Q T class)) wff #"lwiConsS L S /\ lwqFit D L Q T")
+		(define fit-only (fst (fst (snd 'anr))))
+		(define fit-places (snd (fst (snd 'anr))))
+		(define fit-kept (snd (snd 'anr)))
+		(theorem F lpnFitBinds ((D L S C class) (q t set)) #"lpnFits D L S q t /\ lpn_binds S C -> lpn_binds (sx_Cons L S) (lt_both C t)"
+			`(Lsyl lpnBindsCons (iand ,(fst 'anl) (iand (Lsyl ,fit-only anl) anr))))
+		(theorem F lpnFitScope ((M D L S class) (q t z set) (bound w i j set)) #"lpnFits D L S q t /\ lpn_scope M S z -> lpn_scope M (sx_Cons L S) (lpr_args q z)"
+			`(!! lpnScopeCons w i j ,(fst 'anl) anr
+				(Lsyl (lwqVarAt xSetS xSetS ,name-set sxd_natvSet) (Lmpd (iand ,(snd 'anl) anr) (Lsyl lwqPlaceSet (Lsyl ,fit-places ,(fst (fst 'anl))))))
+				(Lsyl (lwxVarArgs xSetS sxd_natvSet sxd_natvSet) (iand
+					(iand (Lsyl natvNat ,(fst 'anr))
+						(Lsyl (lwqKeptAt ,name-set) (iand (Lsyl ,(fst fit-kept) ,(fst (fst (fst 'anl))))
+							(mpbid (Lmpd ,(snd (fst 'anl)) (Lsyl (!! eal w) (Lsyl ,fit-only ,(fst (fst (fst 'anl)))))) ,(snd 'anl)))))
+					,(snd 'anr)))))
+		(theorem F lpnFitSys ((M D L S class) (q t z set)) #"lpnFits D L S q t /\ lpn_sys M S z -> lpn_sys M (sx_Cons L S) (lpr_args q z)"
+			`(Lsyl lpnSysCons (iand (iand ,(fst 'anl) ,(fst 'anr))
+				(Lsyl (lwxVarArgs xSetS sxd_natvSet ,(tset 0)) (iand
+					(iand (Lsyl natvNat (Lsyl nat_predTy (Lsyl lpnLenNat ,(snd (fst 'anl)))))
+						(Lsyl (lwqKeptAt ,(tset 0)) (Lsyl ,fit-kept anl)))
+					,(snd 'anr))))))
+		(define params-are #"E. q E. t ((lt_params (lpd_datum D) q t /\ lpg_arity q (natv (list_len L))) /\ A. s (lpn_isScope s -> A. c (lpn_binds s c -> lpn_binds (sx_Cons L s) (lt_both c t)) /\ A. m A. z ((lpn_scope m s z -> lpn_scope m (sx_Cons L s) (lpr_args q z)) /\ (lpn_sys m s z -> lpn_sys m (sx_Cons L s) (lpr_args q z)))))")
+		(def F local lpnParams ((D L class) (dummy q t m s z c set)) wff params-are)
+		(theorem F lpnParamsOf ((D L class) (bound q t m s z c w1 i1 j1 set)) #"sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L -> lpnParams D L"
+			(let ((fits `(iand (iand (Lsyl lwnFrame (iand (iand ,(fst (fst 'anl)) (La1i sx_isList_Nil)) ,(snd (fst 'anl)))) anr) ,(snd 'anl))))
+				(open 'lwqParams (list '(q t) (ex '(q t) `(iand ,(fst 'anr)
+					(!! iald s (exp (iand
+						(!! iald c (exp (Lsyl lpnFitBinds (iand ,(down fits) anr))))
+						(!! iald m (!! iald z (iand
+							(exp (Lsyl (!! lpnFitScope w1 i1 j1) (iand ,(down fits) anr)))
+							(exp (Lsyl lpnFitSys (iand ,(down fits) anr)))))))))))))))
+		(theorem F pub lpn_params ((D L class) (bound q t m s z c set)) (str #"sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L -> " params-are)
+			(with-dummies (q1 t1 m1 s1 z1 c1 w1 i1 j1) 'lpnParamsOf))
+		(define named-is #"E. w E. r E. k ((D = sx_ldPair (sx_ldSym w) r /\ L = sx_Cons (sx_Some w) k) /\ ((sx_isList sxt_Nat w /\ lt_free (lpn_name w)) /\ (lps_names r sx_Nil = sx_Some k /\ lps_index w k sx_Z = sx_None)))")
+		(def F local lpnNamed ((D L class) (dummy w r k set)) wff named-is)
+		(theorem F lpnNamesOf ((D L class) (bound w r k set)) #"sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L -> D = sx_ldNil /\ L = sx_Nil \/ lpnNamed D L"
+			(open 'lwnTops
+				(list '() '(orld anr))
+				(list '(w r k)
+					(let ((word (fst (fst (snd 'anr)))))
+						`(orrd ,(ex '(w r k) `(iand ,(fst 'anr)
+							(iand (iand ,(fst word) (iand (La1i lpnSymbol) (Lsyl lwkFree ,word))) ,(snd (snd 'anr))))))))))
+		(theorem F pub lpn_namesInv ((D L class) (bound w r k set)) (str #"sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L -> D = sx_ldNil /\ L = sx_Nil \/ " named-is) '(!! lpnNamesOf w r k))
 		(def F lpn_keys ((L T class) (dummy w set)) wff #"A. w (sx_isList sxt_Nat w -> (lps_index w L sx_Z = sx_None <-> ~ lpn_name w e. lt_names T))")
 		(theorem F pub lpn_groupBinds ((S L C T class))
 			#"(lpn_isScope S /\ sx_isList (sxt_Option (sxt_List sxt_Nat)) L) /\ (lpn_keys L T /\ lpn_binds S C) -> lpn_binds (sx_Cons L S) (lt_both C (lt_names T))"
