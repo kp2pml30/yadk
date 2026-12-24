@@ -9,7 +9,7 @@
 		(only (frontend lisp lower proof makes) body-of has)
 		(prefix (only (frontend lisp lower proof makes) F) frontend/lisp/lower/proof/makes:)
 		(prefix (only (frontend lisp lower proof ints) F) frontend/lisp/lower/proof/ints:))
-	(export F run-to BIT)
+	(export F run-to BIT pow)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/answers"))
 		(import-unit F frontend/lisp/lower/proof/makes:F)
