@@ -1,6 +1,7 @@
 # The reader of texts (frontend/sx/text) against the reader of checked programs (frontend/sx/source/read.scm): for each program
 # its text, joined with that of its deps, gives the same functions, up to the numbers of functions, constructors and variables.
-# `main` calls every function, so none is left out. A program with `sx-equal?` or function parameters has to be refused
+# `main` calls every function, so none is left out. A program with function parameters has to be refused for the `->` of their
+# types, which is no datum of a text, and another one with `sx-equal?` as a program
 # Usage: ya-elab -I . THIS FILE NAME [FILE NAME ...]: NAME is a `define-sx` in FILE, by its path from the root
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (frontend sx source read) (frontend sx source eval) (frontend sx text read)
@@ -65,7 +66,8 @@
 # -- The programs
 
 (define (cores c) (if (pair? c) (cons c (foldr append '() (map cores c))) '()))
-(define (outside? f) (or (pair? (sx-fn-fn-params f)) (any (λ (c) (eq? (car c) 'equal)) (cores (sx-fn-body f)))))
+(define (equal-in? f) (any (λ (c) (eq? (car c) 'equal)) (cores (sx-fn-body f))))
+(define (arrow-in? x) (or (eq? x '->) (and (pair? x) (or (arrow-in? (car x)) (arrow-in? (cdr x))))))
 (define (args f of) (map (λ (_) of) (sx-fn-params f)))
 # a `main` of the program itself is `own-main` here
 (define (rename-main l)
@@ -80,17 +82,17 @@
 	(define (say . l) (write-stdout sys (string-append (foldr string-append "" (map (λ (x) (if (string? x) x (str x))) l)) "\n")))
 	(define (check file name)
 		(lets ((text (rename-main (sx-join (sys-fs sys) '("." "elab/tests/sx") file name)))
-				(p (sx-checked '() (force-ll (read-ll (list->string text)))))
-				(fns (sx-program-fns p))
+				(data (force-ll (read-ll (list->string text))))
+				(fns (sx-program-fns (sx-checked '() data)))
 				(calls (foldr (λ (f r) (list 'Cons (list 'unquote (cons (sx-fn-name f) (args f 'input))) r)) 'Nil fns))
 				(all (append text (octets (str (list 'define-fn '(main (input Input)) 'Output (list 'quasiquote calls))))))
 				(d (rd-text (sx-list all))))
-			(let ((q (if (eq? d 'None) d (ex-program (cadr d)))))
+			(lets ((q (if (eq? d 'None) d (ex-program (cadr d))))
+					(step (cond ((eq? d 'None) 'datums) ((eq? q 'None) 'program) (else #false)))
+					(want (cond ((arrow-in? data) 'datums) ((any equal-in? fns) 'program) (else #false))))
 				(cond
-					((any outside? fns)
-						(if (not (eq? q 'None)) (error "sx-text: not refused:" name))
-						(say name ": refused, it has sx-equal? or function parameters"))
-					((eq? q 'None) (error "sx-text: refused:" name))
+					((not (eq? step want)) (error "sx-text: the step that refuses: " (list name 'wants want 'gets step)))
+					(step (say name ": refused, " step ": it has " (if (eq? step 'datums) "->" "sx-equal?")))
 					(else
 						(lets ((body (foldr (λ (f r) (list 'con 'Cons (cons 'call (cons (sx-fn-name f) (args f '(var input)))) r)) '(con Nil) fns))
 								(m (list 'fn 'main '() '((input Input)) 'Output '() body #false))

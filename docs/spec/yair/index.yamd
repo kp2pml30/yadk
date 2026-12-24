@@ -6,13 +6,15 @@
 
 The IR between every frontend and every backend: a core, dialects over it, and passes from YAIR to YAIR that keep
 the trace of a program. Objects are of the core and their layout is not: a bottom layer, written for a set of
-dialects, gives it (Y10.8). A program is linked against the contracts of #doc-ref("yart/index"). A dialect gets
+dialects, gives it (#ref{Y10.8}). A program is linked against the contracts of #doc-ref("yart/index"). A dialect gets
 1 document
 
 #toctree(depth: 1)
 	core.yamd
+	int.yamd
 	mem_raw.yamd
 	code-ptr.yamd
+	linux_amd64.yamd
 	wasm-mem.yamd
 	ref.yamd
 	span.yamd

@@ -1,0 +1,19 @@
+import "../../model/yair/link/link.mm0";
+import "../../frontend/sx/baseline/proof/words.mm0";
+import "../../frontend/sx/baseline/proof/exec.mm0";
+import "../../frontend/sx/baseline/proof/fresh.mm0";
+--| Runs of an open program with the rules of `skr_run`, which know no calls: up to the states from which `yl_until` is known. There is
+--| nothing to compare with, so the 2nd machine has the state `mz` and no step
+def lk_one (.x: set): class = $ {x | x = mz} $;
+def lk_at (T K Z V L: class) (.w .s .x: set): class = $ {w | E. s E. x (w = pr s mz /\ (x = pr s L /\ yl_until T K Z V x))} $;
+--| A state may take 1 step at a time, if it is defined
+theorem lk_step (G: wff) (T K Z V: class) (s l x: set) {p e r k: set}
+  (some: $ G -> E. p pr s p e. T $) (hist: $ G -> pr V l e. K /\ x = pr s l $)
+  (all: $ (G /\ pr s (pr e r) e. T) /\ (e = mz /\ k = l \/ ~ e = mz /\ k = pr e l) -> yl_until T K Z V (pr r k) $):
+  $ G -> yl_until T K Z V x $;
+theorem lk_run (P N X Q R K Z V: class) (a l x: set): $
+  (pr V l e. K /\ skr_safe lk_one mz (yo_step (yl_open P N)) (lk_at (yl_step P N X Q R) K Z V l) a mz) /\ x = pr a l ->
+  yl_until (yl_step P N X Q R) K Z V x $;
+--| Where `yl_until` is known the rules of `skr_run` may stop
+theorem lk_stop (P N X Q R K Z V: class) (a l: set): $ yl_until (yl_step P N X Q R) K Z V (pr a l) ->
+  skr_safe lk_one mz (yo_step (yl_open P N)) (lk_at (yl_step P N X Q R) K Z V l) a mz $;

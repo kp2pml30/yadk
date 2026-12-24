@@ -87,17 +87,17 @@
 
 		# -- One history, on the octets I where the result is F
 		(define (say f)
-			(s "((~ b = mz -> E. o (" f " = io_ok o /\\ io_starts (io_low o) b)) /\\ (io_exits h mz -> E. o (" f " = io_ok o /\\ b = io_low o))) /\\ "
-				"(io_exits h u1 -> " f " = io_err)"))
+			(s "((~ b = mz -> io_allRead h /\\ E. o (" f " = io_ok o /\\ io_starts (io_low o) b)) /\\ "
+				"(io_exits h mz -> io_allRead h /\\ E. o (" f " = io_ok o /\\ b = io_low o))) /\\ (io_exits h u1 -> io_allRead h /\\ " f " = io_err)"))
 		(theorem F local slkcHist ((bound i o set) (F (class i)) (h b set)) (s "h ec. io_traces i F -> io_in h i -> io_out h b -> " (say "F"))
-			(let ((all (mp* '(! io_tracesSay i o F h b h) '(Lsyl anl anl) '(Lsyl anr anl) 'anr)) (use (λ (p) `(Lmpd anr ,(down p)))))
-				`(exp (exp (iand (iand (exp ,(snd (use (fst (fst all))))) (exp ,(snd (use (snd (fst all)))))) (exp ,(fst (snd (use (fst (snd all)))))))))))
+			(let ((all (mp* '(! io_tracesSay i o F h b h) '(Lsyl anl anl) '(Lsyl anr anl) 'anr)) (err (λ (p) `(iand ,(fst p) ,(fst (snd p))))))
+				`(exp (exp (iand ,(fst all) (exp ,(err `(Lmpd anr ,(down (fst (snd all)))))))))))
 		(theorem F local slkcSays ((T E P F class) (bound d i o set) (h b set))
 			(s "((" compiled ") /\\ sxm_run (srd_prog P) i = F) /\\ (h ec. elf_traces (sxd_bytes E) /\\ (io_in h i /\\ io_out h b)) -> " (say "F"))
 			(lets ((all (mp* '(!! slkcHist i o) '(sylc refines_at (Lsyl (!! slkcRuns d) (Lsyl anl anl)) (Lsyl anl anr)) '(Lsyl anl (Lsyl anr anr)) '(Lsyl anr (Lsyl anr anr))))
 					(is '(Lsyl anr anl)) (use (λ (p) `(Lmpd anr ,(down p))))
-					(out (λ (p) `(exp (Lmpd ,(use p) (!! eximd o (exp (iand ,(tr2 (downs 2 is) (fst 'anr)) ,(snd 'anr)))))))))
-				`(iand (iand ,(out (fst (fst all))) ,(out (snd (fst all)))) (exp ,(tr2 (down is) (use (snd all)))))))
+					(out (λ (p) `(exp (iand ,(fst (use p)) (Lmpd ,(snd (use p)) (!! eximd o (exp (iand ,(tr2 (downs 2 is) (fst 'anr)) ,(snd 'anr))))))))))
+				`(iand (iand ,(out (fst (fst all))) ,(out (snd (fst all)))) (exp (iand ,(fst (use (snd all))) ,(tr2 (down is) (snd (use (snd all)))))))))
 		(theorem F local slkcStartsCg ((A B class) (b set)) #"A = B -> (io_starts (io_low A) b <-> io_starts (io_low B) b)" '(:steps (by congr)))
 		(theorem F local slkcLowCg ((A B class)) #"A = B -> io_low A = io_low B" '(:steps (by congr)))
 		(define (says run) # the 3 parts of what a history on the octets of X says, from the run on X
@@ -107,18 +107,21 @@
 		(theorem F pub slk_correctOk ((C T E P X O class) (bound d i set) (h b set) (c #"slk_io C"))
 			(s compiled " -> (sx_isList sxt_Nat X /\\ sx_isList sxt_Nat O) /\\ sxm_gives (srd_prog P) (slk_val C X) (slk_val C (sx_ok O)) -> "
 				"(h ec. elf_traces (sxd_bytes E) /\\ i = sxd_bytes X) /\\ (io_in h i /\\ io_out h b) -> "
-				"(~ b = mz -> io_starts (io_low (sxd_bytes O)) b) /\\ ((io_exits h mz -> b = io_low (sxd_bytes O)) /\\ ~ io_exits h u1)")
+				"(~ b = mz -> io_allRead h /\\ io_starts (io_low (sxd_bytes O)) b) /\\ "
+				"((io_exits h mz -> io_allRead h /\\ b = io_low (sxd_bytes O)) /\\ ~ io_exits h u1)")
 			(lets ((all (says (mp* '(slk_runOk c) a-typed (fst (fst a-run)) (snd a-run) (snd (fst a-run)))))
 					(use (λ (p) `(Lmpd anr ,(down p))))
+					(read (λ (p case) `(exp (iand ,(fst (use p)) ,(open (snd (use p)) (list '(o1) case))))))
 					(o= ((at-of (meet '(0 . (the l sxd_spSet)) '(0 . o1) (fst 'anr))) 'o1)))
 				`(exp (exp (iand
-					(exp ,(open (use (fst (fst all))) (list '(o1) `(mpbid (Lsyl slkcStartsCg ,o=) ,(snd 'anr)))))
+					,(read (fst (fst all)) `(mpbid (Lsyl slkcStartsCg ,o=) ,(snd 'anr)))
 					(iand
-						(exp ,(open (use (snd (fst all))) (list '(o1) (tr (snd 'anr) `(Lsyl slkcLowCg ,o=)))))
-						(inotda ,(clashed (meet '(0 . (the l sxd_spSet)) '(1 . 0) (use (snd all)))))))))))
+						,(read (snd (fst all)) (tr (snd 'anr) `(Lsyl slkcLowCg ,o=)))
+						(inotda ,(clashed (meet '(0 . (the l sxd_spSet)) '(1 . 0) (snd (use (snd all))))))))))))
 		(theorem F pub slk_correctErr ((C T E P X R class) (bound d i set) (h b set) (c #"slk_io C"))
 			(s compiled " -> (sx_isList sxt_Nat X /\\ (slk_ok R /\\ ~ sx_head R = sym_ok)) /\\ sxm_gives (srd_prog P) (slk_val C X) (slk_val C R) -> "
-				"(h ec. elf_traces (sxd_bytes E) /\\ i = sxd_bytes X) /\\ (io_in h i /\\ io_out h b) -> b = mz /\\ ~ io_exits h mz")
+				"(h ec. elf_traces (sxd_bytes E) /\\ i = sxd_bytes X) /\\ (io_in h i /\\ io_out h b) -> b = mz /\\ (~ io_exits h mz /\\ (io_exits h u1 -> io_allRead h))")
 			(lets ((all (says (mp* '(slk_runErr c) a-typed (fst (fst a-run)) (snd a-run) (snd (fst a-run)))))
-					(no (λ (p) (open `(Lmpd anr ,(down p)) (list '(o1) (clashed (meet '(1 . 0) '(0 . o1) (fst 'anr))))))))
-				`(exp (exp (iand (casesd (exp anr) (exp ,(no (fst (fst all))))) (inotda ,(no (snd (fst all)))))))))))
+					(use (λ (p) `(Lmpd anr ,(down p))))
+					(no (λ (p) (open (snd (use p)) (list '(o1) (clashed (meet '(1 . 0) '(0 . o1) (fst 'anr))))))))
+				`(exp (exp (iand (casesd (exp anr) (exp ,(no (fst (fst all))))) (iand (inotda ,(no (snd (fst all)))) (exp ,(fst (use (snd all))))))))))))

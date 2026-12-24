@@ -62,11 +62,11 @@
 		# An object known to be at o is the one found there
 		(define OBJ `(xSetP ,(num 1) ,V))
 		(define OBJECT (pS V V V V V))
-		(define REF (pS (num 1) V V V V))
+		(define REF (pS (num 7) V V V V))
 		(theorem F skvObjSame ((H class) (o r b s d o1 k1 r1 b1 s1 d1 set))
 			#"skv_is H o (yo_object yo_refKind r b s d) /\ (o1 = o /\ yo_has H o1 k1 r1 b1 s1 d1) -> (k1 = yo_refKind /\ r1 = r) /\ (b1 = b /\ (s1 = s /\ d1 = d))"
 			`(!! opsUse w (La1i ,OBJECT)
-				,(let* ((q (inj V (pS V V V V) (num 1) (pS V V V V)
+				,(let* ((q (inj V (pS V V V V) (num 7) (pS V V V V)
 									`(mEqTrd (opsSym anr) (Lsyl skv_only (iand ,(fst 'anl)
 										(mpbird (Lsyl skrElL (sylc xPairEq (opsSym ,(pth 'anl 'anr 'anl)) anr)) ,(pth 'anl 'anr 'anr)))))))
 						(q2 (inj V (pS V V V) V (pS V V V) (snd q))) (q3 (inj V (pS V V) V (pS V V) (snd q2))) (q4 (inj V V V V (snd q3))))

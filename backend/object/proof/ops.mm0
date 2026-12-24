@@ -21,10 +21,10 @@ theorem obp_opEq (P H M G A C X Y Z: class) (hA: $ xSet A $) (hC: $ xSet C $) (h
   $ (yb_at G A yo_any X /\ yb_at G C yo_any Y) /\
       ((yo_comparable H X /\ yo_comparable H Y) /\ (X = Y /\ Z = u1 \/ ~ X = Y /\ Z = mz)) ->
     yo_op P (yo_eq A C) H M G (pr (yb_bv u1) Z) H M mz $;
---| An object of the store is of its kind, a `code` value of `mz`
+--| An object of the store is of its kind, a `code` value of `yo_codeKind`
 theorem obp_kindObj (H O K R B S D: class) (hO: $ xSet O $) (hR: $ xSet R $) (hB: $ xSet B $) (hS: $ xSet S $) (hD: $ xSet D $):
   $ yo_has H O K R B S D -> yo_kind H (yo_ofObj O) K $;
-theorem obp_kindCode (H S B: class) (hS: $ xSet S $) (hB: $ xSet B $): $ yo_kind H (yo_ofCode S B) mz $;
+theorem obp_kindCode (H S B: class) (hS: $ xSet S $) (hB: $ xSet B $): $ yo_kind H (yo_ofCode S B) yo_codeKind $;
 --| The ops on an object of `ref`: its counts, a read and a write of a slot and of octets
 theorem obp_opNumSlots (P H M G A O R B S D: class) (hA: $ xSet A $) (hO: $ xSet O $) (hR: $ xSet R $) (hB: $ xSet B $)
   (hS: $ xSet S $) (hD: $ xSet D $):

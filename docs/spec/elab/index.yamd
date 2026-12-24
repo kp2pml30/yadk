@@ -1,89 +1,94 @@
 #use(std/code)
 #use(std/xref)
+#index-prefix("EL")
 
 #section{Elaborator}::
 
 #code{ya-elab} turns proof programs into proofs that #code{mm0-c} checks. It is a program in
 #doc-ref("frontend/lisp") and lives in #code{elab/}; the command that runs it and the checker is #code{ya-prove}
 
+#index-sections
+
 #section{Principles}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{EL1.1} Not trusted: #code{mm0-c} checks the output of every run against the #code{.mm0}, so a mistake
+			Not trusted: #code{mm0-c} checks the output of every run against the #code{.mm0}, so a mistake
 			here gives a rejected proof and never a false theorem
-		#item: #strong{EL1.2} The same inputs give the same octets, so an output can be pinned and a result cached
-		#item: #strong{EL1.3} A build checks and does not search: what a search found is written in the source (EL3.5)
-		#item: #strong{EL1.4} A build never changes a source; only #code{ya-prove fix} writes, and only when asked (EL3.6)
-		#item: #strong{EL1.5} A limit is a count of steps and never a time, so a verdict does not depend on the load
+		#item: The same inputs give the same octets, so an output can be pinned and a result cached
+		#item: A build checks and does not search: what a search found is written in the source (#ref{EL3.5})
+		#item: A build never changes a source; only #code{ya-prove fix} writes, and only when asked (#ref{EL3.6})
+		#item: A limit is a count of steps and never a time, so a verdict does not depend on the load
 
 #section{Units}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{EL2.1} A unit is 2 files side by side: #code{NAME.mm0} states, #code{NAME.scm} proves. The
+			A unit is 2 files side by side: #code{NAME.mm0} states, #code{NAME.scm} proves. The
 			#code{.scm} is a library that exports #code{F}, the unit's theory as a value
 		#item
-			#strong{EL2.2} A unit is named by its path from a directory listed in #code{elab/roots}, or from the root of
+			A unit is named by its path from a directory listed in #code{elab/roots}, or from the root of
 			the repository
-		#item: #strong{EL2.3} A unit imports the theories of other units; each unit is elaborated once, however it is reached
+		#item: A unit imports the theories of other units; each unit is elaborated once, however it is reached
 		#item
-			#strong{EL2.4} A proof program is a file of forms; besides theorems it may define tactics and generators,
+			A proof program is a file of forms; besides theorems it may define tactics and generators,
 			which are ordinary functions that return proof terms or declarations. No text is printed and read back
-		#item: #strong{EL2.5} A unit that is imported must be in the index of Git; an edit of a tracked file needs no staging
+		#item: A unit that is imported must be in the index of Git; an edit of a tracked file needs no staging
 
 #section{Proofs}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{EL3.1} The proof of a theorem is a term to refine against the statement, or a #code{(proof ...)} form:
+			The proof of a theorem is a term to refine against the statement, or a #code{(proof ...)} form:
 			a flat list of steps, then the term for the conclusion
 		#item
-			#strong{EL3.2} A step #code{(NAME #"T" TERM)} checks #code{TERM} against #code{T}; #code{(NAME TERM)} takes the
+			A step #code{(NAME #"T" TERM)} checks #code{TERM} against #code{T}; #code{(NAME TERM)} takes the
 			statement the term proves. #code{NAME} is a hypothesis of the items after it and the name of nothing else
 		#item
-			#strong{EL3.3} No goal is left to a later step. #code{_} for a term argument is found by unification within
+			No goal is left to a later step. #code{_} for a term argument is found by unification within
 			its step; #code{_} or #code{?} for a proof fails the build and prints the goal
 		#item
-			#strong{EL3.4} #code{(by TACTIC ARG ...)} closes a goal that is stated in full and never turns it into
+			#code{(by TACTIC ARG ...)} closes a goal that is stated in full and never turns it into
 			another. #code{(tactic F NAME PROCEDURE)} names a tactic for its unit and the units that import it
 		#item
-			#strong{EL3.5} A tactic that searches gives a certificate, which the source holds after #code{:cert}. A
+			A tactic that searches gives a certificate, which the source holds after #code{:cert}. A
 			certificate that is missing or stale fails the build
 		#item
-			#strong{EL3.6} #code{ya-prove fix} writes what it can compute: the statement of a step, a certificate, a step
+			#code{ya-prove fix} writes what it can compute: the statement of a step, a certificate, a step
 			for a hole whose goal is known. Each edit is elaborated before the file is replaced
 
 #section{Errors}
-	#list(style: "-")
-		#item: #strong{EL4.1} An error is a record first and text second: 1 record prints for a person and for an agent
+	#list(indexed: #t)
+		#item: An error is a record first and text second: 1 record prints for a person and for an agent
 		#item
-			#strong{EL4.2} It holds a kind from a closed list, the file, the line, the declaration, the path into the
+			It holds a kind from a closed list, the file, the line, the declaration, the path into the
 			proof term, the term with the failing part marked, the expected and the actual statement, the goal with its
 			hypotheses, the 2 subterms that did not unify with their paths, the trace of tactics, and the steps spent
 		#item
-			#strong{EL4.3} Every step that fails is reported by its name, and the steps after it are still checked
+			Every step that fails is reported by its name, and the steps after it are still checked
 		#item
-			#strong{EL4.4} A big term is cut by depth and width; a cut part prints as a handle that #code{--expand} prints
+			A big term is cut by depth and width; a cut part prints as a handle that #code{--expand} prints
 			in full
-		#item: #strong{EL4.5} Errors come in a fixed order, so 2 runs compare line by line
+		#item: Errors come in a fixed order, so 2 runs compare line by line
 
 #section{Output}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{EL5.1} #code{ya-prove} joins the #code{.mm0} of a unit with those it imports, has the proof written as
+			#code{ya-prove} joins the #code{.mm0} of a unit with those it imports, has the proof written as
 			MMB, and runs #code{mm0-c} on the pair. With #code{--allow} it also compares the axioms with a list
 		#item
-			#strong{EL5.2} #code{YA_MMB} says how the MMB is made: #code{direct}, from the proofs in memory, the default;
+			#code{YA_MMB} says how the MMB is made: #code{direct}, from the proofs in memory, the default;
 			#code{ours}, through MMU and the converter of #code{elab/}; #code{mm0-rs}, through MMU and that tool. All 3
 			give the same octets but for the index of names
 		#item
-			#strong{EL5.3} A result is cached under a key of everything it depends on: the unit's source, what its
+			A result is cached under a key of everything it depends on: the unit's source, what its
 			imports show it, the libraries it uses, the elaborator. An entry is written before the check and no verdict
 			rests on one
 		#item
-			#strong{EL5.4} Terms live in a store written in C, with a reference in Lisp of the same interface; the
+			Terms live in a store written in C, with a reference in Lisp of the same interface; the
 			bootstrap needs only the reference
 
+#index-sections(#f)
+
 #section{Open}
-	#list(style: "-")
-		#item: #strong{ELD1} This document is drawn from the README and the notes of #code{elab/}; the forms have no grammar here
-		#item: #strong{ELD2} What a key of EL5.3 covers is said only in #code{elab/core/cache.scm} for a unit and in #code{elab/core/thm-jobs.scm} for a generated theorem
-		#item: #strong{ELD3} The list of error kinds and of tactics that come with the elaborator
+	#list(prefix: "D")
+		#item: This document is drawn from the README and the notes of #code{elab/}; the forms have no grammar here
+		#item: What a key of #ref{EL5.3} covers is said only in #code{elab/core/cache.scm} for a unit and in #code{elab/core/thm-jobs.scm} for a generated theorem
+		#item: The list of error kinds and of tactics that come with the elaborator

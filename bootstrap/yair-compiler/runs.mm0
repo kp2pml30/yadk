@@ -1,0 +1,33 @@
+import "../sx-compiler/top/self-says.mm0";
+import "correct.mm0";
+import "link/main.mm0";
+--| The octets `e` are what a run of the ELF `Elf` wrote that read the octets of `Yc` and exited with 0; `self_runs` says that they
+--| were all of its input. That this happened, for the ELF of the SX compiler and the text of the YAIR compiler, is taken from a
+--| real machine. So is the history `h` of the theorems below, a run of `e` by whoever uses it
+--| `io_exits g N` is about the argument of the exit, of which a shell sees the lowest 8 bits. Both ELFs do only what `io_traces`
+--| allows, whose arguments are 0 to 3, so the status 0 in a shell is the argument 0
+def yc_observed (Elf Yc: class) (e: set) (.j .g: set): wff = $ E. j E. g (
+  ((g ec. elf_traces (sxd_bytes Elf) /\ j = sxd_bytes Yc) /\ (io_in g j /\ io_out g e)) /\ io_exits g mz) $;
+--| `Elf` is the ELF of the SX compiler, by the 3 premises, which its certified compile of its own text `Text` proves. `Yc` is a
+--| text of the YAIR compiler, whose program is `yc_prog`. The ELF `e` that `Elf` was observed to write for it does what `yc_main`
+--| says: for a history `h` that read `i`, the octets of a list `X`, and wrote `b`. Where `yc_main X` is ('ok O), `b` is a start of
+--| the octets of `O`, after exit 0 it is those, and there is no exit 1; where it refuses, nothing is written and there is no exit
+--| 0. It writes, or exits with 0 or 1, only once a read has said that there is no more input, so `i` is all of it
+theorem yc_runs (Text Elf: class) (Yc X O: class) {i: set} (e h b: set)
+  (t: $ sx_isList abs_byte Text $) (r: $ sxv_main Text = sx_ok Elf $) (p: $ ex_program (sx_arg1 (rd_text Text)) = sx_Some sxv_prog $):
+  $ sx_isList abs_byte Yc /\ ex_program (sx_arg1 (rd_text Yc)) = sx_Some yc_prog -> yc_observed Elf Yc e ->
+    sx_isList abs_byte X -> (h ec. elf_traces e /\ i = sxd_bytes X) /\ (io_in h i /\ io_out h b) ->
+    (yc_main X = sx_ok O ->
+      (~ b = mz -> io_allRead h /\ io_starts (sxd_bytes O) b) /\ ((io_exits h mz -> io_allRead h /\ b = sxd_bytes O) /\ ~ io_exits h u1)) /\
+    (~ sx_head (yc_main X) = sym_ok -> b = mz /\ (~ io_exits h mz /\ (io_exits h u1 -> io_allRead h))) $;
+--| Whatever text `i` that ELF compiles, the ELF `b` that it writes does only what the text allows: after exit 0 `i` is all of the
+--| input and has a reading, all of its readings are the 1 program `q`, `q` is well typed, and each history of `b` is one of `q`.
+--| Where `q` has UB that holds up to the first op whose obligation is false, and behind it `q` allows all. It does not say that
+--| the ELF ever exits with 0, nor anything about `b` before that or after another exit. `X` only says that `i` is a sequence of
+--| octets
+theorem yc_compiles (Text Elf: class) (Yc X: class) {d q i: set} (e h b: set)
+  (t: $ sx_isList abs_byte Text $) (r: $ sxv_main Text = sx_ok Elf $) (p: $ ex_program (sx_arg1 (rd_text Text)) = sx_Some sxv_prog $):
+  $ sx_isList abs_byte Yc /\ ex_program (sx_arg1 (rd_text Yc)) = sx_Some yc_prog -> yc_observed Elf Yc e ->
+    sx_isList abs_byte X -> (h ec. elf_traces e /\ i = sxd_bytes X) /\ (io_in h i /\ io_out h b) -> io_exits h mz ->
+    io_allRead h /\ E. q (((E. d (sxt_text i d /\ yr_program d = sx_yIs q) /\ A. d (sxt_text i d -> yr_program d = sx_yIs q)) /\
+      yk_program q = sx_ykOk) /\ refines (elf_traces b) (yt_traces q)) $;

@@ -1,0 +1,42 @@
+{
+	"spec": [
+		[
+			"observed-with-exit-1",
+			"/\\ io_out g e)) /\\ io_exits g mz) $;",
+			"/\\ io_out g e)) /\\ io_exits g u1) $;"
+		],
+		[
+			"the-text-of-any-program",
+			"{d q i: set} (e h b: set)\n  (t: $ sx_isList abs_byte Text $) (r: $ sxv_main Text = sx_ok Elf $) (p: $ ex_program (sx_arg1 (rd_text Text)) = sx_Some sxv_prog $):\n  $ sx_isList abs_byte Yc /\\ ex_program (sx_arg1 (rd_text Yc)) = sx_Some yc_prog -> yc_observed Elf Yc e ->",
+			"{d q i: set} (e h b: set)\n  (t: $ sx_isList abs_byte Text $) (r: $ sxv_main Text = sx_ok Elf $) (p: $ ex_program (sx_arg1 (rd_text Text)) = sx_Some sxv_prog $):\n  $ sx_isList abs_byte Yc -> yc_observed Elf Yc e ->"
+		],
+		[
+			"an-output-for-a-refusal",
+			"yc_main X = sx_ok O ->\n      (~ b = mz -> io_allRead h",
+			"yc_main X = sx_ycText ->\n      (~ b = mz -> io_allRead h"
+		],
+		[
+			"no-exit-1-for-a-refusal",
+			"(~ sx_head (yc_main X) = sym_ok -> b = mz /\\ (~ io_exits h mz /\\ (io_exits h u1 -> io_allRead h))) $;",
+			"(~ sx_head (yc_main X) = sym_ok -> b = mz /\\ (~ io_exits h u1 /\\ (io_exits h u1 -> io_allRead h))) $;"
+		],
+		[
+			"all-read-after-any-exit",
+			"(io_exits h u1 -> io_allRead h))) $;\n--| Whatever text `i` that ELF compiles, the ELF `b` that it writes does only what the text allows: after exit 0 `i` is all of the\n--| input and has a reading, all of its readings are the 1 program `q`, `q` is well typed",
+			"io_allRead h)) $;\n--| Whatever text `i` that ELF compiles, the ELF `b` that it writes does only what the text allows: after exit 0 `i` is all of the\n--| input and has a reading, all of its readings are the 1 program `q`, `q` is well typed"
+		],
+		[
+			"compiled-without-exit-0",
+			"-> io_exits h mz ->\n    io_allRead h /\\ E. q (((E. d (sxt_text i d /\\ yr_program d = sx_yIs q)",
+			"->\n    io_allRead h /\\ E. q (((E. d (sxt_text i d /\\ yr_program d = sx_yIs q)"
+		]
+	],
+	"source": [
+		[
+			"an-error-for-ok",
+			[["bootstrap/yair-compiler/runs.scm", "(!! slk_correctOk d i ycr_io)", "(!! slk_correctErr d i ycr_io)"]],
+			"bootstrap/yair-compiler/runs",
+			"ycr_says"
+		]
+	]
+}

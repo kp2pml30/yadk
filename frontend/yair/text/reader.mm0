@@ -1,0 +1,7 @@
+import "../../sx/text/sound.mm0";
+import "export/program.mm0";
+--| Text to program, the 2 steps of the reader (frontend/sx/text/read.scm, program.scm): a list of blocks that some reading of the
+--| text `I`, by the grammar, gives, and that every reading of it gives
+theorem yr_readerSound (I D P: class) {d: set}: $ sx_isList abs_byte I -> rd_text I = sx_Some D -> yr_program D = sx_yIs P ->
+  sx_isList sxt_OBlock P /\
+  (E. d (sxt_text (sxd_bytes I) d /\ yr_program d = sx_yIs P) /\ A. d (sxt_text (sxd_bytes I) d -> yr_program d = sx_yIs P)) $;

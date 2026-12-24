@@ -1,0 +1,37 @@
+import "widen.mm0";
+import "cause.mm0";
+--| The events of the interface `Q1`, `R1` are none of those of the linked machine
+def yl_ownEvents (Q1 R1 Q R: class) (.e: set): wff = $ A. e (yl_eventOf Q1 R1 e -> ~ yl_low Q R e) $;
+--| Until a run of `T` from `Y`, a state with its history below, is in `Z`, it is not undefined and the history `V` above explains it
+def yl_until (T K Z V Y: class) (.x .y .s .l: set): wff = $ A. x A. y (x = Y -> io_chain x (yl_off (run_step T) Z) y ->
+  y ec. Z \/ E. s E. l ((y = pr s l /\ ~ run_ub T s) /\ pr V l e. K)) $;
+--| The answers of the call of `C` from the store, memory and arguments `H`, `M`, `G`; `V` is the history above with the call
+def yl_answers (P R K C H M G V: class) (.y .f .k .i .n .a .t .l: set): class = $ {y |
+  E. f E. k E. i E. n E. a E. t E. l ((y = pr t l /\ pr C (pr (yl_at H M G) (pr f (pr k (yl_at i n a)))) e. R) /\
+    (yl_back P G k i n a t /\ pr (pr f V) l e. K))} $;
+--| What an implementation proves. `P` is the linked program with its open names, `T` its steps, `P2` the blocks of the module. The
+--| entry of a block at a call that `Q` allows is not undefined, and from 1 step on the run stays explained until it answers
+def yl_does (P T P2 N Q R K: class) (.b .c .h .m .g .j .e .u .l .s .x .y: set): wff = $
+  A. b A. c A. h A. m A. g A. j A. e A. u A. l A. s (
+    (((pr b (pr (yb_types g) c) e. N /\ (yl_fun g /\ yo_enters P2 b g j)) /\
+      (pr c (pr (yl_at h m g) e) e. Q /\ yl_ready P R c (pr h m) g)) /\ pr u l e. K) /\ s = yo_state h m g j ->
+    ~ run_ub T s /\ A. x A. y (x = pr s l /\ iterEdge x y (run_step T) ->
+      yl_until T K (yl_answers P R K c h m g (pr e u)) (pr e u) y)) $;
+--| `P1` calls the interface `N1`, `X1`, `Q1`, `R1`, and `P2` implements it; between a call and its answer `P2` causes only the
+--| events outside that `C1` allows, those of its own interface `N` too
+def yl_links (P1 P2 N1 X1 Q1 R1 C1 N X Q R: class): wff = $
+  yl_names P1 P2 N1 X1 Q1 R1 N X Q R /\ (yl_ownEvents Q1 R1 Q R /\
+    yl_does (yl_lo P1 P2 N) (yl_loStep P1 P2 N X Q R) P2 N1 Q1 R1 (yl_cause Q1 R1 C1)) $;
+--| The linking theorem: what the linked program does, `P1` with the interface in place of `P2` explains. `P1` is proved with the
+--| interface `M`, `Y`, `O`, `S` that it knows; of what else `P2` calls it has to know nothing
+theorem yl_link (P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S: class)
+  (links: $ yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R $)
+  (part: $ yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $)
+  (safe: $ yl_safe (yl_start P1 M) (yl_step P1 M Y O S) $):
+  $ refines (yl_traces (yl_or P1 P2) N X Q R) (yl_img (yl_cause Q1 R1 C1) (yl_traces P1 M Y O S)) $;
+--| The linked program is safe, so it can be the client of the next link
+theorem yl_linkSafe (P1 P2 N1 X1 Q1 R1 C1 N X Q R M Y O S: class)
+  (links: $ yl_links P1 P2 N1 X1 Q1 R1 C1 N X Q R $)
+  (part: $ yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $)
+  (safe: $ yl_safe (yl_start P1 M) (yl_step P1 M Y O S) $):
+  $ yl_safe (yl_start (yl_or P1 P2) N) (yl_loStep P1 P2 N X Q R) $;

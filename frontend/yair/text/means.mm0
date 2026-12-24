@@ -1,0 +1,7 @@
+import "export/bottom.mm0";
+import "../../../backend/object/proof/dec.mm0";
+--| What the program `P` that the reader gives does: without objects it runs on the bottom machine, where a `code` value has a word,
+--| with objects on the machine that has those. `yt_bottom` (bottom.scm) says which one it is and gives the former in the syntax of
+--| the bottom
+def yt_traces (P: class): class = $ ws_if (sx_head (yt_bottom P) = sym_Some)
+  (yb_traces (sxd_prog (sx_arg1 (yt_bottom P)))) (yo_traces (yod_prog P)) $;

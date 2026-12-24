@@ -9,6 +9,7 @@
 # flake's; the times and sizes of each run go to the log of the case in the scratch directory
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source elab/signals.sh
 prove=${YA_PROVE:-$(nix build --no-link --print-out-paths .#ya-prove)/bin/ya-prove}
 source elab/roots.sh
 t=cmd
@@ -178,7 +179,8 @@ echo "ok: copy"
 elf copy-out '/^def sxv_out: /s/sx_cmd_o127/sx_cmd_o69/' sxv_out copy
 elf copy-text '/^def sxv_text: /s/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' sxv_text copy
 elf copy-exit '/^theorem sxv_cat_says /,/;$/s/~ io_exits h u1/~ io_exits h u2/' sxv_cat_says copy
-elf copy-whole '/^theorem sxv_cat_says /,/;$/s/io_exits h mz -> b = i/io_exits h u1 -> b = i/' sxv_cat_says copy
+elf copy-whole '/^theorem sxv_cat_says /,/;$/s/io_exits h mz -> io_allRead h/io_exits h u2 -> io_allRead h/' sxv_cat_says copy
+elf copy-read '/^theorem sxv_cat_says /,/;$/s/(~ b = mz -> io_allRead h /(io_allRead h /' sxv_cat_says copy
 # sxv NAME TEXT [ARGUMENT ...]: sxv.sh for a control; the octets that the theorem names are not those of another file; a run
 # kept elsewhere or a unit out of the tree is refused at once
 sxv() { YA_ELAB=$lisp MM0_C=${judge:-$mm0c} bash "$t/sxv.sh" "$2" "$s/$1.elf" "$s/$1" "${@:3}"; }

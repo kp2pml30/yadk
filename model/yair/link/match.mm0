@@ -1,0 +1,18 @@
+import "transfer.mm0";
+--| Names: each has 1 meaning, each of `N1` is a block of `P2` with the same types, and `P1` has the block 0, without parameters
+def yl_fits (P1 P2 N1 N: class) (.b .s .c .k: set): wff = $
+  (A. b (~ (yl_has P1 b /\ (yl_has P2 b \/ yl_has N b)) /\ ~ (yl_has P2 b /\ yl_has N b)) /\ yl_fun P2) /\
+  (A. b A. s A. c (pr b (pr s c) e. N1 -> E. k pr b (pr s k) e. P2) /\ E. k pr mz (pr mz k) e. P1) $;
+--| `P1` calls the names of `N1` and `N`; linked with `P2`, only those of `N`
+def yl_up (P1 N1 N: class): class = $ yl_open P1 (yl_or N1 N) $;
+def yl_lo (P1 P2 N: class): class = $ yl_open (yl_or P1 P2) N $;
+--| The bodies `P` in `yl_up` and `Q` in `yl_lo` of 1 name with the types `S`: the same, or a call and the block that implements it
+def yl_twinOf (P2 N1 N P S Q: class) (.b .c .k: set): wff = $
+  P = Q /\ (E. k (k = Q /\ yl_body k) \/ E. b E. c (Q = yl_out b /\ pr b (pr S c) e. N)) \/
+  E. b E. c ((P = yl_out b /\ pr b (pr S c) e. N1) /\ pr b (pr S Q) e. P2) $;
+def yl_twin (P2 N1 N: class) (.x .p .s .q: set): class = $ {x | E. p E. s E. q (x = pr p (pr s q) /\ yl_twinOf P2 N1 N p s q)} $;
+theorem yl_twinE (P2 N1 N S: class) (p q: set) (hs: $ xSet S $): $ pr p (pr S q) e. yl_twin P2 N1 N -> yl_twinOf P2 N1 N p S q $;
+theorem yl_hasUp (P1 P2 N1 N: class) (b: set): $ yl_fits P1 P2 N1 N -> yl_has (yl_up P1 N1 N) b -> yl_has (yl_lo P1 P2 N) b $;
+theorem yl_matchUp (P1 P2 N1 N: class) {x: set}: $ yl_fits P1 P2 N1 N -> yl_match (yl_up P1 N1 N) (yl_lo P1 P2 N) {x | x = x} $;
+theorem yl_matchLo (P1 P2 N1 N: class): $ yl_fits P1 P2 N1 N /\ yl_plain P1 ->
+  yl_match (yl_lo P1 P2 N) (yl_up P1 N1 N) (yl_twin P2 N1 N) $;

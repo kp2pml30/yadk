@@ -13,7 +13,7 @@
 		[
 			"fin-is-start",
 			"(V e. T /\\ sxb_ap St V = r34_fin M) $;",
-			"(V e. sxt_c_State /\\ sxb_ap St V = r34_z0) $;"
+			"(V e. T /\\ sxb_ap St V = r34_z0) $;"
 		],
 		[
 			"final-ret-exits-1",

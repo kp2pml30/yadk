@@ -1,29 +1,29 @@
 #use(std/code)
 #use(std/xref)
 
-#section{ADR2: Opaque Value Types}::
+#section(prefix: "ADR" n: 2){Opaque Value Types}::
 
 Accepted, 2026-11-26. Concerns #doc-ref("yair/core")
 
 #section{Context}
-	#list(style: "-")
-		#item: #strong{ADR2.1} Words were the only type of the core: a code address was a word and a memory was a name declared in the module
+	#list(indexed: #t)
+		#item: Words were the only type of the core: a code address was a word and a memory was a name declared in the module
 		#item
-			#strong{ADR2.2} That made the bits of a code address a part of the semantics: its width was an open decision
+			That made the bits of a code address a part of the semantics: its width was an open decision
 			(YD12) and its value had to be called unspecified
 
 #section{Decision}
-	#list(style: "-")
-		#item: #strong{ADR2.3} Besides #code{(bv n)} the core has opaque value types (Y2.1)
-		#item: #strong{ADR2.4} An opaque value has no equality and no conversion to or from bits
-		#item: #strong{ADR2.5} #code{code} and memory handles #code{(mem w)} are opaque values
+	#list(indexed: #t)
+		#item: Besides #code{(bv n)} the core has opaque value types (#ref{Y2.1})
+		#item: An opaque value has no equality and no conversion to or from bits
+		#item: #code{code} and memory handles #code{(mem w)} are opaque values
 
 #section{Consequences}
-	#list(style: "-")
-		#item: #strong{ADR2.6} YD12 is closed: a #code{code} value has no width
+	#list(indexed: #t)
+		#item: YD12 is closed: a #code{code} value has no width
 		#item
-			#strong{ADR2.7} A memory holds octets, so it cannot hold an opaque value; saved continuations and function tables
+			A memory holds octets, so it cannot hold an opaque value; saved continuations and function tables
 			need another store (YD14, leaning to tables as in WASM)
-		#item: #strong{ADR2.8} A dialect op declares operand and result types, not widths (Y10.1)
-		#item: #strong{ADR2.9} A backend chooses the representation of each opaque type (Y13.5)
-		#item: #strong{ADR2.10} Open: whether table values are linear and whether a dialect may add opaque types (YD15)
+		#item: A dialect op declares operand and result types, not widths (#ref{Y10.1})
+		#item: A backend chooses the representation of each opaque type (#ref{Y13.5})
+		#item: Open: whether table values are linear and whether a dialect may add opaque types (YD15)

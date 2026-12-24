@@ -70,9 +70,9 @@
 		# --Equality: only objects are comparable, and those are the same where their addresses are
 		(theorem F obl_comparableE ((H X class) (bound o k r b s d set))
 			#"yo_comparable H X -> E. o E. k E. r E. b E. s E. d (X = yo_ofObj o /\ yo_has H o k r b s d)"
-			`(eor (!! eex s1 (!! eex b1 (sylc absurd (La1i ,(ne 1 0)) anr)))
+			`(eor (!! eex s1 (!! eex b1 (sylc absurd (La1i ,(ne 7 8)) anr)))
 				,(foldr (λ (x p) `(!! eex ,x ,p))
-					(put-names '() `((o ,V) (k ,(num 1)) (r ,V) (b ,V) (s ,V) (d ,V)) (λ (lf eq) (lf '(and (= X (yo_ofObj o)) (yo_has H o k r b s d)) 'Lid)))
+					(put-names '() `((o ,V) (k ,(num 7)) (r ,V) (b ,V) (s ,V) (d ,V)) (λ (lf eq) (lf '(and (= X (yo_ofObj o)) (yo_has H o k r b s d)) 'Lid)))
 					'(o1 r1 b1 c1 d1))))
 		(theorem F obl_addrsOf ((W L A H P N class)) #"obl_heap W L A H P N -> obl_addrs H A" 'anrr)
 		# the same objects at addresses V and W are at 1

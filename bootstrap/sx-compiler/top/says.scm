@@ -60,7 +60,8 @@
 
 		# -- What a history says, for the result of the program P on the octets of X
 		(define hist "(h ec. elf_traces (sxd_bytes Elf) /\\ i = sxd_bytes X) /\\ (io_in h i /\\ io_out h b)")
-		(define (wrote o) (s "(~ b = mz -> io_starts " o " b) /\\ ((io_exits h mz -> b = " o ") /\\ ~ io_exits h u1)"))
+		(define (wrote o) (s "(~ b = mz -> io_allRead h /\\ io_starts " o " b) /\\ ((io_exits h mz -> io_allRead h /\\ b = " o ") /\\ ~ io_exits h u1)"))
+		(define refused "b = mz /\\ (~ io_exits h mz /\\ (io_exits h u1 -> io_allRead h))")
 		(theorem F local scsWroteCg ((A B class) (h b set)) (s "A = B -> ((" (wrote "A") ") <-> (" (wrote "B") "))") '(:steps (by congr)))
 		(theorem F pub scs_ok ((C Text Elf P X O class) (bound i set) (h b set) (c #"slk_io C") (run #"scs_ran Text Elf P"))
 			(s "(sx_isList sxt_Nat X /\\ (sx_isList sxt_Nat O /\\ x_seq (sxd_bytes O))) /\\ sxm_gives (srd_prog P) (slk_val C X) (slk_val C (sx_ok O)) -> "
@@ -70,7 +71,7 @@
 					,(mp* '(!! slk_correctOk d i c) (up 2) `(iand (iand ,(fst (fst (at 2 1))) ,(fst of)) ,(snd (at 2 1))) 'anr))))))))
 		(theorem F pub scs_err ((C Text Elf P X R class) (bound i set) (h b set) (c #"slk_io C") (run #"scs_ran Text Elf P"))
 			(s "(sx_isList sxt_Nat X /\\ (slk_ok R /\\ ~ sx_head R = sym_ok)) /\\ sxm_gives (srd_prog P) (slk_val C X) (slk_val C R) -> "
-				hist " -> b = mz /\\ ~ io_exits h mz")
+				hist " -> " refused)
 			'(ax_mp run (!! eex d (!! slk_correctErr d i c))))
 		(theorem F pub scs_givesAt
 			((bound x set) (C P X N class) (M (class x)) (g #"sx_isList sxt_Nat x -> sxm_gives (srd_prog P) (slk_val C x) (slk_val C M)") (m #"x = X -> M = N"))
@@ -86,7 +87,7 @@
 			((C Text Elf P X O class) (bound i set) (h b set) (c #"slk_io C") (run #"scs_ran Text Elf P")
 				(g #"sx_isList sxt_Nat X -> sxm_gives (srd_prog P) (slk_val C X) (slk_val C (sxv_main X))"))
 			(s "sx_isList abs_byte X -> " hist " -> (sxv_main X = sx_ok O -> " (wrote "(sxd_bytes O)")
-				") /\\ (sxv_main X = sx_err -> b = mz /\\ ~ io_exits h mz)")
+				") /\\ (sxv_main X = sx_err -> " refused ")")
 			(lets ((nats `(Lsyl anl (Lsyl abs_octSeq ,(up 2))))
 					(gives `(mpbid (Lsyl srdGivesC (iand ,refl (Lsyl slk_valEq anr))) (Lsyl g ,nats)))
 					(says (λ (lem of) `(exp (sylc (!! ,lem i c run) (iand (iand ,nats ,of) ,gives) ,(at 2 1))))))
@@ -105,12 +106,14 @@
 		(theorem F pub scs_compiles
 			((C Text Elf P X class) (bound d p i set) (h b set) (c #"slk_io C") (run #"scs_ran Text Elf P")
 				(g #"sx_isList sxt_Nat X -> sxm_gives (srd_prog P) (slk_val C X) (slk_val C (sxv_main X))"))
-			(s "sx_isList abs_byte X -> " hist " -> io_exits h mz -> " (means "i" "b"))
+			(s "sx_isList abs_byte X -> " hist " -> io_exits h mz -> io_allRead h /\\ " (means "i" "b"))
 			(lets ((all (λ (k o) `(sylc (! scs_compiler C Text Elf P X ,o i h b c run g) ,(up k) ,(at k 1))))
 					(result (λ (k) `(Lsyl sxv_mainTy (Lsyl anl (Lsyl abs_octSeq ,(up k)))))))
 				`(exp (exp ,(open `(Lsyl sx_isResultInv ,(result 2))
-					(list '() `(sylc absurd (Lsyl anr (Lmpd anr ,(snd (all 3 'X)))) ,(at 3 2)))
+					(list '() `(sylc absurd ,(fst (snd `(Lmpd anr ,(snd (all 3 'X))))) ,(at 3 2)))
 					(list '()
 						(note `(Lmpd ,(fst 'anr) (Lsyl scsOkIs ,(result 3)))
-							`(mpbird (Lsyl (!! scsMeansCg d p) (iand ,(snd (fst (at 4 1))) (Lmpd ,(at 4 2) ,(fst (snd `(Lmpd anr ,(fst (all 4 '(sx_arg1 (sxv_main X))))))))))
-								(sylc (!! sxv_correct d p) ,(up 4) anr)))))))))))
+							(let ((exit `(Lmpd ,(at 4 2) ,(fst (snd `(Lmpd anr ,(fst (all 4 '(sx_arg1 (sxv_main X))))))))))
+								`(iand ,(fst exit)
+									(mpbird (Lsyl (!! scsMeansCg d p) (iand ,(snd (fst (at 4 1))) ,(snd exit)))
+										(sylc (!! sxv_correct d p) ,(up 4) anr)))))))))))))
