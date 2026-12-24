@@ -52,6 +52,8 @@ grep -Fx "cache $s/cache: over its limit of 1 MiB, so 1 entries of the last day 
 [[ -f $hot ]] || { echo 'evicted a just-read unit before a stale entry' >&2; exit 1; }
 cmp "$s/swept.mmu" "$s/cold.mmu"
 touch -d '2 days ago' "$root/.tmp.123456789abcdef0"
+# as if the last sweep had ended in 1970: the next takes 16 runs and 10 minutes
+printf '\0\0\0\0\0\0\0\0' | dd of="$s/cache/elab/unit/.sweep-count" bs=1 seek=16 conv=notrunc status=none
 for ((i=1; i<=16; i++)); do
 	YA_ELAB_CACHE_MIB=1 "$lisp" "$s/top.scm" check --cache "$s/cache" >"$s/period.log"
 	if (( i < 16 )); then [[ -e $root/.tmp.123456789abcdef0 ]] || { echo 'swept before the interval elapsed' >&2; exit 1; }; fi
