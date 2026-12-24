@@ -31,17 +31,21 @@
 		(main-is "(#lambda x x)") (str "(define list (#lambda x x))" (main-is "(list)")) (str "(define list (#lambda x x))" (main-is "(list (list) (#quote 1) list)"))
 		(main-is "(#letrec ((f (#lambda x (#if (null? x) f (cdr x))))) (f (f (#quote 1) (#quote 2)) f))")
 		(str "(define f (#lambda x (g x x)))(define g (#lambda (x y) (#if (null? (cdr y)) x (f y))))" (main-is "(f (#quote 1) (#quote 2))"))
-		(main-is "(eqv? (#quote a) (#quote a))") (main-is "(#seq (#quote 1) (#seq (cons (#quote 1) (#quote 2)) (#quote 3)))")))
+		(str "(define f (#lambda (x y . r) (cons r (cons x y))))" (main-is "(cons (f (#quote 1) (#quote 2)) (f (#quote 1) (#quote 2) (#quote 3) (#quote 4)))"))
+		(str "(define f (#lambda (x y . r) r))" (main-is "(f (#quote 1))"))
+		(main-is "(#letrec ((f (#lambda (x . r) (#if (null? r) x (f r))))) (f (#quote 1) (#quote 2)))")
+		(main-is "(#quote (1 . 2))") (main-is "((#lambda (x . (y)) (cons y x)) (#quote (1 2 . 3)) . ((#quote #t)))") "(define main . (car))"
+		(main-is "(eqv?(#quote a) (#quote a))") (main-is "(#seq (#quote 1) (#seq (cons (#quote 1) (#quote 2)) (#quote 3)))")))
 # programs that the pushing doesn't take
 (define refused
 	(list
-		(main-is "values") (main-is "(values (#quote 1))") (main-is "(apply car (#quote ((1))))") (main-is "(call-with-values car cdr)")
-		(main-is "(#lambda (x . y) x)") (main-is "(#quote (1 . 2))")))
+		(main-is "values") (main-is "(values (#quote 1))") (main-is "(apply car (#quote ((1))))") (main-is "(call-with-values car cdr)")))
 # no programs
 (define none
 	(list
 		"" "main" "(define main 1)" "(define main \"a\")" "(define main (#quote))" "(define main (#quote 1 2))" "(define main)" "(define main main)" "#quote x"
 		"(#quote 1)" "(#seq)" "(define f car)" "(define main ())" (main-is "(#foo 1)") (main-is "#if") (main-is "(#seq car)") (main-is "(#if car car)") (main-is "(#lambda (x x) x)")
+		(main-is "(#lambda (x . x) x)") (main-is "(#lambda (x . #if) x)") (main-is "(#lambda (x . 1) x)") (main-is "(car . cdr)") (main-is "(#if car car . car)")
 		(main-is "(#lambda (#if) car)") (main-is "(#lambda #if car)") (main-is "(#lambda 1 car)") (main-is "(#letrec x car)") (main-is "(#letrec ((f car)) f)") (main-is "(#letrec ((f (#lambda () f)) (f (#lambda () f))) f)") (main-is "(car . cdr)")
 		(str (main-is "car") (main-is "cdr")) (str (main-is "car") "(define car cdr)") (str "(define car cdr)" (main-is "car")) (str "(define values cdr)" (main-is "car"))
 		(str "(define eqv? (#lambda () car))" (main-is "car")) (str "(define f (#lambda () car)) (define f (#lambda () car))" (main-is "car")) (str "(define #f car)" (main-is "car"))
