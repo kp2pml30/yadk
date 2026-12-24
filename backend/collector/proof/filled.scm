@@ -26,9 +26,11 @@
 		(def F local cgr_founds ((N L A Y E T F H class) (dummy j p set)) class #"relationClass j p (cgr_found N L A Y E T F H j p)")
 		(define F (congr-lemmas F '((cgr_found 10 #t))))
 		(define found "cgr_found N L A Y E T F H j ")
-		(theorem F cgr_foundBit ((N L A Y E T F H class) (j p set) (bound a b set)) (str "bytes_at (cgr_founds N L A Y E T F H) j p <-> " found "p")
-			`(!! relationAt a b (exp ,(congr 'congr_cgr_found same same same same same same same same '(Lsyl (bi2i mSetEq) anl) '(Lsyl (bi2i mSetEq) anr)))))
-		(theorem F cgr_foundAt ((N L A Y E T F H class) (j p set) (bound a b set)) (str "pr j p e. cgr_founds N L A Y E T F H <-> " found "p") '(!! cgr_foundBit a b))
+		(theorem F cgr_foundAt ((N L A Y E T F H class) (j p set) (bound a b set)) (str "pr j p e. cgr_founds N L A Y E T F H <-> " found "p")
+			(let ((is (λ (j p) (congr 'congr_cgr_found same same same same same same same same j p))))
+				`(ibii
+					(Lsyl (!! eex a (!! eex b (mpbid (Lsyl ,(is 'anl 'anr) anl) anr))) (!! xRelE a b ,V ,V))
+					(Lsyl (!! xRelI a b ,V ,V) (!! xPut a ,V (!! xPut b ,V (iand (iand anlr anr) (mpbird ,(is 'anlr 'anr) anll))))))))
 		(theorem F cgr_foundAny ((N L A Y E T F H P class) (j x set) (bound k y v set))
 			(str #"((pr j (pr yo_any x) e. E /\ obl_val L A (pr yo_any x) P) /\ pr j yo_any e. T) /\ (pr j k e. F /\ (P = pr (yb_bv u40) y /\ cgc_word N (pAdd Y (pMul u8 k)) y)) -> " found "P")
 			(named `(iand
