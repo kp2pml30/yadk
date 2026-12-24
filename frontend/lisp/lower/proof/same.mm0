@@ -1,0 +1,12 @@
+import "codes.mm0";
+import "equal.mm0";
+--| What the primitive `N` may give for the arguments `X` and `Y`
+def lz_binaryOf (N X Y: class) (.v: set): class = $ {v | lp_binary N X Y v \/ lp_arith N X Y v} $;
+theorem lz_binaryIn (N X Y V: class) (hV: $ xSet V $): $ lp_binary N X Y V \/ lp_arith N X Y V -> V e. lz_binaryOf N X Y $;
+theorem lz_binaryNone (G: wff) (N X Y: class) {y: set} (h: $ G /\ (lp_binary N X Y y \/ lp_arith N X Y y) -> mz = u1 $): $ G -> ~ E. y y e. lz_binaryOf N X Y $;
+--| The block `same` says whether `eq?` holds
+theorem lz_same (U I T P Y C L H M G W R: class) (s c k z x y a b v w: set):
+  $ ((((lz_ready U I T P Y C L W /\ lz_asks W s c R) /\ ((a = b /\ lp_small a -> lp_true e. R) /\ (~ (a = b /\ lp_small a) -> lm_false e. R))) /\
+      (((lz_world U Y C L H M z /\ lz_cont Y C H k c) /\ (lz_oneName Y /\ lz_oneNumber Y)) /\ ((lz_rep Y C H x a /\ lz_word H x v) /\ (lz_rep Y C H y b /\ lz_word H y w)))) /\
+      ((skv_is G u1 (pr (yb_bv u40) v) /\ skv_is G u2 (pr (yb_bv u40) w)) /\ (skv_is G (Tb1 u1) (pr yo_any k) /\ skv_is G u4 (pr yo_any z)))) ->
+    lz_goes U I T P Y C L H M G lzb_19 s $;
