@@ -13,7 +13,7 @@ def cgg_collected (M W L C S A I B O P Q T R K W1 W2 C1 C2 S1 H1 F1 K1 E1 S2 H2 
 --| output, `M` that of the program and `W` that of the collector; `E1` and `E2` are the ghost's arguments of both targets, where the new
 --| object is nothing yet
 theorem cgg_launched (P0 L0 R0 J N0 C S M W L A I B O P Q T G R K W1 W2 C1 C2 VS H1 F1 K1 E1 S2 H2 F2 K2 E2: class) (b k m: set)
-    {u w z n v g h: set} (hI: $ xSet I $):
+    {u w z n v g h: set} (hI: $ xSet I $) (hG: $ xSet G $) (hP: $ xSet P $) (hQ: $ xSet Q $):
   $ ((((cgr_has P0 L0 N0 (natv J) (cg_save J N0 (sx_Cons sx_oAny VS) S2) /\ sx_isNat J) /\
           sxd_block (cg_save J N0 (sx_Cons sx_oAny VS) S2) = pr (yb_types G) k) /\
         ((sx_isList sxt_OTy VS /\ sx_isList sxt_OTy S2) /\
