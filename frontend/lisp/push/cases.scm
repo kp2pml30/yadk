@@ -160,7 +160,11 @@
 							(mp* 'lchTailC (mp* 'lpnPairC (tr `(Lsyl lpd_datumSym ,(fst (snd (fst (fst 'anl))))) (sym 'anr)) refl)))
 						refl))))
 		(define no-start #"w = lm_pair (lt_l3 lt_define n a) d /\ ~ lt_isLambda a -> ~ loStarts w")
-		(theorem F lchNoStart ((n a d w set)) no-start (proof (by decide)))
+		(theorem F lchStartsOut ((G class) (bound t x b e set)) #"loStarts G -> E. t E. x E. b E. e (G = lm_pair t e /\ (t = lt_l3 lt_define x b /\ lt_isLambda b))" 'Lid)
+		(theorem F lchSameValue ((n a d w t x b e set)) #"w = lm_pair (lt_l3 lt_define n a) d /\ (w = lm_pair t e /\ (t = lt_l3 lt_define x b /\ lt_isLambda b)) -> lt_isLambda a"
+			(proof (by decide lt_isLambda (same lctLambdaC))))
+		(theorem F lchNoStart ((n a d w set)) no-start
+			`(mtd anr (exp ,(open '(Lsyl (!! lchStartsOut t1 x1 b1 e1) anr) (list '(t1 x1 b1 e1) `(Lsyl lchSameValue (iand ,(down '(Lsyl anl anl)) anr)))))))
 		(define F (fold (over-classes '()) F (list (list 'lchNoStart '(n a d w) no-start))))
 		(theorem F lchDefNoStart ((H W E R class)) #"lchParts H W E R /\ lchDefines H E -> ~ loStarts (lpd_datum (lchOf H W E R))"
 			`(Lsyl (lchNoStartAt ,name-set sxd_trSet sxd_trSet sxd_trSet)
@@ -175,7 +179,7 @@
 								(iand (iand ,(down (snd (fst named))) (Lsyl lchUntaken (iand ,(down new) anr)))
 									(iand (Lmpd anr (Lsyl lcoMeansSet ,(fst (snd 'anl)))) (mpbid (Lsyl noteq ,(snd `(Lsyl lpn_defines ,(snd (snd (fst (fst (down known)))))))) ,(snd (down def)))))
 								(Lsyl lchDatum (iand (iand ,(fst (down known)) ,(fst (down def))) ,(snd (down new)))))
-							(Lsyl (lcoTopsAt (lnAddSet xSetS xSetS)) (iand ,(snd (snd 'anl)) (Lmpd anr (Lsyl lchBindsAt ,(snd (snd (down named))))))))))))))
+							(Lsyl (lcoTopsAt (lnAddSet xSetS xSetS)) (iand ,(snd (snd 'anl)) (Lmpd anr (Lsyl lchBindsAt ,(snd (snd (down named)))))))))))))
 
 		# -- The case, for each environment G and the names from F on
 		(theorem F lchDefNums ((H X E R Y Z class))
@@ -238,8 +242,9 @@
 			`(!! iald z
 				,(open '(Lsyl lcoAllSet Lid)
 					(list '(u1) `(Lsyl (lcoJoinDoesIn xSetS) (iand (iand ,(fst 'anr) (La1i (!! lchHasNone m1))) ,(snd 'anr)))))))
-		(theorem F lchNoKeys ((bound b w set)) #"lpc_keys sx_Nil mz"
-			'(ax_mp (iani (!! lckKeysNil w) (!! ax_gen b (Lsyl (ax_mp (lnNames0 xSetS) absurd) sx_elOf))) Lid))
+		(theorem F lchNoKeysOf ((bound b w set)) #"lpn_keys sx_Nil mz /\ A. b (b ec. lt_names mz -> E. w (sx_isList sxt_Nat w /\ b = lpn_name w))"
+			'(iani (!! lckKeysNil w) (!! ax_gen b (Lsyl (ax_mp (lnNames0 xSetS) absurd) sx_elOf))))
+		(theorem F lchNoKeys ((bound b w set)) #"lpc_keys sx_Nil mz" '(ax_mp (!! lchNoKeysOf b w) Lid))
 		(theorem F lchJoined ((D S K F N V B class)) #"~ loStarts (lpd_datum D) /\ lpc_forms D S F K (nat_inc F) N V B -> lpc_joined sx_Nil D S K F N sx_Nil V B"
 			(open '(Lsyl (!! lcoFormsOut e1) anr)
 				(list '(e1)
