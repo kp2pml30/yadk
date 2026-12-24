@@ -62,6 +62,12 @@
 			#"G /\ (x ec. C /\ run_endless R x) -> run_endless S x"
 			(named (uses '(z) (snd 'anr) `(Lsyl (!! hlKeepOn v w step) (iand (iand ,(fst 'anl) ,(snd 'anr)) (iand ,(fst 'anr) ,(fst (snd 'anl))))))))
 
+		(def F local hlEvery ((dummy x set)) class #"{x | T.}")
+		(theorem F hlEveryAt ((x set)) #"x ec. hlEvery" (named '(ax_mp tru (bi2i (!! mBeta x1 (La1i Lbiid))))))
+		(theorem F hlMore ((T H Z class) (x set) (bound v w set)) #"run_endless (yl_off (yl_held T H) Z) x -> run_endless (yl_off (run_step T) Z) x"
+			(named `(Lmpd (iand (La1i tru) (iand (La1i hlEveryAt) Lid)) (La1i (!! hlKeep v w (iand (La1i hlEveryAt)
+				,(note '(Lsyl (bi1i ylOffAt) anr) `(Lsyl (bi2i ylOffAt) (iand ,(fst `(Lsyl (bi1i hlHeldAt) ,(fst 'anr))) ,(snd 'anr))))))))))
+
 		# More names in the interface
 		(define GIVEN "(ylWide P N X Q R M Y O S /\\ yl_safe (yl_start P N) (yl_step P N X Q R))")
 		(define wide '(La1i (iani (iani part (iani names start)) safe)))

@@ -8,7 +8,7 @@
 		(only (model yair link rel) wait-set types-set at-set)
 		(only (model yair link match) out-set)
 		(prefix (only (example link run) F) example/link/run:))
-	(export F)
+	(export F reply reply-proof call-proof wait-proof exit-proof)
 	(begin
 		(define F (unit "example/link/rules"))
 		(import-unit F example/link/run:F)
@@ -121,11 +121,10 @@
 							(iand (mpbird (Lsyl congr_yl_back ,(iands same same (at 7 2) (at 7 3) (at 7 4) (at 7 5) (at 7 6))) ,(fst (snd (up 7))))
 								(sylc xElL ,(cong2 `(Lsyl xEq1 ,(e 1)) (e 7)) ,(snd (snd (up 7)))))))
 					'(f1 k1 i1 n1 a1 t1 l1))))
-		(theorem F pub lk_reply ((P N X Q S R K V class) (x h m g i g2 n f k a d w l y set))
-			(str "(" reply " /\\ (pr x (pr (yl_at h m g) (pr f (pr k (yl_at i m n)))) e. R /\\ yl_ready " O " R x (pr h m) g)) /\\ ((pr V l e. K /\\ pr (pr f V) l e. K) /\\ y = pr (yo_state i m g2 (yb_jumpInd d a)) l) -> yl_until (yl_step P N X Q S) K (yl_answers " O " R K x h m g V) V y")
+		(define (reply-proof by)
 			(let*
 				((hyp (λ (d) (fst (fst (up d))))) (row (λ (d) (fst (snd (fst (up d)))))) (ready (λ (d) (snd (snd (fst (up d)))))) (last (λ (d) (snd (up d)))))
-				(named (wits `((s ,(pS V V V (num 9) V V)))
+				(named (by (wits `((s ,(pS V V V (num 9) V V)))
 					(uses '(t) `(Lmpd ,(row 1) (Lsyl (!! ylReadyE t) ,(ready 1)))
 						(uses '(r1) `(Lsyl (!! lkReplyDo r1) (iand ,(hyp 2) anr))
 							`(!! lk_step p e r l2
@@ -140,16 +139,15 @@
 											(until-at '(opsSym anr)
 												`(Lsyl lkInZ (Lsyl lkAnsI
 														(iand (iand (mEqTrd anr (Lsyl xEq2 ,(list 'Lsyl l-is 'anl))) ,(row 7))
-															(iand ,(snd (at 7 6)) ,(snd (fst (last 7))))))))))))))))))
+															(iand ,(snd (at 7 6)) ,(snd (fst (last 7)))))))))))))))))))
+		(theorem F pub lk_reply ((P N X Q S R K V class) (x h m g i g2 n f k a d w l y set))
+			(str "(" reply " /\\ (pr x (pr (yl_at h m g) (pr f (pr k (yl_at i m n)))) e. R /\\ yl_ready " O " R x (pr h m) g)) /\\ ((pr V l e. K /\\ pr (pr f V) l e. K) /\\ y = pr (yo_state i m g2 (yb_jumpInd d a)) l) -> yl_until (yl_step P N X Q S) K (yl_answers " O " R K x h m g V) V y")
+			(reply-proof (λ (p) p)))
 
 		# A call and its answers
-		(theorem F pub lk_call ((G wff) (P N X Q R K Z V class) (h m g b c l x set) (bound e d set)
-				(row #"G -> pr b (pr (yb_types g) c) e. N") (one #"(G /\ pr b (pr (yb_types g) d) e. N) /\ pr d (pr (yl_at h m g) e) e. Q -> d = c") (back #"G -> ~ c ec. X")
-				(some #"G -> E. e pr c (pr (yl_at h m g) e) e. Q") (hist #"G -> pr V l e. K /\ x = pr (yo_state h m g (yl_out b)) l")
-				(go #"G /\ pr c (pr (yl_at h m g) e) e. Q -> ~ e = mz /\ yl_until (yl_step P N X Q R) K Z V (pr (yo_state h m g (yl_wait (pr b c))) (pr e l))"))
-			(str "G -> yl_until " T " K Z V x")
+		(define (call-proof by)
 			(let* ((of (λ (d p) (list 'Lsyl p (up d)))) (s-is (λ (d) (mEqT (at d 2) (state-eq same same same (at d 1))))))
-				(named (wits `((k ,out-set) (s ,(vars 4)))
+				(named (by (wits `((k ,out-set) (s ,(vars 4)))
 					`(!! lk_step p e r k2
 						,(uses '(e) (of 2 'some)
 							(wits `((t ,(pS V V V wait-set)))
@@ -170,15 +168,16 @@
 									(until-at
 										(cong2 (mEqT (snd 'anr) `(Lsyl xEq2 (Lsyl xEq2 (Lsyl xEq2 (Lsyl xEq2 ,(cong2 `(opsSym ,(of 1 b-is)) (of 1 c-is)))))))
 											(split (at 6 4) `(sylc absurd ,(fst (of 2 went)) ,(fst 'anr)) (snd 'anr)))
-										(snd (of 1 went)))))))))))))
-		(theorem F pub lk_wait ((G wff) (P N X Q R K Z V class) (h m g b c l x set) (bound e k i n a r set)
-				(row #"G -> pr b (pr (yb_types g) c) e. N") (ready #"G -> yl_ready (yl_open P N) R c (pr h m) g")
-				(some #"G -> E. e E. k E. i E. n E. a pr c (pr (yl_at h m g) (pr e (pr k (yl_at i n a)))) e. R")
-				(hist #"G -> pr V l e. K /\ x = pr (yo_state h m g (yl_wait (pr b c))) l")
-				(go #"G /\ (pr c (pr (yl_at h m g) (pr e (pr k (yl_at i n a)))) e. R /\ yl_back (yl_open P N) g k i n a r) -> ~ e = mz /\ yl_until (yl_step P N X Q R) K Z V (pr r (pr e l))"))
+										(snd (of 1 went))))))))))))))
+		(theorem F pub lk_call ((G wff) (P N X Q R K Z V class) (h m g b c l x set) (bound e d set)
+				(row #"G -> pr b (pr (yb_types g) c) e. N") (one #"(G /\ pr b (pr (yb_types g) d) e. N) /\ pr d (pr (yl_at h m g) e) e. Q -> d = c") (back #"G -> ~ c ec. X")
+				(some #"G -> E. e pr c (pr (yl_at h m g) e) e. Q") (hist #"G -> pr V l e. K /\ x = pr (yo_state h m g (yl_out b)) l")
+				(go #"G /\ pr c (pr (yl_at h m g) e) e. Q -> ~ e = mz /\ yl_until (yl_step P N X Q R) K Z V (pr (yo_state h m g (yl_wait (pr b c))) (pr e l))"))
 			(str "G -> yl_until " T " K Z V x")
+			(call-proof (λ (p) p)))
+		(define (wait-proof by)
 			(let* ((of (λ (d p) (list 'Lsyl p (up d)))))
-				(named (wits `((j ,wait-set) (s ,(vars 4)))
+				(named (by (wits `((j ,wait-set) (s ,(vars 4)))
 					`(!! lk_step p e r k2
 						,(uses '(e k i n a) (of 2 'some)
 							(uses '(t) `(Lmpd anr (Lsyl (!! ylReadyE t) ,(of 3 'ready)))
@@ -193,7 +192,14 @@
 						,(el `(Lsyl (ylStepWait ,(vars 2)) (iand ,(at 4 1) (sylc xElL (Lsyl xEq1 ,(at 4 2)) ,(at 4 3)))) (el-ex '(b1 c1) (el-and (el-and (el-ex '(k i n a) (leaf
 							(let* ((c-is (snd (inj V V V V (snd (inj (num 14) (vars 2) (num 14) (vars 2) (tr2 (at 7 1) (fst (at 7 5))))))))
 									(went `(Lsyl go (iand ,(up 7) (iand (sylc xElL (Lsyl xEq1 (opsSym ,c-is)) ,(fst 'anr)) ,(snd 'anr))))))
-								(until-at (cong2 same (split (at 7 4) `(sylc absurd ,(fst (of 1 went)) ,(fst 'anr)) (snd 'anr))) (snd went))))))))))))))
+								(until-at (cong2 same (split (at 7 4) `(sylc absurd ,(fst (of 1 went)) ,(fst 'anr)) (snd 'anr))) (snd went)))))))))))))))
+		(theorem F pub lk_wait ((G wff) (P N X Q R K Z V class) (h m g b c l x set) (bound e k i n a r set)
+				(row #"G -> pr b (pr (yb_types g) c) e. N") (ready #"G -> yl_ready (yl_open P N) R c (pr h m) g")
+				(some #"G -> E. e E. k E. i E. n E. a pr c (pr (yl_at h m g) (pr e (pr k (yl_at i n a)))) e. R")
+				(hist #"G -> pr V l e. K /\ x = pr (yo_state h m g (yl_wait (pr b c))) l")
+				(go #"G /\ (pr c (pr (yl_at h m g) (pr e (pr k (yl_at i n a)))) e. R /\ yl_back (yl_open P N) g k i n a r) -> ~ e = mz /\ yl_until (yl_step P N X Q R) K Z V (pr r (pr e l))"))
+			(str "G -> yl_until " T " K Z V x")
+			(wait-proof (λ (p) p)))
 
 		# The end of a run
 		(theorem F lkEnd ((P N X Q R K Z V class) (l y set)) (str "pr V l e. K /\\ y = pr mz l -> yl_until " T " K Z V y")
@@ -206,10 +212,9 @@
 								(uses '(e1 r1 k1) `(Lsyl (!! ylRunE e1 r1 k1) (iand (iand ,(list 'Lsyl ok 'anl) ,(list 'Lsyl x-is 'anl)) ,(fst `(Lsyl (bi1i ylOffAt) ,(fst 'anr)))))
 									`(Lsyl (ylStepMz ,(vars 2)) (iand ,(at 5 1) ,(fst (snd 'anr))))))))))))))
 
-		(theorem F pub lk_exit ((P N X Q R K Z V class) (h m g c w l x set))
-			(str "(skv_is g c (pr (yb_bv u40) w) /\\ (pr V l e. K /\\ pr V (pr (linux_amd64_exitEvent w) l) e. K)) /\\ x = pr (yo_state h m g (linux_amd64_exit c)) l -> yl_until " T " K Z V x")
+		(define (exit-proof by)
 			(let ((body-set (pS (num 4) (num 3) V)) (bv (pS Z (num 64))))
-				(named (wits `((s ,(pS V V V body-set)) (k ,body-set))
+				(named (by (wits `((s ,(pS V V V body-set)) (k ,body-set))
 					`(!! lk_step p e r l2
 						,(put-as 'p (pS (list 'xSetP (num 60) V) Z)
 							`(sylc xElL ,(cong2 `(opsSym ,(at 3 1)) '(opsSym anr))
@@ -230,7 +235,10 @@
 														(mEqTrd anr ,(cong2 (list 'Lsyl (snd ends) (up 2))
 																(split (at 8 4)
 																	`(sylc absurd (La1i (xPairNe ,(num 60))) (mEqTrd (opsSym ,(list 'Lsyl (fst ends) (up 3))) ,(fst 'anr)))
-																	`(mEqTrd ,(snd 'anr) (mEqTrd (Lsyl xEq1 ,(list 'Lsyl e-is (up 3))) (opsSym ,(at 3 1))))))))))))))))))))
+																	`(mEqTrd ,(snd 'anr) (mEqTrd (Lsyl xEq1 ,(list 'Lsyl e-is (up 3))) (opsSym ,(at 3 1)))))))))))))))))))))
+		(theorem F pub lk_exit ((P N X Q R K Z V class) (h m g c w l x set))
+			(str "(skv_is g c (pr (yb_bv u40) w) /\\ (pr V l e. K /\\ pr V (pr (linux_amd64_exitEvent w) l) e. K)) /\\ x = pr (yo_state h m g (linux_amd64_exit c)) l -> yl_until " T " K Z V x")
+			(exit-proof (λ (p) p)))
 
 		# The blocks of a program with open names
 		(theorem F lkIsAt ((G N V class) (bound w set)) #"skv_is G N V <-> (xSet N /\ xSet V) /\ A. w (pr N w e. G <-> w = V)" '(ibii Lid Lid))
