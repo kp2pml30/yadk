@@ -11,7 +11,7 @@
 		(only (frontend lisp lower proof ops) at-all)
 		(only (frontend lisp lower proof answers) run-to pow)
 		(prefix (only (frontend lisp lower proof applied) F) frontend/lisp/lower/proof/applied:))
-	(export F)
+	(export F any-prim)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/callees"))
 		(import-unit F frontend/lisp/lower/proof/applied:F)
