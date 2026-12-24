@@ -1,5 +1,5 @@
 import "dec.mm0";
-import "../source/one-run.mm0";
+import "../source/binds.mm0";
 --| What a value of the dialect is in the machine of the meaning, for a program with the lambdas `M`: a map from the block of a lambda
 --| to `<N, <Q, <E, S>>>`, the number of its parameters, these, its body and the scope around it. A scope is a list of frames, the
 --| innermost first: of the parameters `Q` of a lambda, or of a group, `R` in the dialect and `T` in the machine
@@ -7,14 +7,16 @@ def lpr_only (M B U: class) (.w: set): wff = $ A. w (pr B w e. M <-> w = U) $;
 def lpr_lambda (N Q E S: class): class = $ pr N (pr Q (pr E S)) $;
 def lpr_args (Q S: class): class = $ pr (pr mz Q) S $;
 def lpr_group (R T S: class): class = $ pr (pr u1 (pr R T)) S $;
---| All but pairs and procedures stand for themselves; of these, the primitives that have a number, so not those of a record type
-def lpr_plain (V: class) (.n .a .b: set): wff = $ ~ lt_isPair V /\ (lp_isProc V -> E. n (V = lm_prim n /\ ~ E. a E. b n = pr a b)) $;
+--| All but pairs, typed values and procedures stand for themselves; of procedures the primitives do
+def lpr_holds (V: class) (.a .b: set): wff = $ E. a E. b (V = lm_pair a b \/ V = lp_typed a b) $;
+def lpr_plain (V: class) (.n: set): wff = $ ~ lpr_holds V /\ (lp_isProc V -> E. n V = lm_prim n) $;
 --| The value `V` is `W`; the environment `G` of the scope `S` is `H`
 def lpr_isV (V W: class): class = $ pr mz (pr V W) $;
 def lpr_isG (S G H: class): class = $ pr u1 (pr (pr S G) H) $;
 def lpr_rule (M: class) (.i .y .a .b .c .d .e .g .h .j .n .q .r .s .t: set): class = $ relationClass i y (
   E. a (lpr_plain a /\ y = lpr_isV a a) \/
   E. a E. b E. c E. d ((lpr_isV a c e. i /\ lpr_isV b d e. i) /\ y = lpr_isV (lm_pair a b) (lm_pair c d)) \/
+  E. n E. b E. d (lpr_isV b d e. i /\ y = lpr_isV (lp_typed (lp_sym n) b) (lp_typed (lp_sym n) d)) \/
   E. n E. b E. g E. q E. e E. s E. h ((lpr_only M b (lpr_lambda n q e s) /\ lpr_isG s g h e. i) /\
     y = lpr_isV (lm_clo n b mz g) (lm_clo q e mz h)) \/
   E. n E. b E. r E. g E. q E. e E. t E. s E. h (((lpr_only M b (lpr_lambda n q e (lpr_group r t s)) /\ ~ r = mz) /\ lpr_isG s g h e. i) /\

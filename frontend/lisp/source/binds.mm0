@@ -1,0 +1,5 @@
+import "primitives.mm0";
+import "../../sx/source/example.mm0";
+import "../../sx/text/unique.mm0";
+--| Arguments bind parameters in 1 way
+theorem lm_bindsOnce (q a h j: set) (G: class): $ lm_binds q a G h /\ lm_binds q a G j -> h = j $;

@@ -35,7 +35,7 @@
 		(define op '(Tb1 (Tb1 (Tb1 u1))))
 		(define skels
 			`((lm_nil (pr mz mz)) (lm_false (pr u1 mz)) (lm_pair (pr u2 (pr 1 2))) (lm_prim (pr (Tb0 (Tb1 u1)) 1)) (lp_true (pr (Tb1 (Tb1 u1)) mz))
-				(lp_nat (pr u8 1)) (lp_neg (pr (Tb1 u4) 1)) (lp_sym (pr (Tb0 (Tb1 u2)) 1)) (lp_str (pr (Tb1 (Tb0 (Tb1 u1))) 1))
+				(lp_nat (pr u8 1)) (lp_neg (pr (Tb1 u4) 1)) (lp_sym (pr (Tb0 (Tb1 u2)) 1)) (lp_bytes (pr u4 1)) (lp_typed (pr (Tb1 (Tb1 u2)) (pr 1 2)))
 				(ll_value (pr (Tb1 u1) mz)) (ll_env (pr u4 mz)) (ll_cont (pr (Tb1 u2) mz))
 				(ll_const (pr ,op (pr mz 1))) (ll_var (pr ,op (pr u1 (pr 1 (pr 2 3))))) (ll_closure (pr ,op (pr u2 (pr 1 (pr 2 3)))))
 				(ll_rec (pr ,op (pr (Tb1 u1) (pr 1 2)))) (ll_frame (pr ,op (pr u4 (pr 1 2)))) (ll_isFalse (pr ,op (pr (Tb1 u2) 1)))
@@ -89,20 +89,22 @@
 		# -- Datums
 		(define (chars p) `(Lsyl sxb_spEq ,p))
 		(define chars-set '(La1i sxd_spSet))
-		(def F lpd_datumR1v ((Y class)) class #"ws_if (sx_head Y = sym_ldPair) (sx_arg1 Y) sx_Nil")
+		(def F lpd_datumR1v ((Y class)) class
+			#"ws_if (sx_head Y = sym_ldTyped) (sx_arg2 Y) (ws_if (sx_head Y = sym_ldPair) (sx_arg1 Y) sx_Nil)")
 		(def F lpd_datumR2v ((Y class)) class #"ws_if (sx_head Y = sym_ldPair) (sx_arg2 Y) sx_Nil")
 		(def F lpd_datumCv ((Y D class)) class
-			#"ws_if (sx_head Y = sym_ldNil) lm_nil (ws_if (sx_head Y = sym_ldTrue) lp_true (ws_if (sx_head Y = sym_ldFalse) lm_false (ws_if (sx_head Y = sym_ldInt) (lp_nat (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_ldNeg) (lp_neg (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_ldSym) (lp_sym (lpd_chars (sx_arg1 Y))) (ws_if (sx_head Y = sym_ldStr) (lp_str (lpd_chars (sx_arg1 Y))) (lm_pair (ws_fst D) (ws_snd D))))))))")
+			#"ws_if (sx_head Y = sym_ldNil) lm_nil (ws_if (sx_head Y = sym_ldTrue) lp_true (ws_if (sx_head Y = sym_ldFalse) lm_false (ws_if (sx_head Y = sym_ldInt) (lp_nat (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_ldNeg) (lp_neg (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_ldSym) (lp_sym (lpd_chars (sx_arg1 Y))) (ws_if (sx_head Y = sym_ldBytes) (lp_bytes (sxd_bytes (sx_arg1 Y))) (ws_if (sx_head Y = sym_ldTyped) (lp_typed (lp_sym (lpd_chars (sx_arg1 Y))) (ws_fst D)) (lm_pair (ws_fst D) (ws_snd D)))))))))")
 		(def F lpd_datumR1 ((dummy y set)) class #"sxb_fn y (lpd_datumR1v y)")
 		(def F lpd_datumR2 ((dummy y set)) class #"sxb_fn y (lpd_datumR2v y)")
 		(def F lpd_datumC ((dummy y d set)) class #"sxb_fn2 y d (lpd_datumCv y d)")
 		(def F lpd_datum ((X class)) class #"sxb_tr lpd_datumR1 lpd_datumR2 lpd_datumC sym_Nil mz X")
-		(theorem F lpd_datumR1vEq ((X Y class)) #"X = Y -> lpd_datumR1v X = lpd_datumR1v Y" (ifq hx (aq 1 'Lid) refl))
+		(theorem F lpd_datumR1vEq ((X Y class)) #"X = Y -> lpd_datumR1v X = lpd_datumR1v Y" (ifq hx (aq 2 'Lid) (ifq hx (aq 1 'Lid) refl)))
 		(theorem F lpd_datumR2vEq ((X Y class)) #"X = Y -> lpd_datumR2v X = lpd_datumR2v Y" (ifq hx (aq 2 'Lid) refl))
 		(theorem F lpd_datumCvEq ((X Y D E class)) #"X = Y -> D = E -> lpd_datumCv X D = lpd_datumCv Y E"
 			`(exp ,(ifq h refl (ifq h refl (ifq h refl (ifq h (cong 'lp_nat (nl 1)) (ifq h (cong 'lp_neg (nl 1))
-				(ifq h (cong 'lp_sym (chars (aq 1 'anl))) (ifq h (cong 'lp_str (chars (aq 1 'anl)))
-					(cong 'lm_pair '(Lsyl ws_fstEq anr) '(Lsyl ws_sndEq anr)))))))))))
+				(ifq h (cong 'lp_sym (chars (aq 1 'anl))) (ifq h (cong 'lp_bytes (chars (aq 1 'anl)))
+					(ifq h (cong 'lp_typed (cong 'lp_sym (chars (aq 1 'anl))) '(Lsyl ws_fstEq anr))
+						(cong 'lm_pair '(Lsyl ws_fstEq anr) '(Lsyl ws_sndEq anr))))))))))))
 		(theorem F lpd_datumR1At ((X class)) #"ws_isSet X -> ws_isSet (lpd_datumR1v X) -> sxb_ap lpd_datumR1 X = lpd_datumR1v X"
 			(with-dummies (y) '(sxb_apFn lpd_datumR1vEq)))
 		(theorem F lpd_datumR2At ((X class)) #"ws_isSet X -> ws_isSet (lpd_datumR2v X) -> sxb_ap lpd_datumR2 X = lpd_datumR2v X"
@@ -111,20 +113,20 @@
 			(with-dummies (y d) '(sxb_apFn2 lpd_datumCvEq)))
 		(theorem F lpd_datumCvSet ((Y D class)) #"ws_isSet (ws_fst D) -> ws_isSet (ws_snd D) -> ws_isSet (lpd_datumCv Y D)"
 			`(exp ,(sets (set-of 'lm_nil) (set-of 'lp_true) (set-of 'lm_false) (set-of 'lp_nat nat-set) (set-of 'lp_neg nat-set)
-				(set-of 'lp_sym chars-set) (set-of 'lp_str chars-set) (set-of 'lm_pair 'anl 'anr))))
+				(set-of 'lp_sym chars-set) (set-of 'lp_bytes chars-set) (set-of 'lp_typed (set-of 'lp_sym chars-set) 'anl) (set-of 'lm_pair 'anl 'anr))))
 		(theorem F lpd_datumCs ((y b c set)) #"ws_isSet (sxb_ap lpd_datumC (ws_pr y (ws_pr b c)))" (tree-cs 'lpd_datumCvSet 'lpd_datumCAt))
 		(theorem F lpd_datumS ((i y b c set)) #"iterEdge i y sxr_LDatum -> ~ sx_head y = sym_Nil -> ws_isSet (sxb_ap lpd_datumC (ws_pr y (ws_pr b c)))"
 			'(La1i (La1i lpd_datumCs)))
 		(define datum-cases
 			'((() () ldNil nil nil) (() () ldTrue nil nil) (() () ldFalse nil nil) ((a) (k) ldInt nil nil) ((a) (k) ldNeg nil nil) ((a) (k) ldSym nil nil)
-				((a) (k) ldStr nil nil) ((a b) (m m) ldPair (1 . 0) (2 . 1))))
+				((a) (k) ldBytes nil nil) ((a b) (k m) ldTyped (2 . 1) nil) ((a b) (m m) ldPair (1 . 0) (2 . 1))))
 		(theorem F lpd_datumAt ((i y set) (bound a b set))
-			#"iterEdge i y sxr_LDatum <-> y = sx_ldNil \/ y = sx_ldTrue \/ y = sx_ldFalse \/ E. a (sx_isNat a /\ y = sx_ldInt a) \/ E. a (sx_isNat a /\ y = sx_ldNeg a) \/ E. a (sx_isList sxt_Nat a /\ y = sx_ldSym a) \/ E. a (sx_isList sxt_Nat a /\ y = sx_ldStr a) \/ E. a E. b (a es. i /\ (b es. i /\ y = sx_ldPair a b))"
+			#"iterEdge i y sxr_LDatum <-> y = sx_ldNil \/ y = sx_ldTrue \/ y = sx_ldFalse \/ E. a (sx_isNat a /\ y = sx_ldInt a) \/ E. a (sx_isNat a /\ y = sx_ldNeg a) \/ E. a (sx_isList sxt_Nat a /\ y = sx_ldSym a) \/ E. a (sx_isList sxt_Nat a /\ y = sx_ldBytes a) \/ E. a E. b (sx_isList sxt_Nat a /\ (b es. i /\ y = sx_ldTyped a b)) \/ E. a E. b (a es. i /\ (b es. i /\ y = sx_ldPair a b))"
 			(tree-at datum-cases))
 		(define datum-g
-			`((cases . ,datum-cases) (vars a b) (at . lpd_datumAt) (at1 . lpd_datumR1At) (at2 . lpd_datumR2At) (r1 (ldPair . 1)) (r2 (ldPair . 2))
+			`((cases . ,datum-cases) (vars a b) (at . lpd_datumAt) (at1 . lpd_datumR1At) (at2 . lpd_datumR2At) (r1 (ldTyped . 2) (ldPair . 1)) (r2 (ldPair . 2))
 				(t1 . lpd_datumT1) (t2 . lpd_datumT2) (s . lpd_datumS) (nil . lpd_datumEnd) (step . lpd_datumStep) (cat . lpd_datumCAt) (cvset . lpd_datumCvSet)
-				(heads ldNil ldTrue ldFalse ldInt ldNeg ldSym ldStr)))
+				(heads ldNil ldTrue ldFalse ldInt ldNeg ldSym ldBytes ldTyped)))
 		(theorem F lpd_datumT1 ((i y set) (bound a b x set))
 			#"iterEdge i y sxr_LDatum -> ~ sx_head y = sym_Nil -> sxb_ap lpd_datumR1 y e. i \/ (ws_isSet (sxb_ap lpd_datumR1 y) /\ sx_head (sxb_ap lpd_datumR1 y) = sym_Nil)"
 			(tree-hT datum-g 1))
@@ -147,9 +149,13 @@
 			(leaf 'ldNeg 'sx_isLDatum_ldNeg 'sx_ldNeg_set (cong 'lp_neg (nv 1))))
 		(theorem F pub lpd_datumSym ((L class)) #"sx_isList sxt_Nat L -> lpd_datum (sx_ldSym L) = lp_sym (lpd_chars L)"
 			(leaf 'ldSym 'sx_isLDatum_ldSym 'sx_ldSym_set (cong 'lp_sym (chars (sxd-arg 1 refl)))))
-		(theorem F pub lpd_datumStr ((L class)) #"sx_isList sxt_Nat L -> lpd_datum (sx_ldStr L) = lp_str (lpd_chars L)"
-			(leaf 'ldStr 'sx_isLDatum_ldStr 'sx_ldStr_set (cong 'lp_str (chars (sxd-arg 1 refl)))))
+		(theorem F pub lpd_datumBytes ((L class)) #"sx_isList sxt_Nat L -> lpd_datum (sx_ldBytes L) = lp_bytes (sxd_bytes L)"
+			(leaf 'ldBytes 'sx_isLDatum_ldBytes 'sx_ldBytes_set (cong 'lp_bytes (chars (sxd-arg 1 refl)))))
 		(define (sets-of . ps) (map (λ (p) `(Lsyl sx_indSet ,p)) ps))
+		(theorem F pub lpd_datumTyped ((L X class))
+			#"sx_isList sxt_Nat L -> sx_isLDatum X -> lpd_datum (sx_ldTyped L X) = lp_typed (lp_sym (lpd_chars L)) (lpd_datum X)"
+			`(exp ,(tree-eq datum-g 'ldTyped '(sylc sx_isLDatum_ldTyped anl anr) `(sylc sx_ldTyped_set ,@(sets-of 'anl 'anr)) '(2 . anr) 'nil
+				(cong 'lp_typed (cong 'lp_sym (chars (sxd-arg 1 refl))) f1))))
 		(theorem F pub lpd_datumPair ((A R class)) #"sx_isLDatum A -> sx_isLDatum R -> lpd_datum (sx_ldPair A R) = lm_pair (lpd_datum A) (lpd_datum R)"
 			`(exp ,(tree-eq datum-g 'ldPair '(sylc sx_isLDatum_ldPair anl anr) `(sylc sx_ldPair_set ,@(sets-of 'anl 'anr)) '(1 . anl) '(2 . anr)
 				(cong 'lm_pair f1 s1))))

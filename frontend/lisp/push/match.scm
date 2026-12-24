@@ -18,7 +18,7 @@
 				#"((lpm_waits M D l c w /\ lpg_spine P M e s g k f l J) /\ T = lm_ev e h w))"))
 		(theorem F lqtDoes ((P M class) (d j t set)) #"lpm_does P M d j t -> lqtExprs P M d j t \/ lqtSpines P M d j t"
 			(proof (by decide lpm_names lpm_cont lpm_waits lpg_spine lpg_expr (same lpcNamesC lpcContC lpcWaitsC lpcSpineC lpoExprC))))
-		(theorem F lqtRun ((Q P M class) (x y e t set)) #"lpjRun P M x y /\ ll_go Q P x e t -> e = mz /\ lpkMeets Q P M y t"
+		(theorem F lqtRun ((Q O P M class) (x y e t set)) #"lpjRun P M x y /\ ll_go Q O P x e t -> e = mz /\ lpkMeets Q O P M y t"
 			(open 'anl
 				(list '(d0 j0)
 					(let ((runs `(iand ,(fst (at 2 1)) ,(snd (up 2)))) (here `(Lsyl (!! lpxAll s2 xSetS) ,(snd (snd 'anr)))))
@@ -29,13 +29,12 @@
 								`(Lsyl lpzSpine (iand (iand (iand ,(fst 'anr) (iand ,(fst (fst (snd 'anr))) ,here)) ,(snd (fst (snd 'anr)))) ,runs))))))))
 
 		# -- All forms
-		(theorem F lqtSilent ((Q P M Y T E class)) #"E = mz /\ lpkMeets Q P M Y T -> lqsMatch Q P M Y E T" 'orl)
+		(theorem F lqtSilent ((Q O P M Y T E class)) #"E = mz /\ lpkMeets Q O P M Y T -> lqsMatch Q O P M Y E T" 'orl)
 		(theorem F lqtStep ((P M class) (x y e t set))
-			#"((lpg_only P /\ lpg_lambdas P M) /\ pr x y e. lpm_states P M) /\ ll_go lp_table P x e t -> lqsMatch lp_table P M y e t"
+			#"((lpg_only P /\ lpg_lambdas P M) /\ pr x y e. lpm_states P M) /\ ll_go lp_table lp_operations P x e t -> lqsMatch lp_table lp_operations P M y e t"
 			(let* ((form (λ (lemma) (λ (d) `(Lsyl lqtSilent (Lsyl ,lemma (iand anr ,(snd (up d))))))))
-					(cases (list (form 'lqtRun) (form 'lpxReturn) (form 'lpxChoose) (form 'lpxBranch) (form 'lpxLet)
-							(λ (d) `(Lsyl lqtSilent ,(open 'anr
-										(list '(v0 w0 u0 k0) `(Lsyl lpkRt (iand ,(fst (fst (fst (up (+ d 1))))) (iand anr ,(snd (up (+ d 1))))))))))
+					(cases (list (form 'lqtRun) (form 'lpxReturn) (form 'lpxChoose) (form 'lpxBranch)
+							(λ (d) `(Lsyl lqsRt (iand (iand ,(fst (fst (fst (up d)))) anr) ,(snd (up d)))))
 							(λ (d) `(Lsyl lqsAp (iand (iand ,(fst (fst (up d))) anr) ,(snd (up d)))))
 							(λ (d) `(sylc absurd (La1i ,(ne 0 1)) (Lsyl lptEnd (iand ,(fst 'anr) ,(snd (up d)))))))))
-				(split (fold cons 1 (iota 2 1 9)) `(Lsyl lpjCases ,(snd 'anl)) (λ (i p d) ((list-ref cases (- i 1)) d)))))))
+				(split (fold cons 1 (iota 2 1 8)) `(Lsyl lpjCases ,(snd 'anl)) (λ (i p d) ((list-ref cases (- i 1)) d)))))))

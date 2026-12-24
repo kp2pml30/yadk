@@ -11,10 +11,10 @@
 		(define F (unit "frontend/lisp/push/sim"))
 		(import-unit F frontend/lisp/push/forms:F)
 		# the meaning goes from Y to a state related to T
-		(def F local lpkMeets ((Q P M Y T class) (dummy z set)) wff #"E. z (lpuTo Q Y z /\ pr T z e. lpm_states P M)")
-		(theorem F lpkBothC ((Q P M Y T U class) (z set)) #"z = U -> (lpuTo Q Y z /\ pr T z e. lpm_states P M <-> lpuTo Q Y U /\ pr T U e. lpm_states P M)"
+		(def F local lpkMeets ((Q O P M Y T class) (dummy z set)) wff #"E. z (lpuTo Q O Y z /\ pr T z e. lpm_states P M)")
+		(theorem F lpkBothC ((Q O P M Y T U class) (z set)) #"z = U -> (lpuTo Q O Y z /\ pr T z e. lpm_states P M <-> lpuTo Q O Y U /\ pr T U e. lpm_states P M)"
 			(proof (by congr)))
-		(theorem F lpkMeet ((Q P M Y T U class) (hu #"xSet U")) #"lpuTo Q Y U /\ pr T U e. lpm_states P M -> lpkMeets Q P M Y T"
+		(theorem F lpkMeet ((Q O P M Y T U class) (hu #"xSet U")) #"lpuTo Q O Y U /\ pr T U e. lpm_states P M -> lpkMeets Q O P M Y T"
 			'(!! xPut z1 hu (mpbird (Lsyl lpkBothC anr) anl)))
 		(theorem F lpkRunC ((P M class) (t y d j set) (D J class)) #"d = D /\ j = J -> (t = ll_run d j /\ lpm_does P M d j y <-> t = ll_run D J /\ lpm_does P M D J y)"
 			(proof (by congr)))
@@ -26,7 +26,7 @@
 		(theorem F lpkRunTo ((P M D J Y class) (t set) (hd #"xSet D") (hj #"xSet J") (hy #"xSet Y"))
 			#"t = ll_run D J /\ lpm_does P M D J Y -> pr t Y e. lpm_states P M"
 			'(!! opsUse y1 (La1i hy) (mpbid (Lsyl lpkPairC anr) (Lsyl (lpkRun hd hj) (mpbird (Lsyl lpkDoesC anr) anl)))))
-		(theorem F lpkHere ((Q S class) (hs #"xSet S")) #"lpuTo Q S S"
+		(theorem F lpkHere ((Q O S class) (hs #"xSet S")) #"lpuTo Q O S S"
 			'(ax_mp tru (!! opsUse s1 (La1i hs) (mpbid (Lsyl lpuToC (iand anr anr)) (La1i (ax_mp mEqId lpuNone))))))
 		(define here (λ (set) `(La1i (lpkHere ,(tset set)))))
 		(define resumed (λ (d v) `(smSetSet xSetS ,(tset `(0 (3 . 0) . ,v)))))
@@ -37,14 +37,24 @@
 			(tr (snd (snd 'anr))
 				`(sylc xPairEq ,refl (sylc xPairEq ,refl (Lsyl (lpaBody hj) (iand anl (iand ,(fst 'anr) ,(fst (snd 'anr)))))))))
 		(define goes " /\\ (lpr_value M v w /\\ (ll_enters P b (ll_resume d v) i /\\ t = ll_run (ll_resume d v) i)))")
-		(theorem F lpkArg ((Q P M class) (d b u k f j e s h l c v w i t set))
+		(theorem F lpkArg ((Q O P M class) (d b u k f j e s h l c v w i t set))
 			(str "lpg_only P /\\ (((lpm_goesOn P b d f j /\\ ((lpm_names M d s u1 u2 f u h /\\ lpm_waits M d l k c) /\\ lpg_spine P M e s u1 u2 f (pr l mz) j)) /\\ lpm_cont P M u k)"
-				goes " -> lpkMeets Q P M (lm_rt (lm_one w) (pr (lm_kArg e h) c)) t")
+				goes " -> lpkMeets Q O P M (lm_rt (lm_one w) (pr (lm_kArg e h) c)) t")
 			`(Lsyl (lpkMeet ,(tset '(0 e h (3 . w) . c)))
 				(iand (Lsyl lpuRtArg (iand ,(here '(1 (2 w 0 . 0) (2 e . h) . c)) ,refl))
 					(Lsyl (lpkRunTo ,(resumed 'd 'v) xSetS ,(tset '(0 e h (3 . w) . c)))
 						(iand (Lsyl (lpkInRun xSetS) (iand anl (iand ,(fst (fst (fst 'anr))) ,(snd (snd 'anr)))))
 							(Lsyl lpaArg (iand ,(fst 'anr) ,(fst (snd 'anr)))))))))
+
+		# -- A value that is lost
+		(theorem F lpkSeq ((Q O P M class) (d b u k j e s h v w i t set))
+			(str "lpg_only P /\\ (((lpm_goesOn P b d (Tb1 u1) j /\\ (lpm_names M d s u1 u2 (Tb1 u1) u h /\\ lpg_expr P M e s u1 u2 (Tb1 u1) j)) /\\ lpm_cont P M u k)"
+				goes " -> lpkMeets Q O P M (lm_rt (lm_one w) (pr (lm_kSeq e h) k)) t")
+			`(Lsyl (lpkMeet ,(tset '(0 e h . k)))
+				(iand (Lsyl lpuRtSeq (iand ,(here '(1 (2 w 0 . 0) (5 e . h) . k)) ,refl))
+					(Lsyl (lpkRunTo ,(resumed 'd 'v) xSetS ,(tset '(0 e h . k)))
+						(iand (Lsyl (lpkInRun xSetS) (iand anl (iand ,(fst (fst (fst 'anr))) ,(snd (snd 'anr)))))
+							(Lsyl lpaSeq (iand ,(fst 'anr) ,refl)))))))
 
 		# -- A value for the arms of an `if`
 		(define (choice d z f j k v y)
@@ -63,9 +73,9 @@
 			`(!! opsUse n1 (La1i ,(tset 0)) (mpbid (Lsyl lpoIsC (iand ,refl (iand anr (iand ,refl ,refl))))
 				(Lsyl (!! lpoIsSole z9 ,(tset '(3 . 0))) (iand ,(fst (up 1))
 					(mpbird (Lsyl lptAtC (iand ,refl (iand anr (iand ,refl ,refl)))) ,(snd (up 1))))))))
-		(theorem F lpkIf ((Q P M class) (d b u k j m a e s h v w i t set) (bound z set))
+		(theorem F lpkIf ((Q O P M class) (d b u k j m a e s h v w i t set) (bound z set))
 			(str "lpg_only P /\\ (((lpm_goesOn P b d (Tb1 u1) (lpg_choose mz (Tb1 u1) j m) /\\ (lpm_names M d s u1 u2 (Tb1 u1) u h /\\ (lpg_expr P M a s u1 u2 u4 j /\\ lpg_expr P M e s u1 u2 u4 m))) /\\ lpm_cont P M u k)"
-				goes " -> lpkMeets Q P M (lm_rt (lm_one w) (pr (lm_kIf a e h) k)) t")
+				goes " -> lpkMeets Q O P M (lm_rt (lm_one w) (pr (lm_kIf a e h) k)) t")
 			(let* ((held (fst 'anr)) (value (fst (snd 'anr)))
 					(code (tset '(5 3 (15 5 . 0) 7 3 m . j)))
 					(arm (λ (step to rule v-is side)
@@ -82,24 +92,22 @@
 					(arm 'lpuTrue '(0 a h . k) 0 `(mtand anr (Lsyl lpr_valueFalse (iand anr ,(down (down value))))) 'orrd))))
 
 		# -- A value for a continuation
-		(theorem F lpkMeetsC ((Q P M Y Z T class)) #"Y = Z -> (lpkMeets Q P M Y T <-> lpkMeets Q P M Z T)" (proof (by congr)))
+		(theorem F lpkMeetsC ((Q O P M Y Z T class)) #"Y = Z -> (lpkMeets Q O P M Y T <-> lpkMeets Q O P M Z T)" (proof (by congr)))
 		(theorem F lpkRtC ((W C K class)) #"C = K -> lm_rt W C = lm_rt W K" (proof (by congr)))
-		(theorem F lpkFrame ((Q P M class) (b d v w c i t set))
-			(str "lpg_only P /\\ (lpm_cont P M (pr b d) c" goes " -> lpkMeets Q P M (lm_rt (lm_one w) c) t")
-			(let ((case (λ (lemma)
-						`(mpbird (Lsyl lpkMeetsC (Lsyl lpkRtC ,(snd 'anr)))
-							(Lsyl ,lemma (iand ,(fst (up 1)) (iand ,(fst 'anr) ,(snd (snd (up 1))))))))))
-				(open `(Lsyl lpcOut ,(fst 'anr))
-					(list '(a1 a2 a3 a4 a5 a6 a7 a8 a9) (case 'lpkArg))
-					(list '(a1 a2 a3 a4 a5 a6 a7 a8) (case '(!! lpkIf z1))))))
 		(theorem F lpkContC ((P M U V K class)) #"U = V -> (lpm_cont P M U K <-> lpm_cont P M V K)" (proof (by congr)))
-		(theorem F lpkRt ((Q P M class) (x e t y v w u k set))
-			#"lpg_only P /\ ((x = lm_rt (lm_one v) u /\ (y = lm_rt (lm_one w) k /\ (lpr_value M v w /\ lpm_cont P M u k))) /\ ll_go Q P x e t) -> e = mz /\ lpkMeets Q P M y t"
-			(let ((out `(Lsyl lptGoesOut (iand ,(fst (fst 'anr)) ,(snd 'anr)))))
-				`(iand ,(fst out)
-					,(open (snd out)
-						(list '(b1 d1 i1)
-							`(mpbird (Lsyl lpkMeetsC ,(fst (snd (fst (snd (up 1))))))
-								(Lsyl lpkFrame (iand ,(fst (up 1))
-									(iand (mpbid (Lsyl lpkContC ,(fst 'anr)) ,(snd (snd (snd (fst (snd (up 1)))))))
-										(iand ,(fst (snd (snd (fst (snd (up 1)))))) ,(snd 'anr)))))))))))))
+		# a frame, of 1 of the 3 kinds
+		(def F local lpkFrames ((P M U K class)) wff #"lpcOutArg P M U K \/ lpcOutIf P M U K \/ lpcOutSeq P M U K")
+		(theorem F lpkRt ((Q O P M class) (x e t v w u k set))
+			#"(lpg_only P /\ lpkFrames P M u k) /\ (lpr_value M v w /\ (x = lm_rt (lm_one v) u /\ ll_go Q O P x e t)) -> e = mz /\ lpkMeets Q O P M (lm_rt (lm_one w) k) t"
+			(let ((case (λ (lemma)
+						(let ((out `(Lsyl lptGoesOut (iand (iand ,(tr (down (fst (snd 'anr))) `(sylc xPairEq ,refl (sylc xPairEq ,refl ,(fst (snd 'anr)))))
+										,(fst (fst `(Lsyl lpaGoesIn ,(fst (fst (fst 'anr))))))) ,(down (snd (snd 'anr)))))))
+							`(iand ,(fst out)
+								,(open (snd out)
+									(list '(i1)
+										`(mpbird (Lsyl lpkMeetsC (Lsyl lpkRtC ,(snd (snd (at 2 1)))))
+											(Lsyl ,lemma (iand ,(downs 2 (fst 'anl)) (iand ,(fst (at 2 1)) (iand ,(downs 2 (fst 'anr)) anr))))))))))))
+				(open (snd 'anl)
+					(list '(b0 d0 a1 a2 a3 a4 a5 a6 a7 a8 a9) (case 'lpkArg))
+					(list '(b0 d0 a1 a2 a3 a4 a5 a6 a7 a8) (case '(!! lpkIf z1)))
+					(list '(b0 d0 a1 a2 a3 a4 a5 a6) (case 'lpkSeq)))))))

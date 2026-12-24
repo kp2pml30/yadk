@@ -1,4 +1,4 @@
-# The states between the ops of 1 expression: before a return, before and at the branch of an `if`, and in a group in a spine
+# The states between the ops of 1 expression: before a return, before and at the branch of an `if`
 (define-library (frontend lisp push between)
 	(import (owl toplevel)
 		(core file)
@@ -12,11 +12,11 @@
 	(begin
 		(define F (unit "frontend/lisp/push/between"))
 		(import-unit F frontend/lisp/push/bodies:F)
-		(define (goes form) (str form " P M x y /\\ ll_go Q P x e t -> e = mz /\\ lpkMeets Q P M y t"))
+		(define (goes form) (str form " P M x y /\\ ll_go Q O P x e t -> e = mz /\\ lpkMeets Q O P M y t"))
 		# the meaning stays, and T is related to it by P
 		(define (stays p) `(Lsyl (lpkMeet xSetS) (iand (La1i (ax_mp mEqId lpuNone)) ,p)))
 		(theorem F lpxRtC ((A B K L class)) #"A = B /\ K = L -> lm_rt (lm_one A) K = lm_rt (lm_one B) L" (proof (by congr)))
-		(theorem F lpxReturn ((Q P M class) (x y e t set)) (goes "lpjReturn")
+		(theorem F lpxReturn ((Q O P M class) (x y e t set)) (goes "lpjReturn")
 			(with-dummies (b1)
 				(open 'anl
 					(list '(d0 k0 f0 a0 v0 w0 c0)
@@ -33,7 +33,7 @@
 
 		# -- Before the branch
 		(def F local lpxTest ((V Z class)) wff #"V = lm_false /\ Z = u1 \/ ~ V = lm_false /\ Z = mz")
-		(def F local lpxBit ((O V class) (dummy z set)) wff #"E. z (O = pr (yb_bv u1) z /\ lpxTest V z)")
+		(def F local lpxBit ((R V class) (dummy z set)) wff #"E. z (R = pr (yb_bv u1) z /\ lpxTest V z)")
 		(theorem F lpxFalseOut ((P class) (d o x a v set)) #"(o = ll_isFalse x /\ lpoIs d x ll_value a) /\ ll_op P d o v -> lpxBit v a"
 			(proof (by decide (through lpoIsOne) (same lptAtC lpoIsC))))
 		(theorem F lpxFalseOf ((P class) (d x a v set)) #"lpoIs d x ll_value a /\ ll_op P d (ll_isFalse x) v -> lpxBit v a"
@@ -59,7 +59,7 @@
 					,(foldr (λ (x p) `(!! xPut ,x xSetS ,p)) `(mpbird (Lsyl lpxBranchC ,(given 5 1)) ,(up 5)) '(f1 j1 k1 z1))))))
 		(theorem F lpxPick ((P M D class) (v z j k y set))
 			#"lpxTest v z /\ lpm_chosen P M D v j k y -> z = u1 /\ lpm_does P M D k y \/ z = mz /\ lpm_does P M D j y" (proof (by decide lpm_does)))
-		(theorem F lpxChoose ((Q P M class) (x y e t set)) (goes "lpjChoose")
+		(theorem F lpxChoose ((Q O P M class) (x y e t set)) (goes "lpjChoose")
 			(with-dummies (b1 w1)
 				(open 'anl
 					(list '(d0 z0 f0 j0 k0 v0)
@@ -82,7 +82,7 @@
 		(theorem F lpxBranchPick ((P M class) (t d z j k v y set))
 			#"((lpoIs d z (yb_bv u1) v /\ lpt_branch t d z k j) /\ (v = u1 /\ lpm_does P M d k y \/ v = mz /\ lpm_does P M d j y)) -> t = ll_run d k /\ lpm_does P M d k y \/ t = ll_run d j /\ lpm_does P M d j y"
 			(proof (by decide lpm_does (through lpxIsTrue lpxIsFalse) (same lptAtC lpoIsC))))
-		(theorem F lpxBranch ((Q P M class) (x y e t set)) (goes "lpjBranch")
+		(theorem F lpxBranch ((Q O P M class) (x y e t set)) (goes "lpjBranch")
 			(with-dummies (b1)
 				(open 'anl
 					(list '(d0 z0 j0 k0 v0)
@@ -90,30 +90,4 @@
 							`(iand ,(fst out)
 								,(stays `(Lsyl (eor (lpkRun xSetS xSetS) (lpkRun xSetS xSetS)) (Lsyl lpxBranchPick (iand (iand ,(fst (snd 'anr)) ,(snd out)) ,(snd (snd 'anr))))))))))))
 
-		# -- In a group in a spine
-		(def F local lpxNext ((P M D F J B G C class) (v w set)) wff #"lpr_value M v w -> lpm_does P M (yb_set D F (pr ll_value v)) J (lm_ev B G (pr (lm_kRest w) C))")
-		(def F local lpxNexts ((P M D F J B G C class) (dummy v w set)) wff #"A. v A. w lpxNext P M D F J B G C v w")
-		(theorem F lpxNextC ((P M D F J B G C class) (v w y z set)) #"v = y /\ w = z -> (lpxNext P M D F J B G C v w <-> lpxNext P M D F J B G C y z)" (proof (by congr)))
-		(theorem F lpxNextAt ((P M D F J B G C class) (y z set)) #"lpxNexts P M D F J B G C -> lpxNext P M D F J B G C y z" (use-all '(v1 w1) '(y z) 'lpxNextC))
-		(theorem F lpxSetC ((D F V W class)) #"V = W -> yb_set D F V = yb_set D F W" (proof (by congr)))
-		(theorem F lpxAll ((Q S T class) (bound s set) (hs #"xSet S")) #"S = T -> lpuTo Q S T" '(mpbid (Lsyl lpuToC (iand (La1i mEqId) Lid)) (La1i (lpkHere hs))))
-		(theorem F lpxLet ((Q P M class) (x y e t set)) (goes "lpjLet")
-			(with-dummies (z8 v8 w8)
-				(open 'anl
-					(list '(d0 f0 o0 j0 e0 s0 g0 a0 h0 b0 m0 c0)
-						(let ((out `(Lsyl lptLetOut (iand ,(fst 'anr) ,(snd (up 1))))))
-							`(iand ,(fst out)
-								,(open (snd out)
-									(list '(v1)
-										(let* ((held (snd (at 2 1))) (rest (snd (snd held))))
-											`(!! opsUse c1 (La1i ,(tset '((2 b0 . m0) . c0)))
-												,(open `(Lsyl lpyMade (iand
-															(Lsyl lpoOut (iand (iand ,(down (fst held)) ,(down (fst (snd held)))) ,(fst (at 2 1))))
-															(Lsyl (!! lpxAll s1 xSetS) ,(tr (down (fst rest)) `(Lsyl lpyEvKC ,(sym 'anr))))))
-													(list '(z1 w1)
-														(let ((to '(0 b0 m0 (3 . w1) . c0)))
-															`(Lsyl (lpkMeet ,(tset to)) (iand
-																(Lsyl lpuRtArg (iand (mpbid (Lsyl lpuToC (iand ,refl (Lsyl lpkRtC ,(at 2 1)))) ,(snd (snd 'anr))) ,refl))
-																(Lsyl (lpkRunTo ,(after 'xSetS) xSetS ,(tset to)) (iand ,(snd (at 3 1))
-																	(mpbird (Lsyl lpaDoesC (iand (Lsyl lpxSetC ,(fst 'anr)) (iand ,refl ,refl)))
-																		(Lmpd ,(fst (snd 'anr)) (Lsyl lpxNextAt ,(downs 2 (snd rest))))))))))))))))))))))))
+		(theorem F lpxAll ((Q O S T class) (bound s set) (hs #"xSet S")) #"S = T -> lpuTo Q O S T" '(mpbid (Lsyl lpuToC (iand (La1i mEqId) Lid)) (La1i (lpkHere hs))))))
