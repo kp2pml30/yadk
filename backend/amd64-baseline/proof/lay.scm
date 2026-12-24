@@ -184,20 +184,21 @@
 					(tr `(Lsyl abs_appCons (iand (Lmpd (sylc sx_isList_Cons ,h ,(at 3 2)) (Lsyl sx_isListSized ,(up 3))) (iand (Lsyl sxx_elSet ,h) (iand ,(set-of (at 3 2)) ,nil))))
 						`(sylc sx_Cons_eq ,same ,(ih 'abg_appNilCg 3))))))
 		# the number M of H, its address Q, the octets X before its code and Y after it
-		(def F local abg_put ((L B A H N P K M Q X Y class)) wff
-			(string-append #"((sx_isNat M /\ natv M = pAdd (natv N) (natv (list_len A))) /\ (sx_isNat Q /\ natv Q = pAdd (natv P) (natv (list_len X)))) /\ "
+		(def F local abg_put ((L B I H N P K M Q X Y class)) wff
+			(string-append #"((sx_isNat M /\ natv M = pAdd (natv N) I) /\ (sx_isNat Q /\ natv Q = pAdd (natv P) (natv (list_len X)))) /\ "
 				#"(((ab_quad_at (sx_arg2 (bl_lay (bl_all_sizes B) N P K)) M = ab_quad Q /\ abg_rises (sx_arg2 (bl_lay (bl_all_sizes B) N P K)) N M Q) /\ "
 					#"natv (sx_arg1 (bl_lay (bl_all_sizes B) N P K)) = pAdd (pAdd (natv Q) (natv (bl_total (abg_own H)))) (natv (list_len Y))) /\ "
 				#"(((sx_isList sxt_Nat X /\ sx_isList sxt_Nat Y) /\ (abs_lb L -> sx_isList abs_byte X /\ sx_isList abs_byte Y)) /\ "
 				"bl_blocks B (bl_all_sizes B) L P = list_append X (list_append (abg_text H L Q) Y)))"))
-		(theorem F abg_putCg ((L B A H N P K M Q X Y D E G J class))
-			#"(M = D /\ Q = E) /\ (X = G /\ Y = J) -> (abg_put L B A H N P K M Q X Y <-> abg_put L B A H N P K D E G J)" '(:steps (by congr)))
-		(def F local abg_puts ((L B A H N P K class) (dummy s set)) wff (string-append "E. s abg_put L B A H N P K" (fold string-append "" (map (λ (e) (string-append " " e)) tuple))))
-		(theorem F abg_putsI ((L B A H N P K M Q X Y class)) #"abg_put L B A H N P K M Q X Y -> abg_puts L B A H N P K"
+		(theorem F abg_putCg ((L B I H N P K M Q X Y D E G J class))
+			#"(M = D /\ Q = E) /\ (X = G /\ Y = J) -> (abg_put L B I H N P K M Q X Y <-> abg_put L B I H N P K D E G J)" '(:steps (by congr)))
+		(def F local abg_puts ((L B I H N P K class) (dummy s set)) wff (string-append "E. s abg_put L B I H N P K" (fold string-append "" (map (λ (e) (string-append " " e)) tuple))))
+		(theorem F abg_putsCg ((L B C I J H N P K class)) #"B = C /\ I = J -> (abg_puts L B I H N P K <-> abg_puts L C J H N P K)" '(:steps (by congr)))
+		(theorem F abg_putsI ((L B I H N P K M Q X Y class)) #"abg_put L B I H N P K M Q X Y -> abg_puts L B I H N P K"
 			(pack 'abg_putCg (pth 'anl 'anl 'anl) (pth 'anl 'anr 'anl) (pth 'anr 'anr 'anl 'anl 'anl) (pth 'anr 'anr 'anl 'anl 'anr)))
 		(theorem F abg_putStep ((L A H C N P K M Q J X R S V Y class))
 			(string-append #"(((sx_isList sxt_BBlock A /\ sx_isList sxt_BBlock C) /\ (H e. sxt_BBlock /\ sx_isLabels L)) /\ abg_walked L (sx_Cons H C) A N P K M Q J X) /\ "
-				#"abg_walked L sx_Nil C (nat_inc M) (nat_add Q (bl_total (abg_own H))) (ab_label J M (ab_quad Q)) R S V Y -> abg_put L (list_append A (sx_Cons H C)) A H N P K M Q X Y")
+				#"abg_walked L sx_Nil C (nat_inc M) (nat_add Q (bl_total (abg_own H))) (ab_label J M (ab_quad Q)) R S V Y -> abg_put L (list_append A (sx_Cons H C)) (natv (list_len A)) H N P K M Q X Y")
 			(let* ((c (pth 'anl 'anl 'anl 'anr)) (h (pth 'anl 'anl 'anr 'anl)) (l (pth 'anl 'anl 'anr 'anr)) (one (λ steps (apply pth (append '(anl anr) steps)))) (two (λ steps (apply pth (cons 'anr steps))))
 					(m (one 'anl 'anl 'anl)) (q (one 'anl 'anr 'anl)) (j (one 'anr 'anl 'anl 'anl)) (all `(sylc sx_isList_Cons ,h ,c)) (total `(Lsyl bl_totalTy (Lsyl abg_ownTy ,h))) (quad `(Lsyl ab_quadTy ,q))
 					(next (list `(Lsyl nat_incTy ,m) `(sylc nat_addTy ,q ,total) `(sxn_syl3 ab_labelTy ,j ,m ,quad)))
@@ -221,11 +222,41 @@
 							,(tr (one 'anr 'anr 'anr 'anr) `(sylc list_appendEq ,same ,(tr (mp* 'bl_blocksEq same sizes same same) (mp* 'abg_blocksCons all sizes-ty (set-of l) (set-of q))
 								`(sylc list_appendEq ,same ,rest)))))))))
 		(theorem F abg_putAt ((L A H C N P K class))
-			#"((sx_isList sxt_BBlock A /\ sx_isList sxt_BBlock C) /\ (H e. sxt_BBlock /\ sx_isLabels L)) /\ (sx_isNat N /\ (sx_isNat P /\ sx_isLabels K)) -> abg_puts L (list_append A (sx_Cons H C)) A H N P K"
+			#"((sx_isList sxt_BBlock A /\ sx_isList sxt_BBlock C) /\ (H e. sxt_BBlock /\ sx_isLabels L)) /\ (sx_isNat N /\ (sx_isNat P /\ sx_isLabels K)) -> abg_puts L (list_append A (sx_Cons H C)) (natv (list_len A)) H N P K"
 			(let* ((a (pth 'anl 'anl 'anl)) (c (pth 'anl 'anl 'anr)) (h (pth 'anl 'anr 'anl)) (l (pth 'anl 'anr 'anr)) (in (λ (p) `(Lsyl ,p anl)))
 					(m (pth 'anr 'anl 'anl 'anl)) (q (pth 'anr 'anl 'anr 'anl)) (j (pth 'anr 'anr 'anl 'anl 'anl)) (total `(Lsyl bl_totalTy (Lsyl abg_ownTy ,(in h)))))
 				`(Lmpd (Lsyl abg_walk (iand (iand (iand (sylc sx_isList_Cons ,h ,c) ,l) ,a) anr))
 					(!! abs_lfExl s (exp (Lmpd
 						(Lsyl abg_walk (iand (iand (iand ,nil-t ,(in l)) ,(in c)) (iand (Lsyl nat_incTy ,m) (iand (sylc nat_addTy ,q ,total) (sxn_syl3 ab_labelTy ,j ,m (Lsyl ab_quadTy ,q))))))
 						(!! abs_lfExl t (exp (Lsyl abg_putsI (Lsyl abg_putStep (iand (Lsyl (iand (Lsyl anl anl) anr) anl) anr)))))))))))
+		(theorem F abg_elemPut ((L B N P K class) (bound i set) (h set))
+			#"((sx_isList sxt_BBlock B /\ sx_isLabels L) /\ (sx_isNat N /\ (sx_isNat P /\ sx_isLabels K))) /\ pr i h e. sxd_elems B -> abg_puts L B i h N P K"
+			(let ((b (pth 'anl 'anl 'anl)) (in (λ (p) `(Lsyl ,p anl))))
+				`(Lmpd (Lsyl (imp (!! abs_splitAt i a c)) (iand ,b anr)) (!! abs_lfExl a (!! abs_lfExl c (exp (mpbird (Lsyl abg_putsCg (iand ,(pth 'anr 'anl 'anl) (Lsyl Teqcom ,(pth 'anr 'anl 'anr))))
+					(Lsyl abg_putAt (iand (iand ,(pth 'anr 'anr) (iand ,(in `(Lsyl (imp (!! abs_elTy i)) (iand ,b anr))) ,(pth 'anl 'anl 'anl 'anr))) ,(pth 'anl 'anl 'anr))))))))))
+
+		# -- 1 element at a number
+
+		(theorem F abg_lenAppCg ((A X Y class))
+			#"X = Y -> (natv (list_len (list_append X A)) = pAdd (natv (list_len X)) (natv (list_len A)) <-> natv (list_len (list_append Y A)) = pAdd (natv (list_len Y)) (natv (list_len A)))" '(:steps (by congr)))
+		(define (blocks-len ty) `(sylc list_lenTy ,ty (La1i sxt_BBlockSized)))
+		(define (cons-len all r) (tr `(Lsyl natvEq (Lsyl abg_blockCons ,all)) `(Lsyl sxa_incV ,(blocks-len r))))
+		(theorem F abg_lenApp ((A X class)) #"sx_isList sxt_BBlock A -> sx_isList sxt_BBlock X -> natv (list_len (list_append X A)) = pAdd (natv (list_len X)) (natv (list_len A))"
+			(let* ((a (up 3)) (h `(Lsyl sx_elOf ,(at 3 1))) (r (at 3 2)) (all `(sylc sx_isList_Cons ,h ,r)) (ra (app-ty r a)) (n (λ (t) (num (blocks-len t)))))
+				(by-list 'abg_lenAppCg
+					(tr `(Lsyl natvEq (Lsyl list_lenEq (Lsyl abs_appNilT ,(set-of 'Lid)))) (sym (tr '(Lsyl Taddeq1 (La1i abg_lenNil)) `(Dadd01 ,(n 'Lid)))))
+					(tr `(Lsyl natvEq (Lsyl list_lenEq ,(app-cons all h r (set-of a)))) (cons-len `(sylc sx_isList_Cons ,h ,ra) ra) `(Lsyl Tsuceq ,(ih 'abg_lenAppCg 3))
+						(sym (tr `(Lsyl Taddeq1 ,(cons-len all r)) `(DaddS1 ,(n r) ,(n a))))))))
+		(theorem F abg_noMore ((A B class)) #"pNat A /\ pNat B -> ~ A = pAdd A (ms B)" (proof (by lia)))
+		(theorem F abg_longer ((A H X class)) #"sx_isList sxt_BBlock A /\ (H e. sxt_BBlock /\ sx_isList sxt_BBlock X) -> ~ natv (list_len A) = natv (list_len (list_append A (sx_Cons H X)))"
+			(let ((all `(Lsyl (imp sx_isList_Cons) anr)) (x (pth 'anr 'anr)))
+				`(mtbird (Lsyl Teqeq2 ,(tr `(sylc abg_lenApp ,all anl) `(Lsyl Taddeq2 ,(cons-len all x)))) (Lsyl abg_noMore (iand ,(num (blocks-len 'anl)) ,(num (blocks-len x)))))))
+		(theorem F abg_elemOne ((B class) (bound i set) (g h set)) #"sx_isList sxt_BBlock B /\ (pr i g e. sxd_elems B /\ pr i h e. sxd_elems B) -> g = h"
+			(let* ((split (λ (side . names) `(Lsyl (imp (!! abs_splitAt i ,@names)) (iand anl ,side)))) (el (λ (side) `(Lsyl (imp (!! abs_elTy i)) (iand anl ,side))))
+					(in (λ (p n) `(Lsyl ,p ,(up n)))) (one (λ steps (apply pth (append '(anl anr) steps)))) (two (λ steps (apply pth (cons 'anr steps))))
+					(both (tr (one 'anl 'anr) (sym (two 'anl 'anr))))
+					(beside (λ (short h long eq) `(!! abs_lfExl x (exp (sylc absurd (Lsyl abg_longer (iand ,(in short 1) (iand ,(in h 1) ,(pth 'anr 'anr)))) ,(tr (in eq 1) `(Lsyl natvEq (Lsyl list_lenEq ,(pth 'anr 'anl))))))))))
+				`(Lmpd ,(split (pth 'anr 'anl) 'a 'c) (!! abs_lfExl a (!! abs_lfExl c (exp (Lmpd (Lsyl ,(split (pth 'anr 'anr) 'b 'd) anl) (!! abs_lfExl b (!! abs_lfExl d (exp
+					(Lmpd ,(mp* '(!! abs_lfTri e x y) (one 'anr 'anl) (one 'anr 'anr) (two 'anr 'anl) (two 'anr 'anr) (in (el (pth 'anr 'anl)) 2) (in (el (pth 'anr 'anr)) 2) (tr (sym (one 'anl 'anl)) (two 'anl 'anl)))
+						(eord (eord ,(beside (one 'anr 'anl) (in (el (pth 'anr 'anl)) 2) 'b both) (a1i Lid)) ,(beside (two 'anr 'anl) (in (el (pth 'anr 'anr)) 2) 'a (sym both))))))))))))))
 ))
