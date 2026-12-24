@@ -1,28 +1,33 @@
 import "scanning.mm0";
 import "clearing.mm0";
+import "outside.mm0";
+import "done.mm0";
+import "least.mm0";
 import "state.mm0";
 --| What a collection starts from: the objects `I` from `O` to `P`, the free part up to `Q`, the other half 0, and `R` roots at `X`, of
 --| the contents `Z`
 def cgm_ready (U L C S A I B O P Q T X R Z: class) (.n: set): wff = $
-  ((cgm_halves C S B O P Q T /\ (~ paLT Q P /\ E. n (mem_raw_readable U O n /\ pAdd O n = P))) /\
+  ((cgm_halves C S B O P Q T /\ ((pNat Q /\ ~ paLT Q P) /\ E. n (mem_raw_readable U O n /\ pAdd O n = P))) /\
     (cgm_page U S B O Q T /\ cgc_rest U L C A I O P)) /\
   ((X = pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1)))))) /\ cgc_word U (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (pMul u8 R)) /\
     ((pNat R /\ cgc_fills Z R) /\ (obl_within X (pAdd (pMul u8 R) u8) B u10000 /\ cgc_unsent U L A X Z mz))) $;
 --| What it ends with at `u`: the objects are `i`, by the names `f`, and lie from `T` to `g`; the roots have their addresses; all else
---| of both halves is 0, and the other places are as in `W`, but for the roots and the word behind them
-def cgm_collected (M W L C S A I O P T X R Z u g: class) (.w .f .i .a .k .l .m: set): wff = $ E. w E. f E. i E. a (
+--| of both halves is 0, and the other places are as in `W`, but for the roots and the word behind them. The page can still be read, and
+--| the copies take no more than the objects did
+def cgm_collected (M W L C S A I B O P T X R Z u g: class) (.w .f .i .a .k .l .m .n: set): wff = $ E. w E. f E. i E. a (
   (cgm_both M W O P T (pAdd T S) X (pAdd (pMul u8 R) u8) u w /\ ((cgf_heap f I i /\ cgc_addrs i a) /\ cgc_rest w L C a i T g)) /\
   (((cgm_words T g /\ E. m (mem_raw_readable w T m /\ pAdd T m = g)) /\ cgc_sent w L f X Z R) /\
-    (E. k (obl_space w g k /\ pAdd g k = pAdd T S) /\ E. l (obl_space w O l /\ pAdd O l = P)))) $;
+    ((E. k (obl_space w g k /\ pAdd g k = pAdd T S) /\ E. l (obl_space w O l /\ pAdd O l = P)) /\
+      (mem_raw_readable w B u10000 /\ E. n (pAdd O n = P /\ ~ paLT (pAdd T n) g))))) $;
 def cgm_passes (P0 L0 N0 C S: class): wff = $ (cgr_has P0 L0 N0 (natv N0) (cg_begin S N0) /\
     cgr_has P0 L0 N0 (natv (nat_add N0 (sx_B1 sx_Z))) (cg_slots C N0)) /\
   (cgr_has P0 L0 N0 (natv (nat_add N0 (sx_B0 (sx_B1 sx_Z)))) (cg_octets N0) /\
     (cgr_has P0 L0 N0 (natv (nat_add N0 (sx_B1 (sx_B1 sx_Z)))) (cg_scan N0) /\
       cgr_has P0 L0 N0 (natv (nat_add N0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (cg_clear N0))) $;
 --| From the first block of the collector to the one behind the loops. `W2` is `W` with 0 at `Q`
-theorem cgm_collects (P0 L0 R0 N0 C S M W W2 L A I B O P Q T X R Z: class) (b u: set) {v g: set}:
+theorem cgm_collects (P0 L0 R0 N0 C S M W W2 L A I B O P Q T X R Z: class) (b u: set) {v g: set} (hW: $ xSet W $) (hI: $ xSet I $):
   $ ((cgm_passes P0 L0 N0 C S /\ ((sx_isNat S /\ sx_isNat C) /\ yb_bits u40 (natv C))) /\
       ((obl_split u M W /\ cgm_ready W L (natv C) (natv S) A I B O P Q T X R Z) /\ mem_raw_storeRel W Q u8 mz W2)) /\
-    A. v A. g (cgm_collected M W2 L (natv C) (natv S) A I O P T X R Z v g ->
+    A. v A. g (cgm_collected M W2 L (natv C) (natv S) A I B O P T X R Z v g ->
       cgr_ok P0 L0 R0 (natv (nat_add N0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))) v (sxd_from1 (cgr_w B (cgr_w g mz))) b) ->
   cgr_ok P0 L0 R0 (natv N0) u (sxd_from1 (cgr_w P (cgr_w Q mz))) b $;

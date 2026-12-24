@@ -1,0 +1,11 @@
+import "cells.mm0";
+import "../../object/proof/fresh.mm0";
+--| A window of the arena `W` that no object uses goes to the memory `N` beside it: `V` is `W` without it, and `U` is `N` with it
+def cga_moved (W N A K V U: class): wff = $ V = seq_write W A mz K /\ U = seq_write N A (bytes_slice W A K) K $;
+--| The memory `M` of the output stays split, and that of the ghost, `N`, has the window beside the program's `H`
+theorem cga_movedSplit (M N W A K V U: class): $ obl_split M N W /\ (pNat A /\ mem_raw_readable W A K) ->
+  cga_moved W N A K V U -> obl_split M U V $;
+theorem cga_movedBeside (M N W H E A K V U: class): $ (obl_split M N W /\ obl_split N H E) /\ (pNat A /\ mem_raw_readable W A K) ->
+  cga_moved W N A K V U -> obl_split U H (seq_write E A (bytes_slice W A K) K) $;
+theorem cga_movedSets (W N A K: class) {v u: set} (hW: $ xSet W $) (hN: $ xSet N $):
+  $ pNat A /\ mem_raw_readable W A K -> E. v E. u cga_moved W N A K v u $;

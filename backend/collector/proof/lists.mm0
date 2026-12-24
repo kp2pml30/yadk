@@ -1,0 +1,33 @@
+import "puts.mm0";
+import "places.mm0";
+--| The value of `H` at a position is in `G`, under a name that is further by `I`, if that is above 3
+def cgv_names (G I H: class) (.j .k .v: set): wff = $
+  A. j A. k A. v ((pNat j /\ k = pAdd I j) /\ (pr j v e. H /\ paLT (Tb1 u1) k) ->
+    paLT k (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) /\ pr k v e. G) $;
+--| `F` is below `Y` at all positions before `D` with a type in `Q`
+def cgv_behind (Q T F D Y: class) (.j .t .x: set): wff = $
+  A. j A. t A. x ((pNat j /\ paLT j D) /\ ((pr j t e. T /\ t e. Q) /\ pr j x e. F) -> pNat x /\ paLT x Y) $;
+--| Those of `S` that have the words of the values before the position `D`
+def cgv_upto (S X Q T F H D: class) (.u .j .t .x .v .w: set): class = $ {u | u e. S /\
+  A. j A. t A. x A. v A. w ((pNat j /\ paLT j D) /\ ((pr j t e. T /\ t e. Q) /\ (pr j x e. F /\ pr j (pr v w) e. H)) ->
+    mem_raw_loadRel u (pAdd X (pMul u8 x)) u8 w)} $;
+--| The words with types in `Q` of the values `H` go to the page `B` from its word `C` on, which is at `X`, and `E` is behind them
+def cgv_frame (P L G S B C X E I Q T F H: class): wff = $
+  ((yb_layout P L /\ cgv_page B) /\ (cgv_open S B C /\ ((pNat C /\ X = pAdd B (pMul u8 C)) /\ (pNat E /\ paLT E u2000)))) /\
+  ((abp_ybMap T /\ cgr_rank Q T F) /\ (cgr_values P L T H /\ (pNat I /\ cgv_names G I H))) $;
+--| The next position is `D`, the value there has the name `A`, and its word is to be `Y` in the list, `K` in the page
+def cgv_here (C I Q T F D A Y K: class): wff = $
+  ((pNat D /\ (sx_isNat A /\ (natv A = pAdd I D /\ paLT (Tb1 u1) (natv A)))) /\ (pr D Y e. F /\ (pNat Y /\ K = pAdd C Y))) /\ cgv_behind Q T F D Y $;
+--| The types `N` are left
+def cgv_state (G S B C X E I Q T F H N U M D A Y K: class): wff = $
+  (cgv_here C I Q T F D A Y K /\ (cgr_tail (yod_ty N) T D /\ ~ paLT E (pAdd K (natv (list_len N))))) /\
+  (U e. cgv_upto S X Q T F H D /\ cgv_env G M (pAdd B (pMul u8 K))) $;
+def cgv_anysGo (P L R G S B C X E I T F H J O N: class) (.d .a .y .k .u .m: set): wff = $ A. d A. a A. y A. k A. u A. m (
+  cgv_state G S B C X E I cgr_isAny T F H N u m d a y k -> cgr_goes P L R u m (sxd_term (cg_anys N a J)) O) $;
+def cgv_othersGo (P L R G S B C X E I T F H J O N: class) (.d .a .y .k .u .m: set): wff = $ A. d A. a A. y A. k A. u A. m (
+  cgv_state G S B C X E I cgr_notAny T F H N u m d a y k -> cgr_goes P L R u m (sxd_term (cg_others N a J)) O) $;
+--| A list of values is written if all goes on well behind it
+theorem cgv_anysAll (P L R G S B C X E I T F H J N: class) (c: set): $ (cgv_frame P L G S B C X E I cgr_isAny T F H /\ sx_isBTerm J) /\
+  cgv_anysGo P L R G S B C X E I T F H J c sx_Nil -> sx_isList sxt_OTy N -> cgv_anysGo P L R G S B C X E I T F H J c N $;
+theorem cgv_othersAll (P L R G S B C X E I T F H J N: class) (c: set): $ (cgv_frame P L G S B C X E I cgr_notAny T F H /\ sx_isBTerm J) /\
+  cgv_othersGo P L R G S B C X E I T F H J c sx_Nil -> sx_isList sxt_OTy N -> cgv_othersGo P L R G S B C X E I T F H J c N $;

@@ -1,0 +1,17 @@
+import "aims.mm0";
+--| The jumps of `aims` as code, in an environment `h` that has the names of the program as `g` with fewer addresses, `A`. To the 1st
+--| target with the object `o` at the name `O`, and the start of the free part at `F`
+theorem cgt_madeTo (X Y Z R D L A N F O: class) (w m h i n g v u p q k c o j: set):
+  $ (((cgm_matched X Y Z /\ yb_layout Z D) /\ obl_fitsEnv g) /\ (obl_store m n i L v p q /\ cgm_extra w L (natv (sx_arg1 R)) (natv (sx_arg2 R)) v i p q)) /\
+      ((((obl_env L A g h u q /\ obl_more A v) /\ obl_entry v o o) /\ (yb_at h (natv F) (yb_bv u40) p /\ yb_at h (natv O) (yb_bv u40) o)) /\
+        (((sx_isNat N /\ (sx_isNat F /\ sx_isNat O)) /\ natv O = ms (ms k)) /\
+          ((obl_avoid (sxd_nats c) k /\ sx_isList sxt_Nat c) /\ (yb_argsOk g (sxd_from1 (sxd_from1 (sxd_nats c))) /\
+            yo_enters (yod_prog X) (natv N) (yo_newArgs g (sxd_from1 (sxd_from1 (sxd_nats c))) mz) j)))) ->
+    cgr_goes Z D (cgm_at R Y L w) m h (sxd_term (ol_made N F O c)) (yo_state i n (yo_newArgs g (sxd_from1 (sxd_from1 (sxd_nats c))) o) j) $;
+--| To the 2nd
+theorem cgt_failTo (X Y Z R D L N: class) (w m h i n g v p q c j: set):
+  $ (((cgm_matched X Y Z /\ yb_layout Z D) /\ obl_fitsEnv g) /\ ((obl_store m n i L v p q /\ obl_env L v g h p q) /\
+      cgm_extra w L (natv (sx_arg1 R)) (natv (sx_arg2 R)) v i p q)) /\
+      ((sx_isNat N /\ sx_isList sxt_Nat c) /\ (yb_argsOk g (sxd_from1 (sxd_nats c)) /\
+        yo_enters (yod_prog X) (natv N) (yb_args g (sxd_from1 (sxd_nats c))) j)) ->
+    cgr_goes Z D (cgm_at R Y L w) m h (sxd_term (ol_fail N c)) (yo_state i n (yb_args g (sxd_from1 (sxd_nats c))) j) $;
