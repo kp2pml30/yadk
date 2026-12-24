@@ -1,0 +1,6 @@
+import "housed.mm0";
+--| The object 0 has no octets
+def cgd_void (I: class) (.o .k .r .b .s .d: set): wff = $ A. o A. k A. r A. b A. s A. d (yo_has I o k r b s d -> o = mz -> d = mz) $;
+--| What `obl_store` asks of an arena, for the objects from `T` to `G` with the `N` free places behind them
+theorem cgd_heapOf (Y L C A I T G N: class): $ (cgc_rest Y L C A I T G /\ obl_space Y G N) /\ (cgd_void I /\ pNat T) ->
+  obl_heap (cgd_part Y (cgd_held I G N)) L A I G N $;

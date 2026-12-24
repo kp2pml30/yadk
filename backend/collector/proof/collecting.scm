@@ -12,6 +12,7 @@
 		(prefix (only (backend collector proof clearing) F) backend/collector/proof/clearing:)
 		(prefix (only (backend collector proof outside) F) backend/collector/proof/outside:)
 		(prefix (only (backend collector proof done) F) backend/collector/proof/done:)
+		(prefix (only (backend collector proof least) F) backend/collector/proof/least:)
 		(prefix (only (backend collector proof state) F) backend/collector/proof/state:))
 	(export F)
 	(begin
@@ -20,6 +21,7 @@
 		(import-unit F backend/collector/proof/clearing:F)
 		(import-unit F backend/collector/proof/outside:F)
 		(import-unit F backend/collector/proof/done:F)
+		(import-unit F backend/collector/proof/least:F)
 		(import-unit F backend/collector/proof/state:F)
 		(define str string-append)
 		(define eight `(La1i ,(bkM-nat 8)))
@@ -53,17 +55,18 @@
 		(define collected-body (str
 			#"((cgm_both M W O P T (pAdd T S) X (pAdd (pMul u8 R) u8) u w /\ ((cgf_heap f I i /\ cgc_addrs i a) /\ cgc_rest w L C a i T g)) /\ "
 				#"(((cgm_words T g /\ E. m (mem_raw_readable w T m /\ pAdd T m = g)) /\ cgc_sent w L f X Z R) /\ "
-					#"(E. k (obl_space w g k /\ pAdd g k = pAdd T S) /\ E. l (obl_space w O l /\ pAdd O l = P))))"))
-		(def F cgm_collected ((M W L C S A I O P T X R Z u g class) (dummy w f i a k l m set)) wff (str "E. w E. f E. i E. a " collected-body))
-		(theorem F cgu_collectedI ((M W L C S A I O P T X R Z u g class) (bound w f i a k l m set)) (str collected-body " -> cgm_collected M W L C S A I O P T X R Z u g") (ex '(w f i a) 'Lid))
+					#"((E. k (obl_space w g k /\ pAdd g k = pAdd T S) /\ E. l (obl_space w O l /\ pAdd O l = P)) /\ "
+						#"(mem_raw_readable w B u10000 /\ E. n (pAdd O n = P /\ ~ paLT (pAdd T n) g)))))"))
+		(def F cgm_collected ((M W L C S A I B O P T X R Z u g class) (dummy w f i a k l m n set)) wff (str "E. w E. f E. i E. a " collected-body))
+		(theorem F cgu_collectedI ((M W L C S A I B O P T X R Z u g class) (bound w f i a k l m n set)) (str collected-body " -> cgm_collected M W L C S A I B O P T X R Z u g") (ex '(w f i a) 'Lid))
 		(def F cgm_passes ((P0 L0 N0 C S class)) wff (str
 			#"(cgr_has P0 L0 N0 (natv N0) (cg_begin S N0) /\ " has-slots #") /\ (" has-octets #" /\ (" has-scan #" /\ " has-clear "))"))
 
 		# --All is clear: the old half is 0, and the run is behind the loops
 		(define ended-body (str #"((cgm_kept W w O P T E mz mz /\ cgc_sent w L f D Z R) /\ cgm_words T g) /\ "
-			#"(((cgf_heap f H i /\ cgm_moved M w L C a i O P T g E v z) /\ cgu_held T g z) /\ E. l (obl_space z O l /\ pAdd O l = P))"))
-		(def F local cgu_ended ((M W L C H O P T E D Z R f g v class) (dummy w z i a l set)) wff (str "E. w E. z E. i E. a (" ended-body ")"))
-		(theorem F cgu_endedI ((M W L C H O P T E D Z R class) (bound f g v w z i a l set))
+			#"(((cgf_heap f H i /\ cgm_moved M w L C a i O P T g E v z) /\ cgu_held T g z) /\ (E. l (obl_space z O l /\ pAdd O l = P) /\ E. n (pAdd O n = P /\ ~ paLT (pAdd T n) g)))"))
+		(def F local cgu_ended ((M W L C H O P T E D Z R f g v class) (dummy w z i a l n set)) wff (str "E. w E. z E. i E. a (" ended-body ")"))
+		(theorem F cgu_endedI ((M W L C H O P T E D Z R class) (bound f g v w z i a l n set))
 			(str ended-body " -> cgu_ended M W L C H O P T E D Z R f g v") (ex '(w z i a) 'Lid))
 		(def F local cgu_onward ((P0 L0 R0 N0 M W L C H O P T E B D Z R k class) (dummy v g f set)) wff
 			(str "A. v A. g A. f (cgu_ended M W L C H O P T E D Z R f g v -> " (ok behind-at "v" "B" "g") ")"))
@@ -103,14 +106,14 @@
 						(mpbird (noteqd (Lsyl word_ltCongL ,(hv 'anr 'anl 'anl 'anr))) (Lsyl anr (Lsyl (!! cgm_free z) (Lsyl (!! cgi_free z) ,(inv 2)))))))
 						(iand (sylc pMulNat ,eight ,(fst (at 2 2))) ,(snd (at 2 2)))))))))))
 		(define clears "(cgu_tuples (cgm_clearing M w L C a i o p t s e) t s)")
-		(theorem F cgu_clearEnds ((P0 L0 R0 N0 M W L C Z class) (k set) (bound h f b o p t e x r s u w i a m v y z l g set))
-			(str #"(((obl_split u M w /\ mem_raw_readable w t m) /\ (pNat t /\ ~ paLT (pAdd t m) s)) /\ (((cgm_kept W w o p t e mz mz /\ cgc_sent w L f x Z r) /\ cgm_words t s) /\ cgf_heap f h i)) /\ "
+		(theorem F cgu_clearEnds ((P0 L0 R0 N0 M W L C Z class) (k set) (bound h f b o p t e x r s u w i a m v y z l g n set))
+			(str #"(((obl_split u M w /\ mem_raw_readable w t m) /\ (pNat t /\ ~ paLT (pAdd t m) s)) /\ (((cgm_kept W w o p t e mz mz /\ cgc_sent w L f x Z r) /\ cgm_words t s) /\ (cgf_heap f h i /\ E. n (pAdd o n = p /\ ~ paLT (pAdd t n) s)))) /\ "
 				#"cgu_onward P0 L0 R0 N0 M W L C h o p t e b x Z r k -> cgr_clearStops P0 L0 R0 N0 p b s " clears " k")
 			(let* ((tuple `(Lsyl (cgu_tupleE ,V ,(pS V n0)) anr)) (done `(Lsyl (!! cgm_clearDone z l) ,(fst tuple))) (g (λ path (apply pth (cons (up 2) path)))) (moved (fst (at 2 2))))
 				(all '(v y) `(exp (iand ,(fst done) ,(uses '(z) (snd done)
-					(mps '(!! cgu_onwardAt v s f) (g 'anr) `(Lsyl (!! cgu_endedI f s v w z i a l) (iand ,(g 'anl 'anr 'anl) (iand
-						(iand (iand ,(g 'anl 'anr 'anr) ,moved) (Lsyl cgu_heldEnd (iand ,(g 'anl 'anl) (iand ,(pth `(Lsyl (!! cgv_movedE g) ,moved) 'anl 'anl) (Lsyl ,(snd tuple) anl)))))
-						,(snd (at 2 2))))))))))))
+					(mps '(!! cgu_onwardAt v s f) (g 'anr) `(Lsyl (!! cgu_endedI f s v w z i a l n) (iand ,(g 'anl 'anr 'anl) (iand
+						(iand (iand ,(g 'anl 'anr 'anr 'anl) ,moved) (Lsyl cgu_heldEnd (iand ,(g 'anl 'anl) (iand ,(pth `(Lsyl (!! cgv_movedE g) ,moved) 'anl 'anl) (Lsyl ,(snd tuple) anl)))))
+						(iand ,(snd (at 2 2)) ,(g 'anl 'anr 'anr 'anr))))))))))))
 		(theorem F cgu_clearRunC ((P0 L0 R0 N0 X1 X2 X3 V0 A class) (k u x a c set))
 			(str #"a = u /\ c = x -> ((pr a (pr c A) e. V0 -> " (ok clear-at "a" "X1" "X2" "X3" "c") ") <-> (pr u (pr x A) e. V0 -> " (ok clear-at "u" "X1" "X2" "X3" "x") "))") (proof (by congr)))
 		(theorem F cgu_clearRun ((P0 L0 R0 N0 X1 X2 X3 V0 A class) (k u x set) (bound a c set))
@@ -127,9 +130,9 @@
 				(all '(u s) (elim '(w f) (uses '(i a) `(Lsyl (!! cgc_done i a) ,(inv 1)) (uses '(j) (g 2 'anr 'anl) (uses '(n m) `(Lsyl (!! cgu_halvesE n m) (Lsyl cgi_halves ,(inv 3)))
 					(let* ((facts `(iand (iand (iand (iand ,(split 4) ,(hv 'anr 'anr 'anl 'anr)) (iand ,(hv 'anl 'anr 'anl)
 								(mpbird (noteqd (Lsyl word_ltCongL ,(hv 'anr 'anl 'anl 'anr))) (Lsyl anr (Lsyl (!! cgm_free z) (Lsyl (!! cgi_free z) ,(inv 4)))))))
-								(iand (iand (iand ,(pth (st 4) 'anl 'anl 'anr) ,(pth (st 4) 'anl 'anr 'anr)) ,(snd (st 4))) ,(fst (at 4 2)))) ,(g 4 'anr 'anr)))
+								(iand (iand (iand ,(pth (st 4) 'anl 'anl 'anr) ,(pth (st 4) 'anl 'anr 'anr)) ,(snd (st 4))) (iand ,(fst (at 4 2)) (Lsyl (!! cgd_least n) ,(inv 4))))) ,(g 4 'anr 'anr)))
 							(turns `(Lsyl cgu_clearTurns (Lsyl cgm_clearTurns (iand ,(sides 4) (Lsyl (!! cgu_wordsPast d) (iand ,(hv 'anl 'anr 'anl) ,(snd (st 4))))))))
-							(loop (mps `(cgr_clearLoop ,V ,V ,V) `(iand ,(g 4 'anl 'anl) (iand (Lsyl (!! cgu_clearEnds h f b o p t e x r s u w i a m v y z l g) ,facts) ,turns)) (fst (at 4 3)))))
+							(loop (mps `(cgr_clearLoop ,V ,V ,V) `(iand ,(g 4 'anl 'anl) (iand (Lsyl (!! cgu_clearEnds h f b o p t e x r s u w i a m v y z l g n) ,facts) ,turns)) (fst (at 4 3)))))
 						(mps '(!! cgu_clearRun c d) loop `(Lsyl (!! cgu_clearStart h f o p t e x r s u w i a j d l n m z) (iand (iand ,(st 4) ,(at 4 2)) ,(at 4 3))))))))))))
 
 		# --Premises with names, ITEMS of (NAME . STATEMENT): their conjunction, the proof of 1 below D more facts, and all from PROOFS
@@ -177,10 +180,10 @@
 
 		# --The end of the roots: a 0 is stored behind them, and the next loop has no turn
 		(define window "(pAdd (pMul u8 R) u8)")
-		(def F local cgu_scans ((P0 L0 R0 N0 M W L C A H O P T E Q D Z R k class) (dummy v w f s set)) wff
-			(str "A. v A. w A. f A. s ((cgm_kept W w O P T E D " window #" /\ ((obl_split v M w /\ cgm_words T s) /\ (cgc_inv w L C A H f O P T E T mz T s /\ cgc_sent w L f D Z R))) -> " (ok scan-at "v" "P" "Q" "T" "s") ")"))
-		(theorem F cgu_scansAt ((P0 L0 R0 N0 M W L C A H O P T E Q D Z R class) (k set) (bound v w f s set))
-			(str "cgu_scans P0 L0 R0 N0 M W L C A H O P T E Q D Z R k -> (cgm_kept W w O P T E D " window #" /\ ((obl_split v M w /\ cgm_words T s) /\ (cgc_inv w L C A H f O P T E T mz T s /\ cgc_sent w L f D Z R))) -> "
+		(def F local cgu_scans ((P0 L0 R0 N0 M W L C A H B O P T E Q D Z R k class) (dummy v w f s set)) wff
+			(str "A. v A. w A. f A. s (((cgm_kept W w O P T E D " window #" /\ mem_raw_readable w B u10000) /\ ((obl_split v M w /\ cgm_words T s) /\ (cgc_inv w L C A H f O P T E T mz T s /\ cgc_sent w L f D Z R))) -> " (ok scan-at "v" "P" "Q" "T" "s") ")"))
+		(theorem F cgu_scansAt ((P0 L0 R0 N0 M W L C A H B O P T E Q D Z R class) (k set) (bound v w f s set))
+			(str "cgu_scans P0 L0 R0 N0 M W L C A H B O P T E Q D Z R k -> ((cgm_kept W w O P T E D " window #" /\ mem_raw_readable w B u10000) /\ ((obl_split v M w /\ cgm_words T s) /\ (cgc_inv w L C A H f O P T E T mz T s /\ cgc_sent w L f D Z R))) -> "
 				(ok scan-at "v" "P" "Q" "T" "s")) (inst '(v w f s)))
 		(define last-put (str #"((cgr_put a c y X8 d g l /\ cgr_sum g X9 n) /\ " (ok octets-at "d" "X1" "X2" "X3" "s" "g" "l" "n") ")"))
 		(def F local cgu_lastPut ((P0 L0 R0 N0 X1 X2 X3 X8 X9 a s c y k class) (dummy d g l n set)) wff (str "E. d E. g E. l E. n " last-put))
@@ -201,8 +204,8 @@
 		(define (root-facts-of c) `(
 			(split . "obl_split u M W") (page . "mem_raw_readable W b u10000") (b-high . "~ paLT u800000000000 (pAdd b u10000)") (sides . "cgm_sides b o p t e")
 			(m-nat . "pNat m") (m-is . "m = pAdd x (pMul u8 r)") (octets . ,has-octets) (r-nat . "pNat r") (fills . "cgc_fills Z r")
-			(within . "obl_within x (pAdd (pMul u8 r) u8) b u10000") (scans . ,(str "cgu_scans P0 L0 R0 N0 M W L " c " A h o p t e q x Z r k"))))
-		(define root-facts (root-facts-of "C0"))
+			(within . "obl_within x (pAdd (pMul u8 r) u8) b u10000") (scans . ,(str "cgu_scans P0 L0 R0 N0 M W L " c " A h b o p t e q x Z r k"))))
+		(define root-facts(root-facts-of "C0"))
 		(define (root-sweeps-of c) (str "(cgu_tuples (cgm_sweeping M W L " c " A h b o p t e t mz t b mz mz mz x x r mz Z) b (pAdd b u10000))"))
 		(define root-sweeps (root-sweeps-of "C0"))
 		(define root-names '(h f b o p t e q x r m s u w a c y v d g l n z))
@@ -229,7 +232,7 @@
 								`(!! opsUseNat g ,(sum 4) (!! opsUseNat l ,(sum 5) (!! opsUseNat n ,(sum 6) (Lsyl (!! cgu_lastPutI d g l n)
 									(iand (iand ,put (Lsyl cgu_sumNone (iand (iand (Lsyl indNatCv ,(fst (at 7 5))) ,same-end) (Lsyl cgu_bitsTo ,(next 7)))))
 										,(mps `(cgr_octetsEnd ,V ,V ,V ,V ,V ,V ,V ,V) `(iand ,(get 7 'octets) ,same-end)
-											(mps '(!! cgu_scansAt d v f s) (get 7 'scans) `(iand ,(snd v-both) (iand (iand ,(fst v-both) ,(st 7 'anr 'anr)) (iand ,inv ,sent))))))))))))))))))))
+											(mps '(!! cgu_scansAt d v f s) (get 7 'scans) `(iand (iand ,(snd v-both) (Lsyl cgu_heldPage (iand (Lsyl cgu_heldKeep (iand ,(held 7) (iand ,(m-nat 7) ,stored))) ,(b-nat 7)))) (iand (iand ,(fst v-both) ,(st 7 'anr 'anr)) (iand ,inv ,sent))))))))))))))))))))
 
 		# --The first tuple of the roots: nothing is copied, by the map `cgc_none`
 		(define sweeping "cgm_sweeping M W L C A I B O P T E X Y S J V N H Q D R K Z")
@@ -283,25 +286,27 @@
 					(Lsyl cgu_heldStart (iand (iand (iand ,(get 'split) ,(get 'page)) (iand ,b-nat (Lsyl cgu_notSelf ,half-end))) (iand ,page-size ,same))))))))
 
 		# --What a collection ends with, from the memory at the start of its last loop
-		(define (cont v g) (str "(cgm_collected M W2 L C S A h o p t x r Z " v " " g " -> " (ok behind-at v "b" g) ")"))
+		(define (cont v g) (str "(cgm_collected M W2 L C S A h b o p t x r Z " v " " g " -> " (ok behind-at v "b" g) ")"))
 		(def F local cgu_goesOn ((P0 L0 R0 N0 M W2 L C S A h b o p t x r Z k class) (dummy v g set)) wff (str "A. v A. g " (cont "v" "g")))
 		(theorem F cgu_goesOnAt ((P0 L0 R0 N0 M W2 L C S A h b o p t x r Z class) (k set) (bound v g set)) (str "cgu_goesOn P0 L0 R0 N0 M W2 L C S A h b o p t x r Z k -> " (cont "v" "g")) (inst '(v g)))
-		(theorem F cgu_endedE ((M W L C H O P T E D Z R class) (bound f g v w z i a l set))
+		(theorem F cgu_endedE ((M W L C H O P T E D Z R class) (bound f g v w z i a l n set))
 			(str "cgu_ended M W L C H O P T E D Z R f g v -> E. w E. z E. i E. a (" ended-body ")") 'Lid)
 		(theorem F cgu_bothC ((M W O P T E E2 D N u w class)) "E = E2 -> (cgm_both M W O P T E D N u w <-> cgm_both M W O P T E2 D N u w)" (proof (by congr)))
 		(theorem F cgu_freeC ((U G E E2 class) (bound k set)) #"E = E2 -> (E. k (obl_space U G k /\ pAdd G k = E) <-> E. k (obl_space U G k /\ pAdd G k = E2))" (proof (by congr)))
 		(define onward-facts `(
-			(kept . "cgm_kept W2 W o p t e x (pAdd (pMul u8 r) u8)") (sides . "cgm_sides b o p t e") (r-nat . "pNat r") (fills . "cgc_fills Z r")
+			(kept . "cgm_kept W2 W o p t e x (pAdd (pMul u8 r) u8)") (page . "mem_raw_readable W b u10000") (sides . "cgm_sides b o p t e") (r-nat . "pNat r") (fills . "cgc_fills Z r")
 			(within . "obl_within x (pAdd (pMul u8 r) u8) b u10000") (e-is . "e = pAdd t S") (cont . "cgu_goesOn P0 L0 R0 N0 M W2 L C S A h b o p t x r Z k")))
-		(theorem F cgu_onwardOf ((P0 L0 R0 N0 M W W2 L C S A Z class) (k set) (bound h b o p t e x r v g f w z i a l m c set))
+		(theorem F cgu_onwardOf ((P0 L0 R0 N0 M W W2 L C S A Z class) (k set) (bound h b o p t e x r v g f w z i a l m c n set))
 			(str (all-of onward-facts) " -> cgu_onward P0 L0 R0 N0 M W L C h o p t e b x Z r k")
 			(let* ((get (λ (name) ((finder onward-facts) 2 name))) (end (λ path (apply pth (cons (at 2 2) path)))) (moved `(Lsyl (!! cgv_movedE c) ,(end 'anr 'anl 'anl 'anr))) (rest (pth moved 'anr 'anl))
-					(kept (mps 'cgu_keptThen `(iand ,(get 'kept) (Lsyl cgu_keptThen (iand (Lsyl cgu_keptWide ,(end 'anl 'anl 'anl)) (Lsyl cgu_keptWide ,(pth moved 'anl 'anr))))))))
-				(all '(v g f) `(exp ,(uses '(w z i a) '(Lsyl (!! cgu_endedE f g v w z i a l) anr) (mps '(!! cgu_goesOnAt v g) (get 'cont) `(Lsyl (!! cgu_collectedI z f i a c l m) (iand
+					(kept (mps 'cgu_keptThen `(iand ,(get 'kept) (Lsyl cgu_keptThen (iand (Lsyl cgu_keptWide ,(end 'anl 'anl 'anl)) (Lsyl cgu_keptWide ,(pth moved 'anl 'anr)))))))
+					(page (λ (kept p) (mps 'cgu_keptPage `(iand ,kept ,(get 'sides)) p))))
+				(all '(v g f) `(exp ,(uses '(w z i a) '(Lsyl (!! cgu_endedE f g v w z i a l n) anr) (mps '(!! cgu_goesOnAt v g) (get 'cont) `(Lsyl (!! cgu_collectedI z f i a c l m n) (iand
 					(iand (mpbid (Lsyl cgu_bothC ,(get 'e-is)) (iand ,(pth moved 'anl 'anl) ,kept)) (iand (iand ,(end 'anr 'anl 'anl 'anl) (Lsyl cgi_addrs (Lsyl anl ,rest))) ,rest))
 					(iand (iand (iand ,(end 'anl 'anr) ,(end 'anr 'anl 'anr))
 							,(mps 'cgu_keptSent `(iand (iand ,(pth moved 'anl 'anr) ,(get 'sides)) (iand (iand ,(get 'r-nat) ,(get 'fills)) ,(get 'within))) (end 'anl 'anl 'anr)))
-						(iand (mpbid (Lsyl (!! cgu_freeC c) ,(get 'e-is)) ,(pth moved 'anr 'anr)) ,(end 'anr 'anr)))))))))))
+						(iand (iand (mpbid (Lsyl (!! cgu_freeC c) ,(get 'e-is)) ,(pth moved 'anr 'anr)) ,(end 'anr 'anr 'anl))
+							(iand ,(page (pth moved 'anl 'anr) (page (end 'anl 'anl 'anl) (get 'page))) ,(end 'anr 'anr 'anr))))))))))))
 
 		# --From the end of the roots to there
 		(theorem F cgu_rootsIn_ ((X R B class)) #"(pNat X /\ pNat R) /\ (pNat B /\ ~ paLT (pAdd B u10000) (pAdd X (pAdd (pMul u8 R) u8))) -> ~ paLT (pAdd B u10000) (pAdd X (pMul u8 R))" (proof (by lia :cert ((0 1)))))
@@ -316,16 +321,16 @@
 			(x-is . "x = pAdd b (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1))))))") (at-b . "cgc_word W b o") (at-q . "cgc_word W q b") (q-nat . "pNat q") (q-past . "~ paLT q p") (q-off . "cgc_off q u8 t e")
 			(stored . "mem_raw_storeRel W q u8 mz W2") (e-is . "e = pAdd t S") (cont . "cgu_goesOn P0 L0 R0 N0 M W2 L (natv C) S A h b o p t x r Z k")))
 		(theorem F cgu_thenAll ((P0 L0 R0 N0 C S M W W2 L A Z class) (k set) (bound h b o p t e q x r v w f s y u z g m a c d i j n l a0 set))
-			(str (all-of scans-facts) " -> cgu_scans P0 L0 R0 N0 M W L (natv C) A h o p t e q x Z r k")
+			(str (all-of scans-facts) " -> cgu_scans P0 L0 R0 N0 M W L (natv C) A h b o p t e q x Z r k")
 			(let* ((g (finder scans-facts)) (sides (λ (d . path) (apply pth (cons (g d 'sides) path)))) (now (λ (d . path) (apply pth (cons (at d 1) path))))
 					(b-nat (sides 1 'anl 'anl 'anl)) (head `(Lsyl cgu_pageHead (iand ,b-nat ,(g 1 'x-is)))) (o-p (sides 1 'anl 'anl 'anr)) (within (λ path (apply pth (cons (g 1 'within) path))))
-					(outside `(iand ,(now 1 'anl) (iand (iand ,o-p ,(sides 1 'anl 'anr)) ,(within 'anl))))
+					(outside `(iand ,(now 1 'anl 'anl) (iand (iand ,o-p ,(sides 1 'anl 'anr)) ,(within 'anl))))
 					(at-b (mps 'cgu_keptWord `(iand ,outside (iand ,b-nat (iand ,(mps 'cgm_pageOff (sides 1) `(iand (iand ,b-nat ,eight) ,(fst head))) (orrd ,(snd head))))) (g 1 'at-b)))
 					(above `(Lsyl cgu_pageBelow (iand (iand (iand (iand (iand ,b-nat ,(within 'anl 'anl)) ,(g 1 'r-nat)) ,o-p) ,(g 1 'q-nat))
 						(iand (iand ,(within 'anr 'anr) ,(sides 1 'anr 'anl 'anr 'anl)) (iand (Lsyl anr (Lsyl (!! cgu_wordsPast j) (iand ,(fst o-p) ,(g 1 'words)))) ,(g 1 'q-past))))))
 					(at-q (mps 'cgu_keptWord `(iand ,outside (iand ,(g 1 'q-nat) (iand (iand (orld ,(g 1 'q-past)) ,(g 1 'q-off)) (orld ,above)))) (g 1 'at-q)))
-					(onward `(Lsyl (!! cgu_onwardOf h b o p t e x r v g f w z i a l m c) ,(supply onward-facts `(
-						(kept . (Lsyl cgu_keptStores (iand ,(now 2 'anl) (iand ,(g 2 'stored) anr)))) (sides . ,(sides 2)) (r-nat . ,(g 2 'r-nat)) (fills . ,(g 2 'fills)) (within . ,(g 2 'within))
+					(onward `(Lsyl (!! cgu_onwardOf h b o p t e x r v g f w z i a l m c n) ,(supply onward-facts `(
+						(kept . (Lsyl cgu_keptStores (iand ,(now 2 'anl 'anl) (iand ,(g 2 'stored) anr)))) (page . ,(mps 'abp_readKeep (g 2 'q-nat) 'anr (now 2 'anl 'anr))) (sides . ,(sides 2)) (r-nat . ,(g 2 'r-nat)) (fills . ,(g 2 'fills)) (within . ,(g 2 'within))
 						(e-is . ,(g 2 'e-is)) (cont . ,(g 2 'cont))))))
 					(then `(Lsyl (!! cgu_zeroedOf y) ,(all '(y) `(exp (Lsyl (!! cgu_thenClear h f b o p t e x r s u w i a j n m l c d z g v a0)
 						(iand (iand ,(g 2 'clear) ,(sides 2)) (iand ,(g 2 'words) ,onward))))))))
@@ -374,7 +379,7 @@
 			(proof (by lia :cert ((((0 1) (1 -1) (3 1) (2 1)) ((1 1) (2 1))) ((1 1) (3 1) (2 2))))))
 		(define (collect-hyp i b o p q t x r u) (str "((cgm_passes P0 L0 N0 C S /\\ ((sx_isNat S /\\ sx_isNat C) /\\ yb_bits u40 (natv C))) /\\ ((obl_split " u " M W /\\ cgm_ready W L (natv C) (natv S) A "
 			i " " b " " o " " p " " q " " t " " x " " r #" Z) /\ mem_raw_storeRel W " q " u8 mz W2))"))
-		(define (collect i b o p q t x r u) (str "(" (collect-hyp i b o p q t x r u) #" /\ A. v A. g (cgm_collected M W2 L (natv C) (natv S) A " i " " o " " p " " t " " x " " r " Z v g -> " (ok behind-at "v" b "g") ") -> "
+		(define (collect i b o p q t x r u) (str "(" (collect-hyp i b o p q t x r u) #" /\ A. v A. g (cgm_collected M W2 L (natv C) (natv S) A " i " " b " " o " " p " " t " " x " " r " Z v g -> " (ok behind-at "v" b "g") ") -> "
 			(ok "(natv N0)" u p q) ")"))
 		(theorem F cgu_goesOnOf ((P0 L0 R0 N0 M W2 L C S A h b o p t x r Z class) (k set) (bound v g set)) (str "A. v A. g " (cont "v" "g") " -> cgu_goesOn P0 L0 R0 N0 M W2 L C S A h b o p t x r Z k") 'Lid)
 		(define rounds-names '(f m s w a c y v d g l n z i j))
@@ -427,7 +432,7 @@
 		(theorem F cgu_collects2 ((P0 L0 R0 N0 C S M W W2 L A Z class) (k set) (bound h b o p q t x r u v g set) (hW #"xSet W")) (collect "h" "b" "o" "p" "q" "t" "x" "r" "u")
 			'(Lsyl (!! cgu_collects1 h b o p q t x r u e f m s w a c y v d g l n z i j n1 m1 l1 y1 c1 d1 a0 hW) (anim2 (!! cgu_goesOnOf v g))))
 		(theorem F pub cgm_collects ((P0 L0 R0 N0 C S M W W2 L A I B O P Q T X R Z class) (b u set) (bound v g set) (hW #"xSet W") (hI #"xSet I"))
-			(str (collect-hyp "I" "B" "O" "P" "Q" "T" "X" "R" "u") #" /\ A. v A. g (cgm_collected M W2 L (natv C) (natv S) A I O P T X R Z v g -> " (ok-to "b" behind-at "v" "B" "g") ") -> " (ok-to "b" "(natv N0)" "u" "P" "Q"))
+			(str (collect-hyp "I" "B" "O" "P" "Q" "T" "X" "R" "u") #" /\ A. v A. g (cgm_collected M W2 L (natv C) (natv S) A I B O P T X R Z v g -> " (ok-to "b" behind-at "v" "B" "g") ") -> " (ok-to "b" "(natv N0)" "u" "P" "Q"))
 			(let* ((ready (λ path (apply pth (cons '(Lsyl (!! cgu_readyE n) (Lsyl anr (Lsyl anl (Lsyl anr anl)))) path)))) (halves (λ path (apply pth (cons `(Lsyl (!! cgu_halvesOf j) ,(ready 'anl 'anl 'anl)) path))))
 					(b-nat (halves 'anl 'anl 'anl 'anl)) (o-t `(Lsyl cgu_halfNats (iand ,(halves 'anl 'anl 'anl) ,(halves 'anl 'anr))))
 					(p-nat `(Lsyl anl (Lsyl (!! cgu_wordsPast j) (iand ,(fst o-t) ,(halves 'anr 'anl))))) (is (λ (i) (snd (at 9 i))))
