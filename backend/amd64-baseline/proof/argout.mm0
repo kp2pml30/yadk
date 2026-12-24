@@ -1,0 +1,28 @@
+import "argvals.mm0";
+import "argeqs.mm0";
+import "../../../logic/word/lia.mm0";
+--| The names that can be arguments: they have a cell, and a word where the places `Q` say
+def abj_arg (L Q R K: class) {.x .u: set}: class = $ {x | (sx_isNat x /\ paLT (natv x) u1000) /\ E. u abl_has L Q R K x u} $;
+theorem abj_argIs (L Q R K X: class) {u: set}: $ X e. abj_arg L Q R K -> (sx_isNat X /\ paLT (natv X) u1000) /\ E. u abl_has L Q R K X u $;
+theorem abj_argI (L Q R K X: class) {u: set}: $ ws_isSet X -> (sx_isNat X /\ paLT (natv X) u1000) /\ E. u abl_has L Q R K X u -> X e. abj_arg L Q R K $;
+theorem abj_argsTy (L Q R K A: class): $ sx_isList (abj_arg L Q R K) A -> sx_isList sxt_Nat A $;
+--| The word of the argument `z` for the cell `y` waits in the memory `M`: in that cell if the name has it, else in that of the
+--| second bank
+def abj_waits (L Q R K M: class) {.y .z .u: set}: class = $ relationClass y z (A. u (abl_has L Q R K z u ->
+  ((bl_place Q z = sx_pCell /\ natv z = y) -> mem_raw_loadRel M (abp_cell y) u8 u) /\
+  (~ (bl_place Q z = sx_pCell /\ natv z = y) -> mem_raw_loadRel M (abp_cell (pAdd y u1000)) u8 u))) $;
+--| It is in the cell `y`
+def abj_saves (L Q R K M: class) {.y .z .u: set}: class = $ relationClass y z (A. u (abl_has L Q R K z u -> mem_raw_loadRel M (abp_cell y) u8 u)) $;
+theorem abj_waitsAt (L Q R K M I: class) (x: set) {u: set}: $ (xSet I /\ pr I x e. abj_waits L Q R K M) /\ abl_has L Q R K x u ->
+  ((bl_place Q x = sx_pCell /\ natv x = I) -> mem_raw_loadRel M (abp_cell I) u8 u) /\
+  (~ (bl_place Q x = sx_pCell /\ natv x = I) -> mem_raw_loadRel M (abp_cell (pAdd I u1000)) u8 u) $;
+theorem abj_waitsI (G: wff) (L Q R K M I: class) (x: set) {u: set} (hi: $ G -> xSet I $)
+  (h: $ G /\ abl_has L Q R K x u -> ((bl_place Q x = sx_pCell /\ natv x = I) -> mem_raw_loadRel M (abp_cell I) u8 u) /\
+    (~ (bl_place Q x = sx_pCell /\ natv x = I) -> mem_raw_loadRel M (abp_cell (pAdd I u1000)) u8 u) $): $ G -> pr I x e. abj_waits L Q R K M $;
+theorem abj_savesAt (L Q R K M I: class) (x: set) {u: set}: $ (xSet I /\ pr I x e. abj_saves L Q R K M) /\ abl_has L Q R K x u ->
+  mem_raw_loadRel M (abp_cell I) u8 u $;
+theorem abj_savesI (G: wff) (L Q R K M I: class) (x: set) {u: set} (hi: $ G -> xSet I $)
+  (h: $ G /\ abl_has L Q R K x u -> mem_raw_loadRel M (abp_cell I) u8 u $): $ G -> pr I x e. abj_saves L Q R K M $;
+theorem abj_hasCell (L Q R K X U: class): $ abl_has L Q R K X U /\ bl_place Q X = sx_pCell -> mem_raw_loadRel K (abp_cell (natv X)) u8 U $;
+theorem abj_staysIff (Q X I: class): $ sx_isPlaces Q /\ (sx_isNat X /\ sx_isNat I) ->
+  (bl_stays Q X I = sx_True <-> bl_place Q X = sx_pCell /\ natv X = natv I) $;

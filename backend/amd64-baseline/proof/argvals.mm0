@@ -1,0 +1,30 @@
+import "after.mm0";
+import "aluop.mm0";
+import "moveall.mm0";
+import "words.mm0";
+import "../../../logic/word/lia.mm0";
+--| A name has 1 word where the places say, and it stays there while the registers but for rax and the names' cells do
+theorem abj_hasOne (Ls E R K X U V: class): $ abl_has Ls E R K X U /\ abl_has Ls E R K X V -> U = V $;
+theorem abj_butAll (Z S I: class): $ abl_butRax Z S /\ (xSet I /\ ~ I = mz) -> x_reg S I = x_reg Z I $;
+theorem abj_butRefl (Z: class): $ abl_butRax Z Z $;
+theorem abj_butTrans (R S T: class): $ abl_butRax R S /\ abl_butRax S T -> abl_butRax R T $;
+theorem abj_cellsWrite (I Y K U H: class): $ ((pNat I /\ pNat Y) /\ ~ paLT Y I) /\ mem_raw_storeRel K (abp_cell Y) u8 U H -> abl_cells I K H $;
+theorem abj_cellsLess (I J K M: class): $ ((pNat I /\ pNat J) /\ ~ paLT I J) /\ abl_cells I K M -> abl_cells J K M $;
+theorem abj_cellsTrans (I K M N: class): $ abl_cells I K M /\ abl_cells I M N -> abl_cells I K N $;
+theorem abj_hasTo (Ls E R S K H X U: class):
+  $ (abl_has Ls E R K X U /\ (abl_butRax R S /\ abl_cells u1000 K H)) /\ (sx_isNat X /\ paLT (natv X) u1000) -> abl_has Ls E S H X U $;
+--| Each number of the list `X`, with its position from `I` on, is in `Q`
+def abj_all (X I Q: class) {.i .j .x: set}: wff =
+  $ A. i A. j A. x (((pNat j /\ sx_isNat x) /\ i = pAdd I j) /\ pr j (natv x) e. sxd_nats X -> pr i x e. Q) $;
+theorem abj_allAt (X I Q J A: class): $ (abj_all X I Q /\ pNat I) /\ ((pNat J /\ sx_isNat A) /\ pr J (natv A) e. sxd_nats X) -> pr (pAdd I J) A e. Q $;
+theorem abj_allI (G: wff) (X I Q: class) {i j x: set}
+  (h: $ G /\ (((pNat j /\ sx_isNat x) /\ i = pAdd I j) /\ pr j (natv x) e. sxd_nats X) -> pr i x e. Q $): $ G -> abj_all X I Q $;
+theorem abj_allNil (I Q: class): $ abj_all sx_Nil I Q $;
+theorem abj_allTo (G: wff) (X I P Q: class) {i x: set} (hi: $ G -> pNat I $)
+  (h: $ G /\ (((pNat i /\ sx_isNat x) /\ ~ paLT i I) /\ pr i x e. P) -> pr i x e. Q $): $ G -> abj_all X I P -> abj_all X I Q $;
+theorem abj_natsHead (H T: class): $ sx_isNat H /\ sx_isList sxt_Nat T -> pr mz (natv H) e. sxd_nats (sx_Cons H T) $;
+theorem abj_natsNext (H T J W: class): $ ((sx_isNat H /\ sx_isList sxt_Nat T) /\ (pNat J /\ xSet W)) /\ pr J W e. sxd_nats T ->
+  pr (ms J) W e. sxd_nats (sx_Cons H T) $;
+theorem abj_allHead (H T I Q: class): $ ((sx_isNat H /\ sx_isList sxt_Nat T) /\ pNat I) /\ abj_all (sx_Cons H T) I Q -> pr I H e. Q $;
+theorem abj_allTail (H T I Q: class): $ ((sx_isNat H /\ sx_isList sxt_Nat T) /\ pNat I) /\ abj_all (sx_Cons H T) I Q -> abj_all T (ms I) Q $;
+theorem abj_allCons (H T I Q: class): $ ((sx_isNat H /\ sx_isList sxt_Nat T) /\ pNat I) /\ (pr I H e. Q /\ abj_all T (ms I) Q) -> abj_all (sx_Cons H T) I Q $;
