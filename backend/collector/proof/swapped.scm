@@ -27,11 +27,11 @@
 		(theorem F cgd_order2_ ((B S O T G D class)) (str given #" /\ " second " -> " lin #" /\ ~ paLT O (pAdd D u8)")
 			(proof (by lia :cert ((((((0 -1) (1 -1)) ((0 -1))) (((3 1)) ((4 1)))) (((5 1)) ((2 1) (0 1)))) ((5 1) (1 -1))))))
 		(def F cgd_placed ((B S O T G D class)) wff (str nats #" /\ (" lin #" /\ obl_clear D u8 O S)"))
-		(theorem F cgd_placedI ((B S O T G D class)) (str nats #" /\ (" lin #" /\ obl_clear D u8 O S) -> cgd_placed B S O T G D") 'Lid)
+		(theorem F cgd_placedOf ((B S O T G D class)) (str nats #" /\ (" lin #" /\ obl_clear D u8 O S) -> cgd_placed B S O T G D") 'Lid)
 		(theorem F cgd_placedE ((B S O T G D class)) (str "cgd_placed B S O T G D -> " nats #" /\ (" lin #" /\ obl_clear D u8 O S)") 'Lid)
 		(theorem F cgd_order ((B S O T G D class)) (str given #" /\ (" first #" \/ " second ") -> cgd_placed B S O T G D")
 			(let ((one '(Lsyl cgd_order1_ (iand anll anr))) (two '(Lsyl cgd_order2_ (iand anll anr))))
-				`(Lsyl cgd_placedI (iand (Lsyl anl anl) (Lmpd anr (eord (exp (iand (Lsyl anl ,one) (orrd (Lsyl anr ,one)))) (exp (iand (Lsyl anl ,two) (orld (Lsyl anr ,two))))))))))
+				`(Lsyl cgd_placedOf (iand (Lsyl anl anl) (Lmpd anr (eord (exp (iand (Lsyl anl ,one) (orrd (Lsyl anr ,one)))) (exp (iand (Lsyl anl ,two) (orld (Lsyl anr ,two))))))))))
 		(theorem F cgd_past ((C S B O P Q T G class)) #"cgm_halves C S B O P Q T /\ cgm_words T G -> pNat G /\ ~ paLT G T"
 			(named '(Lsyl (!! cgu_wordsPast j) (iand (Lsyl anr (Lsyl anr (Lsyl cge_halvesNats anl))) anr))))
 		(define after #"(pNat D /\ (~ paLT D G /\ ~ paLT (pAdd T S) (pAdd D u8)))")
