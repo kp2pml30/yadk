@@ -233,4 +233,72 @@
 										(iand (iand ,(is 1 (fst (fst r))) ,(is 2 (snd (fst r)))) ,(is 3 (snd r)))
 										(!! iald i1 (exp (Lsyl (bi2i woCodeAt) ,(ex '(z o c p) `(iand ,(at 5 4) (orrd ,(ex '(q r s t a b d)
 																`(iand (iand ,(fst (fst g)) (iand ,(in 1 (fst (fst m))) (iand ,(in 2 (snd (fst m))) ,(in 3 (snd m))))) ,(snd (fst g))))))))))))))))))
+
+		# -- Vectors with a head, by their entries
+		(def F local wrTail ((S class) (i b set) (dummy j set)) wff #"E. j (bytes_at S j b /\ pAdd (ms mz) j = i)")
+		(theorem F wrConsAt ((X S class) (i b set) (bound j set)) #"bytes_at (seq_cons X S) i b <-> (i = mz /\ b = X) \/ wrTail S i b"
+			'(bitr (!! bytes_catAt j) (oreq1i bytes_oneAt)))
+		(theorem F wrDownL ((K I J class)) #"(pNat K /\ pNat J) /\ (pAdd (ms mz) J = I /\ paLT I (ms K)) -> paLT J K" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F wrUpL ((K I J class)) #"(pNat K /\ pNat J) /\ (pAdd (ms mz) J = I /\ paLT J K) -> paLT I (ms K)" (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F wrUpN ((I J class)) #"pNat J /\ pAdd (ms mz) J = I -> pNat I"
+			'(mpbid (Lsyl lgNatC anr) (sylc pAddNat (La1i (pSuccNat pZeroNat)) anl)))
+		(theorem F wrDown ((K class) (i j set)) #"(pNat K /\ finiteNat j) /\ (pAdd (ms mz) j = i /\ word_below (ms K) i) -> word_below K j"
+			`(iand ,(snd 'anl) (Lsyl wrDownL (iand (iand ,(fst 'anl) (Lsyl indNatCv ,(snd 'anl))) (iand ,(fst 'anr) ,(snd (snd 'anr)))))))
+		(theorem F wrUp ((K class) (i j set)) #"(pNat K /\ finiteNat j) /\ (pAdd (ms mz) j = i /\ word_below K j) -> word_below (ms K) i"
+			(let ((j `(Lsyl indNatCv ,(snd 'anl))))
+				`(iand ,(fin `(Lsyl wrUpN (iand ,j ,(fst 'anr)))) (Lsyl wrUpL (iand (iand ,(fst 'anl) ,j) (iand ,(fst 'anr) ,(snd (snd 'anr))))))))
+		(theorem F wrPos ((K class)) #"pNat K -> paLT mz (ms K)" (proof (by lia)))
+		(theorem F wrHead ((K class) (i set)) #"pNat K /\ i = mz -> word_below (ms K) i"
+			`(iand ,(fin '(mpbird (Lsyl lgNatC anr) (La1i pZeroNat))) (mpbird (Lsyl word_ltCongL anr) (Lsyl wrPos anl))))
+		# by the head and the tail of a vector with a head, as P: HEAD and, for an entry j of the tail, TAIL
+		(define (at-cons p) `(Lsyl (bi1i (!! wrConsAt j)) ,p))
+		(define (head-of p) `(Lsyl (bi2i (!! wrConsAt j)) (orld ,p)))
+		(define (tail-of p) `(!! opsUse j anr (Lsyl (bi2i (!! wrConsAt j)) (orrd (Lsyl (!! iex j) ,p)))))
+		(theorem F wrTakeAt ((X S N V K class) (i b set))
+			#"seq_of S N V /\ pNat K -> (bytes_at (seq_take (seq_cons X S) (ms K)) i b <-> bytes_at (seq_cons X (seq_take S K)) i b)"
+			(let ((fin-of (λ (p) `(Lsyl anl (Lsyl anl (sylc seq_bound ,(fst (up 3)) ,p))))) (k (snd (up 3))) (is (snd 'anr)))
+				(let ((a `(Lsyl (bi1i seq_takeAt) ,(snd (up 2)))) (t `(Lsyl (bi1i seq_takeAt) ,(fst 'anr))))
+					`(ibid
+						(exp ,(cases* (at-cons (snd '(Lsyl (bi1i seq_takeAt) anr))) (head-of 'anr)
+								(tail-of `(iand (Lsyl (bi2i seq_takeAt) (iand (Lsyl wrDown (iand (iand ,k ,(fin-of (fst 'anr))) (iand ,is ,(fst a)))) ,(fst 'anr))) ,is))))
+						(exp (Lsyl (bi2i seq_takeAt) ,(cases* (at-cons 'anr)
+									`(iand (Lsyl wrHead (iand ,(snd (up 2)) ,(fst 'anr))) ,(head-of 'anr))
+									`(iand
+										(!! opsUse j anr (Lsyl wrUp (iand (iand ,k ,(fst (fst t))) (iand ,is ,(fst t)))))
+										,(tail-of `(iand ,(snd t) ,is))))))))))
+		(theorem F wrNeg ((I class)) #"pNat I -> ~ paLT I mz" (proof (by lia)))
+		(theorem F wrZero ((I class)) #"pNat I -> I = mz \/ paLT mz I"
+			`(Lmpd (sylc word_compare Lid (La1i pZeroNat)) (eord
+					(exp ,(cases* '(bytes_leCases (La1i pZeroNat) anr) `(orld ,(sym 'anr)) '(orrd anr))) (exp (sylc absurd (Lsyl wrNeg anl) anr)))))
+		(def F local wrSucc ((i set) (dummy j set)) wff #"E. j (finiteNat j /\ pAdd (ms mz) j = i)")
+		(theorem F wrPred ((i set) (bound j set)) #"finiteNat i -> i = mz \/ wrSucc i"
+			`(Lmpd (Lsyl wrZero indNatCv) (eord (exp (orld anr)) (exp (orrd (!! opsUse j (Lsyl (!! woGap j) (iand (Lsyl indNatCv anl) anr))
+								(Lsyl (!! iex j) (iand ,(fst 'anr) ,(tr '(La1i (Taddeq1 (Teqcom Tb10))) (snd 'anr))))))))))
+		(theorem F wrRepAt ((X N class) (i b set)) #"pNat N -> (bytes_at (seq_rep X (ms N)) i b <-> bytes_at (seq_cons X (seq_rep X N)) i b)"
+			(let ((r (λ (p) `(Lsyl (bi1i seq_repAt) ,p))) (is (snd 'anr)))
+				(let ((a (r (snd (up 1)))))
+					`(ibid
+						(exp ,(cases* `(Lsyl (!! wrPred j) (Lsyl anl ,(fst (r (quote anr)))))
+								(head-of `(iand anr ,(snd a)))
+								(let ((a (r (snd (up 2)))))
+									(tail-of `(iand (Lsyl (bi2i seq_repAt) (iand (Lsyl wrDown (iand (iand ,(up 3) ,(fst 'anr)) (iand ,is ,(fst a)))) ,(snd a))) ,is)))))
+						(exp (Lsyl (bi2i seq_repAt) ,(cases* (at-cons 'anr)
+									`(iand (Lsyl wrHead (iand ,(up 2) ,(fst 'anr))) ,(snd 'anr))
+									(let ((t (r (fst 'anr))))
+										`(!! opsUse j anr (iand (Lsyl wrUp (iand (iand ,(up 3) ,(fst (fst t))) (iand ,is ,(fst t)))) ,(snd t)))))))))))
+
+		(theorem F wrRelC ((bound i b set) (P Q (wff i b)) (h #"P <-> Q")) #"relationClass i b P = relationClass i b Q"
+			`(ax_mp tru (!! mAbsCond t (!! exeqd i (!! exeqd b (aneq2d (La1i h)))))))
+		(theorem F wrTakeS ((X S N V K class) (s #"seq_of S N V") (k #"pNat K")) #"seq_take (seq_cons X S) (ms K) = seq_cons X (seq_take S K)"
+			(with-dummies (i b j l) '(wrRelC (bitr (bicom bytes_sliceAt) (bitr (ax_mp (iani s k) wrTakeAt) bytes_catAt)))))
+		(theorem F wrRepS ((X N class) (n #"pNat N")) #"seq_rep X (ms N) = seq_cons X (seq_rep X N)"
+			(with-dummies (i b j) '(wrRelC (bitr (bicom seq_repAt) (bitr (ax_mp n wrRepAt) bytes_catAt)))))
+		(theorem F wrDropN ((K I J M class)) #"(pNat K /\ pNat I) /\ (pAdd (ms mz) I = J /\ pAdd K J = M) -> pAdd (ms K) I = M" (proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F wrDropAt ((S K class) (i b set) (k #"pNat K")) #"finiteNat i -> (bytes_at (seq_drop (seq_drop S K) (ms mz)) i b <-> bytes_at (seq_drop S (ms K)) i b)"
+			`(!! opsUseNat j (sylc pAddNat (La1i (pSuccNat pZeroNat)) indNatCv) (!! opsUseNat m (sylc pAddNat (La1i k) (Lsyl indNatCv ,(fst 'anr)))
+				(bitrd (sylc seq_dropIndex ,(up 2) ,(sym (snd (at 2 1)))) (bitrd (sylc seq_dropIndex ,(fst (at 2 1)) ,(sym (snd 'anr)))
+					(Lsyl bicom (sylc seq_dropIndex ,(up 2) (Lsyl wrDropN (iand (iand (La1i k) (Lsyl indNatCv ,(up 2))) (iand ,(sym (snd (at 2 1))) ,(sym (snd 'anr))))))))))))
+		(theorem F wrDropS ((S K class) (bound i b j set) (k #"pNat K")) #"seq_drop (seq_drop S K) (ms mz) = seq_drop S (ms K)"
+			'(!! wrRelC i b (ax_mp tru (bitrd (La1i (bicom (!! seq_dropAt j))) (bitrd (seq_guardIff
+								(La1i (Lsyl anl (bi1i (!! seq_dropAt j)))) (La1i (Lsyl anl (bi1i (!! seq_dropAt j)))) (La1i (wrDropAt k))) (La1i (!! seq_dropAt j)))))))
 ))
