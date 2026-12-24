@@ -9,7 +9,7 @@
 	(export sx-lisp-bottom sx-lisp-amd64 sx-lisp-wasm lc-amd64 lc-wasm)
 	(begin
 		(define-sx sx-lisp-bottom (lisp-text lisp-lower sx-collector-lower)
-			(define-type LcOut (or ('ok (List Nat)) 'lcRefused))
+			(define-type LcOut (or ('ok (List Nat)) 'LcRefused))
 			(define-fn (lc-bottom (run (List OBlock)) (room Room) (text (List Nat))) (Option (List BBlock))
 				(match (lps-text text)
 					(('Some q) (match (lz-lower run q) (('Some os) (cg-program room os)) ('None 'None)))
@@ -48,10 +48,10 @@
 		(define-sx sx-lisp-amd64 (sx-lisp-bottom sx-bl-image)
 			(define-fn (lc-amd64 (run (List OBlock)) (room Room) (text (List Nat))) LcOut
 				(match (lc-bottom run room text)
-					(('Some bs) (match (bl-image bs) (('Some elf) `(ok ,elf)) ('None 'lcRefused)))
-					('None 'lcRefused))))
+					(('Some bs) (match (bl-image bs) (('Some elf) `(ok ,elf)) ('None 'LcRefused)))
+					('None 'LcRefused))))
 		(define-sx sx-lisp-wasm (sx-lisp-bottom sx-bw-image)
 			(define-fn (lc-wasm (run (List OBlock)) (room Room) (text (List Nat))) LcOut
 				(match (lc-bottom run room text)
-					(('Some bs) (match (bw-image bs) (('Some file) `(ok ,file)) ('None 'lcRefused)))
-					('None 'lcRefused))))))
+					(('Some bs) (match (bw-image bs) (('Some file) `(ok ,file)) ('None 'LcRefused)))
+					('None 'LcRefused))))))
