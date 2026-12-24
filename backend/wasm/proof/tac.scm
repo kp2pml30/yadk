@@ -1,7 +1,7 @@
 # Pieces of proof terms for the units of the WASM backend
 (define-library (backend wasm proof tac)
-	(import (owl toplevel) (only (backend object proof tac) up at pth ne))
-	(export ex alts into item rest first eqs same alone V Z set-of tag-ne tag-clash tag-payload on-op on-code on-store on-stack on-locals
+	(import (owl toplevel) (only (backend object proof tac) up at pth pS ne))
+	(export ex alts into item rest first eqs same tuple-eq parts-eq nth alone V Z set-of tag-ne tag-clash tag-payload on-op on-code on-store on-stack on-locals
 		on-labels on-calls fetched)
 	(begin
 		# The goal A /\ P -> Q keeps the fact A and only the part of P in use, as the parts of a definition share their names
@@ -18,6 +18,13 @@
 		# the equalities that a `congr_` lemma asks for
 		(define (eqs . es) (let ((r (reverse es))) (fold (λ (t e) `(iand ,e ,t)) (car r) (cdr r))))
 		(define same '(La1i mEqId))
+		(define (tuple-eq . es) (let ((r (reverse es))) (fold (λ (t e) `(sylc xPairEq ,e ,t)) (car r) (cdr r))))
+		# from the equality E of the tuples with the parts LS and RS, in sets, those of the parts
+		(define (parts-eq e ls rs)
+			(if (null? (cdr ls)) (list e)
+				(let ((both `(xInjD ,(car ls) ,(apply pS (cdr ls)) ,(car rs) ,(apply pS (cdr rs)) ,e)))
+					(cons `(Lsyl anl ,both) (parts-eq `(Lsyl anr ,both) (cdr ls) (cdr rs))))))
+		(define (nth l i) (if (= i 0) (car l) (nth (cdr l) (- i 1))))
 
 		(define V 'xSetS)
 		(define Z '(xSetN pZeroNat))

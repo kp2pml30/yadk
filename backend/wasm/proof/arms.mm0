@@ -1,0 +1,9 @@
+import "vars.mm0";
+--| An `if` without parameters and results goes to one of its arms, and the end of the arm to the code behind the `if`
+theorem bwd_onlyIf (M S A B D K G X L R Q: class):
+  $ (bwd_on S (w32_if (w32_sig mz mz) A B) K G (seq_cons (w32_val u20 X) mz) L R Q /\ ((ws_isSet A /\ ws_isSet B) /\ (yb_bits u20 X /\ w32_vec R))) /\
+    ((X = mz -> D = B) /\ (~ X = mz -> D = A)) ->
+    bwd_only M S (w32_run G D mz L (seq_cons (w32_label (w32_sig mz mz) mz K mz) R) Q) $;
+theorem bwd_onlyLeave (M S K G L B R: class):
+  $ S = w32_run G mz mz L (seq_cons (w32_label (w32_sig mz mz) mz K mz) B) R /\
+    (((ws_isSet G /\ ws_isSet K) /\ (ws_isSet L /\ w32_vec B)) /\ ws_isSet R) -> bwd_only M S (w32_run G K mz L B R) $;

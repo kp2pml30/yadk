@@ -63,13 +63,6 @@
 
 		# -- Tuples
 
-		(define (tuple-eq . es) (let ((r (reverse es))) (fold (λ (t e) `(sylc xPairEq ,e ,t)) (car r) (cdr r))))
-		# from the equality E of the tuples with the parts LS and RS, in sets, those of the parts
-		(define (parts-eq e ls rs)
-			(if (null? (cdr ls)) (list e)
-				(let ((both `(xInjD ,(car ls) ,(apply pS (cdr ls)) ,(car rs) ,(apply pS (cdr rs)) ,e)))
-					(cons `(Lsyl anl ,both) (parts-eq `(Lsyl anr ,both) (cdr ls) (cdr rs))))))
-		(define (nth l i) (if (= i 0) (car l) (nth (cdr l) (- i 1))))
 		(define N1 (set-of 'u1))
 		(theorem F bwd_ldInj ((n k o m l s p a set)) #"w32_load n k mz o mz = w32_load m l s p a -> (n = m /\ k = l) /\ (mz = s /\ o = p)"
 			(let ((es (parts-eq 'Lid (list N1 Z V V Z V Z) (list N1 Z V V V V V))))
