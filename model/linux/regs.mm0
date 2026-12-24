@@ -2,10 +2,13 @@ import "elf.mm0";
 import "../amd64/regs.mm0";
 --| The process of `elf.mm0` on the CPU with the instructions of both `cpu_ins` and `cpu_reg`: the machine to trust. What is
 --| proved of `elf_traces` holds of this one too, by `abl_oldTraces` of `backend/amd64-baseline/proof/old.mm0`
-def elf_regStep (N: class) (.s .t .p .r .k .e .u .v .q .r2 .k2: set): class = $ relationClass s t (
+def elf_regStep (N: class) (.s .t .p .r .k .e .u .v .q .r2 .k2 .d: set): class = $ relationClass s t (
   E. p E. r E. k E. e E. u E. v (((s = elf_state p r k /\ t = pr e u) /\ v = elf_image k N) /\ (
-    E. q E. r2 E. k2 (u = elf_state q r2 k2 /\ ((e = mz /\ (cpu_ins v p r k q r2 k2 \/ cpu_reg v p r k q r2 k2) \/
-      x_trap v p q /\ elf_syscall k r r2 k2 e) /\ elf_image k2 N = v)) \/
+    E. q E. r2 E. k2 (u = elf_state q r2 k2 /\ ((
+        e = mz /\ ((cpu_ins v p r k q r2 k2 \/ cpu_reg v p r k q r2 k2) /\
+          E. d (cpu_ins v p r (elf_data k N) q r2 d \/ cpu_reg v p r (elf_data k N) q r2 d)) \/
+        x_trap v p q /\ elf_syscall k r r2 k2 e) /\
+      elf_image k2 N = v)) \/
     x_sysPrefix v p /\ (x_reg r x_rax = x_exitNr /\ (e = linux_amd64_exitEvent (x_reg r x_rdi) /\ u = mz))))) $;
 --| The histories of the program in the file `X`
 def elf_regTraces (X: class): class = $ traces (elf_start X) (elf_regStep (x_len X)) $;

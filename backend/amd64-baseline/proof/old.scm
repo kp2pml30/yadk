@@ -6,7 +6,8 @@
 		(prefix (only (model linux regs) F) model/linux/regs:)
 		(prefix (only (backend amd64-bootstrap proof elf) F) backend/amd64-bootstrap/proof/elf:)
 		(prefix (only (backend amd64-bootstrap proof sim refines) F) backend/amd64-bootstrap/proof/sim/refines:)
-		(prefix (only (backend amd64-baseline proof apart) F) backend/amd64-baseline/proof/apart:))
+		(prefix (only (backend amd64-baseline proof apart) F) backend/amd64-baseline/proof/apart:)
+		(prefix (only (backend amd64-baseline proof data) F) backend/amd64-baseline/proof/data:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/old"))
@@ -14,6 +15,7 @@
 		(import-unit F backend/amd64-bootstrap/proof/elf:F)
 		(import-unit F backend/amd64-bootstrap/proof/sim/refines:F)
 		(import-unit F backend/amd64-baseline/proof/apart:F)
+		(import-unit F backend/amd64-baseline/proof/data:F)
 		# the projection along STEPS, the first applied first
 		(define (p . steps) (fold (λ (acc st) (list 'Lsyl st acc)) (car steps) (cdr steps)))
 		(define (binds rule vs e) (foldr (λ (v e) `(!! ,rule ,v ,e)) e vs))
@@ -37,12 +39,18 @@
 						(mpbid (Lsyl abp_insC (iand (iand (opsSym ,image) (La1i mEqId)) (iand (La1i mEqId) (La1i mEqId)))) ,(p 'anr 'anr 'anl)))))
 				`(!! eex w (exp (Lmpd ,step2
 					(Lcom12 ,(binds 'eex '(q2 r2 k2) `(Lcom12 (exp ,clash)))))))))
+		(theorem F abl_dataNone ((Z wff) (N class) (a p r k v q s d set) (bound w q2 r2 k2 m set))
+			#"E. w pr a w e. elf_step N -> cpu_reg v p r (elf_data k N) q s d /\ (a = elf_state p r k /\ v = elf_image k N) -> Z"
+			`(exp (Lmpd (Lsyl (!! abl_dataReg m) ,(p 'anr 'anl)) (Lcom12 (!! eex m (Lcom12 (exp
+				(sylc (!! abl_none w q2 r2 k2) ,(p 'anl 'anl) (iand ,(p 'anr 'anl) ,(p 'anl 'anr 'anr))))))))))
 		(theorem F abl_only ((N T class) (a set) (bound w set) (ht #"xSet T"))
 			#"E. w pr a w e. elf_step N -> pr a T e. elf_regStep N -> pr a T e. elf_step N"
 			(let* (# the context: the old step, s = a /\ d = T, then (s = the state /\ d = pr e u) /\ v = the image
-					(state `(mEqTrd (opsSym ,(p 'anl 'anl 'anl 'anl 'anr 'anl)) ,(p 'anl 'anl 'anl 'anr 'anl 'anl)))
-					(new `(sylc (!! abl_none w q3 r3 k3) ,(p 'anl 'anl 'anl 'anl 'anl) (iand anr (iand ,state ,(p 'anl 'anl 'anl 'anr 'anr)))))
-					(ins `(Lmpd ,(p 'anr 'anr) (eord (exp anr) (exp ,new))))
+					# UP goes to it from the context and 1 case of the step
+					(state (λ (up) `(mEqTrd (opsSym ,(p up 'anl 'anr 'anl)) ,(p up 'anr 'anl 'anl))))
+					(run (λ (step none up) `(Lmpd ,step (eord (exp anr) (exp (sylc ,none ,(p up 'anl 'anl) (iand anr (iand ,(state up) ,(p up 'anr 'anr)))))))))
+					(ins `(iand ,(run (p 'anr 'anr 'anl) '(!! abl_none w q3 r3 k3) (p 'anl 'anl 'anl))
+						(sylc (!! eximd d2 (exp ,(run 'anr '(!! abl_dataNone w q3 r3 k3 m3) (p 'anl 'anl)))) ,(p 'anl 'anl) ,(p 'anr 'anr 'anr))))
 					(on `(iand ,(p 'anr 'anl) (iand
 						(Lmpd ,(p 'anr 'anr 'anl) (eord (exp (Lsyl orl (iand ,(p 'anr 'anl) ,ins))) (exp (Lsyl orr anr))))
 						,(p 'anr 'anr 'anr))))
@@ -55,11 +63,11 @@
 		(theorem F abl_more ((N class) (a t set)) #"pr a t e. elf_step N -> pr a t e. elf_regStep N"
 			`(Lsyl (!! xRelI s d xSetS xSetS) (Lsyl
 				,(binds 'eximi '(s d) `(anim2 ,(binds 'eximi '(p r k e u v)
-					`(anim2 (orim ,(binds 'eximi '(q r2 k2) '(anim2 (anim1 (orim (anim2 orl) Lid)))) Lid)))))
+					`(anim2 (orim ,(binds 'eximi '(q r2 k2) '(anim2 (anim1 (orim (anim2 (anim orl (!! eximi d2 orl))) Lid)))) Lid)))))
 				(!! xRelE s d xSetS xSetS))))
 		(theorem F abl_state ((N T class) (a set) (ht #"xSet T")) #"pr a T e. elf_regStep N -> ~ a = mz"
 			(let ((state `(mEqTrd (opsSym ,(p 'anl 'anl 'anl)) ,(p 'anl 'anr 'anl 'anl 'anl))))
-				(with-dummies (q r2 k2) `(Lsyl ,(binds 'eex '(s d) `(imp (Lcom12 ,(binds 'eex '(p r k e u v)
+				(with-dummies (q r2 k2 d2) `(Lsyl ,(binds 'eex '(s d) `(imp (Lcom12 ,(binds 'eex '(p r k e u v)
 						`(Lcom12 (exp (mtd (La1i (xPairNe xSetS)) (exp (mEqTrd (opsSym ,state) anr)))))))))
 					(!! xRelE s d xSetS ht)))))
 		(theorem F abl_ubOld ((N class) (a set) (bound w set)) #"run_ub (elf_regStep N) a -> run_ub (elf_step N) a"

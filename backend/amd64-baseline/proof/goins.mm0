@@ -3,5 +3,5 @@ import "../../amd64-bootstrap/proof/prog.mm0";
 --| `abl_goStep` for the instructions of `cpu_ins` that are not SYSCALL
 theorem abl_goIns (G: wff) (N X V: class) (p r k: set) {q s m q2 s2 m2: set} (hv: $ G -> xSet V $) (hi: $ G -> elf_image k N = V $)
   (hn: $ G -> ~ x_byte V p = x_escape \/ ~ a64_at V p u1 x_syscall $)
-  (hs: $ G -> E. q2 E. s2 E. m2 (cpu_ins V p r k q2 s2 m2 /\ elf_image m2 N = V) $)
+  (hs: $ G -> E. q2 E. s2 E. m2 cpu_ins V p r (elf_data k N) q2 s2 m2 $)
   (hx: $ G /\ (cpu_ins V p r k q s m /\ elf_image m N = V) -> abl_go N X q s m $): $ G -> abl_go N X p r k $;

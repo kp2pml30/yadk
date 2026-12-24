@@ -1,8 +1,15 @@
 import "eff.mm0";
 import "exist.mm0";
---| A `cpu_ins` that keeps the code, a set, is a silent ELF step
-theorem abp_elfGo (N V: class) (p r k q s m: set): $ xSet V -> elf_image k N = V -> cpu_ins V p r k q s m ->
-  elf_image m N = V -> pr (elf_state p r k) (pr mz (elf_state q s m)) e. elf_step N $;
+import "data.mm0";
+--| A `cpu_ins` that keeps the code, a set, and runs without it is a silent ELF step
+theorem abp_elfGo (N V: class) (p r k q s m d: set): $ xSet V -> elf_image k N = V -> cpu_ins V p r k q s m ->
+  cpu_ins V p r (elf_data k N) q s d -> elf_image m N = V -> pr (elf_state p r k) (pr mz (elf_state q s m)) e. elf_step N $;
+--| So where one runs without the code the ELF has a step
+theorem abp_elfHas (N V: class) (p r k: set) {q s d w: set}: $ xSet V /\ elf_image k N = V ->
+  E. q E. s E. d cpu_ins V p r (elf_data k N) q s d -> E. w pr (elf_state p r k) w e. elf_step N $;
+--| A window at `0x10000000` or above is outside of the code
+theorem abp_segOut (N A W: class) {i: set}: $ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) /\ (pNat A /\ ~ paLT A u10000000) ->
+  A. i (seq_win A W i -> ~ seq_win u400000 N i) $;
 --| A store at `0x10000000` or above keeps an image that ends by there
 theorem abp_storeImage (N K A X K2: class): $ pNat N -> ~ paLT u10000000 (pAdd u400000 N) -> pNat A ->
   ~ paLT A u10000000 -> mem_raw_storeRel K A u8 X K2 -> elf_image K2 N = elf_image K N $;

@@ -1,0 +1,8 @@
+import "../../../model/linux/regs.mm0";
+import "../../amd64-bootstrap/proof/data.mm0";
+--| An instruction of `cpu_reg` that runs without the code in memory runs with it, to the same place and registers, and keeps it
+theorem abl_dataReg (V P R N Q S: class) (k d: set) {m: set}: $ cpu_reg V P R (elf_data k N) Q S d ->
+  E. m (cpu_reg V P R k Q S m /\ elf_image m N = elf_image k N) $;
+--| What can be stored outside of the code can be stored there without it
+theorem abl_dataStores (N A W X: class) (k: set) {i l m: set}: $ A. i (seq_win A W i -> ~ seq_win u400000 N i) /\ pNat A ->
+  E. l mem_raw_storeRel k A W X l -> E. m mem_raw_storeRel (elf_data k N) A W X m $;

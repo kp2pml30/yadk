@@ -52,8 +52,7 @@
 							(!! ,rule m
 								(iand (Lsyl anl (Lsyl abl_numAt ,(h 2 'anl 'anl)))
 									(iand (iand ,(fst reg) (mpbird (Lsyl abl_wordIs ,(snd reg)) ,(word 2))) ,(snd (home 2 (h 2 'anl 'anr 'anr)))))
-								(iand ,(nat-u 2) (mpbird (Lsyl abl_loadAs (iand ,(snd reg) ,(sym (size 2 k))))
-									,(mp* 'abp_memLoad (fst (word 2)) (hm 2 'anl) (hm 2 'anr))))
+								(iand ,(nat-u 2) (iand ,(hm 2 'anl) (mpbird (Lsyl abl_loadAs (iand ,(snd reg) ,(sym (size 2 k)))) ,(hm 2 'anr))))
 								(Lsyl hx (iand ,(up 3) (iand
 									(Lsyl abl_spareTrans (iand (Lsyl abl_spareOthers (iand (orrd (orrd (orld ,(sxb-natv 1)))) (Lsyl anl ,(at 3 2))))
 										(Lsyl abl_spareMov (iand (iand (orld ,same) ,(nat-u 3)) anr))))

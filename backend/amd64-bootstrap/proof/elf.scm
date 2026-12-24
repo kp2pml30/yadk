@@ -59,10 +59,10 @@
 					(i1 `(xInjD xSetS ,set2 xSetS ,set2 ,e1))
 					(i2 `(xInjD xSetS xSetS xSetS xSetS ,(snd i1)))
 					(img `(mEqTrd ,(snd (at 4 3)) (Lsyl congr_bytes_slice (iand (Lsyl Teqcom ,(snd (snd (at 4 4)))) (iand (La1i (! mEqId u400000)) (La1i (! mEqId N))))))))
-				`(exp
+				(with-dummies (d) `(exp
 					,(uses `(Lsyl (!! xRelE s t (xSetP xSetS ,set2) xSetS) ,(at 1 1)) '(s t)
 						(uses-ante '(pa ra ka ea ua va)
-							(note `(iand ,(fst i1) ,i2) (note img `(eord ,d1 ,d2))))))))
+							(note `(iand ,(fst i1) ,i2) (note img `(eord ,d1 ,d2)))))))))
 		# at depth D on from 6: u is <E, elf_state q r2 k2>, EV proving ea = E; the code after is the one before
 		(define (u-is d ev)
 			`(mEqTrd (Lsyl Teqcom ,(snd (at d 2))) (mEqTrd ,(snd (fst (at d 3))) (Lsyl congr_pr (iand ,ev ,(fst (at d 6)))))))
@@ -73,7 +73,7 @@
 				(Lsyl abp_insC
 					(iand (iand ,(at 7 5) (Lsyl Teqcom ,(fst (at 7 4))))
 						(iand (Lsyl Teqcom ,(fst (snd (at 7 4)))) (Lsyl Teqcom ,(snd (snd (at 7 4)))))))
-				,(snd (at 7 7))))
+				,(fst (snd (at 7 7)))))
 		(theorem F pub abp_elfIns ((N class) (p r k u set) (bound q r2 k2 set))
 			#"~ a64_at (elf_image k N) p u1 x_syscall -> pr (elf_state p r k) u e. elf_step N -> E. q E. r2 E. k2 (u = pr mz (elf_state q r2 k2) /\ (cpu_ins (elf_image k N) p r k q r2 k2 /\ elf_image k2 N = elf_image k N))"
 			(let* ((hit `(iand ,(u-is 7 (fst (at 7 7))) (iand ,ins-of ,(code-is 7))))

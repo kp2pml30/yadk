@@ -2,8 +2,8 @@ import "../../amd64-bootstrap/proof/progstore1.mm0";
 import "octetop.mm0";
 import "doesbase.mm0";
 --| The octet `U` at the register `B` to `R`, zero-extended, and `R`, which holds an octet, to there
-theorem abl_doLoadOctet (G: wff) (N X V E L T R B J U: class) (r k: set) {s: set}
-  (hr: $ G -> abl_num R /\ abl_base r B $) (hu: $ G -> pNat U /\ mem_raw_loadRel k (x_reg r (natv B)) u1 U $)
+theorem abl_doLoadOctet (G: wff) (N X V E L T R B J M U: class) (r k: set) {s: set}
+  (hr: $ G -> abl_num R /\ abl_base r B $) (hu: $ G -> pNat U /\ (abp_mem N k M /\ mem_raw_loadRel M (x_reg r (natv B)) u1 U) $)
   (hx: $ G /\ x_movEffect r s (natv R) U -> abl_does N X V E L T J s k $):
   $ G -> abl_does N X V E L T (ab_raw (sx_Cons (bl_rex R B) (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))) (sx_Cons (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))))
     (sx_Cons (bl_modrm (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) R B) (sx_Cons sx_Z sx_Nil))))) J) r k $;
