@@ -34,13 +34,16 @@
 				(append (map (refusal "obq_noLet" 'ol_fits_let) let-refused) (map (refusal "obq_noDo" 'ol_fits_do) do-refused)))))
 
 		(theorem F obl_layoutOf ((X U P D Q L class)) #"obl_compiled X U P D Q L -> yb_layout P D" (pth 'Lid 'anl 'anr 'anl))
-		(theorem F obl_codesOf ((X U P D Q L class)) #"obl_compiled X U P D Q L -> obl_codes L P D"
-			`(mpbird (Lsyl congr_obl_codes (iand anr (iand ,same ,same))) (Lsyl obl_wordsAre ,(pth 'Lid 'anl 'anl))))
 		(def F local obl_met((X U P D Q L S class)) wff #"obl_compiled X U P D Q L -> obl_sims P D Q L S")
 		(theorem F obl_metC ((X U P D Q L S S2 class)) #"S = S2 -> (obl_met X U P D Q L S <-> obl_met X U P D Q L S2)"
 			'(imeqd (La1i Lbiid) obl_simsC))
+		(def F local obl_onLet ((P D Q L X F K class)) wff #"obl_ready P D Q L -> obl_lets P D Q L X F K")
+		(def F local obl_onDo ((P D Q L F K class)) wff #"obl_ready P D Q L -> obl_dos P D Q L F K")
+		(theorem F obl_onLetC ((P D Q L X F F2 K class)) #"F = F2 -> (obl_onLet P D Q L X F K <-> obl_onLet P D Q L X F2 K)" '(imeqd (La1i Lbiid) obl_letsC))
+		(theorem F obl_onDoC ((P D Q L F F2 K class)) #"F = F2 -> (obl_onDo P D Q L F K <-> obl_onDo P D Q L F2 K)" '(imeqd (La1i Lbiid) obl_dosC))
 
 		(define (from-layout thm) `(Lsyl ,thm obl_layoutOf))
+		(define (ready thm) `(Lsyl ,thm obl_readyLayout))
 
 		# --The induction IND over the forms (NAME PROOF AT ARITY), PROOF from the types of the AT parts; CONG is that of the statement
 		(define (setted name n) (fold (λ (p i) `(ax_mp ws_setSet ,p)) (string->symbol (string-append "sx_" name "_set")) (iota 0 1 n)))
@@ -52,44 +55,43 @@
 		(define (by-forms ind bound cong cases) `(Lsyl (!! sx_abE u v ,cong) ,(forms ind bound cong cases)))
 		(define (any-of p) `(La1i ,p))
 		(define (of-b name n p) (list name (any-of p) n n))
-		(define (no-let form) (of-b form (cadr (assoc form let-refused)) `(La1i (obl_refusedLet ,(name "obq_noLet" form)))))
-		(define (no-do form) (of-b form (cadr (assoc form do-refused)) `(La1i (obl_refusedDo ,(name "obq_noDo" form)))))
+		(define (no-let form) (of-b form (cadr (assoc form let-refused)) `(La1i (obl_refusedLetAt ,(name "obq_noLet" form)))))
+		(define (no-do form) (of-b form (cadr (assoc form do-refused)) `(La1i (obl_refusedDoAt ,(name "obq_noDo" form)))))
 
-		(define let-b '(Lsyl obl_metC (Lmpd (La1i mEqId) (Lmpd sx_oB_eq (La1i (ax_mp mEqId sx_oLet_eq))))))
-		(theorem F obl_metLetB1 ((X U P D Q L F class) (x k set) (bound a b c u v set)) #"sx_isBOp F -> obl_met X U P D Q L (sx_oLet x (sx_oB F) k)"
-			(by-forms 'sx_isBOpInd '(a b c) let-b
-				(list (of-b "bConst" 2 (from-layout 'obl_simConst)) (of-b "bAddr" 1 'obl_simBAddr)
-					(of-b "bAdd" 3 (from-layout 'obl_simAdd)) (of-b "bSub" 3 (from-layout 'obl_simSub))
-					(of-b "bEq" 2 (from-layout 'obl_simEq)) (of-b "bLtu" 2 (from-layout 'obl_simLtu))
-					(of-b "bZext" 2 (from-layout 'obl_simZext)) (of-b "bTrunc" 2 (from-layout 'obl_simTrunc))
-					(of-b "bShl" 3 (from-layout 'obl_simShl)) (of-b "bLshr" 2 (from-layout 'obl_simLshr))
-					(no-let "bWord") (no-let "bCode") (of-b "bLoad" 2 (from-layout 'obl_simBLoad)) (no-let "bStore") (no-let "bForget")
-					(of-b "bRead" 3 (from-layout 'obl_simBRead)) (of-b "bWrite" 3 (from-layout 'obl_simBWrite)) (of-b "bMmap" 1 (from-layout 'obl_simBMmap)))))
-		(theorem F obl_metLetB ((X U P D Q L F class) (x k set)) #"sx_isBOp F -> obl_met X U P D Q L (sx_oLet x (sx_oB F) k)" (named 'obl_metLetB1))
-		(define do-b '(Lsyl obl_metC (Lmpd (La1i mEqId) (Lsyl sx_oDo_eq sx_oB_eq))))
-		(theorem F obl_metDoB1 ((X U P D Q L F class) (k set) (bound a b c u v set)) #"sx_isBOp F -> obl_met X U P D Q L (sx_oDo (sx_oB F) k)"
-			(by-forms 'sx_isBOpInd '(a b c) do-b
+		(theorem F obl_onLetB1 ((P D Q L F class) (x k set) (bound a b c u v set)) #"sx_isBOp F -> obl_onLet P D Q L x (sx_oB F) k"
+			(by-forms 'sx_isBOpInd '(a b c) '(Lsyl obl_onLetC sx_oB_eq)
+				(list (of-b "bConst" 2 (ready 'obl_letConst)) (of-b "bAddr" 1 'obl_letBAddr)
+					(of-b "bAdd" 3 (ready 'obl_letAdd)) (of-b "bSub" 3 (ready 'obl_letSub))
+					(of-b "bEq" 2 (ready 'obl_letEq)) (of-b "bLtu" 2 (ready 'obl_letLtu))
+					(of-b "bZext" 2 (ready 'obl_letZext)) (of-b "bTrunc" 2 (ready 'obl_letTrunc))
+					(of-b "bShl" 3 (ready 'obl_letShl)) (of-b "bLshr" 2 (ready 'obl_letLshr))
+					(no-let "bWord") (no-let "bCode") (of-b "bLoad" 2 (ready 'obl_letBLoad)) (no-let "bStore") (no-let "bForget")
+					(of-b "bRead" 3 (ready 'obl_letBRead)) (of-b "bWrite" 3 (ready 'obl_letBWrite)) (of-b "bMmap" 1 (ready 'obl_letBMmap)))))
+		(theorem F obl_onLetB ((P D Q L F class) (x k set)) #"sx_isBOp F -> obl_onLet P D Q L x (sx_oB F) k" (named 'obl_onLetB1))
+		(theorem F obl_onDoB1 ((P D Q L F class) (k set) (bound a b c u v set)) #"sx_isBOp F -> obl_onDo P D Q L (sx_oB F) k"
+			(by-forms 'sx_isBOpInd '(a b c) '(Lsyl obl_onDoC sx_oB_eq)
 				(append (map no-do '("bConst" "bAddr" "bAdd" "bSub" "bEq" "bLtu" "bZext" "bTrunc" "bShl" "bLshr" "bWord" "bCode" "bLoad"))
-					(list (of-b "bStore" 3 (from-layout 'obl_simBStore)) (of-b "bForget" 2 (from-layout 'obl_simBForget)))
+					(list (of-b "bStore" 3 (ready 'obl_doBStore)) (of-b "bForget" 2 (ready 'obl_doBForget)))
 					(map no-do '("bRead" "bWrite" "bMmap")))))
-		(theorem F obl_metDoB ((X U P D Q L F class) (k set)) #"sx_isBOp F -> obl_met X U P D Q L (sx_oDo (sx_oB F) k)" (named 'obl_metDoB1))
+		(theorem F obl_onDoB ((P D Q L F class) (k set)) #"sx_isBOp F -> obl_onDo P D Q L (sx_oB F) k" (named 'obl_onDoB1))
 
-		(define let-o '(Lsyl obl_metC (Lmpd (La1i mEqId) (Lmpd Lid (La1i (ax_mp mEqId sx_oLet_eq))))))
-		(theorem F obl_metLet1 ((X U P D Q L F class) (x k set) (bound a b c d u v set)) #"sx_isOOp F -> obl_met X U P D Q L (sx_oLet x F k)"
-			(by-forms 'sx_isOOpInd '(a b c d) let-o
-				(list (list "oEmpty" (from-layout 'obl_simEmpty) 0 0) (list "oB" 'obl_metLetB 1 1)
-					(of-b "oAddr" 1 'obl_simAddr) (of-b "oToAny" 1 (from-layout 'obl_simToAny))
-					(of-b "oCast" 2 '(Lsyl obl_simCast (iand obl_layoutOf obl_codesOf)))
-					(no-let "oKind") (of-b "oSame" 2 (from-layout 'obl_simSame)) (no-let "oSlots") (no-let "oOctets")
-					(of-b "oGet" 2 (from-layout 'obl_simsGet)) (no-let "oSet") (of-b "oLoad" 3 (from-layout 'obl_simLoad)) (no-let "oStore"))))
-		(theorem F obl_metLet ((X U P D Q L F class) (x k set)) #"sx_isOOp F -> obl_met X U P D Q L (sx_oLet x F k)" (named 'obl_metLet1))
-		(define do-o '(Lsyl obl_metC (Lmpd (La1i mEqId) sx_oDo_eq)))
-		(theorem F obl_metDo1 ((X U P D Q L F class) (k set) (bound a b c d u v set)) #"sx_isOOp F -> obl_met X U P D Q L (sx_oDo F k)"
-			(by-forms 'sx_isOOpInd '(a b c d) do-o
-				(append (list (list "oEmpty" '(La1i (obl_refusedDo obq_noDooEmpty)) 0 0) (list "oB" 'obl_metDoB 1 1))
+		(theorem F obl_onLet1 ((P D Q L F class) (x k set) (bound a b c d u v set)) #"sx_isOOp F -> obl_onLet P D Q L x F k"
+			(by-forms 'sx_isOOpInd '(a b c d) 'obl_onLetC
+				(list (list "oEmpty" (ready 'obl_letEmpty) 0 0) (list "oB" 'obl_onLetB 1 1)
+					(of-b "oAddr" 1 'obl_letAddr) (of-b "oToAny" 1 (ready 'obl_letToAny)) (of-b "oCast" 2 '(Lsyl obl_letCast obl_readyCodes))
+					(no-let "oKind") (of-b "oSame" 2 (ready 'obl_letSame)) (no-let "oSlots") (no-let "oOctets")
+					(of-b "oGet" 2 (ready 'obl_letGet)) (no-let "oSet") (of-b "oLoad" 3 (ready 'obl_letLoad)) (no-let "oStore"))))
+		(theorem F obl_onDo1 ((P D Q L F class) (k set) (bound a b c d u v set)) #"sx_isOOp F -> obl_onDo P D Q L F k"
+			(by-forms 'sx_isOOpInd '(a b c d) 'obl_onDoC
+				(append (list (list "oEmpty" '(La1i (obl_refusedDoAt obq_noDooEmpty)) 0 0) (list "oB" 'obl_onDoB 1 1))
 					(map no-do '("oAddr" "oToAny" "oCast" "oKind" "oSame" "oSlots" "oOctets" "oGet"))
-					(list (of-b "oSet" 3 (from-layout 'obl_simSet)) (no-do "oLoad") (of-b "oStore" 4 (from-layout 'obl_simStore))))))
-		(theorem F obl_metDo ((X U P D Q L F class) (k set)) #"sx_isOOp F -> obl_met X U P D Q L (sx_oDo F k)" (named 'obl_metDo1))
+					(list (of-b "oSet" 3 (ready 'obl_doSet)) (no-do "oLoad") (of-b "oStore" 4 (ready 'obl_doStore))))))
+		# every let and do is met with any text after it
+		(theorem F obl_anyLet ((P D Q L F class) (x k set)) #"sx_isOOp F -> obl_ready P D Q L -> obl_lets P D Q L x F k" (named 'obl_onLet1))
+		(theorem F obl_anyDo ((P D Q L F class) (k set)) #"sx_isOOp F -> obl_ready P D Q L -> obl_dos P D Q L F k" (named 'obl_onDo1))
+		(define (at-lowered sims any) `(exp (Lsyl ,sims (Lmpd (Lsyl obl_readyOf anr) (Lsyl ,any anl)))))
+		(theorem F obl_metLet ((X U P D Q L F class) (x k set)) #"sx_isOOp F -> obl_met X U P D Q L (sx_oLet x F k)" (at-lowered 'obl_letsSims 'obl_anyLet))
+		(theorem F obl_metDo ((X U P D Q L F class) (k set)) #"sx_isOOp F -> obl_met X U P D Q L (sx_oDo F k)" (at-lowered 'obl_dosSims 'obl_anyDo))
 
 		(theorem F obl_metAll((X U P D Q L S class) (bound a b c d e f u v set)) #"sx_isOTerm S -> obl_met X U P D Q L S"
 			(by-forms 'sx_isOTermInd '(a b c d e f) 'obl_metC

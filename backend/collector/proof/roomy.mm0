@@ -1,0 +1,20 @@
+import "program.mm0";
+import "../../../model/yair/bottom/linux_amd64.mm0";
+--| The numbers of the start, from those of the room
+theorem cgp_roomC (R: class): $ cgm_roomed R -> pNat (natv (sx_arg1 R)) /\ paLT (natv (sx_arg1 R)) u800000000000 $;
+theorem cgp_roomS (R: class): $ cgm_roomed R ->
+  (pNat (natv (sx_arg2 R)) /\ ~ paLT (natv (sx_arg2 R)) u8) /\ paLT (natv (sx_arg2 R)) u400000000000 $;
+--| What `mmap` is asked for
+theorem cgp_sizeIs (R: class): $ sx_isRoom R ->
+  natv (nat_add cg_halves (nat_dbl (sx_arg2 R))) = pAdd u10000 (pMul u2 (natv (sx_arg2 R))) $;
+--| The first free part: `grow`, or all of the half but its last word
+theorem cgp_partGrow (R: class) {k: set}: $ sx_isRoom R /\ nat_lt (nat_add (sx_arg3 R) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (sx_arg2 R) = sx_True ->
+  E. k (pNat k /\ pAdd (pAdd (natv (sx_arg3 R)) u8) k = natv (sx_arg2 R)) $;
+theorem cgp_partAll (R: class) {k: set}: $ cgm_roomed R ->
+  E. k (pNat k /\ pAdd (pAdd (natv (nat_sub (sx_arg2 R) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) u8) k = natv (sx_arg2 R)) $;
+--| An error of `mmap` for `K` octets is one that the output sees: the end of the memory is before its start
+theorem cgp_errorWraps (R K: class) {q: set}: $ linux_amd64_error R /\ ((pNat K /\ ~ paLT K u10000) /\ paLT K u1000000000000) ->
+  E. q ((pAdd R K = pAdd (pow2 u40) q /\ yb_bits u40 q) /\ paLT q R) $;
+--| The words of blocks are below `C`, and there is one, so `C` is not 0
+theorem cgp_lowWords (X Z C D K: class) (hK: $ xSet K $): $ (yb_layout Z D /\ yb_low C D) /\ (pr mz K e. Z /\ pNat C) ->
+  cgc_low (obl_words X D) obl_void C $;
