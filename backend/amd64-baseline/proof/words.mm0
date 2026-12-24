@@ -1,0 +1,17 @@
+import "lay.mm0";
+theorem abg_addressIs (N: class): $ sx_isNat N /\ paLT (natv N) u100000000 -> natv (bl_address (ab_quad N)) = natv N $;
+--| The labels that the layout of a program from 0x4000BA gives, and the address after its last block
+def abg_labels (B: class): class = $ sx_arg2 (bl_lay (bl_all_sizes B) sx_Z (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) sx_noLabel) $;
+def abg_end (B: class): class = $ sx_arg1 (bl_lay (bl_all_sizes B) sx_Z (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))) sx_noLabel) $;
+--| The program ends below the object space
+def abg_small (B: class): wff = $ sx_isList sxt_BBlock B /\ paLT (natv (abg_end B)) u10000000 $;
+theorem abg_laidTy (B: class): $ sx_isList sxt_BBlock B -> sx_isNat (abg_end B) /\ sx_isLabels (abg_labels B) $;
+theorem abg_whole (B L: class): $ sx_isList sxt_BBlock B /\ sx_isLabels L -> abs_lb (abg_labels B) /\
+  (natv (abg_end B) = pAdd (natv (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))))
+    (natv (list_len (bl_blocks B (bl_all_sizes B) L (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))))))))))))))) /\
+  (abs_lb L -> sx_isList abs_byte (bl_blocks B (bl_all_sizes B) L (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))))))))))))))) $;
+--| The word of the block `i` is the address that its label holds
+def abg_Lof (B: class) {.i .w .n .h: set}: class = $ relationClass i w (E. n E. h ((sx_isNat n /\ natv n = i) /\
+  (pr i h e. sxd_elems B /\ w = natv (bl_address (ab_quad_at (abg_labels B) n))))) $;
+theorem abg_layout (B: class): $ abg_small B -> yb_layout (sxd_prog B) (abg_Lof B) $;
+theorem abg_lowWords (B C: class): $ abg_small B /\ (pNat C /\ ~ paLT C u10000000) -> yb_low C (abg_Lof B) $;

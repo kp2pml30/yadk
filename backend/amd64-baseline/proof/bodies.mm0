@@ -1,0 +1,3 @@
+import "file.mm0";
+--| What the induction over a body gives, for every body at once: also the rest behind a system call is one
+def abl_bodiesOk (V B L Ls: class) {.j: set}: wff = $ A. j (sx_isBTerm j -> abl_bodyOk (x_len V) V B L Ls j) $;
