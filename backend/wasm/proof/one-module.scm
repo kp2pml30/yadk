@@ -6,6 +6,7 @@
 		(frontend sx text terms)
 		(only (frontend lisp source machine) flat)
 		(only (frontend sx source tac) tset)
+		(only (core form) def-text assert-text)
 		(only (frontend lisp source steps) wits)
 		(only (frontend lisp source once) grows same-out use-in same-in)
 		(prefix (only (logic word lia) F) logic/word/lia:)
@@ -129,40 +130,6 @@
 		(theorem F woLebOnce ((Y class)) #"sx_ind wb_lebRule Y -> Y e. loWith woRests wb_lebRule woSames"
 			(once (λ (p) p) 'woLebMono'woLebAt 'woLebRest 'woLebSame))
 
-		# -- From here on an item `F S X P` of octets has 2 lemmas for `decide`: `P` are octets if `O` = `S` are, and `O` fixes `X` and `P`
-		(define (rest-wff f) (string-append #"(x_seq o /\ " f #" s X p) /\ (o = s /\ xSet X) -> x_seq p"))
-		(define (once-wff f)
-			(string-append #"(x_seq o /\ (" f #" r X p /\ " f #" s Z q)) /\ ((o = r /\ o = s) /\ (xSet X /\ xSet Z)) -> X = Z /\ p = q"))
-		(theorem F woIndRest ((R K X class) (o s p set) (k #"xSet K") (h #"sx_ind R (pr K (pr s (pr X p))) -> pr K (pr s (pr X p)) e. loWith woRests R woSames"))
-			#"(x_seq o /\ sx_ind R (pr K (pr s (pr X p)))) /\ (o = s /\ xSet X) -> x_seq p"
-			`(!! opsUse v ,(snd 'anr)
-				(Lsyl woUseRestE (iand
-						(iand (sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,refl (sylc xPairEq ,(sym 'anr) ,refl))) (Lsyl h ,(snd (fst 'anl)))) ,(fst (fst 'anl)))
-						(iand ,(fst (snd 'anl)) (La1i k))))))
-		(theorem F woIndOnce ((R K X Z class) (o r s p q set) (k #"xSet K")
-				(h #"sx_ind R (pr K (pr r (pr X p))) -> pr K (pr r (pr X p)) e. loWith woRests R woSames"))
-			#"(x_seq o /\ (sx_ind R (pr K (pr r (pr X p))) /\ sx_ind R (pr K (pr s (pr Z q))))) /\ ((o = r /\ o = s) /\ (xSet X /\ xSet Z)) -> X = Z /\ p = q"
-			`(!! opsUse v ,(fst (snd 'anr)) (!! opsUse w ,(snd (snd (snd 'anl)))
-					,(lets ((g (up 2)) (v= (at 2 1)) (w= 'anr) (o=r (fst (fst (snd g)))) (o=s (snd (fst (snd g))))
-							(at-x (λ (e) `(sylc xPairEq ,refl (sylc xPairEq ,refl (sylc xPairEq ,e ,refl)))))
-							(use `(Lsyl woUse (iand
-										(iand (iand (sylc xElL ,(at-x (sym v=))(Lsyl h ,(fst (snd (fst g))))) (mpbird (Lsyl sx_indCong ,(at-x w=)) ,(snd (snd (fst g)))))
-											(iand (La1i k) (mpbid (Lsyl woSeqC ,o=r) ,(fst (fst g)))))
-										(iand ,refl ,(tr2 o=r o=s))))))
-						`(iand ,(tr (sym v=) (tr (fst use) w=)) ,(snd use))))))
-		(def F local woU32 ((O X P class)) wff #"wb_u u20 O X P")
-		(def F local woU64 ((O X P class)) wff #"wb_u u40 O X P")
-		(def F local woI32 ((O X P class)) wff #"wb_i u20 O X P")
-		(def F local woI64 ((O X P class)) wff #"wb_i u40 O X P")
-		(theorem F woU32Rest ((X class) (o s p set)) (rest-wff "woU32") `(woIndRest ,(tset '(0 . 32)) woLebOnce))
-		(theorem F woU64Rest ((X class) (o s p set)) (rest-wff "woU64") `(woIndRest ,(tset '(0 . 64)) woLebOnce))
-		(theorem F woI32Rest ((X class) (o s p set)) (rest-wff "woI32") `(woIndRest ,(tset '(1 . 32)) woLebOnce))
-		(theorem F woI64Rest ((X class) (o s p set)) (rest-wff "woI64") `(woIndRest ,(tset '(1 . 64)) woLebOnce))
-		(theorem F woU32Once ((X Z class) (o r s p q set)) (once-wff "woU32") `(woIndOnce ,(tset '(0 . 32)) woLebOnce))
-		(theorem F woU64Once ((X Z class) (o r s p q set)) (once-wff "woU64") `(woIndOnce ,(tset '(0 . 64)) woLebOnce))
-		(theorem F woI32Once ((X Z class) (o r s p q set)) (once-wff "woI32") `(woIndOnce ,(tset '(1 . 32)) woLebOnce))
-		(theorem F woI64Once ((X Z class) (o r s p q set)) (once-wff "woI64") `(woIndOnce ,(tset '(1 . 64)) woLebOnce))
-
 		# -- Items of any relation `A`, as the class K of its <o, <x, p>>
 		(def F local woRel ((bound o x p set) (A (wff o x p)) (dummy y set)) class #"{y | E. o E. x E. p (y = pr o (pr x p) /\ A)}")
 		(def F local woOk ((K class) (dummy o v p w q set)) wff
@@ -257,24 +224,139 @@
 			#"sx_ind (wb_timesRule e f h1 A) Y -> Y e. loWith woRests (wb_timesRule e f h1 A) woSames"
 			(once (λ (p) `(Lsyl ,p (iand (La1i h) Lid))) 'woTimesMono 'woTimesAt 'woTimesRest 'woTimesSame))
 
-		# -- An item F is right as a class, `woOk`, from its 2 lemmas and back. In F the `wb_` definitions have no bound arguments,
-		# so that `decide` can take it
-		(define (rel f) (string-append "woRel o x p (" f " o x p)"))
-		(define (ok-wff f) (string-append "woOk (" (rel f) ")"))
-		(define (cong-wff f) (string-append "O = R /\\ (X = Y /\\ P = Q) -> (" f " O X P <-> " f " R Y Q)"))
-		(define (in-wff f) (string-append "xSet X -> (pr a (pr X b) e. " (rel f) " <-> " f " a X b)"))
-		(theorem F woElC ((A B C class)) #"A = B -> (A e. C <-> B e. C)" (proof (by congr)))
-		(theorem F woByOut ((bound o x p set) (A (wff o x p)) (B wff) (a b q set) (h #"o = a /\ (x = b /\ p = q) -> (A <-> B)")) #"wb_by o x p A a b q <-> B"
-			(let ((is `(iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))))
-				`(ibii (!! eex o (!! eex x (!! eex p (mpbid (Lsyl h anl) anr))))
-					(!! xPut o (! xSetS a) (!! xPut x (! xSetS b) (!! xPut p (! xSetS q) (iand ,is (mpbird (Lsyl h ,is) ,(up 3)))))))))
-		(theorem F woRelIs ((bound o x p set) (A (wff o x p)) (B wff) (a b q set) (h #"o = a /\ (x = b /\ p = q) -> (A <-> B)"))
-			#"pr a (pr b q) e. woRel o x p A <-> B"
-			'(bitr (ibii woRelBy woByRel) (woByOut h)))
-		(define (in-item c)
-			`(!! opsUse v Lid (bitrd (Lsyl woElC (sylc xPairEq ,refl (sylc xPairEq ,(sym 'anr) ,refl)))
-				(bitrd (La1i (woRelIs ,c)) (Lsyl ,c (iand ,refl (iand anr ,refl)))))))
+		# -- What a rule derives of octets, by a rule that `once` is for
+		(def F local woIndOk ((R class) (dummy y set)) wff #"A. y (sx_ind R y -> y ec. loWith woRests R woSames)")
+		(theorem F woIndUse ((R Y class)) #"woIndOk R /\ sx_ind R Y -> Y e. loWith woRests R woSames"
+			`(!! opsUse y1 (Lsyl sx_indSet anr) (sylc xElL anr (Lsyl sx_elOf
+				(Lmpd (mpbird (Lsyl sx_indCong anr) ,(snd 'anl)) (Lsyl (!! eal y1) ,(fst 'anl)))))))
+		(define (at-item e) `(sylc xPairEq ,refl (sylc xPairEq ,refl (sylc xPairEq ,e ,refl))))
+		(theorem F woIndRest ((R K X class) (o s p set))
+			#"((woIndOk R /\ x_seq o) /\ sx_ind R (pr K (pr s (pr X p)))) /\ ((o = s /\ xSet K) /\ xSet X) -> x_seq p"
+			`(!! opsUse v ,(snd 'anr)
+				(Lsyl woUseRestE (iand
+						(iand (sylc xElL ,(at-item (sym 'anr)) (Lsyl woIndUse (iand ,(fst (fst (fst 'anl))) ,(snd (fst 'anl))))) ,(snd (fst (fst 'anl))))
+						,(fst (snd 'anl))))))
+		(theorem F woIndOnce ((R K L X Z class) (o r s p q set))
+			(flat #"((woIndOk R /\ x_seq o) /\ (sx_ind R (pr K (pr r (pr X p))) /\ sx_ind R (pr L (pr s (pr Z q))))) /\
+				(((o = r /\ o = s) /\ (K = L /\ xSet K)) /\ (xSet X /\ xSet Z)) -> X = Z /\ p = q")
+			`(!! opsUse v ,(fst (snd 'anr)) (!! opsUse w ,(snd (snd (snd 'anl)))
+				,(lets ((v= (at 2 1)) (w= 'anr) (h (fst (up 2))) (e (fst (snd (up 2)))) (o=r (fst (fst e))) (o=s (snd (fst e)))
+						(use `(Lsyl woUse (iand
+									(iand
+										(iand (sylc xElL ,(at-item (sym v=)) (Lsyl woIndUse (iand ,(fst (fst h)) ,(fst (snd h)))))
+											(mpbird (Lsyl sx_indCong ,(at-item w=)) ,(snd (snd h))))
+										(iand ,(snd (snd e)) (mpbid (Lsyl woSeqC ,o=r) ,(snd (fst h)))))
+									(iand ,(fst (snd e)) ,(tr2 o=r o=s))))))
+					`(iand ,(tr (sym v=) (tr (fst use) w=)) ,(snd use))))))
 
-		(def F local woByteF ((O X P class)) wff #"wb_byte O X P")
-		(theorem F woByteFC ((O X P R Y Q class)) (cong-wff "woByteF") (proof (by congr)))
-		(theorem F woByteFIn ((bound o x p set) (a b set) (X class)) (in-wff "woByteF") (in-item 'woByteFC))))
+		# -- An item F of octets has 2 lemmas for `decide`, F with "Rest": what is left are octets, and F with "Once": the octets fix the
+		# item and what is left. A closed `woOk` says both of an item, for the lists of it
+		(define (rel f) (string-append "woRel o x p (" f " o x p)"))
+		(define (cong-wff f) (string-append "O = R /\\ (X = Y /\\ P = Q) -> (" f " O X P <-> " f " R Y Q)"))
+		(define (rest-wff f) (string-append "(x_seq o /\\ " f " s X p) /\\ (o = s /\\ xSet X) -> x_seq p"))
+		(define (once-wff f)
+			(string-append "(x_seq o /\\ (" f " r X p /\\ " f " s Z q)) /\\ ((o = r /\\ o = s) /\\ (xSet X /\\ xSet Z)) -> X = Z /\\ p = q"))
+		(theorem F woByOut ((bound o x p set) (A (wff o x p)) (B wff) (O X P class) (h #"o = O /\ (x = X /\ p = P) -> (A <-> B)")) #"wb_by o x p A O X P -> B"
+			`(!! eex o (!! eex x (!! eex p (mpbid (Lsyl h anl) anr)))))
+		(theorem F woOkI ((K class) (bound o v p w q set) (A (wff o v p)) (B (wff o w q))
+				(a #"pr o (pr v p) e. K -> A") (b #"pr o (pr w q) e. K -> B") (r #"x_seq o /\ A -> x_seq p") (s #"x_seq o /\ (A /\ B) -> v = w /\ p = q"))
+			#"woOk K"
+			`(!! ax_gen o (!! ax_gen v (!! ax_gen p (!! ax_gen w (!! ax_gen q (exp
+				(iand (Lsyl r (anim2 a)) (exp (Lsyl s (iand ,(fst 'anl) (iand (Lsyl a ,(snd (quote anl))) (Lsyl b anr)))))))))))))
+
+		(define (sm . parts) (string->symbol (apply str parts)))
+		(define (add u name binders stmt proof)
+			(put u 'decls (cons (list 'theorem name 'local (assert-text "theorem" name binders stmt) (cons proof binders)) (get u 'decls '()))))
+		# the names of 1 small letter in a wff of O, X and P: it binds them
+		(define (letters wff)
+			(let loop ((cs (string->list wff)) (before #\space) (l '()))
+				(cond
+					((null? cs) (reverse l))
+					((and (<= #\a (car cs) #\z) (memq before '(#\space #\()) (or (null? (cdr cs)) (memq (cadr cs) '(#\space #\)))))
+						(let ((v (string->symbol (list->string (list (car cs))))))
+							(loop (cdr cs) (car cs) (if (memq v l) l (cons v l)))))
+					(else (loop (cdr cs) (car cs) l)))))
+		(define (add-def u name wff)
+			(let ((ds (letters wff)))
+				(put u 'decls (cons (list 'def name 'local (def-text name `((O X P class) ,@(if (null? ds) '() `((dummy ,@ds set)))) 'wff wff) #false)
+					(get u 'decls '())))))
+		# F is a name for the wff of O, X and P
+		(define (named u f wff)
+			(add (add-def u (sm f) wff) (sm f 'C) '((O X P R Y Q class)) (cong-wff f) '(:steps (by congr))))
+		(define (with-lemmas u f rest once)
+			(add (add u (sm f 'Rest) '((X class) (o s p set)) (rest-wff f) rest) (sm f 'Once) '((X Z class) (o r s p q set)) (once-wff f) once))
+		(define (closed-item u f)
+			(let ((in `(Lsyl (woByOut ,(sm f 'C)) woRelBy)))
+				(add u (sm f 'Ok) '((bound o x p set)) (string-append "woOk (" (rel f) ")")
+					`(!! woOkI o1 v1 p1 w1 q1 ,in ,in
+						(Lsyl ,(sm f 'Rest) (iand Lid (La1i (iani mEqId xSetS))))
+						(Lsyl ,(sm f 'Once) (iand Lid (La1i (iani (iani mEqId mEqId) (iani xSetS xSetS)))))))))
+		# the lemmas for a class X from those for sets
+		(define (for-sets u f rest once)
+			(lets ((c (sm f 'C)) (moved (λ (e p) `(mpbid (Lsyl ,c (iand ,refl (iand ,(sym e) ,refl))) ,p))))
+				(with-lemmas
+					(add (add u (sm f 'RestS) '((o s x p set)) (string-append "(x_seq o /\\ " f " s x p) /\\ o = s -> x_seq p") rest)
+						(sm f 'OnceS) '((o r s x z p q set))
+						(string-append "(x_seq o /\\ (" f " r x p /\\ " f " s z q)) /\\ (o = r /\\ o = s) -> x = z /\\ p = q") once)
+					f
+					`(!! opsUse v ,(snd 'anr) (Lsyl ,(sm f 'RestS) (iand (iand ,(fst (fst 'anl)) ,(moved 'anr (snd (fst 'anl)))) ,(fst (snd 'anl)))))
+					`(!! opsUse v ,(fst (snd 'anr)) (!! opsUse w ,(snd (snd (snd 'anl)))
+						(Lmpd (Lsyl ,(sm f 'OnceS) (iand
+									(iand ,(fst (fst (up 2))) (iand ,(moved (at 2 1) (fst (snd (fst (up 2))))) ,(moved 'anr (snd (snd (fst (up 2)))))))
+									,(fst (snd (up 2)))))
+							(exp (iand ,(tr (sym (at 3 1)) (tr (fst 'anr) (at 3 2))) ,(snd 'anr)))))))))
+		# an item that `decide` is enough for, by LEMMAS
+		(define (item u f wff . lemmas)
+			(closed-item (for-sets (named u f wff) f `(:steps (by decide ,@lemmas)) `(:steps (by decide ,@lemmas))) f))
+
+		# -- A number of 32 or 64 bits, unsigned or not
+		(theorem F woLebOk () #"woIndOk wb_lebRule" '(!! ax_gen y (Lsyl sx_elAt woLebOnce)))
+		(define (number u f wff s n)
+			(let ((k (tset `(,s . ,n))))
+				(closed-item (with-lemmas (named u f wff) f
+						`(Lsyl woIndRest (iand (iand (iand (La1i woLebOk) ,(fst 'anl)) ,(snd 'anl)) (iand (iand ,(fst 'anr) (La1i ,k)) ,(snd 'anr))))
+						`(Lsyl woIndOnce (iand (iand (iand (La1i woLebOk) ,(fst 'anl)) ,(snd 'anl)) (iand (iand ,(fst 'anr) (La1i (iani mEqId ,k))) ,(snd 'anr))))) f)))
+		(define F (number F "woU32" #"wb_u u20 O X P" 0 32))
+		(define F (number F "woU64" #"wb_u u40 O X P" 0 64))
+		(define F (number F "woI32" #"wb_i u20 O X P" 1 32))
+		(define F (number F "woI64" #"wb_i u40 O X P" 1 64))
+
+		# -- Lists of an item: F of what is joined, for an item G; `ONE` of vectors with 1 element
+		(def F local woListsOf ((R O X P class) (dummy n q set)) wff #"E. n E. q (woU32 O n q /\ sx_ind R (pr n (pr q (pr X P))))")
+		(theorem F woListsRest ((R class) (o s x p set)) #"(woIndOk R /\ (x_seq o /\ woListsOf R s x p)) /\ o = s -> x_seq p"
+			(proof (by decide woU32Rest woIndRest)))
+		(theorem F woListsOnce ((R class) (o r s x z p q set))
+			#"(woIndOk R /\ (x_seq o /\ (woListsOf R r x p /\ woListsOf R s z q))) /\ (o = r /\ o = s) -> x = z /\ p = q"
+			(proof (by decide woU32Rest woU32Once woIndOnce)))
+		(define (lists u f g)
+			(let ((ok `(anim1 (iand (La1i (!! ax_gen y (Lsyl sx_elAt (!! woTimesOnce o1 x1 p1 ,(sm g 'Ok))))) Lid))))
+				(closed-item (for-sets (named u f (string-append "wb_lists o x p (" g " o x p) O X P")) f `(Lsyl woListsRest ,ok) `(Lsyl woListsOnce ,ok)) f)))
+		(define (list-of u f g)
+			(let ((one (string-append f "One")))
+				(lists (item u one (string-append "E. x (X = bytes_one x /\\ " g " O x P)") (sm g 'Rest) (sm g 'Once) '(same seq_oneCong) '(sets xOneSet)) f one)))
+		(theorem F woRepC ((X Y N M class)) #"X = Y /\ N = M -> seq_rep X N = seq_rep Y M" (proof (by congr)))
+		(define F (item F "woValtype" #"wb_valtype O X P" 'woByteRest 'woByteOnce))
+		(define F (list-of F "woValtypes" "woValtype"))
+		(define F (item F "woFunctype"
+			#"E. a E. b E. q E. r ((wb_byte O (wb_x wb_6 mz) q /\ woValtypes q a r) /\ (woValtypes r b P /\ X = w32_sig a b))"
+			'woByteRest 'woByteOnce 'woValtypesRest 'woValtypesOnce))
+		(define F (list-of F "woTypes" "woFunctype"))
+		(define F (item F "woChar" #"wb_byte O X P /\ paLT X u80" 'woByteRest 'woByteOnce))
+		(define F (list-of F "woName" "woChar"))
+		(define F (item F "woImport"
+			#"E. m E. n E. j E. q E. r E. s ((woName O m q /\ woName q n r) /\ (wb_byte r mz s /\ woU32 s j P) /\ X = w32_import m n j)"
+			'woByteRest 'woByteOnce 'woNameRest 'woNameOnce 'woU32Rest 'woU32Once))
+		(define F (list-of F "woImports" "woImport"))
+		(define F (list-of F "woIndices" "woU32"))
+		(define F (item F "woTable" #"E. q E. r ((wb_byte O (wb_x wb_7 mz) q /\ wb_byte q mz r) /\ woU64 r X P)" 'woByteRest 'woByteOnce 'woU64Rest 'woU64Once))
+		(define F (list-of F "woTables" "woTable"))
+		(define F (item F "woMem" #"E. q (wb_byte O mz q /\ woU64 q X P)" 'woByteRest 'woByteOnce 'woU64Rest 'woU64Once))
+		(define F (list-of F "woMems" "woMem"))
+		(define F (item F "woExport"
+			#"E. n E. k E. j E. q E. r ((woName O n q /\ (wb_byte q k r /\ paLT k u4)) /\ (woU32 r j P /\ X = w32_export n k j))"
+			'woByteRest 'woByteOnce 'woNameRest 'woNameOnce 'woU32Rest 'woU32Once))
+		(define F (list-of F "woExports" "woExport"))
+		(define F (item F "woSome" #"E. f (woU32 O f P /\ X = w32_some f)" 'woU32Rest 'woU32Once))
+		(define F (list-of F "woSomes" "woSome"))
+		(define F (item F "woLocals" #"E. n E. t E. q ((woU32 O n q /\ woValtype q t P) /\ X = seq_rep t n)" 'woU32Rest 'woU32Once 'woValtypeRest 'woValtypeOnce '(same woRepC)))
+		(define F (lists F "woLocalLists" "woLocals"))))
