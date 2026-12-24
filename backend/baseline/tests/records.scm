@@ -1,7 +1,7 @@
 # A bottom program (BBlock, as SX data) or one with objects (OBlock) to the records of ../arena.myair, as a list of octets
 (define-library (backend baseline tests records)
 	(import (owl toplevel) (bootstrap sx lang sx) (only (frontend sx source eval) from-list))
-	(export records-of object-records-of raw-records changed-record words record header numbers split-records object-block)
+	(export records-of object-records-of raw-records raw-records-to changed-record odd-field next pick choose words record header numbers split-records object-block)
 	(begin
 		(define (word n r) (let loop ((i 0) (n n)) (if (= i 8) r (cons (modulo n 256) (loop (+ i 1) (quotient n 256))))))
 		(define (words l r) (foldr word r l))
@@ -40,7 +40,8 @@
 				((bJump) (record 20 0 0 (num (cadr t)) 0 0 0 (nums (caddr t)) r))
 				((bJumpInd) (record 21 0 0 (num (cadr t)) 0 0 0 (nums (caddr t)) r))
 				(else (record 22 0 0 (num (cadr t)) 0 0 0 '() r))))
-		(define (header blocks rank r) (words (list 1 blocks rank 0 0 0 0 0) r))
+		(define (header-to to blocks rank r) (words (list 1 blocks rank to 0 0 0 0) r))
+		(define (header blocks rank r) (header-to 0 blocks rank r))
 		# BLOCK makes the records of a block, given its number, in front of others
 		(define (program rank block bs)
 			(header (length bs) rank (foldr (λ (c r) (block (car c) (cdr c) r)) '() (zip cons (iota 0 1 (length bs)) bs))))
@@ -54,11 +55,24 @@
 		(define (split-records ws)
 			(let loop ((ws ws) (rs '())) (if (null? ws) (reverse rs) (let ((n (+ 8 (caddr ws)))) (loop (list-tail ws n) (cons (take ws n) rs))))))
 		# RS are lists of words: the 8 of a record, then its list
-		(define (raw-records blocks rank rs) (header blocks rank (foldr words '() rs)))
+		(define (raw-records-to to blocks rank rs) (header-to to blocks rank (foldr words '() rs)))
+		(define (raw-records blocks rank rs) (raw-records-to 0 blocks rank rs))
 		# a program as octets with F of the words of one of its records, that of the number I modulo their count
 		(define (changed-record l i f)
 			(lets ((rs (split-records (list-tail (numbers l) 8))) (i (modulo i (length rs))))
 				(append (take l 64) (foldr words '() (append (take rs i) (cons (f (list-ref rs i)) (list-tail rs (+ i 1))))))))
+		# -- Random numbers: S is the state
+
+		(define (next s) (modulo (+ (* s 6364136223846793005) 1442695040888963407) (expt 2 64)))
+		(define (pick s n) (values (modulo (quotient s (expt 2 33)) n) (next s)))
+		(define (choose s l) (lets ((i s (pick s (length l)))) (values (list-ref l i) s)))
+		(define odd-words
+			(list 0 1 2 3 7 12 13 22 23 45 51 52 53 55 57 64 65 71 72 76 255 4085 4086 4092 4093 4095 4096 #x7FFFFFF #x8000000 #x7FFFFFFF #x80000000 #xFFFFFFFF #x100000000
+				#x2000000000000000 #x7FFFFFFFFFFFFFFF #x8000000000000000 #xFFFFFFFFFFFFFFFF))
+		# L with another word in 1 field of a record from the number FIRST on
+		(define (odd-field l first s)
+			(lets ((i s (pick s 100000)) (at s (pick s 8)) (w s (choose s odd-words)) (n (length (split-records (list-tail (numbers l) 8)))))
+				(values (changed-record l (+ first (modulo i (- n first))) (λ (r) (append (take r at) (cons w (list-tail r (+ at 1)))))) s)))
 
 		# -- Programs with objects: an op of the bottom has 23 more
 

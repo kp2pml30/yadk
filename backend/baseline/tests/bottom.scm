@@ -1,14 +1,12 @@
 # Bottom programs as records, DIR/N.in, and what `bl-image` makes of them, DIR/N.want, which is empty for a refusal: random ones, whose
 # names are below 4096 and whose types may be wrong, those at the limits, and with `all` the lowered programs of
-# elab/tests/sx-baseline/elf.scm. DIR/N.why is what a refusal says, where only 1 is right. DIR/N.broken are records with mistakes
+# elab/tests/sx-baseline/elf.scm. DIR/N.low is what `ol-program` makes of one with objects, as records. DIR/N.why is what a refusal says,
+# where only 1 is right. DIR/N.broken are records with mistakes
 # Usage: ya-elab -I . THIS DIR COUNT SEED [all]
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx-compiler src base) (backend amd64-baseline image)
 	(backend object lower) (frontend sx source read) (only (frontend sx source eval) from-list) (frontend sx baseline stack) (bootstrap yair-compiler main) (backend baseline tests records))
 
-(define (next s) (modulo (+ (* s 6364136223846793005) 1442695040888963407) (expt 2 64)))
-(define (pick s n) (values (modulo (quotient s (expt 2 33)) n) (next s)))
-(define (choose s l) (lets ((i s (pick s (length l)))) (values (list-ref l i) s)))
 (define (several f n s) (if (= n 0) (values '() s) (lets ((x s (f s)) (r s (several f (- n 1) s))) (values (cons x r) s))))
 (define num number->nat)
 (define (sx-list l) (foldr (λ (x r) (list 'Cons x r)) 'Nil l))
@@ -200,8 +198,30 @@
 # Records that no program stands for, all to refuse: of another rank than the program, and a parameter `any` in rank 0. In front the
 # number of the record that is refused, and the reason
 (define any (expt 2 63))
+(define ends-with-1 (list '(23 0 0 0 0 0 0 0) '(24 64 0 1 0 0 0 1) '(45 0 0 0 1 0 0 0)))
+# R is the 1st op, record 5, in the body of a lambda
+(define (in-body why r) (cons (list 5 why) (raw-records 2 2 (append ends-with-1 (list '(56 0 0 0 1 0 0 0) r)))))
 (define odd-records
 	(list
+		# a charge that is too short; a block that isn't there; too many arguments; a list with too few names, and with one that is not set
+		(in-body 7 '(65 0 1 2 1 0 0 2 0)) (in-body 4 '(65 0 2 2 9 0 0 2 0 0)) (in-body 8 (list 65 0 2 2 1 0 0 (expt 2 28) 0 0))
+		(in-body 7 '(68 0 4 2 1 0 0 3 0 0 0 0)) (in-body 5 '(68 0 3 2 1 0 0 1 7 0 0)) (in-body 7 '(71 0 2 0 0 1 0 3 0 0))
+		(in-body 8 (list 66 0 2 2 0 0 0 (expt 2 27) 0 0)) (in-body 8 (list 63 0 0 2 0 (expt 2 27) 0 0)) (in-body 5 '(62 0 0 3 0 0 0 0))
+		# 8 octets need 2 words; a word that no small value has
+		(in-body 7 '(60 0 1 0 0 0 0 8 0)) (in-body 8 (list 58 0 0 0 0 0 0 (expt 2 31))) (in-body 8 '(59 0 0 0 0 0 0 16))
+		# ops of rank 1, 0 and the compiler's own
+		(in-body 2 '(24 64 0 1 0 0 0 1)) (in-body 2 '(1 64 0 1 0 0 0 1)) (in-body 2 '(72 0 0 0 0 0 0 0)) (in-body 2 '(76 0 0 0 0 0 0 0))
+		(cons '(4 2) (raw-records 2 2 (append ends-with-1 (list '(0 0 0 0 1 0 0 0)))))
+		(cons '(2 2) (raw-records 1 2 (list '(23 0 0 0 0 0 0 0) '(62 0 0 1 0 0 0 0))))
+		(cons '(1 2) (raw-records 1 1 (list '(56 0 0 0 0 0 0 0))))
+		# a block twice, in a body, and not at the start; an op outside of a block; a body and an arm without an end
+		(cons '(7 4) (raw-records 3 1 (append ends-with-1 (list '(23 0 0 0 1 0 0 0) '(24 64 0 1 0 0 0 1) '(45 0 0 0 1 0 0 0) '(23 0 0 0 1 0 0 0)))))
+		(cons '(2 3) (raw-records 2 1 (list '(23 0 0 0 0 0 0 0) '(23 0 0 0 1 0 0 0)))) (cons '(1 3) (raw-records 1 0 (list '(0 0 1 0 0 0 0 0 64))))
+		(cons '(1 3) (raw-records 2 0 (list '(0 0 0 0 1 0 0 0) '(0 0 0 0 0 0 0 0)))) (cons '(4 3) (raw-records 1 1 (append ends-with-1 (list '(24 64 0 1 0 0 0 1)))))
+		(cons '(2 3) (raw-records 1 1 (list '(23 0 0 0 0 0 0 0) '(24 64 0 1 0 0 0 1))))
+		(cons '(4 3) (raw-records 1 1 (list '(23 0 0 0 0 0 0 0) '(24 64 0 1 0 0 0 1) '(42 0 0 0 1 0 0 0) '(45 0 0 0 1 0 0 0))))
+		# records of a higher rank than the program, and an output that there isn't
+		(cons '(0 1) (raw-records-to 2 1 0 (list '(0 0 0 0 0 0 0 0)))) (cons '(0 1) (raw-records-to 3 1 2 ends-with-1))
 		# a new end of the heap
 		(cons '(4 2) (raw-records 3 1
 			(list '(23 0 0 0 0 0 0 0) '(24 64 0 1 0 0 0 1) '(24 64 0 2 0 0 0 0) '(1 64 0 2 0 0 0 0) '(51 0 0 1 2 1 2 0)
@@ -213,11 +233,6 @@
 		(cons '(4 6) (raw-records 2 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) '(20 0 1 0 1 0 0 0 1) (list 0 0 1 0 1 0 0 0 any) '(3 64 0 2 1 1 0 0) '(22 0 0 0 2 0 0 0))))))
 # L with 1 record that has the op of another rank
 (define (mixed l i) (changed-record l i (λ (r) (cons (let ((o (car r))) (if (< o 23) (+ o 23) (if (< o 46) (- o 23) (- o 46)))) (cdr r)))))
-(define odd-words (append constants (list 2 3 12 13 22 23 45 51 52 53 64 65 4092 4093 4095 4096 #x2000000000000000)))
-# L with another word in 1 field of a record
-(define (odd-field l s)
-	(lets ((i s (pick s 1000)) (at s (pick s 8)) (w s (choose s odd-words)))
-		(values (changed-record l i (λ (r) (append (take r at) (cons w (list-tail r (+ at 1)))))) s)))
 
 # L, records, with a few octets changed, or cut
 (define (broken l s)
@@ -241,8 +256,9 @@
 			(write-file (sys-fs sys) (string-append dir "/" name ".want") (if (eq? r 'None) '() (map nat->number (from-list (cadr r)))))
 			(not (eq? r 'None))))
 	(define (write-objects name p)
-		(let ((r (image-with-objects p)))
+		(let ((r (image-with-objects p)) (low (ol-program p)))
 			(write-file (sys-fs sys) (string-append dir "/" name ".in") (object-records-of p))
+			(write-file (sys-fs sys) (string-append dir "/" name ".low") (if (eq? low 'None) '() (records-of (cadr low))))
 			(write-file (sys-fs sys) (string-append dir "/" name ".want") (if (eq? r 'None) '() (map nat->number (from-list (cadr r)))))
 			(not (eq? r 'None))))
 	(define (write-refused name l)
@@ -254,7 +270,7 @@
 		(write-file (sys-fs sys) (string-append dir "/" name ".why") (string->bytes (string-append (digits (caar l) 14) (digits (cadar l) 2) "\n"))))
 	# mistakes in the records L of the program I
 	(define (write-mistakes name l i s)
-		(lets ((m s (odd-field l s)))
+		(lets ((m s (odd-field l 0 s)))
 			(write-file (sys-fs sys) (string-append dir "/field-" name ".broken") m)
 			(write-refused (string-append "mixed-" name) (mixed l (+ i (* 7 i))))
 			s))

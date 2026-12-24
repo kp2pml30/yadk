@@ -11,7 +11,7 @@ fail() { echo "baseline: $*" >&2; exit 1; }
 # NAME MAIN: the compiler with this main.myair
 build() {
 	local src=backend/baseline
-	"$lisp" -I elab -I . frontend/myair/main.scm "$src/arena.myair" "$2" "$src"/{loop,amd64,objects}.myair >"$dir/$1.yair"
+	"$lisp" -I elab -I . frontend/myair/main.scm "$src/arena.myair" "$2" "$src"/{loop,amd64,objects,lisp}.myair >"$dir/$1.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
@@ -22,7 +22,7 @@ build tight "$dir/tight.myair"
 
 mkdir "$dir/cases"
 "$lisp" -I . backend/baseline/tests/bottom.scm "$dir/cases" "${2:-150}" "${3:-1}" "${@:4:1}"
-count=0 full=0
+count=0 full=0 wide=0
 for f in "$dir"/cases/*.in; do
 	want=0 got=0
 	[[ -s ${f%.in}.want ]] || want=1
@@ -32,6 +32,16 @@ for f in "$dir"/cases/*.in; do
 	[[ -s $dir/err ]] && ((want == 0)) && fail "a reason for $(basename "$f")"
 	[[ $want == 0 || $(<"$dir/err") =~ ^[0-9a-f]{16}$ ]] || fail "no reason for $(basename "$f")"
 	[[ ! -e ${f%.in}.why ]] || cmp "$dir/err" "${f%.in}.why" || fail "another reason for $(basename "$f")"
+	if [[ -e ${f%.in}.low ]]; then
+		low=0 got=0
+		[[ -s ${f%.in}.low ]] || low=1
+		{ head -c 24 "$f"; printf '\x01'; tail -c +26 "$f"; } | "$dir/baseline" >"$dir/out" 2>"$dir/err" || got=$?
+		# a slot from 2^61 - 2 on becomes a constant from 2^64 on, which `bl-image` refuses and no record holds
+		if ((got == 1 && low == 0 && want == 1)) && [[ $(<"$dir/err") == *08 ]]; then wide=$((wide + 1)); else
+			((got == low)) || fail "exit $got, not $low, for the records of $(basename "$f")"
+			cmp "$dir/out" "${f%.in}.low" || fail "other records for $(basename "$f")"
+		fi
+	fi
 	count=$((count + 1))
 	# with too small an arena: the same or refused
 	got=0
@@ -41,6 +51,7 @@ for f in "$dir"/cases/*.in; do
 	((got == want)) || full=$((full + 1))
 done
 ((full > 0)) || fail "no arena is full"
+((wide > 0)) || fail "no slot is too large for a record"
 broken=0
 for f in "$dir"/cases/*.broken; do
 	got=0
@@ -48,4 +59,6 @@ for f in "$dir"/cases/*.broken; do
 	((got <= 1)) || fail "exit $got for $(basename "$f")"
 	broken=$((broken + 1))
 done
+mkdir "$dir/lisp"
+"$BASH" backend/baseline/tests/lisp.sh "$lisp" "$dir/baseline" "$dir/lisp" 30 "${3:-1}"
 echo "baseline: $count programs, $full of them refused by a small arena, and $broken broken ones: OK"

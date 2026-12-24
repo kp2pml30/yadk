@@ -7,10 +7,11 @@
 # -- The input: a header, then records, each with the words of its list behind it
 
 (define version 1)
-# RANK is the highest one of the records
-(struct header version blocks rank (pad 40))
+# RANK is the highest one of the records; TO is what comes out: 0 is the ELF, 1 records of rank 0, 2 those of rank 1
+(struct header version blocks rank to (pad 32))
 # a is what the op sets, the others are names, or numbers of blocks; n is a width or the octets of an access, v a number or a shift. The
-# list of a block has a width for each parameter, 0 for an address in the code, or `any-type`
+# list of a block, whose number is b, has a width for each parameter, 0 for an address in the code, or `any-type`. A block may also stand
+# at the end of an arm; then the other arm comes behind it
 (struct record op n e a b c d v)
 (define any-type (<< 1 63))
 
@@ -31,18 +32,52 @@
 (define op-branch 19)
 (define op-jump 20)
 (define op-jump-indirect 21)
+(define op-exit 22)
 # an op of the bottom in a program with objects has as many more
 (define up 23)
+(define any-block (+ up op-block))
+(define any-const (+ up op-const))
+(define any-addr (+ up op-addr))
+(define any-eq (+ up op-eq))
+(define any-to-any (+ up op-to-word))
+(define any-load (+ up op-load))
+(define any-store (+ up op-store))
+(define any-branch (+ up op-branch))
+(define any-jump (+ up op-jump))
+(define op-get 47)
+(define op-set 48)
+(define op-get-octets 49)
+(define op-put-octets 50)
+(define op-new 51)
+# the compiler's own, never in the input: the start of rank 1, and what the sink does at a 2nd arm and at the end
 (define op-start 52)
+(define op-arm 53)
+(define op-finish 54)
+# rank 2: the start, 2 blocks, all else; then the compiler's own ones, what is left of a list
+(define op-program 55)
+(define op-body 56)
+(define op-rest 57)
+(define op-fill 72)
+(define op-outwards 73)
+(define op-load-names 74)
+(define op-put-words 75)
 (code-table rows
 	(op-block sink-block) (op-const sink-const) (op-addr sink-addr) (op-add sink-add) (op-sub sink-sub) (op-eq sink-compare)
 	(op-ltu sink-compare) (op-zext sink-zext) (8 sink-trunc) (op-shl sink-shl) (op-lshr sink-lshr) (op-to-word sink-to-word)
 	(12 sink-to-code) (op-load sink-load) (op-store sink-store) (15 sink-forget) (16 sink-read) (17 sink-write) (op-mmap sink-mmap)
-	(op-branch sink-branch) (op-jump sink-jump) (op-jump-indirect sink-jump-indirect) (22 sink-exit)
-	(23 row-block) (24 row-const) (25 row-addr) (26 row-lift) (27 row-lift) (28 row-lift) (29 row-lift) (30 row-lift) (31 row-lift)
-	(32 row-lift) (33 row-lift) (34 row-to-any) (35 row-lift) (36 row-lift) (37 row-lift-do) (38 row-lift-do) (39 row-lift) (40 row-lift)
-	(41 row-lift) (42 row-lift-do) (43 row-jump) (44 row-jump-indirect) (45 row-lift-do)
-	(46 row-empty) (47 row-get) (48 row-set) (49 row-load) (50 row-store) (51 row-new) (op-start row-start))
+	(op-branch sink-branch) (op-jump sink-jump) (op-jump-indirect sink-jump-indirect) (op-exit sink-exit)
+	(any-block row-block) (any-const row-const) (any-addr row-addr) (26 row-lift-2) (27 row-lift-2) (any-eq row-lift-2) (29 row-lift-2)
+	(30 row-lift-1) (31 row-lift-1) (32 row-lift-1) (33 row-lift-1) (any-to-any row-to-any) (35 row-lift-1) (any-load row-lift-1)
+	(any-store row-lift-do-2) (38 row-lift-do-2) (39 row-lift-3) (40 row-lift-3) (41 row-lift-1) (any-branch row-lift-do-1)
+	(any-jump row-jump) (44 row-jump-indirect) (45 row-lift-do-1)
+	(46 row-empty) (op-get row-get) (op-set row-set) (op-get-octets row-load) (op-put-octets row-store) (op-new row-new)
+	(op-start row-start) (op-arm sink-arm) (op-finish sink-finish)
+	(op-program row-program) (op-body row-body) (op-rest row-rest) (58 row-word) (59 row-two) (60 row-octets) (61 row-enter)
+	(62 row-constant) (63 row-variable) (64 row-is-false) (65 row-closure) (66 row-group) (67 row-lambda) (68 row-frame)
+	(69 row-lisp-branch) (70 row-return) (71 row-apply)
+	(op-fill row-fill) (op-outwards row-outwards) (op-load-names row-load-names) (op-put-words row-put-words))
+# the sink that writes records: all ops, `op-arm`, `op-finish`
+(code-table record-rows (0 record-item) (1 go) (2 record-finish))
 
 # -- An item: a record whose list is the F first ones of FRONTS, then the words at LIST, each and SHIFT
 
@@ -52,7 +87,7 @@
 # -- The names of the block: where the value of each is, for amd64
 
 (define names 4096)
-# WHAT is the number of the block << 16, a width << 8 and a kind; of an older block it means a cell and no width
+# WHAT is the number of the block << 16, a width << 8 and a kind; of another block it means a cell and no width
 (struct place what value)
 (define cell 0)
 (define register 1)
@@ -66,20 +101,24 @@
 # the octets of N changes, 24 each
 (macro (changes-size n) (+ (<< n 4) (<< n 3)))
 (struct word it)
-# QUAD is the address of the 4 octets with the length of the 1st arm, FUSED the name of the condition + 1 if that is a comparison
-(struct branch quad mark fused (ring (* 12 8)))
+# what the block has: MARK is the last change before the branch. For amd64 QUAD is the address of the 4 octets with the length of the 1st arm,
+# FUSED the name of the condition + 1 if that is a comparison
+(struct branch mark gen scope wide quad fused (ring (* 12 8)))
 
 (struct arena
-	# the end of the input, its next record, and the item at work, which is that of the stack or a copy of the record
+	# the end of the input, its next record, and the item at work, which is that of the stack or a copy
 	stop next item (current (size work))
-	# how many records were read; the first op of the program's rank, and how many there are
-	records lowest ops
+	# how many records were read; the rank of the program; the first op of the block's rank, and how many there are
+	records rank lowest ops
+	# the first op that is not for the sink
+	final
 	# the free end of the stack
 	top (stack stack-size)
-	# for each block its address << 1 | 1, or before it starts the place in the output of the last label that waits for it, << 1
-	blocks block-count blocks-seen
-	# whether a body is open, its number, and that of the body of rank 1
-	body gen scope
+	# for each block its address << 1 | 1, or before it starts the place in the output of the last label that waits for it, << 1. SHIFT is how much
+	# higher the numbers of blocks are for the sink than in rank 1
+	blocks blocks-end block-count blocks-seen shift
+	# whether a body is open; the last number for a block; that of the sink's open one, and of the one of rank 1; and how many names that of rank 2 has
+	body last-block gen scope wide
 	# the branches whose 1st arm is open, from OPENS to OPEN, and the changes since the outermost one
 	opens open opens-end change changes-end
 	# the output, its next octet, and the address in the ELF less that in memory
@@ -91,30 +130,32 @@
 	# the moves of a jump, << 4 the target, and how many read each register
 	count late-count (moves (* 12 8)) (late (* 12 8)) (reads (* 16 8))
 	(rows (* (size rows) 8))
-	(head-frame 64) (tail-frame 64) (emit-label-frame 64) (emit-constant-frame 64) (assign-frame 64) (fetch-frame 64) (move-frame 64) (alu-frame 64) (narrow-frame 64)
+	(head-frame 64) (emit-label-frame 64) (emit-constant-frame 64) (assign-frame 64) (fetch-frame 64) (move-frame 64) (alu-frame 64) (narrow-frame 64)
 	(evict-frame 64) (take-frame 64) (given-frame 64) (free-frame 64) (compare-frame 64) (arguments-frame 128)
+	# lists for items of rank 1: a few words; 0, 1, 2 ..; and the types `any any` with those of the names of rank 2 behind them
+	(args (* 4 8)) (numbers (* names 8)) (types (* names 8))
 	# what is known of the names of rank 0, and of those of rank 1
 	(places (* names (size place))) (known (* names (size place))))
 (macro (known-name x) (element (field A arena known) place x))
 
 # -- What is refused: an input that breaks one of these, which are the condition for an output. The arena is large enough by `need`
 
-# the header's version or counts, or the end of the input in a record
+# the header's version, counts or output, or the end of the input in a record
 (define bad-input 1)
-# an op of another rank than the program
+# an op of another rank than its block, or a block of a rank that the program can't have: rank 0 is only in a program of rank 0
 (define bad-rank 2)
-# an op outside of a block, a block in a body, a body without an end, or a block 0 with parameters
+# an op outside of a block, a block in a body, a body without an end, another block than 0 at the start, or a block 0 with parameters
 (define bad-order 3)
-# a block that is not there
+# a block that is not there, or is there twice
 (define bad-block 4)
-# a name that is not below `names`; in rank 1, 0 or one of the last 3
+# a name that is not below `names`; in rank 1, 0 or one of the last 3; in rank 2, one that is not set, or that isn't the next one or below 4086
 (define bad-name 5)
 # an operand's width that isn't that of the op; a width that is not 1 to 64, though a parameter may have more; an access of octets other than 1 or 8
 (define bad-width 6)
 # too many words in a list, or fewer than the op needs
 (define bad-list 7)
-# a slot whose place is not below 2^64
-(define bad-slot 8)
+# a slot whose place is not below 2^64; in rank 2 a count or a slot from 2^27 on, or a word that no small value has
+(define bad-number 8)
 # code that would reach the cells
 (define too-long 9)
 # a part of the arena
@@ -144,4 +185,5 @@
 (macro (wanted c why) (unless c (jump refused (A why))))
 (macro (a-name x) (wanted (< x names) bad-name))
 (macro (a-width n) (wanted (< (- n 1) 64) bad-width))
+(macro (an-access n) (wanted (if (= n 1) 1 (= n 8)) bad-width))
 (macro (a-block l) (wanted (< l (state block-count)) bad-block))
