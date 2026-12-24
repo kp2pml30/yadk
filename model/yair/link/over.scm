@@ -5,6 +5,7 @@
 		(model yair link tac)
 		(only (model yair link step) V vars inj iands)
 		(only (model yair link run) nil-set set-eq)
+		(only (model yair link below) part link-over)
 		(prefix (only (model yair link exact) F) model/yair/link/exact:)
 		(prefix (only (model yair link below) F) model/yair/link/below:))
 	(export F)
@@ -315,13 +316,24 @@
 							,(uses '(x) (snd 'ovJE) `(Lsyl (ovInC ,(vars 2) ,V) ,(fst 'anr)))
 							,(uses '(x) (snd 'ovLE) `(Lsyl (ovInC ,(vars 2) ,V) ,(fst 'anr)))))
 						,(all '(e r d c x p) '(La1i (ylEveryHas xSetS)))))))))))))
-		(define (part h . steps) `(ax_mp ,h ,(foldr (λ (st p) (if p (list 'Lsyl p st) st)) #f steps)))
 		(theorem F pub yl_linksRowsBelow ((P1 P2 P3 N1 X1 Q1 R1 C1 B1 N X Q R C B M Y O S class)
 				(upper #"yl_linksRows (yl_or P1 (yl_private P3 N)) P2 N1 X1 Q1 R1 C1 B1 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S)")
 				(lower #"yl_linksRows (yl_or P1 P2) P3 N X Q R C B M Y O S")
 				(split1 #"yl_split Q1 R1") (rows1 #"yl_rowsFor Q1 R1 C1 B1") (split2 #"yl_split Q R") (rows2 #"yl_rowsFor Q R C B"))
 			#"yl_linksRows P1 (yl_or P2 P3) N1 X1 Q1 R1 (yl_overRows C1 Q R C B) (yl_viaRows B1 C1 Q R C B) M Y O S"
 			`(ylLinksOver upper lower (ovTells ,(part 'upper 'anr 'anl) ,(part 'lower 'anr 'anl) split1 rows1 split2 rows2)))
+
+		(theorem F pub yl_noTrapRowsBelow ((P1 P2 P3 N1 X1 Q1 R1 C1 B1 N X Q R C B M Y O S V W F E class) (bound c x e set)
+				(upper #"yl_linksRows (yl_or P1 (yl_private P3 N)) P2 N1 X1 Q1 R1 C1 B1 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S)")
+				(lower #"yl_linksRows (yl_or P1 P2) P3 N X Q R C B M Y O S")
+				(split1 #"yl_split Q1 R1") (rows1 #"yl_rowsFor Q1 R1 C1 B1") (split2 #"yl_split Q R") (rows2 #"yl_rowsFor Q R C B")
+				(calls #"A. c A. x A. e (pr c (pr x e) e. Q -> e ec. W \/ e ec. E)")
+				(noTrap1 #"yl_noTrap (yl_lo (yl_or P1 (yl_private P3 N)) P2 (yl_or N M)) (yl_loStep (yl_or P1 (yl_private P3 N)) P2 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S)) P2 N1 Q1 R1 (yl_rows Q1 R1 C1 B1) V (yl_or F E)")
+				(noTrap2 #"yl_noTrap (yl_lo (yl_or P1 P2) P3 M) (yl_loStep (yl_or P1 P2) P3 M Y O S) P3 N Q R (yl_rows Q R C B) W F"))
+			#"yl_noTrap (yl_lo P1 (yl_or P2 P3) M) (yl_loStep P1 (yl_or P2 P3) M Y O S) (yl_or P2 P3) N1 Q1 R1 (yl_rows Q1 R1 (yl_overRows C1 Q R C B) (yl_viaRows B1 C1 Q R C B)) V F"
+			(named (link-over 'upper 'lower (λ (given low whole)
+				(whole 'ylDoesFor 'ylDoesOn `(ylNoTrapBy ,@given calls noTrap1 ,(low 'ylDoesFor 'ylDoesOn 'noTrap2)
+					(ovTells ,(part 'upper 'anr 'anl) ,(part 'lower 'anr 'anl) split1 rows1 split2 rows2)))))))
 
 		# Their premises. A row of the 2 libraries comes from a path d of the upper one
 		(theorem F ovViaE ((D C1 Q R C B class) (f l e set) (bound d set)) (str "pr f (pr l e) e. yl_viaRows D C1 Q R C B -> E. d " VIA)

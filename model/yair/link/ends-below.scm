@@ -4,9 +4,9 @@
 		(core mm1)
 		(model yair link tac)
 		(only (model yair link step) V vars inj iands)
-		(only (model yair link rel) types-set or-cases)
+		(only (model yair link rel) types-set)
 		(only (model yair link run) nil-set)
-		(only (model yair link below) into sub part gens clash-of)
+		(only (model yair link below) part gens link-over)
 		(prefix (only (model yair link returns) F) model/yair/link/returns:)
 		(prefix (only (model yair link over) F) model/yair/link/over:))
 	(export F)
@@ -300,24 +300,10 @@
 				(returns2 #"yl_returns (yl_lo (yl_or P1 P2) P3 M) (yl_loStep (yl_or P1 P2) P3 M Y O S) P3 N Q R (yl_rows Q R C B) G2")
 				(base1 #"yl_baseRows (yl_rows Q1 R1 C1 B1) G Q R C B H") (base2 #"yl_baseBoth (yl_rows Q R C B) G2 H") (early #"yl_early H"))
 			#"yl_returns (yl_lo P1 (yl_or P2 P3) M) (yl_loStep P1 (yl_or P2 P3) M Y O S) (yl_or P2 P3) N1 Q1 R1 (yl_rows Q1 R1 (yl_overRows C1 Q R C B) (yl_viaRows B1 C1 Q R C B)) H"
-			(let*
-				((u-fits (part 'upper 'anl 'anl 'anl)) (l-fits (part 'lower 'anl 'anl 'anl)) (u-plain (part 'upper 'anl 'anl 'anr))
-					(plain2 `(ax_mp ,(part 'lower 'anl 'anl 'anr) (!! ylPlainMono x ,(sub (into '(r))))))
-					(shown (gens '(b1 s1 c1 k1) `(Lsyl (!! ylSubE x ,(sub 'ylShownP) ,(vars 3)) anr)))
-					(own2 (part 'lower 'anr 'anl)))
-				(named `(ax_mp
-					(ebReturnsFor
-						,(gens '(b1 s1 c1 k1) (split (or-cases (vars 3) 'anr) 'anr
-							(clash-of 'ylFits12 l-fits `(Lsyl (!! ylHasMono x ,(sub (into '(r)))) (sylc ylFitsH (La1i ,u-fits) ,(fst 'anl))) `(Lsyl (yoHasI ,(vars 2)) anr))))
-						(!! rbReturns l0 p0 a0 u0 v0
-							(iani (iani (ylUpFits ,l-fits) (ax_mp (iani ,u-plain ,plain2) ylPlainOr)) ,(part 'lower 'anl 'anr))
-							(!! ax_gen b1 ylShownN)
-							,plain2 ,own2 ,(part 'upper 'anr 'anr)
-							(ylDoesFor ,shown (ax_mp ,(part 'lower 'anr 'anr) (bi1i (ax_mp ylSplit ylDoesOn))))
-							(ovTells ,(part 'upper 'anr 'anl) ,own2 split1 rows1 split2 rows2)
-							returns1
-							(ebReturnsFor ,shown (ax_mp returns2 (bi1i (ax_mp ylSplit ebReturnsOn))))
-							(ax_mp base1 (!! ebBase1 l0 p0 a0 split1 rows1)) (ax_mp base2 (!! ebBase2 l0 p0 a0 split2 rows2))
-							(ebGrows ,own2 split2 rows2) ebOwns (!! ax_gen u0 (!! ax_gen v0 ebFin)) early))
-					(bi1i (ax_mp (ax_mp yl_orAssoc (ax_mp ylSplit Teqtr3)) ebReturnsOn))))))
+			(named (link-over 'upper 'lower (λ (given low whole)
+				(whole 'ebReturnsFor 'ebReturnsOn `(!! rbReturns l0 p0 a0 u0 v0 ,@given ,(part 'upper 'anr 'anr) ,(low 'ylDoesFor 'ylDoesOn (part 'lower 'anr 'anr))
+					(ovTells ,(part 'upper 'anr 'anl) ,(part 'lower 'anr 'anl) split1 rows1 split2 rows2)
+					returns1 ,(low 'ebReturnsFor 'ebReturnsOn 'returns2)
+					(ax_mp base1 (!! ebBase1 l0 p0 a0 split1 rows1)) (ax_mp base2 (!! ebBase2 l0 p0 a0 split2 rows2))
+					(ebGrows ,(part 'lower 'anr 'anl) split2 rows2) ebOwns (!! ax_gen u0 (!! ax_gen v0 ebFin)) early))))))
 ))
