@@ -15,9 +15,8 @@
 		(import-unit F frontend/lisp/push/builds:F)
 		(import-unit F frontend/lisp/source/one-program:F)
 		(theorem F lpmParamsC ((D Q T A B C class)) #"D = A /\ (Q = B /\ T = C) -> (lt_params D Q T <-> lt_params A B C)" (proof (by congr)))
-		(theorem F lpmKeyC ((A B class)) #"A = B -> (lt_keyword A <-> lt_keyword B)" (proof (by congr)))
 		(theorem F lpmFreeC ((A B class)) #"A = B -> (lt_free A <-> lt_free B)" (proof (by congr)))
-		(define step '(:steps (by decide lt_free lt_params lt_keyword (same lpmParamsC lpmKeyC lpmFreeC))))
+		(define step '(:steps (by decide lt_free lt_params (same lpmParamsC lpmFreeC))))
 		(define goes " -> loExpr i y")
 		(define (with-1 side x y) (str "((((" side " /\\ x = " x ") /\\ z = " x ") /\\ y = " y ") /\\ x es. i) /\\ z es. i" goes))
 		(define (with-2 side x z y) (str "((((" side " /\\ x = " x ") /\\ z = " z ") /\\ y = " y ") /\\ x es. i) /\\ z es. i" goes))
@@ -43,7 +42,11 @@
 		(theorem F lpmIf ((s a b c e f g w set)) if-goes
 			`(Lsyl (!! lpbClose x1 z1 v1 y1 i1 (Lsyl (bi2i loExprAt) lpmIfStep)) (iand Lid (La1i ,(tset '(0 s w 4 e f . g))))))
 
-		(define call-side "(~ lt_keyword a /\\ w = lm_pair a d)")
+		(theorem F lpmSeqStep ((s a b e f w x z y i set)) (with-2 "w = lt_l3 lt_seq a b" "lt_isE s a e" "lt_isE s b f" "lt_isE s w (lm_seq e f)") step)
+		(define seq-goes "w = lt_l3 lt_seq a b /\\ (lt_expr s a e /\\ lt_expr s b f) -> lt_expr s w (lm_seq e f)")
+		(theorem F lpmSeq ((s a b e f w set)) seq-goes (close-2 'loExprAt 'lpmSeqStep '(0 s w 8 e . f) 'anl (fst 'anr) (snd 'anr)))
+
+		(define call-side "w = lm_pair a d")
 		(theorem F lpmCallStep ((s a d e w x z y i set)) (with-1 call-side "lt_isA s w e" "lt_isE s w (lm_call e)") step)
 		(define call-goes (str call-side " /\\ " (ind "lt_isA s w e") " -> lt_expr s w (lm_call e)"))
 		(theorem F lpmCall ((s a d e w set)) call-goes (close-1 'loExprAt 'lpmCallStep '(0 s w 5 . e) 'anl 'anr))
@@ -68,5 +71,5 @@
 		(define F
 			(fold (over-classes '()) F
 				(list (list 'lpmLam '(s d q t b e w) lam-goes) (list 'lpmRec '(s d r b e w) rec-goes) (list 'lpmIf '(s a b c e f g w) if-goes)
-					(list 'lpmCall '(s a d e w) call-goes) (list 'lpmEnd '(s w) end-goes) (list 'lpmArg '(s a d e f w) arg-goes)
+					(list 'lpmSeq '(s a b e f w) seq-goes) (list 'lpmCall '(s a d e w) call-goes) (list 'lpmEnd '(s w) end-goes) (list 'lpmArg '(s a d e f w) arg-goes)
 					(list 'lpmNone '(s w) none-goes))))))

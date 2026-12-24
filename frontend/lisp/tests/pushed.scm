@@ -49,6 +49,8 @@
 		(main-is "(#lambda (#if) car)") (main-is "(#lambda #if car)") (main-is "(#lambda 1 car)") (main-is "(#letrec x car)") (main-is "(#letrec ((f car)) f)") (main-is "(#letrec ((f (#lambda () f)) (f (#lambda () f))) f)") (main-is "(car . cdr)")
 		(str (main-is "car") (main-is "cdr")) (str (main-is "car") "(define car cdr)") (str "(define car cdr)" (main-is "car")) (str "(define values cdr)" (main-is "car"))
 		(str "(define eqv? (#lambda () car))" (main-is "car")) (str "(define f (#lambda () car)) (define f (#lambda () car))" (main-is "car")) (str "(define #f car)" (main-is "car"))
+		(str "(define 5 (#lambda () car))" (main-is "car")) (str "(define (f) (#lambda () car))" (main-is "car"))
+		(str "(define f (#lambda () car)) (define 5 (#lambda () car))" (main-is "car")) (str "(define #if (#lambda () car))" (main-is "car"))
 		(str "(define #if car)" (main-is "car")) (str "(define a b) (define b car)" (main-is "car")) (str "(define a a)" (main-is "car")) (str (main-is "car") "car")
 		(str "(define a (#lambda () b)) (define c car) (define b (#lambda () a))" (main-is "car")) (str "((define a car))" (main-is "car"))))
 

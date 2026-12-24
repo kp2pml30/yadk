@@ -164,10 +164,12 @@
 			(cases* '(La1i em)
 				`(mpbird ,(has-same '(Lsyl ws_ifT anr)) (Lmpd anr ,(fst 'anl)))
 				`(mpbird ,(has-same '(Lsyl ws_ifF anr)) (Lmpd anr ,(snd 'anl)))))
-		(theorem F lcqTyIf ((p wff) (A B class)) #"(p -> sx_isLCode A) /\ (~ p -> sx_isLCode B) -> sx_isLCode (ws_if p A B)"
+		(define typed-if
 			(cases* '(La1i em)
 				`(mpbird (Lsyl sx_indCong (Lsyl ws_ifT anr)) (Lmpd anr ,(fst 'anl)))
 				`(mpbird (Lsyl sx_indCong (Lsyl ws_ifF anr)) (Lmpd anr ,(snd 'anl)))))
+		(theorem F lcqTyIf ((p wff) (A B class)) #"(p -> sx_isLCode A) /\ (~ p -> sx_isLCode B) -> sx_isLCode (ws_if p A B)" typed-if)
+		(theorem F lcqOptionIf ((p wff) (T A B class)) #"(p -> sx_isOption T A) /\ (~ p -> sx_isOption T B) -> sx_isOption T (ws_if p A B)" typed-if)
 
 		# -- The makers of codes. The block of a maker is at B, the codes in it from there on, the 1st below M
 		(define (when p) `(Lsyl lcqHasIf (iand (exp ,p) (exp (La1i lcqNotCode)))))
@@ -180,18 +182,25 @@
 			`(iand (iand (iand (Lsyl pSuccNat ,(fst (snd 'anl))) ,(fst (snd (snd 'anl)))) ,(snd (snd (snd 'anl)))) (iand ,(snd (fst 'anr)) ,(fst (snd 'anr)))))
 		(define head-c '(Lsyl anr anl))
 		(define (c-in lemma) `(Lsyl ,lemma (iand ,(downs 2 (fst (fst 'Lid))) ,head-c)))
-		(define (d-in lemma) `(Lsyl ,lemma (iand ,(downs 2 (snd (fst 'Lid))) anr)))
-		(define (lists c d) `(iand ,(snd (snd (c-in c))) ,(snd (snd (d-in d)))))
+		(define (d-in lemma head) `(Lsyl ,lemma (iand ,(downs 2 (snd (fst 'Lid))) ,head)))
+		(define (lists c d head) `(iand ,(snd (snd (c-in c))) ,(snd (snd (d-in d head)))))
 		(define (c-has or) `(Lmpd (,or ,head-c) ,(downs 2 (fst (snd (snd 'Lid))))))
-		(define (d-has or) `(Lmpd (,or anr) ,(downs 2 (snd (snd (snd 'Lid))))))
+		(define (d-has or head) `(Lmpd (,or ,head) ,(downs 2 (snd (snd (snd 'Lid))))))
 		(define (makes of append c c-or d d-or)
-			(when (when `(Lsyl ,of (Lsyl ,append (iand (iand ,(lists c d) ,(downs 2 (fst (snd 'Lid)))) (iand ,(c-has c-or) ,(d-has d-or))))))))
+			(when (when `(Lsyl ,of (Lsyl ,append (iand (iand ,(lists c d 'anr) ,(downs 2 (fst (snd 'Lid)))) (iand ,(c-has c-or) ,(d-has d-or 'anr))))))))
 		(theorem F lcqBranch ((X1 F C D N M X class))
 			#"(sx_isLCode C /\ sx_isLCode D) /\ (lcqSteps N M X /\ (lcqHas C N M /\ lcqHas D M X)) -> lcqHas (lps_branch X1 F C D) N X"
 			(makes 'lcqOfCode 'lcqAppend 'lpvCode 'orld 'lpvCode 'orld))
 		(theorem F lcqGroup ((G F C D N M X class))
 			#"(sx_isLCode C /\ sx_isLCode D) /\ (lcqSteps N M X /\ (lcqHas C N M /\ lcqHas D M X)) -> lcqHas (lps_group G F C D) N X"
 			(makes 'lcqOfCode 'lcqAppend 'lpvLams 'orrd 'lpvCode 'orld))
+		(theorem F lcqEnd ((B G F C N X class)) #"sx_isLCode C /\ (lcqSteps N N X /\ lcqHas C N X) -> lcqHas (lps_end B G F C) N X"
+			`(Lsyl lcqHasIf
+				(iand
+					(exp ,(down `(Lsyl lcqGroup
+						(iand (iand (La1i (ax_mp sx_isList_Nil (ax_mp sx_isList_Nil sx_isLCode_lLams))) anl)
+							(iand ,(fst 'anr) (iand (La1i lcqEmptyLams) ,(snd 'anr)))))))
+					(exp ,(down (snd 'anr))))))
 		(define cont-set (tset '(5 . 0)))
 		(define body-set `(xSetP (ax_mp (ax_mp sx_nilSet (ax_mp ,cont-set sxd_consSet)) (ax_mp ,(tset '(4 . 0)) sxd_consSet)) sxd_trSet))
 		(define rest-set
@@ -199,25 +208,29 @@
 		# the type of the block's number, and its room
 		(define number (downs 2 (snd (snd (fst (snd 'Lid))))))
 		(define room (downs 2 (fst (fst (snd 'Lid)))))
-		(define (numbers of append block block-is set c d d-or)
+		# HEAD is what the maker asks of the head of the 2nd code
+		(define (numbers of append block block-is set d d-or head)
 			(when (when
 				`(Lsyl ,of
 					(Lsyl (lcqCons sxd_natvSet ,set)
 						(iand
-							(iand (iand ,block (Lmpd (La1i sxt_LBlockSized) (sylc list_appendTy ,(snd (snd (c-in c))) ,(snd (snd (d-in d)))))) (La1i ,block-is))
+							(iand (iand ,block (Lmpd (La1i sxt_LBlockSized) (sylc list_appendTy ,(snd (snd (c-in 'lpvCode))) ,(snd (snd (d-in d head)))))) (La1i ,block-is))
 							(iand (Lsyl lcqRoomBelow ,room)
-								(Lsyl ,append (iand (iand ,(lists c d) (Lsyl lcqRoomSteps ,room)) (iand ,(c-has 'orld) ,(d-has d-or)))))))))))
+								(Lsyl ,append (iand (iand ,(lists 'lpvCode d head) (Lsyl lcqRoomSteps ,room)) (iand ,(c-has 'orld) ,(d-has d-or head)))))))))))
 		(define body (mp* 'sx_isLBlock_lbBody number (fst (snd (c-in 'lpvCode)))))
 		(theorem F lcqThen ((G K F N L C D A M X class))
 			#"(sx_isLCode C /\ sx_isLCode D) /\ ((lcqRoom A (natv N) M X /\ (sx_isList sxt_Nat L /\ sx_isNat N)) /\ (lcqHas C (ms (natv N)) M /\ lcqHas D M X)) -> lcqHas (lps_then G K F N L C D) A X"
-			(numbers 'lcqOfCode 'lcqAppend (mp* 'sx_isLBlock_lbRest number (downs 2 (fst (snd (fst (snd 'Lid))))) (fst (snd (d-in 'lpvCode)))) 'lpd_blockRest rest-set
-				'lpvCode 'lpvCode 'orld))
+			(numbers 'lcqOfCode 'lcqAppend (mp* 'sx_isLBlock_lbRest number (downs 2 (fst (snd (fst (snd 'Lid))))) (fst (snd (d-in 'lpvCode 'anr)))) 'lpd_blockRest rest-set
+				'lpvCode 'orld 'anr))
 		(theorem F lcqLam ((P N C D A M X class))
 			#"(sx_isLCode C /\ sx_isLCode D) /\ ((lcqRoom A (natv N) M X /\ (T. /\ sx_isNat N)) /\ (lcqHas C (ms (natv N)) M /\ lcqHas D M X)) -> lcqHas (lps_lam P N C D) A X"
-			(numbers 'lcqOfLams 'lcqAppend body 'lpd_blockBody body-set 'lpvCode 'lpvLams 'orrd))
+			(numbers 'lcqOfLams 'lcqAppend body 'lpd_blockBody body-set 'lpvLams 'orrd 'anr))
+		(theorem F lcqJoined ((P N C D A M X class))
+			#"(sx_isLCode C /\ sx_isLCode D) /\ ((lcqRoom A (natv N) M X /\ (T. /\ sx_isNat N)) /\ (lcqHas C (ms (natv N)) M /\ lcqHas D M X)) -> lcqHas (lps_joined P N C D) A X"
+			(numbers 'lcqOfCode 'lcqAppend body 'lpd_blockBody body-set 'lpvCode 'orld (fst 'anr)))
 		(theorem F lcqClosure ((G F N P C D A M X class))
 			#"(sx_isLCode C /\ sx_isLCode D) /\ ((lcqRoom A (natv N) M X /\ (T. /\ sx_isNat N)) /\ (lcqHas C M X /\ lcqHas D (ms (natv N)) M)) -> lcqHas (lps_closure G F N P C D) A X"
-			(numbers 'lcqOfCode 'lcqAppendBack body 'lpd_blockBody body-set 'lpvCode 'lpvCode 'orld))
+			(numbers 'lcqOfCode 'lcqAppendBack body 'lpd_blockBody body-set 'lpvCode 'orld 'anr))
 
 		# -- Sizes
 		(theorem F lcqSizeC ((A B class)) #"A = B -> natv (lps_size A) = natv (lps_size B)" (proof (by congr)))
@@ -255,13 +268,31 @@
 			(if (eq? (car w) 'wa) (learn (learn facts (cadr w) (fst p)) (caddr w) (snd p)) (cons (car facts) (cons (ilist w (car facts) p) (cdr facts)))))
 		(define (under facts w) (learn (cons (+ (car facts) 1) (cdr facts)) w 'anr))
 		(define (is-head t s) (list 'wceq (list 'sx_head t) (list s)))
-		(define frame-sized '(ax_mp (ax_mp sxt_NatSized sxt_ListSized) sxt_OptionSized))
+		(define frame-sized '(ax_mp sxt_NatSized sxt_ListSized))
 		(theorem F lcqSomeTy ((T X class)) #"sx_isOption (sxt_List T) X /\ sx_head X = sym_Some -> sx_isList T (sx_arg1 X)" `(Lsyl sx_isList_elE ,(snd 'lpvSome)))
-		(define (no-way s d) `(sylc absurd (La1i ,(sx-sym-ne s 'lyOperands)) ,(tr (sym (tr '(Lsyl sx_headEq anr) '(La1i sx_headNode))) (downs d 'anr))))
-		(define (no-ways l d)
-			(if (null? (cdr l)) (no-way (car l) d) (cases* 'anr (no-ways (cdr l) (+ d 1)) (no-way (car l) (+ d 1)))))
-		(theorem F lcqOperands ((X class)) #"sx_isLWay X /\ sx_head X = sym_lyOperands -> sx_isList sxt_Nat (sx_arg1 X)"
-			(cases* '(Lsyl sx_isLWayInv anl) (no-ways '(lyRun lyDefine lyNamed lyGroup lyLetrec lyLambda lyIf lyBad) 1) (snd 'anr)))
+		# the type of the argument behind the head YES, by INV, whose cases are the constants NONE and the heads ONE with an argument
+		(define (argument inv none one yes)
+			(define (leaf s d)
+				(define (no is) `(sylc absurd (La1i ,(sx-sym-ne s yes)) ,(tr (sym is) (downs d 'anr))))
+				(cond ((eq? s yes) (snd 'anr)) ((memq s one) (no (fst 'anr))) (else (no (tr '(Lsyl sx_headEq anr) '(La1i sx_headNode))))))
+			(let loop ((l (reverse (append none one))) (d 1) (p `(Lsyl ,inv anl)))
+				(cases* p (if (null? (cddr l)) (leaf (cadr l) d) (loop (cdr l) (+ d 1) 'anr)) (leaf (car l) d))))
+		(define (way-argument yes) (argument 'sx_isLWayInv '(lyBad lyQuote lyIf lyLambda lyLetrec lySeq lyGroup) '(lyOperands lyNamed lyDefine) yes))
+		(theorem F lcqOperands ((X class)) #"sx_isLWay X /\ sx_head X = sym_lyOperands -> sx_isList sxt_Nat (sx_arg1 X)" (way-argument 'lyOperands))
+		(theorem F lcqNamedIn ((X class)) #"sx_isLWay X /\ sx_head X = sym_lyNamed -> sx_isBool (sx_arg1 X)" (way-argument 'lyNamed))
+		(theorem F lcqDefineIn ((X class)) #"sx_isLWay X /\ sx_head X = sym_lyDefine -> sx_isBool (sx_arg1 X)" (way-argument 'lyDefine))
+		(theorem F lcqFormsIn ((X class)) #"sx_isLMode X /\ sx_head X = sym_lmForms -> sx_isBool (sx_arg1 X)"
+			(argument 'sx_isLModeInv '(lmExpr lmGroup) '(lmRest lmForms) 'lmForms))
+		# the scope of the lambdas behind a definition, whose group is open or begins here
+		(theorem F lcqScopeTy ((M D S class)) #"sx_isLMode M -> sx_isLDatum D -> lpn_isScope S -> sx_isOption (sxt_List (sxt_List (sxt_List sxt_Nat))) (lps_code__7 M D S)"
+			(let ((some (λ (p) `(Lsyl sx_isOption_Some (Lsyl sx_isList_el ,p)))) (none (mp* 'lps_definedTy '(Lsyl anr anl) 'anr '(La1i sx_isList_Nil))))
+				`(exp (exp (Lsyl lcqOptionIf
+					(iand (exp ,(some (down 'anr)))
+						(exp (Lsyl lcqOptionIf
+							(iand
+								(exp ,(some (mp* 'sx_isList_Cons `(Lsyl sx_isList_el (Lsyl lcqSomeTy (iand ,(downs 2 none) anr))) (downs 2 'anr))))
+								(exp (La1i sx_isOption_None)))))))))))
+		(theorem F lcqSymTy ((D class)) #"sx_isLDatum D /\ sx_head D = sym_ldSym -> sx_isList sxt_Nat (sx_arg1 D)" (snd `(Lmpd anr ,(snd (snd '(Lsyl lwnWholeAll anl))))))
 		# the number that a term is written as, or #false
 		(define (literal t)
 			(case (car t)
@@ -271,14 +302,18 @@
 		# a head with the kind it has, its typing lemma and the kinds of its arguments
 		(define typings
 			'((nat_inc nat nat_incTy nat) (nat_add nat nat_addTy nat nat) (lps_size nat lps_sizeTy datum)
-				(lps_saved names lps_savedTy names nat) (sx_lmExpr mode sx_isLMode_lmExpr) (sx_lmGroup mode sx_isLMode_lmGroup) (sx_lmForms mode sx_isLMode_lmForms)
-				(sx_lmRest mode sx_isLMode_lmRest names) (sx_ldNil datum sx_isLDatum_ldNil) (sx_ldPair datum sx_isLDatum_ldPair datum datum) (lps_firsts datum lps_firstsTy datum)
-				(lps_way way lps_wayTy mode datum) (lps_names some-frame lps_namesTy datum frame) (lps_simple some-op lps_simpleTy datum scope nat)
+				(lps_saved names lps_savedTy names nat) (sx_lmExpr mode sx_isLMode_lmExpr) (sx_lmGroup mode sx_isLMode_lmGroup) (sx_lmForms mode sx_isLMode_lmForms bool)
+				(sx_lmRest mode sx_isLMode_lmRest names) (sx_ldNil datum sx_isLDatum_ldNil) (sx_ldPair datum sx_isLDatum_ldPair datum datum) (sx_ldSym datum sx_isLDatum_ldSym names)
+				(sx_True bool sx_isBool_True) (sx_False bool sx_isBool_False) (sx_lCount count sx_isLCount_lCount bool nat) (lps_count count lps_countTy datum)
+				(lps_firsts datum lps_firstsTy datum) (lps_params datum lps_paramsTy datum) (lps_env nat lps_envTy bool nat nat) (lps_free nat lps_freeTy bool nat)
+				(lps_code__7 some-scope lcqScopeTy mode datum scope) (lps_way way lps_wayTy mode datum) (lps_names some-frame lps_namesTy datum frame) (lps_simple some-op lps_simpleTy datum scope nat)
 				(sx_ltReturn term sx_isLTerm_ltReturn nat nat) (sx_ltLet term sx_isLTerm_ltLet nat op term) (sx_ltApply term sx_isLTerm_ltApply nat names nat)
 				(sx_loVar op sx_isLOp_loVar nat nat nat) (sx_lCode code sx_isLCode_lCode term blocks) (sx_lLams code sx_isLCode_lLams lams blocks)
 				(lps_code code lps_codeTy mode datum scope nat nat nat nat) (lps_let code lps_letTy nat some-op code) (lps_then code lps_thenTy nat nat nat nat names code code)
-				(lps_branch code lps_branchTy nat nat code code) (lps_lam code lps_lamTy nat nat code code) (lps_group code lps_groupTy nat nat code code)
-				(lps_closure code lps_closureTy nat nat nat nat code code) (lps_call code lps_callTy names nat)))
+				(lps_branch code lps_branchTy nat nat code code) (lps_lam code lps_lamTy count nat code code) (lps_group code lps_groupTy nat nat code code)
+				(lps_joined code lps_joinedTy count nat code code) (lps_end code lps_endTy bool nat nat code) (lps_closure code lps_closureTy nat nat nat count code code) (lps_call code lps_callTy names nat)))
+		# whether a definition is behind a group that is open, by its way
+		(define way-in '(sx_arg1 (lps_way M (sx_arg1 D))))
 		# that T is of KIND
 		(define (type facts kind t)
 			(define (go k x) (type facts k x))
@@ -289,14 +324,18 @@
 				((and (eq? kind 'nat) (literal t)) => (λ (n) `(La1i ,(sxb-isnat n))))
 				((eq? h 'sx_Nil) '(La1i sx_isList_Nil))
 				((eq? h 'sx_Cons)
-					(if (equal? (cadr t) '(sx_None)) (mp* 'sx_isList_Cons '(La1i (ax_mp sx_isOption_None sx_isOption_el)) (go kind (caddr t)))
-						(listed (case kind ((names) '(sx_isNat_el . nat)) (else '(sx_isList_el . frame))) (cadr t) (caddr t))))
+					(listed (case kind ((names) '(sx_isNat_el . nat)) ((frame) '(sx_isList_el . names)) (else '(sx_isList_el . frame))) (cadr t) (caddr t)))
+				((eq? h 'lps_code_h) (go kind `(lps_env ,way-in ,(cadddr t) ,(list-ref t 4))))
+				((eq? h 'lps_code_x) (go kind `(lps_free ,way-in ,(cadddr t))))
 				((eq? h 'list_append) (mp* 'list_appendTy (go kind (cadr t)) (go kind (caddr t)) '(La1i sxt_NatSized)))
 				((eq? h 'list_len)
 					(let ((way (eq? (car (cadr (cadr t))) 'lps_way)))
 						(mp* 'list_lenTy (go (if way 'names 'frame) (cadr t)) `(La1i ,(if way 'sxt_NatSized frame-sized)))))
-				((and (eq? h 'sx_arg1) (eq? kind 'names)) `(Lsyl lcqOperands (iand ,(go 'way (cadr t)) ,(known facts (is-head (cadr t) 'sym_lyOperands)))))
-				((and (eq? h 'sx_arg1) (eq? kind 'frame)) `(Lsyl lcqSomeTy (iand ,(go 'some-frame (cadr t)) ,(known facts (is-head (cadr t) 'sym_Some)))))
+				((and (eq? h 'sx_arg1) (assq kind '((names (sym_lyOperands lcqOperands way) (sym_ldSym lcqSymTy datum)) (frame (sym_Some lcqSomeTy some-frame)) (scope (sym_Some lcqSomeTy some-scope))
+							(bool (sym_lyNamed lcqNamedIn way) (sym_lyDefine lcqDefineIn way) (sym_lmForms lcqFormsIn mode)))))
+					=> (λ (rows)
+						(let* ((x (cadr t)) (row (find (λ (r) (known facts (is-head x (car r)))) (cdr rows))))
+							(if row `(Lsyl ,(cadr row) (iand ,(go (caddr row) x) ,(known facts (is-head x (car row))))) (error "no head for " (list kind t))))))
 				((and (memq h '(sx_arg1 sx_arg2)) (eq? kind 'datum))
 					((if (eq? h 'sx_arg1) fst snd) (snd `(Lsyl lwsPair (iand ,(go 'datum (cadr t)) ,(known facts (is-head (cadr t) 'sym_ldPair)))))))
 				((eq? h 'ws_if)
@@ -351,16 +390,18 @@
 		(define (lowest facts t)
 			(case (car t)
 				((lps_code) (car (value facts (last t #false)))) ((lps_let) (lowest facts (cadddr t))) ((lps_branch lps_group) (lowest facts (cadddr t)))
-				((lps_then) (car (value facts (list-ref t 4)))) ((lps_lam) (car (value facts (caddr t)))) ((lps_closure) (car (value facts (cadddr t)))) (else #false)))
+				((lps_then) (car (value facts (list-ref t 4)))) ((lps_lam lps_joined) (car (value facts (caddr t)))) ((lps_closure) (car (value facts (cadddr t)))) (else #false)))
 		(define (inside facts a b x y)
 			(let ((n (λ (v) (nat-of facts v)))) `(iand (iand (iand ,(n a) ,(n b)) (iand ,(n x) ,(n y))) (iand ,(most facts x a) ,(most facts b y)))))
-		# what `lps_code` makes of a definition or an expression E before the other forms, by its last 2 codes
-		(define (last-form e rest first)
-			(let ((v '(nat_inc F)) (lit (λ (n) (let loop ((n n)) (if (= n 0) '(sx_Z) (list (if (odd? n) 'sx_B1 'sx_B0) (loop (quotient n 2))))))))
-				`(lps_closure G F N ,(lit 1) ,rest
-					(ws_if (wceq (lps_simple__p ,e) (sx_True))
-						(lps_let ,v (lps_simple ,e S G) (lps_call (sx_Cons F (sx_Cons ,v (sx_Nil))) K))
-						(lps_then G K ,v (nat_inc N) (sx_Cons F (sx_Nil)) ,first (sx_lCode (sx_ltApply ,(lit 3) (sx_Cons (sx_Z) (sx_Nil)) ,(lit 2)) (sx_Nil)))))))
+		# what `lps_code` makes of a definition: REST is the code of the other forms, VALUE that of its value
+		(define (definition rest value)
+			(let ((e '(sx_arg1 (sx_arg2 (sx_arg2 (sx_arg1 D))))) (h `(lps_env ,way-in G F)) (x `(lps_free ,way-in F))
+					(lit (λ (n) (let loop ((n n)) (if (= n 0) '(sx_Z) (list (if (odd? n) 'sx_B1 'sx_B0) (loop (quotient n 2))))))))
+				`(lps_end ,way-in G F
+					(lps_closure ,h ,x N (sx_lCount (sx_False) ,(lit 1)) ,rest
+						(ws_if (wceq (lps_simple__p ,e) (sx_True))
+							(lps_let (nat_inc ,x) (lps_simple ,e S ,h) (lps_call (sx_Cons ,x (sx_Cons (nat_inc ,x) (sx_Nil))) K))
+							(lps_then ,h K (nat_inc ,x) (nat_inc N) (sx_Cons ,x (sx_Nil)) ,value (sx_lCode (sx_ltApply ,(lit 3) (sx_Cons (sx_Z) (sx_Nil)) ,(lit 2)) (sx_Nil))))))))
 		# that the blocks of T are in LO .. HI
 		(define (has facts t lo hi)
 			(define (go x lo hi) (has facts x lo hi))
@@ -398,16 +439,18 @@
 										(Lsyl lcqGoodAt
 											(Lmpd (iand ,(type facts 'datum d) (mpbird (Lsyl lcqLtC (iand ,(cdr s) ,(cdr w))) ,(less facts (car s) (car w))))
 												(Lsyl lcqSmallAt ,(known facts '(small)))))))))))
-				((lps_exit)
-					`(Lsyl lcqHasGrow (iand ,(inside facts '(natv N) '(ms (natv N)) lo hi) (Lsyl lcqExit ,(known facts '(typed))))))
 				((lps_let) `(Lsyl lcqLet ,(go (arg 3) lo hi)))
 				((lps_branch) (joined 'lcqBranch (arg 3) (arg 4)))
 				((lps_group) (joined 'lcqGroup (arg 3) (arg 4)))
 				((lps_then) (numbered 'lcqThen (arg 4) (type facts 'names (arg 5)) (arg 6) (arg 7) #true))
 				((lps_lam) (numbered 'lcqLam (arg 2) '(La1i tru) (arg 3) (arg 4) #true))
+				((lps_joined) (numbered 'lcqJoined (arg 2) '(La1i tru) (arg 3) (arg 4) #true))
 				((lps_closure) (numbered 'lcqClosure (arg 3) '(La1i tru) (arg 5) (arg 6) #false))
-				((lps_code__9) (has facts (last-form '(sx_arg1 (sx_arg2 (sx_arg2 (sx_arg1 D)))) (arg 7) (arg 8)) lo hi))
-				((lps_code__10) (has facts (last-form '(sx_arg1 D) (arg 7) (arg 8)) lo hi))
+				((lps_end)
+					(let ((n (nat-of facts lo)))
+						`(Lsyl lcqEnd (iand ,(type facts 'code (arg 4))
+							(iand (iand (iand (iand ,n ,n) ,(nat-of facts hi)) (iand ,(most facts lo lo) ,(most facts lo hi))) ,(go (arg 4) lo hi))))))
+				((lps_code__9) (go (definition (arg 8) (arg 9)) lo hi))
 				(else (error "no maker " (car t)))))
 		# the same after the heads of D are known, as the sizes are by them
 		(define (walk facts t)
@@ -417,41 +460,16 @@
 					`(mpbird (Lsyl lcqHasC (iand ,refl (iand ,refl ,(cdr hi)))) ,(has facts t '(natv N) (car hi))))))
 		(theorem F lcqRoomC ((A B C M X class)) #"B = C -> (lcqRoom A B M X <-> lcqRoom A C M X)" (proof (by congr)))
 
-		# -- The end of the forms
+		# -- By the head of the datum
 		(define (set-of x) (list 'ws_isSet x))
-		(define all-sets (map set-of '(S G K F N)))
 		(define (last-eq t) (if (eq? (car t) 'wi) (last-eq (caddr t)) (caddr t)))
 		(define (right-of e) (last-eq (list-ref (cadr e) 4)))
 		(define start
 			(cons 1
 				(append
 					(zip (λ (k p) (ilist k 1 (down p))) '((mode M) (datum D) (scope S) (nat G) (nat K) (nat F) (nat N)) (parts 'anl))
-					(list (ilist '(small) 1 (down 'anr)) (ilist '(typed) 1 (down 'anl))))))
+					(list (ilist '(small) 1 (down 'anr))))))
 		(define here '(wa (lcqTyped M D S G K F N) (lcqSmall (natv (lps_size D)))))
-		(def F local lcqLastBlock ((N F class)) class
-			#"sx_lbRest N (sx_Cons F (sx_Cons (nat_inc F) sx_Nil)) (sx_ltApply (sx_B1 (sx_B1 sx_Z)) (sx_Cons (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_Cons sx_Z sx_Nil)) (sx_B0 (sx_B1 sx_Z)))")
-		(theorem F lcqLt ((N class)) #"pNat N -> paLT N (ms N)" (proof (by lia)))
-		(theorem F lcqExitCode ((T N F class)) #"sx_isNat F /\ sx_isNat N -> lcqHas (sx_lCode T (sx_Cons (lcqLastBlock N F) (list_append sx_Nil sx_Nil))) (natv N) (ms (natv N))"
-			(let* ((n '(Lsyl natvNat anr)) (names (λ (l) (foldr (λ (x r) (mp* 'sx_isList_Cons `(Lsyl sx_isNat_el ,x) r)) '(La1i sx_isList_Nil) l))) (num (λ (n) `(La1i ,(sxb-isnat n))))
-					(nil '(ax_mp sx_Nil_set abs_appNilT)))
-				`(Lsyl lcqOfCode
-					(Lsyl (lcqCons sxd_natvSet ,rest-set)
-						(iand
-							(iand
-								(iand ,(mp* 'sx_isLBlock_lbRest 'anr (names '(anl (Lsyl nat_incTy anl))) (mp* 'sx_isLTerm_ltApply (num 3) (names (list (num 4) (num 0))) (num 2)))
-									(mpbird (Lsyl sx_indCong (La1i ,nil)) (La1i sx_isList_Nil)))
-								(La1i lpd_blockRest))
-							(iand
-								(iand (iand ,n (iand ,n (Lsyl pSuccNat ,n))) (iand (Lsyl ordIrrefl ,n) (Lsyl lcqLt ,n)))
-								(mpbird ,(blocks-same `(La1i ,nil)) (La1i lcqOfNil))))))))
-		(generate F (λ (env mutation)
-			(list (equation env (list 'lcqExitE '(S G K F N) all-sets '(lps_exit S G K F N))))))
-		(theorem F lcqExit ((M D S G K F N class)) #"lcqTyped M D S G K F N -> lcqHas (lps_exit S G K F N) (natv N) (ms (natv N))"
-			(let ((p (cddr (parts 'Lid))))
-				`(mpbird ,(has-same (apply mp* (cons 'lcqExitE (map (λ (x) `(Lsyl sx_indSet ,x)) p))))
-					,(when `(Lsyl lcqExitCode (iand ,(down (cadddr p)) ,(down (list-ref p 4))))))))
-
-		# -- By the head of the datum
 		(define (by-equation env name lemma w)
 			(let* ((p (parts (fst 'anl)))
 					(e (equation env (list name '(M D S G K F N) (append (map set-of '(M D S G K F N)) (list '(sx_sized D) w)) '(lps_code__rc_step (lps_code__rc_G) (ws_pr M (ws_pr D (ws_pr S (ws_pr G (ws_pr K (ws_pr F N))))))))))
