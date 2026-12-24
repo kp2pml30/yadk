@@ -1,0 +1,7 @@
+import "triples.mm0";
+import "collecting.mm0";
+--| The blocks of the collector are where the output of the lowering has them
+theorem cgcb_own (Z D R N: class): $ (sx_isRoom R /\ sx_isNat N) /\ (yb_layout Z D /\ cgm_blocksAt Z (natv N) (cg_collector R N)) ->
+  cgm_passes Z D N (sx_arg1 R) (sx_arg2 R) /\
+    (cgr_has Z D N (natv (nat_add N (sx_B1 (sx_B0 (sx_B1 sx_Z))))) (cg_end (sx_arg2 R) (sx_arg3 R) (sx_arg4 R) N) /\
+      cgr_has Z D N (natv (nat_add N (sx_B0 (sx_B1 (sx_B1 sx_Z))))) cg_make) $;
