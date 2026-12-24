@@ -195,7 +195,7 @@ A section below has the number of its step
 		#item
 			Requirements: verified, and further. A way to split the proof: the algorithm as a function in SX is correct, and the
 			YAIR program computes that function
-		#item: Linear in the size of its input, in time and memory, down to the backend
+		#item: A single pass, linear in the size of its input, in time and memory, down to the backend
 		#item
 			Guaranteed to work: for every correct program it halts with an output. It never traps, never returns
 			an error, and memory can not run out while it runs (#ref{BS5.8})
