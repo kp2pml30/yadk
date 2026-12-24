@@ -75,6 +75,9 @@ A section below has the number of its step
 		#item
 			Certified: a theorem about 1 run of a compiler, that this input gives these octets, made by
 			evaluating the compiler in the logic
+
+#section{Commentary}
+	#list(prefix: "C")
 		#item
 			The theorems of steps 1, 2, 3 and 6 are about runs that finish: if there is an output, it is correct.
 			Nothing says that there is one: such a compiler may refuse a correct program, or run out of memory. Only the
