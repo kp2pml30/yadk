@@ -182,4 +182,5 @@
 					`(sylc absurd (La1i ,(sx-sym-ne (string->symbol (car k)) (string->symbol kind)))
 						,(tr (sym (tr '(Lsyl sx_headEq (Lsyl anl anr)) '(La1i sx_headNode))) '(Lsyl anr anl))))) kinds)))))
 		(theorem F lhcLineOf ((C class)) #"sx_isNat C /\ sx_head (lps_class C) = sym_lhLine -> sxt_lineEnd (natv C)" (from-head "lhLine" '(Lsyl anl (Lsyl anr anr))))
+		(theorem F lhcOpenOf ((C class)) #"sx_isNat C /\ sx_head (lps_class C) = sym_lhOpen -> natv C = sxt_open" (from-head "lhOpen" '(Lsyl anr anr)))
 		(theorem F lhcDoubleOf ((C class)) #"sx_isNat C /\ sx_head (lps_class C) = sym_lhDouble -> natv C = lr_double" (from-head "lhDouble" '(Lsyl anr anr)))))
