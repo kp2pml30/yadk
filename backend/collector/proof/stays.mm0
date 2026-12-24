@@ -1,0 +1,8 @@
+import "state.mm0";
+import "opsim.mm0";
+import "../../object/proof/memops.mm0";
+import "scan.mm0";
+import "cells.mm0";
+--| What the relation asks of the store of the ghost stays so after each op: no object gets another place or size
+theorem cgm_extraStep (E L C S A P Q X: class) (f i n g v j m c: set): $ cgm_extra E L C S A i P Q /\ obl_fitsEnv g ->
+  yo_op X f i n g v j m c -> cgm_extra E L C S A j P Q $;
