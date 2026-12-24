@@ -1,0 +1,10 @@
+import "ends.mm0";
+import "linked.mm0";
+import "build.mm0";
+import "blocks.mm0";
+--| Where the dialect gives the value `V` to the continuation `E`, the program may go to `return` with an object of this value
+theorem lz_toReturn (U I T P Y C L H M G A B D X K Z V E: class) (hA: $ xSet A $) (hB: $ xSet B $) (hD: $ xSet D $) (hX: $ xSet X $)
+  (hK: $ xSet K $) (hZ: $ xSet Z $) (hV: $ xSet V $) (hE: $ xSet E $):
+  $ lz_hasRuntime P /\ ((lz_world U Y C L H M Z /\ (lz_rep Y C H X V /\ lz_cont Y C H K E)) /\
+      ((skv_is G A (pr yo_any X) /\ skv_is G B (pr yo_any K)) /\ skv_is G D (pr yo_any Z))) ->
+    lz_goes U I T P Y C L H M G (yb_jump lz_returnBlock (sxd_from1 (sxd_cons A (sxd_cons B (sxd_cons D mz))))) (lm_rt (lm_one V) E) $;

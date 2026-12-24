@@ -1,0 +1,22 @@
+import "open.mm0";
+import "../../dialect/drop.mm0";
+--| What a program finds in the object `x`, by the shape of the value or the environment that it is
+def lz_repIn (Y C H X P V: class) (.a: set): wff = $ E. a (lz_slot H X P a /\ lz_rep Y C H a V) $;
+def lz_envIn (Y C H X P G: class) (.a: set): wff = $ E. a (lz_slot H X P a /\ lz_env Y C H a G) $;
+def lz_codeIn (C H X P B: class) (.a: set): wff = $ E. a (lz_slot H X P a /\ lz_code C B a) $;
+theorem lz_pairAt (Y C H: class) (x v w: set): $ lz_rep Y C H x (lm_pair v w) ->
+  lz_word H x lz_isPair /\ (lz_repIn Y C H x mz v /\ lz_repIn Y C H x u1 w) $;
+theorem lz_typedAt (Y C H: class) (x v w: set): $ lz_rep Y C H x (lp_typed v w) ->
+  lz_word H x lz_isTyped /\ (lz_repIn Y C H x mz v /\ lz_repIn Y C H x u1 w) $;
+theorem lz_bytesAt (Y C H: class) (x v: set) {n: set}: $ lz_rep Y C H x (lp_bytes v) -> E. n ((paLT n u8000000 /\ lz_word H x (lz_isBytes n)) /\ lz_octets H x v n) $;
+theorem lz_closureAt (Y C H: class) (x n b r g: set) {h: set}: $ lz_rep Y C H x (lm_clo n b r g) ->
+  (lz_takes H x n /\ lz_codeIn C H x mz (lz_ofBlock b)) /\ E. h (ll_within r g h /\ lz_envIn Y C H x u1 h) $;
+--| The environment around the frame `f`, and the number of the arguments in a frame of these
+theorem lz_aroundAt (Y C H: class) (x f g: set): $ lz_env Y C H x (lm_pair f g) -> lz_envIn Y C H x mz g $;
+theorem lz_argsAt (Y C H: class) (x a g: set) {n: set}:
+  $ lz_env Y C H x (lm_pair (ll_args a) g) -> E. n (lz_word H x (lz_isArgs n) /\ ll_drop a n lm_nil) $;
+--| The variable `j` of a frame: slot 0 is the environment around it
+theorem lz_argAt (Y C H: class) (x a g j v u: set):
+  $ lz_env Y C H x (lm_pair (ll_args a) g) /\ ll_drop a j (lm_pair v u) -> lz_repIn Y C H x (ms j) v $;
+theorem lz_memberAt (Y C H: class) (x r g j n b: set):
+  $ lz_env Y C H x (lm_pair (ll_group r) g) /\ pr j (pr n b) e. r -> lz_repIn Y C H x (ms j) (lm_clo n b r g) $;

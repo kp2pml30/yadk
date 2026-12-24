@@ -1,0 +1,5 @@
+import "word.mm0";
+import "small.mm0";
+--| `#f` alone has the word 13
+theorem lz_falseWord (Y C H: class) (x v w: set): $ (lz_oneName Y /\ lz_storeOnce H) /\ (lz_rep Y C H x v /\ lz_word H x w) ->
+  v = lm_false /\ w = Tb1 (Tb0 (Tb1 u1)) \/ ~ v = lm_false /\ ~ w = Tb1 (Tb0 (Tb1 u1)) $;
