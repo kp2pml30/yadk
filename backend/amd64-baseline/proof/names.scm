@@ -56,6 +56,10 @@
 			'biid)
 		(theorem F abl_heldCell ((L R K Y U class)) #"abl_cellNo Y /\ mem_raw_loadRel K (abp_cell (natv Y)) u8 U -> abl_held sx_pCell L R K Y U"
 			`(Lsyl (bi2i (!! abl_heldIs e)) (orld (orrd (iand ,refl Lid)))))
+		(theorem F abl_homeHas ((A B R U class)) #"A = B -> (abl_home A /\ x_reg R (natv A) = U <-> abl_home B /\ x_reg R (natv B) = U)" '(:steps (by congr)))
+		(theorem F abl_heldInReg ((D L R K Y U class)) #"abl_home D /\ x_reg R (natv D) = U -> abl_held (sx_pReg D) L R K Y U"
+			`(!! opsUse e (Lsyl sx_indSet (Lsyl anl (Lsyl anl anl))) (Lsyl (bi2i (!! abl_heldIs e)) (orld (orld (Lsyl (!! iex e) (iand (Lsyl sx_pReg_eq (opsSym anr))
+				(mpbird (Lsyl abl_homeHas anr) anl))))))))
 		(theorem F abl_heldMem ((P L R K M Y U class))
 			#"(P = sx_pCell -> mem_raw_loadRel K (abp_cell (natv Y)) u8 U -> mem_raw_loadRel M (abp_cell (natv Y)) u8 U) /\ abl_held P L R K Y U -> abl_held P L R M Y U"
 			`(mpbird (La1i (!! abl_heldIs e)) (Lmpd (mpbid (La1i (!! abl_heldIs e)) anr) (eord (eord (exp (orld (orld anr))) (exp (orld (orrd (iand (Lsyl anl anr)
@@ -130,15 +134,15 @@
 				(Lsyl abl_knownPutSet (iand ,(pth (up 2) 'anl) (mpbird (Lsyl abl_heldWith anr) ,(pth (up 2) 'anr 'anr))))))))
 
 		# The words in the registers
-		(theorem F abl_wordsIs ((E R class) (bound y z set)) #"abl_words E R <-> A. y A. z (sx_isNat y /\ bl_place E y = sx_pReg z -> abl_home z /\ x_word (x_reg R (natv z)))" 'biid)
+		(theorem F abl_wordsIs ((E R class) (bound y z set)) #"abl_words E R <-> A. y A. z (sx_isNat y /\ bl_place E y = sx_pReg z -> (abl_home z /\ paLT (natv y) u1000) /\ x_word (x_reg R (natv z)))" 'biid)
 		(theorem F abl_wordsCg ((Y Z A B E R class))
-			#"Y = Z /\ A = B -> ((sx_isNat Y /\ bl_place E Y = sx_pReg A -> abl_home A /\ x_word (x_reg R (natv A))) <-> (sx_isNat Z /\ bl_place E Z = sx_pReg B -> abl_home B /\ x_word (x_reg R (natv B))))"
+			#"Y = Z /\ A = B -> ((sx_isNat Y /\ bl_place E Y = sx_pReg A -> (abl_home A /\ paLT (natv Y) u1000) /\ x_word (x_reg R (natv A))) <-> (sx_isNat Z /\ bl_place E Z = sx_pReg B -> (abl_home B /\ paLT (natv Z) u1000) /\ x_word (x_reg R (natv B))))"
 			'(:steps (by congr)))
-		(theorem F pub abl_wordsAt ((E R Y D class)) #"abl_words E R /\ ((sx_isNat Y /\ ws_isSet D) /\ bl_place E Y = sx_pReg D) -> abl_home D /\ x_word (x_reg R (natv D))"
+		(theorem F pub abl_wordsAt ((E R Y D class)) #"abl_words E R /\ ((sx_isNat Y /\ ws_isSet D) /\ bl_place E Y = sx_pReg D) -> (abl_home D /\ paLT (natv Y) u1000) /\ x_word (x_reg R (natv D))"
 			`(!! opsUse y (Lsyl sx_indSet ,(pth 'anr 'anl 'anl)) (!! opsUse z ,(pth 'anl 'anr 'anl 'anr)
 				(Lmpd (iand ,(pth (up 2) 'anr 'anl 'anl) ,(pth (up 2) 'anr 'anr))
 					(mpbid (Lsyl abl_wordsCg (iand ,(at 2 1) ,(at 2 2))) (Lsyl (!! eal z) (Lsyl (!! eal y) (Lsyl (bi1i (!! abl_wordsIs y z)) ,(pth (up 2) 'anl)))))))))
-		(theorem F abl_wordsI ((G wff) (E R class) (bound y z set) (h #"G /\ (sx_isNat y /\ bl_place E y = sx_pReg z) -> abl_home z /\ x_word (x_reg R (natv z))")) #"G -> abl_words E R"
+		(theorem F abl_wordsI ((G wff) (E R class) (bound y z set) (h #"G /\ (sx_isNat y /\ bl_place E y = sx_pReg z) -> (abl_home z /\ paLT (natv y) u1000) /\ x_word (x_reg R (natv z))")) #"G -> abl_words E R"
 			'(Lsyl (bi2i (!! abl_wordsIs y z)) (!! iald y (!! ialda z h))))
 		(theorem F abl_wordIs ((A B class)) #"A = B -> (x_word A <-> x_word B)" '(:steps (by congr)))
 		(theorem F abl_homeWord ((A B R class)) #"A = B -> (abl_home A /\ x_word (x_reg R (natv A)) <-> abl_home B /\ x_word (x_reg R (natv B)))" '(:steps (by congr)))
@@ -155,12 +159,13 @@
 		(theorem F pub abl_wordsSpare ((E D R S class)) #"(abl_words E R /\ abl_vacant E D) /\ abl_spare D R S -> abl_words E S"
 			(let* ((old `(Lsyl abl_wordsAt (iand ,(pth 'anl 'anl 'anl) (iand (iand (Lsyl anl anr) (La1i ws_setSet)) (Lsyl anr anr))))) (reg '(Lsyl abl_regHead (Lsyl anr anr)))
 					(other `(mpbid (noteqd (Lsyl Teqeq1 (Lsyl natvEq ,(snd reg)))) (Lmpd (iand (Lsyl anl anr) ,(fst reg)) (Lsyl (!! eal n) (Lsyl (bi1i (!! abl_vacantIs n)) ,(pth 'anl 'anl 'anr)))))))
-				`(!! abl_wordsI n z (iand ,(fst old) (mpbird (Lsyl abl_wordIs (Lsyl abl_spareReg (iand ,(pth 'anl 'anr) (iand ,(fst old) ,other)))) ,(snd old))))))
+				`(!! abl_wordsI n z (iand ,(fst old) (mpbird (Lsyl abl_wordIs (Lsyl abl_spareReg (iand ,(pth 'anl 'anr) (iand ,(pth old 'anl 'anl) ,other)))) ,(snd old))))))
 		(theorem F pub abl_wordsPut ((E X P R class))
-			#"(abl_words E R /\ ((sx_isPlaces E /\ sx_isNat X) /\ sx_isPlace P)) /\ (sx_head P = sym_pReg -> abl_home (sx_arg1 P) /\ x_word (x_reg R (natv (sx_arg1 P)))) -> abl_words (bl_put E X P) R"
-			(let* ((g (up 2)) (e (pth g 'anl 'anr 'anl 'anl)) (x (pth g 'anl 'anr 'anl 'anr)) (p (pth g 'anl 'anr 'anr))
-					(new `(Lsyl abl_regHead ,(tr `(opsSym ,(tr `(sylc bl_placeEq ,refl anr) (mp* 'abl_atName e x p))) is-reg))))
+			#"(abl_words E R /\ ((sx_isPlaces E /\ sx_isNat X) /\ (sx_isPlace P /\ paLT (natv X) u1000))) /\ (sx_head P = sym_pReg -> abl_home (sx_arg1 P) /\ x_word (x_reg R (natv (sx_arg1 P)))) -> abl_words (bl_put E X P) R"
+			(let* ((g (up 2)) (e (pth g 'anl 'anr 'anl 'anl)) (x (pth g 'anl 'anr 'anl 'anr)) (p (pth g 'anl 'anr 'anr 'anl))
+					(new `(Lsyl abl_regHead ,(tr `(opsSym ,(tr `(sylc bl_placeEq ,refl anr) (mp* 'abl_atName e x p))) is-reg)))
+					(it `(mpbid (Lsyl abl_homeWord ,(snd new)) (Lmpd ,(fst new) ,(pth g 'anr)))))
 				`(!! abl_wordsI y z (casesd
-					(exp (mpbid (Lsyl abl_homeWord ,(snd new)) (Lmpd ,(fst new) ,(pth g 'anr))))
+					(exp (iand (iand ,(fst it) (mpbird (Lsyl abl_ltOf (Lsyl natvEq anr)) ,(pth g 'anl 'anr 'anr 'anr))) ,(snd it)))
 					(exp ,(old-word (pth g 'anl 'anl) (tr `(opsSym ,(mp* 'abl_atNameNe e x y-t p 'anr)) is-reg)))))))
 ))
