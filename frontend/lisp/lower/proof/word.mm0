@@ -11,3 +11,5 @@ def lz_kind (Y H X V W: class) (.s .n .b .r .g: set): wff = $
   E. s E. n ((V = lp_bytes s /\ (paLT n u8000000 /\ lz_octets H X s n)) /\ W = lz_isBytes n) \/
   E. n E. b E. r E. g (V = lm_clo n b r g /\ lz_ofCount n W) $;
 theorem lz_repKind (Y C H W: class) (x v: set): $ lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W) -> lz_kind Y H x v W $;
+theorem lz_wordNat (H X W: class): $ lz_word H X W -> pNat W $;
+theorem lz_hasWord (Y C H: class) (x v: set) {w: set}: $ lz_rep Y C H x v -> E. w lz_word H x w $;
