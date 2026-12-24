@@ -94,7 +94,7 @@
 					(('bLoad y k) (yk-octets k (yk-gives (yk-is (yk-word) y e) `(oBv ,(nat-mul 8 k)))))
 					(('bStore y k z) (yk-octets k (yk-does (bool-and (yk-is (yk-word) y e) (yk-is (nat-mul 8 k) z e)))))
 					(('bForget y z) (yk-does (yk-words `(Cons ,y (Cons ,z Nil)) e)))
-					((or ('bRead x y z) ('bWrite x y z)) (yk-gives (yk-words `(Cons ,x (Cons ,y (Cons ,z Nil))) e) `(oBv ,(yk-word))))
+					((or ('bRead x y z) ('bWrite x y z) ('bFdRead x y z) ('bFdWrite x y z)) (yk-gives (yk-words `(Cons ,x (Cons ,y (Cons ,z Nil))) e) `(oBv ,(yk-word))))
 					(('bMmap y) (yk-gives (yk-is (yk-word) y e) `(oBv ,(yk-word))))))
 			# FS has the names of the constants of which the lowering makes no offset of a slot: 8 (c + 2) is no word
 			(define-fn (yk-far (x Nat) (f OOp) (fs (YMap Bool))) (YMap Bool)

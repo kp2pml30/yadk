@@ -45,6 +45,7 @@ bash elab/tests/sx-rec.sh "$lisp"
 bash elab/tests/pipeline.sh "$lisp"
 bash elab/tests/sx-text.sh "$lisp" "$scratch"
 bash elab/tests/yair-text.sh "$lisp" "$scratch"
+bash elab/tests/wasm-binary.sh "$lisp" "$scratch"
 bash bootstrap/sx/eval/check.sh
 python3 -I model/amd64/cpu.py
 bash elab/out/check.sh
