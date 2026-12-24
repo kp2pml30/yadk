@@ -45,6 +45,10 @@
 	(set c cell next (+ x #xffffffffffffff00))
 	(check 30 (= (get c cell kind) 200))
 	(check 31 (= (int_zext 64 (get c cell low)) (* x 8)))
+	(check 32 (= (int_mul (+ x 1) (int_mul x 3)) 330))
+	(check 33 (= (int_mul (int_trunc 8 (+ x 90)) 3) 44))
+	(check 34 (= (int_divu (- 0 x) (+ x 3)) 1418980313362273200))
+	(check 35 (= (int_remu (- 0 x) (+ x 3)) 6))
 	(jump loops (x y a)))
 
 (block loops (x y a)

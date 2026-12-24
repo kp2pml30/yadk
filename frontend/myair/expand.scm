@@ -35,6 +35,7 @@
 				(list
 					(list 'const '(number number) width)
 					(list 'int_add '(value same) same) (list 'int_sub '(value same) same)
+					(list 'int_mul '(value same) same) (list 'int_divu '(value same) same) (list 'int_remu '(value same) same)
 					(list 'int_eq '(value same) bit) (list 'int_ltu '(value same) bit)
 					(list 'int_zext '(number value) width) (list 'int_trunc '(number value) width)
 					(list 'int_shl '(number value) (λ (as) (cadr (cadr as)))) (list 'int_lshr '(number value) (λ (as) (cadr (cadr as))))
