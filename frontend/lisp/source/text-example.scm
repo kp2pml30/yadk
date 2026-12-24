@@ -14,7 +14,7 @@
 		(prefix (only (frontend sx source example) F) frontend/sx/source/example:)
 		(prefix (only (model wasm extended sound vals) F) model/wasm/extended/sound/vals:)
 		(prefix (only (frontend lisp source ground) F) frontend/lisp/source/ground:))
-	(export F defs whole-text)
+	(export F defs whole-text start texts reading give? expand-all fact expr lambdas group sequence-text show term-set)
 	(begin
 		(define F (unit "frontend/lisp/source/text-example"))
 		(import-unit F frontend/lisp/source/text:F)
@@ -81,6 +81,8 @@
 
 		# -- What is generated is a list of declarations, the names of the tuples that have one, and the steps that are proved
 		(define (name-by . parts) (string->symbol (apply str parts)))
+		(define (start prefix) (put empty 'prefix prefix))
+		(define (new g kind) (name-by (get g 'prefix "") kind (length (get g 'decls '()))))
 		(define (declare g d) (put g 'decls (cons d (get g 'decls '()))))
 		(define (state g name binders stmt proof) (declare g (list 'theorem name 'local (assert-text "theorem" name binders stmt) (cons proof binders))))
 		(define (by-ground . args) `(:steps (by ground ,@args)))
@@ -108,7 +110,7 @@
 			(if (pair? t)
 				(let ((old (assoc t (get g 'names '()))))
 					(if old (values g (cdr old))
-						(let ((c (name-by "lteC" (length (get g 'names '())))))
+						(let ((c (new g "C")))
 							(values
 								(put
 									(state (declare g (list 'def c 'local (def-text c '() 'class (show t)) #false)) (set-name c) '() (str "xSet " c) (term-set t))
@@ -132,20 +134,20 @@
 		(define (rename t to)
 			(cond ((symbol? t) (cdr (assq t to))) ((and (pair? t) (not (seq? t))) (cons (rename (car t) to) (rename (cdr t) to))) (else t)))
 		(define (fact g stmt . args)
-			(let ((n (name-by "lteFact" (length (get g 'decls '()))))) (values (state g n '() stmt (apply by-ground args)) n)))
+			(let ((n (new g "Fact"))) (values (state g n '() stmt (apply by-ground args)) n)))
 		(define (items d) (if (= (car d) 0) '() (cons (cadr d) (items (cddr d)))))
 
 		# -- The text
-		# the names of what is left from each octet on, the end of a line behind OS with it, and `lteIsN` for the N octets of OS
+		# the names of what is left from each octet on, the end of a line behind OS with it, and of the proof that this is OS
 		(define (texts g os)
 			(lets ((g r (name g '(2 (8 . 10) 0 . 0))))
-				(let loop ((os (reverse os)) (g (state g 'lteIs0 '() (str "lteIs " r " bytes_empty") 'lteEnd)) (rs (list r '(0 . 0))) (before "bytes_empty") (n 1))
-					(if (null? os) (values g rs)
-						(lets ((c (car os)) (g r (name g (ilist 2 (cons 8 c) (car rs)))) (i (name-by "lteI" n)))
-							(loop (cdr os)
-								(state (declare g (list 'def i 'local (def-text i '() 'class (str "seq_cons " (show c) " " before)) #false))
-									(name-by "lteIs" n) '() (str "lteIs " r " " i) `(lteOctet ,(nat c) ,(lt c 256) ,(term-set (car rs)) ,(name-by "lteIs" (- n 1))))
-								(cons r rs) (symbol->string i) (+ n 1)))))))
+				(let loop ((os (reverse os)) (g g) (rs (list r '(0 . 0))) (text "bytes_empty") (is 'lteEnd))
+					(if (null? os) (values g rs is)
+						(lets
+							((c (car os)) (g r (name g (ilist 2 (cons 8 c) (car rs)))) (i (new g "I"))
+								(g (declare g (list 'def i 'local (def-text i '() 'class (str "seq_cons " (show c) " " text)) #false))) (n (new g "Is")))
+							(loop (cdr os) (state g n '() (str "lteIs " r " " i) `(lteOctet ,(nat c) ,(lt c 256) ,(term-set (car rs)) ,is))
+								(cons r rs) (symbol->string i) n))))))
 
 		# -- The steps
 		(theorem F lteBack ((R S T class) (y set) (hs #"xSet S") (ht #"xSet T") (h #"pr S T e. R")) #"sm_ends R T y -> sm_ends R S y"
@@ -160,7 +162,7 @@
 		# behind N are a number in the base B
 		(define (octets-fact g os)
 			(if (null? os) (values g 'lteNil)
-				(lets ((c (car os)) (l (cdr os)) (g f (octets-fact g l)) (n (name-by "lteOctets" (length (get g 'decls '())))))
+				(lets ((c (car os)) (l (cdr os)) (g f (octets-fact g l)) (n (new g "Octets")))
 					(values
 						(state g n '() (str "lp_octets " (show (chars os)) " " (show (cons 'seq os)))
 							`(lteRule ,(nat c) ,(lt c 256) ,(term-set (chars l)) ,(seq-set l) ,(seq-set os) ,f))
@@ -212,29 +214,29 @@
 					(p (rename s (zip cons cs vs)))
 					(q (read-step (cons (take os n) (cdr p)))) (taken (and (> n 0) (null? (car q))))
 					(q (cons (if taken (rename (list-ref rs n) (zip cons cs vs)) (car p)) (cdr q)))
-					(old (assoc p (get g 'steps '()))) (step (if old (cdr old) (name-by "lteStep" (length (get g 'steps '())))))
+					(old (assoc p (get g 'steps '())))
+					(g facts (if (and (not old) (= tag 22) (made? m)) (made-facts g (cdadr m) (cddr m)) (values g '())))
+					(step (if old (cdr old) (new g "Step")))
 					(g
 						(if old g
-							(lets ((g facts (if (and (= tag 22) (made? m)) (made-facts g (cdadr m) (cddr m)) (values g '()))))
-								(put
-									(state g step (append (if (null? vs) '() (list (append vs '(class)))) (zip (λ (v h) (list h (str "xSet " v))) vs hs))
-										(str "pr " (show p) " " (show q) " e. lr_step") (apply by-ground facts))
-									'steps (cons (cons p step) (get g 'steps '()))))))
+							(put
+								(state g step (append (if (null? vs) '() (list (append vs '(class)))) (zip (λ (v h) (list h (str "xSet " v))) vs hs))
+									(str "pr " (show p) " " (show q) " e. lr_step") (apply by-ground facts))
+								'steps (cons (cons p step) (get g 'steps '())))))
 					(t (rename q (zip cons vs cs))) (g m (intern g (cadr t))) (g k (intern g (cddr t))) (g k (name g k)))
 				(values g (if taken (drop os n) os) (if taken (drop rs n) rs) m k `(,step ,@(map term-set cs)))))
-		# that the reading of OS, whose names are RS, comes to an end, from the last state back; the name of the last theorem and the datum
-		(define (reading g os rs)
+		(define (give? os m k) (and (equal? k 0) (pair? m) (eq? (car m) 23)))
+		# that the reading of OS, whose names are RS, comes to a state for which STOP? holds, from that one back; the name of the last
+		# theorem, and that state
+		(define (reading g os rs stop?)
 			(let loop ((g g) (os os) (rs rs) (m 0) (k '((0 1 0 . 0) . 0)) (states '()))
-				(lets ((s (ilist (car rs) m k)) (now (expand g m)))
-					(if (and (equal? k 0) (pair? now) (eq? (car now) 23))
-						(let ((stmt (λ (from) (str "y = " (show s) " -> sm_ends lr_step " (show from) " y"))))
-							(let back ((g (state g 'lteEnds0 '((y set)) (stmt s) `(lteHere ,(term-set s)))) (l states) (next s) (n 1))
-								(if (null? l) (values g (name-by "lteEnds" (- n 1)) (cdr now))
-									(let ((s (car (car l))))
-										(back
-											(state g (name-by "lteEnds" n) '((y set)) (stmt s)
-												`(Lsyl (lteBack ,(term-set s) ,(term-set next) ,(cdr (car l))) ,(name-by "lteEnds" (- n 1))))
-											(cdr l) s (+ n 1))))))
+				(let ((s (ilist (car rs) m k)))
+					(if (stop? os (expand-all g m) (expand-all g k))
+						(let ((stmt (λ (from) (str "y = " (show s) " -> sm_ends lr_step " (show from) " y"))) (last (new g "Ends")))
+							(let back ((g (state g last '((y set)) (stmt s) `(lteHere ,(term-set s)))) (l states) (next s) (behind last))
+								(if (null? l) (values g behind s)
+									(let ((s (car (car l))) (n (new g "Ends")))
+										(back (state g n '((y set)) (stmt s) `(Lsyl (lteBack ,(term-set s) ,(term-set next) ,(cdr (car l))) ,behind)) (cdr l) s n)))))
 						(lets ((g os rs m k proof (transition g os rs m k)))
 							(loop g os rs m k (cons (cons s proof) states)))))))
 		(theorem F lteReadsC ((I D E class)) #"D = E -> (lr_reads I D <-> lr_reads I E)" (proof (by congr)))
@@ -370,9 +372,8 @@
 				(foldr (λ (other p) `(lteCarNext ,hx ,hv ,(differ x (name-of other)) ,p)) `(lteCarFirst ,hx ,hv) '("values" "call-with-values" "apply" "cons"))))
 		(define generated
 			(lets
-				((g (put empty 'names '())) (g rs (texts g octets)) (g ends d (reading g (append octets '(10)) rs)) (n (length octets))
-					(g forms-fact (forms g 0 datums main-program)))
-				(tuple g (car rs) ends d (name-by "lteIs" n) forms-fact)))
+				((g rs is (texts (start "lte") octets)) (g ends s (reading g (append octets '(10)) rs give?)) (g forms-fact (forms g 0 datums main-program)))
+				(tuple g (car rs) ends (cdr (expand g (cadr s))) is forms-fact)))
 		(define F (put F 'decls (append (get (ref generated 1) 'decls '()) (get F 'decls '()))))
 		(theorem F pub lte_text () (str "lm_text " whole-text " lte_program")
 			(lets ((all generated) (r (ref all 2)) (d (ref all 4)) (hd (term-set d)))
