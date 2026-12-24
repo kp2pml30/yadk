@@ -1,0 +1,9 @@
+import "ready.mm0";
+import "onlinux.mm0";
+import "exits.mm0";
+--| On Linux the block `no-procedure` ends the program with an error wherever the dialect `W` may
+theorem lz_linuxRefuses (I P Y C L W: class):
+  $ lz_hasRuntime P /\ lz_hasLinux P -> lz_refuses lz_linuxBuffer I (lz_callStep lz_linuxCalls W) P Y C L W lzb_50 $;
+--| On Linux the runtime is ready for the primitives of any dialect `W`
+theorem lz_linuxReady (I P Y C L W: class):
+  $ lz_hasRuntime P /\ lz_hasLinux P -> lz_ready lz_linuxBuffer I (lz_callStep lz_linuxCalls W) P Y C L W $;
