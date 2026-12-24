@@ -1,0 +1,4 @@
+import "state.mm0";
+import "output.mm0";
+--| The types that the lowering keeps by the numbers of the blocks are those of the blocks
+theorem cgp_typedIs (P: class): $ sx_isList sxt_OBlock P -> cgm_typed P (cgp_info P) $;
