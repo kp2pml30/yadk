@@ -157,7 +157,7 @@
 					`(sxn_syl3 abs_obMoves ,(cdr (assq (cadr e) lists)) ,(nat-of (caddr e) facts) ,(walk (cadddr e) facts lists conds)))
 				(else (error "ob: no instructions" e))))
 		# --Per form: GOALS (name vars types term), each type (pred var); nat and list of sxt_Nat facts, abs_ins lists
-		(define unfolds '(ab_cell ab_raw ab_get ab_put ab_push ab_pop ab_shift ab_mask ab_alu ab_cmp ab_shl ab_sys ab_ret ab_branch))
+		(define unfolds '(ab_cell ab_raw ab_get ab_put ab_push ab_pop ab_shift ab_mask ab_alu ab_cmp ab_shl ab_wide_op ab_sys ab_ret ab_branch))
 		(define fns '("ab_moves" "nat_shr" "nat_low" "nat_pred" "nat_subb" "list_append" "list_len" "nat_inc" "nat_add" "nat_cmp" "nat_eq"))
 		(define options
 			(list
@@ -201,6 +201,9 @@
 				(op "Trunc" '(N Y) '(nat nat) '(sx_bTrunc N Y))
 				(op "Shl" '(N K Y) '(nat nat nat) '(sx_bShl N K Y))
 				(op "Lshr" '(K Y) '(nat nat) '(sx_bLshr K Y))
+				(op "Mul" '(N Y Z) '(nat nat nat) '(sx_bMul N Y Z))
+				(op "Divu" '(Y Z) '(nat nat) '(sx_bDivu Y Z))
+				(op "Remu" '(Y Z) '(nat nat) '(sx_bRemu Y Z))
 				(op "Word" '(Y) '(nat) '(sx_bWord Y))
 				(op "Code" '(S Y) '(tys nat) '(sx_bCode S Y))
 				(op "Load" '(Y K) '(nat nat) '(sx_bLoad Y K))
@@ -278,5 +281,5 @@
 							(exps n `(sylc ,abI ,(set n (sym "sx_b" form "_set")) (exp ,body)))))))
 				`(exp (Lmpd anl (Lsyl ,ihE (Lsyl (!! sx_isBOpInd a b c
 					,(case "Const" 2) ,(case "Addr" 1) ,(case "Add" 3) ,(case "Sub" 3) ,(case "Eq" 2) ,(case "Ltu" 2)
-					,(case "Zext" 2) ,(case "Trunc" 2) ,(case "Shl" 3) ,(case "Lshr" 2) ,(case "Word" 1) ,(case "Code" 2)
-					,(case "Load" 2) ,(case "Store" 3) ,(case "Forget" 2) ,(case "Read" 3) ,(case "Write" 3) ,(case "Mmap" 1) ,(case "FdRead" 3) ,(case "FdWrite" 3)) anr))))))))
+					,(case "Zext" 2) ,(case "Trunc" 2) ,(case "Shl" 3) ,(case "Lshr" 2) ,(case "Mul" 3) ,(case "Divu" 2) ,(case "Remu" 2)
+					,(case "Word" 1) ,(case "Code" 2) ,(case "Load" 2) ,(case "Store" 3) ,(case "Forget" 2) ,(case "Read" 3) ,(case "Write" 3) ,(case "Mmap" 1) ,(case "FdRead" 3) ,(case "FdWrite" 3)) anr))))))))
