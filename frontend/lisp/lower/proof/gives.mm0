@@ -1,0 +1,10 @@
+import "ends.mm0";
+import "build.mm0";
+import "blocks.mm0";
+--| Between 2 events `T` may give the value `V` to the continuation `E`, and the program goes to `return` with an object of this value
+theorem lz_gives (I T P Y C L H M G A B D X K Z V E S: class) (g: set) (hA: $ xSet A $) (hB: $ xSet B $) (hD: $ xSet D $) (hX: $ xSet X $)
+  (hK: $ xSet K $) (hZ: $ xSet Z $) (hV: $ xSet V $) (hE: $ xSet E $) (hS: $ xSet S $):
+  $ (lz_hasRuntime P /\ pr (pr S (pr g g)) (pr mz (pr (lm_rt (lm_one V) E) (pr g g))) e. T) /\
+      ((lz_world Y C L H M Z /\ (lz_rep Y C H X V /\ lz_cont Y C H K E)) /\
+      ((skv_is G A (pr yo_any X) /\ skv_is G B (pr yo_any K)) /\ skv_is G D (pr yo_any Z))) ->
+    skr_run I T P (lz_sim P Y C L) H M G (yb_jump lz_returnBlock (sxd_from1 (sxd_cons A (sxd_cons B (sxd_cons D mz))))) (pr S (pr g g)) $;
