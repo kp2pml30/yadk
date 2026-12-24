@@ -1,4 +1,5 @@
 import "one-run.mm0";
+import "rows.mm0";
 import "one-program.mm0";
 --| The primitives have 1 answer each, and the operations only what the platform chooses
 theorem lm_tablesClear: $ lm_clearTable lp_table /\ lm_clearTable lp_operations $;
