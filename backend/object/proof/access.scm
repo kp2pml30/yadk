@@ -52,10 +52,13 @@
 		(theorem F pub obl_slotGet ((W L A H P N class) (bound o k r b s d v p x q y set))
 			#"obl_heap W L A H P N /\ yo_has H o k r b s d -> (pr o v e. A /\ obl_slotAt v p q) /\ (paLT p r /\ pr p x e. s) -> E. y (obl_any L A x y /\ mem_raw_loadRel W q u8 y)"
 			`(exp ,(mps '(!! obl_slotsAt p x q y) '(Lsyl anl (Lsyl anr (Lsyl anr (Lsyl obl_slotNn2 (iand anl (iand anrl (Lsyl anl anrr))))))) '(Lsyl anl anrr) '(Lsyl anr anrr) slot)))
+		(theorem F obl_slotLow ((V R B U N I Q class))
+			#"obl_region V R B U N -> obl_slotAt V I Q -> paLT I R -> (pNat Q /\ pNat u8) /\ (~ paLT Q U /\ ~ paLT (pAdd U (pMul u8 R)) (pAdd Q u8))"
+			(proof (by lia :cert (#false (((0 1) (2 -1) (3 8)) ((2 1) (0 -1)))))))
 		(theorem F pub obl_slotFits ((W L A H P N class) (bound o k r b s d v p q set))
 			#"obl_heap W L A H P N /\ yo_has H o k r b s d -> (pr o v e. A /\ obl_slotAt v p q) /\ paLT p r -> mem_raw_readable W q u8"
-			`(exp (Lmpd (Lsyl anl (Lsyl anr obl_slotNn2)) ,(elim '(u n) (let ((in (mps 'obl_slotIn 'anrl (pth 'anl 'anr 'anl 'anr) (pth 'anl 'anr 'anr))) (u-n '(Lsyl obl_regionNat anrl)))
-				(mps 'abp_winRead (fst u-n) (fst (fst in)) (snd (fst in)) (fst (snd in)) (snd (snd in)) 'anrr))))))
+			`(exp (Lmpd (Lsyl anl (Lsyl anr obl_slotNn2)) ,(elim '(u n) (let ((in (mps 'obl_slotLow 'anrl (pth 'anl 'anr 'anl 'anr) (pth 'anl 'anr 'anr))) (u-n '(Lsyl obl_regionNat anrl)))
+				(mps 'abp_winRead (fst u-n) (fst (fst in)) (snd (fst in)) (fst (snd in)) (snd (snd in)) (pth 'anr 'anr 'anl)))))))
 		(theorem F pub obl_slotPut ((W L A H P N W2 class) (bound o k r b s d v p q set) (x y set))
 			#"obl_heap W L A H P N /\ yo_has H o k r b s d -> (pr o v e. A /\ obl_slotAt v p q) /\ paLT p r -> obl_any L A x y /\ mem_raw_storeRel W q u8 y W2 -> obl_heap W2 L A (yb_set H o (yo_object k r b (yb_set s p x) d)) P N"
 			(let ((nn '(Lsyl obl_slotNn2 anl)) (slot (pth 'anlr 'anl 'anr)) (below (snd 'anlr)))
