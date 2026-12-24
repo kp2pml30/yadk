@@ -1,0 +1,10 @@
+import "arms.mm0";
+import "looked.mm0";
+import "smalls.mm0";
+--| A `let` of a variable does what the dialect does, if the code behind it does
+theorem lz_varCase (U I T A O W P Y C L R D N S K G X V M Z: class):
+  $ (lz_around U I T A O W P Y C L R D /\ (((sx_isNat N /\ (sx_isList sxt_OTy S /\ natv (list_len S) = natv N)) /\ sx_isNat K) /\
+      (((sx_isNat G /\ sx_isNat X) /\ sx_isNat V) /\ sx_isLTerm M))) /\
+    (sx_iss_LzCode Z /\ lz_codeRuns U I T P Y C L M (nat_inc N) (s_lz_types S sx_oAny) (nat_add K sx_Z) Z) ->
+    lz_codeRuns U I T P Y C L (sx_ltLet N (sx_loVar G X V) M) N S K
+      (s_lz_if_small V (s_lz_with_var X (s_lz_to G) V (s_lz_to N) (nat_inc (s_lz_to N)) Z)) $;
