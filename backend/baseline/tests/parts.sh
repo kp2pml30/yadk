@@ -43,10 +43,11 @@ build usage $src/{parts,arena}.myair $src/tests/usage.myair "${sources[@]}"
 build shape $src/tests/shape.myair
 
 count=0
-# TO ...: all shapes with the outputs TO that their rank can have
+# TO ...: all shapes, or those of the name `only`, with the outputs TO that their rank can have
 run() {
 	local name rank to octets out out_part log log_part open open_part got
 	while read -r name rank _; do
+		[[ -z ${only:-} || $name == "$only" ]] || continue
 		"$dir/shape" <"$dir/shapes/$name" >"$dir/in"
 		octets=$(stat -c %s "$dir/in")
 		for to; do
@@ -65,6 +66,8 @@ run() {
 mkdir "$dir/shapes"
 "$lisp" -I . $src/tests/shapes.scm "$dir/shapes" "$records"
 run 0
+# 320 MB of records, more than an ELF may have
+((records < 1000000)) || only=get run 1
 ((records <= 30000)) || "$lisp" -I . $src/tests/shapes.scm "$dir/shapes" 30000
 run 1 2
 echo "parts: $count runs with shapes of $records records in their parts: OK"
