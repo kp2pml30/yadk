@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The compiled Lisp against the machine of the dialect (lower.scm), and a few of its programs as ELFs (lower-elf.scm)
+# The primitives of the compiled Lisp (primitives.scm), its programs against the machine of the dialect (lower.scm), and a few of
+# them as ELFs (lower-elf.scm)
 # Usage: lower.sh [YA-ELAB [SEED [COUNT]]]
 set -euo pipefail
 lisp=${1:-ya-elab} seed=${2:-1} count=${3:-300}
@@ -8,6 +9,11 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 ulimit -c 0
 fail() { echo "lower: $*" >&2; exit 1; }
+"$lisp" -I elab -I . frontend/lisp/tests/primitives.scm "$dir"
+chmod +x "$dir/text.elf"
+got=0
+"$dir/text.elf" 2>"$dir/err" || got=$?
+[[ $got == 1 && $(<"$dir/err") == "error: λ on Linux" ]] || fail "text.elf: exit $got: $(<"$dir/err")"
 "$lisp" -I elab -I . frontend/lisp/tests/lower-elf.scm "$dir"
 chmod +x "$dir"/*.elf
 # N STATUS: program N ends with STATUS, and leaves its output in $dir/out and $dir/err

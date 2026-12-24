@@ -15,7 +15,7 @@
 			(define-fn (lz-no-memory) Nat 1)
 			(define-fn (lz-enter) Nat 2)
 			(define-fn (lz-apply) Nat 6)
-			(define-fn (lz-return) Nat 22)
+			(define-fn (lz-return) Nat 26)
 
 			(define-fn (lz-any) OTy 'oAny)
 			(define-fn (lz-code) (List OTy) '(Cons oAny (Cons oAny (Cons oAny Nil))))
@@ -42,6 +42,8 @@
 					('Nil cs)
 					(('Cons ('lbBody _ t) r) (lz-all-consts r (lz-consts t cs)))
 					(('Cons ('lbRest _ _ u) s) (lz-all-consts s (lz-consts u cs)))))
+			# the symbols that runtime.yair knows by their numbers: utf8
+			(define-fn (lz-names) (List (List Nat)) '(Cons (Cons 117 (Cons 116 (Cons 102 (Cons 56 Nil)))) Nil))
 			# the names of the symbols, by their numbers
 			(define-fn (lz-symbols (cs (List LConst)) (ns (List (List Nat)))) (List (List Nat))
 				(match cs
@@ -278,7 +280,7 @@
 						(ps (lz-places q p)))
 					(match (lz-place 0 ps)
 						(('Some e)
-							(match (lz-start cs 0 (nat-add 2 l) e cs (lz-symbols cs 'Nil))
+							(match (lz-start cs 0 (nat-add 2 l) e cs (lz-symbols cs (lz-names)))
 								(('zStart t bs)
 									(match (lz-blocks q p ps cs)
 										(('Some os)
