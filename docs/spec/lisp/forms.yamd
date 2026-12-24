@@ -78,8 +78,8 @@ the core the names people know. The reader of today is #ref{L1}; this document s
 			argument, as in R7RS, and never sees the local variables of its caller, so a compiler stays free to optimize
 			them. The VM of today has none (#ref{L2.11}); what is open is #ref{LFD3}
 		#item
-			#emph{Proposed}: #code{begin} in a body has no effect to order any more: #code{(begin A B)} is #code{B},
-			and whether #code{A} is evaluated is free. Who wants #code{A} evaluated writes #code{#seq}
+			#code{begin} is #code{#seq}: #code{(begin A)} is #code{A}, and #code{(begin A B ...)} is
+			#code{(#seq A (begin B ...))}. A body or an arm of more than 1 expression is such a #code{begin}
 
 #section{Top Level}
 	#list(indexed: #t)
