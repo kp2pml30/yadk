@@ -132,7 +132,7 @@
 		(def F local ahhOk ((T H class) (x set) (dummy q h set)) wff #"A. q A. h (ahhAt T H x q h -> ~ run_ub T q)")
 		(theorem F ahhOkE ((T H class) (x q h set)) #"ahhOk T H x /\ ahhAt T H x q h -> ~ run_ub T q"
 			(named `(imp (Lsyl (!! get h1 (bi1d (imeq1d (Lsyl ahhAtC (iand ,same ,eq)))))
-				(!! get q1 (bi1d (!! aleqd h1 (imeqd (Lsyl ahhAtC (iand ,eq ,same)) (noteqd (Lsyl ylUbC ,eq)))))))))) 
+				(!! get q1 (bi1d (!! aleqd h1 (imeqd (Lsyl ahhAtC (iand ,eq ,same)) (noteqd (Lsyl ylUbC ,eq))))))))))
 		(theorem F ahhFine ((G wff) (I T H class) (a x set) (bound q h set) (halts #"G -> yl_halts I T H")) #"G /\ (a ec. I /\ x = pr a mz) -> ~ run_endless (yl_held T H) x /\ ahhOk T H x"
 			(named (note `(Lmpd anr (Lsyl (!! get x1 (bi1d (imeqd (aneq2d (Lsyl Teqeq1 ,eq)) (aneqd (noteqd hlEndC) (!! aleqd y1 (!! aleqd s1 (!! aleqd l1 (imeq1d (aneq1d ylChainL)))))))))
 					(Lsyl (!! get a1 (bi1d (!! aleqd x1 (imeq1d (aneqd xClel (Lsyl Teqeq2 (Lsyl xEq1 ,eq))))))) (Lsyl halts anl))))

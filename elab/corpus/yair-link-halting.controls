@@ -14,6 +14,11 @@
 			"silent-start-leaves-histories",
 			"(nil: $ mz e. H $)",
 			""
+		],
+		[
+			"loop-returns",
+			"theorem lo_endless {l: set}: $ ~ yl_returns",
+			"theorem lo_endless {l: set}: $ yl_returns"
 		]
 	]
 }
