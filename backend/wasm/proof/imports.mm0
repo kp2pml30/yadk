@@ -1,0 +1,14 @@
+import "vectors.mm0";
+--| The imports in front of the functions S
+def bwv_fs (S: class): class = $
+  seq_cons (w32_import wp1_module wp1_read mz) (seq_cons (w32_import wp1_module wp1_write mz) (seq_cons (w32_import wp1_module wp1_exit u1) S)) $;
+theorem bwv_fsHas (S K A: class): $ (w32_vec S /\ pNat K) /\ w32_hasAt S K A -> w32_hasAt (bwv_fs S) (pAdd wb_3 K) A $;
+theorem bwv_fsList (S N: class): $ seq_of S N seq_univ /\ paLT N u1000000 -> w32_list (bwv_fs S) $;
+--| An import with a type of Y, and one that the host has if it is one
+def bwv_importOk (Y G: class) (.m .n .j .y: set): wff = $ E. m E. n E. j E. y (G = w32_import m n j /\ yb_bits u20 j /\ w32_hasAt Y j y) $;
+def bwv_offerAt (Y G: class) (.a .b .j .v: set): wff = $
+  A. a A. b A. j (G = w32_import a b j -> E. v (w32_hasAt Y j v /\ w32_sigOk v /\ w32_offer a b v e. wp1_offers)) $;
+theorem bwv_fsOk (Z M S: class): $ (pNat M /\ w32_list S) /\ bwv_funcsOk Z (bwd_types M) S -> w32_funcsOk Z (bwd_types M) (bwv_fs S) $;
+theorem bwv_fsOffers (Z M S: class): $ (pNat M /\ w32_vec S) /\ bwv_funcsOk Z (bwd_types M) S -> bwv_offersOk (bwd_types M) (bwv_fs S) $;
+theorem bwv_elemsAre (T N S: class):
+  $ ((pNat N /\ paLT N u1000000) /\ seq_of S N seq_univ) /\ ~ T = mz -> w32_elemsOk T (bwv_fs S) (bytes_one (bwd_elem N)) $;
