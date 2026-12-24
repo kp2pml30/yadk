@@ -219,8 +219,9 @@ A section below has the number of its step
 			A framework for optimizing compilers of YAIR is written in the Lisp, and frontends bring their own rules to
 			it
 		#item
-			Requirement: verified, so if it finishes, the output is correct. It does not have to finish and does not have
-			to be linear
+			Requirement: verified, so if it finishes with an output, the output is correct
+		#item
+			Requirement: its time grows slower than the square of the size of its input. The exact bound is open (#ref{BSD7})
 		#item
 			It may return an error, for example when a limit on its work is reached. Then the baseline compiler is used in
 			its place. Both grains are allowed, and an optimizing compiler picks:
@@ -228,7 +229,7 @@ A section below has the number of its step
 				#item
 					the whole image: an optimization may look at all of it, and change conventions and layouts that do not
 					leave it
-				#item: 1 function: the others stay optimized, and the function meets them in the shared ABI (#ref{BS6.4})
+				#item: 1 function: the others stay optimized, and the function meets them in the shared ABI (#ref{BS6.5})
 		#item
 			It shares the ABI with the baseline compiler, and with it the layout of objects and what the
 			collector knows of the stack, wherever code of both meets in 1 image: at a function that fell back alone, and at
@@ -267,3 +268,5 @@ A section below has the number of its step
 		#item
 			How a baseline compiler written in the Lisp, whose values are in the collected heap, meets #ref{BS5.6} and
 			#ref{BS5.7}
+		#item
+			The bound on the time of the optimizing compiler, perhaps O(n log n)
