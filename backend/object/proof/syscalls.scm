@@ -42,7 +42,7 @@
 		# A read: in the context ((the address /\ the window) /\ the read) with 1 fact more, the next memory y is SET, by IS. REL
 		# proves the read in M, and SPLIT, with the split of N as 1 more fact, that of the next memories
 		(define (next-is set rel split)
-			`(Lmpd ,set (!! eximd y (exp (iand ,rel (!! iald z (exp (mpbird (Lsyl congr_obl_split (iand ,(car split) (iand ,(at 3 2) ,same))) ,(cdr split)))))))))
+			`(Lmpd ,set (!! eximd y (exp (iand ,rel (exp (mpbird (Lsyl congr_obl_split (iand ,(car split) (iand ,(at 3 2) ,same))) ,(cdr split))))))))
 		# it moved octets, its names NAMES, the octets w first: WRAP gives the read from what it is for these
 		(define (moved names wrap)
 			(let ((octets (pth (at 2 1) 'anl)))
@@ -50,11 +50,11 @@
 					(next-is `(sylc (!! abp_writeSet j b hM) ,(pth (up 1) 'anl 'anl) (Lsyl (!! obl_seqFin j b) ,(pth (at 1 1) 'anl 'anl)))
 						(wrap (ex names `(iand (iand ,(fst octets) anr) ,(pth (at 2 1) 'anr))))
 						(cons same `(Lsyl obl_wrote (iand (iand (iand anr ,(pth (up 3) 'anl 'anl)) ,(pth (up 3) 'anl 'anr)) ,(pth (at 3 1) 'anl 'anr))))))))
-		(theorem F pub obl_readAny ((N M F A K R X E class) (bound y z set) (hM #"xSet M"))
-			#"pNat A /\ mem_raw_writable M A K -> linux_amd64_readRel N F A K R X E -> E. y (linux_amd64_readRel M F A K R y E /\ A. z (obl_split N M z -> obl_split X y z))"
+		(theorem F pub obl_readAny ((W N M F A K R X E class) (bound y set) (hM #"xSet M"))
+			#"pNat A /\ mem_raw_writable M A K -> linux_amd64_readRel N F A K R X E -> E. y (linux_amd64_readRel M F A K R y E /\ (obl_split N M W -> obl_split X y W))"
 			(named `(exp (Lmpd (Lsyl anr anr) ,(moved '(w d) (λ (p) `(iand ,(pth (up 2) 'anl 'anr) ,p)))))))
-		(theorem F pub obl_fdReadAny ((N M F A K R X E class) (bound y z set) (hM #"xSet M"))
-			#"pNat A /\ mem_raw_writable M A K -> wasip1_readRel N F A K R X E -> E. y (wasip1_readRel M F A K R y E /\ A. z (obl_split N M z -> obl_split X y z))"
+		(theorem F pub obl_fdReadAny ((W N M F A K R X E class) (bound y set) (hM #"xSet M"))
+			#"pNat A /\ mem_raw_writable M A K -> wasip1_readRel N F A K R X E -> E. y (wasip1_readRel M F A K R y E /\ (obl_split N M W -> obl_split X y W))"
 			(let ((asks (λ (p) `(iand (iand ,(pth (up 2) 'anr 'anl 'anl) ,(pth (up 2) 'anl 'anr)) ,p))) (none (at 2 1)))
 				(named `(exp (Lmpd (Lsyl anr anr) (eord
 					(exp ,(next-is '(La1i hM) (asks `(orld (iand ,(fst none) (iand anr ,(pth none 'anr 'anr)))))

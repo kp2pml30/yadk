@@ -5,13 +5,13 @@ theorem obl_mmapSet (M K R X: class) (hM: $ xSet M $): $ linux_amd64_mmapRel M K
 --| An op that may be done in the memory `N` may be done in `M`, if the window is there
 theorem obl_forgetCan (N A K X: class) (m: set) {y: set}:
   $ pNat A -> mem_raw_writable m A K -> mem_raw_forgetRel N A K X -> E. y mem_raw_forgetRel m A K y $;
---| So is a read, and the arena `z` that is in `N` besides `M` is in the next memory besides that of `M`
-theorem obl_readAny (N M F A K R X E: class) {y z: set} (hM: $ xSet M $):
+--| So is a read, and what is in `N` besides `M`, if that is `W`, is in the next memory besides that of `M`
+theorem obl_readAny (W N M F A K R X E: class) {y: set} (hM: $ xSet M $):
   $ pNat A /\ mem_raw_writable M A K -> linux_amd64_readRel N F A K R X E ->
-    E. y (linux_amd64_readRel M F A K R y E /\ A. z (obl_split N M z -> obl_split X y z)) $;
-theorem obl_fdReadAny (N M F A K R X E: class) {y z: set} (hM: $ xSet M $):
+    E. y (linux_amd64_readRel M F A K R y E /\ (obl_split N M W -> obl_split X y W)) $;
+theorem obl_fdReadAny (W N M F A K R X E: class) {y: set} (hM: $ xSet M $):
   $ pNat A /\ mem_raw_writable M A K -> wasip1_readRel N F A K R X E ->
-    E. y (wasip1_readRel M F A K R y E /\ A. z (obl_split N M z -> obl_split X y z)) $;
+    E. y (wasip1_readRel M F A K R y E /\ (obl_split N M W -> obl_split X y W)) $;
 --| The result of a system call is a word
 theorem obl_readBits (M F A K R X E: class): $ yb_bits u40 K -> linux_amd64_readRel M F A K R X E -> yb_bits u40 R $;
 theorem obl_writeBits (M F A K R E: class): $ yb_bits u40 K -> linux_amd64_writeRel M F A K R E -> yb_bits u40 R $;
