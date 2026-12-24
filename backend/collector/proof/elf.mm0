@@ -1,0 +1,6 @@
+import "correct.mm0";
+import "settings.mm0";
+import "../../amd64-baseline/proof/correct.mm0";
+--| From a program with objects to an ELF, with the collector between them: each history of the ELF is one of the program
+theorem cgc_elf (P B O: class): $ (sx_isList sxt_OBlock P /\ cg_program cgc_amd64 P = sx_Some B) /\ bl_image B = sx_Some O ->
+  refines (elf_regTraces (sxd_bytes O)) (yo_traces (yod_prog P)) $;
