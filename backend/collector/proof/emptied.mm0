@@ -1,0 +1,6 @@
+import "blanks.mm0";
+import "grown.mm0";
+--| `Q` is where the page's word of the old half was, `W` the memory with it and `V` that after the last turn
+theorem cgd_emptied (W W2 V C S B O P Q T X N: class) {k: set}:
+  $ ((cgm_halves C S B O P Q T /\ (cgm_page W S B O Q T /\ E. k (obl_space W P k /\ pAdd P k = Q))) /\ (mem_raw_storeRel W Q u8 mz W2 /\ pNat Q)) /\
+    ((cgm_kept W2 V O P T (pAdd T S) X N /\ obl_within X N B u10000) /\ E. k (obl_space V O k /\ pAdd O k = P)) -> obl_space V O S $;

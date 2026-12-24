@@ -154,7 +154,8 @@
 			(else #false))))
 (define (main sys)
 	(lets
-		((args (cdr (command-line sys))) (dir (car args)) (seed (string->number (cadr args) 10)) (n (string->number (caddr args) 10)) (fs (sys-fs sys))
+		# `mix` adds its arguments, so that seeds side by side would have the same integers
+		((args (cdr (command-line sys))) (dir (car args)) (seed (mix (string->number (cadr args) 10) 0)) (n (string->number (caddr args) 10)) (fs (sys-fs sys))
 			(wrong (remove (λ (c) (equal? (car c) (cadr c))) (append rows programs)))
 			(calls
 				(append (foldr append '() (map (λ (row) (map (λ (x) (cons row (list x))) pool)) unary))

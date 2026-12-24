@@ -1,0 +1,9 @@
+import "rooted.mm0";
+import "picks.mm0";
+--| The roots and the words of the others are what `cgr_loadsAll` starts from: `H` has the values from before the collection, `h` those
+--| behind it. `N` is the memory of the output, `W` that of the collector. `D` is the layout, `L` the octets of the constants
+theorem cgr_rootsStored (P D L M N W A X J R O T F K Z E H I: class) {h: set}:
+  $ ((obl_split N M W /\ cgr_values P D T H) /\ ((cgr_rank cgr_isAny T F /\ cgr_rank cgr_notAny T K) /\ ((abp_ybMap E /\ yb_types E = T) /\ cgc_fills T I))) /\
+      (((cgc_sent W L A X Z R /\ cgc_fills Z R) /\ ((pNat X /\ pNat J) /\ ((cgr_spots (pAdd X (pMul u8 J)) F /\ cgr_covers T F) /\ cgr_rooted Z J F E))) /\
+        ((cgr_spots O K /\ cgr_filed W O cgr_notAny T K H) /\ cgr_others L A E H)) ->
+    E. h (cgr_stored P D N (pAdd X (pMul u8 J)) O T F K h /\ cgr_shown L A E h) $;

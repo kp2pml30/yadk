@@ -77,12 +77,36 @@
 		'((#true #false #false 1 2) "(let ((p (make 2 1))) (list (point? p) (point? 5) (point? \"a\") (px p) (py p)))" "(define-record-type point (make y x) point? (x px) (y py))")
 		'((3 4) "(let () (define-record-type r mk #f (x rx) (y ry)) (let ((r (mk 3 4))) (list (rx r) (ry r))))") '((typed r (1)) "(r 1)" "(define-record-type r r r? x)")
 		# actions
-		'((typed bind ((typed pure 1) . procedure)) "(do (<- x (pure 1)) (pure x))") '((typed pure 1) "(do (pure 1))") '((typed op (write #u8(65))) "(write #u8(65))")
+		'((typed bind ((typed pure 1) . procedure)) "(do (<- x (pure 1)) (pure x))") '((typed pure 1) "(do (pure 1))") '((typed pure 1) "(do (cond (#f (pure 2)) (else (pure 1))))") '((typed pure 1) "(do (case 5 ((1) (pure 2)) (else (pure 1))))")
+		'((typed pure 1) "(do (let loop ((i 0)) (if (< i 3) (loop (+ i 1)) (begin (when #f 2) (pure 1)))))") '((typed pure 1) "(do (or #f (and #t #f) (pure 1)))") '((typed pure #false) "(do (pure (and #f 1)))")
+		(list (list 'a (string->symbol ".") 'b) "'(a |.| b)") '((3 2) "((lambda (a |.| b) (list b |.|)) 1 2 3)") '(2 "(let ((|.| 2)) |.|)") '((1 unquote) "'(1 unquote)") '((typed op (write #u8(65))) "(write #u8(65))")
 		'(1 "(let ((<- 1)) <-)")
 		'(3 "(cond (#f 1) (3) (else 4))") '(() "()") '((-1 0) "(list -1 -0)") '(quote "'quote") '((quote a) "''a") '(#true "(eqv? 2 2)")))
 
+# `(WANTED WORDS EXPRESSION)`: each form of the prelude with the name x in its arguments, which is 5 there; the result has to stay when
+# x is any of `names` but one of the WORDS, those that the expression uses itself
+(define forms
+	'((5 (lambda) ((lambda (y) x) 1)) (5 (if) (if #t x 1)) (5 (if) (if #f 1 x)) ((5 . 5) (let cons) (let ((y x)) (cons x y))) (5 (let) (let ((x x)) x)) (5 (let*) (let* ((y x) (z y)) z))
+		(5 (letrec lambda) (letrec ((f (lambda () x))) (f))) (5 (letrec*) (letrec* ((y x) (z y)) z)) (5 (let loop l if null? cdr quote) (let loop ((l '(1 2))) (if (null? l) x (loop (cdr l)))))
+		(5 (let define) (let () (define (f) x) (define y (f)) y)) (5 (begin) (begin 1 x)) (5 (cond) (cond (#f 1) (x))) (5 (cond else) (cond (#f 1) (else x)))
+		((5 . 1) (cond => lambda cons) (cond (1 => (lambda (y) (cons x y))))) (6 (cond => lambda + car quote) (cond ((car '(1)) => (lambda (y) (+ x y)))))
+		(5 (case else +) (case (+ 1 1) ((1) 0) ((2 3) x) (else 1))) (5 (case else) (case x ((1) 0) (else x))) (5 (case => else lambda) (case x ((1) 0) (else => (lambda (y) y))))
+		(5 (and) (and 1 x)) (5 (or) (or #f x)) (5 (or car quote) (or (car '(#f)) (car '(#f)) x)) (5 (when) (when #t 1 x)) (5 (unless) (unless #f x)) (#false (unless) (unless x 1))
+		(5 (case-lambda) ((case-lambda ((y) 0) ((y z) x)) 1 2)) ((1 2) (case-lambda) ((case-lambda ((y) 0) (y y)) 1 2)) ((1 5 1 2 5 a) (quasiquote unquote unquote-splicing quote) `(1 ,x ,@'(1 2) ,x a))
+		((typed bind (5 . procedure)) (do) (do x x)) ((typed bind (5 . procedure)) (do <-) (do (<- y x) y)) (5 (do) (do x))
+		((typed r (5 1)) (let define-record-type) (let () (define-record-type r (mk a b) r? (a get-a) (b get-b)) (mk x 1)))
+		(5 (let define-record-type) (let () (define-record-type r (mk a) r? (a get)) (get (mk x))))
+		((5 . 2) (let define-syntax syntax-rules cons) (let () (define-syntax m (syntax-rules () ((_ e) (let ((t 2)) (cons e t))))) (m x)))))
+(define names
+	'(x if list lambda let quote define begin cond else => case or do <- car cdr cons null? pair? eq? typed typed? type-name inner error append it key arguments record loop l r _ t
+		pure bind op values unquote quasiquote main fold ~ y~1))
 # X as the reader takes it: `str*` puts a mark before a list
 (define (written x) (let ((s (str* x))) (if (pair? x) (substring s 1 (string-length s)) s)))
+(define (replaced from to e) (cond ((pair? e) (cons (replaced from to (car e)) (replaced from to (cdr e)))) ((eq? e from) to) (else e)))
+(define renamed
+	(foldr
+		(λ (c l) (append (map (λ (n) (cons (str "((#lambda (" n ") " (written (replaced 'x n (caddr c))) ") 5)") (car c))) (filter (λ (n) (not (memq n (cadr c)))) names)) l))
+		'() forms))
 # the core text of the expression E behind the forms BEFORE
 (define (texts fs) (map (λ (f) (cons f (string->bytes (read-file-string fs f)))) '("frontend/lisp/library/list.scm" "frontend/lisp/library/io.scm")))
 (define (core library e before)
@@ -93,10 +117,11 @@
 
 (define (main sys)
 	(let ((library (texts (sys-fs sys))))
-		(define (check e before want)
+		(define (check library e before want)
 			(lets ((text (core library e before)) (got (value text)))
 				(or (equal? got want) (begin (debug-print "expand: " e " gives " (str* got) ", not " (str* want) "\n" text) #false))))
 		(define results
-			(append (map (λ (c) (check (written (car c)) '() (cdr c))) agreed) (map (λ (c) (check (cadr c) (cddr c) (car c))) said)))
+			(append (map (λ (c) (check library (written (car c)) '() (cdr c))) agreed)
+				(append (map (λ (c) (check library (cadr c) (cddr c) (car c))) said) (map (λ (c) (check '() (car c) '() (cdr c))) renamed))))
 		(debug-print "expand: " (length (filter (λ (r) r) results)) " of " (length results) " programs give what they should")
 		(if (all (λ (r) r) results) 0 1)))

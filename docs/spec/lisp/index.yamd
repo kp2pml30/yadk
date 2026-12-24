@@ -9,7 +9,8 @@ implementations that must agree: the VM in C of the bootstrap, and the Lisp comp
 specification is the language both follow
 
 Pure: nothing mutates a value or a variable, and an effect is a value that a runner carries out. Whether evaluation is
-eager or lazy, and in what order, is meant to be left free; that part is not finished (#doc-ref("lisp/evaluation"))
+eager or lazy, and in what order, is left free, so that an optimizer may choose and a proof speaks only of what the
+program uses (#doc-ref("lisp/evaluation"))
 
 State: #doc-ref("lisp/vm") describes the VM in C as it is built today, which does not follow the other documents yet;
 #doc-ref("lisp/practice") lists what changes. In the other documents an item is decided unless it starts with
@@ -32,8 +33,8 @@ State: #doc-ref("lisp/vm") describes the VM in C as it is built today, which doe
 			them
 		#item: #doc-ref("lisp/forms"): what the reader takes, the 5 core forms and a call, the prelude over them
 		#item
-			#doc-ref("lisp/evaluation"): eager or lazy, and what an error is; not finished, only its open decisions
-			are written
+			#doc-ref("lisp/evaluation"): what an expression means when the strategy is free, what forces a
+			value, errors, and the theorem that lets a proof use the eager run
 		#item: #doc-ref("lisp/equality"): #code{eq?}, #code{eqv?} and #code{equal?}
 		#item: #doc-ref("lisp/effects"): actions as data, #code{do}, runners, the real world monad
 		#item: #doc-ref("lisp/resources"): what lives outside the values: vectors, stores, and who frees them

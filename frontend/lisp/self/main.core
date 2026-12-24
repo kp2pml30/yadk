@@ -1,7 +1,5 @@
 (define after (#lambda (o f) (#if (null? o) o (f (car o)))))
-(define compile
-	(#lambda (text run)
-		(after (lps-text text) (#lambda (q) (after (lz-lower run q) (#lambda (bs) (after (ol-program bs) (#lambda (p) (bl-image p)))))))))
+(define compile (#lambda (text run) (after (lps-text text) (#lambda (q) (after (lz-lower run q) image)))))
 (define decoded-number
 	(#lambda (t i n)
 		((#lambda (c) (#if (eq? c (#quote 32)) (cons n (+ i (#quote 1))) (decoded-number t (+ i (#quote 1)) (+ (- c (#quote 48)) (nat-mul (#quote 10) n)))))

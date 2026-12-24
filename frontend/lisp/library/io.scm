@@ -33,6 +33,8 @@
 (define (read n) (op 'read n))
 (define (fail message) (op 'fail message))
 
+# the steps, if the test holds; a macro, as a procedure would make the action also where it does not
+(define-syntax when-do (syntax-rules () ((_ test step ...) (if test (do step ...) (pure '())))))
 (define (for-each f l) (if (null? l) (pure '()) (do (f (car l)) (for-each f (cdr l)))))
 # what an operation gave, or the end of the program
 (define (expect what action)

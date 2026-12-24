@@ -1,0 +1,18 @@
+import "both.mm0";
+import "envs.mm0";
+import "loads.mm0";
+--| From the end of a collection to what the block `cg_reload` finds. `E` has the arguments of a target of the ghost by position, of
+--| the types `T`, and `H` the values of the output for them, at the words `L` of blocks and the addresses `A` of objects
+def cgr_shown (L A E H: class) (.j .v .w: set): wff = $ A. j A. v (pr j v e. E -> E. w (obl_val L A v w /\ pr j w e. H)) /\
+  A. j A. w (pr j w e. H -> E. v (obl_val L A v w /\ pr j v e. E)) $;
+--| The same of those that are no `any`, in 1 direction
+def cgr_others (L A E H: class) (.j .v .x .w: set): wff = $
+  A. j A. v (pr j v e. E /\ ~ E. x v = pr yo_any x -> E. w (obl_val L A v w /\ pr j w e. H)) $;
+--| The contents of the `any`s among `E` are the roots from the number `J` on, in the order that `F` says
+def cgr_rooted (Z J F E: class) (.j .x .k: set): wff = $
+  A. j A. x A. k (pr j (pr yo_any x) e. E /\ pr j k e. F -> pr (pAdd J k) x e. Z) $;
+--| `F` says something of each position in the list `T`
+def cgr_covers (T F: class) (.j .t .k: set): wff = $ A. j A. t (pr j t e. T -> E. k pr j k e. F) $;
+--| All words of the others lie in the window of `Y` octets at `Q`
+def cgr_inside (O T K Q Y: class) (.j .t .x: set): wff = $
+  A. j A. t A. x ((pr j t e. T /\ t e. cgr_notAny) /\ pr j x e. K -> obl_within (pAdd O (pMul u8 x)) u8 Q Y) $;

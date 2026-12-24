@@ -1,0 +1,18 @@
+import "../../../model/wasm/wasm32/wasi_io.mm0";
+import "../../amd64-bootstrap/proof/sim/det.mm0";
+import "../../../model/wasm/core/list.mm0";
+--| In memory `B`, `P` is the address of 1 descriptor, that of the `N` octets at `A`, and `Q` that of a word for the count
+def wo_buffer (B P A N Q: class): wff = $
+  ((wp1_word B P A /\ wp1_word B (pAdd P u4) N) /\ w32_fits B A N) /\ ((paRem P u4 mz /\ paRem Q u4 mz) /\ w32_fits B Q u4) $;
+--| The host gives no count: the caller gets an errno, or the run ends in silence by the action `A`
+def wo_noCount (A X: class) (.e: set): wff = $ X = A \/ E. e (wp1_errno e /\ X = wp1_return e) $;
+--| All that a fresh fd_read of 1 valid buffer can do: nothing, or 1 event with `s` for the count or error; then memory has the octets
+--| `w`, and the count is stored and 0 returned, or not. The descriptor and the place of the count may be in the buffer
+theorem wo_read (F B P A N Q T E X: class) {w s: set}: $ wo_buffer B P A N Q /\ wp1_io mz F B P u1 Q mz T E X ->
+  (T = B /\ E = mz) /\ wo_noCount w32_hostAbort X \/
+  E. w E. s ((bytes_seq w N /\ wp1_event mz F w N s E) /\
+    (wp1_success (seq_write B A w N) Q N s T X \/ T = seq_write B A w N /\ wo_noCount (w32_hostContinue u2) X)) $;
+--| The same of fd_write, which changes no memory but the count
+theorem wo_write (F B P A N Q T E X: class) {s: set}: $ wo_buffer B P A N Q /\ wp1_io u1 F B P u1 Q mz T E X ->
+  (T = B /\ E = mz) /\ wo_noCount w32_hostAbort X \/
+  E. s (wp1_event u1 F (bytes_slice B A N) N s E /\ (wp1_success B Q N s T X \/ T = B /\ wo_noCount (w32_hostContinue u2) X)) $;

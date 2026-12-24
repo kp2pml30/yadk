@@ -16,7 +16,7 @@
 			#"A. i (A. b (bytes_at N i b <-> bytes_at M i b \/ bytes_at W i b) /\ ~ (E. b bytes_at M i b /\ E. b bytes_at W i b))")
 		(def F obl_apart ((W A K class) (dummy i b set)) wff #"A. i (seq_win A K i -> ~ E. b bytes_at W i b)")
 		(def F obl_free ((N A K class) (dummy i b set)) wff #"A. i A. b (bytes_at N i b -> ~ seq_win A K i)")
-		(define F (congr-lemmas F '((obl_split 3 #t) (linux_amd64_readEvent 4 #f) (linux_amd64_writeEvent 3 #f))))
+		(define F (congr-lemmas F '((obl_split 3 #t) (linux_amd64_writeEvent 3 #f) (wp1_event 6 #t))))
 		(theorem F obl_apartAt ((W A K class) (bound i b set)) #"obl_apart W A K -> seq_win A K i -> ~ E. b bytes_at W i b"
 			'(!! eal i))
 		(theorem F obl_freeAt ((N A K class) (bound i b set)) #"obl_free N A K -> bytes_at N i b -> ~ seq_win A K i"
@@ -101,23 +101,10 @@
 						(!! xPut v xSetS @ iand (mpbird (Lsyl xSeqC anr) (Lsyl anrl anl)) (Lsyl congr_seq_write
 							(iand ,same (iand ,same (iand (opsSym anr) ,same))))))
 					(Lsyl obl_wrote (iand anll anrr)))))
-		(theorem F pub obl_readIn ((N M W F A K R N2 E class) (bound w set))
-			#"obl_split N M W /\ pNat A -> mem_raw_writable M A K -> linux_amd64_readRel N F A K R N2 E -> E. w (linux_amd64_readRel M F A K R (seq_write M A w K) E /\ obl_split N2 (seq_write M A w K) W)"
-			(named
-				`(exp @ exp @ Lmpd (Lsyl anr anr) @ !! eximd w @ !! opsElim d @ exp @ iand
-					(iand (Lsyl anlr anl)
-						(!! xPut v xSetS @ !! xPut e xSetS @ iand
-							(iand (mpbird (Lsyl xSeqC anlr) (Lsyl anll ,(at 3 1)))
-								(Lsyl congr_seq_write (iand ,same (iand ,same (iand (opsSym anlr) ,same)))))
-							(iand
-								(mEqTrd (Lsyl anrl ,(at 3 1))
-									(Lsyl congr_linux_amd64_readEvent (iand ,same (iand ,same (iand ,same (opsSym anr))))))
-								(mpbird
-									(oreqd (aneq2d (bitrd (Lsyl Teqeq1 anr)
-											(Lsyl Teqeq2 (Lsyl congr_bytes_slice (iand anlr (iand ,same ,same))))))
-										(aneq2d (Lsyl Teqeq1 anr)))
-									(Lsyl anrr ,(at 3 1))))))
-					(Lsyl obl_wrote (iand anll (Lsyl anlr anr))))))
+		(theorem F pub obl_fdWriteOut ((N M W F A K R E class))
+			#"obl_split N M W /\ pNat A -> mem_raw_readable M A K -> (wasip1_writeRel N F A K R E <-> wasip1_writeRel M F A K R E)"
+			`(exp @ aneqd (aneq2d ,same-seq) (oreq2d @ !! exeqd s @ aneq1d @
+				Lsyl congr_wp1_event (iand ,same (iand ,same (iand ,same-window (iand ,same (iand ,same ,same))))))))
 		(theorem F pub obl_writeOut ((N M W F A K R E class))
 			#"obl_split N M W /\ pNat A -> mem_raw_readable M A K -> (linux_amd64_writeRel N F A K R E <-> linux_amd64_writeRel M F A K R E)"
 			`(exp @ aneqd ,same-seq (aneq1d (Lsyl Teqeq2 (Lsyl congr_linux_amd64_writeEvent (iand ,same (iand ,same-window ,same)))))))

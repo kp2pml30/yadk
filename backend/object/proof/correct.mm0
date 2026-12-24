@@ -2,6 +2,11 @@ import "heads.mm0";
 import "runs.mm0";
 --| The lowering is correct: what it gives for a well-formed program is a well-formed program of the bottom machine, and each
 --| history of that is one of the program with objects. It gives none for a program that it does not take. Well-formed is that
---| the data has the shape of a program, not that its names have the types that its ops ask for
+--| the data has the shape of a program, not that its names have the types that its ops ask for. The arena has A octets, more than
+--| 2^12, as the end of one that `mmap` refused has to wrap around
+theorem obl_lowerIn (A P B: class) (hA: $ sx_isNat A $) (hG: $ paLT u1000 (natv A) $) (hL: $ paLT (natv A) u1000000000000 $):
+  $ sx_isList sxt_OBlock P -> ol_program_in A P = sx_Some B ->
+    sx_isList sxt_BBlock B /\ refines (yb_traces (sxd_prog B)) (yo_traces (yod_prog P)) $;
+--| So it is with the arena for Linux, of 2^40 octets
 theorem obl_lower (P B: class): $ sx_isList sxt_OBlock P -> ol_program P = sx_Some B ->
   sx_isList sxt_BBlock B /\ refines (yb_traces (sxd_prog B)) (yo_traces (yod_prog P)) $;

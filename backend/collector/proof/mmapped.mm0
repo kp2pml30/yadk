@@ -1,0 +1,9 @@
+import "state.mm0";
+import "walk.mm0";
+--| The output at `w` has a step, and each one is silent and leads to a state that `R` relates to `b`
+def cgm_leads (P D R: class) (w b .e .c: set): wff = $ ~ run_ub (yb_step P D) w /\
+  A. e A. c (pr w (pr e c) e. yb_step P D -> e = mz /\ pr c b e. obl_expand (yb_step P D) R) $;
+--| The output at its `mmap` of `k` octets goes on, if it does so from whatever that gives
+theorem cgp_asked (P D R: class) (a m g j k b: set) {r n: set}:
+  $ (abp_ybEnv g /\ (yb_at g u2 (yb_bv u40) k /\ yb_bits u40 k)) /\ a = yb_state m g (yb_let u1 (linux_amd64_mmap u2) j) ->
+    A. r A. n (linux_amd64_mmapRel m k r n -> cgr_goes P D R n (yb_set g u1 (pr (yb_bv u40) r)) j b) -> cgm_leads P D R a b $;

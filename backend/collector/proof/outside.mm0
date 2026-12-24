@@ -19,6 +19,10 @@ theorem cgu_heldEnd (T G N M U W V X: class): $ ((obl_split U M W /\ mem_raw_rea
 theorem cgu_heldStart (T G N U M W K: class): $ ((obl_split U M W /\ mem_raw_readable W T N) /\ (pNat T /\ ~ paLT (pAdd T N) G)) /\
   (pNat K /\ pAdd T K = G) -> cgu_held T G U $;
 theorem cgu_heldWord (T G U Q: class): $ cgu_held T G U /\ (pNat T /\ ((pNat Q /\ ~ paLT Q T) /\ ~ paLT G (pAdd Q u8))) -> mem_raw_readable U Q u8 $;
+--| The page at `B`
+theorem cgu_heldPage (B U: class): $ cgu_held B (pAdd B u10000) U /\ pNat B -> mem_raw_readable U B u10000 $;
+theorem cgu_keptPage (W V B O P T E: class): $ cgm_kept W V O P T E mz mz /\ cgm_sides B O P T E ->
+  mem_raw_readable W B u10000 -> mem_raw_readable V B u10000 $;
 --| The tuples of `V` with an output in which these places can be read
 def cgu_tuples (V T G: class) (.u .r: set): class = $ relationClass u r (pr u r e. V /\ cgu_held T G u) $;
 theorem cgu_tupleE (V T G U K: class) (hU: $ xSet U $) (hK: $ xSet K $): $ pr U K e. cgu_tuples V T G -> pr U K e. V /\ cgu_held T G U $;

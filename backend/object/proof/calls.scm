@@ -142,5 +142,7 @@
 		(theorem F pub obl_memDown ((P D Q F H M G V H2 M2 E X class)) #"F = pr u2 X -> yo_op Q F H M G V H2 M2 E -> yb_op P D F G M V M2 E /\ E = mz"
 			(named `(exp (Lmpd ,(mps 'obp_opMemE 'anl 'anr) (exp (iand (orld (orrd (iand anrl (Lsyl anrr anr)))) (Lsyl anrr anr)))))))
 		(theorem F pub obl_sysDown ((P D Q F H M G V H2 M2 E X class)) #"F = pr u4 X -> yo_op Q F H M G V H2 M2 E -> yb_op P D F G M V M2 E"
-			(named `(exp (orrd ,(fst (mps 'obp_opSysE 'anl 'anr))))))
+			(named `(exp (orrd (orld ,(fst (mps 'obp_opSysE 'anl 'anr)))))))
+		(theorem F pub obl_fdDown ((P D Q F H M G V H2 M2 E X class)) #"F = pr u10 X -> yo_op Q F H M G V H2 M2 E -> yb_op P D F G M V M2 E"
+			(named `(exp (orrd (orrd ,(fst (mps 'obp_opFdE 'anl 'anr)))))))
 		))

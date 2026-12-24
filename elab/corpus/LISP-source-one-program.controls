@@ -8,19 +8,19 @@
 	],
 	"source": [
 		[
-			"call-of-a-keyword",
+			"call-of-a-core-form",
 			[
-				["frontend/lisp/source/text.scm", "(~ lt_keyword a /\\ lt_isA s (lm_pair a d) e e. i)", "lt_isA s (lm_pair a d) e e. i"],
-				["frontend/lisp/source/text.mm0", "(~ lt_keyword a /\\ lt_isA s (lm_pair a d) e e. i)", "lt_isA s (lm_pair a d) e e. i"]
+				["frontend/lisp/source/text.scm", "E. l (X = lp_sym l /\\ ~ E. k l = lp_c sxt_hash k)", "E. l E. k (X = lp_sym l /\\ k = k)"],
+				["frontend/lisp/source/text.mm0", "E. l (X = lp_sym l /\\ ~ E. k l = lp_c sxt_hash k)", "E. l E. k (X = lp_sym l /\\ k = k)"]
 			],
 			"frontend/lisp/source/one-program",
-			"loExprSame"
+			"loFreeForm"
 		],
 		[
 			"lambda-that-does-not-see-itself",
 			[
-				["frontend/lisp/source/text.scm", "(lt_expr s a e /\\ ~ lt_isLam e)", "lt_expr s a e"],
-				["frontend/lisp/source/text.mm0", "(lt_expr s a e /\\ ~ lt_isLam e)", "lt_expr s a e"]
+				["frontend/lisp/source/text.scm", "(lt_defines t x a /\\ ~ lt_isLambda a)", "lt_defines t x a"],
+				["frontend/lisp/source/text.mm0", "(lt_defines t x a /\\ ~ lt_isLambda a)", "lt_defines t x a"]
 			],
 			"frontend/lisp/source/one-program",
 			"loFormsOut"

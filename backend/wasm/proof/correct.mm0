@@ -1,0 +1,9 @@
+import "file.mm0";
+import "valid.mm0";
+import "sim.mm0";
+--| The backend is correct: what the file does on a WASIp1 host the program does, and the file is a valid module, or it would have no
+--| history. With the promise that the words of blocks are below 2^20, and without it
+theorem bwd_lowSound (B O: class): $ sx_isList sxt_BBlock B /\ bw_image B = sx_Some O ->
+  refines (wasm_traces (sxd_bytes O)) (yb_lowTraces u100000 (sxd_prog B)) $;
+theorem bwd_sound (B O: class): $ sx_isList sxt_BBlock B /\ bw_image B = sx_Some O ->
+  refines (wasm_traces (sxd_bytes O)) (yb_traces (sxd_prog B)) $;

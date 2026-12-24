@@ -1,0 +1,14 @@
+import "outside.mm0";
+--| What stays in the memory `V` if it differs from `W` only in the window of `N` at `D`: a word, a free window, what can be read
+theorem cgpk_slice (W V D N Q K: class): $ (cgm_kept W V mz mz mz mz D N /\ (pNat D /\ pNat N)) /\ ((pNat Q /\ pNat K) /\ obl_clear D N Q K) ->
+  bytes_slice V Q K = bytes_slice W Q K $;
+theorem cgpk_word (W V D N Q X: class): $ (cgm_kept W V mz mz mz mz D N /\ (pNat D /\ pNat N)) /\ (pNat Q /\ obl_clear D N Q u8) ->
+  cgc_word W Q X -> cgc_word V Q X $;
+theorem cgpk_read (W V D N Q K: class): $ (cgm_kept W V mz mz mz mz D N /\ (pNat D /\ pNat N)) /\ (pNat Q /\ obl_clear D N Q K) ->
+  mem_raw_readable W Q K -> mem_raw_readable V Q K $;
+theorem cgpk_space (W V D N Q K: class): $ (cgm_kept W V mz mz mz mz D N /\ (pNat D /\ pNat N)) /\ obl_clear D N Q K ->
+  obl_space W Q K -> obl_space V Q K $;
+--| And all objects, if they lie behind the window
+theorem cgpk_rest (W V D N L C A I T G: class):
+  $ (cgm_kept W V mz mz mz mz D N /\ (pNat D /\ pNat N)) /\ ((pNat T /\ ~ paLT T (pAdd D N)) /\ ~ paLT u800000000000 (pAdd D N)) ->
+    cgc_rest W L C A I T G -> cgc_rest V L C A I T G $;

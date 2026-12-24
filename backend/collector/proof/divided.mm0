@@ -1,0 +1,7 @@
+import "tallied.mm0";
+--| A memory `Y` of the collector, beside that of the program, with objects from `T` to `G` and the free part up to `D`: the output `J` has
+--| the program's store, and all else that `Y` has is what `cgm_extra` asks for
+theorem cgd_divided (Y L C A I B S O T G D J M: class) {k m e: set} (hY: $ xSet Y $) (hJ: $ xSet J $):
+  $ (((cgc_rest Y L C A I T G /\ cgu_held T G Y) /\ (cgd_void I /\ obl_split J M Y)) /\ (cgm_halves C S B T G D O /\ cgm_page Y S B T D O)) /\
+    E. k (obl_space Y G k /\ pAdd G k = D) ->
+  E. m E. e (obl_store J m I L A G D /\ (obl_split m M e /\ cgm_extra e L C S A I G D)) $;

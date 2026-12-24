@@ -4,5 +4,5 @@ import "syscalls.mm0";
 theorem obl_doesWrap (P L G M A B X Y Z: class) (hA: $ xSet A $) (hB: $ xSet B $) (hX: $ xSet X $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
   $ yb_at G A (yb_bv u40) X /\ yb_at G B (yb_bv u40) Y -> pAdd X Y = pAdd (pow2 u40) Z /\ yb_bits u40 Z ->
     obl_does P L (yb_add A B) G M (yb_bv u40) Z $;
-theorem obl_errorWraps (R: class) {q: set}: $ linux_amd64_error R ->
-  E. q ((pAdd R u10000000000 = pAdd (pow2 u40) q /\ yb_bits u40 q) /\ paLT q R) $;
+theorem obl_errorWraps (C R: class) {q: set} (hC: $ pNat C $) (hG: $ paLT u1000 C $) (hL: $ paLT C u1000000000000 $): $ linux_amd64_error R ->
+  E. q ((pAdd R C = pAdd (pow2 u40) q /\ yb_bits u40 q) /\ paLT q R) $;

@@ -1,0 +1,6 @@
+import "wasip1.mm0";
+--| Every program may stop before its first event, so `lm_wasmCorrect` is false of a compiler with a file that has no histories
+theorem lw_mayStop (P O: class) (e: set): $ mz e. lm_wasip1 (lm_limited P O e) $;
+--| So each file of a correct compiler is a module that decodes, validates and runs
+theorem lw_fileRuns (K: class) {i o m: set}: $ lm_wasmCorrect K -> A. i A. o (pr i o e. K ->
+  E. m (wb_module o m /\ mz e. wasip1_traces m)) $;

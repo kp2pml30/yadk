@@ -209,6 +209,8 @@
 				(op "Read" '(D P N) '(nat nat nat) '(sx_bRead D P N))
 				(op "Write" '(D P N) '(nat nat nat) '(sx_bWrite D P N))
 				(op "Mmap" '(N) '(nat) '(sx_bMmap N))
+				(op "FdRead" '(D P N) '(nat nat nat) '(sx_bFdRead D P N))
+				(op "FdWrite" '(D P N) '(nat nat nat) '(sx_bFdWrite D P N))
 				'(abs_obBranch (C N) ((nat C) (nat N)) (ab_branch C N))
 				'(abs_obExit (C) ((nat C)) (ab_end (sx_bExit C)))
 				'(abs_obPush (Y E) ((nat Y) (ins E)) (ab_push Y E))
@@ -277,4 +279,4 @@
 				`(exp (Lmpd anl (Lsyl ,ihE (Lsyl (!! sx_isBOpInd a b c
 					,(case "Const" 2) ,(case "Addr" 1) ,(case "Add" 3) ,(case "Sub" 3) ,(case "Eq" 2) ,(case "Ltu" 2)
 					,(case "Zext" 2) ,(case "Trunc" 2) ,(case "Shl" 3) ,(case "Lshr" 2) ,(case "Word" 1) ,(case "Code" 2)
-					,(case "Load" 2) ,(case "Store" 3) ,(case "Forget" 2) ,(case "Read" 3) ,(case "Write" 3) ,(case "Mmap" 1)) anr))))))))
+					,(case "Load" 2) ,(case "Store" 3) ,(case "Forget" 2) ,(case "Read" 3) ,(case "Write" 3) ,(case "Mmap" 1) ,(case "FdRead" 3) ,(case "FdWrite" 3)) anr))))))))

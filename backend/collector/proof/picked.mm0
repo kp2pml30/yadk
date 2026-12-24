@@ -1,0 +1,14 @@
+import "ways.mm0";
+import "newruns.mm0";
+import "fullrun.mm0";
+import "ahead.mm0";
+--| The code of `ref_new` for the names `s1` and `s2` of the counts: from its first step on it goes where the program does, if so does
+--| the way without room from the code of `cg_full`. That one needn't know yet to which target
+theorem cgmk_picked (X Y Z R D L N O K: class) (c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t e: set) {s: set}:
+  $ (((cgmk_here X Y Z R D L N O c1 d1 w m n i g v p q o h k f r b u a c d x y j l /\ obl_env L v g t p q) /\
+        ((sx_isProgram Y /\ obl_inBody (sx_oNew s1 s2 N c1 O d1) K g) /\ ((r = natv s1 /\ b = natv s2) /\ (cgop_user (natv s1) /\ cgop_user (natv s2))))) /\
+      (((paLT x u80000000 /\ paLT y u100000000) /\ ~ (x = mz /\ y = mz)) ->
+        cgn_on Z D (cgmk_ahead (yod_prog X) (cgm_rel R Y L)) m t (sxd_term (cg_full Y (ol_x s1) (ol_x s2) N c1 O d1))
+          (yo_state h k f (yo_new r b u a c d)))) /\
+      e = yb_state m t (sxd_term (cg_ref_new Y K s1 s2 N c1 O d1)) ->
+    E. s (pr (yo_state h k f (yo_new r b u a c d)) (pr mz s) e. yo_step (yod_prog X) /\ obl_goes (yb_step Z D) (cgm_rel R Y L) e s) $;

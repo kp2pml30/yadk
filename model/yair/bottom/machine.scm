@@ -3,13 +3,15 @@
 		(core file)
 		(prefix (only (model yair bottom int) F) model/yair/bottom/int:)
 		(prefix (only (model yair bottom code_ptr) F) model/yair/bottom/code_ptr:)
-		(prefix (only (model yair bottom linux_amd64) F) model/yair/bottom/linux_amd64:))
+		(prefix (only (model yair bottom linux_amd64) F) model/yair/bottom/linux_amd64:)
+		(prefix (only (model yair bottom wasip1) F) model/yair/bottom/wasip1:))
 	(export F)
 	(begin
 		(define F (unit "model/yair/bottom/machine"))
 		(import-unit F model/yair/bottom/int:F)
 		(import-unit F model/yair/bottom/code_ptr:F)
 		(import-unit F model/yair/bottom/linux_amd64:F)
+		(import-unit F model/yair/bottom/wasip1:F)
 		(def F yb_const ((N X class)) class #"pr mz (pr mz (pr N X))")
 		(def F yb_addr ((B class)) class #"pr mz (pr u1 B)")
 		(def F yb_let ((X F K class)) class #"pr (Tb1 u2) (pr X (pr F K))")
@@ -20,7 +22,7 @@
 		(def F yb_core ((P L F G V class) (dummy n x b s k w set)) wff
 			#"E. n E. x (F = yb_const n x /\ (yb_bits n x /\ V = pr (yb_bv n) x)) \/ E. b E. s E. k E. w (F = yb_addr b /\ ((pr b (pr s k) e. P /\ pr b w e. L) /\ V = pr (yb_code s) w))")
 		(def F yb_op ((P L F G M V M2 E class)) wff
-			#"(yb_core P L F G V \/ yb_int F G V \/ code_ptr_op P L F G V) /\ (M2 = M /\ E = mz) \/ mem_raw_op F G M V M2 /\ E = mz \/ linux_amd64_op F G M V M2 E")
+			#"(yb_core P L F G V \/ yb_int F G V \/ code_ptr_op P L F G V) /\ (M2 = M /\ E = mz) \/ mem_raw_op F G M V M2 /\ E = mz \/ (linux_amd64_op F G M V M2 E \/ wasip1_op F G M V M2 E)")
 		(def F yb_args ((G A class) (dummy i v x set)) class #"relationClass i v (E. x (pr i x e. A /\ pr x v e. G))")
 		(def F yb_argsOk ((G A class) (dummy i x y v set)) wff
 			#"A. i A. x (pr i x e. A -> E. v pr x v e. G) /\ A. i A. x A. y (pr i x e. A -> pr i y e. A -> x = y)")
