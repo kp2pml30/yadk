@@ -2,8 +2,8 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (frontend lisp source primitives) flat)
-		(prefix (only (frontend lisp source text) F)frontend/lisp/source/text:)
+		(only (frontend lisp source machine) flat)
+		(prefix (only (frontend lisp source text) F) frontend/lisp/source/text:)
 		(prefix (only (model linux io-history) F) model/linux/io-history:)
 		(prefix (only (model linux elf) F) model/linux/elf:))
 	(export F)
@@ -24,7 +24,6 @@
 			#"io_cat (io_cat (seq_cons sxt_e (seq_cons lt_r (seq_cons lt_r (seq_cons sxt_o (seq_cons lt_r (seq_cons lr_colon (bytes_one sxt_space))))))) M) (bytes_one sxt_lf)")
 		(def F lk_event ((E G H class) (dummy n m s t g r set)) wff
 			(flat #"E = lm_ok /\ H = pr (linux_amd64_exitEvent mz) G \/
-				E = lm_failed /\ H = pr (linux_amd64_exitEvent u1) G \/
 				E. m E. g ((E = lm_err m /\ lk_tells (lk_said m) G g) /\ H = pr (linux_amd64_exitEvent u1) g) \/
 				E. n E. m E. g ((E = lm_gaveUp /\ (bytes_seq m n /\ lk_tells m G g)) /\ H = pr (linux_amd64_exitEvent u2) g) \/
 				E. s E. t E. g ((E = lm_out s t /\ lk_writes u1 s t G g) /\ (t = s /\ H = g \/ ~ t = s /\ lk_fails u1 s t g H)) \/
@@ -36,5 +35,5 @@
 		(def F lm_linux ((H class) (dummy x y h g k set)) class
 			#"{g | E. x E. y E. h E. k (((x = pr mz mz /\ y = pr h k) /\ (h ec. H /\ io_chain x lk_step y)) /\ io_chain g io_adds k)}")
 		(def F lm_correct ((K class) (dummy i o p set)) wff
-			#"A. i A. o (pr i o e. K -> E. p (lm_text i p /\ refines (elf_traces o) (lm_linux (lm_limited lp_table lm_world p))))")
+			#"A. i A. o (pr i o e. K -> E. p (lm_text i p /\ refines (elf_traces o) (lm_linux (lm_limited lp_table lp_operations p))))")
 		(def F lm_total ((K F class) (dummy i o p set)) wff #"A. i (i ec. F /\ E. p lm_text i p -> E. o pr i o e. K)")))
