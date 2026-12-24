@@ -1,4 +1,4 @@
-import "coded.mm0";
+import "picks.mm0";
 --| The induction over all datums
 theorem lpc_codes (D: class): $ sx_isLDatum D -> lpc_good D $;
 --| No number of a block is there twice
