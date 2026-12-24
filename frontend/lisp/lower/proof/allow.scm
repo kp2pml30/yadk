@@ -146,7 +146,7 @@
 		# the 4th row, for an event that is no term of the names in it
 		(theorem F lzEventOut ((e g k set) (bound c t h set))
 			#"(e = lm_out c t /\ lk_writes u1 c t g h) /\ (t = c /\ k = h \/ ~ t = c /\ lk_fails u1 c t h k) -> lk_event e g k"
-			(with-dummies (d1 d2 d3) (nth-or 4 7 (ex '(c t h) 'Lid))))
+			(with-dummies (d1 d2 d3) (nth-or 3 6 (ex '(c t h) 'Lid))))
 		(theorem F lzEventC1 ((F H class) (f g set)) #"f = F -> (lk_event f g H <-> lk_event F g H)" (proof (by congr)))
 		(theorem F lzEventC3 ((F K class) (g k set)) #"k = K -> (lk_event F g k <-> lk_event F g K)" (proof (by congr)))
 		(define out-set `(xSetP ,(num 2) (xSetP ,V ,V)))
@@ -234,7 +234,7 @@
 		(theorem F pub lz_gaveUp ((g set)) #"lk_event lm_gaveUp g (pr (linux_amd64_exitEvent u2) g)"
 			(with-dummies (d1 d2 d3)
 				`(ax_mp tru ,(wits `((n ,Z) (m ,Z) (j ,V))
-					(nth-or 3 7 (ex '(n m j)
+					(nth-or 2 6 (ex '(n m j)
 						`(iand (iand ,refl (iand (mpbird (Lsyl lzSeqC (iand ,(at 3 2) ,(at 3 1))) (La1i bytes_emptySeq)) (Lsyl lzTold0 (iand ,(at 3 2) anr))))
 							(Lsyl xEq2 (opsSym anr)))))))))
 ))

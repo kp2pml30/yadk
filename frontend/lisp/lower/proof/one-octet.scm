@@ -24,7 +24,7 @@
 		(define BV8 `(xSetP ,(num 0) ,(num 8)))
 		(define HIGH (expt 2 47))
 
-		(def F lz_oneEnds () class #"yb_let u4 (yb_eq u4 u1) (yb_branch u4 (yb_let u4 (yb_const u40 mz) (linux_amd64_exit u4)) (linux_amd64_exit u1))")
+		(def F lz_oneEnds () class #"yb_let u4 (yb_const u40 mz) (linux_amd64_exit u4)")
 		(def F lz_oneWrite () class
 			#"yb_let u4 (yb_const u8 (Tb1 u20)) (yb_do (mem_raw_store u2 u1 u4) (yb_let u4 (linux_amd64_write u1 u2 u1) lz_oneEnds))")
 		(def F lz_oneBlock () class (flat #"yb_let u1 (yb_const u40 u1) (yb_let u2 (linux_amd64_mmap u1) (yb_let (Tb1 u1) (yb_const u40 u800000000000)
@@ -32,7 +32,7 @@
 		(def F lz_one () class #"yb_set mz mz (pr mz lz_oneBlock)")
 		(def F lz_ends ((M class) (s c set) (dummy t q r set)) wff
 			(flat #"(lz_outs M s c /\ E. q pr s (pr lm_gaveUp q) e. M) /\
-				A. t A. q (pr s (pr (lm_out c t) q) e. M -> (t = c -> E. r pr q (pr lm_ok r) e. M) /\ (~ t = c -> E. r pr q (pr lm_failed r) e. M))"))
+				A. t A. q (pr s (pr (lm_out c t) q) e. M -> E. r pr q (pr lm_ok r) e. M)"))
 
 		(def F lz_writer ((I M C class) (dummy s c set)) wff #"E. s s ec. I /\ A. s A. c (s ec. I /\ c = C -> lz_ends M s c)")
 		(theorem F lzWriterStart ((I M C class) (bound s set)) #"lz_writer I M C -> E. s s ec. I" (named 'anl))
@@ -59,14 +59,12 @@
 									(iand (iand (mpbird (noteqd (Lsyl Teqeq1 ,(at 4 2))) (La1i (xPairNe ,(num 60)))) ,(at 4 3))
 										(mpbird (Lsyl lzEventC1 ,(at 4 1)) (mpbird (Lsyl lzEventC3 (mEqTrd ,(at 4 3) (Lsyl xEq1 ,(at 4 2)))) ,(snd (up 4))))))))))))
 		(theorem F lzOkIs ((g set)) #"lk_event lm_ok g (pr (linux_amd64_exitEvent mz) g)"
-			(with-dummies (d1 d2 d3 d4 d5 d6) `(ax_mp tru ,(nth-or 0 7 `(iand ,refl ,refl)))))
-		(theorem F lzFailedIs ((g set)) #"lk_event lm_failed g (pr (linux_amd64_exitEvent u1) g)"
-			(with-dummies (d1 d2 d3 d4 d5 d6) `(ax_mp tru ,(nth-or 1 7 `(iand ,refl ,refl)))))
+			(with-dummies (d1 d2 d3 d4 d5 d6) `(ax_mp tru ,(nth-or 0 6 `(iand ,refl ,refl)))))
 
 		(theorem F lzEndsOuts ((M class) (s c set)) #"lz_ends M s c -> lz_outs M s c" (named (pth 'anl 'anl)))
 		(theorem F lzEndsGive ((M class) (s c set) (bound q set)) #"lz_ends M s c -> E. q pr s (pr lm_gaveUp q) e. M" (named (pth 'anl 'anr)))
 		(theorem F lzEndsLast ((M class) (s c set) (bound t q r set))
-			#"lz_ends M s c -> A. t A. q (pr s (pr (lm_out c t) q) e. M -> (t = c -> E. r pr q (pr lm_ok r) e. M) /\ (~ t = c -> E. r pr q (pr lm_failed r) e. M))" (named 'anr))
+			#"lz_ends M s c -> A. t A. q (pr s (pr (lm_out c t) q) e. M -> E. r pr q (pr lm_ok r) e. M)" (named 'anr))
 		(theorem F lzOutsAt ((M class) (s c set) (bound t q set)) #"lz_outs M s c /\ io_starts c t -> E. q pr s (pr (lm_out c t) q) e. M" '(Lmpd anr (Lsyl (!! eal t) anl)))
 		(theorem F lzMayGive ((M class) (c set) (bound s g d set)) #"lz_ends M s c -> E. d pr (pr s (pr g g)) (pr (linux_amd64_exitEvent u2) d) e. lz_callStep M"
 			(uses '(q) '(!! lzEndsGive q)
@@ -130,23 +128,18 @@
 		(def F local lzExits ((T B W class) (dummy d set)) wff #"E. d pr B (pr (linux_amd64_exitEvent W) d) e. T")
 		(theorem F lzExitsI ((T B W class) (bound d set)) #"E. d pr B (pr (linux_amd64_exitEvent W) d) e. T -> lzExits T B W" 'Lid)
 		(theorem F lzExitsE ((T B W class) (bound d set)) #"lzExits T B W -> E. d pr B (pr (linux_amd64_exitEvent W) d) e. T" 'Lid)
-		# then the machine ends, by the case that CASE says
-		(define (after-out side e-set w is)
-			(map-ex '(q) `(Lsyl (!! lzOutsAt t q) (iand (Lsyl lzEndsOuts ,(pth 'anl 'anl)) ,(pth 'anl 'anr 'anl)))
+		# then the machine ends
+		(theorem F lzAfter ((M class) (bound s c t g i q d set))
+			(flat #"(lz_ends M s c /\ io_starts c t) /\ lk_event (lm_out c t) g i ->
+				E. q (pr (pr s (pr g i)) (pr mz (pr q (pr i i))) e. lz_callStep M /\ lzExits (lz_callStep M) (pr q (pr i i)) mz)")
+			(map-ex '(q) `(Lsyl (!! lzOutsAt t q) (iand (Lsyl lzEndsOuts ,(pth 'anl 'anl)) ,(pth 'anl 'anr)))
 				(wits `((f (xSetP ,(num 2) ,(pS V V))))
-					`,(car (list
 					`(iand
 						(Lsyl (!! lz_callEvent s f q g i)
 							(iand (iand (mpbird (Lsyl lzStepC anr) ,(at 2 1)) (mpbird (noteqd (Lsyl Teqeq1 anr)) (La1i (xPairNe ,(num 2)))))
 								(mpbird (Lsyl lzEventC1 anr) ,(snd (up 2)))))
-						,(uses '(r)
-							`(Lmpd ,(pth (up 2) 'anl 'anr 'anr) ,(pth `(Lmpd ,(at 2 1) (Lsyl (!! eal q) (Lsyl (!! eal t) (Lsyl (!! lzEndsLast t q r) ,(pth (up 2) 'anl 'anl))))) side))
-							`(Lsyl (!! lzExitsI d) (Lsyl (!! lzExitLast q r i d (xSetP ,e-set ,Z) ,w (xPairNe ,e-set)) (iand anr (La1i ,is)))))))))))
-		(define (after-text case w)
-			(str "(lz_ends M s c /\\ (io_starts c t /\\ " case ")) /\\ lk_event (lm_out c t) g i -> E. q (pr (pr s (pr g i)) (pr mz (pr q (pr i i))) e. lz_callStep M /\\ "
-				"lzExits (lz_callStep M) (pr q (pr i i)) " w ")"))
-		(theorem F lzAfterAll ((M class) (bound s c t g i q d set)) (after-text "t = c" "mz") (after-out 'anl Z Z 'lzOkIs))
-		(theorem F lzAfterNone ((M class) (bound s c t g i q d set)) (after-text "~ t = c" "u1") (after-out 'anr (num 6) (num 1) 'lzFailedIs))
+						,(uses '(r) `(Lmpd ,(at 2 1) (Lsyl (!! eal q) (Lsyl (!! eal t) (Lsyl (!! lzEndsLast t q r) ,(pth (up 2) 'anl 'anl)))))
+							`(Lsyl (!! lzExitsI d) (Lsyl (!! lzExitLast q r i d ,(pS Z Z) ,Z (xPairNe ,Z)) (iand anr (La1i lzOkIs)))))))))
 
 		# -- The program
 
@@ -160,7 +153,7 @@
 			`(exp (Lsyl (lzAheadC hB hC) (iand (Lsyl st anl) (Lmpd (iand ,(fst 'anr) (iand ,(pth 'anr 'anr 'anl) (La1i hC))) (Lsyl go anl))))))
 		(theorem F lzRunC ((I T P R H M G K B C class)) #"B = C -> (skr_run I T P R H M G K B <-> skr_run I T P R H M G K C)" (proof (by congr)))
 		(define (let-const k x go) `(oLet ,k (oB (bConst 64 ,x)) ,go))
-		(define ends '(oLet 4 (oB (bEq 4 1)) (oBranch 4 (oLet 4 (oB (bConst 64 0)) (oExit 4)) (oExit 1))))
+		(define ends '(oLet 4 (oB (bConst 64 0)) (oExit 4)))
 		(define wrote `(oLet 4 (oB (bConst 8 65)) (oDo (oB (bStore 2 1 4)) (oLet 4 (oB (bWrite 1 2 1)) ,ends))))
 		(define give '(oLet 4 (oB (bConst 64 2)) (oExit 4)))
 		(define tested `(oLet 3 (oB (bConst 64 ,HIGH)) (oLet 3 (oB (bLtu 2 3)) (oBranch 3 ,wrote ,give))))
@@ -173,21 +166,11 @@
 		(define word "(pr (yb_bv u40) ")
 
 		# After the write. B is the machine before its event is done, C after
-		(define (end-run b case go)
-			(let* ((e1 (put-word 4 (known 'nr) `((1 ,(known 'g1) #f)))) (e2 (put-test 4 b e1)))
-				`(lzRunAhead hB hC st (skr_sets
-					,(run-let ends BIT (test-op 'skv_opEq 'anr (look e1 4) (look e1 1) (known 'nr) (lit 1) case)
-						(branch b (rest ends) e2 (go e2)))))))
-		(define (end-text w) (str "Q -> skr_run I T P R H M (yb_set G u4 " word "W)) lz_oneEnds B"))
-		(theorem F lzEndAll ((Q wff) (I T P R H M G W B C class) (bound d set) (hB #"xSet B") (hC #"xSet C") (g1 #"Q -> skv_is G u1 (pr (yb_bv u40) u1)") (nr #"Q -> pNat W") (is #"Q -> W = u1")
+		(theorem F lzRunEnd ((Q wff) (I T P R H M G B C class) (bound d set) (hB #"xSet B") (hC #"xSet C")
 				(st #"Q -> pr B (pr mz C) e. T") (ev #"Q -> E. d pr C (pr (linux_amd64_exitEvent mz) d) e. T"))
-			(end-text "mz")
-			(end-run 1 `(orld (iand ,(known 'is) ,refl))
-				(λ (env) (run-let (caddr (rest ends)) BV64 (const-op 'anr 0) `(!! lz_exit d ,(num 4) ,Z ,(look (put-word 4 (lit 0) env) 4) ,(known 'ev))))))
-		(theorem F lzEndNone ((Q wff) (I T P R H M G W B C class) (bound d set) (hB #"xSet B") (hC #"xSet C") (g1 #"Q -> skv_is G u1 (pr (yb_bv u40) u1)") (nr #"Q -> pNat W") (is #"Q -> ~ W = u1")
-				(st #"Q -> pr B (pr mz C) e. T") (ev #"Q -> E. d pr C (pr (linux_amd64_exitEvent u1) d) e. T"))
-			(end-text "u1")
-			(end-run 0 `(orrd (iand ,(known 'is) ,refl)) (λ (env) `(!! lz_exit d ,(num 1) ,(num 1) ,(look env 1) ,(known 'ev)))))
+			#"Q -> skr_run I T P R H M G lz_oneEnds B"
+			`(lzRunAhead hB hC st (skr_sets
+				,(run-let ends BV64 (const-op 'anr 0) `(!! lz_exit d ,(num 4) ,Z ,(look (put-word 4 (lit 0) '()) 4) ,(known 'ev))))))
 
 		# The write itself, of an octet of memory at U
 		(theorem F lzLeC ((X Y class)) #"X = Y -> mem_raw_le u1 X = mem_raw_le u1 Y" (proof (by congr)))
@@ -257,21 +240,20 @@
 		(define before "(pr s (pr g g))")
 		# what the write gives, for the answer r
 		(theorem F lzWroteAt ((I M P R H G class) (w set) (bound e r s c g d t q i set))
-			(str Q0 " /\\ (e = linux_amd64_writeEvent u1 (bytes_one (Tb1 u20)) r /\\ (linux_amd64_count u1 r \\/ linux_amd64_error r)) /\\ skv_is G u1 " word "u1) -> "
+			(str Q0 " /\\ (e = linux_amd64_writeEvent u1 (bytes_one (Tb1 u20)) r /\\ (linux_amd64_count u1 r \\/ linux_amd64_error r)) -> "
 				"E. d (pr " before " (pr e d) e. lz_callStep M /\\ skr_run I (lz_callStep M) P R H w (yb_set G u4 " word "r)) lz_oneEnds d)")
 			(wits `((i ,(pS V V)))
 				(put-as 'd P3
 					(let* ((of (λ (k . steps) (apply pth (cons (up k) steps)))) (B2 P3) (C2 P3)
-							(octet (λ (k) (of k 'anl 'anl 'anr))) (seq (λ (k) `(mpbird (Lsyl xSeqC ,(octet k)) (La1i lzSeq65)))) (ends-at (λ (k) (of k 'anl 'anl 'anl)))
-							(e-is (λ (k) `(mEqTrd ,(of k 'anl 'anr 'anl) ,(event-of `(opsSym ,(octet k))))))
+							(octet (λ (k) (of k 'anl 'anr))) (seq (λ (k) `(mpbird (Lsyl xSeqC ,(octet k)) (La1i lzSeq65)))) (ends-at (λ (k) (of k 'anl 'anl)))
+							(e-is (λ (k) `(mEqTrd ,(of k 'anr 'anl) ,(event-of `(opsSym ,(octet k))))))
 							(i-is (λ (k) `(mEqTrd ,(at k 1) (Lsyl xEq1 ,(e-is k)))))
-							(count (λ (k) (of k 'anl 'anr 'anr)))
+							(count (λ (k) (of k 'anr 'anr)))
 							(none (λ (k) `(Lsyl lzCountNone (iand ,(count k) ,(at k 3)))))
-							(finish (λ (after t-set starts case event rule)
+							(finish (λ (t-set starts event)
 								(wits `((t ,t-set))
-									(uses '(q) `(Lsyl (!! ,after s c t g i q d2) (iand (iand ,(ends-at 4) (iand ,starts ,case)) ,event))
-										`(mpbird (Lsyl lzRunC ,(at 5 2))
-											(!! ,rule d2 ,B2 ,C2 ,(of 5 'anr) (Lsyl lzCount ,(count 5)) ,(at 5 3) ,(fst 'anr) (Lsyl (!! lzExitsE d2) ,(snd 'anr)))))))))
+									(uses '(q) `(Lsyl (!! lzAfter s c t g i q d2) (iand (iand ,(ends-at 4) ,starts) ,event))
+										`(mpbird (Lsyl lzRunC ,(at 5 2)) (!! lzRunEnd d2 ,B2 ,C2 ,(fst 'anr) (Lsyl (!! lzExitsE d2) ,(snd 'anr)))))))))
 						`(iand
 							(mpbird (Lsyl skrElL (Lsyl xEq2 (Lsyl xEq2 anr)))
 								(Lsyl (!! lzWriteSame s c r g e i)
@@ -280,10 +262,10 @@
 											(exp (orld (mpbird (Lsyl ioMovedC (iand ,refl anr)) (La1i ioOneMoved))))
 											(exp (orrd ,(none 3))))))))
 							(casesd
-								(exp ,(finish 'lzAfterAll V `(mpbird (Lsyl ioStartsC anr) (Lsyl ioStartsAll (iand (Lsyl x_seqView ,(seq 4)) ,refl))) 'anr
-									`(Lsyl (!! lzAllOut c t r g i) (iand (iand ,(seq 4) anr) (iand ,(at 4 3) ,(i-is 4)))) 'lzEndAll))
-								(exp ,(finish 'lzAfterNone Z '(Lsyl lzStartsNil anr) `(Lsyl lzNotNil (iand anr ,(seq 4)))
-									`(Lsyl (!! lzNoneOut c t r g i) (iand (iand ,(seq 4) anr) (iand (Lsyl lzCountNone (iand ,(count 4) ,(at 4 3))) ,(i-is 4)))) 'lzEndNone))))))))
+								(exp ,(finish V `(mpbird (Lsyl ioStartsC anr) (Lsyl ioStartsAll (iand (Lsyl x_seqView ,(seq 4)) ,refl)))
+									`(Lsyl (!! lzAllOut c t r g i) (iand (iand ,(seq 4) anr) (iand ,(at 4 3) ,(i-is 4))))))
+								(exp ,(finish Z '(Lsyl lzStartsNil anr)
+									`(Lsyl (!! lzNoneOut c t r g i) (iand (iand ,(seq 4) anr) (iand (Lsyl lzCountNone (iand ,(count 4) ,(at 4 3))) ,(i-is 4))))))))))))
 		(theorem F lzOneRun ((I M P R H K G class) (bound s c g set))
 			(str Q0 " -> skr_run I (lz_callStep M) P R H K G lz_oneBlock " before)
 			`(skr_sets
@@ -296,8 +278,7 @@
 								(exp (lzRunMapped ,nu ,(snd buf)
 									,(let ((env (put-test 3 1 (put-word 3 (lit HIGH) (mapped nu)))))
 										`(!! lzRunWrite r w v i e d ,(look env 1) ,(look env 2) ,nu ,(pth buf 'anl 'anr 'anl)
-											(Lsyl (!! lzWroteAt e r s c g d t q i) (iand (iand ,(q 3) anr)
-												(Lsyl ,(look `((4 (La1i (xSetP ,BV8 ,(num 65))) #t) . ,env) 1) anl)))))))))))))
+											(Lsyl (!! lzWroteAt e r s c g d t q i) (iand ,(q 3) anr))))))))))))
 
 		# -- The theorem
 
