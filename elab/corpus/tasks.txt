@@ -60,6 +60,12 @@ SX-source-det all none frontend/sx/source/det frontend/sx/source/det.mm0
 SX-link-cat fast none frontend/sx/link/pilot/cat frontend/sx/link/pilot/cat.mm0
 SX-link-nat fast none frontend/sx/link/pilot/nat frontend/sx/link/pilot/nat.mm0
 SX-link-read all none frontend/sx/link/pilot/read frontend/sx/link/pilot/read.mm0
+LISP-source-runs all none frontend/lisp/source/runs frontend/lisp/source/runs.mm0
+LISP-source-text-example all none frontend/lisp/source/text-example frontend/lisp/source/text-example.mm0
+LISP-source-one-program all none frontend/lisp/source/one-program frontend/lisp/source/one-program.mm0
+LISP-source-one-run all none frontend/lisp/source/one-run frontend/lisp/source/one-run.mm0
+LISP-source-clear all none frontend/lisp/source/clear frontend/lisp/source/clear.mm0
+LISP-source-linux-example all none frontend/lisp/source/linux-example frontend/lisp/source/linux-example.mm0
 SX-baseline-correct all none frontend/sx/baseline/proof/correct frontend/sx/baseline/proof/correct.mm0
 SX-elf all none bootstrap/sx-compiler/top/elf bootstrap/sx-compiler/top/elf.mm0
 SX-verified all none bootstrap/sx-compiler/top/verified bootstrap/sx-compiler/top/verified.mm0

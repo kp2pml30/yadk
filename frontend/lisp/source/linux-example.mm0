@@ -1,0 +1,14 @@
+import "linux.mm0";
+--| A program that ends well does nothing on Linux but exit with 0, one that fails in silence with 1
+theorem lke_ok (G H: class): $ lk_event lm_ok G H <-> H = pr (linux_amd64_exitEvent mz) G $;
+theorem lke_failed (G H: class): $ lk_event lm_failed G H <-> H = pr (linux_amd64_exitEvent u1) G $;
+--| An error may tell its message in 1 write that takes it whole, and exit with 1
+theorem lke_error (N: class) (m g: set): $ bytes_seq (lk_said m) N /\ io_moved N N ->
+  lk_event (lm_err m) g (pr (linux_amd64_exitEvent u1) (pr (linux_amd64_writeEvent u2 (lk_said m) N) g)) $;
+--| Where the ELF exits with 0, some history of the program ended well; with 1, it failed; with 2, for lack of memory. So
+--| `exit(0)` is no code for a program that fails
+theorem lke_exit0 (H: class) (g: set) {h e: set}: $ g ec. lm_linux H -> io_exits g mz -> E. h (h ec. H /\ E. e (e = lm_ok /\ io_has h e)) $;
+theorem lke_exit1 (H: class) (g: set) {h e m: set}:
+  $ g ec. lm_linux H -> io_exits g u1 -> E. h (h ec. H /\ E. e ((e = lm_failed \/ E. m e = lm_err m) /\ io_has h e)) $;
+theorem lke_exit2 (H: class) (g: set) {h e: set}:
+  $ g ec. lm_linux H -> io_exits g u2 -> E. h (h ec. H /\ E. e (e = lm_gaveUp /\ io_has h e)) $;

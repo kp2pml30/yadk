@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# The E8.4 gate: ya-lisp's own gate (VM, entry with the C store's errors, fixed point, tests), the
-# prototype's 120-goal workload on the C store against the prototype's totals, the same goals on
-# the C store and the reference in lockstep, split over processes, randomized small cases, random
-# definitions up to a refused one, and the C store's metavariable limit
+# The E8.4 gate: ya-lisp's own gate (VM, entry with the C store's errors, fixed point, tests),
+# ya-lisp against its meaning, the prototype's 120-goal workload on the C store against the
+# prototype's totals, the same goals on the C store and the reference in lockstep, split over
+# processes, randomized small cases, random definitions up to a refused one, and the C store's
+# metavariable limit
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -10,6 +11,7 @@ if [[ -z ${IN_NIX_SHELL:-} ]]; then
 fi
 
 bash bootstrap/lisp/check.sh
+bash frontend/lisp/check.sh
 bash elab/store/lifetime.sh
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
 lisp=$package/bin/ya-lisp

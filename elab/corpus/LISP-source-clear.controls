@@ -1,0 +1,20 @@
+{
+	"spec": [
+		[
+			"eq-needs-no-premise",
+			"mz) h -> lm_allAskWell x -> lm_allClear lp_table x",
+			"mz) h -> lm_allClear lp_table x"
+		]
+	],
+	"source": [
+		[
+			"eqv-of-anything",
+			[
+				["frontend/lisp/source/clear.scm", "k -> lp_small x \\\\/ lp_isNum x))\"", "k -> x = x))\""],
+				["frontend/lisp/source/clear.mm0", "k -> lp_small x \\/ lp_isNum x)", "k -> x = x)"]
+			],
+			"frontend/lisp/source/clear",
+			"lcWellAt"
+		]
+	]
+}
