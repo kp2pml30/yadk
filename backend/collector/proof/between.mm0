@@ -27,7 +27,7 @@ theorem cgy_between (M W L C A I F B O P T E X Y S G J V N H Q R K Z n: class) (
     E. v (mem_raw_storeRel u (pAdd X (pMul u8 R)) u8 H v /\
       cgm_copyAt M W L C A I F O P T E X Y S G J V N H Q R K Z v (cgm_behind Q R) (cgm_behind X R) n) $;
 --| Behind its octets the scan goes on, if the loop with the invariant `D` ends with all copies whole up to `y`
-theorem cgy_octetsStops (P0 L0 R0 N0 M W L C A I O P T E J V N Q X7 D: class) (b n: set) {y s u x t w f: set}
+theorem cgy_octetsStops (P0 L0 R0 N0 M W L C A I O P T E J V N Q X7 D: class) (b n y s f: set) {u x t w: set}
   (od: $ pr u (pr x (pr t mz)) e. D -> x = X7 /\ E. w cgm_going M W L C A I f O P T E y mz y s J V N u w $):
   $ cgr_scanAll P0 L0 R0 N0 P Q (cgm_scanning M W L C A I O P T E J V N) b n /\ ((pNat n /\ cgm_words T s) /\ ~ paLT (pAdd y (pMul u8 n)) E) ->
     cgr_octetsStops P0 L0 R0 N0 P Q y s X7 D b $;
