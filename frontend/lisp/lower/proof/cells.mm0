@@ -7,7 +7,7 @@ def lz_new (N R L A: class): class = $ yb_let (lz_free N) (yb_const u40 R) (yb_l
 def lz_tag (N W J: class): class = $ yb_let (lz_free N) (yb_const u40 mz) (yb_let (ms (lz_free N)) (yb_const u40 W)
   (yb_do (yo_writeOctets u8 u1 (lz_free N) (ms (lz_free N))) J)) $;
 def lz_setCode (N L J: class): class = $ yb_let (lz_free N) (yb_addr L) (yb_let (ms (lz_free N)) (yo_toAny (lz_free N))
-  (yb_let (ms (ms (lz_free N))) (yb_const u40 mz) (yb_do (yo_writeSlot u1 (ms (ms (lz_free N))) (ms (lz_free N))) J))) $;
+  (yb_let (lz_free N) (yb_const u40 mz) (yb_do (yo_writeSlot u1 (lz_free N) (ms (lz_free N))) J))) $;
 def lz_setSlot (F V Y J: class): class = $ yb_let F (yb_const u40 V) (yb_do (yo_writeSlot u1 F Y) J) $;
 def lz_nameIt (N J: class): class = $ yb_let (lz_free N) (yo_toAny u1) J $;
 --| The slots of a new object

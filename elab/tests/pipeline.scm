@@ -3,7 +3,7 @@
 
 (import (owl toplevel) (ya sys) (only (core file) proof-file) (bootstrap sx pipeline pass) (bootstrap sx pipeline prove)
 	(only (frontend sx text read) sx-text-read) (only (frontend yair text program) sx-yair-program)
-	(only (backend object lower) sx-object-lower) (model yair languages) (backend object pass) (backend amd64-bootstrap pass))
+	(only (backend object lower) sx-object-lower) (model yair languages) (backend object pass) (backend amd64-baseline pass))
 
 (define lower (step '(backend object lower) 'sx-object-lower sx-object-lower 'ol-program '(Some bs) '(None)))
 # the bottom with calls of at most C octets of stack
@@ -20,9 +20,9 @@
 	(list
 		(cons "languages" (λ () (then object-lower object-lower)))
 		(cons "parameters" (λ () (then (pass object (low "c1") lower named-theorem) (pass (low "c2") elf lower named-theorem))))
-		(cons "types" (λ () (compile (list (reader lower) 'err) (list object-lower 'err) (list amd64-bootstrap 'err))))
-		(cons "errors" (λ () (compile (list read 'err 'err) (list object-lower) (list amd64-bootstrap 'err))))
-		(cons "need" (λ () (compile (list read 'err 'err) (list (pass object bottom lower (λ (what) (what 'small))) 'err) (list amd64-bootstrap 'err))))))
+		(cons "types" (λ () (compile (list (reader lower) 'err) (list object-lower 'err) (list amd64-baseline 'err))))
+		(cons "errors" (λ () (compile (list read 'err 'err) (list object-lower) (list amd64-baseline 'err))))
+		(cons "need" (λ () (compile (list read 'err 'err) (list (pass object bottom lower (λ (what) (what 'small))) 'err) (list amd64-baseline 'err))))))
 
 (define (main sys)
 	((cdr (assoc (cadr (command-line sys)) cases)))

@@ -18,9 +18,10 @@
 		(theorem F ltHas ((L V G class) (x v set) (hv #"sx_ind lfRule (pr mz V)") (h #"pr x v e. G -> sx_ind lfRule (pr mz v)")) (str "pr x v e. lt_has L V G -> " (fine 0 'v))
 			`(Lsyl ,(cases* 'Lid `(mpbird (Lsyl sx_indCong (sylc xPairEq ,refl ,(snd 'anr))) (La1i hv)) `(Lsyl h ,(snd 'anr))) (bi1i (smSetAt xSetS xSetS))))
 		(define globals
-			(append '("lm_values" "lm_callcc" "lm_callcc" "lm_cwv" "lm_apply")
+			(append '("lm_values" "lm_cwv" "lm_apply")
 				(map (λ (p) (str "(lm_prim lp_" p ")"))
-					'(cons car cdr isNull isPair eq eqv add sub mul quotient remainder equal less isInteger isSymbol isBoolean isProcedure error exit write read))))
+					'(cons car cdr isNull isPair eq eq add sub mul quotient remainder equal less isInteger isSymbol isBoolean isProcedure isBytes ofList length at
+							isTyped type typeName inner error))))
 		(define (global-name i) (string->symbol (str "ltGlobal" i)))
 		(define F
 			(fold (λ (u ig) (add-decided u (global-name (car ig)) '() (str "mz = mz -> " (fine 0 (cdr ig))))) F (zip cons (iota 0 1 (length globals)) globals)))
@@ -68,7 +69,7 @@
 					more)))
 		(define F
 			(fold
-				(λ (u l) (add-last u (car l) "ltExpr" "loExpr" scope (cadr l) '(0 d) (caddr l) 'lt_free 'lt_params 'lt_keyword 'lt_isSymbol 'lt_isPair '(through ltUseE ltUseA ltUseR ltGlobal)))
+				(λ (u l) (add-last u (car l) "ltExpr" "loExpr" scope (cadr l) '(0 d) (caddr l) 'lt_free 'lt_params '(through ltUseE ltUseA ltUseR ltGlobal)))
 				F '((ltLastE (mz s d . e) (3 e)) (ltLastA (u1 s d . e) (3 e)) (ltLastR (u2 s d . e) (2 e)))))
 		# NAMES for all, from the last steps LASTS
 		(define (all-from at c lasts names)
@@ -77,17 +78,22 @@
 				`(!! sx_indInd2 i y z (exp (Lsyl ,in ,(foldr (λ (x p) `(!! iald ,x ,p)) (fold (λ (p l) `(iand ,p ,(last l))) (last (car lasts)) (cdr lasts)) names))))))
 		(theorem F ltExprAll ((Y class)) #"sx_ind lt_exprRule Y -> Y e. ltExprs" (all-from 'loExprAt 'ltExprC '(ltLastE ltLastA ltLastR) scope))
 		(theorem F ltExprFine ((S D E class)) (str "(" (all-sets scope) " /\\ lt_expr S D E) /\\ " (fine 0 'D) " -> " (fine 3 'E)) '(Lsyl ltUseE (anim1 (anim2 ltExprAll))))
+		(theorem F ltLambdasFine ((S D E class)) (str "(" (all-sets scope) " /\\ lt_lambdas S D E) /\\ " (fine 0 'D) " -> " (fine 2 'E)) '(Lsyl ltUseR (anim1 (anim2 ltExprAll))))
 
-		# -- The accessors of a record type, around the expression F
-		(def F local ltGets ((V class) (dummy s d n f e set)) wff
-			(str "A. s A. d A. n A. f A. e (V = pr (pr s d) (pr n (pr f e)) -> " (fine 3 'f) " -> " (fine 3 'e) ")"))
-		(def F local ltGetss ((dummy v set)) class #"{v | ltGets v}")
-		(theorem F ltGetsC ((V W class)) #"V = W -> (ltGets V <-> ltGets W)" (proof (by congr)))
-		(define within '(s d n f e))
-		(define F (add-use F 'ltUseG "ltGets" within '((s . d) n f . e) '(3 f) '(3 e) (λ (p) p)))
-		(define F (add-last F 'ltLastG "ltGets" "loGets a b" (append '(a b) within) '((s . d) n f . e) '(3 f) '(3 e) 'lt_free '(through ltUseG)))
-		(theorem F ltGetsAll ((Y class) (a b set)) #"sx_ind (lt_getsRule a b) Y -> Y e. ltGetss" (all-from 'loGetsAt 'ltGetsC '(ltLastG) within))
-		(theorem F ltGetsFine ((a b set) (S D N F E class)) (str "(" (all-sets within) " /\\ lt_gets a b S D N F E) /\\ " (fine 3 'F) " -> " (fine 3 'E)) '(Lsyl ltUseG (anim1 (anim2 ltGetsAll))))
+		# -- A group of lambdas and what is left behind it
+		(def F local ltGroup ((V class) (dummy d r g set)) wff
+			(str "A. d A. r A. g ((V = pr d (pr r g) -> " (fine 0 'd) " -> " (fine 0 'r) ") /\\ (V = pr d (pr r g) -> " (fine 0 'd) " -> " (fine 0 'g) "))"))
+		(def F local ltGroups ((dummy v set)) class #"{v | ltGroup v}")
+		(theorem F ltGroupC ((V W class)) #"V = W -> (ltGroup V <-> ltGroup W)" (proof (by congr)))
+		(define group '(d r g))
+		(define F (add-use F 'ltUseP "ltGroup" group '(d r . g) '(0 d) '(0 r) fst))
+		(define F (add-use F 'ltUseG "ltGroup" group '(d r . g) '(0 d) '(0 g) snd))
+		(define F
+			(fold (λ (u l) (add-last u (car l) "ltGroup" "loGroup" group '(d r . g) '(0 d) (cadr l) 'loStarts 'lt_isLambda '(through ltUseP ltUseG)))
+				F '((ltLastP (0 r)) (ltLastG (0 g)))))
+		(theorem F ltGroupAll ((Y class)) #"sx_ind lt_groupRule Y -> Y e. ltGroups" (all-from 'loGroupAt 'ltGroupC '(ltLastP ltLastG) group))
+		(theorem F ltGroupFine ((d r g set)) (str "lt_group d r g /\\ " (fine 0 'd) " -> " (fine 0 'r) " /\\ " (fine 0 'g))
+			(let ((of (λ (use) `(Lsyl ,use (anim1 (iand (La1i (iani xSetS (iani xSetS xSetS))) ltGroupAll)))))) `(iand ,(of 'ltUseP) ,(of 'ltUseG))))
 
 		# -- Forms
 		(def F local ltForms ((V class) (dummy s d e set)) wff (str "A. s A. d A. e (V = pr s (pr d e) -> " (fine 0 'd) " -> " (fine 3 'e) ")"))
@@ -95,17 +101,17 @@
 		(theorem F ltFormsC ((V W class)) #"V = W -> (ltForms V <-> ltForms W)" (proof (by congr)))
 		(define F (add-use F 'ltUseF "ltForms" scope '(s d . e) '(0 d) '(3 e) (λ (p) p)))
 		(theorem F ltExprSame ((S T D C E B class)) #"S = T /\ (D = C /\ E = B) -> (lt_expr S D E <-> lt_expr T C B)" (proof (by congr)))
-		(theorem F ltGetsSame ((T U S D Z F E H I J K L M N class))
-			#"T = H /\ (U = I /\ (S = J /\ (D = K /\ (Z = L /\ (F = M /\ E = N))))) -> (lt_gets T U S D Z F E <-> lt_gets H I J K L M N)" (proof (by congr)))
+		(theorem F ltLambdasSame ((S T D C E B class)) #"S = T /\ (D = C /\ E = B) -> (lt_lambdas S D E <-> lt_lambdas T C B)" (proof (by congr)))
+		(theorem F ltGroupSame ((D C R P G E class)) #"D = C /\ (R = P /\ G = E) -> (lt_group D R G <-> lt_group C P E)" (proof (by congr)))
 		(define F
-			(add-last F 'ltLastF "ltForms" "loForms" scope '(s d . e) '(0 d) '(3 e) 'lt_free 'lt_params 'lt_isLam 'lm_isList
-				'(through ltUseF ltExprFine ltGetsFine) '(same ltExprSame ltGetsSame)))
+			(add-last F 'ltLastF "ltForms" "loForms" scope '(s d . e) '(0 d) '(3 e) 'lt_free 'lt_isLambda
+				'(through ltUseF ltExprFine ltLambdasFine ltGroupFine) '(same ltExprSame ltLambdasSame ltGroupSame)))
 		(theorem F ltFormsAll ((Y class)) #"sx_ind lt_formsRule Y -> Y e. ltFormss" (all-from 'loFormsAt 'ltFormsC '(ltLastF) scope))
 		(theorem F ltFormsFine ((d e set)) (str "lt_forms d e /\\ " (fine 0 'd) " -> " (fine 3 'e))
 			`(Lsyl ltUseF (anim1 (iand (La1i (iani ,(num-set 0) (iani xSetS xSetS))) ltFormsAll))))
 
-		# -- What the reader is reading: a list to turn round, for a list or for the mark of a text; a datum; a text; anything else
-		(def F local ltMark ((W class)) wff #"W = lr_double \/ W = lr_bar")
+		# -- What the reader is reading: a list to turn round, for a list or for a mark; a datum; a text; anything else
+		(def F local ltMark ((W class)) wff #"(W = lr_double \/ W = lr_bar) \/ (W = sxt_hash \/ W = lt_c8)")
 		(def F local ltTurn ((M class) (dummy a b w set)) wff
 			(str "E. a E. b E. w (M = lr_turn a b w /\\ (" (fine 0 'a) " /\\ " (fine 0 'b) ")) \\/ E. a E. b E. w (M = lr_turn a b w /\\ ltMark w)"))
 		(def F local ltInText ((M class) (dummy w l n set)) wff
@@ -121,10 +127,13 @@
 		(theorem F ltPairSome ((A B class) (bound x set) (h #"xSet A")) #"E. x pr A B = pr A x"
 			`(ax_mp (! em #"xSet B") (eori (!! eximi x (sylc xPairEq ,refl (opsSym Lid)))
 				(Lmpd (La1i h) (!! eximd x (exp (mEqTrd (Lsyl ltPairNoSet anl) (sylc xPairEq ,refl ,(sym 'anr)))))))))
-		(theorem F ltMarkOf ((W class)) #"W = lr_double \/ W = lr_bar -> ltMark W" 'Lid)
+		(theorem F ltMarkOf ((W class)) #"(W = lr_double \/ W = lr_bar) \/ (W = sxt_hash \/ W = lt_c8) -> ltMark W" 'Lid)
 		(theorem F ltMarkSome ((w set)) #"w = mz /\ ltMark w -> mz = u1" (proof (by decide)))
-		(theorem F ltMarkNoVec ((w set)) #"w = sxt_hash /\ ltMark w -> mz = u1" (proof (by decide)))
-		(theorem F ltNumC ((V A B M W C D N class)) #"V = W /\ (A = C /\ (B = D /\ M = N)) -> (lp_num V A B M <-> lp_num W C D N)" (proof (by congr)))
+		(define F
+			(add-decided F 'ltMade '((w b v set)) (str "(" (fine 0 'b) " \\/ ltMark w) /\\ lr_made w b v -> " (fine 0 'v))
+				'ltMarkSome 'lr_isForm 'lr_radix 'lr_digits 'lp_octets 'lp_decodes '(through klDiff)))
+		(theorem F ltMadeC ((W B V X C U class)) #"W = X /\ (B = C /\ V = U) -> (lr_made W B V <-> lr_made X C U)" (proof (by congr)))
+		(theorem F ltDiffC ((V A B W C D class)) #"V = W /\ (A = C /\ B = D) -> (lp_diff V A B <-> lp_diff W C D)" (proof (by congr)))
 		(theorem F ltMarkC ((V W class)) #"V = W -> (ltMark V <-> ltMark W)" (proof (by congr)))
 		(theorem F ltTagC ((V W class)) #"V = W -> (ltTag V <-> ltTag W)" (proof (by congr)))
 		(define reads (str "(ltTurn M \\/ E. v (M = lr_give v /\\ " (fine 0 'v) ")) \\/ (ltInText M \\/ ltElse M)"))
@@ -166,8 +175,8 @@
 			(apply add-decided
 				(ilist u name binders stmt
 					(append more
-						(list 'sxt_digit 'sxt_decimal 'lr_inner 'lr_white 'lr_unit 'lr_pointed 'lr_escaped 'lr_character 'lp_scalar 'sxt_lineEnd
-							'ltMarkSome 'ltMarkNoVec '(through klNum) (append '(back ltReads0 ltIsElse ltIsEscapeN ltMarkOf) (map car shapes)) '(same ltReadsC ltMarkC ltNumC))))))
+						(list 'sxt_digit 'sxt_decimal 'lr_inner 'lr_white 'lr_unit 'lr_pointed 'lr_escaped 'lr_character 'lr_opensOctets 'lp_scalar 'sxt_lineEnd
+							'ltMarkSome '(through klDiff ltMade) (append '(back ltReads0 ltIsElse ltIsEscapeN ltMarkOf) (map car shapes)) '(same ltReadsC ltMarkC ltMadeC ltDiffC))))))
 		(define both (str "ltReads n /\\ " (fine 7 'j)))
 		(define F
 			(fold

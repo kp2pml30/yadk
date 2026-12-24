@@ -1,0 +1,6 @@
+import "linux.mm0";
+import "../../../backend/object/proof/correct.mm0";
+import "../../../backend/amd64-baseline/proof/correct.mm0";
+--| Objects in an arena that is never emptied, then the backend with registers
+def lcc_arenaElf (.p .o .b: set): class = $ relationClass p o (sx_isList sxt_OBlock p /\ E. b (ol_program p = sx_Some b /\ bl_image b = sx_Some o)) $;
+theorem lcc_arenaMakesElf: $ lcc_makesElf lcc_arenaElf $;

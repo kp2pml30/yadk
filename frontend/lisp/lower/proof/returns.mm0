@@ -1,0 +1,25 @@
+import "fronts.mm0";
+import "turns.mm0";
+--| Each block of the dialect `W` that takes a value and that `C` names is in `P`: its names, the loads of them, its body `k`, and what
+--| the pass makes of it
+def lz_restCodes (U I T P Y C L W: class) (.b .t .q .v .s .f .j .k .x .u .i: set): wff = $ A. b A. t A. q (
+  pr (lz_ofBlock b t) q e. C /\ pr mz ll_value e. t -> E. v E. s E. f E. j E. k (
+    ((lz_allAny s v /\ lz_runs U I T P (lz_sim U P Y C L) Y C L v s k f) /\ (lz_loads v f u1 j /\ ((pNat v /\ ~ v = mz) /\ paLT v word_mod64))) /\
+    ((skv_is P q (pr lz_types3 j) /\ lz_onlyBlock C (lz_ofBlock b t) q) /\
+      (A. x (paLT x v <-> E. u pr x u e. t) /\ A. i (pr b (pr t i) e. W -> i = k))))) $;
+--| The end, from `return` itself, as `lz_endsAt` has it on Linux
+def lz_endTurns (U I T P Y C L: class) (.h .m .z .k .x .v: set): wff = $ A. h A. m A. z A. k A. x A. v (
+  lz_world U Y C L h m z /\ lz_cont Y C h k mz -> lz_goes U I T P Y C L h m (lz_anys3 x k z) lzb_26 (lm_rt (lm_one v) mz)) $;
+--| The blocks `run` and `then`, entered from `return`
+def lz_runTurns (U I T P Y C L: class) (.h .m .z .k .x .v .c: set): wff = $ A. h A. m A. z A. k A. x A. v A. c (
+  (lz_world U Y C L h m z /\ (lz_rep Y C h x v /\ lz_cont Y C h k (pr lm_kRun c))) ->
+    lz_goes U I T P Y C L h m (lz_anys3 k z x) lzb_31 (lm_rt (lm_one v) (pr lm_kRun c))) $;
+def lz_thenTurns (U I T P Y C L: class) (.h .m .z .k .x .v .f .c: set): wff = $ A. h A. m A. z A. k A. x A. v A. f A. c (
+  (lz_world U Y C L h m z /\ (lz_rep Y C h x v /\ lz_cont Y C h k (pr (lm_kThen f) c))) ->
+    lz_goes U I T P Y C L h m (lz_anys3 k z x) lzb_35 (lm_rt (lm_one v) (pr (lm_kThen f) c))) $;
+--| The block `return` with the value `v` and the continuation `k`
+theorem lz_return (U I T P Y C L Q O W: class) (h m z x k v c: set):
+  $ (((lz_quiet T (ll_step Q O W) /\ lz_hasRuntime P) /\ ((lz_codesOf C /\ lz_entered C W) /\ lz_restCodes U I T P Y C L W)) /\
+      (lz_endTurns U I T P Y C L /\ (lz_runTurns U I T P Y C L /\ lz_thenTurns U I T P Y C L))) /\
+    (lz_world U Y C L h m z /\ (lz_rep Y C h x v /\ lz_cont Y C h k c)) ->
+    lz_goes U I T P Y C L h m (lz_anys3 x k z) lzb_26 (lm_rt (lm_one v) c) $;
