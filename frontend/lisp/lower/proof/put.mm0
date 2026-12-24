@@ -1,6 +1,5 @@
-import "writes.mm0";
+import "calling.mm0";
 import "../../../sx/baseline/proof/write.mm0";
-import "blocks.mm0";
 --| The arguments of the block `put`: the file, the place and the count of the octets, the block to go to, and what that gets after
 --| the bit that says whether all was written
 def lz_putEnv (F A N O X Y Z: class): class = $ sxd_from1 (sxd_cons (pr (yb_bv u40) F) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) N)
@@ -9,14 +8,15 @@ def lz_putEnv (F A N O X Y Z: class): class = $ sxd_from1 (sxd_cons (pr (yb_bv u
 def lz_boolAnys (B X Y Z: class): class =
   $ sxd_from1 (sxd_cons (pr (yb_bv u1) B) (sxd_cons (pr yo_any X) (sxd_cons (pr yo_any Y) (sxd_cons (pr yo_any Z) mz)))) $;
 --| The octets `T` of `S` are written, and the `N` octets of the memory at `A` are all others
-def lz_putting (M S F G A N T H: class): wff = $ ((pNat A /\ pNat N) /\ (~ paLT u100000000 N /\ paLT (pAdd A N) word_mod64)) /\
+def lz_putting (M S F G A N T H: class): wff = $ ((pNat A /\ pNat N) /\ (~ paLT u10000 N /\ paLT (pAdd A N) word_mod64)) /\
   ((x_seq T /\ lk_writes F S T G H) /\ (mem_raw_readable M A N /\ io_cat T (bytes_slice M A N) = S)) $;
 --| `J` goes on when all of `S` is written, and when a write failed
-def lz_putAfter (I T P R H M J S F X Y Z s g: class) (.t .h .i: set): wff = $ A. h (
+def lz_putAfter (V I T P R H M J S F X Y Z s g: class) (.t .h .i: set): wff = $ A. h (
   (lk_writes F S S g h -> skr_run I T P R H M (lz_boolAnys u1 X Y Z) J (pr s (pr g h))) /\
-  (E. t E. i (lk_writes F S t g i /\ lk_fails F S t i h) -> skr_run I T P R H M (lz_boolAnys mz X Y Z) J (pr s (pr g h)))) $;
---| Block `put` writes them all, as many as Linux takes with each call, or up to a failed write, and goes on in the block `o`
-theorem lz_put (I T P R H M J S: class) {f a n o x y z s g t h: set} (hJ: $ xSet J $): $ ((lz_hasRuntime P /\
+  (E. t E. i (lk_writes F S t g i /\ lz_failsBy V F S t i h) -> skr_run I T P R H M (lz_boolAnys mz X Y Z) J (pr s (pr g h)))) $;
+--| Block `put` with the write `l` writes them all, as many as the platform takes with each call, or up to a failed write, and goes on
+--| in the block `o`
+theorem lz_put (V I T P R H M J S: class) {l f a n o x y z s g t h: set} (hJ: $ xSet J $): $ ((lz_isPut l V P /\
     skv_is P o (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any mz))))) J)) /\
-    (pNat f /\ lz_mayWrite T s f S g)) /\ (lz_putAfter I T P R H M J S f x y z s g /\ lz_putting M S f g a n t h) ->
-  skr_run I T P R H M (lz_putEnv f a n o x y z) lzb_49 (pr s (pr g h)) $;
+    ((pNat f /\ paLT f u4) /\ lz_mayPut V P T s f S g)) /\ (lz_putAfter V I T P R H M J S f x y z s g /\ lz_putting M S f g a n t h) ->
+  skr_run I T P R H M (lz_putEnv f a n o x y z) (lz_putBlock l) (pr s (pr g h)) $;
