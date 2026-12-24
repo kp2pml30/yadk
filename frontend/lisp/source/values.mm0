@@ -1,0 +1,58 @@
+import "../../../bootstrap/sx/enc/ind.mm0";
+import "../../../model/yair/bottom/value.mm0";
+import "../../sx/text/grammar.mm0";
+--| The values of ya-lisp. Nothing mutates, so a value has no address and 2 that are built the same way are 1 value. The kinds, by
+--| the 1st part of the pair: `()`, `#f`, pairs; closures; octets, the sequence `S`; the procedures of the machine; primitives; `#t`;
+--| the integers `N` and `-1 - N`; symbols with the list `L` of code points; and typed values, `X` of the type with the name `N`
+def lm_nil: class = $ pr mz mz $;
+def lm_false: class = $ pr u1 mz $;
+def lm_pair (A D: class): class = $ pr u2 (pr A D) $;
+def lm_one (V: class): class = $ lm_pair V lm_nil $;
+--| A lambda of parameters `Q` and body `B`, made in the environment `G` within the recursive definitions `R`
+def lm_clo (Q B R G: class): class = $ pr (Tb1 u1) (pr (pr Q B) (pr R G)) $;
+def lp_bytes (S: class): class = $ pr u4 S $;
+--| The procedures that act on the continuation: `values`, `call-with-values`, `apply`; and the primitive `N`
+def lm_values: class = $ pr (Tb1 u2) mz $;
+def lm_cwv: class = $ pr (Tb1 u2) u1 $;
+def lm_apply: class = $ pr (Tb1 u2) u2 $;
+def lm_prim (N: class): class = $ pr (Tb0 (Tb1 u1)) N $;
+def lp_true: class = $ pr (Tb1 (Tb1 u1)) mz $;
+def lp_nat (N: class): class = $ pr u8 N $;
+def lp_neg (N: class): class = $ pr (Tb1 u4) N $;
+def lp_sym (L: class): class = $ pr (Tb0 (Tb1 u2)) L $;
+def lp_typed (N X: class): class = $ pr (Tb1 (Tb1 u2)) (pr N X) $;
+def lp_two (V W: class): class = $ lm_pair V (lm_one W) $;
+--| A list of integers: `C`, then `L`
+def lp_c (C L: class): class = $ lm_pair (lp_nat C) L $;
+def lp_c2 (A B L: class): class = $ lp_c A (lp_c B L) $;
+def lp_c3 (A B C L: class): class = $ lp_c A (lp_c2 B C L) $;
+--| Letters that grammar.mm0 has no name for, and the digit 8
+def lt_b: class = $ Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) $;
+def lt_c: class = $ Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) $;
+def lt_d: class = $ Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) $;
+def lt_g: class = $ Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) $;
+def lt_h: class = $ Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) $;
+def lt_k: class = $ Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) $;
+def lt_l: class = $ Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) $;
+def lt_m: class = $ Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) $;
+def lt_p: class = $ Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) $;
+def lt_r: class = $ Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) $;
+def lt_v: class = $ Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1))))) $;
+def lt_w: class = $ Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1))))) $;
+def lt_y: class = $ Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) $;
+def lt_c8: class = $ Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))) $;
+--| The names of types and operations that the meaning knows, each only here. Of types: `utf8`, `pure`, `bind`, `op`; of operations:
+--| `write`, `read`, `fail`
+def ln_utf8: class = $ lp_sym (lp_c2 sxt_u sxt_t (lp_c2 sxt_f lt_c8 lm_nil)) $;
+def ln_pure: class = $ lp_sym (lp_c2 lt_p sxt_u (lp_c2 lt_r sxt_e lm_nil)) $;
+def ln_bind: class = $ lp_sym (lp_c2 lt_b sxt_i (lp_c2 sxt_n lt_d lm_nil)) $;
+def ln_op: class = $ lp_sym (lp_c2 sxt_o lt_p lm_nil) $;
+def ln_write: class = $ lp_sym (lp_c3 lt_w lt_r sxt_i (lp_c2 sxt_t sxt_e lm_nil)) $;
+def ln_read: class = $ lp_sym (lp_c2 lt_r sxt_e (lp_c2 sxt_a lt_d lm_nil)) $;
+def ln_fail: class = $ lp_sym (lp_c2 sxt_f sxt_a (lp_c2 sxt_i lt_l lm_nil)) $;
+--| A text is octets of a type of its own. That they are UTF-8 is of the reader and the library, not of the type
+def lp_utf8 (S: class): class = $ lp_typed ln_utf8 (lp_bytes S) $;
+--| Actions: give `X`; run `M`, then what `F` gives for its result; the operation `N` with the list `A` of arguments
+def la_pure (X: class): class = $ lp_typed ln_pure X $;
+def la_bind (M F: class): class = $ lp_typed ln_bind (lm_pair M F) $;
+def la_op (N A: class): class = $ lp_typed ln_op (lm_pair N A) $;
