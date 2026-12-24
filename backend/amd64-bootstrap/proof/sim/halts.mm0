@@ -4,7 +4,7 @@ import "../../../../model/yair/link/halts.mm0";
 def abp_simQuiet (S X: class) (.a .c: set): class = $ relationClass a c (~ a ec. X /\ pr a (pr mz c) e. S) $;
 --| `S` is not undefined in `c`, and each step from it is silent
 def abp_simLive (S: class) (c: set) (.e .d: set): wff = $ ~ run_ub S c /\ A. e A. d (pr c (pr e d) e. S -> e = mz) $;
---| From `a`, whatever steps it takes, `S` comes to a state of `X`, and is silent and not undefined until then
+--| From `a`, whatever steps it takes, `S` comes to a state of `X` or to its end, and is silent and not undefined until then
 def abp_simSure (S X: class) (a .c: set): wff = $
   A. c (io_chain a (abp_simQuiet S X) c -> c ec. X \/ abp_simLive S c) /\ ~ run_endless (abp_simQuiet S X) a $;
 --| The states that `R` relates to `b`
