@@ -25,10 +25,10 @@
 						(iand (mEqTrd (opsSym ,(snd 'anr)) (Lsyl lzTurn (iand (Lsyl indNatCv ,(fst 'anr)) ,(pth (up 2) 'anr 'anl))))
 							(Lsyl anl (Lsyl (!! lzRemOpen q) ,(snd 'anlr))))))))
 		(define turned `(mEqTrd (Lsyl lzTurn (iand ,(pth 'anl 'anr 'anl) ,(fst 'anl))) (opsSym ,(fst 'anr))))
-		(theorem F lzDivI ((X K Q class) (bound r set)) #"E. r (finiteNat r /\ paLT r K /\ pAdd (pMul Q K) r = X) -> word_div X K Q" 'Lid)
+		(theorem F lzDivideI ((X K Q class) (bound r set)) #"E. r (finiteNat r /\ paLT r K /\ pAdd (pMul Q K) r = X) -> word_div X K Q" 'Lid)
 		(theorem F lzRestC ((X M Q r s class)) #"r = s -> (pAdd (pMul Q M) r = X <-> pAdd (pMul Q M) s = X)" (proof (by congr)))
 		(theorem F lzCutDiv ((X M Q class) (r set) (bound s set)) #"(pNat M /\ (pNat Q /\ finiteNat r)) /\ lz_cut X M Q r -> word_div X M Q"
-			`(Lsyl (!! lzDivI s) ,(put-as 's V
+			`(Lsyl (!! lzDivideI s) ,(put-as 's V
 				`(iand (iand (Lsyl lit_fin (mpbird (Lsyl bNatCong anr) (Lsyl indNatCv ,(pth 'anl 'anl 'anr 'anr)))) (mpbird (Lsyl word_ltCongL anr) ,(pth 'anl 'anr 'anr)))
 					(mpbird (Lsyl lzRestC anr) (Lsyl ,turned anl))))))
 		(theorem F pub lz_cutDiv ((X M Q class) (r set)) #"(pNat M /\ (pNat Q /\ finiteNat r)) /\ lz_cut X M Q r -> word_div X M Q" (named 'lzCutDiv))
@@ -41,6 +41,7 @@
 		(theorem F lzSubAdd ((x y z set)) #"word_subAt word_mod64 x y z -> (finiteNat z /\ paLT z word_mod64) /\ paRem (pAdd y z) word_mod64 x"
 			`(iand ,(pth 'Lid 'anl 'anl 'anr) anr))
 		(theorem F lzPlusTurn ((A B class)) #"pNat A /\ pNat B -> pAdd A B = pAdd B A" (proof (by lia)))
+		(theorem F lzHalfEven ((V Q R class)) #"pNat Q /\ (V = pAdd (pMul u2 Q) R /\ R = mz) -> V = pMul u2 Q" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F lzSumTurn ((y z set)) #"finiteNat z /\ finiteNat y -> pAdd y z = pAdd z y" '(Lsyl lzPlusTurn (iand (Lsyl indNatCv anr) (Lsyl indNatCv anl))))
 		(theorem F lzSubSets ((x y set) (bound z set)) #"(finiteNat x /\ paLT x word_mod64) /\ (finiteNat y /\ paLT y word_mod64) -> E. z ((finiteNat z /\ paLT z word_mod64) /\ paRem (pAdd z y) (pow2 u40) x)"
 			(map-ex '(z) `(Lmpd anr (Lmpd anl (La1i (ax_mp word_mod64Nat (!! word_subTotal z)))))
@@ -56,6 +57,12 @@
 					,(let ((below (λ (eq p) `(iand (Lsyl lit_fin (mpbird (Lsyl bNatCong ,eq) ,(fst p))) (mpbird (Lsyl word_ltCongL ,eq) ,(snd p))))))
 						`(iand ,(below 'anlr (fst (up 2))) ,(below 'anr (snd (up 2))))))))))
 		(theorem F pub lz_subSome ((X Y class) (bound z set)) (str (some "X" "Y") " -> " (difference "X" "Y")) (named '(!! lzSubSome q1 q2 z)))
+
+		(theorem F lzNatSmall1 ((Y class) (n set) (bound k m set)) #"finiteNat n /\ paLT n u20000000 -> lz_small Y (lp_nat n) (pMul u2 n)"
+			`(Lsyl (!! lzSmallRow k m) (iand (Lsyl lzTwiceBelow (iand (Lsyl indNatCv anl) (Lsyl lzWider (iand (Lsyl indNatCv anl) anr))))
+				(orrd ,(put-as 'k V `(iand (mpbird (Lsyl bNatCong anr) (Lsyl indNatCv ,(fst 'anl))) (orrd (iand (mpbird (Lsyl word_ltCongL anr) ,(snd 'anl))
+					(orld (iand (opsSym (Lsyl lzNatC anr)) (opsSym (Lsyl lzTwiceC anr))))))))))))
+		(theorem F lzNatSmall ((Y class) (n set)) #"finiteNat n /\ paLT n u20000000 -> lz_small Y (lp_nat n) (pMul u2 n)" (named 'lzNatSmall1))
 
 		# -- The typed words of an environment, and how wide they are
 		(theorem F lzTyped ((N X class) (h #"xSet N")) #"pNat X -> xSet (pr (yb_bv N) X)" (named `(Lsyl abpD_prSetS (iand (La1i (xSetP ,(num 0) h)) abpD_natSet))))
