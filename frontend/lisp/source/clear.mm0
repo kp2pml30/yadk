@@ -13,3 +13,12 @@ theorem lm_textRuns (i p x y z h: set): $ lm_text i p /\ lm_textStart p h x ->
 theorem lm_textEnds (i p x y z h j k: set): $ lm_text i p /\ lm_textStart p h x ->
   lm_gets lp_table lp_operations x y /\ lm_gets lp_table lp_operations x z ->
   y = pr mz j /\ z = pr mz k -> j = k \/ lm_part lp_table lp_operations x y z $;
+--| In the history `J`, `A` is the next event after the history `H`. `lm_well`: no event of `J` is an error or giving up.
+--| `lm_answersAlike`: where `J` and `K` agree so far, the platform read the same octets for both and took as many of a write
+def lm_did (H A: class) (j .x: set): wff = $ E. x (x = pr A H /\ io_chain x io_adds j) $;
+def lm_well (j .e .m: set): wff = $ ~ E. e (io_has j e /\ (e = lm_gaveUp \/ E. m e = lm_err m)) $;
+def lm_answersAlike (j k .h .a .b: set): wff = $ A. h A. a A. b ((lm_did h a j /\ lm_did h b k) /\ lm_alike a b -> a = b) $;
+--| 2 runs of a text to the end, for which the platform does the same, without an error or giving up, have the same history
+theorem lm_textSame (i p x y z h j k: set): $ lm_text i p /\ lm_textStart p h x ->
+  lm_gets lp_table lp_operations x y /\ lm_gets lp_table lp_operations x z ->
+  y = pr mz j /\ z = pr mz k -> (lm_well j /\ lm_well k) /\ lm_answersAlike j k -> j = k $;
