@@ -144,7 +144,7 @@
 				(n #"wb_u u20 O N Q") (r #"wrItems o x p A N Q X P"))
 			#"wb_list o x p A O X P"
 			(with-dummies (v) '(ax_mp (iani n r) (wrLists hn ho hx hq hp))))
-		(theorem F wrSec ((bound o x p set) (A (wff o x p)) (B wff) (K N J O Q R X P class)
+		(theorem F wrSec ((bound o x p set) (A (wff o x p)) (B wff) (K N O Q R X P class)
 				(c #"o = R /\ (x = X /\ p = P) -> (A <-> B)")
 				(hk #"xSet K") (hn #"xSet N") (ho #"xSet O") (hq #"xSet Q") (hr #"xSet R") (hx #"xSet X") (hp #"xSet P")
 				(k #"wb_byte O K Q") (n #"wb_u u20 Q N R") (b #"B") (l #"pAdd N (w32_len P) = w32_len R"))
@@ -437,4 +437,52 @@
 		(theorem F wrSecE ((bound o x p set) (A (wff o x p)) (K O R X Y P class)) #"O = R /\ X = Y -> (wb_section o x p K A O X P <-> wb_section o x p K A R Y P)" (proof (by congr)))
 		(theorem F wrSecC ((bound o x p set) (A (wff o x p)) (K O R X Y P class) (o1 #"O = R") (x1 #"X = Y") (h #"wb_section o x p K A O X P")) #"wb_section o x p K A R Y P"
 			'(ax_mp h (bi1i (ax_mp (iani o1 x1) wrSecE))))
+
+		# -- The preamble of a file, 1 octet at a time
+		(theorem F wrDropC ((O S K J class)) #"K = J /\ O = S -> seq_drop O K = seq_drop S J" (proof (by congr)))
+		(theorem F wrDropNext ((O X S N V K J class) (k #"pNat K") (d #"seq_drop O K = seq_cons X S") (j #"ms K = J") (s #"seq_of S N V")) #"seq_drop O J = S"
+			(with-dummies ,(spares 3)
+				'(Teqtr (ax_mp (iani (Teqcom j) mEqId) wrDropC) (Teqtr (Teqcom (wrDropS k))
+						(Teqtr (ax_mp (iani (Teqcom Tb10) d) wrDropC) (ax_mp s w32ex_dropCons))))))
+		(theorem F wrTakeC ((O S K J class)) #"K = J /\ O = S -> seq_take O K = seq_take S J" (proof (by congr)))
+		(theorem F wrTakeNext ((B C S N V K J A class) (s #"seq_of S N V") (k #"pNat K") (j #"ms K = J") (b #"B = C") (t #"seq_take S K = A"))
+			#"seq_take (seq_cons B S) J = seq_cons C A"
+			'(Teqtr (ax_mp (iani (Teqcom j) mEqId) wrTakeC) (Teqtr (wrTakeS s k) (ax_mp (iani b t) woConsC))))
+		(theorem F wrRepC ((X K J class)) #"K = J -> seq_rep X K = seq_rep X J" (proof (by congr)))
+		(theorem F wrRepNext ((X K J A class) (k #"pNat K") (j #"ms K = J") (t #"seq_rep X K = A")) #"seq_rep X J = seq_cons X A"
+			'(Teqtr (ax_mp (Teqcom j) wrRepC) (Teqtr (wrRepS k) (ax_mp (iani mEqId t) woConsC))))
+		(theorem F wrBytesC ((O K J class)) #"K = J -> (bytes_seq O K <-> bytes_seq O J)" (proof (by congr)))
+		(theorem F wrBytesOf ((O N class) (s #"seq_of O N seq_octets")) #"bytes_seq O (w32_len O)"
+			'(ax_mp (ax_mp s (bi2i seq_bytes)) (bi2i (ax_mp (ax_mp s w32ex_lenOf) wrBytesC))))
+		(theorem F wrSameLen ((X Y N V W class) (x #"seq_of X N V") (y #"seq_of Y N W")) #"w32_len X = w32_len Y"
+			'(Teqtr (ax_mp x w32ex_lenOf) (Teqcom (ax_mp y w32ex_lenOf))))
+
+		# -- 1 vector behind another, by the head of the first
+		(def F local wrFar ((N B class) (i b set) (dummy j set)) wff #"E. j (bytes_at B j b /\ pAdd N j = i)")
+		(theorem F wrCatAt ((A N B class) (i b set)) #"bytes_at (bytes_cat A N B) i b <-> bytes_at A i b \/ wrFar N B i b" (with-dummies (j) 'bytes_catAt))
+		(theorem F wrFarUp ((N J M I class)) #"(pNat N /\ pNat J) /\ (pAdd N J = M /\ pAdd (ms N) J = I) -> pAdd (ms mz) M = I" (proof (by lia :cert ((1 1) (0 -1)))))
+		(theorem F wrFarDown ((N J M I class)) #"(pNat N /\ pNat J) /\ (pAdd N J = M /\ pAdd (ms mz) M = I) -> pAdd (ms N) J = I" (proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F wrCatCons ((X A N B M V class) (i b set) (n #"pNat N") (b1 #"seq_of B M V"))
+			#"bytes_at (bytes_cat (seq_cons X A) (ms N) B) i b <-> bytes_at (seq_cons X (bytes_cat A N B)) i b"
+			(let ((nat-of (λ (p) `(iand (La1i n) (Lsyl indNatCv (Lsyl anl (Lsyl anl (sylc seq_bound (La1i b1) ,p))))))))
+				`(ibii
+					,(cases* '(Lsyl (bi1i wrCatAt) Lid)
+						(cases* (at-cons 'anr) (head-of 'anr) (tail-of `(iand (Lsyl (bi2i wrCatAt) (orld ,(fst 'anr))) ,(snd 'anr))))
+						`(!! opsUse k anr (!! opsUseNat j (sylc pAddNat (La1i n) ,(snd (nat-of (fst 'anr))))
+								(Lsyl (bi2i (!! wrConsAt l)) (orrd ,(ex '(j) `(iand
+												(Lsyl (bi2i wrCatAt) (orrd ,(ex '(k) `(iand ,(fst (snd 'anl)) ,(sym (snd 'anr))))))
+												(Lsyl wrFarUp (iand ,(nat-of (fst (snd 'anl))) (iand ,(sym (snd 'anr)) ,(snd (snd 'anl)))))))))))) 
+					,(cases* (at-cons 'Lid)
+						`(Lsyl (bi2i wrCatAt) (orld ,(head-of 'anr)))
+						`(!! opsUse j anr ,(cases* `(Lsyl (bi1i wrCatAt) ,(fst 'anr))
+								`(Lsyl (bi2i wrCatAt) (orld (Lsyl (bi2i (!! wrConsAt l)) (orrd ,(ex '(j) `(iand anr ,(snd (snd 'anl))))))))
+								`(!! opsUse k anr (Lsyl (bi2i wrCatAt) (orrd ,(ex '(k) `(iand ,(fst 'anr)
+													(Lsyl wrFarDown (iand ,(nat-of (fst 'anr)) (iand ,(snd 'anr) ,(snd (snd (up 2)))))))))))))))))
+		(theorem F wrCatC ((A N B K class)) #"N = K -> bytes_cat A N B = bytes_cat A K B" (proof (by congr)))
+		(theorem F wrCatNext ((X A N V B M W class) (x #"xSet X") (a #"seq_of A N seq_univ") (b1 #"seq_of B M W"))
+			#"w32_cat (seq_cons X A) B = seq_cons X (w32_cat A B)"
+			(with-dummies ,(spares 4)
+				'(Teqtr (ax_mp (ax_mp (w32ex_consSeq x a) w32ex_lenOf) wrCatC)
+					(Teqtr (wrRelC (bitr (bicom bytes_catAt) (bitr (wrCatCons (ax_mp a seq_nat) b1) bytes_catAt)))
+						(ax_mp (iani mEqId (ax_mp (Teqcom (ax_mp a w32ex_lenOf)) wrCatC)) woConsC)))))
 ))
