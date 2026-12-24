@@ -2,9 +2,9 @@ import "sink.mm0";
 import "ships.mm0";
 import "../../model/yair/link/ends-below.mm0";
 --| A library over `sink` that flushes 2 sinks, the 2nd only if the 1st answered 1: 2 flush2(p, n, o, ret) answers ret(b, o), whether both
---| did. The 1st sink is `n` octets at `p`. The object `o` is the frame, made by the caller: slot 0 is `ret`, the first 16 octets are the
---| address and the length of the 2nd sink, and what else it holds is the caller's own. So the library allocates nothing. 3 and 4 follow
---| the 1st and the last flush
+--| did. The 1st sink is `n` octets at `p`. The object `o` is what a stack frame is in this calling convention, and the caller brings it:
+--| slot 0 is `ret`, the first 16 octets are the address and the length of the 2nd sink, and what else it holds is the caller's own. So
+--| the library allocates nothing. 3 and 4 follow the 1st and the last flush
 def f2_tRet: class = $ sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons yo_any mz)) $;
 def f2_t: class = $ sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons yo_any (sxd_cons (yb_code f2_tRet) mz)))) $;
 def f2_first: class = $ yb_let (Tb1 u2) (yb_addr (Tb1 u1)) (yb_jump u1 (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u2) (sxd_cons (Tb1 u1) mz)))))) $;
