@@ -1,0 +1,20 @@
+import "linked.mm0";
+--| Writes of a start `T` of the octets `S` to the file `F` are writes of `S`; 1 write more
+theorem lz_writesFrom (F S T: class) (t g h: set): $ io_starts S T /\ lk_writes F T t g h -> lk_writes F S t g h $;
+theorem lz_failsFrom (F S T: class) (t g h: set): $ io_starts S T /\ lk_fails F T t g h -> lk_fails F S t g h $;
+theorem lz_wroteTo (F S: class) {t b n r g h: set} (hF: $ xSet F $): $ (x_seq t /\ lk_writes F S t g h) /\ (lk_next S t b n /\ io_moved n r) ->
+  lk_writes F S (io_cat t (seq_take b r)) g (pr (linux_amd64_writeEvent F b r) h) $;
+theorem lz_catAssoc (A B C M N: class): $ (x_seq A /\ bytes_seq B M) /\ bytes_seq C N -> io_cat (io_cat A B) C = io_cat A (io_cat B C) $;
+--| In the state `s`, after the calls `g`, the machine `M` allows each write of the next octets of `S` to `F`, whatever Linux answers
+def lz_mayWrite (M s F S g: class) (.t .h .b .n .r: set): wff = $ A. t A. h A. b A. n A. r (
+  ((x_seq t /\ lk_writes F S t g h) /\ (lk_next S t b n /\ (io_moved n r \/ (r = mz \/ linux_amd64_error r)))) ->
+    pr (pr s (pr g h)) (pr (linux_amd64_writeEvent F b r) (pr s (pr g (pr (linux_amd64_writeEvent F b r) h)))) e. lz_callStep M) $;
+theorem lz_mayWriteSome (M F S T: class) (s g: set): $ io_starts S T /\ lz_mayWrite M s F S g -> lz_mayWrite M s F T g $;
+theorem lz_mayWriteOut (M L: class) {s c g: set}: $ lz_outs M s c /\ bytes_seq c L -> lz_mayWrite M s u1 c g $;
+--| What the calls of a message were: all of `S`, or up to a failed write; an error; the end by lack of memory after any octets
+theorem lz_toldAll (S: class) (g h: set): $ xSet S /\ lk_writes u2 S S g h -> lk_tells S g h $;
+theorem lz_toldFailed (S: class) {t g i h: set}: $ lk_writes u2 S t g i /\ lk_fails u2 S t i h -> lk_tells S g h $;
+theorem lz_told (c g h: set): $ lk_tells (lk_said c) g h -> lk_event (lm_err c) g (pr (linux_amd64_exitEvent u1) h) $;
+theorem lz_gaveUpAfter (N: class) (t g h: set): $ bytes_seq t N /\ lk_writes u2 t t g h -> lk_event lm_gaveUp g (pr (linux_amd64_exitEvent u2) h) $;
+--| The message `c` on stderr
+theorem lz_mayWriteErr (M L: class) {s c g: set}: $ pr s (pr (lm_err c) mz) e. M /\ bytes_seq c L -> lz_mayWrite M s u2 (lk_said c) g $;
