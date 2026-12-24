@@ -11,7 +11,7 @@
 		(rename (only (frontend lisp push places) F mp* head-ne) (F places))
 		(prefix (only (frontend lisp push named) F) frontend/lisp/push/named:)
 		(prefix (only (frontend lisp push vars) F) frontend/lisp/push/vars:))
-	(export F)
+	(export F digits number is-nat value)
 	(begin
 		(define F (unit "frontend/lisp/push/tables"))
 		(import-unit F frontend/lisp/push/named:F)
