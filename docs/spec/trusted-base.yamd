@@ -22,6 +22,11 @@ What a reader has to believe, and cannot have checked, to believe a theorem of t
 			The decoded Wasm32 and WASI Preview 1 models in #code{model/wasm/wasm32} are trusted for statements that use
 			them, such as the examples there. The compiler theorems #code{r34_e2e}, #code{sxc_e2e}, #code{abp_elfBackend}
 			and #code{abl_lowBackend} do not depend on these models.
+			The statement of the SX compiler, #code{sxv_correct} (#code{bootstrap/sx-compiler/top/verified.mm0}), reaches 1
+			pass of the compiler itself: #code{ex_program} (#code{frontend/sx/text/program.scm}) defines which program the
+			datums of a text are. #code{sxt_text} (#code{grammar.mm0} there) gives the datums, #code{srd_prog}
+			(#code{frontend/sx/source/dec.mm0}) the program of the model that a value of SX stands for, and
+			#code{sxm_traces} (#code{machine.mm0} there) what that program does.
 			The statement of the YAIR compiler, #code{yc_correct}, reaches 3 functions of the compiler itself:
 			#code{yr_program} (#code{frontend/yair/text/program.scm}) defines which program the datums of a text are,
 			#code{yk_program} (#code{check.scm} there) which programs are well typed, and #code{yt_bottom} (#code{bottom.scm}
