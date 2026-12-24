@@ -1,0 +1,9 @@
+import "steps.mm0";
+--| `Y` has the types of the parameters of each block of `X` by its number
+def cgm_typed (X Y: class) (.n .s .k: set): wff = $ A. n A. s A. k (sx_isNat n /\ sx_isList__OTy s ->
+  pr (natv n) (pr (sxd_from1 (yod_ty s)) k) e. yod_prog X -> cg_types (sx_arg2 Y) n = s) $;
+--| A `ref_new`, with room for the object, with room after a collection, or with none: then the program takes its 2nd target
+theorem cgm_new (X Y Z R N D: class) (a b t: set): $ ((cgm_roomed R /\ cgm_compiled X Y Z R N) /\ cgm_typed X Y) /\
+    (yb_layout Z D /\ yb_low (natv (sx_arg1 R)) D) ->
+  pr a b e. cgm_rel R Y (obl_words X D) /\ cgf_makes b -> pr b t e. yo_step (yod_prog X) ->
+    cgm_meets Z D (yod_prog X) (cgm_rel R Y (obl_words X D)) a b $;
