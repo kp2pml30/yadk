@@ -1,7 +1,8 @@
 import "state.mm0";
+import "grown.mm0";
 --| A store of a word to the collector's page, behind the first word, keeps all that holds between collections. `cgm_extra` doesn't name
 --| the page `B`, but the word at the end `Q` of the free part is `B`
-axiom cgd_rooted (F L C S A H P Q B Y V: class) (n m e: set) {t u x: set}:
+theorem cgd_rooted (F L C S A H P Q B Y V: class) (n m e: set) {t u x: set}:
   $ ((obl_store n m H L A P Q /\ (obl_split m F e /\ cgm_extra e L C S A H P Q)) /\ (~ Q = mz /\ mem_raw_loadRel n Q u8 B)) /\
     ((pNat Y /\ (~ paLT Y (pAdd B u8) /\ ~ paLT (pAdd B u10000) (pAdd Y u8))) /\ yb_bits u40 V) ->
   E. t E. u E. x (mem_raw_storeRel n Y u8 V t /\ (obl_store t u H L A P Q /\ (obl_split u F x /\ cgm_extra x L C S A H P Q))) $;
