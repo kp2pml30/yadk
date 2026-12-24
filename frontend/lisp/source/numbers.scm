@@ -7,15 +7,11 @@
 		(only (logic word lia) lia-add lia-mul)
 		(only (frontend sx source tac) tset)
 		(only (frontend lisp source steps) wits)
-		(prefix (only (logic word lia) F) logic/word/lia:)
-		(prefix (only (frontend lisp source primitives) F) frontend/lisp/source/primitives:)
-		(prefix (only (frontend lisp source steps) F) frontend/lisp/source/steps:))
+		(prefix (only (frontend lisp source facts) F) frontend/lisp/source/facts:))
 	(export F value is-diff is-num fraction)
 	(begin
 		(define F (unit "frontend/lisp/source/numbers"))
-		(import-unit F frontend/lisp/source/primitives:F)
-		(import-unit F frontend/lisp/source/steps:F)
-		(import-unit F logic/word/lia:F)
+		(import-unit F frontend/lisp/source/facts:F)
 		(define (closed p) `(ax_mp tru ,p))
 		(theorem F lmnDiffC ((Z A B C D class)) #"A = C /\ B = D -> (lp_diff Z A B <-> lp_diff Z C D)" (proof (by congr)))
 		(theorem F lmnDiffE ((Z A B C D class) (ha #"A = C") (hb #"B = D") (h #"lp_diff Z C D")) #"lp_diff Z A B"
@@ -56,15 +52,6 @@
 							(iand (iand ,(mul im 'nu) (iand ,(mul bp 'nu) ,(mul jm 'nu))) (iand ,(mul ap 'nu) (iand ,(mul wm 'np) (iand ,(mul xm 'np) ,(mul 'nh 'np)))))
 							(iand ,by-u ,by-p)))
 						(Lsyl Taddeq1 (opsSym (lmnTurn nj nu nx np nm)))))))
-		(theorem F lmnUnder ((A B H M class)) #"((pNat A /\ pNat B) /\ pNat H) /\ (M = pAdd (pAdd A H) B /\ paLT mz H) -> paLT A M" (proof (by lia :cert ((0 -1) (1 1)))))
-		(theorem F lmnTimes ((G wff) (bound d set) (H A B class) (nh #"G -> pNat H") (na #"G -> pNat A") (h #"G -> paLT mz H") (l #"G -> paLT A B"))
-			#"G -> paLT (pMul H A) (pMul H B)"
-			(let ((nd '(Lsyl indNatCv anrl)))
-				`(!! opsUse d l @ Lsyl lmnUnder @ iand
-					(iand (iand (anwl ,(mul 'nh 'na)) ,(mul '(anwl nh) nd)) (anwl nh))
-					(iand
-						(mEqTrd (Lsyl Tmuleq2 (opsSym anrr)) (mEqTrd (Dmuladd (anwl nh) (Lsyl pSuccNat (anwl na)) ,nd) (Lsyl Taddeq1 (DmulS2 (anwl nh) (anwl na)))))
-						(anwl h)))))
 		(theorem F lmnNotZero ((G wff) (bound d set) (H P class) (nh #"G -> pNat H") (np #"G -> pNat P") (h #"G -> paLT mz H") (n #"G -> ~ P = mz"))
 			#"G -> ~ mz = pMul H P"
 			`(mtand (La1i (ax_mp pZeroNat ordIrrefl))

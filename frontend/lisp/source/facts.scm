@@ -1,0 +1,71 @@
+# What the primitives need of numbers: products in an order, and that a difference of 2 naturals is 1 integer
+(define-library (frontend lisp source facts)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(frontend sx text terms)
+		(prefix (only (logic word lia) F) logic/word/lia:)
+		(prefix (only (frontend lisp source primitives) F) frontend/lisp/source/primitives:)
+		(prefix (only (frontend lisp source steps) F) frontend/lisp/source/steps:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/source/facts"))
+		(import-unit F frontend/lisp/source/primitives:F)
+		(import-unit F frontend/lisp/source/steps:F)
+		(import-unit F logic/word/lia:F)
+		(theorem F lgNatC ((A B class)) #"A = B -> (pNat A <-> pNat B)" (proof (by congr)))
+		(theorem F lnInC ((A B S T class)) #"A = B /\ S = T -> (A e. S <-> B e. T)" (proof (by congr)))
+		(define (mul a b) `(sylc pMulNat ,a ,b))
+
+		# -- Products
+		(theorem F lmnUnder ((A B H M class)) #"((pNat A /\ pNat B) /\ pNat H) /\ (M = pAdd (pAdd A H) B /\ paLT mz H) -> paLT A M" (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F lmnTimes ((G wff) (bound d set) (H A B class) (nh #"G -> pNat H") (na #"G -> pNat A") (h #"G -> paLT mz H") (l #"G -> paLT A B"))
+			#"G -> paLT (pMul H A) (pMul H B)"
+			(let ((nd '(Lsyl indNatCv anrl)))
+				`(!! opsUse d l @ Lsyl lmnUnder @ iand
+					(iand (iand (anwl ,(mul 'nh 'na)) ,(mul '(anwl nh) nd)) (anwl nh))
+					(iand
+						(mEqTrd (Lsyl Tmuleq2 (opsSym anrr)) (mEqTrd (Dmuladd (anwl nh) (Lsyl pSuccNat (anwl na)) ,nd) (Lsyl Taddeq1 (DmulS2 (anwl nh) (anwl na)))))
+						(anwl h)))))
+		(theorem F luLe ((A B class)) #"(pNat A /\ pNat B) /\ ~ paLT B A -> A = B \/ paLT A B" (proof (by lia :cert ((0 1)))))
+		(theorem F luTri ((A B class)) #"(pNat A /\ pNat B) /\ (~ paLT A B /\ ~ paLT B A) -> A = B"
+			(cases* `(Lsyl luLe (iand anl ,(snd 'anr))) 'anr `(sylc absurd ,(fst (at 1 0)) anr)))
+		(theorem F luTimesFun ((H A B class) (bound d set)) #"((pNat H /\ ~ H = mz) /\ (pNat A /\ pNat B)) /\ pMul A H = pMul B H -> A = B"
+			(lets ((h (fst (fst (up 1)))) (a (fst (snd (up 1)))) (b (snd (snd (up 1)))) (pos `(sylc ordNonzero ,h ,(snd (fst (up 1)))))
+					(e (tr2 `(Dmulcom ,a ,h) (tr 'anr `(Dmulcom ,b ,h))))
+					(low (λ (a b e)
+						`(mtand (Lsyl ordIrrefl ,(mul h b))
+							(mpbid (Lsyl word_ltCongL ,(down e)) (!! lmnTimes d ,(down h) ,(down a) ,(down pos) anr))))))
+				`(Lsyl luTri (iand (iand ,a ,b) (iand ,(low a b e) ,(low b a (sym e)))))))
+
+		# -- A - B is 1 integer, and that of all C - D with A + D = B + C
+		(define (parts-> s) (string-append #"((pNat A /\ pNat B) /\ (pNat C /\ pNat D)) /\ ((pNat N /\ pNat M) /\ pAdd A D = pAdd B C) -> " s))
+		(theorem F luBothOver ((A B C D N M class)) (parts-> "A = pAdd B N -> C = pAdd D M -> N = M") (proof (by lia :cert ((2 1) (1 -1) (0 1)))))
+		(theorem F luBothUnder ((A B C D N M class)) (parts-> "B = pAdd A (ms N) -> D = pAdd C (ms M) -> N = M") (proof (by lia :cert ((2 1) (1 -1) (0 -1)))))
+		(theorem F luOverUnder ((A B C D N M class)) (parts-> "A = pAdd B N -> D = pAdd C (ms M) -> paLT mz mz") (proof (by lia :cert ((2 -1) (0 1) (1 -1)))))
+		(theorem F luUnderOver ((A B C D N M class)) (parts-> "B = pAdd A (ms N) -> C = pAdd D M -> paLT mz mz") (proof (by lia :cert ((1 -1) (0 -1) (2 -1)))))
+		(theorem F luDiffNat ((Z A B class)) #"lp_diff Z A B -> pNat A /\ pNat B" (with-dummies (n) 'anl))
+		(theorem F luDiffFun ((Z W A B C D class)) #"(lp_diff Z A B /\ lp_diff W C D) /\ pAdd A D = pAdd B C -> Z = W"
+			(lets ((g (up 4)) (nats (λ (side) `(Lsyl luDiffNat (Lsyl ,side ,(fst g))))) (n (λ (i) `(Lsyl indNatCv ,(fst (at 4 i)))))
+					(parts `(iand (iand ,(nats 'anl) ,(nats 'anr)) (iand (iand ,(n 1) ,(n 2)) ,(snd g))))
+					(by (λ (l) `(Lmpd ,(snd 'anr) (Lmpd ,(snd (at 4 3)) (Lsyl ,l ,parts)))))
+					(z (fst (at 4 3))) (w (fst 'anr))
+					(same (λ (l) (tr z (to `(sylc xPairEq ,refl ,(by l)) w))))
+					(none (λ (l) `(sylc absurd (La1i (ordIrrefl pZeroNat)) ,(by l)))))
+				(open (snd (fst (fst 'Lid))) (list '(n1)
+					(open (snd (snd (fst (up 1)))) (list '(n2)
+						(cases* (snd (at 2 1)) (cases* (snd (at 3 2)) (same 'luBothOver) (none 'luOverUnder))
+							(cases* (snd (at 3 2)) (none 'luUnderOver) (same 'luBothUnder)))))))))
+		(define (same-> s) (string-append #"((pNat A /\ pNat B) /\ (pNat C /\ pNat D)) /\ ((pNat N /\ pNat M) /\ N = M) -> " s #" -> pAdd A D = pAdd B C"))
+		(theorem F lfOver ((A B C D N M class)) (same-> "A = pAdd B N -> C = pAdd D M") (proof (by lia :cert ((1 1) (2 -1) (0 1)))))
+		(theorem F lfUnder ((A B C D N M class)) (same-> "B = pAdd A (ms N) -> D = pAdd C (ms M)") (proof (by lia :cert ((1 -1) (2 1) (0 -1)))))
+		(theorem F lfCross ((Z A B C D class)) #"lp_diff Z A B /\ lp_diff Z C D -> pAdd A D = pAdd B C"
+			(lets ((nats (λ (side) `(Lsyl luDiffNat (Lsyl ,side ,(up 4))))) (n (λ (i) `(Lsyl indNatCv ,(fst (at 4 i)))))
+					(inj (λ (side a b) `(Lsyl ,side (xInjD ,(num-set a) xSetS ,(num-set b) xSetS ,(tr2 (fst (at 4 3)) (fst 'anr))))))
+					(same (λ (tag l) `(Lmpd ,(snd 'anr) (Lmpd ,(snd (at 4 3))
+						(Lsyl ,l (iand (iand ,(nats 'anl) ,(nats 'anr)) (iand (iand ,(n 1) ,(n 2)) ,(inj 'anr tag tag))))))))
+					(none (λ (a b) `(sylc absurd (La1i ,(ne a b)) ,(inj 'anl a b)))))
+				(open (snd 'anl) (list '(n1)
+					(open (snd (snd (up 1))) (list '(n2)
+						(cases* (snd (at 2 1)) (cases* (snd (at 3 2)) (same 8 'lfOver) (none 8 9))
+							(cases* (snd (at 3 2)) (none 9 8) (same 9 'lfUnder)))))))))))

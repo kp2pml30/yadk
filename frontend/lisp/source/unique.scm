@@ -6,10 +6,12 @@
 		(frontend sx text terms)
 		(only (logic word lia) lia-add)
 		(only (frontend lisp source primitives) flat)
+		(prefix (only (frontend lisp source ground) F) frontend/lisp/source/ground:)
 		(prefix (only (frontend lisp source decide) F) frontend/lisp/source/decide:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/source/unique"))
+		(import-unit F frontend/lisp/source/ground:F)
 		(import-unit F frontend/lisp/source/decide:F)
 
 		# -- The octets of a character: X is A more than K, and how many octets there are is seen from the first
@@ -104,38 +106,12 @@
 		(theorem F luRuneNil ((c l m set)) #"l = lm_nil /\ lp_rune c l m -> mz = u1" '(Lsyl luRuneSome (iand anl (Lsyl luRuneOf anr))))
 
 		# -- A step of the reader
+		(theorem F ldDecimal ((C V class)) #"pNat C /\ sxt_digit lr_ten C V -> sxt_decimal C" (proof (by decide)))
 		(theorem F luTake ((C M K N J O L class)) #"pNat C /\ (lr_take C M K N J /\ lr_take C M K O L) -> N = O /\ J = L"
 			(proof (by decide ldDecimal ldHex ldDigitFun)))
-		(theorem F luLe ((A B class)) #"(pNat A /\ pNat B) /\ ~ paLT B A -> A = B \/ paLT A B" (proof (by lia :cert ((0 1)))))
-		(theorem F luTri ((A B class)) #"(pNat A /\ pNat B) /\ (~ paLT A B /\ ~ paLT B A) -> A = B"
-			(cases* `(Lsyl luLe (iand anl ,(snd 'anr))) 'anr `(sylc absurd ,(fst (at 1 0)) anr)))
 		(theorem F luRatioC ((Z P Q A B M class)) #"P = Q -> (lp_ratio Z P A B M <-> lp_ratio Z Q A B M)" (proof (by congr)))
 		# 1 fraction is 1 number: its least denominator, then the numerator over it
-		(define (parts-> s) (string-append #"((pNat A /\ pNat B) /\ (pNat C /\ pNat D)) /\ ((pNat N /\ pNat M) /\ pAdd A D = pAdd B C) -> " s))
-		(theorem F luBothOver ((A B C D N M class)) (parts-> "A = pAdd B N -> C = pAdd D M -> N = M") (proof (by lia :cert ((2 1) (1 -1) (0 1)))))
-		(theorem F luBothUnder ((A B C D N M class)) (parts-> "B = pAdd A (ms N) -> D = pAdd C (ms M) -> N = M") (proof (by lia :cert ((2 1) (1 -1) (0 -1)))))
-		(theorem F luOverUnder ((A B C D N M class)) (parts-> "A = pAdd B N -> D = pAdd C (ms M) -> paLT mz mz") (proof (by lia :cert ((2 -1) (0 1) (1 -1)))))
-		(theorem F luUnderOver ((A B C D N M class)) (parts-> "B = pAdd A (ms N) -> C = pAdd D M -> paLT mz mz") (proof (by lia :cert ((1 -1) (0 -1) (2 -1)))))
-		(theorem F luDiffNat ((Z A B class)) #"lp_diff Z A B -> pNat A /\ pNat B" (with-dummies (n) 'anl))
 		(theorem F luRatioNat ((Z Q A B M class)) #"lp_ratio Z Q A B M -> pNat Q" (with-dummies (a b) '(Lsyl anl anl)))
-		(theorem F luDiffFun ((Z W A B C D class)) #"(lp_diff Z A B /\ lp_diff W C D) /\ pAdd A D = pAdd B C -> Z = W"
-			(lets ((g (up 4)) (nats (λ (side) `(Lsyl luDiffNat (Lsyl ,side ,(fst g))))) (n (λ (i) `(Lsyl indNatCv ,(fst (at 4 i)))))
-					(parts `(iand (iand ,(nats 'anl) ,(nats 'anr)) (iand (iand ,(n 1) ,(n 2)) ,(snd g))))
-					(by (λ (l) `(Lmpd ,(snd 'anr) (Lmpd ,(snd (at 4 3)) (Lsyl ,l ,parts)))))
-					(z (fst (at 4 3))) (w (fst 'anr))
-					(same (λ (l) (tr z (to `(sylc xPairEq ,refl ,(by l)) w))))
-					(none (λ (l) `(sylc absurd (La1i (ordIrrefl pZeroNat)) ,(by l)))))
-				(open (snd (fst (fst 'Lid))) (list '(n1)
-					(open (snd (snd (fst (up 1)))) (list '(n2)
-						(cases* (snd (at 2 1)) (cases* (snd (at 3 2)) (same 'luBothOver) (none 'luOverUnder))
-							(cases* (snd (at 3 2)) (none 'luUnderOver) (same 'luBothUnder)))))))))
-		(theorem F luTimesFun ((H A B class) (bound d set)) #"((pNat H /\ ~ H = mz) /\ (pNat A /\ pNat B)) /\ pMul A H = pMul B H -> A = B"
-			(lets ((h (fst (fst (up 1)))) (a (fst (snd (up 1)))) (b (snd (snd (up 1)))) (pos `(sylc ordNonzero ,h ,(snd (fst (up 1)))))
-					(e (tr2 `(Dmulcom ,a ,h) (tr 'anr `(Dmulcom ,b ,h))))
-					(low (λ (a b e)
-						`(mtand (Lsyl ordIrrefl ,(list 'sylc 'pMulNat h b))
-							(mpbid (Lsyl word_ltCongL ,(down e)) (!! lmnTimes d ,(down h) ,(down a) ,(down pos) anr))))))
-				`(Lsyl luTri (iand (iand ,a ,b) (iand ,(low a b e) ,(low b a (sym e)))))))
 		(theorem F luSwapSum ((A B C D E K class)) #"((pNat A /\ pNat B) /\ ((pNat C /\ pNat D) /\ (pNat E /\ pNat K))) /\ (pAdd A E = pAdd B K /\ pAdd C E = pAdd D K) -> pAdd A D = pAdd B C"
 			(proof (by lia :cert ((1 -1) (0 1)))))
 		(theorem F luRatioFun ((Z W Q A B M class)) #"((pNat A /\ pNat B) /\ (pNat M /\ ~ M = mz)) /\ (lp_ratio Z Q A B M /\ lp_ratio W Q A B M) -> Z = W"

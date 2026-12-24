@@ -21,7 +21,6 @@
 		(import-unit F frontend/sx/text/rules:F)
 		(import-unit F frontend/lisp/source/names:F)
 		(theorem F lgLtC ((A B C D class)) #"A = C /\ B = D -> (paLT A B <-> paLT C D)" (proof (by congr)))
-		(theorem F lgNatC ((A B class)) #"A = B -> (pNat A <-> pNat B)" (proof (by congr)))
 		(theorem F lgNumC ((V A B M W C D K class)) #"V = W /\ ((A = C /\ B = D) /\ M = K) -> (lp_num V A B M <-> lp_num W C D K)" (proof (by congr)))
 		(define (nlt a b) (if (= a b) `(ordIrrefl ,(nat a)) `(sxrLtAsym ,(nat b) ,(lt b a))))
 

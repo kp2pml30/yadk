@@ -66,7 +66,7 @@
 		(def F lp_binary ((N X Y V class) (dummy y n b set)) wff
 			(flat #"N = lp_cons /\ V = lm_pair X Y \/
 				N = lp_eq /\ lp_says V (X = Y /\ lp_small X) \/
-				N = lp_at /\ E. y E. n E. b ((X = lp_bytes y /\ Y = lp_nat n) /\ (bytes_at y n b /\ V = lp_nat b)) \/
+				N = lp_at /\ E. y E. n E. b ((X = lp_bytes y /\ Y = lp_nat n) /\ ((x_seq y /\ bytes_at y n b) /\ V = lp_nat b)) \/
 				N = lp_type /\ E. n (X = lp_sym n /\ V = lp_typed X Y)"))
 		(def F lp_arith ((N X Y V class) (dummy a b c d r set)) wff
 			(flat #"E. a E. b E. c E. d ((lp_diff X a b /\ lp_diff Y c d) /\ (
