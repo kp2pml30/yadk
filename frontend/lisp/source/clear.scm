@@ -142,17 +142,24 @@
 		(def F lm_answersAlike ((j k set) (dummy h a b set)) wff #"A. h A. a A. b ((lm_did h a j /\ lm_did h b k) /\ lm_alike a b -> a = b)")
 		(define (real p) `(Lsyl inot (exp ,p)))
 		(theorem F lcAlikeReal ((a b set)) #"lm_alike a b /\ (a = mz \/ b = mz) -> a = b" (proof (by decide)))
-		(theorem F lcEndReal ((a set) (bound m set)) #"(a = lm_gaveUp \/ E. m a = lm_err m) /\ a = mz -> mz = u1"
-			(cases* 'anl (clashed (meet '(4 . 0) 0 (tr2 'anr (down 'anr)))) (open 'anr (list '(m) (clashed (meet '(1 . m) 0 (tr2 'anr (snd (up 2)))))))))
+		(def F local lcIsErr ((a set) (dummy m set)) wff #"E. m a = lm_err m")
+		(theorem F lcIsErrE ((a set) (bound m set)) #"lcIsErr a -> E. m a = lm_err m" 'Lid)
+		(theorem F lcIsErrC ((a b set)) #"a = b -> (lcIsErr a <-> lcIsErr b)" (proof (by congr)))
+		(theorem F lcWellE ((j set) (bound e set)) #"lm_well j -> ~ E. e (io_has j e /\ (e = lm_gaveUp \/ lcIsErr e))" 'Lid)
+		(theorem F lcChoiceE ((P O class) (s a b set) (bound g w set))
+			#"lm_choice P O s a b -> (lm_alike a b \/ (a = lm_gaveUp \/ b = lm_gaveUp)) \/ ~ E. g E. w lm_go P O s g w /\ (lcIsErr a /\ lcIsErr b)" 'Lid)
+		(theorem F lcEndReal ((a set)) #"(a = lm_gaveUp \/ lcIsErr a) /\ a = mz -> mz = u1"
+			(cases* 'anl (clashed (meet '(4 . 0) 0 (tr2 'anr (down 'anr)))) (open '(Lsyl (!! lcIsErrE m) anr) (list '(m) (clashed (meet '(1 . m) 0 (tr2 'anr (snd (up 2)))))))))
 		(theorem F lcDid ((h a k j set)) #"(lnAdds a h k /\ ~ a = mz) /\ io_chain k io_adds j -> lm_did h a j"
 			(cases* (fst 'anl)
 				`(sylc absurd ,(snd (fst (up 1))) ,(fst 'anr))
 				`(!! xPut x1 xSetS (iand ,(tr 'anr (snd (at 2 1))) (mpbird (!! exeqd n1 (Lsyl foldInit (Lsyl (bi1i mSetEq) anr))) ,(snd (up 2)))))))
-		(theorem F lcBad ((h a j set) (Q wff) (bound m set)) #"lm_well j /\ (lm_did h a j /\ (a = lm_gaveUp \/ E. m a = lm_err m)) -> Q"
-			`(sylc absurd anl (!! xPut e1 xSetS
-				(mpbird (aneqd (Lsyl ioHasC anr) (oreqd (Lsyl Teqeq1 anr) (!! exeqd m (Lsyl Teqeq1 anr))))
-					(iand ,(down (open (fst 'anr) (list '(x1)
-						`(!! xPut k1 xSetS ,(ex '(x1) `(iand ,(tr (fst (at 2 1)) `(sylc xPairEq ,refl ,(sym 'anr))) ,(snd (at 2 1))))))))) ,(down (snd 'anr)))))))
+		(theorem F lcDidE ((h a j set) (bound x set)) #"lm_did h a j -> E. x (x = pr a h /\ io_chain x io_adds j)" 'Lid)
+		(theorem F lcBad ((h a j set) (Q wff)) #"lm_well j /\ (lm_did h a j /\ (a = lm_gaveUp \/ lcIsErr a)) -> Q"
+			`(sylc absurd (Lsyl (!! lcWellE e1) anl) (!! xPut e1 xSetS
+				(mpbird (aneqd (Lsyl ioHasC anr) (oreqd (Lsyl Teqeq1 anr) (Lsyl lcIsErrC anr)))
+					(iand ,(down (open `(Lsyl (!! lcDidE x1) ,(fst 'anr)) (list '(x1)
+						`(!! xPut k1 xSetS ,(ex '(x1) `(iand ,(tr (fst (at 2 1)) `(sylc xPairEq ,refl ,(sym 'anr))) ,(snd (at 2 1)))))))) ,(down (snd 'anr)))))))
 		(theorem F lcAnswersC ((h a b n c d j k set))
 			#"(h = n /\ a = c) /\ b = d -> (((lm_did h a j /\ lm_did h b k) /\ lm_alike a b -> a = b) <-> ((lm_did n c j /\ lm_did n d k) /\ lm_alike c d -> c = d))"
 			(proof (by congr)))
@@ -166,9 +173,9 @@
 					(not-alike (λ (which) (real `(sylc absurd ,(ne-ab 3) (Lsyl lcAlikeReal (iand ,(at 3 2) ,which))))))
 					# the event of the run WHICH is IS, an end that is not well
 					(bad (λ (d which is)
-						`(Lsyl (!! lcBad m) (iand ,(which (fst (snd (up d))))
-							(iand ,(did d which (real `(sylc absurd (La1i ,(ne 0 1)) (Lsyl (!! lcEndReal m) (iand ,(down is) anr))))) ,is))))))
-				(cases* (fst (fst 'anl))
+						`(Lsyl lcBad (iand ,(which (fst (snd (up d))))
+							(iand ,(did d which (real `(sylc absurd (La1i ,(ne 0 1)) (Lsyl lcEndReal (iand ,(down is) anr))))) ,is))))))
+				(cases* `(Lsyl (!! lcChoiceE g w) ,(fst (fst 'anl)))
 					(cases* 'anr
 						`(sylc absurd ,(ne-ab 2) (Lmpd (iand (iand ,(did 2 fst (not-alike '(orld anr))) ,(did 2 snd (not-alike '(orrd anr)))) anr) (Lsyl lcAnswers ,(snd (snd (up 2))))))
 						(cases* 'anr (bad 3 fst '(orld anr)) (bad 3 snd '(orld anr))))
