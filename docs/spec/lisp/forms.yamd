@@ -73,6 +73,9 @@ the core the names people know. The reader of today is #ref{L1}; this document s
 			Deleted with mutation and with the kinds that are gone: #code{set!} and every name that ends in
 			#code{!}, #code{char?}, #code{eof-object} and #code{eof-object?}, the #code{do} loop
 		#item: #code{call/cc} and #code{call-with-current-continuation} are deleted (#ref{LED1})
+		#item
+			For now #code{eval} is of the standard library: a procedure, not a form. The VM of today has none
+			(#ref{L2.11}); what it takes, and in what environment it evaluates, is #ref{LFD3}
 
 #section{Top Level}
 	#list(indexed: #t)
@@ -91,3 +94,7 @@ the core the names people know. The reader of today is #ref{L1}; this document s
 			Hygiene of #code{syntax-rules} where a program hides a name that a macro of its own uses. Not new, and
 			#ref{LF3.2} keeps the prelude out of it
 		#item: Whether multiple values (#code{values}, #code{call-with-values}) stay; the formal meaning of today has them
+		#item
+			#code{eval}: its argument, a datum or an expanded core form; its environment, as there are no
+			environments as values; and what it means for the compiled Lisp, where a compiler inside the program fixes
+			the dialects, the layout and the collector of its image (#doc-ref("bootstrap"))
