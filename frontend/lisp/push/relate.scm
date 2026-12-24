@@ -4,27 +4,27 @@
 		(core file)
 		(core mm1)
 		(frontend sx text terms)
-		(only (frontend lisp source primitives) flat)
+		(only (frontend lisp source machine) flat)
 		(only (frontend lisp source once) grows same-out same-of same-in)
 		(prefix (only (frontend lisp push dec) F) frontend/lisp/push/dec:)
-		(prefix (only (frontend lisp source once) F) frontend/lisp/source/once:)
-		(prefix (only (frontend lisp source one-run) F) frontend/lisp/source/one-run:))
+		(prefix (only (frontend lisp source binds) F) frontend/lisp/source/binds:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/relate"))
 		(import-unit F frontend/lisp/push/dec:F)
-		(import-unit F frontend/lisp/source/one-run:F)
-		(import-unit F frontend/lisp/source/once:F)
+		(import-unit F frontend/lisp/source/binds:F)
 		(def F lpr_only ((M B U class) (dummy w set)) wff #"A. w (pr B w e. M <-> w = U)")
 		(def F lpr_lambda ((N Q E S class)) class #"pr N (pr Q (pr E S))")
 		(def F lpr_args ((Q S class)) class #"pr (pr mz Q) S")
 		(def F lpr_group ((R T S class)) class #"pr (pr u1 (pr R T)) S")
-		(def F lpr_plain ((V class) (dummy n a b set)) wff #"~ lt_isPair V /\ (lp_isProc V -> E. n (V = lm_prim n /\ ~ E. a E. b n = pr a b))")
+		(def F lpr_holds ((V class) (dummy a b set)) wff #"E. a E. b (V = lm_pair a b \/ V = lp_typed a b)")
+		(def F lpr_plain ((V class) (dummy n set)) wff #"~ lpr_holds V /\ (lp_isProc V -> E. n V = lm_prim n)")
 		(def F lpr_isV ((V W class)) class #"pr mz (pr V W)")
 		(def F lpr_isG ((S G H class)) class #"pr u1 (pr (pr S G) H)")
 		(define rule
 			(flat #"E. a (lpr_plain a /\ y = lpr_isV a a) \/
 				E. a E. b E. c E. d ((lpr_isV a c e. i /\ lpr_isV b d e. i) /\ y = lpr_isV (lm_pair a b) (lm_pair c d)) \/
+				E. n E. b E. d (lpr_isV b d e. i /\ y = lpr_isV (lp_typed (lp_sym n) b) (lp_typed (lp_sym n) d)) \/
 				E. n E. b E. g E. q E. e E. s E. h ((lpr_only M b (lpr_lambda n q e s) /\ lpr_isG s g h e. i) /\ y = lpr_isV (lm_clo n b mz g) (lm_clo q e mz h)) \/
 				E. n E. b E. r E. g E. q E. e E. t E. s E. h (((lpr_only M b (lpr_lambda n q e (lpr_group r t s)) /\ ~ r = mz) /\ lpr_isG s g h e. i) /\ y = lpr_isV (lm_clo n b r g) (lm_clo q e t h)) \/
 				y = lpr_isG mz lm_nil mz \/
@@ -62,20 +62,23 @@
 			`(ax_mp tru (!! opsUse w (La1i hu)
 				(exp ,(tr (sym (at 2 1))
 					`(mpbid (Lsyl (!! eal w) ,(snd (fst 'anr)))
-						(mpbid (Lsyl lmInC (sylc xPairEq ,(snd 'anr) ,refl))
+						(mpbid (Lsyl lnInC (iand (sylc xPairEq ,(snd 'anr) ,refl) ,refl))
 							(mpbird (Lsyl (!! eal w) ,(fst (fst 'anr))) ,(at 2 1)))))))))
 		(theorem F lprPlainPair ((v a b set)) #"v = lm_pair a b /\ lpr_plain v -> mz = u1"
-			(with-dummies (m a1 b1) `(sylc absurd (Lsyl anl anr) (!! opsUse p (La1i xSetS) (!! opsUse q (La1i xSetS)
-				,(ex '(p q) (to (fst (up 2)) `(sylc xPairEq ,refl (sylc xPairEq ,(at 2 1) ,(at 2 2))))))))))
+			(with-dummies (m)`(sylc absurd (Lsyl anl anr) (!! opsUse p (La1i xSetS) (!! opsUse q (La1i xSetS)
+				,(ex '(p q) `(orld ,(to (fst (up 2)) `(sylc xPairEq ,refl (sylc xPairEq ,(at 2 1) ,(at 2 2)))))))))))
+		(theorem F lprPlainTyped ((v n b set)) #"v = lp_typed (lp_sym n) b /\ lpr_plain v -> mz = u1"
+			(with-dummies (m)`(sylc absurd (Lsyl anl anr) (!! opsUse p (La1i (xSetP ,(num-set 10) xSetS)) (!! opsUse q (La1i xSetS)
+				,(ex '(p q) `(orrd ,(to (fst (up 2)) `(sylc xPairEq ,refl (sylc xPairEq ,(at 2 1) ,(at 2 2)))))))))))
 		(theorem F lprProcOf ((v set) (bound p set)) #"v = pr (Tb1 u1) p -> lp_isProc v" (ex '(p) '(Lsyl orl orl)))
-		(theorem F lprPrimNot ((v m b n set) (R G class) (Q wff) (hr #"xSet R") (hg #"xSet G")) #"v = lm_clo m b R G -> v = lm_prim n /\ Q -> mz = u1"
-			`(exp (sylc absurd (La1i ,(ne 3 6)) (Lsyl anl (xInjD ,(num-set 3) (xSetP (xSetP xSetS xSetS) (xSetP hr hg)) ,(num-set 6) xSetS ,(to (sym 'anl) (sym '(Lsyl anl anr))))))))
+		(theorem F lprPrimNot ((v m b n set) (R G class) (hr #"xSet R") (hg #"xSet G")) #"v = lm_clo m b R G -> v = lm_prim n -> mz = u1"
+			`(exp (sylc absurd (La1i ,(ne 3 6)) (Lsyl anl (xInjD ,(num-set 3) (xSetP (xSetP xSetS xSetS) (xSetP hr hg)) ,(num-set 6) xSetS ,(to (sym 'anl) (sym 'anr)))))))
 		(theorem F lprPlainOf ((v m b set) (R G class) (hr #"xSet R") (hg #"xSet G")) #"v = lm_clo m b R G /\ lpr_plain v -> mz = u1"
-			(with-dummies (a1 b1) `(Lmpd (Lmpd
+			`(Lmpd (Lmpd
 					(!! opsUse p (La1i (xSetP (xSetP xSetS xSetS) (xSetP hr hg)))
 						(Lsyl (!! lprProcOf p) ,(tr (fst 'anl) `(sylc xPairEq ,refl ,(sym 'anr)))))
 					(Lsyl anr anr))
-				(Lsyl (Lcom12 (!! eex n (Lcom12 (lprPrimNot hr hg)))) anl))))
+				(Lsyl (Lcom12 (!! eex n (Lcom12 (lprPrimNot hr hg)))) anl)))
 		(theorem F lprPlainClo ((v m b r g set)) #"v = lm_clo m b r g /\ lpr_plain v -> mz = u1" '(lprPlainOf xSetS xSetS))
 		(theorem F lprPlainClo0 ((v m b g set)) #"v = lm_clo m b mz g /\ lpr_plain v -> mz = u1" `(lprPlainOf ,(num-set 0) xSetS))
 		(theorem F lprParts ((n q e s m p f t set)) #"lpr_lambda n q e s = lpr_lambda m p f t -> (q = p /\ e = f) /\ s = t" (proof (by decide)))
@@ -92,7 +95,7 @@
 			`(Lsyl lm_bindsOnce (iand ,(fst 'anl) (mpbird (Lsyl lprBindsC anr) ,(snd 'anl)))))
 		(theorem F lprOut ((M class) (i j y x set) (bound k v w z o u set))
 			#"((A. o (o es. i -> o ec. loWith seq_univ (lpr_rule M) lprSames) /\ lprStep M i y) /\ (A. u (u es. j -> u ec. sxuOf (lpr_rule M)) /\ lprStep M j x)) /\ (y = pr k (pr v w) /\ x = pr k (pr v z)) -> w = z"
-			(proof (by decide lprUseV lprUseG lprOnlyIs lprOnlyIsG lprBinds lprPlainPair lprPlainClo lprPlainClo0 lpr_plain)))
+			(proof (by decide lprUseV lprUseG lprOnlyIs lprOnlyIsG lprBinds lprPlainPair lprPlainTyped lprPlainClo lprPlainClo0 lpr_plain)))
 		(theorem F lprOnce ((M Y class)) #"sx_ind (lpr_rule M) Y -> Y e. loWith seq_univ (lpr_rule M) lprSames"
 			`(!! loOnce i j x y o u lprMono (La1i seq_univAt) ,(same-out 'lprAt '(bi2i (!! lprSamesAt k v w z)) '(k v w z) '(!! lprOut k v w z o u))))
 		(theorem F pub lpr_valueOnce ((M class) (v w z set)) #"lpr_value M v w /\ lpr_value M v z -> w = z"
