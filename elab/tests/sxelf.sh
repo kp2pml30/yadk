@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The SX compiler for the bottom subset (bootstrap/sx-compiler/src/sx/main.scm): its export to MM0, its backend against the
-# CPU, programs against ya-lisp, what a program does with stdin, stdout and a full arena, and the compiler compiling itself
+# The SX compiler for the bottom subset (bootstrap/sx-compiler/src/sx/main.scm): its export to MM0, programs
+# against ya-lisp, what a program does with stdin, stdout and a full arena, and the compiler compiling itself
 # Usage: sxelf.sh YA-ELAB SCRATCH
 set -euo pipefail
 lisp=$(realpath "$1")
@@ -18,10 +18,6 @@ ends() {
 }
 
 "$lisp" -I . -I elab elab/tests/sxelf/export.scm
-for backend in amd64-bootstrap amd64-baseline; do
-	mkdir -p "$s/$backend"
-	python3 -I elab/tests/sxelf/cpu.py "$lisp" "$s/$backend" "$backend"
-done
 
 "$lisp" -I . -I elab/tests/sx elab/tests/sxelf/progs.scm "$s" >"$s/cases"
 n=0 refused= full= right=

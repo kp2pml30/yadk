@@ -649,14 +649,14 @@ def main():
 		for blocks in unfit:
 			print(f'(refused {program(blocks)})', file=f)
 	subprocess.run(
-		[lisp, '-I', '.', 'elab/tests/sxelf/elf.scm', backend, jobs], check=True
+		[lisp, '-I', '.', 'elab/tests/cpu/elf.scm', backend, jobs], check=True
 	)
 	# a control: claimed unfit, a program that fits is noticed
 	control = scratch / 'cpu-control.jobs'
 	control.write_text(f'(refused {program(one)})\n')
 	if (
 		subprocess.run(
-			[lisp, '-I', '.', 'elab/tests/sxelf/elf.scm', backend, control],
+			[lisp, '-I', '.', 'elab/tests/cpu/elf.scm', backend, control],
 			stderr=subprocess.DEVNULL,
 			check=False,
 		).returncode
