@@ -7,17 +7,47 @@
 # -- The input: a header, then records, each with the words of its list behind it
 
 (define version 1)
-(struct header version blocks (pad 48))
-# a is what the op sets, the others are names, or numbers of blocks; n is a width, the octets of an access, or a shift
+# RANK is the highest one of the records
+(struct header version blocks rank (pad 40))
+# a is what the op sets, the others are names, or numbers of blocks; n is a width or the octets of an access, v a number or a shift. The
+# list of a block has a width for each parameter, 0 for an address in the code, or `any-type`
 (struct record op n e a b c d v)
+(define any-type (<< 1 63))
 
 (define op-block 0)
+(define op-const 1)
+(define op-addr 2)
+(define op-add 3)
+(define op-sub 4)
 (define op-eq 5)
+(define op-ltu 6)
+(define op-zext 7)
+(define op-shl 9)
+(define op-lshr 10)
+(define op-to-word 11)
+(define op-load 13)
+(define op-store 14)
+(define op-mmap 18)
 (define op-branch 19)
-(code-table sinks
-	(op-block sink-block) (1 sink-const) (2 sink-addr) (3 sink-add) (4 sink-sub) (op-eq sink-compare) (6 sink-compare) (7 sink-zext)
-	(8 sink-trunc) (9 sink-shl) (10 sink-lshr) (11 sink-to-word) (12 sink-to-code) (13 sink-load) (14 sink-store) (15 sink-forget)
-	(16 sink-read) (17 sink-write) (18 sink-mmap) (op-branch sink-branch) (20 sink-jump) (21 sink-jump-indirect) (22 sink-exit))
+(define op-jump 20)
+(define op-jump-indirect 21)
+# an op of the bottom in a program with objects has as many more
+(define up 23)
+(define op-start 52)
+(code-table rows
+	(op-block sink-block) (op-const sink-const) (op-addr sink-addr) (op-add sink-add) (op-sub sink-sub) (op-eq sink-compare)
+	(op-ltu sink-compare) (op-zext sink-zext) (8 sink-trunc) (op-shl sink-shl) (op-lshr sink-lshr) (op-to-word sink-to-word)
+	(12 sink-to-code) (op-load sink-load) (op-store sink-store) (15 sink-forget) (16 sink-read) (17 sink-write) (op-mmap sink-mmap)
+	(op-branch sink-branch) (op-jump sink-jump) (op-jump-indirect sink-jump-indirect) (22 sink-exit)
+	(23 row-block) (24 row-const) (25 row-addr) (26 row-lift) (27 row-lift) (28 row-lift) (29 row-lift) (30 row-lift) (31 row-lift)
+	(32 row-lift) (33 row-lift) (34 row-to-any) (35 row-lift) (36 row-lift) (37 row-lift-do) (38 row-lift-do) (39 row-lift) (40 row-lift)
+	(41 row-lift) (42 row-lift-do) (43 row-jump) (44 row-jump-indirect) (45 row-lift-do)
+	(46 row-empty) (47 row-get) (48 row-set) (49 row-load) (50 row-store) (51 row-new) (op-start row-start))
+
+# -- An item: a record whose list is the F first ones of FRONTS, then the words at LIST, each and SHIFT
+
+(struct work op n e a b c d v front (fronts 24) list shift (pad 16))
+(define stack-size (* 64 (size work)))
 
 # -- The names of the block: where the value of each is, for amd64
 
@@ -38,39 +68,44 @@
 (struct branch quad mark fused (ring (* 12 8)))
 
 (struct arena
-	# the input, the next record and the one at work
-	input stop next item
+	# the end of the input, its next record, and the item at work, which is that of the stack or a copy of the record
+	stop next item (current (size work))
+	# the free end of the stack
+	top (stack stack-size)
 	# for each block its address << 1 | 1, or before it starts the place in the output of the last label that waits for it, << 1
 	blocks block-count blocks-seen
-	# whether a body is open, and its number
-	body gen
+	# whether a body is open, its number, and that of the body of rank 1
+	body gen scope
 	# the branches whose 1st arm is open, from OPENS to OPEN, and the changes since the outermost one
-	opens open change
+	opens open opens-end change changes-end
 	# the output, its next octet, and the address in the ELF less that in memory
-	out pos bias
+	out pos out-end bias
 	# a comparison that waits for the next item: its op, or 0
 	held held-x held-y held-z
 	# the registers in the order of the parameters; and in the order in which they are taken, from HEAD on, each << 12 with its last name
 	(order (* 12 8)) head (ring (* 12 8)) (spare (* 12 8))
 	# the moves of a jump, << 4 the target, and how many read each register
 	count late-count (moves (* 12 8)) (late (* 12 8)) (reads (* 16 8))
-	(sinks (* (size sinks) 8))
-	(emit-label-frame 64) (emit-constant-frame 64) (put-frame 64) (fetch-frame 64) (move-frame 64) (alu-frame 64) (narrow-frame 64)
+	(rows (* (size rows) 8))
+	(head-frame 64) (tail-frame 64) (emit-label-frame 64) (emit-constant-frame 64) (assign-frame 64) (fetch-frame 64) (move-frame 64) (alu-frame 64) (narrow-frame 64)
 	(evict-frame 64) (take-frame 64) (given-frame 64) (free-frame 64) (compare-frame 64) (arguments-frame 128)
-	(places (* names (size place))))
+	# what is known of the names of rank 0, and of those of rank 1
+	(places (* names (size place))) (known (* names (size place))))
+(macro (known-name x) (element (field A arena known) place x))
 
-# the octets that the arena takes for an input of N: behind the structure n / 8 for the blocks, 2 n for the open branches, 4 n for the
-# changes, of which a record makes at most 10, and the rest, more than 9 n, for the output
-(define slack 4096)
-(macro (need n) (+ (size arena) (* slack 4) (* n 16)))
+# the octets of an arena for an input of N, with SHARE for each octet of it; what is full is refused
+(define slack (<< 1 14))
+(macro (need n) (+ (size arena) slack (* n share)))
 
 (macro (state f) (get A arena f))
 (macro (state! f x) (set A arena f x))
 (macro (at-word f i) (element (field A arena f) word i))
 (macro (word-of f i) (get (at-word f i) word it))
 (macro (word! f i x) (set (at-word f i) word it x))
-(macro (item f) (get (state item) record f))
-(macro (item-word i) (get (element (+ (state item) (size record)) word i) word it))
+(macro (item f) (get (state item) work f))
+(macro (item-word i)
+	(if (< i (item front)) (get (element (field (state item) work fronts) word i) word it)
+		(+ (get (element (item list) word (- i (item front))) word it) (item shift))))
 
 (macro (wanted c) (unless c (jump refused (A))))
 (macro (a-name x) (wanted (< x names)))

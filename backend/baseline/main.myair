@@ -1,5 +1,6 @@
 # The compiler as a program: records from stdin, the ELF to stdout. Exits with 1 for an input that it refuses, 2 if Linux fails
 
+(define share 64)
 (define most-input (<< 1 32))
 (macro (known-to-work c) (unless c (linux_amd64_exit 2)))
 # Linux gives -4095 to -1 for an error
@@ -17,7 +18,7 @@
 (block loaded (input n)
 	(let A (linux_amd64_mmap (need n)))
 	(worked A)
-	(jump compile (A input n)))
+	(jump compile (A input n (need n))))
 
 (block compiled (A)
 	(let n (- (state pos) (state out)))

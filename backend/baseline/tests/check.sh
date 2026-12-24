@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The baseline compiler as an ELF against `bl-image` of backend/amd64-baseline, octet for octet
+# The baseline compiler as an ELF against `bl-image` of backend/amd64-baseline, after `ol-program` for programs with objects, octet for octet
 # Usage: check.sh [YA-ELAB [COUNT [SEED [all]]]]
 set -euo pipefail
 lisp=${1:-ya-elab}
@@ -8,22 +8,36 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "baseline: $*" >&2; exit 1; }
 
-"$lisp" -I elab -I . frontend/myair/main.scm backend/baseline/{arena,main,loop,amd64}.myair >"$dir/baseline.yair"
-"$lisp" -I elab -I . cmd/yc.scm "$dir/baseline.yair" "$dir/baseline"
-chmod +x "$dir/baseline"
+# NAME MAIN: the compiler with this main.myair
+build() {
+	local src=backend/baseline
+	"$lisp" -I elab -I . frontend/myair/main.scm "$src/arena.myair" "$2" "$src"/{loop,amd64,objects}.myair >"$dir/$1.yair"
+	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
+	chmod +x "$dir/$1"
+}
+build baseline backend/baseline/main.myair
+sed 's/^(define share .*/(define share 1)/' backend/baseline/main.myair >"$dir/tight.myair"
+cmp -s "$dir/tight.myair" backend/baseline/main.myair && fail "no other share"
+build tight "$dir/tight.myair"
 
 mkdir "$dir/cases"
-"$lisp" -I . backend/baseline/tests/bottom.scm "$dir/cases" "${2:-300}" "${3:-1}" "${@:4:1}"
-count=0
+"$lisp" -I . backend/baseline/tests/bottom.scm "$dir/cases" "${2:-150}" "${3:-1}" "${@:4:1}"
+count=0 full=0
 for f in "$dir"/cases/*.in; do
 	want=0 got=0
 	[[ -s ${f%.in}.want ]] || want=1
 	"$dir/baseline" <"$f" >"$dir/out" || got=$?
 	((got == want)) || fail "exit $got, not $want, for $(basename "$f")"
 	cmp "$dir/out" "${f%.in}.want" || fail "other octets for $(basename "$f")"
-	(($(stat -c %s "$dir/out") <= 4096 + 9 * $(stat -c %s "$f"))) || fail "more output than the arena has for $(basename "$f")"
 	count=$((count + 1))
+	# with too small an arena: the same or refused
+	got=0
+	"$dir/tight" <"$f" >"$dir/out" || got=$?
+	((got <= 1)) || fail "exit $got of the tight arena for $(basename "$f")"
+	if ((got == 0)); then cmp "$dir/out" "${f%.in}.want" || fail "other octets in the tight arena for $(basename "$f")"; fi
+	((got == want)) || full=$((full + 1))
 done
+((full > 0)) || fail "no arena is full"
 broken=0
 for f in "$dir"/cases/*.broken; do
 	got=0
@@ -31,4 +45,4 @@ for f in "$dir"/cases/*.broken; do
 	((got <= 1)) || fail "exit $got for $(basename "$f")"
 	broken=$((broken + 1))
 done
-echo "baseline: $count programs and $broken broken ones: OK"
+echo "baseline: $count programs, $full of them refused by a small arena, and $broken broken ones: OK"

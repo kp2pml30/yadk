@@ -46,15 +46,16 @@
 (macro (kind-of x) (mask 8 (about x)))
 (macro (width-of x) (>> (about x) 8))
 
-(procedure put (arena put-frame) none (A x what value)
-	(let p (at-name x))
+(macro (place! x w v) (call assign (A (at-name x) (+ w (<< (state gen) 16)) v)))
+# P is a place of any table by names
+(procedure assign (arena assign-frame) none (A p what value)
 	(when (!= (state open) (state opens))
 		(let c (state change))
 		(set c change place p)
 		(set c change what (get p place what))
 		(set c change value (get p place value))
 		(state! change (+ c (size change))))
-	(set p place what (+ what (<< (state gen) 16)))
+	(set p place what what)
 	(set p place value value)
 	(return))
 
@@ -113,7 +114,7 @@
 	(when (= (mask 8 w) register)
 		(when (= (value-of x) d)
 			(emit-cell #x89 d x)
-			(call put (A x (- w register) 0))))
+			(place! x (- w register) 0)))
 	(return))
 
 (procedure take (arena take-frame) (bv 64) (A)
@@ -127,7 +128,7 @@
 	(let d (>> (word-of ring i) 12))
 	(word! ring i (+ (<< d 12) x))
 	(state! head (if (= i 11) 0 (+ i 1)))
-	(call put (A x (+ (<< n 8) register) d))
+	(place! x (+ (<< n 8) register) d)
 	(return))
 
 (macro (turned i) (if (< (+ (state head) i) 12) (+ (state head) i) (- (+ (state head) i) 12)))
@@ -151,7 +152,7 @@
 
 # -- Values that are known without code
 
-(macro (known-value x w v) (begin (call put (A x w v)) (jump next (A))))
+(macro (known-value x w v) (begin (place! x w v) (jump next (A))))
 
 (block sink-const (A)
 	(let x (item a)) (let n (item n))
@@ -199,23 +200,23 @@
 	(call narrow (A r (item n)))
 	(taken (item a) (item n)))
 (block sink-shl (A)
-	(let n (item n)) (let k (item c))
+	(let n (item n)) (let k (item v))
 	(a-name (item a)) (a-name (item b)) (a-width n)
 	(wanted (= (width-of (item b)) n))
 	(unless (< k 64) (known-value (item a) (+ (<< n 8) constant) 0))
 	(let r (call take (A)))
 	(call move (A r (item b)))
-	(emit-shift 4 r (item c))
+	(emit-shift 4 r (item v))
 	(call narrow (A r (item n)))
 	(taken (item a) (item n)))
 (block sink-lshr (A)
-	(let k (item c))
+	(let k (item v))
 	(a-name (item a)) (a-name (item b))
 	(let n (width-of (item b)))
 	(unless (< k 64) (known-value (item a) (+ (<< n 8) constant) 0))
 	(let r (call take (A)))
 	(call move (A r (item b)))
-	(emit-shift 5 r (item c))
+	(emit-shift 5 r (item v))
 	(taken (item a) n))
 
 # -- Comparisons, which wait for the next item
@@ -303,6 +304,7 @@
 (block first-arm (A j fused)
 	(emit (+ #x0F (<< j 8)) 2)
 	(let f (state open))
+	(wanted (<= (+ f (size branch)) (state opens-end)))
 	(set f branch quad (state pos))
 	(set f branch mark (state change))
 	(set f branch fused fused)
@@ -312,7 +314,7 @@
 			(save (+ i 1))))
 	(state! open (+ f (size branch)))
 	(emit 0 4)
-	(when (!= fused 0) (call put (A (- fused 1) flag 1)))
+	(when (!= fused 0) (place! (- fused 1) flag 1))
 	(jump next (A)))
 (block second-arm (A f)
 	(let q (get f branch quad))
@@ -333,7 +335,7 @@
 	(state! head 0)
 	(state! open f)
 	(let fused (get f branch fused))
-	(when (!= fused 0) (call put (A (- fused 1) flag 0)))
+	(when (!= fused 0) (place! (- fused 1) flag 0))
 	(jump next (A)))
 
 # -- Jumps
@@ -353,6 +355,7 @@
 		(when (< i (item e))
 			(let x (item-word i))
 			(a-name x)
+			(wanted (if (< i (item front)) 1 (>= x (item shift))))
 			(when (>= i 12)
 				(unless (stays x i)
 					(let r (call fetch (A x 0)))
@@ -475,8 +478,8 @@
 			(when (< (+ i 1) names)
 				(let n (item-word i))
 				# all widths above 64 are the same here, as no op takes them
-				(let w (<< (if (<= n 64) n 65) 8))
-				(if (< i 12) (call put (A (+ i 1) (+ w register) (word-of order i))) (call put (A (+ i 1) w 0)))
+				(let w (<< (if (<= n 64) n (if (= n any-type) 64 65)) 8))
+				(if (< i 12) (place! (+ i 1) (+ w register) (word-of order i)) (place! (+ i 1) w 0))
 				(parameters (+ i 1)))))
 	(jump next (A)))
 
@@ -487,7 +490,7 @@
 	code-flags code-from code-at code-at-too code-size code-size-too code-align
 	cells-flags cells-from cells-at cells-at-too cells-size cells-size-too cells-align start start-too)
 (macro (head! f x) (set (state out) elf f x))
-(block head (A)
+(procedure head (arena head-frame) none (A)
 	(head! magic #x00010102464C457F)
 	(head! zero 0)
 	(head! kind #x00000001003E0002)
@@ -511,9 +514,9 @@
 	(head! start #x0000BC10000000BB)
 	(head! start-too #x1001)
 	(state! pos (+ (state out) head-size))
-	(jump next (A)))
-(block tail (A)
+	(return))
+(procedure tail (arena tail-frame) none (A)
 	(let n (- (state pos) (state out)))
 	(head! code-size n)
 	(head! code-size-too n)
-	(jump compiled (A)))
+	(return))
