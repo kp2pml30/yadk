@@ -45,7 +45,7 @@
 		(theorem F lzEndTurnsAt ((U I T P Y C L class) (bound h m z k x v set)) (str "lz_endTurns U I T P Y C L -> " end-text) (all-of '(h m z k x v) 'Lid))
 		(theorem F lzRunTurnsAt ((U I T P Y C L class) (bound h m z k x v c set)) (str "lz_runTurns U I T P Y C L -> " run-text) (all-of '(h m z k x v c) 'Lid))
 		(theorem F lzThenTurnsAt ((U I T P Y C L class) (bound h m z k x v f c set)) (str "lz_thenTurns U I T P Y C L -> " then-text) (all-of '(h m z k x v f c) 'Lid))
-		(theorem F lzEnteredAt ((C W class) (bound b t q k set)) #"lz_entered C W -> pr (lz_ofBlock b t) q e. C -> pNat b /\ E. k pr b (pr t k) e. W" (all-of '(b t q) 'anr))
+		(theorem F lzCodesEntered ((C W class) (bound b t q k set)) #"lz_entered C W -> pr (lz_ofBlock b t) q e. C -> pNat b /\ E. k pr b (pr t k) e. W" (all-of '(b t q) 'anr))
 
 		# -- The kinds of a continuation
 		(define block-row #"E. b E. d ((Q = lz_ofBlock b (lz_wants d) /\ T = lz_mCont X (pr b d)) /\ lz_mNames X u1 d e. I)")
@@ -146,7 +146,7 @@
 							,(note `(mpbird (Lsyl lzCodeAtC (iand ,refl anr)) ,(fst (at 2 1)))
 								(uses '(w s f j k1) `(Lmpd (iand anr (mpbird (Lsyl lzValueInC ,(at 2 1)) (La1i (ax_mp tru (!! lzWantsValue p1 q1 a)))))
 										(Lsyl (!! lzRestCodesAt b t q w s f j k1) ,(pth (up 4) 'anl 'anl 'anr 'anr)))
-									(uses '(k2) `(Lsyl anr (Lmpd ,(at 2 1) (Lsyl (!! lzEnteredAt b t q k2) ,(pth (up 5) 'anl 'anl 'anr 'anl))))
+									(uses '(k2) `(Lsyl anr (Lmpd ,(at 2 1) (Lsyl (!! lzCodesEntered b t q k2) ,(pth (up 5) 'anl 'anl 'anr 'anl))))
 										`(Lsyl (lz_goesOn ,RETURN ,RESUMED) (iand
 											(iand ,(pth base 'anl 'anl 'anl)
 												(Lsyl (!! lzRestStep g x2 t2 p1 q1 a m2) (Lsyl lzEntersMade (iand ,nat-b (mpbid
