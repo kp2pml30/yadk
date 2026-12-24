@@ -152,10 +152,12 @@
 		# the part of the proof H of a conjunction at a path
 		(define (part h . steps) `(ax_mp ,h ,(foldr (λ (st p) (if p (list 'Lsyl p st) st)) #f steps)))
 		(define (gens names p) (foldr (λ (x p) `(!! ax_gen ,x ,p)) p names))
-		(theorem F pub yl_linksBelow ((P1 P2 P3 N1 X1 Q1 R1 C1 N X Q R C M Y O S class)
-				(upper #"yl_links (yl_or P1 (yl_private P3 N)) P2 N1 X1 Q1 R1 C1 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S)")
-				(lower #"yl_links (yl_or P1 P2) P3 N X Q R C M Y O S"))
-			#"yl_links P1 (yl_or P2 P3) N1 X1 Q1 R1 (yl_via C1 Q R C) M Y O S"
+		# for any relations that `layer` accepts
+		(theorem F ylLinksOver ((P1 P2 P3 N1 X1 Q1 R1 N X Q R M Y O S K1 K2 K3 J L class)
+				(upper #"yl_names (yl_or P1 (yl_private P3 N)) P2 N1 X1 Q1 R1 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S) /\ (yl_ownEvents Q1 R1 (yl_or Q O) (yl_or R S) /\ yl_does (yl_lo (yl_or P1 (yl_private P3 N)) P2 (yl_or N M)) (yl_loStep (yl_or P1 (yl_private P3 N)) P2 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S)) P2 N1 Q1 R1 K1)")
+				(lower #"yl_names (yl_or P1 P2) P3 N X Q R M Y O S /\ (yl_ownEvents Q R O S /\ yl_does (yl_lo (yl_or P1 P2) P3 M) (yl_loStep (yl_or P1 P2) P3 M Y O S) P3 N Q R K2)")
+				(tells #"ylTells Q1 R1 Q R O S ylEvery K1 K2 K3 J L"))
+			#"yl_names P1 (yl_or P2 P3) N1 X1 Q1 R1 M Y O S /\ (yl_ownEvents Q1 R1 O S /\ yl_does (yl_lo P1 (yl_or P2 P3) M) (yl_loStep P1 (yl_or P2 P3) M Y O S) (yl_or P2 P3) N1 Q1 R1 K3)"
 			(let*
 				((u-fits (part 'upper 'anl 'anl 'anl)) (l-fits (part 'lower 'anl 'anl 'anl)) (u-plain (part 'upper 'anl 'anl 'anr))
 					(plain2 `(ax_mp ,(part 'lower 'anl 'anl 'anr) (!! ylPlainMono x ,(sub (into '(r)))))))
@@ -168,13 +170,18 @@
 							(ylDoesFor
 								,(gens '(b1 s1 c1 k1) (split (or-cases (vars 3) 'anr) 'anr
 									(clash-of 'ylFits12 l-fits `(Lsyl ,(has-in '(r)) (sylc ylFitsH (La1i ,u-fits) ,(fst 'anl))) `(Lsyl (yoHasI ,(vars 2)) anr))))
-								(!! yl_doesBelow b1 s1 c1
+								(ylDoesAll
 									(iani (iani (ylUpFits ,l-fits) (ax_mp (iani ,u-plain ,plain2) ylPlainOr)) ,(part 'lower 'anl 'anr))
 									(!! ax_gen b1 ylShownN)
-									,plain2 ,(part 'upper 'anr 'anl) ,(part 'lower 'anr 'anl) ,(part 'upper 'anr 'anr)
+									,plain2 ,(part 'lower 'anr 'anl) ,(part 'upper 'anr 'anr)
 									(ylDoesFor ,(gens '(b1 s1 c1 k1) `(Lsyl (!! ylSubE x ,(sub 'ylShownP) ,(vars 3)) anr))
-										(ax_mp ,(part 'lower 'anr 'anr) (bi1i (ax_mp ylSplit ylDoesOn))))))
+										(ax_mp ,(part 'lower 'anr 'anr) (bi1i (ax_mp ylSplit ylDoesOn)))) tells))
 							(bi1i (ax_mp (ax_mp yl_orAssoc (ax_mp ylSplit Teqtr3)) ylDoesOn))))))))
+		(theorem F pub yl_linksBelow ((P1 P2 P3 N1 X1 Q1 R1 C1 N X Q R C M Y O S class)
+				(upper #"yl_links (yl_or P1 (yl_private P3 N)) P2 N1 X1 Q1 R1 C1 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S)")
+				(lower #"yl_links (yl_or P1 P2) P3 N X Q R C M Y O S"))
+			#"yl_links P1 (yl_or P2 P3) N1 X1 Q1 R1 (yl_via C1 Q R C) M Y O S"
+			`(ylLinksOver upper lower (ylTellsCause ,(part 'upper 'anr 'anl) ,(part 'lower 'anr 'anl))))
 
 		# For a library with any client
 		(theorem F ylNamedAt ((A N class) (j set)) #"ylOnly A N -> yl_has A j -> ylNamed N j"
