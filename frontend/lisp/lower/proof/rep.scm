@@ -6,6 +6,7 @@
 		(frontend sx baseline proof tac)
 		(only (frontend lisp source machine) flat)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
+		(prefix (only (backend amd64-bootstrap proof sx dec) F) backend/amd64-bootstrap/proof/sx/dec:)
 		(prefix (only (model yair object machine) F) model/yair/object/machine:)
 		(prefix (only (frontend lisp dialect machine) F) frontend/lisp/dialect/machine:)
 		(prefix (only (frontend sx baseline proof safe) F) frontend/sx/baseline/proof/safe:))
@@ -15,6 +16,7 @@
 		(import-unit F frontend/lisp/dialect/machine:F)
 		(import-unit F model/yair/object/machine:F)
 		(import-unit F frontend/sx/baseline/proof/safe:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/dec:F)
 		(import-unit F logic/nat/peano/logic/cong:F)
 		(define V 'xSetS)
 
@@ -24,7 +26,7 @@
 		(def F lz_atEnd () class #"pr u1 mz")
 		(def F lz_atRun () class #"pr u1 u1")
 		(def F lz_atThen () class #"pr u1 u2")
-		(def F lz_sig () class #"yb_set (yb_set (yb_set mz mz yo_any) u1 yo_any) u2 yo_any")
+		(def F lz_sig () class #"sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any mz)))")
 		(def F lz_code ((C B Z class) (dummy q set)) wff #"E. q (pr B q e. C /\ Z = yo_ofCode lz_sig q)")
 		(def F lz_word ((H X W class) (dummy o r b s d set)) wff
 			#"E. o E. r E. b E. s E. d ((X = yo_ofObj o /\ yo_has H o yo_refKind r b s d) /\ mem_raw_loadRel d mz u8 W)")
