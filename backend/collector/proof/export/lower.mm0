@@ -638,6 +638,10 @@ def cg_sane (X1: class): class = $ bool_and (bool_and (nat_lt (sx_arg1 X1) (sx_B
 theorem cg_saneEq (X1: class) (Y1: class): $ X1 = Y1 -> cg_sane X1 = cg_sane Y1 $;
 theorem cg_saneSet (X1: class): $ ws_isSet X1 -> ws_isSet (cg_sane X1) $;
 theorem cg_saneTy (X1: class): $ sx_isRoom X1 -> sx_isBool (cg_sane X1) $;
+def cg_numbered (X1: class) (X2: class): class = $ nat_lt (nat_add X2 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_arg1 X1) $;
+theorem cg_numberedEq (X1: class) (X2: class) (Y1: class) (Y2: class): $ X1 = Y1 -> X2 = Y2 -> cg_numbered X1 X2 = cg_numbered Y1 Y2 $;
+theorem cg_numberedSet (X1: class) (X2: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet (cg_numbered X1 X2) $;
+theorem cg_numberedTy (X1: class) (X2: class): $ sx_isRoom X1 -> sx_isNat X2 -> sx_isBool (cg_numbered X1 X2) $;
 def cg_program_ss (X2: class): class = $ cg_sigs X2 sx_Z sx_sNone $;
 theorem cg_program_ssEq (X2: class) (Y1: class): $ X2 = Y1 -> cg_program_ss X2 = cg_program_ss Y1 $;
 theorem cg_program_ssSet (X2: class): $ ws_isSet X2 -> ws_isSet (cg_program_ss X2) $;
@@ -653,7 +657,7 @@ theorem cg_program_iSet (X2: class): $ ws_isSet X2 -> ws_isSet (cg_program_i X2)
 def cg_program_g (X2: class): class = $ nat_add (cg_program_i X2) (nat_mul (sx_B1 (sx_B1 sx_Z)) (list_len (cg_program_ps X2))) $;
 theorem cg_program_gEq (X2: class) (Y1: class): $ X2 = Y1 -> cg_program_g X2 = cg_program_g Y1 $;
 theorem cg_program_gSet (X2: class): $ ws_isSet X2 -> ws_isSet (cg_program_g X2) $;
-def cg_program (X1: class) (X2: class): class = $ ws_if (bool_and (cg_sane X1) (bool_and (bool_and (ol_starts X2) (ol_fits_all X2)) (cg_fits_all (cg_program_ss X2) X2)) = sx_True) (sx_Some (sx_Cons (cg_start X1) (list_append (cg_blocks (sx_program (cg_program_n X2) (cg_program_ss X2) (cg_program_ps X2)) X2) (list_append (cg_triples (cg_program_ps X2) (cg_program_i X2) (cg_program_g X2)) (cg_collector X1 (cg_program_g X2)))))) sx_None $;
+def cg_program (X1: class) (X2: class): class = $ ws_if (bool_and (bool_and (cg_sane X1) (cg_numbered X1 (cg_program_g X2))) (bool_and (bool_and (ol_starts X2) (ol_fits_all X2)) (cg_fits_all (cg_program_ss X2) X2)) = sx_True) (sx_Some (sx_Cons (cg_start X1) (list_append (cg_blocks (sx_program (cg_program_n X2) (cg_program_ss X2) (cg_program_ps X2)) X2) (list_append (cg_triples (cg_program_ps X2) (cg_program_i X2) (cg_program_g X2)) (cg_collector X1 (cg_program_g X2)))))) sx_None $;
 theorem cg_programEq (X1: class) (X2: class) (Y1: class) (Y2: class): $ X1 = Y1 -> X2 = Y2 -> cg_program X1 X2 = cg_program Y1 Y2 $;
 theorem cg_programSet (X1: class) (X2: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet (cg_program X1 X2) $;
 theorem cg_programTy (X1: class) (X2: class): $ sx_isRoom X1 -> sx_isList sxt_OBlock X2 -> sx_isOption (sxt_List sxt_BBlock) (cg_program X1 X2) $;

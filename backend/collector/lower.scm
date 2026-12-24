@@ -283,8 +283,10 @@
 					(('room c s grow shift)
 						(bool-and (bool-and (nat-lt c #x800000000000) (bool-and (nat-lt 0 s) (nat-lt s #x400000000000)))
 							(bool-and (nat-eq (nat-mod2k s 3) 0) (bool-and (nat-lt grow #x400000000000) (bool-and (nat-lt 0 shift) (nat-lt shift 64))))))))
+			# G + 7 blocks have different words from 1 to C - 1, also if they are numbered from 10
+			(define-fn (cg-numbered (r Room) (g Nat)) Bool (match r (('room c _ _ _) (nat-lt (nat-add g 16) c))))
 			(define-fn (cg-program (r Room) (bs (List OBlock))) (Option (List BBlock))
 				(let* ((ss (cg-sigs bs 0 'sNone)) (ps (cg-all-pairs ss bs 'Nil)) (n (list-len bs)) (i (nat-inc n)) (g (nat-add i (nat-mul 3 (list-len ps)))))
-					(if (bool-and (cg-sane r) (bool-and (bool-and (ol-starts bs) (ol-fits-all bs)) (cg-fits-all ss bs)))
+					(if (bool-and (bool-and (cg-sane r) (cg-numbered r g)) (bool-and (bool-and (ol-starts bs) (ol-fits-all bs)) (cg-fits-all ss bs)))
 						`(Some (Cons ,(cg-start r) ,(list-append (cg-blocks `(program ,n ,ss ,ps) bs) (list-append (cg-triples ps i g) (cg-collector r g)))))
 						'None))))))

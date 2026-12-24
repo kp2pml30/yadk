@@ -11,6 +11,7 @@ fail() { echo "collector: $*" >&2; exit 1; }
 tests=backend/collector/tests
 for ((i = 0; i < count; i++)); do head -c 8 /dev/urandom >"$dir/$i.in"; done
 "$lisp" -I elab -I . "$tests/wants.scm" "$tests/graph.yair" "$dir" "$count"
+"$lisp" -I elab -I . "$tests/numbered.scm" "$tests/graph.yair" || fail "the words of blocks"
 for policy in "0 63" "65536 1"; do
 	read -r grow shift <<<"$policy"
 	for name in graph full long; do
