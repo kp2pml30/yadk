@@ -31,18 +31,18 @@
 		(theorem F lzFits15 () #"~ paLT u10000 (pAdd (Tb1 (Tb1 u1)) u8)" (proof (by lia)))
 		(theorem F lzFits23 () #"~ paLT u10000 (pAdd (pAdd (Tb1 (Tb1 u1)) u8) u8)" (proof (by lia)))
 		(theorem F lzBits8 ((X class)) #"yb_bits u40 X -> yb_bits (pMul u8 u8) X" '(mpbird (La1i (ax_mp skv64 skvBitsC)) Lid))
-		(theorem F lzEight () #"mem_raw_size u8" '(orri mEqId))
+		(theorem F lzSizeEight () #"mem_raw_size u8" '(ax_mp tru (orrd (La1i mEqId))))
 		(theorem F lzBufAt ((M A N C D class)) #"C = D -> (skm_buf M A N C <-> skm_buf M A N D)" (proof (by congr)))
 		(theorem F lzHeadBits () #"yb_bits u40 lz_headWord" `(ax_mp (iani ,(bkM-nat HEAD) ,(bkM-lt HEAD (expt 2 64))) skxBits))
 		(theorem F lzWordSeq8 ((X class) (bound y set)) #"yb_bits u40 X -> bytes_seq (mem_raw_le u8 X) u8"
-			'(Lsyl (!! lzWordSeq y) (iand (La1i lzEight) lzBits8)))
+			'(Lsyl (!! lzWordSeq y) (iand (La1i lzSizeEight) lzBits8)))
 		(define head-seq '(ax_mp lz_headIs anr))
 		(theorem F lzHeadStored ((M U class) (bound e y set))
 			#"xSet M /\ lz_buffer M U -> E. e (mem_raw_storeRel M U u8 lz_headWord e /\ skm_buf e U u10000 lz_head)"
 			(map-ex '(e)
 				`(Lsyl (!! lz_bufStore e) (iand
 					(iand (iand anl (Lsyl lz_bufEmpty anr)) (iand (La1i lzNilLen) (Lsyl lzStart (Lsyl anl (Lsyl anl anr)))))
-					(La1i (iani (iani lzEight (ax_mp lzHeadBits lzBits8)) lzFits8))))
+					(La1i (iani (iani lzSizeEight (ax_mp lzHeadBits lzBits8)) lzFits8))))
 				`(iand ,(fst 'anr) (Lsyl lz_bufStart (iand
 					(mpbid (La1i (ax_mp (Teqtr (ax_mp (ax_mp lzHeadBits (!! lzWordSeq8 y)) ioCatNilL) (ax_mp lz_headIs anl)) lzBufAt)) ,(pth 'anr 'anr 'anl))
 					(La1i (iani (ax_mp ,head-seq x_seqView) (ax_mp ,(bkM-nat 1) (!! lzLeSeqZ y)))))))))
@@ -54,7 +54,8 @@
 			#"lz_mayWrite T s u2 (lk_said C) g /\ A. h (lk_tells (lk_said C) g h -> lz_exits T (pr s (pr g h)) u1)")
 		(def F lz_mayTellAny ((T s g class) (dummy c n set)) wff #"A. c A. n (bytes_seq c n -> lz_mayTell T s c g)")
 		(theorem F lzTellEnd ((T class) (c s g set) (bound h set)) #"lz_mayTell T s c g -> lk_tells (lk_said c) g h -> lz_exits T (pr s (pr g h)) u1" '(Lsyl (!! eal h) anr))
-		(theorem F lzTellAt ((T L class) (c s g set) (bound n set)) #"lz_mayTellAny T s g /\ bytes_seq c L -> lz_mayTell T s c g"
+		(theorem F lzTellMay ((T class) (c s g set)) #"lz_mayTell T s c g -> lz_mayWrite T s u2 (lk_said c) g" (with-dummies (d1) 'anl))
+		(theorem F lzTellAt ((T L class) (s g set) (bound c n set)) #"lz_mayTellAny T s g /\ bytes_seq c L -> lz_mayTell T s c g"
 			`(!! opsUse n (Lsyl abpD_natSet (Lsyl bytes_nat anr))
 				(Lmpd (mpbird (Lsyl lzSeqC (iand ,refl anr)) ,(snd 'anl)) (Lsyl (!! eal n) (Lsyl (!! eal c) ,(fst 'anl))))))
 		(theorem F lzTellAfter ((I T P R H M L X Y Z class) (c set) (bound s g h t i set))
@@ -69,9 +70,9 @@
 		# -- Block 53
 		(def F lz_hasBuffer ((H M Z U class)) wff #"(lz_storeOnce H /\ lz_storeOk H) /\ (lz_buffer M U /\ lz_word H Z U)")
 		(define seven #"(Tb1 (Tb1 u1))")
-		(theorem F lzTellPlaces ((U class)) (str "pNat U /\\ paLT U u800000000000 -> paLT (pAdd U " seven ") word_mod64 /\\ paLT (pAdd (pAdd U " seven ") u8) word_mod64") (proof (by lia)))
+		(theorem F lzTellPlaces ((U class)) (str "pNat U /\\ paLT U u800000000000 -> paLT (pAdd U " seven ") word_mod64 /\\ paLT (pAdd (pAdd U " seven ") u8) word_mod64") (proof (by lia :cert (((0 1)) ((0 1))))))
 		(define size-text #"((pNat L /\ paLT L u8) /\ N = pAdd (pAdd u8 L) u1)")
-		(theorem F lzTellSize ((L N class)) (str size-text " -> (pNat N /\\ paLT (pAdd N " seven ") word_mod64) /\\ pAdd (pAdd " seven " (pAdd u8 L)) u1 = pAdd N " seven) (proof (by lia)))
+		(theorem F lzTellSize ((L N class)) (str size-text " -> (pNat N /\\ paLT (pAdd N " seven ") word_mod64) /\\ pAdd (pAdd " seven " (pAdd u8 L)) u1 = pAdd N " seven) (proof (by lia :cert ((#false ((0 1) (1 1))) ((0 -1))))))
 		(define k53 (cadr (block-of 53)))
 		(define (rest k) (if (eq? (car k) 'oDo) (caddr k) (cadddr k)))
 		(define (lit k) `(La1i ,(bkM-nat k)))
@@ -94,15 +95,15 @@
 						`(Lsyl (skv_opStore ,(num x) ,(num y) ,(num 8) ,(num 64) skv64) (iand ,st (iand (iand (iand ,(look env x) ,(look env y)) ,rel)
 							(iand (iand (Lsyl abpD_natSet ,nx) (Lsyl abpD_natSet ,ny)) (La1i ,V)))))))
 					(l6 (rest k53)) (l7 (rest l6)) (d1 (rest l7)) (l8 (rest d1)) (l9 (rest l8)) (d2 (rest l9)) (l10 (rest d2)) (l11 (rest l10)) (d3 (rest l11)) (l12 (rest d3)) (l13 (rest l12)) (l14 (rest l13)) (go (rest l14))
-					(message (fst (fst (at 5 5)))) (tell `(Lsyl (!! lzTellAt n) (iand ,(may 5) ,message))))
+					(message (fst (fst (at 5 5)))) (tell `(Lsyl (!! lzTellAt c n) (iand ,(may 5) ,message))))
 				`(skr_sets
 					,(uses '(e1) `(Lsyl (!! lz_headStored e1) (iand ,(snd 'anr) ,(buf 1)))
 						(uses '(e2) `(Lsyl (!! lz_bufStore e2) (iand
 								(iand (iand (La1i ,V) ,(snd 'anr)) (iand (La1i (ax_mp ,head-seq x_seqLength)) ,refl))
-								(iand (iand (La1i lzEight) (Lsyl lzBits8 ,(a 2))) (La1i lzFits15))))
+								(iand (iand (La1i lzSizeEight) (Lsyl lzBits8 ,(a 2))) (La1i lzFits15))))
 							(uses '(e3) `(Lsyl (!! lz_bufStore e3) (iand
 									(iand (iand (La1i ,V) ,(fst (snd 'anr))) (iand ,(snd (snd 'anr)) (Daddass ,(nu 3) ,(lit 7) ,(lit 8))))
-									(iand (iand (La1i lzEight) (Lsyl lzBits8 ,(b 3))) (La1i lzFits23))))
+									(iand (iand (La1i lzSizeEight) (Lsyl lzBits8 ,(b 3))) (La1i lzFits23))))
 								(uses '(c w n) `(Lsyl (!! lz_said c w n) (iand (Lsyl (!! lzWordSeq8 y) ,(a 4)) ,(ends 4)))
 									(run-let k53 BV64 (const-op (at 5 1) 0)
 										(run-let l6 BV64 `(Lsyl (lz_opWord ,(num 4) ,(num 5) ,V) (iand (iand ,(at 5 1) ,(ok 5)) (iand (iand ,(look e5 4) ,(look e5 5)) ,(word 5))))
@@ -122,14 +123,14 @@
 																							(set-of-types (list BV64 BV64 BV64 CODE ANY ANY ANY)) (set-of-body (cadr (block-of 49))) `(Lsyl lzHas_49 ,(has 5))
 																							`(Lsyl (!! lz_flush s g ,(set-of-body (cadr (block-of 54))) ,(num 54) ,V ,V ,V)
 																								(iand
-																									(iand (iand ,(has 5) (Lsyl lzHas_54 ,(has 5))) (iand ,(lit 2) ,(fst tell)))
+																									(iand (iand ,(has 5) (Lsyl lzHas_54 ,(has 5))) (iand ,(lit 2) (Lsyl lzTellMay ,tell)))
 																									(iand (Lsyl (!! lz_tellAfter s g) (iand ,message ,tell))
 																										(iand
 																											(iand
 																												(Lsyl lz_bufStart (iand (mpbid (Lsyl lzBufAt ,(snd (at 5 5))) ,(fst (snd (at 5 4))))
 																													(iand (Lsyl x_seqView (Lsyl lz_saidSeq ,message)) ,(snd (fst (at 5 5))))))
 																												,(pth (buf 5) 'anl 'anr))
-																											(mEqTrd (Lsyl x_seqLength (Lsyl lz_saidSeq ,message)) ,(snd (size 5)))))))))))))))))))))))))))
+																											(mEqTrd (Lsyl x_seqLength (Lsyl lz_saidSeq ,message)) ,(snd (size 5))))))))))))))))))))))))))))
 
 		# -- The blocks 50 to 52, N with the words A and B, where B ends the line after its first L octets
 		(define base-text #"(lz_hasRuntime P /\ lz_mayTellAny T s g) /\ ")
@@ -144,7 +145,7 @@
 						(run-jump 53 env (caddr go) (list (word-of (lit a)) (word-of (lit b)) (word-of (lit m)) any)
 							(set-of-types (list BV64 BV64 BV64 ANY)) (set-of-body k53) `(Lsyl lzHas_53 ,(fst (fst 'anl)))
 							`(Lsyl (!! lzTold53 ,@names53) (iand anl (La1i (iani (iani ,(bits a) ,(bits b))
-								(iani ,ends (iani (iani ,(bkM-nat l) ,(bkM-lt l 8)) (Teqcom (Teqtr (ax_mp ,(bkM-add 8 l) Taddeq1) ,(bkM-add (+ 8 l) 1)))))))))))))))
+								(iani ,ends (iani (iani ,(bkM-nat l) ,(bkM-lt l 8)) (Teqcom (Teqtr (ax_mp ,(bkM-add 8 l) Taddeq1) ,(bkM-add (+ 8 l) 1))))))))))))))))
 		(define (block-stmt n) (str base-text "lz_hasBuffer H M z u -> skr_run I T P R H M (sxd_from1 (sxd_cons (pr yo_any z) mz)) lzb_" n " (pr s (pr g g))"))
 		(theorem F lzNoProcedure ((I T P R H M class) (z u set) (bound s g e1 e2 e3 y c w n t h i j set)) (block-stmt 50) (message-block 50 #x65636f7270206f6e #x0a65727564 4 'lz_endsDure))
 		(theorem F lzWrongCount ((I T P R H M class) (z u set) (bound s g e1 e2 e3 y c w n t h i j set)) (block-stmt 51) (message-block 51 #x6f6320676e6f7277 #x0a746e75 3 'lz_endsUnt))

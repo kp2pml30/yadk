@@ -38,9 +38,9 @@
 							(iani (iani ,(bkM-nat r) ,(bkM-lt r 256)) (Teqcom (Teqtr (ax_mp ,(bkM-mul 256 q) Taddeq1) ,(bkM-add (* 256 q) r)))))
 						,h)
 					lzWordCons)))
-		# the N octets of the word X of 8 octets before what BASE says of the word that is left
-		(define (word-head x n k h)
-			(if (= n 0) h (word-cons k x (+ n (- 8 k)) (word-head (quotient x 256) (- n 1) (- k 1) h))))
+		# N octets of the word X of K octets before what H says of the word that is left, M octets with those of H
+		(define (word-head x n k m h)
+			(if (= n 0) h (word-cons k x m (word-head (quotient x 256) (- n 1) (- k 1) (- m 1) h))))
 		(theorem F lzLeSeqZ ((K class) (bound y set)) #"pNat K -> bytes_seq (mem_raw_le K mz) K"
 			`(!! opsUse y (La1i ,(num 0)) (Lsyl xLeSeq (iand (iand anl (Lsyl lit_fin (mpbird (Lsyl bNatCong anr) (La1i pZeroNat)))) anr))))
 		(define le-seq '(!! lzLeSeqZ y))
@@ -52,9 +52,10 @@
 		(define (last-word k r)
 			`(ax_mp (iani (iani ,(bkM-nat k) (Teqcom ,(bkM-suc k))) (iani (iani ,(bkM-nat r) ,(bkM-lt r 256)) (Teqcom (Teqtr (ax_mp ,(bkM-mul 256 0) Taddeq1) ,(bkM-add 0 r)))))
 				(!! lzLastWord y)))
-		(define (one-of n) `(ax_mp ,(bkM-lt n 256) (ax_mp ,(bkM-nat n) bytes_oneSeqC)))
+		(theorem F lzOneSeq ((R class)) #"pNat R /\ paLT R u100 -> bytes_seq (bytes_one R) u1" '(mpbird (La1i (ax_mp Tb10 lzSeqLenC)) (sylc bytes_oneSeqC anl anr)))
+		(define (one-of n) `(ax_mp (iani ,(bkM-nat n) ,(bkM-lt n 256)) lzOneSeq))
 		(theorem F lzHeadIs ((bound y set)) #"(mem_raw_le u8 lz_headWord = io_cat lz_head (mem_raw_le u1 mz) /\ bytes_seq lz_head (Tb1 (Tb1 u1))) /\ bytes_seq (mem_raw_le u1 mz) u1"
-			(word-head #x203a726f727265 6 8 `(iani (iani ,(last-word 1 32) (mpbi (ax_mp Tb10 lzSeqLenC) ,(one-of 32))) (ax_mp ,(bkM-nat 1) ,le-seq))))
+			(word-head #x203a726f727265 6 8 7 `(iani (iani ,(last-word 1 32) ,(one-of 32)) (ax_mp ,(bkM-nat 1) ,le-seq))))
 		(theorem F pub lz_headIs () #"mem_raw_le u8 lz_headWord = io_cat lz_head (mem_raw_le u1 mz) /\ bytes_seq lz_head (Tb1 (Tb1 u1))" '(ax_mp (!! lzHeadIs y) anl))
 
 		# -- The ends of the lines
@@ -72,8 +73,8 @@
 			(let ((both `(mpbid (Lsyl xSeqC (Lsyl lzCatLenC (opsSym (Lsyl x_seqLength ,(pth 'anr 'anr))))) (sylc bytes_catSeq ,(pth 'anr 'anr) (Lsyl ,le-seq ,(pth 'anl 'anl))))))
 				`(iand (iand (iand (mEqTrd ,(pth 'anr 'anl) (opsSym (Lsyl ioCatNilL ,both))) (La1i bytes_emptySeq)) ,both) (Lsyl ,le-seq ,(pth 'anl 'anl)))))
 		(define (ends x l)
-			(let* ((k (- 7 l)) (base `(ax_mp (iani (iani ,(bkM-nat k) (Teqcom ,(bkM-suc k))) (iani ,(last-word k 10) (mpbi (ax_mp Tb10 lzSeqLenC) ,(one-of 10)))) (!! lzLastLine y))))
-				`(ax_mp (iani ,(word-head x l 8 `(ax_mp ,base anl)) (ax_mp (ax_mp ,(bkM-nat k) ,le-seq) Lid)) (!! lzEndsI s w n))))
+			(let* ((k (- 7 l)) (base `(ax_mp (iani (iani ,(bkM-nat k) (Teqcom ,(bkM-suc k))) (iani ,(last-word k 10) ,(one-of 10))) (!! lzLastLine y))))
+				`(ax_mp (iani (ax_mp ,(word-head x l 8 l `(ax_mp ,base anl)) anl) (ax_mp (ax_mp ,(bkM-nat k) ,le-seq) Lid)) (!! lzEndsI s w n))))
 		(define (ends-text x l) (str "lz_endsLine " (number-text x) " " (number-text l)))
 		(theorem F lzEndsDure ((bound y s w n set)) (ends-text #x0a65727564 4) (ends #x0a65727564 4))
 		(theorem F lzEndsUnt ((bound y s w n set)) (ends-text #x0a746e75 3) (ends #x0a746e75 3))
@@ -83,11 +84,10 @@
 		(theorem F pub lz_endsLue () (ends-text #x0a65756c 3) '(!! lzEndsLue y s w n))
 
 		# -- The whole message
-		(define nl `(ax_mp ,(one-of 10) x_seqView))
 		(theorem F lzCatBytes ((A B N K class)) #"bytes_seq A N /\ bytes_seq B K -> bytes_seq (io_cat A B) (pAdd N K)"
 			'(mpbird (Lsyl xSeqC (Lsyl lzCatLenC (Lsyl x_seqLength anl))) (sylc bytes_catSeq anl anr)))
 		(define head-seq '(ax_mp lz_headIs anr))
-		(define lf-seq `(mpbi (ax_mp Tb10 lzSeqLenC) ,(one-of 10)))
+		(define lf-seq (one-of 10))
 		(theorem F pub lz_saidSeq ((C L class)) #"bytes_seq C L -> bytes_seq (lk_said C) (pAdd (pAdd (Tb1 (Tb1 u1)) L) u1)"
 			`(Lsyl lzCatBytes (iand (Lsyl lzCatBytes (iand (La1i ,head-seq) Lid)) (La1i ,lf-seq))))
 		(theorem F lzSaidCat ((A S W X L I class))
@@ -99,16 +99,17 @@
 						(mEqTrd (opsSym (Lsyl lz_catAssoc (iand (iand (Lsyl x_seqView ,has) ,lf) ,nw)))
 							(Lsyl ioCatC (iand (Lsyl ioCatC (iand (Lsyl lz_catAssoc (iand (iand ,hv anl) ,ns)) ,refl)) ,refl)))))))
 		(theorem F lzSaidC2 ((X C W class) (c w set)) #"c = C /\ w = W -> (X = io_cat (lk_said c) w <-> X = io_cat (lk_said C) W)" (proof (by congr)))
-		(theorem F lzSaidD ((A X L class) (bound c w n s set))
-			#"bytes_seq A u8 /\ lz_endsLine X L -> E. c E. w E. n ((bytes_seq c (pAdd u8 L) /\ bytes_seq w n) /\ io_cat (io_cat lz_head A) (mem_raw_le u8 X) = io_cat (lk_said c) w)"
-			(uses '(s w n) 'anr
+		(def F local lzSomeSaid ((A X L class) (dummy c w n set)) wff
+			#"E. c E. w E. n ((bytes_seq c (pAdd u8 L) /\ bytes_seq w n) /\ io_cat (io_cat lz_head A) (mem_raw_le u8 X) = io_cat (lk_said c) w)")
+		(theorem F lzSaidD ((A X L class) (bound c w n s u k set)) #"bytes_seq A u8 /\ lz_endsLine X L -> lzSomeSaid A X L"
+			(uses '(s u k) 'anr
 				(let ((all (λ (d) `(Lsyl lzCatBytes (iand (Lsyl anl ,(up (+ d 1))) ,(pth (up d) 'anr 'anl 'anl))))))
 					`(!! opsUse c (Lsyl lzSet (Lsyl x_seqView ,(all 0)))
-						,(ex '(c w n) `(iand
-							(iand (mpbird (Lsyl xSeqC anr) ,(all 1)) ,(pth (up 1) 'anr 'anl 'anr))
-							(mEqTrd (Lsyl lzSaidCat (iand (Lsyl anl ,(up 2)) ,(pth (up 1) 'anr)))
-								(Lsyl ioCatC (iand (Lsyl lzSaidC (opsSym anr)) ,refl)))))))))
+						,(wits `((w ,V) (n ,V)) (ex '(c w n) `(iand
+							(iand (mpbird (Lsyl xSeqC ,(at 3 1)) ,(all 3)) (mpbird (Lsyl lzSeqC (iand ,(at 3 2) ,(at 3 3))) ,(pth (up 3) 'anr 'anl 'anr)))
+							(mEqTrd (Lsyl lzSaidCat (iand (Lsyl anl ,(up 4)) ,(pth (up 3) 'anr)))
+								(Lsyl ioCatC (iand (Lsyl lzSaidC (opsSym ,(at 3 1))) (opsSym ,(at 3 2))))))))))))
 		(theorem F pub lz_said ((A X L class) (bound c w n set))
 			#"bytes_seq A u8 /\ lz_endsLine X L -> E. c E. w E. n ((bytes_seq c (pAdd u8 L) /\ bytes_seq w n) /\ io_cat (io_cat lz_head A) (mem_raw_le u8 X) = io_cat (lk_said c) w)"
-			'(!! lzSaidD c w n s))
+			'(!! lzSaidD c w n s u k))
 		))

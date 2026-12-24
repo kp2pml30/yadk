@@ -14,12 +14,12 @@ theorem lz_tellAfter (I T P R H M L X Y Z: class) (c: set) {s g: set}: $ bytes_s
 --| Between 2 blocks `rt`, `Z`, has the place `U` of the buffer
 def lz_hasBuffer (H M Z U: class): wff = $ (lz_storeOnce H /\ lz_storeOk H) /\ (lz_buffer M U /\ lz_word H Z U) $;
 --| The jumps to the blocks `no-procedure`, `wrong-count` and `wrong-argument`
-theorem lz_noProcedure (I T P R H M G A: class) {z u s g: set} (hA: $ xSet A $):
+theorem lz_noProcedure (I T P R H M G A: class) (z u: set) {s g: set} (hA: $ xSet A $):
   $ (lz_hasRuntime P /\ lz_mayTellAny T s g) /\ (lz_hasBuffer H M z u /\ skv_is G A (pr yo_any z)) ->
     skr_run I T P R H M G (yb_jump (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (sxd_from1 (sxd_cons A mz))) (pr s (pr g g)) $;
-theorem lz_wrongCount (I T P R H M G A: class) {z u s g: set} (hA: $ xSet A $):
+theorem lz_wrongCount (I T P R H M G A: class) (z u: set) {s g: set} (hA: $ xSet A $):
   $ (lz_hasRuntime P /\ lz_mayTellAny T s g) /\ (lz_hasBuffer H M z u /\ skv_is G A (pr yo_any z)) ->
     skr_run I T P R H M G (yb_jump (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (sxd_from1 (sxd_cons A mz))) (pr s (pr g g)) $;
-theorem lz_wrongArgument (I T P R H M G A: class) {z u s g: set} (hA: $ xSet A $):
+theorem lz_wrongArgument (I T P R H M G A: class) (z u: set) {s g: set} (hA: $ xSet A $):
   $ (lz_hasRuntime P /\ lz_mayTellAny T s g) /\ (lz_hasBuffer H M z u /\ skv_is G A (pr yo_any z)) ->
     skr_run I T P R H M G (yb_jump (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (sxd_from1 (sxd_cons A mz))) (pr s (pr g g)) $;
