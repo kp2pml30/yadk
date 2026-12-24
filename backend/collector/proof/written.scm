@@ -26,6 +26,9 @@
 		(define filed
 			#"(cgc_word U X mz /\ cgc_word U (pAdd X (pMul u8 O)) mz) /\ ((cgr_filed U X cgr_isAny (yod_ty S1) F1 H1 /\ cgr_filed U (pAdd X (pMul u8 N)) cgr_isAny (yod_ty S2) F2 H2) /\ (cgr_filed U (pAdd X (pMul u8 (ms O))) cgr_notAny (yod_ty S1) K1 H1 /\ cgr_filed U (pAdd X (pMul u8 (ms (pAdd O V)))) cgr_notAny (yod_ty S2) K2 H2))")
 		(def F cgv_filed ((U X O N V S1 H1 F1 K1 S2 H2 F2 K2 class)) wff filed)
+		(define numbers "(pAdd (cgv_numAny S1) (cgv_numAny S2)) (cgv_numAny S1) (cgv_numOther S1)")
+		(def F cgv_saved ((U B R K W1 W2 C1 C2 S1 H1 F1 K1 S2 H2 F2 K2 class)) wff
+			(str "cgv_head U B R K " numbers #" W1 W2 C1 C2 /\ cgv_filed U (pAdd B " (n 88) ") " numbers " S1 H1 F1 K1 S2 H2 F2 K2"))
 
 		# --Each type is counted once
 		(def F local cgsv_sumOk ((N class)) wff "pAdd (cgv_numAny N) (cgv_numOther N) = natv (list_len N)")

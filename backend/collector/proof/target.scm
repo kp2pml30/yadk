@@ -24,6 +24,10 @@
 		(def F cgv_first ((P L G N VS H F K class)) wff first)
 		(define second #"sx_isList sxt_OTy N /\ (cgv_target P L N H F K /\ (cgv_names G (natv A) H /\ (sx_isNat A /\ paLT (Tb1 u1) (natv A))))")
 		(def F cgv_second ((P L G N A H F K class)) wff second)
+		(def F cgv_enters ((M G B P Q R K C1 C2 S1 H1 S2 H2 class) (dummy s t set)) wff
+			(str #"(((yb_at G u1 (yb_bv u40) P /\ (yb_at G u2 (yb_bv u40) Q /\ mem_raw_loadRel M Q u8 B)) /\ ((yb_at G (Tb1 u1) (yb_bv u40) R /\ yb_bits u40 R) /\ (yb_at G (natv (cg_save_z S1 S2)) (yb_bv u40) K /\ yb_bits u40 K))) /\ "
+				#"((pr mz (pr (yb_bv u40) mz) e. H1 /\ cgv_names G (Tb1 u1) H1) /\ cgv_names G (natv (cg_save_y S1)) H2)) /\ "
+				#"(E. s (yb_at G (ms (natv (cg_save_z S1 S2))) (yb_code s) C1 /\ yb_bits u40 C1) /\ E. t (yb_at G (ms (ms (natv (cg_save_z S1 S2)))) (yb_code t) C2 /\ yb_bits u40 C2))"))
 		(theorem F cgsv_targetE ((P L S H F K class)) (str "cgv_target P L S H F K -> " target) (named 'Lid))
 		(theorem F cgsv_firstE ((P L G N VS H F K class)) (str "cgv_first P L G N VS H F K -> " first) (named 'Lid))
 		(theorem F cgsv_secondE ((P L G N A H F K class)) (str "cgv_second P L G N A H F K -> " second) (named 'Lid))
