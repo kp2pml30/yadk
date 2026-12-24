@@ -1,0 +1,64 @@
+import "relate.mm0";
+--| Which bodies of the dialect do what an expression of the machine says, in the program `P` with the lambdas `M`. Nothing of the
+--| text or of SX is here: the pushing makes good bodies, and good bodies do the steps of the machine
+--| `N` arguments are what the parameters `Q` take
+def lpg_arity (Q N: class) (.a .g .h: set): wff = $ A. a A. g (ll_drop a N lm_nil <-> E. h lm_binds Q a g h) $;
+--| The variable `J` of the frame `I` is the name `X`, where the scope is `S`
+def lpg_var (M S X I J: class) (.g .h .v .w: set): wff = $ A. g A. h (lpr_env M S g h ->
+  E. v ll_look g I J v /\ A. v (ll_look g I J v -> E. w (lpr_value M v w /\ pr X w e. h))) $;
+--| The op `F` gives the value of the expression `E`, with `G` as the name of the environment
+def lpg_op (M S E G F: class) (.v .w .x .i .j .q .e .n .b: set): wff = $
+  E. v E. w (E = lm_const w /\ (F = ll_const v /\ lpr_value M v w)) \/
+  E. x E. i E. j (E = lm_var x /\ (F = ll_var G i j /\ lpg_var M S x i j)) \/
+  E. q E. e E. n E. b (E = lm_lam q e /\ (F = ll_closure n b G /\ lpr_only M b (lpr_lambda n q e S))) $;
+--| The group `R` is the definitions `T`, each a lambda of `M`
+def lpg_group (M S R T: class) (.i .n .b .q .e: set): wff =
+  $ A. i A. n A. b (pr i (pr n b) e. R -> E. q E. e lpr_only M b (lpr_lambda n q e (lpr_group R T S))) $;
+--| Names of values that wait are a list with the last one first: `L` in the order of `ll_apply`, before those of `N`, is `R`
+def lpg_orderRule (.i .y .l .x .n .r: set): class = $ relationClass i y (E. n y = pr mz (pr n n) \/
+  E. l E. x E. n E. r (pr l (pr (pr x n) r) e. i /\ y = pr (pr l x) (pr n r))) $;
+def lpg_order (L N R: class): wff = $ sx_ind lpg_orderRule (pr L (pr N R)) $;
+--| A frame that saves the environment `G`, the continuation `K` and the names `L` has the arguments `A`; in its block the next free
+--| name is `N`, and `R` are the names of what `L` were
+def lpg_savesRule (G K: class) (.i .y .l .x .a .n .r: set): class = $ relationClass i y (
+  y = pr mz (pr (yb_set (yb_set mz u1 G) u2 K) (pr (Tb1 u1) mz)) \/
+  E. l E. x E. a E. n E. r (pr l (pr a (pr n r)) e. i /\ y = pr (pr l x) (pr (yb_set a n x) (pr (ms n) (pr r n))))) $;
+def lpg_saves (G K L A N R: class): wff = $ sx_ind (lpg_savesRule G K) (pr L (pr A (pr N R))) $;
+--| The types of the parameters of such a block
+def lpg_rest (N: class) (.i .t: set): class = $ relationClass i t (((i = mz /\ t = ll_value) \/ (i = u1 /\ t = ll_env)) \/
+  ((i = u2 /\ t = ll_cont) \/ ((paLT u2 i /\ paLT i N) /\ t = ll_value))) $;
+--| The body `J` does the expression `E` of the scope `S`, with the environment `G`, the continuation `K`, and free names from `F`
+--| on; the same for the rest `E` of a spine behind the values `L`
+def lpg_isE (E S G K F J: class): class = $ pr mz (pr (pr (pr E S) (pr G K)) (pr F J)) $;
+def lpg_isA (E S G K F L J: class): class = $ pr u1 (pr (pr (pr E S) (pr G K)) (pr (pr F L) J)) $;
+--| `X` is `#f` or not, and `F` is free
+def lpg_choose (X F J K: class): class = $ yb_let F (ll_isFalse X) (yb_branch F K J) $;
+def lpg_rule (P M: class) (.i .y .a .b .c .e .f .g .h .j .k .l .m .n .o .p .q .r .s .t: set): class = $ relationClass i y (
+  E. e E. s E. g E. k E. f E. o (lpg_op M s e g o /\ y = lpg_isE e s g k f (yb_let f o (ll_return k f))) \/
+  E. e E. s E. g E. k E. f E. j (lpg_isA e s g k f mz j e. i /\ y = lpg_isE (lm_call e) s g k f j) \/
+  E. a E. b E. c E. s E. g E. k E. f E. o E. j E. h ((lpg_op M s a g o /\ (lpg_isE b s g k (ms (ms f)) j e. i /\ lpg_isE c s g k (ms (ms f)) h e. i)) /\
+    y = lpg_isE (lm_if a b c) s g k f (yb_let f o (lpg_choose f (ms f) j h))) \/
+  E. a E. b E. c E. s E. g E. k E. f E. n E. j E. h E. m ((lpg_isE a s g f (ms f) m e. i /\
+      (pr n (pr (lpg_rest (Tb1 u1)) (lpg_choose mz (Tb1 u1) j h)) e. P /\ (lpg_isE b s u1 u2 u4 j e. i /\ lpg_isE c s u1 u2 u4 h e. i))) /\
+    y = lpg_isE (lm_if a b c) s g k f (yb_let f (ll_frame n (yb_set (yb_set mz u1 g) u2 k)) m)) \/
+  E. e E. s E. g E. k E. f E. r E. t E. j ((lpg_group M s r t /\ lpg_isE e (lpr_group r t s) f k (ms f) j e. i) /\
+    y = lpg_isE (lm_rec t e) s g k f (yb_let f (ll_rec r g) j)) \/
+  E. s E. g E. k E. f E. l E. h E. r (lpg_order l mz (pr h r) /\ y = lpg_isA lm_end s g k f l (ll_apply h r k)) \/
+  E. e E. a E. s E. g E. k E. f E. l E. o E. j ((lpg_op M s e g o /\ lpg_isA a s g k (ms f) (pr l f) j e. i) /\
+    y = lpg_isA (lm_arg e a) s g k f l (yb_let f o j)) \/
+  E. e E. a E. s E. g E. k E. f E. l E. o E. j E. r E. t ((lpg_group M s r t /\
+      (lpg_op M (lpr_group r t s) e f o /\ lpg_isA a s g k (ms (ms f)) (pr l (ms f)) j e. i)) /\
+    y = lpg_isA (lm_arg (lm_rec t e) a) s g k f l (yb_let f (ll_rec r g) (yb_let (ms f) o j))) \/
+  E. e E. a E. s E. g E. k E. f E. l E. j E. m E. n E. p E. q E. r ((lpg_isE e s g f (ms f) m e. i /\ (lpg_saves g k l p q r /\
+      (pr n (pr (lpg_rest q) j) e. P /\ lpg_isA a s u1 u2 q (pr r mz) j e. i))) /\
+    y = lpg_isA (lm_arg e a) s g k f l (yb_let f (ll_frame n p) m))) $;
+def lpg_expr (P M E S G K F J: class): wff = $ sx_ind (lpg_rule P M) (lpg_isE E S G K F J) $;
+def lpg_spine (P M E S G K F L J: class): wff = $ sx_ind (lpg_rule P M) (lpg_isA E S G K F L J) $;
+--| `P` has 1 body for a block, and `M` the lambdas of `P`, each with a good body
+def lpg_only (P: class) (.b .x .y: set): wff = $ A. b A. x A. y (pr b x e. P /\ pr b y e. P -> x = y) $;
+def lpg_lambdas (P M: class) (.b .u .n .q .e .s .j: set): wff = $ A. b A. u (pr b u e. M -> lpr_only M b u /\
+  E. n E. q E. e E. s E. j ((u = lpr_lambda n q e s /\ lpg_arity q n) /\
+    (pr b (pr lpd_body j) e. P /\ lpg_expr P M e (lpr_args q s) mz u1 u2 j))) $;
+--| The program `P` of the dialect is good for the expression `E`, whose only free name is `mz`
+def lpg_program (P E: class) (.m .j: set): wff = $ lpg_only P /\ E. m (lpg_lambdas P m /\
+  E. j (pr mz (pr lpd_body j) e. P /\ lpg_expr P m E (lpr_args (lm_qArg mz lm_qEnd) mz) mz u1 u2 j)) $;

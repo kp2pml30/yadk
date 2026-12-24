@@ -1,0 +1,8 @@
+import "states.mm0";
+--| What a value of the dialect tells of the one that it is in the machine, and the other way round
+theorem lpr_valuePair (M: class) (v w x y: set) {a b: set}:
+  $ v = lm_pair x y /\ lpr_value M v w -> E. a E. b (w = lm_pair a b /\ (lpr_value M x a /\ lpr_value M y b)) $;
+theorem lpr_valueOfPair (M: class) (v w x y: set) {a b: set}:
+  $ w = lm_pair x y /\ lpr_value M v w -> E. a E. b (v = lm_pair a b /\ (lpr_value M a x /\ lpr_value M b y)) $;
+theorem lpr_valueFalse (M: class) (v w: set): $ v = lm_false /\ lpr_value M v w -> w = lm_false $;
+theorem lpr_valueOfFalse (M: class) (v w: set): $ w = lm_false /\ lpr_value M v w -> v = lm_false $;

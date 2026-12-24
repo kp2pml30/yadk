@@ -1,0 +1,46 @@
+import "good.mm0";
+--| Which states of the machine of the meaning a state of the dialect stands for, in a program `P` with the lambdas `M`
+--| The names `D` have the environment `G`, which is `H` in the scope `S`, and the continuation `K`, `U`. All of them are below `F`
+def lpm_names (M D S G K F U H: class) (.g .x .y .z: set): wff = $
+  (E. g (yb_at D G ll_env g /\ lpr_env M S g H) /\ yb_at D K ll_cont U) /\ ((paLT G F /\ paLT K F) /\
+    A. x A. y (pr x y e. D -> paLT x F /\ A. z (pr x z e. D -> y = z))) $;
+--| The values of the names `L`, the last one first, wait in the continuation `C` before `K`
+def lpm_waitsRule (M D K: class) (.i .y .l .c .x .v .w: set): class = $ relationClass i y (y = pr mz (pr lm_kCall K) \/
+  E. l E. c E. x E. v E. w ((pr l c e. i /\ (yb_at D x ll_value v /\ lpr_value M v w)) /\ y = pr (pr l x) (pr (lm_kRest w) c))) $;
+def lpm_waits (M D L K C: class): wff = $ sx_ind (lpm_waitsRule M D K) (pr L C) $;
+--| The block `B` of the body `J` may go on with the names `D` and any value, as its names from 3 on are below `F`
+def lpm_goesOn (P B D F J: class) (.v: set): wff = $
+  pr B (pr (lpg_rest F) J) e. P /\ A. v (yb_types (ll_resume D v) = lpg_rest F /\ xSet (ll_resume D v)) $;
+--| The continuations: none; the rest of a spine; the arms of an `if`
+def lpm_contRule (P M: class) (.i .y .a .b .c .d .e .f .h .j .k .l .m .s .u: set): class = $ relationClass i y (
+  y = pr mz mz \/
+  E. b E. d E. f E. j E. u E. k E. e E. s E. h E. l E. c (((pr u k e. i /\ lpm_goesOn P b d f j) /\
+      ((lpm_names M d s u1 u2 f u h /\ lpm_waits M d l k c) /\ lpg_spine P M e s u1 u2 f (pr l mz) j)) /\
+    y = pr (pr b d) (pr (lm_kArg e h) c)) \/
+  E. b E. d E. j E. m E. u E. k E. a E. e E. s E. h (((pr u k e. i /\ lpm_goesOn P b d (Tb1 u1) (lpg_choose mz (Tb1 u1) j m)) /\
+      (lpm_names M d s u1 u2 (Tb1 u1) u h /\ (lpg_expr P M a s u1 u2 u4 j /\ lpg_expr P M e s u1 u2 u4 m))) /\
+    y = pr (pr b d) (pr (lm_kIf a e h) k))) $;
+def lpm_cont (P M U K: class): wff = $ sx_ind (lpm_contRule P M) (pr U K) $;
+--| The names `D` with the body `J` do what `T` does: an expression, or the rest of a spine
+def lpm_does (P M D J T: class) (.e .s .g .k .f .u .h .c .l .w: set): wff = $
+  E. e E. s E. g E. k E. f E. u E. h E. c ((lpm_names M D s g k f u h /\ lpm_cont P M u c) /\
+    (lpg_expr P M e s g k f J /\ T = lm_ev e h c \/
+    E. l E. w ((lpm_waits M D l c w /\ lpg_spine P M e s g k f l J) /\ T = lm_ev e h w))) $;
+--| The value of `X` is `#f` and `K` does `T`, or it is not and `J` does
+def lpm_chosen (P M D V J K T: class): wff = $ V = lm_false /\ lpm_does P M D K T \/ ~ V = lm_false /\ lpm_does P M D J T $;
+--| The states: a body; before the end of one that has its value; between the ops of an `if`; between those of a lambda that sees
+--| itself and stands in a spine; a value for a continuation; a call; the end
+def lpm_states (P M: class) (.x .y .d .j .k .f .v .z .w .o .e .s .g .a .c .h .m .u .b: set): class = $ relationClass x y (
+  E. d E. j (x = ll_run d j /\ lpm_does P M d j y) \/
+  E. d E. k E. f E. u E. v E. w E. c (x = ll_run d (ll_return k f) /\ (((yb_at d k ll_cont u /\ A. b (yb_at d k ll_cont b -> b = u)) /\
+    (yb_at d f ll_value v /\ A. b (yb_at d f ll_value b -> b = v))) /\ (y = lm_rt (lm_one w) c /\ (lpr_value M v w /\ lpm_cont P M u c)))) \/
+  E. d E. z E. f E. j E. k E. v (x = ll_run d (lpg_choose z f j k) /\ (yb_at d z ll_value v /\
+    A. w lpm_chosen P M (yb_set d f (pr (yb_bv u1) w)) v j k y)) \/
+  E. d E. z E. j E. k E. v (x = ll_run d (yb_branch z k j) /\ ((yb_at d z (yb_bv u1) v /\ A. w (yb_at d z (yb_bv u1) w -> w = v)) /\
+    ((v = u1 /\ lpm_does P M d k y) \/ (v = mz /\ lpm_does P M d j y)))) \/
+  E. d E. f E. o E. j E. e E. s E. g E. a E. h E. b E. m E. c (x = ll_run d (yb_let f o j) /\ ((lpg_op M s e g o /\ lpr_env M s a h) /\
+    ((yb_at d g ll_env a /\ A. z (yb_at d g ll_env z -> z = a)) /\ (y = lm_ev e h (pr (lm_kArg b m) c) /\
+      A. v A. w (lpr_value M v w -> lpm_does P M (yb_set d f (pr ll_value v)) j (lm_ev b m (pr (lm_kRest w) c))))))) \/
+  E. v E. w E. u E. k (x = lm_rt (lm_one v) u /\ (y = lm_rt (lm_one w) k /\ (lpr_value M v w /\ lpm_cont P M u k))) \/
+  E. v E. w E. a E. b E. u E. k (x = lm_ap v a u /\ (y = lm_ap w b k /\ ((lpr_value M v w /\ lpr_value M a b) /\ lpm_cont P M u k))) \/
+  x = mz /\ y = mz) $;
