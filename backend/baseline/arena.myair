@@ -1,0 +1,78 @@
+# The input, and all that the compiler keeps: in the arena, which every block has as its parameter A
+(dialect int)
+(dialect mem_raw)
+(dialect code_ptr)
+(dialect linux_amd64)
+
+# -- The input: a header, then records, each with the words of its list behind it
+
+(define version 1)
+(struct header version blocks (pad 48))
+# a is what the op sets, the others are names, or numbers of blocks; n is a width, the octets of an access, or a shift
+(struct record op n e a b c d v)
+
+(define op-block 0)
+(define op-eq 5)
+(define op-branch 19)
+(code-table sinks
+	(op-block sink-block) (1 sink-const) (2 sink-addr) (3 sink-add) (4 sink-sub) (op-eq sink-compare) (6 sink-compare) (7 sink-zext)
+	(8 sink-trunc) (9 sink-shl) (10 sink-lshr) (11 sink-to-word) (12 sink-to-code) (13 sink-load) (14 sink-store) (15 sink-forget)
+	(16 sink-read) (17 sink-write) (18 sink-mmap) (op-branch sink-branch) (20 sink-jump) (21 sink-jump-indirect) (22 sink-exit))
+
+# -- The names of the block: where the value of each is, for amd64
+
+(define names 4096)
+# WHAT is the number of the block << 16, a width << 8 and a kind; of an older block it means a cell and no width
+(struct place what value)
+(define cell 0)
+(define register 1)
+(define constant 2)
+(define label 3)
+(define flag (+ (<< 1 8) constant))
+
+# -- What is undone at the start of the 2nd arm of a branch
+
+(struct change place what value)
+(struct word it)
+# QUAD is the address of the 4 octets with the length of the 1st arm, FUSED the name of the condition + 1 if that is a comparison
+(struct branch quad mark fused (ring (* 12 8)))
+
+(struct arena
+	# the input, the next record and the one at work
+	input stop next item
+	# for each block its address << 1 | 1, or before it starts the place in the output of the last label that waits for it, << 1
+	blocks block-count blocks-seen
+	# whether a body is open, and its number
+	body gen
+	# the branches whose 1st arm is open, from OPENS to OPEN, and the changes since the outermost one
+	opens open change
+	# the output, its next octet, and the address in the ELF less that in memory
+	out pos bias
+	# a comparison that waits for the next item: its op, or 0
+	held held-x held-y held-z
+	# the registers in the order of the parameters; and in the order in which they are taken, from HEAD on, each << 12 with its last name
+	(order (* 12 8)) head (ring (* 12 8)) (spare (* 12 8))
+	# the moves of a jump, << 4 the target, and how many read each register
+	count late-count (moves (* 12 8)) (late (* 12 8)) (reads (* 16 8))
+	(sinks (* (size sinks) 8))
+	(emit-label-frame 64) (emit-constant-frame 64) (put-frame 64) (fetch-frame 64) (move-frame 64) (alu-frame 64) (narrow-frame 64)
+	(evict-frame 64) (take-frame 64) (given-frame 64) (free-frame 64) (compare-frame 64) (arguments-frame 128)
+	(places (* names (size place))))
+
+# the octets that the arena takes for an input of N: behind the structure n / 8 for the blocks, 2 n for the open branches, 4 n for the
+# changes, of which a record makes at most 10, and the rest, more than 9 n, for the output
+(define slack 4096)
+(macro (need n) (+ (size arena) (* slack 4) (* n 16)))
+
+(macro (state f) (get A arena f))
+(macro (state! f x) (set A arena f x))
+(macro (at-word f i) (element (field A arena f) word i))
+(macro (word-of f i) (get (at-word f i) word it))
+(macro (word! f i x) (set (at-word f i) word it x))
+(macro (item f) (get (state item) record f))
+(macro (item-word i) (get (element (+ (state item) (size record)) word i) word it))
+
+(macro (wanted c) (unless c (jump refused (A))))
+(macro (a-name x) (wanted (< x names)))
+(macro (a-width n) (wanted (< (- n 1) 64)))
+(macro (a-block l) (wanted (< l (state block-count))))
