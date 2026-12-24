@@ -28,3 +28,5 @@ theorem abs_fopForget (N E Y W: class): $ ab_fits_op (sx_bForget Y W) N E = sx_T
 theorem abs_fopRead (N E D P W: class): $ ab_fits_op (sx_bRead D P W) N E = bool_and (ab_name D) (bool_and (ab_name P) (ab_name W)) $;
 theorem abs_fopWrite (N E D P W: class): $ ab_fits_op (sx_bWrite D P W) N E = bool_and (ab_name D) (bool_and (ab_name P) (ab_name W)) $;
 theorem abs_fopMmap (N E W: class): $ ab_fits_op (sx_bMmap W) N E = ab_name W $;
+theorem abs_fopFdRead (N E D P W: class): $ ab_fits_op (sx_bFdRead D P W) N E = sx_False $;
+theorem abs_fopFdWrite (N E D P W: class): $ ab_fits_op (sx_bFdWrite D P W) N E = sx_False $;
