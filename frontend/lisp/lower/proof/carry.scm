@@ -14,7 +14,7 @@
 		(prefix (only (frontend lisp lower proof acts) F) frontend/lisp/lower/proof/acts:)
 		(prefix (only (frontend lisp lower proof symbols) F) frontend/lisp/lower/proof/symbols:)
 		(prefix (only (frontend lisp lower proof bound) F) frontend/lisp/lower/proof/bound:))
-	(export F)
+	(export F slot-let load-let test-let lift)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/carry"))
 		(import-unit F frontend/lisp/lower/proof/tests:F)
