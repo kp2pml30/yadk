@@ -20,19 +20,19 @@ def cgv_turn (P L G S B U N K: class): wff = $
 def cgv_goes (P L R G S B K J C: class) (.u .n: set): wff = $
   A. u A. n (u e. S /\ cgv_env G n (pAdd B (pMul u8 K)) -> cgr_goes P L R u n (sxd_term J) C) $;
 --| A word is written: that of a name, a number, the name of a block, a `code` value, one of `N` bits
-theorem cgv_put (P L R G S B Y J W: class) (u g k c: set) (hW: $ xSet W $): $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\
+theorem cgv_put (P L R G S B Y J W: class) (u g k c: set) {n a z h b v e y q: set} (hW: $ xSet W $): $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\
   (yb_at g (natv Y) (yb_bv u40) W /\ yb_bits u40 W) -> cgv_goes P L R G (cgv_with S B k W) B (ms k) J c ->
   cgr_goes P L R u g (sxd_term (cg_put Y J)) c $;
-theorem cgv_putNum (P L R G S B Y J: class) (u g k c: set): $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\
+theorem cgv_putNum (P L R G S B Y J: class) (u g k c: set) {n a z h b v e y q r: set}: $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\
   yb_bits u40 (natv Y) -> cgv_goes P L R G (cgv_with S B k (natv Y)) B (ms k) J c ->
   cgr_goes P L R u g (sxd_term (cg_put_num Y J)) c $;
-theorem cgv_putBlock (P L R G S B Y J: class) (u g k c s w j: set): $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\
+theorem cgv_putBlock (P L R G S B Y J: class) (u g k c s w j: set) {n a z h b v e y q r i: set}: $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\
   ((pr (natv Y) (pr s j) e. P /\ pr (natv Y) w e. L) /\ yb_bits u40 w) -> cgv_goes P L R G (cgv_with S B k w) B (ms k) J c ->
   cgr_goes P L R u g (sxd_term (cg_put_block Y J)) c $;
-theorem cgv_putCode (P L R G S B Y J S1: class) (u g k c w: set) (hS: $ xSet S1 $):
+theorem cgv_putCode (P L R G S B Y J S1: class) (u g k c w: set) {n a z h b v e y q r: set} (hS:$ xSet S1 $):
   $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\ (yb_at g (natv Y) (yb_code S1) w /\ yb_bits u40 w) ->
     cgv_goes P L R G (cgv_with S B k w) B (ms k) J c -> cgr_goes P L R u g (sxd_term (cg_put_code Y J)) c $;
-theorem cgv_putZext (P L R G S B Y J N: class) (u g k c w: set) (hN: $ xSet N $): $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\
+theorem cgv_putZext (P L R G S B Y J N: class) (u g k c w: set) {n a z h b v e y q r: set} (hN:$ xSet N $): $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\
   (yb_at g (natv Y) (yb_bv N) w /\ yb_bits N w) -> cgv_goes P L R G (cgv_with S B k w) B (ms k) J c ->
   cgr_goes P L R u g (sxd_term (sx_bLet (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))))))))
     (sx_bZext (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) Y)
