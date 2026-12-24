@@ -15,7 +15,7 @@
 		(import-unit F frontend/lisp/source/machine:F)
 		(import-unit F frontend/sx/source/example:F)
 		(import-unit F logic/nat/peano/logic/cong:F)
-		(define F (congr-lemmas F '((pr 2 #f) (lm_clo 4 #f))))
+		(define F (congr-lemmas F '((lm_clo 4 #f))))
 
 		(define V 'xSetS)
 		(define (wits xs body) (foldr (λ (x body) `(!! opsUse ,(car x) (La1i ,(cadr x)) ,body)) body xs))

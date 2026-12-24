@@ -1,0 +1,8 @@
+import "sim.mm0";
+--| What a program reads of an object: its slot `V` has 1 value, and so has its word
+theorem lz_opSlot (P H M G A I X V: class) (z: set) (hA: $ xSet A $) (hI: $ xSet I $) (hV: $ xSet V $):
+  $ ((xSet H /\ xSet M) /\ (lz_storeOnce H /\ lz_storeOk H)) /\ ((skv_is G A (pr yo_any X) /\ skv_is G I (pr (yb_bv u40) V)) /\ lz_slot H X V z) ->
+    skv_op P (yo_readSlot A I) H M G (pr yo_any z) H M $;
+theorem lz_opWord (P H M G A I X W: class) (hA: $ xSet A $) (hI: $ xSet I $) (hW: $ xSet W $):
+  $ ((xSet H /\ xSet M) /\ (lz_storeOnce H /\ lz_storeOk H)) /\ ((skv_is G A (pr yo_any X) /\ skv_is G I (pr (yb_bv u40) mz)) /\ lz_word H X W) ->
+    skv_op P (yo_readOctets u8 A I) H M G (pr (yb_bv u40) W) H M $;
