@@ -1,14 +1,14 @@
 import "one-run.mm0";
 import "one-program.mm0";
---| `eq?` and `eqv?` are free on equal values that are neither small nor, for `eqv?`, numbers. No state of a run from `x` asks them so
-def lm_asksWell (S: class) (.x .k: set): wff = $ A. x A. k (
-  (S = lm_ap (lm_prim lp_eq) (lp_two x x) k -> lp_small x) /\
-  (S = lm_ap (lm_prim lp_eqv) (lp_two x x) k -> lp_small x \/ lp_isNum x)) $;
-def lm_allAskWell (x .y .s .h: set): wff = $ A. y A. s A. h (lm_gets lp_table x y /\ y = pr s h -> lm_asksWell s) $;
---| For a program that is a text this is all that `lm_allClear` needs. `x` is its start, with any history `h`
-theorem lm_textClear (i p x h: set):
-  $ lm_text i p /\ x = pr (lm_ev p (yb_set mz mz lp_sys) mz) h -> lm_allAskWell x -> lm_allClear lp_table x $;
---| A program that asks `eq?` about equal values and meets both: `(eq? '() '())`
-def lmc_eq: class =
-  $ lm_call (lm_arg (lm_const (lm_prim lp_eq)) (lm_arg (lm_const lm_nil) (lm_arg (lm_const lm_nil) lm_end))) $;
-theorem lmc_eqClear (x h: set): $ x = pr (lm_ev lmc_eq (yb_set mz mz lp_sys) mz) h -> lm_allAskWell x /\ lm_allClear lp_table x $;
+--| The primitives have 1 answer each, and the operations only what the platform chooses
+theorem lm_tablesClear: $ lm_clearTable lp_table /\ lm_clearTable lp_operations $;
+--| In a run of a program that is a text each name has at most 1 value. `x` is its start, with any history `h`
+def lm_textStart (P H X: class): wff = $ X = pr (lm_ev P mz (pr lm_kRun mz)) H $;
+theorem lm_textClear (i p x h: set): $ lm_text i p /\ lm_textStart p h x -> lm_allClear lp_table lp_operations x $;
+--| So 2 runs of a text on this machine differ only by what the platform does, by the message of an error and by giving up. This is
+--| about the machine, which evaluates in a fixed order, not about the language
+theorem lm_textRuns (i p x y z h: set): $ lm_text i p /\ lm_textStart p h x ->
+  lm_gets lp_table lp_operations x y /\ lm_gets lp_table lp_operations x z -> lm_oneRun lp_table lp_operations x y z $;
+theorem lm_textEnds (i p x y z h j k: set): $ lm_text i p /\ lm_textStart p h x ->
+  lm_gets lp_table lp_operations x y /\ lm_gets lp_table lp_operations x z ->
+  y = pr mz j /\ z = pr mz k -> j = k \/ lm_part lp_table lp_operations x y z $;
