@@ -13,6 +13,9 @@ cmd/lispc.sh PROGRAM.scm PROGRAM.wasm && wasmtime PROGRAM.wasm
 cmd/lispc.sh PROGRAM.scm PROGRAM --target amd64 && ./PROGRAM
 ```
 
+What a program has in use at once may take almost 2 GiB on WASM and 64 GiB on amd64; with more it ends with status 2. On amd64 it takes
+128 GiB of addresses at its start, so limit its memory with a cgroup (`systemd-run -p MemoryMax=`), not with `ulimit -v`.
+
 Programs to start from are in `example/lisp/`. The head comment of `lispc.sh` says how to have the compiler that compiled itself do it.
 Its steps, one by one and without the collector:
 
