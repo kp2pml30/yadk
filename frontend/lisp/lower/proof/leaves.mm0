@@ -1,0 +1,11 @@
+import "linked.mm0";
+--| As `lz_goes`, but after at least 1 step. At a state of the relation itself `lz_goes` says nothing, this does
+def lz_leaves (U I T P Y C L H M G K S: class) (.g: set): wff = $ A. g skr_first I T P (lz_sim U P Y C L) H M G K (pr S (pr g g)) $;
+theorem lz_leavesGoes (U I T P Y C L H M G K S: class) (hK: $ xSet K $): $ lz_leaves U I T P Y C L H M G K S -> lz_goes U I T P Y C L H M G K S $;
+--| The 1st step may take the store and the memory for sets
+theorem skr_firstSets (Q: wff) (I T P R H M G K B: class) (h: $ Q /\ (xSet H /\ xSet M) -> skr_first I T P R H M G K B $):
+  $ Q -> skr_first I T P R H M G K B $;
+--| A block that starts with a constant
+theorem lz_leavesConst (U I T P Y C L H M G X N V J S: class) (hX: $ xSet X $) (hN: $ xSet N $) (hV: $ xSet V $) (hJ: $ xSet J $):
+  $ yb_bits N V /\ lz_goes U I T P Y C L H M (yb_set G X (pr (yb_bv N) V)) J S ->
+    lz_leaves U I T P Y C L H M G (yb_let X (yb_const N V) J) S $;

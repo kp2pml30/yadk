@@ -1,0 +1,14 @@
+import "../../push/ops.mm0";
+import "lies.mm0";
+import "entries.mm0";
+import "placed.mm0";
+import "fronts.mm0";
+--| A number that the pass takes is a word
+theorem lz_smallFits (N: class): $ sx_isNat N /\ s_lz_small N = sx_True -> pNat (natv N) /\ paLT (natv N) word_mod64 $;
+--| `P` has the blocks `O` of the list `X` from `I` on, with the places that the pass gives them and the constants `D`
+def lz_sits (P X I D O: class): wff = $ ((sx_isList sxt_LBlock X /\ sx_isNat I) /\ sx_isList sxt_LConst D) /\
+  (s_lz_blocks X I (s_lz_places X I) D = sx_Some O /\ lz_blocksFrom P (natv I) O) $;
+theorem lz_blockAnys3 (K: class): $ yod_block (sx_oBlock s_lz_code K) = pr lz_sig (yod_term K) $;
+theorem lz_sitsPlaced (P X I D O: class): $ lz_sits P X I D O -> lz_placed P (lz_codes (lpd_prog X) (s_lz_places X I)) (lpd_prog X) (s_lz_places X I) $;
+theorem lz_givenOf (D: class): $ sx_isList sxt_LConst D /\ s_lz_small (list_len D) = sx_True -> lz_given (lz_constsOf D) D $;
+theorem lz_noBitsOf (X: class): $ sx_isList sxt_LBlock X -> lz_noBits (lpd_prog X) $;
