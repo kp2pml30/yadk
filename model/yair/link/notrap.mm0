@@ -4,17 +4,17 @@ def yl_clean (T F: class) (.h .e: set): wff = $ A. h A. e (h ec. T /\ io_has h e
 --| By the list `C` no call causes one
 def yl_harmless (C F: class) (.f .e: set): wff = $ A. f A. e (pr f e e. C -> ~ e ec. F) $;
 --| The calls of `Q` with an event in `W`
-def yl_only (Q W: class) (.w .c .x .e: set): class = $ {w | w ec. Q /\ E. c E. x E. e (w = pr c (pr x e) /\ e ec. W)} $;
+def yl_among (Q W: class) (.w .c .x .e: set): class = $ {w | w ec. Q /\ E. c E. x E. e (w = pr c (pr x e) /\ e ec. W)} $;
 --| The pairs of `K` whose history below has no event of `F`
 def yl_free (K F: class) (.w .u .l .e: set): class = $ {w | w ec. K /\ A. u A. l A. e (w = pr u l /\ io_has l e -> ~ e ec. F)} $;
 --| What an implementation proves beside `yl_does` for the calls in `W`: if `F` did not happen before the call, neither it nor what it
 --| calls does an event of `F` before the answer
-def yl_noTrap (P T P2 N Q R K W F: class): wff = $ yl_does P T P2 N (yl_only Q W) R (yl_free K F) $;
+def yl_noTrap (P T P2 N Q R K W F: class): wff = $ yl_does P T P2 N (yl_among Q W) R (yl_free K F) $;
 --| A library that takes any relation in which its own events may be above does so without an event of `F`
 def yl_owns (K Q R: class) (.u .l .e: set): wff = $ A. u A. l A. e (pr u l e. K /\ yl_eventOf Q R e -> pr (pr e u) l e. K) $;
 theorem yl_ownsCause (Q R C: class): $ yl_owns (yl_cause Q R C) Q R $;
 theorem yl_ownsFree (K Q R F: class): $ yl_owns K Q R -> yl_owns (yl_free K F) Q R $;
-theorem yl_doesOnly (P T P2 N Q R K W: class): $ yl_does P T P2 N Q R K -> yl_does P T P2 N (yl_only Q W) R K $;
+theorem yl_doesOnly (P T P2 N Q R K W: class): $ yl_does P T P2 N Q R K -> yl_does P T P2 N (yl_among Q W) R K $;
 --| No run of `T` from `Y` does an event of `F` before it is in `Z`
 def yl_quiet (T Z F Y: class) (.x .y .s .l .e .r: set): wff = $ A. x A. y A. s A. l A. e A. r (
   ((x = Y /\ io_chain x (yl_off (run_step T) Z) y) /\ (y = pr s l /\ ~ y ec. Z)) /\ pr s (pr e r) e. T -> ~ e ec. F) $;

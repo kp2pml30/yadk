@@ -17,28 +17,28 @@
 			#"A. h A. e (h ec. T /\ io_has h e -> ~ e ec. F)")
 		(def F yl_harmless ((C F class) (dummy f e set)) wff
 			#"A. f A. e (pr f e e. C -> ~ e ec. F)")
-		(def F yl_only ((Q W class) (dummy w c x e set)) class
+		(def F yl_among ((Q W class) (dummy w c x e set)) class
 			#"{w | w ec. Q /\ E. c E. x E. e (w = pr c (pr x e) /\ e ec. W)}")
 		(def F yl_free ((K F class) (dummy w u l e set)) class
 			#"{w | w ec. K /\ A. u A. l A. e (w = pr u l /\ io_has l e -> ~ e ec. F)}")
 		(def F yl_noTrap ((P T P2 N Q R K W F class)) wff
-			#"yl_does P T P2 N (yl_only Q W) R (yl_free K F)")
+			#"yl_does P T P2 N (yl_among Q W) R (yl_free K F)")
 		(def F yl_owns ((K Q R class) (dummy u l e set)) wff
 			#"A. u A. l A. e (pr u l e. K /\ yl_eventOf Q R e -> pr (pr e u) l e. K)")
 
 		# The calls in W
-		(theorem F ylOnlyAt ((Q W class) (w set) (bound c x e set)) #"w ec. yl_only Q W <-> w ec. Q /\ E. c E. x E. e (w = pr c (pr x e) /\ e ec. W)"
+		(theorem F ylAmongAt ((Q W class) (w set) (bound c x e set)) #"w ec. yl_among Q W <-> w ec. Q /\ E. c E. x E. e (w = pr c (pr x e) /\ e ec. W)"
 			'(!! mBeta y @ aneqd xClel (!! exeqd c @ !! exeqd x @ !! exeqd e @ aneq1d (Lsyl Teqeq1 (bi2i mSetEq)))))
-		(theorem F ylOnlyI ((Q W X class) (c e set) (hX #"xSet X")) #"pr c (pr X e) e. Q /\ e ec. W -> pr c (pr X e) e. yl_only Q W"
+		(theorem F ylAmongI ((Q W X class) (c e set) (hX #"xSet X")) #"pr c (pr X e) e. Q /\ e ec. W -> pr c (pr X e) e. yl_among Q W"
 			(named (wits `((w1 ,(pS V 'hX V)))
-				`(Lsyl (!! ylMemR w1) (iand anr (Lsyl (bi2i (!! ylOnlyAt c1 x1 e1)) (iand (Lsyl ylMem (iand anr ,(fst (up 1))))
+				`(Lsyl (!! ylMemR w1) (iand anr (Lsyl (bi2i (!! ylAmongAt c1 x1 e1)) (iand (Lsyl ylMem (iand anr ,(fst (up 1))))
 					,(put-as 'c1 V (put-as 'x1 'hX (put-as 'e1 V
 						`(iand (mEqTrd ,(at 4 1) ,(sym (cong2 (at 4 2) (cong2 (at 4 3) (at 4 4))))) (mpbird (Lsyl xClel ,(set-eq (at 4 4))) ,(snd (up 4))))))))))))))
-		(theorem F ylOnlyK ((Q W A class) (bound w set) (hA #"xSet A")) #"A e. yl_only Q W -> A e. Q"
-			(named (wits '((w hA)) `(Lsyl (!! ylMemR w) (iand anr (Lsyl anl (Lsyl (bi1i (!! ylOnlyAt c1 x1 e1)) (Lsyl ylMem (iand anr anl)))))))))
-		(theorem F ylOnlyW ((Q W X class) (c e set) (hX #"xSet X")) #"pr c (pr X e) e. yl_only Q W -> e ec. W"
+		(theorem F ylAmongK ((Q W A class) (bound w set) (hA #"xSet A")) #"A e. yl_among Q W -> A e. Q"
+			(named (wits '((w hA)) `(Lsyl (!! ylMemR w) (iand anr (Lsyl anl (Lsyl (bi1i (!! ylAmongAt c1 x1 e1)) (Lsyl ylMem (iand anr anl)))))))))
+		(theorem F ylAmongW ((Q W X class) (c e set) (hX #"xSet X")) #"pr c (pr X e) e. yl_among Q W -> e ec. W"
 			(named (wits `((w1 ,(pS V 'hX V)))
-				(uses '(c1 x1 e1) '(Lsyl anr (Lsyl (bi1i (!! ylOnlyAt c1 x1 e1)) (Lsyl ylMem (iand anr anl))))
+				(uses '(c1 x1 e1) '(Lsyl anr (Lsyl (bi1i (!! ylAmongAt c1 x1 e1)) (Lsyl ylMem (iand anr anl))))
 					`(mpbird (Lsyl xClel ,(set-eq (snd (inj 'hX V V V (snd (inj V (list 'xSetP 'hX V) V (vars 2) (tr2 (at 2 1) (fst 'anr)))))))) ,(snd 'anr))))))
 
 		# The pairs without an event of F
@@ -87,9 +87,9 @@
 				(Lsyl (ylOwnsE xSetS) (iand anl (iand (Lsyl (ylFreeK xSetS) ,(fst 'anr)) ,(snd 'anr))))
 				(!! iald e1 (exp (Lsyl (ylFreeE xSetS) (iand ,(fst (snd 'anl)) anr))))))))))))
 		(define names '(b1 c1 h1 m1 g1 j1 e1 u1 l1 s1))
-		(theorem F pub yl_doesOnly ((P T P2 N Q R K W class)) #"yl_does P T P2 N Q R K -> yl_does P T P2 N (yl_only Q W) R K"
+		(theorem F pub yl_doesOnly ((P T P2 N Q R K W class)) #"yl_does P T P2 N Q R K -> yl_does P T P2 N (yl_among Q W) R K"
 			(named (foldr (λ (x p) `(!! iald ,x ,p))
-				(let ((p '(Lsyl anl Lid)) (h (λ (q) `(iand (iand (iand ,(fst (fst (fst q))) (iand (Lsyl (!! ylOnlyK w (xSetP ,V (xSetP ,at-set ,V))) ,(fst (snd (fst (fst q))))) ,(snd (snd (fst (fst q)))))) ,(snd (fst q))) ,(snd q)))))
+				(let ((p '(Lsyl anl Lid)) (h (λ (q) `(iand (iand (iand ,(fst (fst (fst q))) (iand (Lsyl (!! ylAmongK w (xSetP ,V (xSetP ,at-set ,V))) ,(fst (snd (fst (fst q))))) ,(snd (snd (fst (fst q)))))) ,(snd (fst q))) ,(snd q)))))
 					`(exp (Lmpd ,(h 'anr) ,(all-of names 'anl))))
 				names)))
 
@@ -113,7 +113,7 @@
 				" -> yl_quiet T (yl_answers P R (yl_free K F) c h m g (pr e u)) F (pr s l)")
 			(let*
 				((call (λ (d) (snd (up d)))) (run (λ (d) (fst (at d 1))))
-					(does `(iand ,(fst (fst (up 5))) (iand (iand (iand ,(fst (fst (fst (call 5)))) (iand (Lsyl (ylOnlyI ,at-set) ,(fst (snd (fst (fst (call 5)))))) ,(snd (snd (fst (fst (call 5))))))) ,(snd (fst (call 5)))) ,(snd (call 5)))))
+					(does `(iand ,(fst (fst (up 5))) (iand (iand (iand ,(fst (fst (fst (call 5)))) (iand (Lsyl (ylAmongI ,at-set) ,(fst (snd (fst (fst (call 5)))))) ,(snd (snd (fst (fst (call 5))))))) ,(snd (fst (call 5)))) ,(snd (call 5)))))
 					# the event is in the history L, equal to k by EQ, of a pair with U that IN has in 4 + D
 					(no (λ (d u eq in) `(Lsyl (ylFreeE ,u) (iand ,in (mpbird (Lsyl ioHasH ,eq) (Lsyl ioHasHere ,(at (+ 4 d) 3))))))))
 				(named (foldr (λ (x p) `(!! iald ,x ,p))

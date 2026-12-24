@@ -291,7 +291,6 @@
 		(theorem F ylNoOr ((F E class) (x set)) #"~ x ec. yl_or F E -> ~ x ec. F /\ ~ x ec. E" '(iand (con3 (Lsyl (bi2i ylOrC) orl)) (con3 (Lsyl (bi2i ylOrC) orr))))
 		(theorem F ylByFree ((K Q R C O S F E U class) (r x set) (hU #"xSet U")) #"pr U r e. yl_free K (yl_or F E) /\ ylBy Q R C O S F r x -> ~ x ec. F"
 			(named (el 'anr (el-or (leaf `(Lsyl anl (Lsyl ylNoOr (Lsyl (ylFreeE hU) (iand ,(fst (up 1)) ,(fst 'anr)))))) (el-ex '(d) (leaf (snd (snd 'anr))))))))
-		(theorem F ylOnlyE ((Q W class) (w set)) #"w ec. yl_only Q W -> w ec. Q" (named '(Lsyl anl (bi1i (!! ylOnlyAt c1 x1 e1)))))
 
 		# 1 event more below, before the answer
 		(theorem F ylAddLow ((A B Q1 R1 C1 N X Q R C M Y O S W F E class) (e u r x l k set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
@@ -370,7 +369,7 @@
 											(iand
 												(iand (iand ,(fst (fst (call 6))) (iand ,(fun 6) ,(enters 6)))
 													(iand
-														(Lsyl (ylOnlyI ,at-set) (iand ,(snd (fst (call 6))) ,(split `(sylc (ylCallIn ,at-set) ,h-calls ,(snd (fst (call 6)))) 'anr
+														(Lsyl (ylAmongI ,at-set) (iand ,(snd (fst (call 6))) ,(split `(sylc (ylCallIn ,at-set) ,h-calls ,(snd (fst (call 6)))) 'anr
 															`(sylc absurd (Lsyl anr (Lsyl ylNoOr (Lsyl (ylFreeE ,(pS V nil-set)) (iand ,(kept (at 7 6)) (Lsyl ioHasHere ,(at 7 4)))))) anr))))
 														(Lsyl ylCallReady (iand (iand ,h-names ,(defined 'anr)) ,(snd (call 6))))))
 												(iand (La1i ylFreeNils) (Lsyl ylFreeOne ,(at 6 3))))
@@ -507,10 +506,10 @@
 		(theorem F ylBaStart ((A B P2 N1 Q1 R1 C1 N X Q R C M Y O S V F E class) (u l y set) (bound b c h m g j e s set)
 				(names #"yl_names A B N X Q R M Y O S") (only #"ylOnly B N") (plain #"yl_plain P2")
 				(upper #"yl_noTrap (yl_up A N M) (yl_upStep A N X Q R M Y O S) P2 N1 Q1 R1 (yl_cause Q1 R1 C1) V (yl_or F E)"))
-			(str "((((pr b (pr (yb_types g) c) e. N1 /\\ (yl_fun g /\\ yo_enters P2 b g j)) /\\ (pr c (pr (yl_at h m g) e) e. yl_only Q1 V /\\ yl_ready (yl_lo A B M) R1 c (pr h m) g)) /\\ pr u l e. " Kf ") /\\ s = yo_state h m g j) /\\ y = pr s l -> yl_eventOf Q1 R1 e /\\ " (JA 'y))
+			(str "((((pr b (pr (yb_types g) c) e. N1 /\\ (yl_fun g /\\ yo_enters P2 b g j)) /\\ (pr c (pr (yl_at h m g) e) e. yl_among Q1 V /\\ yl_ready (yl_lo A B M) R1 c (pr h m) g)) /\\ pr u l e. " Kf ") /\\ s = yo_state h m g j) /\\ y = pr s l -> yl_eventOf Q1 R1 e /\\ " (JA 'y))
 			(named
 				(let*
-					((base (λ (n) (fst (up n)))) (call (λ (n) (fst (fst (base n))))) (event (λ (n) `(Lsyl (ylEvQ ,at-set) (Lsyl (!! ylOnlyK w1 (xSetP ,V (xSetP ,at-set ,V))) ,(fst (snd (call n))))))) (fun (λ (n) (fst (snd (fst (call n)))))) (enters (λ (n) (snd (snd (fst (call n)))))))
+					((base (λ (n) (fst (up n)))) (call (λ (n) (fst (fst (base n))))) (event (λ (n) `(Lsyl (ylEvQ ,at-set) (Lsyl (!! ylAmongK w1 (xSetP ,V (xSetP ,at-set ,V))) ,(fst (snd (call n))))))) (fun (λ (n) (fst (snd (fst (call n)))))) (enters (λ (n) (snd (snd (fst (call n)))))))
 					`(iand ,(event 0)
 						,(note
 							`(Lsyl (!! ylDoes0 b c h m g j e s) (iand (La1i upper) (iand
@@ -550,13 +549,13 @@
 		(theorem F ylFreeTo ((P T P2 N Q R K class)) #"yl_does P T P2 N Q R K -> yl_noTrap P T P2 N Q R K ylEvery mz" `(Lsyl (bi2i ,(free-of 'ylFreeMz)) yl_doesOnly))
 		(theorem F ylFreeTo2 ((P T P2 N Q R K class)) #"yl_does P T P2 N Q R K -> yl_noTrap P T P2 N Q R K ylEvery (yl_or mz mz)"
 			`(Lsyl (bi2i ,(free-of '(ax_mp ylOrMz (Lsyl (mEqTrd Lid (La1i ylFreeMz)) ylFreeC)))) yl_doesOnly))
-		(theorem F ylOnlyAll ((P T P2 N Q R K class)) #"yl_does P T P2 N (yl_only Q ylEvery) R K -> yl_does P T P2 N Q R K"
+		(theorem F ylAmongAll ((P T P2 N Q R K class)) #"yl_does P T P2 N (yl_among Q ylEvery) R K -> yl_does P T P2 N Q R K"
 			(let ((names '(b1 c1 h1 m1 g1 j1 e1 u1 l1 s1)) (q 'anr))
 				(named (foldr (λ (x p) `(!! iald ,x ,p))
-					`(exp (Lmpd (iand (iand (iand ,(fst (fst (fst q))) (iand (Lsyl (ylOnlyI ,at-set) (iand ,(fst (snd (fst (fst q)))) (La1i ylEveryIn))) ,(snd (snd (fst (fst q)))))) ,(snd (fst q))) ,(snd q))
+					`(exp (Lmpd (iand (iand (iand ,(fst (fst (fst q))) (iand (Lsyl (ylAmongI ,at-set) (iand ,(fst (snd (fst (fst q)))) (La1i ylEveryIn))) ,(snd (snd (fst (fst q)))))) ,(snd (fst q))) ,(snd q))
 						,(all-of names 'anl)))
 					names))))
-		(theorem F ylFreeFrom ((P T P2 N Q R K class)) #"yl_noTrap P T P2 N Q R K ylEvery mz -> yl_does P T P2 N Q R K" `(Lsyl ylOnlyAll (bi1i ,(free-of 'ylFreeMz))))
+		(theorem F ylFreeFrom ((P T P2 N Q R K class)) #"yl_noTrap P T P2 N Q R K ylEvery mz -> yl_does P T P2 N Q R K" `(Lsyl ylAmongAll (bi1i ,(free-of 'ylFreeMz))))
 		(theorem F pub yl_doesBelow ((A B P2 N1 Q1 R1 C1 N X Q R C M Y O S class) (bound b s c set)
 				(names #"yl_names A B N X Q R M Y O S") (only #"A. b (yl_has B b -> E. s E. c pr b (pr s c) e. N)") (plain #"yl_plain P2")
 				(own1 #"yl_ownEvents Q1 R1 (yl_or Q O) (yl_or R S)") (own2 #"yl_ownEvents Q R O S")
