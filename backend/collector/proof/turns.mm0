@@ -40,17 +40,18 @@ def cgm_copying (M W L C A I F O P T E X Y S G J V N H Q R K Z: class) (.u .r .x
 def cgm_place (I F B X Y H Q D R K Z: class): wff = $ cgc_fills Z R /\ (
   (cgc_hole I F X Y H Q R K Z /\ D = X) \/
   ((Q = D /\ Y = mz) /\ (obl_within D (pAdd (pMul u8 R) u8) B u10000 /\ (H = mz /\ K = mz)))) $;
+def cgm_words (T G: class) (.j: set): wff = $ E. j (pNat j /\ pAdd T (pMul u8 j) = G) $;
 --| `s` is where copies go on, by the map `f`; `n` words are left
 def cgm_sweepAt (M W L C A I B O P T E X Y S J V N H Q D R K Z u s x y n: class) (.w .f .j: set): wff = $ E. w E. f E. j (
   ((cgm_both M W O P T E D (pAdd (pMul u8 R) u8) u w /\ (cgc_inv w L C A I f O P T E X Y S s /\ cgc_sent w L f J V N)) /\
     cgm_place I f B X Y H Q D R K Z) /\
-  ((cgc_sweep w L A f Q D Z j /\ pNat j) /\ ((pAdd Q (pMul u8 j) = x /\ pAdd D (pMul u8 j) = y) /\ pAdd j n = R))) $;
+  ((cgc_sweep w L A f Q D Z j /\ pNat j) /\ ((pAdd Q (pMul u8 j) = x /\ pAdd D (pMul u8 j) = y) /\ (pAdd j n = R /\ cgm_words T s)))) $;
 def cgm_sweeping (M W L C A I B O P T E X Y S J V N H Q D R K Z: class) (.u .r .s .p .x .q .y .n: set): class = $
   relationClass u r (r e. relationClass s p (p e. relationClass x q (q e. relationClass y n (
     cgm_sweepAt M W L C A I B O P T E X Y S J V N H Q D R K Z u s x y n)))) $;
 --| Between 2 copies: the next one is at `x`, and there is room for at most `n` words from there on. No copy is without a word
 def cgm_scanAt (M W L C A I O P T E J V N u x s n: class) (.w .f: set): wff = $ E. w E. f (
-  cgm_going M W L C A I f O P T E x mz x s J V N u w /\ (pNat n /\ ~ paLT (pAdd x (pMul u8 n)) E)) $;
+  cgm_going M W L C A I f O P T E x mz x s J V N u w /\ ((pNat n /\ cgm_words T s) /\ ~ paLT (pAdd x (pMul u8 n)) E)) $;
 def cgm_scanning (M W L C A I O P T E J V N: class) (.u .r .x .q .s .n: set): class = $ relationClass u r (r e.
   relationClass x q (q e. relationClass s n (cgm_scanAt M W L C A I O P T E J V N u x s n))) $;
 --| A tuple of a class is one that its body says. The last part may be any set, as 0 or a successor

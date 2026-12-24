@@ -1,0 +1,23 @@
+import "sweeping.mm0";
+import "copying.mm0";
+import "scan.mm0";
+import "ends.mm0";
+--| The run goes on behind the scan, at the block that makes the old half 0, with all copies whole up to `s`. `P0`, `L0`, `R0` and `N0`
+--| are the program, its layout, the relation and the number of the collector
+def cgm_scanThen (P0 L0 R0 N0 M W L C A I B O P T E J V N K: class) (.u .s .w .f: set): wff = $ A. u A. s (
+  E. w E. f (cgm_going M W L C A I f O P T E s mz s s J V N u w /\ cgm_words T s) ->
+    cgr_ok P0 L0 R0 (natv (nat_add N0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) u (sxd_from1 (cgr_w P (cgr_w B (cgr_w s (cgr_w O mz))))) K) $;
+--| The roots, `N` words at `J` in the page
+def cgm_rooted (B O P T E J V N: class): wff = $ cgm_sides B O P T E /\ ((pNat N /\ cgc_fills V N) /\ obl_within J (pMul u8 N) B u10000) $;
+--| At the end of the scan the word at `Q`, behind the old objects, becomes 0: `W2` is `W` with that
+theorem cgm_scanStops (P0 L0 R0 N0 M W W2 L C A I B O P T E J V N Q: class) (b: set):
+  $ (cgm_rooted B O P T E J V N /\ ((cgc_word W B O /\ cgc_word W Q B) /\
+      ((pNat Q /\ ~ paLT Q P) /\ (cgc_off Q u8 T E /\ mem_raw_storeRel W Q u8 mz W2)))) /\
+    cgm_scanThen P0 L0 R0 N0 M W2 L C A I B O P T E J V N b ->
+  cgr_scanStops P0 L0 R0 N0 P Q (cgm_scanning M W L C A I O P T E J V N) b $;
+--| A round fills 1 copy: its slots, its counts and its octets
+theorem cgm_scanTurns (P0 L0 R0 N0 C M W L A I B O P T E J V N Q: class) (b: set) (hQ: $ xSet Q $):
+  $ ((cgr_has P0 L0 N0 (natv (nat_add N0 (sx_B1 sx_Z))) (cg_slots C N0) /\
+        cgr_has P0 L0 N0 (natv (nat_add N0 (sx_B0 (sx_B1 sx_Z)))) (cg_octets N0)) /\ (sx_isNat C /\ yb_bits u40 (natv C))) /\
+      cgm_rooted B O P T E J V N ->
+    cgr_scanTurns P0 L0 R0 N0 P Q (cgm_scanning M W L (natv C) A I O P T E J V N) b $;
