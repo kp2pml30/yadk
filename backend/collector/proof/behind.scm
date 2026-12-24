@@ -5,7 +5,7 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat)
 		(backend object proof tac)
-		(only (backend object proof simtac) mps congr elim)
+		(only (backend object proof simtac) mps elim)
 		(prefix (only (backend collector proof launched) F) backend/collector/proof/launched:)
 		(prefix (only (backend collector proof others) F) backend/collector/proof/others:))
 	(export F)
