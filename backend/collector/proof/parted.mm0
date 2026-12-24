@@ -1,0 +1,15 @@
+import "outside.mm0";
+--| What the memory `W` has at the places in `K`; and all places that are not in `K`
+def cgd_part (W K: class) (.i .b: set): class = $ relationClass i b (bytes_at W i b /\ i e. K) $;
+def cgd_rest (K: class) (.i: set): class = $ {i | ~ i e. K} $;
+theorem cgd_partAt (W K: class) (i b: set): $ bytes_at (cgd_part W K) i b <-> bytes_at W i b /\ i e. K $;
+theorem cgd_restAt (K: class) (i: set): $ i e. cgd_rest K <-> ~ i e. K $;
+theorem cgd_partSet (W K: class) (hW: $ xSet W $): $ xSet (cgd_part W K) $;
+--| The part `K` of `W` stays in `W`, all else goes to the memory `M` beside it
+def cgd_over (K W: class) (.i .b: set): wff = $ A. i (i e. K -> E. b bytes_at W i b) $;
+theorem cgd_splitPart (N M W K: class): $ obl_split N M W /\ cgd_over K W -> obl_split N (cgd_part N (cgd_rest K)) (cgd_part W K) $;
+theorem cgd_splitRest (N M W K: class): $ obl_split N M W /\ cgd_over K W -> obl_split (cgd_part N (cgd_rest K)) M (cgd_part W (cgd_rest K)) $;
+--| A window in `K` is in the part as in `W`
+def cgd_within (Q N K: class) (.i: set): wff = $ A. i (seq_win Q N i -> i e. K) $;
+theorem cgd_partSlice (W Q N K: class): $ cgd_within Q N K -> bytes_slice (cgd_part W K) Q N = bytes_slice W Q N $;
+theorem cgd_partUnder (W K: class): $ obl_under W -> obl_under (cgd_part W K) $;
