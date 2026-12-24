@@ -17,7 +17,6 @@
 		(define V 'xSetS)
 
 		(define new-text #"(lz_grows H G /\ ~ E. v pr o v e. H) /\ A. a A. v (pr a v e. G -> a = o \/ pr a v e. H)")
-		(def F lz_newIn ((H G class) (o set) (dummy a v set)) wff new-text)
 		(theorem F lzNewE ((H G class) (o set) (bound a v set)) (str "lz_newIn H G o -> " new-text) 'Lid)
 		(theorem F lzNewI ((H G class) (o set) (bound a v set)) (str new-text " -> lz_newIn H G o") 'Lid)
 		(theorem F lzNewC ((H G I class) (o set)) #"G = I -> (lz_newIn H G o <-> lz_newIn H I o)" (proof (by congr)))
