@@ -1,5 +1,7 @@
 import "copy.mm0";
+import "../../object/proof/counts.mm0";
+import "../../object/proof/zeros.mm0";
 --| The old half becomes 0 word by word, and the objects of the new one, from `T` to `G`, are as they were
 theorem cgc_zeroNext (U Q J U2: class): $ obl_space U Q J -> mem_raw_storeRel U (pAdd Q J) u8 mz U2 -> obl_space U2 Q (pAdd J u8) $;
-theorem cgc_restStore (U L C A I T G Q H U2: class): $ cgc_rest U L C A I T G -> pNat Q /\ cgc_off Q u8 T G ->
+theorem cgc_restStore (U L C A I T G Q H U2: class): $ cgc_rest U L C A I T G -> (pNat Q /\ (pNat T /\ pNat G)) /\ cgc_off Q u8 T G ->
   mem_raw_storeRel U Q u8 H U2 -> cgc_rest U2 L C A I T G $;
