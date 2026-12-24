@@ -11,12 +11,12 @@
 		(mm0 env)
 		(only (frontend sx text terms) up at fst snd tr tr2 sym el el-ex leaf nat suc lt ne num-set refl cases* down downs)
 		(only (logic word lia) lia-add lia-mul)
-		(prefix (only (frontend lisp source ground) F) frontend/lisp/source/ground:)
+		(prefix (only (frontend lisp source facts) F) frontend/lisp/source/facts:)
 		(prefix (only (frontend sx text unique) F) frontend/sx/text/unique:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/source/decide"))
-		(import-unit F frontend/lisp/source/ground:F)
+		(import-unit F frontend/lisp/source/facts:F)
 		(import-unit F frontend/sx/text/unique:F)
 		(theorem F ldLow ((A B C class) (na #"pNat A") (nb #"pNat B") (l #"paLT A (ms B)")) #"pNat C -> paLT B (ms C) -> paLT A (ms C)"
 			(proof (by lia :cert ((1 1) (0 1)))))
@@ -610,7 +610,6 @@
 														goal))))))
 								(if (car r) (values (cdr r) #false) (values #false (str "no proof in this case: " (cdr r))))))))))
 
-		(theorem F ldDecimal ((C V class)) #"pNat C /\ sxt_digit lr_ten C V -> sxt_decimal C" (proof (by decide)))
 		(theorem F ldHex ((C V class)) #"pNat C /\ sxt_digit u10 C V -> sxt_decimal C \/ (sxt_from sxt_a C sxt_f \/ sxt_from sxt_cA C sxt_cF)" (proof (by decide)))
 		(theorem F ldDigitFun ((B C D V W class)) #"(pNat C /\ C = D) /\ (sxt_digit B C V /\ sxt_digit B D W) -> V = W"
 			`(Lsyl sxuDigitFun (iand (iand (Lsyl ws_natSet ,(fst 'anl)) ,(fst 'anr)) (mpbird (Lsyl sxrDigitC (iand (iand ,refl ,(snd 'anl)) ,refl)) ,(snd 'anr)))))))

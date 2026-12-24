@@ -5,20 +5,19 @@
 		(core mm1)
 		(frontend sx text terms)
 		(only (frontend lisp source steps) wits)
-		(prefix (only (frontend lisp source steps) F) frontend/lisp/source/steps:)
+		(prefix (only (frontend lisp source facts) F) frontend/lisp/source/facts:)
 		(prefix (only (frontend lisp source text) F) frontend/lisp/source/text:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/source/names"))
 		(import-unit F frontend/lisp/source/text:F)
-		(import-unit F frontend/lisp/source/steps:F)
+		(import-unit F frontend/lisp/source/facts:F)
 		(define (closed p) `(ax_mp tru ,p))
 
 		# -- Congruences
 		(theorem F lnAddC ((T N U M class)) #"T = U /\ N = M -> lt_add T N = lt_add U M" (proof (by congr)))
 		(theorem F lnBothC ((S T U V class)) #"S = U /\ T = V -> lt_both S T = lt_both U V" (proof (by congr)))
 		(theorem F lnNamesC ((R S class)) #"R = S -> lt_names R = lt_names S" (proof (by congr)))
-		(theorem F lnInC ((A B S T class)) #"A = B /\ S = T -> (A e. S <-> B e. T)" (proof (by congr)))
 		(theorem F lnSymbolC ((A B class)) #"A = B -> (lt_isSymbol A <-> lt_isSymbol B)" (proof (by congr)))
 		(theorem F lnPairC ((A B class)) #"A = B -> (lt_isPair A <-> lt_isPair B)" (proof (by congr)))
 		(theorem F lnLamC ((A B class)) #"A = B -> (lt_isLam A <-> lt_isLam B)" (proof (by congr)))

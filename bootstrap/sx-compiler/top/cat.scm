@@ -22,5 +22,5 @@
 			`(!! opsUse v (La1i slk_valSet)
 				(mpbid (Lsyl srdGivesC (iand ,refl anr)) (mpbird (Lsyl cat_prog_gives anl) anr))))
 		(theorem F pub cat_correct ((T E class) (bound x d i set))
-			#"(sx_isList abs_byte T /\ sxv_main T = sx_ok E) /\ (sxt_text (sxd_bytes T) d /\ ex_program d = sx_Some cat_prog) -> refines (elf_traces (sxd_bytes E)) (io_traces i (slk_out x (cat_main x) i))"
+			#"(sx_isList abs_byte T /\ sxv_main T = sx_ok E) /\ (sxt_text (sxd_bytes T) d /\ ex_program d = sx_Some cat_prog) -> refines (elf_regTraces (sxd_bytes E)) (io_traces i (slk_out x (cat_main x) i))"
 			'(slk_correct cat_io catGives cat_res))))

@@ -14,6 +14,7 @@ fail() { echo "sx-text: $*" >&2; exit 1; }
 "$lisp" -I . -I elab frontend/sx/text/export/mm0.scm
 "$lisp" -I . -I elab frontend/sx/baseline/export/mm0.scm
 "$lisp" -I . -I elab frontend/sx/link/mm0.scm
+"$lisp" -I . -I elab frontend/lisp/push/export/mm0.scm
 "$lisp" -I . elab/tests/sx-text/cases.scm
 
 grep -rno '^[[:space:]]*(define-sx [a-z0-9-]*' --include='*.scm' backend bootstrap/arena bootstrap/sx bootstrap/sx-compiler cmd elab \

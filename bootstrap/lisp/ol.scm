@@ -147,7 +147,7 @@ accidental dependencies.
       (let ((result (load-file loader env path)))
          (if cache
             (cache-sweep (make-cache (sys-fs (make-sys #n #false #false)) cache)
-               '(("lisp" "library") ("lisp" "library-head")) "YA_LISP_CACHE_MIB"))
+               '(("lisp" "library") ("lisp" "library-head")) "YA_LISP_CACHE_MIB" 4096))
          result))
    (success (load-program)
       ((ok value env)

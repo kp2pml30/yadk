@@ -7,7 +7,7 @@
 		(only (frontend sx source tac) tset meet clashed at-of tcong)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (frontend sx source forms) F) frontend/sx/source/forms:)
-		(only (frontend lisp source steps) wits)
+		(only (frontend lisp source steps) wits word)
 		(prefix (only (frontend lisp source steps) F) frontend/lisp/source/steps:))
 	(export F)
 	(begin
@@ -20,10 +20,10 @@
 
 		# -- No state is stuck
 		(theorem F lmSeqC ((A B C D class)) #"A = C /\ B = D -> (bytes_seq A B <-> bytes_seq C D)" (proof (by congr)))
-		(def F local lmGoes ((P class) (s set) (dummy f u set)) wff #"E. f E. u lm_go P s f u")
-		(theorem F lmCan ((P class) (s set) (bound p set)) #"~ s = mz -> E. p pr s p e. lm_step P"
+		(def F local lmGoes ((P O class) (s set) (dummy f u set)) wff #"E. f E. u lm_go P O s f u")
+		(theorem F lmCan ((P O class) (s set) (bound p set)) #"~ s = mz -> E. p pr s p e. lm_step P O"
 			(let ((step (λ (go) `(sylc xElL (sylc xPairEq ,refl ,(sym 'anr)) (mpbird (Lsyl (lmStepAt xSetS) ,refl) ,go)))))
-				(with-dummies (d1 d2) (cases* '(La1i (! em (lmGoes P s)))
+				(with-dummies (d1 d2) (cases* '(La1i (! em (lmGoes P O s)))
 					(el 'anr (el-ex '(f u) (leaf `(!! xPut p (xSetP xSetS xSetS) ,(step `(orld ,(at 2 1)))))))
 					(wits `((e ,(tset '(1 . 0))) (t ,(num-set 0)) (m ,(num-set 0)) (n ,(num-set 0)))
 						`(!! xPut p (xSetP xSetS xSetS)
@@ -32,12 +32,12 @@
 										,(ex '(m n) `(iand (mpbird (Lsyl lmSeqC (iand ,(at 6 4) ,(at 6 5))) (La1i bytes_emptySeq))
 												,(to (at 6 2) `(sylc xPairEq ,refl ,(at 6 4)))))
 										,(at 6 3)))))))))))
-		(theorem F pub lm_noUb ((P class) (s set)) #"~ run_ub (lm_step P) s"
+		(theorem F pub lm_noUb ((P O class) (s set)) #"~ run_ub (lm_step P O) s"
 			'(ax_mp (sylc absurd anr (Lsyl (!! lmCan p) anl)) inot))
-		(theorem F lmBadStuck ((P class) (s set)) #"s = lm_ap lm_nil lm_nil mz -> ~ lmGoes P s"
+		(theorem F lmBadStuck ((P O class) (s set)) #"s = lm_ap lm_nil lm_nil mz -> ~ lmGoes P O s"
 			`(Lsyl inot (Lcom12 ,(el-ex '(f u) '(Lcom12 (exp lmBadGo))))))
-		(theorem F pub lme_error ((P class) (e t set) (bound m n set))
-			#"pr (lm_ap lm_nil lm_nil mz) (pr e t) e. lm_step P <-> E. m E. n (bytes_seq m n /\ e = lm_err m) /\ t = mz"
+		(theorem F pub lme_error ((P O class) (e t set) (bound m n set))
+			#"pr (lm_ap lm_nil lm_nil mz) (pr e t) e. lm_step P O <-> E. m E. n (bytes_seq m n /\ e = lm_err m) /\ t = mz"
 			(lets ((st (tset '(2 (0 . 0) (0 . 0) . 0))) (bad (λ (d) `(Lsyl lmBadGo (iand (Lsyl anr ,(up d)) anr)))))
 				(with-dummies (d1 d2 d3 d4) `(ax_mp tru (!! opsUse s (La1i ,st)
 					(bitrd (Lsyl (lmStepAt ,st) anr)
@@ -157,7 +157,8 @@
 								((4) (cons (by 'lmIf (car x) (cadr x) (cddr x) g k) `(0 ,(car x) ,g (1 ,(cadr x) ,(cddr x) . ,g) . ,k)))
 								((5) (cons (by 'lmCall x g k) `(0 ,x ,g (0 . 0) . ,k)))
 								((6) (cons (by 'lmEnd g k) `(1 ,(one '(0 . 0)) . ,k)))
-								(else (cons (by 'lmArg (car x) (cdr x) g k) `(0 ,(car x) ,g (2 ,(cdr x) . ,g) . ,k))))))
+								((7) (cons (by 'lmArg (car x) (cdr x) g k) `(0 ,(car x) ,g (2 ,(cdr x) . ,g) . ,k)))
+								(else (cons (by 'lmSeq (car x) (cdr x) g k) `(0 ,(car x) ,g (5 ,(cdr x) . ,g) . ,k))))))
 					((1)
 						(lets ((v (cadr a)) (c (caddr s)) (k (cdddr s)) (x (cdr c)))
 							(case (car c)
@@ -168,16 +169,22 @@
 										(cons (append (by 'lmTrue v (car x) (cadr x) (cddr x) k) (list `(mt ,(clashed (meet v '(1 . 0) 'Lid)) ,(ne 0 1))))
 											`(0 ,(car x) ,(cddr x) . ,k))))
 								((2) (cons (by 'lmRtArg v (car x) (cdr x) k) `(0 ,(car x) ,(cdr x) (3 . ,v) . ,k)))
-								(else (cons (by 'lmRtRest x v k) `(1 ,(one `(2 ,x . ,v)) . ,k))))))
+								((3) (cons (by 'lmRtRest x v k) `(1 ,(one `(2 ,x . ,v)) . ,k)))
+								((5) (cons (by 'lmRtSeq v (car x) (cdr x) k) `(0 ,(car x) ,(cdr x) . ,k)))
+								((7) (cons (by 'lmRtThen v x k) `(2 ,x ,(one v) (6 . 0) . ,k)))
+								# the runner, for `pure` and `bind`
+								(else
+									(let ((x (cddr v)))
+										(if (equal? (cadr v) (word "pure"))
+											(cons (by 'lmRunPure x k) `(1 ,(one x) . ,k))
+											(cons (by 'lmRunBind (cadr x) (cddr x) k) `(1 ,(one (cadr x)) (6 . 0) (7 . ,(cddr x)) . ,k))))))))
+					# a call of a closure with 1 parameter
 					(else
-						(lets ((as (caddr s)) (k (cdddr s)) (x (cdr a)))
-							(case (car a)
-								((3)
-									(lets ((q (caar x)) (b (cdar x)) (r (cadr x)) (g (cddr x)) (e (rec-env r g)) (h (set-env e (cadr q) (cadr as))))
-										(cons (append '(!! lmClo h1) (append (map tset (list q b r g as k h)) (list `(lmBind1 ,(tset (cadr q)) ,(tset (cadr as)) ,(tset e)))))
-											`(0 ,b ,h . ,k))))
-								((4) (cons (by 'lmCont x as k) `(1 ,as . ,x)))
-								(else (cons (by 'lmCallcc (cadr as) k) `(2 ,(cadr as) ,(one `(4 . ,k)) . ,k)))))))))
+						(lets
+							((as (caddr s)) (k (cdddr s)) (x (cdr a)) (q (caar x)) (b (cdar x)) (r (cadr x)) (g (cddr x)) (e (rec-env r g))
+								(h (set-env e (cadr q) (cadr as))))
+							(cons (append '(!! lmClo h1) (append (map tset (list q b r g as k h)) (list `(lmBind1 ,(tset (cadr q)) ,(tset (cadr as)) ,(tset e)))))
+								`(0 ,b ,h . ,k)))))))
 		# From t = <1, (v), 0>: `sm_ends` of the state S says that v is W
 		(define (run s)
 			(if (and (= (car s) 1) (equal? (cddr s) 0))
@@ -186,9 +193,10 @@
 						(ibid (exp ,((at-of (meet '(1 (2 v 0 . 0) . 0) s (tr2 'anl 'anr))) 'v)) (exp ,(tr 'anl (tcong '(1 (2 v 0 . 0) . 0) (λ (_) 'anr)))))))
 				(let ((r (next s)))
 					`(bitrd (!! smNext s1 t1 ,(tset s) ,(tset (cdr r)) (!! lmNext e1 ,(car r)) ,(clashed (meet '(1 (2 v 0 . 0) . 0) s (tr2 'anl 'anr)))) ,(run (cdr r))))))
-		(theorem F lmGives ((bound s t n set) (P E class) (v set) (Q wff)
-				(h #"t = lm_rt (lm_one v) mz -> (sm_ends (lm_quiet P) (lm_ev E mz mz) t <-> Q)"))
-			#"lm_gives P E v <-> Q"
+		(def F local lmEnds ((P S V class) (dummy s t n set)) wff #"E. s E. t E. n ((s = S /\ t = lm_rt (lm_one V) mz) /\ foldVal s (lm_quiet P) n t)")
+		(theorem F lmGives ((bound s t n set) (P S class) (v set) (Q wff)
+				(h #"t = lm_rt (lm_one v) mz -> (sm_ends (lm_quiet P) S t <-> Q)"))
+			#"lmEnds P S v <-> Q"
 			`(ibii
 				(!! eex s @ !! eex t @ !! eex n (mpbid (Lsyl h (Lsyl anr anl)) (Lsyl (!! iex s) (iand (Lsyl anl anl) (Lsyl (!! iex n) anr)))))
 				,(wits `((t ,(tset '(1 (2 v 0 . 0) . 0))))
@@ -201,12 +209,16 @@
 
 		(def F lme_call ((F A class)) class #"lm_call (lm_arg F (lm_arg A lm_end))")
 		(def F lme_lam ((X B class)) class #"lm_lam (lm_qArg X lm_qEnd) B")
-		(def F lme_escape ((W class)) class
-			#"lme_call (lm_const lm_callcc) (lme_lam mz (lme_call (lme_lam u1 (lm_const lm_false)) (lme_call (lm_var mz) (lm_const W))))")
-		(theorem F pub lme_escapeGives ((P class) (w v set)) #"lm_gives P (lme_escape w) v <-> v = w"
-			(gives (call '(1 5 . 1) (lam 0 (call (lam 1 '(1 1 . 0)) (call '(0 . 0) '(1 . w)))))))
 		(def F lme_loop ((W class)) class
 			#"lm_rec (bytes_one (pr (lm_qArg u1 lm_qEnd) (lm_if (lm_var u1) (lme_call (lm_var mz) (lm_const lm_false)) (lm_const W)))) (lme_call (lm_var mz) (lm_const lm_nil))")
 		(theorem F pub lme_loopGives ((P class) (w v set)) #"lm_gives P (lme_loop w) v <-> v = w"
 			(lets ((f `((2 1 0 . 0) . (4 (0 . 1) ,(call '(0 . 0) '(1 1 . 0)) . (1 . w)))))
-				(gives `(3 ,(the f `(xOneSet ,(tset f))) . ,(call '(0 . 0) '(1 0 . 0))))))))
+				(gives `(3 ,(the f `(xOneSet ,(tset f))) . ,(call '(0 . 0) '(1 0 . 0))))))
+		(theorem F pub lme_seqGives ((P class) (u w v set)) #"lm_gives P (lme_call (lme_lam mz (lm_seq (lm_const u) (lm_var mz))) (lm_const w)) v <-> v = w"
+			(gives (call (lam 0 '(8 (1 . u) . (0 . 0))) '(1 . w))))
+		(def F lme_runs ((P E V class) (dummy s t n set)) wff
+			#"E. s E. t E. n ((s = lm_ev E mz (pr lm_kRun mz) /\ t = lm_rt (lm_one V) mz) /\ foldVal s (lm_quiet P) n t)")
+		(def F lme_join ((A class)) class #"lm_const (la_bind (la_pure A) (lm_clo (lm_qArg mz lm_qEnd) (lm_var mz) mz mz))")
+		(theorem F pub lme_joinRuns ((P class) (w v set)) #"lme_runs P (lme_join (la_pure w)) v <-> v = w"
+			(let ((pure (λ (x) `(11 ,(word "pure") . ,x))))
+				`(!! lmGives s t n ,(run `(0 (1 11 ,(word "bind") 2 ,(pure (pure 'w)) 3 ((2 0 0 . 0) . (0 . 0)) 0 . 0) 0 (6 . 0) . 0)))))))

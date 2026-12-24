@@ -1,0 +1,16 @@
+# What the reader of the pushing takes is what the grammar of the text gives
+(define-library (frontend lisp push reads)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (frontend lisp push dec) F) frontend/lisp/push/dec:)
+		(prefix (only (frontend lisp push export read) F) frontend/lisp/push/export/read:)
+		(prefix (only (backend amd64-bootstrap proof sx oct) F) backend/amd64-bootstrap/proof/sx/oct:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/push/reads"))
+		(import-unit F frontend/lisp/push/dec:F)
+		(import-unit F frontend/lisp/push/export/read:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/oct:F)
+		(theorem F pub lph_read ((I D class))
+			#"sx_isList abs_byte I -> lps_read I = sx_Some D -> sx_isLDatum D /\ lr_reads (sxd_bytes I) (lpd_datum D)" 'Lid)))

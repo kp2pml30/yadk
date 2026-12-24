@@ -15,7 +15,7 @@ library.
       append-file             # path bytevector|(bytevector ...) → bool, after what the file has, if any
       append-file-from        # path from → bool, the bytes of the file from after what the file at path has
       write-file-atomic       # path bytevector|(bytevector ...) → bool, a new file renamed over path, parents made
-      sweep-cache             # path namespaces max-MiB → bool, what a process that holds a namespace may read stays
+      sweep-cache             # path namespaces max-MiB|#false → bool, #false for a share of the disk; what a process that holds a namespace may read stays
       hold-cache              # path of a namespace → bool, held until this process sweeps or ends
       read-cache-file         # path → (bytevector ...) | #false as read-file-chunks, a hit marked for sweep-cache
       delete-file             # path → bool, whether no file is left at path

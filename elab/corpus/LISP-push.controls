@@ -1,0 +1,52 @@
+{
+	"spec": [
+		[
+			"any-output",
+			"$ sx_isList abs_byte I -> lps_text I = sx_Some Q ->\n  E. p (lm_text (sxd_bytes I) p /\\",
+			"$ sx_isList abs_byte I ->\n  E. p (lm_text (sxd_bytes I) p /\\"
+		],
+		[
+			"no-program-of-the-text",
+			"E. p (lm_text (sxd_bytes I) p /\\\n    refines",
+			"E. p (\n    refines"
+		],
+		[
+			"error-at-any-call",
+			"((ll_hands s /\\ ~ ll_goes Q P s) /\\",
+			"(ll_hands s /\\"
+		],
+		[
+			"example-fails",
+			"E. h E. k (h = pr lm_ok k /\\ h ec. ll_traces lp_table lm_world (lpd_prog Q))",
+			"E. h E. k (h = pr lm_failed k /\\ h ec. ll_traces lp_table lm_world (lpd_prog Q))"
+		]
+	],
+	"source": [
+		[
+			"exit-of-the-status-first",
+			[
+				[
+					"frontend/lisp/push/push.scm",
+					"(ltApply 3 (Cons 4 (Cons 0 Nil)) 2)",
+					"(ltApply 3 (Cons 0 (Cons 4 Nil)) 2)"
+				],
+				[
+					"frontend/lisp/push/export/push.mm0",
+					"(sx_Cons (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_Cons sx_Z sx_Nil))",
+					"(sx_Cons sx_Z (sx_Cons (sx_B0 (sx_B0 (sx_B1 sx_Z))) sx_Nil))"
+				]
+			],
+			"frontend/lisp/push/exits",
+			"lceExitIs"
+		],
+		[
+			"closure-without-its-names",
+			[
+				["frontend/lisp/dialect/machine.scm", "V = pr ll_value (lm_clo n b mz e)", "V = pr ll_value (lm_clo n b mz mz)"],
+				["frontend/lisp/dialect/machine.mm0", "V = pr ll_value (lm_clo n b mz e)", "V = pr ll_value (lm_clo n b mz mz)"]
+			],
+			"frontend/lisp/push/ops",
+			"lpoClosureIn"
+		]
+	]
+}

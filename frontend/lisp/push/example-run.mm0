@@ -1,0 +1,5 @@
+import "correct-example.mm0";
+import "walk.mm0";
+--| What the pushing gives for `lph_main` can end well, as `main` gives 0: it is not a program that always gives up
+theorem lph_exampleEnds (Q: class) {h k: set}: $ lps_text lph_main = sx_Some Q ->
+  E. h E. k (h = pr lm_ok k /\ h ec. ll_traces lp_table lm_world (lpd_prog Q)) $;

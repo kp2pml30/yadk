@@ -9,7 +9,7 @@ trap 'rm -rf -- "$dir"' EXIT
 "$lisp" -I . frontend/lisp/tests/names.scm
 "$lisp" -I . frontend/lisp/tests/read-diff.scm "$seed" $((count * 10)) frontend/lisp/*/*.scm
 "$lisp" -I . frontend/lisp/tests/readers.scm 3 $((count * 10)) frontend/lisp/*/*.scm
-"$lisp" -I . frontend/lisp/tests/diff.scm"$dir" "$seed" "$count"
+"$lisp" -I . frontend/lisp/tests/diff.scm "$dir" "$seed" "$count"
 # Per program: N.want has the status, how it ends and the output; N.said, where the meaning fixes it, all of stderr; N.full, that
 # stdout takes nothing; N.random, that it is a random one
 # shellcheck disable=SC2016

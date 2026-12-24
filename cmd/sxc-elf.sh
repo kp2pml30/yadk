@@ -46,7 +46,7 @@ else
 	says="E. p (
     (E. d (sxt_text (sxd_bytes sxv_text) d /\\ ex_program d = sx_Some p) /\\
       A. d (sxt_text (sxd_bytes sxv_text) d -> ex_program d = sx_Some p)) /\\
-    refines (elf_traces (sxd_bytes sxv_out)) (sxm_traces (srd_prog p)))"
+    refines (elf_regTraces (sxd_bytes sxv_out)) (sxm_traces (srd_prog p)))"
 fi
 names=${c}_elf also= imports=() closed=()
 if [[ -n $unit ]]; then
