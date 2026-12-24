@@ -1,0 +1,39 @@
+import "holds.mm0";
+import "export/lower.mm0";
+--| `N` has all of `G` that has a name below 4082, and the ones that `cg_put` uses: the next place `A`, and 8
+def cgv_env (G N A: class) (.b .v: set): wff = $
+  A. b A. v (paLT b (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) /\ pr b v e. G -> pr b v e. N) /\
+  (yb_at N (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (yb_bv u40) A /\
+    yb_at N (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (yb_bv u40) u8) $;
+--| The memories `S` stay so under a store to a word of the page `B` from the word `I` on
+def cgv_open (S B I: class) (.u .k .w .n: set): wff = $ A. u A. k A. w (
+  (u e. S /\ (pNat k /\ (~ paLT k I /\ paLT k u2000))) /\ yb_bits u40 w ->
+    E. n (mem_raw_storeRel u (pAdd B (pMul u8 k)) u8 w n /\ n e. S)) $;
+def cgv_page (B: class): wff = $ pNat B /\ ~ paLT u800000000000 (pAdd B u10000) $;
+--| Those of `S` that have the word `W` there
+def cgv_with (S B K W: class) (.u: set): class = $ {u | u e. S /\ mem_raw_loadRel u (pAdd B (pMul u8 K)) u8 W} $;
+theorem cgv_withE (S B K W: class) (u: set): $ u e. cgv_with S B K W -> u e. S /\ mem_raw_loadRel u (pAdd B (pMul u8 K)) u8 W $;
+theorem cgv_openWith (S B W: class) (k: set): $ (cgv_page B /\ pNat k) /\ cgv_open S B k -> cgv_open (cgv_with S B k W) B (ms k) $;
+--| The run in the memory `U` and the environment `G`, where the next word of the page is that with the number `K`
+def cgv_turn (P L G S B U N K: class): wff = $
+  (yb_layout P L /\ cgv_page B) /\ ((cgv_open S B K /\ (pNat K /\ paLT K u2000)) /\ (U e. S /\ cgv_env G N (pAdd B (pMul u8 K)))) $;
+def cgv_goes (P L R G S B K J C: class) (.u .n: set): wff = $
+  A. u A. n (u e. S /\ cgv_env G n (pAdd B (pMul u8 K)) -> cgr_goes P L R u n (sxd_term J) C) $;
+--| A word is written: that of a name, a number, the name of a block, a `code` value, one of `N` bits
+theorem cgv_put (P L R G S B Y J W: class) (u g k c: set) (hW: $ xSet W $): $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\
+  (yb_at g (natv Y) (yb_bv u40) W /\ yb_bits u40 W) -> cgv_goes P L R G (cgv_with S B k W) B (ms k) J c ->
+  cgr_goes P L R u g (sxd_term (cg_put Y J)) c $;
+theorem cgv_putNum (P L R G S B Y J: class) (u g k c: set): $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\
+  yb_bits u40 (natv Y) -> cgv_goes P L R G (cgv_with S B k (natv Y)) B (ms k) J c ->
+  cgr_goes P L R u g (sxd_term (cg_put_num Y J)) c $;
+theorem cgv_putBlock (P L R G S B Y J: class) (u g k c s w j: set): $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\
+  ((pr (natv Y) (pr s j) e. P /\ pr (natv Y) w e. L) /\ yb_bits u40 w) -> cgv_goes P L R G (cgv_with S B k w) B (ms k) J c ->
+  cgr_goes P L R u g (sxd_term (cg_put_block Y J)) c $;
+theorem cgv_putCode (P L R G S B Y J S1: class) (u g k c w: set) (hS: $ xSet S1 $):
+  $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\ (yb_at g (natv Y) (yb_code S1) w /\ yb_bits u40 w) ->
+    cgv_goes P L R G (cgv_with S B k w) B (ms k) J c -> cgr_goes P L R u g (sxd_term (cg_put_code Y J)) c $;
+theorem cgv_putZext (P L R G S B Y J N: class) (u g k c w: set) (hN: $ xSet N $): $ (cgv_turn P L G S B u g k /\ (sx_isNat Y /\ sx_isBTerm J)) /\
+  (yb_at g (natv Y) (yb_bv N) w /\ yb_bits N w) -> cgv_goes P L R G (cgv_with S B k w) B (ms k) J c ->
+  cgr_goes P L R u g (sxd_term (sx_bLet (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))))))))
+    (sx_bZext (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) Y)
+    (cg_put (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))))))) J))) c $;
