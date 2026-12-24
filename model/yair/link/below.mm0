@@ -1,0 +1,37 @@
+import "under.mm0";
+--| The rows of `P` but for the blocks that `N` names
+def yl_private (P N: class) (.x .b .k .s .c: set): class = $ {x | x ec. P /\ ~ E. b E. k E. s E. c (x = pr b k /\ pr b (pr s c) e. N)} $;
+theorem yl_orAssoc (P1 P2 P3: class): $ yl_or (yl_or P1 P2) P3 = yl_or P1 (yl_or P2 P3) $;
+--| Linking from below. `P2` implements `N1` and calls `N`, which `P3` implements: `P2` with `P3` implements `N1`, for the client `P1`,
+--| and only `M`, that neither of them calls, stays open
+--| To `P2` the private blocks of `P3` are blocks of its client, as a call may ask for the answer at one, so `upper` has them there.
+--| By its `yl_names` they are `yl_plain`: no body has a call that only `yl_open` makes. Nothing asks that of the blocks `N` names
+theorem yl_linksBelow (P1 P2 P3 N1 X1 Q1 R1 C1 N X Q R C M Y O S: class)
+  (upper: $ yl_links (yl_or P1 (yl_private P3 N)) P2 N1 X1 Q1 R1 C1 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S) $)
+  (lower: $ yl_links (yl_or P1 P2) P3 N X Q R C M Y O S $):
+  $ yl_links P1 (yl_or P2 P3) N1 X1 Q1 R1 (yl_via C1 Q R C) M Y O S $;
+--| For a library `P2` that is proved for any client: `yl_belowFits` makes that client for `does` of `yl_linksBelowOf`
+theorem yl_belowFits (P1 P2 P3 N1 N M: class) {b s c: set}
+  (rows: $ A. b (yl_has N b -> E. s E. c pr b (pr s c) e. N) $)
+  (fits: $ yl_fits P1 P2 N1 (yl_or N M) $)
+  (lower: $ yl_fits (yl_or P1 P2) P3 N M $):
+  $ yl_fits (yl_or P1 (yl_private P3 N)) P2 N1 (yl_or N M) $;
+theorem yl_linksBelowOf (P1 P2 P3 N1 X1 Q1 R1 C1 N X Q R C M Y O S: class) {b s c: set}
+  (names: $ yl_names P1 P2 N1 X1 Q1 R1 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S) $)
+  (own: $ yl_ownEvents Q1 R1 (yl_or Q O) (yl_or R S) $)
+  (rows: $ A. b (yl_has N b -> E. s E. c pr b (pr s c) e. N) $)
+  (plain: $ yl_plain P3 $)
+  (does: $ yl_does (yl_lo (yl_or P1 (yl_private P3 N)) P2 (yl_or N M))
+    (yl_loStep (yl_or P1 (yl_private P3 N)) P2 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S)) P2 N1 Q1 R1 (yl_cause Q1 R1 C1) $)
+  (lower: $ yl_links (yl_or P1 P2) P3 N X Q R C M Y O S $):
+  $ yl_links P1 (yl_or P2 P3) N1 X1 Q1 R1 (yl_via C1 Q R C) M Y O S $;
+--| The same with `P2` for any client `p`, for programs that are sets
+theorem yl_linksBelowAny (P1 P2 P3 N1 X1 Q1 R1 C1 N X Q R C M Y O S: class) {b s c p: set}
+  (names: $ yl_names P1 P2 N1 X1 Q1 R1 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S) $)
+  (own: $ yl_ownEvents Q1 R1 (yl_or Q O) (yl_or R S) $)
+  (rows: $ A. b (yl_has N b -> E. s E. c pr b (pr s c) e. N) $)
+  (plain: $ yl_plain P3 $) (set1: $ xSet P1 $) (set3: $ xSet P3 $)
+  (does: $ A. p (yl_fits p P2 N1 (yl_or N M) -> yl_does (yl_lo p P2 (yl_or N M))
+    (yl_loStep p P2 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S)) P2 N1 Q1 R1 (yl_cause Q1 R1 C1)) $)
+  (lower: $ yl_links (yl_or P1 P2) P3 N X Q R C M Y O S $):
+  $ yl_links P1 (yl_or P2 P3) N1 X1 Q1 R1 (yl_via C1 Q R C) M Y O S $;

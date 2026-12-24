@@ -1,0 +1,19 @@
+import "link.mm0";
+--| Deterministic: two events that may follow the same history of `T` are a pair of `A`, which says what is free outside. Silent
+--| choices count only where they become visible. A run that stops early, or loops, in silence is not told from one that goes on
+def yl_once (T A: class) (.h .e .f: set): wff = $ A. h A. e A. f (pr e h e. T /\ pr f h e. T -> pr e f e. A) $;
+--| What Linux is free to do: the same read may give other octets, the same write may take another number of them
+def yl_alike (.a .b .f .n .r .s .d .o: set): class = $ relationClass a b (a = b \/ (
+  E. f E. n E. r E. s E. d E. o (a = linux_amd64_readEvent f n r d /\ b = linux_amd64_readEvent f n s o) \/
+  E. f E. d E. r E. s (a = linux_amd64_writeEvent f d r /\ b = linux_amd64_writeEvent f d s))) $;
+--| `A` leaves nothing of the interface `Q`, `R` free: a contract fixes the event of its answer
+def yl_exact (Q R A: class) (.e .f: set): wff = $ A. e A. f (pr e f e. A /\ (yl_eventOf Q R e \/ yl_eventOf Q R f) -> e = f) $;
+--| Every pass and backend keeps it
+theorem yl_onceRefines (T S A: class): $ refines T S -> yl_once S A -> yl_once T A $;
+--| A library that causes nothing outside keeps it. The client is deterministic if it is so with the interface in place of the library
+theorem yl_linkOnce (P1 P2 N1 X1 Q1 R1 N X Q R M Y O S A: class)
+  (links: $ yl_links P1 P2 N1 X1 Q1 R1 mz N X Q R $)
+  (part: $ yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $)
+  (safe: $ yl_safe (yl_start P1 M) (yl_step P1 M Y O S) $)
+  (exact: $ yl_exact Q1 R1 A $) (once: $ yl_once (yl_traces P1 M Y O S) A $):
+  $ yl_once (yl_traces (yl_or P1 P2) N X Q R) A $;

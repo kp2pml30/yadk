@@ -9,3 +9,6 @@ theorem os_listed (P1 N X Q R: class):
   $ yl_does (yl_lo P1 os_prog N) (yl_loStep P1 os_prog N X Q R) os_prog (nv_N u1 os_c) (nv_Q os_c) mz (yl_cause (nv_Q os_c) mz os_C) $;
 theorem os_hidden (P1 N X Q R: class):
   $ ~ yl_does (yl_lo P1 os_prog N) (yl_loStep P1 os_prog N X Q R) os_prog (nv_N u1 os_c) (nv_Q os_c) mz (yl_cause (nv_Q os_c) mz mz) $;
+--| Its import lists the exit, and still the call isn't without a trap
+theorem os_traps (P1 N X Q R W F: class) (call: $ os_c e. W $) (trap: $ linux_amd64_exitEvent (Tb1 (Tb1 u1)) e. F $):
+  $ ~ yl_noTrap (yl_lo P1 os_prog N) (yl_loStep P1 os_prog N X Q R) os_prog (nv_N u1 os_c) (nv_Q os_c) mz (yl_cause (nv_Q os_c) mz os_C) W F $;

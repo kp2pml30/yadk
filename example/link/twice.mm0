@@ -1,0 +1,27 @@
+import "linked.mm0";
+import "tail.mm0";
+--| A library above `acc` that counts twice what it adds: 12 new(ok, fail, x), 13 add(o, n, ret, x), 14 get(o, ret, x). Each block ends
+--| with the call of `acc`, which it gives its own return targets and `x`. So the answers of `acc` go to the client and are its own
+def tw_new: class = $ yb_jump (Tb1 u2) (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz)))) $;
+def tw_add: class = $ yb_let (Tb1 u2) (yb_add u2 u2) (yb_jump u8 (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1 u2) (sxd_cons (Tb1 u1) (sxd_cons u4
+  mz)))))) $;
+def tw_get: class = $ yb_jump (Tb1 u4) (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz)))) $;
+def tw_prog: class = $ yb_set (yb_set (yb_set mz (Tb0 (Tb0 (Tb1 u1))) (pr ac_tNew tw_new)) (Tb1 (Tb0 (Tb1 u1))) (pr ac_tAdd tw_add))
+  (Tb0 (Tb1 (Tb1 u1))) (pr ac_tGet tw_get) $;
+
+--| Its interface, for any `J` and `F` as well: the contracts and the events are those of `acc`, with a number of its own before them
+def tw_of (A: class): class = $ pr (Tb1 u8) A $;
+def tw_N (.w .t: set): class = $ {w | E. t ((w = pr (Tb0 (Tb0 (Tb1 u1))) (pr ac_tNew (tw_of ac_cNew)) \/
+  w = pr (Tb1 (Tb0 (Tb1 u1))) (pr ac_tAdd (tw_of (ac_cAdd t)))) \/ w = pr (Tb0 (Tb1 (Tb1 u1))) (pr ac_tGet (tw_of (ac_cGet t))))} $;
+--| The calls are those that `acc` allows
+def tw_Q (J: class) (.w .c .y .e: set): class = $ {w | E. c E. y E. e (w = pr (tw_of c) (pr y (tw_of e)) /\ pr c (pr y e) e. ac_Q J)} $;
+--| The answers too, but for add, after which the total grew by `d`, twice `n`
+def tw_sameR (J F: class) (.w .c .y .f .z .t: set): class = $ {w | E. c E. y E. f E. z (w = pr (tw_of c) (pr y (pr (tw_of f) z)) /\
+  (pr c (pr y (pr f z)) e. ac_R J F /\ ~ E. t c = ac_cAdd t))} $;
+def tw_twice (N D: class): wff = $ yb_bits u40 D /\ paRem (pAdd N N) (pow2 u40) D $;
+def tw_addR (J F: class) (.w .h .m .g .i .x .t .n .d: set): class = $ {w | E. h E. m E. g E. i E. x E. t E. n E. d (w = pr (tw_of (ac_cAdd
+  t)) (pr (yl_at h m g) (pr (tw_of (ac_ev u4 mz)) (pr (Tb1 u1) (yl_at i m (ac_vObj t x))))) /\ ((yb_at g u2 (yb_bv u40) n /\ yb_at g u4
+  yo_any x) /\ (tw_twice n d /\ ac_sum J F t d h i)))} $;
+def tw_R (J F: class): class = $ yl_or (tw_sameR J F) (tw_addR J F) $;
+--| Between a call and its answer it causes only events of `acc`
+def tw_C (J F: class) (.w .a .b: set): class = $ {w | E. a E. b (w = pr (tw_of a) b /\ yl_eventOf (ac_Q J) (ac_R J F) b)} $;

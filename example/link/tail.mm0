@@ -1,0 +1,12 @@
+import "ask.mm0";
+--| A module that hands on the call that it has to answer, `c` at the store, memory and arguments `h`, `m`, `g`: it calls the name `b` with
+--| the contract `d` at `i`, `n`, `a`, and each answer that `R` allows there is one that `S` allows to `c`, at the same block
+theorem lk_tail (G: wff) (P N X Q R S K V: class) (h m g c b d i n a l x: set) {e d2 f k o p q u r w: set}
+  (row: $ G -> pr b (pr (yb_types a) d) e. N $) (one: $ (G /\ pr b (pr (yb_types a) d2) e. N) /\ pr d2 (pr (yl_at i n a) e) e. Q -> d2 = d $) (back: $ G -> ~ d ec. X $)
+  (some: $ G -> E. e pr d (pr (yl_at i n a) e) e. Q $) (hist: $ G -> pr V l e. K /\ x = pr (yo_state i n a (yl_out b)) l $)
+  (open: $ G /\ pr d (pr (yl_at i n a) e) e. Q -> ~ e = mz /\ pr V (pr e l) e. K $)
+  (has: $ G -> E. f E. k E. o E. p E. q pr d (pr (yl_at i n a) (pr f (pr k (yl_at o p q)))) e. R $)
+  (ready: $ G -> yl_ready (yl_open P N) S c (pr h m) g $)
+  (to: $ (G /\ pr d (pr (yl_at i n a) e) e. Q) /\ pr d (pr (yl_at i n a) (pr f (pr k (yl_at o p q)))) e. R -> ~ f = mz /\ E. u E. r E. w (
+    (pr c (pr (yl_at h m g) (pr u (pr r (yl_at o p q)))) e. S /\ (skv_is g r w /\ skv_is a k w)) /\ pr (pr u V) (pr f (pr e l)) e. K) $):
+  $ G -> yl_until (yl_step P N X Q R) K (yl_answers (yl_open P N) S K c h m g V) V x $;

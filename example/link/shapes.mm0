@@ -4,13 +4,13 @@ import "acc.mm0";
 theorem ac_answersNew (J F: class) (c h m g f k i n a x: set) {t: set}: $
   (c = ac_cNew /\ (yl_fun g /\ yb_at g (Tb1 u1) yo_any x)) /\ pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. ac_R J F ->
   E. t (((f = ac_ev (Tb1 u1) u1 /\ k = u1) /\ (n = m /\ a = ac_vObj t x)) /\ (pr t (pr mz i) e. J /\ (yl_only F t h i /\ yl_fresh F t h))) \/
-  ((f = ac_ev (Tb1 u1) mz /\ k = u2) /\ (n = m /\ a = ac_vNone x)) $;
+  (((f = ac_ev (Tb1 u1) mz /\ k = u2) /\ (n = m /\ a = ac_vNone x)) /\ i = h) $;
 theorem ac_answersAdd (J F: class) (c h m g f k i n a x t: set) {d: set}: $
   (c = ac_cAdd t /\ (yl_fun g /\ yb_at g u4 yo_any x)) /\ pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. ac_R J F ->
   E. d (((f = ac_ev u4 mz /\ k = Tb1 u1) /\ (n = m /\ a = ac_vObj t x)) /\ (yb_at g u2 (yb_bv u40) d /\ ac_sum J F t d h i)) $;
 theorem ac_answersGet (J F: class) (c h m g f k i n a x t: set) {z: set}: $
   (c = ac_cGet t /\ (yl_fun g /\ yb_at g (Tb1 u1) yo_any x)) /\ pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. ac_R J F ->
-  E. z (((f = ac_ev (Tb1 u2) z /\ k = u2) /\ (n = m /\ a = ac_vVal t z x)) /\ pr t (pr z h) e. J) $;
+  E. z (((f = ac_ev (Tb1 u2) z /\ k = u2) /\ (n = m /\ a = ac_vVal t z x)) /\ (pr t (pr z h) e. J /\ i = h)) $;
 --| Each call and each answer has an event with the number of the interface
 theorem ac_eventQ (J: class) (c h m g e: set) {x: set}: $ pr c (pr (yl_at h m g) e) e. ac_Q J -> E. x e = pr u10 x $;
 --| A call that is allowed has the contract of its name, for the object that it is given
