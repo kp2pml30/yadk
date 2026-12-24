@@ -1,0 +1,24 @@
+import "walk.mm0";
+import "export/lower.mm0";
+import "output.mm0";
+import "../../../bootstrap/sx-compiler/bridge/srcv.mm0";
+--| The list `A` of `N` parts and `B` behind it, as maps of positions
+def cgx_join (N A B: class) (.i .v .j: set): class = $ relationClass i v (pr i v e. A \/ E. j ((pNat j /\ i = pAdd N j) /\ pr j v e. B)) $;
+theorem cgx_joinAt (N A B I V: class) {j: set} (hI: $ xSet I $) (hV: $ xSet V $):
+  $ pr I V e. cgx_join N A B <-> (pr I V e. A \/ E. j ((pNat j /\ I = pAdd N j) /\ pr j V e. B)) $;
+--| All positions of `A` are below `N`, and there are no others
+def cgx_below (N A: class) (.i .v: set): wff = $ A. i A. v (pr i v e. A -> pNat i /\ paLT i N) $;
+def cgx_full (N A: class) (.i .v: set): wff = $ A. i (pNat i /\ paLT i N -> E. v pr i v e. A) $;
+theorem cgx_belowAt (N A: class) (i v: set): $ cgx_below N A -> pr i v e. A -> pNat i /\ paLT i N $;
+theorem cgx_sameCons (V M N: class): $ obl_same M N -> sxd_cons V M = sxd_cons V N $;
+theorem cgx_natsLong(X: class): $ sx_isList sxt_Nat X -> cgx_below (natv (list_len X)) (sxd_nats X) /\ cgx_full (natv (list_len X)) (sxd_nats X) $;
+theorem cgx_tyLong (X: class): $ sx_isList sxt_BTy X -> cgx_below (natv (list_len X)) (sxd_ty X) /\ cgx_full (natv (list_len X)) (sxd_ty X) $;
+theorem cgx_natsJoin (X Y: class): $ sx_isList sxt_Nat X /\ sx_isList sxt_Nat Y ->
+  obl_same (sxd_nats (list_append X Y)) (cgx_join (natv (list_len X)) (sxd_nats X) (sxd_nats Y)) $;
+theorem cgx_tyJoin (X Y: class): $ sx_isList sxt_BTy X /\ sx_isList sxt_BTy Y ->
+  obl_same (sxd_ty (list_append X Y)) (cgx_join (natv (list_len X)) (sxd_ty X) (sxd_ty Y)) $;
+--| Arguments and types part by part
+theorem cgx_argsSame (U M N: class): $ obl_same M N -> yb_args U M = yb_args U N /\ (yb_argsOk U M -> yb_argsOk U N) $;
+theorem cgx_argsJoin (U N A B V W: class): $ (pNat N /\ cgx_below N A) /\ (cgr_args U A V /\ cgr_args U B W) ->
+  cgr_args U (cgx_join N A B) (cgx_join N V W) $;
+theorem cgx_typesJoin (N V W: class): $ yb_types (cgx_join N V W) = cgx_join N (yb_types V) (yb_types W) $;
