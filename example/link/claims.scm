@@ -2,9 +2,11 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (example link choice) F) example/link/choice:)
-		(prefix (only (example link fixed) F) example/link/fixed:))
+		(prefix (only (example link fixed) F) example/link/fixed:)
+		(prefix (only (example link flush) F) example/link/flush:))
 	(export F)
 	(begin
 		(define F (unit "example/link/claims"))
 		(import-unit F example/link/choice:F)
-		(import-unit F example/link/fixed:F)))
+		(import-unit F example/link/fixed:F)
+		(import-unit F example/link/flush:F)))

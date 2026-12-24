@@ -1,0 +1,11 @@
+import "link.mm0";
+--| No event is both a call of `Q` and an answer of `R`
+def yl_split (Q R: class) (.e: set): wff = $ A. e ~ (yl_eventOf Q mz e /\ yl_eventOf mz R e) $;
+--| In the histories `T` an event is an answer of `R` exactly when the one before it is a call of `Q`
+def yl_turns (T Q R: class) (.g .u .f .t: set): wff = $
+  A. g A. u (pr g u e. T -> (yl_eventOf mz R g <-> E. f E. t (u = pr f t /\ yl_eventOf Q mz f))) $;
+--| A client that is open for `N1` takes turns with it: it does nothing between a call and the answer
+theorem yl_clientTurns (P1 P2 N1 X1 Q1 R1 N X Q R: class):
+  $ (yl_names P1 P2 N1 X1 Q1 R1 N X Q R /\ yl_ownEvents Q1 R1 Q R) /\ yl_split Q1 R1 ->
+    yl_safe (yl_start P1 (yl_or N1 N)) (yl_upStep P1 N1 X1 Q1 R1 N X Q R) ->
+    yl_turns (yl_traces P1 (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R)) Q1 R1 $;

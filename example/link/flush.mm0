@@ -1,0 +1,38 @@
+import "../../model/yair/link/exact.mm0";
+import "../../logic/seq/core.mm0";
+--| The contract of a `flush` for the file `F`, as rows. `S` octets wait in the sink. `flush` writes until none is left. An error ends it
+--| and so does a count of 0, or it might go on forever. It answers whether all is written, and what is left
+def fl_call (S: class): class = $ pr (Tb0 (Tb1 u4)) (pr mz S) $;
+def fl_done (B S: class): class = $ pr (Tb0 (Tb1 u4)) (pr u1 (pr B S)) $;
+def fl_stuck (R: class): wff = $ R = mz \/ linux_amd64_error R $;
+--| After the writes `D` the octets `L` of `S` are left
+def fl_step (F: class) (.v .w .d .l .r .o: set): class = $ relationClass v w (E. d E. l E. r E. o (v = pr d l /\
+  ((~ l = mz /\ ~ fl_stuck r) /\ (o = seq_drop l r /\ w = pr (pr (linux_amd64_writeEvent F l r) d) o)))) $;
+def fl_left (F S D L: class) (.z .y: set): wff = $ E. z E. y ((z = pr mz S /\ y = pr D L) /\ io_chain z (fl_step F) y) $;
+def fl_C (F: class) (.w .s .d .l .r: set): class = $ {w | E. s E. d E. l E. r (
+  w = pr (fl_call s) (pr d (linux_amd64_writeEvent F l r)) /\ (fl_left F s d l /\ ~ l = mz))} $;
+def fl_B (F: class) (.w .s .d .l .r .q: set): class = $ {w | E. s E. d (
+  w = pr (fl_call s) (pr d (fl_done u1 mz)) /\ fl_left F s d mz \/ E. q E. l E. r (w = pr (fl_call s) (pr d (fl_done mz l)) /\
+    (d = pr (linux_amd64_writeEvent F l r) q /\ (fl_left F s q l /\ (~ l = mz /\ fl_stuck r)))))} $;
+--| The interface has these calls and answers, and no others
+def fl_events (Q R: class) (.e .s .b .l: set): wff = $
+  A. e (yl_eventOf Q mz e <-> E. s e = fl_call s) /\ A. e (yl_eventOf mz R e <-> E. b E. l e = fl_done b l) $;
+--| At first all is left
+theorem fl_start (f s: set): $ fl_left f s mz s $;
+--| After the answer 1 the counts of the writes add up to all that waited
+theorem fl_told (f s d l: set): $ pr (fl_call s) (pr d (fl_done u1 l)) e. fl_B f -> l = mz /\ fl_left f s d mz $;
+--| There is always a next row, whatever count comes: a write or the answer
+theorem fl_goes (f s d l r o: set): $ fl_left f s d l ->
+  l = mz /\ pr (fl_call s) (pr d (fl_done u1 mz)) e. fl_B f \/
+  pr (fl_call s) (pr d (linux_amd64_writeEvent f l r)) e. fl_C f /\
+    (pr (fl_call s) (pr (pr (linux_amd64_writeEvent f l r) d) (fl_done mz l)) e. fl_B f \/
+      (o = seq_drop l r -> fl_left f s (pr (linux_amd64_writeEvent f l r) d) o)) $;
+--| Only the counts are open
+theorem fl_fixed (f: set): $ yl_fixed (yl_or (fl_C f) (fl_B f)) yl_alike mz $;
+--| So any client keeps being deterministic with any library that has this contract
+theorem fl_once (P1 P2 N1 X1 Q1 R1 N X Q R M Y O S: class) (f: set)
+  (links: $ yl_linksRows P1 P2 N1 X1 Q1 R1 (fl_C f) (fl_B f) N X Q R $)
+  (part: $ yl_part M Y O S (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $)
+  (safe: $ yl_safe (yl_start P1 M) (yl_step P1 M Y O S) $)
+  (events: $ fl_events Q1 R1 $) (once: $ yl_onceBut (yl_traces P1 M Y O S) yl_alike R1 $):
+  $ yl_once (yl_traces (yl_or P1 P2) N X Q R) yl_alike $;
