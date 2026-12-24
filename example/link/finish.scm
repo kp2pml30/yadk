@@ -13,6 +13,6 @@
 		(theorem F fiAll ((x set) (bound l set)) #"x ec. {l | T.}" '(ax_mp tru (bi2i (!! mBeta l (La1i Lbiid)))))
 		(theorem F fiAbove ((K H class) (bound l set)) #"yl_above K H {l | T.}" (named '(!! ax_gen u1 (!! ax_gen l1 (La1i (!! fiAll l))))))
 		(theorem F pub ma_linkedHalts ((bound l set)) #"yl_halts (yo_start (yl_or ma_prog ac_prog)) (yo_step (yl_or ma_prog ac_prog)) {l | T.}"
-			`(ax_mp (yl_haltsLink ma_links ,part (ma_safe ac_lawful) (ac_returns (ax_mp ma_links (Lsyl anl (Lsyl anl anl)))) (!! yl_earlyAll l) (!! fiAbove l) (ma_halts ac_lawful))
-				(bi1i (ax_mp (iani maLoStart (iani yoStep0 mEqId)) ylc_yl_halts))))
+			(named `(ax_mp (yl_haltsLink ma_links ,part (ma_safe ac_lawful) (ac_returns (ax_mp ma_links (Lsyl anl (Lsyl anl anl)))) (!! yl_earlyAll l) (!! fiAbove x1) (ma_halts ac_lawful))
+				(bi1i (ax_mp (iani maLoStart (iani yoStep0 mEqId)) ylc_yl_halts)))))
 ))
