@@ -1,7 +1,8 @@
 import "ins.mm0";
 --| The instructions that `backend/amd64-baseline` has besides those of `cpu_ins`, with the arguments of that one: on 64 bits,
 --| with any registers. No octets are both a form here and one there: where they would be, the form here excludes them, and
---| `cpu_ins` says the same of them. `cpu.py` runs every form on the CPU, the excluded octets too
+--| `cpu_ins` says the same of them. `cpu.py` runs every form on the CPU, the excluded octets too. The backend does not emit AND,
+--| OR, IMUL, MUL, DIV, SETL and JGE: they are for the arithmetic that the bottom subset does not have yet
 def cpu_x0B: class = $ Tb1 (Tb1 (Tb0 u1)) $;
 def cpu_x23: class = $ Tb1 (Tb1 (Tb0 (Tb0 (Tb0 u1)))) $;
 def cpu_x25: class = $ Tb1 (Tb0 (Tb1 (Tb0 (Tb0 u1)))) $;
