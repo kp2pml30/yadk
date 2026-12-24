@@ -60,7 +60,7 @@
 			`(!! opsUse k (La1i hZ) ,(renamed '((k . anr)) (λ (lf rl eq) `(Lsyl (!! lzContInI a) ,(rl '(and (lz_slot H X P k) (lz_cont Y C H k E)) 'anl))))))
 		(theorem F lzContNum () #"Tb1 (Tb0 (Tb1 (Tb1 u8000000))) = pAdd u80000000 (pAdd (pMul u10 mz) (Tb1 (Tb0 (Tb1 u1))))" (proof (by lia)))
 		(theorem F lzLoadV ((D N M class)) #"N = M -> (mem_raw_loadRel D mz u8 N <-> mem_raw_loadRel D mz u8 M)" (proof (by congr)))
-		(theorem F lzContWord ((K H R S D class) (o set))
+		(theorem F lzRunnerWord ((K H R S D class) (o set))
 			#"lz_making K H R S D o /\ mem_raw_loadRel D mz u8 (Tb1 (Tb0 (Tb1 (Tb1 u8000000)))) -> lz_word H (yo_ofObj o) lz_isCont"
 			`(Lsyl lz_objectWord (iand (Lsyl anr anl) (mpbid (La1i (ax_mp lzContNum lzLoadV)) anr))))
 		# the store is in order with the new object of R slots, those in SLOTS written, from its WORLD before, MAKING and OCTETS
@@ -69,7 +69,7 @@
 				,(fold (λ (p z) `(Lsyl (lz_wholeSet ,(num (car z)) ,(cdr z)) ,p)) `(Lsyl lz_wholeNew (iand ,(lit r) ,octets)) slots))))
 		# slot I of R of the object of MAKING has what IS says
 		(define (slot i r making is) `(Lsyl lz_objectSlot (iand (Lsyl anr ,making) (iand (La1i ,(bkM-lt i r)) ,is))))
-		(define (is-code n r making is rule codes) `(Lsyl (!! lzCodeInI e ,(code-set n)) (iand ,(slot 0 r making is) (Lsyl ,rule ,codes))))
+		(define (is-code n r making is rule codes) `(Lsyl (!! lzWaitCodeI e ,(code-set n)) (iand ,(slot 0 r making is) (Lsyl ,rule ,codes))))
 		(define here (λ (i set) `(La1i (ax_mp (iani ,(num i) ,set) skv_here))))
 		(define (there i j p) `(Lsyl skv_there (iand (La1i ,(ne i j)) ,p)))
 
@@ -99,7 +99,7 @@
 													(iand ,(fst 'anr) (iand
 														(Lmpd ,(pth (up 5) 'anr 'anr 'anr) (Lsyl lz_repKeep ,grows))
 														(Lsyl (lz_runIs ,OBJ hE) (iand
-															(iand (Lsyl lzContWord (iand ,(at 5 4) ,(snd (fst (at 5 2)))))
+															(iand (Lsyl lzRunnerWord (iand ,(at 5 4) ,(snd (fst (at 5 2)))))
 																,(is-code 31 2 (at 5 4) first 'lz_runHere (codes 5)))
 															(Lsyl (!! lzContInX k e hX) (iand ,(slot 1 2 (at 5 4) second) (Lmpd ,(pth (up 5) 'anr 'anr 'anl) (Lsyl lz_contKeep ,grows))))))))
 													(iand (iand ,(look env 3) ,(look env 1)) ,(look env 4))))))))))))))))))))))
@@ -130,7 +130,7 @@
 											(note (in-order 3 (list (cons 0 code) (cons 1 V) (cons 2 V)) (world 5) (at 5 5) (snd (at 5 2)))
 												(note
 													`(Lsyl (lz_thenIs ,OBJ ,V ,V) (iand
-														(iand (Lsyl lzContWord (iand ,made ,(snd (fst word)))) ,(is-code 35 3 made first 'lz_thenHere (codes 6)))
+														(iand (Lsyl lzRunnerWord (iand ,made ,(snd (fst word)))) ,(is-code 35 3 made first 'lz_thenHere (codes 6)))
 														(iand
 															(Lsyl (!! lzHasValueI e) (iand ,(slot 1 3 made second) (Lmpd ,(snd (snd (is 6))) (Lsyl lz_repKeep ,grows))))
 															(Lsyl (!! lzContInI e) (iand ,(slot 2 3 made third) (Lmpd ,(fst (is 6)) (Lsyl lz_contKeep ,grows)))))))
