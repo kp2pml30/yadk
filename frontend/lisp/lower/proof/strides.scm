@@ -33,7 +33,7 @@
 		(theorem F lzyFour () #"~ paLT u4 (lz_free mz)" (proof (by lia)))
 		(define three '(ax_mp (iani pZeroNat lzyThree) lz_carriesSet))
 		(define four '(ax_mp (iani pZeroNat lzyFour) lz_carriesSet))
-		(define both `(ax_mp (iani ,three ,four) lz_carriesTrans))
+		(theorem F lzyBoth ((G A B class)) #"lz_carries G (yb_set (yb_set G (Tb1 u1) A) u4 B) mz" `(ax_mp (iani ,three ,four) lz_carriesTrans))
 
 		# -- A new object
 
@@ -125,6 +125,6 @@
 								(La1i (xPairNe ,ANY)))
 							,(as-f (set-of (set-of 'hG 3 v) 4 (pS ANY 'hZ))
 								`(mpbird (Lsyl lzRunSame (iand ,refl (opsSym anr))) (Lsyl go (iand ,(up 2) (iand
-									(mpbird (Lsyl lzCarriesC anr) (La1i ,both))
+									(mpbird (Lsyl lzCarriesC anr) (La1i lzyBoth))
 									(mpbird (Lsyl lzIsC1 anr) ,(here 4 (pS ANY 'hZ)))))))))))))
 		))
