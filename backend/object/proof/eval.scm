@@ -57,7 +57,7 @@
 			(define (kept t r) (if (and (has-if? (car r)) (not (equal? (car t) top))) t r))
 			(define (ev t)
 				(cond
-					((or (symbol? t) (null? (cdr t))) (if (and (pair? t) (equal? t top)) (ev (body-of (car t))) (cons t #f)))
+					((or (symbol? t) (null? (cdr t))) (cons t #f))
 					((eq? (car t) 'ws_if)
 						(let ((d (decide (cadr t))))
 							(cond

@@ -23,11 +23,17 @@
 				(text-of env 'cgr_scanText '(N) '((sx_isNat N)) '(cg_scan N) blocks '())
 				(text-of env 'cgr_makeText '(N) '((sx_isNat N)) '(cg_make) roots at-roots))))
 		# in the context sx_isNat S /\ sx_isNat N
-		(define sums `(sylc nat_addTy (La1i (ax_mp cg_halvesTy nat_dblTy)) anl))
+		(define (sum s) (cons '(nat_add (nat_dbl (cg_halves)) S) `(sylc nat_addTy (La1i (ax_mp cg_halvesTy nat_dblTy)) ,s)))
 		(generate F (λ (env mutation)
 			(list
 				(text-of env 'cgr_beginText '(S N) '((wa (sx_isNat S) (sx_isNat N))) '(cg_begin S N)
-					(append roots (cons `((nat_add (nat_dbl (cg_halves)) S) . ,sums) (map (λ (b) (cons (car b) `(Lsyl ,(cdr b) anr))) blocks))) at-roots))))
+					(append roots (cons (sum 'anl) (map (λ (b) (cons (car b) `(Lsyl ,(cdr b) anr))) blocks))) at-roots))))
+		# in the context ((sx_isNat S /\ sx_isNat C) /\ sx_isNat H) /\ sx_isNat N
+		(generate F (λ (env mutation)
+			(list
+				(text-of env 'cgr_endText '(S C H N) '((wa (wa (wa (sx_isNat S) (sx_isNat C)) (sx_isNat H)) (sx_isNat N))) '(cg_end S C H N)
+					(append roots `((S . (Lsyl anll anl)) (C . (Lsyl anlr anl)) (H . anlr) ,(sum '(Lsyl anll anl)))
+						(map (λ (b) (cons (car b) `(Lsyl ,(cdr b) anr))) blocks)) at-roots))))
 		# in the context sx_isNat C /\ sx_isNat N
 		(generate F (λ (env mutation)
 			(list
