@@ -42,6 +42,8 @@
 		(def F cgm_lowered ((Y S T class)) class #"pr (sxd_from1 (sxd_ty (obl_sig S))) (sxd_term (cg_term Y T (ol_params S (sx_B1 sx_Z))))")
 		(def F cgm_matched ((X Y Z class) (dummy i w s t set)) wff (str #"A. i A. w (pr i w e. yod_prog X -> E. s E. t ("
 			#"(obl_typedBlock s t /\ cg_fits (sx_arg2 Y) t = sx_True) /\ (w = obl_blockOf s t /\ pr (ms i) (cgm_lowered Y s t) e. Z)))"))
+		(def F cgm_typed ((X Y class) (dummy n s k set)) wff (str #"A. n A. s A. k (sx_isNat n /\ sx_isList__OTy s -> "
+			"pr (natv n) (pr (sxd_from1 (yod_ty s)) k) e. yod_prog X -> cg_types (sx_arg2 Y) n = s)"))
 		(def F cgm_blocksAt ((Z N B class) (dummy i h set)) wff #"A. i A. h (pr i h e. sxd_elems B -> pr (pAdd N i) (sxd_block h) e. Z)")
 		(def F cgm_compiled ((X Y Z R N class)) wff (str #"(cgm_matched X Y Z /\ pr mz (sxd_block (cg_start R)) e. Z) /\ "
 			#"((sx_isProgram Y /\ sx_isNat N) /\ (cgm_blocksAt Z (natv (nat_inc (sx_arg1 Y))) (cg_triples (sx_arg3 Y) (nat_inc (sx_arg1 Y)) N) /\ "
