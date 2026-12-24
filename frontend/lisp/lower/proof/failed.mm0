@@ -1,0 +1,5 @@
+import "tests.mm0";
+--| The block `io-failed`, with the continuation and `rt`: the program gets `('Err io)`
+theorem lz_ioFailed (U I T P Y C L H M G: class) (k c z: set):
+  $ (lz_hasRuntime P /\ lz_linked Y C L) /\ ((lz_world U Y C L H M z /\ lz_cont Y C H k c) /\ (skv_is G u1 (pr yo_any k) /\ skv_is G u2 (pr yo_any z))) ->
+    lz_goes U I T P Y C L H M G lzb_43 (lm_rt (lm_one lp_errIo) c) $;
