@@ -1,0 +1,54 @@
+import "sink.mm0";
+import "ships.mm0";
+import "../../model/yair/link/ends-below.mm0";
+--| A library over `sink` that flushes 2 sinks, the 2nd only if the 1st answered 1: 2 flush2(p, n, o, ret) answers ret(b, o), whether both
+--| did. The 1st sink is `n` octets at `p`. The object `o` is the frame, made by the caller: slot 0 is `ret`, the first 16 octets are the
+--| address and the length of the 2nd sink, and what else it holds is the caller's own. So the library allocates nothing. 3 and 4 follow
+--| the 1st and the last flush
+def f2_tRet: class = $ sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons yo_any mz)) $;
+def f2_t: class = $ sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons yo_any (sxd_cons (yb_code f2_tRet) mz)))) $;
+def f2_first: class = $ yb_let (Tb1 u2) (yb_addr (Tb1 u1)) (yb_jump u1 (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u2) (sxd_cons (Tb1 u1) mz)))))) $;
+def f2_more: class = $ yb_let (Tb1 (Tb1 u1)) (yb_const u40 mz) (yb_let u8 (yo_readOctets u8 u4 (Tb1 (Tb1 u1))) (yb_let (Tb1 u4) (yb_const u40 u8)
+  (yb_let (Tb0 (Tb1 u2)) (yo_readOctets u8 u4 (Tb1 u4)) (yb_let (Tb1 (Tb1 u2)) (yb_addr u4) (yb_jump u1 (sxd_from1 (sxd_cons u8 (sxd_cons
+  (Tb0 (Tb1 u2)) (sxd_cons (Tb1 (Tb1 u2)) (sxd_cons u4 mz)))))))))) $;
+def f2_second: class = $ yb_let (Tb1 u2) (yb_const u40 u1) (yb_let (Tb0 (Tb1 u1)) (yb_eq u1 (Tb1 u2)) (yb_branch (Tb0 (Tb1 u1)) f2_more
+  (yb_jump u4 (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz)))))))) $;
+def f2_last: class = $ yb_let (Tb1 u2) (yb_const u40 mz) (yb_let (Tb0 (Tb1 u1)) (yo_readSlot u4 (Tb1 u2)) (yb_let (Tb1 (Tb1 u1)) (yo_cast f2_tRet
+  (Tb0 (Tb1 u1))) (yb_jumpInd (Tb1 (Tb1 u1)) (sxd_from1 (sxd_cons u1 (sxd_cons u4 mz)))))) $;
+def f2_prog: class = $ yb_set (yb_set (yb_set mz u2 (pr f2_t f2_first)) (Tb1 u1) (pr si_tRet f2_second)) u4 (pr si_tRet f2_last) $;
+
+--| Its interface. The event of a call has the octets of both sinks
+def f2_c: class = $ pr (Tb0 (Tb0 (Tb1 u2))) mz $;
+def f2_call (S T: class): class = $ pr (Tb0 (Tb0 (Tb1 u2))) (pr mz (pr S T)) $;
+def f2_done (B: class): class = $ pr (Tb0 (Tb0 (Tb1 u2))) (pr u1 B) $;
+def f2_v (B O: class): class = $ sxd_from1 (sxd_cons (pr (yb_bv u40) B) (sxd_cons (pr yo_any O) mz)) $;
+def f2_frame (H M O W T: class) (.i .k .r .s .d .p .n: set): wff = $ E. i E. k E. r E. s E. d E. p E. n (
+  (O = yo_ofObj i /\ skv_obj H i r k s d) /\ ((paLT mz r /\ skv_is s mz (yo_ofCode f2_tRet W)) /\
+  ((mem_raw_loadRel d mz u8 p /\ mem_raw_loadRel d u8 u8 n) /\ si_buf M p n T))) $;
+def f2_N (.w: set): class = $ {w | w = pr u2 (pr f2_t f2_c)} $;
+def f2_Q (.w .h .m .g .p .n .o .r .s .t: set): class = $ {w | E. h E. m E. g E. p E. n E. o E. r E. s E. t (
+  w = pr f2_c (pr (yl_at h m g) (f2_call s t)) /\ (((yb_at g u1 (yb_bv u40) p /\ yb_at g u2 (yb_bv u40) n) /\ (yb_at g (Tb1 u1) yo_any o /\
+  yb_at g u4 (yb_code f2_tRet) r)) /\ (si_buf m p n s /\ f2_frame h m o r t)))} $;
+def f2_R (.w .h .m .g .b .o: set): class = $ {w | E. h E. m E. g E. b E. o (w = pr f2_c (pr (yl_at h m g) (pr (f2_done b) (pr u4
+  (yl_at h m (f2_v b o))))) /\ (yb_at g (Tb1 u1) yo_any o /\ (b = u1 \/ b = mz)))} $;
+--| Its rows: flush of the 1st, any answer, and after 1 flush of the 2nd and any answer. It answers 0 after a 0 of the 1st, and else what
+--| the 2nd did
+def f2_ok (S T: class): wff = $ yl_eventOf f2_Q mz (f2_call S T) /\ (fl_octets S /\ fl_octets T) $;
+def f2_one (S: class): class = $ pr (fl_done u1 mz) (pr (fl_call S) mz) $;
+def f2_next (S T D E: class): wff = $ (D = mz /\ E = fl_call S \/ D = pr (fl_call S) mz /\ yl_eventOf mz si_R E) \/
+  (D = f2_one S /\ E = fl_call T \/ D = pr (fl_call T) (f2_one S) /\ yl_eventOf mz si_R E) $;
+def f2_end (S T D E: class) (.b .l: set): wff = $ E. l (D = pr (fl_done mz l) (pr (fl_call S) mz) /\ E = f2_done mz) \/
+  E. b E. l (D = pr (fl_done b l) (pr (fl_call T) (f2_one S)) /\ E = f2_done b) $;
+def f2_C (.w .s .t .d .e: set): class = $ {w | E. s E. t E. d E. e (w = pr (f2_call s t) (pr d e) /\ (f2_ok s t /\ f2_next s t d e))} $;
+def f2_B (.w .s .t .d .e: set): class = $ {w | E. s E. t E. d E. e (w = pr (f2_call s t) (pr d e) /\
+  (f2_ok s t /\ (yl_eventOf mz f2_R e /\ f2_end s t d e)))} $;
+--| With `sink` below it, for any client over Linux alone, whose names are all that is asked
+theorem f2_links (P1: class) (names: $ yl_names P1 (yl_or f2_prog si_prog) f2_N mz f2_Q f2_R mz mz mz mz $):
+  $ yl_linksRows P1 (yl_or f2_prog si_prog) f2_N mz f2_Q f2_R (yl_overRows f2_C si_Q si_R (fl_C u1) (fl_B u1))
+    (yl_viaRows f2_B f2_C si_Q si_R (fl_C u1) (fl_B u1)) mz mz mz mz $;
+--| Only the counts of the writes are open. With this a client that is deterministic stays it, by `yl_onceRows`
+theorem f2_fixed: $ yl_fixed (yl_or (yl_overRows f2_C si_Q si_R (fl_C u1) (fl_B u1)) (yl_viaRows f2_B f2_C si_Q si_R (fl_C u1) (fl_B u1))) yl_alike mz $;
+theorem f2_rowsFor: $ yl_rowsFor f2_Q f2_R (yl_overRows f2_C si_Q si_R (fl_C u1) (fl_B u1)) (yl_viaRows f2_B f2_C si_Q si_R (fl_C u1) (fl_B u1)) $;
+theorem f2_returns (P1 H: class) (names: $ yl_names P1 (yl_or f2_prog si_prog) f2_N mz f2_Q f2_R mz mz mz mz $) (early: $ yl_early H $):
+  $ yl_returns (yl_lo P1 (yl_or f2_prog si_prog) mz) (yl_loStep P1 (yl_or f2_prog si_prog) mz mz mz mz) (yl_or f2_prog si_prog) f2_N f2_Q f2_R
+    (yl_rows f2_Q f2_R (yl_overRows f2_C si_Q si_R (fl_C u1) (fl_B u1)) (yl_viaRows f2_B f2_C si_Q si_R (fl_C u1) (fl_B u1))) H $;

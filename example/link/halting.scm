@@ -5,7 +5,8 @@
 		(prefix (only (model yair link returns) F) model/yair/link/returns:)
 		(prefix (only (model yair link ends-below) F) model/yair/link/ends-below:)
 		(prefix (only (example link finish) F) example/link/finish:)
-		(prefix (only (example link loops) F) example/link/loops:))
+		(prefix (only (example link loops) F) example/link/loops:)
+		(prefix (only (example link flush2) F) example/link/flush2:))
 	(export F)
 	(begin
 		(define F (unit "example/link/halting"))
@@ -13,4 +14,5 @@
 		(import-unit F model/yair/link/returns:F)
 		(import-unit F model/yair/link/ends-below:F)
 		(import-unit F example/link/finish:F)
-		(import-unit F example/link/loops:F)))
+		(import-unit F example/link/loops:F)
+		(import-unit F example/link/flush2:F)))
