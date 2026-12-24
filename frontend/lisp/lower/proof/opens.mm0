@@ -6,11 +6,9 @@ def lz_makeRt (N L: class): class = $ yb_let u2 (yb_const u40 N) (yb_let (Tb1 u1
 def lz_openRt (J: class): class = $ yb_let (Tb1 u1) (yb_const u40 mz) (yb_do (yo_writeOctets u8 u1 (Tb1 u1) u2) (yb_let u2 (yo_toAny u1) J)) $;
 def lz_wordType: class = $ sxd_from1 (sxd_cons (yb_bv u40) mz) $;
 def lz_rtTypes: class = $ sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) mz)) $;
---| The constants `L` are in `N` slots
-def lz_slotsIn (L N: class) (.i .v: set): wff = $ A. i A. v (pr i v e. L -> pNat i /\ paLT i N) $;
 --| With the buffer at `A` it is enough that the constants are made from the first one on
 theorem lz_opens (I T P X U Y C L M N J B H A K: class) (hA: $ xSet A $) (hN: $ xSet N $) (hK: $ xSet K $) (hJ: $ xSet J $):
   $ ((lz_storeOnce H /\ lz_storeOk H) /\ (pr M A e. U /\ yb_bits u40 A)) /\
-      (((yb_bits u40 N /\ lz_slotsIn L N) /\ (skv_is P K (pr lz_rtTypes (lz_openRt J)) /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1))) /\
+      ((yb_bits u40 N /\ (skv_is P K (pr lz_rtTypes (lz_openRt J)) /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1))) /\
         (lz_starting I T P X U Y C L M N mz J B /\ lz_mayGiveUp I T P X M B)) ->
     skr_run I T P X H M (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (lz_makeRt N K) B $;

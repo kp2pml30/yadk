@@ -21,7 +21,6 @@
 			#"yb_let (Tb1 u1) (yb_const u40 mz) (yb_do (yo_writeOctets u8 u1 (Tb1 u1) u2) (yb_let u2 (yo_toAny u1) J))")
 		(def F lz_wordType () class #"sxd_from1 (sxd_cons (yb_bv u40) mz)")
 		(def F lz_rtTypes () class #"sxd_from1 (sxd_cons yo_any (sxd_cons (yb_bv u40) mz))")
-		(def F lz_slotsIn ((L N class) (dummy i v set)) wff #"A. i A. v (pr i v e. L -> pNat i /\ paLT i N)")
 
 		(define (number n) (pS (num 0) (num 0) (num 64) n))
 		(define (word v) (pS BV64 v))
@@ -33,10 +32,10 @@
 		(define (bits n) `(La1i (ax_mp (iani ,(bkM-nat n) ,(bkM-lt n (expt 2 64))) skxBits)))
 
 		# -- The block of the new object
-		(theorem F lzmSlots ((L N class) (bound i v set)) #"lz_slotsIn L N -> pr i v e. L -> pNat i /\ paLT i N" (all-of '(i v) 'Lid))
-		(theorem F lzmReady ((Y C L K S N class) (bound i v set)) #"lz_slotsIn L N -> lz_slotsReady Y C L K S mz"
-			`(Lsyl (!! lzbReadyI i v) (!! iald i (!! iald v (exp
-				(sylc absurd (Lsyl ordZeroLeast (Lsyl anl (Lmpd ,(fst 'anr) (Lsyl (!! lzmSlots i v) anl)))) ,(snd 'anr)))))))
+		(theorem F lzmNot ((a wff)) #"(a -> ~a) -> ~a" '(Lmpd (La1i em) (eord (exp (Lmpd anr anl)) (La1i Lid))))
+		(theorem F lzmNone ((i set)) #"~ paLT i mz" `(ax_mp (Lsyl ordZeroLeast (Lsyl lzUnderNat (iand (La1i ,(bkM-nat 0)) lzUnderNext))) lzmNot))
+		(theorem F lzmReady ((Y C L K S class) (bound i v set)) #"lz_slotsReady Y C L K S mz"
+			`(ax_mp (!! ax_gen i (!! ax_gen v (Lsyl (ax_mp lzmNone absurd) anr))) (!! lzbReadyI i v)))
 		(theorem F lzmFits () #"~ paLT u8 (pAdd mz u8)" (proof (by lia)))
 		(theorem F lzmWordC ((M U D A B class)) #"A = B -> (pr M A e. U /\ mem_raw_loadRel D mz u8 A <-> pr M B e. U /\ mem_raw_loadRel D mz u8 B)" (proof (by congr)))
 		(theorem F lzmBuffer ((M U D A class) (bound u set) (hA #"xSet A")) #"pr M A e. U /\ mem_raw_loadRel D mz u8 A -> E. u (pr M u e. U /\ mem_raw_loadRel D mz u8 u)"
@@ -46,13 +45,13 @@
 				(E. u (pr M u e. U /\ mem_raw_loadRel D mz u8 u) /\ lz_slotsReady Y C L K S mz) -> lz_begun U Y C L K H M N S D mz z") 'Lid)
 		(define obj #"(yo_object yo_refKind N u8 (lz_empty N) d)")
 		(theorem F lzmBegun ((U Y C L K H M N A class) (z d set) (bound u i v set) (hA #"xSet A"))
-			(str #"(((lz_storeOnce K /\ lz_storeOk K) /\ (pr M A e. U /\ yb_bits u40 A)) /\ ((pNat N /\ lz_slotsIn L N) /\ lz_makingOf K H N u8 (lz_empty N) d z)) /\ "
+			(str #"(((lz_storeOnce K /\ lz_storeOk K) /\ (pr M A e. U /\ yb_bits u40 A)) /\ (pNat N /\ lz_makingOf K H N u8 (lz_empty N) d z)) /\ "
 				#"lz_laid d u8 (io_cat mz (mem_raw_le u8 A)) (pAdd mz u8) -> lz_begun U Y C L K H M N (lz_empty N) d mz z")
 			`(Lsyl (!! lzmBegunI u) (iand
-				(iand (iand ,(pth 'anl 'anl 'anl) ,(pth 'anl 'anr 'anr)) (Lsyl lz_wholeNew (iand ,(pth 'anl 'anr 'anl 'anl) ,(snd 'anr))))
+				(iand (iand ,(pth 'anl 'anl 'anl) ,(pth 'anl 'anr 'anr)) (Lsyl lz_wholeNew (iand ,(pth 'anl 'anr 'anl) ,(snd 'anr))))
 				(iand (Lsyl (!! lzmBuffer u hA) (iand ,(pth 'anl 'anl 'anr 'anl) (Lsyl anr (Lsyl lz_laidFirst (iand anr ,(pth 'anl 'anl 'anr 'anr))))))
-					(Lsyl (!! lzmReady i v) ,(pth 'anl 'anr 'anl 'anr))))))
-		(define given (str #"((lz_storeOnce K /\ lz_storeOk K) /\ (pr M A e. U /\ yb_bits u40 A)) /\ (((pNat N /\ lz_slotsIn L N) /\ lz_makingOf K H N u8 (lz_empty N) (seq_rep mz u8) o) /\ "
+					(La1i (!! lzmReady i v))))))
+		(define given (str #"((lz_storeOnce K /\ lz_storeOk K) /\ (pr M A e. U /\ yb_bits u40 A)) /\ ((pNat N /\ lz_makingOf K H N u8 (lz_empty N) (seq_rep mz u8) o) /\ "
 			#"(lz_starting I T P X U Y C L M N mz J B /\ xSet K))"))
 		(define env "(sxd_from1 (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr (yb_bv u40) A) mz)))")
 		(theorem F lzmOne ((A class) (o set)) (str "skv_is " env " u1 (pr yo_any (yo_ofObj o))") `(lzyOne (xSetP ,(num 1) ,V)))
@@ -108,13 +107,13 @@
 		(theorem F lzmGivesUp ((I T P X M B H class) (bound h set)) #"xSet H /\ lz_mayGiveUp I T P X M B -> skr_run I T P X H M (sxd_from1 mz) lzb_1 B"
 			`(!! opsUse h anl (mpbid (Lsyl lzRunSame (iand anr ,refl)) (Lsyl (!! lzwGivesUp h) ,(pth 'anl 'anr)))))
 		(define opens (str #"((lz_storeOnce H /\ lz_storeOk H) /\ (pr M A e. U /\ yb_bits u40 A)) /\ "
-			#"(((yb_bits u40 N /\ lz_slotsIn L N) /\ (skv_is P K (pr lz_rtTypes (lz_openRt J)) /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1))) /\ "
+			#"((yb_bits u40 N /\ (skv_is P K (pr lz_rtTypes (lz_openRt J)) /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1))) /\ "
 			#"(lz_starting I T P X U Y C L M N mz J B /\ lz_mayGiveUp I T P X M B)) -> skr_run I T P X H M " start " (lz_makeRt N K) B"))
 		(theorem F lzmOpens ((I T P X U Y C L M N J B H A K class) (bound o k d u i v h set) (hA #"xSet A") (hN #"xSet N") (hK #"xSet K") (hJ #"xSet J")) opens
 			(let* ((none `(skxFromSet ,(num 0))) (args-set `(skxFromSet (skxFromSet (skxConsSet ,(num 1) ,(num 0))))) (make (pS (num 12) (num 2) (num 3) (pS 'hK args-set) (num 1) none))
 					(base (λ (d . path) (apply pth (cons (up d) path)))))
 				`(skr_sets
-					(skr_let ,(num 2) ,(number 'hN) ,(pS (num 5) (num 3) (number (num 8)) make) ,(const-of (base 1 'anr 'anl 'anl 'anl))
+					(skr_let ,(num 2) ,(number 'hN) ,(pS (num 5) (num 3) (number (num 8)) make) ,(const-of (base 1 'anr 'anl 'anl))
 						(skr_let ,(num 3) ,(number (num 8)) ,make ,(const-of (bits 8))
 							(!! skr_new o k ,(num 2) ,(num 3) hK ,args-set ,(num 1) ,none hN ,(num 8) (skxFromSet (skxConsSet ,ANY (skxConsSet ,BV64 ,(num 0)))) ,open-set ,none
 								,(set-of-body (cadr (block-of 1)))
@@ -125,7 +124,7 @@
 								(La1i (ax_mp skv_okNil skv_okFrom)) (La1i (Teqtr (skxTypesI skxNoArgs) skxNoTypes)) ,(base 1 'anr 'anl 'anr 'anr)
 								(mpbird (La1i (ax_mp (lzmEnv hA) skxEnvC))
 									(Lsyl (!! lzmOpen d u i v hA hJ) (iand ,(base 2 'anl) (iand
-										(iand (iand (Lsyl lzmBitsNat ,(base 2 'anr 'anl 'anl 'anl)) ,(base 2 'anr 'anl 'anl 'anr)) (Lsyl lzmMade (iand anr ,(base 2 'anr 'anl 'anl 'anl))))
+										(iand (Lsyl lzmBitsNat ,(base 2 'anr 'anl 'anl)) (Lsyl lzmMade (iand anr ,(base 2 'anr 'anl 'anl))))
 										(iand ,(base 2 'anr 'anr 'anl) ,(fst (at 2 1)))))))
 								(mpbird (La1i (ax_mp skxNoArgs skxEnvC)) (Lsyl (!! lzmGivesUp h) (iand ,(fst (at 2 1)) ,(base 2 'anr 'anr 'anr))))))))))
 		(theorem F pub lz_opens ((I T P X U Y C L M N J B H A K class) (hA #"xSet A") (hN #"xSet N") (hK #"xSet K") (hJ #"xSet J")) opens

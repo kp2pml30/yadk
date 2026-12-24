@@ -116,6 +116,7 @@
 		(def F local lzgBase ((I T P X U C M B S N D class)) wff base-is)
 		(define base "lzgBase I T P X U C M B S N D")
 		(theorem F lzgBaseE ((I T P X U C M B S N D class)) (str base " -> " base-is) 'Lid)
+		(theorem F lzgBaseI ((I T P X U C M B S N D class)) (str base-is " -> " base) 'Lid)
 		(define (tail t v l) (str "(((sx_isNat " v " /\\ pAdd (natv " v ") (natv (list_len " t ")) = " len-s ") /\\ lzgBehind S " t " (natv " v ")) /\\ sx_isNat " l ")"))
 		(define (given t) (str "((" base " /\\ " (tail t "V" "L") ") /\\ (" (rec-of t "V" "L") " = sx_zStart K Q /\\ lz_blocksFrom P (natv L) Q))"))
 		(define (go t) (str (given t) " -> " (starting "(natv V)" "(yod_term K)")))
