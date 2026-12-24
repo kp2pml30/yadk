@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(frontend sx text terms)
-		(only (frontend sx source tac) tset)
+		(only (frontend sx source tac) tset the)
 		(prefix (only (frontend lisp push recs) F) frontend/lisp/push/recs:))
 	(export F)
 	(begin
@@ -216,4 +216,66 @@
 														(iand (iand (iand (Lsyl (lpfNames xSetS xSetS) ,(downs 2 then)) ,(downs 4 cont))
 																(Lsyl (lpyWaitsTo smMsSet) (iand (iand (Lsyl lpwGrow (iand ,(downs 4 waits) (Lsyl lpnFreshNew (Lsyl lpfNamesFresh ,(downs 4 names)))))
 																	(Lsyl lpnFreshNew (Lsyl lpfNamesFresh ,(downs 2 then)))) anr)))
-															(iand ,(downs 4 rest) ,refl))))))))))))))))))))))
+															(iand ,(downs 4 rest) ,refl))))))))))))))))))))
+
+		# -- A frame, and the body goes on with the expression whose value it waits for
+		(theorem F lpyTakenC ((D E A B class)) #"D = E /\ A = B -> yb_args D A = yb_args E B" (proof (by congr)))
+		(theorem F lpyFrameOut ((P class) (d o n p v set)) #"o = ll_frame n p /\ ll_op P d o v -> v = pr ll_cont (pr n (yb_args d p))"
+			(proof (by decide ll_enters yb_argsOk (same lptAtC lptEntersC lpyTakenC))))
+		(theorem F lpyFrameC ((N P Q class)) #"P = Q -> ll_frame N P = ll_frame N Q" (proof (by congr)))
+		(theorem F lpyArgsC ((D N P Q class)) #"P = Q -> pr ll_cont (pr N (yb_args D P)) = pr ll_cont (pr N (yb_args D Q))" (proof (by congr)))
+		(theorem F lpyFrameOf ((P A E class) (d n v set) (ha #"xSet A")) #"yb_args d A = E /\ ll_op P d (ll_frame n A) v -> v = pr ll_cont (pr n E)"
+			`(!! opsUse p1 (La1i ha) (!! opsUse o1 (La1i ,(tset '(15 4 n . p1)))
+				,(tr `(Lsyl lpyFrameOut (iand anr (mpbird (Lsyl lptOpC (iand ,refl (iand ,refl (iand ,(tr 'anr `(Lsyl lpyFrameC ,(at 2 1))) ,refl)))) ,(snd (up 2)))))
+					(tr `(Lsyl lpyArgsC ,(at 2 1)) `(sylc xPairEq ,refl (sylc xPairEq ,refl ,(fst (up 2)))))))))
+		(theorem F lpyNamesTo ((M class) (d s g k f u h v w set))
+			#"lpm_names M d s g k f u h /\ v = pr ll_cont w -> lpm_names M (yb_set d f v) s g f (ms f) w h"
+			(let ((then `(Lsyl (lpfNames xSetS xSetS) anl)))
+				(with-dummies (a1) `(iand (iand (Lsyl lpyNamesEnv ,then) (Lsyl lpyHere anr)) (Lsyl lpfNamesFresh ,then)))))
+		(theorem F lpyDoesFrame ((P M D J F T U C class) (s g k h e set) (hf #"xSet F") (hu #"xSet U") (hc #"xSet C"))
+			#"(lpm_names M D s g k F U h /\ lpm_cont P M U C) /\ (lpg_expr P M e s g k F J /\ T = lm_ev e h C) -> lpm_does P M D J T"
+			`(:steps (by decide ,@contents)))
+		# the state behind such a step, for a frame of block N that holds E
+		(theorem F lpyFramed ((Q P M Y K class) (d s g k f u h a n e v t m set) (hk #"xSet K"))
+			#"((lpm_names M d s g k f u h /\ lpg_expr P M a s g f (ms f) m) /\ (lpm_cont P M (pr n e) K /\ lpuTo Q Y (lm_ev a h K))) /\ (v = pr ll_cont (pr n e) /\ t = ll_run (yb_set d f v) m) -> lpkMeets Q P M Y t"
+			`(!! opsUse w1 (La1i ,(tset '(n . e))) (Lsyl (lpkMeet ,(tset `(0 a h . ,(the 'K 'hk)))) (iand ,(down (snd (snd 'anl)))
+				(Lsyl (lpkRunTo ,(after 'xSetS) xSetS ,(tset `(0 a h . ,(the 'K 'hk)))) (iand ,(down (snd 'anr))
+					(Lsyl (lpyDoesFrame smMsSet xSetS hk) (iand (iand
+							(Lsyl lpyNamesTo (iand ,(down (fst (fst 'anl))) ,(tr (down (fst 'anr)) `(sylc xPairEq ,refl ,(sym 'anr)))))
+							(mpbird (Lsyl lpcContC (iand anr ,refl)) ,(down (fst (snd 'anl)))))
+						(iand ,(down (snd (fst 'anl))) ,refl)))))))))
+		(theorem F lpyHasNone ((P M class) (d s g k f u h c set))
+			#"lpm_names M d s g k f u h /\ lpm_cont P M u c -> lpfHas M d s u h c (yb_set (yb_set mz u1 g) u2 k) (Tb1 u1) mz (pr lm_kCall c)"
+			`(!! opsUse l1 (La1i ,(tset 0)) (!! opsUse x1 (La1i ,(tset '((0 . 0) . c)))
+				(mpbid (Lsyl lpfHasC (iand ,refl (iand ,refl (iand ,refl anr))))
+					(Lsyl lpfWaitsFirst (iand (iand ,(fst (up 2)) ,(at 2 1))
+						(mpbird (Lsyl lpeWaitsC (iand ,(at 2 1) (iand ,refl ,(at 2 2)))) (La1i lpwNone))))))))
+		(theorem F lpyCaseIfFrame ((Q P M Y class) (d s g k f u h c e a b i n l q m t set))
+			#"(((lpm_names M d s g k f u h /\ lpm_cont P M u c) /\ lpuTo Q Y (lm_ev e h c)) /\ (e = lm_if a b i /\ (lpg_expr P M a s g f (ms f) m /\ (pr n (pr (lpg_rest (Tb1 u1)) (lpg_choose mz (Tb1 u1) l q)) e. P /\ (lpg_expr P M b s u1 u2 u4 l /\ lpg_expr P M i s u1 u2 u4 q))))) /\ lpt_let P t d f (ll_frame n (yb_set (yb_set mz u1 g) u2 k)) m -> lpkMeets Q P M Y t"
+			(let ((names (fst (fst (fst 'anl)))) (cont (snd (fst (fst 'anl)))) (runs (snd (fst 'anl)))
+					(is (fst (snd 'anl))) (goes (fst (snd (snd 'anl)))) (block (fst (snd (snd (snd 'anl))))) (arms (snd (snd (snd (snd 'anl))))))
+				(open 'anr
+					(list '(v0)
+						(open `(Lsyl lpyHasNone (iand ,(down names) ,(down cont)))
+							(list '(e1)
+								`(Lsyl (lpyFramed ,(tset '((1 b i . h) . c))) (iand
+									(iand (iand ,(downs 2 names) ,(downs 2 goes)) (iand
+										(Lsyl lpcIfIn (iand (iand (Lsyl lpcGoes (iand ,(downs 2 block) ,(snd 'anr))) (iand ,(fst (fst (snd 'anr))) ,(downs 2 arms))) ,(downs 2 cont)))
+										(Lsyl lpuIf (iand (mpbid (Lsyl lpyEvC ,(downs 2 is)) ,(downs 2 runs)) ,refl))))
+									(iand (Lsyl (lpyFrameOf (smSetSet (smSetSet ,(tset 0) ,(tset '(1 . g))) ,(tset '(2 . k)))) (iand ,(fst (fst (fst 'anr))) ,(fst (at 2 1))))
+										,(snd (at 2 1)))))))))))
+		(theorem F lpyCaseArgFrame ((Q P M Y class) (d s g k f u h c x l e a b i n p q r m t set))
+			#"(((lpm_names M d s g k f u h /\ lpm_cont P M u c) /\ (lpm_waits M d l c x /\ lpuTo Q Y (lm_ev e h x))) /\ (e = lm_arg a b /\ (lpg_expr P M a s g f (ms f) m /\ (lpg_saves g k l p q r /\ (pr n (pr (lpg_rest q) i) e. P /\ lpg_spine P M b s u1 u2 q (pr r mz) i))))) /\ lpt_let P t d f (ll_frame n p) m -> lpkMeets Q P M Y t"
+			(let ((names (fst (fst (fst 'anl)))) (cont (snd (fst (fst 'anl)))) (waits (fst (snd (fst 'anl)))) (runs (snd (snd (fst 'anl))))
+					(is (fst (snd 'anl))) (goes (fst (snd (snd 'anl)))) (saves (fst (snd (snd (snd 'anl)))))
+					(block (fst (snd (snd (snd (snd 'anl)))))) (rest (snd (snd (snd (snd (snd 'anl)))))))
+				(open 'anr
+					(list '(v0)
+						(open `(Lsyl lpfSaves (iand ,(down names) (iand ,(down waits) ,(down saves))))
+							(list '(e1)
+								`(Lsyl (lpyFramed ,(tset '((2 b . h) . x))) (iand
+									(iand (iand ,(downs 2 names) ,(downs 2 goes)) (iand
+										(Lsyl lpcArgIn (iand (iand (Lsyl lpcGoes (iand ,(downs 2 block) ,(snd 'anr)))
+											(iand (iand ,(fst (fst (snd 'anr))) ,(snd (snd (snd 'anr)))) ,(downs 2 rest))) ,(downs 2 cont)))
+										(Lsyl lpuArg (iand (mpbid (Lsyl lpyEvC ,(downs 2 is)) ,(downs 2 runs)) ,refl))))
+									(iand (Lsyl (lpyFrameOf xSetS) (iand ,(fst (fst (fst 'anr))) ,(fst (at 2 1)))) ,(snd (at 2 1)))))))))))))
