@@ -67,12 +67,12 @@
 			(put-as 't1 'hT (put-as 'v1 'hV `(mpbird (Lsyl lzHasTypeC (iand ,(at 2 1) ,(at 2 2))) ,(up 2)))))
 		(theorem F lzHasTypeSame ((S G X Y class)) #"X = Y -> (lzHasType S G X <-> lzHasType S G Y)" (proof (by congr)))
 		(theorem F lzTypedE ((S G N class) (bound x t set)) #"lz_typed S G N -> A. x (paLT x N -> lzHasType S G x) /\ A. x A. t (pr x t e. S -> paLT x N)" 'Lid)
-		(theorem F lzTypedOf ((S G N class) (bound x t set)) #"lz_typed S G N -> paLT x N -> lzHasType S G x" '(Lsyl (!! eal x) (Lsyl anl (!! lzTypedE x t))))
+		(theorem F lzTypeOf ((S G N class) (bound x t set)) #"lz_typed S G N -> paLT x N -> lzHasType S G x" '(Lsyl (!! eal x) (Lsyl anl (!! lzTypedE x t))))
 		(theorem F lzTypedUnder ((S G N class) (bound x t set)) #"lz_typed S G N -> pr x t e. S -> paLT x N" (all-of '(x t) '(Lsyl anr (!! lzTypedE x t))))
 		(theorem F lzTypedI ((S G N class) (bound x t set)) #"A. x (paLT x N -> lzHasType S G x) /\ A. x A. t (pr x t e. S -> paLT x N) -> lz_typed S G N" 'Lid)
 		(theorem F pub lz_typedKeep ((S G E N class)) #"lz_keeps G E N /\ lz_typed S G N -> lz_typed S E N"
 			`(Lsyl (!! lzTypedI x t) (iand
-				(!! iald x (exp ,(uses '(t2 v2) `(Lsyl (!! lzHasTypeE t2 v2) (Lmpd anr (Lsyl (!! lzTypedOf x t) ,(snd 'anl))))
+				(!! iald x (exp ,(uses '(t2 v2) `(Lsyl (!! lzHasTypeE t2 v2) (Lmpd anr (Lsyl (!! lzTypeOf x t) ,(snd 'anl))))
 					`(Lsyl (lzHasTypeI ,V ,V) (iand ,(fst 'anr) (Lsyl (lzKeepsAt ,V ,(pS V V)) (iand (iand ,(fst (up 2)) ,(at 2 1)) ,(snd 'anr))))))))
 				(!! iald x (!! iald t (Lsyl (!! lzTypedUnder x t) anr))))))
 		(theorem F pub lz_typedMore ((S G E N T V class) (hT #"xSet T") (hV #"xSet V"))
@@ -82,7 +82,7 @@
 					(exp (mpbird (Lsyl lzHasTypeSame anr) (Lsyl (lzHasTypeI hT hV) (iand
 						(Lsyl skv_here (iand (Lsyl lzWordSet ,(fst (fst (up 2)))) (La1i hT))) ,(snd (snd (up 2)))))))
 					(exp ,(note `(Lsyl lzLastOr (iand (iand ,(fst (fst (up 2))) (Lsyl lzUnderNat (iand ,(fst (fst (up 2))) ,(at 2 1)))) (iand ,(at 2 1) anr)))
-						(uses '(t2 v2) `(Lsyl (!! lzHasTypeE t2 v2) (Lmpd anr (Lsyl (!! lzTypedOf x t) ,(fst (snd (up 3))))))
+						(uses '(t2 v2) `(Lsyl (!! lzHasTypeE t2 v2) (Lmpd anr (Lsyl (!! lzTypeOf x t) ,(fst (snd (up 3))))))
 							`(Lsyl (lzHasTypeI ,V ,V) (iand (Lsyl skv_there (iand ,(at 4 2) ,(fst 'anr)))
 								(Lsyl (lzKeepsAt ,V ,(pS V V)) (iand (iand ,(snd (fst (up 4))) ,(at 4 3)) ,(snd 'anr)))))))))))
 				(!! iald x (!! iald t (exp ,(split '(Lsyl (bi1i skvSetAt) anr)

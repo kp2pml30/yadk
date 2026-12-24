@@ -72,9 +72,10 @@
 		(theorem F lzQuietC ((M class) (s e t set)) #"e = mz -> (pr s (pr e t) e. M <-> pr s (pr mz t) e. M)" (proof (by congr)))
 		(theorem F lzRunOfC ((D J K class)) #"J = K -> ll_run D J = ll_run D K" (proof (by congr)))
 		(theorem F lzMidC ((S T class) (g set)) #"S = T -> pr S (pr g g) = pr T (pr g g)" (proof (by congr)))
-		(theorem F lzByStep ((bound d g s e t h y set) (Q (wff d g)) (I T A O W P R H M G J K class) (hK #"xSet K")
+		# the step is there, but not taken yet
+		(theorem F lzBySeen ((bound d g s e t h y set) (Q (wff d g)) (I T A O W P R H M G J K class) (hK #"xSet K")
 				(has #"Q -> lz_follows I T (ll_step A O W)")
-				(go #"(Q /\ s = ll_run d K) /\ ll_go A O W s e t -> e = mz /\ skr_run I T P R H M G J (pr t (pr g g))"))
+				(go #"(Q /\ s = ll_run d K) /\ ll_go A O W s e t -> skr_run I T P R H M G J (pr s (pr g g))"))
 			#"Q -> skr_run I T P R H M G J (pr (ll_run d K) (pr g g))"
 			`(!! opsUse k (La1i hK) (!! opsUse s (La1i ,(pS (num 0) V 'hK))
 				(mpbid (Lsyl lzRunC (Lsyl lzMidC anr))
@@ -83,10 +84,18 @@
 							`(sylc absurd (La1i (xPairNe ,(num 0))) (mEqTrd (opsSym ,(at 4 2)) anr))
 							(uses '(y) '(Lsyl (!! lzNextE y) anr)
 								(uses '(e t) `(Lsyl lzRunGoes (iand (mEqTrd ,(at 5 2) (Lsyl lzRunOfC (opsSym ,(at 5 1)))) anr))
-									(note `(Lsyl go (iand (iand ,(up 6) ,(at 6 2)) anr))
-										`(lzRunAhead ,P3 ,P3
-											(Lsyl (!! lzFollowsAt s t g) (iand (Lsyl has ,(up 7)) (mpbid (Lsyl lzQuietC ,(fst 'anr)) (Lsyl lzStepIn anlr))))
-											,(snd 'anr)))))))))))
+									`(Lsyl go (iand (iand ,(up 6) ,(at 6 2)) anr))))))))))
+		(theorem F lzTakes ((bound s e t g set) (I T A O W P R H M G J class))
+			(flat #"(lz_follows I T (ll_step A O W) /\ ll_go A O W s e t) /\ (e = mz /\ skr_run I T P R H M G J (pr t (pr g g))) ->
+				skr_run I T P R H M G J (pr s (pr g g))")
+			`(lzRunAhead ,P3 ,P3
+				(Lsyl (!! lzFollowsAt s t g) (iand ,(fst 'anl) (mpbid (Lsyl lzQuietC ,(fst 'anr)) (Lsyl lzStepIn ,(snd 'anl)))))
+				,(snd 'anr)))
+		(theorem F lzByStep ((bound d g s e t h y set) (Q (wff d g)) (I T A O W P R H M G J K class) (hK #"xSet K")
+				(has #"Q -> lz_follows I T (ll_step A O W)")
+				(go #"(Q /\ s = ll_run d K) /\ ll_go A O W s e t -> e = mz /\ skr_run I T P R H M G J (pr t (pr g g))"))
+			#"Q -> skr_run I T P R H M G J (pr (ll_run d K) (pr g g))"
+			`(!! lzBySeen d g s e t h y hK has (Lsyl (!! lzTakes s e t g) (iand (iand (Lsyl has ,(up 2)) anr) go))))
 
 		# -- Bodies
 		(def F lz_runs ((U I T P R Y C L N S K J class) (dummy h m z e d g set)) wff

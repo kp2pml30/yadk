@@ -36,7 +36,7 @@
 		# -- The names handed on. In a context whose base is GIVEN, D facts behind it: the type `t2` and the value `v2` of the name I,
 		# which is below N by UNDER
 		(define given #"lz_typed S G N /\ lz_handed A N")
-		(define (typed-at d i under) `(Lsyl (!! lzHasTypeE t2 v2) (Lmpd ,under (Lsyl (!! lzTypedOf ,i t9) ,(fst (up d))))))
+		(define (typed-at d i under) `(Lsyl (!! lzHasTypeE t2 v2) (Lmpd ,under (Lsyl (!! lzTypeOf ,i t9) ,(fst (up d))))))
 		(theorem F lzHandedOk ((S G A N class)) (str given " -> yb_argsOk G A")
 			`(!! skvOkI i x y v
 				,(note `(Lmpd anr (Lsyl (bi1d (!! lzHandedAt i x)) ,(snd 'anl)))
@@ -62,11 +62,11 @@
 			`(!! lzPairsEq x p q (La1i lzPairsTypes) anr (ibid
 				(exp ,(uses '(x1) '(Lsyl (bi1i (!! skvTypesAt x1)) anr)
 					(note `(Lsyl (lzHandedGivesAt ,V ,(pS V V)) (iand ,(snd (fst (up 2))) anr))
-						(uses '(t2 v2) `(Lsyl (!! lzHasTypeE t2 v2) (Lmpd ,(fst 'anr) (Lsyl (!! lzTypedOf p t9) ,(fst (fst (up 3))))))
+						(uses '(t2 v2) `(Lsyl (!! lzHasTypeE t2 v2) (Lmpd ,(fst 'anr) (Lsyl (!! lzTypeOf p t9) ,(fst (fst (up 3))))))
 							`(mpbird (Lsyl skrElL (Lsyl xEq2 (Lsyl lzFstEq (Lsyl (skv_onlyAt ,(pS V V)) (iand ,(snd 'anr) ,(snd (at 2 1)))))))
 								(Lsyl skv_val ,(fst 'anr)))))))
 				(exp ,(note `(Lmpd anr (Lsyl (!! lzTypedUnder p q) ,(fst (fst 'anl))))
-					(uses '(t2 v2) `(Lsyl (!! lzHasTypeE t2 v2) (Lmpd anr (Lsyl (!! lzTypedOf p t9) ,(fst (fst (up 2))))))
+					(uses '(t2 v2) `(Lsyl (!! lzHasTypeE t2 v2) (Lmpd anr (Lsyl (!! lzTypeOf p t9) ,(fst (fst (up 2))))))
 						`(Lsyl (bi2i (!! skvTypesAt v2)) (Lsyl (!! iex v2) (Lsyl (lzHandedGetsAt ,V ,(pS V V))
 							(iand (iand ,(snd (fst (up 3))) ,(at 3 2))
 								(mpbird (Lsyl skrElL (Lsyl xEq2 (Lsyl xEq1 (Lsyl skv_only (iand ,(fst 'anr) ,(at 3 1)))))) (Lsyl skv_val ,(snd 'anr)))))))))))))
