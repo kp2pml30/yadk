@@ -100,20 +100,24 @@
 			(of-names '((b hA) (v hW)) '(imp (cgr_loaded G N I V P Y) (imp (and (and (not (= b I)) (not (= b P))) (wcel (pr b v) G)) (wcel (pr b v) N))) '(!! cgr_loadedKeeps b v)))
 		(define (other-way p) `(Lsyl (ax_mp Teqcom con3) ,p))
 		(define (keeps hb hw step ne has) (mps `(!! cgr_namedAt b v ,hb ,hw) step `(iand ,ne ,has)))
+		(theorem F cgr_namedKeeps ((G N A V class) (bound b v set)) #"cgr_named G N A V -> ~ b = A /\ pr b v e. G -> pr b v e. N" (named `(Lsyl ,(inst '(b v)) anr)))
+		(define (keeps-all step ne has) (mps '(!! cgr_namedKeeps b v) step `(iand ,ne ,has)))
 		(theorem F cgr_loadedBy ((G N M I V P Y class) (bound b v set) (hI #"xSet I") (hV #"xSet V")) #"~ P = I /\ (cgr_named G M I V /\ cgr_named M N P Y) -> cgr_loaded G N I V P Y"
 			(named `(iand (iand ,(keeps 'hI 'hV 'anrr (other-way 'anl) '(Lsyl cgr_namedHere anrl)) (Lsyl cgr_namedHere anrr))
-				,(all '(b v) `(exp ,(keeps V V '(Lsyl anrr anl) (pth 'anr 'anl 'anr) (keeps V V '(Lsyl anrl anl) (pth 'anr 'anl 'anl) 'anrr)))))))
+				,(all '(b v) `(exp ,(keeps-all '(Lsyl anrr anl) (pth 'anr 'anl 'anr) (keeps-all '(Lsyl anrl anl) (pth 'anr 'anl 'anl) 'anrr)))))))
 		(theorem F cgr_loadedAgain ((G N M I V P Y W class) (bound b v set) (hP #"xSet P") (hY #"xSet Y")) #"(~ P = I /\ cgr_loaded G M I V P Y) /\ cgr_named M N I W -> cgr_loaded G N I W P Y"
 			(named `(iand (iand (Lsyl cgr_namedHere anr) ,(keeps 'hP 'hY 'anr 'anll '(Lsyl anr (Lsyl cgr_loadedHere anlr))))
-				,(all '(b v) `(exp ,(keeps V V '(Lsyl anr anl) (pth 'anr 'anl 'anl) (mps '(!! cgr_loadedKeeps b v) (pth 'anl 'anl 'anr) 'anr)))))))
+				,(all '(b v) `(exp ,(keeps-all '(Lsyl anr anl) (pth 'anr 'anl 'anl) (mps '(!! cgr_loadedKeeps b v) (pth 'anl 'anl 'anr) 'anr)))))))
 
 		# --The next position
-		(theorem F cgr_nextName ((D I class)) #"pNat D /\ I = pAdd (Tb0 (Tb1 u1)) D -> ms I = pAdd (Tb0 (Tb1 u1)) (ms D)" (proof (by lia)))
-		(theorem F cgr_beforeNext ((J D class)) #"(pNat J /\ pNat D) /\ paLT J (ms D) -> ~ paLT J D -> J = D" (proof (by lia)))
-		(theorem F cgr_lowName ((B D I class)) #"(pNat B /\ paLT B (Tb0 (Tb1 u1))) /\ (pNat D /\ I = pAdd (Tb0 (Tb1 u1)) D) -> paLT B I" (proof (by lia)))
+		(theorem F cgr_nextName ((D I class)) #"pNat D /\ I = pAdd (Tb0 (Tb1 u1)) D -> ms I = pAdd (Tb0 (Tb1 u1)) (ms D)" (proof (by lia :cert ((0 1)))))
+		(theorem F cgr_beforeNext ((J D class)) #"(pNat J /\ pNat D) /\ paLT J (ms D) -> ~ paLT J D -> J = D"
+			'(Lmpd (sylc ordSuccBound anll anr) (eord (exp (Lsyl ax_1 (mpbid (Lsyl (imp pPeano2) anll) anr)))
+				(exp (exp (sylc absurd anr (mpbid (Lsyl (imp ordSucc) (Lsyl anll anl)) anlr)))))))
+		(theorem F cgr_lowName ((B D I class)) #"(pNat B /\ paLT B (Tb0 (Tb1 u1))) /\ (pNat D /\ I = pAdd (Tb0 (Tb1 u1)) D) -> paLT B I" (proof (by lia :cert ((1 1) (0 -1)))))
 		(theorem F cgr_nameNat ((D I class)) #"pNat D /\ I = pAdd (Tb0 (Tb1 u1)) D -> pNat I" (proof (by lia)))
 		(theorem F cgr_nameNe ((B D I class)) #"(pNat B /\ paLT B (Tb0 (Tb1 u1))) /\ (pNat D /\ I = pAdd (Tb0 (Tb1 u1)) D) -> ~ B = I"
 			'(Lsyl cgr_neLt (iand (Lsyl cgr_nameNat anr) (orld cgr_lowName))))
 		(theorem F cgr_mapFun ((H class) (bound j v u set)) #"abp_ybMap H -> pr j v e. H -> pr j u e. H -> v = u" (named (inst '(j v u))))
-		(theorem F cgr_pointsI ((G Z F X D class) (y set)) #"yb_at G Z (yb_bv u40) y /\ cgr_spot F X D y -> cgr_points G Z F X D" (named (ex '(y) 'Lid)))
+		(theorem F cgr_pointsI ((G Z F X D class) (bound y set)) #"yb_at G Z (yb_bv u40) y /\ cgr_spot F X D y -> cgr_points G Z F X D" (named (ex '(y) 'Lid)))
 		))
