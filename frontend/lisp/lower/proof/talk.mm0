@@ -1,0 +1,14 @@
+import "message.mm0";
+import "fails.mm0";
+import "bound.mm0";
+--| From the state `s` the steps `T` may give up after any octets on stderr
+def lz_canQuit (T s: class) (.t .q .g .h: set): wff = $ A. t A. q A. g A. h (bytes_seq t q /\ lk_writes u2 t t g h -> lz_exits T (pr s (pr g h)) u2) $;
+--| Block `say`: the buffer at `u` has the octets `d` of the line of the message `c`, up to octet `j` of `c`, the octets of the object `x`;
+--| those before `d`, `t`, are written. It writes the rest and ends the program
+theorem lz_talks (V I T P R: class) {s c g x z n u w j y m d t h: set}:
+  $ (((lz_hasRuntime P /\ lz_canPut V P) /\ (lz_mayTell V P T s c g /\ lz_canQuit T s)) /\
+      (((bytes_seq c n /\ paLT n u8000000) /\ w = lz_isBytes n) /\ (pNat u /\ paLT u u800000000000))) /\
+    (((lz_storeOnce y /\ lz_storeOk y) /\ ((lz_octets y x c n /\ lz_word y x w) /\ lz_word y z u)) /\
+      (skm_buf m u u10000 d /\ ((x_seq t /\ lk_writes u2 t t g h) /\ ((pNat j /\ ~ paLT n j) /\ io_cat t d = io_cat lz_head (seq_take c j))))) ->
+    skr_run I T P R y m (sxd_from1 (sxd_cons (pr yo_any x) (sxd_cons (pr (yb_bv u40) (pAdd u8 j)) (sxd_cons (pr (yb_bv u40) (x_len d))
+      (sxd_cons (pr (yb_bv u40) u) (sxd_cons (pr yo_any z) mz)))))) lzb_58 (pr s (pr g h)) $;
