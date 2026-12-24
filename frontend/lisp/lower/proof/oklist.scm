@@ -51,8 +51,11 @@
 		(theorem F lzTwoOf ((U I T P Y C L H M G N R X A B class) (x k z c set) (bound y a b set) (hN #"xSet N") (hR #"xSet R") (hX #"xSet X") (hA #"xSet A") (hB #"xSet B")) (two "X" "A" "B")
 			`(ax_mp tru (!! opsUse y (La1i hX) (!! opsUse a (La1i hA) (!! opsUse b (La1i hB)
 				(mpbid (Lsyl lzTwoOfC (iand ,(at 3 1) (iand ,(at 3 2) anr))) (La1i (lz_makesTwo hN hR))))))))
-		(define given #"((lz_hasRuntime P /\ lz_linked Y C L) /\ lz_stops U I T P Y C L (lm_rt (lm_one (lp_ok a)) c)) /\ ((lz_world U Y C L K M z /\ yo_makes K u2 u8 l j) /\ (lz_cont Y C K k c /\ lz_rep Y C K x a)) -> lz_goes U I T P Y C L j M (lz_anys4 (yo_ofObj l) x k z) lzb_48 (lm_rt (lm_one (lp_ok a)) c)")
-		(theorem F lzOkList ((U I T P Y C L K M class) (j l x k z a c set) (bound g h1 h2 h3 d d1 e n o y1 a1 b1 set)) given
+		(define (given x a)
+			(let ((to (str "(lm_rt (lm_one (lp_ok " a ")) c)")))
+				(str "((lz_hasRuntime P /\\ lz_linked Y C L) /\\ lz_stops U I T P Y C L " to ") /\\ ((lz_world U Y C L K M z /\\ yo_makes K u2 u8 l j) /\\ (lz_cont Y C K k c /\\ lz_rep Y C K " x " " a ")) -> "
+					"lz_goes U I T P Y C L j M (lz_anys4 (yo_ofObj l) " x " k z) lzb_48 " to)))
+		(theorem F lzOkList ((U I T P Y C L K M class) (j l x k z a c set) (bound g h1 h2 h3 d d1 e n o y1 a1 b1 set)) (given "x" "a")
 			(let*
 				((q (λ path (λ (d) (apply pth (cons (up d) path))))) (rt (q 'anl 'anl 'anl)) (slots (q 'anl 'anl 'anr 'anr 'anr)) (stops (q 'anl 'anr))
 					(world (q 'anr 'anl 'anl)) (cont (q 'anr 'anr 'anl)) (value (q 'anr 'anr 'anr))
@@ -86,5 +89,8 @@
 																				(iand (La1i lzOkOf) (iand (Lmpd ,(snd (at d 8)) (Lsyl lz_repKeep ,(snd (at d 7)))) ,(at d 9))))
 																			(La1i lzPairNat))
 																		(iand (iand (iand ,(look env 1) ,(look env 2)) ,(look env 3)) (iand ,(look env 4) ,(look env 5)))))))))))))))))))))))))))))
-		(theorem F pub lz_okList ((U I T P Y C L K M class) (j l x k z a c set)) given (named '(!! lzOkList q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12)))
+		(theorem F lzOkListC ((U I T P Y C L K M X A class) (j l x k z a c set)) (str "x = X /\\ a = A -> ((" (given "x" "a") ") <-> (" (given "X" "A") "))") (proof (by congr)))
+		(theorem F pub lz_okList ((U I T P Y C L K M X A class) (j l k z c set) (hX #"xSet X") (hA #"xSet A")) (given "X" "A")
+			(named `(ax_mp tru (!! opsUse q13 (La1i hX) (!! opsUse q14 (La1i hA)
+				(mpbid (Lsyl lzOkListC (iand anlr anr)) (La1i (!! lzOkList q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12))))))))
 ))
