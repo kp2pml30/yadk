@@ -11,24 +11,16 @@ lisp=$1
 out=$2
 cd "$(dirname "$0")/../.."
 source elab/roots.sh
+source elab/memory.sh
 
 rm -rf "$out/mmb"
 mkdir -p "$out/mmb"
 git ls-files -z -- "${source_roots[@]/%//*.mm0}" >"$out/files"
 xargs -0 -n 1 dirname <"$out/files" | sort -u | (cd "$out/mmb" && xargs mkdir -p)
-# mm0-rs jobs: YA_CORPUS_JOBS, else nproc but 1 per 1,700 MB of the memory left, by the machine and each cgroup above
+# mm0-rs jobs: YA_CORPUS_JOBS, else nproc but 1 per 1,700 MB of the memory left
 mm0_jobs() {
-	local kb dir limit left n
-	kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
-	dir=/sys/fs/cgroup$(sed -n 's/^0:://p' /proc/self/cgroup)
-	while [[ $dir == /sys/fs/cgroup* ]]; do
-		if [[ -r $dir/memory.max && -r $dir/memory.current ]] && limit=$(<"$dir/memory.max") && [[ $limit != max ]]; then
-			left=$((limit - $(<"$dir/memory.current")))
-			if ((left / 1024 < kb)); then kb=$((left < 0 ? 0 : left / 1024)); fi
-		fi
-		dir=${dir%/*}
-	done
-	n=$((kb / (1700 * 1024)))
+	local n
+	n=$(($(memory_left) / (1700 * 1024)))
 	((n <= $(nproc))) || n=$(nproc)
 	echo $((n < 1 ? 1 : n))
 }
