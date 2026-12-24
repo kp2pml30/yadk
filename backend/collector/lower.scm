@@ -60,12 +60,23 @@
 					('Nil 0)
 					(('Cons t r)
 						(let ((n (cg-count any r))) (match t ('oAny (if any (nat-inc n) n)) (_ (if any n (nat-inc n))))))))
-			(define-fn (cg-types (bs (List OBlock)) (i Nat)) (List OTy)
-				(match bs ('Nil 'Nil) (('Cons ('oBlock ts _) r) (match i ('Z ts) (_ (cg-types r (nat-pred i)))))))
+			# the parameter types of the blocks, by the bits of their numbers, the lowest first
+			(define-type Sigs (or 'sNone ('sNode (List OTy) Sigs Sigs)))
+			(define-fn (cg-types (m Sigs) (i Nat)) (List OTy)
+				(match m
+					('sNone 'Nil)
+					(('sNode ts a b) (match i ('Z ts) (('B0 x) (cg-types a x)) (('B1 y) (cg-types b y))))))
+			(define-fn (cg-put-types (m Sigs) (i Nat) (ts (List OTy))) Sigs
+				(match i
+					('Z (match m ('sNone `(sNode ,ts sNone sNone)) (('sNode _ a b) `(sNode ,ts ,a ,b))))
+					(('B0 x) (match m ('sNone `(sNode Nil ,(cg-put-types 'sNone x ts) sNone)) (('sNode u c d) `(sNode ,u ,(cg-put-types c x ts) ,d))))
+					(('B1 y) (match m ('sNone `(sNode Nil sNone ,(cg-put-types 'sNone y ts))) (('sNode v e f) `(sNode ,v ,e ,(cg-put-types f y ts)))))))
+			(define-fn (cg-sigs (bs (List OBlock)) (i Nat) (m Sigs)) Sigs
+				(match bs ('Nil m) (('Cons ('oBlock ts _) r) (cg-sigs r (nat-inc i) (cg-put-types m i ts)))))
 			(define-fn (cg-rest (ts (List OTy))) (List OTy) (match ts ('Nil 'Nil) (('Cons _ r) r)))
 			# what the collector is asked for: the counts r and b, the octets of the `any`s, then for each target the block that loads
 			# its parameters and where its `any`s and all else are. N is the count of blocks
-			(define-fn (cg-save (n Nat) (bs (List OBlock)) (r Nat) (b Nat) (l Nat) (xs (List Nat)) (m Nat) (ys (List Nat))) BTerm
+			(define-fn (cg-save (n Nat) (bs Sigs) (r Nat) (b Nat) (l Nat) (xs (List Nat)) (m Nat) (ys (List Nat))) BTerm
 				(let* ((ts (cg-rest (cg-types bs l))) (us (cg-types bs m)) (i (nat-inc (cg-count 'True ts))) (j (nat-add i (cg-count 'True us))))
 					(cg-load 4082 2 (cg-num 4083 8 (cg-add 4082 4082 4083
 						(cg-put r (cg-put b (cg-put-num (ol-8 j)
@@ -74,7 +85,7 @@
 									(cg-put-num 0 (cg-anys ts xs (cg-anys us ys (cg-put-num 0 (cg-others ts xs (cg-others us ys
 										`(bJump ,(nat-inc (nat-dbl n)) (Cons 1 (Cons 2 Nil))))))))))))))))))))))
 			# without memory the end of the free part is 0
-			(define-fn (cg-full (n Nat) (bs (List OBlock)) (r Nat) (b Nat) (l Nat) (xs (List Nat)) (m Nat) (ys (List Nat))) BTerm
+			(define-fn (cg-full (n Nat) (bs Sigs) (r Nat) (b Nat) (l Nat) (xs (List Nat)) (m Nat) (ys (List Nat))) BTerm
 				(cg-num 0 0 (cg-if-eq 2 0 (ol-fail m ys) (cg-save n bs r b l xs m ys))))
 			# 4085 is the end of the object, 4086 its counts, 4087 the octets of its slots
 			(define-fn (cg-made (l Nat) (xs (List Nat))) BTerm
@@ -89,7 +100,7 @@
 							(cg-if-lt 2 4085 full (cg-plus 4086 r #x80000000 (cg-shl 4086 32 4086 (cg-add 4086 4086 b (cg-made l xs)))))))))))))
 					(ol-fail m ys)))))))
 			(define-fn (cg-sized (r Nat) (b Nat)) Bool (if (nat-lt r #x80000000) (ol-sized r b) 'False))
-			(define-fn (cg-term (n Nat) (bs (List OBlock)) (t OTerm) (e (List OBind))) BTerm
+			(define-fn (cg-term (n Nat) (bs Sigs) (t OTerm) (e (List OBind))) BTerm
 				(match t
 					(('oLet x f k) (ol-let (ol-x x) f e (cg-term n bs k `(Cons (kBind ,x ,(ol-result f)) ,e))))
 					(('oDo g u) (ol-do g e (cg-term n bs u e)))
@@ -103,7 +114,7 @@
 										(_ (cg-new y z l xs m ys full))))
 								(_ (cg-new y z l xs m ys full)))))
 					(_ (ol-term t e))))
-			(define-fn (cg-blocks (n Nat) (all (List OBlock)) (bs (List OBlock))) (List BBlock)
+			(define-fn (cg-blocks (n Nat) (all Sigs) (bs (List OBlock))) (List BBlock)
 				(match bs
 					('Nil 'Nil)
 					(('Cons ('oBlock ts t) r)
@@ -213,7 +224,7 @@
 			# -- What it takes: as ../object/lower.scm, with names below 4080 at a `ref_new` and roots that have room
 
 			(define-fn (cg-below (xs (List Nat))) Bool (match xs ('Nil 'True) (('Cons x r) (if (nat-lt x 4080) (cg-below r) 'False))))
-			(define-fn (cg-fits (bs (List OBlock)) (t OTerm)) Bool
+			(define-fn (cg-fits (bs Sigs) (t OTerm)) Bool
 				(match t
 					(('oLet _ _ k) (cg-fits bs k))
 					(('oDo _ n) (cg-fits bs n))
@@ -222,10 +233,10 @@
 						(bool-and (bool-and (cg-below `(Cons ,r (Cons ,b ,xs))) (cg-below ys))
 							(nat-lt (nat-add (list-len (cg-types bs l)) (list-len (cg-types bs m))) 8000)))
 					(_ 'True)))
-			(define-fn (cg-fits-all (all (List OBlock)) (bs (List OBlock))) Bool
+			(define-fn (cg-fits-all (all Sigs) (bs (List OBlock))) Bool
 				(match bs ('Nil 'True) (('Cons ('oBlock _ t) r) (if (cg-fits all t) (cg-fits-all all r) 'False))))
 			(define-fn (cg-program (r Room) (bs (List OBlock))) (Option (List BBlock))
-				(let ((n (list-len bs)))
-					(if (bool-and (bool-and (ol-starts bs) (ol-fits-all bs)) (cg-fits-all bs bs))
-						`(Some (Cons ,(cg-start r) ,(list-append (cg-blocks n bs bs) (list-append (cg-reloads bs 0) (cg-collector r (nat-inc (nat-dbl n)))))))
+				(let ((n (list-len bs)) (ss (cg-sigs bs 0 'sNone)))
+					(if (bool-and (bool-and (ol-starts bs) (ol-fits-all bs)) (cg-fits-all ss bs))
+						`(Some (Cons ,(cg-start r) ,(list-append (cg-blocks n ss bs) (list-append (cg-reloads bs 0) (cg-collector r (nat-inc (nat-dbl n)))))))
 						'None))))))
