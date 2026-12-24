@@ -1,0 +1,7 @@
+import "tests.mm0";
+--| The blocks `count`, which makes octets of the list `X`, and `say-text`, which ends the program with the text `X`, do from the
+--| state `S` what the dialect may do
+def lz_listing (U I T P Y C L H M X K Z S: class) (.e: set): wff = $ A. e (((skv_is e u1 (pr yo_any X) /\ skv_is e u2 (pr (yb_bv u40) mz)) /\
+  skv_is e (Tb1 u1) (pr yo_any X)) /\ (skv_is e u4 (pr yo_any K) /\ skv_is e (Tb1 u2) (pr yo_any Z)) -> lz_goes U I T P Y C L H M e lzb_27 S) $;
+def lz_saying (U I T P Y C L H M X Z S: class) (.e: set): wff = $ A. e (skv_is e u1 (pr yo_any X) /\ skv_is e u2 (pr yo_any Z) ->
+  lz_goes U I T P Y C L H M e lzb_55 S) $;
