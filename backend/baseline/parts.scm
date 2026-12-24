@@ -164,19 +164,23 @@
 	(define (top f) (fold (λ (m r) (max m (f (caddr r)))) 0 table))
 	(define (own f) (fold (λ (m r) (max m (f (cadddr r)))) 0 table))
 	(define words (/ size 8))
+	# what is a factor of a word has to be a power of 2
+	(define (power n) (let loop ((p 1)) (if (>= p n) p (loop (* p 2)))))
 	# the end of an arm gives its changes back
 	(define (goes-on? c) (>= (part c 4) 0))
 	# a comparison that waits is written before the item
 	(define octets (+ (own (λ (c) (part c 0))) (part flush 0)))
-	(define a-word (own (λ (c) (car (per-word c)))))
+	(define a-word (power (own (λ (c) (car (per-word c))))))
 	(define changes (+ (own (λ (c) (part c 1))) (part flush 1)))
-	(define changes-a-word (own (λ (c) (cadr (per-word c)))))
+	(define changes-a-word (power (own (λ (c) (cadr (per-word c))))))
 	(list
 		(cons 'most-octets octets) (cons 'octets-a-word a-word) (cons 'most-changes changes) (cons 'changes-a-word changes-a-word)
 		(cons 'most-pushes (max (part start 3) (top (λ (c) (part c 3)))))
-		(cons 'out-share (top (λ (c) (max (part c 0) (* words (car (per-word c)))))))
-		(cons 'change-share (* change (top (λ (c) (max (if (goes-on? c) (part c 1) 0) (* words (cadr (per-word c))))))))
-		(cons 'branch-share (* branch (top (λ (c) (part c 4)))))
+		# with the list of the item at work, for which `enter` keeps room
+		(cons 'out-share (power (max (* words a-word) (top (λ (c) (max (part c 0) (* words (car (per-word c)))))))))
+		(cons 'change-share
+			(power (* change (max (* words changes-a-word) (top (λ (c) (max (if (goes-on? c) (part c 1) 0) (* words (cadr (per-word c))))))))))
+		(cons 'branch-share (power (* branch (top (λ (c) (part c 4))))))
 		# what is there before the first record, and what the last item may take, with up to 3 words before its list. A store is of 8 octets
 		(cons 'out-slack (+ head (part start 0) octets (* 3 a-word) 8))
 		(cons 'change-slack (* change (+ (max (part start 1) (top (λ (c) (part c 1)))) changes (* 3 changes-a-word))))
@@ -193,6 +197,6 @@
 			(if rows?
 				(foldr (λ (r s) (let ((c (caddr r))) (string-append (line (car r) (cadr r) (take (car c) 5) (per-word c)) s))) "" (car t))
 				(string-append "# Written by parts.scm from the rows, see there: what an item takes at most, then the parts of the arena. A share is the octets for\n"
-					"# each 64 of the input, as many as a record has, and a slack is added once\n"
+					"# each 64 of the input, as many as a record has, rounded up to a power of 2, and a slack is added once\n"
 					(foldr (λ (d s) (string-append "(define " (str (car d)) " " (str (cdr d)) ")\n" s)) "" (apply defines-of t)))))
 		(if (write-stdout sys text) 0 1)))

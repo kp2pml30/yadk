@@ -8,16 +8,16 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "baseline: $*" >&2; exit 1; }
 
-# NAME MAIN: the compiler with this main.myair
+# NAME PARTS: the compiler with this parts.myair
 build() {
 	local src=backend/baseline
-	"$lisp" -I elab -I . frontend/myair/main.scm "$src/arena.myair" "$2" "$src"/{loop,amd64,objects}.myair >"$dir/$1.yair"
+	"$lisp" -I elab -I . frontend/myair/main.scm "$2" "$src"/{arena,main,loop,amd64,objects}.myair >"$dir/$1.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
-build baseline backend/baseline/main.myair
-sed 's/^(define share .*/(define share 1)/' backend/baseline/main.myair >"$dir/tight.myair"
-cmp -s "$dir/tight.myair" backend/baseline/main.myair && fail "no other share"
+build baseline backend/baseline/parts.myair
+sed -E 's/^(\(define [a-z]+-share) .*/\1 1)/' backend/baseline/parts.myair >"$dir/tight.myair"
+cmp -s "$dir/tight.myair" backend/baseline/parts.myair && fail "no other share"
 build tight "$dir/tight.myair"
 
 mkdir "$dir/cases"

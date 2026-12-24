@@ -120,15 +120,12 @@
 # a part of the arena
 (define full 10)
 
-# what an item takes at most: octets of the output, and as many for each word of its list; changes; and places on the stack
-(define most-octets 512)
-(define octets-a-word 64)
-(define most-changes 16)
-(define most-pushes 32)
-
-# the octets of an arena for an input of N, with SHARE for each octet of it
-(define slack (<< 1 14))
-(macro (need n) (+ (size arena) slack (* n share)))
+# the octets of a part of the arena for an input of N, the last 64 of which may be incomplete; shares and slacks are in parts.myair
+(macro (part-of n share slack) (+ (* (+ (>> n 6) 1) share) slack))
+# the structure, the blocks with the one of the objects, the open branches, the changes, and the output
+(macro (need n)
+	(+ (size arena) (part-of n (size word) (size word)) (part-of n branch-share branch-slack) (part-of n change-share change-slack)
+		(part-of n out-share out-slack)))
 
 (macro (state f) (get A arena f))
 (macro (state! f x) (set A arena f x))

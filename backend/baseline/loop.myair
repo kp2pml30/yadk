@@ -1,6 +1,6 @@
 # The loop: an item of the stack, or else a record of the input, and the code for its op
 
-# The N octets at `input`, with ROOM octets at A, at least those of the structure, whatever is in them. Goes to `compiled` or `refused`
+# The N octets at `input`, with ROOM octets at A, `need` of N or more, whatever is in them. Goes to `compiled` or `refused`
 (block compile (A input n room)
 	(state! records 0)
 	(wanted (>= n (size header)) bad-input)
@@ -11,8 +11,7 @@
 	(state! ops (if (= rank 0) up (- op-start up)))
 	(let blocks (get input header blocks))
 	(wanted (< (- blocks 1) (>> n 6)) bad-input)
-	(let fixed (+ (size arena) (* (+ blocks 1) 8)))
-	(wanted (>= room (+ fixed slack)) full)
+	(wanted (>= room (need n)) full)
 	(state! stop (+ input n))
 	(state! next (+ input (size header)))
 	(let area (+ A (size arena)))
@@ -24,15 +23,14 @@
 	(state! scope 0)
 	(state! held 0)
 	(state! top (field A arena stack))
-	# 1 half of the rest for the changes, 1 eighth for the open branches
-	(let rest (- room fixed))
-	(let opens (+ A fixed))
+	# the output has all that the parts before it leave
+	(let opens (+ area (part-of n (size word) (size word))))
 	(state! opens opens)
 	(state! open opens)
-	(let changes (+ opens (>> rest 3)))
+	(let changes (+ opens (part-of n branch-share branch-slack)))
 	(state! opens-end changes)
 	(state! change changes)
-	(let out (+ changes (>> rest 1)))
+	(let out (+ changes (part-of n change-share change-slack)))
 	(state! changes-end out)
 	(state! out out)
 	(state! pos out)
@@ -92,7 +90,7 @@
 	(let op (item op))
 	(wanted (< (- (state pos) (state out)) most) too-long)
 	(wanted (<= (+ (state pos) most-octets (* (item e) octets-a-word)) (state out-end)) full)
-	(wanted (<= (+ (state change) (* (size change) most-changes) (changes-size (item e))) (state changes-end)) full)
+	(wanted (<= (+ (state change) (* (size change) most-changes) (changes-size (* (item e) changes-a-word))) (state changes-end)) full)
 	(when (>= op up)
 		(wanted (<= (+ (state top) (* (size work) most-pushes)) (+ (field A arena stack) stack-size)) full)
 		(jump go (A)))

@@ -1,0 +1,37 @@
+# In place of main.myair: what a run took of the arena, as 6 words to stdout: the output, the changes and the open branches at their most,
+# each with the octets that it has. Exits as main.myair does
+
+(define most-input (<< 1 32))
+(macro (known-to-work c) (unless c (linux_amd64_exit 2)))
+# Linux gives -4095 to -1 for an error
+(macro (worked x) (known-to-work (< x (<< 1 63))))
+
+(block start ()
+	(let input (linux_amd64_mmap most-input))
+	(worked input)
+	(loop fill ((n 0))
+		(known-to-work (< n most-input))
+		(let got (linux_amd64_read 0 (+ input n) (- most-input n)))
+		(worked got)
+		(when (= got 0) (jump loaded (input n)))
+		(fill (+ n got))))
+(block loaded (input n)
+	(let A (linux_amd64_mmap (need n)))
+	(worked A)
+	(jump compile (A input n (need n))))
+
+(macro (told i x) (mem_raw_store (+ (field A arena current) (<< i 3)) 8 x na))
+# the arena is of zeros at first: up to its last word that isn't 0, a part was in use
+(macro (most-of from end i)
+	(begin
+		(told (+ i 1) (- end from))
+		(loop down ((p end))
+			(if (< (- p from) 8) (told i 0) (if (= (mem_raw_load (- p 8) 8 na) 0) (down (- p 8)) (told i (- p from)))))))
+(block compiled (A)
+	(told 0 (- (state pos) (state out)))
+	(told 1 (- (state out-end) (state out)))
+	(most-of (state opens-end) (state changes-end) 2)
+	(most-of (state opens) (state opens-end) 4)
+	(let _ (linux_amd64_write 1 (field A arena current) 48))
+	(linux_amd64_exit 0))
+(block refused (A why) (linux_amd64_exit 1))
