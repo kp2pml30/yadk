@@ -1,5 +1,5 @@
 """
-A backend for the bottom subset (backend/amd64-bootstrap or backend/amd64-baseline) against the CPU: programs are run here
+The backend for the bottom subset (backend/amd64-baseline) against the CPU: programs are run here
 by an interpreter that follows model/yair/bottom, and as ELFs, which must write the same octets and end the same way.
 
 - every op at boundary values and at widths 1, 8, 13 and 64, with name 0 in every place
@@ -8,7 +8,7 @@ by an interpreter that follows model/yair/bottom, and as ELFs, which must write 
 - accesses outside the memory, which raise SIGSEGV; system calls that fail
 - negative controls: a wrong expectation has to be noticed
 
-Usage: python3 -I cpu.py YA-ELAB SCRATCH BACKEND, from the root of the tree
+Usage: python3 -I cpu.py YA-ELAB SCRATCH, from the root of the tree
 """
 
 import itertools
@@ -529,7 +529,7 @@ def random_program(r, many):
 def edges():
 	"""
 	Programs at the edge of the layout: the names 1 .. 4095 permuted by a jump, which puts 4095 words on the stack, and by an
-	indirect one, 4096; then those 1 past it, which ab-image refuses
+	indirect one, 4096; then those 1 past it, which bl-image refuses
 	"""
 	n = 4095
 	consts = [(x, ('bConst', 64, x)) for x in range(1, n + 1)]
@@ -583,7 +583,7 @@ def edges():
 
 
 def main():
-	lisp, scratch, backend = sys.argv[1], Path(sys.argv[2]), sys.argv[3]
+	lisp, scratch = sys.argv[1], Path(sys.argv[2])
 	sys.setrecursionlimit(100000)
 	# (blocks, input, output, status)
 	tests = []
@@ -649,14 +649,14 @@ def main():
 		for blocks in unfit:
 			print(f'(refused {program(blocks)})', file=f)
 	subprocess.run(
-		[lisp, '-I', '.', 'elab/tests/cpu/elf.scm', backend, jobs], check=True
+		[lisp, '-I', '.', 'elab/tests/cpu/elf.scm', jobs], check=True
 	)
 	# a control: claimed unfit, a program that fits is noticed
 	control = scratch / 'cpu-control.jobs'
 	control.write_text(f'(refused {program(one)})\n')
 	if (
 		subprocess.run(
-			[lisp, '-I', '.', 'elab/tests/cpu/elf.scm', backend, control],
+			[lisp, '-I', '.', 'elab/tests/cpu/elf.scm', control],
 			stderr=subprocess.DEVNULL,
 			check=False,
 		).returncode
@@ -682,7 +682,7 @@ def main():
 			f'cpu: {right[:good].count(False)} of {good} wrong, {right[good:].count(True)} wrong expectations hold'
 		)
 	print(
-		f'ok: cpu, {backend}, {good} ELFs, {len(tests) - good} wrong expectations refused'
+		f'ok: cpu, {good} ELFs, {len(tests) - good} wrong expectations refused'
 	)
 
 

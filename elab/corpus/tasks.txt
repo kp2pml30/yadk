@@ -44,8 +44,6 @@ e2e all none e2e/gate e2e/gate.mm0
 e2e-forward all none e2e/gate-forward e2e/gate-forward.mm0
 octet all none example/octet/gate example/octet/gate.mm0
 amd64-layout all none backend/amd64/layout/layout backend/amd64/layout/layout.mm0
-amd64-bootstrap all none backend/amd64-bootstrap/proof/backend backend/amd64-bootstrap/proof/backend.mm0
-amd64-bootstrap-example all none backend/amd64-bootstrap/proof/example backend/amd64-bootstrap/proof/example.mm0
 amd64-baseline all none backend/amd64-baseline/proof/correct backend/amd64-baseline/proof/correct.mm0
 amd64-baseline-example all none backend/amd64-baseline/proof/example backend/amd64-baseline/proof/example.mm0
 object-example all none backend/object/proof/zeroed backend/object/proof/zeroed.mm0
@@ -70,14 +68,12 @@ LISP-source-one-run all none frontend/lisp/source/one-run frontend/lisp/source/o
 LISP-source-clear all none frontend/lisp/source/clear frontend/lisp/source/clear.mm0
 LISP-source-linux-example all none frontend/lisp/source/linux-example frontend/lisp/source/linux-example.mm0
 SX-baseline-correct all none frontend/sx/baseline/proof/correct frontend/sx/baseline/proof/correct.mm0
-SX-elf all none bootstrap/sx-compiler/top/elf bootstrap/sx-compiler/top/elf.mm0
 SX-verified all none bootstrap/sx-compiler/top/verified bootstrap/sx-compiler/top/verified.mm0
 SX-link all none bootstrap/sx-compiler/top/cat bootstrap/sx-compiler/top/cat.mm0
 SX-says all none bootstrap/sx-compiler/top/cat-says bootstrap/sx-compiler/top/cat-says.mm0
 SX-self all none bootstrap/sx-compiler/top/self-says bootstrap/sx-compiler/top/self-says.mm0
 yair-compiler all none bootstrap/yair-compiler/correct bootstrap/yair-compiler/correct.mm0
 yair-compiler-runs all none bootstrap/yair-compiler/runs bootstrap/yair-compiler/runs.mm0
-SX-run all none bootstrap/sx-compiler/fast/run bootstrap/sx-compiler/fast/run.mm0
 linux-trace all none model/linux/trace/all model/linux/trace/all.mm0
 linux-io fast none model/linux/io-history model/linux/io-history.mm0
 SX-export fast none bootstrap/sx/export/test/prefixed bootstrap/sx/export/test/prefixed.mm0

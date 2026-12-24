@@ -20,7 +20,7 @@ What a reader has to believe, and cannot have checked, to believe a theorem of t
 			The statement: the text of the theorem and every definition that it reaches, with the semantics of
 			the source language among them. A theorem with a wrong statement is proven all the same.
 			The decoded Wasm32 and WASI Preview 1 models in #code{model/wasm/wasm32} are trusted for statements that use
-			them, such as the examples there. The compiler theorems #code{r34_e2e}, #code{sxc_e2e}, #code{abp_elfBackend}
+			them, such as the examples there. The compiler theorems #code{r34_e2e}, #code{sxc_e2e}
 			and #code{abl_lowBackend} do not depend on these models.
 			The statement of the SX compiler, #code{sxv_correct} (#code{bootstrap/sx-compiler/top/verified.mm0}), reaches 1
 			pass of the compiler itself: #code{ex_program} (#code{frontend/sx/text/program.scm}) defines which program the

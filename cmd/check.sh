@@ -131,46 +131,6 @@ find "$s/x-pinned" -name '*.mm0' -exec sed -i 's/^def Tb0 (A:class): class = \$ 
 "$lisp" elab/mm0-join.scm "$s/x-pinned.mm0" "$s/x-pinned.joined.mm0"
 grep -q '^def Tb0 (A:class): class = \$ pAdd A (ms A) \$;$' "$s/x-pinned.joined.mm0" || fail "x-pinned: unchanged"
 rejected x-pinned 'def Tb0 is not the expected one' extract "$s/x-pinned.joined.mm0" "$s/x-pinned.mm0" "$s/x-pinned" x-pinned
-# the SX compiler on the Core of cat: both premises of sxc_mainElf, and the ELF runs
-printf '%s\n' '(Cons 3 (Cons 5 (Cons 0 (Cons 5 (Cons 6 (Cons 5 (Cons 7 (Cons 11 (Cons 1 (Cons 14 (Cons 16 Nil)))))))))))' >"$s/cat.in"
-"$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat.elf" --keep "$s/cat" >"$s/cat.log" 2>&1 || { cat "$s/cat.log" >&2; fail cat; }
-chmod +x "$s/cat.elf"
-echo hello | "$s/cat.elf" | cmp - <(echo hello) || fail "cat: not its input, or not exit 0"
-grep -q '^theorem sx_cmd_t0: \$ sx_isList sxt_Nat (' "$s/cat/joined.mm0" || fail "cat: no typing of its input"
-grep -q '^theorem sx_cmd_result: \$ sxc_main (' "$s/cat/joined.mm0" || fail "cat: not about sxc_main"
-echo "ok: cat"
-rejected cat-out 'error[statement] in sx_cmd_op' "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-out.out" --control out
-judged cat-out 'error[statement] in sx_cmd_op' 'sx_cmd_op[0-9]*'
-rejected cat-result 'error[unify] in sx_cmd_result' "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-result.out" --control result
-judged cat-result 'error[unify] in sx_cmd_result'
-rejected cat-differ "the theorem's output differs from the run's" "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-differ.out" --control differ
-rejected cat-input "the theorem's arguments are not the values of" "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-input.out" --control input
-# fact NAME SED [RUN MAIN INPUT ROOT]: the claim of RUN, that of cat unless given, about the files of ROOT, with its fact changed
-# by SED, which the extractor alone refuses
-fact() {
-	local run=${3:-$s/cat} main=${4:-sxc_main} input=${5:-$s/cat.in} root=${6:-$root}
-	sed "/^theorem sx_cmd_t0: /$2" "$run/trusted.mm0" >"$s/$1.mm0"
-	! cmp -s "$run/trusted.mm0" "$s/$1.mm0" || fail "$1: unchanged"
-	"$lisp" elab/mm0-join.scm "$s/$1.mm0" "$s/$1.joined.mm0"
-	rejected "$1" "is not a fact of the argument of $main" "$lisp" -I elab -I . cmd/driver/extract.scm "$s/$1.joined.mm0" "$s/$1.mm0" "$root" "$main" octets-ok "$input" "$run/untrusted.out" "$s/$1.out"
-}
-fact cat-fact-input 's/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/'
-fact cat-fact-number 's/sx_cmd_t0/sx_cmd_t1/'
-fact cat-fact-hyp 's/: \$/: $ sx_isNat sx_Z $ > $/'
-# what the ELF of cat does, a closed theorem; the same of another ELF, input or in the other direction is rejected
-YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxc-elf.sh" "$s/cat" "$s/cat-elf" >"$s/cat-elf.log" 2>&1 || { cat "$s/cat-elf.log" >&2; fail cat-elf; }
-grep -q '^theorem sxc_elf {k p b: set}:$' "$s/cat-elf/joined.mm0" || fail "cat-elf: no sxc_elf"
-echo "ok: cat-elf"
-# elf NAME SED PLACE [DIR]: the theorem of DIR, cat-elf unless given, changed by SED
-elf() {
-	local dir=$s/${4:-cat-elf}
-	sed "$2" "$dir/joined.mm0" >"$s/$1.mm0"
-	! cmp -s "$dir/joined.mm0" "$s/$1.mm0" || fail "$1: unchanged"
-	rejected "$1" "at $3" "$mm0c" "$dir/proof.mmb" <"$s/$1.mm0"
-}
-elf cat-elf-out '/^def sxc_out: /s/sx_cmd_o127/sx_cmd_o69/' sxc_out
-elf cat-elf-in '/^def sxc_in: /s/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' sxc_in
-elf cat-elf-refines 's/refines (elf_traces (sxd_bytes sxc_out)) (yb_traces (sxd_prog b))/refines (yb_traces (sxd_prog b)) (elf_traces (sxd_bytes sxc_out))/' sxc_elf
 # sxv-bootstrap.sh --certify: the compiler from its sources, by it the text of cat to its ELF, and by sxv.sh that this ELF copies,
 # a theorem without premises about the run
 "$lisp" -I elab -I . "$t/sxtext.scm" "$t/sx/cat.scm" cat "$s/copy.sx"
@@ -178,6 +138,7 @@ YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxv-bootstrap.sh" "$s/boot" --certify "$s/cop
 mv "$s/boot/run" "$s/copy"
 mv "$s/boot/program.elf" "$s/copy.elf"
 echo hello | "$s/copy.elf" | cmp - <(echo hello) || fail "copy: not its input, or not exit 0"
+grep -q '^theorem sx_cmd_t0: \$ sx_isList abs_byte (' "$s/copy/run/joined.mm0" || fail "copy: no typing of its input"
 grep -A 1 '^theorem sxv_cat_says ' "$s/copy/joined.mm0" | grep -q '^  \$ sx_isList abs_byte X -> (h ec\. elf_regTraces (sxd_bytes sxv_out) ' || fail "copy: no sxv_cat_says"
 echo "ok: copy"
 sxv_run() { "$prove" sx "$t/sxv.scm" "$s/copy/in" "$s/$1.out" --control "$2"; }
@@ -189,21 +150,34 @@ rejected run-differ "the theorem's output differs from the run's" sxv_run run-di
 # the control changes the last octet: that of a comment, so that the text is still a program
 sed 's/Nil/(Cons 35 (Cons 32 (Cons 97 Nil)))/' "$s/copy/in" >"$s/comment.in"
 rejected run-input "the theorem's arguments are not the values of" "$prove" sx "$t/sxv.scm" "$s/comment.in" "$s/run-input.out" --control input
-copy_run=("$s/copy/run" sxv_main "$s/copy/in" "$(realpath -e .)")
-fact run-fact-input 's/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' "${copy_run[@]}"
-fact run-fact-number 's/sx_cmd_t0/sx_cmd_t1/' "${copy_run[@]}"
-fact run-fact-hyp 's/: \$/: $ sx_isNat sx_Z $ > $/' "${copy_run[@]}"
-elf copy-out '/^def sxv_out: /s/sx_cmd_o127/sx_cmd_o69/' sxv_out copy
-elf copy-refines 's/refines (elf_regTraces (sxd_bytes sxv_out)) (sxm_traces (srd_prog p))/refines (sxm_traces (srd_prog p)) (elf_regTraces (sxd_bytes sxv_out))/' sxv_elf copy
-elf copy-text '/^def sxv_text: /s/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' sxv_text copy
-elf copy-exit '/^theorem sxv_cat_says /,/;$/s/~ io_exits h u1/~ io_exits h u2/' sxv_cat_says copy
-elf copy-whole '/^theorem sxv_cat_says /,/;$/s/io_exits h mz -> io_allRead h/io_exits h u2 -> io_allRead h/' sxv_cat_says copy
-elf copy-read '/^theorem sxv_cat_says /,/;$/s/(~ b = mz -> io_allRead h /(io_allRead h /' sxv_cat_says copy
+# fact NAME SED: the claim of the run with its fact changed by SED, which the extractor alone refuses
+fact() {
+	local run=$s/copy/run
+	sed "/^theorem sx_cmd_t0: /$2" "$run/trusted.mm0" >"$s/$1.mm0"
+	! cmp -s "$run/trusted.mm0" "$s/$1.mm0" || fail "$1: unchanged"
+	"$lisp" elab/mm0-join.scm "$s/$1.mm0" "$s/$1.joined.mm0"
+	rejected "$1" "is not a fact of the argument of sxv_main" "$lisp" -I elab -I . cmd/driver/extract.scm "$s/$1.joined.mm0" "$s/$1.mm0" "$(realpath -e .)" sxv_main octets-ok "$s/copy/in" "$run/untrusted.out" "$s/$1.out"
+}
+fact run-fact-input 's/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/'
+fact run-fact-number 's/sx_cmd_t0/sx_cmd_t1/'
+fact run-fact-hyp 's/: \$/: $ sx_isNat sx_Z $ > $/'
+# elf NAME SED PLACE: the theorems about the ELF changed by SED
+elf() {
+	sed "$2" "$s/copy/joined.mm0" >"$s/$1.mm0"
+	! cmp -s "$s/copy/joined.mm0" "$s/$1.mm0" || fail "$1: unchanged"
+	rejected "$1" "at $3" "$mm0c" "$s/copy/proof.mmb" <"$s/$1.mm0"
+}
+elf copy-out '/^def sxv_out: /s/sx_cmd_o127/sx_cmd_o69/' sxv_out
+elf copy-refines 's/refines (elf_regTraces (sxd_bytes sxv_out)) (sxm_traces (srd_prog p))/refines (sxm_traces (srd_prog p)) (elf_regTraces (sxd_bytes sxv_out))/' sxv_elf
+elf copy-text '/^def sxv_text: /s/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' sxv_text
+elf copy-exit '/^theorem sxv_cat_says /,/;$/s/~ io_exits h u1/~ io_exits h u2/' sxv_cat_says
+elf copy-whole '/^theorem sxv_cat_says /,/;$/s/io_exits h mz -> io_allRead h/io_exits h u2 -> io_allRead h/' sxv_cat_says
+elf copy-read '/^theorem sxv_cat_says /,/;$/s/(~ b = mz -> io_allRead h /(io_allRead h /' sxv_cat_says
 # sxv NAME TEXT [ARGUMENT ...]: sxv.sh for a control; the octets that the theorem names are not those of another file; a run
 # kept elsewhere or a unit out of the tree is refused at once
 sxv() { YA_ELAB=$lisp MM0_C=${judge:-$mm0c} bash "$t/sxv.sh" "$2" "$s/$1.elf" "$s/$1" "${@:3}"; }
 says=(--says bootstrap/sx-compiler/top/cat-says)
-rejected copy-other-text 'not the octets of the file' "$lisp" -I elab -I . "$t/sxoctets.scm" "$s/copy/joined.mm0" sxv_text "$s/cat.in" sxv_out "$s/copy.elf"
+rejected copy-other-text 'not the octets of the file' "$lisp" -I elab -I . "$t/sxoctets.scm" "$s/copy/joined.mm0" sxv_text "$s/copy.elf" sxv_out "$s/copy.elf"
 rejected copy-keep 'not where --keep says' sxv copy-keep "$s/copy.sx" "${says[@]}" --keep "$s/elsewhere"
 rejected copy-dots 'no unit' sxv copy-dots "$s/copy.sx" --says cmd/../bootstrap/sx-compiler/top/cat-says
 # OUT changed after the run, by the mm0-c that judges the final theorem
