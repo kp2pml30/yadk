@@ -15,6 +15,24 @@ sources=($src/{loop,amd64,objects,lisp}.myair)
 "$lisp" -I elab -I . $src/parts.scm $src/{arena,main}.myair "${sources[@]}" >"$dir/parts.myair"
 cmp "$dir/parts.myair" $src/parts.myair || fail "write parts.myair again: parts.scm $src/{arena,main,loop,amd64,objects,lisp}.myair"
 
+# WHAT DEFINITION: with it instead of the one in the sources, parts.scm says WHAT
+noticed() {
+	echo "$2" >"$dir/other.myair"
+	"$lisp" -I elab -I . $src/parts.scm "$dir/other.myair" $src/{arena,main}.myair "${sources[@]}" >"$dir/other" 2>&1 || true
+	grep -qF -- "$1" "$dir/other" || fail "not noticed, $1: $2"
+}
+end='(jump next (A))'
+jump='(push-list op-jump 1 2 1 2 0 0 0 0)' block='(push-list op-block 1 2 64 64 0 0 0 0)'
+# 2 branches stay open, as a block follows each arm
+noticed '(define branch-share 512)' "(lowering row-empty 1 (A) (begin) ((push-branch 0) $jump $block (push-branch 0) $jump $block) $end)"
+noticed 'more than 1 block' "(lowering row-word 2 (A) (begin (a-split l) (a-split k)) ((num 3 0)) $end)"
+noticed 'more than 1 block' "(lowering row-body 2 (A) (a-split l) ((open-code (item b))) $end)"
+noticed 'the stack is too small' '(define stack-size (* 40 (size work)))'
+noticed 'v is a length' "(lowering row-new 1 (A) (begin) ((push-made 1 0)) $end)"
+noticed 'too many words in front' "(lowering row-jump 1 (A) (begin) ((push-list op-jump 1 4 1 2 0 0 0 0)) $end)"
+noticed 'this is not counted' "(block sink-forget (A) (state! pos (+ (state pos) 100)) $end)"
+noticed 'the bound is for 1 loop' "(block sink-forget (A) (loop loads ((i 0)) (emit 0 8)) $end)"
+
 # NAME FILE ...: the program of the files
 build() {
 	"$lisp" -I elab -I . frontend/myair/main.scm "${@:2}" >"$dir/$1.yair"

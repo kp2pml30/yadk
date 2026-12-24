@@ -197,18 +197,131 @@
 		(cons (code 'flush 0)
 			(map (λ (r) (list (car r) (cdr r) (row (car r)) (own (car r)))) (filter (λ (r) (or (< (car r) (value 'op-arm 0)) (< (value 'op-finish 0) (car r)))) rows))))
 
+	# -- Which items a row pushes
+
+	# (OP LENGTH FRONT) for each item, for each way through the row; #false for an op that the sink takes
+	(define (items-of op final)
+		(define (flat xs)
+			(foldr
+				(λ (x r)
+					(cond
+						((not (pair? x)) r)
+						((memq (car x) '(begin local items)) (append (flat (cdr x)) r))
+						((eq? (car x) 'push) (cons (list (value (cadr x) op) '(0 0 0) 0) r))
+						((eq? (car x) 'push-list)
+							(cons (list (value (cadr x) op) (length-of (list '+ (list-ref x 8) (list-ref x 3)) op) (value (list-ref x 3) op)) r))
+						((eq? (car x) 'push-long)
+							(let ((to (value (cadr x) op))) (cons (list to (if (= to op) '(0 0 0) (length-of (caddr x) op)) 0) r)))
+						((memq (car x) '(if when unless loop)) (error "parts: a condition around some of the items: " x))
+						((expanded x) => (λ (y) (append (flat (list y)) r)))
+						(else r)))
+				'() xs))
+		(define (ways ps) (if (and (pair? ps) (eq? (car ps) 'if)) (append (ways (caddr ps)) (ways (cadddr ps))) (list (flat ps))))
+		(let ((l (and (>= op final) (find-in lowerings (row-name op)))))
+			(and l (ways (instance (list-ref l 5) (lengths-of (list-ref l 4)))))))
+
+	# What items do to the open branches: (FIRST TOP LEFT ENDED). FIRST is `block`, `other`, or #false without any item, TOP the most that are
+	# open, LEFT those at the end, and ENDED whether a body has come to its end: the next item closes a branch then, but not if it's a block
+	(define (then a b)
+		(cond
+			((not (car a)) b)
+			((not (car b)) a)
+			(else
+				(let ((left (if (and (cadddr a) (eq? (car b) 'other)) (- (caddr a) 1) (caddr a))))
+					(list (car a) (max (cadr a) (+ left (cadr b))) (+ left (caddr b)) (cadddr b))))))
+	(define nothing '(#false 0 0 #false))
+	(define plain '(other 0 0 #false))
+	(define (union a b) (foldr (λ (x r) (if (has? r x) r (cons x r))) b a))
+	(define (has? l x) (and (pair? l) (or (equal? (car l) x) (has? (cdr l) x))))
+	(define (pairs a b) (foldr (λ (x r) (union (map (λ (y) (then x y)) b) r)) '() a))
+	# for each way through the item
+	(define (arms op final)
+		(let ((ways (items-of op final)) (k (if (< op up) op (- op up))))
+			(cond
+				(ways
+					(let ((all
+								(foldr (λ (w r) (union (foldr (λ (i r) (if (= (car i) op) r (pairs (arms (car i) final) r))) (list nothing) w) r)) '() ways)))
+						(when (and (has? (map (λ (i) (= (car i) op)) (foldr append '() ways)) #true) (pair? (filter (λ (s) (not (or (equal? s nothing) (equal? s plain)))) all)))
+							(error "parts: a round with branches or blocks: " op))
+						all))
+				((= k (value 'op-block 0)) '((block 0 0 #false)))
+				((= k (value 'op-branch 0)) '((other 1 1 #false)))
+				((or (= op (value 'op-new 0)) (memv k (map (λ (o) (value o 0)) '(op-jump op-jump-indirect op-exit)))) '((other 0 0 #true)))
+				(else (list plain)))))
+	# how many items are at most below one with a lowering, from the start of OP on
+	(define (height op final)
+		(define (below is)
+			(cond
+				((null? is) 0)
+				((not (items-of (caar is) final)) (below (cdr is)))
+				((= (caar is) op) (if (null? (cdr is)) 0 (error "parts: a round has to push its rest last: " op)))
+				(else (max (+ (length (cdr is)) (height (caar is) final)) (below (cdr is))))))
+		(fold max 0 (map below (or (items-of op final) '()))))
+
+	# -- What the costs above take for granted
+
+	(define (occurs t p) (if (pair? t) (+ (if (p t) 1 0) (occurs (car t) p) (occurs (cdr t) p)) 0))
+	# only DEFINITIONS have what P says
+	(define (only-in what definitions p)
+		(for-each
+			(λ (d)
+				(let ((name (if (pair? (cadr d)) (caadr d) (cadr d))))
+					(when (and (< 0 (occurs d p)) (not (memq name definitions))) (error "parts: this is not counted: " (list what 'in name)))))
+			(filter (λ (d) (and (pair? d) (pair? (cdr d)))) ds)))
+	(define (sets f) (λ (t) (and (eq? (car t) 'state!) (pair? (cdr t)) (eq? (cadr t) f))))
+	(define (check-writes)
+		(only-in 'pos '(emit head record-item compile) (sets 'pos))
+		(only-in 'change '(assign second-arm compile) (sets 'change))
+		(only-in 'open '(opened second-arm compile) (sets 'open))
+		(only-in 'block-count '(a-split compile) (sets 'block-count))
+		(only-in 'top '(push push-long push-list next compile) (sets 'top))
+		(only-in 'mem_raw_store '(emit sink-arm sink-block refused) (λ (t) (eq? (car t) 'mem_raw_store)))
+		(for-each
+			(λ (l)
+				(unless (= 1 (occurs ds (λ (t) (and (eq? (car t) 'loop) (pair? (cdr t)) (eq? (cadr t) (car l))))))
+					(error "parts: the bound is for 1 loop of this name: " (car l))))
+			loops))
+	(define (splits t)
+		(cond
+			((not (pair? t)) 0)
+			((eq? (car t) 'a-split) 1)
+			((expanded t) => splits)
+			(else (fold + 0 (map splits t)))))
+	(define (check-row op final)
+		(let ((l (find-in lowerings (row-name op))) (ways (items-of op final)))
+			(when ways
+				(let ((begins (list-ref l 4)) (all (foldr append '() ways)))
+					(when (pair? (filter (λ (i) (> (cadr (cadr i)) (caddr (cadr i)))) all))
+						(unless (or (within? '(wanted (<= (item v) (item e)) bad-list) begins) (within? '(a-charge (item v) n) begins))
+							(error "parts: v is a length, but not known to be e at most: " (cadr l))))
+					(when (pair? (filter (λ (i) (> (* 8 (caddr i)) (value (cadr (assq 'fronts (filter pair? (find-in structs 'work)))) 0))) all)) (error "parts: too many words in front: " (cadr l)))
+					# the array of blocks has 1 for each record, and 1 more for `op-program`
+					(when (> (+ (splits begins) (if (has? (map car (arms op final)) 'block) 1 0)) (if (= op (value 'op-program 0)) 2 1))
+						(error "parts: more than 1 block: " (cadr l)))))))
+
 	(define start (value 'op-start 0))
 	(define cursors (map (λ (o) (value o 0)) '(op-fill op-outwards op-load-names op-put-words)))
-	(define tables (map costs-for (list 0 up start)))
+	(define finals (list 0 up start))
+	(define tables (map costs-for finals))
 	(define table (foldr append '() (map cdr tables)))
-	(define records (filter (λ (r) (not (or (= (car r) start) (memv (car r) cursors)))) table))
+	(define (record? op) (not (or (= op start) (memv op cursors))))
+	(define records (filter (λ (r) (record? (car r))) table))
+	(define ops (map car (cdar tables)))
+	# the most of (F OP FINAL) for the ops
+	(define (top-of f ops) (fold (λ (m final) (fold (λ (m op) (max m (f op final))) m ops)) 0 finals))
+	(define (of-arms i) (λ (op final) (fold (λ (m s) (max m (list-ref s i))) 0 (arms op final))))
+	(check-writes)
+	(for-each (λ (final) (for-each (λ (op) (check-row op final)) ops)) finals)
 	(list table (filter (λ (r) (< (car r) start)) (cdar tables)) records (caddr (assv start table)) (caar tables)
-		(value '(size change) 0) (value '(size branch) 0) (max (value 'head-size 0) (value '(size header) 0)) (value '(size record) 0)))
+		(value '(size change) 0) (value '(size branch) 0) (max (value 'head-size 0) (value '(size header) 0)) (value '(size record) 0)
+		(top-of (of-arms 1) ops) (top-of (of-arms 2) (filter record? ops))
+		(- (quotient (value 'stack-size 0) (value '(size work) 0)) (top-of height ops))))
 
 # -- The defines
 
-# SMALL has the rows of an ELF from the ranks 0 and 1, RECORDS those of all records and outputs, TABLE also what is no record
-(define (defines-of table small records start flush change branch head size)
+# SMALL has the rows of an ELF from the ranks 0 and 1, RECORDS those of all records and outputs, TABLE also what is no record. OPENED is how
+# many branches are open at most while a record is at work besides those before it, LEFT how many more there are then; the stack has ROOM left
+(define (defines-of table small records start flush change branch head size opened left room)
 	(define (top rs f) (fold (λ (m r) (max m (f (caddr r)))) 0 rs))
 	(define (own f) (fold (λ (m r) (max m (f (cadddr r)))) 0 table))
 	(define words (/ size 8))
@@ -227,17 +340,19 @@
 	(define (out-share rs) (power (share rs 0 a-word)))
 	(define (change-share rs) (power (* change (share rs 1 changes-a-word))))
 	(define (is name n) (list 'define name n))
+	(define pushes (max (part start 3) (top table (λ (c) (part c 3)))))
+	(when (> pushes room) (error "parts: the stack is too small, it needs more items by " (- pushes room)))
 	(list
 		(is 'most-octets octets) (list 'macro '(octets-of-words n) (times 'n a-word))
 		(is 'most-changes changes) (list 'macro '(changes-of-words n) (times 'n (* change changes-a-word)))
-		(is 'most-pushes (max (part start 3) (top table (λ (c) (part c 3)))))
+		(is 'most-pushes pushes)
 		(is 'out-share (out-share small)) (is 'out-share-large (out-share records))
 		(is 'change-share (change-share small)) (is 'change-share-large (change-share records))
-		(is 'branch-share (power (* branch (top records (λ (c) (part c 4))))))
+		(is 'branch-share (power (* branch left)))
 		# what is there before the first record, and what the last item may take. A store is of 8 octets
 		(is 'out-slack (+ head (part start 0) octets (* more a-word) 8))
 		(is 'change-slack (* change (+ (part start 1) changes (* more changes-a-word))))
-		(is 'branch-slack (* branch (max (part start 2) (top records (λ (c) (part c 2))))))))
+		(is 'branch-slack (* branch opened))))
 
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (rows? (and (pair? args) (equal? (car args) "--rows"))) (names (if rows? (cdr args) args)))
