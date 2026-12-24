@@ -32,27 +32,30 @@
 			# x := y shifted by O and j, mod 2^n; a shift by 64 or more gives 0
 			(define-fn (bw-shift (o WIns) (n Nat) (j Nat) (y Nat) (x Nat) (k WCode)) WCode
 				(if (nat-lt j 64) (bw-get y (bw-const j `(wThen ,o ,(bw-mask n (bw-set x k))))) (bw-const 0 (bw-set x k))))
-			# the import F, fd_read or fd_write: x := the count, or 2^64 - errno
+			# the import F, fd_read or fd_write; x := the count, or 2^64 - errno, of the errno on the stack
+			(define-fn (bw-count (x Nat) (k WCode)) WCode
+				(bw-set32 x (bw-low x `(wThen wEqz32
+					(wIf (Cons (wConst32 0) (Cons (wLoad32 8) (Cons wExtend (Cons (wSet ,x) Nil))))
+						(Cons (wConst 0) (Cons (wGet ,x) (Cons wSub (Cons (wSet ,x) Nil))))
+						,k)))))
 			(define-fn (bw-io (f Nat) (h Nat) (p Nat) (l Nat) (x Nat) (k WCode)) WCode
 				(bw-const32 0 (bw-low p `(wThen (wStore32 0)
 					,(bw-const32 0 (bw-low l `(wThen (wStore32 4)
-						,(bw-low h (bw-const32 0 (bw-const32 1 (bw-const32 8 `(wThen (wCall ,f)
-							,(bw-set32 x (bw-low x `(wThen wEqz32
-								(wIf (Cons (wConst32 0) (Cons (wLoad32 8) (Cons wExtend (Cons (wSet ,x) Nil))))
-									(Cons (wConst 0) (Cons (wGet ,x) (Cons wSub (Cons (wSet ,x) Nil))))
-									,k))))))))))))))))
-			# x := the address of n fresh octets, in whole pages, or -12, as Linux says that there is no memory. The 1st `if` gives
-			# the number of the first page, or 2^32 - 1
+						,(bw-low h (bw-const32 0 (bw-const32 1 (bw-const32 8 `(wThen (wCall ,f) ,(bw-count x k)))))))))))))
+			# x := the address of n fresh octets, in whole pages, or -12, as Linux says that there is no memory; first x is the
+			# number of the first page, or 2^32 - 1
+			(define-fn (bw-address (x Nat) (k WCode)) WCode
+				(bw-get x (bw-const #xFFFFFFFF `(wThen wLtu
+					(wIf (Cons (wGet ,x) (Cons (wConst 16) (Cons wShl (Cons (wSet ,x) Nil))))
+						(Cons (wConst #xFFFFFFFFFFFFFFF4) (Cons (wSet ,x) Nil))
+						,k)))))
 			(define-fn (bw-grow (n Nat) (x Nat) (k WCode)) WCode
 				(bw-get n (bw-const #x100000000 `(wThen wLtu
 					(wIf
 						(Cons (wGet ,n) (Cons (wConst 65535) (Cons wAdd (Cons (wConst 16) (Cons wShr (Cons wWrap (Cons wGrow
 							(Cons wExtend (Cons (wSet ,x) Nil)))))))))
 						(Cons (wConst #xFFFFFFFF) (Cons (wSet ,x) Nil))
-						,(bw-get x (bw-const #xFFFFFFFF `(wThen wLtu
-							(wIf (Cons (wGet ,x) (Cons (wConst 16) (Cons wShl (Cons (wSet ,x) Nil))))
-								(Cons (wConst #xFFFFFFFFFFFFFFF4) (Cons (wSet ,x) Nil))
-								,k)))))))))
+						,(bw-address x k))))))
 			# `bLet x F`, or `bDo F`
 			(define-fn (bw-op (x Nat) (f BOp) (k WCode)) WCode
 				(match f
