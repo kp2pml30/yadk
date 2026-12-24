@@ -1,0 +1,13 @@
+import "applied.mm0";
+--| A word below `2^31` that is one of a procedure is that of a primitive, `8 i + 3`; from there on it is that of a closure
+theorem lz_lowPrim (Y C H W: class) (f v: set) {i: set}:
+  $ ((lz_storeOnce H /\ (lz_rep Y C H f v /\ lz_word H f W)) /\ paLT W u80000000) /\ lp_isProc v ->
+    E. i (pNat i /\ (v = lm_prim i /\ W = pAdd (pMul u8 i) (Tb1 u1))) $;
+theorem lz_highClo (Y C H W: class) (f v: set) {n b r g e m: set}:
+  $ ((lz_storeOnce H /\ (lz_rep Y C H f v /\ lz_word H f W)) /\ ~ paLT W u80000000) /\ lp_isProc v -> E. n E. b E. r E. g E. e E. m (v = lm_clo n b r g /\
+    ((n = ll_count e m /\ (pNat m /\ (e = mz \/ e = u1))) /\ W = lz_isClosure (pAdd (pMul u2 m) e))) $;
+--| The block `call-primitive` does what the dialect does in a call of the primitive `r` with the `n` arguments `a`
+def lz_prims (U I T P Y C L: class) (.h .j .m .z .x .a .k .e .r .n: set): wff = $ A. h A. j A. m A. z A. x A. a A. k A. e A. r A. n (
+  ((lz_world U Y C L h m z /\ lz_newArgs Y C h j x a) /\ (lz_cont Y C h k e /\ ((pNat r /\ pNat n) /\ ll_drop a n lm_nil))) ->
+    lz_goes U I T P Y C L j m (sxd_from1 (sxd_cons (pr (yb_bv u40) r) (sxd_cons (pr (yb_bv u40) n) (sxd_cons (pr yo_any x) (sxd_cons (pr yo_any k)
+      (sxd_cons (pr yo_any z) mz)))))) lzb_7 (lm_ap (lm_prim r) a e)) $;

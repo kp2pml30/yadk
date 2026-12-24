@@ -36,7 +36,7 @@
 		(theorem F lzBufAt ((M A N C D class)) #"C = D -> (skm_buf M A N C <-> skm_buf M A N D)" (proof (by congr)))
 		(theorem F lzHeadBits () #"yb_bits u40 lz_headWord" `(ax_mp (iani ,(bkM-nat HEAD) ,(bkM-lt HEAD (expt 2 64))) skxBits))
 		(theorem F lzWordSeq8 ((X class) (bound y set)) #"yb_bits u40 X -> bytes_seq (mem_raw_le u8 X) u8"
-			'(Lsyl (!! lzWordSeq y) (iand (La1i lzSizeEight) lzBits8)))
+			'(Lsyl (!! lzStoredSeq y) (iand (La1i lzSizeEight) lzBits8)))
 		(define head-seq '(ax_mp lz_headIs anr))
 		(theorem F lzHeadStored ((M U class) (bound e y set))
 			#"xSet M /\ lz_buffer M U -> E. e (mem_raw_storeRel M U u8 lz_headWord e /\ skm_buf e U u10000 lz_head)"
