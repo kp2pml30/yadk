@@ -1,0 +1,16 @@
+import "renames.mm0";
+import "filled.mm0";
+--| The arguments `E` of a target, of the types `T`, for the ghost behind a collection. Each `any` has a new name, as it is a root
+theorem cgrf_moved (F I V A W L X Z R J G B H E T N: class) {e: set}:
+  $ (((cgf_heap F I V /\ cgc_addrs V A) /\ (cgc_sent W L F X Z R /\ cgc_fills Z R)) /\
+        ((cgr_rooted Z J G E /\ cgr_covers T G) /\ cgr_shown L B E H)) /\ ((abp_ybMap E /\ yb_types E = T) /\ cgc_fills T N) ->
+    E. e (cgf_env F E e /\ (abp_ybMap e /\ yb_types e = T)) $;
+--| With that, what the block `cg_reload` finds for the target: the roots from `J` on, and the words of the others at `O`, which the
+--| collection has left there. `U` is the memory of the output, `W` that of the collector
+theorem cgrf_carried (F I V A W L X Z R J G B H E T N P D M U O K: class) {e h: set}:
+  $ ((((cgf_heap F I V /\ cgc_addrs V A) /\ (cgc_sent W L F X Z R /\ cgc_fills Z R)) /\
+        ((cgr_rooted Z J G E /\ cgr_covers T G) /\ cgr_shown L B E H)) /\ ((abp_ybMap E /\ yb_types E = T) /\ cgc_fills T N)) /\
+      ((obl_split U M W /\ cgr_values P D T H) /\ (((cgr_rank cgr_isAny T G /\ cgr_rank cgr_notAny T K) /\ (pNat X /\ pNat J)) /\
+        (cgr_spots (pAdd X (pMul u8 J)) G /\ (cgr_spots O K /\ cgr_filed W O cgr_notAny T K H)))) ->
+    E. e E. h ((cgf_env F E e /\ (abp_ybMap e /\ yb_types e = T)) /\
+      (cgr_stored P D U (pAdd X (pMul u8 J)) O T G K h /\ cgr_shown L A e h)) $;

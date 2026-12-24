@@ -28,6 +28,7 @@
 		(def F cgg_collected ((M W L C S A I B O P Q T R K W1 W2 C1 C2 S1 H1 F1 K1 E1 S2 H2 F2 K2 E2 u w z n v g class) (dummy k set)) wff collected-body)
 		(define (collected s1) (str "cgg_collected M W L C S A I B O P Q T R K W1 W2 C1 C2 " s1 " H1 F1 K1 E1 S2 H2 F2 K2 E2 u w z n v g"))
 		(theorem F cgg_collectedI ((M W L C S A I B O P Q T R K W1 W2 C1 C2 S1 H1 F1 K1 E1 S2 H2 F2 K2 E2 u w z n v g class) (bound k set)) (str collected-body " -> " (collected "S1")) 'Lid)
+		(theorem F cgg_collectedE ((M W L C S A I B O P Q T R K W1 W2 C1 C2 S1 H1 F1 K1 E1 S2 H2 F2 K2 E2 u w z n v g class) (bound k set)) (str (collected "S1") " -> " collected-body) 'Lid)
 
 		# --What the run goes on with, folded
 		(define goes-body (str "A. u A. w A. z A. n A. v A. g (" (collected "S1") " -> cgr_ok P0 L0 R0 N v (sxd_from1 (cgr_w B (cgr_w g mz))) b)"))

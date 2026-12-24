@@ -80,7 +80,7 @@
 						(!! eximd y (exp (iand anrl (mpbid (Lsyl cgr_loadC (Lsyl cgr_slotSum ,(sum 2)))
 							,(mps 'obl_loaded (g 2 'anl 'anl) `(iand (Lsyl cgr_slotNat ,(sum 2)) anrr)))))))))))
 		(define given
-			(str #"(((obl_split N M W /\ cgr_values P L T H) /\ ((cgr_rank cgr_isAny T F /\ cgr_rank cgr_notAny T K) /\ ((abp_ybMap E /\ yb_types E = T) /\ cgc_fills T I))) /\ "
+			(str #"(((obl_split N M W /\ cgr_values P D T H) /\ ((cgr_rank cgr_isAny T F /\ cgr_rank cgr_notAny T K) /\ ((abp_ybMap E /\ yb_types E = T) /\ cgc_fills T I))) /\ "
 				#"(((cgc_sent W L A X Z R /\ cgc_fills Z R) /\ ((pNat X /\ pNat J) /\ ((cgr_spots (pAdd X (pMul u8 J)) F /\ cgr_covers T F) /\ cgr_rooted Z J F E))) /\ "
 				#"((cgr_spots O K /\ cgr_filed W O cgr_notAny T K H) /\ cgr_others L A E H)))"))
 		(define at-roots "cgr_found N L A (pAdd X (pMul u8 J)) E T F H j ")
@@ -91,7 +91,7 @@
 				(split anl anl anl) (values anl anl anr) (any-rank anl anr anl anl) (rank anl anr anl anr) (args anl anr anr anl anl) (types anl anr anr anl anr) (list anl anr anr anr)
 				(roots anr anl anl) (nats anr anl anr anl) (any-spots anr anl anr anr anl anl) (covers anr anl anr anr anl anr) (rooted anr anl anr anr anr)
 				(spots anr anr anl anl) (filed anr anr anl anr) (others anr anr anr)))))))
-		(theorem F cgr_anyHas ((P L M N W A X J R O T F K Z E H I class) (bound j x k y p i a b v t set))
+		(theorem F cgr_anyHas ((P D L M N W A X J R O T F K Z E H I class) (bound j x k y p i a b v t set))
 			(str given #" /\ pr j yo_any e. T -> E. p " at-roots "p")
 			(let ((g (λ (d name) (part (up d) name))))
 				`(Lmpd ,(mps '(!! cgr_typeAny j t x) (g 1 'types) 'anr) (!! opsElim x (exp
@@ -100,13 +100,13 @@
 							(!! opsElim y (exp (!! xPut p ,word (Lsyl (!! cgr_foundAny k y v) (iand
 								(iand (iand ,(at 5 2) (mpbird ,(congr 'congr_obl_val same same same 'anr) ,(fst (at 5 4)))) ,(at 5 1))
 								(iand ,(at 5 3) (iand anr ,(snd (at 5 4))))))))))))))))))
-		(theorem F cgr_otherHas ((P L M N W A X J R O T F K Z E H I class) (bound j t x v z p s set))
+		(theorem F cgr_otherHas ((P D L M N W A X J R O T F K Z E H I class) (bound j t x v z p s set))
 			(str "(" given #" /\ pr j t e. T) /\ ~ pr j yo_any e. T -> E. p " at-roots "p")
 			(let ((g (λ (d name) (part (up d) name))))
 				`(Lmpd ,(mps '(!! cgr_hasType j t v x) (g 2 'types) 'anlr) (!! opsElim v (exp
 					(Lmpd ,(mps '(!! cgr_othersAt j v z p) (g 3 'others) `(iand anr (mtd anlr (!! opsElim z (exp ,(mps '(!! cgr_typeHasAny j s z) (g 4 'types) `(sylc xElL (sylc xPairEq ,same anr) anlr)))))))
 						(!! eximd p (exp (Lsyl (!! cgr_foundOther v) (iand (iand (iand anlr anrl) ,(pth (up 2) 'anr)) anrr))))))))))
-		(theorem F cgr_allHave ((P L M N W A X J R O T F K Z E H I class) (bound j t p k x y i a b v z s set)) (str given #" -> A. j (word_below I j -> E. p pr j p e. " founds ")")
+		(theorem F cgr_allHave ((P D L M N W A X J R O T F K Z E H I class) (bound j t p k x y i a b v z s set)) (str given #" -> A. j (word_below I j -> E. p pr j p e. " founds ")")
 			`(!! iald j (exp (Lmpd (mpbird (Lsyl (!! cge_fillsAt j t) ,(part (up 1) 'list)) anr) (!! opsElim t (exp
 				(Lsyl (!! eximi p (bi2i (!! cgr_foundAt a b))) (casesd
 					(exp (Lsyl (!! cgr_anyHas j x k y p i a b v s) (iand ,(up 3) anr)))
@@ -114,12 +114,12 @@
 
 		# --What `h` has
 		(define has (str "(" given #" /\ (cgc_fills h I /\ obl_more h " founds "))"))
-		(theorem F cgr_hFound ((P L M N W A X J R O T F K Z E H I V class) (h set) (bound j p a b set) (hV #"xSet V")) (str has #" /\ pr j V e. h -> " at-roots "V")
+		(theorem F cgr_hFound ((P D L M N W A X J R O T F K Z E H I V class) (h set) (bound j p a b set) (hV #"xSet V")) (str has #" /\ pr j V e. h -> " at-roots "V")
 			`(!! opsUse p (La1i hV) (mpbid ,(congr 'congr_cgr_found same same same same same same same same same 'anr)
 				(Lsyl (bi1i (!! cgr_foundAt a b)) ,(mps '(!! obl_moreAt j p) (pth (up 2) 'anr 'anr) `(sylc xElL (sylc xPairEq ,same (opsSym anr)) anlr))))))
-		(theorem F cgr_hAt ((P L M N W A X J R O T F K Z E H I class) (t h set) (bound j p x set)) (str has #" /\ pr j t e. T -> E. p pr j p e. h")
+		(theorem F cgr_hAt ((P D L M N W A X J R O T F K Z E H I class) (t h set) (bound j p x set)) (str has #" /\ pr j t e. T -> E. p pr j p e. h")
 			`(mpbird (Lsyl (!! cge_fillsAt j p) ,(pth (up 1) 'anr 'anl)) (mpbid (Lsyl (!! cge_fillsAt j x) ,(part (pth (up 1) 'anl) 'list)) (!! xPut x ,V (sylc xElL (sylc xPairEq ,same (opsSym anr)) anlr)))))
-		(theorem F cgr_hType ((P L M N W A X J R O T F K Z E H I class) (v h set) (bound j t x set)) (str has #" /\ pr j v e. h -> E. t pr j t e. T")
+		(theorem F cgr_hType ((P D L M N W A X J R O T F K Z E H I class) (v h set) (bound j t x set)) (str has #" /\ pr j v e. h -> E. t pr j t e. T")
 			`(mpbird (Lsyl (!! cge_fillsAt j t) ,(part (pth (up 1) 'anl) 'list)) (mpbid (Lsyl (!! cge_fillsAt j x) ,(pth (up 1) 'anr 'anl)) (!! xPut x ,V (sylc xElL (sylc xPairEq ,same (opsSym anr)) anlr)))))
 		(theorem F cgr_fillsMap ((S R class)) #"cgc_fills S R -> abp_ybMap S" (named 'anl))
 		(theorem F cgr_valuesOnce ((P L T H class)) #"cgr_values P L T H -> abp_ybMap H" (named (pth 'anl 'anl)))
@@ -130,7 +130,7 @@
 		# the value V at a position is a root, with the names k and y, or that of before, 1 fact
 		(define (kinds v-set d p names root other)
 			`(Lmpd (Lsyl (!! cgr_foundOf ,(car names) ,(cadr names)) (Lsyl (!! cgr_hFound j q a b ,v-set) (iand ,(up d) ,p))) (eord ,(elim names root) (exp ,other))))
-		(theorem F cgr_hForward ((P L M N W A X J R O T F K Z E H I class) (h set) (bound j t p q a b x k y u w set))
+		(theorem F cgr_hForward ((P D L M N W A X J R O T F K Z E H I class) (h set) (bound j t p q a b x k y u w set))
 			(str has #" /\ pr j t e. T -> E. u E. w (pr j (pr u w) e. h /\ obl_low t u)")
 			`(Lmpd (!! cgr_hAt j p x) (!! opsElim p (exp ,(kinds V 2 'anr '(k y)
 				`(!! xPut u ,(pS (num 0) (num 64)) (!! xPut w ,V (iand
@@ -138,37 +138,37 @@
 					(mpbird ,(congr 'congr_obl_low (same-type 5 any-ty (at 5 1) (pth (at 3 1) 'anl)) (at 3 2)) (La1i obl_lowAnyI)))))
 				`(Lmpd (Lsyl (!! cgr_valueAt j t u w) (iand ,(known 3 'values) ,(at 3 1))) (!! eximd u (!! eximd w (exp (iand
 					(sylc xElL (sylc xPairEq ,same ,(mps `(abpD_mapAt ,V ,V ,pair) `(Lsyl cgr_valuesOnce ,(known 4 'values)) '(Lsyl anr anlr) 'anrl)) ,(at 3 1)) anrr))))))))))
-		(define content #"yb_bits u40 w /\ (A. n (u = yb_bv n -> yb_bits n w) /\ A. s (u = yb_code s -> E. k yb_blockAt P L s w k))")
-		(theorem F cgr_wordIs ((P L class) (u w set) (bound n s k set)) (str #"u = yb_bv u40 /\ yb_bits u40 w -> " content)
+		(define content #"yb_bits u40 w /\ (A. n (u = yb_bv n -> yb_bits n w) /\ A. s (u = yb_code s -> E. k yb_blockAt P D s w k))")
+		(theorem F cgr_wordIs ((P D class) (u w set) (bound n s k set)) (str #"u = yb_bv u40 /\ yb_bits u40 w -> " content)
 			`(iand anr (iand
 				(!! iald n (exp (mpbid ,(congr 'congr_yb_bits (snd `(xInjD ,(num 0) ,(num 64) ,(num 0) ,V (mEqTrd (opsSym anll) anr))) same) anlr)))
 				(!! iald s (exp (sylc absurd (La1i (obl_tagNe ,(num 1) ,V ,(num 0) ,(num 64) ,(ne 1 0))) (mEqTrd (opsSym anr) anll)))))))
-		(theorem F cgr_valueIs ((P L T H class) (bound j u w n s k set)) (str #"cgr_values P L T H -> pr j (pr u w) e. H -> " content) (named `(Lsyl ,(inst '(j u w)) anr)))
+		(theorem F cgr_valueIs ((P D T H class) (bound j u w n s k set)) (str #"cgr_values P D T H -> pr j (pr u w) e. H -> " content) (named `(Lsyl ,(inst '(j u w)) anr)))
 		(define (halves eq) `(xInjD ,V ,V ,(pS (num 0) (num 64)) ,V ,eq))
-		(theorem F cgr_hContent ((P L M N W A X J R O T F K Z E H I class) (h set) (bound j q a b i y u w n s k set)) (str has #" /\ pr j (pr u w) e. h -> " content)
+		(theorem F cgr_hContent ((P D L M N W A X J R O T F K Z E H I class) (h set) (bound j q a b i y u w n s k set)) (str has #" /\ pr j (pr u w) e. h -> " content)
 			(kinds pair 1 'anr '(i y)
 				(let ((is (halves (pth 'anr 'anr 'anr 'anl))))
 					`(Lsyl (!! cgr_wordIs n s k) (iand ,(fst is) (mpbird ,(congr 'congr_yb_bits same (snd is)) (Lsyl cgs_wordBits (Lsyl anr (Lsyl anr (Lsyl anr anr))))))))
 				(mps '(!! cgr_valueIs j u w n s k) (known 2 'values) 'anrr)))
-		(theorem F cgr_hValues ((P L M N W A X J R O T F K Z E H I class) (h set) (bound j t p q a b i x k y u w v n s set)) (str has " -> cgr_values P L T h")
+		(theorem F cgr_hValues ((P D L M N W A X J R O T F K Z E H I class) (h set) (bound j t p q a b i x k y u w v n s set)) (str has " -> cgr_values P D T h")
 			(named `(iand
 				(iand (Lsyl cgr_fillsMap anrl) (iand ,(all '(j t) '(exp (!! cgr_hForward j t p q a b x k y u w))) ,(all '(j v) '(exp (!! cgr_hType j t x)))))
 				,(all '(j u w) '(exp (!! cgr_hContent j q a b i y u w n s k))))))
 		(define at-place (λ (q f y) (str has #" /\ ((pr j t e. T /\ t e. " q #") /\ (pr j x e. " f #" /\ pr j (pr u w) e. h)) -> mem_raw_loadRel N (pAdd " y " (pMul u8 x)) u8 w")))
-		(theorem F cgr_hRoot ((P L M N W A X J R O T F K Z E H I class) (h set) (bound j q a b k y t x u w set)) (at-place "cgr_isAny" "F" "(pAdd X (pMul u8 J))")
+		(theorem F cgr_hRoot ((P D L M N W A X J R O T F K Z E H I class) (h set) (bound j q a b k y t x u w set)) (at-place "cgr_isAny" "F" "(pAdd X (pMul u8 J))")
 			(kinds pair 1 (pth 'anr 'anr 'anr) '(k y)
 				`(mpbird (Lsyl cgr_wordC (iand ,(mps `(abpD_mapAt ,V ,V ,V) `(Lsyl cgr_rankMap ,(known 2 'any-rank)) (pth (at 2 1) 'anr 'anl) (pth 'anr 'anr 'anl)) ,(snd (halves (pth 'anr 'anr 'anr 'anl)))))
 					,(pth 'anr 'anr 'anr 'anr))
 				`(sylc absurd anrl (sylc xElL (sylc xPairEq ,same (Lsyl cgr_anyE ,(pth (at 2 1) 'anl 'anr))) ,(pth (at 2 1) 'anl 'anl)))))
-		(theorem F cgr_hOther ((P L M N W A X J R O T F K Z E H I class) (h set) (bound j q a b k y t x u w set)) (at-place "cgr_notAny" "K" "O")
+		(theorem F cgr_hOther ((P D L M N W A X J R O T F K Z E H I class) (h set) (bound j q a b k y t x u w set)) (at-place "cgr_notAny" "K" "O")
 			(let ((at-t (λ path (apply pth (cons (at 2 1) path)))))
 				(kinds pair 1 (pth 'anr 'anr 'anr) '(k y)
 					`(sylc absurd (Lsyl cgr_notE ,(at-t 'anl 'anr)) ,(same-type 2 any-ty (at-t 'anl 'anl) 'anrl))
 					(mps 'obl_loaded (known 2 'split) `(iand
 						,(pth `(Lsyl (!! cgr_spotsAt a b ,V ,V) (iand ,(known 2 'spots) ,(at-t 'anr 'anl))) 'anr 'anr 'anr 'anl)
 						,(mps '(!! cgr_filedAt j t x u w) (known 2 'filed) `(iand ,(at-t 'anl) (iand ,(at-t 'anr 'anl) anrr))))))))
-		(theorem F cgr_hStored ((P L M N W A X J R O T F K Z E H I class) (h set) (bound j t p q a b i x k y u w v n s set))
-			(str has " -> cgr_stored P L N (pAdd X (pMul u8 J)) O T F K h")
+		(theorem F cgr_hStored ((P D L M N W A X J R O T F K Z E H I class) (h set) (bound j t p q a b i x k y u w v n s set))
+			(str has " -> cgr_stored P D N (pAdd X (pMul u8 J)) O T F K h")
 			(let ((filed (λ (name) (all '(j t x u w) `(exp (!! ,name j q a b k y t x u w))))))
 				(named `(iand (!! cgr_hValues j t p q a b i x k y u w v n s) (iand
 					(iand ,(known 0 'any-rank) (iand ,(known 0 'any-spots) ,(filed 'cgr_hRoot)))
@@ -180,17 +180,17 @@
 				(exp (Lsyl (!! eex x (!! xPut t ,any-ty (!! xPut z ,V (mEqTrd ,(up 2) (sylc xPairEq (opsSym anlr) (opsSym anr)))))) anr))
 				(exp (Lmpd ,(mps '(!! cgr_othersAt j v x w) 'anll '(iand anlr anr)) (!! opsElim w (exp
 					(Lsyl (!! eximi t (!! eximi z (!! eex u (!! eex y anll)))) (Lsyl (!! obl_valPair t z u y) anrl))))))))
-		(theorem F cgr_hShows ((P L M N W A X J R O T F K Z E H I class) (h set) (bound j v t z q a b i x w u y s set)) (str has #" /\ pr j v e. E -> E. w (obl_val L A v w /\ pr j w e. h)")
+		(theorem F cgr_hShows ((P D L M N W A X J R O T F K Z E H I class) (h set) (bound j v t z q a b i x w u y s set)) (str has #" /\ pr j v e. E -> E. w (obl_val L A v w /\ pr j w e. h)")
 			`(Lmpd (Lsyl (!! cgr_isPair j v x w t z u y) (iand ,(known 1 'others) anr)) ,(elim '(t z)
 				`(Lmpd (Lsyl (!! cgr_hAt j w x) (iand ,(up 2) ,(mps '(!! cgr_typeHas j t z) (known 2 'types) `(sylc xElL (sylc xPairEq ,same anr) anlr)))) (!! eximd w (exp (iand
 					(Lmpd (Lsyl (!! cgr_foundHas i) (Lsyl (!! cgr_hFound j q a b ,V) (iand ,(up 3) anr))) (!! opsElim i (exp
 						(mpbird ,(congr 'congr_obl_val same same (mps `(abpD_mapAt ,V ,V ,V) (known 4 'args) (at 4 1) 'anrl) same) anrr))))
 					anr)))))))
-		(theorem F cgr_hShown ((P L M N W A X J R O T F K Z E H I class) (h set) (bound j v t z q a b i x w u y s set)) (str has " -> cgr_shown L A E h")
+		(theorem F cgr_hShown ((P D L M N W A X J R O T F K Z E H I class) (h set) (bound j v t z q a b i x w u y s set)) (str has " -> cgr_shown L A E h")
 			(named `(iand ,(all '(j v) '(exp (!! cgr_hShows j v t z q a b i x w u y s)))
 				,(all '(j w) `(exp (Lmpd (Lsyl (!! cgr_foundHas v) (!! cgr_hFound j q a b ,V)) (!! eximd v (exp (iand anrr anrl)))))))))
-		(theorem F pub cgr_rootsStored ((P L M N W A X J R O T F K Z E H I class) (bound h set))
-			(str given #" -> E. h (cgr_stored P L N (pAdd X (pMul u8 J)) O T F K h /\ cgr_shown L A E h)")
+		(theorem F pub cgr_rootsStored ((P D L M N W A X J R O T F K Z E H I class) (bound h set))
+			(str given #" -> E. h (cgr_stored P D N (pAdd X (pMul u8 J)) O T F K h /\ cgr_shown L A E h)")
 			(named `(Lmpd (Lsyl (!! cge_picks c p h) (!! cgr_allHave c t p k x y i a b v z s))
 				(!! eximd h (exp (iand (!! cgr_hStored j t p q a b i x k y u w v n s) (!! cgr_hShown j v t z q a b i x w u y s)))))))
 		))

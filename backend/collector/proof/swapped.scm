@@ -1,0 +1,142 @@
+# The 2 stores behind a collection: the page's word is the new half, and the new half's last word is the page
+(define-library (backend collector proof swapped)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat)
+		(backend object proof tac)
+		(only (backend object proof simtac) V mps congr elim)
+		(prefix (only (backend collector proof collecting) F) backend/collector/proof/collecting:)
+		(prefix (only (backend collector proof grown) F) backend/collector/proof/grown:))
+	(export F)
+	(begin
+		(define F (unit "backend/collector/proof/swapped"))
+		(import-unit F backend/collector/proof/collecting:F)
+		(import-unit F backend/collector/proof/grown:F)
+		(define str string-append)
+		(define eight `(La1i ,(bkM-nat 8)))
+
+		# --The order of the places
+		(define first #"(O = pAdd B u10000 /\ T = pAdd O S)")
+		(define second #"(T = pAdd B u10000 /\ O = pAdd T S)")
+		(define nats #"(((pNat B /\ pNat S) /\ (pNat O /\ pNat T)) /\ (pNat G /\ pNat D))")
+		(define lin #"(((~ paLT O (pAdd B u10000) /\ ~ paLT T (pAdd B u10000)) /\ (~ paLT G T /\ ~ paLT D G)) /\ (~ paLT (pAdd T S) (pAdd D u8) /\ ~ paLT u800000000000 (pAdd T S)))")
+		(define given (str "(" nats #" /\ ((~ paLT u800000000000 (pAdd B (pAdd u10000 (pMul u2 S))) /\ ~ paLT G T) /\ (~ paLT D G /\ ~ paLT (pAdd T S) (pAdd D u8))))"))
+		(theorem F cgd_order1_ ((B S O T G D class)) (str given #" /\ " first " -> " lin #" /\ ~ paLT D (pAdd O S)")
+			(proof (by lia :cert ((((((0 -1)) ((0 -1) (1 -1))) (((3 1)) ((4 1)))) (((5 1)) ((2 1) (0 1) (1 1)))) ((4 1) (3 1) (1 -1))))))
+		(theorem F cgd_order2_ ((B S O T G D class)) (str given #" /\ " second " -> " lin #" /\ ~ paLT O (pAdd D u8)")
+			(proof (by lia :cert ((((((0 -1) (1 -1)) ((0 -1))) (((3 1)) ((4 1)))) (((5 1)) ((2 1) (0 1)))) ((5 1) (1 -1))))))
+		(def F cgd_placed ((B S O T G D class)) wff (str nats #" /\ (" lin #" /\ obl_clear D u8 O S)"))
+		(theorem F cgd_placedOf ((B S O T G D class)) (str nats #" /\ (" lin #" /\ obl_clear D u8 O S) -> cgd_placed B S O T G D") 'Lid)
+		(theorem F cgd_placedE ((B S O T G D class)) (str "cgd_placed B S O T G D -> " nats #" /\ (" lin #" /\ obl_clear D u8 O S)") 'Lid)
+		(theorem F cgd_order ((B S O T G D class)) (str given #" /\ (" first #" \/ " second ") -> cgd_placed B S O T G D")
+			(let ((one '(Lsyl cgd_order1_ (iand anll anr))) (two '(Lsyl cgd_order2_ (iand anll anr))))
+				`(Lsyl cgd_placedOf (iand (Lsyl anl anl) (Lmpd anr (eord (exp (iand (Lsyl anl ,one) (orrd (Lsyl anr ,one)))) (exp (iand (Lsyl anl ,two) (orld (Lsyl anr ,two))))))))))
+		(theorem F cgd_past ((C S B O P Q T G class)) #"cgm_halves C S B O P Q T /\ cgm_words T G -> pNat G /\ ~ paLT G T"
+			(named '(Lsyl (!! cgu_wordsPast j) (iand (Lsyl anr (Lsyl anr (Lsyl cge_halvesNats anl))) anr))))
+		(define after #"(pNat D /\ (~ paLT D G /\ ~ paLT (pAdd T S) (pAdd D u8)))")
+		(theorem F pub cgd_place ((C S B O P Q T G D class)) (str #"(cgm_halves C S B O P Q T /\ cgm_words T G) /\ " after " -> cgd_placed B S O T G D")
+			(named `(Lsyl cgd_order (iand (iand
+				(iand (Lsyl cge_halvesNats anll) (iand (Lsyl anl (Lsyl cgd_past anl)) anrl))
+				(iand (iand (Lsyl anr (Lsyl anr (Lsyl anl (Lsyl anl (Lsyl (!! cge_halvesE j) anll))))) (Lsyl anr (Lsyl cgd_past anl))) anrr))
+				(Lsyl anr (Lsyl anl (Lsyl (!! cge_halvesE j) anll)))))))
+		(theorem F cgd_wordsE ((T G class) (bound j set)) #"cgm_words T G -> E. j (pNat j /\ pAdd T (pMul u8 j) = G)" 'Lid)
+		(theorem F pub cgd_swap ((C S B O P Q T G D class)) (str #"(cgm_halves C S B O P Q T /\ cgm_words T G) /\ " after " -> cgm_halves C S B T G D O")
+			(named `(Lsyl (!! cge_halvesI j) (iand
+				(iand (Lsyl anl (Lsyl anl (Lsyl (!! cge_halvesE j) anll))) (Lmpd (Lsyl anr (Lsyl anl (Lsyl (!! cge_halvesE j) anll))) (eord (exp (orrd anr)) (exp (orld anr)))))
+				(iand (Lsyl (!! cgd_wordsE j) anlr) (Lsyl anr anrr))))))
+
+		(define near #"((((~ paLT O (pAdd B u8) /\ ~ paLT T (pAdd B u8)) /\ (~ paLT G (pAdd B u8) /\ ~ paLT D (pAdd B u8))) /\ (~ paLT (pAdd D u8) (pAdd B u8) /\ ~ paLT (pAdd D u8) G)) /\ ((~ paLT (pAdd T S) T /\ ~ paLT (pAdd T S) B) /\ (~ paLT D T /\ ~ paLT D (pAdd B u10000))))")
+		(theorem F cgd_near_ ((B S O T G D class)) (str nats #" /\ " lin " -> " near)
+			(proof (by lia :cert ((((((0 1)) ((1 1))) (((2 1) (1 1)) ((3 1) (2 1) (1 1)))) (((3 1) (2 1) (1 1)) ((3 1)))) ((#false ((1 1))) (((3 1) (2 1)) ((3 1) (2 1) (1 1))))))))
+		(theorem F cgd_near ((B S O T G D class)) (str "cgd_placed B S O T G D -> " near) '(Lsyl cgd_near_ (Lsyl (iand anl anrl) cgd_placedE)))
+
+		# --The accessors of a context that starts with `cgd_placed`
+		(define places '((B anl anl anl anl) (S anl anl anl anr) (O anl anl anr anl) (T anl anl anr anr) (G anl anr anl) (D anl anr anr) (clear anr anr)))
+		(define (at-place p name) (apply pth (cons `(Lsyl cgd_placedE ,p) (cdr (assq name places)))))
+		(define nears '((Ob anl anl anl anl) (Tb anl anl anl anr) (Gb anl anl anr anl) (Db anl anl anr anr) (Db8 anl anr anl) (Dg anl anr anr)
+			(ET anr anl anl) (EB anr anl anr) (DT anr anr anl) (Dpage anr anr anr)))
+		(define (at-near p name) (apply pth (cons `(Lsyl cgd_near ,p) (cdr (assq name nears)))))
+
+		# --What the memory still has
+		(define stores #"(mem_raw_storeRel V B u8 T W /\ mem_raw_storeRel W D u8 B Y)")
+		(define still (str "(cgd_placed B S O T G D /\\ " stores ")"))
+		(define p 'anl)
+		(define at (λ (name) (at-place p name)))
+		(define by (λ (name) (at-near p name)))
+		(define both-nats (λ (q) `(iand ,q (iand ,(at 'T) ,(at 'G)))))
+		(theorem F pub cgd_stillRest ((V W Y L C A I B S O T G D class)) (str still " -> cgc_rest V L C A I T G -> cgc_rest Y L C A I T G")
+			`(exp ,(mps 'cgc_restStore (mps 'cgc_restStore 'anr `(Lsyl (iand ,(both-nats (at 'B)) (orrd ,(by 'Tb))) anl) '(Lsyl anrl anl))
+				`(Lsyl (iand ,(both-nats (at 'D)) (orld ,(pth '(Lsyl cgd_placedE anl) 'anr 'anl 'anl 'anr 'anr))) anl) '(Lsyl anrr anl))))
+		(theorem F pub cgd_stillHeld ((V W Y B S O T G D class)) (str still " -> cgu_held T G V -> cgu_held T G Y")
+			`(exp (Lsyl cgu_heldKeep (iand (Lsyl cgu_heldKeep (iand anr (iand (Lsyl ,(at 'B) anl) (Lsyl anrl anl)))) (iand (Lsyl ,(at 'D) anl) (Lsyl anrr anl))))))
+		(theorem F cgd_stillRead ((V W Y B S O T G D P N class)) (str still " -> mem_raw_readable V P N -> mem_raw_readable Y P N")
+			`(exp ,(mps 'abp_readKeep `(Lsyl ,(at 'D) anl) '(Lsyl anrr anl) (mps 'abp_readKeep `(Lsyl ,(at 'B) anl) '(Lsyl anrl anl) 'anr))))
+		(theorem F cgd_stillSpace ((V W Y B S O T G D P N class)) (str still #" /\ (obl_clear B u8 P N /\ obl_clear D u8 P N) -> obl_space V P N -> obl_space Y P N")
+			`(exp ,(mps 'obl_spaceSet `(iand ,(mps 'obl_spaceSet '(iand anr (Lsyl anrl (Lsyl anl anl))) `(iand (Lsyl ,(at 'B) (Lsyl anl anl)) (Lsyl anrl anl))) (Lsyl anrr (Lsyl anl anl)))
+				`(iand (Lsyl ,(at 'D) (Lsyl anl anl)) (Lsyl anrr anl)))))
+		(define span (λ (u a b) (str "E. k (obl_space " u " " a " k /\\ pAdd " a " k = " b ")")))
+		(theorem F cgd_stillSpan ((V W Y B S O T G D P E class) (bound k set))
+			(str still #" /\ (~ paLT P (pAdd B u8) /\ (~ paLT P (pAdd D u8) \/ ~ paLT D E)) -> " (span "V" "P" "E") " -> " (span "Y" "P" "E"))
+			`(exp ,(mps '(!! cgw_freeKeep k)
+				`(iand (Lsyl ,(at 'D) (Lsyl anl anl)) (iand (Lsyl anrr (Lsyl anl anl)) (Lmpd (Lsyl anrr anl) (eord (exp (orld anr)) (exp (orrd (orld anr)))))))
+				(mps '(!! cgw_freeKeep k) `(iand (Lsyl ,(at 'B) (Lsyl anl anl)) (iand (Lsyl anrl (Lsyl anl anl)) (orld (Lsyl anrl anl)))) 'anr))))
+
+		# --The free part, cut at the new last word
+		(theorem F cgd_cutAt_ ((T S D G N class)) #"(((pNat T /\ pNat S) /\ (pNat G /\ pNat D)) /\ ~ paLT (pAdd T S) (pAdd D u8)) /\ (pNat N /\ pAdd G N = D) -> ~ paLT (pAdd T S) (pAdd G N)"
+			(proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F cgd_low_ ((V B S O T G D class) (bound k n j l m set)) (str "cgd_placed B S O T G D -> " (span "V" "G" "(pAdd T S)") " -> E. n (obl_space V G n /\\ pAdd G n = D)")
+			`(exp (Lmpd (Lsyl (!! cgw_diff n j) (iand (iand (Lsyl ,(at-place 'Lid 'G) anl) (Lsyl ,(at-place 'Lid 'D) anl)) (Lsyl ,(pth 'cgd_placedE 'anr 'anl 'anl 'anr 'anr) anl)))
+				(!! eximd n (exp (iand
+					,(mps '(!! eex k (exp (!! cgw_sub l m))) 'anlr
+						`(iand (iand (iand (Lsyl ,(at-place 'Lid 'G) (Lsyl anl anl)) anrl)
+							(Lsyl cgd_cutAt_ (iand (Lsyl (iand (iand (iand ,(at-place 'Lid 'T) ,(at-place 'Lid 'S)) (iand ,(at-place 'Lid 'G) ,(at-place 'Lid 'D))) ,(pth 'cgd_placedE 'anr 'anl 'anr 'anl)) anll) anr)))
+							(Lsyl ordIrrefl (Lsyl ,(at-place 'Lid 'G) anll))))
+					anrr))))))
+		(theorem F cgd_low ((V B S O T G D class) (bound k set)) (str "cgd_placed B S O T G D -> " (span "V" "G" "(pAdd T S)") " -> " (span "V" "G" "D"))
+			(named '(exp (Lsyl (!! eex n (!! cgu_spaceI k j)) (imp (!! cgd_low_ k n j l m))))))
+		(theorem F pub cgd_stillFree ((V W Y B S O T G D class) (bound k set)) (str still " -> " (span "V" "G" "(pAdd T S)") " -> " (span "Y" "G" "D"))
+			`(exp ,(mps '(!! cgd_stillSpan k) `(iand anl (Lsyl (iand ,(by 'Gb) (orrd (Lsyl ordIrrefl ,(at 'D)))) anl)) (mps '(!! cgd_low k) '(Lsyl anl anl) 'anr))))
+
+		# --The page
+		(theorem F cgd_wordOf ((U Q X class)) "mem_raw_loadRel U Q u8 X -> cgc_word U Q X" 'Lid)
+		(theorem F cgd_tail_ ((V B S O T G D class) (bound k i j a set)) (str "cgd_placed B S O T G D -> " (span "V" "G" "(pAdd T S)") " -> E. a (obl_space V (pAdd D u8) a /\\ pAdd (pAdd D u8) a = pAdd T S)")
+			`(exp ,(mps '(!! cgw_cut k i j a) 'anr `(iand (sylc pAddNat (Lsyl ,(at-place 'Lid 'D) anl) ,eight) (iand (Lsyl ,(at-near 'Lid 'Dg) anl) (Lsyl ,(pth 'cgd_placedE 'anr 'anl 'anr 'anl) anl))))))
+		(theorem F cgd_tail ((V B S O T G D class) (bound k set)) (str "cgd_placed B S O T G D -> " (span "V" "G" "(pAdd T S)") " -> " (span "V" "(pAdd D u8)" "(pAdd T S)"))
+			(named '(exp (Lsyl (!! eex a (!! cgu_spaceI k j)) (imp (!! cgd_tail_ k i j a))))))
+		(theorem F pub cgd_stillPage ((V W Y B S O T G D class) (bound k set))
+			(str still #" -> (mem_raw_readable V B u10000 /\ " (span "V" "G" "(pAdd T S)") #") /\ obl_space V O S -> cgm_page Y S B T D O")
+			(let ((nat (λ (name) `(Lsyl ,(at name) anl))))
+				(named `(exp (Lsyl (!! cge_pageI k) (iand
+					(iand ,(mps 'cgd_stillRead 'anl '(Lsyl anl anrl)) (iand
+						,(mps 'cgs_wordKeep `(iand (iand (iand ,(nat 'D) ,(nat 'B)) (orrd (Lsyl ,(by 'Db) anl))) (Lsyl anrr anl)) `(Lsyl cgd_wordOf ,(mps 'mem_raw_storeLoad (nat 'B) '(Lsyl anrl anl))))
+						(Lsyl cgd_wordOf ,(mps 'mem_raw_storeLoad (nat 'D) '(Lsyl anrr anl)))))
+					(iand ,(mps '(!! cgd_stillSpan k) `(iand anl (iand (Lsyl ,(by 'Db8) anl) (orld (Lsyl ordIrrefl (sylc pAddNat ,(nat 'D) ,eight))))) (mps '(!! cgd_tail k) '(Lsyl anl anl) '(Lsyl anr anrl)))
+						,(mps 'cgd_stillSpace `(iand anl (iand (orld (Lsyl ,(by 'Ob) anl)) (Lsyl ,(at 'clear) anl))) 'anrr))))))))
+
+		# --The roots and the other places
+		(define window #"(obl_within X (pAdd (pMul u8 R) u8) B u10000 /\ ~ paLT X (pAdd B u8))")
+		(theorem F cgd_rootsBelow_ ((X R B D class)) #"((pNat X /\ pNat R) /\ (pNat B /\ pNat D)) /\ (~ paLT (pAdd B u10000) (pAdd X (pAdd (pMul u8 R) u8)) /\ ~ paLT D (pAdd B u10000)) -> ~ paLT D (pAdd X (pMul u8 R))"
+			(proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F pub cgd_stillSent ((V W Y L A Z X R B S O T G D class))
+			(str still #" /\ ((pNat R /\ cgc_fills Z R) /\ " window ") -> cgc_sent V L A X Z R -> cgc_sent Y L A X Z R")
+			(let* ((nat (λ (name) (at-place '(Lsyl anl anl) name))) (x '(Lsyl anl (Lsyl anl (Lsyl anl anrr)))) (r '(Lsyl anl anrl)) (fills '(Lsyl anr (Lsyl anrl anl)))
+					(clear (λ (q) `(iand (iand (iand ,x ,r) ,(nat q)) ,(if (eq? q 'B) '(orrd (Lsyl anr anrr))
+						`(orld (Lsyl cgd_rootsBelow_ (iand (iand (iand ,x ,r) (iand ,(nat 'B) ,(nat 'D))) (iand (Lsyl anr (Lsyl anr (Lsyl anl anrr))) ,(at-near '(Lsyl anl anl) 'Dpage))))))))))
+				`(exp ,(mps 'cgm_sentStore `(iand ,(mps 'cgm_sentStore `(iand anr ,fills) `(Lsyl ,(clear 'B) anl) '(Lsyl anrl (Lsyl anl anl))) ,fills)
+					`(Lsyl ,(clear 'D) anl) '(Lsyl anrr (Lsyl anl anl))))))
+		(theorem F cgd_insideNew ((O P T E Q class)) #"~ paLT Q T /\ ~ paLT E (pAdd Q u8) -> cgm_inside O P T E Q" (named '(orrd Lid)))
+		(theorem F cgd_insideI ((O P T E Q X N class))#"(pNat Q /\ (~ paLT Q T /\ ~ paLT E (pAdd Q u8))) /\ (pNat X /\ pNat N) -> pNat Q /\ (obl_within Q u8 X N \/ cgm_inside O P T E Q)" '(iand anll (orrd (Lsyl cgd_insideNew anlr))))
+		(theorem F pub cgd_stillKept ((U M V W Y P X N B S O T G D class))
+			(str still #" /\ ((cgm_kept M V O P T (pAdd T S) X N /\ mem_raw_storeRel M B u8 T U) /\ (pNat P /\ (pNat X /\ pNat N))) -> cgm_kept U Y O P T (pAdd T S) X N")
+			(let ((nat (λ (name) (at-place '(Lsyl anl anl) name))))
+				(named `(Lsyl (!! cgm_keptStore i b) (iand (iand (Lsyl cgu_keptStores (iand (Lsyl anl anrl) (iand (Lsyl anr anrl) (Lsyl anrl anl))))
+					(iand (iand (iand (iand ,(nat 'O) (Lsyl anl anrr)) (iand ,(nat 'T) (sylc pAddNat ,(nat 'T) ,(nat 'S)))) (Lsyl anr anrr))
+						(Lsyl cgd_insideI (iand (iand ,(nat 'D) (iand ,(at-near '(Lsyl anl anl) 'DT) ,(pth '(Lsyl cgd_placedE (Lsyl anl anl)) 'anr 'anl 'anr 'anl))) (Lsyl anr anrr)))))
+					(Lsyl anrr anl))))))
+
+		# --The words that are stored
+		(theorem F pub cgd_newBits ((B S O T G D class)) #"cgd_placed B S O T G D -> yb_bits u40 T /\ yb_bits u40 B"
+			(let* ((nat (λ (name) (at-place 'Lid name))) (below (λ (name past) `(Lsyl anr (Lsyl cgy_wordTo (iand (iand ,(nat name) (sylc pAddNat ,(nat 'T) ,(nat 'S))) (iand ,(at-near 'Lid past) ,(pth 'cgd_placedE 'anr 'anl 'anr 'anr))))))))
+				`(iand ,(below 'T 'ET) ,(below 'B 'EB))))
+	))
