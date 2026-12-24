@@ -1,0 +1,17 @@
+import "terms.mm0";
+import "../../../../bootstrap/sx-compiler/decode/nat/lsum.mm0";
+import "cells.mm0";
+--| The names that the pass takes at `N` are `lz_free N` and the one behind it
+theorem lz_toFree (N: class): $ sx_isNat N -> natv (s_lz_to N) = lz_free (natv N) $;
+--| 1 slot, the tag and the code of a new object
+theorem lz_writtenSet (I Y X K: class): $ ((sx_isNat I /\ sx_isNat Y) /\ sx_isNat X) /\ sx_isOTerm K ->
+  yod_term (s_lz_set (sx_B1 sx_Z) I Y X K) = lz_setSlot (natv X) (natv I) (natv Y) (yod_term K) $;
+theorem lz_writtenTag (W N K: class): $ (sx_isNat W /\ sx_isNat N) /\ sx_isOTerm K ->
+  yod_term (s_lz_tag (sx_B1 sx_Z) W (s_lz_to N) (nat_inc (s_lz_to N)) K) = lz_tag (natv N) (natv W) (yod_term K) $;
+theorem lz_writtenCode (P N K: class): $ (sx_isNat P /\ sx_isNat N) /\ sx_isOTerm K ->
+  yod_term (s_lz_set_code (sx_B1 sx_Z) P (s_lz_to N) K) = lz_setCode (natv N) (natv P) (yod_term K) $;
+--| All names below `N`, which the block behind a new object gets
+theorem lz_writtenHanded (N: class): $ sx_isNat N -> lz_handed (sxd_nats (s_lz_seq N (sx_B1 (sx_B1 sx_Z)))) (natv N) $;
+theorem lz_writtenNew (R M N: class): $ (sx_isNat R /\ sx_isNat M) /\ sx_isNat N ->
+  yod_term (s_lz_new R (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) M N) =
+    lz_new (natv N) (natv R) (natv M) (sxd_nats (s_lz_seq N (sx_B1 (sx_B1 sx_Z)))) $;
