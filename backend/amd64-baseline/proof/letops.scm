@@ -8,7 +8,7 @@
 		(only (backend amd64-bootstrap proof sx lits) nat lt)
 		(prefix (only (backend amd64-baseline proof opstate) F) backend/amd64-baseline/proof/opstate:)
 		(prefix (only (backend amd64-baseline proof invop) F) backend/amd64-baseline/proof/invop:))
-	(export F op-proof has clear rax in-code nat-at op-at fits-at now-at cont-at)
+	(export F op-proof has-of clear next both nat-at op-at fits-at now-at cont-at bv word-type)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/letops"))
 		(import-unit F backend/amd64-baseline/proof/opstate:F)
@@ -33,9 +33,10 @@
 		(define (now-at d) (pth (op-at d) 'anl))
 		(define (fits-at d) (pth (op-at d) 'anr 'anr))
 		(define (cont-at d) `(Lsyl ,(pth 'anr 'anr 'anr) ,d))
-		# the op's step by INVERT, whose op is by DECODE that of numbers, NATS: for the EXS the value is as VALUE proves
-		(define (op-proof invert decode exs nats value main)
-			(let ((inv `(Lsyl (!! ,invert ,@exs) (iand ,nats (mpbid (Lsyl abl_opOf (La1i ,decode)) ,(pth 'anr 'anr 'anl))))))
+		# the op's step by INVERT, whose op is by DECODE that of numbers, NATS: for the EXS the value is as VALUE proves, and
+		# INNER are bound inside
+		(define (op-proof invert decode exs nats value main . inner)
+			(let ((inv `(Lsyl (!! ,invert ,@(append exs inner)) (iand ,nats (mpbid (Lsyl abl_opOf (La1i ,decode)) ,(pth 'anr 'anr 'anl))))))
 				`(Lmpd ,(snd inv) ,(foldr (λ (x p) `(!! opsElim ,x ,p))
 					`(exp ,(main `(Lsyl abl_contTo (iand ,(cont-at 'anl) (iand (iand ,value (Lsyl ,(pth inv 'anl 'anl) anl)) ,same))))) exs))))
 		# what is known where the code of the op begins, in the context (G /\ BODY) /\ (`abl_ready` /\ _)
