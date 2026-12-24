@@ -1,0 +1,16 @@
+# The export of the second pass: lisp-lower. Its functions are `s_lz_..`, as the proofs have names of their own with `lz_`
+(define-library (frontend lisp lower export lower)
+	(import (owl toplevel)
+		(core file)
+		(only (bootstrap sx export export) sx-export)
+		(only (frontend lisp lower lower) lisp-lower)
+		(prefix (only (bootstrap sx-compiler rec pred) F) bootstrap/sx-compiler/rec/pred:)
+		(prefix (only (frontend lisp push export datum) F) frontend/lisp/push/export/datum:)
+		(prefix (only (backend object proof export syntax) F) backend/object/proof/export/syntax:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/lower/export/lower"))
+		(import-unit F bootstrap/sx-compiler/rec/pred:F)
+		(import-unit F frontend/lisp/push/export/datum:F)
+		(import-unit F backend/object/proof/export/syntax:F)
+		(generate F (sx-export lisp-lower "s_" '()))))

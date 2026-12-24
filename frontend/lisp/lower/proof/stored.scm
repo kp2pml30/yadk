@@ -18,7 +18,7 @@
 		# -- The octets of a word: octet j + 1 of 256 q + r is octet j of q
 
 		(theorem F lzLowSum ((X Q R class)) #"(pNat Q /\ pNat R) /\ X = pAdd (pMul u100 Q) R -> pAdd (pMul Q u100) R = X" (proof (by lia :cert ((0 -1)))))
-		(theorem F lzHighSum ((A S R Q T X class))
+		(theorem F lzOctetUpSum ((A S R Q T X class))
 			#"((pNat A /\ pNat S) /\ (pNat R /\ pNat Q)) /\ ((pAdd A S = Q /\ T = pAdd (pMul u100 S) R) /\ X = pAdd (pMul u100 Q) R) -> pAdd (pMul A u100) T = X"
 			(proof (by lia :cert ((2 -1) (1 1) (0 256)))))
 		(theorem F lzHighLt ((S K R T W class))
@@ -77,7 +77,7 @@
 																(iand ,(fst 'anr) (Lsyl lzHighLt (iand (iand (iand ,(ns 2) ,(nk 2)) (iand ,(nr 4) ,(rest 2 'anl 'anr)))
 																	(iand (iand ,(snd (rb 4)) ,(snd 'anr)) ,(snd (at 4 3))))))
 																(mEqTrd (Lsyl Taddeq1 (mEqTrd (Lsyl Tmuleq2 ,(snd (at 4 3))) (opsSym (Dmulass ,(np 2) ,(nk 2) ,c8))))
-																	(Lsyl lzHighSum (iand (iand (iand (sylc pMulNat ,(np 2) ,(nk 2)) ,(ns 2)) (iand ,(nr 4) ,(nq 4)))
+																	(Lsyl lzOctetUpSum (iand (iand (iand (sylc pMulNat ,(np 2) ,(nk 2)) ,(ns 2)) (iand ,(nr 4) ,(nq 4)))
 																		(iand (iand ,(rest 2 'anr) ,(snd 'anr)) ,(x-is 4))))))))
 														,(has 2 'anr))))))))))
 
@@ -198,7 +198,7 @@
 		(theorem F lzSizeNat ((K class)) #"mem_raw_size K -> pNat K"
 			`(eori (mpbird bNatCong (La1i ,(bkM-nat 1))) (mpbird bNatCong (La1i ,(bkM-nat 8)))))
 		(theorem F lzBitsNat ((N X class)) #"yb_bits N X -> pNat X" (pth 'anr 'anl))
-		(theorem F lzWordSeq ((K X class) (bound y set)) #"mem_raw_size K /\ yb_bits (pMul u8 K) X -> bytes_seq (mem_raw_le K X) K"
+		(theorem F lzStoredSeq ((K X class) (bound y set)) #"mem_raw_size K /\ yb_bits (pMul u8 K) X -> bytes_seq (mem_raw_le K X) K"
 			`(!! opsUseNat y (Lsyl lzBitsNat anr) (Lsyl xLeSeq (iand (iand (Lsyl lzSizeNat (Lsyl anl anl)) ,(fst 'anr)) ,(snd 'anr)))))
 		(define stored #"(mem_raw_storeRel M W K X e /\ (skm_buf e A N (io_cat D (mem_raw_le K X)) /\ x_len (io_cat D (mem_raw_le K X)) = pAdd L K))")
 		(theorem F lzStoreSome ((M A K X class) (bound m e set)) #"(xSet M /\ pNat A) /\ (mem_raw_writable M A K /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X)) -> E. e mem_raw_storeRel M A K X e"
@@ -224,7 +224,7 @@
 								(mpbird (Lsyl lzReadAtC ,(at 2 1)) (Lsyl (!! skmReadPart ,@qs)
 									(iand (iand ,(buf 2 buf-a) (iand (iand (Lsyl bytes_nat ,(buf 2 buf-seq)) (Lsyl lzSizeNat ,(q 2 'anr 'anl 'anl))) (iand ,(buf 2 buf-n) anr))) ,(buf 2 buf-read))))
 								,(q 2 'anr 'anl))))
-						(let ((put `(Lsyl lz_bufPut (iand ,(q 3 'anl 'anl 'anr) (iand (Lsyl (!! lzWordSeq y) ,(q 3 'anr 'anl)) ,(at 3 2))))))
+						(let ((put `(Lsyl lz_bufPut (iand ,(q 3 'anl 'anl 'anr) (iand (Lsyl (!! lzStoredSeq y) ,(q 3 'anr 'anl)) ,(at 3 2))))))
 							`(iand anr (iand
 								(mpbird (Lsyl skmBufC (mEqTrd ,(pth 'anr 'anr 'anr) (Lsyl lzWriteAtC ,(at 3 1)))) ,(fst put))
 								(mEqTrd ,(snd put) (Lsyl Taddeq1 ,(q 3 'anl 'anr 'anl)))))))))))

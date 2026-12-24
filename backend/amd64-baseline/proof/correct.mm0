@@ -3,7 +3,7 @@ import "induct.mm0";
 import "jumps.mm0";
 --| The backend is correct, with the promise about the words of blocks for every `C` from 0x10000000 up
 theorem abl_lowBackend (C: class): $ pNat C /\ ~ paLT C u10000000 -> yb_lowBackend C abl_B $;
---| The same of 1 program, with the promise and without it. `abl_sound` has the form of `sxce_sound`, that of the old backend
+--| The same of 1 program, with the promise and without it
 theorem abl_lowSound (C B O: class): $ (sx_isList sxt_BBlock B /\ bl_image B = sx_Some O) /\ (pNat C /\ ~ paLT C u10000000) ->
   refines (elf_regTraces (sxd_bytes O)) (yb_lowTraces C (sxd_prog B)) $;
 theorem abl_sound (B O: class) {b o: set}: $ ws_isSet O -> ws_isSet B -> sx_isList sxt_BBlock B /\ bl_image B = sx_Some O ->

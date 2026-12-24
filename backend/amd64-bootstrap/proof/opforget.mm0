@@ -1,9 +1,0 @@
-import "opzero.mm0";
-import "steps.mm0";
---| PUSH imm8 0; POP rax: the ELF stays in the code, then has the registers and the memory `M` kept, the cells as they were
-theorem abp_elfForget (N W M: class) (q r k z n w a h: set) {e c r2 k2: set}:
-  $ pNat q /\ ((abp_cPush8 W q /\ a64_at W q u1 mz) /\ abp_cPopRax W (pAdd q u2)) ->
-    abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
-    foldVal z (abp_go N q (Tb1 u1)) n w -> w = pr a h ->
-    abp_opElf N q (Tb1 u1) M a h e c (E. r2 E. k2 (c = elf_state (pAdd q (Tb1 u1)) r2 k2 /\
-      ((abp_regs r2 /\ elf_image k2 N = W) /\ (abp_mem N k2 M /\ abp_cellsEq k k2)))) $;
