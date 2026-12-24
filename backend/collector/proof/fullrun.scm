@@ -16,7 +16,7 @@
 		(prefix (only (backend collector proof export lower) F) backend/collector/proof/export/lower:)
 		(prefix (only (backend object proof values) F) backend/object/proof/values:)
 		(prefix (only (backend object proof envs) F) backend/object/proof/envs:))
-	(export F)
+	(export F show tb)
 	(begin
 		(define F (unit "backend/collector/proof/fullrun"))
 		(import-unit F backend/collector/proof/walk:F)
@@ -45,15 +45,15 @@
 		(def F cgx_fails ((P D R M L V G Y Q K C class) (dummy u set)) wff "A. u (obl_env L V G u Y Q -> cgr_goes P D R M u K C)")
 		(define (targets g) (str "(pr " (n 4082) " (pr (yb_code S1) W1) e. " g #" /\ pr " (n 4083) " (pr (yb_code S2) W2) e. " g ")"))
 		(def F cgx_saves ((P D R M T S1 W1 S2 W2 J A C class) (dummy u set)) wff
-			(str #"A. u (cgx_kept T u /\ " (targets "u") #" -> yb_argsOk u A /\ cgr_ok P D R J M (yb_args u A) C)"))
+			(str #"A. u ((abp_ybEnv u /\ cgx_kept T u) /\ " (targets "u") #" -> yb_argsOk u A /\ cgr_ok P D R J M (yb_args u A) C)"))
 		(define F (congr-lemmas F '((cgx_kept 2 #t))))
 		(theorem F cgx_failsAt ((P D R M L A G Y Q K C class) (g set) (bound z set)) "cgx_fails P D R M L A G Y Q K C -> obl_env L A G g Y Q -> cgr_goes P D R M g K C"
 			(named (of-names `((z ,V)) '(imp (cgx_fails P D R M L A G Y Q K C) (imp (obl_env L A G z Y Q) (cgr_goes P D R M z K C))) '(!! eal z))))
 		(theorem F cgx_savesAt ((P D R M T S1 W1 S2 W2 J A C class) (g set) (bound z set))
-			(str "cgx_saves P D R M T S1 W1 S2 W2 J A C -> cgx_kept T g /\\ " (targets "g") #" -> yb_argsOk g A /\ cgr_ok P D R J M (yb_args g A) C")
+			(str "cgx_saves P D R M T S1 W1 S2 W2 J A C -> (abp_ybEnv g /\\ cgx_kept T g) /\\ " (targets "g") #" -> yb_argsOk g A /\ cgr_ok P D R J M (yb_args g A) C")
 			(named (of-names `((z ,V))
 				`(imp (cgx_saves P D R M T S1 W1 S2 W2 J A C)
-					(imp (and (cgx_kept T z) (and (wcel (pr ,(tb 4082) (pr (yb_code S1) W1)) z) (wcel (pr ,(tb 4083) (pr (yb_code S2) W2)) z)))
+					(imp (and (and (abp_ybEnv z) (cgx_kept T z)) (and (wcel (pr ,(tb 4082) (pr (yb_code S1) W1)) z) (wcel (pr ,(tb 4083) (pr (yb_code S2) W2)) z)))
 						(and (yb_argsOk z A) (cgr_ok P D R J M (yb_args z A) C))))
 				'(!! eal z))))
 
@@ -145,6 +145,8 @@
 						(exp (Lsyl cgx_noMemory (iand (iand (iand ,(pth (up 2) 'anl 'anl 'anl) ,(at 2 1)) (iand ,(pth (up 2) 'anl 'anl 'anr) anr)) ,(pth (up 2) 'anr))))
 						(exp (sylc absurd anlr (mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode)))))))))))
 
+		# a run may take its environment for one
+		(theorem F cgx_goesIn ((P L R M G K B class) (Q wff) (h #"Q /\ abp_ybEnv G -> cgr_goes P L R M G K B")) "Q -> cgr_goes P L R M G K B" '(exp (Lmpd anr h)))
 		(theorem F pub cgx_fullSaves ((P D R X A B N E O F I S1 K1 S2 K2 class) (m t q w1 w2 c set)
 				(h1 #"xSet S1") (k1 #"xSet K1") (h2 #"xSet S2") (k2 #"xSet K2"))
 			(str #"((cgx_typed X A B N E O F /\ (yb_layout P D /\ yb_at t u2 (yb_bv u40) q)) /\ (~ q = mz /\ cgx_index X N O = sx_Some I)) /\ "
@@ -161,8 +163,8 @@
 							(cdr (assv (car s) `((0 . anrl) (4082 . ,(pth 'anrr 'anl)) (4083 . ,(pth 'anrr 'anr)))))))))
 						(if rest `(bitrd ,step ,rest) step))) #f sets))))
 					(does-addr (λ (h k which) (mps `(obl_doesAddr ,suc ,h ,k) (block-of which 'anl) (block-of which 'anr))))
-					(saved (mps '(!! cgx_savesAt z1) (pth (up 4) 'anr) `(iand ,kept
-						(iand (mpbird ,(there (cadddr sets) (num 4082) val1 `(La1i ,(ne 4082 4083))) ,(here 4082 val1 (at 4 3))) ,(here 4083 val2 'anr))))))
+					(saved (mps '(!! cgx_savesAt z1) (pth 'anl (up 4) 'anr) `(iand (iand anr (Lsyl ,kept anl))
+						(Lsyl (iand (mpbird ,(there (cadddr sets) (num 4082) val1 `(La1i ,(ne 4082 4083))) ,(here 4082 val1 (at 4 3))) ,(here 4083 val2 'anr)) anl)))))
 				(named `(exp ,(by-text (list `(Lsyl cgx_text (iand ,(pth 'anll 'anl 'anl) ,some))
 					`(!! opsUse u1 (La1i ,(set-of 0 word0)) (!! opsUse u2 (La1i ,(set-of 0 (bit 0)))
 						(!! opsUse u3 (La1i ,(set-of 4082 val1)) (!! opsUse u4 (La1i ,(set-of 4083 val2))
@@ -174,10 +176,10 @@
 									(mps `(cgr_no ,V ,V ,Z ,tr ,let3) `(iand ,lay ,(here 0 (bit 0) (at 4 2)))
 										(mps `(cgx_letTo ,V ,(num 4082) ,addr-op ,let4 ,(code 'h1) ,V) `(iand ,(at 4 3) (iand ,lay ,(does-addr 'h1 'k1 'anl)))
 											(mps `(cgx_letTo ,V ,(num 4083) ,addr-op ,jump-set ,(code 'h2) ,V) `(iand anr (iand ,lay ,(does-addr 'h2 'k2 'anr)))
-												(mps `(cgr_jump ,V ,V ,nat ,args-set) `(iand ,lay (exp (Lsyl (iand ,(fst saved) ,same) anl)))
-													`(mpbid ,(congr 'congr_cgr_ok same same same
+												`(cgx_goesIn ,(mps `(cgr_jump ,V ,V ,nat ,args-set) `(iand (Lsyl ,lay anl) (exp (Lsyl (iand ,(fst saved) ,same) anl)))
+													`(mpbid (Lsyl ,(congr 'congr_cgr_ok same same same
 															`(Lsyl natvEq (sylc nat_addEq ,same (sylc nat_mulEq ,same
 																(opsSym (Lsyl (mEqTrd (Lsyl sxx_arg1Eq ,index) (La1i sx_arg1Node)) ,(up 4))))))
-															same same same)
-														,(snd saved))))))))))))))))))
+															same same same) anl)
+														,(snd saved)))))))))))))))))))
 		))

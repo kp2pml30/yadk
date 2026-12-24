@@ -19,7 +19,7 @@ def cgx_kept (G H: class) (.i .v: set): wff = $ A. i A. v (~ i = mz /\
 --| The run goes on from the body `K` with each environment of the output that fits `G`
 def cgx_fails (P D R M L V G Y Q K C: class) (.u: set): wff = $ A. u (obl_env L V G u Y Q -> cgr_goes P D R M u K C) $;
 --| It goes on in the block `J` with the arguments `A`, by environments like `T` that have the words `W1` and `W2` of the targets
-def cgx_saves (P D R M T S1 W1 S2 W2 J A C: class) (.u: set): wff = $ A. u (cgx_kept T u /\
+def cgx_saves (P D R M T S1 W1 S2 W2 J A C: class) (.u: set): wff = $ A. u ((abp_ybEnv u /\ cgx_kept T u) /\
   (pr (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (pr (yb_code S1) W1) e. u /\
     pr (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (pr (yb_code S2) W2) e. u) ->
   yb_argsOk u A /\ cgr_ok P D R J M (yb_args u A) C) $;
