@@ -8,7 +8,7 @@
 (define-library (backend object lower)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
 		(model yair object syntax))
-	(export sx-object-lower ol-program ol-block)
+	(export sx-object-lower ol-program ol-program-in ol-block)
 	(begin
 		(define-sx sx-object-lower (sx-yair-object)
 			(define-fn (ol-x (x Nat)) Nat (match x ('Z 2) (('B0 n) `(B0 ,(nat-inc n))) (('B1 n) `(B1 ,(nat-inc n)))))
@@ -136,10 +136,10 @@
 			(define-fn (ol-block (b OBlock)) BBlock
 				(match b (('oBlock ts t) `(bBlock (Cons (bBv 64) (Cons (bBv 64) ,(ol-types ts))) ,(ol-term t (ol-params ts 1))))))
 			(define-fn (ol-blocks (bs (List OBlock))) (List BBlock) (match bs ('Nil 'Nil) (('Cons b r) `(Cons ,(ol-block b) ,(ol-blocks r)))))
-			# takes the arena, 2^40 octets of which only those used take memory; an empty one if there is none
-			(define-fn (ol-start) BBlock
-				'(bBlock Nil
-					(bLet 0 (bConst 64 #x10000000000) (bLet 1 (bMmap 0) (bLet 2 (bAdd 64 1 0) (bLet 0 (bLtu 2 1)
+			# takes the arena, A octets of which only those used take memory; an empty one if there is none
+			(define-fn (ol-start (a Nat)) BBlock
+				`(bBlock Nil
+					(bLet 0 (bConst 64 ,a) (bLet 1 (bMmap 0) (bLet 2 (bAdd 64 1 0) (bLet 0 (bLtu 2 1)
 						(bBranch 0 (bLet 1 (bConst 64 0) (bJump 1 (Cons 1 (Cons 1 Nil)))) (bJump 1 (Cons 1 (Cons 2 Nil))))))))))
 
 			# -- What it takes: no name 0 is set, no name that ref_new uses becomes 4095, nothing asks for a kind or a count, an op
@@ -177,5 +177,7 @@
 				(match bs
 					('Nil 'False)
 					(('Cons ('oBlock ts _) _) (match ts ('Nil (nat-lt (list-len bs) #xFFFFFFFFFFFFFFFF)) (('Cons _ _) 'False)))))
-			(define-fn (ol-program (bs (List OBlock))) (Option (List BBlock))
-				(if (bool-and (ol-starts bs) (ol-fits-all bs)) `(Some (Cons ,(ol-start) ,(ol-blocks bs))) 'None)))))
+			(define-fn (ol-program-in (a Nat) (bs (List OBlock))) (Option (List BBlock))
+				(if (bool-and (ol-starts bs) (ol-fits-all bs)) `(Some (Cons ,(ol-start a) ,(ol-blocks bs))) 'None))
+			# for Linux, an arena of 2^40 octets
+			(define-fn (ol-program (bs (List OBlock))) (Option (List BBlock)) (ol-program-in #x10000000000 bs)))))
