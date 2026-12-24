@@ -1,0 +1,8 @@
+import "../../dialect/drop.mm0";
+--| A list of names and that of their values are empty together, or each has 1 more
+theorem ll_listNone (D: class) (a: set): $ ll_list D mz a -> a = lm_nil $;
+theorem ll_listMore (D: class) (x l a: set) {v b: set}:
+  $ ll_list D (pr x l) a -> E. v E. b ((yb_at D x ll_value v /\ ll_list D l b) /\ a = lm_pair v b) $;
+--| `ll_drop` forwards
+theorem ll_dropAll (a: set): $ ll_drop a mz a $;
+theorem ll_dropNext (v b j t: set): $ ll_drop b j t -> ll_drop (lm_pair v b) (ms j) t $;
