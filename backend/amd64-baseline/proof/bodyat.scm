@@ -8,8 +8,25 @@
 		(prefix (only (backend amd64-baseline proof opstate) F) backend/amd64-baseline/proof/opstate:)
 		(prefix (only (backend amd64-baseline proof facts) F) backend/amd64-baseline/proof/facts:)
 		(prefix (only (backend amd64-baseline proof meets) F) backend/amd64-baseline/proof/meets:))
-	(export F)
+	(export F site-mem site-place site-fits site-widths site-names site-words site-end site-sizes site-below site-arms site-text site-regs world-labels world-octets)
 	(begin
+		# from G -> `abj_site`, its parts; the types of the places; from G -> `abj_facts`, those of the labels
+		(define (part . path) (λ (g) (apply pth (cons `(Lsyl (bi1i abj_siteIs) ,g) path))))
+		(define site-mem (part 'anl 'anl 'anl 'anl))
+		(define site-place (part 'anl 'anl 'anl 'anr))
+		(define site-fits (part 'anl 'anl 'anr 'anl))
+		(define site-widths (part 'anl 'anl 'anr 'anr))
+		(define site-names (part 'anl 'anr 'anl))
+		(define site-words (part 'anl 'anr 'anr))
+		(define site-end (part 'anr 'anl 'anl 'anl))
+		(define site-sizes (part 'anr 'anl 'anl 'anr))
+		(define site-below (part 'anr 'anl 'anr))
+		(define site-arms (part 'anr 'anr 'anl))
+		(define site-text (part 'anr 'anr 'anr))
+		(define (site-regs g) (pth `(Lsyl (bi1i abl_regsParts) ,(pth `(Lsyl abj_fitsE ,(site-fits g)) 'anr 'anr)) 'anl 'anl))
+		(define (world-labels g) (pth `(Lsyl (bi1i abj_factsAre) ,g) 'anl 'anl 'anl))
+		(define (world-octets g) (pth `(Lsyl (bi1i abj_factsAre) ,g) 'anl 'anl 'anr))
+
 		(define F (unit "backend/amd64-baseline/proof/bodyat"))
 		(import-unit F backend/amd64-baseline/proof/opstate:F)
 		(import-unit F backend/amd64-baseline/proof/facts:F)
@@ -51,6 +68,28 @@
 							,(pth code 'anr 'anl))
 						(iand ,(pth site 'anl 'anl 'anl 'anr) (mpbid (Lsyl abl_textEq ,(fst code)) ,(pth site 'anr 'anr 'anr))))
 					(Lsyl abl_doesAt anr))))
+
+		# -- The process at an instruction where it is compared with the bottom
+
+		(define (compared p r k m g j)
+			(s "((elf_state c u h = elf_state " p " " r " " k " /\\ b = yb_state " m " " g " " j ") /\\ abl_mem N V " m " " r " " k ") /\\ (abl_atJump N V L Ls " g " " j " " p " " r " " k " \\/ "
+				"(abp_cSys V " p " /\\ pNat " p ") /\\ (abl_atExit " g " " j " " r " \\/ abl_atCall V B Ls " g " " j " " p " " r " " k "))"))
+		(theorem F abj_comparedCg ((N V B L Ls J class) (c u h n f b p r k m g j set))
+			(s "((p = c /\\ r = u) /\\ k = h) /\\ ((m = n /\\ g = f) /\\ j = J) -> (" (compared "p" "r" "k" "m" "g" "j") " <-> " (compared "c" "u" "h" "n" "f" "J") ")") '(:steps (by congr)))
+		(define (related a b)
+			(s "E. p E. r E. k E. m E. g E. j (((" a " = elf_state p r k /\\ " b " = yb_state m g j) /\\ abl_mem N V m r k) /\\ "
+				"(abl_atJump N V L Ls g j p r k \\/ (abp_cSys V p /\\ pNat p) /\\ (abl_atExit g j r \\/ abl_atCall V B Ls g j p r k)))"))
+		(theorem F abj_relatedCg ((N V B L Ls A D X Y class) (bound p r k m g j set)) (s "X = A /\\ Y = D -> (" (related "X" "Y") " <-> " (related "A" "D") ")") '(:steps (by congr)))
+		(theorem F abj_relOf ((N V B L Ls A class) (a b set) (bound p r k m g j set)) (s "a = A /\\ " (related "A" "b") " -> pr a b e. abl_rel N V B L Ls")
+			`(!! opsUse y (La1i xSetS) (!! opsUse z (La1i xSetS) (Lsyl (!! xRelI y z xSetS xSetS) (Lsyl (!! iex y) (Lsyl (!! iex z)
+				(iand (iand anlr anr) (orrd (mpbird (Lsyl (!! abj_relatedCg p r k m g j) (iand (mEqTrd anlr ,(pth (up 2) 'anl)) anr)) ,(pth (up 2) 'anr))))))))))
+		(theorem F pub abj_relAt ((N V B L Ls J class) (c u h n f b set) (hj #"xSet J"))
+			(s "((b = yb_state n f J /\\ abl_mem N V n u h) /\\ (abl_atJump N V L Ls f J c u h \\/ (abp_cSys V c /\\ pNat c) /\\ (abl_atExit f J u \\/ abl_atCall V B Ls f J c u h))) -> "
+				"elf_state c u h e. abl_to (abl_rel N V B L Ls) b")
+			`(Lsyl (bi2i (!! df_clel x)) (!! xPut x (xSetP xSetS (xSetP xSetS xSetS)) (iand anr (Lsyl (bi2i abl_toAt) (Lsyl (!! abj_relOf p r k m g j) (iand
+				anr (!! xPut p xSetS (!! xPut r xSetS (!! xPut k xSetS (!! xPut m xSetS (!! xPut g xSetS (!! xPut j hj
+					(mpbird (Lsyl abj_comparedCg (iand (iand (iand ,(at 6 1) ,(at 6 2)) ,(at 6 3)) (iand (iand ,(at 6 4) ,(at 6 5)) ,(at 6 6))))
+						(Lsyl (iand (iand (iand (La1i mEqId) ,(pth 'anl 'anl)) ,(pth 'anl 'anr)) anr) ,(up 7))))))))))))))))
 
 		# -- The bodies that are only an end: the bottom waits there
 

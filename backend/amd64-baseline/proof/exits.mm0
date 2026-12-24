@@ -1,0 +1,4 @@
+import "sizes.mm0";
+import "bodyat.mm0";
+--| The case of the induction over a body for the exit
+theorem abj_exitOk (V B L Ls C: class): $ abj_facts V B L Ls /\ sx_isBTerm (sx_bExit C) -> abl_bodyOk (x_len V) V B L Ls (sx_bExit C) $;

@@ -1,0 +1,9 @@
+import "sizes.mm0";
+import "forkop.mm0";
+--| At `I` is the code of a branch, up to `E`, whose address is `Q`: the test `T`, the jump on `J`, the arms `U` after the places
+--| `S` and `W` after `P`, of the sizes `Y` and `R`
+def abj_fork (V Ls T J U S W P Y R Q E I: class): wff = $
+  (((sx_isBTerm U /\ sx_isRegs S) /\ (sx_isBTerm W /\ sx_isRegs P)) /\
+    ((sx_isLabels Ls /\ abs_lb Ls) /\ (sx_isNat Q /\ (natv Q = pAdd u400000 E /\ paLT (natv Q) u10000000)))) /\
+  (((Y = bl_sizes U S /\ R = bl_sizes W P) /\ (sx_isList abs_ins T /\ J e. abs_byte)) /\
+    (pNat I /\ abl_text V E (bl_fork T Ls J (bl_total Y) (bl_code U S Y Ls (nat_sub Q (bl_total R))) (bl_code W P R Ls Q)) I mz)) $;
