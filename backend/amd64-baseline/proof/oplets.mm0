@@ -1,0 +1,8 @@
+import "opnames.mm0";
+import "silent.mm0";
+--| Every op of the bottom that is no system call and has a value is silent, has a value of its width, and its code comes to
+--| where the code behind it comes with that value
+theorem abl_opNamed (Z D H F P L M V N E: class): $ sx_isBOp F -> ((sx_isList sxt_Bind D /\ abl_widths D H) /\ ab_fits_op F Z D = sx_True) /\
+  yb_op P L (sxd_op F) H M V N E -> (abl_isCall F \/ V = mz) \/ abl_named F D V E $;
+theorem abl_opDoes (N X V E Ls T S A Z D H M F P L W O J: class) (r k: set): $ sx_isBOp F ->
+  abl_addrOk P L Ls /\ abl_atStep N X V E Ls T S A Z D H M F r k P L W O J -> (abl_isCall F \/ W = mz) \/ abl_does N X V E Ls T (bl_op S F) r k $;
