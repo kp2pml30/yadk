@@ -54,7 +54,8 @@ if [[ $all == --all ]]; then
 		code=0
 		same "$PWD/$f" || code=$?
 		if ((code == 2)); then
-			! "$lisp" elab/mm0-join.scm "$PWD/$f" "$s/ya.mm0" 2>/dev/null || fail "mm0-join: $f joined, mm0-rs cannot"
+			! "$lisp" elab/mm0-join.scm "$PWD/$f" "$s/ya.mm0" 2>"$s/refused.log" || fail "mm0-join: $f joined, mm0-rs cannot"
+			grep '^mm0-join: ' "$s/refused.log" || fail "mm0-join: $f: no reason:" "$(<"$s/refused.log")"
 		elif ((code)); then
 			fail "mm0-join: $f differs from mm0-rs join"
 		fi
