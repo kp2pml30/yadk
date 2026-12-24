@@ -1,4 +1,4 @@
-import "../../amd64-bootstrap/proof/codesites.mm0";
+import "../../amd64-bootstrap/proof/sim/det.mm0";
 import "../../amd64-bootstrap/proof/sx/hset.mm0";
 import "words.mm0";
 --| The layout of the blocks of a program is a set
