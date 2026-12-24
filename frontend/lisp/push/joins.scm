@@ -152,8 +152,8 @@
 					,(part (λ (p) (snd (fst p))) `(Lsyl (!! ljAgreesRight b w) (iand ,(fst (snd 'anl)) (Lsyl (!! ljApartSwap b) ,(snd (fst 'anl)))))))))
 
 		# -- The body X of the block B, and 1 lambda more
-		(def F local ljBody ((P M B X class) (dummy n q e s j set)) wff
-			#"E. n E. q E. e E. s E. j ((X = lpr_lambda n q e s /\ lpg_arity q n) /\ (pr B (pr lpd_body j) e. P /\ lpg_expr P M e (lpr_args q s) mz u1 u2 j))")
+		(def F local ljBody ((P M B X class) (dummy n q e s t j set)) wff
+			#"E. n E. q E. e E. s E. t E. j ((X = lpr_lambda n q e s /\ lpg_takes q n t) /\ (lpg_block P B lpd_body j /\ lpg_expr P M e (lpr_args t s) mz u1 u2 j))")
 		(theorem F ljBodyC ((P M B C X Y class)) #"B = C /\ X = Y -> (ljBody P M B X <-> ljBody P M C Y)" (proof (by congr)))
 		(theorem F ljOnlyC ((M B C X Y class)) #"B = C /\ X = Y -> (lpr_only M B X <-> lpr_only M C Y)" (proof (by congr)))
 		(def F local ljGood ((P M B X class)) wff #"lpr_only M B X /\ ljBody P M B X")
@@ -237,13 +237,14 @@
 					(bitrd (Lmpd (mpbird (Lsyl ljInC anr) ,(fst (snd 'anl))) (Lsyl ljAgreesAt ,(fst 'anl)))
 						(bitrd (Lsyl lmInC (sylc xPairEq anr ,refl)) (Lsyl ljOnlyAt ,(snd (snd 'anl)))))))))
 
-		(def F local ljBodyOf ((P M B X N Q E S J class)) wff
-			#"(X = lpr_lambda N Q E S /\ lpg_arity Q N) /\ (pr B (pr lpd_body J) e. P /\ lpg_expr P M E (lpr_args Q S) mz u1 u2 J)")
-		(theorem F ljBodyOfC ((P M B X N Q E S J A C G H K class))
-			#"N = A /\ (Q = C /\ (E = G /\ (S = H /\ J = K))) -> (ljBodyOf P M B X N Q E S J <-> ljBodyOf P M B X A C G H K)" (proof (by congr)))
-		(theorem F ljBodyIn ((P M B X N Q E S J class) (hn #"xSet N") (hq #"xSet Q") (he #"xSet E") (hs #"xSet S") (hj #"xSet J"))
-			#"ljBodyOf P M B X N Q E S J -> ljBody P M B X"
-			(gets 0 '((n1 (La1i hn)) (q1 (La1i hq)) (e1 (La1i he)) (s1 (La1i hs)) (j1 (La1i hj)))
-				(ex '(n1 q1 e1 s1 j1) `(mpbird (Lsyl ljBodyOfC (iand ,(at 5 1) (iand ,(at 5 2) (iand ,(at 5 3) (iand ,(at 5 4) ,(at 5 5)))))) ,(up 5)))))
+		(def F local ljBodyOf ((P M B X N Q E S T J class)) wff
+			#"(X = lpr_lambda N Q E S /\ lpg_takes Q N T) /\ (lpg_block P B lpd_body J /\ lpg_expr P M E (lpr_args T S) mz u1 u2 J)")
+		(theorem F ljBodyOfC ((P M B X N Q E S T J A C G H I K class))
+			#"N = A /\ (Q = C /\ (E = G /\ (S = H /\ (T = I /\ J = K)))) -> (ljBodyOf P M B X N Q E S T J <-> ljBodyOf P M B X A C G H I K)" (proof (by congr)))
+		(theorem F ljBodyIn ((P M B X N Q E S T J class) (hn #"xSet N") (hq #"xSet Q") (he #"xSet E") (hs #"xSet S") (ht #"xSet T") (hj #"xSet J"))
+			#"ljBodyOf P M B X N Q E S T J -> ljBody P M B X"
+			(gets 0 '((n1 (La1i hn)) (q1 (La1i hq)) (e1 (La1i he)) (s1 (La1i hs)) (t1 (La1i ht)) (j1 (La1i hj)))
+				(ex '(n1 q1 e1 s1 t1 j1)
+					`(mpbird (Lsyl ljBodyOfC (iand ,(at 6 1) (iand ,(at 6 2) (iand ,(at 6 3) (iand ,(at 6 4) (iand ,(at 6 5) ,(at 6 6))))))) ,(up 6)))))
 		(theorem F ljOne () #"natv (sx_B1 sx_Z) = u1" one)
 		(theorem F ljTwo () #"natv (sx_B0 (sx_B1 sx_Z)) = u2" two)))

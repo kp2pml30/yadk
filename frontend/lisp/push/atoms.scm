@@ -18,7 +18,7 @@
 		(theorem F lpaNoneWithin ((U D N class) (bound b w set)) #"U = mz -> lpc_within U D N"
 			'(!! iald b (!! iald w (exp (Lsyl xNone Lid)))))
 		(theorem F lpaNoLambdas ((P M U class) (bound b u set)) #"U = mz -> lpc_lambdas P M U"
-			(with-dummies (n1 q1 e1 s1 j1) '(!! iald b (!! iald u (exp (Lsyl xNone Lid))))))
+			(with-dummies (n1 q1 e1 s1 t1 j1) '(!! iald b (!! iald u (exp (Lsyl xNone Lid))))))
 
 		(def F local lpcTyped ((D S G K F N class)) wff
 			#"(sx_isLDatum D /\ lpn_isScope S) /\ ((sx_isNat G /\ sx_isNat K) /\ (sx_isNat F /\ sx_isNat N))")
@@ -49,7 +49,7 @@
 		(theorem F lpaAtC ((M Z L Y S G O E class)) #"M = L /\ Z = Y -> (lpaAt M Z S G O E <-> lpaAt L Y S G O E)" (proof (by congr)))
 		(def F local lpaAll ((S G O E class) (dummy m z set)) wff #"A. m A. z lpaAt m z S G O E")
 		(theorem F lpaAllAt ((S G O E class) (m z set)) #"lpaAll S G O E -> lpaAt m z S G O E" (use-all '(m1 z1) '(m z) 'lpaAtC))
-		(def F local lpaMeans ((S D E class) (dummy c set)) wff #"~ lt_isLam E /\ A. c (lpn_binds S c -> lt_expr c (lpd_datum D) E)")
+		(def F local lpaMeans ((S D E class) (dummy c set)) wff #"A. c (lpn_binds S c -> lt_expr c (lpd_datum D) E)")
 		(theorem F lpaSimple ((D S G O class) (bound e set))
 			#"((sx_isLDatum D /\ lpn_isScope S) /\ sx_isNat G) /\ (lps_simple__p D = sx_True /\ lps_simple D S G = sx_Some O) -> E. e (lpaMeans S D e /\ lpaAll S G O e)"
 			(with-dummies (m1 z1 c1) 'lpn_simple))
@@ -61,11 +61,11 @@
 					(term `(Lsyl lpaOpTerm (iand (iand ,(field 'k 'anl) ,(field 'f 'anl)) ,code)))
 					(op `(Lmpd ,(snd (at 3 3)) (Lsyl lpaAllAt ,(snd (at 3 1)))))
 					(body `(mpbird (Lsyl lpaExprC ,(downs 3 term)) (Lsyl (lpbOpAt xSetS xSetS sxd_natvSet sxd_natvSet sxd_natvSet lpnOpSet) ,op))))
-				(with-dummies (d1 d2 d3 d4 d5 d6 d7)
+				(with-dummies (d1 d2 d3 d4 d5 d6)
 					(open simple
 						`((e1)
 							(Lsyl (!! iex e1)
-								(iand (iand ,(snd (fst 'anr)) (exp (sylc absurd ,(down (fst (fst 'anr))) anr)))
+								(iand ,(fst 'anr)
 									(!! iald z1
 										(!! xPut v1 ,(tset 0)
 											(iand (Lsyl lpaNoneWithin anr)
@@ -79,13 +79,13 @@
 					(iand anl
 						(iand (Lsyl lpaNoPair ,(fst 'anr))
 							,(tr (sym (apply mp* (cons 'lpq_atom (append sets (list `(Lsyl sx_isLDatumSized ,(field 'datum 'anl)) (fst 'anr)))))) (snd 'anr)))))))
-		# a list whose first word is no form of an expression: a quoted datum
+		# a quoted datum
 		(theorem F lpaQuote ((A R S G K F N T B class))
-			#"lpcTyped (sx_ldPair A R) S G K F N /\ ((lps_way sx_lmExpr A = sx_lyBad /\ lps_simple__p (sx_ldPair A R) = sx_True) /\ ((xSet A /\ xSet R) /\ lps_code sx_lmExpr (sx_ldPair A R) S G K F N = sx_lCode T B)) -> lpc_expr (sx_ldPair A R) S G K F N T B"
+			#"lpcTyped (sx_ldPair A R) S G K F N /\ ((lps_way sx_lmExpr A = sx_lyQuote /\ lps_simple__p (sx_ldPair A R) = sx_True) /\ ((xSet A /\ xSet R) /\ lps_code sx_lmExpr (sx_ldPair A R) S G K F N = sx_lCode T B)) -> lpc_expr (sx_ldPair A R) S G K F N T B"
 			(let ((sets (map (λ (x) (is-set (field x 'anl))) '(scope g k f n))) (simple (snd (fst 'anr))) (d (fst (snd 'anr))))
 				`(Lsyl lpaExprOf
 					(iand anl
 						(iand ,simple
 							,(tr (sym (apply mp* (append (list 'lpq_quote '(La1i sx_lmExpr_set) (fst d) (snd d)) sets
-												(list `(Lsyl sx_isLDatumSized ,(field 'datum 'anl)) (fst (fst 'anr)) simple))))
+												(list `(Lsyl sx_isLDatumSized ,(field 'datum 'anl)) (fst (fst 'anr))))))
 									(snd (snd 'anr))))))))))
