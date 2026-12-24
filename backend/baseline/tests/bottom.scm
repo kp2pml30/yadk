@@ -184,6 +184,19 @@
 		(blocks-of (list '() (list 'bLet (num 2) (list 'bConst (num 0) (num 1)) (exit 2))))
 		(blocks-of (list '() (list 'bLet (num 2) (list 'bConst (num 65) (num 1)) (exit 2))))))
 
+# The last slot whose place is below 2^64, the one behind it, and a parameter that is an object already
+(define (object-blocks . bs) (sx-list (map (λ (b) (list 'oBlock (sx-list (car b)) (cadr b))) bs)))
+(define (o-exit x) (list 'oExit (num x)))
+(define (with-slot i k) (list 'oLet (num 1) 'oEmpty (list 'oLet (num 2) (list 'oB (list 'bConst (num 64) (num i))) k)))
+(define (get-of i) (object-blocks (list '() (with-slot i (list 'oLet (num 3) (list 'oGet (num 1) (num 2)) (o-exit 2))))))
+(define (set-of i) (object-blocks (list '() (with-slot i (list 'oDo (list 'oSet (num 1) (num 2) (num 1)) (o-exit 2))))))
+(define last-slot (- (expt 2 61) 3))
+(define object-limits
+	(list (get-of last-slot) (get-of (+ last-slot 1)) (set-of last-slot) (set-of (+ last-slot 1))
+		(object-blocks (list '() (list 'oLet (num 1) 'oEmpty (list 'oJump (num 1) (sx-list (list (num 1) (num 1))))))
+			(list (list 'oAny (list 'oBv (num 64)))
+				(list 'oLet (num 3) (list 'oToAny (num 1)) (list 'oLet (num 4) (list 'oToAny (num 2)) (o-exit 2)))))))
+
 # L, records, with a few octets changed, or cut
 (define (broken l s)
 	(lets ((n s (pick s 4)) (len (length l)) (cut s (pick s len)) (at s (several (λ (s) (pick s len)) n s)) (xs s (several (λ (s) (pick s 40)) n s)))
@@ -223,7 +236,10 @@
 				(write-file (sys-fs sys) (string-append dir "/" name ".broken") l)
 				(loop (+ i 1) s (if (write-objects name p) (+ taken 1) taken)))
 			(write-stdout sys (string-append (number->string count 10) " with objects, " (number->string (- count taken) 10) " to refuse\n"))))
-	(for-each (λ (c) (write (string-append "limit-" (number->string (car c) 10)) (cdr c))) (zip cons (iota 0 1 (length limits)) limits))
+	(define (write-limits write name l)
+		(for-each (λ (c) (write (string-append name (number->string (car c) 10)) (cdr c))) (zip cons (iota 0 1 (length l)) l)))
+	(write-limits write "limit-" limits)
+	(write-limits write-objects "o-limit-" object-limits)
 	(if (pair? (cdddr args))
 		(for-each
 			(λ (c)
