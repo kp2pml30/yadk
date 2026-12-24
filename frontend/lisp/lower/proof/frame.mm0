@@ -1,0 +1,14 @@
+import "build.mm0";
+import "read.mm0";
+import "../../dialect/takes.mm0";
+--| The store `H` without the object `O`
+def lz_less (H O: class) (.a .v: set): class = $ relationClass a v (pr a v e. H /\ ~ a = O) $;
+theorem lz_lessNew (H: class) (o: set): $ lz_newIn (lz_less H o) H o $;
+theorem lz_lessGrows (K H: class) (o: set): $ lz_newIn K H o -> lz_grows K (lz_less H o) $;
+theorem lz_lessMore (H G: class) (o: set): $ lz_grows H G -> lz_grows (lz_less H o) (lz_less G o) $;
+theorem lz_lessStore (H: class) (o: set): $ lz_storeOnce H /\ lz_storeOk H -> lz_storeOnce (lz_less H o) /\ lz_storeOk (lz_less H o) $;
+--| The object `X` has the items of the list `A` from slot `P` on; a frame of arguments
+def lz_listIn (Y C H X P A: class) (.i .v .t: set): wff = $ A. i A. v A. t (ll_drop A i (lm_pair v t) -> lz_repIn Y C H X (pAdd P i) v) $;
+theorem lz_frameIs (Y C H X A G N Z: class) (hX: $ xSet X $) (hA: $ xSet A $) (hG: $ xSet G $) (hN: $ xSet N $) (hZ: $ xSet Z $):
+  $ ((lz_word H X (lz_isArgs N) /\ ll_drop A N lm_nil) /\ (lz_slot H X mz Z /\ lz_env Y C H Z G)) /\ lz_listIn Y C H X u1 A ->
+    lz_env Y C H X (lm_pair (ll_args A) G) $;
