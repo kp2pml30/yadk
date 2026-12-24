@@ -1,0 +1,16 @@
+import "ships.mm0";
+--| A client of the library: 0 makes a total, 1 adds 3 to it, 2 gets it, 3 exits with it, and 4, where there was no memory, exits with 1
+def dc_0: class = $ yb_let u1 (yb_addr u1) (yb_let u2 (yb_addr u4) (yb_let (Tb1 u1) (yo_toAny u1) (yb_jump (Tb0 (Tb0 (Tb1 u1))) (sxd_from1
+  (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz))))))) $;
+def dc_1: class = $ yb_let (Tb1 u1) (yb_const u40 (Tb1 u1)) (yb_let u4 (yb_addr u2) (yb_jump (Tb1 (Tb0 (Tb1 u1))) (sxd_from1 (sxd_cons u1
+  (sxd_cons (Tb1 u1) (sxd_cons u4 (sxd_cons u2 mz))))))) $;
+def dc_2: class = $ yb_let (Tb1 u1) (yb_addr (Tb1 u1)) (yb_jump (Tb0 (Tb1 (Tb1 u1))) (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1 u1) (sxd_cons
+  u2 mz))))) $;
+def dc_3: class = $ linux_amd64_exit u2 $;
+def dc_4: class = $ yb_let u2 (yb_const u40 u1) (linux_amd64_exit u2) $;
+def dc_prog: class = $ yb_set (yb_set (yb_set (yb_set (yb_set mz mz (pr mz dc_0)) u1 (pr ac_tObj dc_1)) u2 (pr ac_tObj dc_2)) (Tb1 u1)
+  (pr ac_tVal dc_3)) u4 (pr ac_tNone dc_4) $;
+--| With the interface of the library alone it is safe and exits with 6 or 1
+theorem dc_safe (J F: class) (laws: $ ac_laws J F $): $ yl_safe (yl_start dc_prog tw_N) (yl_step dc_prog tw_N mz (tw_Q J) (tw_R J F)) $;
+theorem dc_exits (J F: class) (h e c: set) (laws: $ ac_laws J F $): $ h ec. yl_traces dc_prog tw_N mz (tw_Q J) (tw_R J F) /\
+  (io_has h e /\ e = linux_amd64_exitEvent c) -> c = Tb0 (Tb1 u1) \/ c = u1 $;

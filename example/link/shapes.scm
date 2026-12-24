@@ -44,12 +44,12 @@
 						`(iand (iand ,(part is 'c) ,(head is))
 							,(renamed (names is 'h 'g 'i) (λ (lf rl eq) (rl '(and (yb_at g (Tb1 u1) yo_any x1) (and (wcel (pr t (pr mz i)) J) (and (yl_only F t h i) (yl_fresh F t h)))) (snd 'anr)))))))))))))
 		(theorem F acFullOut ((c h m g f k i n a set) (bound x1 set))
-			(str ANS "ac_fullR -> E. x1 ((c = ac_cNew /\\ ((f = ac_ev (Tb1 u1) mz /\\ k = u2) /\\ (n = m /\\ a = ac_vNone x1))) /\\ (yb_at g (Tb1 u1) yo_any x1))")
+			(str ANS "ac_fullR -> E. x1 ((c = ac_cNew /\\ ((f = ac_ev (Tb1 u1) mz /\\ k = u2) /\\ (n = m /\\ a = ac_vNone x1))) /\\ (yb_at g (Tb1 u1) yo_any x1 /\\ i = h))")
 			(named (wits W
 				(el (out '(!! acFullAt h1 m1 g1 x1)) (el-ex '(h1 m1 g1) (list 'Lcom12 (im-ex '(x1)
 					(let ((is (answer-is (tr2 (at 2 1) (fst 'anr)) NEW (ev-set (num 3) Z) (num 2) (ac-sets 'nones))))
 						`(iand (iand ,(part is 'c) ,(head is))
-							,(renamed (names is 'g) (λ (lf rl eq) (rl '(yb_at g (Tb1 u1) yo_any x1) (snd 'anr)))))))))))))
+							(iand ,(renamed (names is 'g) (λ (lf rl eq) (rl '(yb_at g (Tb1 u1) yo_any x1) (snd 'anr)))) ,(to (part is 'i) (part is 'h))))))))))))
 		(theorem F acAddROut ((J F class) (c h m g f k i n a set) (bound x1 t d set))
 			(str ANS "ac_addR J F -> E. x1 E. t E. d ((c = ac_cAdd t /\\ ((f = ac_ev u4 mz /\\ k = Tb1 u1) /\\ (n = m /\\ a = ac_vObj t x1))) /\\ ((yb_at g u2 (yb_bv u40) d /\\ yb_at g u4 yo_any x1) /\\ ac_sum J F t d h i))")
 			(named (wits W
@@ -58,12 +58,12 @@
 						`(iand (iand ,(part is 'c) ,(head is))
 							,(renamed (names is 'h 'g 'i) (λ (lf rl eq) (rl '(and (and (yb_at g u2 (yb_bv u40) d) (yb_at g u4 yo_any x1)) (ac_sum J F t d h i)) (snd 'anr)))))))))))))
 		(theorem F acGetROut ((J class) (c h m g f k i n a set) (bound x1 t z set))
-			(str ANS "ac_getR J -> E. x1 E. t E. z ((c = ac_cGet t /\\ ((f = ac_ev (Tb1 u2) z /\\ k = u2) /\\ (n = m /\\ a = ac_vVal t z x1))) /\\ (pr t (pr z h) e. J /\\ yb_at g (Tb1 u1) yo_any x1))")
+			(str ANS "ac_getR J -> E. x1 E. t E. z ((c = ac_cGet t /\\ ((f = ac_ev (Tb1 u2) z /\\ k = u2) /\\ (n = m /\\ a = ac_vVal t z x1))) /\\ ((pr t (pr z h) e. J /\\ yb_at g (Tb1 u1) yo_any x1) /\\ i = h))")
 			(named (wits W
 				(el (out '(!! acGetRAt h1 m1 g1 x1 t z)) (el-ex '(h1 m1 g1) (list 'Lcom12 (im-ex '(x1 t z)
 					(let ((is (answer-is (tr2 (at 2 1) (fst 'anr)) (one 2) (ev-set (num 5) V) (num 2) (ac-sets 'vals))))
 						`(iand (iand ,(part is 'c) ,(head is))
-							,(renamed (names is 'h 'g) (λ (lf rl eq) (rl '(and (wcel (pr t (pr z h)) J) (yb_at g (Tb1 u1) yo_any x1)) (snd 'anr)))))))))))))
+							(iand ,(renamed (names is 'h 'g) (λ (lf rl eq) (rl '(and (wcel (pr t (pr z h)) J) (yb_at g (Tb1 u1) yo_any x1)) (snd 'anr)))) ,(to (part is 'i) (part is 'h))))))))))))
 		(theorem F acSameT ((g t s set) (K class) (hK #"xSet K")) #"(yl_fun g /\ yb_at g K yo_any t) /\ yb_at g K yo_any s -> s = t"
 			(snd (inj ANY V ANY V `(Lsyl (ylFunE hK (xSetP ,ANY ,V) (xSetP ,ANY ,V)) (iand ,(fst 'anl) (iand anr ,(snd 'anl)))))))
 		# contracts with different tags
@@ -84,11 +84,11 @@
 		(define (head-with hd eq) `(iand ,(fst hd) (iand ,(fst (snd hd)) (mEqTrd ,(snd (snd hd)) ,eq))))
 		(define (call-c d) (fst (fst (up d))))
 		(theorem F pub ac_answersNew ((J F class) (c h m g f k i n a x set) (bound t set))
-			(str "(c = ac_cNew /\\ (yl_fun g /\\ yb_at g (Tb1 u1) yo_any x)) /\\ " ANS "ac_R J F -> E. t (((f = ac_ev (Tb1 u1) u1 /\\ k = u1) /\\ (n = m /\\ a = ac_vObj t x)) /\\ (pr t (pr mz i) e. J /\\ (yl_only F t h i /\\ yl_fresh F t h))) \\/ ((f = ac_ev (Tb1 u1) mz /\\ k = u2) /\\ (n = m /\\ a = ac_vNone x))")
+			(str "(c = ac_cNew /\\ (yl_fun g /\\ yb_at g (Tb1 u1) yo_any x)) /\\ " ANS "ac_R J F -> E. t (((f = ac_ev (Tb1 u1) u1 /\\ k = u1) /\\ (n = m /\\ a = ac_vObj t x)) /\\ (pr t (pr mz i) e. J /\\ (yl_only F t h i /\\ yl_fresh F t h))) \\/ (((f = ac_ev (Tb1 u1) mz /\\ k = u2) /\\ (n = m /\\ a = ac_vNone x)) /\\ i = h)")
 			(named (four 'anr
 				(leaf `(orld ,(el '(Lsyl (!! acMadeOut x1 t) anr) (el-ex '(x1) (list 'Lcom12 (im-ex '(t)
 					`(iand ,(head-with (snd (fst 'anr)) `(Lsyl congr_ac_vObj (iand ,same ,(same-x 2 3 (fst (snd 'anr)))))) ,(snd (snd 'anr)))))))))
-				(leaf (uses '(x1) '(Lsyl (!! acFullOut x1) anr) `(orrd ,(head-with (snd (fst 'anr)) `(Lsyl congr_ac_vNone ,(same-x 2 3 (snd 'anr)))))))
+				(leaf (uses '(x1) '(Lsyl (!! acFullOut x1) anr) `(orrd (iand ,(head-with (snd (fst 'anr)) `(Lsyl congr_ac_vNone ,(same-x 2 3 (fst (snd 'anr))))) ,(snd (snd 'anr))))))
 				(leaf (uses '(x2 t2 d2) '(Lsyl (!! acAddROut x2 t2 d2) anr) (clash 0 1 (call-c 2) (fst (fst 'anr)))))
 				(leaf (uses '(x2 t2 d2) '(Lsyl (!! acGetROut x2 t2 d2) anr) (clash 0 2 (call-c 2) (fst (fst 'anr))))))))
 		(theorem F pub ac_answersAdd ((J F class) (c h m g f k i n a x t set) (bound d set))
@@ -102,15 +102,15 @@
 							(iand ,(fst (fst (snd 'anr))) ,(renamed `((t . ,e)) (λ (lf rl eq) (rl '(ac_sum J F t d h i) (snd (snd 'anr)))))))))))))
 				(leaf (uses '(x2 t2 d2) '(Lsyl (!! acGetROut x2 t2 d2) anr) (clash 1 2 (call-c 2) (fst (fst 'anr))))))))
 		(theorem F pub ac_answersGet ((J F class) (c h m g f k i n a x t set) (bound z set))
-			(str "(c = ac_cGet t /\\ (yl_fun g /\\ yb_at g (Tb1 u1) yo_any x)) /\\ " ANS "ac_R J F -> E. z (((f = ac_ev (Tb1 u2) z /\\ k = u2) /\\ (n = m /\\ a = ac_vVal t z x)) /\\ pr t (pr z h) e. J)")
+			(str "(c = ac_cGet t /\\ (yl_fun g /\\ yb_at g (Tb1 u1) yo_any x)) /\\ " ANS "ac_R J F -> E. z (((f = ac_ev (Tb1 u2) z /\\ k = u2) /\\ (n = m /\\ a = ac_vVal t z x)) /\\ (pr t (pr z h) e. J /\\ i = h))")
 			(named (four 'anr
 				(leaf (uses '(x2 t2) '(Lsyl (!! acMadeOut x2 t2) anr) (clash 2 0 (call-c 2) (fst (fst 'anr)))))
 				(leaf (uses '(x2) '(Lsyl (!! acFullOut x2) anr) (clash 2 0 (call-c 2) (fst (fst 'anr)))))
 				(leaf (uses '(x2 t2 d2) '(Lsyl (!! acAddROut x2 t2 d2) anr) (clash 2 1 (call-c 2) (fst (fst 'anr)))))
 				(leaf (el '(Lsyl (!! acGetROut x2 t2 z) anr) (el-ex '(x2 t2) (list 'Lcom12 (im-ex '(z)
 					(let ((e (same-t 2 (call-c 2) (fst (fst 'anr)))))
-						`(iand ,(head-with (snd (fst 'anr)) `(Lsyl congr_ac_vVal (iand (opsSym ,e) (iand ,same ,(same-x 2 3 (snd (snd 'anr)))))))
-							(sylc xElL (Lsyl xEq1 (opsSym ,e)) ,(fst (snd 'anr)))))))))))))
+						`(iand ,(head-with (snd (fst 'anr)) `(Lsyl congr_ac_vVal (iand (opsSym ,e) (iand ,same ,(same-x 2 3 (snd (fst (snd 'anr))))))))
+							(iand (sylc xElL (Lsyl xEq1 (opsSym ,e)) ,(fst (fst (snd 'anr)))) ,(snd (snd 'anr)))))))))))))
 
 		(define QSET (pS V AT V))
 		(define (three p a b c) (el `(Lsyl (bi1i (!! ylOrAt z1 x1 ,QSET)) ,p) (el-or a (list 'Lsyl (el-or b c) (list 'bi1i (list '!! 'ylOrAt 'z1 'x1 QSET))))))

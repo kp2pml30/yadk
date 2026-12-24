@@ -317,7 +317,7 @@
 					(λ (row)
 						(uses '(z) `(Lsyl (!! ac_answersGet z) ,(from-call 3 3 row))
 							(goes 6 (fst 'anr) (pS (num 5) V) 2 11 'maFVal 'maTVal (arg 6 2 3) 'maRun11
-								`(mEqTrd (Lsyl (!! maLawOne s v h z b1 n1 laws) (iand ,(fst (fact 6)) ,(snd 'anr))) ,(snd (fact 6)))))))))
+								`(mEqTrd (Lsyl (!! maLawOne s v h z b1 n1 laws) (iand ,(fst (fact 6)) ,(fst (snd 'anr)))) ,(snd (fact 6)))))))))
 
 		# The jump to the call N from ENV: ASK gets what is known, the types, that it is a function, and ARGS of the depth and `renamed`
 		(define (jump-call n key env xs vals ask args)
@@ -385,7 +385,7 @@
 							(note `(Lsyl (!! maMade s t v h i a1 b1 n1 i1 laws) (iand ,(fst (fact 7)) ,(snd (snd (at 7 6)))))
 								(goes 8 (fst (at 8 6)) (pS (num 3) (num 1)) 1 3 'maFObj 'maTObj (arg 8 1 3) '(!! maRun3 t s v o i m2 a q l1 laws)
 								`(iand (iand (sylc xElL (Lsyl xEq2 (Lsyl xEq1 (opsSym ,(at 8 7)))) ,(fst (snd (at 8 6)))) ,(at 8 7)) (iand (iand ,(fst 'anr) ,(snd (fact 8))) ,(snd 'anr))))))))
-						(leaf (goes 6 'anr (pS (num 3) Z) 2 4 'maFNone 'maTNone (arg 6 2 3) 'maRun4 #f)))))))
+						(leaf (goes 6 (fst 'anr) (pS (num 3) Z) 2 4 'maFNone 'maTNone (arg 6 2 3) 'maRun4 #f)))))))
 		(theorem F maGo2 ((J F class) (bound s v p h m l set) (laws #"ac_laws J F")) (str HIST IS3 ") -> " (run "(ac_vObj s p)" "ma_2"))
 			(let* ((env3 (cons (list 3 (addr-is 3) #t) (enter two-any))) (env (cons (list 4 (addr-is 4) #t) env3)))
 				(named (run-let ma2 (CODE TYPES) (addr-op 3)
@@ -437,7 +437,7 @@
 						(el-ex '(t) (leaf (wits `((o ,Z))
 							(goes 7 (fst (at 7 6)) (pS (num 3) (num 1)) 1 1 'maFObj 'maTObj (arg 7 1 3) '(!! maRun1 t o p i m2 a q l1 laws)
 								`(iand (sylc xElL (Lsyl xEq2 (Lsyl xEq1 (opsSym ,(at 7 7)))) ,(fst (snd (at 7 6)))) ,(at 7 7))))))
-						(leaf (goes 6 'anr (pS (num 3) Z) 2 4 'maFNone 'maTNone (arg 6 2 3) 'maRun4 #f)))))))
+						(leaf (goes 6 (fst 'anr) (pS (num 3) Z) 2 4 'maFNone 'maTNone (arg 6 2 3) 'maRun4 #f)))))))
 		(define FIRST (pS (num 0) TYPES (num 1)))
 		(theorem F maGo0 ((J F class) (bound h m l p set) (laws #"ac_laws J F")) (str HIST "p = yo_ofCode ac_tObj u1) -> " (run "mz" "ma_0"))
 			(let* ((env1 (list (list 1 (addr-is 1) #t))) (env2 (cons (list 2 (addr-is 4) #t) env1)) (env (cons (list 3 `(La1i (xSetP ,ANY ,FIRST)) #t) env2)))

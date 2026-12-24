@@ -13,14 +13,14 @@
 		(import-unit F example/link/run:F)
 		(define Z '(xSetN pZeroNat))
 		(define (str . xs) (foldr string-append "" xs))
-		(def F lv_ends ((P W class) (dummy h e set)) wff #"E. h E. e ((h ec. yo_traces P /\ io_has h e) /\ e = linux_amd64_exitEvent W)")
+		(def F lv_ends ((P W class) (dummy e set)) wff #"E. e (e = linux_amd64_exitEvent W /\ pr e mz e. yo_traces P)")
 		(def F lv_reach ((P H M G K class) (dummy a x y set)) wff
 			#"E. a E. x E. y (((a ec. yo_start P /\ x = pr a mz) /\ y = pr (yo_state H M G K) mz) /\ io_chain x (run_step (yo_step P)) y)")
 		(def F lv_run ((W P H M G K class)) wff #"(xSet H /\ (xSet M /\ xSet G)) /\ lv_reach P H M G K -> lv_ends P W")
-		(define F (congr-lemmas F '((lv_reach 5 #t))))
+		(define F (congr-lemmas F '((lv_reach 5 #t) (lv_run 6 #t))))
 		(theorem F lvReachAt ((P H M G K class) (bound a x y set))
 			#"lv_reach P H M G K <-> E. a E. x E. y (((a ec. yo_start P /\ x = pr a mz) /\ y = pr (yo_state H M G K) mz) /\ io_chain x (run_step (yo_step P)) y)" '(ibii Lid Lid))
-		(theorem F lvEndsAt ((P W class) (bound h e set)) #"lv_ends P W <-> E. h E. e ((h ec. yo_traces P /\ io_has h e) /\ e = linux_amd64_exitEvent W)" '(ibii Lid Lid))
+		(theorem F lvEndsAt ((P W class) (bound e set)) #"lv_ends P W <-> E. e (e = linux_amd64_exitEvent W /\ pr e mz e. yo_traces P)" '(ibii Lid Lid))
 
 		(define START '(yb_set mz mz (yo_object yo_refKind mz mz mz mz)))
 		(theorem F pub lv_start ((W P J class) (hJ #"xSet J"))
@@ -57,19 +57,17 @@
 		(theorem F lvEnd ((P H M G K W class) (hH #"xSet H") (hM #"xSet M") (hG #"xSet G") (hK #"xSet K") (hW #"xSet W"))
 			#"pr (yo_state H M G K) (pr (linux_amd64_exitEvent W) mz) e. yo_step P /\ lv_reach P H M G K -> lv_ends P W"
 			(named (reached
-				`(Lsyl (bi2i (!! lvEndsAt h e)) ,(put-as 'h (pS EV Z) (put-as 'e EV (wits `((s ,S1) (t ,Z) (l ,Z) (y2 ,(pS Z EV Z)))
+				`(Lsyl (bi2i (!! lvEndsAt e)) ,(wits `((h ,(pS EV Z))) (put-as 'e EV (wits `((s ,S1) (t ,Z) (l ,Z) (y2 ,(pS Z EV Z)))
 					(let ((edge
 								`(Lsyl ylRunI (iand
 									(iand (sylc xElL ,(cong2 `(opsSym ,(at 7 4)) (cong2 `(opsSym ,(at 7 3)) `(opsSym ,(at 7 5)))) ,(fst (up 7)))
 										(orrd (iand (mpbird (noteqd (Lsyl Teqeq1 ,(at 7 3))) (La1i (xPairNe ,(num 60)))) ,(to (at 7 2) (cong2 (at 7 3) (at 7 6))))))
 									(iand ,(to (snd (fst (at 7 1))) (cong2 (at 7 4) (at 7 6))) ,(to (at 7 7) (cong2 (at 7 5) (at 7 2))))))))
-						`(iand (iand
-								(Lsyl (bi2i (!! xTracesAt a1 t x1 y2 n1)) ,(ex '(a1 t x1 y2)
-									(map-ex '(n1) `(Lsyl ioRS (iand ,(snd (at 7 1)) ,edge))
-										(let ((start (fst (fst (at 8 1)))))
-											`(iand (iand ,(fst start) (iand ,(snd start) ,(to (at 8 7) (cong2 (at 8 5) (at 8 2))))) anr)))))
-								(Lsyl ioHasHere ,(to (at 7 2) (cong2 (at 7 3) (at 7 6)))))
-							,(at 7 3))))))))))
+						`(iand ,(at 7 3) (Lsyl (!! ylMemR h) (iand ,(to (at 7 2) (cong2 (at 7 3) same))
+							(Lsyl (bi2i (!! xTracesAt a1 t x1 y2 n1)) ,(ex '(a1 t x1 y2)
+								(map-ex '(n1) `(Lsyl ioRS (iand ,(snd (at 7 1)) ,edge))
+									(let ((start (fst (fst (at 8 1)))))
+										`(iand (iand ,(fst start) (iand ,(snd start) ,(to (at 8 7) (cong2 (at 8 5) (at 8 2))))) anr))))))))))))))))
 
 		# A silent step, whose sets the context gives
 		(define (three a b c) `(iand ,a (iand ,b ,c)))
@@ -158,6 +156,22 @@
 											(iand (iand (iand ,(in '(yb_argsOk g a) (fst 'ok)) (mpbird (noteqd (!! exeqd o (Lsyl skvElR ,(at d 4)))) (Lsyl ,(q (snd 'ok)) ,(up d)))) ,(in '(yo_enters P U (yo_newArgs g a mz) J) '(mpbird (Lsyl skrEnterTo ty) (Lsyl skv_val at))))
 												(iand ,(in '(yb_argsOk g E) 'ok2) ,(in '(yo_enters P F (yb_args g E) L) '(mpbird (Lsyl skrEnterTo ty2) (Lsyl skv_val at2))))))
 										,(in '(yo_makes h X Y O i) (snd 'is))))))))
+				go))
+		(theorem F pub lv_full ((Q wff) (W P H M G C D U B F A X Y S2 L E S J class) (bound o set) (hC #"xSet C") (hD #"xSet D") (hU #"xSet U")
+				(hB #"xSet B") (hF #"xSet F") (hA #"xSet A") (hX #"xSet X") (hY #"xSet Y") (hL #"xSet L") (hJ #"xSet J")
+				(cnt #"Q -> skv_is G C (pr (yb_bv u40) X) /\ skv_is G D (pr (yb_bv u40) Y)")
+				(ok2 #"Q -> yb_argsOk G B /\ ~ E. o pr u1 o e. B") (ty2 #"Q -> yb_types (yo_newArgs G B mz) = S2") (at2 #"Q -> skv_is P U (pr S2 L)")
+				(ok #"Q -> yb_argsOk G A") (ar #"Q -> yb_args G A = E") (ty #"Q -> yb_types E = S") (at #"Q -> skv_is P F (pr S J)")
+				(some #"Q -> ~ (X = mz /\ Y = mz)") (go #"Q -> lv_run W P H M E J"))
+			#"Q -> lv_run W P H M G (yo_new C D U B F A)"
+			`(lvSilent ,(pS (num 12) 'hC 'hD (pS 'hU 'hB) 'hF 'hA) hJ ,(three sH sM args-set)
+				,(to-args '(yo_new C D U B F a) (λ (in)
+					`(Lsyl (!! obp_newFail o ,V ,V ,V hC hD hU hB hF ,V hX hY hL hJ abp_sjSetArgs) (iand
+						(iand (iand ,(in '(yb_at g C (yb_bv u40) X) (q `(Lsyl skv_val ,(fst 'cnt)))) ,(in '(yb_at g D (yb_bv u40) Y) (q `(Lsyl skv_val ,(snd 'cnt)))))
+							(iand (iand (iand ,(in '(yb_argsOk g B) (q (fst 'ok2))) ,(in '(not (wex o (wcel (pr u1 o) B))) (q (snd 'ok2))))
+									,(in '(yo_enters P U (yo_newArgs g B mz) L) (q '(mpbird (Lsyl skrEnterTo ty2) (Lsyl skv_val at2)))))
+								(iand ,(in '(yb_argsOk g a) (q 'ok)) ,(in '(yo_enters P F (yb_args g a) J) enters))))
+						,(in '(not (and (= X mz) (= Y mz))) (q 'some))))))
 				go))
 		(theorem F pub lv_exit ((Q wff) (W P H M G C class) (hC #"xSet C") (hW #"xSet W") (at #"Q -> skv_is G C (pr (yb_bv u40) W)"))
 			#"Q -> lv_run W P H M G (linux_amd64_exit C)"

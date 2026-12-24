@@ -1,0 +1,24 @@
+{
+	"spec": [
+		[
+			"rest-is-all",
+			"(lm_one (lp_nat (Tb1 u1))) $;",
+			"(lm_pair (lp_nat u1) (lm_one (lp_nat (Tb1 u1)))) $;"
+		],
+		[
+			"exit-of-1-is-ok",
+			"(n = mz /\\ E = lm_ok \\/",
+			"(n = u1 /\\ E = lm_ok \\/"
+		]
+	],
+	"source": [
+		[
+			"wrong-remainder",
+			[
+				["frontend/lisp/source/eval.scm", "(cons 11 (divided remainder))", "(cons 11 (divided quotient))"]
+			],
+			"frontend/lisp/source/runs",
+			"lmrRun75"
+		]
+	]
+}

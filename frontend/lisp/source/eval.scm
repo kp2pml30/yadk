@@ -1,0 +1,170 @@
+# machine.mm0 and primitives.mm0 as a program, for tests and to find proofs: nothing trusts it. Expressions, values and states are
+# the tuples of the .mm0 files, `pr A B` as `(A . B)`; a map is 0, `(set MAP NAME VALUE)` or `(rec R G)`
+(define-library (frontend lisp source eval)
+	(import (owl toplevel)
+		(only (frontend lisp source reader) ratio encode))
+	(export start step run calm lookup one value->int)
+	(begin
+		# -- Values
+		(define (one v) (ilist 2 v '(0 . 0)))
+		(define (int n) (if (< n 0) (cons 9 (- -1 n)) (cons 8 n)))
+		(define (int? v) (or (= (car v) 8) (= (car v) 9)))
+		(define (value->int v) (if (= (car v) 8) (cdr v) (- -1 (cdr v))))
+		(define (bool b) (if b '(7 . 0) '(1 . 0)))
+		(define (proc? v) (<= 3 (car v) 6))
+		(define (pair-value? v) (= (car v) 2))
+		# a list of values as a list, #f for no list
+		(define (items v)
+			(let loop ((v v) (l '()))
+				(cond ((pair-value? v) (loop (cddr v) (cons (cadr v) l))) ((equal? v '(0 . 0)) (reverse l)) (else #false))))
+		(define (octets v) (let ((l (items v))) (and l (all (λ (b) (and (= (car b) 8) (< (cdr b) 256))) l) (map cdr l))))
+		(define (values-of l) (foldr (λ (v l) (ilist 2 v l)) '(0 . 0) l))
+		(define (lookup g x)
+			(cond
+				((not (pair? g)) #false)
+				((eq? (car g) 'set) (if (equal? (caddr g) x) (cadddr g) (lookup (cadr g) x)))
+				(else (let ((f (lookup (cadr g) x))) (if f `(3 ,f ,(cadr g) . ,(caddr g)) (lookup (caddr g) x))))))
+		(define (binds q a g)
+			(case (car q)
+				((0) (and (equal? a '(0 . 0)) g))
+				((1) (list 'set g (cdr q) a))
+				(else (and (pair-value? a) (binds (cddr q) (cddr a) (list 'set g (cadr q) (cadr a)))))))
+
+		# -- primitives.mm0: (EVENT VALUES OPEN), #f for no row. OPEN when the table has another row, and for 2 different procedures, as
+		# ya-lisp makes 1 of some
+		(define (same small)
+			(λ (x y)
+				(let ((same? (equal? x y)))
+					(list 0 (one (bool same?))
+						(if same? (not (or (memv (car x) '(0 1 7 10 11)) (small x))) (and (proc? x) (proc? y)))))))
+		(define (pure v) (list 0 (one v) #false))
+		(define (test ok) (λ (x) (pure (bool (ok x)))))
+		(define (divided f)
+			(λ (x y) (and (int? x) (int? y) (not (= (value->int y) 0)) (pure (int (f (value->int x) (value->int y)))))))
+		# a number as (N . M) for N / M
+		(define (fraction v)
+			(case (car v) ((8 9) (cons (value->int v) 1)) ((12) (cons (value->int (cadr v)) (cddr v))) (else #false)))
+		(define (arith f)
+			(λ (x y) (lets ((p (fraction x)) (q (fraction y))) (and p q (pure (f (car p) (cdr p) (car q) (cdr q)))))))
+		(define unary
+			(list
+				(cons 1 (λ (x) (and (pair-value? x) (pure (cadr x)))))
+				(cons 2 (λ (x) (and (pair-value? x) (pure (cddr x)))))
+				(cons 3 (test (λ (x) (equal? x '(0 . 0)))))
+				(cons 4 (test pair-value?))
+				(cons 14 (test int?))
+				(cons 15 (test (λ (x) (= (car x) 10))))
+				(cons 16 (test (λ (x) (or (= (car x) 7) (equal? x '(1 . 0))))))
+				(cons 17 (test proc?))
+				(cons 18 (λ (x) (and (= (car x) 13) (list (cons 1 (encode (cdr x))) 0 #false))))))
+		(define (sys? x) (= (car x) 11))
+		(define binary
+			(list
+				(cons 0 (λ (x y) (pure (ilist 2 x y))))
+				(cons 5 (same (λ (x) (and (int? x) (< (abs (value->int x)) 16777216)))))
+				(cons 6 (same fraction))
+				(cons 7 (arith (λ (a m c n) (ratio (+ (* a n) (* c m)) (* m n)))))
+				(cons 8 (arith (λ (a m c n) (ratio (- (* a n) (* c m)) (* m n)))))
+				(cons 9 (arith (λ (a m c n) (ratio (* a c) (* m n)))))
+				(cons 10 (divided quotient))
+				(cons 11 (divided remainder))
+				(cons 12 (arith (λ (a m c n) (bool (and (= a c) (= m n))))))
+				(cons 13 (arith (λ (a m c n) (bool (< (* a n) (* c m))))))
+				(cons 19 (λ (s n) (and (sys? s) (= (car n) 8) (< (cdr n) 256) (list (if (= (cdr n) 0) '(0 . 0) '(6 . 0)) 0 #false))))))
+		# A world is (READS . WRITES), what is to come: of stdin, each a list of octets or `failed`, and after the last its end; of
+		# stdout, how many octets each write takes, and after the last all
+		(define calm '(() . ()))
+		(define (read-from reads n)
+			(cond
+				((null? reads) (list '(3) (one '(0 . 0)) #false))
+				((eq? (car reads) 'failed) (list '(5 . 0) (one (bool #false)) #false))
+				(else (let ((l (take (car reads) n))) (list (cons 3 l) (one (values-of (map (λ (b) (cons 8 b)) l))) #false)))))
+		(define (write-to writes l)
+			(let ((t (if (null? writes) l (take l (car writes))))) (list (ilist 2 l t) (one (bool (equal? t l))) #false)))
+		# the world behind the event E
+		(define (behind world e)
+			(let ((reads (car world)) (writes (cdr world)))
+				(case (and (pair? e) (car e))
+					((2) (cons reads (if (null? writes) '() (cdr writes))))
+					((3)
+						(if (null? reads) world
+							(let ((more (drop (car reads) (length (cdr e))))) (cons (if (null? more) (cdr reads) (cons more (cdr reads))) writes))))
+					((5) (cons (cdr reads) writes))
+					(else world))))
+		# what makes, tests or gets from a record of the type T
+		(define (fields kind t x as)
+			(let ((of-type? (λ (v) (and (= (car v) 15) (equal? (cadr v) t)))))
+				(cond
+					((= kind 1) (let ((g (binds x (values-of as) 0))) (and g (pure (ilist 15 t g)))))
+					((not (= (length as) 1)) #false)
+					((= kind 2) (pure (bool (of-type? (car as)))))
+					(else (and (of-type? (car as)) (pure (lookup (cddr (car as)) x)))))))
+		(define (primitive n as world)
+			(cond
+				((not as) #false)
+				((pair? n) (fields (car n) (cadr n) (cddr n) as))
+				((and (= n 20) (= (length as) 2) (sys? (car as)) (octets (cadr as))) => (λ (l) (write-to (cdr world) l)))
+				((and (= n 21) (= (length as) 2) (sys? (car as)) (= (car (cadr as)) 8) (> (cdr (cadr as)) 0)) (read-from (car world) (cdr (cadr as))))
+				((and (= (length as) 1) (assv n unary)) => (λ (f) ((cdr f) (car as))))
+				((and (= (length as) 2) (assv n binary)) => (λ (f) ((cdr f) (car as) (cadr as))))
+				(else #false)))
+
+		# -- machine.mm0: (EVENT STATE OPEN), or #f where the machine has no step of its own
+		(define (go s) (list 0 s #false))
+		(define (step s world)
+			(let ((a (cadr s)))
+				(case (car s)
+					((0)
+						(lets ((g (caddr s)) (k (cdddr s)) (x (cdr a)) (give (λ (v) (go (ilist 1 (one v) k)))))
+							(case (car a)
+								((0) (let ((v (lookup g x))) (and v (give v))))
+								((1) (give x))
+								((2) (give `(3 ,x 0 . ,g)))
+								((3) (go `(0 ,(cdr x) (rec ,(car x) ,g) . ,k)))
+								((4) (go `(0 ,(car x) ,g (1 ,(cadr x) ,(cddr x) . ,g) . ,k)))
+								((5) (go `(0 ,x ,g (0 . 0) . ,k)))
+								((6) (give '(0 . 0)))
+								(else (go `(0 ,(car x) ,g (2 ,(cdr x) . ,g) . ,k))))))
+					((1)
+						(if (equal? (cddr s) 0)
+							#false
+							(lets ((c (caddr s)) (k (cdddr s)) (x (cdr c)))
+								(cond
+									((= (car c) 4) (go `(2 ,x ,a . ,k)))
+									((not (and (pair-value? a) (equal? (cddr a) '(0 . 0)))) #false)
+									(else
+										(let ((v (cadr a)))
+											(case (car c)
+												((0) (and (pair-value? v) (go `(2 ,(cadr v) ,(cddr v) . ,k))))
+												((1) (go `(0 ,(if (equal? v '(1 . 0)) (cadr x) (car x)) ,(cddr x) . ,k)))
+												((2) (go `(0 ,(car x) ,(cdr x) (3 . ,v) . ,k)))
+												(else (go `(1 ,(one (ilist 2 x v)) . ,k))))))))))
+					(else
+						(lets ((as (caddr s)) (k (cdddr s)) (x (cdr a)) (l (items as)) (n (if l (length l) -1)))
+							(case (car a)
+								((3) (let ((g (binds (caar x) as (list 'rec (cadr x) (cddr x))))) (and g (go `(0 ,(cdar x) ,g . ,k)))))
+								((4) (go `(1 ,as . ,x)))
+								((5)
+									(case x
+										((0) (go `(1 ,as . ,k)))
+										((1) (and (= n 1) (go `(2 ,(car l) ,(one (cons 4 k)) . ,k))))
+										((2) (and (= n 2) (go `(2 ,(car l) (0 . 0) (4 . ,(cadr l)) . ,k))))
+										(else (and (= n 2) (items (cadr l)) (go `(2 ,(car l) ,(cadr l) . ,k))))))
+								((6)
+									(let ((r (primitive x l world)))
+										(and r (list (car r) (if (equal? (cadr r) 0) 0 (ilist 1 (cadr r) k)) (caddr r)))))
+								(else #false)))))))
+		(define (start e) `(0 ,e (set 0 0 (11 . 0)) . 0))
+		# (END EVENTS OPEN): END is `(values . V)` at a state with nothing to go on with, `(ended)`, `(error . S)` for the state S without
+		# a step, or `(fuel)`; the events are the last first; OPEN when some step was
+		(define (run s world fuel)
+			(let loop ((s s) (world world) (es '()) (open #false) (fuel fuel))
+				(cond
+					((equal? s 0) (list '(ended) es open))
+					((= fuel 0) (list '(fuel) es open))
+					((step s world) =>
+						(λ (r)
+							(let ((e (car r)))
+								(loop (cadr r) (behind world e) (if (equal? e 0) es (cons e es)) (or open (caddr r)) (- fuel 1)))))
+					((and (= (car s) 1) (equal? (cddr s) 0)) (list (cons 'values (cadr s)) es open))
+					(else (list (cons 'error s) es open)))))))
