@@ -107,4 +107,13 @@
 											(Lsyl (lpyDoesSpine smMsSet ,(tset '(l . f)) ,(tset '((3 . w0) . x)))
 												(iand (iand (iand (Lsyl (lpfNames xSetS xSetS) ,(downs 2 names)) ,(downs 2 cont))
 														(Lsyl lpyWaits (iand (iand ,(downs 2 waits) (Lsyl lpnFreshNew (Lsyl lpfNamesFresh ,(downs 2 names)))) (iand ,(fst 'anr) ,(fst (snd 'anr))))))
-													(iand ,(downs 2 rest) ,refl))))))))))))))))
+													(iand ,(downs 2 rest) ,refl))))))))))))))
+
+		# -- 1 op, and the body goes on in an arm of an `if`
+		(theorem F lpyChosen ((P M class) (d s g k f u h c w e j l m set) (bound z set) (D V T class) (v set))
+			#"((lpm_names M D s g k f u h /\ lpm_cont P M u c) /\ (lpg_expr P M w s g k (ms f) j /\ lpg_expr P M e s g k (ms f) l)) /\ (v = lm_false /\ T = lm_ev e h c \/ ~ v = lm_false /\ T = lm_ev w h c) -> lpm_chosen P M (yb_set D f V) v j l T"
+			(let* ((names `(iand (Lsyl (lpfNames xSetS xSetS) ,(fst (fst (up 2)))) ,(snd (fst (up 2)))))
+					(does (λ (expr) `(Lsyl (lpyDoesExpr smMsSet) (iand ,names (iand ,(down expr) ,(snd 'anr)))))))
+				(cases* 'anr
+					`(orld (iand ,(fst 'anr) ,(does (snd (snd 'anl)))))
+					`(orrd (iand ,(fst 'anr) ,(does (fst (snd 'anl))))))))))
