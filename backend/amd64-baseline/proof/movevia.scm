@@ -27,7 +27,7 @@
 		(theorem F abl_doneOf ((N X V E L T J Z W P I I2 K class)) #"I = I2 -> (abl_done N X V E L T J Z W P I K <-> abl_done N X V E L T J Z W P I2 K)" '(:steps (by congr)))
 
 		(def F abl_viaHas ((R Z P M Q W K class)) wff
-			#"((sx_isNat Q /\ ~ sx_head Q = sym_Z) /\ paLT (pAdd (natv Q) (natv (list_len M))) u1000) /\ (abl_par2 R Z M W /\ K e. P)")
+			#"((sx_isNat Q /\ ~ sx_head Q = sym_Z) /\ paLT (pAdd (natv Q) (natv (list_len M))) abl_seats) /\ (abl_par2 R Z M W /\ K e. P)")
 		(def F local abl_viaRun ((N X V E L T J Z P M Q W R K class)) wff
 			#"abl_viaHas R Z P M Q W K /\ abl_done N X V E L T J Z W P (abl_slot Q) K -> abl_does N X V E L T (bl_via M Q J) R K")
 		(def F local abl_viaAll ((N X V E L T Z P M R class) (dummy n w k j set)) wff #"A. n A. w A. k A. j abl_viaRun N X V E L T j Z P M n w R k")
@@ -83,7 +83,8 @@
 		(define full `(Lsyl abl_moverTy (Lsyl anl (Lsyl abl_parLists ,par))))
 		(define nQ `(Lsyl ,(pth 'anl 'anl 'anl) ,has))
 		(define fits `(Lsyl abl_fitsNext (iand ,nQ ,full)))
-		(define low `(abp_leLt (Lsyl natvNat ,nQ) (Lsyl natvNat (sylc list_lenTy ,full (La1i sxt_MoveSized))) ,same (Lsyl ,(pth 'anl 'anr) ,has)))
+		(define seat `(abp_leLt (Lsyl natvNat ,nQ) (Lsyl natvNat (sylc list_lenTy ,full (La1i sxt_MoveSized))) ,same (Lsyl ,(pth 'anl 'anr) ,has)))
+		(define low `(Lsyl abl_seatsIn (iand (Lsyl natvNat ,nQ) ,seat)))
 		(define nums `(Lsyl ,(pth 'anl 'anr 'anl) ,ok))
 		# the only move, straight to its target
 		(theorem F abl_viaLast ((N X V E L T Z P class) (x l n w r k j set))
@@ -98,7 +99,7 @@
 		# a source to its cell, the others, and the source from there
 		(theorem F abl_viaFirst ((N X V E L T Z P class) (x l n w r k j set))
 			#"((~ sx_head l = sym_Nil /\ abl_bank P) /\ abl_viaAll N X V E L T Z P l r) /\ (abl_viaHas r Z P (sx_Cons x l) n w k /\ abl_done N X V E L T j Z w P (abl_slot n) k) -> abl_does N X V E L T (bl_via (sx_Cons x l) n j) r k"
-			(let* ((in (λ (p) `(Lsyl ,p anl))) (slot `(Lsyl abl_slotIn (iand ,nQ ,low))) (store `(mpbid (Lsyl abl_storeAt ,(in (slot-cell nQ))) anr))
+			(let* ((in (λ (p) `(Lsyl ,p anl))) (slot `(Lsyl abl_slotSeat (iand ,nQ ,seat))) (store `(mpbid (Lsyl abl_storeAt ,(in (slot-cell nQ))) anr))
 					(kP `(Lsyl abl_elAt (Lsyl ,(pth 'anr 'anr) ,has))))
 				`(mpbird (Lsyl abl_doesOf ,(tr (mp* 'abl_viaCons full '(La1i xSetS) '(La1i xSetS) (pth 'anl 'anl 'anl)) `(Lsyl abl_keepS (Lsyl ,(pth 'anl 'anl 'anr) ,has))))
 					(!! abl_doStore m (iand (iand (Lsyl anr ,nums) (Lsyl ,(pth 'anr 'anr) ,ok)) (Lsyl abl_slotCell (iand ,nQ ,low)))

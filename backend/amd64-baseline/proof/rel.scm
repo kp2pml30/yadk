@@ -26,8 +26,9 @@
 		(def F abl_names ((Ls S R K G class) (dummy y t v n set)) wff
 			#"A. y A. t A. v (yb_at G y t v -> E. n (((sx_isNat n /\ natv n = y) /\ paLT y u1000) /\ (x_word v /\ abl_held (bl_place (sx_arg1 S) n) Ls R K n v)))")
 		(def F abl_words ((E R class) (dummy y z set)) wff #"A. y A. z (sx_isNat y /\ bl_place E y = sx_pReg z -> (abl_home z /\ paLT (natv y) u1000) /\ x_word (x_reg R (natv z)))")
+		(def F abl_typed ((G class) (dummy y b t v set)) wff #"A. y A. b (pr y b e. G -> E. t E. v b = pr t v)")
 		(def F abl_widths ((E G class) (dummy y t v n set)) wff
-			#"A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n)))")
+			#"A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n))) /\ abl_typed G")
 		(def F abl_slotAt ((Q A Y class) (dummy b c set)) wff
 			#"E. b E. c ((sx_isList sxt_Slot b /\ sx_isList sxt_Slot c) /\ Q = list_append b (sx_Cons (sx_slot A Y) c))")
 		(def F abl_regsOk ((S class) (dummy a y z b c set)) wff

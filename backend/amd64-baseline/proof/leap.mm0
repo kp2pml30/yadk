@@ -7,7 +7,7 @@ theorem abj_someState (G J: class) (m b: set): $ b = yb_state m G J -> ~ b = mz 
 --| again, or the bottom is undefined
 theorem abj_leapHas (N V L Ls G J: class) (p r k: set) {u: set}: $ abl_atJump N V L Ls G J p r k -> E. u pr (elf_state p r k) u e. elf_regStep N $;
 theorem abj_leap (V B L Ls: class) (p r k m g j b e c: set) {d: set}:
-  $ (abp_ybMap g /\ ((sx_isList sxt_BBlock B /\ abl_placedOk V B L Ls) /\ abl_bodiesOk V B L Ls)) /\
+  $ (abp_ybEnv g /\ ((sx_isList sxt_BBlock B /\ abl_placedOk V B L Ls) /\ abl_bodiesOk V B L Ls)) /\
     ((abl_mem (x_len V) V m r k /\ abl_atJump (x_len V) V L Ls g j p r k) /\ b = yb_state m g j) ->
   pr (elf_state p r k) (pr e c) e. elf_regStep (x_len V) ->
   E. d (pr b (pr e d) e. (yb_step (sxd_prog B) L) /\ abl_ahead (elf_regStep (x_len V)) (yb_step (sxd_prog B) L) (abl_rel (x_len V) V B L Ls) c d) \/

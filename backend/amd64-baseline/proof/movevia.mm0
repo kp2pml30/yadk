@@ -9,7 +9,7 @@ theorem abl_doneAt (N X V E L T J Z W P I K: class) (s m: set):
   $ abl_done N X V E L T J Z W P I K -> abl_except Z W s /\ (m e. P /\ abl_cells I K m) -> abl_does N X V E L T J s m $;
 --| The number Q is not 0 and leaves room for the sources of the moves M; and M after W take the registers R to Z
 def abl_viaHas (R Z P M Q W K: class): wff =
-  $ ((sx_isNat Q /\ ~ sx_head Q = sym_Z) /\ paLT (pAdd (natv Q) (natv (list_len M))) u1000) /\ (abl_par2 R Z M W /\ K e. P) $;
+  $ ((sx_isNat Q /\ ~ sx_head Q = sym_Z) /\ paLT (pAdd (natv Q) (natv (list_len M))) abl_seats) /\ (abl_par2 R Z M W /\ K e. P) $;
 --| `bl_via` with all sources in cells
 theorem abl_viaDoes (N X V E L T J Z P M Q W: class) (r k: set): $ abl_bank P -> sx_isList sxt_Move M ->
   ((ws_isSet Q /\ ws_isSet W) /\ ws_isSet J) /\ (abl_viaHas r Z P M Q W k /\ abl_done N X V E L T J Z W P (abl_slot Q) k) ->

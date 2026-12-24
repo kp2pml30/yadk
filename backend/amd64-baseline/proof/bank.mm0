@@ -1,8 +1,11 @@
 import "movesort.mm0";
---| Storing to a cell of the second bank does not lead out of the memories P
+--| So many cells of the second bank, from its first on, are for sources that wait; the arguments wait in those behind them
+def abl_seats: class = $ Tb1 (Tb0 (Tb1 u1)) $;
+--| Storing to one of them does not lead out of the memories P
 def abl_bank (P: class) {.k .y .x .m: set}: wff =
-  $ A. k A. y A. x A. m ((k ec. P /\ (pNat y /\ (~ paLT y u1000 /\ paLT y u2000))) /\ mem_raw_storeRel k (abp_cell y) u8 x m -> m ec. P) $;
-theorem abl_bankAt (P Y X: class) (k m: set): $ (abl_bank P /\ k ec. P) /\ ((pNat Y /\ (~ paLT Y u1000 /\ paLT Y u2000)) /\ (xSet X /\ mem_raw_storeRel k (abp_cell Y) u8 X m)) -> m ec. P $;
+  $ A. k A. y A. x A. m ((k ec. P /\ (pNat y /\ (~ paLT y u1000 /\ paLT y (pAdd u1000 abl_seats)))) /\ mem_raw_storeRel k (abp_cell y) u8 x m -> m ec. P) $;
+theorem abl_bankAt (P Y X: class) (k m: set): $ (abl_bank P /\ k ec. P) /\
+  ((pNat Y /\ (~ paLT Y u1000 /\ paLT Y (pAdd u1000 abl_seats))) /\ (xSet X /\ mem_raw_storeRel k (abp_cell Y) u8 X m)) -> m ec. P $;
 --| The cells below I in K are the same in M
 def abl_cells (I K M: class) {.y .x: set}: wff = $ A. y A. x ((pNat y /\ paLT y I) /\ mem_raw_loadRel K (abp_cell y) u8 x -> mem_raw_loadRel M (abp_cell y) u8 x) $;
 theorem abl_cellsAt (I K M Y X: class): $ abl_cells I K M /\ ((pNat Y /\ paLT Y I) /\ (xSet X /\ mem_raw_loadRel K (abp_cell Y) u8 X)) -> mem_raw_loadRel M (abp_cell Y) u8 X $;
@@ -15,4 +18,6 @@ def abl_slot (N: class): class = $ pAdd (natv N) u1000 $;
 theorem abl_slotV (N: class): $ sx_isNat N -> natv (nat_add N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))) = abl_slot N $;
 theorem abl_slotInc (N: class): $ sx_isNat N -> abl_slot (nat_inc N) = ms (abl_slot N) $;
 theorem abl_slotIn (N: class): $ sx_isNat N /\ paLT (natv N) u1000 -> pNat (abl_slot N) /\ (~ paLT (abl_slot N) u1000 /\ paLT (abl_slot N) u2000) $;
-theorem abl_slotCell (N: class): $ sx_isNat N /\ paLT (natv N) u1000 -> abl_cellNo (nat_add N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))) $;
+theorem abl_seatsIn (A: class): $ pNat A /\ paLT A abl_seats -> paLT A u1000 $;
+theorem abl_slotSeat (N: class): $ sx_isNat N /\ paLT (natv N) abl_seats -> pNat (abl_slot N) /\ (~ paLT (abl_slot N) u1000 /\ paLT (abl_slot N) (pAdd u1000 abl_seats)) $;
+theorem abl_slotCell(N: class): $ sx_isNat N /\ paLT (natv N) u1000 -> abl_cellNo (nat_add N (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))) $;

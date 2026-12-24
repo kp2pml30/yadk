@@ -131,16 +131,27 @@
 						(mpbird (Lsyl abl_heldOf (Lsyl ,(pth 'anr 'anr 'anr) anl)) (iand ,(old (pth g 'anr 'anl)) (mpbird (Lsyl abl_heldAt anr) ,(old (pth g 'anr 'anr))))))))
 					(exp (Lmpd (Lsyl (bi2i abj_butIs) (iand (Lsyl anr anr) (Lsyl anl anr)))
 						(Lsyl (!! eal v) (Lsyl (!! eal t) (Lsyl (!! eal y) (Lsyl (bi1i (!! abl_knownIs y t v n)) ,(pth g 'anl 'anl)))))))))))))))
+		(theorem F abj_typedIs ((G class) (bound y b t v set)) #"abl_typed G <-> A. y A. b (pr y b e. G -> E. t E. v b = pr t v)" 'biid)
+		(theorem F abj_pairCg ((A B C D class)) #"A = C /\ B = D -> pr A B = pr C D" '(:steps (by congr)))
+		(theorem F abj_typedAt ((G class) (bound y b t v set)) #"abl_typed G /\ pr y b e. G -> E. t E. v b = pr t v"
+			'(Lmpd anr (Lsyl (!! eal b) (Lsyl (!! eal y) (Lsyl (bi1i (!! abj_typedIs y b t v)) anl)))))
+		(theorem F abj_typedBut ((G X class)) #"abl_typed G -> abl_typed (abl_but G X)"
+			'(Lsyl (bi2i (!! abj_typedIs y b t v)) (!! iald y (!! ialda b (Lsyl (!! abj_typedAt y b t v) (iand anl (Lsyl anl (Lsyl (bi1i abj_butAt) anr))))))))
+		(theorem F abj_typedSet ((G X class) (s w set)) #"abl_typed (abl_but G X) -> abl_typed (yb_set G X (pr s w))"
+			'(Lsyl (bi2i (!! abj_typedIs y b t v)) (!! iald y (!! iald b (exp (Lmpd (mpbid (La1i abp_updAt) (mpbird (La1i xEdge) anr)) (eord
+				(exp (!! xPut t ws_setSet (!! xPut v ws_setSet (mEqTrd (Lsyl anr (Lsyl anr (Lsyl anl anl))) (opsSym (Lsyl abj_pairCg (iand anlr anr)))))))
+				(exp (Lsyl (!! abj_typedAt y b t v) (iand (Lsyl anl anl) (Lsyl (bi2i abj_butAt) (iand (mpbid (La1i xEdge) (Lsyl anr anr)) (Lsyl anl anr)))))))))))))
 		(theorem F abj_widthsIs ((E G class) (bound y t v n set))
-			#"abl_widths E G <-> A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n)))" 'biid)
+			#"abl_widths E G <-> A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n))) /\ abl_typed G" 'biid)
 		(theorem F abj_bvOf ((E A B class)) #"A = B -> yb_bv (natv (ab_width E A)) = yb_bv (natv (ab_width E B))" '(:steps (by congr)))
 		(theorem F abj_widthsSet ((E G X class) (s w set))
 			#"abl_widths E (abl_but G (natv X)) /\ (sx_isNat X /\ s = yb_bv (natv (ab_width E X))) -> abl_widths E (yb_set G (natv X) (pr s w))"
 			(let ((g '(Lsyl anl anl)) (n (pth 'anl 'anr 'anr)))
-				`(Lsyl (bi2i (!! abj_widthsIs y t v n)) (!! iald y (!! iald t (!! iald v (!! ialda n (Lmpd (Lsyl abj_setNew (Lsyl anl anr)) (eord
+				`(Lsyl (bi2i (!! abj_widthsIs y t v n)) (iand (!! iald y (!! iald t (!! iald v (!! ialda n (Lmpd (Lsyl abj_setNew (Lsyl anl anr)) (eord
 					(exp (a1d ,(tr (pth 'anr 'anr 'anl) (pth g 'anr 'anr) `(Lsyl abj_bvOf ,(mp* 'natvInj (pth g 'anr 'anl) (pth n 'anl) (tr '(opsSym (Lsyl anl anr)) `(opsSym ,(pth n 'anr))))))))
 					(exp (Lmpd (iand (Lsyl (bi2i abj_butIs) (iand (Lsyl anr anr) (Lsyl anl anr))) ,n)
-						(Lsyl (!! eal n) (Lsyl (!! eal v) (Lsyl (!! eal t) (Lsyl (!! eal y) (Lsyl (bi1i (!! abj_widthsIs y t v n)) ,(pth g 'anl)))))))))))))))))
+						(Lsyl (!! eal n) (Lsyl (!! eal v) (Lsyl (!! eal t) (Lsyl (!! eal y) (Lsyl anl (Lsyl (bi1i (!! abj_widthsIs y t v n)) ,(pth g 'anl)))))))))))))))
+						(Lsyl abj_typedSet (Lsyl anr (Lsyl (bi1i (!! abj_widthsIs y t v n)) anl)))))))
 		(theorem F abj_fullCg ((Ls P E Q M G X A B C D class))
 			#"A = B /\ C = D -> ((abl_names Ls P Q M (yb_set G X (pr A C)) /\ abl_widths E (yb_set G X (pr A C))) <-> (abl_names Ls P Q M (yb_set G X (pr B D)) /\ abl_widths E (yb_set G X (pr B D))))" '(:steps (by congr)))
 		(theorem F abj_bvCg ((A B class)) #"A = B -> yb_bv A = yb_bv B" '(:steps (by congr)))

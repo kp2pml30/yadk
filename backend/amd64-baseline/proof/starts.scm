@@ -72,7 +72,8 @@
 		(theorem F abj_noNames ((Ls S R K class) (bound y t v n set)) #"abl_names Ls S R K mz"
 			'(mpbir (!! abj_namesIs y t v n) (!! ax_gen y (!! ax_gen t (!! ax_gen v abj_noAt)))))
 		(theorem F abj_noWidths ((E class) (bound y t v n set)) #"abl_widths E mz"
-			'(mpbir (!! abj_widthsIs y t v n) (!! ax_gen y (!! ax_gen t (!! ax_gen v (!! ax_gen n (Lsyl abj_noAt anl)))))))
+			'(mpbir (!! abj_widthsIs y t v n) (iani (!! ax_gen y (!! ax_gen t (!! ax_gen v (!! ax_gen n (Lsyl abj_noAt anl)))))
+				(mpbir (!! abj_typedIs y s t v) (!! ax_gen y (!! ax_gen s (Lsyl xNone (iand (La1i mEqId) Lid))))))))
 		(theorem F abj_wordsCg ((R S T class)) #"S = T -> (abl_words (sx_arg1 (bl_enter S)) R <-> abl_words (sx_arg1 (bl_enter T)) R)" '(:steps (by congr)))
 
 		# -- Block 0
