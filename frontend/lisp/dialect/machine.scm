@@ -19,7 +19,7 @@
 		(def F ll_look ((G I J V class) (dummy t a u r n b set)) wff
 			#"E. t (E. a E. u (ll_drop G I (lm_pair (ll_args a) t) /\ ll_drop a J (lm_pair V u)) \/ E. r E. n E. b (ll_drop G I (lm_pair (ll_group r) t) /\ (pr J (pr n b) e. r /\ V = lm_clo n b r t)))")
 		(def F ll_within ((R G H class)) wff #"R = mz /\ H = G \/ ~ R = mz /\ H = lm_pair (ll_group R) G")
-		(def F ll_enters ((P B D K class)) wff #"pr B (pr (yb_types D) K) e. P")
+		(def F ll_enters ((P B D K class)) wff #"pNat B /\ pr B (pr (yb_types D) K) e. P")
 		(def F ll_entry ((G K class)) class #"yb_set (yb_set mz mz (pr ll_env G)) u1 (pr ll_cont K)")
 		(def F ll_resume ((D V class)) class #"yb_set D mz (pr ll_value V)")
 		(def F ll_const ((V class)) class #"pr (Tb1 (Tb1 (Tb1 u1))) (pr mz V)")
@@ -42,11 +42,14 @@
 			#"E. v E. b E. d E. j (S = lm_rt (lm_one v) (pr b d) /\ (ll_enters P b (ll_resume d v) j /\ T = ll_run (ll_resume d v) j))")
 		(def F ll_apStep ((P S T class) (dummy n b r g a k h j set)) wff
 			#"E. n E. b E. r E. g E. a E. k E. h E. j (S = lm_ap (lm_clo n b r g) a k /\ ((ll_drop a n lm_nil /\ ll_within r g h) /\ (ll_enters P b (ll_entry (lm_pair (ll_args a) h) k) j /\ T = ll_run (ll_entry (lm_pair (ll_args a) h) k) j)))")
-		(def F ll_go ((Q P S E T class)) wff #"E = mz /\ (ll_runStep P S T \/ ll_rtStep P S T \/ ll_apStep P S T) \/ lm_primStep Q S E T")
-		(def F ll_goes ((Q P S class) (dummy e t set)) wff #"E. e E. t ll_go Q P S e t")
+		(def F ll_thenStep ((S T class) (dummy v f k set)) wff
+			#"E. v E. f E. k (S = lm_rt (lm_one v) (pr (lm_kThen f) k) /\ T = lm_ap f (lm_one v) (pr lm_kRun k))")
+		(def F ll_go ((Q O P S E T class)) wff
+			#"(E = mz /\ ((ll_runStep P S T \/ ll_rtStep P S T) \/ (ll_apStep P S T \/ ll_thenStep S T)) \/ lm_primStep Q S E T) \/ (lm_runStep O S E T \/ lm_endStep S E T)")
+		(def F ll_goes ((Q O P S class) (dummy e t set)) wff #"E. e E. t ll_go Q O P S e t")
 		(def F ll_hands ((S class) (dummy g a k set)) wff #"E. a E. k (S = lm_rt a k \/ E. g S = lm_ap g a k)")
-		(def F ll_step ((Q P class) (dummy s y e t m n set)) class
-			#"relationClass s y (E. e E. t (y = pr e t /\ (ll_go Q P s e t \/ ((ll_hands s /\ ~ ll_goes Q P s) /\ (E. m E. n (bytes_seq m n /\ e = lm_err m) /\ t = mz)) \/ (ll_goes Q P s \/ ll_hands s) /\ (e = lm_gaveUp /\ t = mz))))")
-		(def F ll_start ((A P class) (dummy s a k set)) class
-			#"{s | E. a E. k (a ec. A /\ (ll_enters P mz (ll_entry (lm_one (ll_args (lm_one a))) mz) k /\ s = ll_run (ll_entry (lm_one (ll_args (lm_one a))) mz) k))}")
-		(def F ll_traces ((Q A P class)) class #"traces (ll_start A P) (ll_step Q P)")))
+		(def F ll_step ((Q O P class) (dummy s y e t m n set)) class
+			#"relationClass s y (E. e E. t (y = pr e t /\ (ll_go Q O P s e t \/ ((ll_hands s /\ ~ ll_goes Q O P s) /\ (E. m E. n (bytes_seq m n /\ e = lm_err m) /\ t = mz)) \/ (ll_goes Q O P s \/ ll_hands s) /\ (e = lm_gaveUp /\ t = mz))))")
+		(def F ll_first () class #"ll_entry lm_nil (pr lm_kRun mz)")
+		(def F ll_start ((P class) (dummy s k set)) class #"{s | E. k (ll_enters P mz ll_first k /\ s = ll_run ll_first k)}")
+		(def F ll_traces ((Q O P class)) class #"traces (ll_start P) (ll_step Q O P)")))
