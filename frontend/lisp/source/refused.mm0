@@ -1,0 +1,3 @@
+import "text-example.mm0";
+--| `# ` and the octet 128: no datums at all, as 128 starts no character, also not in a comment
+theorem lrn_note (d: set): $ ~ lr_reads (seq_cons sxt_hash (seq_cons sxt_space (seq_cons u80 bytes_empty))) d $;
