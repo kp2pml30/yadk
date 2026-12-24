@@ -20,4 +20,7 @@
 		(theorem F pub abl_sound ((B O class) (bound b o set))
 			#"ws_isSet O -> ws_isSet B -> sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> refines (elf_regTraces (sxd_bytes O)) (yb_traces (sxd_prog B))"
 			`(!! abl_soundOf b o ,bodies))
+		(theorem F pub abl_halts ((C B O H class) (bound l set) (nil #"mz e. H"))
+			#"((sx_isList sxt_BBlock B /\ bl_image B = sx_Some O) /\ (pNat C /\ ~ paLT C u10000000)) /\ A. l (yb_layout (sxd_prog B) l /\ yb_low C l -> yl_halts (yb_start (sxd_prog B)) (yb_step (sxd_prog B) l) H) -> yl_halts (elf_start (sxd_bytes O)) (elf_regStep (x_len (sxd_bytes O))) H"
+			`(!! abl_haltsOf l nil ,bodies))
 ))
