@@ -79,6 +79,11 @@
 			`(iand (!! lk_step p e r k some hist ,(fst 'all)) (!! enStepE p e r k some ,(snd 'hist) ,(snd 'all))))
 		(theorem F pub en_held ((T Z H class) (x set)) #"en_ends T Z x -> ~ run_endless (yl_off (yl_held T H) Z) x"
 			(named `(Lsyl (ax_mp (!! hlMore v w) con3) (Lmpd ,same enEndsE))))
+		(theorem F enMore ((T H class) (x set) (bound v w set)) #"run_endless (yl_held T H) x -> run_endless (yl_off (run_step T) mz) x"
+			(named `(Lmpd (iand (La1i tru) (iand (La1i hlEveryAt) Lid)) (La1i (!! hlKeep v w (iand (La1i hlEveryAt)
+				(Lsyl (bi2i ylOffAt) (iand ,(fst '(Lsyl (bi1i hlHeldAt) anr)) (La1i (ax_mp lkNoneS inot))))))))))
+		(theorem F enHalts ((T H class) (x set)) #"en_ends T mz x -> ~ run_endless (yl_held T H) x"
+			(named `(Lsyl (ax_mp (!! enMore v w) con3) (Lmpd ,same enEndsE))))
 		(theorem F enInZ ((T K Z V class) (y set)) #"y ec. Z -> en_until T K Z V y"
 			(named `(iand lkInZ (!! enEndsI x1 y1 (sylc absurd ,(snd 'anr) (mpbird (Lsyl xClel ,(set-eq (at 2 1))) ,(up 2)))))))
 		(theorem F enEnd ((P N X Q R K Z V class) (l y set)) (str "pr V l e. K /\\ y = pr mz l -> en_until " T " K Z V y")

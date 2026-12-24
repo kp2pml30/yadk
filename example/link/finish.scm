@@ -1,0 +1,18 @@
+(define-library (example link finish)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model yair link tac) named own-congr)
+		(prefix (only (example link linked) F) example/link/linked:))
+	(export F)
+	(begin
+		(define F (unit "example/link/finish"))
+		(import-unit F example/link/linked:F)
+		(define F (own-congr F '((yl_halts 3 #t))))
+		(define part '(ax_mp (ax_mp ma_links anl) yl_partLeft))
+		(theorem F fiAll ((x set) (bound l set)) #"x ec. {l | T.}" '(ax_mp tru (bi2i (!! mBeta l (La1i Lbiid)))))
+		(theorem F fiAbove ((K H class) (bound l set)) #"yl_above K H {l | T.}" (named '(!! ax_gen u1 (!! ax_gen l1 (La1i (!! fiAll l))))))
+		(theorem F pub ma_linkedHalts ((bound l set)) #"yl_halts (yo_start (yl_or ma_prog ac_prog)) (yo_step (yl_or ma_prog ac_prog)) {l | T.}"
+			`(ax_mp (yl_haltsLink ma_links ,part (ma_safe ac_lawful) (ac_returns (ax_mp ma_links (Lsyl anl (Lsyl anl anl)))) (!! yl_earlyAll l) (!! fiAbove l) (ma_halts ac_lawful))
+				(bi1i (ax_mp (iani maLoStart (iani yoStep0 mEqId)) ylc_yl_halts))))
+))
