@@ -1,0 +1,5 @@
+import "primitive.mm0";
+import "text.mm0";
+--| On Linux the block `say-text` ends the program with the text of a value, wherever the dialect `W` may
+theorem lz_linuxTexts (I P Y C L W: class):
+  $ (lz_hasRuntime P /\ lz_hasLinux P) /\ lz_linked Y C L -> lz_texts lz_linuxBuffer I (lz_callStep lz_linuxCalls W) P Y C L W $;
