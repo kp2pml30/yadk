@@ -479,10 +479,22 @@
 								`(!! opsUse k anr (Lsyl (bi2i wrCatAt) (orrd ,(ex '(k) `(iand ,(fst 'anr)
 													(Lsyl wrFarDown (iand ,(nat-of (fst 'anr)) (iand ,(snd 'anr) ,(snd (snd (up 2)))))))))))))))))
 		(theorem F wrCatC ((A N B K class)) #"N = K -> bytes_cat A N B = bytes_cat A K B" (proof (by congr)))
-		(theorem F wrCatNext ((X A N V B M W class) (x #"xSet X") (a #"seq_of A N seq_univ") (b1 #"seq_of B M W"))
+		(theorem F wrCatNext ((X A N B M W class) (x #"xSet X") (a #"seq_of A N seq_univ") (b1 #"seq_of B M W"))
 			#"w32_cat (seq_cons X A) B = seq_cons X (w32_cat A B)"
 			(with-dummies ,(spares 4)
 				'(Teqtr (ax_mp (ax_mp (w32ex_consSeq x a) w32ex_lenOf) wrCatC)
 					(Teqtr (wrRelC (bitr (bicom bytes_catAt) (bitr (wrCatCons (ax_mp a seq_nat) b1) bytes_catAt)))
 						(ax_mp (iani mEqId (ax_mp (Teqcom (ax_mp a w32ex_lenOf)) wrCatC)) woConsC)))))
+		(theorem F wrDropOneC ((A B class)) #"A = B -> seq_drop A u1 = seq_drop B u1" (proof (by congr)))
+		(theorem F wrHasInC ((S T I X class)) #"S = T -> (w32_hasAt S I X <-> w32_hasAt T I X)" (proof (by congr)))
+		(theorem F wrHeadIs ((X Y A N V class) (x #"xSet X") (a #"seq_of A N V")) #"w32_hasAt (seq_cons X A) mz Y -> Y = X"
+			(open 'Lid (list '(k v) (tr (sym (snd (fst 'anr))) `(mpbid (Lsyl (seq_consHead a) ,(fst (fst 'anr))) ,(snd 'anr))))))
+		(theorem F wrConsInj ((X Y A B N M V W class) (x #"xSet X") (y #"xSet Y") (a #"seq_of A N V") (b #"seq_of B M W")) #"seq_cons X A = seq_cons Y B -> X = Y /\ A = B"
+			`(iand (Lsyl (wrHeadIs y b) (mpbid (Lsyl wrHasInC Lid) (La1i (w32ex_consHead x a))))
+				,(tr '(La1i (Teqcom (ax_mp a w32ex_dropCons))) (tr 'wrDropOneC '(La1i (ax_mp b w32ex_dropCons))))))
+		(theorem F wrModuleE ((O M N class)) #"M = N -> (wb_module O M <-> wb_module O N)" (proof (by congr)))
+		(theorem F wrModuleOnce ((O M N class) (m1 #"xSet M") (n1 #"xSet N") (r #"wb_module O M")) #"wb_module O N -> M = N"
+			`(!! opsUse m (La1i m1) (!! opsUse n (La1i n1) ,(tr (sym 'anlr)
+						(tr `(Lsyl wb_moduleOnce (iand (mpbird (Lsyl wrModuleE anlr) (La1i r)) (mpbird (Lsyl wrModuleE anr) ,(up 2)))) 'anr)))))
+		(theorem F wrNilSeq () #"seq_of mz mz seq_univ" 'seq_emptySeq)
 ))

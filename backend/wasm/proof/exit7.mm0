@@ -1,5 +1,6 @@
 import "one-module.mm0";
 import "../../../model/wasm/wasm32/example/vec.mm0";
+import "../../../model/wasm/wasm32/file.mm0";
 
 -- The file: `x7_I` are its octets from I on, 16 in each definition
 def x7_496: class = $ seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_x mz mz) (seq_cons (wb_x mz wb_b) (seq_cons (wb_x mz wb_b) mz))))) $;
@@ -34,3 +35,24 @@ def x7_48: class = $ seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_
 def x7_32: class = $ seq_cons (wb_x u8 mz) (seq_cons (wb_x mz mz) (seq_cons (wb_x wb_7 wb_f) (seq_cons (wb_x wb_6 mz) (seq_cons (wb_x u8 u1) (seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_x mz mz) (seq_cons (wb_x wb_7 wb_f) (seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_x mz mz) (seq_cons (wb_x wb_6 mz) x7_48))))))))))))))) $;
 def x7_16: class = $ seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_x mz mz) (seq_cons (wb_x wb_6 mz) (seq_cons (wb_x u8 u4) (seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_x mz mz) (seq_cons (wb_x wb_7 wb_f) (seq_cons (wb_x wb_7 wb_f) (seq_cons (wb_x wb_7 wb_f) (seq_cons (wb_x wb_7 wb_f) (seq_cons (wb_x u8 u1) (seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) x7_32))))))))))))))) $;
 def x7_0: class = $ seq_cons (wb_x mz mz) (seq_cons (wb_x wb_6 u1) (seq_cons (wb_x wb_7 wb_3) (seq_cons (wb_x wb_6 wb_d) (seq_cons (wb_x mz u1) (seq_cons (wb_x mz mz) (seq_cons (wb_x mz mz) (seq_cons (wb_x mz mz) (seq_cons (wb_x mz u1) (seq_cons (wb_x wb_b u8) (seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_x u8 mz) (seq_cons (wb_x mz mz) (seq_cons (wb_x u8 u4) (seq_cons (wb_x u8 mz) x7_16))))))))))))))) $;
+def exit7_file: class = $ x7_0 $;
+
+--| The module of the file. Its functions: 3 imports, `_start`, one that never returns, and the program
+def exit7_types: class = $
+  seq_cons (w32_sig (seq_cons u20 (seq_cons u20 (seq_cons u20 (seq_cons u20 mz)))) (seq_cons u20 mz))
+    (seq_cons (w32_sig (seq_cons u20 mz) mz) (seq_cons (w32_sig mz mz) (seq_cons (w32_sig (seq_cons u40 mz) mz) mz))) $;
+def exit7_start: class = $ w32_defined u2 (seq_rep u40 u1000) (seq_cons (w32_const u40 mz) (seq_cons (w32_returnCall wb_5) mz)) $;
+def exit7_hang: class = $ w32_defined u2 (seq_rep u40 u1000) (seq_cons (w32_returnCall u4) mz) $;
+def exit7_main: class = $ w32_defined wb_3 (seq_rep u40 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))
+  (seq_cons (w32_const u40 wb_7) (seq_cons (w32_localSet u1) (seq_cons (w32_localGet u1)
+    (seq_cons (w32_const u40 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))) (seq_cons (w32_relop w32_op_lt_u u40)
+      (seq_cons (w32_if (w32_sig mz mz) (seq_cons (w32_localGet u1) (seq_cons w32_wrap (seq_cons (w32_call u2) mz))) (seq_cons (w32_returnCall u4) mz)) mz)))))) $;
+def exit7_functions (F G: class): class = $
+  seq_cons (w32_import wp1_module wp1_read mz) (seq_cons (w32_import wp1_module wp1_write mz) (seq_cons (w32_import wp1_module wp1_exit u1)
+    (seq_cons F (seq_cons G (seq_cons exit7_main mz))))) $;
+def exit7_with (F G: class): class = $ w32_module exit7_types (exit7_functions F G) (w32_some u4) (w32_limits u10 u10000) mz
+  (seq_cons (w32_segment u1 (seq_cons (w32_some wb_3) (seq_cons (w32_some u4) (seq_cons (w32_some wb_5) mz)))) mz) mz
+  (seq_cons (w32_export wp1_memory u2 mz) (seq_cons (w32_export wp1_start mz wb_3) mz)) mz $;
+theorem exit7_read: $ wb_module exit7_file (exit7_with exit7_start exit7_hang) $;
+--| The same module with 2 functions of 1 type exchanged is not the module of the file
+theorem exit7_exchanged: $ ~ wb_module exit7_file (exit7_with exit7_hang exit7_start) $;

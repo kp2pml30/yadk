@@ -5,14 +5,17 @@
 		(core mm1)
 		(frontend sx text terms)
 		(only (core form) def-text)
+		(only (frontend lisp source machine) flat)
 		(only (logic word lia) lia-add lia-mul)
 		(only (backend wasm proof items) add sm spares literal hex)
 		(only (backend wasm proof reads) cong)
-		(prefix (only (backend wasm proof reads) F) backend/wasm/proof/reads:))
+		(prefix (only (backend wasm proof reads) F) backend/wasm/proof/reads:)
+		(prefix (only (model wasm wasm32 file) F) model/wasm/wasm32/file:))
 	(export F)
 	(begin
 		(define F (unit "backend/wasm/proof/exit7"))
 		(import-unit F backend/wasm/proof/reads:F)
+		(import-unit F model/wasm/wasm32/file:F)
 
 		(define rows
 			'(
@@ -305,4 +308,116 @@
 		(define-values (F sections)
 			(let loop ((u F) (i 8) (ks (list functype import index table mem export elem entry)) (l '()))
 				(if (null? ks) (values u (reverse l)) (let ((r (section u i (car ks)))) (loop (car r) (cadr r) (cdr ks) (cons (cons i (cdr r)) l))))))
+
+		# -- The module
+		(def F exit7_file () class #"x7_0")
+		(def F exit7_types () class (flat #"seq_cons (w32_sig (seq_cons u20 (seq_cons u20 (seq_cons u20 (seq_cons u20 mz)))) (seq_cons u20 mz))
+				(seq_cons (w32_sig (seq_cons u20 mz) mz) (seq_cons (w32_sig mz mz) (seq_cons (w32_sig (seq_cons u40 mz) mz) mz)))"))
+		(def F exit7_start () class #"w32_defined u2 (seq_rep u40 u1000) (seq_cons (w32_const u40 mz) (seq_cons (w32_returnCall wb_5) mz))")
+		(def F exit7_hang () class #"w32_defined u2 (seq_rep u40 u1000) (seq_cons (w32_returnCall u4) mz)")
+		(def F exit7_main () class (flat #"w32_defined wb_3 (seq_rep u40 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))
+				(seq_cons (w32_const u40 wb_7) (seq_cons (w32_localSet u1) (seq_cons (w32_localGet u1)
+				(seq_cons (w32_const u40 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))) (seq_cons (w32_relop w32_op_lt_u u40)
+				(seq_cons (w32_if (w32_sig mz mz) (seq_cons (w32_localGet u1) (seq_cons w32_wrap (seq_cons (w32_call u2) mz))) (seq_cons (w32_returnCall u4) mz)) mz))))))"))
+		(def F exit7_functions ((F G class)) class (flat #"seq_cons (w32_import wp1_module wp1_read mz) (seq_cons (w32_import wp1_module wp1_write mz) (seq_cons (w32_import wp1_module wp1_exit u1)
+				(seq_cons F (seq_cons G (seq_cons exit7_main mz)))))"))
+		(def F exit7_with ((F G class)) class (flat #"w32_module exit7_types (exit7_functions F G) (w32_some u4) (w32_limits u10 u10000) mz
+				(seq_cons (w32_segment u1 (seq_cons (w32_some wb_3) (seq_cons (w32_some u4) (seq_cons (w32_some wb_5) mz)))) mz) mz
+				(seq_cons (w32_export wp1_memory u2 mz) (seq_cons (w32_export wp1_start mz wb_3) mz)) mz"))
+		(define (seq-of set) (if (eq? (car set) 'woSetCons) `(w32ex_consSeq ,(cadr set) ,(seq-of (caddr set))) 'wrNilSeq))
+		(define (nth k) (list-ref sections k))
+		(define (sec-text k) (caddr (nth k)))
+		(define (sec-set k) (cadddr (nth k)))
+		(define (sec-parts k) (car (cddddr (nth k))))
+		(define (sec-name k) (sm "x7sec" (car (nth k))))
+
+		# the preamble
+		(define F
+			(fold (λ (u k)
+					(add u (sm "x7drop" k) '() (str "seq_drop x7_0 " (literal k) " = " (T k))
+						(if (= k 1) `(ax_mp ,(S 1) w32ex_dropCons) `(wrDropNext ,(nat (- k 1)) ,(sm "x7drop" (- k 1)) ,(suc (- k 1)) ,(S k)))))
+				F (iota 1 1 9)))
+		(define F (add F 'x7rep0 '() "seq_rep mz mz = mz" 'ws_repZero))
+		(define F
+			(fold (λ (u k)
+					(add u (sm "x7rep" k) '() (str "seq_rep mz " (literal k) " = " (foldr (λ (_ t) (str "(seq_cons mz " t ")")) "mz" (iota 0 1 k)))
+						`(wrRepNext ,(nat (- k 1)) ,(suc (- k 1)) ,(sm "x7rep" (- k 1)))))
+				F (iota 1 1 4)))
+		(define (plain-octet i) (let ((n (octet i))) (if (< n 2) (literal n) (hex n))))
+		(define F
+			(fold (λ (u i)
+					(let ((tail (λ (end from) (foldr (λ (i t) (str "(seq_cons " (plain-octet i) " " t ")")) end (iota from 1 (if (equal? end "mz") 8 5)))))
+							(next `(wrTakeNext ,(S (+ i 1)) ,(nat (- 7 i)) ,(suc (- 7 i)) ,(if (< (octet i) 2) (sm "x7e" (octet i)) 'mEqId) ,(sm "x7take" (+ i 1)))))
+						(add u (sm "x7take" i) '() (str "seq_take " (T i) " " (literal (- 8 i)) " = " (tail (if (< i 6) "(seq_rep mz wb_3)" "mz") i))
+							(if (= i 5) `(Teqtr ,next (Teqcom x7rep3)) next))))
+				(add F 'x7take8 '() (str "seq_take " (T 8) " mz = mz") 'ws_takeZero)
+				(reverse (iota 0 1 8))))
+		(theorem F x7preamble () #"seq_take exit7_file u8 = wb_preamble" 'x7take0)
+
+		# the functions behind the imports
+		(define (part-text p) (caddr p))
+		(define (part-set p) (cadddr p))
+		(define (cons-text ps) (foldr (λ (p t) (str "(seq_cons " p " " t ")")) "mz" ps))
+		(define (cons-set ps) (foldr (λ (p t) `(woSetCons ,p ,t)) (num-set 0) ps))
+		# of each: type, locals and body, each as a text and a set
+		(define defined
+			(map (λ (both) (append (list (part-text (car both)) (part-set (car both))) (list-tail (cdr both) 5))) (zip cons (sec-parts 2) (sec-parts 7))))
+		(define (defined-text d) (str "(w32_defined " (car d) " " (caddr d) " " (list-ref d 4) ")"))
+		(define (defined-set d) `(xSetP ,(num-set 1) (xSetP ,(cadr d) (xSetP ,(cadddr d) ,(list-ref d 5)))))
+		(define later (cons-text (map defined-text defined)))
+		(define later-set (cons-set (map defined-set defined)))
+		(define F
+			(let loop ((ds defined) (k 0))
+				(if (null? ds)
+					(add F (sm "x7fns" k) '() "wb_funcs mz mz = mz" (with-dummies (d1 d2 d3) 'wrFuncsNil))
+					(let ((types (map cadr ds)) (d (car ds)) (code-sets (map (λ (d) `(xSetP ,(cadddr d) ,(list-ref d 5))) ds)))
+						(add (loop (cdr ds) (+ k 1)) (sm "x7fns" k) '()
+							(str "wb_funcs " (cons-text (map car ds)) " " (cons-text (map (λ (d) (str "(pr " (caddr d) " " (list-ref d 4) ")")) ds))
+								" = " (cons-text (map defined-text ds)))
+							`(Teqtr (wrFuncs ,(cadr d) ,(cadddr d) ,(list-ref d 5) ,(seq-of (cons-set (cdr types))) ,(seq-of (cons-set (cdr code-sets))))
+								(ax_mp (iani mEqId ,(sm "x7fns" (+ k 1))) woConsC)))))))
+		(define F
+			(let loop ((is (sec-parts 1)) (k 0))
+				(if (null? is)
+					(add F (sm "x7cat" k) '() (str "w32_cat mz " later " = " later) `(ax_mp ,(seq-of later-set) ws_appEmptyL))
+					(add (loop (cdr is) (+ k 1)) (sm "x7cat" k) '()
+						(str "w32_cat " (cons-text (map part-text is)) " " later " = " (foldr (λ (p t) (str "(seq_cons " p " " t ")")) later (map part-text is)))
+						`(Teqtr (wrCatNext ,(part-set (car is)) ,(seq-of (cons-set (map part-set (cdr is)))) ,(seq-of later-set))
+							(ax_mp (iani mEqId ,(sm "x7cat" (+ k 1))) woConsC))))))
+		(define F
+			(add F 'x7all '() (str "w32_cat " (sec-text 1) " (wb_funcs " (sec-text 2) " " (sec-text 7) ") = exit7_functions exit7_start exit7_hang")
+				`(Teqtr (ax_mp (iani mEqId x7fns0) woCatC) x7cat0)))
+
+		(define functions-set (foldr (λ (p t) `(woSetCons ,(part-set p) ,t)) later-set (sec-parts 1)))
+		(define (module-tail)
+			(let ((none (num-set 0)))
+				`(xSetP (xSetP ,none ,(part-set (car (sec-parts 3)))) (xSetP (xSetP ,(part-set (car (sec-parts 4))) ,(num-set 65536))
+						(xSetP ,none (xSetP ,(sec-set 6) (xSetP ,none (xSetP ,(sec-set 5) ,none))))))))
+		(define (module-set functions) `(xSetP ,(sec-set 0) (xSetP ,functions ,(module-tail))))
+		(theorem F pub exit7_read () #"wb_module exit7_file (exit7_with exit7_start exit7_hang)"
+			(with-dummies ,(spares 6)
+				(let ((single (λ (k) `(wrSecC mEqId (w32ex_consOne ,(part-set (car (sec-parts k)))) ,(sec-name k)))) (end (λ (k) (H (cadr (nth k))))))
+					`(ax_mp
+						,(fold (λ (p q) (list 'iani p q)) '(iani (wrBytesOf x7s0) x7preamble)
+							`((wrSecC (Teqcom x7drop8) mEqId ,(sec-name 0)) ,(sec-name 1) ,(sec-name 2) ,(single 3) ,(single 4) ,(sec-name 5) ,(sec-name 6) ,(sec-name 7)
+								(wrSameLen ,(seq-of (sec-set 2)) ,(seq-of (sec-set 7))) (ax_mp (Teqcom x7all) x7cmodule)))
+						(wrModule ,(sec-set 0) ,(sec-set 1) ,(sec-set 2) ,(part-set (car (sec-parts 3))) ,(part-set (car (sec-parts 4))) ,(sec-set 5) ,(sec-set 6) ,(sec-set 7)
+							,(end 0) ,(end 1) ,(end 2) ,(end 3) ,(end 4) ,(end 5) ,(end 6) ,(H 0) ,(module-set functions-set))))))
+		# from the equality P of 2 pairs or vectors, whose sets are A and B, that of the tails and of the heads
+		(define (split a b p)
+			(if (eq? (car a) 'xSetP)
+				`(xInjD ,(cadr a) ,(caddr a) ,(cadr b) ,(caddr b) ,p)
+				`(Lsyl (wrConsInj ,(cadr a) ,(cadr b) ,(seq-of (caddr a)) ,(seq-of (caddr b))) ,p)))
+		(define (into path a b p)
+			(if (null? path) p
+				(let ((s (split a b p)) (part (if (eq? (car path) 'head) cadr caddr)))
+					(into (cdr path) (part a) (part b) (if (eq? (car path) 'head) (fst s) (snd s))))))
+		(define exchanged-set
+			(foldr (λ (p t) `(woSetCons ,(part-set p) ,t))
+				(let ((s (map defined-set defined))) (cons-set (cons (cadr s) (cons (car s) (cddr s)))))
+				(sec-parts 1)))
+		# the first instructions of the 2 functions are a constant and a call
+		(theorem F pub exit7_exchanged () #"~ wb_module exit7_file (exit7_with exit7_hang exit7_start)"
+			(let ((a (module-set functions-set)) (b (module-set exchanged-set)))
+				`(mt ,(into '(tail head tail tail tail head tail tail tail head head) a b `(wrModuleOnce ,a ,b exit7_read)) ,(ne 0 4))))
 ))
