@@ -120,6 +120,17 @@
 			(named `(Lmpd anl (!! opsElim m (exp ,(mps 'abp_winRead (pth 'anl 'anr 'anl) (pth 'anl 'anr 'anr 'anl 'anl) eight (pth 'anl 'anr 'anr 'anl 'anr)
 				`(mpbird (noteqd (Lsyl word_ltCongL (Lsyl anr anr))) ,(pth 'anl 'anr 'anr 'anr)) '(Lsyl anl anr)))))))
 
+		# --The page
+		(define page-size `(La1i ,(bkM-nat #x10000)))
+		(theorem F pub cgu_heldPage ((B U class)) #"cgu_held B (pAdd B u10000) U /\ pNat B -> mem_raw_readable U B u10000"
+			(named `(Lmpd anl (!! opsElim m (exp ,(mps 'abp_winRead 'anlr 'anlr page-size '(Lsyl cgu_notSelf anlr)
+				`(mpbird (noteqd (Lsyl word_ltCongL (Lsyl anr anr))) (Lsyl cgu_notSelf (sylc pAddNat anlr ,page-size))) '(Lsyl anl anr)))))))
+		(theorem F pub cgu_keptPage ((W V B O P T E class)) #"cgm_kept W V O P T E mz mz /\ cgm_sides B O P T E -> mem_raw_readable W B u10000 -> mem_raw_readable V B u10000"
+			(let* ((nats (λ path (apply pth (append '(anr anl) path)))) (b-nat (nats 'anl 'anl)) (next (λ (s) (pth 'anr 'anr 'anl 'anr s))))
+				`(bi2d (Lsyl cgu_readC (Lsyl cgu_sliceSame (Lsyl cgu_keptSame (iand anl (iand
+					(iand (iand (iand ,(nats 'anl 'anr) ,(nats 'anr)) (iand ,zero ,zero)) (iand ,b-nat ,page-size))
+					(iand (iand (orrd ,(next 'anl)) (orrd ,(next 'anr))) (orld (Lsyl cgu_clear0_ ,b-nat)))))))))))
+
 		# --Tuples whose output has such places
 		(def F cgu_tuples ((V T G class) (dummy u r set)) class #"relationClass u r (pr u r e. V /\ cgu_held T G u)")
 		(define F (congr-lemmas F '((cgu_held 3 #t))))
