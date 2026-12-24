@@ -1,4 +1,4 @@
-import "ranks.mm0";
+import "chain.mm0";
 import "loops.mm0";
 import "copy.mm0";
 --| How many of the types `S` are `any`, and how many are not
@@ -8,7 +8,6 @@ def cgv_numOther (S: class): class = $ natv (cg_count sx_False S) $;
 def cgv_target (P L S H F K: class): wff = $ cgr_values P L (yod_ty S) H /\
   (cgv_ranks cgr_isAny (yod_ty S) F mz mz (natv (list_len S)) (cgv_numAny S) /\
     cgv_ranks cgr_notAny (yod_ty S) K mz mz (natv (list_len S)) (cgv_numOther S)) $;
-def cgv_blockWord (P L I W: class) (.s .j: set): wff = $ (E. s E. j pr I (pr s j) e. P) /\ (pr I W e. L /\ yb_bits u40 W) $;
 --| The first words of the page `B` behind that at `B`: the counts `R` and `K` that are asked for, the octets of the `O` roots, then for
 --| both targets the word of the block that loads, and where its `any`s and all else are behind the first root. `N` and `V` are the
 --| numbers of the first target. Last the words `C1` and `C2` of the targets
