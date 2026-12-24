@@ -195,4 +195,40 @@
 							,(snd 'anr))))))
 		(theorem F pub lz_bufPut ((M A N D W K class)) #"skm_buf M A N D /\ (bytes_seq W K /\ ~ paLT N (pAdd (x_len D) K)) -> skm_buf (seq_write M (pAdd A (x_len D)) W K) A N (io_cat D W) /\ x_len (io_cat D W) = pAdd (x_len D) K"
 			`(!! lzBufPut ,@qs))
+		(theorem F lzSizeNat ((K class)) #"mem_raw_size K -> pNat K"
+			`(eori (mpbird bNatCong (La1i ,(bkM-nat 1))) (mpbird bNatCong (La1i ,(bkM-nat 8)))))
+		(theorem F lzBitsNat ((N X class)) #"yb_bits N X -> pNat X" (pth 'anr 'anl))
+		(theorem F lzWordSeq ((K X class) (bound y set)) #"mem_raw_size K /\ yb_bits (pMul u8 K) X -> bytes_seq (mem_raw_le K X) K"
+			`(!! opsUseNat y (Lsyl lzBitsNat anr) (Lsyl xLeSeq (iand (iand (Lsyl lzSizeNat (Lsyl anl anl)) ,(fst 'anr)) ,(snd 'anr)))))
+		(define stored #"(mem_raw_storeRel M W K X e /\ (skm_buf e A N (io_cat D (mem_raw_le K X)) /\ x_len (io_cat D (mem_raw_le K X)) = pAdd L K))")
+		(theorem F lzStoreSome ((M A K X class) (bound m e set)) #"(xSet M /\ pNat A) /\ (mem_raw_writable M A K /\ (mem_raw_size K /\ yb_bits (pMul u8 K) X)) -> E. e mem_raw_storeRel M A K X e"
+			(let ((names '((m . (Lsyl anr anl)))))
+				`(!! opsUse m (Lsyl anl anl) ,(map-ex '(e)
+					`(Lmpd (iand (iand ,(pth (up 1) 'anr 'anr 'anl) ,(renamed '((m . anr)) (λ (lf rl eq) (rl '(mem_raw_writable m A K) (pth (up 1) 'anr 'anl)))))
+							,(pth (up 1) 'anr 'anr 'anr))
+						(Lsyl (!! abp_storeSet e ,V) ,(pth (up 1) 'anl 'anr)))
+					(renamed names (λ (lf rl eq) (lf '(mem_raw_storeRel m A K X e) 'anr)))))))
+		(theorem F lzReadAtC ((M A B K class)) #"A = B -> (mem_raw_readable M A K <-> mem_raw_readable M B K)" (proof (by congr)))
+		(theorem F lzWriteAtC ((M A B S K class)) #"A = B -> seq_write M A S K = seq_write M B S K" (proof (by congr)))
+		(theorem F lzFitC ((N L K J class)) #"L = J -> (paLT N (pAdd L K) <-> paLT N (pAdd J K))" (proof (by congr)))
+		(theorem F lzEndC2 ((A L J class)) #"L = J -> pAdd A L = pAdd A J" (proof (by congr)))
+		(theorem F lzBufStore ((M A N D L W K X class) (bound e m i b t j k q y set))
+			(str #"((xSet M /\ skm_buf M A N D) /\ (x_len D = L /\ W = pAdd A L)) /\ ((mem_raw_size K /\ yb_bits (pMul u8 K) X) /\ ~ paLT N (pAdd L K)) -> E. e " stored)
+			(let*
+				((q (λ (d . steps) (apply pth (cons (up d) steps)))) (buf (λ (d p) `(Lsyl ,p ,(q d 'anl 'anl 'anr)))) (len (λ (d) (q d 'anl 'anr 'anl))))
+				(note `(mEqTrd ,(q 0 'anl 'anr 'anr) (Lsyl lzEndC2 (opsSym ,(len 0)))) (note `(mpbird (noteqd (Lsyl lzFitC ,(len 1))) ,(q 1 'anr 'anr))
+					(map-ex '(e)
+						`(Lsyl (!! lzStoreSome m e) (iand
+							(iand ,(q 2 'anl 'anl 'anl) (mpbird (Lsyl bNatCong ,(at 2 1)) (sylc pAddNat ,(buf 2 buf-a) (Lsyl bytes_nat ,(buf 2 buf-seq)))))
+							(iand
+								(mpbird (Lsyl lzReadAtC ,(at 2 1)) (Lsyl (!! skmReadPart ,@qs)
+									(iand (iand ,(buf 2 buf-a) (iand (iand (Lsyl bytes_nat ,(buf 2 buf-seq)) (Lsyl lzSizeNat ,(q 2 'anr 'anl 'anl))) (iand ,(buf 2 buf-n) anr))) ,(buf 2 buf-read))))
+								,(q 2 'anr 'anl))))
+						(let ((put `(Lsyl lz_bufPut (iand ,(q 3 'anl 'anl 'anr) (iand (Lsyl (!! lzWordSeq y) ,(q 3 'anr 'anl)) ,(at 3 2))))))
+							`(iand anr (iand
+								(mpbird (Lsyl skmBufC (mEqTrd ,(pth 'anr 'anr 'anr) (Lsyl lzWriteAtC ,(at 3 1)))) ,(fst put))
+								(mEqTrd ,(snd put) (Lsyl Taddeq1 ,(q 3 'anl 'anr 'anl)))))))))))
+		(theorem F pub lz_bufStore ((M A N D L W K X class) (bound e set))
+			(str #"((xSet M /\ skm_buf M A N D) /\ (x_len D = L /\ W = pAdd A L)) /\ ((mem_raw_size K /\ yb_bits (pMul u8 K) X) /\ ~ paLT N (pAdd L K)) -> E. e " stored)
+			`(!! lzBufStore e m ,@qs y))
 		))
