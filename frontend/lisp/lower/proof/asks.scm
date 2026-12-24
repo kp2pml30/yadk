@@ -42,9 +42,9 @@
 		(define (word n) (pS BV64 n))
 		(define (set-of env n v) `(ax_mp (iani ,env (iani ,n ,v)) skvSetSet))
 		(define (not-word t) `(La1i (xPairNe ,t)))
-		(theorem F pub lz_falseRuns ((I A O W P R Y C L N K J X class) (hN #"xSet N") (hK #"xSet K") (hJ #"xSet J") (hX #"xSet X"))
-			(flat #"((lz_hasStep I (ll_step A O W) /\ pNat N) /\ lz_oneName Y) /\ lz_runs I A O W P R Y C L (ms N) K J ->
-				lz_runs I A O W P R Y C L N (yb_let N (ll_isFalse X) K)
+		(theorem F pub lz_falseRuns ((U I T A O W P R Y C L N K J X class) (hN #"xSet N") (hK #"xSet K") (hJ #"xSet J") (hX #"xSet X"))
+			(flat #"((lz_follows I T (ll_step A O W) /\ pNat N) /\ lz_oneName Y) /\ lz_runs U I T P R Y C L (ms N) K J ->
+				lz_runs U I T P R Y C L N (yb_let N (ll_isFalse X) K)
 					(yb_let (ms (lz_free N)) (yb_const u40 mz) (yb_let (ms (ms (lz_free N))) (yo_readOctets u8 (lz_free X) (ms (lz_free N)))
 						(yb_let (ms (lz_free N)) (yb_const u40 (Tb1 (Tb0 (Tb1 u1)))) (yb_let (lz_free N) (yb_eq (ms (ms (lz_free N))) (ms (lz_free N))) J))))")
 			(let* ((base (λ (d p) `(Lsyl ,p ,(up d)))) (nat (λ (d) (base d (pth 'anl 'anl 'anl 'anr)))) (one (λ (d) (base d (pth 'anl 'anl 'anr))))

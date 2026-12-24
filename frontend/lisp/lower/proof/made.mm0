@@ -9,4 +9,4 @@ def lz_whole (R B S D: class) (.p .x: set): wff = $ A. p (paLT p R -> E. x skv_i
 --| When the new object is whole, all that holds between 2 blocks holds again
 theorem lz_newStore (H G R B S D: class) (o: set): $ ((lz_storeOnce H /\ lz_storeOk H) /\ (lz_newIn H G o /\ pNat o)) /\
     (skv_obj G o R B S D /\ lz_whole R B S D) -> lz_storeOnce G /\ lz_storeOk G $;
-theorem lz_worldKeep (Y C L H G M Z: class): $ (lz_world Y C L H M Z /\ lz_grows H G) /\ (lz_storeOnce G /\ lz_storeOk G) -> lz_world Y C L G M Z $;
+theorem lz_worldKeep (U Y C L H G M Z: class): $ (lz_world U Y C L H M Z /\ lz_grows H G) /\ (lz_storeOnce G /\ lz_storeOk G) -> lz_world U Y C L G M Z $;
