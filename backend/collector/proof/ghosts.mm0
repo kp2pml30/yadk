@@ -1,11 +1,11 @@
-import "opsim.mm0";
-import "envs.mm0";
+import "forget.mm0";
+import "../../object/proof/step.mm0";
 --| What the program `P` needs to be at a `ref_new` of `x` slots and `y` octets, with the bodies `k` and `l` of its targets
 def cgh_asks (P: class) (g r b u a c d x y k l .o: set): wff = $
   ((yb_at g r (yb_bv u40) x /\ yb_at g b (yb_bv u40) y) /\ (pNat x /\ pNat y)) /\
     (((yb_argsOk g a /\ ~ E. o pr u1 o e. a) /\ yo_enters P u (yo_newArgs g a mz) k) /\ (yb_argsOk g d /\ yo_enters P c (yb_args g d) l)) $;
 --| To the arguments of a target, for any memory `q` of the ghost
-theorem cgh_nearArgs (A W V: class) (h m g i n t a q: set): $ cgf_near A W h m g i n t /\ obl_split q m V ->
+theorem cgh_nearArgs (A W V: class) (h m g i n t a q: set): $ (cgf_near A W h m g i n t /\ yb_argsOk g a) /\ obl_split q m V ->
   cgf_near A V h m (yb_args g a) i q (yb_args t a) $;
 --| To the store `j` after a collection, by the names `f`
 theorem cgh_nearMoved (A W V: class) (h m g i n t f j s q: set): $ (cgf_near A W h m g i n t /\ (cgf_heap f i j /\ cgf_env f t s)) /\ obl_split q m V ->
