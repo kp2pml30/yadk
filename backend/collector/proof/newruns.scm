@@ -297,7 +297,7 @@
 					`(mpbid (Lsyl obl_natC anrr) (sylc pAddNat (Lsyl pSuccNat ,(fst ns)) ,(snd ns))))))))
 		(theorem F cgv_sizesE ((X Y class) (v p j w set) (bound c0 k0 set)) (str "cgn_sizes v X Y p j w -> E. c0 E. k0 (" (nums "X" "Y") #" /\ " (none-of "X" "Y") ")")
 			(let* ((of (λ path (apply pth (cons (up 2) path)))) (round (λ path (apply pth (append '(anlr anl) path)))) (region (λ path (apply pth (append '(anlr anr) path))))
-					(k-nat 'anrl) (c-is 'anrr) (w-bits '(Lsyl obl_bitsWord Lid)))
+					(k-nat 'anrl) (c-is 'anrr))
 				(named (keeps '(c0) (pth 'anr 'anl) (keeps '(k0) (pth 'anr 'anl 'anl)
 					`(iand
 						(iand
