@@ -54,7 +54,7 @@ def abl_asks (G O R: class) {.f .a .n .u .p .c: set}: wff = $
   E. f E. a E. n E. u E. p E. c (
     (O = linux_amd64_read f a n /\ x_reg R x_rax = mz \/ O = linux_amd64_write f a n /\ x_reg R x_rax = u1) /\
     (((yb_at G f (yb_bv u40) u /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\
-      ((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ x_reg R x_rdx = c))) \/
+      ((x_reg R x_rdi = u /\ x_reg R x_rsi = p) /\ (x_reg R x_rdx = c /\ x_word c)))) \/
   E. n E. c ((O = linux_amd64_mmap n /\ yb_at G n (yb_bv u40) c) /\ ((x_reg R x_rax = Tb1 u4 /\ elf_mmapAsk R) /\ x_reg R x_rsi = c)) $;
 --| It is the op of `let X = F` before the body `J`, whose code lies behind it, after the move of the result from rax to the
 --| register `D` of `X`. `S` says where the other names are already, none in r11, and `E` has the widths of all
