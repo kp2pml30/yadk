@@ -3,7 +3,7 @@ import "../../../frontend/sx/text/reader.mm0";
 import "../../../frontend/sx/source/dec.mm0";
 import "../../../frontend/sx/baseline/proof/correct.mm0";
 import "../../../backend/object/proof/correct.mm0";
-import "image.mm0";
+import "../../../backend/amd64-baseline/proof/correct.mm0";
 --| When the SX compiler gives the octets `O` for the text `I`, then `I` has a reading by the grammar, all of its readings are the
 --| 1 program `p`, and each history of events of the ELF `O` is one that `p` allows. So every octet that it writes to stdout
 --| belongs to the output, which is the list of numbers in the 'ok of main on the octets of stdin, each modulo 256. Exit 0 says
@@ -15,4 +15,4 @@ import "image.mm0";
 theorem sxv_correct (I O: class) {d p: set}:
   $ sx_isList abs_byte I -> sxv_main I = sx_ok O -> E. p (
     (E. d (sxt_text (sxd_bytes I) d /\ ex_program d = sx_Some p) /\ A. d (sxt_text (sxd_bytes I) d -> ex_program d = sx_Some p)) /\
-    refines (elf_traces (sxd_bytes O)) (sxm_traces (srd_prog p))) $;
+    refines (elf_regTraces (sxd_bytes O)) (sxm_traces (srd_prog p))) $;

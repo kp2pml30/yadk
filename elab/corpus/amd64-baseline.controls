@@ -21,6 +21,16 @@
 			"pr b w e. L -> ~ w = mz /\\ paLT w u10)"
 		],
 		[
+			"halts-means-endless",
+			"x = pr a mz -> ~ run_endless (yl_held S H) x",
+			"x = pr a mz -> run_endless (yl_held S H) x"
+		],
+		[
+			"any-file-ends",
+			"theorem abl_halts (C B O H: class) {l: set} (nil: $ mz e. H $):\n  $ ((sx_isList sxt_BBlock B /\\ bl_image B = sx_Some O)",
+			"theorem abl_halts (C B O H: class) {l: set} (nil: $ mz e. H $):\n  $ ((sx_isList sxt_BBlock B /\\ sx_isList sxt_Nat O)"
+		],
+		[
 			"modrm-registers-swapped",
 			"(J = a64_gpr h l /\\ B = a64_gpr g m)",
 			"(J = a64_gpr g m /\\ B = a64_gpr h l)"

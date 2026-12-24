@@ -594,9 +594,9 @@
 						(let ((status (if (opt run 'variants) (check-variants sys f run) (check-file sys f run))))
 							(if memo
 								(let ((cache (make-cache (sys-fs sys) memo)))
-									(cache-sweep cache '(("elab" "unit") ("elab" "source") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB")
+									(cache-sweep cache '(("elab" "unit") ("elab" "source") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB" #f)
 									# of their own limit, so that a large program evicts no unit
-									(cache-sweep cache (list theorem-entries) "YA_ELAB_CACHE_MIB")))
+									(cache-sweep cache (list theorem-entries) "YA_ELAB_CACHE_MIB" #f)))
 							status)))))
 
 		# (define main (proof-main F))

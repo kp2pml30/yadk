@@ -1,6 +1,7 @@
 /* Best-effort collection of named cache namespaces. Never follow links inside the cache. */
 #include <dirent.h>
 #include <sys/file.h>
+#include <sys/statvfs.h>
 
 struct cache_file {
    int root;
@@ -112,10 +113,21 @@ static time_t cache_live(int root, int *lock) {
    /* a hit within the hour of its last use does not touch the entry */
    return fstat(*lock, &st) ? 1 : st.st_mtime - 3600;
 }
-/* spec = (limit-MiB namespace ...); each namespace is a list of path components. This process holds nothing after it. */
+/* 1/4 of what the disk of dir has for a cache, what it takes now included, but at most 32 GiB */
+static uint64_t cache_share(int dir, uint64_t used) {
+   const uint64_t most = (uint64_t)32 << 30;
+   struct statvfs st;
+   if (fstatvfs(dir, &st)) return most;
+   uint64_t share = (st.f_bavail * (uint64_t)st.f_frsize + used) / 4;
+   return share < most ? share : most;
+}
+/* spec = (limit-MiB namespace ...), #false for cache_share; each namespace is a list of path components. This process holds
+   nothing after it. Entries deleted within a day of their last use are reported to stderr. */
 static word sweep_cache(const char *path, word spec) {
-   if (!pairp(spec) || !fixnump(G(spec, 1))) return IFALSE;
-   uint64_t limit = immval(G(spec, 1)) * (uint64_t)1048576;
+   if (!pairp(spec) || (!fixnump(G(spec, 1)) && G(spec, 1) != IFALSE)) return IFALSE;
+   int share = G(spec, 1) == IFALSE;
+   /* a share changes with the disk, which is no reason to sweep: its counter has 1 mark for all */
+   uint64_t limit = share ? UINT64_MAX : immval(G(spec, 1)) * (uint64_t)1048576;
    if (cache_held >= 0) close(cache_held);
    cache_held = -1;
    int base = cache_dir(AT_FDCWD, path), roots[16], locks[16], n = 0;
@@ -141,7 +153,11 @@ static word sweep_cache(const char *path, word spec) {
       if (scan >= 0) cache_scan(&fs, n, scan, prefix, 0);
       n++;
    }
+   if (share) limit = cache_share(base, fs.bytes);
+   size_t recent = 0;
+   uint64_t recent_bytes = 0;
    if (fs.bytes > limit) {
+      time_t now = time(NULL);
       qsort(fs.v, fs.n, sizeof(*fs.v), cache_oldest);
       for (size_t i = 0; i < fs.n && fs.bytes > limit; i++) {
          struct cache_file *f = &fs.v[i];
@@ -159,11 +175,19 @@ static word sweep_cache(const char *path, word spec) {
             fd = -1;
          }
          if (fd >= 0) {
-            if (!unlinkat(fd, f->name, 0) || errno == ENOENT) fs.bytes -= f->bytes;
+            int gone = !unlinkat(fd, f->name, 0);
+            if (gone && difftime(now, f->used.tv_sec) < 86400) {
+               recent++;
+               recent_bytes += f->bytes;
+            }
+            if (gone || errno == ENOENT) fs.bytes -= f->bytes;
             close(fd);
          }
       }
    }
+   if (recent)
+      fprintf(stderr, "cache %s: over its limit of %llu MiB, so %zu entries of the last day are gone, %llu KiB\n", path,
+         (unsigned long long)(limit >> 20), recent, (unsigned long long)(recent_bytes >> 10));
    free(fs.v);
    while (n) {
       close(roots[--n]);

@@ -27,8 +27,8 @@
 		],
 		[
 			"refines-swapped",
-			"refines (elf_traces b) (sxm_traces (srd_prog q))",
-			"refines (sxm_traces (srd_prog q)) (elf_traces b)"
+			"refines (elf_regTraces b) (sxm_traces (srd_prog q))",
+			"refines (sxm_traces (srd_prog q)) (elf_regTraces b)"
 		]
 	],
 	"source": [

@@ -2,7 +2,7 @@ import "../../../../frontend/sx/text/export/read.mm0";
 import "../../../../frontend/sx/text/export/program.mm0";
 import "../../../../frontend/sx/baseline/export/stack.mm0";
 import "../../../../backend/object/proof/export/lower.mm0";
-import "../../../../backend/amd64-bootstrap/proof/export/image.mm0";
+import "../../../../backend/amd64-baseline/proof/export/image.mm0";
 import "../yair.mm0";
 def sxr_Result (.i: set) (.y: set) (.a: set): class = $ relationClass i y (y = sx_err \/ E. a (sx_isList sxt_Nat a /\ y = sx_ok a)) $;
 def sx_isResult (X: class): wff = $ sx_ind sxr_Result X $;
@@ -28,7 +28,7 @@ theorem sxv_main__3Set (X1: class): $ ws_isSet X1 -> ws_isSet (sxv_main__3 X1) $
 def sxv_main__4 (X1: class): class = $ ol_program (sx_arg1 (sxv_main__3 X1)) $;
 theorem sxv_main__4Eq (X1: class) (Y1: class): $ X1 = Y1 -> sxv_main__4 X1 = sxv_main__4 Y1 $;
 theorem sxv_main__4Set (X1: class): $ ws_isSet X1 -> ws_isSet (sxv_main__4 X1) $;
-def sxv_main__5 (X1: class): class = $ ab_image (sx_arg1 (sxv_main__4 X1)) $;
+def sxv_main__5 (X1: class): class = $ bl_image (sx_arg1 (sxv_main__4 X1)) $;
 theorem sxv_main__5Eq (X1: class) (Y1: class): $ X1 = Y1 -> sxv_main__5 X1 = sxv_main__5 Y1 $;
 theorem sxv_main__5Set (X1: class): $ ws_isSet X1 -> ws_isSet (sxv_main__5 X1) $;
 def sxv_main (X1: class): class = $ ws_if (sx_head (sxv_main__1 X1) = sym_Some) (ws_if (sx_head (sxv_main__2 X1) = sym_Some) (ws_if (sx_head (sxv_main__3 X1) = sym_Some) (ws_if (sx_head (sxv_main__4 X1) = sym_Some) (ws_if (sx_head (sxv_main__5 X1) = sym_Some) (sx_ok (sx_arg1 (sxv_main__5 X1))) sx_err) sx_err) sx_err) sx_err) sx_err $;

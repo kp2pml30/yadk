@@ -340,12 +340,9 @@
 
 		# whether term p has fewer than n nodes
 		(define (small? p n)
-			(let loop ((ps (list p)) (n n))
-				(cond
-					((null? ps) #t)
-					((<= n 0) #f)
-					((pair? (car ps)) (loop (append (car ps) (cdr ps)) (- n 1)))
-					(else (loop (cdr ps) n)))))
+			# n less the nodes of p, at least 0
+			(define (less n p) (if (and (pair? p) (> n 0)) (fold less (- n 1) p) n))
+			(> (less n p) 0))
 
 		# a value of fewer nodes stays a term, a batch of steps over it proved without a def
 		(define value-inline 24)
