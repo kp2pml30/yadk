@@ -1,0 +1,10 @@
+import "function.mm0";
+import "infinity/identify.mm0";
+import "../zf/levels.mm0";
+--| A set with `z` that the steps `R` do not leave
+def orbClosed (Z: set) (R: class) (.v .w: set): wff = $ A. v A. w (v es. Z -> iterEdge v w R -> w es. Z) $;
+theorem orbit (z: set) (R: class) {Z: set}: $ rightUnique R -> E. Z (z es. Z /\ orbClosed Z R) $;
+def orbTrans (T .y .u: set): wff = $ A. y A. u (y es. T -> u es. y -> u es. T) $;
+theorem transitiveSet (z: set) {T: set}: $ E. T (z es. T /\ orbTrans T) $;
+--| By foundation each set is in a level
+theorem levelEvery (z: set) {s: set}: $ E. s (lvLevel s /\ z es. s) $;

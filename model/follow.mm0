@@ -1,0 +1,10 @@
+import "endless.mm0";
+import "../logic/nat/forever.mm0";
+--| A run that never stops, from classes of states: the definition wants a set
+def run_on (R: class) (z .y .w: set): wff = $ A. y (y es. z -> E. w (w es. z /\ iterEdge y w R)) $;
+theorem run_endlessIn (R C: class) (x: set) {y w: set}: $ x ec. C /\ A. y (y ec. C -> E. w (w ec. C /\ iterEdge y w R)) -> run_endless R x $;
+--| `J` relates the states of 2 machines. If each step that goes on in a run of `R`, a few of them together, is at least 1 of `S`, then
+--| `S` does not stop either
+theorem run_endlessSim (G: wff) (R S J: class) (x u: set) {z v y w t: set}
+  (step: $ (G /\ run_on R z) /\ (y es. z /\ iterEdge v y J) -> E. w E. t ((t es. z /\ iterEdge v w S) /\ iterEdge w t J) $):
+  $ G /\ (run_endless R x /\ iterEdge u x J) -> run_endless S u $;
