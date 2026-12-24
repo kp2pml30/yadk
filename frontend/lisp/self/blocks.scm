@@ -12,6 +12,7 @@
 			(blocks (made "the pushing" (lps-text (nats (bytevector->list (read-file fs (cadr args)))))))
 			(low (made "the pass" (lz-lower (target-runtime target (runtime fs)) blocks)))
 			(all (len (made "the collector" (cg-program room low)))))
-		(print (car args) ": " (len blocks) " blocks of the pushing, " (len low) " of the pass, " all " of the collector, which takes up to "
-			(- (nat->number (cadr room)) 10))
-		0))
+		(if (write-stdout sys
+				(string->bytes (str (car args) ": " (len blocks) " blocks of the pushing, " (len low) " of the pass, " all " of the collector, which takes up to "
+					(- (nat->number (cadr room)) 10) "\n")))
+			0 1)))
