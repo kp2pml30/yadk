@@ -9,7 +9,7 @@
 		(only (bootstrap sx-compiler decode bridge) sxb-natv)
 		(only (backend amd64-baseline proof does) c-code raw)
 		(only (backend amd64-baseline proof doesconst) octet rest)
-		(only (backend amd64-baseline proof doesbase) base-at base-nums old store addr-nat)
+		(only (backend amd64-baseline proof doesbase) base-at base-nums old addr-nat from-data to-data)
 		(prefix (only (backend amd64-bootstrap proof progstore1) F) backend/amd64-bootstrap/proof/progstore1:)
 		(prefix (only (backend amd64-baseline proof octetop) F) backend/amd64-baseline/proof/octetop:)
 		(prefix (only (backend amd64-baseline proof doesbase) F) backend/amd64-baseline/proof/doesbase:))
@@ -22,15 +22,15 @@
 		(define same '(La1i mEqId))
 		(define (n k) `(La1i ,(nat k)))
 
-		(theorem F pub abl_doLoadOctet ((G wff) (N X V E L T R B J U class) (r k set) (bound s set)
-				(hr #"G -> abl_num R /\ abl_base r B") (hu #"G -> pNat U /\ mem_raw_loadRel k (x_reg r (natv B)) u1 U")
+		(theorem F pub abl_doLoadOctet ((G wff) (N X V E L T R B J M U class) (r k set) (bound s set)
+				(hr #"G -> abl_num R /\ abl_base r B") (hu #"G -> pNat U /\ (abp_mem N k M /\ mem_raw_loadRel M (x_reg r (natv B)) u1 U)")
 				(hx #"G /\ x_movEffect r s (natv R) U -> abl_does N X V E L T J s k"))
 			#"G -> abl_does N X V E L T (ab_raw (sx_Cons (bl_rex R B) (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))) (sx_Cons (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))))) (sx_Cons (bl_modrm (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) R B) (sx_Cons sx_Z sx_Nil))))) J) r k"
 			(let* ((rw (raw 'abl_raw5)) (obs (fst rw)) (after (snd (snd (snd obs)))))
 				`(!! abl_doesI i p (!! abl_goLoadOctet s ,c-code
 					(iand (iand (iand ,(octet 1 (fst (snd obs)) (sxb-natv 15)) ,(octet 2 (fst (snd (snd obs))) (sxb-natv 182)))
 						,(base-at 'hr 3 (fst obs) (fst after) (snd after))) ,(base-nums 'hr))
-					(Lsyl hu anl)
+					(Lsyl ,(from-data 'abp_stWin1) anl)
 					,(rest (n 5) (snd rw) same '(Lsyl hx (iand (Lsyl anl anl) anr)))))))
 
 		(theorem F pub abl_doStoreOctet ((G wff) (N X V E L T R B J M class) (r k set) (bound m m3 set)
@@ -40,12 +40,11 @@
 				(hx #"G /\ mem_raw_storeRel k (x_reg r (natv B)) u1 (x_reg r (natv R)) m -> abl_does N X V E L T J r m"))
 			#"G -> abl_does N X V E L T (bl_rm (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R B J) r k"
 			(let* ((rw (raw 'abl_raw4)) (obs (fst rw)) (regs '(Lsyl anl hr))
-					(image (tr (mp* '(!! abp_s1ImgKeep a b c a1 a2 a3) (store 'anr 'anl) (store 'anr 'anr) addr-nat 'anr) (old 'anl 'anl 'anr)))
 					(set `(iand (iand (iand ,(old 'anl 'anl 'anl) (Lsyl anr anr))
 						(iand ,(mp* 'abp_readKeep addr-nat '(Lsyl anl anr) (old 'anl 'anr 'anl)) ,(old 'anl 'anr 'anr))) ,(old 'anr))))
-				`(!! abl_doesI i p (!! abl_goStoreOctet m m3 ,c-code
+				`(!! abl_doesI i p (!! abl_goStoreOctet m m4 ,c-code
 					(iand (iand ,(octet 1 (fst (snd obs)) (sxb-natv #x88)) ,(base-at regs 2 (fst obs) (fst (snd (snd obs))) (snd (snd (snd obs)))))
 						(iand ,(base-nums regs) (Lsyl hv anl)))
-					(Lmpd (Lsyl hs anl) (!! eximd m3 (exp (iand anr ,image))))
+					(Lsyl ,(to-data 'abp_stWin1) anl)
 					(Lmpd (iand (iand ,set (Lsyl ,(fst (snd rw)) anl)) (iand (iand ,(pth 'anl 'anr 'anr 'anl) ,(n 4)) (Lsyl ,(snd (snd rw)) anl)))
 						(Lsyl abl_doesOn (Lsyl hx (iand (Lsyl anl anl) (Lsyl anl anr)))))))))))

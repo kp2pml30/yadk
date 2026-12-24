@@ -2,6 +2,7 @@ import "../../../model/linux/regs.mm0";
 import "../../amd64-bootstrap/proof/elf.mm0";
 import "../../amd64-bootstrap/proof/sim/refines.mm0";
 import "apart.mm0";
+import "data.mm0";
 --| The machine with more instructions does what the old one does wherever that one is defined: a theorem
 --| `refines (elf_traces X) S` gives `refines (elf_regTraces X) S`, by `refines_trans`
 theorem abl_oldTraces (X: class): $ refines (elf_regTraces X) (elf_traces X) $;

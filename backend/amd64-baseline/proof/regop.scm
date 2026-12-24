@@ -55,19 +55,18 @@
 		# by STEP, with the hypotheses MORE and the congruence INS of its instructions
 		(define (keep-by step more ins)
 			`(!! ,step q s m q2 s2 m2 (Lsyl ,(pth 'anl 'anl) hw) (Lsyl ,(pth 'anl 'anr) hw) ,@more
-				,(case-ex 'hs 's3 `(!! abl_put q2 (Lsyl (Lsyl abl_natSet hq) anl) (!! abl_put s2 (La1i xSetS) (!! abl_put m2 (La1i xSetS)
-					(iand (mpbird ,(cg ins same same same same (at 3 1) (at 3 2) (at 3 3)) (Lsyl hd ,(up 3)))
-						(mEqTrd ,(cg 'congr_bytes_slice (at 3 3) same same) (Lsyl (Lsyl ,(pth 'anl 'anr) hw) ,(up 4))))))))
+				,(case-ex 'hs 's3 `(!! abl_put q2 (Lsyl (Lsyl abl_natSet hq) anl) (!! abl_put s2 (La1i xSetS) (!! abl_put m2 (La1i abp_dataSet)
+					(mpbird ,(cg ins same same same same (at 3 1) (at 3 2) (at 3 3)) (Lsyl hd ,(up 3)))))))
 				(Lmpd (Lsyl hh (iand anl ,(pth 'anr 'anl))) (exp
 					(mpbird ,(cg 'abl_goEq (pth 'anr 'anl 'anl) same (pth 'anr 'anl 'anr)) (Lsyl hx (iand ,(pth 'anl 'anl) ,(pth 'anr 'anr))))))))
 		(theorem F pub abl_goKeep ((G wff) (N X W Q class) (p r k set) (bound q s m q2 s2 m2 s3 set) (H (wff s)) (D (wff s3))
-				(hw #"G -> abl_atCode N W p k") (hq #"G -> pNat Q") (hs #"G -> E. s3 D") (hd #"G /\ D -> cpu_reg W p r k Q s3 k")
+				(hw #"G -> abl_atCode N W p k") (hq #"G -> pNat Q") (hs #"G -> E. s3 D") (hd #"G /\ D -> cpu_reg W p r (elf_data k N) Q s3 (elf_data k N)")
 				(hh #"G /\ cpu_reg W p r k q s m -> (q = Q /\ m = k) /\ H") (hx #"G /\ H -> abl_go N X Q s k"))
 			#"G -> abl_go N X p r k"
 			(keep-by 'abl_goStep '() 'congr_cpu_reg))
 		(theorem F pub abl_goKeepIns ((G wff) (N X W Q class) (p r k set) (bound q s m q2 s2 m2 s3 set) (H (wff s)) (D (wff s3))
 				(hw #"G -> abl_atCode N W p k") (hn #"G -> ~ x_byte W p = x_escape \/ ~ a64_at W p u1 x_syscall")
-				(hq #"G -> pNat Q") (hs #"G -> E. s3 D") (hd #"G /\ D -> cpu_ins W p r k Q s3 k")
+				(hq #"G -> pNat Q") (hs #"G -> E. s3 D") (hd #"G /\ D -> cpu_ins W p r (elf_data k N) Q s3 (elf_data k N)")
 				(hh #"G /\ cpu_ins W p r k q s m -> (q = Q /\ m = k) /\ H") (hx #"G /\ H -> abl_go N X Q s k"))
 			#"G -> abl_go N X p r k"
 			(keep-by 'abl_goIns '(hn) 'congr_cpu_ins))

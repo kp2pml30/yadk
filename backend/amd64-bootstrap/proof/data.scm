@@ -69,6 +69,7 @@
 			#"(D = elf_data K N /\ A. i (seq_win A W i -> ~ seq_win u400000 N i)) /\ mem_raw_loadRel K A W X -> mem_raw_loadRel D A W X"
 			`(iand (iand ,(pth 'anr 'anl 'anl) (Lsyl (!! abp_dataHasRead i) (iand anl ,(pth 'anr 'anl 'anr))))
 				(iand ,(pth 'anr 'anr 'anl) (mEqTrd (Lsyl (!! abp_dataHas i) anl) ,(pth 'anr 'anr 'anr)))))
+		(theorem F abp_elfDataC ((K M N class)) #"K = M -> elf_data K N = elf_data M N" (proof (by congr)))
 		(theorem F abp_dataInsC ((V P R K M Q S D class)) #"K = M -> (cpu_ins V P R K Q S D <-> cpu_ins V P R M Q S D)" (proof (by congr)))
 		(theorem F abp_dataRun ((G wff) (V P R N class) (k set) (bound d q s m set) (h #"G /\ d = elf_data k N -> E. q E. s E. m cpu_ins V P R d q s m"))
 			#"G -> E. q E. s E. m cpu_ins V P R (elf_data k N) q s m"

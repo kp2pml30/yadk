@@ -56,7 +56,6 @@
 		(theorem F abl_jccNext ((T Q class) (A B wff) (bound q set)) #"(pNat T /\ pNat Q) /\ (A \/ B) -> E. q (A /\ q = T \/ B /\ q = Q)"
 			`(Lmpd anr (eord (exp (!! abl_put q (Lsyl abl_natSet ,(pth 'anl 'anl 'anl)) (orld (iand ,(pth 'anl 'anr) anr))))
 				(exp (!! abl_put q (Lsyl abl_natSet ,(pth 'anl 'anl 'anr)) (orrd (iand ,(pth 'anl 'anr) anr)))))))
-		(theorem F abl_jccImage ((K M N class)) #"K = M -> elf_image K N = elf_image M N" '(:steps (by congr)))
 
 		(theorem F pub abl_goJcc ((G wff) (N X W O T C class) (p r k set) (bound q s m set) (hw #"G -> abl_atCode N W p k")
 				(hc #"G -> (a64_at W p mz x_escape /\ a64_at W p u1 O) /\ (cpu_four W p u2 /\ (((pNat (pAdd p (Tb0 (Tb1 u1))) /\ pNat T) /\ (pNat (cpu_d4 W p u2) /\ pNat C)) /\ ((paLT (pAdd p (Tb0 (Tb1 u1))) u80000000 /\ paLT T u80000000) /\ pAdd (pAdd (cpu_d4 W p u2) (pMul u100000000 C)) (pAdd p (Tb0 (Tb1 u1))) = pAdd T u100000000)))")
@@ -70,7 +69,6 @@
 				`(!! abl_goIns q s m q2 s2 m2 (Lsyl (Lsyl anl anl) hw) (Lsyl (Lsyl anr anl) hw)
 					(orrd (Lsyl abl_jccNotSys (iand ,(hc 'anl 'anr) ,num)))
 					(Lmpd (Lsyl (!! abl_jccNext q2) (iand ,nats hd)) (!! eximd q2 (exp
-						(!! abl_put s2 (La1i xSetS) (!! abl_put m2 (La1i xSetS)
-							(iand (Lsyl (!! abl_jccI o1 d1) (iand (Lsyl ,code ,(pth 'anl 'anl 'anl)) (iand (iand ,(pth 'anl 'anr) anr) ,(pth 'anl 'anl 'anr))))
-								,(tr '(Lsyl abl_jccImage anr) `(Lsyl (Lsyl (Lsyl anr anl) hw) ,(pth 'anl 'anl 'anl)))))))))
+						(!! abl_put s2 (La1i xSetS) (!! abl_put m2 (La1i abp_dataSet)
+							(Lsyl (!! abl_jccI o1 d1) (iand (Lsyl ,code ,(pth 'anl 'anl 'anl)) (iand (iand ,(pth 'anl 'anr) anr) ,(pth 'anl 'anl 'anr)))))))))
 					(Lmpd (Lsyl anr ,step) (eord ,(to 'ht) ,(to 'hk))))))))

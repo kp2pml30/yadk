@@ -11,7 +11,7 @@
 		(only (backend amd64-baseline proof doesconst) octet rest)
 		(prefix (only (backend amd64-bootstrap proof progstore) F) backend/amd64-bootstrap/proof/progstore:)
 		(prefix (only (backend amd64-baseline proof baseop) F) backend/amd64-baseline/proof/baseop:))
-	(export F base-at base-nums old store addr-nat)
+	(export F base-at base-nums old addr-nat from-data to-data)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/doesbase"))
 		(import-unit F backend/amd64-bootstrap/proof/progstore:F)
@@ -38,11 +38,20 @@
 			(let ((obs (fst rw)))
 				`(iand (iand ,(octet 1 (fst (snd obs)) (sxb-natv o)) ,(base-at regs 2 (fst obs) (fst (snd (snd obs))) (snd (snd (snd obs)))))
 					(iand ,(base-nums regs) ,(base-reg regs 'anr 'anl 'anr)))))
-		(theorem F pub abl_doLoadAt ((G wff) (N X V E L T R B J U class) (r k set) (bound s set)
-				(hr #"G -> abl_num R /\ abl_base r B") (hu #"G -> pNat U /\ mem_raw_loadRel k (x_reg r (natv B)) u8 U")
+		# What the bottom's memory has is outside of the code, by the theorem WIN of its size: from MEM and the address readable by RD
+		(define (apart win mem rd) `(Lsyl (!! abp_frOut ii) ,(mp* `(!! ,win ii j1 o1) mem rd)))
+		# hu of a load without the code, and hs of a store
+		(define (from-data win)
+			(let ((mem '(Lsyl (Lsyl anl anr) hu)) (ld '(Lsyl (Lsyl anr anr) hu)))
+				`(iand (Lsyl anl hu) (Lsyl (!! abp_dataHasLoad ii) (iand (iand ,same ,(apart win mem (pth ld 'anl 'anr)))
+					,(mp* 'abp_memLoad (pth 'hr 'anr 'anl 'anr 'anl) mem ld))))))
+		(define (to-data win)
+			`(Lmpd hs (Lsyl (!! abl_dataStores ii m3 m4) (iand ,(apart win (pth 'hr 'anr 'anl) (pth 'hr 'anr 'anr)) ,(pth 'hr 'anl 'anr 'anl 'anr 'anl)))))
+		(theorem F pub abl_doLoadAt ((G wff) (N X V E L T R B J M U class) (r k set) (bound s set)
+				(hr #"G -> abl_num R /\ abl_base r B") (hu #"G -> pNat U /\ (abp_mem N k M /\ mem_raw_loadRel M (x_reg r (natv B)) u8 U)")
 				(hx #"G /\ x_movEffect r s (natv R) U -> abl_does N X V E L T J s k"))
 			#"G -> abl_does N X V E L T (bl_rm (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R B J) r k"
-			`(!! abl_doesI i p (!! abl_goLoadAt s ,c-code ,(at-base #x8B 'hr) (Lsyl hu anl)
+			`(!! abl_doesI i p (!! abl_goLoadAt s ,c-code ,(at-base #x8B 'hr) (Lsyl ,(from-data 'abp_stWin) anl)
 				,(rest (n 4) (snd rw) same '(Lsyl hx (iand (Lsyl anl anl) anr))))))
 
 		# in the context of `abl_doesI` /\ more: a part of its `abl_set`, and of hr
@@ -54,10 +63,8 @@
 				(hs #"G -> E. m3 mem_raw_storeRel k (x_reg r (natv B)) u8 (x_reg r (natv R)) m3")
 				(hx #"G /\ mem_raw_storeRel k (x_reg r (natv B)) u8 (x_reg r (natv R)) m -> abl_does N X V E L T J r m"))
 			#"G -> abl_does N X V E L T (bl_rm (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R B J) r k"
-			(let ((image (tr (mp* '(!! abp_imgKeep a b c a1 a2 a3) (store 'anr 'anl) (store 'anr 'anr) addr-nat 'anr) (old 'anl 'anl 'anr)))
-					(set `(iand (iand (iand ,(old 'anl 'anl 'anl) (Lsyl anr anr))
+			(let ((set `(iand (iand (iand ,(old 'anl 'anl 'anl) (Lsyl anr anr))
 						(iand ,(mp* 'abp_readKeep addr-nat '(Lsyl anl anr) (old 'anl 'anr 'anl)) ,(old 'anl 'anr 'anr))) ,(old 'anr))))
-				`(!! abl_doesI i p (!! abl_goStoreAt m m3 ,c-code ,(at-base #x89 '(Lsyl anl hr))
-					(Lmpd (Lsyl hs anl) (!! eximd m3 (exp (iand anr ,image))))
+				`(!! abl_doesI i p (!! abl_goStoreAt m m4 ,c-code ,(at-base #x89 '(Lsyl anl hr)) (Lsyl ,(to-data 'abp_stWin) anl)
 					(Lmpd (iand (iand ,set (Lsyl ,(fst (snd rw)) anl)) (iand (iand ,(pth 'anl 'anr 'anr 'anl) ,(n 4)) (Lsyl ,(snd (snd rw)) anl)))
 						(Lsyl abl_doesOn (Lsyl hx (iand (Lsyl anl anl) (Lsyl anl anr)))))))))))

@@ -26,7 +26,6 @@
 		(define (uses ws body) (foldr (λ (x b) `(!! opsUse ,(car x) ,(cadr x) ,b)) body ws))
 		(define set3 '(xSetP xSetS (xSetP xSetS xSetS)))
 		(define set0 '(xSetN pZeroNat))
-		(theorem F abp_elfDataC ((K M N class)) #"K = M -> elf_data K N = elf_data M N" (proof (by congr)))
 		(theorem F pub abp_elfGo ((N V class) (p r k q s m d set))
 			#"xSet V -> elf_image k N = V -> cpu_ins V p r k q s m -> cpu_ins V p r (elf_data k N) q s d -> elf_image m N = V -> pr (elf_state p r k) (pr mz (elf_state q s m)) e. elf_step N"
 			(let* ((ws `((va ,(up 4)) (sa (La1i ,set3)) (ta (La1i (xSetP ,set0 ,set3))) (pa (La1i xSetS)) (ra (La1i xSetS))
