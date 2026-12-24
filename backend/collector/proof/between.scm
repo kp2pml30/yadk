@@ -8,11 +8,13 @@
 		(backend object proof tac)
 		(only (backend object proof simtac) V mps congr elim)
 		(only (backend collector proof kept) all inst)
-		(prefix (only (backend collector proof spans) F) backend/collector/proof/spans:))
+		(prefix (only (backend collector proof spans) F) backend/collector/proof/spans:)
+		(prefix (only (backend collector proof scan) F) backend/collector/proof/scan:))
 	(export F)
 	(begin
 		(define F (unit "backend/collector/proof/between"))
 		(import-unit F backend/collector/proof/spans:F)
+		(import-unit F backend/collector/proof/scan:F)
 		(define str string-append)
 		(define eight `(La1i ,(bkM-nat 8)))
 		(define page `(La1i ,(bkM-nat 65536)))
@@ -133,4 +135,96 @@
 		(theorem F pub cgy_scanStops ((P0 L0 R0 N0 M W W2 L C A I B O P T E J V N Q class) (b set) (bound u s w f set))
 			(str "(" rooted #" /\ " spot #") /\ " then " -> cgr_scanStops P0 L0 R0 N0 P Q (cgm_scanning M W L C A I O P T E J V N) b")
 			(named 'cgy_stopTuple))
+
+		# --Before the slots
+		(define zero `(La1i ,(bkM-nat 0)))
+		(theorem F cgy_keptMore ((W U O P T E D N class) (bound i b set)) (str kept " -> cgm_kept W U O P T E D N")
+			(named (all '(i b) '(exp (Lmpd (Lsyl (anim2 (La1i cgy_noWin)) anr) (Lsyl (!! cgy_keptAt i b) anl))))))
+		(define (swept j) (str "(cgc_sweep w L A F Q D Z " j " /\\ pNat " j #") /\ ((pAdd Q (pMul u8 " j ") = Q /\\ pAdd D (pMul u8 " j #") = D) /\ (pAdd " j #" R = R /\ cgm_words T G))"))
+		(theorem F cgy_sweptC ((L A F Q D Z T G R w class) (j set)) (str "j = mz -> (" (swept "j") " <-> " (swept "mz") ")") (proof (by congr)))
+		(theorem F cgy_atFirst ((A class)) #"pNat A -> pAdd A (pMul u8 mz) = A" (proof (by lia)))
+		(theorem F cgy_noneYet ((A class)) #"pNat A -> pAdd mz A = A" (proof (by lia)))
+		(theorem F cgy_swept0 ((L A F Q D Z T G R w class)) (str #"((pNat Q /\ pNat D) /\ pNat R) /\ (cgc_sweep w L A F Q D Z mz /\ cgm_words T G) -> " (swept "mz"))
+			`(iand (iand anrl ,zero) (iand (iand (Lsyl cgy_atFirst (Lsyl anl anll)) (Lsyl cgy_atFirst (Lsyl anr anll))) (iand (Lsyl cgy_noneYet anlr) anrr))))
+		(theorem F cgy_bothE ((M W O P T E D N u w class)) #"cgm_both M W O P T E D N u w -> obl_split u M w /\ cgm_kept W w O P T E D N" 'Lid)
+		(theorem F cgy_bothI ((M W O P T E D N u w class)) #"obl_split u M w /\ cgm_kept W w O P T E D N -> cgm_both M W O P T E D N u w" 'Lid)
+		(theorem F cgy_placeOf ((I F B X Y H Q R K Z class)) #"cgc_hole I F X Y H Q R K Z /\ cgc_fills Z R -> cgm_place I F B X Y H Q X R K Z" `(iand anr (orld (iand anl ,same))))
+		(define start (str #"(cgm_both M W O P T E mz mz u w /\ (cgc_inv w L C A I f O P T E X Y S G /\ cgc_sent w L f J V N)) /\ "
+			#"((cgc_hole I f X Y H Q R K Z /\ cgc_fills Z R) /\ (cgc_sweep w L A f Q X Z mz /\ cgm_words T G)) -> cgm_sweepAt M W L C A I B O P T E X Y S J V N H Q X R K Z u G Q X R"))
+		(theorem F cgy_sweepStart1 ((M W L C A I B O P T E X Y S G J V N H Q R K Z u class) (bound w f j v n b s d i k set)) start
+			(let ((nats `(Lsyl (!! cgs_holeNat v n b s d) ,(pth 'anr 'anl 'anl))))
+				(ex '(w f) `(!! xPut j ,(num 0) (iand
+					(Lsyl (iand (iand (Lsyl cgy_bothI (Lsyl (anim2 (!! cgy_keptMore i k)) (Lsyl cgy_bothE anll))) anlr) (Lsyl cgy_placeOf anrl)) anl)
+					(mpbird (Lsyl cgy_sweptC anr) (Lsyl (Lsyl cgy_swept0 (iand (iand (iand (Lsyl anrl ,nats) (Lsyl anl (Lsyl anl (Lsyl cgi_places (Lsyl anl anlr))))) (Lsyl anll ,nats)) anrr)) anl)))))))
+		(theorem F pub cgy_sweepStart ((M W L C A I B O P T E X Y S G J V N H Q R K Z u class) (bound w f set)) start (named '(!! cgy_sweepStart1 w f)))
+
+		# --Between the loops
+		(define numbers (str #"((pNat X /\ pNat Y) /\ (pNat R /\ pNat K)) /\ (pAdd (pAdd (pMul u8 R) u8) K = Y /\ (((pNat G /\ pNat E) /\ (pNat T /\ pAdd X Y = S)) /\ ((~ paLT X T /\ ~ paLT G S) /\ ~ paLT E G)))"))
+		(define last "(pAdd X (pMul u8 R))")
+		(theorem F cgy_lastNear ((X Y R K S G T E class))
+			(str numbers " -> (~ paLT " last #" X /\ ~ paLT (pAdd X Y) (pAdd " last #" u8)) /\ ~ paLT (pAdd X (pAdd (pMul u8 R) u8)) (pAdd " last " u8)")
+			(proof (by lia :cert ((#false ((0 1))) #false))))
+		(theorem F cgy_lastHalf ((X Y R K S G T E class))
+			(str numbers " -> (~ paLT " last #" T /\ ~ paLT E (pAdd " last #" u8)) /\ ~ paLT E (pAdd X (pAdd (pMul u8 R) u8))")
+			(proof (by lia :cert ((((2 1)) ((1 1) (0 1) (3 1) (4 1))) ((1 1) (0 1) (3 1) (4 1))))))
+		(theorem F cgy_lastPage ((A T B J K class))
+			#"((pNat A /\ pNat T) /\ (pNat B /\ (pNat J /\ pNat K))) /\ (~ paLT A T /\ (~ paLT T (pAdd B u10000) /\ ~ paLT (pAdd B u10000) (pAdd J K))) -> ~ paLT A (pAdd J K)"
+			(proof (by lia :cert ((2 1) (1 1) (0 1)))))
+		(theorem F cgy_inHalf_ ((D K T E class) (i set)) #"((pNat D /\ pNat K) /\ ((pNat T /\ pNat E) /\ pNat i)) /\ ((~ paLT D T /\ ~ paLT E (pAdd D K)) /\ (~ paLT i D /\ paLT i (pAdd D K))) -> ~ paLT i T /\ paLT i E"
+			(proof (by lia :cert (((0 1) (2 1)) ((3 1) (1 1))))))
+		(theorem F cgy_keptIn ((W U O P T E D N class) (bound i b set))
+			#"cgm_kept W U O P T E D N /\ (((pNat D /\ pNat N) /\ (pNat T /\ pNat E)) /\ (~ paLT D T /\ ~ paLT E (pAdd D N))) -> cgm_kept W U O P T E mz mz"
+			(named (all '(i b) `(exp (Lmpd (iand (Lsyl anl anr) (mtd (Lsyl anr (Lsyl anl anr))
+					(exp ,(let ((win `(Lsyl cgr_winNat (iand ,(pth 'anl 'anl 'anr 'anl 'anl 'anl) anr))))
+						`(Lsyl cgy_inHalf_ (iand (iand ,(pth 'anl 'anl 'anr 'anl 'anl) (iand ,(pth 'anl 'anl 'anr 'anl 'anr) (Lsyl anl ,win))) (iand ,(pth 'anl 'anl 'anr 'anr) (Lsyl anr ,win))))))))
+				(Lsyl (!! cgy_keptAt i b) (Lsyl anl anl)))))))
+
+		# no octet is copied yet
+		(theorem F cgy_noSlice ((U Q D class)) #"bytes_slice U Q mz = bytes_slice U D mz"
+			(named '(ax_mp tru (!! mAbsCond t (!! exeqd i (!! exeqd b (aneq2d (bitrd (La1i (bicom (!! bytes_sliceAt j))) (bitrd
+				(seq_guardIff (La1i (Lsyl anl (bi1i (!! bytes_sliceAt j)))) (La1i (Lsyl anl (bi1i (!! bytes_sliceAt j)))) (exp (sylc absurd (La1i bytes_noZeroIndex) anr))) (La1i (!! bytes_sliceAt j)))))))))))
+		(define copied (λ (j) (str "(pNat " j " /\\ bytes_slice w Q " j " = bytes_slice w D " j #") /\ ((pAdd Q " j #" = Q /\ pAdd D " j #" = D) /\ pAdd " j " (pMul u8 n) = K)")))
+		(theorem F cgy_copiedC ((Q D K w n class) (j set)) (str "j = mz -> (" (copied "j") " <-> " (copied "mz") ")") (proof (by congr)))
+		(theorem F cgy_octets0 ((Q D K w n class) (bound j set)) #"(pNat Q /\ pNat D) /\ (pNat n /\ pMul u8 n = K) -> cgm_octets Q D K w Q D n"
+			`(!! xPut j ,(num 0) (mpbird (Lsyl cgy_copiedC anr) (Lsyl (iand (iand ,zero (La1i cgy_noSlice))
+				(iand (iand (Lsyl pAdd0 anll) (Lsyl pAdd0 anlr)) (mEqTrd (Lsyl cgy_noneYet (sylc pMulNat ,eight anrl)) anrr))) anl))))
+		(define wide "(pAdd (pMul u8 R) u8)")
+		(define filled (str "((cgm_both M W O P T E X " wide #" u w /\ (cgc_inv w L C A I F O P T E X Y S G /\ cgc_sent w L F J V N)) /\ cgc_hole I F X Y H Q R K Z) /\ (cgc_fills Z R /\ cgc_sent w L F X Z R)"))
+		(theorem F cgy_numbers ((U L C A I F O P T E X Y S G H Q R K Z class) (bound k n m set))
+			(str #"cgc_inv U L C A I F O P T E X Y S G /\ cgc_hole I F X Y H Q R K Z -> (" numbers ") /\\ pNat Q")
+			(let ((at-hole (λ path (apply pth (cons 'cgc_holeAt path)))) (places `(Lsyl cgi_places anl)) (free '(Lsyl (!! cgm_free k) (Lsyl (!! cgi_free k) anl))))
+				`(iand (iand (iand ,(pth places 'anl) (iand ,(at-hole 'anl 'anl 'anl 'anr) ,(at-hole 'anl 'anl 'anr 'anl)))
+					(iand ,(at-hole 'anl 'anl 'anr 'anr) (iand (iand (Lsyl anl ,free) (iand (Lsyl (Lsyl anl anr) (Lsyl (!! cgk_ends n m) (Lsyl cgi_halves anl))) ,(pth places 'anr 'anl))) (iand ,(pth places 'anr 'anr) (Lsyl anr ,free)))))
+					,(at-hole 'anl 'anl 'anl 'anl))))
+		(theorem F cgy_copyAtI ((M W L C A I F O P T E X Y S G J V N H Q R K Z u x y n class) (bound w set))
+			(str #"E. w ((cgm_going M W L C A I F O P T E X Y S G J V N u w /\ cgc_hole I F X Y H Q R K Z) /\ ((cgc_sent w L F X Z R /\ cgc_word w " last #" H) /\ "
+				"cgm_octets (cgm_behind Q R) (cgm_behind X R) K w x y n)) -> cgm_copyAt M W L C A I F O P T E X Y S G J V N H Q R K Z u x y n")
+			'Lid)
+		(theorem F cgy_between1 ((M W L C A I F B O P T E X Y S G J V N H Q R K Z n class) (u w set) (bound v t k n1 m i b set))
+			(str "(" rooted #" /\ (yb_bits u40 H /\ (pNat n /\ pMul u8 n = K))) /\ (" filled ") -> E. v (mem_raw_storeRel u " last " u8 H v /\\ "
+				"cgm_copyAt M W L C A I F O P T E X Y S G J V N H Q R K Z v (cgm_behind Q R) (cgm_behind X R) n)")
+			(let* ((given (λ (d . path) (apply pth (append (list (up d) 'anl) path)))) (state (λ (d . path) (apply pth (append (list (up d) 'anr) path))))
+					(inv (λ (d) (state d 'anl 'anl 'anr 'anl))) (hole (λ (d) (state d 'anl 'anr))) (nums (λ (d . path) (apply pth (append (list (at d 1) 'anl) path)))) (sides (λ (d) (given d 'anl 'anl)))
+					(nat-x (λ (d) (nums d 'anl 'anl 'anl))) (nat-r (λ (d) (nums d 'anl 'anr 'anl))) (words (λ (d) `(sylc pMulNat ,eight ,(nat-r d)))) (nat-w (λ (d) `(sylc pAddNat ,(words d) ,eight))) (nat-l (λ (d) `(sylc pAddNat ,(nat-x d) ,(words d))))
+					(near (λ (d s) (pth `(Lsyl cgy_lastNear ,(nums d)) s))) (half (λ (d s) (pth `(Lsyl cgy_lastHalf ,(nums d)) s)))
+					(ends (λ (d) `(iand ,(nums d 'anr 'anr 'anl 'anr 'anl) ,(nums d 'anr 'anr 'anl 'anl 'anr))))
+					(in (λ (d) `(iand (iand ,(nat-l d) ,eight) ,(near d 'anl))))
+					(roots (λ (d . path) (apply given (append (list d 'anl 'anr) path)))))
+				`(Lmpd (Lsyl (!! cgy_numbers k n1 m) (iand ,(pth 'anr 'anl 'anl 'anr 'anl) ,(pth 'anr 'anl 'anr))) (exp
+					(Lmpd ,(mps '(!! cgm_storeSome t) `(iand ,(nat-l 1) ,(mps 'cgm_readIn `(iand (Lsyl (Lsyl anr anr) (Lsyl cgc_holeAt (iand ,(inv 1) ,(hole 1)))) ,(nums 1 'anl 'anl)) (in 1))) (given 1 'anr 'anl)) ,(elim '(t)
+						`(Lmpd ,(mps '(!! cgm_bothStore v) (state 2 'anl 'anl 'anl) `(iand (iand (iand ,(pth (sides 2) 'anl 'anl 'anr) ,(pth (sides 2) 'anl 'anr)) (iand ,(nat-x 2) ,(nat-w 2)))
+								(iand ,(nat-l 2) (orld (iand (iand ,(nat-l 2) ,eight) (iand ,(pth (near 2 'anl) 'anl) ,(near 2 'anr)))))) 'anr)
+							(!! eximd v (exp (iand anrl (Lsyl (!! cgy_copyAtI t) (Lsyl (!! iex t) (iand (iand
+								(Lsyl cgy_goingI (iand (iand (Lsyl anl (Lsyl cgy_bothE anrr)) (Lsyl (!! cgy_keptIn i b) (iand (Lsyl anr (Lsyl cgy_bothE anrr)) (iand (iand (iand ,(nat-x 3) ,(nat-w 3)) ,(ends 3)) (iand ,(nums 3 'anr 'anr 'anr 'anl 'anl) ,(half 3 'anr))))))
+									(iand ,(mps 'cgc_invStore (inv 3) `(iand ,(nat-l 3) (orld ,(in 3))) (at 3 2))
+										,(mps 'cgm_sentStore `(iand ,(state 3 'anl 'anl 'anr 'anr) ,(roots 3 'anl 'anr)) `(iand (iand (iand ,(roots 3 'anr 'anl 'anl) ,(roots 3 'anl 'anl)) ,(nat-l 3)) (orld (Lsyl cgy_lastPage
+											(iand (iand (iand ,(nat-l 3) ,(nums 3 'anr 'anr 'anl 'anr 'anl)) (iand ,(pth (sides 3) 'anl 'anl 'anl) ,(roots 3 'anr 'anl))) (iand ,(pth (half 3 'anl) 'anl) (iand ,(pth (sides 3) 'anr 'anl 'anr 'anr) ,(roots 3 'anr 'anr 'anr))))))) (at 3 2)))))
+								,(hole 3)) (iand (iand
+									,(mps 'cgm_sentStore `(iand ,(state 3 'anr 'anr) ,(state 3 'anr 'anl)) `(iand (iand (iand ,(nat-x 3) ,(nat-r 3)) ,(nat-l 3)) (orld (Lsyl ordIrrefl ,(nat-l 3)))) (at 3 2))
+									,(mps 'mem_raw_storeLoad (nat-l 3) (at 3 2)))
+									(Lsyl (!! cgy_octets0 k) (iand (iand (sylc pAddNat (sylc pAddNat ,(snd (at 3 1)) ,(words 3)) ,eight) (sylc pAddNat ,(nat-l 3) ,eight)) ,(given 3 'anr 'anr)))))))))))))))))
+		(theorem F pub cgy_between ((M W L C A I F B O P T E X Y S G J V N H Q R K Z n class) (u w set) (bound v set))
+			(str "(" rooted #" /\ (yb_bits u40 H /\ (pNat n /\ pMul u8 n = K))) /\ (" filled ") -> E. v (mem_raw_storeRel u " last " u8 H v /\\ "
+				"cgm_copyAt M W L C A I F O P T E X Y S G J V N H Q R K Z v (cgm_behind Q R) (cgm_behind X R) n)")
+			(named '(!! cgy_between1 v)))
 	))
