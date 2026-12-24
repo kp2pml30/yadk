@@ -11,5 +11,6 @@ theorem cgm_joined (G: wff) (P D Q T: class) {a b c d e m t w: set}
     E. d (pr b (pr e d) e. yo_step Q /\ pr c d e. obl_expand (yb_step P D) T)) $):
   $ G -> refines (traces (yb_start P) (yb_step P D)) (yo_traces Q) $;
 --| So for all layouts with words below `C`, if there is one
-theorem cgm_lowRuns (G: wff) (C P T: class) {l: set} (ex: $ G -> E. l (yb_layout P l /\ yb_low C l) $)
-  (ru: $ G /\ (yb_layout P l /\ yb_low C l) -> refines (traces (yb_start P) (yb_step P l)) T $): $ G -> refines (yb_lowTraces C P) T $;
+theorem cgm_lowRuns (G: wff) (C P T: class) {l: set}
+  (ru: $ G /\ (yb_layout P l /\ yb_low C l) -> refines (traces (yb_start P) (yb_step P l)) T $):
+  $ G /\ E. l (yb_layout P l /\ yb_low C l) -> refines (yb_lowTraces C P) T $;
