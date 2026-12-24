@@ -15,20 +15,12 @@ def wasip1_writeRel (M F A N R E: class) (.s: set): wff = $
   ((yb_bits u20 F /\ yb_bits u20 N) /\ mem_raw_readable M A N) /\ (
     wasip1_error R /\ E = mz \/
     E. s (wp1_event u1 F (bytes_slice M A N) N s E /\ wasip1_reply N s R)) $;
---| memory.grow by `P` pages of 65536 octets: as `linux_amd64_mmapRel`, so it may always fail, but the octets end by `2^32`
-def wasip1_growRel (M P R M2: class): wff = $ yb_bits u20 P /\ (linux_amd64_mmapRel M (pMul P u10000) R M2 /\
-  (linux_amd64_error R \/ ~ paLT u100000000 (pAdd R (pMul P u10000)))) $;
---| proc_exit: a host may trap on a code from 126 on
-def wasip1_exitRel (C E: class): wff = $ paLT C (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))) /\ E = linux_amd64_exitEvent C $;
---| The ops; `F`, `A`, `N`, `P` and `C` are names of words of 64 bits. exit has no continuation: it is a terminator
+--| The ops; `F`, `A` and `N` are names of words of 64 bits. memory.grow and proc_exit need none of their own: the ops for mmap and exit
+--| of `linux_amd64.mm0` allow what a compiler makes of those
 def wasip1_read (F A N: class): class = $ pr u10 (pr mz (pr F (pr A N))) $;
 def wasip1_write (F A N: class): class = $ pr u10 (pr u1 (pr F (pr A N))) $;
-def wasip1_grow (P: class): class = $ pr u10 (pr u2 P) $;
-def wasip1_exit (C: class): class = $ pr u10 (pr (Tb1 u1) C) $;
 --| Op `O` in memory `M` gives the value `V` and the event `E`, `mz` for none, and leaves the memory `M2`
-def wasip1_op (O G M V M2 E: class) (.f .a .n .x .p .c .r: set): wff = $ E. n E. c E. r (
-  (yb_at G n (yb_bv u40) c /\ V = pr (yb_bv u40) r) /\ (
-    E. f E. a E. x E. p ((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ (
-      O = wasip1_read f a n /\ wasip1_readRel M x p c r M2 E \/
-      O = wasip1_write f a n /\ (wasip1_writeRel M x p c r E /\ M2 = M))) \/
-    O = wasip1_grow n /\ (wasip1_growRel M c r M2 /\ E = mz))) $;
+def wasip1_op (O G M V M2 E: class) (.f .a .n .x .p .c .r: set): wff = $ E. f E. a E. n E. x E. p E. c E. r (
+  ((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ (yb_at G n (yb_bv u40) c /\ V = pr (yb_bv u40) r)) /\ (
+    O = wasip1_read f a n /\ wasip1_readRel M x p c r M2 E \/
+    O = wasip1_write f a n /\ (wasip1_writeRel M x p c r E /\ M2 = M))) $;
