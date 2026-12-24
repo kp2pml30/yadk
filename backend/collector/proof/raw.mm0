@@ -1,0 +1,17 @@
+import "objects.mm0";
+import "../../object/proof/effects.mm0";
+--| The ops on memory and the system calls see no `any`: they do the same with the environment of the ghost
+theorem cgf_memEnv (A F G T M V N: class): $ cgf_env A G T -> mem_raw_op F G M V N -> mem_raw_op F T M V N $;
+theorem cgf_sysEnv (A F G T M V N E: class): $ cgf_env A G T -> linux_amd64_op F G M V N E -> linux_amd64_op F T M V N E $;
+theorem cgf_memVal (A F G M V N: class): $ mem_raw_op F G M V N -> cgf_val A V V $;
+theorem cgf_sysVal (A F G M V N E: class): $ linux_amd64_op F G M V N E -> cgf_val A V V $;
+--| The ghost has the memory `n`, that of the program and `W`. Where the program may do an op the ghost may too, and what the ghost
+--| does the program may do, with the same memory again beside `W`
+theorem cgf_memGo (F W: class) (n m g v u: set) {y: set}: $ obl_split n m W /\ (abp_ybMap g /\ obl_fitsEnv g) ->
+  mem_raw_op F g m v u -> E. y mem_raw_op F g n v y $;
+theorem cgf_sysGo (F W: class) (n m g v u e: set) {w y i: set}: $ obl_split n m W /\ (abp_ybMap g /\ obl_fitsEnv g) ->
+  linux_amd64_op F g m v u e -> ~ v = mz /\ E. w E. y E. i (~ w = mz /\ linux_amd64_op F g n w y i) $;
+theorem cgf_memBack (F W: class) (n m g v u w y: set) {z: set}: $ obl_split n m W /\ (abp_ybMap g /\ obl_fitsEnv g) ->
+  mem_raw_op F g m v u -> mem_raw_op F g n w y -> E. z (mem_raw_op F g m w z /\ obl_split y z W) $;
+theorem cgf_sysBack (F W: class) (n m g v u e w y i: set) {z: set}: $ obl_split n m W /\ (abp_ybMap g /\ obl_fitsEnv g) ->
+  linux_amd64_op F g m v u e -> linux_amd64_op F g n w y i -> E. z (linux_amd64_op F g m w z i /\ obl_split y z W) $;

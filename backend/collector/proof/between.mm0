@@ -1,0 +1,33 @@
+import "spans.mm0";
+import "scan.mm0";
+--| At the end of the scan the word at `Q`, behind the old objects, becomes 0: `W2` is `W` with that. The word at `B` is `O`
+theorem cgy_stops (M W W2 L C A I F B O P T E X Y S G J V N Q: class) (u w: set) {v k: set}:
+  $ ((cgm_sides B O P T E /\ ((pNat N /\ cgc_fills V N) /\ obl_within J (pMul u8 N) B u10000)) /\
+      ((cgc_word W B O /\ cgc_word W Q B) /\ ((pNat Q /\ ~ paLT Q P) /\ (cgc_off Q u8 T E /\ mem_raw_storeRel W Q u8 mz W2)))) /\
+    cgm_going M W L C A I F O P T E X Y S G J V N u w ->
+  E. v E. k ((mem_raw_loadRel u Q u8 B /\ (mem_raw_loadRel u B u8 O /\ mem_raw_storeRel u Q u8 mz v)) /\
+    cgm_going M W2 L C A I F O P T E X Y S G J V N v k) $;
+--| So the run goes on from there
+theorem cgy_scanStops (P0 L0 R0 N0 M W W2 L C A I B O P T E J V N Q: class) (b: set) {u s w f: set}:
+  $ ((cgm_sides B O P T E /\ ((pNat N /\ cgc_fills V N) /\ obl_within J (pMul u8 N) B u10000)) /\
+      ((cgc_word W B O /\ cgc_word W Q B) /\ ((pNat Q /\ ~ paLT Q P) /\ (cgc_off Q u8 T E /\ mem_raw_storeRel W Q u8 mz W2)))) /\
+    A. u A. s (E. w E. f (cgm_going M W2 L C A I f O P T E s mz s s J V N u w /\ cgm_words T s) ->
+      cgr_ok P0 L0 R0 (natv (nat_add N0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) u (sxd_from1 (cgr_w P (cgr_w B (cgr_w s (cgr_w O mz))))) b) ->
+  cgr_scanStops P0 L0 R0 N0 P Q (cgm_scanning M W L C A I O P T E J V N) b $;
+--| Before the first slot of a copy
+theorem cgy_sweepStart (M W L C A I B O P T E X Y S G J V N H Q R K Z u: class) {w f: set}:
+  $ (cgm_both M W O P T E mz mz u w /\ (cgc_inv w L C A I f O P T E X Y S G /\ cgc_sent w L f J V N)) /\
+      ((cgc_hole I f X Y H Q R K Z /\ cgc_fills Z R) /\ (cgc_sweep w L A f Q X Z mz /\ cgm_words T G)) ->
+    cgm_sweepAt M W L C A I B O P T E X Y S J V N H Q X R K Z u G Q X R $;
+--| Behind its last slot the word of the counts is stored, and then its octets come
+theorem cgy_between (M W L C A I F B O P T E X Y S G J V N H Q R K Z n: class) (u w: set) {v: set}:
+  $ ((cgm_sides B O P T E /\ ((pNat N /\ cgc_fills V N) /\ obl_within J (pMul u8 N) B u10000)) /\ (yb_bits u40 H /\ (pNat n /\ pMul u8 n = K))) /\
+      (((cgm_both M W O P T E X (pAdd (pMul u8 R) u8) u w /\ (cgc_inv w L C A I F O P T E X Y S G /\ cgc_sent w L F J V N)) /\
+        cgc_hole I F X Y H Q R K Z) /\ (cgc_fills Z R /\ cgc_sent w L F X Z R)) ->
+    E. v (mem_raw_storeRel u (pAdd X (pMul u8 R)) u8 H v /\
+      cgm_copyAt M W L C A I F O P T E X Y S G J V N H Q R K Z v (cgm_behind Q R) (cgm_behind X R) n) $;
+--| Behind its octets the scan goes on, if the loop with the invariant `D` ends with all copies whole up to `y`
+theorem cgy_octetsStops (P0 L0 R0 N0 M W L C A I O P T E J V N Q X7 D: class) (b n: set) {y s u x t w f: set}
+  (od: $ pr u (pr x (pr t mz)) e. D -> x = X7 /\ E. w cgm_going M W L C A I f O P T E y mz y s J V N u w $):
+  $ cgr_scanAll P0 L0 R0 N0 P Q (cgm_scanning M W L C A I O P T E J V N) b n /\ ((pNat n /\ cgm_words T s) /\ ~ paLT (pAdd y (pMul u8 n)) E) ->
+    cgr_octetsStops P0 L0 R0 N0 P Q y s X7 D b $;

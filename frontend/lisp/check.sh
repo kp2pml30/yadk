@@ -8,3 +8,5 @@ fi
 
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
 bash frontend/lisp/tests/diff.sh "$package/bin/ya-lisp" 1 200 2
+elab=$(nix build --no-link --print-out-paths .#ya-elab)
+bash frontend/lisp/tests/self.sh "$elab/bin/ya-elab"
