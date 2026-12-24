@@ -1,0 +1,18 @@
+import "opstate.mm0";
+import "invop.mm0";
+--| What an op's step of the bottom gives, for `abl_letAdd` and those behind it: its value `W` is that of the name `A`
+def abl_atStep (N X V E Ls T S A Z D H M F R K P L W O J: class): wff = $ abl_atOp N V Ls S A Z D H M F R K /\
+  (yb_op P L (sxd_op F) H M W O J /\ abl_cont N X V E Ls T (sx_arg1 (bl_after S A F)) (yb_set H (natv A) W) O) $;
+--| The ops whose result comes to a register: where the bottom does its step, the code of the op does it too
+theorem abl_letAdd (N X V E Ls T S A Z D H M P L W O J I Y C: class) (r k: set):
+  $ (sx_isNat I /\ (sx_isNat Y /\ sx_isNat C)) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bAdd I Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bAdd I Y C)) r k $;
+theorem abl_letSub (N X V E Ls T S A Z D H M P L W O J I Y C: class) (r k: set):
+  $ (sx_isNat I /\ (sx_isNat Y /\ sx_isNat C)) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bSub I Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bSub I Y C)) r k $;
+theorem abl_letEq (N X V E Ls T S A Z D H M P L W O J Y C: class) (r k: set):
+  $ (sx_isNat Y /\ sx_isNat C) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bEq Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bEq Y C)) r k $;
+theorem abl_letLtu (N X V E Ls T S A Z D H M P L W O J Y C: class) (r k: set):
+  $ (sx_isNat Y /\ sx_isNat C) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bLtu Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bLtu Y C)) r k $;
+theorem abl_letTrunc (N X V E Ls T S A Z D H M P L W O J I Y: class) (r k: set):
+  $ (sx_isNat I /\ sx_isNat Y) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bTrunc I Y) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bTrunc I Y)) r k $;
+theorem abl_letLoad (N X V E Ls T S A Z D H M P L W O J Y C: class) (r k: set):
+  $ (sx_isNat Y /\ sx_isNat C) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bLoad Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bLoad Y C)) r k $;

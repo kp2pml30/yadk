@@ -1,0 +1,40 @@
+#use(std/code)
+#use(std/toctree)
+#use(std/xref)
+
+#section{ya-lisp}::
+
+The Lisp of YADK: the language that #code{ya-elab}, the compilers and their tools are written in. It runs on 2
+implementations that must agree: the VM in C of the bootstrap, and the Lisp compiled through YAIR. This part of the
+specification is the language both follow
+
+Pure: nothing mutates a value or a variable, and an effect is a value that a runner carries out. Whether evaluation is
+eager or lazy, and in what order, is meant to be left free; that part is not finished (#doc-ref("lisp/evaluation"))
+
+State: #doc-ref("lisp/vm") describes the VM in C as it is built today, which does not follow the other documents yet;
+#doc-ref("lisp/practice") lists what changes. In the other documents an item is decided unless it starts with
+#emph{Proposed}; what is not decided at all stands under #emph{Open} at the end of its document
+
+#toctree(depth: 1)
+	values.yamd
+	forms.yamd
+	evaluation.yamd
+	equality.yamd
+	effects.yamd
+	resources.yamd
+	practice.yamd
+	vm.yamd
+
+#section{Shape}
+	#list(style: "-")
+		#item
+			#doc-ref("lisp/values"): the 9 kinds of values that are built in, and the kinds that the library makes of
+			them
+		#item: #doc-ref("lisp/forms"): what the reader takes, the 5 core forms and a call, the prelude over them
+		#item
+			#doc-ref("lisp/evaluation"): eager or lazy, and what an error is; not finished, only its open decisions
+			are written
+		#item: #doc-ref("lisp/equality"): #code{eq?}, #code{eqv?} and #code{equal?}
+		#item: #doc-ref("lisp/effects"): actions as data, #code{do}, runners, the real world monad
+		#item: #doc-ref("lisp/resources"): what lives outside the values: vectors, stores, and who frees them
+		#item: #doc-ref("lisp/practice"): how the 2 implementations do it, and the road from today's VM

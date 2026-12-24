@@ -1,0 +1,12 @@
+import "immop.mm0";
+--| Register `J` shifted by `C`: to the left for the number `G` 4 of `REX.W C1 /G ib`, to the right for 5, with any flags
+def abl_shOp (R S G J C: class) {.q .t: set}: wff = $ G = u4 /\ a64_arith R S J (a64_wrap (pMul (x_reg R J) (a64_pow2 C))) \/
+  G = Tb1 u2 /\ E. q E. t ((pNat q /\ (pNat t /\ paLT t (a64_pow2 C))) /\ (x_reg R J = pAdd (pMul q (a64_pow2 C)) t /\ a64_arith R S J q)) $;
+theorem abl_goShift (G: wff) (N X W M B C: class) (p r k: set) {s s3: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> ((a64_at W p u1 cpu_xC1 /\ cpu_two W p u2 cpu_xC0 M B) /\ (a64_at W p (Tb1 u1) C /\ paLT C u40)) /\ (pNat M /\ (pNat B /\ pNat C)) $)
+  (hs: $ G -> E. s3 abl_shOp r s3 M B C $)
+  (hx: $ G /\ abl_shOp r s M B C -> abl_go N X (pAdd p u4) s k $): $ G -> abl_go N X p r k $;
+theorem abl_doShift (G: wff) (N X V E L T M R C J: class) (r k: set) {s s3: set}
+  (hr: $ G -> ((abl_num M /\ nat_lt M (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True) /\ abl_num R) /\ (sx_isNat C /\ paLT (natv C) u40) $)
+  (hs: $ G -> E. s3 abl_shOp r s3 (natv M) (natv R) (natv C) $)
+  (hx: $ G /\ abl_shOp r s (natv M) (natv R) (natv C) -> abl_does N X V E L T J s k $): $ G -> abl_does N X V E L T (bl_shift M R C J) r k $;

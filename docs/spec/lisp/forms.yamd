@@ -1,0 +1,102 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("LF")
+
+#section{Forms}::
+
+The text of a program: what the reader takes, the core that is left after macro expansion, and the prelude that gives
+the core the names people know. The reader of today is #ref{L1}; this document says what changes and adds
+
+#index-sections
+
+#section(n: 0){Principles}
+	#list(indexed: #t)
+		#item: The meaning of a program is the meaning of its macro expansion, and the expansion has only the forms of #ref{LF2}
+		#item
+			A name that starts with #code{#} is a core form. It cannot be bound, so it cannot be hidden: in every scope
+			it means what this document says
+		#item
+			Every other name is an ordinary binding and may be hidden, #code{if} and #code{lambda} too: they are
+			macros of the prelude
+		#item
+			An addition to the language that a program must not be able to redefine is a #code{#} form. #code{#seq} is
+			the 1st such addition and has no other name
+
+#section{Reader}
+	#list(indexed: #t)
+		#item: As #ref{L1}, with the changes below
+		#item
+			#emph{Proposed}: #code{#} followed by a letter is read as 1 token, up to a delimiter. It is a core form of
+			#ref{LF2}, a boolean (#code{#t}, #code{#f}, #code{#true}, #code{#false}), or a radix prefix with its number,
+			as #code{#x10}; any other is a read error. So the list of core forms is closed in the reader, and a new one
+			is a change of the language. #code{#u8(}, #code{#"}, #code{#|}, #code{#\} and #code{#} before a space are
+			not such tokens and stay as in #ref{L1}
+		#item: #code{#\a} is the integer 97: a way to write a scalar value, not a value of a kind of its own
+		#item
+			#emph{Proposed}: #code{#(...)} is not read: a vector is not a value (#doc-ref("lisp/resources")). #code{#u8(...)} reads
+			as octets
+		#item: #emph{Proposed}: #code{#n} and #code{#null} are not read; the empty list is #code{()}
+
+#section{Core Forms}
+	An expression after expansion is a variable or 1 of these 6
+	#list(indexed: #t)
+		#item: #code{(#quote DATUM)}: the value that the datum writes; pairs, symbols, integers, booleans, the empty list, octets
+		#item
+			#code{(#lambda PARAMS BODY)}: a closure. #code{PARAMS} is #code{()}, a name for all arguments that are
+			left, or #code{(NAME . PARAMS)}
+		#item: #code{(#if TEST THEN ELSE)}: #code{ELSE} when #code{TEST} is #code{#f}, else #code{THEN}
+		#item
+			#code{(#letrec ((NAME LAMBDA) ...) BODY)}: the names are bound to closures that see each other. Only
+			#code{#lambda} forms are bound, so no value holds itself
+		#item
+			#code{(#seq A B)}: the value of #code{B}, after #code{A} was evaluated. The 1 form that promises
+			evaluation; how far, and what else is left free, is #doc-ref("lisp/evaluation")
+		#item: #code{(F ARG ...)}: a call
+
+#section{Prelude}
+	#list(indexed: #t)
+		#item
+			#code{quote}, #code{lambda}, #code{if}, #code{letrec} are macros of the prelude that expand to the core
+			form of the same name. #code{#seq} has no such macro
+		#item
+			#emph{Proposed}: a macro of the prelude expands to core forms directly, not to other macros, so a program that hides
+			#code{if} does not change what #code{cond} means
+		#item
+			Over them, as today: #code{define}, #code{let} (named too), #code{let*}, #code{letrec*},
+			#code{begin}, #code{cond}, #code{case}, #code{and}, #code{or}, #code{when}, #code{unless},
+			#code{case-lambda}, #code{quasiquote}, #code{define-syntax} with #code{syntax-rules},
+			#code{define-record-type}, #code{define-library}, #code{import}
+		#item
+			#code{do} is the form of the monads (#doc-ref("lisp/effects")). The loop that R7RS calls #code{do} is
+			deleted; a named #code{let} does its work
+		#item
+			Deleted with mutation and with the kinds that are gone: #code{set!} and every name that ends in
+			#code{!}, #code{char?}, #code{eof-object} and #code{eof-object?}, the #code{do} loop
+		#item: #code{call/cc} and #code{call-with-current-continuation} are deleted (#ref{LED1})
+		#item
+			For now #code{eval} is of the standard library: a procedure, not a form. It takes its environment as an
+			argument, as in R7RS, and never sees the local variables of its caller, so a compiler stays free to optimize
+			them. The VM of today has none (#ref{L2.11}); what is open is #ref{LFD3}
+
+#section{Top Level}
+	#list(indexed: #t)
+		#item
+			The forms of a file are read in order, so a read error is reported for the first form that has one
+		#item
+			#emph{Proposed}: the definitions of a file are 1 #code{#letrec} for the procedures and a chain of
+			bindings for the other values, in the order of the text
+		#item: #emph{Proposed}: a name is bound once per scope, so a 2nd #code{define} of a name at the top level of 1 file is an error of the load; today it binds anew (#ref{L2.3})
+
+#index-sections(#f)
+
+#section{Open}
+	#list(prefix: "D")
+		#item
+			Hygiene of #code{syntax-rules} where a program hides a name that a macro of its own uses. Not new, and
+			#ref{LF3.2} keeps the prelude out of it
+		#item: Whether multiple values (#code{values}, #code{call-with-values}) stay; the formal meaning of today has them
+		#item
+			#code{eval}: its 1st argument, a datum or an expanded core form; what an environment is, as there are
+			none as values yet; and what it means for the compiled Lisp, where a compiler inside the program fixes the
+			dialects, the layout and the collector of its image (#doc-ref("bootstrap")). At run time it is wanted, and
+			comes later than code that runs at compile time

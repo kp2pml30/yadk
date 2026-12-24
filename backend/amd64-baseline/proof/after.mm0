@@ -1,0 +1,11 @@
+import "enter.mm0";
+import "names.mm0";
+--| After a system call with the result `W` and its move to the register `D` of the new name `X`: the names, also `X`, have their
+--| values by the places `P`, where before the call all others had theirs and no register but that of `X` was r11
+def abj_lost (E X R: class) {.y .z: set}: wff = $ A. y A. z (sx_isNat y /\ bl_place E y = sx_pReg z ->
+  y = X \/ ~ natv z = x_r11 /\ ((abl_home z /\ paLT (natv y) u1000) /\ x_word (x_reg R (natv z)))) $;
+theorem abj_after (Ls P X D R S T Z W K M G E: class):
+  $ (((abl_regsOk P /\ (sx_isNat X /\ paLT (natv X) u1000)) /\ ((ws_isSet D /\ bl_place (sx_arg1 P) X = sx_pReg D) /\ abj_lost (sx_arg1 P) X R)) /\
+    (x_callEffect R S Z /\ x_movEffect S T (natv D) W)) /\ ((x_word W /\ abp_cellsEq K M) /\
+    ((abl_names Ls P R K (abl_but G (natv X)) /\ abl_widths E (abl_but G (natv X))) /\ natv (ab_width E X) = u40)) ->
+    (abl_names Ls P T M (yb_set G (natv X) (pr (yb_bv u40) W)) /\ abl_widths E (yb_set G (natv X) (pr (yb_bv u40) W))) /\ abl_words (sx_arg1 P) T $;

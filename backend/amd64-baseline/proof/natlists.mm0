@@ -1,0 +1,10 @@
+import "enterat.mm0";
+--| Every finite number is that of a `sx_isNat`
+theorem abl_natOf (A: class) {n: set}: $ pNat A -> E. n (sx_isNat n /\ natv n = A) $;
+--| What is at a position of a list of numbers
+theorem abl_natsAt (X W: class) (i: set) {z: set}: $ sx_isList sxt_Nat X /\ (xSet W /\ pr i W e. sxd_nats X) ->
+  (pNat i /\ paLT i (natv (list_len X))) /\ E. z (sx_isNat z /\ W = natv z) $;
+--| Behind the registers of `bl_order` is what `bl_past` leaves
+theorem abl_pastOrder (X J W: class) {k: set}:
+  $ ((sx_isList sxt_Nat X /\ pNat J) /\ xSet W) /\ (pr J W e. sxd_nats X /\ ~ abl_pos (sxd_nats bl_order) J) ->
+    E. k ((pNat k /\ ms J = pAdd (natv (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))) k) /\ pr k W e. sxd_nats (bl_past X bl_order)) $;

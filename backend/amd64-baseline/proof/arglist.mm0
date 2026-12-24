@@ -1,0 +1,4 @@
+import "argsdo.mm0";
+--| Where the machine can jump with the arguments `X`, each of them has a cell and a word
+theorem abj_argList (Ls Q R K G X: class): $ (abl_known Ls Q R K G /\ abl_typed G) /\ (sx_isList sxt_Nat X /\ yb_argsOk G (sxd_from1 (sxd_nats X))) ->
+  sx_isList (abj_arg Ls Q R K) X $;

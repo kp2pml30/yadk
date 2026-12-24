@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The baseline compiler of SX (frontend/sx/baseline) against ya-lisp and the meaning of its input, on the host and as ELFs
-# through backend/object and the backend, 1 of them today's SX compiler
+# through backend/object and the backend, 1 of them the YAIR compiler
 # Usage: sx-baseline.sh YA-ELAB SCRATCH
 set -euo pipefail
 lisp=$(realpath "$1")
@@ -20,8 +20,26 @@ octets() { printf "$(printf '\\x%x' "$@")"; }
 
 "$lisp" -I . -I elab/tests/sx elab/tests/sx-baseline/run.scm 2000
 "$lisp" -I . elab/tests/sx-baseline/stack.scm
-"$lisp" -I . elab/tests/sx-baseline/elf.scm "$s" sxc-main cat rev sum spin | grep -v '^ '
+"$lisp" -I . elab/tests/sx-baseline/elf.scm "$s" yc-main cat rev sum spin | grep -v '^ '
+"$lisp" -I . -I elab/tests/sx elab/tests/sx-baseline/cases.scm "$s" >"$s/cases"
 chmod +x "$s"/*.elf
+
+# KIND: the exits of its sweep so far. No room for the heap or the stack is exit 2 until there is enough
+declare -A exits=()
+n=0
+while read -r name want; do
+	got=0
+	printf abc | timeout 10 "$s/$name.elf" >"$s/out" || got=$?
+	if [[ $want == sweep ]]; then
+		exits[${name%-*}]+=$got
+		want=$got
+	fi
+	[[ $got == "$want" ]] || fail "$name: exit $got, not $want"
+	[[ $(<"$s/out") == "$([[ $got != 0 ]] || echo abc)" ]] || fail "$name: wrong output"
+	((++n))
+done <"$s/cases"
+[[ ${exits[heap]} =~ ^2+0+$ && ${exits[stack]} =~ ^2+0+$ ]] || fail "sweeps: heap ${exits[heap]}, stack ${exits[stack]}"
+((n >= 30)) || fail "only $n cases"
 
 # more than a pipe holds, both ways, and short reads
 head -c 200000 "$lisp" >"$s/big"
@@ -42,11 +60,13 @@ ends 3 "$s/cat.elf" <"$s/big" >/dev/full
 ends 3 "$s/cat.elf" <&- >"$s/out"
 ends 3 "$s/cat.elf" <"$s" >"$s/out"
 [[ ! -s $s/out ]] || fail "output although reading failed"
+# the reader is gone: the signal, or the error if that is ignored
+ends 141 bash -c '"$1" <"$2" | :; exit "${PIPESTATUS[0]}"' _ "$s/cat.elf" "$s/big"
+ends 3 bash -c 'trap "" PIPE; "$1" <"$2" | :; exit "${PIPESTATUS[0]}"' _ "$s/cat.elf" "$s/big"
 # no room for the arena
 ends 3 bash -c 'ulimit -v 1000000; exec "$1"' _ "$s/cat.elf" </dev/null
 
-# today's compiler, compiled by itself and by this one, compiles itself to the same octets
-export YA_ELAB=$lisp
-cmd/sxelf.sh bootstrap/sx-compiler/src/sx/main.scm sx-top-main sxc-main "$s/stage1" 32 "$s/self.in"
-"$s/sxc-main.elf" <"$s/self.in" | cmp - "$s/stage1"
+# a large program, the YAIR compiler: the same octets as in ya-lisp
+"$lisp" -I . cmd/yc.scm example/yair/sum.yair "$s/sum.lisp"
+"$s/yc-main.elf" <example/yair/sum.yair | cmp - "$s/sum.lisp"
 echo "sx-baseline: OK"

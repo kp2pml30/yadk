@@ -1,0 +1,13 @@
+import "operand.mm0";
+--| The registers that an op with the result in `D` may change besides: rax, rcx and the flags
+def abl_free (I D: class): wff = $ I = D \/ (I = x_rax \/ (I = u1 \/ I = x_flags)) $;
+--| All others are the same in `S` as in `R`, and rax is a number in `S` if it is one in `R`
+def abl_spare (D R S: class) {.i: set}: wff = $ A. i (~ abl_free i D -> x_reg S i = x_reg R i) /\ (pNat (x_reg R x_rax) -> pNat (x_reg S x_rax)) $;
+theorem abl_spareSame (D R: class): $ abl_spare D R R $;
+theorem abl_spareTrans (D R S T: class): $ abl_spare D R S /\ abl_spare D S T -> abl_spare D R T $;
+theorem abl_spareOthers (J D R S: class): $ abl_free J D /\ abl_others J R S -> abl_spare D R S $;
+theorem abl_spareMov (J D V R S: class): $ (abl_free J D /\ pNat V) /\ x_movEffect R S J V -> abl_spare D R S $;
+theorem abl_spareArith (J D V R S: class): $ (abl_free J D /\ pNat V) /\ a64_arith R S J V -> abl_spare D R S $;
+--| A name that is not in `D` has what it had
+theorem abl_spareHeld (P L R S K Y U D: class):
+  $ (abl_spare D R S /\ (sx_head P = sym_pReg -> ~ natv (sx_arg1 P) = D)) /\ abl_held P L R K Y U -> abl_held P L S K Y U $;

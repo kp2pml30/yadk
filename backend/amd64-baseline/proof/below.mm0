@@ -1,0 +1,5 @@
+import "../../../model/yair/base.mm0";
+import "../../../model/yair/bottom/example.mm0";
+import "../../../logic/word/order/order.mm0";
+--| Below the successor of a natural is a natural
+theorem abj_belowNat (A B: class): $ paLT A (ms B) -> pNat B -> pNat A $;

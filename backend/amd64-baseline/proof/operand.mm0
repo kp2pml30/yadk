@@ -1,0 +1,31 @@
+import "immop.mm0";
+--| A register for a name: not rax nor rcx, and neither rsp nor r12, which cannot be a base without a SIB
+def abl_home (D: class): wff = $ abl_num D /\ ((~ natv D = mz /\ ~ natv D = u1) /\ (~ natv D = cpu_rsp /\ ~ natv D = cpu_r12)) $;
+--| At the place `P` of the name `Y` is the number `U`, with the addresses `L`, the registers `R` and the memory `K`
+def abl_held (P L R K Y U: class) {.d: set}: wff =
+  $ (E. d (P = sx_pReg d /\ (abl_home d /\ x_reg R (natv d) = U)) \/ P = sx_pCell /\ (abl_cellNo Y /\ mem_raw_loadRel K (abp_cell (natv Y)) u8 U)) \/
+    (E. d (P = sx_pConst d /\ (sx_isNat d /\ natv d = U)) \/ E. d (P = sx_pLab d /\ (abl_fourI L (sx_iLab d) U /\ paLT U u80000000))) $;
+theorem abl_heldReg (P L R K Y U: class): $ abl_held P L R K Y U /\ sx_head P = sym_pReg -> abl_home (sx_arg1 P) /\ x_reg R (natv (sx_arg1 P)) = U $;
+--| The registers `R` and `S` are the same but for `J`, and rax is a number in `S` if it is one in `R`
+def abl_others (J R S: class) {.i: set}: wff = $ A. i (~ i = J -> x_reg S i = x_reg R i) /\ (pNat (x_reg R x_rax) -> pNat (x_reg S x_rax)) $;
+--| `bl_mov`: the word of a name to a register
+theorem abl_doOpMov (G: wff) (N X V E L T Q R Y J U: class) (r k: set) {s: set}
+  (hr: $ G -> abl_num R /\ (x_word U /\ abl_held (bl_place Q Y) L r k Y U) $)
+  (hx: $ G /\ x_movEffect r s (natv R) U -> abl_does N X V E L T J s k $): $ G -> abl_does N X V E L T (bl_mov Q R Y J) r k $;
+--| `bl_load`: it is in the register `bl_reg`, for which only `D` may have changed
+theorem abl_doOpLoad (G: wff) (N X V E L T Q D Y J U: class) (r k: set) {s: set}
+  (hr: $ G -> abl_num D /\ (x_word U /\ abl_held (bl_place Q Y) L r k Y U) $)
+  (hx: $ G /\ (abl_others (natv D) r s /\ (abl_num (bl_reg Q Y D) /\ x_reg s (natv (bl_reg Q Y D)) = U)) -> abl_does N X V E L T J s k $):
+  $ G -> abl_does N X V E L T (bl_load Q Y D J) r k $;
+--| `bl_alu`: an operation on a register and the word of a name, after which rcx may have changed
+theorem abl_doOpAlu (G: wff) (N X V E L T Q O M R Y J U: class) (r k: set) {t s s3: set}
+  (hr: $ G -> (((abl_num M /\ nat_lt M (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True) /\ (sx_isNat O /\ abl_group (natv M) (natv O))) /\ abl_num R) /\
+    (x_word U /\ abl_held (bl_place Q Y) L r k Y U) $)
+  (hs: $ G /\ abl_others u1 r t -> E. s3 cpu_quadOp t s3 (natv O) (natv R) U $)
+  (hx: $ G /\ (abl_others u1 r t /\ cpu_quadOp t s (natv O) (natv R) U) -> abl_does N X V E L T J s k $):
+  $ G -> abl_does N X V E L T (bl_alu Q O M R Y J) r k $;
+--| `bl_spill`: the name `Y` goes to its cell if it is in the register `D`
+theorem abl_doSpill (G: wff) (N X V E L T Q D Y J: class) (r k: set) {m: set}
+  (hr: $ G /\ bl_holds Q D Y = sx_True -> (abl_num D /\ x_word (x_reg r (natv D))) /\ abl_cellNo Y $)
+  (h1: $ G /\ (bl_holds Q D Y = sx_True /\ mem_raw_storeRel k (abp_cell (natv Y)) u8 (x_reg r (natv D)) m) -> abl_does N X V E L T J r m $)
+  (h0: $ G /\ ~ bl_holds Q D Y = sx_True -> abl_does N X V E L T J r k $): $ G -> abl_does N X V E L T (bl_spill Q D Y J) r k $;

@@ -1,0 +1,9 @@
+import "oplets.mm0";
+import "onward.mm0";
+--| What the types say of a let and of the body behind it
+theorem abl_letFits (B X F J S D: class): $ (abl_fits B (sx_bLet X F J) S D /\ sx_isList sxt_BBlock B) /\ (sx_isNat X /\ (sx_isBOp F /\ sx_isBTerm J)) ->
+  (paLT (natv X) u1000 /\ ab_fits_op F (list_len B) D = sx_True) /\ abl_fits B J (bl_after S X F) (sx_Cons (sx_bind X (ab_ty F D)) D) $;
+--| The induction at a let of no system call, whose compare is not fused with a branch
+theorem abl_letBody (V B L Ls X F J: class) {m g b p i r k q e c v n x j s d w z a f h o t u: set}:
+  $ ((abj_facts V B L Ls /\ (sx_isNat X /\ (sx_isBOp F /\ sx_isBTerm J))) /\ (~ abl_isCall F /\ sx_head (bl_fuse X F J) = sym_Z)) /\
+    abl_bodyOk (x_len V) V B L Ls J -> abl_bodyOk (x_len V) V B L Ls (sx_bLet X F J) $;

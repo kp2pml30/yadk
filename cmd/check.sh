@@ -145,12 +145,14 @@ rejected cat-result 'error[unify] in sx_cmd_result' "$prove" sx "$t/sxc.scm" "$s
 judged cat-result 'error[unify] in sx_cmd_result'
 rejected cat-differ "the theorem's output differs from the run's" "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-differ.out" --control differ
 rejected cat-input "the theorem's arguments are not the values of" "$prove" sx "$t/sxc.scm" "$s/cat.in" "$s/cat-input.out" --control input
-# fact NAME SED: the claim of cat with its fact changed by SED, which the extractor alone refuses
+# fact NAME SED [RUN MAIN INPUT ROOT]: the claim of RUN, that of cat unless given, about the files of ROOT, with its fact changed
+# by SED, which the extractor alone refuses
 fact() {
-	sed "/^theorem sx_cmd_t0: /$2" "$s/cat/trusted.mm0" >"$s/$1.mm0"
-	! cmp -s "$s/cat/trusted.mm0" "$s/$1.mm0" || fail "$1: unchanged"
+	local run=${3:-$s/cat} main=${4:-sxc_main} input=${5:-$s/cat.in} root=${6:-$root}
+	sed "/^theorem sx_cmd_t0: /$2" "$run/trusted.mm0" >"$s/$1.mm0"
+	! cmp -s "$run/trusted.mm0" "$s/$1.mm0" || fail "$1: unchanged"
 	"$lisp" elab/mm0-join.scm "$s/$1.mm0" "$s/$1.joined.mm0"
-	rejected "$1" 'is not a fact of the argument of sxc_main' "$lisp" -I elab -I . cmd/driver/extract.scm "$s/$1.joined.mm0" "$s/$1.mm0" "$root" sxc_main octets-ok "$s/cat.in" "$s/cat/untrusted.out" "$s/$1.out"
+	rejected "$1" "is not a fact of the argument of $main" "$lisp" -I elab -I . cmd/driver/extract.scm "$s/$1.joined.mm0" "$s/$1.mm0" "$root" "$main" octets-ok "$input" "$run/untrusted.out" "$s/$1.out"
 }
 fact cat-fact-input 's/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/'
 fact cat-fact-number 's/sx_cmd_t0/sx_cmd_t1/'
@@ -174,9 +176,23 @@ elf cat-elf-refines 's/refines (elf_traces (sxd_bytes sxc_out)) (yb_traces (sxd_
 YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxv.sh" "$s/copy.sx" "$s/copy.elf" "$s/copy" --says bootstrap/sx-compiler/top/cat-says >"$s/copy.log" 2>&1 || { cat "$s/copy.log" >&2; fail copy; }
 chmod +x "$s/copy.elf"
 [[ $(echo hello | "$s/copy.elf") == hello ]] || fail "copy: not its input"
-grep -A 1 '^theorem sxv_cat_says ' "$s/copy/joined.mm0" | grep -q '^  \$ sx_isList abs_byte X -> (h ec\. elf_traces (sxd_bytes sxv_out) ' || fail "copy: no sxv_cat_says"
+grep -A 1 '^theorem sxv_cat_says ' "$s/copy/joined.mm0" | grep -q '^  \$ sx_isList abs_byte X -> (h ec\. elf_regTraces (sxd_bytes sxv_out) ' || fail "copy: no sxv_cat_says"
 echo "ok: copy"
+sxv_run() { "$prove" sx "$t/sxv.scm" "$s/copy/in" "$s/$1.out" --control "$2"; }
+rejected run-out 'error[statement] in sx_cmd_op' sxv_run run-out out
+judged run-out 'error[statement] in sx_cmd_op' 'sx_cmd_op[0-9]*'
+rejected run-result 'error[unify] in sx_cmd_result' sxv_run run-result result
+judged run-result 'error[unify] in sx_cmd_result'
+rejected run-differ "the theorem's output differs from the run's" sxv_run run-differ differ
+# the control changes the last octet: that of a comment, so that the text is still a program
+sed 's/Nil/(Cons 35 (Cons 32 (Cons 97 Nil)))/' "$s/copy/in" >"$s/comment.in"
+rejected run-input "the theorem's arguments are not the values of" "$prove" sx "$t/sxv.scm" "$s/comment.in" "$s/run-input.out" --control input
+copy_run=("$s/copy/run" sxv_main "$s/copy/in" "$(realpath -e .)")
+fact run-fact-input 's/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' "${copy_run[@]}"
+fact run-fact-number 's/sx_cmd_t0/sx_cmd_t1/' "${copy_run[@]}"
+fact run-fact-hyp 's/: \$/: $ sx_isNat sx_Z $ > $/' "${copy_run[@]}"
 elf copy-out '/^def sxv_out: /s/sx_cmd_o127/sx_cmd_o69/' sxv_out copy
+elf copy-refines 's/refines (elf_regTraces (sxd_bytes sxv_out)) (sxm_traces (srd_prog p))/refines (sxm_traces (srd_prog p)) (elf_regTraces (sxd_bytes sxv_out))/' sxv_elf copy
 elf copy-text '/^def sxv_text: /s/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' sxv_text copy
 elf copy-exit '/^theorem sxv_cat_says /,/;$/s/~ io_exits h u1/~ io_exits h u2/' sxv_cat_says copy
 elf copy-whole '/^theorem sxv_cat_says /,/;$/s/io_exits h mz -> io_allRead h/io_exits h u2 -> io_allRead h/' sxv_cat_says copy

@@ -1,0 +1,9 @@
+import "calls.mm0";
+--| Related states are both the end, or the bottom is undefined, or the process has a step and each one is matched by the
+--| bottom, with the same event, to a state where the process is ahead again
+theorem abj_meets (V B L Ls: class) (a b e c: set) {w y: set}:
+  $ ((((abl_bodiesOk V B L Ls /\ ((sx_isLabels Ls /\ abs_lb Ls) /\ (pNat (x_len V) /\ ~ paLT u10000000 (pAdd u400000 (x_len V))))) /\ xSet V) /\
+    (sx_isList sxt_BBlock B /\ abl_placedOk V B L Ls)) /\ abp_ybStateEnv b) /\ pr a b e. (abl_rel (x_len V) V B L Ls) ->
+  a = mz \/ ((E. w pr a w e. (elf_regStep (x_len V)) /\ (pr a (pr e c) e. (elf_regStep (x_len V)) ->
+    E. y (pr b (pr e y) e. (yb_step (sxd_prog B) L) /\ abp_simAhead (elf_regStep (x_len V)) (yb_step (sxd_prog B) L) (abl_rel (x_len V) V B L Ls) c y))) \/
+    run_ub (yb_step (sxd_prog B) L) b) $;

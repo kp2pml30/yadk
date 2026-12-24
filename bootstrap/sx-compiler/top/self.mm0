@@ -6,4 +6,4 @@ theorem self_io: $ slk_io sxv_prog_table $;
 --| `sxv_main` allows. That the text of the compiler has this program is a hypothesis here, not a theorem
 theorem self_correct (T E: class) {x d i: set}:
   $ (sx_isList abs_byte T /\ sxv_main T = sx_ok E) /\ (sxt_text (sxd_bytes T) d /\ ex_program d = sx_Some sxv_prog) ->
-    refines (elf_traces (sxd_bytes E)) (io_traces i (slk_out x (sxv_main x) i)) $;
+    refines (elf_regTraces (sxd_bytes E)) (io_traces i (slk_out x (sxv_main x) i)) $;

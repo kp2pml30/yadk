@@ -1,0 +1,5 @@
+import "doesconst.mm0";
+--| What the instruction selection makes for an op, a test or a body's end are instructions whose raw octets are octets
+theorem abl_opIns (X1 X2: class): $ sx_isRegs X1 -> sx_isBOp X2 -> sx_isList abs_ins (bl_op X1 X2) $;
+theorem abl_testIns (X1 X2: class): $ sx_isRegs X1 -> sx_isBOp X2 -> sx_isList abs_ins (bl_test X1 X2) $;
+theorem abl_endIns (X1 X2 X3 X4: class): $ sx_isRegs X1 -> sx_isBTerm X2 -> sx_isLabels X3 -> sx_isNat X4 -> sx_isList abs_ins (bl_end X1 X2 X3 X4) $;

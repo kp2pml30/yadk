@@ -1,0 +1,5 @@
+import "../../amd64-bootstrap/proof/sx/lof.mm0";
+import "sizes.mm0";
+--| The sizes and the code of a block at the address `P`
+def abg_own (H: class): class = $ bl_sizes (sx_arg2 H) (bl_enter (sx_arg1 H)) $;
+def abg_text (H L P: class): class = $ bl_code (sx_arg2 H) (bl_enter (sx_arg1 H)) (abg_own H) L (nat_add P (bl_total (abg_own H))) $;

@@ -10,6 +10,8 @@ cd "$(dirname "$0")/../.."
 source elab/roots.sh
 fixtures=elab/tests/word-norm
 mode=${3-}
+# in seconds; each of the proof modes takes about 11 min
+limit=${WORD_NORM_TIMEOUT:-$([[ -z $mode ]] && echo 300 || echo 1800)}
 
 fail() {
 	printf 'word-norm: %s\n' "$@" >&2
@@ -20,7 +22,7 @@ fail() {
 link_sources "$PWD" "$s"
 cp "$fixtures"/*.{scm,mm0} "$s/"
 check() {
-	timeout "${WORD_NORM_TIMEOUT:-300}" "$lisp" -I elab -I . "$s/$1.scm" check "${@:2}"
+	timeout "$limit" "$lisp" -I elab -I . "$s/$1.scm" check "${@:2}"
 }
 prove() {
 	local fixture=$1

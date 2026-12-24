@@ -1,0 +1,9 @@
+import "argpast.mm0";
+import "../../../logic/word/lia.mm0";
+theorem abj_zeroOut: $ abj_out mz bl_order $;
+--| `bl_args` goes well where the code `J` behind it does from each state with the arguments in the registers and cells for them
+theorem abj_argsDo (G: wff) (N C V E L T J Q X W: class) (r k: set) {q t: set}
+  (hq: $ G -> (sx_isPlaces Q /\ ws_isSet J) /\ (abj_free W /\ k e. W) $)
+  (hx: $ G -> sx_isList (abj_arg L Q r k) X /\ paLT (natv (list_len X)) u1000 $)
+  (h: $ G /\ (t e. W /\ abj_landed L Q r k X q t) -> abl_does N C V E L T J q t $):
+  $ G -> abl_does N C V E L T (bl_args Q X J) r k $;

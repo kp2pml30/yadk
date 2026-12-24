@@ -1,0 +1,8 @@
+import "argload.mm0";
+import "../../../logic/word/lia.mm0";
+theorem abj_argIn (L Q R K D T I: class): $ (sx_isNat D /\ sx_isList (abj_arg L Q R K) T) /\ (pNat I /\ pr I (natv D) e. sxd_nats T) -> D e. (abj_arg L Q R K) $;
+theorem abj_orderLen: $ natv (list_len bl_order) = Tb0 (Tb0 (Tb1 u1)) $;
+--| The arguments that no register is for are arguments, and there is a cell for each from 13 on
+theorem abj_pastArgs (L Q R K X: class): $ sx_isList (abj_arg L Q R K) X -> sx_isList (abj_arg L Q R K) (bl_past X bl_order) $;
+theorem abj_pastRoom (L Q R K X: class): $ sx_isList (abj_arg L Q R K) X /\ paLT (natv (list_len X)) u1000 ->
+  abj_room (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z)))) (bl_past X bl_order) $;

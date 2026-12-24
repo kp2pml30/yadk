@@ -1,0 +1,172 @@
+{
+	"spec": [
+		[
+			"refines-swapped",
+			"(pr p x e. B -> refines (elf_regTraces x) (yb_lowTraces C p))",
+			"(pr p x e. B -> refines (yb_lowTraces C p) (elf_regTraces x))"
+		],
+		[
+			"any-file",
+			"((sx_isList sxt_BBlock b /\\ bl_image b = sx_Some o) /\\ (p = sxd_prog b",
+			"((sx_isList sxt_BBlock b /\\ sx_isList sxt_Nat o) /\\ (p = sxd_prog b"
+		],
+		[
+			"any-bound",
+			"abl_lowBackend (C: class): $ pNat C /\\ ~ paLT C u10000000 ->",
+			"abl_lowBackend (C: class): $ pNat C ->"
+		],
+		[
+			"block-words-below-16",
+			"pr b w e. L -> ~ w = mz /\\ paLT w C)",
+			"pr b w e. L -> ~ w = mz /\\ paLT w u10)"
+		],
+		[
+			"halts-means-endless",
+			"x = pr a mz -> ~ run_endless (yl_held S H) x",
+			"x = pr a mz -> run_endless (yl_held S H) x"
+		],
+		[
+			"any-file-ends",
+			"theorem abl_halts (C B O H: class) {l: set} (nil: $ mz e. H $):\n  $ ((sx_isList sxt_BBlock B /\\ bl_image B = sx_Some O)",
+			"theorem abl_halts (C B O H: class) {l: set} (nil: $ mz e. H $):\n  $ ((sx_isList sxt_BBlock B /\\ sx_isList sxt_Nat O)"
+		],
+		[
+			"modrm-registers-swapped",
+			"(J = a64_gpr h l /\\ B = a64_gpr g m)",
+			"(J = a64_gpr g m /\\ B = a64_gpr h l)"
+		],
+		[
+			"elf-write-is-2",
+			"x_reg R x_rax = u1 /\\\n    (linux_amd64_writeRel",
+			"x_reg R x_rax = u2 /\\\n    (linux_amd64_writeRel"
+		],
+		[
+			"elf-entry-off-by-16",
+			"def elf_entry: class = $ pAdd u400000 (pAdd u80 (pAdd u20 u10)) $;",
+			"def elf_entry: class = $ pAdd u400000 (pAdd u80 (pAdd u20 u20)) $;"
+		]
+	],
+	"source": [
+		[
+			"exit-from-rsi",
+			[
+				[
+					"backend/amd64-baseline/select.scm",
+					"(('bExit c) (bl-mov e 7 c",
+					"(('bExit c) (bl-mov e 6 c"
+				],
+				[
+					"backend/amd64-baseline/proof/export/select.mm0",
+					"(ws_if (sx_head X2 = sym_bExit) (bl_mov (sx_arg1 X1) (sx_B1 (sx_B1 (sx_B1 sx_Z)))",
+					"(ws_if (sx_head X2 = sym_bExit) (bl_mov (sx_arg1 X1) (sx_B0 (sx_B1 (sx_B1 sx_Z)))"
+				]
+			],
+			"backend/amd64-baseline/proof/exits",
+			"abj_exitOk",
+			"expected sx_isNat (sx_B1 (sx_B1 sx_Z)) -> sx_isNat (sx_B0 (sx_B1 (sx_B1 sx_Z)))"
+		],
+		[
+			"jump-1-short",
+			[
+				[
+					"backend/amd64-baseline/select.scm",
+					"#x100000000) p 'False)",
+					"#x100000000) p 'True)"
+				],
+				[
+					"backend/amd64-baseline/proof/export/select.mm0",
+					" X4 sx_False)) sx_Nil))) (ws_if (sx_head X2 = sym_bJumpInd)",
+					" X4 sx_True)) sx_Nil))) (ws_if (sx_head X2 = sym_bJumpInd)"
+				]
+			],
+			"backend/amd64-baseline/proof/jumps",
+			"abl_jumpOk",
+			"expected sx_isBool sx_True, got sx_isBool sx_False"
+		],
+		[
+			"code-word-in-rax",
+			[
+				[
+					"backend/amd64-baseline/select.scm",
+					"(('bJumpInd v ys) (bl-mov e 1 v",
+					"(('bJumpInd v ys) (bl-mov e 0 v"
+				],
+				[
+					"backend/amd64-baseline/proof/export/select.mm0",
+					"(ws_if (sx_head X2 = sym_bJumpInd) (bl_mov (sx_arg1 X1) (sx_B1 sx_Z)",
+					"(ws_if (sx_head X2 = sym_bJumpInd) (bl_mov (sx_arg1 X1) sx_Z"
+				]
+			],
+			"backend/amd64-baseline/proof/jumps",
+			"abl_jumpIndOk",
+			"expected sx_isNat sx_Z -> sx_isNat sx_Z, got sx_isNat"
+		],
+		[
+			"branch-skips-1-more",
+			[
+				[
+					"backend/amd64-baseline/image.scm",
+					"(Cons (iQuad ,n) Nil)) ls (list-append cu cv)",
+					"(Cons (iQuad ,(nat-inc n)) Nil)) ls (list-append cu cv)"
+				],
+				[
+					"backend/amd64-baseline/proof/export/image.mm0",
+					"(sx_Cons (sx_iQuad X4) sx_Nil)) X2 (list_append X5 X6)",
+					"(sx_Cons (sx_iQuad (nat_inc X4)) sx_Nil)) X2 (list_append X5 X6)"
+				]
+			],
+			"backend/amd64-baseline/proof/branches",
+			"abj_branchGo",
+			"the statements do not unify"
+		],
+		[
+			"taken-without-a-spill",
+			[
+				[
+					"backend/amd64-baseline/select.scm",
+					"(bl-spill e d x (bl-to (bl-evict e d x) d f))",
+					"(bl-to (bl-evict e d x) d f)"
+				],
+				[
+					"backend/amd64-baseline/proof/export/select.mm0",
+					"(bl_spill (sx_arg1 X1) (sx_arg1 (sx_arg1 (sx_arg2 X1))) (sx_arg2 (sx_arg1 (sx_arg2 X1))) (bl_to (bl_evict (sx_arg1 X1) (sx_arg1 (sx_arg1 (sx_arg2 X1))) (sx_arg2 (sx_arg1 (sx_arg2 X1)))) (sx_arg1 (sx_arg1 (sx_arg2 X1))) X2))",
+					"(bl_to (bl_evict (sx_arg1 X1) (sx_arg1 (sx_arg1 (sx_arg2 X1))) (sx_arg2 (sx_arg1 (sx_arg2 X1)))) (sx_arg1 (sx_arg1 (sx_arg2 X1))) X2)"
+				]
+			],
+			"backend/amd64-baseline/proof/letop",
+			"abl_letIs",
+			"bl_let S F = bl_spill"
+		],
+		[
+			"argument-over-a-cell",
+			[
+				[
+					"backend/amd64-baseline/select.scm",
+					"(bl-rc #x89 (bl-reg e x 0) (nat-add i 4096) k)",
+					"(bl-rc #x89 (bl-reg e x 0) i k)"
+				],
+				[
+					"backend/amd64-baseline/proof/export/select.mm0",
+					"(bl_reg X1 (sx_arg1 X2) sx_Z) (nat_add X3 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))) (bl_out_k C1)",
+					"(bl_reg X1 (sx_arg1 X2) sx_Z) X3 (bl_out_k C1)"
+				]
+			],
+			"backend/amd64-baseline/proof/argwalk",
+			"abj_outGo",
+			"-> abl_cellNo i, got"
+		],
+		[
+			"exit-in-source-only",
+			[
+				[
+					"backend/amd64-baseline/select.scm",
+					"(('bExit c) (bl-mov e 7 c",
+					"(('bExit c) (bl-mov e 6 c"
+				]
+			],
+			"backend/amd64-baseline/proof/export/select",
+			"bl_end",
+			"statement"
+		]
+	]
+}

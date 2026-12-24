@@ -1,0 +1,6 @@
+import "knownops.mm0";
+import "letbody.mm0";
+--| `F` was silent with a value `V` of the type that the widths `D` give to a name of it
+def abl_named (F D V E: class) {.t .w: set}: wff = $ E = mz /\ E. t E. w (V = pr t w /\ (paLT mz (natv (ab_ty F D)) -> t = yb_bv (natv (ab_ty F D)))) $;
+theorem abl_namedIs (F D V E: class) {t w: set}: $ abl_named F D V E <->
+  E = mz /\ E. t E. w (V = pr t w /\ (paLT mz (natv (ab_ty F D)) -> t = yb_bv (natv (ab_ty F D)))) $;

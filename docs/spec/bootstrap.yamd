@@ -44,7 +44,7 @@ finished; all after it is a direction and does not exist yet
 #section{The SX Compiler}
 	#list(indexed: #t)
 		#item
-			ya-lisp on the VM in C (#doc-ref("frontend/lisp")) runs the prover and the first build. It is
+			ya-lisp on the VM in C (#doc-ref("lisp/vm")) runs the prover and the first build. It is
 			not trusted: #code{mm0-c} checks what it makes
 		#item: The SX compiler is written in SX (#doc-ref("frontend/sx")), from text to an ELF
 		#item: It is verified, for every program

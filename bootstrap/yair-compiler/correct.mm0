@@ -1,5 +1,7 @@
+import "export.mm0";
 import "lower.mm0";
 import "../../frontend/yair/text/reader.mm0";
+import "../../backend/amd64-baseline/proof/correct.mm0";
 --| When the YAIR compiler gives the octets `O` for the text `I`, then `I` has a reading by the grammar, all of its readings are the
 --| 1 program `p`, the check of types takes `p`, and each history of events of the ELF `O` is one that `p` allows. For a `p` without
 --| objects that is for some choice of the words of its blocks; with objects a block has no word.
@@ -12,4 +14,4 @@ theorem yc_correct (I O: class) {d p: set}:
   $ sx_isList abs_byte I -> yc_main I = sx_ok O -> E. p (
     ((E. d (sxt_text (sxd_bytes I) d /\ yr_program d = sx_yIs p) /\ A. d (sxt_text (sxd_bytes I) d -> yr_program d = sx_yIs p)) /\
       yk_program p = sx_ykOk) /\
-    refines (elf_traces (sxd_bytes O)) (yt_traces p)) $;
+    refines (elf_regTraces (sxd_bytes O)) (yt_traces p)) $;
