@@ -35,11 +35,4 @@
 		(theorem F lccStartsAt ((E class) (s set)) #"s ec. lm_start E <-> lccStarts E s" '(ax_mp mEqId (!! indBeta t1 lccStartsC)))
 		(theorem F pub lcc_mayStop ((P O class) (e set)) #"mz e. lm_limited P O e"
 			`(ax_mp tru (!! opsUse s (La1i ,(tset '(0 e 0 (6 . 0) . 0))) (!! opsUse h (La1i ,(num-set 0))
-				(sylc xElL anr (Lsyl sx_elOf (Lsyl xTrace0 (iand (Lsyl (bi2i lccStartsAt) ,(at 2 1)) anr))))))))
-		(def F local lccWithin ((S Q class) (dummy h set)) wff #"A. h (h ec. S -> h ec. Q)")
-		(theorem F lccFewer ((E T S Q class)) #"(refines E T /\ refines E S) /\ ((mz e. Q -> mz e. T) /\ lccWithin S Q) -> refines E Q"
-			`(iand
-				(exp (Lmpd (Lmpd anr ,(fst (snd 'anl))) (Lsyl refines_start ,(fst (fst 'anl)))))
-				(!! iald h1 (exp (Lmpd (Lmpd anr (Lsyl refines_at ,(snd (fst 'anl)))) (Lsyl (!! eal h1) ,(snd (snd 'anl))))))))
-		(theorem F pub lcc_fewer ((E T S Q class) (bound h set))
-			#"refines E T /\ refines E S -> (mz e. Q -> mz e. T) /\ A. h (h ec. S -> h ec. Q) -> refines E Q" '(exp lccFewer))))
+				(sylc xElL anr (Lsyl sx_elOf (Lsyl xTrace0 (iand (Lsyl (bi2i lccStartsAt) ,(at 2 1)) anr))))))))))

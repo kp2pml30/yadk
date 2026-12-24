@@ -9,6 +9,3 @@ def lcc_means (X H Q: class): wff = $ (lm_text X H /\ sx_isList sxt_LBlock Q) /\
 theorem lcc_pushed (I Q: class) {p: set}: $ sx_isList abs_byte I /\ lps_text I = sx_Some Q -> E. p lcc_means (sxd_bytes I) p Q $;
 --| Every program may stop before its first event
 theorem lcc_mayStop (P O: class) (e: set): $ mz e. lm_limited P O e $;
---| A backend that is right for the histories `T` and for the fewer ones `S`, behind a pass that is right only for `S` and may have none
---| there: so it is with the promise about the words of blocks, which a program with too many blocks can't keep
-theorem lcc_fewer (E T S Q: class) {h: set}: $ refines E T /\ refines E S -> (mz e. Q -> mz e. T) /\ A. h (h ec. S -> h ec. Q) -> refines E Q $;
