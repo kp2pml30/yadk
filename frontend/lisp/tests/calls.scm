@@ -29,7 +29,6 @@
 
 # (NUMBER NAME F AGREE?): on the arguments for which AGREE? says so ya-lisp's F has to give what the row gives
 (define (always . _) #true)
-(define (both-integers x y) (and (integer? x) (integer? y)))
 # `eq?` of ya-lisp compares places, so that small numbers and what is shared are left to `eqv?`; of others the row says #f
 (define (compared x y) (if (integer? x) (<= -536870912 x 536870911) (not (or (pair? x) (bytevector? x) (procedure? x)))))
 # `<` of ya-lisp is wrong on 2 equal integers below -2^24 + 1: it says #t
