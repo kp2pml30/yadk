@@ -1,0 +1,90 @@
+import "../../../backend/amd64-bootstrap/proof/sx/dec.mm0";
+import "export/datum.mm0";
+import "../source/text.mm0";
+import "../dialect/machine.mm0";
+import "../../sx/text/unique.mm0";
+import "../../sx/source/example.mm0";
+import "../../../model/wasm/extended/sound/vals.mm0";
+--| What the data of the pushing stand for: a datum for a value of the language, blocks for a program of the dialect
+--| A list of numbers for the list of integers, which a name and a string have
+def lpd_charE {.x: set}: class = $ sxb_fn x (lp_nat (natv x)) $;
+def lpd_pairK {.a .d: set}: class = $ sxb_fn2 a d (lm_pair a d) $;
+def lpd_chars (X: class): class = $ sxb_lst sym_Nil lpd_charE lpd_pairK lm_nil X $;
+theorem lpd_charsNil: $ lpd_chars sx_Nil = lm_nil $;
+theorem lpd_charsCons (H L: class): $ sx_isNat H -> sx_isList sxt_Nat L -> lpd_chars (sx_Cons H L) = lp_c (natv H) (lpd_chars L) $;
+def lpd_datumR1v (Y: class): class = $ ws_if (sx_head Y = sym_ldPair) (sx_arg1 Y) sx_Nil $;
+def lpd_datumR2v (Y: class): class = $ ws_if (sx_head Y = sym_ldPair) (sx_arg2 Y) sx_Nil $;
+def lpd_datumCv (Y D: class): class = $ ws_if (sx_head Y = sym_ldNil) lm_nil (ws_if (sx_head Y = sym_ldTrue) lp_true (
+  ws_if (sx_head Y = sym_ldFalse) lm_false (ws_if (sx_head Y = sym_ldInt) (lp_nat (natv (sx_arg1 Y))) (
+  ws_if (sx_head Y = sym_ldNeg) (lp_neg (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_ldSym) (lp_sym (lpd_chars (sx_arg1 Y))) (
+  ws_if (sx_head Y = sym_ldStr) (lp_str (lpd_chars (sx_arg1 Y))) (lm_pair (ws_fst D) (ws_snd D)))))))) $;
+def lpd_datumR1 {.y: set}: class = $ sxb_fn y (lpd_datumR1v y) $;
+def lpd_datumR2 {.y: set}: class = $ sxb_fn y (lpd_datumR2v y) $;
+def lpd_datumC {.y .d: set}: class = $ sxb_fn2 y d (lpd_datumCv y d) $;
+def lpd_datum (X: class): class = $ sxb_tr lpd_datumR1 lpd_datumR2 lpd_datumC sym_Nil mz X $;
+theorem lpd_datumNil: $ lpd_datum sx_ldNil = lm_nil $;
+theorem lpd_datumTrue: $ lpd_datum sx_ldTrue = lp_true $;
+theorem lpd_datumFalse: $ lpd_datum sx_ldFalse = lm_false $;
+theorem lpd_datumInt (N: class): $ sx_isNat N -> lpd_datum (sx_ldInt N) = lp_nat (natv N) $;
+theorem lpd_datumNeg (N: class): $ sx_isNat N -> lpd_datum (sx_ldNeg N) = lp_neg (natv N) $;
+theorem lpd_datumSym (L: class): $ sx_isList sxt_Nat L -> lpd_datum (sx_ldSym L) = lp_sym (lpd_chars L) $;
+theorem lpd_datumStr (L: class): $ sx_isList sxt_Nat L -> lpd_datum (sx_ldStr L) = lp_str (lpd_chars L) $;
+theorem lpd_datumPair (A R: class): $ sx_isLDatum A -> sx_isLDatum R -> lpd_datum (sx_ldPair A R) = lm_pair (lpd_datum A) (lpd_datum R) $;
+def lpd_const (X: class): class = $ ws_if (sx_head X = sym_lvDatum) (lpd_datum (sx_arg1 X)) (lm_prim (natv (sx_arg1 X))) $;
+theorem lpd_constDatum (X1: class): $ lpd_const (sx_lvDatum X1) = lpd_datum X1 $;
+theorem lpd_constPrim (X1: class): $ lpd_const (sx_lvPrim X1) = lm_prim (natv X1) $;
+--| A group of lambdas, from position 0; the names of arguments, as `ll_list` has them
+def lpd_lamE {.x: set}: class = $ sxb_fn x (pr (natv (sx_arg1 x)) (natv (sx_arg2 x))) $;
+def lpd_lams (X: class): class = $ sxb_lst sym_Nil lpd_lamE sxd_consK mz X $;
+theorem lpd_lamsNil: $ lpd_lams sx_Nil = mz $;
+theorem lpd_lamsCons (N B L: class): $ sx_isLLam (sx_lLam N B) -> sx_isList sxt_LLam L ->
+  lpd_lams (sx_Cons (sx_lLam N B) L) = sxd_cons (pr (natv N) (natv B)) (lpd_lams L) $;
+def lpd_prK {.a .d: set}: class = $ sxb_fn2 a d (pr a d) $;
+def lpd_list (X: class): class = $ sxb_lst sym_Nil sxd_natE lpd_prK mz X $;
+theorem lpd_listNil: $ lpd_list sx_Nil = mz $;
+theorem lpd_listCons (H L: class): $ sx_isNat H -> sx_isList sxt_Nat L -> lpd_list (sx_Cons H L) = pr (natv H) (lpd_list L) $;
+--| A frame has its names from position 1, behind the value
+def lpd_op (X: class): class = $ ws_if (sx_head X = sym_loConst) (ll_const (lpd_const (sx_arg1 X))) (
+  ws_if (sx_head X = sym_loVar) (ll_var (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (
+  ws_if (sx_head X = sym_loClosure) (ll_closure (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (
+  ws_if (sx_head X = sym_loRec) (ll_rec (lpd_lams (sx_arg1 X)) (natv (sx_arg2 X))) (
+  ws_if (sx_head X = sym_loFrame) (ll_frame (natv (sx_arg1 X)) (sxd_from1 (sxd_nats (sx_arg2 X)))) (ll_isFalse (natv (sx_arg1 X))))))) $;
+theorem lpd_opConst (X1: class): $ lpd_op (sx_loConst X1) = ll_const (lpd_const X1) $;
+theorem lpd_opVar (X1 X2 X3: class): $ lpd_op (sx_loVar X1 X2 X3) = ll_var (natv X1) (natv X2) (natv X3) $;
+theorem lpd_opClosure (X1 X2 X3: class): $ lpd_op (sx_loClosure X1 X2 X3) = ll_closure (natv X1) (natv X2) (natv X3) $;
+theorem lpd_opRec (X1 X2: class): $ lpd_op (sx_loRec X1 X2) = ll_rec (lpd_lams X1) (natv X2) $;
+theorem lpd_opFrame (X1 X2: class): $ lpd_op (sx_loFrame X1 X2) = ll_frame (natv X1) (sxd_from1 (sxd_nats X2)) $;
+theorem lpd_opIsFalse (X1: class): $ lpd_op (sx_loIsFalse X1) = ll_isFalse (natv X1) $;
+def lpd_termR1v (Y: class): class = $ ws_if (sx_head Y = sym_ltLet) (sx_arg3 Y) (ws_if (sx_head Y = sym_ltBranch) (sx_arg2 Y) sx_Nil) $;
+def lpd_termR2v (Y: class): class = $ ws_if (sx_head Y = sym_ltBranch) (sx_arg3 Y) sx_Nil $;
+def lpd_termCv (Y D: class): class = $ ws_if (sx_head Y = sym_ltLet) (yb_let (natv (sx_arg1 Y)) (lpd_op (sx_arg2 Y)) (ws_fst D)) (
+  ws_if (sx_head Y = sym_ltBranch) (yb_branch (natv (sx_arg1 Y)) (ws_fst D) (ws_snd D)) (
+  ws_if (sx_head Y = sym_ltReturn) (ll_return (natv (sx_arg1 Y)) (natv (sx_arg2 Y))) (
+  ll_apply (natv (sx_arg1 Y)) (lpd_list (sx_arg2 Y)) (natv (sx_arg3 Y))))) $;
+def lpd_termR1 {.y: set}: class = $ sxb_fn y (lpd_termR1v y) $;
+def lpd_termR2 {.y: set}: class = $ sxb_fn y (lpd_termR2v y) $;
+def lpd_termC {.y .d: set}: class = $ sxb_fn2 y d (lpd_termCv y d) $;
+def lpd_term (X: class): class = $ sxb_tr lpd_termR1 lpd_termR2 lpd_termC sym_Nil mz X $;
+theorem lpd_termLet (X F K: class): $ sx_isNat X -> sx_isLOp F -> sx_isLTerm K -> lpd_term (sx_ltLet X F K) = yb_let (natv X) (lpd_op F) (lpd_term K) $;
+theorem lpd_termBranch (C K J: class): $ sx_isNat C -> sx_isLTerm K -> sx_isLTerm J ->
+  lpd_term (sx_ltBranch C K J) = yb_branch (natv C) (lpd_term K) (lpd_term J) $;
+theorem lpd_termReturn (K X: class): $ sx_isNat K -> sx_isNat X -> lpd_term (sx_ltReturn K X) = ll_return (natv K) (natv X) $;
+theorem lpd_termApply (F L K: class): $ sx_isNat F -> sx_isList sxt_Nat L -> sx_isNat K ->
+  lpd_term (sx_ltApply F L K) = ll_apply (natv F) (lpd_list L) (natv K) $;
+--| The parameters of the body of a lambda; those of a block that goes on, with a value for each name of the list `X`
+def lpd_body: class = $ sxd_cons ll_env (sxd_cons ll_cont mz) $;
+def lpd_valueE {.x: set}: class = $ sxb_fn x ll_value $;
+def lpd_values (X: class): class = $ sxb_lst sym_Nil lpd_valueE sxd_consK mz X $;
+theorem lpd_valuesNil: $ lpd_values sx_Nil = mz $;
+theorem lpd_valuesCons (H L: class): $ sx_isNat H -> sx_isList sxt_Nat L -> lpd_values (sx_Cons H L) = sxd_cons ll_value (lpd_values L) $;
+def lpd_rest (X: class): class = $ sxd_cons ll_value (sxd_cons ll_env (sxd_cons ll_cont (lpd_values X))) $;
+def lpd_block (X: class): class = $ pr (natv (sx_arg1 X)) (ws_if (sx_head X = sym_lbBody)
+  (pr lpd_body (lpd_term (sx_arg2 X))) (pr (lpd_rest (sx_arg2 X)) (lpd_term (sx_arg3 X)))) $;
+theorem lpd_blockBody (N K: class): $ lpd_block (sx_lbBody N K) = pr (natv N) (pr lpd_body (lpd_term K)) $;
+theorem lpd_blockRest (N L K: class): $ lpd_block (sx_lbRest N L K) = pr (natv N) (pr (lpd_rest L) (lpd_term K)) $;
+--| The blocks of the list `X`, each by its own number
+def lpd_blockE {.x: set}: class = $ sxb_fn x (lpd_block x) $;
+def lpd_addK {.a .d: set}: class = $ sxb_fn2 a d (lt_add d a) $;
+def lpd_prog (X: class): class = $ sxb_lst sym_Nil lpd_blockE lpd_addK mz X $;
+theorem lpd_progNil: $ lpd_prog sx_Nil = mz $;
+theorem lpd_progCons (H L: class): $ sx_isLBlock H -> sx_isList sxt_LBlock L -> lpd_prog (sx_Cons H L) = lt_add (lpd_prog L) (lpd_block H) $;
