@@ -1,0 +1,9 @@
+import "../../frontend/yair/text/export/bottom.mm0";
+import "../../backend/object/proof/export/lower.mm0";
+def yc_lower__1 (X1: class): class = $ yt_bottom X1 $;
+theorem yc_lower__1Eq (X1: class) (Y1: class): $ X1 = Y1 -> yc_lower__1 X1 = yc_lower__1 Y1 $;
+theorem yc_lower__1Set (X1: class): $ ws_isSet X1 -> ws_isSet (yc_lower__1 X1) $;
+def yc_lower (X1: class): class = $ ws_if (sx_head (yc_lower__1 X1) = sym_Some) (sx_Some (sx_arg1 (yc_lower__1 X1))) (ol_program X1) $;
+theorem yc_lowerEq (X1: class) (Y1: class): $ X1 = Y1 -> yc_lower X1 = yc_lower Y1 $;
+theorem yc_lowerSet (X1: class): $ ws_isSet X1 -> ws_isSet (yc_lower X1) $;
+theorem yc_lowerTy (X1: class): $ sx_isList sxt_OBlock X1 -> sx_isOption (sxt_List sxt_BBlock) (yc_lower X1) $;

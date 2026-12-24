@@ -47,19 +47,19 @@
 				]
 			],
 			"bootstrap/sx-compiler/top/verified",
-			"sxve_run"
+			"sxv_mainPrun"
 		],
 		[
 			"blocks-of-another-pass",
 			[
 				[
-					"bootstrap/sx-compiler/top/verified.scm",
-					"(cons 'objects (is tK 2))",
-					"(cons 'objects (is tL 3))"
+					"bootstrap/sx-compiler/passes.scm",
+					"(iand ,(what 'in) ,(what 'eq))",
+					"(iand ,(what 'in) ,(what 'eq 'ex-program))"
 				]
 			],
 			"bootstrap/sx-compiler/top/verified",
-			"sxv_correct"
+			"sxv_mainPfacts"
 		]
 	]
 }
