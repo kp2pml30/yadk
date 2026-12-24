@@ -1,0 +1,4 @@
+import "send.mm0";
+--| The slots `S` as they lie: the slot `i` is in the word `j`, and each word has 1 content too
+theorem cgv_turnedI (R S: class) (j x i: set): $ pAdd (ms j) i = R /\ pr i x e. S -> pr j x e. cgc_turned R S $;
+theorem cgv_turnedFills (R S: class): $ cgc_fills S R /\ pNat R -> cgc_fills (cgc_turned R S) R $;

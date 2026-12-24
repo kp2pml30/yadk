@@ -48,15 +48,16 @@
 		(def F cgm_place ((I F B X Y H Q D R K Z class)) wff
 			(str #"cgc_fills Z R /\ ((cgc_hole I F X Y H Q R K Z /\ D = X) \/ "
 				#"((Q = D /\ Y = mz) /\ (obl_within D (pAdd (pMul u8 R) u8) B u10000 /\ (H = mz /\ K = mz))))"))
-		(def F cgm_sweepAt ((M W L C A I B O P T E X Y S J V N H Q D R K Z u s x y n class) (dummy w f j set)) wff
+		(def F cgm_words ((T G class) (dummy j set)) wff #"E. j (pNat j /\ pAdd T (pMul u8 j) = G)")
+		(def F cgm_sweepAt((M W L C A I B O P T E X Y S J V N H Q D R K Z u s x y n class) (dummy w f j set)) wff
 			(str #"E. w E. f E. j (((cgm_both M W O P T E D (pAdd (pMul u8 R) u8) u w /\ (cgc_inv w L C A I f O P T E X Y S s /\ cgc_sent w L f J V N)) /\ "
 				#"cgm_place I f B X Y H Q D R K Z) /\ ((cgc_sweep w L A f Q D Z j /\ pNat j) /\ "
-				#"((pAdd Q (pMul u8 j) = x /\ pAdd D (pMul u8 j) = y) /\ pAdd j n = R)))"))
+				#"((pAdd Q (pMul u8 j) = x /\ pAdd D (pMul u8 j) = y) /\ (pAdd j n = R /\ cgm_words T s))))"))
 		(def F cgm_sweeping ((M W L C A I B O P T E X Y S J V N H Q D R K Z class) (dummy u r s p x q y n set)) class
 			(str "relationClass u r (r e. relationClass s p (p e. relationClass x q (q e. relationClass y n ("
 				"cgm_sweepAt M W L C A I B O P T E X Y S J V N H Q D R K Z u s x y n))))"))
 		(def F cgm_scanAt ((M W L C A I O P T E J V N u x s n class) (dummy w f set)) wff
-			#"E. w E. f (cgm_going M W L C A I f O P T E x mz x s J V N u w /\ (pNat n /\ ~ paLT (pAdd x (pMul u8 n)) E))")
+			#"E. w E. f (cgm_going M W L C A I f O P T E x mz x s J V N u w /\ ((pNat n /\ cgm_words T s) /\ ~ paLT (pAdd x (pMul u8 n)) E))")
 		(def F cgm_scanning ((M W L C A I O P T E J V N class) (dummy u r x q s n set)) class
 			"relationClass u r (r e. relationClass x q (q e. relationClass s n (cgm_scanAt M W L C A I O P T E J V N u x s n)))")
 		(define F (congr-lemmas F '((cgm_clearAt 14 #t) (cgm_copyAt 27 #t) (cgm_sweepAt 28 #t) (cgm_scanAt 17 #t))))
@@ -141,7 +142,7 @@
 			(let ((inv (pth 'anr 'anl 'anr 'anl)))
 				`(imp (!! opsElim w (!! opsElim f (exp (Lsyl cgm_full_
 					(iand
-						(iand (iand (Lsyl (Lsyl anl anl) (Lsyl cgi_places ,inv)) (iand (Lsyl anl (Lsyl (!! cgm_free k) (Lsyl (!! cgi_free k) ,inv))) ,(pth 'anr 'anr 'anl)))
+						(iand (iand (Lsyl (Lsyl anl anl) (Lsyl cgi_places ,inv)) (iand (Lsyl anl (Lsyl (!! cgm_free k) (Lsyl (!! cgi_free k) ,inv))) ,(pth 'anr 'anr 'anl 'anl)))
 							(iand (Lsyl ,(pth 'anr 'anr 'anr) (Lsyl cgi_places ,inv)) (Lsyl anr (Lsyl (!! cgm_free k) (Lsyl (!! cgi_free k) ,inv)))))
 						(iand anl ,(pth 'anr 'anr 'anr))))))))))
 		(theorem F pub cgm_scanEmpty ((M W L C A I O P T E J V N class)) #"cgr_scanEmpty (cgm_scanning M W L C A I O P T E J V N)"
