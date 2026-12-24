@@ -1,0 +1,23 @@
+import "cells.mm0";
+--| The store `H` without the object `o`. What holds of it goes on to hold while the program writes into `o`
+def lz_aside (H: class) (o .a .v: set): class = $ relationClass a v (pr a v e. H /\ ~ a = o) $;
+theorem lz_asideGrows (H: class) (o: set): $ lz_grows (lz_aside H o) H $;
+theorem lz_asideKeep (H G: class) (o: set): $ lz_grows H G -> lz_grows (lz_aside H o) (lz_aside G o) $;
+theorem lz_asideNew (K H: class) (o: set): $ lz_newIn K H o -> lz_grows K (lz_aside H o) $;
+theorem lz_asideObj (H R B S D: class) (o p: set): $ ~ p = o /\ skv_obj H p R B S D -> skv_obj (lz_aside H o) p R B S D $;
+--| Another new object leaves the object `o` as it is
+theorem lz_objStays (H G R B S D: class) (o p: set): $ lz_newIn H G p /\ skv_obj H o R B S D -> ~ p = o /\ skv_obj G o R B S D $;
+--| The object `o` with other slots: the store is in order, and without `o` it is as before
+theorem lz_asideSet (H R B S D T: class) (o: set):
+  $ ((lz_storeOnce H /\ lz_storeOk H) /\ pNat o) /\ (skv_obj H o R B S D /\ (xSet T /\ lz_whole R B T D)) ->
+    ((lz_storeOnce (yb_set H o (yo_object yo_refKind R B T D)) /\ lz_storeOk (yb_set H o (yo_object yo_refKind R B T D))) /\
+      lz_grows (lz_aside H o) (lz_aside (yb_set H o (yo_object yo_refKind R B T D)) o)) /\
+    skv_obj (yb_set H o (yo_object yo_refKind R B T D)) o R B T D $;
+--| The name `Y` in the slot `V` of the older object `O`, with `C` as a free name
+def lz_setIn (O C V Y J: class): class = $ yb_let C (yb_const u40 V) (yb_do (yo_writeSlot O C Y) J) $;
+theorem lz_setInRun (Q: wff) (I T P X H M G N O R S D C V Y Z J B: class) (o: set) {h f: set} (hG: $ xSet G $) (hO: $ xSet O $)
+  (hC: $ xSet C $) (hV: $ xSet V $) (hY: $ xSet Y $) (hZ: $ xSet Z $) (hJ: $ xSet J $)
+  (is: $ Q -> ((skv_is G O (pr yo_any (yo_ofObj o)) /\ ~ O = C) /\ skv_obj H o R u8 S D) /\ ((pNat N /\ ~ paLT C (lz_free N)) /\
+    ((yb_bits u40 V /\ paLT V R) /\ (skv_is G Y (pr yo_any Z) /\ ~ Y = C))) $)
+  (go: $ Q /\ (h = yb_set H o (yo_object yo_refKind R u8 (yb_set S V Z) D) /\ lz_carries G f N) -> skr_run I T P X h M f J B $):
+  $ Q -> skr_run I T P X H M G (lz_setIn O C V Y J) B $;

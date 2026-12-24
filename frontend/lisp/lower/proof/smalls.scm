@@ -59,6 +59,9 @@
 		(theorem F lzsPow27 () (pow-stmt 27) (pow-is 27))
 		(theorem F lzsPow28 () (pow-stmt 28) (pow-is 28))
 		(theorem F lzsPow29 () (pow-stmt 29) (pow-is 29))
+		(theorem F lzsPow6 () (pow-stmt 6) (pow-is 6))
+		(theorem F lzsPow13 () (pow-stmt 13) (pow-is 13))
+		(theorem F lzsPow27 () (pow-stmt 27) (pow-is 27))
 		(theorem F lzsBelowIs ((A K C W class)) #"s_lz_below A K C = sx_Some W -> nat_lt A (nat_pow2 K) = sx_True /\ C = W"
 			`(casesda (iand anr (Lsyl sx_Some_inj1 ,(tr (sym '(Lsyl ws_ifT anr)) 'anl))) ,(never '(La1i lzpNoSome) (tr (sym '(Lsyl ws_ifF anr)) 'anl))))
 		(define (below k)

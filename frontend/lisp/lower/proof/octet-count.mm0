@@ -1,0 +1,7 @@
+import "unary.mm0";
+import "octet-fill.mm0";
+--| The block `count`, where `R` has the octets of the list `v` and nothing else: they go to `return`, or the runtime gives up; if `v` is no
+--| list of octets, that is an error
+theorem lz_ofList (U I T P Y C L H M W S E R K Z: class) (x v: set) {y u: set} (hS: $ xSet S $) (hE: $ xSet E $) (hK: $ xSet K $) (hZ: $ xSet Z $):
+  $ ((lz_ready U I T P Y C L W /\ lz_asks W S E R) /\ (A. y (lp_octets v y -> lp_bytes y e. R) /\ (E. u u e. R -> E. y lp_octets v y))) /\
+      ((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\ lz_rep Y C H x v) -> lz_listing U I T P Y C L H M x K Z S $;
