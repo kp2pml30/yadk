@@ -7,10 +7,10 @@
 		(frontend yair text program)
 		(frontend yair text check)
 		(bootstrap yair-compiler bottom)
-		(backend amd64-bootstrap image))
+		(backend amd64-baseline image))
 	(export sx-yair-compiler yc-main)
 	(begin
-		(define-sx sx-yair-compiler (sx-text-read sx-yair-program sx-yair-check sx-yair-lower sx-ab-image)
+		(define-sx sx-yair-compiler (sx-text-read sx-yair-program sx-yair-check sx-yair-lower sx-bl-image)
 			# refused by the reader of datums, by that of programs, by the check of types, by the lowering of objects, by the backend
 			(define-type YcOut
 				(or ('ok (List Nat)) 'ycText ('ycProgram YWhy Datum) ('ycCheck YkWhy (List Nat)) 'ycLower 'ycImage))
@@ -22,7 +22,7 @@
 								(match (yk-program p)
 									('ykOk
 										(match (yc-lower p)
-											(('Some b) (match (ab-image b) (('Some elf) `(ok ,elf)) ('None 'ycImage)))
+											(('Some b) (match (bl-image b) (('Some elf) `(ok ,elf)) ('None 'ycImage)))
 											('None 'ycLower)))
 									(('ykNo v at) `(ycCheck ,v ,at))))
 							(('yNo w a) `(ycProgram ,w ,a))))

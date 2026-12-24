@@ -42,12 +42,13 @@
          (if (not (fs? (car cache))) (error "cache-hold: no fs" cache)
             (hold-cache (fold (lambda (path part) (string-append path "/" part)) (cdr cache) namespace))))
 
-      (define (cache-sweep cache namespaces limit-env)
+      # limit-env is the environment variable with the limit in MiB; without, default, #false for a share of the disk
+      (define (cache-sweep cache namespaces limit-env default)
          (if (not (fs? (car cache))) (error "cache-sweep: no fs" cache)
             (let ((xs (string->list (or (getenv limit-env) ""))))
                (sweep-cache (cdr cache) namespaces
                   (if (and (pair? xs) (< (length xs) 9) (every (lambda (x) (and (<= 48 x) (<= x 57))) xs))
-                     (fold (lambda (n x) (+ (* n 10) (- x 48))) 0 xs) 4096)))))
+                     (fold (lambda (n x) (+ (* n 10) (- x 48))) 0 xs) default)))))
 
       (define (make-cached cache prefix version f)
          (let ((miss (list 'miss)))

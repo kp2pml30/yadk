@@ -2,8 +2,8 @@
 	"spec": [
 		[
 			"refines-swapped",
-			"refines (elf_traces (sxd_bytes O)) (sxm_traces (srd_prog p))",
-			"refines (sxm_traces (srd_prog p)) (elf_traces (sxd_bytes O))"
+			"refines (elf_regTraces (sxd_bytes O)) (sxm_traces (srd_prog p))",
+			"refines (sxm_traces (srd_prog p)) (elf_regTraces (sxd_bytes O))"
 		],
 		[
 			"any-input",

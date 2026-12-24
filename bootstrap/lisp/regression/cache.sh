@@ -15,9 +15,16 @@ cat >main.scm <<'SCM'
 		0))
 SCM
 run() { "$lisp" main.scm "$@" 2>&1; }
+# expect TEXT COMMAND: COMMAND exits with 0 and writes TEXT
+expect() {
+	local want=$1 got
+	shift
+	got=$("$@" 2>&1) || { echo "exit status $?: $*"$'\n'"$got" >&2; exit 1; }
+	[[ $got == "$want" ]] || { echo "$*: $got"$'\n'"expected: $want" >&2; exit 1; }
+}
 miss=$'miss\n#false'
-[[ $(run elab/a-b v a b c d) == "$miss" ]]
-[[ $(run elab/a-b v a b c d) == '#false' ]]
+expect "$miss" run elab/a-b v a b c d
+expect '#false' run elab/a-b v a b c d
 files=(files/elab/a-b/??/??/*)
 [[ ${#files[@]} == 1 && ${files[0]##*/} =~ ^[0-9a-hjkmnp-tv-z]{48}$ ]]
 cat >path.scm <<'SCM'
@@ -28,16 +35,16 @@ cat >path.scm <<'SCM'
 		(debug-print (string-append "files/" (car args) "/" (substring h 0 2) "/" (substring h 2 4) "/" (substring h 4 52)))
 		0))
 SCM
-[[ $("$lisp" path.scm elab/a-b v a b c d 2>&1) == "${files[0]}" ]]
+expect "${files[0]}" "$lisp" path.scm elab/a-b v a b c d
 cp "${files[0]}" good
 for broken in truncated corrupt; do
 	if [[ $broken == truncated ]]; then truncate -s 1 "${files[0]}"; else printf 'oops' >"${files[0]}"; fi
-	[[ $(run elab/a-b v a b c d) == "$miss" ]]
+	expect "$miss" run elab/a-b v a b c d
 	cmp good "${files[0]}"
 done
-[[ $(run elab/a-b w a b c d) == "$miss" ]]
-[[ $(run elab/a-b v) == "$miss" ]]
-[[ $(run A1 v a b c d) == "$miss" ]]
+expect "$miss" run elab/a-b w a b c d
+expect "$miss" run elab/a-b v
+expect "$miss" run A1 v a b c d
 for prefix in '' /a a/ a--b a/-b . ../a é; do
 	if run "$prefix" v >bad.log; then echo "accepted prefix '$prefix'" >&2; exit 1; fi
 	grep -q 'invalid cache prefix' bad.log
@@ -71,10 +78,10 @@ mkdir pre
 printf '(define-library (pre other) (import (owl core)) (export marker) (begin (define marker 42)))\n' >pre/other.scm
 printf '(import (pre other))\n' >preload.scm
 "$lisp" --preload preload.scm -o other.fasl
-[[ $("$vm" other.fasl main.scm A1 v a b c d 2>&1) == "$miss" ]]
-[[ $("$vm" other.fasl main.scm A1 v a b c d 2>&1) == '#false' ]]
+expect "$miss" "$vm" other.fasl main.scm A1 v a b c d
+expect '#false' "$vm" other.fasl main.scm A1 v a b c d
 # A file in place of the directory prevents publication, but not evaluation
 mkdir blocked
 cp main.scm blocked/
 touch blocked/files
-(cd blocked && [[ $(run A1 v) == "$miss" ]])
+(cd blocked && expect "$miss" run A1 v)

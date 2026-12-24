@@ -21,6 +21,16 @@
 			"pr b w e. L -> ~ w = mz /\\ paLT w u10)"
 		],
 		[
+			"halts-means-endless",
+			"x = pr a mz -> ~ run_endless (yl_held S H) x",
+			"x = pr a mz -> run_endless (yl_held S H) x"
+		],
+		[
+			"any-file-ends",
+			"theorem abl_halts (C B O H: class) {l: set} (nil: $ mz e. H $):\n  $ ((sx_isList sxt_BBlock B /\\ bl_image B = sx_Some O)",
+			"theorem abl_halts (C B O H: class) {l: set} (nil: $ mz e. H $):\n  $ ((sx_isList sxt_BBlock B /\\ sx_isList sxt_Nat O)"
+		],
+		[
 			"modrm-registers-swapped",
 			"(J = a64_gpr h l /\\ B = a64_gpr g m)",
 			"(J = a64_gpr g m /\\ B = a64_gpr h l)"
@@ -107,6 +117,42 @@
 			],
 			"backend/amd64-baseline/proof/branches",
 			"abj_branchGo",
+			"the statements do not unify"
+		],
+		[
+			"add-is-sub",
+			[
+				[
+					"backend/amd64-baseline/select.scm",
+					"(bl-alu e #x03 0 d z",
+					"(bl-alu e #x2B 0 d z"
+				],
+				[
+					"backend/amd64-baseline/proof/export/select.mm0",
+					"(bl_alu X1 (sx_B1 (sx_B1 sx_Z)) sx_Z X2 (sx_arg3 X3)",
+					"(bl_alu X1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) sx_Z X2 (sx_arg3 X3)"
+				]
+			],
+			"backend/amd64-baseline/proof/aluop",
+			"abl_toAdd",
+			"the statements do not unify"
+		],
+		[
+			"blocks-1-later",
+			[
+				[
+					"backend/amd64-baseline/image.scm",
+					"(bl-lay zs 0 #x4000BA 'noLabel)",
+					"(bl-lay zs 0 #x4000BB 'noLabel)"
+				],
+				[
+					"backend/amd64-baseline/proof/export/image.mm0",
+					"bl_lay (bl_image_zs X1) sx_Z (sx_B0 (sx_B1",
+					"bl_lay (bl_image_zs X1) sx_Z (sx_B1 (sx_B1"
+				]
+			],
+			"backend/amd64-baseline/proof/file",
+			"abg_image",
 			"the statements do not unify"
 		],
 		[

@@ -2,7 +2,7 @@
 (define-library (bootstrap sx-compiler passes)
 	(import (owl toplevel) (bootstrap sx pipeline pass) (model yair languages) (frontend sx text pass)
 		(only (frontend sx text read) sx-text-read) (only (frontend sx text program) sx-text-program)
-		(only (frontend sx baseline stack) sx-stack) (backend object pass) (backend amd64-bootstrap pass))
+		(only (frontend sx baseline stack) sx-stack) (backend object pass) (backend amd64-baseline pass))
 	(export sx-verified)
 	(begin
 		(define sx (language (λ (p) (s "sxm_traces (srd_prog " p ")")) '(Lsyl congr_sxm_traces sxb_spEq)))
@@ -17,5 +17,5 @@
 
 		(define sx-verified
 			(compiler '(bootstrap sx-compiler src sx verified) 'sx-top-verified 'sxv-main 'Result
-				"the constructors of `Out` in the other compilers of this directory, whose exports have that name"
-				(list sx-text 'err 'err) (list sx-baseline 'err) (list object-lower 'err) (list amd64-bootstrap 'err)))))
+				"each step refuses with the same 'err: export/yair.mm0 defines ok and err for all compilers here, err without a field"
+				(list sx-text 'err 'err) (list sx-baseline 'err) (list object-lower 'err) (list amd64-baseline 'err)))))

@@ -19,6 +19,31 @@
 			"loop-returns",
 			"theorem lo_endless {l: set}: $ ~ yl_returns",
 			"theorem lo_endless {l: set}: $ yl_returns"
+		],
+		[
+			"rows-of-the-lower-library-forgotten",
+			"$ yl_or (yl_viaRows C1 C1 Q R C B) (yl_belowRows C1 Q R C B) $;",
+			"$ yl_viaRows C1 C1 Q R C B $;"
+		],
+		[
+			"answers-at-any-time-are-fixed",
+			" (turns: $ yl_rowsTurns (yl_or C1 B1) Q R $)\n",
+			"\n"
+		],
+		[
+			"library-starts-after-its-own-calls",
+			"def yl_baseRows (K G Q R C B H: class) (.l0 .a .x .w .u .l .d: set): wff = $ A. l0 E. a (pr a a e. K /\\",
+			"def yl_baseRows (K G Q R C B H: class) (.l0 .a .x .w .u .l .d: set): wff = $ A. l0 E. a (E. u pr u a e. K /\\"
+		],
+		[
+			"2nd-flush-tells-nothing",
+			"(D = pr (fl_done b l) (pr (fl_call T) (f2_one S)) /\\ E = f2_done b) $;",
+			"(D = pr (fl_done b l) (pr (fl_call T) (f2_one S)) /\\ E = f2_done u1) $;"
+		],
+		[
+			"2nd-flush-after-any-answer",
+			"(D = f2_one S /\\ E = fl_call T \\/",
+			"(~ D = mz /\\ E = fl_call T \\/"
 		]
 	]
 }

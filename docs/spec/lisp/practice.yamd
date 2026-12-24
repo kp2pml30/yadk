@@ -23,8 +23,9 @@ cannot tell, and a proof does not use it
 #section{Values}
 	#list(indexed: #t)
 		#item
-			Symbols are interned: 1 object per name, so the comparison of 2 symbols is the comparison of 2 words. The
-			language compares names
+			A symbol is 1 word per name, so the comparison of 2 symbols is the comparison of 2 words: an interned
+			object in the VM in C, a number in the compiled Lisp, given by the compiler and growing at run time if
+			#code{string->symbol} comes. The language compares names
 		#item
 			A #ref{lisp-small-int} is kept in the word itself; a bigger integer is an object. Arithmetic tests for
 			the small case first. #code{eq?} never looks into the object (#ref{LQD1})

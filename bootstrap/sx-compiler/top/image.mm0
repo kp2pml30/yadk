@@ -1,5 +1,0 @@
-import "../export/yair.mm0";
-import "../../../backend/amd64-bootstrap/proof/backend.mm0";
---| `abp_elfBackend` for SX data: a program of the bottom that the backend takes, and the octets that it gives
-theorem sxce_sound (B O: class) {b o: set}: $ ws_isSet O -> ws_isSet B -> sx_isList sxt_BBlock B /\ ab_image B = sx_Some O ->
-  refines (elf_traces (sxd_bytes O)) (yb_traces (sxd_prog B)) $;

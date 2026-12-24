@@ -9,7 +9,7 @@
 		(prefix (only (frontend sx text export program) F) frontend/sx/text/export/program:)
 		(prefix (only (frontend sx baseline export stack) F) frontend/sx/baseline/export/stack:)
 		(prefix (only (backend object proof export lower) F) backend/object/proof/export/lower:)
-		(prefix (only (backend amd64-bootstrap proof export image) F) backend/amd64-bootstrap/proof/export/image:)
+		(prefix (only (backend amd64-baseline proof export image) F) backend/amd64-baseline/proof/export/image:)
 		(prefix (only (bootstrap sx-compiler export yair) F) bootstrap/sx-compiler/export/yair:))
 	(export F)
 	(begin
@@ -18,7 +18,7 @@
 		(import-unit F frontend/sx/text/export/program:F)
 		(import-unit F frontend/sx/baseline/export/stack:F)
 		(import-unit F backend/object/proof/export/lower:F)
-		(import-unit F backend/amd64-bootstrap/proof/export/image:F)
+		(import-unit F backend/amd64-baseline/proof/export/image:F)
 		# the constructors of Out, which sx-cc-yair has too
 		(import-unit F bootstrap/sx-compiler/export/yair:F)
 		(generate F (sx-export sx-top-verified "" (list (cons sx-baseline-io "k_"))))))

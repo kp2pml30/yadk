@@ -2,8 +2,8 @@
 	"spec": [
 		[
 			"refines-swapped",
-			"refines (elf_traces (sxd_bytes E)) (io_traces i (slk_out x M i))",
-			"refines (io_traces i (slk_out x M i)) (elf_traces (sxd_bytes E))"
+			"refines (elf_regTraces (sxd_bytes E)) (io_traces i (slk_out x M i))",
+			"refines (io_traces i (slk_out x M i)) (elf_regTraces (sxd_bytes E))"
 		],
 		[
 			"every-result-may-be-an-error",

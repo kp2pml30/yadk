@@ -28,26 +28,26 @@ elf bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main "$s/self"
 chmod +x "$s/self.elf"
 "$s/self.elf" <"$s/self.sx" >"$s/self2.elf"
 cmp "$s/self.elf" "$s/self2.elf"
-# the compiler with registers: compiled by the one above, then by itself, and that one again
-elf elab/tests/sx-text/regs.scm sx-top-regs bl-main "$s/regs"
-chmod +x "$s/regs.elf"
-"$s/regs.elf" <"$s/regs.sx" >"$s/regs2.elf"
-chmod +x "$s/regs2.elf"
-"$s/regs2.elf" <"$s/regs.sx" | cmp - "$s/regs2.elf"
-# from an ELF, which here is the one it gives, then from the result itself; a first ELF that fails leaves that as it is
+# the last certified ELF (cmd/README.md), which its commit makes again; without that commit the compiler's own ELF
+certified=34117c9c42857d58e5ee0d4189f40abc583895d2 first=$s/self.elf from="itself, as commit 34117c9c isn't here"
+if git cat-file -e "$certified^{commit}" 2>/dev/null; then
+	first=$s/certified.elf from="the last certified ELF"
+	mkdir -p "$s/certified"
+	git archive "$certified" | tar -C "$s/certified" -xf -
+	(cd "$s/certified" && elf bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main "$s/certified")
+	sha256sum --quiet -c - <<<"02e8c9495fc67ac79a18d54f4d7a200064290028e149a21a1ecab6026e56e321  $first" || fail "not the certified ELF"
+fi
+# from that ELF, then from the result itself; a first ELF that fails leaves that as it is
 bootstrap() { YA_ELAB=$lisp bash cmd/sxv-bootstrap.sh "$s/boot" "$1"; }
 booted() { [[ $(ls "$s/boot") == $'compiler.elf\ncompiler.sx' ]] && cmp "$s/self.sx" "$s/boot/compiler.sx" && cmp "$s/self.elf" "$s/boot/compiler.elf"; }
-bootstrap "$s/self.elf"
-booted || fail "bootstrap"
+bootstrap "$first" || fail "bootstrap from $from"
+booted || fail "bootstrap from $from: another compiler"
 bootstrap "$s/boot/compiler.elf"
 booted || fail "bootstrap from its own result"
 printf '#!/usr/bin/env bash\nexit 1\n' >"$s/bad.elf"
 ! bootstrap "$s/bad.elf" 2>"$s/boot.err" || fail "a bootstrap from a program that fails"
 [[ $(<"$s/boot.err") == *'exit 1 of step0.elf' ]] || fail "bootstrap: $(<"$s/boot.err")"
 booted || fail "a bootstrap that failed changed its directory"
-# today's compiler, compiled: by the ELF as by ya-lisp
-elf bootstrap/sx-compiler/src/sx/main.scm sx-top-main sxc-main "$s/old"
-"$s/self.elf" <"$s/old.sx" | cmp - "$s/old.elf"
 sed 's/^# .*//' cmd/sx/cat.scm | grep -o '(define-\(type\|fn\).*' | sed '$s/)))$//' >"$s/cat.sx"
 "$s/self.elf" <"$s/cat.sx" >"$s/cat.elf"
 chmod +x "$s/cat.elf"
@@ -56,4 +56,7 @@ head -c 200000 "$lisp" >"$s/big"
 got=0
 head -c -3 "$s/self.sx" | "$s/self.elf" >"$s/out" || got=$?
 [[ $got == 1 && ! -s $s/out ]] || fail "exit $got, not 1, for a text that is cut"
-echo "sx-text: OK, $ok programs, the compiler compiles its text of $(stat -c %s "$s/self.sx") octets to $(stat -c %s "$s/self.elf")"
+got=0
+"$s/self.elf" </dev/null >"$s/out" || got=$?
+[[ $got == 1 && ! -s $s/out ]] || fail "exit $got, not 1, for no text"
+echo "sx-text: OK, $ok programs, the compiler compiles its text of $(stat -c %s "$s/self.sx") octets to $(stat -c %s "$s/self.elf"), from $from"

@@ -3,18 +3,15 @@
 	(import (owl toplevel)
 		(core file)
 		(only (backend object proof eval) equation)
-		(only (bootstrap sx enc gen) sx-sym-ne)
+		(prefix (only (backend object proof bools) F) backend/object/proof/bools:)
 		(prefix (only (backend amd64-baseline proof does) F) backend/amd64-baseline/proof/does:)
 		(prefix (only (backend amd64-baseline proof export select) F) backend/amd64-baseline/proof/export/select:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/moveeqs"))
+		(import-unit F backend/object/proof/bools:F)
 		(import-unit F backend/amd64-baseline/proof/does:F)
 		(import-unit F backend/amd64-baseline/proof/export/select:F)
-		(theorem F obq_neFT () #"~ sx_False = sx_True"
-			`(ax_mp ,(sx-sym-ne 'False 'True) (ax_mp (Lsyl (bi1i (ax_mp tru (Teqeqd (La1i sx_headNode) (La1i sx_headNode)))) sx_headEq) con3)))
-		(theorem F obq_norI ((a b wff)) #"~ a -> ~ b -> ~ (a \/ b)"
-			'(exp (mtd anr (exp (Lmpd anr (eord (exp (sylc absurd (Lsyl anl anll) anr)) idd))))))
 		(define (is a b) (list 'wceq a b))
 		(define (is-not a b) (list 'wn (is a b)))
 		(define (moves m) `(sx_isList (sxt_Move) ,m))
