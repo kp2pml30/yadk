@@ -8,7 +8,7 @@ theorem cgvl_valued (P D L V I G E F VS S: class) (t p q: set) {f1 k1 f2 k2: set
           yb_types (yo_newArgs G (sxd_from1 (sxd_from1 (sxd_nats E))) mz) = sxd_from1 (yod_ty (sx_Cons sx_oAny VS)))) /\
         (yb_argsOk G (sxd_from1 (sxd_nats F)) /\
           (sx_isList sxt_OTy S /\ yb_types (yb_args G (sxd_from1 (sxd_nats F))) = sxd_from1 (yod_ty S))))) /\
-    ((obl_fitsEnv G /\ obl_codes L P D) /\ cgc_addrs I V) ->
+    (((abp_ybMap G /\ obl_fitsEnv G) /\ obl_codes L P D) /\ cgc_addrs I V) ->
   E. f1 E. k1 E. f2 E. k2 (
     (cgv_target P D (sx_Cons sx_oAny VS) (sxd_cons (pr (yb_bv u40) mz) (yb_args t (sxd_nats (ol_xs E)))) f1 k1 /\
       cgv_target P D S (yb_args t (sxd_nats (ol_xs F))) f2 k2) /\
