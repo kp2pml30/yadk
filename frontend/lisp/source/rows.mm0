@@ -1,0 +1,9 @@
+import "primitives.mm0";
+import "../../sx/source/example.mm0";
+import "../../sx/text/unique.mm0";
+--| A call of a primitive has at most 1 answer, a value or an end
+theorem lp_tableOnce (n a e v f w: set):
+  $ pr n (pr a (pr e v)) e. lp_table /\ pr n (pr a (pr f w)) e. lp_table -> e = f /\ v = w $;
+--| An operation has at most 1 result for each event: only the platform chooses, and the event says what
+theorem lp_operationsOnce (n a e v w: set):
+  $ pr n (pr a (pr e v)) e. lp_operations /\ pr n (pr a (pr e w)) e. lp_operations -> v = w $;
