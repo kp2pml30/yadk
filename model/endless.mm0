@@ -1,0 +1,3 @@
+import "../logic/nat/invariant.mm0";
+--| From `x` some run of the steps `R` never stops: a set has `x`, and with each of its members a next one
+def run_endless (R: class) (x .z .y .w: set): wff = $ E. z (x es. z /\ A. y (y es. z -> E. w (w es. z /\ iterEdge y w R))) $;
