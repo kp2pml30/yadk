@@ -1,12 +1,12 @@
 import "bank.mm0";
 theorem abl_elAt (T: class) (x: set): $ x e. T -> x ec. T $;
 --| The registers S are Z but for the targets of the moves W
-def abl_but (Z W S: class) {.i: set}: wff = $ A. i (sx_isList (abl_noTo i) W -> x_reg S i = x_reg Z i) $;
+def abl_except (Z W S: class) {.i: set}: wff = $ A. i (sx_isList (abl_noTo i) W -> x_reg S i = x_reg Z i) $;
 --| The code J comes to X from all such registers and all memories of P with the cells of K below I
 def abl_done (N X V E L T J Z W P I K: class) {.s .m: set}: wff =
-  $ A. s A. m (abl_but Z W s /\ (m e. P /\ abl_cells I K m) -> abl_does N X V E L T J s m) $;
+  $ A. s A. m (abl_except Z W s /\ (m e. P /\ abl_cells I K m) -> abl_does N X V E L T J s m) $;
 theorem abl_doneAt (N X V E L T J Z W P I K: class) (s m: set):
-  $ abl_done N X V E L T J Z W P I K -> abl_but Z W s /\ (m e. P /\ abl_cells I K m) -> abl_does N X V E L T J s m $;
+  $ abl_done N X V E L T J Z W P I K -> abl_except Z W s /\ (m e. P /\ abl_cells I K m) -> abl_does N X V E L T J s m $;
 --| The number Q is not 0 and leaves room for the sources of the moves M; and M after W take the registers R to Z
 def abl_viaHas (R Z P M Q W K: class): wff =
   $ ((sx_isNat Q /\ ~ sx_head Q = sym_Z) /\ paLT (pAdd (natv Q) (natv (list_len M))) u1000) /\ (abl_par2 R Z M W /\ K e. P) $;

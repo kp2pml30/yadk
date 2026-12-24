@@ -27,7 +27,7 @@
 			`(Lsyl (!! get q (bi1d (Lsyl abl_endCg (iand ,same (bi2i mSetEq))))) (!! get t (bi1d (!! aleqd q (Lsyl abl_endCg (iand (bi2i mSetEq) ,same)))))))
 
 		(theorem F abl_noToCg ((I J M class)) #"I = J -> (sx_isList (abl_noTo I) M <-> sx_isList (abl_noTo J) M)" '(:steps (by congr)))
-		(theorem F abl_butAt((Z W S I class)) #"abl_but Z W S /\ (pNat I /\ sx_isList (abl_noTo I) W) -> x_reg S I = x_reg Z I"
+		(theorem F abl_butAt ((Z W S I class)) #"abl_except Z W S /\ (pNat I /\ sx_isList (abl_noTo I) W) -> x_reg S I = x_reg Z I"
 			`(!! opsUse i (Lsyl abl_natSet (Lsyl anl anr)) ,(tr '(Lsyl abl_regOf (opsSym anr))
 				'(Lmpd (mpbird (Lsyl abl_noToCg anr) (Lsyl (Lsyl anr anr) anl)) (Lsyl (!! eal i) (Lsyl anl anl))) '(Lsyl abl_regOf anr))))
 		(theorem F abl_oneTo ((X I class)) #"ws_isSet X /\ ~ natv (sx_arg1 X) = I -> sx_isList (abl_noTo I) (sx_Cons X sx_Nil)"
