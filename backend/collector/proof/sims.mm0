@@ -1,0 +1,13 @@
+import "state.mm0";
+--| The output is defined at `a`, and each of its steps is one of the program at `b` that keeps the relation
+def cgm_meets (P D Q R: class) (a b .e .c .d: set): wff = $ ~ run_ub (yb_step P D) a /\ A. e A. c (pr a (pr e c) e. yb_step P D ->
+  E. d (pr b (pr e d) e. yo_step Q /\ pr c d e. obl_expand (yb_step P D) R)) $;
+--| The states of the output and of the ghost with the same `E`, which no op but `ref_new` changes
+def cgm_at (R Y L E: class) (.a .z: set): class = $ relationClass a z (cgm_states R Y L E a z) $;
+--| So it is where the ghost of the program `Q` is at the body `S`
+def cgm_sims (P D Q R Y L S: class) (.w .a .z .e .m .t .i .n .g .v .p .q .r: set): wff = $
+  A. w A. a A. z A. e A. m A. t A. i A. n A. g A. v A. p A. q A. r (
+    ((obl_inBody S e g /\ cg_fits (sx_arg2 Y) S = sx_True) /\
+      ((obl_store m n i L v p q /\ obl_env L v g t p q) /\ cgm_extra w L (natv (sx_arg1 R)) (natv (sx_arg2 R)) v i p q)) /\
+    (a = yb_state m t (sxd_term (cg_term Y S e)) /\ z = yo_state i n g (yod_term S)) ->
+      pr z r e. yo_step Q -> cgm_meets P D Q (cgm_at R Y L w) a z) $;
