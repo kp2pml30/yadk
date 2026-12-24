@@ -27,12 +27,7 @@ fail() { echo "self: $*" >&2; exit 1; }
 "$lisp" -I elab -I . "$dir/nat.scm"
 
 # made TARGET TEXT OUT: by ya-lisp; compiled TARGET: by the compiler, from stdin to stdout
-made() {
-	case $1 in
-		amd64) "$lisp" -I elab -I . frontend/lisp/tests/core-elf.scm "$2" "$3" && chmod +x "$3" ;;
-		wasm) "$lisp" -I elab -I . frontend/lisp/tests/lower-wasm.scm "$dir" "$2" && mv "$dir/0.wasm" "$3" ;;
-	esac
-}
+made() { "$lisp" -I elab -I . frontend/lisp/self/compile.scm "$@" && chmod +x "$3"; }
 compiled() {
 	case $1 in
 		amd64) "$out/amd64.elf" ;;
