@@ -6,4 +6,4 @@ theorem cat_res (X: class): $ sx_isList sxt_Nat X -> slk_res (cat_main X) $;
 --| When the SX compiler gives the octets `E` for a text `T` of cat's program, each history of the ELF `E` is one that `cat_main` allows
 theorem cat_correct (T E: class) {x d i: set}:
   $ (sx_isList abs_byte T /\ sxv_main T = sx_ok E) /\ (sxt_text (sxd_bytes T) d /\ ex_program d = sx_Some cat_prog) ->
-    refines (elf_traces (sxd_bytes E)) (io_traces i (slk_out x (cat_main x) i)) $;
+    refines (elf_regTraces (sxd_bytes E)) (io_traces i (slk_out x (cat_main x) i)) $;

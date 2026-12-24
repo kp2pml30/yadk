@@ -2,7 +2,7 @@
 (define-library (bootstrap yair-compiler passes)
 	(import (owl toplevel) (bootstrap sx pipeline pass) (model yair languages) (frontend sx text pass)
 		(only (frontend sx text read) sx-text-read) (only (frontend yair text program) sx-yair-program)
-		(only (frontend yair text check) sx-yair-check) (only (bootstrap yair-compiler bottom) sx-yair-lower) (backend amd64-bootstrap pass))
+		(only (frontend yair text check) sx-yair-check) (only (bootstrap yair-compiler bottom) sx-yair-lower) (backend amd64-baseline pass))
 	(export yair-compiler)
 	(begin
 		(define yair (language (λ (p) (s "yt_traces " p)) 'ycl_tracesEq))
@@ -20,4 +20,4 @@
 		(define yair-compiler
 			(compiler '(bootstrap yair-compiler main) 'sx-yair-compiler 'yc-main 'YcOut
 				"refused by the reader of datums, by that of programs, by the check of types, by the lowering of objects, by the backend"
-				(list yair-text 'ycText 'ycProgram) (list yair-check 'ycCheck) (list yair-lower 'ycLower) (list amd64-bootstrap 'ycImage)))))
+				(list yair-text 'ycText 'ycProgram) (list yair-check 'ycCheck) (list yair-lower 'ycLower) (list amd64-baseline 'ycImage)))))

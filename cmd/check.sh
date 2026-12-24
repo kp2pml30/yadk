@@ -176,7 +176,7 @@ elf cat-elf-refines 's/refines (elf_traces (sxd_bytes sxc_out)) (yb_traces (sxd_
 YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxv.sh" "$s/copy.sx" "$s/copy.elf" "$s/copy" --says bootstrap/sx-compiler/top/cat-says >"$s/copy.log" 2>&1 || { cat "$s/copy.log" >&2; fail copy; }
 chmod +x "$s/copy.elf"
 [[ $(echo hello | "$s/copy.elf") == hello ]] || fail "copy: not its input"
-grep -A 1 '^theorem sxv_cat_says ' "$s/copy/joined.mm0" | grep -q '^  \$ sx_isList abs_byte X -> (h ec\. elf_traces (sxd_bytes sxv_out) ' || fail "copy: no sxv_cat_says"
+grep -A 1 '^theorem sxv_cat_says ' "$s/copy/joined.mm0" | grep -q '^  \$ sx_isList abs_byte X -> (h ec\. elf_regTraces (sxd_bytes sxv_out) ' || fail "copy: no sxv_cat_says"
 echo "ok: copy"
 sxv_run() { "$prove" sx "$t/sxv.scm" "$s/copy/in" "$s/$1.out" --control "$2"; }
 rejected run-out 'error[statement] in sx_cmd_op' sxv_run run-out out
@@ -192,7 +192,7 @@ fact run-fact-input 's/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' "${copy_run[@
 fact run-fact-number 's/sx_cmd_t0/sx_cmd_t1/' "${copy_run[@]}"
 fact run-fact-hyp 's/: \$/: $ sx_isNat sx_Z $ > $/' "${copy_run[@]}"
 elf copy-out '/^def sxv_out: /s/sx_cmd_o127/sx_cmd_o69/' sxv_out copy
-elf copy-refines 's/refines (elf_traces (sxd_bytes sxv_out)) (sxm_traces (srd_prog p))/refines (sxm_traces (srd_prog p)) (elf_traces (sxd_bytes sxv_out))/' sxv_elf copy
+elf copy-refines 's/refines (elf_regTraces (sxd_bytes sxv_out)) (sxm_traces (srd_prog p))/refines (sxm_traces (srd_prog p)) (elf_regTraces (sxd_bytes sxv_out))/' sxv_elf copy
 elf copy-text '/^def sxv_text: /s/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' sxv_text copy
 elf copy-exit '/^theorem sxv_cat_says /,/;$/s/~ io_exits h u1/~ io_exits h u2/' sxv_cat_says copy
 elf copy-whole '/^theorem sxv_cat_says /,/;$/s/io_exits h mz -> io_allRead h/io_exits h u2 -> io_allRead h/' sxv_cat_says copy
