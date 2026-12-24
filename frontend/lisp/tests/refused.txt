@@ -44,3 +44,6 @@
 1: a field that the constructor does not take: y	(define-record-type p (mk x) p? (x px) (y py))@(define main 1)
 1: the constructor takes what is no field: z	(define-record-type p (mk x z) p? (x px))@(define main 1)
 1: not bound: set!	(define main (set! main 1))
+2: no action where the test fails, see when-do: when	(define main (do@	(when 1 (cons 1 2)) (cons 1 2)))
+2: no action where the test fails, see when-do: unless	(define main (do (cons 1 2)@	(unless 1 (cons 1 2))))
+2: no action where the test fails, see when-do: if	(define main (do (cons 1 2)@	(<- x (if 1 (cons 1 2))) x))

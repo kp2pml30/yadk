@@ -281,9 +281,14 @@
 						((and named (null? (cdr xs))) (wrong d "do ends with a name for a result"))
 						(named
 							(let* ((x (shape x 3 3 d)) (inner (bind-names (list (cadr x)) d)))
-								(binding (expand (caddr x) d) (list 'lambda (list (out-name (cadr x) inner)) (steps (cdr xs) (placed-as c inner))))))
-						((null? (cdr xs)) (expand (car xs) c))
-						(else (binding (expand (car xs) c) (with-own '(_) c (lambda (outs d) (list 'lambda outs (steps (cdr xs) d)))))))))
+								(binding (action (caddr x) d) (list 'lambda (list (out-name (cadr x) inner)) (steps (cdr xs) (placed-as c inner))))))
+						((null? (cdr xs)) (action (car xs) c))
+						(else (binding (action (car xs) c) (with-own '(_) c (lambda (outs d) (list 'lambda outs (steps (cdr xs) d)))))))))
+			# X as a step, which is no action where it gives #f for a test that fails
+			(define (action x c)
+				(let* ((r (reveal x c)) (form (form-of (car r) (cdr r))))
+					(if (or (memq form '(when unless)) (and (eq? form 'if) (= (pairs (car r)) 3)))
+						(wrong (cdr r) (str "no action where the test fails, see when-do: " form)) (expand x c))))
 			(list scan layers)))
 		(define scan (car knot))
 		(define layers (cadr knot))))
