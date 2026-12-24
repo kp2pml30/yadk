@@ -1,0 +1,8 @@
+import "apply.mm0";
+import "bound.mm0";
+--| `then`, with the value `v`, calls the `f` of its continuation, and a new runner waits for the action
+theorem lz_thenGoes (U I T P Y C L H M Q O W: class) (k z x v f c: set):
+  $ (((lz_ready U I T P Y C L (ll_step Q O W) /\ lz_refuses U I T P Y C L (ll_step Q O W) lzb_50) /\ lz_linked Y C L) /\
+      ((lz_entered C W /\ pr u1 lm_nil e. L) /\ (lz_prims U I T P Y C L /\ lz_bodies U I T P Y C L W))) /\
+      ((lz_world U Y C L H M z /\ lz_cont Y C H k (pr (lm_kThen f) c)) /\ lz_rep Y C H x v) ->
+    lz_goes U I T P Y C L H M (lz_anys3 k z x) lzb_35 (lm_rt (lm_one v) (pr (lm_kThen f) c)) $;
