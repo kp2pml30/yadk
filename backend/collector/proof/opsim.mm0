@@ -1,0 +1,13 @@
+import "raw.mm0";
+import "made.mm0";
+--| A value is none where that of the ghost is
+theorem cgf_valNone (A V W: class): $ cgf_val A V W -> (V = mz <-> W = mz) $;
+--| The program, and its ghost with the memory `W` besides, before an op
+def cgf_near (A W H M G I N T: class): wff = $
+  (cgf_heap A H I /\ cgf_bounded H) /\ (obl_split N M W /\ (cgf_env A G T /\ abp_ybMap G)) $;
+--| Where the program may do an op the ghost may too, and what the ghost does the program may do
+theorem cgf_opGo (A W P: class) (f h m g i n t v o u e: set) {w j y d: set}: $ cgf_near A W h m g i n t /\ obl_fitsEnv t ->
+  yo_op P f h m g v o u e -> E. w E. j E. y E. d ((v = mz <-> w = mz) /\ yo_op P f i n t w j y d) $;
+theorem cgf_opBack (A W P: class) (f h m g i n t p q u e w j y d: set) {v o z: set}:
+  $ (cgf_near A W h m g i n t /\ obl_fitsEnv t) /\ yo_op P f h m g p q u e -> yo_op P f i n t w j y d ->
+    E. v E. o E. z ((yo_op P f h m g v o z d /\ cgf_val A v w) /\ ((cgf_heap A o j /\ cgf_bounded o) /\ obl_split y z W)) $;
