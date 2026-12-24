@@ -66,12 +66,14 @@
 		(define (msg . parts)
 			(fold (λ (acc x) (string-append acc (if (string? x) x (list->string (render x '()))))) "" parts))
 
-		# how many arguments procedure f takes, #false if not a fixed number: the bytecode is f or in its field 1, at
-		# most 2 deep, and starts with opcode 60 and the number, 1 more for the continuation
+		# how many arguments procedure f takes, #false if that is not fixed or f has another form than this: its bytecode is f
+		# or in field 1, at most 2 deep, and starts with opcode 60 and the number, 1 more for the continuation
 		(define (arity f)
-			(if (bytecode? f)
-				(and (eq? (ref f 0) 60) (- (ref f 1) 1))
-				(arity (ref f 1))))
+			(let loop ((f f) (steps 2))
+				(cond
+					((bytecode? f) (and (eq? (ref f 0) 60) (> (ref f 1) 0) (- (ref f 1) 1)))
+					((and (> steps 0) (procedure? f)) (loop (ref f 1) (- steps 1)))
+					(else #f))))
 
 		# --State
 
