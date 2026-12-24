@@ -10,13 +10,15 @@
 		(only (backend collector proof walktac) bv64)
 		(prefix (only (backend collector proof ways) F) backend/collector/proof/ways:)
 		(prefix (only (backend collector proof newruns) F) backend/collector/proof/newruns:)
-		(prefix (only (backend collector proof fullrun) F) backend/collector/proof/fullrun:))
+		(prefix (only (backend collector proof fullrun) F) backend/collector/proof/fullrun:)
+		(prefix (only (backend collector proof ahead) F) backend/collector/proof/ahead:))
 	(export F)
 	(begin
 		(define F (unit "backend/collector/proof/picked"))
 		(import-unit F backend/collector/proof/ways:F)
 		(import-unit F backend/collector/proof/newruns:F)
 		(import-unit F backend/collector/proof/fullrun:F)
+		(import-unit F backend/collector/proof/ahead:F)
 		(define str string-append)
 		(define (show t)
 			(cond ((symbol? t) (symbol->string t)) ((null? (cdr t)) (symbol->string (car t)))
@@ -24,22 +26,24 @@
 		(define (tb n) (cond ((= n 0) '(mz)) ((= n 1) '(u1)) ((= 1 (remainder n 2)) `(Tb1 ,(tb (quotient n 2)))) (else `(Tb0 ,(tb (quotient n 2))))))
 		(define (sx n) (show (numeral n)))
 		(define (n k) (show (tb k)))
-		(def F cgmk_onward ((P B Z D R M G K class) (dummy s set)) wff #"E. s (pr B (pr mz s) e. yo_step P /\ cgn_on Z D R M G K s)")
 		(def F local cgmk_madeWay ((P B Z D R M G K Q X Y V W class) (dummy m2 s z h2 set)) wff (str #"E. m2 E. s E. z E. h2 ((~ paLT Q W /\ (cgc_head X Y h2 /\ (pAdd z u8 = V /\ mem_raw_storeRel M z u8 h2 m2))) /\ "
 			#"(pr B (pr mz s) e. yo_step P /\ cgn_to Z D R m2 G " (n 4085) " W " (n 4088) " V K s))"))
-		(define F (congr-lemmas F '((cgn_sizes 6 #t))))
+		(define F (congr-lemmas F '((cgn_sizes 6 #t) (cgn_on 7 #t))))
 
 		(define full "(cg_full Y (ol_x s1) (ol_x s2) N c1 O d1)")
 		(define rel "(cgm_rel R Y L)")
 		(define state #"((cgmk_here X Y Z R D L N O c1 d1 w m n i g v p q o h k f r b u a c d x y j l /\ obl_env L v g t p q) /\ ((sx_isProgram Y /\ obl_inBody (sx_oNew s1 s2 N c1 O d1) K g) /\ ((r = natv s1 /\ b = natv s2) /\ (cgop_user (natv s1) /\ cgop_user (natv s2)))))")
 		(define arrives "pr (yo_state h k f (yo_new r b u a c d)) (pr mz s) e. yo_step (yod_prog X)")
 		(define small #"((paLT x u80000000 /\ paLT y u100000000) /\ ~ (x = mz /\ y = mz))")
-		(define full-goes (str "cgmk_onward (yod_prog X) (yo_state h k f (yo_new r b u a c d)) Z D " rel " m t (sxd_term " full ")"))
+		(define full-goes (str "cgn_on Z D (cgmk_ahead (yod_prog X) " rel ") m t (sxd_term " full ") (yo_state h k f (yo_new r b u a c d))"))
 		(define made (str "(sxd_term (ol_made N " (sx 4085) " " (sx 4088) " c1))"))
 		(define none (str "(sxd_term (ol_made N " (sx 1) " " (sx 4086) " c1))"))
 
 		(define made-way (str "cgmk_madeWay (yod_prog X) (yo_state h k f (yo_new r b u a c d)) Z D " rel " m t " made " q x y v2 w2"))
-		(theorem F cgmk_onwardE ((P B Z D R M G K class) (bound s set)) #"cgmk_onward P B Z D R M G K -> E. s (pr B (pr mz s) e. yo_step P /\ cgn_on Z D R M G K s)" 'Lid)
+		(theorem F cgmk_onwardE ((Z D R M G K B class) (bound s set) (hB #"xSet B")) #"cgn_on Z D R M G K B -> E. s (s = B /\ cgn_on Z D R M G K s)"
+			`(!! xPut s hB (iand anr (mpbird ,(congr 'congr_cgn_on same same same same same same 'anr) anl))))
+		(theorem F cgmk_behind ((S P R B class) (e t set) (bound s set)) #"t = B /\ obl_goes S (cgmk_ahead P R) e t -> E. s (pr B (pr mz s) e. yo_step P /\ obl_goes S R e s)"
+			`(Lmpd (Lsyl (!! cgmk_aheadGoes s) anr) (!! eximd s (exp (iand (mpbid ,(congr 'congr_wcel `(sylc xPairEq anll ,same) same) anrl) anrr)))))
 
 		# -- What the runs ask for, of STATE at P
 
@@ -108,6 +112,7 @@
 										(mpbird ,(congr 'congr_mem_raw_storeRel same 'anlr same 'anr same) ,(pth (at 5 3) 'anl 'anr)))))
 								(iand ,(pth (at 5 3) 'anl 'anl) (Lsyl cgmk_toBoth (iand ,(env (g 5)) ,(pth (at 5 3) 'anr))))))))))))))))))))))))))
 
+		(define state-set (pS V V V (num 12) V V (pS V V) (pS V V)))
 		(define goes "obl_goes (yb_step Z D) (cgm_rel R Y L) e s")
 		(theorem F pub cgmk_picked ((X Y Z R D L N O K class) (c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t e set) (bound s set))
 			(str "(" state #" /\ (" small " -> " full-goes #")) /\ e = yb_state m t (sxd_term (cg_ref_new Y K s1 s2 N c1 O d1)) -> E. s (" arrives #" /\ " goes ")")
@@ -116,7 +121,7 @@
 					# by the fact COUNTS-SMALL at the depth D, whose way on is that of RUNS: (RUN HYP SIZES REST CODE)
 					(onward (λ (d small full-run made-run)
 						`(Lmpd (Lsyl (!! cgmk_roomOr v2 j2 w2) (iand ,(cond-of d) ,small)) ,(elim '(v2 j2 w2) `(Lmpd anrr (eord
-							(exp (Lmpd (Lsyl (!! cgmk_onwardE s) anrr) (!! eximd s (exp (iand anrl ,(full-run (+ d 3) (pth (at (+ d 3) (+ d 1)) 'anl) (pth (at (+ d 3) (+ d 2)) 'anl) 'anrr))))))
+							(exp (Lmpd (Lsyl (!! cgmk_onwardE t9 ,state-set) anrr) (!! opsElim t9 (exp (Lsyl (!! cgmk_behind s) (iand anrl ,(full-run (+ d 3) (pth (at (+ d 3) (+ d 1)) 'anl) (pth (at (+ d 3) (+ d 2)) 'anl) 'anrr)))))))
 							(exp (Lmpd (Lsyl (!! cgmk_madeWayE m2 s z h2) anr) (!! opsElim m2 (!! eximd s (!! opsElim z (!! opsElim h2 (exp (iand ,(pth 'anr 'anr 'anl)
 								,(made-run (+ d 3) (pth (at (+ d 3) (+ d 1)) 'anl) (pth 'anr 'anl) (pth 'anr 'anr 'anr))))))))))))))))
 					(general (λ (d) `(iand (iand (Lsyl cgmk_partIs ,(g d)) (Lsyl cgmk_countsAre ,(g d))) (Lsyl cgmk_targetsAre ,(g d)))))

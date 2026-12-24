@@ -7,10 +7,12 @@
 		(backend object proof tac)
 		(only (backend object proof simtac) V mps elim)
 		(only (backend collector proof kept) all inst)
+		(prefix (only (backend collector proof save) F) backend/collector/proof/save:)
 		(prefix (only (backend collector proof readied) F) backend/collector/proof/readied:))
 	(export F)
 	(begin
 		(define F (unit "backend/collector/proof/launched"))
+		(import-unit F backend/collector/proof/save:F)
 		(import-unit F backend/collector/proof/readied:F)
 		(define str string-append)
 		(define (uses names p body) `(Lmpd ,p ,(elim names body)))
