@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (core form) assert-text)
 		(frontend sx text terms)
 		(only (frontend lisp push intro) close-0 close-1 close-2)
 		(only (frontend sx source tac) tset)
@@ -54,18 +55,21 @@
 
 		(define op-node "lpg_isE e s g k f (yb_let f o (ll_return k f))")
 		(theorem F lpbOpStep ((P M class) (e s g k f o y i set)) (str "lpg_op M s e g o /\\ y = " op-node goes) step)
-		(theorem F lpbOp ((P M class) (e s g k f o set)) #"lpg_op M s e g o -> lpg_expr P M e s g k f (yb_let f o (ll_return k f))"
+		(define op-goes "lpg_op M s e g o -> lpg_expr P M e s g k f (yb_let f o (ll_return k f))")
+		(theorem F lpbOp ((P M class) (e s g k f o set)) op-goes
 			(close-0 'lpqAt 'lpbOpStep (node-e 'e '(5 f o 13 k . f))))
 		(theorem F lpbCallStep ((P M class) (e s g k f j x z y i set))
 			(with-1 "mz = mz" "lpg_isA e s g k f mz j" "lpg_isE (lm_call e) s g k f j") step)
-		(theorem F lpbCall ((P M class) (e s g k f j set)) #"lpg_spine P M e s g k f mz j -> lpg_expr P M (lm_call e) s g k f j"
+		(define call-goes "lpg_spine P M e s g k f mz j -> lpg_expr P M (lm_call e) s g k f j")
+		(theorem F lpbCall ((P M class) (e s g k f j set)) call-goes
 			(close-1 'lpqAt 'lpbCallStep (node-e '(5 . e) 'j) refl 'Lid))
 
 		(define if-side "lpg_op M s a g o /\\ (n = ms f /\\ m = ms n)")
 		(theorem F lpbIfStep ((P M class) (a b c s g k f o n m j h x z y i set))
 			(with-2 (str "(" if-side ")") "lpg_isE b s g k m j" "lpg_isE c s g k m h" "lpg_isE (lm_if a b c) s g k f (yb_let f o (lpg_choose f n j h))") step)
-		(theorem F lpbIf ((P M class) (a b c s g k f o n m j h set))
-			(str "(" if-side ") /\\ (lpg_expr P M b s g k m j /\\ lpg_expr P M c s g k m h) -> lpg_expr P M (lm_if a b c) s g k f (yb_let f o (lpg_choose f n j h))")
+		(define if-goes
+			(str "(" if-side ") /\\ (lpg_expr P M b s g k m j /\\ lpg_expr P M c s g k m h) -> lpg_expr P M (lm_if a b c) s g k f (yb_let f o (lpg_choose f n j h))"))
+		(theorem F lpbIf ((P M class) (a b c s g k f o n m j h set)) if-goes
 			(close-2 'lpqAt 'lpbIfStep (node-e '(4 a b . c) '(5 f o 5 n (15 5 . f) 7 n h . j)) 'anl (fst 'anr) (snd 'anr)))
 
 		(define frame-side "pr n (pr (lpg_rest (Tb1 u1)) (lpg_choose mz (Tb1 u1) j h)) e. P /\\ (r = ms f /\\ p = yb_set (yb_set mz u1 g) u2 k)")
@@ -73,34 +77,67 @@
 		(theorem F lpbIfFrameStep ((P M class) (a b c s g k f n j h m r p x z w y i set))
 			(str "(((((" frame-side ") /\\ x = lpg_isE a s g f r m) /\\ z = lpg_isE b s u1 u2 u4 j) /\\ w = lpg_isE c s u1 u2 u4 h) /\\ y = " frame-node
 				") /\\ (x es. i /\\ (z es. i /\\ w es. i))" goes) step)
-		(theorem F lpbIfFrame ((P M class) (a b c s g k f n j h m r p set))
-			(str "(" frame-side ") /\\ (lpg_expr P M a s g f r m /\\ (lpg_expr P M b s u1 u2 u4 j /\\ lpg_expr P M c s u1 u2 u4 h)) -> lpg_expr P M (lm_if a b c) s g k f (yb_let f (ll_frame n p) m)")
+		(define if-frame-goes
+			(str "(" frame-side ") /\\ (lpg_expr P M a s g f r m /\\ (lpg_expr P M b s u1 u2 u4 j /\\ lpg_expr P M c s u1 u2 u4 h)) -> lpg_expr P M (lm_if a b c) s g k f (yb_let f (ll_frame n p) m)"))
+		(theorem F lpbIfFrame ((P M class) (a b c s g k f n j h m r p set)) if-frame-goes
 			`(Lsyl (!! lpbClose x1 z1 w1 y1 i1 (Lsyl (bi2i lpqAt) lpbIfFrameStep)) (iand Lid (La1i ,(tset (node-e '(4 a b . c) '(5 f (15 4 n . p) . m)))))))
 
 		(theorem F lpbRecStep ((P M class) (e s g k f r t n j x z y i set))
 			(with-1 "(lpg_group M s r t /\\ n = ms f)" "lpg_isE e (lpr_group r t s) f k n j" "lpg_isE (lm_rec t e) s g k f (yb_let f (ll_rec r g) j)") step)
-		(theorem F lpbRec ((P M class) (e s g k f r t n j set))
-			#"(lpg_group M s r t /\ n = ms f) /\ lpg_expr P M e (lpr_group r t s) f k n j -> lpg_expr P M (lm_rec t e) s g k f (yb_let f (ll_rec r g) j)"
+		(define rec-goes #"(lpg_group M s r t /\ n = ms f) /\ lpg_expr P M e (lpr_group r t s) f k n j -> lpg_expr P M (lm_rec t e) s g k f (yb_let f (ll_rec r g) j)")
+		(theorem F lpbRec ((P M class) (e s g k f r t n j set)) rec-goes
 			(close-1 'lpqAt 'lpbRecStep (node-e '(3 t . e) '(5 f (15 3 r . g) . j)) 'anl 'anr))
 
 		(theorem F lpbEndStep ((P M class) (s g k f l h r y i set))
 			(str "lpg_order l mz (pr h r) /\\ y = lpg_isA lm_end s g k f l (ll_apply h r k)" goes) step)
-		(theorem F lpbEnd ((P M class) (s g k f l h r set)) #"lpg_order l mz (pr h r) -> lpg_spine P M lm_end s g k f l (ll_apply h r k)"
+		(define end-goes "lpg_order l mz (pr h r) -> lpg_spine P M lm_end s g k f l (ll_apply h r k)")
+		(theorem F lpbEnd ((P M class) (s g k f l h r set)) end-goes
 			(close-0 'lpqAt 'lpbEndStep (node-a '(6 . 0) '(14 h r . k))))
 		(theorem F lpbArgStep ((P M class) (e a s g k f l o n j x z y i set))
 			(with-1 "(lpg_op M s e g o /\\ n = ms f)" "lpg_isA a s g k n (pr l f) j" "lpg_isA (lm_arg e a) s g k f l (yb_let f o j)") step)
-		(theorem F lpbArg ((P M class) (e a s g k f l o n j set))
-			#"(lpg_op M s e g o /\ n = ms f) /\ lpg_spine P M a s g k n (pr l f) j -> lpg_spine P M (lm_arg e a) s g k f l (yb_let f o j)"
+		(define arg-goes #"(lpg_op M s e g o /\ n = ms f) /\ lpg_spine P M a s g k n (pr l f) j -> lpg_spine P M (lm_arg e a) s g k f l (yb_let f o j)")
+		(theorem F lpbArg ((P M class) (e a s g k f l o n j set)) arg-goes
 			(close-1 'lpqAt 'lpbArgStep (node-a '(7 e . a) '(5 f o . j)) 'anl 'anr))
 		(define rec-side "(lpg_group M s r t /\\ lpg_op M (lpr_group r t s) e f o) /\\ (n = ms f /\\ m = ms n)")
 		(theorem F lpbArgRecStep ((P M class) (e a s g k f l o r t n m j x z y i set))
 			(with-1 (str "(" rec-side ")") "lpg_isA a s g k m (pr l n) j" "lpg_isA (lm_arg (lm_rec t e) a) s g k f l (yb_let f (ll_rec r g) (yb_let n o j))") step)
-		(theorem F lpbArgRec ((P M class) (e a s g k f l o r t n m j set))
-			(str "(" rec-side ") /\\ lpg_spine P M a s g k m (pr l n) j -> lpg_spine P M (lm_arg (lm_rec t e) a) s g k f l (yb_let f (ll_rec r g) (yb_let n o j))")
+		(define arg-rec-goes (str "(" rec-side ") /\\ lpg_spine P M a s g k m (pr l n) j -> lpg_spine P M (lm_arg (lm_rec t e) a) s g k f l (yb_let f (ll_rec r g) (yb_let n o j))"))
+		(theorem F lpbArgRec ((P M class) (e a s g k f l o r t n m j set)) arg-rec-goes
 			(close-1 'lpqAt 'lpbArgRecStep (node-a '(7 (3 t . e) . a) '(5 f (15 3 r . g) 5 n o . j)) 'anl 'anr))
 		(define saved-side "(lpg_saves g k l p q r /\\ pr n (pr (lpg_rest q) j) e. P) /\\ c = ms f")
 		(theorem F lpbArgFrameStep ((P M class) (e a s g k f l c j m n p q r x z y i set))
 			(with-2 (str "(" saved-side ")") "lpg_isE e s g f c m" "lpg_isA a s u1 u2 q (pr r mz) j" "lpg_isA (lm_arg e a) s g k f l (yb_let f (ll_frame n p) m)") step)
-		(theorem F lpbArgFrame ((P M class) (e a s g k f l c j m n p q r set))
-			(str "(" saved-side ") /\\ (lpg_expr P M e s g f c m /\\ lpg_spine P M a s u1 u2 q (pr r mz) j) -> lpg_spine P M (lm_arg e a) s g k f l (yb_let f (ll_frame n p) m)")
-			(close-2 'lpqAt 'lpbArgFrameStep (node-a '(7 e . a) '(5 f (15 4 n . p) . m)) 'anl (fst 'anr) (snd 'anr)))))
+		(define arg-frame-goes
+			(str "(" saved-side ") /\\ (lpg_expr P M e s g f c m /\\ lpg_spine P M a s u1 u2 q (pr r mz) j) -> lpg_spine P M (lm_arg e a) s g k f l (yb_let f (ll_frame n p) m)"))
+		(theorem F lpbArgFrame ((P M class) (e a s g k f l c j m n p q r set)) arg-frame-goes
+			(close-2 'lpqAt 'lpbArgFrameStep (node-a '(7 e . a) '(5 f (15 4 n . p) . m)) 'anl (fst 'anr) (snd 'anr)))
+
+		# -- The same for classes that are sets: `lpbOp` as `lpbOpAt`
+		(define (set-name v) (string->symbol (str v "1")))
+		# STMT with the names VS for the sets
+		(define (over-sets vs stmt)
+			(let ((word (λ (w) (let ((v (string->symbol (list->string w)))) (string->list (str (if (memq v vs) (set-name v) v)))))))
+				(let loop ((l (string->list stmt)) (w '()) (out '()))
+					(let ((done (λ () (if (null? w) out (append (reverse (word (reverse w))) out)))))
+						(cond
+							((null? l) (list->string (reverse (done))))
+							((memq (car l) '(#\space #\( #\))) (loop (cdr l) '() (cons (car l) (done))))
+							(else (loop (cdr l) (cons (car l) w) out)))))))
+		(define (add u name binders stmt proof) (put u 'decls (cons (list 'theorem name 'local (assert-text "theorem" name binders stmt) (cons proof binders)) (get u 'decls '()))))
+		(define (over-classes u row)
+			(lets ((name (car row)) (vs (cadr row)) (stmt (caddr row)) (n (length vs)) (cong (string->symbol (str name "C")))
+					(classes (map (λ (v) (list v 'class)) (append '(P M) vs))) (hyp (λ (v) (string->symbol (str "h" v))))
+					(all-eqs (foldr (λ (v s) (let ((e (str (set-name v) " = " v))) (if s (str e " /\\ (" s ")") e))) #false vs)))
+				(add
+					(add u cong (append classes (map (λ (v) (list (set-name v) 'set)) vs)) (str all-eqs " -> ((" (over-sets vs stmt) ") <-> (" stmt "))") '(:steps (by congr)))
+					(string->symbol (str name "At")) (append classes (map (λ (v) (list (hyp v) (str "xSet " v))) vs)) stmt
+					(list 'ax_mp 'tru
+						(foldr (λ (v p) `(!! opsUse ,(set-name v) (La1i ,(hyp v)) ,p))
+							`(mpbid (Lsyl ,cong ,(let loop ((i 1)) (if (= i n) (at n i) `(iand ,(at n i) ,(loop (+ i 1)))))) (La1i ,name))
+							vs)))))
+		(define F
+			(fold over-classes F
+				(list (list 'lpbOp '(e s g k f o) op-goes) (list 'lpbCall '(e s g k f j) call-goes) (list 'lpbIf '(a b c s g k f o n m j h) if-goes)
+					(list 'lpbIfFrame '(a b c s g k f n j h m r p) if-frame-goes) (list 'lpbRec '(e s g k f r t n j) rec-goes)
+					(list 'lpbEnd '(s g k f l h r) end-goes) (list 'lpbArg '(e a s g k f l o n j) arg-goes)
+					(list 'lpbArgRec '(e a s g k f l o r t n m j) arg-rec-goes) (list 'lpbArgFrame '(e a s g k f l c j m n p q r) arg-frame-goes))))))
