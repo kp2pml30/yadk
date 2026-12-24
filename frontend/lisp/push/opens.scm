@@ -69,6 +69,8 @@
 					`(Lmpd ,(snd 'anr) (!! opsUse l2 (Lsyl sx_indSet ,l)
 						(mpbid (Lsyl lcoRestWayC anr)
 							(Lsyl lcoRestWaysAt (Lsyl ,(snd (fst (good (typed-by 'lcoTypes (mp* 'sx_isLMode_lmRest l) (snd (snd 'anr)))))) anl))))))))
+		(theorem F lcoForms ((D S G K F N T B class)) (str way #"lps_code sx_lmForms D S G K F N = sx_lCode T B) -> lpc_forms D S G K F N T B")
+			(with-dummies (l1 h1) `(Lmpd ,(snd 'anr) ,(fst (snd (good (typed-by 'lcoTypes '(La1i sx_isLMode_lmForms) (snd 'anr))))))))
 		(def F local lcoGroupWay ((D S G K F N T B H class)) wff
 			#"lps_names (lps_firsts D) sx_Nil = sx_Some H /\ lps_code sx_lmGroup D S G K F N = sx_lLams T B -> lpc_group H D S N T B")
 		(def F local lcoGroupWays ((D S G K F N T B class) (dummy h set)) wff #"A. h lcoGroupWay D S G K F N T B h")
@@ -168,6 +170,34 @@
 		(theorem F lcoGroupBack ((H D S N L B class) (bound t set)) #"E. t lcoGroupOf H D S N L B t -> lpc_group H D S N L B" 'Lid)
 		(theorem F lcoGroupIn ((H D S N L B R class) (hr #"xSet R")) #"lcoGroupOf H D S N L B R -> lpc_group H D S N L B"
 			`(!! opsUse t1 (La1i hr) (Lsyl (!! lcoGroupBack t1) ,(ex '(t1) '(mpbird (Lsyl lcoGroupOfC anr) anl)))))
+
+		# -- The forms of a program
+		(def F local lcoTops ((D S E class) (dummy c set)) wff #"A. c (lpn_binds S c -> sx_ind lt_formsRule (pr c (pr (lpd_datum D) E)))")
+		(def F local lcoTopsOne ((D S E C class)) wff #"lpn_binds S C -> sx_ind lt_formsRule (pr C (pr (lpd_datum D) E))")
+		(theorem F lcoTopsC ((D S E A B class)) #"A = B -> (lcoTopsOne D S E A <-> lcoTopsOne D S E B)" (proof (by congr)))
+		(theorem F lcoTopsSet ((D S E class) (c set)) #"lcoTops D S E -> lcoTopsOne D S E c" (use-all '(c1) '(c) 'lcoTopsC))
+		(theorem F lcoTopsAt ((D S E C class) (hc #"xSet C")) #"lcoTops D S E /\ lpn_binds S C -> sx_ind lt_formsRule (pr C (pr (lpd_datum D) E))"
+			`(Lmpd anr (!! opsUse c1 (La1i hc) (mpbid (Lsyl lcoTopsC anr) (Lsyl lcoTopsSet ,(fst 'anl))))))
+		(def F local lcoTopRun ((M P U D S G K F N T B E Z class)) wff
+			#"lpc_here P M U D N B S Z /\ lpn_sys M S Z -> lpc_lambdas P M U /\ lpg_expr P M E Z (natv G) (natv K) (natv F) (lpd_term T)")
+		(def F local lcoTopRuns ((U D S G K F N T B E Z class) (dummy m p set)) wff #"A. m A. p lcoTopRun m p U D S G K F N T B E Z")
+		(theorem F lcoTopRunsAt ((U D S G K F N T B E Z class) (bound m p set)) #"lcoTopRuns U D S G K F N T B E Z -> lcoTopRun m p U D S G K F N T B E Z" '(Lsyl (!! eal p) (!! eal m)))
+		(def F local lcoTopWith ((U D S G K F N T B E Z class)) wff #"lpc_within U D N /\ lcoTopRuns U D S G K F N T B E Z")
+		(def F local lcoTopDoes ((D S G K F N T B E Z class) (dummy u set)) wff #"E. u lcoTopWith u D S G K F N T B E Z")
+		(def F local lcoTopAll ((D S G K F N T B E class) (dummy z set)) wff #"A. z lcoTopDoes D S G K F N T B E z")
+		(theorem F lcoTopDoesC ((D S G K F N T B E Z Y class)) #"Z = Y -> (lcoTopDoes D S G K F N T B E Z <-> lcoTopDoes D S G K F N T B E Y)" (proof (by congr)))
+		(theorem F lcoTopAllSet ((D S G K F N T B E class) (z set)) #"lcoTopAll D S G K F N T B E -> lcoTopDoes D S G K F N T B E z" (use-all '(z1) '(z) 'lcoTopDoesC))
+		(theorem F lcoTopAllAt ((D S G K F N T B E Z class) (hz #"xSet Z")) #"lcoTopAll D S G K F N T B E -> lcoTopDoes D S G K F N T B E Z"
+			'(!! opsUse z1 (La1i hz) (mpbid (Lsyl lcoTopDoesC anr) (Lsyl lcoTopAllSet anl))))
+		(theorem F lcoTopWithC ((U V D S G K F N T B E Z class)) #"U = V -> (lcoTopWith U D S G K F N T B E Z <-> lcoTopWith V D S G K F N T B E Z)" (proof (by congr)))
+		(theorem F lcoTopDoesIn ((U D S G K F N T B E Z class) (hu #"xSet U")) #"lcoTopWith U D S G K F N T B E Z -> lcoTopDoes D S G K F N T B E Z"
+			`(!! opsUse v1 (La1i hu) ,(ex '(v1) '(mpbird (Lsyl lcoTopWithC anr) anl))))
+		(def F local lcoFormsOf ((D S G K F N T B E class)) wff #"lcoTops D S E /\ lcoTopAll D S G K F N T B E")
+		(theorem F lcoFormsOut ((D S G K F N T B class) (bound e set)) #"lpc_forms D S G K F N T B -> E. e lcoFormsOf D S G K F N T B e" 'Lid)
+		(theorem F lcoFormsOfC ((D S G K F N T B E A class)) #"E = A -> (lcoFormsOf D S G K F N T B E <-> lcoFormsOf D S G K F N T B A)" (proof (by congr)))
+		(theorem F lcoFormsBack ((D S G K F N T B class) (bound e set)) #"E. e lcoFormsOf D S G K F N T B e -> lpc_forms D S G K F N T B" 'Lid)
+		(theorem F lcoFormsIn ((D S G K F N T B E class) (he #"xSet E")) #"lcoFormsOf D S G K F N T B E -> lpc_forms D S G K F N T B"
+			`(!! opsUse e1 (La1i he) (Lsyl (!! lcoFormsBack e1) ,(ex '(e1) '(mpbird (Lsyl lcoFormsOfC anr) anl)))))
 
 		# -- The parameters of a lambda
 		(def F local lcoBind ((L T S C class)) wff #"lpn_binds S C -> lpn_binds (sx_Cons L S) (lt_both C T)")
