@@ -14,46 +14,60 @@
 		(define step '(:steps (by decide ll_op ll_list ll_enters ll_drop ll_within lm_binds (same lptEntersC lptDropC lptWithinC lpiBindsC))))
 
 		# -- A value for a continuation
-		(theorem F lqeShapeStep ((P M class) (v k i z set) (bound u set))
-			#"(A. u (u es. i -> u ec. sxuOf (lpm_contRule P M)) /\ lpcStep P M i z) /\ z = pr v k -> v = mz \/ lqsPair v"
-			(proof (by decide lpm_names lpm_cont lpm_waits lpg_spine lpg_expr lpm_goesOn)))
-		(theorem F lqeShape ((P M class) (v k set)) #"lpm_cont P M v k -> v = mz \/ lqsPair v" '(!! lpcInv i u z lqeShapeStep))
-		(theorem F lqeStop ((Q class) (y v f t set)) #"y = lm_rt (lm_one v) mz /\ lm_go Q y f t -> mz = u1" step)
-		(theorem F lqeRtIn ((Q P J class) (x v b d set) (hj #"xSet J"))
-			#"x = lm_rt (lm_one v) (pr b d) /\ ll_enters P b (ll_resume d v) J -> ll_goes Q P x"
+		(theorem F lqeRtIn ((Q O P J class) (x v b d set) (hj #"xSet J"))
+			#"x = lm_rt (lm_one v) (pr b d) /\ ll_enters P b (ll_resume d v) J -> ll_goes Q O P x"
 			`(!! opsUse j1 (La1i hj) (!! opsUse e1 (La1i ,(tset 0)) (!! opsUse t1 (La1i (xSetP ,(tset 0) (xSetP (smSetSet xSetS ,(tset '(0 (3 . 0) . v))) xSetS)))
 				(Lsyl lqwPut (Lsyl lptGoOnIn (iand (iand ,(fst (up 3)) ,(at 3 2))
 					(iand (mpbird (Lsyl lptEntersC (iand ,refl (iand ,refl (iand ,refl ,(at 3 1))))) ,(snd (up 3))) anr))))))))
-		(theorem F lqeRt ((Q P M class) (x y f t set)) #"lpjRt P M x y /\ lm_go Q y f t -> ll_goes Q P x"
+		(theorem F lqeEnd ((Q O P class) (x v set)) #"x = lm_rt (lm_one v) mz -> ll_goes Q O P x"
+			`(!! opsUse e1 (La1i ,(tset '(0 . 0))) (!! opsUse t1 (La1i ,(tset 0)) (Lsyl lqwPut (Lsyl lptStopIn (iand ,(up 2) (iand ,(at 2 1) ,(at 2 2))))))))
+		(theorem F lqeThen ((Q O P class) (x v f k set)) #"x = lm_rt (lm_one v) (pr (lm_kThen f) k) -> ll_goes Q O P x"
+			`(!! opsUse e1 (La1i ,(tset 0)) (!! opsUse t1 (La1i ,(tset '(2 f (2 v 0 . 0) (6 . 0) . k)))
+				(Lsyl lqwPut (Lsyl lptThenIn (iand (iand ,(up 2) ,(at 2 1)) ,(at 2 2)))))))
+		(theorem F lqeRunOf ((Q O class) (s f t v k set)) #"s = lm_rt (lm_one v) (pr lm_kRun k) /\ lm_go Q O s f t -> lm_runStep O s f t" step)
+		(theorem F lqeRun ((Q P M class) (x y v w u k f t set))
+			#"((x = lm_rt (lm_one v) (pr lm_kRun u) /\ y = lm_rt (lm_one w) (pr lm_kRun k)) /\ lpr_value M v w) /\ lm_go Q lp_operations y f t -> ll_goes Q lp_operations P x"
+			`(!! opsUse l1 (La1i ,(tset 1))
+				,(let ((it (λ (d) (fst (up d)))))
+					(open `(Lsyl (! lqsRun P _ _ _ _ _ _ _ _ z1)
+							(iand (orrd (iand anr ,(snd (it 1)))) (Lsyl lqsRunsOf (iand ,(snd (fst (it 1))) (Lsyl lqeRunOf (iand ,(snd (fst (it 1))) ,(snd (up 1))))))))
+						(list '(z1)
+							`(Lsyl lqwPut (Lsyl lptRunIn (Lsyl lqsRunsIn (iand ,(fst (fst (it 2))) ,(fst 'anr))))))))))
+		(theorem F lqeRt ((Q P M class) (x y f t set)) #"lpjRt P M x y /\ lm_go Q lp_operations y f t -> ll_goes Q lp_operations P x"
 			(open 'anl
 				(list '(v0 w0 u0 k0)
-					(let ((cont (λ (d) (snd (snd (snd (at d 1)))))))
-						(open `(Lsyl lqeShape ,(cont 1))
-							(list '()
-								`(sylc absurd (La1i ,(ne 0 1)) (Lsyl lqeStop (iand
-									,(tr (fst (snd (at 2 1))) `(sylc xPairEq ,refl (sylc xPairEq ,refl (Lsyl lpcOutNone (mpbid (Lsyl lpkContC anr) ,(cont 2))))))
-									,(snd (up 2))))))
-							(list '(b1 d1)
-								(let* ((x-is (tr (fst (at 3 1)) `(sylc xPairEq ,refl (sylc xPairEq ,refl ,(at 3 2)))))
-										(goes (λ (set) `(Lsyl (lqeRtIn ,set) (iand ,x-is (Lsyl lqwEnters ,(fst (fst (fst 'anr)))))))))
-									(open `(Lsyl lpcOut (mpbid (Lsyl lpkContC anr) ,(cont 2)))
-										(list '(a1 a2 a3 a4 a5 a6 a7 a8 a9) (goes 'xSetS))
-										(list '(a1 a2 a3 a4 a5 a6 a7 a8) (goes (tset '(5 3 (15 5 . 0) 7 3 a4 . a3))))))))))))
+					(let* ((it (λ (d) (at d 1))) (behind (λ (is p) (tr is `(sylc xPairEq ,refl (sylc xPairEq ,refl ,p)))))
+							(goes (λ (n set) `(Lsyl (lqeRtIn ,set) (iand ,(behind (fst (it n)) (fst (snd 'anr))) (Lsyl lqwEnters ,(fst (fst (fst 'anr)))))))))
+						(split (fold cons 1 (iota 2 1 7)) `(Lsyl lpcOut ,(snd (snd (snd (it 1)))))
+							(λ (i p d)
+								(let ((n (+ d 2)))
+									(case i
+										((1) `(Lsyl lqeEnd ,(behind (fst (it (+ d 1))) (fst p))))
+										((2) (open p (list '(a1 a2 a3 a4 a5 a6 a7 a8 a9 b1 b2) (goes n 'xSetS))))
+										((3) (open p (list '(a1 a2 a3 a4 a5 a6 a7 a8 a9 b1) (goes n (tset '(5 3 (15 5 . 0) 7 3 a6 . a5))))))
+										((4) (open p (list '(a1 a2 a3 a4 a5 a6 a7 a8) (goes n 'xSetS))))
+										((5)
+											(open p (list '(u1 k1)
+												`(Lsyl lqeRun (iand (iand
+													(iand ,(behind (fst (it n)) (fst (snd 'anr))) ,(behind (fst (snd (it n))) (snd (snd 'anr)))) ,(fst (snd (snd (it n)))))
+													,(snd (up n)))))))
+										(else (open p (list '(f1 g1 u1 k1) `(Lsyl lqeThen ,(behind (fst (it n)) (fst (snd 'anr)))))))))))))))
 
 		# -- A call
-		(def F local lqeCtl ((W class) (dummy j set)) wff #"E. j W = lm_cont j \/ ((W = lm_values \/ W = lm_callcc) \/ (W = lm_cwv \/ W = lm_apply))")
+		(def F local lqeCtl ((W class)) wff #"W = lm_values \/ (W = lm_cwv \/ W = lm_apply)")
 		(def F local lqeLam ((W C class) (dummy q b r g h set)) wff #"E. q E. b E. r E. g E. h (W = lm_clo q b r g /\ lm_binds q C (lm_recEnv r g) h)")
 		(def F local lqePrim ((Q W C E class) (dummy n m set)) wff #"E. n E. m (W = lm_prim n /\ pr n (pr C (pr E m)) e. Q)")
-		(theorem F lqeApOut ((Q class) (s w c k f t set)) #"s = lm_ap w c k /\ lm_go Q s f t -> (lqeLam w c \/ lqePrim Q w c f) \/ lqeCtl w" step)
+		(theorem F lqeApOut ((Q O class) (s w c k f t set)) #"s = lm_ap w c k /\ lm_go Q O s f t -> (lqeLam w c \/ lqePrim Q w c f) \/ lqeCtl w" step)
 		(theorem F lqeCtlC ((V W class)) #"V = W -> (lqeCtl V <-> lqeCtl W)" (proof (by congr)))
 		(theorem F lqeCtlProc ((w set)) #"lqeCtl w -> lp_isProc w" (proof (by decide)))
 		(theorem F lqeCtlPrim ((w n set)) #"lqeCtl w /\ w = lm_prim n -> mz = u1" (proof (by decide)))
-		(theorem F lqeCtlPair ((w set)) #"lqeCtl w /\ lt_isPair w -> mz = u1" (proof (by decide)))
+		(theorem F lqeCtlPair ((w set)) #"lqeCtl w /\ lqkPair w -> mz = u1" (proof (by decide)))
+		(theorem F lqeCtlTwin ((v w set)) #"lqeCtl w /\ lqkTwin v w -> mz = u1" (proof (by decide)))
 		(theorem F lqeCtlClo ((w set)) #"lqeCtl w /\ lqkClo w -> mz = u1" (proof (by decide)))
 		(theorem F lqePlainCtl ((w set)) #"lpr_plain w /\ lqeCtl w -> mz = u1"
-			(with-dummies (d1 d2) (open '(Lmpd (Lsyl lqeCtlProc anr) (Lsyl anr anl)) (list '(n1) `(Lsyl lqeCtlPrim (iand ,(snd (up 1)) ,(fst 'anr)))))))
-		(theorem F lqeNoCtl ((M class) (v w set)) #"lqeCtl w /\ lpr_value M v w -> mz = u1" 
-			(proof (by decide lpr_value lpr_plain lqeCtl lt_isPair lqkClo (through lqkKind lqePlainCtl lqeCtlPair lqeCtlClo) (same lpiPlainC lqeCtlC))))
+			(open '(Lmpd (Lsyl lqeCtlProc anr) (Lsyl anr anl)) (list '(n1) `(Lsyl lqeCtlPrim (iand ,(snd (up 1)) anr)))))
+		(theorem F lqeNoCtl ((M class) (v w set)) #"lqeCtl w /\ lpr_value M v w -> mz = u1"
+			(proof (by decide lpr_value lpr_plain lqeCtl lqkPair lqkTwin lqkClo (through lqkKind lqePlainCtl lqeCtlPair lqeCtlTwin lqeCtlClo) (same lpiPlainC lqeCtlC))))
 		(theorem F lqeCloOf ((M class) (v w q b r g set)) #"w = lm_clo q b r g /\ lpr_value M v w -> lqkClo v"
 			(proof (by decide lpr_value lpr_plain (through lqkKind lprPlainClo) (same lpiPlainC))))
 		(theorem F lqeWithin ((r g set) (bound h set)) #"E. h ll_within r g h"
@@ -64,26 +78,26 @@
 			`(ax_mp tru ,(cases* '(La1i em)
 				`(!! xPut t ,(tset 0) (orld (iand ,(at 2 1) anr)))
 				`(!! xPut t ,(tset '(1 v . u)) (orrd (iand ,(at 2 1) anr))))))
-		(theorem F lqeAskIn ((Q P class) (s e t n a w u set))
-			#"(s = lm_ap (lm_prim n) a u /\ pr n (pr a (pr e w)) e. Q) /\ lqsNext t w u -> ll_go Q P s e t" step)
-		(theorem F lqePrimCase ((P M class) (x v w a c u f set))
-			#"((x = lm_ap v a u /\ (lpr_value M v w /\ lpr_value M a c))) /\ lqePrim lp_table w c f -> ll_goes lp_table P x"
+		(theorem F lqeAskIn ((Q O P class) (s e t n a w u set))
+			#"(s = lm_ap (lm_prim n) a u /\ pr n (pr a (pr e w)) e. Q) /\ lqsNext t w u -> ll_go Q O P s e t" step)
+		(theorem F lqePrimCase ((O P M class) (x v w a c u f set))
+			#"((x = lm_ap v a u /\ (lpr_value M v w /\ lpr_value M a c))) /\ lqePrim lp_table w c f -> ll_goes lp_table O P x"
 			(open 'anr
 				(list '(n1 m1)
 					`(!! opsUse l1 (La1i ,(tset 1))
 						,(let* ((either (λ (side) `(orrd (iand anr ,(side (snd (fst (up 2)))))))) (same `(Lsyl lqsSame (iand ,(fst (at 2 1)) ,(either fst)))))
-							(open `(Lsyl (!! lqnLine x1 y1) (iand (iand ,(snd same) ,(either snd)) ,(snd (at 2 1))))
+							(open `(Lsyl lqnLine (iand ,(either snd) ,(snd (at 2 1))))
 								(list '(m2)
 									(open '(La1i (!! lqeNextOf t1))
 										(list '(t1)
 											`(Lsyl lqwPut (Lsyl lqeAskIn (iand (iand
-												,(tr (fst (fst (up 4))) `(sylc xPairEq ,refl (sylc xPairEq ,(tr (downs 2 (fst same)) (fst (at 4 1))) ,refl)))
+												,(tr (fst (fst (up 4))) `(sylc xPairEq ,refl (sylc xPairEq ,(tr (downs 2 same) (fst (at 4 1))) ,refl)))
 												,(fst (at 2 1))) anr))))))))))))
 		(theorem F lqeCloIs ((w q b r g s e t h set)) #"w = lm_clo q b r g /\ w = lm_clo s e t h -> q = s /\ (r = t /\ g = h)" (proof (by decide)))
 		(theorem F lqeTakes ((Q N A G class) (h set)) #"lm_binds Q A G h -> lqcTakes Q N A G"
 			`(!! xPut h1 xSetS (mpbird (Lsyl lpiBindsC (iand ,refl (iand ,refl (iand ,refl anr)))) anl)))
-		(theorem F lqeCloCase ((Q P M class) (x v w a c u set))
-			#"(lpg_lambdas P M /\ (x = lm_ap v a u /\ (lpr_value M v w /\ lpr_value M a c))) /\ lqeLam w c -> ll_goes Q P x"
+		(theorem F lqeCloCase ((Q O P M class) (x v w a c u set))
+			#"(lpg_lambdas P M /\ (x = lm_ap v a u /\ (lpr_value M v w /\ lpr_value M a c))) /\ lqeLam w c -> ll_goes Q O P x"
 			(open 'anr
 				(list '(q1 b1 r1 g1 h1)
 					(open `(Lsyl lqeCloOf (iand ,(fst 'anr) ,(fst (snd (snd (fst (up 1)))))))
@@ -106,7 +120,7 @@
 																	(iand ,(tr (fst (snd (fst (up 7)))) `(sylc xPairEq ,refl (sylc xPairEq ,(at 7 2) ,refl))) ,(at 7 6))
 																	(iand (iand ,(downs 2 drop) ,(at 7 3))
 																		(iand (Lsyl (lpoEnters ,(tset '(2 (0 . a) . h2)) xSetS) ,(fst (at 7 5))) anr))))))))))))))))))))
-		(theorem F lqeAp ((P M class) (x y f t set)) #"(lpg_lambdas P M /\ lpjAp P M x y) /\ lm_go lp_table y f t -> ll_goes lp_table P x"
+		(theorem F lqeAp ((O P M class) (x y f t set)) #"(lpg_lambdas P M /\ lpjAp P M x y) /\ lm_go lp_table O y f t -> ll_goes lp_table O P x"
 			(open (snd 'anl)
 				(list '(v0 w0 a0 c0 u0 k0)
 					(let ((call (λ (d) `(iand ,(fst (at d 1)) ,(fst (snd (snd (at d 1))))))) (value (λ (d) (fst (fst (snd (snd (at d 1))))))))
@@ -118,18 +132,17 @@
 									(else `(sylc absurd (La1i ,(ne 0 1)) (Lsyl lqeNoCtl (iand ,p ,(value (+ d 1)))))))))))))
 
 		# -- All states
-		(theorem F lqeNoGo ((Q class) (y f t set)) #"y = mz /\ lm_go Q y f t -> mz = u1" step)
+		(theorem F lqeNoGo ((Q O class) (y f t set)) #"y = mz /\ lm_go Q O y f t -> mz = u1" step)
 		(theorem F lqeGoes ((P M class) (x y f t set))
-			#"(lpg_lambdas P M /\ pr x y e. lpm_states P M) /\ lm_go lp_table y f t -> ll_goes lp_table P x"
+			#"(lpg_lambdas P M /\ pr x y e. lpm_states P M) /\ lm_go lp_table lp_operations y f t -> ll_goes lp_table lp_operations P x"
 			(let ((lambdas (λ (d) (fst (fst (up d))))))
-				(split (fold cons 1 (iota 2 1 9))`(Lsyl lpjCases ,(snd 'anl))
+				(split (fold cons 1 (iota 2 1 8)) `(Lsyl lpjCases ,(snd 'anl))
 					(λ (i p d)
 						(case i
 							((1) `(Lsyl lqwRun (iand ,(lambdas d) ,p)))
 							((2) `(Lsyl lqwReturn ,p))
 							((3) `(Lsyl lqwChoose ,p))
 							((4) `(Lsyl lqwBranch ,p))
-							((5) `(Lsyl lqwLetState (iand ,(lambdas d) ,p)))
-							((6) `(Lsyl lqeRt (iand ,p ,(snd (up d)))))
-							((7) `(Lsyl lqeAp (iand (iand ,(lambdas d) ,p) ,(snd (up d)))))
+							((5) `(Lsyl lqeRt (iand ,p ,(snd (up d)))))
+							((6) `(Lsyl lqeAp (iand (iand ,(lambdas d) ,p) ,(snd (up d)))))
 							(else `(sylc absurd (La1i ,(ne 0 1)) (Lsyl lqeNoGo (iand ,(snd p) ,(snd (up d)))))))))))))
