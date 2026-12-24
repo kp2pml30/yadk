@@ -78,16 +78,20 @@
 		(theorem F lcfSpineC ((P M E S G K F L J H I class)) #"G = H /\ K = I -> (lpg_spine P M E S G K F L J <-> lpg_spine P M E S H I F L J)" (proof (by congr)))
 		(theorem F lcfBlockC ((N P Q J R class)) #"P = Q -> (pr N (pr P J) e. R <-> pr N (pr Q J) e. R)" (proof (by congr)))
 		(define frame-set '(ax_mp sxd_spSet sxd_from1Set))
-		(theorem F lcfSpine ((M A R L S G K F N T B class) (m p e o z l set))
-			(str #"(lcfKnow M A R L S G K F N T B /\ pr (natv N) (pr (lpd_rest L) (lpd_term (sx_arg1 (lcfRest A R L S N)))) e. p) /\ "
-				#"(lpg_expr p m e z (natv G) (natv F) (natv (nat_inc F)) (lpd_term (sx_arg1 (lcfInner A S G F N))) /\ "
-				#"lcoSpine m p (lcfNames L) (" (sxb-lit 1) ") (" (sxb-lit 2) ") (lcsFree L) (sx_arg1 (lcfRest A R L S N)) o z) -> lcoSpineOne m p L G K F T (lm_arg e o) z l")
-			(let* ((k (λ (x) (know x (fst (fst (up 2)))))) (code `(Lsyl lcfCodeOf ,(fst (fst (up 2)))))
-					(term (tr `(Lsyl lpaTermC ,(fst (snd (snd code)))) `(Lsyl lcfFrameTerm (iand (iand (iand ,(k 'g) ,(k 'k)) (iand ,(k 'f) ,(k 'n))) (iand ,(k 'l) ,(fst (snd (fst code)))))))))
-				`(exp ,(open `(Lsyl (!! lcsSaves r1) (iand (iand (iand ,(know 'g (fst (fst 'anl))) ,(know 'k (fst (fst 'anl)))) ,(know 'l (fst (fst 'anl)))) anr))
+		# the operand's code is Y, that of the rest is Z
+		(def F local lcfTypes ((G K F N L class)) wff #"((sx_isNat G /\ sx_isNat K) /\ (sx_isNat F /\ sx_isNat N)) /\ sx_isList sxt_Nat L")
+		(theorem F lcfSpineBy ((G K F N L T B Y Z O class) (m p e z l set) (ho #"xSet O"))
+			(str #"((lcfTypes G K F N L /\ lcfCode G K F N L T B Y Z) /\ pr (natv N) (pr (lpd_rest L) (lpd_term (sx_arg1 Z))) e. p) /\ "
+				#"(lpg_expr p m e z (natv G) (natv F) (natv (nat_inc F)) (lpd_term (sx_arg1 Y)) /\ "
+				#"lcoSpine m p (lcfNames L) (" (sxb-lit 1) ") (" (sxb-lit 2) ") (lcsFree L) (sx_arg1 Z) O z) -> lcoSpineOne m p L G K F T (lm_arg e O) z l")
+			(let* ((of (λ (x h) (case x ((l) (snd h)) ((g) (fst (fst (fst h)))) ((k) (snd (fst (fst h)))) ((f) (fst (snd (fst h)))) (else (snd (snd (fst h)))))))
+					(k (λ (x) (of x (fst (fst (fst (up 2))))))) (code (snd (fst (fst (up 2)))))
+					(term (tr `(Lsyl lpaTermC ,(fst (snd (snd code)))) `(Lsyl lcfFrameTerm (iand (iand (iand ,(k 'g) ,(k 'k)) (iand ,(k 'f) ,(k 'n))) (iand ,(k 'l) ,(fst (snd (fst code))))))))
+					(first (fst (fst (fst 'anl)))))
+				`(exp ,(open `(Lsyl (!! lcsSaves r1) (iand (iand (iand ,(of 'g first) ,(of 'k first)) ,(of 'l first)) anr))
 					(list '(r1)
 						`(mpbird (Lsyl lcvSpineC ,term)
-							(Lsyl (lpbArgFrameAt xSetS xSetS xSetS sxd_natvSet sxd_natvSet sxd_natvSet xSetS sxd_natvSet sxd_trSet sxd_trSet sxd_natvSet ,frame-set sxd_natvSet xSetS)
+							(Lsyl (lpbArgFrameAt xSetS ho xSetS sxd_natvSet sxd_natvSet sxd_natvSet xSetS sxd_natvSet sxd_trSet sxd_trSet sxd_natvSet ,frame-set sxd_natvSet xSetS)
 								(iand
 									(iand
 										(iand ,(fst (fst 'anr)) (mpbid (Lsyl lcfBlockC ,(snd (fst 'anr))) ,(snd (fst (up 2)))))
@@ -95,6 +99,8 @@
 									(iand ,(fst (snd (up 2)))
 										(mpbid (La1i (ax_mp (iani ljOne ljTwo) lcfSpineC))
 											(Lsyl (lcoSpineAt (xSetP xSetS (xSetN pZeroNat))) (iand ,(snd (snd (up 2))) ,(snd 'anr)))))))))))))
+		(theorem F lcfTypesOf ((M A R L S G K F N T B class)) #"lcfKnow M A R L S G K F N T B -> lcfTypes G K F N L"
+			`(iand (iand (iand ,(is 'g) ,(is 'k)) (iand ,(is 'f) ,(is 'n))) ,(is 'l)))
 		(theorem F lcfRun ((M A R L S G K F N T B class) (bound m p set) (e o z v w set))
 			#"lcfGiven M A R L S G K F N T B e o z v w -> lcoStep m p (lt_both v w) L (sx_ldPair A R) S G K F N T B (lm_arg e o) z"
 			(let* ((h '(Lsyl anl anl)) (code `(Lsyl lcfCodeOf ,h)) (here '(Lsyl ljHere anr)) (runs '(Lsyl anr anl)) (y (snd (snd (fst code)))) (z (snd (snd (fst (snd code)))))
@@ -105,7 +111,7 @@
 					(run `(Lmpd (Lsyl ljHereIn (iand (iand ,(fst agrees) ,(fst parts)) ,(snd here))) (Lsyl (!! lcoRunsAt m p) ,(snd (fst runs)))))
 					(rest `(Lmpd (Lsyl ljHereIn (iand (iand ,(snd agrees) ,(snd parts)) ,(snd here))) (Lsyl (!! lcoStepsAt m p) ,(snd (snd runs))))))
 				`(exp (iand (Lsyl (!! ljLambdasBoth b1 v1) (iand ,(fst run) ,(fst rest)))
-					(!! iald l1 (Lsyl lcfSpine (iand (iand ,h (sylc xElL (La1i lpd_blockRest) ,(snd blocks))) (iand ,(snd run) ,(snd rest)))))))))
+					(!! iald l1 (Lsyl (lcfSpineBy xSetS) (iand (iand (iand (Lsyl lcfTypesOf ,h) ,code) (sylc xElL (La1i lpd_blockRest) ,(snd blocks))) (iand ,(snd run) ,(snd rest)))))))))
 
 		# -- The case
 		(def F local lcfAlls ((A R L S G F N E O class)) wff

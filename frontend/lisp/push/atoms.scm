@@ -78,4 +78,14 @@
 				`(Lsyl lpaExprOf
 					(iand anl
 						(iand (Lsyl lpaNoPair ,(fst 'anr))
-							,(tr (sym (apply mp* (cons 'lpq_atom (append sets (list `(Lsyl sx_isLDatumSized ,(field 'datum 'anl)) (fst 'anr)))))) (snd 'anr)))))))))
+							,(tr (sym (apply mp* (cons 'lpq_atom (append sets (list `(Lsyl sx_isLDatumSized ,(field 'datum 'anl)) (fst 'anr)))))) (snd 'anr)))))))
+		# a list whose first word is no form of an expression: a quoted datum
+		(theorem F lpaQuote ((A R S G K F N T B class))
+			#"lpcTyped (sx_ldPair A R) S G K F N /\ ((lps_way sx_lmExpr A = sx_lyBad /\ lps_simple__p (sx_ldPair A R) = sx_True) /\ ((xSet A /\ xSet R) /\ lps_code sx_lmExpr (sx_ldPair A R) S G K F N = sx_lCode T B)) -> lpc_expr (sx_ldPair A R) S G K F N T B"
+			(let ((sets (map (λ (x) (is-set (field x 'anl))) '(scope g k f n))) (simple (snd (fst 'anr))) (d (fst (snd 'anr))))
+				`(Lsyl lpaExprOf
+					(iand anl
+						(iand ,simple
+							,(tr (sym (apply mp* (append (list 'lpq_quote '(La1i sx_lmExpr_set) (fst d) (snd d)) sets
+												(list `(Lsyl sx_isLDatumSized ,(field 'datum 'anl)) (fst (fst 'anr)) simple))))
+									(snd (snd 'anr))))))))))

@@ -202,6 +202,41 @@
 		(theorem F ljWithinPart ((U D N E O B X class) (bound b w set) (hb #"xSet B") (hx #"xSet X"))
 			#"(ljSub E O D N /\ lpc_in D N B) /\ lpc_within U E O -> lpc_within (lt_add U (pr B X)) D N"
 			`(Lsyl (!! ljWithinAdd b w hb hx) (iand (Lsyl (!! ljWithinSub b w) (iand anr ,(fst 'anl))) ,(snd 'anl))))
+		(theorem F ljAgreesPast ((M U D N E O B X class) (bound b w set) (hb #"xSet B") (hx #"xSet X"))
+			#"lpc_agrees M (lt_add U (pr B X)) D N /\ (ljSub E O D N /\ ~ lpc_in E O B) -> lpc_agrees M U E O"
+			`(Lsyl (!! ljAgreesTrans b w)
+				(iand (Lsyl (!! ljAgreesSub b w) (iand anl ,(fst 'anr))) (Lsyl (!! ljAgreesAdd b w hb hx) ,(snd 'anr)))))
+
+		# -- The block B has no lambda in U, or only X
+		(def F local ljMisses ((U B class) (dummy w set)) wff #"A. w ~ pr B w e. U")
+		(theorem F ljMissesC ((U B class) (w x set)) #"w = x -> (~ pr B w e. U <-> ~ pr B x e. U)" (proof (by congr)))
+		(theorem F ljMissesAt ((U B class) (w set)) #"ljMisses U B -> ~ pr B w e. U" (use-all '(w1) '(w) 'ljMissesC))
+		(def F local ljOnlyOne ((M B X class) (w set)) wff #"pr B w e. M <-> w = X")
+		(theorem F ljOnlyOneC ((M B X class) (w x set)) #"w = x -> (ljOnlyOne M B X w <-> ljOnlyOne M B X x)" (proof (by congr)))
+		(theorem F ljOnlyAt ((M B X class) (w set)) #"lpr_only M B X -> ljOnlyOne M B X w" (use-all '(w1) '(w) 'ljOnlyOneC))
+		(theorem F ljMissesIn ((U E O B class) (bound w set) (hb #"xSet B")) #"lpc_within U E O /\ ~ lpc_in E O B -> ljMisses U B"
+			`(!! opsUse b1 (La1i hb) (!! iald w
+				(mtd ,(snd 'anl)
+					(exp (mpbid (Lsyl ljInC ,(down 'anr))
+						(Lmpd (sylc xElL (sylc xPairEq ,(sym (down 'anr)) ,refl) anr) (Lsyl ljWithinAt ,(down (fst 'anl))))))))))
+		(theorem F ljMissesBoth ((U V B class) (bound w set) (hb #"xSet B")) #"ljMisses U B /\ ljMisses V B -> ljMisses (lt_both U V) B"
+			`(!! iald w (mtbird (La1i (lnBothAt (xSetP hb xSetS))) (Lsyl (bi2i notor) (iand (Lsyl ljMissesAt anl) (Lsyl ljMissesAt anr))))))
+		(define other-block `(exp (sylc absurd ,(down 'anr) ,(fst '(xInjD hb xSetS hc hy anr)))))
+		(theorem F ljMissesAdd ((U B C Y class) (bound w set) (hb #"xSet B") (hc #"xSet C") (hy #"xSet Y")) #"ljMisses U B /\ ~ B = C -> ljMisses (lt_add U (pr C Y)) B"
+			`(!! iald w (mtbird (La1i (lnAddAt (xSetP hb xSetS))) (Lsyl (bi2i notor) (iand (Lsyl ljMissesAt anl) (mtd anr (exp ,(fst '(xInjD hb xSetS hc hy anr)))))))))
+		(theorem F ljOnlyHere ((U B X class) (bound w set) (hb #"xSet B") (hx #"xSet X")) #"ljMisses U B -> lpr_only (lt_add U (pr B X)) B X"
+			`(!! iald w (bitrd (La1i (lnAddAt (xSetP hb xSetS)))
+				(ibid (eord (Lsyl absurd (Lsyl ljMissesAt Lid)) (exp ,(snd '(xInjD hb xSetS hb hx anr)))) (exp (orrd (sylc xPairEq ,refl anr)))))))
+		(theorem F ljOnlyPast ((U B X C Y class) (bound w set) (hb #"xSet B") (hc #"xSet C") (hy #"xSet Y"))
+			#"lpr_only U B X /\ ~ B = C -> lpr_only (lt_add U (pr C Y)) B X"
+			`(!! iald w (bitrd (La1i (lnAddAt (xSetP hb xSetS)))
+				(ibid (eord (bi1d (Lsyl ljOnlyAt anl)) ,other-block) (exp (orld (mpbird (Lsyl ljOnlyAt ,(fst 'anl)) anr)))))))
+		(theorem F ljOnlyFrom ((M U D N B X class) (bound w set) (hb #"xSet B")) #"lpc_agrees M U D N /\ (lpc_in D N B /\ lpr_only U B X) -> lpr_only M B X"
+			`(!! opsUse b1 (La1i hb) (!! iald w
+				(bitrd (Lsyl lmInC (sylc xPairEq ,(sym 'anr) ,refl))
+					(bitrd (Lmpd (mpbird (Lsyl ljInC anr) ,(fst (snd 'anl))) (Lsyl ljAgreesAt ,(fst 'anl)))
+						(bitrd (Lsyl lmInC (sylc xPairEq anr ,refl)) (Lsyl ljOnlyAt ,(snd (snd 'anl)))))))))
+
 		(def F local ljBodyOf ((P M B X N Q E S J class)) wff
 			#"(X = lpr_lambda N Q E S /\ lpg_arity Q N) /\ (pr B (pr lpd_body J) e. P /\ lpg_expr P M E (lpr_args Q S) mz u1 u2 J)")
 		(theorem F ljBodyOfC ((P M B X N Q E S J A C G H K class))
