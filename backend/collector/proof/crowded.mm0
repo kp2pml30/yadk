@@ -1,4 +1,12 @@
 import "picked.mm0";
+import "roomless.mm0";
+import "own.mm0";
+import "targets.mm0";
+import "entered.mm0";
+import "request.mm0";
+import "ending.mm0";
+import "refused.mm0";
+import "granted.mm0";
 --| Where a `ref_new` has no room: from the code of `cg_full`, if there is no memory or no block for its targets, the output goes on in
 --| the 2nd target, else through a collection to 1 of both. This is what `cgmk_picked` asks for
 theorem cgcr_crowded (X Y Z R D N0: class) (N O c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t: set):
