@@ -2,6 +2,7 @@ import "counted.mm0";
 import "state.mm0";
 import "clear.mm0";
 import "room.mm0";
+import "scan.mm0";
 theorem cge_halvesMore (C S B O P Q T J V R Y: class): $ (cgm_halves C S B O P Q T /\ ~ paLT Q (pAdd P J)) /\ (cgc_tile V R Y P J /\ pNat Y) ->
   cgm_halves C S B O (pAdd P J) Q T $;
 --| After a change of `E` only in the `J` octets from `P` on the page and what is free is as it was
@@ -9,8 +10,8 @@ theorem cge_pageMore (E U C S B O P Q T J: class): $ cge_kept E U P J /\ ((pNat 
   cgm_page E S B O Q T -> cgm_page U S B O Q T $;
 --| All objects of `I` have regions; each of the `J` places from `P` on is one of the object at `V`, or `U` has it
 def cge_placed (I: class) (.v .r .b .s .d .q .n: set): wff = $ A. v A. r A. b A. s A. d (cgc_obj I v r b s d -> E. q E. n obl_region v r b q n) $;
-def cge_filled (U V X Y P J: class) (.i .x .q .n: set): wff = $ A. i (seq_win P J i ->
-  E. x bytes_at U i x \/ E. q E. n (obl_region V X Y q n /\ seq_win q n i)) $;
+def cge_filled (U V X Y P J: class) (.i .q .n: set): wff = $ A. i (seq_win P J i ->
+  mem_raw_readable U i u1 \/ E. q E. n (obl_region V X Y q n /\ seq_win q n i)) $;
 --| The memory `m` of the output with the word `h` for the counts of a new object at `v`, below its octets. `u` is that of the ghost
 theorem cge_grown (F L C S A P Q J I H Z: class) (m n e v x y k s d h: set) {t u f: set}:
   $ (((obl_store m n I L A P Q /\ obl_split n F e) /\ pNat C) /\ cgm_extra e L C S A I P Q) /\

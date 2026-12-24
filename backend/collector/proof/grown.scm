@@ -12,7 +12,8 @@
 		(prefix (only (backend collector proof counted) F) backend/collector/proof/counted:)
 		(prefix (only (backend collector proof state) F) backend/collector/proof/state:)
 		(prefix (only (backend collector proof clear) F) backend/collector/proof/clear:)
-		(prefix (only (backend collector proof room) F) backend/collector/proof/room:))
+		(prefix (only (backend collector proof room) F) backend/collector/proof/room:)
+		(prefix (only (backend collector proof scan) F) backend/collector/proof/scan:))
 	(export F)
 	(begin
 		(define F (unit "backend/collector/proof/grown"))
@@ -20,6 +21,7 @@
 		(import-unit F backend/collector/proof/state:F)
 		(import-unit F backend/collector/proof/clear:F)
 		(import-unit F backend/collector/proof/room:F)
+		(import-unit F backend/collector/proof/scan:F)
 		(define str string-append)
 
 		# -- The 2 halves and the page
@@ -90,16 +92,10 @@
 
 		# -- The counts
 		(theorem F congr_seq_win ((A B K N class) (i j set)) #"A = B /\ (K = N /\ i = j) -> (seq_win A K i <-> seq_win B N j)" (proof (by congr)))
-		(theorem F cge_self_ ((A I class)) #"(pNat A /\ pNat I) /\ A = I -> ~ paLT I A /\ paLT I (pAdd A u1)" (proof (by lia :cert (((0 1)) ((0 -1))))))
 		(theorem F cge_step_ ((I P class)) #"(pNat I /\ pNat P) /\ paLT I P -> ~ paLT P (pAdd I u1)" (proof (by lia :cert ((0 1)))))
-		(theorem F cge_octetAt ((E U P J A class) (x set) (bound i j set)) #"cge_kept E U P J /\ ((pNat A /\ pNat P) /\ (paLT A P /\ A = i)) -> bytes_at E i x -> bytes_at U i x"
-			(let* ((nat '(Lsyl anl (Lsyl anl (Lsyl anr anl)))) (one `(La1i ,(bkM-nat 1))) (eq '(Lsyl anr (Lsyl anr (Lsyl anr anl)))) (i-nat `(mpbid (Lsyl bNatCong ,eq) ,nat)))
-				`(exp (Lmpd (Lsyl (!! cga_sliceFrom i j) (iand (Lsyl cgr_winI (iand (iand ,nat (iand ,i-nat ,one)) (Lsyl cge_self_ (iand (iand ,nat ,i-nat) ,eq)))) anr))
-					(!! opsElim j (exp (Lsyl anr (Lsyl (!! cga_sliceTo i j) (iand anrl (mpbird (Lsyl cgc_atC
-						(Lsyl ,(mps 'cge_keptAt 'anl `(iand (iand (Lsyl anl (Lsyl anl anr)) ,one) (orrd (Lsyl cge_step_ (iand (Lsyl anl anr) (Lsyl anl (Lsyl anr anr))))))) anll)) anrr))))))))))
-		(theorem F cge_octet ((E U P J class) (x set) (bound i set)) #"cge_kept E U P J /\ ((pNat i /\ pNat P) /\ paLT i P) -> bytes_at E i x -> bytes_at U i x"
-			(named `(!! opsUse a (La1i ,V) (Lsyl (!! cge_octetAt i) (iand anll (iand (iand (mpbird (Lsyl bNatCong anr) ,(pth 'anl 'anr 'anl 'anl)) ,(pth 'anl 'anr 'anl 'anr))
-				(iand (mpbird (Lsyl congr_paLT (iand anr ,same)) ,(pth 'anl 'anr 'anr)) anr)))))))
+		(theorem F cge_octet ((E U P J I class)) #"cge_kept E U P J /\ ((pNat I /\ pNat P) /\ paLT I P) -> mem_raw_readable E I u1 -> mem_raw_readable U I u1"
+			(named `(exp (mpbird ,(congr 'congr_bytes_seq
+				(mps 'cge_keptAt 'anll `(iand (iand ,(pth 'anl 'anr 'anl 'anl) (La1i ,(bkM-nat 1))) (orrd (Lsyl cge_step_ (Lsyl anr anl))))) same) anr))))
 		(theorem F cge_low_ ((V R B U N P Q class)) #"(obl_region V R B U N /\ (pNat P /\ ~ paLT P (pAdd U N))) /\ (pNat Q /\ pAdd Q u8 = V) -> ~ paLT P (pAdd Q u8)" (proof (by lia :cert ((2 1) (1 -1) (3 1)))))
 		(theorem F cge_headKeep ((E U P J V R B M N H class)) #"(cge_kept E U P J /\ pNat P) /\ (obl_region V R B M N /\ ~ paLT P (pAdd M N)) -> cgc_headAt E V H -> cgc_headAt U V H"
 			(named `(exp (Lmpd (Lsyl (!! cgs_headE q) anr) ,(elim '(q) (let ((region (λ (d) `(Lsyl anl (Lsyl anr (Lsyl anl ,(up d)))))))
@@ -107,9 +103,9 @@
 					(exp (Lsyl cgs_headI (iand anr (iand (Lsyl anl anlr) (Lsyl (imp cga_sameWord) (iand
 						,(mps 'cge_keptAt '(Lsyl anl (Lsyl anl (Lsyl anl anll))) `(iand (iand anr ,eight) (orrd (Lsyl cge_low_ (iand (iand ,(region 2) (iand (Lsyl anr (Lsyl anl (Lsyl anl anll))) (Lsyl anr (Lsyl anr (Lsyl anl anll))))) (iand anr (Lsyl anl anlr)))))))
 						(Lsyl anr anlr))))))))))))))
-		(define counts (λ (e i p) (str "A. v A. r A. b A. s A. d (cgc_obj " i " v r b s d -> E. h (cgc_headAt " e #" v h /\ cgc_head r b h)) /\ A. i (pNat i /\ (~ paLT i O /\ paLT i " p ") -> E. x bytes_at " e #" i x \/ cgm_used " i " i)")))
-		(theorem F cge_countsE ((E I O P class) (bound v r b s d h i x set)) (str "cgm_counts E I O P -> " (counts "E" "I" "P")) 'Lid)
-		(theorem F cge_countsI ((E I O P class) (bound v r b s d h i x set)) (str (counts "E" "I" "P") " -> cgm_counts E I O P") 'Lid)
+		(define counts (λ (e i p) (str "A. v A. r A. b A. s A. d (cgc_obj " i " v r b s d -> E. h (cgc_headAt " e #" v h /\ cgc_head r b h)) /\ A. i (pNat i /\ (~ paLT i O /\ paLT i " p ") -> mem_raw_readable " e #" i u1 \/ cgm_used " i " i)")))
+		(theorem F cge_countsE ((E I O P class) (bound v r b s d h i set)) (str "cgm_counts E I O P -> " (counts "E" "I" "P")) 'Lid)
+		(theorem F cge_countsI ((E I O P class) (bound v r b s d h i set)) (str (counts "E" "I" "P") " -> cgm_counts E I O P") 'Lid)
 		(define used #"E. v E. r E. b E. s E. d E. q E. n ((cgc_obj I v r b s d /\ obl_region v r b q n) /\ seq_win q n x)")
 		(theorem F cge_usedE ((I class) (x set) (bound v r b s d q n set)) (str "cgm_used I x -> " used) 'Lid)
 		(theorem F cge_usedI ((I class) (x set) (bound v r b s d q n set)) (str used " -> cgm_used I x") 'Lid)
@@ -118,21 +114,21 @@
 			(named `(exp (Lsyl (!! cge_usedI o r b t c q n) (Lmpd (Lsyl (!! cge_usedE o r b t c q n) anr) ,(ex7 '(o r b t c q n)
 				`(exp (iand (iand ,(mps '(!! cgb_objOld e) `(iand (Lsyl anl (Lsyl anl (Lsyl anr (Lsyl (!! cgb_parts e) anll)))) (Lsyl anr (Lsyl anr (Lsyl (!! cgb_parts e) anll)))) '(Lsyl anl anrl)) (Lsyl anr anrl)) anrr))))))))
 		(define placed-is "A. v A. r A. b A. s A. d (cgc_obj I v r b s d -> E. q E. n obl_region v r b q n)")
-		(define (filled-is v x y) (str #"A. i (seq_win P J i -> E. x bytes_at U i x \/ E. q E. n (obl_region " v " " x " " y #" q n /\ seq_win q n i))"))
+		(define (filled-is v x y) (str #"A. i (seq_win P J i -> mem_raw_readable U i u1 \/ E. q E. n (obl_region " v " " x " " y #" q n /\ seq_win q n i))"))
 		(def F cge_placed ((I class) (dummy v r b s d q n set)) wff placed-is)
-		(def F cge_filled ((U V X Y P J class) (dummy i x q n set)) wff (filled-is "V" "X" "Y"))
+		(def F cge_filled ((U V X Y P J class) (dummy i q n set)) wff (filled-is "V" "X" "Y"))
 		(theorem F cge_placedE ((I class) (bound v r b s d q n set)) (str "cge_placed I -> " placed-is) 'Lid)
 		(theorem F cge_placedI ((I class) (bound v r b s d q n set)) (str placed-is " -> cge_placed I") 'Lid)
-		(theorem F cge_filledE ((U V X Y P J class) (bound i x q n set)) (str "cge_filled U V X Y P J -> " (filled-is "V" "X" "Y")) 'Lid)
-		(theorem F cge_filledI ((U V X Y P J class) (bound i x q n set)) (str (filled-is "V" "X" "Y") " -> cge_filled U V X Y P J") 'Lid)
+		(theorem F cge_filledE ((U V X Y P J class) (bound i q n set)) (str "cge_filled U V X Y P J -> " (filled-is "V" "X" "Y")) 'Lid)
+		(theorem F cge_filledI ((U V X Y P J class) (bound i q n set)) (str (filled-is "V" "X" "Y") " -> cge_filled U V X Y P J") 'Lid)
 		(define placed "cge_placed I")
 		(define padded "cge_filled U v0 x0 y0 P J")
 		(define grows (str #"((cgb_added I P J H v0 x0 y0 k0 s0 d0 /\ cgc_apart I O P) /\ ((pNat O /\ (pNat P /\ pNat J)) /\ " placed #")) /\ ((cge_kept E U P J /\ (cgc_headAt U v0 h0 /\ cgc_head x0 y0 h0)) /\ " padded ")"))
 		(define g (λ (d . path) (apply pth (cons (up (+ d 1)) path))))
 		(define is (λ (d) `(Lsyl anr (Lsyl anr (Lsyl (!! cgb_parts e) ,(g d 'anl 'anl 'anl))))))
-		(define old (λ (d . path) (apply pth (cons `(Lsyl (!! cge_countsE v r b s d h i x) ,(at (+ d 1) 1)) path))))
+		(define old (λ (d . path) (apply pth (cons `(Lsyl (!! cge_countsE v r b s d h i) ,(at (+ d 1) 1)) path))))
 		(define p-nat (λ (d) (g d 'anl 'anr 'anl 'anr 'anl)))
-		(theorem F cge_headsMore ((I E U O P J H class) (v0 x0 y0 k0 s0 d0 h0 set) (bound v r b s d h i x q n e q2 q3 set))
+		(theorem F cge_headsMore ((I E U O P J H class) (v0 x0 y0 k0 s0 d0 h0 set) (bound v r b s d h i q n e q2 q3 set))
 			(str grows " -> cgm_counts E I O P -> A. v A. r A. b A. s A. d (cgc_obj H v r b s d -> E. h (cgc_headAt U v h /\\ cgc_head r b h))")
 			`(exp ,(all '(v r b s d) `(exp (Lmpd ,(mps 'cgb_objE (is 1) 'anr) (eord
 				(exp ,(put-names '() `((h ,V)) (λ (lf eq) (lf '(and (cgc_headAt U v h) (cgc_head r b h)) `(iand (mpbird ,(congr 'congr_cgc_headAt same 'anrl same) ,(g 2 'anr 'anl 'anr 'anl))
@@ -143,17 +139,17 @@
 		(theorem F cge_usedNew ((H class) (v0 x0 y0 s0 d0 q0 n0 i set) (bound v r b s d q n set)) #"cgc_obj H v0 x0 y0 s0 d0 /\ (obl_region v0 x0 y0 q0 n0 /\ seq_win q0 n0 i) -> cgm_used H i"
 			`(Lsyl (!! cge_usedI v r b s d q n) ,(put-names '() `((v ,V) (r ,V) (b ,V) (s ,V) (d ,V) (q ,V) (n ,V)) (λ (lf eq)
 				(lf '(and (and (cgc_obj H v r b s d) (obl_region v r b q n)) (seq_win q n i)) '(iand (iand anl anrl) anrr))))))
-		(theorem F cge_placesMore ((I E U O P J H class) (v0 x0 y0 k0 s0 d0 h0 set) (bound v r b s d h i x q n e q2 n2 set))
-			(str grows " -> cgm_counts E I O P -> A. i (pNat i /\\ (~ paLT i O /\\ paLT i (pAdd P J)) -> E. x bytes_at U i x \\/ cgm_used H i)")
+		(theorem F cge_placesMore ((I E U O P J H class) (v0 x0 y0 k0 s0 d0 h0 set) (bound v r b s d h i q n e q2 n2 set))
+			(str grows " -> cgm_counts E I O P -> A. i (pNat i /\\ (~ paLT i O /\\ paLT i (pAdd P J)) -> mem_raw_readable U i u1 \\/ cgm_used H i)")
 			`(exp (!! iald i (exp (casesd
 				(exp (Lmpd ,(mps (inst '(i)) (old 2 'anr) '(iand (Lsyl anl anlr) (iand (Lsyl anl (Lsyl anr anlr)) anr))) (eord
-					(exp (orld (imp (!! eximd x ,(mps '(!! cge_octet i) `(iand ,(g 2 'anr 'anl 'anl) (iand (iand (Lsyl anl (Lsyl anr anl)) ,(p-nat 2)) anr)))))))
+					(exp (orld (imp ,(mps 'cge_octet `(iand ,(g 2 'anr 'anl 'anl) (iand (iand (Lsyl anl (Lsyl anr anl)) ,(p-nat 2)) anr))))))
 					(exp (orrd ,(mps 'cge_usedMore (g 3 'anl 'anl 'anl) 'anr))))))
-				(exp (Lmpd ,(mps (inst '(i)) `(Lsyl (!! cge_filledE i x q n) ,(g 2 'anr 'anr)) `(Lsyl cgr_winI (iand (iand ,(p-nat 2) (iand (Lsyl anl anlr) ,(g 2 'anl 'anr 'anl 'anr 'anr))) (iand anr (Lsyl anr (Lsyl anr anlr)))))) (eord
+				(exp (Lmpd ,(mps (inst '(i)) `(Lsyl (!! cge_filledE i q n) ,(g 2 'anr 'anr)) `(Lsyl cgr_winI (iand (iand ,(p-nat 2) (iand (Lsyl anl anlr) ,(g 2 'anl 'anr 'anl 'anr 'anr))) (iand anr (Lsyl anr (Lsyl anr anlr)))))) (eord
 					(exp (orld anr))
 					(exp (orrd (imp ,(elim '(q n) `(Lsyl (!! cge_usedNew v r b s d q2 n2) (iand ,(mps 'cgb_objNew `(iand (Lsyl cgb_tileNz (Lsyl anl (Lsyl anl (Lsyl (!! cgb_parts e) ,(g 3 'anl 'anl 'anl))))) ,(is 3))) anr))))))))))))))
 		(theorem F cge_countsMore ((I E U O P J H class) (v0 x0 y0 k0 s0 d0 h0 set)) (str grows " -> cgm_counts E I O P -> cgm_counts U H O (pAdd P J)")
-			(named `(exp (Lsyl (!! cge_countsI v r b s d h i x) (iand (imp (!! cge_headsMore v r b s d h i x)) (imp (!! cge_placesMore v r b s d h i x)))))))
+			(named `(exp (Lsyl (!! cge_countsI v r b s d h i) (iand (imp (!! cge_headsMore v r b s d h i)) (imp (!! cge_placesMore v r b s d h i)))))))
 
 		# -- Where all of the new object is: its slots and octets, the word below these, and the rest of its last word
 		(define spot #"(obl_region V X C P J /\ ((pNat Y /\ pNat K) /\ pAdd Y K = C))")
@@ -179,15 +175,15 @@
 			`(!! opsUseNat q1 (Lsyl anl (Lsyl obl_regionNat anl)) (!! opsUseNat n1 (Lsyl anr (Lsyl obl_regionNat (Lsyl anl anl))) ,(put-names '() `((q ,V) (n ,V)) (λ (lf eq)
 				(lf '(and (obl_region V X Y q n) (seq_win q n i))
 					`(iand (mpbird ,(congr 'congr_obl_region same same same '(Lsyl anr anlr) 'anrr) (Lsyl anl anll)) (mpbird ,(congr 'congr_seq_win '(Lsyl anr anlr) 'anrr same) (Lsyl anr anll)))))))))
-		(theorem F cge_padded ((V X C P J Y K U class) (bound i x q n j set))
+		(theorem F cge_padded ((V X C P J Y K U class) (bound i q n q1 n1 set))
 			(str spot #" /\ mem_raw_readable U (pAdd V Y) K -> cge_filled U V X Y P J")
 			(let* ((s (λ (d) `(Lsyl anl ,(up (+ d 1))))) (win `(Lsyl cgr_winNat (iand (Lsyl anl (Lsyl anr (Lsyl anr (Lsyl anl (Lsyl anl (Lsyl anl anll)))))) anlr))) (inner '(pAdd (pAdd (pMul (u8) X) (u8)) Y))
 					(m-nat `(Lsyl anr (Lsyl anr (Lsyl anr (Lsyl anl (Lsyl cge_inside ,(s 1))))))) (p-nat `(Lsyl anl (Lsyl anr (Lsyl anr (Lsyl anl (Lsyl cge_inside ,(s 1))))))))
 				`(!! iald i (exp (casesd
 					(exp (orrd (Lsyl (!! cge_ownOctet q n q1 n1) (iand (Lsyl cge_inside ,(s 1)) (Lsyl cgr_winI (iand (iand ,p-nat (iand (Lsyl anl ,win) ,m-nat)) (iand (Lsyl anl (Lsyl anr ,win)) (mpbird (Lsyl congr_paLT (iand ,same (Lsyl cge_innerEnd_ ,(s 1)))) anr))))))))
-					(exp (orld (Lmpd (Lsyl (!! cgr_winE j) (Lsyl cgr_winI (iand (iand (Lsyl anl (Lsyl cge_restNat ,(s 1))) (iand (Lsyl anl ,win) (Lsyl anr (Lsyl cge_restNat ,(s 1)))))
-							(iand anr (mpbird (Lsyl congr_paLT (iand ,same (Lsyl cge_restEnd_ ,(s 1)))) (Lsyl anr (Lsyl anr ,win)))))))
-						,(elim '(j) `(Lsyl (!! obl_has j i x) (iand (iand (Lsyl anl (Lsyl cge_restNat ,(s 2))) (Lsyl anr ,(up 3))) anr)))))))))))
+					(exp (orld ,(mps 'cgc_readIn `(iand (Lsyl anr ,(up 2)) (Lsyl cge_restNat ,(s 1)))
+						`(iand (iand (Lsyl anl ,win) (La1i ,(bkM-nat 1))) (iand anr (mpbird (noteqd (Lsyl congr_paLT (iand (Lsyl cge_restEnd_ ,(s 1)) ,same)))
+							(Lsyl cge_step_ (iand (iand (Lsyl anl ,win) (sylc pAddNat ,p-nat (Lsyl anr (Lsyl anr (Lsyl anr (Lsyl anl (Lsyl anl ,(s 1)))))))) (Lsyl anr (Lsyl anr ,win)))))))))))))))
 
 		# -- All of it
 		(theorem F cge_headLt_ ((R B H class)) #"(pNat R /\ pNat B) /\ cgc_head R B H -> pNat H /\ paLT H u10000000000000000" (proof (by lia :cert (#false ((0 1) (1 4294967296) (2 1))))))
