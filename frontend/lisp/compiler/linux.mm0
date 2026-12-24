@@ -1,0 +1,12 @@
+import "passes.mm0";
+import "../source/linux.mm0";
+import "../../../backend/object/proof/dec.mm0";
+--| What the second pass `L` has to be on Linux: where the program `q` of the dialect never gets to an undefined state, `p` does only the
+--| calls that its events allow
+def lcc_lowersLinux (L: class) (.q .p: set): wff = $ A. q A. p (pr q p e. L -> sx_isList sxt_LBlock q -> lcc_defined (lpd_prog q) ->
+  refines (yo_traces (yod_prog p)) (lm_linux (ll_traces lp_table lp_operations (lpd_prog q)))) $;
+--| What is behind it: programs with objects to ELFs
+def lcc_makesElf (B: class) (.p .o: set): wff = $ A. p A. o (pr p o e. B ->
+  refines (elf_regTraces (sxd_bytes o)) (yo_traces (yod_prog p))) $;
+--| The compiler of the Lisp for Linux is correct
+theorem lm_linuxCorrect (L B: class): $ lcc_lowersLinux L -> lcc_makesElf B -> lm_correct (lcc_compiler L B) $;
