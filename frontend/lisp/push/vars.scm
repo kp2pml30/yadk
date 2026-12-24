@@ -138,6 +138,11 @@
 						`(Lmpd (Lsyl (bi2i (smSetAt hx xSetS)) (orrd (iand ,(fst (fst (fst 'anl))) ,(snd 'anl))))
 							(Lsyl lwxStillOf (Lmpd ,(snd 'anr) (Lsyl lwxKeepSet ,(snd (fst (fst 'anl))))))))))))))))
 
+		(def F local lwxKeepsMore ((Q X Y class)) wff #"~ X = Y /\ lwxKeeps Q X -> lwxKeeps (lm_qArg Y Q) X")
+		(theorem F lwxKeepsMoreC ((Q R X Y class)) #"Q = R -> (lwxKeepsMore Q X Y <-> lwxKeepsMore R X Y)" (proof (by congr)))
+		(theorem F lwxKeeps1 ((X class) (y set) (hx #"xSet X")) #"~ X = y -> lwxKeeps (lm_qArg y lm_qEnd) X"
+			`(Lsyl (ax_mp tru (!! opsUse q1 (La1i ,(tset '(0 . 0))) (mpbid (Lsyl lwxKeepsMoreC anr) (La1i (lwxKeepsArg hx))))) (iand Lid (La1i lwxKeepsEnd))))
+
 		# -- A name is where it was, 1 frame further, if this frame does not have it
 		(theorem F lwxHasStill ((M X class) (v g h set)) #"lwxStill X g h /\ lpoHas M v X g -> lpoHas M v X h"
 			(open 'anr (list '(w1) (ex '(w1) `(iand ,(fst 'anr) (Lmpd ,(snd 'anr) (Lsyl lwxStillOf ,(fst 'anl))))))))
