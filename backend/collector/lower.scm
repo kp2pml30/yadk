@@ -5,7 +5,7 @@
 # The memory, all in words: 1. the start of the half in use, 2. what the collector is asked for (`cg-save`), 3. the roots, an object
 # without an address: `any`s, a word, all else; then the 2 halves. The part of a half that is not in use is 0, but for the word at the
 # end of the free part, which has the address of the memory
-# Blocks: the start, B as B + 1, for each a block that loads its parameters from the roots, the collector
+# Blocks: the start, B as B + 1, the blocks that write and read the roots, the collector
 # The names from 4082 on are for the code of `ref_new`
 
 (define-library (backend collector lower)
@@ -31,30 +31,11 @@
 			(define-fn (cg-words (n Nat)) (List BTy) (match n ('Z 'Nil) (_ `(Cons (bBv 64) ,(cg-words (nat-pred n))))))
 
 			# where the roots start; the first of them is the new object
-			(define-fn (cg-roots) Nat 72)
+			(define-fn (cg-roots) Nat 88)
 			(define-fn (cg-halves) Nat #x10000)
 
-			# -- ref_new. 4082 is where the next word goes, 4083 is 8
+			# -- ref_new
 
-			(define-fn (cg-put (y Nat) (k BTerm)) BTerm (cg-store 4082 y (cg-add 4082 4082 4083 k)))
-			(define-fn (cg-put-num (c Nat) (k BTerm)) BTerm (cg-num 4084 c (cg-put 4084 k)))
-			(define-fn (cg-put-block (l Nat) (k BTerm)) BTerm `(bLet 4084 (bAddr ,l) (bLet 4084 (bWord 4084) ,(cg-put 4084 k))))
-			(define-fn (cg-anys (ts (List OTy)) (xs (List Nat)) (k BTerm)) BTerm
-				(match ts
-					('Nil k)
-					(('Cons t r)
-						(match xs ('Nil k) (('Cons x s) (match t ('oAny (cg-put (ol-x x) (cg-anys r s k))) (_ (cg-anys r s k))))))))
-			(define-fn (cg-others (ts (List OTy)) (xs (List Nat)) (k BTerm)) BTerm
-				(match ts
-					('Nil k)
-					(('Cons t r)
-						(match xs
-							('Nil k)
-							(('Cons x s)
-								(match t
-									('oAny (cg-others r s k))
-									(('oBv _) `(bLet 4084 (bZext 64 ,(ol-x x)) ,(cg-put 4084 (cg-others r s k))))
-									(('oCodeOf _) `(bLet 4084 (bWord ,(ol-x x)) ,(cg-put 4084 (cg-others r s k))))))))))
 			(define-fn (cg-count (any Bool) (ts (List OTy))) Nat
 				(match ts
 					('Nil 0)
@@ -74,19 +55,33 @@
 			(define-fn (cg-sigs (bs (List OBlock)) (i Nat) (m Sigs)) Sigs
 				(match bs ('Nil m) (('Cons ('oBlock ts _) r) (cg-sigs r (nat-inc i) (cg-put-types m i ts)))))
 			(define-fn (cg-rest (ts (List OTy))) (List OTy) (match ts ('Nil 'Nil) (('Cons _ r) r)))
-			# what the collector is asked for: the counts r and b, the octets of the `any`s, then for each target the block that loads
-			# its parameters and where its `any`s and all else are. N is the count of blocks
-			(define-fn (cg-save (n Nat) (bs Sigs) (r Nat) (b Nat) (l Nat) (xs (List Nat)) (m Nat) (ys (List Nat))) BTerm
-				(let* ((ts (cg-rest (cg-types bs l))) (us (cg-types bs m)) (i (nat-inc (cg-count 'True ts))) (j (nat-add i (cg-count 'True us))))
-					(cg-load 4082 2 (cg-num 4083 8 (cg-add 4082 4082 4083
-						(cg-put r (cg-put b (cg-put-num (ol-8 j)
-							(cg-put-block (nat-add (nat-inc n) l) (cg-put-num (ol-8 (nat-inc j))
-								(cg-put-block (nat-add (nat-inc n) m) (cg-put-num (ol-8 i) (cg-put-num (ol-8 (nat-inc (nat-add j (cg-count 'False ts))))
-									(cg-put-num 0 (cg-anys ts xs (cg-anys us ys (cg-put-num 0 (cg-others ts xs (cg-others us ys
-										`(bJump ,(nat-inc (nat-dbl n)) (Cons 1 (Cons 2 Nil))))))))))))))))))))))
-			# without memory the end of the free part is 0
-			(define-fn (cg-full (n Nat) (bs Sigs) (r Nat) (b Nat) (l Nat) (xs (List Nat)) (m Nat) (ys (List Nat))) BTerm
-				(cg-num 0 0 (cg-if-eq 2 0 (ol-fail m ys) (cg-save n bs r b l xs m ys))))
+			# the parameter types of both targets of a `ref_new`, and all such pairs of a program
+			(define-type Pair (or ('pair (List OTy) (List OTy))))
+			(define-fn (cg-index (p Pair) (ps (List Pair)) (i Nat)) (Option Nat)
+				(match ps ('Nil 'None) (('Cons q r) (if (sx-equal? p q) `(Some ,i) (cg-index p r (nat-inc i))))))
+			(define-fn (cg-pairs (bs Sigs) (t OTerm) (ps (List Pair))) (List Pair)
+				(match t
+					(('oLet _ _ k) (cg-pairs bs k ps))
+					(('oDo _ n) (cg-pairs bs n ps))
+					(('oBranch _ u v) (cg-pairs bs v (cg-pairs bs u ps)))
+					(('oNew _ _ l _ m _)
+						(let ((p `(pair ,(cg-types bs l) ,(cg-types bs m))))
+							(match (cg-index p ps 0) ('None (list-append ps `(Cons ,p Nil))) (('Some _) ps))))
+					(_ ps)))
+			(define-fn (cg-all-pairs (ss Sigs) (bs (List OBlock)) (ps (List Pair))) (List Pair)
+				(match bs ('Nil ps) (('Cons ('oBlock _ t) r) (cg-all-pairs ss r (cg-pairs ss t ps)))))
+			(define-type Program (or ('program Nat Sigs (List Pair))))
+			# without memory the end of the free part is 0. The arguments of `ref_new` are where they are for its first target
+			(define-fn (cg-full (p Program) (r Nat) (b Nat) (l Nat) (xs (List Nat)) (m Nat) (ys (List Nat))) BTerm
+				(match p
+					(('program n ss ps)
+						(match (cg-index `(pair ,(cg-types ss l) ,(cg-types ss m)) ps 0)
+							('None (ol-fail m ys))
+							(('Some i)
+								(cg-num 0 0 (cg-if-eq 2 0 (ol-fail m ys)
+									`(bLet 4082 (bAddr ,(nat-inc l)) (bLet 4083 (bAddr ,(nat-inc m))
+										(bJump ,(nat-add (nat-inc n) (nat-mul 3 i))
+											(Cons 1 (Cons 2 (Cons ,r ,(list-append (ol-xs xs) (list-append (ol-xs ys) `(Cons ,b (Cons 4082 (Cons 4083 Nil))))))))))))))))))
 			# 4085 is the end of the object, 4086 its counts, 4087 the octets of its slots
 			(define-fn (cg-made (l Nat) (xs (List Nat))) BTerm
 				(cg-add 4087 1 4087 (cg-store 4087 4086 (cg-plus 4088 4087 8 (ol-made l 4085 4088 xs)))))
@@ -100,13 +95,13 @@
 							(cg-if-lt 2 4085 full (cg-plus 4086 r #x80000000 (cg-shl 4086 32 4086 (cg-add 4086 4086 b (cg-made l xs)))))))))))))
 					(ol-fail m ys)))))))
 			(define-fn (cg-sized (r Nat) (b Nat)) Bool (if (nat-lt r #x80000000) (ol-sized r b) 'False))
-			(define-fn (cg-term (n Nat) (bs Sigs) (t OTerm) (e (List OBind))) BTerm
+			(define-fn (cg-term (p Program) (t OTerm) (e (List OBind))) BTerm
 				(match t
-					(('oLet x f k) (ol-let (ol-x x) f e (cg-term n bs k `(Cons (kBind ,x ,(ol-result f)) ,e))))
-					(('oDo g u) (ol-do g e (cg-term n bs u e)))
-					(('oBranch c u v) `(bBranch ,(ol-x c) ,(cg-term n bs u e) ,(cg-term n bs v e)))
+					(('oLet x f k) (ol-let (ol-x x) f e (cg-term p k `(Cons (kBind ,x ,(ol-result f)) ,e))))
+					(('oDo g n) (ol-do g e (cg-term p n e)))
+					(('oBranch c u v) `(bBranch ,(ol-x c) ,(cg-term p u e) ,(cg-term p v e)))
 					(('oNew r b l xs m ys)
-						(let* ((y (ol-x r)) (z (ol-x b)) (full (cg-full n bs y z l xs m ys)))
+						(let* ((y (ol-x r)) (z (ol-x b)) (full (cg-full p y z l xs m ys)))
 							(match (ol-known r e)
 								(('kNum i)
 									(match (ol-known b e)
@@ -114,15 +109,49 @@
 										(_ (cg-new y z l xs m ys full))))
 								(_ (cg-new y z l xs m ys full)))))
 					(_ (ol-term t e))))
-			(define-fn (cg-blocks (n Nat) (all Sigs) (bs (List OBlock))) (List BBlock)
+			(define-fn (cg-code (ts (List OTy))) (List BTy) `(Cons (bBv 64) (Cons (bBv 64) ,(ol-types ts))))
+			(define-fn (cg-blocks (p Program) (bs (List OBlock))) (List BBlock)
 				(match bs
 					('Nil 'Nil)
-					(('Cons ('oBlock ts t) r)
-						`(Cons (bBlock (Cons (bBv 64) (Cons (bBv 64) ,(ol-types ts))) ,(cg-term n all t (ol-params ts 1))) ,(cg-blocks n all r)))))
+					(('Cons ('oBlock ts t) r) `(Cons (bBlock ,(cg-code ts) ,(cg-term p t (ol-params ts 1))) ,(cg-blocks p r)))))
 
-			# -- The block that loads the parameters TS of block L: `any`s from 3 on, all else from 4 on. The name of the next one is I
+			# -- 3 blocks for each pair of types: the first writes down what the collector is asked for, the others load the parameters of
+			# the 2 targets. In the first 4082 is where the next word goes, 4083 is 8
+
+			(define-fn (cg-put (y Nat) (k BTerm)) BTerm (cg-store 4082 y (cg-add 4082 4082 4083 k)))
+			(define-fn (cg-put-num (c Nat) (k BTerm)) BTerm (cg-num 4084 c (cg-put 4084 k)))
+			(define-fn (cg-put-block (l Nat) (k BTerm)) BTerm `(bLet 4084 (bAddr ,l) (bLet 4084 (bWord 4084) ,(cg-put 4084 k))))
+			(define-fn (cg-put-code (x Nat) (k BTerm)) BTerm `(bLet 4084 (bWord ,x) ,(cg-put 4084 k)))
+			# those of the names from I on, with the types TS, that are `any`s; the others
+			(define-fn (cg-anys (ts (List OTy)) (i Nat) (k BTerm)) BTerm
+				(match ts
+					('Nil k)
+					(('Cons t r) (let ((next (cg-anys r (nat-inc i) k))) (match t ('oAny (cg-put i next)) (_ next))))))
+			(define-fn (cg-others (ts (List OTy)) (i Nat) (k BTerm)) BTerm
+				(match ts
+					('Nil k)
+					(('Cons t r)
+						(let ((next (cg-others r (nat-inc i) k)))
+							(match t ('oAny next) (('oBv _) `(bLet 4084 (bZext 64 ,i) ,(cg-put 4084 next))) (('oCodeOf _) (cg-put-code i next)))))))
+			# the counts r and b, the octets of the `any`s, for each target the block that loads and where its `any`s and all else are,
+			# then the targets, both roots; I is the number of this block, G that of the collector
+			(define-fn (cg-save (i Nat) (g Nat) (ts (List OTy)) (us (List OTy))) BBlock
+				(let* ((vs (cg-rest ts)) (y (nat-add 4 (list-len vs))) (z (nat-add y (list-len us)))
+						(n (nat-inc (cg-count 'True vs))) (o (nat-add n (cg-count 'True us))))
+					`(bBlock
+						(Cons (bBv 64) (Cons (bBv 64) (Cons (bBv 64)
+							,(list-append (ol-types vs) (list-append (ol-types us)
+								`(Cons (bBv 64) (Cons (bCodeOf ,(cg-code ts)) (Cons (bCodeOf ,(cg-code us)) Nil))))))))
+						,(cg-load 4082 2 (cg-num 4083 8 (cg-add 4082 4082 4083
+							(cg-put 3 (cg-put z (cg-put-num (ol-8 o)
+								(cg-put-block (nat-add i 1) (cg-put-num (ol-8 (nat-inc o))
+									(cg-put-block (nat-add i 2) (cg-put-num (ol-8 n) (cg-put-num (ol-8 (nat-inc (nat-add o (cg-count 'False vs))))
+										(cg-put-code (nat-add z 1) (cg-put-code (nat-add z 2)
+											(cg-put-num 0 (cg-anys vs 4 (cg-anys us y (cg-put-num 0 (cg-others vs 4 (cg-others us y
+												`(bJump ,g (Cons 1 (Cons 2 Nil)))))))))))))))))))))))))
 
 			(define-fn (cg-seq (ts (List t)) (i Nat)) (List Nat) (match ts ('Nil 'Nil) (('Cons _ r) `(Cons ,i ,(cg-seq r (nat-inc i))))))
+			# `any`s from 3 on, all else from 4 on, to the names from I on
 			(define-fn (cg-loads (ts (List OTy)) (i Nat) (k BTerm)) BTerm
 				(match ts
 					('Nil k)
@@ -131,13 +160,16 @@
 							(match t
 								('oAny (cg-load i 3 (cg-add 3 3 0 next)))
 								(('oBv n) (cg-load i 4 (cg-add 4 4 0 `(bLet ,i (bTrunc ,n ,i) ,next))))
-								(('oCodeOf s) (cg-load i 4 (cg-add 4 4 0 `(bLet ,i (bCode (Cons (bBv 64) (Cons (bBv 64) ,(ol-types s))) ,i) ,next)))))))))
-			(define-fn (cg-reloads (bs (List OBlock)) (l Nat)) (List BBlock)
-				(match bs
+								(('oCodeOf s) (cg-load i 4 (cg-add 4 4 0 `(bLet ,i (bCode ,(cg-code s) ,i) ,next)))))))))
+			# 5 is the word of the target
+			(define-fn (cg-reload (ts (List OTy))) BBlock
+				`(bBlock ,(cg-words 5)
+					,(cg-num 0 8 (cg-loads ts 6 `(bLet 0 (bCode ,(cg-code ts) 5) (bJumpInd 0 (Cons 1 (Cons 2 ,(cg-seq ts 6)))))))))
+			(define-fn (cg-triples (ps (List Pair)) (i Nat) (g Nat)) (List BBlock)
+				(match ps
 					('Nil 'Nil)
-					(('Cons ('oBlock ts _) r)
-						`(Cons (bBlock ,(cg-words 4) ,(cg-num 0 8 (cg-loads ts 5 `(bJump ,(nat-inc l) (Cons 1 (Cons 2 ,(cg-seq ts 5)))))))
-							,(cg-reloads r (nat-inc l))))))
+					(('Cons ('pair ts us) r)
+						`(Cons ,(cg-save i g ts us) (Cons ,(cg-reload ts) (Cons ,(cg-reload us) ,(cg-triples r (nat-add i 3) g)))))))
 
 			# -- The collector
 
@@ -189,11 +221,11 @@
 				`(bBlock ,(cg-words 2)
 					,(cg-load 3 1 (cg-other s 4 1 3 (cg-store 1 4
 						(cg-plus 5 1 8 (cg-load 5 5 (cg-plus 6 1 16 (cg-load 6 6
-							(cg-plus 7 6 15 (cg-shr 7 3 7 (cg-add 6 7 5(cg-shl 6 3 6 (cg-add 8 2 6 (cg-plus 9 4 (nat-sub s 8)
+							(cg-plus 7 6 15 (cg-shr 7 3 7 (cg-add 6 7 5 (cg-shl 6 3 6 (cg-add 8 2 6 (cg-plus 9 4 (nat-sub s 8)
 								(cg-if-lt 9 8
 									(cg-store 9 1 (cg-plus 10 1 (cg-roots) (cg-plus 11 1 48 (cg-load 11 11 (cg-plus 12 1 56 (cg-load 12 12 (cg-plus 13 1 64 (cg-load 13 13
-										(cg-add 12 12 10 (cg-add 13 13 10
-											`(bLet 11 (bCode ,(cg-words 4) 11) (bJumpInd 11 (Cons 2 (Cons 9 (Cons 12 (Cons 13 Nil))))))))))))))))
+										(cg-add 12 12 10 (cg-add 13 13 10 (cg-plus 14 1 80 (cg-load 14 14
+											`(bLet 11 (bCode ,(cg-words 5) 11) (bJumpInd 11 (Cons 2 (Cons 9 (Cons 12 (Cons 13 (Cons 14 Nil)))))))))))))))))))
 									(cg-sub 10 2 4 (cg-shr 10 shift 10 (cg-add 10 10 8 (cg-plus 11 10 grow
 										(cg-if-lt 9 11 `(bJump ,(nat-add g 6) (Cons 1 (Cons 2 (Cons 8 (Cons 9 Nil)))))
 											`(bJump ,(nat-add g 6) (Cons 1 (Cons 2 (Cons 8 (Cons 11 Nil))))))))))))))))))))))))))
@@ -202,8 +234,8 @@
 				`(bBlock ,(cg-words 4)
 					,(cg-store 4 1 (cg-plus 5 1 8 (cg-load 5 5 (cg-plus 6 1 16 (cg-load 6 6
 						(cg-plus 7 5 #x80000000 (cg-shl 7 32 7 (cg-add 7 7 6 (cg-shl 5 3 5 (cg-add 5 2 5 (cg-store 5 7 (cg-plus 11 5 8
-							(cg-plus 8 1 (cg-roots) (cg-store 8 11 (cg-plus 9 1 32 (cg-load 9 9 (cg-plus 10 1 40 (cg-load 10 10 (cg-add 10 10 8
-								`(bLet 9 (bCode ,(cg-words 4) 9) (bJumpInd 9 (Cons 3 (Cons 4 (Cons 8 (Cons 10 Nil)))))))))))))))))))))))))))
+							(cg-plus 8 1 (cg-roots) (cg-store 8 11 (cg-plus 9 1 32 (cg-load 9 9 (cg-plus 10 1 40 (cg-load 10 10 (cg-add 10 10 8 (cg-plus 12 1 72 (cg-load 12 12
+								`(bLet 9 (bCode ,(cg-words 5) 9) (bJumpInd 9 (Cons 3 (Cons 4 (Cons 8 (Cons 10 (Cons 12 Nil))))))))))))))))))))))))))))))
 			(define-fn (cg-collector (r Room) (g Nat)) (List BBlock)
 				(match r
 					(('room c s grow shift)
@@ -231,12 +263,12 @@
 					(('oBranch _ u v) (if (cg-fits bs u) (cg-fits bs v) 'False))
 					(('oNew r b l xs m ys)
 						(bool-and (bool-and (cg-below `(Cons ,r (Cons ,b ,xs))) (cg-below ys))
-							(nat-lt (nat-add (list-len (cg-types bs l)) (list-len (cg-types bs m))) 8000)))
+							(nat-lt (nat-add (list-len (cg-types bs l)) (list-len (cg-types bs m))) 4000)))
 					(_ 'True)))
 			(define-fn (cg-fits-all (all Sigs) (bs (List OBlock))) Bool
 				(match bs ('Nil 'True) (('Cons ('oBlock _ t) r) (if (cg-fits all t) (cg-fits-all all r) 'False))))
 			(define-fn (cg-program (r Room) (bs (List OBlock))) (Option (List BBlock))
-				(let ((n (list-len bs)) (ss (cg-sigs bs 0 'sNone)))
+				(let* ((ss (cg-sigs bs 0 'sNone)) (ps (cg-all-pairs ss bs 'Nil)) (n (list-len bs)) (i (nat-inc n)) (g (nat-add i (nat-mul 3 (list-len ps)))))
 					(if (bool-and (bool-and (ol-starts bs) (ol-fits-all bs)) (cg-fits-all ss bs))
-						`(Some (Cons ,(cg-start r) ,(list-append (cg-blocks n ss bs) (list-append (cg-reloads bs 0) (cg-collector r (nat-inc (nat-dbl n)))))))
+						`(Some (Cons ,(cg-start r) ,(list-append (cg-blocks `(program ,n ,ss ,ps) bs) (list-append (cg-triples ps i g) (cg-collector r g)))))
 						'None))))))
