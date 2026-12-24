@@ -1,0 +1,12 @@
+import "picked.mm0";
+--| Where a `ref_new` has no room: from the code of `cg_full`, if there is no memory or no block for its targets, the output goes on in
+--| the 2nd target, else through a collection to 1 of both. This is what `cgmk_picked` asks for
+theorem cgcr_crowded (X Y Z R D N0 N O: class) (c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t: set):
+  $ ((cgmk_here X Y Z R D (obl_words X D) N O c1 d1 w m n i g v p q o h k f r b u a c d x y j l /\
+        obl_env (obl_words X D) v g t p q) /\
+      ((r = natv s1 /\ b = natv s2) /\ (cgop_user (natv s1) /\ cgop_user (natv s2)))) /\
+    (((cgm_compiled X Y Z R N0 /\ cgm_typed X Y) /\
+        (sx_isOTerm (sx_oNew s1 s2 N c1 O d1) /\ cg_fits (sx_arg2 Y) (sx_oNew s1 s2 N c1 O d1) = sx_True)) /\
+      ((paLT x u80000000 /\ paLT y u100000000) /\ ~ (x = mz /\ y = mz))) ->
+  cgn_on Z D (cgmk_ahead (yod_prog X) (cgm_rel R Y (obl_words X D))) m t (sxd_term (cg_full Y (ol_x s1) (ol_x s2) N c1 O d1))
+    (yo_state h k f (yo_new r b u a c d)) $;
