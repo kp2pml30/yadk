@@ -77,7 +77,8 @@
 					((oLoad)
 						(let ((k (cadr f)) (o (object h g (caddr f))) (i (word g (cadddr f) 64)))
 							(if (and (memv k '(1 8)) (<= (+ i k) (cadddr o))) (bits (* 8 k) (little k (λ (j) (get (cadr o) (+ i j) 0)))) (stuck f "octet" i))))
-					(else (if (eq? f 'oEmpty) (cons 'oAny 0) #false))))
+					((oEmpty) (cons 'oAny 0))
+					(else #false)))
 			# --The run: objects H by number, NEXT the next one; memory M, mapped below TOP; S counts
 			(let loop ((h (put empty 0 nothing)) (next 1) (m empty) (low bound) (top bound) (g empty) (k (cadr (get blocks 0 #false)))
 					(in in) (calls 0) (out '()) (steps 0) (entered 0) (size 0))
