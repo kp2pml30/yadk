@@ -1,0 +1,7 @@
+import "facts.mm0";
+--| No map takes a window into a smaller one without 2 places going to 1
+theorem cgc_pigeon (B K C N R: class) {x y z: set}: $ (pNat B /\ pNat K) /\ (pNat C /\ pNat N) ->
+  A. x (seq_win B K x -> E. y (pr x y e. R /\ seq_win C N y)) /\ A. x A. y A. z (pr x z e. R -> pr y z e. R -> x = y) -> ~ paLT N K $;
+--| So the copies take no more than the objects of before, and there is room for 1 that has none
+theorem cgc_room (U L C A I F O P T E X Y S G Q N: class) {n: set} (v r b s d: set): $ cgc_inv U L C A I F O P T E X Y S G ->
+  (cgc_obj I v r b s d /\ ~ E. n pr v n e. F) /\ cgc_tile v r b Q N -> ~ paLT E (pAdd G N) $;

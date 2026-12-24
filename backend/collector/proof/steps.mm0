@@ -1,0 +1,9 @@
+import "start.mm0";
+--| The output is defined at `a`, and each of its steps is one of the program at `b` that keeps the relation
+def cgm_meets (P D Q R: class) (a b .e .c .d: set): wff = $ ~ run_ub (yb_step P D) a /\ A. e A. c (pr a (pr e c) e. yb_step P D ->
+  E. d (pr b (pr e d) e. yo_step Q /\ pr c d e. obl_expand (yb_step P D) R)) $;
+--| So it is where the program is not at a `ref_new`
+theorem cgm_step (X Y Z R N D: class) (a b t: set): $ (cgm_roomed R /\ cgm_compiled X Y Z R N) /\
+    (yb_layout Z D /\ yb_low (natv (sx_arg1 R)) D) ->
+  pr a b e. cgm_rel R Y (obl_words X D) /\ ~ cgf_makes b -> pr b t e. yo_step (yod_prog X) ->
+    cgm_meets Z D (yod_prog X) (cgm_rel R Y (obl_words X D)) a b $;

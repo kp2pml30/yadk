@@ -1,0 +1,6 @@
+import "zeros.mm0";
+--| The `K + 1` octets of a word, the lowest first
+theorem obl_leWord (K X Q R: class): $ (pNat K /\ pNat Q) /\ ((pNat R /\ paLT R u100) /\ X = pAdd (pMul u100 Q) R) ->
+  mem_raw_le (ms K) X = seq_cons R (mem_raw_le K Q) $;
+--| 8 octets are those of a word
+theorem obl_wordOf (S: class) {x: set}: $ bytes_seq S u8 -> E. x (yb_bits u40 x /\ S = mem_raw_le u8 x) $;

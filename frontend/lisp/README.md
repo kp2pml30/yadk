@@ -9,6 +9,17 @@ The language of `docs/spec/lisp`, compiled to machine code. A program goes throu
 `self/` is the compiler from core text on, 2 and 3 with the collector, as a program of this language, for Linux and WASM
 
 ```sh
+cmd/lispc.sh PROGRAM.scm PROGRAM.wasm && wasmtime PROGRAM.wasm
+cmd/lispc.sh PROGRAM.scm PROGRAM --target amd64 && ./PROGRAM
+```
+
+What a program has in use at once may take almost 2 GiB on WASM and 64 GiB on amd64; with more it ends with status 2. On amd64 it takes
+128 GiB of addresses at its start, so limit its memory with a cgroup (`systemd-run -p MemoryMax=`), not with `ulimit -v`.
+
+Programs to start from are in `example/lisp/`. The head comment of `lispc.sh` says how to have the compiler that compiled itself do it.
+Its steps, one by one and without the collector:
+
+```sh
 ya-lisp -I . frontend/lisp/expand/main.scm frontend/lisp/library/list.scm frontend/lisp/library/io.scm PROGRAM.scm >PROGRAM.core
 ya-elab -I elab -I . frontend/lisp/tests/core-elf.scm PROGRAM.core PROGRAM
 ```

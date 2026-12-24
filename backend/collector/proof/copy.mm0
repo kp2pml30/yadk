@@ -1,0 +1,75 @@
+import "../../object/proof/arena.mm0";
+--| A copy under way. `U` is the memory of the collector. `I` is the store before it: objects have their old addresses for names, by
+--| the map `A`, and lie from `O` to `P`. `L` has the words of blocks, below `C`. `F` maps the old address of each object that has a
+--| copy to that of the copy. The new half is from `T` to `E`, the copies from `T` to `G`. Those before `X` are whole, that of the
+--| `Y` octets at `X`, if any, is being filled, and of those from `S` on there are 2 words
+def cgc_word (U Q X: class): wff = $ mem_raw_loadRel U Q u8 X $;
+--| The window of `K` at `Q` has nothing from `O` to `P`
+def cgc_off (Q K O P: class): wff = $ ~ paLT Q P \/ ~ paLT O (pAdd Q K) $;
+--| The word `H` for `R` slots and `B` octets, above all addresses, and its place below octet 0
+def cgc_head (R B H: class): wff =
+  $ (paLT R u80000000 /\ paLT B u100000000) /\ H = pAdd (pAdd u8000000000000000 (pMul u100000000 R)) B $;
+def cgc_headAt (U V H: class) (.q: set): wff = $ E. q (pAdd q u8 = V /\ cgc_word U q H) $;
+--| `C` is `B` up to a multiple of 8
+def cgc_round (B C: class) (.k: set): wff = $ E. k (pNat k /\ C = pMul u8 k) /\ (~ paLT C B /\ paLT C (pAdd B u8)) $;
+--| What the object at `V` takes: `N` octets from `Q` on
+def cgc_tile (V R B Q N: class) (.c: set): wff = $ E. c (cgc_round B c /\ obl_region V R c Q N) $;
+def cgc_obj (I V R B S D: class) (.k: set): wff = $ ~ V = mz /\ E. k yo_has I V k R B S D $;
+--| `S` has 1 content at each place below `R` and no other
+def cgc_fills (S R: class) (.i .x .y: set): wff = $
+  A. i A. x A. y (pr i x e. S -> pr i y e. S -> x = y) /\ A. i (E. x pr i x e. S <-> word_below R i) $;
+--| A name has 1 object, with all its slots, and only `mz` is nothing
+def cgc_sound (I: class) (.o .x .y .k .r .b .s .d: set): wff = $ A. o A. x A. y (pr o x e. I -> pr o y e. I -> x = y) /\
+  A. o A. x (pr o x e. I -> E. k E. r E. b E. s E. d (x = yo_object k r b s d /\ (cgc_fills s r /\ (o = mz \/ ~ (r = mz /\ b = mz))))) $;
+--| A word is a block or nothing if it is below `C`, else an object. Each has its name for its address
+def cgc_low (L I C: class) (.k .o .w: set): wff = $ paLT mz C /\
+  (A. k A. w (pr k w e. L -> paLT w C) /\ A. o A. w (pr o w e. I -> o = mz \/ ~ paLT o C)) $;
+def cgc_addrs (I A: class) (.o .w .e: set): wff = $
+  E. e pr mz e e. I /\ A. o A. w (pr o w e. A <-> o = w /\ E. e pr o e e. I) $;
+--| No 2 objects at 1 place. This holds between collections too, which `obl_heap` does not say of the words below octet 0
+def cgc_apart (I O P: class) (.v .r .b .s .d .q .n .w .c .f .t .e .u .m: set): wff = $ A. v A. r A. b A. s A. d A. q A. n (
+  cgc_obj I v r b s d /\ cgc_tile v r b q n -> (~ paLT q O /\ ~ paLT P (pAdd q n)) /\ A. w A. c A. f A. t A. e A. u A. m (
+    cgc_obj I w c f t e /\ cgc_tile w c f u m -> ~ v = w -> obl_clear q n u m)) $;
+--| The objects are as they were, but for the word below octet 0, which is the address of the copy if there is one
+def cgc_olds (U L A I F: class) (.v .r .b .s .d .h .n: set): wff = $ A. v A. r A. b A. s A. d (cgc_obj I v r b s d ->
+  obl_body U L A v r b s d /\ E. h (cgc_headAt U v h /\ (pr v h e. F \/ ~ E. n pr v n e. F /\ cgc_head r b h))) $;
+--| No object has a copy
+def cgc_none: class = $ yb_set mz mz mz $;
+--| What holds between collections
+def cgc_facts (U L C A I O P: class): wff = $
+  (cgc_low L I C /\ (cgc_addrs I A /\ cgc_sound I)) /\ (cgc_apart I O P /\ obl_under U) $;
+def cgc_rest (U L C A I O P: class): wff = $ cgc_facts U L C A I O P /\ cgc_olds U L A I cgc_none $;
+def cgc_halves (U C O P T E: class) (.n .m: set): wff = $ E. n E. m (((pNat O /\ pNat n) /\ (pNat T /\ pNat m)) /\
+  (((pAdd O n = P /\ pAdd T m = E) /\ (~ paLT m n /\ cgc_off O n T E)) /\
+  ((mem_raw_readable U O n /\ mem_raw_readable U T m) /\ (~ paLT T C /\ ~ paLT u800000000000 E)))) $;
+def cgc_map (I F: class) (.v .w .n .m .e: set): wff = $ pr mz mz e. F /\ (A. v A. n (pr v n e. F -> E. e pr v e e. I) /\
+  (A. v A. n A. m (pr v n e. F -> pr v m e. F -> n = m) /\ A. v A. w A. n (pr v n e. F -> pr w n e. F -> v = w))) $;
+--| The copy at `N` of an object, whole: its slots have the addresses of copies. Or its 2 words at `Q`, `V` the object
+def cgc_whole (U L F N R B S D: class) (.h: set): wff = $ obl_body U L F N R B S D /\ E. h (cgc_headAt U N h /\ cgc_head R B h) $;
+def cgc_begun (U V R B Q: class) (.h: set): wff = $ cgc_word U Q V /\ E. h (cgc_word U (pAdd Q u8) h /\ cgc_head R B h) $;
+--| The `M` octets from `Q` on are for the copy at `N` of the object `V`
+def cgc_copy (I F V N R B S D Q M: class): wff = $ (pr V N e. F /\ cgc_obj I V R B S D) /\ cgc_tile N R B Q M $;
+def cgc_copies (U L I F T X Y S G: class) (.v .n .r .b .s .d .q .m .i .w .c .f .t .e .u .k .l: set): wff = $
+  (A. v A. n A. r A. b A. s A. d (pr v n e. F /\ cgc_obj I v r b s d -> E. q E. m cgc_tile n r b q m) /\
+  A. v A. n A. r A. b A. s A. d A. q A. m (cgc_copy I F v n r b s d q m ->
+    ((~ paLT q T /\ ~ paLT G (pAdd q m)) /\ (
+      (q = X /\ m = Y \/ ~ paLT X (pAdd q m) /\ cgc_whole U L F n r b s d) \/ ~ paLT q S /\ cgc_begun U v r b q)) /\
+    A. w A. c A. f A. t A. e A. u A. k A. l (cgc_copy I F w c f t e u k l -> ~ v = w -> obl_clear q m k l))) /\
+  A. i (pNat i /\ (~ paLT i T /\ paLT i G) ->
+    E. v E. n E. r E. b E. s E. d E. q E. m (cgc_copy I F v n r b s d q m /\ seq_win q m i)) $;
+def cgc_inv (U L C A I F O P T E X Y S G: class) (.k: set): wff = $
+  (cgc_facts U L C A I O P /\ cgc_halves U C O P T E) /\ ((cgc_map I F /\ cgc_olds U L A I F) /\
+  (cgc_copies U L I F T X Y S G /\ (((pNat X /\ pNat Y) /\ (pAdd X Y = S /\ (~ paLT X T /\ ~ paLT G S))) /\
+    E. k (obl_space U G k /\ pAdd G k = E)))) $;
+--| `Z` has the contents of words, by their places. Those before `J` are at `D`, with copies; the others are at `Q` as they were
+def cgc_sent (U L F D Z J: class) (.i .x .y: set): wff = $
+  A. i A. x (pr i x e. Z /\ paLT i J -> E. y (obl_any L F x y /\ cgc_word U (pAdd D (pMul u8 i)) y)) $;
+def cgc_unsent (U L A Q Z J: class) (.i .x .y: set): wff = $
+  A. i A. x (pr i x e. Z /\ ~ paLT i J -> E. y (obl_any L A x y /\ cgc_word U (pAdd Q (pMul u8 i)) y)) $;
+def cgc_sweep (U L A F Q D Z J: class): wff = $ cgc_unsent U L A Q Z J /\ cgc_sent U L F D Z J $;
+--| The slots `S` as they lie: the last one is the first word
+def cgc_turned (R S: class) (.i .j .x: set): class = $ relationClass j x (E. i (pAdd (ms j) i = R /\ pr i x e. S)) $;
+--| The object with the word `H` whose copy fills the `Y` octets at `X`: `R` slots `Z` from `Q` on, and `K` octets, a multiple of 8
+def cgc_hole (I F X Y H Q R K Z: class) (.v .n .b .s .d: set): wff = $ E. v E. n E. b E. s E. d (
+  (pr v n e. F /\ cgc_obj I v R b s d) /\ ((cgc_head R b H /\ cgc_round b K) /\
+  ((obl_region v R K Q Y /\ obl_region n R K X Y) /\ Z = cgc_turned R s))) $;

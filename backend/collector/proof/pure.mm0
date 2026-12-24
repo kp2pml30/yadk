@@ -1,0 +1,19 @@
+import "turn.mm0";
+import "../../object/proof/stepinv.mm0";
+theorem cgf_anyObjIs (A: class) (x y o: set) {v: set}: $ cgf_any A x y -> x = yo_ofObj o -> E. v (pr o v e. A /\ y = yo_ofObj v) $;
+theorem cgf_bvNe (N: class) (hN: $ xSet N $): $ ~ yb_bv N = yo_any $;
+--| A value that is no `any`, and one that is, next to that of the ghost
+theorem cgf_valIs (A V U X: class) (hU: $ xSet U $) (hX: $ xSet X $): $ ~ U = yo_any -> V = pr U X -> cgf_val A V (pr U X) $;
+theorem cgf_valAs (A V X Y: class) (hX: $ xSet X $) (hY: $ xSet Y $): $ V = pr yo_any X -> cgf_any A X Y -> cgf_val A V (pr yo_any Y) $;
+--| A name with an `any` has one in the ghost too, and what is no `any` is the same there
+theorem cgf_envAny (A G T: class) (a x: set) {y: set}: $ cgf_env A G T -> yb_at G a yo_any x -> E. y (cgf_any A x y /\ yb_at T a yo_any y) $;
+theorem cgf_envOther (A G T U X: class) (a: set) (hU: $ xSet U $) (hX: $ xSet X $):
+  $ cgf_env A G T /\ ~ U = yo_any -> yb_at G a U X -> yb_at T a U X $;
+theorem cgf_envWord (A G T N X: class) (a: set) (hN: $ xSet N $) (hX: $ xSet X $):
+  $ cgf_env A G T -> yb_at G a (yb_bv N) X -> yb_at T a (yb_bv N) X $;
+--| What an object or a block may be used for is the same
+theorem cgf_kindRef (A H I: class) (x y: set): $ cgf_sim A H I /\ cgf_any A x y -> yo_kind H x yo_refKind -> yo_kind I y yo_refKind $;
+--| An op without an object does the same in the ghost, whatever its memory `N` is
+theorem cgf_pureSim (A P N: class) (h i f g t v: set) {n x w: set}: $ cgf_sim A h i /\ cgf_env A g t ->
+  yo_valueOp P h f g v \/ E. n E. x (f = yb_const n x /\ (yb_bits n x /\ v = pr (yb_bv n) x)) \/ yb_int f g v ->
+    E. w (cgf_val A v w /\ yo_op P f i N t w i N mz) $;
