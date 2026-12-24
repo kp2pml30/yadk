@@ -8,6 +8,7 @@
 (define nats (fold (λ (t n) (put t n (unnat n))) empty (iota 0 1 256)))
 # the tuple of a datum of the pushing
 (define (names l) (if (pair? l) (ilist 2 (cons 8 (nat (cadr l))) (names (caddr l))) '(0 . 0)))
+(define (octets-of l) (if (pair? l) (cons (nat (cadr l)) (octets-of (caddr l))) '()))
 (define (tuple d)
 	(case (if (pair? d) (car d) d)
 		((ldNil) '(0 . 0))
@@ -16,7 +17,8 @@
 		((ldInt) (cons 8 (nat (cadr d))))
 		((ldNeg) (cons 9 (nat (cadr d))))
 		((ldSym) (cons 10 (names (cadr d))))
-		((ldStr) (cons 13 (names (cadr d))))
+		((ldBytes) (ilist 4 'seq (octets-of (cadr d))))
+		((ldTyped) (ilist 11 (cons 10 (names (cadr d))) (tuple (caddr d))))
 		(else (ilist 2 (tuple (cadr d)) (tuple (caddr d))))))
 (define (pushed octets)
 	(let ((r (lps-read (foldr (λ (c l) (list 'Cons (get nats c #false) l)) 'Nil octets)))) (and (pair? r) (tuple (cadr r)))))
@@ -27,14 +29,18 @@
 # (HOW PART ...): texts at the ends, a PART is a string or an octet
 (define ends
 	'((same "") (same " ") (same "#") (same "# ") (same "# x") (same "# x\r1") (same "1 # x") (same "(# x\n)") (neither "(# x") (neither "#x") (same "(#t)") (neither "(.)") (fewer "(a . b)")
-		(fewer "...") (neither "-.5") (same "+") (same "-0") (same "-007") (same "+-1") (neither "1a") (neither "1.") (fewer "1/2") (neither "+i") (same "+in") (same "+inf") (neither "+inf.0")
+		(fewer "...") (neither "-.5") (same "+") (same "-0") (same "-007") (same "+-1") (neither "1a") (neither "1.") (neither "1/2") (neither "+i") (same "+in") (same "+inf") (neither "+inf.0")
 		(same "18446744073709551616") (same "-18446744073709551617") (same "340282366920938463463374607431768211456") (neither "'") (same "''a") (neither "(')") (same "'# x\na")
 		(neither "\"a") (same "\"a\"\"b\"") (fewer "\"\\n\"") (same "\"# x\"") (neither "(()") (neither "())") (same "()()") (neither 0) (neither 128) (same "\"" 127 "\"") (neither "\"" 128 "\"")
-		(fewer "\"λ\"") (fewer "λ") (same "# " 127) (same "# " 0) (neither "# " 128) (neither "# " 255 "\n1") (neither "# " 206) (neither "# " 192 128) (fewer "# λ") (fewer "# λ\n1")))
+		(fewer "\"λ\"") (fewer "λ") (same "# " 127) (same "# " 0) (neither "# " 128) (neither "# " 255 "\n1") (neither "# " 206) (neither "# " 192 128) (fewer "# λ") (fewer "# λ\n1")
+		(same "#t #true #f #false") (same "(#quote a)(#lambda (x) x)(#if a b c)(#letrec () 1)(#seq a b)") (neither "#foo") (neither "#T") (neither "#tt") (neither "#t1")
+		(neither "#qoute") (neither "#8") (fewer "#t#f") (fewer "#x-1F") (fewer "#\\a") (fewer "#\"a\"") (fewer "#|a|#") (same "#u8()") (same "#u8( 0 255 -0)x")
+		(same "'#u8(1)") (neither "#u8(256)") (neither "#u8(-1)") (neither "#u8(a)") (neither "#u8('1)") (neither "#u8(#u8())") (neither "#u8 ()") (neither "#u8")
+		(neither "#u8(1") (neither "#u8[") (neither "#u9()") (neither "#(1)")))
 
-(define alphabet (string->list "a1i+-.'\"()# \nt/\\"))
+(define alphabet (string->list "a18i+-.'\"()# \ntu/\\"))
 (define tokens
-	'("a" "b1" "->x" "+" "-" "+a" "-1" "+2" "0" "007" "-0" "340282366920938463463374607431768211456" "#t" "#f" "\"\"" "\"a b\"" "\"# '(\"" "\"\n\"" "'" "'" "(" ")" "(" ")" "(" ")" "()"
+	'("a" "b1" "->x" "+" "-" "+a" "-1" "+2" "0" "007" "-0" "340282366920938463463374607431768211456" "#t" "#false" "#if" "#u8(" "#u8(" "#u8(255 0)" "\"\"" "\"a b\"" "\"# '(\"" "\"\n\"" "'" "'" "(" ")" "(" ")" "(" ")" "()"
 		"# x\n" "#\n" "# x" "# λ" "#\r" "\"" "+i" "x!" "." "|"))
 (define gaps '("" " " "\n" "\r" "\t" "  "))
 (define (mix s k) (modulo (+ (* (+ s k 1) 6364136223846793005) 1442695040888963407) 18446744073709551616))

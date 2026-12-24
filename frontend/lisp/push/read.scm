@@ -1,5 +1,5 @@
 # The octets of a text to the list of its datums, 1 pass, as `../source/read.mm0` says. Refused, though they are ya-lisp: \ in strings,
-# characters, symbols in bars, vectors, fractions, `#x`, block comments, all marks but ', dots, octets outside of ASCII
+# raw strings, characters, symbols in bars, `#x1F`, block comments, all marks but ', dots, octets outside of ASCII
 
 (define-library (frontend lisp push read)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (frontend lisp push datum))
@@ -8,13 +8,13 @@
 		(define-sx lisp-read (lisp-datum)
 			# of an octet. `lhInner` is for what a word has beside digits and signs
 			(define-type LClass (or 'lhSpace 'lhLine 'lhHash 'lhOpen 'lhClose 'lhQuote 'lhDouble 'lhDigit 'lhSign 'lhInner 'lhBad))
-			# what is being read: nothing, a comment, a `#`, a constant behind one, a sign, a number behind the sign or none, a word or a
-			# string, the last octet first
+			# what is being read: nothing, a comment, a `#`, a word behind one, a sign, a number behind the sign or none, a word or a
+			# string. Words and strings have the last octet first
 			(define-type LToken
-				(or 'lkNone 'lkNote 'lkHash ('lkConst LDatum) ('lkSign Nat) ('lkNumber Bool Nat) ('lkWord (List Nat)) ('lkText (List Nat))))
-			# the lists that are open, the innermost one first, each with what is before it in the list around it, the last one first; a
-			# mark waits for its datum
-			(define-type LOpen (or 'lnTop ('lnList LDatum LOpen) ('lnMark LOpen)))
+				(or 'lkNone 'lkNote 'lkHash ('lkConst (List Nat)) ('lkSign Nat) ('lkNumber Bool Nat) ('lkWord (List Nat)) ('lkText (List Nat))))
+			# the lists and `#u8(` that are open, the innermost one first, each with what is before it in the list around it, the last one
+			# first; a mark waits for its datum
+			(define-type LOpen (or 'lnTop ('lnList LDatum LOpen) ('lnOctets LDatum LOpen) ('lnMark LOpen)))
 			(define-type LState (or 'lrBad ('lrAt LToken LDatum LOpen)))
 
 			(define-fn (lps-within (c Nat) (from Nat) (to Nat)) Bool (bool-and (nat-le from c) (nat-le c to)))
@@ -57,13 +57,43 @@
 					(('Cons c ('Cons s 'Nil)) (bool-and (lps-among c '(Cons 105 (Cons 73 Nil))) (lps-among s '(Cons 43 (Cons 45 Nil)))))
 					(_ 'False)))
 
+			# a word behind #, the wrong way round: t, true, f, false, quote, lambda, if, letrec, seq
+			(define-fn (lps-same (l (List Nat)) (m (List Nat))) Bool
+				(match l
+					('Nil (match m ('Nil 'True) (_ 'False)))
+					(('Cons x r) (match m (('Cons y s) (if (nat-eq x y) (lps-same r s) 'False)) ('Nil 'False)))))
+			(define-fn (lps-hashed (l (List Nat))) (Option LDatum)
+				(if (lps-same l '(Cons 116 Nil)) '(Some ldTrue)
+					(if (lps-same l '(Cons 101 (Cons 117 (Cons 114 (Cons 116 Nil))))) '(Some ldTrue)
+						(if (lps-same l '(Cons 102 Nil)) '(Some ldFalse)
+							(if (lps-same l '(Cons 101 (Cons 115 (Cons 108 (Cons 97 (Cons 102 Nil)))))) '(Some ldFalse)
+								(if (lps-same l '(Cons 101 (Cons 116 (Cons 111 (Cons 117 (Cons 113 Nil))))))
+									'(Some (ldSym (Cons 35 (Cons 113 (Cons 117 (Cons 111 (Cons 116 (Cons 101 Nil))))))))
+									(if (lps-same l '(Cons 97 (Cons 100 (Cons 98 (Cons 109 (Cons 97 (Cons 108 Nil)))))))
+										'(Some (ldSym (Cons 35 (Cons 108 (Cons 97 (Cons 109 (Cons 98 (Cons 100 (Cons 97 Nil)))))))))
+										(if (lps-same l '(Cons 102 (Cons 105 Nil))) '(Some (ldSym (Cons 35 (Cons 105 (Cons 102 Nil)))))
+											(if (lps-same l '(Cons 99 (Cons 101 (Cons 114 (Cons 116 (Cons 101 (Cons 108 Nil)))))))
+												'(Some (ldSym (Cons 35 (Cons 108 (Cons 101 (Cons 116 (Cons 114 (Cons 101 (Cons 99 Nil)))))))))
+												(if (lps-same l '(Cons 113 (Cons 101 (Cons 115 Nil))))
+													'(Some (ldSym (Cons 35 (Cons 115 (Cons 101 (Cons 113 Nil)))))) 'None))))))))))
+			# the octets that the list D has
+			(define-fn (lps-octets (d LDatum)) (Option (List Nat))
+				(match d
+					('ldNil '(Some Nil))
+					(('ldPair ('ldInt n) r) (if (nat-lt n 256) (match (lps-octets r) (('Some l) `(Some (Cons ,n ,l))) ('None 'None)) 'None))
+					(_ 'None)))
+
 			# the octet C of class Q, with nothing being read
 			(define-fn (lps-start (c Nat) (q LClass) (ds LDatum) (k LOpen)) LState
 				(match q
 					((or 'lhSpace 'lhLine) `(lrAt lkNone ,ds ,k))
 					('lhHash `(lrAt lkHash ,ds ,k))
 					('lhOpen `(lrAt lkNone ldNil (lnList ,ds ,k)))
-					('lhClose (match k (('lnList es r) (lps-give (lps-turn ds 'ldNil) es r)) (_ 'lrBad)))
+					('lhClose
+						(match k
+							(('lnList es r) (lps-give (lps-turn ds 'ldNil) es r))
+							(('lnOctets es r) (match (lps-octets (lps-turn ds 'ldNil)) (('Some l) (lps-give `(ldBytes ,l) es r)) ('None 'lrBad)))
+							(_ 'lrBad)))
 					('lhQuote `(lrAt lkNone ,ds (lnMark ,k)))
 					('lhDouble `(lrAt (lkText Nil) ,ds ,k))
 					('lhDigit `(lrAt (lkNumber False ,(nat-sub c 48)) ,ds ,k))
@@ -82,13 +112,21 @@
 					('lkHash
 						(match q
 							('lhLine `(lrAt lkNone ,ds ,k))
-							(_ (if (nat-eq c 32) `(lrAt lkNote ,ds ,k)
-								(if (nat-eq c 116) `(lrAt (lkConst ldTrue) ,ds ,k)
-									(if (nat-eq c 102) `(lrAt (lkConst ldFalse) ,ds ,k) 'lrBad))))))
-					(('lkConst d) (lps-after d c q ds k))
+							(_ (if (nat-eq c 32) `(lrAt lkNote ,ds ,k) (if (lps-within c 97 122) `(lrAt (lkConst (Cons ,c Nil)) ,ds ,k) 'lrBad)))))
+					(('lkConst l)
+						(match q
+							((or 'lhDigit 'lhSign 'lhInner) `(lrAt (lkConst (Cons ,c ,l)) ,ds ,k))
+							(_
+								(match (lps-hashed l)
+									(('Some d) (lps-after d c q ds k))
+									# `u8` before (
+									('None
+										(match q
+											('lhOpen (if (lps-same l '(Cons 56 (Cons 117 Nil))) `(lrAt lkNone ldNil (lnOctets ,ds ,k)) 'lrBad))
+											(_ 'lrBad)))))))
 					(('lkText l)
 						(match q
-							('lhDouble (lps-give `(ldStr ,(lps-reverse l 'Nil)) ds k))
+							('lhDouble (lps-give `(ldTyped (Cons 117 (Cons 116 (Cons 102 (Cons 56 Nil)))) (ldBytes ,(lps-reverse l 'Nil))) ds k))
 							# \ and what is not ASCII
 							(_ (if (nat-eq c 92) 'lrBad (if (nat-lt c 128) `(lrAt (lkText (Cons ,c ,l)) ,ds ,k) 'lrBad)))))
 					(('lkSign s)
