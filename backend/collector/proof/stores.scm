@@ -9,7 +9,7 @@
 		(only (backend collector proof kept) all inst)
 		(prefix (only (backend collector proof fresh) F) backend/collector/proof/fresh:)
 		(prefix (only (backend collector proof keeps) from eight ends corners core) backend/collector/proof/keeps:))
-	(export F core corners new-obj new-room)
+	(export F base can)
 	(begin
 		(define F (unit "backend/collector/proof/stores"))
 		(import-unit F backend/collector/proof/fresh:F)

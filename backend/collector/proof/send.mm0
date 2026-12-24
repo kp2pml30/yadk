@@ -1,5 +1,5 @@
 import "room.mm0";
-import "cells.mm0";
+import "stores.mm0";
 --| A word `y` with the content `x`: what is below `C` stays; an object has its copy's address in the word below octet 0, or its counts
 theorem cgc_sendLow (L C A I F: class) (x y: set): $ (cgc_low L I C /\ cgc_addrs I A) /\ cgc_map I F ->
   obl_any L A x y /\ paLT y C -> obl_any L F x y $;
@@ -7,7 +7,7 @@ theorem cgc_sendOld (U L C A I F O P T E X Y S G: class) (x y: set) {z h: set}: 
   obl_any L A x y /\ ~ paLT y C ->
   E. z E. h ((pAdd z u8 = y /\ cgc_word U z h) /\ (paLT h u8000000000000000 -> obl_any L F x h)) $;
 --| Else it gets a copy at `n` of 2 words, in 3 stores
-theorem cgc_sendNew (U L C A I F O P T E X Y S G: class) (x y z h: set) {r b c n g u v w: set}:
+theorem cgc_sendNew (L C A I F O P T E X Y S G: class) (U x y z h: set) {r b c n g u v w: set}:
   $ cgc_inv U L C A I F O P T E X Y S G ->
   (obl_any L A x y /\ ~ paLT y C) /\ ((pAdd z u8 = y /\ cgc_word U z h) /\ ~ paLT h u8000000000000000) ->
   E. r E. b E. c E. n E. g ((((cgc_head r b h /\ cgc_round b c) /\ (pAdd (pAdd G u8) (pMul u8 r) = n /\ pAdd n c = g)) /\ ~ paLT E g) /\
