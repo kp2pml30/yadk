@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The E8.4 gate: ya-lisp's own gate (VM, entry with the C store's errors, fixed point, tests), the
 # prototype's 120-goal workload on the C store against the prototype's totals, the same goals on
-# the C store and the reference in lockstep, split over processes, randomized small cases, and
-# the C store's metavariable limit
+# the C store and the reference in lockstep, split over processes, randomized small cases, random
+# definitions up to a refused one, and the C store's metavariable limit
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -44,6 +44,20 @@ cat "$scratch"/both-*.log | awk -v goals="$goals" '
 echo "store: workload took $((SECONDS - start)) s"
 
 "$lisp" elab/store/cases.scm 2000 20261210
+
+# both stores refuse the same definition for the same reason; a term prints as another in each. Each reason comes up
+defines() { "$lisp" elab/store/defines.scm "$1" "$2" 2>&1 | sed 's/\(a metavariable:\) .*/\1/' || true; }
+for seed in $(seq 400); do
+	defines c "$seed" >"$scratch/defines.c"
+	defines reference "$seed" >"$scratch/defines.reference"
+	diff "$scratch/defines.c" "$scratch/defines.reference" >&2 || { echo "defines: the stores differ, seed $seed" >&2; exit 1; }
+	tail -n 1 "$scratch/defines.c"
+done >"$scratch/defines"
+for why in 'define: a head defined already' 'define: a definition with a metavariable' 'define: a definition that mentions its head' \
+	'define: a head an earlier definition mentions' 'close: a head defined already' 'close: a head an earlier definition mentions'; do
+	n=$(grep -c "^error: store-$why:" "$scratch/defines") || { echo "defines: no store-$why" >&2; exit 1; }
+	echo "defines: $n refused, store-$why"
+done
 
 # metavariable indices are fixnums: the 2^24th is the last
 code=0

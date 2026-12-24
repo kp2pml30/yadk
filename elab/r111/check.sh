@@ -177,8 +177,9 @@ lap "frozen proof" "$bad/bad.out"
 # a statement changed: the false Boolean law (audit.py) against our MMB
 code=0
 "$c" "$s/main/main.mmb" <"$s/build/false-bool.mm0" >"$s/false-bool.log" 2>&1 || code=$?
-((code == 255)) || fail "false Boolean law: mm0-c exit $code, not 255"
-echo "negative statement: the false Boolean law against our MMB: mm0-c exit 255"
+((code == 255)) && grep -q '^at wLawBool: unify failure' "$s/false-bool.log" ||
+	fail "false Boolean law: mm0-c exit $code, not 255 at wLawBool" "$(head -20 "$s/false-bool.log")"
+echo "negative statement: the false Boolean law against our MMB: mm0-c rejects wLawBool"
 lap "negative statement"
 
 # The result cache, on a copy holding a run's entries: an entry not matching its sum is made again,
