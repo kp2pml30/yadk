@@ -1,0 +1,46 @@
+# The refinement on Linux from the start and the 2 places where the program and the dialect meet
+(define-library (frontend lisp lower proof settled)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(frontend sx baseline proof tac)
+		(only (frontend sx baseline proof exec) set-of-body)
+		(only (frontend lisp lower proof blocks) block-of)
+		(prefix (only (frontend lisp lower proof refined) F) frontend/lisp/lower/proof/refined:)
+		(prefix (only (frontend lisp lower proof start) F) frontend/lisp/lower/proof/start:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/lower/proof/settled"))
+		(import-unit F frontend/lisp/lower/proof/refined:F)
+		(import-unit F frontend/lisp/lower/proof/start:F)
+		(define V 'xSetS)
+		(define Z (num 0))
+
+		(define safe-from (λ (b) (str "skr_safe I T (yo_step P) (lz_sim U P Y C L) lz_startOf " b)))
+		(define from-run (str "ll_enters W mz ll_first k -> " (safe-from "(pr (ll_run ll_first k) (pr mz mz))")))
+		(def F lz_startsWell ((U I T P Y C L W class) (dummy s k set)) wff (str "E. s s ec. ll_start W /\\ A. k (" from-run ")"))
+		(theorem F lzkStartsSome ((U I T P Y C L W class) (bound s set)) "lz_startsWell U I T P Y C L W -> E. s s ec. ll_start W" (with-dummies (d) 'anl))
+		(theorem F lzkStartsAt ((U I T P Y C L W class) (bound k set)) (str "lz_startsWell U I T P Y C L W -> " from-run) (with-dummies (d) '(Lsyl (!! eal k) anr)))
+		(theorem F lzkStartRun ((W class) (w set) (bound k set)) "w ec. ll_start W <-> E. k (ll_enters W mz ll_first k /\\ w = ll_run ll_first k)"
+			'(!! mBeta s (!! exeqd k (aneq2d (Lsyl Teqeq1 (bi2i mSetEq))))))
+		(define start-set (pS `(ax_mp (iani ,Z (iani ,Z ,(pS (num 7) Z Z Z Z))) skvSetSet) Z Z (set-of-body (cadr (block-of 0)))))
+
+		(define begins "lz_hasRuntime P /\\ lz_startsWell U (lz_callStart (ll_start W)) T P Y C L W -> lz_beginsWell U (lz_callStart (ll_start W)) T P Y C L lz_startOf")
+		(theorem F lzkBeginsI ((U I T P Y C L A class) (bound a b set))
+			(str "A. a (a ec. yo_start P <-> a = A) /\\ E. b (b ec. I /\\ skr_safe I T (yo_step P) (lz_sim U P Y C L) A b) -> lz_beginsWell U I T P Y C L A") 'Lid)
+		(theorem F lzkBeginsBy ((U T P Y C L W class) (bound a b s k set)) begins
+			`(Lsyl (!! lzkBeginsI a b) (iand
+				(!! iald a (Lsyl lz_startIs (Lsyl lzHas_0 anl)))
+				,(uses '(s) '(Lsyl (!! lzkStartsSome s) anr)
+					(uses '(k) '(Lsyl (bi1i (!! lzkStartRun k)) anr)
+						(put-as 'b (pS V Z Z)
+							`(iand
+								(Lsyl (!! lzStartIn s) (Lsyl (!! iex s) (iand ,(at 3 1) anr)))
+								(Lmpd (Lmpd ,(fst (at 3 2)) (Lsyl (!! lzkStartsAt k) ,(snd (up 3))))
+									(Lsyl skr_safeEq (iand ,refl (mEqTrd (Lsyl xEq1 (opsSym ,(snd (at 3 2)))) (opsSym anr))))))))))))
+		(theorem F pub lz_beginsBy ((U T P Y C L W class)) begins (named '(!! lzkBeginsBy a b s k)))
+		(define on-linux "U (lz_callStart (ll_start W)) (lz_callStep lz_linuxCalls (ll_step lp_table lp_operations W)) P Y C L")
+		(theorem F pub lz_settled ((U P Y C L W class))
+			(str "lz_meetsWell " on-linux " /\\ lz_startsWell " on-linux " W -> refines (yo_traces P) (lm_linux (ll_traces lp_table lp_operations W))")
+			`(Lsyl (lz_linuxRefinesBy ,start-set) (iand anl (Lsyl lz_beginsBy (iand (Lsyl anl anl) anr)))))
+))
