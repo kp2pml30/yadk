@@ -25,7 +25,9 @@
 				#") /\ A. j A. t ((pNat j /\ ~ paLT j D) /\ pr j t e. T -> E. x pr j x e. F))) /\ (cgv_onto Q T F Y W /\ cgv_sole Q T F)"))
 		(def F local cgv_counts ((Q T S L C class) (dummy d y f set)) wff
 			#"A. d A. y (((pNat d /\ pNat y) /\ cgr_tail S T d) -> E. f cgv_ranks Q T f d y (pAdd d L) (pAdd y C))")
-		(define F (congr-lemmas F '((cgv_ranks 7 #t) (cgv_counts 5 #t) (cgr_tail 3 #t))))
+		(define F (congr-lemmas F '((cgv_ranks 7 #t) (cgv_counts 5 #t))))
+		(theorem F cgsv_tailC ((S T D E class)) #"D = E -> (cgr_tail S T D <-> cgr_tail S T E)" (proof (by congr)))
+		(theorem F cgsv_mapC ((S T class)) #"S = T -> (abp_ybMap S <-> abp_ybMap T)" (proof (by congr)))
 
 		# --Maps with 1 more value
 		(theorem F cgv_setE ((G D Y A W class) (hA #"xSet A") (hW #"xSet W")) #"pr A W e. yb_set G D Y -> A = D /\ W = Y \/ ~ A = D /\ pr A W e. G" '(bi1i (obl_setAt hA hW)))
@@ -145,7 +147,11 @@
 		(theorem F cgv_countsAt ((Q T S L C class) (bound d y f set)) #"cgv_counts Q T S L C -> ((pNat d /\ pNat y) /\ cgr_tail S T d) -> E. f cgv_ranks Q T f d y (pAdd d L) (pAdd y C)" (named (inst '(d y))))
 		(theorem F cgv_countsAtC ((Q T S L C D Y class) (bound f d y set) (hD #"xSet D") (hY #"xSet Y"))
 			#"cgv_counts Q T S L C -> ((pNat D /\ pNat Y) /\ cgr_tail S T D) -> E. f cgv_ranks Q T f D Y (pAdd D L) (pAdd Y C)"
-			(of-names '((d hD) (y hY)) '(imp (cgv_counts Q T S L C) (imp (and (and (pNat d) (pNat y)) (cgr_tail S T d)) (ex f (cgv_ranks Q T f d y (pAdd d L) (pAdd y C))))) '(!! cgv_countsAt d y f)))
+			(let ((d-is (at 2 1)) (y-is (at 2 2)))
+				`(ax_mp tru (!! opsUse d (La1i hD) (!! opsUse y (La1i hY) (mpbid
+					(imeqd (La1i Lbiid) (imeqd (aneqd (aneqd (Lsyl obl_natC ,d-is) (Lsyl obl_natC ,y-is)) (Lsyl cgsv_tailC ,d-is))
+						(!! exeqd f ,(congr 'congr_cgv_ranks same same same d-is y-is `(Lsyl Taddeq1 ,d-is) `(Lsyl Taddeq1 ,y-is)))))
+					(La1i (!! cgv_countsAt d y f))))))))
 		(define (set-of a) `(abp_setSet ,a (xSetP ,V ,V)))
 		(theorem F cgv_countsNil ((Q T class) (bound d y f j t x i set)) "T. -> cgv_counts Q T mz mz mz"
 			(named (all '(d y) `(exp (!! xPut f ,(set-of (num 0)) (mpbird ,(congr 'congr_cgv_ranks same same 'anr same same `(Dadd02 ,(pth 'anl 'anr 'anl 'anl)) `(Dadd02 ,(pth 'anl 'anr 'anl 'anr)))
@@ -197,7 +203,7 @@
 		(def F local cgv_mapOk ((N class)) wff "abp_ybMap (yod_ty N)")
 		(def F local cgv_anyOk ((T N class)) wff "abp_ybMap T -> cgv_counts cgr_isAny T (yod_ty N) (natv (list_len N)) (natv (cg_count sx_True N))")
 		(def F local cgv_otherOk ((T N class)) wff "abp_ybMap T -> cgv_counts cgr_notAny T (yod_ty N) (natv (list_len N)) (natv (cg_count sx_False N))")
-		(define F (congr-lemmas F '((cgv_mapOk 1 #t) (abp_ybMap 1 #t))))
+		(define F (congr-lemmas F '((cgv_mapOk 1 #t))))
 		(define ok-eq `(imeqd (La1i Lbiid) ,(congr 'congr_cgv_counts same same 'congr_yod_ty '(Lsyl natvEq list_lenEq) `(Lsyl natvEq ,(mps 'cg_countEq same 'Lid)))))
 		(theorem F cgv_anyOkEq ((T A B class)) "A = B -> (cgv_anyOk T A <-> cgv_anyOk T B)" ok-eq)
 		(theorem F cgv_otherOkEq ((T A B class)) "A = B -> (cgv_otherOk T A <-> cgv_otherOk T B)" ok-eq)
@@ -205,8 +211,8 @@
 			`(Lsyl (!! sx_abE w v ,eq) (!! sx_isListInd o l (ax_mp ,nil (ax_mp sx_Nil_set (!! sx_abI w v ,eq)))
 				(exp (exp (sylc (!! sx_abI w v ,eq) (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set)))
 					(Lsyl ,step (iand (iand (Lsyl sx_isOTy_elE (Lsyl sx_elOf anll)) (Lsyl sx_isList__OTyMem anlr)) (Lsyl (!! sx_abE w v ,eq) (Lsyl sx_elOf anr))))))))))
-		(theorem F cgv_mapOkNil () "cgv_mapOk sx_Nil" '(ax_mp tru (mpbird (Lsyl congr_abp_ybMap (La1i yod_tyNil)) (!! cgv_mapNone x v u))))
-		(theorem F cgv_mapOkCons ((o l set)) #"(sx_isOTy o /\ sx_isList__OTy l) /\ cgv_mapOk l -> cgv_mapOk (sx_Cons o l)" '(mpbird (Lsyl congr_abp_ybMap (Lsyl (imp yod_tyCons) anl)) (Lsyl obl_mapCons anr)))
+		(theorem F cgv_mapOkNil () "cgv_mapOk sx_Nil" '(ax_mp tru (mpbird (Lsyl cgsv_mapC (La1i yod_tyNil)) (!! cgv_mapNone x v u))))
+		(theorem F cgv_mapOkCons ((o l set)) #"(sx_isOTy o /\ sx_isList__OTy l) /\ cgv_mapOk l -> cgv_mapOk (sx_Cons o l)" '(mpbird (Lsyl cgsv_mapC (Lsyl (imp yod_tyCons) anl)) (Lsyl obl_mapCons anr)))
 		(theorem F pub cgv_typesMap ((N class)) "sx_isList sxt_OTy N -> abp_ybMap (yod_ty N)" (induct 'congr_cgv_mapOk 'cgv_mapOkNil 'cgv_mapOkCons))
 		(define (nil-by eq) `(mpbird ,(congr 'congr_cgv_counts same same '(La1i yod_tyNil) '(La1i cgv_lenNil) `(La1i ,eq)) (La1i (ax_mp tru (!! cgv_countsNil d y f j t x i)))))
 		(define (cons-by count bool)
