@@ -1,13 +1,18 @@
-# ya-elab -I . -I elab frontend/lisp/lower/export/mm0.scm [--write]: the export unit's .mm0 against the one the export prints,
+# ya-elab -I . -I elab frontend/lisp/lower/export/mm0.scm [--write]: each export unit's .mm0 against the one the export prints,
 # or written
-(import (owl toplevel) (ya sys) (bootstrap sx export mm0) (only (frontend lisp lower lower) lisp-lower))
+(import (owl toplevel) (ya sys) (bootstrap sx export mm0) (only (frontend lisp lower lower) lisp-lower) (only (frontend lisp lower run) lisp-run))
 
-(define file "frontend/lisp/lower/export/lower.mm0")
+(define units
+	(list (list "frontend/lisp/lower/export/lower.mm0" (list lisp-lower "s_" '())) (list "frontend/lisp/lower/export/run.mm0" (list lisp-run "s_" '()))))
 
 (define (main sys)
-	(let ((fs (sys-fs sys)) (text (sx-export-mm0 sys file (list (list lisp-lower "s_" '())))))
-		(cond
-			((not text) 1)
-			((member "--write" (cdr (command-line sys))) (write-file-string fs file text) 0)
-			((equal? text (read-file-string fs file)) 0)
-			(else (write-stderr sys (string-append file ": differs from the export\n")) 1))))
+	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))
+		(let loop ((us units) (bad 0))
+			(if (null? us)
+				(begin (write-stdout sys (string-append "lisp-lower export mm0: " (number->string bad 10) " differ\n")) (if (= bad 0) 0 1))
+				(let ((text (sx-export-mm0 sys (car (car us)) (cdr (car us)))))
+					(cond
+						((not text) (loop (cdr us) (+ bad 1)))
+						(write? (write-file-string fs (car (car us)) text) (loop (cdr us) bad))
+						((equal? text (read-file-string fs (car (car us)))) (loop (cdr us) bad))
+						(else (write-stderr sys (string-append (car (car us)) ": differs from the export\n")) (loop (cdr us) (+ bad 1)))))))))
