@@ -34,8 +34,8 @@
 		(define (splits n p)
 			(if (= n 1) (list p)
 				(let ((q (inj V (vs (- n 1)) V (vs (- n 1)) p))) (cons (fst q) (splits (- n 1) (snd q))))))
-		# The goal from `yo_op P F ..`, proved by OP, for the case WANT: the name of a form, `empty`, or `int`, `mem` or `sys` with
-		# any F of it. IS at depth D is that F has the tag TAG. REAL, given the leaf's depth, proves the goal in the case
+		# The goal from `yo_op P F ..`, proved by OP, for the case WANT: the name of a form, `empty`, or `int`, `mem`, `sys` or `fd`
+		# with any F of it. IS at depth D is that F has the tag TAG. REAL, given the leaf's depth, proves the goal in the case
 		(define (op-inv want tag is op real)
 			(let* ((no (λ (t d) (if (= t tag) (error "op-inv: the tag" t) (leaf (list 'xTag (num tag) (num t) (ne tag t) (is d) (fst 'anr))))))
 					(form
@@ -77,10 +77,11 @@
 					(sys
 						(if (eq? want 'sys) (leaf (real 2))
 							(el-ex '(n1 c1 r1)
-								(el-and (el-or (el-ex '(f1 a1 x1 p1) (el-and (el-or (no 4 4) (no 4 4)))) (no 4 3)))))))
+								(el-and (el-or (el-ex '(f1 a1 x1 p1) (el-and (el-or (no 4 4) (no 4 4)))) (no 4 3))))))
+					(fd (if (eq? want 'fd) (leaf (real 2)) (el-ex '(f1 a1 n1 x1 p1 c1 r1) (el-and (el-or (no 16 3) (no 16 3)))))))
 				(el op
 					(el-or (el-and2 (el-or value (el-ex '(n1 x1) (form 'const 2)) int)) (el-and2 object)
-						(el-and2 (el-or (el-and2 mem) sys))))))
+						(el-and2 (el-or (el-and2 mem) (el-or sys fd)))))))
 		(define (form-inv name real)
 			(let ((f (assq name forms))) (op-inv name (if f (cadr f) 11) (λ (_) same) 'Lid real)))
 		# the names XS, each for its name in a case
@@ -184,4 +185,7 @@
 			(class-inv 'mem 2 (λ (d) `(iand anr (iand ,(at d 1) ,(at d 2))))))
 		(theorem F pub obp_opSysE ((P F H M G V H2 M2 E X class))
 			#"F = pr u4 X -> yo_op P F H M G V H2 M2 E -> linux_amd64_op F G M V M2 E /\ H2 = H"
-			(class-inv 'sys 4 (λ (d) `(iand anr ,(at d 1)))))))
+			(class-inv 'sys 4 (λ (d) `(iand anr ,(at d 1)))))
+		(theorem F pub obp_opFdE ((P F H M G V H2 M2 E X class))
+			#"F = pr u10 X -> yo_op P F H M G V H2 M2 E -> wasip1_op F G M V M2 E /\ H2 = H"
+			(class-inv 'fd 16 (λ (d) `(iand anr ,(at d 1)))))))
