@@ -29,15 +29,12 @@
 			(str "cgr_octetsAll P0 L0 R0 N0 X1 X2 X3 X4 X7 D b K -> pr u (pr x (pr y K)) e. D -> cgr_ok P0 L0 R0 " octets-block
 				" u (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 (cgr_w x (cgr_w y (cgr_w X7 mz)))))))) b")
 			(inst '(u x y)))
-		(theorem F cgy_copyC ((M W L C A I O P T E X Y J V N H Q R K Z U class) (f y s v z j m set)) (str "m = U -> (" (copy-at "z" "j" "m") " <-> " (copy-at "z" "j" "U") ")") (proof (by congr)))
-		(theorem F cgy_copyBack ((M W L C A I O P T E X Y J V N H Q R K Z class) (f y s v z j k set) (bound m set)) (str (copy-at "z" "j" "k") " -> pr v (pr z (pr j k)) e. " copying)
-			`(Lsyl (bi2i (!! cgm_copyIn m ,V)) (!! xPut m ,V (iand anr (mpbird (Lsyl cgy_copyC anr) anl)))))
 		(theorem F cgy_turnsC ((X Y D class)) "X = Y -> (cgr_octetsTurns X D <-> cgr_octetsTurns Y D)" (proof (by congr)))
 		(theorem F cgy_stopsC ((P0 L0 R0 N0 X1 X2 X3 X4 X Y D b class)) "X = Y -> (cgr_octetsStops P0 L0 R0 N0 X1 X2 X3 X4 X D b <-> cgr_octetsStops P0 L0 R0 N0 X1 X2 X3 X4 Y D b)" (proof (by congr)))
 		(theorem F cgy_octetsRun1 ((P0 L0 R0 N0 M W L C A I B O P T E J V N Q1 X Y H Q R K Z class) (b n k f y s g set) (bound v z j u x t w m set) (hP #"xSet P") (hQ #"xSet Q1"))
 			(str "(" on ") /\\ ((pNat k /\\ " (copy-at "z" "j" "k") ") /\\ g = " end ") -> cgr_ok P0 L0 R0 " octets-block
 				" v (sxd_from1 (cgr_w P (cgr_w Q1 (cgr_w y (cgr_w s (cgr_w z (cgr_w j (cgr_w g mz)))))))) b")
-			`(Lmpd (Lsyl (!! cgy_copyBack m) ,(pth 'anr 'anl 'anr)) (Lsyl (!! cgy_octetsAllAt v z j)
+			`(Lmpd (Lsyl (!! cgv_copyBack m) ,(pth 'anr 'anl 'anr)) (Lsyl (!! cgy_octetsAllAt v z j)
 				,(mps `(cgr_octetsLoop hP hQ ,V ,V ,V)
 					`(iand ,(pth 'anl 'anl 'anl) (iand
 						(mpbird (Lsyl cgy_stopsC anrr) (Lsyl (!! cgy_octetsStops u x t w (!! cgm_octetsDone w)) ,(pth 'anl 'anr)))
