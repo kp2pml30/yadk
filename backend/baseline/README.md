@@ -121,5 +121,6 @@ Refused although `ol-program` takes it: `forget` in rank 1 (38) with a name from
 - `loop.myair`: the loop, the blocks and arms, and the output as records
 - `amd64.myair`, `objects.myair`, `lisp.myair`: the rows of rank 0, 1 and 2
 - `main.myair`: stdin, stdout, exits
-- `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows
+- `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 36 octets of address space for each octet of
+  the input, all else 132
 - `tests/check.sh [YA-ELAB [COUNT [SEED [all]]]]`: all tests but that of the sizes, which is `tests/parts.sh`
