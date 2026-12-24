@@ -74,8 +74,8 @@
 		(define (conj l) (if (null? (cdr l)) (car l) (str "(" (car l) #" /\ " (conj (cdr l)) ")")))
 		(define y-names (map cadr words))
 		(define head-stmt
-			(str #"((cgv_on P L S B u1 /\ (sx_isBTerm J /\ " (conj (map (λ (y) (str "sx_isNat " y)) y-names)) #")) /\ " (conj (map (λ (w) ((cadddr w) (cadr w) (caddr w))) words)) ") -> cgv_goes P L R G "
-				(head-class "S") " B " (n 11) " J c -> cgv_goes P L R G S B u1 " (terms words) " c"))
+			(str #"((cgv_on P L S B u1 /\ (sx_isBTerm J /\ " (conj (map (λ (y) (str "sx_isNat " y)) y-names)) #")) /\ " (conj (map (λ (w) ((cadddr w) (cadr w) (caddr w))) words)) ") -> cgv_goes P L R1 G "
+				(head-class "S") " B " (n 11) " J c -> cgv_goes P L R1 G S B u1 " (terms words) " c"))
 		# the part I of N of the conjunction P
 		(define (part p i n) (cond ((= n 1) p) ((= i 0) (fst p)) (else (part (snd p) (- i 1) (- n 1)))))
 		(theorem F cgsv_ms1 () (str "T. -> ms " (n 1) " = " (n 2)) (proof (by lia)))
