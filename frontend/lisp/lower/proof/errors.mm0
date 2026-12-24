@@ -1,0 +1,31 @@
+import "flush.mm0";
+import "said.mm0";
+import "exits.mm0";
+import "ops.mm0";
+--| `error: ` goes to the buffer, with a 0 that does not count
+theorem lz_headStored (M U: class) {e: set}: $ xSet M /\ lz_buffer M U -> E. e (mem_raw_storeRel M U u8 lz_headWord e /\ skm_buf e U u10000 lz_head) $;
+--| In the state `s`, after the calls `g`, the steps `T` write the line of the message `C` on stderr and exit with 1; any message
+def lz_mayTell (T s C g: class) (.h: set): wff = $ lz_mayWrite T s u2 (lk_said C) g /\
+  A. h (lk_tells (lk_said C) g h -> lz_exits T (pr s (pr g h)) u1) $;
+def lz_mayTellAny (T s g: class) (.c .n: set): wff = $ A. c A. n (bytes_seq c n -> lz_mayTell T s c g) $;
+--| What `told` does behind `put`
+theorem lz_tellAfter (I T P R H M L X Y Z: class) (c: set) {s g: set}: $ bytes_seq c L /\ lz_mayTell T s c g ->
+  lz_putAfter I T P R H M lzb_54 (lk_said c) u2 X Y Z s g $;
+--| Between 2 blocks `rt`, `Z`, has the place `U` of the buffer
+def lz_hasBuffer (H M Z U: class): wff = $ (lz_storeOnce H /\ lz_storeOk H) /\ (lz_buffer M U /\ lz_word H Z U) $;
+--| The blocks `no-procedure`, `wrong-count` and `wrong-argument`, and the jumps to them
+theorem lz_noProcedureIn (I T P R H M G: class) (z u: set) {s g: set}:
+  $ (lz_hasRuntime P /\ lz_mayTellAny T s g) /\ (lz_hasBuffer H M z u /\ skv_is G u1 (pr yo_any z)) -> skr_run I T P R H M G lzb_50 (pr s (pr g g)) $;
+theorem lz_wrongCountIn (I T P R H M G: class) (z u: set) {s g: set}:
+  $ (lz_hasRuntime P /\ lz_mayTellAny T s g) /\ (lz_hasBuffer H M z u /\ skv_is G u1 (pr yo_any z)) -> skr_run I T P R H M G lzb_51 (pr s (pr g g)) $;
+theorem lz_wrongArgumentIn (I T P R H M G: class) (z u: set) {s g: set}:
+  $ (lz_hasRuntime P /\ lz_mayTellAny T s g) /\ (lz_hasBuffer H M z u /\ skv_is G u1 (pr yo_any z)) -> skr_run I T P R H M G lzb_52 (pr s (pr g g)) $;
+theorem lz_noProcedure (I T P R H M G A: class) (z u: set) {s g: set} (hA: $ xSet A $):
+  $ (lz_hasRuntime P /\ lz_mayTellAny T s g) /\ (lz_hasBuffer H M z u /\ skv_is G A (pr yo_any z)) ->
+    skr_run I T P R H M G (yb_jump (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (sxd_from1 (sxd_cons A mz))) (pr s (pr g g)) $;
+theorem lz_wrongCount (I T P R H M G A: class) (z u: set) {s g: set} (hA: $ xSet A $):
+  $ (lz_hasRuntime P /\ lz_mayTellAny T s g) /\ (lz_hasBuffer H M z u /\ skv_is G A (pr yo_any z)) ->
+    skr_run I T P R H M G (yb_jump (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) (sxd_from1 (sxd_cons A mz))) (pr s (pr g g)) $;
+theorem lz_wrongArgument (I T P R H M G A: class) (z u: set) {s g: set} (hA: $ xSet A $):
+  $ (lz_hasRuntime P /\ lz_mayTellAny T s g) /\ (lz_hasBuffer H M z u /\ skv_is G A (pr yo_any z)) ->
+    skr_run I T P R H M G (yb_jump (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (sxd_from1 (sxd_cons A mz))) (pr s (pr g g)) $;

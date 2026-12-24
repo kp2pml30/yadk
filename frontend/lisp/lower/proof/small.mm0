@@ -1,0 +1,5 @@
+import "rep.mm0";
+--| No 2 symbols have the same number
+def lz_oneName (Y: class) (.m .n .k: set): wff = $ A. m A. n A. k (pr m k e. Y /\ pr n k e. Y -> m = n) $;
+--| The word of a small value fits 1 value, which `eq?` relies on
+theorem lz_smallOnce (Y V U W: class): $ lz_oneName Y /\ pNat W -> lz_small Y V W /\ lz_small Y U W -> V = U $;
