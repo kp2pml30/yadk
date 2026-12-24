@@ -1,0 +1,5 @@
+import "../../amd64-bootstrap/proof/codesites.mm0";
+import "../../amd64-bootstrap/proof/sx/hset.mm0";
+import "words.mm0";
+--| The layout of the blocks of a program is a set
+theorem abj_lofSet (B: class): $ abg_small B -> xSet (abg_Lof B) $;
