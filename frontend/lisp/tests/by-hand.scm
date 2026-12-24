@@ -1,7 +1,7 @@
 # Programs of the dialect made without the reader and the pushing, for tests of ../lower/runtime.yair, and what they are to give
 (define-library (frontend lisp tests by-hand)
 	(import (owl toplevel) (only (bootstrap sx lang sx) nat->number number->nat) (only (backend object lower) ol-program)
-		(only (backend amd64-bootstrap image) ab-image) (only (frontend lisp lower lower) lz-lower) (only (frontend sx baseline run) yo-run)
+		(only (backend amd64-baseline image) bl-image) (only (frontend lisp lower lower) lz-lower) (only (frontend sx baseline run) yo-run)
 		(only (frontend lisp tests runtime) nats))
 	(export octets octets? typed typed? prim? numbers small? values-of-each-kind program built probes said say starts? replaced plenty lowered ends elf)
 	(begin
@@ -115,4 +115,4 @@
 		(define (ends p in chunk room fail)
 			(let ((x (yo-run p in chunk room fail))) (list (car x) (cadr x) (get (caddr x) 'err '()) (get (caddr x) 'new 0))))
 		(define (elf p)
-			(let loop ((l (cadr (ab-image (cadr (ol-program p)))))) (if (eq? l 'Nil) '() (cons (nat->number (cadr l)) (loop (caddr l))))))))
+			(let loop ((l (cadr (bl-image (cadr (ol-program p)))))) (if (eq? l 'Nil) '() (cons (nat->number (cadr l)) (loop (caddr l))))))))
