@@ -46,15 +46,15 @@
 		(theorem F lzpNoSome ((X class)) #"~ sx_None = sx_Some X" (head-ne 'None 'Some))
 		(theorem F lzpHasC ((X S N M class)) #"N = M -> (lzlHas X S N <-> lzlHas X S M)" (proof (by congr)))
 		(theorem F lzpPlaceC ((X S K class)) #"S = K -> (lzlPlace X S <-> lzlPlace X K)" (proof (by congr)))
-		(theorem F lzpHasOf ((X S N class)) #"(xSet X /\ sx_isList sxt_LConst S) /\ s_lz_index X S sx_Z = sx_Some N -> lzlHas X S N"
-			(cases* '(Lsyl (lzlIndex sxt_LConstSized) anl)
+		(theorem F lzpHasOf ((T X S N class) (zT #"sxx_allSized T")) #"(xSet X /\ sx_isList T S) /\ s_lz_index X S sx_Z = sx_Some N -> lzlHas X S N"
+			(cases* '(Lsyl (lzlIndex zT) anl)
 				(never '(La1i lzpNoSome) (tr (sym (fst 'anr)) '(Lsyl anr anl)))
 				(open 'anr (list '(n) `(mpbid (Lsyl lzpHasC (Lsyl sx_Some_inj1 ,(tr (sym (snd (fst 'anr))) (downs 2 'anr)))) anr)))))
 		(theorem F lzpPlaceMore ((X S K class))
 			#"(xSet X /\ sx_isList sxt_LConst S) /\ (lzlMore sxt_LConst S K /\ lzlPlace X S) -> lzlPlace X K"
 			(open (fst 'anr) (list '(x) (open (down (snd 'anr)) (list '(n)
 				(let ((set (downs 2 '(Lsyl anl anl))) (s (downs 2 '(Lsyl anr anl))) (more (down (fst 'anr))))
-					`(Lsyl (!! iex n) (Lsyl lzpHasOf (iand
+					`(Lsyl (!! iex n) (Lsyl (lzpHasOf sxt_LConstSized) (iand
 						(iand ,set (mpbird (Lsyl sx_indCong ,(down (snd 'anr))) (sxn_syl3 list_appendTy ,s ,more (La1i sxt_LConstSized))))
 						,(tr `(Lsyl lzlIndexC ,(down (snd 'anr))) `(Lmpd ,(snd (fst 'anr)) (Lsyl (lzlKept sxt_LConstSized) (iand ,set (iand ,s ,more))))))))))))))
 		(theorem F lzpInNew ((X S class)) #"X e. sxt_LConst /\ sx_isList sxt_LConst S -> lzlIn X (list_append S (sx_Cons X sx_Nil))"
