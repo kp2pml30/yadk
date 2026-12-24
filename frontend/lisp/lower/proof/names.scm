@@ -123,8 +123,10 @@
 			'(ax_mp tru (!! opsUse w (La1i hW) (mpbid (Lsyl lzSetC anr) (La1i skvSetAt)))))
 		(def F local lzTaken ((D N class) (dummy x set)) wff #"A. x (paLT x N <-> lzHasName D x)")
 		(def F local lzEach ((Y C H D G class) (dummy x t v set)) wff #"A. x A. t A. v (pr x (pr t v) e. D -> lz_nameIs Y C H G x t v)")
-		(theorem F lzNamedE ((Y C H D N G class)) #"lz_named Y C H D N G -> lzTaken D N /\ lzEach Y C H D G" 'Lid)
-		(theorem F lzNamedI ((Y C H D N G class)) #"lzTaken D N /\ lzEach Y C H D G -> lz_named Y C H D N G" 'Lid)
+		(theorem F lzNamedAll ((Y C H D N G class)) #"lz_named Y C H D N G -> lz_single D /\ (lzTaken D N /\ lzEach Y C H D G)" 'Lid)
+		(theorem F lzNamedE ((Y C H D N G class)) #"lz_named Y C H D N G -> lzTaken D N /\ lzEach Y C H D G" (snd 'lzNamedAll))
+		(theorem F lzNamedOnce ((Y C H D N G class)) #"lz_named Y C H D N G -> lz_single D" (fst 'lzNamedAll))
+		(theorem F lzNamedI ((Y C H D N G class)) #"lz_single D /\ (lzTaken D N /\ lzEach Y C H D G) -> lz_named Y C H D N G" 'Lid)
 		(theorem F lzTakenOf ((D N class) (bound x set)) #"lzTaken D N -> (paLT x N <-> lzHasName D x)" (all-of '(x) 'Lid))
 		(theorem F lzEachOf ((Y C H D G class) (bound x t v set)) #"lzEach Y C H D G -> pr x (pr t v) e. D -> lz_nameIs Y C H G x t v" (all-of '(x t v) 'Lid))
 		(theorem F lzHasNameC ((D X Y class)) #"X = Y -> (lzHasName D X <-> lzHasName D Y)" (proof (by congr)))
@@ -178,11 +180,33 @@
 				(let ((known (fst (up 2))))
 					`(Lsyl (!! lzNameKept z) (iand (iand ,(snd known) (mpbird (Lsyl lzTakenAt ,(fst (fst known))) (Lsyl (lzHasNameI ,TV) ,(snd 'anr))))
 						(Lsyl lzEachAt (iand ,(snd (fst known)) ,(snd 'anr))))))))))))
+		(theorem F lzSetHere ((D N U class) (x u set)) #"x = N -> (pr x u e. yb_set D N U <-> u = U)"
+			`(bitrd (La1i skvSetAt) (ibid
+				(exp ,(el2 'anr `(exp ,(snd 'anr)) `(exp (sylc absurd ,(fst 'anr) ,(up 2)))))
+				(exp (orld (iand anl anr))))))
+		(theorem F lzSetThere ((D N U class) (x u set)) #"~ x = N -> (pr x u e. yb_set D N U <-> pr x u e. D)"
+			`(bitrd (La1i skvSetAt) (ibid
+				(exp ,(el2 'anr `(exp (sylc absurd ,(up 2) ,(fst 'anr))) `(exp ,(snd 'anr))))
+				(exp (orrd (iand anl anr))))))
+		(theorem F lzEqRight ((A B class) (u set)) #"A = B -> (u = A <-> u = B)" (proof (by congr)))
+		(def F local lzOne ((D X T V class) (dummy u set)) wff #"A. u (pr X u e. D <-> u = pr T V)")
+		(theorem F lzOneE ((D X T V class) (bound u set)) #"lzOne D X T V -> (pr X u e. D <-> u = pr T V)" (all-of '(u) 'Lid))
+		(theorem F lzOneI ((D X T V class) (bound u set)) #"A. u (pr X u e. D <-> u = pr T V) -> lzOne D X T V" 'Lid)
+		(define single-text #"A. x A. w (pr x w e. D -> E. t E. v lzOne D x t v)")
+		(theorem F lzSingleE ((D class) (bound x w t v set)) (str "lz_single D -> " single-text) 'Lid)
+		(theorem F lzSingleI ((D class) (bound x w t v set)) (str single-text " -> lz_single D") 'Lid)
+		(theorem F lzSingleSet ((D N T U class) (bound x w t v u set) (hT #"xSet T") (hU #"xSet U")) #"lz_single D -> lz_single (yb_set D N (pr T U))"
+			`(Lsyl (!! lzSingleI x w t v) (!! iald x (!! iald w (exp ,(split '(Lsyl (bi1i skvSetAt) anr)
+				(put-as 't 'hT (put-as 'v 'hU
+					`(Lsyl (!! lzOneI u) (!! iald u (bitrd (Lsyl lzSetHere ,(fst (at 3 1))) (Lsyl lzEqRight (opsSym ,(cong2 (at 3 2) (at 3 3)))))))))
+				(map-ex '(t v) `(Lmpd ,(snd 'anr) (Lsyl (!! eal w) (Lsyl (!! eal x) (Lsyl (!! lzSingleE x w t v) ,(up 2)))))
+					`(Lsyl (!! lzOneI u) (!! iald u (bitrd (Lsyl lzSetThere ,(fst (at 2 1))) (Lsyl (!! lzOneE u) anr)))))))))))
+		(theorem F lzSingleMore ((D N T U class) (hT #"xSet T") (hU #"xSet U")) #"lz_single D -> lz_single (yb_set D N (pr T U))" (named '(lzSingleSet hT hU)))
 		(theorem F pub lz_namedMore ((Y C H D N G E T U class) (hT #"xSet T") (hU #"xSet U"))
 			(flat #"((lz_named Y C H D N G /\ pNat N) /\ lz_keeps G E N) /\ lz_nameIs Y C H E N T U ->
 				lz_named Y C H (yb_set D N (pr T U)) (ms N) E")
 			(let ((named `(Lsyl lzNamedE ,(fst (fst 'anl)))))
-				`(Lsyl lzNamedI (iand
+				`(Lsyl lzNamedI (iand (Lsyl (lzSingleMore hT hU) (Lsyl lzNamedOnce ,(fst (fst 'anl)))) (iand
 					(Lsyl (!! lzTakenMore x v (xSetP hT hU)) (iand ,(snd (fst 'anl)) ,(fst named)))
-					(Lsyl (!! lzEachMore x t v hT hU) (iand (iand ,named ,(snd 'anl)) anr))))))
+					(Lsyl (!! lzEachMore x t v hT hU) (iand (iand ,named ,(snd 'anl)) anr)))))))
 		))
