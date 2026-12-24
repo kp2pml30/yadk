@@ -211,7 +211,8 @@
 		(theorem F acBodyGet ((b g j set)) #"yo_enters ac_prog b g j /\ (b = Tb1 u4 /\ yb_types g = ac_tGet) -> j = ac_get" (body-of 9))
 
 		# From the run of the body J0 to what `yl_does` says of the entry
-		(theorem F acFirstC ((P N X Q1 R K Z V L H M G J J2 class)) #"J = J2 -> (en_first P N X Q1 R K Z V L H M G J <-> en_first P N X Q1 R K Z V L H M G J2)" (proof (by congr)))
+		(theorem F acFirstC ((I T P R H M G J K B class)) #"J = K -> (skr_first I T P R H M G J B <-> skr_first I T P R H M G K B)" (proof (by congr)))
+		(theorem F acEnFirstC ((P N X Q1 R K Z V L H M G J J2 class)) #"J = J2 -> (en_first P N X Q1 R K Z V L H M G J <-> en_first P N X Q1 R K Z V L H M G J2)" (proof (by congr)))
 		(define CONC (str "~ run_ub " T " s /\\ A. x A. y (x = pr s l /\\ iterEdge x y (run_step " T ") -> yl_until " T " " K " (yl_answers " LO " " RJ " " K " c h m g (pr e u)) (pr e u) y)"))
 		(define ENDS (str "en_ends " T " (yl_answers " LO " " RJ " " K " c h m g (pr e u)) (pr s l)"))
 		(define BOTH (str "((" CONC ") /\\ " ENDS ")"))
@@ -219,7 +220,7 @@
 				(run #"Q -> en_first (yl_or P1 ac_prog) N X Q1 R K (yl_answers (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J ac_F) K c h m g (pr e u)) (pr e u) l h m g J0")
 				(jis #"Q -> j = J0") (hist #"Q -> pr (pr e u) l e. K") (sis #"Q -> s = yo_state h m g j"))
 			(str "Q -> " BOTH)
-			'(Lsyl (!! enFirst x y) (iand (mpbird (Lsyl acFirstC jis) run) (iand hist sis))))
+			'(Lsyl (!! enFirst x y) (iand (mpbird (Lsyl acEnFirstC jis) run) (iand hist sis))))
 		(define C0
 			(str "(((pr b (pr (yb_types g) c) e. ac_N /\\ (yl_fun g /\\ yo_enters ac_prog b g j)) /\\ (pr c (pr (yl_at h m g) e) e. " QJ " /\\ yl_ready " LO " " RJ " c (pr h m) g)) /\\ pr u l e. " K ") /\\ s = yo_state h m g j"))
 		(define two (vars 2))

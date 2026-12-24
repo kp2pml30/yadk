@@ -252,10 +252,10 @@
 		(theorem F pub levelAbove ((a set) (bound s r set)) #"E. s (lvLevel s /\ A. r (r es. a /\ lvLevel r -> r es. s))" 'lvAboveOf)
 
 		# Replacement by the least levels
-		(def F local lvOne ((D class) (dummy x z set)) wff #"E. x A. z (lvMin D z -> z =s x)")
-		(theorem F lvOneSome ((D class)) #"lvSome D -> lvOne D" (named '(!! eex x (Lsyl (!! iex x) (!! iald z (exp (Lsyl levelMinOne (iand anr anl))))))))
-		(theorem F lvOneNone ((D class)) #"~ lvSome D -> lvOne D" (named '(Lsyl (!! iex x) (!! iald z (exp (sylc absurd anl (Lsyl (!! iex z) anr)))))))
-		(theorem F lvOneOf ((D class)) #"lvOne D" '(cases lvOneSome lvOneNone))
+		(def F local lvUnit ((D class) (dummy x z set)) wff #"E. x A. z (lvMin D z -> z =s x)")
+		(theorem F lvOneSome ((D class)) #"lvSome D -> lvUnit D" (named '(!! eex x (Lsyl (!! iex x) (!! iald z (exp (Lsyl levelMinOne (iand anr anl))))))))
+		(theorem F lvOneNone ((D class)) #"~ lvSome D -> lvUnit D" (named '(Lsyl (!! iex x) (!! iald z (exp (sylc absurd anl (Lsyl (!! iex z) anr)))))))
+		(theorem F lvOneOf ((D class)) #"lvUnit D" '(cases lvOneSome lvOneNone))
 		(theorem F lvExIm ((bound y set) (p (wff y)) (q wff)) #"(E. y p -> q) -> A. y (p -> q)"
 			'(casesd (exp (Lsyl (!! iald y ax_1) (Lmpd anr anl))) (La1i (Lsyl (!! alimi y absurd) (bi2i alnex)))))
 		(def F local lvReach ((b s set) (dummy t set)) wff #"A. t (t es. b /\ lvLevel t -> t es. s)")
