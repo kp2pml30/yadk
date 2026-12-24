@@ -151,7 +151,7 @@
 								(λ (_ env) (to-two (cadr k) (+ two31 1) 'orld 'lzPairNum (pS (num 2) V V) `(Lsyl lzRowCons ,(at d 2)) '(2 3 6 7) env d (asks d) (world d) (reps d))))
 							(test ltu-op k d 5 env (λ (k yes? env d)
 								(if yes?
-									(count env d `(Lsyl lzNoLow (iand (iand ,(deeper (at d 2)) ,(deeper (at d 3))) anr)))
+									(count env d `(Lsyl lzNoLow (iand (iand ,(deeper (nat-i d)) (iand ,(deeper (at d 2)) ,(deeper (at d 3)))) anr)))
 									(test ltu-op k d 6 env (λ (k yes? env d)
 										(if yes?
 											(let ((five `(Lsyl lzFive (iand ,(nat-i d) (iand ,(at d 3) ,(at d 4))))))
