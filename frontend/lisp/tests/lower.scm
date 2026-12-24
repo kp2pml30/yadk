@@ -40,17 +40,16 @@
 		(define (lowered source)
 			(let ((q (lps-text (nats (string->bytes source))))) (if (eq? q 'None) 'unpushed (let ((r (lz-lower run (cadr q)))) (if (eq? r 'None) 'refused (cadr r))))))
 		(define (wrong source got want) (error "lower: differs:" (list source 'gets (list (car got) (bytes->string (cadr got)) (bytes->string (get (caddr got) 'err '()))) 'wants want)))
-		# `unpushed`, `refused`, `endless`, `gave-up` or `ended`
+		# `unpushed`, `refused`, `endless`, `gave-up`, `ended`, or `open`: it differs where `eq?` may answer either way
 		(define (try source world in chunk fail) (try-with (lowered source) source world in chunk fail))
 		(define (try-with p source world in chunk fail)
-			(begin
-				(if (symbol? p) p
-					(let ((want (expected (run-pushed (pushed (string->bytes source)) world fuel))))
-						(if (not want) 'endless
-							(let ((got (yo-run p in chunk plenty fail)))
-								(cond ((same? got want) 'ended) ((gave-up? got want) 'gave-up) (else (wrong source got want)))))))))
+			(if (symbol? p) p
+				(let* ((dialect (run-pushed (pushed (string->bytes source)) world fuel)) (want (expected dialect)))
+					(if (not want) 'endless
+						(let ((got (yo-run p in chunk plenty fail)))
+							(cond ((same? got want) 'ended) ((gave-up? got want) 'gave-up) ((caddr dialect) 'open) (else (wrong source got want))))))))
 		(define (calmly source) (try source calm '() 4096 0))
-		(define (tally results) (map (λ (k) (cons k (length (filter (λ (r) (eq? r k)) results)))) '(ended gave-up unpushed refused endless)))
+		(define (tally results) (map (λ (k) (cons k (length (filter (λ (r) (eq? r k)) results)))) '(ended gave-up open unpushed refused endless)))
 		(define (must k source r) (if (not (eq? r k)) (error "lower: not" (list k r source))))
 		# each of these has 1 end
 		(for-each (λ (c) (must (car c) (cadr c) (calmly (cadr c)))) ends)
