@@ -30,7 +30,7 @@
 		# -- The parts of the action
 
 		(theorem F lzValueSame ((Y C H X V U class)) #"V = U -> (lz_rep Y C H X V <-> lz_rep Y C H X U)" (proof (by congr)))
-		(theorem F lzPairParts ((v set) (bound a b set)) #"lz_aPair v -> E. a E. b v = lm_pair a b" 'Lid)
+		(theorem F lzActionPair ((v set) (bound a b set)) #"lz_aPair v -> E. a E. b v = lm_pair a b" 'Lid)
 		(theorem F lzTypedParts ((v set) (bound a b set)) #"lz_aTyped v -> E. a E. b v = lp_typed a b" 'Lid)
 		(theorem F lzPairLiteral () #"Tb1 u40000000 = pAdd u80000000 (pAdd (pMul u10 mz) u1)" (proof (by lia)))
 		(theorem F lzTypedWord () #"Tb1 (Tb1 (Tb1 u10000000)) = pAdd u80000000 (pAdd (pMul u10 mz) (Tb1 (Tb1 u1)))" (proof (by lia)))
@@ -169,7 +169,7 @@
 									(test-let k d (+ two31 1) (- (cadr k) 1) (λ (e) `(Lsyl lz_wordNat ,(at e du))) (kind-by 'lzPairIff 'lz_wordPair (λ (e) `(iand ,(rest e) ,(at e du)))) env
 										(λ (k yes? env d pair)
 											(if yes?
-												(uses '(u r) `(Lsyl (!! lzPairParts u r) ,(pair d)) (one-more k env (+ d 1) op?))
+												(uses '(u r) `(Lsyl (!! lzActionPair u r) ,(pair d)) (one-more k env (+ d 1) op?))
 												(wrong-count env d (op? d) `(Lsyl (!! lzUnpaired e w x n2 a2 e2 w2) (iand ,(of-one d) ,(pair d)))))))))))))))
 				(block (test-let (body-of 32) 1 17 1 nat-t (named-by 'lz_wordBind name) env0
 					(λ (k yes? env d bind)
@@ -225,7 +225,7 @@
 															(test-let k d (+ two31 1) (- (cadr k) 1) (word-at d) (kind-by 'lzPairIff 'lz_wordPair (λ (e) `(iand ,((value-at i-y) e) ,(at e d)))) env
 																(λ (k yes? env d pair)
 																	(if yes?
-																		(uses '(n b1) `(Lsyl (!! lzPairParts n b1) ,(pair d)) (carries k env (+ d 1) typed pure i-n i-t i-y i-k))
+																		(uses '(n b1) `(Lsyl (!! lzActionPair n b1) ,(pair d)) (carries k env (+ d 1) typed pure i-n i-t i-y i-k))
 																		(not-named env d typed `(iand ,(pure d) (orld ,(pair d))))))))))))))))))))))))
 				(block
 					(let ((k (body-of 31)))

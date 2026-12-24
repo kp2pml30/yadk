@@ -241,7 +241,7 @@
 						(iand ,(pth (up 2) 'anl) (iand
 							(Lsyl (!! lzPutDown k u w i)(iand ,(at 2 1) (iand (iand ,(pth (up 2) 'anr) ,(fst 'anr)) (Lsyl ,(part 'nn) ,(snd 'anr)))))
 							,(snd 'anr)))))))))
-		(theorem F lzPutE ((V I T P R H M J S class) (bound l f a n o x y z s g t h r m v j e d b i k u w q1 q2 q3 q4 q5 q6 c1 c2 c3 set) (hJ #"xSet J"))
+		(theorem F lzPuttingE((V I T P R H M J S class) (bound l f a n o x y z s g t h r m v j e d b i k u w q1 q2 q3 q4 q5 q6 c1 c2 c3 set) (hJ #"xSet J"))
 			(str static #" /\ lz_putting M S f g a n t h -> " run49)
 			(let ((nn `(Lsyl ,(part 'nn) anr)))
 				`(!! opsUse c3 (Lsyl abpD_natSet (Lsyl pSuccNat ,nn))
@@ -250,5 +250,5 @@
 							(Lsyl (!! lzPutInd ,@all-names c1 c2 hJ) (Lsyl anl anl))))))))
 		(theorem F pub lz_put ((V I T P R H M J S class) (bound l f a n o x y z s g t h set) (hJ #"xSet J"))
 			(str #"((lz_isPut l V P /\ skv_is P o (pr " to-text #" J)) /\ ((pNat f /\ paLT f u4) /\ lz_mayPut V P T s f S g)) /\ (lz_putAfter V I T P R H M J S f x y z s g /\ lz_putting M S f g a n t h) -> " run49)
-			`(Lsyl (!! lzPutE ,@all-names c1 c2 c3 hJ) (iand (iand anl (Lsyl anl anr)) (Lsyl anr anr))))
+			`(Lsyl (!! lzPuttingE,@all-names c1 c2 c3 hJ) (iand (iand anl (Lsyl anl anr)) (Lsyl anr anr))))
 		))

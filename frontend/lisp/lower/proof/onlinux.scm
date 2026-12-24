@@ -130,10 +130,10 @@
 			`(iand (Lsyl (lz_linuxMayPut ,(num 2)) (iand anl (Lsyl (!! lz_mayWriteErr s c g) anr)))
 				(!! iald h (exp (Lsyl (lz_exitsWith (xSetP ,(num 1) ,V) ,(num 1) (xPairNe ,(num 1))) (iand ,(pth 'anl 'anr 'anl) (Lsyl lz_told (Lsyl lz_linuxTells anr))))))))
 		(theorem F pub lz_linuxTell ((P M L class) (bound s c g set)) tell-text '(!! lzLinuxTellAt s c g h))
-		(theorem F lzFailAt ((M class) (s set) (bound c n set)) #"lz_mayFail M s -> bytes_seq c n -> pr s (pr (lm_err c) mz) e. M" (all-of '(c n) 'Lid))
+		(theorem F lzMayFailWith ((M class) (s set) (bound c n set)) #"lz_mayFail M s -> bytes_seq c n -> pr s (pr (lm_err c) mz) e. M" (all-of '(c n) 'Lid))
 		(theorem F lzLinuxCanTellAt ((P M class) (bound s g c n set)) #"lz_hasLinux P /\ lz_mayFail M s -> lz_canTell lz_linuxWrites P (lz_callStep lz_linuxCalls M) s"
 			`(!! iald g (!! iald c (!! iald n (exp (Lsyl (!! lz_linuxTell s c g)
-				(iand ,(fst 'anl) (iand (Lmpd anr (Lsyl (!! lzFailAt c n) ,(snd 'anl))) anr))))))))
+				(iand ,(fst 'anl) (iand (Lmpd anr (Lsyl (!! lzMayFailWith c n) ,(snd 'anl))) anr))))))))
 		(theorem F pub lz_linuxCanTell ((P M class) (bound s set)) #"lz_hasLinux P /\ lz_mayFail M s -> lz_canTell lz_linuxWrites P (lz_callStep lz_linuxCalls M) s"
 			'(!! lzLinuxCanTellAt s g c n))
 		))
