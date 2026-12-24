@@ -33,7 +33,7 @@
 		(define (types-text ts) (from1 (list-text type-text ts)))
 		(define op-names
 			'((bConst . "yb_const") (bEq . "yb_eq") (bLtu . "yb_ltu") (bZext . "yb_zext") (bTrunc . "yb_trunc") (bShl . "yb_shl") (bLshr . "yb_lshr")
-				(bAdd . "yb_add") (bSub . "yb_sub") (bLoad . "mem_raw_load") (bStore . "mem_raw_store") (bRead . "linux_amd64_read")
+				(bAdd . "yb_add") (bSub . "yb_sub") (bMul . "yb_mul") (bDivu . "yb_divu") (bRemu . "yb_remu") (bLoad . "mem_raw_load") (bStore . "mem_raw_store") (bRead . "linux_amd64_read")
 				(bWrite . "linux_amd64_write") (bMmap . "linux_amd64_mmap") (oAddr . "yb_addr") (oToAny . "yo_toAny") (oSame . "yo_eq")
 				(oGet . "yo_readSlot") (oSet . "yo_writeSlot") (oLoad . "yo_readOctets") (oStore . "yo_writeOctets")))
 		(define (op-text n f)
@@ -42,8 +42,8 @@
 					((eq? (car f) 'oB) (op-text n (cadr f)))
 					((eq? (car f) 'oCast) (call "yo_cast" (types-text (cadr f)) (number-text (caddr f))))
 					((not name) (error "blocks: this op is not known:" (list 'block n f)))
-					# the width of add, sub and shl is that of the operand
-					((memq (car f) '(bAdd bSub bShl)) (apply call (cons (cdr name) (map number-text (cddr f)))))
+					# the width of add, sub, mul and shl is that of the operand
+					((memq (car f) '(bAdd bSub bMul bShl)) (apply call (cons (cdr name) (map number-text (cddr f)))))
 					(else (apply call (cons (cdr name) (map number-text (cdr f))))))))
 		# K of block N, where PART is the pair of a body in it and the name of its definition, or #f
 		(define (body-text n k part)

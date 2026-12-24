@@ -106,12 +106,13 @@
 
 # -- The text of a module
 
-(define (join parts) (fold (λ (s x) (string-append s " " (if (number? x) (number->string x 10) x))) "" parts))
+(define (together l) (list->string (foldr (λ (s r) (append (string->list s) r)) '() l)))
+(define (join parts) (together (map (λ (x) (string-append " " (if (number? x) (number->string x 10) x))) parts)))
 (define (quoted octets)
 	(define (digit n) (list-ref '("0" "1" "2" "3" "4" "5" "6" "7" "8" "9" "a" "b" "c" "d" "e" "f") n))
 	(string-append "\"" (fold (λ (s x) (string-append s "\\" (digit (quotient x 16)) (digit (remainder x 16)))) "" octets) "\""))
 (define (text types imports ts n l exports elems codes)
-	(define (each f xs) (fold string-append "" (map f xs)))
+	(define (each f xs) (together (map f xs)))
 	(string-append "(module\n"
 		(each (λ (y) (string-append "(type (func (param" (join (car y)) ") (result" (join (cdr y)) ")))\n")) types)
 		(each (λ (m) (string-append "(import " (quoted (car m)) " " (quoted (cadr m)) " (func (type" (join (cddr m)) ")))\n")) imports)

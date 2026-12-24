@@ -7,13 +7,12 @@
 	(export sx-bw-image bw-image)
 	(begin
 		(define-sx sx-bw-image (sx-bw-select)
-			# -- What it takes: as the backend for amd64, but with the read and the write of WASIp1 for those of Linux,
-			# and without products and quotients
+			# -- What it takes: as the backend for amd64, but with the read and the write of WASIp1 for those of Linux
 
 			(define-fn (bw-fits-op (f BOp) (n Nat) (e (List Bind))) Bool
 				(match f
 					((or ('bFdRead y z w) ('bFdWrite y z w)) (bool-and (ab-name y) (bool-and (ab-name z) (ab-name w))))
-					((or ('bRead _ _ _) ('bWrite _ _ _) ('bMul _ _ _) ('bDivu _ _) ('bRemu _ _)) 'False)
+					((or ('bRead _ _ _) ('bWrite _ _ _)) 'False)
 					(_ (ab-fits-op f n e))))
 			(define-fn (bw-fits (t BTerm) (n Nat) (e (List Bind))) Bool
 				(match t

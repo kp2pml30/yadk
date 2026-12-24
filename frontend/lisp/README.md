@@ -91,7 +91,6 @@ Besides those of the specification:
 ## Missing
 
 - `define-library` and `import`
-- The expander can't compile itself yet: besides those 2 it needs `string->symbol`, `symbol->string` and the compiled `*`
-- The compiled `*`, `quotient` and `remainder` give up, and so does every result of more than 30 bits. The library prints integers
-  without them
+- The expander can't compile itself yet: besides those 2 it needs `string->symbol` and `symbol->string`
+- Every compiled result of more than 30 bits gives up
 - The reader of `push/` refuses names with dots or octets outside of ASCII, which the expander lets through

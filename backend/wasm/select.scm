@@ -69,13 +69,16 @@
 					(('bTrunc n y) (bw-get y (bw-mask n (bw-set x k))))
 					(('bShl n j y) (bw-shift 'wShl n j y x k))
 					(('bLshr j y) (bw-shift 'wShr 64 j y x k))
+					(('bMul n y z) (bw-alu 'wMul n y z x k))
+					(('bDivu y z) (bw-alu 'wDivu 64 y z x k))
+					(('bRemu y z) (bw-alu 'wRemu 64 y z x k))
 					(('bLoad y j) (bw-low y `(wThen ,(match j ((or 'Z ('B1 _)) 'wLoad8) (_ 'wLoad)) ,(bw-set x k))))
 					(('bStore y j v) (bw-low y (bw-get v `(wThen ,(match j ((or 'Z ('B1 _)) 'wStore8) (_ 'wStore)) ,k))))
 					(('bFdRead h p l) (bw-io 0 h p l x k))
 					(('bFdWrite h p l) (bw-io 1 h p l x k))
 					(('bMmap n) (bw-grow n x k))
 					# `bForget` does nothing, the others are refused
-					((or ('bForget _ _) ('bRead _ _ _) ('bWrite _ _ _) ('bMul _ _ _) ('bDivu _ _) ('bRemu _ _)) k)))
+					((or ('bForget _ _) ('bRead _ _ _) ('bWrite _ _ _)) k)))
 
 			# -- Bodies
 

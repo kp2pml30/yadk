@@ -9,6 +9,7 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "lower-wasm: $*" >&2; exit 1; }
 "$lisp" -I elab -I . backend/wasm/tests/hello.scm "$dir"
+chmod +x "$dir/arithmetic.elf"
 "$lisp" -I elab/tests -I elab -I . backend/wasm/tests/decode.scm "$dir"/*.wasm
 "$lisp" -I elab -I . frontend/lisp/tests/lower-wasm.scm "$dir"
 seq 40000 >"$dir/in"
@@ -22,6 +23,13 @@ as() { head -c "$1" /dev/zero | tr '\0' A; }
 ends hello 0 && [[ $(<"$dir/out") == hello ]] || fail "hello: other output"
 ends seven 7
 ends copy 0 && cmp "$dir/in" "$dir/out"
+ends arithmetic 7
+got=0
+"$dir/arithmetic.elf" || got=$?
+[[ $got == 7 ]] || fail "arithmetic.elf: exit $got"
+for op in divu remu; do
+	ends "$op-by-0" 134 && grep -q 'integer divide by zero' "$dir/err" || fail "$op-by-0: another trap"
+done
 # the last octet written to nearly 4 GiB; no memory for all of them
 ends grow 7
 ends too-much 2
@@ -43,4 +51,4 @@ for size in 65536 65537 200000; do
 	ends "$n" 0 && as "$size" | cmp - "$dir/out"
 	n=$((n + 1))
 done
-echo "lower-wasm: $n programs of the Lisp and 6 of the bottom subset: OK"
+echo "lower-wasm: $n programs of the Lisp and 9 of the bottom subset: OK"
