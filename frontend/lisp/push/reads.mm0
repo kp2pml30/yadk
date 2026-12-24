@@ -1,0 +1,6 @@
+import "dec.mm0";
+import "export/read.mm0";
+import "../../../backend/amd64-bootstrap/proof/sx/oct.mm0";
+--| The reader: what it takes, it takes as the grammar does
+theorem lph_read (I D: class): $ sx_isList abs_byte I -> lps_read I = sx_Some D ->
+  sx_isLDatum D /\ lr_reads (sxd_bytes I) (lpd_datum D) $;
