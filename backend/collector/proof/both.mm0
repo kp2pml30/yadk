@@ -1,0 +1,15 @@
+import "turns.mm0";
+--| A store of the collector as one of the output, to the window of `N` at `D` or outside the first page
+theorem cgm_bothStore (M W B D N Q X: class) (u w v: set) {z: set}: $ cgm_both M W B D N u w ->
+  (pNat B /\ (pNat D /\ pNat N)) /\ (pNat Q /\ (obl_within Q u8 D N \/ cgc_off Q u8 B (pAdd B u10000))) -> mem_raw_storeRel w Q u8 X v ->
+  E. z (mem_raw_storeRel u Q u8 X z /\ cgm_both M W B D N z v) $;
+theorem cgm_storeSome (Q X: class) (w: set) {z: set}: $ pNat Q /\ mem_raw_readable w Q u8 -> yb_bits u40 X -> E. z mem_raw_storeRel w Q u8 X z $;
+--| What is sent stays so: after a store elsewhere, and with more copies
+theorem cgm_sentStore (U L F D Z N Q X U2: class): $ cgc_sent U L F D Z N /\ cgc_fills Z N ->
+  ((pNat D /\ pNat N) /\ pNat Q) /\ obl_clear D (pMul u8 N) Q u8 -> mem_raw_storeRel U Q u8 X U2 -> cgc_sent U2 L F D Z N $;
+theorem cgm_sentMore (U L F K D Z N: class): $ cgc_sent U L F D Z N /\ obl_more F K -> cgc_sent U L K D Z N $;
+--| The page and the halves
+theorem cgm_pageOff (B O P T E Q: class): $ cgm_sides B O P T E -> obl_within Q u8 B u10000 -> cgc_off Q u8 O P /\ cgc_off Q u8 T E $;
+theorem cgm_offPage (B O P T E Q: class): $ cgm_sides B O P T E -> pNat Q /\ (~ paLT Q O \/ ~ paLT Q T) -> cgc_off Q u8 B (pAdd B u10000) $;
+--| A word in a window that can be read
+theorem cgm_readIn (M Q N A: class): $ mem_raw_readable M Q N /\ (pNat Q /\ pNat N) -> obl_within A u8 Q N -> mem_raw_readable M A u8 $;
