@@ -1,0 +1,40 @@
+import "../../amd64-bootstrap/proof/sx/fop.mm0";
+import "toeqs.mm0";
+import "memop.mm0";
+--| The names of `H` have their values by the places `Q`, and the process has the bottom's memory `M`
+def abl_now (N V Ls Q H M R K: class): wff = $ (abl_known Ls Q R K H /\ abl_words Q R) /\ abl_mem N V M R K $;
+--| The code behind an op comes to `X` from every such process
+def abl_cont (N X V E Ls T Q H M: class) {.r .k: set}: wff = $ A. r A. k (abl_now N V Ls Q H M r k -> abl_does N X V E Ls T sx_Nil r k) $;
+theorem abl_contAt (N X V E Ls T Q H M: class) (r k: set) {s m: set}: $ abl_cont N X V E Ls T Q H M /\ abl_now N V Ls Q H M r k -> abl_does N X V E Ls T sx_Nil r k $;
+theorem abl_contTo (N X V E Ls T Q P H A W U O M: class): $ abl_cont N X V E Ls T Q (yb_set H A W) O /\ ((W = U /\ O = M) /\ Q = P) ->
+  abl_cont N X V E Ls T P (yb_set H A U) M $;
+--| What is known at the op `F` of `let A = F`, whose names have the widths `D`, in a program of `Z` blocks
+def abl_atOp (N V Ls S A Z D H M F R K: class): wff = $ ((abl_regsOk S /\ abl_now N V Ls (sx_arg1 S) H M R K) /\ (sx_isNat A /\ paLT (natv A) u1000)) /\
+  ((sx_isList sxt_Bind D /\ abl_widths D H) /\ ab_fits_op F Z D = sx_True) $;
+theorem abl_bitsWord (N X: class) {d: set}: $ yb_bits N X -> x_word X $;
+theorem abl_bvIs (N: class) (w: set) {n: set}: $ pNat N /\ yb_bv w = yb_bv N -> w = N $;
+theorem abl_widthAt (D H Y T V: class) {y t v n: set}: $ abl_widths D H /\ ((sx_isNat Y /\ (xSet T /\ xSet V)) /\ yb_at H (natv Y) T V) ->
+  paLT mz (natv (ab_width D Y)) -> T = yb_bv (natv (ab_width D Y)) $;
+theorem abl_widthIs (D H I Y: class) (w a: set): $ ((sx_isNat I /\ sx_isNat Y) /\ (sx_isList sxt_Bind D /\ abl_widths D H)) /\
+  (ab_as I D Y = sx_True /\ yb_at H (natv Y) (yb_bv w) a) -> w = natv I $;
+theorem abl_readyHas (N V Ls E D H M R K Y T W: class): $ abl_ready N V Ls E D H M R K /\ ((sx_isNat Y /\ (xSet T /\ xSet W)) /\ yb_at H (natv Y) T W) ->
+  abl_has Ls E R K Y W $;
+theorem abl_readyClear (N V Ls E D H M R K: class): $ abl_ready N V Ls E D H M R K -> abl_clear E D $;
+--| An op whose result `U` comes to the next register
+theorem abl_letStep (G: wff) (N X V E Ls T S F A H M C U: class) (r k: set) {s m: set}
+  (ho: $ G -> bl_op S F = bl_let S F $) (ha: $ G -> bl_after S A F = bl_take S A $)
+  (hr: $ G -> (abl_regsOk S /\ abl_now N V Ls (sx_arg1 S) H M r k) /\ (sx_isNat A /\ paLT (natv A) u1000) $)
+  (hu: $ G -> xSet C /\ x_word U $)
+  (hc: $ G -> abl_cont N X V E Ls T (sx_arg1 (bl_after S A F)) (yb_set H (natv A) (pr C U)) M $)
+  (hx: $ G /\ (abl_ready N V Ls (abl_left S) (abl_next S) H M r m /\
+    A. s (abl_spare (natv (abl_next S)) r s /\ x_reg s (natv (abl_next S)) = U -> abl_does N X V E Ls T sx_Nil s m)) ->
+    abl_does N X V E Ls T (bl_to (abl_left S) (abl_next S) F) r m $):
+  $ G -> abl_does N X V E Ls T (bl_op S F) r k $;
+--| An op without code, whose result is known to be `P`
+theorem abl_setStep (G: wff) (N X V E Ls T S F A H M C U P: class) (r k: set)
+  (ho: $ G -> bl_op S F = sx_Nil $) (ha: $ G -> bl_after S A F = bl_set S A P $)
+  (hr: $ G -> (abl_regsOk S /\ abl_now N V Ls (sx_arg1 S) H M r k) /\ (sx_isNat A /\ paLT (natv A) u1000) $)
+  (hu: $ G -> xSet C /\ x_word U $)
+  (hp: $ G -> (sx_isPlace P /\ ~ sx_head P = sym_pReg) /\ abl_held P Ls r k A U $)
+  (hc: $ G -> abl_cont N X V E Ls T (sx_arg1 (bl_after S A F)) (yb_set H (natv A) (pr C U)) M $):
+  $ G -> abl_does N X V E Ls T (bl_op S F) r k $;
