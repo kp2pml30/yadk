@@ -1,0 +1,4 @@
+import "ops.mm0";
+import "../word/lia.mm0";
+--| What is left after `K` elements is the slice from there to the end
+theorem seq_dropSlice (S N K M V: class) {t i b j: set}: $ (seq_of S N V /\ (pNat K /\ pNat M)) /\ pAdd K M = N -> seq_drop S K = bytes_slice S K M $;
