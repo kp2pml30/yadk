@@ -25,7 +25,7 @@
 				(uses '(g) `(Lsyl (!! skmGap g) (iand (iand (sylc pAddNat ,(pth 'anl 'anl) (Lsyl lzSizeNat ,(size 0))) (Lsyl bytes_nat ,(pth 'anr 'anl))) ,(pth 'anl 'anr)))
 					`(mpbird (Lsyl xSeqC ,(put 1 'anr 'anr)) (Lsyl (bi2i seq_bytes)
 						(Lmpd ,(snd 'anr) (Lmpd (Lsyl indNatCv ,(fst 'anr)) (Lmpd ,(pth (up 1) 'anl 'anl)
-							(Lmpd (Lsyl (bi1i seq_bytes) (Lsyl (!! lzWordSeq y) (iand ,(size 1) ,(put 1 'anr 'anl))))
+							(Lmpd (Lsyl (bi1i seq_bytes) (Lsyl (!! lzStoredSeq y) (iand ,(size 1) ,(put 1 'anr 'anl))))
 								(Lsyl seq_writeSeq (Lsyl (bi1i seq_bytes) ,(pth (up 1) 'anr 'anl))))))))))))
 		(theorem F lzReadIn ((E A K B class)) #"(pNat A /\ pNat K) /\ (bytes_seq E B /\ ~ paLT B (pAdd A K)) -> mem_raw_readable E A K"
 			`(Lmpd (Lsyl skmNotOver (iand anl (iand (Lsyl bytes_nat ,(pth 'anr 'anl)) ,(pth 'anr 'anr))))
