@@ -41,7 +41,7 @@
 		(def F local lpt_goOn ((P T B D V class) (dummy j set)) wff #"E. j (ll_enters P B (ll_resume D V) j /\ T = ll_run (ll_resume D V) j)")
 		(theorem F lptGoOnOut ((Q P class) (s e t v b d set))
 			#"s = lm_rt (lm_one v) (pr b d) /\ ll_go Q P s e t -> e = mz /\ lpt_goOn P t b d v" step)
-		(def F local lpt_goes ((P T U V class) (dummy b d j set)) wff #"E. b E. d (U = pr b d /\ E. j (ll_enters P b (ll_resume d V) j /\ T = ll_run (ll_resume d V) j))")
+		(def F local lpt_goes ((P T U V class) (dummy b d j set)) wff #"E. b E. d E. j (U = pr b d /\ (ll_enters P b (ll_resume d V) j /\ T = ll_run (ll_resume d V) j))")
 		(theorem F lptGoesOut ((Q P class) (s e t v u set)) #"s = lm_rt (lm_one v) u /\ ll_go Q P s e t -> e = mz /\ lpt_goes P t u v" step)
 		(theorem F lptGoOnIn ((Q P class) (s e t v b d j set))
 			#"(s = lm_rt (lm_one v) (pr b d) /\ e = mz) /\ (ll_enters P b (ll_resume d v) j /\ t = ll_run (ll_resume d v) j) -> ll_go Q P s e t" step)
