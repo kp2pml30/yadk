@@ -73,20 +73,20 @@
 			'(:steps (by decide lpm_names lpm_cont lpm_waits lpg_spine lpg_expr (same lpcNamesC lpcContC lpcWaitsC lpcSpineC lpoExprC))))
 		(theorem F lqcEntersSame ((P D class) (b j k set) (hd #"xSet D")) #"lpg_only P /\ (ll_enters P b D j /\ ll_enters P b D k) -> j = k"
 			(let ((typed (λ (p) `(sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,(sym 'anr) ,refl)) ,p))))
-				`(!! opsUse t1 (La1i (lpaTypesSet hd)) (Lmpd (iand ,(typed (fst (snd (up 1)))) ,(typed (snd (snd (up 1))))) (Lsyl lpaBodySets ,(fst (up 1)))))))
+				`(!! opsUse t1 (La1i (lpaTypesSet hd)) (Lmpd (iand ,(typed (snd (fst (snd (up 1))))) ,(typed (snd (snd (snd (up 1)))))) (Lsyl lpaBodySets ,(fst (up 1)))))))
 
 		# -- The call
 		(def F local lqcTakes ((Q N C G class) (dummy h set)) wff #"E. h lm_binds Q C G h")
 		(def F local lqcAr ((Q N A G class)) wff #"ll_drop A N lm_nil <-> lqcTakes Q N A G")
 		(theorem F lqcArC ((Q N A B G H class)) #"A = B /\ G = H -> (lqcAr Q N A G <-> lqcAr Q N B H)" (proof (by congr)))
 		(theorem F lqcArity ((Q N class) (a g set)) #"lpg_arity Q N -> lqcAr Q N a g" (use-all '(a1 g1) '(a g) 'lqcArC))
-		(def F local lqcGoodBody ((P M B E S class) (dummy j set)) wff #"E. j (pr B (pr lpd_body j) e. P /\ lpg_expr P M E S mz u1 u2 j)")
+		(def F local lqcGoodBody ((P M B E S class) (dummy j set)) wff #"E. j (lpg_block P B lpd_body j /\ lpg_expr P M E S mz u1 u2 j)")
 		(theorem F lqcGood ((P M class) (b n q e s set)) #"lpg_lambdas P M /\ lpr_only M b (lpr_lambda n q e s) -> lpg_arity q n /\ lqcGoodBody P M b e (lpr_args q s)"
 			'lpoGoodAt)
 		(theorem F lqcEntryC ((G H K class)) #"G = H -> ll_entry G K = ll_entry H K" (proof (by congr)))
 		(define closure (str #"(lpg_only P /\ lpg_lambdas P M) /\ (((v = lm_clo n b r g /\ lpr_value M v w) /\ lpr_value M a c) /\ lpm_cont P M u k)"))
-		(theorem F lqcCall ((Q P M class) (v w n b r g a c u k t set))
-			(str closure #" /\ lpt_enter P t n b r g a u -> lpkMeets Q P M (lm_ap w c k) t")
+		(theorem F lqcCall ((Q O P M class) (v w n b r g a c u k t set))
+			(str closure #" /\ lpt_enter P t n b r g a u -> lpkMeets Q O P M (lm_ap w c k) t")
 			(let* ((held (snd 'anl)) (value (fst (fst held))) (args (snd (fst held))) (cont (snd held)))
 				(open 'anr
 					(list '(h1 j1)

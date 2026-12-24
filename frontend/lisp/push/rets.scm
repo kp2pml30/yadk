@@ -26,15 +26,15 @@
 			(proof (by congr)))
 		(theorem F lpaGoesTypes ((P B D F J class) (v set)) #"lpm_goesOn P B D F J -> yb_types (ll_resume D v) = lpg_rest F /\ xSet (ll_resume D v)"
 			(inst '(v1) '(v) 'anr (λ (p) `(mpbid (Lsyl lpaTypesC anr) ,p))))
-		(theorem F lpaGoesIn ((P B D F J class)) #"lpm_goesOn P B D F J -> pr B (pr (lpg_rest F) J) e. P /\ (lpm_new D mz /\ paLT mz F)" (with-dummies (d1) 'anl))
+		(theorem F lpaGoesIn ((P B D F J class)) #"lpm_goesOn P B D F J -> lpg_block P B (lpg_rest F) J /\ (lpm_new D mz /\ paLT mz F)" (with-dummies (d1) 'anl))
 		(theorem F lpaBody ((P D F J class) (b v j set) (hj #"xSet J"))
 			#"lpg_only P /\ (lpm_goesOn P b D F J /\ ll_enters P b (ll_resume D v) j) -> j = J"
 			(let ((types `(Lsyl lpaGoesTypes ,(fst 'anr)))
 					(body (λ (t j p) `(sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,t ,j)) ,p))))
 				`(!! opsUse t1 (Lsyl lpaTypesSet ,(snd types)) (!! opsUse j1 (La1i hj)
 					,(tr
-						`(Lmpd (iand ,(body (sym (at 2 1)) refl (snd (snd (up 2))))
-								,(body (tr (sym (fst (downs 2 types))) (sym (at 2 1))) (sym (at 2 2)) (fst `(Lsyl lpaGoesIn ,(fst (snd (up 2)))))))
+						`(Lmpd (iand ,(body (sym (at 2 1)) refl (snd (snd (snd (up 2)))))
+								,(body (tr (sym (fst (downs 2 types))) (sym (at 2 1))) (sym (at 2 2)) (snd (fst `(Lsyl lpaGoesIn ,(fst (snd (up 2))))))))
 							(Lsyl lpaBodySets ,(fst (up 2))))
 						'anr)))))
 
@@ -78,6 +78,15 @@
 										(mpbird (Lsyl lpcSpineC (iand ,refl (iand ,refl (iand ,refl (iand ,refl (iand ,refl (iand ,(at 3 1) ,refl)))))))
 											,(downs 3 (snd (snd held)))))
 									anr)))))))))
+
+		# -- The 2nd of a `#seq`: the value is lost
+		(theorem F lpaDoesNext ((P M D J t class) (s u h k e set))
+			#"(lpm_names M D s u1 u2 (Tb1 u1) u h /\ lpm_cont P M u k) /\ (lpg_expr P M e s u1 u2 (Tb1 u1) J /\ t = lm_ev e h k) -> lpm_does P M D J t"
+			`(:steps (by decide ,@contents)))
+		(theorem F lpaSeq ((P M D t class) (b u k j e s h v set))
+			#"((lpm_goesOn P b D (Tb1 u1) j /\ (lpm_names M D s u1 u2 (Tb1 u1) u h /\ lpg_expr P M e s u1 u2 (Tb1 u1) j)) /\ lpm_cont P M u k) /\ t = lm_ev e h k -> lpm_does P M (ll_resume D v) j t"
+			(let* ((held '(Lsyl anl anl)) (in (snd `(Lsyl lpaGoesIn ,(fst held)))))
+				`(Lsyl lpaDoesNext (iand (iand (Lsyl lpaNames (iand ,(fst (snd held)) ,in)) ,(snd 'anl)) (iand ,(snd (snd held)) anr)))))
 
 		# -- An arm of an `if`: 3 is the bit
 		(theorem F lpaMore ((M D V class) (s u h set)) #"lpm_names M D s u1 u2 (Tb1 u1) u h -> lpm_names M (yb_set D (Tb1 u1) V) s u1 u2 u4 u h"

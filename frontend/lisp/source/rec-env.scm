@@ -5,13 +5,22 @@
 		(core mm1)
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset)
-		(prefix (only (frontend lisp source example) F) frontend/lisp/source/example:))
+		(prefix (only (frontend lisp source steps) F) frontend/lisp/source/steps:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/source/rec-env"))
-		(import-unit F frontend/lisp/source/example:F)
+		(import-unit F frontend/lisp/source/steps:F)
 		(define (the x h) (list 'the x h))
 		(define (closed p) `(ax_mp tru ,p))
+		(theorem F lmSetEq ((A B class) (h #"A = B") (hb #"xSet B")) #"xSet A"
+			`(ax_mp tru (!! opsUse x (La1i hb) (!! xPut y xSetS ,(tr 'anr (tr (snd (up 1)) '(La1i (ax_mp h Teqcom))))))))
+		(theorem F lmRecNil () #"lm_recEnv mz mz = mz"
+			(with-dummies (d1) `(ax_mp
+				(!! ax_gen t (ax_mp tru (binthd
+					(La1i (mt (bi1i (!! relationBit x v)) (!! nexi x (!! nexi v
+						(mt (Lsyl (eori (!! eex q (!! eex b (Lsyl xNone (iand ,refl anl)))) (Lsyl xNone (iand ,refl anr))) anr) ,(ne 0 1))))))
+					(La1i mNoBits))))
+				(bi2i (!! df_cleq t)))))
 		# `lm_recEnv R G`, S being the definitions that are looked at yet
 		(def F local lmrPartP ((S R G class) (x v set) (dummy q b p set)) wff
 			#"E. q E. b (pr x (pr q b) e. S /\ v = lm_clo q b R G) \/ ~ E. p pr x p e. S /\ pr x v e. G")

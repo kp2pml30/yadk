@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (frontend lisp source primitives) flat)
+		(only (frontend lisp source machine) flat)
 		(prefix (only (frontend lisp push relate) F) frontend/lisp/push/relate:))
 	(export F rule)
 	(begin
@@ -25,6 +25,7 @@
 			(flat #"relationClass i y (y = pr mz (pr (yb_set (yb_set mz u1 G) u2 K) (pr (Tb1 u1) mz)) \/
 				E. l E. x E. a E. n E. r (pr l (pr a (pr n r)) e. i /\ y = pr (pr l x) (pr (yb_set a n x) (pr (ms n) (pr r n)))))"))
 		(def F lpg_saves ((G K L A N R class)) wff #"sx_ind (lpg_savesRule G K) (pr L (pr A (pr N R)))")
+		(def F lpg_block ((P B T J class)) wff #"pNat B /\ pr B (pr T J) e. P")
 		(def F lpg_rest ((N class) (dummy i t set)) class
 			(flat #"relationClass i t (((i = mz /\ t = ll_value) \/ (i = u1 /\ t = ll_env)) \/
 				((i = u2 /\ t = ll_cont) \/ ((pNat i /\ (paLT u2 i /\ paLT i N)) /\ t = ll_value)))"))
@@ -37,18 +38,20 @@
 				E. a E. b E. c E. s E. g E. k E. f E. o E. j E. h ((lpg_op M s a g o /\ (lpg_isE b s g k (ms (ms f)) j e. i /\ lpg_isE c s g k (ms (ms f)) h e. i)) /\
 					y = lpg_isE (lm_if a b c) s g k f (yb_let f o (lpg_choose f (ms f) j h))) \/
 				E. a E. b E. c E. s E. g E. k E. f E. n E. j E. h E. m ((lpg_isE a s g f (ms f) m e. i /\
-						(pr n (pr (lpg_rest (Tb1 u1)) (lpg_choose mz (Tb1 u1) j h)) e. P /\ (lpg_isE b s u1 u2 u4 j e. i /\ lpg_isE c s u1 u2 u4 h e. i))) /\
+						(lpg_block P n (lpg_rest (Tb1 u1)) (lpg_choose mz (Tb1 u1) j h) /\ (lpg_isE b s u1 u2 u4 j e. i /\ lpg_isE c s u1 u2 u4 h e. i))) /\
 					y = lpg_isE (lm_if a b c) s g k f (yb_let f (ll_frame n (yb_set (yb_set mz u1 g) u2 k)) m)) \/
+				E. a E. b E. s E. g E. k E. f E. o E. j ((lpg_op M s a g o /\ lpg_isE b s g k (ms f) j e. i) /\
+					y = lpg_isE (lm_seq a b) s g k f (yb_let f o j)) \/
+				E. a E. b E. s E. g E. k E. f E. n E. j E. m ((lpg_isE a s g f (ms f) m e. i /\
+						(lpg_block P n (lpg_rest (Tb1 u1)) j /\ lpg_isE b s u1 u2 (Tb1 u1) j e. i)) /\
+					y = lpg_isE (lm_seq a b) s g k f (yb_let f (ll_frame n (yb_set (yb_set mz u1 g) u2 k)) m)) \/
 				E. e E. s E. g E. k E. f E. r E. t E. j ((lpg_group M s r t /\ lpg_isE e (lpr_group r t s) f k (ms f) j e. i) /\
 					y = lpg_isE (lm_rec t e) s g k f (yb_let f (ll_rec r g) j)) \/
 				E. s E. g E. k E. f E. l E. h E. r (lpg_order l mz (pr h r) /\ y = lpg_isA lm_end s g k f l (ll_apply h r k)) \/
 				E. e E. a E. s E. g E. k E. f E. l E. o E. j ((lpg_op M s e g o /\ lpg_isA a s g k (ms f) (pr l f) j e. i) /\
 					y = lpg_isA (lm_arg e a) s g k f l (yb_let f o j)) \/
-				E. e E. a E. s E. g E. k E. f E. l E. o E. j E. r E. t ((lpg_group M s r t /\
-						(lpg_op M (lpr_group r t s) e f o /\ lpg_isA a s g k (ms (ms f)) (pr l (ms f)) j e. i)) /\
-					y = lpg_isA (lm_arg (lm_rec t e) a) s g k f l (yb_let f (ll_rec r g) (yb_let (ms f) o j))) \/
 				E. e E. a E. s E. g E. k E. f E. l E. j E. m E. n E. p E. q E. r ((lpg_isE e s g f (ms f) m e. i /\ (lpg_saves g k l p q r /\
-						(pr n (pr (lpg_rest q) j) e. P /\ lpg_isA a s u1 u2 q (pr r mz) j e. i))) /\
+						(lpg_block P n (lpg_rest q) j /\ lpg_isA a s u1 u2 q (pr r mz) j e. i))) /\
 					y = lpg_isA (lm_arg e a) s g k f l (yb_let f (ll_frame n p) m))"))
 		(def F lpg_rule ((P M class) (dummy i y a b c e f g h j k l m n o p q r s t set)) class (string-append "relationClass i y (" rule ")"))
 		(def F lpg_expr ((P M E S G K F J class)) wff #"sx_ind (lpg_rule P M) (lpg_isE E S G K F J)")
@@ -56,7 +59,6 @@
 		(def F lpg_only ((P class) (dummy b x y set)) wff #"A. b A. x A. y (pr b x e. P /\ pr b y e. P -> x = y)")
 		(def F lpg_lambdas ((P M class) (dummy b u n q e s j set)) wff
 			(flat #"A. b A. u (pr b u e. M -> lpr_only M b u /\ E. n E. q E. e E. s E. j ((u = lpr_lambda n q e s /\ lpg_arity q n) /\
-				(pr b (pr lpd_body j) e. P /\ lpg_expr P M e (lpr_args q s) mz u1 u2 j)))"))
+				(lpg_block P b lpd_body j /\ lpg_expr P M e (lpr_args q s) mz u1 u2 j)))"))
 		(def F lpg_program ((P E class) (dummy m j set)) wff
-			(flat #"lpg_only P /\ E. m (lpg_lambdas P m /\ E. j (pr mz (pr lpd_body j) e. P /\
-				lpg_expr P m E (lpr_args (lm_qArg mz lm_qEnd) mz) mz u1 u2 j))"))))
+			#"lpg_only P /\ E. m (lpg_lambdas P m /\ E. j (lpg_block P mz lpd_body j /\ lpg_expr P m E mz mz u1 u2 j))")))

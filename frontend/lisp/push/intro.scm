@@ -32,6 +32,10 @@
 			#"((((mz = mz /\ x = lpr_isV a c) /\ z = lpr_isV b d) /\ y = lpr_isV (lm_pair a b) (lm_pair c d)) /\ x es. i) /\ z es. i -> lprStep M i y" step)
 		(theorem F lpiPair ((M class) (a b c d set)) #"lpr_value M a c /\ lpr_value M b d -> lpr_value M (lm_pair a b) (lm_pair c d)"
 			(close-2 'lprAt 'lpiPairStep '(0 (2 a . b) 2 c . d) refl 'anl 'anr))
+		(theorem F lpiTypedStep ((M class) (n a c x z y i set))
+			#"((((mz = mz /\ x = lpr_isV a c) /\ z = lpr_isV a c) /\ y = lpr_isV (lp_typed (lp_sym n) a) (lp_typed (lp_sym n) c)) /\ x es. i) /\ z es. i -> lprStep M i y" step)
+		(theorem F lpiTyped ((M class) (n a c set)) #"lpr_value M a c -> lpr_value M (lp_typed (lp_sym n) a) (lp_typed (lp_sym n) c)"
+			(close-1 'lprAt 'lpiTypedStep '(0 (11 (10 . n) . a) 11 (10 . n) . c) refl 'Lid))
 		(theorem F lpiCloStep ((M class) (n b g q e s h x z y i set))
 			#"((((lpr_only M b (lpr_lambda n q e s) /\ x = lpr_isG s g h) /\ z = lpr_isG s g h) /\ y = lpr_isV (lm_clo n b mz g) (lm_clo q e mz h)) /\ x es. i) /\ z es. i -> lprStep M i y"
 			step)

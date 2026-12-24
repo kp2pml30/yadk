@@ -6,7 +6,7 @@
 		(frontend sx text terms)
 		(only (frontend sx source tac) inst tset)
 		(only (frontend lisp source once) same-in)
-		(only (frontend lisp source primitives) flat)
+		(only (frontend lisp source machine) flat)
 		(prefix (only (frontend sx source dec-example) F) frontend/sx/source/dec-example:)
 		(prefix (only (frontend lisp push intro) F) frontend/lisp/push/intro:))
 	(export F use-all)
@@ -38,8 +38,8 @@
 			(let ((type (λ (k) `(xSetP ,(num-set k) ,(num-set 0)))))
 				`(ax_mp tru ,(tr `(La1i (lpoTypesSet ,(type 5) hk))
 					(tr `(Lsyl smSetC (iand (iand (La1i (lpoTypesOne ,(type 4) hg)) ,refl) ,refl)) (sym '(La1i srxTwo)))))))
-		(theorem F lpoEnters ((P G K class) (b j set) (hg #"xSet G") (hk #"xSet K")) #"pr b (pr lpd_body j) e. P -> ll_enters P b (ll_entry G K) j"
-			`(sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,(sym '(La1i (lpoEntryTypes hg hk))) ,refl)) Lid))
+		(theorem F lpoEnters ((P G K class) (b j set) (hg #"xSet G") (hk #"xSet K")) #"lpg_block P b lpd_body j -> ll_enters P b (ll_entry G K) j"
+			`(iand anl (sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,(sym '(La1i (lpoEntryTypes hg hk))) ,refl)) anr)))
 
 		# -- The theorem CONGR for sets TS in place of the NAMES
 		(define (use-all names ts congr)
@@ -102,11 +102,11 @@
 
 		# -- The block of a lambda is in the program
 		(def F local lpoBlock ((P B class) (dummy k set)) wff #"E. k ll_enters P B (ll_entry mz mz) k")
-		(theorem F lpoBlockIn ((P class) (b j set)) #"pr b (pr lpd_body j) e. P -> lpoBlock P b"
-			`(!! xPut k xSetS (Lsyl (lpoEnters ,(num-set 0) ,(num-set 0)) (sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,refl (opsSym anr))) anl))))
+		(theorem F lpoBlockIn ((P class) (b j set)) #"lpg_block P b lpd_body j -> lpoBlock P b"
+			`(!! xPut k xSetS (Lsyl (lpoEnters ,(num-set 0) ,(num-set 0)) (iand (Lsyl anl anl) (sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,refl (opsSym anr))) (Lsyl anr anl))))))
 		(def F local lpoLambdaOf ((P M B U class) (dummy n q e s j set)) wff
 			(flat #"pr B U e. M -> lpr_only M B U /\ E. n E. q E. e E. s E. j ((U = lpr_lambda n q e s /\ lpg_arity q n) /\
-				(pr B (pr lpd_body j) e. P /\ lpg_expr P M e (lpr_args q s) mz u1 u2 j))"))
+				(lpg_block P B lpd_body j /\ lpg_expr P M e (lpr_args q s) mz u1 u2 j))"))
 		(theorem F lpoLambdaOfC ((P M A B U V class)) #"A = B /\ U = V -> (lpoLambdaOf P M A U <-> lpoLambdaOf P M B V)" (proof (by congr)))
 		(theorem F lpoLambdaAll ((P M class) (b n q e s set)) #"lpg_lambdas P M -> lpoLambdaOf P M b (lpr_lambda n q e s)"
 			(use-all '(b1 w1) '(b (n q e . s)) 'lpoLambdaOfC))
@@ -116,14 +116,14 @@
 			`(mpbird ,(use-all '(w1) '((n q e . s)) 'lpoOnlyOfC) ,refl))
 		# what M says of the block b, and that an op can be done
 		(def F local lpoGood ((P M B N Q E S class) (dummy j set)) wff
-			#"lpg_arity Q N /\ E. j (pr B (pr lpd_body j) e. P /\ lpg_expr P M E (lpr_args Q S) mz u1 u2 j)")
+			#"lpg_arity Q N /\ E. j (lpg_block P B lpd_body j /\ lpg_expr P M E (lpr_args Q S) mz u1 u2 j)")
 		(theorem F lpoArityC ((Q R N M class)) #"Q = R /\ N = M -> (lpg_arity Q N <-> lpg_arity R M)" (proof (by congr)))
 		(theorem F lpoExprC ((P M A B S T G H K L E F I J class))
 			#"A = B /\ (S = T /\ (G = H /\ (K = L /\ (E = F /\ I = J)))) -> (lpg_expr P M A S G K E I <-> lpg_expr P M B T H L F J)"
 			(proof (by congr)))
 		(def F local lpoLambdaIs ((P M B U class) (dummy n q e s j set)) wff
 			(flat #"lpr_only M B U /\ E. n E. q E. e E. s E. j ((U = lpr_lambda n q e s /\ lpg_arity q n) /\
-				(pr B (pr lpd_body j) e. P /\ lpg_expr P M e (lpr_args q s) mz u1 u2 j))"))
+				(lpg_block P B lpd_body j /\ lpg_expr P M e (lpr_args q s) mz u1 u2 j))"))
 		(theorem F lpoGoodOf ((P M class) (b n q e s set)) #"lpoLambdaIs P M b (lpr_lambda n q e s) -> lpoGood P M b n q e s"
 			(proof (by decide lpr_only lpg_arity lpg_expr (same lpoArityC lpoExprC))))
 		(theorem F lpoGoodAt ((P M class) (b n q e s set)) #"lpg_lambdas P M /\ lpr_only M b (lpr_lambda n q e s) -> lpoGood P M b n q e s"

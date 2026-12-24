@@ -42,14 +42,14 @@
 		# -- The call
 		(theorem F lplNoneStep ((D class) (y i set)) #"mz = mz /\ y = pr mz lm_nil -> lplStep D i y" '(:steps (by decide yb_at)))
 		(theorem F lplNone ((D class)) #"ll_list D mz lm_nil" `(ax_mp mEqId ,(close-0 'lplAt 'lplNoneStep '(0 0 . 0))))
-		(theorem F lpyNilPair ((a set)) #"a = lm_nil /\ lt_isPair a -> mz = u1" (proof (by decide)))
+		(theorem F lpyNilPair ((a set)) #"a = lm_nil /\ lpr_holds a -> mz = u1" (proof (by decide)))
 		(theorem F lpyNilProc ((a set)) #"a = lm_nil /\ lp_isProc a -> mz = u1" (proof (by decide)))
 		(theorem F lpyNilPlain ((a set)) #"a = lm_nil -> lpr_plain a"
 			(let ((no (λ (p) `(sylc absurd (La1i ,(ne 0 1)) ,p))))
-				(with-dummies (d1 d2 d3) `(iand (Lsyl inot (exp ,(no 'lpyNilPair))) (exp ,(no 'lpyNilProc))))))
+				(with-dummies (d1) `(iand (Lsyl inot (exp ,(no 'lpyNilPair))) (exp ,(no 'lpyNilProc))))))
 		(theorem F lpyRtC ((A B K class)) #"A = B -> lm_rt (lm_one A) K = lm_rt (lm_one B) K" (proof (by congr)))
-		(theorem F lpyEndRun ((Q M D Y class) (h x n a b set))
-			#"(n = mz /\ (a = lm_nil /\ b = lm_nil)) /\ lpuTo Q Y (lm_ev lm_end h x) -> lpeRun Q M D Y n a b x"
+		(theorem F lpyEndRun ((Q O M D Y class) (h x n a b set))
+			#"(n = mz /\ (a = lm_nil /\ b = lm_nil)) /\ lpuTo Q O Y (lm_ev lm_end h x) -> lpeRun Q O M D Y n a b x"
 			(let ((a-is (fst (snd 'anl))) (b-is (snd (snd 'anl))))
 				`(iand (mpbird (Lsyl lptListC (iand ,refl (iand ,(fst 'anl) ,a-is))) (La1i lplNone))
 					(iand (mpbird (Lsyl lpoValueC (iand ,refl (iand ,refl ,(to b-is a-is)))) (Lsyl lpiPlain (Lsyl lpyNilPlain ,a-is)))
@@ -63,13 +63,13 @@
 				,(foldr (λ (x p) `(!! xPut ,x xSetS ,p))
 					`(mpbird (Lsyl lpyIsApC ,(given 6 1)) (iand ,(fst (up 7)) (iand ,(at 7 1) ,(snd (up 7)))))
 					'(v1 w1 a1 b1 u1 k1))))))
-		(theorem F lpyEnds ((Q M D Y class) (h x l r c set))
-			#"(lpm_waits M D l c x /\ lpuTo Q Y (lm_ev lm_end h x)) /\ lpg_order l mz r -> lpeEnds Q M D Y r c"
+		(theorem F lpyEnds ((Q O M D Y class) (h x l r c set))
+			#"(lpm_waits M D l c x /\ lpuTo Q O Y (lm_ev lm_end h x)) /\ lpg_order l mz r -> lpeEnds Q O M D Y r c"
 			`(!! opsUse n1 (La1i ,(tset 0)) (!! opsUse a1 (La1i ,(tset '(0 . 0))) (!! opsUse b1 (La1i ,(tset '(0 . 0)))
 				(Lsyl lpeOrder (iand (mpbird (Lsyl lpqOrderC (iand ,refl (iand ,(at 3 1) ,refl))) ,(snd (up 3)))
 					(iand ,(fst (fst (up 3))) (Lsyl lpyEndRun (iand (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3))) ,(snd (fst (up 3))))))))))))
-		(theorem F lpyCaseEnd ((Q P M Y class) (d s g k f u h c x l e i r t set))
-			#"(((lpm_names M d s g k f u h /\ lpm_cont P M u c) /\ (lpm_waits M d l c x /\ lpuTo Q Y (lm_ev e h x))) /\ (e = lm_end /\ lpg_order l mz (pr i r))) /\ lpt_apply t d i r k -> lpkMeets Q P M Y t"
+		(theorem F lpyCaseEnd ((Q O P M Y class) (d s g k f u h c x l e i r t set))
+			#"(((lpm_names M d s g k f u h /\ lpm_cont P M u c) /\ (lpm_waits M d l c x /\ lpuTo Q O Y (lm_ev e h x))) /\ (e = lm_end /\ lpg_order l mz (pr i r))) /\ lpt_apply t d i r k -> lpkMeets Q O P M Y t"
 			(let ((names (fst (fst (fst 'anl)))) (cont (snd (fst (fst 'anl)))) (waits (fst (snd (fst 'anl)))) (runs (snd (snd (fst 'anl))))
 					(is (fst (snd 'anl))) (order (snd (snd 'anl))))
 				(open 'anr
