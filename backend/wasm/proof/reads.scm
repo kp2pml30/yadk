@@ -11,7 +11,7 @@
 		(prefix (only (backend wasm proof one-module) F) backend/wasm/proof/one-module:)
 		(prefix (only (model wasm wasm32 example vec) F) model/wasm/wasm32/example/vec:)
 		(prefix (only (bootstrap sx enc ind) F) bootstrap/sx/enc/ind:))
-	(export F)
+	(export F cong)
 	(begin
 		(define F (unit "backend/wasm/proof/reads"))
 		(import-unit F backend/wasm/proof/one-module:F)
@@ -110,8 +110,8 @@
 				(ex '(q) 'Lid)))
 
 		# -- Items of a list: A by its text for o x p, that it follows the equality of all 3, and A as an item, alone and as a vector of 1
-		(define (cong u f say)
-			(add u f '((bound o x p e g h set) (O X P class))
+		(define (cong u f names say)
+			(add u f (list (append '(bound o x p) names '(set)) '(O X P class))
 				(str "o = O /\\ (x = X /\\ p = P) -> (" (say "o" "x" "p") " <-> " (say "O" "X" "P") ")") '(:steps (by congr))))
 		(define eqs3 `(iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3))))
 		(theorem F wrOneC ((X Y class)) #"X = Y -> bytes_one X = bytes_one Y" (proof (by congr)))
@@ -430,4 +430,11 @@
 							(sec "wb_7" "wb_export" g x h) (sec "wb_9" "wb_elem" h e j) (sec "wb_a" "wb_code" j c "mz") "w32_len " t " = w32_len " c " /\\ "
 							z " = w32_module " y " (w32_cat " m " (wb_funcs " t " " c ")) (w32_some " n ") (w32_limits " l " u10000) mz " e " mz " x " mz -> wb_module " o " " z)))
 				(ex '(y m t n l x e c a b d f g h j) 'Lid)))
+		(theorem F wrExprC ((X Y O P class)) #"X = Y -> (sx_ind wb_codeRule (pr wb_end (pr O (pr X P))) <-> sx_ind wb_codeRule (pr wb_end (pr O (pr Y P))))" (proof (by congr)))
+		(theorem F wrExprOf ((X O P class)) #"sx_ind wb_codeRule (pr wb_end (pr O (pr X P))) -> wb_expr O X P" 'Lid)
+		(theorem F wrOneExpr ((X O P class) (x #"xSet X") (h #"sx_ind wb_codeRule (pr wb_end (pr O (pr (seq_cons X mz) P)))")) #"wb_expr O (bytes_one X) P"
+			'(ax_mp (ax_mp h (bi1i (ax_mp (w32ex_consOne x) wrExprC))) wrExprOf))
+		(theorem F wrSecE ((bound o x p set) (A (wff o x p)) (K O R X Y P class)) #"O = R /\ X = Y -> (wb_section o x p K A O X P <-> wb_section o x p K A R Y P)" (proof (by congr)))
+		(theorem F wrSecC ((bound o x p set) (A (wff o x p)) (K O R X Y P class) (o1 #"O = R") (x1 #"X = Y") (h #"wb_section o x p K A O X P")) #"wb_section o x p K A R Y P"
+			'(ax_mp h (bi1i (ax_mp (iani o1 x1) wrSecE))))
 ))
