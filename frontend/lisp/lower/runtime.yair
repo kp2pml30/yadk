@@ -207,7 +207,7 @@
 								((let mul (const 64 8)) (let is-mul (int_eq i mul))
 									(branch is-mul ((jump no-memory ()))
 										((let half (const 64 #x20000000)) (let by-zero (int_eq y half))
-											(branch by-zero ((jump wrong-argument (rt))) ((jump no-memory ()))))))))))))))
+											(branch by-zero ((jump wrong-argument (rt))) ((jump divide (i x y k rt)))))))))))))))
 # the integer s - 2^30, or it gives up where that is not small
 (block result ((s (bv 64)) (k any) (rt any))
 	(let half (const 64 #x20000000)) (let under (int_ltu s half))
@@ -512,6 +512,24 @@
 	(let g (any-read-slot f one)) (any-write-slot as zero g)
 	(let a (any-read-slot f zero)) (let body (cast (code any any any) a))
 	(jump-indirect body (k rt as)))
+
+# `quotient` or `remainder` of `x` by `y`, with the numbers of `compute`: it gives up on a negative `x`, and where `y` is not 2 or 256
+(block divide ((i (bv 64)) (x (bv 64)) (y (bv 64)) (k any) (rt any))
+	(let half (const 64 #x20000000)) (let negative (int_ltu x half)) (let a (int_sub x half))
+	(let quotient (const 64 9)) (let whole (int_eq i quotient))
+	(branch negative ((jump no-memory ()))
+		((let two (const 64 #x20000002)) (let by-two (int_eq y two))
+			(branch by-two ((jump halve (whole a k rt)))
+				((let octet (const 64 #x20000100)) (let by-octet (int_eq y octet))
+					(branch by-octet ((jump cut-octet (whole a k rt))) ((jump no-memory ()))))))))
+(block halve ((whole (bv 1)) (a (bv 64)) (k any) (rt any))
+	(branch whole
+		((let q (int_lshr 1 a)) (let w (int_shl 1 q)) (jump small (w k rt)))
+		((let l (int_trunc 1 a)) (let r (int_zext 64 l)) (let w (int_shl 1 r)) (jump small (w k rt)))))
+(block cut-octet ((whole (bv 1)) (a (bv 64)) (k any) (rt any))
+	(branch whole
+		((let q (int_lshr 8 a)) (let w (int_shl 1 q)) (jump small (w k rt)))
+		((let l (int_trunc 8 a)) (let r (int_zext 64 l)) (let w (int_shl 1 r)) (jump small (w k rt)))))
 
 # the first block of the pass is here: it makes `rt` with this buffer and goes to `enter`
 (block program ((buf (bv 64))) (jump no-memory ()))

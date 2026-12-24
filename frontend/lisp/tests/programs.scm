@@ -65,6 +65,8 @@
 						`((+ 536870910 1) ,least (- 536870911 0) (+ ,least 536870911) (- 0 536870911) (eq? ,least ,least) (< ,least 536870911)
 							(< 536870911 ,least) (eq? 536870911 536870911) (eq? 536870911 (- 0 1)) (= -536870912 ,least) (cons (- 0 1) (+ (- 0 1) 1)))
 						'(5 0 -1 -536870912 536870911 () #t #f 'a 'b "a b" "" #() #(0 255 1 2 3 4 5 6 7) (cons 1 (cons 2 3)) '(1 (2 b) "s" #(7)) '(quote a) car (lambda () 1)
+							(cons (quotient 7 2) (cons (remainder 7 2) (cons (quotient 6 2) (remainder 6 2)))) (cons (quotient 536870911 2) (remainder 536870911 2))
+							(cons (quotient 12345 256) (cons (remainder 12345 256) (cons (quotient 255 256) (remainder 256 256)))) (cons (quotient 536870911 256) (remainder 536870911 256))
 							# only false is false
 							(if 0 1 2) (if '() 1 2) (if #f 1 2) (if 'false 1 2) (if car 1 2) (if "" 1 2) (if #() 1 2) (seq 1 2) (seq (cons 1 2) (seq car 3))
 							# eq? is true of small integers, symbols, () and the 2 truths
@@ -112,7 +114,7 @@
 					'(((a (cons 1 2)) (b a) (main (send (cons (+ 64 (car b)) '())))) ((a (car 5)) (b (error "b")) (main (pure 1))) ((a (error "a")) (main (error "main")))
 						((even (lambda (n) (if (= n 0) 69 (odd (- n 1))))) (odd (lambda (n) (if (= n 0) 79 (even (- n 1))))) (a (even 9)) (f (lambda (x) (cons a (cons x '())))) (main (send (f (odd 9)))))))
 				(map (λ (e) (list 'gave-up (program e)))
-					'((+ 536870911 1) (+ 536870911 536870911) (- (- 0 536870911) 2) (- 0 -536870912) (* 2 3) (quotient 7 2) (remainder 7 2)
+					'((+ 536870911 1) (+ 536870911 536870911) (- (- 0 536870911) 2) (- 0 -536870912) (* 2 3) (quotient 7 3) (remainder 7 3) (quotient -7 2) (remainder -7 256)
 						(bind (send '(65 66)) (lambda (r) (+ 536870911 1)))))))
 
 		# (END WORLD IN CHUNK FAIL TEXT): the world of eval.scm, and the same for yo-run. The 1st system call maps the buffer
