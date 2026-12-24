@@ -6,7 +6,7 @@
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset)
 		(only (frontend lisp source steps) wits)
-		(only (frontend lisp push places) mp*)
+		(only (frontend lisp push letters) mp*)
 		(prefix (only (bootstrap sx-compiler decode bytes) F) bootstrap/sx-compiler/decode/bytes:)
 		(prefix (only (frontend lisp push takes) F) frontend/lisp/push/takes:))
 	(export F)

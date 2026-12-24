@@ -1,3 +1,2 @@
 import "takes.mm0";
-import "eqs.mm0";
-import "../../../logic/word/lia.mm0";
+import "letters.mm0";

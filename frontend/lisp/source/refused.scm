@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (core form) def-text)
-		(frontend sx text terms)
+		(except (frontend sx text terms) pair pair*)
 		(only (frontend sx source tac) tcong)
 		(only (frontend lisp source machine) flat)
 		(only (frontend lisp source reader) chars read-step text->chars)
@@ -17,6 +17,7 @@
 		(import-unit F frontend/lisp/source/text-example:F)
 		(import-unit F frontend/lisp/source/one-program:F)
 		(define (name s) (cons 10 (text->chars s)))
+		(define (pair* . xs) (let ((r (reverse xs))) (fold (λ (t x) `(sylc xPairEq ,x ,t)) (car r) (cdr r))))
 
 		# -- The texts, `(NAME OCTETS)`
 		(define unread
@@ -50,45 +51,43 @@
 		(define F (put F 'decls (append (get (ref generated 1) 'decls '()) (get F 'decls '()))))
 
 		# -- A state without a next one that is no end
-		(theorem F lrnRead ((bound l1 m1 o1 set) (I R class) (d set) (hr #"xSet R") (o #"lteIs R I")) #"lr_reads I d -> E. l1 (l1 = R /\ loRuns l1 d)"
+		(theorem F lrnRunsC ((K L D class)) #"K = L -> (loRuns K D <-> loRuns L D)" (proof (by congr)))
+		(theorem F lrnRead ((bound l1 m1 o1 set) (I R class) (d set) (hr #"xSet R") (o #"lteIs R I")) #"lr_reads I d -> loRuns R d"
 			(open '(Lsyl anr loReadsAt)
 				(list '(l1)
 					`(!! opsUse o1 (Lsyl loTextSet (Lsyl anl (Lsyl loReadsAt anl)))
 						(!! opsUse m1 (La1i hr)
-							(Lsyl (!! iex l1)
-								(iand
+							(mpbid
+								(Lsyl lrnRunsC
 									,(tr
 										`(Lsyl (!! loOctOnce l1 m1 o1)
 											(iand (mpbird (Lsyl loOctetsC ,(down 'anr)) ,(downs 2 (fst 'anr)))
 												(mpbird (Lsyl lteOctetsC (iand anr ,(down 'anr))) (La1i (ax_mp o anr)))))
-										'anr)
-									,(downs 2 (snd 'anr)))))))))
+										'anr))
+								,(downs 2 (snd 'anr))))))))
 		(theorem F lrnStuck ((bound y x l1 m1 o1 s1 t1 n1 s2 n2 set) (I R T class) (d set) (hr #"xSet R") (ht #"xSet T") (o #"lteIs R I")
 				(h #"y = T -> sm_ends lr_step (lr_at3 R lr_none (pr (lr_open u1 lm_nil) mz)) y")
 				(n #"y = T /\ (y = lr_at3 lm_nil (lr_give d) mz \/ loStep y x) -> mz = u1"))
 			#"~ lr_reads I d"
-			(let ((run (at 5 2)))
+			(let ((run (at 4 1)))
 				`(ax_mp ,(ne 0 1) (ax_mp
 						,(open '(!! lrnRead l1 m1 o1 hr o)
-							(list '(l1)
-								(open (snd 'anr)
-									(list '(s1 t1 n1)
-										`(!! opsUse y (La1i ht)
-											,(open '(Lsyl h anr)
-												(list '(s2)
-													(open (snd 'anr)
-														(list '(n2)
-															(note
-																`(Lsyl (bi1i loReachAt)
-																	(sylc foldInduction
-																		(Lsyl loReachStable
-																			(iand ,(snd (fst run))
-																				(mpbid (Lsyl loChainAt ,(tr (fst (fst run)) (to (pair (fst (at 5 1)) refl) (fst (at 5 4)))))
-																					(Lsyl (!! iex n1) ,(snd run)))))
-																		anr))
-																(open '(Lsyl (!! io_chainHead x) anr)
-																	(list '() `(Lsyl n (iand ,(at 7 3) (orld ,(tr (sym 'anr) (snd (fst (at 7 2))))))))
-																	(list '(x) `(Lsyl n (iand ,(at 7 3) (orrd (Lsyl (bi1i loStepAt) ,(fst 'anr)))))))))))))))))
+							(list '(s1 t1 n1)
+								`(!! opsUse y (La1i ht)
+									,(open '(Lsyl h anr)
+										(list '(s2)
+											(open (snd 'anr)
+												(list '(n2)
+													(note
+														`(Lsyl (bi1i loReachAt)
+															(sylc foldInduction
+																(Lsyl loReachStable
+																	(iand ,(snd (fst run))
+																		(mpbid (Lsyl loChainAt ,(to (fst (fst run)) (fst (at 4 3)))) (Lsyl (!! iex n1) ,(snd run)))))
+																anr))
+														(open '(Lsyl (!! io_chainHead x) anr)
+															(list '() `(Lsyl n (iand ,(at 6 2) (orld ,(tr (sym 'anr) (snd (fst (at 6 1))))))))
+															(list '(x) `(Lsyl n (iand ,(at 6 2) (orrd (Lsyl (bi1i loStepAt) ,(fst 'anr)))))))))))))))
 						con3))))
 		(define (chars-text . cs) (show (chars cs)))
 		(define slash (chars-text 47 50 10))
@@ -96,13 +95,20 @@
 		(theorem F lrnSlashOf ((c r set) (L class)) (str "L = " slash #" /\ luRune c L r -> c = " (show 47)) (proof (by decide)))
 		(theorem F lrnBadOf ((c r set) (L class)) (str "L = " bad #" /\ luRune c L r -> mz = u1") (proof (by decide)))
 		(define (rune of) `(Lsyl ,of (iand anl (Lsyl luRuneOf anr))))
-		(theorem F lrnSlash ((c l r set)) (str "l = " slash #" /\ lp_rune c l r -> c = " (show 47)) (rune 'lrnSlashOf))
+		(theorem F lrnSlash ((c l r set)) (str "l = " slash #" /\ lp_rune c l r -> pNat c /\ c = " (show 47)) `(iand (Lsyl luRuneNat anr) ,(rune 'lrnSlashOf)))
 		(theorem F lrnBad ((c l r set)) (str "l = " bad #" /\ lp_rune c l r -> mz = u1") (rune 'lrnBadOf))
 		# STEP is for the last step of a derivation by the rule R, which is AT, and for what is proved from the steps before it
 		(define (step-text r step y rest) (str "((A. z (z es. i -> z ec. sxuOf " r ") /\\ " step " i y) /\\ y = " y ") /\\ " rest " -> mz = u1"))
 		(define (last mono at step) `(imp (!! sxuInv x1 j1 z1 ,mono (exp (Lsyl (!! ,step z1) (anim1 (anim1 (anim2 (bi1i ,at)))))))))
-		(theorem F lrnBigStep ((i y l s r set) (bound z set)) (step-text "lp_octetsRule" "loOct" "pr l s" (str "l = lp_c " (show 256) " r")) (proof (by decide)))
-		(theorem F lrnBig ((l s r set)) (str #"lp_octets l s /\ l = lp_c " (show 256) " r -> mz = u1") (last 'loOctMono 'loOctAt 'lrnBigStep))
+		(theorem F lrnBelow ((b set)) (str #"paLT b word_mod8 /\ b = " (show 256) " -> mz = u1")
+			`(sylc absurd (La1i (ordIrrefl ,(nat 256))) (mpbid (Lsyl word_ltCongL anr) anl)))
+		(define big (str "l = lp_c " (show 256) " lm_nil"))
+		(theorem F lrnBigNamed ((i y l s set)) (str #"loNamed i y /\ (y = pr l s /\ " big ") -> mz = u1") (proof (by decide lrnBelow sxrSeq)))
+		(theorem F lrnBigStep ((i y l s set) (bound z l2 s2 set)) (step-text "lp_octetsRule" "loOct" "pr l s" big)
+			`(Lsyl lrnBigNamed
+				(iand (Lsyl (!! loName l2 s2 (Lsyl (Lsyl loOctSeq sxuOfAt) (sylc (!! sxuSub z) anl anr))) (Lsyl anl anl)) (iand (Lsyl anr anl) anr))))
+		(theorem F lrnBig ((l s set)) (str #"lp_octets l s /\ " big " -> mz = u1")
+			'(imp (!! sxuInv x1 j1 z1 loOctMono (exp (Lsyl (!! lrnBigStep z1 l2 s2) (anim1 (anim1 (anim2 (bi1i loOctAt)))))))))
 		(define (stuck-text i) (str "y = " (show (cadddr (list-ref (ref generated 2) i))) #" /\ (y = lr_at3 lm_nil (lr_give d) mz \/ loStep y x) -> mz = u1"))
 		(theorem F lrnNoteStop ((y x d set)) (stuck-text 0) (proof (by decide lrnBad)))
 		(theorem F lrnWordStop ((y x d set)) (stuck-text 1) (proof (by decide)))
@@ -132,37 +138,38 @@
 			#"(~ X e. lt_taken S /\ E. e lt_expr S A e) /\ E. f sx_ind lt_formsRule (pr (lt_add S X) (pr E f))")
 		(def F local lrnGroup ((S X A E class) (dummy q g r set)) wff
 			#"E. q E. g E. r (lt_group (lm_pair (lt_l3 lt_define X A) E) q g /\ lt_lambdas (lt_both S (lt_names r)) q r)")
-		(define same4 #"(S = T /\ X = Y) /\ (A = B /\ E = G) -> ")
+		(define same4 #"S = T /\ (X = Y /\ (A = B /\ E = G)) -> ")
 		(theorem F lrnValueC ((S X A E T Y B G class)) (str same4 "(lrnValue S X A E <-> lrnValue T Y B G)") (proof (by congr)))
 		(theorem F lrnGroupC ((S X A E T Y B G class)) (str same4 "(lrnGroup S X A E <-> lrnGroup T Y B G)") (proof (by congr)))
-		(theorem F lrnValueI ((s x a d e f u y b g set))
-			(flat #"((~ x ec. lt_taken s /\ lt_expr s a e) /\ sx_ind lt_formsRule (pr (lt_add s x) (pr d f))) /\
-				(((s = u /\ x = y) /\ (a = b /\ d = g)) /\ ~ lrnValue u y b g) -> mz = u1")
-			(let ((facts (λ (p) (downs 2 (p 'anl)))))
-				`(sylc absurd ,(snd 'anr)
-					(mpbid (Lsyl lrnValueC ,(fst 'anr))
-						(!! opsUse e1 (La1i xSetS) (!! opsUse f1 (La1i xSetS)
-								(iand
-									(iand (mpbid (La1i (ax_mp (ibii sx_elOf sx_elAt) noteq)) ,(facts (λ (p) (fst (fst p)))))
-										(Lsyl (!! iex e1) (mpbird (Lsyl sx_indCong ,(pair* refl refl refl (at 2 1))) ,(facts (λ (p) (snd (fst p)))))))
-									(Lsyl (!! iex f1) (mpbird (Lsyl sx_indCong ,(pair* refl refl 'anr)) ,(facts snd))))))))))
-		(theorem F lrnGroupI ((s d q g r u x a e t set))
+		(theorem F lrnValueI ((s x a d e f set))
+			(flat #"((~ x ec. lt_taken s /\ lt_expr s a e) /\ sx_ind lt_formsRule (pr (lt_add s x) (pr d f))) /\ ~ lrnValue s x a d -> mz = u1")
+			`(sylc absurd anr
+				(!! opsUse e1 (La1i xSetS) (!! opsUse f1 (La1i xSetS)
+						(iand
+							(iand (mpbid (La1i (ax_mp (ibii sx_elOf sx_elAt) noteq)) ,(downs 2 (fst (fst 'anl))))
+								(Lsyl (!! iex e1) (mpbird (Lsyl sx_indCong ,(pair* refl refl refl (at 2 1))) ,(downs 2 (snd (fst 'anl))))))
+							(Lsyl (!! iex f1) (mpbird (Lsyl sx_indCong ,(pair* refl refl 'anr)) ,(downs 2 (snd 'anl)))))))))
+		(theorem F lrnGroupI ((s d q g r x a e t set))
 			(flat #"(lt_group d q g /\ lt_lambdas (lt_both s (lt_names r)) q r) /\
-				((s = u /\ (d = lm_pair t e /\ t = lt_l3 lt_define x a)) /\ ~ lrnGroup u x a e) -> mz = u1")
+				((d = lm_pair t e /\ t = lt_l3 lt_define x a) /\ ~ lrnGroup s x a e) -> mz = u1")
 			(let ((eqs (downs 3 (fst 'anr))))
 				`(sylc absurd ,(snd 'anr)
 					(!! opsUse q1 (La1i xSetS) (!! opsUse g1 (La1i xSetS) (!! opsUse r1 (La1i xSetS)
 								,(ex '(q1 g1 r1)
 									`(iand
-										(mpbird (Lsyl sx_indCong ,(pair* (sym (tr (fst (snd eqs)) (pair* refl (snd (snd eqs)) refl))) (at 3 1) (at 3 2))) ,(downs 3 (fst 'anl)))
-										(mpbird
-											(Lsyl sx_indCong ,(pair* refl `(Lsyl lnBothC (iand ,(sym (fst eqs)) (Lsyl lnNamesC anr))) (at 3 1) 'anr))
+										(mpbird (Lsyl sx_indCong ,(pair* (sym (tr (fst eqs) (pair* refl (snd eqs) refl))) (at 3 1) (at 3 2))) ,(downs 3 (fst 'anl)))
+										(mpbird (Lsyl sx_indCong ,(pair* refl `(Lsyl lnBothC (iand ,refl (Lsyl lnNamesC anr))) (at 3 1) 'anr))
 											,(downs 3 (snd 'anl)))))))))))
+		# what a value at the start says, by parts
+		(theorem F lrnValueFree ((S X A E class)) #"lrnValue S X A E -> ~ X e. lt_taken S" (with-dummies (n1 n2) '(Lsyl anl anl)))
+		(theorem F lrnValueExpr ((S X A E class) (bound e set)) #"lrnValue S X A E -> E. e lt_expr S A e" (with-dummies (n1) '(Lsyl anr anl)))
+		(theorem F lrnValueNext ((S X A E class) (bound f set)) #"lrnValue S X A E -> E. f sx_ind lt_formsRule (pr (lt_add S X) (pr E f))"
+			(with-dummies (n1) 'anr))
 		(define (defined kind) (str #"(d = lm_pair t e /\ (t = lt_l3 lt_define x a /\ " kind "))"))
 		(theorem F lrnValueStep ((i y s d p t x a e set) (bound z set)) (forms-text (str "(" (defined "~ lt_isLambda a") #" /\ ~ lrnValue s x a e)"))
-			(proof (by decide lrnValueI loGroupValue lt_isLambda lt_expr lt_free)))
+			(proof (by decide lrnValueI loGroupValue lrnValue lt_isLambda lt_free (same lrnValueC lrnLambdaC))))
 		(theorem F lrnGroupStep ((i y s d p t x a e set) (bound z set)) (forms-text (str "(" (defined "lt_isLambda a") #" /\ ~ lrnGroup s x a e)"))
-			(proof (by decide lrnGroupI lt_isLambda lt_expr lt_free lt_group lt_lambdas)))
+			(proof (by decide lrnGroupI lrnGroup lt_isLambda lt_expr lt_free (same lrnGroupC lrnLambdaC))))
 		(define (first-text kind out) (str #"sx_ind lt_formsRule (pr s (pr d p)) /\ " (defined kind) " -> " out " s x a e"))
 		(theorem F lrnValueS ((s d p t x a e set)) (first-text "~ lt_isLambda a" "lrnValue")
 			(otherwise `(Lsyl ,(last 'loFormsMono 'loFormsAt 'lrnValueStep) ,last-of)))
@@ -175,7 +182,7 @@
 				((list-set (λ (a b) `(xSetP ,(num-set 2) (xSetP ,a ,b)))) (t-set (list-set (term-set define-name) (list-set 'hx (list-set 'ha (term-set nil))))) (is (λ (x) (at 6 (cdr (assq x '((s1 . 1) (x1 . 2) (a1 . 3) (e1 . 4) (t1 . 5) (d1 . 6)))))))
 					(as (λ (x tree) (tr (is x) (tcong tree (λ (y) (sym (is y))))))))
 				(foldr (λ (x p) `(!! opsUse ,(car x) (La1i ,(cadr x)) ,p))
-					`(mpbid (Lsyl ,cong (iand (iand ,(is 's1) ,(is 'x1)) (iand ,(is 'a1) ,(is 'e1))))
+					`(mpbid (Lsyl ,cong (iand ,(is 's1) (iand ,(is 'x1) (iand ,(is 'a1) ,(is 'e1)))))
 						(Lsyl ,first
 							(iand (mpbird (Lsyl sx_indCong ,(pair* (is 's1) (is 'd1) refl)) ,(up 6))
 								(iand ,(as 'd1 '(2 t1 . e1)) (iand ,(as 't1 (ilist 2 define-name 2 'x1 2 'a1 nil)) ,kind)))))
@@ -189,18 +196,14 @@
 		# -- The name that is the body of a lambda is bound
 		(def F local lrnBound ((S X class)) wff #"X e. S \/ X e. lt_names lt_globals")
 		(theorem F lrnBoundC ((S X T Y class)) #"S = T /\ X = Y -> (lrnBound S X <-> lrnBound T Y)" (proof (by congr)))
-		(theorem F lrnBoundIn ((s x u d set)) #"x ec. s /\ ((s = u /\ x = d) /\ ~ lrnBound u d) -> mz = u1"
-			`(sylc absurd ,(snd 'anr) (mpbid (Lsyl lrnBoundC ,(fst 'anr)) (orld (Lsyl sx_elOf anl)))))
-		(theorem F lrnBoundGlobal ((x v u d set)) #"pr x v e. lt_globals /\ (x = d /\ ~ lrnBound u d) -> mz = u1"
-			`(sylc absurd ,(snd 'anr)
-				(mpbid (Lsyl lrnBoundC (iand ,refl ,(fst 'anr)))
-					(orrd (Lsyl (bi2i (!! lnNamesAt w xSetS)) (!! xPut w xSetS (sylc xElL ,(pair refl (sym 'anr)) (Lsyl anl anl))))))))
+		(theorem F lrnGlobal ((x v set)) #"pr x v e. lt_globals -> x e. lt_names lt_globals"
+			`(Lsyl (bi2i (!! lnNamesAt w xSetS)) (!! xPut w xSetS (sylc xElL ,(pair* refl (sym 'anr)) anl))))
 		(define (expr-step d) (step-text "lt_exprRule" "loExpr" "lt_isE s d e" d))
 		(define (expr-last step) (last 'loExprMono 'loExprAt step))
 		(theorem F lrnBareStep ((i y s d e n set) (bound z set)) (expr-step "d = lp_nat n") (proof (by decide)))
 		(theorem F lrnBare ((s d e n set)) #"lt_expr s d e /\ d = lp_nat n -> mz = u1" (expr-last 'lrnBareStep))
 		(theorem F lrnNameStep ((i y s d e l set) (bound z set)) (expr-step #"(d = lp_sym l /\ ~ lrnBound s d)")
-			(proof (by decide lrnBoundIn lrnBoundGlobal lrnBound lt_free)))
+			(proof (by decide lrnGlobal lt_free)))
 		(theorem F lrnNameS ((s d e l set)) #"lt_expr s d e /\ d = lp_sym l -> lrnBound s d" (otherwise `(Lsyl ,(expr-last 'lrnNameStep) ,last-of)))
 		(theorem F lrnName ((S class) (d e l set) (hs #"xSet S")) #"lt_expr S d e /\ d = lp_sym l -> lrnBound S d"
 			`(!! opsUse s1 (La1i hs)
@@ -220,28 +223,20 @@
 			(cases* 'anl
 				(cases* '(Lsyl (bi1i (lnBothAt xSetS)) anr) '(orld anr) `(sylc absurd (La1i lnNot0) (mpbid (Lsyl lrnElC ,(downs 2 'anr)) anr)))
 				'(orrd anr)))
-		(theorem F lrnBody ((s t c q b f l u a set))
-			#"(lt_params c q t /\ lt_expr (lt_both s t) b f) /\ ((c = lm_nil /\ (s = u /\ b = a)) /\ (a = lp_sym l /\ ~ lrnBound u a)) -> mz = u1"
-			(let ((eqs (fst 'anr)))
-				`(sylc absurd ,(snd (snd 'anr))
-					(mpbid (Lsyl lrnBoundC ,(snd eqs))
-						(Lsyl lrnBoundBoth
-							(iand (Lsyl (lrnName (lnBothSet xSetS xSetS)) (iand ,(snd 'anl) ,(tr (snd (snd eqs)) (fst (snd 'anr)))))
-								(Lsyl lrnNoNames (iand ,(fst 'anl) ,(fst eqs)))))))))
+		(theorem F lrnBody ((s t c q b f l set))
+			#"(lt_params c q t /\ sx_ind lt_exprRule (lt_isE (lt_both s t) b f)) /\ (c = lm_nil /\ b = lp_sym l) -> lrnBound s b"
+			`(Lsyl lrnBoundBoth
+				(iand (Lsyl (lrnName (lnBothSet xSetS xSetS)) (iand ,(snd 'anl) ,(snd 'anr))) (Lsyl lrnNoNames (iand ,(fst 'anl) ,(fst 'anr))))))
 		(define (thunk d) (str "(" d #" = lt_l3 lt_lambda lm_nil b /\ b = lp_sym l)"))
 		(theorem F lrnThunkStep ((i y s d e b l set) (bound z set)) (expr-step (str "(" (thunk "d") #" /\ ~ lrnBound s b)"))
-			(proof (by decide lrnBody loCallInd lrnBound lt_params lt_free)))
+			(proof (by decide lrnBody loCallInd)))
 		(theorem F lrnThunkS ((s d e b l set)) (str #"lt_expr s d e /\ " (thunk "d") " -> lrnBound s b") (otherwise `(Lsyl ,(expr-last 'lrnThunkStep) ,last-of)))
-		(theorem F lrnThunk ((s d u a b l set) (E class)) (str #"(lt_expr s d E /\ xSet E) /\ ((s = u /\ d = a) /\ (" (thunk "a") #" /\ ~ lrnBound u b)) -> mz = u1")
-			`(sylc absurd ,(snd (snd 'anr))
-				(mpbid (Lsyl lrnBoundC (iand ,(fst (fst 'anr)) ,refl))
-					(!! opsUse e1 ,(snd 'anl)
-						(Lsyl lrnThunkS
-							(iand (mpbird (Lsyl sx_indCong ,(pair* refl refl refl 'anr)) ,(down (fst 'anl)))
-								(iand ,(tr (down (snd (fst 'anr))) (down (fst (fst (snd 'anr))))) ,(down (snd (fst (snd 'anr)))))))))))
+		(theorem F lrnThunk ((s d b l set) (E class)) (str #"(sx_ind lt_exprRule (lt_isE s d E) /\ " (thunk "d") #") /\ xSet E -> lrnBound s b")
+			`(!! opsUse e1 anr
+				(Lsyl lrnThunkS (iand (mpbird (Lsyl sx_indCong ,(pair* refl refl refl 'anr)) ,(down (fst 'anl))) ,(down (snd 'anl))))))
 		(theorem F lrnBindStep ((i y s d r x a c b l set) (bound z set))
 			(step-text "lt_exprRule" "loExpr" "lt_isR s d r" (str #"((d = lm_pair (lp_two x a) c /\ " (thunk "a") #") /\ ~ lrnBound s b)"))
-			(proof (by decide lrnThunk lrnBound lt_free)))
+			(proof (by decide lrnThunk lt_free)))
 		(theorem F lrnBindS ((s d r x a c b l set)) (str #"lt_lambdas s d r /\ (d = lm_pair (lp_two x a) c /\ " (thunk "a") ") -> lrnBound s b")
 			(otherwise `(Lsyl ,(last 'loExprMono 'loExprAt 'lrnBindStep) ,last-of)))
 		(define lambda-name (name "#lambda"))
@@ -274,29 +269,30 @@
 
 		(theorem F lrnBareKind () (kind-text 0 "~ ") (proof (by ground)))
 		(theorem F lrnBareNone ((p set)) (forms-text-of 0)
-			(open (snd (fst (first-form 'lrnValueOf (datum 0) zero 'lrnBareKind)))
+			(open `(Lsyl (!! lrnValueExpr e1) ,(first-form 'lrnValueOf (datum 0) zero 'lrnBareKind))
 				(list '(e1)
 					`(!! opsUse s1 (La1i ,zero) (!! opsUse d1 (La1i ,(term-set '(8 . 5))) (!! opsUse n1 (La1i ,(num-set 5))
-								(Lsyl lrnBare (iand (mpbird (Lsyl sx_indCong ,(pair* refl (at 3 1) (at 3 2) refl)) ,(downs 3 'anr)) ,(tr (at 3 2) (pair refl (sym 'anr)))))))))))
+								(Lsyl lrnBare (iand (mpbird (Lsyl sx_indCong ,(pair* refl (at 3 1) (at 3 2) refl)) ,(downs 3 'anr)) ,(tr (at 3 2) (pair* refl (sym 'anr)))))))))))
 
 		(theorem F lrnCarKind () (kind-text 1 "~ ") (proof (by ground)))
 		(theorem F lrnCarTaken () (taken-text (name "car") 0) (proof (by ground)))
 		(theorem F lrnCarNone ((p set)) (forms-text-of 1)
-			`(sylc absurd ,(fst (fst (first-form 'lrnValueOf (datum 1) zero 'lrnCarKind))) (La1i lrnCarTaken)))
+			`(sylc absurd (Lsyl lrnValueFree ,(first-form 'lrnValueOf (datum 1) zero 'lrnCarKind)) (La1i lrnCarTaken)))
 
 		(define twice-scope (list 'add 0 (name "main")))
 		(theorem F lrnTwiceKind () (kind-text 2 "~ ") (proof (by ground)))
 		(theorem F lrnAgainKind () (str "~ lt_isLambda " (show (first-value (cddr (datum 2))))) (proof (by ground)))
 		(theorem F lrnTwiceTaken () (taken-text (name "main") twice-scope) (proof (by ground)))
 		(theorem F lrnTwiceNone ((p set)) (forms-text-of 2)
-			(open (snd (first-form 'lrnValueOf (datum 2) zero 'lrnTwiceKind))
+			(open `(Lsyl (!! lrnValueNext f1) ,(first-form 'lrnValueOf (datum 2) zero 'lrnTwiceKind))
 				(list '(f1)
-					`(sylc absurd (Lsyl ,(fst (fst (first-form 'lrnValueOf (cddr (datum 2)) `(lnAddSet ,zero ,(term-set (name "main"))) 'lrnAgainKind))) anr) (La1i lrnTwiceTaken)))))
+					`(sylc absurd (Lsyl lrnValueFree (Lsyl ,(first-form 'lrnValueOf (cddr (datum 2)) `(lnAddSet ,zero ,(term-set (name "main"))) 'lrnAgainKind) anr))
+						(La1i lrnTwiceTaken)))))
 
 		(theorem F lrnMainKind () (kind-text 3 "~ ") (proof (by ground)))
 		(theorem F lrnMainNot () (str "~ lt_main e. " (show scope)) (proof (by ground)))
 		(theorem F lrnMainNone ((p set)) (forms-text-of 3)
-			(open (snd (first-form 'lrnValueOf (datum 3) zero 'lrnMainKind))
+			(open `(Lsyl (!! lrnValueNext f1) ,(first-form 'lrnValueOf (datum 3) zero 'lrnMainKind))
 				(list '(f1)
 					`(!! opsUse s1 (La1i (lnAddSet ,zero ,(term-set (name "a")))) (!! opsUse d1 (La1i ,(term-set nil))
 							(Lsyl lrnNil
@@ -343,22 +339,21 @@
 		(theorem F lrnNoProgram ((bound d1 d2 y l1 s1 n1 set) (I R D class) (p set) (hr #"xSet R") (hd #"xSet D") (o #"lteIs R I")
 				(h #"y = lr_at3 lm_nil (lr_give D) mz -> sm_ends lr_step (lr_at3 R lr_none (pr (lr_open u1 lm_nil) mz)) y")
 				(n #"sx_ind lt_formsRule (pr mz (pr D p)) -> mz = u1"))
-			#"~ lm_text I p"
-			`(ax_mp ,(ne 0 1) (ax_mp
-					,(open 'Lid
-						(list '(d1)
-							`(!! opsUse d2 (La1i hd)
-								(Lsyl n
-									(mpbid
-										(Lsyl sx_indCong
-											,(pair* refl
-												(tr `(Lsyl loReadsOnce (iand ,(down (fst 'anr)) (mpbird (Lsyl lteReadsC anr) (La1i (!! lteReads y l1 s1 n1 hr hd o h))))) 'anr)
-												refl))
-										,(down (snd 'anr)))))))
-					con3)))
+			#"lm_text I p -> mz = u1"
+			(open 'Lid
+				(list '(d1)
+					`(!! opsUse d2 (La1i hd)
+						(Lsyl n
+							(mpbid
+								(Lsyl sx_indCong
+									,(pair* refl
+										(tr `(Lsyl loReadsOnce (iand ,(down (fst 'anr)) (mpbird (Lsyl lteReadsC anr) (La1i (!! lteReads y l1 s1 n1 hr hd o h))))) 'anr)
+										refl))
+								,(down (snd 'anr))))))))
 		(define (none-text i) (str "~ lm_text " (car (list-ref no-programs i)) " p"))
 		(define (none-proof i none)
-			(let ((t (list-ref (ref generated 3) i))) `(!! lrnNoProgram d1 d2 y l1 s1 n1 ,(term-set (car t)) ,(term-set (datum i)) ,(cadr t) ,(caddr t) ,none)))
+			(let ((t (list-ref (ref generated 3) i)))
+				`(ax_mp ,(ne 0 1) (ax_mp (!! lrnNoProgram d1 d2 y l1 s1 n1 ,(term-set (car t)) ,(term-set (datum i)) ,(cadr t) ,(caddr t) ,none) con3))))
 		(theorem F pub lrn_noBare ((p set)) (none-text 0) (none-proof 0 'lrnBareNone))
 		(theorem F pub lrn_noCar ((p set)) (none-text 1) (none-proof 1 'lrnCarNone))
 		(theorem F pub lrn_noTwice ((p set)) (none-text 2) (none-proof 2 'lrnTwiceNone))

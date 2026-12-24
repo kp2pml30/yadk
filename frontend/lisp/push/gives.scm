@@ -45,7 +45,6 @@
 		(def F local lhgRevs ((L class) (o set) (dummy e k w set)) wff #"A. e A. k A. w lhgRevOne L e k w o")
 		(theorem F lhgTurnOneC ((D E K W F J X class) (o set)) #"E = F /\ (K = J /\ W = X) -> (lhgTurnOne D E K W o <-> lhgTurnOne D F J X o)" (proof (by congr)))
 		(theorem F lhgRevOneC ((D E K W F J X class) (o set)) #"E = F /\ (K = J /\ W = X) -> (lhgRevOne D E K W o <-> lhgRevOne D F J X o)" (proof (by congr)))
-		(theorem F lhgTurnsC ((D E class) (o set)) #"D = E -> (lhgTurns D o <-> lhgTurns E o)" (proof (by congr)))
 		(theorem F lhgRevsC ((D E class) (o set)) #"D = E -> (lhgRevs D o <-> lhgRevs E o)" (proof (by congr)))
 		(generate F (λ (env mutation)
 			(map (λ (r) (equation env r))

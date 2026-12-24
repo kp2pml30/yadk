@@ -17,13 +17,11 @@
 	(begin
 		(define F (unit "frontend/lisp/push/tokens"))
 		(import-unit F frontend/lisp/push/wholes:F)
-		(define (cat . xs) (string->symbol (foldr str "" xs)))
 		(define nat-set 'sxd_natvSet)
 		(define (text-set l) `(xSetP ,(num-set 11) (xSetP ,(num-set 34) ,l)))
 		(define (word-set l) `(xSetP ,(num-set 5) ,l))
 		(define (num-token-set s n) `(xSetP ,(num-set 2) (xSetP ,s ,n)))
 		(define cons-set '(ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set)))
-		(define is-set '(La1i ws_setSet))
 
 		# -- The characters that a word may have at any place behind the first one
 		(def F local lhkIn ((C class)) wff #"(lr_inner C /\ ~ C = lr_point) /\ paLT C u80")
