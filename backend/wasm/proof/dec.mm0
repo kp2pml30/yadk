@@ -1,6 +1,8 @@
 import "export/module.mm0";
 import "../../amd64-bootstrap/proof/sx/dec.mm0";
 import "../../../model/wasm/wasm32/file.mm0";
+import "../../../model/wasm/wasm32/example/vec.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/arith.mm0";
 --| The module of model/wasm/wasm32 that the functions of `code.scm` are. An access has offset `O` and alignment 0
 def bwd_ld (N K O: class): class = $ w32_load N K mz O mz $;
 def bwd_st (N K O: class): class = $ w32_storeInt N K O mz $;
