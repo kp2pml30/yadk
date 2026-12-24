@@ -159,14 +159,14 @@
 						(exp (sylc absurd (Lsyl anl anlr) (Lsyl cgp_hitsSome anr)))
 						(exp (mEqTrd (Lsyl anr anlr) (opsSym anrr)))))))))))))))))
 
-		(def F local cgp_takes ((R B K C N class) (dummy x y set)) wff #"A. x (seq_win B K x -> E. y (pr x y e. R /\ seq_win C N y))")
-		(theorem F cgp_takesAt ((R B K C N class) (bound x y set)) #"cgp_takes R B K C N -> seq_win B K x -> E. y (pr x y e. R /\ seq_win C N y)" (named '(!! eal x)))
+		(def F local cgp_fitsIn ((R B K C N class) (dummy x y set)) wff #"A. x (seq_win B K x -> E. y (pr x y e. R /\ seq_win C N y))")
+		(theorem F cgp_fitsInAt ((R B K C N class) (bound x y set)) #"cgp_fitsIn R B K C N -> seq_win B K x -> E. y (pr x y e. R /\ seq_win C N y)" (named '(!! eal x)))
 		(theorem F cgp_mapOnto ((R B K C N class))
-			#"(pNat N /\ (pNat B /\ cgp_inj R)) /\ cgp_takes R B K C N -> cgp_onto (cgp_map R B K C N) N K"
+			#"(pNat N /\ (pNat B /\ cgp_inj R)) /\ cgp_fitsIn R B K C N -> cgp_onto (cgp_map R B K C N) N K"
 			`(Lsyl (!! cgp_ontoI j x y) (iand
 				(Lsyl ,(all '(j x y) `(exp (exp (Lsyl (bi2i mSetEq) ,(mps 'seq_unique '(Lsyl (!! cgp_mapSeq p q r t) anll) '(Lsyl (bi2i xEdge) anlr) '(Lsyl (bi2i xEdge) anr)))))) anl)
 				(!! iald x (exp (!! opsUseNat p (sylc pAddNat ,(pth 'anl 'anl 'anr 'anl) (Lsyl indNatCv anrl)) (Lmpd
-					,(mps '(!! cgp_takesAt p y) '(Lsyl anr anll) `(!! xPut j ,V (iand
+					,(mps '(!! cgp_fitsInAt p y) '(Lsyl anr anll) `(!! xPut j ,V (iand
 						(mpbird (Lsyl (aneqd (Lsyl bFin (bi1i mSetEq)) word_ltCongL) anr) (Lsyl anr anll))
 						(mEqTrd (Lsyl Taddeq2 anr) (opsSym (Lsyl anrr anl))))))
 					(!! opsElim y (exp (Lmpd anrr (!! eximd j (exp (iand anrl (Lsyl (bi1i xEdge) (Lsyl (bi2i (!! cgp_mapAt y)) (iand anrl (orld
