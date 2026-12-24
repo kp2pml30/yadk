@@ -1,0 +1,41 @@
+import "main.mm0";
+--| The client linked with the module, as the 12 blocks that the compiler takes
+def ma_source: class = $ sx_Cons (sx_oBlock sx_Nil (sx_oLet (sx_B1 sx_Z) (sx_oAddr (sx_B1 sx_Z)) (sx_oLet (sx_B0 (sx_B1 sx_Z))
+  (sx_oAddr (sx_B0 (sx_B0 (sx_B1 sx_Z)))) (sx_oLet (sx_B1 (sx_B1 sx_Z)) (sx_oToAny (sx_B1 sx_Z)) (sx_oJump (sx_B1 (sx_B0 (sx_B1 sx_Z)))
+  (sx_Cons (sx_B1 sx_Z) (sx_Cons (sx_B0 (sx_B1 sx_Z)) (sx_Cons (sx_B1 (sx_B1 sx_Z)) sx_Nil)))))))) (sx_Cons (sx_oBlock (sx_Cons sx_oAny
+  (sx_Cons sx_oAny sx_Nil)) (sx_oLet (sx_B1 (sx_B1 sx_Z)) (sx_oB (sx_bConst (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))
+  (sx_B1 (sx_B1 sx_Z)))) (sx_oLet (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_oAddr (sx_B0 (sx_B1 sx_Z))) (sx_oJump (sx_B0 (sx_B0 (sx_B0 (sx_B1
+  sx_Z)))) (sx_Cons (sx_B1 sx_Z) (sx_Cons (sx_B1 (sx_B1 sx_Z)) (sx_Cons (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_Cons (sx_B0 (sx_B1 sx_Z))
+  sx_Nil)))))))) (sx_Cons (sx_oBlock (sx_Cons sx_oAny (sx_Cons sx_oAny sx_Nil)) (sx_oLet (sx_B1 (sx_B1 sx_Z)) (sx_oAddr (sx_B1 (sx_B1
+  sx_Z))) (sx_oLet (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_oAddr (sx_B0 (sx_B0 (sx_B1 sx_Z)))) (sx_oJump (sx_B1 (sx_B0 (sx_B1 sx_Z))) (sx_Cons
+  (sx_B1 (sx_B1 sx_Z)) (sx_Cons (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_Cons (sx_B1 sx_Z) sx_Nil))))))) (sx_Cons (sx_oBlock (sx_Cons sx_oAny
+  (sx_Cons sx_oAny sx_Nil)) (sx_oLet (sx_B1 (sx_B1 sx_Z)) (sx_oB (sx_bConst (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))
+  (sx_B1 sx_Z))) (sx_oLet (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_oAddr (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))) (sx_oJump (sx_B0 (sx_B0 (sx_B0
+  (sx_B1 sx_Z)))) (sx_Cons (sx_B1 sx_Z) (sx_Cons (sx_B1 (sx_B1 sx_Z)) (sx_Cons (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_Cons (sx_B0 (sx_B1 sx_Z))
+  sx_Nil)))))))) (sx_Cons (sx_oBlock (sx_Cons sx_oAny sx_Nil) (sx_oLet (sx_B0 (sx_B1 sx_Z)) (sx_oB (sx_bConst (sx_B0 (sx_B0 (sx_B0 (sx_B0
+  (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) (sx_B1 sx_Z))) (sx_oExit (sx_B0 (sx_B1 sx_Z))))) (sx_Cons (sx_oBlock (sx_Cons (sx_oCodeOf (sx_Cons
+  sx_oAny (sx_Cons sx_oAny sx_Nil))) (sx_Cons (sx_oCodeOf (sx_Cons sx_oAny sx_Nil)) (sx_Cons sx_oAny sx_Nil))) (sx_oLet (sx_B0 (sx_B0
+  (sx_B1 sx_Z))) (sx_oB (sx_bConst (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) sx_Z)) (sx_oLet (sx_B1 (sx_B0 (sx_B1
+  sx_Z))) (sx_oB (sx_bConst (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_oNew
+  (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_B1 (sx_B0 (sx_B1 sx_Z))) (sx_B0 (sx_B1 (sx_B1 sx_Z))) (sx_Cons (sx_B1 sx_Z) (sx_Cons (sx_B1 (sx_B1
+  sx_Z)) sx_Nil)) (sx_B1 (sx_B1 (sx_B1 sx_Z))) (sx_Cons (sx_B0 (sx_B1 sx_Z)) (sx_Cons (sx_B1 (sx_B1 sx_Z)) sx_Nil)))))) (sx_Cons
+  (sx_oBlock (sx_Cons sx_oAny (sx_Cons (sx_oCodeOf (sx_Cons sx_oAny (sx_Cons sx_oAny sx_Nil))) (sx_Cons sx_oAny sx_Nil))) (sx_oJumpInd
+  (sx_B0 (sx_B1 sx_Z)) (sx_Cons (sx_B1 sx_Z) (sx_Cons (sx_B1 (sx_B1 sx_Z)) sx_Nil)))) (sx_Cons (sx_oBlock (sx_Cons (sx_oCodeOf (sx_Cons
+  sx_oAny sx_Nil)) (sx_Cons sx_oAny sx_Nil)) (sx_oJumpInd (sx_B1 sx_Z) (sx_Cons (sx_B0 (sx_B1 sx_Z)) sx_Nil))) (sx_Cons (sx_oBlock
+  (sx_Cons sx_oAny (sx_Cons (sx_oBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) (sx_Cons (sx_oCodeOf (sx_Cons sx_oAny
+  (sx_Cons sx_oAny sx_Nil))) (sx_Cons sx_oAny sx_Nil)))) (sx_oLet (sx_B1 (sx_B0 (sx_B1 sx_Z))) (sx_oB (sx_bConst (sx_B0 (sx_B0 (sx_B0
+  (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) sx_Z)) (sx_oLet (sx_B0 (sx_B1 (sx_B1 sx_Z))) (sx_oLoad (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))
+  (sx_B1 sx_Z) (sx_B1 (sx_B0 (sx_B1 sx_Z)))) (sx_oLet (sx_B1 (sx_B1 (sx_B1 sx_Z))) (sx_oB (sx_bAdd (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0
+  (sx_B0 (sx_B1 sx_Z))))))) (sx_B0 (sx_B1 (sx_B1 sx_Z))) (sx_B0 (sx_B1 sx_Z)))) (sx_oDo (sx_oStore (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))
+  (sx_B1 sx_Z) (sx_B1 (sx_B0 (sx_B1 sx_Z))) (sx_B1 (sx_B1 (sx_B1 sx_Z)))) (sx_oJumpInd (sx_B1 (sx_B1 sx_Z)) (sx_Cons (sx_B1 sx_Z)
+  (sx_Cons (sx_B0 (sx_B0 (sx_B1 sx_Z))) sx_Nil)))))))) (sx_Cons (sx_oBlock (sx_Cons sx_oAny (sx_Cons (sx_oCodeOf (sx_Cons sx_oAny
+  (sx_Cons (sx_oBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) (sx_Cons sx_oAny sx_Nil)))) (sx_Cons sx_oAny sx_Nil)))
+  (sx_oLet (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_oB (sx_bConst (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) sx_Z)) (sx_oLet
+  (sx_B1 (sx_B0 (sx_B1 sx_Z))) (sx_oLoad (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) (sx_B1 sx_Z) (sx_B0 (sx_B0 (sx_B1 sx_Z)))) (sx_oJumpInd
+  (sx_B0 (sx_B1 sx_Z)) (sx_Cons (sx_B1 sx_Z) (sx_Cons (sx_B1 (sx_B0 (sx_B1 sx_Z))) (sx_Cons (sx_B1 (sx_B1 sx_Z)) sx_Nil))))))) (sx_Cons
+  (sx_oBlock (sx_Cons sx_oAny (sx_Cons sx_oAny sx_Nil)) (sx_oLet (sx_B1 (sx_B1 sx_Z)) (sx_oAddr (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))
+  (sx_oJump (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) (sx_Cons (sx_B0 (sx_B1 sx_Z)) (sx_Cons (sx_B1 (sx_B1 sx_Z)) (sx_Cons (sx_B1 sx_Z)
+  sx_Nil)))))) (sx_Cons (sx_oBlock (sx_Cons sx_oAny (sx_Cons (sx_oBv (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))
+  (sx_Cons sx_oAny sx_Nil))) (sx_oExit (sx_B0 (sx_B1 sx_Z)))) sx_Nil))))))))))) $;
+theorem ma_sourceTy: $ sx_isList sxt_OBlock ma_source $;
+theorem ma_sourceIs: $ yod_prog ma_source = yl_or ma_prog ac_prog $;

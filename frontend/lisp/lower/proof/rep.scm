@@ -6,6 +6,7 @@
 		(frontend sx baseline proof tac)
 		(only (frontend lisp source machine) flat)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
+		(prefix (only (backend amd64-bootstrap proof sx dec) F) backend/amd64-bootstrap/proof/sx/dec:)
 		(prefix (only (model yair object machine) F) model/yair/object/machine:)
 		(prefix (only (frontend lisp dialect machine) F) frontend/lisp/dialect/machine:)
 		(prefix (only (frontend sx baseline proof safe) F) frontend/sx/baseline/proof/safe:))
@@ -15,14 +16,17 @@
 		(import-unit F frontend/lisp/dialect/machine:F)
 		(import-unit F model/yair/object/machine:F)
 		(import-unit F frontend/sx/baseline/proof/safe:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/dec:F)
 		(import-unit F logic/nat/peano/logic/cong:F)
 		(define V 'xSetS)
 
-		(def F lz_ofBlock ((B class)) class #"pr mz B")
+		(def F lz_ofBody ((B class)) class #"pr u2 B")
+		(def F lz_ofBlock ((B T class)) class #"pr mz (pr B T)")
+		(def F lz_wants ((D class)) class #"yb_types (ll_resume D mz)")
 		(def F lz_atEnd () class #"pr u1 mz")
 		(def F lz_atRun () class #"pr u1 u1")
 		(def F lz_atThen () class #"pr u1 u2")
-		(def F lz_sig () class #"yb_set (yb_set (yb_set mz mz yo_any) u1 yo_any) u2 yo_any")
+		(def F lz_sig () class #"sxd_from1 (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any mz)))")
 		(def F lz_code ((C B Z class) (dummy q set)) wff #"E. q (pr B q e. C /\ Z = yo_ofCode lz_sig q)")
 		(def F lz_word ((H X W class) (dummy o r b s d set)) wff
 			#"E. o E. r E. b E. s E. d ((X = yo_ofObj o /\ yo_has H o yo_refKind r b s d) /\ mem_raw_loadRel d mz u8 W)")
@@ -61,10 +65,10 @@
 					((lz_slot H x mz a /\ lz_mValue a v e. I) /\ (lz_slot H x u1 c /\ lz_mValue c w e. I))) \/
 				E. v E. n (T = lz_mValue x (lp_bytes v) /\ ((paLT n u8000000 /\ lz_word H x (lz_isBytes n)) /\ lz_octets H x v n)) \/
 				E. n E. b E. r E. g E. h E. z E. c ((T = lz_mValue x (lm_clo n b r g) /\ lz_takes H x n) /\
-					((lz_slot H x mz c /\ lz_code C (lz_ofBlock b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I)))))"))
+					((lz_slot H x mz c /\ lz_code C (lz_ofBody b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I)))))"))
 		(def F lz_member ((C H X J N B class) (dummy z c set)) wff
 			(flat #"E. z E. c ((lz_slot H X (ms J) z /\ lz_takes H z N) /\
-				((lz_slot H z mz c /\ lz_code C (lz_ofBlock B) c) /\ lz_slot H z u1 X))"))
+				((lz_slot H z mz c /\ lz_code C (lz_ofBody B) c) /\ lz_slot H z u1 X))"))
 		(def F lz_envRow ((C H I T class) (dummy x g z a n r j b set)) wff
 			(flat #"E. x (T = lz_mEnv x lm_nil \/ E. g E. z (
 				(lz_slot H x mz z /\ lz_mEnv z g e. I) /\ (
@@ -75,7 +79,7 @@
 			(flat #"E. x E. c E. q (
 				(lz_word H x lz_isCont /\ (lz_slot H x mz c /\ lz_code C q c)) /\ (
 					(q = lz_atEnd /\ T = lz_mCont x mz) \/
-					E. b E. d ((q = lz_ofBlock b /\ T = lz_mCont x (pr b d)) /\ lz_mNames x u1 d e. I) \/
+					E. b E. d ((q = lz_ofBlock b (lz_wants d) /\ T = lz_mCont x (pr b d)) /\ lz_mNames x u1 d e. I) \/
 					E. k E. z ((q = lz_atRun /\ T = lz_mCont x (pr lm_kRun k)) /\ (lz_slot H x u1 z /\ lz_mCont z k e. I)) \/
 					E. f E. k E. u E. z ((q = lz_atThen /\ T = lz_mCont x (pr (lm_kThen f) k)) /\
 						((lz_slot H x u1 u /\ lz_mValue u f e. I) /\ (lz_slot H x u2 z /\ lz_mCont z k e. I)))))"))

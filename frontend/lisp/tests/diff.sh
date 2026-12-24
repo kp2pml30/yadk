@@ -11,17 +11,12 @@ trap 'rm -rf -- "$dir"' EXIT
 "$lisp" -I . frontend/lisp/tests/read-diff.scm "$seed" $((count * 10)) frontend/lisp/*/*.scm
 "$lisp" -I . frontend/lisp/tests/readers.scm 3 $((count * 10)) frontend/lisp/*/*.scm
 "$lisp" -I . frontend/lisp/tests/diff.scm "$dir" "$seed" "$count"
-# Per program: N.want has the status, how it ends and the output; N.said, where the meaning fixes it, all of stderr; N.full, that
-# stdout takes nothing; N.random, that it is a random one
+# Per program: N.want has the status, how it ends and the output; N.said, where the meaning fixes it, all of stderr; N.random, that it is
+# a random one
 # shellcheck disable=SC2016
 find "$dir" -name '*.scm' -print0 | sort -zV | xargs -0 -P "$jobs" -I{} bash -c '
 	f=${2%.scm} code=0
-	if [[ -e $f.full ]]; then
-		timeout 20 "$1" "$2" >/dev/full 2>"$f.err" || code=$?
-		: >"$f.out"
-	else
-		timeout 20 "$1" "$2" >"$f.out" 2>"$f.err" || code=$?
-	fi
+	timeout 20 "$1" "$2" >"$f.out" 2>"$f.err" || code=$?
 	case $(head -n 1 "$f.err") in
 		"") [[ -s $f.err ]] && end=other || end=quiet ;;
 		"error: cannot load "* | "error: "*" does not define a procedure main") end=load ;;

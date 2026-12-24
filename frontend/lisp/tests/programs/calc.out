@@ -1,0 +1,27 @@
+7
+508
+-3
+-1
+line 7: column 7: the end where ) has to be
+line 8: column 5: + where a value has to be
+line 9: column 3: 3 where the end has to be
+line 10: column 1: no such sign
+line 11: column 5: = where a name has to be
+line 13: more than 30 bits
+line 14: more than 30 bits
+line 15: column 1: a number of more than 30 bits
+line 16: column 1: a number of more than 30 bits
+479001600
+line 19: more than 30 bits
+line 20: fact takes 1 arguments
+line 21: fact is a function
+line 22: no function nothing
+line 23: no value y
+line 24: division by 0
+line 25: a negative exponent
+line 27: calls too deep
+21
+7
+line 32: column 5: ) where a value has to be
+line 33: column 6: the end where : has to be
+1
