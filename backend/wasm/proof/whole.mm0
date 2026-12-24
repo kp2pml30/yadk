@@ -1,0 +1,18 @@
+import "exports.mm0";
+--| The module of a program, and the limits of the checker
+def bwv_whole (M F: class): class = $
+  bwv_mod (bwd_types (natv M)) (bwv_fs (bwd_funcs F)) (w32_some (ms (natv (list_len F)))) (bytes_one (bwd_elem (natv (list_len F)))) bwd_exports $;
+def bwv_small (M F: class): wff = $ (sx_isNat M /\ sx_isList sxt_WFunc F) /\ (paLT (natv M) u1000 /\ paLT (natv (list_len F)) u1000000) $;
+theorem bwv_wholeSets (M F: class): $ bwv_small M F ->
+  bwv_sets (bwd_types (natv M)) (bwv_fs (bwd_funcs F)) (w32_some (ms (natv (list_len F)))) (bytes_one (bwd_elem (natv (list_len F)))) bwd_exports $;
+--| A function behind the imports
+theorem bwv_wholeFunc (M F K P: class) {g: set}:
+  $ (bwv_small M F /\ (pNat K /\ (pNat P /\ ~ paLT (natv M) P))) /\ bwv_defAt (bwd_funcs F) K P ->
+    yb_bits u20 (pAdd wb_3 K) /\ E. g w32_funcAt (bwv_whole M F) (pAdd wb_3 K) g (w32_sig (seq_rep u40 P) mz) $;
+--| What its code needs
+theorem bwv_wholeEnv (M F: class): $ bwv_small M F -> bwv_env (bwv_whole M F) (seq_rep u40 u1000) $;
+theorem bwv_wholeTypes (M F: class): $ bwv_small M F -> bwv_typesHave (bwd_types (natv M)) M $;
+theorem bwv_wholeTails (M F: class): $ (bwv_small M F /\ bw_all_ok F (bw_arities F (sx_B1 (sx_B1 sx_Z)) sx_noArity) M = sx_True) ->
+  bwv_tails (bwv_whole M F) (bw_arities F (sx_B1 (sx_B1 sx_Z)) sx_noArity) M $;
+theorem bwv_wholeCode (M F: class): $ (bwv_small M F /\ bw_all_ok F (bw_arities F (sx_B1 (sx_B1 sx_Z)) sx_noArity) M = sx_True) ->
+  bwv_codeEnv (bwv_whole M F) (seq_rep u40 u1000) (bw_arities F (sx_B1 (sx_B1 sx_Z)) sx_noArity) M $;
