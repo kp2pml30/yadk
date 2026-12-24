@@ -470,9 +470,14 @@
 					(zip (λ (k p) (ilist k 1 (down p))) '((mode M) (datum D) (scope S) (nat G) (nat K) (nat F) (nat N)) (parts 'anl))
 					(list (ilist '(small) 1 (down 'anr))))))
 		(define here '(wa (lcqTyped M D S G K F N) (lcqSmall (natv (lps_size D)))))
+		# opened, each would evaluate its codes again wherever its body names them
+		(define shut '(lps_code lps_code__9 lps_simple lps_let lps_then lps_branch lps_lam lps_group lps_joined lps_closure lps_end lps_call))
 		(define (by-equation env name lemma w)
 			(let* ((p (parts (fst 'anl)))
-					(e (equation env (list name '(M D S G K F N) (append (map set-of '(M D S G K F N)) (list '(sx_sized D) w)) '(lps_code__rc_step (lps_code__rc_G) (ws_pr M (ws_pr D (ws_pr S (ws_pr G (ws_pr K (ws_pr F N))))))))))
+					(e (apply equation
+							(ilist env
+								(list name '(M D S G K F N) (append (map set-of '(M D S G K F N)) (list '(sx_sized D) w)) '(lps_code__rc_step (lps_code__rc_G) (ws_pr M (ws_pr D (ws_pr S (ws_pr G (ws_pr K (ws_pr F N))))))))
+								shut)))
 					(sets (map (λ (x) `(Lsyl sx_indSet ,x)) p)))
 				(list e
 					(list 'local (list 'theorem lemma (map class-of '(M D S G K F N)) '() `(wi (wa ,here ,w) (lcqHas (lps_code M D S G K F N) (natv N) (pAdd (natv N) (natv (lps_size D))))))
