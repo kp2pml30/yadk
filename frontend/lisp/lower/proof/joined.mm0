@@ -1,0 +1,11 @@
+import "apply.mm0";
+--| What `apply` needs of the block `primitive`, from the theorem on this block, `prim`, with `A` for the premises that no call changes
+theorem lz_primsFrom (U I T P Y C L: class) {h j m z x a k e r n s: set} (A: wff)
+  (prim: $ ((s = lm_ap (lm_prim r) a e /\ A) /\ (((lz_world U Y C L h m z /\ lz_cont Y C h k e) /\ lz_newArgs Y C h j x a) /\ (pNat r /\ ll_drop a n lm_nil))) /\
+      (((skv_is (sxd_from1 (sxd_cons (pr (yb_bv u40) r) (sxd_cons (pr (yb_bv u40) n) (sxd_cons (pr yo_any x) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz)))))) u1 (pr (yb_bv u40) r) /\
+        skv_is (sxd_from1 (sxd_cons (pr (yb_bv u40) r) (sxd_cons (pr (yb_bv u40) n) (sxd_cons (pr yo_any x) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz)))))) u2 (pr (yb_bv u40) n)) /\
+        skv_is (sxd_from1 (sxd_cons (pr (yb_bv u40) r) (sxd_cons (pr (yb_bv u40) n) (sxd_cons (pr yo_any x) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz)))))) (Tb1 u1) (pr yo_any x)) /\
+      (skv_is (sxd_from1 (sxd_cons (pr (yb_bv u40) r) (sxd_cons (pr (yb_bv u40) n) (sxd_cons (pr yo_any x) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz)))))) u4 (pr yo_any k) /\
+        skv_is (sxd_from1 (sxd_cons (pr (yb_bv u40) r) (sxd_cons (pr (yb_bv u40) n) (sxd_cons (pr yo_any x) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz)))))) (Tb1 u2) (pr yo_any z))) ->
+    lz_goes U I T P Y C L j m (sxd_from1 (sxd_cons (pr (yb_bv u40) r) (sxd_cons (pr (yb_bv u40) n) (sxd_cons (pr yo_any x) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz)))))) lzb_7 s $):
+  $ A -> lz_prims U I T P Y C L $;

@@ -1,20 +1,29 @@
 {
 	"spec": [
 		[
-			"eq-needs-no-premise",
-			"mz) h -> lm_allAskWell x -> lm_allClear lp_table x",
-			"mz) h -> lm_allClear lp_table x"
+			"same-whatever-the-platform-answers",
+			"(lm_well j /\\ lm_well k) /\\ lm_answersAlike j k -> j = k",
+			"lm_well j /\\ lm_well k -> j = k"
 		]
 	],
 	"source": [
 		[
-			"eqv-of-anything",
+			"eq-of-anything",
 			[
-				["frontend/lisp/source/clear.scm", "k -> lp_small x \\\\/ lp_isNum x))\"", "k -> x = x))\""],
-				["frontend/lisp/source/clear.mm0", "k -> lp_small x \\/ lp_isNum x)", "k -> x = x)"]
+				["frontend/lisp/source/primitives.scm", "lp_says V (X = Y /\\ lp_small X)", "(lp_small X -> lp_says V (X = Y))"],
+				["frontend/lisp/source/primitives.mm0", "lp_says V (X = Y /\\ lp_small X)", "(lp_small X -> lp_says V (X = Y))"]
 			],
 			"frontend/lisp/source/clear",
-			"lcWellAt"
+			"rwBinaryFun"
+		],
+		[
+			"giving-up-is-well",
+			[
+				["frontend/lisp/source/clear.scm", "(e = lm_gaveUp \\/ E. m e = lm_err m)", "E. m e = lm_err m"],
+				["frontend/lisp/source/clear.mm0", "(e = lm_gaveUp \\/ E. m e = lm_err m)", "E. m e = lm_err m"]
+			],
+			"frontend/lisp/source/clear",
+			"lcWellE"
 		]
 	]
 }

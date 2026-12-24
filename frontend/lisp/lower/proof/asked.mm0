@@ -1,0 +1,18 @@
+import "same.mm0";
+import "tells.mm0";
+--| The primitive `N` with the arguments `A` is an error with a message of its own
+def lz_errs (N A: class) (.t .n: set): wff = $ N = lp_error /\ E. t E. n (A = lm_one (lp_utf8 t) /\ bytes_seq t n) $;
+--| What the dialect may do at a call of a primitive: fail without a row, or give each value of a row
+theorem lz_primFail (O P: class) (s i a c: set) {v: set}:
+  $ (s = lm_ap (lm_prim i) a c /\ ~ lz_errs i a) /\ ~ E. v lp_pure i a v -> lz_mayFail (ll_step lp_table O P) s $;
+theorem lz_primAsks (O P R: class) (s i a c: set) {v: set}: $ (s = lm_ap (lm_prim i) a c /\ ~ lz_errs i a) /\
+  (A. v (v e. R -> lp_pure i a v) /\ (E. v lp_pure i a v -> E. v v e. R)) -> lz_asks (ll_step lp_table O P) s c R $;
+--| With 1 argument, with 2, with another number of them, and `error` with 1
+theorem lz_unaryAsks (O P: class) (s i a c x: set):
+  $ (s = lm_ap (lm_prim i) a c /\ a = lm_one x) /\ ~ i = Tb1 (Tb0 (Tb0 (Tb1 u1))) -> lz_asks (ll_step lp_table O P) s c (lz_unaryOf i x) $;
+theorem lz_binaryAsks (O P: class) (s i a c x y: set):
+  $ s = lm_ap (lm_prim i) a c /\ a = lp_two x y -> lz_asks (ll_step lp_table O P) s c (lz_binaryOf i x y) $;
+theorem lz_otherFails (O P: class) (s i a c: set) {x y: set}:
+  $ (s = lm_ap (lm_prim i) a c /\ ~ E. x a = lm_one x) /\ ~ E. x E. y a = lp_two x y -> lz_mayFail (ll_step lp_table O P) s $;
+theorem lz_errorAsks (O P: class) (s i a c x: set):
+  $ (s = lm_ap (lm_prim i) a c /\ a = lm_one x) /\ i = Tb1 (Tb0 (Tb0 (Tb1 u1))) -> lz_tellsText (ll_step lp_table O P) s x $;

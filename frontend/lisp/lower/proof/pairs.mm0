@@ -1,0 +1,10 @@
+import "cells.mm0";
+import "codes.mm0";
+--| An object with the word `W` and the values `A` and `B` in 2 slots is `R`
+def lz_isTwo (W R A B: class): wff = $ W = lz_isPair /\ R = lm_pair A B \/ W = lz_isTyped /\ R = lp_typed A B $;
+--| The block `two` gets to `return` with a new object of the value `R`, or it gives up
+theorem lz_makesTwo (U I T P Y C L H M G N R: class) (x y a b k z c: set) (hN: $ xSet N $) (hR: $ xSet R $):
+  $ (lz_hasRuntime P /\ lz_stops U I T P Y C L (lm_rt (lm_one R) c)) /\
+      ((((lz_world U Y C L H M z /\ lz_cont Y C H k c) /\ (lz_isTwo N R a b /\ (lz_rep Y C H x a /\ lz_rep Y C H y b))) /\ (pNat N /\ paLT N word_mod64)) /\
+      (((skv_is G u1 (pr (yb_bv u40) N) /\ skv_is G u2 (pr yo_any x)) /\ skv_is G (Tb1 u1) (pr yo_any y)) /\ (skv_is G u4 (pr yo_any k) /\ skv_is G (Tb1 u2) (pr yo_any z)))) ->
+    lz_goes U I T P Y C L H M G lzb_17 (lm_rt (lm_one R) c) $;

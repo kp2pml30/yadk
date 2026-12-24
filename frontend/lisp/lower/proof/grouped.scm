@@ -1,0 +1,285 @@
+# What the pass writes for the lambdas of a group
+(define-library (frontend lisp lower proof grouped)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(only (frontend sx text terms) refl sym tr fst snd)
+		(only (frontend lisp push letters) mp* is-nat value)
+		(only (frontend sx baseline proof queue-lists) by-list equal-of step-in all-in)
+		(only (frontend sx baseline proof tac) at up pth note uses case-ex wits pS num)
+		(only (frontend lisp source machine) flat)
+		(prefix (only (frontend lisp lower proof group) F) frontend/lisp/lower/proof/group:)
+		(prefix (only (frontend lisp lower proof placed) F) frontend/lisp/lower/proof/placed:)
+		(prefix (only (frontend lisp lower proof numbered) F) frontend/lisp/lower/proof/numbered:)
+		(prefix (only (frontend lisp lower proof counts) F) frontend/lisp/lower/proof/counts:)
+		(prefix (only (frontend lisp lower proof opened) F) frontend/lisp/lower/proof/opened:)
+		(prefix (only (frontend lisp lower proof countword) F) frontend/lisp/lower/proof/countword:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/lower/proof/grouped"))
+		(import-unit F frontend/lisp/lower/proof/group:F)
+		(import-unit F frontend/lisp/lower/proof/placed:F)
+		(import-unit F frontend/lisp/lower/proof/numbered:F)
+		(import-unit F frontend/lisp/lower/proof/counts:F)
+		(import-unit F frontend/lisp/lower/proof/opened:F)
+		(import-unit F frontend/lisp/lower/proof/countword:F)
+		(define V 'xSetS)
+		(define (nat n) `(La1i ,(is-nat n)))
+		(define (val n) `(La1i ,(value n)))
+		(define (set-of p) `(Lsyl sx_indSet ,p))
+		(define (all . ps) (foldr (λ (p q) (if q `(iand ,p ,q) p)) #false ps))
+		(define (inc-ty p) `(Lsyl nat_incTy ,p))
+
+		# -- The lambdas have the numbers below how many they are, each 1 time
+		(theorem F lzGwPlus ((N A B class)) #"A = B -> pAdd N A = pAdd N B" (proof (by congr)))
+		(theorem F lzGwLamsLen ((B L class)) #"sx_isLLam B /\ sx_isList sxt_LLam L -> natv (list_len (sx_Cons B L)) = ms (natv (list_len L))"
+			`(Lsyl (skqLenCons sxt_LLamSized) (anim1 sx_isLLam_el)))
+		(theorem F lzGwLenNat ((L class)) #"sx_isList sxt_LLam L -> pNat (natv (list_len L))" `(Lsyl natvNat ,(mp* 'list_lenTy 'Lid '(La1i sxt_LLamSized))))
+		(def F local lzGwOnce ((D class) (dummy j v w set)) wff #"A. j A. v A. w (pr j v e. D /\ pr j w e. D -> v = w)")
+		(theorem F lzGwOnceI ((D class) (bound j v w set)) #"A. j A. v A. w (pr j v e. D /\ pr j w e. D -> v = w) -> lzGwOnce D" 'Lid)
+		(theorem F lzGwOnceE ((D class) (bound j v w set)) #"lzGwOnce D -> (pr j v e. D /\ pr j w e. D -> v = w)" '(Lsyl (!! eal w) (Lsyl (!! eal v) (!! eal j))))
+		(theorem F lzGwOnceNone () #"lzGwOnce mz" '(ax_mp (!! ax_gen j (!! ax_gen v (!! ax_gen w (Lsyl lzkNone anl)))) (!! lzGwOnceI j v w)))
+		(theorem F lzGwOnceMore ((H D class)) #"lzGwOnce D -> lzGwOnce (sxd_cons H D)"
+			`(Lsyl (!! lzGwOnceI j v w) (!! iald j (!! iald v (!! iald w (exp (Lmpd (mpbid (La1i (!! sxd_consAt k)) ,(fst 'anr)) (eord
+				(exp ,(tr (snd 'anr) (sym `(mpbid (Lsyl skvConsZero ,(fst 'anr)) ,(snd (at 2 1))))))
+				,(case-ex '(k) `(Lmpd (iand ,(snd 'anr) (mpbid (Lsyl skvConsUp ,(fst 'anr)) ,(snd (at 2 1)))) (Lsyl (!! lzGwOnceE k v w) ,(up 2))))))))))))
+		(define (numbers x) (str "lzkCount (lpd_lams " x ") (natv (list_len " x #")) /\ lzGwOnce (lpd_lams " x ")"))
+		(theorem F lzGwNumbersC ((X Y class)) (equal-of numbers) (proof (by congr)))
+		(theorem F lzGwNumbersTo ((D E K L class)) #"D = E /\ K = L -> (lzkCount D K /\ lzGwOnce D <-> lzkCount E L /\ lzGwOnce E)" (proof (by congr)))
+		(theorem F lzGwNumbers0 () (numbers "sx_Nil")
+			'(ax_mp (iani lzkCountNone lzGwOnceNone) (bi2i (ax_mp (iani lpd_lamsNil skqLenNil) lzGwNumbersTo))))
+		(theorem F lzGwNumbersS ((X L class)) (step-in "sxt_LLam" numbers)
+			(let ((x '(Lsyl sx_isLLam_elE (Lsyl anl anl))) (l '(Lsyl anr anl)))
+				`(mpbird (Lsyl lzGwNumbersTo (iand ,(mp* 'lpnLams x l) (Lsyl lzGwLamsLen (iand ,x ,l))))
+					(iand (Lsyl (lzkCountMore ,(pS 'lpnCountSet 'sxd_natvSet)) (iand (Lsyl lzGwLenNat ,l) ,(fst 'anr))) (Lsyl lzGwOnceMore ,(snd 'anr))))))
+		(theorem F lzGwNumbers ((X class)) (all-in "sxt_LLam" numbers) (by-list 'lzGwNumbersC 'lzGwNumbers0 'lzGwNumbersS))
+		(theorem F lzGwFew ((K class)) #"pNat K /\ paLT K u8000000 -> paLT (ms K) word_mod64" (proof (by lia :cert ((0 1)))))
+		(theorem F pub lz_groupLams ((M class)) #"sx_isList sxt_LLam M /\ s_lz_small (list_len M) = sx_True -> lz_lams (lpd_lams M) (natv (list_len M))"
+			(let ((len '(Lsyl lzGwLenNat anl)))
+				(with-dummies (w) `(iand (iand ,len (Lsyl lzGwFew (iand ,len (Lsyl lz_fewIs (iand ,(mp* 'list_lenTy 'anl '(La1i sxt_LLamSized)) anr)))))
+					(iand (!! iald j (!! iald v (exp (mpbid (Lsyl (!! lzkCountAt j v) ,(fst `(Lsyl lzGwNumbers ,(fst 'anl)))) (Lsyl (!! iex v) anr))))) ,(snd '(Lsyl lzGwNumbers anl)))))))
+
+		# -- The body for 1 lambda. F is the name of its closure, and the one of the frame is before it
+		(define to-f "(s_lz_to (nat_inc N))") (define frame "(nat_pred (s_lz_to (nat_inc N)))")
+		(define one "(sx_B1 sx_Z)")
+		(theorem F lzGwIn ((O I Y X K class))
+			#"((sx_isNat O /\ sx_isNat I) /\ (sx_isNat Y /\ sx_isNat X)) /\ sx_isOTerm K -> yod_term (s_lz_set O I Y X K) = lz_setIn (natv O) (natv X) (natv I) (natv Y) (yod_term K)"
+			(let* ((x (pth 'anl 'anr 'anr)) (op (mp* 'sx_isOOp_oSet (pth 'anl 'anl 'anl) x (pth 'anl 'anr 'anl))))
+				(tr `(Lsyl lzhNum (iand (iand ,x ,(pth 'anl 'anl 'anr)) ,(mp* 'sx_isOTerm_oDo op 'anr)))
+					`(Lsyl lzhLetC ,(all refl refl (tr (mp* 'yod_termDo op 'anr) `(Lsyl lzhDoC (iand (La1i yod_opSetSlot) ,refl))))))))
+		(theorem F lzGwFreeUp ((N class)) #"pNat N -> pAdd (ms N) (Tb1 u1) = ms (pAdd N (Tb1 u1))" (proof (by lia)))
+		(theorem F lzGwFreeNat ((N class)) #"pNat N -> pNat (pAdd N (Tb1 u1))" (proof (by lia)))
+		(theorem F lzGwFreeC ((N M class)) #"N = M -> lz_free N = lz_free M" (proof (by congr)))
+		(theorem F lzGwBefore ((N class)) (str #"sx_isNat N -> sx_isNat " frame " /\\ natv " frame " = lz_free (natv N)")
+			(let* ((x `(Lsyl ,(mp* 's_lz_toTy 'Lid) ,(inc-ty 'Lid))) (free '(Lsyl lzGwFreeNat natvNat))
+					(x-is (tr `(Lsyl lz_toFree ,(inc-ty 'Lid)) (tr '(Lsyl lzGwFreeC sxa_incV) '(Lsyl lzGwFreeUp natvNat)))) (f `(Lsyl nat_predTy ,x)))
+				`(iand ,f (mpbid ,(mp* 'pPeano2 `(Lsyl natvNat ,f) free) ,(tr (mp* 'sxa_predV x `(Lsyl lzkNotZ (iand (iand ,x ,free) ,x-is))) x-is)))))
+		(theorem F lzGwTagC ((N W J K class)) #"J = K -> lz_tag N W J = lz_tag N W K" (proof (by congr)))
+		(theorem F lzGwCodeC ((N L J K class)) #"J = K -> lz_setCode N L J = lz_setCode N L K" (proof (by congr)))
+		(theorem F lzGwSlotC ((F2 I Y J K class)) #"J = K -> lz_setSlot F2 I Y J = lz_setSlot F2 I Y K" (proof (by congr)))
+		(theorem F lzGwMemberC ((A N X Y O W Q I K class))
+			(flat #"(A = ms N /\ X = lz_free (ms N)) /\ (Y = lz_free N /\ O = u1) -> lz_tag A W (lz_setCode A Q (lz_setSlot X O Y (lz_setIn Y X I O K))) =
+				lz_tag (ms N) W (lz_setCode (ms N) Q (lz_setSlot (lz_free (ms N)) u1 (lz_free N) (lz_setIn (lz_free N) (lz_free (ms N)) I u1 K)))") (proof (by congr)))
+		(define (body w q i k)
+			(str "s_lz_tag " one " " w " " to-f " (nat_inc " to-f ") (s_lz_set_code " one " " q " " to-f " (s_lz_set " one " " one " " frame " " to-f " (s_lz_set " frame " " i " " one " " to-f " " k ")))"))
+		(theorem F lzGwMember ((N W Q I K class))
+			(str #"((sx_isNat W /\ sx_isNat Q) /\ (sx_isNat N /\ sx_isNat I)) /\ sx_isOTerm K -> sx_isOTerm (" (body "W" "Q" "I" "K") #") /\ "
+				"yod_term (" (body "W" "Q" "I" "K") ") = lz_member1 (natv N) (natv W) (natv Q) (natv I) (yod_term K)")
+			(let* ((w (pth 'anl 'anl 'anl)) (q (pth 'anl 'anl 'anr)) (n (pth 'anl 'anr 'anl)) (i (pth 'anl 'anr 'anr)) (f (inc-ty n)) (x `(Lsyl ,(mp* 's_lz_toTy 'Lid) ,f))
+					(b `(Lsyl lzGwBefore ,n)) (in (mp* 's_lz_setTy (fst b) i (nat 1) x 'anr)) (slot (mp* 's_lz_setTy (nat 1) (nat 1) (fst b) x in)) (code (mp* 's_lz_set_codeTy (nat 1) q x slot)))
+				`(iand ,(mp* 's_lz_tagTy (nat 1) w x (inc-ty x) code)
+					,(tr `(Lsyl lz_writtenTag (iand (iand ,w ,f) ,code))
+						(tr `(Lsyl lzGwTagC ,(tr `(Lsyl lz_writtenCode (iand (iand ,q ,f) ,slot))
+								`(Lsyl lzGwCodeC ,(tr `(Lsyl lz_writtenSet (iand (iand (iand ,(nat 1) ,(fst b)) ,x) ,in))
+									`(Lsyl lzGwSlotC (Lsyl lzGwIn (iand (iand (iand ,(fst b) ,i) (iand ,(nat 1) ,x)) anr)))))))
+							`(Lsyl lzGwMemberC (iand (iand (Lsyl sxa_incV ,n) ,(tr `(Lsyl lz_toFree ,f) `(Lsyl lzGwFreeC (Lsyl sxa_incV ,n)))) (iand ,(snd b) ,(val 1)))))))))
+
+		# -- The pass at 1 lambda
+		(define whole "(s_lz_group (sx_Cons B L) I F K S R C)") (define rest "(s_lz_group L (nat_inc I) F (nat_inc K) S R C)")
+		(define spot "(s_lz_group__1 (sx_Cons B L) R)")
+		(define given
+			(flat #"((sx_isLLam B /\ sx_isList sxt_LLam L) /\ ((sx_isNat I /\ sx_isNat F) /\ (sx_isNat K /\ sx_isList sxt_OTy S))) /\ (sx_isList sxt_s_LzPlace R /\ sx_iss_LzCode C)"))
+		# the parts of G, a proof of what is given
+		(define (part g . path) (apply pth (cons g path)))
+		(define (b-of g) (part g 'anl 'anl 'anl)) (define (l-of g) (part g 'anl 'anl 'anr))
+		(define (i-of g) (part g 'anl 'anr 'anl 'anl)) (define (f-of g) (part g 'anl 'anr 'anl 'anr))
+		(define (k-of g) (part g 'anl 'anr 'anr 'anl)) (define (s-of g) (part g 'anl 'anr 'anr 'anr))
+		(define (r-of g) (part g 'anr 'anl)) (define (c-of g) (part g 'anr 'anr))
+		(define (cell-of g) `(sylc sx_isList_Cons (Lsyl sx_isLLam_el ,(b-of g)) ,(l-of g)))
+		(define (facts g . more)
+			(let ((ps (append (list `(Lsyl (ax_mp sxt_LLamSized sx_isListSized) ,(cell-of g))) (map (λ (of) (set-of (of g))) (list b-of l-of i-of f-of k-of s-of r-of c-of)) more)))
+				(fold (λ (p q) (list 'iand p q)) (car ps) (cdr ps))))
+		(define (no-code eq is) `(sylc absurd (La1i ,(sx-sym-ne 'zNone 'zCode)) ,(tr (tr (sym '(La1i sx_headNode)) (sym `(Lsyl sx_headEq ,eq))) is)))
+		(theorem F lzGwHeads ((B L I F K S R C class)) (str given #" /\ sx_head " whole #" = sym_zCode -> sx_head " spot #" = sym_Some /\ sx_head " rest " = sym_zCode")
+			`(casesda
+				(casesda (iand (Lsyl anr anl) anr) ,(no-code `(Lsyl lzuGroupBad ,(facts (pth (up 2) 'anl) '(Lsyl anr anl) 'anr)) (snd (up 2))))
+				,(no-code `(Lsyl lzuGroupNo ,(facts (pth (up 1) 'anl) 'anr)) (snd (up 1)))))
+		(define code (str "s_lz_tag " one " (s_lz_heap (sx_B1 (sx_B1 sx_Z)) (s_lz_takes (sx_arg1 B))) (s_lz_to F) (nat_inc (s_lz_to F)) (s_lz_set_code " one " (sx_arg1 " spot ") (s_lz_to F) (s_lz_set " one " " one
+			" (nat_pred (s_lz_to F)) (s_lz_to F) (s_lz_set (nat_pred (s_lz_to F)) I " one " (s_lz_to F) (sx_arg1 " rest "))))"))
+		(define new "s_lz_new (sx_B0 (sx_B1 sx_Z)) (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) K")
+		(theorem F lzGwOpen ((B L I F K S R C class))
+			(str given #" /\ sx_head " whole " = sym_zCode -> (sx_head " spot #" = sym_Some /\ sx_head " rest #" = sym_zCode) /\ (s_lz_small (s_lz_params (sx_arg1 B)) = sx_True /\ (" new " F = sx_arg1 " whole
+				#" /\ sx_Cons (sx_oBlock (sx_Cons sx_oAny (sx_Cons sx_oAny S)) (" code ")) (sx_arg2 " rest ") = sx_arg2 " whole "))")
+			(let* ((g (up 1)) (t (pth g 'anl)) (ty (mp* 's_lz_groupTy (cell-of t) (i-of t) (f-of t) (k-of t) (s-of t) (r-of t) (c-of t))))
+				(note 'lzGwHeads `(iand anr (Lsyl lziCutCode ,(tr (sym `(Lsyl lzuGroupGo ,(facts t (fst 'anr) (snd 'anr)))) (fst `(Lsyl lziIs (iand ,ty ,(snd g))))))))))
+
+		# -- The rows
+		(define rule "(lz_groupRule P C W N S R L E)")
+		(def F local lzGwCut ((P C W N S R i y j q b v r e m z k class)) wff
+			(flat #"((pr (ms j) k e. i /\ pr j (pr q b) e. R) /\ (lz_cloWord q v /\ lz_cloCode P C W b r e)) /\
+				(lz_cutAt P (ms N) (yb_set S N yo_any) m z (lz_member1 N v r (ms j) k) /\ y = pr j (lz_new (ms N) u2 m z))"))
+		(theorem F lzGwCutC ((P C W N S R I Y j q b v r e m z k J Q B V2 X D M Z K class))
+			(flat #"j = J /\ (q = Q /\ (b = B /\ (v = V2 /\ (r = X /\ (e = D /\ (m = M /\ (z = Z /\ k = K))))))) ->
+				(lzGwCut P C W N S R I Y j q b v r e m z k <-> lzGwCut P C W N S R I Y J Q B V2 X D M Z K)") (proof (by congr)))
+		(theorem F lzGwWrites ((P C W N S R L E class) (i y set) (bound j q b v r e m z k set))
+			(flat #"y = pr L E \/ E. j E. q E. b E. v E. r E. e E. m E. z E. k lzGwCut P C W N S R i y j q b v r e m z k -> lzGroupWrites P C W N S R L E i y") 'Lid)
+		(theorem F lzGwRow ((P C W N S R L E J Q B V2 X M Z K class) (i y e set)
+				(hJ #"xSet J") (hQ #"xSet Q") (hB #"xSet B") (hV #"xSet V2") (hX #"xSet X") (hM #"xSet M") (hZ #"xSet Z") (hK #"xSet K"))
+			#"lzGwCut P C W N S R i y J Q B V2 X e M Z K -> lzGroupWrites P C W N S R L E i y"
+			(wits `((j hJ) (q hQ) (b hB) (v hV) (r hX) (e1 ,V) (m hM) (z hZ) (k hK))
+				`(Lsyl (!! lzGwWrites j q b v r e1 m z k) (orrd
+					,(foldr (λ (x p) `(Lsyl (!! iex ,x) ,p)) `(mpbird (Lsyl lzGwCutC ,(apply all (map (λ (i) (at 9 i)) (iota 1 1 10)))) ,(up 9)) '(j q b v r e1 m z k))))))
+		(theorem F lzGwStop ((P C W N S R L E class) (hL #"xSet L") (hE #"xSet E")) (str "sx_ind " rule " (pr L E)")
+			`(ax_mp tru (Lmpd (La1i ,(pS 'hL 'hE)) (!! sx_indI0c y1 (exp (!! iald i (Lsyl (bi2i lzGroupRuleAt) (Lsyl (!! lzGwWrites j q b v r e m z k) (orld anr)))))))))
+		(define (cuts j q b v r e m z k y)
+			(str "((pr " j " (pr " q " " b #") e. R /\ (lz_cloWord " q " " v #" /\ lz_cloCode P C W " b " " r " " e #")) /\ (lz_cutAt P (ms N) (yb_set S N yo_any) " m " " z " (lz_member1 N " v " " r " (ms " j ") " k #") /\ "
+				y " = lz_new (ms N) u2 " m " " z "))"))
+		(theorem F lzGwPairC ((J X Y class)) #"X = Y -> pr J X = pr J Y" (proof (by congr)))
+		(theorem F lzGwMore ((P C W N S R L E J Q B V2 X M Z K Y class) (e set)
+				(hJ #"xSet J") (hQ #"xSet Q") (hB #"xSet B") (hV #"xSet V2") (hX #"xSet X") (hM #"xSet M") (hZ #"xSet Z") (hK #"xSet K") (hY #"xSet Y"))
+			(str (cuts "J" "Q" "B" "V2" "X" "e" "M" "Z" "K" "Y") #" /\ sx_ind " rule " (pr (ms J) K) -> sx_ind " rule " (pr J Y)")
+			(let ((c (pth (up 3) 'anl)))
+				`(Lmpd (La1i ,(pS 'hJ 'hY)) (Lmpd anr (!! sx_indI1c x1 y1 (exp (exp (!! iald i (exp (Lsyl (bi2i lzGroupRuleAt) (Lsyl (lzGwRow hJ hQ hB hV hX hM hZ hK)
+					(iand (iand (iand (Lsyl sktMem (iand ,(at 3 1) anr)) ,(pth c 'anl 'anl)) ,(pth c 'anl 'anr))
+						(iand ,(pth c 'anr 'anl) ,(tr (at 3 2) `(Lsyl lzGwPairC ,(pth c 'anr 'anr))))))))))))))))
+
+		# -- The first of the names that are left
+		(theorem F lzGwMemC ((A N X Y class)) #"X = Y -> (pr N X e. A <-> pr N Y e. A)" (proof (by congr)))
+		(theorem F lzGwOnlyE ((A N H class) (bound x set)) #"lzOnly A N H -> (pr N x e. A <-> x = H)" '(!! eal x))
+		(theorem F lzGwOnly ((A N H class) (hH #"xSet H")) #"lzOnly A N H -> pr N H e. A"
+			`(!! opsUse x (La1i hH) (mpbid (Lsyl lzGwMemC anr) (mpbird (Lsyl (!! lzGwOnlyE x) anl) anr))))
+
+		# -- What the places and the block of 1 lambda say
+		(def F local lzGwSomeIs ((X class)) wff #"sx_head X = sym_Some -> X = sx_Some (sx_arg1 X)")
+		(theorem F lzGwSomeC ((X Y class)) #"X = Y -> (lzGwSomeIs X <-> lzGwSomeIs Y)" (proof (by congr)))
+		(theorem F lzGwSomeAll ((T X class)) #"sx_isOption T X -> lzGwSomeIs X"
+			(let ((in (λ (set p) `(ax_mp ,p (ax_mp ,set (!! sx_abI u w lzGwSomeC))))))
+				`(Lsyl (!! sx_abE u w lzGwSomeC) (!! sx_isOptionInd a
+					,(in 'sx_None_set `(sylc absurd (La1i ,(sx-sym-ne 'None 'Some)) ,(tr (sym '(La1i sx_headNode)) 'Lid)))
+					(La1i ,(in '(ax_mp ws_setSet sx_Some_set) `(La1i (ax_mp tru ,(sym '(Lsyl sx_Some_eq (La1i sx_arg1Node)))))))))))
+		(theorem F lzGwSome ((T X class)) #"sx_isOption T X /\ sx_head X = sym_Some -> X = sx_Some (sx_arg1 X) /\ sx_arg1 X e. T"
+			`(iand (imp lzGwSomeAll) (Lmpd (Lsyl sx_isOptionInv anl) (eord
+				(exp (sylc absurd (La1i ,(sx-sym-ne 'None 'Some)) ,(tr (sym (tr '(Lsyl sx_headEq anr) '(La1i sx_headNode))) '(Lsyl anr anl))))
+				(exp ,(snd 'anr))))))
+		(theorem F lzGwSpotC ((X B R class)) #"X = B -> s_lz_place (sx_arg2 X) R = s_lz_place (sx_arg2 B) R" (proof (by congr)))
+		(theorem F lzGwSpot ((B L R class)) (str spot " = s_lz_place (sx_arg2 B) R") '(ax_mp sx_arg1Node lzGwSpotC))
+		(theorem F lzGwSpotAt ((P C W B L R class) (bound e set))
+			(str #"((sx_isLLam B /\ sx_isList sxt_s_LzPlace R) /\ lz_placed P C W R) /\ sx_head " spot " = sym_Some -> sx_isNat (sx_arg1 " spot #") /\ E. e lz_cloCode P C W (natv (sx_arg2 B)) (natv (sx_arg1 " spot ")) e")
+			(let* ((b (snd `(Lsyl sx_isLLamInv ,(pth 'anl 'anl 'anl)))) (r (pth 'anl 'anl 'anr)) (is '(La1i lzGwSpot))
+					(some `(Lsyl lzGwSome (iand ,(mp* 's_lz_placeTy (snd b) r) ,(tr (sym `(Lsyl sx_headEq ,is)) 'anr)))) (arg `(Lsyl lziArg1C ,is)))
+				(with-dummies (t k) `(iand (mpbird (Lsyl lzuNatC ,arg) (Lsyl sx_isNat_elE ,(snd some)))
+					(Lmpd (Lsyl (!! lz_placedAt e) (iand (iand ,(pth 'anl 'anr) ,r) (iand ,(snd b) ,(tr (fst some) (sym `(Lsyl sx_Some_eq ,arg))))))
+						(!! eximd e (exp (iand ,(fst 'anr) ,(pth 'anr 'anr 'anr)))))))))
+		(theorem F lzGwBlocksC ((P K M S Z class)) #"K = M /\ S = Z -> (lz_blocksFrom P K S <-> lz_blocksFrom P M Z)" (proof (by congr)))
+		(theorem F lzGwIsC ((P K X Y class)) #"X = Y -> (skv_is P K X <-> skv_is P K Y)" (proof (by congr)))
+		(theorem F lzGwAnyTy ((S class)) #"sx_isList sxt_OTy S -> sx_isList sxt_OTy (sx_Cons sx_oAny S) /\ yod_ty (sx_Cons sx_oAny S) = sxd_cons yo_any (yod_ty S)"
+			`(iand (sylc sx_isList_Cons (La1i (ax_mp sx_isOTy_oAny sx_isOTy_el)) Lid)
+				,(tr (mp* 'yod_tyCons '(La1i sx_isOTy_oAny) 'sx_isList__OTyMem) `(sylc sxd_consEq (La1i yod_tyAny) ,refl))))
+		(theorem F lzGwCutTypes ((S Z class)) (flat #"sx_isList sxt_OTy S /\ yod_ty S = Z -> sx_isList sxt_OTy (sx_Cons sx_oAny (sx_Cons sx_oAny S)) /\
+				sxd_from1 (yod_ty (sx_Cons sx_oAny (sx_Cons sx_oAny S))) = lz_cutTypes Z")
+			(let* ((one '(Lsyl lzGwAnyTy anl)) (two `(Lsyl lzGwAnyTy ,(fst one))) (more (λ (p) `(sylc sxd_consEq ,refl ,p))))
+				`(iand ,(fst two) (Lsyl sxd_from1Eq ,(tr (snd two) (more (tr (snd one) (more 'anr))))))))
+		(theorem F lzGwBlock ((P K S N J U A Q class))
+			(flat #"((sx_isList sxt_OTy S /\ yod_ty S = yb_set Q N yo_any) /\ (sx_isOTerm U /\ yod_term U = J)) /\ (sx_isList sxt_OBlock A /\ (pNat K /\
+					lz_blocksFrom P K (sx_Cons (sx_oBlock (sx_Cons sx_oAny (sx_Cons sx_oAny S)) U) A))) ->
+				skv_is P K (pr (lz_cutTypes (yb_set Q N yo_any)) J) /\ lz_blocksFrom P (ms K) A")
+			(let* ((types `(Lsyl lzGwCutTypes ,(pth 'anl 'anl))) (block (mp* 'sx_isOBlock_oBlock (fst types) (pth 'anl 'anr 'anl)))
+					(from `(Lsyl lz_fromCons (iand (iand (iand ,block ,(pth 'anr 'anl)) ,(pth 'anr 'anr 'anl)) ,(pth 'anr 'anr 'anr)))))
+				`(iand (mpbid (Lsyl lzGwIsC ,(tr '(La1i yod_blockBlock) `(sylc xPairEq ,(snd types) ,(pth 'anl 'anr 'anr)))) ,(fst from)) ,(snd from))))
+		(theorem F lzGwHandedC ((Z N M class)) #"N = M -> (lz_handed Z N <-> lz_handed Z M)" (proof (by congr)))
+		(theorem F lzGwNewC ((N M R Q K Z class)) #"N = M /\ R = Q -> lz_new N R K Z = lz_new M Q K Z" (proof (by congr)))
+		(theorem F lzGwMemberN ((N V2 X I J K class)) #"I = J -> lz_member1 N V2 X I K = lz_member1 N V2 X J K" (proof (by congr)))
+
+		# -- All of them. A are the names in M, and the lambda of the number J is in the slot I of the frame, the next 1 of it
+		(define all-rule "(lz_groupRule P C W (natv N) S (lpd_lams M) (natv (list_len M)) (yod_term (sx_arg1 E)))")
+		(define (call x i k) (str "(s_lz_group " x " " i " (nat_inc N) " k " T R E)"))
+		(define (when x i k j)
+			(str "((sx_isNat " i #" /\ sx_isNat " k #") /\ (pNat " j #" /\ natv " i " = ms " j #")) /\ ((lzkRest (lpd_lams M) " j " (lpd_lams " x #") /\ pAdd " j " (natv (list_len " x #")) = natv (list_len M)) /\ (sx_head "
+				(call x i k) #" = sym_zCode /\ lz_blocksFrom P (natv " k ") (sx_arg2 " (call x i k) ")))"))
+		(define (then x i k j)
+			(str #"(sx_head E = sym_zCode /\ lz_blocksFrom P (pAdd (natv " k ") (natv (list_len " x #"))) (sx_arg2 E)) /\ sx_ind " all-rule " (pr " j " (yod_term (sx_arg1 " (call x i k) ")))"))
+		(define goes "A. i A. k A. j")
+		(define goes-text (str goes " (" (when "X" "i" "k" "j") " -> " (then "X" "i" "k" "j") ")"))
+		(def F local lzGwGoes ((P C W S N T R E M X class) (dummy i k j set)) wff goes-text)
+		(define args "P C W S N T R E M")
+		(theorem F lzGwGoesI ((P C W S N T R E M X class) (bound i k j set)) (str goes-text " -> lzGwGoes " args " X") 'Lid)
+		(theorem F lzGwGoesE ((P C W S N T R E M X class) (bound i k j set)) (str "lzGwGoes " args " X -> (" (when "X" "i" "k" "j") " -> " (then "X" "i" "k" "j") ")")
+			'(Lsyl (!! eal j) (Lsyl (!! eal k) (!! eal i))))
+		(theorem F lzGwGoesC ((P C W S N T R E M X Y class)) (str "X = Y -> (lzGwGoes " args " X <-> lzGwGoes " args " Y)") (proof (by congr)))
+		(theorem F lzGwCallC ((P C W S N T R E M X I K J I2 K2 J2 class))
+			(str #"I = I2 /\ (K = K2 /\ J = J2) -> ((" (when "X" "I" "K" "J") " -> " (then "X" "I" "K" "J") ") <-> (" (when "X" "I2" "K2" "J2") " -> " (then "X" "I2" "K2" "J2") "))") (proof (by congr)))
+		(theorem F lzGwGoesAt ((P C W S N T R E M X I K J class) (hJ #"xSet J")) (str "lzGwGoes " args #" X /\ (" (when "X" "I" "K" "J") ") -> " (then "X" "I" "K" "J"))
+			`(Lmpd anr (!! opsUse i ,(set-of (pth 'anr 'anl 'anl 'anl)) (!! opsUse k ,(set-of (pth (up 1) 'anr 'anl 'anl 'anr)) (!! opsUse j (La1i hJ)
+				(mpbid (Lsyl lzGwCallC ,(all (at 3 1) (at 3 2) (at 3 3))) (Lsyl (!! lzGwGoesE i k j) ,(fst (up 3)))))))))
+		(theorem F lzGwEndC ((U J L Y Z class)) #"J = L /\ Y = Z -> (sx_ind U (pr J Y) <-> sx_ind U (pr L Z))" (proof (by congr)))
+		(define base (flat #"((sx_isNat N /\ sx_isList sxt_OTy T) /\ (sx_isList sxt_s_LzPlace R /\ sx_iss_LzCode E)) /\ (yod_ty T = yb_set S (natv N) yo_any /\ lz_placed P C W R)"))
+		(define (p-goes x) (str base " -> lzGwGoes " args " " x))
+		(theorem F lzGwAllC ((P C W S N T R E M X Y class)) (equal-of p-goes) (proof (by congr)))
+		(define (n-of b) (pth b 'anl 'anl 'anl)) (define (t-of b) (pth b 'anl 'anl 'anr)) (define (places-of b) (pth b 'anl 'anr 'anl)) (define (e-of b) (pth b 'anl 'anr 'anr))
+		(theorem F lzGwAll0 ((P C W S N T R E M class)) (p-goes "sx_Nil")
+			(let* ((b (up 1)) (i (pth 'anr 'anl 'anl 'anl)) (k (pth 'anr 'anl 'anl 'anr)) (j (pth 'anr 'anl 'anr 'anl)) (code (pth 'anr 'anr 'anr))
+					(sized '(La1i (ax_mp sx_isList_Nil (ax_mp sxt_LLamSized sx_isListSized))))
+					(is `(Lsyl lzuGroupN ,(fold (λ (p q) (list 'iand p q)) sized (map set-of (list i (inc-ty (n-of b)) k (t-of b) (places-of b) (e-of b))))))
+					(none (λ (n) (tr '(Lsyl lzGwPlus (La1i skqLenNil)) `(Lsyl pAdd0 ,n)))))
+				`(Lsyl (!! lzGwGoesI i k j) (!! iald i (!! iald k (!! iald j (exp (iand
+					(iand ,(tr (sym `(Lsyl sx_headEq ,is)) (fst code)) (mpbid (Lsyl lzGwBlocksC (iand ,(sym (none `(Lsyl natvNat ,k))) (Lsyl lziArg2C ,is))) ,(snd code)))
+					(mpbird (Lsyl lzGwEndC (iand ,(tr (sym (none j)) (pth 'anr 'anr 'anl 'anr)) (Lsyl lzkTermC (Lsyl lziArg1C ,is)))) (La1i (lzGwStop sxd_natvSet sxd_trSet)))))))))))
+		(theorem F lzGwShift ((J K class)) #"pNat J /\ pNat K -> pAdd (ms J) K = pAdd J (ms K)" (proof (by lia)))
+		(theorem F lzGwPlusC ((A B K class)) #"A = B -> pAdd A K = pAdd B K" (proof (by congr)))
+		(theorem F lzGwAllS ((P C W S N T R E M X L class)) (step-in "sxt_LLam" p-goes)
+			(let*
+				# the lambda, what is given and the call; D facts are behind them
+				((x (λ (d) `(Lsyl sx_isLLam_elE ,(pth (up (+ d 2)) 'anl 'anl)))) (l (λ (d) (pth (up (+ d 2)) 'anl 'anr))) (b (λ (d) (at (+ d 2) 1))) (w (λ (d . path) (apply pth (cons (at (+ d 2) 2) path))))
+					(n (λ (d) (n-of (b d)))) (i (λ (d) (w d 'anl 'anl 'anl))) (k (λ (d) (w d 'anl 'anl 'anr))) (j (λ (d) (w d 'anl 'anr 'anl))) (k-nat (λ (d) `(Lsyl natvNat ,(k d))))
+					(open (λ (d) `(Lsyl lzGwOpen (iand (iand (iand (iand ,(x d) ,(l d)) (iand (iand ,(i d) ,(inc-ty (n d))) (iand ,(k d) ,(t-of (b d))))) (iand ,(places-of (b d)) ,(e-of (b d)))) ,(w d 'anr 'anr 'anl)))))
+					(rest-code (λ (d) `(Lsyl lziIs (iand ,(mp* 's_lz_groupTy (l d) (inc-ty (i d)) (inc-ty (n d)) (inc-ty (k d)) (t-of (b d)) (places-of (b d)) (e-of (b d))) ,(snd (fst (open d)))))))
+					(len-nat (λ (d) `(Lsyl lzGwLenNat ,(l d)))) (len (λ (d) `(Lsyl lzGwLamsLen (iand ,(x d) ,(l d)))))
+					(rest (λ (d) `(iand ,(j d) (mpbid (Lsyl lzkRestC (iand ,refl ,(mp* 'lpnLams (x d) (l d)))) ,(w d 'anr 'anl 'anl)))))
+					(counts (λ (d) (fst (snd `(Lsyl sx_isLLamInv ,(x d))))))
+					(word-ty (λ (d) (mp* 's_lz_heapTy (nat 3) `(Lsyl s_lz_takesTy ,(counts d)))))
+					(spot (λ (d) `(Lsyl (!! lzGwSpotAt e) (iand (iand (iand ,(x d) ,(places-of (b d))) ,(pth (b d) 'anr 'anr)) ,(fst (fst (open d)))))))
+					(member (λ (d) `(Lsyl lzGwMember (iand (iand (iand ,(word-ty d) ,(fst (spot d))) (iand ,(n d) ,(i d))) ,(fst (snd (rest-code d)))))))
+					(block (λ (d) `(Lsyl lzGwBlock (iand (iand (iand ,(t-of (b d)) ,(pth (b d) 'anr 'anl)) (iand ,(fst (member d)) ,(tr (snd (member d)) `(Lsyl lzGwMemberN ,(w d 'anl 'anr 'anr)))))
+						(iand ,(snd (snd (rest-code d))) (iand ,(k-nat d) (mpbird (Lsyl lzGwBlocksC (iand ,refl ,(snd (snd (snd (open d)))))) ,(w d 'anr 'anr 'anr))))))))
+					(more (λ (d) `(Lsyl (lzGwGoesAt (ax_mp ,V skvSucSet)) (iand (Lmpd ,(b d) ,(snd (up (+ d 2))))
+						(iand (iand (iand ,(inc-ty (i d)) ,(inc-ty (k d))) (iand (Lsyl pSuccNat ,(j d)) ,(tr `(Lsyl sxa_incV ,(i d)) `(Lsyl Tsuceq ,(w d 'anl 'anr 'anr)))))
+							(iand (iand (Lsyl lzkNext ,(rest d)) ,(tr `(Lsyl lzGwShift (iand ,(j d) ,(len-nat d))) (tr (sym `(Lsyl lzGwPlus ,(len d))) (w d 'anr 'anl 'anr))))
+								(iand ,(snd (fst (open d))) (mpbird (Lsyl lzGwBlocksC (iand (Lsyl sxa_incV ,(k d)) ,refl)) ,(snd (block d))))))))))
+					(names (λ (d) `(mpbid (Lsyl lzGwHandedC (Lsyl sxa_incV ,(n d))) (Lsyl lz_writtenHanded ,(inc-ty (n d))))))
+					(new-is (λ (d) (tr `(Lsyl lzkTermC ,(sym (fst (snd (snd (open d)))))) (tr `(Lsyl lz_writtenNew (iand (iand ,(nat 2) ,(k d)) ,(inc-ty (n d)))) `(Lsyl lzGwNewC (iand (Lsyl sxa_incV ,(n d)) ,(val 2)))))))
+					(num-set 'sxd_natvSet))
+				`(exp (Lsyl (!! lzGwGoesI i k j) (!! iald i (!! iald k (!! iald j (exp (iand
+					(iand ,(fst (fst (more 0))) (mpbid (Lsyl lzGwBlocksC (iand
+							,(tr `(Lsyl lzGwPlusC (Lsyl sxa_incV ,(k 0))) (tr `(Lsyl lzGwShift (iand ,(k-nat 0) ,(len-nat 0))) (sym `(Lsyl lzGwPlus ,(len 0))))) ,refl))
+						,(snd (fst (more 0)))))
+					,(uses '(e) (snd (spot 0))
+						`(Lsyl (lzGwMore ,V lpnCountSet ,num-set ,num-set ,num-set ,num-set sxd_spSet sxd_trSet sxd_trSet) (iand
+							(iand (iand (Lsyl (lzGwOnly ,(pS 'lpnCountSet num-set)) (Lsyl lzkHere ,(rest 1))) (iand (Lsyl lz_countWord (iand ,(counts 1) ,(fst (snd (open 1))))) anr))
+								(iand (iand (iand ,(names 1) (La1i lz_pairsSet)) ,(fst (block 1))) ,(new-is 1)))
+							,(snd (more 1))))))))))))))
+		(theorem F lzGwAll ((P C W S N T R E M X class)) (all-in "sxt_LLam" p-goes) (by-list 'lzGwAllC 'lzGwAll0 'lzGwAllS))
+
+		(theorem F lzGwRestAll ((D class)) #"lzkRest D mz D" '(ax_mp (!! ax_gen j (!! ax_gen x (Lsyl lzkMemC skqAdd0))) (!! lzkRestI j x)))
+		(theorem F pub lz_groupWrites ((P C W S N L M T R E class))
+			(flat #"(((sx_isList sxt_LLam M /\ sx_isNat N) /\ (sx_isNat L /\ sx_isList sxt_OTy T)) /\ (sx_isList sxt_s_LzPlace R /\ sx_iss_LzCode E)) /\
+					((yod_ty T = yb_set S (natv N) yo_any /\ lz_placed P C W R) /\ (sx_head (s_lz_group M (sx_B1 sx_Z) (nat_inc N) L T R E) = sym_zCode /\
+						lz_blocksFrom P (natv L) (sx_arg2 (s_lz_group M (sx_B1 sx_Z) (nat_inc N) L T R E)))) ->
+				(sx_head E = sym_zCode /\ lz_blocksFrom P (pAdd (natv L) (natv (list_len M))) (sx_arg2 E)) /\
+					sx_ind (lz_groupRule P C W (natv N) S (lpd_lams M) (natv (list_len M)) (yod_term (sx_arg1 E)))
+						(pr mz (yod_term (sx_arg1 (s_lz_group M (sx_B1 sx_Z) (nat_inc N) L T R E))))")
+			(let ((m (pth 'anl 'anl 'anl 'anl)) (l (pth 'anl 'anl 'anr 'anl)))
+				`(Lsyl (lzGwGoesAt ,(num 0)) (iand
+					(sylc lzGwAll ,m (iand (iand (iand ,(pth 'anl 'anl 'anl 'anr) ,(pth 'anl 'anl 'anr 'anr)) ,(pth 'anl 'anr)) ,(pth 'anr 'anl)))
+					(iand (iand (iand ,(nat 1) ,l) (iand (La1i pZeroNat) ,(tr (val 1) '(La1i lzuOneIs))))
+						(iand (iand (La1i lzGwRestAll) (Lsyl skqAdd0 (Lsyl lzGwLenNat ,m))) ,(pth 'anr 'anr)))))))))
