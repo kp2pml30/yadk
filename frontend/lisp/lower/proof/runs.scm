@@ -1,0 +1,32 @@
+# The runner on Linux, as `return` asks for it
+(define-library (frontend lisp lower proof runs)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(frontend sx baseline proof tac)
+		(prefix (only (frontend lisp lower proof runner) F) frontend/lisp/lower/proof/runner:)
+		(prefix (only (frontend lisp lower proof returns) F) frontend/lisp/lower/proof/returns:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/lower/proof/runs"))
+		(import-unit F frontend/lisp/lower/proof/runner:F)
+		(import-unit F frontend/lisp/lower/proof/returns:F)
+		(define V 'xSetS)
+		(define (goes s)
+			(str "lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step A lp_operations W)) P Y C L h m (lz_anys3 r z x) lzb_31 " s))
+
+		(theorem F lzLrunC ((I P Y C L A W S class) (h m r z x s set)) (str "s = S -> (" (goes "s") " <-> " (goes "S") ")") (proof (by congr)))
+		(theorem F lzLrunIsC ((S class) (s v c set)) #"s = S -> (lz_running s v c <-> lz_running S v c)" (proof (by congr)))
+		(theorem F lzLrunSelf ((v c set)) #"lz_running (lm_rt (lm_one v) (pr lm_kRun c)) v c" 'mEqId)
+		(theorem F pub lz_linuxRuns ((I P Y C L A W class) (bound h m z k x v c n u o p y w b i j e g s d q r set)
+				(write #"(((lz_hasRuntime P /\ lz_hasLinux P) /\ lz_linked Y C L) /\ (lz_running s v c /\ v = la_op ln_write (lm_one (lp_bytes b)))) /\ ((lz_world lz_linuxBuffer Y C L h m z /\ lz_cont Y C h k c) /\ (lz_rep Y C h y (lp_bytes b) /\ yo_makes h u2 u8 i j)) -> lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step A lp_operations W)) P Y C L j m (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj i)) (sxd_cons (pr yo_any y) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz))))) lzb_39 s"))
+			#"(lz_hasRuntime P /\ lz_hasLinux P) /\ lz_linked Y C L -> lz_runTurns lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step A lp_operations W)) P Y C L"
+			(foldr (λ (a body) `(!! iald ,a ,body))
+				(list 'exp
+					(wits `((s ,(pS (num 1) (pS (num 2) V (num 0) (num 0)) (pS (pS (num 6) (num 0)) V))))
+						`(mpbid (Lsyl lzLrunC anr)
+							(Lsyl (!! lz_runnerGoes s v c z r x h m k n u o p y w b i j e g write)
+								(iand (iand ,(pth 'anl 'anl) (mpbird (Lsyl lzLrunIsC anr) (La1i lzLrunSelf)))
+									(iand (iand ,(pth 'anl 'anr 'anl) ,(pth 'anl 'anr 'anr 'anr)) ,(pth 'anl 'anr 'anr 'anl)))))))
+				'(h m z r x v c)))
+		))

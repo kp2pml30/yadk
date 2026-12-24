@@ -1,0 +1,10 @@
+import "runner.mm0";
+import "returns.mm0";
+--| What `return` asks of the block `run`, on Linux
+theorem lz_linuxRuns (I P Y C L A W: class) {h m z k x v c n u o p y w b i j e g s d q r: set}
+  (write: $ (((lz_hasRuntime P /\ lz_hasLinux P) /\ lz_linked Y C L) /\ (lz_running s v c /\ v = la_op ln_write (lm_one (lp_bytes b)))) /\
+      ((lz_world lz_linuxBuffer Y C L h m z /\ lz_cont Y C h k c) /\ (lz_rep Y C h y (lp_bytes b) /\ yo_makes h u2 u8 i j)) ->
+    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step A lp_operations W)) P Y C L j m
+      (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj i)) (sxd_cons (pr yo_any y) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz))))) lzb_39 s $):
+  $ (lz_hasRuntime P /\ lz_hasLinux P) /\ lz_linked Y C L ->
+    lz_runTurns lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step A lp_operations W)) P Y C L $;
