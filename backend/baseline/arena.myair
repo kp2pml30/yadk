@@ -128,6 +128,8 @@
 	opens open opens-end change changes-end
 	# the output, its next octet, and the address in the ELF less that in memory
 	out pos out-end bias
+	# how many octets the output may have: an ELF ends before the cells, records have no limit
+	longest
 	# a comparison that waits for the next item: its op, or 0
 	held held-x held-y held-z
 	# the registers in the order of the parameters; and in the order in which they are taken, from HEAD on, each << 12 with its last name
