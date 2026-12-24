@@ -1,8 +1,8 @@
 import "ends.mm0";
 import "truth.mm0";
 --| Whether the name `X` is `#f`: the word of its object against 13
-theorem lz_falseRuns (U I T A O W P R Y C L N K J X: class) (hN: $ xSet N $) (hK: $ xSet K $) (hJ: $ xSet J $) (hX: $ xSet X $):
-  $ ((lz_follows I T (ll_step A O W) /\ pNat N) /\ lz_oneName Y) /\ lz_runs U I T P R Y C L (ms N) K J ->
-    lz_runs U I T P R Y C L N (yb_let N (ll_isFalse X) K)
+theorem lz_falseRuns (U I T A O W P R Y C L N S K J X: class) (hN: $ xSet N $) (hK: $ xSet K $) (hJ: $ xSet J $) (hX: $ xSet X $):
+  $ ((lz_follows I T (ll_step A O W) /\ pNat N) /\ lz_oneName Y) /\ lz_runs U I T P R Y C L (ms N) (yb_set S N (yb_bv u1)) K J ->
+    lz_runs U I T P R Y C L N S (yb_let N (ll_isFalse X) K)
       (yb_let (ms (lz_free N)) (yb_const u40 mz) (yb_let (ms (ms (lz_free N))) (yo_readOctets u8 (lz_free X) (ms (lz_free N)))
         (yb_let (ms (lz_free N)) (yb_const u40 (Tb1 (Tb0 (Tb1 u1)))) (yb_let (lz_free N) (yb_eq (ms (ms (lz_free N))) (ms (lz_free N))) J)))) $;

@@ -49,6 +49,15 @@
 					(if (eq? kind 'ldInt)
 						`(exp (iand (La1i (ax_mp tru ,(sym '(Lsyl sx_ldInt_eq (La1i sx_arg1Node))))) (mpbird (Lsyl sx_indCong (La1i sx_arg1Node)) anl)))
 						`(exp (sylc absurd (La1i ,(sx-sym-ne kind 'ldInt)) ,(tr (sym '(La1i sx_headNode)) 'anr)))))))
+		(def F local lhdWhole ((X class)) wff #"sx_head X = sym_ldPair -> X = sx_ldPair (sx_arg1 X) (sx_arg2 X) /\ (sx_isLDatum (sx_arg1 X) /\ sx_isLDatum (sx_arg2 X))")
+		(theorem F lhdWholeC ((X Y class)) #"X = Y -> (lhdWhole X <-> lhdWhole Y)" (proof (by congr)))
+		(theorem F lhdWholeAll ((X class)) #"sx_isLDatum X -> lhdWhole X"
+			(datum-ind 'lhdWholeC
+				(λ (kind)
+					(if (eq? kind 'ldPair)
+						`(exp (iand (La1i (ax_mp tru ,(sym '(sylc sx_ldPair_eq (La1i sx_arg1Node) (La1i sx_arg2Node)))))
+							(iand (mpbird (Lsyl sx_indCong (La1i sx_arg1Node)) ,(up 4)) (mpbird (Lsyl sx_indCong (La1i sx_arg2Node)) ,(at 4 2)))))
+						`(exp (sylc absurd (La1i ,(sx-sym-ne kind 'ldPair)) ,(tr (sym '(La1i sx_headNode)) 'anr)))))))
 
 		# -- The octets of `#u8(...)`
 		(def F local lhdSome ((D M class)) wff #"lps_octets D = sx_Some M /\ (sx_isList abs_byte M /\ lpd_datum D = lpd_chars M)")

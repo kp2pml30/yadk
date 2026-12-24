@@ -1,0 +1,10 @@
+import "put.mm0";
+import "stored.mm0";
+--| The buffer of the runtime with nothing in it
+theorem lz_bufEmpty (M U: class): $ lz_buffer M U -> skm_buf M U u10000 mz $;
+--| Block `put` with the first `N` octets of the buffer, `S`
+theorem lz_flush (I T P R H M J S F U N O X Y Z: class) {s g: set} (hJ: $ xSet J $) (hO: $ xSet O $) (hX: $ xSet X $) (hY: $ xSet Y $) (hZ: $ xSet Z $):
+  $ ((lz_hasRuntime P /\ skv_is P O (pr (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any mz))))) J)) /\
+      (pNat F /\ lz_mayWrite T s F S g)) /\
+    (lz_putAfter I T P R H M J S F X Y Z s g /\ ((skm_buf M U u10000 S /\ paLT U u800000000000) /\ x_len S = N)) ->
+    skr_run I T P R H M (lz_putEnv F U N O X Y Z) lzb_49 (pr s (pr g g)) $;

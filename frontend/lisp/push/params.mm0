@@ -1,2 +1,3 @@
 import "tables.mm0";
+import "counts.mm0";
 import "../source/one-program.mm0";
