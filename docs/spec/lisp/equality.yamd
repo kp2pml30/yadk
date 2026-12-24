@@ -28,7 +28,8 @@ cannot be told apart, so an implementation may share or copy at will
 				#item: the #ref("lisp-empty-list"){empty list} twice
 		#item
 			In every other case it is #code{#f}, also for a pair, a closure, octets, a typed value or a
-			#ref{lisp-light-userdata} compared with itself. The 1 case not decided is #ref{LQD1}
+			#ref{lisp-light-userdata} compared with itself, and for 2 equal integers that are no
+			#ref("lisp-small-int"){small integers} (#ref{LQD1}). Numbers are compared with #code{=}
 		#item: #code{eqv?} is #code{eq?}: 1 function under 2 names. #code{case}, #code{memv} and #code{assv} use it
 		#item
 			A test of a kind by a number of the implementation, where one remains, compares 2
@@ -88,7 +89,8 @@ cannot be told apart, so an implementation may share or copy at will
 #section{Open}
 	#list(prefix: "D")
 		#item
-			TBD: 2 equal integers that are no #ref("lisp-small-int"){small integers}, and 2 equal rationals, under #code{eq?} and #code{eqv?}. Either
-			#code{#f}, as for every other value outside the list, or compared by value. To be decided with the code
-			generator, which tests for a #ref{lisp-small-int} at that place anyway
+			Closed on 2026-12-24: 2 equal integers that are no #ref("lisp-small-int"){small integers} are #code{#f}
+			under #code{eq?} and #code{eqv?}, as every other value outside the list. So #code{eq?} stays a comparison
+			of 2 words and a test of the kind, and never looks into an object. 2 equal rationals are #code{#f} as typed
+			values
 		#item: Whether #code{equal?} asks a type for its comparison (#ref{LVD3}), for a kind where 2 different inner values mean 1 thing

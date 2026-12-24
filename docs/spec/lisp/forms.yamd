@@ -74,6 +74,10 @@ the core the names people know. The reader of today is #ref{L1}; this document s
 			#code{!}, #code{char?}, #code{eof-object} and #code{eof-object?}, the #code{do} loop
 		#item: #code{call/cc} and #code{call-with-current-continuation} are deleted (#ref{LED1})
 		#item
+			For now #code{eval} is of the standard library: a procedure, not a form. It takes its environment as an
+			argument, as in R7RS, and never sees the local variables of its caller, so a compiler stays free to optimize
+			them. The VM of today has none (#ref{L2.11}); what is open is #ref{LFD3}
+		#item
 			#emph{Proposed}: #code{begin} in a body has no effect to order any more: #code{(begin A B)} is #code{B},
 			and whether #code{A} is evaluated is free. Who wants #code{A} evaluated writes #code{#seq}
 
@@ -95,3 +99,8 @@ the core the names people know. The reader of today is #ref{L1}; this document s
 			Hygiene of #code{syntax-rules} where a program hides a name that a macro of its own uses. Not new, and
 			#ref{LF3.2} keeps the prelude out of it
 		#item: Whether multiple values (#code{values}, #code{call-with-values}) stay; the formal meaning of today has them
+		#item
+			#code{eval}: its 1st argument, a datum or an expanded core form; what an environment is, as there are
+			none as values yet; and what it means for the compiled Lisp, where a compiler inside the program fixes the
+			dialects, the layout and the collector of its image (#doc-ref("bootstrap")). At run time it is wanted, and
+			comes later than code that runs at compile time

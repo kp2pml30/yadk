@@ -5,8 +5,8 @@
 #section{Effects}::
 
 An effect is a value: an action, which does nothing until a runner carries it out. All code is pure; a monad is a
-runner. This takes the place of effects through the #code{sys} and #code{fs} values of #ref{L3}; whether those values
-go entirely is #ref{LMD1}
+runner. This takes the place of effects through the #code{sys} and #code{fs} values of #ref{L3}, which are no longer
+values of the language (#ref{LM4.3})
 
 #index-sections
 
@@ -40,8 +40,8 @@ go entirely is #ref{LMD1}
 			action from other data. What the types are called is of the library
 		#item
 			An action may be inspected: a caller can run the action of a callee through a runner of its own that
-			refuses or rewrites operations, and never hand it on. With #ref{LMD1} this is what takes the place of
-			passing a restricted #code{fs}
+			refuses or rewrites operations, and never hand it on. This is what takes the place of passing a restricted
+			#code{fs} (#ref{LM4.3})
 
 #section{do}
 	#list(indexed: #t)
@@ -90,16 +90,18 @@ go entirely is #ref{LMD1}
 			file streams and the opened directories of the entry are held by the runner, and an operation names 1 by its
 			number
 		#item
-			#emph{Proposed}: there is no #code{sys} and no #code{fs}, and no value of the program stands for the
-			world. #code{(read-file PATH)} is an action. What they gave is kept otherwise: purity by #ref{LM0.1} and
-			#ref{LM0.2}, a restricted world by #ref{LM1.3}
+			There is no #code{sys} and no #code{fs} in the language, and no value of the program stands for the
+			world. They exist only between #code{yart} and the Lisp, held by the runner. #code{(read-file PATH)} is an
+			action. What they gave is kept otherwise: purity by #ref{LM0.1} and #ref{LM0.2}, a restricted world by
+			#ref{LM1.3}
 		#item
 			Operations: those of #code{(ya sys)} today (#ref{L3.3}), each as an action, with #ref{LM4.3} without its
 			1st argument: writing to stdout and stderr, reading and writing a whole file, the command line. The list is written with
 			the library
 		#item
 			#code{(fail MESSAGE)}: ends the program badly with exactly this message. Unlike an error of pure code it
-			is a result that can be proved (#doc-ref("lisp/evaluation"))
+			is a result that can be proved (#doc-ref("lisp/evaluation")). It is the only failure: there is none without
+			a message
 		#item: An end of input is told by a marker of the library (#doc-ref("lisp/values")), not by a value of a kind of its own
 		#item: #emph{Proposed}: importing a declaration of another proof file, for #code{ya-elab}, is an operation of this monad (#ref{LD1})
 
@@ -123,15 +125,15 @@ go entirely is #ref{LMD1}
 			An error of pure code, as #code{(car 5)} or #code{(error ...)}, is not a result: it ends the program
 			and is for what must not happen
 		#item
-			#emph{Proposed}: where the tests by hand are too many, a monad of failure over the same results:
-			#code{(run-fail ACTION)} is a pure runner that gives #code{('Ok V)}, or #code{('Err E)} at the 1st
-			#code{(op 'fail E)}
+			The standard library has a monad of failure over the same results, for where the tests by hand are too
+			many: #code{(run-fail ACTION)} is a pure runner, written in ya-lisp, that gives #code{('Ok V)}, or
+			#code{('Err E)} at the 1st failure. #emph{Proposed}: the failure is #code{(op 'fail E)}
 
 #index-sections(#f)
 
 #section{Open}
 	#list(prefix: "D")
-		#item: Whether #code{sys} and #code{fs} go (#ref{LM4.3}); the user leans to yes
+		#item: Closed on 2026-12-24: #code{sys} and #code{fs} are not values of the language (#ref{LM4.3})
 		#item: The names and the list of the operations of the real world monad, and the exit status of a program that ends well
 		#item
 			An operation that a runner does not know: a failure of the run, or handed to the runner around it, so that
