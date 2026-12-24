@@ -487,6 +487,12 @@ static int create_temp(char *tmp, char *name) {
    return -1;
 }
 
+/* whether write_file_atomic found no space, in any thread: the next sweep of a cache is due */
+static _Atomic int disk_full;
+static void note_full(void) {
+   if (errno == ENOSPC || errno == EDQUOT) disk_full = 1;
+}
+
 /* chunks written to a new file in path's directory, renamed over path; missing parent directories are
    made. A process dying or a failure leaves path whole, old or new; a power loss may not (no fsync):
    for a cache, whose readers check what they read */
@@ -506,12 +512,15 @@ static word write_file_atomic(const char *path, word chunks) {
    if (fd == -1 && errno == ENOENT && make_parents(tmp))
       fd = create_temp(tmp, tmp + dir + 5);
    if (fd == -1) {
+      note_full();
       free(tmp);
       return IFALSE;
    }
    ok = write_chunks(fd, chunks) && rename(tmp, path) == 0;
-   if (!ok)
+   if (!ok) {
+      note_full();
       unlink(tmp);
+   }
    free(tmp);
    return BOOL(ok);
 }

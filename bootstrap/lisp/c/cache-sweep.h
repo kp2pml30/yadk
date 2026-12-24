@@ -70,9 +70,10 @@ static int cache_oldest(const void *a, const void *b) {
    if (x.tv_sec != y.tv_sec) return (x.tv_sec > y.tv_sec) - (x.tv_sec < y.tv_sec);
    return (x.tv_nsec > y.tv_nsec) - (x.tv_nsec < y.tv_nsec);
 }
-/* Each collector's first namespace owns its state: budget, runs since the last sweep, when that began. A sweep is due 16 runs
-   and 10 minutes after it, with a new budget or no state now. It holds a lock on root until that is closed; beside it none is due. */
-static int cache_sweep_due(int root, uint64_t limit) {
+/* Each collector's first namespace owns its state: budget, runs since the last sweep, when that ended, 0 for one that did not.
+   A sweep is due 16 runs and 10 minutes after it, but at once for a new budget, no state or a full disk. It holds a lock on root
+   until that is closed; beside it none is due. *mark is the file of the state, for cache_swept. */
+static int cache_sweep_due(int root, uint64_t limit, int *mark) {
    uint64_t state[3] = {0}, now = time(NULL);
    int fd = openat(root, ".sweep-count", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK, 0600);
    if (fd < 0) return 1;
@@ -81,16 +82,21 @@ static int cache_sweep_due(int root, uint64_t limit) {
    if (flock(fd, LOCK_EX)) { close(fd); return 1; }
    /* 2 words are enough: a ya-lisp that keeps no time may share the file */
    int same = pread(fd, state, sizeof state, 0) >= (ssize_t)(2 * sizeof *state) && state[0] == limit;
-   int due = !same || (++state[1] >= 16 && (now < state[2] || now - state[2] >= 600));
+   state[1]++;
+   int due = !same || disk_full || (state[1] >= 16 && (now < state[2] || now - state[2] >= 600));
    if (due && flock(root, LOCK_EX | LOCK_NB) && errno == EWOULDBLOCK) { close(fd); return 0; }
    state[0] = limit;
-   if (due) {
-      state[1] = 0;
-      state[2] = now;
-   }
-   if (pwrite(fd, state, sizeof state, 0) != sizeof state) due = 1;
-   close(fd);
-   return due;
+   if (due) state[1] = state[2] = 0;
+   int written = pwrite(fd, state, sizeof state, 0) == sizeof state;
+   flock(fd, LOCK_UN);
+   if (due && written) *mark = fd;
+   else close(fd);
+   return due || !written;
+}
+static void cache_swept(int mark) {
+   uint64_t now = time(NULL);
+   if (!flock(mark, LOCK_EX)) (void)!pwrite(mark, &now, sizeof now, 2 * sizeof now);
+   close(mark);
 }
 /* The processes that hold a namespace share a lock on its .live, whose mtime is no later than the start of the oldest.
    The lock ends with its process, however that ends. */
@@ -136,7 +142,7 @@ static word sweep_cache(const char *path, word spec) {
    uint64_t limit = share ? UINT64_MAX : immval(G(spec, 1)) * (uint64_t)1048576;
    if (cache_held >= 0) close(cache_held);
    cache_held = -1;
-   int base = cache_dir(AT_FDCWD, path), roots[16], locks[16], n = 0;
+   int base = cache_dir(AT_FDCWD, path), roots[16], locks[16], n = 0, mark = -1;
    time_t live[16];
    if (base < 0) return IFALSE;
    struct cache_files fs = {0};
@@ -151,7 +157,7 @@ static word sweep_cache(const char *path, word spec) {
          fd = sub;
       }
       if (fd < 0) continue;
-      if (!n && !cache_sweep_due(fd, limit)) { close(fd); break; }
+      if (!n && !cache_sweep_due(fd, limit, &mark)) { close(fd); break; }
       locks[n] = -1;
       roots[n] = fd;
       char prefix[6] = {0};
@@ -196,6 +202,7 @@ static word sweep_cache(const char *path, word spec) {
       fprintf(stderr, "cache %s: over its limit of %llu MiB, so %zu entries of the last day are gone, %llu KiB\n", path,
          (unsigned long long)(limit >> 20), recent, (unsigned long long)(recent_bytes >> 10));
    free(fs.v);
+   if (mark >= 0) cache_swept(mark);
    while (n) {
       close(roots[--n]);
       if (locks[n] >= 0) close(locks[n]);
