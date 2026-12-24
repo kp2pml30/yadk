@@ -8,7 +8,7 @@
 		(backend wasm proof valtac)
 		(prefix (only (backend wasm proof rules) F) backend/wasm/proof/rules:)
 		(prefix (only (backend wasm proof types) F) backend/wasm/proof/types:))
-	(export F)
+	(export F (rename stack stack-of))
 	(begin
 		(define F (unit "backend/wasm/proof/steps"))
 		(import-unit F backend/wasm/proof/rules:F)

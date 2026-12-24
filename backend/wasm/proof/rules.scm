@@ -16,7 +16,7 @@
 		# what a row of code C says
 		(def F local bwv_by ((M L R W H B C A Z class) (dummy i set)) wff
 			#"(C = mz /\ w32_sub A Z) \/ w32_frameOk W H B C A Z \/ E. i (w32_hasAt C mz i /\ w32_suffixOk M L R W H B i (seq_drop C u1) A Z)")
-		(define F (congr-lemmas F '((w32_vec 1 #t) (w32_blockType 3 #t) (w32_if 3 #f) (w32_sig 2 #f) (w32_rev 1 #f) (seq_cons 2 #f))))
+		(define F (congr-lemmas F '((w32_vec 1 #t) (w32_blockType 3 #t) (w32_if 3 #f) (w32_rev 1 #f))))
 
 		(define mzSet '(La1i (xSetN pZeroNat)))
 		(theorem F bwv_stackSet ((A class)) "w32_stack A -> xSet A" 'w32ex_stackSet)

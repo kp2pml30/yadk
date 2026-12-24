@@ -7,11 +7,13 @@
 		(only (logic nat peano logic cong) congr-lemmas)
 		(backend wasm proof valtac)
 		(prefix (only (bootstrap sx-compiler decode bytes) F) bootstrap/sx-compiler/decode/bytes:)
+		(prefix (only (model wasm wasm32 example hi_cert) F) model/wasm/wasm32/example/hi_cert:)
 		(prefix (only (backend wasm proof certs) F) backend/wasm/proof/certs:))
 	(export F)
 	(begin
 		(define F (unit "backend/wasm/proof/stack"))
 		(import-unit F backend/wasm/proof/certs:F)
+		(import-unit F model/wasm/wasm32/example/hi_cert:F)
 		(import-unit F bootstrap/sx-compiler/decode/bytes:F)
 		(define F (congr-lemmas F '((w32_width 1 #t) (w32_stack 1 #t) (w32_sub 2 #t))))
 

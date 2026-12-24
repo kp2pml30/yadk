@@ -1,4 +1,5 @@
 import "certs.mm0";
+import "../../../model/wasm/wasm32/example/hi_cert.mm0";
 import "../../../bootstrap/sx-compiler/decode/bytes.mm0";
 --| Stacks of the model, vectors of types with the top first
 def bwv_tys (.t: set): class = $ {t | t = mz \/ w32_width t} $;
