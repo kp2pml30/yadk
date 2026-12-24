@@ -6,7 +6,7 @@
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset the)
 		(prefix (only (frontend lisp push recs) F) frontend/lisp/push/recs:))
-	(export F)
+	(export F given one after)
 	(begin
 		(define F (unit "frontend/lisp/push/runs"))
 		(import-unit F frontend/lisp/push/recs:F)
