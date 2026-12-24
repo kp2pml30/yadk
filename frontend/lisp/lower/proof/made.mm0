@@ -1,7 +1,6 @@
 import "ops.mm0";
 import "../../../sx/baseline/proof/fresh.mm0";
---| The store `G` is `H` and the object `o`, which `H` does not have
-def lz_newIn (H G: class) (o .a .v: set): wff = $ (lz_grows H G /\ ~ E. v pr o v e. H) /\ A. a A. v (pr a v e. G -> a = o \/ pr a v e. H) $;
+--| A new object is in the store, and may be written
 theorem lz_newMade (H G R B: class) (o: set): $ yo_makes H R B o G /\ ~ (R = mz /\ B = mz) -> lz_newIn H G o /\ pNat o $;
 theorem lz_newSet (H G X: class) (o: set): $ lz_newIn H G o -> lz_newIn H (yb_set G o X) o $;
 --| Each of the `R` slots has 1 value, and there are `B` octets

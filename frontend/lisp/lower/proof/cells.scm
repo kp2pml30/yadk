@@ -26,7 +26,7 @@
 				(yb_do (yo_writeOctets u8 u1 (lz_free N) (ms (lz_free N))) J))"))
 		(def F lz_setCode ((N L J class)) class
 			(flat #"yb_let (lz_free N) (yb_addr L) (yb_let (ms (lz_free N)) (yo_toAny (lz_free N))
-				(yb_let (ms (ms (lz_free N))) (yb_const u40 mz) (yb_do (yo_writeSlot u1 (ms (ms (lz_free N))) (ms (lz_free N))) J)))"))
+				(yb_let (lz_free N) (yb_const u40 mz) (yb_do (yo_writeSlot u1 (lz_free N) (ms (lz_free N))) J)))"))
 		(def F lz_setSlot ((F V Y J class)) class #"yb_let F (yb_const u40 V) (yb_do (yo_writeSlot u1 F Y) J)")
 		(def F lz_nameIt ((N J class)) class #"yb_let (lz_free N) (yo_toAny u1) J")
 		(define next '(ax_mp ldrAddSet skvSucSet))
@@ -35,9 +35,8 @@
 		(define (tag-set w j)
 			(pS (num 5) 'ldrAddSet (number (num 0)) (pS (num 5) next (number w) (pS (num 6) (pS (num 10) (num 9) (num 8) (num 1) 'ldrAddSet next) j))))
 		(define (set-code-set l j)
-			(let ((after `(ax_mp ,next skvSucSet)))
-				(pS (num 5) 'ldrAddSet (pS (num 0) (num 1) l) (pS (num 5) next (pS (num 10) (num 0) 'ldrAddSet)
-					(pS (num 5) after (number (num 0)) (pS (num 6) (write after next) j))))))
+			(pS (num 5) 'ldrAddSet (pS (num 0) (num 1) l) (pS (num 5) next (pS (num 10) (num 0) 'ldrAddSet)
+				(pS (num 5) 'ldrAddSet (number (num 0)) (pS (num 6) (write 'ldrAddSet next) j)))))
 		(define (set-slot-set f v y j) (pS (num 5) f (number v) (pS (num 6) (write f y) j)))
 		(define (name-it-set j) (pS (num 5) 'ldrAddSet (pS (num 10) (num 0) (num 1)) j))
 		(def F lz_empty ((R class)) class #"seq_rep (yo_ofObj mz) R")
@@ -99,7 +98,7 @@
 		(theorem F lzEachGrows ((Y C H I D G class) (bound x t v set)) #"lz_grows H I /\ lzEach Y C H D G -> lzEach Y C I D G"
 			'(!! iald x (!! iald t (!! iald v (syld (Lsyl (!! lzEachOf x t v) anr) (Lsyl lzNameGrows anl))))))
 		(theorem F lzNamedGrows ((Y C H I D N G class)) #"lz_grows H I /\ lz_named Y C H D N G -> lz_named Y C I D N G"
-			(named `(Lsyl lzNamedI (iand ,(fst '(Lsyl lzNamedE anr)) (Lsyl (!! lzEachGrows x t v) (iand anl ,(snd '(Lsyl lzNamedE anr))))))))
+			(named `(Lsyl lzNamedI (iand (Lsyl lzNamedOnce anr) (iand ,(fst '(Lsyl lzNamedE anr)) (Lsyl (!! lzEachGrows x t v) (iand anl ,(snd '(Lsyl lzNamedE anr)))))))))
 		(define (is-any x) (str "(T = ll_value /\\ lz_rep Y C H " x " V \\/ (T = ll_env /\\ lz_env Y C H " x " V \\/ T = ll_cont /\\ lz_cont Y C H " x " V))"))
 		(define (named-any x) (str "(skv_is G (lz_free N) (pr yo_any " x ") /\\ " (is-any x) ")"))
 		(theorem F lzAnyClassC ((Y C H G N T V X class) (w set)) (str "w = X -> (" (named-any "w") " <-> " (named-any "X") ")") (proof (by congr)))
