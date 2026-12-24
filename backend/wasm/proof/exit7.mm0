@@ -1,0 +1,2 @@
+import "one-module.mm0";
+import "../../../model/wasm/wasm32/example/vec.mm0";
