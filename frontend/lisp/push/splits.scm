@@ -37,6 +37,10 @@
 		(theorem F lpvGroup ((G F C D T B class))
 			#"lps_group G F C D = sx_lCode T B -> (sx_head C = sym_lLams /\ sx_head D = sym_lCode) /\ (T = sx_ltLet F (sx_loRec (sx_arg1 C) G) (sx_arg1 D) /\ B = list_append (sx_arg2 C) (sx_arg2 D))"
 			of-code)
+		(theorem F lpvJoined ((P N C D T B class))
+			(str #"lps_joined P N C D = sx_lCode T B -> (sx_head C = sym_lCode /\ (sx_head D = sym_lCode /\ (sx_head (sx_arg1 D) = sym_ltLet /\ sx_head (sx_arg2 (sx_arg1 D)) = sym_loRec))) /\ "
+				#"(T = sx_ltLet (sx_arg1 (sx_arg1 D)) (sx_loRec (sx_Cons (sx_lLam P N) (sx_arg1 (sx_arg2 (sx_arg1 D)))) (sx_arg2 (sx_arg2 (sx_arg1 D)))) (sx_arg3 (sx_arg1 D)) /\ B = sx_Cons (sx_lbBody N (sx_arg1 C)) (list_append (sx_arg2 C) (sx_arg2 D)))")
+			of-code)
 		(theorem F lpvClosure ((G F N P C D T B class))
 			#"lps_closure G F N P C D = sx_lCode T B -> (sx_head C = sym_lCode /\ sx_head D = sym_lCode) /\ (T = sx_ltLet F (sx_loClosure P N G) (sx_arg1 D) /\ B = sx_Cons (sx_lbBody N (sx_arg1 C)) (list_append (sx_arg2 C) (sx_arg2 D)))"
 			of-code)

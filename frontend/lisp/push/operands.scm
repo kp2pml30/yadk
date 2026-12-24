@@ -124,7 +124,7 @@
 							`(Lsyl (lcoRestDoesIn xSetS)
 								(iand (Lsyl (!! ljWithinSub b1 x1) (iand ,(fst 'anr) (Lsyl lcvSub ,(fst (fst 'anl)))))
 									(!! iald m1 (!! iald p1 (Lsyl (!! lcvRun m1 p1) ,given))))))))))
-		(theorem F lcvMeansOf ((S D E class)) #"lpaMeans S D E -> lcoMeans D S E" (with-dummies (c1) 'anr))
+		(theorem F lcvMeansOf ((S D E class)) #"lpaMeans S D E -> lcoMeans D S E" 'Lid)
 		(theorem F lcvArg ((M A R L S G K F N T B class))
 			#"lcvKnow M A R L S G K F N T B /\ lpc_good R -> lpc_rest L (sx_ldPair A R) S G K F N T B"
 			(let* ((code '(Lsyl lcvCodeOf anl))
@@ -139,13 +139,10 @@
 										(Lsyl (!! lcvAllOf z1) (iand (iand ,h ,(snd (at 2 1))) ,(snd 'anr)))))))))))
 
 		# -- The call itself: operands behind no value
-		(theorem F lcvNotLam ((Q wff) (e set)) #"lt_isLam (lm_call e) -> Q" (proof (by decide)))
 		(theorem F lcvCallMeans ((A R S class) (e set))
-			#"((sx_isLDatum A /\ sx_isLDatum R) /\ lps_word A = sx_lwNone) /\ lcoArgs (sx_ldPair A R) S e -> lcoMeans (sx_ldPair A R) S (lm_call e)"
+			#"(sx_isLDatum A /\ sx_isLDatum R) /\ lcoArgs (sx_ldPair A R) S e -> lcoMeans (sx_ldPair A R) S (lm_call e)"
 			`(!! iald c1 (exp (Lsyl (lpmCallAt xSetS sxd_trSet sxd_trSet xSetS sxd_trSet)
-				(iand (iand (mpbid ,(fst `(Lsyl lpn_word ,(fst (fst (fst 'anl))))) ,(snd (fst 'anl)))
-						,(mp* 'lpd_datumPair (fst (fst (fst 'anl))) (snd (fst (fst 'anl)))))
-					(Lmpd anr (Lsyl lcoArgsSet ,(snd 'anl))))))))
+				(iand ,(mp* 'lpd_datumPair (fst (fst 'anl)) (snd (fst 'anl))) (Lmpd anr (Lsyl lcoArgsSet ,(snd 'anl))))))))
 		(theorem F lcvCallRun ((D S G K F N T B class) (bound m p set) (e z w set))
 			#"lcoRestWith w sx_Nil D S G K F N T B e z -> lcoRun m p w D S G K F N T B (lm_call e) z"
 			(let ((run '(Lmpd anr (Lsyl (!! lcoStepsAt m p) (Lsyl anr anl)))))
@@ -156,11 +153,11 @@
 				,(open '(Lsyl lcoRestAllSet Lid)
 					(list '(w1) `(Lsyl (lcoDoesIn xSetS) (iand ,(fst 'anr) (!! iald m1 (!! iald p1 (Lsyl (!! lcvCallRun m1 p1) anr)))))))))
 		(theorem F lcvCall ((A R S G K F N T B class))
-			#"((sx_isLDatum A /\ sx_isLDatum R) /\ lps_word A = sx_lwNone) /\ lpc_rest sx_Nil (sx_ldPair A R) S G K F N T B -> lpc_expr (sx_ldPair A R) S G K F N T B"
+			#"(sx_isLDatum A /\ sx_isLDatum R) /\ lpc_rest sx_Nil (sx_ldPair A R) S G K F N T B -> lpc_expr (sx_ldPair A R) S G K F N T B"
 			(open '(Lsyl (!! lcoRestOut e1) anr)
 				(list '(e1)
 					`(Lsyl (lcoExprIn ,(tset '(5 . e1)))
-						(iand (iand (Lsyl lcvCallMeans (iand ,(fst 'anl) ,(fst 'anr))) (La1i lcvNotLam)) (Lsyl (!! lcvCallAll z1) ,(snd 'anr)))))))
+						(iand (Lsyl lcvCallMeans (iand ,(fst 'anl) ,(fst 'anr))) (Lsyl (!! lcvCallAll z1) ,(snd 'anr)))))))
 		(theorem F lcvSimpleCall ((A R S G K F N T B class))
-			#"(lcvKnow sx_lmExpr A R sx_Nil S G K F N T B /\ lps_word A = sx_lwNone) /\ lpc_good R -> lpc_expr (sx_ldPair A R) S G K F N T B"
-			`(Lsyl lcvCall (iand (iand (iand ,(know 'a (fst 'anl)) ,(know 'r (fst 'anl))) ,(snd 'anl)) (Lsyl lcvArg (iand ,(fst 'anl) anr)))))))
+			#"lcvKnow sx_lmExpr A R sx_Nil S G K F N T B /\ lpc_good R -> lpc_expr (sx_ldPair A R) S G K F N T B"
+			`(Lsyl lcvCall (iand (iand ,(know 'a 'anl) ,(know 'r 'anl)) lcvArg)))))

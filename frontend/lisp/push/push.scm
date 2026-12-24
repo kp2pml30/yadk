@@ -154,7 +154,7 @@
 					('lmGroup 'lyGroup)
 					(('lmForms b)
 						(match a
-							(('ldPair h ('ldPair _ ('ldPair e 'ldNil)))
+							(('ldPair h ('ldPair ('ldSym _) ('ldPair e 'ldNil)))
 								(if (lps-define? h) (if (lps-lambda? e) `(lyNamed ,b) `(lyDefine ,b)) 'lyBad))
 							(_ 'lyBad)))))
 

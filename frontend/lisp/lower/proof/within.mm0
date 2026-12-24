@@ -8,11 +8,12 @@ def lz_hasStep (I T M: class) (.s .g .h .y: set): wff = $ A. s A. g A. h (
   skr_reach I T (pr s (pr g g)) h -> s = mz \/ E. y pr s y e. M) $;
 def lz_follows (I T M: class): wff = $ lz_quiet T M /\ lz_hasStep I T M $;
 theorem lz_quietCalls (E M: class): $ lz_quiet (lz_callStep E M) M $;
---| Wherever the store and the names match, the program goes on in `J` as the dialect does in the body `K`, with names below `N`
-def lz_runs (U I T P R Y C L N K J: class) (.h .m .z .e .d .g: set): wff = $ A. h A. m A. z A. e A. d A. g (
-  lz_world U Y C L h m z /\ (lz_named Y C h d N e /\ skv_is e u2 (pr yo_any z)) ->
+--| Wherever the store and the names match, the program goes on in `J` as the dialect does in the body `K`, with names below `N`, whose
+--| types are `S`
+def lz_runs (U I T P R Y C L N S K J: class) (.h .m .z .e .d .g: set): wff = $ A. h A. m A. z A. e A. d A. g (
+  lz_world U Y C L h m z /\ (lz_named Y C h d N e /\ (skv_is e u2 (pr yo_any z) /\ lz_typed S e N)) ->
     skr_run I T P R h m e J (pr (ll_run d K) (pr g g))) $;
 --| A constant, which slot `V` of `rt` has
-theorem lz_constRuns (U I T A O W P R Y C L N K J V X: class) (hN: $ xSet N $) (hK: $ xSet K $) (hJ: $ xSet J $) (hV: $ xSet V $) (hX: $ xSet X $):
-  $ (lz_follows I T (ll_step A O W) /\ (pNat N /\ (yb_bits u40 V /\ pr V X e. L))) /\ lz_runs U I T P R Y C L (ms N) K J ->
-    lz_runs U I T P R Y C L N (yb_let N (ll_const X) K) (yb_let (ms (lz_free N)) (yb_const u40 V) (yb_let (lz_free N) (yo_readSlot u2 (ms (lz_free N))) J)) $;
+theorem lz_constRuns (U I T A O W P R Y C L N S K J V X: class) (hN: $ xSet N $) (hK: $ xSet K $) (hJ: $ xSet J $) (hV: $ xSet V $) (hX: $ xSet X $):
+  $ (lz_follows I T (ll_step A O W) /\ (pNat N /\ (yb_bits u40 V /\ pr V X e. L))) /\ lz_runs U I T P R Y C L (ms N) (yb_set S N yo_any) K J ->
+    lz_runs U I T P R Y C L N S (yb_let N (ll_const X) K) (yb_let (ms (lz_free N)) (yb_const u40 V) (yb_let (lz_free N) (yo_readSlot u2 (ms (lz_free N))) J)) $;
