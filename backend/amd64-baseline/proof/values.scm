@@ -1,0 +1,35 @@
+# `abl_aheadRefines` for the bottom machine, whose environments are maps to numbers in every state of a run
+(define-library (backend amd64-baseline proof values)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) at up pth)
+		(prefix (only (backend amd64-bootstrap proof sim env) F) backend/amd64-bootstrap/proof/sim/env:)
+		(prefix (only (backend amd64-baseline proof ahead) F) backend/amd64-baseline/proof/ahead:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-baseline/proof/values"))
+		(import-unit F backend/amd64-bootstrap/proof/sim/env:F)
+		(import-unit F backend/amd64-baseline/proof/ahead:F)
+		(def F local abj_with ((R class) (dummy x y set)) class #"relationClass x y (pr x y e. R /\ abp_ybStateEnv y)")
+		(theorem F abj_withAt ((R class) (a b set)) #"pr a b e. abj_with R <-> pr a b e. R /\ abp_ybStateEnv b" '(!! abpE_relAt x y))
+		(theorem F abj_aheadWith ((S P L R class) (a b set))
+			#"(yb_layout P L /\ abp_ybStateEnv b) /\ abl_ahead S (yb_step P L) R a b -> abl_ahead S (yb_step P L) (abj_with R) a b"
+			(let* ((g '(Lsyl anl anl)) (env `(Lmpd (Lsyl anl anr) (Lmpd (Lsyl anr ,g) (Lsyl abpE_run (Lsyl anl ,g))))))
+				`(Lmpd anr (!! eximd q (exp (iand (Lsyl anl anr) (Lmpd (Lsyl anr anr) (orim1d (exp (!! abl_sureVia c anr
+					(Lsyl abl_sureNow (Lsyl (bi2i abl_toAt) (Lsyl (bi2i abj_withAt) (iand (Lsyl (bi1i abl_toAt) anr) (Lsyl ,env (Lsyl anl anl))))))))))))))))
+		(theorem F pub abj_refines ((G wff) (I S P L R class) (bound a b c d e set)
+				(hl #"G -> yb_layout P L")
+				(st #"G -> E. b b ec. yb_start P -> E. a a ec. I")
+				(hi #"G -> a ec. I -> E. b (b ec. yb_start P /\ abl_ahead S (yb_step P L) R a b)")
+				(hu #"(G /\ abp_ybStateEnv b) /\ pr a b e. R -> run_ub S a -> run_ub (yb_step P L) b")
+				(hs #"(G /\ abp_ybStateEnv b) /\ pr a b e. R -> pr a (pr e c) e. S -> E. d (pr b (pr e d) e. yb_step P L /\ abl_ahead S (yb_step P L) R c d) \/ run_ub (yb_step P L) b"))
+			#"G -> refines (traces I S) (traces (yb_start P) (yb_step P L))"
+			(let ((env '(Lsyl anr (Lsyl (bi1i abj_withAt) anr))) (rel '(iand (iand anl (Lsyl anr (Lsyl (bi1i abj_withAt) anr))) (Lsyl anl (Lsyl (bi1i abj_withAt) anr)))))
+				`(!! abl_aheadRefines a b c d e st
+					(exp (Lmpd (Lmpd anr (Lsyl hi anl)) (!! eximd b (exp (iand (Lsyl anl anr)
+						(Lsyl abj_aheadWith (iand (iand (Lsyl hl (Lsyl anl anl)) (Lsyl abp_ybEnvStart (Lsyl anl anr))) (Lsyl anr anr))))))))
+					(exp (Lsyl hu ,rel))
+					(exp (exp (Lmpd (Lmpd anr (Lsyl hs (Lsyl ,rel anl))) (orim1d (!! eximd d (exp (iand (Lsyl anl anr)
+						(Lsyl abj_aheadWith (iand (iand (Lsyl hl ,(up 3)) (Lmpd (Lsyl anl anr) (Lmpd (Lsyl ,env (Lsyl anl anl)) (Lsyl abp_ybEnvStep (Lsyl hl ,(up 3))))))
+							(Lsyl anr anr)))))))))))))))
