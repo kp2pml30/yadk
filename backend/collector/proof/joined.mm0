@@ -1,0 +1,15 @@
+import "../../object/proof/runs.mm0";
+import "../../../model/yair/bottom/low.mm0";
+--| The program `Q` and an output `P` with the layout `D`, related by `T`: the output comes from its start to a state that waits for an
+--| answer, and then to `T`; there it has a step where the program has one, and each of its steps is one of the program
+theorem cgm_joined (G: wff) (P D Q T: class) {a b c d e m t w: set}
+  (st: $ G -> E. b b ec. yo_start Q /\ E. a a ec. yb_start P $)
+  (la: $ G -> a ec. yb_start P /\ b ec. yo_start Q -> E. w (obl_runs (yb_step P D) a w /\ (~ run_ub (yb_step P D) w /\
+    A. e A. c (pr w (pr e c) e. yb_step P D -> e = mz /\ pr c b e. obl_expand (yb_step P D) T))) $)
+  (en: $ G -> pr m b e. T -> b = mz -> m = mz $)
+  (me: $ G -> pr m b e. T -> pr b t e. yo_step Q -> ~ run_ub (yb_step P D) m /\ A. e A. c (pr m (pr e c) e. yb_step P D ->
+    E. d (pr b (pr e d) e. yo_step Q /\ pr c d e. obl_expand (yb_step P D) T)) $):
+  $ G -> refines (traces (yb_start P) (yb_step P D)) (yo_traces Q) $;
+--| So for all layouts with words below `C`, if there is one
+theorem cgm_lowRuns (G: wff) (C P T: class) {l: set} (ex: $ G -> E. l (yb_layout P l /\ yb_low C l) $)
+  (ru: $ G /\ (yb_layout P l /\ yb_low C l) -> refines (traces (yb_start P) (yb_step P l)) T $): $ G -> refines (yb_lowTraces C P) T $;
