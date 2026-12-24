@@ -94,7 +94,7 @@
 		(define tiled (str #"A. v A. n A. r A. b A. s A. d (pr v n e. F /\ " obj1 " -> E. q E. m cgc_tile n r b q m)"))
 		(define placed (str "A. v A. n A. r A. b A. s A. d A. q A. m (" copy1 " -> (" place #") /\ " clears ")"))
 		(define octets (str #"A. i (pNat i /\ (~ paLT i T /\ paLT i G) -> E. v E. n E. r E. b E. s E. d E. q E. m (" copy1 #" /\ seq_win q m i))"))
-		(define copies-args '((U L I F T X Y S G class) (bound v n r b s d q m i w c f t e u k l set)))
+		(theorem F cgi_copyE ((I F V N R B S D Q M class)) #"cgc_copy I F V N R B S D Q M -> (pr V N e. F /\ cgc_obj I V R B S D) /\ cgc_tile N R B Q M" 'Lid)
 		(theorem F cgi_copiesMake ((U L I F T X Y S G class) (bound v n r b s d q m i w c f t e u k l set))
 			(str "(" tiled #" /\ " placed #") /\ " octets " -> " copies-part) (named 'Lid))
 		(theorem F cgi_copyTile ((U L I F T X Y S G class) (bound v n r b s d q m set))
