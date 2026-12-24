@@ -80,12 +80,13 @@
 		(theorem F cgm_lowAt ((C P class) (h set) (bound l set))
 			#"h ec. yb_lowTraces C P <-> E. l ((yb_layout P l /\ yb_low C l) /\ h ec. traces (yb_start P) (yb_step P l))"
 			'(!! mBeta x (!! exeqd l (aneq2d seq_elCong))))
-		(theorem F pub cgm_lowRuns ((G wff) (C P T class) (bound l set) (ex #"G -> E. l (yb_layout P l /\ yb_low C l)")
-				(ru #"G /\ (yb_layout P l /\ yb_low C l) -> refines (traces (yb_start P) (yb_step P l)) T")) "G -> refines (yb_lowTraces C P) T"
+		(theorem F pub cgm_lowRuns ((G wff) (C P T class) (bound l set)
+				(ru #"G /\ (yb_layout P l /\ yb_low C l) -> refines (traces (yb_start P) (yb_step P l)) T"))
+				#"G /\ E. l (yb_layout P l /\ yb_low C l) -> refines (yb_lowTraces C P) T"
 			(named `(iand
-				(exp (Lmpd (Lsyl ex anl) (!! opsElim l (exp (Lmpd (Lmpd anlr (Lsyl anl (Lsyl ru (iand anll anr))))
+				(imp (Lcom12 (!! eex l (Lcom12 (exp (exp (Lmpd (Lmpd anr (Lsyl anl (Lsyl ru anl)))
 					(Lcom12 (Lsyl (!! eex x (Lcom12 (exp (Lsyl (bi2i (!! df_clel x)) (Lsyl (!! iex x) (iand anrl
-						(Lsyl (bi2i (!! cgm_lowAt l)) (Lsyl (!! iex l) (iand anlr anrr))))))))) (bi1i (!! df_clel x)))))))))
-				(!! iald h (exp (Lmpd (Lsyl (bi1i (!! cgm_lowAt l)) anr) (!! opsElim l (exp
-					(Lmpd anrr (Lsyl (!! eal h) (Lsyl anr (Lsyl ru (iand anll anrl)))))))))))))
+						(Lsyl (bi2i (!! cgm_lowAt l)) (Lsyl (!! iex l) (iand (Lsyl anr anll) anrr))))))))) (bi1i (!! df_clel x)))))))))))
+				(Lsyl (!! iald h (exp (Lmpd (Lsyl (bi1i (!! cgm_lowAt l)) anr) (!! opsElim l (exp
+					(Lmpd anrr (Lsyl (!! eal h) (Lsyl anr (Lsyl ru (iand anll anrl)))))))))) anl))))
 		))
