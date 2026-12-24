@@ -1,0 +1,60 @@
+import "loops.mm0";
+import "sizes.mm0";
+def cgr_diff (X Y Z: class): wff = $ pAdd Z Y = X /\ (yb_bits u40 X /\ yb_bits u40 Z) $;
+--| The word `W` is written to `D`, and the places `Q` and `D` go on to `Y` and `Z`
+def cgr_put (M Q D W N Y Z: class): wff = $ mem_raw_storeRel M D u8 W N /\ (cgr_sum Q u8 Y /\ cgr_sum D u8 Z) $;
+--| The block that copies slots: at their end, where it writes the counts
+theorem cgr_slotsEnd (P L R N I C M M2 X1 X2 X3 X4 X5 X6 X7 X8 X9 Y Z W: class) (b: set) (hM: $ xSet M $) (hN: $ xSet M2 $)
+  (h1: $ xSet X1 $) (h2: $ xSet X2 $) (h3: $ xSet X3 $) (h4: $ xSet X4 $) (h5: $ xSet X5 $) (h6: $ xSet X6 $) (h7: $ xSet X7 $)
+  (h8: $ xSet X8 $) (h9: $ xSet X9 $) (hY: $ xSet Y $) (hZ: $ xSet Z $) (hW: $ xSet W $):
+  $ (cgr_has P L N I (cg_slots C N) /\ sx_isNat C) /\ (X5 = X7 /\ (cgr_put M X5 X6 X8 M2 Y Z /\ cgr_sum Y X9 W)) ->
+    cgr_ok P L R (natv (nat_add N (sx_B0 (sx_B1 sx_Z)))) M2
+      (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 (cgr_w Y (cgr_w Z (cgr_w W mz)))))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 (cgr_w X5 (cgr_w X6 (cgr_w X7 (cgr_w X8 (cgr_w X9 mz)))))))))) b $;
+--| A word below `C` stays as it is
+theorem cgr_slotsLow (P L R N I C M M2 X1 X2 X3 X4 X5 X6 X7 X8 X9 Y Z W: class) (b: set) (hM: $ xSet M $) (hN: $ xSet M2 $)
+  (h1: $ xSet X1 $) (h2: $ xSet X2 $) (h3: $ xSet X3 $) (h4: $ xSet X4 $) (h5: $ xSet X5 $) (h6: $ xSet X6 $) (h7: $ xSet X7 $)
+  (h8: $ xSet X8 $) (h9: $ xSet X9 $) (hY: $ xSet Y $) (hZ: $ xSet Z $) (hW: $ xSet W $):
+  $ (cgr_has P L N I (cg_slots C N) /\ sx_isNat C) /\ (((~ X5 = X7 /\ mem_raw_loadRel M X5 u8 W) /\ yb_bits u40 (natv C)) /\
+      (paLT W (natv C) /\ cgr_put M X5 X6 W M2 Y Z)) ->
+    cgr_ok P L R (natv (nat_add N (sx_B1 sx_Z))) M2
+      (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 (cgr_w Y (cgr_w Z (cgr_w X7 (cgr_w X8 (cgr_w X9 mz)))))))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 (cgr_w X5 (cgr_w X6 (cgr_w X7 (cgr_w X8 (cgr_w X9 mz)))))))))) b $;
+--| An object that has a copy, at `H`
+theorem cgr_slotsOld (P L R N I C M M2 X1 X2 X3 X4 X5 X6 X7 X8 X9 Y Z W V H: class) (b: set) (hM: $ xSet M $) (hN: $ xSet M2 $)
+  (h1: $ xSet X1 $) (h2: $ xSet X2 $) (h3: $ xSet X3 $) (h4: $ xSet X4 $) (h5: $ xSet X5 $) (h6: $ xSet X6 $) (h7: $ xSet X7 $)
+  (h8: $ xSet X8 $) (h9: $ xSet X9 $) (hY: $ xSet Y $) (hZ: $ xSet Z $) (hW: $ xSet W $) (hV: $ xSet V $) (hH: $ xSet H $):
+  $ (cgr_has P L N I (cg_slots C N) /\ sx_isNat C) /\ (((~ X5 = X7 /\ mem_raw_loadRel M X5 u8 W) /\ yb_bits u40 (natv C)) /\
+      ((~ paLT W (natv C) /\ (cgr_diff W u8 V /\ mem_raw_loadRel M V u8 H)) /\ (paLT H u8000000000000000 /\ cgr_put M X5 X6 H M2 Y Z))) ->
+    cgr_ok P L R (natv (nat_add N (sx_B1 sx_Z))) M2
+      (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 (cgr_w Y (cgr_w Z (cgr_w X7 (cgr_w X8 (cgr_w X9 mz)))))))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 (cgr_w X5 (cgr_w X6 (cgr_w X7 (cgr_w X8 (cgr_w X9 mz)))))))))) b $;
+--| One that gets a copy at `K`: its 2 words at `X4` and `A`, and `K` in the word below its octet 0. Copies go on at `G`
+theorem cgr_slotsNew (P L R N I C M M2 M3 M4 M5 X1 X2 X3 X4 X5 X6 X7 X8 X9 Y Z W V H A K G T1 T2 T3 T4 T5 T6 T7 T8: class) (b: set)
+  (hM: $ xSet M $) (hM2: $ xSet M2 $) (hM3: $ xSet M3 $) (hM4: $ xSet M4 $) (hM5: $ xSet M5 $)
+  (h1: $ xSet X1 $) (h2: $ xSet X2 $) (h3: $ xSet X3 $) (h4: $ xSet X4 $) (h5: $ xSet X5 $) (h6: $ xSet X6 $) (h7: $ xSet X7 $)
+  (h8: $ xSet X8 $) (h9: $ xSet X9 $) (hY: $ xSet Y $) (hZ: $ xSet Z $) (hW: $ xSet W $) (hV: $ xSet V $) (hH: $ xSet H $)
+  (hA: $ xSet A $) (hK: $ xSet K $) (hG: $ xSet G $) (t1: $ xSet T1 $) (t2: $ xSet T2 $) (t3: $ xSet T3 $) (t4: $ xSet T4 $)
+  (t5: $ xSet T5 $) (t6: $ xSet T6 $) (t7: $ xSet T7 $) (t8: $ xSet T8 $):
+  $ (cgr_has P L N I (cg_slots C N) /\ sx_isNat C) /\ (((~ X5 = X7 /\ mem_raw_loadRel M X5 u8 W) /\ yb_bits u40 (natv C)) /\
+      ((~ paLT W (natv C) /\ (cgr_diff W u8 V /\ mem_raw_loadRel M V u8 H)) /\ (~ paLT H u8000000000000000 /\
+        (((mem_raw_storeRel M X4 u8 W M2 /\ (cgr_sum X4 u8 A /\ mem_raw_storeRel M2 A u8 H M3)) /\ cgr_counts H T1 T2 T3 T4 T5 T6 T7 T8) /\
+          (((cgr_sum A T3 K /\ mem_raw_storeRel M3 V u8 K M4) /\ cgr_sum K T8 G) /\ cgr_put M4 X5 X6 K M5 Y Z))))) ->
+    cgr_ok P L R (natv (nat_add N (sx_B1 sx_Z))) M5
+      (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w G (cgr_w Y (cgr_w Z (cgr_w X7 (cgr_w X8 (cgr_w X9 mz)))))))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 (cgr_w X5 (cgr_w X6 (cgr_w X7 (cgr_w X8 (cgr_w X9 mz)))))))))) b $;
+--| The block that goes over the copies: all are whole, or the next one has the object `V` with the word `H`
+theorem cgr_scanEnd (P L R N I M M2 X1 X2 X3 X4 W H: class) (b: set) (hM: $ xSet M $) (hN: $ xSet M2 $) (h1: $ xSet X1 $)
+  (h2: $ xSet X2 $) (h3: $ xSet X3 $) (h4: $ xSet X4 $) (hW: $ xSet W $) (hH: $ xSet H $):
+  $ cgr_has P L N I (cg_scan N) /\ ((X3 = X4 /\ mem_raw_loadRel M X2 u8 W) /\ (mem_raw_loadRel M W u8 H /\ mem_raw_storeRel M X2 u8 mz M2)) ->
+    cgr_ok P L R (natv (nat_add N (sx_B0 (sx_B0 (sx_B1 sx_Z))))) M2 (sxd_from1 (cgr_w X1 (cgr_w W (cgr_w X4 (cgr_w H mz))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 mz))))) b $;
+theorem cgr_scanNext (P L R N I M X1 X2 X3 X4 V H A S Q K D T1 T2 T3 T4 T5 T6 T7 T8: class) (b: set) (hM: $ xSet M $)
+  (h1: $ xSet X1 $) (h2: $ xSet X2 $) (h3: $ xSet X3 $) (h4: $ xSet X4 $) (hV: $ xSet V $) (hH: $ xSet H $) (hA: $ xSet A $)
+  (hS: $ xSet S $) (hQ: $ xSet Q $) (hK: $ xSet K $) (hD: $ xSet D $) (t1: $ xSet T1 $) (t2: $ xSet T2 $) (t3: $ xSet T3 $)
+  (t4: $ xSet T4 $) (t5: $ xSet T5 $) (t6: $ xSet T6 $) (t7: $ xSet T7 $) (t8: $ xSet T8 $):
+  $ cgr_has P L N I (cg_scan N) /\ (((~ X3 = X4 /\ mem_raw_loadRel M X3 u8 V) /\ (cgr_sum X3 u8 A /\ mem_raw_loadRel M A u8 H)) /\
+      (cgr_counts H T1 T2 T3 T4 T5 T6 T7 T8 /\ ((cgr_diff V u8 S /\ cgr_diff S T3 Q) /\ (cgr_sum A T3 K /\ cgr_sum K T8 D)))) ->
+    cgr_ok P L R (natv (nat_add N (sx_B1 sx_Z))) M
+      (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w D (cgr_w X4 (cgr_w Q (cgr_w X3 (cgr_w S (cgr_w H (cgr_w T8 mz)))))))))) b ->
+    cgr_ok P L R I M (sxd_from1 (cgr_w X1 (cgr_w X2 (cgr_w X3 (cgr_w X4 mz))))) b $;

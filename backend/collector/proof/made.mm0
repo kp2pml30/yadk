@@ -1,0 +1,16 @@
+import "objects.mm0";
+import "../../object/proof/newstore.mm0";
+--| `M` is `A` and one name more, `p`, for the object `q` of the ghost
+def cgf_grown (A: class) (p q: set) (M: class) (.o .v: set): wff = $
+  A. o A. v (pr o v e. M <-> o = p /\ v = q \/ (~ o = p /\ ~ v = q) /\ pr o v e. A) $;
+theorem cgf_grownTurn (A M: class) (p q: set): $ cgf_grown A p q M -> cgf_grown (cgf_turn A) q p (cgf_turn M) $;
+--| All names in the store are below a number: so there is always a name for a new object
+def cgf_below (H P: class) (.o .e: set): wff = $ A. o A. e (pr o e e. H -> paLT o P) $;
+def cgf_bounded (H: class) (.p: set): wff = $ E. p (pNat p /\ cgf_below H p) $;
+--| `I` has only names that `H` has
+def cgf_domIn (I H: class) (.o .e: set): wff = $ A. o (E. e pr o e e. I -> E. e pr o e e. H) $;
+theorem cgf_boundedDom (H I: class): $ cgf_domIn I H -> cgf_bounded H -> cgf_bounded I $;
+--| An object that the ghost makes the program can make too, under some name of its own, and what was kept stays so
+theorem cgf_new (A I R B V J: class) (h: set) {o i: set}: $ (cgf_heap A h I /\ cgf_bounded h) /\ (pNat R /\ pNat B) ->
+  yo_makes I R B V J /\ ~ (R = mz /\ B = mz) ->
+    E. o E. i (yo_makes h R B o i /\ (cgf_heap (yb_set A o V) i J /\ cgf_bounded i)) $;

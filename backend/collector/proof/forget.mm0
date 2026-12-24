@@ -1,0 +1,12 @@
+import "opsim.mm0";
+--| States at the same body, or at the end. `E` is the memory that only the ghost has
+def cgf_states (A E: class) (a b .h .m .g .k .i .n .t: set): wff = $ a = mz /\ b = mz \/
+  E. h E. m E. g E. k E. i E. n E. t (cgf_near A E h m g i n t /\ (a = yo_state h m g k /\ b = yo_state i n t k)) $;
+def cgf_makes (A: class) (.h .m .g .r .b .j .x .c .d: set): wff = $
+  E. h E. m E. g E. r E. b E. j E. x E. c E. d A = yo_state h m g (yo_new r b j x c d) $;
+--| The words in the environment of a state are of their sizes
+def cgf_fits (b .i .n .t .k: set): wff = $ A. i A. n A. t A. k (b = yo_state i n t k -> obl_fitsEnv t) $;
+--| But for a `ref_new`, where the program has a step its ghost has one, and each of the ghost's is one of the program
+theorem cgf_step (P A E: class) (a b: set) {t e s r: set}: $ (cgf_states A E a b /\ ~ cgf_makes a) /\ cgf_fits b ->
+  E. t pr a t e. yo_step P -> E. t pr b t e. yo_step P /\
+    A. e A. s (pr b (pr e s) e. yo_step P -> E. r (pr a (pr e r) e. yo_step P /\ cgf_states A E r s)) $;

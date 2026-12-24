@@ -1,0 +1,39 @@
+import "../../object/proof/launch.mm0";
+import "../../object/proof/goes.mm0";
+--| From the body `K` in the memory `M` and the environment `G`, the output goes on to a state that `R` relates to `B`
+def cgr_goes (P L R M G K B: class): wff = $ abp_ybEnv G -> pr (yb_state M G K) B e. obl_expand (yb_step P L) R $;
+--| The same from the block `I`, entered with `G`
+def cgr_ok (P L R I M G B: class) (.j: set): wff = $ E. j (pr I (pr (yb_types G) j) e. P /\ cgr_goes P L R M G j B) $;
+--| The word `X` in front of an environment
+def cgr_w (X M: class): class = $ sxd_cons (pr (yb_bv u40) X) M $;
+theorem cgr_enter (P L R I M G J: class) (b: set) (hJ: $ xSet J $):
+  $ pr I (pr (yb_types G) J) e. P -> cgr_goes P L R M G J b -> cgr_ok P L R I M G b $;
+--| The body op by op
+theorem cgr_let (P L R M G X F J U Y: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hX: $ xSet X $) (hF: $ xSet F $)
+  (hJ: $ xSet J $) (hU: $ xSet U $) (hY: $ xSet Y $): $ yb_layout P L /\ obl_does P L F G M U Y ->
+    cgr_goes P L R M (yb_set G X (pr U Y)) J b -> cgr_goes P L R M G (yb_let X F J) b $;
+theorem cgr_do (P L R M N G F J: class) (b: set) (hM: $ xSet M $) (hN: $ xSet N $) (hG: $ xSet G $) (hF: $ xSet F $) (hJ: $ xSet J $):
+  $ yb_layout P L /\ (abp_ybFunOp F /\ yb_op P L F G M mz N mz) -> cgr_goes P L R N G J b -> cgr_goes P L R M G (yb_do F J) b $;
+theorem cgr_yes (P L R M G C I J: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hC: $ xSet C $) (hI: $ xSet I $) (hJ: $ xSet J $):
+  $ yb_layout P L /\ yb_at G C (yb_bv u1) u1 -> cgr_goes P L R M G I b -> cgr_goes P L R M G (yb_branch C I J) b $;
+theorem cgr_no (P L R M G C I J: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hC: $ xSet C $) (hI: $ xSet I $) (hJ: $ xSet J $):
+  $ yb_layout P L /\ yb_at G C (yb_bv u1) mz -> cgr_goes P L R M G J b -> cgr_goes P L R M G (yb_branch C I J) b $;
+--| The arguments `A` have the values `W` in `G`
+def cgr_args (G A W: class): wff = $ yb_argsOk G A /\ yb_args G A = W $;
+theorem cgr_argsNil (G: class): $ cgr_args G mz mz $;
+theorem cgr_argsCons (G A V B W: class) (hA: $ xSet A $) (hV: $ xSet V $):
+  $ abp_ybEnv G /\ pr A V e. G -> cgr_args G B W -> cgr_args G (sxd_cons A B) (sxd_cons V W) $;
+theorem cgr_argsFrom (G B W: class): $ cgr_args G B W -> cgr_args G (sxd_from1 B) (sxd_from1 W) $;
+theorem cgr_jump (P L R M G K B E: class) (b: set) (hM: $ xSet M $) (hG: $ xSet G $) (hK: $ xSet K $) (hB: $ xSet B $):
+  $ yb_layout P L /\ (abp_ybEnv G -> cgr_args G B E) -> cgr_ok P L R K M E b -> cgr_goes P L R M G (yb_jump K B) b $;
+--| What an environment has, and its types
+theorem cgr_here (G X V: class) (hX: $ xSet X $) (hV: $ xSet V $): $ pr X V e. yb_set G X V $;
+theorem cgr_there (G X V A W: class) (hX: $ xSet X $) (hV: $ xSet V $) (hA: $ xSet A $) (hW: $ xSet W $) (n: $ ~ A = X $)
+  (h: $ pr A W e. G $): $ pr A W e. yb_set G X V $;
+theorem cgr_first (V W: class) (hV: $ xSet V $): $ pr mz V e. sxd_cons V W $;
+theorem cgr_next (I J V W M: class) (hI: $ xSet I $) (hV: $ xSet V $) (n: $ ms I = J $) (h: $ pr I V e. M $): $ pr J V e. sxd_cons W M $;
+theorem cgr_from (I J V M: class) (hI: $ xSet I $) (hV: $ xSet V $) (n: $ ms I = J $) (h: $ pr I V e. M $): $ pr J V e. sxd_from1 M $;
+theorem cgr_typesNil: $ yb_types mz = mz $;
+theorem cgr_typesCons (T X M S: class) (hT: $ xSet T $) (hX: $ xSet X $):
+  $ yb_types M = S -> yb_types (sxd_cons (pr T X) M) = sxd_cons T S $;
+theorem cgr_typesFrom (M S: class): $ yb_types M = S -> yb_types (sxd_from1 M) = sxd_from1 S $;
