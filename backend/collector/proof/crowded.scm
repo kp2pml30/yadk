@@ -3,7 +3,6 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (logic nat peano logic cong) congr-lemmas)
 		(only (model amd64 mem sem) bkM-nat)
 		(backend object proof tac)
 		(only (backend object proof simtac) V nat mps congr elim)
@@ -14,6 +13,7 @@
 		(prefix (only (backend collector proof targets) F) backend/collector/proof/targets:)
 		(prefix (only (backend collector proof entered) F) backend/collector/proof/entered:)
 		(prefix (only (backend collector proof request) F) backend/collector/proof/request:)
+		(prefix (only (backend collector proof ending) F) backend/collector/proof/ending:)
 		(prefix (only (backend collector proof refused) F) backend/collector/proof/refused:)
 		(prefix (only (backend collector proof granted) F) backend/collector/proof/granted:))
 	(export F)
@@ -25,13 +25,12 @@
 		(import-unit F backend/collector/proof/targets:F)
 		(import-unit F backend/collector/proof/entered:F)
 		(import-unit F backend/collector/proof/request:F)
+		(import-unit F backend/collector/proof/ending:F)
 		(import-unit F backend/collector/proof/refused:F)
 		(import-unit F backend/collector/proof/granted:F)
-		(define F (congr-lemmas F '((cgx_triple 5 #t))))
 		(define str string-append)
 		(define tr 'sxd_trSet)
 		(define from-set '(ax_mp sxd_trSet sxd_from1Set))
-		(define (dummies names pre) `(with-dummies ,names ,pre))
 
 		# --Facts by name: a list of (NAME . TEXT) as 1 conjunction, the path to a part of it, and its proof from (OF NAME)
 		(define (conj fs) (if (null? (cdr fs)) (cdar fs) (str "(" (cdar fs) #" /\ " (conj (cdr fs)) ")")))
@@ -70,19 +69,19 @@
 		(define core (facts "J" "S2" "H1" "H2" "E0" "E2"))
 		(define collected (str "cgg_collected k W0 L " arena-sizes " v i B O0 p q T x y w3 w4 c3 c4 " any-first " H1 F1 G1 " (behind-nothing "E0") " S2 H2 F2 G2 E2 u2 w2 z2 n2 v2 g2"))
 
-		(theorem F cgcr_clear_ ((B P Q class)) #"((pNat B /\ pNat P) /\ pNat Q) /\ (~ paLT Q P /\ ~ paLT P (pAdd B u10000)) -> ~ paLT Q (pAdd B u8)" (proof (by lia)))
-		(theorem F cgcr_low1_ ((B S class)) #"(pNat B /\ pNat S) /\ ~ paLT u800000000000 (pAdd B (pAdd u10000 (pMul u2 S))) -> paLT (pAdd (pAdd B u10000) S) u1000000000000" (proof (by lia)))
-		(theorem F cgcr_low2_ ((B S class)) #"(pNat B /\ pNat S) /\ ~ paLT u800000000000 (pAdd B (pAdd u10000 (pMul u2 S))) -> paLT (pAdd B u10000) u1000000000000" (proof (by lia)))
-		(theorem F cgcr_pageLow_ ((B class)) #"pNat B /\ ~ paLT u800000000000 (pAdd B u10000) -> ~ paLT u800000000000 B" (proof (by lia)))
+		(theorem F cgcr_clear_ ((B P Q class)) #"((pNat B /\ pNat P) /\ pNat Q) /\ (~ paLT Q P /\ ~ paLT P (pAdd B u10000)) -> ~ paLT Q (pAdd B u8)" (proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F cgcr_low1_ ((B S class)) #"(pNat B /\ pNat S) /\ ~ paLT u800000000000 (pAdd B (pAdd u10000 (pMul u2 S))) -> paLT (pAdd (pAdd B u10000) S) u1000000000000" (proof (by lia :cert ((0 1)))))
+		(theorem F cgcr_low2_ ((B S class)) #"(pNat B /\ pNat S) /\ ~ paLT u800000000000 (pAdd B (pAdd u10000 (pMul u2 S))) -> paLT (pAdd B u10000) u1000000000000" (proof (by lia :cert ((0 1)))))
+		(theorem F cgcr_pageLow_ ((B class)) #"pNat B /\ ~ paLT u800000000000 (pAdd B u10000) -> ~ paLT u800000000000 B" (proof (by lia :cert ((0 1)))))
 		(theorem F cgcr_otherBits ((C S B O P Q T class)) "cgm_halves C S B O P Q T -> yb_bits u40 T"
 			(let* ((at (λ path (apply pth (cons '(Lsyl (!! cgg_halvesE j7) anl) path)))) (b-nat (at 'anl 'anl 'anl 'anl)) (s-nat (at 'anl 'anl 'anl 'anr)) (low `(iand ,(at 'anl 'anl 'anl) ,(at 'anl 'anl 'anr 'anr)))
 					(first `(sylc pAddNat ,b-nat (La1i ,(bkM-nat 65536)))))
-				(dummies '(j7) `(Lmpd (Lsyl anr (Lsyl anl (!! cgg_halvesE j7))) (eord
+				(named `(Lmpd (Lsyl anr (Lsyl anl (!! cgg_halvesE j7))) (eord
 					(exp (mpbird ,(congr 'congr_yb_bits same '(mEqTrd anrr (sylc pAddEq anrl (La1i mEqId)))) (Lsyl obl_bits48 (iand (sylc pAddNat ,first ,s-nat) (Lsyl cgcr_low1_ ,low)))))
 					(exp (mpbird ,(congr 'congr_yb_bits same 'anrl) (Lsyl obl_bits48 (iand ,first (Lsyl cgcr_low2_ ,low))))))))))
 		(theorem F cgcr_head ((p x y set) (bound h1 set))
 			#"(pNat p /\ ~ paLT u800000000000 p) /\ ((pNat x /\ pNat y) /\ ((paLT x u80000000 /\ paLT y u100000000) /\ ~ (x = mz /\ y = mz))) -> E. h1 cgc_head x y h1"
-			(dummies '(v7 j7 w7 z7) `(Lmpd (!! cgq_sizes v7 j7 w7 z7 h1) (!! opsElim v7 (!! opsElim j7 (!! opsElim w7 (!! opsElim z7 (!! eximd h1 (exp (Lsyl anl anrr))))))))))
+			(named `(Lmpd (!! cgq_sizes v7 j7 w7 z7 h1) (!! opsElim v7 (!! opsElim j7 (!! opsElim w7 (!! opsElim z7 (!! eximd h1 (exp (Lsyl anl anrr))))))))))
 
 		# --After the collection
 		(theorem F cgcr_after ((X Y Z R D N0 L J W0 B O0 T VS H1 F1 G1 E0 S2 H2 F2 G2 E2 class)
@@ -95,7 +94,7 @@
 					(halves (ready 0 'anl 'anl 'anl)) (b-nat (view 'cgg_halvesE halves '(anl anl anl anl))) (q-nat (ready 0 'anl 'anl 'anr 'anl 'anl)) (f0 (of 0)) (f1 (of 1))
 					(asked `(Lsyl cgd_askedSaved (iand (iand (iand ,(f1 'page 'anl) (Lsyl cgcr_pageLow_ ,(f1 'page))) ,(f1 'lists)) ,(col 1 'anl 'anl 'anl 'anr))))
 					(base `(iand ,(f1 'matched) ,(f1 'layout))) (after `(iand ,(pth (up 1) 'anr) ,(at 1 1))))
-				(dummies '(s7 k7 h7 n7 o7 e7 q7) `(Lmpd
+				(named `(Lmpd
 					,(mps '(!! cgm_storeSome s7) `(iand ,b-nat (Lsyl cgg_wordRead ,(mps 'cgs_wordKeep
 						`(iand (iand (iand ,q-nat ,b-nat) (orrd (Lsyl cgcr_clear_ (iand (iand (iand ,b-nat ,(f0 'start 'anl)) ,q-nat) (iand ,(ready 0 'anl 'anl 'anr 'anl 'anr) (Lsyl cgg_past ,halves))))))
 							,(col 0 'anl 'anr 'anl 'anr))
@@ -130,7 +129,7 @@
 				(e0 y5 w3 w4 c3 c4 w m n i v p q o h k f r b u a c d x y j l k4 set) (bound h3 set) (hE0 #"xSet E0") (hE2 #"xSet E2") (hG #"xSet G"))
 			(str (conj core) #" /\ " (conj core-more) " -> cgr_ok Z D " back " (natv J) m G e0")
 			(let ((f (λ (name) (get core 'anl name))) (g (λ (name) (get core-more 'anr name))))
-				(dummies '(u7 w7 z7 n7 v7 g7) (mps `(!! cgg_launched u7 w7 z7 n7 v7 g7 h3 ,V hG ,V ,V)
+				(named (mps `(!! cgg_launched u7 w7 z7 n7 v7 g7 h3 ,V hG ,V ,V)
 					`(iand
 						(iand (iand (iand ,(g 'save) ,(g 'typed)) ,(f 'lists)) (iand ,(g 'passes) (Lsyl cgcr_roomSizes ,(f 'roomed))))
 						(iand (iand ,(g 'arena) ,(g 'enters)) (iand (iand ,(g 'words) (iand ,(f 'target1) ,(f 'target2)))
@@ -154,7 +153,6 @@
 		(define term (via 'anl 'anl 'anr 'anl 'anr 'anl)) (define term-fits (via 'anl 'anl 'anr 'anl 'anr 'anr)) (define small (via 'anl 'anl 'anr 'anr))
 		(define state-is (via 'anl 'anr 'anl)) (define args-is (via 'anl 'anr 'anr)) (define env (via 'anr))
 		(define (program p) (compiled p 'anr 'anl 'anl))
-		(define names1 "(sxd_from1 (sxd_from1 (sxd_nats c1)))") (define names2 "(sxd_from1 (sxd_nats d1))")
 		(define e0 "(yb_args (cgop_low g) (sxd_nats c1))") (define e2 "(yb_args (cgop_low g) (sxd_nats d1))")
 		(define (users1 p) `(Lsyl cgop_usersFrom (Lsyl cgop_usersFrom ,(block1 p 'anr)))) (define (users2 p) `(Lsyl cgop_usersFrom ,(block2 p 'anr)))
 
@@ -170,7 +168,7 @@
 			(let ((count (λ (ty side) `(Lsyl cgcr_countAt (iand (iand (iand ,(env 'Lid) ,(fits 'Lid)) (iand ,ty ,(counts 'Lid 'anr side)))
 							(mpbid ,(congr 'congr_yb_at same (counts 'Lid 'anl side) same same) ,(ghost 'Lid 'anl 'anl side))))))
 					(ty `(Lsyl obl_formNew ,(term 'Lid))))
-				`(iand ,(count (fst ty) 'anl) ,(count (pth ty 'anr 'anl) 'anr))))
+				(named `(iand ,(count (fst ty) 'anl) ,(count (pth ty 'anr 'anl) 'anr)))))
 
 		# the arguments of the ghost
 		(theorem F cgcr_args ((X Y Z R D N0 class) (N O e0 y5 c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t set))
@@ -184,15 +182,15 @@
 		(theorem F cgcr_first ((X Y Z R D N0 class) (N O e0 y5 c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t set))
 			(str base " -> " (fact 'near1) #" /\ " (fact 'enter1))
 			(let ((p 'Lid) (is 'cgcr_args))
-				`(iand (mpbid ,(congr 'congr_cgf_near same same same same same same same (pth is 'anl 'anl)) (Lsyl cgh_nearArgs (iand (iand ,(near p) ,(asks p 'anr 'anl 'anl 'anl)) ,(near p 'anr 'anl))))
-					(mpbid ,(congr 'congr_yo_enters same same (pth is 'anl 'anr) same) ,(ghost p 'anr 'anl 'anr)))))
+				(named `(iand (mpbid ,(congr 'congr_cgf_near same same same same same same same (pth is 'anl 'anl)) (Lsyl cgh_nearArgs (iand (iand ,(near p) ,(asks p 'anr 'anl 'anl 'anl)) ,(near p 'anr 'anl))))
+					(mpbid ,(congr 'congr_yo_enters same same (pth is 'anl 'anr) same) ,(ghost p 'anr 'anl 'anr))))))
 		(theorem F cgcr_second ((X Y Z R D N0 class) (N O e0 y5 c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t set))
 			(str base " -> (" (fact 'goes2) #" /\ " (fact 'near2) #") /\ " (fact 'enter2))
 			(let ((p 'Lid) (is '(Lsyl anr cgcr_args)))
-				`(iand (iand
+				(named `(iand (iand
 						(sylc xElL (sylc xPairEq (opsSym ,(state-is p)) (sylc xPairEq ,same (opsSym ,(congr 'congr_yo_state same same (args-is p) same)))) (Lsyl cgh_failed (iand ,(asks p) ,(small p 'anr))))
 						(mpbird ,(congr 'congr_cgf_near same same same same (args-is p) same same `(opsSym ,is)) (Lsyl cgh_nearArgs (iand (iand ,(near p) ,(asks p 'anr 'anr 'anl)) ,(near p 'anr 'anl)))))
-					(mpbid ,(congr 'congr_yo_enters same same is same) ,(ghost p 'anr 'anr 'anr)))))
+					(mpbid ,(congr 'congr_yo_enters same same is same) ,(ghost p 'anr 'anr 'anr))))))
 
 		# the targets, their types and blocks
 		(define types1 "(cg_types (sx_arg2 Y) N)") (define types2 "(cg_types (sx_arg2 Y) O)")
@@ -208,7 +206,7 @@
 		(theorem F cgcr_calls ((X Y Z R D N0 class) (N O e0 y5 c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t VS set))
 			(str base #" /\ " first " -> cgx_calls (cgop_low g) c1 d1 VS " types2)
 			(let* ((p 'anl) (ok (λ (users is at) `(Lsyl cgop_lowOk (iand ,users (mpbid ,(congr 'congr_yb_argsOk same is) ,at))))))
-				(dummies '(t7 w7) `(iand (iand (iand ,(block1 p 'anl 'anr) ,(block2 p 'anl 'anr)) (iand ,(block1 p 'anr) ,(block2 p 'anr)))
+				(named `(iand (iand (iand ,(block1 p 'anl 'anr) ,(block2 p 'anl 'anr)) (iand ,(block1 p 'anr) ,(block2 p 'anr)))
 					(iand
 						(iand ,(ok (users1 p) (a-is p) (ghost p 'anr 'anl 'anl 'anl)) (iand anrl (mEqTrd (Lsyl congr_yb_types (Lsyl cgop_lowNew ,(users1 p)))
 							(mEqTrd ,(target1 p 'anl 'anr) (Lsyl sxd_from1Eq (Lsyl congr_yod_ty anrr))))))
@@ -216,7 +214,7 @@
 		(theorem F cgcr_few ((X Y Z R D N0 class) (N O e0 y5 c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t VS set))
 			(str base #" /\ " first " -> " (cdr (assq 'lists (facts "J" types2 "H1" "H2" e0 e2))))
 			(let* ((p 'anl) (s2-ty (target2 p 'anl 'anl)) (y-set `(Lsyl sx_indSet (Lsyl anl (Lsyl anr (Lsyl anr (Lsyl sx_isProgramInv ,(program p))))))))
-				(dummies '(t7 w7) `(iand (iand anrl ,s2-ty) (Lsyl cgtn_few (iand (iand (iand ,y-set ,(term p)) ,(term-fits p)) (iand (iand anrr ,same) (iand anrl ,s2-ty))))))))
+				(named `(iand (iand anrl ,s2-ty) (Lsyl cgtn_few (iand (iand (iand ,y-set ,(term p)) ,(term-fits p)) (iand (iand anrr ,same) (iand anrl ,s2-ty))))))))
 
 		(theorem F cgcr_someBlock ((Z I X class) (bound s j set)) "pr I (sxd_block X) e. Z -> E. s E. j pr I (pr s j) e. Z"
 			`(!! xPut s ,from-set (!! xPut j ,tr (sylc xElL (sylc xPairEq ,same (sylc xPairEq (opsSym anlr) (opsSym anr))) (Lsyl anl anl)))))
@@ -234,7 +232,6 @@
 		# --With a block for the pair of targets, and all that is found on the way
 		(define j-is "(cgx_block Y i5)")
 		(define h1 "(sxd_cons (pr (yb_bv u40) mz) (yb_args t (sxd_nats (ol_xs c1))))") (define h2 "(yb_args t (sxd_nats (ol_xs d1)))")
-		(define (subst-l text) (str "(L = " words #" /\ " text ")"))
 		(define here-facts (facts j-is types2 h1 h2 e0 e2))
 		(define found (list
 			(cons 'base base) (cons 'index #"(~ q = mz /\ cgx_index Y N O = sx_Some i5)") (cons 'first first)
@@ -245,15 +242,14 @@
 				(cdr (assq 'types1 here-facts)) #" /\ " (cdr (assq 'types2 here-facts)) #") /\ pr mz " nothing " e. " (behind-nothing e0) ")))"))
 			(cons 'words (str "L = " words))))
 		(define (block p b first-is . path) # a part of what `cgx_fullBlock` gives, with the 1st types as they are
-			(apply pth (cons `(iand ,(fst b) (mpbid ,(congr 'congr_cgx_triple same same first-is same same) ,(snd b))) path)))
+			(apply pth (cons `(iand ,(fst b) (sylc cgx_tripleIs (iand (iand ,first-is ,same) ,same) ,(snd b))) path)))
 		(define (blocks p index) `(Lsyl cgx_fullBlock (iand (iand (Lsyl cgcr_typed (iand ,(program p) ,(term p))) ,(compiled p)) ,index)))
 		(define (own p) `(Lsyl cgcb_own (iand (iand ,(roomed p 'anl) ,(compiled p 'anr 'anl 'anr)) (iand ,(layout p) ,(compiled p 'anr 'anr 'anr)))))
-		(define (in-words p is) (λ (name at) at))
 		(theorem F cgcr_facts ((X Y Z R D N0 L class) (N O e0 y5 c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t i5 VS c3 c4 w3 w4 W0 B O0 T F1 G1 F2 G2 set) (bound h3 set))
 			(str (conj found) " -> " (conj here-facts))
 			(let* ((f (λ (name . path) (apply get (append (list found 'Lid name) path)))) (p (f 'base)) (its (block p (blocks p (f 'index 'anr)) (f 'first 'anr))) (part (λ path (apply pth (cons its path))))
 					(both `(iand ,p ,(f 'first))) (word (λ (is at) `(sylc xElL (sylc xPairEq (Lsyl Tsuceq (opsSym ,is)) ,same) ,at))))
-				(prove-all here-facts (λ (name) (case name
+				(named (prove-all here-facts (λ (name) (case name
 					((matched) (matched p)) ((layout) (layout p)) ((roomed) (roomed p)) ((ends) (snd (own p)))
 					((numbers) (ghost p 'anl 'anr)) ((small) (small p)) ((start) `(Lsyl anl (Lsyl cgq_bounds ,(store p)))) ((void) `(Lsyl cgd_voidOf ,(store p)))
 					((page) `(Lsyl cgg_page ,(f 'arena 'anl 'anl 'anl 'anr))) ((lists) `(Lsyl cgcr_few ,both))
@@ -263,26 +259,29 @@
 					((near1) (pth `(Lsyl cgcr_first ,p) 'anl)) ((enter1) (pth `(Lsyl cgcr_first ,p) 'anr))
 					((goes2) (pth `(Lsyl cgcr_second ,p) 'anl 'anl)) ((near2) (pth `(Lsyl cgcr_second ,p) 'anl 'anr)) ((enter2) (pth `(Lsyl cgcr_second ,p) 'anr))
 					((target1) (f 'targets 'anl 'anl)) ((target2) (f 'targets 'anl 'anr)) ((shown1) (f 'targets 'anr 'anl 'anl)) ((shown2) (f 'targets 'anr 'anl 'anr))
-					((types1) (f 'targets 'anr 'anr 'anl 'anl)) ((types2) (f 'targets 'anr 'anr 'anl 'anr)))))))
+					((types1) (f 'targets 'anr 'anr 'anl 'anl)) ((types2) (f 'targets 'anr 'anr 'anl 'anr))))))))
 
 		(define names "(sxd_from1 (sxd_nats (cgx_names (ol_x s1) (ol_x s2) c1 d1)))")
 		(define at-1 "(Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))") (define at-2 "(Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))")
 		(define (code types) (str "(yb_code (sxd_from1 (sxd_ty (obl_sig " types "))))"))
 		(define jumped (str #"((abp_ybEnv u5 /\ cgx_kept t u5) /\ (pr " at-1 " (pr " (code types1) #" c3) e. u5 /\ pr " at-2 " (pr " (code types2) " c4) e. u5))"))
 		(define low-set '(obl_argsSetC cgop_lowSet sxd_spSet))
+		(define more-here (more j-is types2 h1 h2 e0 (str "(yb_args u5 " names ")")))
+		(theorem F cgcr_enters ((X Y Z R D N0 L class) (N O e0 y5 c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t i5 VS c3 c4 w3 w4 W0 B O0 T F1 G1 F2 G2 u5 set) (bound h3 k4 set))
+			(str (conj found) #" /\ " jumped " -> (yb_argsOk u5 " names #" /\ " (cdr (assq 'enters more-here)) #") /\ E. k4 " (cdr (assq 'typed more-here)))
+			(let* ((f (λ (name . path) (apply get (append (list found 'anl name) path)))) (p (f 'base)) (both `(iand ,p ,(f 'first)))
+					(aim (λ (is side bits) `(iand (mpbird ,(congr 'congr_yb_at same same `(Lsyl cgcr_codeIs ,is) same) ,(pth 'anr 'anr side)) ,bits))))
+				(named `(Lsyl (!! cgx_enters k4 ,V ,V ,V ,V) (iand
+						(iand (iand (iand ,(env p) (Lsyl cgcr_calls ,both)) (Lsyl cgcr_counted ,p)) (iand ,(pth 'anr 'anl) (iand ,(aim (f 'first 'anr) 'anl (f 'word1 'anr)) ,(aim same 'anr (f 'word2 'anr)))))
+						(iand ,(mps 'obl_loaded (f 'arena 'anl 'anl 'anl 'anl) `(iand ,(f 'arena 'anl 'anl 'anr 'anl 'anl) ,(pth `(Lsyl (!! cgg_pageE k8) ,(f 'arena 'anl 'anr 'anl)) 'anl 'anr 'anr)))
+							,(snd `(Lsyl cgcr_few ,both))))))))
 		(theorem F cgcr_joined ((X Y Z R D N0 L class) (N O e0 y5 c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t i5 VS c3 c4 w3 w4 W0 B O0 T F1 G1 F2 G2 u5 set) (bound h3 set))
 			(str (conj found) #" /\ " jumped " -> yb_argsOk u5 " names #" /\ cgr_ok Z D " back " (natv " j-is ") m (yb_args u5 " names ") e0")
 			(let* ((f (λ (name . path) (apply get (append (list found 'anl name) path)))) (p (f 'base)) (its (block p (blocks p (f 'index 'anr)) (f 'first 'anr))) (part (λ path (apply pth (cons its path))))
-					(both `(iand ,p ,(f 'first)))
-					(aim (λ (is side bits) `(iand (mpbird ,(congr 'congr_yb_at same same `(Lsyl cgcr_codeIs ,is) same) ,(pth 'anr 'anr side)) ,bits)))
-					(enters `(Lsyl (!! cgx_enters k8 ,V ,V ,V ,V) (iand
-						(iand (iand (iand ,(env p) (Lsyl cgcr_calls ,both)) (Lsyl cgcr_counted ,p)) (iand ,(pth 'anr 'anl) (iand ,(aim (f 'first 'anr) 'anl (f 'word1 'anr)) ,(aim same 'anr (f 'word2 'anr)))))
-						(iand ,(mps 'obl_loaded (f 'arena 'anl 'anl 'anl 'anl) `(iand ,(f 'arena 'anl 'anl 'anr 'anl 'anl) ,(pth `(Lsyl (!! cgg_pageE k8) ,(f 'arena 'anl 'anr 'anl)) 'anl 'anr 'anr)))
-							,(snd `(Lsyl cgcr_few ,both))))))
-					(more-here (more j-is types2 h1 h2 e0 (str "(yb_args u5 " names ")")))
+					(enters '(!! cgcr_enters h3 k8))
 					(l1 (λ (q) `(Lsyl ,q anl)))
 					(words-of (λ (block word) `(iand (Lsyl (!! cgcr_someBlock s8 j8) ,block) ,word))))
-				(dummies '(k8 s8 j8) `(iand ,(pth enters 'anl 'anl) (Lmpd ,(snd enters) (!! opsElim k8 (exp (Lsyl (!! cgcr_launch h3 ,low-set ,low-set (obl_argsSetC ,V (ax_mp sxd_spSet sxd_from1Set))) (iand
+				(named `(iand ,(pth enters 'anl 'anl) (Lmpd ,(snd enters) (!! opsElim k8 (exp (Lsyl (!! cgcr_launch h3 ,low-set ,low-set (obl_argsSetC ,V (ax_mp sxd_spSet sxd_from1Set))) (iand
 					(Lsyl (!! cgcr_facts h3) (Lsyl anl anl))
 					,(prove-all more-here (λ (name) (if (eq? name 'typed) 'anr (l1 (case name
 						((save) `(iand (iand ,(layout p) (iand ,(compiled p 'anr 'anl 'anr) ,(part 'anr 'anl))) ,(part 'anl)))
@@ -296,11 +295,11 @@
 			(str base #" /\ (~ q = mz /\ cgx_index Y N O = sx_Some i5) -> cgr_goes Z D " back-in " m t " full " e0")
 			# 1 the first types, 2 and 3 the words of the targets, 4 and 5 those of the blocks that load, 6 the arena, 7 the values, 8 and 9 the texts of the targets
 			(let* ((p (λ (d) (pth (up d) 'anl))) (index (λ (d) (pth (up d) 'anr))) (calls (λ (d) `(Lsyl cgcr_calls (iand ,(p d) ,(at d 1)))))
-					(its (λ (d . path) (apply block (append (list (p d) (blocks (p d) (snd (index d))) (at d 1)) path))))
-					(uses (λ (names proof body) `(Lmpd ,proof ,(elim names body)))) (word-nat (λ (bits) (pth bits 'anr 'anl)))
+					(its (λ (d . path) (apply block (append (list (p d) (blocks (p d) (snd (index d))) (snd (at d 1))) path))))
+					(uses (λ (names proof body) `(Lmpd ,proof ,(elim names body)))) (word-nat (λ (word) `(Lsyl cgrj_bitsNat ,(snd word))))
 					(ctx (prove-all found (λ (name) (case name ((base) (p 9)) ((index) (index 9)) ((words) same)
 						(else (at 9 (cdr (assq name '((first . 1) (word1 . 2) (word2 . 3) (load1 . 4) (load2 . 5) (arena . 6) (targets . 7)))))))))))
-				(dummies '(VS c3 c4 w3 w4 W0 B O0 T F1 G1 F2 G2 t5 t6 u5 h3 t7 w7)
+				(named
 					(uses '(VS) `(Lsyl (!! cgtn_first VS ,(num 0) ,args-set1) (iand ,(known (p 0)) (iand ,(block1 (p 0) 'anl 'anl) ,(pth (jump (p 0) 'cgmk_jump1) 'anr 'anr))))
 					(uses '(c3) (target1-as 't7 'c3 (p 1) 'anr 'anr)
 					(uses '(c4) (target2-as 't7 'c4 (p 2) 'anr 'anr)
@@ -320,7 +319,7 @@
 			(str base " -> cgr_goes Z D " back-in " m t " full " e0")
 			(let ((fails (λ (p why) `(mpbird ,(congr 'congr_cgr_goes same same same same same same (state-is p))
 						(Lsyl cgcr_fails (iand (iand (iand ,(here p) ,(env p)) (iand (iand ,(program p) ,(term p)) ,(small p 'anr))) ,why))))))
-				(dummies '(i5) `(Lmpd (Lsyl (!! cgcr_index i5) (Lsyl cgcr_typed (iand ,(program 'Lid) ,(term 'Lid)))) (eord
+				(named `(Lmpd (Lsyl (!! cgcr_index i5) (Lsyl cgcr_typed (iand ,(program 'Lid) ,(term 'Lid)))) (eord
 					(exp ,(fails 'anl '(orrd anr)))
 					(!! opsElim i5 (exp (casesd (exp ,(fails '(Lsyl anl anl) '(orld anr))) (exp (Lsyl cgcr_collects (iand (Lsyl anl anl) (iand anr anlr))))))))))))
 		(theorem F pub cgcr_crowded ((X Y Z R D N0 class) (N O c1 d1 w m n i g v p q o h k f r b u a c d x y j l s1 s2 t set))
@@ -328,7 +327,7 @@
 				#"(((cgm_compiled X Y Z R N0 /\ cgm_typed X Y) /\ (sx_isOTerm " new #" /\ cg_fits (sx_arg2 Y) " new #" = sx_True)) /\ ((paLT x u80000000 /\ paLT y u100000000) /\ ~ (x = mz /\ y = mz))) -> "
 				"cgn_on Z D " back-in " m t " full " " state)
 			(let* ((given (λ path (apply pth (cons (up 4) path)))))
-				(dummies '(t2 e0 y5 i1 v1) `(!! iald t2 (exp (exp (Lmpd anr
+				(named `(!! iald t2 (exp (exp (Lmpd anr
 					(!! opsUse e0 (La1i ,(pS V V V (num 12) V V (pS V V) (pS V V))) (!! opsUse y5 (La1i (obl_argsSetC ,V ,V))
 						(mpbid ,(congr 'congr_cgr_goes same same same same same same 'anlr) (Lsyl cgcr_at (iand
 							(iand (iand (iand ,(given 'anl 'anl 'anl) ,(given 'anl 'anr)) ,(given 'anr)) (iand anlr anr))

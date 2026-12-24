@@ -4,6 +4,7 @@ import "own.mm0";
 import "targets.mm0";
 import "entered.mm0";
 import "request.mm0";
+import "ending.mm0";
 import "refused.mm0";
 import "granted.mm0";
 --| Where a `ref_new` has no room: from the code of `cg_full`, if there is no memory or no block for its targets, the output goes on in
