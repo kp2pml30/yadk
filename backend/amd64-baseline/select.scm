@@ -170,7 +170,7 @@
 					# PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE
 					(('bMmap n)
 						(bl-mov e 6 n (bl-const 7 0 (bl-const 2 3 (bl-const 10 #x4022 (bl-const 8 #xFFFFFFFFFFFFFFFF (bl-const 9 0 (bl-sys 9 d))))))))
-					((or ('bConst _ _) ('bAddr _) ('bStore _ _ _) ('bForget _ _)) 'Nil)))
+					((or ('bConst _ _) ('bAddr _) ('bStore _ _ _) ('bForget _ _) ('bFdRead _ _ _) ('bFdWrite _ _ _)) 'Nil)))
 			(define-fn (bl-let (s Regs) (f BOp)) (List Ins)
 				(match s (('regs e q) (match q ('Nil 'Nil) (('Cons ('slot d x) _) (bl-spill e d x (bl-to (bl-evict e d x) d f)))))))
 			(define-fn (bl-known (e Places) (y Nat)) Bool

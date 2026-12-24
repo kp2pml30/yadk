@@ -56,34 +56,34 @@
 
 		# -- The rows of `lz_callStep`
 
-		(theorem F lzRowSilent ((S class) (x y set) (bound s g h t set))
-			#"x = pr s (pr g h) /\ ((pr s (pr mz t) e. S /\ h = g) /\ y = pr mz (pr t (pr g h))) -> lz_callRow S x y"
+		(theorem F lzRowSilent ((E S class) (x y set) (bound s g h t set))
+			#"x = pr s (pr g h) /\ ((pr s (pr mz t) e. S /\ h = g) /\ y = pr mz (pr t (pr g h))) -> lz_callRow E S x y"
 			(with-dummies (d1 d2 d3 d4) `(orrd ,(ex '(s g h) `(iand anl (orld ,(ex '(t) 'anr)))))))
-		(theorem F lzRowEvent ((S class) (x y set) (bound s g h f t set))
-			#"x = pr s (pr g h) /\ ((pr s (pr f t) e. S /\ ~ f = mz) /\ (lk_event f g h /\ y = pr mz (pr t (pr h h)))) -> lz_callRow S x y"
+		(theorem F lzRowEvent ((E S class) (x y set) (bound s g h f t set))
+			#"x = pr s (pr g h) /\ ((pr s (pr f t) e. S /\ ~ f = mz) /\ (pr f (pr g h) e. E /\ y = pr mz (pr t (pr h h)))) -> lz_callRow E S x y"
 			(with-dummies (d1 d2 d3) `(orrd ,(ex (quote (s g h)) `(iand anl (orrd ,(ex (quote (f t)) `(iand ,(fst 'anr) (orld ,(snd 'anr))))))))))
-		(theorem F lzRowCall ((S class) (x y set) (bound s g h f t e i k set))
-			#"x = pr s (pr g h) /\ ((pr s (pr f t) e. S /\ ~ f = mz) /\ (((~ e = mz /\ i = pr e h) /\ (lk_event f g k /\ io_chain i io_adds k)) /\ y = pr e (pr s (pr g i)))) -> lz_callRow S x y"
+		(theorem F lzRowCall ((E S class) (x y set) (bound s g h f t e i k set))
+			#"x = pr s (pr g h) /\ ((pr s (pr f t) e. S /\ ~ f = mz) /\ (((~ e = mz /\ i = pr e h) /\ (pr f (pr g k) e. E /\ io_chain i io_adds k)) /\ y = pr e (pr s (pr g i)))) -> lz_callRow E S x y"
 			`(orrd ,(ex '(s g h) `(iand anl (orrd ,(ex '(f t) `(iand ,(fst 'anr) (orrd ,(ex '(e i k) (snd 'anr))))))))))
 		(define (step to row names . parts)
 			(wits `((x ,P3) (y ,to))
 				`(Lsyl (!! xRelI x y ,P3 ,to)
 					,(ex '(x y) `(iand (iand ,(at 2 1) ,(at 2 2)) (Lsyl (!! ,row ,@names) (iand ,(at 2 1) ,(car parts))))))))
-		(theorem F pub lz_callSilent ((M class) (bound s t g h set))
-			#"pr s (pr mz t) e. M /\ h = g -> pr (pr s (pr g h)) (pr mz (pr t (pr g h))) e. lz_callStep M"
+		(theorem F pub lz_callSilent ((E M class) (bound s t g h set))
+			#"pr s (pr mz t) e. M /\ h = g -> pr (pr s (pr g h)) (pr mz (pr t (pr g h))) e. lz_callStep E M"
 			(step `(xSetP ,Z ,P3) 'lzRowSilent '(s g h t) `(iand ,(up 2) ,(at 2 2))))
-		(theorem F pub lz_callEvent ((M class) (bound s f t g h set))
-			#"(pr s (pr f t) e. M /\ ~ f = mz) /\ lk_event f g h -> pr (pr s (pr g h)) (pr mz (pr t (pr h h))) e. lz_callStep M"
+		(theorem F pub lz_callEvent ((E M class) (bound s f t g h set))
+			#"(pr s (pr f t) e. M /\ ~ f = mz) /\ pr f (pr g h) e. E -> pr (pr s (pr g h)) (pr mz (pr t (pr h h))) e. lz_callStep E M"
 			(step `(xSetP ,Z ,P3) 'lzRowEvent '(s g h f t) `(iand ,(fst (up 2)) (iand ,(snd (up 2)) ,(at 2 2)))))
-		(theorem F pub lz_callDo ((M class) (bound s f t g h e i k set))
-			#"(pr s (pr f t) e. M /\ ~ f = mz) /\ ((~ e = mz /\ i = pr e h) /\ (lk_event f g k /\ io_chain i io_adds k)) -> pr (pr s (pr g h)) (pr e (pr s (pr g i))) e. lz_callStep M"
+		(theorem F pub lz_callDo ((E M class) (bound s f t g h e i k set))
+			#"(pr s (pr f t) e. M /\ ~ f = mz) /\ ((~ e = mz /\ i = pr e h) /\ (pr f (pr g k) e. E /\ io_chain i io_adds k)) -> pr (pr s (pr g h)) (pr e (pr s (pr g i))) e. lz_callStep E M"
 			(step `(xSetP ,V ,P3) 'lzRowCall '(s g h f t e i k) `(iand ,(fst (up 2)) (iand ,(snd (up 2)) ,(at 2 2)))))
-		(theorem F lzEventC2 ((f g h k set)) #"h = k -> (lk_event f g h <-> lk_event f g k)" (proof (by congr)))
-		(theorem F pub lz_callLast ((M class) (bound s f t g h e i set))
-			#"(pr s (pr f t) e. M /\ ~ f = mz) /\ ((~ e = mz /\ i = pr e h) /\ lk_event f g i) -> pr (pr s (pr g h)) (pr e (pr s (pr g i))) e. lz_callStep M"
+		(theorem F lzCallsC ((E class) (f g h k set)) #"h = k -> (pr f (pr g h) e. E <-> pr f (pr g k) e. E)" (proof (by congr)))
+		(theorem F pub lz_callLast ((E M class) (bound s f t g h e i set))
+			#"(pr s (pr f t) e. M /\ ~ f = mz) /\ ((~ e = mz /\ i = pr e h) /\ pr f (pr g i) e. E) -> pr (pr s (pr g h)) (pr e (pr s (pr g i))) e. lz_callStep E M"
 			`(!! opsUse k (La1i ,V)
 				(Lsyl (!! lz_callDo s f t g h e i k)
-					(iand ,(fst 'anl) (iand ,(pth 'anl 'anr 'anl) (iand (mpbird (Lsyl lzEventC2 anr) ,(pth 'anl 'anr 'anr)) (Lsyl ioR0 anr)))))))
+					(iand ,(fst 'anl) (iand ,(pth 'anl 'anr 'anl) (iand (mpbird (Lsyl lzCallsC anr) ,(pth 'anl 'anr 'anr)) (Lsyl ioR0 anr)))))))
 
 		# -- What is left of the octets c, of which t are written
 
@@ -165,7 +165,8 @@
 
 		(def F lz_outs ((M class) (s c set) (dummy t q set)) wff #"A. t (io_starts c t -> E. q pr s (pr (lm_out c t) q) e. M)")
 		(define ctx (str #"(((lz_outs M s c /\ bytes_seq c L) /\ (io_starts c t /\ lk_writes u1 c t g h)) /\ (lk_next c t b n /\ ~ t = c)) /\ "))
-		(define goal " -> pr (pr s (pr g h)) (pr e (pr s (pr g i))) e. lz_callStep M")
+		(define (on-linux p) `(Lsyl (bi2i lz_linuxCallsAt) ,p))
+		(define goal " -> pr (pr s (pr g h)) (pr e (pr s (pr g i))) e. lz_callStep lz_linuxCalls M")
 		(define call #"(e = linux_amd64_writeEvent u1 b r /\ i = pr e h)")
 		(define (not-end eq) `(mpbird (noteqd (Lsyl Teqeq1 ,eq)) (La1i (xPairNe ,(num 1)))))
 		(define out-ne `(mpbird (noteqd (Lsyl Teqeq1 anr)) (La1i (xPairNe ,(num 2)))))
@@ -182,9 +183,9 @@
 				`(Lsyl (!! lz_callLast s f q g h e i)
 					(iand ,(is-event 0)
 						(iand (iand ,(not-end (of 2 'anr 'anl 'anl)) ,(of 2 'anr 'anl 'anr))
-							(mpbird (Lsyl lzEventC1 anr) (mpbird (Lsyl lzEventC3 (mEqTrd ,(of 2 'anr 'anl 'anr) (Lsyl xEq1 ,(of 2 'anr 'anl 'anl))))
+							,(on-linux `(mpbird (Lsyl lzEventC1 anr) (mpbird (Lsyl lzEventC3 (mEqTrd ,(of 2 'anr 'anl 'anr) (Lsyl xEq1 ,(of 2 'anr 'anl 'anl))))
 								(Lsyl (!! lz_outFailed c t b n r g h)
-									(iand (iand ,(of 2 'anl 'anl 'anr 'anr) ,(of 2 'anl 'anr 'anr)) (iand ,(of 2 'anl 'anr 'anl) ,(of 2 'anr 'anr)))))))))))
+									(iand (iand ,(of 2 'anl 'anl 'anr 'anr) ,(of 2 'anl 'anr 'anr)) (iand ,(of 2 'anl 'anr 'anl) ,(of 2 'anr 'anr))))))))))))
 		(theorem F lzWritesU ((U K class) (c u g set)) #"u = U -> (lk_writes u1 c u g K <-> lk_writes u1 c U g K)" (proof (by congr)))
 		(theorem F lzWritesC2 ((K U class) (c g i set)) #"i = K -> (lk_writes u1 c U g i <-> lk_writes u1 c U g K)" (proof (by congr)))
 		(theorem F lzNextR ((S T class) (b k n set)) #"(word_below word_mod8 b /\ io_starts S (io_cat T (bytes_one b))) /\ (k = bytes_one b /\ n = u1) -> lk_next S T k n"
@@ -204,14 +205,14 @@
 									(did (λ (d) `(iand ,(not-end (of (+ d 1) 'anr 'anl 'anl)) ,(of (+ d 1) 'anr 'anl 'anr)))))
 								`(casesd
 									(exp (Lsyl (!! lz_callLast s f q g h e i)
-										(iand ,(event 5) (iand ,(did 5) (mpbird (Lsyl lzEventC1 ,(at 5 4)) (Lsyl (!! lz_outAll c u g i) (iand ,(at 5 2) anr)))))))
+										(iand ,(event 5) (iand ,(did 5) ,(on-linux `(mpbird (Lsyl lzEventC1 ,(at 5 4)) (Lsyl (!! lz_outAll c u g i) (iand ,(at 5 2) anr))))))))
 									(exp ,(uses '(o) `(Lsyl (!! lzRest o) (iand (iand ,(at 5 1) ,(of 6 'anl 'anl 'anl 'anr)) anr))
 										(wits `((l (xOneSet ,V)) (m ,(num 1)) (z ,(num 0)) (j ,(pS (num 1) (num 1) V V)) (k ,(pS V V)))
 											`(Lsyl (!! lz_callDo s f q g h e i k)
 												(iand ,(event 11) (iand ,(did 11) (iand
-													(mpbird (Lsyl lzEventC1 ,(at 11 4)) (mpbird (Lsyl lzEventC3 (mEqTrd ,(at 11 11) (Lsyl xEq1 ,(at 11 10))))
+													,(on-linux `(mpbird (Lsyl lzEventC1 ,(at 11 4)) (mpbird (Lsyl lzEventC3 (mEqTrd ,(at 11 11) (Lsyl xEq1 ,(at 11 10))))
 														(Lsyl (!! lz_outFailed c u l m z g i) (iand (iand ,(at 11 2) ,(at 11 5))
-															(iand (Lsyl lzNextR (iand ,(at 11 6) (iand ,(at 11 7) ,(at 11 8)))) (orld ,(at 11 9)))))))
+															(iand (Lsyl lzNextR (iand ,(at 11 6) (iand ,(at 11 7) ,(at 11 8)))) (orld ,(at 11 9))))))))
 													(Lsyl ioRS (iand (Lsyl ioR0 ,refl) (Lsyl (bi2i (!! ioAddAt j)) (Lsyl (!! iex j) ,(at 11 11)))))))))))))))))))
 		(theorem F pub lz_callWrite ((M L class) (bound s c t b n r g h e i set))
 			(str ctx "(" call #" /\ (io_moved n r \/ (r = mz \/ linux_amd64_error r)))" goal)

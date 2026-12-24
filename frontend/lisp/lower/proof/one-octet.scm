@@ -42,14 +42,14 @@
 		(theorem F lzSameC ((K class) (s e i g h set)) #"h = g -> (pr (pr s (pr g h)) (pr e (pr s (pr g i))) e. K <-> pr (pr s (pr g g)) (pr e (pr s (pr g i))) e. K)"
 			'(Lsyl skrElL (Lsyl xEq1 (Lsyl xEq2 xEq2))))
 		(theorem F lzLastSame ((M class) (bound s f t g e i set))
-			#"(pr s (pr f t) e. M /\ ~ f = mz) /\ ((~ e = mz /\ i = pr e g) /\ lk_event f g i) -> pr (pr s (pr g g)) (pr e (pr s (pr g i))) e. lz_callStep M"
+			#"(pr s (pr f t) e. M /\ ~ f = mz) /\ ((~ e = mz /\ i = pr e g) /\ lk_event f g i) -> pr (pr s (pr g g)) (pr e (pr s (pr g i))) e. lz_callStep lz_linuxCalls M"
 			(wits `((h ,V))
 				`(mpbid (Lsyl lzSameC anr)
 					(Lsyl (!! lz_callLast s f t g h e i)
-						(iand ,(fst 'anl) (iand (iand ,(pth 'anl 'anr 'anl 'anl) (mEqTrd ,(pth 'anl 'anr 'anl 'anr) (Lsyl xEq2 (opsSym anr)))) ,(pth 'anl 'anr 'anr)))))))
+						(iand ,(fst 'anl) (iand (iand ,(pth 'anl 'anr 'anl 'anl) (mEqTrd ,(pth 'anl 'anr 'anl 'anr) (Lsyl xEq2 (opsSym anr)))) (Lsyl (bi2i lz_linuxCallsAt) ,(pth 'anl 'anr 'anr))))))))
 		# the last event E, which is an exit with W
 		(theorem F lzExitLast ((M E W class) (bound s r g d set) (hE #"xSet E") (hW #"xSet W") (ne #"~ E = mz"))
-			#"pr s (pr E r) e. M /\ lk_event E g (pr (linux_amd64_exitEvent W) g) -> E. d pr (pr s (pr g g)) (pr (linux_amd64_exitEvent W) d) e. lz_callStep M"
+			#"pr s (pr E r) e. M /\ lk_event E g (pr (linux_amd64_exitEvent W) g) -> E. d pr (pr s (pr g g)) (pr (linux_amd64_exitEvent W) d) e. lz_callStep lz_linuxCalls M"
 			(wits `((f hE) (e (xSetP ,(num 60) hW)) (i ,(pS V V)))
 				(put-as 'd P3
 					`(mpbird (Lsyl skrElL (Lsyl xEq2 (Lsyl xEq2 anr)))
@@ -66,7 +66,7 @@
 		(theorem F lzEndsLast ((M class) (s c set) (bound t q r set))
 			#"lz_ends M s c -> A. t A. q (pr s (pr (lm_out c t) q) e. M -> E. r pr q (pr lm_ok r) e. M)" (named 'anr))
 		(theorem F lzOutsAt ((M class) (s c set) (bound t q set)) #"lz_outs M s c /\ io_starts c t -> E. q pr s (pr (lm_out c t) q) e. M" '(Lmpd anr (Lsyl (!! eal t) anl)))
-		(theorem F lzMayGive ((M class) (c set) (bound s g d set)) #"lz_ends M s c -> E. d pr (pr s (pr g g)) (pr (linux_amd64_exitEvent u2) d) e. lz_callStep M"
+		(theorem F lzMayGive ((M class) (c set) (bound s g d set)) #"lz_ends M s c -> E. d pr (pr s (pr g g)) (pr (linux_amd64_exitEvent u2) d) e. lz_callStep lz_linuxCalls M"
 			(uses '(q) '(!! lzEndsGive q)
 				`(Lsyl (!! lzExitLast s q g d (xSetP ,(num 4) ,Z) ,(num 2) (xPairNe ,(num 4))) (iand anr (La1i lz_gaveUp)))))
 
@@ -88,7 +88,7 @@
 				(sylc bytes_lengthUnique (mpbid (Lsyl xSeqC (mEqTrd (opsSym anr) ,(fst 'anl))) ,(snd 'anl)) (La1i bytes_emptySeq))))))
 		(define (event-of p) `(Lsyl xEq2 (Lsyl xEq2 (Lsyl xEq1 ,p))))
 		(theorem F lzWriteSame ((M class) (bound s c r g e i set))
-			#"(lz_ends M s c /\ bytes_seq c u1) /\ ((e = linux_amd64_writeEvent u1 c r /\ i = pr e g) /\ (io_moved u1 r \/ (r = mz \/ linux_amd64_error r))) -> pr (pr s (pr g g)) (pr e (pr s (pr g i))) e. lz_callStep M"
+			#"(lz_ends M s c /\ bytes_seq c u1) /\ ((e = linux_amd64_writeEvent u1 c r /\ i = pr e g) /\ (io_moved u1 r \/ (r = mz \/ linux_amd64_error r))) -> pr (pr s (pr g g)) (pr e (pr s (pr g i))) e. lz_callStep lz_linuxCalls M"
 			(wits `((t ,Z) (b ,V) (n ,(num 1)) (h ,V))
 				(let ((of (λ steps (apply pth (cons (up 4) steps)))))
 					`(mpbid (Lsyl lzSameC anr)
@@ -131,13 +131,13 @@
 		# then the machine ends
 		(theorem F lzAfter ((M class) (bound s c t g i q d set))
 			(flat #"(lz_ends M s c /\ io_starts c t) /\ lk_event (lm_out c t) g i ->
-				E. q (pr (pr s (pr g i)) (pr mz (pr q (pr i i))) e. lz_callStep M /\ lzExits (lz_callStep M) (pr q (pr i i)) mz)")
+				E. q (pr (pr s (pr g i)) (pr mz (pr q (pr i i))) e. lz_callStep lz_linuxCalls M /\ lzExits (lz_callStep lz_linuxCalls M) (pr q (pr i i)) mz)")
 			(map-ex '(q) `(Lsyl (!! lzOutsAt t q) (iand (Lsyl lzEndsOuts ,(pth 'anl 'anl)) ,(pth 'anl 'anr)))
 				(wits `((f (xSetP ,(num 2) ,(pS V V))))
 					`(iand
 						(Lsyl (!! lz_callEvent s f q g i)
 							(iand (iand (mpbird (Lsyl lzStepC anr) ,(at 2 1)) (mpbird (noteqd (Lsyl Teqeq1 anr)) (La1i (xPairNe ,(num 2)))))
-								(mpbird (Lsyl lzEventC1 anr) ,(snd (up 2)))))
+								(Lsyl (bi2i lz_linuxCallsAt) (mpbird (Lsyl lzEventC1 anr) ,(snd (up 2))))))
 						,(uses '(r) `(Lmpd ,(at 2 1) (Lsyl (!! eal q) (Lsyl (!! eal t) (Lsyl (!! lzEndsLast t q r) ,(pth (up 2) 'anl 'anl)))))
 							`(Lsyl (!! lzExitsI d) (Lsyl (!! lzExitLast q r i d ,(pS Z Z) ,Z (xPairNe ,Z)) (iand anr (La1i lzOkIs)))))))))
 
@@ -241,7 +241,7 @@
 		# what the write gives, for the answer r
 		(theorem F lzWroteAt ((I M P R H G class) (w set) (bound e r s c g d t q i set))
 			(str Q0 " /\\ (e = linux_amd64_writeEvent u1 (bytes_one (Tb1 u20)) r /\\ (linux_amd64_count u1 r \\/ linux_amd64_error r)) -> "
-				"E. d (pr " before " (pr e d) e. lz_callStep M /\\ skr_run I (lz_callStep M) P R H w (yb_set G u4 " word "r)) lz_oneEnds d)")
+				"E. d (pr " before " (pr e d) e. lz_callStep lz_linuxCalls M /\\ skr_run I (lz_callStep lz_linuxCalls M) P R H w (yb_set G u4 " word "r)) lz_oneEnds d)")
 			(wits `((i ,(pS V V)))
 				(put-as 'd P3
 					(let* ((of (λ (k . steps) (apply pth (cons (up k) steps)))) (B2 P3) (C2 P3)
@@ -267,7 +267,7 @@
 								(exp ,(finish Z '(Lsyl lzStartsNil anr)
 									`(Lsyl (!! lzNoneOut c t r g i) (iand (iand ,(seq 4) anr) (iand (Lsyl lzCountNone (iand ,(count 4) ,(at 4 3))) ,(i-is 4))))))))))))
 		(theorem F lzOneRun ((I M P R H K G class) (bound s c g set))
-			(str Q0 " -> skr_run I (lz_callStep M) P R H K G lz_oneBlock " before)
+			(str Q0 " -> skr_run I (lz_callStep lz_linuxCalls M) P R H K G lz_oneBlock " before)
 			`(skr_sets
 				,(run-let start BV64 (const-op 'anr 1)
 					(let* ((q (λ (d) `(Lsyl anl ,(up d)))) (nu `(Lsyl lzNewNat ,(at 2 1)))
@@ -296,12 +296,12 @@
 		(theorem F lzStartIn ((I class) (b set) (bound s set)) #"E. s (s ec. I /\ b = pr s (pr mz mz)) -> b ec. lz_callStart I"
 			`(bi2i (!! mBeta x (!! exeqd s (aneq2d (Lsyl Teqeq1 (bi2i mSetEq)))))))
 		(define goal-of "lz_writer I M (bytes_one (Tb1 u20))")
-		(theorem F lzSafe ((I J M class) (bound s c g set)) (str goal-of " /\\ (s ec. I /\\ g = mz) -> skr_safe J (lz_callStep M) (yo_step lz_one) mz " (first "lz_oneBlock") " (pr s (pr g g))")
+		(theorem F lzSafe ((I J M class) (bound s c g set)) (str goal-of " /\\ (s ec. I /\\ g = mz) -> skr_safe J (lz_callStep lz_linuxCalls M) (yo_step lz_one) mz " (first "lz_oneBlock") " (pr s (pr g g))")
 			(wits `((c (xOneSet ,(num 65))))
 				`(Lmpd (La1i (iani (iani ,store-set ,Z) (iani ,Z ,P3)))
 					(Lsyl (!! lzOneRun s c g)
 						(iand (Lmpd (iand ,(pth 'anl 'anr 'anl) anr) (Lsyl (!! eal c) (Lsyl (!! eal s) (Lsyl (!! lzWriterEnds s c) ,(fst 'anl))))) anr)))))
-		(theorem F lzRefines ((I M class)) (str goal-of " -> refines (yo_traces lz_one) (traces (lz_callStart I) (lz_callStep M))")
+		(theorem F lzRefines ((I M class)) (str goal-of " -> refines (yo_traces lz_one) (traces (lz_callStart I) (lz_callStep lz_linuxCalls M))")
 			`(!! skr_refines a b
 				(exp (!! xPut a (xSetP ,store-set (xSetP ,Z (xSetP ,Z ,block-set)))
 					(Lsyl (bi2i (!! lzFirstAt k)) (!! xPut k ,block-set
@@ -315,6 +315,9 @@
 									(Lmpd (Lsyl (!! lzSafe s c g) (iand (Lsyl anl (Lsyl anl ,(up 3))) (iand ,(at 3 1) ,(at 3 2))))
 										(Lsyl skr_safeEq (iand (opsSym (mEqTrd ,(snd (at 4 1)) (Lsyl xEq2 (Lsyl xEq2 (Lsyl xEq2 (Lsyl lzZero ,(fst (at 4 1)))))))) (opsSym anr))))))))))
 				(exp (sylc absurd (La1i skvNoMz) anr))))
+		(theorem F lzRefinesC ((A B C class)) #"B = C -> (refines A B <-> refines A C)" (proof (by congr)))
+		(theorem F lzLinuxRefine ((I M class)) #"refines (traces (lz_callStart I) (lz_callStep lz_linuxCalls M)) (lm_linux (traces I M))"
+			'(mpbi (ax_mp lz_linuxIs lzRefinesC) lz_callsRefine))
 		(theorem F pub lz_oneRefines ((I M class)) (str goal-of " -> refines (yo_traces lz_one) (lm_linux (traces I M))")
-			'(sylc refines_trans lzRefines (La1i lz_callsRefine)))
+			'(sylc refines_trans lzRefines (La1i lzLinuxRefine)))
 ))

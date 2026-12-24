@@ -77,7 +77,7 @@
 					((or ('bEq _ _) ('bLtu _ _)) 1)
 					(('bLshr _ y) (ab-width e y))
 					(('bLoad _ k) (nat-mul 8 k))
-					((or ('bWord _) ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _)) 64)
+					((or ('bWord _) ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _) ('bFdRead _ _ _) ('bFdWrite _ _ _)) 64)
 					((or ('bAddr _) ('bCode _ _) ('bStore _ _ _) ('bForget _ _)) 0)))
 			(define-fn (ab-wide (n Nat)) Bool (bool-and (nat-lt 0 n) (nat-lt n 65)))
 			(define-fn (ab-as (n Nat) (e (List Bind)) (y Nat)) Bool (bool-and (ab-wide n) (nat-eq n (ab-width e y))))
@@ -94,7 +94,9 @@
 					(('bLoad y k) (bool-and (ab-octets k) (ab-name y)))
 					((or ('bLshr _ y) ('bWord y) ('bCode _ y) ('bMmap y)) (ab-name y))
 					((or ('bRead y z w) ('bWrite y z w)) (bool-and (ab-name y) (bool-and (ab-name z) (ab-name w))))
-					(('bForget _ _) 'True)))
+					(('bForget _ _) 'True)
+					# those of WASIp1
+					((or ('bFdRead _ _ _) ('bFdWrite _ _ _)) 'False)))
 			(define-fn (ab-fits (t BTerm) (n Nat) (e (List Bind))) Bool
 				(match t
 					(('bLet x f k) (if (bool-and (ab-name x) (ab-fits-op f n e)) (ab-fits k n `(Cons (bind ,x ,(ab-ty f e)) ,e)) 'False))
