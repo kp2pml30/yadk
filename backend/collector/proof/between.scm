@@ -1,0 +1,97 @@
+# A round of the scan between its loops, and the end of the scan: what is as before the collection, and what a store there keeps
+(define-library (backend collector proof between)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(backend object proof tac)
+		(only (backend object proof simtac) V mps congr elim)
+		(only (backend collector proof kept) all inst)
+		(prefix (only (backend collector proof spans) F) backend/collector/proof/spans:))
+	(export F)
+	(begin
+		(define F (unit "backend/collector/proof/between"))
+		(import-unit F backend/collector/proof/spans:F)
+		(define str string-append)
+		(define eight `(La1i ,(bkM-nat 8)))
+		(define page `(La1i ,(bkM-nat 65536)))
+
+		# --A window outside of both halves
+		(theorem F cgy_behind_ ((Q L P J class) (i set)) #"((pNat Q /\ pNat P) /\ (word_below L i /\ pAdd Q i = J)) /\ ~ paLT Q P -> ~ paLT J P" (proof (by lia :cert ((2 1) (0 1)))))
+		(theorem F cgy_before_ ((Q L O J class) (i set)) #"(((pNat Q /\ pNat L) /\ pNat O) /\ (word_below L i /\ pAdd Q i = J)) /\ ~ paLT O (pAdd Q L) -> paLT J O" (proof (by lia :cert ((0 -1) (2 1) (1 1)))))
+		(theorem F cgy_outOf ((Q L O P J class) (i set))
+			#"(((pNat Q /\ pNat L) /\ (pNat O /\ pNat P)) /\ cgc_off Q L O P) /\ (word_below L i /\ pAdd Q i = J) -> ~ (~ paLT J O /\ paLT J P)"
+			(let ((nats (λ path (apply pth (append '(anl anl anl) path)))))
+				`(Lmpd (Lsyl anr anl) (eord
+					(exp (Lsyl (con3 anr) (Lsyl cgy_behind_ (iand (iand (iand ,(nats 'anl 'anl) ,(nats 'anr 'anr)) (Lsyl anr anl)) anr))))
+					(exp (Lsyl (con3 anl) (Lsyl notnot1 (Lsyl cgy_before_ (iand (iand (iand ,(nats 'anl) ,(nats 'anr 'anl)) (Lsyl anr anl)) anr)))))))))
+		(theorem F cgy_noWin ((A class) (i set)) #"~ seq_win A mz i" (named '(!! nexi j (mt anl bytes_noZeroIndex))))
+		(define half-nats #"((pNat O /\ pNat P) /\ (pNat T /\ pNat E))")
+		(define clear-of (str "((pNat Q /\\ pNat L) /\\ " half-nats #") /\ (cgc_off Q L O P /\ cgc_off Q L T E)"))
+		(theorem F cgy_farOut ((Q L O P T E class) (i j set)) (str "(" clear-of #") /\ (word_below L i /\ pAdd Q i = j) -> cgm_out O P T E j /\ ~ seq_win mz mz j")
+			(let ((half (λ (s) `(Lsyl cgy_outOf (iand (iand (iand ,(pth 'anl 'anl 'anl) ,(pth 'anl 'anl 'anr s)) ,(pth 'anl 'anr s)) anr)))))
+				(named `(iand (iand ,(half 'anl) ,(half 'anr)) (La1i cgy_noWin)))))
+		(theorem F cgy_keptAt ((W U O P T E D N class) (bound j b set))
+			#"cgm_kept W U O P T E D N -> cgm_out O P T E j /\ ~ seq_win D N j -> (bytes_at U j b <-> bytes_at W j b)" (named (inst '(j b))))
+		(define kept #"cgm_kept W U O P T E mz mz")
+		(theorem F cgy_sliceAt ((W U O P T E Q L class) (i set) (bound b q j set))
+			(str "(" kept " /\\ (" clear-of #")) -> (bytes_at (bytes_slice U Q L) i b <-> bytes_at (bytes_slice W Q L) i b)")
+			`(seq_guardIff (La1i (Lsyl anl (bi1i (!! bytes_sliceAt q)))) (La1i (Lsyl anl (bi1i (!! bytes_sliceAt q))))
+				(exp (!! opsUseNat j (sylc pAddNat ,(pth 'anl 'anr 'anl 'anl 'anl) (word_belowNat anr))
+					(bitrd (abp_ix anlr (opsSym anrr)) (bitrd
+						,(mps '(!! cgy_keptAt j b) (pth 'anl 'anl 'anl) `(Lsyl cgy_farOut (iand ,(pth 'anl 'anl 'anr) (iand anlr (opsSym anrr)))))
+						(Lsyl bicom (abp_ix anlr (opsSym anrr)))))))))
+		(theorem F cgy_slice ((W U O P T E Q L class)) (str kept " /\\ (" clear-of ") -> bytes_slice U Q L = bytes_slice W Q L")
+			(named '(!! mAbsCond t (!! exeqd i (!! exeqd b (aneq2d (bitrd (La1i (bicom (!! bytes_sliceAt j))) (bitrd (!! cgy_sliceAt b q k) (La1i (!! bytes_sliceAt j))))))))))
+		(theorem F cgy_word ((W U O P T E Q X class))
+			(str kept #" /\ ((pNat Q /\ " half-nats #") /\ (cgc_off Q u8 O P /\ cgc_off Q u8 T E)) -> cgc_word W Q X -> cgc_word U Q X")
+			(let ((slice `(Lsyl (Lsyl cgy_slice (iand anl (iand (iand (iand ,(pth 'anr 'anl 'anl) ,eight) ,(pth 'anr 'anl 'anr)) (Lsyl anr anr)))) anl)))
+				(named `(exp (iand (iand ,(pth 'anr 'anl 'anl) (mpbird ,(congr 'congr_bytes_seq slice same) ,(pth 'anr 'anl 'anr)))
+					(iand ,(pth 'anr 'anr 'anl) (mEqTrd ,slice ,(pth 'anr 'anr 'anr))))))))
+
+		# --The same store to both
+		(theorem F cgy_writeBoth ((U W A X K class) (i b set))
+			#"(bytes_at U i b <-> bytes_at W i b) -> (bytes_at (seq_write U A X K) i b <-> bytes_at (seq_write W A X K) i b)"
+			(named '(bitrd (La1i (!! seq_writeAt j)) (bitrd (oreq2d (aneq2d Lid)) (La1i (bicom (!! seq_writeAt j)))))))
+		(theorem F cgy_keptBoth ((W U O P T E D N Q X W2 U2 class))
+			#"cgm_kept W U O P T E D N /\ (mem_raw_storeRel W Q u8 X W2 /\ mem_raw_storeRel U Q u8 X U2) -> cgm_kept W2 U2 O P T E D N"
+			(named (all '(i b) `(exp (bitrd (Lsyl cgc_atC ,(pth 'anl 'anr 'anr 'anr 'anr)) (bitrd
+				(Lsyl cgy_writeBoth ,(mps '(!! cgy_keptAt i b) 'anll 'anr)) (Lsyl bicom (Lsyl cgc_atC ,(pth 'anl 'anr 'anl 'anr 'anr)))))))))
+
+		# --The end of the scan
+		(define rooted #"(cgm_sides B O P T E /\ ((pNat N /\ cgc_fills V N) /\ obl_within J (pMul u8 N) B u10000))")
+		(define spot #"((cgc_word W B O /\ cgc_word W Q B) /\ ((pNat Q /\ ~ paLT Q P) /\ (cgc_off Q u8 T E /\ mem_raw_storeRel W Q u8 mz W2)))")
+		(define going #"cgm_going M W L C A I F O P T E X Y S G J V N u w")
+		(theorem F cgy_goingE ((M W L C A I F O P T E X Y S G J V N u w class))
+			(str going #" -> (obl_split u M w /\ cgm_kept W w O P T E mz mz) /\ (cgc_inv w L C A I F O P T E X Y S G /\ cgc_sent w L F J V N)") 'Lid)
+		(theorem F cgy_goingI ((M W L C A I F O P T E X Y S G J V N u w class))
+			(str #"(obl_split u M w /\ cgm_kept W w O P T E mz mz) /\ (cgc_inv w L C A I F O P T E X Y S G /\ cgc_sent w L F J V N) -> " going) 'Lid)
+		(theorem F cgy_first_ ((B class)) #"pNat B -> (pNat B /\ pNat u8) /\ (~ paLT B B /\ ~ paLT (pAdd B u10000) (pAdd B u8))" (proof (by lia)))
+		(theorem F cgy_first ((B class)) #"pNat B -> obl_within B u8 B u10000" 'cgy_first_)
+		(theorem F cgy_past_ ((B O P Q J K class))
+			#"(((pNat B /\ (pNat O /\ pNat P)) /\ (pNat Q /\ (pNat J /\ pNat K))) /\ (~ paLT O (pAdd B u10000) /\ ~ paLT P O)) /\ (~ paLT Q P /\ ~ paLT (pAdd B u10000) (pAdd J K)) -> ~ paLT Q (pAdd J K)"
+			(proof (by lia :cert ((3 1) (0 1) (1 1) (2 1)))))
+		(theorem F pub cgy_stops ((M W W2 L C A I F B O P T E X Y S G J V N Q class) (u w set) (bound v k set))
+			(str "(" rooted #" /\ " spot #") /\ " going #" -> E. v E. k ((mem_raw_loadRel u Q u8 B /\ (mem_raw_loadRel u B u8 O /\ mem_raw_storeRel u Q u8 mz v)) /\ "
+				#"cgm_going M W2 L C A I F O P T E X Y S G J V N v k)")
+			(let* ((at-root (λ (d . path) (apply pth (append (list (up d) 'anl 'anl) path)))) (at-spot (λ (d . path) (apply pth (append (list (up d) 'anl 'anr) path)))) (go (λ (d . path) (apply pth (append (list `(Lsyl cgy_goingE (Lsyl anr ,(up d)))) path))))
+					(sides (λ (d . path) (apply at-root (append (list d 'anl) path)))) (nat-b (λ (d) (sides d 'anl 'anl 'anl)))
+					(halves (λ (d) `(iand ,(sides d 'anl 'anl 'anr) ,(sides d 'anl 'anr)))) (nat-q (λ (d) (at-spot d 'anr 'anl 'anl)))
+					(off-q (λ (d) `(iand (orld ,(at-spot d 'anr 'anl 'anr)) ,(at-spot d 'anr 'anr 'anl))))
+					(word (λ (nat off w) (mps 'cgy_word `(iand ,(go 0 'anl 'anr) (iand (iand ,nat ,(halves 0)) ,off)) w)))
+					(word-q (word (nat-q 0) (off-q 0) (at-spot 0 'anl 'anr)))
+					(word-b (word (nat-b 0) (mps 'cgm_pageOff (sides 0) `(Lsyl cgy_first ,(nat-b 0))) (at-spot 0 'anl 'anl)))
+					(load (λ (nat w) (mps 'obl_loaded (go 0 'anl 'anl) `(iand ,nat ,w))))
+					(store (at-spot 0 'anr 'anr 'anr)) (frame `(Lsyl (cgm_frameOf) (iand ,(sides 2) ,(go 2 'anr 'anl))))
+					(within (λ path (apply at-root (append '(2 anr anr) path)))) (new (λ (s) (pth (at 2 2) 'anl s))))
+				(named `(Lmpd (iand ,(load (nat-q 0) word-q) ,(load (nat-b 0) word-b))
+					(exp (Lmpd (Lsyl ,(mps '(!! obl_stored v k) (go 0 'anl 'anl) `(iand ,(nat-q 0) ,(pth word-q 'anl 'anr)) `(iand ,(pth store 'anl 'anl) ,(pth store 'anr 'anl))) anl)
+						(!! eximd v (!! eximd k (exp (iand (iand (Lsyl anl anlr) (iand (Lsyl anr anlr) ,(new 'anl)))
+							(Lsyl cgy_goingI (iand (iand (Lsyl anr anr) (Lsyl cgy_keptBoth (iand ,(go 2 'anl 'anr) (iand ,(at-spot 2 'anr 'anr 'anr) ,(new 'anr))))) (iand
+								,(mps 'cgc_invStore (go 2 'anr 'anl) `(iand ,(nat-q 2) (orrd ,(off-q 2))) (new 'anr))
+								,(mps 'cgm_sentStore `(iand ,(go 2 'anr 'anr) ,(at-root 2 'anr 'anl 'anr))
+									`(iand (iand (iand ,(within 'anl 'anl) ,(at-root 2 'anr 'anl 'anl)) ,(nat-q 2)) (orld (Lsyl cgy_past_ (iand
+										(iand (iand ,(sides 2 'anl 'anl) (iand ,(nat-q 2) ,(within 'anl))) (iand ,(sides 2 'anr 'anl 'anr 'anl) ,(pth frame 'anr 'anl 'anl 'anr 'anl)))
+										(iand ,(at-spot 2 'anr 'anl 'anr) ,(within 'anr 'anr))))))
+									(new 'anr)))))))))))))))
+	))

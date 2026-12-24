@@ -1,0 +1,8 @@
+import "spans.mm0";
+--| At the end of the scan the word at `Q`, behind the old objects, becomes 0: `W2` is `W` with that. The word at `B` is `O`
+theorem cgy_stops (M W W2 L C A I F B O P T E X Y S G J V N Q: class) (u w: set) {v k: set}:
+  $ ((cgm_sides B O P T E /\ ((pNat N /\ cgc_fills V N) /\ obl_within J (pMul u8 N) B u10000)) /\
+      ((cgc_word W B O /\ cgc_word W Q B) /\ ((pNat Q /\ ~ paLT Q P) /\ (cgc_off Q u8 T E /\ mem_raw_storeRel W Q u8 mz W2)))) /\
+    cgm_going M W L C A I F O P T E X Y S G J V N u w ->
+  E. v E. k ((mem_raw_loadRel u Q u8 B /\ (mem_raw_loadRel u B u8 O /\ mem_raw_storeRel u Q u8 mz v)) /\
+    cgm_going M W2 L C A I F O P T E X Y S G J V N v k) $;
