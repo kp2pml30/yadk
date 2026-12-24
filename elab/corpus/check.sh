@@ -367,7 +367,9 @@ for t in "${tasks[@]}"; do
 		n=0
 		while read -r cn cf; do
 			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
-			"${rs[@]}" compile -q "$cf" >"$cf.log" 2>&1 || fail "$t: spec control $cn: the edit is no well-formed .mm0:" "$(grep -m1 -A3 error "$cf.log")"
+			# an unknown token is only a warning, which -q would hide
+			"${rs[@]}" compile "$cf" >"$cf.log" 2>&1 && ! grep -qF '(MM0 mode)' "$cf.log" ||
+				fail "$t: spec control $cn: the edit is no well-formed .mm0:" "$(grep -m1 -A3 'error\|(MM0 mode)' "$cf.log")"
 			code=0
 			"$c" "$o/out.mmb" <"$cf" >"$cf.log" 2>&1 || code=$?
 			((code == 255)) || fail "$t: spec control $cn: mm0-c exit $code, not 255"

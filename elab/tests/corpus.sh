@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # The corpus, every tracked .mm0 file: round trip and differential check against mm0-rs, which
-# compiles each to .mmb. A file is accepted by both or rejected by both. Accepted: it prints back
+# compiles each to .mmb. Both must accept each file: it prints back
 # and parses to an equal declaration list, the counts in scope equal mm0-rs's summary, and the
 # sort, term and theorem names equal those of the .mmb in order (mm0-rs cannot export some
-# accepted files: a def without a value panics its MMB writer; those get counts only). Rejected:
-# our error's file and line is among mm0-rs's error locations
+# accepted files: a def without a value panics its MMB writer; those get counts only). For a file
+# that both reject, the output says whether our error's file and line is among mm0-rs's error locations
 # Usage: corpus.sh YA-LISP SCRATCH-DIR
 set -euo pipefail
 lisp=$1
@@ -31,12 +31,17 @@ start=$SECONDS
 xargs -0 -P "$jobs" -I{} sh -c 'mm0-rs compile "$1" "$2/$1.mmb" >"$2/$1.log" 2>&1 || true' _ {} "$out/mmb" <"$out/files"
 echo "corpus: mm0-rs took $((SECONDS - start)) s on $jobs threads"
 
+# mm0-rs leaves a declaration with an unknown token out, with this warning and status 0
+refused='^error|^warning: \(MM0 mode\)'
+mm0-rs compile elab/tests/corpus/unknown.mm0 "$out/unknown.mmb" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' >"$out/unknown.log" || true
+grep -qE "$refused" "$out/unknown.log" || { echo "corpus: unknown.mm0 counts as accepted by mm0-rs" >&2; exit 1; }
+
 # mm0-rs verdicts: FILE accepted|rejected|unexported S T A, from its log
 : >"$out/rs.txt"
 while IFS= read -r -d '' f; do
 	log=$(sed 's/\x1b\[[0-9;]*m//g' "$out/mmb/$f.log")
-	if grep -q '^error' <<<"$log"; then
-		locations=$(grep -A1 '^error' <<<"$log" | grep -- '-->' | sed 's/.*--> *//; s/:[0-9]*$//' | sort -u | tr '\n' ' ')
+	if grep -qE "$refused" <<<"$log"; then
+		locations=$(grep -EA1 "$refused" <<<"$log" | grep -- '-->' | sed 's/.*--> *//; s/:[0-9]*$//' | sort -u | tr '\n' ' ')
 		printf '%s rejected %s\n' "$f" "$locations" >>"$out/rs.txt"
 	else
 		counts=$(grep -E '^[0-9]+ sorts, [0-9]+ term/def, [0-9]+ ax/thm$' <<<"$log" | tail -1 | tr -dc '0-9 ' | tr -s ' ')
@@ -79,12 +84,12 @@ awk '
 			loc = line; sub(/.*in an import: /, "", loc); split(loc, p, ":"); loc = p[1] ":" p[2]
 			if (v != "rejected") { bad++; print "rejected here, accepted by mm0-rs: " line }
 			else if (!((f, loc) in where)) { bad++; print "error at " loc ", not among mm0-rs errors: " f }
-			else rejected++
+			else { rejected++; print "rejected by both: " line }
 		} else { bad++; print "differs: " line }
 	}
 	END {
 		for (f in verdict) if (!(f in seen)) { bad++; print "no result here: " f }
 		printf "corpus: %d accepted and round-tripped (%d with names equal to mm0-rs, %d with counts only: mm0-rs cannot export), %d rejected by both at a common line, %d problems\n", named + unexported, named, unexported, rejected, bad
-		exit bad > 0
+		exit bad + rejected > 0
 	}
 ' "$out/rs.txt" "$out/ours.txt"
