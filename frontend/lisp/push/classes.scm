@@ -7,17 +7,13 @@
 		(backend object proof eval)
 		(frontend sx text terms)
 		(only (frontend lisp source fine) add-theorem)
-		(only (frontend lisp push places) mp*)
-		(only (frontend lisp push tables) digits number is-nat value)
-		(prefix (only (logic word lia) F) logic/word/lia:)
-		(prefix (only (frontend lisp push eqs) F) frontend/lisp/push/eqs:)
+		(rename (only (frontend lisp push letters) F mp* digits number is-nat value) (F letters))
 		(prefix (only (frontend lisp push takes) F) frontend/lisp/push/takes:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/classes"))
 		(import-unit F frontend/lisp/push/takes:F)
-		(import-unit F frontend/lisp/push/eqs:F)
-		(import-unit F logic/word/lia:F)
+		(import-unit F letters)
 		(define (cat . xs) (string->symbol (foldr str "" xs)))
 
 		# -- The tests, for an octet C and a closed number N with the value V

@@ -109,11 +109,12 @@
 		(theorem F lhtWhite ((C K class)) #"lr_white C -> lr_take C lr_none K lr_none K" (opening 1 plain))
 		(theorem F lhtOpen ((C K class)) #"C = sxt_open -> lr_take C lr_none K lr_none (pr (lr_open mz lm_nil) K)" (opening 2 plain))
 		(theorem F lhtTurnC ((A B W X Y Z class)) #"A = X /\ (B = Y /\ W = Z) -> lr_turn A B W = lr_turn X Y Z" (proof (by congr)))
-		(theorem F lhtClose ((C A K class) (ha #"xSet A") (hk #"xSet K")) #"C = sxt_close -> lr_take C lr_none (pr (lr_open mz A) K) (lr_turn A lm_nil mz) K"
+		(theorem F lhtClose ((C W A K class) (hw #"xSet W") (ha #"xSet A") (hk #"xSet K"))
+			#"C = sxt_close /\ ~ W = u1 -> lr_take C lr_none (pr (lr_open W A) K) (lr_turn A lm_nil W) K"
 			(opening 3
-				`(iand Lid (orld
-					,(by-names '(w a k) `(,(num-set 0) ha hk) (λ (is n)
-						`(iand (iand ,(pair (pair refl (pair (sym (is 'w)) (sym (is 'a)))) (sym (is 'k))) (mtd (La1i ,(ne 0 1)) (exp ,(tr (sym (down (is 'w))) 'anr))))
+				`(iand anl (orld
+					,(by-names '(w a k) '(hw ha hk) (λ (is n)
+						`(iand (iand ,(pair (pair refl (pair (sym (is 'w)) (sym (is 'a)))) (sym (is 'k))) (mpbird (noteqd (Lsyl Teqeq1 ,(is 'w))) ,(downs n 'anr)))
 							(iand (Lsyl lhtTurnC (iand ,(sym (is 'a)) (iand ,refl ,(sym (is 'w))))) ,(sym (is 'k))))))))))
 		(theorem F lhtTick ((C K class)) #"C = sxt_tick -> lr_take C lr_none K lr_none (pr (lr_mark lr_quote) K)" (opening 4 plain))
 		(theorem F lhtDouble ((C K class)) #"C = lr_double -> lr_take C lr_none K (lr_text lr_double lm_nil) K"
@@ -129,33 +130,39 @@
 		(theorem F lhtWord ((C K class)) #"lhtLetter C -> lr_take C lr_none K (lr_word (lp_c C lm_nil)) K" (opening 12 plain))
 
 		# -- What is taken by a word or a number
-		(define (word n i p) (unused n `(orld (orrd (iand ,(in-or i 6 p) ,refl)))))
+		(define (word n i p) (unused n `(orld (orrd (iand ,(in-or i 4 p) ,refl)))))
 		(theorem F lhtSignDigit ((C S D K class) (hs #"xSet S") (hd #"xSet D")) #"sxt_digit lr_ten C D -> lr_take C (lr_sign S) K (lr_num S D) K"
-			(word 3 1 (by-names '(s) '(hs) (λ (is n)
+			(word 2 1 (by-names '(s) '(hs) (λ (is n)
 				`(iand ,(pair refl (sym (is 's))) (orld ,(digit (up n) (pair refl (pair (down (sym (is 's))) (sym 'anr))))))))))
 		(theorem F lhtSignWord ((C S K class) (hs #"xSet S")) #"lr_inner C /\ ~ sxt_decimal C -> lr_take C (lr_sign S) K (lr_word (lp_c2 C S lm_nil)) K"
-			(word 4 1 (by-names '(s) '(hs) (λ (is n)
+			(word 3 1 (by-names '(s) '(hs) (λ (is n)
 				`(iand ,(pair refl (sym (is 's))) (orrd (iand ,(up n) ,(pair refl (code refl (code (sym (is 's)) refl))))))))))
 		(theorem F lhtMoreC ((N M D E class)) #"N = M /\ D = E -> pAdd (pMul lr_ten N) D = pAdd (pMul lr_ten M) E" (proof (by congr)))
 		(theorem F lhtNumber ((C S N D K class) (hs #"xSet S") (hn #"xSet N") (hd #"xSet D"))
 			#"sxt_digit lr_ten C D -> lr_take C (lr_num S N) K (lr_num S (pAdd (pMul lr_ten N) D)) K"
-			(word 2 2 (by-names '(s n) '(hs hn) (λ (is n)
+			(word 1 2 (by-names '(s n) '(hs hn) (λ (is n)
 				`(iand ,(pair refl (pair (sym (is 's)) (sym (is 'n))))
-					(orld ,(digit (up n) (pair refl (pair (down (sym (is 's))) `(Lsyl lhtMoreC (iand ,(down (sym (is 'n))) ,(sym 'anr))))))))))))
+					,(digit (up n) (pair refl (pair (down (sym (is 's))) `(Lsyl lhtMoreC (iand ,(down (sym (is 'n))) ,(sym 'anr)))))))))))
 		(theorem F lhtPointedC ((L M class)) #"L = M -> (lr_pointed L <-> lr_pointed M)" (proof (by congr)))
 		(theorem F lhtWordMore ((C L K class) (hl #"xSet L")) #"lr_inner C /\ ~ (sxt_decimal C /\ lr_pointed L) -> lr_take C (lr_word L) K (lr_word (lp_c C L)) K"
-			(word 4 5 (by-names '(l) '(hl) (λ (is n)
+			(word 3 3 (by-names '(l) '(hl) (λ (is n)
 				`(iand ,(pair refl (sym (is 'l)))
 					(iand (iand ,(down 'anl) (mpbird (noteqd (aneq2d (Lsyl lhtPointedC ,(is 'l)))),(down 'anr))) ,(pair refl (code refl (sym (is 'l))))))))))
 
 		# -- What is taken behind a #, in a comment and in a string
-		(define (hash i p) (unused 4 `(orrd (orld (orrd (iand ,refl ,(in-or i 8 p)))))))
-		(define (after-hash p) (hash 1 `(iand ,refl ,p)))
-		(theorem F lhtHashSpace ((C K class)) #"C = sxt_space -> lr_take C lr_hash K lr_line K" (after-hash `(orld (orld (orld (orld (iand Lid ,refl)))))))
-		(theorem F lhtHashLine ((C K class)) #"sxt_lineEnd C -> lr_take C lr_hash K lr_none K" (after-hash `(orld (orld (orld (orrd (iand Lid ,refl)))))))
-		(theorem F lhtHashWord ((C K class)) #"lr_inner C /\ ~ C = sxt_x -> lr_take C lr_hash K (lr_const (lp_c C lm_nil)) K" (after-hash `(orrd (iand Lid ,refl))))
-		(theorem F lhtLineEnd ((C K class)) #"sxt_lineEnd C -> lr_take C lr_line K lr_none K" (hash 2 `(iand ,refl (orld (iand Lid ,refl)))))
-		(theorem F lhtLineMore ((C K class)) #"~ sxt_lineEnd C -> lr_take C lr_line K lr_line K" (hash 2 `(iand ,refl (orrd (iand Lid ,refl)))))
+		(define (hash n i p) (unused n `(orrd (orld (orrd (iand ,refl ,(in-or i 6 p)))))))
+		(define (after-hash p) (hash 2 1 `(iand ,refl ,p)))
+		(theorem F lhtHashSpace ((C K class)) #"C = sxt_space -> lr_take C lr_hash K lr_line K" (after-hash `(orld (orld (orld (iand Lid ,refl))))))
+		(theorem F lhtHashLine ((C K class)) #"sxt_lineEnd C -> lr_take C lr_hash K lr_none K" (after-hash `(orld (orld (orrd (iand Lid ,refl))))))
+		(theorem F lhtHashWord ((C K class)) #"sxt_letter C -> lr_take C lr_hash K (lr_const (lp_c C lm_nil)) K" (after-hash `(orrd (orrd (iand Lid ,refl)))))
+		(theorem F lhtConstMore ((C L K class) (hl #"xSet L")) #"lr_inner C -> lr_take C (lr_const L) K (lr_const (lp_c C L)) K"
+			(hash 1 4 (by-names '(l) '(hl) (λ (is n) `(iand ,(pair refl (sym (is 'l))) (iand ,(up n) ,(pair refl (code refl (sym (is 'l))))))))))
+		(theorem F lhtOpensC ((C L M class)) #"L = M -> (lr_opensOctets C L <-> lr_opensOctets C M)" (proof (by congr)))
+		(theorem F lhtOctets ((C L K class) (hl #"xSet L")) #"lr_opensOctets C L -> lr_take C (lr_const L) K lr_none (pr (lr_open lt_c8 lm_nil) K)"
+			(unused 1 `(orrd (orld (orld (orrd (iand
+				,(by-names '(l) '(hl) (λ (is n) `(iand ,(pair refl (sym (is 'l))) (mpbird (Lsyl lhtOpensC ,(is 'l)) ,(up n))))) (iand ,refl ,refl))))))))
+		(theorem F lhtLineEnd ((C K class)) #"sxt_lineEnd C -> lr_take C lr_line K lr_none K" (hash 2 2 `(iand ,refl (orld (iand Lid ,refl)))))
+		(theorem F lhtLineMore ((C K class)) #"~ sxt_lineEnd C -> lr_take C lr_line K lr_line K" (hash 2 2 `(iand ,refl (orrd (iand Lid ,refl)))))
 		(define (string p)
 			(unused 3 `(orrd (orrd (iand
 				,(in-or 1 6 (by-names '(w l) `(,(num-set 34) hl) (λ (is n) `(iand ,(pair refl (pair (sym (is 'w)) (sym (is 'l)))) ,(p is n))))) ,refl)))))
@@ -166,23 +173,22 @@
 				`(orrd (iand (iand (mpbird (noteqd (Lsyl Teqeq2 ,(is 'w))),(downs n 'anl)) ,(downs n 'anr)) ,(pair refl (pair (sym (is 'w)) (code refl (sym (is 'l))))))))))
 
 		# -- What ends before a character that is in no word
-		(define (stay n i p) (unused n `(orrd (iand anl (orld (iand ,refl ,(in-or i 7 p)))))))
+		(define (stay n i p) (unused n `(orrd (iand anl (orld (iand ,refl ,(in-or i 5 p)))))))
 		(theorem F lhtSymC ((S X L M class)) #"S = X /\ L = M -> lr_give (lp_sym (lp_c S L)) = lr_give (lp_sym (lp_c X M))" (proof (by congr)))
 		(theorem F lhtEndSign ((C S K class) (hs #"xSet S")) #"~ lr_inner C /\ T. -> lr_stay C (lr_sign S) K (lr_give (lp_sym (lp_c S lm_nil))) K"
-			(stay 7 1(by-names '(s) '(hs) (λ (is n) `(iand ,(pair refl (sym (is 's))) (Lsyl lhtSymC (iand ,(sym (is 's)) ,refl)))))))
-		(theorem F lhtNumC ((S N V X M W class)) #"S = X /\ (N = M /\ V = W) -> (lr_number S N u1 V <-> lr_number X M u1 W)" (proof (by congr)))
-		(theorem F lhtEndNumber ((C S N V K class) (hs #"xSet S") (hn #"xSet N") (hv #"xSet V")) #"~ lr_inner C /\ lr_number S N u1 V -> lr_stay C (lr_num S N) K (lr_give V) K"
-			(stay 5 2(by-names '(s n v) '(hs hn hv) (λ (is n)
+			(stay 6 1 (by-names '(s) '(hs) (λ (is n) `(iand ,(pair refl (sym (is 's))) (Lsyl lhtSymC (iand ,(sym (is 's)) ,refl)))))))
+		(theorem F lhtNumC ((S N V X M W class)) #"S = X /\ (N = M /\ V = W) -> (lr_number S N V <-> lr_number X M W)" (proof (by congr)))
+		(theorem F lhtEndNumber ((C S N V K class) (hs #"xSet S") (hn #"xSet N") (hv #"xSet V")) #"~ lr_inner C /\ lr_number S N V -> lr_stay C (lr_num S N) K (lr_give V) K"
+			(stay 4 2 (by-names '(s n v) '(hs hn hv) (λ (is n)
 				`(iand ,(pair refl (pair (sym (is 's)) (sym (is 'n))))
 					(iand (mpbird (Lsyl lhtNumC (iand ,(is 's) (iand ,(is 'n) ,(is 'v)))) ,(downs n 'anr)) ,(pair refl (sym (is 'v)))))))))
 		(theorem F lhtUnitC ((L M class)) #"L = M -> (lr_unit L <-> lr_unit M)" (proof (by congr)))
 		(theorem F lhtEndWord ((C L K class) (hl #"xSet L")) #"~ lr_inner C /\ ~ lr_unit L -> lr_stay C (lr_word L) K (lr_turn L lm_nil lr_bar) K"
-			(stay 7 4(by-names '(l) '(hl) (λ (is n)
+			(stay 6 3 (by-names '(l) '(hl) (λ (is n)
 				`(iand ,(pair refl (sym (is 'l))) (iand (mpbird (noteqd (Lsyl lhtUnitC ,(is 'l))),(downs n 'anr)) (Lsyl lhtTurnC (iand ,(sym (is 'l)) (iand ,refl ,refl)))))))))
-		(theorem F lhtConstC ((L V M W class)) #"L = M /\ V = W -> (lr_constant L V <-> lr_constant M W)" (proof (by congr)))
-		(theorem F lhtEndConst ((C L V K class) (hl #"xSet L") (hv #"xSet V")) #"~ lr_inner C /\ lr_constant L V -> lr_stay C (lr_const L) K (lr_give V) K"
-			(stay 6 5 (by-names '(l v) '(hl hv) (λ (is n)
-				`(iand ,(pair refl (sym (is 'l))) (iand (mpbird (Lsyl lhtConstC (iand ,(is 'l) ,(is 'v))) ,(downs n 'anr)) ,(pair refl (sym (is 'v)))))))))
+		(theorem F lhtEndConst ((C L K class) (hl #"xSet L")) #"~ lr_inner C /\ ~ lr_opensOctets C L -> lr_stay C (lr_const L) K (lr_turn L lm_nil sxt_hash) K"
+			(stay 6 4 (by-names '(l) '(hl) (λ (is n)
+				`(iand ,(pair refl (sym (is 'l))) (iand (mpbird (noteqd (Lsyl lhtOpensC ,(is 'l))) ,(downs n 'anr)) (Lsyl lhtTurnC (iand ,(sym (is 'l)) (iand ,refl ,refl)))))))))
 
 		# -- What needs no character
 		(theorem F lhtTurn ((X A B W K class) (hx #"xSet X") (ha #"xSet A") (hb #"xSet B") (hw #"xSet W"))
@@ -202,13 +208,11 @@
 					,(let ((v (down (sym (is 'v)))) (k (down (sym (is 'k)))) (x (sym 'anr)))
 						`(iand ,(pair (pair refl x) k) (iand ,(pair refl (pair refl (pair x (pair refl (pair v refl))))) ,k)))))))))))))
 		(theorem F lhtGiveList ((V W A K class) (hv #"xSet V") (hw #"xSet W") (ha #"xSet A") (hk #"xSet K"))
-			#"~ W = sxt_hash -> lr_alone (lr_give V) (pr (lr_open W A) K) lr_none (pr (lr_open W (lm_pair V A)) K)"
-			(unused 3 `(orrd ,(by-names '(v k) '(hv hk) (λ (is n)
+			#"lr_alone (lr_give V) (pr (lr_open W A) K) lr_none (pr (lr_open W (lm_pair V A)) K)"
+			(unused 3 `(ax_mp tru (orrd ,(by-names '(v k) '(hv hk) (λ (is n)
 				`(iand ,(pair refl (sym (is 'v))) (orld (orrd (!! xPut w hw (!! xPut a ha
 					,(let ((v (downs 2 (sym (is 'v)))) (k (downs 2 (sym (is 'k)))) (w (sym (at 2 1))) (a (sym (at 2 2))))
-						`(iand
-							(iand ,(pair (pair refl (pair w a)) k) (mtd ,(up 4) (exp ,(tr (sym (down (at 2 1))) (fst 'anr)))))
-							(iand ,refl ,(pair (pair refl (pair w (pair refl (pair v a)))) k))))))))))))))
+						`(iand ,(pair (pair refl (pair w a)) k) (iand ,refl ,(pair (pair refl (pair w (pair refl (pair v a)))) k)))))))))))))))
 		# the end of the text
 		(theorem F lhtEndStep ((A class) (ha #"xSet A")) #"loStep (lr_at3 lm_nil lr_none (pr (lr_open u1 A) mz)) (lr_at3 lm_nil (lr_turn A lm_nil mz) mz)"
 			(unused 7 `(ax_mp tru (orrd ,(by-names '(a) '(ha) (λ (is n)

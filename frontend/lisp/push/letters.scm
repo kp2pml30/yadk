@@ -1,0 +1,72 @@
+# Lists of the pushing by their cases, and closed words: their characters for the language
+(define-library (frontend lisp push letters)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(backend object proof eval)
+		(frontend sx text terms)
+		(prefix (only (logic word lia) F) logic/word/lia:)
+		(prefix (only (bootstrap sx-compiler decode nat arith) F) bootstrap/sx-compiler/decode/nat/arith:)
+		(prefix (only (backend amd64-bootstrap proof sx list) F) backend/amd64-bootstrap/proof/sx/list:)
+		(prefix (only (backend object proof bools) F) backend/object/proof/bools:)
+		(prefix (only (frontend lisp push dec) F) frontend/lisp/push/dec:))
+	(export F mp* head-ne in-class list-ind digits number is-nat value word is-word chars word-chars)
+	(begin
+		(define F (unit "frontend/lisp/push/letters"))
+		(import-unit F frontend/lisp/push/dec:F)
+		(import-unit F backend/object/proof/bools:F)
+		(import-unit F logic/word/lia:F)
+		(import-unit F bootstrap/sx-compiler/decode/nat/arith:F)
+		(import-unit F backend/amd64-bootstrap/proof/sx/list:F)
+		(define (mp* lemma . ps) (fold (λ (acc p) `(Lmpd ,p ,acc)) `(La1i ,lemma) ps))
+		(define (head-ne a b) `(ax_mp ,(sx-sym-ne a b) (ax_mp (Lsyl (bi1i (ax_mp tru (Teqeqd (La1i sx_headNode) (La1i sx_headNode)))) sx_headEq) con3)))
+
+		# -- Lists
+		(theorem F lwiElSet ((X T class)) #"X e. T -> ws_isSet X" '(!! eximi x anl))
+		(def F local lwiWord ((W class)) wff #"sx_isList sxt_Nat W")
+		(theorem F lwiNoSome ((X class)) #"~ sx_None = sx_Some X" (head-ne 'None 'Some))
+		(define (in-class cong set p) `(ax_mp ,p (ax_mp ,set (!! sx_abI u v ,cong))))
+		# sx_isList T X -> P X, from the congruence CONG of P, NONE: P sx_Nil and MORE: (X e. T /\ sx_isList T L) /\ P L -> P (sx_Cons X L)
+		(define (list-ind cong none more)
+			`(Lsyl (!! sx_abE u v ,cong)
+				(!! sx_isListInd x l (ax_mp ,none (ax_mp sx_Nil_set (!! sx_abI u v ,cong)))
+					(exp (exp (sylc (!! sx_abI u v ,cong) (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set)))
+						(Lsyl ,more (iand (iand (Lsyl sx_elOf (Lsyl anl anl)) (Lsyl anr anl)) (Lsyl (!! sx_abE u v ,cong) (Lsyl sx_elOf anr))))))))))
+		(def F local lwiListOf ((T X class)) wff
+			#"X = sx_Nil \/ (X = sx_Cons (sx_arg1 X) (sx_arg2 X) /\ (sx_arg1 X e. T /\ sx_isList T (sx_arg2 X)))")
+		(def F local lwiWhole ((X class)) wff #"sx_head X = sym_Cons -> X = sx_Cons (sx_arg1 X) (sx_arg2 X)")
+		(theorem F lwiWholeC ((X Y class)) #"X = Y -> (lwiWhole X <-> lwiWhole Y)" (proof (by congr)))
+		(theorem F lwiWholeNil () #"lwiWhole sx_Nil" `(sylc absurd (La1i ,(sx-sym-ne 'Nil 'Cons)) ,(tr (sym '(La1i sx_headNode)) 'Lid)))
+		(theorem F lwiWholeCons ((H L class)) #"lwiWhole (sx_Cons H L)" `(La1i (ax_mp tru ,(sym '(sylc sx_Cons_eq (La1i sx_arg1Node) (La1i sx_arg2Node))))))
+		(theorem F lwiWholeAll ((T X class)) #"sx_isList T X -> lwiWhole X" (list-ind 'lwiWholeC 'lwiWholeNil '(La1i lwiWholeCons)))
+		(theorem F lwiListCases ((T X class)) #"sx_isList T X -> lwiListOf T X"
+			(cases* 'sx_isListInv '(orld anr) `(orrd (iand ,(let ((h (fst 'anr))) `(Lmpd ,h (Lsyl lwiWholeAll anl))) ,(snd 'anr)))))
+		(theorem F lwiCharsC ((W V class)) #"W = V -> lpd_chars W = lpd_chars V" (proof (by congr)))
+
+		# -- Texts: N is the number that a `Nat` of closed digits has, and L the characters of a closed word
+		# that the half of the even number N is not 0
+		(define (odd-or-more n) (head-ne (if (even? (quotient n 2)) 'B0 'B1) 'Z))
+		(define (digits n) (cond ((= n 0) "sx_Z") ((even? n) (str "(sx_B0 " (digits (quotient n 2)) ")")) (else (str "(sx_B1 " (digits (quotient n 2)) ")"))))
+		(define (number n) (cond ((= n 0) "mz") ((= n 1) "u1") ((even? n) (str "(Tb0 " (number (quotient n 2)) ")")) (else (str "(Tb1 " (number (quotient n 2)) ")"))))
+		(define (is-nat n)
+			(cond
+				((= n 0) 'sx_isNat_Z) ((even? n) `(ax_mp ,(odd-or-more n) (ax_mp ,(is-nat (quotient n 2)) sx_isNat_B0))) (else `(ax_mp ,(is-nat (quotient n 2)) sx_isNat_B1))))
+		(define (value n)
+			(let ((h (quotient n 2)))
+				(cond
+					((= n 0) 'natv_Z)
+					((even? n) `(mEqTr (ax_mp ,(odd-or-more n) (ax_mp ,(is-nat h) natv_B0)) (ax_mp ,(value h) Tb0eq)))
+					(else `(mEqTr (ax_mp ,(is-nat h) natv_B1) (ax_mp ,(value h) Tb1eq))))))
+		(theorem F lwkWordCons ((C L class)) #"sx_isNat C /\ lwiWord L -> lwiWord (sx_Cons C L)" '(sylc sx_isList_Cons (Lsyl sx_isNat_el anl) anr))
+		(theorem F lwkCharC ((C D L K class)) #"C = D /\ L = K -> lp_c C L = lp_c D K" (proof (by congr)))
+		(theorem F lwkCharsCons ((C L N K class)) #"(sx_isNat C /\ lwiWord L) /\ (natv C = N /\ lpd_chars L = K) -> lpd_chars (sx_Cons C L) = lp_c N K"
+			(tr '(Lsyl (imp lpd_charsCons) anl) '(Lsyl lwkCharC anr)))
+		(define (word l) (if (null? l) "sx_Nil" (str "(sx_Cons " (digits (car l)) " " (word (cdr l)) ")")))
+		(define (chars l) (if (null? l) "lm_nil" (str "(lp_c " (number (car l)) " " (chars (cdr l)) ")")))
+		(define (is-word l) (if (null? l) 'sx_isList_Nil `(ax_mp (iani ,(is-nat (car l)) ,(is-word (cdr l))) lwkWordCons)))
+		(define (word-chars l)
+			(if (null? l) 'lpd_charsNil
+				`(ax_mp (iani (iani ,(is-nat (car l)) ,(is-word (cdr l))) (iani ,(value (car l)) ,(word-chars (cdr l)))) lwkCharsCons)))
+		(theorem F lwkNameC ((W V class)) #"W = V -> lp_sym W = lp_sym V" (proof (by congr)))
+		(theorem F lwkDatumC ((D C class)) #"D = C -> lpd_datum D = lpd_datum C" (proof (by congr)))))
