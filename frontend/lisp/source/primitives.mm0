@@ -142,3 +142,5 @@ def lp_effect (N A E V: class) (.x .o .s .t .n .k .w: set): wff = $
     E. x E. s E. k ((bytes_seq s k /\ (finiteNat n /\ ~ paLT n k)) /\ ((E = lm_in s /\ V = lm_one x) /\ lp_octets x s)))) $;
 def lp_table (.n .y .a .e .v .w: set): class = $ relationClass n y (E. a E. e E. v (y = pr a (pr e v) /\
   (e = mz /\ E. w (v = lm_one w /\ lp_pure n a w) \/ lp_effect n a e v))) $;
+--| What `main` may get
+def lm_world (.a: set): class = $ {a | a = lp_sys} $;

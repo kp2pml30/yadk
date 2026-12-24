@@ -35,7 +35,6 @@
 			#"relationClass x y (E. h E. g E. e E. k ((x = pr h g /\ y = pr (pr e h) k) /\ lk_event e g k))")
 		(def F lm_linux ((H class) (dummy x y h g k set)) class
 			#"{g | E. x E. y E. h E. k (((x = pr mz mz /\ y = pr h k) /\ (h ec. H /\ io_chain x lk_step y)) /\ io_chain g io_adds k)}")
-		(def F lm_world ((dummy a set)) class #"{a | a = lp_sys}")
 		(def F lm_correct ((K class) (dummy i o p set)) wff
 			#"A. i A. o (pr i o e. K -> E. p (lm_text i p /\ refines (elf_traces o) (lm_linux (lm_limited lp_table lm_world p))))")
 		(def F lm_total ((K F class) (dummy i o p set)) wff #"A. i (i ec. F /\ E. p lm_text i p -> E. o pr i o e. K)")))
