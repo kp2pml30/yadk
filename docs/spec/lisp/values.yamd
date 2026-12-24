@@ -117,9 +117,12 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 			Closed on 2026-12-24: the range of the #ref{lisp-small-int} is 30 bits with a sign (#ref{LV2.2}). The user
 			asked for at least 16 or 17 bits and left the rest to the lead
 		#item
-			Strings. Closed on 2026-12-24 as to the kind: text is a typed value #code{utf8} over octets (#ref{LV3.4}).
-			Open: whether a position in a text counts octets or scalar values, where the 2nd makes #code{string-ref}
-			linear; and how much code of the tree relies on strings being a kind of their own, which is not counted
+			Strings. Closed on 2026-12-24: text is a typed value #code{utf8} over octets (#ref{LV3.4}), and a position
+			in a text and its length count octets, as UTF-8 cannot be indexed by characters. #emph{Proposed}:
+			#code{string-ref} gives the octet at a position; #code{substring} at a position inside a character is an
+			error, so that a text made by the library is always valid UTF-8; going through the characters is a fold or
+			a list of scalar values. Open: how much code of the tree relies on strings being a kind of their own, or
+			on positions that count characters, which is not counted
 		#item
 			Operations of a type, the metatable: a predefined list of operations that a type may give, found by the
 			type name. The list is empty today. Likely first: how #code{equal?} compares 2 values of the type, how the
