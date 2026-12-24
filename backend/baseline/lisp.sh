@@ -23,7 +23,7 @@ from=${EPOCHREALTIME/[.,]/}
 "$baseline" <"$dir/2" >"$dir/elf"
 took=$((${EPOCHREALTIME/[.,]/} - from))
 chmod +x "$dir/elf"
-mv -- "$dir/elf" "$out"
+mv -T -- "$dir/elf" "$out"
 echo "$(stat -c %s "$dir/2") octets of records to $(stat -c %s "$out") octets of ELF in $((took / 1000)).$(printf %03d $((took % 1000))) ms" >&2
 [[ -n $show ]] || exit 0
 mkdir -p -- "$show"

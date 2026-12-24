@@ -65,4 +65,11 @@ mkdir "$dir/lisp"
 YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh backend/baseline/hello.scm "$dir/hello" "$dir/hello.d" 2>/dev/null || fail "lisp.sh ends with $?"
 [[ $("$dir/hello") == "Hello, world!" ]] || fail "hello.scm: other output"
 [[ -s $dir/hello.d/rank-2 && -s $dir/hello.d/rank-1 && -s $dir/hello.d/rank-0 ]] || fail "no records of hello.scm as text"
+YA_ELAB=$lisp BASELINE=$dir/baseline backend/baseline/lisp.sh backend/baseline/tests/arithmetic.scm "$dir/arithmetic" 2>/dev/null || fail "lisp.sh ends with $?"
+"$dir/arithmetic" | cmp - <(
+	printf '%s: %s %s %s\n' '17 5' 85 3 2 '-17 5' -85 -3 -2 '17 -5' -85 -3 2 '-17 -5' 85 3 -2 '5 17' 85 0 5 '-5 17' -85 0 -5 '5 -17' -85 0 5 '-5 -17' 85 0 -5 \
+		'536870911 1' 536870911 536870911 0 '-536870911 1' -536870911 -536870911 0 '536870911 -1' -536870911 -536870911 0 '-536870911 -1' 536870911 536870911 0 \
+		'23170 23170' 536848900 1 0 '-23170 23170' -536848900 -1 0 '23170 -23170' -536848900 -1 0 '-23170 -23170' 536848900 1 0 '-536870912 1' -536870912 -536870912 0
+	echo 0
+) || fail "arithmetic.scm: other output"
 echo "baseline: $count programs, $full of them refused by a small arena, and $broken broken ones: OK"

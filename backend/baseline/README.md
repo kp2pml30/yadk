@@ -23,12 +23,12 @@ and from the root of the repository
 
 prints
 
-	114968 octets of records to 60314 octets of ELF in 1.789 ms
+	115624 octets of records to 60517 octets of ELF in 1.764 ms
 	Hello, world!
 
-The time is that of the baseline alone, with its start and all input and output; 1.5 to 2.7 ms in 6 runs. The program, its library and the runtime are all
+The time is that of the baseline alone, with its start and all input and output; 1.6 to 2.9 ms in 7 runs. The program, its library and the runtime are all
 in there. The first run also builds the compiler as the file `BASELINE`, which takes about 20 s; delete that file when the sources change.
-`example/lisp/queens.scm` works as well: 155552 octets of records in 2.3 to 2.6 ms. There is no collector yet, so memory only grows.
+`example/lisp/queens.scm` works as well: 156208 octets of records in 2.2 ms. There is no collector yet, so memory only grows.
 
 `/tmp/hello.d` has the records in between as text: `rank-2` is the input, `rank-1` and `rank-0` are what the same compiler writes for the outputs 2 and 1. A field
 that is 0 is left out, also where 0 is a name. This lambda, which returns a variable of its environment, is block 159:
@@ -102,52 +102,54 @@ A program of rank 0 or 1 has only records of its rank. One of rank 2 has blocks 
 | 19 | `b` | A branch: the 1st arm if `b` is 1 |
 | 20, 21 | `b` list | A jump to block `b`, or to the address `b`, with the names in the list |
 | 22 | `b` | The exit with the status `b` |
+| 23 | `n a b c` | `b * c` |
+| 24, 25 | `a b c` | The quotient of `b` by `c`, and the rest, without signs. A `c` of 0 ends the program with a signal |
 
 ### Rank 1
 
-The ops of rank 0 with 23 more. A block's list has 2^63 for a parameter that is an object. 34 (`b` to `a`) takes a word or an address in the code to
-the type of objects, 35 takes such an address back.
+The ops of rank 0 with 26 more. A block's list has 2^63 for a parameter that is an object. 37 (`b` to `a`) takes a word or an address in the code to
+the type of objects, 38 takes such an address back.
 
 | Op | Uses | |
 |---|---|---|
-| 46 | `a` | The empty object |
-| 47 | `a b c` | The slot `c` of `b` |
-| 48 | `b c d` | `d` to the slot `c` of `b` |
-| 49 | `n a b c` | `n` octets of `b` from `c` on |
-| 50 | `n b c d` | `d` to the `n` octets of `b` from `c` on |
-| 51 | `a b c d v` list | A new object of as many slots and octets as the names `a` and `b` say. It goes on in block `c` with the object and the first `v` names of the list, or without memory in block `d` with the other names |
+| 52 | `a` | The empty object |
+| 53 | `a b c` | The slot `c` of `b` |
+| 54 | `b c d` | `d` to the slot `c` of `b` |
+| 55 | `n a b c` | `n` octets of `b` from `c` on |
+| 56 | `n b c d` | `d` to the `n` octets of `b` from `c` on |
+| 57 | `a b c d v` list | A new object of as many slots and octets as the names `a` and `b` say. It goes on in block `c` with the object and the first `v` names of the list, or without memory in block `d` with the other names |
 
 ### Rank 2
 
-First 55, which is there once, then exactly `v` constants for the slots 0, 1 and so on, then 61, then the blocks 56 and 57. The runtime's blocks may
-stand before 55 and between the blocks. Blocks 0 to 26 are those of `frontend/lisp/lower/runtime.yair` in their order, as the output jumps to 1, 2, 6 and 26
-by number, so 55 to 57 only take higher ones. The slots 0 to 7 have the constants of `lz-known` in `frontend/lisp/lower/lower.scm`, which the runtime
+First 61, which is there once, then exactly `v` constants for the slots 0, 1 and so on, then 67, then the blocks 62 and 63. The runtime's blocks may
+stand before 61 and between the blocks. Blocks 0 to 26 are those of `frontend/lisp/lower/runtime.yair` in their order, as the output jumps to 1, 2, 6 and 26
+by number, so 61 to 63 only take higher ones. The slots 0 to 7 have the constants of `lz-known` in `frontend/lisp/lower/lower.scm`, which the runtime
 reads, so `v` is at least 8. In a body the names are counted from 0 without a gap; the lambda's or
 frame's own ones come first.
 
 | Op | Uses | |
 |---|---|---|
-| 55 | `b v` | The start as block `b`, with `v` constants |
-| 58 | `c v` | The constant in the slot `c` is the small value with the word `v` |
-| 59 | `b c d v` | It is an object of the kind `v` with the constants in the slots `b` and `d`, which come before it |
-| 60 | `c v` list | It is `v` octets, 8 in each word of the list, whose last one is not full |
-| 61 | `b` | The program begins with the block `b` |
-| 56 | `b` | Block `b` for a lambda: 0 is the environment, 1 the continuation |
-| 57 | `b` list | Block `b` for a frame: the value, the environment, the continuation, and as many names as the list has words |
-| 62 | `a b` | The constant in the slot `b` |
-| 63 | `a b c` list | The variable `c` of the environment that is as many frames around `b` as the list has words |
-| 64 | `a b` | Whether `b` is false |
-| 65 | `a b c v` list | A closure of block `b` with the environment `c`. `v` is twice the number of its arguments, 1 more if it takes others too |
-| 66 | `a b v` list | The environment of a group of `v` lambdas, inside of `b`. Exactly `v` times 67 follow |
-| 67 | `b c d v` list | A closure as in 65 with the environment `c`, the name of the group, to the slot `d` of that: 1, 2 and so on |
-| 68 | `a b v` list | A continuation: block `b` and the first `v` names of the list |
-| 69 | `b` | A branch |
-| 70 | `b c` | `c` to the continuation `b` |
-| 71 | `b c v` list | `b` with the first `v` names of the list and the continuation `c` |
+| 61 | `b v` | The start as block `b`, with `v` constants |
+| 64 | `c v` | The constant in the slot `c` is the small value with the word `v` |
+| 65 | `b c d v` | It is an object of the kind `v` with the constants in the slots `b` and `d`, which come before it |
+| 66 | `c v` list | It is `v` octets, 8 in each word of the list, whose last one is not full |
+| 67 | `b` | The program begins with the block `b` |
+| 62 | `b` | Block `b` for a lambda: 0 is the environment, 1 the continuation |
+| 63 | `b` list | Block `b` for a frame: the value, the environment, the continuation, and as many names as the list has words |
+| 68 | `a b` | The constant in the slot `b` |
+| 69 | `a b c` list | The variable `c` of the environment that is as many frames around `b` as the list has words |
+| 70 | `a b` | Whether `b` is false |
+| 71 | `a b c v` list | A closure of block `b` with the environment `c`. `v` is twice the number of its arguments, 1 more if it takes others too |
+| 72 | `a b v` list | The environment of a group of `v` lambdas, inside of `b`. Exactly `v` times 73 follow |
+| 73 | `b c d v` list | A closure as in 71 with the environment `c`, the name of the group, to the slot `d` of that: 1, 2 and so on |
+| 74 | `a b v` list | A continuation: block `b` and the first `v` names of the list |
+| 75 | `b` | A branch |
+| 76 | `b c` | `c` to the continuation `b` |
+| 77 | `b c v` list | `b` with the first `v` names of the list and the continuation `c` |
 
 **Words that are only paid for** are 0: a list has 1 for each frame or name that the lowering has to go through, so the output is
-linear in the input. For 57 and 63 that is the whole list. 65 to 68 and 71 make an object and take each name of the body along,
-so their lists have 1 word for each of these, behind the `v` names of 68 and 71.
+linear in the input. For 63 and 69 that is the whole list. 71 to 74 and 77 make an object and take each name of the body along,
+so their lists have 1 word for each of these, behind the `v` names of 74 and 77.
 
 ## Refusals
 
@@ -158,12 +160,12 @@ What has to be checked by the compiler that writes the records, as the output ma
 
 - Types: an op on an object that needs a word, a jump with other arguments than the block has, a closure of a block for a frame
 - That blocks 0 to 26 and the first 8 constants of rank 2 are the runtime's: only that they are there is checked
-- How many variables an environment has, and how many frames are around it (63)
+- How many variables an environment has, and how many frames are around it (69)
 - That a name is set, in the ranks 0 and 1: some ops notice it, but `exit` doesn't
 
 With records as output, the names and widths of the ranks 0 and 1 aren't all checked. Such records may be refused when they are read again.
 
-Refused although `ol-program` takes it: `forget` in rank 1 (38) with a name from 4096 on.
+Refused although `ol-program` takes it: `forget` in rank 1 (41) with a name from 4096 on.
 
 ## Files
 
