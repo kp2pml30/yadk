@@ -1,0 +1,14 @@
+import "truth.mm0";
+import "ints.mm0";
+--| Where the dialect has a row for 2 integers, held as `x - 2^29` and `y - 2^29`, and where it has none
+theorem lz_diffCross (Z A B C D: class): $ lp_diff Z A B /\ lp_diff Z C D -> pAdd A D = pAdd C B $;
+theorem lz_addRow (A B V: class) (x y: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\ lp_diff V (pAdd x y) u40000000 -> lp_arith lp_add A B V $;
+theorem lz_subRow (A B V: class) (x y s: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\
+  (lp_diff V s u40000000 /\ pAdd s y = pAdd x u40000000) -> lp_arith lp_sub A B V $;
+theorem lz_equalRow (A B V: class) (x y: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\ lp_says V (x = y) -> lp_arith lp_equal A B V $;
+theorem lz_lessRow (A B V: class) (x y: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\ lp_says V (paLT x y) -> lp_arith lp_less A B V $;
+--| `a` by `M`, both 0 or more
+theorem lz_divideRow (A B M: class) (a q r: set) (hM: $ xSet M $): $ (lp_diff A a mz /\ lp_diff B M mz) /\
+  ((finiteNat q /\ finiteNat r) /\ (a = pAdd (pMul M q) r /\ paLT r M)) -> lp_arith lp_quotient A B (lp_nat q) /\ lp_arith lp_remainder A B (lp_nat r) $;
+theorem lz_zeroNone (A B V: class) (N: set): $ (N = lp_quotient \/ N = lp_remainder) /\ lp_diff B u20000000 u20000000 -> ~ lp_arith N A B V $;
+theorem lz_arithInts (N A B V: class): $ lp_arith N A B V -> lp_isInt A /\ lp_isInt B $;
