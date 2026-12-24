@@ -5,7 +5,7 @@ set -euo pipefail
 part=$(mktemp -d)
 trap 'rm -rf -- "$part"' EXIT
 at=0
-while read -r octets times; do
+while read -r octets times _; do
 	tail -c "+$((at + 1))" "$1.pieces" | head -c "$octets" >"$part/unit" || true
 	at=$((at + octets)) total=$((octets * times))
 	((total > 0)) || continue

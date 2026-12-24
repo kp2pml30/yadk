@@ -1,6 +1,6 @@
-# Large inputs of 1 kind each, as pieces to repeat: for each shape DIR/SHAPE.plan has a line OCTETS TIMES for each piece, and DIR/SHAPE.pieces
-# the pieces, 1 behind the other. The octets are worst cases: 12 registers with values that are still needed, constants of 64 bits, arms
-# that stay open. shape.sh puts them together
+# Large inputs of 1 kind each, as pieces to repeat: for each shape DIR/SHAPE.plan has a line OCTETS TIMES NUMBER-OF-RECORDS for each piece,
+# and DIR/SHAPE.pieces the pieces, 1 behind the other, for shape.sh. The octets are worst cases: 12 registers with values that are still
+# needed, constants of 64 bits, arms that stay open. Shapes with long lists have fewer than RECORDS, so that the code fits for 1,000,000
 # Usage: ya-elab -I . shapes.scm DIR RECORDS
 
 (import (owl toplevel) (ya sys))
@@ -77,23 +77,28 @@
 						(shape (name "chain") rank n (all (record (+ o 19) 0 0 13 0 0 0) (record (+ o 22) 0 0 1 0 0 0)) 2)
 						(blocks (name "jump-1") rank n (turned rank 1) 2)
 						(blocks (name "jump-12") rank n (turned rank 12) 2)
-						(blocks (name "jump-60") rank n (turned rank 60) 2)
-						(blocks (name "jump-4000") rank (quotient n 100) (turned rank 4000) 2)))
+						(blocks (name "jump-60") rank (quotient n 4) (turned rank 60) 2)
+						(blocks (name "jump-4000") rank (quotient n 400) (turned rank 4000) 2)))
 				'(0 1)))
 		(list
 			(ops "get" 1 n 47 0 13 14 0 0) (ops "get-known" 1 n 47 0 13 17 0 0) (ops "load-at" 1 n 49 8 13 14 0 0) (shape "set" 1 n (record 48 0 0 13 14 14 0) 1)
 			(shape "store-at" 1 n (record 50 8 0 13 14 14 0) 1)
-			(blocks "new" 1 n (new 0 0 #false) 2) (blocks "new-known" 1 n (new 0 0 #true) 4) (blocks "new-20" 1 n (new 10 10 #false) 2)
-			(blocks "new-2000" 1 (quotient n 100) (new 0 2000 #false) 2))))
+			(blocks "new" 1 n (new 0 0 #false) 2) (blocks "new-known" 1 n (new 0 0 #true) 4) (blocks "new-20" 1 (quotient n 2) (new 10 10 #false) 2)
+			(blocks "new-2000" 1 (quotient n 400) (new 0 2000 #false) 2))))
+
+# how many records the octets are
+(define (records-in l)
+	(if (null? l) 0 (+ 1 (records-in (drop l (+ 64 (* 8 (+ (list-ref l 16) (* 256 (list-ref l 17))))))))))
 
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (dir (car args)) (n (string->number (cadr args) 10)))
 		(define (number k) (number->string k 10))
+		(define (planned p k) (string-append (number (length (car p))) " " (number (cdr p)) " " (number k) "\n"))
 		(for-each
 			(λ (s)
-				(lets ((path (string-append dir "/" (car s))) (pieces (cons (cons (words (list 1 (caddr s) (cadr s) 0 0 0 0 0)) 1) (cdddr s))))
+				(lets ((path (string-append dir "/" (car s))) (header (cons (words (list 1 (caddr s) (cadr s) 0 0 0 0 0)) 1)) (pieces (cons header (cdddr s))))
 					(write-file (sys-fs sys) (string-append path ".pieces") (foldr (λ (p r) (append (car p) r)) '() pieces))
 					(write-file (sys-fs sys) (string-append path ".plan")
-						(string->bytes (foldr (λ (p r) (string-append (number (length (car p))) " " (number (cdr p)) "\n" r)) "" pieces)))))
+						(string->bytes (foldr string-append "" (cons (planned header 0) (map (λ (p) (planned p (records-in (car p)))) (cdddr s))))))))
 			(shapes n))
 		0))
