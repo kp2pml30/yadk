@@ -53,16 +53,16 @@
 		(theorem F abj_inElems ((A B C L class)) #"B = C -> (pr A B e. L <-> pr A C e. L)" '(:steps (by congr)))
 		(theorem F abj_lofDom((B class) (i w set) (bound n h h2 set)) #"pr i w e. abg_Lof B -> E. h2 pr i h2 e. sxd_elems B"
 			`(Lsyl (!! eex n (!! eex h (!! xPut h2 xSetS (mpbird (Lsyl abj_inElems anr) ,(pth 'anl 'anr 'anl))))) (bi1i (!! abg_LofAt n h))))
-		(theorem F abj_edgeCg ((Z I W L class)) #"Z = pr I W -> (Z e. L <-> pr I W e. L)" '(:steps (by congr)))
+		(theorem F abj_entryCg ((Z I W L class)) #"Z = pr I W -> (Z e. L <-> pr I W e. L)" '(:steps (by congr)))
 		(theorem F abj_lofFrom ((B class) (m set) (bound z y a b i h k n h2 h3 x set))
 			(s "m = sxd_elems B -> A. z (z ec. abg_Lof B -> E. y (y es. m /\\ E. i E. h E. k (y = pr i h /\\ (z = pr i k /\\ pr i k e. abg_Lof B))))")
 			(let ((in '(Lsyl (!! abj_classIn x) (Lsyl anr anl))))
 				`(!! iald z (exp (Lmpd (Lsyl (!! abj_lofPair a b n h3) anr) (!! opsElim a (!! opsElim b (exp
-					(Lmpd (Lsyl (!! abj_lofDom n h3 h2) (mpbid (Lsyl abj_edgeCg anr) ,in)) (!! opsElim h2 (exp
+					(Lmpd (Lsyl (!! abj_lofDom n h3 h2) (mpbid (Lsyl abj_entryCg anr) ,in)) (!! opsElim h2 (exp
 						(Lmpd (Lsyl (bi1i (!! df_clel y)) anr) (!! eximd y (exp (iand
 							(mpbird (syl5bb (bicom mMember) (Lsyl bCEval ,(up 4))) (Lsyl anr anr))
 							(!! xPut i xSetS (!! xPut h xSetS (!! xPut k xSetS (mpbird (Lsyl abj_fromCg (iand (iand (iand ,same ,same) ,(at 3 1)) (iand ,(at 3 2) ,(at 3 3))))
-								(Lsyl (iand (Lsyl anl anr) (iand ,(pth 'anl 'anl 'anr) (mpbid (Lsyl abj_edgeCg ,(pth 'anl 'anl 'anr)) (Lsyl ,in ,(up 2))))) ,(up 3)))))))))))))))))))))
+								(Lsyl (iand (Lsyl anl anr) (iand ,(pth 'anl 'anl 'anr) (mpbid (Lsyl abj_entryCg ,(pth 'anl 'anl 'anr)) (Lsyl ,in ,(up 2))))) ,(up 3)))))))))))))))))))))
 		(theorem F pub abj_lofSet ((B class)) #"abg_small B -> xSet (abg_Lof B)"
 			'(!! opsUse m (La1i abs_hsEl) (Lmpd (Lsyl (!! abj_lofFrom z y a b i h k n h2 h3 x) anr)
 				(Lmpd (!! iald y (Lsyl (!! abj_imgMost x z v i h k i2 h2 k2 b c d) (Lsyl abg_layout anl))) (La1i (!! abs_hsRep x y z t))))))

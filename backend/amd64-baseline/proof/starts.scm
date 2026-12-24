@@ -98,11 +98,11 @@
 
 		# -- The process at its start
 
-		(theorem F abj_wordCg ((R J I class)) #"J = I -> (x_word (x_reg R J) <-> x_word (x_reg R I))" '(:steps (by congr)))
+		(theorem F abj_regWordCg ((R J I class)) #"J = I -> (x_word (x_reg R J) <-> x_word (x_reg R I))" '(:steps (by congr)))
 		(theorem F abj_stateRegs ((M P R class) (bound j set)) #"x_state M P R <-> (x_seq M /\ x_word P) /\ A. j (word_below (ms u10) j -> x_word (x_reg R j))" 'biid)
 		(theorem F abj_startRax ((M P R class) (bound j set)) #"x_state M P R -> pNat (x_reg R x_rax)"
 			(let ((below (mp* 'ordTrans '(La1i pZeroNat) `(La1i ,(bkM-lt 0 16)) `(La1i (ax_mp ,(bkM-nat 16) ordLtSuccSelf)))))
-				`(Lsyl anl (!! opsUseNat j (La1i pZeroNat) (mpbid (Lsyl abj_wordCg anrr)
+				`(Lsyl anl (!! opsUseNat j (La1i pZeroNat) (mpbid (Lsyl abj_regWordCg anrr)
 					(Lmpd (iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL anrr) ,below)) (Lsyl (!! eal j) (Lsyl anr (Lsyl (bi1i (!! abj_stateRegs j)) anl)))))))))
 		(theorem F abj_entryIs () (s "elf_entry = " (tb entry)) `(Teqtr (Taddeq2 (Teqtr (Taddeq2 ,(bkM-add 32 16)) ,(bkM-add 128 48))) ,(bkM-add 4194304 176)))
 		(theorem F abj_proCg ((W P Q class)) #"P = Q -> (abp_kPro W P <-> abp_kPro W Q)" '(:steps (by congr)))
