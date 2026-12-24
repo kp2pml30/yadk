@@ -107,7 +107,21 @@ go entirely is #ref{LMD1}
 			function. In the monad a runner written in ya-lisp threads the state through the primitives of the store
 			and the program never holds it
 		#item: Vectors that are written are a monad (#doc-ref("lisp/resources"))
-		#item: Failure, if #ref{LED1} is decided so
+
+#section{Results}
+	#list(indexed: #t)
+		#item
+			There is no #code{call/cc} and no way to catch an error. A function that can fail returns a
+			#def("lisp-result"){result}: #code{('Ok V)} or #code{('Err E)}, a list of the symbol and 1 value, as in
+			Haskell and Rust, written as the values of SX are (#doc-ref("frontend/sx"))
+		#item: The caller tests the result and goes on or returns the #code{Err}; an early exit is a return
+		#item
+			An error of pure code, as #code{(car 5)} or #code{(error ...)}, is not a result: it ends the program
+			and is for what must not happen
+		#item
+			#emph{Proposed}: where the tests by hand are too many, a monad of failure over the same results:
+			#code{(run-fail ACTION)} is a pure runner that gives #code{('Ok V)}, or #code{('Err E)} at the 1st
+			#code{(op 'fail E)}
 
 #index-sections(#f)
 

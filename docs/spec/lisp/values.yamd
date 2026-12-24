@@ -44,7 +44,7 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 			collector as a pair is. The 1 kind for raw data
 		#item
 			#def("lisp-light-userdata"){Light userdata}: an opaque word that names something outside the values. The
-			language can pass it, keep it and compare it with another light userdata (#doc-ref("lisp/equality")); all
+			language can pass it and keep it, and cannot compare it (#doc-ref("lisp/equality")); all
 			its meaning is in the primitives and runners that take it (#doc-ref("lisp/resources")). A program cannot make
 			one
 		#item
@@ -85,9 +85,8 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 			A vector is not a value but a resource (#doc-ref("lisp/resources")); a frozen vector, if it is added, is
 			a 10th built-in kind
 		#item
-			A marker for 1 purpose, such as the end of input, is a symbol or a light userdata that is a constant of
-			the implementation, the same at every use, at the choice of who writes the library. There is no kind for it:
-			the eof object is gone
+			A marker for 1 purpose, such as the end of input, is a symbol: it must be tested, and a light userdata
+			cannot be compared. There is no kind for it: the eof object is gone
 		#item
 			Not kinds: characters (#ref{lisp-int}), #code{char?}, which is deleted, the eof object, ports, and the raw
 			objects of Owl with their type numbers. #emph{Proposed}: complex numbers go too; the VM has their libraries

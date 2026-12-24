@@ -50,7 +50,7 @@ cannot tell, and a proof does not use it
 			The term store stays in C on the VM (#code{c/store.c}); its runner, written in ya-lisp, holds the state
 			and serial that programs hold today
 		#item
-			Without #code{call/cc} in pure code (#ref{LED1}) the frames of a call can live on a stack; today each
+			There is no #code{call/cc} (#ref{LED1}), so the frames of a call can live on a stack; today each
 			pending operand is an object
 
 #section{The Road From Today}
@@ -70,9 +70,9 @@ cannot tell, and a proof does not use it
 			argument is #ref{LMD1}
 		#item: The term store becomes a monad
 		#item
-			#code{call/cc}: about 25 early exits in #code{ya-elab} and the drivers change as #ref{LED1} decides; a
-			helper deep in pure code that failed through an escape, and its callers, return a result or turn monadic.
-			This is more work than the 25 sites
+			#code{call/cc} is deleted: about 25 early exits in #code{ya-elab} and the drivers return a result
+			(#ref{LM6}); a helper deep in pure code that failed through an escape returns one too, and so do its callers
+			up to where the failure is handled. This is more work than the 25 sites
 		#item: The reader takes the #code{#} forms and the prelude expands to them
 		#item
 			The formal meaning (#code{lm_*} in #code{frontend/lisp/source/}): events leave the table of primitives,

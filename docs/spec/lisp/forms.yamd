@@ -72,6 +72,7 @@ the core the names people know. The reader of today is #ref{L1}; this document s
 		#item
 			Deleted with mutation and with the kinds that are gone: #code{set!} and every name that ends in
 			#code{!}, #code{char?}, #code{eof-object} and #code{eof-object?}, the #code{do} loop
+		#item: #code{call/cc} and #code{call-with-current-continuation} are deleted (#ref{LED1})
 
 #section{Top Level}
 	#list(indexed: #t)

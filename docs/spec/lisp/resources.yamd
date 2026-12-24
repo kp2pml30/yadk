@@ -16,8 +16,7 @@ belongs to a runner (#doc-ref("lisp/effects")), is named by a #ref{lisp-light-us
 			#doc-ref("lisp/values"): raw data is #ref{lisp-octets} in the heap, and nothing outside needs to know when
 			it is dropped
 		#item
-			A resource is owned by the runner of its monad. The runner makes it, is the only one to touch it, and
-			frees what is left when it ends
+			A resource is owned by the runner of its monad: the runner makes it and is the only one to touch it
 		#item
 			Using a resource is always an action, so the order of its uses is the order of the run, and pure code
 			stays pure
@@ -27,14 +26,17 @@ belongs to a runner (#doc-ref("lisp/effects")), is named by a #ref{lisp-light-us
 	#list(indexed: #t)
 		#item
 			A resource is named by a light userdata that its runner hands out. To the program it is opaque: it can be
-			passed, kept and compared (#doc-ref("lisp/equality"))
+			passed and kept. #code{eq?} on it is #code{#f} (#doc-ref("lisp/equality")); 2 handles are compared by an
+			operation of their runner
 		#item
-			A resource dies in 1 of 2 ways: its handle is unreachable and the collector says so, or its runner ends
+			A resource dies when its handle is unreachable and the collector says so. A handle that is held is
+			never freed, so its word is not given to another resource
 		#item
-			#emph{Proposed}: an action on a handle that the runner does not own fails the run
+			A runner refuses a handle that it did not make: an operation on one is an error. Without this a handle
+			that left a run could be written in another, and how often the 1st run was evaluated would show
 		#item
-			#emph{Proposed}: a light userdata is watched by the collector or not: a marker that names nothing to
-			free is not (#doc-ref("lisp/values"))
+			A handle may leave its run inside the result. Outside it is inert: nothing compares it, and only its own
+			runner, which has ended, would take it
 		#item
 			The callback of the collector goes to the implementation and its runners, never to code of the program, so
 			when it happens is not visible
@@ -64,8 +66,8 @@ belongs to a runner (#doc-ref("lisp/effects")), is named by a #ref{lisp-light-us
 #section{Other Resources}
 	#list(indexed: #t)
 		#item
-			The term store of #code{ya-elab} (#ref{L3.8}): its arena in C is freed when the runner of the store monad,
-			which is written in ya-lisp, ends
+			The term store of #code{ya-elab} (#ref{L3.8}): its arena in C is today freed when the run ends; with #ref{LR1.2} it is the collector that says when. The runner of the store monad is
+			written in ya-lisp
 		#item: What the real world runner holds: the file streams and the opened directories of the entry
 		#item
 			#emph{Proposed}: data of the platform that is too big to copy, such as a mapped file, is a resource read through actions,

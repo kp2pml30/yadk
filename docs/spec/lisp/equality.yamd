@@ -25,11 +25,10 @@ cannot be told apart, so an implementation may share or copy at will
 				#item: 2 #ref("lisp-boolean"){booleans}: the same boolean
 				#item: 2 #ref("lisp-small-int"){small integers}: the same number
 				#item: 2 #ref("lisp-symbol"){symbols}: the same name
-				#item: 2 #ref("lisp-light-userdata"){light userdata}: the same word
 				#item: the #ref("lisp-empty-list"){empty list} twice
 		#item
-			In every other case it is #code{#f}, also for a pair, a closure, octets or a typed value compared with
-			itself. The 1 case not decided is #ref{LQD1}
+			In every other case it is #code{#f}, also for a pair, a closure, octets, a typed value or a
+			#ref{lisp-light-userdata} compared with itself. The 1 case not decided is #ref{LQD1}
 		#item: #code{eqv?} is #code{eq?}: 1 function under 2 names. #code{case}, #code{memv} and #code{assv} use it
 		#item
 			A test of a kind by a number of the implementation, where one remains, compares 2
@@ -46,6 +45,19 @@ cannot be told apart, so an implementation may share or copy at will
 			#emph{Proposed}: an implementation may answer #code{#t} at once when both are 1 object that is no
 			closure
 		#item: Numbers are compared with #code{=}, which takes integers of any size and rationals
+		#item: #emph{Proposed}: on 2 light userdata #code{equal?} is #code{#f}, as #code{eq?} is
+
+#section{Identity}
+	#list(indexed: #t)
+		#item
+			No primitive of pure code tells whether 2 values are 1 allocation. So sharing a value, copying it, and
+			evaluating an expression once or twice cannot be told apart
+		#item
+			This is why a light userdata is not in the list of #ref{LQ1.1}, though it is 1 word: a handle is a fresh
+			identity, and a pure call that makes one would give another at each evaluation
+		#item
+			2 handles are compared by an operation of their runner (#doc-ref("lisp/resources")), which is an action
+			and knows what the same means
 
 #section{What Changes In Programs}
 	Of 3289 uses of #code{eq?} in the tree on 2026-12-24, by shape
@@ -55,7 +67,7 @@ cannot be told apart, so an implementation may share or copy at will
 			are
 		#item
 			A unique marker made as a fresh pair, #code{(define missing (list 'missing))}, stops matching and
-			becomes a symbol, or a light userdata that is a constant of the implementation
+			becomes a symbol
 		#item
 			A shortcut before a deep comparison, #code{(or (eq? a b) (equal? a b))}, stays right and always takes the
 			slow arm; it becomes #code{(equal? a b)}
