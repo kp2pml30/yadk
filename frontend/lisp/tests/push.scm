@@ -3,26 +3,12 @@
 # or a map to `(N . B)`, and `G` a list of frames, `(args V ...)` or `(group . R)`; a continuation is 0, `(B . D)`, where `D` maps a name
 # to `(TYPE . VALUE)`, or one of the runner as eval.scm has it
 (define-library (frontend lisp tests push)
-	(import (owl toplevel) (only (frontend lisp push push) lps-push) (only (frontend lisp source eval) one step behind)
-		(only (frontend lisp source reader) read-text) (only (frontend lisp tests decode) decoder))
+	(import (owl toplevel) (only (frontend lisp push text) lps-text) (only (frontend lisp source eval) one step behind)
+		(only (frontend lisp tests decode) decoder))
 	(export pusher run-pushed)
 	(begin
 		(define (unnat n) (cond ((= n 0) 'Z) ((even? n) (list 'B0 (unnat (quotient n 2)))) (else (list 'B1 (unnat (quotient n 2))))))
 		(define (nats l) (foldr (λ (c l) (list 'Cons (unnat c) l)) 'Nil l))
-		(define (chars v) (if (= (car v) 2) (list 'Cons (unnat (cdr (cadr v))) (chars (cddr v))) 'Nil))
-		# the datum of SX for a value of eval.scm
-		(define (datum v)
-			(case (car v)
-				((0) 'ldNil)
-				((1) 'ldFalse)
-				((2) (list 'ldPair (datum (cadr v)) (datum (cddr v))))
-				((4) (list 'ldBytes (nats (cddr v))))
-				((7) 'ldTrue)
-				((8) (list 'ldInt (unnat (cdr v))))
-				((9) (list 'ldNeg (unnat (cdr v))))
-				((10) (list 'ldSym (chars (cdr v))))
-				((11) (list 'ldTyped (chars (cdadr v)) (datum (cddr v))))
-				(else (error "no datum:" v))))
 		(define (sequence l) (foldr (λ (v l) (ilist 2 v l)) '(0 . 0) l))
 		# ll_value, ll_env, ll_cont, and `yb_bv u1`, which no parameter has
 		(define val '(3 . 0))
@@ -34,7 +20,7 @@
 		(define (pusher fs)
 			(let ((decode (decoder fs)))
 				(λ (octets)
-					(let* ((d (read-text octets)) (q (and d (lps-push (datum d)))))
+					(let ((q (lps-text (nats octets))))
 						(and (pair? q)
 							(fold (λ (t b) (if (get t (car b) #false) (error "2 blocks have the number" (car b)) (put t (car b) (cdr b))))
 								empty (decode (cadr q))))))))
