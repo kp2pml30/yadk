@@ -1,4 +1,4 @@
-import "export.mm0";
+import "export-bottom.mm0";
 import "../../frontend/yair/text/means.mm0";
 import "../../backend/object/proof/correct.mm0";
 import "../sx-compiler/top/image.mm0";

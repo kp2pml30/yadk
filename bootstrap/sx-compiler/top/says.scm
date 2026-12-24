@@ -5,7 +5,8 @@
 		(only (core mm1) with-dummies)
 		(frontend sx text terms)
 		(only (frontend sx baseline proof tac) put-as uses)
-		(only (bootstrap sx-compiler top verified) sxv-run)
+		(only (bootstrap sx pipeline prove) compiler-run)
+		(only (bootstrap sx-compiler passes) sx-verified)
 		(prefix (only (bootstrap sx-compiler top link) F) bootstrap/sx-compiler/top/link:)
 		(prefix (only (frontend sx baseline proof low) F) frontend/sx/baseline/proof/low:))
 	(export F)
@@ -45,11 +46,10 @@
 
 		# -- A run of the compiler
 		(theorem F pub scs_octets ((I O class)) #"sx_isList abs_byte I -> sxv_main I = sx_ok O -> sx_isList sxt_Nat O /\ x_seq (sxd_bytes O)"
-			(let ((run (sxv-run 'd)))
-				`(exp (iand (mpbid (Lsyl sx_indCong ,(run 'elf)) ,(run 'numbers))
-					(Lsyl anl (Lsyl anl ,(mp* 'abs_elfFile `(Lsyl anl ,(run 'lower)) (run 'image))))))))
+			(let ((run (compiler-run sx-verified)))
+				`(exp (iand ,(run 'out) (Lsyl anl (Lsyl anl ,(mp* 'abs_elfFile (run 'in) (run 'eq))))))))
 		(theorem F local scsRead ((I O class)) #"sx_isList abs_byte I -> sxv_main I = sx_ok O -> rd_text I = sx_Some (sx_arg1 (rd_text I))"
-			`(exp ,((sxv-run 'd) 'datums)))
+			`(exp ,((compiler-run sx-verified) 'eq 'rd-text)))
 		(def F scs_ran ((Text Elf P class) (dummy d set)) wff
 			#"E. d ((sx_isList abs_byte Text /\ sxv_main Text = sx_ok Elf) /\ (sxt_text (sxd_bytes Text) d /\ ex_program d = sx_Some P))")
 		(theorem F pub scs_run

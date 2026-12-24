@@ -41,6 +41,7 @@ bash elab/tests/sx-baseline.sh "$lisp" "$scratch"
 bash elab/tests/sx-fe.sh "$lisp"
 bash elab/tests/sx-export.sh "$lisp"
 bash elab/tests/sx-rec.sh "$lisp"
+bash elab/tests/pipeline.sh "$lisp"
 bash elab/tests/sx-text.sh "$lisp" "$scratch"
 bash elab/tests/yair-text.sh "$lisp" "$scratch"
 bash bootstrap/sx/eval/check.sh
