@@ -75,7 +75,7 @@ A draft: the direction is agreed, the rules below are under discussion
 			So an error of pure code is an assertion, not a result: no statement that a program fails this way can be
 			proved through it. A failure that is promised is an action, #code{(fail MESSAGE)}
 			(#doc-ref("lisp/effects"))
-		#item: A program cannot catch an error of pure code, as today (#ref{L2.6}); what takes the place of an early exit is #ref{LED1}
+		#item: A program cannot catch an error of pure code, as today (#ref{L2.6}); what takes the place of an early exit is a result (#ref{LM6})
 
 #section{The Eager Run}
 	#list(indexed: #t)
@@ -111,23 +111,10 @@ A draft: the direction is agreed, the rules below are under discussion
 #section{Open}
 	#list(prefix: "D")
 		#item
-			#code{call/cc}. In pure code it makes the strategy visible in values:
-			#code{(call/cc (lambda (k) (let ((x (k 1))) 2)))} is 1 eagerly and 2 lazily, and #ref{LE4.2} is false. It is
-			used only as an early exit. Proposals:
-			#list(style: "-")
-				#item
-					P1: a monad of failure. #code{(fail M)} is an operation and #code{(run-fail ACTION)} a pure
-					runner that gives #code{(ok V)} or #code{(err M)}. No new mechanism; a #code{bind} is allocated
-					per step
-				#item: P2: results by hand, #code{(ok . V)} or #code{(err . M)}, tested by the caller, as SX does; mixes with P1
-				#item
-					P3: #code{call/cc} as an operation of a runner, whose chain of binds is the continuation; full
-					power, for monadic code only
-				#item
-					P4: a pure form that only escapes. Cheap, but 2 escapes in 1 expression give either value, so its
-					meaning is free and only programs where all runs agree can be proved
-				#item: P5: as today; the meaning is free at every use, and the frames of the VM stay in the heap
-			#emph{Proposed}: P1 for the language, P2 where speed matters, P3 written down and not built
+			Closed on 2026-12-24: the language has no #code{call/cc}. It was used only as an early exit, and under a
+			free strategy it would make the strategy visible in values:
+			#code{(call/cc (lambda (k) (let ((x (k 1))) 2)))} is 1 eagerly and 2 lazily, so #ref{LE4.2} would be false.
+			A function that can fail returns a result (#ref{LM6})
 		#item
 			#code{debug-print}. Decided: it returns its last argument, after evaluating it; there is no way to run an
 			action from pure code. Not decided: its output to stderr is an event of the model of Linux, and pure code
@@ -135,5 +122,5 @@ A draft: the direction is agreed, the rules below are under discussion
 			identity
 		#item
 			What the meaning says of a suspension that is evaluated twice by a primitive with a free answer. There is
-			none left once #doc-ref("lisp/equality") holds, but for a handle that leaves its run (#ref{LRD4}); a new
-			primitive must keep it so
+			none left once #doc-ref("lisp/equality") holds: no primitive sees an allocation, and a runner refuses a
+			handle of another run (#ref{LRD4}). A new primitive must keep it so

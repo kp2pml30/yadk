@@ -16,8 +16,7 @@ belongs to a runner (#doc-ref("lisp/effects")), is named by a #ref{lisp-light-us
 			#doc-ref("lisp/values"): raw data is #ref{lisp-octets} in the heap, and nothing outside needs to know when
 			it is dropped
 		#item
-			A resource is owned by the runner of its monad. The runner makes it, is the only one to touch it, and
-			frees what is left when it ends
+			A resource is owned by the runner of its monad: the runner makes it and is the only one to touch it
 		#item
 			Using a resource is always an action, so the order of its uses is the order of the run, and pure code
 			stays pure
@@ -27,15 +26,18 @@ belongs to a runner (#doc-ref("lisp/effects")), is named by a #ref{lisp-light-us
 	#list(indexed: #t)
 		#item
 			A resource is named by a light userdata that its runner hands out. To the program it is opaque: it can be
-			passed, kept and compared (#doc-ref("lisp/equality"))
+			passed and kept. #code{eq?} on it is #code{#f} (#doc-ref("lisp/equality")); 2 handles are compared by an
+			operation of their runner
 		#item
-			A resource dies in 1 of 2 ways: its handle is unreachable and the collector says so, or its runner ends
+			A resource dies when its handle is unreachable and the collector says so. A handle that is held is
+			never freed, so its word is not given to another resource
 		#item
-			#emph{Proposed}: an action on a handle that the runner does not own fails the run. What happens to a
-			handle that is in the result of a finished run is #ref{LRD4}
+			A runner refuses a handle that it did not make: an operation on one is an error. Without this a handle
+			that left a run could be written in another, and how often the 1st run was evaluated would show
+			(#ref{LRD4})
 		#item
-			#emph{Proposed}: a light userdata is watched by the collector or not: a marker that names nothing to
-			free is not (#doc-ref("lisp/values"))
+			A handle may leave its run inside the result. Outside it is inert: nothing compares it, and only its own
+			runner, which has ended, would take it
 		#item
 			The callback of the collector goes to the implementation and its runners, never to code of the program, so
 			when it happens is not visible
@@ -66,8 +68,8 @@ belongs to a runner (#doc-ref("lisp/effects")), is named by a #ref{lisp-light-us
 #section{Other Resources}
 	#list(indexed: #t)
 		#item
-			The term store of #code{ya-elab} (#ref{L3.8}): its arena in C is freed when the runner of the store monad,
-			which is written in ya-lisp, ends
+			The term store of #code{ya-elab} (#ref{L3.8}): its arena in C is today freed when the run ends; with #ref{LR1.2} it is the collector that says when. The runner of the store monad is
+			written in ya-lisp
 		#item: What the real world runner holds: the file streams and the opened directories of the entry
 		#item
 			#emph{Proposed}: data of the platform that is too big to copy, such as a mapped file, is a resource read through actions,
@@ -84,9 +86,9 @@ belongs to a runner (#doc-ref("lisp/effects")), is named by a #ref{lisp-light-us
 		#item: Whether the frozen vector of #ref{LR2.5} is taken; 27 uses of #code{vector-ref} in 13 files, and 70 makers in 14, on 2026-12-24, most of them reads of a table that was built once
 		#item: A resource that must outlive its runner cannot be said; it belongs to a runner around it, in the end the real world one
 		#item
-			A handle in the result of a pure runner. If each run gives its handles a serial of its own, a
-			#ref{lisp-suspension} that holds such a result and is forced twice gives 2 handles that #code{eq?} tells
-			apart, and the theorem of the eager run (#ref{LE4.2}) is false. Ways out: a result that holds a handle of its
-			own run fails the run; or the handles of a run are numbered from 0, so that 2 runs of 1 action give the same
-			words, and a stale one is not told from a live one of another run; or a handle is compared only by an action
-			of its runner
+			Closed on 2026-12-24. A #ref{lisp-suspension} that holds the result of a pure runner and is forced twice
+			is 2 runs with 2 sets of handles; the theorem of the eager run (#ref{LE4.2}) needs that no program can tell.
+			It holds by 2 rules: #code{eq?} on a light userdata is #code{#f} (#doc-ref("lisp/equality")), and a runner
+			refuses a handle that it did not make (#ref{LR1.3}). Else
+			#code{(let ((h (run-vectors MK))) (run-vectors (do (write h 0 1) (read h 0))))} would give 1 eagerly and 0
+			lazily
