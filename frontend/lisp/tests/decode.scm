@@ -5,8 +5,8 @@
 	(export caller decoder entries nat)
 	(begin
 		(define files
-			'("logic/word/widths.mm0" "model/yair/bottom/machine.mm0" "frontend/lisp/source/machine.mm0" "frontend/lisp/source/primitives.mm0"
-				"frontend/lisp/dialect/machine.mm0" "backend/amd64-bootstrap/proof/sx/dec.mm0" "frontend/lisp/push/dec.mm0"))
+			'("logic/word/widths.mm0" "model/yair/bottom/machine.mm0" "frontend/lisp/source/values.mm0" "frontend/lisp/source/machine.mm0"
+				"frontend/lisp/source/primitives.mm0" "frontend/lisp/dialect/machine.mm0" "backend/amd64-bootstrap/proof/sx/dec.mm0" "frontend/lisp/push/dec.mm0"))
 		(define (split c l)
 			(foldr (λ (x parts) (if (eq? x c) (cons '() parts) (cons (cons x (car parts)) (cdr parts)))) (list '()) l))
 		(define (chars s) (string->list (symbol->string s)))
@@ -57,9 +57,11 @@
 		(define (nat n) (if (pair? n) (+ (* 2 (nat (cadr n))) (if (eq? (car n) 'B1) 1 0)) 0))
 		(define (entries m) (if (eq? m 0) '() m))
 		(define (behind m) (map (λ (e) (cons (+ (car e) 1) (cdr e))) (entries m)))
+		# a sequence of octets is `(seq OCTET ...)`
+		(define (sequence l) (cons 'seq (let loop ((l l)) (if (pair? l) (cons (nat (cadr l)) (loop (caddr l))) '()))))
 		(define basic
 			(list->ff
-				(list (cons 'Tb0 (λ (n) (* 2 n))) (cons 'Tb1 (λ (n) (+ (* 2 n) 1))) (cons 'pr cons) (cons 'natv nat)
+				(list (cons 'sxd_bytes sequence) (cons 'Tb0 (λ (n) (* 2 n))) (cons 'Tb1 (λ (n) (+ (* 2 n) 1))) (cons 'pr cons) (cons 'natv nat)
 					(cons 'sxd_cons (λ (v m) (cons (cons 0 v) (behind m)))) (cons 'sxd_from1 behind) (cons 'lt_add (λ (s x) (cons x (entries s)))))))
 		# never `empty`, which is false
 		(define constants (put empty 'mz 0))

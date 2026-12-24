@@ -1,13 +1,14 @@
 # The program of the dialect that ../push/dec.mm0 makes of the pushed blocks, run by the rules of ../dialect/machine.mm0, against the
 # machine of (frontend lisp source eval): nothing trusts it. A value is one of eval.scm, but a closure is `(3 (N . B) R . G)`, with `R` 0
-# or a map to `(N . B)`, and `G` a list of frames, `(args V ...)` or `(group . R)`; a continuation is 0 or `(B . D)`, and `D` maps a name to
-# `(TYPE . VALUE)`
+# or a map to `(N . B)`, and `G` a list of frames, `(args V ...)` or `(group . R)`; a continuation is 0, `(B . D)`, where `D` maps a name
+# to `(TYPE . VALUE)`, or one of the runner as eval.scm has it
 (define-library (frontend lisp tests push)
-	(import (owl toplevel) (only (frontend lisp push push) lps-text) (only (frontend lisp source eval) step behind)
+	(import (owl toplevel) (only (frontend lisp push text) lps-text) (only (frontend lisp source eval) one step behind)
 		(only (frontend lisp tests decode) decoder))
 	(export pusher run-pushed)
 	(begin
 		(define (unnat n) (cond ((= n 0) 'Z) ((even? n) (list 'B0 (unnat (quotient n 2)))) (else (list 'B1 (unnat (quotient n 2))))))
+		(define (nats l) (foldr (λ (c l) (list 'Cons (unnat c) l)) 'Nil l))
 		(define (sequence l) (foldr (λ (v l) (ilist 2 v l)) '(0 . 0) l))
 		# ll_value, ll_env, ll_cont, and `yb_bv u1`, which no parameter has
 		(define val '(3 . 0))
@@ -19,14 +20,14 @@
 		(define (pusher fs)
 			(let ((decode (decoder fs)))
 				(λ (octets)
-					(let ((q (lps-text (foldr (λ (c l) (list 'Cons (unnat c) l)) 'Nil octets))))
+					(let ((q (lps-text (nats octets))))
 						(and (pair? q)
 							(fold (λ (t b) (if (get t (car b) #false) (error "2 blocks have the number" (car b)) (put t (car b) (cdr b))))
 								empty (decode (cadr q))))))))
 
-		# -- The dialect. No rule at all is `(stuck WHAT)`, which the theorem excludes
+		# -- The dialect. `(END EVENTS)` as `run` of eval.scm gives it. No rule at all is `(stuck WHAT)`, which the theorem excludes
 		(define (run-pushed blocks world fuel)
-			(define (stuck . what) (list (cons 'stuck what) '() #false))
+			(define (stuck . what) (list (cons 'stuck what) '()))
 			# the body of the block B, if its parameters have the types of the names D
 			(define (enter b d)
 				(let ((x (get blocks b #false)))
@@ -57,40 +58,42 @@
 								(and (all cdr e) (not (assv 0 e)) (enter (car x) (cons (ilist 0 val 0) e)) (cons cont (cons (car x) e)))))
 						((5) (let ((v (at d x val))) (and v (cons bit (equal? (cdr v) '(1 . 0))))))
 						(else #false))))
-			(let run ((d (names (entry (list (list 'args '(11 . 0))) 0))) (t (enter 0 (entry 0 0))) (world world) (es '()) (open #false) (fuel fuel))
-				(define (error-at . s) (list (cons 'error s) es open))
-				(define (back v k world es open)
-					(if (equal? k 0)
-						(list (list 'values v) es open)
-						(let ((d (cons (ilist 0 val v) (cdr k)))) (run (names d) (enter (car k) d) world es open (- fuel 1)))))
-				(define (call f as k)
+			(define first (entry '() '((6 . 0) . 0)))
+			(let run ((d (names first)) (t (enter 0 first)) (world world) (es '()) (fuel fuel))
+				# the state of the runner or of a primitive S is that of the meaning, up to the values that it only hands on
+				(define (as-meant s world es)
+					(let ((r (step s world)))
+						(if (not r) (list (cons 'error s) es)
+							(let ((es (if (equal? (car r) 0) es (cons (car r) es))) (t (cdr r)))
+								(if (equal? t 0) (list '(ended) es) (back (cadr (cadr t)) (cddr t) (behind world (car r)) es))))))
+				(define (back v k world es)
+					(cond
+						((equal? k 0) (list '(ended) (cons '(0 . 0) es)))
+						((equal? (car k) '(6 . 0)) (as-meant (ilist 1 (one v) k) world es))
+						((pair? (car k)) (call (cdr (car k)) (list v) (cons '(6 . 0) (cdr k)) world es))
+						(else (let ((d (cons (ilist 0 val v) (cdr k)))) (run (names d) (enter (car k) d) world es (- fuel 1))))))
+				(define (call f as k world es)
 					(case (car f)
 						((3)
 							(lets ((c (cdr f)) (n (caar c)) (b (cdar c)) (r (cadr c)) (g (cddr c)))
 								(if (= n (length as))
 									(let ((d (entry (cons (cons 'args as) (if (equal? r 0) g (cons (cons 'group r) g))) k)))
-										(run (names d) (enter b d) world es open (- fuel 1)))
-									(error-at f as))))
-						((6)
-							(let ((r (step (ilist 2 f (sequence as) k) world)))
-								(cond
-									((not r) (error-at f as))
-									((equal? (cadr r) 0) (list '(ended) (if (equal? (car r) 0) es (cons (car r) es)) (or open (caddr r))))
-									(else
-										(back (cadr (cadr (cadr r))) k (behind world (car r)) (if (equal? (car r) 0) es (cons (car r) es)) (or open (caddr r)))))))
-						(else (error-at f as))))
+										(run (names d) (enter b d) world es (- fuel 1)))
+									(list (ilist 'error f as) es))))
+						((6) (as-meant (ilist 2 f (sequence as) k) world es))
+						(else (list (ilist 'error f as) es))))
 				(cond
-					((= fuel 0) (list '(fuel) es open))
+					((= fuel 0) (list '(fuel) es))
 					((not t) (stuck 'block))
 					(else
 						(let ((x (cdr t)))
 							(case (car t)
-								((5) (let ((v (op d (cadr x)))) (if v (run (put d (car x) v) (cddr x) world es open (- fuel 1)) (stuck (cadr x)))))
-								((7) (let ((c (at d (car x) bit))) (if c (run d (if (cdr c) (cadr x) (cddr x)) world es open (- fuel 1)) (stuck t))))
+								((5) (let ((v (op d (cadr x)))) (if v (run (put d (car x) v) (cddr x) world es (- fuel 1)) (stuck (cadr x)))))
+								((7) (let ((c (at d (car x) bit))) (if c (run d (if (cdr c) (cadr x) (cddr x)) world es (- fuel 1)) (stuck t))))
 								((13)
 									(let ((k (at d (car x) cont)) (v (at d (cdr x) val)))
-										(if (and k v) (back (cdr v) (cdr k) world es open) (stuck t))))
+										(if (and k v) (back (cdr v) (cdr k) world es) (stuck t))))
 								((14)
 									(let ((f (at d (car x) val)) (as (values-of d (cadr x))) (k (at d (cddr x) cont)))
-										(if (and f as k) (call (cdr f) as (cdr k)) (stuck t))))
+										(if (and f as k) (call (cdr f) as (cdr k) world es) (stuck t))))
 								(else (stuck t))))))))))

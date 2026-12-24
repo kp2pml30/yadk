@@ -1,0 +1,9 @@
+import "read.mm0";
+import "push.mm0";
+def lps_text__1 (X1: class): class = $ lps_read X1 $;
+theorem lps_text__1Eq (X1: class) (Y1: class): $ X1 = Y1 -> lps_text__1 X1 = lps_text__1 Y1 $;
+theorem lps_text__1Set (X1: class): $ ws_isSet X1 -> ws_isSet (lps_text__1 X1) $;
+def lps_text (X1: class): class = $ ws_if (sx_head (lps_text__1 X1) = sym_Some) (lps_push (sx_arg1 (lps_text__1 X1))) sx_None $;
+theorem lps_textEq (X1: class) (Y1: class): $ X1 = Y1 -> lps_text X1 = lps_text Y1 $;
+theorem lps_textSet (X1: class): $ ws_isSet X1 -> ws_isSet (lps_text X1) $;
+theorem lps_textTy (X1: class): $ sx_isList sxt_Nat X1 -> sx_isOption (sxt_List sxt_LBlock) (lps_text X1) $;

@@ -1,11 +1,11 @@
 # ya-elab -I . -I elab frontend/lisp/push/export/mm0.scm [--write]: each export unit's .mm0 against the one the export prints,
 # or written
 (import (owl toplevel) (ya sys) (bootstrap sx export mm0) (only (frontend lisp push datum) lisp-datum) (only (frontend lisp push read) lisp-read)
-	(only (frontend lisp push push) lisp-push))
+	(only (frontend lisp push push) lisp-push) (only (frontend lisp push text) lisp-text))
 
 (define units
 	(list (list "frontend/lisp/push/export/datum.mm0" (list lisp-datum "" '())) (list "frontend/lisp/push/export/read.mm0" (list lisp-read "" '()))
-		(list "frontend/lisp/push/export/push.mm0" (list lisp-push "" '()))))
+		(list "frontend/lisp/push/export/push.mm0" (list lisp-push "" '())) (list "frontend/lisp/push/export/text.mm0" (list lisp-text "" '()))))
 
 (define (main sys)
 	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))
