@@ -9,6 +9,7 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 ulimit -c 0
 fail() { echo "lower: $*" >&2; exit 1; }
+"$lisp" -I elab -I . frontend/lisp/tests/blocks.scm
 "$lisp" -I elab -I . frontend/lisp/tests/primitives.scm "$dir"
 chmod +x "$dir/text.elf"
 got=0
