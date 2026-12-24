@@ -11,7 +11,7 @@
 		(only (model amd64 mem sem) bkM-ne)
 		(only (backend amd64-baseline proof tac) by-op)
 		(only (backend amd64-baseline proof every) at-form)
-		(only (backend amd64-baseline proof bodyat) site-fits site-widths site-place site-end site-sizes site-below site-arms site-text site-regs world-labels world-octets)
+		(only (backend amd64-baseline proof bodyat) site-fits site-widths site-place site-end site-sizes site-below site-arms site-text site-regs world-labels world-quads)
 		(prefix (only (backend amd64-baseline proof branches) F) backend/amd64-baseline/proof/branches:)
 		(prefix (only (backend amd64-baseline proof lets) F) backend/amd64-baseline/proof/lets:))
 	(export F)
@@ -76,7 +76,7 @@
 			(s at-code " -> abj_fork V Ls (bl_test S F) " its-jump " U " set1 " W " set0 " (sx_arg2 Z) (sx_arg3 Z) Q E I")
 			(let* ((regs (site-regs 'anr)) (put (λ (k) `(sxn_syl3 bl_setTy ,regs ,(fst let-ty) (La1i (ax_mp ,(sxb-isnat k) sx_isPlace_pConst))))))
 				`(iand (iand (iand (iand ,(pth tail-ty 'anr 'anl) ,(put 1)) (iand ,(pth tail-ty 'anr 'anr) ,(put 0)))
-						(iand (iand ,(world-labels facts) ,(world-octets facts)) (iand ,(site-end 'anr) ,(site-below 'anr))))
+						(iand (iand ,(world-labels facts) ,(world-quads facts)) (iand ,(site-end 'anr) ,(site-below 'anr))))
 					(iand (iand (Lsyl anr abj_fuseArms) (iand (sylc abl_testIns ,regs ,(pth let-ty 'anr 'anl)) (La1i (ax_mp tru abg_fuseB))))
 						(iand ,(site-place 'anr) (mpbid (Lsyl abl_textEq abj_fuseCode) ,(site-text 'anr)))))))
 
