@@ -24,4 +24,6 @@
 (theorem F m25 ((bound x nat) (a (wff x)) (h #"a")) #"al x a" '(ax_gen x h))
 (tactic F m28 (λ (goal ctx args cert) (values 'h #f)))
 (theorem F m28 ((a b wff) (h #"a")) #"b" (proof (ax_mp (! ax_1 ?3 ?5) h)))
+(theorem F m29 ((bound x nat) (a wff) (h #"a")) #"al x a" `(!! ax_gen x ,(with-dummies () 'h)))
+(theorem F m30 ((bound x nat) (a wff) (h #"a")) #"al x a" `(!! ax_gen x ,(λ (a b c) a)))
 (define main (proof-main F))
