@@ -1,12 +1,12 @@
-# The forms of a program: an expression, and a definition
+# A definition whose value is no lambda, also as the first form behind a group of lambdas that is still open
 (define-library (frontend lisp push cases)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (bootstrap sx-compiler decode bridge) sxb-lit sxb-isnat)
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset)
+		(only (frontend lisp push over) over-classes)
 		(only (frontend lisp push ops) use-all)
 		(only (frontend lisp push ifs) size split-by)
 		(only (frontend lisp push opens) field mp* typed)
@@ -22,6 +22,9 @@
 		(define (is-set p) `(Lsyl sx_indSet ,p))
 		(define (nat-ty n) `(La1i ,(sxb-isnat n)))
 		(define nil '(La1i sx_isList_Nil))
+		(define nil-datum '(La1i sx_isLDatum_ldNil))
+		(define two-lit (sxb-lit 2))
+		(define name-set `(xSetP ,(tset 10) sxd_spSet))
 
 		# -- The value A, whose code is V, for both ways to make it
 		(def F local lchOp ((A S G K F class)) class #"lps_let (nat_inc F) (lps_simple A S G) (lcxCall F K)")
@@ -52,18 +55,18 @@
 
 		# -- The code of a form
 		(def F local lchBehind ((R L S O class)) class
-			(str "lps_code sx_lmForms R (sx_Cons L S) sx_Z (" (sxb-lit 1) ") (" (sxb-lit 2) ") O"))
-		(def F local lchBehindTyped ((R L S O class)) wff (str "lpcTyped R (sx_Cons L S) sx_Z (" (sxb-lit 1) ") (" (sxb-lit 2) ") O"))
+			(str "lps_code (sx_lmForms sx_False) R (sx_Cons L S) sx_Z (" (sxb-lit 1) ") (" two-lit ") O"))
+		(def F local lchBehindTyped ((R L S O class)) wff (str "lpcTyped R (sx_Cons L S) sx_Z (" (sxb-lit 1) ") (" two-lit ") O"))
 		(def F local lchKnow ((D S G K F N T B R L O V class)) wff
-			(str #"(lpcTyped D S G K F N /\ (lchBehindTyped R L S O /\ sx_isLCode V)) /\ lps_closure G F N (" (sxb-lit 1) ") (lchBehind R L S O) V = sx_lCode T B"))
+			#"(lpcTyped D S G K F N /\ (lchBehindTyped R L S O /\ sx_isLCode V)) /\ lps_closure G F N lcyOne (lchBehind R L S O) V = sx_lCode T B")
+		(define behind-ty
+			(apply mp* (ilist 'lps_codeTy '(La1i (ax_mp sx_isBool_False sx_isLMode_lmForms)) (map (λ (x) (field x (fst (snd 'anl)))) '(datum scope g k f n)))))
 		(theorem F lchCode ((D S G K F N T B R L O V class)) #"lchKnow D S G K F N T B R L O V -> lcyKnow D S G K F N T B (lchBehind R L S O) V"
-			(let ((split '(Lsyl lpvClosure anr)) (tys (map (λ (x) (field x (fst (snd 'anl)))) '(datum scope g k f n))))
+			(let ((split '(Lsyl lpvClosure anr)))
 				`(iand ,(fst 'anl)
-					(iand (iand (Lsyl lpvCode (iand ,(apply mp* (ilist 'lps_codeTy '(La1i sx_isLMode_lmForms) tys)) ,(fst (fst split))))
-							(Lsyl lpvCode (iand ,(snd (snd 'anl)) ,(snd (fst split)))))
-						,(snd split)))))
+					(iand (iand (Lsyl lpvCode (iand ,behind-ty ,(fst (fst split)))) (Lsyl lpvCode (iand ,(snd (snd 'anl)) ,(snd (fst split))))) ,(snd split)))))
 		(theorem F lchBehindGood ((R L S O class))
-			(str "(lchBehindTyped R L S O /\\ lpc_good R) /\\ lcyIsCode (lchBehind R L S O) -> lpc_forms R (sx_Cons L S) sx_Z (" (sxb-lit 1) ") (" (sxb-lit 2) ") O (sx_arg1 (lchBehind R L S O)) (sx_arg2 (lchBehind R L S O))")
+			(str "(lchBehindTyped R L S O /\\ lpc_good R) /\\ lcyIsCode (lchBehind R L S O) -> lpc_forms R (sx_Cons L S) sx_Z (" (sxb-lit 1) ") (" two-lit ") O (sx_arg1 (lchBehind R L S O)) (sx_arg2 (lchBehind R L S O))")
 			`(Lsyl lcoForms (iand ,(fst 'anl) (iand ,(snd 'anl) ,(fst 'anr)))))
 
 		# -- The numbers of the blocks: 2 are the form's own, then those of the value A, then those of the forms R
@@ -81,23 +84,20 @@
 					(iand (iand ,nat (iand (Lsyl ordIrrefl ,nat) ,(fst (snd nums)))) (iand ,(not-in (fst (snd (snd nums)))) ,(not-in (snd (snd (snd nums)))))))))
 
 		# -- The value and the forms behind it, for a frame L of 1 name
-		(define two-lit (sxb-lit 2))
 		(def F local lchGiven ((D S G K F N T B A R L V class)) wff
-			(str #"((lpcTyped D S G K F N /\ (sx_isLDatum A /\ sx_isLDatum R)) /\ (sx_isList (sxt_Option (sxt_List sxt_Nat)) L /\ ~ paLT (natv (lps_size D)) (pAdd u2 (pAdd (natv (lps_size A)) (natv (lps_size R)))))) /\ "
-				#"((lchWays V A S G K F N (lciFree N) /\ lps_closure G F N (" (sxb-lit 1) #") (lchBehind R L S (lchFrom A N)) V = sx_lCode T B) /\ (lpc_good A /\ lpc_good R))"))
+			(str #"((lpcTyped D S G K F N /\ (sx_isLDatum A /\ sx_isLDatum R)) /\ (lpn_isFrame L /\ ~ paLT (natv (lps_size D)) (pAdd u2 (pAdd (natv (lps_size A)) (natv (lps_size R)))))) /\ "
+				#"((lchWays V A S G K F N (lciFree N) /\ lps_closure G F N lcyOne (lchBehind R L S (lchFrom A N)) V = sx_lCode T B) /\ (lpc_good A /\ lpc_good R))"))
 		(define g-typed (fst (fst 'anl)))
 		(define g-a (fst (snd (fst 'anl))))
 		(define g-r (snd (snd (fst 'anl))))
-		(define g-data (snd (fst 'anl)))
 		(define (g-of x) (field x g-typed))
 		(define g-free `(Lsyl lciFreeTy ,(g-of 'n)))
 		(theorem F lchTypedOf ((D S G K F N T B A R L V class)) #"lchGiven D S G K F N T B A R L V -> lchTyped V A S G K F N (lciFree N)"
 			`(iand (iand ,(typed g-a (g-of 'scope) (g-of 'g) (g-of 'k) (g-of 'f) g-free) ,(g-of 'n)) ,(fst (fst 'anr))))
+		(define (typed-behind r l s free a)
+			(typed r (mp* 'sx_isList_Cons `(Lsyl sx_isList_el ,l) s) '(La1i sx_isNat_Z) (nat-ty 1) (nat-ty 2) (mp* 'nat_addTy free `(Lsyl lps_sizeTy ,a))))
 		(theorem F lchKnowOf ((D S G K F N T B A R L V class)) #"lchGiven D S G K F N T B A R L V -> lchKnow D S G K F N T B R L (lchFrom A N) V"
-			`(iand (iand ,g-typed
-					(iand ,(typed g-r (mp* 'sx_isList_Cons `(Lsyl sx_isList_el ,(fst (snd 'anl))) (g-of 'scope)) '(La1i sx_isNat_Z) (nat-ty 1) (nat-ty 2) (mp* 'nat_addTy g-free `(Lsyl lps_sizeTy ,g-a)))
-						(Lsyl lchCodeTy lchTypedOf)))
-				,(snd (fst 'anr))))
+			`(iand (iand ,g-typed (iand ,(typed-behind g-r (fst (snd 'anl)) (g-of 'scope) g-free g-a) (Lsyl lchCodeTy lchTypedOf))) ,(snd (fst 'anr))))
 		(define g-code '(Lsyl lchCode lchKnowOf))
 		(theorem F lchValueOf ((D S G K F N T B A R L V class) (bound e set)) #"lchGiven D S G K F N T B A R L V -> E. e lcxValueOf A S G K F (lciFree N) (sx_arg1 V) (sx_arg2 V) e"
 			`(Lsyl (!! lcxValueOut e) (Lsyl lchValue (iand (iand lchTypedOf ,(snd (fst (snd g-code)))) ,(fst (snd 'anr))))))
@@ -106,7 +106,7 @@
 		(theorem F lchBehindOut ((D S G K F N T B A R L V class) (bound h set)) #"lchGiven D S G K F N T B A R L V -> E. h lchBehindOf A R L S N h"
 			`(Lsyl (!! lcoFormsOut h) (Lsyl lchBehindGood (iand (iand ,(fst (snd (fst 'lchKnowOf))) ,(snd (snd 'anr))) ,(fst (fst (snd g-code)))))))
 		(theorem F lchForms ((D S G K F N T B A R L V class) (x e h set))
-			#"(lchGiven D S G K F N T B A R L V /\ (lcxValueOf A S G K F (lciFree N) (sx_arg1 V) (sx_arg2 V) e /\ lchBehindOf A R L S N h)) /\ (lcoScopes L (lcyQ x) S /\ lcoTops D S (lt_let x e h)) -> lpc_forms D S G K F N T B"
+			#"(lchGiven D S G K F N T B A R L V /\ (lcxValueOf A S G K F (lciFree N) (sx_arg1 V) (sx_arg2 V) e /\ lchBehindOf A R L S N h)) /\ (lcyFrame L x S /\ lcoTops D S (lt_let x e h)) -> lpc_forms D S G K F N T B"
 			(let* ((h (fst 'anl)) (of (λ (p) `(Lsyl ,p ,h))))
 				`(Lsyl lcyForms
 					(iand
@@ -115,145 +115,173 @@
 							(iand (iand ,(fst 'anr) ,(snd (snd (snd 'anl)))) ,(snd (fst (snd 'anl)))))
 						,(snd 'anr)))))
 
-		# -- An expression: its value has no name
-		(theorem F lchNoSymbol ((l set)) #"u1 = lp_sym l -> ~ u1 = lp_sym l" (proof (by decide)))
-		(theorem F lchNotZero ((x set)) #"x = u1 -> ~ x = mz" `(mtd (La1i ,(ne 1 0)) (exp ,(tr (sym 'anl) 'anr))))
-		(theorem F lchNoName ((x set)) #"x = u1 -> ~ lt_isSymbol x /\ ~ x = mz" `(iand (mtbird lnSymbolC (La1i (!! nexi l (ax_mp lchNoSymbol inot)))) lchNotZero))
-		(theorem F lchNoScopes ((S class) (bound m z set) (x set)) #"lpn_isScope S /\ x = u1 -> lcoScopes lpnFrame1 (lcyQ x) S"
-			`(!! iald m (!! iald z (iand
-				(exp (Lsyl (!! lpnScope1 w1 i1 j1) (anim1 (iand anl ,(fst '(Lsyl lchNoName anr))))))
-				(exp (Lsyl lpnSys1 (anim1 (iand anl ,(snd '(Lsyl lchNoName anr))))))))))
-		(theorem F lchLetC ((C W X Y E H class)) #"X = Y -> (sx_ind lt_formsRule (pr C (pr W (lt_let X E H))) <-> sx_ind lt_formsRule (pr C (pr W (lt_let Y E H))))" (proof (by congr)))
-		(theorem F lchRunTops ((A R S class) (e h set) (bound x set))
-			#"(((sx_isLDatum A /\ sx_isLDatum R) /\ lpn_isScope S) /\ x = u1) /\ (lcoMeans A S e /\ lcoTops R (sx_Cons lpnFrame1 S) h) -> lcoTops (sx_ldPair A R) S (lt_let x e h)"
-			(let* ((is-1 (snd (fst 'anl))) (data (fst (fst (fst 'anl))))
-					(binds (fst `(Lsyl (!! lpn_unnamed x m1 z1) (iand (iand ,(snd (fst (fst 'anl))) ,(fst `(Lsyl lchNoName ,is-1))) anr)))))
-				`(!! iald c1 (exp (mpbird (Lsyl lchLetC ,is-1)
-					(Lsyl (lctRunAt xSetS sxd_trSet sxd_trSet xSetS xSetS sxd_trSet)
-						(iand (iand (Lmpd anr (Lsyl lcoMeansSet ,(fst (snd 'anl)))) ,(mp* 'lpd_datumPair (fst data) (snd data)))
-							(Lsyl (lcoTopsAt xSetS) (iand ,(snd (snd 'anl)) ,binds)))))))))
-		(theorem F lchRunBy ((A R S G K F N T B V class)) #"lchGiven (sx_ldPair A R) S G K F N T B A R lpnFrame1 V -> lpc_forms (sx_ldPair A R) S G K F N T B"
-			`(!! opsUse x1 (La1i ,(tset 1))
-				,(open '(Lsyl (!! lchValueOf e1) anl)
-					(list '(e1)
-						(open `(Lsyl (!! lchBehindOut h1) ,(fst 'anl))
-							(list '(h1)
-								(let* ((given (fst (up 2))) (is-1 (snd (up 2))) (value (at 2 1)) (data `(Lsyl ,g-data ,given)) (scope `(Lsyl ,(g-of 'scope) ,given)))
-									`(Lsyl lchForms
-										(iand (iand ,given (iand ,value anr))
-											(iand (Lsyl (!! lchNoScopes m1 z1) (iand ,scope ,is-1))
-												(Lsyl (!! lchRunTops x1)
-													(iand (iand (iand ,data ,scope) ,is-1) (iand ,(fst (fst value)) ,(fst 'anr))))))))))))))
-
-		(theorem F lchBool ((A class)) #"sx_isLDatum A -> lps_simple__p A = sx_True \/ lps_simple__p A = sx_False" '(Lsyl sx_isBoolInv lps_simple__pTy))
-		(def F local lchRunKnow ((A R S G K F N T B class)) wff
-			#"(lpcTyped (sx_ldPair A R) S G K F N /\ (sx_isLDatum A /\ sx_isLDatum R)) /\ ((lps_way sx_lmForms A = sx_lyRun /\ lps_code sx_lmForms (sx_ldPair A R) S G K F N = sx_lCode T B) /\ (lpc_good A /\ lpc_good R))")
-		(define r-data (snd (fst 'anl)))
-		(define frame-ty '(La1i (ax_mp sx_isList_Nil (ax_mp (ax_mp sx_isOption_None sx_isOption_el) sx_isList_Cons))))
-		(theorem F lchRunSize ((A R class)) #"sx_isLDatum A /\ sx_isLDatum R -> ~ paLT (natv (lps_size (sx_ldPair A R))) (pAdd u2 (pAdd (natv (lps_size A)) (natv (lps_size R))))"
-			`(mtbid (Lsyl ordLtCongR ljPair) (Lsyl ordIrrefl ,(size (mp* 'sx_isLDatum_ldPair 'anl 'anr)))))
-		(define (run-given equation way)
-			(let* ((sets (map (λ (x) (is-set (field x (fst (fst 'anl))))) '(scope g k f n))) (a (fst r-data)) (r (snd r-data))
-					(eq (apply mp* (append (list equation '(La1i sx_lmForms_set) (is-set a) (is-set r)) sets
-									(list `(Lsyl sx_isLDatumSized ,(field 'datum (fst (fst 'anl)))) (fst (fst (snd 'anl))) 'anr)))))
-				`(Lsyl lchRunBy
-					(iand (iand ,(fst 'anl) (iand ,frame-ty (Lsyl lchRunSize ,r-data)))
-						(iand (iand (,way (iand anr ,refl)) ,(tr (sym eq) (snd (fst (snd 'anl))))) ,(snd (snd 'anl)))))))
-		(theorem F lchRun ((A R S G K F N T B class)) #"lchRunKnow A R S G K F N T B -> lpc_forms (sx_ldPair A R) S G K F N T B"
-			(cases* `(Lsyl lchBool ,(fst (snd (fst 'Lid)))) (run-given 'lpq_runOp 'orld) (run-given 'lpq_runThen 'orrd)))
-
-		# -- The name X of a definition, in the frame L for the forms behind it
+		# -- The name W, which is x, and the frame for the forms behind it
+		(theorem F lchBoundC ((S T W V class)) #"W = V -> ((lwiWord W -> (lps_place W S sx_Z = sx_lpNone <-> ~ lpn_name W e. T)) <-> (lwiWord V -> (lps_place V S sx_Z = sx_lpNone <-> ~ lpn_name V e. T)))"
+			(proof (by congr)))
+		(theorem F lchBoundSet ((S T class) (w set)) #"lpn_binds S T -> lwiWord w -> (lps_place w S sx_Z = sx_lpNone <-> ~ lpn_name w e. T)" (use-all '(w1) '(w) 'lchBoundC))
+		(theorem F lchBoundAt ((S T W class)) #"lpn_binds S T /\ lwiWord W -> (lps_place W S sx_Z = sx_lpNone <-> ~ lpn_name W e. T)"
+			`(Lmpd anr (!! opsUse w1 (Lsyl sx_indSet anr) (mpbid (Lsyl lchBoundC anr) (Lsyl lchBoundSet ,(fst 'anl))))))
+		(def F local lchNew ((W S L class)) wff #"(lwiWord W /\ (lpn_isScope S /\ lpn_isFrame L)) /\ lps_new__p W S L = sx_True")
+		(theorem F lchUntaken ((W S L C class) (x set)) #"(lchNew W S L /\ x = lpn_name W) /\ lpn_binds S C -> ~ x e. lt_taken C"
+			(let* ((new (fst 'anl)) (facts `(Lsyl lpn_new ,new)) (never (λ (p) `(sylc absurd ,(downs 2 p) (sylc xElL ,(downs 2 (snd 'anl)) anr)))))
+				`(Lsyl inot (exp
+					,(cases* '(Lsyl (bi1i (lnBothAt xSetS)) anr)
+						(never `(mpbid (Lsyl lchBoundAt (iand anr ,(fst (fst new)))) ,(fst (snd facts))))
+						(never (snd (fst facts))))))))
 		(def F local lchBind ((L S X C class)) wff #"lpn_binds S C -> lpn_binds (sx_Cons L S) (lt_add C X)")
 		(def F local lchBinds ((L S X class) (dummy c set)) wff #"A. c lchBind L S X c")
 		(theorem F lchBindC ((L S X C E class)) #"C = E -> (lchBind L S X C <-> lchBind L S X E)" (proof (by congr)))
 		(theorem F lchBindsAt ((L S X class) (c set)) #"lchBinds L S X -> lchBind L S X c" (use-all '(c1) '(c) 'lchBindC))
-		(def F local lchNamed ((X L S E class)) wff #"(lt_free E /\ lpd_datum X = E) /\ (lcoScopes L (lcyQ E) S /\ lchBinds L S E)")
-		(theorem F lchScopesC ((L S Q P class)) #"Q = P -> (lcoScopes L Q S <-> lcoScopes L P S)" (proof (by congr)))
-		(theorem F lchBothC ((S C T R class)) #"T = R -> (lpn_binds S (lt_both C T) <-> lpn_binds S (lt_both C R))" (proof (by congr)))
-		(define name-set `(xSetP ,(tset 10) sxd_spSet))
-		(theorem F lchBothAdd ((L C X class)) #"lpn_binds L (lt_both C (lt_add mz X)) -> lpn_binds L (lt_add C X)"
-			`(!! lpnBindsC w1
-				(bitr (lnBothAt ,name-set)
-					(bitr (oreq2i (bitr (lnAddAt ,name-set) (ibii (eori (sylc absurd (La1i lnNot0) Lid) Lid) orr))) (ax_mp (lnAddAt ,name-set) bicom)))))
-		(define one-data (mp* 'sx_isLDatum_ldPair (fst 'anl) '(La1i sx_isLDatum_ldNil)))
-		(theorem F lchNameOf ((X L S class) (bound x set))
-			#"(sx_isLDatum X /\ lpn_isScope S) /\ lps_names (sx_ldPair X sx_ldNil) sx_Nil = sx_Some L -> E. x lchNamed X L S x"
-			(open `(Lsyl (!! lcuNamesOut w1 k1) (Lsyl lcuNames (iand ,one-data anr)))
-				(list '(w1 k1)
-					(open `(Lsyl (!! lcoParams q1 t1) (iand ,(down one-data) ,(snd 'anl)))
-						(list '(q1 t1)
-							(let* ((named (at 3 1)) (params (at 3 2)) (h (up 3)) (data (fst (fst h))) (word (fst (snd named)))
-									(name (tr `(Lsyl lcuNameOf (iand ,(fst (fst named)) ,(fst word))) (sym 'anr)))
-									(free `(mpbird (Lsyl lpmFreeC anr) ,(snd word)))
-									(one (tr (mp* 'lpd_datumPair data '(La1i sx_isLDatum_ldNil)) (mp* 'lpnPairC name '(La1i lpd_datumNil))))
-									(is `(Lsyl (lctOneIsAt xSetS sxd_trSet xSetS xSetS) (iand (iand ,free ,one) ,(fst (fst params)))))
-									(frames `(Lsyl lcoFramesAt (iand ,(snd params) ,(snd (fst h))))))
-								`(!! xPut x ,name-set
-									(iand (iand ,free ,name)
-										(iand (mpbid (Lsyl lchScopesC ,(fst is)) ,(snd frames))
-											(!! iald c1 (exp (Lsyl lchBothAdd
-												(mpbid (Lsyl lchBothC ,(down (snd is))) (Lmpd anr (Lsyl lcoBindsAt ,(down (fst frames)))))))))))))))))
+		(theorem F lchBindNameC ((L S X Y C class)) #"X = Y -> (lchBind L S X C <-> lchBind L S Y C)" (proof (by congr)))
+		(theorem F lchFrameC ((L S X Y class)) #"X = Y -> (lcyFrame L X S <-> lcyFrame L Y S)" (proof (by congr)))
+		(theorem F lchFreeC ((X Y class)) #"X = Y -> (lt_free X <-> lt_free Y)" (proof (by congr)))
+		(def F local lchNamed ((W S L X class)) wff #"((lchNew W S L /\ X = lpn_name W) /\ lt_free X) /\ (lcyFrame (sx_Cons W sx_Nil) X S /\ lchBinds (sx_Cons W sx_Nil) S X)")
+		(theorem F lchNameOf ((W S L class) (x set)) #"lchNew W S L /\ x = lpn_name W -> lchNamed W S L x"
+			(let ((one (λ (names) `(Lsyl (! lpn_one W S ,names m1 z1) (iand ,(fst (fst 'anl)) ,(fst (snd (fst 'anl))))))))
+				`(iand (iand Lid (mpbird (Lsyl lchFreeC anr) ,(fst (fst '(Lsyl lpn_new anl)))))
+					(iand (mpbird (Lsyl lchFrameC anr) (iand ,(fst (fst (one 'mz))) ,(snd (one 'mz))))
+						(!! iald c1 (mpbird (Lsyl lchBindNameC anr) ,(snd (fst (one 'c1)))))))))
 
-		# -- A definition whose value is no lambda
-		(define (define-datum h parts r word name)
-			(tr (mp* 'lpd_datumPair h r)
-				(mp* 'lpnPairC
-					(tr `(Lsyl lclShape (iand ,parts (mpbid ,(fst (snd (snd (snd `(Lsyl lpn_word ,(fst parts)))))) ,word))) (mp* 'lchTailC (mp* 'lpnPairC name refl)))
-					refl)))
+		# -- The datum of a definition, which begins no group
+		(def F local lchOf ((H W E R class)) class #"sx_ldPair (lclOf H (sx_ldSym W) E) R")
+		(def F local lchParts ((H W E R class)) wff #"(sx_isLDatum H /\ (lwiWord W /\ sx_isLDatum E)) /\ sx_isLDatum R")
+		(define (sym-ty p) (mp* 'sx_isLDatum_ldSym p))
+		(define parts-3 `(iand ,(fst 'anl) (iand ,(sym-ty (fst (snd 'anl))) ,(snd (snd 'anl)))))
+		(theorem F lchParts3 ((H W E R class)) #"lchParts H W E R -> lclParts3 H (sx_ldSym W) E" parts-3)
+		(define (form-ty p) (mp* 'sx_isLDatum_ldPair (fst p) (mp* 'sx_isLDatum_ldPair (fst (snd p)) (mp* 'sx_isLDatum_ldPair (snd (snd p)) nil-datum))))
 		(theorem F lchTailC ((A B C class)) #"B = C -> lm_pair A B = lm_pair A C" '(Lmpd Lid (Lmpd (La1i mEqId) (La1i lpnPairC))))
-		(define parts-ty (λ (p) (mp* 'sx_isLDatum_ldPair (fst p) (mp* 'sx_isLDatum_ldPair (fst (snd p)) (mp* 'sx_isLDatum_ldPair (snd (snd p)) '(La1i sx_isLDatum_ldNil))))))
-		(theorem F lchDefDatum ((H X E R W class))
-			#"((lclParts3 H X E /\ sx_isLDatum R) /\ lps_word H = sx_lwDefine) /\ lpd_datum X = W -> lpd_datum (sx_ldPair (lclOf H X E) R) = lm_pair (lt_l3 lt_define W (lpd_datum E)) (lpd_datum R)"
-			(let ((parts (fst (fst 'anl))))
-				(define-datum (parts-ty parts) parts (snd (fst 'anl)) (snd 'anl) 'anr)))
-		(theorem F lchDefTops ((H X E R L S class) (e h x set))
-			#"(((lclParts3 H X E /\ sx_isLDatum R) /\ lps_word H = sx_lwDefine) /\ lchNamed X L S x) /\ ((lcoMeans E S e /\ ~ lt_isLam e) /\ lcoTops R (sx_Cons L S) h) -> lcoTops (sx_ldPair (lclOf H X E) R) S (lt_let x e h)"
-			(let* ((named (snd (fst 'anl))) (value (fst (snd 'anl))))
+		(def F local lchDefines ((H E class)) wff #"lps_define__p H = sx_True /\ ~ lps_lambda__p E = sx_True")
+		(theorem F lchDatum ((H W E R X class))
+			#"(lchParts H W E R /\ lps_define__p H = sx_True) /\ X = lpn_name W -> lpd_datum (lchOf H W E R) = lm_pair (lt_l3 lt_define X (lpd_datum E)) (lpd_datum R)"
+			(let* ((parts `(Lsyl lchParts3 ,(fst 'anl))) (h (fst parts)))
+				(tr (mp* 'lpd_datumPair (form-ty parts) (snd (fst 'anl)))
+					(mp* 'lpnPairC
+						(tr `(Lsyl lclShape (iand ,parts (mpbid ,(fst `(Lsyl lpn_defines ,h)) ,(snd 'anl))))
+							(mp* 'lchTailC (mp* 'lpnPairC (tr `(Lsyl lpd_datumSym ,(fst (snd (fst (fst 'anl))))) (sym 'anr)) refl)))
+						refl))))
+		(define no-start #"w = lm_pair (lt_l3 lt_define n a) d /\ ~ lt_isLambda a -> ~ loStarts w")
+		(theorem F lchStartsOut ((G class) (bound t x b e set)) #"loStarts G -> E. t E. x E. b E. e (G = lm_pair t e /\ (t = lt_l3 lt_define x b /\ lt_isLambda b))" 'Lid)
+		(theorem F lchSameValue ((n a d w t x b e set)) #"w = lm_pair (lt_l3 lt_define n a) d /\ (w = lm_pair t e /\ (t = lt_l3 lt_define x b /\ lt_isLambda b)) -> lt_isLambda a"
+			(proof (by decide lt_isLambda (same lctLambdaC))))
+		(theorem F lchNoStart ((n a d w set)) no-start
+			`(mtd anr (exp ,(open '(Lsyl (!! lchStartsOut t1 x1 b1 e1) anr) (list '(t1 x1 b1 e1) `(Lsyl lchSameValue (iand ,(down '(Lsyl anl anl)) anr)))))))
+		(define F (fold (over-classes '()) F (list (list 'lchNoStart '(n a d w) no-start))))
+		(theorem F lchDefNoStart ((H W E R class)) #"lchParts H W E R /\ lchDefines H E -> ~ loStarts (lpd_datum (lchOf H W E R))"
+			`(Lsyl (lchNoStartAt ,name-set sxd_trSet sxd_trSet sxd_trSet)
+				(iand (Lsyl lchDatum (iand (iand anl ,(fst 'anr)) ,refl)) (mpbid (Lsyl noteq ,(snd `(Lsyl lpn_defines ,(snd (snd (fst 'anl)))))) ,(snd 'anr)))))
+		(theorem F lchDefTops ((H W E R S L class) (e h x set))
+			#"((lchParts H W E R /\ lchDefines H E) /\ lchNamed W S L x) /\ (lcoMeans E S e /\ lcoTops R (sx_Cons (sx_Cons W sx_Nil) S) h) -> lcoTops (lchOf H W E R) S (lt_let x e h)"
+			(let* ((known (fst 'anl)) (named (snd 'anl)) (def (snd known)) (new (fst (fst named))))
 				`(!! iald c1 (exp
 					(Lsyl (lctDefAt xSetS xSetS sxd_trSet sxd_trSet xSetS xSetS sxd_trSet)
-						(iand (iand (iand ,(fst (fst named)) (iand (Lmpd anr (Lsyl lcoMeansSet ,(fst value))) ,(snd value)))
-								(Lsyl lchDefDatum (iand ,(fst (fst 'anl)) ,(snd (fst named)))))
-							(Lsyl (lcoTopsAt (lnAddSet xSetS xSetS)) (iand ,(snd (snd 'anl)) (Lmpd anr (Lsyl lchBindsAt ,(snd (snd named))))))))))))
+						(iand
+							(iand
+								(iand (iand ,(down (snd (fst named))) (Lsyl lchUntaken (iand ,(down new) anr)))
+									(iand (Lmpd anr (Lsyl lcoMeansSet ,(fst (snd 'anl)))) (mpbid (Lsyl noteq ,(snd `(Lsyl lpn_defines ,(snd (snd (fst (fst (down known)))))))) ,(snd (down def)))))
+								(Lsyl lchDatum (iand (iand ,(fst (down known)) ,(fst (down def))) ,(snd (down new)))))
+							(Lsyl (lcoTopsAt (lnAddSet xSetS xSetS)) (iand ,(snd (snd 'anl)) (Lmpd anr (Lsyl lchBindsAt ,(snd (snd (down named)))))))))))))
+
+		# -- The case, for each environment G and the names from F on
 		(theorem F lchDefNums ((H X E R Y Z class))
 			#"((pNat H /\ pNat X) /\ (pNat E /\ pNat R)) /\ (Z = pAdd u2 (pAdd H (pAdd u2 (pAdd X (pAdd u2 (pAdd E u1))))) /\ Y = pAdd u2 (pAdd Z R)) -> ~ paLT Y (pAdd u2 (pAdd E R))"
 			(proof (by lia :cert ((1 -1) (0 -1)))))
 		(theorem F lchDefSize ((H X E R class)) #"lclParts3 H X E /\ sx_isLDatum R -> ~ paLT (natv (lps_size (sx_ldPair (lclOf H X E) R))) (pAdd u2 (pAdd (natv (lps_size E)) (natv (lps_size R))))"
 			`(Lsyl lchDefNums
 				(iand (iand (iand ,(size (fst 'anl)) ,(size (fst (snd 'anl)))) (iand ,(size (snd (snd 'anl))) ,(size 'anr)))
-					(iand (Lsyl lclSize anl) (Lsyl ljPair (iand ,(parts-ty 'anl) anr))))))
-		(def F local lchDefKnow ((H X E R S G K F N T B L class)) wff
-			(str #"((lpcTyped (sx_ldPair (lclOf H X E) R) S G K F N /\ (lclParts3 H X E /\ sx_isLDatum R)) /\ ((lps_word H = sx_lwDefine /\ ~ lpc_isLambda E) /\ lps_names (sx_ldPair X sx_ldNil) sx_Nil = sx_Some L)) /\ "
-				#"((lps_way sx_lmForms (lclOf H X E) = sx_lyDefine /\ lps_code sx_lmForms (sx_ldPair (lclOf H X E) R) S G K F N = sx_lCode T B) /\ (lpc_good E /\ lpc_good R))"))
+					(iand (Lsyl lclSize anl) (Lsyl ljPair (iand ,(form-ty 'anl) anr))))))
+		(def F local lchDefKnow ((H W E R S G K F N class)) wff
+			#"((lpcTyped (lchOf H W E R) S G K F N /\ lchParts H W E R) /\ (lchDefines H E /\ lps_new__p W S sx_Nil = sx_True)) /\ (lpc_good E /\ lpc_good R)")
 		(define d-typed (fst (fst 'anl)))
 		(define d-parts (snd (fst 'anl)))
-		(define d-name (snd (snd 'anl)))
-		(define d-x (fst (snd (fst d-parts))))
+		(define d-word (fst (snd (fst d-parts))))
 		(define d-e (snd (snd (fst d-parts))))
-		(define d-frame `(Lsyl lcoNames (iand ,(mp* 'sx_isLDatum_ldPair d-x '(La1i sx_isLDatum_ldNil)) ,d-name)))
-		(theorem F lchDefBy ((H X E R S G K F N T B L V class))
-			#"lchDefKnow H X E R S G K F N T B L /\ lchGiven (sx_ldPair (lclOf H X E) R) S G K F N T B E R L V -> lpc_forms (sx_ldPair (lclOf H X E) R) S G K F N T B"
-			(open `(Lsyl (!! lchNameOf x1) (Lsyl (iand (iand ,d-x ,(field 'scope d-typed)) ,d-name) anl))
-				(list '(x1)
-					(open '(Lsyl (!! lchValueOf e1) (Lsyl anr anl))
+		(define d-r (snd d-parts))
+		(define d-frame (mp* 'sx_isList_Cons `(Lsyl sx_isList_el ,d-word) nil))
+		(define d-new `(iand (iand ,d-word (iand ,(field 'scope d-typed) ,nil)) ,(snd (snd 'anl))))
+		(theorem F lchDefBy ((H W E R S G K F N T B V class))
+			#"lchDefKnow H W E R S G K F N /\ (lchWays V E S G K F N (lciFree N) /\ lps_closure G F N lcyOne (lchBehind R (sx_Cons W sx_Nil) S (lchFrom E N)) V = sx_lCode T B) -> lpc_forms (lchOf H W E R) S G K F N T B"
+			(let* ((of (λ (p) `(Lsyl ,p anl)))
+					(given `(iand
+								(iand (iand ,(of d-typed) (iand ,(of d-e) ,(of d-r))) (iand ,(of d-frame) (Lsyl lchDefSize (iand (Lsyl lchParts3 ,(of d-parts)) ,(of d-r)))))
+								(iand anr ,(of 'anr)))))
+				`(!! opsUse x1 (La1i ,name-set)
+					,(open `(Lsyl (!! lchValueOf e1) ,(down given))
 						(list '(e1)
-							(open `(Lsyl (!! lchBehindOut h1) ,(snd (up 2)))
+							(open `(Lsyl (!! lchBehindOut h1) ,(downs 2 given))
 								(list '(h1)
-									(let* ((know (fst (up 3))) (given (snd (up 3))) (named (at 3 1)) (value (at 3 2)) (means (fst value)))
+									(let* ((h (fst (up 2))) (know (fst h)) (value (at 2 1)) (named `(Lsyl lchNameOf (iand (Lsyl ,d-new ,know) ,(snd (up 2))))))
 										`(Lsyl lchForms
-											(iand (iand ,given (iand ,value anr))
+											(iand (iand (Lsyl ,given ,h) (iand ,value anr))
 												(iand ,(fst (snd named))
 													(Lsyl lchDefTops
-														(iand (iand (iand (Lsyl ,d-parts ,know) (Lsyl ,(fst (fst (snd 'anl))) ,know)) ,named)
-															(iand (iand ,(fst means) (mtd (Lsyl ,(snd (fst (snd 'anl))) ,know) ,(snd means))) ,(fst 'anr)))))))))))))))
-		(define (def-given equation way)
-			(let* ((at (λ (p) `(Lsyl ,p anl))) (set (λ (p) (is-set (at p))))
-					(eq (apply mp* (append (list equation '(La1i sx_lmForms_set)) (map set (list (fst (fst d-parts)) d-x d-e (snd d-parts) d-frame))
-									(map (λ (x) (set (field x d-typed))) '(scope g k f n))
-									(list `(Lsyl sx_isLDatumSized ,(at (field 'datum d-typed))) (at (fst (fst 'anr))) (at d-name) 'anr)))))
-				`(Lsyl lchDefBy
-					(iand anl
-						(iand (iand (iand ,(at d-typed) (iand ,(at d-e) ,(at (snd d-parts)))) (iand ,(at d-frame) (Lsyl lchDefSize ,(at d-parts))))
-							(iand (iand (,way (iand anr ,refl)) ,(tr (sym eq) (at (snd (fst 'anr))))) ,(at (snd 'anr))))))))
-		(theorem F lchDef ((H X E R S G K F N T B L class)) #"lchDefKnow H X E R S G K F N T B L -> lpc_forms (sx_ldPair (lclOf H X E) R) S G K F N T B"
-			(cases* `(Lsyl lchBool ,d-e) (def-given 'lpq_defineOp 'orld) (def-given 'lpq_defineThen 'orrd)))
-		))
+														(iand (iand (iand (Lsyl ,d-parts ,know) (Lsyl ,(fst (snd 'anl)) ,know)) ,named)
+															(iand ,(fst value) ,(fst 'anr)))))))))))))))
+		(theorem F lchBool ((A class)) #"sx_isLDatum A -> lps_simple__p A = sx_True \/ lps_simple__p A = sx_False" '(Lsyl sx_isBoolInv lps_simple__pTy))
+		(def F local lchCased ((M I H W E R S G K F N C class)) wff
+			#"lps_way M (lclOf H (sx_ldSym W) E) = sx_lyDefine I /\ lps_code M (lchOf H W E R) S G K F N = C")
+		# what the code is by the equation NAME, for the mode with the set MODE and 1 kind of the value
+		(define (eq-of name mode)
+			(let* ((at (λ (p) `(Lsyl ,p (Lsyl anl anl)))) (set (λ (p) (is-set (at p)))))
+				(tr (sym (apply mp* (append (list name `(La1i ,mode)) (map set (list (fst (fst d-parts)) d-word d-e d-r))
+										(map (λ (x) (set (field x d-typed))) '(scope g k f n))
+										(list `(Lsyl sx_isLDatumSized ,(at (field 'datum d-typed))) (fst (snd 'anl)) (at (snd (snd 'anl))) 'anr))))
+					(snd (snd 'anl)))))
+		(define mode-out '(ax_mp sx_False_set sx_lmForms_set))
+		(define mode-in '(ax_mp sx_True_set sx_lmForms_set))
+		(theorem F lchDef ((H W E R S G K F N T B class))
+			#"lchDefKnow H W E R S G K F N /\ lchCased (sx_lmForms sx_False) sx_False H W E R S G K F N (sx_lCode T B) -> lpc_forms (lchOf H W E R) S G K F N T B"
+			(let ((by (λ (name way) `(Lsyl lchDefBy (iand ,(fst 'anl) (iand (,way (iand anr ,refl)) ,(eq-of name mode-out)))))))
+				(cases* `(Lsyl lchBool (Lsyl ,d-e anl)) (by 'lpq_defineOp 'orld) (by 'lpq_defineThen 'orrd))))
+
+		# -- Forms that do not go on with a lambda, behind a group that is open: it gets no other lambda, F is its environment
+		(theorem F lchLater ((D S class) (e set)) #"lcoTops D S e -> lcoLaters S lm_nil (lpd_datum D) mz e"
+			`(!! iald c1 (exp (iand (La1i (ax_mp mEqId (lpmNoneAt xSetS ,(tset '(0 . 0))))) (Lmpd anr (Lsyl lcoTopsSet anl))))))
+		(theorem F lchHasNone ((U D N Z class) (bound m set)) #"lcoHas U sx_Nil D N sx_Nil mz Z"
+			`(!! ax_gen m (La1i (ax_mp (!! lckGroupNil w1 j1 i1 m1 c1) (bi2i (ax_mp lpd_lamsNil lcuGroupC))))))
+		(theorem F lchJoinAll ((D S K F N V B class) (e set) (bound z set)) #"lcoAll D S F K (nat_inc F) N V B e -> lcoJoinAll sx_Nil D S K F N sx_Nil V B mz e"
+			`(!! iald z
+				,(open '(Lsyl lcoAllSet Lid)
+					(list '(u1) `(Lsyl (lcoJoinDoesIn xSetS) (iand (iand ,(fst 'anr) (La1i (!! lchHasNone m1))) ,(snd 'anr)))))))
+		(theorem F lchNoKeysOf ((bound b w set)) #"lpn_keys sx_Nil mz /\ A. b (b ec. lt_names mz -> E. w (sx_isList sxt_Nat w /\ b = lpn_name w))"
+			'(iani (!! lckKeysNil w) (!! ax_gen b (Lsyl (ax_mp (lnNames0 xSetS) absurd) sx_elOf))))
+		(theorem F lchNoKeys ((bound b w set)) #"lpc_keys sx_Nil mz" '(ax_mp (!! lchNoKeysOf b w) Lid))
+		(theorem F lchJoined ((D S K F N V B class)) #"~ loStarts (lpd_datum D) /\ lpc_forms D S F K (nat_inc F) N V B -> lpc_joined sx_Nil D S K F N sx_Nil V B"
+			(open '(Lsyl (!! lcoFormsOut e1) anr)
+				(list '(e1)
+					`(Lsyl (lcoJoinIn ,(tset '(0 . 0)) sxd_trSet (xSetN pZeroNat) xSetS)
+						(iand
+							(iand (iand (Lsyl (lctNoneAt sxd_trSet) ,(fst 'anl)) (La1i (!! lchNoKeys b1 w1))) (Lsyl lchLater ,(fst 'anr)))
+							(Lsyl (!! lchJoinAll z1) ,(snd 'anr)))))))
+		(def F local lchNoLams () class #"sx_lLams sx_Nil sx_Nil")
+		(theorem F lchInC ((H D S G K F N T B A C class)) #"T = A /\ B = C -> (lpc_formsIn H D S G K F N T B <-> lpc_formsIn H D S G K F N A C)" (proof (by congr)))
+		(theorem F lchOpen ((D S G K F N T B C class))
+			(str #"((lpcTyped D S G K F N /\ ~ loStarts (lpd_datum D)) /\ (sx_isLCode C /\ lps_group G F lchNoLams C = sx_lCode T B)) /\ "
+				#"(lcyIsCode C -> lpc_forms D S F K (nat_inc F) N (sx_arg1 C) (sx_arg2 C)) -> lpc_formsIn sx_Nil D S G K F N T B")
+			(let* ((split `(Lsyl lpvGroup ,(snd (snd 'anl)))) (code `(Lsyl lpvCode (iand ,(fst (snd 'anl)) ,(snd (fst split))))))
+				`(mpbird
+					(Lsyl lchInC (iand
+						,(tr (fst (snd split)) (mp* 'sx_ltLet_eq refl (mp* 'sx_loRec_eq '(La1i sx_arg1Node) refl) refl))
+						,(tr (snd (snd split)) (tr (mp* 'list_appendEq '(La1i sx_arg2Node) refl) `(Lsyl abs_appNilT ,(is-set (snd (snd code))))))))
+					(Lsyl lcoInIn (iand (iand (La1i sx_Nil_set) ,(is-set (fst (snd code))))
+						(iand ,refl (Lsyl lchJoined (iand ,(snd (fst 'anl)) (Lmpd ,code anr)))))))))
+		(theorem F lchDefEnv ((H W E R S G K F N class)) #"lchDefKnow H W E R S G K F N -> lchDefKnow H W E R S F K (nat_inc F) N"
+			`(iand (iand (iand ,(typed (field 'datum d-typed) (field 'scope d-typed) (field 'f d-typed) (field 'k d-typed) `(Lsyl nat_incTy ,(field 'f d-typed)) (field 'n d-typed)) ,d-parts) ,(snd 'anl)) anr))
+		(def F local lchInCode ((W E R S F N V class)) class #"lps_closure F (nat_inc F) N lcyOne (lchBehind R (sx_Cons W sx_Nil) S (lchFrom E N)) V")
+		(theorem F lchInCodeTy ((H W E R S G K F N V class)) #"lchDefKnow H W E R S G K F N /\ lchWays V E S F K (nat_inc F) N (lciFree N) -> sx_isLCode (lchInCode W E R S F N V)"
+			(let* ((of (λ (p) `(Lsyl ,p (Lsyl lchDefEnv anl)))) (get (λ (x) (of (field x d-typed)))) (free `(Lsyl lciFreeTy ,(get 'n)))
+					(behind `(Lsyl ,(typed-behind d-r d-frame (field 'scope d-typed) `(Lsyl lciFreeTy ,(field 'n d-typed)) d-e) (Lsyl lchDefEnv anl))))
+				(mp* 'lps_closureTy (get 'g) (get 'f) (get 'n) '(La1i lcyOneTy)
+					(apply mp* (ilist 'lps_codeTy '(La1i (ax_mp sx_isBool_False sx_isLMode_lmForms)) (map (λ (x) (field x behind)) '(datum scope g k f n))))
+					`(Lsyl lchCodeTy (iand (iand ,(typed (of d-e) (get 'scope) (get 'g) (get 'k) (get 'f) free) ,(get 'n)) anr)))))
+		(theorem F lchDefIn ((H W E R S G K F N T B class))
+			#"lchDefKnow H W E R S G K F N /\ lchCased (sx_lmForms sx_True) sx_True H W E R S G K F N (sx_lCode T B) -> lpc_formsIn sx_Nil (lchOf H W E R) S G K F N T B"
+			(let ((by
+						(λ (name way)
+							(let ((ways `(,way (iand anr ,refl))))
+								`(Lsyl lchOpen
+									(iand
+										(iand
+											(iand (Lsyl ,d-typed (Lsyl anl anl)) (Lsyl lchDefNoStart (iand (Lsyl ,d-parts (Lsyl anl anl)) (Lsyl ,(fst (snd 'anl)) (Lsyl anl anl)))))
+											(iand (Lsyl lchInCodeTy (iand ,(fst 'anl) ,ways)) ,(eq-of name mode-in)))
+										(exp (Lsyl lchDefBy (iand (Lsyl lchDefEnv ,(down (fst 'anl))) (iand ,(down ways) ,(fst 'anr)))))))))))
+				(cases* `(Lsyl lchBool (Lsyl ,d-e anl)) (by 'lpq_defineInOp 'orld) (by 'lpq_defineInThen 'orrd))))))
