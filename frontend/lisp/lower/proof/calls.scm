@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(frontend sx baseline proof tac)
-		(only (frontend lisp source primitives) flat)
+		(only (frontend lisp source machine) flat)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (frontend lisp source linux) F) frontend/lisp/source/linux:)
 		(prefix (only (frontend sx baseline proof run) F) frontend/sx/baseline/proof/run:))

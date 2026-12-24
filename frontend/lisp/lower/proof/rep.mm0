@@ -34,7 +34,8 @@ def lz_isArgs (N: class): class = $ lz_heap (Tb1 u4) N $;
 def lz_isGroup: class = $ lz_heap (Tb1 (Tb1 u2)) mz $;
 def lz_isCont: class = $ lz_heap (Tb1 (Tb0 (Tb1 u1))) mz $;
 --| The 5 relations, as the members of 1 inductive class: `X` is the value `V`; the environment `G`; the continuation `K`; its slots from
---| `P` on are the values of the list `A`; what the map `D` has for the names from `P` on, each in the slot of its number
+--| `P` on are the values of the list `A`; what the map `D` has for the names from `P` on, each in the slot of its number. Name 0 of a
+--| continuation is the value that comes back: `ll_frame` saves none there, and `ll_resume` would replace it
 def lz_mValue (X V: class): class = $ pr mz (pr X V) $;
 def lz_mEnv (X G: class): class = $ pr u1 (pr X G) $;
 def lz_mCont (X K: class): class = $ pr u2 (pr X K) $;

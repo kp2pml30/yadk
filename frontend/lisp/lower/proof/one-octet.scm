@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
-		(only (frontend lisp source primitives) flat)
+		(only (frontend lisp source machine) flat)
 		(only (frontend sx text terms) nth-or)
 		(frontend sx baseline proof tac)
 		(frontend sx baseline proof exec)
