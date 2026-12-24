@@ -5,6 +5,12 @@ def lz_free (N: class): class = $ pAdd N (Tb1 u1) $;
 def lz_keeps (G E N: class) (.x .v: set): wff = $ A. x A. v (paLT x N /\ skv_is G (lz_free x) v -> skv_is E (lz_free x) v) $;
 theorem lz_keepsAll (G N: class): $ lz_keeps G G N $;
 theorem lz_keepsSet (G E N K W: class): $ (pNat N /\ ~ paLT K (lz_free N)) /\ lz_keeps G E N -> lz_keeps G (yb_set E K W) N $;
+--| `S` maps the names below `N` to the types that they have in the program
+def lz_typed (S G N: class) (.x .t .v: set): wff = $ A. x (paLT x N -> E. t E. v (skv_is S x t /\ skv_is G (lz_free x) (pr t v))) /\
+  A. x A. t (pr x t e. S -> paLT x N) $;
+theorem lz_typedKeep (S G E N: class): $ lz_keeps G E N /\ lz_typed S G N -> lz_typed S E N $;
+theorem lz_typedMore (S G E N T V: class) (hT: $ xSet T $) (hV: $ xSet V $):
+  $ (pNat N /\ lz_keeps G E N) /\ (lz_typed S G N /\ skv_is E (lz_free N) (pr T V)) -> lz_typed (yb_set S N T) E (ms N) $;
 --| The program has at the name `X` the value `V` of the type `T`
 def lz_nameIs (Y C H G X T V: class) (.z: set): wff = $
   (T = yb_bv u1 /\ skv_is G (lz_free X) (pr T V)) \/ E. z (skv_is G (lz_free X) (pr yo_any z) /\

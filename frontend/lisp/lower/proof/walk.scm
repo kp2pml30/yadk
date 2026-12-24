@@ -71,21 +71,21 @@
 
 		# -- The frames
 		(define (finds-at h m z e d g o f v)
-			(str "(lz_world U Y C L " h " " m " " z " /\\ (lz_named Y C " h " " d " N " e " /\\ skv_is " e " u2 (pr yo_any " z "))) /\\ "
+			(str "(lz_world U Y C L " h " " m " " z " /\\ (lz_named Y C " h " " d " N " e " /\\ (skv_is " e " u2 (pr yo_any " z ") /\\ lz_typed S " e " N))) /\\ "
 				"((skv_is " e " O (pr yo_any " o ") /\\ ~ O = ms (lz_free N)) /\\ (lz_env Y C " h " " o " " f " /\\ ll_look " f " X W " v ")) -> "
 				"skr_run I T P R " h " " m " " e " J (pr (ll_run (yb_set " d " N (pr ll_value " v ")) K) (pr " g " " g "))"))
 		(define vars '(h m z e d g o f v))
-		(def F lz_finds ((U I T P R Y C L N O X W K J class) (dummy h m z e d g o f v set)) wff
+		(def F lz_finds ((U I T P R Y C L N S O X W K J class) (dummy h m z e d g o f v set)) wff
 			(str "A. h A. m A. z A. e A. d A. g A. o A. f A. v (" (finds-at "h" "m" "z" "e" "d" "g" "o" "f" "v") ")"))
-		(theorem F lzFindsOf ((U I T P R Y C L N O X W K J class) (bound h m z e d g o f v set))
-			(str "lz_finds U I T P R Y C L N O X W K J -> (" (finds-at "h" "m" "z" "e" "d" "g" "o" "f" "v") ")") (all-of vars 'Lid))
-		(theorem F lzFindsC ((U I T P R Y C L N O X W K J H M Z E D G A S Q class) (h m z e d g o f v set))
-			(str "h = H /\\ (m = M /\\ (z = Z /\\ (e = E /\\ (d = D /\\ (g = G /\\ (o = A /\\ (f = S /\\ v = Q))))))) -> (("
-				(finds-at "h" "m" "z" "e" "d" "g" "o" "f" "v") ") <-> (" (finds-at "H" "M" "Z" "E" "D" "G" "A" "S" "Q") "))") (proof (by congr)))
-		(theorem F lzFindsAt ((U I T P R Y C L N O X W K J H M Z E D G A S Q class) (hH #"xSet H") (hM #"xSet M") (hZ #"xSet Z") (hE #"xSet E")
-				(hD #"xSet D") (hG #"xSet G") (hA #"xSet A") (hS #"xSet S") (hQ #"xSet Q"))
-			(str "lz_finds U I T P R Y C L N O X W K J -> (" (finds-at "H" "M" "Z" "E" "D" "G" "A" "S" "Q") ")")
-			(wits '((h hH) (m hM) (z hZ) (e hE) (d hD) (g hG) (o hA) (f hS) (v hQ))
+		(theorem F lzFindsOf ((U I T P R Y C L N S O X W K J class) (bound h m z e d g o f v set))
+			(str "lz_finds U I T P R Y C L N S O X W K J -> (" (finds-at "h" "m" "z" "e" "d" "g" "o" "f" "v") ")") (all-of vars 'Lid))
+		(theorem F lzFindsC ((U I T P R Y C L N S O X W K J H M Z E D G A F Q class) (h m z e d g o f v set))
+			(str "h = H /\\ (m = M /\\ (z = Z /\\ (e = E /\\ (d = D /\\ (g = G /\\ (o = A /\\ (f = F /\\ v = Q))))))) -> (("
+				(finds-at "h" "m" "z" "e" "d" "g" "o" "f" "v") ") <-> (" (finds-at "H" "M" "Z" "E" "D" "G" "A" "F" "Q") "))") (proof (by congr)))
+		(theorem F lzFindsAt ((U I T P R Y C L N S O X W K J H M Z E D G A F Q class) (hH #"xSet H") (hM #"xSet M") (hZ #"xSet Z") (hE #"xSet E")
+				(hD #"xSet D") (hG #"xSet G") (hA #"xSet A") (hF #"xSet F") (hQ #"xSet Q"))
+			(str "lz_finds U I T P R Y C L N S O X W K J -> (" (finds-at "H" "M" "Z" "E" "D" "G" "A" "F" "Q") ")")
+			(wits '((h hH) (m hM) (z hZ) (e hE) (d hD) (g hG) (o hA) (f hF) (v hQ))
 				`(mpbid ,(at-all 9 'lzFindsC 1 2 3 4 5 6 7 8 9) (Lsyl (!! lzFindsOf h m z e d g o f v) ,(up 9)))))
 
 		(define next '(ax_mp ldrAddSet skvSucSet))
@@ -98,7 +98,8 @@
 		(define (kept d nat) (let ((nat (part d nat)))
 			`(Lsyl lz_keepsSet (iand (iand ,nat (Lsyl lzFreeOk ,nat)) (Lsyl lz_keepsSet (iand (iand ,nat (Lsyl lzNextOk ,nat)) (La1i lz_keepsAll)))))))
 		(define (rt d nat) (let ((nat (part d nat)))
-			`(Lsyl skv_there (iand (Lsyl lzNotFree ,nat) (Lsyl skv_there (iand (Lsyl lzNotNext ,nat) ,(part d (pth 'anr 'anl 'anr 'anr))))))))
+			`(Lsyl skv_there (iand (Lsyl lzNotFree ,nat) (Lsyl skv_there (iand (Lsyl lzNotNext ,nat) ,(part d (pth 'anr 'anl 'anr 'anr 'anl))))))))
+		(define (typed d) (part d (pth 'anr 'anl 'anr 'anr 'anr)))
 		(define (env2 n) (set-of (set-of V next (pS BV64 n)) 'ldrAddSet anyV))
 		(define here `(La1i (ax_mp (iani ldrAddSet ,anyV) skv_here)))
 		# the slot at the number N of the name O, a set by hO, goes to the name after those of the dialect, with K facts behind the base.
@@ -119,9 +120,9 @@
 								,rest))))))
 		(define (all-in body) (foldr (λ (x p) `(!! iald ,x ,p)) `(exp ,body) vars))
 
-		(theorem F pub lz_findsHere ((U I T P R Y C L N O W K J class) (hN #"xSet N") (hO #"xSet O") (hW #"xSet W") (hK #"xSet K") (hJ #"xSet J"))
-			(flat #"(pNat N /\ yb_bits u40 (ms W)) /\ lz_runs U I T P R Y C L (ms N) K J ->
-				lz_finds U I T P R Y C L N O mz W K (yb_let (ms (lz_free N)) (yb_const u40 (ms W)) (yb_let (lz_free N) (yo_readSlot O (ms (lz_free N))) J))")
+		(theorem F pub lz_findsHere ((U I T P R Y C L N S O W K J class) (hN #"xSet N") (hO #"xSet O") (hW #"xSet W") (hK #"xSet K") (hJ #"xSet J"))
+			(flat #"(pNat N /\ yb_bits u40 (ms W)) /\ lz_runs U I T P R Y C L (ms N) (yb_set S N yo_any) K J ->
+				lz_finds U I T P R Y C L N S O mz W K (yb_let (ms (lz_free N)) (yb_const u40 (ms W)) (yb_let (lz_free N) (yo_readSlot O (ms (lz_free N))) J))")
 			(let ((nat (pth 'anl 'anl 'anl)) (slot '(ax_mp hW skvSucSet)))
 				(all-in
 					(read-slot 0 slot `(Lsyl (skv_opConst ,(num 64)) (iand anr ,(part 1 (pth 'anl 'anl 'anr)))) `(Lsyl (lzLookNowAt ,V ,V hW ,V) ,(part 1 (pth 'anr 'anr 'anr)))
@@ -131,12 +132,12 @@
 									(Lsyl (lz_namedMore ,VALUE ,V)
 										(iand (iand (iand ,(part 2 (pth 'anr 'anl 'anr 'anl)) ,(part 2 nat)) ,(kept 2 nat))
 											(Lsyl lz_nameAny (iand ,here (orld (iand ,refl ,(snd 'anr)))))))
-									,(rt 2 nat)))
+									(iand ,(rt 2 nat) (Lsyl (lz_typedMore ,ANY ,V) (iand (iand ,(part 2 nat) ,(kept 2 nat)) (iand ,(typed 2) ,here))))))
 							(Lsyl (lzRunsAt ,V ,V ,V ,(env2 slot) ,(set-of V 'hN (pS VALUE V)) ,V) ,(part 2 (pth 'anl 'anr))))))))
-		(theorem F pub lz_findsAround ((U I T P R Y C L N O X W K J class)
+		(theorem F pub lz_findsAround ((U I T P R Y C L N S O X W K J class)
 				(hN #"xSet N") (hO #"xSet O") (hX #"xSet X") (hW #"xSet W") (hK #"xSet K") (hJ #"xSet J"))
-			(flat #"(pNat N /\ pNat X) /\ lz_finds U I T P R Y C L N (lz_free N) X W K J ->
-				lz_finds U I T P R Y C L N O (ms X) W K (yb_let (ms (lz_free N)) (yb_const u40 mz) (yb_let (lz_free N) (yo_readSlot O (ms (lz_free N))) J))")
+			(flat #"(pNat N /\ pNat X) /\ lz_finds U I T P R Y C L N S (lz_free N) X W K J ->
+				lz_finds U I T P R Y C L N S O (ms X) W K (yb_let (ms (lz_free N)) (yb_const u40 mz) (yb_let (lz_free N) (yo_readSlot O (ms (lz_free N))) J))")
 			(let ((nat (pth 'anl 'anl 'anl)))
 				(all-in
 					(uses '(f1 g1) `(Lsyl (!! lzOuterE f1 g1) (Lsyl (lzLookOutAt ,V hX hW ,V) (iand ,(pth 'anl 'anl 'anr) ,(pth 'anr 'anr 'anr 'anr))))
@@ -145,7 +146,7 @@
 							`(Lmpd
 								(iand
 									(iand ,(part 3 world)
-										(iand (Lsyl (!! lzNamedKept x t v1) (iand ,(part 3 (pth 'anr 'anl 'anr 'anl)) ,(kept 3 nat))) ,(rt 3 nat)))
+										(iand (Lsyl (!! lzNamedKept x t v1) (iand ,(part 3 (pth 'anr 'anl 'anr 'anl)) ,(kept 3 nat))) (iand ,(rt 3 nat) (Lsyl lz_typedKeep (iand ,(kept 3 nat) ,(typed 3))))))
 									(iand (iand ,here (Lsyl lzNextNot ,(part 3 nat))) (iand ,(snd 'anr) ,(snd (at 3 1)))))
 								(Lsyl (lzFindsAt ,V ,V ,V ,(env2 (num 0)) ,V ,V ,V ,V ,V) ,(part 3 (pth 'anl 'anr)))))))))
 
@@ -154,10 +155,10 @@
 			(list (list 'lz_varStep '(s e t d x g i k j) (step-of "yb_let x (ll_var g i k) j" "lz_varTo t d x g i k j")))))
 		(theorem F lzVarToE ((T D N G I J K class) (bound y v set))
 			#"lz_varTo T D N G I J K -> E. y E. v ((yb_at D G ll_env y /\ ll_look y I J v) /\ T = ll_run (yb_set D N (pr ll_value v)) K)" 'Lid)
-		(theorem F pub lz_varRuns ((U I T A O W P R Y C L N G X V K J class)
+		(theorem F pub lz_varRuns ((U I T A O W P R Y C L N S G X V K J class)
 				(hN #"xSet N") (hG #"xSet G") (hX #"xSet X") (hV #"xSet V") (hK #"xSet K") (hJ #"xSet J"))
-			(flat #"(lz_follows I T (ll_step A O W) /\ pNat N) /\ lz_finds U I T P R Y C L N (lz_free G) X V K J ->
-				lz_runs U I T P R Y C L N (yb_let N (ll_var G X V) K) J")
+			(flat #"(lz_follows I T (ll_step A O W) /\ pNat N) /\ lz_finds U I T P R Y C L N S (lz_free G) X V K J ->
+				lz_runs U I T P R Y C L N S (yb_let N (ll_var G X V) K) J")
 			(let ((named (λ (d) (part d (pth 'anr 'anr 'anl)))) (nat (pth 'anl 'anl 'anr)))
 				(by-form (pS (num 5) 'hN (pS (num 15) (num 1) 'hG 'hX 'hV) 'hK) (pth 'anl 'anl) `(lz_varStepAt ,V ,V ,V ,V hN hG hX hV hK)
 					(uses '(y1 v1) `(Lsyl (!! lzVarToE y1 v1) ,(snd 'anr))

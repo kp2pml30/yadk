@@ -56,6 +56,39 @@
 				(let ((same `(Lsyl lzKeepsC (iand ,(at 2 1) ,(at 2 2)))))
 					`(mpbid ,same (Lmpd (iand (mpbird (Lsyl lzLessLeft ,(at 2 1)) ,(snd (fst (up 2)))) (mpbird ,same ,(snd (up 2)))) (Lsyl (!! lzKeepsOf x1 v) ,(fst (fst (up 2)))))))))
 
+		# -- The types
+		(def F lz_typed ((S G N class) (dummy x t v set)) wff
+			(str "A. x (paLT x N -> E. t E. v (skv_is S x t /\\ skv_is G (lz_free x) (pr t v))) /\\ A. x A. t (pr x t e. S -> paLT x N)"))
+		(def F local lzHasType ((S G X class) (dummy t v set)) wff #"E. t E. v (skv_is S X t /\ skv_is G (lz_free X) (pr t v))")
+		(theorem F lzHasTypeE ((S G X class) (bound t v set)) #"lzHasType S G X -> E. t E. v (skv_is S X t /\ skv_is G (lz_free X) (pr t v))" 'Lid)
+		(theorem F lzHasTypeC ((S G X T V class) (t v set)) #"t = T /\ v = V -> (skv_is S X t /\ skv_is G (lz_free X) (pr t v) <-> skv_is S X T /\ skv_is G (lz_free X) (pr T V))"
+			(proof (by congr)))
+		(theorem F lzHasTypeI ((S G X T V class) (hT #"xSet T") (hV #"xSet V")) #"skv_is S X T /\ skv_is G (lz_free X) (pr T V) -> lzHasType S G X"
+			(put-as 't1 'hT (put-as 'v1 'hV `(mpbird (Lsyl lzHasTypeC (iand ,(at 2 1) ,(at 2 2))) ,(up 2)))))
+		(theorem F lzHasTypeSame ((S G X Y class)) #"X = Y -> (lzHasType S G X <-> lzHasType S G Y)" (proof (by congr)))
+		(theorem F lzTypedE ((S G N class) (bound x t set)) #"lz_typed S G N -> A. x (paLT x N -> lzHasType S G x) /\ A. x A. t (pr x t e. S -> paLT x N)" 'Lid)
+		(theorem F lzTypedOf ((S G N class) (bound x t set)) #"lz_typed S G N -> paLT x N -> lzHasType S G x" '(Lsyl (!! eal x) (Lsyl anl (!! lzTypedE x t))))
+		(theorem F lzTypedUnder ((S G N class) (bound x t set)) #"lz_typed S G N -> pr x t e. S -> paLT x N" (all-of '(x t) '(Lsyl anr (!! lzTypedE x t))))
+		(theorem F lzTypedI ((S G N class) (bound x t set)) #"A. x (paLT x N -> lzHasType S G x) /\ A. x A. t (pr x t e. S -> paLT x N) -> lz_typed S G N" 'Lid)
+		(theorem F pub lz_typedKeep ((S G E N class)) #"lz_keeps G E N /\ lz_typed S G N -> lz_typed S E N"
+			`(Lsyl (!! lzTypedI x t) (iand
+				(!! iald x (exp ,(uses '(t2 v2) `(Lsyl (!! lzHasTypeE t2 v2) (Lmpd anr (Lsyl (!! lzTypedOf x t) ,(snd 'anl))))
+					`(Lsyl (lzHasTypeI ,V ,V) (iand ,(fst 'anr) (Lsyl (lzKeepsAt ,V ,(pS V V)) (iand (iand ,(fst (up 2)) ,(at 2 1)) ,(snd 'anr))))))))
+				(!! iald x (!! iald t (Lsyl (!! lzTypedUnder x t) anr))))))
+		(theorem F pub lz_typedMore ((S G E N T V class) (hT #"xSet T") (hV #"xSet V"))
+			#"(pNat N /\ lz_keeps G E N) /\ (lz_typed S G N /\ skv_is E (lz_free N) (pr T V)) -> lz_typed (yb_set S N T) E (ms N)"
+			`(Lsyl (!! lzTypedI x t) (iand
+				(!! iald x (exp (casesd
+					(exp (mpbird (Lsyl lzHasTypeSame anr) (Lsyl (lzHasTypeI hT hV) (iand
+						(Lsyl skv_here (iand (Lsyl lzWordSet ,(fst (fst (up 2)))) (La1i hT))) ,(snd (snd (up 2)))))))
+					(exp ,(note `(Lsyl lzLastOr (iand (iand ,(fst (fst (up 2))) (Lsyl lzUnderNat (iand ,(fst (fst (up 2))) ,(at 2 1)))) (iand ,(at 2 1) anr)))
+						(uses '(t2 v2) `(Lsyl (!! lzHasTypeE t2 v2) (Lmpd anr (Lsyl (!! lzTypedOf x t) ,(fst (snd (up 3))))))
+							`(Lsyl (lzHasTypeI ,V ,V) (iand (Lsyl skv_there (iand ,(at 4 2) ,(fst 'anr)))
+								(Lsyl (lzKeepsAt ,V ,(pS V V)) (iand (iand ,(snd (fst (up 4))) ,(at 4 3)) ,(snd 'anr)))))))))))
+				(!! iald x (!! iald t (exp ,(split '(Lsyl (bi1i skvSetAt) anr)
+					`(mpbird (Lsyl lzLessLeft ,(fst 'anr)) (Lsyl ordLtSuccSelf ,(fst (fst (up 2)))))
+					`(Lsyl lzUnderNext (Lmpd ,(snd 'anr) (Lsyl (!! lzTypedUnder x t) ,(fst (snd (up 2)))))))))))))
+
 		# -- A name
 		(def F lz_nameIs ((Y C H G X T V class) (dummy z set)) wff
 			(flat #"(T = yb_bv u1 /\ skv_is G (lz_free X) (pr T V)) \/ E. z (skv_is G (lz_free X) (pr yo_any z) /\
