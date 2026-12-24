@@ -7,12 +7,13 @@
 		(only (model yair link match) out-set)
 		(only (model yair link rel) state-set wait-set types-set row-set at-set ans-set ans-end or-in or-cases map-ex with-body)
 		(only (model yair link run) nil-set set-eq)
-		(prefix (only (model yair link link) F) model/yair/link/link:))
+		(prefix (only (model yair link notrap) F) model/yair/link/notrap:))
 	(export F)
 	(begin
 		(define F (unit "model/yair/link/under"))
-		(import-unit F model/yair/link/link:F)
+		(import-unit F model/yair/link/notrap:F)
 		(define (str . xs) (foldr string-append "" xs))
+		(define (sym p) `(opsSym ,p))
 		(def F yl_via ((C1 Q R C class) (dummy w f e g set)) class
 			#"{w | E. f E. e (w = pr f e /\ (pr f e e. C1 /\ ~ yl_eventOf Q R e \/ E. g ((pr f g e. C1 /\ yl_eventOf Q R g) /\ pr g e e. C)))}")
 		# T is at s with the history L, not in Z, and its next steps stay explained until it is
@@ -21,13 +22,18 @@
 		# the history of the call of e, and maybe of its answer
 		(def F local ylOne ((Q1 R1 class) (e w set) (dummy f set)) wff
 			#"w = pr e mz \/ E. f (w = pr f (pr e mz) /\ yl_eventOf Q1 R1 f)")
-		# the event x of the linked program is one of the open program's history r, or a call in r causes it
-		(def F local ylBy ((Q R C O S class) (r x set) (dummy d set)) wff
-			#"(io_has r x /\ yl_low O S x) \/ E. d ((io_has r d /\ yl_eventOf Q R d) /\ pr d x e. C)")
-		(def F local ylUnder ((A B Q1 R1 N X Q R C M Y O S class)) wff
-			#"(yl_names A B N X Q R M Y O S /\ (yl_ownEvents Q1 R1 (yl_or Q O) (yl_or R S) /\ yl_ownEvents Q R O S)) /\ yl_does (yl_lo A B M) (yl_loStep A B M Y O S) B N Q R (yl_cause Q R C)")
+		# the event x of the linked program is one of the open program's history r, or none of F that a call in r causes
+		(def F local ylBy ((Q R C O S F class) (r x set) (dummy d set)) wff
+			#"(io_has r x /\ yl_low O S x) \/ E. d ((io_has r d /\ yl_eventOf Q R d) /\ (pr d x e. C /\ ~ x ec. F))")
+		# a call that B may answer with an event of F is one of E
+		(def F local ylCalls ((Q W E class) (dummy c x e set)) wff #"A. c A. x A. e (pr c (pr x e) e. Q -> e ec. W \/ e ec. E)")
+		(theorem F ylCallIn ((Q W E X class) (c e set) (hX #"xSet X")) #"ylCalls Q W E -> pr c (pr X e) e. Q -> e ec. W \/ e ec. E"
+			(named `(exp ,(wits '((x1 hX) (c1 xSetS) (e1 xSetS))
+				(let ((ec `(Lsyl xClel ,(set-eq (at 3 3)))))
+					`(mpbid (oreqd ,ec ,ec) (Lmpd (sylc xElL ,(sym (cong2 (at 3 2) (cong2 (at 3 1) (at 3 3)))) ,(snd (up 3))) ,(all-of '(c1 x1 e1) (fst (up 3))))))))))
+		(def F local ylUnder ((A B Q1 R1 N X Q R C M Y O S W F E class)) wff
+			#"(yl_names A B N X Q R M Y O S /\ (yl_ownEvents Q1 R1 (yl_or Q O) (yl_or R S) /\ yl_ownEvents Q R O S)) /\ (yl_noTrap (yl_lo A B M) (yl_loStep A B M Y O S) B N Q R (yl_cause Q R C) W F /\ ylCalls Q W E)")
 		(theorem F ylGoingC ((T K Z V L W U J class) (s set)) #"Z = W /\ (V = U /\ L = J) -> (ylGoing T K Z V s L <-> ylGoing T K W U s J)" (proof (by congr)))
-		(define (sym p) `(opsSym ,p))
 		(define HIST "(x = mz /\\ k = l \\/ ~ x = mz /\\ k = pr x l)")
 
 		(theorem F ylGoingOf ((T K Z V class) (x s l set)) #"yl_until T K Z V x /\ x = pr s l -> x ec. Z \/ ylGoing T K Z V s l"
@@ -101,8 +107,8 @@
 		(theorem F ylLowL ((Q R O S class) (x set)) #"yl_eventOf Q R x -> yl_low (yl_or Q O) (yl_or R S) x" '(Lsyl orr ylEvL))
 		# x is no event of an interface with OWN, by LOW, a proof that it is one below
 		(define (none-of own low) `(inotda (sylc absurd (Lmpd anr (Lsyl (!! ylEventsAt f0) ,own)) ,(list 'Lsyl low 'anl))))
-		(theorem F ylByVia ((A B Q1 R1 C1 N X Q R C M Y O S class) (e w r x set) (h #"ylUnder A B Q1 R1 N X Q R C M Y O S"))
-			#"((ylOne Q1 R1 e w /\ yl_eventOf Q1 R1 e) /\ pr w r e. yl_cause Q1 R1 C1) /\ ylBy Q R C O S r x -> ylCaused (yl_via C1 Q R C) w x"
+		(theorem F ylByVia ((A B Q1 R1 C1 N X Q R C M Y O S W F E class) (e w r x set) (h #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
+			#"((ylOne Q1 R1 e w /\ yl_eventOf Q1 R1 e) /\ pr w r e. yl_cause Q1 R1 C1) /\ ylBy Q R C O S F r x -> ylCaused (yl_via C1 Q R C) w x"
 			(named (el 'anr (el-or
 				(leaf
 					(map-ex 'f `(Lsyl ylWhyIn (iand ,(fst (up 1)) (iand ,(fst 'anr) ,(none-of (own1 'h) `(Lsyl ylLowR ,(snd 'anr))))))
@@ -110,7 +116,7 @@
 				(el-ex '(g) (leaf
 					(map-ex 'f `(Lsyl ylWhyIn (iand ,(fst (up 1))
 									(iand ,(fst (fst 'anr)) (inotda (sylc absurd (Lmpd anr (Lsyl (!! ylEventsAt f0) ,(own1 'h))) (Lsyl ylLowL ,(snd (fst (at 2 1)))))))))
-						`(iand ,(fst 'anr) (Lsyl (!! ylViaI g) (orrd ,(ex '(g) `(iand (iand ,(snd 'anr) ,(snd (fst (at 2 1)))) ,(snd (at 2 1))))))))))))))
+						`(iand ,(fst 'anr) (Lsyl (!! ylViaI g) (orrd ,(ex '(g) `(iand (iand ,(snd 'anr) ,(snd (fst (at 2 1)))) ,(fst (snd (at 2 1)))))))))))))))
 
 		# The history of the linked program after 1 event, before the answer and with it
 		(define KEEP "~ x = mz -> ylCaused D w x")
@@ -247,9 +253,9 @@
 		# The linked program B with A, and the open one A, before the answer of the call of e that c, h, m and g describe
 		(define Tu "(yl_upStep A N X Q R M Y O S)")
 		(define Tl "(yl_loStep A B M Y O S)")
-		(define Ku "(yl_cause Q1 R1 C1)")
-		(define Kl "(yl_cause Q R C)")
-		(define Kf "(yl_cause Q1 R1 (yl_via C1 Q R C))")
+		(define Ku "(yl_free (yl_cause Q1 R1 C1) (yl_or F E))")
+		(define Kl "(yl_free (yl_cause Q R C) F)")
+		(define Kf "(yl_free (yl_cause Q1 R1 (yl_via C1 Q R C)) F)")
 		(define Zu (str "(yl_answers (yl_up A N M) R1 " Ku " c h m g (pr e mz))"))
 		(define Zf (str "(yl_answers (yl_lo A B M) R1 " Kf " c h m g (pr e u))"))
 		# where the linked one may be: at a state related to one of the open program, or in B after a call of N
@@ -260,7 +266,8 @@
 		(define (JA y) (str "ylBa B N M " Tu " " Ku " " Zu " " Kf " (pr e u) (pr e mz) " (symbol->string y)))
 		(define (JB y) (str "ylBb N X Q R " Tu " " Ku " " Zu " (yl_lo A B M) " Tl " " Kl " " Kf " (pr e u) (pr e mz) " (symbol->string y)))
 		(define h-names '(La1i (ax_mp hU (Lsyl anl anl))))
-		(define h-does '(La1i (ax_mp hU anr)))
+		(define h-does '(La1i (ax_mp hU (Lsyl anl anr))))
+		(define h-calls '(La1i (ax_mp hU (Lsyl anr anr))))
 		(define h-plain (snd (fst h-names)))
 		(define h-own-n (fst (snd (snd h-names))))
 		(define (kept going) (snd (fst going)))
@@ -280,15 +287,24 @@
 								(mpbid (Lsyl congr_yl_until ,(iands same same `(Lsyl congr_yl_answers ,(iands same same same same same same same `(Lsyl xEq2 ,(n 2 1)))) `(Lsyl xEq2 ,(n 2 1)) same))
 									(Lmpd (iand (mEqTrd ,(snd (up 1)) (Lsyl xEq2 ,(sym (n 2 2)))) anr) ,(snd (run 2)))))))))))
 
+		# no event of the open program's history is one of F or E
+		(theorem F ylNoOr ((F E class) (x set)) #"~ x ec. yl_or F E -> ~ x ec. F /\ ~ x ec. E" '(iand (con3 (Lsyl (bi2i ylOrC) orl)) (con3 (Lsyl (bi2i ylOrC) orr))))
+		(theorem F ylByFree ((K Q R C O S F E U class) (r x set) (hU #"xSet U")) #"pr U r e. yl_free K (yl_or F E) /\ ylBy Q R C O S F r x -> ~ x ec. F"
+			(named (el 'anr (el-or (leaf `(Lsyl anl (Lsyl ylNoOr (Lsyl (ylFreeE hU) (iand ,(fst (up 1)) ,(fst 'anr)))))) (el-ex '(d) (leaf (snd (snd 'anr))))))))
+		(theorem F ylOnlyE ((Q W class) (w set)) #"w ec. yl_only Q W -> w ec. Q" (named '(Lsyl anl (bi1i (!! ylOnlyAt c1 x1 e1)))))
+
 		# 1 event more below, before the answer
-		(theorem F ylAddLow ((A B Q1 R1 C1 N X Q R C M Y O S class) (e u r x l k set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S"))
-			(str "((yl_eventOf Q1 R1 e /\\ pr (pr e mz) r e. " Ku ") /\\ (pr (pr e u) l e. " Kf " /\\ " HIST ")) /\\ (~ x = mz -> ylBy Q R C O S r x) -> pr (pr e u) k e. " Kf)
+		(theorem F ylAddLow ((A B Q1 R1 C1 N X Q R C M Y O S W F E class) (e u r x l k set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
+			(str "((yl_eventOf Q1 R1 e /\\ pr (pr e mz) r e. " Ku ") /\\ (pr (pr e u) l e. " Kf " /\\ " HIST ")) /\\ (~ x = mz -> ylBy Q R C O S F r x) -> pr (pr e u) k e. " Kf)
 			(named (wits `((w ,(pS V nil-set)))
-				`(Lsyl ylAddOn (iand (iand ,(snd (fst (up 1))) anr)
-					(exp (Lsyl (ylByVia hU) (iand (iand (iand (orld ,(at 2 1)) ,(fst (fst (fst (up 2))))) (sylc xElL (Lsyl xEq1 ,(sym (at 2 1))) ,(snd (fst (fst (up 2)))))) (Lmpd anr ,(snd (up 2)))))))))))
+				(let ((above (λ (d) (snd (fst (fst (up d)))))) (kept (snd (fst (up 1)))))
+					`(Lsyl (ylFreeS ,(vars 2) ,(vars 2)) (iand ,kept (iand
+						(Lsyl ylAddOn (iand (iand (iand (Lsyl (ylFreeK ,(vars 2)) ,(fst kept)) ,(snd kept)) anr)
+							(exp (Lsyl (ylByVia hU) (iand (iand (iand (orld ,(at 2 1)) ,(fst (fst (fst (up 2))))) (sylc xElL (Lsyl xEq1 ,(sym (at 2 1))) (Lsyl (ylFreeK ,(pS V nil-set)) ,(above 2)))) (Lmpd anr ,(snd (up 2))))))))
+						(exp (Lsyl (ylByFree ,(pS V nil-set)) (iand ,(above 2) (Lmpd anr ,(snd (up 2)))))))))))))
 		# after a step of the open program the linked one, related to it, is before the answer or at it
-		(theorem F ylTurn ((A B Q1 R1 C1 N X Q R C M Y O S class) (c h m g e u x l y z set) (bound s k t r set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S"))
-			(str "((yl_eventOf Q1 R1 e /\\ ((pr (pr e u) l e. " Kf " /\\ " HIST ") /\\ (~ x = mz -> ylBy Q R C O S r x))) /\\ (yl_rel B N M t s /\\ (z = pr t r /\\ (z ec. " Zu " \\/ ylGoing " Tu " " Ku " " Zu " (pr e mz) t r)))) /\\ y = pr s k -> y ec. " Zf " \\/ " (JA 'y))
+		(theorem F ylTurn ((A B Q1 R1 C1 N X Q R C M Y O S W F E class) (c h m g e u x l y z set) (bound s k t r set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
+			(str "((yl_eventOf Q1 R1 e /\\ ((pr (pr e u) l e. " Kf " /\\ " HIST ") /\\ (~ x = mz -> ylBy Q R C O S F r x))) /\\ (yl_rel B N M t s /\\ (z = pr t r /\\ (z ec. " Zu " \\/ ylGoing " Tu " " Ku " " Zu " (pr e mz) t r)))) /\\ y = pr s k -> y ec. " Zf " \\/ " (JA 'y))
 			(named
 				(let*
 					((ev (λ (d) (fst (fst (fst (up d)))))) (history (λ (d) (fst (snd (fst (fst (up d))))))) (by (λ (d) (snd (snd (fst (fst (up d)))))))
@@ -302,22 +318,24 @@
 											(iand
 												(Lsyl ylBackDown (iand ,(fst h-names) (iand ,(fst (snd (at 3 2)))
 													(mpbird (Lsyl congr_yl_rel ,(iands same same same (fst e) same)) ,(rel 3)))))
-												(Lsyl ylAddAns (iand (iand ,(history 3) (iand anr ,event))
-													(exp (Lsyl (ylByVia hU) (iand
-														(iand (iand (orrd ,(ex '(f) `(iand ,(at 4 3) ,(list 'Lsyl event 'anl)))) ,(ev 4))
-															(sylc xElL ,(cong2 (sym (at 4 3)) (list 'Lsyl (snd e) 'anl)) ,(snd (snd (at 4 2)))))
-														(Lmpd anr ,(by 4))))))))))))))))))
+												(Lsyl (ylFreeS ,(vars 2) ,(vars 3)) (iand ,(history 3) (iand
+													(Lsyl ylAddAns (iand (iand (iand (Lsyl (ylFreeK ,(vars 2)) ,(fst (history 3))) ,(snd (history 3))) (iand anr ,event))
+														(exp (Lsyl (ylByVia hU) (iand
+															(iand (iand (orrd ,(ex '(f) `(iand ,(at 4 3) ,(list 'Lsyl event 'anl)))) ,(ev 4))
+																(sylc xElL ,(cong2 (sym (at 4 3)) (list 'Lsyl (snd e) 'anl)) (Lsyl (ylFreeK ,(pS V V nil-set)) ,(snd (snd (at 4 2))))))
+															(Lmpd anr ,(by 4)))))))
+													(exp (Lsyl (ylByFree ,(pS V V nil-set)) (iand (sylc xElL (Lsyl xEq2 ,(list 'Lsyl (snd e) 'anl)) ,(snd (snd (at 4 2)))) (Lmpd anr ,(by 4)))))))))))))))))))
 						(leaf `(orrd ,(ex '(s k t r)
 							`(iand (iand ,(y-is 1) (Lsyl (ylAddLow hU) (iand (iand (iand ,(ev 1) ,(kept 'anr)) ,(history 1)) ,(by 1))))
 								(iand ,(rel 1) anr))))))))))
 
 		# what B does after the call d of N, a call in the history above causes
 		(def F local ylIn ((w r set) (dummy f set)) wff #"A. f (io_has w f -> io_has r f)")
-		(theorem F ylByOf ((A B Q1 R1 N X Q R C M Y O S class) (w r d k v set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S"))
-			#"((ylOne Q R d w /\ yl_eventOf Q R d) /\ pr w k e. yl_cause Q R C) /\ ((io_has k v /\ yl_low O S v) /\ ylIn w r) -> ylBy Q R C O S r v"
-			(named (el `(Lsyl ylWhyIn (iand anl (iand ,(fst (fst 'anr)) ,(let ((low (snd (fst (snd 'anl))))) `(inotda (sylc absurd (Lmpd anr (Lsyl (!! ylEventsAt f0) ,(own2 'hU))) ,low))))))
+		(theorem F ylByOf ((A B Q1 R1 N X Q R C M Y O S W F E class) (w r d k v set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
+			#"((ylOne Q R d w /\ yl_eventOf Q R d) /\ pr w k e. yl_free (yl_cause Q R C) F) /\ ((io_has k v /\ yl_low O S v) /\ ylIn w r) -> ylBy Q R C O S F r v"
+			(named (el `(Lsyl ylWhyIn (iand (iand ,(fst 'anl) (Lsyl (ylFreeK xSetS) ,(snd 'anl))) (iand ,(fst (fst 'anr)) ,(let ((low (snd (fst (snd 'anl))))) `(inotda (sylc absurd (Lmpd anr (Lsyl (!! ylEventsAt f0) ,(own2 'hU))) ,low))))))
 				(el-ex '(f) (leaf
-					`(orrd ,(ex '(f) `(iand (iand (Lmpd ,(fst 'anr) (Lsyl (!! eal f) ,(snd (snd (up 1))))) (Lsyl ylOneHas (iand ,(fst (fst (up 1))) ,(fst 'anr)))) ,(snd 'anr)))))))))
+					`(orrd ,(ex '(f) `(iand (iand (Lmpd ,(fst 'anr) (Lsyl (!! eal f) ,(snd (snd (up 1))))) (Lsyl ylOneHas (iand ,(fst (fst (up 1))) ,(fst 'anr)))) (iand ,(snd 'anr) (Lsyl (ylFreeE xSetS) (iand ,(snd (fst (up 1))) ,(fst (fst (snd (up 1)))))))))))))))
 		(theorem F ylInOf ((d w r set)) #"w = pr d mz /\ io_has r d -> ylIn w r"
 			(named `(!! iald f @ exp (mpbird (Lsyl ioHasC (Lsyl ylInOne (iand anr ,(fst (up 1))))) ,(snd (up 1))))))
 		(theorem F ylInAns ((d w r q f set)) #"w = pr f (pr d mz) /\ (io_has r d /\ q = pr f r) -> ylIn w q"
@@ -328,7 +346,10 @@
 
 		(theorem F ylCauseOne ((Q R C class) (e set)) #"yl_eventOf Q R e -> pr (pr e mz) mz e. yl_cause Q R C"
 			(named (wits `((n1 ,nil-set)) `(sylc xElL ,(cong2 `(Lsyl xEq2 anr) 'anr) (Lsyl (yl_causeOwn ,V) (iand (sylc xElL ,(sym (cong2 'anr 'anr)) (La1i ylCauseNil)) anl))))))
-		(theorem F ylBaEnter ((A B Q1 R1 C1 N X Q R C M Y O S class) (c h m g e u y t r set) (bound s l set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S"))
+		(theorem F ylFreeNils ((Q R C F class)) #"pr mz mz e. yl_free (yl_cause Q R C) F" '(ax_mp ylCauseNil ylFreeNil))
+		(theorem F ylFreeOne ((Q R C F class) (e set)) #"yl_eventOf Q R e -> pr (pr e mz) mz e. yl_free (yl_cause Q R C) F"
+			(named (wits `((n1 ,nil-set)) `(sylc xElL (Lsyl xEq2 anr) (Lsyl (ylFreeI ,(pS V nil-set)) (iand (sylc xElL (Lsyl xEq2 (opsSym anr)) (Lsyl ylCauseOne anl)) (!! iald e1 (exp (Lsyl ioHasNil (iand ,(at 2 1) anr))))))))))
+		(theorem F ylBaEnter ((A B Q1 R1 C1 N X Q R C M Y O S W F E class) (c h m g e u y t r set) (bound s l set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
 			(str "(yl_eventOf Q1 R1 e /\\ (pr (pr e u) l e. " Kf " /\\ ylGoing " Tu " " Ku " " Zu " (pr e mz) t r)) /\\ (yl_enter B N t s /\\ y = pr s l) -> " (JB 'y))
 			(named (el (fst 'anr) (el-ex '(h1 m1 g1 b c2 j) (leaf
 				(let
@@ -348,8 +369,11 @@
 										`(Lsyl (!! ylDoes0 b c3 h1 m1 g1 j d s) (iand ,h-does (iand
 											(iand
 												(iand (iand ,(fst (fst (call 6))) (iand ,(fun 6) ,(enters 6)))
-													(iand ,(snd (fst (call 6))) (Lsyl ylCallReady (iand (iand ,h-names ,(defined 'anr)) ,(snd (call 6))))))
-												(iand (La1i ylCauseNil) (Lsyl ylCauseOne ,(at 6 3))))
+													(iand
+														(Lsyl (ylOnlyI ,at-set) (iand ,(snd (fst (call 6))) ,(split `(sylc (ylCallIn ,at-set) ,h-calls ,(snd (fst (call 6)))) 'anr
+															`(sylc absurd (Lsyl anr (Lsyl ylNoOr (Lsyl (ylFreeE ,(pS V nil-set)) (iand ,(kept (at 7 6)) (Lsyl ioHasHere ,(at 7 4)))))) anr))))
+														(Lsyl ylCallReady (iand (iand ,h-names ,(defined 'anr)) ,(snd (call 6))))))
+												(iand (La1i ylFreeNils) (Lsyl ylFreeOne ,(at 6 3))))
 											,(snd (fst (at 6 1))))))
 										(ex '(s l h1 m1 g1 c3 w r2 d) (put-as 'k nil-set
 											`(iand (iand ,(snd (snd (up 8))) ,(fst (snd (fst (up 8)))))
@@ -357,7 +381,7 @@
 													(iand (iand ,(fun 8) ,(ex '(b) `(iand ,(fst (fst (call 8))) ,(snd (call 8))))) (iand (Lsyl ioHasHere ,(at 8 4)) ,(at 8 3)))
 													(iand ,(at 8 6) (mpbird (Lsyl ylGoingC (iand ,same (iand ,same anr))) ,(at 8 7))))))))))))))))))
 
-		(theorem F ylBbS ((A B Q1 R1 C1 N X Q R C M Y O S class) (c h m g e u y y2 set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S"))
+		(theorem F ylBbS ((A B Q1 R1 C1 N X Q R C M Y O S W F E class) (c h m g e u y y2 set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
 			(str "(yl_eventOf Q1 R1 e /\\ " (JB 'y) ") /\\ iterEdge y y2 (run_step " Tl ") -> y2 ec. " Zf " \\/ (" (JA 'y2) " \\/ " (JB 'y2) ")")
 			(named (el (snd 'anl) (el-ex '(s l h1 m1 g1 c2 w r d k) (leaf
 				(let*
@@ -409,7 +433,7 @@
 															(iand (iand (Lsyl ylHistHas (iand ,(at 7 3) anr)) ,(low 7)) (Lsyl ylInOf (iand ,(at 7 6) ,(has 7))))))))))
 												(iand ,(fst (snd (at 6 1))) (iand ,(above 6) ,(at 6 5))))))))))))))))))
 
-		(theorem F ylBaS ((A B Q1 R1 C1 N X Q R C M Y O S class) (c h m g e u y y2 set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S"))
+		(theorem F ylBaS ((A B Q1 R1 C1 N X Q R C M Y O S W F E class) (c h m g e u y y2 set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
 			(str "(yl_eventOf Q1 R1 e /\\ " (JA 'y) ") /\\ iterEdge y y2 (run_step " Tl ") -> y2 ec. " Zf " \\/ (" (JA 'y2) " \\/ " (JB 'y2) ")")
 			(named (el (snd 'anl) (el-ex '(s l t r) (leaf
 				(let*
@@ -436,10 +460,10 @@
 
 		# in both places it is defined, and its history is explained
 		(def F local ylFine ((T K V Y class) (dummy s l set)) wff #"E. s E. l ((Y = pr s l /\ ~ run_ub T s) /\ pr V l e. K)")
-		(theorem F ylBbOk ((A B Q1 R1 C1 N X Q R C M Y O S class) (c h m g e u y set)) (str (JB 'y) " -> ylFine " Tl " " Kf " (pr e u) y")
+		(theorem F ylBbOk ((A B Q1 R1 C1 N X Q R C M Y O S F E class) (c h m g e u y set)) (str (JB 'y) " -> ylFine " Tl " " Kf " (pr e u) y")
 			(named (el-ex '(s l h1 m1 g1 c2 w r d k) (ex '(s l)
 				`(iand (iand ,(fst (fst 'Lid)) ,(defined (snd (snd (snd 'Lid))))) ,(snd (fst 'Lid)))))))
-		(theorem F ylBaOk ((A B Q1 R1 C1 N X Q R C M Y O S class) (c h m g e u y set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S"))
+		(theorem F ylBaOk ((A B Q1 R1 C1 N X Q R C M Y O S W F E class) (c h m g e u y set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
 			(str "yl_eventOf Q1 R1 e /\\ " (JA 'y) " -> ylFine " Tl " " Kf " (pr e u) y")
 			(named (el 'anr (el-ex '(s l t r) (leaf
 				(let ((pair (λ (n) (fst (at n 1)))) (above (λ (n) (snd (snd (at n 1))))))
@@ -455,14 +479,14 @@
 		(theorem F ylBsAt ((B N M X Q R T K Z P U L E D V W class) (y set))
 			#"y ec. ylBs B N M X Q R T K Z P U L E D V W <-> y ec. E \/ (ylBa B N M T K Z D V W y \/ ylBb N X Q R T K Z P U L D V W y)"
 			'(!! mBeta z (oreqd xClel (oreqd (Lsyl ylBaC (bi2i mSetEq)) (Lsyl ylBbC (bi2i mSetEq))))))
-		(theorem F ylBsS ((A B Q1 R1 C1 N X Q R C M Y O S class) (c h m g e u y y2 set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S"))
+		(theorem F ylBsS ((A B Q1 R1 C1 N X Q R C M Y O S W F E class) (c h m g e u y y2 set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
 			(str "(yl_eventOf Q1 R1 e /\\ y ec. " Bs ") /\\ iterEdge y y2 (yl_off (run_step " Tl ") " Zf ") -> y2 ec. " Bs)
 			(note '(Lsyl (bi1i ylOffAt) anr)
 				`(Lsyl (bi2i ylBsAt) ,(split `(Lsyl (bi1i ylBsAt) ,(snd (fst (up 1)))) `(sylc absurd ,(snd (at 2 1)) anr)
 					(split 'anr
 						`(Lsyl (ylBaS hU) (iand (iand ,(fst (fst (up 3))) anr) ,(fst (at 3 1))))
 						`(Lsyl (ylBbS hU) (iand (iand ,(fst (fst (up 3))) anr) ,(fst (at 3 1)))))))))
-		(theorem F ylBsUntil ((A B Q1 R1 C1 N X Q R C M Y O S class) (c h m g e u y set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S"))
+		(theorem F ylBsUntil ((A B Q1 R1 C1 N X Q R C M Y O S W F E class) (c h m g e u y set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
 			(str "yl_eventOf Q1 R1 e /\\ y ec. " Bs " -> yl_until " Tl " " Kf " " Zf " (pr e u) y")
 			(named `(Lsyl (bi2i (!! ylUntilAt x1 y1 s l)) @ !! iald x1 @ !! iald y1 @ exp @ exp
 				,(split `(Lsyl (bi1i ylBsAt) (Lsyl (!! ioInd v w (ylBsS hU)) (iand (iand ,(fst (up 2)) (mpbird (Lsyl xClel ,(set-eq (at 2 1))) ,(snd (up 2)))) anr)))
@@ -473,44 +497,71 @@
 		(theorem F ylGoingSt ((T K Z V L class) (t s set)) #"t = s /\ ylGoing T K Z V s L -> ylGoing T K Z V t L"
 			(named `(iand (iand (mpbird (noteqd (Lsyl ylUbC anl)) ,(fst (fst 'anr))) ,(snd (fst 'anr)))
 				(!! iald x1 @ !! iald z1 @ exp (Lmpd (mEqTrd anr (Lsyl xEq1 ,(fst 'anl))) (Lsyl (!! eal z1) (Lsyl (!! eal x1) ,(snd (snd 'anl)))))))))
-		(theorem F ylBaDef ((A B Q1 R1 C1 N X Q R C M Y O S class) (c h m g e u y s l set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S"))
+		(theorem F ylBaDef ((A B Q1 R1 C1 N X Q R C M Y O S W F E class) (c h m g e u y s l set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
 			(str "(yl_eventOf Q1 R1 e /\\ " (JA 'y) ") /\\ y = pr s l -> ~ run_ub " Tl " s")
 			(named (el '(Lsyl (ylBaOk hU) anl) (el-ex '(s1 l1) (leaf
 				`(mpbid (noteqd (Lsyl ylUbC ,(fst (inj V V V V (tr2 (fst (fst 'anr)) (snd (up 1))))))) ,(snd (fst 'anr))))))))
-		(theorem F ylBaRun ((A B Q1 R1 C1 N X Q R C M Y O S class) (c h m g e u y y2 set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S"))
+		(theorem F ylBaRun ((A B Q1 R1 C1 N X Q R C M Y O S W F E class) (c h m g e u y y2 set) (hU #"ylUnder A B Q1 R1 N X Q R C M Y O S W F E"))
 			(str "(yl_eventOf Q1 R1 e /\\ " (JA 'y) ") /\\ iterEdge y y2 (run_step " Tl ") -> yl_until " Tl " " Kf " " Zf " (pr e u) y2")
 			`(Lsyl (ylBsUntil hU) (iand ,(fst 'anl) (Lsyl (bi2i ylBsAt) (ylBaS hU)))))
-		(theorem F ylBaStart ((A B P2 N1 Q1 R1 C1 N X Q R C M Y O S class) (u l y set) (bound b c h m g j e s set)
+		(theorem F ylBaStart ((A B P2 N1 Q1 R1 C1 N X Q R C M Y O S V F E class) (u l y set) (bound b c h m g j e s set)
 				(names #"yl_names A B N X Q R M Y O S") (only #"ylOnly B N") (plain #"yl_plain P2")
-				(upper #"yl_does (yl_up A N M) (yl_upStep A N X Q R M Y O S) P2 N1 Q1 R1 (yl_cause Q1 R1 C1)"))
-			(str "((((pr b (pr (yb_types g) c) e. N1 /\\ (yl_fun g /\\ yo_enters P2 b g j)) /\\ (pr c (pr (yl_at h m g) e) e. Q1 /\\ yl_ready (yl_lo A B M) R1 c (pr h m) g)) /\\ pr u l e. " Kf ") /\\ s = yo_state h m g j) /\\ y = pr s l -> yl_eventOf Q1 R1 e /\\ " (JA 'y))
+				(upper #"yl_noTrap (yl_up A N M) (yl_upStep A N X Q R M Y O S) P2 N1 Q1 R1 (yl_cause Q1 R1 C1) V (yl_or F E)"))
+			(str "((((pr b (pr (yb_types g) c) e. N1 /\\ (yl_fun g /\\ yo_enters P2 b g j)) /\\ (pr c (pr (yl_at h m g) e) e. yl_only Q1 V /\\ yl_ready (yl_lo A B M) R1 c (pr h m) g)) /\\ pr u l e. " Kf ") /\\ s = yo_state h m g j) /\\ y = pr s l -> yl_eventOf Q1 R1 e /\\ " (JA 'y))
 			(named
 				(let*
-					((base (λ (n) (fst (up n)))) (call (λ (n) (fst (fst (base n))))) (event (λ (n) `(Lsyl (ylEvQ ,at-set) ,(fst (snd (call n)))))) (fun (λ (n) (fst (snd (fst (call n)))))) (enters (λ (n) (snd (snd (fst (call n)))))))
+					((base (λ (n) (fst (up n)))) (call (λ (n) (fst (fst (base n))))) (event (λ (n) `(Lsyl (ylEvQ ,at-set) (Lsyl (!! ylOnlyK w1 (xSetP ,V (xSetP ,at-set ,V))) ,(fst (snd (call n))))))) (fun (λ (n) (fst (snd (fst (call n)))))) (enters (λ (n) (snd (snd (fst (call n)))))))
 					`(iand ,(event 0)
 						,(note
 							`(Lsyl (!! ylDoes0 b c h m g j e s) (iand (La1i upper) (iand
 								(iand
 									(iand ,(fst (call 0)) (iand ,(fst (snd (call 0))) (Lsyl ylReadyUp (iand (La1i (iani (ax_mp names anl) only)) ,(snd (snd (call 0)))))))
-									(iand (La1i ylCauseNil) (Lsyl ylCauseOne ,(event 0))))
+									(iand (La1i ylFreeNils) (Lsyl ylFreeOne ,(event 0))))
 								,(snd (base 0)))))
 							(ex '(s) (put-as 'l1 V (put-as 't V (put-as 'r nil-set
 								`(iand
-									(iand (mEqTrd ,(snd (up 4)) (Lsyl xEq2 ,(sym (at 4 2)))) (sylc xElL (Lsyl xEq2 ,(sym (at 4 2))) (Lsyl (yl_causeOwn ,V) (iand ,(snd (fst (base 4))) ,(event 4)))))
+									(iand (mEqTrd ,(snd (up 4)) (Lsyl xEq2 ,(sym (at 4 2)))) (sylc xElL (Lsyl xEq2 ,(sym (at 4 2))) (Lsyl (ylOwnsE xSetS) (iand (La1i (ax_mp yl_ownsCause yl_ownsFree)) (iand ,(snd (fst (base 4))) ,(event 4))))))
 									(iand
 										(Lsyl ylRelI (iand (iand (mEqTrd ,(at 4 3) ,(snd (base 4))) ,(snd (base 4))) (iand ,(fun 4)
 											(Lsyl ylTwinB ,(wits `((s2 ,types-set)) `(sylc (!! ylPlainE b0 s0 k0 j0 c1) (La1i plain) (sylc xElL (Lsyl xEq2 (Lsyl xEq1 (opsSym anr))) ,(enters 5))))))))
 										(mpbird (Lsyl ylGoingC (iand ,same (iand ,same ,(at 4 4)))) (Lsyl ylGoingSt (iand ,(at 4 3) ,(at 4 1)))))))))))))))
+		(theorem F pub yl_noTrapBelow ((A B P2 N1 Q1 R1 C1 N X Q R C M Y O S V W F E class) (bound b s c x e set)
+				(names #"yl_names A B N X Q R M Y O S") (only #"A. b (yl_has B b -> E. s E. c pr b (pr s c) e. N)") (plain #"yl_plain P2")
+				(own1 #"yl_ownEvents Q1 R1 (yl_or Q O) (yl_or R S)") (own2 #"yl_ownEvents Q R O S")
+				(calls #"A. c A. x A. e (pr c (pr x e) e. Q -> e ec. W \/ e ec. E)")
+				(upper #"yl_noTrap (yl_up A N M) (yl_upStep A N X Q R M Y O S) P2 N1 Q1 R1 (yl_cause Q1 R1 C1) V (yl_or F E)")
+				(lower #"yl_noTrap (yl_lo A B M) (yl_loStep A B M Y O S) B N Q R (yl_cause Q R C) W F"))
+			#"yl_noTrap (yl_lo A B M) (yl_loStep A B M Y O S) P2 N1 Q1 R1 (yl_cause Q1 R1 (yl_via C1 Q R C)) V F"
+			(let
+				((below '(iani (iani names (iani own1 own2)) (iani lower calls))) (at-start (λ (x) `(Lsyl (!! ylBaStart b1 c1 h1 m1 g1 j1 e1 s1 names only plain upper) (iand ,(up 1) ,x)))))
+				(named (foldr (λ (x p) `(!! ax_gen ,x ,p))
+					`(iand ,(wits `((x1 ,(vars 2))) `(Lsyl (ylBaDef ,below) (iand ,(at-start 'anr) anr)))
+						(!! iald x1 @ !! iald y1 @ exp (Lsyl (ylBaRun ,below) (iand ,(at-start (fst 'anr)) ,(snd 'anr)))))
+					'(b1 c1 h1 m1 g1 j1 e1 u1 l1 s1)))))
+
+		# The same without a claim about F: F and E are empty, and W has all events
+		(def F local ylEvery ((dummy e set)) class #"{e | T.}")
+		(theorem F ylFreeC ((K A B class)) #"A = B -> yl_free K A = yl_free K B" (proof (by congr)))
+		(theorem F ylEveryIn ((e set)) #"e ec. ylEvery" (named '(ax_mp tru (bi2i (!! mBeta x (La1i Lbiid))))))
+		(theorem F ylOrMz () #"yl_or mz mz = mz"
+			(named '(ax_mp tru (Lsyl (bi2i (!! df_cleq w)) (!! iald w (La1i (ibii (Lsyl (eori Lid Lid) (bi1i ylOrC)) (Lsyl (bi2i ylOrC) orl))))))))
+		(define F (own-congr F '((yl_does 7 #t))))
+		(define (free-of k) `(ax_mp (iani mEqId (iani mEqId (iani mEqId (iani mEqId (iani mEqId (iani mEqId ,k)))))) ylc_yl_does))
+		(theorem F ylFreeTo ((P T P2 N Q R K class)) #"yl_does P T P2 N Q R K -> yl_noTrap P T P2 N Q R K ylEvery mz" `(Lsyl (bi2i ,(free-of 'ylFreeMz)) yl_doesOnly))
+		(theorem F ylFreeTo2 ((P T P2 N Q R K class)) #"yl_does P T P2 N Q R K -> yl_noTrap P T P2 N Q R K ylEvery (yl_or mz mz)"
+			`(Lsyl (bi2i ,(free-of '(ax_mp ylOrMz (Lsyl (mEqTrd Lid (La1i ylFreeMz)) ylFreeC)))) yl_doesOnly))
+		(theorem F ylOnlyAll ((P T P2 N Q R K class)) #"yl_does P T P2 N (yl_only Q ylEvery) R K -> yl_does P T P2 N Q R K"
+			(let ((names '(b1 c1 h1 m1 g1 j1 e1 u1 l1 s1)) (q 'anr))
+				(named (foldr (λ (x p) `(!! iald ,x ,p))
+					`(exp (Lmpd (iand (iand (iand ,(fst (fst (fst q))) (iand (Lsyl (ylOnlyI ,at-set) (iand ,(fst (snd (fst (fst q)))) (La1i ylEveryIn))) ,(snd (snd (fst (fst q)))))) ,(snd (fst q))) ,(snd q))
+						,(all-of names 'anl)))
+					names))))
+		(theorem F ylFreeFrom ((P T P2 N Q R K class)) #"yl_noTrap P T P2 N Q R K ylEvery mz -> yl_does P T P2 N Q R K" `(Lsyl ylOnlyAll (bi1i ,(free-of 'ylFreeMz))))
 		(theorem F pub yl_doesBelow ((A B P2 N1 Q1 R1 C1 N X Q R C M Y O S class) (bound b s c set)
 				(names #"yl_names A B N X Q R M Y O S") (only #"A. b (yl_has B b -> E. s E. c pr b (pr s c) e. N)") (plain #"yl_plain P2")
 				(own1 #"yl_ownEvents Q1 R1 (yl_or Q O) (yl_or R S)") (own2 #"yl_ownEvents Q R O S")
 				(upper #"yl_does (yl_up A N M) (yl_upStep A N X Q R M Y O S) P2 N1 Q1 R1 (yl_cause Q1 R1 C1)")
 				(lower #"yl_does (yl_lo A B M) (yl_loStep A B M Y O S) B N Q R (yl_cause Q R C)"))
-			(str "yl_does (yl_lo A B M) (yl_loStep A B M Y O S) P2 N1 Q1 R1 " Kf)
-			(let
-				((below '(iani (iani names (iani own1 own2)) lower)) (at-start (λ (x) `(Lsyl (!! ylBaStart b1 c1 h1 m1 g1 j1 e1 s1 names only plain upper) (iand ,(up 1) ,x)))))
-				(named (foldr (λ (x p) `(!! ax_gen ,x ,p))
-					`(iand ,(wits `((x1 ,(vars 2))) `(Lsyl (ylBaDef ,below) (iand ,(at-start 'anr) anr)))
-						(!! iald x1 @ !! iald y1 @ exp (Lsyl (ylBaRun ,below) (iand ,(at-start (fst 'anr)) ,(snd 'anr)))))
-					'(b1 c1 h1 m1 g1 j1 e1 u1 l1 s1)))))
+			#"yl_does (yl_lo A B M) (yl_loStep A B M Y O S) P2 N1 Q1 R1 (yl_cause Q1 R1 (yl_via C1 Q R C))"
+			(named '(ax_mp (!! yl_noTrapBelow b s c x1 e1 names only plain own1 own2 (!! ax_gen c (!! ax_gen x1 (!! ax_gen e1 (La1i (ax_mp ylEveryIn orl))))) (ax_mp upper ylFreeTo2) (ax_mp lower ylFreeTo)) ylFreeFrom)))
 ))
