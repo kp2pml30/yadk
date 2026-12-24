@@ -44,4 +44,32 @@
 				(iand (Lsyl lpuRtArg (iand ,(here '(1 (2 w 0 . 0) (2 e . h) . c)) ,refl))
 					(Lsyl (lpkRunTo ,(resumed 'd 'v) xSetS ,(tset '(0 e h (3 . w) . c)))
 						(iand (Lsyl (lpkInRun xSetS) (iand anl (iand ,(fst (fst (fst 'anr))) ,(snd (snd 'anr)))))
-							(Lsyl lpaArg (iand ,(fst 'anr) ,(fst (snd 'anr)))))))))))
+							(Lsyl lpaArg (iand ,(fst 'anr) ,(fst (snd 'anr)))))))))
+
+		# -- A value for the arms of an `if`
+		(define (choice d z f j k v y)
+			(str "t = ll_run " d " (lpg_choose " z " " f " " j " " k ") /\\ (yb_at " d " " z " ll_value " v " /\\ A. w lpm_chosen P M (yb_set " d " " f " (pr (yb_bv u1) w)) " v " " j " " k " " y ")"))
+		(theorem F lpkChooseC ((P M D Z F J K V Y class) (t d z f j k v y set) (bound w set))
+			(str "((d = D /\\ (z = Z /\\ f = F)) /\\ (j = J /\\ (k = K /\\ v = V))) /\\ y = Y -> (" (choice "d" "z" "f" "j" "k" "v" "y") " <-> " (choice "D" "Z" "F" "J" "K" "V" "Y") ")")
+			(proof (by congr)))
+		(theorem F lpkChoose ((P M D Z F Y class) (t j k v set) (bound w set) (hd #"xSet D") (hz #"xSet Z") (hf #"xSet F") (hy #"xSet Y"))
+			(str (choice "D" "Z" "F" "j" "k" "v" "Y") " -> pr t Y e. lpm_states P M")
+			`(!! opsUse y1 (La1i hy) (mpbid (Lsyl lpkPairC anr) (Lsyl lpjOfChoose
+				(!! xPut d1 hd (!! xPut z1 hz (!! xPut f1 hf (!! xPut j1 xSetS (!! xPut k1 xSetS (!! xPut v1 xSetS
+					(mpbird (!! Lsyl lpkChooseC (iand (iand (iand ,(at 7 2) (iand ,(at 7 3) ,(at 7 4))) (iand ,(at 7 5) (iand ,(at 7 6) ,(at 7 7)))) ,(at 7 1)))
+						,(up 7))))))))))))
+		(theorem F lpkIf ((Q P M class) (d b u k j m a e s h v w i t set) (bound z set))
+			(str "lpg_only P /\\ (((lpm_goesOn P b d (Tb1 u1) (lpg_choose mz (Tb1 u1) j m) /\\ (lpm_names M d s u1 u2 (Tb1 u1) u h /\\ (lpg_expr P M a s u1 u2 u4 j /\\ lpg_expr P M e s u1 u2 u4 m))) /\\ lpm_cont P M u k)"
+				goes " -> lpkMeets Q P M (lm_rt (lm_one w) (pr (lm_kIf a e h) k)) t")
+			(let* ((held (fst 'anr)) (value (fst (snd 'anr)))
+					(code (tset '(5 3 (15 5 . 0) 7 3 m . j)))
+					(arm (λ (step to rule v-is side)
+							`(Lsyl (lpkMeet ,(tset to))
+								(iand (Lsyl ,step (iand ,(here '(1 (2 w 0 . 0) (1 a e . h) . k)) anr))
+									(Lsyl (lpkChoose ,(resumed 'd 'v) ,(tset 0) ,(tset 3) ,(tset to))
+										(iand ,(down `(Lsyl (lpkInRun ,code) (iand anl (iand ,(fst (fst held)) ,(snd (snd 'anr))))))
+											(iand (La1i (lpnHere ,(tset 0) ,(tset '((3 . 0) . v))))
+												(!! iald z (Lsyl lpaIf (iand ,(down held) (,side (iand ,v-is ,refl)))))))))))))
+				(cases* '(La1i em)
+					(arm 'lpuFalse '(0 e h . k) 0 `(Lsyl lpr_valueOfFalse (iand anr ,(down value))) 'orld)
+					(arm 'lpuTrue '(0 a h . k) 0 `(mtand anr (Lsyl lpr_valueFalse (iand anr ,(down (down value))))) 'orrd))))))

@@ -49,7 +49,7 @@
 		(theorem F lpaDoesSpine ((P M D J class) (s f u h k l c e t set))
 			#"(lpm_names M D s u1 u2 f u h /\ lpm_cont P M u k) /\ ((lpm_waits M D l k c /\ lpg_spine P M e s u1 u2 f l J) /\ t = lm_ev e h c) -> lpm_does P M D J t"
 			`(:steps (by decide ,@contents)))
-		(theorem F lpaDoesExpr ((P M D J class) (s u h k e t set))
+		(theorem F lpaDoesExpr ((P M D J t class) (s u h k e set))
 			#"(lpm_names M D s u1 u2 u4 u h /\ lpm_cont P M u k) /\ (lpg_expr P M e s u1 u2 u4 J /\ t = lm_ev e h k) -> lpm_does P M D J t"
 			`(:steps (by decide ,@contents)))
 		(theorem F lpaDoesC ((P M D E J K S T class)) #"D = E /\ (J = K /\ S = T) -> (lpm_does P M D J S <-> lpm_does P M E K T)" (proof (by congr)))
@@ -83,7 +83,7 @@
 		(theorem F lpaMore ((M D V class) (s u h set)) #"lpm_names M D s u1 u2 (Tb1 u1) u h -> lpm_names M (yb_set D (Tb1 u1) V) s u1 u2 u4 u h"
 			`(mpbid (Lsyl lpcNamesC (iand ,refl (iand ,refl (iand ,refl (iand ,refl (iand (La1i ,(suc 3)) (iand ,refl ,refl)))))))
 				(lpfNames ,(tset 1) ,(tset 2))))
-		(theorem F lpaIf ((P M D class) (b u k j m a e s h v z t set))
+		(theorem F lpaIf ((P M D t class) (b u k j m a e s h v z set))
 			#"((lpm_goesOn P b D (Tb1 u1) (lpg_choose mz (Tb1 u1) j m) /\ (lpm_names M D s u1 u2 (Tb1 u1) u h /\ (lpg_expr P M a s u1 u2 u4 j /\ lpg_expr P M e s u1 u2 u4 m))) /\ lpm_cont P M u k) /\ (v = lm_false /\ t = lm_ev e h k \/ ~ v = lm_false /\ t = lm_ev a h k) -> lpm_chosen P M (yb_set (ll_resume D v) (Tb1 u1) (pr (yb_bv u1) z)) v j m t"
 			(let* ((held '(Lsyl anl anl)) (in (snd `(Lsyl lpaGoesIn ,(fst held))))
 					(does (λ (expr)
