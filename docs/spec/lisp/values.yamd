@@ -1,0 +1,136 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("LV")
+
+#section{Values}::
+
+What a value of ya-lisp is. 9 kinds are built in; every other kind is made of them by the library. A kind is what a
+predicate asks for; how an implementation stores it is not of the language (#doc-ref("lisp/practice"))
+
+#index-sections
+
+#section(n: 0){Principles}
+	#list(indexed: #t)
+		#item: Nothing mutates a value: a pair, once made, has its 2 parts for ever, and so has every other kind
+		#item
+			A variable is bound once. A name may be bound again in an inner scope, which hides the outer binding and
+			does not change it; there is no assignment
+		#item
+			A program asks what a value is through a predicate per kind, never through a number of the
+			implementation
+		#item
+			The list of built-in kinds is closed and short on purpose: what can be a library over them is a library, so
+			that the formal meaning and both implementations have little to agree on
+
+#section{Built-In Kinds}
+	#list(indexed: #t)
+		#item
+			#def("lisp-boolean"){Boolean}: #code{#t} and #code{#f}. Only #code{#f} is false to #code{#if}; every other
+			value, the empty list too, is true
+		#item: #def("lisp-empty-list"){Empty list}: #code{()}, 1 value, the end of a list
+		#item
+			#def("lisp-int"){Integer}: an exact integer of any size. To a program there is 1 kind: a
+			#ref{lisp-small-int} and a bigger one differ in the implementation only, and under #code{eq?}
+			(#doc-ref("lisp/equality")). A character is an integer, its Unicode scalar value; there is no kind of
+			characters
+		#item
+			#def("lisp-symbol"){Symbol}: a name. 2 symbols are the same when their names are, octet by octet; that an
+			implementation keeps 1 object per name is not of the language
+		#item: #def("lisp-pair"){Pair}: 2 values, #code{car} and #code{cdr}
+		#item
+			#def("lisp-closure"){Closure}: what #code{#lambda} gives, and the primitives. It can be called and
+			nothing else: it is not compared and has no parts
+		#item
+			#def("lisp-octets"){Octets}: a sequence of octets of a fixed length, held in the heap and freed by the
+			collector as a pair is. The 1 kind for raw data
+		#item
+			#def("lisp-light-userdata"){Light userdata}: an opaque word that names something outside the values. The
+			language can pass it and keep it, and cannot compare it (#doc-ref("lisp/equality")); all
+			its meaning is in the primitives and runners that take it (#doc-ref("lisp/resources")). A program cannot make
+			one
+		#item
+			#def("lisp-typed-value"){Typed value}: a type name, which is a symbol, and an inner value. 2 typed values
+			are of 1 type when their type names are the same symbol: types are compatible by name. A type has no
+			operations of its own yet (#ref{LVD3})
+
+#section{Small Integer}
+	#list(indexed: #t)
+		#item
+			A #def("lisp-small-int"){small integer} is an #ref{lisp-int} of a range that this section fixes, the same
+			on every implementation and every width of a word. It is the only place where the language tells a small
+			integer from a big one, and every other document refers here
+		#item
+			The range is 30 bits with a sign, from #code{-2^29} to #code{2^29 - 1} (#ref{LVD1}). It fits a word of 32
+			bits beside the tags of an implementation, and contains every Unicode scalar value, so a character is always
+			a small integer
+		#item
+			What depends on it: #code{eq?} and #code{eqv?} (#doc-ref("lisp/equality")). Arithmetic, comparison by
+			#code{=} and #code{equal?} do not: they see integers
+
+#section{Library Kinds}
+	Made of the built-in kinds by the library. The list says how, so that both implementations and the proofs agree
+	#list(indexed: #t)
+		#item: A list is #code{()} or a pair whose #code{cdr} is a list
+		#item
+			A rational is a typed value of the type #code{rational} over a pair of integers, numerator and
+			denominator, in lowest terms with a positive denominator; an integer is never a rational of denominator 1.
+			There are no inexact numbers
+		#item: A bytevector is #ref{lisp-octets} as they are
+		#item
+			There is no kind of strings. Text is a typed value of the type #code{utf8} over octets
+			that hold its UTF-8, in the shortest form and with no surrogate; a literal #code{"abc"} is such a value, and
+			the string procedures of the library take it. So text differs from a bytevector, and nothing of UTF-16 is in
+			the language (#ref{LVD2})
+		#item
+			#emph{Proposed}: a record of #code{define-record-type} is a typed value of its type over its fields. There
+			are no setters. 2 record types of 1 name are then 1 type (#ref{LVD5})
+		#item
+			A vector is not a value but a resource (#doc-ref("lisp/resources")); a frozen vector, if it is added, is
+			a 10th built-in kind
+		#item
+			A marker for 1 purpose, such as the end of input, is a symbol: it must be tested, and a light userdata
+			cannot be compared. There is no kind for it: the eof object is gone
+		#item
+			Not kinds: characters (#ref{lisp-int}), #code{char?}, which is deleted, the eof object, ports, and the raw
+			objects of Owl with their type numbers. #emph{Proposed}: complex numbers go too; the VM has their libraries
+			today (#ref{L2.9})
+
+#section{Predicates}
+	#list(indexed: #t)
+		#item
+			1 primitive per built-in kind: #code{boolean?}, #code{null?}, #code{integer?}, #code{symbol?},
+			#code{pair?}, #code{procedure?}, #code{bytevector?}, #code{userdata?}, #code{typed?}. Each gives a
+			#ref{lisp-boolean} and never fails; exactly 1 of them holds of a value
+		#item
+			#emph{Proposed}, the names: on a typed value #code{(type-name x)} is its type name and #code{(inner x)}
+			its inner value; #code{(typed NAME V)} makes one. A predicate of a library kind is #code{typed?} and a comparison of the type
+			name
+		#item
+			As long as #ref{LVD4} is open, the type name alone promises nothing of the inner value: anyone may make
+			#code{(typed 'rational 5)}, and a proof about a library takes what it needs as a premise
+
+#index-sections(#f)
+
+#section{Open}
+	#list(prefix: "D")
+		#item
+			Closed on 2026-12-24: the range of the #ref{lisp-small-int} is 30 bits with a sign (#ref{LV2.2}). The user
+			asked for at least 16 or 17 bits and left the rest to the lead
+		#item
+			Strings. Closed on 2026-12-24: text is a typed value #code{utf8} over octets (#ref{LV3.4}), and a position
+			in a text and its length count octets, as UTF-8 cannot be indexed by characters. The library walks a text
+			by its characters from both ends and maps over it; there is no index by characters. #emph{Proposed}:
+			the names #code{string-fold}, #code{string-foldr} and #code{string-map}; #code{string-ref} gives the octet
+			at a position; #code{substring} at a position inside a character is an error, so that a text made by the
+			library is always valid UTF-8. Open: how much code of the tree relies on strings being a kind of their own,
+			or on positions that count characters, which is not counted
+		#item
+			Operations of a type, the metatable: a predefined list of operations that a type may give, found by the
+			type name. The list is empty today. Likely first: how #code{equal?} compares 2 values of the type, how the
+			printer writes one
+		#item
+			What can be guaranteed of a typed value. Either nothing, and every theorem carries its premise, or the maker
+			of a type is a name that only its library holds, as the maker of a record is today in the formal meaning.
+			The 2nd needs a statement about where a name occurs in a text, and a type declared at the top level only.
+			For later
+		#item: Whether 2 libraries may use 1 type name, and what keeps them apart: a convention of names, or the library in the name
