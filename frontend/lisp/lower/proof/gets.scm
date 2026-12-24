@@ -56,7 +56,7 @@
 		# -- Numbers
 
 		(define (step k) (str "(pNat i /\\ pNat k) /\\ (pNat n /\\ pAdd i (ms k) = n) -> " k))
-		(theorem F lzGetsStep ((i k n set)) (step #"(paLT i n /\ ~ i = n) /\ (pNat (pAdd i u1) /\ pAdd (pAdd i u1) k = n)") (proof (by lia)))
+		(theorem F lzGetsStep ((i k n set)) (step #"(paLT i n /\ ~ i = n) /\ (pNat (pAdd i u1) /\ pAdd (pAdd i u1) k = n)") (proof (by lia :cert ((((0 1)) (lt ((0 1)))) (#false ((0 1)))))))
 		(define below-n "(pNat i /\\ pNat n) /\\ (paLT i n /\\ paLT n u8000000) -> ")
 		(theorem F lzGetsWide8 ((i n set)) (str below-n "paLT (pAdd u8 i) word_mod64") (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F lzGetsWide1 ((i n set)) (str below-n "paLT (pAdd i u1) word_mod64") (proof (by lia :cert ((0 1) (1 1)))))
@@ -67,7 +67,7 @@
 				`(iand (iand (iand (sylc pAddNat ,na ,ni) (Lsyl lzGetsWideA (iand (iand ,two ,na) (iand ,(snd 'anl) ,(snd 'anr)))))
 						(iand (sylc pAddNat (La1i ,(bkM-nat 8)) ,ni) (Lsyl lzGetsWide8 ,low))) (Lsyl lzGetsWide1 ,low))))
 		(theorem F lzGetsTurn ((i set)) #"pNat i -> pAdd i u8 = pAdd u8 i" (proof (by lia)))
-		(theorem F lzGetsEnd ((i n set)) #"pNat i /\ pAdd i mz = n -> i = n" (proof (by lia)))
+		(theorem F lzGetsEnd ((i n set)) #"pNat i /\ pAdd i mz = n -> i = n" (proof (by lia :cert ((0 1)))))
 
 		# -- `got-fill`
 
@@ -78,26 +78,32 @@
 		(define (env47 i o n a w z) (env-of (word i) (any (str "(yo_ofObj " o ")")) (word n) (word a) (any w) (any z)))
 		(define given
 			(flat #"((lz_hasRuntime P /\ lz_linked Y C L) /\ lz_stops U I T P Y C L (lm_rt (lm_one (lp_ok (lp_bytes s))) c)) /\
-				(((lz_world U Y C L H M z /\ lz_cont Y C H w c) /\ (bytes_seq s n /\ skm_buf M a t s)) /\ (paLT n u8000000 /\ paLT (pAdd a n) word_mod64))"))
+				(((lz_world U Y C L H M z /\ lz_cont Y C H w c) /\ (bytes_seq s n /\ skm_buf M a X s)) /\ (paLT n u8000000 /\ paLT (pAdd a n) word_mod64))"))
+		# `every` takes classes only, but `lz_partly` has its object as a set
+		(def F local lzGetsPart ((H G N D O class) (dummy o set)) wff #"E. o (o = O /\ lz_partly H G N D o)")
+		(theorem F lzGetsObjC ((H G N D class) (o p set)) #"p = o -> (lz_partly H G N D p <-> lz_partly H G N D o)" (proof (by congr)))
+		(theorem F lzGetsFrom ((H G N D class) (o set) (bound p set)) #"lzGetsPart H G N D o -> lz_partly H G N D o" (uses '(p) 'Lid '(mpbid (Lsyl lzGetsObjC (Lsyl anl anr)) (Lsyl anr anr))))
+		(theorem F lzGetsTo ((H G N D class) (o set) (bound p set)) #"lz_partly H G N D o -> lzGetsPart H G N D o"
+			(put-as 'p V '(iand anr (mpbird (Lsyl lzGetsObjC anr) anl))))
 		(define (body-text n s a w z c o)
-			(λ (k g i) (str "(lz_partly H " g " " n " (seq_take " s " " i ") " o " /\\ (pNat " i " /\\ pAdd " i " " k " = " n ")) -> " (goes s c g (env47 i o n a w z) "lzb_47"))))
+			(λ (k g i) (str "(lzGetsPart H " g " " n " (seq_take " s " " i ") " o " /\\ (pNat " i " /\\ pAdd " i " " k " = " n ")) -> " (goes s c g (env47 i o n a w z) "lzb_47"))))
 		(define fixed '(U I T P Y C L H M N S A W Z E O))
 		(define F (every F 'lzGets fixed '(g i) (body-text "N" "S" "A" "W" "Z" "E" "O")))
 		(define body (body-text "n" "s" "a" "w" "z" "c" "o"))
 		(define k47 (body-of 47))
 		(define vals47 (list WORD OBJ WORD WORD SET SET))
+		(define (env8 yes?) (put-word 8 `(La1i ,(bkM-nat 8)) (put-test 7 (if yes? 1 0) (enter vals47))))
 		(define (branch yes?)
 			(let ((k (after 2 k47)))
-				`(,(if yes? 'skr_branch1 'skr_branch0) ,(num (cadr k)) ,(set-of-body (caddr k)) ,(set-of-body (cadddr k)) ,(look (put-test 7 (if yes? 1 0) (enter vals47)) 7))))
-		(define (env8 yes?) (put-word 8 `(La1i ,(bkM-nat 8)) (put-test 7 (if yes? 1 0) (enter vals47))))
+				`(,(if yes? 'skr_branch1 'skr_branch0) ,(num (cadr k)) ,(set-of-body (caddr k)) ,(set-of-body (cadddr k)) ,(look (env8 yes?) 7))))
 		(define (world p) (λ path (apply pth (append (list p 'anr 'anl) path))))
 		(define (nat-n p) `(Lsyl bytes_nat ,((world p) 'anr 'anl)))
 		(define (nat-a p) ((world p) 'anr 'anr 'anl 'anl 'anl))
 		(theorem F lzGetsWhole ((s n i set) (bound q1 q2 q3 q4 set)) #"bytes_seq s n /\ i = n -> seq_take s i = s"
 			`(mEqTrd (Lsyl skmSliceLenC anr) (Lsyl (Lsyl anr (!! sklWhole q1 q2 q3 q4)) anl)))
-		(theorem F lzGets0 ((U I T P Y C L H M class) (n s a t w z c o g i set) (bound q p y q1 q2 q3 q4 set)) (str given " -> (" (body "mz" "g" "i") ")")
+		(theorem F lzGets0 ((U I T P Y C L H M X class) (n s a w z c o g i set) (bound q p y q1 q2 q3 q4 set)) (str given " -> (" (body "mz" "g" "i") ")")
 			(let*
-				((k (caddr (after 2 k47))) (e (env8 #true)) (is (λ (p) `(Lsyl lzGetsEnd ,(snd p)))) (st (λ (d) `(Lsyl lz_partlyStore ,(fst (snd (up d)))))) (gv (λ (d) (fst (up d)))))
+				((k (caddr (after 2 k47))) (e (env8 #true)) (is (λ (p) `(Lsyl lzGetsEnd ,(snd p)))) (st (λ (d) `(Lsyl lz_partlyStore (Lsyl (!! lzGetsFrom q1) ,(fst (snd (up d))))))) (gv (λ (d) (fst (up d)))))
 				`(exp (!! iald q (skr_sets
 					,(run-let k47 BIT (test-op 'skv_opEq 'anr (look (enter vals47) 1) (look (enter vals47) 3) (pth (up 1) 'anr 'anr 'anl) (nat-n (gv 1)) `(orld (iand ,(is '(Lsyl anr anl)) ,refl)))
 						(run-let (after 1 k47) BV64 (const-op 'anr 8)
@@ -111,9 +117,9 @@
 												(iand (Lsyl lz_worldKeep (iand (iand ,((world (gv 2)) 'anl 'anl) ,(snd (st 2))) ,(fst (st 2)))) anr)
 												(iand (Lmpd ,((world (gv 2)) 'anl 'anr) (Lsyl lz_contKeep ,(snd (st 2))))
 													(Lsyl (lz_partlyWhole ,V ,V) (iand
-														(iand (mpbid (Lsyl lzGetsHasC (Lsyl (!! lzGetsWhole q1 q2 q3 q4) (iand ,((world (gv 2)) 'anr 'anl) ,(is (snd (up 2)))))) ,(fst (snd (up 2)))) ,(pth (gv 2) 'anr 'anr 'anl))
+														(iand (mpbid (Lsyl lzGetsHasC (Lsyl (!! lzGetsWhole q1 q2 q3 q4) (iand ,((world (gv 2)) 'anr 'anl) ,(is (snd (up 2)))))) (Lsyl (!! lzGetsFrom q1) ,(fst (snd (up 2))))) ,(pth (gv 2) 'anr 'anr 'anl))
 														,((world (gv 2)) 'anr 'anl))))))))))))))))))
-		(theorem F lzGetsS ((U I T P Y C L H M class) (n s a t w z c o g i k set) (bound q b h g1 i1 set)) (str "(" given " /\\ pNat k) /\\ " "lzGetsAll U I T P Y C L H M n s a w z c o k" " -> (" (body "(ms k)" "g" "i") ")")
+		(theorem F lzGetsS ((U I T P Y C L H M X class) (n s a w z c o g i k set) (bound q b h g1 i1 q1 set)) (str "(" given " /\\ pNat k) /\\ " "lzGetsAll U I T P Y C L H M n s a w z c o k" " -> (" (body "(ms k)" "g" "i") ")")
 			(let*
 				((else (cadddr (after 2 k47))) (gv (λ (d) (pth (up d) 'anl 'anl 'anl))) (ant (λ (d . path) (apply pth (append (list (up d) 'anr) path))))
 					(seq (λ (d) ((world (gv d)) 'anr 'anl))) (nat-i (λ (d) (ant d 'anr 'anl)))
@@ -138,7 +144,7 @@
 															`(mpbird (Lsyl skxRemC (Lsyl lzGetsTurn ,(nat-i 4))) ,(self (wide 4 'anl 'anr))))
 														(uses '(h) `(Lsyl (!! lzGetsNext h ,(num 2) ,(num 11) ,(num 10))
 																(iand
-																	(iand ,(ant 4 'anl) (iand (iand ,(seq 4) (iand ,(nat-i 4) ,(steps 4 'anl 'anl))) ,(at 4 4)))
+																	(iand (Lsyl (!! lzGetsFrom q1) ,(ant 4 (quote anl))) (iand (iand ,(seq 4) (iand ,(nat-i 4) ,(steps 4 'anl 'anl))) ,(at 4 4)))
 																	(iand (iand (iand ,(look e11 2) ,(look e11 11)) ,(look e11 10)) (iand ,(octet 4 'anl 'anl) ,(octet 4 'anr)))))
 															(run-do (after 3 else) (fst (at 5 5))
 																`(skr_sets ,(run-let (after 4 else) BV64 (const-op (at 6 6) 1)
@@ -147,10 +153,10 @@
 																			(self `(iand ,(steps 6 'anr 'anl) ,(wide 6 'anr))))
 																		(run-to 47 (map num '(13 2 3 4 5 6)) (map (λ (x) (look e13 x)) '(13 2 3 4 5 6)) (cons (cons BV64 `(La1i ,ADD)) (cdr vals47))
 																			(pth (gv 6) 'anl 'anl 'anl)
-																			(all-of '(q) `(Lmpd (iand ,(snd (at 6 5)) ,(steps 6 'anr))
+																			(all-of '(q) `(Lmpd (iand (Lsyl (!! lzGetsTo q1) ,(snd (at 6 5))) ,(steps 6 'anr))
 																				(Lsyl (!! lzGetsAt g1 i1 ,V ,ADD) ,(pth (up 6) 'anl 'anr))))))))))))))))))))))))
-		(define F (induct F 'lzGets '((U I T P Y C L H M class) (n s a t w z c o set)) '(U I T P Y C L H M n s a w z c o) '(g i) '(q p y q1 q2 q3 q4 b h g1 i1) given
-			'(!! lzGets0 q p y q1 q2 q3 q4) '(!! lzGetsS q b h g1 i1)))
+		(define F (induct F 'lzGets '((U I T P Y C L H M X class) (n s a w z c o set)) '(U I T P Y C L H M n s a w z c o) '(g i) '(q p y q1 q2 q3 q4 b h g1 i1) given
+			'(!! lzGets0 q p y q1 q2 q3 q4) '(!! lzGetsS q b h g1 i1 q1)))
 
 		# -- `got`
 
@@ -168,12 +174,12 @@
 			(let ((nat (λ (x) `(La1i ,(bkM-nat x)))))
 				`(iand (iand (iand (sylc pMulNat anl ,(nat 16)) lzGetsWord16)
 						(iand (sylc pAddNat ,(nat (expt 2 31)) (sylc pAddNat (sylc pMulNat ,(nat 16) anl) ,(nat 5))) lzGetsWordLow)) (Lsyl lzGetsWordIs anl))))
-		(define got-given (str "(" given ") /\\ ((pNat q /\\ ~ paLT q (pAdd u8 n)) /\\ yo_makes H mz q o j)"))
+		(define got-given (str "(" given ") /\\ ((pNat Q /\\ ~ paLT Q (pAdd u8 n)) /\\ yo_makes H mz Q o j)"))
 		(define env46 (env-of (any "(yo_ofObj o)") (word "n") (word "a") (any "w") (any "z")))
 		(define got-text (str got-given " -> " (goes "s" "c" "j" env46 "lzb_46")))
 		(define k46 (body-of 46))
-		(theorem F lzGetsHas ((U I T P Y C L H M class) (n s a t w z c o k set)) (str given " -> pNat k -> lzGetsAll U I T P Y C L H M n s a w z c o k") (named (quote lzGetsOf)))
-		(theorem F lzGets ((U I T P Y C L H M class) (j o q n s a t w z c set) (bound r h q1 q2 g1 i1 set)) got-text
+		(theorem F lzGetsHas ((U I T P Y C L H M X class) (n s a w z c o k set)) (str given " -> pNat k -> lzGetsAll U I T P Y C L H M n s a w z c o k") (named (quote lzGetsOf)))
+		(theorem F lzGets ((U I T P Y C L H M X Q class) (j o n s a w z c set) (bound r h q1 q2 g1 i1 set)) got-text
 			(let*
 				((gv (λ (d) (pth (up d) 'anl))) (new (λ (d . path) (apply pth (append (list (up d) 'anr) path)))) (nw (λ (d . path) (apply pth (cons (at d 1) path))))
 					(e7 (put-word 7 `(La1i ,(bkM-nat kind)) (put-word 6 `(La1i ,(bkM-nat 0)) (enter (list OBJ WORD WORD SET SET)))))
@@ -195,8 +201,8 @@
 											(run-to 47 (map num '(6 1 2 3 4 5)) (map (λ (x) (look (e9 3) x)) '(6 1 2 3 4 5)) (cons (cons BV64 `(La1i ,(num 0))) (cdr vals47))
 												(pth (gv 3) 'anl 'anl 'anl)
 												(all-of '(r) `(Lmpd
-														(iand (mpbid (Lsyl lzGetsHasC (Lsyl (!! lzGetsNone q1 q2) ,((world (gv 3)) 'anr 'anl))) ,(snd (at 3 3)))
+														(iand (Lsyl (!! lzGetsTo q1) (mpbid (Lsyl lzGetsHasC (Lsyl (!! lzGetsNone q1 q2) ,((world (gv 3)) 'anr 'anl))) ,(snd (at 3 3))))
 															(iand (La1i ,(bkM-nat 0)) (Lsyl lzCopyZero ,(nat-n (gv 3)))))
 														(Lsyl (!! lzGetsAt g1 i1 ,V ,(num 0)) (Lmpd ,(nat-n (gv 3)) (Lsyl lzGetsHas ,(gv 3))))))))))))))))))
-		(theorem F pub lz_got ((U I T P Y C L H M class) (j o q n s a t w z c set)) got-text (named 'lzGets))
+		(theorem F pub lz_got ((U I T P Y C L H M X Q class) (j o n s a w z c set)) got-text (named 'lzGets))
 ))
