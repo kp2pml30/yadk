@@ -267,13 +267,13 @@
 			(str "(lpg_saves (natv G) (natv K) L (sxd_from1 (sxd_nats (sx_Cons G (sx_Cons K A)))) (natv (lcsFree A)) R /\\ lcsTyped A) /\\ lpc_names (pr R mz) (lps_saved A (" three "))"))
 		(theorem F lcsKeptC ((G K L A R S class)) #"R = S -> (lcsKept G K L A R <-> lcsKept G K L A S)" (proof (by congr)))
 		(theorem F lcsNamesC ((L A M B class)) #"L = M /\ A = B -> (lpc_names L A <-> lpc_names M B)" (proof (by congr)))
+		(theorem F lcsFrameOf ((G K A class)) #"(sx_isNat G /\ sx_isNat K) /\ sx_isList sxt_Nat A -> sxd_from1 (sxd_nats (sx_Cons G (sx_Cons K A))) = lcsFrame G K A"
+			`(Lsyl lcsFromC ,(tr (mp* 'sxd_natsCons (fst 'anl) (cons-ty (snd 'anl) 'anr)) `(Lsyl lcsUnderC ,(mp* 'sxd_natsCons (snd 'anl) 'anr)))))
 		(theorem F lcsKeptOf ((G K A class) (l r c set)) #"((sx_isNat G /\ sx_isNat K) /\ lpc_names l A) /\ lcsSaved G K l A r c -> lcsKept G K l A r"
-			(let ((g (fst (fst 'anl))) (k (snd (fst 'anl))) (names (snd 'anl)) (a (fst (fst 'anr))) (zero '(La1i sx_isNat_Z)) (nil '(La1i sx_isList_Nil)))
+			(let ((names (snd 'anl)) (a (fst (fst 'anr))) (zero '(La1i sx_isNat_Z)) (nil '(La1i sx_isList_Nil)))
 				`(iand
 					(iand
-						(mpbird
-							(Lsyl lcsSavesC (iand (Lsyl lcsFromC ,(tr (mp* 'sxd_natsCons g (cons-ty k a)) `(Lsyl lcsUnderC ,(mp* 'sxd_natsCons k a)))) ,refl))
-							,(fst (snd (fst 'anr))))
+						(mpbird (Lsyl lcsSavesC (iand (Lsyl lcsFrameOf (iand ,(fst 'anl) ,a)) ,refl)) ,(fst (snd (fst 'anr))))
 						,(snd (snd (fst 'anr))))
 					(mpbid
 						(Lsyl lcsNamesC (iand (sylc xPairEq ,refl (La1i natv_Z))
