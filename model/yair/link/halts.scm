@@ -62,6 +62,22 @@
 			#"G /\ (x ec. C /\ run_endless R x) -> run_endless S x"
 			(named (uses '(z) (snd 'anr) `(Lsyl (!! hlKeepOn v w step) (iand (iand ,(fst 'anl) ,(snd 'anr)) (iand ,(fst 'anr) ,(fst (snd 'anl))))))))
 
+		# What comes before a run that never stops, and after its start
+		(theorem F hlOnAt ((R class) (z y set) (bound w set)) #"run_on R z /\ y es. z -> E. w (w es. z /\ iterEdge y w R)"
+			(named '(imp (!! get y1 (bi1d (imeqd elemEq (!! exeqd w (aneq2d edgeL))))))))
+		(theorem F hlOnward ((R class) (x set) (bound y z set)) #"run_endless R x -> E. y (iterEdge x y R /\ run_endless R y)"
+			(named (uses '(z) 'Lid (uses '(w1) `(Lsyl (!! hlOnAt w1) (iand ,(snd 'anr) ,(fst 'anr)))
+				(put-as 'y V `(iand (mpbird (Lsyl edgeR ,(set-eq 'anr)) ,(snd (at 2 1)))
+					(mpbird (Lsyl hlEndC ,(set-eq 'anr)) ,(ex '(z) `(iand ,(fst (at 2 1)) ,(snd (at 3 1)))))))))))
+		(theorem F hlBackward ((R class) (x set) (bound y set)) #"A. y (iterEdge x y R -> ~ run_endless R y) -> ~ run_endless R x"
+			(named `(Lsyl inot (exp ,(uses '(y1) '(Lsyl (!! hlOnward y1 z1) anr)
+				`(sylc absurd (Lmpd ,(fst 'anr) (Lsyl (!! get y (bi1d (imeqd edgeR (noteqd hlEndC)))) ,(up 2))) ,(snd 'anr)))))))
+		(def F local hlPre ((R class) (dummy u w set)) class #"{u | E. w (iterEdge u w R /\ run_endless R w)}")
+		(theorem F hlPreAt ((R class) (u set) (bound w set)) #"u ec. hlPre R <-> E. w (iterEdge u w R /\ run_endless R w)" (named '(!! mBeta x1 (!! exeqd w (aneq1d edgeL)))))
+		(theorem F hlCons ((R class) (x y set)) #"iterEdge x y R /\ run_endless R y -> run_endless R x"
+			(named `(Lsyl (!! run_endlessIn u v) (iand
+				(Lsyl (bi2i (!! hlPreAt w)) ,(put-as 'w V `(iand (mpbird (Lsyl edgeR ,(set-eq 'anr)) ,(fst 'anl)) (mpbird (Lsyl hlEndC ,(set-eq 'anr)) ,(snd 'anl)))))
+				(La1i (!! ax_gen u (Lsyl (!! eximi v (iand (Lsyl (bi2i (!! hlPreAt w)) (Lsyl (!! hlOnward w z1) anr)) anl)) (bi1i (!! hlPreAt v)))))))))
 		(def F local hlEvery ((dummy x set)) class #"{x | T.}")
 		(theorem F hlEveryAt ((x set)) #"x ec. hlEvery" (named '(ax_mp tru (bi2i (!! mBeta x1 (La1i Lbiid))))))
 		(theorem F hlMore ((T H Z class) (x set) (bound v w set)) #"run_endless (yl_off (yl_held T H) Z) x -> run_endless (yl_off (run_step T) Z) x"

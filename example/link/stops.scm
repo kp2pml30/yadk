@@ -51,20 +51,11 @@
 				(else (cons (safely (car p)) (safely (cdr p))))))
 
 		# Runs that never stop
-		(theorem F enOnAt ((R class) (z y set) (bound w set)) #"run_on R z /\ y es. z -> E. w (w es. z /\ iterEdge y w R)"
-			(named '(imp (!! get y1 (bi1d (imeqd elemEq (!! exeqd w (aneq2d edgeL))))))))
-		(theorem F enNext ((R class) (x set) (bound y z set)) #"run_endless R x -> E. y (iterEdge x y R /\ run_endless R y)"
-			(named (uses '(z) 'Lid (uses '(w1) `(Lsyl (!! enOnAt w1) (iand ,(snd 'anr) ,(fst 'anr)))
-				(put-as 'y V `(iand (mpbird (Lsyl edgeR ,(set-eq 'anr)) ,(snd (at 2 1)))
-					(mpbird (Lsyl hlEndC ,(set-eq 'anr)) ,(ex '(z) `(iand ,(fst (at 2 1)) ,(snd (at 3 1)))))))))))
-		(theorem F enBack ((R class) (x set) (bound y set)) #"A. y (iterEdge x y R -> ~ run_endless R y) -> ~ run_endless R x"
-			(named `(Lsyl inot (exp ,(uses '(y1) '(Lsyl (!! enNext y1 z1) anr)
-				`(sylc absurd (Lmpd ,(fst 'anr) (Lsyl (!! get y (bi1d (imeqd edgeR (noteqd hlEndC)))) ,(up 2))) ,(snd 'anr)))))))
 		(theorem F enEndsE ((T Z Y class) (x set)) #"en_ends T Z Y -> x = Y -> ~ run_endless (yl_off (run_step T) Z) x"
 			(named '(!! get x1 (bi1d (imeqd (Lsyl Teqeq1 (bi2i mSetEq)) (noteqd hlEndC))))))
 		(theorem F enEndsI ((G wff) (T Z Y class) (bound x y set)
 				(h #"(G /\ x = Y) /\ (iterEdge x y (run_step T) /\ ~ x ec. Z) -> ~ run_endless (yl_off (run_step T) Z) y")) #"G -> en_ends T Z Y"
-			(named '(!! iald x (exp (Lsyl (!! enBack y) (!! iald y (exp (Lsyl h (iand anl (Lsyl (bi1i ylOffAt) anr))))))))))
+			(named '(!! iald x (exp (Lsyl (!! hlBackward y) (!! iald y (exp (Lsyl h (iand anl (Lsyl (bi1i ylOffAt) anr))))))))))
 		# The rules of calls
 		(theorem F enStepE ((G wff) (T Z class) (s l x set) (bound p e r k set) (some #"G -> E. p pr s p e. T") (is #"G -> x = pr s l")
 				(all #"(G /\ pr s (pr e r) e. T) /\ (e = mz /\ k = l \/ ~ e = mz /\ k = pr e l) -> en_ends T Z (pr r k)"))
