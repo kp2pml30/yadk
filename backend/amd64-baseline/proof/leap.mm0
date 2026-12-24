@@ -1,5 +1,5 @@
 import "enter.mm0";
-import "../../amd64-bootstrap/proof/sitejump.mm0";
+import "hops.mm0";
 --| A machine whose state `b` is not the end either has a step or is undefined there
 theorem abj_orStuck (G Q: wff) (S: class) (b: set) {u: set} (ne: $ G -> ~ b = mz $) (h: $ G /\ E. u pr b u e. S -> Q $): $ G -> Q \/ run_ub S b $;
 theorem abj_someState (G J: class) (m b: set): $ b = yb_state m G J -> ~ b = mz $;

@@ -8,7 +8,7 @@
 		(prefix (only (backend amd64-baseline proof opstate) F) backend/amd64-baseline/proof/opstate:)
 		(prefix (only (backend amd64-baseline proof facts) F) backend/amd64-baseline/proof/facts:)
 		(prefix (only (backend amd64-baseline proof meets) F) backend/amd64-baseline/proof/meets:))
-	(export F site-mem site-place site-fits site-widths site-names site-words site-end site-sizes site-below site-arms site-text site-regs world-labels world-octets)
+	(export F site-mem site-place site-fits site-widths site-names site-words site-end site-sizes site-below site-arms site-text site-regs world-labels world-quads)
 	(begin
 		# from G -> `abj_site`, its parts; the types of the places; from G -> `abj_facts`, those of the labels
 		(define (part . path) (λ (g) (apply pth (cons `(Lsyl (bi1i abj_siteIs) ,g) path))))
@@ -25,7 +25,7 @@
 		(define site-text (part 'anr 'anr 'anr))
 		(define (site-regs g) (pth `(Lsyl (bi1i abl_regsParts) ,(pth `(Lsyl abj_fitsE ,(site-fits g)) 'anr 'anr)) 'anl 'anl))
 		(define (world-labels g) (pth `(Lsyl (bi1i abj_factsAre) ,g) 'anl 'anl 'anl))
-		(define (world-octets g) (pth `(Lsyl (bi1i abj_factsAre) ,g) 'anl 'anl 'anr))
+		(define (world-quads g) (pth `(Lsyl (bi1i abj_factsAre) ,g) 'anl 'anl 'anr))
 
 		(define F (unit "backend/amd64-baseline/proof/bodyat"))
 		(import-unit F backend/amd64-baseline/proof/opstate:F)

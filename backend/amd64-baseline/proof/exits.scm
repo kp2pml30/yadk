@@ -11,11 +11,13 @@
 		(only (model amd64 mem sem) bkM-ne)
 		(only (backend amd64-baseline proof every) at-form)
 		(only (backend amd64-baseline proof bodyat) site-mem site-names site-end site-sizes site-regs world-labels)
+		(prefix (only (backend amd64-bootstrap proof sitebi) F) backend/amd64-bootstrap/proof/sitebi:)
 		(prefix (only (backend amd64-baseline proof sizes) F) backend/amd64-baseline/proof/sizes:)
 		(prefix (only (backend amd64-baseline proof bodyat) F) backend/amd64-baseline/proof/bodyat:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/exits"))
+		(import-unit F backend/amd64-bootstrap/proof/sitebi:F)
 		(import-unit F backend/amd64-baseline/proof/sizes:F)
 		(import-unit F backend/amd64-baseline/proof/bodyat:F)
 		(define same '(La1i mEqId))

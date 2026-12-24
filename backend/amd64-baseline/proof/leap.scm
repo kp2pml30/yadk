@@ -6,12 +6,12 @@
 		(only (backend object proof tac) at up pth fst snd num pS)
 		(only (bootstrap sx lib context) tr sym)
 		(prefix (only (backend amd64-baseline proof enter) F) backend/amd64-baseline/proof/enter:)
-		(prefix (only (backend amd64-bootstrap proof sitejump) F) backend/amd64-bootstrap/proof/sitejump:))
+		(prefix (only (backend amd64-baseline proof hops) F) backend/amd64-baseline/proof/hops:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/leap"))
 		(import-unit F backend/amd64-baseline/proof/enter:F)
-		(import-unit F backend/amd64-bootstrap/proof/sitejump:F)
+		(import-unit F backend/amd64-baseline/proof/hops:F)
 		(define same '(La1i mEqId))
 		(define (s . xs) (string-concatenate xs))
 		(define step "(yb_step (sxd_prog B) L)")
@@ -26,8 +26,8 @@
 
 		(define there (s blocks " /\\ ((abl_mem (x_len V) V m r k /\\ (abl_placed Ls r k (yb_args g x) /\\ abl_typed (yb_args g x))) /\\ (e = mz /\\ c = elf_state w r k))"))
 		(theorem F abj_eventCg ((A D E H T S class)) #"E = H /\ D = T -> (pr A (pr E D) e. S <-> pr A (pr H T) e. S)" '(:steps (by congr)))
-		(define args-set 'abp_sjSetArgs)
-		(define types-set '(ax_mp abp_sjSetArgs (!! abp_sjTypesC z)))
+		(define args-set 'abj_argsSet)
+		(define types-set '(ax_mp abj_argsSet abj_typesSet))
 		(theorem F abj_jumpTo ((V B L Ls class) (b c e m g r k w x i t set) (bound d set))
 			(s there " /\\ ((pr i (pr (yb_types (yb_args g x)) t) e. sxd_prog B /\\ pr i w e. L) /\\ pr b (pr mz (yb_state m (yb_args g x) t)) e. " step ") -> " next)
 			(let ((g (up 2)))
@@ -37,7 +37,7 @@
 		(theorem F abj_jumpBlock ((V B L Ls class) (b c e m g r k w x i set) (bound d u t set))
 			(s there " /\\ (b = yb_state m g (yb_jump i x) /\\ pr i w e. L) -> E. u pr b u e. " step " -> " next)
 			`(!! opsElim u (exp
-				(Lmpd (Lsyl (!! abp_ybJumpE t) (mpbid (Lsyl abj_posCg ,(pth 'anl 'anr 'anl)) anr)) (!! opsElim t (exp
+				(Lmpd (Lsyl (!! abj_stepJump t) (mpbid (Lsyl abj_posCg ,(pth 'anl 'anr 'anl)) anr)) (!! opsElim t (exp
 					(Lsyl (!! abj_jumpTo d) (iand ,(pth (up 2) 'anl) (iand (iand ,(pth 'anr 'anr 'anr) ,(pth (up 2) 'anr 'anr))
 						(mpbid (Lsyl abj_inCg (Lsyl anl anr)) (Lsyl anr anl)))))))))))
 
@@ -58,7 +58,7 @@
 		(theorem F abj_jumpCode ((V B L Ls class) (b c e m g r k w x n s set) (bound d u t v i set))
 			(s "(abp_ybMap g /\\ (" there ")) /\\ (b = yb_state m g (yb_jumpInd n x) /\\ yb_at g n (yb_code s) w) -> E. u pr b u e. " step " -> " next)
 			`(!! opsElim u (exp
-				(Lmpd (Lsyl (!! abp_ybJumpIndE t v) (mpbid (Lsyl abj_posCg ,(pth 'anl 'anr 'anl)) anr)) (!! opsElim t (!! opsElim v (exp
+				(Lmpd (Lsyl (!! abj_stepJumpInd t v) (mpbid (Lsyl abj_posCg ,(pth 'anl 'anr 'anl)) anr)) (!! opsElim t (!! opsElim v (exp
 					(Lmpd ,(pth 'anr 'anr 'anr 'anr) (!! opsElim i (exp ,(let ((g (up 3)) (go '(Lsyl anr anl)))
 						`(Lsyl (!! abj_jumpTo d) (iand ,(pth g 'anl 'anr) (iand
 							(iand ,(pth 'anr 'anr) (mpbird (Lsyl abj_wordCg (Lsyl (abj_oneWord (xSetP ,(num 1) xSetS) (xSetP ,(num 1) ,types-set))

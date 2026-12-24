@@ -80,21 +80,21 @@
 				`(mpbird (Lsyl abl_setCg (sylc sxd_natsCons (Lsyl sx_isNat_elE (Lsyl sx_elOf ,(at 3 1))) ,(at 3 2))) (sylc sxd_consSet (La1i sxd_natvSet) ,(ih 'abl_natsSetCg 3)))))
 		(theorem F abl_argsSet ((X class)) (s "sx_isList sxt_Nat X -> xSet " args) '(Lsyl sxd_from1Set (sylc abl_natsSetAll (La1i tru) Lid)))
 		(define args-set `(Lsyl abl_argsSet ,(pth 'anl 'anl 'anr)))
-		(define types-set '(ax_mp abp_sjSetArgs (!! abp_sjTypesC z)))
+		(define types-set '(ax_mp abj_argsSet abj_typesSet))
 		# in the contexts /\ n = natv C /\ x = the arguments
 		(define old (pth (up 2) 'anl))
 		(define (term-is lemma cg) `(Lsyl abl_stateCg (iand ,(pth (up 2) 'anr) ,(tr `(sylc ,lemma ,(pth (up 2) 'anl 'anl) ,(pth (up 2) 'anl 'anr)) `(Lsyl ,cg (iand ,(sym 'anlr) ,(sym 'anr)))))))
 		(theorem F abl_jumpAsks ((P L C X class) (m g b set) (bound d w set))
 			(s #"(sx_isNat C /\ sx_isList sxt_Nat X) /\ b = yb_state m g (sxd_term (sx_bJump C X)) -> E. w pr b w e. yb_step P L -> yb_argsOk g " args " /\\ E. d pr (natv C) d e. P")
 			`(!! opsUse n (La1i sxd_natvSet) (!! opsUse x ,args-set (!! opsElim w (exp
-				(Lmpd (Lsyl (!! abp_ybJumpE j) (mpbid (Lsyl abj_posCg (Lsyl ,(term-is 'sxd_termJump 'abl_jumpSame) anl)) anr)) (!! opsElim j (exp (iand
+				(Lmpd (Lsyl (!! abj_stepJump j) (mpbid (Lsyl abj_posCg (Lsyl ,(term-is 'sxd_termJump 'abl_jumpSame) anl)) anr)) (!! opsElim j (exp (iand
 					(mpbid (Lsyl abl_argsOkCg ,(at 4 2)) ,(pth 'anr 'anr 'anl))
 					(!! xPut d (xSetP ,types-set xSetS) (mpbird (Lsyl abj_edge (iand ,(sym (at 5 1)) anr)) ,(pth 'anl 'anr 'anr 'anr))))))))))))
 		(theorem F abl_codeAt ((G A B S T V W class)) #"(A = B /\ S = T) /\ V = W -> (yb_at G A (yb_code S) V <-> yb_at G B (yb_code T) W)" '(:steps (by congr)))
 		(theorem F abl_jumpIndAsks ((P L C X class) (m g b set) (bound c w u set))
 			(s #"(sx_isNat C /\ sx_isList sxt_Nat X) /\ b = yb_state m g (sxd_term (sx_bJumpInd C X)) -> E. w pr b w e. yb_step P L -> yb_argsOk g " args " /\\ E. c E. u yb_at g (natv C) (yb_code c) u")
 			`(!! opsUse n (La1i sxd_natvSet) (!! opsUse x ,args-set (!! opsElim w (exp
-				(Lmpd (Lsyl (!! abp_ybJumpIndE j v) (mpbid (Lsyl abj_posCg (Lsyl ,(term-is 'sxd_termJumpInd 'abl_jumpIndOf) anl)) anr)) (!! opsElim j (!! opsElim v (exp (iand
+				(Lmpd (Lsyl (!! abj_stepJumpInd j v) (mpbid (Lsyl abj_posCg (Lsyl ,(term-is 'sxd_termJumpInd 'abl_jumpIndOf) anl)) anr)) (!! opsElim j (!! opsElim v (exp (iand
 					(mpbid (Lsyl abl_argsOkCg ,(at 4 2)) ,(pth 'anr 'anr 'anl))
 					(!! xPut c ,types-set (!! xPut u xSetS (mpbird (Lsyl abl_codeAt (iand (iand ,(sym (at 6 1)) anlr) anr)) ,(pth (up 2) 'anr 'anr 'anr 'anl))))))))))))))
 

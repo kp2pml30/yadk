@@ -1,3 +1,4 @@
+import "../../amd64-bootstrap/proof/sitebi.mm0";
 import "tests.mm0";
 import "forks.mm0";
 import "letbody.mm0";

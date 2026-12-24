@@ -10,7 +10,8 @@
 		(only (model amd64 mem sem) bkM-ne)
 		(only (backend amd64-baseline proof every) at-form)
 		(only (backend amd64-baseline proof forks) fork-code fork-first fork-second fork-jump fork-middle)
-		(only (backend amd64-baseline proof bodyat) site-mem site-place site-fits site-widths site-names site-words site-end site-sizes site-below site-arms site-text site-regs world-labels world-octets)
+		(only (backend amd64-baseline proof bodyat) site-mem site-place site-fits site-widths site-names site-words site-end site-sizes site-below site-arms site-text site-regs world-labels world-quads)
+		(prefix (only (backend amd64-bootstrap proof sitebi) F) backend/amd64-bootstrap/proof/sitebi:)
 		(prefix (only (backend amd64-baseline proof tests) F) backend/amd64-baseline/proof/tests:)
 		(prefix (only (backend amd64-baseline proof forks) F) backend/amd64-baseline/proof/forks:)
 		(prefix (only (backend amd64-baseline proof letbody) F) backend/amd64-baseline/proof/letbody:)
@@ -19,6 +20,7 @@
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/branches"))
+		(import-unit F backend/amd64-bootstrap/proof/sitebi:F)
 		(import-unit F backend/amd64-baseline/proof/tests:F)
 		(import-unit F backend/amd64-baseline/proof/forks:F)
 		(import-unit F backend/amd64-baseline/proof/letbody:F)
@@ -114,7 +116,7 @@
 				(mp* 'abg_codeBranch `(Lsyl sx_isBTermSized ,typed) (set typed) (set (site-regs 'anr)) (set (site-sizes 'anr)) (set (world-labels (pth 'anl 'anl))) (set (site-end 'anr)) '(Lsyl anl abj_branchArms))))
 		(theorem F abj_branchFork ((V B L Ls M G I R K S D E Q Z C U W class)) (s facts " /\\ " site " -> " its-fork)
 			(let ((ty `(Lsyl abj_branchTy ,(pth 'anl 'anr))) (regs (site-regs 'anr)) (world (pth 'anl 'anl)))
-				`(iand (iand (iand (iand ,(pth ty 'anr 'anl) ,regs) (iand ,(pth ty 'anr 'anr) ,regs)) (iand (iand ,(world-labels world) ,(world-octets world)) (iand ,(site-end 'anr) ,(site-below 'anr))))
+				`(iand (iand (iand (iand ,(pth ty 'anr 'anl) ,regs) (iand ,(pth ty 'anr 'anr) ,regs)) (iand (iand ,(world-labels world) ,(world-quads world)) (iand ,(site-end 'anr) ,(site-below 'anr))))
 					(iand (iand (Lsyl anr abj_branchArms) (iand (sylc abl_testIns ,regs (Lsyl sx_isBOp_bWord ,(fst ty))) ,octet-84))
 						(iand ,(site-place 'anr) (mpbid (Lsyl abl_textEq abj_branchCode) ,(site-text 'anr)))))))
 		(theorem F abj_branchFits ((B C U W S D class)) #"sx_isList sxt_BBlock B /\ abl_fits B (sx_bBranch C U W) S D -> abl_fits B U S D /\ abl_fits B W S D"
