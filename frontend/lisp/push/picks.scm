@@ -7,11 +7,11 @@
 		(only (backend object proof eval) equation)
 		(frontend sx text terms)
 		(only (frontend lisp push opens) field mp* typed)
-		(prefix (only (frontend lisp push wholes) F) frontend/lisp/push/wholes:))
+		(prefix (only (frontend lisp push halves) F) frontend/lisp/push/halves:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/picks"))
-		(import-unit F frontend/lisp/push/wholes:F)
+		(import-unit F frontend/lisp/push/halves:F)
 		(define (is-set p) `(Lsyl sx_indSet ,p))
 
 		# -- A datum with good parts, and the elements of a list
