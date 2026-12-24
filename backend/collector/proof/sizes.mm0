@@ -12,6 +12,7 @@ theorem cgr_doesShr (P L G M A K D X Z: class) (hA: $ xSet A $) (hK: $ xSet K $)
   (hD: $ pNat D $) (hP: $ pow2 K = D $):
   $ yb_at G A (yb_bv u40) X -> cgr_shr D X Z -> obl_does P L (yb_lshr K A) G M (yb_bv u40) Z $;
 theorem cgr_pow33: $ pow2 (Tb1 u10) = u200000000 $;
+theorem cgr_pow31: $ pow2 (Tb1 (Tb1 (Tb1 (Tb1 u1)))) = u80000000 $;
 --| How the collector gets `E`, 8 octets for each of `R` slots, and `C`, `B` up to a multiple of 8, from the word `H`
 def cgr_counts (H V R E W B S Q C: class): wff = $
   (cgr_shl u2 H V /\ (cgr_shr u200000000 V R /\ cgr_shl u8 R E)) /\
