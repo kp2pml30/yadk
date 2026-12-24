@@ -11,6 +11,8 @@ fi
 lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
+# for sx-text.sh; set it empty in a repository without that commit
+export YA_NEED_CERTIFIED=${YA_NEED_CERTIFIED-1}
 
 "$lisp" elab/unit.scm
 # the lossless reader against read-ll on every tracked source
