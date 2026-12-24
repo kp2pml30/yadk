@@ -5,18 +5,19 @@ import "../dialect/machine.mm0";
 import "../../sx/text/unique.mm0";
 import "../../sx/source/example.mm0";
 --| What the data of the pushing stand for: a datum for a value of the language, blocks for a program of the dialect
---| A list of numbers for the list of integers, which a name and a string have
+--| A list of numbers for the list of integers, which a name has
 def lpd_charE {.x: set}: class = $ sxb_fn x (lp_nat (natv x)) $;
 def lpd_pairK {.a .d: set}: class = $ sxb_fn2 a d (lm_pair a d) $;
 def lpd_chars (X: class): class = $ sxb_lst sym_Nil lpd_charE lpd_pairK lm_nil X $;
 theorem lpd_charsNil: $ lpd_chars sx_Nil = lm_nil $;
 theorem lpd_charsCons (H L: class): $ sx_isNat H -> sx_isList sxt_Nat L -> lpd_chars (sx_Cons H L) = lp_c (natv H) (lpd_chars L) $;
-def lpd_datumR1v (Y: class): class = $ ws_if (sx_head Y = sym_ldPair) (sx_arg1 Y) sx_Nil $;
+def lpd_datumR1v (Y: class): class = $ ws_if (sx_head Y = sym_ldTyped) (sx_arg2 Y) (ws_if (sx_head Y = sym_ldPair) (sx_arg1 Y) sx_Nil) $;
 def lpd_datumR2v (Y: class): class = $ ws_if (sx_head Y = sym_ldPair) (sx_arg2 Y) sx_Nil $;
 def lpd_datumCv (Y D: class): class = $ ws_if (sx_head Y = sym_ldNil) lm_nil (ws_if (sx_head Y = sym_ldTrue) lp_true (
   ws_if (sx_head Y = sym_ldFalse) lm_false (ws_if (sx_head Y = sym_ldInt) (lp_nat (natv (sx_arg1 Y))) (
   ws_if (sx_head Y = sym_ldNeg) (lp_neg (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_ldSym) (lp_sym (lpd_chars (sx_arg1 Y))) (
-  ws_if (sx_head Y = sym_ldStr) (lp_str (lpd_chars (sx_arg1 Y))) (lm_pair (ws_fst D) (ws_snd D)))))))) $;
+  ws_if (sx_head Y = sym_ldBytes) (lp_bytes (sxd_bytes (sx_arg1 Y))) (
+  ws_if (sx_head Y = sym_ldTyped) (lp_typed (lp_sym (lpd_chars (sx_arg1 Y))) (ws_fst D)) (lm_pair (ws_fst D) (ws_snd D))))))))) $;
 def lpd_datumR1 {.y: set}: class = $ sxb_fn y (lpd_datumR1v y) $;
 def lpd_datumR2 {.y: set}: class = $ sxb_fn y (lpd_datumR2v y) $;
 def lpd_datumC {.y .d: set}: class = $ sxb_fn2 y d (lpd_datumCv y d) $;
@@ -27,7 +28,9 @@ theorem lpd_datumFalse: $ lpd_datum sx_ldFalse = lm_false $;
 theorem lpd_datumInt (N: class): $ sx_isNat N -> lpd_datum (sx_ldInt N) = lp_nat (natv N) $;
 theorem lpd_datumNeg (N: class): $ sx_isNat N -> lpd_datum (sx_ldNeg N) = lp_neg (natv N) $;
 theorem lpd_datumSym (L: class): $ sx_isList sxt_Nat L -> lpd_datum (sx_ldSym L) = lp_sym (lpd_chars L) $;
-theorem lpd_datumStr (L: class): $ sx_isList sxt_Nat L -> lpd_datum (sx_ldStr L) = lp_str (lpd_chars L) $;
+theorem lpd_datumBytes (L: class): $ sx_isList sxt_Nat L -> lpd_datum (sx_ldBytes L) = lp_bytes (sxd_bytes L) $;
+theorem lpd_datumTyped (L X: class): $ sx_isList sxt_Nat L -> sx_isLDatum X ->
+  lpd_datum (sx_ldTyped L X) = lp_typed (lp_sym (lpd_chars L)) (lpd_datum X) $;
 theorem lpd_datumPair (A R: class): $ sx_isLDatum A -> sx_isLDatum R -> lpd_datum (sx_ldPair A R) = lm_pair (lpd_datum A) (lpd_datum R) $;
 def lpd_const (X: class): class = $ ws_if (sx_head X = sym_lvDatum) (lpd_datum (sx_arg1 X)) (lm_prim (natv (sx_arg1 X))) $;
 theorem lpd_constDatum (X1: class): $ lpd_const (sx_lvDatum X1) = lpd_datum X1 $;
