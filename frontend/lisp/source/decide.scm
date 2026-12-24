@@ -2,7 +2,8 @@
 # give C. Facts are equations of tuples, ranges of octets, and what the lemmas say of the others. For 2 derivations in H by 1
 # definition this proves that they give the same. A definition in place of a lemma is not unfolded, `(back LEMMA ...)` are used from
 # their conclusions, `(through LEMMA ...)` also for facts that are their premises by equations, and `(same LEMMA ...)` are
-# `A = B /\ (C = D /\ ...) -> (P A C ... <-> P B D ...)` for more P. Names that only an equation X = B of the premises has are the parts of what X is
+# `A = B /\ (C = D /\ ...) -> (P A C ... <-> P B D ...)` for more P, or with = for classes. Names that only an equation X = B of the
+# premises has are the parts of what X is
 (define-library (frontend lisp source decide)
 	(import (owl toplevel)
 		(core file)
@@ -55,7 +56,7 @@
 				((the? v) (caddr v))
 				(else (lets ((a (set-of (car v))) (b (set-of (cdr v)))) (and a b `(xSetP ,a ,b))))))
 		(define (subst e sub) (if (pair? e) (cons (car e) (map (λ (x) (subst x sub)) (cdr e))) (let ((v (assq e sub))) (if v (cdr v) e))))
-		(define congruences
+		(define class-congruences
 			(list
 				(cons 'ms (λ (a) `(Lsyl Tsuceq ,a))) (cons 'pAdd (λ (a b) `(sylc pAddEq ,a ,b))) (cons 'pMul (λ (a b) `(sylc pMulEq ,a ,b)))
 				(cons 'yb_set (λ (g x v) `(Lsyl smSetC (iand (iand ,g ,x) ,v)))) (cons 'lt_add (λ (a b) `(Lsyl lnAddC (iand ,a ,b))))
@@ -78,6 +79,16 @@
 					'((sxrSeq . sxrSeqC) (lt_isSymbol . lnSymbolC) (lt_isPair . lnPairC) (lt_isLam . lnLamC)))))
 		# FAIL leaves with the facts of a case without a proof
 		(define (decider env sets lemmas fail)
+			(define (under tag) (foldr append '() (map cdr (filter (λ (l) (and (pair? l) (eq? (car l) tag))) lemmas))))
+			# the lemmas `(same ...)` that conclude an equation, `wceq`, or an equivalence, `wb`
+			(define (given-same head)
+				(foldr
+					(λ (name l)
+						(let ((c (caddr (list-ref (env-thm env name) 4))))
+							(if (eq? (car c) head)
+								(cons (cons (car (cadr c)) (λ ps (let ((ps (reverse ps))) `(Lsyl ,name ,(fold (λ (b a) `(iand ,a ,b)) (car ps) (cdr ps)))))) l) l)))
+					'() (under 'same)))
+			(define congruences (append (given-same 'wceq) class-congruences))
 			(define (unfold-with e names)
 				(let ((d (and (pair? e) (env-term env (car e)))))
 					(and d (eq? (decl-kind d) 'def) (list-ref d 5) (not (assq (car e) congruences))
@@ -108,7 +119,7 @@
 					((eq? (car e) 'Tb1) (number (λ (a) (+ 1 (* 2 a))) (cadr e)))
 					((and (memq (car e) '(pAdd pMul)) (all number? (map norm (cdr e))))
 						(let ((vs (map norm (cdr e)))) (if (eq? (car e) 'pAdd) (+ (car vs) (cadr vs)) (* (car vs) (cadr vs)))))
-					(else (let* ((u (unfold e)) (v (and u (norm u)))) (if (and v (not (the? v))) v (list 'the e (class-set e)))))))
+					(else (let* ((u (unfold e)) (v (and u (norm u)))) (if (and v (or (not (the? v)) (caddr v))) v (list 'the e (class-set e)))))))
 			# G -> E = the numeral of its value; for the others `norm` is by definition
 			(define (literal e)
 				(case (if (number? (norm e)) (if (pair? e) (car e) 'none) 'none)
@@ -260,6 +271,13 @@
 						(let ((r (find (λ (r) (and (equal? (car (car r)) (car t)) (inside? (cdr (car r)) (cdr t)))) (get st 'ranges '()))))
 							(and r (λ (d) (include (cdr (car r)) ((cdr r) d) (cdr t) (c d)))))
 						(derive-other f st))))
+			# ~ A = B from ~ C = D, where A is C and B is D
+			(define (differ g st)
+				(let loop ((ns (get st 'nots '())))
+					(if (null? ns) #false
+						(lets ((n (car (car ns))) (a (and (eq? (car n) 'wceq) (same-class (cadr g) (cadr n) st)))
+								(b (and a (same-class (caddr g) (caddr n) st))))
+							(if b (λ (d) `(mpbird (noteqd (bitrd (Lsyl Teqeq1 ,(a d)) (Lsyl Teqeq2 ,(b d)))) ,((cdr (car ns)) d))) (loop (cdr ns)))))))
 			(define (derive-other f st)
 				(case (car f)
 					((wa) (lets ((a (derive (cadr f) st)) (b (and a (derive (caddr f) st)))) (and b (λ (d) `(iand ,(a d) ,(b d))))))
@@ -275,7 +293,9 @@
 							(case (car g)
 								((welc) (let ((p (derive (list 'wn (list 'wcel (list 'cv (cadr g)) (caddr g))) st))) (and p (λ (d) `(mtd ,(p d) (La1i sx_elOf))))))
 								((or) (let ((p (derive (list 'wa (list 'wn (cadr g)) (list 'wn (caddr g))) st))) (and p (λ (d) `(Lsyl (bi2i notor) ,(p d))))))
-								(else (let ((a (find (λ (n) (equal? (car n) g)) (get st 'nots '())))) (and a (cdr a)))))))
+								(else
+									(let ((a (find (λ (n) (equal? (car n) g)) (get st 'nots '()))))
+										(cond (a (cdr a)) ((eq? (car g) 'wceq) (differ g st)) (else #false)))))))
 					((pNat) (is-nat (cadr f) st))
 					((xSet)
 						(let ((s (set-of (norm (cadr f)))) (a (find (λ (a) (equal? (car a) f)) (get st 'atoms '()))))
@@ -313,17 +333,38 @@
 								(fold (λ (r p) (or r (search (norm (car p)) (norm (cdr p)) ok?))) #false (zip cons (cdr (cadr e)) (cdr (cadr v)))))
 							((and (pair? e) (not (the? e)) (pair? v) (not (the? v))) (or (search (car e) (car v) ok?) (search (cdr e) (cdr v) ok?)))
 							(else #false))))
+				# that 2 tuples have a number where the other one has something else
+				(define (clash? a0 b0)
+					(lets ((a p (resolve a0 st)) (b q (resolve b0 st)) (tuple? (λ (t) (and (pair? t) (not (the? t))))))
+						(cond
+							((and (number? a) (number? b)) (not (= a b)))
+							((and (tuple? a) (tuple? b)) (or (clash? (car a) (car b)) (clash? (cdr a) (cdr b))))
+							(else (or (and (number? a) (tuple? b)) (and (tuple? a) (number? b)))))))
 				(define (given ok?)
 					(let loop ((f f))
 						(case (car f)
-							((wceq) (or (search (norm (caddr f)) (norm (cadr f)) ok?) (search (norm (cadr f)) (norm (caddr f)) ok?)))
-							((wa or) (or (loop (cadr f)) (loop (caddr f))))
+							((wceq)
+								(let ((a (norm (cadr f))) (b (norm (caddr f))))
+									(if (clash? a b) '() (filter (λ (v) v) (list (search b a ok?) (search a b ok?))))))
+							((wa or) (append (loop (cadr f)) (loop (caddr f))))
 							((wex) (loop (caddr f)))
-							(else #false))))
-				(let ((v (or (given symbol?) (and (any (λ (n) (memq x (cdr n))) (get st 'names '())) x) (given pair?))))
+							(else '()))))
+				# what x is in the facts by a relation of F
+				(define (related f)
+					(case (car f)
+						((wa or) (append (related (cadr f)) (related (caddr f))))
+						((wex) (related (caddr f)))
+						((wceq wn wal wi) '())
+						(else
+							(foldr
+								(λ (a l)
+									(let ((v (and (eq? (car (car a)) (car f))
+											(fold (λ (r p) (or r (search (norm (car p)) (norm (cdr p)) (λ (v) v)))) #false (zip cons (cdr f) (cdr (car a)))))))
+										(if v (cons v l) l)))
+								'() (get st 'atoms '())))))
+				(define (with v)
 					(define (for v st) (derive (subst f (list (cons x v))) st))
 					(cond
-						((not v) #false)
 						((or (eq? v x) (memq v (get st 'bound '()))) (let ((p (for v st))) (and p (λ (d) `(Lsyl (!! iex ,v) ,(p d))))))
 						((set-of v) =>
 							# a name for it, that of the goal if it is free, in 1 fact more
@@ -331,7 +372,11 @@
 								(lets ((old (depth st)) (new (+ old 1)) (n (get st 'n 1)) (z (if (memq x (get st 'bound '())) (string->symbol (str "o" n)) x))
 										(p (for z (more (more (put (deeper st) 'n (+ n 1)) 'bound z) 'classes (ilist z v (λ (d) (at d new)))))))
 									(and p (λ (d) (downs (- d old) `(Lmpd (La1i ,set) (!! eximd ,z (exp ,(p new))))))))))
-						(else #false))))
+						(else #false)))
+				(let loop ((vs (foldr append '()
+							(list (given symbol?) (if (any (λ (n) (memq x (cdr n))) (get st 'names '())) (list x) '()) (given pair?) (given number?) (related f))))
+						(tried '()))
+					(cond ((null? vs) #false) ((member? (car vs) tried) (loop (cdr vs) tried)) (else (or (with (car vs)) (loop (cdr vs) (cons (car vs) tried)))))))
 
 			# -- Facts
 			(define (exists? f) (case (car f) ((wex) #true) ((wa or) (or (exists? (cadr f)) (exists? (caddr f)))) (else #false)))
@@ -403,11 +448,9 @@
 				(lets ((t (env-thm env name)) (s (list-ref t 4)) (all (if (eq? (car s) 'wi) (conjuncts (cadr s)) '()))
 						(pattern? (λ (x) (not (memq (car x) '(wceq wn wex pNat xSet or))))))
 					(list name (map binder-name (term-args t)) (filter pattern? all) (remove pattern? all) (if (eq? (car s) 'wi) (caddr s) s) (and (pair? all) (cadr s)))))
-			(define (under tag) (foldr append '() (map cdr (filter (λ (l) (and (pair? l) (eq? (car l) tag))) lemmas))))
 			(define known (map lemma (append (remove (λ (name) (or (pair? name) (env-term env name))) lemmas) (under 'through))))
 			(define backward (map lemma (under 'back)))
-			(define relations
-				(append (map (λ (name) (cons (car (cadr (caddr (list-ref (env-thm env name) 4)))) (λ ps (let ((ps (reverse ps))) `(Lsyl ,name ,(fold (λ (b a) `(iand ,a ,b)) (car ps) (cdr ps))))))) (under 'same)) relation-congruences))
+			(define relations (append (given-same 'wb) relation-congruences))
 			# the class of a normal form
 			(define (class-of v)
 				(cond
