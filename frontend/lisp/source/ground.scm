@@ -272,7 +272,7 @@
 							((pair? todo)
 								(let ((r (prove (car todo) st bound)))
 									(cond
-										((and (found? r) (not (and sure? (either? (car todo) st))))
+										((and (found? r) (or (eq? (car r) st) (not (and sure? (either? (car todo) st)))))
 											(loop (append (reverse late) (cdr todo)) '() (car r) (cons (cons (car todo) (cdr r)) done) #true))
 										(r (loop (cdr todo) (cons (car todo) late) st done sure?))
 										(else #false))))
@@ -333,10 +333,10 @@
 					(and (found? r)
 						(cons (cons (car (car r)) (cdr st))
 							(λ (at n sub)
-								(lets ((n (+ n 1)) (is (tr2 (equal (cadr e) at n sub) (tr `(Lsyl anl anr) (equal (caddr e) at n sub)))))
-									`(Lsyl inot (exp ,(let loop ((l (names v w is)) (i 0) (in at))
+								(lets ((n (+ n 1)) (is (tr2 (equal (cadr e) at n sub) (tr 'anr (equal (caddr e) at n sub)))))
+									`(Lsyl (bi2i notan2) (exp ,(let loop ((l (names v w is)) (i 0) (in at))
 										(if (null? l)
-											`(sylc absurd ,((cdr r) in (+ n k) (cdr (car r))) ,(downs k '(Lsyl anr anr)))
+											((cdr r) in (+ n k) (cdr (car r)))
 											(note (downs i (cdr (car l))) (loop (cdr l) (+ i 1) (cons (cons (car (car l)) (+ n i 1)) in)))))))))))))
 			# E, or the equation that it is by definition, else #f
 			(define (equation e)

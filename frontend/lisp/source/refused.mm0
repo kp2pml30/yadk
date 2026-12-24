@@ -1,3 +1,65 @@
 import "text-example.mm0";
---| `# ` and the octet 128: no datums at all, as 128 starts no character, also not in a comment
-theorem lrn_note (d: set): $ ~ lr_reads (seq_cons sxt_hash (seq_cons sxt_space (seq_cons u80 bytes_empty))) d $;
+import "one-program.mm0";
+--| `# ` and the octet 128, which starts no character, also not in a comment
+def lrn_note: class = $ (seq_cons sxt_hash (seq_cons sxt_space (seq_cons (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))))
+  bytes_empty))) $;
+--| `#foo`
+def lrn_word: class = $ (seq_cons sxt_hash (seq_cons sxt_f (seq_cons sxt_o (seq_cons sxt_o bytes_empty)))) $;
+--| `1/2`
+def lrn_ratio: class = $ (seq_cons (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))))
+  (seq_cons (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) bytes_empty))) $;
+--| `#u8(256)`
+def lrn_byte: class = $ (seq_cons sxt_hash (seq_cons sxt_u (seq_cons lt_c8 (seq_cons sxt_open (seq_cons (Tb0 (Tb1 (Tb0 (Tb0 (Tb1
+  (Tb1 mz)))))) (seq_cons (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons
+  sxt_close bytes_empty)))))))) $;
+--| `(define main 5)`
+def lrn_bare: class = $ (seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n
+  (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_m (seq_cons sxt_a (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_space
+  (seq_cons (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons sxt_close bytes_empty))))))))))))))) $;
+--| `(define car (#quote 0))(define main car)`
+def lrn_car: class = $ (seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n
+  (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_c (seq_cons sxt_a (seq_cons lt_r (seq_cons sxt_space (seq_cons sxt_open
+  (seq_cons sxt_hash (seq_cons sxt_q (seq_cons sxt_u (seq_cons sxt_o (seq_cons sxt_t (seq_cons sxt_e (seq_cons sxt_space
+  (seq_cons sxt_c0 (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f
+  (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_m (seq_cons sxt_a (seq_cons sxt_i (seq_cons
+  sxt_n (seq_cons sxt_space (seq_cons lt_c (seq_cons sxt_a (seq_cons lt_r (seq_cons sxt_close
+  bytes_empty)))))))))))))))))))))))))))))))))))))))) $;
+--| `(define main (#quote 0))(define main (#quote 1))`
+def lrn_twice: class = $ (seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n
+  (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_m (seq_cons sxt_a (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_space
+  (seq_cons sxt_open (seq_cons sxt_hash (seq_cons sxt_q (seq_cons sxt_u (seq_cons sxt_o (seq_cons sxt_t (seq_cons sxt_e
+  (seq_cons sxt_space (seq_cons sxt_c0 (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e
+  (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_m (seq_cons sxt_a (seq_cons
+  sxt_i (seq_cons sxt_n (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_hash (seq_cons sxt_q (seq_cons sxt_u (seq_cons
+  sxt_o (seq_cons sxt_t (seq_cons sxt_e (seq_cons sxt_space (seq_cons (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons sxt_close
+  (seq_cons sxt_close bytes_empty)))))))))))))))))))))))))))))))))))))))))))))))) $;
+--| `(define a (#quote 0))`
+def lrn_main: class = $ (seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n
+  (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_a (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_hash (seq_cons sxt_q
+  (seq_cons sxt_u (seq_cons sxt_o (seq_cons sxt_t (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_c0 (seq_cons sxt_close
+  (seq_cons sxt_close bytes_empty))))))))))))))))))))) $;
+--| `(define h (#lambda () a))(define f (#lambda () (#quote 1)))(define a (f))(define main a)`: the group before `a` does not see it
+def lrn_forward: class = $ (seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n
+  (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_h (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_hash (seq_cons lt_l
+  (seq_cons sxt_a (seq_cons lt_m (seq_cons lt_b (seq_cons lt_d (seq_cons sxt_a (seq_cons sxt_space (seq_cons sxt_open (seq_cons
+  sxt_close (seq_cons sxt_space (seq_cons sxt_a (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_open (seq_cons lt_d
+  (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_f (seq_cons
+  sxt_space (seq_cons sxt_open (seq_cons sxt_hash (seq_cons lt_l (seq_cons sxt_a (seq_cons lt_m (seq_cons lt_b (seq_cons lt_d
+  (seq_cons sxt_a (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_close (seq_cons sxt_space (seq_cons sxt_open (seq_cons
+  sxt_hash (seq_cons sxt_q (seq_cons sxt_u (seq_cons sxt_o (seq_cons sxt_t (seq_cons sxt_e (seq_cons sxt_space (seq_cons (Tb1
+  (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_open (seq_cons
+  lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_a
+  (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_f (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_open (seq_cons
+  lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_m
+  (seq_cons sxt_a (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_space (seq_cons sxt_a (seq_cons sxt_close
+  bytes_empty)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
+--| The first 4 are no list of datums, the others are no program
+theorem lrn_noNote (d: set): $ ~ lr_reads lrn_note d $;
+theorem lrn_noWord (d: set): $ ~ lr_reads lrn_word d $;
+theorem lrn_noRatio (d: set): $ ~ lr_reads lrn_ratio d $;
+theorem lrn_noByte (d: set): $ ~ lr_reads lrn_byte d $;
+theorem lrn_noBare (p: set): $ ~ lm_text lrn_bare p $;
+theorem lrn_noCar (p: set): $ ~ lm_text lrn_car p $;
+theorem lrn_noTwice (p: set): $ ~ lm_text lrn_twice p $;
+theorem lrn_noMain (p: set): $ ~ lm_text lrn_main p $;
+theorem lrn_noForward (p: set): $ ~ lm_text lrn_forward p $;

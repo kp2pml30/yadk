@@ -8,11 +8,11 @@
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (frontend sx source forms) F) frontend/sx/source/forms:)
 		(only (frontend lisp source steps) wits word)
-		(prefix (only (frontend lisp source steps) F) frontend/lisp/source/steps:))
+		(prefix (only (frontend lisp source rec-env) F) frontend/lisp/source/rec-env:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/source/example"))
-		(import-unit F frontend/lisp/source/steps:F)
+		(import-unit F frontend/lisp/source/rec-env:F)
 		(import-unit F frontend/sx/source/forms:F)
 		(import-unit F logic/nat/peano/logic/cong:F)
 		(define V 'xSetS)
@@ -48,20 +48,11 @@
 								anr))))))))))
 
 		# -- Environments
-		(theorem F lmSetEq ((A B class) (h #"A = B") (hb #"xSet B")) #"xSet A"
-			`(ax_mp tru (!! opsUse x (La1i hb) (!! xPut y xSetS ,(tr 'anr (tr (snd (up 1)) '(La1i (ax_mp h Teqcom))))))))
 		(theorem F lmHit ((X W G class) (a set) (hx #"xSet X")) #"pr X a e. yb_set G X W <-> a = W"
 			`(ibii (Lsyl (eori anr (sylc absurd anl ,refl)) (bi1i (smSetAt hx xSetS))) (Lsyl (bi2i (smSetAt hx xSetS)) (orld (iand ,refl Lid)))))
 		(theorem F lmMiss ((X Y W G class) (a set) (hx #"xSet X") (hn #"~ X = Y")) #"pr X a e. yb_set G Y W <-> pr X a e. G"
 			'(ibii (Lsyl (eori (sylc absurd (La1i hn) anl) anr) (bi1i (smSetAt hx xSetS))) (Lsyl (bi2i (smSetAt hx xSetS)) (orrd (iand (La1i hn) Lid)))))
 		(define none `(Lsyl xNone (iand ,refl anr)))
-		(theorem F lmRecNil () #"lm_recEnv mz mz = mz"
-			(with-dummies (d1) `(ax_mp
-				(!! ax_gen t (ax_mp tru (binthd
-					(La1i (mt (bi1i (!! relationBit x v)) (!! nexi x (!! nexi v
-						(mt (Lsyl (eori (!! eex q (!! eex b (Lsyl xNone (iand ,refl anl)))) ,none) anr) ,(ne 0 1))))))
-					(La1i mNoBits))))
-				(bi2i (!! df_cleq t)))))
 		(theorem F lmRecOne ((Q B class) (hq #"xSet Q") (hb #"xSet B"))
 			#"lm_recEnv (bytes_one (pr Q B)) mz = bytes_one (lm_clo Q B (bytes_one (pr Q B)) mz)"
 			(with-dummies (d1) `(ax_mp tru @ !! mAbsCond p1 @ !! exeqd x @ !! exeqd v @ aneq2d @ La1i @ ibii

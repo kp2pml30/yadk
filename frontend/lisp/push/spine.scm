@@ -73,52 +73,52 @@
 			(close-1 'lplAt 'lplMoreStep '((e . n) 2 v . a) 'anl 'anr))
 
 		# -- From the values that wait for L, and A for N, to the whole list for R
-		(def F local lpeRun ((Q M D S N A B C class)) wff #"ll_list D N A /\ (lpr_value M A B /\ lpuTo Q S (lm_rt (lm_one B) C))")
-		(theorem F lpeRunC ((Q M D S N O A E B G C H class)) #"N = O /\ (A = E /\ (B = G /\ C = H)) -> (lpeRun Q M D S N A B C <-> lpeRun Q M D S O E G H)"
+		(def F local lpeRun ((Q O M D S N A B C class)) wff #"ll_list D N A /\ (lpr_value M A B /\ lpuTo Q O S (lm_rt (lm_one B) C))")
+		(theorem F lpeRunC ((Q O M D S N I A E B G C H class)) #"N = I /\ (A = E /\ (B = G /\ C = H)) -> (lpeRun Q O M D S N A B C <-> lpeRun Q O M D S I E G H)"
 			(proof (by congr)))
-		(def F local lpeEnds ((Q M D S R K class) (dummy a b set)) wff #"E. a E. b lpeRun Q M D S R a b (pr lm_kCall K)")
-		(theorem F lpeEndsC ((Q M D S R T K L class)) #"R = T /\ K = L -> (lpeEnds Q M D S R K <-> lpeEnds Q M D S T L)" (proof (by congr)))
+		(def F local lpeEnds ((Q O M D S R K class) (dummy a b set)) wff #"E. a E. b lpeRun Q O M D S R a b (pr lm_kCall K)")
+		(theorem F lpeEndsC ((Q O M D S R T K L class)) #"R = T /\ K = L -> (lpeEnds Q O M D S R K <-> lpeEnds Q O M D S T L)" (proof (by congr)))
 		(theorem F lpeWaitsC ((M D L N K H C E class)) #"L = N /\ (K = H /\ C = E) -> (lpm_waits M D L K C <-> lpm_waits M D N H E)" (proof (by congr)))
-		(theorem F lpeMoved ((Q M D S class) (l e n a b c d v w k set))
-			#"(c = pr (lm_kRest w) d /\ ((yb_at D e ll_value v /\ lpr_value M v w) /\ lpm_waits M D l k d)) /\ lpeRun Q M D S n a b c -> lpeRun Q M D S (pr e n) (lm_pair v a) (lm_pair w b) d"
+		(theorem F lpeMoved ((Q O M D S class) (l e n a b c d v w k set))
+			#"(c = pr (lm_kRest w) d /\ ((yb_at D e ll_value v /\ lpr_value M v w) /\ lpm_waits M D l k d)) /\ lpeRun Q O M D S n a b c -> lpeRun Q O M D S (pr e n) (lm_pair v a) (lm_pair w b) d"
 			(let ((at-e (fst (fst (snd 'anl)))) (value (snd (fst (snd 'anl)))) (run '(Lsyl anr (Lsyl anr anr))))
 				`(iand (Lsyl lplMore (iand ,at-e ,(fst 'anr)))
 					(iand (Lsyl lpiPair (iand ,value ,(fst (snd 'anr))))
 						(Lsyl lpuRtRest (iand
 							(mpbid (Lsyl lpuToC (iand ,refl (sylc xPairEq ,refl (sylc xPairEq ,refl ,(fst 'anl))))) ,run) ,refl))))))
-		(def F local lpeTake ((Q M D S K T L N R A B C class)) wff
-			#"T = pr L (pr N R) -> lpm_waits M D L K C /\ lpeRun Q M D S N A B C -> lpeEnds Q M D S R K")
-		(def F local lpeAll ((Q M D S K T class) (dummy l n r a b c set)) wff #"A. l A. n A. r A. a A. b A. c lpeTake Q M D S K T l n r a b c")
-		(def F local lpeAlls ((Q M D S K class) (dummy t set)) class #"{t | lpeAll Q M D S K t}")
-		(theorem F lpeAllC ((Q M D S K T U class)) #"T = U -> (lpeAll Q M D S K T <-> lpeAll Q M D S K U)" (proof (by congr)))
-		(theorem F lpeTakeC ((Q M D S K T L N R A B C O P I E G H class))
-			#"L = O /\ (N = P /\ (R = I /\ (A = E /\ (B = G /\ C = H)))) -> (lpeTake Q M D S K T L N R A B C <-> lpeTake Q M D S K T O P I E G H)" (proof (by congr)))
-		(theorem F lpeAt ((Q M D S K T class)) #"T e. lpeAlls Q M D S K -> lpeAll Q M D S K T" '(!! sx_abE t v lpeAllC))
-		(theorem F lpeIn ((Q M D S K class) (y set)) #"lpeAll Q M D S K y -> y ec. lpeAlls Q M D S K" '(bi2i (ax_mp mEqId (!! indBeta t lpeAllC))))
+		(def F local lpeTake ((Q O M D S K T L N R A B C class)) wff
+			#"T = pr L (pr N R) -> lpm_waits M D L K C /\ lpeRun Q O M D S N A B C -> lpeEnds Q O M D S R K")
+		(def F local lpeAll ((Q O M D S K T class) (dummy l n r a b c set)) wff #"A. l A. n A. r A. a A. b A. c lpeTake Q O M D S K T l n r a b c")
+		(def F local lpeAlls ((Q O M D S K class) (dummy t set)) class #"{t | lpeAll Q O M D S K t}")
+		(theorem F lpeAllC ((Q O M D S K T U class)) #"T = U -> (lpeAll Q O M D S K T <-> lpeAll Q O M D S K U)" (proof (by congr)))
+		(theorem F lpeTakeC ((Q O M D S K T L N R A B C J P I E G H class))
+			#"L = J /\ (N = P /\ (R = I /\ (A = E /\ (B = G /\ C = H)))) -> (lpeTake Q O M D S K T L N R A B C <-> lpeTake Q O M D S K T J P I E G H)" (proof (by congr)))
+		(theorem F lpeAt ((Q O M D S K T class)) #"T e. lpeAlls Q O M D S K -> lpeAll Q O M D S K T" '(!! sx_abE t v lpeAllC))
+		(theorem F lpeIn ((Q O M D S K class) (y set)) #"lpeAll Q O M D S K y -> y ec. lpeAlls Q O M D S K" '(bi2i (ax_mp mEqId (!! indBeta t lpeAllC))))
 		(define (use ts) (use-all '(l1 n1 r1 a1 b1 c1) ts 'lpeTakeC))
-		(theorem F lpeTakeAt ((Q M D S K T class) (l n r a b c set)) #"lpeAll Q M D S K T -> lpeTake Q M D S K T l n r a b c" (use '(l n r a b c)))
-		(theorem F lpeUse ((Q M D S K T class) (l e n r v a w b c set))
-			#"lpeAll Q M D S K T -> lpeTake Q M D S K T l (pr e n) r (lm_pair v a) (lm_pair w b) c" (use '(l (e . n) r (2 v . a) (2 w . b) c)))
+		(theorem F lpeTakeAt ((Q O M D S K T class) (l n r a b c set)) #"lpeAll Q O M D S K T -> lpeTake Q O M D S K T l n r a b c" (use '(l n r a b c)))
+		(theorem F lpeUse ((Q O M D S K T class) (l e n r v a w b c set))
+			#"lpeAll Q O M D S K T -> lpeTake Q O M D S K T l (pr e n) r (lm_pair v a) (lm_pair w b) c" (use '(l (e . n) r (2 v . a) (2 w . b) c)))
 		(def F local lpeStep ((i y set) (dummy l x n r set)) wff
 			#"E. n y = pr mz (pr n n) \/ E. l E. x E. n E. r (pr l (pr (pr x n) r) e. i /\ y = pr (pr l x) (pr n r))")
 		(theorem F lpeStepC ((i y j x set)) #"i = j /\ y = x -> (lpeStep i y <-> lpeStep j x)" (proof (by congr)))
 		(theorem F lpeStepAt ((i y set)) #"iterEdge i y lpg_orderRule <-> lpeStep i y" (with-dummies (d1 d2 d3 d4) (at-rule 'lpeStepC)))
-		(theorem F lpeFirst ((Q M D S class) (n a b c k set)) #"lpm_waits M D mz k c /\ lpeRun Q M D S n a b c -> lpeEnds Q M D S n k"
+		(theorem F lpeFirst ((Q O M D S class) (n a b c k set)) #"lpm_waits M D mz k c /\ lpeRun Q O M D S n a b c -> lpeEnds Q O M D S n k"
 			`(!! xPut a1 xSetS (!! xPut b1 xSetS (mpbird (Lsyl lpeRunC (iand ,refl (iand ,(at 2 1) (iand ,(at 2 2) (opsSym (Lsyl lpwFirst ,(fst (up 2))))))))
 				,(snd (up 2))))))
-		(theorem F lpeNext ((Q M D S class) (l e n r a b c k set))
-			#"(lpeAll Q M D S k (pr l (pr (pr e n) r)) /\ lpm_waits M D (pr l e) k c) /\ lpeRun Q M D S n a b c -> lpeEnds Q M D S r k"
+		(theorem F lpeNext ((Q O M D S class) (l e n r a b c k set))
+			#"(lpeAll Q O M D S k (pr l (pr (pr e n) r)) /\ lpm_waits M D (pr l e) k c) /\ lpeRun Q O M D S n a b c -> lpeEnds Q O M D S r k"
 			(el `(Lsyl lpwOut ,(snd 'anl))
 				(el-ex '(d v w)
 					(leaf
 						`(Lmpd (iand ,(snd (snd 'anr)) (Lsyl lpeMoved (iand anr ,(snd 'anl)))) (Lmpd ,refl (Lsyl lpeUse ,(fst (fst 'anl)))))))))
-		(theorem F lpeOne ((Q M D S class) (i y l n r a b c k set) (bound z set))
-			#"((A. z (z es. i -> z ec. lpeAlls Q M D S k) /\ lpeStep i y) /\ y = pr l (pr n r)) /\ (lpm_waits M D l k c /\ lpeRun Q M D S n a b c) -> lpeEnds Q M D S r k"
+		(theorem F lpeOne ((Q O M D S class) (i y l n r a b c k set) (bound z set))
+			#"((A. z (z es. i -> z ec. lpeAlls Q O M D S k) /\ lpeStep i y) /\ y = pr l (pr n r)) /\ (lpm_waits M D l k c /\ lpeRun Q O M D S n a b c) -> lpeEnds Q O M D S r k"
 			(proof (by decide lpeAt lpeAll lpm_waits lpeRun lpeEnds yb_at (through lpeFirst lpeNext) (same lpeRunC lpeEndsC lpeAllC lpeWaitsC))))
-		(theorem F lpeOrderAll ((Q M D S X class) (k set)) #"sx_ind lpg_orderRule X -> X e. lpeAlls Q M D S k"
+		(theorem F lpeOrderAll ((Q O M D S X class) (k set)) #"sx_ind lpg_orderRule X -> X e. lpeAlls Q O M D S k"
 			`(!! sx_indInd2 i y z (exp (Lsyl lpeIn
 				,(foldr (λ (x p) `(!! iald ,x ,p))
 					`(exp (exp (Lsyl (!! lpeOne z) (iand (iand (iand ,(fst (up 2)) (Lsyl (bi1i lpeStepAt) ,(snd (up 2)))) ,(at 2 1)) anr))))
 					'(l n r a b c))))))
-		(theorem F lpeOrder ((Q M D S class) (l n r a b c k set)) #"lpg_order l n r /\ (lpm_waits M D l k c /\ lpeRun Q M D S n a b c) -> lpeEnds Q M D S r k"
+		(theorem F lpeOrder ((Q O M D S class) (l n r a b c k set)) #"lpg_order l n r /\ (lpm_waits M D l k c /\ lpeRun Q O M D S n a b c) -> lpeEnds Q O M D S r k"
 			`(Lmpd anr (Lmpd ,refl (Lsyl lpeTakeAt (Lsyl lpeAt (Lsyl lpeOrderAll anl))))))))
