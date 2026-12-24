@@ -2,7 +2,6 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (logic nat peano logic cong) congr-lemmas)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(only (frontend sx baseline proof tac) uses with-sets up at fst snd same pS num ne named split wits put-as cong2 to tr2 all-of)
 		(frontend sx baseline proof exec)
@@ -313,7 +312,6 @@
 
 		# The run of the linked program
 		(define LP "(yl_or fc_prog fx_prog)")
-		(define F (congr-lemmas F '((lv_run 6 #t))))
 		(define (lv p) (cons (cdr (assq (car p) '((skr_let . lv_let) (skr_jump . lv_jump)))) (cdr p)))
 		(theorem F fxApart ((b set) (Q wff)) #"yl_has fc_prog b /\ yl_has fx_prog b -> Q"
 			(split `(Lsyl (fcNames ,V) anl) `(Lsyl (laNe ,(ne 2 1)) (iand anr (Lsyl laOne (Lsyl anr anl)))) `(Lsyl (laNe ,(ne 0 1)) (iand anr (Lsyl laOne (Lsyl anr anl))))))

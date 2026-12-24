@@ -17,7 +17,7 @@
 		(def F lv_reach ((P H M G K class) (dummy a x y set)) wff
 			#"E. a E. x E. y (((a ec. yo_start P /\ x = pr a mz) /\ y = pr (yo_state H M G K) mz) /\ io_chain x (run_step (yo_step P)) y)")
 		(def F lv_run ((W P H M G K class)) wff #"(xSet H /\ (xSet M /\ xSet G)) /\ lv_reach P H M G K -> lv_ends P W")
-		(define F (congr-lemmas F '((lv_reach 5 #t))))
+		(define F (congr-lemmas F '((lv_reach 5 #t) (lv_run 6 #t))))
 		(theorem F lvReachAt ((P H M G K class) (bound a x y set))
 			#"lv_reach P H M G K <-> E. a E. x E. y (((a ec. yo_start P /\ x = pr a mz) /\ y = pr (yo_state H M G K) mz) /\ io_chain x (run_step (yo_step P)) y)" '(ibii Lid Lid))
 		(theorem F lvEndsAt ((P W class) (bound e set)) #"lv_ends P W <-> E. e (e = linux_amd64_exitEvent W /\ pr e mz e. yo_traces P)" '(ibii Lid Lid))

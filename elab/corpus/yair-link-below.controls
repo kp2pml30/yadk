@@ -24,6 +24,11 @@
 			"shipped-library-causes",
 			"theorem tw_quiet (J F: class) (f e: set): $ ~ pr",
 			"theorem tw_quiet (J F: class) (f e: set): $ pr"
+		],
+		[
+			"call-with-a-trap-forgotten",
+			"  (calls: $ A. c A. x A. e (pr c (pr x e) e. Q -> e ec. W \\/ e ec. E) $)\n",
+			""
 		]
 	],
 	"source": [
