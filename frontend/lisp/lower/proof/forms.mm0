@@ -1,0 +1,17 @@
+import "../../dialect/drop.mm0";
+--| What the step of a body tells, for each form
+def lz_varTo (T D N G I J K: class) (.y .v: set): wff = $ E. y E. v ((yb_at D G ll_env y /\ ll_look y I J v) /\ T = ll_run (yb_set D N (pr ll_value v)) K) $;
+def lz_falseTo (T D N X K: class) (.v .z: set): wff = $ E. v E. z ((yb_at D X ll_value v /\ (v = lm_false /\ z = u1 \/ ~ v = lm_false /\ z = mz)) /\
+  T = ll_run (yb_set D N (pr (yb_bv u1) z)) K) $;
+def lz_branchTo (T D C J K: class): wff = $ yb_at D C (yb_bv u1) u1 /\ T = ll_run D J \/ yb_at D C (yb_bv u1) mz /\ T = ll_run D K $;
+def lz_returnTo (T D C X: class) (.k .v: set): wff = $ E. k E. v ((yb_at D C ll_cont k /\ yb_at D X ll_value v) /\ T = lm_rt (lm_one v) k) $;
+theorem lz_constStep (A O W: class) (s e t d x v j: set):
+  $ s = ll_run d (yb_let x (ll_const v) j) /\ ll_go A O W s e t -> e = mz /\ t = ll_run (yb_set d x (pr ll_value v)) j $;
+theorem lz_varStep (A O W: class) (s e t d x g i k j: set):
+  $ s = ll_run d (yb_let x (ll_var g i k) j) /\ ll_go A O W s e t -> e = mz /\ lz_varTo t d x g i k j $;
+theorem lz_falseStep (A O W: class) (s e t d x v j: set):
+  $ s = ll_run d (yb_let x (ll_isFalse v) j) /\ ll_go A O W s e t -> e = mz /\ lz_falseTo t d x v j $;
+theorem lz_branchStep (A O W: class) (s e t d c j k: set):
+  $ s = ll_run d (yb_branch c j k) /\ ll_go A O W s e t -> e = mz /\ lz_branchTo t d c j k $;
+theorem lz_returnStep (A O W: class) (s e t d c x: set):
+  $ s = ll_run d (ll_return c x) /\ ll_go A O W s e t -> e = mz /\ lz_returnTo t d c x $;
