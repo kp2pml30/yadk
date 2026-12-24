@@ -34,11 +34,12 @@
 		(theorem F abl_widthsBut ((D G A W class) (bound y t v n set))
 			#"(abl_widths D G /\ sx_isList sxt_Bind D) /\ (sx_isNat A /\ sx_isNat W) -> abl_widths (sx_Cons (sx_bind A W) D) (abl_but G (natv A))"
 			(let* ((old `(Lsyl (bi1i abj_butIs) ,(pth 'anr 'anl))) (g 'anl) (is-n (pth 'anr 'anr 'anr)))
-				`(Lsyl (bi2i (!! abj_widthsIs y t v n)) (!! iald y (!! iald t (!! iald v (!! ialda n
+				`(Lsyl (bi2i (!! abj_widthsIs y t v n)) (iand (!! iald y (!! iald t (!! iald v (!! ialda n
 					(mpbird (Lsyl abl_widthOf (iand ,same ,(tr `(Lsyl abl_widthNew (iand (iand ,(pth g 'anr) ,(pth g 'anl 'anr)) ,(pth 'anr 'anr 'anl)))
 							`(Lsyl ws_ifF (mtd ,(snd old) (exp ,(tr `(opsSym (Lsyl ,is-n anl)) '(Lsyl natvEq (opsSym anr)))))))))
 						(Lmpd (iand ,(fst old) ,(pth 'anr 'anr))
-							(Lsyl (!! eal n) (Lsyl (!! eal v) (Lsyl (!! eal t) (Lsyl (!! eal y) (Lsyl (bi1i (!! abj_widthsIs y t v n)) ,(pth g 'anl 'anl)))))))))))))))
+							(Lsyl (!! eal n) (Lsyl (!! eal v) (Lsyl (!! eal t) (Lsyl (!! eal y) (Lsyl anl (Lsyl (bi1i (!! abj_widthsIs y t v n)) ,(pth g 'anl 'anl)))))))))))))
+					(Lsyl abj_typedBut (Lsyl anr (Lsyl (bi1i (!! abj_widthsIs y t v n)) ,(pth 'anl 'anl))))))))
 		(theorem F abl_widthOwn ((D A W class)) #"(sx_isNat A /\ sx_isNat W) /\ sx_isList sxt_Bind D -> ab_width (sx_Cons (sx_bind A W) D) A = W"
 			(tr `(Lsyl abl_widthNew (iand Lid ,(pth 'anl 'anl))) `(Lsyl ws_ifT ,same)))
 
