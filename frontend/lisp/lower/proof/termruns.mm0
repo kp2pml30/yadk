@@ -1,0 +1,10 @@
+import "cutting.mm0";
+import "varcase.mm0";
+import "reccase.mm0";
+--| What the pass makes of the term `X`, where the names below `N` have the types `S`, does what `X` does
+theorem lz_termRuns (U I T A O W P Y C L X N S K R D J B: class):
+  $ (((sx_isLTerm X /\ sx_isNat N) /\ (sx_isList sxt_OTy S /\ natv (list_len S) = natv N)) /\
+      ((sx_isNat K /\ sx_isList sxt_s_LzPlace R) /\ sx_isList sxt_LConst D)) /\
+    ((s_lz_term X N S K R D = sx_zCode J B /\ lz_blocksFrom P (natv K) B) /\
+      ((lz_inBody U I T A O W P Y C L (natv N) /\ lz_hasRuntime P) /\ ((lz_noBits W /\ lz_placed P C W R) /\ (lz_given L D /\ lz_oneName Y)))) ->
+    lz_runs U I T P (lz_sim U P Y C L) Y C L (natv N) (yod_ty S) (lpd_term X) (yod_term J) $;
