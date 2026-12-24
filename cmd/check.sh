@@ -171,10 +171,12 @@ elf() {
 elf cat-elf-out '/^def sxc_out: /s/sx_cmd_o127/sx_cmd_o69/' sxc_out
 elf cat-elf-in '/^def sxc_in: /s/(sx_B1 (sx_B1 sx_Z))/(sx_B0 (sx_B1 sx_Z))/' sxc_in
 elf cat-elf-refines 's/refines (elf_traces (sxd_bytes sxc_out)) (yb_traces (sxd_prog b))/refines (yb_traces (sxd_prog b)) (elf_traces (sxd_bytes sxc_out))/' sxc_elf
-# sxv.sh: the text of cat to its ELF, and that this ELF copies, a theorem without premises about the run
+# sxv-bootstrap.sh --certify: the compiler from its sources, by it the text of cat to its ELF, and by sxv.sh that this ELF copies,
+# a theorem without premises about the run
 "$lisp" -I elab -I . "$t/sxtext.scm" "$t/sx/cat.scm" cat "$s/copy.sx"
-YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxv.sh" "$s/copy.sx" "$s/copy.elf" "$s/copy" --says bootstrap/sx-compiler/top/cat-says >"$s/copy.log" 2>&1 || { cat "$s/copy.log" >&2; fail copy; }
-chmod +x "$s/copy.elf"
+YA_ELAB=$lisp MM0_C=$mm0c bash "$t/sxv-bootstrap.sh" "$s/boot" --certify "$s/copy.sx" bootstrap/sx-compiler/top/cat-says >"$s/copy.log" 2>&1 || { cat "$s/copy.log" >&2; fail copy; }
+mv "$s/boot/run" "$s/copy"
+mv "$s/boot/program.elf" "$s/copy.elf"
 [[ $(echo hello | "$s/copy.elf") == hello ]] || fail "copy: not its input"
 grep -A 1 '^theorem sxv_cat_says ' "$s/copy/joined.mm0" | grep -q '^  \$ sx_isList abs_byte X -> (h ec\. elf_regTraces (sxd_bytes sxv_out) ' || fail "copy: no sxv_cat_says"
 echo "ok: copy"

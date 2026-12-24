@@ -17,10 +17,17 @@ cmd/sxv.sh cat.sx cat.elf cat.run --says bootstrap/sx-compiler/top/cat-says
 
 ## The SX compiler from its sources
 
-`sxv-bootstrap.sh DIR [OLD]` writes `compiler.sx`, the text of the compiler, and `compiler.elf`, which compiles that text to itself, octet for octet. There are 2 ways to the first ELF:
+`sxv-bootstrap.sh DIR [OLD] [--certify [TEXT [UNIT]]]` writes `compiler.sx`, the text of the compiler, and `compiler.elf`, which compiles that text to itself, octet for octet. There are 2 ways to the first ELF:
 
 - **From a certified ELF** `OLD`, in 1 minute and 1.4 GB. The text must still be SX as `OLD` reads it. The theorem `sxv_self_compiles` about `OLD` (`bootstrap/sx-compiler/top/self-says.mm0` of the commit that it is from) then says that what it wrote, after exit 0, does only what the program in the text allows, and `sxv_correct` says it of that program's own outputs. For the last certified ELF the first theorem is about `elf_traces`, the runs of an ELF of the old backend, and the second about `elf_regTraces` (`model/linux/regs.mm0`), which has more instructions: each covers the ELF that its own compiler makes
 - **From nothing**, without `OLD`, in 30 s: `ya-lisp` runs the source. No theorem is about that run, so the ELF needs a certificate: `--certify` proves the theorems about it, as below for a large program. Estimates, not measured as a whole: 4 to 5 h on 2 cores, about 3 h on 8, when no theorem is in the cache. The theorems took 9.1 GB at the peak and `mm0-c` 773 MB; the peak of the join is unknown
+
+With a TEXT, `--certify` does the same for a program instead: `compiler.elf` compiles it to `program.elf`, which has to be the ELF of the theorems. A UNIT adds the theorems about what that program does, as `--says` of `sxv.sh`. `cmd/check.sh` does that for `cat`, with the theorems that the cache has, so that the way to a certificate stays tested. `YA_ELAB_CACHE` names another cache, and with an empty one everything is proved again: 31 minutes with 3 threads, 2.5 GB at the peak:
+
+```sh
+ya-elab -I elab -I . cmd/sxtext.scm cmd/sx/cat.scm cat cat.sx
+YA_ELAB_CACHE=$(mktemp -d) cmd/sxv-bootstrap.sh out --certify cat.sx bootstrap/sx-compiler/top/cat-says
+```
 
 The last certified ELF is of 2026-12-24. The certificate is not in the repository, but commit `34117c9c42857d58e5ee0d4189f40abc583895d2` gives its text and its ELF again, with `elab/tests/sx-text/elf.scm bootstrap/sx-compiler/src/sx/verified.scm sx-top-verified sxv-main OUT`:
 
