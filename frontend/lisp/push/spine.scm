@@ -6,7 +6,8 @@
 		(frontend sx text terms)
 		(only (frontend lisp push ops) use-all)
 		(only (frontend lisp source once) grows)
-		(only (frontend lisp push intro) close-1)
+		(only (frontend sx source tac) tset)
+		(only (frontend lisp push intro) close-0 close-1)
 		(prefix (only (frontend lisp push saves) F) frontend/lisp/push/saves:))
 	(export F)
 	(begin
@@ -38,8 +39,27 @@
 		(theorem F lpwOutStep ((M D class) (l x c k i z set) (bound u set)) (last-step "(pr l x)" "lpwRest M D l k x c") by-step)
 		(theorem F lpwOut ((M D class) (l x c k set)) #"lpm_waits M D (pr l x) k c -> lpwRest M D l k x c" '(!! lpwInv i u z lpwOutStep))
 		(theorem F lpwInStep ((M D K class) (l e v w c x z y i set))
-			#"((((yb_at D e ll_value v /\ lpr_value M v w) /\ x = pr l c) /\ z = pr l c) /\ y = pr (pr l e) (pr (lm_kRest w) c)) /\ (x es. i /\ z es. i) -> lpwStep M D K i y"
+			#"(((((yb_at D e ll_value v /\ lpr_value M v w) /\ x = pr l c) /\ z = pr l c) /\ y = pr (pr l e) (pr (lm_kRest w) c)) /\ x es. i) /\ z es. i -> lpwStep M D K i y"
 			by-step)
+		(theorem F lpwIn ((M D K class) (l e v w c set))
+			#"(yb_at D e ll_value v /\ lpr_value M v w) /\ lpm_waits M D l K c -> lpm_waits M D (pr l e) K (pr (lm_kRest w) c)"
+			(close-1 'lpwAt 'lpwInStep '((l . e) (3 . w) . c) 'anl 'anr))
+		(theorem F lpwNoneStep ((M D class) (k y i set)) #"mz = mz /\ y = pr mz (pr lm_kCall k) -> lpwStep M D k i y" by-step)
+		(theorem F lpwNone ((M D class) (k set)) #"lpm_waits M D mz k (pr lm_kCall k)" `(ax_mp mEqId ,(close-0 'lpwAt 'lpwNoneStep '(0 (0 . 0) . k))))
+		# they wait too where there is 1 name more
+		(theorem F lpwGrowStep ((M D F V class) (k i y set) (bound z set))
+			#"(A. z (z es. i -> z ec. sxuOf (lpm_waitsRule M (yb_set D F V) k)) /\ iterEdge i y (lpm_waitsRule M D k)) /\ lpm_new D F -> sx_ind (lpm_waitsRule M (yb_set D F V) k) y"
+			`(Lmpd (Lsyl (bi1i lpwAt) ,(snd 'anl))
+				(eord (exp (mpbird (Lsyl sx_indCong anr) (La1i lpwNone)))
+					(Lcom12 ,(el-ex '(l c x v w)
+						(leaf
+							(let ((at-x (fst (snd (fst 'anr)))) (value (snd (snd (fst 'anr)))))
+								`(mpbird (Lsyl sx_indCong ,(snd 'anr))
+									(Lsyl lpwIn
+										(iand (iand (Lsyl (lpnStays (xSetP ,(tset '(3 . 0)) xSetS)) (iand ,(snd (up 1)) ,at-x)) ,value)
+											(Lsyl sxuOfAt (sylc (!! sxuSub z) ,(fst (fst (up 1))) ,(fst (fst 'anr))))))))))))))
+		(theorem F lpwGrow((M D F V class) (l k c set)) #"lpm_waits M D l k c /\ lpm_new D F -> lpm_waits M (yb_set D F V) l k c"
+			'(!! lpnInd i y z lpwGrowStep))
 
 		# -- A list of names with 1 more
 		(def F local lplStep ((D class) (i y set) (dummy x l v a set)) wff
