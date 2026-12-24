@@ -98,8 +98,6 @@
 # -- What is undone at the start of the 2nd arm of a branch
 
 (struct change place what value)
-# the octets of N changes, 24 each
-(macro (changes-size n) (+ (<< n 4) (<< n 3)))
 (struct word it)
 # what the block has: MARK is the last change before the branch. For amd64 QUAD is the address of the 4 octets with the length of the 1st arm,
 # FUSED the name of the condition + 1 if that is a comparison
@@ -163,10 +161,13 @@
 
 # the octets of a part of the arena for an input of N, the last 64 of which may be incomplete; shares and slacks are in parts.myair
 (macro (part-of n share slack) (+ (* (+ (>> n 6) 1) share) slack))
-# the structure, the blocks with the one of the objects, the open branches, the changes, and the output
-(macro (need n)
-	(+ (size arena) (part-of n (size word) (size word)) (part-of n branch-share branch-slack) (part-of n change-share change-slack)
-		(part-of n out-share out-slack)))
+(macro (blocks-part n) (part-of n (size word) (size word)))
+(macro (branch-part n) (part-of n branch-share branch-slack))
+# an ELF from the ranks 0 and 1 needs less than all else, which is LARGE
+(macro (is-large rank to) (if (= rank 2) 1 (!= to 0)))
+(macro (change-part n large) (if large (part-of n change-share-large change-slack) (part-of n change-share change-slack)))
+(macro (out-part n large) (if large (part-of n out-share-large out-slack) (part-of n out-share out-slack)))
+(macro (need n large) (+ (size arena) (blocks-part n) (branch-part n) (change-part n large) (out-part n large)))
 
 (macro (state f) (get A arena f))
 (macro (state! f x) (set A arena f x))

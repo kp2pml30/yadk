@@ -10,15 +10,20 @@ cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 src=backend/baseline
-"$lisp" -I elab -I . frontend/myair/main.scm $src/{parts,arena,main,loop,amd64,objects}.myair >"$dir/baseline.yair"
-"$lisp" -I elab -I . cmd/yc.scm "$dir/baseline.yair" "$dir/baseline"
-chmod +x "$dir/baseline"
+# NAME FILE ...: the program of the files
+build() {
+	"$lisp" -I elab -I . frontend/myair/main.scm "${@:2}" >"$dir/$1.yair"
+	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
+	chmod +x "$dir/$1"
+}
+build baseline $src/{parts,arena,main,loop,amd64,objects,lisp}.myair
+build shape $src/tests/shape.myair
 mkdir "$dir/shapes"
 for n; do
 	"$lisp" -I . $src/tests/shapes.scm "$dir/shapes" "$n"
 	runs=$((n < 100000 ? 20 : 3))
-	for plan in "$dir"/shapes/*.plan; do
-		$src/tests/shape.sh "${plan%.plan}" >"$dir/in"
+	while read -r name _ count; do
+		"$dir/shape" <"$dir/shapes/$name" >"$dir/in"
 		best=
 		for ((i = 0; i < runs; i++)); do
 			from=${EPOCHREALTIME/./}
@@ -27,6 +32,6 @@ for n; do
 			[[ -n $best ]] && ((took >= best)) || best=$took
 		done
 		env time -o "$dir/kb" -f %M "$dir/baseline" <"$dir/in" >"$dir/out"
-		echo "$(basename "$plan" .plan) $n $(awk '{ n += $2 * $3 } END { print n }' "$plan") $(stat -c %s "$dir/in") $(stat -c %s "$dir/out") $best $(<"$dir/kb")"
-	done
+		echo "$name $n $count $(stat -c %s "$dir/in") $(stat -c %s "$dir/out") $best $(<"$dir/kb")"
+	done <"$dir/shapes/shapes"
 done

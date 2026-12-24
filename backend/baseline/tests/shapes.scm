@@ -1,6 +1,6 @@
-# Large inputs of 1 kind each, as pieces to repeat: for each shape DIR/SHAPE.plan has a line OCTETS TIMES NUMBER-OF-RECORDS for each piece,
-# and DIR/SHAPE.pieces the pieces, 1 behind the other, for shape.sh. The octets are worst cases: 12 registers with values that are still
-# needed, constants of 64 bits, arms that stay open. Shapes with long lists have fewer than RECORDS, so that the code fits for 1,000,000
+# Large inputs of 1 kind each: for each shape DIR/SHAPE has its pieces for shape.myair, and DIR/shapes a line SHAPE RANK NUMBER-OF-RECORDS.
+# They are worst cases: 12 registers with values that are still needed, constants of 64 bits, arms that stay open. Where a record becomes
+# much code there are fewer than RECORDS, so that an ELF for 1,000,000 is still possible
 # Usage: ya-elab -I . shapes.scm DIR RECORDS
 
 (import (owl toplevel) (ya sys))
@@ -12,93 +12,141 @@
 (define (cons* . xs) (let loop ((xs xs)) (if (null? (cdr xs)) (car xs) (cons (car xs) (loop (cdr xs))))))
 (define (copies n x) (map (λ (_) x) (iota 0 1 n)))
 (define (all . rs) (foldr append '() rs))
-
-(define up 23)
-(define any (expt 2 63))
-(define big (- (expt 2 63) 1))
-(define names 64)
-# a record for each of 64 names from 20 on: more than registers
-(define (with-names f) (foldr (λ (i r) (append (f (+ i 20)) r)) '() (iota 0 1 names)))
-
-# A shape is (NAME RANK BLOCKS PIECE ...), where PIECE is (OCTETS . TIMES), and block 0 goes to block 1 with 14 values, which are of 64 bits:
-# 1 to 12 in registers, 13 and 14 in cells. 15 to 17 are constants
-(define (shape name rank n unit records . after)
-	(let ((o (if (= rank 0) 0 up)) (times (quotient n records)))
-		(cons* name rank 2
-			(cons
-				(all (record o 0 0 0 0 0 0) (record (+ o 1) 64 1 0 0 0 big) (record-of (copies 14 1) (+ o 20) 0 0 1 0 0 0)
-					(record-of (copies 14 64) o 0 0 0 0 0 0) (record (+ o 1) 64 15 0 0 0 big) (record (+ o 1) 64 16 0 0 0 (- big 1)) (record (+ o 1) 64 17 0 0 0 5)
-					# an open arm, so that all changes are kept
-					(record (+ o 19) 0 0 13 0 0 0))
-				1)
-			(cons unit times)
-			(if (null? after) (list (cons (record (+ o 22) 0 0 1 0 0 0) 2)) ((car after) times)))))
-(define (ops name rank n op . fields) (shape name rank n (with-names (λ (x) (apply record (cons* op (car fields) x (cdr fields))))) names))
-# blocks of 1 kind behind that
-(define (blocks name rank n unit records)
-	(let ((o (if (= rank 0) 0 up)) (times (quotient n records)))
-		(list name rank (+ times 1) (cons (all (record o 0 0 0 0 0 0) (record (+ o 22) 0 0 1 0 0 0)) 1) (cons unit times))))
-
-(define (shapes n)
-	(define (list-of k) (map (λ (i) (+ 1 (modulo (+ i 1) k))) (iota 0 1 k)))
-	# a block of k parameters that goes to the next one with all of them, each at the place before
-	(define (turned rank k)
-		(let ((o (if (= rank 0) 0 up)))
-			(all (record-of (copies k (if (= rank 0) 64 any)) o 0 0 0 0 0 0) (record-of (list-of k) (+ o 20) 0 0 1 0 0 0))))
-	(define (new v w known?)
-		(all (record-of (copies 14 64) up 0 0 0 0 0 0)
-			(if known? (all (record (+ up 1) 64 15 0 0 0 5) (record (+ up 1) 64 16 0 0 0 9)) '())
-			(record-of (copies (+ v w) 13) 51 0 (if known? 15 13) (if known? 16 14) 1 1 v)))
-	(append
-		(foldr append '()
-			(map
-				(λ (rank)
-					(define o (if (= rank 0) 0 up))
-					(define (name s) (string-append (if (= rank 0) "" "o-") s))
-					(list
-						(ops (name "const") rank n (+ o 1) 64 0 0 0 big)
-						(ops (name "addr") rank n (+ o 2) 0 1 0 0 0)
-						(ops (name "add") rank n (+ o 3) 64 15 16 0 0)
-						(ops (name "add-cells") rank n (+ o 3) 64 13 14 0 0)
-						(ops (name "eq") rank n (+ o 5) 0 15 16 0 0)
-						(ops (name "zext") rank n (+ o 7) 32 13 0 0 0)
-						(ops (name "trunc") rank n (+ o 8) 32 15 0 0 0)
-						(ops (name "shl") rank n (+ o 9) 64 15 0 0 3)
-						(ops (name "load") rank n (+ o 13) 8 15 0 0 0)
-						(shape (name "store") rank n (record (+ o 14) 8 0 15 16 0 0) 1)
-						(ops (name "read") rank n (+ o 16) 0 15 16 15 0)
-						(ops (name "mmap") rank n (+ o 18) 0 15 0 0 0)
-						# arms in arms, by a value and by a comparison
-						(shape (name "nested") rank (quotient n 2) (record (+ o 19) 0 0 13 0 0 0) 1
-							(λ (times) (list (cons (record (+ o 22) 0 0 1 0 0 0) (+ times 2)))))
-						(shape (name "compared") rank (quotient (* n 2) 3) (all (record (+ o 6) 0 20 15 16 0 0) (record (+ o 19) 0 0 20 0 0 0)) 2
-							(λ (times) (list (cons (record (+ o 22) 0 0 1 0 0 0) (+ times 2)))))
-						# the 1st arm ends at once
-						(shape (name "chain") rank n (all (record (+ o 19) 0 0 13 0 0 0) (record (+ o 22) 0 0 1 0 0 0)) 2)
-						(blocks (name "jump-1") rank n (turned rank 1) 2)
-						(blocks (name "jump-12") rank n (turned rank 12) 2)
-						(blocks (name "jump-60") rank (quotient n 4) (turned rank 60) 2)
-						(blocks (name "jump-4000") rank (quotient n 400) (turned rank 4000) 2)))
-				'(0 1)))
-		(list
-			(ops "get" 1 n 47 0 13 14 0 0) (ops "get-known" 1 n 47 0 13 17 0 0) (ops "load-at" 1 n 49 8 13 14 0 0) (shape "set" 1 n (record 48 0 0 13 14 14 0) 1)
-			(shape "store-at" 1 n (record 50 8 0 13 14 14 0) 1)
-			(blocks "new" 1 n (new 0 0 #false) 2) (blocks "new-known" 1 n (new 0 0 #true) 4) (blocks "new-20" 1 (quotient n 2) (new 10 10 #false) 2)
-			(blocks "new-2000" 1 (quotient n 400) (new 0 2000 #false) 2))))
-
+(define (each n f) (foldr (λ (i r) (append (f i) r)) '() (iota 0 1 n)))
 # how many records the octets are
 (define (records-in l)
 	(if (null? l) 0 (+ 1 (records-in (drop l (+ 64 (* 8 (+ (list-ref l 16) (* 256 (list-ref l 17))))))))))
 
+(define up 23)
+(define any (expt 2 63))
+(define big (- (expt 2 63) 1))
+
+# A shape is (NAME RANK BLOCKS PIECE ...), and a piece (OCTETS TIMES) or (OCTETS TIMES FIELD) if that field of its 1st record is 1 more in
+# each repetition
+(define field-b 32)
+(define field-c 40)
+(define field-d 48)
+
+# -- The ranks 0 and 1
+
+# UNIT in an open arm, with 14 values of 64 bits: 1 to 12 in registers, 13 and 14 in cells. 15 to 17 are constants
+(define (shape name rank n unit . after)
+	(let ((o (if (= rank 0) 0 up)) (times (quotient n (records-in unit))))
+		(cons* name rank 2
+			(list
+				(all (record o 0 0 0 0 0 0) (record (+ o 1) 64 1 0 0 0 big) (record-of (copies 14 1) (+ o 20) 0 0 1 0 0 0)
+					(record-of (copies 14 64) o 0 0 1 0 0 0) (record (+ o 1) 64 15 0 0 0 big) (record (+ o 1) 64 16 0 0 0 (- big 1)) (record (+ o 1) 64 17 0 0 0 5)
+					(record (+ o 19) 0 0 13 0 0 0))
+				1)
+			(list unit times)
+			(if (null? after) (list (list (record (+ o 22) 0 0 1 0 0 0) 2)) ((car after) times)))))
+# a record for each of 64 names from 20 on: more than registers
+(define (ops name rank n op . fields) (shape name rank n (each 64 (λ (i) (apply record (cons* op (car fields) (+ i 20) (cdr fields)))))))
+# blocks in an open arm
+(define (blocks name rank n unit)
+	(let ((o (if (= rank 0) 0 up)) (times (quotient n (records-in unit))))
+		(list name rank (+ times 1)
+			(list (all (record o 0 0 0 0 0 0) (record (+ o 1) 64 1 0 0 0 5) (record (+ o 19) 0 0 1 0 0 0) (record (+ o 22) 0 0 1 0 0 0)) 1)
+			(list unit times field-b)
+			(list (record (+ o 22) 0 0 1 0 0 0) 1))))
+
+(define (low-shapes n rank)
+	(define o (if (= rank 0) 0 up))
+	(define (name s) (string-append (if (= rank 0) "" "o-") s))
+	(define (exits times) (list (list (record (+ o 22) 0 0 1 0 0 0) (+ times 2))))
+	# a block of k parameters that goes to another one with all of them, each at the place before
+	(define (turned k)
+		(all (record-of (copies k (if (= rank 0) 64 any)) o 0 0 1 0 0 0)
+			(record-of (map (λ (i) (+ 1 (modulo (+ i 1) k))) (iota 0 1 k)) (+ o 20) 0 0 1 0 0 0)))
+	(list
+		(ops (name "const") rank n (+ o 1) 64 0 0 0 big)
+		(ops (name "addr") rank n (+ o 2) 0 1 0 0 0)
+		(ops (name "add") rank n (+ o 3) 64 15 16 0 0)
+		(ops (name "add-cells") rank n (+ o 3) 64 13 14 0 0)
+		(ops (name "eq") rank n (+ o 5) 0 15 16 0 0)
+		(ops (name "zext") rank n (+ o 7) 32 13 0 0 0)
+		(ops (name "trunc") rank n (+ o 8) 32 15 0 0 0)
+		(ops (name "shl") rank n (+ o 9) 64 15 0 0 3)
+		(ops (name "load") rank n (+ o 13) 8 15 0 0 0)
+		(shape (name "store") rank n (record (+ o 14) 8 0 15 16 0 0))
+		(ops (name "read") rank n (+ o 16) 0 15 16 15 0)
+		(ops (name "mmap") rank n (+ o 18) 0 15 0 0 0)
+		# arms in arms, by a value and by a comparison
+		(shape (name "nested") rank (quotient n 2) (record (+ o 19) 0 0 13 0 0 0) exits)
+		(shape (name "compared") rank (quotient (* n 2) 3) (all (record (+ o 6) 0 20 15 16 0 0) (record (+ o 19) 0 0 20 0 0 0)) exits)
+		# the 1st arm ends at once
+		(shape (name "chain") rank n (all (record (+ o 19) 0 0 13 0 0 0) (record (+ o 22) 0 0 1 0 0 0)))
+		(blocks (name "jump-1") rank n (turned 1))
+		(blocks (name "jump-12") rank n (turned 12))
+		(blocks (name "jump-60") rank (quotient n 4) (turned 60))
+		(blocks (name "jump-4000") rank (quotient n 400) (turned 4000))))
+
+(define (object-shapes n)
+	# v arguments for the one block, W for the other
+	(define (new v w known?)
+		(all (record-of (copies 14 64) up 0 0 1 0 0 0)
+			(if known? (all (record (+ up 1) 64 15 0 0 0 5) (record (+ up 1) 64 16 0 0 0 9)) '())
+			(record-of (copies (+ v w) 13) 51 0 (if known? 15 13) (if known? 16 14) 1 1 v)))
+	(list
+		(ops "get" 1 n 47 0 13 14 0 0) (ops "get-known" 1 n 47 0 13 17 0 0) (ops "load-at" 1 n 49 8 13 14 0 0)
+		(shape "set" 1 n (record 48 0 0 13 14 14 0)) (shape "store-at" 1 n (record 50 8 0 13 14 14 0))
+		(blocks "new" 1 n (new 0 0 #false)) (blocks "new-known" 1 n (new 0 0 #true)) (blocks "new-20" 1 (quotient n 2) (new 10 10 #false))
+		(blocks "new-2000" 1 (quotient n 400) (new 0 2000 #false))))
+
+# -- Rank 2
+
+# the blocks of the runtime are only there, 0 to 26; 27 is the start, 28 the body that the program enters, and that may be a constant's target
+(define runtime (each 27 (λ (i) (all (record up 0 0 i 0 0 0) (record (+ up 1) 64 1 0 0 0 5) (record (+ up 22) 0 0 1 0 0 0)))))
+(define (program constants) (all runtime (record 55 0 0 27 0 0 constants)))
+(define small (record 58 0 0 0 0 0 5))
+(define enter (record 61 0 0 28 0 0 0))
+(define leave (record 70 0 0 1 0 0 0))
+(define lambda-28 (record 56 0 0 28 0 0 0))
+# the name 2 and a branch on it
+(define fork (all (record 64 0 2 1 0 0 0) (record 69 0 0 2 0 0 0)))
+(define (bodies name n unit)
+	(let ((times (quotient n (records-in unit))))
+		(list name 2 (+ times 29) (list (all (program 1) small enter lambda-28 leave) 1) (list unit times field-b))))
+# bodies with 16 times (F NAME) in an open arm, where NAME is the next one and as many names are there
+(define (sets name n f) (bodies name n (all (record 56 0 0 29 0 0 0) fork (each 16 (λ (i) (f (+ i 3)))) leave leave)))
+# the constant C, which has the slot 1, behind a small one
+(define (constants name n c)
+	(list name 2 29 (list (all (program (+ n 1)) small) 1) (list c n field-c) (list (all enter lambda-28 leave) 1)))
+(define (lisp-shapes n)
+	(define few (quotient n 8))
+	(define rare (quotient n 1000))
+	(list
+		(constants "l-word" few (record 58 0 0 0 1 0 5)) (constants "l-pair" few (record 59 0 0 0 1 0 1))
+		(constants "l-octets" few (record-of (copies 3 big) 60 0 0 0 1 0 20)) (constants "l-long-octets" rare (record-of (copies 8000 big) 60 0 0 0 1 0 63999))
+		(sets "l-constant" n (λ (z) (record 62 0 z 0 0 0 0)))
+		(sets "l-variable" n (λ (z) (record 63 0 z 0 5 0 0))) (sets "l-outwards" (quotient n 8) (λ (z) (record-of (copies 40 0) 63 0 z 0 5 0 0)))
+		(sets "l-is-false" n (λ (z) (record 64 0 z 1 0 0 0)))
+		(sets "l-closure" few (λ (z) (record-of (copies z 0) 65 0 z 28 0 0 2)))
+		(sets "l-frame" few (λ (z) (record-of (append (copies 9 1) (copies z 0)) 68 0 z 28 0 0 9)))
+		(sets "l-group" few (λ (z) (all (record-of (copies z 0) 66 0 z 0 0 0 1) (record-of (copies (+ z 1) 0) 67 0 0 28 z 1 2))))
+		(bodies "l-return" n (all (record 56 0 0 29 0 0 0) leave))
+		(bodies "l-apply" few (all (record 56 0 0 29 0 0 0) (record-of '(0 1 0 1 0 0) 71 0 0 0 1 0 4)))
+		(bodies "l-rest" few (all (record-of (copies 60 0) 57 0 0 29 0 0 0) leave))
+		(bodies "l-long-outwards" (* 3 rare) (all (record 56 0 0 29 0 0 0) (record-of (copies 4000 0) 63 0 2 0 5 0 0) leave))
+		(bodies "l-long-apply" (* 2 rare) (all (record 56 0 0 29 0 0 0) (record-of (copies 4002 0) 71 0 0 0 1 0 4000)))
+		(bodies "l-long-rest" (* 2 rare) (all (record-of (copies 4000 0) 57 0 0 29 0 0 0) leave))
+		# all the lambdas of 1 group, in an open arm
+		(list "l-lambda" 2 29
+			(list (all (program 0) enter lambda-28 fork (record-of (copies 3 0) 66 0 3 0 0 0 few)) 1)
+			(list (record-of (copies 4 0) 67 0 0 28 3 1 2) few field-d)
+			(list leave 2))))
+
 (define (main sys)
-	(lets ((args (cdr (command-line sys))) (dir (car args)) (n (string->number (cadr args) 10)))
-		(define (number k) (number->string k 10))
-		(define (planned p k) (string-append (number (length (car p))) " " (number (cdr p)) " " (number k) "\n"))
+	(lets ((args (cdr (command-line sys))) (dir (car args)) (n (string->number (cadr args) 10)) (shapes (append (low-shapes n 0) (low-shapes n 1) (object-shapes n) (lisp-shapes n))))
+		(define (piece p)
+			(all (words (list (length (car p)) (cadr p) (length (cddr p)))) (words (cddr p)) (car p)))
 		(for-each
 			(λ (s)
-				(lets ((path (string-append dir "/" (car s))) (header (cons (words (list 1 (caddr s) (cadr s) 0 0 0 0 0)) 1)) (pieces (cons header (cdddr s))))
-					(write-file (sys-fs sys) (string-append path ".pieces") (foldr (λ (p r) (append (car p) r)) '() pieces))
-					(write-file (sys-fs sys) (string-append path ".plan")
-						(string->bytes (foldr string-append "" (cons (planned header 0) (map (λ (p) (planned p (records-in (car p)))) (cdddr s))))))))
-			(shapes n))
+				(write-file (sys-fs sys) (string-append dir "/" (car s))
+					(foldr (λ (p r) (append (piece p) r)) '() (cons (list (words (list 1 (caddr s) (cadr s) 0 0 0 0 0)) 1) (cdddr s)))))
+			shapes)
+		(write-file (sys-fs sys) (string-append dir "/shapes")
+			(string->bytes
+				(foldr string-append ""
+					(map (λ (s) (string-append (car s) " " (str (cadr s)) " " (str (fold + 0 (map (λ (p) (* (cadr p) (records-in (car p)))) (cdddr s)))) "\n")) shapes))))
 		0))
