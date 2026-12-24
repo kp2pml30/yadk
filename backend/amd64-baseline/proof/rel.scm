@@ -25,7 +25,7 @@
 		(def F abl_but ((G X class) (dummy y u set)) class #"relationClass y u (pr y u e. G /\ ~ y = X)")
 		(def F abl_names ((Ls S R K G class) (dummy y t v n set)) wff
 			#"A. y A. t A. v (yb_at G y t v -> E. n (((sx_isNat n /\ natv n = y) /\ paLT y u1000) /\ (x_word v /\ abl_held (bl_place (sx_arg1 S) n) Ls R K n v)))")
-		(def F abl_words ((E R class) (dummy y z set)) wff #"A. y A. z (sx_isNat y /\ bl_place E y = sx_pReg z -> abl_home z /\ x_word (x_reg R (natv z)))")
+		(def F abl_words ((E R class) (dummy y z set)) wff #"A. y A. z (sx_isNat y /\ bl_place E y = sx_pReg z -> (abl_home z /\ paLT (natv y) u1000) /\ x_word (x_reg R (natv z)))")
 		(def F abl_widths ((E G class) (dummy y t v n set)) wff
 			#"A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n)))")
 		(def F abl_slotAt ((Q A Y class) (dummy b c set)) wff
@@ -54,7 +54,7 @@
 			(string-append #"E. x E. f E. j E. s E. e E. d E. i (((J = yb_let (natv x) (sxd_op f) (sxd_term j) /\ (sx_isNat x /\ paLT (natv x) u1000)) /\ "
 				#"(abl_asks G (sxd_op f) R /\ abl_fits B j s e)) /\ "
 				#"(((abl_names Ls s R K (abl_but G (natv x)) /\ abl_widths e (abl_but G (natv x))) /\ natv (ab_width e x) = u40) /\ "
-				#"((bl_place (sx_arg1 s) x = sx_pReg d /\ A. y A. z (sx_isNat y /\ bl_place (sx_arg1 s) y = sx_pReg z -> y = x \/ ~ natv z = x_r11 /\ (abl_home z /\ x_word (x_reg R (natv z))))) /\ "
+				#"((bl_place (sx_arg1 s) x = sx_pReg d /\ A. y A. z (sx_isNat y /\ bl_place (sx_arg1 s) y = sx_pReg z -> y = x \/ ~ natv z = x_r11 /\ ((abl_home z /\ paLT (natv y) u1000) /\ x_word (x_reg R (natv z))))) /\ "
 				#"((pNat i /\ P = x_addr i) /\ abl_code V Ls (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) d sx_Z sx_Nil) j s i u2))))"))
 		(def F abl_mem ((N V M R K class)) wff #"((xSet V /\ elf_image K N = V) /\ abp_mem N K M) /\ pNat (x_reg R x_rax)")
 		(def F abl_rel ((N V B L Ls class) (dummy a b p r k m g j set)) class

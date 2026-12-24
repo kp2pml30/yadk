@@ -14,9 +14,10 @@ def abl_but (G X: class) {.y .u: set}: class = $ relationClass y u (pr y u e. G 
 --| labels `Ls`
 def abl_names (Ls S R K G: class) {.y .t .v .n: set}: wff = $ A. y A. t A. v (yb_at G y t v ->
   E. n (((sx_isNat n /\ natv n = y) /\ paLT y u1000) /\ (x_word v /\ abl_held (bl_place (sx_arg1 S) n) Ls R K n v))) $;
---| The registers `R` that the places `E` give to names hold words, also where such a name has no value: a spill stores them
+--| The registers `R` that the places `E` give to names hold words and the names have cells, also where such a name has no value:
+--| a spill stores them
 def abl_words (E R: class) {.y .z: set}: wff =
-  $ A. y A. z (sx_isNat y /\ bl_place E y = sx_pReg z -> abl_home z /\ x_word (x_reg R (natv z))) $;
+  $ A. y A. z (sx_isNat y /\ bl_place E y = sx_pReg z -> (abl_home z /\ paLT (natv y) u1000) /\ x_word (x_reg R (natv z))) $;
 --| A name of `G` with a width above 0 in `E` is of that many bits
 def abl_widths (E G: class) {.y .t .v .n: set}: wff = $ A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) ->
   paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n))) $;
@@ -62,7 +63,7 @@ def abl_atCall (V B Ls G J P R K: class) {.x .f .j .s .e .d .i .y .z: set}: wff 
     (abl_asks G (sxd_op f) R /\ abl_fits B j s e)) /\
   (((abl_names Ls s R K (abl_but G (natv x)) /\ abl_widths e (abl_but G (natv x))) /\ natv (ab_width e x) = u40) /\
     ((bl_place (sx_arg1 s) x = sx_pReg d /\
-      A. y A. z (sx_isNat y /\ bl_place (sx_arg1 s) y = sx_pReg z -> y = x \/ ~ natv z = x_r11 /\ (abl_home z /\ x_word (x_reg R (natv z))))) /\
+      A. y A. z (sx_isNat y /\ bl_place (sx_arg1 s) y = sx_pReg z -> y = x \/ ~ natv z = x_r11 /\ ((abl_home z /\ paLT (natv y) u1000) /\ x_word (x_reg R (natv z))))) /\
      ((pNat i /\ P = x_addr i) /\
        abl_code V Ls (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) d sx_Z sx_Nil) j s i u2)))) $;
 --| The process `K` has the file `V`, of `N` octets, and the bottom's memory `M`, and rax is a number

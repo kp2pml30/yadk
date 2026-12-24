@@ -1,5 +1,6 @@
 import "rest.mm0";
 import "regs.mm0";
+import "rel.mm0";
 --| The names of `G` have their values where the places `E` say, as in `abl_names`
 def abl_known (Ls E R K G: class) {.y .t .v .n: set}: wff = $ A. y A. t A. v (yb_at G y t v ->
   E. n (((sx_isNat n /\ natv n = y) /\ paLT y u1000) /\ (x_word v /\ abl_held (bl_place E n) Ls R K n v))) $;
@@ -21,3 +22,10 @@ theorem abl_knownSpare (Ls E D R S K G: class): $ (abl_known Ls E R K G /\ abl_v
 --| The name `X` gets the value `V`, at the place `P`
 theorem abl_knownPut (Ls E X P R K G T V: class): $ (abl_known Ls E R K G /\ ((sx_isPlaces E /\ sx_isNat X) /\ (sx_isPlace P /\ paLT (natv X) u1000))) /\
   (xSet T /\ (x_word V /\ abl_held P Ls R K X V)) -> abl_known Ls (bl_put E X P) R K (yb_set G (natv X) (pr T V)) $;
+--| The same 3 changes for the words in the registers
+theorem abl_wordsAt (E R Y D: class): $ abl_words E R /\ ((sx_isNat Y /\ ws_isSet D) /\ bl_place E Y = sx_pReg D) ->
+  (abl_home D /\ paLT (natv Y) u1000) /\ x_word (x_reg R (natv D)) $;
+theorem abl_wordsSpill (E D Y R: class): $ abl_words E R /\ ((sx_isPlaces E /\ sx_isNat D) /\ sx_isNat Y) -> abl_words (bl_evict E D Y) R $;
+theorem abl_wordsSpare (E D R S: class): $ (abl_words E R /\ abl_vacant E D) /\ abl_spare D R S -> abl_words E S $;
+theorem abl_wordsPut (E X P R: class): $ (abl_words E R /\ ((sx_isPlaces E /\ sx_isNat X) /\ (sx_isPlace P /\ paLT (natv X) u1000))) /\
+  (sx_head P = sym_pReg -> abl_home (sx_arg1 P) /\ x_word (x_reg R (natv (sx_arg1 P)))) -> abl_words (bl_put E X P) R $;

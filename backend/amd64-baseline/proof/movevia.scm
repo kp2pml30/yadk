@@ -15,14 +15,14 @@
 		(define same '(La1i mEqId))
 
 		(theorem F pub abl_elAt ((T class) (x set)) #"x e. T -> x ec. T" '(!! eex v (mpbid (Lsyl rec_ecEq (Lsyl (bi1i mSetEq) anl)) anr)))
-		(def F abl_but ((Z W S class) (dummy i set)) wff #"A. i (sx_isList (abl_noTo i) W -> x_reg S i = x_reg Z i)")
+		(def F abl_except ((Z W S class) (dummy i set)) wff #"A. i (sx_isList (abl_noTo i) W -> x_reg S i = x_reg Z i)")
 		(def F abl_done ((N X V E L T J Z W P I K class) (dummy s m set)) wff
-			#"A. s A. m (abl_but Z W s /\ (m e. P /\ abl_cells I K m) -> abl_does N X V E L T J s m)")
+			#"A. s A. m (abl_except Z W s /\ (m e. P /\ abl_cells I K m) -> abl_does N X V E L T J s m)")
 		(theorem F abl_doneCg ((N X V E L T J Z W P I K R S M H class))
-			#"R = S /\ M = H -> ((abl_but Z W R /\ (M e. P /\ abl_cells I K M) -> abl_does N X V E L T J R M) <-> (abl_but Z W S /\ (H e. P /\ abl_cells I K H) -> abl_does N X V E L T J S H))"
+			#"R = S /\ M = H -> ((abl_except Z W R /\ (M e. P /\ abl_cells I K M) -> abl_does N X V E L T J R M) <-> (abl_except Z W S /\ (H e. P /\ abl_cells I K H) -> abl_does N X V E L T J S H))"
 			'(:steps (by congr)))
 		(theorem F pub abl_doneAt ((N X V E L T J Z W P I K class) (s m set))
-			#"abl_done N X V E L T J Z W P I K -> abl_but Z W s /\ (m e. P /\ abl_cells I K m) -> abl_does N X V E L T J s m"
+			#"abl_done N X V E L T J Z W P I K -> abl_except Z W s /\ (m e. P /\ abl_cells I K m) -> abl_does N X V E L T J s m"
 			`(Lsyl (!! get q (bi1d (Lsyl abl_doneCg (iand ,same (bi2i mSetEq))))) (!! get t (bi1d (!! aleqd q (Lsyl abl_doneCg (iand (bi2i mSetEq) ,same)))))))
 		(theorem F abl_doneOf ((N X V E L T J Z W P I I2 K class)) #"I = I2 -> (abl_done N X V E L T J Z W P I K <-> abl_done N X V E L T J Z W P I2 K)" '(:steps (by congr)))
 
