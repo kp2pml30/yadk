@@ -2,6 +2,7 @@ import "ways.mm0";
 import "fullrun.mm0";
 import "ahead.mm0";
 import "valued.mm0";
+import "newroot.mm0";
 --| `cg_full` for the names and targets of a `ref_new`, and whether its pair of targets has blocks
 theorem cgcr_typed (Y: class) (s1 s2 N c1 O d1: set): $ sx_isProgram Y /\ sx_isOTerm (sx_oNew s1 s2 N c1 O d1) ->
   cgx_typed Y (ol_x s1) (ol_x s2) N c1 O d1 $;
