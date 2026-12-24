@@ -1,7 +1,7 @@
-import "turns.mm0";
+import "both.mm0";
 theorem cgm_octetsTurns (M W L C A I F B O P T E X Y S G J V N H Q R K Z: class):
   $ cgm_sides B O P T E /\ ((pNat N /\ cgc_fills V N) /\ obl_within J (pMul u8 N) B u10000) ->
-    cgr_octetsTurns (pAdd (cgm_behind Q R) K) (cgm_copying M W L C A I F B O P T E X Y S G J V N H Q R K Z) $;
-theorem cgm_octetsDone (M W L C A I F B O P T E X Y S G J V N H Q R K Z: class) (u x y: set) {w: set}:
-  $ pr u (pr x (pr y mz)) e. cgm_copying M W L C A I F B O P T E X Y S G J V N H Q R K Z ->
-    x = pAdd (cgm_behind Q R) K /\ E. w cgm_going M W L C A I F B O P T E S mz S G J V N u w $;
+    cgr_octetsTurns (pAdd (cgm_behind Q R) K) (cgm_copying M W L C A I F O P T E X Y S G J V N H Q R K Z) $;
+theorem cgm_octetsDone (M W L C A I F O P T E X Y S G J V N H Q R K Z: class) (u x y: set) {w: set}:
+  $ pr u (pr x (pr y mz)) e. cgm_copying M W L C A I F O P T E X Y S G J V N H Q R K Z ->
+    x = pAdd (cgm_behind Q R) K /\ E. w cgm_going M W L C A I F O P T E S mz S G J V N u w $;

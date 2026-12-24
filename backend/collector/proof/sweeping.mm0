@@ -5,5 +5,5 @@ theorem cgm_slotsTurns (M W L C A I B O P T E X Y S J V N H Q D R K Z: class): $
 theorem cgm_slotsDone (M W L C A I B O P T E X Y S J V N H Q D R K Z: class) (u s x y: set) {w f: set}:
   $ pr u (pr s (pr x (pr y mz))) e. cgm_sweeping M W L C A I B O P T E X Y S J V N H Q D R K Z ->
     (x = pAdd Q (pMul u8 R) /\ y = pAdd D (pMul u8 R)) /\ E. w E. f (
-      ((cgm_both M W B D (pAdd (pMul u8 R) u8) u w /\ (cgc_inv w L C A I f O P T E X Y S s /\ cgc_sent w L f J V N)) /\
+      ((cgm_both M W O P T E D (pAdd (pMul u8 R) u8) u w /\ (cgc_inv w L C A I f O P T E X Y S s /\ cgc_sent w L f J V N)) /\
         cgm_place I f B X Y H Q D R K Z) /\ cgc_sent w L f D Z R) $;
