@@ -1,4 +1,5 @@
-import "making.mm0";
+import "spaceless.mm0";
+import "spacious.mm0";
 --| The end of a collection, the blocks `cg_end` and `cg_make`, from the output at `u` with the copies up to `g`. `V` is the room. If the
 --| object has room the run goes on to `b` from the word `W1`, else from `W3`. The counts of the object are small and not both 0
 theorem cgd_ends (P0 L0 R0 N0 V M W W2 U L A I B O P Q T X R Z J K W1 O1 K1 W3 Y2 O2 K2 g: class) (b u: set) {k h n o e q: set}
