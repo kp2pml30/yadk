@@ -153,20 +153,24 @@ mmu() {
 		fail "$1: our MMU is not the judged MMB's" "$(tail -2 "$o/mmu.out")"
 }
 
-# The keys before anything is read: a key is written only if the task has the same inputs and tools after its run
-if [[ -n $update$key ]]; then
-	mkdir "$s/keys"
-	for t in "${tasks[@]}"; do
-		! git ls-files --error-unmatch "$(field "$t" 4).scm" &>/dev/null || python3 -I -B $d/keys.py "$lisp" key "$t" >"$s/keys/$t"
-	done
-fi
-
 # The copy of the roots' tracked files all tasks read: transpiled ones stage in it
 if [[ -n $staged ]]; then
 	mkdir -p "$s/tree"
 	copy_sources "$s/tree"
 	ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
 	w=$s/tree
+fi
+
+# The keys right after the copy, for write_key. A change of a file read later that is undone before the end is not seen
+if [[ -n $update$key ]]; then
+	mkdir "$s/keys"
+	for t in "${tasks[@]}"; do
+		if [[ $(field "$t" 3) == none ]] && git ls-files --error-unmatch "$(field "$t" 4).scm" &>/dev/null; then
+			python3 -I -B $d/keys.py "$lisp" key "$t" >"$s/keys/$t"
+		else
+			echo "$t: gets no key, its headline is not committed" >&2
+		fi
+	done
 fi
 
 # stage TASK WORK HOW OUT: TASK staged in WORK, a copy of the roots, as HOW of tasks.txt says, a tree
@@ -433,11 +437,7 @@ for t in "${tasks[@]}"; do
 		"$(awk '{ sub("mm0-rs", "mm0-rs compile", $1); printf "%s%s %s s", n++ ? ", " : "", $1, $2 }' "$s/T.time")"
 	echo "$t: negative proof $name rejected by ya-elab ($(grep -o "error\[[a-z-]*\] in $name" "$bad/elab.out" | grep -v -m1 statement)), negative statement rejected by mm0-c (exit 255)$controls"
 	laps "$t controls"
-	if [[ -e $s/keys/$t ]]; then
-		python3 -I -B $d/keys.py "$lisp" key "$t" >"$s/keys/$t.now"
-		cmp -s <(grep -v '^pins ' "$s/keys/$t") <(grep -v '^pins ' "$s/keys/$t.now") || fail "$t: its inputs or the gate changed during the run, so no key"
-		cp "$s/keys/$t.now" "$d/$t.key"
-	fi
+	[[ ! -e $s/keys/$t ]] || write_key "$t" "$s/keys/$t" "$o"
 done
 [[ -z $test_mode ]] || laps_total
 echo "time: $((SECONDS - start)) s"

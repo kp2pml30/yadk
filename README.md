@@ -92,7 +92,7 @@ By default each gate checks the selected proof against **the `.mm0` currently in
 
 Run `elab/r111/check.sh --test`, `elab/hello/check.sh --test`, and `elab/corpus/check.sh --test --all` for the full regression gates. Without `--all` the last one leaves out the tasks that `elab/corpus/tasks.txt` marks `all`, such as `amd64-baseline`, `object-example` and `object-lower`. Only `--test` checks the verdict and MMB pins (`verdict.sha256` in `elab/r111` and `elab/hello`, `elab/corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and `example/sum/audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
 
-`elab/corpus/check.sh --stale` runs no proof: it lists the tasks that are old, whose inputs or pins aren't those of their last passing run, and those that are unknown, with no `elab/corpus/TASK.key`. `--test --update --cold` and `--test --key` write that file when the task passes. A task that ran with another gate or `ya-elab` is only counted, not listed
+`elab/corpus/check.sh --stale` runs no proof: it lists the tasks that are old, whose inputs or pins aren't those of their last passing run, and those that are unknown, with no `elab/corpus/TASK.key`. `--test --update --cold` and `--test --key` write that file when the task passes. Tasks that ran with another gate or `ya-elab` are counted apart, not listed. The exit status is 0 only if every task is as it ran
 
 ### Proofs in steps
 
