@@ -1,4 +1,2 @@
 import "eqs.mm0";
-import "../../../logic/word/lia.mm0";
-import "../../../bootstrap/sx-compiler/decode/nat/arith.mm0";
-import "../../../backend/amd64-bootstrap/proof/sx/list.mm0";
+import "letters.mm0";

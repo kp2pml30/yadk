@@ -8,21 +8,15 @@
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset meet at-of the)
 		(only (frontend lisp push ops) use-all)
-		(prefix (only (logic word lia) F) logic/word/lia:)
-		(prefix (only (bootstrap sx-compiler decode nat arith) F) bootstrap/sx-compiler/decode/nat/arith:)
-		(prefix (only (backend amd64-bootstrap proof sx list) F) backend/amd64-bootstrap/proof/sx/list:)
+		(rename (only (frontend lisp push letters) F mp* head-ne in-class list-ind) (F letters))
 		(prefix (only (frontend lisp push eqs) F) frontend/lisp/push/eqs:))
 	(export F mp* head-ne in-class list-ind names-sized)
 	(begin
 		(define F (unit "frontend/lisp/push/places"))
 		(import-unit F frontend/lisp/push/eqs:F)
-		(import-unit F logic/word/lia:F)
-		(import-unit F bootstrap/sx-compiler/decode/nat/arith:F)
-		(import-unit F backend/amd64-bootstrap/proof/sx/list:F)
-		(define (mp* lemma . ps) (fold (λ (acc p) `(Lmpd ,p ,acc)) `(La1i ,lemma) ps))
-		(define (head-ne a b) `(ax_mp ,(sx-sym-ne a b) (ax_mp (Lsyl (bi1i (ax_mp tru (Teqeqd (La1i sx_headNode) (La1i sx_headNode)))) sx_headEq) con3)))
-		(define names-sized '(ax_mp (ax_mp (ax_mp sxt_NatSized sxt_ListSized) sxt_OptionSized) sx_isListSized))
-		(define scope-sized '(ax_mp (ax_mp (ax_mp (ax_mp sxt_NatSized sxt_ListSized) sxt_OptionSized) sxt_ListSized) sx_isListSized))
+		(import-unit F letters)
+		(define names-sized '(ax_mp (ax_mp sxt_NatSized sxt_ListSized) sx_isListSized))
+		(define scope-sized '(ax_mp (ax_mp (ax_mp sxt_NatSized sxt_ListSized) sxt_ListSized) sx_isListSized))
 		(define (is-set p) `(Lsyl sx_indSet ,p))
 		(define (el-set p) `(Lsyl lwiElSet ,p))
 
@@ -42,24 +36,22 @@
 					(lps_place W (sx_Cons L S) I))))
 		(generate F (λ (env mutation) (map (λ (r) (equation env r)) rows)))
 
-		(theorem F lwiElSet ((X T class)) #"X e. T -> ws_isSet X" '(!! eximi x anl))
-		(def F local lwiWord ((W class)) wff #"sx_isList sxt_Nat W")
-		(def F local lwiFrame ((L class)) wff #"sx_isList (sxt_Option (sxt_List sxt_Nat)) L")
-		(def F local lwiScope ((S class)) wff #"sx_isList (sxt_List (sxt_Option (sxt_List sxt_Nat))) S")
-		(def F local lwiCons ((X L class)) wff #"X e. sxt_Option (sxt_List sxt_Nat) /\ lwiFrame L")
+		(def F local lwiFrame ((L class)) wff #"sx_isList (sxt_List sxt_Nat) L")
+		(def F local lwiScope ((S class)) wff #"sx_isList (sxt_List (sxt_List sxt_Nat)) S")
+		(def F local lwiCons ((X L class)) wff #"X e. sxt_List sxt_Nat /\ lwiFrame L")
 		(def F local lwiConsS ((L S class)) wff #"lwiFrame L /\ lwiScope S")
 		(theorem F lwiFrameCons ((X L class)) #"lwiCons X L -> lwiFrame (sx_Cons X L)" (mp* 'sx_isList_Cons 'anl 'anr))
 		(theorem F lwiScopeCons ((L S class)) #"lwiConsS L S -> lwiScope (sx_Cons L S)" (mp* 'sx_isList_Cons '(Lsyl sx_isList_el anl) 'anr))
 		(theorem F lwiIndexNil ((W J class)) #"lwiWord W /\ sx_isNat J -> lps_index W sx_Nil J = sx_None"
 			(mp* 'lwiIndexNilE (is-set 'anl) (is-set 'anr) `(Lsyl ,names-sized (La1i sx_isList_Nil))))
 		(theorem F lwiIndexCons ((W X L J class))
-			#"(lwiWord W /\ lwiCons X L) /\ sx_isNat J -> lps_index W (sx_Cons X L) J = ws_if (X = sx_Some W) (sx_Some J) (lps_index W L (nat_inc J))"
+			#"(lwiWord W /\ lwiCons X L) /\ sx_isNat J -> lps_index W (sx_Cons X L) J = ws_if (X = W) (sx_Some J) (lps_index W L (nat_inc J))"
 			(mp* 'lwiIndexConsE (is-set (fst 'anl)) (el-set (fst (snd 'anl))) (is-set (snd (snd 'anl))) (is-set 'anr)
 				`(Lsyl ,names-sized (Lsyl lwiFrameCons (Lsyl anr anl)))))
-		(theorem F lwiIndexHit ((W X L J class)) #"((lwiWord W /\ lwiCons X L) /\ sx_isNat J) /\ X = sx_Some W -> lps_index W (sx_Cons X L) J = sx_Some J"
+		(theorem F lwiIndexHit ((W X L J class)) #"((lwiWord W /\ lwiCons X L) /\ sx_isNat J) /\ X = W -> lps_index W (sx_Cons X L) J = sx_Some J"
 			(tr '(Lsyl lwiIndexCons anl) '(Lsyl ws_ifT anr)))
 		(theorem F lwiIndexMiss ((W X L J class))
-			#"((lwiWord W /\ lwiCons X L) /\ sx_isNat J) /\ ~ X = sx_Some W -> lps_index W (sx_Cons X L) J = lps_index W L (nat_inc J)"
+			#"((lwiWord W /\ lwiCons X L) /\ sx_isNat J) /\ ~ X = W -> lps_index W (sx_Cons X L) J = lps_index W L (nat_inc J)"
 			(tr '(Lsyl lwiIndexCons anl) '(Lsyl ws_ifF anr)))
 		(theorem F lwiPlaceNil ((W I class)) #"lwiWord W /\ sx_isNat I -> lps_place W sx_Nil I = sx_lpNone"
 			(mp* 'lwiPlaceNilE (is-set 'anl) (is-set 'anr) `(Lsyl ,scope-sized (La1i sx_isList_Nil))))
@@ -72,24 +64,7 @@
 			#"((lwiWord W /\ lwiConsS L S) /\ sx_isNat I) /\ lps_index W L sx_Z = sx_None -> lps_place W (sx_Cons L S) I = lps_place W S (nat_inc I)" (cons-place 'lwiPlaceMissE))
 
 		# -- Values by their heads
-		(theorem F lwiNoSome ((X class)) #"~ sx_None = sx_Some X" (head-ne 'None 'Some))
 		(theorem F lwiNoAt ((X Y class)) #"~ sx_lpNone = sx_lpAt X Y" (head-ne 'lpNone 'lpAt))
-		(define (in-class cong set p) `(ax_mp ,p (ax_mp ,set (!! sx_abI u v ,cong))))
-		# sx_isList T X -> P X, from the congruence CONG of P, NONE: P sx_Nil and MORE: (X e. T /\ sx_isList T L) /\ P L -> P (sx_Cons X L)
-		(define (list-ind cong none more)
-			`(Lsyl (!! sx_abE u v ,cong)
-				(!! sx_isListInd x l (ax_mp ,none (ax_mp sx_Nil_set (!! sx_abI u v ,cong)))
-					(exp (exp (sylc (!! sx_abI u v ,cong) (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set)))
-						(Lsyl ,more (iand (iand (Lsyl sx_elOf (Lsyl anl anl)) (Lsyl anr anl)) (Lsyl (!! sx_abE u v ,cong) (Lsyl sx_elOf anr))))))))))
-		(def F local lwiListOf ((T X class)) wff
-			#"X = sx_Nil \/ (X = sx_Cons (sx_arg1 X) (sx_arg2 X) /\ (sx_arg1 X e. T /\ sx_isList T (sx_arg2 X)))")
-		(def F local lwiWhole ((X class)) wff #"sx_head X = sym_Cons -> X = sx_Cons (sx_arg1 X) (sx_arg2 X)")
-		(theorem F lwiWholeC ((X Y class)) #"X = Y -> (lwiWhole X <-> lwiWhole Y)" (proof (by congr)))
-		(theorem F lwiWholeNil () #"lwiWhole sx_Nil" `(sylc absurd (La1i ,(sx-sym-ne 'Nil 'Cons)) ,(tr (sym '(La1i sx_headNode)) 'Lid)))
-		(theorem F lwiWholeCons ((H L class)) #"lwiWhole (sx_Cons H L)" `(La1i (ax_mp tru ,(sym '(sylc sx_Cons_eq (La1i sx_arg1Node) (La1i sx_arg2Node))))))
-		(theorem F lwiWholeAll ((T X class)) #"sx_isList T X -> lwiWhole X" (list-ind 'lwiWholeC 'lwiWholeNil '(La1i lwiWholeCons)))
-		(theorem F lwiListCases ((T X class)) #"sx_isList T X -> lwiListOf T X"
-			(cases* 'sx_isListInv '(orld anr) `(orrd (iand ,(let ((h (fst 'anr))) `(Lmpd ,h (Lsyl lwiWholeAll anl))) ,(snd 'anr)))))
 		(def F local lwiSome ((X class)) wff #"sx_head X = sym_Some -> X = sx_Some (sx_arg1 X)")
 		(def F local lwiPartOf ((T X class)) wff #"X = sx_None \/ (X = sx_Some (sx_arg1 X) /\ sx_arg1 X e. T)")
 		(theorem F lwiSomeC ((X Y class)) #"X = Y -> (lwiSome X <-> lwiSome Y)" (proof (by congr)))
@@ -171,7 +146,7 @@
 			`(exp (!! iald j (exp (Lsyl lwiIndexStep (iand (Lsyl anl anl) (iand (Lsyl anr anl) anr)))))))
 		(theorem F lwiIndexEvery ((W L class)) #"lwiFrame L -> lwiIndexAll W L" (list-ind 'lwiIndexAllC '(!! lwiIndexAllNil j) '(!! lwiIndexAllCons j)))
 		(theorem F lwiIndexTail ((W X L class))
-			#"(lwiWord W /\ lwiCons X L) /\ ~ X = sx_Some W -> lwiMoved (lps_index W L sx_Z) (lps_index W (sx_Cons X L) sx_Z) u1"
+			#"(lwiWord W /\ lwiCons X L) /\ ~ X = W -> lwiMoved (lps_index W L sx_Z) (lps_index W (sx_Cons X L) sx_Z) u1"
 			`(mpbird (Lsyl lwiMovedC (iand ,refl (iand (Lsyl lwiIndexMiss (iand (iand anl ,z-nat) anr)) (La1i (ax_mp lwiFirst Teqcom)))))
 				(Lsyl lwiIndexOf (iand (iand (Lsyl lwiIndexEvery ,(snd (snd 'anl))) ,(fst 'anl)) ,(inc z-nat)))))
 		(theorem F lwiIndexCases ((W L class)) #"lwiWord W /\ lwiFrame L -> lwiPartOf sxt_Nat (lps_index W L sx_Z)"
@@ -220,7 +195,7 @@
 					`(Lsyl lwiMovedPIn (iand (Lsyl sx_isNat_elE ,(snd 'anr)) (iand (iand ,z-nat ,nat)
 						(iand (iand (Lsyl lwiPlaceHit ,(typed z-nat (fst 'anr))) (Lsyl lwiPlaceHit ,(typed nat (fst 'anr))))
 							(Lsyl lwiSelf (iand ,(num nat) (La1i natv_Z))))))))))
-		(theorem F lwiPlaceAllCons ((W L S class) (bound i set)) #"(L e. sxt_List (sxt_Option (sxt_List sxt_Nat)) /\ lwiScope S) /\ lwiPlaceAll W S -> lwiPlaceAll W (sx_Cons L S)"
+		(theorem F lwiPlaceAllCons ((W L S class) (bound i set)) #"(L e. sxt_List (sxt_List sxt_Nat) /\ lwiScope S) /\ lwiPlaceAll W S -> lwiPlaceAll W (sx_Cons L S)"
 			`(exp (!! iald i (exp (Lsyl lwiPlaceStep (iand
 				(iand (iand (Lsyl sx_isList_elE ,(fst (fst (up 2)))) ,(snd (fst (up 2)))) ,(snd (up 2))) (iand (Lsyl anr anl) anr)))))))
 		(theorem F lwiPlaceEvery ((W S class)) #"lwiScope S -> lwiPlaceAll W S" (list-ind 'lwiPlaceAllC '(!! lwiPlaceAllNil i) '(!! lwiPlaceAllCons i)))
@@ -238,7 +213,6 @@
 		(theorem F lwiSameSet ((W class) (v set)) #"lwiSames W -> lwiSame W v" (use-all '(v1) '(v) 'lwiSameC))
 		(theorem F lwiSameOf ((W V class)) #"(lwiSames W /\ lwiWord V) /\ lpd_chars W = lpd_chars V -> W = V"
 			`(Lmpd anr (Lmpd ,(snd 'anl) (!! opsUse v1 ,(is-set (snd 'anl)) (mpbid (Lsyl lwiSameC anr) (Lsyl lwiSameSet ,(fst (fst 'anl))))))))
-		(theorem F lwiCharsC ((W V class)) #"W = V -> lpd_chars W = lpd_chars V" (proof (by congr)))
 		(define (nil-chars p) (tr `(Lsyl lwiCharsC ,p) '(La1i lpd_charsNil)))
 		(define (cons-chars p typed) (tr `(Lsyl lwiCharsC ,p) (mp* 'lpd_charsCons `(Lsyl sx_isNat_elE ,(fst typed)) (snd typed))))
 		(theorem F lwiNoChars ((C L class)) #"~ lm_nil = lp_c (natv C) (lpd_chars L)"

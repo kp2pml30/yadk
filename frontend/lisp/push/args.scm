@@ -1,4 +1,4 @@
-# Lists of arguments that are related have the same length, so that a call takes both or none
+# A call takes related lists of arguments alike: both or none, and the frames are related
 (define-library (frontend lisp push args)
 	(import (owl toplevel)
 		(core file)
@@ -30,6 +30,16 @@
 				(cases* (snd 'Lid) (way 'lpr_valuePair 'orld) (way 'lpr_valueOfPair 'orrd))))
 		(theorem F lqaNone ((M class) (k a b set)) #"a = lm_nil /\ lqaEither M k a b -> b = lm_nil"
 			(cases* (snd 'Lid) `(Lsyl lqaNil (iand ,(fst 'anl) ,(snd 'anr))) `(Lsyl lqaOfNil (iand ,(fst 'anl) ,(snd 'anr)))))
+		(theorem F lqaBoth ((M class) (k p q a b x y set))
+			#"(p = lm_pair a x /\ q = lm_pair b y) /\ (lqaEither M k a b /\ lqaEither M k x y) -> lqaEither M k p q"
+			(let ((clash (λ (none one) `(sylc absurd (La1i ,(ne 0 1)) ,(tr (sym (fst none)) (fst one)))))
+					(pair (λ (l r) `(mpbird (Lsyl lpoValueC (iand ,refl (iand ,l ,r))) (Lsyl lpiPair (iand ,(snd (at 2 1)) ,(snd (at 2 2))))))))
+				(cases* (fst 'anr)
+					(cases* (snd (snd 'anl)) `(orld (iand ,(fst (at 2 1)) ,(pair (fst (fst (up 2))) (snd (fst (up 2)))))) (clash (at 2 1) (at 2 2)))
+					(cases* (snd (snd 'anl)) (clash (at 2 2) (at 2 1)) `(orrd (iand ,(fst (at 2 1)) ,(pair (snd (fst (up 2))) (fst (fst (up 2))))))))))
+		(theorem F lqaNils ((M class) (k a b z set)) #"z = lm_nil /\ lqaEither M k a b -> lqaEither M k z z"
+			(let ((nil `(Lsyl lpiPlain (Lsyl lpyNilPlain ,(fst 'anl)))))
+				(cases* 'anr `(orld (iand ,(fst 'anr) ,nil)) `(orrd (iand ,(fst 'anr) ,nil)))))
 
 		# -- A sum is a set, as in model/wasm/extended/sound/calls.scm
 		(theorem F lqaFinAt ((n v set) (bound a b set)) #"iterEdge n v (relationClass a b (finiteNat a)) <-> finiteNat n" '(relationAt @ a1d opsFiniteEq))
@@ -50,8 +60,9 @@
 							absurd)
 						(La1i @ Lsyl (ax_mp tru (Lcom12 absurd)) (bi1i mEmptyBit)))
 					(La1i (ws_natSet pZeroNat)))))
+		(theorem F lqaSumSet ((A B class) (ha #"xSet A") (hb #"xSet B")) #"xSet (pAdd A B)" 'lqaAddSet)
 
-		# -- A list with N arguments
+		# -- A list without its first N
 		(def F local lqaStep ((i y set) (dummy v a j t set)) wff
 			#"E. a y = pr a (pr mz a) \/ E. v E. a E. j E. t (pr a (pr j t) e. i /\ y = pr (lm_pair v a) (pr (pAdd j u1) t))")
 		(theorem F lqaStepC ((i y j x set)) #"i = j /\ y = x -> (lqaStep i y <-> lqaStep j x)" (proof (by congr)))
@@ -59,52 +70,85 @@
 			(with-dummies (d1 d2 d3 d4) `(!! relationAt i1 y1 @ exp @ Lsyl lqaStepC (iand ,(eqs 'anl) ,(eqs 'anr)))))
 		(theorem F lqaFirstStep ((a y i set)) #"a = a /\ y = pr a (pr mz a) -> lqaStep i y" '(:steps (by decide)))
 		(theorem F lqaFirst ((a set)) #"ll_drop a mz a" `(ax_mp mEqId ,(close-0 'lqaStepAt 'lqaFirstStep '(a 0 . a))))
-		(theorem F lqaMoreStep ((c v a n j x z y i set))
-			#"(((((c = lm_pair v a /\ n = pAdd j u1) /\ x = pr a (pr j lm_nil)) /\ z = pr a (pr j lm_nil)) /\ y = pr c (pr n lm_nil)) /\ x es. i) /\ z es. i -> lqaStep i y"
+
+		# -- The frame of a call
+		(def F local lqaTakeStep ((i y set) (dummy v a r n c set)) wff
+			(str #"y = pr lm_nil (pr (ll_count mz mz) lm_nil) \/ E. a y = pr a (pr (ll_count u1 mz) (lm_one a)) \/ "
+				#"E. v E. a E. r E. n E. c (pr a (pr (ll_count r n) c) e. i /\ y = pr (lm_pair v a) (pr (ll_count r (pAdd n u1)) (lm_pair v c)))"))
+		(theorem F lqaTakeStepC ((i y j x set)) #"i = j /\ y = x -> (lqaTakeStep i y <-> lqaTakeStep j x)" (proof (by congr)))
+		(theorem F lqaTakeAt ((i y set)) #"iterEdge i y ll_takesRule <-> lqaTakeStep i y"
+			(with-dummies (d1 d2 d3 d4 d5) `(!! relationAt i1 y1 @ exp @ Lsyl lqaTakeStepC (iand ,(eqs 'anl) ,(eqs 'anr)))))
+		(theorem F lqaTakesNoneStep ((a n y i set)) #"(a = lm_nil /\ n = ll_count mz mz) /\ y = pr a (pr n a) -> lqaTakeStep i y" '(:steps (by decide)))
+		(theorem F lqaTakesNone ((a n set)) #"a = lm_nil /\ n = ll_count mz mz -> ll_takes a n a" (close-0 'lqaTakeAt 'lqaTakesNoneStep '(a n . a)))
+		(theorem F lqaTakesAllStep ((a n c y i set)) #"(n = ll_count u1 mz /\ c = lm_one a) /\ y = pr a (pr n c) -> lqaTakeStep i y" '(:steps (by decide)))
+		(theorem F lqaTakesAll ((a n c set)) #"n = ll_count u1 mz /\ c = lm_one a -> ll_takes a n c" (close-0 'lqaTakeAt 'lqaTakesAllStep '(a n . c)))
+		(theorem F lqaTakesMoreStep ((b n d v a m r j c x z y i set))
+			(str #"(((((b = lm_pair v a /\ ((m = ll_count r j /\ n = ll_count r (pAdd j u1)) /\ d = lm_pair v c)) /\ x = pr a (pr m c)) /\ z = pr a (pr m c)) /\ "
+				#"y = pr b (pr n d)) /\ x es. i) /\ z es. i -> lqaTakeStep i y")
 			'(:steps (by decide)))
-		(theorem F lqaMore ((c v a n j set)) #"(c = lm_pair v a /\ n = pAdd j u1) /\ ll_drop a j lm_nil -> ll_drop c n lm_nil"
-			(close-1 'lqaStepAt 'lqaMoreStep '(c n 0 . 0) 'anl 'anr))
-		(theorem F lqaDropNone ((b n set)) #"b = lm_nil /\ n = mz -> ll_drop b n lm_nil"
-			`(mpbird (Lsyl lptDropC (iand ,refl (iand anr ,(sym 'anl)))) (La1i lqaFirst)))
-		(def F local lqaTake ((M K T A N B class)) wff #"T = pr A (pr N lm_nil) -> lqaEither M K A B -> ll_drop B N lm_nil")
-		(theorem F lqaTakeC ((M K T A N B C I D class)) #"A = C /\ (N = I /\ B = D) -> (lqaTake M K T A N B <-> lqaTake M K T C I D)" (proof (by congr)))
-		(def F local lqaAll ((M K T class) (dummy a n b set)) wff #"A. a A. n A. b lqaTake M K T a n b")
+		(theorem F lqaTakesMore ((b n d v a m r j c set))
+			#"(b = lm_pair v a /\ ((m = ll_count r j /\ n = ll_count r (pAdd j u1)) /\ d = lm_pair v c)) /\ ll_takes a m c -> ll_takes b n d"
+			(close-1 'lqaTakeAt 'lqaTakesMoreStep '(b n . d) 'anl 'anr))
+		# the 3 rules, for a call in I
+		(def F local lqaMade ((I A N C class) (dummy v e r j d set)) wff
+			(str #"(A = lm_nil /\ (N = ll_count mz mz /\ C = lm_nil)) \/ (N = ll_count u1 mz /\ C = lm_one A) \/ "
+				#"E. v E. e E. r E. j E. d (pr e (pr (ll_count r j) d) e. I /\ (A = lm_pair v e /\ (N = ll_count r (pAdd j u1) /\ C = lm_pair v d)))"))
+		(theorem F lqaMadeStep ((i y a n c set)) #"lqaTakeStep i y /\ y = pr a (pr n c) -> lqaMade i a n c" (proof (by decide (sets lqaSumSet))))
+
+		# -- Related arguments
+		(def F local lqaMeets ((M K B N C class) (dummy d set)) wff #"E. d (ll_takes B N d /\ lqaEither M K C d)")
+		(def F local lqaTake ((M K T A N C B class)) wff #"T = pr A (pr N C) -> lqaEither M K A B -> lqaMeets M K B N C")
+		(theorem F lqaTakeC ((M K T A N C B D I E G class)) #"A = D /\ (N = I /\ (C = E /\ B = G)) -> (lqaTake M K T A N C B <-> lqaTake M K T D I E G)"
+			(proof (by congr)))
+		(def F local lqaAll ((M K T class) (dummy a n c b set)) wff #"A. a A. n A. c A. b lqaTake M K T a n c b")
 		(def F local lqaAlls ((M K class) (dummy t set)) class #"{t | lqaAll M K t}")
 		(theorem F lqaAllC ((M K T S class)) #"T = S -> (lqaAll M K T <-> lqaAll M K S)" (proof (by congr)))
 		(theorem F lqaAt ((M K T class)) #"T e. lqaAlls M K -> lqaAll M K T" '(!! sx_abE t v lqaAllC))
 		(theorem F lqaIn ((M K class) (y set)) #"lqaAll M K y -> y ec. lqaAlls M K" '(bi2i (ax_mp mEqId (!! indBeta t lqaAllC))))
-		(theorem F lqaTakeAt ((M K T class) (a n b set)) #"lqaAll M K T -> lqaTake M K T a n b" (use-all '(a1 n1 b1) '(a n b) 'lqaTakeC))
-		(theorem F lqaInner ((M class) (k a j b set)) #"pr a (pr j lm_nil) e. lqaAlls M k /\ lqaEither M k a b -> ll_drop b j lm_nil"
-			`(Lmpd anr (Lmpd ,refl (Lsyl lqaTakeAt (Lsyl lqaAt anl)))))
-		(def F local lqaMade ((I A N class) (dummy v c j set)) wff
-			#"(A = lm_nil /\ N = mz) \/ E. v E. c E. j (pr c (pr j lm_nil) e. I /\ (A = lm_pair v c /\ N = pAdd j u1))")
-		(theorem F lqaMadeNone ((I A N class)) #"A = lm_nil /\ N = mz -> lqaMade I A N" (with-dummies (d1 d2 d3) 'orl))
-		(theorem F lqaLast ((i y a n set)) #"lqaStep i y /\ y = pr a (pr n lm_nil) -> lqaMade i a n"
-			(open 'anl
-				(list '(b0)
-					(let* ((i `(xInjD xSetS (xSetP ,(tset 0) xSetS) xSetS (xSetP xSetS ,(tset '(0 . 0))) ,(tr (sym 'anr) (snd 'anl))))
-							(j `(xInjD ,(tset 0) xSetS xSetS ,(tset '(0 . 0)) ,(snd i))))
-						`(Lsyl lqaMadeNone (iand ,(tr (sym (fst i)) (snd j)) ,(sym (fst j))))))
-				(list '(v0 b0 j0 t0)
-					(let* ((i `(xInjD ,(tset '(2 v0 . b0)) (xSetP lqaAddSet xSetS) xSetS (xSetP xSetS ,(tset '(0 . 0))) ,(tr (sym (snd 'anr)) (snd 'anl))))
-							(j `(xInjD lqaAddSet xSetS xSetS ,(tset '(0 . 0)) ,(snd i))))
-						`(orrd ,(ex '(v0 b0 j0)
-							`(iand (sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,refl ,(snd j))) ,(fst 'anr)) (iand ,(sym (fst i)) ,(sym (fst j))))))))))
-		(theorem F lqaOne ((M class) (i y k a n b set) (bound z set))
-			#"((A. z (z es. i -> z ec. lqaAlls M k) /\ lqaStep i y) /\ y = pr a (pr n lm_nil)) /\ lqaEither M k a b -> ll_drop b n lm_nil"
-			(open `(Lsyl lqaLast (iand ,(snd (fst 'anl)) ,(snd 'anl)))
-				(list '() `(Lsyl lqaDropNone (iand (Lsyl lqaNone (iand ,(fst 'anr) ,(snd 'anl))) ,(snd 'anr))))
-				(list '(v0 c0 j0)
-					(open `(Lsyl lqaPair (iand ,(fst (snd 'anr)) ,(snd 'anl)))
-						(list '(c1 d1)
-							`(Lsyl lqaMore (iand (iand ,(fst 'anr) ,(snd (snd (at 2 1)))) (Lsyl lqaInner (iand
-								(Lmpd ,(fst (at 2 1)) (Lsyl (!! sxuSub z) ,(downs 2 (fst (fst 'anl)))))
-								,(snd (snd 'anr)))))))))))
-		(theorem F lqaDropAll ((M X class) (k set)) #"sx_ind ll_dropRule X -> X e. lqaAlls M k"
-			`(!! sx_indInd2 i y z (exp (Lsyl lqaIn (!! iald a (!! iald n (!! iald b (exp (exp
-				(Lsyl (!! lqaOne z) (iand (iand (iand ,(fst (fst 'anl)) (Lsyl (bi1i lqaStepAt) ,(snd (fst 'anl)))) ,(snd 'anl)) anr)))))))))))
-		(theorem F lqaDrop ((M class) (k a n b set)) #"ll_drop a n lm_nil /\ lqaEither M k a b -> ll_drop b n lm_nil"
-			'(Lsyl lqaInner (anim1 lqaDropAll)))
-		(theorem F lqaSame ((M class) (a n b set)) #"lpr_value M a b -> (ll_drop a n lm_nil <-> ll_drop b n lm_nil)"
-			(let ((way (λ (k side) `(exp (!! opsUse k1 (La1i ,(tset k)) (Lsyl lqaDrop (iand ,(snd (up 1)) (,side (iand anr ,(fst (up 1)))))))))))
-				`(ibid ,(way 0 'orld) ,(way 1 'orrd))))))
+		(theorem F lqaTakeOf ((M K T class) (a n c b set)) #"lqaAll M K T -> lqaTake M K T a n c b" (use-all '(a1 n1 c1 b1) '(a n c b) 'lqaTakeC))
+		(theorem F lqaInner ((M class) (k a n c b set)) #"pr a (pr n c) e. lqaAlls M k /\ lqaEither M k a b -> lqaMeets M k b n c"
+			`(Lmpd anr (Lmpd ,refl (Lsyl lqaTakeOf (Lsyl lqaAt anl)))))
+		(theorem F lqaMeetsC ((M K B N C D E class)) #"D = E -> (ll_takes B N D /\ lqaEither M K C D <-> ll_takes B N E /\ lqaEither M K C E)" (proof (by congr)))
+		(theorem F lqaMeetsPut ((M K B N C class) (d set)) #"ll_takes B N d /\ lqaEither M K C d -> lqaMeets M K B N C"
+			'(!! xPut d1 xSetS (mpbird (Lsyl lqaMeetsC anr) anl)))
+		(theorem F lqaMadeMeets ((M class) (i k a n c b set) (bound z set))
+			#"(A. z (z es. i -> z ec. lqaAlls M k) /\ lqaMade i a n c) /\ lqaEither M k a b -> lqaMeets M k b n c"
+			(let ((same (λ (l p) `(mpbid (Lsyl lqaEitherC (iand ,l ,refl)) ,p))))
+				(open (snd 'anl)
+					(list '()
+						`(Lsyl lqaMeetsPut (iand
+							(Lsyl lqaTakesNone (iand (Lsyl lqaNone (iand ,(fst 'anr) ,(snd (up 1)))) ,(fst (snd 'anr))))
+							,(same (tr (fst 'anr) (sym (snd (snd 'anr)))) (snd (up 1))))))
+					(list '()
+						(let ((one (λ (p) (tr p `(sylc xPairEq ,refl (sylc xPairEq ,refl ,(sym (at 3 2))))))))
+							`(!! opsUse z1 (La1i ,(tset '(0 . 0))) (!! opsUse d1 (La1i ,(tset '(2 b 0 . 0))) (Lsyl lqaMeetsPut (iand
+								(Lsyl lqaTakesAll (iand ,(fst (at 3 1)) anr))
+								(Lsyl lqaBoth (iand (iand ,(one (snd (at 3 1))) ,(one 'anr)) (iand ,(snd (up 3)) (Lsyl lqaNils (iand ,(at 3 2) ,(snd (up 3)))))))))))))
+					(list '(v1 e1 r1 j1 c1)
+						`(!! opsUse m1 (La1i ,(tset '(r1 . j1)))
+							,(open `(Lsyl lqaPair (iand ,(fst (snd (at 2 1))) ,(snd (up 2))))
+								(list '(p1 q1)
+									(open `(Lsyl lqaInner (iand
+											(sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,(sym (at 3 2)) ,refl)) (Lmpd ,(fst (at 3 1)) (Lsyl (!! sxuSub z) ,(fst (fst (up 3))))))
+											,(snd (snd 'anr))))
+										(list '(x1)
+											(let ((made (snd (at 5 1))))
+												`(!! opsUse d1 (La1i ,(tset '(2 p1 . x1))) (Lsyl lqaMeetsPut (iand
+													(Lsyl lqaTakesMore (iand (iand ,(fst (at 5 3)) (iand (iand ,(at 5 2) ,(fst (snd made))) anr)) ,(fst (at 5 4))))
+													(Lsyl lqaBoth (iand (iand ,(snd (snd made)) anr) (iand ,(fst (snd (at 5 3))) ,(snd (at 5 4))))))))))))))))))
+		(theorem F lqaTakesAlls ((M X class) (k set)) #"sx_ind ll_takesRule X -> X e. lqaAlls M k"
+			`(!! sx_indInd2 i y z (exp (Lsyl lqaIn (!! iald a (!! iald n (!! iald c (!! iald b (exp (exp
+				(Lsyl (!! lqaMadeMeets z) (iand (iand ,(fst (up 2)) (Lsyl lqaMadeStep (iand (Lsyl (bi1i lqaTakeAt) ,(snd (up 2))) ,(snd 'anl)))) anr))))))))))))
+		(theorem F lqaTakes ((M class) (k a n c b set)) #"ll_takes a n c /\ lqaEither M k a b -> lqaMeets M k b n c" '(Lsyl lqaInner (anim1 lqaTakesAlls)))
+		(theorem F lqaEitherOne ((M class) (k a b set)) #"k = mz /\ lqaEither M k a b -> lpr_value M a b"
+			(cases* 'anr (snd 'anr) `(sylc absurd (La1i ,(ne 0 1)) ,(tr (sym (fst 'anl)) (fst 'anr)))))
+		(theorem F lqaEitherTwo ((M class) (k a b set)) #"k = u1 /\ lqaEither M k a b -> lpr_value M b a"
+			(cases* 'anr `(sylc absurd (La1i ,(ne 0 1)) ,(tr (sym (fst 'anr)) (fst 'anl))) (snd 'anr)))
+		(define (takes-way k side of)
+			`(!! opsUse k1 (La1i ,(tset k))
+				,(open `(Lsyl lqaTakes (iand ,(fst 'anl) (,side (iand anr ,(snd 'anl)))))
+					(list '(d1) (ex '(d1) `(iand ,(fst 'anr) (Lsyl ,of (iand ,(at 2 1) ,(snd 'anr)))))))))
+		(def F local lqaOn ((M B N C class) (dummy d set)) wff #"E. d (ll_takes B N d /\ lpr_value M C d)")
+		(theorem F lqaTakesOn ((M class) (a n c b set)) #"ll_takes a n c /\ lpr_value M a b -> lqaOn M b n c" (takes-way 0 'orld 'lqaEitherOne))
+		(def F local lqaBack ((M A N C class) (dummy d set)) wff #"E. d (ll_takes A N d /\ lpr_value M d C)")
+		(theorem F lqaTakesBack ((M class) (a n c b set)) #"ll_takes b n c /\ lpr_value M a b -> lqaBack M a n c" (takes-way 1 'orrd 'lqaEitherTwo))))

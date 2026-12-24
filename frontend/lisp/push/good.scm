@@ -9,7 +9,9 @@
 	(begin
 		(define F (unit "frontend/lisp/push/good"))
 		(import-unit F frontend/lisp/push/relate:F)
-		(def F lpg_arity ((Q N class) (dummy a g h set)) wff #"A. a A. g (ll_drop a N lm_nil <-> E. h lm_binds Q a g h)")
+		(def F lpg_takes ((Q N T class) (dummy a c g h set)) wff
+			(str #"A. a A. g (E. h lm_binds Q a g h -> E. c ll_takes a N c) /\ "
+				#"A. a A. c A. g (ll_takes a N c -> E. h (lm_binds Q a g h /\ lm_binds T c g h))"))
 		(def F lpg_var ((M S X I J class) (dummy g h v w set)) wff
 			#"A. g A. h (lpr_env M S g h -> E. v ll_look g I J v /\ A. v (ll_look g I J v -> E. w (lpr_value M v w /\ pr X w e. h)))")
 		(def F lpg_op ((M S E G F class) (dummy v w x i j q e n b set)) wff
@@ -57,8 +59,8 @@
 		(def F lpg_expr ((P M E S G K F J class)) wff #"sx_ind (lpg_rule P M) (lpg_isE E S G K F J)")
 		(def F lpg_spine ((P M E S G K F L J class)) wff #"sx_ind (lpg_rule P M) (lpg_isA E S G K F L J)")
 		(def F lpg_only ((P class) (dummy b x y set)) wff #"A. b A. x A. y (pr b x e. P /\ pr b y e. P -> x = y)")
-		(def F lpg_lambdas ((P M class) (dummy b u n q e s j set)) wff
-			(flat #"A. b A. u (pr b u e. M -> lpr_only M b u /\ E. n E. q E. e E. s E. j ((u = lpr_lambda n q e s /\ lpg_arity q n) /\
-				(lpg_block P b lpd_body j /\ lpg_expr P M e (lpr_args q s) mz u1 u2 j)))"))
+		(def F lpg_lambdas ((P M class) (dummy b u n q e s t j set)) wff
+			(flat #"A. b A. u (pr b u e. M -> lpr_only M b u /\ E. n E. q E. e E. s E. t E. j ((u = lpr_lambda n q e s /\ lpg_takes q n t) /\
+				(lpg_block P b lpd_body j /\ lpg_expr P M e (lpr_args t s) mz u1 u2 j)))"))
 		(def F lpg_program ((P E class) (dummy m j set)) wff
 			#"lpg_only P /\ E. m (lpg_lambdas P m /\ E. j (lpg_block P mz lpd_body j /\ lpg_expr P m E mz mz u1 u2 j))")))

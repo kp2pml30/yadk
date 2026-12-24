@@ -9,21 +9,19 @@
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset)
 		(only (frontend lisp source fine) add-theorem)
-		(only (frontend lisp push places) mp* head-ne)
-		(only (frontend lisp push tables) is-nat value digits number)
+		(only (frontend lisp push letters) mp*)
 		(only (frontend lisp push gives) datum-set chars-set give-set)
 		(prefix (only (frontend lisp push wholes) F) frontend/lisp/push/wholes:))
-	(export F go path held text-set word-set code num-token-set cons-set)
+	(export F go path held text-set word-set const-set code num-token-set cons-set)
 	(begin
 		(define F (unit "frontend/lisp/push/tokens"))
 		(import-unit F frontend/lisp/push/wholes:F)
-		(define (cat . xs) (string->symbol (foldr str "" xs)))
 		(define nat-set 'sxd_natvSet)
 		(define (text-set l) `(xSetP ,(num-set 11) (xSetP ,(num-set 34) ,l)))
 		(define (word-set l) `(xSetP ,(num-set 5) ,l))
+		(define (const-set l) `(xSetP ,(num-set 19) ,l))
 		(define (num-token-set s n) `(xSetP ,(num-set 2) (xSetP ,s ,n)))
 		(define cons-set '(ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set)))
-		(define is-set '(La1i ws_setSet))
 
 		# -- The characters that a word may have at any place behind the first one
 		(def F local lhkIn ((C class)) wff #"(lr_inner C /\ ~ C = lr_point) /\ paLT C u80")
@@ -58,17 +56,17 @@
 		(theorem F lhkNotPointed ((C L class) (hc #"xSet C") (hl #"xSet L")) #"~ C = lr_point -> ~ lr_pointed (lp_c C L)" '(ax_mp (lhkPointed hc hl) con3))
 
 		# -- What is being read: T for the pushing, M for the grammar
-		(def F local lhkConst ((T M A L class)) wff #"(T = sx_lkConst A /\ M = lr_const L) /\ (sx_isLDatum A /\ lr_constant L (lpd_datum A))")
+		(def F local lhkConst ((T M A class)) wff #"(T = sx_lkConst A /\ M = lr_const (lpd_chars A)) /\ sx_isList sxt_Nat A")
 		(def F local lhkSign ((T M A class)) wff #"(T = sx_lkSign A /\ M = lr_sign (natv A)) /\ (sx_isNat A /\ (natv A = sxt_plus \/ natv A = sxt_minus))")
 		(def F local lhkNumber ((T M A B L class)) wff #"(T = sx_lkNumber A B /\ M = lr_num L (natv B)) /\ ((sx_isBool A /\ sx_isNat B) /\ lhwSigned A L)")
 		(def F local lhkWord ((T M A class)) wff #"(T = sx_lkWord A /\ M = lr_word (lpd_chars A)) /\ (sx_isList sxt_Nat A /\ ~ lr_pointed (lpd_chars A))")
-		(def F local lhkText ((T M A class)) wff #"(T = sx_lkText A /\ M = lr_text lr_double (lpd_chars A)) /\ sx_isList sxt_Nat A")
-		(theorem F lhkConstC ((T M A L B K class)) #"A = B /\ L = K -> (lhkConst T M A L <-> lhkConst T M B K)" (proof (by congr)))
+		(def F local lhkText ((T M A class)) wff #"(T = sx_lkText A /\ M = lr_text lr_double (lpd_chars A)) /\ sx_isList lhbAscii A")
+		(theorem F lhkConstC ((T M A B class)) #"A = B -> (lhkConst T M A <-> lhkConst T M B)" (proof (by congr)))
 		(theorem F lhkSignC ((T M A B class)) #"A = B -> (lhkSign T M A <-> lhkSign T M B)" (proof (by congr)))
 		(theorem F lhkNumberC ((T M A B L C D K class)) #"A = C /\ (B = D /\ L = K) -> (lhkNumber T M A B L <-> lhkNumber T M C D K)" (proof (by congr)))
 		(theorem F lhkWordC ((T M A B class)) #"A = B -> (lhkWord T M A <-> lhkWord T M B)" (proof (by congr)))
 		(theorem F lhkTextC ((T M A B class)) #"A = B -> (lhkText T M A <-> lhkText T M B)" (proof (by congr)))
-		(def F local lhkConsts ((T M class) (dummy a l set)) wff #"E. a E. l lhkConst T M a l")
+		(def F local lhkConsts ((T M class) (dummy a set)) wff #"E. a lhkConst T M a")
 		(def F local lhkSigns ((T M class) (dummy a set)) wff #"E. a lhkSign T M a")
 		(def F local lhkNumbers ((T M class) (dummy a b l set)) wff #"E. a E. b E. l lhkNumber T M a b l")
 		(def F local lhkWords ((T M class) (dummy a set)) wff #"E. a lhkWord T M a")
@@ -81,8 +79,8 @@
 		(theorem F lhkTokNone () #"lhkTok sx_lkNone lr_none" `(ax_mp tru ,(tok 1 `(iand ,refl ,refl))))
 		(theorem F lhkTokNote () #"lhkTok sx_lkNote lr_line" `(ax_mp tru ,(tok 2 `(iand ,refl ,refl))))
 		(theorem F lhkTokHash () #"lhkTok sx_lkHash lr_hash" `(ax_mp tru ,(tok 3 `(iand ,refl ,refl))))
-		(theorem F lhkTokConst ((A L class) (ha #"xSet A") (hl #"xSet L")) #"sx_isLDatum A /\ lr_constant L (lpd_datum A) -> lhkTok (sx_lkConst A) (lr_const L)"
-			(tok 4 `(!! xPut a1 ha (!! xPut l1 hl (mpbird (Lsyl lhkConstC (iand ,(at 2 1) ,(at 2 2))) (iand (iand ,refl ,refl) ,(up 2)))))))
+		(theorem F lhkTokConst ((A class) (ha #"xSet A")) #"sx_isList sxt_Nat A -> lhkTok (sx_lkConst A) (lr_const (lpd_chars A))"
+			(tok 4 `(!! xPut a1 ha (mpbird (Lsyl lhkConstC anr) (iand (iand ,refl ,refl) anl)))))
 		(theorem F lhkTokSign ((A class) (ha #"xSet A")) #"sx_isNat A /\ (natv A = sxt_plus \/ natv A = sxt_minus) -> lhkTok (sx_lkSign A) (lr_sign (natv A))"
 			(tok 5 `(!! xPut a1 ha (mpbird (Lsyl lhkSignC anr) (iand (iand ,refl ,refl) anl)))))
 		(theorem F lhkTokNumber ((A B L class) (ha #"xSet A") (hb #"xSet B") (hl #"xSet L"))
@@ -90,7 +88,7 @@
 			(tok 6 `(!! xPut a1 ha (!! xPut b1 hb (!! xPut l1 hl (mpbird (Lsyl lhkNumberC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) (iand (iand ,refl ,refl) ,(up 3))))))))
 		(theorem F lhkTokWord ((A class) (ha #"xSet A")) #"sx_isList sxt_Nat A /\ ~ lr_pointed (lpd_chars A) -> lhkTok (sx_lkWord A) (lr_word (lpd_chars A))"
 			(tok 7 `(!! xPut a1 ha (mpbird (Lsyl lhkWordC anr) (iand (iand ,refl ,refl) anl)))))
-		(theorem F lhkTokText ((A class) (ha #"xSet A")) #"sx_isList sxt_Nat A -> lhkTok (sx_lkText A) (lr_text lr_double (lpd_chars A))"
+		(theorem F lhkTokText ((A class) (ha #"xSet A")) #"sx_isList lhbAscii A -> lhkTok (sx_lkText A) (lr_text lr_double (lpd_chars A))"
 			(tok 8 `(!! xPut a1 ha (mpbird (Lsyl lhkTextC anr) (iand (iand ,refl ,refl) anl)))))
 
 		# -- The state S of the pushing is N and J for the grammar; it may be S behind the character C
@@ -125,6 +123,8 @@
 		(theorem F lhkTokC ((T M U N class)) #"T = U /\ M = N -> (lhkTok T M <-> lhkTok U N)" (proof (by congr)))
 		(theorem F lhkWordC2 ((L M class)) #"L = M -> lr_word L = lr_word M" (proof (by congr)))
 		(theorem F lhkTextC2 ((L M class)) #"L = M -> lr_text lr_double L = lr_text lr_double M" (proof (by congr)))
+		(theorem F lhkConstC2 ((L M class)) #"L = M -> lr_const L = lr_const M" (proof (by congr)))
+		(theorem F lhkRestC ((C L M class)) #"L = M -> lp_c C L = lp_c C M" (proof (by congr)))
 		(define (longer typed) (mp* 'sx_isList_Cons `(Lsyl sx_isNat_el ,(fst typed)) (snd typed)))
 		(theorem F lhkTokMore ((c set) (L class) (hl #"xSet L"))
 			#"(sx_isNat c /\ sx_isList sxt_Nat L) /\ ~ natv c = lr_point -> lhkTok (sx_lkWord (sx_Cons c L)) (lr_word (lp_c (natv c) (lpd_chars L)))"
@@ -132,12 +132,17 @@
 				`(mpbid (Lsyl lhkTokC (iand ,refl (Lsyl lhkWordC2 ,chars)))
 					(Lsyl (lhkTokWord (ax_mp hl (ax_mp ws_setSet sx_Cons_set))) (iand ,(longer 'anl)
 						(mpbird (noteqd (Lsyl lhtPointedC ,chars)) (Lsyl (lhkNotPointed ,nat-set ,chars-set) anr)))))))
-		(theorem F lhkTokTextMore ((c l set)) #"sx_isNat c /\ sx_isList sxt_Nat l -> lhkTok (sx_lkText (sx_Cons c l)) (lr_text lr_double (lp_c (natv c) (lpd_chars l)))"
-			`(mpbid (Lsyl lhkTokC (iand ,refl (Lsyl lhkTextC2 ,(mp* 'lpd_charsCons 'anl 'anr)))) (Lsyl (lhkTokText ,cons-set) ,(longer 'Lid))))
+		(theorem F lhkTokConstMore ((c set) (L class) (hl #"xSet L"))
+			#"sx_isNat c /\ sx_isList sxt_Nat L -> lhkTok (sx_lkConst (sx_Cons c L)) (lr_const (lp_c (natv c) (lpd_chars L)))"
+			`(mpbid (Lsyl lhkTokC (iand ,refl (Lsyl lhkConstC2 ,(mp* 'lpd_charsCons 'anl 'anr)))) (Lsyl (lhkTokConst (ax_mp hl (ax_mp ws_setSet sx_Cons_set))) ,(longer 'Lid))))
+		(theorem F lhkTokConstOne ((c set)) #"sx_isNat c -> lhkTok (sx_lkConst (sx_Cons c sx_Nil)) (lr_const (lp_c (natv c) lm_nil))"
+			'(mpbid (Lsyl lhkTokC (iand (La1i mEqId) (La1i (ax_mp (ax_mp lpd_charsNil lhkRestC) lhkConstC2)))) (Lsyl (lhkTokConstMore sx_Nil_set) (iand Lid (La1i sx_isList_Nil)))))
+		(theorem F lhkTokTextMore ((c l set)) #"c e. lhbAscii /\ sx_isList lhbAscii l -> lhkTok (sx_lkText (sx_Cons c l)) (lr_text lr_double (lp_c (natv c) (lpd_chars l)))"
+			`(mpbid (Lsyl lhkTokC (iand ,refl (Lsyl lhkTextC2 ,(mp* 'lpd_charsCons (fst '(Lsyl lhbAsciiE anl)) (fst '(Lsyl abs_octSeq (Lsyl lhbBytes anr)))))))
+				(Lsyl (lhkTokText ,cons-set) ,(mp* 'sx_isList_Cons 'anl 'anr))))
 		(theorem F lhkTokTextNil () #"lhkTok (sx_lkText sx_Nil) (lr_text lr_double lm_nil)"
 			`(ax_mp tru (mpbid (Lsyl lhkTokC (iand ,refl (Lsyl lhkTextC2 (La1i lpd_charsNil)))) (La1i (ax_mp sx_isList_Nil (lhkTokText sx_Nil_set))))))
 		(theorem F lhkFirstC ((C L M class)) #"L = M -> lr_word (lp_c C L) = lr_word (lp_c C M)" (proof (by congr)))
-		(theorem F lhkRestC ((C L M class)) #"L = M -> lp_c C L = lp_c C M" (proof (by congr)))
 		(theorem F lhkAlone ((A class)) #"sx_isNat A -> sx_isList sxt_Nat (sx_Cons A sx_Nil)" (mp* 'sx_isList_Cons 'sx_isNat_el '(La1i sx_isList_Nil)))
 		(theorem F lhkSym ((A class)) #"sx_isNat A -> lpd_chars (sx_Cons A sx_Nil) = lp_c (natv A) lm_nil"
 			(tr (mp* 'lpd_charsCons 'Lid '(La1i sx_isList_Nil)) '(La1i (ax_mp lpd_charsNil lhkRestC))))

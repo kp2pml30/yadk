@@ -50,7 +50,8 @@
 					,(in-whole (one-set 'sx_ldSym_set)
 						(parts-of 'ldSym #f #f
 							`(exp (iand (La1i ,(list 'ax_mp 'tru (sym '(Lsyl sx_ldSym_eq (La1i sx_arg1Node))))) ,(typed 'sx_indCong 'sx_arg1Node 'anl)))))
-					,(in-whole (one-set 'sx_ldStr_set) (parts-of 'ldStr #f #f #f))
+					,(in-whole (one-set 'sx_ldBytes_set) (parts-of 'ldBytes #f #f #f))
+					(exp (exp ,(in-whole '(ax_mp ws_setSet (ax_mp ws_setSet sx_ldTyped_set)) (parts-of 'ldTyped #f #f #f))))
 					(exp (exp (exp ,(in-whole '(ax_mp ws_setSet (ax_mp ws_setSet sx_ldPair_set))
 						(parts-of 'ldPair #f
 							`(exp (iand (La1i ,(list 'ax_mp 'tru (sym '(sylc sx_ldPair_eq (La1i sx_arg1Node) (La1i sx_arg2Node)))))
@@ -67,7 +68,7 @@
 		(def F local lwnOut ((W L class)) wff #"lps_index W L sx_Z = sx_None")
 		(theorem F lwnOutC ((W V L K class)) #"W = V /\ L = K -> (lwnOut W L <-> lwnOut V K)" (proof (by congr)))
 		(theorem F lwnOutNil ((W class)) #"lwiWord W -> lwnOut W sx_Nil" `(Lsyl lwiIndexNil (iand Lid ,z-nat)))
-		(theorem F lwnOutCons ((W X L class)) #"lwiWord W /\ lwiCons X L -> (lwnOut W (sx_Cons X L) <-> ~ X = sx_Some W /\ lwnOut W L)"
+		(theorem F lwnOutCons ((W X L class)) #"lwiWord W /\ lwiCons X L -> (lwnOut W (sx_Cons X L) <-> ~ X = W /\ lwnOut W L)"
 			(cases* '(La1i em)
 				`(ibid
 					(exp (sylc absurd (La1i lwiNoSome) ,(tr (sym 'anr) `(Lsyl lwiIndexHit (iand (iand ,(down 'anl) ,z-nat) ,(down 'anr))))))
@@ -86,7 +87,7 @@
 		(theorem F lwnAppCons ((X L B class)) #"lwiCons X L /\ lwiFrame B -> list_append (sx_Cons X L) B = sx_Cons X (list_append L B)"
 			`(Lsyl abs_appCons (iand ,(sized-cons 'anl) (iand (Lsyl lwiElSet ,(fst 'anl)) (iand ,(is-set (snd 'anl)) ,(is-set 'anr))))))
 		(theorem F lwnAppNil ((B class)) #"lwiFrame B -> list_append sx_Nil B = B" `(Lsyl abs_appNilT ,(is-set 'Lid)))
-		(define frames-sized '(ax_mp (ax_mp sxt_NatSized sxt_ListSized) sxt_OptionSized))
+		(define frames-sized '(ax_mp sxt_NatSized sxt_ListSized))
 		(theorem F lwnAppTy ((A B class)) #"lwiFrame A /\ lwiFrame B -> lwiFrame (list_append A B)" (mp* 'list_appendTy 'anl 'anr `(La1i ,frames-sized)))
 		(theorem F lwnPutCons ((X K class)) #"lwiCons X K -> list_append (sx_Cons X sx_Nil) K = sx_Cons X K"
 			(tr `(Lsyl lwnAppCons (iand (iand anl (La1i sx_isList_Nil)) anr)) (mp* 'sx_Cons_eq refl '(Lsyl lwnAppNil anr))))
@@ -96,7 +97,7 @@
 		(theorem F lwnAssC ((X K A B class)) #"A = B -> (lwnAss X K A <-> lwnAss X K B)" (proof (by congr)))
 		(theorem F lwnAssNil ((X K class)) #"lwnAss X K sx_Nil"
 			(tr `(Lsyl lwnAppC (iand (Lsyl lwnAppNil ,(frame-1 'anl)) ,refl)) (tr 'lwnPutCons (sym '(Lsyl lwnAppNil lwiFrameCons)))))
-		(theorem F lwnAssCons ((X K Y L class)) #"(Y e. sxt_Option (sxt_List sxt_Nat) /\ lwiFrame L) /\ lwnAss X K L -> lwnAss X K (sx_Cons Y L)"
+		(theorem F lwnAssCons ((X K Y L class)) #"(Y e. sxt_List sxt_Nat /\ lwiFrame L) /\ lwnAss X K L -> lwnAss X K (sx_Cons Y L)"
 			(let ((one (frame-1 (fst 'anr))) (yl (fst 'anl)))
 				`(exp ,(tr `(Lsyl lwnAppC (iand (Lsyl lwnAppCons (iand ,yl ,one)) ,refl))
 					(tr `(Lsyl lwnAppCons (iand (iand ,(fst yl) (Lsyl lwnAppTy (iand ,(snd yl) ,one))) ,(snd 'anr)))
@@ -109,7 +110,7 @@
 		(theorem F lwnOutBothC ((W B A C class)) #"A = C -> (lwnOutBoth W B A <-> lwnOutBoth W B C)" (proof (by congr)))
 		(theorem F lwnOutBothNil ((W B class)) #"lwnOutBoth W B sx_Nil"
 			`(bitrd (Lsyl lwnOutC (iand ,refl (Lsyl lwnAppNil anr))) (ibid (exp (iand (Lsyl lwnOutNil ,(down 'anl)) anr)) (exp ,(snd 'anr)))))
-		(theorem F lwnOutBothCons ((W B Y L class)) #"(Y e. sxt_Option (sxt_List sxt_Nat) /\ lwiFrame L) /\ lwnOutBoth W B L -> lwnOutBoth W B (sx_Cons Y L)"
+		(theorem F lwnOutBothCons ((W B Y L class)) #"(Y e. sxt_List sxt_Nat /\ lwiFrame L) /\ lwnOutBoth W B L -> lwnOutBoth W B (sx_Cons Y L)"
 			(let ((yl (fst 'anl)) (w (fst 'anr)) (b (snd 'anr)))
 				`(exp (bitrd (Lsyl lwnOutC (iand ,refl (Lsyl lwnAppCons (iand ,yl ,b))))
 					(bitrd (Lsyl lwnOutCons (iand ,w (iand ,(fst yl) (Lsyl lwnAppTy (iand ,(snd yl) ,b)))))
@@ -121,7 +122,7 @@
 		# -- The names that D puts behind those of A are M: none, or the first one is new and the rest puts its own behind it
 		(def F local lwnFree ((W class)) wff #"sx_head (lps_word (sx_ldSym W)) = sym_lwNone")
 		(def F local lwnFirst ((D A M W R class)) wff
-			#"(D = sx_ldPair (sx_ldSym W) R /\ (lwiWord W /\ sx_isLDatum R)) /\ ((lwnFree W /\ lwnOut W A) /\ lps_names R (list_append A (sx_Cons (sx_Some W) sx_Nil)) = sx_Some M)")
+			#"(D = sx_ldPair (sx_ldSym W) R /\ (lwiWord W /\ sx_isLDatum R)) /\ ((lwnFree W /\ lwnOut W A) /\ lps_names R (list_append A (sx_Cons W sx_Nil)) = sx_Some M)")
 		(theorem F lwnFirstC ((D A M W R V S class)) #"W = V /\ R = S -> (lwnFirst D A M W R <-> lwnFirst D A M V S)" (proof (by congr)))
 		(def F local lwnShape ((D A M class) (dummy w r set)) wff #"(D = sx_ldNil /\ M = A) \/ E. w E. r lwnFirst D A M w r")
 		(theorem F lwnShapeNil ((D A M class)) #"D = sx_ldNil /\ M = A -> lwnShape D A M" (with-dummies (w1 r1) 'orl))
@@ -133,7 +134,7 @@
 				`(sylc absurd (La1i ,(sx-sym-ne 'None 'Some)) ,(tr (sym (down 'anr)) (tr `(Lsyl sx_headEq ,(fst 'anr)) '(La1i sx_headNode))))))
 		(define (sized p) `(Lsyl sx_isLDatumSized ,p))
 		(theorem F lwnNames ((W R A class))
-			#"(lwiWord W /\ sx_isLDatum R) /\ lwiFrame A -> lps_names (sx_ldPair (sx_ldSym W) R) A = ws_if (lwnFree W) (ws_if (sx_head (lps_index W A sx_Z) = sym_None) (lps_names R (list_append A (sx_Cons (sx_Some W) sx_Nil))) sx_None) sx_None"
+			#"(lwiWord W /\ sx_isLDatum R) /\ lwiFrame A -> lps_names (sx_ldPair (sx_ldSym W) R) A = ws_if (lwnFree W) (ws_if (sx_head (lps_index W A sx_Z) = sym_None) (lps_names R (list_append A (sx_Cons W sx_Nil))) sx_None) sx_None"
 			(mp* 'lwnSymE (is-set (fst 'anl)) (is-set (snd 'anl)) (is-set 'anr) (sized (mp* 'sx_isLDatum_ldPair `(Lsyl sx_isLDatum_ldSym ,(fst 'anl)) (snd 'anl)))))
 		(theorem F lwnShapePair ((W R A M class)) #"((lwiWord W /\ sx_isLDatum R) /\ lwiFrame A) /\ lps_names (sx_ldPair (sx_ldSym W) R) A = sx_Some M -> lwnFirst (sx_ldPair (sx_ldSym W) R) A M W R"
 			(let* ((all `(Lsyl (lwnIf lwiNoSome) ,(tr (sym '(Lsyl lwnNames anl)) 'anr))) (rest `(Lsyl (lwnIf lwiNoSome) ,(snd all))))
@@ -166,10 +167,10 @@
 						`(sylc absurd (La1i ,(ne 0 1)) (Lsyl lwnNoNames (iand (iand ,(fst (up 2)) (iand ,(down 'anr) anr)) ,(names 2))))))))
 
 		# -- The names of D do not depend on those before them: K, for all frames that have none of K
-		(def F local lwnOne ((W class)) class #"sx_Cons (sx_Some W) sx_Nil")
-		(theorem F lwnSomeCons ((W K class)) #"lwiWord W /\ lwiFrame K -> lwiCons (sx_Some W) K" '(anim1 (Lsyl sx_isOption_el (Lsyl sx_isOption_Some sx_isList_el))))
+		(def F local lwnOne ((W class)) class #"sx_Cons W sx_Nil")
+		(theorem F lwnSomeCons ((W K class)) #"lwiWord W /\ lwiFrame K -> lwiCons W K" '(anim1 sx_isList_el))
 		(theorem F lwnOneTy ((W class)) #"lwiWord W -> lwiFrame (lwnOne W)" '(Lsyl lwiFrameCons (Lsyl lwnSomeCons (iand Lid (La1i sx_isList_Nil)))))
-		(theorem F lwnOutPut ((V W A class)) #"(lwiWord V /\ lwiWord W) /\ lwiFrame A -> (lwnOut V (list_append A (lwnOne W)) <-> lwnOut V A /\ ~ sx_Some W = sx_Some V)"
+		(theorem F lwnOutPut ((V W A class)) #"(lwiWord V /\ lwiWord W) /\ lwiFrame A -> (lwnOut V (list_append A (lwnOne W)) <-> lwnOut V A /\ ~ W = V)"
 			(let ((v (fst 'anl)) (w (snd 'anl)))
 				`(bitrd (Lsyl lwnOutApp (iand anr (iand ,v (Lsyl lwnOneTy ,w))))
 					(aneq2d (bitrd (Lsyl lwnOutCons (iand ,v (Lsyl lwnSomeCons (iand ,w (La1i sx_isList_Nil)))))
@@ -182,15 +183,15 @@
 		(theorem F lwnApartAt ((A K W class)) #"lwnApart A K /\ lwiWord W -> lwnOut W A \/ lwnOut W K"
 			`(Lmpd anr (!! opsUse w1 ,(is-set 'anr) (mpbid (Lsyl lwnApartOneC anr) (Lsyl lwnApartSet ,(fst 'anl))))))
 		(theorem F lwnApartCons ((A W K class) (bound v set))
-			#"((lwiWord W /\ lwiFrame A) /\ (lwiFrame K /\ lwnOut W A)) /\ lwnApart (list_append A (lwnOne W)) K -> lwnApart A (sx_Cons (sx_Some W) K)"
+			#"((lwiWord W /\ lwiFrame A) /\ (lwiFrame K /\ lwnOut W A)) /\ lwnApart (list_append A (lwnOne W)) K -> lwnApart A (sx_Cons W K)"
 			(let ((typed (λ (d) (fst (fst (fst (up d)))))) (more (λ (d) (snd (fst (fst (up d)))))))
 				`(!! iald v (exp ,(cases* '(Lsyl lwnApartAt (anim1 anr))
 					`(orld ,(fst `(mpbid (Lsyl lwnOutPut (iand (iand ,(down 'anr) ,(fst (typed 1))) ,(snd (typed 1)))) anr)))
 					(cases* '(La1i em)
-						`(orld (mpbid (Lsyl lwnOutC (iand (Lsyl sx_Some_inj1 anr) ,refl)) ,(snd (more 2))))
+						`(orld (mpbid (Lsyl lwnOutC (iand anr ,refl)) ,(snd (more 2))))
 						`(orrd (mpbird (Lsyl lwnOutCons (iand ,(downs 2 'anr) (Lsyl lwnSomeCons (iand ,(fst (typed 2)) ,(fst (more 2)))))) (iand anr ,(down 'anr))))))))))
 		(theorem F lwnApartPut ((B W K A class) (bound v set))
-			#"((lwiWord W /\ lwiFrame B) /\ (lwiFrame K /\ lwiFrame A)) /\ (lwnApart B (sx_Cons (sx_Some W) K) /\ lwnApart (list_append A (lwnOne W)) K) -> lwnApart (list_append B (lwnOne W)) K"
+			#"((lwiWord W /\ lwiFrame B) /\ (lwiFrame K /\ lwiFrame A)) /\ (lwnApart B (sx_Cons W K) /\ lwnApart (list_append A (lwnOne W)) K) -> lwnApart (list_append B (lwnOne W)) K"
 			(let* ((all (λ (d) (fst (up d)))) (w (λ (d) (fst (fst (fst (all d)))))) (b (λ (d) (snd (fst (fst (all d)))))) (k (λ (d) (fst (snd (fst (all d)))))) (a (λ (d) (snd (snd (fst (all d))))))
 					(v (λ (d) (downs d 'anr))))
 				`(!! iald v (exp ,(cases* `(Lsyl lwnApartAt (iand ,(fst (snd 'anl)) anr))
@@ -200,7 +201,7 @@
 							'(orrd anr))
 						`(orld (mpbird (Lsyl lwnOutPut (iand (iand ,(v 2) ,(w 2)) ,(b 2))) (iand ,(down 'anr) anr))))
 					`(orrd ,(snd `(mpbid (Lsyl lwnOutCons (iand ,(v 1) (Lsyl lwnSomeCons (iand ,(w 1) ,(k 1))))) anr))))))))
-		(theorem F lwnOutHere ((B W K class)) #"((lwiWord W /\ lwiFrame B) /\ lwiFrame K) /\ lwnApart B (sx_Cons (sx_Some W) K) -> lwnOut W B"
+		(theorem F lwnOutHere ((B W K class)) #"((lwiWord W /\ lwiFrame B) /\ lwiFrame K) /\ lwnApart B (sx_Cons W K) -> lwnOut W B"
 			(cases* `(Lsyl lwnApartAt (iand anr ,(fst (fst 'anl)))) 'anr
 				(let ((w (fst (fst (fst 'anl)))))
 					`(sylc absurd ,(fst `(mpbid (Lsyl lwnOutCons (iand ,w (Lsyl lwnSomeCons (iand ,w ,(snd (fst 'anl)))))) anr)) ,refl))))
@@ -211,7 +212,7 @@
 		(theorem F lwnPutsAt ((D K B class)) #"lwnPuts D K /\ (lwiFrame B /\ lwnApart B K) -> lps_names D B = sx_Some (list_append B K)"
 			`(Lmpd anr (!! opsUse b1 ,(is-set (fst 'anr)) (mpbid (Lsyl lwnPutsOneC anr) (Lsyl lwnPutsSet ,(fst 'anl))))))
 		(theorem F lwnPutsPair ((W R K A class) (bound b v set))
-			#"((lwiWord W /\ sx_isLDatum R) /\ (lwiFrame K /\ lwiFrame A)) /\ ((lwnFree W /\ lwnApart (list_append A (lwnOne W)) K) /\ lwnPuts R K) -> lwnPuts (sx_ldPair (sx_ldSym W) R) (sx_Cons (sx_Some W) K)"
+			#"((lwiWord W /\ sx_isLDatum R) /\ (lwiFrame K /\ lwiFrame A)) /\ ((lwnFree W /\ lwnApart (list_append A (lwnOne W)) K) /\ lwnPuts R K) -> lwnPuts (sx_ldPair (sx_ldSym W) R) (sx_Cons W K)"
 			(let* ((wr (fst (fst 'anl))) (w (fst wr)) (k (fst (snd (fst 'anl)))) (a (snd (snd (fst 'anl)))) (known (snd 'anl)) (b (fst 'anr))
 					(new `(Lsyl lwnOutHere (iand (iand (iand ,w ,b) ,k) ,(snd 'anr)))))
 				`(!! iald b (exp
@@ -226,7 +227,7 @@
 		(def F local lwnRight ((A class)) wff #"list_append A sx_Nil = A")
 		(theorem F lwnRightC ((A B class)) #"A = B -> (lwnRight A <-> lwnRight B)" (proof (by congr)))
 		(theorem F lwnRightNil () #"lwnRight sx_Nil" '(ax_mp sx_isList_Nil lwnAppNil))
-		(theorem F lwnRightCons ((Y L class)) #"(Y e. sxt_Option (sxt_List sxt_Nat) /\ lwiFrame L) /\ lwnRight L -> lwnRight (sx_Cons Y L)"
+		(theorem F lwnRightCons ((Y L class)) #"(Y e. sxt_List sxt_Nat /\ lwiFrame L) /\ lwnRight L -> lwnRight (sx_Cons Y L)"
 			(tr '(Lsyl lwnAppCons (iand anl (La1i sx_isList_Nil))) '(Lsyl lwnConsC anr)))
 		(theorem F lwnAppRight ((A class)) #"lwiFrame A -> list_append A sx_Nil = A" (list-ind 'lwnRightC 'lwnRightNil 'lwnRightCons))
 		(def F local lwnGives ((D A M K class)) wff #"(lwiFrame K /\ M = list_append A K) /\ (lwnApart A K /\ lwnPuts D K)")
@@ -240,7 +241,7 @@
 					(!! iald b (exp ,(tr `(Lsyl lwnNamesC ,(fst (down 'anr)))
 						(tr (mp* 'lwnNilE (is-set (fst 'anr)) `(Lsyl sx_isLDatumSized (La1i sx_isLDatum_ldNil))) `(Lsyl sx_Some_eq ,(sym `(Lsyl lwnAppRight ,(fst 'anr))))))))))))
 		(theorem F lwnGivesPair ((D A M W R K class) (bound b v set))
-			#"(lwiFrame A /\ lwnFirst D A M W R) /\ lwnGives R (list_append A (lwnOne W)) M K -> lwnGives D A M (sx_Cons (sx_Some W) K)"
+			#"(lwiFrame A /\ lwnFirst D A M W R) /\ lwnGives R (list_append A (lwnOne W)) M K -> lwnGives D A M (sx_Cons W K)"
 			(let* ((a (fst 'anl)) (first (snd 'anl)) (wr (snd (fst first))) (free (fst (snd first))) (k (fst (fst 'anr))) (some `(Lsyl lwnSomeCons (iand ,(fst wr) ,k))))
 				`(iand
 					(iand (Lsyl lwiFrameCons ,some) ,(tr (snd (fst 'anr)) `(Lsyl lwnSnoc (iand ,a ,some))))
@@ -284,13 +285,14 @@
 					,(leaf 'ldInt (one-set 'sx_ldInt_set) 'sx_isLDatum_ldInt)
 					,(leaf 'ldNeg (one-set 'sx_ldNeg_set) 'sx_isLDatum_ldNeg)
 					,(leaf 'ldSym (one-set 'sx_ldSym_set) 'sx_isLDatum_ldSym)
-					,(leaf 'ldStr (one-set 'sx_ldStr_set) 'sx_isLDatum_ldStr)
+					,(leaf 'ldBytes (one-set 'sx_ldBytes_set) 'sx_isLDatum_ldBytes)
+					(exp (exp ,(leaf 'ldTyped '(ax_mp ws_setSet (ax_mp ws_setSet sx_ldTyped_set)) (mp* 'sx_isLDatum_ldTyped (down 'anl) (down 'anr)))))
 					(exp (exp (exp ,(in-all '(ax_mp ws_setSet (ax_mp ws_setSet sx_ldPair_set)) (mp* 'sx_isLDatum_ldPair (downs 2 'anl) (down 'anr))
 						`(exp ,(down '(mpbird (Lsyl lwnAllC (La1i sx_arg2Node)) (Lsyl (!! sx_abE u v lwnAllC) (Lsyl sx_elOf anr))))))))))))
 
 		# -- The names of D from no names on
 		(def F local lwnSplit ((D L W R K class)) wff
-			#"(D = sx_ldPair (sx_ldSym W) R /\ L = sx_Cons (sx_Some W) K) /\ (((lwiWord W /\ lwnFree W) /\ (sx_isLDatum R /\ lwiFrame K)) /\ (lps_names R sx_Nil = sx_Some K /\ lwnOut W K))")
+			#"(D = sx_ldPair (sx_ldSym W) R /\ L = sx_Cons W K) /\ (((lwiWord W /\ lwnFree W) /\ (sx_isLDatum R /\ lwiFrame K)) /\ (lps_names R sx_Nil = sx_Some K /\ lwnOut W K))")
 		(theorem F lwnSplitC ((D L W R K V S J class)) #"(W = V /\ R = S) /\ K = J -> (lwnSplit D L W R K <-> lwnSplit D L V S J)" (proof (by congr)))
 		(def F local lwnTop ((D L class) (dummy w r k set)) wff #"(D = sx_ldNil /\ L = sx_Nil) \/ E. w E. r E. k lwnSplit D L w r k")
 		(theorem F lwnTopNil ((D L class)) #"D = sx_ldNil /\ L = sx_Nil -> lwnTop D L" (with-dummies (w1 r1 k1) 'orl))
