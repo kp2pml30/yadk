@@ -1,8 +1,9 @@
+import "../../../logic/nat/peano/ops/addend.mm0";
 import "repaged.mm0";
 import "roomy.mm0";
 --| The end of a collection without room: `d` is the last word of the new half, and the object `o` would go from `g` to `e`, behind `d`. The
 --| run goes on to `b` from the word `W3`, and the free part ends at `d`
-axiom cgd_spaceless (P0 L0 R0 N0 V M W W2 U L A I P Q R Z W1 O1 K1: class)
+theorem cgd_spaceless (P0 L0 R0 N0 V M W W2 U L A I P Q R Z W1 O1 K1: class)
     (b u B O T X J K W3 Y2 O2 K2 g o l e d: set) {k h n q: set}:
   $ (((cgm_roomed V /\ (cgr_has P0 L0 N0 (natv (nat_add N0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))) (cg_end (sx_arg2 V) (sx_arg3 V) (sx_arg4 V) N0) /\
           cgr_has P0 L0 N0 (natv (nat_add N0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))) cg_make)) /\
