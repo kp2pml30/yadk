@@ -64,8 +64,8 @@
 			invariant + - * << >> = != < > <= >=))
 		# whether NAME has a meaning at the head of a form
 		(define (word-of name g) (cond ((assq name (macros-of g)) "a macro") ((or (memq name words) (assq name ops)) "a word of M-YAIR") (else #f)))
-		# the operands of a form that name structures, fields, tables or procedures, where no value can be
-		(define plain-places '((get 2 3) (set 2 3) (field 2 3) (element 2) (offset 1 2) (size 1) (call 1) (dispatch 1) (fill-table 1)))
+		# the operands of a form that name structures, fields, tables or blocks, where no value can be
+		(define plain-places '((get 2 3) (set 2 3) (field 2 3) (element 2) (offset 1 2) (size 1) (call 1) (jump 1) (addr 1) (dispatch 1) (fill-table 1)))
 		# (NAME . LOOP?) of each name that the template T sets, but for the ARGS, which are those of the use
 		(define (set-by t args)
 			(define (one x loop? r) (if (and (name? x) (not (memq (peel x) args))) (cons (cons (peel x) loop?) r) r))
@@ -747,26 +747,27 @@
 		# -- Lowerings: (lowering NAME RANK (PARAM ...) FIRST ITEMS LAST), where ITEMS is (PUSH ...) or (if C ITEMS ITEMS). The pushes are made from the
 		# last one to the first. A macro that stands for several is (items PUSH ...)
 
-		(define (pushes l at g)
+		# in front of those in R. The names that a macro sets have BLOCK and the number of pushes behind them
+		(define (pushes l r block at g)
 			(foldr
 				(λ (x r)
-					(lets ((at (place-of x at)) (o (opened x at g)) (h (head o)))
+					(lets ((at (place-of x at)) (o (car (opened-from x (count r) (λ (_) #f) block at g))) (h (head o)))
 						(if (or (not h) (memq h '(loop let if when unless branch jump jump-indirect dispatch return linux_amd64_exit ref_new)))
 							(complain at (str "not 1 push: " (strip x))))
-						(if (eq? h 'items) (append (pushes (cdr (peel o)) at g) r) (cons (put-at at (list 'local x)) r))))
-				'() l))
-		# (ITEM . COUNTS)
-		(define (lowered x last at g)
+						(if (eq? h 'items) (pushes (cdr (peel o)) r block at g) (cons (put-at at (list 'local x)) r))))
+				r l))
+		# (ITEM . COUNTS), BLOCK is another one for each arm
+		(define (lowered x last block at g)
 			(lets ((x (if (head x) (opened x at g) x)) (at (place-of x at)))
 				(cond
 					((eq? (head x) 'if)
-						(lets ((as (operands x 3 at)) (a (lowered (cadr as) last at g)) (b (lowered (caddr as) last at g)))
+						(lets ((as (operands x 3 at)) (arm (λ (x s) (lowered x last (str block s) at g))) (a (arm (cadr as) "-yes")) (b (arm (caddr as) "-no")))
 							(cons (put-at at (list 'if (car as) (car a) (car b))) (append (cdr a) (cdr b)))))
 					((or (pair? (peel x)) (null? (peel x)))
-						(let ((ps (pushes (peel x) at g))) (list (put-at at (cons 'begin (append (reverse ps) (list last)))) (count ps))))
+						(let ((ps (pushes (peel x) '() block at g))) (list (put-at at (cons 'begin (append (reverse ps) (list last)))) (count ps))))
 					(else (complain at (str "no list of pushes: " (strip x)))))))
 		(define (expand-lowering g x)
-			(lets ((at (place-of x #f)) (as (operands x 6 at)) (name (peel (car as))) (l (lowered (list-ref as 4) (list-ref as 5) at g)) (rank (number-here (cadr as) at g))
+			(lets ((at (place-of x #f)) (as (operands x 6 at)) (name (peel (car as))) (l (lowered (list-ref as 4) (list-ref as 5) (str name "-push") at g)) (rank (number-here (cadr as) at g))
 					(r (expand-block g name (params-of (caddr as) at) (list (cadddr as) (car l)) at)))
 				(list (car r) (cons (list 'lowering name rank (fold max 0 (cdr l)) (cdr l)) (cadr r)))))
 

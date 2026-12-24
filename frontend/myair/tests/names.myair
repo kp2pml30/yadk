@@ -48,4 +48,16 @@
 	(check 9 (= x 67))
 	(let y (if (= a 0) (int_trunc 8 a) (mem_raw_load a 1 na)))
 	(check 10 (= y 67))
-	(linux_amd64_exit 0))
+	(jump lowered (a)))
+
+# a block has the name of a number, and a loop stands in the template of several pushes
+(define finish 3)
+(macro (to-finish x) (begin (let done x) (if (= done 0) (jump done (0)) (jump finish (done)))))
+(macro (bumps a) (items (begin (loop l ((i 0)) (when (< i 1) (l (+ i 1))))) (mem_raw_store a 8 (+ (mem_raw_load a 8 na) 1) na)))
+(lowering lowered 1 (a) (begin) (if (= a 0) ((bumps a) (bumps a)) ((bumps a) (bumps a) (bumps a))) (jump twice (a)))
+(lowering twice 1 (a) (begin) ((bumps a)) (jump counted (a)))
+(block counted (a)
+	(check 11 (= (mem_raw_load a 8 na) 71))
+	(to-finish (- a a)))
+(block done (x) (to-finish (+ x 5)))
+(block finish (x) (linux_amd64_exit (- x 5)))

@@ -10,7 +10,7 @@ All of YAIR's text can be used too and comes out unchanged. What is wrong in a u
 - `(struct NAME FIELD ...)`, or `(struct (NAME START) FIELD ...)` for fields from the offset START on. FIELD is NAME with 8
   octets or (NAME OCTETS); only fields of 1 or 8 octets can be read and written
 - `(macro (NAME ARG ...) TEMPLATE)`: for expressions and items. It uses only macros before it. What the template sets itself, a `let`, a
-  loop or its parameters, has another name in each use, unless the name is an ARG. A `define`d number in it is that number
+  loop or its parameters, is its own everywhere in it, also in front of the `let`, unless the name is an ARG. A `define`d number in it is that number
   everywhere. Its other free names are those of the place of use. An ARG that stands twice in it is evaluated twice
 - `(block NAME (PARAM ...) ITEM ...)`: PARAM is (NAME TYPE), or NAME for a word
 
