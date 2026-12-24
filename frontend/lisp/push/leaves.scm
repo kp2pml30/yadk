@@ -17,23 +17,6 @@
 		(import-unit F frontend/lisp/push/kinds:F)
 		(define (cat . xs) (string->symbol (foldr str "" xs)))
 
-		# -- A number is no pair: it is 0, or has 0 in it
-		(def F local lwlHas0 ((N class) (dummy s set)) wff #"A. s (s = mz -> s ec. N)")
-		(def F local lwlNum ((N class)) wff #"N = mz \/ lwlHas0 N")
-		(theorem F lwlNumC ((N K class)) #"N = K -> (lwlNum N <-> lwlNum K)" (proof (by congr)))
-		(theorem F lwlHas0Of ((N class) (bound s set)) #"lwlHas0 N /\ s = mz -> s ec. N" '(imp (!! eal s)))
-		(theorem F lwlNumNext ((N class) (bound s set)) #"lwlNum N -> lwlNum (ms N)"
-			`(orrd (!! iald s (exp (Lsyl (bi2i ldIn1) ,(cases* 'anl `(orrd ,(tr (down 'anr) (sym 'anr))) `(orld (Lsyl lwlHas0Of (iand anr ,(down 'anr))))))))))
-		(theorem F lwlNums ((N class)) #"pNat N -> lwlNum N"
-			(with-dummies (x1 y1 s1) '(interpInd lwlNumC lwlNumC lwlNumC lwlNumC (ax_mp mEqId orl) (La1i lwlNumNext))))
-		(theorem F lwlNoPair ((n a b set)) #"pNat n -> ~ n = pr a b"
-			`(Lsyl inot (exp ,(cases* '(Lsyl lwlNums anl)
-				`(sylc absurd (La1i (xPairNe xSetS)) ,(tr (sym (down 'anr)) 'anr))
-				`(!! opsUse s1 (La1i ,(tset 0))
-					(Lsyl (!! ldPairNo a1 y1 xSetS) (iand anr (mpbid (Lsyl bCEval ,(downs 2 'anr)) (Lsyl lwlHas0Of (iand ,(down 'anr) anr))))))))))
-		(theorem F lwlNoPairs ((n set) (bound a b set)) #"pNat n -> ~ E. a E. b n = pr a b"
-			`(ax_mp ,(el-ex '(a b) '(ax_mp lwlNoPair con2)) con2))
-
 		# -- Data mean themselves
 		(def F local lwlSelf ((M V class)) wff #"lpr_value M V V")
 		(theorem F lwlSelfC ((M V W class)) #"V = W -> (lwlSelf M V <-> lwlSelf M W)" (proof (by congr)))
@@ -67,11 +50,7 @@
 		(theorem F lwlPrimNo ((N class) (h #"xSet N")) #"~ lpr_holds (lm_prim N)"
 			`(ax_mp tru (!! opsUse n1 (La1i h) (!! opsUse a1 (La1i (xSetP ,(num-set 6) h))
 				(mpbid (Lsyl lwlHoldsC anr) (Lsyl inot (exp ,(never `(Lsyl lwlPrimHolds (iand ,(tr (at 3 2) `(Lsyl xEq2 ,(sym (at 3 1)))) anr))))))))))
-		(theorem F lwlPrim ((N class) (h #"xSet N")) #"pNat N -> lpr_plain (lm_prim N)"
-			(with-dummies (d1 d2)
-				`(iand
-					(La1i (lwlPrimNo h))
-					(exp ,(down `(!! xPut n1 h (iand (Lsyl xEq2 ,(sym 'anr)) (Lsyl lwlNoPairs (mpbird (Lsyl lwqNatC anr) anl)))))))))
+		(theorem F lwlPrim ((N class) (h #"xSet N")) #"lpr_plain (lm_prim N)" `(iani (lwlPrimNo h) (!! xPut n1 h (Lsyl xEq2 ,(sym 'anr)))))
 		(def F local lwlDatum ((M D class)) wff #"lwlSelf M (lpd_datum D)")
 		(theorem F lwlDatumC ((M D E class)) #"D = E -> (lwlDatum M D <-> lwlDatum M E)" (proof (by congr)))
 		(theorem F lwlData ((M D class)) #"sx_isLDatum D -> lwlDatum M D"

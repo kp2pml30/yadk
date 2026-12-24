@@ -361,7 +361,7 @@
 						`(Lsyl lwqSomeRest (iand
 							(iand ,(tr (down (fst whole)) `(Lsyl sx_ldPair_inj1 ,both))
 								,(tr (snd (fst 'anr)) (mp* 'sx_Cons_eq refl
-									(sym `(Lsyl sx_Some_inj1 ,(tr (sym (mp* 'lwnNilE '(La1i (ax_mp sx_isList_Nil sx_indSet)) (sized '(La1i sx_isLDatum_ldNil))))
+									(sym `(Lsyl sx_Some_inj1 ,(tr (sym (mp* 'lwnNilE '(La1i sx_Nil_set) (sized '(La1i sx_isLDatum_ldNil))))
 										(tr `(Lsyl lwqNamesC (Lsyl sx_ldPair_inj2 ,both)) (fst (snd (snd 'anr))))))))))
 							,(fst (fst (snd 'anr)))))))))
 		(theorem F lwqStepOther ((D L class)) (str #"(sx_isLDatum D /\ (~ sx_head D = sym_ldPair /\ ~ sx_head D = sym_ldSym)) /\ " names-of " -> lwqSome D L")

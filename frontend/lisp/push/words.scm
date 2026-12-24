@@ -109,11 +109,11 @@
 		(define params-are #"E. q E. t E. p ((lt_params (lpd_datum D) q t /\ lpg_takes q (lpd_count (lps_count D)) p) /\ A. s (lpn_isScope s -> A. c (lpn_binds s c -> lpn_binds (sx_Cons L s) (lt_both c t)) /\ A. m A. z (lpn_scope m s z -> lpn_scope m (sx_Cons L s) (lpr_args p z))))")
 		(def F local lpnParams ((D L class) (dummy q t p m s z c set)) wff params-are)
 		(theorem F lpnParamsOf ((D L class) (bound q t p m s z c w1 i1 j1 set)) #"sx_isLDatum D /\ lps_names (lps_params D) sx_Nil = sx_Some L -> lpnParams D L"
-			(let ((fits `(iand (iand (Lsyl lwqParamsFrame ,(fst 'anl)) anr) ,(snd 'anl))))
+			(let ((fits `(iand (iand (Lsyl lwqParamsFrame ,(fst 'anl)) anr) ,(snd (snd 'anl)))))
 				(open 'lwqParams (list '(q t p) (ex '(q t p) `(iand ,(fst 'anr)
 					(!! iald s (exp (iand
 						(!! iald c (exp (Lsyl lpnFitBinds (iand ,(down fits) anr))))
-						(!! iald m (!! iald z (exp (Lsyl (!! lpnFitScope w1 i1 j1 xSetS) (iand ,(down fits) anr))))))))))))))))
+						(!! iald m (!! iald z (exp (Lsyl (!! lpnFitScope w1 i1 j1 xSetS) (iand ,(down fits) anr))))))))))))))
 		(theorem F pub lpn_params ((D L class) (bound q t p m s z c set)) (str #"sx_isLDatum D /\ lps_names (lps_params D) sx_Nil = sx_Some L -> " params-are)
 			(with-dummies (q1 t1 p1 m1 s1 z1 c1 w1 i1 j1) 'lpnParamsOf))
 		(define named-is #"E. w E. r E. k ((D = sx_ldPair (sx_ldSym w) r /\ L = sx_Cons w k) /\ ((sx_isList sxt_Nat w /\ lt_free (lpn_name w)) /\ (lps_names r sx_Nil = sx_Some k /\ lps_index w k sx_Z = sx_None)))")
@@ -132,7 +132,7 @@
 		(define true-no `(La1i ,(head-ne 'False 'True)))
 		(theorem F lpnNoPlace ((P class)) #"sx_isLPlace P /\ sx_head P = sym_lpNone -> P = sx_lpNone"
 			(cases* '(Lsyl sx_isLPlaceInv anl) 'anr
-				(never `(La1i ,(sx-sym-ne 'lpAt 'lpNone)) (tr (sym (tr `(Lsyl sx_headEq ,(fst 'anr)) '(La1i sx_headNode))) (down 'anr)))))
+				(never `(La1i ,(sx-sym-ne 'lpAt 'lpNone)) (tr (sym (fst 'anr)) (down 'anr)))))
 		(theorem F lpnNotIf ((P wff)) #"ws_if P sx_False sx_True = sx_True -> ~ P" `(Lsyl inot (exp ,(never true-no (tr (sym '(Lsyl ws_ifT anr)) 'anl)))))
 		(theorem F lpnNewIf ((W S L class))
 			#"lps_new__p W S L = sx_True -> lwnFree W /\ (sx_head (lps_place W (sx_Cons L S) sx_Z) = sym_lpNone /\ ~ lps_taken__p W = sx_True)"
@@ -161,7 +161,7 @@
 					(exp (Lsyl (!! lpnBindsC w (lpnAddBoth ,name-set)) (Lsyl lpnFitBinds (iand ,(down fits) anr))))
 					(!! iald m (!! iald z (exp (Lsyl (!! lpnFitScope w i j ,(tset '(2 x 0 . 0))) (iand ,(down fits) anr))))))))
 		(theorem F lpnOneOf ((W S C class)) #"lwiWord W /\ lwiScope S -> lpnOne W S C (lpn_name W)"
-			(with-dummies (m1 z1 w1 i1 j1) `(!! opsUse x1 (La1i ,name-set) (mpbid (Lsyl lpnOneC anr) (!! lpnOneSet m1 z1 w1 i1 j1)))))
+			`(!! opsUse x1 (La1i ,name-set) (mpbid (Lsyl lpnOneC anr) (!! lpnOneSet m1 z1 w1 i1 j1))))
 		(theorem F lpnSucc0 () #"ms mz = u1" (proof (by lia)))
 		(theorem F lpnTakesOne ((X class) (h #"xSet X")) #"lpg_takes (lm_qArg X lm_qEnd) (ll_count mz u1) (lm_qArg X lm_qEnd)"
 			(let ((none (tset '(0 . 0))))
@@ -169,7 +169,7 @@
 					(bi1i (ax_mp (ax_mp lpnSucc0 xEq2) lwqTakesC)))))
 		(theorem F pub lpn_one ((W S C class) (bound m z set))
 			#"sx_isList sxt_Nat W /\ lpn_isScope S -> (lpg_takes (lm_qArg (lpn_name W) lm_qEnd) (ll_count mz u1) (lm_qArg (lpn_name W) lm_qEnd) /\ (lpn_binds S C -> lpn_binds (sx_Cons (sx_Cons W sx_Nil) S) (lt_add C (lpn_name W)))) /\ A. m A. z (lpn_scope m S z -> lpn_scope m (sx_Cons (sx_Cons W sx_Nil) S) (lpr_args (lm_qArg (lpn_name W) lm_qEnd) z))"
-			`(iand (iand (La1i (lpnTakesOne ,name-set)) (Lsyl anl lpnOneOf)) (Lsyl anr lpnOneOf)))
+			`(Lsyl (bi2i anass) (iand (La1i (lpnTakesOne ,name-set)) lpnOneOf)))
 
 		(def F lpn_keys ((L T class) (dummy w set)) wff #"A. w (sx_isList sxt_Nat w -> (lps_index w L sx_Z = sx_None <-> ~ lpn_name w e. lt_names T))")
 		(theorem F pub lpn_groupBinds ((S L C T class))
@@ -247,7 +247,7 @@
 					(mpbird (Lsyl lpnExprC ,(fst (fst 'anl))) (Lsyl (lwlKnownAt xSetS ,name-set ,prim-set) (iand
 						(iand (Lsyl lwkFree ,(snd (fst 'anl))) (mpbid (Lsyl lpnBindsOf (iand anr ,word)) ,(fst (snd 'anl))))
 						(Lsyl lwkPrimitive (iand ,word ,(fst number))))))
-					(Lsyl (lwlPlainAt ,prim-set) (Lsyl (lwlPrim sxd_natvSet) (Lsyl natvNat ,(snd (fst (snd 'anr))))))
+					(La1i (ax_mp (lwlPrim sxd_natvSet) (lwlPlainAt ,prim-set)))
 					(Lsyl lpnOpPrim ,(snd (snd 'anr))))))
 		(theorem F lpnSimple ((D S G O class) (bound c m z set)) #"lwsGiven D S G O -> lpnMeans D S G O"
 			(cases* '(Lsyl lwsKinds (Lsyl anr anr))
