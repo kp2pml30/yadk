@@ -219,7 +219,7 @@
 		(theorem F lzAnysC ((U I T P Y C L X Z S R class) (j m f k z set))
 			#"X = Z /\ S = R -> (lz_goes U I T P Y C L j m (lz_anys4 f X k z) lzb_6 S <-> lz_goes U I T P Y C L j m (lz_anys4 f Z k z) lzb_6 R)" (proof (by congr)))
 		(theorem F lzApplyAll ((U I T P Y C L Q O W class) (h j m z f x k v a c set) (bound s o t d n w set)) (all-text "x" "(lm_ap v a c)")
-			(uses '(o t d n) `(Lsyl (!! lz_frame o t d n) (iand (Lsyl anl (Lsyl lzWorldE ,(pth 'anr 'anl 'anl))) ,(pth 'anr 'anl 'anr)))
+			(uses '(o t d n) `(Lsyl (!! lz_frame o t d n) ,(pth 'anr 'anl 'anr))
 				(uses '(w) `(Lsyl (!! lz_hasWord w) ,(pth (up 1) 'anr 'anr 'anl))
 					`(!! opsUse s (La1i ,(tset '(2 v a . c)))
 						(mpbird (Lsyl lzAnysC (iand ,(pth (at 3 1) 'anl 'anl 'anl) (opsSym anr)))

@@ -124,30 +124,18 @@
 		(define framed (str "((x = yo_ofObj o /\\ ((lz_storeOnce j /\\ lz_storeOk j) /\\ lz_grows H j)) /\\ "
 			"(lz_making H j (ms (ms n)) s d o /\\ (lz_whole (ms (ms n)) u8 s d /\\ mem_raw_loadRel d mz u8 (lz_isArgs n)))) /\\ "
 			"((pNat n /\\ paLT n u8000000) /\\ (ll_drop a n lm_nil /\\ lz_argsIn Y C H s a))"))
-		(define frame-text (str "(lz_storeOnce H /\\ lz_storeOk H) /\\ lz_newArgs Y C H j x a -> E. o E. s E. d E. n (" framed ")"))
-		(define newly (flat #"((x = yo_ofObj o /\ pNat o) /\ ~ E. v pr o v e. H) /\
-			((j = yb_set H o (yo_object yo_refKind (ms (ms n)) u8 s d) /\ lz_storeOk j) /\ (((paLT n u8000000 /\ mem_raw_loadRel d mz u8 (lz_isArgs n)) /\ ll_drop a n lm_nil) /\ lz_argsIn Y C H s a))"))
-		(theorem F lzNewArgsE ((Y C H class) (j x a set) (bound o s d n v set)) (str "lz_newArgs Y C H j x a -> E. o E. s E. d E. n (" newly ")") 'Lid)
-		(theorem F lzHereC ((G H A X class)) #"G = H -> (skv_is G A X <-> skv_is H A X)" (proof (by congr)))
-		(theorem F lzFrameObj ((H J class) (o n s d set)) #"pNat n /\ J = yb_set H o (yo_object yo_refKind (ms (ms n)) u8 s d) -> skv_obj J o (ms (ms n)) u8 s d"
-			(let ((slots '(Lsyl abpD_natSet (Lsyl pSuccNat (Lsyl pSuccNat anl)))) (closed (λ (p) `(La1i ,p))))
-				`(iand (iand ,(closed V) (iand (iand ,slots ,(closed (num 8))) (iand ,(closed V) ,(closed V))))
-					(mpbird (Lsyl lzHereC anr) (Lsyl skv_here (iand ,(closed V) (Lsyl lzObjectSet ,(closed V))))))))
-		(theorem F lzFrameOf ((Y C H class) (j x a set) (bound o s d n v a1 set)) frame-text
-			(let ((new (λ (d . path) (apply pth (cons (at d 1) path)))))
-				(map-ex '(o s d n) '(Lsyl (!! lzNewArgsE o s d n v) anr)
-					(note `(Lsyl (ltkNatAt ,V ,V ,(pS (num 0) (num 0))) ,(new 1 'anr 'anr 'anl 'anr))
-						(note `(Lsyl lzFrameObj (iand anr ,(new 2 'anr 'anl 'anl)))
-							(note `(mpbird (Lsyl lzNewC ,(new 3 'anr 'anl 'anl)) (Lsyl lz_newSet (Lsyl (!! lzNewSelf a1 v) ,(new 3 'anl 'anr))))
-								(note `(Lsyl lzObjectWhole (iand ,(new 4 'anr 'anl 'anr) ,(at 3 2)))
-									(let ((making `(iand (iand ,(at 4 3) ,(snd 'anr)) ,(at 4 2))))
-										`(iand
-											(iand
-												(iand ,(new 5 'anl 'anl 'anl)
-													(iand (Lsyl lz_newStore (iand (iand ,(fst (up 5)) (iand ,(at 4 3) ,(snd 'anr))) (iand ,(at 4 2) ,(fst 'anr)))) (Lsyl lzGrowsNew ,(at 4 3))))
-												(iand ,making (iand ,(fst 'anr) ,(new 5 'anr 'anr 'anl 'anl 'anr))))
-											(iand (iand ,(at 4 1) ,(new 5 'anr 'anr 'anl 'anl 'anl)) (iand ,(new 5 'anr 'anr 'anl 'anr) ,(new 5 'anr 'anr 'anr))))))))))))
-		(theorem F lz_frame ((Y C H class) (j x a set) (bound o s d n set)) frame-text (named '(!! lzFrameOf o s d n q1 q2)))
+		(define newly (flat #"(x = yo_ofObj o /\ (lz_newIn H j o /\ pNat o)) /\ ((skv_obj j o (ms (ms n)) u8 s d /\ (lz_storeOnce j /\ lz_storeOk j)) /\
+			(((paLT n u8000000 /\ mem_raw_loadRel d mz u8 (lz_isArgs n)) /\ ll_drop a n lm_nil) /\ lz_argsIn Y C H s a))"))
+		(theorem F lzNewArgsE ((Y C H class) (j x a set) (bound o s d n set)) (str "lz_newArgs Y C H j x a -> E. o E. s E. d E. n (" newly ")") 'Lid)
+		(theorem F lz_frame ((Y C H class) (j x a set) (bound o s d n set)) (str "lz_newArgs Y C H j x a -> E. o E. s E. d E. n (" framed ")")
+			(map-ex '(o s d n) '(!! lzNewArgsE o s d n)
+				`(iand
+					(iand
+						(iand ,(pth 'anr 'anl 'anl) (iand ,(pth 'anr 'anr 'anl 'anr) (Lsyl lzGrowsNew ,(pth 'anr 'anl 'anr 'anl))))
+						(iand (iand ,(pth 'anr 'anl 'anr) ,(pth 'anr 'anr 'anl 'anl))
+							(iand ,(fst `(Lsyl lzObjectWhole (iand ,(pth 'anr 'anr 'anl 'anr 'anr) ,(pth 'anr 'anr 'anl 'anl)))) ,(pth 'anr 'anr 'anr 'anl 'anl 'anr))))
+					(iand (iand (Lsyl (ltkNatAt ,V ,V ,(pS (num 0) (num 0))) ,(pth 'anr 'anr 'anr 'anl 'anr)) ,(pth 'anr 'anr 'anr 'anl 'anl 'anl))
+						(iand ,(pth 'anr 'anr 'anr 'anl 'anr) ,(pth 'anr 'anr 'anr 'anr))))))
 
 		# -- The errors and the primitives
 
