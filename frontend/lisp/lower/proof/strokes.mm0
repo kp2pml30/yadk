@@ -1,0 +1,18 @@
+import "cells.mm0";
+import "waits.mm0";
+--| The runtime writes the word of a new object, the name `N`, and then 1 of its slots; the names stay as they are
+theorem lz_doTag (Q: wff) (I T P X K H M G N A V R S W J B: class) (o: set) {h d: set} (hN: $ xSet N $) (hA: $ xSet A $) (hV: $ xSet V $)
+  (hW: $ xSet W $) (hJ: $ xSet J $)
+  (is: $ Q -> (skv_is G N (pr yo_any (yo_ofObj o)) /\ lz_making K H R S (seq_rep mz u8) o) /\
+    ((skv_is G A (pr (yb_bv u40) mz) /\ skv_is G V (pr (yb_bv u40) W)) /\ (pNat W /\ paLT W word_mod64)) $)
+  (go: $ Q /\ ((lz_making K h R S d o /\ mem_raw_loadRel d mz u8 W) /\ bytes_seq d u8) -> skr_run I T P X h M G J B $):
+  $ Q -> skr_run I T P X H M G (yb_do (yo_writeOctets u8 N A V) J) B $;
+theorem lz_doSlot (Q: wff) (I T P X K H M G N A V Y Z R S D J B: class) (o: set) {h: set} (hN: $ xSet N $) (hA: $ xSet A $) (hV: $ xSet V $)
+  (hY: $ xSet Y $) (hZ: $ xSet Z $) (hJ: $ xSet J $)
+  (is: $ Q -> (skv_is G N (pr yo_any (yo_ofObj o)) /\ lz_making K H R S D o) /\
+    ((skv_is G A (pr (yb_bv u40) V) /\ paLT V R) /\ skv_is G Y (pr yo_any Z)) $)
+  (go: $ Q /\ lz_making K h R (yb_set S V Z) D o -> skr_run I T P X h M G J B $):
+  $ Q -> skr_run I T P X H M G (yb_do (yo_writeSlot N A Y) J) B $;
+--| The code of the runner and of `then` in a slot
+theorem lz_runHere (C: class): $ lz_codesOf C -> lz_code C lz_atRun (yo_ofCode lz_types3 lz_runBlock) $;
+theorem lz_thenHere (C: class): $ lz_codesOf C -> lz_code C lz_atThen (yo_ofCode lz_types3 lz_thenBlock) $;
