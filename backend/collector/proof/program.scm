@@ -11,13 +11,15 @@
 		(only (backend collector proof output) by-list number tr sym both)
 		(prefix (only (backend collector proof state) F) backend/collector/proof/state:)
 		(prefix (only (backend collector proof output) F) backend/collector/proof/output:)
-		(prefix (only (backend collector proof lowlay) F) backend/collector/proof/lowlay:))
+		(prefix (only (backend collector proof lowlay) F) backend/collector/proof/lowlay:)
+		(prefix (only (backend collector proof typed) F) backend/collector/proof/typed:))
 	(export F)
 	(begin
 		(define F (unit "backend/collector/proof/program"))
 		(import-unit F backend/collector/proof/state:F)
 		(import-unit F backend/collector/proof/output:F)
 		(import-unit F backend/collector/proof/lowlay:F)
+		(import-unit F backend/collector/proof/typed:F)
 		(define str string-append)
 		(define lowered-set '(xSetP (ax_mp sxd_trSet sxd_from1Set) sxd_trSet))
 
@@ -82,7 +84,6 @@
 		(theorem F cgp_blocksIn ((X N Y class)) #"sx_isList sxt_BBlock Y /\ cgp_from X N Y -> cgm_blocksAt (sxd_prog X) N Y"
 			(named `(!! iald i1 (!! iald h1 (exp (!! opsUse v1 (La1i sxd_blockSet) (sylc xElL (Lsyl xEq2 anr)
 				(Lmpd ,(mps 'sxd_progAt (pth (up 2) 'anl) 'anlr 'anr) (Lsyl (!! eal v1) (Lsyl (!! eal i1) ,(pth (up 2) 'anr)))))))))))
-		(theorem F cgp_arg2 ((P class)) "sx_arg2 (cgp_info P) = cg_program_ss P" 'sx_arg2Node)
 		(theorem F cgp_matchedIs ((R P class)) (str input " -> cgm_matched P (cgp_info P) (sxd_prog (cgp_out R P))")
 			(let* ((info (λ (d) `(Lsyl cgp_infoIs (Lsyl ,p-ty ,(up d))))) (ss `(Lsyl cg_fits_allEq (La1i cgp_arg2)))
 					(pairs `(Lmpd (iand (iand (Lsyl cgp_infoIs ,p-ty) (mpbird (La1i (ax_mp cgp_arg2 sx_indCong)) (Lsyl cgp_ssTy ,p-ty)))
@@ -100,7 +101,7 @@
 					(mpbird (Lsyl cgp_blocksCg (iand (Lsyl natvEq ,i-is) ,(mps 'cg_triplesEq '(La1i sx_arg3Node) i-is same)))
 						(Lsyl cgp_blocksIn (iand (Lsyl cgp_triplesTy ,p-ty) ,(pth places 'anr 'anl))))
 					(Lsyl cgp_blocksIn (iand (Lsyl cgp_collectorTy anl) ,(pth places 'anr 'anr))))))))
-		(define F (congr-lemmas F '((cgm_matched 3 #t))))
+		(define F (congr-lemmas F '((cgm_matched 3 #t) (cgm_typed 2 #t))))
 		(theorem F cgp_nextCg ((Y A class)) "Y = A -> natv (nat_inc (sx_arg1 Y)) = natv (nat_inc (sx_arg1 A))" '(:steps (by congr)))
 		(theorem F cgp_triplesCg ((Y N A B class))
 			#"Y = A /\ N = B -> cg_triples (sx_arg3 Y) (nat_inc (sx_arg1 Y)) N = cg_triples (sx_arg3 A) (nat_inc (sx_arg1 A)) B" '(:steps (by congr)))
@@ -112,7 +113,7 @@
 					(mpbird (Lsyl cgp_blocksCg (iand (Lsyl natvEq anlr) (sylc cg_collectorEq ,same anlr))) ,(pth 'anr 'anr 'anr 'anr))))))
 		(def F local cgp_good ((R P B class) (dummy l y n set)) wff
 			(str #"(E. l (yb_layout (sxd_prog B) l /\ yb_low (natv (sx_arg1 R)) l) /\ (cgm_roomed R /\ obl_hasFirst (yod_prog P))) /\ "
-				"E. y E. n cgm_compiled P y (sxd_prog B) R n"))
+				#"E. y E. n (cgm_compiled P y (sxd_prog B) R n /\ cgm_typed P y)"))
 		(theorem F cgp_goodCg ((R P A B class)) "A = B -> (cgp_good R P A <-> cgp_good R P B)" '(:steps (by congr)))
 		(theorem F cgp_goodOut ((R P class)) (str input " -> cgp_good R P (cgp_out R P)")
 			(let ((c-nat (λ (g) `(Lsyl natvNat ,(pth `(Lsyl sx_isRoomInv ,g) 'anr 'anl)))) (roomed `(iand ,r-ty ,(pth 'anr 'anl 'anl))))
@@ -121,10 +122,12 @@
 							(Lsyl cgp_fewer (iand anl ,(pth 'anr 'anl 'anr))))))
 						(iand ,roomed (Lsyl (!! obl_firstBlock k1) (iand ,p-ty ,(pth 'anr 'anr 'anl 'anl)))))
 					(!! opsUse y2 (Lsyl sx_indSet (Lsyl cgp_infoIs ,p-ty)) (!! opsUse n2 (Lsyl sx_indSet (Lsyl (Lsyl cgp_gTy ,p-ty) anl))
-						(!! xPut y1 ,V (!! xPut n1 ,V (Lsyl cgp_compiledFor (iand (iand (mEqTrd anlr ,(at 4 1)) (mEqTrd anr ,(at 4 2))) (Lsyl cgp_compiledIs ,(up 4))))))))))))
+						(!! xPut y1 ,V (!! xPut n1 ,V (iand
+							(Lsyl cgp_compiledFor (iand (iand (mEqTrd anlr ,(at 4 1)) (mEqTrd anr ,(at 4 2))) (Lsyl cgp_compiledIs ,(up 4))))
+							(mpbird ,(congr 'congr_cgm_typed same `(mEqTrd anlr ,(at 4 1))) (Lsyl cgp_typedIs (Lsyl ,p-ty ,(up 4)))))))))))))
 		(theorem F pub cgm_program ((R P B class) (bound l y n set)) (str #"sx_isRoom R /\ sx_isList sxt_OBlock P -> cg_program R P = sx_Some B -> "
 				#"((sx_isList sxt_BBlock B /\ E. l (yb_layout (sxd_prog B) l /\ yb_low (natv (sx_arg1 R)) l)) /\ "
-				#"(cgm_roomed R /\ obl_hasFirst (yod_prog P))) /\ E. y E. n cgm_compiled P y (sxd_prog B) R n")
+				#"(cgm_roomed R /\ obl_hasFirst (yod_prog P))) /\ E. y E. n (cgm_compiled P y (sxd_prog B) R n /\ cgm_typed P y)")
 			(let* ((is '(Lsyl anr cgp_takesAt)) (good `(mpbird (Lsyl cgp_goodCg ,is) (Lsyl cgp_goodOut (iand anl (Lsyl anl cgp_takesAt))))))
 				(named `(exp (iand (iand (iand (mpbird (Lsyl sx_indCong ,is) (Lsyl cgp_outTy anl)) ,(pth good 'anl 'anl)) ,(pth good 'anl 'anr)) ,(snd good))))))
 		))
