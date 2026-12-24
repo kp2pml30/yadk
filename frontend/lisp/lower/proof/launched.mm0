@@ -1,0 +1,8 @@
+import "bound.mm0";
+import "start.mm0";
+--| The body `J` is safe wherever it is entered with a continuation for the program's action, with `rt` as its environment too
+def lz_opensWell (I T P X U Y C L J B: class) (.h .m .z .x: set): wff = $ A. h A. m A. z A. x (
+  lz_world U Y C L h m z /\ lz_cont Y C h x (pr lm_kRun mz) -> skr_run I T P X h m (lz_anys3 x z z) J B) $;
+--| The blocks 2 to 4 make this continuation and enter the block `E`, whose body is `J`
+theorem lz_launches (I T P X U Y C L E J B: class) (hE: $ xSet E $) (hJ: $ xSet J $): $ ((lz_hasRuntime P /\ lz_codesOf C) /\
+    (skv_is P E (pr lz_types3 J) /\ lz_opensWell I T P X U Y C L J B)) /\ lz_stopsWell I T P X B -> lz_entersWell I T P X U Y C L E B $;
