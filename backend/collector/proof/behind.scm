@@ -83,27 +83,39 @@
 			"((cgm_ready w L C S A I B O P Q T " start #" (pAdd (cgv_numAny S1) (cgv_numAny S2)) z /\ mem_raw_storeRel w Q u8 mz n) /\ "
 				"cgm_collected M n L C S A I B O P T " start #" (pAdd (cgv_numAny S1) (cgv_numAny S2)) z v g)) /\ E. k (obl_space w P k /\ pAdd P k = Q)") 'Lid)
 		(define sizes #"((sx_isList sxt_OTy VS /\ sx_isList sxt_OTy S2) /\ paLT (pAdd (natv (list_len VS)) (natv (list_len S2))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))")
-		(define lasting (str "(" sizes #" /\ (cgv_target P0 L0 " any-first #" H1 F1 G1 /\ cgv_target P0 L0 S2 H2 F2 G2)) /\ "
-				"((cgg_collected M W L C S A I B O P Q T K1 K2 W1 W2 C1 C2 " any-first #" H1 F1 G1 E1 S2 H2 F2 G2 E2 u w z n v g /\ mem_raw_storeRel n B u8 T U) /\ "
-				"cgm_both M U O P T (pAdd T S) " start " (pAdd (pMul u8 " roots ") u8) r x) -> "
-				"(cgr_filed x " (at-word others1) " cgr_notAny (yod_ty " any-first #") G1 H1 /\ cgr_filed x " (at-word others2) #" cgr_notAny (yod_ty S2) G2 H2) /\ "
-				"((cgr_spots " (at-word "mz") #" F1 /\ cgr_spots " (at-word others1) #" G1) /\ (cgr_spots " (at-word any1) #" F2 /\ cgr_spots " (at-word others2) " G2))"))
-		(theorem F cgrf_lastingIn ((M W L C S A I B O P Q T K1 K2 W1 W2 C1 C2 VS H1 F1 G1 E1 S2 H2 F2 G2 E2 U P0 L0 u w z n v g class) (r x set) (bound j k i set)) lasting
+		(define target1 (str "cgv_target P0 L0 " any-first " H1 F1 G1"))
+		(define target2 "cgv_target P0 L0 S2 H2 F2 G2")
+		(define (from-page targets) (str "(" sizes #" /\ " targets #") /\ "
+			"((cgg_collected M W L C S A I B O P Q T K1 K2 W1 W2 C1 C2 " any-first #" H1 F1 G1 E1 S2 H2 F2 G2 E2 u w z n v g /\ mem_raw_storeRel n B u8 T U) /\ "
+			"cgm_both M U O P T (pAdd T S) " start " (pAdd (pMul u8 " roots ") u8) r x) -> "))
+		(define filed1 (str "cgr_filed x " (at-word others1) " cgr_notAny (yod_ty " any-first ") G1 H1"))
+		(define filed2 (str "cgr_filed x " (at-word others2) " cgr_notAny (yod_ty S2) G2 H2"))
+		(define spots1 (str "(cgr_spots " (at-word "mz") #" F1 /\ cgr_spots " (at-word others1) " G1)"))
+		(define spots2 (str "(cgr_spots " (at-word any1) #" F2 /\ cgr_spots " (at-word others2) " G2)"))
+		# the proof for 1 target, by its SIDE
+		(define (outlasts side)
 			(let* ((given (view '(!! cgrf_collectedE k) '(Lsyl anl (Lsyl anl anr)))) (ready-is (given 'anl 'anr 'anl 'anl)) (ready (view '(!! cgg_readyE i) ready-is))
 					(filed (view 'cgg_savedE (given 'anl 'anl 'anl 'anr))) (page `(Lsyl cgg_page ,(ready 'anl 'anl 'anl))) (b (fst page))
 					(sums (view 'cgpk_sizes '(Lsyl anl anl))) (rows (view 'cgpk_rows_ (sums)))
 					(n1 (sums 'anl 'anl 'anl)) (v1 (sums 'anl 'anl 'anr)) (n2 (sums 'anl 'anr 'anl)) (v2 (sums 'anl 'anr 'anr)) (r `(sylc pAddNat ,n1 ,n2)) (r1 `(sylc pAddNat ,r ,v1))
-					(target (λ (side) (pth 'anl 'anr side)))
-					(kept (λ (side n past)
+					(target '(Lsyl anr anl))
+					(kept (λ (n past)
 						(mps 'cgrf_behind `(iand (iand (iand ,ready-is (iand ,(given 'anl 'anr 'anl 'anr) ,(pth 'anr 'anl 'anr))) ,(pth 'anr 'anr))
-								(iand (iand ,(target side) (iand (Lsyl pSuccNat ,n) ,past)) ,(rows 'anr side)))
+								(iand (iand ,target (iand (Lsyl pSuccNat ,n) ,past)) ,(rows 'anr side)))
 							(filed 'anr 'anr 'anr side))))
 					# C words from the number A on end at an address
 					(high (λ (a c lt) `(iand ,(place-nat b a) (Lsyl cgrf_upTo (iand (iand (iand ,(const (expt 2 47)) (sylc pAddNat ,(place-nat b a) ,(octets c))) ,(page-end b))
 						(iand ,(snd page) ,(pth `(Lsyl cgpk_nextRow_ (iand (iand ,b (iand ,a ,c)) ,lt)) 'anr 'anr)))))))
-					(spots (λ (side roots n other) `(Lsyl cgv_targetSpots (iand ,(target side) (iand ,roots ,(high `(Lsyl pSuccNat ,n) other (rows 'anr side))))))))
-				`(iand (iand ,(kept 'anl r `(Lsyl cgg_self_ (Lsyl pSuccNat ,r))) ,(kept 'anr r1 `(Lsyl cgrf_afterRoots (iand ,r ,v1))))
-					(iand ,(spots 'anl (high (const 0) n1 `(Lsyl cgrf_fromNone (iand (iand ,n1 ,(const 8181)) ,(rows 'anl 'anl)))) r v1)
-						,(spots 'anr (high n1 n2 (rows 'anl 'anr)) r1 v2)))))
-		(theorem F pub cgrf_lasting ((M W L C S A I B O P Q T K1 K2 W1 W2 C1 C2 VS H1 F1 G1 E1 S2 H2 F2 G2 E2 U P0 L0 u w z n v g class) (r x set)) lasting (named '(!! cgrf_lastingIn j k i)))
+					(spots (λ (roots n other) `(Lsyl cgv_targetSpots (iand ,target (iand ,roots ,(high `(Lsyl pSuccNat ,n) other (rows 'anr side))))))))
+				(named (if (eq? side 'anl)
+					`(iand ,(kept r `(Lsyl cgg_self_ (Lsyl pSuccNat ,r))) ,(spots (high (const 0) n1 `(Lsyl cgrf_fromNone (iand (iand ,n1 ,(const 8181)) ,(rows 'anl 'anl)))) r v1))
+					`(iand ,(kept r1 `(Lsyl cgrf_afterRoots (iand ,r ,v1))) ,(spots (high n1 n2 (rows 'anl 'anr)) r1 v2))))))
+		(theorem F cgrf_outlasts1 ((M W L C S A I B O P Q T K1 K2 W1 W2 C1 C2 VS H1 F1 G1 E1 S2 H2 F2 G2 E2 U P0 L0 u w z n v g class) (r x set))
+			(str (from-page target1) filed1 #" /\ " spots1) (outlasts 'anl))
+		(theorem F cgrf_outlasts2 ((M W L C S A I B O P Q T K1 K2 W1 W2 C1 C2 VS H1 F1 G1 E1 S2 H2 F2 G2 E2 U P0 L0 u w z n v g class) (r x set))
+			(str (from-page target2) filed2 #" /\ " spots2) (outlasts 'anr))
+		(theorem F pub cgrf_lasting ((M W L C S A I B O P Q T K1 K2 W1 W2 C1 C2 VS H1 F1 G1 E1 S2 H2 F2 G2 E2 U P0 L0 u w z n v g class) (r x set))
+			(str (from-page (str "(" target1 #" /\ " target2 ")")) "(" filed1 #" /\ " filed2 #") /\ (" spots1 #" /\ " spots2 ")")
+			(let ((one '(Lsyl cgrf_outlasts1 (iand (iand anll (Lsyl anl anlr)) anr))) (two '(Lsyl cgrf_outlasts2 (iand (iand anll (Lsyl anr anlr)) anr))))
+				`(iand (iand ,(fst one) ,(fst two)) (iand ,(snd one) ,(snd two)))))
 		))
