@@ -10,15 +10,17 @@
 		(only (frontend lisp source machine) flat)
 		(only (frontend lisp lower proof blocks) block-of)
 		(prefix (only (frontend lisp lower proof fronts) F) frontend/lisp/lower/proof/fronts:)
-		(prefix (only (frontend lisp lower proof turns) F) frontend/lisp/lower/proof/turns:))
+		(prefix (only (frontend lisp lower proof turns) F) frontend/lisp/lower/proof/turns:)
+		(prefix (only (frontend lisp lower proof leaves) F) frontend/lisp/lower/proof/leaves:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/returns"))
 		(import-unit F frontend/lisp/lower/proof/fronts:F)
 		(import-unit F frontend/lisp/lower/proof/turns:F)
+		(import-unit F frontend/lisp/lower/proof/leaves:F)
 		(define V 'xSetS)
 		(define VALUE-TYPE (pS (num 3) (num 0)))
-		(define (goes k) (str "lz_goes U I T P Y C L h m (lz_anys3 x k z) lzb_26 (lm_rt (lm_one v) " k ")"))
+		(define (goes k) (str "lz_leaves U I T P Y C L h m (lz_anys3 x k z) lzb_26 (lm_rt (lm_one v) " k ")"))
 		(define (enters args block k) (str "lz_goes U I T P Y C L h m (lz_anys3 " args ") " block " (lm_rt (lm_one v) " k ")"))
 		(define (given k) (str #"(lz_world U Y C L h m z /\ (lz_rep Y C h x v /\ lz_cont Y C h k " k "))"))
 
@@ -147,18 +149,18 @@
 								(uses '(w s f j k1) `(Lmpd (iand anr (mpbird (Lsyl lzValueInC ,(at 2 1)) (La1i (ax_mp tru (!! lzWantsValue p1 q1 a)))))
 										(Lsyl (!! lzRestCodesAt b t q w s f j k1) ,(pth (up 4) 'anl 'anl 'anr 'anr)))
 									(uses '(k2) `(Lsyl anr (Lmpd ,(at 2 1) (Lsyl (!! lzCodesEntered b t q k2) ,(pth (up 5) 'anl 'anl 'anr 'anl))))
-										`(Lsyl (lz_goesOn ,RETURN ,RESUMED) (iand
-											(iand ,(pth base 'anl 'anl 'anl)
-												(Lsyl (!! lzRestStep g x2 t2 p1 q1 a m2) (Lsyl lzEntersMade (iand ,nat-b (mpbid
-													(Lsyl lzTypesC (iand (mEqTrd ,types (opsSym (La1i (ax_mp tru (!! lzResumeTypes p1 q1 x2 a ,V)))))
-														(Lmpd anr (Lsyl (!! lzRestOnlyAt k2) ,(pth block 'anr 'anr 'anr)))))
-													anr)))))
-											(!! iald g (Lsyl (lz_turns ,V ,V) (iand
-												(iand (Lsyl lzWorldStored ,world)
-													(iand (Lsyl anr ,(at-block base)) (mpbid (Lsyl lzOnlyTypesC ,types) ,(pth block 'anr 'anl 'anr))))
-												(iand ,(pth block 'anr 'anl 'anl) (Lsyl (!! lz_restStarts g x2 t2 ,V ,V ,V ,V ,V ,V ,V ,V ,V ,V)
+										`(!! iald g (Lsyl (lz_turns ,V ,V) (iand
+											(iand (Lsyl lzWorldStored ,world)
+												(iand (Lsyl anr ,(at-block base)) (mpbid (Lsyl lzOnlyTypesC ,types) ,(pth block 'anr 'anl 'anr))))
+											(iand ,(pth block 'anr 'anl 'anl) (Lsyl (!! eal g) (Lsyl (lz_goesOn ,RETURN ,RESUMED) (iand
+												(iand ,(pth base 'anl 'anl 'anl)
+													(Lsyl (!! lzRestStep g x2 t2 p1 q1 a m2) (Lsyl lzEntersMade (iand ,nat-b (mpbid
+														(Lsyl lzTypesC (iand (mEqTrd ,types (opsSym (La1i (ax_mp tru (!! lzResumeTypes p1 q1 x2 a ,V)))))
+															(Lmpd anr (Lsyl (!! lzRestOnlyAt k2) ,(pth block 'anr 'anr 'anr)))))
+														anr)))))
+												(!! iald g (Lsyl (!! lz_restStarts g x2 t2 ,V ,V ,V ,V ,V ,V ,V ,V ,V ,V)
 													(iand ,(fst block) (iand (iand ,world ,rep)
-														(iand (iand ,nat-b ,(pth base 'anr 'anr 'anr)) (mpbid (Lsyl lzRestBelowC ,types) ,(pth block 'anr 'anr 'anl))))))))))))))))))))
+														(iand (iand ,nat-b ,(pth base 'anr 'anr 'anr)) (mpbid (Lsyl lzRestBelowC ,types) ,(pth block 'anr 'anr 'anl))))))))))))))))))))))
 
 		# -- All
 		(theorem F lzReturnSame ((U I T P Y C L D E class) (h m z x k v set))
@@ -167,7 +169,7 @@
 			(flat (str #"(((lz_quiet T (ll_step Q O W) /\ lz_hasRuntime P) /\ ((lz_codesOf C /\ lz_entered C W) /\ lz_restCodes U I T P Y C L W)) /\
 					(lz_endTurns U I T P Y C L /\ (lz_runTurns U I T P Y C L /\ lz_thenTurns U I T P Y C L))) /\
 				(lz_world U Y C L " h " " m " " z #" /\ (lz_rep Y C " h " " x " " v #" /\ lz_cont Y C " h " " k " " c ")) ->
-				lz_goes U I T P Y C L " h " " m " (lz_anys3 " x " " k " " z ") lzb_26 (lm_rt (lm_one " v ") " c ")")))
+				lz_leaves U I T P Y C L " h " " m " (lz_anys3 " x " " k " " z ") lzb_26 (lm_rt (lm_one " v ") " c ")")))
 		(theorem F lzReturnKinds ((U I T P Y C L Q O W class) (bound h m z x k v c b d f e x1 c1 q z1 u a q1 b1 t1 set)) (all-text "h" "m" "z" "x" "k" "v" "c")
 			(let*
 				((for (λ (n eq p) `(Lmpd ,(pth (up n) 'anr 'anr 'anr) (mpbird (Lsyl lzReturnSame ,eq) (exp ,p)))))
