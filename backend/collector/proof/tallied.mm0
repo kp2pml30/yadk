@@ -1,0 +1,5 @@
+import "heaped.mm0";
+import "grown.mm0";
+--| What `cgm_extra` asks of the collector's own memory between the objects
+theorem cgd_countsOf (Y L C A I T G N: class): $ ((cgc_rest Y L C A I T G /\ obl_space Y G N) /\ (cgd_void I /\ pNat T)) /\ cgu_held T G Y ->
+  cgm_counts (cgd_part Y (cgd_rest (cgd_held I G N))) I T G $;
