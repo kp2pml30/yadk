@@ -1,19 +1,24 @@
 import "machine.mm0";
 import "../../sx/source/example.mm0";
 --| No state but the end is without a step, so no program has undefined behaviour
-theorem lm_noUb (P: class) (s: set): $ ~ run_ub (lm_step P) s $;
+theorem lm_noUb (P O: class) (s: set): $ ~ run_ub (lm_step P O) s $;
 --| `('())`: a call of no procedure can only end the program, with some message
-theorem lme_error (P: class) (e t: set) {m n: set}: $ pr (lm_ap lm_nil lm_nil mz) (pr e t) e. lm_step P <->
+theorem lme_error (P O: class) (e t: set) {m n: set}: $ pr (lm_ap lm_nil lm_nil mz) (pr e t) e. lm_step P O <->
   E. m E. n (bytes_seq m n /\ e = lm_err m) /\ t = mz $;
 --| A call with 1 operand, a lambda with 1 parameter
 def lme_call (F A: class): class = $ lm_call (lm_arg F (lm_arg A lm_end)) $;
 def lme_lam (X B: class): class = $ lm_lam (lm_qArg X lm_qEnd) B $;
---| `(call/cc (lambda (k) ((lambda (x) #f) (k 'W))))`: the lambda in the middle is never called
-def lme_escape (W: class): class = $ lme_call (lm_const lm_callcc) (lme_lam mz
-  (lme_call (lme_lam u1 (lm_const lm_false)) (lme_call (lm_var mz) (lm_const W)))) $;
-theorem lme_escapeGives (P: class) (w v: set): $ lm_gives P (lme_escape w) v <-> v = w $;
 --| `(letrec ((f (lambda (x) (if x (f #f) 'W)))) (f '()))`: the empty list is true
 def lme_loop (W: class): class = $ lm_rec
   (bytes_one (pr (lm_qArg u1 lm_qEnd) (lm_if (lm_var u1) (lme_call (lm_var mz) (lm_const lm_false)) (lm_const W))))
   (lme_call (lm_var mz) (lm_const lm_nil)) $;
 theorem lme_loopGives (P: class) (w v: set): $ lm_gives P (lme_loop w) v <-> v = w $;
+--| `((lambda (x) (#seq 'V x)) 'W)`
+theorem lme_seqGives (P: class) (u w v: set):
+  $ lm_gives P (lme_call (lme_lam mz (lm_seq (lm_const u) (lm_var mz))) (lm_const w)) v <-> v = w $;
+--| The runner carries out what `E` gives, without an event, and then it has the result `V`
+def lme_runs (P E V: class) (.s .t .n: set): wff = $ E. s E. t E. n (
+  (s = lm_ev E mz (pr lm_kRun mz) /\ t = lm_rt (lm_one V) mz) /\ foldVal s (lm_quiet P) n t) $;
+--| `(bind (pure A) (lambda (x) x))` for the action `A`, `(pure 'W)`, is that action
+def lme_join (A: class): class = $ lm_const (la_bind (la_pure A) (lm_clo (lm_qArg mz lm_qEnd) (lm_var mz) mz mz)) $;
+theorem lme_joinRuns (P: class) (w v: set): $ lme_runs P (lme_join (la_pure w)) v <-> v = w $;

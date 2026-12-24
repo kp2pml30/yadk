@@ -1,0 +1,9 @@
+import "fronts.mm0";
+import "counts.mm0";
+import "written.mm0";
+import "../../push/conses.mm0";
+--| The names below `N` that the pass gives a block are all in objects
+theorem lz_anysAll (N: class): $ sx_isNat N -> lz_allAny (yod_ty (s_lz_anys N)) (natv N) /\ natv (list_len (s_lz_anys N)) = natv N $;
+--| The loads that the pass puts in front of the code `E`, from the slot `I` on
+theorem lz_loadsOf (M I X E: class): $ ((sx_isNat M /\ sx_isNat I) /\ (sx_isNat X /\ sx_isOTerm E)) /\ pAdd (natv M) (natv I) = natv X ->
+  lz_loads (natv X) (yod_term E) (natv I) (yod_term (s_lz_load M I (s_lz_to X) E)) $;

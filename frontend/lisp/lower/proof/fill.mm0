@@ -1,0 +1,20 @@
+import "cells.mm0";
+--| The names of the map `A` go to the slots of its numbers, from slot `I` on, and then the body goes on in `E`; `F` is a free name
+def lz_fillRow (F A E I T: class) (.n .p .x .k .q: set): wff = $ E. n (
+  (T = pr n E /\ ~ E. p E. x (pr p x e. A /\ ~ paLT p n)) \/
+  E. x E. k ((T = pr n (lz_setSlot F n (lz_free x) k) /\ A. q (pr n q e. A <-> q = x)) /\ pr (ms n) k e. I)) $;
+def lz_fillRule (F A E: class) (.i .y: set): class = $ relationClass i y (lz_fillRow F A E i y) $;
+def lz_fills (F A E I J: class): wff = $ sx_ind (lz_fillRule F A E) (pr I J) $;
+--| Each slot that `A` has is one of `R` but not 0, and its name is one below `N`, which has an object in `G`
+def lz_fillable (A G N R: class) (.p .x .z: set): wff = $ A. p A. x (pr p x e. A ->
+  ((pNat p /\ ~ p = mz) /\ paLT p R) /\ (paLT x N /\ E. z skv_is G (lz_free x) (pr yo_any z))) $;
+--| The slots `S` have what `G` has at the names of `A`
+def lz_slotsPut (A G S: class) (.p .x .z: set): wff = $ A. p A. x (pr p x e. A -> E. z (skv_is G (lz_free x) (pr yo_any z) /\ skv_is S p z)) $;
+--| Slot 0 is as it was, and no slot is lost
+def lz_fromSlots (R D S T: class) (.z: set): wff = $ A. z (skv_is S mz z -> skv_is T mz z) /\ (lz_whole R u8 S D -> lz_whole R u8 T D) $;
+theorem lz_fillRun (Q: wff) (I T P X K H M G N R S D A E J B: class) (o: set) {h s f: set} (hG: $ xSet G $) (hN: $ xSet N $) (hS: $ xSet S $)
+  (hE: $ xSet E $) (hJ: $ xSet J $)
+  (is: $ Q -> ((skv_is G u1 (pr yo_any (yo_ofObj o)) /\ lz_making K H R S D o) /\ (pNat N /\ (pNat R /\ paLT R word_mod64))) /\
+    (lz_fillable A G N R /\ lz_fills (lz_free N) A E u1 J) $)
+  (go: $ Q /\ ((lz_making K h R s D o /\ lz_carries G f N) /\ (lz_slotsPut A G s /\ lz_fromSlots R D S s)) -> skr_run I T P X h M f E B $):
+  $ Q -> skr_run I T P X H M G J B $;

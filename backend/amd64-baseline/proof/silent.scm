@@ -1,4 +1,4 @@
-# What every op but the system calls is, whatever its types: silent, and with the places after it in order
+# What every op that the backend takes is, but the system calls: silent, and with the places after it in order
 (define-library (backend amd64-baseline proof silent)
 	(import (owl toplevel)
 		(core file)
@@ -27,16 +27,18 @@
 						("Forget" ,two d e) ("Store" (iand (iand ,(num 'anl) ,(num 'anr 'anl)) ,(num 'anr 'anr)) d e))))))
 				`(Lsyl (!! ,(cat "abl_inv" name) ,@(cdr row)) (iand ,(car row) (mpbid (Lsyl abl_opOf (La1i ,(cat "sxd_op" name))) ,step)))))
 
-		(define (silent-all f) (string-append "yb_op P L (sxd_op " f #") H M V N E -> abl_isCall " f #" \/ E = mz"))
-		(def F local abl_silentAs ((F P L H M V N E class)) wff (silent-all "F"))
-		(theorem F abl_opSilentIs ((F P L H M V N E class)) (string-append "abl_silentAs F P L H M V N E <-> (" (silent-all "F") ")") 'biid)
-		(theorem F abl_opSilentCg ((P L H M V N E X Y class)) "X = Y -> (abl_silentAs X P L H M V N E <-> abl_silentAs Y P L H M V N E)" '(:steps (by congr)))
-		(theorem F pub abl_opSilent ((F P L H M V N E class)) (string-append "sx_isBOp F -> " (silent-all "F"))
+		(define (silent-all f) (string-append "ab_fits_op " f #" Z D = sx_True /\ yb_op P L (sxd_op " f #") H M V N E -> abl_isCall " f #" \/ E = mz"))
+		(def F local abl_silentAs ((F Z D P L H M V N E class)) wff (silent-all "F"))
+		(theorem F abl_opSilentIs ((F Z D P L H M V N E class)) (string-append "abl_silentAs F Z D P L H M V N E <-> (" (silent-all "F") ")") 'biid)
+		(theorem F abl_opSilentCg ((Z D P L H M V N E X Y class)) "X = Y -> (abl_silentAs X Z D P L H M V N E <-> abl_silentAs Y Z D P L H M V N E)" '(:steps (by congr)))
+		(theorem F pub abl_opSilent ((F Z D P L H M V N E class)) (string-append "sx_isBOp F -> " (silent-all "F"))
 			(by-op 'abl_opSilentCg 'abl_opSilentIs (λ (name types)
-				(let ((h (call name))) (if h `(La1i (orl ,h)) `(orrd ,(pth (inversion name types 'anr) 'anl 'anr)))))))
+				(let ((h (call name))) (if h `(La1i (orl ,h)) `(orrd ,(pth (inversion name types (pth 'anr 'anr)) 'anl 'anr)))))
+				(pth 'anr 'anl)))
 
 		(generate F (λ (env mutation) (map (λ (r) (equation env r 'bl_take))
-			'((abl_afterStore (S X A B C) () (bl_after S X (sx_bStore A B C))) (abl_afterForget (S X A B) () (bl_after S X (sx_bForget A B)))))))
+			'((abl_afterStore (S X A B C) () (bl_after S X (sx_bStore A B C))) (abl_afterForget (S X A B) () (bl_after S X (sx_bForget A B)))
+				(abl_afterFdRead (S X A B C) () (bl_after S X (sx_bFdRead A B C))) (abl_afterFdWrite (S X A B C) () (bl_after S X (sx_bFdWrite A B C)))))))
 		(define (after-all f) (string-append #"abl_regsOk S /\ sx_isNat X -> abl_regsOk (bl_after S X " f ")"))
 		(theorem F abl_regsOkOf ((S T class)) "S = T -> (abl_regsOk S <-> abl_regsOk T)" '(:steps (by congr)))
 		(def F local abl_afterAs ((S X F class)) wff (after-all "F"))

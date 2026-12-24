@@ -1,0 +1,5 @@
+import "coded.mm0";
+--| No 2 blocks of a code have the same number, and all are in its range
+theorem lcq_only (M D S G K F N T B: class): $ (sx_isLMode M /\ sx_isLDatum D) /\
+    (lpn_isScope S /\ ((sx_isNat G /\ sx_isNat K) /\ (sx_isNat F /\ sx_isNat N))) ->
+  lps_code M D S G K F N = sx_lCode T B \/ lps_code M D S G K F N = sx_lLams T B -> lpg_only (lpd_prog B) /\ lpc_within (lpd_prog B) D N $;

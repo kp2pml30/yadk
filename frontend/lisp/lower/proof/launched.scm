@@ -1,0 +1,116 @@
+# From the jump to the program's entry to the body of its first block
+(define-library (frontend lisp lower proof launched)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(frontend sx baseline proof tac)
+		(only (frontend sx baseline proof exec) ANY look run-let enter set-of-body set-of-args set-of-types args-ok args-are types-are from1 run-jump)
+		(only (frontend lisp lower proof makes) run-make body-of has)
+		(only (frontend lisp lower proof bound) OBJ any lit do-tag do-slot code-lets run-consts in-order is-code)
+		(prefix (only (frontend lisp lower proof bound) F) frontend/lisp/lower/proof/bound:)
+		(prefix (only (frontend lisp lower proof start) F) frontend/lisp/lower/proof/start:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/lower/proof/launched"))
+		(import-unit F frontend/lisp/lower/proof/bound:F)
+		(import-unit F frontend/lisp/lower/proof/start:F)
+		(define V 'xSetS)
+		(define THREE (set-of-types (list ANY ANY ANY)))
+		(define CODE (pS (num 1) THREE))
+		(define entry (cons CODE '(La1i hE)))
+		(define object (cons ANY `(La1i ,OBJ)))
+		(define (code-set n) (pS (num 0) THREE (num n)))
+		(define WORD #x8000000d)
+
+		(define opens-is #"lz_world U Y C L h m z /\ lz_cont Y C h x (pr lm_kRun mz) -> skr_run I T P X h m (lz_anys3 x z z) J B")
+		(def F lz_opensWell ((I T P X U Y C L J B class) (dummy h m z x set)) wff (str "A. h A. m A. z A. x (" opens-is ")"))
+		(define opens "lz_opensWell I T P X U Y C L J B")
+		(theorem F lzdOpensE ((I T P X U Y C L J B class) (bound h m z x set)) (str opens " -> (" opens-is ")") (all-of '(h m z x) 'Lid))
+		(define (opens-at h m z x) (str "(lz_world U Y C L " h " " m " " z " /\\ lz_cont Y C " h " " x " (pr lm_kRun mz) -> skr_run I T P X " h " " m " (lz_anys3 " x " " z " " z ") J B)"))
+		(theorem F lzdOpensC ((I T P X U Y C L J B H M Z W H1 M1 Z1 W1 class))
+			(str #"(H = H1 /\ M = M1) /\ (Z = Z1 /\ W = W1) -> (" (opens-at "H" "M" "Z" "W") " <-> " (opens-at "H1" "M1" "Z1" "W1") ")") (proof (by congr)))
+		(theorem F lzdOpensAt ((I T P X U Y C L J B W class) (h m z set) (bound h1 m1 z1 x1 set) (hW #"xSet W")) (str opens " -> " (opens-at "h" "m" "z" "W"))
+			(wits `((h1 ,V) (m1 ,V) (z1 ,V) (x1 hW))
+				`(mpbid (Lsyl lzdOpensC (iand (iand ,(at 4 1) ,(at 4 2)) (iand ,(at 4 3) ,(at 4 4)))) (Lsyl (!! lzdOpensE h1 m1 z1 x1) ,(up 4)))))
+		(theorem F lzdEndHere ((C class) (bound q set)) #"lz_codesOf C -> lz_code C lz_atEnd (yo_ofCode lz_types3 lz_finishBlock)"
+			`(Lsyl (!! lzCodeAt q ,(num 5)) (!! lzEndHere q)))
+		(theorem F lzdEnd ((C class)) #"lz_codesOf C -> lz_code C lz_atEnd (yo_ofCode lz_types3 lz_finishBlock)" (named '(!! lzdEndHere q1)))
+		(theorem F lzdStops ((I T P X B G class) (h m set))
+			#"lz_stopsWell I T P X B -> skr_run I T P X h m (yb_args G (sxd_from1 mz)) lzb_1 B"
+			(named `(mpbird (La1i (ax_mp skxNoArgs skxEnvC)) (Lsyl lzrGivesUp (iand (La1i ,V) (Lsyl lzrStops (iand (La1i ,V) Lid)))))))
+
+		# -- Block 4: `o` becomes the runner in front of the end `x`
+
+		(define fixed (str #"((lz_hasRuntime P /\ lz_codesOf C) /\ (skv_is P E (pr lz_types3 J) /\ " opens "))"))
+		(define (env-text names) (str "(sxd_from1 " (foldr (λ (n r) (str "(sxd_cons (pr yo_any " n ") " r ")")) "(sxd_cons (pr (yb_code lz_types3) E) mz)" names) ")"))
+		(define (there i j p) `(Lsyl skv_there (iand (La1i ,(ne i j)) ,p)))
+		(define (here i set) `(La1i (ax_mp (iani ,(num i) ,set) skv_here)))
+		(define (rt d) (pth (up d) 'anl 'anl 'anl))
+		(define (codes d) (pth (up d) 'anl 'anl 'anr))
+		(define (st d) `(iand (La1i ,V) ,(snd (at d 1))))
+		(define frame4 (str fixed #" /\ ((lz_world U Y C L k m z /\ yo_makes k u2 u8 o j) /\ lz_cont Y C k W mz) -> skr_run I T P X j m " (env-text '("(yo_ofObj o)" "W" "z")) " lzb_4 B"))
+		(theorem F lzdRunner ((I T P X U Y C L E J B W class) (k m z o j set) (bound h1 h2 h3 d d1 e a h4 m4 z4 x4 set) (hW #"xSet W") (hE #"xSet E") (hJ #"xSet J")) frame4
+			(let ((env (enter (list object (cons ANY '(La1i hW)) any entry))) (code (code-set 31)))
+				`(skr_sets ,(run-consts (list 0 1 WORD) (body-of 4) env 'anr (λ (env k)
+					(do-tag k env 1 5 7 WORD `(Lsyl lzMakingNew (iand ,(pth 'anl 'anr 'anl 'anr) ,(lit 2))) (λ (k)
+						(code-lets 31 k env (st 2) (rt 2) (λ (env k)
+							(do-slot 'h2 k env 1 5 0 2 9 code (fst (fst (at 2 2))) (λ (k)
+								(do-slot 'h3 k env 1 6 1 2 2 'hW (at 3 3) (λ (k)
+									(let ((made (at 4 4)) (first (there 0 1 (here 0 code))) (args (caddr k)))
+										(note (in-order 2 (list (cons 0 code) (cons 1 'hW)) (pth (up 4) 'anr 'anl 'anl) made (snd (at 4 2)))
+											`(skr_jumpInd hE ,(num 4) ,(set-of-args args) ,THREE hJ (Lsyl skv_okFrom ,(args-ok env args))
+												,(from1 'skv_argsFrom (args-are env args)) ,(from1 'skv_typesFrom (types-are (list object any any)))
+												,(look env 4) ,(pth (up 5) 'anl 'anr 'anl)
+												(Lmpd
+													(iand ,(fst 'anr) (Lsyl (lz_runIs ,OBJ ,(num 0)) (iand
+														(iand (Lsyl lzRunnerWord (iand ,(at 5 4) ,(snd (fst (at 5 2)))))
+															,(is-code 31 2 (at 5 4) first 'lz_runHere (codes 5)))
+														(Lsyl (!! lzContInX a e hW) (iand
+															(Lsyl lz_objectSlot (iand (Lsyl anr ,(at 5 4)) (iand (La1i ,(bkM-lt 1 2)) ,(here 1 'hW))))
+															(Lmpd ,(pth (up 5) 'anr 'anr) (Lsyl lz_contKeep ,(snd 'anr))))))))
+													(Lsyl (!! lzdOpensAt h4 m4 z4 x4 ,OBJ) ,(pth (up 5) 'anl 'anr 'anr)))))))))))))))))))
+		(theorem F lzdBlock4 ((I T P X U Y C L E J B W class) (k m z o j set) (hW #"xSet W") (hE #"xSet E") (hJ #"xSet J")) frame4 (named '(!! lzdRunner h1 h2 h3 d d1 e a h4 m4 z4 x4 hW hE hJ)))
+
+		# -- Block 3: `o` becomes the end
+
+		(define frame3 (str "(" fixed #" /\ lz_stopsWell I T P X B) /\ (lz_world U Y C L k m z /\ yo_makes k u1 u8 o j) -> skr_run I T P X j m " (env-text '("(yo_ofObj o)" "z")) " lzb_3 B"))
+		(theorem F lzdEnds ((I T P X U Y C L E J B class) (k m z o j set) (bound h1 h2 d d1 e o1 j1 set) (hE #"xSet E") (hJ #"xSet J")) frame3
+			(let ((env (enter (list object any entry))) (code (code-set 5)) (rt (λ (d) (pth (up d) 'anl 'anl 'anl 'anl))) (codes (λ (d) (pth (up d) 'anl 'anl 'anl 'anr))))
+				`(skr_sets ,(run-consts (list 0 2 8 WORD) (body-of 3) env 'anr (λ (env k)
+					(do-tag k env 1 4 7 WORD `(Lsyl lzMakingNew (iand ,(pth 'anl 'anr 'anr) ,(lit 1))) (λ (k)
+						(code-lets 5 k env (st 2) (rt 2) (λ (env k)
+							(do-slot 'h2 k env 1 4 0 1 9 code (fst (fst (at 2 2))) (λ (k)
+								(note (in-order 1 (list (cons 0 code)) (pth (up 3) 'anr 'anl) (at 3 3) (snd (at 3 2)))
+									(run-make 'o1 'j1 k env (num 2) (num 8) (list object any entry) (set-of-body (body-of 4)) (has 4 (rt 4)) (has 1 (rt 4))
+										`(Lsyl lzdStops ,(pth (up 4) 'anl 'anr))
+										`(Lsyl (lzdBlock4 ,OBJ hE hJ) (iand ,(pth (up 5) 'anl 'anl) (iand (iand ,(fst (at 5 4)) anr)
+											(Lsyl (lz_endIs ,OBJ) (iand
+												(Lsyl lzRunnerWord (iand ,(at 5 3) ,(snd (fst (at 5 2)))))
+												,(is-code 5 1 (at 5 3) (here 0 code) 'lzdEnd (codes 5))))))))))))))))))))
+		(theorem F lzdBlock3 ((I T P X U Y C L E J B class) (k m z o j set) (hE #"xSet E") (hJ #"xSet J")) frame3 (named '(!! lzdEnds h1 h2 d d1 e o1 j1 hE hJ)))
+
+		# -- Block 2 and the jump to it
+
+		(define frame2 (str "(" fixed #" /\ lz_stopsWell I T P X B) /\ lz_world U Y C L k m z -> skr_run I T P X k m " (env-text '("z")) " lzb_2 B"))
+		(theorem F lzdMakes ((I T P X U Y C L E J B class) (k m z set) (bound o1 j1 set) (hE #"xSet E") (hJ #"xSet J")) frame2
+			(let ((env (enter (list any entry))) (rt (pth (up 1) 'anl 'anl 'anl 'anl)))
+				`(skr_sets ,(run-consts (list 1 8) (body-of 2) env 'anr (λ (env k)
+					(run-make 'o1 'j1 k env (num 1) (num 8) (list any entry) (set-of-body (body-of 3)) (has 3 rt) (has 1 rt)
+						`(Lsyl lzdStops ,(pth (up 1) 'anl 'anr))
+						`(Lsyl (lzdBlock3 hE hJ) (iand ,(pth (up 2) 'anl) (iand ,(pth (up 2) 'anr) anr)))))))))
+		(theorem F lzdBlock2 ((I T P X U Y C L E J B class) (k m z set) (hE #"xSet E") (hJ #"xSet J")) frame2 (named '(!! lzdMakes o1 j1 hE hJ)))
+		(theorem F lzdEntry ((I T P X U Y C L E J B class) (h m g z set) (hE #"xSet E") (hJ #"xSet J"))
+			(str "(" fixed #" /\ lz_stopsWell I T P X B) /\ (lz_world U Y C L h m z /\ skv_is g u2 (pr yo_any z)) -> skr_run I T P X h m g (lz_callEntry E) B")
+			(let ((env (list (list 3 `(La1i ,(pS CODE 'hE)) #t) (list 2 (pth 'anl 'anr 'anr) #f))))
+				`(skr_sets (skr_let ,(num 3) ,(pS (num 0) (num 1) 'hE) ,(pS (num 8) (num 2) (set-of-args '(2 3)))
+					(iand (Lsyl (skv_opAddr hE ,THREE hJ) (iand (iand (La1i ,V) (La1i ,V)) ,(pth 'anl 'anl 'anl 'anr 'anl))) (La1i (xPairNe ,CODE)))
+					,(run-jump 2 env '(2 3) (list any entry) (set-of-types (list ANY CODE)) (set-of-body (body-of 2)) (has 2 (pth 'anl 'anl 'anl 'anl 'anl))
+						`(Lsyl (lzdBlock2 hE hJ) (iand ,(pth 'anl 'anl) ,(pth 'anl 'anr 'anl))))))))
+		(define launched (str "(" fixed #" /\ lz_stopsWell I T P X B) -> lz_entersWell I T P X U Y C L E B"))
+		(theorem F lzdEntersI ((I T P X U Y C L E B class) (bound h m g z set))
+			#"A. h A. m A. g A. z (lz_world U Y C L h m z /\ skv_is g u2 (pr yo_any z) -> skr_run I T P X h m g (lz_callEntry E) B) -> lz_entersWell I T P X U Y C L E B" 'Lid)
+		(theorem F lzdLaunches ((I T P X U Y C L E J B class) (bound h m g z set) (hE #"xSet E") (hJ #"xSet J")) launched
+			`(Lsyl (!! lzdEntersI h m g z) ,(foldr (λ (x p) `(!! iald ,x ,p)) '(exp (lzdEntry hE hJ)) '(h m g z))))
+		(theorem F pub lz_launches ((I T P X U Y C L E J B class) (hE #"xSet E") (hJ #"xSet J")) launched (named '(!! lzdLaunches h m g z hE hJ)))
+))

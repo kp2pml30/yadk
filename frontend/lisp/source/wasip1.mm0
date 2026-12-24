@@ -1,0 +1,30 @@
+import "linux.mm0";
+import "../../../model/wasm/wasm32/file.mm0";
+--| `linux.mm0` for WASIp1. The difference: a host may tell a program that a call failed, by an errno, which no event shows, with no
+--| transfer before it or after one with any result. `T` are the octets of `S` that the program was told of; the call that failed after
+--| them may have moved more
+def lw_fails (F S T G H: class) (.b .n .r: set): wff = $ H = G \/ E. b E. n E. r (
+  (lk_next S T b n /\ (linux_amd64_count n r \/ linux_amd64_error r)) /\ H = pr (linux_amd64_writeEvent F b r) G) $;
+def lw_tells (S G H: class) (.t .g: set): wff =
+  $ E. t E. g (lk_writes u2 S t G g /\ (t = S /\ H = g \/ lw_fails u2 S t g H)) $;
+def lw_readFails (G H: class) (.n .r .d: set): wff = $ H = G \/ E. n E. r E. d (
+  (paLT mz n /\ (linux_amd64_count n r /\ bytes_seq d r \/ linux_amd64_error r /\ d = mz)) /\ H = pr (linux_amd64_readEvent mz n r d) G) $;
+--| The history `G` goes on to `H` by the calls that stand for the event `E`, as `lk_event`: `proc_exit` with 0, 1 or 2 at the ends. A
+--| trap, and a return from `_start`, stand for none
+def lw_event (E G H: class) (.n .m .s .t .g .r: set): wff = $
+  E = lm_ok /\ H = pr (linux_amd64_exitEvent mz) G \/
+  E. m E. g ((E = lm_err m /\ lw_tells (lk_said m) G g) /\ H = pr (linux_amd64_exitEvent u1) g) \/
+  E. n E. m E. g ((E = lm_gaveUp /\ (bytes_seq m n /\ lw_tells m G g)) /\ H = pr (linux_amd64_exitEvent u2) g) \/
+  E. s E. t E. g ((E = lm_out s t /\ lk_writes u1 s t G g) /\ (t = s /\ H = g \/ ~ t = s /\ lw_fails u1 s t g H)) \/
+  E. s E. n E. r ((E = lm_in s /\ H = pr (linux_amd64_readEvent mz n r s) G) /\
+    (io_moved n r /\ bytes_seq s r \/ paLT mz n /\ (r = mz /\ s = mz))) \/
+  E = lm_inFailed /\ lw_readFails G H $;
+--| The histories on WASIp1 of a program with the histories `H`: also those that end within the calls of an event
+def lw_step (.x .y .h .g .e .k: set): class =
+  $ relationClass x y (E. h E. g E. e E. k ((x = pr h g /\ y = pr (pr e h) k) /\ lw_event e g k)) $;
+def lm_wasip1 (H: class) (.x .y .h .g .k: set): class = $ {g | E. x E. y E. h E. k (
+  ((x = pr mz mz /\ y = pr h k) /\ (h ec. H /\ io_chain x lw_step y)) /\ io_chain g io_adds k)} $;
+--| `lm_correct` for a compiler `K` to WASM files: the file is valid, and what it does on a WASIp1 host is allowed for the text. It may
+--| give up, stop or run on in silence at any time: `memory.grow` may fail, and an engine may run out of stack at a call
+def lm_wasmCorrect (K: class) (.i .o .p: set): wff = $ A. i A. o (pr i o e. K -> E. p (
+  lm_text i p /\ refines (wasm_traces o) (lm_wasip1 (lm_limited lp_table lp_operations p)))) $;

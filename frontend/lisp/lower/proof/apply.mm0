@@ -1,0 +1,9 @@
+import "callees.mm0";
+import "leaves.mm0";
+--| The block `apply`: from a call of the value `v` with the list `a` and the continuation `c`, the program goes on as the dialect `W`.
+--| Its start is a state of the relation, so it matters that the program leaves it
+theorem lz_apply (U I T P Y C L Q O W: class) (h j m z f x k v a c: set):
+  $ ((lz_ready U I T P Y C L (ll_step Q O W) /\ lz_refuses U I T P Y C L (ll_step Q O W) lzb_50) /\
+      ((lz_entered C W /\ pr u1 lm_nil e. L) /\ (lz_prims U I T P Y C L /\ lz_bodies U I T P Y C L W))) /\
+      ((lz_world U Y C L h m z /\ lz_newArgs Y C h j x a) /\ (lz_rep Y C h f v /\ lz_cont Y C h k c)) ->
+    lz_leaves U I T P Y C L j m (lz_anys4 f x k z) lzb_6 (lm_ap v a c) $;

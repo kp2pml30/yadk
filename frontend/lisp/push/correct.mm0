@@ -1,0 +1,20 @@
+import "reads.mm0";
+import "codes.mm0";
+import "simulates.mm0";
+import "export/text.mm0";
+import "../source/one-program.mm0";
+import "../../../backend/amd64-bootstrap/proof/sx/oct.mm0";
+--| The pushing is correct: from the text of a program to a program of the dialect. What it gives for the forms `D` does only what
+--| the program that they are does
+theorem lph_push (D Q: class) {p: set}: $ sx_isLDatum D -> lps_push D = sx_Some Q ->
+  sx_isList sxt_LBlock Q /\ E. p (lt_forms (lpd_datum D) p /\
+    refines (ll_traces lp_table lp_operations (lpd_prog Q)) (lm_limited lp_table lp_operations p)) $;
+--| A text that the pushing takes is a program, the only one by `lm_textOnce`, and the output does only what this program does.
+--| `I` is a list of octets
+theorem lph_correct (I Q: class) {p: set}: $ sx_isList abs_byte I -> lps_text I = sx_Some Q ->
+  E. p (lm_text (sxd_bytes I) p /\
+    refines (ll_traces lp_table lp_operations (lpd_prog Q)) (lm_limited lp_table lp_operations p)) $;
+--| The histories of the program that the text `B` is
+def lm_textTraces (Q A B: class) (.h .p: set): class = $ {h | E. p (lm_text B p /\ h ec. lm_limited Q A p)} $;
+theorem lph_refines (I Q: class): $ sx_isList abs_byte I -> lps_text I = sx_Some Q ->
+  refines (ll_traces lp_table lp_operations (lpd_prog Q)) (lm_textTraces lp_table lp_operations (sxd_bytes I)) $;

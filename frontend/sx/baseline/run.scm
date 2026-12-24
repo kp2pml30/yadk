@@ -1,7 +1,8 @@
 # YAIR with objects run on the host, a test tool: 1 run of the machine of model/yair/object/machine.mm0
 #   (yo-run P IN CHUNK ROOM FAIL)  of a `(List OBlock)`, IN the octets of stdin. A read or a write moves at most CHUNK octets, the
 #                                  ref_new number ROOM + 1 has no memory, the system call number FAIL, from 1 on, fails (0: none).
-#                                  Gives (EXIT OUT STATS), STATS an ff: `steps`, `blocks`, `new` and `octets` of all objects
+#                                  Gives (EXIT OUT STATS), STATS an ff: `steps`, `blocks`, `new`, `octets` of all objects, and `err`,
+#                                  the octets on stderr
 # A state without a step is an error: so a test sees each op whose obligation is false and each block entered with other types
 
 (define-library (frontend sx baseline run)
@@ -76,7 +77,8 @@
 					((oLoad)
 						(let ((k (cadr f)) (o (object h g (caddr f))) (i (word g (cadddr f) 64)))
 							(if (and (memv k '(1 8)) (<= (+ i k) (cadddr o))) (bits (* 8 k) (little k (λ (j) (get (cadr o) (+ i j) 0)))) (stuck f "octet" i))))
-					(else (if (eq? f 'oEmpty) (cons 'oAny 0) #false))))
+					((oEmpty) (cons 'oAny 0))
+					(else #false)))
 			# --The run: objects H by number, NEXT the next one; memory M, mapped below TOP; S counts
 			(let loop ((h (put empty 0 nothing)) (next 1) (m empty) (low bound) (top bound) (g empty) (k (cadr (get blocks 0 #false)))
 					(in in) (calls 0) (out '()) (steps 0) (entered 0) (size 0))
@@ -122,7 +124,7 @@
 											(mapped a n)
 											(if (= n 0) (stuck "0 octets asked"))
 											(cond
-												((not (= fd (if (eq? (car f) 'bRead) 0 1))) (stuck "file" fd))
+												((not (memv fd (if (eq? (car f) 'bRead) '(0) '(1 2)))) (stuck "file" fd))
 												((= calls fail) (on (bits 64 error-word) h m top in calls out))
 												((eq? (car f) 'bRead)
 													(let read ((r 0) (m m) (in in))
@@ -130,7 +132,7 @@
 															(read (+ r 1) (put m (cell (+ a r)) (car in)) (cdr in)))))
 												(else
 													(let ((r (min n chunk)))
-														(on (bits 64 r) h m top in calls (fold (λ (out j) (cons (get m (cell (+ a j)) 0) out)) out (iota 0 1 r))))))))
+														(on (bits 64 r) h m top in calls (fold (λ (out j) (cons (+ (get m (cell (+ a j)) 0) (if (= fd 2) 256 0)) out)) out (iota 0 1 r))))))))
 									(else (stuck "op" f))))))
 					((oBranch) (loop h next m low top g (if (= 1 (word g (cadr k) 1)) (caddr k) (cadddr k)) in calls out (+ steps 1) entered size))
 					((oJump) (jump k))
@@ -149,6 +151,7 @@
 								(small (goto h next (cadddr k) vs size))
 								(else (goto (put h o (list empty empty r b)) (+ next 1) (cadddr k) vs (+ size (* 8 (+ 1 r (quotient (+ b 7) 8)))))))))
 					((oExit)
-						(list (word g (cadr k) 64) (reverse out)
-							(list->ff (list (cons 'steps steps) (cons 'blocks entered) (cons 'new (- next 1)) (cons 'octets size)))))
+						(list (word g (cadr k) 64) (filter (λ (c) (< c 256)) (reverse out))
+							(list->ff (list (cons 'steps steps) (cons 'blocks entered) (cons 'new (- next 1)) (cons 'octets size)
+								(cons 'err (map (λ (c) (- c 256)) (filter (λ (c) (>= c 256)) (reverse out))))))))
 					(else (stuck "term" k)))))))

@@ -1,0 +1,4 @@
+import "errors.mm0";
+--| A program of the dialect that is good for the expression `E` does only what `E` does
+theorem lpg_refines (P: class) (e: set): $ lpg_program P e ->
+  refines (ll_traces lp_table lp_operations P) (lm_limited lp_table lp_operations e) $;

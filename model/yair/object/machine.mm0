@@ -1,6 +1,6 @@
 import "../bottom/machine.mm0";
---| YAIR with objects (docs/spec/yair/core.yamd, ref.yamd) over `int`, `mem_raw` and `linux_amd64`, with 1 thread. Values are those of
---| `value.mm0`, but the content of a `code` value is the name of its block: no op here gives its word
+--| YAIR with objects (docs/spec/yair/core.yamd, ref.yamd) over `int`, `mem_raw`, `linux_amd64` and `wasip1`, with 1 thread. Values are
+--| those of `value.mm0`, but the content of a `code` value is the name of its block: no op here gives its word
 def yo_any: class = $ pr u2 mz $;
 --| The contents of an `any`: the `code` value of block `B` with parameter types `S`; object `O`
 def yo_ofCode (S B: class): class = $ pr mz (pr S B) $;
@@ -58,7 +58,7 @@ def yo_objectOp (H F G V H2: class) (.a .o .k .r .b .s .d .i .p .c .x .n .e: set
 def yo_op (P F H M G V H2 M2 E: class) (.n .x: set): wff = $
   (yo_valueOp P H F G V \/ E. n E. x (F = yb_const n x /\ (yb_bits n x /\ V = pr (yb_bv n) x)) \/ yb_int F G V) /\ (H2 = H /\ (M2 = M /\ E = mz)) \/
   yo_objectOp H F G V H2 /\ (M2 = M /\ E = mz) \/
-  (mem_raw_op F G M V M2 /\ E = mz \/ linux_amd64_op F G M V M2 E) /\ H2 = H $;
+  (mem_raw_op F G M V M2 /\ E = mz \/ (linux_amd64_op F G M V M2 E \/ wasip1_op F G M V M2 E)) /\ H2 = H $;
 --| ref_new (YR9.1) of `R` slots and `B` octets, words: to block `J` with the object at position 1 and the arguments `A` from
 --| 2 on, or to block `C` with the arguments `D`
 def yo_new (R B J A C D: class): class = $ pr (Tb0 (Tb0 (Tb1 u1))) (pr R (pr B (pr (pr J A) (pr C D)))) $;

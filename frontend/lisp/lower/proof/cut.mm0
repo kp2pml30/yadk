@@ -1,0 +1,20 @@
+import "within.mm0";
+import "blocks.mm0";
+--| A new object ends a block: the rest of the body is a block of its own, with the new object, `rt` and the names below `N`, whose types
+--| are `S`. `A` hands these names on
+def lz_handed (A N: class) (.x .w: set): wff = $ A. x A. w (pr x w e. A <-> paLT x N /\ w = lz_free x) $;
+def lz_pairs (S: class) (.x .p .q: set): wff = $ A. x (x ec. S -> E. p E. q x = pr p q) $;
+theorem lz_pairsSet (S N T: class): $ lz_pairs (yb_set S N T) $;
+def lz_cutArgs (A: class): class = $ sxd_from1 (sxd_from1 (sxd_cons u2 A)) $;
+def lz_cutTypes (S: class): class = $ sxd_from1 (sxd_cons yo_any (sxd_cons yo_any S)) $;
+--| The new object of `R` slots and 8 octets goes to the block `L` with the body `J`. There the environment `f` has it at 1 and all others
+--| where they were
+theorem lz_cutRun (Q: wff) (I T P X H M G N R L A S J Z B: class) {o i f: set} (hG: $ xSet G $) (hR: $ xSet R $) (hL: $ xSet L $) (hA: $ xSet A $)
+  (hS: $ xSet S $) (hJ: $ xSet J $) (hZ: $ xSet Z $)
+  (is: $ Q -> (lz_typed S G N /\ skv_is G u2 (pr yo_any Z)) /\ (pNat N /\ yb_bits u40 R) $) (hand: $ Q -> lz_handed A N /\ lz_pairs S $)
+  (at: $ Q -> skv_is P L (pr (lz_cutTypes S) J) /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1) $)
+  (go: $ Q /\ (yo_makes H R u8 o i /\ ((skv_is f u1 (pr yo_any (yo_ofObj o)) /\ skv_is f u2 (pr yo_any Z)) /\ lz_keeps G f N)) ->
+    skr_run I T P X i M f J B $)
+  (no: $ Q -> skr_run I T P X H M (sxd_from1 mz) lzb_1 B $):
+  $ Q -> skr_run I T P X H M G (yb_let (lz_free N) (yb_const u40 R) (yb_let (ms (lz_free N)) (yb_const u40 u8)
+    (yo_new (lz_free N) (ms (lz_free N)) L (lz_cutArgs A) u1 (sxd_from1 mz)))) B $;

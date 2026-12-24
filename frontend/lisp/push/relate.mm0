@@ -1,0 +1,33 @@
+import "dec.mm0";
+import "../source/binds.mm0";
+--| What a value of the dialect is in the machine of the meaning, for a program with the lambdas `M`: a map from the block of a lambda
+--| to `<N, <Q, <E, S>>>`, the `ll_count` of its parameters, these, its body and the scope around it. A scope is a list of frames, the
+--| innermost first: of a call, whose values `Q` binds, or of a group, `R` in the dialect and `T` in the machine
+def lpr_only (M B U: class) (.w: set): wff = $ A. w (pr B w e. M <-> w = U) $;
+def lpr_lambda (N Q E S: class): class = $ pr N (pr Q (pr E S)) $;
+def lpr_args (Q S: class): class = $ pr (pr mz Q) S $;
+def lpr_group (R T S: class): class = $ pr (pr u1 (pr R T)) S $;
+--| All but pairs, typed values and procedures stand for themselves; of procedures the primitives do
+def lpr_holds (V: class) (.a .b: set): wff = $ E. a E. b (V = lm_pair a b \/ V = lp_typed a b) $;
+def lpr_plain (V: class) (.n: set): wff = $ ~ lpr_holds V /\ (lp_isProc V -> E. n V = lm_prim n) $;
+--| The value `V` is `W`; the environment `G` of the scope `S` is `H`
+def lpr_isV (V W: class): class = $ pr mz (pr V W) $;
+def lpr_isG (S G H: class): class = $ pr u1 (pr (pr S G) H) $;
+def lpr_rule (M: class) (.i .y .a .b .c .d .e .g .h .j .n .q .r .s .t: set): class = $ relationClass i y (
+  E. a (lpr_plain a /\ y = lpr_isV a a) \/
+  E. a E. b E. c E. d ((lpr_isV a c e. i /\ lpr_isV b d e. i) /\ y = lpr_isV (lm_pair a b) (lm_pair c d)) \/
+  E. n E. b E. d (lpr_isV b d e. i /\ y = lpr_isV (lp_typed (lp_sym n) b) (lp_typed (lp_sym n) d)) \/
+  E. n E. b E. g E. q E. e E. s E. h ((lpr_only M b (lpr_lambda n q e s) /\ lpr_isG s g h e. i) /\
+    y = lpr_isV (lm_clo n b mz g) (lm_clo q e mz h)) \/
+  E. n E. b E. r E. g E. q E. e E. t E. s E. h (((lpr_only M b (lpr_lambda n q e (lpr_group r t s)) /\ ~ r = mz) /\ lpr_isG s g h e. i) /\
+    y = lpr_isV (lm_clo n b r g) (lm_clo q e t h)) \/
+  y = lpr_isG mz lm_nil mz \/
+  E. q E. s E. a E. c E. g E. h E. j (((lpr_isV a c e. i /\ lpr_isG s g h e. i) /\ lm_binds q c h j) /\
+    y = lpr_isG (lpr_args q s) (lm_pair (ll_args a) g) j) \/
+  E. r E. t E. s E. g E. h E. j ((lpr_isG s g h e. i /\ j = lm_recEnv t h) /\
+    y = lpr_isG (lpr_group r t s) (lm_pair (ll_group r) g) j)) $;
+def lpr_value (M V W: class): wff = $ sx_ind (lpr_rule M) (lpr_isV V W) $;
+def lpr_env (M S G H: class): wff = $ sx_ind (lpr_rule M) (lpr_isG S G H) $;
+--| Equal values of the dialect are equal in the machine, so that `eq?` may say so
+theorem lpr_valueOnce (M: class) (v w z: set): $ lpr_value M v w /\ lpr_value M v z -> w = z $;
+theorem lpr_envOnce (M: class) (s g h j: set): $ lpr_env M s g h /\ lpr_env M s g j -> h = j $;

@@ -1,14 +1,24 @@
 import "one-run.mm0";
+import "rows.mm0";
 import "one-program.mm0";
---| `eq?` and `eqv?` are free on equal values that are neither small nor, for `eqv?`, numbers. No state of a run from `x` asks them so
-def lm_asksWell (S: class) (.x .k: set): wff = $ A. x A. k (
-  (S = lm_ap (lm_prim lp_eq) (lp_two x x) k -> lp_small x) /\
-  (S = lm_ap (lm_prim lp_eqv) (lp_two x x) k -> lp_small x \/ lp_isNum x)) $;
-def lm_allAskWell (x .y .s .h: set): wff = $ A. y A. s A. h (lm_gets lp_table x y /\ y = pr s h -> lm_asksWell s) $;
---| For a program that is a text this is all that `lm_allClear` needs. `x` is its start, with any history `h`
-theorem lm_textClear (i p x h: set):
-  $ lm_text i p /\ x = pr (lm_ev p (yb_set mz mz lp_sys) mz) h -> lm_allAskWell x -> lm_allClear lp_table x $;
---| A program that asks `eq?` about equal values and meets both: `(eq? '() '())`
-def lmc_eq: class =
-  $ lm_call (lm_arg (lm_const (lm_prim lp_eq)) (lm_arg (lm_const lm_nil) (lm_arg (lm_const lm_nil) lm_end))) $;
-theorem lmc_eqClear (x h: set): $ x = pr (lm_ev lmc_eq (yb_set mz mz lp_sys) mz) h -> lm_allAskWell x /\ lm_allClear lp_table x $;
+--| The primitives have 1 answer each, and the operations only what the platform chooses
+theorem lm_tablesClear: $ lm_clearTable lp_table /\ lm_clearTable lp_operations $;
+--| In a run of a program that is a text each name has at most 1 value. `x` is its start, with any history `h`
+def lm_textStart (P H X: class): wff = $ X = pr (lm_ev P mz (pr lm_kRun mz)) H $;
+theorem lm_textClear (i p x h: set): $ lm_text i p /\ lm_textStart p h x -> lm_allClear lp_table lp_operations x $;
+--| So 2 runs of a text on this machine differ only by what the platform does, by the message of an error and by giving up. This is
+--| about the machine, which evaluates in a fixed order, not about the language
+theorem lm_textRuns (i p x y z h: set): $ lm_text i p /\ lm_textStart p h x ->
+  lm_gets lp_table lp_operations x y /\ lm_gets lp_table lp_operations x z -> lm_oneRun lp_table lp_operations x y z $;
+theorem lm_textEnds (i p x y z h j k: set): $ lm_text i p /\ lm_textStart p h x ->
+  lm_gets lp_table lp_operations x y /\ lm_gets lp_table lp_operations x z ->
+  y = pr mz j /\ z = pr mz k -> j = k \/ lm_part lp_table lp_operations x y z $;
+--| In the history `J`, `A` is the next event after the history `H`. `lm_well`: no event of `J` is an error or giving up.
+--| `lm_answersAlike`: where `J` and `K` agree so far, the platform read the same octets for both and took as many of a write
+def lm_did (H A: class) (j .x: set): wff = $ E. x (x = pr A H /\ io_chain x io_adds j) $;
+def lm_well (j .e .m: set): wff = $ ~ E. e (io_has j e /\ (e = lm_gaveUp \/ E. m e = lm_err m)) $;
+def lm_answersAlike (j k .h .a .b: set): wff = $ A. h A. a A. b ((lm_did h a j /\ lm_did h b k) /\ lm_alike a b -> a = b) $;
+--| 2 runs of a text to the end, for which the platform does the same, without an error or giving up, have the same history
+theorem lm_textSame (i p x y z h j k: set): $ lm_text i p /\ lm_textStart p h x ->
+  lm_gets lp_table lp_operations x y /\ lm_gets lp_table lp_operations x z ->
+  y = pr mz j /\ z = pr mz k -> (lm_well j /\ lm_well k) /\ lm_answersAlike j k -> j = k $;

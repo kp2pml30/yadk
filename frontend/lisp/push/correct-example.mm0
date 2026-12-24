@@ -1,0 +1,31 @@
+import "correct.mm0";
+import "../../../bootstrap/sx/eval/lemmas.mm0";
+--| `(define main (typed (#quote pure) (#quote 0)))`
+def lph_main: class = $ sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0
+  (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B1 (sx_B1
+  (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0
+  (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))))
+  (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1
+  sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0
+  (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0
+  (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B1
+  (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0
+  (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))))
+  (sx_Cons (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1
+  sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1
+  sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1
+  (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B1
+  (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0
+  (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons
+  (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1
+  sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0
+  (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0
+  (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1
+  (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B1 (sx_B1
+  (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1
+  (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons
+  (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons
+  (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))
+  sx_Nil))))))))))))))))))))))))))))))))))))))))))))) $;
+--| The pushing takes it, so `lph_correct` speaks of a text
+theorem lph_example {q: set}: $ E. q lps_text lph_main = sx_Some q $;

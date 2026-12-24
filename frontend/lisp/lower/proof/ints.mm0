@@ -1,0 +1,9 @@
+import "small.mm0";
+import "../../source/primitives.mm0";
+--| `lp_diff V X C` says that `X` is the integer `V` plus `C`, which is how the runtime holds integers
+theorem lz_diffShift (Z A B C D: class): $ lp_diff Z A B /\ ((pNat C /\ pNat D) /\ pAdd A D = pAdd C B) -> lp_diff Z C D $;
+theorem lz_diffOnce (Y Z A B: class): $ lp_diff Y A B /\ lp_diff Z A B -> Y = Z $;
+theorem lz_diffSome (A B: class) {z: set}: $ pNat A /\ pNat B -> E. z lp_diff z A B $;
+--| The word of the integer `S - 2^30`, where it is a small value
+theorem lz_intSmall (Y V S R: class): $ lp_diff V S u40000000 /\ ((~ paLT S u20000000 /\ paLT S (pAdd u40000000 u20000000)) /\
+    (pNat R /\ paRem S u40000000 R)) -> lz_small Y V (pMul u2 R) $;

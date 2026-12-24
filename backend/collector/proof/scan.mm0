@@ -1,0 +1,31 @@
+import "copy.mm0";
+import "kept.mm0";
+--| A copy starts with nothing in the new half
+theorem cgc_start (U L C A I O P T E: class) {k: set}: $ cgc_rest U L C A I O P /\ cgc_halves U C O P T E ->
+  E. k (obl_space U T k /\ pAdd T k = E) -> cgc_inv U L C A I cgc_none O P T E T mz T T $;
+--| The next copy to be filled: its 2 words, where the object is, and what is to be swept
+theorem cgc_scanNext (U L C A I F O P T E S G: class) {v h q r c y s z: set}:
+  $ cgc_inv U L C A I F O P T E S mz S G /\ paLT S G ->
+  E. v E. h E. q E. r E. c E. y E. s E. z (((cgc_word U S v /\ cgc_word U (pAdd S u8) h) /\
+      ((cgc_hole I F S y h q r c z /\ cgc_fills z r) /\ pAdd (pAdd q (pMul u8 r)) u8 = v)) /\
+    ((pAdd S y = s /\ cgc_inv U L C A I F O P T E S y s G) /\ cgc_sweep U L A F q S z mz)) $;
+--| Where the slots are: in the old half and in the hole, and the word below octet 0 in it
+theorem cgc_holeAt (U L C A I F O P T E X Y S G H Q R K Z: class): $ cgc_inv U L C A I F O P T E X Y S G /\ cgc_hole I F X Y H Q R K Z ->
+  (((pNat Q /\ pNat R) /\ (pNat K /\ pAdd (pAdd (pMul u8 R) u8) K = Y)) /\ (~ paLT Q O /\ ~ paLT P (pAdd Q Y))) /\
+  (mem_raw_readable U Q Y /\ mem_raw_readable U X Y) $;
+--| Octets, `J` of them the same so far, by words
+theorem cgc_octetsNext (U Q D N J X U2: class): $ bytes_slice U Q J = bytes_slice U D J /\ ((pNat Q /\ pNat D) /\ (pNat N /\ pNat J)) ->
+  obl_clear Q N D N /\ ~ paLT N (pAdd J u8) -> cgc_word U (pAdd Q J) X /\ mem_raw_storeRel U (pAdd D J) u8 X U2 ->
+  bytes_slice U2 Q (pAdd J u8) = bytes_slice U2 D (pAdd J u8) $;
+--| The copy is whole
+theorem cgc_scanned (U L C A I F O P T E X Y S G H Q R K Z: class):
+  $ cgc_inv U L C A I F O P T E X Y S G /\ cgc_hole I F X Y H Q R K Z ->
+  (cgc_sent U L F X Z R /\ cgc_word U (pAdd X (pMul u8 R)) H) /\
+    bytes_slice U (pAdd (pAdd Q (pMul u8 R)) u8) K = bytes_slice U (pAdd (pAdd X (pMul u8 R)) u8) K ->
+  cgc_inv U L C A I F O P T E S mz S G $;
+--| All are: the store of the copies, which have their addresses for names
+theorem cgc_done (U L C A O P T E G: class) (h f: set) {i a: set}: $ cgc_inv U L C A h f O P T E G mz G G ->
+  E. i E. a (cgf_heap f h i /\ cgc_rest U L C a i T G) $;
+--| What a word stands for then
+theorem cgc_anyDone (L I F J B: class) (x y: set) {z: set}: $ cgf_heap F I J /\ cgc_addrs J B ->
+  obl_any L F x y -> E. z (cgf_any F x z /\ obl_any L B z y) $;

@@ -25,9 +25,8 @@ theorem obl_storeIn (N M W A K X N2: class): $ obl_split N M W /\ pNat A -> mem_
   obl_split N2 (seq_write M A (mem_raw_le K X) K) W $;
 theorem obl_forgetIn (N M W A K N2: class) {w: set}: $ obl_split N M W /\ pNat A -> mem_raw_writable M A K ->
   mem_raw_forgetRel N A K N2 -> E. w (mem_raw_forgetRel M A K (seq_write M A w K) /\ obl_split N2 (seq_write M A w K) W) $;
-theorem obl_readIn (N M W F A K R N2 E: class) {w: set}: $ obl_split N M W /\ pNat A -> mem_raw_writable M A K ->
-  linux_amd64_readRel N F A K R N2 E ->
-  E. w (linux_amd64_readRel M F A K R (seq_write M A w K) E /\ obl_split N2 (seq_write M A w K) W) $;
+theorem obl_fdWriteOut (N M W F A K R E: class): $ obl_split N M W /\ pNat A -> mem_raw_readable M A K ->
+  (wasip1_writeRel N F A K R E <-> wasip1_writeRel M F A K R E) $;
 theorem obl_writeOut (N M W F A K R E: class): $ obl_split N M W /\ pNat A -> mem_raw_readable M A K ->
   (linux_amd64_writeRel N F A K R E <-> linux_amd64_writeRel M F A K R E) $;
 theorem obl_mmapIn (N M W K R N2: class): $ obl_split N M W -> linux_amd64_mmapRel N K R N2 ->

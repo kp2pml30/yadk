@@ -1,0 +1,8 @@
+import "written.mm0";
+import "walk.mm0";
+--| The names that the pass writes for the variable `W` of the frame `X` of the environment `G` find it
+theorem lz_writtenFinds (U I T P R Y C L S X G W N K M: class) (hK: $ xSet K $):
+  $ (((sx_isNat X /\ sx_isNat G) /\ (sx_isNat W /\ sx_isNat N)) /\ sx_isOTerm M) /\
+      (yb_bits u40 (ms (natv W)) /\ lz_runs U I T P R Y C L (ms (natv N)) (yb_set S (natv N) yo_any) K (yod_term M)) ->
+    lz_finds U I T P R Y C L (natv N) S (lz_free (natv G)) (natv X) (natv W) K
+      (yod_term (s_lz_var X (s_lz_to G) W (s_lz_to N) (nat_inc (s_lz_to N)) M)) $;

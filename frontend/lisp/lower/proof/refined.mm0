@@ -1,0 +1,23 @@
+import "leaves.mm0";
+import "blocks.mm0";
+import "jumps.mm0";
+--| What is asked of the blocks `return` and `apply` of the runtime, where the program and the dialect meet
+def lz_returnsWell (U I T P Y C L: class) (.h .m .z .x .k .v .c: set): wff = $ A. h A. m A. z A. x A. k A. v A. c (
+  lz_world U Y C L h m z /\ (lz_rep Y C h x v /\ lz_cont Y C h k c) ->
+    lz_leaves U I T P Y C L h m (lz_anys3 x k z) lzb_26 (lm_rt (lm_one v) c)) $;
+def lz_appliesWell (U I T P Y C L: class) (.h .j .m .z .f .x .k .v .a .c: set): wff = $ A. h A. j A. m A. z A. f A. x A. k A. v A. a A. c (
+  (lz_world U Y C L h m z /\ lz_newArgs Y C h j x a) /\ (lz_rep Y C h f v /\ lz_cont Y C h k c) ->
+    lz_leaves U I T P Y C L j m (lz_anys4 f x k z) lzb_6 (lm_ap v a c)) $;
+def lz_meetsWell (U I T P Y C L: class): wff = $ lz_hasRuntime P /\ (lz_returnsWell U I T P Y C L /\ lz_appliesWell U I T P Y C L) $;
+--| So each state of the relation has a step, and all of them are safe
+theorem lz_simNext (U I T P Y C L: class) (a b: set):
+  $ lz_meetsWell U I T P Y C L -> pr a b e. lz_sim U P Y C L -> skr_next I T (yo_step P) (lz_sim U P Y C L) a b $;
+--| The start `A` of the program is safe with some start of the dialect, before any call
+def lz_beginsWell (U I T P Y C L A: class) (.a .b: set): wff = $
+  A. a (a ec. yo_start P <-> a = A) /\ E. b (b ec. I /\ skr_safe I T (yo_step P) (lz_sim U P Y C L) A b) $;
+theorem lz_refinesBy (U I T P Y C L A: class) (hA: $ xSet A $):
+  $ lz_meetsWell U I T P Y C L /\ lz_beginsWell U I T P Y C L A -> refines (yo_traces P) (traces I T) $;
+--| On Linux, for a machine `M` with events of the language
+theorem lz_linuxRefinesBy (U I M P Y C L A: class) (hA: $ xSet A $):
+  $ lz_meetsWell U (lz_callStart I) (lz_callStep lz_linuxCalls M) P Y C L /\ lz_beginsWell U (lz_callStart I) (lz_callStep lz_linuxCalls M) P Y C L A ->
+    refines (yo_traces P) (lm_linux (traces I M)) $;

@@ -1,0 +1,99 @@
+# The primitives of ../lower/runtime.yair on the machine of YAIR with objects, against the table `lp_table` as `model` here has it:
+# each one on values of every kind
+# Usage: primitives.scm DIR, where DIR/text.elf becomes a program that ends with the error `λ on Linux`
+(import (owl toplevel) (ya sys) (only (frontend lisp tests runtime) runtime) (frontend lisp tests by-hand))
+
+(define (octet-list? l) (if (pair? l) (and (integer? (car l)) (<= 0 (car l) 255) (octet-list? (cdr l))) (null? l)))
+(define (fits x) (if (<= -536870912 x 536870911) x 'gives-up))
+# `(gives . VALUE)`, `(says . LIST)`, `error` or `gives-up`
+(define (model p as)
+	(define (gives x) (cons 'gives x))
+	(define (sum x) (let ((y (fits x))) (if (eq? y 'gives-up) y (gives y))))
+	(define (one f) (if (= (length as) 1) (f (car as)) 'error))
+	(define (two f) (if (= (length as) 2) (f (car as) (cadr as)) 'error))
+	(define (part ok get) (one (λ (x) (if (ok x) (gives (get x)) 'error))))
+	(define (test ok) (one (λ (x) (gives (ok x)))))
+	(define (arith f) (two (λ (x y) (if (and (integer? x) (integer? y)) (f x y) 'error))))
+	(define (divided f) (arith (λ (x y) (cond ((= y 0) 'error) ((and (<= 0 x) (memv y '(2 256))) (gives (f x y))) (else 'gives-up)))))
+	(case p
+		((cons) (two (λ (x y) (gives (cons x y)))))
+		((car) (part pair? car))
+		((cdr) (part pair? cdr))
+		((null?) (test null?))
+		((pair?) (test pair?))
+		((eq?) (two (λ (x y) (gives (and (small? x) (small? y) (equal? x y))))))
+		((+) (arith (λ (x y) (sum (+ x y)))))
+		((-) (arith (λ (x y) (sum (- x y)))))
+		((*) (arith (λ (x y) 'gives-up)))
+		((quotient) (divided quotient))
+		((remainder) (divided remainder))
+		((=) (arith (λ (x y) (gives (= x y)))))
+		# `<` of ya-lisp holds of a negative integer below -2^24 and itself
+		((<) (arith (λ (x y) (gives (and (not (= x y)) (< x y))))))
+		((integer?) (test integer?))
+		((symbol?) (test symbol?))
+		((boolean?) (test boolean?))
+		((procedure?) (test prim?))
+		((bytes?) (test octets?))
+		((of-list) (part octet-list? octets))
+		((length) (part octets? (λ (x) (length (vector-ref x 1)))))
+		((at)
+			(two (λ (x y)
+				(if (and (octets? x) (integer? y) (<= 0 y) (< y (length (vector-ref x 1)))) (gives (list-ref (vector-ref x 1) y)) 'error))))
+		((typed?) (test typed?))
+		((type) (two (λ (x y) (if (symbol? x) (gives (typed x y)) 'error))))
+		((type-name) (part typed? (λ (x) (vector-ref x 1))))
+		((inner) (part typed? (λ (x) (vector-ref x 2))))
+		((error)
+			(one (λ (x) (if (and (typed? x) (eq? (vector-ref x 1) 'utf8) (octets? (vector-ref x 2))) (cons 'says (vector-ref (vector-ref x 2) 1)) 'error))))
+		(else (error "primitives: no model of" p))))
+
+# for all pairs of them
+(define few (list 0 2 -1 536870911 -536870912 '() #false 'a '(1 . a) (vector 'prim 1) (octets '(0 255 7)) (typed 'a 5)))
+(define (built-error l) (say (built (octets l))))
+
+(define (main sys)
+	(let ((run (runtime (sys-fs sys))))
+		(define (end p chunk room) (ends p '() chunk room 0))
+		(define (wrong e want got) (error "primitives: differs:" (list e 'wants want 'gets (list (car got) (bytes->string (caddr got))))))
+		(define (must e want ok) (let ((got (end (lowered run e) 4096 plenty))) (if (not (ok got)) (wrong e want got))))
+		(define (says l) (λ (got) (and (= (car got) 1) (equal? (caddr got) (said l)) (null? (cadr got)))))
+		(define fails (λ (got) (and (= (car got) 1) (starts? (string->bytes "error: ") (caddr got)))))
+		# E ends as WANT says, where 1 program looks at each part of the value
+		(define (check e want)
+			(cond
+				((eq? want 'error) (must e want fails))
+				((eq? want 'gives-up) (must e want (λ (got) (and (= (car got) 2) (null? (caddr got))))))
+				((eq? (car want) 'says) (must e want (says (cdr want))))
+				(else (for-each (λ (p) (must (say (list 'of-list (list 'cons (list 'if p 84 70) ''()))) want (says '(84)))) (probes e (cdr want))))))
+		(define (call p as) (check (cons p (map built as)) (model p as)))
+		(define names (map car numbers))
+		(for-each (λ (p) (call p '()) (call p '((1) 2)) (call p '(1 2 3)) (for-each (λ (x) (call p (list x))) values-of-each-kind)) names)
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) few)) few))
+			'(cons eq? + - * quotient remainder = < at type))
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(2 256 -2 -256 1 3 255 257)))
+				'(0 1 2 3 255 256 257 511 512 12345 65535 65536 536870655 536870656 536870910 536870911 -1 -2 -256)))
+			'(quotient remainder))
+		# lengths around the 8 octets of a word
+		(for-each
+			(λ (n) (let ((l (map (λ (i) (modulo (+ 250 i) 256)) (iota 0 1 n)))) (call 'of-list (list l)) (call 'error (list (typed 'utf8 (octets l))))))
+			'(1 7 8 9 15 16 17 40))
+		# short writes, and a buffer of 24 octets
+		(let* ((l (map (λ (i) (+ 65 (modulo i 26))) (iota 0 1 100))) (p (lowered run (built-error l))))
+			(for-each
+				(λ (c) (let ((got (end (car c) (cdr c) plenty))) (if (not ((says l) got)) (wrong 'long l got))))
+				(list (cons p 1) (cons p 7) (cons (replaced 65536 24 p) 4096) (cons (replaced 65536 24 p) 5))))
+		# more octets than a word can count, with 3 for 2^27 - 1
+		(for-each
+			(λ (c) (let ((got (end (replaced #x7ffffff 3 (lowered run (built-error (car c)))) 4096 plenty))) (if (not (= (car got) (cdr c))) (wrong 'count c got))))
+			'(((65 66 67) . 1) ((65 66 67 68) . 2)))
+		# no memory for each object in turn
+		(let* ((p (lowered run (built-error '(65 66)))) (new (cadddr (end p 4096 plenty))))
+			(for-each
+				(λ (room) (let ((got (end p 4096 room))) (if (not (= (car got) (if (< room new) 2 1))) (wrong 'room room got))))
+				(iota 0 1 (+ new 1))))
+		(write-file (sys-fs sys) (str (cadr (command-line sys)) "/text.elf") (elf (lowered run (built-error (string->bytes "λ on Linux")))))
+		(debug-print "primitives: " (length numbers) " on " (length values-of-each-kind) " values: OK")
+		0))

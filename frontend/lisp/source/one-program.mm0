@@ -1,6 +1,5 @@
 import "text.mm0";
 import "../../sx/text/unique.mm0";
 import "../../sx/source/example.mm0";
-import "../../../model/wasm/extended/sound/vals.mm0";
 --| A text is at most 1 program, so what is proved of 1 program of a text is proved of the text
 theorem lm_textOnce (I: class) (p q: set): $ lm_text I p /\ lm_text I q -> p = q $;

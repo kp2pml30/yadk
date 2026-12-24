@@ -15,7 +15,8 @@
 				'((yb_int2 4 #t) (yb_int1 4 #t) (yb_sub 2 #f) (yb_eq 2 #f) (yb_ltu 2 #f) (yb_zext 2 #f) (yb_trunc 2 #f) (yb_shl 2 #f)
 					(yb_lshr 2 #f) (yb_const 2 #f) (yb_addr 1 #f) (yb_code 1 #f) (code_ptr_word 1 #f) (code_ptr_code 2 #f)
 					(yb_blockAt 5 #t) (mem_raw_load 2 #f) (mem_raw_store 3 #f) (mem_raw_forget 2 #f) (mem_raw_forgetRel 4 #t)
-					(linux_amd64_read 3 #f) (linux_amd64_write 3 #f) (linux_amd64_mmap 1 #f) (wcel 2 #t) (paLT 2 #t) (pMul 2 #f))))
+					(linux_amd64_read 3 #f) (linux_amd64_write 3 #f) (linux_amd64_mmap 1 #f)
+					(wasip1_read 3 #f) (wasip1_write 3 #f) (wasip1_readRel 7 #t) (wasip1_writeRel 6 #t) (wcel 2 #t) (paLT 2 #t) (pMul 2 #f))))
 		(define m '(La1i mEqId))
 		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
 		(define (at d i) (if (= d i) 'anr (list 'Lsyl 'anr (up (- d i)))))
@@ -127,20 +128,35 @@
 					(iand ,(lf '(yb_at G b (yb_bv u40) x) 'anr 'anl) (iand ,(lf '(mem_raw_forgetRel M p x M2) 'anr 'anr) ,m))))))
 		# a call of read or write, R its own disjunct
 		(define (sys r)
-			(named `(orrd ,(wit* '(n1 c1 r1 f1 a1 x1 p1) (λ (lf eq)
+			(named `(orrd (orld ,(wit* '(n1 c1 r1 f1 a1 x1 p1) (λ (lf eq)
 				(ex '(n1 c1 r1)
 					`(iand (iand ,(lf '(yb_at G n (yb_bv u40) c) 'anl 'anr) ,(eq '(pr (yb_bv u40) r)))
 						(orld ,(ex '(f1 a1 x1 p1)
 							`(iand (iand ,(lf '(yb_at G f (yb_bv u40) x) 'anl 'anl 'anl) ,(lf '(yb_at G a (yb_bv u40) p) 'anl 'anl 'anr))
-								,(r lf eq)))))))))))
+								,(r lf eq))))))))))))
+		(define (read-by op rel) (λ (lf eq) `(orld (iand ,(eq op) ,(lf rel 'anr)))))
+		(define (write-by op rel) (λ (lf eq) `(orrd (iand ,(eq op) (iand ,(lf rel 'anr) ,m)))))
 		(theorem F pub abp_opRead ((P L G M M2 E class) (f a n x p c r set))
 			#"((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ linux_amd64_readRel M x p c r M2 E -> yb_op P L (linux_amd64_read f a n) G M (pr (yb_bv u40) r) M2 E"
-			(sys (λ (lf eq) `(orld (iand ,(eq '(linux_amd64_read f a n)) ,(lf '(linux_amd64_readRel M x p c r M2 E) 'anr))))))
+			(sys (read-by '(linux_amd64_read f a n) '(linux_amd64_readRel M x p c r M2 E))))
 		(theorem F pub abp_opWrite ((P L G M E class) (f a n x p c r set))
 			#"((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ linux_amd64_writeRel M x p c r E -> yb_op P L (linux_amd64_write f a n) G M (pr (yb_bv u40) r) M E"
-			(sys (λ (lf eq) `(orrd (iand ,(eq '(linux_amd64_write f a n)) (iand ,(lf '(linux_amd64_writeRel M x p c r E) 'anr) ,m))))))
+			(sys (write-by '(linux_amd64_write f a n) '(linux_amd64_writeRel M x p c r E))))
+		# a call of WASIp1, R its own disjunct
+		(define (fd r)
+			(named `(orrd (orrd ,(wit '(f1 a1 n1 x1 p1 c1 r1) (λ (lf eq)
+				`(iand
+					(iand ,(lf '(and (yb_at G f (yb_bv u40) x) (yb_at G a (yb_bv u40) p)) 'anl 'anl)
+						(iand ,(lf '(yb_at G n (yb_bv u40) c) 'anl 'anr) ,(eq '(pr (yb_bv u40) r))))
+					,(r lf eq))))))))
+		(theorem F pub abp_opFdRead ((P L G M M2 E class) (f a n x p c r set))
+			#"((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ wasip1_readRel M x p c r M2 E -> yb_op P L (wasip1_read f a n) G M (pr (yb_bv u40) r) M2 E"
+			(fd (read-by '(wasip1_read f a n) '(wasip1_readRel M x p c r M2 E))))
+		(theorem F pub abp_opFdWrite ((P L G M E class) (f a n x p c r set))
+			#"((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ wasip1_writeRel M x p c r E -> yb_op P L (wasip1_write f a n) G M (pr (yb_bv u40) r) M E"
+			(fd (write-by '(wasip1_write f a n) '(wasip1_writeRel M x p c r E))))
 		(theorem F pub abp_opMmap ((P L G M M2 class) (n c r set))
 			#"yb_at G n (yb_bv u40) c /\ linux_amd64_mmapRel M c r M2 -> yb_op P L (linux_amd64_mmap n) G M (pr (yb_bv u40) r) M2 mz"
-			(named `(orrd ,(wit '(n1 c1 r1) (λ (lf eq)
+			(named `(orrd (orld ,(wit '(n1 c1 r1) (λ (lf eq)
 				`(iand (iand ,(lf '(yb_at G n (yb_bv u40) c) 'anl) ,(eq '(pr (yb_bv u40) r)))
-					(orrd (iand ,(eq '(linux_amd64_mmap n)) (iand ,(lf '(linux_amd64_mmapRel M c r M2) 'anr) ,m)))))))))))
+					(orrd (iand ,(eq '(linux_amd64_mmap n)) (iand ,(lf '(linux_amd64_mmapRel M c r M2) 'anr) ,m))))))))))))

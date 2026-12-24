@@ -1,0 +1,8 @@
+import "pure.mm0";
+--| A write to an object that is kept, in both stores
+theorem cgf_simSet (A H I: class) (o u k r b s z d: set): $ cgf_sim A H I /\ (pr o u e. A /\ cgf_slots A s z) ->
+  cgf_sim A (yb_set H o (yo_object k r b s d)) (yb_set I u (yo_object k r b z d)) $;
+--| An op on an object does the same in the ghost, whatever its memory `N` is, and makes no name in the store
+theorem cgf_objectSim (A P N: class) (h i f g t v m: set) {w j: set}: $ cgf_sim A h i /\ cgf_env A g t -> yo_objectOp h f g v m ->
+  E. w E. j ((cgf_val A v w /\ cgf_sim A m j) /\ yo_op P f i N t w j N mz) $;
+theorem cgf_objectDom (h f g v m j: set) {e: set}: $ yo_objectOp h f g v m -> E. e pr j e e. m -> E. e pr j e e. h $;

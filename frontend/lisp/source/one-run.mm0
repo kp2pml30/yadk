@@ -1,41 +1,45 @@
 import "text.mm0";
 import "../../sx/text/unique.mm0";
 import "../../sx/source/example.mm0";
-import "../../../model/wasm/extended/sound/vals.mm0";
 import "example.mm0";
---| Where a run has a choice: in the rows of the table and in the message of an error, nowhere else. Two events that the platform may
---| give at 1 place: equal ones; writes of the same octets, of which it took more or fewer; or what a read may give
+--| Where a run of this machine has a choice: in the rows of the operations, in the message of an error, and in giving up, nowhere
+--| else. Two events that the platform may give at 1 place: equal ones; writes of the same octets, of which it took more or fewer;
+--| or what a read may give. Two reads at 1 place ask for as many octets, since the state is the same there
 def lm_isRead (E: class) (.s: set): wff = $ E. s E = lm_in s \/ E = lm_inFailed $;
 def lm_alike (E F: class) (.s .t .u: set): wff =
   $ (E = F \/ E. s E. t E. u (E = lm_out s t /\ F = lm_out s u)) \/ (lm_isRead E /\ lm_isRead F) $;
---| A name that `S` looks up has at most 1 value, and the rows of a primitive that it calls differ only by what the platform does.
---| `eq?` and `eqv?` break this where they are free, on equal values that are neither small nor, for `eqv?`, numbers
+--| The rows of a table for the same arguments differ only by what the platform does, the event says all of that, and none gives up
 def lm_row (P N A E V: class): wff = $ pr N (pr A (pr E V)) e. P $;
+def lm_clearTable (P: class) (.n .a .e .v .f .w: set): wff = $ A. n A. a A. e A. v A. f A. w (
+  lm_row P n a e v /\ lm_row P n a f w -> (lm_alike e f /\ (e = f -> v = w)) /\ ~ e = lm_gaveUp) $;
+--| A name that `S` looks up has at most 1 value
 def lm_clearName (S: class) (.x .g .k .a .b: set): wff =
   $ A. x A. g A. k A. a A. b (S = lm_ev (lm_var x) g k /\ (pr x a e. g /\ pr x b e. g) -> a = b) $;
-def lm_clearCall (P S: class) (.n .a .k .e .v .f .w: set): wff = $ A. n A. a A. k A. e A. v A. f A. w (
-  S = lm_ap (lm_prim n) a k /\ (lm_row P n a e v /\ lm_row P n a f w) -> lm_alike e f /\ (e = f -> v = w)) $;
-def lm_clear (P S: class): wff = $ lm_clearName S /\ lm_clearCall P S $;
 --| Arguments bind parameters in 1 way
 theorem lm_bindsOnce (q a h j: set) (G: class): $ lm_binds q a G h /\ lm_binds q a G j -> h = j $;
---| The events `E` and `F` may both follow the state `S`: they are alike, or messages of an error where there is no other step
-def lm_choice (P S E F: class) (.g .w .m: set): wff =
-  $ lm_alike E F \/ ~ E. g E. w lm_go P S g w /\ (E. m E = lm_err m /\ E. m F = lm_err m) $;
+--| The events `E` and `F` may both follow the state `S`: they are alike, or 1 of them is giving up, or they are messages of an error
+--| where there is no other step
+def lm_choice (P O S E F: class) (.g .w .m: set): wff = $ (lm_alike E F \/ (E = lm_gaveUp \/ F = lm_gaveUp)) \/
+  ~ E. g E. w lm_go P O S g w /\ (E. m E = lm_err m /\ E. m F = lm_err m) $;
 --| Two steps from 1 state have such events, and with the same event they get to the same state
-theorem lm_stepOnce (P: class) (s e t o z: set):
-  $ lm_clear P s /\ (pr s (pr e t) e. lm_step P /\ pr s (pr o z) e. lm_step P) -> lm_choice P s e o /\ (e = o -> t = z) $;
---| A run gets from `x` to `y`, each a state with the history before it. All here is about `lm_step`, not about `lm_stepLimited`,
---| where a run may also part at any state by giving up
-def lm_gets (P: class) (x y: set): wff = $ io_chain x (run_step (lm_step P)) y $;
-def lm_allClear (P: class) (x .y .s .h: set): wff = $ A. y A. s A. h (lm_gets P x y /\ y = pr s h -> lm_clear P s) $;
+theorem lm_stepOnce (P O: class) (s e t o z: set): $ (lm_clearTable P /\ lm_clearTable O) /\ lm_clearName s ->
+  pr s (pr e t) e. lm_stepLimited P O /\ pr s (pr o z) e. lm_stepLimited P O -> lm_choice P O s e o /\ (e = o -> t = z) $;
+--| A run gets from `x` to `y`, each a state with the history before it. It may give up at any state. `lm_allClear`: all names that a
+--| run from `x` looks up have at most 1 value
+def lm_gets (P O: class) (x y: set): wff = $ io_chain x (run_step (lm_stepLimited P O)) y $;
+def lm_allClear (P O: class) (x .y .s .h: set): wff = $ A. y A. s A. h (lm_gets P O x y /\ y = pr s h -> lm_clearName s) $;
+--| A step from `S` after the history `H` to `T` after `K`, with the event `E`, or silent when `E` is `mz`
+def lm_by (P O S H E T K: class): wff =
+  $ pr S (pr E T) e. lm_stepLimited P O /\ (E = mz /\ K = H \/ ~ E = mz /\ K = pr E H) $;
 --| The runs from `x` to `y` and to `z` are 1 run until the state `s` with the history `h`, where they part by the events `a` and `b`
-def lm_part (P: class) (x y z .v .p .q .s .h .a .t .b .u: set): wff = $ E. v E. p E. q E. s E. h E. a E. t E. b E. u (
-  ((lm_gets P x v /\ v = pr s h) /\ (lm_choice P s a b /\ ~ a = b)) /\
-  ((p = pr t (pr a h) /\ lm_gets P p y) /\ (q = pr u (pr b h) /\ lm_gets P q z))) $;
---| Two runs from 1 start: one goes on to the other, or they part where the platform or the message of an error is free. That all
---| states of a program are clear is a premise here; `clear.mm0` proves it for a text, but where `eq?` or `eqv?` is free
-theorem lm_runsOnce (P: class) (x y z: set): $ lm_allClear P x -> lm_gets P x y /\ lm_gets P x z ->
-  (lm_gets P y z \/ lm_gets P z y) \/ lm_part P x y z $;
+def lm_part (P O: class) (x y z .v .p .q .s .h .a .t .b .u .k .l: set): wff =
+  $ E. v E. p E. q E. s E. h E. a E. t E. b E. u E. k E. l (
+  ((lm_gets P O x v /\ v = pr s h) /\ (lm_choice P O s a b /\ ~ a = b)) /\
+  (((p = pr t k /\ lm_gets P O p y) /\ (q = pr u l /\ lm_gets P O q z)) /\ (lm_by P O s h a t k /\ lm_by P O s h b u l))) $;
+--| Two runs from 1 start: one goes on to the other, or they part at a choice
+def lm_oneRun (P O: class) (x y z: set): wff = $ (lm_gets P O y z \/ lm_gets P O z y) \/ lm_part P O x y z $;
+theorem lm_runsOnce (P O: class) (x y z: set): $ (lm_clearTable P /\ lm_clearTable O) /\ lm_allClear P O x ->
+  lm_gets P O x y /\ lm_gets P O x z -> lm_oneRun P O x y z $;
 --| So, but for such a choice, all runs that end have the same history
-theorem lm_endsOnce (P: class) (x y z h j: set): $ lm_allClear P x -> lm_gets P x y /\ lm_gets P x z ->
-  y = pr mz h /\ z = pr mz j -> h = j \/ lm_part P x y z $;
+theorem lm_endsOnce (P O: class) (x y z h j: set): $ (lm_clearTable P /\ lm_clearTable O) /\ lm_allClear P O x ->
+  lm_gets P O x y /\ lm_gets P O x z -> y = pr mz h /\ z = pr mz j -> h = j \/ lm_part P O x y z $;

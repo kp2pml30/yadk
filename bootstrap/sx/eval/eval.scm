@@ -854,11 +854,12 @@
 					((and m (pair? m)) (reuse-fact st k w m))
 					(m (values m st))
 					((assoc w (get st 'zfacts '())) => (λ (b) (values (cadr b) st)))
-					((and (eq? (car w) 'sxe_ok) (assoc (car args) (get st 'parts '()))) =>
+					# a closed fact takes no hypothesis: its proof is remembered for other lemmas
+					((and (eq? (car w) 'sxe_ok) (not closed) (assoc (car args) (get st 'parts '()))) =>
 						(λ (b) (lets ((p st (fact-on st (list 'sxe_ok (cadr b)) facts))) (values (and p (part-proof (caddr b) p)) st))))
 					# on bare variables and whole arguments the fact itself: an intro would assume its premises,
 					# which may be false. Sethood and size are left to sxe_ok
-					((and (pair? args) (all (λ (x) (or (svar? st x) (member x (get st 'roots '())))) args)
+					((and (pair? args) (not closed) (all (λ (x) (or (svar? st x) (member x (get st 'roots '())))) args)
 							(not (and (memq (car w) '(ws_isSet sx_sized)) (or (pair? (car args)) (assoc (car args) (get st 'parts '()))))))
 						(hyp st w))
 					# a fact its own search needs (intros that conclude each other) is cut there, and a failure

@@ -1,0 +1,65 @@
+# What a branch of the dialect needs: which word is that of `#f`
+(define-library (frontend lisp lower proof truth)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (frontend lisp source machine) flat)
+		(frontend sx baseline proof tac)
+		(prefix (only (frontend lisp lower proof word) F) frontend/lisp/lower/proof/word:)
+		(prefix (only (frontend lisp lower proof small) F) frontend/lisp/lower/proof/small:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/lower/proof/truth"))
+		(import-unit F frontend/lisp/lower/proof/word:F)
+		(import-unit F frontend/lisp/lower/proof/small:F)
+
+		(define F13 "Tb1 (Tb0 (Tb1 u1))")
+		(define (told v w) (str "(" v " = lm_false /\\ " w " = " F13 " \\/ ~ " v " = lm_false /\\ ~ " w " = " F13 ")"))
+		(theorem F lz13Below () #"paLT (Tb1 (Tb0 (Tb1 u1))) u80000000" (proof (by lia)))
+		(theorem F lz13Nat () #"pNat (Tb1 (Tb0 (Tb1 u1)))" (proof (by lia)))
+		(def F local lzCounted ((Y V W class) (dummy n m set)) wff
+			(flat #"E. n (pNat n /\ ((V = lm_prim n /\ W = pAdd (pMul u8 n) (Tb1 u1) \/ E. m ((V = lp_sym m /\ pr m n e. Y) /\ W = pAdd (pMul u8 n) u1)) \/
+				paLT n u20000000 /\ (V = lp_nat n /\ W = pMul u2 n \/ V = lp_neg n /\ pAdd W (pMul u2 (ms n)) = u80000000)))"))
+		(theorem F lzSmallI ((Y V W class))
+			(flat #"paLT W u80000000 /\ ((V = lm_nil /\ W = Tb1 u2 \/ (V = lm_false /\ W = Tb1 (Tb0 (Tb1 u1)) \/ V = lp_true /\ W = Tb1 (Tb0 (Tb1 u2)))) \/ lzCounted Y V W) ->
+				lz_small Y V W") 'Lid)
+		(theorem F lzFalseSmall ((Y class)) (str "T. -> lz_small Y lm_false (" F13 ")") `(Lsyl lzSmallI (iand (La1i lz13Below) (orld (orrd (orld (iand ,refl ,refl)))))))
+		(theorem F lzFalseOnly ((Y class) (v w set)) (str "lz_small Y v w /\\ v = lm_false -> w = " F13) '(:steps (by decide)))
+		(theorem F lzSmallTold ((Y class) (v w set)) (str "(lz_oneName Y /\\ pNat w) /\\ lz_small Y v w -> " (told "v" "w"))
+			`(casesd
+				(exp (orld (iand (sylc lz_smallOnce (iand ,(fst (fst 'anl)) (La1i lz13Nat)) (iand (mpbid (Lsyl lzSmallAt anr) ,(snd 'anl)) (Lsyl lzFalseSmall (La1i tru)))) anr)))
+				(exp (orrd (iand (Lsyl inot (exp (sylc absurd ,(snd 'anl) (Lsyl lzFalseOnly (iand ,(snd (fst 'anl)) anr))))) anr)))))
+		(theorem F lzPairNot ((v set) (Q wff)) #"lz_aPair v /\ v = lm_false -> Q" '(:steps (by decide)))
+		(theorem F lzTypedNot ((v set) (Q wff)) #"lz_aTyped v /\ v = lm_false -> Q" '(:steps (by decide)))
+		(theorem F lzBytesNot ((v s set) (Q wff)) #"v = lp_bytes s /\ v = lm_false -> Q" '(:steps (by decide)))
+		(theorem F lzCloNot ((v n b r g set) (Q wff)) #"v = lm_clo n b r g /\ v = lm_false -> Q" '(:steps (by decide)))
+		# a word above 2^31 is not 13
+		(define (above n k) (str "~ pAdd u80000000 (pAdd (pMul u10 " n ") (" k ")) = " F13))
+		(theorem F lzPairAbove () (above "mz" "u1") (proof (by lia :cert (gt ()))))
+		(theorem F lzTypedAbove () (above "mz" "Tb1 (Tb1 u1)") (proof (by lia :cert (gt ()))))
+		(theorem F lzBytesAbove ((N class)) (str "pNat N -> " (above "N" "Tb1 u2")) (proof (by lia :cert (gt ()))))
+		(theorem F lzCloAbove0 ((N R class)) (str "pNat N /\\ R = mz -> " (above "(pAdd (pMul u2 N) R)" "Tb1 u1")) (proof (by lia :cert (gt ()))))
+		(theorem F lzCloAbove1 ((N R class)) (str "pNat N /\\ R = u1 -> " (above "(pAdd (pMul u2 N) R)" "Tb1 u1")) (proof (by lia :cert (gt ()))))
+		(theorem F lzCountNot ((Q W class)) (str "lz_ofCount Q W -> ~ W = " F13)
+			`(!! eex r (!! eex n (Lsyl inot (exp (sylc absurd
+				,(split (snd (snd (fst 'anl)))
+					`(Lsyl lzCloAbove0 (iand ,(fst (snd (fst (up 2)))) anr))
+					`(Lsyl lzCloAbove1 (iand ,(fst (snd (fst (up 2)))) anr)))
+				(mEqTrd (opsSym ,(snd 'anl)) anr)))))))
+		(theorem F lzOctetsNat ((H X S N class)) #"lz_octets H X S N -> pNat N"
+			(foldr (λ (x p) `(!! eex ,x ,p)) `(Lsyl bytes_nat ,(fst 'anr)) '(o r b s d)))
+
+		(define (not-false thm said) `(Lsyl inot (exp (Lsyl ,thm (iand (Lsyl ,said anl) anr)))))
+		# the word is that of the heap in the fact WORD, and NOT says that this is not 13
+		(define (not-13 no word) `(Lsyl inot (exp (sylc absurd (Lsyl ,no anl) (mEqTrd (opsSym (Lsyl ,word anl)) anr)))))
+		(define (neither a b) `(orrd (iand ,a ,b)))
+		(theorem F lzKindTold ((Y H class) (x v w set)) (str "(lz_oneName Y /\\ pNat w) /\\ lz_kind Y H x v w -> " (told "v" "w"))
+			`(imp (eord (eord (eord (eord (exp lzSmallTold)
+							(La1i ,(neither (not-false 'lzPairNot 'anl) (not-13 '(La1i lzPairAbove) 'anr))))
+						(La1i ,(neither (not-false 'lzTypedNot 'anl) (not-13 '(La1i lzTypedAbove) 'anr))))
+					(La1i (!! eex s (!! eex n ,(neither (not-false 'lzBytesNot '(Lsyl anl anl))
+						(not-13 '(Lsyl lzBytesAbove (Lsyl lzOctetsNat (Lsyl anr (Lsyl anr anl)))) 'anr))))))
+				(La1i (!! eex n (!! eex b (!! eex r (!! eex g ,(neither (not-false 'lzCloNot 'anl) '(Lsyl lzCountNot anr))))))))))
+		(theorem F pub lz_falseWord ((Y C H class) (x v w set)) (str "(lz_oneName Y /\\ lz_storeOnce H) /\\ (lz_rep Y C H x v /\\ lz_word H x w) -> " (told "v" "w"))
+			`(Lsyl lzKindTold (iand (iand ,(fst 'anl) (Lsyl lz_wordNat ,(snd 'anr))) (Lsyl lz_repKind (iand ,(snd 'anl) anr)))))
+		))

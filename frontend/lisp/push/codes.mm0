@@ -1,0 +1,8 @@
+import "picks.mm0";
+import "exits.mm0";
+import "onlys.mm0";
+--| The induction over all datums
+theorem lpc_codes (D: class): $ sx_isLDatum D -> lpc_good D $;
+--| What the pushing gives for the forms `D` is a good program for what they mean
+theorem lpc_program (D Q: class) {e: set}: $ sx_isLDatum D -> lps_push D = sx_Some Q ->
+  E. e (lt_forms (lpd_datum D) e /\ lpg_program (lpd_prog Q) e) $;

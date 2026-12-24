@@ -1,0 +1,7 @@
+import "fronts.mm0";
+import "applied.mm0";
+--| Each body of the dialect `W` that `C` names is in `P`: its names, its body `k`, and what the pass makes of it
+def lz_bodyCodes (U I T P Y C L W: class) (.b .q .s .j .k .g .c .i: set): wff = $ A. b A. q (pr (lz_ofBody b) q e. C -> E. s E. j E. k (
+  (lz_allAny s u2 /\ lz_runs U I T P (lz_sim U P Y C L) Y C L u2 s k j) /\
+  (skv_is P q (pr lz_types3 (yb_let u4 (yo_toAny u1) j)) /\ A. g A. c A. i (ll_enters W b (ll_entry g c) i -> i = k)))) $;
+theorem lz_bodiesOf (U I T P Y C L W: class): $ lz_bodyCodes U I T P Y C L W -> lz_bodies U I T P Y C L W $;

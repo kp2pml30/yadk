@@ -1,6 +1,6 @@
 import "text.mm0";
 import "../../../model/linux/io-history.mm0";
-import "../../../model/linux/elf.mm0";
+import "../../../model/linux/regs.mm0";
 --| What the events of the language are on Linux, and what a compiler for it has to satisfy
 --| 1 write to the file `F` passes the next of the octets `S`, at least 1, where `T` were taken before
 def lk_next (S T B N: class): wff = $ paLT mz N /\ (bytes_seq B N /\ io_starts S (io_cat T B)) $;
@@ -17,10 +17,10 @@ def lk_tells (S G H: class) (.t .g: set): wff =
 def lk_said (M: class): class = $ io_cat (io_cat (seq_cons sxt_e (seq_cons lt_r (seq_cons lt_r
   (seq_cons sxt_o (seq_cons lt_r (seq_cons lr_colon (bytes_one sxt_space))))))) M) (bytes_one sxt_lf) $;
 --| The history `G` goes on to `H` by the calls that stand for the event `E`. An error tells its message on stderr and exits with
---| 1; the end by lack of memory tells anything and exits with 2, so that it is neither success nor an error of the program
+--| 1; a program that gives up, at any time and for any reason, tells anything and exits with 2, so that it is neither success nor an
+--| error of the program
 def lk_event (E G H: class) (.n .m .s .t .g .r: set): wff = $
   E = lm_ok /\ H = pr (linux_amd64_exitEvent mz) G \/
-  E = lm_failed /\ H = pr (linux_amd64_exitEvent u1) G \/
   E. m E. g ((E = lm_err m /\ lk_tells (lk_said m) G g) /\ H = pr (linux_amd64_exitEvent u1) g) \/
   E. n E. m E. g ((E = lm_gaveUp /\ (bytes_seq m n /\ lk_tells m G g)) /\ H = pr (linux_amd64_exitEvent u2) g) \/
   E. s E. t E. g ((E = lm_out s t /\ lk_writes u1 s t G g) /\ (t = s /\ H = g \/ ~ t = s /\ lk_fails u1 s t g H)) \/
@@ -34,10 +34,10 @@ def lm_linux (H: class) (.x .y .h .g .k: set): class = $ {g | E. x E. y E. h E. 
   ((x = pr mz mz /\ y = pr h k) /\ (h ec. H /\ io_chain x lk_step y)) /\ io_chain g io_adds k)} $;
 --| What to prove of a compiler `K`, a class of pairs of a text and an ELF, both octets: the text is a program, the only one by
 --| `lm_textOnce`, and what the ELF does is allowed for it. The empty `K` satisfies it, but not `lm_total`. Both allow a compiler
---| whose ELFs always give up or run forever in silence. What excludes those is not stated here: if the states of the run stay below
---| a size N, the ELF, granted c*N octets, does not give up and ends where the program does
+--| whose ELFs always give up, with status 2, or run forever in silence. More memory doesn't have to prevent it: an ELF may also give
+--| up at an operation that its compiler lacks
 def lm_correct (K: class) (.i .o .p: set): wff = $ A. i A. o (pr i o e. K -> E. p (
-  lm_text i p /\ refines (elf_traces o) (lm_linux (lm_limited lp_table lm_world p)))) $;
+  lm_text i p /\ refines (elf_regTraces o) (lm_linux (lm_limited lp_table lp_operations p)))) $;
 --| Every program with a text in `F`, those that fit the limits of the compiler, is compiled. That `F` is not empty is to be seen
 --| from it
 def lm_total (K F: class) (.i .o .p: set): wff = $ A. i (i ec. F /\ E. p lm_text i p -> E. o pr i o e. K) $;

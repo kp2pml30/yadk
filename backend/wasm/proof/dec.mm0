@@ -1,0 +1,79 @@
+import "export/module.mm0";
+import "../../amd64-bootstrap/proof/sx/dec.mm0";
+import "../../../model/wasm/wasm32/file.mm0";
+import "../../../model/wasm/wasm32/example/vec.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/arith.mm0";
+--| The module of model/wasm/wasm32 that the functions of `code.scm` are. An access has offset `O` and alignment 0
+def bwd_ld (N K O: class): class = $ w32_load N K mz O mz $;
+def bwd_st (N K O: class): class = $ w32_storeInt N K O mz $;
+--| WIns; the type of a function with `n` parameters is number `n + 2`
+def bwd_ins (X: class): class = $
+  ws_if (sx_head X = sym_wGet) (w32_localGet (natv (sx_arg1 X))) (
+  ws_if (sx_head X = sym_wSet) (w32_localSet (natv (sx_arg1 X))) (
+  ws_if (sx_head X = sym_wConst) (w32_const u40 (natv (sx_arg1 X))) (
+  ws_if (sx_head X = sym_wConst32) (w32_const u20 (natv (sx_arg1 X))) (
+  ws_if (sx_head X = sym_wAdd) (w32_binop w32_op_add u40) (
+  ws_if (sx_head X = sym_wSub) (w32_binop w32_op_sub u40) (
+  ws_if (sx_head X = sym_wShl) (w32_binop w32_op_shl u40) (
+  ws_if (sx_head X = sym_wShr) (w32_binop w32_op_shr_u u40) (
+  ws_if (sx_head X = sym_wEq) (w32_relop w32_op_eq u40) (
+  ws_if (sx_head X = sym_wLtu) (w32_relop w32_op_lt_u u40) (
+  ws_if (sx_head X = sym_wEqz32) (w32_unop w32_op_eqz u20) (
+  ws_if (sx_head X = sym_wWrap) w32_wrap (
+  ws_if (sx_head X = sym_wExtend) (w32_extendI32 mz) (
+  ws_if (sx_head X = sym_wLoad) (bwd_ld u40 u8 mz) (
+  ws_if (sx_head X = sym_wLoad8) (bwd_ld u40 u1 mz) (
+  ws_if (sx_head X = sym_wStore) (bwd_st u40 u8 mz) (
+  ws_if (sx_head X = sym_wStore8) (bwd_st u40 u1 mz) (
+  ws_if (sx_head X = sym_wLoad32) (bwd_ld u20 u4 (natv (sx_arg1 X))) (
+  ws_if (sx_head X = sym_wStore32) (bwd_st u20 u4 (natv (sx_arg1 X))) (
+  ws_if (sx_head X = sym_wGrow) w32_memoryGrow (
+  ws_if (sx_head X = sym_wCall) (w32_call (natv (sx_arg1 X))) (
+  ws_if (sx_head X = sym_wTail) (w32_returnCall (natv (sx_arg1 X))) (
+  w32_returnCallIndirect (pAdd u2 (natv (sx_arg1 X))))))))))))))))))))))))) $;
+--| A list of instructions
+def bwd_insE {.x: set}: class = $ sxb_fn x (bwd_ins x) $;
+def bwd_line (X: class): class = $ sxb_lst sym_Nil bwd_insE sxd_byK mz X $;
+--| WCode: R1 the 1st arm of `wFork`, R2 its 2nd arm, or the rest
+def bwd_codeR1v (Y: class): class = $ ws_if (sx_head Y = sym_wFork) (sx_arg1 Y) sx_wEnd $;
+def bwd_codeR2v (Y: class): class = $ ws_if (sx_head Y = sym_wIf) (sx_arg3 Y) (sx_arg2 Y) $;
+def bwd_codeCv (Y D: class): class = $
+  ws_if (sx_head Y = sym_wThen) (sxd_scG (bwd_ins (sx_arg1 Y)) (ws_snd D)) (
+  ws_if (sx_head Y = sym_wIf) (sxd_scG (w32_if (w32_sig mz mz) (bwd_line (sx_arg1 Y)) (bwd_line (sx_arg2 Y))) (ws_snd D)) (
+  sxd_scG (w32_if (w32_sig mz mz) (ws_fst D) (ws_snd D)) mz)) $;
+def bwd_codeR1 {.y: set}: class = $ sxb_fn y (bwd_codeR1v y) $;
+def bwd_codeR2 {.y: set}: class = $ sxb_fn y (bwd_codeR2v y) $;
+def bwd_codeC {.y .d: set}: class = $ sxb_fn2 y d (bwd_codeCv y d) $;
+def bwd_code (X: class): class = $ sxb_tr bwd_codeR1 bwd_codeR2 bwd_codeC sym_wEnd mz X $;
+--| WFunc: with its parameters it has 4096 locals, 2^12
+def bwd_func (X: class): class = $ w32_defined (pAdd u2 (natv (sx_arg1 X)))
+  (seq_rep u40 (natv (nat_sub (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))) (sx_arg1 X)))) (bwd_code (sx_arg2 X)) $;
+def bwd_funcE {.x: set}: class = $ sxb_fn x (bwd_func x) $;
+def bwd_funcs (F: class): class = $ sxb_lst sym_Nil bwd_funcE sxd_byK mz F $;
+--| The parts of the module that are the same for all functions `F`, and those that depend only on the greatest number of parameters
+--| `M` and on how many functions `N` there are, both numbers of the model
+def bwd_types (M: class) (.i .y: set): class = $ seq_cons wp1_ioSig (seq_cons wp1_exitSig (
+  relationClass i y (word_below (ms M) i /\ y = w32_sig (seq_rep u40 i) mz))) $;
+def bwd_imports: class = $ seq_cons (w32_import wp1_module wp1_read mz) (
+  seq_cons (w32_import wp1_module wp1_write mz) (seq_cons (w32_import wp1_module wp1_exit u1) mz)) $;
+def bwd_elem (N: class) (.i .y: set): class = $
+  w32_segment u1 (relationClass i y (word_below N i /\ y = w32_some (pAdd wb_3 i))) $;
+def bwd_exports: class = $ seq_cons (w32_export wp1_memory u2 mz) (seq_cons (w32_export wp1_start mz wb_3) mz) $;
+def bwd_module (M F: class): class = $ w32_module (bwd_types (natv M)) (w32_cat bwd_imports (bwd_funcs F))
+  (w32_some (ms (natv (list_len F)))) (w32_limits u10 u10000) mz (bytes_one (bwd_elem (natv (list_len F)))) mz bwd_exports mz $;
+
+--| The equations, of typed values
+theorem bwd_lineNil: $ bwd_line sx_Nil = mz $;
+theorem bwd_lineCons (I L: class): $ sx_isWIns I -> sx_isList sxt_WIns L -> bwd_line (sx_Cons I L) = seq_cons (bwd_ins I) (bwd_line L) $;
+theorem bwd_codeEnd: $ bwd_code sx_wEnd = mz $;
+theorem bwd_codeThen (I K: class): $ sx_isWIns I -> sx_isWCode K -> bwd_code (sx_wThen I K) = seq_cons (bwd_ins I) (bwd_code K) $;
+theorem bwd_codeIf (A B K: class): $ sx_isList sxt_WIns A -> sx_isList sxt_WIns B -> sx_isWCode K ->
+  bwd_code (sx_wIf A B K) = seq_cons (w32_if (w32_sig mz mz) (bwd_line A) (bwd_line B)) (bwd_code K) $;
+theorem bwd_codeFork (U V: class): $ sx_isWCode U -> sx_isWCode V ->
+  bwd_code (sx_wFork U V) = bytes_one (w32_if (w32_sig mz mz) (bwd_code U) (bwd_code V)) $;
+theorem bwd_funcsNil: $ bwd_funcs sx_Nil = mz $;
+theorem bwd_funcsCons (H L: class): $ sx_isWFunc H -> sx_isList sxt_WFunc L -> bwd_funcs (sx_Cons H L) = seq_cons (bwd_func H) (bwd_funcs L) $;
+--| Each is a vector
+theorem bwd_lineVec (X: class): $ sx_isList sxt_WIns X -> w32_vec (bwd_line X) $;
+theorem bwd_codeVec (X: class): $ sx_isWCode X -> w32_vec (bwd_code X) $;
+theorem bwd_funcsVec (X: class): $ sx_isList sxt_WFunc X -> seq_of (bwd_funcs X) (natv (list_len X)) seq_univ $;

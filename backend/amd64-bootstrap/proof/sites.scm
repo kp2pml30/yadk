@@ -23,7 +23,7 @@
 					((or ('bEq _ _) ('bLtu _ _)) '(bBv 1))
 					(('bLshr _ y) (ab-tlook e y))
 					(('bLoad _ k) `(bBv ,(nat-mul 8 k)))
-					((or ('bWord _) ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _)) '(bBv 64))
+					((or ('bWord _) ('bRead _ _ _) ('bWrite _ _ _) ('bFdRead _ _ _) ('bFdWrite _ _ _) ('bMmap _)) '(bBv 64))
 					(('bAddr l) `(bCodeOf ,(ab-bparams bs l)))
 					(('bCode s _) `(bCodeOf ,s))
 					((or ('bStore _ _ _) ('bForget _ _)) '(bBv 0))))

@@ -1,0 +1,7 @@
+import "../lemmas.mm0";
+def shut (X: class): class = $ ws_if (sx_head (sx_arg1 X) = sym_Z) sx_Z X $;
+theorem shut_eq (X: class): $ ws_isSet X -> shut X = ws_if (sx_head (sx_arg1 X) = sym_Z) sx_Z X $;
+def shut2 (X Y: class): class = $ ws_if (sx_head (sx_arg1 X) = sym_Z) Y X $;
+theorem shut2_eq (X Y: class): $ ws_isSet Y -> ws_isSet X -> shut2 X Y = ws_if (sx_head (sx_arg1 X) = sym_Z) Y X $;
+theorem ev_shut: $ shut (sx_B1 sx_Z) = sx_Z $;
+theorem ev_shut2: $ shut2 (sx_B1 sx_Z) (sx_B0 (sx_B1 sx_Z)) = sx_B0 (sx_B1 sx_Z) $;

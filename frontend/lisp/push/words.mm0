@@ -1,0 +1,55 @@
+import "good.mm0";
+import "export/push.mm0";
+import "places.mm0";
+import "vars.mm0";
+import "simple.mm0";
+--| What the pushing knows of names, for the induction over its codes: `S` is its scope, a list of frames of names, the innermost first
+def lpn_isFrame (L: class): wff = $ sx_isList (sxt_List sxt_Nat) L $;
+def lpn_isScope (S: class): wff = $ sx_isList (sxt_List (sxt_List sxt_Nat)) S $;
+def lpn_name (W: class): class = $ lp_sym (lpd_chars W) $;
+--| `S` binds the names of the set `T` and no other
+def lpn_binds (S T: class) (.w: set): wff = $ A. w (sx_isList sxt_Nat w -> (lps_place w S sx_Z = sx_lpNone <-> ~ lpn_name w e. T)) $;
+--| The place that `S` has for a name is that of the variable, where `Z` is the scope and `M` the lambdas
+def lpn_scope (M S Z: class) (.w .i .j: set): wff = $ A. w A. i A. j (sx_isList sxt_Nat w /\ lps_place w S sx_Z = sx_lpAt i j ->
+  lpg_var M Z (lpn_name w) (natv i) (natv j)) $;
+theorem lpn_none {m: set}: $ lpn_binds sx_Nil mz /\ A. m lpn_scope m sx_Nil mz $;
+theorem lpn_word (D: class): $ sx_isLDatum D ->
+  ((lps_word D = sx_lwQuote <-> lpd_datum D = lt_quote) /\ (lps_word D = sx_lwIf <-> lpd_datum D = lt_if)) /\ (
+  ((lps_word D = sx_lwLambda <-> lpd_datum D = lt_lambda) /\ (lps_word D = sx_lwLetrec <-> lpd_datum D = lt_letrec)) /\
+  (lps_word D = sx_lwSeq <-> lpd_datum D = lt_seq)) $;
+theorem lpn_defines (D: class): $ sx_isLDatum D ->
+  (lps_define__p D = sx_True <-> lpd_datum D = lt_define) /\ (lps_lambda__p D = sx_True <-> lt_isLambda (lpd_datum D)) $;
+--| The datum `D` is the parameters `q` of a lambda, whose names are `L`. A frame of the dialect binds them as the parameters `p`
+theorem lpn_params (D L: class) {q t p m s z c: set}: $ sx_isLDatum D /\ lps_names (lps_params D) sx_Nil = sx_Some L -> E. q E. t E. p (
+  (lt_params (lpd_datum D) q t /\ lpg_takes q (lpd_count (lps_count D)) p) /\ A. s (lpn_isScope s ->
+    A. c (lpn_binds s c -> lpn_binds (sx_Cons L s) (lt_both c t)) /\
+    A. m A. z (lpn_scope m s z -> lpn_scope m (sx_Cons L s) (lpr_args p z)))) $;
+--| What the names of a list are: different ones, none of them with a #
+theorem lpn_namesInv (D L: class) {w r k: set}: $ sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L ->
+  D = sx_ldNil /\ L = sx_Nil \/ E. w E. r E. k ((D = sx_ldPair (sx_ldSym w) r /\ L = sx_Cons w k) /\
+    ((sx_isList sxt_Nat w /\ lt_free (lpn_name w)) /\ (lps_names r sx_Nil = sx_Some k /\ lps_index w k sx_Z = sx_None))) $;
+--| A name that a form may define behind the scope `S`, in a group with the names `L`; and the frame of only this name
+theorem lpn_new (W S L: class): $ (sx_isList sxt_Nat W /\ (lpn_isScope S /\ lpn_isFrame L)) /\ lps_new__p W S L = sx_True ->
+  (lt_free (lpn_name W) /\ ~ lpn_name W e. lt_names lt_globals) /\ (lps_place W S sx_Z = sx_lpNone /\ lps_index W L sx_Z = sx_None) $;
+theorem lpn_one (W S C: class) {m z: set}: $ sx_isList sxt_Nat W /\ lpn_isScope S ->
+  (lpg_takes (lm_qArg (lpn_name W) lm_qEnd) (ll_count mz u1) (lm_qArg (lpn_name W) lm_qEnd) /\
+    (lpn_binds S C -> lpn_binds (sx_Cons (sx_Cons W sx_Nil) S) (lt_add C (lpn_name W)))) /\
+  A. m A. z (lpn_scope m S z -> lpn_scope m (sx_Cons (sx_Cons W sx_Nil) S) (lpr_args (lm_qArg (lpn_name W) lm_qEnd) z)) $;
+--| The names `L` are those that `T` defines
+def lpn_keys (L T: class) (.w: set): wff =
+  $ A. w (sx_isList sxt_Nat w -> (lps_index w L sx_Z = sx_None <-> ~ lpn_name w e. lt_names T)) $;
+theorem lpn_groupBinds (S L C T: class): $ (lpn_isScope S /\ lpn_isFrame L) /\ (lpn_keys L T /\ lpn_binds S C) ->
+  lpn_binds (sx_Cons L S) (lt_both C (lt_names T)) $;
+--| The group `R`, which is `T` in the machine, has a lambda of `M` for each of the names `L`, in this order, all with the scope `Z`
+def lpn_group (M L R T Z: class) (.w .j .n .b .q .e .k .i: set): wff = $ A. w A. j (sx_isList sxt_Nat w /\ lps_index w L sx_Z = sx_Some j ->
+    E. n E. b E. q E. e (A. k (pr (natv j) k e. R <-> k = pr n b) /\
+      (A. k (pr (lpn_name w) k e. T <-> k = pr q e) /\ lpr_only M b (lpr_lambda n q e Z)))) /\
+  A. i A. n A. b (pr i (pr n b) e. R -> E. q E. e lpr_only M b (lpr_lambda n q e Z)) $;
+theorem lpn_groupScope (M S L: class) (r t z: set): $ (lpn_isScope S /\ lpn_isFrame L) /\
+    ((lpn_keys L t /\ lpn_group M L r t (lpr_group r t z)) /\ lpn_scope M S z) ->
+  lpn_scope M (sx_Cons L S) (lpr_group r t z) $;
+--| A datum that is 1 op: a constant, a name of `S` or a primitive
+theorem lpn_simple (D S G O: class) {e m z c: set}: $ ((sx_isLDatum D /\ lpn_isScope S) /\ sx_isNat G) /\
+    (lps_simple__p D = sx_True /\ lps_simple D S G = sx_Some O) ->
+  E. e (A. c (lpn_binds S c -> lt_expr c (lpd_datum D) e) /\
+    A. m A. z (lpn_scope m S z -> lpg_op m z e (natv G) (lpd_op O))) $;

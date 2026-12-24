@@ -58,6 +58,8 @@
 							(_ (ab-get y (ab-push v (ab-raw '(Cons #x8F (Cons #x40 (Cons #x00 Nil))) 'Nil))))))
 					# PUSH 0; POP rax: an instruction that leaves cells and memory as they are
 					(('bForget _ _) (ab-raw '(Cons #x6A (Cons 0 (Cons #x58 Nil))) 'Nil))
+					# refused
+					((or ('bFdRead _ _ _) ('bFdWrite _ _ _)) 'Nil)
 					(('bRead fd p n) (ab-sys 0 fd p n x))
 					(('bWrite fd p n) (ab-sys 1 fd p n x))
 					# PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE

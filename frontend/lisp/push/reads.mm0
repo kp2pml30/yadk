@@ -1,0 +1,4 @@
+import "nexts.mm0";
+import "octets.mm0";
+theorem lph_read (I D: class): $ sx_isList abs_byte I -> lps_read I = sx_Some D ->
+  sx_isLDatum D /\ lr_reads (sxd_bytes I) (lpd_datum D) $;
