@@ -1,0 +1,16 @@
+import "sited.mm0";
+import "shapes.mm0";
+import "numbered.mm0";
+import "bodied.mm0";
+import "returns.mm0";
+--| The code of each term does what the term does, by the places `S` and the constants `D`
+def lz_termsRun (U I T P Y C L S D: class) (.x .n .s .k: set): wff = $ A. x A. n A. s A. k (
+  ((sx_isLTerm x /\ sx_isNat n) /\ ((sx_isList sxt_OTy s /\ natv (list_len s) = natv n) /\ sx_isNat k)) ->
+  lz_codeRuns U I T P Y C L x n s k (s_lz_term x n s k S D)) $;
+--| Both kinds of blocks of the program `X`, which `P` has from `A` on
+theorem lz_bodyCodesOf (U I T P Y L X A D O: class):
+  $ (lz_sits P X A D O /\ lpg_only (lpd_prog X)) /\ lz_termsRun U I T P Y (lz_codes (lpd_prog X) (s_lz_places X A)) L (s_lz_places X A) D ->
+    lz_bodyCodes U I T P Y (lz_codes (lpd_prog X) (s_lz_places X A)) L (lpd_prog X) $;
+theorem lz_restCodesOf (U I T P Y L X A D O: class):
+  $ (lz_sits P X A D O /\ lpg_only (lpd_prog X)) /\ lz_termsRun U I T P Y (lz_codes (lpd_prog X) (s_lz_places X A)) L (s_lz_places X A) D ->
+    lz_restCodes U I T P Y (lz_codes (lpd_prog X) (s_lz_places X A)) L (lpd_prog X) $;
