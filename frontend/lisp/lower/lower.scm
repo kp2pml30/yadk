@@ -134,6 +134,18 @@
 			(define-type LzPlace (or ('zPlace Nat Nat)))
 			(define-fn (lz-place (b Nat) (ps (List LzPlace))) (Option Nat)
 				(match ps ('Nil 'None) (('Cons ('zPlace c p) r) (if (nat-eq b c) `(Some ,p) (lz-place b r)))))
+			# the number B in the rising list L, if it is a new one
+			(define-fn (lz-insert (b Nat) (l (List Nat))) (Option (List Nat))
+				(match l
+					('Nil `(Some (Cons ,b Nil)))
+					(('Cons c r)
+						(if (nat-lt b c) `(Some (Cons ,b ,l))
+							(if (nat-eq b c) 'None (match (lz-insert b r) (('Some s) `(Some (Cons ,c ,s))) ('None 'None)))))))
+			# the numbers of the blocks, rising, if each block has its own
+			(define-fn (lz-numbers (ps (List LzPlace))) (Option (List Nat))
+				(match ps
+					('Nil '(Some Nil))
+					(('Cons ('zPlace b _) r) (match (lz-numbers r) (('Some l) (lz-insert b l)) ('None 'None)))))
 			(define-fn (lz-types (ts (List OTy)) (t OTy)) (List OTy) (list-append ts `(Cons ,t Nil)))
 			(define-fn (lz-heap (kind Nat) (n Nat)) Nat (nat-add #x80000000 (nat-add kind (nat-mul 16 n))))
 
@@ -305,7 +317,7 @@
 			(define-fn (lz-lower (run (List OBlock)) (q (List LBlock))) (Option (List OBlock))
 				(let* ((kept (lz-but-last run)) (l (list-len kept)) (cs (lz-adds (list-append (lz-known) (lz-all-consts q)) 'Nil)) (n (list-len cs))
 						(p (nat-add l (nat-add 2 n))) (ps (lz-places q p)))
-					(match (if (lz-small n) (lz-place 0 ps) 'None)
+					(match (if (lz-small n) (match (lz-numbers ps) (('Some _) (lz-place 0 ps)) ('None 'None)) 'None)
 						(('Some e)
 							(match (lz-start cs 0 (nat-add 2 l) e cs (lz-symbols cs (lz-names)))
 								(('zStart t bs)

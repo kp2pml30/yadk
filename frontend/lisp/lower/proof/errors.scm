@@ -8,6 +8,7 @@
 		(only (frontend sx baseline proof blocks) number-text)
 		(except (frontend sx baseline proof exec) F)
 		(only (frontend lisp lower proof blocks) block-of)
+		(only (frontend lisp lower proof put) set-put)
 		(prefix (only (frontend lisp lower proof flush) F) frontend/lisp/lower/proof/flush:)
 		(prefix (only (frontend lisp lower proof said) F) frontend/lisp/lower/proof/said:)
 		(prefix (only (frontend lisp lower proof exits) F) frontend/lisp/lower/proof/exits:)
@@ -35,7 +36,7 @@
 		(theorem F lzBufAt ((M A N C D class)) #"C = D -> (skm_buf M A N C <-> skm_buf M A N D)" (proof (by congr)))
 		(theorem F lzHeadBits () #"yb_bits u40 lz_headWord" `(ax_mp (iani ,(bkM-nat HEAD) ,(bkM-lt HEAD (expt 2 64))) skxBits))
 		(theorem F lzWordSeq8 ((X class) (bound y set)) #"yb_bits u40 X -> bytes_seq (mem_raw_le u8 X) u8"
-			'(Lsyl (!! lzWordSeq y) (iand (La1i lzSizeEight) lzBits8)))
+			'(Lsyl (!! lzStoredSeq y) (iand (La1i lzSizeEight) lzBits8)))
 		(define head-seq '(ax_mp lz_headIs anr))
 		(theorem F lzHeadStored ((M U class) (bound e y set))
 			#"xSet M /\ lz_buffer M U -> E. e (mem_raw_storeRel M U u8 lz_headWord e /\ skm_buf e U u10000 lz_head)"
@@ -50,22 +51,26 @@
 			#"xSet M /\ lz_buffer M U -> E. e (mem_raw_storeRel M U u8 lz_headWord e /\ skm_buf e U u10000 lz_head)" '(!! lzHeadStored e y))
 
 		# -- The end of a message
-		(def F lz_mayTell ((T s C g class) (dummy h set)) wff
-			#"lz_mayWrite T s u2 (lk_said C) g /\ A. h (lk_tells (lk_said C) g h -> lz_exits T (pr s (pr g h)) u1)")
-		(def F lz_mayTellAny ((T s g class) (dummy c n set)) wff #"A. c A. n (bytes_seq c n -> lz_mayTell T s c g)")
-		(theorem F lzTellEnd ((T class) (c s g set) (bound h set)) #"lz_mayTell T s c g -> lk_tells (lk_said c) g h -> lz_exits T (pr s (pr g h)) u1" '(Lsyl (!! eal h) anr))
-		(theorem F lzTellMay ((T class) (c s g set)) #"lz_mayTell T s c g -> lz_mayWrite T s u2 (lk_said c) g" (with-dummies (d1) 'anl))
-		(theorem F lzTellAt ((T L class) (s g set) (bound c n set)) #"lz_mayTellAny T s g /\ bytes_seq c L -> lz_mayTell T s c g"
+		(def F lz_mayTell ((V P T s C g class) (dummy h set)) wff
+			#"lz_mayPut V P T s u2 (lk_said C) g /\ A. h (lz_tellsBy V (lk_said C) g h -> lz_exits T (pr s (pr g h)) u1)")
+		(def F lz_mayTellAny ((V P T s g class) (dummy c n set)) wff #"A. c A. n (bytes_seq c n -> lz_mayTell V P T s c g)")
+		(theorem F lzTellEnd ((V P T class) (c s g set) (bound h set)) #"lz_mayTell V P T s c g -> lz_tellsBy V (lk_said c) g h -> lz_exits T (pr s (pr g h)) u1" '(Lsyl (!! eal h) anr))
+		(theorem F lzTellMay ((V P T class) (c s g set)) #"lz_mayTell V P T s c g -> lz_mayPut V P T s u2 (lk_said c) g" (with-dummies (d1) 'anl))
+		(theorem F lzTellAt ((V P T L class) (s g set) (bound c n set)) #"lz_mayTellAny V P T s g /\ bytes_seq c L -> lz_mayTell V P T s c g"
 			`(!! opsUse n (Lsyl abpD_natSet (Lsyl bytes_nat anr))
 				(Lmpd (mpbird (Lsyl lzSeqC (iand ,refl anr)) ,(snd 'anl)) (Lsyl (!! eal n) (Lsyl (!! eal c) ,(fst 'anl))))))
-		(theorem F lzTellAfter ((I T P R H M L X Y Z class) (c set) (bound s g h t i set))
-			#"bytes_seq c L /\ lz_mayTell T s c g -> lz_putAfter I T P R H M lzb_54 (lk_said c) u2 X Y Z s g"
+		(theorem F lzNilBytesC ((A class)) #"A = mz -> (bytes_seq A mz <-> bytes_seq mz mz)" (proof (by congr)))
+		(theorem F lzNilBytes ((A class)) #"A = mz -> bytes_seq A mz" '(mpbird lzNilBytesC (La1i bytes_emptySeq)))
+		(theorem F lzTellPut ((V P T class) (s g set) (bound c n set)) #"lz_mayTellAny V P T s g -> lz_canPut V P"
+			(wits `((c ,(num 0))) `(Lsyl lzMayOp (Lsyl lzTellMay (Lsyl (!! lzTellAt c n) (iand anl (Lsyl lzNilBytes anr)))))))
+		(theorem F lzTellAfter ((V I T P R H M L X Y Z class) (c set) (bound s g h t i set))
+			#"bytes_seq c L /\ lz_mayTell V P T s c g -> lz_putAfter V I T P R H M lzb_54 (lk_said c) u2 X Y Z s g"
 			(let ((end (λ (p) `(Lsyl lz_toldEnd (Lmpd ,p (Lsyl (!! lzTellEnd h) ,(snd 'anl)))))))
 				`(!! iald h (iand
-					(exp ,(end `(Lsyl lz_toldAll (iand (Lsyl lzSet (Lsyl x_seqView (Lsyl lz_saidSeq ,(fst 'anl)))) anr))))
-					,(case-ex '(t i) (end '(Lsyl (!! lz_toldFailed t g i h) anr)))))))
-		(theorem F pub lz_tellAfter ((I T P R H M L X Y Z class) (c set) (bound s g set))
-			#"bytes_seq c L /\ lz_mayTell T s c g -> lz_putAfter I T P R H M lzb_54 (lk_said c) u2 X Y Z s g" '(!! lzTellAfter s g h t i))
+					(exp ,(end `(Lsyl lz_tellsAll (iand (Lsyl lzSet (Lsyl x_seqView (Lsyl lz_saidSeq ,(fst 'anl)))) anr))))
+					,(case-ex '(t i) (end '(Lsyl (!! lz_tellsFailed t g i h) anr)))))))
+		(theorem F pub lz_tellAfter ((V I T P R H M L X Y Z class) (c set) (bound s g set))
+			#"bytes_seq c L /\ lz_mayTell V P T s c g -> lz_putAfter V I T P R H M lzb_54 (lk_said c) u2 X Y Z s g" '(!! lzTellAfter s g h t i))
 
 		# -- Block 53
 		(def F lz_hasBuffer ((H M Z U class)) wff #"(lz_storeOnce H /\ lz_storeOk H) /\ (lz_buffer M U /\ lz_word H Z U)")
@@ -78,12 +83,12 @@
 		(define (lit k) `(La1i ,(bkM-nat k)))
 		(define any (cons ANY `(La1i ,V)))
 		(define (env53 a b n z) (str "(sxd_from1 (sxd_cons (pr (yb_bv u40) " a ") (sxd_cons (pr (yb_bv u40) " b ") (sxd_cons (pr (yb_bv u40) " n ") (sxd_cons (pr yo_any " z ") mz)))))"))
-		(theorem F lzTold53 ((I T P R H M A B N L class) (z u set) (bound s g e1 e2 e3 y c w n t h i j set))
-			(str #"((lz_hasRuntime P /\ lz_mayTellAny T s g) /\ lz_hasBuffer H M z u) /\ ((yb_bits u40 A /\ yb_bits u40 B) /\ (lz_endsLine B L /\ " size-text
+		(theorem F lzTold53 ((V I T P R H M A B N L class) (z u set) (bound l s g e1 e2 e3 y c w n t h i j set))
+			(str #"(((lz_hasRuntime P /\ lz_isPut l V P) /\ lz_mayTellAny V P T s g) /\ lz_hasBuffer H M z u) /\ ((yb_bits u40 A /\ yb_bits u40 B) /\ (lz_endsLine B L /\ " size-text
 				")) -> skr_run I T P R H M " (env53 "A" "B" "N" "z") " lzb_53 (pr s (pr g g))")
 			(let*
 				((q (λ (d . steps) (apply pth (cons (up d) steps))))
-					(has (λ (d) (q d 'anl 'anl 'anl))) (may (λ (d) (q d 'anl 'anl 'anr))) (ok (λ (d) (q d 'anl 'anr 'anl))) (buf (λ (d) (q d 'anl 'anr 'anr 'anl))) (word (λ (d) (q d 'anl 'anr 'anr 'anr)))
+					(has (λ (d) (q d 'anl 'anl 'anl 'anl))) (put (q 5 'anl 'anl 'anl 'anr)) (may (λ (d) (q d 'anl 'anl 'anr))) (ok (λ (d) (q d 'anl 'anr 'anl))) (buf (λ (d) (q d 'anl 'anr 'anr 'anl))) (word (λ (d) (q d 'anl 'anr 'anr 'anr)))
 					(nu (λ (d) (pth (buf d) 'anl 'anl))) (a (λ (d) (q d 'anr 'anl 'anl))) (b (λ (d) (q d 'anr 'anl 'anr))) (ends (λ (d) (q d 'anr 'anr 'anl))) (size (λ (d) `(Lsyl lzTellSize ,(q d 'anr 'anr 'anr))))
 					(sets `(iand ,(fst (at 5 1)) (La1i ,V))) (places `(Lsyl lzTellPlaces ,(pth (buf 5) 'anl)))
 					(p1 `(sylc pAddNat ,(nu 5) ,(lit 7))) (p2 `(sylc pAddNat ,p1 ,(lit 8))) (nn (fst (fst (size 5)))) (nm `(sylc pAddNat ,nn ,(lit 7)))
@@ -120,10 +125,10 @@
 																					(run-let l14 CODE `(Lsyl (skv_opAddr ,(num 54) ,TO ,(set-of-body (cadr (block-of 54)))) (iand ,sets (Lsyl lzHas_54 ,(has 5))))
 																						(run-jump 49 e14 (caddr go)
 																							(list (word-of (lit 2)) (word-of (nu 5)) (word-of nm) (cons CODE `(La1i ,(num 54))) any any any)
-																							(set-of-types (list BV64 BV64 BV64 CODE ANY ANY ANY)) (set-of-body (cadr (block-of 49))) `(Lsyl lzHas_49 ,(has 5))
-																							`(Lsyl (!! lz_flush s g ,(set-of-body (cadr (block-of 54))) ,(num 54) ,V ,V ,V)
+																							(set-of-types (list BV64 BV64 BV64 CODE ANY ANY ANY)) (set-put (cadr (block-of 49))) (fst put)
+																							`(Lsyl (!! lz_flush l s g ,(set-of-body (cadr (block-of 54))) ,(num 54) ,V ,V ,V)
 																								(iand
-																									(iand (iand ,(has 5) (Lsyl lzHas_54 ,(has 5))) (iand ,(lit 2) (Lsyl lzTellMay ,tell)))
+																									(iand (iand ,put (Lsyl lzHas_54 ,(has 5))) (iand (La1i (iani ,(bkM-nat 2) ,(bkM-lt 2 4))) (Lsyl lzTellMay ,tell)))
 																									(iand (Lsyl (!! lz_tellAfter s g) (iand ,message ,tell))
 																										(iand
 																											(iand
@@ -133,8 +138,8 @@
 																											(mEqTrd (Lsyl x_seqLength (Lsyl lz_saidSeq ,message)) ,(snd (size 5))))))))))))))))))))))))))))
 
 		# -- The blocks 50 to 52, N with the words A and B, where B ends the line after its first L octets
-		(define base-text #"(lz_hasRuntime P /\ lz_mayTellAny T s g) /\ ")
-		(define names53 '(s g e1 e2 e3 y c w n t h i j))
+		(define base-text #"(lz_hasRuntime P /\ lz_mayTellAny V P T s g) /\ ")
+		(define names53 '(l s g e1 e2 e3 y c w n t h i j))
 		(define (message-block n a b l ends)
 			(let*
 				((k (cadr (block-of n))) (l3 (rest k)) (l4 (rest l3)) (go (rest l4)) (m (+ l 9))
@@ -144,15 +149,18 @@
 					,(run-let k BV64 (const-op 'anr a) (run-let l3 BV64 (const-op 'anr b) (run-let l4 BV64 (const-op 'anr m)
 						(run-jump 53 env (caddr go) (list (word-of (lit a)) (word-of (lit b)) (word-of (lit m)) any)
 							(set-of-types (list BV64 BV64 BV64 ANY)) (set-of-body k53) `(Lsyl lzHas_53 ,(fst (fst 'anl)))
-							`(Lsyl (!! lzTold53 ,@names53) (iand (iand ,(fst 'anl) ,(pth 'anl 'anr 'anl)) (La1i (iani (iani ,(bits a) ,(bits b))
-								(iani ,ends (iani (iani ,(bkM-nat l) ,(bkM-lt l 8)) (Teqcom (Teqtr (ax_mp ,(bkM-add 8 l) Taddeq1) ,(bkM-add (+ 8 l) 1))))))))))))))))
+							(uses '(l) `(Lsyl lzCanPutE (Lsyl (!! lzTellPut c n) ,(pth 'anl 'anl 'anr)))
+								`(Lsyl (!! lzTold53 ,@names53) (iand
+									(iand (iand (iand ,(pth (up 1) 'anl 'anl 'anl) anr) ,(pth (up 1) 'anl 'anl 'anr)) ,(pth (up 1) 'anl 'anr 'anl))
+									(La1i (iani (iani ,(bits a) ,(bits b))
+										(iani ,ends (iani (iani ,(bkM-nat l) ,(bkM-lt l 8)) (Teqcom (Teqtr (ax_mp ,(bkM-add 8 l) Taddeq1) ,(bkM-add (+ 8 l) 1)))))))))))))))))
 		(define (block-stmt n) (str base-text "(lz_hasBuffer H M z u /\\ skv_is G u1 (pr yo_any z)) -> skr_run I T P R H M G lzb_" n " (pr s (pr g g))"))
-		(theorem F lzNoProcedure ((I T P R H M G class)(z u set) (bound s g e1 e2 e3 y c w n t h i j set)) (block-stmt 50) (message-block 50 #x65636f7270206f6e #x0a65727564 4 'lz_endsDure))
-		(theorem F lzWrongCount ((I T P R H M G class)(z u set) (bound s g e1 e2 e3 y c w n t h i j set)) (block-stmt 51) (message-block 51 #x6f6320676e6f7277 #x0a746e75 3 'lz_endsUnt))
-		(theorem F lzWrongArgument ((I T P R H M G class)(z u set) (bound s g e1 e2 e3 y c w n t h i j set)) (block-stmt 52) (message-block 52 #x617620676e6f7277 #x0a65756c 3 'lz_endsLue))
-		(theorem F pub lz_noProcedureIn ((I T P R H M G class) (z u set) (bound s g set)) (block-stmt 50) `(!! lzNoProcedure ,@names53))
-		(theorem F pub lz_wrongCountIn ((I T P R H M G class) (z u set) (bound s g set)) (block-stmt 51) `(!! lzWrongCount ,@names53))
-		(theorem F pub lz_wrongArgumentIn ((I T P R H M G class) (z u set) (bound s g set)) (block-stmt 52) `(!! lzWrongArgument ,@names53))
+		(theorem F lzNoProcedure ((V I T P R H M G class) (z u set) (bound l s g e1 e2 e3 y c w n t h i j set)) (block-stmt 50) (message-block 50 #x65636f7270206f6e #x0a65727564 4 'lz_endsDure))
+		(theorem F lzWrongCount ((V I T P R H M G class) (z u set) (bound l s g e1 e2 e3 y c w n t h i j set)) (block-stmt 51) (message-block 51 #x6f6320676e6f7277 #x0a746e75 3 'lz_endsUnt))
+		(theorem F lzWrongArgument ((V I T P R H M G class) (z u set) (bound l s g e1 e2 e3 y c w n t h i j set)) (block-stmt 52) (message-block 52 #x617620676e6f7277 #x0a65756c 3 'lz_endsLue))
+		(theorem F pub lz_noProcedureIn ((V I T P R H M G class) (z u set) (bound s g set)) (block-stmt 50) `(!! lzNoProcedure ,@names53))
+		(theorem F pub lz_wrongCountIn ((V I T P R H M G class) (z u set) (bound s g set)) (block-stmt 51) `(!! lzWrongCount ,@names53))
+		(theorem F pub lz_wrongArgumentIn ((V I T P R H M G class) (z u set) (bound s g set)) (block-stmt 52) `(!! lzWrongArgument ,@names53))
 		(define (jump-stmt n)
 			(str base-text "(lz_hasBuffer H M z u /\\ skv_is G A (pr yo_any z)) -> skr_run I T P R H M G (yb_jump " (number-text n) " (sxd_from1 (sxd_cons A mz))) (pr s (pr g g))"))
 		(define (jump-to n rule)
@@ -163,7 +171,7 @@
 					,(from1 'skv_typesFrom (types-are (list any)))
 					(Lsyl ,(string->symbol (str "lzHas_" n)) ,(fst 'anl))
 					(Lsyl (!! ,rule ,@names53) (iand anl (iand ,(fst 'anr) ,(look (enter (list any)) 1)))))))
-		(theorem F pub lz_noProcedure ((I T P R H M G A class) (z u set) (bound s g set) (hA #"xSet A")) (jump-stmt 50) (jump-to 50 'lzNoProcedure))
-		(theorem F pub lz_wrongCount ((I T P R H M G A class) (z u set) (bound s g set) (hA #"xSet A")) (jump-stmt 51) (jump-to 51 'lzWrongCount))
-		(theorem F pub lz_wrongArgument ((I T P R H M G A class) (z u set) (bound s g set) (hA #"xSet A")) (jump-stmt 52) (jump-to 52 'lzWrongArgument))
+		(theorem F pub lz_noProcedure ((V I T P R H M G A class) (z u set) (bound s g set) (hA #"xSet A")) (jump-stmt 50) (jump-to 50 'lzNoProcedure))
+		(theorem F pub lz_wrongCount ((V I T P R H M G A class) (z u set) (bound s g set) (hA #"xSet A")) (jump-stmt 51) (jump-to 51 'lzWrongCount))
+		(theorem F pub lz_wrongArgument ((V I T P R H M G A class) (z u set) (bound s g set) (hA #"xSet A")) (jump-stmt 52) (jump-to 52 'lzWrongArgument))
 		))
