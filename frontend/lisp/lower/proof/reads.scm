@@ -67,7 +67,7 @@
 		(theorem F lzNatLess ((u w l set) (bound n set)) #"lz_number u w /\ u = lp_nat l -> paLT l u20000000"
 			(uses '(n) '(Lsyl (!! lzNumberE n) anl)
 				(split (snd 'anr)
-					`(mpbid (Lsyl word_ltCongL (Lsyl lzNatSame (iand ,(fst 'anr) ,(snd (up 2))))) ,(pth (up 1) 'anr 'anl 'anr))
+					`(mpbid (Lsyl word_ltCongL (Lsyl lzNatOnce (iand ,(fst 'anr) ,(snd (up 2))))) ,(pth (up 1) 'anr 'anl 'anr))
 					`(sylc absurd (La1i ,(ne 0 1)) (Lsyl lzNegNo (iand ,(fst 'anr) ,(snd (up 2))))))))
 		(define (refuted p) `(mtd (La1i ,(ne 0 1)) (com12 (!! eex l (com12 (exp ,p))))))
 		(theorem F lzNatIsInt ((u l set) (bound n a b set)) #"finiteNat l /\ u = lp_nat l -> lp_isInt u"
