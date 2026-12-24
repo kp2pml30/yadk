@@ -21,7 +21,6 @@
 
 		# -- The empty object is the only one
 
-		(define F (congr-lemmas F '((cgc_fills 2 #t))))
 		(theorem F cgp_noFills () "cgc_fills mz mz"
 			(named `(ax_mp tru (iand ,(all '(i x y) '(exp (Lsyl obl_inNone anr)))
 				(!! iald i (ibid (exp (Lsyl (!! eex x obl_inNone) anr)) (exp (Lsyl obl_noWindow anr))))))))
@@ -31,7 +30,8 @@
 					,(all '(o x y) `(exp (exp (mEqTrd ,(is 'anlr) ,(sym (is 'anr))))))
 					,(all '(o x) `(exp ,(put-names '() `((k ,(num 7)) (r ,Z) (b ,Z) (s ,Z) (d ,Z)) (λ (lf eq)
 						`(iand (mEqTrd ,(is (at 6 1)) ,(eq #f '(yo_object k r b s d)))
-							(iand ,(lf '(cgc_fills s r) '(La1i cgp_noFills)) (orld ,(fst (sole (at 6 1)))))))))))))))
+							(iand ,(lf '(cgc_fills s r) '(La1i cgp_noFills))
+								,(lf '(iff (= o (mz)) (and (= r (mz)) (= b (mz)))) `(ibid (exp (iand ,same ,same)) (exp (Lsyl ,(fst (sole 'anr)) anl)))))))))))))))
 		(theorem F cgp_voidHas ((o set) (bound e set)) "o = mz -> E. e pr o e e. obl_void"
 			`(!! xPut e ,empty (mpbird (La1i (obl_setAt ,V ,V)) (orld (iand anl anr)))))
 		(theorem F cgp_voidIs ((o set) (bound e set)) "E. e pr o e e. obl_void -> o = mz" `(!! eex e ,(fst (sole 'Lid))))
