@@ -9,11 +9,13 @@
 		(only (frontend sx source tac) tset)
 		(only (frontend lisp push ops) use-all)
 		(only (frontend lisp push opens) mp*)
-		(prefix (only (frontend lisp push picks) F) frontend/lisp/push/picks:))
+		(prefix (only (frontend lisp push picks) F) frontend/lisp/push/picks:)
+		(prefix (only (frontend lisp push onlys) F) frontend/lisp/push/onlys:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/codes"))
 		(import-unit F frontend/lisp/push/picks:F)
+		(import-unit F frontend/lisp/push/onlys:F)
 		(define (cat . xs) (string->symbol (foldr str "" xs)))
 
 		# `lpc_good` from the 4 modes, each with its code behind the scope and the numbers
@@ -52,9 +54,6 @@
 						(exp (exp (exp ,(in '(ax_mp ws_setSet (ax_mp ws_setSet sx_ldPair_set))
 							`(Lsyl (lczPair ws_setSet ws_setSet) (iand (Lsyl lcnPair (iand ,a ,b)) (iand ,(snd a) ,(snd b))))))))))))
 		(theorem F pub lpc_codes ((D class)) #"sx_isLDatum D -> lpc_good D" '(Lsyl lczGood (iand sx_indSet lcnWhole)))
-		(theorem F pub lpc_only ((M D S G K F N T B class))
-			#"(sx_isLMode M /\ sx_isLDatum D) /\ (lpn_isScope S /\ ((sx_isNat G /\ sx_isNat K) /\ (sx_isNat F /\ sx_isNat N))) -> lps_code M D S G K F N = sx_lCode T B \/ lps_code M D S G K F N = sx_lLams T B -> lpg_only (lpd_prog B) /\ lpc_within (lpd_prog B) D N"
-			'Lid)
 
 		# -- A program: its forms in the scope of `main`'s value, whose blocks are from 1 on
 		(define scope "(sx_Cons (sx_Cons sx_None sx_Nil) sx_Nil)")
@@ -168,7 +167,7 @@
 			#"sx_isLDatum D /\ lps_push D = sx_Some Q -> lcnParts D (sx_arg1 (lps_push__1 D)) (sx_arg2 (lps_push__1 D)) (lpd_prog Q)"
 			(let* ((code '(Lsyl lcnCode Lid)) (blocks `(Lsyl lcnBlocks (iand ,(snd (fst code)) ,(snd code))))
 					(typed `(iand (iand (La1i sx_isLMode_lmForms) anl) (iand (La1i lcnScopeTy) (iand (iand ,(nat 0) ,(nat 1)) (iand ,(nat 2) ,(nat 1))))))
-					(only `(Lmpd (orld ,(fst (fst code))) (Lsyl lpc_only ,typed))))
+					(only `(Lmpd (orld ,(fst (fst code))) (Lsyl lcq_only ,typed))))
 				`(iand (iand anl ,(snd (fst code)))
 					(iand
 						(mpbird (Lsyl lcnOnlyC ,(fst blocks))
