@@ -78,3 +78,23 @@ cannot tell, and a proof does not use it
 			The formal meaning (#code{lm_*} in #code{frontend/lisp/source/}): events leave the table of primitives,
 			the rules of the real world runner are added, the values follow #doc-ref("lisp/values")
 		#item: SX is not touched: it is total and of the first order, and its compiler is a pure function under a driver already
+		#item
+			The formal meaning of the strategy: #code{lm_seq} with 1 frame and 2 rules, and the free choice at a call.
+			The theorems that 1 run is the only one (#code{lm_stepOnce}, #code{lm_runsOnce}, #code{lm_endsOnce}) are
+			stated again as corollaries of #ref{LE4.2}
+
+#section{Strategy}
+	#list(indexed: #t)
+		#item
+			The freedom of the strategy is used by the optimizer of the frontend dialect only. The lowering to the
+			dialects of a backend, such as the dialect of references, is eager: every argument is evaluated before its
+			call, in whatever order the compiler likes
+		#item
+			No optimizer exists yet: the baseline compiler is 1 pass and eager from left to right, and so is the VM.
+			An eager run is an allowed run, and the simplest
+		#item
+			#code{(#seq A B)} is then: evaluate #code{A}, drop it, evaluate #code{B}. It leaves no trace below the
+			frontend dialect: no op, no template of the lowering, no theorem
+		#item
+			An implementation that keeps a #ref{lisp-suspension} stores its result once forced; the meaning allows it,
+			as evaluating twice gives the same

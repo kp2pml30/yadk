@@ -34,6 +34,9 @@ cannot be told apart, so an implementation may share or copy at will
 		#item
 			A test of a kind by a number of the implementation, where one remains, compares 2
 			#ref("lisp-small-int"){small integers}, so it is within the list
+		#item
+			Both arguments are forced to their #ref{lisp-head-form}, and for a typed value, a pair or octets no
+			further
 
 #section{equal?}
 	#list(indexed: #t)
@@ -44,7 +47,8 @@ cannot be told apart, so an implementation may share or copy at will
 		#item: #emph{Proposed}: on 2 closures it is an error, as they have no parts to compare
 		#item
 			#emph{Proposed}: an implementation may answer #code{#t} at once when both are 1 object that is no
-			closure
+			closure. As #code{equal?} forces as deep as it compares, this can be seen only where comparing would have
+			failed or not ended, as for a pair with such a part: it is 1 more allowed run and not a change of a good one
 		#item: Numbers are compared with #code{=}, which takes integers of any size and rationals
 
 #section{What Changes In Programs}

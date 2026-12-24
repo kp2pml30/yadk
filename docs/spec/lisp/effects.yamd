@@ -58,7 +58,7 @@ go entirely is #ref{LMD1}
 			#code{(bind A (lambda (_) (do REST ...)))}
 		#item
 			What follows a step is always under a #code{lambda}. So a recursive action,
-			#code{(define (loop) (do (print "x") (loop)))}, is not unfolded before it runs
+			#code{(define (loop) (do (print "x") (loop)))}, is not unfolded before it runs, whatever the strategy
 		#item: #code{<-} is a word of #code{do} and means nothing elsewhere
 		#item: 1 #code{do} serves every monad, as it makes only #code{bind}
 
@@ -75,6 +75,10 @@ go entirely is #ref{LMD1}
 		#item
 			A runner of the implementation owns what its operations name (#doc-ref("lisp/resources")): the real world
 			runner, the runner of vectors
+		#item
+			A runner forces the action to its #ref{lisp-head-form}, and of an operation what its rule needs: the
+			octets of a write wholly, a path wholly. #emph{Proposed}: what it stores without looking at, it forces to
+			the head form, so that no chain of suspensions hides in a resource
 
 #section{The Real World Monad}
 	#list(indexed: #t)

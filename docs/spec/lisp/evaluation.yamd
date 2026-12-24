@@ -4,21 +4,116 @@
 
 #section{Evaluation}::
 
-What an expression means. Not finished: the direction is that the language does not say whether evaluation is eager or
-lazy, nor in what order the arguments of a call are evaluated, with #code{#seq} (#doc-ref("lisp/forms")) as the 1 form that
-promises evaluation. The rules are under discussion and are not written here; until they are, the meaning is the
-eager one from left to right of #code{lm_*} in #code{frontend/lisp/source/machine.mm0}, which both implementations follow
+What an expression means. The language does not say whether evaluation is eager or lazy, nor in what order the
+arguments of a call are evaluated: a program has a set of allowed runs. An implementation picks 1; an optimizer may pick
+per place. The formal meaning of today, #code{lm_*} in #code{frontend/lisp/source/machine.mm0}, is the eager one from left
+to right, which stays 1 of the allowed
 
-2 decisions that the other documents wait for stand below
+A draft: the direction is agreed, the rules below are under discussion
+
+#index-sections
+
+#section(n: 0){Principles}
+	#list(indexed: #t)
+		#item
+			Nothing promises that an expression is evaluated, and nothing promises that it is not, with the exceptions
+			of #ref{LE2}, which promise it, and #ref{LE1.5}, which forbids it. A value that is not used may still cost an error
+		#item
+			The freedom is for the optimizer of the frontend dialect. The lowering to the dialects of a backend is
+			eager, with whatever order of arguments (#doc-ref("lisp/practice"))
+		#item
+			Prove what you use: a program has a result that can be proved where every allowed run gives it. A program
+			that needs laziness to end, or eagerness to fail, has no such result
+		#item
+			Pure code has no events. All output and input come from a runner (#doc-ref("lisp/effects")), so no choice
+			of a strategy can reorder them
+
+#section{Strategy}
+	#list(indexed: #t)
+		#item
+			A #def("lisp-suspension"){suspension} is an expression with its environment, not yet evaluated. A
+			#def("lisp-head-form"){head form} is a value that is not a suspension: its kind is known, its parts may
+			still be suspensions
+		#item
+			At a call each argument is, by a free choice, evaluated to its head form before the call or passed as a
+			suspension. The same holds for the operands of a maker: the parts of a pair, the inner value of a typed
+			value, the fields of a record
+		#item: The arguments that are evaluated are evaluated in any order. #emph{Proposed}: 1 after the other, never interleaved
+		#item
+			A suspension that is forced twice is evaluated twice, with 1 result, as pure code has no other: the meaning
+			needs no store. An implementation may keep the result
+		#item
+			Evaluation never goes under a #code{#lambda} before the closure is called, nor into an arm of #code{#if}
+			before the test has chosen it
+
+#section{What Forces}
+	These, and nothing else, promise that a value is brought to its head form
+	#list(indexed: #t)
+		#item: #code{(#seq A B)}: #code{A}, before #code{B} is looked at
+		#item: #code{(#if TEST THEN ELSE)}: #code{TEST}
+		#item: A call: its operator
+		#item
+			A primitive: the arguments that its rule looks at, as deep as it looks. #code{car} forces its argument to
+			a pair and not the parts; #code{+} forces both to integers; a predicate of a kind forces to the head form
+		#item
+			A runner: the action it runs, and of an operation what the runner needs of its arguments
+			(#doc-ref("lisp/effects"))
+		#item
+			So #code{(#seq (cons (car 5) 1) x)} may fail or not: the head form of a pair promises nothing of its
+			parts
+
+#section{Errors}
+	#list(indexed: #t)
+		#item
+			An error ends the program: a primitive that does not take its arguments, as #code{(car 5)}, a call of what
+			is no closure, a wrong number of arguments, and #code{(error MESSAGE IRRITANT ...)}
+		#item
+			An error happens where the failing expression is forced. #code{(foo (car 5) 10)} may fail before the call,
+			inside #code{foo}, where the result is used, or not at all
+		#item: Where more than 1 error is possible, which is reported is free, and so is its text
+		#item
+			So an error of pure code is an assertion, not a result: no statement that a program fails this way can be
+			proved through it. A failure that is promised is an action, #code{(fail MESSAGE)}
+			(#doc-ref("lisp/effects"))
+		#item: A program cannot catch an error of pure code, as today (#ref{L2.6}); what takes the place of an early exit is #ref{LED1}
+
+#section{The Eager Run}
+	#list(indexed: #t)
+		#item
+			The #def("lisp-eager-run"){eager run} of a program is the run in which every argument and every operand of
+			a maker is evaluated before the call, from left to right
+		#item
+			Theorem, to be proved once for the language: if the eager run of a program ends without an error and has
+			the history #code{h}, then every allowed run has the history #code{h}, or a start of #code{h} followed by
+			giving up for lack of memory
+		#item
+			So a proof about a program is done against the eager run alone, as today, and holds for every
+			implementation
+		#item
+			The theorem says nothing of a program whose eager run fails or does not end: another allowed run may fail
+			with another text, end well, or not end
+		#item
+			It is not needed while the only compiler is eager from left to right: its programs refine the eager run, which is allowed.
+			It is needed the day a compiler deviates; the language is kept such that it is true (#ref{LED1},
+			#doc-ref("lisp/equality"))
+
+#section{Memory}
+	#list(indexed: #t)
+		#item: At any moment a run may give up for lack of memory, an event of its own. Nothing yet forbids an implementation that always does
+		#item
+			How much memory a run needs is not a property of the program: a lazy run may hold a chain of suspensions
+			where the eager one holds a number, and the reverse. A statement that a program fits in so much memory names
+			its compiler
+		#item: Calls in tail position do not grow the stack
 
 #index-sections(#f)
 
 #section{Open}
 	#list(prefix: "D")
 		#item
-			#code{call/cc}. It is used only as an early exit. If the strategy is free it cannot stay in pure code, as
-			it makes the strategy visible in values: #code{(call/cc (lambda (k) (let ((x (k 1))) 2)))} is 1 eagerly and
-			2 lazily. Proposals:
+			#code{call/cc}. In pure code it makes the strategy visible in values:
+			#code{(call/cc (lambda (k) (let ((x (k 1))) 2)))} is 1 eagerly and 2 lazily, and #ref{LE4.2} is false. It is
+			used only as an early exit. Proposals:
 			#list(style: "-")
 				#item
 					P1: a monad of failure. #code{(fail M)} is an operation and #code{(run-fail ACTION)} a pure
@@ -38,3 +133,7 @@ eager one from left to right of #code{lm_*} in #code{frontend/lisp/source/machin
 			action from pure code. Not decided: its output to stderr is an event of the model of Linux, and pure code
 			has none. Either the meaning allows a debug event at any moment, or a verified build compiles it to the
 			identity
+		#item
+			What the meaning says of a suspension that is evaluated twice by a primitive with a free answer. There is
+			none left once #doc-ref("lisp/equality") holds, but for a handle that leaves its run (#ref{LRD4}); a new
+			primitive must keep it so
