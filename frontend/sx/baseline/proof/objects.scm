@@ -70,10 +70,10 @@
 									(renamed (append (object-is 'anr) (given (snd (at 2 1)) (snd (up 3))))
 										(λ (lf rl eq) `(mEqTrd ,(pth (at 2 1) 'anr 'anr 'anr) (opsSym ,(eq store))))))))
 						,(snd (snd r))))))
-		(define OBJECT-SETS (λ (s d) `(La1i ,(pS (num 1) V V s d))))
+		(define OBJECT-SETS (λ (s d) `(La1i ,(pS (num 7) V V s d))))
 		(theorem F skvWriteSlotS ((P H M G class) (a j c o r b s d w x set) (bound v i n e o1 k1 r1 b1 s1 d1 p1 x1 set))
 			#"(xSet H /\ xSet M) /\ ((skv_is G a (pr yo_any (yo_ofObj o)) /\ skv_obj H o r b s d) /\ ((skv_is G j (pr (yb_bv u40) w) /\ paLT w r) /\ skv_is G c (pr yo_any x))) -> skv_op P (yo_writeSlot a j c) H M G mz (yb_set H o (yo_object yo_refKind r b (yb_set s w x) d)) M"
-			(object-write `(Lsyl skvSetSet (iand ,(pth 'anl 'anl) (La1i (iani ,V ,(pS (num 1) V V `(abp_setSet ,V (xSetP ,V ,V)) V)))))
+			(object-write `(Lsyl skvSetSet (iand ,(pth 'anl 'anl) (La1i (iani ,V ,(pS (num 7) V V `(abp_setSet ,V (xSetP ,V ,V)) V)))))
 				`(Lsyl (obp_opWriteSlot ,V ,V ,V ,V ,V ,V ,V ,V ,V ,V) (iand ,(obj-val (pth 'anr 'anl))
 						(iand (Lsyl skv_val ,(pth 'anr 'anr 'anl 'anl)) (iand ,(pth 'anr 'anr 'anl 'anr) (Lsyl skv_val ,(pth 'anr 'anr 'anr))))))
 				'(!! obp_opWriteSlotE o1 k1 r1 b1 s1 d1 p1 x1) '(p1 x1)
@@ -96,7 +96,7 @@
 		(define BVT (BV V))
 		(theorem F skvWriteOctetsS ((P H M G class) (a j c o r b s d w l y x u set) (bound v i n e o1 k1 r1 b1 s1 d1 p1 x1 e1 set))
 			#"(xSet H /\ xSet M) /\ ((skv_is G a (pr yo_any (yo_ofObj o)) /\ skv_obj H o r b s d) /\ (((skv_is G j (pr (yb_bv u40) w) /\ skv_is G c (pr (yb_bv y) x)) /\ mem_raw_storeRel d w l x u) /\ pMul u8 l = y)) -> skv_op P (yo_writeOctets l a j c) H M G mz (yb_set H o (yo_object yo_refKind r b s u)) M"
-			(object-write `(Lsyl skvSetSet (iand ,(pth 'anl 'anl) (La1i (iani ,V ,(pS (num 1) V V V V)))))
+			(object-write `(Lsyl skvSetSet (iand ,(pth 'anl 'anl) (La1i (iani ,V ,(pS (num 7) V V V V)))))
 				`(Lsyl (obp_opWriteOctets ,V ,V ,V ,V ,V ,V ,V ,V ,V ,V ,V ,V) (iand ,(obj-val (pth 'anr 'anl))
 						(iand (Lsyl skv_val ,(pth 'anr 'anr 'anl 'anl 'anl))
 							(iand ,(narrow (pth 'anr 'anr 'anr) `(Lsyl skv_val ,(pth 'anr 'anr 'anl 'anl 'anr))) ,(pth 'anr 'anr 'anl 'anr)))))

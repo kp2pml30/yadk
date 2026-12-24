@@ -129,11 +129,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793694126,
-        "narHash": "sha256-8CzNUeZ6d12daPppNJqf00sYYNOC7oFUC3Rm8wqHyYg=",
+        "lastModified": 1797980317,
+        "narHash": "sha256-eRGJtshiwjTFvo0BDHp4bpcnFpC2KNWAiWbmjBRPAyo=",
         "ref": "refs/heads/main",
-        "rev": "9bfe06d7adbff74383bcc31f30480460aa05fe0b",
-        "revCount": 22,
+        "rev": "944ee4bf34583d0c33c3a542a58e4c5b087bd856",
+        "revCount": 23,
         "type": "git",
         "url": "https://git.kp2pml30.moe/ya/yamd"
       },

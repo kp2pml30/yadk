@@ -1,0 +1,72 @@
+#use(std/code)
+#use(std/xref)
+
+#section(prefix: "ADR" n: 24){A Kind Says What Everyone May Do, And 1 Kind Allows Nothing}::
+
+Accepted, 2026-12-23; what an item calls proposed is not agreed. Concerns #doc-ref("yair/core"),
+#doc-ref("yair/ref") and #doc-ref("yart/index"); builds on #ref{ADR22} and #ref{ADR23}; supersedes #ref{ADR22.6} on the bits and the
+numbers of a kind, #ref{ADR22.8} on who proves a right, #ref{ADR22.10} on the number, #ref{ADR22.16} for kinds that have bits, and #ref{ADR22.18}
+
+#section{Context}
+	#list(indexed: #t)
+		#item
+			A program gets objects that a platform made. #code{any-get-kind} has no obligation, so where a
+			contract leaves the kind open the program observes a choice of the platform and is not deterministic
+		#item
+			If the contract says that the object is an ordinary one, everyone may write and compare it,
+			which the contract did not mean to give (#ref{ADR23.5})
+
+#section{Decision}
+	#list(indexed: #t)
+		#item
+			The lowest bits of a kind say what everyone may do with the value: compare, read, write, and
+			that it is a #code{code} value; bits 0 to 3. The core proves a right from its bit, without condition
+		#item
+			An ordinary object has the first 3 bits, kind 7. A #code{code} value has only its own, kind 8
+		#item
+			There is 1 opaque kind with no bit, 0. #code{any-get-kind} keeps no obligation: on an opaque
+			object it always answers the same
+		#item
+			A #code{pre} may give more than the bits. An opaque object is made empty with given counts, as by
+			#code{ref_new}; its maker has the rights to read and write it from the facts of that op, fills it, and passes on
+			what it wants
+		#item
+			A right from such a fact holds in every later state, as one from a bit does (#ref{Y6.15})
+		#item
+			The object of #code{yart_entry}, those below it that #code{yart} defines, sinks and sources are
+			opaque. #code{yart_entry} is given the right to read, the counts and the contents, and no other right. The data of
+			the Lisp is ordinary
+		#item
+			Proposed: the opaque kind is of the core and its maker of #code{ref}. A contract names the kind,
+			and a module sees no name of a dialect that it does not declare (#ref{Y4.5})
+
+#section{Reasons}
+	#list(indexed: #t)
+		#item
+			Code that comes without a proof can test a bit and then use the right; code that has a proof can
+			have rights that no test shows
+		#item
+			As the maker fills the object after it is made, the op takes no contents, and an array is no
+			special case. The layout is that of an ordinary object, so a collector does not change
+		#item
+			The right to compare an ordinary object can go to everyone (YD29): 2 of them that were made
+			apart can be told apart by a write, so the answer is no choice of the platform
+
+#section{Turned Down}
+	#list(indexed: #t)
+		#item: A 4th right, asked by #code{any-get-kind}
+		#item: A kind of objects that everyone can read and nobody can write (#ref{YR12.2})
+
+#section{Consequences}
+	#list(indexed: #t)
+		#item
+			#ref{Y2.8}, #ref{Y6.13} to #ref{Y6.15}, #ref{Y10.7}, #ref{YR8} and #ref{YT2} change, #ref{YR9.5} is new, and YD29 is closed
+		#item
+			An op without its right is UB even where it would work. The model of objects has to keep the
+			rights that makers gave as ghost state; today it defines all 3 rights as "is of kind 1"
+		#item
+			A right is about a whole value (#ref{ADR22.9}), so who may read a sink reads all its slots. What a sink
+			hides is an opaque value in a slot, or its bits would give everyone the rights that the sink withholds
+		#item
+			Open: #code{choose} takes any formula and gets around every right (#ref{YD13}); #code{code_ptr} shows
+			whether 2 #code{code} values are 1 block (#ref{YC2.1})

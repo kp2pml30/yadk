@@ -50,14 +50,13 @@
 		# all bodies would
 		(define open-depth 2)
 		(define open-more 8)
-		# not for a chunk with a long proof, as each try may go through most of it: that gets all bodies
-		(define all-bodies -1)
+		# a chunk with a long proof is a try ahead, as each may go through most of it; all bodies would be most of the program
 		(define long-proof 4096)
 
 		# n less the pairs of p, 0 at least
 		(define (less-pairs p n) (if (and (pair? p) (> n 0)) (less-pairs (cdr p) (less-pairs (car p) (- n 1))) n))
 		(define (depth-for xs depth)
-			(if (any (λ (x) (= (less-pairs (item-proof (cdr x)) long-proof) 0)) xs) all-bodies depth))
+			(if (any (λ (x) (= (less-pairs (item-proof (cdr x)) long-proof) 0)) xs) (* depth open-more) depth))
 
 		(define (value? d) (and (eq? (car d) 'def) (null? (caddr d)) (null? (list-ref d 4)) (list-ref d 5) #t))
 		(define (closed d) (list 'def (cadr d) (caddr d) (cadddr d) '() #true))

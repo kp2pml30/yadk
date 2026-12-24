@@ -1,0 +1,66 @@
+# Writes the octets of the input, the last one first. Exits with 1 when Linux gives an error, and with 2 when the store is full
+(dialect int)
+(dialect mem_raw)
+(dialect ref)
+(dialect linux_amd64)
+
+(block start ()
+	(let size (const 64 4096))
+	(let p (linux_amd64_mmap size))
+	(let end (const 64 #x800000000000))
+	(let good (int_ltu p end))
+	(let none (ref_empty))
+	(branch good ((jump read (p size none))) ((jump fail ()))))
+
+# the octets read so far are in the list LAST: an object of 1 slot, for the ones before, and 1 octet; empty at the end
+(block read ((p (bv 64)) (size (bv 64)) (last any))
+	(let stdin (const 64 0))
+	(let n (linux_amd64_read stdin p size))
+	(let bad (int_ltu size n))
+	(branch bad
+		((jump fail ()))
+		((let zero (const 64 0))
+			(let end (int_eq n zero))
+			(branch end
+				((jump put (p last)))
+				((jump keep (p size zero n last)))))))
+
+# those from I to N at P come behind LAST
+(block keep ((p (bv 64)) (size (bv 64)) (i (bv 64)) (n (bv 64)) (last any))
+	(let done (int_eq i n))
+	(let one (const 64 1))
+	(branch done
+		((jump read (p size last)))
+		((ref_new one one (link (p size i n last)) (full ())))))
+
+(block link ((cell any) (p (bv 64)) (size (bv 64)) (i (bv 64)) (n (bv 64)) (last any))
+	(let zero (const 64 0))
+	(let q (int_add p i))
+	(let x (mem_raw_load q 1 na))
+	(any-write-octets 8 cell zero x)
+	(any-write-slot cell zero last)
+	(let one (const 64 1))
+	(let i2 (int_add i one))
+	(jump keep (p size i2 n cell)))
+
+(block put ((p (bv 64)) (last any))
+	(let zero (const 64 0))
+	(let none (ref_empty))
+	(let end (any-eq last none))
+	(branch end
+		((linux_amd64_exit zero))
+		((let x (any-read-octets 8 last zero))
+			(mem_raw_store p 1 x na)
+			(let one (const 64 1))
+			(let k (linux_amd64_write one p one))
+			(let good (int_eq k one))
+			(let before (any-read-slot last zero))
+			(branch good ((jump put (p before))) ((jump fail ()))))))
+
+(block fail ()
+	(let one (const 64 1))
+	(linux_amd64_exit one))
+
+(block full ()
+	(let two (const 64 2))
+	(linux_amd64_exit two))

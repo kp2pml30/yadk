@@ -1,0 +1,5 @@
+import "safe.mm0";
+--| Levels. `K` relates a history above to one below; `yl_img K S` are the histories below that one of `S` explains
+def yl_img (K S: class) (.l .u: set): class = $ {l | E. u (u ec. S /\ pr u l e. K)} $;
+theorem yl_imgTrans (K U T S: class) (k: $ pr mz mz e. K $) (s: $ mz e. S $):
+  $ refines U (yl_img K T) -> refines T S -> refines U (yl_img K S) $;

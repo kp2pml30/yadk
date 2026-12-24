@@ -12,8 +12,13 @@
 		],
 		[
 			"compiled-at-exit-1",
-			"-> io_exits h mz ->\n    E. q (",
-			"-> io_exits h u1 ->\n    E. q ("
+			"-> io_exits h mz ->\n    io_allRead h /\\ E. q (",
+			"-> io_exits h u1 ->\n    io_allRead h /\\ E. q ("
+		],
+		[
+			"compiled-before-the-end-of-input",
+			"io_allRead h /\\ E. q (",
+			"~ io_allRead h /\\ E. q ("
 		],
 		[
 			"other-readings-too",

@@ -1,0 +1,50 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("YL")
+
+#section{Dialect linux_amd64}::
+
+System calls of Linux on amd64. A dialect of the bottom subset that a backend takes, and the only one there whose ops
+are seen from outside a program. The model is #code{model/yair/bottom/linux_amd64.mm0}. Terms are those of
+#doc-ref("yair/core"), memory is that of #doc-ref("yair/mem_raw")
+
+#index-sections
+
+#section{Ops}
+	#list(indexed: #t)
+		#item
+			Operands and results are words of 64 bits. A result is a count, an address or an error; an error is
+			#code{2^64 - e} for an #code{e} from 1 to 4095, and which one is not said
+		#item
+			#code{(linux_amd64_read fd a n thm)}: some count up to #code{n}, or an error. The octets read are at
+			#code{a}; those behind them, up to #code{a + n - 1}, are unknown after it, all #code{n} after an error. Obligation
+			#code{writable a n}. The count 0 is the end of the input
+		#item
+			#code{(linux_amd64_write fd a n thm)}: some count up to #code{n}, or an error. Linux took the first
+			octets, as many as the count says; memory is the same. Obligation #code{readable a n}
+		#item
+			#code{(linux_amd64_mmap n)}: the address of #code{n} octets that were not mapped, all 0, readable and
+			writable, ending by #code{2^47}; or an error. No obligation
+		#item
+			#code{(linux_amd64_exit c)}: a terminator, the end of the process with the status #code{c}, of which
+			Linux keeps the lowest 8 bits
+		#item
+			A program handles both a short count and an error: no op promises that a call works, and
+			#code{linux_amd64_mmap} may always fail
+
+#section{Trace}
+	#list(indexed: #t)
+		#item
+			#code{read}, #code{write} and #code{exit} are events (#ref{Y2.5}): the number of the call, its arguments
+			without the address, the result, and the octets that were read or that were passed to write, in full also when
+			Linux took fewer. An address is not seen from outside
+		#item
+			#code{linux_amd64_mmap} is no event, so a compiler may add and remove it. The state says what is
+			mapped (#ref{YM1.4})
+
+#section{Start}
+	#list(indexed: #t)
+		#item: A run starts at the first block of the raw text, which has no parameters, with nothing mapped
+		#item
+			There are no arguments of the process and no environment yet. The descriptors 0, 1 and 2 are words
+			like others; nothing says that they are open

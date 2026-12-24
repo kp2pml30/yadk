@@ -1,0 +1,32 @@
+import "run.mm0";
+--| Some run of a program ends with a given exit. `skr_run` and `yl_until` speak of all runs, which a program that never ends meets too
+def lv_ends (P W: class) (.h .e: set): wff = $ E. h E. e ((h ec. yo_traces P /\ io_has h e) /\ e = linux_amd64_exitEvent W) $;
+--| Some run comes to this state in silence
+def lv_reach (P H M G K: class) (.a .x .y: set): wff = $ E. a E. x E. y (
+  ((a ec. yo_start P /\ x = pr a mz) /\ y = pr (yo_state H M G K) mz) /\ io_chain x (run_step (yo_step P)) y) $;
+--| From this state some run ends with the exit `W`. The rules are those of `skr_run`, for 1 run instead of all
+def lv_run (W P H M G K: class): wff = $ (xSet H /\ (xSet M /\ xSet G)) /\ lv_reach P H M G K -> lv_ends P W $;
+theorem lv_start (W P J: class) (hJ: $ xSet J $):
+  $ skv_is P mz (pr mz J) /\ lv_run W P (yb_set mz mz (yo_object yo_refKind mz mz mz mz)) mz mz J -> lv_ends P W $;
+theorem lv_let (Q: wff) (W P H M G X F J V O N: class) (hX: $ xSet X $) (hF: $ xSet F $) (hJ: $ xSet J $)
+  (op: $ Q -> skv_op P F H M G V O N /\ ~ V = mz $) (go: $ Q -> lv_run W P O N (yb_set G X V) J $):
+  $ Q -> lv_run W P H M G (yb_let X F J) $;
+theorem lv_do (Q: wff) (W P H M G F J O N: class) (hF: $ xSet F $) (hJ: $ xSet J $)
+  (op: $ Q -> skv_op P F H M G mz O N $) (go: $ Q -> lv_run W P O N G J $): $ Q -> lv_run W P H M G (yb_do F J) $;
+theorem lv_jump (Q: wff) (W P H M G N A E S J: class) (hN: $ xSet N $) (hA: $ xSet A $) (hS: $ xSet S $) (hJ: $ xSet J $)
+  (ok: $ Q -> yb_argsOk G A $) (ar: $ Q -> yb_args G A = E $) (ty: $ Q -> yb_types E = S $)
+  (at: $ Q -> skv_is P N (pr S J) $) (go: $ Q -> lv_run W P H M E J $): $ Q -> lv_run W P H M G (yb_jump N A) $;
+theorem lv_jumpInd (Q: wff) (W P H M G N C A E S J: class) (hN: $ xSet N $) (hC: $ xSet C $) (hA: $ xSet A $) (hS: $ xSet S $)
+  (hJ: $ xSet J $) (ok: $ Q -> yb_argsOk G A $) (ar: $ Q -> yb_args G A = E $) (ty: $ Q -> yb_types E = S $)
+  (to: $ Q -> skv_is G C (pr (yb_code S) N) $) (at: $ Q -> skv_is P N (pr S J) $) (go: $ Q -> lv_run W P H M E J $):
+  $ Q -> lv_run W P H M G (yb_jumpInd C A) $;
+--| ref_new that makes the object `O`. The 2nd target has to fit too
+theorem lv_new (Q: wff) (W P H M G C D U A F E X Y S J S2 L O I: class) {o: set} (hC: $ xSet C $) (hD: $ xSet D $) (hU: $ xSet U $)
+  (hA: $ xSet A $) (hF: $ xSet F $) (hE: $ xSet E $) (hX: $ xSet X $) (hY: $ xSet Y $) (hJ: $ xSet J $) (hL: $ xSet L $) (hO: $ xSet O $)
+  (cnt: $ Q -> skv_is G C (pr (yb_bv u40) X) /\ skv_is G D (pr (yb_bv u40) Y) $)
+  (ok: $ Q -> yb_argsOk G A /\ ~ E. o pr u1 o e. A $) (ty: $ Q -> yb_types (yo_newArgs G A mz) = S $) (at: $ Q -> skv_is P U (pr S J) $)
+  (ok2: $ Q -> yb_argsOk G E $) (ty2: $ Q -> yb_types (yb_args G E) = S2 $) (at2: $ Q -> skv_is P F (pr S2 L) $)
+  (is: $ Q -> xSet I /\ yo_makes H X Y O I $) (go: $ Q -> lv_run W P I M (yo_newArgs G A O) J $):
+  $ Q -> lv_run W P H M G (yo_new C D U A F E) $;
+theorem lv_exit (Q: wff) (W P H M G C: class) (hC: $ xSet C $) (hW: $ xSet W $) (at: $ Q -> skv_is G C (pr (yb_bv u40) W) $):
+  $ Q -> lv_run W P H M G (linux_amd64_exit C) $;

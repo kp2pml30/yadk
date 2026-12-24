@@ -8,7 +8,7 @@
 		(backend object proof tac)
 		(prefix (only (backend object proof stepinv) F) backend/object/proof/stepinv:)
 		(prefix (only (backend amd64-bootstrap proof prog) F) backend/amd64-bootstrap/proof/prog:))
-	(export F)
+	(export F str setp value look op const word64 state after)
 	(begin
 		(define F (unit "backend/object/proof/example"))
 		(import-unit F backend/object/proof/stepinv:F)
@@ -113,7 +113,7 @@
 		(def F local obx_reach ((P A H class) (dummy s x y n set)) wff
 			#"E. s E. x E. y E. n ((s ec. yo_start P /\ (x = pr s mz /\ y = pr A H)) /\ foldVal x (run_step (yo_step P)) n y)")
 		(define Z (num 0))
-		(define start-set (list 'abp_setSet Z (pS Z N1 Z Z Z Z)))
+		(define start-set (list 'abp_setSet Z (pS Z (num 7) Z Z Z Z)))
 		(theorem F obx_reach0 ((P K class) (hK #"xSet K") (in #"pr mz (pr mz K) e. P"))
 			#"obx_reach P (yo_state obx_start mz mz K) mz"
 			(let ((S (pS start-set Z Z 'hK)))
@@ -210,14 +210,15 @@
 				(else
 					(string-append "(" (symbol->string (car t)) (foldr (λ (a s) (string-append " " (str a) s)) ")" (cdr t))))))
 		(define (operator t)
-			(case t ((yo_toAny) '(10 0)) ((yo_cast) '(10 1)) ((yo_readSlot) '(10 6)) ((yo_writeSlot) '(10 7)) ((yo_readOctets) '(10 8))
+			(case t ((yo_toAny) '(10 0)) ((yo_eq) '(10 3)) ((yb_branch) '(7)) ((yo_cast) '(10 1)) ((yo_readSlot) '(10 6)) ((yo_writeSlot) '(10 7)) ((yo_readOctets) '(10 8))
 				((yo_writeOctets) '(10 9)) ((yb_const) '(0 0)) ((yb_addr) '(0 1)) ((yb_let) '(5)) ((yb_do) '(6)) ((yb_jumpInd) '(9))
 				((linux_amd64_exit) '(4 3)) ((yb_bv) '(0)) ((yb_code) '(1)) ((yo_ofCode) '(0)) ((yo_ofObj) '(1)) (else '())))
 		(define (setp t)
 			(cond
 				((number? t) (num t))
 				((eq? t 'yo_any) (pS (num 2) Z))
-				((eq? t 'yo_refKind) N1)
+				((eq? t 'yo_refEmpty) (pS (num 11) Z))
+				((eq? t 'yo_refKind) (num 7))
 				((eq? t 'obx_start) start-set)
 				((eq? t 'obx_oct) 'obx_octSet)
 				((eq? t 'obx_any1) (setp '(yb_set 0 1 yo_any)))
@@ -412,7 +413,7 @@
 					(o-obj (pS N1 'xSetS))
 					(objects `(mpbid (Lsyl ,elC (iand ,same ,h-is)) ,(pth 'anr 'anl 'anr)))
 					(r-is (fst (inj 'xSetS (vars 3) Z (zeros 3)
-						(snd (inj 'xSetS (vars 4) N1 (zeros 4) (snd `(Lsyl (obx_oneE xSetS ,(vars 5)) ,objects)))))))
+						(snd (inj 'xSetS (vars 4) (num 7) (zeros 4) (snd `(Lsyl (obx_oneE xSetS ,(vars 5)) ,objects)))))))
 					(p-is (snd (inj bv 'xSetS bv Z (at 2 i-is (pS bv 'xSetS) (pth 'anr 'anr 'anl))))))
 				(named
 					`(Lmpd (Lsyl anl (Lsyl obp_opReadSlotE anr)) (Lcom12

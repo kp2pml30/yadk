@@ -8,7 +8,7 @@
 		[
 			"new-always-succeeds",
 			"~ (x = mz /\\ y = mz) /\\ T = yo_state H M (yb_args G d) l)",
-			"F. /\\ T = yo_state H M (yb_args G d) l)"
+			"~ T. /\\ T = yo_state H M (yb_args G d) l)"
 		],
 		[
 			"read-1-slot-past-the-end",

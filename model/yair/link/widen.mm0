@@ -1,0 +1,25 @@
+import "run.mm0";
+--| The interface `N`, `X`, `Q`, `R` is a part of `M`, `Y`, `O`, `S`: its names have the same rows in both, and its contracts the
+--| same calls and answers
+def yl_part (N X Q R M Y O S: class) (.b .c .s .x: set): wff = $
+  A. b ((E. s E. c pr b (pr s c) e. N) -> A. s A. c (pr b (pr s c) e. N <-> pr b (pr s c) e. M)) /\
+  A. c ((E. b E. s pr b (pr s c) e. N) -> (c ec. X <-> c ec. Y) /\
+    A. x ((pr c x e. Q <-> pr c x e. O) /\ (pr c x e. R <-> pr c x e. S))) $;
+theorem yl_partId (N X Q R: class): $ yl_part N X Q R N X Q R $;
+--| `N1` is a part of `N1` with `N`, and with a part of `N`
+theorem yl_partLeft (P1 P2 N1 X1 Q1 R1 N X Q R: class): $ yl_names P1 P2 N1 X1 Q1 R1 N X Q R ->
+  yl_part N1 X1 Q1 R1 (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $;
+theorem yl_partJoin (P1 P2 N1 X1 Q1 R1 N X Q R M Y O S: class):
+  $ (yl_names P1 P2 N1 X1 Q1 R1 N X Q R /\ yl_own M Y O S) /\ yl_part M Y O S N X Q R ->
+    yl_part (yl_or N1 M) (yl_or X1 Y) (yl_or Q1 O) (yl_or R1 S) (yl_or N1 N) (yl_or X1 X) (yl_or Q1 Q) (yl_or R1 R) $;
+--| What a program does with its own interface it does with a larger one that has none of its names
+theorem yl_widen (P N X Q R M Y O S: class) {b s c k: set}
+  (part: $ yl_part N X Q R M Y O S $)
+  (names: $ A. b A. s A. c (pr b (pr s c) e. M -> ~ yl_has P b) $) (start: $ E. k pr mz (pr mz k) e. P $)
+  (safe: $ yl_safe (yl_start P N) (yl_step P N X Q R) $):
+  $ refines (yl_traces P M Y O S) (yl_traces P N X Q R) $;
+theorem yl_widenSafe (P N X Q R M Y O S: class) {b s c k: set}
+  (part: $ yl_part N X Q R M Y O S $)
+  (names: $ A. b A. s A. c (pr b (pr s c) e. M -> ~ yl_has P b) $) (start: $ E. k pr mz (pr mz k) e. P $)
+  (safe: $ yl_safe (yl_start P N) (yl_step P N X Q R) $):
+  $ yl_safe (yl_start P M) (yl_step P M Y O S) $;

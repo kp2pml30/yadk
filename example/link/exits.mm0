@@ -1,0 +1,4 @@
+import "linked.mm0";
+import "live.mm0";
+--| The exit with 3 happens: some run of the linked program makes both objects and ends. So `ma_linkedExits` does not speak of no run
+theorem ma_exits3: $ lv_ends (yl_or ma_prog ac_prog) (Tb1 u1) $;

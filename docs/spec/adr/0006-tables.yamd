@@ -1,29 +1,29 @@
 #use(std/code)
 #use(std/xref)
 
-#section{ADR6: Opaque Values Are Stored In Tables}::
+#section(prefix: "ADR" n: 6){Opaque Values Are Stored In Tables}::
 
-Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on ADR2 and ADR4
+Accepted, 2026-11-26. Concerns #doc-ref("yair/core"); builds on #ref{ADR2} and #ref{ADR4}
 
 #section{Context}
-	#list(style: "-")
-		#item: #strong{ADR6.1} An opaque value has no bits (ADR2), and a memory holds octets
+	#list(indexed: #t)
+		#item: An opaque value has no bits (#ref{ADR2}), and a memory holds octets
 		#item
-			#strong{ADR6.2} Without another store a #code{code} value lives in block parameters only: no function table and
+			Without another store a #code{code} value lives in block parameters only: no function table and
 			no saved continuation, so no call that returns to its caller
 
 #section{Decision}
-	#list(style: "-")
-		#item: #strong{ADR6.3} The core has tables: a partial map from a word index to a value of 1 opaque type (Y2.6)
-		#item: #strong{ADR6.4} A table is reached through a handle of type #code{(table w t)}, which behaves as a memory handle: copying is aliasing, no linearity (ADR4)
-		#item: #strong{ADR6.5} Ops: #code{table-get} and #code{table-set}, each with a proof slot (Y6.8, Y6.9)
+	#list(indexed: #t)
+		#item: The core has tables: a partial map from a word index to a value of 1 opaque type (#ref{Y2.6})
+		#item: A table is reached through a handle of type #code{(table w t)}, which behaves as a memory handle: copying is aliasing, no linearity (#ref{ADR4})
+		#item: Ops: #code{table-get} and #code{table-set}, each with a proof slot (Y6.8, Y6.9)
 
 #section{Consequences}
-	#list(style: "-")
-		#item: #strong{ADR6.6} A stack of continuations is a table that grows beside the stack memory (Y8.2, WF5.6)
+	#list(indexed: #t)
+		#item: A stack of continuations is a table that grows beside the stack memory (#ref{Y8.2}, #ref{WF5.6})
 		#item
-			#strong{ADR6.7} A fact about a fetched value, such as #code{code v Q}, has to come from an invariant over the
-			content of the table; that is where the circularity of YD2 shows up
-		#item: #strong{ADR6.8} Aliasing of table handles raises the questions of YD16
-		#item: #strong{ADR6.9} Open: creation at run time, growth, permissions and threads (YD19)
-		#item: #strong{ADR6.10} On WASM a table of #code{code} is close to a table of #code{funcref} (WBD8)
+			A fact about a fetched value, such as #code{code v Q}, has to come from an invariant over the
+			content of the table; that is where the circularity of #ref{YD2} shows up
+		#item: Aliasing of table handles raises the questions of YD16
+		#item: Open: creation at run time, growth, permissions and threads (YD19)
+		#item: On WASM a table of #code{code} is close to a table of #code{funcref} (WBD8)

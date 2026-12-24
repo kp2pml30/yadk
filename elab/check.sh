@@ -3,6 +3,7 @@
 # the negative controls
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source elab/signals.sh
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
 	exec nix develop -c bash elab/check.sh
 fi
@@ -19,6 +20,7 @@ mapfile -d '' sources <"$scratch/sources"
 "$lisp" elab/cst-unit.scm "${sources[@]}"
 bash elab/tests/corpus.sh "$lisp" "$scratch"
 bash elab/tests/negative.sh "$lisp"
+bash elab/tests/mm0-join.sh "$lisp" mm0-rs
 bash elab/tests/holes.sh "$lisp" "$scratch"
 bash elab/tests/steps.sh "$lisp" "$scratch"
 bash elab/tests/simplify.sh "$lisp" "$scratch"
@@ -41,6 +43,7 @@ bash elab/tests/sx-fe.sh "$lisp"
 bash elab/tests/sx-export.sh "$lisp"
 bash elab/tests/sx-rec.sh "$lisp"
 bash elab/tests/sx-text.sh "$lisp" "$scratch"
+bash elab/tests/yair-text.sh "$lisp" "$scratch"
 bash bootstrap/sx/eval/check.sh
 python3 -I model/amd64/cpu.py
 echo OK

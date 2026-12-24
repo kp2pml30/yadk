@@ -28,7 +28,7 @@
 		(define (cons-set a b) `(ax_mp ,b (ax_mp ,a sxd_consSet)))
 		(define (front-set x y) `(ax_mp ,(cons-set x (cons-set y Z)) ,from1))
 		(define start-args `(obl_argsSetC ,Z (ax_mp ,Z ,from1)))
-		(define void-set `(abp_setSet ,Z (xSetP ,Z ,(pS N1 Z Z Z Z))))
+		(define void-set `(abp_setSet ,Z (xSetP ,Z ,(pS (num 7) Z Z Z Z))))
 		(define nowhere-set `(abp_setSet ,Z (xSetP ,Z ,Z)))
 		(define block1 `(obl_msSetC ,Z))
 		(define (jump-set x y) (pS (num 8) block1 (front-set x y)))
