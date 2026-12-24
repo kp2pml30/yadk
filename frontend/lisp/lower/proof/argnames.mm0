@@ -1,0 +1,16 @@
+import "ends.mm0";
+import "saved.mm0";
+import "arglist.mm0";
+--| The map `A` has the names of the list `L` at the numbers from `J` to below `R`
+def lz_argRow (A R I T: class) (.n .x .l .q: set): wff = $ E. n ((T = pr n mz /\ n = R) \/
+  E. x E. l ((T = pr n (pr x l) /\ A. q (pr n q e. A <-> q = x)) /\ pr (ms n) l e. I)) $;
+def lz_argRule (A R: class) (.i .y: set): class = $ relationClass i y (lz_argRow A R i y) $;
+def lz_argNames (A R J L: class): wff = $ sx_ind (lz_argRule A R) (pr J L) $;
+--| `A` has the `N` names of `L` at the numbers from 1 on, and nothing else
+def lz_callArgs (A L N: class) (.p .x: set): wff = $ (pNat N /\ paLT N u8000000) /\
+  (A. p A. x (pr p x e. A -> (pNat p /\ ~ p = mz) /\ paLT p (ms N)) /\ lz_argNames A (ms N) u1 L) $;
+--| The names have the values of the list `a`
+theorem lz_argsAre (D A L N: class) (a: set) {i v t x p: set} (hL: $ xSet L $):
+  $ lz_callArgs A L N /\ ll_list D L a ->
+    (ll_drop a N lm_nil /\ A. i A. v A. t (ll_drop a i (lm_pair v t) -> E. x (pr (ms i) x e. A /\ yb_at D x ll_value v))) /\
+    A. p A. x (pr p x e. A -> E. v yb_at D x ll_value v) $;

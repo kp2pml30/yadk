@@ -28,7 +28,9 @@
 (define (octets l) (foldr (λ (x r) (if (string? x) (append (string->bytes x) r) (cons x r))) '() l))
 # (HOW PART ...): texts at the ends, a PART is a string or an octet
 (define ends
-	'((same "") (same " ") (same "#") (same "# ") (same "# x") (same "# x\r1") (same "1 # x") (same "(# x\n)") (neither "(# x") (neither "#x") (same "(#t)") (neither "(.)") (fewer "(a . b)")
+	'((same "") (same " ") (same "#") (same "# ") (same "# x") (same "# x\r1") (same "1 # x") (same "(# x\n)") (neither "(# x") (neither "#x") (same "(#t)") (neither "(.)") (same "(a . b)")
+		(same "(a 1 . (b))") (same "(a .(b))") (same "((a . b) . 'c)") (same "'(a . # x\n b # y\n)") (fewer "(a .'b)") (fewer "(a .\"b\")") (neither "(. a)") (neither "(a .)") (neither "(a . b c)")
+		(neither "(a . b . c)") (neither "(a . b '") (neither "(a . b 'c)") (neither "(a . b #u8())") (neither "(a . b ())") (neither "#u8(1 . 2)") (neither ". a") (neither "a . b") (neither "('. a)") (neither "(a . b") (neither "(a .") (neither "(a .1)")
 		(fewer "...") (neither "-.5") (same "+") (same "-0") (same "-007") (same "+-1") (neither "1a") (neither "1.") (neither "1/2") (neither "+i") (same "+in") (same "+inf") (neither "+inf.0")
 		(same "18446744073709551616") (same "-18446744073709551617") (same "340282366920938463463374607431768211456") (neither "'") (same "''a") (neither "(')") (same "'# x\na")
 		(neither "\"a") (same "\"a\"\"b\"") (fewer "\"\\n\"") (same "\"# x\"") (neither "(()") (neither "())") (same "()()") (neither 0) (neither 128) (same "\"" 127 "\"") (neither "\"" 128 "\"")

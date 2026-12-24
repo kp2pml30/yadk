@@ -5,13 +5,13 @@
 		(only (frontend lisp source machine) flat)
 		(prefix (only (frontend lisp source text) F) frontend/lisp/source/text:)
 		(prefix (only (model linux io-history) F) model/linux/io-history:)
-		(prefix (only (model linux elf) F) model/linux/elf:))
+		(prefix (only (model linux regs) F) model/linux/regs:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/source/linux"))
 		(import-unit F frontend/lisp/source/text:F)
 		(import-unit F model/linux/io-history:F)
-		(import-unit F model/linux/elf:F)
+		(import-unit F model/linux/regs:F)
 		(def F lk_next ((S T B N class)) wff #"paLT mz N /\ (bytes_seq B N /\ io_starts S (io_cat T B))")
 		(def F lk_write ((F S class) (dummy x y t b n r g set)) class
 			#"relationClass x y (E. t E. b E. n E. r E. g ((lk_next S t b n /\ io_moved n r) /\ (x = pr t g /\ y = pr (io_cat t (seq_take b r)) (pr (linux_amd64_writeEvent F b r) g))))")
@@ -35,5 +35,5 @@
 		(def F lm_linux ((H class) (dummy x y h g k set)) class
 			#"{g | E. x E. y E. h E. k (((x = pr mz mz /\ y = pr h k) /\ (h ec. H /\ io_chain x lk_step y)) /\ io_chain g io_adds k)}")
 		(def F lm_correct ((K class) (dummy i o p set)) wff
-			#"A. i A. o (pr i o e. K -> E. p (lm_text i p /\ refines (elf_traces o) (lm_linux (lm_limited lp_table lp_operations p))))")
+			#"A. i A. o (pr i o e. K -> E. p (lm_text i p /\ refines (elf_regTraces o) (lm_linux (lm_limited lp_table lp_operations p))))")
 		(def F lm_total ((K F class) (dummy i o p set)) wff #"A. i (i ec. F /\ E. p lm_text i p -> E. o pr i o e. K)")))

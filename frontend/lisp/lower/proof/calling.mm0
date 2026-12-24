@@ -1,0 +1,16 @@
+import "platform.mm0";
+import "writes.mm0";
+--| After the first octets `T` of `S`, 1 write more fails, as `V` has it, with its call or none; the calls that tell the message `S`
+def lz_failsBy (V F S T G H: class) (.b .n .r .e: set): wff = $ E. b E. n E. r E. e (
+  (lk_next S T b n /\ (lz_outcome V F b n r e /\ ~ io_moved n r)) /\ (e = mz /\ H = G \/ ~ e = mz /\ H = pr e G)) $;
+def lz_tellsBy (V S G H: class) (.t .g: set): wff =
+  $ E. t E. g (lk_writes u2 S t G g /\ (t = S /\ H = g \/ lz_failsBy V u2 S t g H)) $;
+theorem lz_failsByFrom (V F S T: class) (t g h: set): $ io_starts S T /\ lz_failsBy V F T t g h -> lz_failsBy V F S t g h $;
+theorem lz_tellsAll (V S: class) (g h: set): $ xSet S /\ lk_writes u2 S S g h -> lz_tellsBy V S g h $;
+theorem lz_tellsFailed (V S: class) {t g i h: set}: $ lk_writes u2 S t g i /\ lz_failsBy V u2 S t i h -> lz_tellsBy V S g h $;
+--| `P` has a `put` that writes as `V` has it, and in the state `s`, after the calls `g`, the steps `T` have the call of each write of
+--| the next octets of `S` to `F`, whatever the answer is
+def lz_mayPut (V P T s F S g: class) (.t .h .b .n .r .e: set): wff = $ lz_canPut V P /\ A. t A. h A. b A. n A. r A. e (
+  ((x_seq t /\ lk_writes F S t g h) /\ (lk_next S t b n /\ lz_outcome V F b n r e)) /\ ~ e = mz ->
+    pr (pr s (pr g h)) (pr e (pr s (pr g (pr e h)))) e. T) $;
+theorem lz_mayPutSome (V P T F S U: class) (s g: set): $ io_starts S U /\ lz_mayPut V P T s F S g -> lz_mayPut V P T s F U g $;

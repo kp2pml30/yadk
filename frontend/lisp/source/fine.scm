@@ -9,11 +9,13 @@
 		(only (frontend sx source tac) tset tcong)
 		(only (frontend lisp source once) grows)
 		(prefix (only (frontend lisp source rec-env) F) frontend/lisp/source/rec-env:)
+		(prefix (only (frontend lisp source names) F) frontend/lisp/source/names:)
 		(prefix (only (frontend lisp source rows) F) frontend/lisp/source/rows:))
 	(export F fine show add-theorem add-lifted upper makes takes)
 	(begin
 		(define F (unit "frontend/lisp/source/fine"))
 		(import-unit F frontend/lisp/source/rec-env:F)
+		(import-unit F frontend/lisp/source/names:F)
 		(import-unit F frontend/lisp/source/rows:F)
 
 		# -- The kinds: values 0, environments 1, recursive definitions 2, expressions 3, continuations 4, waiting forms 5, states 6;
@@ -28,8 +30,7 @@
 		(define rows
 			'((Pair 0 (lm_pair a d) (2 a . d) (a d) ((0 a) (0 d)))
 				(Clo 0 (lm_clo q b r g) (3 (q . b) r . g) (q b r g) ((2 r) (1 g) (3 b)))
-				(Cont 0 (lm_cont k) (4 . k) (k) ((4 k)))
-				(Record 0 (lp_record t g) (15 t . g) (t g) ((1 g)))
+				(Typed 0 (lp_typed n x) (11 n . x) (n x) ((0 n) (0 x)))
 				(Env0 1 (mz) 0 () ())
 				(EnvSet 1 (yb_set g x v) (set g x v) (g x v) ((1 g) (0 v)))
 				(Recs0 2 (mz) 0 () ())
@@ -42,6 +43,7 @@
 				(Call 3 (lm_call a) (5 . a) (a) ((3 a)))
 				(End 3 (lm_end) (6 . 0) () ())
 				(Arg 3 (lm_arg a b) (7 a . b) (a b) ((3 a) (3 b)))
+				(Seq 3 (lm_seq a b) (8 a . b) (a b) ((3 a) (3 b)))
 				(Kont0 4 (mz) 0 () ())
 				(Kont 4 (pr d k) (d . k) (d k) ((5 d) (4 k)))
 				(KCall 5 (lm_kCall) (0 . 0) () ())
@@ -49,6 +51,9 @@
 				(KArg 5 (lm_kArg b g) (2 b . g) (b g) ((3 b) (1 g)))
 				(KRest 5 (lm_kRest v) (3 . v) (v) ((0 v)))
 				(KRecv 5 (lm_kRecv f) (4 . f) (f) ((0 f)))
+				(KSeq 5 (lm_kSeq b g) (5 b . g) (b g) ((3 b) (1 g)))
+				(KRun 5 (lm_kRun) (6 . 0) () ())
+				(KThen 5 (lm_kThen f) (7 . f) (f) ((0 f)))
 				(Done 6 (mz) 0 () ())
 				(Ev 6 (lm_ev e g k) (0 e g . k) (e g k) ((3 e) (1 g) (4 k)))
 				(Rt 6 (lm_rt a k) (1 a . k) (a k) ((0 a) (4 k)))
@@ -67,13 +72,12 @@
 			(let ((is (str "y = " (of-kind (kind r) (list-ref r 2)))))
 				(binds (names r) (if (null? (parts r)) is (str "(" (conj (map (λ (p) (in (car p) (cadr p))) (parts r))) " /\\ " is ")")))))
 		(def F local lfPlain ((N class)) wff
-			(str #"((N = mz \/ N = u1) \/ (N = Tb1 u2 \/ N = Tb0 (Tb1 u1))) \/ (((N = Tb1 (Tb1 u1) \/ N = u8) \/ (N = Tb1 u4 \/ N = Tb0 (Tb1 u2))) \/ "
-				#"((N = Tb1 (Tb1 u2) \/ N = Tb0 (Tb0 (Tb1 u1))) \/ (N = Tb1 (Tb0 (Tb1 u1)) \/ N = Tb0 (Tb1 (Tb1 u1)))))"))
+			#"((N = mz \/ N = u1) \/ (N = u4 \/ N = Tb1 u2)) \/ (((N = Tb0 (Tb1 u1) \/ N = Tb1 (Tb1 u1)) \/ (N = u8 \/ N = Tb1 u4)) \/ N = Tb0 (Tb1 u2))")
 		(def F local lfIsRec ((Y R G class) (dummy h set)) wff #"E. h (h = lm_recEnv R G /\ Y = pr u1 h)")
 		(define first-rows (list #"E. n E. x (lfPlain n /\ y = pr mz (pr n x))" #"E. r E. g ((pr u2 r e. i /\ pr u1 g e. i) /\ lfIsRec y r g)"))
 		(define all-rows (append first-rows (map row-text rows)))
 		(define count (length all-rows))
-		(def F local lfStep ((i y set) (dummy a b d e f g k n q r t v x set)) wff (foldr (λ (s l) (if (equal? l "") s (str s " \\/ " l))) "" all-rows))
+		(def F local lfStep ((i y set) (dummy a b d e f g k n q r v x set)) wff (foldr (λ (s l) (if (equal? l "") s (str s " \\/ " l))) "" all-rows))
 		(def F local lfRule ((dummy i y set)) class #"relationClass i y (lfStep i y)")
 		(theorem F lfStepC ((i y j x set)) #"i = j /\ y = x -> (lfStep i y <-> lfStep j x)" (proof (by congr)))
 		(theorem F lfStepAt ((i y set)) #"iterEdge i y lfRule <-> lfStep i y"
@@ -132,14 +136,14 @@
 		(theorem F lfPlainC ((M N class)) #"M = N -> (lfPlain M <-> lfPlain N)" (proof (by congr)))
 		(theorem F lfIsRecC ((Y Z R S G H class)) #"Y = Z /\ (R = S /\ G = H) -> (lfIsRec Y R G <-> lfIsRec Z S H)" (proof (by congr)))
 		(theorem F lfAtLeaf ((n x set) (bound n1 x1 y i set)) #"lfPlain n /\ y = pr mz (pr n x) -> lfStep i y"
-			(with-dummies (d1 d2 d3 d4 d5 d6 d7 d8 d9 e1 e2)
+			(with-dummies (d1 d2 d3 d4 d5 d6 d7 d8 d9 e1)
 				(nth-or 0 count `(!! xPut n1 xSetS (!! xPut x1 xSetS (iand (mpbird (Lsyl lfPlainC ,(at 2 1)) ,(fst (up 2)))
 					,(tr (snd (up 2)) `(sylc xPairEq ,refl (sylc xPairEq ,(sym (at 2 1)) ,(sym (at 2 2)))))))))))
 		(theorem F lfInLeaf ((n x set)) (str "lfPlain n -> " (fine 0 '(pr n x))) `(!! lfLeaf y i ,(tset '(0 n . x)) (!! lfAtLeaf n1 x1)))
 		(theorem F lfAtRecEnv ((r g y0 x z w y i set) (bound r1 g1 set))
 			#"((((((((sx_ind lfRule (pr u2 r) /\ sx_ind lfRule (pr u1 g)) /\ lfIsRec y0 r g) /\ x = pr u2 r) /\ z = pr u1 g) /\ w = pr u1 g) /\ y = y0) /\ x es. i) /\ z es. i) /\ w es. i -> lfStep i y"
 			(let ((in (λ (i j k) `(sylc xElL ,(tr (at 9 i) `(sylc xPairEq ,refl ,(sym (at 9 k)))) (Lsyl sx_elOf (Lsyl (bi2i mMember) ,(at 9 j)))))))
-				(with-dummies (d1 d2 d3 d4 d5 d6 d7 d8 d9 e1 e2)
+				(with-dummies (d1 d2 d3 d4 d5 d6 d7 d8 d9 e1)
 					(nth-or 1 count `(!! xPut r1 xSetS (!! xPut g1 xSetS
 						(iand (iand ,(in 1 5 8) ,(in 2 6 9)) (mpbird (Lsyl lfIsRecC (iand ,(at 9 4) (iand ,(at 9 8) ,(at 9 9)))) ,(snd (up 9))))))))))
 		(theorem F lfInRecEnv ((r g y set)) #"(sx_ind lfRule (pr u2 r) /\ sx_ind lfRule (pr u1 g)) /\ lfIsRec y r g -> sx_ind lfRule y"

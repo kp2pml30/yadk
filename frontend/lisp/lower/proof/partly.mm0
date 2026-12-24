@@ -1,0 +1,21 @@
+import "filled.mm0";
+import "stored.mm0";
+--| The store `G` is `H` and the object `o`, which has no slots, the word of `N` octets and the first ones of them, `D`
+def lz_partly (H G N D: class) (o .q .d: set): wff = $ ((lz_storeOnce H /\ lz_storeOk H) /\ (lz_newIn H G o /\ pNat o)) /\
+  E. q E. d (skv_obj G o mz q (seq_rep (yo_ofObj mz) mz) d /\
+    (((bytes_seq d q /\ ~ paLT q (pAdd u8 N)) /\ skm_buf d u8 N D) /\ mem_raw_loadRel d mz u8 (lz_isBytes N))) $;
+--| The store of its word, and of the next octet
+theorem lz_partlyStart (P H J M G A B C N Q: class) (o: set) {i: set} (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $):
+  $ (((xSet J /\ xSet M) /\ ((lz_storeOnce H /\ lz_storeOk H) /\ yo_makes H mz Q o J)) /\
+      ((pNat N /\ pNat Q) /\ (~ paLT Q (pAdd u8 N) /\ yb_bits u40 (lz_isBytes N)))) /\
+    ((skv_is G A (pr yo_any (yo_ofObj o)) /\ skv_is G B (pr (yb_bv u40) mz)) /\ skv_is G C (pr (yb_bv u40) (lz_isBytes N))) ->
+  E. i (skv_op P (yo_writeOctets u8 A B C) J M G mz i M /\ lz_partly H i N mz o) $;
+theorem lz_partlyNext (P H J M G A B C N D: class) (c o: set) {i: set} (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $):
+  $ (lz_partly H J N D o /\ ((xSet J /\ xSet M) /\ (word_below word_mod8 c /\ paLT (x_len D) N))) /\
+    ((skv_is G A (pr yo_any (yo_ofObj o)) /\ skv_is G B (pr (yb_bv u40) (pAdd u8 (x_len D)))) /\ skv_is G C (pr (yb_bv u8) c)) ->
+  E. i (skv_op P (yo_writeOctets u1 A B C) J M G mz i M /\ lz_partly H i N (io_cat D (bytes_one c)) o) $;
+--| It is in order at any time, and the value of its octets once it has all
+theorem lz_partlyStore (H G N D: class) (o: set): $ lz_partly H G N D o -> (lz_storeOnce G /\ lz_storeOk G) /\ lz_grows H G $;
+theorem lz_partlySeq (H G N D: class) (o: set): $ lz_partly H G N D o -> x_seq D $;
+theorem lz_partlyWhole(Y C H G N D: class) (o: set) (hN: $ xSet N $) (hD: $ xSet D $):
+  $ (lz_partly H G N D o /\ paLT N u8000000) /\ bytes_seq D N -> lz_rep Y C G (yo_ofObj o) (lp_bytes D) $;

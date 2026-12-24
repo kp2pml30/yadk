@@ -1,0 +1,23 @@
+import "truth.mm0";
+import "ints.mm0";
+--| What the tests of the runtime on the word `W` of an object say of its value `v`: first those for 1 word
+theorem lz_wordNil (Y C H W: class) (x v: set): $ lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W) -> (W = Tb1 u2 <-> v = lm_nil) $;
+theorem lz_wordFalse (Y C H W: class) (x v: set): $ lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W) -> (W = Tb1 (Tb0 (Tb1 u1)) <-> v = lm_false) $;
+theorem lz_wordTrue (Y C H W: class) (x v: set): $ lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W) -> (W = Tb1 (Tb0 (Tb1 u2)) <-> v = lp_true) $;
+theorem lz_wordPair (Y C H W: class) (x v: set): $ lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W) -> (W = lz_isPair <-> lz_aPair v) $;
+theorem lz_wordTyped (Y C H W: class) (x v: set): $ lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W) -> (W = lz_isTyped <-> lz_aTyped v) $;
+--| Those for the last bits: 1; 3 below `2^31`; 4 from there on
+theorem lz_wordInt (Y C H W R: class) (x v: set):
+  $ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) /\ (pNat R /\ paRem W u2 R) -> (R = mz <-> lp_isInt v) $;
+theorem lz_wordSymbol (Y C H W R: class) (x v: set) {m: set}:
+  $ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) /\ (pNat R /\ (paLT W u80000000 /\ paRem W u8 R)) -> (R = u1 <-> E. m v = lp_sym m) $;
+theorem lz_highSymbol (Y C H W: class) (x v: set) {m: set}:
+  $ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) /\ ~ paLT W u80000000 -> ~ E. m v = lp_sym m $;
+theorem lz_wordPrim (Y C H W R: class) (x v: set):
+  $ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) /\ (pNat R /\ (paLT W u80000000 /\ paRem W u8 R)) -> (R = Tb1 u1 <-> lp_isProc v) $;
+theorem lz_wordClosure (Y C H W R: class) (x v: set):
+  $ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) /\ (pNat R /\ (~ paLT W u80000000 /\ paRem W u10 R)) -> (R = Tb1 u1 <-> lp_isProc v) $;
+theorem lz_wordBytes (Y C H W R: class) (x v: set) {s: set}:
+  $ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) /\ (pNat R /\ (~ paLT W u80000000 /\ paRem W u10 R)) -> (R = Tb1 u2 <-> E. s v = lp_bytes s) $;
+theorem lz_lowBytes (Y C H W: class) (x v: set) {s: set}:
+  $ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) /\ paLT W u80000000 -> ~ E. s v = lp_bytes s $;

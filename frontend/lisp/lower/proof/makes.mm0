@@ -1,0 +1,11 @@
+import "gives.mm0";
+import "filled.mm0";
+--| The block `no-memory` does in any environment what the dialect may do from the state `S`: it gives up
+def lz_stops (U I T P Y C L S: class) (.h .m .e: set): wff = $ A. h A. m A. e lz_goes U I T P Y C L h m e lzb_1 S $;
+theorem lz_stopsAt (U I T P Y C L H M G S: class): $ lz_stops U I T P Y C L S -> lz_goes U I T P Y C L H M G lzb_1 S $;
+--| The block `small`: from the word `W` of the small value `V` to `return` with an object of this value, or it gives up
+theorem lz_makesSmall (U I T P Y C L H M G W K Z V E: class) (hW: $ xSet W $) (hK: $ xSet K $) (hZ: $ xSet Z $) (hV: $ xSet V $) (hE: $ xSet E $):
+  $ (lz_hasRuntime P /\ lz_stops U I T P Y C L (lm_rt (lm_one V) E)) /\
+      (((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\ (lz_small Y V W /\ (pNat W /\ paLT W word_mod64))) /\
+      ((skv_is G u1 (pr (yb_bv u40) W) /\ skv_is G u2 (pr yo_any K)) /\ skv_is G (Tb1 u1) (pr yo_any Z))) ->
+    lz_goes U I T P Y C L H M G lzb_24 (lm_rt (lm_one V) E) $;

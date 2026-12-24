@@ -1,0 +1,81 @@
+# Block `put` with what the buffer of the runtime has
+(define-library (frontend lisp lower proof flush)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (frontend lisp source machine) flat)
+		(frontend sx baseline proof tac)
+		(prefix (only (frontend lisp lower proof put) F) frontend/lisp/lower/proof/put:)
+		(prefix (only (frontend lisp lower proof stored) F) frontend/lisp/lower/proof/stored:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/lower/proof/flush"))
+		(import-unit F frontend/lisp/lower/proof/put:F)
+		(import-unit F frontend/lisp/lower/proof/stored:F)
+		(define V 'xSetS)
+		(define qs '(i b w j k q))
+
+		(theorem F lzNilSeq () #"x_seq mz" '(ax_mp bytes_emptySeq x_seqView))
+		(theorem F lzNilLen () #"x_len mz = mz" '(ax_mp bytes_emptySeq x_seqLength))
+		(theorem F lzNothingOver ((A N class)) #"pNat A /\ pNat N -> pNat A /\ ((pNat mz /\ pNat N) /\ ~ paLT N mz)" (proof (by lia)))
+		(theorem F lzBufEmpty ((M U class) (bound i b w j k q set)) #"lz_buffer M U -> skm_buf M U u10000 mz"
+			(let ((nn `(La1i ,(bkM-nat 65536))) (nu (pth 'anl 'anl)))
+				(note `(Lsyl lzNothingOver (iand ,nu ,nn))
+					`(iand
+						(iand (iand ,(fst 'anr) ,nn) (iand (La1i lzNilSeq) (mpbird (La1i (ax_mp (ax_mp lzNilLen ordLtCongR) con3b)) ,(snd (snd 'anr)))))
+						(iand (Lsyl anr anl) (mEqTrd (La1i (ax_mp lzNilLen skmSliceLenC)) (Lsyl (!! sklSliceAt0 i b j)
+							(Lsyl (!! skmReadHead ,@qs) (iand anr (Lsyl anr anl))))))))))
+		(theorem F pub lz_bufEmpty ((M U class)) #"lz_buffer M U -> skm_buf M U u10000 mz" `(!! lzBufEmpty ,@qs))
+
+		(theorem F lzFlushLow ((U N class)) #"(pNat U /\ pNat N) /\ (paLT U u800000000000 /\ ~ paLT u10000 N) -> paLT (pAdd U N) word_mod64" (proof (by lia :cert ((0 1) (1 1)))))
+		(define out #"((x_seq t /\ lk_writes F S t g h) /\ io_cat t D = S)")
+		(theorem F lzFlushPut ((M D S F U N class) (g t h set) (bound i b w j k q set))
+			(str #"((skm_buf M U u10000 D /\ paLT U u800000000000) /\ x_len D = N) /\ " out " -> lz_putting M S F g U N t h")
+			(let*
+				((of (λ (d . steps) `(Lsyl ,(apply pth steps) ,(pth (up d) 'anl 'anl 'anl)))) (len (λ (d) (pth (up d) 'anl 'anr))) (nu (λ (d) (of d 'anl 'anl 'anl)))
+					(nn (λ (d) `(mpbid (Lsyl bNatCong ,(len d)) (Lsyl bytes_nat ,(of d 'anl 'anr 'anl))))) (fit (λ (d) `(mpbid (noteqd (Lsyl ordLtCongR ,(len d))) ,(of d 'anl 'anr 'anr))))
+					(is '(mEqTrd (Lsyl skmSliceLenC (opsSym (Lsyl anr anl))) (Lsyl (Lsyl anr anr) (Lsyl anl (Lsyl anl anl))))))
+				`(iand
+					(iand (iand ,(nu 0) ,(nn 0)) (iand ,(fit 0) (Lsyl lzFlushLow (iand (iand ,(nu 0) ,(nn 0)) (iand ,(pth 'anl 'anl 'anr) ,(fit 0))))))
+					(iand ,(fst 'anr) (iand
+						(Lsyl (!! skmReadHead ,@qs) (iand (iand ,(nu 0) (iand (iand ,(nn 0) ,(of 0 'anl 'anl 'anr)) ,(fit 0))) ,(of 0 'anr 'anl)))
+						(mEqTrd (Lsyl ioCatC (iand ,refl ,is)) ,(snd 'anr)))))))
+
+		(define to-text #"(sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any mz)))))")
+		# the N octets D of the buffer, and the file F, the block O and its arguments; with MORE after what is out already
+		(define (stmt f u n o x y z d h more)
+			(str "((((lz_isPut l V P /\\ skv_is P " o " (pr " to-text " J)) /\\ ((pNat " f " /\\ paLT " f " u4) /\\ lz_mayPut V P T s " f " S g)) /\\ (lz_putAfter V I T P R H M J S " f " " x " " y " " z
+				" s g /\\ " (if more "(" "") "((skm_buf M " u " u10000 " d " /\\ paLT " u " u800000000000) /\\ x_len " d " = " n ")" (if more (str " /\\ ((x_seq t /\\ lk_writes " f " S t g h) /\\ io_cat t D = S))") "")
+				") -> skr_run I T P R H M (lz_putEnv " f " " u " " n " " o " " x " " y " " z ") (lz_putBlock l) (pr s (pr g " h "))))"))
+		(define (more f u n o x y z) (stmt f u n o x y z "D" "h" #true))
+		(theorem F lzFlushSets ((V I T P R H M J S D class) (bound l f u n o x y z s g t h i b w j k q set) (hJ #"xSet J")) (more "f" "u" "n" "o" "x" "y" "z")
+			`(Lsyl (!! lz_put l f u n o x y z s g t h hJ) (iand anl (iand ,(fst 'anr) (Lsyl (!! lzFlushPut ,@qs) ,(snd 'anr))))))
+		(theorem F lzFlushC ((V I T P R H M J S D F U N O X Y Z class) (l f u n o x y z s g t h set))
+			(str "((f = F /\\ (u = U /\\ n = N)) /\\ (o = O /\\ (x = X /\\ (y = Y /\\ z = Z)))) -> (" (more "f" "u" "n" "o" "x" "y" "z") " <-> " (more "F" "U" "N" "O" "X" "Y" "Z") ")")
+			(proof (by congr)))
+		(theorem F lzFlushD ((V I T P R H M J S D F U N O X Y Z class) (bound l f u n o x y z s g t h i b w j k q set)
+				(hJ #"xSet J") (hO #"xSet O") (hX #"xSet X") (hY #"xSet Y") (hZ #"xSet Z")) (more "F" "U" "N" "O" "X" "Y" "Z")
+			(let ((buf (pth 'anr 'anr 'anl 'anl 'anl)))
+				`(!! opsUse f (Lsyl abpD_natSet ,(pth 'anl 'anr 'anl 'anl))
+					(!! opsUse u (Lsyl abpD_natSet (Lsyl ,(pth 'anl 'anl 'anl) (Lsyl ,buf anl)))
+						(!! opsUse n (Lsyl abpD_natSet (mpbid (Lsyl bNatCong ,(pth (up 2) 'anr 'anr 'anl 'anr)) (Lsyl bytes_nat (Lsyl ,(pth 'anl 'anr 'anl) (Lsyl ,buf ,(up 2))))))
+							,(wits '((o hO) (x hX) (y hY) (z hZ))
+								`(Lmpd ,(up 7) (mpbid (Lsyl lzFlushC (iand (iand ,(at 7 1) (iand ,(at 7 2) ,(at 7 3))) (iand ,(at 7 4) (iand ,(at 7 5) (iand ,(at 7 6) ,(at 7 7))))))
+									(La1i (!! lzFlushSets l f u n o x y z s g t h i b w j k q hJ))))))))))
+		(theorem F pub lz_flushMore ((V I T P R H M J S D F U N O X Y Z class) (bound l s g t h set)
+				(hJ #"xSet J") (hO #"xSet O") (hX #"xSet X") (hY #"xSet Y") (hZ #"xSet Z")) (more "F" "U" "N" "O" "X" "Y" "Z")
+			'(!! lzFlushD l f u n o x y z s g t h i b w j k q hJ hO hX hY hZ))
+		(define first (stmt "F" "U" "N" "O" "X" "Y" "Z" "S" "g" #false))
+		(theorem F lzFlushFirst ((V I T P R H M J S F U N O X Y Z class) (bound l s g t h set)
+				(hJ #"xSet J") (hO #"xSet O") (hX #"xSet X") (hY #"xSet Y") (hZ #"xSet Z")) first
+			(wits `((t ,(num 0)) (h ,V))
+				`(mpbid (Lsyl lzRunC (Lsyl xEq2 (Lsyl xEq2 anr)))
+					(Lsyl (!! lz_flushMore l s g t h hJ hO hX hY hZ) (iand (Lsyl anl ,(up 2)) (iand ,(pth (up 2) 'anr 'anl) (iand ,(pth (up 2) 'anr 'anr)
+						(iand
+							(iand (mpbird (Lsyl lzSeqTC ,(at 2 1)) (La1i lzNilSeq)) (Lsyl lzWritesNil (iand ,(at 2 1) anr)))
+							(mEqTrd (Lsyl ioCatC (iand ,(at 2 1) ,refl)) (Lsyl ioCatNilL ,(pth (up 2) 'anr 'anr 'anl 'anl 'anl 'anr 'anl)))))))))))
+		(theorem F pub lz_flush ((V I T P R H M J S F U N O X Y Z class) (bound l s g set)
+				(hJ #"xSet J") (hO #"xSet O") (hX #"xSet X") (hY #"xSet Y") (hZ #"xSet Z")) first
+			'(!! lzFlushFirst l s g t h hJ hO hX hY hZ))
+		))

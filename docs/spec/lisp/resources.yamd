@@ -34,6 +34,7 @@ belongs to a runner (#doc-ref("lisp/effects")), is named by a #ref{lisp-light-us
 		#item
 			A runner refuses a handle that it did not make: an operation on one is an error. Without this a handle
 			that left a run could be written in another, and how often the 1st run was evaluated would show
+			(#ref{LRD4})
 		#item
 			A handle may leave its run inside the result. Outside it is inert: nothing compares it, and only its own
 			runner, which has ended, would take it
@@ -55,13 +56,14 @@ belongs to a runner (#doc-ref("lisp/effects")), is named by a #ref{lisp-light-us
 			its runner without being outside the heap
 		#item
 			#emph{Proposed}: run as a function, #code{(run-vectors ACTION)}, it is pure from outside: the writes
-			cannot be seen once it has returned. This is the state thread of Haskell
+			cannot be seen once it has returned, given #ref{LRD4}. This is the state thread of Haskell
 		#item
 			If needed, and not before: a vector that is in the result of a finished run comes out frozen, a read-only
 			value that pure code reads with #code{(vector-ref V I)}. No write can follow, as the runner has ended. It is
 			then a 10th built-in kind, owned by the collector, and the same object as inside the run
 		#item
 			Without it a table that pure code reads is octets, where its entries are small numbers, or a tree
+		#item: #emph{Proposed}: a write stores the #ref{lisp-head-form} of its value (#doc-ref("lisp/effects"))
 
 #section{Other Resources}
 	#list(indexed: #t)
@@ -83,3 +85,10 @@ belongs to a runner (#doc-ref("lisp/effects")), is named by a #ref{lisp-light-us
 			checks after marking
 		#item: Whether the frozen vector of #ref{LR2.5} is taken; 27 uses of #code{vector-ref} in 13 files, and 70 makers in 14, on 2026-12-24, most of them reads of a table that was built once
 		#item: A resource that must outlive its runner cannot be said; it belongs to a runner around it, in the end the real world one
+		#item
+			Closed on 2026-12-24. A #ref{lisp-suspension} that holds the result of a pure runner and is forced twice
+			is 2 runs with 2 sets of handles; the theorem of the eager run (#ref{LE4.2}) needs that no program can tell.
+			It holds by 2 rules: #code{eq?} on a light userdata is #code{#f} (#doc-ref("lisp/equality")), and a runner
+			refuses a handle that it did not make (#ref{LR1.3}). Else
+			#code{(let ((h (run-vectors MK))) (run-vectors (do (write h 0 1) (read h 0))))} would give 1 eagerly and 0
+			lazily

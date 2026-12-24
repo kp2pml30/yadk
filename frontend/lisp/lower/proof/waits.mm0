@@ -1,0 +1,18 @@
+import "build.mm0";
+import "cont.mm0";
+import "linked.mm0";
+import "ends.mm0";
+--| What the store has at the object `X` makes it the continuation of the row
+theorem lz_endIs (Y C H X: class) (hX: $ xSet X $): $ lz_word H X lz_isCont /\ lz_codeIn C H X mz lz_atEnd -> lz_cont Y C H X mz $;
+theorem lz_runIs (Y C H X K: class) (hX: $ xSet X $) (hK: $ xSet K $):
+  $ (lz_word H X lz_isCont /\ lz_codeIn C H X mz lz_atRun) /\ lz_contIn Y C H X u1 K -> lz_cont Y C H X (pr lm_kRun K) $;
+theorem lz_thenIs (Y C H X F K: class) (hX: $ xSet X $) (hF: $ xSet F $) (hK: $ xSet K $):
+  $ (lz_word H X lz_isCont /\ lz_codeIn C H X mz lz_atThen) /\ (lz_repIn Y C H X u1 F /\ lz_contIn Y C H X u2 K) ->
+    lz_cont Y C H X (pr (lm_kThen F) K) $;
+--| The object with the block `finish` in slot 0, as a cast finds the code, is the outermost continuation
+theorem lz_finishIs (Y C H O R B S D: class): $ (skv_obj H O R B S D /\ lz_codesOf C) /\
+    ((paLT mz R /\ skv_is S mz (yo_ofCode lz_types3 lz_finishBlock)) /\ mem_raw_loadRel D mz u8 lz_isCont) ->
+  lz_cont Y C H (yo_ofObj O) mz $;
+--| The code of the runner and of `then`
+theorem lz_runHere (C: class): $ lz_codesOf C -> lz_code C lz_atRun (yo_ofCode lz_types3 lz_runBlock) $;
+theorem lz_thenHere (C: class): $ lz_codesOf C -> lz_code C lz_atThen (yo_ofCode lz_types3 lz_thenBlock) $;

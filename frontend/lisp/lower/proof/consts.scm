@@ -1,0 +1,317 @@
+# `lz-const` gives the block that makes its constant
+(define-library (frontend lisp lower proof consts)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
+		(frontend sx baseline proof tac)
+		(only (frontend sx text terms) refl sym tr cases* open downs)
+		(only (frontend lisp push letters) mp* head-ne in-class is-nat value digits number)
+		(only (frontend sx baseline proof queue-calls) calls)
+		(prefix (only (frontend lisp lower proof octets) F) frontend/lisp/lower/proof/octets:)
+		(prefix (only (frontend lisp lower proof smalls) F) frontend/lisp/lower/proof/smalls:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/lower/proof/consts"))
+		(import-unit F frontend/lisp/lower/proof/octets:F)
+		(import-unit F frontend/lisp/lower/proof/smalls:F)
+		(define (natn n) `(La1i ,(is-nat n)))
+		(define (val n) `(La1i ,(value n)))
+		(define (set-of p) `(Lsyl sx_indSet ,p))
+		(define (natv-nat p) `(Lsyl natvNat ,p))
+		(define (never p q) `(sylc absurd ,p ,q))
+		(define (all . ps) (foldr (λ (p q) (if q `(iand ,p ,q) p)) #false ps))
+		(define (left . ps) (fold (λ (p q) `(iand ,p ,q)) (car ps) (cdr ps)))
+		(define (under p) `(Lsyl ,p anl))
+
+		# -- What `lz-const` gives
+
+		(generate F (λ (env mutation)
+			(define kept '((ws_isSet S) (ws_isSet N) (ws_isSet K)))
+			(define (call c) (list 's_lz_const c 'S 'N 'K))
+			(define (is-not k) `(wn (wceq (sx_head D) (,k))))
+			(define flat (list (is-not 'sym_ldPair) (is-not 'sym_ldTyped) (is-not 'sym_ldBytes)))
+			(define (index d i) `(wceq (s_lz_index (sx_lvDatum ,d) S (sx_Z)) (sx_Some ,i)))
+			(define (two name made a) (list name '(A B S N K I J) (append '((ws_isSet A) (ws_isSet B)) kept (list '(ws_isSet I) '(ws_isSet J) (index a 'I) (index 'B 'J))) (call (list 'sx_lvDatum made))))
+			(define octs '(wceq (s_lz_are_octets L) (sx_True)))
+			(define few '(wceq (s_lz_small (list_len L)) (sx_True)))
+			(define (bytes name . facts) (list name '(L S N K) (append '((ws_isSet L)) kept facts) (call '(sx_lvDatum (sx_ldBytes L)))))
+			(define (small name x c facts word) (list name (append (list x 'S 'N 'K) (if (cdr word) '(W) '())) (append (list (list 'ws_isSet x)) kept facts (if (cdr word) '((ws_isSet W)) '()) (list (list 'wceq (list 's_lz_word c 'N) word))) (call c)))
+			(calls env '(s_lz_const s_lz_const__1 s_lz_const_n s_lz_of_two s_lz_of_two__1 s_lz_of_two__2)
+				(list
+					(two 'lzqPairE '(sx_ldPair A B) 'A) (two 'lzqTypedE '(sx_ldTyped A B) '(sx_ldSym A))
+					(bytes 'lzqBytesE octs few) (bytes 'lzqBytesBig octs (list 'wn few)) (bytes 'lzqBytesNot (list 'wn octs))
+					(list 'lzqDatumE '(D S N K W) (append '((ws_isSet D)) kept flat '((ws_isSet W) (wceq (s_lz_word (sx_lvDatum D) N) (sx_Some W)))) (call '(sx_lvDatum D)))
+					(list 'lzqDatumNot '(D S N K) (append '((ws_isSet D)) kept flat '((wceq (s_lz_word (sx_lvDatum D) N) (sx_None)))) (call '(sx_lvDatum D)))
+					(list 'lzqPrimE '(D S N K W) (append '((ws_isSet D)) kept '((ws_isSet W) (wceq (s_lz_word (sx_lvPrim D) N) (sx_Some W)))) (call '(sx_lvPrim D)))
+					(list 'lzqPrimNot '(D S N K) (append '((ws_isSet D)) kept '((wceq (s_lz_word (sx_lvPrim D) N) (sx_None)))) (call '(sx_lvPrim D)))))))
+
+		# -- The parts of a constant, by their slots
+
+		(define head-of '(La1i sx_headNode))
+		(define arg '(La1i sx_arg1Node))
+		(define (is-field k) (tr `(Lsyl ,(if (= k 1) 'lzpArg1C 'lzpArg2C) ,arg) `(La1i ,(if (= k 1) 'sx_arg1Node 'sx_arg2Node))))
+		(define heads `(iand ,head-of ,(tr `(Lsyl sx_headEq ,arg) head-of)))
+		(theorem F lzqPairParts ((S Y A B class)) #"lzpParts S Y (sx_lvDatum (sx_ldPair A B)) -> lzpBefore S Y A /\ lzpBefore S Y B"
+			`(Lmpd (Lmpd ,heads anl) (exp (iand (mpbid (Lsyl lzpBeforeC ,(is-field 1)) ,(fst 'anr)) (mpbid (Lsyl lzpBeforeC ,(is-field 2)) ,(snd 'anr))))))
+		(theorem F lzqTypedParts ((S Y A B class)) #"lzpParts S Y (sx_lvDatum (sx_ldTyped A B)) -> lzpBefore S Y (sx_ldSym A) /\ lzpBefore S Y B"
+			`(Lmpd (Lmpd ,heads anr) (exp (iand (mpbid (Lsyl lzpBeforeC (Lsyl sx_ldSym_eq ,(is-field 1))) ,(fst 'anr)) (mpbid (Lsyl lzpBeforeC ,(is-field 2)) ,(snd 'anr))))))
+		(theorem F lzqLess ((A B C class)) #"((pNat A /\ paLT A B) /\ paLT B C) -> paLT A C" (mp* 'ordTrans (pth 'anl 'anl) (pth 'anl 'anr) 'anr))
+		(theorem F lzqDatumSet ((X class)) #"ws_isSet (lpd_datum X)" 'sxd_trSet)
+		(def F local lzqIn ((S V I E class)) wff #"sx_isNat I /\ (pr (natv I) E e. lz_constsOf S /\ (paLT (natv I) (natv V) /\ yb_bits u40 (natv I)))")
+		(theorem F lzqInOf ((S V A I class))
+			#"((sx_isList sxt_LConst S /\ sx_isLDatum A) /\ yb_bits u40 (natv V)) /\ (s_lz_index (sx_lvDatum A) S sx_Z = sx_Some I /\ paLT (natv I) (natv V)) -> lzqIn S V I (lpd_datum A)"
+			(let* ((c `(Lsyl sx_isLConst_lvDatum ,(pth 'anl 'anl 'anr))) (i `(Lsyl ,(pth 'anl 'anl) (Lsyl (lzpHasOf sxt_LConstSized) (iand (iand ,(set-of c) ,(pth 'anl 'anl 'anl)) ,(fst 'anr))))) (n (natv-nat i)))
+				(all i `(Lsyl lztConIn (iand (iand (iand ,c ,i) ,(fst 'anr)) (La1i (iani lzqDatumSet lpd_constDatum))))
+					(snd 'anr) `(iand (La1i skxOk64) (iand ,n (Lsyl lzqLess (iand (iand ,n ,(snd 'anr)) ,(pth 'anl 'anr 'anr 'anr))))))))
+
+		# -- The words of kinds
+
+		(theorem F lzqTimesC ((A N class)) #"A = u10 -> pMul A N = pMul u10 N" (proof (by congr)))
+		(theorem F lzqHeap ((K N class)) #"sx_isNat K /\ sx_isNat N -> natv (s_lz_heap K N) = lz_heap (natv K) (natv N)"
+			(let* ((times `(sylc nat_mulTy ,(natn 16) anr)))
+				(tr `(sylc sxa_addV ,(natn #x80000000) (sylc nat_addTy anl ,times))
+					`(sylc pAddEq ,(val #x80000000) ,(tr `(sylc sxa_addV anl ,times)
+						(tr `(sylc pAddEq ,refl ,(tr `(sylc sxa_mulV ,(natn 16) anr) `(Lsyl lzqTimesC ,(val 16)))) `(Daddcom ,(natv-nat 'anl) (sylc pMulNat (La1i ,(bkM-nat 16)) ,(natv-nat 'anr)))))))))
+
+		# -- Where a constant is made
+
+		(def F local lzqPlace ((I T P X U C M Z B S N K V class)) wff
+			(str #"((sx_isList sxt_LConst S /\ sx_isList (sxt_List sxt_Nat) N) /\ (sx_isNat V /\ sx_isOTerm K)) /\ "
+				#"(lz_starting I T P X U (lz_symbolsOf N) C (lz_constsOf S) M Z (ms (natv V)) (yod_term K) B /\ (yb_bits u40 (natv V) /\ paLT (natv V) Z))"))
+		(theorem F lzqPlaceE ((I T P X U C M Z B S N K V class))
+			(str #"lzqPlace I T P X U C M Z B S N K V -> ((sx_isList sxt_LConst S /\ sx_isList (sxt_List sxt_Nat) N) /\ (sx_isNat V /\ sx_isOTerm K)) /\ "
+				#"(lz_starting I T P X U (lz_symbolsOf N) C (lz_constsOf S) M Z (ms (natv V)) (yod_term K) B /\ (yb_bits u40 (natv V) /\ paLT (natv V) Z))") 'Lid)
+		(def F local lzqMade ((I T P X U C M Z B S N V R O J class)) wff
+			#"((yb_bits u40 R /\ yb_bits u40 O) /\ ~ O = mz) /\ lz_madeFor I T P X U (lz_symbolsOf N) C (lz_constsOf S) M Z (natv V) R O J B")
+		(theorem F lzqMadeC ((I T P X U C M Z B S N V R O J A D E class))
+			#"R = A /\ (O = D /\ J = E) -> (lzqMade I T P X U C M Z B S N V R O J <-> lzqMade I T P X U C M Z B S N V A D E)" (proof (by congr)))
+		(theorem F lzqMadeI ((I T P X U C M Z B S N V R O J class))
+			#"((yb_bits u40 R /\ yb_bits u40 O) /\ ~ O = mz) /\ lz_madeFor I T P X U (lz_symbolsOf N) C (lz_constsOf S) M Z (natv V) R O J B -> lzqMade I T P X U C M Z B S N V R O J" 'Lid)
+		(define here "lzqPlace I T P X U C M Z B S N K V")
+		(define only "lz_onlyAt (lz_constsOf S) (natv V)")
+		(define (made r o w) (str "lzqMade I T P X U C M Z B S N V " r " " o " " w))
+		(define made-of (made "(natv R)" "(natv O)" "(yod_term W)"))
+		(define (tag w k) (str "(s_lz_tag " (digits 1) " " w " " (digits 3) " " (digits 4) " " k ")"))
+		(define (set o i y k) (str "(s_lz_set " (digits o) " " i " " (digits y) " " (digits 3) " " k ")"))
+		(define (get i k) (str "(s_lz_get " (digits 4) " " (digits 2) " " i " " (digits 3) " " k ")"))
+		(define last (set 2 "V" 1 "K"))
+		# AT is a proof of the place
+		(define (in-place at . path) (apply pth (cons `(Lsyl lzqPlaceE ,at) path)))
+		(define (v-of at) (in-place at 'anl 'anr 'anl)) (define (k-of at) (in-place at 'anl 'anr 'anr))
+		# the place of the next constant, ONLY the one that is made
+		(define (next at only) `(iand ,(in-place at 'anr 'anl) (iand (iand ,(natv-nat (v-of at)) ,(in-place at 'anr 'anr 'anl)) (iand ,(in-place at 'anr 'anr 'anr) ,only))))
+		(theorem F lzqPlaceC ((O A I B Y G K class)) #"O = A /\ (I = B /\ Y = G) -> lz_place O I Y K = lz_place A B G K" (proof (by congr)))
+		(theorem F lzqPlaceKC ((O I Y K D class)) #"K = D -> lz_place O I Y K = lz_place O I Y D" (proof (by congr)))
+		(theorem F lzqTakeC ((I K D class)) #"K = D -> lz_take I K = lz_take I D" (proof (by congr)))
+		(theorem F lzqPutC ((I W K D class)) #"K = D -> lz_storeWord I W K = lz_storeWord I W D" (proof (by congr)))
+		(define (set-ty o i y k) (mp* 's_lz_setTy (natn o) i (natn y) (natn 3) k))
+		(define (get-ty i k) (mp* 's_lz_getTy (natn 4) (natn 2) i (natn 3) k))
+		# I-IS and K-IS say what the slot and the rest are
+		(define (set-is o i i-is y k k-is)
+			(tr `(Lsyl lz_termPlace (iand (iand (iand ,(natn o) ,i) ,(natn y)) ,k)) (tr `(Lsyl lzqPlaceC ,(all (val o) i-is (val y))) `(Lsyl lzqPlaceKC ,k-is))))
+		(define (get-is i k k-is) (tr `(Lsyl lz_termTake (iand ,i ,k)) `(Lsyl lzqTakeC ,k-is)))
+		(define (tag-is w k k-is) (tr `(Lsyl lz_termTag (iand ,w ,k)) `(Lsyl lzqPutC ,k-is)))
+		(define (last-ty at) (set-ty 2 (v-of at) 1 (k-of at)))
+		(define (last-is at) (set-is 2 (v-of at) refl 1 (k-of at) refl))
+		(define (bits-of n) `(La1i (ax_mp (iani ,(bkM-nat n) ,(bkM-lt n (expt 2 64))) skxBits)))
+		(define natv-set 'sxd_natvSet)
+		(define sizes (λ (r) `(iand (iand ,(bits-of r) ,(bits-of 8)) (La1i ,(ne 8 0)))))
+		# K-IS says what the block with the word W, of a type by W-TY, is behind the word
+		(define (whole r w-ty k-ty k-is by)
+			`(mpbird (Lsyl lzqMadeC ,(all (val r) (val 8) (tag-is w-ty k-ty k-is))) (Lsyl lzqMadeI (iand ,(sizes r) ,by))))
+		(define p-here (pth 'anl 'anl))
+		(define p-only (pth 'anl 'anr))
+		(theorem F lzqSmallE ((Y V W class))
+			#"lz_small Y V W -> paLT W u80000000 /\ ((V = lm_nil /\ W = Tb1 u2 \/ (V = lm_false /\ W = Tb1 (Tb0 (Tb1 u1)) \/ V = lp_true /\ W = Tb1 (Tb0 (Tb1 u2)))) \/ lzCounted Y V W)" 'Lid)
+		(theorem F lzqSmallLess ((Y V W class)) #"lz_small Y V W -> paLT W u80000000" (fst 'lzqSmallE))
+		(theorem F lzqSmallBits ((Y V W class)) #"lz_small Y V W /\ pNat W -> yb_bits u40 W"
+			`(Lsyl skxBits (iand anr (Lsyl lzqLess (iand (iand anr (Lsyl lzqSmallLess anl))(La1i ,(bkM-lt (expt 2 31) (expt 2 64))))))))
+		(theorem F lzqSmall ((I T P X U C M Z B S N K V E W class))
+			(str "(" here " /\\ " only " (lpd_const E)) /\\ (lz_small (lz_symbolsOf N) (lpd_const E) (natv W) /\\ sx_isNat W) -> "
+				(made "(natv sx_Z)" (str "(natv " (digits 8) ")") (str "(yod_term " (tag "W" last) ")")))
+			(whole 0 (snd 'anr) (last-ty p-here) (last-is p-here)
+				`(Lsyl (lz_madeSmall ,natv-set lzoTermSet lpnConstSet ,natv-set) (iand ,(next p-here p-only) (iand ,(fst 'anr) (Lsyl lzqSmallBits (iand ,(fst 'anr) ,(natv-nat (snd 'anr)))))))))
+
+		(define rest-j (get "J" (set 1 (digits 1) 4 last)))
+		(define rest-a (get "A" (set 1 (digits 0) 4 rest-j)))
+		(define two-given (str "(" here " /\\ " only " D) /\\ (((natv W = lz_isPair /\\ D = lm_pair G E \\/ natv W = lz_isTyped /\\ D = lp_typed G E) /\\ (yb_bits u40 (natv W) /\\ sx_isNat W)) /\\ (lzqIn S V A G /\\ lzqIn S V J E))"))
+		(theorem F lzqInTo ((S V I E class)) #"lzqIn S V I E -> sx_isNat I /\ (pr (natv I) E e. lz_constsOf S /\ (paLT (natv I) (natv V) /\ yb_bits u40 (natv I)))" 'Lid)
+		(theorem F lzqTwo ((I T P X U C M Z B S N K V W D A G J E class) (hG #"xSet G") (hE #"xSet E"))
+			(str two-given " -> " (made (str "(natv " (digits 2) ")") (str "(natv " (digits 8) ")") (str "(yod_term " (tag "W" rest-a) ")")))
+			(let* ((in-a `(Lsyl lzqInTo ,(pth 'anr 'anr 'anl))) (in-j `(Lsyl lzqInTo ,(pth 'anr 'anr 'anr))) (a (fst in-a)) (j (fst in-j))
+					(last-t (last-ty p-here)) (put-j (set-ty 1 (natn 1) 4 last-t)) (get-j (get-ty j put-j)) (put-a (set-ty 1 (natn 0) 4 get-j)))
+				(whole 2 (pth 'anr 'anl 'anr 'anr) (get-ty a put-a)
+					(get-is a put-a (set-is 1 (natn 0) (val 0) 4 get-j (get-is j put-j (set-is 1 (natn 1) (val 1) 4 last-t (last-is p-here)))))
+					`(Lsyl (lz_madeTwo ,natv-set lzoTermSet ,natv-set ,natv-set hG ,natv-set hE)
+						(iand ,(next p-here p-only) (iand (iand ,(pth 'anr 'anl 'anl) ,(pth 'anr 'anl 'anr 'anl)) (iand ,(snd in-a) ,(snd in-j))))))))
+
+		# -- The size of an object of octets
+
+		(define third (str "(nat_shr A " (digits 3) ")"))
+		(define size-of (λ (a) (str "(nat_add " (digits 16) " (nat_shl (nat_shr " a " " (digits 3) ") " (digits 3) "))")))
+		(define eights (str "pMul u8 (pAdd u2 (natv " third "))"))
+		(theorem F lzqEightC ((A B Q class)) #"A = u10 /\ B = u8 -> pAdd A (pMul Q B) = pAdd u10 (pMul Q u8)" (proof (by congr)))
+		(theorem F lzqEights ((Q class)) #"pNat Q -> pAdd u10 (pMul Q u8) = pMul u8 (pAdd u2 Q)" (proof (by lia)))
+		(define third-ty (mp* 'nat_shrTy 'Lid (natn 3)))
+		(define shl-ty (mp* 'nat_shlTy third-ty (natn 3)))
+		(theorem F lzqSizeIs ((A class)) (str "sx_isNat A -> natv " (size-of "A") " = " eights)
+			(tr `(sylc sxa_addV ,(natn 16) ,shl-ty)
+				(tr `(sylc pAddEq ,refl (sylc sxa_shlV ,third-ty ,(natn 3)))
+					(tr `(Lsyl lzqEightC (iand ,(val 16) (La1i lzsPow3))) `(Lsyl lzqEights ,(natv-nat third-ty))))))
+		(theorem F lzqThirdC ((X K Q J class)) #"K = J -> (word_div X K Q <-> word_div X J Q)" (proof (by congr)))
+		(def F local lzqRest ((A Q R class)) wff #"pNat R /\ (paLT R u8 /\ pAdd (pMul Q u8) R = A)")
+		(theorem F lzqDivE ((A Q class) (bound r set)) #"word_div A u8 Q -> E. r lzqRest A Q r"
+			`(!! eximi r (iand (Lsyl indNatCv,(pth 'anl 'anl)) (iand ,(pth 'anl 'anr) anr))))
+		(theorem F lzqBehind ((A Q R class)) #"pNat Q /\ (pNat R /\ (paLT R u8 /\ pAdd (pMul Q u8) R = A)) -> paLT (pAdd u8 A) (pMul u8 (pAdd u2 Q))" (proof (by lia :cert ((0 -1) (1 1)))))
+		(theorem F lzqShort ((A Q R class)) #"(pNat Q /\ paLT A u8000000) /\ (pNat R /\ (paLT R u8 /\ pAdd (pMul Q u8) R = A)) -> paLT (pMul u8 (pAdd u2 Q)) u80000000" (proof (by lia :cert ((0 1) (1 1)))))
+		(theorem F lzqFits ((A Q class) (bound r set)) #"(pNat Q /\ paLT A u8000000) /\ word_div A u8 Q -> paLT (pAdd u8 A) (pMul u8 (pAdd u2 Q)) /\ paLT (pMul u8 (pAdd u2 Q)) u80000000"
+			(uses '(r) `(Lsyl (!! lzqDivE r) anr) `(iand (Lsyl lzqBehind (iand ,(pth 'anl 'anl 'anl) anr)) (Lsyl lzqShort (iand ,(pth 'anl 'anl) anr)))))
+		(theorem F lzqFitsOf ((A Q class)) #"(pNat Q /\ paLT A u8000000) /\ word_div A u8 Q -> paLT (pAdd u8 A) (pMul u8 (pAdd u2 Q)) /\ paLT (pMul u8 (pAdd u2 Q)) u80000000" (named '(!! lzqFits r)))
+		(theorem F lzqNotLow ((Q class)) #"pNat Q -> ~ paLT (pMul u8 (pAdd u2 Q)) u8" (proof (by lia)))
+		(theorem F lzqNotNone ((A class)) #"~ paLT A u8 -> ~ A = mz" `(con3 (mpbird word_ltCongL (La1i ,(bkM-lt 0 8)))))
+		(define size (str "(natv " (size-of "A") ")"))
+		(theorem F lzqSize ((A class))
+			(str "sx_isNat A /\\ paLT (natv A) u8000000 -> (paLT (pAdd u8 (natv A)) " size " /\\ yb_bits u40 " size ") /\\ (~ paLT " size " u8 /\\ ~ " size " = mz)")
+			(let* ((q (natv-nat (under third-ty))) (is '(Lsyl lzqSizeIs anl)) (low `(mtbird (Lsyl word_ltCongL ,is) (Lsyl lzqNotLow ,q)))
+					(fits `(Lsyl lzqFitsOf (iand (iand ,q anr) (mpbid (La1i (ax_mp lzsPow3 lzqThirdC)) (sylc sxa_shrV anl ,(natn 3)))))))
+				`(iand (iand (mpbird (Lsyl ordLtCongR ,is) ,(fst fits))
+						(Lsyl skxBits (iand ,(natv-nat `(sylc nat_addTy ,(natn 16) ,(under shl-ty)))
+							(Lsyl lzqLess (iand (iand ,(natv-nat `(sylc nat_addTy ,(natn 16) ,(under shl-ty))) (mpbird (Lsyl word_ltCongL ,is) ,(snd fits))) (La1i ,(bkM-lt (expt 2 31) (expt 2 64))))))))
+					(iand ,low (Lsyl lzqNotNone ,low)))))
+		(theorem F lzqHeapLess ((K N class)) (str #"(pNat K /\ paLT K u10) /\ (pNat N /\ paLT N u8000000) -> paLT (pAdd u80000000 (pAdd (pMul u10 N) K)) " (number (expt 2 33))) (proof (by lia :cert ((1 16) (0 1)))))
+		(theorem F lzqHeapNat ((K N class)) #"(pNat K /\ paLT K u10) /\ (pNat N /\ paLT N u8000000) -> pNat (pAdd u80000000 (pAdd (pMul u10 N) K))"
+			`(sylc pAddNat (La1i ,(bkM-nat #x80000000)) (sylc pAddNat (sylc pMulNat (La1i ,(bkM-nat 16)) ,(pth 'anr 'anl)) ,(pth 'anl 'anl))))
+		(theorem F lzqHeapBits ((K N class)) #"(pNat K /\ paLT K u10) /\ (pNat N /\ paLT N u8000000) -> yb_bits u40 (lz_heap K N)"
+			`(Lsyl skxBits (iand lzqHeapNat (Lsyl lzqLess (iand (iand lzqHeapNat lzqHeapLess) (La1i ,(bkM-lt (expt 2 33) (expt 2 64))))))))
+		(theorem F lzqHeapKC ((K M N class)) #"K = M -> lz_heap K N = lz_heap M N" (proof (by congr)))
+		(theorem F lzqHeapNC ((K M N class)) #"M = N -> lz_heap K M = lz_heap K N" (proof (by congr)))
+		(theorem F lzqBitsC ((A B class)) #"A = B -> (yb_bits u40 A <-> yb_bits u40 B)" (proof (by congr)))
+		# the word of the kind K and the size N, by the size's type TY and its bound
+		(define (heap-is k n-ty) (tr `(Lsyl lzqHeap (iand ,(natn k) ,n-ty)) `(Lsyl lzqHeapKC ,(val k))))
+		(define (heap-bits k is n-nat n-less) `(mpbird (Lsyl lzqBitsC ,is) (Lsyl lzqHeapBits (iand (La1i (iani ,(bkM-nat k) ,(bkM-lt k 16))) (iand ,n-nat ,n-less)))))
+		(define (heap-ty k n-ty) `(sylc s_lz_heapTy ,(natn k) ,n-ty))
+
+		# -- A constant of octets
+
+		(theorem F lzqPourC ((I T P X M B N E V Q J D F class)) #"J = D -> (lz_pour I T P X M B N E V Q J F <-> lz_pour I T P X M B N E V Q D F)" (proof (by congr)))
+		(define octets-of (str "(s_lz_octets L " (digits 8) " sx_Z sx_Z " last ")"))
+		(define octs-given #"((sx_isList sxt_Nat L /\ s_lz_are_octets L = sx_True) /\ s_lz_small (list_len L) = sx_True)")
+		(theorem F lzqFew ((A class)) #"sx_isNat A /\ s_lz_small A = sx_True -> paLT (natv A) u8000000"
+			`(mpbid (La1i (ax_mp lzsPow27 ordLtCongR)) (mpbid (sylc sxa_ltV anl (La1i (ax_mp ,(is-nat 27) nat_pow2Ty))) anr)))
+		(define heap-of (str "(s_lz_heap " (digits 5) " (list_len L))"))
+		(theorem F lzqBytes ((I T P X U C M Z B S N K V L class))
+			(str octs-given " /\\ (" here " /\\ " only " (lp_bytes (sxd_bytes L))) -> " (made "(natv sx_Z)" (str "(natv " (size-of "(list_len L)") ")") (str "(yod_term " (tag heap-of octets-of) ")")))
+			(let* ((l (pth 'anl 'anl)) (nats (fst l)) (n `(sylc list_lenTy ,nats (La1i sxt_NatSized))) (nn (natv-nat n)) (less `(Lsyl lzqFew (iand ,n ,(pth 'anl 'anr))))
+					(at (pth 'anr 'anl)) (last-t (last-ty at)) (bytes `(Lsyl lz_areOctets ,l)) (w-ty (heap-ty 5 n)) (w-is (heap-is 5 n)) (sized `(Lsyl lzqSize (iand ,n ,less)))
+					(size-ty `(sylc nat_addTy ,(natn 16) (sylc nat_shlTy (sylc nat_shrTy ,n ,(natn 3)) ,(natn 3)))) (size-nat (natv-nat size-ty)) (size-bits (pth sized 'anl 'anr))
+					(third-nat (natv-nat `(sylc nat_shrTy ,n ,(natn 3)))) (word-seq `(Lsyl x_seqView (Lsyl lzxLeSeq (iand (La1i ,(bkM-nat 8)) ,(natv-nat w-ty))))))
+				`(mpbird (Lsyl lzqMadeC ,(all (val 0) refl (tag-is w-ty (mp* 's_lz_octetsTy nats (natn 8) (natn 0) (natn 0) last-t) refl)))
+					(Lsyl lzqMadeI (iand (iand (iand ,(bits-of 0) ,size-bits) ,(pth sized 'anr 'anr))
+						(Lsyl (lz_madeBytes ,natv-set lzoTermSet lzoTermSet sxd_spSet ,natv-set ,natv-set) (iand ,(next at (pth 'anr 'anr)) (iand
+							(iand (iand (iand ,less (iand ,w-is ,(heap-bits 5 w-is nn less))) (Lsyl anr (Lsyl abs_octSeq ,bytes))) (iand ,size-nat ,(pth sized 'anr 'anl)))
+							(mpbid (Lsyl lzqPourC ,(last-is at))
+								(Lsyl lz_octetsPour (iand (iand (iand ,bytes ,last-t) ,word-seq)
+									(iand (iand (sylc pAddNat (La1i ,(bkM-nat 2)) ,third-nat) (Lsyl lzqSizeIs ,n)) (iand ,(pth size-bits 'anr 'anr) ,(pth sized 'anl 'anl))))))))))))))
+
+		# -- All of them
+
+		(define const-of (λ (e) (str "s_lz_const " e " S N " last)))
+		(define result " = sx_zMade R O W")
+		(theorem F lzqGive ((I T P X U C M Z B S N V R O W Y A D E class))
+			(str "(Y = sx_zMade A D E /\\ Y" result ") /\\ " (made "(natv A)" "(natv D)" "(yod_term E)") " -> " made-of)
+			(let ((same (under (tr (sym 'anl) 'anr))))
+				`(mpbid (Lsyl lzqMadeC ,(all `(Lsyl natvEq (Lsyl sx_zMade_inj1 ,same)) `(Lsyl natvEq (Lsyl sx_zMade_inj2 ,same)) `(Lsyl lzoTermC (Lsyl sx_zMade_inj3 ,same)))) anr)))
+		(theorem F lzqNotMade ((R O W class)) #"~ sx_zBad = sx_zMade R O W" (head-ne 'zBad 'zMade))
+		(theorem F lzqBad ((Y R O W class) (Q wff)) (str "Y = sx_zBad /\\ Y" result " -> Q") (never '(La1i lzqNotMade) (tr (sym 'anl) 'anr)))
+		(define (ok e) (str "((" here " /\\ (lzpParts S (natv V) " e " /\\ " only " (lpd_const " e "))) /\\ " (const-of e) result " -> " made-of ")"))
+		(define (kind-of k e) (str "(" k " /\\ (" here " /\\ (lzpParts S (natv V) " e " /\\ " only " (lpd_const " e ")))) /\\ " (const-of e) result " -> " made-of))
+		(define k-kind (pth 'anl 'anl)) (define k-here (pth 'anl 'anr 'anl)) (define k-parts (pth 'anl 'anr 'anr 'anl)) (define k-only (pth 'anl 'anr 'anr 'anr))
+		# the sets of S, N and the rest, D facts behind the kind
+		(define (kept-sets at) (list (set-of (in-place at 'anl 'anl 'anl)) (set-of (in-place at 'anl 'anl 'anr)) (set-of (last-ty at))))
+		(theorem F lzqOnlyC ((L V D E class)) #"D = E -> (lz_onlyAt L V D <-> lz_onlyAt L V E)" (proof (by congr)))
+		(define (only-is is) `(mpbid (Lsyl lzqOnlyC ,(tr '(La1i lpd_constDatum) is)) ,k-only))
+		(define k-row (kept-sets k-here))
+
+		# a pair or a typed value of the kind K, by the type of its 1st part and what the constant is
+		(define (of-two row parts k fst-ty const-is side)
+			(let* ((b (pth 'anl 'anl 'anr)) (d2 (λ (p) `(Lsyl ,p (Lsyl anl anl)))) (fi '(Lsyl anr anl)) (v-bits (in-place (d2 k-here) 'anr 'anr 'anl)) (s (in-place (d2 k-here) 'anl 'anl 'anl))
+					(in-a `(Lsyl lzqInOf (iand (iand (iand ,s ,(d2 fst-ty)) ,v-bits) ,fi))) (in-b `(Lsyl lzqInOf (iand (iand (iand ,s ,(d2 b)) ,v-bits) anr)))
+					(w-is (tr (heap-is k (natn 0)) `(Lsyl lzqHeapNC ,(val 0)))) (p `(Lsyl ,parts ,k-parts)))
+				(open (snd (fst p)) (list '(i) (open (under (snd (snd p))) (list '(j)
+					`(Lsyl lzqGive (iand
+						(iand (Lsyl ,row ,(apply left (append (list (d2 (set-of (pth 'anl 'anl 'anl))) (d2 (set-of b))) (map d2 k-row) (list (set-of (fst in-a)) (set-of (fst in-b)) (fst fi) (fst 'anr))))) ,(d2 'anr))
+						(Lsyl (lzqTwo lzqDatumSet lzqDatumSet) (iand (iand ,(d2 k-here) ,(d2 (only-is const-is)))
+							(iand (iand (,side (iand ,w-is ,refl)) (iand ,(heap-bits k w-is `(La1i ,(bkM-nat 0)) `(La1i ,(bkM-lt 0 (expt 2 27)))) ,(heap-ty k (natn 0)))) (iand ,in-a ,in-b))))))))))))
+		(theorem F lzqPair ((I T P X U C M Z B S N K V R O W A B1 class))
+			(kind-of "(sx_isLDatum A /\\ sx_isLDatum B1)" "(sx_lvDatum (sx_ldPair A B1))")
+			(of-two 'lzqPairE 'lzqPairParts 1 (pth 'anl 'anl 'anl) `(sylc lpd_datumPair ,(pth 'anl 'anl 'anl) ,(pth 'anl 'anl 'anr)) 'orld))
+		(theorem F lzqTypedC ((A B D class)) #"A = B -> lp_typed A D = lp_typed B D" (proof (by congr)))
+		(theorem F lzqTyped ((I T P X U C M Z B S N K V R O W A B1 class))
+			(kind-of "(sx_isList sxt_Nat A /\\ sx_isLDatum B1)" "(sx_lvDatum (sx_ldTyped A B1))")
+			(let ((a (pth 'anl 'anl 'anl)))
+				(of-two 'lzqTypedE 'lzqTypedParts 7 `(Lsyl sx_isLDatum_ldSym ,a)
+					(tr `(sylc lpd_datumTyped ,a ,(pth 'anl 'anl 'anr)) `(Lsyl lzqTypedC ,(sym `(Lsyl lpd_datumSym ,a)))) 'orrd)))
+
+		(theorem F lzqOctets ((I T P X U C M Z B S N K V R O W L class))
+			(kind-of "sx_isList sxt_Nat L" "(sx_lvDatum (sx_ldBytes L))")
+			(let* ((d2 (λ (p) `(Lsyl ,p (Lsyl anl anl)))) (row (λ (d) (map (λ (p) (downs d p)) (cons (set-of k-kind) k-row)))) (is '(Lsyl anr anl)))
+				`(casesda
+					(casesda
+						(Lsyl lzqGive (iand (iand (Lsyl lzqBytesE ,(apply left (append (row 2) (list is 'anr)))) ,(d2 'anr))
+							(Lsyl lzqBytes (iand (iand (iand ,(d2 k-kind) ,is) anr) (iand ,(d2 k-here) ,(d2 (only-is `(Lsyl lpd_datumBytes ,k-kind))))))))
+						(Lsyl lzqBad (iand (Lsyl lzqBytesBig ,(apply left (append (row 2) (list is 'anr)))) ,(d2 'anr))))
+					(Lsyl lzqBad (iand (Lsyl lzqBytesNot ,(apply left (append (row 1) (list 'anr)))) (Lsyl anr anl))))))
+
+		(define word-of "(s_lz_word E N)")
+
+		(theorem F lzqOptionC ((X Y class)) (str "X = Y -> ((X = sx_None \\/ (X = sx_Some (sx_arg1 X) /\\ sx_isNat (sx_arg1 X))) <-> (Y = sx_None \\/ (Y = sx_Some (sx_arg1 Y) /\\ sx_isNat (sx_arg1 Y))))") (proof (by congr)))
+		(theorem F lzqOptionSome ((X class)) #"sx_isNat X -> sx_Some X = sx_None \/ (sx_Some X = sx_Some (sx_arg1 (sx_Some X)) /\ sx_isNat (sx_arg1 (sx_Some X)))"
+			`(orrd (iand (La1i (ax_mp (ax_mp sx_arg1Node Teqcom) sx_Some_eq)) (mpbird (La1i (ax_mp sx_arg1Node sx_indCong)) Lid))))
+		(theorem F lzqOption ((X class)) #"sx_isOption sxt_Nat X -> X = sx_None \/ (X = sx_Some (sx_arg1 X) /\ sx_isNat (sx_arg1 X))"
+			`(Lsyl (!! sx_abE u v lzqOptionC) (!! sx_isOptionInd x ,(in-class 'lzqOptionC 'sx_None_set '(orl mEqId))
+				(sylc (!! sx_abI u v lzqOptionC) (La1i (ax_mp ws_setSet sx_Some_set)) (Lsyl lzqOptionSome (Lsyl sx_isNat_elE sx_elOf))))))
+		(define arg-of (str "(sx_arg1 " word-of ")"))
+		(theorem F lzqFlat ((I T P X U C M Z B S N K V R O W E Y class))
+			(str "((sx_isLConst E /\\ (" here " /\\ " only " (lpd_const E))) /\\ ((" word-of " = sx_None -> Y = sx_zBad) /\\ (" word-of " = sx_Some " arg-of " /\\ sx_isNat " arg-of
+				" -> Y = sx_zMade sx_Z " (digits 8) " " (tag arg-of last) "))) /\\ Y" result " -> " made-of)
+			(let ((e (pth 'anl 'anl 'anl)) (at (pth 'anl 'anl 'anr 'anl)) (on (pth 'anl 'anl 'anr 'anr)))
+				(cases* `(Lsyl lzqOption (sylc s_lz_wordTy ,e ,(in-place at 'anl 'anl 'anr)))
+					`(Lsyl lzqBad (iand (Lmpd anr ,(under (pth 'anl 'anr 'anl))) ,(under 'anr)))
+					`(Lsyl lzqGive (iand (iand (Lmpd anr ,(under (pth 'anl 'anr 'anr))) ,(under 'anr))
+						(Lsyl lzqSmall (iand (iand ,(under at) ,(under on))
+							(iand (Lsyl lz_wordOf (iand ,(under (in-place at 'anl 'anl 'anr)) (iand ,(under e) ,(fst 'anr)))) ,(snd 'anr)))))))))
+		(define (flat-of e-ty row not facts)
+			(let ((sets (map (λ (p) (downs 1 p)) facts)))
+				`(Lsyl lzqFlat (iand (iand (iand ,e-ty (iand ,k-here ,k-only))
+					(iand (exp (Lsyl ,not ,(apply left (append sets '(anr))))) (exp (Lsyl ,row ,(apply left (append sets (list (set-of (snd 'anr)) (fst 'anr))))))))
+					anr))))
+		(define flat-kind "(sx_isLDatum D /\\ ((~ sx_head D = sym_ldPair /\\ ~ sx_head D = sym_ldTyped) /\\ ~ sx_head D = sym_ldBytes))")
+		(theorem F lzqFlatDatum ((I T P X U C M Z B S N K V R O W D class)) (kind-of flat-kind "(sx_lvDatum D)")
+			(let ((d (fst k-kind)) (n (snd k-kind)))
+				(flat-of `(Lsyl sx_isLConst_lvDatum ,d) 'lzqDatumE 'lzqDatumNot (append (list (set-of d)) k-row (list (fst (fst n)) (snd (fst n)) (snd n))))))
+		(theorem F lzqPrim ((I T P X U C M Z B S N K V R O W D class)) (kind-of "sx_isNat D" "(sx_lvPrim D)")
+			(flat-of `(Lsyl sx_isLConst_lvPrim ,k-kind) 'lzqPrimE 'lzqPrimNot (cons (set-of k-kind) k-row)))
+
+		(def F local lzqOk ((I T P X U C M Z B S N K V R O W E class)) wff (ok "E"))
+		(theorem F lzqOkC ((I T P X U C M Z B S N K V R O W A D class)) #"A = D -> (lzqOk I T P X U C M Z B S N K V R O W A <-> lzqOk I T P X U C M Z B S N K V R O W D)"
+			`(imeqd (aneqd (aneqd (La1i Lbiid) (aneqd (Lsyl lzpPartsC (iand ,refl Lid)) (Lsyl lzqOnlyC lztConstEq))) (Lsyl Teqeq1 ,(mp* 's_lz_constEq 'Lid refl refl refl))) (La1i Lbiid)))
+		(theorem F lzqOkDatumC ((I T P X U C M Z B S N K V R O W A D class))
+			#"A = D -> (lzqOk I T P X U C M Z B S N K V R O W (sx_lvDatum A) <-> lzqOk I T P X U C M Z B S N K V R O W (sx_lvDatum D))" '(Lsyl lzqOkC sx_lvDatum_eq))
+		(define (kind-set n k) (if (= n 0) (string->symbol (str "sx_" (symbol->string k) "_set")) `(ax_mp ws_setSet ,(kind-set (- n 1) k))))
+		(define (in cong n kind p) `(sylc (!! sx_abI u v ,cong) (La1i ,(kind-set n kind)) ,p))
+		(define (with-kind thm k-proof) `(exp (Lsyl ,thm (iand (iand (Lsyl ,k-proof anl) (Lsyl anl anr)) (Lsyl anr anr)))))
+		(define (head-not a b) `(mtbird (La1i (ax_mp sx_headNode Teqeq1)) (La1i ,(sx-sym-ne a b))))
+		(define (flat-proof kind ty) `(iand ,ty (iand (iand ,(head-not kind 'ldPair) ,(head-not kind 'ldTyped)) ,(head-not kind 'ldBytes))))
+		(theorem F lzqDatum ((I T P X U C M Z B S N K V R O W D class)) #"sx_isLDatum D -> lzqOk I T P X U C M Z B S N K V R O W (sx_lvDatum D)"
+			(let* ((c 'lzqOkDatumC) (ty (λ (kind) (string->symbol (str "sx_isLDatum_" (symbol->string kind)))))
+					(none (λ (kind) `(ax_mp tru ,(in c 0 kind (with-kind 'lzqFlatDatum (flat-proof kind `(La1i ,(ty kind))))))))
+					(leaf (λ (kind) (in c 1 kind (with-kind 'lzqFlatDatum (flat-proof kind (ty kind)))))))
+				`(Lsyl (!! sx_abE u v lzqOkDatumC)
+					(!! sx_isLDatumInd a b ,(none 'ldNil) ,(none 'ldTrue) ,(none 'ldFalse) ,(leaf 'ldInt) ,(leaf 'ldNeg) ,(leaf 'ldSym) ,(in c 1 'ldBytes (with-kind 'lzqOctets 'Lid))
+						(exp (exp ,(in c 2 'ldTyped (with-kind 'lzqTyped 'anl))))
+						(exp (exp (exp ,(in c 2 'ldPair (with-kind 'lzqPair '(iand (Lsyl anl (Lsyl anl anl)) (Lsyl anr anl)))))))))))
+		(theorem F lzqConst ((I T P X U C M Z B S N K V R O W E class)) #"sx_isLConst E -> lzqOk I T P X U C M Z B S N K V R O W E"
+			`(Lsyl (!! sx_abE u v lzqOkC) (!! sx_isLConstInd a ,(in 'lzqOkC 1 'lvDatum 'lzqDatum) ,(in 'lzqOkC 1 'lvPrim (with-kind 'lzqPrim 'Lid)))))
+))

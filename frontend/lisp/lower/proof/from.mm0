@@ -1,0 +1,11 @@
+import "append.mm0";
+--| `P` has the decoded blocks of the list `S` from the number `K` on
+def lz_blocksFrom (P K S: class) (.i .b: set): wff = $ A. i A. b (pr i b e. yod_prog S -> skv_is P (pAdd K i) b) $;
+theorem lz_fromIs (P K S N V: class): $ lz_blocksFrom P K S /\ skv_is (yod_prog S) N V -> skv_is P (pAdd K N) V $;
+theorem lz_fromCons (P K O S: class): $ ((sx_isOBlock O /\ sx_isList sxt_OBlock S) /\ pNat K) /\ lz_blocksFrom P K (sx_Cons O S) ->
+  skv_is P K (yod_block O) /\ lz_blocksFrom P (ms K) S $;
+theorem lz_fromAppend (P K A B: class): $ ((sx_isList sxt_OBlock A /\ sx_isList sxt_OBlock B) /\ pNat K) /\ lz_blocksFrom P K (list_append A B) ->
+  lz_blocksFrom P K A /\ lz_blocksFrom P (pAdd K (natv (list_len A))) B $;
+--| The blocks behind those of `A`
+theorem lz_fromBehind (A B: class): $ sx_isList sxt_OBlock A /\ sx_isList sxt_OBlock B ->
+  lz_blocksFrom (yod_prog (list_append A B)) (natv (list_len A)) B $;

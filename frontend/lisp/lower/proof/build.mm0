@@ -1,0 +1,16 @@
+import "made.mm0";
+import "open.mm0";
+--| What the store has at the object `X` makes it the value of the row
+theorem lz_smallIs (Y C H X V W: class) (hX: $ xSet X $) (hV: $ xSet V $) (hW: $ xSet W $):
+  $ lz_word H X W /\ lz_small Y V W -> lz_rep Y C H X V $;
+theorem lz_pairIs (Y C H X V W: class) (hX: $ xSet X $) (hV: $ xSet V $) (hW: $ xSet W $):
+  $ lz_word H X lz_isPair /\ (lz_repIn Y C H X mz V /\ lz_repIn Y C H X u1 W) -> lz_rep Y C H X (lm_pair V W) $;
+theorem lz_typedIs (Y C H X V W: class) (hX: $ xSet X $) (hV: $ xSet V $) (hW: $ xSet W $):
+  $ lz_word H X lz_isTyped /\ (lz_repIn Y C H X mz V /\ lz_repIn Y C H X u1 W) -> lz_rep Y C H X (lp_typed V W) $;
+theorem lz_bytesIs (Y C H X V N: class) (hX: $ xSet X $) (hV: $ xSet V $) (hN: $ xSet N $):
+  $ (paLT N u8000000 /\ lz_word H X (lz_isBytes N)) /\ lz_octets H X V N -> lz_rep Y C H X (lp_bytes V) $;
+--| The word, a slot and the octets of the object `O`
+theorem lz_objectWord (G O R B S D W: class): $ skv_obj G O R B S D /\ mem_raw_loadRel D mz u8 W -> lz_word G (yo_ofObj O) W $;
+theorem lz_objectSlot (G O R B S D P Z: class): $ skv_obj G O R B S D /\ (paLT P R /\ skv_is S P Z) -> lz_slot G (yo_ofObj O) P Z $;
+theorem lz_objectOctets (G O R B S D T N: class): $ skv_obj G O R B S D /\ (bytes_seq T N /\ bytes_slice D u8 N = T) ->
+  lz_octets G (yo_ofObj O) T N $;

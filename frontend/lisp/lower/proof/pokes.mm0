@@ -1,0 +1,14 @@
+import "fills.mm0";
+--| The object `o`, which the store `H` has besides `K`, is at `A`: its word becomes the one at `C`
+theorem lz_putWord (Q: wff) (I T P X K H M G A V C R S D W J B: class) (o: set) {h d e d1: set}
+  (hA: $ xSet A $) (hV: $ xSet V $) (hC: $ xSet C $) (hJ: $ xSet J $)
+  (is: $ Q -> (skv_is G A (pr yo_any (yo_ofObj o)) /\ lz_making K H R S D o) /\
+    ((skv_is G V (pr (yb_bv u40) mz) /\ skv_is G C (pr (yb_bv u40) W)) /\ (bytes_seq D u8 /\ (pNat W /\ paLT W word_mod64))) $)
+  (go: $ Q /\ ((lz_making K h R S d o /\ mem_raw_loadRel d mz u8 W) /\ bytes_seq d u8) -> skr_run I T P X h M G J B $):
+  $ Q -> skr_run I T P X H M G (yb_do (yo_writeOctets u8 A V C) J) B $;
+--| Its slot `W` becomes the object at `C`
+theorem lz_putSlot (Q: wff) (I T P X K H M G A V C R S D W Z J B: class) (o: set) {h: set}
+  (hA: $ xSet A $) (hV: $ xSet V $) (hC: $ xSet C $) (hW: $ xSet W $) (hZ: $ xSet Z $) (hJ: $ xSet J $)
+  (is: $ Q -> (skv_is G A (pr yo_any (yo_ofObj o)) /\ lz_making K H R S D o) /\ ((skv_is G V (pr (yb_bv u40) W) /\ paLT W R) /\ skv_is G C (pr yo_any Z)) $)
+  (go: $ Q /\ lz_making K h R (yb_set S W Z) D o -> skr_run I T P X h M G J B $):
+  $ Q -> skr_run I T P X H M G (yb_do (yo_writeSlot A V C) J) B $;

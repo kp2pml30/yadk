@@ -105,6 +105,7 @@ def wb_elem (O X P: class) (.a .l .q .r .o .x .p .f: set): wff = $ E. a E. l E. 
 def wb_locals (O X P: class) (.n .t .q: set): wff = $ E. n E. t E. q ((wb_u u20 O n q /\ wb_valtype q t P) /\ X = seq_rep t n) $;
 def wb_func (O X P: class) (.l .c .q .o .x .p: set): wff = $ E. l E. c E. q (
   (wb_lists o x p (wb_locals o x p) O l q /\ wb_expr q c P) /\ X = pr l c) $;
+def wb_code (O X P: class) (.o .x .p: set): wff = $ wb_sized o x p (wb_func o x p) O X P $;
 --| The functions with the types `T` and the codes `C`
 def wb_funcs (T C: class) (.i .f .t .l .c: set): class = $ relationClass i f (
   E. t E. l E. c ((w32_hasAt T i t /\ w32_hasAt C i (pr l c)) /\ f = w32_defined t l c)) $;
@@ -112,16 +113,16 @@ def wb_funcs (T C: class) (.i .f .t .l .c: set): class = $ relationClass i f (
 def wb_preamble: class = $ seq_cons mz (seq_cons (wb_x wb_6 u1) (seq_cons (wb_x wb_7 wb_3) (seq_cons (wb_x wb_6 wb_d) (
   seq_cons u1 (seq_rep mz wb_3))))) $;
 --| The file `O` is the module `M`: type, import, function, table, memory, export, element, code
-def wb_module (O M: class) (.y .m .t .n .l .x .e .c .a .b .d .f .g .h .j .o .v .p: set): wff = $
+def wb_module (O M: class) (.y .m .t .n .l .x .e .c .a .b .d .f .g .h .j .o .v .p .i .r .s: set): wff = $
   E. y E. m E. t E. n E. l E. x E. e E. c E. a E. b E. d E. f E. g E. h E. j (
     (bytes_seq O (w32_len O) /\ seq_take O u8 = wb_preamble) /\
-    wb_section o v p u1 (wb_list o v p (wb_functype o v p) o v p) (seq_drop O u8) y a /\
-    wb_section o v p u2 (wb_list o v p (wb_import o v p) o v p) a m b /\
-    wb_section o v p wb_3 (wb_list o v p (wb_u u20 o v p) o v p) b t d /\
-    wb_section o v p u4 (wb_list o v p (wb_table o v p) o v p) d (bytes_one n) f /\
-    wb_section o v p wb_5 (wb_list o v p (wb_mem o v p) o v p) f (bytes_one l) g /\
-    wb_section o v p wb_7 (wb_list o v p (wb_export o v p) o v p) g x h /\
-    wb_section o v p wb_9 (wb_list o v p (wb_elem o v p) o v p) h e j /\
-    wb_section o v p wb_a (wb_list o v p (wb_sized o v p (wb_func o v p) o v p) o v p) j c mz /\
+    wb_section o v p u1 (wb_list i r s (wb_functype i r s) o v p) (seq_drop O u8) y a /\
+    wb_section o v p u2 (wb_list i r s (wb_import i r s) o v p) a m b /\
+    wb_section o v p wb_3 (wb_list i r s (wb_u u20 i r s) o v p) b t d /\
+    wb_section o v p u4 (wb_list i r s (wb_table i r s) o v p) d (bytes_one n) f /\
+    wb_section o v p wb_5 (wb_list i r s (wb_mem i r s) o v p) f (bytes_one l) g /\
+    wb_section o v p wb_7 (wb_list i r s (wb_export i r s) o v p) g x h /\
+    wb_section o v p wb_9 (wb_list i r s (wb_elem i r s) o v p) h e j /\
+    wb_section o v p wb_a (wb_list i r s (wb_code i r s) o v p) j c mz /\
     w32_len t = w32_len c /\
     M = w32_module y (w32_cat m (wb_funcs t c)) (w32_some n) (w32_limits l u10000) mz e mz x mz) $;

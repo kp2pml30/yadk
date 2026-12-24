@@ -1,0 +1,16 @@
+import "../../push/steps.mm0";
+import "../../push/ops.mm0";
+import "into.mm0";
+import "tests.mm0";
+--| A call may give up. It is an error where nothing is called that can be, and where a closure does not take the arguments
+theorem lz_callStops (Q O P: class) (s v a k: set): $ s = lm_ap v a k -> lz_mayStop (ll_step Q O P) s $;
+theorem lz_failNoProc (Q O P: class) (s v a k: set): $ s = lm_ap v a k /\ ~ lp_isProc v -> lz_mayFail (ll_step Q O P) s $;
+def lz_fits (A Q: class) (.c: set): wff = $ E. c ll_takes A Q c $;
+theorem lz_failCount (Q O P: class) (s v a k q b r g: set):
+  $ (s = lm_ap v a k /\ v = lm_clo q b r g) /\ ~ lz_fits a q -> lz_mayFail (ll_step Q O P) s $;
+--| The program has a block for each closure's body, and goes on from its start as the dialect `W` from the start of the body: the
+--| parameters are the continuation `k`, `rt` and the environment, a frame of arguments before another one
+def lz_bodies (U I T P Y C L W: class) (.b .q .j .x .y .c .h .i .u .z .w .k: set): wff = $ A. b A. q (pr (lz_ofBody b) q e. C ->
+  E. j (skv_is P q (pr lz_types3 j) /\ A. x A. y A. c A. h A. i A. u A. z A. w A. k (
+    (ll_enters W b (ll_entry (lm_pair (ll_args c) h) k) i /\ (lz_world U Y C L x u z /\ (lz_env Y C x y (lm_pair (ll_args c) h) /\ lz_cont Y C x w k))) ->
+      lz_goes U I T P Y C L x u (lz_anys3 w z y) j (ll_run (ll_entry (lm_pair (ll_args c) h) k) i)))) $;

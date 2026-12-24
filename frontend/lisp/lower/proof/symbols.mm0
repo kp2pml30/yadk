@@ -1,0 +1,19 @@
+import "kinds.mm0";
+import "linked.mm0";
+--| An object has the word of the symbol with the number `K` just where its value is this symbol
+theorem lz_wordNamed (Y C H W N K: class) (x v: set):
+  $ ((lz_oneName Y /\ lz_oneNumber Y) /\ (lz_isNamed Y N K /\ (pNat K /\ paLT K u10000000))) /\ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) ->
+    (W = pAdd (pMul u8 K) u1 <-> v = N) $;
+--| The names that the runner knows
+theorem lz_wordPure (Y C H W: class) (x v: set):
+  $ lz_namesOf Y /\ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) -> (W = Tb1 u4 <-> v = ln_pure) $;
+theorem lz_wordBind (Y C H W: class) (x v: set):
+  $ lz_namesOf Y /\ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) -> (W = Tb1 u8 <-> v = ln_bind) $;
+theorem lz_wordOp (Y C H W: class) (x v: set):
+  $ lz_namesOf Y /\ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) -> (W = Tb1 (Tb0 (Tb0 (Tb1 u1))) <-> v = ln_op) $;
+theorem lz_wordWrite (Y C H W: class) (x v: set):
+  $ lz_namesOf Y /\ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) -> (W = Tb1 u10 <-> v = ln_write) $;
+theorem lz_wordRead (Y C H W: class) (x v: set):
+  $ lz_namesOf Y /\ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) -> (W = Tb1 (Tb0 (Tb0 (Tb1 u2))) <-> v = ln_read) $;
+theorem lz_wordFail (Y C H W: class) (x v: set):
+  $ lz_namesOf Y /\ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) -> (W = Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) <-> v = ln_fail) $;

@@ -8,19 +8,26 @@
 		(only (frontend sx text terms) open)
 		(only (frontend lisp source machine) flat)
 		(only (frontend lisp push over) over-classes)
+		(prefix (only (model yair link env) F) model/yair/link/env:)
 		(prefix (only (frontend lisp lower proof read) F) frontend/lisp/lower/proof/read:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/cont"))
 		(import-unit F frontend/lisp/lower/proof/read:F)
+		(import-unit F model/yair/link/env:F)
 		(define V 'xSetS)
 
 		(def F lz_contIn ((Y C H X P K class) (dummy a set)) wff #"E. a (lz_slot H X P a /\ lz_cont Y C H a K)")
 		(def F lz_typedIn ((Y C H X P T V class) (dummy a set)) wff
 			(flat #"E. a (lz_slot H X P a /\
 				(T = ll_value /\ lz_rep Y C H a V \/ (T = ll_env /\ lz_env Y C H a V \/ T = ll_cont /\ lz_cont Y C H a V)))"))
-		(def F lz_numbered ((C class) (dummy b q set)) wff #"A. b A. q (pr (lz_ofBlock b) q e. C -> pNat b)")
-		(theorem F lzNumberedAt ((C class) (bound b q set)) #"lz_numbered C -> pr (lz_ofBlock b) q e. C -> pNat b" (all-of '(b q) 'Lid))
+		(def F lz_numbered ((C class) (dummy b t q set)) wff #"A. b A. t A. q (pr (lz_ofBlock b t) q e. C -> pNat b)")
+		(theorem F lzNumberedAt ((C class) (bound b t q set)) #"lz_numbered C -> pr (lz_ofBlock b t) q e. C -> pNat b" (all-of '(b t q) 'Lid))
+		(def F lz_entered ((C W class) (dummy b t q k set)) wff
+			(flat #"A. b A. q (pr (lz_ofBody b) q e. C -> E. k ll_enters W b (ll_entry mz mz) k) /\
+				A. b A. t A. q (pr (lz_ofBlock b t) q e. C -> pNat b /\ E. k pr b (pr t k) e. W)"))
+		(theorem F pub lz_enteredNumbered ((C W class)) #"lz_entered C W -> lz_numbered C"
+			(named '(Lsyl (!! alimi b (!! alimi t (!! alimi q (ax_mp anl imim2)))) anr)))
 
 		# -- A pair is no number: a number but 0 has the empty set in it
 
@@ -42,10 +49,11 @@
 		(theorem F lzCodeOfC ((C D A B Z W class)) #"C = D /\ (A = B /\ Z = W) -> (lz_code C A Z <-> lz_code D B W)" (proof (by congr)))
 		(def F local lzHead ((C H X B class)) wff #"lz_word H X lz_isCont /\ lz_codeIn C H X mz B")
 		(def F local lzHasCont ((I H X P K class) (dummy a set)) wff #"E. a (lz_slot H X P a /\ lz_mCont a K e. I)")
-		(def F local lzIsBlock ((C H I X B D class)) wff #"lzHead C H X (lz_ofBlock B) /\ lz_mNames X u1 D e. I")
+		(def F local lzIsBlock ((C H I X B D class)) wff #"lzHead C H X (lz_ofBlock B (lz_wants D)) /\ lz_mNames X u1 D e. I")
 		(def F local lzIsRun ((C H I X K class)) wff #"lzHead C H X lz_atRun /\ lzHasCont I H X u1 K")
 		(def F local lzIsThen ((C H I X F K class)) wff #"lzHead C H X lz_atThen /\ (lzHas I H X u1 F /\ lzHasCont I H X u2 K)")
-		(define shut '(:steps (by decide lz_word lz_takes lz_slot lz_code (same lzWordC lzSlotC lzCodeOfC))))
+		(theorem F lzWantsC ((D E class)) #"D = E -> lz_wants D = lz_wants E" (proof (by congr)))
+		(define shut '(:steps (by decide lz_word lz_takes lz_slot lz_code lz_wants (same lzWordC lzSlotC lzCodeOfC lzWantsC))))
 		(theorem F lzEndRow ((C H I class) (x set)) #"lz_contRow C H I (lz_mCont x mz) -> lzHead C H x lz_atEnd" shut)
 		(def F local lzNoBlock ((B class) (dummy f set)) wff #"B = lm_kRun \/ E. f B = lm_kThen f")
 		(theorem F lzBlockRow ((C H I class) (x b d set)) #"lz_contRow C H I (lz_mCont x (pr b d)) -> lzIsBlock C H I x b d \/ lzNoBlock b" shut)
@@ -61,25 +69,31 @@
 			`(imp (Lcom12 (eori
 				(exp (Lsyl (!! lzNoNat a y s i k ,(num 6)) (mpbid (Lsyl lzIsNatC anl) anr)))
 				(!! eex f (exp (Lsyl (!! lzNoNat a y s i k ,(num 7)) (mpbid (Lsyl lzIsNatC anl) anr))))))))
-		(theorem F lzCodeAtC ((A B C class) (q set)) #"A = B -> (pr (lz_ofBlock A) q e. C <-> pr (lz_ofBlock B) q e. C)" (proof (by congr)))
-		(theorem F lzCodeNat ((C H X B class) (bound a q b set) (h #"xSet B")) #"lz_numbered C /\ lz_codeIn C H X mz (lz_ofBlock B) -> pNat B"
-			`(!! opsUse b (La1i h)
-				,(uses '(a) (snd 'anl)
+		(theorem F lzCodeAtC ((A B S T C class) (q set)) #"A = B /\ S = T -> (pr (lz_ofBlock A S) q e. C <-> pr (lz_ofBlock B T) q e. C)" (proof (by congr)))
+		(theorem F lzCodeNat ((C H X B T class) (bound a q b t set) (h #"xSet B") (hT #"xSet T")) #"lz_numbered C /\ lz_codeIn C H X mz (lz_ofBlock B T) -> pNat B"
+			`(!! opsUse b (La1i h) (!! opsUse t (La1i hT)
+				,(uses '(a) (snd (fst 'anl))
 					(uses '(q) (snd 'anr)
-						`(mpbid (Lsyl lzIsNatC ,(snd (up 2)))
-							(Lmpd (mpbird (Lsyl lzCodeAtC ,(snd (up 2))) ,(fst 'anr)) (Lsyl (!! lzNumberedAt b q) ,(fst (fst (up 2))))))))))
-		(theorem F lzNoBlockCode ((C H I X A B D class) (Q wff) (bound a q b y s i k set) (ha #"xSet A") (hb #"xSet B")) #"lz_numbered C /\ lzIsBlock C H I X (pr A B) D -> Q"
-			`(Lsyl (!! lzNoNat a y s i k ha) (Lsyl (!! lzCodeNat a q b (xSetP ha hb)) (iand anl ,(snd (fst 'anr))))))
+						`(mpbid (Lsyl lzIsNatC ,(at 4 1))
+							(Lmpd (mpbird (Lsyl lzCodeAtC (iand ,(at 4 1) ,(at 4 2))) ,(fst 'anr)) (Lsyl (!! lzNumberedAt b t q) ,(fst (up 4))))))))))
+		(theorem F lzOnTypesC ((G H class)) #"G = H -> yb_types G = yb_types H" (proof (by congr)))
+		(theorem F lzOnTypesIs ((G class) (g set)) #"g = G -> xSet (yb_types G)"
+			'(!! opsUse t (La1i yl_typesSet) (Lsyl (!! iex t) (mEqTrd anr (Lsyl lzOnTypesC anl)))))
+		(theorem F lzOnTypesSet ((G class) (bound g set)) #"xSet G -> xSet (yb_types G)" '(!! eex g lzOnTypesIs))
+		(theorem F lzWantsSet ((D class) (h #"xSet D")) #"xSet (lz_wants D)"
+			`(ax_mp (yl_setSet h (xSetP ,(num 0) (xSetP (xSetP ,(num 3) ,(num 0)) ,(num 0)))) (!! lzOnTypesSet g)))
+		(theorem F lzNoBlockCode ((C H I X A B D class) (Q wff) (bound a q b t y s i k set) (ha #"xSet A") (hb #"xSet B") (hd #"xSet D")) #"lz_numbered C /\ lzIsBlock C H I X (pr A B) D -> Q"
+			`(Lsyl (!! lzNoNat a y s i k ha) (Lsyl (!! lzCodeNat a q b t (xSetP ha hb) (lzWantsSet hd)) (iand anl ,(snd (fst 'anr))))))
 		(theorem F pub lz_endAt ((Y C H class) (x set)) #"lz_cont Y C H x mz -> lz_word H x lz_isCont /\ lz_codeIn C H x mz lz_atEnd"
 			`(Lsyl lzEndRow (lz_contOpenAt ,V ,(num 0))))
 		(theorem F lzBlockIs ((Y C H class) (x b d set)) #"pNat b /\ lz_cont Y C H x (pr b d) -> lzIsBlock C H (lz_known Y C H) x b d"
 			(split `(Lsyl lzBlockRow (Lsyl (lz_contOpenAt ,V (xSetP ,V ,V)) anr)) 'anr
 				`(Lsyl (!! lzNoBlockNat f a y s i k) (iand ,(fst 'anl) anr))))
-		(theorem F pub lz_blockAt ((Y C H class) (x b d set)) #"pNat b /\ lz_cont Y C H x (pr b d) -> lz_word H x lz_isCont /\ lz_codeIn C H x mz (lz_ofBlock b)"
+		(theorem F pub lz_blockAt ((Y C H class) (x b d set)) #"pNat b /\ lz_cont Y C H x (pr b d) -> lz_word H x lz_isCont /\ lz_codeIn C H x mz (lz_ofBlock b (lz_wants d))"
 			'(Lsyl anl lzBlockIs))
 		(define (by-runner row k-set a-set b-set is)
 			(split `(Lsyl ,row (Lsyl (lz_contOpenAt ,V ,k-set) anr))
-				`(Lsyl (!! lzNoBlockCode a q b y s i j ,a-set ,b-set) (iand ,(fst 'anl) anr))
+				`(Lsyl (!! lzNoBlockCode a q b t y s i j ,a-set ,b-set ,V) (iand ,(fst 'anl) anr))
 				`(Lsyl ,is anr)))
 		(theorem F pub lz_runAt ((Y C H class) (x k set))
 			(flat #"lz_numbered C /\ lz_cont Y C H x (pr lm_kRun k) ->
