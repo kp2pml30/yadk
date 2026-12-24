@@ -7,6 +7,7 @@ cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 "$lisp" -I . frontend/lisp/tests/names.scm
+"$lisp" -I . frontend/lisp/tests/texts.scm
 "$lisp" -I . frontend/lisp/tests/read-diff.scm "$seed" $((count * 10)) frontend/lisp/*/*.scm
 "$lisp" -I . frontend/lisp/tests/readers.scm 3 $((count * 10)) frontend/lisp/*/*.scm
 "$lisp" -I . frontend/lisp/tests/diff.scm "$dir" "$seed" "$count"
