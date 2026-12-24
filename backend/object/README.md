@@ -32,7 +32,8 @@ it is one of the source, where a source without a step may do anything. Well-for
 blocks (`sx_isList sxt_OBlock`), not that it is typed. That leaves open:
 
 - **The backend.** That it takes the output is not said. It has limits of its own, such as names below 4096
-- **Silence.** `refines` (`model/trace.mm0`) compares histories only. An output that runs on forever in silence is allowed
+- **Silence.** `refines` (`model/trace.mm0`) compares histories only. An output that runs on forever in silence is allowed. If every
+  run of the source comes to its end, that is excluded by `obl_halts` (`proof/halts.mm0`)
 - **Refusals.** It is about the programs that the pass takes. A pass that refuses all of them satisfies it
 - **Allocation.** `ref_new` may always take its second target, but for an object of 0 slots and 0 octets. So a pass whose `ref_new`
   never finds room satisfies it too. That one succeeds while the arena has room is a theorem of its own, not stated yet
@@ -40,6 +41,8 @@ blocks (`sx_isList sxt_OBlock`), not that it is typed. That leaves open:
 ## Limits of `ref_new`
 
 - It takes its second target from 2^32 slots or 2^32 octets on, however much room there is
-- The arena is 2^40 octets and only grows. If `mmap` refuses it, every `ref_new` of something takes its second target
+- The arena only grows. `ol-program` gives it 2^40 octets, `ol-program-in` any number of them: `obl_lowerIn` and `obl_haltsIn` hold
+  from 2^12 + 1 to 2^48 - 1. A smaller one breaks the test for an `mmap` that failed.
+  If `mmap` refuses it, every `ref_new` of something takes its second target
 - The arena is mapped with `MAP_NORESERVE`. When physical memory runs out, Linux may kill the process instead, which the model of
   the machine does not have

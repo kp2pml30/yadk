@@ -1,0 +1,39 @@
+import "exact.mm0";
+import "below.mm0";
+--| After the call `f` a library with the rows `C` may do `d`, its own calls among it: each event has a row for those before it
+def yl_path (C: class) (f d .x .r .z: set): wff = $ A. x A. r A. z (z = pr x r /\ io_chain z io_adds d -> pr f (pr r x) e. C) $;
+--| A library over another. `C1` are its rows, which name its calls of `Q`, `R` too, and `C`, `B` those of the library that answers them. After
+--| the call `f` it has done `d`, and `l` is what of that is seen below. These are its own rows, `D` being `C1` or those of its answers
+def yl_viaRows (D C1 Q R C B: class) (.w .f .d .l .e: set): class = $ {w | E. f E. d E. l E. e (w = pr f (pr l e) /\
+  ((yl_path C1 f d /\ pr d l e. yl_rows Q R C B) /\ (~ yl_eventOf Q R e /\ pr f (pr d e) e. D)))} $;
+--| and these the ones of the library below, while it has not answered the call `g`, since which it has done `k`
+def yl_belowRows (C1 Q R C B: class) (.w .f .d .l .e .g .t .k: set): class = $ {w | E. f E. d E. l E. e (w = pr f (pr l e) /\
+  E. g E. t E. k ((yl_path C1 f d /\ d = pr g t) /\ (pr (pr d l) k e. yl_rowsAt Q R C B /\ pr g (pr k e) e. C)))} $;
+def yl_overRows (C1 Q R C B: class): class = $ yl_or (yl_viaRows C1 C1 Q R C B) (yl_belowRows C1 Q R C B) $;
+--| An answer of `R` comes exactly after a call of `Q`, by the rows `C`
+def yl_rowsTurns (C Q R: class) (.f .d .e .n .t: set): wff = $
+  A. f A. d A. e (pr f (pr d e) e. C -> (yl_eventOf mz R e <-> E. n E. t (d = pr n t /\ yl_eventOf Q mz n))) $;
+--| Linking from below, for rows: as `yl_linksBelow`, with what each library may do after the other's events
+theorem yl_linksRowsBelow (P1 P2 P3 N1 X1 Q1 R1 C1 B1 N X Q R C B M Y O S: class)
+  (upper: $ yl_linksRows (yl_or P1 (yl_private P3 N)) P2 N1 X1 Q1 R1 C1 B1 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S) $)
+  (lower: $ yl_linksRows (yl_or P1 P2) P3 N X Q R C B M Y O S $)
+  (split1: $ yl_split Q1 R1 $) (rows1: $ yl_rowsFor Q1 R1 C1 B1 $) (split2: $ yl_split Q R $) (rows2: $ yl_rowsFor Q R C B $):
+  $ yl_linksRows P1 (yl_or P2 P3) N1 X1 Q1 R1 (yl_overRows C1 Q R C B) (yl_viaRows B1 C1 Q R C B) M Y O S $;
+--| No trap: as `yl_noTrapBelow`, for 2 libraries that are linked like that
+theorem yl_noTrapRowsBelow (P1 P2 P3 N1 X1 Q1 R1 C1 B1 N X Q R C B M Y O S V W F E: class) {c x e: set}
+  (upper: $ yl_linksRows (yl_or P1 (yl_private P3 N)) P2 N1 X1 Q1 R1 C1 B1 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S) $)
+  (lower: $ yl_linksRows (yl_or P1 P2) P3 N X Q R C B M Y O S $)
+  (split1: $ yl_split Q1 R1 $) (rows1: $ yl_rowsFor Q1 R1 C1 B1 $) (split2: $ yl_split Q R $) (rows2: $ yl_rowsFor Q R C B $)
+  (calls: $ A. c A. x A. e (pr c (pr x e) e. Q -> e ec. W \/ e ec. E) $)
+  (noTrap1: $ yl_noTrap (yl_lo (yl_or P1 (yl_private P3 N)) P2 (yl_or N M))
+    (yl_loStep (yl_or P1 (yl_private P3 N)) P2 (yl_or N M) (yl_or X Y) (yl_or Q O) (yl_or R S)) P2 N1 Q1 R1 (yl_rows Q1 R1 C1 B1) V (yl_or F E) $)
+  (noTrap2: $ yl_noTrap (yl_lo (yl_or P1 P2) P3 M) (yl_loStep (yl_or P1 P2) P3 M Y O S) P3 N Q R (yl_rows Q R C B) W F $):
+  $ yl_noTrap (yl_lo P1 (yl_or P2 P3) M) (yl_loStep P1 (yl_or P2 P3) M Y O S) (yl_or P2 P3) N1 Q1 R1
+    (yl_rows Q1 R1 (yl_overRows C1 Q R C B) (yl_viaRows B1 C1 Q R C B)) V F $;
+--| These rows are again what `yl_onceRows` asks for. Those of `P2` may leave open which answer of `R` comes, as `P3` fixes it
+theorem yl_rowsForBelow (Q1 R1 C1 B1 Q R C B: class) {f d e: set}
+  (rows1: $ yl_rowsFor Q1 R1 C1 B1 $) (apart: $ A. f A. d A. e (pr f (pr d e) e. C -> ~ yl_eventOf Q1 R1 e) $):
+  $ yl_rowsFor Q1 R1 (yl_overRows C1 Q R C B) (yl_viaRows B1 C1 Q R C B) $;
+theorem yl_fixedBelow (C1 B1 Q R C B A: class) (fixed1: $ yl_fixed (yl_or C1 B1) A R $) (turns: $ yl_rowsTurns (yl_or C1 B1) Q R $)
+  (split: $ yl_split Q R $) (exact: $ yl_exact Q R A $) (rows: $ yl_rowsFor Q R C B $) (fixed: $ yl_fixed (yl_or C B) A mz $):
+  $ yl_fixed (yl_or (yl_overRows C1 Q R C B) (yl_viaRows B1 C1 Q R C B)) A mz $;
