@@ -1,0 +1,19 @@
+import "ranks.mm0";
+def cgv_within (A B: class) (.u: set): wff = $ A. u (u e. A -> u e. B) $;
+--| The page behind a list of values: `Z` is the length of the list, and `W` the number of those that are written
+theorem cgv_uptoFiled (S X Q T F H Z W: class) (u: set): $
+  u e. cgv_upto S X Q T F H Z /\ (cgv_ranks Q T F mz mz Z W /\ pNat Z) -> u e. S /\ cgr_filed u X Q T F H $;
+theorem cgv_openEnd (S B C X Q T F H Z W: class): $
+  ((cgv_page B /\ (pNat C /\ X = pAdd B (pMul u8 C))) /\ cgv_open S B C) /\ (cgv_ranks Q T F mz mz Z W /\ pNat Z) ->
+    cgv_open (cgv_upto S X Q T F H Z) B (pAdd C W) $;
+--| The ops for the types `N`, which are left at the position `D`, in the memories `S0`: they write all of the list
+theorem cgv_anysPass (P L R G S B C X E I T F H J N Z W S0 D A Y K: class) (c: set) (hD: $ xSet D $) (hY: $ xSet Y $): $
+  ((cgv_frame P L G S B C X E I cgr_isAny T F H /\ (sx_isBTerm J /\ sx_isList sxt_OTy N)) /\
+      ((cgv_ranks cgr_isAny T F mz mz Z W /\ pNat Z) /\ cgv_within S0 (cgv_upto S X cgr_isAny T F H D))) /\
+    (cgv_here C I cgr_isAny T F D A Y K /\ (cgr_tail (yod_ty N) T D /\ ~ paLT E (pAdd K (natv (list_len N))))) ->
+  cgv_goes P L R G (cgv_upto S X cgr_isAny T F H Z) B (pAdd C W) J c -> cgv_goes P L R G S0 B K (cg_anys N A J) c $;
+theorem cgv_othersPass (P L R G S B C X E I T F H J N Z W S0 D A Y K: class) (c: set) (hD: $ xSet D $) (hY: $ xSet Y $): $
+  ((cgv_frame P L G S B C X E I cgr_notAny T F H /\ (sx_isBTerm J /\ sx_isList sxt_OTy N)) /\
+      ((cgv_ranks cgr_notAny T F mz mz Z W /\ pNat Z) /\ cgv_within S0 (cgv_upto S X cgr_notAny T F H D))) /\
+    (cgv_here C I cgr_notAny T F D A Y K /\ (cgr_tail (yod_ty N) T D /\ ~ paLT E (pAdd K (natv (list_len N))))) ->
+  cgv_goes P L R G (cgv_upto S X cgr_notAny T F H Z) B (pAdd C W) J c -> cgv_goes P L R G S0 B K (cg_others N A J) c $;
