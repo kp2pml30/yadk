@@ -14,7 +14,7 @@
 	(define (part ok get) (one (λ (x) (if (ok x) (gives (get x)) 'error))))
 	(define (test ok) (one (λ (x) (gives (ok x)))))
 	(define (arith f) (two (λ (x y) (if (and (integer? x) (integer? y)) (f x y) 'error))))
-	(define (divided) (arith (λ (_ y) (if (= y 0) 'error 'gives-up))))
+	(define (divided f) (arith (λ (x y) (cond ((= y 0) 'error) ((and (<= 0 x) (memv y '(2 256))) (gives (f x y))) (else 'gives-up)))))
 	(case p
 		((cons) (two (λ (x y) (gives (cons x y)))))
 		((car) (part pair? car))
@@ -25,7 +25,8 @@
 		((+) (arith (λ (x y) (sum (+ x y)))))
 		((-) (arith (λ (x y) (sum (- x y)))))
 		((*) (arith (λ (x y) 'gives-up)))
-		((quotient remainder) (divided))
+		((quotient) (divided quotient))
+		((remainder) (divided remainder))
 		((=) (arith (λ (x y) (gives (= x y)))))
 		# `<` of ya-lisp holds of a negative integer below -2^24 and itself
 		((<) (arith (λ (x y) (gives (and (not (= x y)) (< x y))))))
@@ -71,6 +72,10 @@
 		(for-each
 			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) few)) few))
 			'(cons eq? + - * quotient remainder = < at type))
+		(for-each
+			(λ (p) (for-each (λ (x) (for-each (λ (y) (call p (list x y))) '(2 256 -2 -256 1 3 255 257)))
+				'(0 1 2 3 255 256 257 511 512 12345 65535 65536 536870655 536870656 536870910 536870911 -1 -2 -256)))
+			'(quotient remainder))
 		# lengths around the 8 octets of a word
 		(for-each
 			(λ (n) (let ((l (map (λ (i) (modulo (+ 250 i) 256)) (iota 0 1 n)))) (call 'of-list (list l)) (call 'error (list (typed 'utf8 (octets l))))))
