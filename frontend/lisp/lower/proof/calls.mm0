@@ -1,0 +1,15 @@
+import "../../source/linux.mm0";
+import "../../../sx/baseline/proof/safe.mm0";
+--| A machine `S` with events of the language, started in `I`, as one that does 1 call of Linux at a time. In the state `<s, <g, h>>` `S` is
+--| in `s` after the calls `g`, and those until now are `h`. A call is allowed where it goes on to all calls of a next event; which event
+--| that is shows only when they are done. Every state may wait, so that none is undefined: that one of `S` is not has to be known besides
+def lz_callStart (I: class) (.x .s: set): class = $ {x | E. s (s ec. I /\ x = pr s (pr mz mz))} $;
+def lz_callRow (S: class) (x y .s .g .h .e .f .t .i .k: set): wff = $ y = pr mz x \/ E. s E. g E. h (x = pr s (pr g h) /\ (
+  E. t ((pr s (pr mz t) e. S /\ h = g) /\ y = pr mz (pr t (pr g h))) \/
+  E. f E. t ((pr s (pr f t) e. S /\ ~ f = mz) /\ (lk_event f g h /\ y = pr mz (pr t (pr h h)) \/
+    E. e E. i E. k (((~ e = mz /\ i = pr e h) /\ (lk_event f g k /\ io_chain i io_adds k)) /\ y = pr e (pr s (pr g i))))))) $;
+def lz_callStep (S: class) (.x .y: set): class = $ relationClass x y (lz_callRow S x y) $;
+theorem lz_callsRefine (I S: class): $ refines (traces (lz_callStart I) (lz_callStep S)) (lm_linux (traces I S)) $;
+--| The states of `S` that it gets to are those that `S` gets to
+theorem lz_callsReach (I S: class) (s p h: set) {j: set}:
+  $ skr_reach (lz_callStart I) (lz_callStep S) (pr s p) h -> E. j skr_reach I S s j $;
