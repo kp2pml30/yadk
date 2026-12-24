@@ -1,0 +1,11 @@
+import "split.mm0";
+--| Where the output goes on as the ghost `z` does it goes on as the program at `b`
+theorem cgm_byGhost (T R Y L: class) (o w a b z: set): $ cgf_states o w b z ->
+  pr a z e. obl_expand T (cgm_at R Y L w) -> pr a b e. obl_expand T (cgm_rel R Y L) $;
+--| The ghost enters the block `K` with `g`, whose types are those of some `s`. The output goes on so from the lowered block, entered
+--| with `t`, if that has the lowered types of `s`
+theorem cgm_entered (X Y Z R D L K: class) (w m t i n g v p q j: set) {s: set} (hK: $ xSet K $):
+  $ ((cgm_matched X Y Z /\ obl_fitsEnv g) /\ yo_enters (yod_prog X) K g j) /\
+      ((obl_store m n i L v p q /\ obl_env L v g t p q) /\ cgm_extra w L (natv (sx_arg1 R)) (natv (sx_arg2 R)) v i p q) ->
+    E. s ((sx_isList__OTy s /\ yb_types g = sxd_from1 (yod_ty s)) /\ (yb_types t = sxd_from1 (sxd_ty (obl_sig s)) ->
+      cgr_ok Z D (cgm_at R Y L w) (ms K) m t (yo_state i n g j))) $;
