@@ -3,7 +3,7 @@
 # definition this proves that they give the same. A definition in place of a lemma is not unfolded, `(back LEMMA ...)` are used from
 # their conclusions, `(through LEMMA ...)` also for facts that are their premises by equations, and `(same LEMMA ...)` are
 # `A = B /\ (C = D /\ ...) -> (P A C ... <-> P B D ...)` for more P, or with = for classes, without an equation where both sides have
-# the same variable. Names that only an equation X = B of the premises has are the parts of what X is
+# the same variable. `(sets LEMMA ...)` prove `xSet (F A ...)` from that of each A. Names that only an equation X = B of the premises has are the parts of what X is
 (define-library (frontend lisp source decide)
 	(import (owl toplevel)
 		(core file)
@@ -111,11 +111,13 @@
 			# the goal F unfolded, with the names of the last fact by the same definition
 			(define (unfold-goal f st)
 				(let ((old (assq (car f) (get st 'names '())))) (if old (unfold-with f (λ (ds) (cdr old))) (unfold f))))
+			(define given-sets
+				(foldr (λ (name l) (cons (cons (car (cadr (list-ref (env-thm env name) 4))) (λ ps (cons name ps))) l)) set-lemmas (under 'sets)))
 			(define (class-set e)
-				(let ((c (and (pair? e) (assq (car e) set-lemmas))))
+				(let ((c (and (pair? e) (assq (car e) given-sets))))
 					(and c (let ((ss (map (λ (x) (set-of (norm x))) (cdr e)))) (and (all (λ (s) s) ss) (apply (cdr c) ss))))))
 			(define (norm e)
-				(define (number f a) (let ((v (norm a))) (if (number? v) (f v) (list 'the e #false))))
+				(define (number f a) (let ((v (norm a))) (if (number? v) (f v) (list 'the e (class-set e)))))
 				(cond
 					((symbol? e) (let ((h (assq e sets))) (list 'the e (and h (cdr h)))))
 					((eq? (car e) 'cv) (cadr e))

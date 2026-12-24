@@ -5,7 +5,7 @@
 		(core mm1)
 		(only (frontend lisp source primitives) flat)
 		(prefix (only (frontend lisp push relate) F) frontend/lisp/push/relate:))
-	(export F)
+	(export F rule)
 	(begin
 		(define F (unit "frontend/lisp/push/good"))
 		(import-unit F frontend/lisp/push/relate:F)
