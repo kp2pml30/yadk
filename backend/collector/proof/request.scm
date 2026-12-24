@@ -3,8 +3,6 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (bootstrap sx-compiler decode bridge) sxb-isnat)
-		(only (backend object proof eval) equation)
 		(backend object proof tac)
 		(only (backend object proof simtac) mps congr elim)
 		(only (backend collector proof kept) all inst)
@@ -31,9 +29,6 @@
 		(theorem F cgd_sum3 ((B D1 D2 A1 A2 V class)) (sum "(ms (pAdd (pAdd A1 A2) V))") (proof (by lia :cert (#false ((3 8) (0 1) (4 8) (2 8) (1 16))))))
 		(theorem F cgd_someRoot ((A N M class)) #"(pNat N /\ pNat M) /\ A = ms N -> paLT mz (pAdd A M)" (proof (by lia :cert ((0 -1)))))
 
-		(define any-one '(sx_Cons (sx_oAny) VS))
-		(generate F (λ (env mutation) (list
-			(equation env `(cgd_countFirst (VS) ((sx_isList (sxt_OTy) VS)) (cg_count (sx_True) ,any-one)) 'nat_inc))))
 		(define lists #"((sx_isList sxt_OTy VS /\ sx_isList sxt_OTy S2) /\ paLT (pAdd (natv (list_len VS)) (natv (list_len S2))) ")
 		(define all1 "(sx_Cons sx_oAny VS)")
 		(define saved (str "cgv_saved U B R K W1 W2 C1 C2 " all1 " H1 F1 K1 S2 H2 F2 K2"))
@@ -48,7 +43,7 @@
 					(facts `(iand ,(pth 'anl 'anl) (iand (iand (iand (iand ,(t0 'anl 'anl) ,(t2 'anl 'anl)) ,(pth 'anl 'anr 'anr)) (iand ,(t1 'anl 'anr) (iand ,(at-most 'anl) ,(at-most 'anr))))
 						(iand ,(t2 'anl 'anr 'anl) ,(t2 'anr 'anl)))))
 					(bits (λ (f) `(Lsyl obl_ltBits (Lsyl ,f ,facts)))) (head (λ path (apply pth (append '(anr anl) path))))
-					(first `(mEqTrd (Lsyl natvEq (Lsyl cgd_countFirst ,vs)) (Lsyl sxa_incV(Lsyl (ax_mp sx_isBool_True cg_countTy) ,vs)))))
+					(first `(mEqTrd (Lsyl natvEq (Lsyl cgv_eq_TrueAny ,list1)) (Lsyl sxa_incV (Lsyl (ax_mp sx_isBool_True cg_countTy) ,vs)))))
 				`(iand (iand (iand (iand ,(head 'anl 'anl 'anl) (iand ,(head 'anl 'anl 'anr 'anr) (iand ,(head 'anl 'anr 'anl 'anl) ,(head 'anr 'anl))))
 						(iand (iand ,(head 'anl 'anr 'anl 'anr) ,(head 'anl 'anr 'anr 'anl)) (iand ,(head 'anl 'anr 'anr 'anr) ,(head 'anr 'anr))))
 						(iand ,(bits 'cgd_sum1) (iand ,(bits 'cgd_sum2) ,(bits 'cgd_sum3))))
