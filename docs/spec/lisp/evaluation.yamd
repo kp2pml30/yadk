@@ -76,6 +76,10 @@ A draft: the direction is agreed, the rules below are under discussion
 			proved through it. A failure that is promised is an action, #code{(fail MESSAGE)}
 			(#doc-ref("lisp/effects"))
 		#item: A program cannot catch an error of pure code, as today (#ref{L2.6}); what takes the place of an early exit is a result (#ref{LM6})
+		#item
+			A compiler may replace an expression that provably is an error by that error. #emph{Proposed} reading:
+			the rule is about the expression, not the program, so the events of the history before the place where it
+			is forced stay
 
 #section{The Eager Run}
 	#list(indexed: #t)
