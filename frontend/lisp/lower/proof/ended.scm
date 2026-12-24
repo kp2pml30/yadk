@@ -30,15 +30,15 @@
 
 		(theorem F lzOnlyEnd ((C class) (bound q set)) #"lz_codesOf C -> lz_onlyBlock C lz_atEnd lz_finishBlock" '(!! iald q (exp (mpbid (Lsyl (!! lzEndCode q) anl) anr))))
 		(define given "(lz_hasRuntime P /\\ lz_codesOf C) /\\ (lz_world U Y C L H M z /\\ lz_cont Y C H k mz)")
-		(define (goes w s) (str "lz_goes U I (lz_callStep lz_linuxCalls " w ") P Y C L H M (lz_anys3 x k z) lzb_26 " s))
+		(define (goes w s) (str "skr_first I (lz_callStep lz_linuxCalls " w ") P (lz_sim U P Y C L) H M (lz_anys3 x k z) lzb_26 (pr " s " (pr g g))"))
 		(theorem F lzWorldInOrder ((U Y C L H M Z class)) #"lz_world U Y C L H M Z -> lz_storeOnce H /\ lz_storeOk H" (with-dummies (d1 d2 d3) 'anl))
-		(theorem F lzEndsSet ((W U I P Y C L H M class) (x k z s set) (bound g q set)) (str "(" given ") /\\ pr s (pr lm_ok mz) e. W -> " (goes "W" "s"))
-			`(!! iald g (Lsyl (lz_turns ,(num 5) ,(set-of-body (cadr (block-of 5)))) (iand
+		(theorem F lzEndsSet ((W U I P Y C L H M class) (x k z s g set) (bound q set)) (str "(" given ") /\\ pr s (pr lm_ok mz) e. W -> " (goes "W" "s"))
+			`(Lsyl (lz_turns ,(num 5) ,(set-of-body (cadr (block-of 5)))) (iand
 				(iand (Lsyl lzWorldInOrder ,(pth 'anl 'anr 'anl)) (iand (Lsyl anr (Lsyl lz_endAt ,(pth 'anl 'anr 'anr))) (Lsyl (!! lzOnlyEnd q) ,(pth 'anl 'anl 'anr))))
-				(iand (Lsyl lzHas_5 ,(pth 'anl 'anl 'anl)) (Lsyl lz_finish (Lsyl lz_exitsOk anr)))))))
-		(theorem F lzEndGoesC ((W U I P Y C L H M S class) (x k z s set)) (str "s = S -> (" (goes "W" "s") " <-> " (goes "W" "S") ")") (proof (by congr)))
+				(iand (Lsyl lzHas_5 ,(pth 'anl 'anl 'anl)) (Lsyl lz_finish (Lsyl lz_exitsOk anr))))))
+		(theorem F lzEndGoesC ((W U I P Y C L H M S class) (x k z s g set)) (str "s = S -> (" (goes "W" "s") " <-> " (goes "W" "S") ")") (proof (by congr)))
 		(theorem F lzEndStepC ((W S class) (s set)) #"s = S -> (pr s (pr lm_ok mz) e. W <-> pr S (pr lm_ok mz) e. W)" (proof (by congr)))
-		(theorem F lzEndsAt ((Q O W U I P Y C L H M class) (x k z v set) (bound s g q set)) (str given " -> " (goes "(ll_step Q O W)" "(lm_rt (lm_one v) mz)"))
-			(wits `((s ,RT)) '(mpbid (Lsyl lzEndGoesC anr) (Lsyl (!! lzEndsSet g q) (iand anl (mpbird (Lsyl lzEndStepC anr) (La1i lz_endStepIn)))))))
-		(theorem F pub lz_endsAt ((Q O W U I P Y C L H M class) (x k z v set)) (str given " -> " (goes "(ll_step Q O W)" "(lm_rt (lm_one v) mz)")) '(!! lzEndsAt s g q))
+		(theorem F lzEndsAt ((Q O W U I P Y C L H M class) (x k z v g set) (bound s q set)) (str given " -> " (goes "(ll_step Q O W)" "(lm_rt (lm_one v) mz)"))
+			(wits `((s ,RT)) '(mpbid (Lsyl lzEndGoesC anr) (Lsyl (!! lzEndsSet q) (iand anl (mpbird (Lsyl lzEndStepC anr) (La1i lz_endStepIn)))))))
+		(theorem F pub lz_endsAt ((Q O W U I P Y C L H M class) (x k z v g set)) (str given " -> " (goes "(ll_step Q O W)" "(lm_rt (lm_one v) mz)")) '(!! lzEndsAt s q))
 		))

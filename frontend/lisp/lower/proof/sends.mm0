@@ -1,0 +1,15 @@
+import "../../source/rows.mm0";
+import "onlinux.mm0";
+import "acts.mm0";
+--| From the state `s` the steps `T` go on in silence once all the octets `c` are written to stdout, `('Ok ())` for the program, and
+--| after a write that failed, `('Err io)`
+def lz_writeEnds (V T: class) (s c g e: set) (.h .t .i: set): wff = $ A. h (
+  (lk_writes u1 c c g h -> pr (pr s (pr g h)) (pr mz (pr (lm_rt (lm_one (lp_ok lm_nil)) e) (pr h h))) e. T) /\
+  (E. t E. i (lk_writes u1 c t g i /\ lz_failsBy V u1 c t i h) -> pr (pr s (pr g h)) (pr mz (pr (lm_rt (lm_one lp_errIo) e) (pr h h))) e. T)) $;
+--| So does the dialect for `(op 'write OCTETS)`, and each of the writes is allowed
+theorem lz_linuxWriteEnds (Q W: class) (v e: set) {c k s g: set}:
+  $ (lz_running s v e /\ v = la_op ln_write (lm_one (lp_bytes c))) /\ bytes_seq c k ->
+    lz_writeEnds lz_linuxWrites (lz_callStep lz_linuxCalls (ll_step Q lp_operations W)) s c g e $;
+theorem lz_linuxMaySend (Q W P: class) (v e: set) {s c k g: set}:
+  $ lz_hasLinux P /\ ((lz_running s v e /\ v = la_op ln_write (lm_one (lp_bytes c))) /\ bytes_seq c k) ->
+    lz_mayPut lz_linuxWrites P (lz_callStep lz_linuxCalls (ll_step Q lp_operations W)) s u1 c g $;

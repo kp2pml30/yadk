@@ -50,18 +50,18 @@
 		(define store #"((yb_bits u40 V /\ yb_bits u40 W) /\ ~ paLT N (pAdd V u8))")
 		(define (carried rule p) `(Lsyl (,rule ,ANYOBJ) (iand ,(snd 'anr) ,p)))
 		(theorem F lzjStepAt ((I T P X M B N K E V W J class) (o z set) (bound h d f h1 d1 f1 set) (hV #"xSet V") (hW #"xSet W") (hJ #"xSet J"))
-			(str store #" /\ lz_poured I T P X M B N K (io_cat E (mem_raw_le u8 W)) (pAdd V u8) J o z -> lz_poured I T P X M B N K E V (lz_putWord V W J) o z")
+			(str store #" /\ lz_poured I T P X M B N K (io_cat E (mem_raw_le u8 W)) (pAdd V u8) J o z -> lz_poured I T P X M B N K E V (lz_storeWord V W J) o z")
 			`(Lsyl (!! lzjPouredI h d f) ,(all-in '(h d f)
-				`(!! lz_putWordRun h1 d1 f1 ,V hV hW hJ
+				`(!! lz_storeWordRun h1 d1 f1 ,V hV hW hJ
 					(iand (iand ,(pth 'anr 'anr 'anl) ,(pth 'anr 'anl 'anl)) (iand ,(pth 'anr 'anl 'anr) (Lsyl anl anl)))
 					(Lmpd (iand ,(fst 'anr) (iand ,(carried 'lzCarriesOne (pth (at 2 1) 'anr 'anl)) ,(carried 'lzCarriesTwo (pth (at 2 1) 'anr 'anr))))
 						(Lsyl (!! lzjPouredE h1 d1 f1) ,(snd (up 2))))))))
 		(theorem F lzjStep ((I T P X M B N K E V W J class) (o z set) (hV #"xSet V") (hW #"xSet W") (hJ #"xSet J"))
-			(str store #" /\ lz_poured I T P X M B N K (io_cat E (mem_raw_le u8 W)) (pAdd V u8) J o z -> lz_poured I T P X M B N K E V (lz_putWord V W J) o z")
+			(str store #" /\ lz_poured I T P X M B N K (io_cat E (mem_raw_le u8 W)) (pAdd V u8) J o z -> lz_poured I T P X M B N K E V (lz_storeWord V W J) o z")
 			(named '(!! lzjStepAt h d f h1 d1 f1 hV hW hJ)))
 		(define (word-seq bits) `(Lsyl lzxLeSeq (iand (La1i ,(bkM-nat 8)) ,(pth bits 'anr 'anl))))
 
-		(define full (str #"((x_seq E /\ " store #") /\ bytes_seq Q G) /\ lz_pour I T P X M B N (io_cat E (mem_raw_le u8 W)) (pAdd V u8) Q J F -> lz_pour I T P X M B N E V (io_cat (mem_raw_le u8 W) Q) J (lz_putWord V W F)"))
+		(define full (str #"((x_seq E /\ " store #") /\ bytes_seq Q G) /\ lz_pour I T P X M B N (io_cat E (mem_raw_le u8 W)) (pAdd V u8) Q J F -> lz_pour I T P X M B N E V (io_cat (mem_raw_le u8 W) Q) J (lz_storeWord V W F)"))
 		(theorem F lzjFull ((I T P X M B N E V W Q G J F class) (bound k o z set) (hV #"xSet V") (hW #"xSet W") (hF #"xSet F")) full
 			`(Lsyl (!! lzjPourI k o z) ,(all-in '(k o z)
 				`(Lsyl (lzjStep hV hW hF) (iand ,(pth 'anl 'anl 'anl 'anr)
@@ -70,7 +70,7 @@
 						(Lsyl (!! lzjPourE k o z) (Lsyl anr anl))))))))
 		(theorem F pub lz_pourFull ((I T P X M B N E V W Q G J F class) (hV #"xSet V") (hW #"xSet W") (hF #"xSet F")) full (named '(!! lzjFull k o z hV hW hF)))
 
-		(define end (str #"(x_seq E /\ " store #") /\ (pNat K /\ ~ paLT u8 K) -> lz_pour I T P X M B N E V (mem_raw_le K W) J (lz_putWord V W J)"))
+		(define end (str #"(x_seq E /\ " store #") /\ (pNat K /\ ~ paLT u8 K) -> lz_pour I T P X M B N E V (mem_raw_le K W) J (lz_storeWord V W J)"))
 		(theorem F lzjEnd ((I T P X M B N E V W K J class) (bound k o z set) (hV #"xSet V") (hW #"xSet W") (hJ #"xSet J")) end
 			(let* ((bits (λ (side) (pth 'anl 'anl 'anr 'anl side))) (starts `(Lsyl lz_leStarts (iand (Lsyl anr anl) ,(bits 'anr)))))
 				`(Lsyl (!! lzjPourI k o z) ,(all-in '(k o z)
@@ -131,14 +131,14 @@
 		(define made (flat #"(lz_starting I T P X U Y C L M N (ms V) J B /\ ((pNat V /\ yb_bits u40 V) /\ (paLT V N /\ lz_onlyAt L V (lp_bytes Q)))) /\
 				((((paLT G u8000000 /\ (W = lz_isBytes G /\ yb_bits u40 W)) /\ bytes_seq Q G) /\ (pNat O /\ ~ paLT O u8)) /\
 					lz_pour I T P X M B O (mem_raw_le u8 W) u8 Q (lz_place u2 V u1 J) F) ->
-				lz_madeFor I T P X U Y C L M N V mz O (lz_putWord mz W F) B"))
+				lz_madeFor I T P X U Y C L M N V mz O (lz_storeWord mz W F) B"))
 		(theorem F lzjMade ((I T P X U Y C L M N V J B O Q G W F class) (bound k h i s d z o g h1 d1 f1 x v h2 d2 f2 h3 f3 set)
 				(hV #"xSet V") (hJ #"xSet J") (hF #"xSet F") (hQ #"xSet Q") (hG #"xSet G") (hW #"xSet W")) made
 			(let* ((given (λ (d . path) (apply pth (cons (up d) (cons 'anr path))))) (start (λ (d . path) (apply pth (cons (at d 1) path))))
 					(bits (λ (d) (given d 'anl 'anl 'anl 'anr 'anr)))
 					(both (λ (d) `(iand ,(carried 'lzCarriesOne (start d 'anr 'anl)) ,(carried 'lzCarriesTwo (start d 'anr 'anr))))))
 				`(Lsyl (!! lzwMadeI k h i s d z o g) ,(all-in '(k h i s d z o g)
-					`(!! lz_putWordRun h1 d1 f1 ,V ,(num 0) hW hF
+					`(!! lz_storeWordRun h1 d1 f1 ,V ,(num 0) hW hF
 						(iand (iand ,(start 1 'anr 'anl) ,(start 1 'anl 'anr))
 							(iand (Lsyl lz_laidNone ,(given 1 'anl 'anr 'anl)) (iand (iand (La1i (ax_mp (iani ,(bkM-nat 0) ,(bkM-lt 0 (expt 2 64))) skxBits)) ,(bits 1)) (Lsyl lzjFits0 ,(given 1 'anl 'anr)))))
 						(Lmpd (iand (iand ,(pth 'anr 'anl 'anl) (Lsyl anl (Lsyl lz_laidFirst (iand ,(pth 'anr 'anl 'anr) ,(bits 2))))) ,(both 2))

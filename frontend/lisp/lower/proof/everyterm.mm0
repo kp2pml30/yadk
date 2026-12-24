@@ -1,0 +1,4 @@
+import "blocked.mm0";
+import "termruns.mm0";
+--| Around the codes of 1 program, the pass gives each term a code that does what the term does
+theorem lz_termsRunOf (U I T A O W P Y C L S D: class): $ lz_around U I T A O W P Y C L S D -> lz_termsRun U I T P Y C L S D $;

@@ -1,4 +1,5 @@
 import "blocks.mm0";
+import "leaves.mm0";
 import "waits.mm0";
 --| `N` is the only block that `C` has for the code `Q`
 def lz_onlyBlock (C Q N: class) (.q: set): wff = $ A. q (pr Q q e. C -> q = N) $;
@@ -6,4 +7,4 @@ def lz_onlyBlock (C Q N: class) (.q: set): wff = $ A. q (pr Q q e. C -> q = N) $
 theorem lz_turns (I T P R C H M Q N J S: class) (x k z: set) (hN: $ xSet N $) (hJ: $ xSet J $):
   $ ((lz_storeOnce H /\ lz_storeOk H) /\ (lz_codeIn C H k mz Q /\ lz_onlyBlock C Q N)) /\
     (skv_is P N (pr lz_types3 J) /\ skr_run I T P R H M (lz_anys3 k z x) J S) ->
-    skr_run I T P R H M (lz_anys3 x k z) lzb_26 S $;
+    skr_first I T P R H M (lz_anys3 x k z) lzb_26 S $;
