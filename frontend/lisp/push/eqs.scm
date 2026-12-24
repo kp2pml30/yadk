@@ -49,7 +49,8 @@
 		(define (pair a r) (list 'sx_ldPair a r))
 		(define (lst . xs) (foldr pair '(sx_ldNil) xs))
 		(define (names d l) (is `(lps_names ,d (sx_Nil)) `(sx_Some ,l)))
-		(define (simple a yes) (is `(lps_simple__p ,a) (if yes '(sx_True) '(sx_False))))
+		(define (params d l) (names `(lps_params ,d) l))
+		(define (simple a yes)(is `(lps_simple__p ,a) (if yes '(sx_True) '(sx_False))))
 		# at the mode M and the datum D of VARS, with MORE known
 		(define (row name vars m d more)
 			(list name (append vars '(S G K F N)) (append (map set (append vars '(S G K F N))) (cons `(sx_sized ,d) more)) `(lps_code ,m ,d S G K F N)))
@@ -74,13 +75,13 @@
 					groups)
 				(let ((form (pair (lst 'A 'X (lst 'H 'P 'B)) 'R)))
 					(list
-						(way 'lpq_namedIn '(M A X H P B R Q) 'M form '(sx_lyNamed (sx_True)) (names 'P 'Q))
-						(way 'lpq_named '(M A X H P B R L Q) 'M form '(sx_lyNamed (sx_False)) (is `(lps_defined ,form S (sx_Nil)) '(sx_Some L)) (names 'P 'Q))))
+						(way 'lpq_namedIn '(M A X H P B R Q) 'M form '(sx_lyNamed (sx_True)) (params 'P 'Q))
+						(way 'lpq_named '(M A X H P B R L Q) 'M form '(sx_lyNamed (sx_False)) (is `(lps_defined ,form S (sx_Nil)) '(sx_Some L)) (params 'P 'Q))))
 				(map (λ (in) (row (cat "lpq_formsEnd" (car in)) '() (list 'sx_lmForms (cdr in)) '(sx_ldNil) '())) groups)
 				(list
-					(way 'lpq_lambda '(M A P B L) 'M (lst 'A 'P 'B) '(sx_lyLambda) (names 'P 'L))
+					(way 'lpq_lambda '(M A P B L) 'M (lst 'A 'P 'B) '(sx_lyLambda) (params 'P 'L))
 					(way 'lpq_letrec '(M A P B L) 'M (lst 'A 'P 'B) '(sx_lyLetrec) (names '(lps_firsts P) 'L))
-					(way 'lpq_group '(M X H P B R L) 'M (pair (lst 'X (lst 'H 'P 'B)) 'R) '(sx_lyGroup) (is '(lps_word H) '(sx_lwLambda)) (names 'P 'L))
+					(way 'lpq_group '(M X H P B R L) 'M (pair (lst 'X (lst 'H 'P 'B)) 'R) '(sx_lyGroup) (is '(lps_word H) '(sx_lwLambda)) (params 'P 'L))
 					(way 'lpq_quote '(M A R) 'M (pair 'A 'R) '(sx_lyQuote))
 					(row 'lpq_atom '(D) '(sx_lmExpr) 'D '((wn (wceq (sx_head D) (sym_ldPair)))))
 					(row 'lpq_restEnd '(L) '(sx_lmRest L) '(sx_ldNil) '())

@@ -11,7 +11,7 @@
 	(begin
 		(define F (unit "frontend/lisp/push/errors"))
 		(import-unit F frontend/lisp/push/progress:F)
-		(define step '(:steps (by decide ll_op ll_list ll_enters ll_drop ll_within lm_binds (same lptEntersC lptDropC lptWithinC lpiBindsC))))
+		(define step '(:steps (by decide ll_op ll_list ll_enters ll_takes ll_within lm_binds (same lptEntersC lptTakesC lptWithinC lpiBindsC))))
 
 		# -- A value for a continuation
 		(theorem F lqeRtIn ((Q O P J class) (x v b d set) (hj #"xSet J"))
@@ -94,8 +94,6 @@
 												,(tr (fst (fst (up 4))) `(sylc xPairEq ,refl (sylc xPairEq ,(tr (downs 2 same) (fst (at 4 1))) ,refl)))
 												,(fst (at 2 1))) anr))))))))))))
 		(theorem F lqeCloIs ((w q b r g s e t h set)) #"w = lm_clo q b r g /\ w = lm_clo s e t h -> q = s /\ (r = t /\ g = h)" (proof (by decide)))
-		(theorem F lqeTakes ((Q N A G class) (h set)) #"lm_binds Q A G h -> lqcTakes Q N A G"
-			`(!! xPut h1 xSetS (mpbird (Lsyl lpiBindsC (iand ,refl (iand ,refl (iand ,refl anr)))) anl)))
 		(theorem F lqeCloCase ((Q O P M class) (x v w a c u set))
 			#"(lpg_lambdas P M /\ (x = lm_ap v a u /\ (lpr_value M v w /\ lpr_value M a c))) /\ lqeLam w c -> ll_goes Q O P x"
 			(open 'anr
@@ -106,20 +104,21 @@
 								(list '(h2)
 									(open `(Lsyl lqcWithin (iand (iand ,(at 2 1) ,(fst (snd (snd (fst (up 3)))))) anr))
 										(list '(q3 e3 t3 s3 h3 j3)
-											(let ((good `(Lsyl lqcGood (iand ,(fst (fst (up 4))) ,(fst (fst 'anr)))))
-													(is `(Lsyl lqeCloIs (iand ,(fst (at 4 1)) ,(fst (snd 'anr))))))
-												(open (snd good)
-													(list '(j4)
-														(let* ((takes
-																	`(Lsyl lqeTakes (mpbid (Lsyl lpiBindsC (iand ,(fst is) (iand ,refl (iand
-																		,(tr `(Lsyl ldRecEnvC (iand ,(fst (snd is)) ,(snd (snd is)))) (sym (snd (snd 'anr)))) ,refl)))) ,(snd (at 4 1)))))
-																(drop `(mpbird (Lsyl lqaSame ,(snd (snd (snd (fst (up 5)))))) ,(down `(mpbird (Lsyl lqcArity ,(fst good)) ,takes))))
-																(entry `(smSetSet (smSetSet ,(tset 0) ,(tset '(0 (4 . 0) 2 (0 . a) . h2))) ,(tset '(1 (5 . 0) . u)))))
-															`(!! opsUse e1 (La1i ,(tset 0)) (!! opsUse t1 (La1i (xSetP ,(tset 0) (xSetP ,entry xSetS)))
-																(Lsyl lqwPut (Lsyl lptEnterIn (iand
-																	(iand ,(tr (fst (snd (fst (up 7)))) `(sylc xPairEq ,refl (sylc xPairEq ,(at 7 2) ,refl))) ,(at 7 6))
-																	(iand (iand ,(downs 2 drop) ,(at 7 3))
-																		(iand (Lsyl (lpoEnters ,(tset '(2 (0 . a) . h2)) xSetS) ,(fst (at 7 5))) anr))))))))))))))))))))
+											(let* ((is `(Lsyl lqeCloIs (iand ,(fst (at 4 1)) ,(fst (snd 'anr)))))
+													(binds `(mpbid (Lsyl lpiBindsC (iand ,(fst is) (iand ,refl (iand
+															,(tr `(Lsyl ldRecEnvC (iand ,(fst (snd is)) ,(snd (snd is)))) (sym (snd (snd 'anr)))) ,refl)))) ,(snd (at 4 1)))))
+												(open `(Lsyl (!! lqcGood p3 j4) (iand ,(fst (fst (up 4))) ,(fst (fst 'anr))))
+													(list '(p3 j4)
+														(open `(Lsyl (!! lqcCanCall d4) (iand ,(fst 'anr) ,(down binds)))
+															(list '(d4)
+																(open `(Lsyl lqaTakesBack (iand anr ,(snd (snd (snd (fst (up 6)))))))
+																	(list '(a5)
+																		(let ((entry `(smSetSet (smSetSet ,(tset 0) ,(tset '(0 (4 . 0) 2 (0 . a5) . h2))) ,(tset '(1 (5 . 0) . u)))))
+																			`(!! opsUse e1 (La1i ,(tset 0)) (!! opsUse t1 (La1i (xSetP ,(tset 0) (xSetP ,entry xSetS)))
+																				(Lsyl lqwPut (Lsyl lptEnterIn (iand
+																					(iand ,(tr (fst (snd (fst (up 9)))) `(sylc xPairEq ,refl (sylc xPairEq ,(at 9 2) ,refl))) ,(at 9 8))
+																					(iand (iand ,(fst (at 9 7)) ,(at 9 3))
+																						(iand (Lsyl (lpoEnters ,(tset '(2 (0 . a5) . h2)) xSetS) ,(fst (snd (at 9 5)))) anr))))))))))))))))))))))))
 		(theorem F lqeAp ((O P M class) (x y f t set)) #"(lpg_lambdas P M /\ lpjAp P M x y) /\ lm_go lp_table O y f t -> ll_goes lp_table O P x"
 			(open (snd 'anl)
 				(list '(v0 w0 a0 c0 u0 k0)

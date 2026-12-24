@@ -1,5 +1,5 @@
 # The datums of a text to the blocks of the dialect, as `../source/text.mm0` and the steps of `../source/machine.mm0` say. Refused,
-# though they are of the language: parameters for all other arguments, `values`, `call-with-values`, `apply`
+# though they are of the language: `values`, `call-with-values`, `apply`
 #
 # A body is written for the environment G and the continuation K, both names, with F as the next free name. A datum D may take the
 # numbers of blocks from N on, `lps-size` of them, and does not use them all
@@ -97,6 +97,14 @@
 							('lwNone (match (lps-index w l 0) ('None (lps-names r (list-append l `(Cons ,w Nil)))) (('Some _) 'None)))
 							(_ 'None)))
 					(_ 'None)))
+			# parameters: `r` and `(x . r)` as the lists `(r)` and `(x r)` of what they name, and what a lambda with them takes
+			(define-fn (lps-params (d LDatum)) LDatum
+				(match d (('ldPair a r) `(ldPair ,a ,(lps-params r))) (('ldSym _) `(ldPair ,d ldNil)) (_ d)))
+			(define-fn (lps-count (d LDatum)) LCount
+				(match d
+					(('ldPair _ r) (match (lps-count r) (('lCount b n) `(lCount ,b ,(nat-inc n)))))
+					(('ldSym _) '(lCount True 0))
+					(_ '(lCount False 0))))
 			# the first of each element of the list D
 			(define-fn (lps-firsts (d LDatum)) LDatum (match d (('ldPair ('ldPair x _) r) `(ldPair ,x ,(lps-firsts r))) (_ d)))
 			# may a form define the name W behind forms that bound S, in a group that has bound L
@@ -173,8 +181,8 @@
 					(('lCode t bs)
 						(match no (('lCode u cs) `(lCode (ltLet ,f (loIsFalse ,x) (ltBranch ,f ,u ,t)) ,(list-append bs cs))) (_ 'lNone)))
 					(_ 'lNone)))
-			# block N with the body C is a lambda of P parameters, before those of R
-			(define-fn (lps-lam (p Nat) (n Nat) (c LCode) (r LCode)) LCode
+			# block N with the body C is a lambda that takes P, before those of R
+			(define-fn (lps-lam (p LCount) (n Nat) (c LCode) (r LCode)) LCode
 				(match c
 					(('lCode t bs)
 						(match r (('lLams ls cs) `(lLams (Cons (lLam ,p ,n) ,ls) (Cons (lbBody ,n ,t) ,(list-append bs cs)))) (_ 'lNone)))
@@ -185,7 +193,7 @@
 					(('lLams ls bs) (match c (('lCode t cs) `(lCode (ltLet ,f (loRec ,ls ,g) ,t) ,(list-append bs cs))) (_ 'lNone)))
 					(_ 'lNone)))
 			# the same lambda before those of the environment that R begins with
-			(define-fn (lps-joined (p Nat) (n Nat) (c LCode) (r LCode)) LCode
+			(define-fn (lps-joined (p LCount) (n Nat) (c LCode) (r LCode)) LCode
 				(match c
 					(('lCode t bs)
 						(match r
@@ -193,8 +201,8 @@
 								`(lCode (ltLet ,f (loRec (Cons (lLam ,p ,n) ,ls) ,g) ,u) (Cons (lbBody ,n ,t) ,(list-append bs cs))))
 							(_ 'lNone)))
 					(_ 'lNone)))
-			# F is the closure of the block N, of P parameters and with the body B, in C
-			(define-fn (lps-closure (g Nat) (f Nat) (n Nat) (p Nat) (b LCode) (c LCode)) LCode
+			# F is the closure of the block N, which takes P and has the body B, in C
+			(define-fn (lps-closure (g Nat) (f Nat) (n Nat) (p LCount) (b LCode) (c LCode)) LCode
 				(match b
 					(('lCode t bs)
 						(match c
@@ -241,9 +249,9 @@
 							('lyLambda
 								(match r
 									(('ldPair ps ('ldPair b 'ldNil))
-										(match (lps-names ps 'Nil)
+										(match (lps-names (lps-params ps) 'Nil)
 											(('Some l)
-												(lps-closure g f n (list-len l) (lps-code 'lmExpr b `(Cons ,l ,s) 0 1 2 (nat-inc n))
+												(lps-closure g f n (lps-count ps) (lps-code 'lmExpr b `(Cons ,l ,s) 0 1 2 (nat-inc n))
 													`(lCode (ltReturn ,k ,f) Nil)))
 											('None 'lNone)))
 									(_ 'lNone)))
@@ -262,9 +270,9 @@
 									(('ldPair _ ('ldPair ('ldPair h ('ldPair ps ('ldPair b 'ldNil))) 'ldNil))
 										(match (lps-word h)
 											('lwLambda
-												(match (lps-names ps 'Nil)
+												(match (lps-names (lps-params ps) 'Nil)
 													(('Some l)
-														(lps-lam (list-len l) n (lps-code 'lmExpr b `(Cons ,l ,s) 0 1 2 (nat-inc n))
+														(lps-lam (lps-count ps) n (lps-code 'lmExpr b `(Cons ,l ,s) 0 1 2 (nat-inc n))
 															(lps-code 'lmGroup r s 0 1 2 (nat-inc (nat-add n (lps-size b))))))
 													('None 'lNone)))
 											(_ 'lNone)))
@@ -275,9 +283,9 @@
 									(('ldPair _ ('ldPair _ ('ldPair ('ldPair _ ('ldPair ps ('ldPair b 'ldNil))) _)))
 										(match (if in `(Some ,s) (match (lps-defined d s 'Nil) (('Some l) `(Some (Cons ,l ,s))) ('None 'None)))
 											(('Some t)
-												(match (lps-names ps 'Nil)
+												(match (lps-names (lps-params ps) 'Nil)
 													(('Some l)
-														(lps-joined (list-len l) n (lps-code 'lmExpr b `(Cons ,l ,t) 0 1 2 (nat-inc n))
+														(lps-joined (lps-count ps) n (lps-code 'lmExpr b `(Cons ,l ,t) 0 1 2 (nat-inc n))
 															(lps-code '(lmForms True) r t g k f (nat-inc (nat-add n (lps-size b))))))
 													('None 'lNone)))
 											('None 'lNone)))
@@ -289,7 +297,7 @@
 										(if (lps-new? w s 'Nil)
 											(let* ((h (lps-env in g f)) (x (lps-free in f)) (v (nat-inc x)) (ne (nat-add 2 n)))
 												(lps-end in g f
-													(lps-closure h x n 1 (lps-code '(lmForms False) r `(Cons (Cons ,w Nil) ,s) 0 1 2 (nat-add ne (lps-size e)))
+													(lps-closure h x n '(lCount False 1) (lps-code '(lmForms False) r `(Cons (Cons ,w Nil) ,s) 0 1 2 (nat-add ne (lps-size e)))
 														(if (lps-simple? e) (lps-let v (lps-simple e s h) (lps-call `(Cons ,x (Cons ,v Nil)) k))
 															(lps-then h k v (nat-inc n) `(Cons ,x Nil) (lps-code 'lmExpr e s h v (nat-inc v) ne)
 																'(lCode (ltApply 3 (Cons 0 Nil) 2) Nil))))))
