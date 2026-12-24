@@ -1,0 +1,28 @@
+import "collecting.mm0";
+import "grown.mm0";
+--| The page at `B`, the halves at `O` and `T` of `S` octets, the copies up to `G` and the new last word at `D`
+def cgd_placed (B S O T G D: class): wff = $ (((pNat B /\ pNat S) /\ (pNat O /\ pNat T)) /\ (pNat G /\ pNat D)) /\
+  ((((~ paLT O (pAdd B u10000) /\ ~ paLT T (pAdd B u10000)) /\ (~ paLT G T /\ ~ paLT D G)) /\
+    (~ paLT (pAdd T S) (pAdd D u8) /\ ~ paLT u800000000000 (pAdd T S))) /\ obl_clear D u8 O S) $;
+theorem cgd_place (C S B O P Q T G D: class): $ (cgm_halves C S B O P Q T /\ cgm_words T G) /\
+  (pNat D /\ (~ paLT D G /\ ~ paLT (pAdd T S) (pAdd D u8))) -> cgd_placed B S O T G D $;
+theorem cgd_swap (C S B O P Q T G D: class): $ (cgm_halves C S B O P Q T /\ cgm_words T G) /\
+  (pNat D /\ (~ paLT D G /\ ~ paLT (pAdd T S) (pAdd D u8))) -> cgm_halves C S B T G D O $;
+--| `Y` is `V` with `T` as the page's word and `B` at `D`
+theorem cgd_stillRest (V W Y L C A I B S O T G D: class):
+  $ cgd_placed B S O T G D /\ (mem_raw_storeRel V B u8 T W /\ mem_raw_storeRel W D u8 B Y) -> cgc_rest V L C A I T G -> cgc_rest Y L C A I T G $;
+theorem cgd_stillHeld (V W Y B S O T G D: class):
+  $ cgd_placed B S O T G D /\ (mem_raw_storeRel V B u8 T W /\ mem_raw_storeRel W D u8 B Y) -> cgu_held T G V -> cgu_held T G Y $;
+theorem cgd_stillFree (V W Y B S O T G D: class) {k: set}:
+  $ cgd_placed B S O T G D /\ (mem_raw_storeRel V B u8 T W /\ mem_raw_storeRel W D u8 B Y) ->
+    E. k (obl_space V G k /\ pAdd G k = pAdd T S) -> E. k (obl_space Y G k /\ pAdd G k = D) $;
+theorem cgd_stillPage (V W Y B S O T G D: class) {k: set}:
+  $ cgd_placed B S O T G D /\ (mem_raw_storeRel V B u8 T W /\ mem_raw_storeRel W D u8 B Y) ->
+    (mem_raw_readable V B u10000 /\ E. k (obl_space V G k /\ pAdd G k = pAdd T S)) /\ obl_space V O S -> cgm_page Y S B T D O $;
+theorem cgd_stillSent (V W Y L A Z X R B S O T G D: class):
+  $ (cgd_placed B S O T G D /\ (mem_raw_storeRel V B u8 T W /\ mem_raw_storeRel W D u8 B Y)) /\
+    ((pNat R /\ cgc_fills Z R) /\ (obl_within X (pAdd (pMul u8 R) u8) B u10000 /\ ~ paLT X (pAdd B u8))) -> cgc_sent V L A X Z R -> cgc_sent Y L A X Z R $;
+theorem cgd_stillKept (U M V W Y P X N B S O T G D: class):
+  $ (cgd_placed B S O T G D /\ (mem_raw_storeRel V B u8 T W /\ mem_raw_storeRel W D u8 B Y)) /\
+    ((cgm_kept M V O P T (pAdd T S) X N /\ mem_raw_storeRel M B u8 T U) /\ (pNat P /\ (pNat X /\ pNat N))) -> cgm_kept U Y O P T (pAdd T S) X N $;
+theorem cgd_newBits (B S O T G D: class): $ cgd_placed B S O T G D -> yb_bits u40 T /\ yb_bits u40 B $;
