@@ -4,6 +4,6 @@ import "export/lower.mm0";
 --| The lowering with a collector is correct: what it gives is a well-formed program of the bottom machine that has a layout with all
 --| words of blocks below `C`, and each history of it with such a layout is one of the program with objects. The layout says that
 --| `yb_lowTraces` isn't empty for want of words. It gives none for a program that has too many blocks for `C`, or that it does not take
-theorem cgc_lower (C S G K P B: class) {l: set}: $ sx_isList sxt_OBlock P -> cg_program (sx_room C S G K) P = sx_Some B ->
-  (sx_isList sxt_BBlock B /\ E. l (yb_layout (sxd_prog B) l /\ yb_low (natv C) l)) /\
+theorem cgc_lower (C S G K P B: class) {l: set}: $ (sx_isRoom (sx_room C S G K) /\ sx_isList sxt_OBlock P) ->
+  cg_program (sx_room C S G K) P = sx_Some B -> (sx_isList sxt_BBlock B /\ E. l (yb_layout (sxd_prog B) l /\ yb_low (natv C) l)) /\
     refines (yb_lowTraces (natv C) (sxd_prog B)) (yo_traces (yod_prog P)) $;
