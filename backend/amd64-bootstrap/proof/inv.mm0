@@ -39,12 +39,18 @@ theorem abp_opStoreE (P L G M V M2 E: class) (a k b: set) {p x: set}: $ yb_op P 
     E. p E. x (yb_at G a (yb_bv u40) p /\ (yb_at G b (yb_bv (pMul u8 k)) x /\ mem_raw_storeRel M p k x M2)) $;
 theorem abp_opForgetE (P L G M V M2 E: class) (a b: set) {p x: set}: $ yb_op P L (mem_raw_forget a b) G M V M2 E ->
   (V = mz /\ E = mz) /\ E. p E. x (yb_at G a (yb_bv u40) p /\ (yb_at G b (yb_bv u40) x /\ mem_raw_forgetRel M p x M2)) $;
---| The system calls read, write and mmap
+--| The system calls read, write and mmap, and the calls of WASIp1
 theorem abp_opReadE (P L G M V M2 E: class) (f a n: set) {x p c r: set}: $ yb_op P L (linux_amd64_read f a n) G M V M2 E ->
   E. x E. p E. c E. r ((((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\
     linux_amd64_readRel M x p c r M2 E) /\ V = pr (yb_bv u40) r) $;
 theorem abp_opWriteE (P L G M V M2 E: class) (f a n: set) {x p c r: set}: $ yb_op P L (linux_amd64_write f a n) G M V M2 E ->
   M2 = M /\ E. x E. p E. c E. r ((((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\
     linux_amd64_writeRel M x p c r E) /\ V = pr (yb_bv u40) r) $;
-theorem abp_opMmapE (P L G M V M2 E: class) (n: set) {c r: set}: $ yb_op P L (linux_amd64_mmap n) G M V M2 E ->
+theorem abp_opFdReadE (P L G M V M2 E: class) (f a n: set) {x p c r: set}: $ yb_op P L (wasip1_read f a n) G M V M2 E ->
+  E. x E. p E. c E. r ((((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\
+    wasip1_readRel M x p c r M2 E) /\ V = pr (yb_bv u40) r) $;
+theorem abp_opFdWriteE (P L G M V M2 E: class) (f a n: set) {x p c r: set}: $ yb_op P L (wasip1_write f a n) G M V M2 E ->
+  M2 = M /\ E. x E. p E. c E. r ((((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\
+    wasip1_writeRel M x p c r E) /\ V = pr (yb_bv u40) r) $;
+theorem abp_opMmapE(P L G M V M2 E: class) (n: set) {c r: set}: $ yb_op P L (linux_amd64_mmap n) G M V M2 E ->
   E = mz /\ E. c E. r ((yb_at G n (yb_bv u40) c /\ linux_amd64_mmapRel M c r M2) /\ V = pr (yb_bv u40) r) $;
