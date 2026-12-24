@@ -71,10 +71,10 @@
 		# -- The blocks: LATER is how many are added behind block N
 		(define (in-program later n types j)
 			(let ((add `(bi2i (lnAddAt ,(both (tset n) (both types j))))))
-				(fold (λ (p i) `(ax_mp (orl ,p) ,add)) `(ax_mp (orr mEqId) ,add) (iota 0 1 later))))
-		(theorem F lphB0 () #"pr mz (pr lpd_body lphJ0) e. lphP" (in-program 0 0 body-set 'lphJ0Set))
-		(theorem F lphB1 () #"pr u1 (pr lpd_body lphJ1) e. lphP" (in-program 1 1 body-set 'lphJ1Set))
-		(theorem F lphB2 () #"pr u2 (pr lphRest lphJ2) e. lphP" (in-program 2 2 'lphRestSet 'lphJ2Set))
+				`(iani ,(nat n) ,(fold (λ (p i) `(ax_mp (orl ,p) ,add)) `(ax_mp (orr mEqId) ,add) (iota 0 1 later)))))
+		(theorem F lphB0 () #"lpg_block lphP mz lpd_body lphJ0" (in-program 0 0 body-set 'lphJ0Set))
+		(theorem F lphB1 () #"lpg_block lphP u1 lpd_body lphJ1" (in-program 1 1 body-set 'lphJ1Set))
+		(theorem F lphB2 () #"lpg_block lphP u2 lphRest lphJ2" (in-program 2 2 'lphRestSet 'lphJ2Set))
 		(define (enters block g k) `(ax_mp ,block (lphEntry ,g ,k)))
 
 		# -- Lists as maps, whose entries are added from the first on
@@ -105,7 +105,7 @@
 		# the block behind the frame, with any value
 		(theorem F lphEntersRest ((V class) (hv #"xSet V")) #"ll_enters lphP u2 (ll_resume lphKeeps V) lphJ2"
 			(let ((same (tr '(La1i lphRestIs) (sym (tr `(La1i (lpoTypesSet ,value hv)) (mapped '(La1i lphKeepsTypes) refl refl))))))
-				`(ax_mp lphB2 (ax_mp ,(closed `(sylc xPairEq ,refl (sylc xPairEq ,same ,refl))) xElL))))
+				`(iani (ax_mp lphB2 anl) (ax_mp (ax_mp lphB2 anr) (ax_mp ,(closed `(sylc xPairEq ,refl (sylc xPairEq ,same ,refl))) xElL)))))
 
 		# -- What the steps ask for
 		# a call with 1 argument of what takes 1
@@ -165,10 +165,10 @@
 				`(ax_mp
 					(iani (iani (iani (lphTakesOneAt lphActionSet) (orl (iani mEqId mEqId))) ,(enters 'lphB1 'lphEnvSet runner)) lphRun1)
 					(lphEnterAt ,count ,(num-set 1) ,zero ,nil ,(one 'lphActionSet) ,runner ,(one 'lphActionSet) ,nil lphJ1Set))))
-		(theorem F lphTyped () #"pr lp_type (pr (lp_two ln_pure (lp_nat mz)) (pr mz (lm_one (la_pure (lp_nat mz))))) e. lp_table" (proof (by ground)))
+		(theorem F lphMadeBy () #"pr lp_type (pr (lp_two ln_pure (lp_nat mz)) (pr mz (lm_one (la_pure (lp_nat mz))))) e. lp_table" (proof (by ground)))
 		(theorem F lphMade () #"lphWell lphP (lm_ap (lm_prim lp_type) (lp_two ln_pure (lp_nat mz)) lphThen)"
 			`(ax_mp
-				(iani (iani lphTyped (xPairNe ,(tset 2)))
+				(iani (iani lphMadeBy (xPairNe ,(tset 2)))
 					(ax_mp (iani (lphEntersRest lphActionSet) lphRun2) (lphOnAt lphActionSet ,(num-set 2) lphKeepsSet lphJ2Set)))
 				(lphPrimAt ,(num-set 22) ,(listed (list pure status) nil) ,(one 'lphActionSet) lphThenSet)))
 
