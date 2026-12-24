@@ -122,8 +122,11 @@ predicate asks for; how an implementation stores it is not of the language (#doc
 			by its characters from both ends and maps over it; there is no index by characters. #emph{Proposed}:
 			the names #code{string-fold}, #code{string-foldr} and #code{string-map}; #code{string-ref} gives the octet
 			at a position; #code{substring} at a position inside a character is an error, so that a text made by the
-			library is always valid UTF-8. Open: how much code of the tree relies on strings being a kind of their own,
-			or on positions that count characters, which is not counted
+			library is always valid UTF-8. What relies on strings as a kind of their own or on positions by characters,
+			on 2026-12-24: the type numbers of strings are named in 5 files, all of #code{bootstrap/lisp}, and the rest
+			goes through procedures; 19 calls of #code{string-ref} in 13 files, which outside #code{bootstrap/lisp/owl}
+			compare with an ASCII sign, so octets give the same answer. Open: 78 calls of #code{substring} in 49 files,
+			not looked at
 		#item
 			Operations of a type, the metatable: a predefined list of operations that a type may give, found by the
 			type name. The list is empty today. Likely first: how #code{equal?} compares 2 values of the type, how the
