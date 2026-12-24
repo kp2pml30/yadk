@@ -35,12 +35,18 @@ theorem abp_opStore (P L G M M2: class) (a p k b x: set):
 theorem abp_opForget (P L G M M2: class) (a p b x: set):
   $ yb_at G a (yb_bv u40) p /\ (yb_at G b (yb_bv u40) x /\ mem_raw_forgetRel M p x M2) ->
     yb_op P L (mem_raw_forget a b) G M mz M2 mz $;
---| The system calls read, write and mmap
+--| The system calls read, write and mmap, and the calls of WASIp1
 theorem abp_opRead (P L G M M2 E: class) (f a n x p c r: set):
   $ ((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ linux_amd64_readRel M x p c r M2 E ->
     yb_op P L (linux_amd64_read f a n) G M (pr (yb_bv u40) r) M2 E $;
 theorem abp_opWrite (P L G M E: class) (f a n x p c r: set):
   $ ((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ linux_amd64_writeRel M x p c r E ->
     yb_op P L (linux_amd64_write f a n) G M (pr (yb_bv u40) r) M E $;
+theorem abp_opFdRead (P L G M M2 E: class) (f a n x p c r: set):
+  $ ((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ wasip1_readRel M x p c r M2 E ->
+    yb_op P L (wasip1_read f a n) G M (pr (yb_bv u40) r) M2 E $;
+theorem abp_opFdWrite (P L G M E: class) (f a n x p c r: set):
+  $ ((yb_at G f (yb_bv u40) x /\ yb_at G a (yb_bv u40) p) /\ yb_at G n (yb_bv u40) c) /\ wasip1_writeRel M x p c r E ->
+    yb_op P L (wasip1_write f a n) G M (pr (yb_bv u40) r) M E $;
 theorem abp_opMmap (P L G M M2: class) (n c r: set):
   $ yb_at G n (yb_bv u40) c /\ linux_amd64_mmapRel M c r M2 -> yb_op P L (linux_amd64_mmap n) G M (pr (yb_bv u40) r) M2 mz $;
