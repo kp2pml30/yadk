@@ -1,0 +1,87 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("LQ")
+
+#section{Equality}::
+
+#code{eq?}, #code{eqv?} and #code{equal?}. No comparison asks where a value lives: 2 values that are built the same way
+cannot be told apart, so an implementation may share or copy at will
+
+#index-sections
+
+#section(n: 0){Principles}
+	#list(indexed: #t)
+		#item
+			Every comparison is a function of its 2 values. In the formal meaning of today #code{eq?} has a free
+			answer on 2 equal big values; that is gone
+		#item: #code{eq?} and #code{eqv?} never fail. Where they do not compare, the answer is #code{#f}
+		#item: #code{eq?} is for the kinds of #ref{LQ1.1}. For everything else there is #code{equal?}
+
+#section{eq? And eqv?}
+	#list(indexed: #t)
+		#item
+			#code{(eq? A B)} is #code{#t} when #code{A} and #code{B} are of 1 kind of this list and the same there
+			#list(style: "-")
+				#item: 2 #ref("lisp-boolean"){booleans}: the same boolean
+				#item: 2 #ref("lisp-small-int"){small integers}: the same number
+				#item: 2 #ref("lisp-symbol"){symbols}: the same name
+				#item: the #ref("lisp-empty-list"){empty list} twice
+		#item
+			In every other case it is #code{#f}, also for a pair, a closure, octets, a typed value or a
+			#ref{lisp-light-userdata} compared with itself. The 1 case not decided is #ref{LQD1}
+		#item: #code{eqv?} is #code{eq?}: 1 function under 2 names. #code{case}, #code{memv} and #code{assv} use it
+		#item
+			A test of a kind by a number of the implementation, where one remains, compares 2
+			#ref("lisp-small-int"){small integers}, so it is within the list
+
+#section{equal?}
+	#list(indexed: #t)
+		#item
+			#emph{Proposed}: #code{(equal? A B)} compares by structure: as #code{eq?} on the kinds of #ref{LQ1.1},
+			integers of any size by value, pairs part by part, octets octet by octet, typed values by type name and then
+			inner value
+		#item: #emph{Proposed}: on 2 closures it is an error, as they have no parts to compare
+		#item
+			#emph{Proposed}: an implementation may answer #code{#t} at once when both are 1 object that is no
+			closure
+		#item: Numbers are compared with #code{=}, which takes integers of any size and rationals
+		#item: #emph{Proposed}: on 2 light userdata #code{equal?} is #code{#f}, as #code{eq?} is
+
+#section{Identity}
+	#list(indexed: #t)
+		#item
+			No primitive of pure code tells whether 2 values are 1 allocation. So sharing a value, copying it, and
+			evaluating an expression once or twice cannot be told apart
+		#item
+			This is why a light userdata is not in the list of #ref{LQ1.1}, though it is 1 word: a handle is a fresh
+			identity, and a pure call that makes one would give another at each evaluation
+		#item
+			2 handles are compared by an operation of their runner (#doc-ref("lisp/resources")), which is an action
+			and knows what the same means
+
+#section{What Changes In Programs}
+	Of 3289 uses of #code{eq?} in the tree on 2026-12-24, by shape
+	#list(indexed: #t)
+		#item
+			About 95% compare with a symbol, a boolean, the empty list or a #ref{lisp-small-int}, and stay as they
+			are
+		#item
+			A unique marker made as a fresh pair, #code{(define missing (list 'missing))}, stops matching and
+			becomes a symbol
+		#item
+			A shortcut before a deep comparison, #code{(or (eq? a b) (equal? a b))}, stays right and always takes the
+			slow arm; it becomes #code{(equal? a b)}
+		#item
+			A test for nothing changed, #code{(if (eq? before after) old (rebuild))}, stays right and always
+			rebuilds; where that costs, the pass returns a flag
+		#item: The sites of the last 3 are listed before the VM is switched, as they break without a word
+
+#index-sections(#f)
+
+#section{Open}
+	#list(prefix: "D")
+		#item
+			TBD: 2 equal integers that are no #ref("lisp-small-int"){small integers}, and 2 equal rationals, under #code{eq?} and #code{eqv?}. Either
+			#code{#f}, as for every other value outside the list, or compared by value. To be decided with the code
+			generator, which tests for a #ref{lisp-small-int} at that place anyway
+		#item: Whether #code{equal?} asks a type for its comparison (#ref{LVD3}), for a kind where 2 different inner values mean 1 thing

@@ -1,0 +1,80 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("LP")
+
+#section{In Practice}::
+
+How the language is implemented, and the road from the VM of today. Nothing here is of the language: a program
+cannot tell, and a proof does not use it
+
+#index-sections
+
+#section(n: 0){Principles}
+	#list(indexed: #t)
+		#item
+			2 implementations follow the language: the VM in C of the bootstrap (#doc-ref("lisp/vm")) and the Lisp
+			compiled through YAIR (#doc-ref("bootstrap")). #code{ya-elab} must run on both, so neither may offer what
+			the other lacks
+		#item: Both evaluate eagerly, the VM from left to right; what the language leaves free is #doc-ref("lisp/evaluation")
+		#item
+			The VM is ours, started from Owl; with this language a big part of the Owl library and its machinery of
+			types is rewritten, and what is left of Owl is no longer a reason for anything
+
+#section{Values}
+	#list(indexed: #t)
+		#item
+			Symbols are interned: 1 object per name, so the comparison of 2 symbols is the comparison of 2 words. The
+			language compares names
+		#item
+			A #ref{lisp-small-int} is kept in the word itself; a bigger integer is an object. Arithmetic tests for
+			the small case first. That #code{eq?} tests it too is why #ref{LQD1} is decided with the code generator
+		#item
+			#code{eq?} is 1 comparison of words, and 1 test of the kind where the words are equal and no value of
+			its list: 2 pointers to 1 pair must give #code{#f}
+		#item: #code{equal?} compares the words first and is done when they are equal and no closure (#doc-ref("lisp/equality"))
+		#item
+			A kind is a few bits of the word or of the header of an object. The 64 type numbers of the VM of today
+			(#code{owl/core.scm}) are such a layout; the YAIR Lisp has another, and a slot of 32 bits leaves fewer bits
+			than one of 64
+		#item: Octets are an object with no slots that the collector looks into; in the dialect of references every object has octets
+
+#section{Effects}
+	#list(indexed: #t)
+		#item
+			The starter is per platform. It takes the entry of #code{yart}, holds its streams and directories, and
+			runs the loop of the real world runner over #code{main}
+		#item
+			The loop keeps the pending closures of #code{bind} as its own stack; a compiler that sees a #code{do}
+			block whole may run it without making the actions
+		#item
+			The term store stays in C on the VM (#code{c/store.c}); its runner, written in ya-lisp, holds the state
+			and serial that programs hold today
+		#item
+			There is no #code{call/cc} (#ref{LED1}), so the frames of a call can live on a stack; today each
+			pending operand is an object
+
+#section{The Road From Today}
+	What changes in #doc-ref("lisp/vm") and in the code of the tree, in an order that keeps it running
+	#list(indexed: #t)
+		#item
+			#code{eq?}: the VM answers #code{#f} outside the list of #doc-ref("lisp/equality"); before that the sites
+			that relied on identity are found by a VM that reports them, and changed
+		#item: #code{char?}, the eof object and its type, the #code{do} loop are deleted
+		#item
+			The kinds: strings, rationals and records become typed values, bytevectors octets; #code{type},
+			#code{mkt} and the type numbers leave the language. This is the rewrite of the Owl library
+		#item: Vectors move behind their runner; 70 makers in 14 files and 27 #code{vector-ref} in 13 on 2026-12-24
+		#item
+			Effects: #code{main} becomes an action; 332 calls of the operations of #code{sys} and #code{fs} in 103
+			files become actions, and their callers up to #code{main} monadic. Whether they lose the #code{sys}
+			argument is #ref{LMD1}
+		#item: The term store becomes a monad
+		#item
+			#code{call/cc} is deleted: about 25 early exits in #code{ya-elab} and the drivers return a result
+			(#ref{LM6}); a helper deep in pure code that failed through an escape returns one too, and so do its callers
+			up to where the failure is handled. This is more work than the 25 sites
+		#item: The reader takes the #code{#} forms and the prelude expands to them
+		#item
+			The formal meaning (#code{lm_*} in #code{frontend/lisp/source/}): events leave the table of primitives,
+			the rules of the real world runner are added, the values follow #doc-ref("lisp/values")
+		#item: SX is not touched: it is total and of the first order, and its compiler is a pure function under a driver already

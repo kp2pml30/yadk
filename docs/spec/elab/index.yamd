@@ -5,7 +5,7 @@
 #section{Elaborator}::
 
 #code{ya-elab} turns proof programs into proofs that #code{mm0-c} checks. It is a program in
-#doc-ref("frontend/lisp") and lives in #code{elab/}; the command that runs it and the checker is #code{ya-prove}
+#doc-ref("lisp/vm") and lives in #code{elab/}; the command that runs it and the checker is #code{ya-prove}
 
 #index-sections
 
