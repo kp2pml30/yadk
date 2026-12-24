@@ -15,7 +15,7 @@
 		(define F (unit "backend/collector/proof/raw"))
 		(import-unit F backend/collector/proof/objects:F)
 		(import-unit F backend/object/proof/effects:F)
-		(define F (congr-lemmas F '((mem_raw_op 5 #t) (linux_amd64_op 6 #t) (wasip1_op 6 #t))))
+		(define F (congr-lemmas F '((linux_amd64_op 6 #t) (wasip1_op 6 #t))))
 		(define str string-append)
 		(define word (pS (num 0) (num 64)))
 		(define (exs names p) (foldr (λ (x p) `(!! eximd ,x ,p)) p names))
