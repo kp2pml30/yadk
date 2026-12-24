@@ -1,6 +1,12 @@
 import "listed.mm0";
+import "../../../sx/baseline/proof/maps.mm0";
+import "../../../../backend/object/proof/maps.mm0";
 --| The code of a term has as many blocks behind it as `s_lz_cuts` counts
 theorem lz_termCuts (X N S K R D J B: class):
   $ (((sx_isLTerm X /\ sx_isNat N) /\ (sx_isList sxt_OTy S /\ natv (list_len S) = natv N)) /\
     ((sx_isNat K /\ sx_isList sxt_s_LzPlace R) /\ sx_isList sxt_LConst D)) /\ s_lz_term X N S K R D = sx_zCode J B ->
     natv (list_len B) = natv (s_lz_cuts X) $;
+--| The types of the names with 1 more behind them
+theorem lz_typesOf (S T: class): $ sx_isList sxt_OTy S /\ sx_isOTy T ->
+  yod_ty (s_lz_types S T) = yb_set (yod_ty S) (natv (list_len S)) (yod_ty T) $;
+theorem lz_typesLen (S T: class): $ sx_isList sxt_OTy S /\ sx_isOTy T -> natv (list_len (s_lz_types S T)) = ms (natv (list_len S)) $;

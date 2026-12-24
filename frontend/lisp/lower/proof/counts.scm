@@ -8,11 +8,15 @@
 		(only (frontend lisp push letters) mp* is-nat value)
 		(only (frontend sx baseline proof queue-calls) calls)
 		(only (frontend sx baseline proof queue-lists) by-list equal-of step-in all-in)
-		(prefix (only (frontend lisp lower proof listed) F) frontend/lisp/lower/proof/listed:))
+		(prefix (only (frontend lisp lower proof listed) F) frontend/lisp/lower/proof/listed:)
+		(prefix (only (frontend sx baseline proof maps) F) frontend/sx/baseline/proof/maps:)
+		(prefix (only (backend object proof maps) F) backend/object/proof/maps:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/counts"))
 		(import-unit F frontend/lisp/lower/proof/listed:F)
+		(import-unit F frontend/sx/baseline/proof/maps:F)
+		(import-unit F backend/object/proof/maps:F)
 		(define any '(La1i xSetS))
 		(define (set-of p) `(Lsyl sx_indSet ,p))
 		(define (sets . xs) (map (λ (x) (list 'ws_isSet x)) xs))
@@ -302,4 +306,63 @@
 				(tr (sym '(Lsyl lzuLenC (Lsyl lzuArg anr)))
 					`(Lmpd (iand ,head (Lsyl lzuListOf (iand ,(mp* 's_lz_termTy x n s k r d) ,head)))
 						(Lsyl lzuTermsAt (iand (iand (iand ,n ,s) ,k) (Lmpd (iand ,r ,d) (Lsyl lzuTerm ,x))))))))
+
+		# -- The types of the names with 1 more
+
+		(define cons-in '(Lsyl (bi1i (!! sxd_consAt j)) anr))
+		(define set-in '(Lsyl (bi1i skvSetAt) anr))
+		(define (in-cons p) `(Lsyl (bi2i (!! sxd_consAt j)) ,p))
+		(define (in-set p) `(Lsyl (bi2i skvSetAt) ,p))
+		(define (nots p) `(Lsyl inot (exp ,p)))
+		(define (same-pairs a b) `(ax_mp tru (!! skvRelEq i w skvRelCons skvRelSet (ibid (exp ,a) (exp ,b)))))
+		(theorem F lzuSetNil ((V class)) #"sxd_cons V mz = yb_set mz mz V"
+			(same-pairs
+				(open cons-in (list '() (in-set '(orld anr))) (list '(j) '(Lsyl xNone (iand (La1i mEqId) (Lsyl anr anr)))))
+				(cases* set-in (in-cons '(orld anr)) '(Lsyl xNone (iand (La1i mEqId) (Lsyl anr anr))))))
+		(theorem F lzuSetCons ((H M V class) (n set)) #"sxd_cons H (yb_set M n V) = yb_set (sxd_cons H M) (ms n) V"
+			(same-pairs
+				(open cons-in
+					(list '() (in-set `(orrd (iand ,(nots `(sylc absurd (La1i skvMsNe) ,(tr (sym 'anr) (down (fst 'anr))))) ,(in-cons '(orld anr))))))
+					(list '(j) (cases* `(Lsyl (bi1i skvSetAt) ,(snd 'anr))
+						(in-set `(orld (iand ,(tr (down (fst 'anr)) `(Lsyl Tsuceq ,(fst 'anr))) ,(snd 'anr))))
+						(in-set `(orrd (iand
+							,(nots `(sylc absurd ,(down (fst 'anr)) (Lsyl (bi1i obl_msInj) ,(tr (sym (downs 2 (fst 'anr))) 'anr))))
+							,(in-cons `(orrd (Lsyl (!! iex j) (iand ,(down (fst 'anr)) ,(snd 'anr)))))))))))
+				(cases* set-in
+					`(mpbird (Lsyl skvConsUp ,(fst 'anr)) ,(in-set `(orld (iand ,refl ,(snd 'anr)))))
+					(open `(Lsyl (bi1i (!! sxd_consAt j)) ,(snd 'anr))
+						(list '() (in-cons '(orld anr)))
+						(list '(j) (in-cons `(orrd (Lsyl (!! iex j) (iand ,(fst 'anr) ,(in-set `(orrd (iand
+							,(nots `(sylc absurd ,(downs 2 (fst 'anr)) ,(tr (down (fst 'anr)) '(Lsyl Tsuceq anr))))
+							,(snd 'anr)))))))))))))
+		(theorem F lzuSetC ((G H N M V W class)) #"(G = H /\ N = M) /\ V = W -> yb_set G N V = yb_set H M W" (proof (by congr)))
+		(theorem F lzuSetNC ((H M N K V class)) #"N = K -> (sxd_cons H (yb_set M N V) = yb_set (sxd_cons H M) (ms N) V <-> sxd_cons H (yb_set M K V) = yb_set (sxd_cons H M) (ms K) V)" (proof (by congr)))
+		(theorem F lzuSetConsAt ((H M N V class)) #"xSet N -> sxd_cons H (yb_set M N V) = yb_set (sxd_cons H M) (ms N) V"
+			(gets 0 '((n Lid)) '(mpbid (Lsyl lzuSetNC anr) (La1i lzuSetCons))))
+
+		(define (p-types x) (str "sx_isOTy T -> yod_ty (list_append " x " (sx_Cons T sx_Nil)) = yb_set (yod_ty " x ") (natv (list_len " x ")) (yod_ty T)"))
+		(define (tys p) `(Lsyl sx_isList__OTyMem ,p))
+		(define (new-one p) `(sylc sx_isList_Cons (Lsyl sx_isOTy_el ,p) (La1i sx_isList_Nil)))
+		(define one-more (new-one 'anr))
+		(define ty-sized '(ax_mp sxt_OTySized sx_isListSized))
+		(theorem F lzuTypesC ((T X Y class)) (equal-of p-types) (proof (by congr)))
+		(theorem F lzuTypesZ ((T class)) (p-types "sx_Nil")
+			(tr `(Lsyl sxb_trEq (Lsyl skqAppN (iand (La1i (ax_mp sx_isList_Nil ,ty-sized)) ,(set-of (new-one 'Lid)))))
+				(tr (mp* 'yod_tyCons 'Lid (tys '(La1i sx_isList_Nil)))
+					(tr '(sylc sxd_consEq (La1i mEqId) (La1i yod_tyNil))
+						(tr '(La1i lzuSetNil) `(Lsyl lzuSetC (iand (iand (La1i (Teqcom yod_tyNil)) (La1i (Teqcom skqLenNil))) ,refl)))))))
+		(theorem F lzuTypesS ((T X L class)) (step-in "sxt_OTy" p-types)
+			(let* ((x '(Lsyl anl (Lsyl anl anl))) (l '(Lsyl anr (Lsyl anl anl))) (ty `(Lsyl sx_isOTy_elE ,x)) (len `(Lsyl natvNat (sylc list_lenTy ,l (La1i sxt_OTySized)))))
+				`(exp ,(tr `(Lsyl sxb_trEq (Lsyl skqAppC (iand (iand (iand (Lsyl ,ty-sized (sylc sx_isList_Cons ,x ,l)) (Lsyl sxx_elSet ,x)) ,(set-of l)) ,(set-of one-more))))
+					(tr (mp* 'yod_tyCons ty (tys `(sxn_syl3 list_appendTy ,l ,one-more (La1i sxt_OTySized))))
+						(tr `(sylc sxd_consEq ,refl (Lmpd anr (Lsyl anr anl)))
+							(tr `(Lsyl lzuSetConsAt (Lsyl abpD_natSet ,len))
+								`(Lsyl lzuSetC (iand (iand ,(sym (mp* 'yod_tyCons ty (tys l))) ,(sym `(Lsyl (skqLenCons sxt_OTySized) (iand ,x ,l)))) ,refl)))))))))
+		(theorem F lzuTypes ((T X class)) (all-in "sxt_OTy" p-types) (by-list 'lzuTypesC 'lzuTypesZ 'lzuTypesS))
+		(theorem F pub lz_typesOf ((S T class)) #"sx_isList sxt_OTy S /\ sx_isOTy T -> yod_ty (s_lz_types S T) = yb_set (yod_ty S) (natv (list_len S)) (yod_ty T)" '(imp lzuTypes))
+		(theorem F lzuAddLast ((N class)) #"pNat N -> pAdd N u1 = ms N" (proof (by lia)))
+		(theorem F pub lz_typesLen ((S T class)) #"sx_isList sxt_OTy S /\ sx_isOTy T -> natv (list_len (s_lz_types S T)) = ms (natv (list_len S))"
+			(tr (mp* '(skqLenApp sxt_OTySized) 'anl one-more)
+				(tr `(Lsyl lzuAddC (iand ,refl ,(tr '(Lsyl (skqLenCons sxt_OTySized) (iand (Lsyl sx_isOTy_el anr) (La1i sx_isList_Nil))) (tr '(La1i (ax_mp skqLenNil Tsuceq)) '(La1i (Teqcom lzuOneIs))))))
+					'(Lsyl lzuAddLast (Lsyl natvNat (sylc list_lenTy anl (La1i sxt_OTySized)))))))
 ))
