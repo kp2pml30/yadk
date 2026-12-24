@@ -26,13 +26,16 @@ count=0 full=0
 for f in "$dir"/cases/*.in; do
 	want=0 got=0
 	[[ -s ${f%.in}.want ]] || want=1
-	"$dir/baseline" <"$f" >"$dir/out" || got=$?
+	"$dir/baseline" <"$f" >"$dir/out" 2>"$dir/err" || got=$?
 	((got == want)) || fail "exit $got, not $want, for $(basename "$f")"
 	cmp "$dir/out" "${f%.in}.want" || fail "other octets for $(basename "$f")"
+	[[ -s $dir/err ]] && ((want == 0)) && fail "a reason for $(basename "$f")"
+	[[ $want == 0 || $(<"$dir/err") =~ ^[0-9a-f]{16}$ ]] || fail "no reason for $(basename "$f")"
+	[[ ! -e ${f%.in}.why ]] || cmp "$dir/err" "${f%.in}.why" || fail "another reason for $(basename "$f")"
 	count=$((count + 1))
 	# with too small an arena: the same or refused
 	got=0
-	"$dir/tight" <"$f" >"$dir/out" || got=$?
+	"$dir/tight" <"$f" >"$dir/out" 2>/dev/null || got=$?
 	((got <= 1)) || fail "exit $got of the tight arena for $(basename "$f")"
 	if ((got == 0)); then cmp "$dir/out" "${f%.in}.want" || fail "other octets in the tight arena for $(basename "$f")"; fi
 	((got == want)) || full=$((full + 1))
@@ -41,7 +44,7 @@ done
 broken=0
 for f in "$dir"/cases/*.broken; do
 	got=0
-	"$dir/baseline" <"$f" >"$dir/out" || got=$?
+	"$dir/baseline" <"$f" >"$dir/out" 2>/dev/null || got=$?
 	((got <= 1)) || fail "exit $got for $(basename "$f")"
 	broken=$((broken + 1))
 done

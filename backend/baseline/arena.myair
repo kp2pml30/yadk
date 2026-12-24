@@ -63,6 +63,8 @@
 # -- What is undone at the start of the 2nd arm of a branch
 
 (struct change place what value)
+# the octets of N changes, 24 each
+(macro (changes-size n) (+ (<< n 4) (<< n 3)))
 (struct word it)
 # QUAD is the address of the 4 octets with the length of the 1st arm, FUSED the name of the condition + 1 if that is a comparison
 (struct branch quad mark fused (ring (* 12 8)))
@@ -70,6 +72,8 @@
 (struct arena
 	# the end of the input, its next record, and the item at work, which is that of the stack or a copy of the record
 	stop next item (current (size work))
+	# how many records were read; the first op of the program's rank, and how many there are
+	records lowest ops
 	# the free end of the stack
 	top (stack stack-size)
 	# for each block its address << 1 | 1, or before it starts the place in the output of the last label that waits for it, << 1
@@ -93,7 +97,36 @@
 	(places (* names (size place))) (known (* names (size place))))
 (macro (known-name x) (element (field A arena known) place x))
 
-# the octets of an arena for an input of N, with SHARE for each octet of it; what is full is refused
+# -- What is refused: an input that breaks one of these, which are the condition for an output. The arena is large enough by `need`
+
+# the header's version or counts, or the end of the input in a record
+(define bad-input 1)
+# an op of another rank than the program
+(define bad-rank 2)
+# an op outside of a block, a block in a body, a body without an end, or a block 0 with parameters
+(define bad-order 3)
+# a block that is not there
+(define bad-block 4)
+# a name that is not below `names`; in rank 1, 0 or one of the last 3
+(define bad-name 5)
+# an operand's width that isn't that of the op; a width that is not 1 to 64, though a parameter may have more; an access of octets other than 1 or 8
+(define bad-width 6)
+# too many words in a list, or fewer than the op needs
+(define bad-list 7)
+# a slot whose place is not below 2^64
+(define bad-slot 8)
+# code that would reach the cells
+(define too-long 9)
+# a part of the arena
+(define full 10)
+
+# what an item takes at most: octets of the output, and as many for each word of its list; changes; and places on the stack
+(define most-octets 512)
+(define octets-a-word 64)
+(define most-changes 16)
+(define most-pushes 32)
+
+# the octets of an arena for an input of N, with SHARE for each octet of it
 (define slack (<< 1 14))
 (macro (need n) (+ (size arena) slack (* n share)))
 
@@ -107,7 +140,8 @@
 	(if (< i (item front)) (get (element (field (state item) work fronts) word i) word it)
 		(+ (get (element (item list) word (- i (item front))) word it) (item shift))))
 
-(macro (wanted c) (unless c (jump refused (A))))
-(macro (a-name x) (wanted (< x names)))
-(macro (a-width n) (wanted (< (- n 1) 64)))
-(macro (a-block l) (wanted (< l (state block-count))))
+# else it is refused for the reason WHY
+(macro (wanted c why) (unless c (jump refused (A why))))
+(macro (a-name x) (wanted (< x names) bad-name))
+(macro (a-width n) (wanted (< (- n 1) 64) bad-width))
+(macro (a-block l) (wanted (< l (state block-count)) bad-block))

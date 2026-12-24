@@ -13,7 +13,7 @@
 (macro (known-kind x) (if (= (>> (known-about x) 16) (state scope)) (mask 16 (known-about x)) other))
 (macro (known-number x) (get (known-name x) place value))
 (macro (known! x k v) (call assign (A (known-name x) (+ (<< (state scope) 16) k) v)))
-(macro (a-new-name x) (wanted (< (- x 1) (- names 3))))
+(macro (a-new-name x) (wanted (< (- x 1) (- names 3)) bad-name))
 
 # -- What is pushed
 
@@ -61,7 +61,7 @@
 (lowering row-block 1 (A)
 	(begin
 		(state! scope (+ (state scope) 1))
-		(when (= (state blocks-seen) 1) (wanted (= (item e) 0)))
+		(when (= (state blocks-seen) 1) (wanted (= (item e) 0) bad-order))
 		(loop objects ((i 0))
 			(when (< i (item e))
 				(when (< (+ i 1) names)
@@ -118,7 +118,7 @@
 (macro (known-slot i) (items (push-const 0 (<< (+ i 2) 3)) (push op-sub 64 0 (+ (item b) 2) 0 0)))
 (macro (any-slot)
 	(items (push-const 0 2) (push-add 0 (+ (item c) 2) 0) (push op-shl 64 0 0 0 3) (push op-sub 64 0 (+ (item b) 2) 0 0)))
-(macro (a-slot kind i) (when (= kind number) (wanted (< i (- (<< 1 61) 2)))))
+(macro (a-slot kind i) (when (= kind number) (wanted (< i (- (<< 1 61) 2)) bad-slot)))
 (lowering row-get 1 (A)
 	(begin
 		(a-new-name (item a))
@@ -173,15 +173,15 @@
 (macro (none-of x) (push op-eq 0 scratch x 0 0))
 (lowering row-new 1 (A)
 	(begin
-		(wanted (<= (item v) (item e)))
+		(wanted (<= (item v) (item e)) bad-list)
 		(a-block (item c))
 		(a-block (item d))
 		(let r (item a))
 		(let b (item b))
-		(wanted (< r (- names 3)))
-		(wanted (< b (- names 3)))
+		(wanted (< r (- names 3)) bad-name)
+		(wanted (< b (- names 3)) bad-name)
 		(loop check-names ((i 0))
-			(when (< i (item e)) (wanted (< (item-word i) (- names 3))) (check-names (+ i 1))))
+			(when (< i (item e)) (wanted (< (item-word i) (- names 3)) bad-name) (check-names (+ i 1))))
 		(let slots (known-number r))
 		(let octets (known-number b))
 		(let both (if (= (known-kind r) number) (= (known-kind b) number) 0))

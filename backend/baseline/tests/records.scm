@@ -1,7 +1,7 @@
 # A bottom program (BBlock, as SX data) or one with objects (OBlock) to the records of ../arena.myair, as a list of octets
 (define-library (backend baseline tests records)
 	(import (owl toplevel) (bootstrap sx lang sx) (only (frontend sx source eval) from-list))
-	(export records-of object-records-of)
+	(export records-of object-records-of raw-records changed-record words record header numbers split-records object-block)
 	(begin
 		(define (word n r) (let loop ((i 0) (n n)) (if (= i 8) r (cons (modulo n 256) (loop (+ i 1) (quotient n 256))))))
 		(define (words l r) (foldr word r l))
@@ -40,10 +40,25 @@
 				((bJump) (record 20 0 0 (num (cadr t)) 0 0 0 (nums (caddr t)) r))
 				((bJumpInd) (record 21 0 0 (num (cadr t)) 0 0 0 (nums (caddr t)) r))
 				(else (record 22 0 0 (num (cadr t)) 0 0 0 '() r))))
+		(define (header blocks rank r) (words (list 1 blocks rank 0 0 0 0 0) r))
+		# BLOCK makes the records of a block, given its number, in front of others
 		(define (program rank block bs)
-			(words (list 1 (length bs) rank 0 0 0 0 0) (foldr block '() bs)))
+			(header (length bs) rank (foldr (λ (c r) (block (car c) (cdr c) r)) '() (zip cons (iota 0 1 (length bs)) bs))))
 		(define (records-of bs)
-			(program 0 (λ (b r) (record 0 0 0 0 0 0 0 (map width (from-list (cadr b))) (term (caddr b) r))) (from-list bs)))
+			(program 0 (λ (i b r) (record 0 0 0 i 0 0 0 (map width (from-list (cadr b))) (term (caddr b) r))) (from-list bs)))
+
+		# octets to words, and those to records
+		(define (numbers l)
+			(let loop ((l l) (done '()))
+				(if (null? l) (reverse done) (loop (list-tail l 8) (cons (foldr (λ (x n) (+ x (* 256 n))) 0 (take l 8)) done)))))
+		(define (split-records ws)
+			(let loop ((ws ws) (rs '())) (if (null? ws) (reverse rs) (let ((n (+ 8 (caddr ws)))) (loop (list-tail ws n) (cons (take ws n) rs))))))
+		# RS are lists of words: the 8 of a record, then its list
+		(define (raw-records blocks rank rs) (header blocks rank (foldr words '() rs)))
+		# a program as octets with F of the words of one of its records, that of the number I modulo their count
+		(define (changed-record l i f)
+			(lets ((rs (split-records (list-tail (numbers l) 8))) (i (modulo i (length rs))))
+				(append (take l 64) (foldr words '() (append (take rs i) (cons (f (list-ref rs i)) (list-tail rs (+ i 1))))))))
 
 		# -- Programs with objects: an op of the bottom has 23 more
 
@@ -87,5 +102,5 @@
 				((oNew)
 					(let ((xs (nums (list-ref t 4)))) (record 51 0 (at 1) (at 2) (at 3) (at 5) (length xs) (append xs (nums (list-ref t 6))) r)))
 				(else (record (+ up 22) 0 0 (at 1) 0 0 0 '() r))))
-		(define (object-records-of bs)
-			(program 1 (λ (b r) (record up 0 0 0 0 0 0 (map object-type (from-list (cadr b))) (object-term (caddr b) r))) (from-list bs)))))
+		(define (object-block i b r) (record up 0 0 i 0 0 0 (map object-type (from-list (cadr b))) (object-term (caddr b) r)))
+		(define (object-records-of bs) (program 1 object-block (from-list bs)))))
