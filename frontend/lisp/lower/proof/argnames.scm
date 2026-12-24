@@ -1,5 +1,5 @@
 # A call: the cut, then the word and the names of the arguments, and the jump to `apply`
-(define-library (frontend lisp lower proof called)
+(define-library (frontend lisp lower proof argnames)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
@@ -15,7 +15,7 @@
 		(prefix (only (frontend lisp lower proof arglist) F) frontend/lisp/lower/proof/arglist:))
 	(export F)
 	(begin
-		(define F (unit "frontend/lisp/lower/proof/called"))
+		(define F (unit "frontend/lisp/lower/proof/argnames"))
 		(import-unit F frontend/lisp/lower/proof/ends:F)
 		(import-unit F frontend/lisp/lower/proof/saved:F)
 		(import-unit F frontend/lisp/lower/proof/arglist:F)
@@ -26,7 +26,7 @@
 				E. x E. l ((T = pr n (pr x l) /\ A. q (pr n q e. A <-> q = x)) /\ pr (ms n) l e. I))"))
 		(def F lz_argRule ((A R class) (dummy i y set)) class #"relationClass i y (lz_argRow A R i y)")
 		(def F lz_argNames ((A R J L class)) wff #"sx_ind (lz_argRule A R) (pr J L)")
-		(def F lz_argsIn ((A L N class) (dummy p x set)) wff
+		(def F lz_callArgs ((A L N class) (dummy p x set)) wff
 			(flat #"(pNat N /\ paLT N u8000000) /\
 				(A. p A. x (pr p x e. A -> (pNat p /\ ~ p = mz) /\ paLT p (ms N)) /\ lz_argNames A (ms N) u1 L)"))
 
@@ -53,7 +53,7 @@
 			`(!! opsUse i (La1i ,V) (mpbid (Lsyl (!! lzValsC x) anr) (Lsyl (!! lzValsUse i c v t x) anl))))
 		(theorem F lzHaveUse ((D A R J class) (bound p x v set)) #"lzHave D A R J -> pr p x e. A /\ ((pNat p /\ paLT p R) /\ ~ paLT p J) -> E. v yb_at D x ll_value v"
 			`(Lsyl (!! eal x) (Lsyl (!! eal p) (!! lzHaveE p x v))))
-		(theorem F lzNatSame ((A B class)) #"A = B -> (pNat A <-> pNat B)" (proof (by congr)))
+		(theorem F lzArgNatSame ((A B class)) #"A = B -> (pNat A <-> pNat B)" (proof (by congr)))
 
 		# -- A list without its first I that is not empty
 		(def F local lzDropTo ((B I C W V class) (dummy j set)) wff #"(I = mz /\ V = W) \/ E. j ((pNat j /\ I = ms j) /\ ll_drop B j C)")
@@ -81,7 +81,7 @@
 		(theorem F lzLenEnd ((R class) (n a set) (bound k c set)) #"(pNat n /\ n = R) /\ a = lm_nil -> lzLen R n a"
 			`(Lsyl (!! lzLenI k c) ,(put-as 'k (num 0) (put-as 'c V `(iand
 				(iand (mpbird (Lsyl ldrDropC (iand ,refl (iand ,(at 2 1) ,(at 2 2)))) (La1i ll_dropAll)) (mEqTrd ,(at 2 2) ,(snd (up 2))))
-				(iand (mpbird (Lsyl lzNatSame ,(at 2 1)) (La1i ,(bkM-nat 0)))
+				(iand (mpbird (Lsyl lzArgNatSame ,(at 2 1)) (La1i ,(bkM-nat 0)))
 					(mEqTrd (Lsyl lzAddC ,(at 2 1)) (mEqTrd (Lsyl lzAddNone ,(fst (fst (up 2)))) ,(snd (fst (up 2)))))))))))
 		(theorem F lzValsEnd ((D A class) (n a set) (bound i c v t x set)) #"a = lm_nil -> lzVals D A n a"
 			`(Lsyl (!! lzValsI i c v t x) (!! iald i (!! iald c (!! iald v (!! iald t (exp
@@ -100,8 +100,8 @@
 		(theorem F lzLenMore ((R class) (n a w b set) (bound k c k1 set)) #"(pNat n /\ a = lm_pair w b) /\ lzLen R (ms n) b -> lzLen R n a"
 			(uses (quote (k c)) `(Lsyl (!! lzLenE k c) anr)
 				`(Lsyl (!! lzLenI k1 c) ,(put-as 'k1 '(ax_mp xSetS skvSucSet) (ex '(c) `(iand
-					(iand (mpbird (Lsyl ldrDropC (iand ,(snd (fst (up 2))) (iand anr ,refl))) (Lsyl ll_dropNext ,(fst (fst (at 2 1))))) ,(snd (fst (at 2 1))))
-					(iand (mpbird (Lsyl lzNatSame anr) (Lsyl pSuccNat ,(fst (snd (at 2 1)))))
+					(iand (mpbird (Lsyl ldrDropC (iand ,(snd (fst (up 2))) (iand anr ,refl))) (Lsyl ll_dropCons ,(fst (fst (at 2 1))))) ,(snd (fst (at 2 1))))
+					(iand (mpbird (Lsyl lzArgNatSame anr) (Lsyl pSuccNat ,(fst (snd (at 2 1)))))
 						(mEqTrd (Lsyl lzAddC anr) (mEqTrd (Lsyl lzAddNext (iand ,(fst (fst (up 2))) ,(fst (snd (at 2 1))))) ,(snd (snd (at 2 1))))))))))))
 		(theorem F lzValsMore ((D A class) (n a y w b set) (bound i c v t x j q v1 b1 j1 set))
 			#"((pNat n /\ a = lm_pair w b) /\ (lzHas1 A n y /\ yb_at D y ll_value w)) /\ lzVals D A (ms n) b -> lzVals D A n a"
@@ -110,7 +110,7 @@
 					(put-as 'x V `(iand
 						(mpbird (Lsyl lzInMapAt (mEqTrd (Lsyl lzAddC ,(fst (at 3 2))) (Lsyl lzAddNone ,(fst (fst (fst (up 3)))))))
 							(mpbird (Lsyl (!! lzHas1At q) ,(fst (snd (fst (up 3))))) anr))
-						(mpbird (Lsyl lzListedC (iand ,refl (iand anr (iand ,refl ,(snd (at 3 2)))))) ,(snd (snd (fst (up 3)))))))
+						(mpbird (Lsyl lzArglistC (iand ,refl (iand anr (iand ,refl ,(snd (at 3 2)))))) ,(snd (snd (fst (up 3)))))))
 					'(j) (map-ex '(x)
 						`(Lmpd (iand ,(snd 'anr) ,(snd (at 2 1))) (Lsyl (!! lzValsAt i c v t x) ,(snd (up 2))))
 						`(iand (mpbird (Lsyl lzInMapAt (mEqTrd (Lsyl lzAddC ,(snd (fst (at 3 2)))) (Lsyl lzAddNext (iand ,(fst (fst (fst (up 3)))) ,(fst (fst (at 3 2))))))) ,(fst 'anr))
@@ -119,7 +119,7 @@
 			#"(pNat n /\ (lzHas1 A n y /\ yb_at D y ll_value w)) /\ lzHave D A R (ms n) -> lzHave D A R n"
 			`(Lsyl (!! lzHaveI p x v) (!! iald p (!! iald x (exp (casesd
 				(exp ,(put-as 'v V
-					`(mpbird (Lsyl lzListedC (iand ,refl (iand
+					`(mpbird (Lsyl lzArglistC (iand ,refl (iand
 							(mpbid (Lsyl (!! lzHas1At q) ,(fst (snd (fst (up 3))))) (mpbid (Lsyl lzInMapAt ,(at 3 2)) ,(fst (at 3 1))))
 							(iand ,refl anr))))
 						,(snd (snd (fst (up 3)))))))
@@ -178,12 +178,12 @@
 								`(exp ,(uses '(y m) '(Lsyl (!! lzArgStepE y m) anr)
 									(let ((next (same 5 (pS V V) (fst (fst 'anr)))))
 										`(mpbird (Lsyl lzFitsC ,(fst next)) (Lsyl (!! lzFitsNext w b k c k1 i v t x j q v1 b1 j1 p n1 l1 a1 v2)
-											(iand (iand (mpbid (Lsyl lzNatSame ,(fst next)) ,(fst (at 5 2))) ,(snd (at 5 2)))
+											(iand (iand (mpbid (Lsyl lzArgNatSame ,(fst next)) ,(fst (at 5 2))) ,(snd (at 5 2)))
 												(iand (iand ,(snd next) ,(snd (fst 'anr)))
 													(Lsyl (!! lzArgMember z ,(pS '(ax_mp xSetS skvSucSet) V)) (iand ,(fst (up 5)) ,(snd 'anr))))))))))))))))))))))))
 
 		# -- From 1 on
-		(theorem F lzArgsInE ((A L N class) (bound p x set)) (flat #"lz_argsIn A L N -> (pNat N /\ paLT N u8000000) /\
+		(theorem F lzArgsInE ((A L N class) (bound p x set)) (flat #"lz_callArgs A L N -> (pNat N /\ paLT N u8000000) /\
 			(A. p A. x (pr p x e. A -> (pNat p /\ ~ p = mz) /\ paLT p (ms N)) /\ lz_argNames A (ms N) u1 L)") 'Lid)
 		(theorem F lzArgOneC ((J K class)) #"J = K -> (pNat J <-> pNat K)" (proof (by congr)))
 		(theorem F lzFromOne ((K N class)) #"(pNat K /\ pNat N) /\ pAdd u1 K = ms N -> K = N" (proof (by lia :cert ((0 1)))))
@@ -192,30 +192,30 @@
 			`(Lsyl inot (exp (sylc absurd (Lsyl ordZeroLeast ,(fst 'anl)) lzFirstSlot))))
 		(define all-binders '(w b k c k1 i v t x j q v1 b1 j1 p n1 l1 a1 v2 y m z n l a2 i1 y1 n2))
 		(theorem F lzFromList ((D A L N class) (a set) (bound w b k c k1 i v t x j q v1 b1 j1 p n1 l1 a1 v2 y m z n l a2 i1 y1 n2 set) (hL #"xSet L"))
-			#"lz_argsIn A L N /\ ll_list D L a -> lzFits D A (ms N) u1 a"
+			#"lz_callArgs A L N /\ ll_list D L a -> lzFits D A (ms N) u1 a"
 			`(Lsyl (!! lzGoalOf n l a1 t v2 ,(num 1) hL) (iand
 				(Lsyl (!! lzArgInduct ,@all-binders) (Lsyl anr (Lsyl anr (Lsyl (!! lzArgsInE p x) anl))))
 				(iand (La1i ,(bkM-nat 1)) anr))))
 		(theorem F lzArgLast ((D A L N class) (a set) (bound w b k c k1 i v t x j q v1 b1 j1 p n1 l1 a1 v2 y m z n l a2 i1 y1 n2 set) (hL #"xSet L"))
-			#"lz_argsIn A L N /\ ll_list D L a -> ll_drop a N lm_nil"
+			#"lz_callArgs A L N /\ ll_list D L a -> ll_drop a N lm_nil"
 			(uses '(k c) `(Lsyl (!! lzLenE k c) ,(fst (fst `(!! lzFromList ,@all-binders hL))))
 				`(mpbid (Lsyl ldrDropC (iand ,refl (iand
 						(Lsyl lzFromOne (iand (iand ,(fst (snd 'anr)) (Lsyl anl (Lsyl anl (Lsyl (!! lzArgsInE p x) ,(fst 'anl))))) ,(snd (snd 'anr))))
 						,(snd (fst 'anr)))))
 					,(fst (fst 'anr)))))
 		(theorem F lzArgEach ((D A L N class) (a set) (bound w b k c k1 i v t x j q v1 b1 j1 p n1 l1 a1 v2 y m z n l a2 i1 y1 n2 set) (hL #"xSet L"))
-			#"lz_argsIn A L N /\ ll_list D L a -> A. i A. v A. t (ll_drop a i (lm_pair v t) -> E. x (pr (ms i) x e. A /\ yb_at D x ll_value v))"
+			#"lz_callArgs A L N /\ ll_list D L a -> A. i A. v A. t (ll_drop a i (lm_pair v t) -> E. x (pr (ms i) x e. A /\ yb_at D x ll_value v))"
 			`(!! iald i (!! iald v (!! iald t (exp (!! opsUse c (La1i ,(pS (num 2) V V))
 				,(note `(mpbird (Lsyl ldrDropC (iand ,refl (iand ,refl anr))) ,(snd 'anl))
 					(map-ex '(x) `(Lmpd (iand anr ,(at 2 1)) (Lsyl (!! lzValsUse i c v t x) ,(snd (fst `(Lsyl (!! lzFromList ,@all-binders hL) ,(up 3))))))
 						`(iand (mpbid (Lsyl lzInMapAt (Lsyl lzAfterOne (Lsyl ll_dropNat ,(at 3 2)))) ,(fst 'anr)) ,(snd 'anr))))))))))
 		(theorem F lzArgHas ((D A L N class) (a set) (bound w b k c k1 i v t x j q v1 b1 j1 p n1 l1 a1 v2 y m z n l a2 i1 y1 n2 set) (hL #"xSet L"))
-			#"lz_argsIn A L N /\ ll_list D L a -> A. p A. x (pr p x e. A -> E. v yb_at D x ll_value v)"
+			#"lz_callArgs A L N /\ ll_list D L a -> A. p A. x (pr p x e. A -> E. v yb_at D x ll_value v)"
 			`(!! iald p (!! iald x (exp ,(note `(Lmpd anr (Lsyl (!! eal x) (Lsyl (!! eal p) ,(fst (snd `(Lsyl (!! lzArgsInE p x) ,(fst 'anl)))))))
 				`(Lmpd (iand ,(at 2 1) (iand (iand ,(fst (fst 'anr)) ,(snd 'anr)) (Lsyl lzNotFirstSlot ,(fst 'anr))))
 					(Lsyl (!! lzHaveUse p x v) ,(snd `(Lsyl (!! lzFromList ,@all-binders hL) ,(up 2))))))))))
 		(theorem F pub lz_argsAre ((D A L N class) (a set) (bound i v t x p set) (hL #"xSet L"))
-			(flat #"lz_argsIn A L N /\ ll_list D L a ->
+			(flat #"lz_callArgs A L N /\ ll_list D L a ->
 				(ll_drop a N lm_nil /\ A. i A. v A. t (ll_drop a i (lm_pair v t) -> E. x (pr (ms i) x e. A /\ yb_at D x ll_value v))) /\
 				A. p A. x (pr p x e. A -> E. v yb_at D x ll_value v)")
 			(let ((spare '(w b k c k1 i v t x j q v1 b1 j1 p n1 l1 a1 v2 y m z n l a2 i1 y1 n2)))
