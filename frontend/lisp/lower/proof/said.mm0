@@ -1,0 +1,20 @@
+import "stored.mm0";
+--| `error: `, and the word that has it before a 0
+def lz_head: class = $ seq_cons sxt_e (seq_cons lt_r (seq_cons lt_r (seq_cons sxt_o (seq_cons lt_r (seq_cons lr_colon (bytes_one sxt_space)))))) $;
+def lz_headWord: class = $ Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0
+  (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1
+  u80))))))))))))))))))))))))))))))))))))))))))))) $;
+theorem lz_headIs: $ mem_raw_le u8 lz_headWord = io_cat lz_head (mem_raw_le u1 mz) /\ bytes_seq lz_head (Tb1 (Tb1 u1)) $;
+--| The line ends in the word `X` of 8 octets after its first `L` ones
+def lz_endsLine (X L: class) (.s .w .n: set): wff = $ E. s E. w E. n (
+  (bytes_seq s L /\ bytes_seq w n) /\ mem_raw_le u8 X = io_cat s (io_cat (bytes_one sxt_lf) w)) $;
+theorem lz_said (A X L: class) {c w n: set}: $ bytes_seq A u8 /\ lz_endsLine X L ->
+  E. c E. w E. n ((bytes_seq c (pAdd u8 L) /\ bytes_seq w n) /\ io_cat (io_cat lz_head A) (mem_raw_le u8 X) = io_cat (lk_said c) w) $;
+theorem lz_saidSeq (C L: class): $ bytes_seq C L -> bytes_seq (lk_said C) (pAdd (pAdd (Tb1 (Tb1 u1)) L) u1) $;
+--| The words that end the 3 messages of the runtime: `dure`, `unt` and `lue`
+theorem lz_endsDure: $ lz_endsLine (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1
+  (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))))))))))))))))))))))))))))))))) u4 $;
+theorem lz_endsUnt: $ lz_endsLine (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1
+  (Tb0 (Tb0 (Tb1 u2)))))))))))))))))))))))))) (Tb1 u1) $;
+theorem lz_endsLue: $ lz_endsLine (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1
+  (Tb0 (Tb0 (Tb1 u2)))))))))))))))))))))))))) (Tb1 u1) $;
