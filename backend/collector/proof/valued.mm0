@@ -1,0 +1,20 @@
+import "readied.mm0";
+import "opening.mm0";
+--| The values of both targets of a `ref_new`, `E` with the object first and `F`, with the types `VS` and `S`: those of the program with
+--| nothing for the object, those of the output, and the numbers of the `any`s and of the others
+theorem cgvl_valued (P D L V I G E F VS S: class) (t p q: set) {f1 k1 f2 k2: set}:
+  $ ((obl_env L V G t p q /\ (sx_isList sxt_Nat E /\ sx_isList sxt_Nat F)) /\
+      ((yb_argsOk G (sxd_from1 (sxd_from1 (sxd_nats E))) /\ (sx_isList sxt_OTy VS /\
+          yb_types (yo_newArgs G (sxd_from1 (sxd_from1 (sxd_nats E))) mz) = sxd_from1 (yod_ty (sx_Cons sx_oAny VS)))) /\
+        (yb_argsOk G (sxd_from1 (sxd_nats F)) /\
+          (sx_isList sxt_OTy S /\ yb_types (yb_args G (sxd_from1 (sxd_nats F))) = sxd_from1 (yod_ty S))))) /\
+    ((obl_fitsEnv G /\ obl_codes L P D) /\ cgc_addrs I V) ->
+  E. f1 E. k1 E. f2 E. k2 (
+    (cgv_target P D (sx_Cons sx_oAny VS) (sxd_cons (pr (yb_bv u40) mz) (yb_args t (sxd_nats (ol_xs E)))) f1 k1 /\
+      cgv_target P D S (yb_args t (sxd_nats (ol_xs F))) f2 k2) /\
+    ((cgr_shown L V (sxd_cons (pr yo_any (yo_ofObj mz)) (yb_args G (sxd_nats E))) (sxd_cons (pr (yb_bv u40) mz) (yb_args t (sxd_nats (ol_xs E)))) /\
+        cgr_shown L V (yb_args G (sxd_nats F)) (yb_args t (sxd_nats (ol_xs F)))) /\
+      (((abp_ybMap (sxd_cons (pr yo_any (yo_ofObj mz)) (yb_args G (sxd_nats E))) /\
+            yb_types (sxd_cons (pr yo_any (yo_ofObj mz)) (yb_args G (sxd_nats E))) = yod_ty (sx_Cons sx_oAny VS)) /\
+          (abp_ybMap (yb_args G (sxd_nats F)) /\ yb_types (yb_args G (sxd_nats F)) = yod_ty S)) /\
+        pr mz (pr yo_any (yo_ofObj mz)) e. sxd_cons (pr yo_any (yo_ofObj mz)) (yb_args G (sxd_nats E))))) $;
