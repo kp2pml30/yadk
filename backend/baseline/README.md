@@ -1,0 +1,115 @@
+# The baseline compiler
+
+A compiler from records to an x86-64 ELF for Linux, written in M-YAIR (`frontend/myair`). 1 loop with a table of rows lowers a program of the
+Lisp's dialect, of YAIR with objects, or of YAIR's bottom subset. It reads the program from stdin once and in order, and writes to stdout:
+
+	baseline <PROGRAM >ELF
+
+It exits with 0, with 1 for a program that it refuses, and with 2 if Linux fails or the input has 2^32 octets or more. Nothing here is proved yet; the
+tests compare it with `bl-image`, `ol-program` and `lz-lower`.
+
+## The input
+
+Words of 8 octets, the lowest octet first: 8 for the header, then the records.
+
+| Word of the header | |
+|---|---|
+| 0 | The version, 1 |
+| 1 | The number of blocks |
+| 2 | The rank: 0 for the bottom subset, 1 for objects, 2 for the Lisp's dialect |
+| 3 | What comes out: 0 is the ELF, 1 records of rank 0, 2 records of rank 1. It must be a lower rank than that of the program |
+| 4 to 7 | 0 |
+
+A record has the 8 words `op n e a b c d v`, then `e` words, its list. `a` is the name that the op sets, `n` a width or the octets of an access.
+**What an op doesn't use is 0**, so each program has only 1 form for its order of blocks.
+
+A block is its own record, then those of its body. A branch is followed by its 1st arm, and that by the 2nd one, which starts where the 1st has come to
+its end. Another block may stand at the end of an arm, before the 2nd arm. Block 0 comes first and has no parameters; the others come in any order.
+
+**The end:** the input ends behind a record, when each body and each arm has its end and all blocks of the header have been there. An input
+that just stops is refused, as is one that goes on.
+
+A program of rank 0 or 1 has only records of its rank. One of rank 2 has blocks of rank 2 and of rank 1, for the runtime, and each block has 1 rank.
+
+### Rank 0
+
+| Op | Uses | |
+|---|---|---|
+| 0 | `b` list | Block `b`. The list has the width of each parameter, 0 for an address in the code. The parameters are the names from 1 on |
+| 1 | `n a v` | The constant `v` |
+| 2 | `a b` | The address of block `b` |
+| 3, 4 | `n a b c` | `b + c`, `b - c` |
+| 5, 6 | `a b c` | `b = c`, `b < c` |
+| 7, 8 | `n a b` | `b` with the width `n`, wider or narrower |
+| 9 | `n a b v` | `b << v` |
+| 10 | `a b v` | `b >> v` |
+| 11, 12 | `a b` | An address in the code to a word, and back |
+| 13 | `n a b` | `n` octets at `b` |
+| 14 | `n b c` | `c` to the `n` octets at `b` |
+| 15 | `b c` | The memory at `b` is forgotten, `c` octets |
+| 16, 17 | `a b c d` | Linux's `read` and `write`: the file, the address, the octets |
+| 18 | `a b` | Linux's `mmap` of `b` octets |
+| 19 | `b` | A branch: the 1st arm if `b` is 1 |
+| 20, 21 | `b` list | A jump to block `b`, or to the address `b`, with the names in the list |
+| 22 | `b` | The exit with the status `b` |
+
+### Rank 1
+
+The ops of rank 0 with 23 more. A block's list has 2^63 for a parameter that is an object. 34 (`b` to `a`) takes a word or an address in the code to
+the type of objects, 35 takes such an address back.
+
+| Op | Uses | |
+|---|---|---|
+| 46 | `a` | The empty object |
+| 47 | `a b c` | The slot `c` of `b` |
+| 48 | `b c d` | `d` to the slot `c` of `b` |
+| 49 | `n a b c` | `n` octets of `b` from `c` on |
+| 50 | `n b c d` | `d` to the `n` octets of `b` from `c` on |
+| 51 | `a b c d v` list | A new object of as many slots and octets as the names `a` and `b` say. It goes on in block `c` with the object and the first `v` names of the list, or without memory in block `d` with the other names |
+
+### Rank 2
+
+First the runtime's blocks, then 55, the constants, 61, and the blocks. The slots of the constants are counted from 0. In a body the
+names are counted from 0 without a gap; the lambda's or frame's own ones come first.
+
+| Op | Uses | |
+|---|---|---|
+| 55 | `b v` | The start as block `b`, with `v` constants |
+| 58 | `c v` | The constant in the slot `c` is the small value with the word `v` |
+| 59 | `b c d v` | It is an object of the kind `v` with the constants in the slots `b` and `d` |
+| 60 | `c v` list | It is `v` octets, 8 in each word of the list, whose last one is not full |
+| 61 | `b` | The program begins with the block `b` |
+| 56 | `b` | Block `b` for a lambda: 0 is the environment, 1 the continuation |
+| 57 | `b` list | Block `b` for a frame: the value, the environment, the continuation, and as many names as the list has words |
+| 62 | `a b` | The constant in the slot `b` |
+| 63 | `a b c` list | The variable `c` of the environment that is as many frames around `b` as the list has words |
+| 64 | `a b` | Whether `b` is false |
+| 65 | `a b c v` list | A closure of block `b` with the environment `c`. `v` is twice the number of its arguments, 1 more if it takes others too |
+| 66 | `a b v` list | The environment of a group of `v` lambdas, inside of `b` |
+| 67 | `b c d v` list | A closure as in 65 with the environment `c`, to the slot `d` of that |
+| 68 | `a b v` list | A continuation: block `b` and the first `v` names of the list |
+| 69 | `b` | A branch |
+| 70 | `b c` | `c` to the continuation `b` |
+| 71 | `b c v` list | `b` with the first `v` names of the list and the continuation `c` |
+
+**Words that are only paid for** are 0: a list has 1 for each frame or name that the lowering has to go through, so the output is
+linear in the input. For 57 and 63 that is the whole list. 65 to 68 and 71 make an object and take each name of the body along,
+so their lists have 1 word for each of these, behind the `v` names of 68 and 71.
+
+## Refusals
+
+A refused program gives 17 octets on stderr: 16 hexadecimal digits and a newline. The last 2 digits are the reason, those before it the number of
+the record, from 1 on, or 0 for the header. The reasons, which are also all limits of the input, are in `arena.myair` under "What is refused".
+
+Names, widths, blocks and the order are checked, types aren't: a program that adds an object to a word may come out as anything. The
+compiler that writes the records has to check them.
+
+## Files
+
+- `arena.myair`: the input, the ops, the state, the limits, the used fields of each op
+- `loop.myair`: the loop, the blocks and arms, and the output as records
+- `amd64.myair`, `objects.myair`, `lisp.myair`: the rows of rank 0, 1 and 2
+- `main.myair`: stdin, stdout, exits
+- `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 36 octets of address space for each octet of
+  the input, all else 132
+- `tests/check.sh [YA-ELAB [COUNT [SEED [all]]]]`: all tests but that of the sizes, which is `tests/parts.sh`

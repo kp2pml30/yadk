@@ -176,6 +176,9 @@
 		(blocks-of (list '() (jump-with 4096 1)) (list (wide 4096) (exit 1)))
 		(blocks-of (list '() (jump-with 12 1)) (list (wide 5000) (exit 4095)))
 		(blocks-of (list '() (jump-with 1 1)) (list '(64) (exit 2))) (blocks-of (list '() (jump-with 1 2)) (list '(64) (exit 2)))
+		# parameters that are wider than a word, in a register and in a cell
+		(blocks-of (list '() (jump-with 1 1)) (list '(65) (exit 1))) (blocks-of (list '() (jump-with 1 1)) (list (list (- (expt 2 63) 1)) (exit 1)))
+		(blocks-of (list '() (jump-with 14 1)) (list (map (λ (i) (+ 100 i)) (iota 0 1 14)) (jump-with 14 1)))
 		# a width that no op takes
 		(blocks-of (list '() (jump-with 1 1)) (list '(100) (list 'bLet (num 2) (list 'bLshr (num 3) (num 1)) (exit 2))))
 		(blocks-of (list '() (jump-with 1 1)) (list '(100) (list 'bLet (num 2) (list 'bAdd (num 100) (num 1) (num 1)) (exit 2))))
@@ -234,6 +237,39 @@
 		# the compiler's own op for the start
 		(cons '(1 2) (raw-records 2 1 (list '(52 0 0 0 0 0 0 0) '(23 0 0 0 0 0 0 0) '(24 64 0 1 0 0 0 1) '(45 0 0 0 1 0 0 0))))
 		(cons '(4 6) (raw-records 2 0 (list '(0 0 0 0 0 0 0 0) '(1 64 0 1 0 0 0 1) '(20 0 1 0 1 0 0 0 1) (list 0 0 1 0 1 0 0 0 any) '(3 64 0 2 1 1 0 0) '(22 0 0 0 2 0 0 0))))))
+# What an op uses, by the places of the words in its record: 1 is n, 2 the list, then a, b, c, d and v
+(define bottom-uses
+	'((0 2 4) (1 1 3 7) (2 3 4) (3 1 3 4 5) (4 1 3 4 5) (5 3 4 5) (6 3 4 5) (7 1 3 4) (8 1 3 4) (9 1 3 4 7) (10 3 4 7) (11 3 4) (12 3 4) (13 1 3 4)
+		(14 1 4 5) (15 4 5) (16 3 4 5 6) (17 3 4 5 6) (18 3 4) (19 4) (20 2 4) (21 2 4) (22 4)))
+(define object-uses (append (map (λ (u) (cons (+ 23 (car u)) (cdr u))) bottom-uses) '((46 3) (47 3 4 5) (48 4 5 6) (49 1 3 4 5) (50 1 4 5 6) (51 2 3 4 5 6 7))))
+(define lisp-uses
+	'((55 4 7) (56 4) (57 2 4) (58 5 7) (59 4 5 6 7) (60 2 5 7) (61 4) (62 3 4) (63 2 3 4 5) (64 3 4) (65 2 3 4 5 7) (66 2 3 4 7) (67 2 4 5 6 7)
+		(68 2 3 4 7) (69 4) (70 4 5) (71 2 4 5 7)))
+# a record of each op with a 1 in a field that it doesn't use, where BEFORE are the records in front of it
+(define (unused blocks rank before uses)
+	(foldr append '()
+		(map
+			(λ (u)
+				(map
+					(λ (k)
+						(let ((r (cons (car u) (map (λ (i) (if (= i k) 1 0)) '(1 2 3 4 5 6 7)))))
+							(cons (list (+ 1 (length before)) 11) (raw-records blocks rank (append before (list (if (= k 2) (append r '(0)) r)))))))
+					(filter (λ (k) (not (memv k (cdr u)))) '(1 2 3 4 5 6 7))))
+			uses)))
+(define one-form
+	(append
+		(append (unused 1 0 '((0 0 0 0 0 0 0 0)) bottom-uses) (append (unused 1 1 '((23 0 0 0 0 0 0 0)) object-uses)
+			(append (unused 2 2 ends-with-1 (take lisp-uses 3)) (unused 2 2 (append ends-with-1 (list '(56 0 0 0 1 0 0 0))) (list-tail lisp-uses 3)))))
+		(list
+			# words that are only paid for, and 1 word too many
+			(in-body 11 '(65 0 2 2 1 0 0 2 0 1)) (in-body 7 '(65 0 3 2 1 0 0 2 0 0 0)) (in-body 11 '(66 0 2 2 0 0 0 1 1 0)) (in-body 7 '(66 0 3 2 0 0 0 1 0 0 0))
+			(in-body 11 '(67 0 2 0 1 0 1 2 0 1)) (in-body 11 '(68 0 3 2 1 0 0 1 1 0 1)) (in-body 7 '(68 0 4 2 1 0 0 1 1 0 0 0))
+			(in-body 11 '(71 0 3 0 0 1 0 1 1 1 0)) (in-body 7 '(71 0 4 0 0 1 0 1 1 0 0 0)) (in-body 11 '(63 0 2 2 0 1 0 0 0 1))
+			(cons '(4 11) (raw-records 2 2 (append ends-with-1 (list '(57 0 2 0 1 0 0 0 0 1)))))
+			# octets behind the last one
+			(in-body 11 (list 60 0 1 0 0 0 0 0 1)) (in-body 11 (list 60 0 2 0 0 0 0 9 0 256)) (in-body 11 (list 60 0 1 0 0 0 0 7 (expt 2 56)))
+			# the rest of the header
+			(cons '(0 1) (append (words '(1 1 0 0 0 0 0 1) '()) (list-tail (raw-records 1 0 '((0 0 0 0 0 0 0 0) (22 0 0 0 0 0 0 0))) 64))))))
 # L with 1 record that has the op of another rank
 (define (mixed l i) (changed-record l i (λ (r) (cons (let ((o (car r))) (if (< o 23) (+ o 23) (if (< o 46) (- o 23) (- o 46)))) (cdr r)))))
 
@@ -295,6 +331,7 @@
 	(write-limits write "limit-" limits)
 	(write-limits write-objects "o-limit-" object-limits)
 	(write-limits write-odd "odd-" odd-records)
+	(write-limits write-odd "odd-form-" one-form)
 	(if (pair? (cdddr args))
 		(for-each
 			(λ (c)

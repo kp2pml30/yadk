@@ -117,7 +117,7 @@
 	(define rare (quotient n 1000))
 	(list
 		(constants "l-word" few (record 58 0 0 0 1 0 5)) (constants "l-pair" few (record 59 0 0 0 1 0 1))
-		(constants "l-octets" few (record-of (copies 3 big) 60 0 0 0 1 0 20)) (constants "l-long-octets" rare (record-of (copies 8000 big) 60 0 0 0 1 0 63999))
+		(constants "l-octets" few (record-of (list big big 5) 60 0 0 0 1 0 20)) (constants "l-long-octets" rare (record-of (append (copies 7999 big) '(5)) 60 0 0 0 1 0 63999))
 		(sets "l-constant" n (λ (z) (record 62 0 z 0 0 0 0)))
 		(sets "l-variable" n (λ (z) (record 63 0 z 0 5 0 0))) (sets "l-outwards" (quotient n 8) (λ (z) (record-of (copies 40 0) 63 0 z 0 5 0 0)))
 		(sets "l-is-false" n (λ (z) (record 64 0 z 1 0 0 0)))
