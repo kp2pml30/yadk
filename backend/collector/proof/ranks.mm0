@@ -1,10 +1,15 @@
 import "../../object/proof/jump.mm0";
 import "lists.mm0";
+--| Each number from `Y` to `W` is that of a type of `Q` in the list `T`, and no 2 of them have the same
+def cgv_onto (Q T F Y W: class) (.i .j .t: set): wff = $
+  A. i ((pNat i /\ (~ paLT i Y /\ paLT i W)) -> E. j E. t ((pr j t e. T /\ t e. Q) /\ pr j i e. F)) $;
+def cgv_sole (Q T F: class) (.j .t .i .s .x: set): wff = $ A. j A. t A. i A. s A. x (
+  ((pr j t e. T /\ t e. Q) /\ pr j x e. F) /\ ((pr i s e. T /\ s e. Q) /\ pr i x e. F) -> j = i) $;
 --| `F` counts the types of `Q` in `T` from the position `D`, where it is `Y`, to the end `Z` of the list, where it is `W`
 def cgv_ranks (Q T F D Y Z W: class) (.j .t .x: set): wff = $
-  ((cgr_rank Q T F /\ pNat W) /\ (pr D Y e. F /\ pr Z W e. F)) /\
-  (A. j A. x (pr j x e. F -> (pNat j /\ (~ paLT j D /\ ~ paLT Z j)) /\ (pNat x /\ ~ paLT W x)) /\
-    A. j A. t ((pNat j /\ ~ paLT j D) /\ pr j t e. T -> E. x pr j x e. F)) $;
+  (((cgr_rank Q T F /\ pNat W) /\ (pr D Y e. F /\ pr Z W e. F)) /\
+    (A. j A. x (pr j x e. F -> (pNat j /\ (~ paLT j D /\ ~ paLT Z j)) /\ (pNat x /\ (~ paLT x Y /\ ~ paLT W x))) /\
+      A. j A. t ((pNat j /\ ~ paLT j D) /\ pr j t e. T -> E. x pr j x e. F))) /\ (cgv_onto Q T F Y W /\ cgv_sole Q T F) $;
 theorem cgv_typesMap (N: class): $ sx_isList sxt_OTy N -> abp_ybMap (yod_ty N) $;
 --| There is one for each list, for the `any`s and for all others
 theorem cgv_ranksAny (N: class) {f: set}: $ sx_isList sxt_OTy N ->
