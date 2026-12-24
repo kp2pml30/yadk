@@ -20,10 +20,12 @@
 		(theorem F lccArenaC ((p o v w set)) #"p = v /\ o = w -> (lccArena p o <-> lccArena v w)" (proof (by congr)))
 		(theorem F lccArenaAt ((p o set)) #"pr p o e. lcc_arenaElf <-> lccArena p o"
 			`(bitr (ax_mp xEdge bicom) (!! relationAt a1 b1 (exp (Lsyl lccArenaC (iand ,(eqs 'anl) ,(eqs 'anr)))))))
-		(theorem F lccArenaOne ((p o set)) #"pr p o e. lcc_arenaElf -> refines (elf_regTraces (sxd_bytes o)) (yo_traces (yod_prog p))"
+		(theorem F lccArenaTy ((P O class) (bound b1 set))
+			#"sx_isList sxt_OBlock P /\ E. b1 (ol_program P = sx_Some b1 /\ bl_image b1 = sx_Some O) -> sx_isList sxt_OBlock P" 'anl)
+		(theorem F lccArenaOne((p o set)) #"pr p o e. lcc_arenaElf -> refines (elf_regTraces (sxd_bytes o)) (yo_traces (yod_prog p))"
 			(open '(Lsyl anr (bi1i lccArenaAt))
 				(list '(b1)
-					(note `(Lmpd ,(fst 'anr) (Lmpd (Lsyl (Lsyl anl (bi1i lccArenaAt)) anl) (La1i obl_lower)))
+					(note `(Lmpd ,(fst 'anr) (Lmpd (Lsyl (Lsyl (!! lccArenaTy b2) (bi1i lccArenaAt)) anl) (La1i obl_lower)))
 						`(sylc refines_trans
 							(Lsyl (ax_mp ws_setSet (ax_mp ws_setSet (!! abl_sound b2 o2))) (iand ,(fst 'anr) ,(snd (snd 'anl))))
 							,(snd 'anr))))))
