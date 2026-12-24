@@ -54,7 +54,7 @@
 
 		# --The next position
 		(theorem F cgv_nextAbove ((X class)) #"pNat X /\ paLT (Tb1 u1) X -> paLT (Tb1 u1) (ms X)" (proof (by lia :cert ((0 1)))))
-		(theorem F cgv_nextNum ((I D A class)) #"(pNat I /\ pNat D) /\ (sx_isNat A /\ (natv A = pAdd I D /\ paLT (Tb1 u1) (natv A))) -> sx_isNat (nat_inc A) /\ (natv (nat_inc A) = pAdd I (ms D) /\ paLT (Tb1 u1) (natv (nat_inc A)))"
+		(theorem F cgv_nextName ((I D A class)) #"(pNat I /\ pNat D) /\ (sx_isNat A /\ (natv A = pAdd I D /\ paLT (Tb1 u1) (natv A))) -> sx_isNat (nat_inc A) /\ (natv (nat_inc A) = pAdd I (ms D) /\ paLT (Tb1 u1) (natv (nat_inc A)))"
 			(let ((next '(Lsyl sxa_incV anrl)))
 				`(iand (Lsyl nat_incTy anrl) (iand (mEqTrd ,next (mEqTrd (Tsuceqd (Lsyl anrl anr)) (opsSym (DaddS2 anll anlr))))
 					(mpbird (Lsyl ordLtCongR ,next) (Lsyl cgv_nextAbove (iand (Lsyl natvNat anrl) (Lsyl anrr anr))))))))
@@ -63,7 +63,7 @@
 		# in the context ((.. /\ pNat d) /\ ..) /\ .. /\ ((pNat j /\ paLT j (ms d)) /\ ..): BEFORE has j below d, HERE that it is d
 		(define (cases before here) `(exp (Lmpd (Lsyl cgv_ltMs (iand (iand ,(pth 'anr 'anl 'anl) ,(pth 'anl 'anl 'anl 'anr)) ,(pth 'anr 'anl 'anr))) (eord (exp ,before) (exp ,here)))))
 		(define (at-d p) `(sylc xElL (sylc xPairEq anr ,same) ,p))
-		(theorem F cgv_behindIn ((Q T F class) (d y set) (bound j t x a b c set)) #"((abp_ybMap F /\ pNat d) /\ (pr d y e. F /\ pNat y)) /\ cgv_behind Q T F d y -> cgv_behind Q T F (ms d) (ms y)"
+		(theorem F cgv_behindNext ((Q T F class) (d y set) (bound j t x a b c set)) #"((abp_ybMap F /\ pNat d) /\ (pr d y e. F /\ pNat y)) /\ cgv_behind Q T F d y -> cgv_behind Q T F (ms d) (ms y)"
 			(named (all '(j t x) (cases
 				`(Lsyl cgv_ltNext (iand ,(pth 'anl 'anl 'anl 'anr 'anr) ,(mps '(!! cgv_behindAt j t x) (pth 'anl 'anl 'anr) `(iand (iand ,(pth 'anl 'anr 'anl 'anl) anr) ,(pth 'anl 'anr 'anr)))))
 				`(Lsyl cgv_sameNext (iand ,(pth 'anl 'anl 'anl 'anr 'anr) ,(mps `(!! cgv_mapIs a b c ,V ,V ,V) (pth 'anl 'anl 'anl 'anl 'anl) (pth 'anl 'anl 'anl 'anr 'anl) (at-d (pth 'anl 'anr 'anr 'anr)))))))))
@@ -129,9 +129,9 @@
 					(k-is (here 0 'anl 'anr 'anr 'anr)) (rank (f 0 'anr 'anl 'anr)) (fmap `(Lsyl cgv_rankMap ,rank)) (t-at (pth 'anl 'anl 'anr 'anl 'anl)) (t-in (pth 'anl 'anr 'anl))
 					(c-nat (f 0 'anl 'anr 'anr 'anl 'anl)))
 				`(exp (iand (iand
-						(iand (iand (iand (Lsyl pSuccNat ,d-nat) (Lsyl cgv_nextNum (iand (iand ,(f 0 'anr 'anr 'anr 'anl) ,d-nat) ,(here 0 'anl 'anl 'anr))))
+						(iand (iand (iand (Lsyl pSuccNat ,d-nat) (Lsyl cgv_nextName (iand (iand ,(f 0 'anr 'anr 'anr 'anl) ,d-nat) ,(here 0 'anl 'anl 'anr))))
 								(iand ,(mps `(!! cgv_rankIn j1 t1 x1 ,V ,V ,V) rank `(iand (iand ,t-at ,at-y) ,t-in)) (iand (Lsyl pSuccNat ,y-nat) (mEqTrd (Tsuceqd ,k-is) (opsSym (DaddS2 ,c-nat ,y-nat))))))
-							(Lsyl (!! cgv_behindIn j1 t1 x1 a1 b1 c1) (iand (iand (iand ,fmap ,d-nat) (iand ,at-y ,y-nat)) ,(here 0 'anr))))
+							(Lsyl (!! cgv_behindNext j1 t1 x1 a1 b1 c1) (iand (iand (iand ,fmap ,d-nat) (iand ,at-y ,y-nat)) ,(here 0 'anr))))
 						(iand ,(pth 'anl 'anl 'anr 'anl 'anr) ,(pth 'anl 'anl 'anr 'anr)))
 					(iand (Lsyl (!! cgv_uptoIn j1 t1 x1 v1 w1 a1 b1 c1 z1) (iand (iand (iand ,fmap ,d-nat)
 							(iand (iand ,(f 0 'anl 'anl 'anr 'anl) (iand ,(f 0 'anl 'anr 'anr 'anl) ,(here 0 'anl 'anr 'anr))) (iand (iand (Lsyl cgv_valuesMap ,(f 0 'anr 'anr 'anl)) ,at-y) ,(pth 'anl 'anr 'anr))))
@@ -142,7 +142,7 @@
 			(let* ((f (frame-at 'anl 'anl 'anl)) (here (frame-at 'anl 'anl 'anr 'anl 'anl)) (d-nat (here 0 'anl 'anl 'anl)) (t-at (pth 'anl 'anr 'anl 'anl))
 					(left `(iand (iand ,(f 0 'anr 'anl 'anl) ,d-nat) (iand ,t-at anr))))
 				`(iand (iand
-						(iand (iand (iand (Lsyl pSuccNat ,d-nat) (Lsyl cgv_nextNum (iand (iand ,(f 0 'anr 'anr 'anr 'anl) ,d-nat) ,(here 0 'anl 'anl 'anr))))
+						(iand (iand (iand (Lsyl pSuccNat ,d-nat) (Lsyl cgv_nextName (iand (iand ,(f 0 'anr 'anr 'anr 'anl) ,d-nat) ,(here 0 'anl 'anl 'anr))))
 								(iand ,(mps `(!! cgv_rankOut j1 t1 x1 ,V ,V ,V) (f 0 'anr 'anl 'anr) `(iand (iand ,t-at ,(here 0 'anl 'anr 'anl)) anr)) ,(here 0 'anl 'anr 'anr)))
 							(Lsyl (!! cgv_behindOut j1 t1 x1 a1 b1 c1) (iand ,left ,(here 0 'anr))))
 						(iand ,(pth 'anl 'anr 'anl 'anr) ,(pth 'anl 'anr 'anr)))

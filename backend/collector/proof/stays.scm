@@ -174,12 +174,12 @@
 					`(Lsyl (!! cgj_usedI v r b s1 d1 q n) (iand (iand anr ,(pth 'anlr 'anl 'anr)) ,(snd 'anlr)))))))))
 		(theorem F cgj_countsHead ((E I O P class) (bound v r b s d h set)) #"cgm_counts E I O P -> cgc_obj I v r b s d -> E. h (cgc_headAt E v h /\ cgc_head r b h)"
 			(named `(Lsyl ,(inst '(v r b s d)) anl)))
-		(theorem F cgj_countsOf ((E I O P class) (bound i x set)) #"cgm_counts E I O P -> pNat i /\ (~ paLT i O /\ paLT i P) -> E. x bytes_at E i x \/ cgm_used I i"
+		(theorem F cgj_countsOf ((E I O P class) (bound i set)) #"cgm_counts E I O P -> pNat i /\ (~ paLT i O /\ paLT i P) -> mem_raw_readable E i u1 \/ cgm_used I i"
 			(named `(Lsyl ,(inst '(i)) anr)))
 		(theorem F cgj_counts ((E I J O P class)) #"cgj_alike I J -> cgm_counts E I O P -> cgm_counts E J O P"
 			(named `(exp (iand
 				,(all '(v r b s d) `(exp (Lmpd ,(mps '(!! cgj_objIn v r b s1 d1) 'anll 'anr) ,(elim '(s1 d1) (mps '(!! cgj_countsHead v r b s1 d1 h) (pth (up 2) 'anr) 'anr)))))
-				,(all '(i) `(exp (Lmpd ,(mps '(!! cgj_countsOf i x) 'anlr 'anr) (eord (exp (orld anr)) (exp (orrd ,(mps 'cgj_used (pth (up 2) 'anl) 'anr)))))))))))
+				,(all '(i) `(exp (Lmpd ,(mps '(!! cgj_countsOf i) 'anlr 'anr) (eord (exp (orld anr)) (exp (orrd ,(mps 'cgj_used (pth (up 2) 'anl) 'anr)))))))))))
 		(theorem F cgj_sound ((I J class)) #"cgj_alike I J -> cgc_sound J" (named 'anr))
 		(define facts#"(cgc_low L I C /\ (cgc_addrs I A /\ cgc_sound I)) /\ obl_under E")
 		(theorem F cgj_extraE ((E L C S A I P Q class) (bound b o t set))
