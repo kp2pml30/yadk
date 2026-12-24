@@ -1,0 +1,15 @@
+import "letops.mm0";
+--| `abl_atOp` for the op `F` of `do F`
+def abl_atDo (N V Ls S Z D H M F R K: class): wff = $ (abl_regsOk S /\ abl_now N V Ls (sx_arg1 S) H M R K) /\
+  ((sx_isList sxt_Bind D /\ abl_widths D H) /\ ab_fits_op F Z D = sx_True) $;
+--| A change of rax alone, with the cells as they were, keeps what is known
+theorem abl_knownRax (Ls E R S K M H: class): $ (abl_known Ls E R K H /\ abl_spare x_rax R S) /\ abp_cellsEq K M -> abl_known Ls E S M H $;
+theorem abl_wordsRax (E R S: class): $ abl_words E R /\ abl_spare x_rax R S -> abl_words E S $;
+theorem abl_runStore (N X V E Ls T S Z D H M P L W O J Y C B: class) (r k: set):
+  $ ((sx_isNat Y /\ (sx_isNat C /\ sx_isNat B)) /\ abl_atDo N V Ls S Z D H M (sx_bStore Y C B) r k) /\
+    (yb_op P L (sxd_op (sx_bStore Y C B)) H M W O J /\ abl_cont N X V E Ls T (sx_arg1 S) H O) -> abl_does N X V E Ls T (bl_op S (sx_bStore Y C B)) r k $;
+--| The memory `O` has octets of `M` alone. The bottom may forget so, and then the process need not do anything
+def abl_less (M O: class) {.i .o: set}: wff = $ A. i A. o (bytes_at O i o -> bytes_at M i o) $;
+theorem abl_forgetSame (M A X: class) {n w j b i o m: set} (hm: $ xSet M $): $ pNat A /\ mem_raw_writable M A X -> E. n (mem_raw_forgetRel M A X n /\ abl_less M n) $;
+theorem abl_runForget (N X V E Ls T S H M O Y C: class) (r k: set):
+  $ (abl_now N V Ls (sx_arg1 S) H M r k /\ abl_less M O) /\ abl_cont N X V E Ls T (sx_arg1 S) H O -> abl_does N X V E Ls T (bl_op S (sx_bForget Y C)) r k $;

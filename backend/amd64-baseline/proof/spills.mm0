@@ -1,0 +1,6 @@
+import "opstate.mm0";
+--| `bl_spills`: every name in a register that a system call destroys goes to its cell, and the names are where `bl_free` says
+theorem abl_doSpills (G: wff) (N X V E Ls T S I H M: class) (r k: set) {m: set}
+  (hr: $ G -> (abl_regsOk S /\ ws_isSet I) /\ abl_now N V Ls (sx_arg1 S) H M r k $)
+  (hx: $ G /\ abl_now N V Ls (sx_arg1 (bl_free S)) H M r m -> abl_does N X V E Ls T I r m $):
+  $ G -> abl_does N X V E Ls T (bl_spills (sx_arg1 S) (sx_arg2 S) I) r k $;
