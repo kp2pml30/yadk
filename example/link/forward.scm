@@ -158,7 +158,7 @@
 				(has-put 2 (list (ev (num 3) Z) (num 2) V V (ac-sets 'nones)) `(Lsyl (!! acRFull h m a p1) ,(val (part (passed 2) 3 3))))
 				(el `(Lsyl (!! ac_answersNew t1) (iand (iand ,(at 4 2) (iand ,(fun 4) ,(val (part (passed 4) 3 3)))) ,(at 4 4))) (el-or
 					(el-ex '(t1) (leaf (go-same 5 `(xSetP ,(CODE TYPES) ,V) (fst 'anr) 'twNotNew 1)))
-					(leaf (go-same 5 `(xSetP ,(CODE NONE) ,V) 'anr 'twNotNew 2))))))
+					(leaf (go-same 5 `(xSetP ,(CODE NONE) ,V) (fst 'anr) 'twNotNew 2))))))
 		(theorem F twAskGet ((P1 J F class) (bound e u l e2 c h m g a x w1 p1 s v1 set))
 			(ask-stmt "(ac_cGet s)" "pr s (pr v1 h) e. J" (get-args "g") "ac_tGet" (get-args "a") "(Tb1 u4)")
 			(ask 9 (one 2) '(!! acNGet s)

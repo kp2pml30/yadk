@@ -37,12 +37,12 @@
 		# The answers and the calls of the library, from those of `acc`
 		(define ANS "pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. ")
 		(define (f-with more) `(iand (iand (iand (mEqTrd ,(up 1) (Lsyl xEq2 ,(fst (fst (car more))))) ,(snd (fst (car more)))) ,(snd (car more))) ,(cadr more)))
-		(define (new-is f) (str "E. t (((" f " (ac_ev (Tb1 u1) u1) /\\ k = u1) /\\ (n = m /\\ a = ac_vObj t x)) /\\ (pr t (pr mz i) e. J /\\ (yl_only F t h i /\\ yl_fresh F t h))) \\/ ((" f " (ac_ev (Tb1 u1) mz) /\\ k = u2) /\\ (n = m /\\ a = ac_vNone x))"))
-		(define (get-is f) (str "E. z (((" f " (ac_ev (Tb1 u2) z) /\\ k = u2) /\\ (n = m /\\ a = ac_vVal t z x)) /\\ pr t (pr z h) e. J)"))
+		(define (new-is f) (str "E. t (((" f " (ac_ev (Tb1 u1) u1) /\\ k = u1) /\\ (n = m /\\ a = ac_vObj t x)) /\\ (pr t (pr mz i) e. J /\\ (yl_only F t h i /\\ yl_fresh F t h))) \\/ (((" f " (ac_ev (Tb1 u1) mz) /\\ k = u2) /\\ (n = m /\\ a = ac_vNone x)) /\\ i = h)"))
+		(define (get-is f) (str "E. z (((" f " (ac_ev (Tb1 u2) z) /\\ k = u2) /\\ (n = m /\\ a = ac_vVal t z x)) /\\ (pr t (pr z h) e. J /\\ i = h))"))
 		(theorem F dcMapNew ((J F class) (h m f f2 k i n a x set) (bound t set)) (str "f = tw_of f2 -> (" (new-is "f2 =") ") -> (" (new-is "f = tw_of") ")")
 			`(orimd ,(im-ex '(t) (f-with (list (fst 'anr) (snd 'anr))))
-				(exp (iand (iand (mEqTrd anl (Lsyl xEq2 ,(fst (fst 'anr)))) ,(snd (fst 'anr))) ,(snd 'anr)))))
-		(theorem F dcMapGet ((J class) (h m f f2 k n a x t set) (bound z set)) (str "f = tw_of f2 -> " (get-is "f2 =") " -> " (get-is "f = tw_of"))
+				(exp ,(f-with (list (fst 'anr) (snd 'anr))))))
+		(theorem F dcMapGet ((J class) (h m f f2 k i n a x t set) (bound z set)) (str "f = tw_of f2 -> " (get-is "f2 =") " -> " (get-is "f = tw_of"))
 			(im-ex '(z) (f-with (list (fst 'anr) (snd 'anr)))))
 		(define (tag-of c-is d a b) (snd (inj (num 17) a (num 17) b (tr2 c-is d))))
 		(define (answers cset tag rest map-by rule)
@@ -355,7 +355,7 @@
 					(λ (row)
 						(uses '(z) `(Lsyl (!! dcAnsGet z) ,(from-call 3 3 row))
 							(goes 6 (fst 'anr) (ev (num 5) V) 2 3 'maFVal 'maTVal (arg 6 2 3) 'dcRun3
-								`(mEqTrd (Lsyl (!! maLawOne t v h z b1 n1 laws) (iand ,(fst (fact 6)) ,(snd 'anr))) ,(snd (fact 6)))))))))
+								`(mEqTrd (Lsyl (!! maLawOne t v h z b1 n1 laws) (iand ,(fst (fact 6)) ,(fst (snd 'anr)))) ,(snd (fact 6)))))))))
 
 		# The jump to the call N from ENV: ASK gets what is known, the types, that it is a function, and ARGS of the depth and `renamed`
 		(define CALLS '((12 new ac_tNew (Tb0 (Tb0 (Tb1 u1))) dcCall12) (13 add ac_tAdd (Tb1 (Tb0 (Tb1 u1))) dcCall13) (14 get ac_tGet (Tb0 (Tb1 (Tb1 u1))) dcCall14)))
@@ -429,7 +429,7 @@
 						(el-ex '(t) (leaf (wits `((o ,Z))
 							(goes 7 (fst (at 7 6)) (ev (num 3) (num 1)) 1 1 'maFObj 'maTObj (arg 7 1 3) '(!! dcRun1 t o p i m2 a q l1 laws)
 								`(iand (sylc xElL (Lsyl xEq2 (Lsyl xEq1 (opsSym ,(at 7 7)))) ,(fst (snd (at 7 6)))) ,(at 7 7))))))
-						(leaf (goes 6 'anr (ev (num 3) Z) 2 4 'maFNone 'maTNone (arg 6 2 3) 'dcRun4 #f)))))))
+						(leaf (goes 6 (fst 'anr) (ev (num 3) Z) 2 4 'maFNone 'maTNone (arg 6 2 3) 'dcRun4 #f)))))))
 		(define FIRST (pS (num 0) TYPES (num 1)))
 		(theorem F dcGo0 ((J F class) (bound h m l p set) (laws #"ac_laws J F")) (str HIST "p = yo_ofCode ac_tObj u1) -> " (run "mz" "dc_0"))
 			(let* ((env1 (list (list 1 (addr-is 1) #t))) (env2 (cons (list 2 (addr-is 4) #t) env1)) (env (cons (list 3 `(La1i (xSetP ,ANY ,FIRST)) #t) env2)))
