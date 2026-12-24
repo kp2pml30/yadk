@@ -40,7 +40,7 @@
 		(theorem F abl_askE ((N V M P R K F B L C class))
 			#"abl_ask N V M P R K F B L C -> abl_atSys N V M P K /\ ((x_reg R x_rdi = F /\ x_reg R x_rsi = B) /\ (x_reg R x_rdx = L /\ x_reg R x_rax = C))" 'Lid)
 
-		(theorem F abl_fromC ((A B T R class)) #"A = B -> (pr A T e. R <-> pr B T e. R)" `(Lsyl abl_elL (Lsyl congr_pr (iand Lid ,same))))
+		(theorem F abl_fromC ((A B T R class)) #"A = B -> (pr A T e. R <-> pr B T e. R)" `(Lsyl ylElL (Lsyl congr_pr (iand Lid ,same))))
 		(theorem F abl_fromEx ((A B R class) (bound w set)) #"A = B -> (E. w pr A w e. R <-> E. w pr B w e. R)" '(!! exeqd w abl_fromC))
 		(theorem F abl_onlyAt ((N S T class) (bound w set) (hs #"xSet S") (ht #"xSet T"))
 			#"E. w pr S w e. elf_step N /\ pr S T e. elf_regStep N -> pr S T e. elf_step N"
@@ -65,7 +65,7 @@
 		(theorem F abl_sysHas ((N V class) (p r k set) (bound w s m e set))
 			#"(abp_cSys V p /\ pNat p) /\ (xSet V /\ elf_image k N = V) -> E. s E. m E. e (elf_syscall k r s m e /\ elf_image m N = V) -> E. w pr (elf_state p r k) w e. elf_step N"
 			`(Lcom12 ,(binds 'eex '(s m e) `(Lcom12 (exp (!! abpD_putD w (Lsyl abpD_prSet (Lsyl abpD_prSet (La1i (xSetP xSetS xSetS))))
-				(mpbird (Lsyl abl_elL (Lsyl congr_pr (iand ,same anr)))
+				(mpbird (Lsyl ylElL (Lsyl congr_pr (iand ,same anr)))
 					(Lsyl (Lmpd ,(pth 'anr 'anr) (Lmpd ,(pth 'anr 'anl) (Lmpd ,(pth 'anl 'anl 'anl) (Lmpd ,(pth 'anl 'anr 'anr) (Lmpd ,(pth 'anl 'anr 'anl)
 						(Lsyl abp_scGo ,(pth 'anl 'anl 'anr))))))) anl))))))))
 
@@ -177,7 +177,7 @@
 		(theorem F abl_exitOld ((N V M class) (p r k set) (bound w set))
 			#"abl_atSys N V M p k /\ (x_reg r x_rax = x_exitNr /\ xSet (x_reg r x_rdi)) -> E. w pr (elf_state p r k) w e. elf_step N"
 			(let ((a (at-sys 'anl)))
-				`(!! abpD_putD w (Lsyl abpD_prSet (La1i ,set0)) (mpbird (Lsyl abl_elL (Lsyl congr_pr (iand ,same anr))) (Lsyl
+				`(!! abpD_putD w (Lsyl abpD_prSet (La1i ,set0)) (mpbird (Lsyl ylElL (Lsyl congr_pr (iand ,same anr))) (Lsyl
 					(Lmpd ,(pth 'anr 'anr) (Lmpd ,(pth 'anr 'anl) (Lmpd (Lsyl ,(pth 'anl 'anl) ,a) (Lmpd (Lsyl ,(pth 'anr 'anl 'anr) ,a)
 						(Lmpd (Lsyl ,(pth 'anr 'anl 'anl) ,a) (Lsyl abp_pExit (Lsyl ,(pth 'anl 'anr) ,a))))))) anl)))))
 		(theorem F pub abl_exitHas ((N V M class) (p r k set) (bound w set))

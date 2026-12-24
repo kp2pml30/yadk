@@ -16,7 +16,7 @@
 		(define (s . xs) (string-concatenate xs))
 		(define step "(yb_step (sxd_prog B) L)")
 		(define blocks "((sx_isList sxt_BBlock B /\\ abl_placedOk V B L Ls) /\\ abl_bodiesOk V B L Ls)")
-		(define next (s "E. d (pr b (pr e d) e. " step " /\\ abl_ahead (elf_regStep (x_len V)) " step " (abl_rel (x_len V) V B L Ls) c d)"))
+		(define next (s "E. d (pr b (pr e d) e. " step " /\\ abp_simAhead (elf_regStep (x_len V)) " step " (abl_rel (x_len V) V B L Ls) c d)"))
 
 		(theorem F pub abj_orStuck ((G Q wff) (S class) (b set) (bound u set) (ne #"G -> ~ b = mz") (h #"G /\ E. u pr b u e. S -> Q")) #"G -> Q \/ run_ub S b"
 			'(casesd (exp (orld h)) (exp (orrd (iand (Lsyl ne anl) anr)))))

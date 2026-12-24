@@ -3,8 +3,7 @@ import "lofset.mm0";
 import "meets.mm0";
 import "starts.mm0";
 --| The backend is sound, with the promise of `yb_low` about the words of blocks and without it: the process of the image of
---| `B` has only histories that `B` has, on the machine of `linux/regs.mm0`. `h`, what the induction over the bodies gives, is
---| not proved yet
+--| `B` has only histories that `B` has, on the machine of `linux/regs.mm0`. `h` is what the induction over the bodies gives
 theorem abl_lowSound (C B O: class)
   (h: $ sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B) $):
   $ (sx_isList sxt_BBlock B /\ bl_image B = sx_Some O) /\ (pNat C /\ ~ paLT C u10000000) ->

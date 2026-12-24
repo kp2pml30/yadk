@@ -29,23 +29,21 @@
 		(define same '(La1i mEqId))
 		(define (s . xs) (string-concatenate xs))
 		(define step "(yb_step (sxd_prog B) L)")
-		(define (to q) (s "(abl_to (abl_rel (x_len V) V B L Ls) " q ")"))
+		(define (to q) (s "(abp_simTo (abl_rel (x_len V) V B L Ls) " q ")"))
 
 		# -- Silent steps of the bottom
 
-		(theorem F abj_silentEdge ((S class) (a c set)) #"iterEdge a c (abp_simSilent S) <-> pr a (pr mz c) e. S"
-			`(!! relationAt x y (exp (Lsyl abl_elL (sylc xPairEq (Lsyl (bi2i mSetEq) anl) (Lsyl xEq2 (Lsyl (bi2i mSetEq) anr)))))))
 		(theorem F abj_silentStep ((S class) (b c d set)) #"pr b (pr mz c) e. S /\ abp_simSilentRun S c d -> abp_simSilentRun S b d"
-			`(Lsyl abl_runsTrans (iand (Lsyl abl_snoc (iand (Lsyl abl_runs0 ,same) (Lsyl (bi2i abj_silentEdge) anl))) anr)))
+			'(Lsyl ylCons (iand (Lsyl (bi2i ahhSilentAt) anl) anr)))
 		# what the case of a body gives behind a silent run to its start
 		(define (goes m g b j) (s "E. q (abp_simSilentRun " step " " b " q /\\ (run_ub " step " q \\/ abl_onBody (x_len V) " (to "q") " V B Ls " m " " g " " j "))"))
 		(theorem F abj_bodyRun ((V B L Ls J class) (bound m h d q i r k set) (b set))
 			(s "(abp_simSilentRun " step " b d /\\ d = yb_state m h (sxd_term J)) /\\ abl_bodyOk (x_len V) V B L Ls J -> " (goes "m" "h" "b" "J"))
 			`(Lmpd (Lmpd ,(pth 'anl 'anr) (Lsyl (!! eal d) (Lsyl (!! eal h) (Lsyl (!! eal m) (Lsyl (bi1i (!! abj_bodyIs m h d q i r k)) anr)))))
-				(!! eximd q (exp (iand (Lsyl abl_runsTrans (iand ,(pth 'anl 'anl 'anl) ,(pth 'anr 'anl)))
+				(!! eximd q (exp (iand (Lsyl abl_chainOn (iand ,(pth 'anl 'anl 'anl) ,(pth 'anr 'anl)))
 					(mpbird (oreqd (La1i Lbiid) (La1i (!! abl_onBodyIs i r k))) ,(pth 'anr 'anr)))))))
 		(theorem F abj_bodyStep ((H wff) (V B L Ls J class) (bound m g b w q i r k set)
-				(h #"(H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L -> E. q (abp_simSilentRun (yb_step (sxd_prog B) L) b q /\ (run_ub (yb_step (sxd_prog B) L) q \/ abl_onBody (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) q) V B Ls m g J))"))
+				(h #"(H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L -> E. q (abp_simSilentRun (yb_step (sxd_prog B) L) b q /\ (run_ub (yb_step (sxd_prog B) L) q \/ abl_onBody (x_len V) (abp_simTo (abl_rel (x_len V) V B L Ls) q) V B Ls m g J))"))
 			"H -> abl_bodyOk (x_len V) V B L Ls J"
 			`(Lsyl (bi2i (!! abj_bodyIs m g b q i r k)) (!! iald m (!! iald g (!! iald b (exp (casesda
 				(mpbid (!! exeqd q (aneqd (La1i Lbiid) (oreqd (La1i Lbiid) (La1i (!! abl_onBodyIs i r k))))) h)
@@ -66,7 +64,7 @@
 				`(!! opsUse c (La1i sxd_natvSet) (!! opsUse i (La1i sxd_trSet) (!! opsUse j (La1i sxd_trSet) (!! opsElim t (exp
 					(Lmpd (Lsyl (!! abp_ybBranchE e r) (mpbid (Lsyl abj_posCg (Lsyl ,is anl)) anr))
 						(!! opsElim e (!! eximd r (exp (iand
-							(mpbid (Lsyl abl_elL (Lsyl xEq2 ,(tr (pth 'anr 'anl) `(Lsyl xEq1 ,(pth 'anr 'anr 'anl))))) (Lsyl anr anl))
+							(mpbid (Lsyl ylElL (Lsyl xEq2 ,(tr (pth 'anr 'anl) `(Lsyl xEq1 ,(pth 'anr 'anr 'anl))))) (Lsyl anr anl))
 							(mpbid (Lsyl abj_armOf (Lsyl ,eqs ,(up 2))) ,(pth 'anr 'anr 'anr))))))))))))))
 
 		# -- The code

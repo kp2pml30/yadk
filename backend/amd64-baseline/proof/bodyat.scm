@@ -85,8 +85,8 @@
 				(iand (iand anlr anr) (orrd (mpbird (Lsyl (!! abj_relatedCg p r k m g j) (iand (mEqTrd anlr ,(pth (up 2) 'anl)) anr)) ,(pth (up 2) 'anr))))))))))
 		(theorem F pub abj_relAt ((N V B L Ls J class) (c u h n f b set) (hj #"xSet J"))
 			(s "((b = yb_state n f J /\\ abl_mem N V n u h) /\\ (abl_atJump N V L Ls f J c u h \\/ (abp_cSys V c /\\ pNat c) /\\ (abl_atExit f J u \\/ abl_atCall V B Ls f J c u h))) -> "
-				"elf_state c u h e. abl_to (abl_rel N V B L Ls) b")
-			`(Lsyl (bi2i (!! df_clel x)) (!! xPut x (xSetP xSetS (xSetP xSetS xSetS)) (iand anr (Lsyl (bi2i abl_toAt) (Lsyl (!! abj_relOf p r k m g j) (iand
+				"elf_state c u h e. abp_simTo (abl_rel N V B L Ls) b")
+			`(Lsyl (bi2i (!! df_clel x)) (!! xPut x (xSetP xSetS (xSetP xSetS xSetS)) (iand anr (Lsyl (bi2i ahhToAt) (Lsyl (!! abj_relOf p r k m g j) (iand
 				anr (!! xPut p xSetS (!! xPut r xSetS (!! xPut k xSetS (!! xPut m xSetS (!! xPut g xSetS (!! xPut j hj
 					(mpbird (Lsyl abj_comparedCg (iand (iand (iand ,(at 6 1) ,(at 6 2)) ,(at 6 3)) (iand (iand ,(at 6 4) ,(at 6 5)) ,(at 6 6))))
 						(Lsyl (iand (iand (iand (La1i mEqId) ,(pth 'anl 'anl)) ,(pth 'anl 'anr)) anr) ,(up 7))))))))))))))))
@@ -95,10 +95,10 @@
 
 		(theorem F abj_ubI ((S class) (A set) (bound p set)) #"~ A = mz /\ ~ E. p pr A p e. S -> run_ub S A" 'Lid)
 		(theorem F abj_waitCg ((S N V B Ls M G J R class) (a b set) (bound i r k set))
-			#"a = b -> ((run_ub S a \/ A. i A. r A. k (abl_atBody N V B Ls M G J i r k -> abl_go N (abl_to R a) (x_addr i) r k)) <-> (run_ub S b \/ A. i A. r A. k (abl_atBody N V B Ls M G J i r k -> abl_go N (abl_to R b) (x_addr i) r k)))"
+			#"a = b -> ((run_ub S a \/ A. i A. r A. k (abl_atBody N V B Ls M G J i r k -> abl_go N (abp_simTo R a) (x_addr i) r k)) <-> (run_ub S b \/ A. i A. r A. k (abl_atBody N V B Ls M G J i r k -> abl_go N (abp_simTo R b) (x_addr i) r k)))"
 			'(:steps (by congr)))
 		(theorem F pub abj_bodyAt ((H wff) (V B L Ls J class) (bound m g b w i r k set)
-				(h #"(H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L -> abl_atBody (x_len V) V B Ls m g J i r k -> abl_go (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) b) (x_addr i) r k"))
+				(h #"(H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L -> abl_atBody (x_len V) V B Ls m g J i r k -> abl_go (x_len V) (abp_simTo (abl_rel (x_len V) V B L Ls) b) (x_addr i) r k"))
 			"H -> abl_bodyOk (x_len V) V B L Ls J"
 			`(Lsyl (bi2i (!! abj_bodyIs m g b u i r k)) (!! iald m (!! iald g (!! iald b (exp (!! xPut u xSetS (iand (Lsyl abp_simSilent0 anr)
 				(mpbird (Lsyl (!! abj_waitCg i r k) anr) (Lsyl (casesda (orrd (!! iald i (!! iald r (!! iald k h))))
@@ -106,7 +106,7 @@
 		(theorem F pub abj_endAt ((H wff) (V B L Ls J class) (bound m g b w s d e q z i r k set)
 				(hf #"H -> abj_facts V B L Ls /\ sx_isBTerm J")
 				(hc #"H /\ abj_site V B Ls m g J i r k s d e q z -> bl_code J s z Ls q = ab_puts (bl_end s J Ls q) Ls sx_Nil")
-				(h #"((H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L) /\ abj_site V B Ls m g J i r k s d e q z -> abl_does (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) b) V e Ls sx_Nil (bl_end s J Ls q) r k"))
+				(h #"((H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L) /\ abj_site V B Ls m g J i r k s d e q z -> abl_does (x_len V) (abp_simTo (abl_rel (x_len V) V B L Ls) b) V e Ls sx_Nil (bl_end s J Ls q) r k"))
 			"H -> abl_bodyOk (x_len V) V B L Ls J"
 			(let* ((g (up 3)) (site '(Lsyl (bi1i abj_siteIs) anr)) (regs (pth `(Lsyl (bi1i abl_regsParts) (Lsyl ,(pth 'anr 'anr) (Lsyl abj_fitsE ,(pth site 'anl 'anl 'anr 'anl)))) 'anl 'anl)))
 				`(!! abj_bodyAt m g b w i r k (!! abj_siteAt s d e q z (Lsyl (Lsyl anl hf) ,(up 2))

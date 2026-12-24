@@ -164,7 +164,7 @@
 		(theorem F abj_jump0 ((P L X C U W class) (g set) (bound m set)) (s "natv C = natv X -> " (jumped (here "g" "mz") "(natv C)" "(sxd_term U)" "(sxd_term W)" "(sxd_term W)")) (jump-to 'abp_ybBranch0 0 4))
 
 		(theorem F abj_goesTo ((H wff) (V B L Ls J K G D class) (m n b set) (bound q set)
-				(h #"H /\ abl_onBody (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) q) V B Ls n D K -> abl_onBody (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) q) V B Ls m G J"))
+				(h #"H /\ abl_onBody (x_len V) (abp_simTo (abl_rel (x_len V) V B L Ls) q) V B Ls n D K -> abl_onBody (x_len V) (abp_simTo (abl_rel (x_len V) V B L Ls) q) V B Ls m G J"))
 			#"H /\ abl_goesOn V B L Ls n D K b -> abl_goesOn V B L Ls m G J b"
 			`(Lsyl (bi2i (!! abl_goesOnIs q)) (Lmpd (Lsyl (bi1i (!! abl_goesOnIs q)) anr) (!! eximd q (exp (iand (Lsyl anl anr)
 				(Lmpd (Lsyl anr anr) (eord (exp (orld anr)) (exp (orrd (Lsyl h (iand ,(pth 'anl 'anl 'anl) anr))))))))))))

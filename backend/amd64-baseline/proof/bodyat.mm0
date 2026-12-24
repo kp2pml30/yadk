@@ -21,14 +21,14 @@ theorem abj_siteGo (V B L Ls M G J X A T I R K S D E Q Z: class):
 --| The process is where it is compared with the bottom at `J`
 theorem abj_relAt (N V B L Ls J: class) (c u h n f b: set) (hj: $ xSet J $):
   $ (b = yb_state n f J /\ abl_mem N V n u h) /\ (abl_atJump N V L Ls f J c u h \/ (abp_cSys V c /\ pNat c) /\ (abl_atExit f J u \/ abl_atCall V B Ls f J c u h)) ->
-    elf_state c u h e. abl_to (abl_rel N V B L Ls) b $;
+    elf_state c u h e. abp_simTo (abl_rel N V B L Ls) b $;
 --| `abl_bodyOk` where the bottom waits at `J`, and only for the names with which it goes on
 theorem abj_bodyAt (H: wff) (V B L Ls J: class) {m g b w i r k: set}
   (h: $ (H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L -> abl_atBody (x_len V) V B Ls m g J i r k ->
-    abl_go (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) b) (x_addr i) r k $): $ H -> abl_bodyOk (x_len V) V B L Ls J $;
+    abl_go (x_len V) (abp_simTo (abl_rel (x_len V) V B L Ls) b) (x_addr i) r k $): $ H -> abl_bodyOk (x_len V) V B L Ls J $;
 --| The same where `J` is only an end
 theorem abj_endAt (H: wff) (V B L Ls J: class) {m g b w s d e q z i r k: set}
   (hf: $ H -> abj_facts V B L Ls /\ sx_isBTerm J $)
   (hc: $ H /\ abj_site V B Ls m g J i r k s d e q z -> bl_code J s z Ls q = ab_puts (bl_end s J Ls q) Ls sx_Nil $)
   (h: $ ((H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L) /\ abj_site V B Ls m g J i r k s d e q z ->
-    abl_does (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) b) V e Ls sx_Nil (bl_end s J Ls q) r k $): $ H -> abl_bodyOk (x_len V) V B L Ls J $;
+    abl_does (x_len V) (abp_simTo (abl_rel (x_len V) V B L Ls) b) V e Ls sx_Nil (bl_end s J Ls q) r k $): $ H -> abl_bodyOk (x_len V) V B L Ls J $;

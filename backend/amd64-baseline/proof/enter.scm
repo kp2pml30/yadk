@@ -14,15 +14,15 @@
 		(define same '(La1i mEqId))
 		(define (s . xs) (string-concatenate xs))
 		(define step "(yb_step (sxd_prog B) L)")
-		(define (ahead a b) (s "abl_ahead (elf_regStep (x_len V)) " step " (abl_rel (x_len V) V B L Ls) " a " " b))
+		(define (ahead a b) (s "abp_simAhead (elf_regStep (x_len V)) " step " (abl_rel (x_len V) V B L Ls) " a " " b))
 
 		# -- The induction hypothesis at a body
 
 		(theorem F abj_bodiesIs ((V B L Ls class) (bound j set)) #"abl_bodiesOk V B L Ls <-> A. j (sx_isBTerm j -> abl_bodyOk (x_len V) V B L Ls j)" 'biid)
 		(theorem F abj_bodyIs ((N V B L Ls J class) (bound m g b q i r k set))
 			(s "abl_bodyOk N V B L Ls J <-> A. m A. g A. b (b = yb_state m g (sxd_term J) -> E. q (abp_simSilentRun " step " b q /\\ (run_ub " step
-				" q \\/ A. i A. r A. k (abl_atBody N V B Ls m g J i r k -> abl_go N (abl_to (abl_rel N V B L Ls) q) (x_addr i) r k))))") 'biid)
-		(theorem F abj_goIs ((N X P R K class) (bound a set)) #"abl_go N X P R K <-> A. a (a = elf_state P R K -> abl_sure (elf_regStep N) X a)" 'biid)
+				" q \\/ A. i A. r A. k (abl_atBody N V B Ls m g J i r k -> abl_go N (abp_simTo (abl_rel N V B L Ls) q) (x_addr i) r k))))") 'biid)
+		(theorem F abj_goIs ((N X P R K class) (bound a set)) #"abl_go N X P R K <-> A. a (a = elf_state P R K -> abp_simSure (elf_regStep N) X a)" 'biid)
 		(theorem F abj_landS ((V B L Ls class) (bound a b m g j q i r k set))
 			(s "(abl_bodiesOk V B L Ls /\\ (sx_isBTerm j /\\ abl_atBody (x_len V) V B Ls m g j i r k)) /\\ (a = elf_state (x_addr i) r k /\\ b = yb_state m g (sxd_term j)) -> " (ahead "a" "b"))
 			`(Lmpd (Lmpd ,(pth 'anr 'anr) (Lsyl (!! eal b) (Lsyl (!! eal g) (Lsyl (!! eal m) (Lsyl (bi1i (!! abj_bodyIs m g b q i r k))

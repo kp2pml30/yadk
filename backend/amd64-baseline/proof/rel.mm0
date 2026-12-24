@@ -81,7 +81,7 @@ def abl_atBody (N V B Ls M G J I R K: class) {.s .e: set}: wff = $ E. s E. e ((a
 --| a state to whose instruction the process is sure to come from the code of `J`
 def abl_bodyOk (N V B L Ls J: class) {.m .g .b .q .i .r .k: set}: wff = $ A. m A. g A. b (b = yb_state m g (sxd_term J) -> E. q (
   abp_simSilentRun (yb_step (sxd_prog B) L) b q /\ (run_ub (yb_step (sxd_prog B) L) q \/
-    A. i A. r A. k (abl_atBody N V B Ls m g J i r k -> abl_go N (abl_to (abl_rel N V B L Ls) q) (x_addr i) r k)))) $;
+    A. i A. r A. k (abl_atBody N V B Ls m g J i r k -> abl_go N (abp_simTo (abl_rel N V B L Ls) q) (x_addr i) r k)))) $;
 --| What the image gives: the words `L` of the blocks are those of the labels `Ls`, from `x_addr` 0xBA on, and at the word of a
 --| block is the code of its body from its parameters on, which fits
 def abl_placedOk (V B L Ls: class) {.i .h .n .w .j .b: set}: wff = $ A. i A. h (pr i h e. sxd_elems B -> E. n E. w E. j (

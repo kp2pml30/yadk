@@ -65,7 +65,7 @@
 			#"E. s E. e ((abl_mem N V M R K /\ (pNat I /\ abl_code V Ls sx_Nil J s I mz)) /\ ((abl_fits B J s e /\ abl_widths e G) /\ (abl_names Ls s R K G /\ abl_words (sx_arg1 s) R)))")
 		(def F abl_bodyOk ((N V B L Ls J class) (dummy m g b q i r k set)) wff
 			(string-append #"A. m A. g A. b (b = yb_state m g (sxd_term J) -> E. q (abp_simSilentRun (yb_step (sxd_prog B) L) b q /\ (run_ub (yb_step (sxd_prog B) L) q \/ "
-				#"A. i A. r A. k (abl_atBody N V B Ls m g J i r k -> abl_go N (abl_to (abl_rel N V B L Ls) q) (x_addr i) r k))))"))
+				#"A. i A. r A. k (abl_atBody N V B Ls m g J i r k -> abl_go N (abp_simTo (abl_rel N V B L Ls) q) (x_addr i) r k))))"))
 		(def F abl_placedOk ((V B L Ls class) (dummy i h n w j b set)) wff
 			(string-append #"A. i A. h (pr i h e. sxd_elems B -> E. n E. w E. j ("
 				#"((sx_isNat n /\ natv n = i) /\ (A. b (pr i b e. L <-> b = w) /\ (abl_fourI Ls (sx_iLab n) w /\ natv (bl_address (ab_quad_at Ls n)) = w))) /\ "

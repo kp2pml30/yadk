@@ -29,14 +29,14 @@
 		(theorem F pub abl_jumpsHas ((N V T class) (p r k set) (bound w set))
 			#"abl_jumps N V p r k T /\ xSet T -> E. w pr (elf_state p r k) w e. elf_regStep N"
 			(let ((j '(Lsyl abl_jumpsE (Lsyl anl anl))))
-				`(!! opsUse t anr (!! xPut w (xSetP (xSetN pZeroNat) (xSetP xSetS (xSetP xSetS xSetS))) (mpbird (Lsyl abl_elL (Lsyl congr_pr (iand ,same anr))) (Lsyl
+				`(!! opsUse t anr (!! xPut w (xSetP (xSetN pZeroNat) (xSetP xSetS (xSetP xSetS xSetS))) (mpbird (Lsyl ylElL (Lsyl congr_pr (iand ,same anr))) (Lsyl
 					(Lmpd (Lsyl ,(pth 'anl 'anr) ,j) (Lmpd (mpbird ,(cg 'congr_cpu_reg same same same same 'anr same same) ,(snd j))
 						(Lmpd (Lsyl ,(pth 'anl 'anr) ,j) (Lsyl abl_newGo (Lsyl ,(pth 'anl 'anl) ,j)))))
 					anl))))))
 		(theorem F pub abl_jumpsStep ((N V T class) (p r k e c set))
 			#"abl_jumps N V p r k T -> pr (elf_state p r k) (pr e c) e. elf_regStep N -> e = mz /\ c = elf_state T r k"
 			(let* ((code '(Lsyl abl_jumpsE (Lsyl anl anl)))
-					(only `(Lmpd (mpbird (Lsyl abl_elL (Lsyl congr_pr (iand ,same anr))) (Lsyl anr anl))
+					(only `(Lmpd (mpbird (Lsyl ylElL (Lsyl congr_pr (iand ,same anr))) (Lsyl anr anl))
 						(Lsyl (!! abl_newOnly q s m) (iand (Lsyl ,(pth 'anl 'anr) ,code) ,(snd code)))))
 					(inj `(xInjD xSetS xSetS (xSetN pZeroNat) ,set3 (mEqTrd (opsSym (Lsyl anr anl)) ,(pth 'anr 'anl))))
 					(to `(Lmpd ,(pth 'anr 'anr 'anl) (Lsyl (!! abl_jumpsTo q s m) ,(pth 'anl 'anl 'anl)))))

@@ -15,7 +15,7 @@
 		(define step "(yb_step (sxd_prog B) L)")
 		(define elf "(elf_regStep (x_len V))")
 		(define rel "(abl_rel (x_len V) V B L Ls)")
-		(define next (s "E. y (pr b (pr e y) e. " step " /\\ abl_ahead " elf " " step " " rel " c y)"))
+		(define next (s "E. y (pr b (pr e y) e. " step " /\\ abp_simAhead " elf " " step " " rel " c y)"))
 		(define (outcome a) (s "(E. w pr " a " w e. " elf " /\\ (pr " a " (pr e c) e. " elf " -> " next "))"))
 		(define base "((abl_bodiesOk V B L Ls /\\ ((sx_isLabels Ls /\\ abs_lb Ls) /\\ (pNat (x_len V) /\\ ~ paLT u10000000 (pAdd u400000 (x_len V))))) /\\ xSet V)")
 		(define bv-set (pS (num 0) (num 64)))
@@ -30,8 +30,8 @@
 		(theorem F abj_relEnd ((N V B L Ls class) (a b set)) #"a = mz /\ b = mz -> pr a b e. abl_rel N V B L Ls"
 			`(!! opsUse x (La1i xSetS) (!! opsUse y (La1i xSetS) (Lsyl (!! xRelI x y xSetS xSetS) (Lsyl (!! iex x) (Lsyl (!! iex y)
 				(iand (iand anlr anr) (mpbird (Lsyl (!! abj_relCg p r k m g j) (iand anlr anr)) (orld ,(up 2))))))))))
-		(theorem F abj_endAhead ((S T N V B L Ls class) (a b set)) #"a = mz /\ b = mz -> abl_ahead S T (abl_rel N V B L Ls) a b"
-			'(Lsyl abl_aheadHere (Lsyl abl_sureNow (Lsyl (bi2i abl_toAt) abj_relEnd))))
+		(theorem F abj_endAhead ((S T N V B L Ls class) (a b set)) #"a = mz /\ b = mz -> abp_simAhead S T (abl_rel N V B L Ls) a b"
+			'(Lsyl abl_aheadHere (Lsyl abl_sureNow (Lsyl (bi2i ahhToAt) abj_relEnd))))
 
 		# -- At the exit
 

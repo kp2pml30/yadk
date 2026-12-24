@@ -26,8 +26,8 @@
 				`(Lsyl (!! get k (bi1d ,(cg same same is))) (Lsyl (!! get r (bi1d (!! aleqd k ,(cg same is same))))
 					(!! get i (bi1d (!! aleqd r (!! aleqd k ,(cg is same same)))))))))
 		(theorem F abj_viaBody ((H wff) (V B L Ls J G class) (a b m set) (bound q i r k set)
-				(h #"H /\ (A. i A. r A. k (abl_atBody (x_len V) V B Ls m G J i r k -> abl_go (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) q) (x_addr i) r k)) -> abl_sure (elf_regStep (x_len V)) (abl_to (abl_rel (x_len V) V B L Ls) q) a"))
-			(s "H -> (abl_bodiesOk V B L Ls /\\ (sx_isBTerm J /\\ xSet G)) /\\ b = yb_state m G (sxd_term J) -> abl_ahead (elf_regStep (x_len V)) " step " " rel " a b")
+				(h #"H /\ (A. i A. r A. k (abl_atBody (x_len V) V B Ls m G J i r k -> abl_go (x_len V) (abp_simTo (abl_rel (x_len V) V B L Ls) q) (x_addr i) r k)) -> abp_simSure (elf_regStep (x_len V)) (abp_simTo (abl_rel (x_len V) V B L Ls) q) a"))
+			(s "H -> (abl_bodiesOk V B L Ls /\\ (sx_isBTerm J /\\ xSet G)) /\\ b = yb_state m G (sxd_term J) -> abp_simAhead (elf_regStep (x_len V)) " step " " rel " a b")
 			(let* ((g (pth (up 4) 'anr)) (eqs `(iand (iand ,(at 4 1) ,(at 4 2)) ,(at 4 3)))
 					(at-b (tr (at 4 4) (pth g 'anr) (sym `(Lsyl abj_stateCg ,eqs))))
 					(run `(Lmpd ,at-b (Lsyl (!! eal b2) (Lsyl (!! eal g) (Lsyl (!! eal n) (Lsyl (bi1i (!! abj_bodyIs n g b2 q i r k))
@@ -56,8 +56,8 @@
 							(Lsyl hx (iand ,(up 4) (iand anlr (iand ,(pth 'anr 'anr 'anl 'anl) ,rest)))))))))
 				`(Lmpd (Lsyl (bi1i (!! abj_codeIs e q z)) ,(pth 'h0 'anr 'anr)) (impd (exp (!! opsElim e (!! opsElim q (!! opsElim z (exp
 					,(mp* 'abl_doesOn does `(iand (iand ,set anlr) (iand (iand ,(own 'anr 'anl 'anr) (La1i ,(cadr (num 2)))) ,(pth 'anr 'anr 'anr)))))))))))))
-		(theorem F abj_goSure ((N X P R K class) (c set) (bound a set)) #"abl_go N X P R K /\ c = elf_state P R K -> abl_sure (elf_regStep N) X c"
-			`(!! opsUse a (La1i xSetS) (mpbid (Lsyl abl_sureC anr) (Lmpd ,(tr 'anr (pth 'anl 'anr)) (Lsyl (!! eal a) (Lsyl (bi1i (!! abj_goIs a)) ,(pth 'anl 'anl)))))))
+		(theorem F abj_goSure ((N X P R K class) (c set) (bound a set)) #"abl_go N X P R K /\ c = elf_state P R K -> abp_simSure (elf_regStep N) X c"
+			`(!! opsUse a (La1i xSetS) (mpbid (Lsyl ahhSureC (Lsyl (bi1i mSetEq) anr)) (Lmpd ,(tr 'anr (pth 'anl 'anr)) (Lsyl (!! eal a) (Lsyl (bi1i (!! abj_goIs a)) ,(pth 'anl 'anl)))))))
 		(theorem F abj_movCg ((R S J V W class)) #"V = W -> (x_movEffect R S J V <-> x_movEffect R S J W)" '(:steps (by congr)))
 
 		# -- Back at the body
@@ -73,7 +73,7 @@
 				"((bl_place (sx_arg1 P) x = sx_pReg d /\\ abj_lost (sx_arg1 P) x r) /\\ "
 				"((pNat i /\\ p = x_addr i) /\\ abl_code V Ls (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) d sx_Z sx_Nil) j P i u2))))) /\\ "
 				"((abl_back (x_len V) V p r k c s m n /\\ x_word (x_reg s x_rax)) /\\ b = yb_state n (yb_set g (natv x) (pr (yb_bv u40) (x_reg s x_rax))) (sxd_term j)) -> "
-				"abl_ahead (elf_regStep (x_len V)) " step " " rel " c b")
+				"abp_simAhead (elf_regStep (x_len V)) " step " " rel " c b")
 			(let* ((site (pth 'anl 'anr)) (world (pth 'anl 'anl 'anl 'anr)) (x-set (pth 'anl 'anl 'anr)) (name (pth site 'anl 'anl)) (it (pth site 'anr 'anr 'anl))
 					(fits (pth site 'anl 'anr)) (typed `(Lsyl abj_fitsE ,fits)) (regs-ok (pth typed 'anr 'anr)) (regs `(Lsyl anl (Lsyl anl (Lsyl (bi1i abl_regsParts) ,regs-ok))))
 					(back `(Lsyl abj_backE ,(pth 'anr 'anl 'anl))) (mem (pth back 'anr 'anr 'anl)) (word (pth 'anr 'anl 'anr))

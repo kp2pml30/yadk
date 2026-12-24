@@ -31,14 +31,14 @@
 		(define set3 '(xSetP xSetS (xSetP xSetS xSetS)))
 		(define set0 '(xSetN pZeroNat))
 
-		(def F abl_go ((N X P R K class) (dummy a set)) wff #"A. a (a = elf_state P R K -> abl_sure (elf_regStep N) X a)")
-		(theorem F abl_goAt ((N X class) (p r k set) (bound a set)) #"a = elf_state p r k /\ abl_go N X p r k -> abl_sure (elf_regStep N) X a"
+		(def F abl_go ((N X P R K class) (dummy a set)) wff #"A. a (a = elf_state P R K -> abp_simSure (elf_regStep N) X a)")
+		(theorem F abl_goAt ((N X class) (p r k set) (bound a set)) #"a = elf_state p r k /\ abl_go N X p r k -> abp_simSure (elf_regStep N) X a"
 			'(Lmpd anl (Lsyl (!! eal a) anr)))
 		(theorem F pub abl_goNow ((N X class) (p r k set)) #"elf_state p r k e. X -> abl_go N X p r k"
 			`(Lsyl (!! eex x (!! iald a (exp (Lsyl abl_sureNow (mpbird (Lsyl xClel (Lsyl (bi1i mSetEq) (mEqTrd anr (opsSym ,(pth 'anl 'anl))))) ,(pth 'anl 'anr))))))
 				(bi1i (!! df_clel x))))
 		(theorem F pub abl_goVia ((G wff) (N X Y class) (p r k set) (bound c set) (ha #"G -> abl_go N Y p r k")
-				(hc #"G /\ c ec. Y -> abl_sure (elf_regStep N) X c"))
+				(hc #"G /\ c ec. Y -> abp_simSure (elf_regStep N) X c"))
 			#"G -> abl_go N X p r k"
 			`(!! iald a (exp (!! abl_sureVia c (Lsyl (!! abl_goAt a) (iand anr (Lsyl ha anl))) (Lsyl hc (iand ,(pth 'anl 'anl) anr))))))
 
@@ -94,12 +94,12 @@
 				anl))))
 		(theorem F abl_goHas ((N V class) (a p r k set) (bound w q s m set))
 			#"(xSet V /\ elf_image k N = V) /\ a = elf_state p r k -> E. q E. s E. m (cpu_reg V p r k q s m /\ elf_image m N = V) -> E. w pr a w e. elf_regStep N"
-			`(Lcom12 ,(binds 'eex '(q s m) `(Lcom12 (exp (!! xPut w (xSetP ,set0 ,set3) (mpbird (Lsyl abl_elL (Lsyl congr_pr (iand ,(pth 'anl 'anl 'anr) anr)))
+			`(Lcom12 ,(binds 'eex '(q s m) `(Lcom12 (exp (!! xPut w (xSetP ,set0 ,set3) (mpbird (Lsyl ylElL (Lsyl congr_pr (iand ,(pth 'anl 'anl 'anr) anr)))
 				(Lsyl (Lmpd ,(pth 'anr 'anr) (Lmpd ,(pth 'anr 'anl) (Lmpd ,(pth 'anl 'anl 'anr) (Lsyl abl_newGo ,(pth 'anl 'anl 'anl))))) anl))))))))
 		(theorem F abl_goBack ((N V Q T M class) (a p r k e d set) (bound q s m set))
 			#"((elf_image k N = V /\ cpu_reg V p r k Q T M) /\ a = elf_state p r k) /\ pr a (pr e d) e. elf_regStep N -> E. q E. s E. m ((e = mz /\ d = elf_state q s m) /\ (cpu_reg V p r k q s m /\ elf_image m N = V))"
 			`(!! opsUse u (La1i (xSetP xSetS xSetS)) (Lmpd
-				(Lmpd (mpbid (Lsyl abl_elL (Lsyl congr_pr (iand ,(pth 'anl 'anl 'anr) (opsSym anr)))) ,(pth 'anl 'anr))
+				(Lmpd (mpbid (Lsyl ylElL (Lsyl congr_pr (iand ,(pth 'anl 'anl 'anr) (opsSym anr)))) ,(pth 'anl 'anr))
 					(Lsyl (!! abl_newOnly q s m) ,(pth 'anl 'anl 'anl)))
 				,(binds 'eximd '(q s m) `(exp (iand (xInjD xSetS xSetS ,set0 ,set3 (mEqTrd (opsSym ,(pth 'anl 'anr)) ,(pth 'anr 'anl))) ,(pth 'anr 'anr)))))))
 		(theorem F pub abl_goStep ((G wff) (N X V class) (p r k set) (bound q s m q2 s2 m2 set) (hv #"G -> xSet V") (hi #"G -> elf_image k N = V")

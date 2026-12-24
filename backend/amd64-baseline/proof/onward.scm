@@ -39,18 +39,15 @@
 
 		# -- Silent runs with 1 step more in front
 
-		(theorem F abl_silentEdge ((S class) (b r set)) "iterEdge b r (abp_simSilent S) <-> pr b (pr mz r) e. S"
-			`(!! relationAt x y (exp (Lsyl abl_elL (sylc xPairEq (Lsyl (bi2i mSetEq) anl) (Lsyl xEq2 (Lsyl (bi2i mSetEq) anr)))))))
-		(theorem F abl_silentRuns ((S class) (b q set)) "abp_simSilentRun S b q <-> abl_runs (abp_simSilent S) b q" 'biid)
+		(theorem F abl_silentRuns ((S class) (b q set)) "abp_simSilentRun S b q <-> io_chain b (abp_simSilent S) q" 'biid)
 		(theorem F abl_silentMore ((S class) (b r q set)) #"pr b (pr mz r) e. S /\ abp_simSilentRun S r q -> abp_simSilentRun S b q"
-			`(Lsyl (bi2i abl_silentRuns) (Lsyl abl_runsTrans (iand (Lsyl abl_snoc (iand (La1i (ax_mp mEqId abl_runs0)) (Lsyl (bi2i abl_silentEdge) anl)))
-				(Lsyl (bi1i abl_silentRuns) anr)))))
+			`(Lsyl (bi2i abl_silentRuns) (Lsyl ylCons (iand (Lsyl (bi2i ahhSilentAt) anl) (Lsyl (bi1i abl_silentRuns) anr)))))
 
 		# -- What the induction says of a body, at 1 state of the bottom
 
 		(define step "(yb_step (sxd_prog B) L)")
 		(define rel "(abl_rel (x_len V) V B L Ls)")
-		(define (there m g j b q) (s "E. " q " (abp_simSilentRun " step " " b " " q " /\\ (run_ub " step " " q " \\/ abl_onBody (x_len V) (abl_to " rel " " q ") V B Ls " m " " g " " j "))"))
+		(define (there m g j b q) (s "E. " q " (abp_simSilentRun " step " " b " " q " /\\ (run_ub " step " " q " \\/ abl_onBody (x_len V) (abp_simTo " rel " " q ") V B Ls " m " " g " " j "))"))
 		(def F abl_goesOn ((V B L Ls M G J class) (b set) (dummy q set)) wff (there "M" "G" "J" "b" "q"))
 		(theorem F abl_goesOnIs ((V B L Ls M G J class) (b set) (bound q set)) (s "abl_goesOn V B L Ls M G J b <-> " (there "M" "G" "J" "b" "q")) 'biid)
 		(theorem F abl_bodyThere ((V B L Ls J class) (bound m g b set))
@@ -65,7 +62,7 @@
 					(Lmpd ,(tr 'anr (pth (up 3) 'anr 'anr) (sym `(Lsyl abj_stateCg (iand (iand ,same ,(at 3 2)) ,(at 3 1)))))
 						(Lsyl (!! eal c) (Lsyl (!! eal g) (Lsyl (!! eal n) (Lsyl (bi1i (!! abl_bodyThere n g c)) ,(pth (up 3) 'anl)))))))))))
 		(theorem F abl_waitCg ((S N R V B Ls M G J class) (a b set))
-			#"a = b -> ((run_ub S a \/ abl_onBody N (abl_to R a) V B Ls M G J) <-> (run_ub S b \/ abl_onBody N (abl_to R b) V B Ls M G J))" '(:steps (by congr)))
+			#"a = b -> ((run_ub S a \/ abl_onBody N (abp_simTo R a) V B Ls M G J) <-> (run_ub S b \/ abl_onBody N (abp_simTo R b) V B Ls M G J))" '(:steps (by congr)))
 		(theorem F abl_notSome ((bound x set) (a (wff x))) "~(E. x a) -> A. x ~a" 'dne)
 		(theorem F abl_nobody ((N X V B Ls M G J class) (bound i r k set)) "~(E. i E. r E. k abl_atBody N V B Ls M G J i r k) -> abl_onBody N X V B Ls M G J"
 			'(Lsyl (bi2i (!! abl_onBodyIs i r k)) (Lsyl (!! alimi i (Lsyl (!! alimi r (Lsyl (!! alimi k absurd) (!! abl_notSome k))) (!! abl_notSome r))) (!! abl_notSome i))))
@@ -77,7 +74,7 @@
 					(stuck '(Lsyl (!! abj_ubI p) (iand (Lsyl abj_someState (Lsyl anr anl)) anr))))
 				`(Lsyl (bi2i (!! abl_bodyThere m g b)) (!! iald m (!! iald g (!! iald b (exp (casesda (casesda h ,(here `(orrd ,nobody))) ,(here `(orld ,stuck))))))))))
 		(theorem F pub abl_onward ((H wff) (V B L Ls J K G D class) (m b n c set) (bound q i r k set)
-				(h #"H /\ abl_onBody (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) q) V B Ls n D K -> abl_atBody (x_len V) V B Ls m G J i r k -> abl_go (x_len V) (abl_to (abl_rel (x_len V) V B L Ls) q) (x_addr i) r k"))
+				(h #"H /\ abl_onBody (x_len V) (abp_simTo (abl_rel (x_len V) V B L Ls) q) V B Ls n D K -> abl_atBody (x_len V) V B Ls m G J i r k -> abl_go (x_len V) (abp_simTo (abl_rel (x_len V) V B L Ls) q) (x_addr i) r k"))
 			(s "H /\\ ((abl_bodyOk (x_len V) V B L Ls K /\\ (xSet D /\\ c = yb_state n D (sxd_term K))) /\\ pr b (pr mz c) e. " step ") -> abl_goesOn V B L Ls m G J b")
 			`(Lsyl (bi2i (!! abl_goesOnIs q)) (Lmpd (Lsyl (bi1i (!! abl_goesOnIs q)) (Lsyl (!! abl_bodyAt o g d e) ,(pth 'anr 'anl))) (!! eximd q (exp (iand
 				(Lsyl abl_silentMore (iand ,(pth 'anl 'anr 'anr) ,(pth 'anr 'anl)))

@@ -114,7 +114,7 @@
 		(theorem F abj_startRun ((V B L Ls class) (a b h r j set) (bound k p q m q1 i1 r1 k1 c e f u y t v n set))
 			(s "(((abl_bodiesOk V B L Ls /\\ sx_isBTerm (sx_arg2 h)) /\\ (((xSet V /\\ elf_file V) /\\ abp_kPro V elf_entry) /\\ sx_arg1 h = sx_Nil)) /\\ "
 				"(((pNat j /\\ x_addr j = " (tb first) ") /\\ " (code "h" "j") ") /\\ (x_state V elf_entry r /\\ a = elf_state elf_entry r (elf_memory V)))) /\\ "
-				"b = yb_state mz mz (sxd_term (sx_arg2 h)) -> abl_ahead (elf_regStep (x_len V)) " step " " rel " a b")
+				"b = yb_state mz mz (sxd_term (sx_arg2 h)) -> abp_simAhead (elf_regStep (x_len V)) " step " " rel " a b")
 			(let* ((g (up 4)) (k-is (at 4 1)) (p-is (at 4 2)) (q-is (at 4 3)) (m-is (at 4 4))
 					(file (pth 'anl 'anl 'anr 'anl 'anl)) (none (pth 'anl 'anl 'anr 'anr)) (site (pth 'anl 'anr 'anl)) (from (pth 'anl 'anr 'anr))
 					(fits `(Lsyl abj_fitsE ,(pth site 'anr 'anr))) (regs `(Lsyl anl (Lsyl anl (Lsyl (bi1i abl_regsParts) ,(pth fits 'anr 'anr)))))
@@ -142,7 +142,7 @@
 		(theorem F pub abj_start ((V B L Ls class) (a h set) (bound b r j k set))
 			(s "((abl_bodiesOk V B L Ls /\\ (sx_isList sxt_BBlock B /\\ abl_placedOk V B L Ls)) /\\ "
 				"(((xSet V /\\ elf_file V) /\\ abp_kPro V elf_entry) /\\ ((pr mz h e. sxd_elems B /\\ sx_arg1 h = sx_Nil) /\\ pr mz " (tb first) " e. L))) /\\ "
-				"a ec. elf_start V -> E. b (b ec. yb_start (sxd_prog B) /\\ abl_ahead (elf_regStep (x_len V)) " step " " rel " a b)")
+				"a ec. elf_start V -> E. b (b ec. yb_start (sxd_prog B) /\\ abp_simAhead (elf_regStep (x_len V)) " step " " rel " a b)")
 			(let* ((g (up 3)) (own (λ steps `(Lsyl ,(apply pth steps) ,g))) (blocks (own 'anl 'anl 'anr 'anl)) (block (own 'anl 'anr 'anr 'anl)) (term '(ax_mp sxd_trSet Lid)))
 				`(Lmpd (Lsyl (bi1i (!! abp_topStartAt r)) anr) (!! opsElim r (exp
 					(Lmpd (Lsyl (Lsyl (!! abj_firstAt n u j z i w) (iand ,(pth 'anl 'anr 'anr) (iand ,(pth 'anr 'anr 'anl 'anl) ,(pth 'anr 'anr 'anr)))) (Lsyl anl anl)) (!! opsElim j (exp

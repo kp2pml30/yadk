@@ -2,10 +2,10 @@ import "old.mm0";
 import "../../amd64-bootstrap/proof/exist.mm0";
 import "sure.mm0";
 --| From position `P` with registers `R` and memory `K`, the process of a file of `N` octets is sure to come to `X`
-def abl_go (N X P R K: class) (.a: set): wff = $ A. a (a = elf_state P R K -> abl_sure (elf_regStep N) X a) $;
+def abl_go (N X P R K: class) (.a: set): wff = $ A. a (a = elf_state P R K -> abp_simSure (elf_regStep N) X a) $;
 theorem abl_goNow (N X: class) (p r k: set): $ elf_state p r k e. X -> abl_go N X p r k $;
 theorem abl_goVia (G: wff) (N X Y: class) (p r k: set) {c: set} (ha: $ G -> abl_go N Y p r k $)
-  (hc: $ G /\ c ec. Y -> abl_sure (elf_regStep N) X c $): $ G -> abl_go N X p r k $;
+  (hc: $ G /\ c ec. Y -> abp_simSure (elf_regStep N) X c $): $ G -> abl_go N X p r k $;
 --| At an instruction of `cpu_reg` the process has the steps of `cpu_reg` and no other
 theorem abl_newGo (N V: class) (p r k q s m: set): $ xSet V -> elf_image k N = V -> cpu_reg V p r k q s m ->
   elf_image m N = V -> pr (elf_state p r k) (pr mz (elf_state q s m)) e. elf_regStep N $;

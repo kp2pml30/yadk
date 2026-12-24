@@ -13,31 +13,29 @@
 		(define (sets p) `(Lsyl (bi1i mSetEq) ,p))
 		(define (case-ex x body) `(Lcom12 (!! eex ,x (Lcom12 (exp ,body)))))
 
-		(def F abl_ahead ((S1 S2 R class) (a b set) (dummy q set)) wff
-			#"E. q (abp_simSilentRun S2 b q /\ (abl_sure S1 (abl_to R q) a \/ run_ub S2 q))")
 		(theorem F abl_silentC ((S class) (b d q set)) #"d = b -> (abp_simSilentRun S d q <-> abp_simSilentRun S b q)"
 			`(!! exeqd n (Lsyl foldInit ,(sets 'Lid))))
 		(theorem F abl_silentEnd ((S class) (b d q set)) #"d = q -> (abp_simSilentRun S b d <-> abp_simSilentRun S b q)"
 			`(!! exeqd n (Lsyl foldR ,(sets 'Lid))))
-		(theorem F abl_aheadC((S1 S2 R class) (a b x y set)) #"x = a /\ y = b -> (abl_ahead S1 S2 R x y <-> abl_ahead S1 S2 R a b)"
-			'(!! exeqd q (aneqd (Lsyl abl_silentC anr) (oreqd (Lsyl abl_sureC anl) (La1i Lbiid)))))
-		(def F local abl_behind ((S1 S2 R class) (dummy a b set)) class #"relationClass a b (abl_ahead S1 S2 R a b)")
-		(theorem F abl_behindE ((S1 S2 R class) (a b set)) #"pr a b e. abl_behind S1 S2 R -> abl_ahead S1 S2 R a b"
+		(theorem F abl_aheadC((S1 S2 R class) (a b x y set)) #"x = a /\ y = b -> (abp_simAhead S1 S2 R x y <-> abp_simAhead S1 S2 R a b)"
+			'(!! exeqd q (aneqd (Lsyl abl_silentC anr) (oreqd (Lsyl ahhSureC (Lsyl (bi1i mSetEq) anl)) (La1i Lbiid)))))
+		(def F local abl_behind ((S1 S2 R class) (dummy a b set)) class #"relationClass a b (abp_simAhead S1 S2 R a b)")
+		(theorem F abl_behindE ((S1 S2 R class) (a b set)) #"pr a b e. abl_behind S1 S2 R -> abp_simAhead S1 S2 R a b"
 			`(Lsyl (!! eex x (!! eex y (mpbid (Lsyl abl_aheadC anl) anr))) (!! xRelE x y xSetS xSetS)))
-		(theorem F abl_behindI ((S1 S2 R class) (a b set)) #"abl_ahead S1 S2 R a b -> pr a b e. abl_behind S1 S2 R"
+		(theorem F abl_behindI ((S1 S2 R class) (a b set)) #"abp_simAhead S1 S2 R a b -> pr a b e. abl_behind S1 S2 R"
 			`(!! opsUse x (La1i xSetS) (!! opsUse y (La1i xSetS) (Lsyl (!! xRelI x y xSetS xSetS) (Lsyl (!! iex x) (Lsyl (!! iex y)
 				(iand (iand anlr anr) (mpbird (Lsyl abl_aheadC (iand anlr anr)) anll))))))))
-		(theorem F pub abl_aheadHere ((S1 S2 R class) (a b set)) #"abl_sure S1 (abl_to R b) a -> abl_ahead S1 S2 R a b"
+		(theorem F pub abl_aheadHere ((S1 S2 R class) (a b set)) #"abp_simSure S1 (abp_simTo R b) a -> abp_simAhead S1 S2 R a b"
 			`(!! xPut q xSetS (iand (Lsyl abp_simSilent0 anr) (orld (Lsyl abl_move (iand (iand ,same anr) anl))))))
 
 		# v is the state of S2 to which `a` is related, and b the one to whose instruction S1 is sure to come
 		(theorem F pub abl_aheadRefines ((G wff) (I1 S1 I2 S2 R class) (bound a b c d e set)
 				(st #"G -> E. b b ec. I2 -> E. a a ec. I1")
-				(hi #"G -> a ec. I1 -> E. b (b ec. I2 /\ abl_ahead S1 S2 R a b)")
+				(hi #"G -> a ec. I1 -> E. b (b ec. I2 /\ abp_simAhead S1 S2 R a b)")
 				(hu #"G -> pr a b e. R -> run_ub S1 a -> run_ub S2 b")
-				(hs #"G -> pr a b e. R -> pr a (pr e c) e. S1 -> E. d (pr b (pr e d) e. S2 /\ abl_ahead S1 S2 R c d) \/ run_ub S2 b"))
+				(hs #"G -> pr a b e. R -> pr a (pr e c) e. S1 -> E. d (pr b (pr e d) e. S2 /\ abp_simAhead S1 S2 R c d) \/ run_ub S2 b"))
 			#"G -> refines (traces I1 S1) (traces I2 S2)"
-			(let* ((rel (λ (p) `(Lsyl (bi1i abl_toAt) ,p)))
+			(let* ((rel (λ (p) `(Lsyl (bi1i ahhToAt) ,p)))
 					# at u = b, by the run to b, what holds there
 					(here (λ (run p) `(!! xPut u xSetS (iand (mpbird (Lsyl abl_silentEnd anr) (Lsyl ,run anl)) ,p))))
 					(stuck (λ (p) `(mpbird (Lsyl abpS_ubCong anr) (Lsyl ,p anl)))) (behind (λ (d) `(Lsyl abl_behindE (Lsyl anr ,(up d)))))
