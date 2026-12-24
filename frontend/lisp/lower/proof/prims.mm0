@@ -1,0 +1,6 @@
+import "joined.mm0";
+import "primitive.mm0";
+--| Every call of a primitive does only what the dialect may do
+theorem lz_primsHold (U I T P Y C L O D: class):
+  $ (lz_ready U I T P Y C L (ll_step lp_table O D) /\ (lz_texts U I T P Y C L (ll_step lp_table O D) /\
+      lz_lists U I T P Y C L (ll_step lp_table O D))) /\ lz_linked Y C L -> lz_prims U I T P Y C L $;
