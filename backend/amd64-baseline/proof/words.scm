@@ -97,7 +97,7 @@
 				`(Lmpd (Lsyl anl (Lsyl anl anl)) (!! abs_lfExl r (exp (mpbird (Lsyl abg_ltL ,(tr (sym (in 'anr)) `(Lsyl natvEq (Lsyl bl_addressEq ,(pth 'anr 'anl 'anr))) `(Lsyl abg_addressIs (iand ,r ,r32)))) ,low))))))
 		(theorem F abg_rise ((B I H M Q X Y J G N R U V class))
 			#"(abg_site B I H M Q X Y /\ abg_site B J G N R U V) /\ paLT I J -> paLT (natv Q) (natv R)"
-			(let* ((one (λ (t) `(Lsyl ,(of-site t) (Lsyl anl anl)))) (two (λ (t) `(Lsyl ,(of-site t) (Lsyl anr anl)))) (m (one (fst at-m))) (n (two (fst at-m)))
+			(let* ((one (λ (t) `(Lsyl ,(of-site t) (Lsyl anl anl)))) (two (λ (t) `(Lsyl ,(of-site t) (Lsyl anr anl)))) (m (one (fst at-m)))
 					(lower `(mpbird (Lsyl abg_ltEq (iand ,(one (snd at-m)) ,(two (snd at-m)))) anr)))
 				`(Lmpd (Lmpd (iand ,m ,lower) (Lsyl abg_risesAt (iand (Lsyl ,(pth 'anr 'anr 'anl 'anl 'anr) (Lsyl anr anl)) ,(set-of m))))
 					(eord (exp (sylc absurd (Lsyl abg_notUnder (Lsyl natvNat (Lsyl ,m anl))) (mpbid (Lsyl ordLtCongR (La1i natv_Z)) anr)))
