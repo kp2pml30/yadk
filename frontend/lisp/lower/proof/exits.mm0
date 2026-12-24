@@ -11,6 +11,8 @@ theorem lz_exitsWith (M E W: class) (s g h: set) (hE: $ xSet E $) (hW: $ xSet W 
   $ pr s (pr E mz) e. M /\ lk_event E g (pr (linux_amd64_exitEvent W) h) -> lz_exits (lz_callStep lz_linuxCalls M) (pr s (pr g h)) W $;
 theorem lz_exitsOk (M: class) (s g: set): $ pr s (pr lm_ok mz) e. M -> lz_exits (lz_callStep lz_linuxCalls M) (pr s (pr g g)) mz $;
 theorem lz_exitsStop (M: class) (s g: set): $ lz_mayStop M s -> lz_exits (lz_callStep lz_linuxCalls M) (pr s (pr g g)) u2 $;
---| `ref_new` without memory, on Linux
+--| `ref_new` without memory, on Linux: the body of `no-memory`, and the jump to it
+theorem lz_stopGoes (U I P Y C L H M G W: class) (s: set):
+  $ lz_mayStop W s -> lz_goes U I (lz_callStep lz_linuxCalls W) P Y C L H M G lzb_1 s $;
 theorem lz_gives (U I P Y C L H M G W: class) (s: set):
   $ lz_hasRuntime P /\ lz_mayStop W s -> lz_goes U I (lz_callStep lz_linuxCalls W) P Y C L H M G (yb_jump u1 (sxd_from1 mz)) s $;

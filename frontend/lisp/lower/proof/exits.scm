@@ -67,6 +67,9 @@
 			`(Lsyl (lz_exitsWith ,(pS (num 0) (num 0)) ,(num 0) (xPairNe ,(num 0))) (iand Lid (La1i lzOkIs))))
 		(theorem F pub lz_exitsStop ((M class) (s g set)) #"lz_mayStop M s -> lz_exits (lz_callStep lz_linuxCalls M) (pr s (pr g g)) u2"
 			`(Lsyl (lz_exitsWith ,(pS (num 4) (num 0)) ,(num 2) (xPairNe ,(num 4))) (iand Lid (La1i lz_gaveUp))))
+		(theorem F pub lz_stopGoes ((U I P Y C L H M G W class) (s set))
+			#"lz_mayStop W s -> lz_goes U I (lz_callStep lz_linuxCalls W) P Y C L H M G lzb_1 s"
+			'(!! iald g (Lsyl (!! lzGiveUp d) lz_exitsStop)))
 		(theorem F pub lz_gives ((U I P Y C L H M G W class) (s set))
 			#"lz_hasRuntime P /\ lz_mayStop W s -> lz_goes U I (lz_callStep lz_linuxCalls W) P Y C L H M G (yb_jump u1 (sxd_from1 mz)) s"
 			'(!! iald g (Lsyl lz_noMemory (iand anl (Lsyl lz_exitsStop anr)))))
