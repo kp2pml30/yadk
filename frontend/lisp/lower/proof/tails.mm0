@@ -1,4 +1,4 @@
-import "listed.mm0";
+import "octet-list.mm0";
 --| `T` is what is left of the list `V` after `N` octets: the octets of `T` make `V` one of octets, and it is none if `T` is not
 def lz_rest (T V N: class) (.y .m .z: set): wff = $ A. y A. m (lp_octets T y /\ bytes_seq y m -> E. z (lp_octets V z /\ bytes_seq z (pAdd N m))) /\
   (E. z lp_octets V z -> E. y lp_octets T y) $;

@@ -1,5 +1,5 @@
 # The lists of octets
-(define-library (frontend lisp lower proof listed)
+(define-library (frontend lisp lower proof octet-list)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
@@ -8,7 +8,7 @@
 		(prefix (only (frontend lisp source one-octets) F) frontend/lisp/source/one-octets:))
 	(export F)
 	(begin
-		(define F (unit "frontend/lisp/lower/proof/listed"))
+		(define F (unit "frontend/lisp/lower/proof/octet-list"))
 		(import-unit F frontend/lisp/lower/proof/rests:F)
 		(import-unit F frontend/lisp/source/one-octets:F)
 		(define V 'xSetS)
@@ -27,11 +27,11 @@
 					`(iand (iand (Lsyl smMem (iand ,(at 3 1) ,(at 3 3))) ,(fst (up 3))) ,(at 3 2)))))))))))))
 		(theorem F pub lz_octetsCons ((bound b l s set)) (str "word_below word_mod8 b /\\ lp_octets l s -> " octets) (named '(!! lzListedCons b l s)))
 		(theorem F lzListedNo ((t r x set)) #"x = pr t r /\ x = pr lm_nil bytes_empty -> t = lm_nil /\ r = bytes_empty" '(:steps (by decide)))
-		(theorem F lzPairParts ((t r a c set)) #"pr t r = pr a c -> t = a /\ r = c" '(:steps (by decide)))
+		(theorem F lzPrParts ((t r a c set)) #"pr t r = pr a c -> t = a /\ r = c" '(:steps (by decide)))
 		(theorem F lzListedIs ((t r x b set) (bound l s a c set))
 			#"(x = pr t r /\ x = pr (lm_pair (lp_nat b) l) (seq_cons b s)) /\ lp_octets l s -> t = lm_pair (lp_nat b) l /\ r = seq_cons b s"
 			`(!! opsUse a ,pair-set (!! opsUse c (Lsyl ,cons-set anl)
-				,(note `(Lsyl lzPairParts (mEqTrd (opsSym ,(pth (up 2) 'anl 'anl)) ,(to (pth (up 2) 'anl 'anr) (cong2 (at 2 1) (at 2 2)))))
+				,(note `(Lsyl lzPrParts (mEqTrd (opsSym ,(pth (up 2) 'anl 'anl)) ,(to (pth (up 2) 'anl 'anr) (cong2 (at 2 1) (at 2 2)))))
 					`(iand (mEqTrd ,(fst 'anr) ,(at 3 1)) (mEqTrd ,(snd 'anr) ,(at 3 2)))))))
 		(define by-first
 			#"lp_octets t r -> t = lm_nil /\ r = bytes_empty \/ E. b E. l E. s ((lp_octets l s /\ word_below word_mod8 b) /\ (t = lm_pair (lp_nat b) l /\ r = seq_cons b s))")
@@ -60,5 +60,5 @@
 					(exp (Lsyl (!! lzSeqsAt p k m ,nil) (iand (iand anr (La1i ,(num 0))) (La1i (ax_mp bytes_emptySeq x_seqView)))))
 					,(case-ex '(b l s) `(Lmpd (Lsyl lzSeqOneMore (iand ,(pth 'anr 'anl 'anr) (Lsyl (!! lzSeqsOf p v k m) (sylc (!! sxuSub z) ,(pth (up 1) 'anl) ,(pth 'anr 'anl 'anl)))))
 						(exp (Lsyl (!! lzSeqsAt p k m ,(pS (num 2) (pS (pS (num 8) V) V))) (iand (iand ,(pth (up 1) 'anr 'anr) ,(snd 'anr)) ,(fst 'anr)))))))))))))
-		(theorem F pub lz_octetsSeq ((t r set)) #"lp_octets t r -> x_seq r" (named 'lzListedSeq))
+		(theorem F pub lz_listedSeq ((t r set)) #"lp_octets t r -> x_seq r" (named 'lzListedSeq))
 ))

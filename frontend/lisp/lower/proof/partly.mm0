@@ -16,5 +16,6 @@ theorem lz_partlyNext (P H J M G A B C N D: class) (c o: set) {i: set} (hA: $ xS
   E. i (skv_op P (yo_writeOctets u1 A B C) J M G mz i M /\ lz_partly H i N (io_cat D (bytes_one c)) o) $;
 --| It is in order at any time, and the value of its octets once it has all
 theorem lz_partlyStore (H G N D: class) (o: set): $ lz_partly H G N D o -> (lz_storeOnce G /\ lz_storeOk G) /\ lz_grows H G $;
-theorem lz_partlyWhole (Y C H G N D: class) (o: set) (hN: $ xSet N $) (hD: $ xSet D $):
+theorem lz_partlySeq (H G N D: class) (o: set): $ lz_partly H G N D o -> x_seq D $;
+theorem lz_partlyWhole(Y C H G N D: class) (o: set) (hN: $ xSet N $) (hD: $ xSet D $):
   $ (lz_partly H G N D o /\ paLT N u8000000) /\ bytes_seq D N -> lz_rep Y C G (yo_ofObj o) (lp_bytes D) $;

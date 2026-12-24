@@ -88,7 +88,7 @@
 		(theorem F lzIndexIs ((V W Q class) (k set) (bound n set)) (str "(lz_number V W" at-q ") /\\ V = lp_nat k -> k = Q")
 			(uses '(n) `(Lsyl (!! lzNumberE n) ,(fst 'anl))
 				(split (snd 'anr)
-					`(mEqTrd (opsSym (Lsyl lzNatSame (iand ,(fst 'anr) ,(snd (up 2)))))
+					`(mEqTrd (opsSym (Lsyl lzNatOnce (iand ,(fst 'anr) ,(snd (up 2)))))
 						(Lsyl lzTwiceOnce (iand (iand ,(pth (up 1) 'anr 'anl 'anl) ,(pth (up 2) 'anl 'anr 'anl)) (mEqTrd (opsSym ,(snd 'anr)) ,(pth (up 2) 'anl 'anr 'anr)))))
 					`(sylc absurd (La1i ,(ne 0 1)) (Lsyl lzNegNo (iand ,(fst 'anr) ,(snd (up 2))))))))
 
