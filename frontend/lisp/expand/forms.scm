@@ -62,6 +62,9 @@
 		(define (names-of ps) (let ((ps (peel ps))) (cond ((pair? ps) (cons (car ps) (names-of (cdr ps)))) ((null? ps) '()) (else (list ps)))))
 		(define (receiver? l c) (and (pair? (cdr l)) (word? (cadr l) '=> c)))
 
+		(define (ends-with-else? xs c)
+			(if (pair? (cdr xs)) (ends-with-else? (cdr xs) c) (let ((l (peel (car xs)))) (and (pair? l) (word? (car l) 'else c)))))
+
 		# C at the place of D
 		(define (placed-as d c) (context (car d) (cadr c) (cdr (cdr c))))
 		# X at its place without a macro in front: `(FORM . CONTEXT)`
@@ -284,11 +287,18 @@
 								(binding (action (caddr x) d) (list 'lambda (list (out-name (cadr x) inner)) (steps (cdr xs) (placed-as c inner))))))
 						((null? (cdr xs)) (action (car xs) c))
 						(else (binding (action (car xs) c) (with-own '(_) c (lambda (outs d) (list 'lambda outs (steps (cdr xs) d)))))))))
-			# X as a step, which is no action where it gives #f for a test that fails
+			# X as a step, which is no action where it gives #f as nothing is taken
 			(define (action x c)
-				(let* ((r (reveal x c)) (form (form-of (car r) (cdr r))))
-					(if (or (memq form '(when unless)) (and (eq? form 'if) (= (pairs (car r)) 3)))
-						(wrong (cdr r) (str "no action where the test fails, see when-do: " form)) (expand x c))))
+				(let* ((r (reveal x c)) (x1 (car r)) (d (cdr r)) (form (form-of x1 d)))
+					(define (open? clauses) (and (pair? clauses) (not (ends-with-else? clauses d))))
+					(if
+						(case form
+							((when unless) #t)
+							((if) (= (pairs x1) 3))
+							((cond) (open? (cdr x1)))
+							((case) (and (pair? (cdr x1)) (open? (cdr (cdr x1)))))
+							(else #f))
+						(wrong d (str "no action where nothing is taken, see when-do: " form)) (expand x c))))
 			(list scan layers)))
 		(define scan (car knot))
 		(define layers (cadr knot))))

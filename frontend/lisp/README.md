@@ -39,14 +39,14 @@ library is just the first files, and what the last file doesn't need of the othe
 
 A name that a macro puts in is an alias: a name, the number of scopes around the macro, and a number that tells the uses of macros
 apart. It means what it is bound to itself, else what its name means in the scopes around the macro. In the output a variable keeps
-its name, unless a primitive or a variable around it has it; then it is `x~1`, `x~2` and so on.
+its name, unless a primitive or a variable around it has it; then it is `x~1`, `x~2` and so on. Only a local variable of 1 file may have the name of a top definition of a later file, which it can't mean.
 
 ## Where the specification is open
 
 What the expander does today:
 
-- `if` without an else, `cond`, `case`, `when` and `unless` give `#f` when nothing is taken. As that is no action, `when`, `unless` and
-  such an `if` as a step of `do` are errors; the library has the macro `when-do`. A `cond` without an else is not found
+- `if`, `cond` and `case` without an else, `when` and `unless` give `#f` when nothing is taken. As that is no action, each of these is
+  an error as a step of `do`; the library has `when-do`. It is a macro, as a procedure would make the action also where the test fails
 - `()` needs no quote
 - `letrec` binds lambdas only
 - `letrec*`, and definitions in a body, follow the rule of the top level: in the order of the text, lambdas side by side see each

@@ -77,7 +77,7 @@
 		'((#true #false #false 1 2) "(let ((p (make 2 1))) (list (point? p) (point? 5) (point? \"a\") (px p) (py p)))" "(define-record-type point (make y x) point? (x px) (y py))")
 		'((3 4) "(let () (define-record-type r mk #f (x rx) (y ry)) (let ((r (mk 3 4))) (list (rx r) (ry r))))") '((typed r (1)) "(r 1)" "(define-record-type r r r? x)")
 		# actions
-		'((typed bind ((typed pure 1) . procedure)) "(do (<- x (pure 1)) (pure x))") '((typed pure 1) "(do (pure 1))") '((typed op (write #u8(65))) "(write #u8(65))")
+		'((typed bind ((typed pure 1) . procedure)) "(do (<- x (pure 1)) (pure x))") '((typed pure 1) "(do (pure 1))") '((typed pure 1) "(do (cond (#f 1) (else (pure 1))))") '((typed pure 1) "(do (case 5 ((1) 1) (else (pure 1))))") '((typed op (write #u8(65))) "(write #u8(65))")
 		'(1 "(let ((<- 1)) <-)")
 		'(3 "(cond (#f 1) (3) (else 4))") '(() "()") '((-1 0) "(list -1 -0)") '(quote "'quote") '((quote a) "''a") '(#true "(eqv? 2 2)")))
 
