@@ -10,6 +10,8 @@
 		(import-unit F backend/amd64-baseline/proof/moveeqs:F)
 		(define (to name vars op) (list name (append '(E D) vars) '() (list 'bl_to 'E 'D op)))
 		(define (op name vars f . hyps) (list name (cons 'S vars) hyps (list 'bl_op 'S f)))
+		(define k1 '(sx_B1 (sx_Z)))
+		(define k8 '(sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_Z))))))
 		(define goals
 			(list
 				(to 'abl_toIsAdd '(N Y Z) '(sx_bAdd N Y Z))
@@ -22,7 +24,8 @@
 				(to 'abl_toIsTrunc '(N Y) '(sx_bTrunc N Y))
 				(to 'abl_toIsShl '(N K Y) '(sx_bShl N K Y))
 				(to 'abl_toIsLshr '(K Y) '(sx_bLshr K Y))
-				(to 'abl_toIsLoad '(Y K) '(sx_bLoad Y K))
+				(to 'abl_toIsLoad1 '(Y) `(sx_bLoad Y ,k1))
+				(to 'abl_toIsLoad8 '(Y) `(sx_bLoad Y ,k8))
 				(to 'abl_toIsRead '(H P L) '(sx_bRead H P L))
 				(to 'abl_toIsWrite '(H P L) '(sx_bWrite H P L))
 				(to 'abl_toIsMmap '(N) '(sx_bMmap N))
@@ -40,7 +43,8 @@
 				(op 'abl_opRead '(H P L) '(sx_bRead H P L))
 				(op 'abl_opWrite '(H P L) '(sx_bWrite H P L))
 				(op 'abl_opMmap '(N) '(sx_bMmap N))
-				(op 'abl_opStore '(Y K Z) '(sx_bStore Y K Z))
+				(op 'abl_opStore1 '(Y Z) `(sx_bStore Y ,k1 Z))
+				(op 'abl_opStore8 '(Y Z) `(sx_bStore Y ,k8 Z))
 				(op 'abl_opConst '(N K) '(sx_bConst N K))
 				(op 'abl_opAddr '(N) '(sx_bAddr N))
 				(op 'abl_opForget '(Y Z) '(sx_bForget Y Z))))
