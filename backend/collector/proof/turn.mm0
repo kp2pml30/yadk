@@ -1,0 +1,17 @@
+import "envs.mm0";
+--| The map from the ghost to the program. By it what holds from a program to its ghost holds the other way too
+def cgf_turn (A: class) (.o .v: set): class = $ relationClass v o (pr o v e. A) $;
+theorem cgf_turnAt (A: class) (o v: set): $ pr v o e. cgf_turn A <-> pr o v e. A $;
+theorem cgf_valTurn (A: class) (v w: set): $ cgf_val A v w <-> cgf_val (cgf_turn A) w v $;
+theorem cgf_envTurn (A G T: class): $ cgf_env A G T -> cgf_env (cgf_turn A) T G $;
+theorem cgf_slotsTurn (A S T: class): $ cgf_slots A S T <-> cgf_slots (cgf_turn A) T S $;
+--| `cgf_heap` without that the ghost has nothing else: the same for both
+def cgf_in (A H I: class) (.o .v .e: set): wff = $ A. o A. v (pr o v e. A -> E. e pr o e e. H /\ E. e pr v e e. I) $;
+def cgf_to (A H I: class) (.o .v .k .r .b .s .d .t: set): wff = $ A. o A. v A. k A. r A. b A. s A. d
+  (pr o v e. A -> yo_has H o k r b s d -> E. t (cgf_slots A s t /\ yo_has I v k r b t d)) $;
+def cgf_sim (A H I: class): wff = $ (cgf_names A /\ cgf_in A H I) /\ (cgf_to A H I /\ cgf_to (cgf_turn A) I H) $;
+theorem cgf_simTurn (A H I: class): $ cgf_sim A H I -> cgf_sim (cgf_turn A) I H $;
+theorem cgf_simOf (A H I: class): $ cgf_heap A H I -> cgf_sim A H I $;
+def cgf_only (A I: class) (.o .v .e: set): wff = $ A. v A. e (pr v e e. I -> E. o pr o v e. A) $;
+theorem cgf_onlyOf (A H I: class): $ cgf_heap A H I -> cgf_only A I $;
+theorem cgf_heapI (A H I: class): $ cgf_sim A H I /\ cgf_only A I -> cgf_heap A H I $;
