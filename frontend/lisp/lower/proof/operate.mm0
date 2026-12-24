@@ -1,0 +1,18 @@
+import "codes.mm0";
+import "tells.mm0";
+import "carry.mm0";
+--| Each operation of the language takes 1 argument
+theorem lz_operationsOfOne: $ lz_ofOne lp_operations $;
+--| The block `operation` with the name `n` and the argument `u`. It goes on where `write`, `read` and `fail` say, with a new object
+--| for the block `write`, or ends with an error where the dialect has no row
+theorem lz_operate (Q: wff) (U I T P Y C L H M A W: class) (s v c z k n u o m y w: set) {b r j: set}
+  (is: $ Q -> ((lz_ready U I T P Y C L (ll_step A lp_operations W) /\ lz_linked Y C L) /\ (lz_running s v c /\ v = la_op n (lm_one u))) /\
+    (((lz_world U Y C L H M z /\ lz_cont Y C H k c) /\ (lz_rep Y C H o n /\ lz_word H o m)) /\ (lz_rep Y C H y u /\ lz_word H y w)) $)
+  (write: $ Q /\ ((n = ln_write /\ u = lp_bytes b) /\ yo_makes H u2 u8 r j) -> lz_goes U I T P Y C L j M
+    (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj r)) (sxd_cons (pr yo_any y) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz))))) lzb_39 s $)
+  (read: $ Q /\ n = ln_read -> lz_goes U I T P Y C L H M
+    (sxd_from1 (sxd_cons (pr (yb_bv u40) w) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz)))) lzb_44 s $)
+  (fail: $ Q /\ (n = ln_fail /\ lz_tellsText (ll_step A lp_operations W) s u) -> lz_goes U I T P Y C L H M
+    (sxd_from1 (sxd_cons (pr yo_any y) (sxd_cons (pr yo_any z) mz))) lzb_55 s $):
+  $ Q -> lz_goes U I T P Y C L H M
+    (sxd_from1 (sxd_cons (pr (yb_bv u40) m) (sxd_cons (pr yo_any y) (sxd_cons (pr (yb_bv u40) w) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz)))))) lzb_38 s $;
