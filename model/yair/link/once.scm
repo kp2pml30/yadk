@@ -180,7 +180,7 @@
 			(named (wits `((x1 ,S2))
 				(uses '(u1) `(Lsyl (bi1i (!! ylImgAt u1)) (Lsyl ylMem (iand anr anl)))
 					(uses '(c d) `(Lsyl (!! onLastOf u1 x1) (iand ,(snd 'anr) ,(at 2 1)))
-						(ex '(c) `(iand ,(fst (fst 'anr)) (Lsyl onPut (iand ,(snd (fst 'anr)) (Lsyl onDown (iand ,(snd 'anr) ,(fst (at 2 1))))))))))))) 
+						(ex '(c) `(iand ,(fst (fst 'anr)) (Lsyl onPut (iand ,(snd (fst 'anr)) (Lsyl onDown (iand ,(snd 'anr) ,(fst (at 2 1)))))))))))))
 		(theorem F onSub ((T S A class)) #"refines T S /\ A e. T -> A e. S"
 			(named (uses '(x1) '(Lsyl (bi1i (!! df_clel x1)) anr)
 				`(Lsyl (!! ylMemR x1) (iand ,(fst 'anr) (Lmpd ,(snd 'anr) (Lsyl refines_at ,(fst (up 1)))))))))
