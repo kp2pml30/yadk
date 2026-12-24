@@ -3,7 +3,6 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (logic nat peano logic cong) congr-lemmas)
 		(only (model amd64 mem sem) bkM-nat bkM-lt bkM-mul)
 		(backend object proof tac)
 		(only (backend object proof simtac) V mps congr elim)
@@ -17,7 +16,6 @@
 		(define F (unit "backend/collector/proof/send"))
 		(import-unit F backend/collector/proof/room:F)
 		(import-unit F backend/collector/proof/stores:F)
-		(define F (congr-lemmas F '((cgc_inv 14 #t))))
 		(define str string-append)
 		(define inv facts-inv)
 
@@ -205,7 +203,6 @@
 			(str inv " -> " old-word #" -> pNat z /\ (~ paLT z O /\ ~ paLT P (pAdd z u8))")
 			(of-names `((y1 ,V)) `(imp (cgc_inv U L C A I F O P T E X Y S G) (imp ,old-goal (and (pNat z) (and (not (paLT z O)) (not (paLT P (pAdd z (u8))))))))
 				'(!! cgs_off1 y1 r b s d q m k n e j c)))
-		(define F (congr-lemmas F '((cgc_hole 9 #t) (obl_clear 4 #t))))
 		(theorem F cgs_holeNat ((I F X Y M Q R K Z class) (bound v n b s d set)) #"cgc_hole I F X Y M Q R K Z -> (pNat R /\ pNat K) /\ (pNat Q /\ pNat Y)"
 			(named `(!! eex v (!! eex n (!! eex b (!! eex s (!! eex d (Lsyl
 				(iand (iand (Lsyl anr anll) (Lsyl anl (Lsyl anr anl))) obl_regionNat) ,(pth 'anr 'anr 'anl 'anl)))))))))

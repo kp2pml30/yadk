@@ -53,4 +53,5 @@
 		(def F cgc_hole ((I F X Y H Q R K Z class) (dummy v n b s d set)) wff
 			#"E. v E. n E. b E. s E. d ((pr v n e. F /\ cgc_obj I v R b s d) /\ ((cgc_head R b H /\ cgc_round b K) /\ ((obl_region v R K Q Y /\ obl_region n R K X Y) /\ Z = cgc_turned R s)))")
 		(define F (congr-lemmas F '((cgc_fills 2 #t) (cgc_tile 5 #t) (cgc_obj 6 #t) (cgc_head 3 #t) (cgc_turned 2 #f) (cgc_whole 8 #t)
-			(cgc_word 3 #t) (cgc_headAt 3 #t) (cgc_sent 6 #t) (cgc_hole 9 #t) (cgc_inv 14 #t) (cgc_sweep 8 #t) (cgc_copy 10 #t) (obl_clear 4 #t))))))
+			(cgc_word 3 #t) (cgc_headAt 3 #t) (cgc_sent 6 #t) (cgc_hole 9 #t) (cgc_inv 14 #t) (cgc_sweep 8 #t) (cgc_copy 10 #t)
+			(cgc_off 4 #t) (cgc_round 2 #t) (cgc_begun 5 #t) (obl_clear 4 #t))))))
