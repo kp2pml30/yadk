@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# The expander of ../expand: small programs by expand.scm; texts it refuses, each with the line and the reason (refused.txt, where @ is
+# the end of a line); and the programs of programs/ as ELFs, where the tree LOWER has frontend/lisp/lower
+# Usage: expand.sh [YA-ELAB [LOWER]]
+set -euo pipefail
+lisp=${1:-ya-elab}
+cd "$(dirname "$0")/../../.."
+root=$PWD lower=${2:-$PWD}
+dir=$(mktemp -d)
+trap 'rm -rf -- "$dir"' EXIT
+fail() { echo "expand: $*" >&2; exit 1; }
+"$lisp" -I . frontend/lisp/tests/expand.scm
+library=(frontend/lisp/library/list.scm frontend/lisp/library/io.scm)
+expand() { "$lisp" -I . frontend/lisp/expand/main.scm "$@"; }
+
+count=0 wrong=0
+while IFS=$'\t' read -r want text; do
+	printf '%s\n' "${text//@/$'\n'}" >"$dir/refused.scm"
+	if expand "$dir/refused.scm" >"$dir/out" 2>"$dir/err" || [[ $(<"$dir/err") != "error: $dir/refused.scm:${want/: /: }" ]]; then
+		echo "expand: $text gives $(head -c 300 "$dir/err"), not $want" >&2
+		wrong=$((wrong + 1))
+	fi
+	count=$((count + 1))
+done <frontend/lisp/tests/refused.txt
+((wrong == 0)) || fail "$wrong of $count texts are not refused as they should"
+echo "expand: $count texts are refused with their lines: OK"
+
+[[ -d $lower/frontend/lisp/lower ]] || { echo "expand: no frontend/lisp/lower in $lower, so no ELFs"; exit 0; }
+# build NAME: programs/NAME.scm as $dir/NAME
+build() {
+	expand "${library[@]}" "frontend/lisp/tests/programs/$1.scm" >"$dir/$1.core"
+	(cd "$lower" && "$lisp" -I "$root/elab" -I "$root" -I . "$root/frontend/lisp/tests/core-elf.scm" "$dir/$1.core" "$dir/$1")
+	chmod +x "$dir/$1"
+}
+# ends NAME STATUS OUT ERR: with stdin as its input
+ends() {
+	local got=0
+	timeout 60 "$dir/$1" >"$dir/out" 2>"$dir/err" || got=$?
+	[[ $got == "$2" && $(<"$dir/out") == "$3" && $(<"$dir/err") == "$4" ]] ||
+		fail "$1: exit $got, stdout $(head -c 2000 "$dir/out"), stderr $(head -c 300 "$dir/err")"
+}
+build words
+printf 'a bc  d\n\n e' | ends words 0 $'counting\nlines 2, words 4, octets 11' ''
+ends words 1 $'counting\nlines 0, words 0, octets 0' 'error: nothing to count' </dev/null
+read -r l w o < <(wc <frontend/lisp/expand/forms.scm)
+ends words 0 $'counting\n'"lines $l, words $w, octets $o" '' <frontend/lisp/expand/forms.scm
+echo "expand: programs as ELFs: OK"

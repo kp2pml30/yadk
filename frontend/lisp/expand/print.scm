@@ -10,14 +10,13 @@
 		(define (joined strings) (foldr (lambda (s l) (if (equal? l "") s (str s " " l))) "" strings))
 		(define (flat p) (if (string? (cdr p)) (cdr p) (str "(" (joined (map flat (cdr p))) ")")))
 		(define (newline indent) (if (= indent 0) "\n" (str (newline (- indent 1)) "\t")))
-		# the first of a list and those that fit stay on its line
+		# the first of a list stays on its line, with those behind it that fit
 		(define (layout p indent)
 			(if (or (string? (cdr p)) (<= (car p) 100)) (flat p)
-				(let loop ((l (cdr p)) (room 40) (out "("))
+				(let loop ((l (cdr (cdr p))) (room (- 40 (car (cadr p)))) (out (str "(" (layout (cadr p) (+ indent 1)))))
 					(cond
 						((null? l) (str out ")"))
-						((and (or (= room 40) (<= (car (car l)) room)) (<= (car (car l)) 100))
-							(loop (cdr l) (- room (car (car l))) (str out (if (= room 40) "" " ") (flat (car l)))))
+						((<= (car (car l)) room) (loop (cdr l) (- room (car (car l))) (str out " " (flat (car l)))))
 						(else (loop (cdr l) 0 (str out (newline (+ indent 1)) (layout (car l) (+ indent 1)))))))))
 
 		# -- Datums

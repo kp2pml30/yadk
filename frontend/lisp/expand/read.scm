@@ -1,4 +1,4 @@
-# The octets of a file to the list of its datums, as `../source/read.mm0` says. A symbol and a list that is not empty have their place,
+# The octets of a file to the list of its datums, as `../source/read.mm0` says. A symbol and a list have their place,
 # `(FILE . LINE)`; the rest of a list never has one of its own
 (define-library (frontend lisp expand read)
 	(import (owl toplevel))
@@ -8,7 +8,7 @@
 		(define (complain place why) (error (str (car place) ":" (cdr place) ": " why)))
 
 		(define-record-type placed (make-placed place datum) placed? (place placed-place) (datum placed-datum))
-		(define (put-at place x) (if (or (symbol? x) (pair? x)) (make-placed place x) x))
+		(define (put-at place x) (if (or (symbol? x) (pair? x) (null? x)) (make-placed place x) x))
 		# the place of X, or that of what is around it
 		(define (place-of x around) (if (placed? x) (placed-place x) around))
 		(define (peel x) (if (placed? x) (placed-datum x) x))
