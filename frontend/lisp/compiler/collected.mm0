@@ -1,12 +1,8 @@
 import "amd64.mm0";
-import "../../../backend/collector/proof/settings.mm0";
+import "../../../backend/collector/proof/elf.mm0";
 --| Objects that a collector copies, then the backend with registers
 def lcc_collectedElf (.p .o .b: set): class = $ relationClass p o (sx_isList sxt_OBlock p /\ E. b (cg_program cgc_amd64 p = sx_Some b /\ bl_image b = sx_Some o)) $;
-theorem lcc_collectedMakesElf {p b o: set}
-  (h: $ A. p A. b A. o ((sx_isList sxt_OBlock p /\ cg_program cgc_amd64 p = sx_Some b) /\ bl_image b = sx_Some o -> refines (elf_regTraces (sxd_bytes o)) (yo_traces (yod_prog p))) $):
-  $ lcc_makesElf lcc_collectedElf $;
+theorem lcc_collectedMakesElf: $ lcc_makesElf lcc_collectedElf $;
 --| The compiler of the Lisp to ELFs, with the collector
 def lcc_amd64Collected: class = $ lcc_compiler lcc_lowerLinux lcc_collectedElf $;
-theorem lm_amd64CollectedCorrect {p b o: set}
-  (h: $ A. p A. b A. o ((sx_isList sxt_OBlock p /\ cg_program cgc_amd64 p = sx_Some b) /\ bl_image b = sx_Some o -> refines (elf_regTraces (sxd_bytes o)) (yo_traces (yod_prog p))) $):
-  $ lm_correct lcc_amd64Collected $;
+theorem lm_amd64CollectedCorrect: $ lm_correct lcc_amd64Collected $;
