@@ -75,12 +75,12 @@
 
 		# -- What the machine allows
 		(define call #"((x_seq t /\ lk_writes F S t g h) /\ (lk_next S t b n /\ (io_moved n r \/ (r = mz \/ linux_amd64_error r))))")
-		(define row "pr (pr s (pr g h)) (pr (linux_amd64_writeEvent F b r) (pr s (pr g (pr (linux_amd64_writeEvent F b r) h)))) e. lz_callStep M")
-		(def F lz_mayWrite ((M s F S g class) (dummy t h b n r set)) wff (str "A. t A. h A. b A. n A. r (" call " -> " row ")"))
+		(define row "pr (pr s (pr g h)) (pr (linux_amd64_writeEvent F b r) (pr s (pr g (pr (linux_amd64_writeEvent F b r) h)))) e. T")
+		(def F lz_mayWrite ((T s F S g class) (dummy t h b n r set)) wff (str "A. t A. h A. b A. n A. r (" call " -> " row ")"))
 		(define names '(t h b n r))
-		(theorem F lzMayAt ((M F S class) (s g set) (bound t h b n r set)) (str "lz_mayWrite M s F S g -> " call " -> " row) (all-of names 'Lid))
+		(theorem F lzMayAt ((T F S class) (s g set) (bound t h b n r set)) (str "lz_mayWrite T s F S g -> " call " -> " row) (all-of names 'Lid))
 		(define (may-by p) (foldr (λ (x p) `(!! iald ,x ,p)) `(exp ,p) names))
-		(theorem F pub lz_mayWriteSome ((M F S T class) (s g set)) #"io_starts S T /\ lz_mayWrite M s F S g -> lz_mayWrite M s F T g"
+		(theorem F pub lz_mayWriteSome ((T F S U class) (s g set)) #"io_starts S U /\ lz_mayWrite T s F S g -> lz_mayWrite T s F U g"
 			(may-by `(Lmpd
 				(iand (iand ,(pth 'anr 'anl 'anl) (Lsyl lz_writesFrom (iand ,(pth 'anl 'anl) ,(pth 'anr 'anl 'anr))))
 					(iand (Lsyl lzNextFrom (iand ,(pth 'anl 'anl) ,(pth 'anr 'anr 'anl))) ,(pth 'anr 'anr 'anr)))
@@ -115,7 +115,7 @@
 			(wits `((e ,(pS (num 1) (num n) V V)) (i (xSetP ,(pS (num 1) (num n) V V) ,V)))
 				`(mpbid (Lsyl lzMadeC (iand ,(at 2 1) ,(at 2 2))) ,body)))
 		(define did `(iand ,(at 2 1) (mEqTrd ,(at 2 2) (Lsyl xEq1 (opsSym ,(at 2 1))))))
-		(theorem F pub lz_mayWriteOut ((M L class) (bound s c g set)) #"lz_outs M s c /\ bytes_seq c L -> lz_mayWrite M s u1 c g"
+		(theorem F pub lz_mayWriteOut ((M L class) (bound s c g set)) #"lz_outs M s c /\ bytes_seq c L -> lz_mayWrite (lz_callStep M) s u1 c g"
 			(may-by (as-call 1
 				`(Lsyl (!! lz_callWrite s c t b n r g h e i)
 					(iand
@@ -206,7 +206,7 @@
 														(iand (Lsyl lzNextR (iand ,(at 9 4) (iand ,(at 9 5) ,(at 9 6)))) (orld ,(at 9 7)))
 														(mEqTrd ,(at 9 9) (Lsyl xEq1 ,(at 9 8)))))))
 												(Lsyl ioRS (iand (Lsyl ioR0 ,refl) (Lsyl (bi2i (!! ioAddAt v)) (Lsyl (!! iex v) ,(at 9 9))))))))))))))))))
-		(theorem F pub lz_mayWriteErr ((M L class) (bound s c g set)) #"pr s (pr (lm_err c) mz) e. M /\ bytes_seq c L -> lz_mayWrite M s u2 (lk_said c) g"
+		(theorem F pub lz_mayWriteErr ((M L class) (bound s c g set)) #"pr s (pr (lm_err c) mz) e. M /\ bytes_seq c L -> lz_mayWrite (lz_callStep M) s u2 (lk_said c) g"
 			(may-by (as-call 2 (split (pth (up 2) 'anr 'anr 'anr)
 				`(!! opsUse u (Lsyl lzSet (Lsyl ioCatSeq (iand ,(pth (up 3) 'anr 'anl 'anl) (Lsyl ioTakeSeq (iand ,(pth (up 3) 'anr 'anr 'anl 'anr 'anl) anr)))))
 					(Lsyl (!! lzErrSome s c t b n r g h e i u) (iand
