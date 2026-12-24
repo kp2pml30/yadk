@@ -6,6 +6,7 @@
 		(only (logic nat peano logic cong) congr-lemmas)
 		(backend object proof tac)
 		(backend object proof simtac)
+		(backend object proof met)
 		(prefix (only (backend object proof values) F) backend/object/proof/values:)
 		(prefix (only (backend object proof simnew) F) backend/object/proof/simnew:))
 	(export F)
@@ -96,6 +97,7 @@
 		(theorem F pub obl_simsNew ((X U P D Q L class) (r b l c z d set)) #"obl_compiled X U P D Q L -> obl_sims P D Q L (sx_oNew r b l c z d)"
 			(sims `(Lmpd ,(mps '(!! obl_simNew u3) `(iand ,(fst (guard 0)) ,(states-of 0)) (a-is 0) (step 0)) ,(elim '(u3)
 				(mps 'obl_meetsGoes 'anrr `(sylc xElL (Lsyl xEq1 (opsSym ,(b-is 1))) anrl))))))
-		(theorem F pub obl_simsGet ((P D Q L class) (x y i k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oGet y i) k)"
-			(by-goes '(!! obl_simGet d3) (guard 0)))
+		(met-let F obl_simsGet obl_letGet ((P D Q L class) (x y i k set)) "yb_layout P D" "x (sx_oGet y i) k"
+			(met-lets `(Lmpd ,(mps '(!! obl_goesOnGet d3) `(iand ,(guard 0) ,(states-of 0)) `(iand ,(text-of 0) ,(after-ty 0)) (step 0)) ,(elim '(d3)
+				(mps 'obl_metGoes 'anrr '(sylc xElL (Lsyl xEq2 anrl) (Lsyl anr anl)))))))
 		))
