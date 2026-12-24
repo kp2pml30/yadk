@@ -23,8 +23,10 @@
 		(let l (- (state block-count) (state shift)))
 		(wanted (< (state block-count) (state blocks-end)) full)
 		(state! block-count (+ (state block-count) 1))))
+# the words of the list from K on are only paid for
+(macro (all-zero k) (loop zeros ((i k)) (when (< i (item e)) (wanted (= (item-word i) 0) not-zero) (zeros (+ i 1)))))
 # the record has a word for each of the N names besides the K of its list, as they go to the next block
-(macro (a-charge k n) (begin (wanted (>= (item e) k) bad-list) (wanted (>= (- (item e) k) n) bad-list)))
+(macro (a-charge k n) (begin (wanted (>= (item e) k) bad-list) (wanted (= (- (item e) k) n) bad-list) (all-zero k)))
 
 # -- What is pushed; X and Y are free names
 
@@ -102,7 +104,9 @@
 	(jump next (A)))
 # v octets, 8 in each word of the list, whose last one is not full
 (lowering row-octets 2 (A)
-	(begin (a-count (item c)) (a-count (item v)) (wanted (= (item e) (+ (>> (item v) 3) 1)) bad-list) (a-split l))
+	(begin (a-count (item c)) (a-count (item v)) (wanted (= (item e) (+ (>> (item v) 3) 1)) bad-list)
+		(loop octets ((i (mask 3 (item v))) (w (item-word (- (item e) 1)))) (if (= i 0) (wanted (= w 0) not-zero) (octets (- i 1) (>> w 8))))
+		(a-split l))
 	((new-constant 0 (<< (+ (item e) 1) 3) l)
 		(tag (heap-word 5 (item v)) 3 4)
 		(push-long op-put-words (item e) 0 0 0 0 8 (item list) 0)
@@ -124,6 +128,7 @@
 (lowering row-rest 2 (A)
 	(begin
 		(wanted (< (item e) (- names 13)) bad-list)
+		(all-zero 0)
 		(let n (+ (item e) 3))
 		(loop all-any ((i 0)) (when (< i n) (word! types (+ i 2) any-type) (all-any (+ i 1))))
 		(state! wide n))
@@ -139,7 +144,7 @@
 	(jump next (A)))
 # the variable c of the environment around b by as many frames as the list has words
 (lowering row-variable 2 (A)
-	(begin (let n (state wide)) (a-lisp-name (item b)) (a-count (item c)) (a-next-name (item a) n any-type))
+	(begin (let n (state wide)) (a-lisp-name (item b)) (a-count (item c)) (all-zero 0) (a-next-name (item a) n any-type))
 	((push-long op-outwards (item e) (+ n 3) (+ (item b) 3) (item c) (+ n 4) 0 (item list) 0))
 	(jump next (A)))
 (lowering row-is-false 2 (A)

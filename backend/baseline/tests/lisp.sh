@@ -42,6 +42,20 @@ for f in "$dir"/*.broken; do
 		((got <= 1)) || fail "exit $got for $(basename "$f")"
 	done
 done
+# a program of each rank that stops at the end of each record but the last one, and 1 octet earlier
+for f in "$dir"/{e0.lisp,nested.lisp,nested.out0}; do
+	mapfile -t words < <(od -An -v -tu8 -w8 "$f")
+	at=8
+	while ((at < ${#words[@]})); do
+		for size in $((at * 8)) $((at * 8 - 1)); do
+			got=0
+			head -c "$size" "$f" | "$compiler" >"$dir/out" 2>"$dir/err" || got=$?
+			((got == 1)) || fail "exit $got for the first $size octets of $(basename "$f")"
+		done
+		at=$((at + 8 + words[at + 2]))
+	done
+	((at == ${#words[@]})) || fail "no records: $(basename "$f")"
+done
 "$lisp" -I elab -I . backend/baseline/tests/lisp.scm compare "$dir" "${taken[@]}"
 
 chmod +x "$dir"/e*.elf

@@ -129,7 +129,7 @@
 	(order (* 12 8)) head (ring (* 12 8)) (spare (* 12 8))
 	# the moves of a jump, << 4 the target, and how many read each register
 	count late-count (moves (* 12 8)) (late (* 12 8)) (reads (* 16 8))
-	(rows (* (size rows) 8))
+	(rows (* (size rows) 8)) (used (* op-fill 8))
 	(head-frame 64) (emit-label-frame 64) (emit-constant-frame 64) (assign-frame 64) (fetch-frame 64) (move-frame 64) (alu-frame 64) (narrow-frame 64)
 	(evict-frame 64) (take-frame 64) (given-frame 64) (free-frame 64) (compare-frame 64) (arguments-frame 128)
 	# lists for items of rank 1: a few words; 0, 1, 2 ..; and the types `any any` with those of the names of rank 2 behind them
@@ -140,7 +140,7 @@
 
 # -- What is refused: an input that breaks one of these, which are the condition for an output. The arena is large enough by `need`
 
-# the header's version, counts or output, or the end of the input in a record
+# the header's version, counts, output or a word behind these that isn't 0, or the end of the input in a record
 (define bad-input 1)
 # an op of another rank than its block, or a block of a rank that the program can't have: rank 0 is only in a program of rank 0
 (define bad-rank 2)
@@ -152,7 +152,7 @@
 (define bad-name 5)
 # an operand's width that isn't that of the op; a width that is not 1 to 64, though a parameter may have more; an access of octets other than 1 or 8
 (define bad-width 6)
-# too many words in a list, or fewer than the op needs
+# too many words in a list, or in rank 2 another number than the op needs
 (define bad-list 7)
 # a slot whose place is not below 2^64; in rank 2 a count or a slot from 2^27 on, or a word that no small value has
 (define bad-number 8)
@@ -160,6 +160,8 @@
 (define too-long 9)
 # a part of the arena
 (define full 10)
+# a field that the op doesn't use, a word of a list that is only paid for, or an octet behind the last one, and it isn't 0
+(define not-zero 11)
 
 # the octets of a part of the arena for an input of N, the last 64 of which may be incomplete; shares and slacks are in parts.myair
 (macro (part-of n share slack) (+ (* (+ (>> n 6) 1) share) slack))
@@ -184,3 +186,28 @@
 (macro (a-width n) (wanted (< (- n 1) 64) bad-width))
 (macro (an-access n) (wanted (if (= n 1) 1 (= n 8)) bad-width))
 (macro (a-block l) (wanted (< l (state block-count)) bad-block))
+
+# What a record of each op uses: all else in it is 0, and without `in-e` it has no list
+(define in-n 1)
+(define in-e 2)
+(define in-a 4)
+(define in-b 8)
+(define in-c 16)
+(define in-d 32)
+(define in-v 64)
+(macro (uses o fields) (word! used o fields))
+(macro (fill-used)
+	(begin
+		(uses op-block (+ in-e in-b)) (uses op-const (+ in-n in-a in-v)) (uses op-addr (+ in-a in-b)) (uses op-add (+ in-n in-a in-b in-c))
+		(uses op-sub (+ in-n in-a in-b in-c)) (uses op-eq (+ in-a in-b in-c)) (uses op-ltu (+ in-a in-b in-c)) (uses op-zext (+ in-n in-a in-b))
+		(uses 8 (+ in-n in-a in-b)) (uses op-shl (+ in-n in-a in-b in-v)) (uses op-lshr (+ in-a in-b in-v)) (uses op-to-word (+ in-a in-b))
+		(uses 12 (+ in-a in-b)) (uses op-load (+ in-n in-a in-b)) (uses op-store (+ in-n in-b in-c)) (uses 15 (+ in-b in-c))
+		(uses 16 (+ in-a in-b in-c in-d)) (uses 17 (+ in-a in-b in-c in-d)) (uses op-mmap (+ in-a in-b)) (uses op-branch in-b)
+		(uses op-jump (+ in-e in-b)) (uses op-jump-indirect (+ in-e in-b)) (uses op-exit in-b)
+		(loop lift-used ((i 0)) (when (< i up) (word! used (+ i up) (word-of used i)) (lift-used (+ i 1))))
+		(uses 46 in-a) (uses op-get (+ in-a in-b in-c)) (uses op-set (+ in-b in-c in-d)) (uses op-get-octets (+ in-n in-a in-b in-c))
+		(uses op-put-octets (+ in-n in-b in-c in-d)) (uses op-new (+ in-e in-a in-b in-c in-d in-v))
+		(uses op-program (+ in-b in-v)) (uses op-body in-b) (uses op-rest (+ in-e in-b)) (uses 58 (+ in-c in-v)) (uses 59 (+ in-b in-c in-d in-v))
+		(uses 60 (+ in-e in-c in-v)) (uses 61 in-b) (uses 62 (+ in-a in-b)) (uses 63 (+ in-e in-a in-b in-c)) (uses 64 (+ in-a in-b))
+		(uses 65 (+ in-e in-a in-b in-c in-v)) (uses 66 (+ in-e in-a in-b in-v)) (uses 67 (+ in-e in-b in-c in-d in-v)) (uses 68 (+ in-e in-a in-b in-v))
+		(uses 69 in-b) (uses 70 (+ in-b in-c)) (uses 71 (+ in-e in-b in-c in-v))))
