@@ -2,8 +2,8 @@
 	"spec": [
 		[
 			"refines-swapped",
-			"refines (yb_traces (sxd_prog B)) (yo_traces (yod_prog P))",
-			"refines (yo_traces (yod_prog P)) (yb_traces (sxd_prog B))"
+			"ol_program P = sx_Some B ->\n  sx_isList sxt_BBlock B /\\ refines (yb_traces (sxd_prog B)) (yo_traces (yod_prog P))",
+			"ol_program P = sx_Some B ->\n  sx_isList sxt_BBlock B /\\ refines (yo_traces (yod_prog P)) (yb_traces (sxd_prog B))"
 		],
 		[
 			"new-always-succeeds",
