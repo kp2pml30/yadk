@@ -11,11 +11,13 @@
 					('ldPair LDatum LDatum)))
 			# a datum, or a primitive by its number in primitives.mm0
 			(define-type LConst (or ('lvDatum LDatum) ('lvPrim Nat)))
-			# a lambda: the number of its parameters, the block of its body
-			(define-type LLam (or ('lLam Nat Nat)))
+			# how many arguments a lambda takes, and whether any others too
+			(define-type LCount (or ('lCount Bool Nat)))
+			# a lambda, by the block of its body
+			(define-type LLam (or ('lLam LCount Nat)))
 			# in the order of the dialect. A frame saves the names of its list as the parameters 1, 2, ... of its block
 			(define-type LOp
-				(or ('loConst LConst) ('loVar Nat Nat Nat) ('loClosure Nat Nat Nat) ('loRec (List LLam) Nat) ('loFrame Nat (List Nat))
+				(or ('loConst LConst) ('loVar Nat Nat Nat) ('loClosure LCount Nat Nat) ('loRec (List LLam) Nat) ('loFrame Nat (List Nat))
 					('loIsFalse Nat)))
 			(define-type LTerm (or ('ltLet Nat LOp LTerm) ('ltBranch Nat LTerm LTerm) ('ltReturn Nat Nat) ('ltApply Nat (List Nat) Nat)))
 			# the first field is the block's number. The body of a lambda, whose parameters are an environment and a continuation; what

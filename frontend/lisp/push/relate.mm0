@@ -1,8 +1,8 @@
 import "dec.mm0";
 import "../source/binds.mm0";
 --| What a value of the dialect is in the machine of the meaning, for a program with the lambdas `M`: a map from the block of a lambda
---| to `<N, <Q, <E, S>>>`, the number of its parameters, these, its body and the scope around it. A scope is a list of frames, the
---| innermost first: of the parameters `Q` of a lambda, or of a group, `R` in the dialect and `T` in the machine
+--| to `<N, <Q, <E, S>>>`, the `ll_count` of its parameters, these, its body and the scope around it. A scope is a list of frames, the
+--| innermost first: of a call, whose values `Q` binds, or of a group, `R` in the dialect and `T` in the machine
 def lpr_only (M B U: class) (.w: set): wff = $ A. w (pr B w e. M <-> w = U) $;
 def lpr_lambda (N Q E S: class): class = $ pr N (pr Q (pr E S)) $;
 def lpr_args (Q S: class): class = $ pr (pr mz Q) S $;

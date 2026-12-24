@@ -31,8 +31,7 @@
 		(theorem F lwxGroupOf ((M class) (g h r t o set)) #"lpr_env M (lpr_group r t o) g h -> lwxGroup M r t o g h" '(!! lwxInv i z lwxGroupStep))
 
 		# -- A list without its first N
-		(theorem F lwxAddSet ((A B class) (ha #"xSet A") (hb #"xSet B")) #"xSet (pAdd A B)" 'lqaAddSet)
-		(theorem F lwxDropMore ((r s y set) (bound z set)) #"A. z (z es. r -> z ec. s) /\ lqaStep r y -> lqaStep s y" (proof (by decide (sets lwxAddSet))))
+		(theorem F lwxDropMore ((r s y set) (bound z set)) #"A. z (z es. r -> z ec. s) /\ lqaStep r y -> lqaStep s y" (proof (by decide (sets lqaSumSet))))
 		(theorem F lwxDropMono () #"sx_mono ll_dropRule" (grows 'lqaStepAt 'lwxDropMore))
 		(def F local lwxNat ((T class) (dummy a n t set)) wff #"A. a A. n A. t (T = pr a (pr n t) -> pNat n)")
 		(def F local lwxNatAt ((T A N S class)) wff #"T = pr A (pr N S) -> pNat N")
@@ -44,7 +43,7 @@
 		(theorem F lwxNatSet ((T class) (a n t set)) #"lwxNat T -> lwxNatAt T a n t" (use-all '(a1 n1 t1) '(a n t) 'lwxNatAtC))
 		(theorem F lwxNatOne ((a n t set)) #"pr a (pr n t) e. lwxNats -> pNat n" `(Lmpd ,refl (Lsyl lwxNatSet lwxNatOf)))
 		(theorem F lwxNatStep ((i y a n t set) (bound z set)) #"(A. z (z es. i -> z ec. lwxNats) /\ lqaStep i y) /\ y = pr a (pr n t) -> pNat n"
-			(proof (by decide (through lwxNatOne) (sets lwxAddSet))))
+			(proof (by decide (through lwxNatOne) (sets lqaSumSet))))
 		(theorem F lwxNatAll ((X class)) #"sx_ind ll_dropRule X -> X e. lwxNats"
 			`(!! sx_indInd2 i y z (exp (Lsyl lwxNatIn (!! iald a (!! iald n (!! iald t (exp
 				(Lsyl (!! lwxNatStep z) (iand (iand ,(fst 'anl) (Lsyl (bi1i lqaStepAt) ,(snd 'anl))) anr))))))))))
@@ -54,7 +53,7 @@
 			#"(N = mz /\ T = A) \/ E. v E. c E. j ((ll_drop c j T /\ pNat j) /\ (A = lm_pair v c /\ N = pAdd j u1))")
 		(theorem F lwxDropsStep ((i y a n t set) (bound z set))
 			#"((A. z (z es. i -> z ec. sxuOf ll_dropRule) /\ lqaStep i y) /\ y = pr a (pr n t)) -> lwxDrops a n t"
-			(proof (by decide (through lwxDropUnder) (sets lwxAddSet))))
+			(proof (by decide (through lwxDropUnder) (sets lqaSumSet))))
 		(theorem F lwxDropOf ((a n t set)) #"ll_drop a n t -> lwxDrops a n t"
 			'(!! sxuInv y i z1 lwxDropMono (Lsyl (!! lwxDropsStep z1) (anim1 (anim2 (bi1i lqaStepAt))))))
 		(theorem F lwxDropStep ((c v a n j t x z y i set))
