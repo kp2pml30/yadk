@@ -1,0 +1,5 @@
+import "../../../model/amd64/regs.mm0";
+--| The octets of `syscall`, `0F 05`
+def abl_call (V P: class): wff = $ x_byte V (pAdd P mz) = x_escape /\ a64_at V P u1 x_syscall $;
+--| Octets that `cpu_reg` runs are none of `cpu_ins`, whatever the registers and the memory, nor of `syscall`
+theorem abl_apart (V P R K N S K2 T L M U L2: class): $ cpu_reg V P R K N S K2 -> ~ cpu_ins V P T L M U L2 /\ ~ abl_call V P $;

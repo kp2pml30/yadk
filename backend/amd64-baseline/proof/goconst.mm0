@@ -1,0 +1,15 @@
+import "../../amd64-bootstrap/proof/form.mm0";
+import "number.mm0";
+theorem abl_movTo (G: wff) (r: set) (J D: class) {s: set} (hj: $ G -> pNat J $) (hd: $ G -> pNat D $): $ G -> E. s x_movEffect r s J D $;
+--| `B8+L id`, and `41 B8+L id`: the 4 octets of the number `D` to a register, below 8 and from there on
+theorem abl_goLow (G: wff) (N X W L D: class) (p r k: set) {s: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> (a64_low L /\ a64_at W p mz (pAdd x_movRax L)) /\ (cpu_four W p u1 /\ cpu_d4 W p u1 = D) $)
+  (hx: $ G /\ x_movEffect r s L D -> abl_go N X (pAdd (pAdd p u1) u4) s k $): $ G -> abl_go N X p r k $;
+theorem abl_goHigh (G: wff) (N X W L D: class) (p r k: set) {s: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> (a64_low L /\ (a64_at W p mz cpu_x41 /\ a64_at W p u1 (pAdd x_movRax L))) /\ (cpu_four W p u2 /\ cpu_d4 W p u2 = D) $)
+  (hx: $ G /\ x_movEffect r s (pAdd u8 L) D -> abl_go N X (pAdd (pAdd p u2) u4) s k $): $ G -> abl_go N X p r k $;
+--| `REX.W B8+L io`
+theorem abl_goWord (G: wff) (N X W H L: class) (p r k: set) {s: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> ((a64_bit H /\ a64_low L) /\ (a64_at W p mz (a64_rex mz H) /\ a64_at W p u1 (pAdd x_movRax L))) /\
+    (x_fetchImm W p /\ pNat (x_imm W p)) $)
+  (hx: $ G /\ x_movEffect r s (a64_gpr H L) (x_imm W p) -> abl_go N X (pAdd p x_lenMov) s k $): $ G -> abl_go N X p r k $;

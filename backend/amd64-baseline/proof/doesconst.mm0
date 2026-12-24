@@ -1,0 +1,16 @@
+import "goconst.mm0";
+import "movesort.mm0";
+--| `I` is an instruction of 4 octets that hold the number `D`: a number, or a label whose address `L` has
+def abl_fourI (L I D: class) {.n .l: set}: wff = $ E. n (((sx_isNat n /\ paLT (natv n) u100000000) /\ natv n = D) /\
+  (I = sx_iQuad n \/ E. l (I = sx_iLab l /\ ab_quad_at L l = ab_quad n))) $;
+theorem abl_fourQuad (L N: class): $ sx_isNat N /\ paLT (natv N) u100000000 -> abl_fourI L (sx_iQuad N) (natv N) $;
+theorem abl_fourLab (L M N: class): $ ws_isSet M /\ ((sx_isNat N /\ paLT (natv N) u100000000) /\ ab_quad_at L M = ab_quad N) -> abl_fourI L (sx_iLab M) (natv N) $;
+theorem abl_fourText (V E A D J L T I K: class): $ ((pNat I /\ pNat K) /\ (sx_isList abs_ins (sx_Cons A J) /\ (ws_isSet L /\ ws_isSet T))) /\
+  (abl_fourI L A D /\ abl_text V E (ab_puts (sx_Cons A J) L T) I K) ->
+  (cpu_four V (x_addr I) K /\ cpu_d4 V (x_addr I) K = D) /\ (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I (pAdd K u4)) $;
+--| A number to a register: of 4 octets, and any word
+theorem abl_doLow (G: wff) (N X V E L T R I J D: class) (r k: set) {s: set} (hr: $ G -> abl_num R /\ abl_fourI L I D $)
+  (hx: $ G /\ x_movEffect r s (natv R) D -> abl_does N X V E L T J s k $): $ G -> abl_does N X V E L T (bl_low R I J) r k $;
+theorem abl_doConst (G: wff) (N X V E L T R C J: class) (r k: set) {s: set}
+  (hr: $ G -> abl_num R /\ (sx_isNat C /\ paLT (natv C) word_mod64) $)
+  (hx: $ G /\ x_movEffect r s (natv R) (natv C) -> abl_does N X V E L T J s k $): $ G -> abl_does N X V E L T (bl_const R C J) r k $;

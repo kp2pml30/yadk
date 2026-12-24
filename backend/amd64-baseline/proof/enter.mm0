@@ -1,0 +1,11 @@
+import "params.mm0";
+--| At the start of the code of a body the process is ahead of the bottom there
+theorem abj_land (V B L Ls P G J: class) (a b m i r k: set): $ (abl_bodiesOk V B L Ls /\ ((sx_isBTerm J /\ xSet G) /\ abl_atBody (x_len V) V B Ls m G J i r k)) /\
+  ((a = elf_state P r k /\ P = x_addr i) /\ b = yb_state m G (sxd_term J)) -> abp_simAhead (elf_regStep (x_len V)) (yb_step (sxd_prog B) L) (abl_rel (x_len V) V B L Ls) a b $;
+theorem abj_atBodyI (N V B Ls M G J I R K S E: class): $ (ws_isSet S /\ ws_isSet E) /\ ((abl_mem N V M R K /\ (pNat I /\ abl_code V Ls sx_Nil J S I mz)) /\
+  ((abl_fits B J S E /\ abl_widths E G) /\ (abl_names Ls S R K G /\ abl_words (sx_arg1 S) R))) -> abl_atBody N V B Ls M G J I R K $;
+--| At the word of a block, with the block's parameters `G` where they belong, it is ahead of the bottom at the block's start
+theorem abj_enter (V B L Ls G: class) (a b m r k w i t: set) (hg: $ xSet G $) (ht: $ xSet (yb_types G) $):
+  $ ((sx_isList sxt_BBlock B /\ abl_placedOk V B L Ls) /\ abl_bodiesOk V B L Ls) /\ ((pr i (pr (yb_types G) t) e. sxd_prog B /\ pr i w e. L) /\
+    ((abl_mem (x_len V) V m r k /\ (abl_placed Ls r k G /\ abl_typed G)) /\ (a = elf_state w r k /\ b = yb_state m G t))) ->
+    abp_simAhead (elf_regStep (x_len V)) (yb_step (sxd_prog B) L) (abl_rel (x_len V) V B L Ls) a b $;

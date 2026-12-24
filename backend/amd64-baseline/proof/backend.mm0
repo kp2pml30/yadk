@@ -1,0 +1,11 @@
+import "sound.mm0";
+import "facts.mm0";
+--| What the induction over the bodies starts from holds for every image
+theorem abl_imageFacts (B O: class): $ sx_isList sxt_BBlock B /\ bl_image B = sx_Some O ->
+  abj_facts (sxd_bytes O) B (abg_Lof B) (abg_labels B) $;
+--| The backend is correct, with the promise about the words of blocks for every `C` from 0x10000000 up, if every body is right
+theorem abl_lowBackendOf (C: class) {b o: set}
+  (h: $ sx_isList sxt_BBlock b /\ bl_image b = sx_Some o -> abl_bodiesOk (sxd_bytes o) b (abg_Lof b) (abg_labels b) $):
+  $ pNat C /\ ~ paLT C u10000000 -> yb_lowBackend C abl_B $;
+--| Every ELF of the backend starts
+theorem abl_everyStarts {p x s: set}: $ A. p A. x (pr p x e. abl_B -> E. s s ec. elf_start x) $;

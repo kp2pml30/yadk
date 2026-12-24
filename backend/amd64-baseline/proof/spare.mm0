@@ -1,0 +1,15 @@
+import "../../../bootstrap/sx/eval/lemmas.mm0";
+import "evicts.mm0";
+--| `bl_spare` puts registers without names before a queue
+theorem abl_spareNil (Q: class): $ sx_isList sxt_Nat sx_Nil -> ws_isSet Q -> bl_spare sx_Nil Q = Q $;
+theorem abl_spareCons (D R Q: class): $ sx_isList sxt_Nat (sx_Cons D R) -> ws_isSet Q -> bl_spare (sx_Cons D R) Q = sx_Cons (sx_slot D sx_Z) (bl_spare R Q) $;
+--| `bl_kept` has the slots of the registers that a system call leaves alone
+theorem abl_keptSlot (Q A Y: class): $ ws_isSet A /\ ws_isSet Y -> sx_isList sxt_Slot Q ->
+  (abl_slotAt (bl_kept Q) A Y <-> abl_slotAt Q A Y /\ ~ bl_has bl_lost A = sx_True) $;
+theorem abl_spareCat (S Q K: class): $ sx_isList sxt_Slot Q /\ sx_isList sxt_Slot K -> sx_isList sxt_Nat S ->
+  bl_spare S (list_append Q K) = list_append (bl_spare S Q) K $;
+theorem abl_spareIn (S Q A Y: class): $ (sx_isList sxt_Nat S /\ sx_isList sxt_Slot Q) /\ (ws_isSet A /\ ws_isSet Y) ->
+  abl_slotAt Q A Y -> abl_slotAt (bl_spare S Q) A Y $;
+theorem abl_orderQueue: $ abl_queue (bl_spare bl_order sx_Nil) $;
+--| The queue after a system call
+theorem abl_freeQueue (Q: class): $ sx_isList sxt_Slot Q /\ abl_queue Q -> abl_queue (bl_spare bl_lost (bl_kept Q)) $;

@@ -1,0 +1,17 @@
+import "doesconst.mm0";
+import "jumpop.mm0";
+--| The jumps at a block's end are where the process has to come, with all that is known of them: JMP to the address `A` from the
+--| end of the code, whose address is `Q`, and to that in rcx
+theorem abl_doJump (G: wff) (N X V E L A Q: class) (r k: set) {p: set}
+  (hr: $ G -> (sx_isNat A /\ sx_isNat Q) /\ (natv Q = pAdd u400000 E /\ (paLT (natv A) u80000000 /\ paLT (natv Q) u80000000)) $)
+  (h: $ G /\ (pNat p /\ abl_jumps N V p r k (natv A)) -> elf_state p r k e. X $): $ G ->
+  abl_does N X V E L sx_Nil (ab_raw (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))) sx_Nil) (sx_Cons (sx_iQuad (nat_subb (nat_add A
+    (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))))))))))))))))))))))))))))) Q sx_False)) sx_Nil)) r k $;
+theorem abl_doJumpReg (G: wff) (N X V E L T J: class) (r k: set) {p: set}
+  (h: $ G /\ (pNat p /\ abl_jumps N V p r k (x_reg r x_rcx)) -> elf_state p r k e. X $): $ G ->
+  abl_does N X V E L T (ab_raw (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))) sx_Nil)) J) r k $;
+--| So is SYSCALL, with the instructions `J` behind it
+theorem abl_doSyscall (G: wff) (N X V E L T J: class) (r k: set) {i p: set}
+  (h: $ G /\ (((abl_set N V L T k /\ sx_isList abs_ins J) /\ (((pNat i /\ p = x_addr i) /\ pNat u2) /\ abl_text V E (ab_puts J L T) i u2)) /\ (abp_cSys V p /\ pNat p)) ->
+    elf_state p r k e. X $): $ G ->
+  abl_does N X V E L T (ab_raw (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 sx_Z))) sx_Nil)) J) r k $;

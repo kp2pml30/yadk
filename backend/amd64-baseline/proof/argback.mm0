@@ -1,0 +1,16 @@
+import "argwalk.mm0";
+import "../../../logic/word/lia.mm0";
+--| The code `J` goes well from the registers `Z` but for rax, when the arguments `X` are in their cells and those before are as in `H`
+def abj_backEnd (N C V E L T J Q R K Z W I X H: class) {.q .t: set}: wff =
+  $ A. q A. t ((abl_butRax Z q /\ t e. W) /\ (abl_cells (natv I) H t /\ abj_all X (natv I) (abj_saves L Q R K t)) -> abl_does N C V E L T J q t) $;
+theorem abj_backEndAt (N C V E L T J Q R K Z W I X H: class) (q t: set): $ abj_backEnd N C V E L T J Q R K Z W I X H ->
+  (abl_butRax Z q /\ t e. W) /\ (abl_cells (natv I) H t /\ abj_all X (natv I) (abj_saves L Q R K t)) -> abl_does N C V E L T J q t $;
+--| So does `bl_back`, from each state where the arguments `X` wait
+def abj_backAll (N C V E L T J Q R K Z W X: class) {.i .s .h: set}: wff =
+  $ A. i A. s A. h (((abl_butRax Z s /\ h e. W) /\ (abj_room i X /\ abj_all X (natv i) (abj_waits L Q R K h))) /\
+    abj_backEnd N C V E L T J Q R K Z W i X h -> abl_does N C V E L T (bl_back Q X i J) s h) $;
+theorem abj_backAt (N C V E L T J Q R K Z W X I: class) (s h: set): $ abj_backAll N C V E L T J Q R K Z W X /\ ws_isSet I ->
+  (((abl_butRax Z s /\ h e. W) /\ (abj_room I X /\ abj_all X (natv I) (abj_waits L Q R K h))) /\
+    abj_backEnd N C V E L T J Q R K Z W I X h -> abl_does N C V E L T (bl_back Q X I J) s h) $;
+theorem abj_backDoes (N C V E L T J Q R K Z W X: class): $ ((sx_isPlaces Q /\ ws_isSet J) /\ abj_free W) ->
+  sx_isList (abj_arg L Q R K) X -> abj_backAll N C V E L T J Q R K Z W X $;

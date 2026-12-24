@@ -1,0 +1,16 @@
+import "../../../logic/word/arith/laws.mm0";
+import "../../amd64-bootstrap/proof/top.mm0";
+import "../../amd64-bootstrap/proof/sx/pro.mm0";
+import "../../amd64-bootstrap/proof/sx/hsite.mm0";
+import "../../amd64-bootstrap/proof/sx/file.mm0";
+import "forkop.mm0";
+import "regs.mm0";
+import "words.mm0";
+--| An image is an ELF file that starts. Its blocks have 1 word each, not 0 and below the object space, and the code of each is
+--| at its word. Block 0 has no parameters, and it is after the header
+theorem abg_file (B O: class) {c h s: set}: $ sx_isList sxt_BBlock B /\ bl_image B = sx_Some O ->
+  (((elf_file (sxd_bytes O) /\ abp_kPro (sxd_bytes O) elf_entry) /\ E. s s ec. elf_start (sxd_bytes O)) /\
+    ((yb_layout (sxd_prog B) (abg_Lof B) /\ A. c (pNat c /\ ~ paLT c u10000000 -> yb_low c (abg_Lof B))) /\
+      ((sx_isLabels (abg_labels B) /\ abs_lb (abg_labels B)) /\ abl_placedOk (sxd_bytes O) B (abg_Lof B) (abg_labels B)))) /\
+  E. h ((pr mz h e. sxd_elems B /\ sx_arg1 h = sx_Nil) /\
+    pr mz (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))))))))))))))))))) e. abg_Lof B) $;

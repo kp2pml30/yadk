@@ -1,0 +1,4 @@
+import "bodies.mm0";
+import "../../../logic/word/lia.mm0";
+--| The widths that a block knows of its parameters are those of its types
+theorem abj_paramWidths (S G: class): $ (sx_isList sxt_BTy S /\ yb_types G = sxd_from1 (sxd_ty S)) /\ abl_typed G -> abl_widths (ab_params S (sx_B1 sx_Z)) G $;

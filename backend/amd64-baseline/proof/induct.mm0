@@ -1,0 +1,9 @@
+import "dos.mm0";
+import "syslets.mm0";
+import "fuses.mm0";
+import "exits.mm0";
+--| Every body is right, from the cases of a direct and an indirect jump
+theorem abl_everyBody (V B L Ls: class) {a b: set}
+  (hj: $ abj_facts V B L Ls /\ sx_isBTerm (sx_bJump a b) -> abl_bodyOk (x_len V) V B L Ls (sx_bJump a b) $)
+  (hi: $ abj_facts V B L Ls /\ sx_isBTerm (sx_bJumpInd a b) -> abl_bodyOk (x_len V) V B L Ls (sx_bJumpInd a b) $):
+  $ abj_facts V B L Ls -> abl_bodiesOk V B L Ls $;

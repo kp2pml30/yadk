@@ -1,0 +1,32 @@
+import "argback.mm0";
+--| The value `N` is that of no register in the list `D`
+def abj_out (N D: class) {.j: set}: wff = $ A. j (pNat j -> ~ pr j N e. sxd_nats D) $;
+theorem abj_outNo (N D I: class): $ abj_out N D /\ pNat I -> ~ pr I N e. sxd_nats D $;
+theorem abj_outCons (H T N: class): $ ((sx_isNat H /\ sx_isList sxt_Nat T) /\ xSet N) /\ abj_out N (sx_Cons H T) -> ~ N = natv H /\ abj_out N T $;
+--| The registers `D` are for names, each one once
+def abj_frees (D: class): wff = $ sx_isList sxt_Nat D /\ abl_queue (bl_spare D sx_Nil) $;
+theorem abj_freesCons (H T: class): $ abj_frees (sx_Cons H T) -> ((sx_isNat H /\ abl_home H) /\ abj_out (natv H) T) /\ abj_frees T $;
+theorem abj_freesOrder: $ abj_frees bl_order $;
+--| Each number of `X`, with the value of the register at the same position of `D`, is in `P`
+def abj_zip (X D P: class) {.j .x .d: set}: wff =
+  $ A. j A. x A. d ((pNat j /\ sx_isNat x) /\ (pr j (natv x) e. sxd_nats X /\ pr j d e. sxd_nats D) -> pr x d e. P) $;
+theorem abj_zipAt (X D P I A B: class): $ (abj_zip X D P /\ xSet B) /\ ((pNat I /\ sx_isNat A) /\ (pr I (natv A) e. sxd_nats X /\ pr I B e. sxd_nats D)) ->
+  pr A B e. P $;
+theorem abj_zipNil (D P: class): $ abj_zip sx_Nil D P $;
+theorem abj_zipNone (X P: class): $ abj_zip X sx_Nil P $;
+theorem abj_zipTo (G: wff) (X D P Q: class) {j x d: set}
+  (h: $ G /\ (((pNat j /\ sx_isNat x) /\ (pr j (natv x) e. sxd_nats X /\ pr j d e. sxd_nats D)) /\ pr x d e. P) -> pr x d e. Q $): $ G -> abj_zip X D P -> abj_zip X D Q $;
+theorem abj_zipHead (A X H D P: class): $ ((sx_isNat A /\ sx_isList sxt_Nat X) /\ (sx_isNat H /\ sx_isList sxt_Nat D)) /\ abj_zip (sx_Cons A X) (sx_Cons H D) P ->
+  pr A (natv H) e. P $;
+theorem abj_zipTail (A X H D P: class): $ ((sx_isNat A /\ sx_isList sxt_Nat X) /\ (sx_isNat H /\ sx_isList sxt_Nat D)) /\ abj_zip (sx_Cons A X) (sx_Cons H D) P ->
+  abj_zip X D P $;
+theorem abj_zipCons (A X H D P: class): $ ((sx_isNat A /\ sx_isList sxt_Nat X) /\ (sx_isNat H /\ sx_isList sxt_Nat D)) /\ (pr A (natv H) e. P /\ abj_zip X D P) ->
+  abj_zip (sx_Cons A X) (sx_Cons H D) P $;
+--| The register of the value `d` in `S` has the word of the argument `x`
+def abj_puts (L Q R K S: class) {.x .d .u: set}: class = $ relationClass x d (A. u (abl_has L Q R K x u -> x_reg S d = u)) $;
+theorem abj_putsIs (L Q R K S: class) (x d: set) {u: set}: $ pr x d e. abj_puts L Q R K S <-> A. u (abl_has L Q R K x u -> x_reg S d = u) $;
+--| Behind `bl_args` the registers `S` and the cells of `H` have the words that the arguments `X` had by `R` and `K`, and the
+--| registers that no name is in are as before, but for rax
+def abj_landed (L Q R K X S H: class) {.n: set}: wff =
+  $ ((pNat (x_reg R x_rax) -> pNat (x_reg S x_rax)) /\ A. n ((pNat n /\ ~ n = mz) /\ abj_out n bl_order -> x_reg S n = x_reg R n)) /\
+    (abj_zip X bl_order (abj_puts L Q R K S) /\ abj_all (bl_past X bl_order) (natv (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))) (abj_saves L Q R K H)) $;

@@ -49,7 +49,10 @@ cannot be told apart, so an implementation may share or copy at will
 			closure. As #code{equal?} forces as deep as it compares, this can be seen only where comparing would have
 			failed or not ended, as for a pair with such a part: it is 1 more allowed run and not a change of a good one
 		#item: Numbers are compared with #code{=}, which takes integers of any size and rationals
-		#item: #emph{Proposed}: on 2 light userdata #code{equal?} is #code{#f}, as #code{eq?} is
+		#item
+			#emph{Proposed}: on 2 light userdata #code{equal?} is an error, as on 2 closures. With #code{#f} the
+			answer at once of #ref{LQ2.3} could be seen: #code{(let ((p (list h))) (equal? p p))} would be #code{#t}
+			with it and #code{#f} without. With an error it only turns an error into #code{#t}
 
 #section{Identity}
 	#list(indexed: #t)

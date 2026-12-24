@@ -1,0 +1,21 @@
+import "opstate.mm0";
+--| Behind a comparison of `A` with `C`: whether the jump of `bl_fork` on the opcode `O` is taken
+theorem abj_jumpE (O F A C: class): $ O = cpu_x84 /\ cpu_cmpFlags F A C ->
+  (cpu_taken O F \/ cpu_kept O F) /\ ((cpu_taken O F -> A = C) /\ (cpu_kept O F -> ~ A = C)) $;
+theorem abj_jumpNe (O F A C: class): $ O = cpu_x85 /\ cpu_cmpFlags F A C ->
+  (cpu_taken O F \/ cpu_kept O F) /\ ((cpu_taken O F -> ~ A = C) /\ (cpu_kept O F -> A = C)) $;
+theorem abj_jumpAe (O F A C: class): $ O = cpu_x83 /\ cpu_cmpFlags F A C ->
+  (cpu_taken O F \/ cpu_kept O F) /\ ((cpu_taken O F -> ~ paLT A C) /\ (cpu_kept O F -> paLT A C)) $;
+--| `bl_test`: a name is compared with 0, or 2 names
+theorem abj_doWord (G: wff) (N X V E L T S C U: class) (r k: set) {s: set}
+  (hr: $ G -> x_word U /\ abl_held (bl_place (sx_arg1 S) C) L r k C U $)
+  (hx: $ G /\ (abl_spare x_rax r s /\ cpu_cmpFlags (x_reg s x_flags) U mz) -> abl_does N X V E L T sx_Nil s k $):
+  $ G -> abl_does N X V E L T (bl_test S (sx_bWord C)) r k $;
+theorem abj_doEq (G: wff) (N X V E L T S Y Z U W: class) (r k: set) {s: set}
+  (hr: $ G -> (x_word U /\ abl_held (bl_place (sx_arg1 S) Y) L r k Y U) /\ (x_word W /\ abl_held (bl_place (sx_arg1 S) Z) L r k Z W) $)
+  (hx: $ G /\ (abl_spare x_rax r s /\ cpu_cmpFlags (x_reg s x_flags) U W) -> abl_does N X V E L T sx_Nil s k $):
+  $ G -> abl_does N X V E L T (bl_test S (sx_bEq Y Z)) r k $;
+theorem abj_doLtu (G: wff) (N X V E L T S Y Z U W: class) (r k: set) {s: set}
+  (hr: $ G -> (x_word U /\ abl_held (bl_place (sx_arg1 S) Y) L r k Y U) /\ (x_word W /\ abl_held (bl_place (sx_arg1 S) Z) L r k Z W) $)
+  (hx: $ G /\ (abl_spare x_rax r s /\ cpu_cmpFlags (x_reg s x_flags) U W) -> abl_does N X V E L T sx_Nil s k $):
+  $ G -> abl_does N X V E L T (bl_test S (sx_bLtu Y Z)) r k $;

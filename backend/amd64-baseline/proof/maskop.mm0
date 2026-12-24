@@ -1,0 +1,14 @@
+import "../../amd64-bootstrap/proof/tailarith.mm0";
+import "quadex.mm0";
+import "rest.mm0";
+--| `S` is what `bl_mask` for `M` bits leaves of `V`; `abp_shDownRem` and the like tell it
+def abl_down (V M S: class) {.c: set}: wff = $ E. c ((pNat c /\ pAdd c M = u40) /\ abp_shDown V c S) $;
+theorem abl_doMask (G: wff) (N X V E L T M R J: class) (r k: set) {s: set}
+  (hr: $ G -> (abl_num R /\ x_word (x_reg r (natv R))) /\ (sx_isNat M /\ (paLT mz (natv M) /\ ~ paLT u40 (natv M))) $)
+  (hx: $ G /\ (abl_spare (natv R) r s /\ abl_down (x_reg r (natv R)) (natv M) (x_reg s (natv R))) -> abl_does N X V E L T J s k $):
+  $ G -> abl_does N X V E L T (bl_mask M R J) r k $;
+--| `bl_cmp`: the flags of the comparison of 2 names
+theorem abl_doCmp (G: wff) (N X V E L T Q Y Z J U W: class) (r k: set) {s: set}
+  (hr: $ G -> (x_word U /\ abl_held (bl_place Q Y) L r k Y U) /\ (x_word W /\ abl_held (bl_place Q Z) L r k Z W) $)
+  (hx: $ G /\ (abl_spare x_rax r s /\ cpu_cmpSigned (x_reg s x_flags) U W) -> abl_does N X V E L T J s k $):
+  $ G -> abl_does N X V E L T (bl_cmp Q Y Z J) r k $;

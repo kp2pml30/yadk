@@ -1,0 +1,11 @@
+import "after.mm0";
+--| Behind a system call of `let X = F` before the body `J`, with a word in rax, the process is ahead of the bottom at `J`, where
+--| the new name has that word. The move of it to the register `D` lies between
+theorem abj_back (V B L Ls P E: class) (b c p r k n g x j d i s m: set):
+  $ (((abl_bodiesOk V B L Ls /\ ((sx_isLabels Ls /\ abs_lb Ls) /\ (pNat (x_len V) /\ ~ paLT u10000000 (pAdd u400000 (x_len V))))) /\ xSet V) /\
+    (((sx_isNat x /\ paLT (natv x) u1000) /\ abl_fits B j P E) /\
+      (((abl_names Ls P r k (abl_but g (natv x)) /\ abl_widths E (abl_but g (natv x))) /\ natv (ab_width E x) = u40) /\
+        ((bl_place (sx_arg1 P) x = sx_pReg d /\ abj_lost (sx_arg1 P) x r) /\
+          ((pNat i /\ p = x_addr i) /\ abl_code V Ls (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) d sx_Z sx_Nil) j P i u2))))) /\
+  ((abl_back (x_len V) V p r k c s m n /\ x_word (x_reg s x_rax)) /\ b = yb_state n (yb_set g (natv x) (pr (yb_bv u40) (x_reg s x_rax))) (sxd_term j)) ->
+  abp_simAhead (elf_regStep (x_len V)) (yb_step (sxd_prog B) L) (abl_rel (x_len V) V B L Ls) c b $;

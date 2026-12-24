@@ -1,13 +1,14 @@
 """
-The backend for the bottom subset (backend/amd64-bootstrap) against the CPU: programs are run here by an interpreter
-that follows model/yair/bottom, and as ELFs, which must write the same octets and end the same way.
+A backend for the bottom subset (backend/amd64-bootstrap or backend/amd64-baseline) against the CPU: programs are run here
+by an interpreter that follows model/yair/bottom, and as ELFs, which must write the same octets and end the same way.
 
 - every op at boundary values and at widths 1, 8, 13 and 64, with name 0 in every place
-- random programs: names bound again, name 0 in every role, branches, jumps whose arguments permute
+- random programs: names bound again, name 0 in every role, branches, jumps whose arguments permute, few names and more
+  than there are registers
 - accesses outside the memory, which raise SIGSEGV; system calls that fail
 - negative controls: a wrong expectation has to be noticed
 
-Usage: python3 -I cpu.py YA-ELAB SCRATCH, from the root of the tree
+Usage: python3 -I cpu.py YA-ELAB SCRATCH BACKEND, from the root of the tree
 """
 
 import itertools
@@ -312,6 +313,29 @@ def permutations():
 		([], let(steps, ('bJump', 1, [*range(2, 41), 1, 50]))),
 		([64] * 41, shown(41, [*range(1, 41)], EXIT)),
 	]
+	# parameters, not constants, so that they are in registers and cells: all moves of 3 at both ends and across, rotations
+	for n in (5, 12, 13, 16):
+		names = [*range(1, n + 1)]
+		orders = [names[k:] + names[:k] for k in (1, 2, n - 1)] + [
+			names[::-1],
+			[2, 2, *names[2:]],
+			# cycles of 4, and a cycle of 2 whose registers others read too
+			[names[i ^ 1 if i % 4 % 2 else i ^ 3] for i in range(n - n % 4)] + names[n - n % 4 :],
+			[2, 1, 1, 2, 1, *names[5:]],
+		]
+		for at in ((0, 1, 2), (n - 3, n - 2, n - 1), (0, n // 2, n - 1)):
+			for q in itertools.permutations(at):
+				order = [*names]
+				for i, j in zip(at, q, strict=True):
+					order[i] = names[j]
+				orders.append(order)
+		steps = [*mapped(50), *((i, ('bConst', 64, 100 + i)) for i in names)]
+		for order in orders:
+			yield [
+				([], let(steps, ('bJump', 1, [*names, 50]))),
+				([64] * (n + 1), ('bJump', 2, [*order, n + 1])),
+				([64] * (n + 1), shown(n + 1, names, EXIT)),
+			]
 
 
 def code_words():
@@ -331,6 +355,15 @@ def code_words():
 			([], let(steps, ('bJumpInd', 1, [3, 2]))),
 			([64, 64], shown(2, [1], let([(60, ('bConst', 64, 1))], ('bExit', 60)))),
 			([64, 64], shown(2, [1], EXIT)),
+		]
+	# the address of a block compared by a branch, by the 2 orders of the operands
+	for y, z in ((3, 4), (4, 3)):
+		steps = [*mapped(2), (1, ('bAddr', 1)), (3, ('bWord', 1)), (('bStore', 2, 8, 3),)]
+		steps += [(4, ('bLoad', 2, 8)), (5, ('bEq', y, z)), (6, ('bConst', 64, 9))]
+		test = [*steps[:-1]]
+		yield [
+			([], let(test, ('bBranch', 5, let([steps[-1]], shown(2, [6], EXIT)), EXIT))),
+			([], EXIT),
 		]
 
 
@@ -363,18 +396,48 @@ def calls():
 	yield result([(4, ('bConst', 64, 77)), (0, name[5]), (4, ('bWrite', 4, 3, 0))]), b''
 	yield result([(4, name[1]), (0, name[0]), (4, ('bWrite', 4, 3, 0))]), b''
 	yield result([(4, name[5]), (('bForget', 3, 4),)]), b''
+	# with 13 parameters, so in every register and a cell: the call keeps them all, whichever are its operands
+	for f, m, c in (
+		(12, 13, 1),
+		(1, 12, 13),
+		(11, 12, 2),
+		(12, 11, 10),
+		(6, 7, 8),
+		(8, 7, 6),
+		(7, 8, 6),
+		(13, 12, 11),
+		(2, 1, 12),
+	):
+		words = [x for x in range(1, 14) if x != m]
+		for call, handle, count, base in (
+			(('bRead', f, m, c), 0, 5, m),
+			(('bWrite', f, m, c), 1, 3, m),
+			(('bWrite', f, m, c), 77, 3, m),
+			(('bMmap', c), 0, SIZE, 20),
+		):
+			steps = [*mapped(m), *((x, ('bConst', 64, 100 + x)) for x in words)]
+			steps += [(f, ('bConst', 64, handle)), (c, ('bConst', 64, count))]
+			seen = words if base == 20 else [*words, 20]
+			yield (
+				[
+					([], let(steps, ('bJump', 1, [*range(1, 14)]))),
+					([64] * 13, let([(20, call)], shown(base, seen, EXIT))),
+				],
+				b'abc',
+			)
 
 
-def random_program(r):
+def random_program(r, many):
 	"""
-	Blocks that jump to later ones; TYPES is the widths of the names in scope, 'p' for the memory, whose words differ
+	Blocks that jump to later ones; TYPES is the widths of the names in scope, 'p' for the memory, whose words differ. With
+	MANY there are more names, longer bodies and more parameters than registers
 	"""
-	pool = [0, 0, 0, 1, 2, 3, 4, 5, 6, 30, 31, 32, 33]
+	pool = [*range(34)] if many else [0, 0, 0, 1, 2, 3, 4, 5, 6, 30, 31, 32, 33]
 	blocks = []
 
 	def body(types, fuel, steps):
 		types = dict(types)
-		for _ in range(r.randrange(1, 14)):
+		for _ in range(r.randrange(1, 40 if many else 14)):
 			memory = [x for x, w in types.items() if w == 'p']
 			words = {}
 			for x, w in types.items():
@@ -437,7 +500,7 @@ def random_program(r):
 					)
 		if len(blocks) < 5 and r.random() < 0.7:
 			memory = r.choice([x for x, w in types.items() if w == 'p'])
-			args = [r.choice([*types]) for _ in range(r.randrange(1, 7))]
+			args = [r.choice([*types]) for _ in range(r.randrange(1, 20 if many else 7))]
 			args.insert(r.randrange(len(args) + 1), memory)
 			k = len(blocks)
 			blocks.append(None)
@@ -453,8 +516,9 @@ def random_program(r):
 			return let(steps, ('bJump', k, args))
 		base = next(x for x, w in types.items() if w == 'p')
 		seen = [x for x, w in types.items() if w != 'p']
-		steps += [(50 + i, ('bZext', 64, x)) for i, x in enumerate(seen[:9])]
-		return let(steps, shown(base, [50 + i for i in range(len(seen[:9]))], EXIT))
+		seen = seen[:20] if many else seen[:9]
+		steps += [(70 + i, ('bZext', 64, x)) for i, x in enumerate(seen)]
+		return let(steps, shown(base, [70 + i for i in range(len(seen))], EXIT))
 
 	blocks.append(None)
 	first = r.choice((1, 2, 33))
@@ -519,7 +583,7 @@ def edges():
 
 
 def main():
-	lisp, scratch = sys.argv[1], Path(sys.argv[2])
+	lisp, scratch, backend = sys.argv[1], Path(sys.argv[2]), sys.argv[3]
 	sys.setrecursionlimit(100000)
 	# (blocks, input, output, status)
 	tests = []
@@ -527,8 +591,8 @@ def main():
 		tests.append((blocks, b'', *execute(blocks)))
 	for blocks, stdin in calls():
 		tests.append((blocks, stdin, *execute(blocks, stdin)))
-	for seed in range(SEEDS):
-		blocks = random_program(random.Random(seed))
+	for seed in range(2 * SEEDS):
+		blocks = random_program(random.Random(seed), seed >= SEEDS)
 		tests.append((blocks, b'', *execute(blocks)))
 	# an mmap that the system refuses gives an errno: 1 - 12 as an octet
 	refused = [
@@ -584,13 +648,15 @@ def main():
 			print(f'("{elf}" {program(blocks)})', file=f)
 		for blocks in unfit:
 			print(f'(refused {program(blocks)})', file=f)
-	subprocess.run([lisp, '-I', '.', 'elab/tests/sxelf/elf.scm', jobs], check=True)
+	subprocess.run(
+		[lisp, '-I', '.', 'elab/tests/sxelf/elf.scm', backend, jobs], check=True
+	)
 	# a control: claimed unfit, a program that fits is noticed
 	control = scratch / 'cpu-control.jobs'
 	control.write_text(f'(refused {program(one)})\n')
 	if (
 		subprocess.run(
-			[lisp, '-I', '.', 'elab/tests/sxelf/elf.scm', control],
+			[lisp, '-I', '.', 'elab/tests/sxelf/elf.scm', backend, control],
 			stderr=subprocess.DEVNULL,
 			check=False,
 		).returncode
@@ -615,7 +681,9 @@ def main():
 		sys.exit(
 			f'cpu: {right[:good].count(False)} of {good} wrong, {right[good:].count(True)} wrong expectations hold'
 		)
-	print(f'ok: cpu, {good} ELFs, {len(tests) - good} wrong expectations refused')
+	print(
+		f'ok: cpu, {backend}, {good} ELFs, {len(tests) - good} wrong expectations refused'
+	)
 
 
 if __name__ == '__main__':

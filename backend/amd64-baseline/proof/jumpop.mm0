@@ -1,0 +1,15 @@
+import "doesconst.mm0";
+import "jumpar.mm0";
+--| At `P` is an instruction whose only outcome is that the process goes on at `T`
+def abl_jumps (N V P R K T: class) (.q .s .m: set): wff = $ (xSet V /\ elf_image K N = V) /\
+  (cpu_reg V P R K T R K /\ A. q A. s A. m (cpu_reg V P R K q s m -> q = T /\ (s = R /\ m = K))) $;
+theorem abl_jumpsHas (N V T: class) (p r k: set) {w: set}: $ abl_jumps N V p r k T /\ xSet T -> E. w pr (elf_state p r k) w e. elf_regStep N $;
+theorem abl_jumpsStep (N V T: class) (p r k e c: set): $ abl_jumps N V p r k T -> pr (elf_state p r k) (pr e c) e. elf_regStep N ->
+  e = mz /\ c = elf_state T r k $;
+--| JMP rel32 by the distance to `T`, and JMP rcx
+theorem abl_jumpsRel (N V P R K T C: class): $ ((xSet V /\ elf_image K N = V) /\ (a64_at V P mz cpu_xE9 /\ cpu_four V P u1)) /\
+  (((pNat (pAdd P (Tb1 u2)) /\ pNat T) /\ (pNat (cpu_d4 V P u1) /\ pNat C)) /\
+    ((paLT (pAdd P (Tb1 u2)) u80000000 /\ paLT T u80000000) /\
+      pAdd (pAdd (cpu_d4 V P u1) (pMul u100000000 C)) (pAdd P (Tb1 u2)) = pAdd T u100000000)) -> abl_jumps N V P R K T $;
+theorem abl_jumpsReg (N V P R K: class): $ (xSet V /\ elf_image K N = V) /\ (a64_at V P mz cpu_xFF /\ a64_at V P u1 cpu_xE1) ->
+  abl_jumps N V P R K (x_reg R x_rcx) $;
