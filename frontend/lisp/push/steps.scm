@@ -15,6 +15,7 @@
 		(theorem F lptListC ((D E L M A B class)) #"D = E /\ (L = M /\ A = B) -> (ll_list D L A <-> ll_list E M B)" (proof (by congr)))
 		(theorem F lptEntersC ((P Q A B D E J K class)) #"P = Q /\ (A = B /\ (D = E /\ J = K)) -> (ll_enters P A D J <-> ll_enters Q B E K)" (proof (by congr)))
 		(theorem F lptDropC ((A B I J S T class)) #"A = B /\ (I = J /\ S = T) -> (ll_drop A I S <-> ll_drop B J T)" (proof (by congr)))
+		(theorem F lptTakesC ((A B N I C D class)) #"A = B /\ (N = I /\ C = D) -> (ll_takes A N C <-> ll_takes B I D)" (proof (by congr)))
 		(theorem F lptWithinC ((R S G H J K class)) #"R = S /\ (G = H /\ J = K) -> (ll_within R G J <-> ll_within S H K)" (proof (by congr)))
 
 		# -- A number is no pair: it is 0, or has 0 in it. So a block is none of the continuations of the runner
@@ -43,7 +44,7 @@
 		(theorem F lptRunNot ((P D K class) (b set)) #"ll_enters P b D K /\ b = lm_kRun -> mz = u1" '(Lsyl lptNoRun (anim1 anl)))
 		(theorem F lptThenNot ((P D K class) (b f set)) #"ll_enters P b D K /\ b = lm_kThen f -> mz = u1" '(Lsyl lptNoThen (anim1 anl)))
 
-		(define contents '(ll_op ll_list ll_enters ll_drop ll_within yb_at yb_set (same lptOpC lptAtC lptListC lptEntersC lptDropC lptWithinC)))
+		(define contents '(ll_op ll_list ll_enters ll_takes ll_within yb_at yb_set (same lptOpC lptAtC lptListC lptEntersC lptTakesC lptWithinC)))
 		(define step `(:steps (by decide ,@contents)))
 		(define block-step `(:steps (by decide lptBlock (through lptNotRun lptNotThen lptRunNot lptThenNot),@contents)))
 		(def F local lpt_let ((P T D X F J class) (dummy v set)) wff #"E. v (ll_op P D F v /\ T = ll_run (yb_set D X v) J)")
@@ -85,11 +86,11 @@
 		(theorem F lptEnd ((Q O P class) (s e t set)) #"s = mz /\ ll_go Q O P s e t -> mz = u1" step)
 
 		# -- A call
-		(def F local lpt_enter ((P T N B R G A K class) (dummy h j set)) wff
-			#"E. h E. j ((ll_drop A N lm_nil /\ ll_within R G h) /\ (ll_enters P B (ll_entry (lm_pair (ll_args A) h) K) j /\ T = ll_run (ll_entry (lm_pair (ll_args A) h) K) j))")
+		(def F local lpt_enter ((P T N B R G A K class) (dummy c h j set)) wff
+			#"E. c E. h E. j ((ll_takes A N c /\ ll_within R G h) /\ (ll_enters P B (ll_entry (lm_pair (ll_args c) h) K) j /\ T = ll_run (ll_entry (lm_pair (ll_args c) h) K) j))")
 		(theorem F lptEnterOut ((Q O P class) (s e t n b r g a k set))
 			#"s = lm_ap (lm_clo n b r g) a k /\ ll_go Q O P s e t -> e = mz /\ lpt_enter P t n b r g a k" step)
-		(theorem F lptEnterIn ((Q O P class) (s e t n b r g a k h j set))
-			#"(s = lm_ap (lm_clo n b r g) a k /\ e = mz) /\ ((ll_drop a n lm_nil /\ ll_within r g h) /\ (ll_enters P b (ll_entry (lm_pair (ll_args a) h) k) j /\ t = ll_run (ll_entry (lm_pair (ll_args a) h) k) j)) -> ll_go Q O P s e t" step)
+		(theorem F lptEnterIn ((Q O P class) (s e t n b r g a k c h j set))
+			#"(s = lm_ap (lm_clo n b r g) a k /\ e = mz) /\ ((ll_takes a n c /\ ll_within r g h) /\ (ll_enters P b (ll_entry (lm_pair (ll_args c) h) k) j /\ t = ll_run (ll_entry (lm_pair (ll_args c) h) k) j)) -> ll_go Q O P s e t" step)
 		(theorem F lptPrimOut ((Q O P class) (s e t f a k set))
 			#"s = lm_ap f a k /\ ll_go Q O P s e t -> lp_isProc f" step)))

@@ -12,12 +12,12 @@ def lz_buffer (M U: class): wff = $ (pNat U /\ paLT U u800000000000) /\ mem_raw_
 --| What holds of the store and the memory between any 2 blocks; `Z` is `rt`
 def lz_world (Y C L H M Z: class) (.u .i .v: set): wff = $ (lz_storeOnce H /\ lz_storeOk H) /\
   (E. u (lz_buffer M u /\ lz_word H Z u) /\ A. i A. v (pr i v e. L -> lz_repIn Y C H Z i v)) $;
---| The store `J` is `H` and the frame `X` for a call with the list `A`, which still has nothing in slot 0. No value of `H` can point to
---| it, so that `apply` may write there
+--| The store `J` is `H` and the frame `X` for a call with the list `A`, whose first and last slots do not count yet. No value of `H` can
+--| point to it, so that `apply` may write there; it is also the one that then changes the word, where the last slot gets a list
 def lz_newArgs (Y C H J X A: class) (.o .s .d .n .z .i .v .t: set): wff = $ E. o E. s E. d E. n (
   ((X = yo_ofObj o /\ pNat o) /\ ~ E. v pr o v e. H) /\
-  ((J = yb_set H o (yo_object yo_refKind (ms n) u8 s d) /\ (mem_raw_loadRel d mz u8 (lz_isArgs n) /\ ll_drop A n lm_nil)) /\
-    (E. z pr mz z e. s /\ A. i A. v A. t (ll_drop A i (lm_pair v t) -> E. z (pr (ms i) z e. s /\ lz_rep Y C H z v))))) $;
+  ((J = yb_set H o (yo_object yo_refKind (ms (ms n)) u8 s d) /\ lz_storeOk J) /\ ((mem_raw_loadRel d mz u8 (lz_isArgs n) /\ ll_drop A n lm_nil) /\
+    A. i A. v A. t (ll_drop A i (lm_pair v t) -> E. z (pr (ms i) z e. s /\ lz_rep Y C H z v))))) $;
 --| The program `P` is at the start of its block `B` with the parameters `G`
 def lz_enters (P B G H M A: class) (.k: set): wff = $ E. k (yo_enters P B G k /\ A = yo_state H M G k) $;
 def lz_anys3 (A B C: class): class = $ sxd_from1 (sxd_cons (pr yo_any A) (sxd_cons (pr yo_any B) (sxd_cons (pr yo_any C) mz))) $;

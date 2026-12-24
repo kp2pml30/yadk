@@ -26,8 +26,8 @@
 		(def F lz_newArgs ((Y C H J X A class) (dummy o s d n z i v t set)) wff
 			(flat #"E. o E. s E. d E. n (
 				((X = yo_ofObj o /\ pNat o) /\ ~ E. v pr o v e. H) /\
-				((J = yb_set H o (yo_object yo_refKind (ms n) u8 s d) /\ (mem_raw_loadRel d mz u8 (lz_isArgs n) /\ ll_drop A n lm_nil)) /\
-					(E. z pr mz z e. s /\ A. i A. v A. t (ll_drop A i (lm_pair v t) -> E. z (pr (ms i) z e. s /\ lz_rep Y C H z v)))))"))
+				((J = yb_set H o (yo_object yo_refKind (ms (ms n)) u8 s d) /\ lz_storeOk J) /\ ((mem_raw_loadRel d mz u8 (lz_isArgs n) /\ ll_drop A n lm_nil) /\
+					A. i A. v A. t (ll_drop A i (lm_pair v t) -> E. z (pr (ms i) z e. s /\ lz_rep Y C H z v)))))"))
 		(def F lz_enters ((P B G H M A class) (dummy k set)) wff #"E. k (yo_enters P B G k /\ A = yo_state H M G k)")
 		(def F lz_anys3 ((A B C class)) class #"sxd_from1 (sxd_cons (pr yo_any A) (sxd_cons (pr yo_any B) (sxd_cons (pr yo_any C) mz)))")
 		(def F lz_anys4 ((A B C D class)) class

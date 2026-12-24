@@ -35,12 +35,15 @@ theorem lpd_datumPair (A R: class): $ sx_isLDatum A -> sx_isLDatum R -> lpd_datu
 def lpd_const (X: class): class = $ ws_if (sx_head X = sym_lvDatum) (lpd_datum (sx_arg1 X)) (lm_prim (natv (sx_arg1 X))) $;
 theorem lpd_constDatum (X1: class): $ lpd_const (sx_lvDatum X1) = lpd_datum X1 $;
 theorem lpd_constPrim (X1: class): $ lpd_const (sx_lvPrim X1) = lm_prim (natv X1) $;
---| A group of lambdas, from position 0; the names of arguments, as `ll_list` has them
-def lpd_lamE {.x: set}: class = $ sxb_fn x (pr (natv (sx_arg1 x)) (natv (sx_arg2 x))) $;
+--| What a lambda takes; a group of lambdas, from position 0; the names of arguments, as `ll_list` has them
+def lpd_count (X: class): class = $ ll_count (ws_if (sx_head (sx_arg1 X) = sym_True) u1 mz) (natv (sx_arg2 X)) $;
+theorem lpd_countTrue (N: class): $ lpd_count (sx_lCount sx_True N) = ll_count u1 (natv N) $;
+theorem lpd_countFalse (N: class): $ lpd_count (sx_lCount sx_False N) = ll_count mz (natv N) $;
+def lpd_lamE {.x: set}: class = $ sxb_fn x (pr (lpd_count (sx_arg1 x)) (natv (sx_arg2 x))) $;
 def lpd_lams (X: class): class = $ sxb_lst sym_Nil lpd_lamE sxd_consK mz X $;
 theorem lpd_lamsNil: $ lpd_lams sx_Nil = mz $;
 theorem lpd_lamsCons (N B L: class): $ sx_isLLam (sx_lLam N B) -> sx_isList sxt_LLam L ->
-  lpd_lams (sx_Cons (sx_lLam N B) L) = sxd_cons (pr (natv N) (natv B)) (lpd_lams L) $;
+  lpd_lams (sx_Cons (sx_lLam N B) L) = sxd_cons (pr (lpd_count N) (natv B)) (lpd_lams L) $;
 def lpd_prK {.a .d: set}: class = $ sxb_fn2 a d (pr a d) $;
 def lpd_list (X: class): class = $ sxb_lst sym_Nil sxd_natE lpd_prK mz X $;
 theorem lpd_listNil: $ lpd_list sx_Nil = mz $;
@@ -48,12 +51,12 @@ theorem lpd_listCons (H L: class): $ sx_isNat H -> sx_isList sxt_Nat L -> lpd_li
 --| A frame has its names from position 1, behind the value
 def lpd_op (X: class): class = $ ws_if (sx_head X = sym_loConst) (ll_const (lpd_const (sx_arg1 X))) (
   ws_if (sx_head X = sym_loVar) (ll_var (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (
-  ws_if (sx_head X = sym_loClosure) (ll_closure (natv (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (
+  ws_if (sx_head X = sym_loClosure) (ll_closure (lpd_count (sx_arg1 X)) (natv (sx_arg2 X)) (natv (sx_arg3 X))) (
   ws_if (sx_head X = sym_loRec) (ll_rec (lpd_lams (sx_arg1 X)) (natv (sx_arg2 X))) (
   ws_if (sx_head X = sym_loFrame) (ll_frame (natv (sx_arg1 X)) (sxd_from1 (sxd_nats (sx_arg2 X)))) (ll_isFalse (natv (sx_arg1 X))))))) $;
 theorem lpd_opConst (X1: class): $ lpd_op (sx_loConst X1) = ll_const (lpd_const X1) $;
 theorem lpd_opVar (X1 X2 X3: class): $ lpd_op (sx_loVar X1 X2 X3) = ll_var (natv X1) (natv X2) (natv X3) $;
-theorem lpd_opClosure (X1 X2 X3: class): $ lpd_op (sx_loClosure X1 X2 X3) = ll_closure (natv X1) (natv X2) (natv X3) $;
+theorem lpd_opClosure (X1 X2 X3: class): $ lpd_op (sx_loClosure X1 X2 X3) = ll_closure (lpd_count X1) (natv X2) (natv X3) $;
 theorem lpd_opRec (X1 X2: class): $ lpd_op (sx_loRec X1 X2) = ll_rec (lpd_lams X1) (natv X2) $;
 theorem lpd_opFrame (X1 X2: class): $ lpd_op (sx_loFrame X1 X2) = ll_frame (natv X1) (sxd_from1 (sxd_nats X2)) $;
 theorem lpd_opIsFalse (X1: class): $ lpd_op (sx_loIsFalse X1) = ll_isFalse (natv X1) $;

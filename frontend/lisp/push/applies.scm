@@ -22,7 +22,7 @@
 		(def F local lqsNext ((T W U class)) wff #"W = mz /\ T = mz \/ ~ W = mz /\ T = lm_rt W U")
 		(def F local lqsAsks ((Q T V A U E class) (dummy n w set)) wff
 			#"E. n E. w ((V = lm_prim n /\ pr n (pr A (pr E w)) e. Q) /\ lqsNext T w U)")
-		(define step '(:steps (by decide ll_op ll_list ll_enters ll_drop ll_within lm_binds (same lptEntersC lptDropC lptWithinC lpiBindsC))))
+		(define step '(:steps (by decide ll_op ll_list ll_enters ll_takes ll_within lm_binds (same lptEntersC lptTakesC lptWithinC lpiBindsC))))
 		(theorem F lqsOut ((Q O P class) (s e t v a u set)) #"s = lm_ap v a u /\ ll_go Q O P s e t -> lqsEnters P t v a u e \/ lqsAsks Q t v a u e" step)
 		(theorem F lqsAskIn ((Q O class) (s e t n a w u set))
 			#"(s = lm_ap (lm_prim n) a u /\ pr n (pr a (pr e w)) e. Q) /\ lqsNext t w u -> lm_go Q O s e t" step)

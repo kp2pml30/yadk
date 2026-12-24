@@ -76,12 +76,23 @@
 				`(!! opsUse t1 (La1i (lpaTypesSet hd)) (Lmpd (iand ,(typed (snd (fst (snd (up 1))))) ,(typed (snd (snd (snd (up 1)))))) (Lsyl lpaBodySets ,(fst (up 1)))))))
 
 		# -- The call
-		(def F local lqcTakes ((Q N C G class) (dummy h set)) wff #"E. h lm_binds Q C G h")
-		(def F local lqcAr ((Q N A G class)) wff #"ll_drop A N lm_nil <-> lqcTakes Q N A G")
-		(theorem F lqcArC ((Q N A B G H class)) #"A = B /\ G = H -> (lqcAr Q N A G <-> lqcAr Q N B H)" (proof (by congr)))
-		(theorem F lqcArity ((Q N class) (a g set)) #"lpg_arity Q N -> lqcAr Q N a g" (use-all '(a1 g1) '(a g) 'lqcArC))
-		(def F local lqcGoodBody ((P M B E S class) (dummy j set)) wff #"E. j (lpg_block P B lpd_body j /\ lpg_expr P M E S mz u1 u2 j)")
-		(theorem F lqcGood ((P M class) (b n q e s set)) #"lpg_lambdas P M /\ lpr_only M b (lpr_lambda n q e s) -> lpg_arity q n /\ lqcGoodBody P M b e (lpr_args q s)"
+		(def F local lqcCan ((Q N A G class) (dummy h c set)) wff #"E. h lm_binds Q A G h -> E. c ll_takes A N c")
+		(theorem F lqcCanC ((Q N A B G H class)) #"A = B /\ G = H -> (lqcCan Q N A G <-> lqcCan Q N B H)" (proof (by congr)))
+		(def F local lqcCans ((Q N class) (dummy a g set)) wff #"A. a A. g lqcCan Q N a g")
+		(theorem F lqcCansOf ((Q N T class)) #"lpg_takes Q N T -> lqcCans Q N" (with-dummies (a1 g1 h1 c1) 'anl))
+		(theorem F lqcCansAt ((Q N class) (a g set)) #"lqcCans Q N -> lqcCan Q N a g" (use-all '(a1 g1) '(a g) 'lqcCanC))
+		(theorem F lqcCanAll ((Q N T class) (a g set)) #"lpg_takes Q N T -> lqcCan Q N a g" '(Lsyl lqcCansAt lqcCansOf))
+		(theorem F lqcCanCall ((Q N T class) (a g h set) (bound c set)) #"lpg_takes Q N T /\ lm_binds Q a g h -> E. c ll_takes a N c"
+			`(Lmpd (!! xPut h1 xSetS (mpbird (Lsyl lpiBindsC (iand ,refl (iand ,refl (iand ,refl anr)))) ,(snd 'anl))) (Lsyl lqcCanAll anl)))
+		(def F local lqcBinds ((Q T A C G class) (dummy h set)) wff #"E. h (lm_binds Q A G h /\ lm_binds T C G h)")
+		(def F local lqcSame ((Q N T A C G class)) wff #"ll_takes A N C -> lqcBinds Q T A C G")
+		(theorem F lqcSameC ((Q N T A B C D G H class)) #"A = B /\ (C = D /\ G = H) -> (lqcSame Q N T A C G <-> lqcSame Q N T B D H)" (proof (by congr)))
+		(def F local lqcSames ((Q N T class) (dummy a c g set)) wff #"A. a A. c A. g lqcSame Q N T a c g")
+		(theorem F lqcSamesOf ((Q N T class)) #"lpg_takes Q N T -> lqcSames Q N T" (with-dummies (a1 g1 h1 c1) 'anr))
+		(theorem F lqcSamesAt ((Q N T class) (a c g set)) #"lqcSames Q N T -> lqcSame Q N T a c g" (use-all '(a1 c1 g1) '(a c g) 'lqcSameC))
+		(theorem F lqcSameAll ((Q N T class) (a c g set)) #"lpg_takes Q N T /\ ll_takes a N c -> lqcBinds Q T a c g" '(imp (Lsyl lqcSamesAt lqcSamesOf)))
+		(theorem F lqcGood ((P M class) (b n q e s set) (bound t j set))
+			#"lpg_lambdas P M /\ lpr_only M b (lpr_lambda n q e s) -> E. t E. j (lpg_takes q n t /\ (lpg_block P b lpd_body j /\ lpg_expr P M e (lpr_args t s) mz u1 u2 j))"
 			'lpoGoodAt)
 		(theorem F lqcEntryC ((G H K class)) #"G = H -> ll_entry G K = ll_entry H K" (proof (by congr)))
 		(define closure (str #"(lpg_only P /\ lpg_lambdas P M) /\ (((v = lm_clo n b r g /\ lpr_value M v w) /\ lpr_value M a c) /\ lpm_cont P M u k)"))
@@ -89,30 +100,31 @@
 			(str closure #" /\ lpt_enter P t n b r g a u -> lpkMeets Q O P M (lm_ap w c k) t")
 			(let* ((held (snd 'anl)) (value (fst (fst held))) (args (snd (fst held))) (cont (snd held)))
 				(open 'anr
-					(list '(h1 j1)
+					(list '(c1 h1 j1)
 						(open `(Lsyl lqcWithin (iand ,(down value) ,(snd (fst 'anr))))
 							(list '(q2 e2 t2 s2 h2 j2)
-								(let ((good `(Lsyl lqcGood (iand ,(snd (fst (fst (up 2)))) ,(fst (fst 'anr))))))
-									(open `(mpbid (Lsyl lqcArity ,(fst good)) (mpbid (Lsyl lqaSame ,(downs 2 args)) ,(fst (fst (at 2 1)))))
-										(list '(h3)
-											(open (down (snd good))
-												(list '(j3)
-													(let ((to '(0 e2 h3 . k))
-															(entry `(smSetSet (smSetSet ,(tset 0) ,(tset '(0 (4 . 0) . g3))) ,(tset '(1 (5 . 0) . u))))
-															(entry-is `(Lsyl lqcEntryC ,(sym (at 6 5)))))
-														`(!! opsUse g3 (La1i ,(tset '(2 (0 . a) . h1))) (!! opsUse s3 (La1i ,(tset '((0 . q2) . s2)))
-															(mpbird (Lsyl lpkMeetsC (sylc xPairEq ,refl (sylc xPairEq ,(fst (snd (at 6 2))) ,refl)))
-																(Lsyl (lpkMeet ,(tset to)) (iand
-																	(Lsyl lpuClo (iand (La1i (lpkHere ,(tset '(2 (3 (q2 . e2) t2 . h2) c . k)))) (iand ,(snd (snd (at 6 2))) ,(at 6 3))))
-																	(Lsyl (lpkRunTo ,entry xSetS ,(tset to)) (iand
-																		,(tr (snd (snd (at 6 1))) `(sylc xPairEq ,refl (sylc xPairEq ,entry-is
-																			(Lsyl (lqcEntersSame ,entry) (iand ,(fst (fst (fst (up 6)))) (iand
-																				(mpbid (Lsyl lptEntersC (iand ,refl (iand ,refl (iand ,entry-is ,refl)))) ,(fst (snd (at 6 1))))
-																				(Lsyl (lpoEnters xSetS xSetS) ,(fst (at 6 4)))))))))
-																		(Lsyl lqcDoes (iand
-																			(iand
-																				(Lsyl lqcEntry (mpbird (Lsyl lpoEnvC (iand ,refl (iand ,(at 6 6) (iand ,(at 6 5) ,refl))))
-																					(Lsyl lpiArgs (iand (iand ,(downs 6 args) ,(snd (fst (at 6 2)))) ,(at 6 3)))))
-																				,(downs 6 cont))
-																			(iand (mpbird (Lsyl lpoExprC (iand ,refl (iand ,(at 6 6) (iand ,refl (iand ,refl (iand ,refl ,refl)))))) ,(snd (at 6 4)))
-																				,refl))))))))))))))))))))))))
+								(open `(Lsyl (!! lqcGood p2 j3) (iand ,(snd (fst (fst (up 2)))) ,(fst (fst 'anr))))
+									(list '(p2 j3)
+										(open `(Lsyl lqaTakesOn (iand ,(fst (fst (at 3 1))) ,(downs 3 args)))
+											(list '(d2)
+												(open `(Lsyl lqcSameAll (iand ,(fst (at 4 3)) ,(fst 'anr)))
+													(list '(h3)
+														(let ((to '(0 e2 h3 . k))
+																(entry `(smSetSet (smSetSet ,(tset 0) ,(tset '(0 (4 . 0) . g3))) ,(tset '(1 (5 . 0) . u))))
+																(entry-is `(Lsyl lqcEntryC ,(sym (at 7 6)))))
+															`(!! opsUse g3 (La1i ,(tset '(2 (0 . c1) . h1))) (!! opsUse s3 (La1i ,(tset '((0 . p2) . s2)))
+																(mpbird (Lsyl lpkMeetsC (sylc xPairEq ,refl (sylc xPairEq ,(fst (snd (at 7 2))) ,refl)))
+																	(Lsyl (lpkMeet ,(tset to)) (iand
+																		(Lsyl lpuClo (iand (La1i (lpkHere ,(tset '(2 (3 (q2 . e2) t2 . h2) c . k)))) (iand ,(snd (snd (at 7 2))) ,(fst (at 7 5)))))
+																		(Lsyl (lpkRunTo ,entry xSetS ,(tset to)) (iand
+																			,(tr (snd (snd (at 7 1))) `(sylc xPairEq ,refl (sylc xPairEq ,entry-is
+																				(Lsyl (lqcEntersSame ,entry) (iand ,(fst (fst (fst (up 7)))) (iand
+																					(mpbid (Lsyl lptEntersC (iand ,refl (iand ,refl (iand ,entry-is ,refl)))) ,(fst (snd (at 7 1))))
+																					(Lsyl (lpoEnters xSetS xSetS) ,(fst (snd (at 7 3))))))))))
+																			(Lsyl lqcDoes (iand
+																				(iand
+																					(Lsyl lqcEntry (mpbird (Lsyl lpoEnvC (iand ,refl (iand ,(at 7 7) (iand ,(at 7 6) ,refl))))
+																						(Lsyl lpiArgs (iand (iand ,(snd (at 7 4)) ,(snd (fst (at 7 2)))) ,(snd (at 7 5))))))
+																					,(downs 7 cont))
+																				(iand (mpbird (Lsyl lpoExprC (iand ,refl (iand ,(at 7 7) (iand ,refl (iand ,refl (iand ,refl ,refl)))))) ,(snd (snd (at 7 3))))
+																					,refl)))))))))))))))))))))))))

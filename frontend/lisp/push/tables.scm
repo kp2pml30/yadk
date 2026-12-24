@@ -8,7 +8,7 @@
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset meet clashed)
 		(only (frontend lisp source fine) add-theorem)
-		(rename (only (frontend lisp push places) F mp* head-ne) (F places))
+		(only (frontend lisp push letters) mp* head-ne digits number is-nat value word is-word word-chars)
 		(prefix (only (frontend lisp push named) F) frontend/lisp/push/named:)
 		(prefix (only (frontend lisp push vars) F) frontend/lisp/push/vars:))
 	(export F digits number is-nat value word)
@@ -18,33 +18,8 @@
 		(import-unit F frontend/lisp/push/vars:F)
 		(define (cat . xs) (string->symbol (foldr str "" xs)))
 
-		# -- Texts: N is the number that a `Nat` of closed digits has, and L the characters of a closed word
-		# that the half of the even number N is not 0
-		(define (odd-or-more n) (head-ne (if (even? (quotient n 2)) 'B0 'B1) 'Z))
-		(define (digits n) (cond ((= n 0) "sx_Z") ((even? n) (str "(sx_B0 " (digits (quotient n 2)) ")")) (else (str "(sx_B1 " (digits (quotient n 2)) ")"))))
-		(define (number n) (cond ((= n 0) "mz") ((= n 1) "u1") ((even? n) (str "(Tb0 " (number (quotient n 2)) ")")) (else (str "(Tb1 " (number (quotient n 2)) ")"))))
-		(define (is-nat n)
-			(cond
-				((= n 0) 'sx_isNat_Z) ((even? n) `(ax_mp ,(odd-or-more n) (ax_mp ,(is-nat (quotient n 2)) sx_isNat_B0))) (else `(ax_mp ,(is-nat (quotient n 2)) sx_isNat_B1))))
-		(define (value n)
-			(let ((h (quotient n 2)))
-				(cond
-					((= n 0) 'natv_Z)
-					((even? n) `(mEqTr (ax_mp ,(odd-or-more n) (ax_mp ,(is-nat h) natv_B0)) (ax_mp ,(value h) Tb0eq)))
-					(else `(mEqTr (ax_mp ,(is-nat h) natv_B1) (ax_mp ,(value h) Tb1eq))))))
-		(theorem F lwkWordCons ((C L class)) #"sx_isNat C /\ lwiWord L -> lwiWord (sx_Cons C L)" '(sylc sx_isList_Cons (Lsyl sx_isNat_el anl) anr))
-		(theorem F lwkCharC ((C D L K class)) #"C = D /\ L = K -> lp_c C L = lp_c D K" (proof (by congr)))
-		(theorem F lwkCharsCons ((C L N K class)) #"(sx_isNat C /\ lwiWord L) /\ (natv C = N /\ lpd_chars L = K) -> lpd_chars (sx_Cons C L) = lp_c N K"
-			(tr '(Lsyl (imp lpd_charsCons) anl) '(Lsyl lwkCharC anr)))
 		(define (codes s) (string->bytes s))
-		(define (word l) (if (null? l) "sx_Nil" (str "(sx_Cons " (digits (car l)) " " (word (cdr l)) ")")))
-		(define (chars l) (if (null? l) "lm_nil" (str "(lp_c " (number (car l)) " " (chars (cdr l)) ")")))
-		(define (is-word l) (if (null? l) 'sx_isList_Nil `(ax_mp (iani ,(is-nat (car l)) ,(is-word (cdr l))) lwkWordCons)))
-		(define (word-chars l)
-			(if (null? l) 'lpd_charsNil
-				`(ax_mp (iani (iani ,(is-nat (car l)) ,(is-word (cdr l))) (iani ,(value (car l)) ,(word-chars (cdr l)))) lwkCharsCons)))
 		(define (name l) (cons 10 (foldr (λ (c r) (ilist 2 (cons 8 c) r)) '(0 . 0) l)))
-		(theorem F lwkNameC ((W V class)) #"W = V -> lp_sym W = lp_sym V" (proof (by congr)))
 		# G -> Q from the equality P of 2 names, which are different
 		(define (differ a b p) (clashed (meet (name a) (name b) p)))
 
@@ -113,7 +88,6 @@
 		(theorem F lwkIsSymbol ((L class) (h #"xSet L")) #"lt_isSymbol (lp_sym L)" (closed `(!! xPut l1 h (sylc xPairEq ,refl ,(sym 'anr)))))
 		(theorem F lwkKeySymbol ((V class)) #"lt_keyword V -> lt_isSymbol V"
 			`(Lsyl (lwkKeyword ,@(map (λ (k) `(mpbird (Lsyl lnSymbolC anr) (La1i (lwkIsSymbol ,(tset (cdr (name (caddr k)))))))) keywords)) (iand Lid Lid)))
-		(theorem F lwkDatumC ((D C class)) #"D = C -> lpd_datum D = lpd_datum C" (proof (by congr)))
 		(theorem F lwkTagSymbol ((V A B class) (ha #"xSet A") (hb #"xSet B")) #"V = pr A B /\ lt_isSymbol V -> A = Tb0 (Tb1 u2)"
 			(open 'anr (list '(l) (fst `(xInjD ha hb ,(tset 10) xSetS ,(tr (sym (down 'anl)) 'anr))))))
 		(theorem F lwkTagPair ((V A B class) (ha #"xSet A") (hb #"xSet B")) #"V = pr A B /\ lt_isPair V -> A = u2"

@@ -50,6 +50,19 @@
 		(ends-well (then (then (then (write-now "a") (write-now "b")) (pure 1)) (then (write-now "c") (pure 2))) (string->bytes "abc"))
 		(ends-well (gives (bind (bind (pure 1) `(lambda (x) ,(pure '(+ x 1)))) `(lambda (y) ,(pure '(cons y y)))) '(2 . 2)) t)
 		(ends-well (gives (bind (pure 1) `(lambda (x) ,(bind (pure 2) `(lambda (y) ,(pure '(cons x y)))))) '(1 . 2)) t)
+		# N parameters and one for all others, on G arguments; no memory for each object in turn
+		(for-each
+			(λ (n)
+				(for-each
+					(λ (g)
+						(lets ((names (take '(a b c) n)) (args (iota 1 1 (+ g 1)))
+								(all (foldr (λ (x r) (list 'cons x r)) 'r names)) (e (ilist 'call (list 'lambda (append names 'r) (pure all)) args)))
+							(if (< g n) (fails e '())
+								(lets ((e (gives e (append (take args n) (if (= n g) '() (drop args n))))) (p (lowered run e)) (new (cadddr (ends p '() 4096 plenty 0))))
+									(ends-well e t)
+									(for-each (λ (room) (let ((got (ends p '() 4096 room 0))) (if (not (= (car got) (if (< room new) 2 0))) (wrong e room got)))) (iota 0 1 (+ new 1)))))))
+					(iota 0 1 7)))
+			(iota 0 1 4))
 		# an action is only a value until the runner has it
 		(ends-well `(call (lambda (a) ,(then 'a 'a)) ,(write-now "a")) (string->bytes "aa"))
 		(ends-well `(call (lambda (a) ,done) ,(write-now "a")) '())

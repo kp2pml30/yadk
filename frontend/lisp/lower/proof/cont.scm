@@ -45,7 +45,7 @@
 		(def F local lzIsBlock ((C H I X B D class)) wff #"lzHead C H X (lz_ofBlock B) /\ lz_mNames X u1 D e. I")
 		(def F local lzIsRun ((C H I X K class)) wff #"lzHead C H X lz_atRun /\ lzHasCont I H X u1 K")
 		(def F local lzIsThen ((C H I X F K class)) wff #"lzHead C H X lz_atThen /\ (lzHas I H X u1 F /\ lzHasCont I H X u2 K)")
-		(define shut '(:steps (by decide lz_word lz_slot lz_code (same lzWordC lzSlotC lzCodeOfC))))
+		(define shut '(:steps (by decide lz_word lz_takes lz_slot lz_code (same lzWordC lzSlotC lzCodeOfC))))
 		(theorem F lzEndRow ((C H I class) (x set)) #"lz_contRow C H I (lz_mCont x mz) -> lzHead C H x lz_atEnd" shut)
 		(def F local lzNoBlock ((B class) (dummy f set)) wff #"B = lm_kRun \/ E. f B = lm_kThen f")
 		(theorem F lzBlockRow ((C H I class) (x b d set)) #"lz_contRow C H I (lz_mCont x (pr b d)) -> lzIsBlock C H I x b d \/ lzNoBlock b" shut)

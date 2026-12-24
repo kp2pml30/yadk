@@ -39,6 +39,9 @@
 		(def F lz_heap ((K N class)) class #"pAdd u80000000 (pAdd (pMul u10 N) K)")
 		(def F lz_isPair () class #"lz_heap u1 mz")
 		(def F lz_isClosure ((N class)) class #"lz_heap (Tb1 u1) N")
+		(def F lz_ofCount ((Q W class) (dummy r n set)) wff
+			#"E. r E. n ((Q = ll_count r n /\ (pNat n /\ (r = mz \/ r = u1))) /\ W = lz_isClosure (pAdd (pMul u2 n) r))")
+		(def F lz_takes ((H X Q class) (dummy w set)) wff #"E. w (lz_word H X w /\ lz_ofCount Q w)")
 		(def F lz_isBytes ((N class)) class #"lz_heap (Tb1 u2) N")
 		(def F lz_isTyped () class #"lz_heap (Tb1 (Tb1 u1)) mz")
 		(def F lz_isArgs ((N class)) class #"lz_heap (Tb1 u4) N")
@@ -56,11 +59,11 @@
 					((lz_slot H x mz a /\ lz_mValue a v e. I) /\ (lz_slot H x u1 c /\ lz_mValue c w e. I))) \/
 				E. v E. w E. a E. c ((T = lz_mValue x (lp_typed v w) /\ lz_word H x lz_isTyped) /\
 					((lz_slot H x mz a /\ lz_mValue a v e. I) /\ (lz_slot H x u1 c /\ lz_mValue c w e. I))) \/
-				E. v E. n (T = lz_mValue x (lp_bytes v) /\ (lz_word H x (lz_isBytes n) /\ lz_octets H x v n)) \/
-				E. n E. b E. r E. g E. h E. z E. c ((T = lz_mValue x (lm_clo n b r g) /\ lz_word H x (lz_isClosure n)) /\
+				E. v E. n (T = lz_mValue x (lp_bytes v) /\ ((paLT n u8000000 /\ lz_word H x (lz_isBytes n)) /\ lz_octets H x v n)) \/
+				E. n E. b E. r E. g E. h E. z E. c ((T = lz_mValue x (lm_clo n b r g) /\ lz_takes H x n) /\
 					((lz_slot H x mz c /\ lz_code C (lz_ofBlock b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I)))))"))
 		(def F lz_member ((C H X J N B class) (dummy z c set)) wff
-			(flat #"E. z E. c ((lz_slot H X (ms J) z /\ lz_word H z (lz_isClosure N)) /\
+			(flat #"E. z E. c ((lz_slot H X (ms J) z /\ lz_takes H z N) /\
 				((lz_slot H z mz c /\ lz_code C (lz_ofBlock B) c) /\ lz_slot H z u1 X))"))
 		(def F lz_envRow ((C H I T class) (dummy x g z a n r j b set)) wff
 			(flat #"E. x (T = lz_mEnv x lm_nil \/ E. g E. z (
@@ -116,16 +119,18 @@
 		(theorem F lzWordKeep ((H I X W class)) #"lz_grows H I -> lz_word H X W -> lz_word I X W" has)
 		(theorem F lzSlotKeep ((H I X P Z class)) #"lz_grows H I -> lz_slot H X P Z -> lz_slot I X P Z" has)
 		(theorem F lzOctetsKeep ((H I X S N class)) #"lz_grows H I -> lz_octets H X S N -> lz_octets I X S N" has)
+		(theorem F lzTakesKeep ((H I X Q class)) #"lz_grows H I -> lz_takes H X Q -> lz_takes I X Q" (E '(w) '(anim1d lzWordKeep)))
 		(define W 'lzWordKeep)
 		(define Z 'lzSlotKeep)
+		(define T 'lzTakesKeep)
 		(theorem F lzMemberKeep ((C H I X J N B class)) #"lz_grows H I -> lz_member C H X J N B -> lz_member C I X J N B"
-			(E '(z c) (A (A Z W) (A (A Z I) Z))))
+			(E '(z c) (A (A Z T) (A (A Z I) Z))))
 		(define slot (A Z I))
 		(define two-slots (E '(v w a c) (A (A I W) (A slot slot))))
 		(theorem F lzValueKeep ((Y C H I class) (i y set)) #"lz_grows H I -> lz_valueRow Y C H i y -> lz_valueRow Y C I i y"
 			(E '(x)
-				(O (E '(v w) (A I (A W I))) two-slots two-slots (E '(v n) (A I (A W 'lzOctetsKeep)))
-					(E '(n b r g h z c) (A (A I W) (A slot (A I slot)))))))
+				(O (E '(v w) (A I (A W I))) two-slots two-slots (E '(v n) (A I (A (A I W) 'lzOctetsKeep)))
+					(E '(n b r g h z c) (A (A I T) (A slot (A I slot)))))))
 		(theorem F lzEnvKeep ((C H I class) (i y set)) #"lz_grows H I -> lz_envRow C H i y -> lz_envRow C I i y"
 			(E '(x)
 				(O I

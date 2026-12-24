@@ -104,9 +104,9 @@
 		(def F local lpoBlock ((P B class) (dummy k set)) wff #"E. k ll_enters P B (ll_entry mz mz) k")
 		(theorem F lpoBlockIn ((P class) (b j set)) #"lpg_block P b lpd_body j -> lpoBlock P b"
 			`(!! xPut k xSetS (Lsyl (lpoEnters ,(num-set 0) ,(num-set 0)) (iand (Lsyl anl anl) (sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,refl (opsSym anr))) (Lsyl anr anl))))))
-		(def F local lpoLambdaOf ((P M B U class) (dummy n q e s j set)) wff
-			(flat #"pr B U e. M -> lpr_only M B U /\ E. n E. q E. e E. s E. j ((U = lpr_lambda n q e s /\ lpg_arity q n) /\
-				(lpg_block P B lpd_body j /\ lpg_expr P M e (lpr_args q s) mz u1 u2 j))"))
+		(def F local lpoLambdaOf ((P M B U class) (dummy n q e s t j set)) wff
+			(flat #"pr B U e. M -> lpr_only M B U /\ E. n E. q E. e E. s E. t E. j ((U = lpr_lambda n q e s /\ lpg_takes q n t) /\
+				(lpg_block P B lpd_body j /\ lpg_expr P M e (lpr_args t s) mz u1 u2 j))"))
 		(theorem F lpoLambdaOfC ((P M A B U V class)) #"A = B /\ U = V -> (lpoLambdaOf P M A U <-> lpoLambdaOf P M B V)" (proof (by congr)))
 		(theorem F lpoLambdaAll ((P M class) (b n q e s set)) #"lpg_lambdas P M -> lpoLambdaOf P M b (lpr_lambda n q e s)"
 			(use-all '(b1 w1) '(b (n q e . s)) 'lpoLambdaOfC))
@@ -115,21 +115,21 @@
 		(theorem F lpoOnlyIn ((M class) (b n q e s set)) #"lpr_only M b (lpr_lambda n q e s) -> pr b (lpr_lambda n q e s) e. M"
 			`(mpbird ,(use-all '(w1) '((n q e . s)) 'lpoOnlyOfC) ,refl))
 		# what M says of the block b, and that an op can be done
-		(def F local lpoGood ((P M B N Q E S class) (dummy j set)) wff
-			#"lpg_arity Q N /\ E. j (lpg_block P B lpd_body j /\ lpg_expr P M E (lpr_args Q S) mz u1 u2 j)")
-		(theorem F lpoArityC ((Q R N M class)) #"Q = R /\ N = M -> (lpg_arity Q N <-> lpg_arity R M)" (proof (by congr)))
+		(def F local lpoGood ((P M B N Q E S class) (dummy t j set)) wff
+			#"E. t E. j (lpg_takes Q N t /\ (lpg_block P B lpd_body j /\ lpg_expr P M E (lpr_args t S) mz u1 u2 j))")
+		(theorem F lpoTakesC ((Q R N M T S class)) #"Q = R /\ (N = M /\ T = S) -> (lpg_takes Q N T <-> lpg_takes R M S)" (proof (by congr)))
 		(theorem F lpoExprC ((P M A B S T G H K L E F I J class))
 			#"A = B /\ (S = T /\ (G = H /\ (K = L /\ (E = F /\ I = J)))) -> (lpg_expr P M A S G K E I <-> lpg_expr P M B T H L F J)"
 			(proof (by congr)))
-		(def F local lpoLambdaIs ((P M B U class) (dummy n q e s j set)) wff
-			(flat #"lpr_only M B U /\ E. n E. q E. e E. s E. j ((U = lpr_lambda n q e s /\ lpg_arity q n) /\
-				(lpg_block P B lpd_body j /\ lpg_expr P M e (lpr_args q s) mz u1 u2 j))"))
+		(def F local lpoLambdaIs ((P M B U class) (dummy n q e s t j set)) wff
+			(flat #"lpr_only M B U /\ E. n E. q E. e E. s E. t E. j ((U = lpr_lambda n q e s /\ lpg_takes q n t) /\
+				(lpg_block P B lpd_body j /\ lpg_expr P M e (lpr_args t s) mz u1 u2 j))"))
 		(theorem F lpoGoodOf ((P M class) (b n q e s set)) #"lpoLambdaIs P M b (lpr_lambda n q e s) -> lpoGood P M b n q e s"
-			(proof (by decide lpr_only lpg_arity lpg_expr (same lpoArityC lpoExprC))))
+			(proof (by decide lpr_only lpg_takes lpg_expr (same lpoTakesC lpoExprC))))
 		(theorem F lpoGoodAt ((P M class) (b n q e s set)) #"lpg_lambdas P M /\ lpr_only M b (lpr_lambda n q e s) -> lpoGood P M b n q e s"
 			'(Lsyl lpoGoodOf (Lmpd (Lsyl lpoOnlyIn anr) (Lsyl lpoLambdaAll anl))))
 		(theorem F lpoGoodBlock ((P M N Q E S class) (b set)) #"lpoGood P M b N Q E S -> lpoBlock P b"
-			'(Lsyl (!! eex j (Lsyl lpoBlockIn anl)) anr))
+			'(!! eex t (!! eex j (Lsyl lpoBlockIn (Lsyl anl anr)))))
 		(def F local lpoCanDo ((P D F class) (dummy v set)) wff #"E. v ll_op P D F v")
 		(theorem F lpoConstCan ((P class) (d f v set)) #"f = ll_const v -> lpoCanDo P d f"
 			`(!! xPut z ,(tset '((3 . 0) . v)) (Lsyl lpoConstIn Lid)))
@@ -147,7 +147,7 @@
 			'(Lmpd (Lsyl lpoGoodBlock anr) (Lcom12 (!! eex k (exp (Lsyl lpoClosureAt (iand (Lsyl anl anr) anl)))))))
 		(theorem F lpoCan ((P M class) (d s e g o a h set))
 			#"(lpg_lambdas P M /\ (lpg_op M s e g o /\ lpr_env M s a h)) /\ yb_at d g ll_env a -> lpoCanDo P d o"
-			(proof (by decide ll_enters ll_look yb_at lpr_value lpg_lambdas lpg_arity lpg_expr lpr_only (through lpoGoodAt lpoGoodBlock lpoVarLooks lpoVarCan lpoClosureCan)
+			(proof (by decide ll_enters ll_look yb_at lpr_value lpg_lambdas lpg_takes lpg_expr lpr_only (through lpoGoodAt lpoGoodBlock lpoVarLooks lpoVarCan lpoClosureCan)
 				(back lpoConstCan) (same lpoCanDoC lptAtC lptEntersC lpiOnlyC lpoValueC lpoEnvC lpoVarSameC lpoLookC))))
 
 		# -- The op of a group

@@ -28,6 +28,10 @@ def lz_small (Y V W: class) (.n .m: set): wff = $ paLT W u80000000 /\ (
 def lz_heap (K N: class): class = $ pAdd u80000000 (pAdd (pMul u10 N) K) $;
 def lz_isPair: class = $ lz_heap u1 mz $;
 def lz_isClosure (N: class): class = $ lz_heap (Tb1 u1) N $;
+--| The word of a closure counts `2 n`, and 1 more if a list of all other arguments follows its `n`
+def lz_ofCount (Q W: class) (.r .n: set): wff = $ E. r E. n (
+  (Q = ll_count r n /\ (pNat n /\ (r = mz \/ r = u1))) /\ W = lz_isClosure (pAdd (pMul u2 n) r)) $;
+def lz_takes (H X Q: class) (.w: set): wff = $ E. w (lz_word H X w /\ lz_ofCount Q w) $;
 def lz_isBytes (N: class): class = $ lz_heap (Tb1 u2) N $;
 def lz_isTyped: class = $ lz_heap (Tb1 (Tb1 u1)) mz $;
 def lz_isArgs (N: class): class = $ lz_heap (Tb1 u4) N $;
@@ -48,12 +52,12 @@ def lz_valueRow (Y C H I T: class) (.x .v .w .z .a .c .n .b .r .g .h: set): wff 
     ((lz_slot H x mz a /\ lz_mValue a v e. I) /\ (lz_slot H x u1 c /\ lz_mValue c w e. I))) \/
   E. v E. w E. a E. c ((T = lz_mValue x (lp_typed v w) /\ lz_word H x lz_isTyped) /\
     ((lz_slot H x mz a /\ lz_mValue a v e. I) /\ (lz_slot H x u1 c /\ lz_mValue c w e. I))) \/
-  E. v E. n (T = lz_mValue x (lp_bytes v) /\ (lz_word H x (lz_isBytes n) /\ lz_octets H x v n)) \/
-  E. n E. b E. r E. g E. h E. z E. c ((T = lz_mValue x (lm_clo n b r g) /\ lz_word H x (lz_isClosure n)) /\
+  E. v E. n (T = lz_mValue x (lp_bytes v) /\ ((paLT n u8000000 /\ lz_word H x (lz_isBytes n)) /\ lz_octets H x v n)) \/
+  E. n E. b E. r E. g E. h E. z E. c ((T = lz_mValue x (lm_clo n b r g) /\ lz_takes H x n) /\
     ((lz_slot H x mz c /\ lz_code C (lz_ofBlock b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I))))) $;
 --| The frame of a group has a closure for each lambda, and each of these points back to the frame. That cycle is why this row only
 --| says what the slots are: as members `lz_mValue` they would need the frame first, and the least class would have no group
-def lz_member (C H X J N B: class) (.z .c: set): wff = $ E. z E. c ((lz_slot H X (ms J) z /\ lz_word H z (lz_isClosure N)) /\
+def lz_member (C H X J N B: class) (.z .c: set): wff = $ E. z E. c ((lz_slot H X (ms J) z /\ lz_takes H z N) /\
   ((lz_slot H z mz c /\ lz_code C (lz_ofBlock B) c) /\ lz_slot H z u1 X)) $;
 --| Nothing reads the environment around all others, so it may be anything
 def lz_envRow (C H I T: class) (.x .g .z .a .n .r .j .b: set): wff = $ E. x (T = lz_mEnv x lm_nil \/ E. g E. z (
