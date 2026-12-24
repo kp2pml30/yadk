@@ -1,0 +1,20 @@
+import "spills.mm0";
+--| No name is in a register that `bl_io` or the code of an mmap writes, nor in r11
+def abl_openFor (E: class): wff = $ ((abl_vacant E x_rdi /\ abl_vacant E x_rsi) /\ (abl_vacant E x_rdx /\ abl_vacant E cpu_r10)) /\
+  ((abl_vacant E cpu_r8 /\ abl_vacant E cpu_r9) /\ abl_vacant E x_r11) $;
+theorem abl_leftOpen (S: class): $ abl_regsOk S -> abl_openFor (abl_left (bl_free S)) $;
+--| The system call of an op, and the move of its result to `D`
+def abl_sys (D: class): class = $ ab_raw (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 sx_Z))) sx_Nil))
+  (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) D sx_Z sx_Nil) $;
+--| The code before it takes the arguments to their registers and keeps the names: call number `I` with the words of 3 names
+theorem abl_doIo (G: wff) (N X V E Ls T Q D H M Y C Z I: class) (r k x p c: set) {a b d s: set}
+  (hr: $ G -> (abl_now N V Ls Q H M r k /\ abl_openFor Q) /\ (sx_isNat I /\ paLT (natv I) u100000000) $)
+  (ht: $ G -> (sx_isNat Y /\ sx_isNat C) /\ sx_isNat Z $)
+  (hv: $ G -> (yb_at H (natv Y) (yb_bv u40) x /\ yb_at H (natv C) (yb_bv u40) p) /\ yb_at H (natv Z) (yb_bv u40) c $)
+  (hx: $ G /\ (abl_now N V Ls Q H M s k /\ ((x_reg s x_rdi = x /\ x_reg s x_rsi = p) /\ (x_reg s x_rdx = c /\ x_reg s x_rax = natv I))) ->
+    abl_does N X V E Ls T (abl_sys D) s k $): $ G -> abl_does N X V E Ls T (bl_io Q I Y C Z D) r k $;
+--| And an mmap of as many octets as the name `Y` says
+theorem abl_doMmap (G: wff) (N X V E Ls T Q D H M Y: class) (r k c: set) {a b d e f g s: set}
+  (hr: $ G -> abl_now N V Ls Q H M r k /\ abl_openFor Q $) (ht: $ G -> sx_isNat Y $) (hv: $ G -> yb_at H (natv Y) (yb_bv u40) c $)
+  (hx: $ G /\ (abl_now N V Ls Q H M s k /\ ((x_reg s x_rax = Tb1 u4 /\ elf_mmapAsk s) /\ x_reg s x_rsi = c)) ->
+    abl_does N X V E Ls T (abl_sys D) s k $): $ G -> abl_does N X V E Ls T (bl_to Q D (sx_bMmap Y)) r k $;
