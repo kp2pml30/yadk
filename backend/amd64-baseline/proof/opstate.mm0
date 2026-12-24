@@ -1,4 +1,5 @@
 import "../../amd64-bootstrap/proof/sx/fop.mm0";
+import "../../amd64-bootstrap/proof/valzero.mm0";
 import "toeqs.mm0";
 import "memop.mm0";
 --| The names of `H` have their values by the places `Q`, and the process has the bottom's memory `M`

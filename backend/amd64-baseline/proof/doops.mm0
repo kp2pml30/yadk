@@ -1,3 +1,4 @@
+import "../../amd64-bootstrap/proof/valforget.mm0";
 import "letops.mm0";
 --| `abl_atOp` for the op `F` of `do F`
 def abl_atDo (N V Ls S Z D H M F R K: class): wff = $ (abl_regsOk S /\ abl_now N V Ls (sx_arg1 S) H M R K) /\

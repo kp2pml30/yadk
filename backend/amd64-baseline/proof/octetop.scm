@@ -7,12 +7,12 @@
 		(only (model amd64 mem sem) bkM-ne bkM-cl1)
 		(only (bootstrap sx lib context) tr mp* sym)
 		(only (backend amd64-bootstrap proof sx lits) nat suc)
-		(prefix (only (backend amd64-bootstrap proof csop) F) backend/amd64-bootstrap/proof/csop:)
+		(prefix (only (backend amd64-baseline proof below) F) backend/amd64-baseline/proof/below:)
 		(prefix (only (backend amd64-baseline proof baseop) F) backend/amd64-baseline/proof/baseop:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/octetop"))
-		(import-unit F backend/amd64-bootstrap/proof/csop:F)
+		(import-unit F backend/amd64-baseline/proof/below:F)
 		(import-unit F backend/amd64-baseline/proof/baseop:F)
 		(define same '(La1i mEqId))
 		(define (ands ps) (foldr (λ (p q) (if q (list 'iand p q) p)) #f ps))
@@ -25,7 +25,7 @@
 		(theorem F abl_twoCg ((V P I M J B C D class)) #"J = C /\ B = D -> (cpu_two V P I M J B <-> cpu_two V P I M C D)" '(:steps (by congr)))
 		(theorem F abl_octetOne ((T A B class)) #"pNat A /\ (paRem T word_mod8 A /\ paRem T word_mod8 B) -> B = A"
 			(mp* 'word_remUnique '(La1i word_mod8Nat)
-				(mp* 'abp_csLeNat `(mpbid (Lsyl ordLtCongR (La1i (Teqcom ,(suc 255)))) (Lsyl anl ,(pth 'anr 'anr))) (n 255))
+				(mp* 'abj_belowNat`(mpbid (Lsyl ordLtCongR (La1i (Teqcom ,(suc 255)))) (Lsyl anl ,(pth 'anr 'anr))) (n 255))
 				'anl (pth 'anr 'anr) (pth 'anr 'anl)))
 
 		(define (hc . path) `(Lsyl ,(apply pth path) hc))
