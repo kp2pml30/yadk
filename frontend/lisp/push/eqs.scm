@@ -76,5 +76,11 @@
 					(row 'lpq_atom '(D) '(sx_lmExpr) 'D '((wn (wceq (sx_head D) (sym_ldPair)))))
 					(row 'lpq_restEnd '(L) '(sx_lmRest L) '(sx_ldNil) '())
 					(row 'lpq_groupEnd '() '(sx_lmGroup) '(sx_ldNil) '())
-					(row 'lpq_formsEnd '() '(sx_lmForms) '(sx_ldNil) '()))))
+					(row 'lpq_formsEnd '() '(sx_lmForms) '(sx_ldNil) '()))
+				# what is asked of the rest R, or of the form A, of each way
+				(map (λ (w) (way (cat "lpq_way" (car w)) '(M A R) 'M (pair 'A 'R) (cdr w)))
+					'(("Bad" sx_lyBad) ("If" sx_lyIf) ("Lambda" sx_lyLambda) ("Letrec" sx_lyLetrec) ("Group" sx_lyGroup) ("Named" sx_lyNamed) ("Define" sx_lyDefine)))
+				# an atom is no list
+				(map (λ (m) (row (cat "lpq_no" (car m)) (append (cadr m) '(D)) (caddr m) 'D '((wn (wceq (sx_head D) (sym_ldPair))) (wn (wceq (sx_head D) (sym_ldNil))))))
+					'(("Rest" (L) (sx_lmRest L)) ("Group" () (sx_lmGroup)) ("Forms" () (sx_lmForms))))))
 		(generate F (λ (env mutation) (apply append (map (λ (r) (rows env r)) goals))))))

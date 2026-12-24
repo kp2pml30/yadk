@@ -195,7 +195,7 @@
 				(tr (mp* 'lcsSavedCons (sized (nats-ty 'Lid one)) 'Lid one (nat-ty 3))
 					(mp* 'sx_Cons_eq refl
 						(tr (mp* 'lcsSavedCons (sized one) (next 'Lid) nil (next (nat-ty 3)))
-							(mp* 'sx_Cons_eq (mp* 'lceFourE (nat-ty 3) (nat-ty 1) (nat-ty 0))(mp* 'lcsSavedNil (sized nil) (next (next (nat-ty 3))))))))))
+							(mp* 'sx_Cons_eq (mp* 'lceFourE (nat-ty 3) (nat-ty 1) (nat-ty 0)) (mp* 'lcsSavedNil (sized nil) (next (next (nat-ty 3))))))))))
 		(theorem F lceLastEnd ((S G K F N I J class))
 			(str "lceGiven S G K F N I J -> lcvEnd (lcfNames (lcxTwo F)) S " (lit 1) " " (lit 2) " (lcsFree (lcxTwo F)) sx_Z (sx_arg1 (sx_lCode lceLast sx_Nil)) sx_Nil")
 			`(mpbird (Lsyl lcxEndC (iand (Lsyl lceSavedIs ,(of 'f)) (La1i sx_arg1Node)))
