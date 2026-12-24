@@ -31,6 +31,8 @@
 		(define rows
 			'((lwiIndexNilE (W J) ((ws_isSet W) (ws_isSet J) (sx_sized (sx_Nil))) (lps_index W (sx_Nil) J))
 				(lwiIndexConsE (W X L J) ((ws_isSet W) (ws_isSet X) (ws_isSet L) (ws_isSet J) (sx_sized (sx_Cons X L))) (lps_index W (sx_Cons X L) J))
+				(lwiLenNil () ((sx_sized (sx_Nil))) (list_len (sx_Nil)))
+				(lwiLenCons (X L) ((ws_isSet X) (ws_isSet L) (sx_sized (sx_Cons X L))) (list_len (sx_Cons X L)))
 				(lwiPlaceNilE (W I) ((ws_isSet W) (ws_isSet I) (sx_sized (sx_Nil))) (lps_place W (sx_Nil) I))
 				(lwiPlaceHitE (W L S I J)
 					((ws_isSet W) (ws_isSet L) (ws_isSet S) (ws_isSet I) (sx_sized (sx_Cons L S)) (wceq (lps_index W L (sx_Z)) (sx_Some J)))
@@ -106,6 +108,11 @@
 		(theorem F lwiNext ((A N B C class)) #"((pNat A /\ pNat N) /\ B = pAdd u1 A) /\ C = pAdd (ms N) A -> C = pAdd N B" (proof (by lia :cert ((1 1) (0 -1)))))
 		(theorem F lwiSelf ((N Z class)) #"pNat N /\ Z = mz -> N = pAdd N Z" (proof (by lia :cert ((0 -1)))))
 		(theorem F lwiFirst () #"natv (nat_inc sx_Z) = u1" `(mEqTr (ax_mp sx_isNat_Z sxa_incV) (mEqTr (ax_mp natv_Z Tsuceq) ,(suc 0))))
+		(theorem F lwiIncPred ((K class)) #"sx_isNat K -> natv (nat_pred (nat_inc K)) = natv K"
+			(let ((nat (λ (p) `(Lsyl natvNat ,p))))
+				`(mpbid (sylc pPeano2 ,(nat '(Lsyl nat_predTy nat_incTy)) ,(nat 'Lid))
+					,(tr (mp* 'sxa_predV 'nat_incTy `(mtand (Lsyl pPeano1 natvNat) ,(tr (sym (down '(Lsyl sxa_incV Lid))) (tr '(Lsyl natvEq anr) '(La1i natv_Z)))))
+						'(Lsyl sxa_incV Lid)))))
 		(define z-nat '(La1i sx_isNat_Z))
 		(define (inc p) `(Lsyl nat_incTy ,p))
 		(define (num p) `(Lsyl natvNat ,p))
