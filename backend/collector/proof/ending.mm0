@@ -1,0 +1,35 @@
+import "settled.mm0";
+import "paged.mm0";
+import "grown.mm0";
+import "ends.mm0";
+--| `cgd_free` with a new object `N` of `J` slots and `K` octets, from `G` to `E`, that is the first root. `w` is the collector's memory
+--| with the word of its counts, and `x` that with `N` at `X`
+def cgd_made (M U L C S A I O P T X R Z J K n G N E D: class) (.f .i .h .a .m .e .w .x .t: set): wff = $
+  E. f E. i E. h E. a E. m E. e E. w E. x E. t (
+    ((obl_store n m h L (yb_set a N N) E D /\ (obl_split m M e /\ cgm_extra e L C S (yb_set a N N) h E D)) /\
+      ((cgf_heap f I i /\ cgc_addrs i a) /\ yo_makes i J K N h)) /\
+    ((cgm_both M U O P T (pAdd T S) X (pAdd (pMul u8 R) u8) t w /\ cgc_sent w L f X Z R) /\
+      (mem_raw_storeRel w X u8 N x /\ obl_split n M x))) $;
+--| The page at `B` as `cg_save` leaves it: `J` slots and `K` octets are asked for; for the first target the word `W1` of the block that
+--| loads, where the others are, `O1` behind the roots, and the word `K1` of the target; the same for the second, whose `any`s are `Y2` behind
+def cgd_asked (W B X J K W1 O1 K1 W2 Y2 O2 K2: class): wff = $
+  (((cgc_word W (pAdd B u8) J /\ cgc_word W (pAdd B u10) K) /\
+      (cgc_word W (pAdd B u20) W1 /\ (cgc_word W (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 u1)))))) O1 /\ cgc_word W (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u1))))))) K1))) /\
+    ((cgc_word W (pAdd B (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) W2 /\ cgc_word W (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) Y2) /\
+      (cgc_word W (pAdd B u40) O2 /\ cgc_word W (pAdd B (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 u1))))))) K2))) /\
+  (yb_bits u40 (pAdd O1 X) /\ (yb_bits u40 (pAdd Y2 X) /\ yb_bits u40 (pAdd O2 X))) $;
+--| The end of a collection, the blocks `cg_end` and `cg_make`, from the output at `u` with the copies up to `g`. `V` is the room. If the
+--| object has room the run goes on to `b` from the word `W1`, else from `W3`. The counts of the object are small and not both 0
+theorem cgd_ends (P0 L0 R0 N0 V M W W2 U L A I B O P Q T X R Z J K W1 O1 K1 W3 Y2 O2 K2 g: class) (b u: set) {k h n o e q: set}
+    (hW: $ xSet W $) (hI: $ xSet I $):
+  $ ((cgm_roomed V /\ (cgr_has P0 L0 N0 (natv (nat_add N0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))) (cg_end (sx_arg2 V) (sx_arg3 V) (sx_arg4 V) N0) /\
+        cgr_has P0 L0 N0 (natv (nat_add N0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))) cg_make)) /\
+      (((cgm_ready W L (natv (sx_arg1 V)) (natv (sx_arg2 V)) A I B O P Q T X R Z /\ E. k (obl_space W P k /\ pAdd P k = Q)) /\ cgd_void I) /\
+        (mem_raw_storeRel W Q u8 mz W2 /\ mem_raw_storeRel W2 B u8 T U))) /\
+    ((cgd_asked W B X J K W1 O1 K1 W3 Y2 O2 K2 /\ (((pNat J /\ pNat K) /\ ~ (J = mz /\ K = mz)) /\ E. h cgc_head J K h)) /\
+      (cgm_collected M W2 L (natv (sx_arg1 V)) (natv (sx_arg2 V)) A I B O P T X R Z u g /\ paLT mz R)) ->
+  A. n A. q (cgd_free M U L (natv (sx_arg1 V)) (natv (sx_arg2 V)) A I O P T X R Z n g q ->
+    cgr_leads P0 L0 R0 W3 n (sxd_from1 (cgr_w g (cgr_w q (cgr_w (pAdd Y2 X) (cgr_w (pAdd O2 X) (cgr_w K2 mz)))))) b) ->
+  A. n A. o A. e A. q (cgd_made M U L (natv (sx_arg1 V)) (natv (sx_arg2 V)) A I O P T X R Z J K n g o e q ->
+    cgr_leads P0 L0 R0 W1 n (sxd_from1 (cgr_w e (cgr_w q (cgr_w X (cgr_w (pAdd O1 X) (cgr_w K1 mz)))))) b) ->
+  cgr_ok P0 L0 R0 (natv (nat_add N0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))) u (sxd_from1 (cgr_w B (cgr_w g mz))) b $;

@@ -121,6 +121,8 @@
 			'(ax_mp (ax_mp (iani mEqId mEqId) orl) (bi2i (obl_setAt hX hV))))
 		(theorem F pub cgr_there ((G X V A W class) (hX #"xSet X") (hV #"xSet V") (hA #"xSet A") (hW #"xSet W") (n #"~ A = X") (h #"pr A W e. G"))
 			#"pr A W e. yb_set G X V" '(ax_mp (ax_mp (iani n h) orr) (bi2i (obl_setAt hA hW))))
+		(theorem F pub cgr_past ((G X V A W class) (hX #"xSet X") (hV #"xSet V") (hA #"xSet A") (hW #"xSet W"))
+			#"~ A = X -> pr A W e. G -> pr A W e. yb_set G X V" '(exp (Lsyl (bi2i (obl_setAt hA hW)) orr)))
 		(theorem F pub cgr_first ((V W class) (hV #"xSet V")) #"pr mz V e. sxd_cons V W"
 			`(ax_mp tru (!! opsUse y (La1i ,(num 0)) (sylc xElL (Lsyl xEq1 anr) (mpbird (Lsyl (obl_consZeroC hV) anr) ,same)))))
 		(theorem F obl_fromUpC ((M W class) (i y set) (hW #"xSet W")) #"y = ms i -> (pr y W e. sxd_from1 M <-> pr i W e. M)"

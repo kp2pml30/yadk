@@ -31,6 +31,8 @@ theorem cgr_jump (P L R M G K B E: class) (b: set) (hM: $ xSet M $) (hG: $ xSet 
 theorem cgr_here (G X V: class) (hX: $ xSet X $) (hV: $ xSet V $): $ pr X V e. yb_set G X V $;
 theorem cgr_there (G X V A W: class) (hX: $ xSet X $) (hV: $ xSet V $) (hA: $ xSet A $) (hW: $ xSet W $) (n: $ ~ A = X $)
   (h: $ pr A W e. G $): $ pr A W e. yb_set G X V $;
+theorem cgr_past (G X V A W: class) (hX: $ xSet X $) (hV: $ xSet V $) (hA: $ xSet A $) (hW: $ xSet W $):
+  $ ~ A = X -> pr A W e. G -> pr A W e. yb_set G X V $;
 theorem cgr_first (V W: class) (hV: $ xSet V $): $ pr mz V e. sxd_cons V W $;
 theorem cgr_next (I J V W M: class) (hI: $ xSet I $) (hV: $ xSet V $) (n: $ ms I = J $) (h: $ pr I V e. M $): $ pr J V e. sxd_cons W M $;
 theorem cgr_from (I J V M: class) (hI: $ xSet I $) (hV: $ xSet V $) (n: $ ms I = J $) (h: $ pr I V e. M $): $ pr J V e. sxd_from1 M $;

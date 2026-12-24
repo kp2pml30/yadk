@@ -1,0 +1,10 @@
+import "split.mm0";
+import "walk.mm0";
+--| `R` to where the program `P` is 1 silent step on: with it a run needn't know at its start which step that is
+def cgmk_ahead (P R: class) (.a .b .s: set): class = $ relationClass a b (E. s (pr b (pr mz s) e. yo_step P /\ pr a s e. R)) $;
+theorem cgmk_aheadGoes (S P R: class) (a b: set) {s: set}:
+  $ obl_goes S (cgmk_ahead P R) a b -> E. s (pr b (pr mz s) e. yo_step P /\ obl_goes S R a s) $;
+theorem cgmk_aheadBy (S P R A: class) (b s: set) (hA: $ xSet A $):
+  $ pr b (pr mz s) e. yo_step P /\ pr A s e. obl_expand S R -> pr A b e. obl_expand S (cgmk_ahead P R) $;
+theorem cgmk_aheadLeads (P0 L0 P R W M G: class) (b s: set) (hM: $ xSet M $) (hG: $ xSet G $):
+  $ pr b (pr mz s) e. yo_step P /\ cgr_leads P0 L0 R W M G s -> cgr_leads P0 L0 (cgmk_ahead P R) W M G b $;

@@ -23,9 +23,9 @@
 			#"(E. j (pNat j /\ pAdd O (pMul u8 j) = P) /\ ~ paLT (pAdd O S) (pAdd Q u8))"))
 		(def F cgm_used ((I class) (x set) (dummy v r b s d q n set)) wff
 			#"E. v E. r E. b E. s E. d E. q E. n ((cgc_obj I v r b s d /\ obl_region v r b q n) /\ seq_win q n x)")
-		(def F cgm_counts ((E I O P class) (dummy v r b s d h i x set)) wff (str
+		(def F cgm_counts ((E I O P class) (dummy v r b s d h i set)) wff (str
 			#"A. v A. r A. b A. s A. d (cgc_obj I v r b s d -> E. h (cgc_headAt E v h /\ cgc_head r b h)) /\ "
-			#"A. i (pNat i /\ (~ paLT i O /\ paLT i P) -> E. x bytes_at E i x \/ cgm_used I i)"))
+			#"A. i (pNat i /\ (~ paLT i O /\ paLT i P) -> mem_raw_readable E i u1 \/ cgm_used I i)"))
 		(def F cgm_page ((E S B O Q T class) (dummy n set)) wff (str
 			#"(mem_raw_readable E B u10000 /\ (cgc_word E B O /\ cgc_word E Q B)) /\ "
 			#"(E. n (obl_space E (pAdd Q u8) n /\ pAdd (pAdd Q u8) n = pAdd O S) /\ obl_space E T S)"))
