@@ -38,6 +38,7 @@
 				(abj_pastAll (X) (,@(sets 'X)) (bl_past X (sx_Nil)))
 				(abj_pastNil (D S) (,(nats ds) ,(nats '(sx_Nil))) (bl_past (sx_Nil) ,ds))
 				(abj_pastCons (X R D S) (,(nats xs) ,(nats ds)) (bl_past ,xs ,ds))
+				(abj_lenCons (X R) (,(nats xs)) (list_len ,xs))
 				(abj_argsIs (E X J) () (bl_args E X J))))
 		(define shut '(bl_place bl_stays bl_load bl_reg bl_rc bl_all nat_add nat_inc nat_eq))
 		(generate F (λ (env mutation)
