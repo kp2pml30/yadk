@@ -32,10 +32,10 @@
 		(theorem F lzValueSame ((Y C H X V U class)) #"V = U -> (lz_rep Y C H X V <-> lz_rep Y C H X U)" (proof (by congr)))
 		(theorem F lzPairParts ((v set) (bound a b set)) #"lz_aPair v -> E. a E. b v = lm_pair a b" 'Lid)
 		(theorem F lzTypedParts ((v set) (bound a b set)) #"lz_aTyped v -> E. a E. b v = lp_typed a b" 'Lid)
-		(theorem F lzPairWord () #"Tb1 u40000000 = pAdd u80000000 (pAdd (pMul u10 mz) u1)" (proof (by lia)))
+		(theorem F lzPairLiteral () #"Tb1 u40000000 = pAdd u80000000 (pAdd (pMul u10 mz) u1)" (proof (by lia)))
 		(theorem F lzTypedWord () #"Tb1 (Tb1 (Tb1 u10000000)) = pAdd u80000000 (pAdd (pMul u10 mz) (Tb1 (Tb1 u1)))" (proof (by lia)))
 		(define (literal num) `(ibid (exp (mpbid anl (mEqTrd anr (La1i ,num)))) (exp (mEqTrd (mpbird anl anr) (opsSym (La1i ,num))))))
-		(theorem F lzPairIff ((W class) (Q wff)) #"(W = lz_isPair <-> Q) -> (W = Tb1 u40000000 <-> Q)" (literal 'lzPairWord))
+		(theorem F lzPairIff ((W class) (Q wff)) #"(W = lz_isPair <-> Q) -> (W = Tb1 u40000000 <-> Q)" (literal 'lzPairLiteral))
 		(theorem F lzTypedIff ((W class) (Q wff)) #"(W = lz_isTyped <-> Q) -> (W = Tb1 (Tb1 (Tb1 u10000000)) <-> Q)" (literal 'lzTypedWord))
 
 		(define row "pr n (pr a (pr e w)) e. O")

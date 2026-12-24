@@ -1,4 +1,6 @@
-import "strokes.mm0";
+import "cells.mm0";
+import "pokes.mm0";
+import "waits.mm0";
 --| `bind`. In block `bind-run` the new object `o` becomes the runner that goes on in `X`, and the value `v` of the object `m` goes there
 theorem lz_runFrame (U I T P Y C L K M X E: class) (j o m z v: set) (hX: $ xSet X $) (hE: $ xSet E $):
   $ (lz_hasRuntime P /\ lz_codesOf C) /\ ((lz_world U Y C L K M z /\ yo_makes K u2 u8 o j) /\ (lz_cont Y C K X E /\ lz_rep Y C K m v)) ->

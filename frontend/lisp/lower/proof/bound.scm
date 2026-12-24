@@ -8,11 +8,15 @@
 		(only (frontend sx baseline proof exec) ANY BV64 look put-word run-let enter const-op set-of-body set-of-types)
 		(only (frontend lisp lower proof makes) run-make body-of has)
 		(only (frontend lisp source machine) flat)
-		(prefix (only (frontend lisp lower proof strokes) F) frontend/lisp/lower/proof/strokes:))
+		(prefix (only (frontend lisp lower proof cells) F) frontend/lisp/lower/proof/cells:)
+		(prefix (only (frontend lisp lower proof pokes) F) frontend/lisp/lower/proof/pokes:)
+		(prefix (only (frontend lisp lower proof waits) F) frontend/lisp/lower/proof/waits:))
 	(export F OBJ any lit do-tag do-slot code-lets run-consts in-order is-code)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/bound"))
-		(import-unit F frontend/lisp/lower/proof/strokes:F)
+		(import-unit F frontend/lisp/lower/proof/cells:F)
+		(import-unit F frontend/lisp/lower/proof/pokes:F)
+		(import-unit F frontend/lisp/lower/proof/waits:F)
 		(define V 'xSetS)
 		(define OBJ (pS (num 1) V))
 		(define any (cons ANY `(La1i ,V)))
@@ -25,12 +29,12 @@
 
 		# K from the word W in the name V-NAME, by MAKING in this context; GO is in the context with what was made
 		(define (do-tag k env n a v w making go)
-			`(!! lz_doTag h1 d ,(num n) ,(num a) ,(num v) ,(num w) ,(set-of-body (caddr k))
-				(iand (iand ,(look env n) ,making) (iand (iand ,(look env a) ,(look env v)) (La1i (iani ,(bkM-nat w) ,(bkM-lt w (expt 2 64))))))
+			`(!! lz_putWord h1 d e d1 ,(num n) ,(num a) ,(num v) ,(set-of-body (caddr k))
+				(iand (iand ,(look env n) ,making) (iand (iand ,(look env a) ,(look env v)) (La1i (iani lzZeros (iani ,(bkM-nat w) ,(bkM-lt w (expt 2 64)))))))
 				,(go (caddr k))))
 		# K from the name Y, a set by Z-SET, in the slot I of R, whose number is the name A; the store after it is the name H
 		(define (do-slot h k env n a i r y z-set making go)
-			`(!! lz_doSlot ,h ,(num n) ,(num a) ,(num i) ,(num y) ,z-set ,(set-of-body (caddr k))
+			`(!! lz_putSlot ,h ,(num n) ,(num a) ,(num y) ,(num i) ,z-set ,(set-of-body (caddr k))
 				(iand (iand ,(look env n) ,making) (iand (iand ,(look env a) (La1i ,(bkM-lt i r))) ,(look env y)))
 				,(go (caddr k))))
 		# the address of block N as an `any`; ST says that the store and the memory are sets, RT is the runtime
@@ -50,7 +54,7 @@
 
 		(theorem F lzContInI ((Y C H X P E class) (k set) (bound a set)) #"lz_slot H X P k /\ lz_cont Y C H k E -> lz_contIn Y C H X P E"
 			(put-as 'a V (renamed '((a . anr)) (λ (lf rl eq) (rl '(and (lz_slot H X P a) (lz_cont Y C H a E)) 'anl)))))
-		(theorem F lzRepInI ((Y C H X P W class) (k set) (bound a set)) #"lz_slot H X P k /\ lz_rep Y C H k W -> lz_repIn Y C H X P W"
+		(theorem F lzHasValueI ((Y C H X P W class) (k set) (bound a set)) #"lz_slot H X P k /\ lz_rep Y C H k W -> lz_repIn Y C H X P W"
 			(put-as 'a V (renamed '((a . anr)) (λ (lf rl eq) (rl '(and (lz_slot H X P a) (lz_rep Y C H a W)) 'anl)))))
 		(theorem F lzContInX ((Y C H X P E Z class) (bound k a set) (hZ #"xSet Z")) #"lz_slot H X P Z /\ lz_cont Y C H Z E -> lz_contIn Y C H X P E"
 			`(!! opsUse k (La1i hZ) ,(renamed '((k . anr)) (λ (lf rl eq) `(Lsyl (!! lzContInI a) ,(rl '(and (lz_slot H X P k) (lz_cont Y C H k E)) 'anl))))))
@@ -76,7 +80,7 @@
 		(define frame34
 			(str "(lz_hasRuntime P /\\ lz_codesOf C) /\\ ((lz_world U Y C L K M z /\\ yo_makes K u2 u8 o j) /\\ (lz_cont Y C K X E /\\ lz_rep Y C K m v)) -> "
 				"lz_goes U I T P Y C L j M " (env-text '("(yo_ofObj o)" "X" "m" "z")) " lzb_34 (lm_rt (lm_one v) (pr lm_kRun E))"))
-		(theorem F lzRunFrame ((U I T P Y C L K M X E class) (j o m z v set) (bound g h1 h2 h3 d k e set) (hX #"xSet X") (hE #"xSet E")) frame34
+		(theorem F lzRunFrame ((U I T P Y C L K M X E class) (j o m z v set) (bound g h1 h2 h3 d d1 k e set) (hX #"xSet X") (hE #"xSet E")) frame34
 			(let*
 				((k34 (body-of 34)) (rt (λ (d) (pth (up d) 'anl 'anl))) (codes (λ (d) (pth (up d) 'anl 'anr))) (world (λ (d) (pth (up d) 'anr 'anl 'anl)))
 					(st (λ (d) `(iand (La1i ,V) ,(snd (at d 1)))))
@@ -99,7 +103,7 @@
 																,(is-code 31 2 (at 5 4) first 'lz_runHere (codes 5)))
 															(Lsyl (!! lzContInX k e hX) (iand ,(slot 1 2 (at 5 4) second) (Lmpd ,(pth (up 5) 'anr 'anr 'anl) (Lsyl lz_contKeep ,grows))))))))
 													(iand (iand ,(look env 3) ,(look env 1)) ,(look env 4))))))))))))))))))))))
-		(theorem F pub lz_runFrame ((U I T P Y C L K M X E class) (j o m z v set) (hX #"xSet X") (hE #"xSet E")) frame34 '(!! lzRunFrame g h1 h2 h3 d k e hX hE))
+		(theorem F pub lz_runFrame ((U I T P Y C L K M X E class) (j o m z v set) (hX #"xSet X") (hE #"xSet E")) frame34 '(!! lzRunFrame g h1 h2 h3 d d1 k e hX hE))
 
 		# -- `made-then`
 
@@ -108,7 +112,7 @@
 				(str "((lz_hasRuntime P /\\ lz_codesOf C) /\\ lz_stops U I T P Y C L " state ") /\\ "
 					"((lz_world U Y C L K M z /\\ yo_makes K (Tb1 u1) u8 o j) /\\ (lz_cont Y C K k c /\\ (lz_rep Y C K a m /\\ lz_rep Y C K b f))) -> "
 					"lz_goes U I T P Y C L j M " (env-text '("(yo_ofObj o)" "a" "b" "k" "z")) " lzb_33 " state)))
-		(theorem F lzThenFrame ((U I T P Y C L K M class) (j o a b k z m f c set) (bound g h1 h2 h3 h4 d e o1 j1 set)) frame33
+		(theorem F lzThenFrame ((U I T P Y C L K M class) (j o a b k z m f c set) (bound g h1 h2 h3 h4 d d1 e o1 j1 set)) frame33
 			(let*
 				((k33 (body-of 33)) (rt (λ (d) (pth (up d) 'anl 'anl 'anl))) (codes (λ (d) (pth (up d) 'anl 'anl 'anr)))
 					(world (λ (d) (pth (up d) 'anr 'anl 'anl))) (st (λ (d) `(iand (La1i ,V) ,(snd (at d 1)))))
@@ -128,7 +132,7 @@
 													`(Lsyl (lz_thenIs ,OBJ ,V ,V) (iand
 														(iand (Lsyl lzContWord (iand ,made ,(snd (fst word)))) ,(is-code 35 3 made first 'lz_thenHere (codes 6)))
 														(iand
-															(Lsyl (!! lzRepInI e) (iand ,(slot 1 3 made second) (Lmpd ,(snd (snd (is 6))) (Lsyl lz_repKeep ,grows))))
+															(Lsyl (!! lzHasValueI e) (iand ,(slot 1 3 made second) (Lmpd ,(snd (snd (is 6))) (Lsyl lz_repKeep ,grows))))
 															(Lsyl (!! lzContInI e) (iand ,(slot 2 3 made third) (Lmpd ,(fst (is 6)) (Lsyl lz_contKeep ,grows)))))))
 													(run-make 'o1 'j1 k env (num 2) (num 8) (list (cons ANY `(La1i ,OBJ)) any any) (set-of-body (body-of 34))
 														(has 34 (rt 7)) (has 1 (rt 7))
@@ -137,5 +141,5 @@
 															(iand (iand ,(rt 8) ,(codes 8)) (iand
 																(iand ,(fst (at 8 6)) anr)
 																(iand ,(at 8 7) (Lmpd ,(fst (snd (is 8))) (Lsyl lz_repKeep ,(snd (at 8 6)))))))))))))))))))))))))))))
-		(theorem F pub lz_thenFrame ((U I T P Y C L K M class) (j o a b k z m f c set)) frame33 '(!! lzThenFrame g h1 h2 h3 h4 d e o1 j1))
+		(theorem F pub lz_thenFrame ((U I T P Y C L K M class) (j o a b k z m f c set)) frame33 '(!! lzThenFrame g h1 h2 h3 h4 d d1 e o1 j1))
 		))
