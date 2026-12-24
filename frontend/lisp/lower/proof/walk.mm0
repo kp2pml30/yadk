@@ -1,0 +1,20 @@
+import "within.mm0";
+--| The body `J` finds the variable `W` of the frame `X` of the environment that the name `O` of the program has, and goes on as the
+--| dialect does in `K`, where the name `N` has the value. The name `O` is not the one that the numbers of slots get
+def lz_finds (U I T P R Y C L N O X W K J: class) (.h .m .z .e .d .g .o .f .v: set): wff = $
+  A. h A. m A. z A. e A. d A. g A. o A. f A. v (
+    (lz_world U Y C L h m z /\ (lz_named Y C h d N e /\ skv_is e u2 (pr yo_any z))) /\
+    ((skv_is e O (pr yo_any o) /\ ~ O = ms (lz_free N)) /\ (lz_env Y C h o f /\ ll_look f X W v)) ->
+      skr_run I T P R h m e J (pr (ll_run (yb_set d N (pr ll_value v)) K) (pr g g))) $;
+theorem lz_findsHere (U I T P R Y C L N O W K J: class) (hN: $ xSet N $) (hO: $ xSet O $) (hW: $ xSet W $) (hK: $ xSet K $) (hJ: $ xSet J $):
+  $ (pNat N /\ yb_bits u40 (ms W)) /\ lz_runs U I T P R Y C L (ms N) K J ->
+    lz_finds U I T P R Y C L N O mz W K (yb_let (ms (lz_free N)) (yb_const u40 (ms W)) (yb_let (lz_free N) (yo_readSlot O (ms (lz_free N))) J)) $;
+--| Slot 0 of a frame is the environment around it
+theorem lz_findsAround (U I T P R Y C L N O X W K J: class)
+  (hN: $ xSet N $) (hO: $ xSet O $) (hX: $ xSet X $) (hW: $ xSet W $) (hK: $ xSet K $) (hJ: $ xSet J $):
+  $ (pNat N /\ pNat X) /\ lz_finds U I T P R Y C L N (lz_free N) X W K J ->
+    lz_finds U I T P R Y C L N O (ms X) W K (yb_let (ms (lz_free N)) (yb_const u40 mz) (yb_let (lz_free N) (yo_readSlot O (ms (lz_free N))) J)) $;
+theorem lz_varRuns (U I T A O W P R Y C L N G X V K J: class)
+  (hN: $ xSet N $) (hG: $ xSet G $) (hX: $ xSet X $) (hV: $ xSet V $) (hK: $ xSet K $) (hJ: $ xSet J $):
+  $ (lz_follows I T (ll_step A O W) /\ pNat N) /\ lz_finds U I T P R Y C L N (lz_free G) X V K J ->
+    lz_runs U I T P R Y C L N (yb_let N (ll_var G X V) K) J $;
