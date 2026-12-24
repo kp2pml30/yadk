@@ -18,6 +18,10 @@ theorem abj_siteAt (H: wff) (V B L Ls M G J X: class) (i r k: set) {s d e q z: s
 theorem abj_siteGo (V B L Ls M G J X A T I R K S D E Q Z: class):
   $ ((abj_facts V B L Ls /\ abj_site V B Ls M G J I R K S D E Q Z) /\ (bl_code J S Z Ls Q = ab_puts A Ls T /\ (sx_isList abs_ins A /\ sx_isList abs_byte T))) /\
     abl_does (x_len V) X V E Ls T A R K -> abl_go (x_len V) X (x_addr I) R K $;
+--| The process is where it is compared with the bottom at `J`
+theorem abj_relAt (N V B L Ls J: class) (c u h n f b: set) (hj: $ xSet J $):
+  $ (b = yb_state n f J /\ abl_mem N V n u h) /\ (abl_atJump N V L Ls f J c u h \/ (abp_cSys V c /\ pNat c) /\ (abl_atExit f J u \/ abl_atCall V B Ls f J c u h)) ->
+    elf_state c u h e. abl_to (abl_rel N V B L Ls) b $;
 --| `abl_bodyOk` where the bottom waits at `J`, and only for the names with which it goes on
 theorem abj_bodyAt (H: wff) (V B L Ls J: class) {m g b w i r k: set}
   (h: $ (H /\ b = yb_state m g (sxd_term J)) /\ E. w pr b w e. yb_step (sxd_prog B) L -> abl_atBody (x_len V) V B Ls m g J i r k ->
