@@ -4,8 +4,9 @@ its libraries and .mm0 files with their imports, its controls and what they name
 and ya-elab. Run in the tree: of the roots what git tracks, as the gate copies it, with the content it has there.
 
 keys.py YA-ELAB key TASK: prints the key TASK has now.
-keys.py YA-ELAB stale [TASK...]: a line per task (default: all) that is unknown (no key, or a headline that is not committed) or old
-(other inputs or pins than its key's), then the counts. Exit status 0 if all are as they ran, 1 if not, 2 on an error."""
+keys.py YA-ELAB stale [--tools] [TASK...]: a line per task (default: all) that is unknown (no key, or a headline that is not committed)
+or old (other inputs or pins than its key's), then the counts. Exit status 1 if there is such a task, with --tools also for one that ran
+with other tools, 2 on an error."""
 
 import hashlib
 import json
@@ -169,7 +170,7 @@ class Tree:
 		)
 
 
-def stale(tree, tasks):
+def stale(tree, tasks, strict):
 	ran = old = other = unknown = 0
 	for t in tasks:
 		path = Path(f'{CORPUS}/{t}.key')
@@ -189,16 +190,18 @@ def stale(tree, tasks):
 			other += 1
 		else:
 			ran += 1
-	print(
-		f'{len(tasks)} tasks: {ran} as they ran, {old} old, {other} ran with other tools, {unknown} unknown'
-	)
-	return int(ran != len(tasks))
+	print(f'{len(tasks)} tasks: {ran} as they ran, {old} old, {unknown} unknown')
+	if other:
+		print(f'{other} ran with other tools')
+	return int(old + unknown + strict * other > 0)
 
 
 def main(lisp, cmd, *names):
 	tree = Tree(lisp)
 	if cmd == 'stale':
-		return stale(tree, names or tree.tasks)
+		return stale(
+			tree, [t for t in names if t != '--tools'] or tree.tasks, '--tools' in names
+		)
 	if cmd != 'key' or len(names) != 1:
 		fail(f'unknown command {cmd} {names}')
 	print(

@@ -60,8 +60,11 @@ put elab/corpus/b.controls '{"source": [["n", [["lib/edited.mm0", "s", "t"]], "l
 put lib/edited.mm0 'sort s;'
 for x in a b c; do put "elab/corpus/$x.expect" 1 && put "elab/corpus/$x.sha256" 1; done
 
-# counts RAN OLD OTHER UNKNOWN: the last line
-counts() { echo "$(($1 + $2 + $3 + $4)) tasks: $1 as they ran, $2 old, $3 ran with other tools, $4 unknown"; }
+# counts RAN OLD OTHER UNKNOWN: the last lines
+counts() {
+	echo "$(($1 + $2 + $3 + $4)) tasks: $1 as they ran, $2 old, $4 unknown"
+	(($3 == 0)) || echo "$3 ran with other tools"
+}
 
 says 'no keys' 1 'unknown: a' 'unknown: b' 'unknown: c' "$(counts 0 0 0 3)"
 says 'keys of now' 0 "$(counts 3 0 0 0)"
@@ -95,8 +98,14 @@ echo '<<<<<<<' >>"$t/tree/elab/corpus/a.key"
 says 'a key in conflict' 1 'unknown: a' "$(counts 2 0 0 1)"
 for x in proof-gate.sh roots; do
 	echo >>"$t/tree/elab/$x"
-	says "another $x" 1 "$(counts 0 0 3 0)"
+	code=0
+	keys stale --tools a >"$t/out" || code=$?
+	[[ $code == 1 ]] && diff -u <(counts 0 0 1 0) "$t/out" >&2 || { echo "stale: --tools after another $x: exit $code, not 1, or other lines" >&2; exit 1; }
+	says "another $x" 0 "$(counts 0 0 3 0)"
 done
+code=0
+keys stale --tools >"$t/out" || code=$?
+[[ $code == 0 ]] || { echo "stale: --tools with keys of now: exit $code" >&2; exit 1; }
 
 # what the gate reads whether git tracks it or not
 echo 2 >"$t/tree/elab/corpus/c.sha256"

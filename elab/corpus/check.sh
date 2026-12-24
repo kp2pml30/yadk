@@ -39,7 +39,8 @@
 #   order too, to mm0-rs's elaboration of the task's .mm1 tree at SHA, staged as tasks.txt says there
 # A line per task, then OK when all pass
 #   elab/corpus/check.sh [--test] [--cold] [--all | TASK...]    default: tasks.txt's fast lines
-#   elab/corpus/check.sh --stale [TASK...]    default: all; runs nothing, says which tasks changed since elab/corpus/TASK.key (keys.py)
+#   elab/corpus/check.sh --stale [--tools] [TASK...]    default: all; runs nothing, says which tasks changed since elab/corpus/TASK.key
+#   (keys.py), with --tools also fails for those that ran with another gate or ya-elab
 #   Without --test only prove the headline. With --test, run the checks above; --update --cold,
 #   --key and --switch SHA are test-only options. --update and --key write TASK.key when the task passes
 set -euo pipefail
