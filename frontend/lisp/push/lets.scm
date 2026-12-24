@@ -64,19 +64,18 @@
 		(theorem F lcxValueBack ((A S G K F N U C class) (bound e set)) #"E. e lcxValueOf A S G K F N U C e -> lcxValue A S G K F N U C" 'Lid)
 
 		# -- The value is 1 op
+		(def F local lcxCall ((F K class)) class #"sx_lCode (sx_ltApply F (lcxOne (nat_inc F)) K) sx_Nil")
 		(def F local lcxOpKnow ((A S G K F N U C class)) wff
-			#"lpcTyped A S G K F N /\ (lps_simple__p A = sx_True /\ lps_let (nat_inc F) (lps_simple A S G) (lps_call (lcxTwo F) K) = sx_lCode U C)")
+			#"lpcTyped A S G K F N /\ (lps_simple__p A = sx_True /\ lps_let (nat_inc F) (lps_simple A S G) (lcxCall F K) = sx_lCode U C)")
 		(def F local lcxOpCode ((F K U C O class)) wff
 			#"(O = sx_Some (sx_arg1 O) /\ sx_isLOp (sx_arg1 O)) /\ (U = sx_ltLet (nat_inc F) (sx_arg1 O) (sx_ltApply F (lcxOne (nat_inc F)) K) /\ C = sx_Nil)")
 		(define (f-of x) (field x 'anl))
 		(define next `(Lsyl nat_incTy ,(f-of 'f)))
 		(theorem F lcxOpCodeOf ((A S G K F N U C class)) #"lcxOpKnow A S G K F N U C -> lcxOpCode F K U C (lps_simple A S G)"
 			(let* ((split `(Lsyl lpvLet ,(snd 'anr)))
-					(call (mp* 'lcxCallE (nats-sized (nats-ty (f-of 'f) (nats-ty next nil))) (f-of 'f) (nats-ty next nil) (f-of 'k)))
 					(some `(Lsyl lpvSome (iand ,(mp* 'lps_simpleTy (f-of 'datum) (f-of 'scope) (f-of 'g)) ,(fst (fst split))))))
 				`(iand (iand ,(fst some) (Lsyl sx_isLOp_elE ,(snd some)))
-					(iand ,(tr (fst (snd split)) (mp* 'sx_ltLet_eq refl refl (tr `(Lsyl sxx_arg1Eq ,call) '(La1i sx_arg1Node))))
-						,(tr (snd (snd split)) (tr `(Lsyl sxx_arg2Eq ,call) '(La1i sx_arg2Node)))))))
+					(iand ,(tr (fst (snd split)) (mp* 'sx_ltLet_eq refl refl '(La1i sx_arg1Node))) ,(tr (snd (snd split)) '(La1i sx_arg2Node))))))
 		(theorem F lcxOpTerm ((A S G K F N U C class))
 			#"lcxOpKnow A S G K F N U C -> lpd_term U = yb_let (natv (nat_inc F)) (lpd_op (sx_arg1 (lps_simple A S G))) (lpd_term (sx_ltApply F (lcxOne (nat_inc F)) K))"
 			(tr `(Lsyl lpaTermC ,(fst (snd 'lcxOpCodeOf)))

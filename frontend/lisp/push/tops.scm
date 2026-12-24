@@ -61,4 +61,6 @@
 		(define F (fold (over-classes '()) F (list (list 'loParamsFun '(c d q t r u) #"(lt_params c q t /\ lt_params d r u) /\ c = d -> q = r /\ t = u"))))
 		# so the parameters `(N)` are N and nothing else
 		(theorem F lctOneIs ((n w q t set)) #"(lt_free n /\ w = lm_one n) /\ lt_params w q t -> q = lm_qArg n lm_qEnd /\ t = lt_add mz n"
-			`(Lsyl (loParamsFunAt xSetS xSetS xSetS xSetS ,(tset '(2 n 0 . 0)) ,names-set) (iand (iand anr (Lsyl lctOne anl)) ,refl)))))
+			`(Lsyl (loParamsFunAt xSetS xSetS xSetS xSetS ,(tset '(2 n 0 . 0)) ,names-set) (iand (iand anr (Lsyl lctOne anl)) ,refl)))
+		(define F (fold (over-classes '()) F
+				(list (list 'lctOneIs '(n w q t) #"(lt_free n /\ w = lm_one n) /\ lt_params w q t -> q = lm_qArg n lm_qEnd /\ t = lt_add mz n"))))))
