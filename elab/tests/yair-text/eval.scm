@@ -4,7 +4,7 @@
 	(import (owl toplevel))
 	(export yair-status)
 	(begin
-		# a word is (WIDTH . NUMBER), the `code` value of a block is its name
+		# a word is (WIDTH . NUMBER), the `code` value of a block is its name; #false for a division by 0
 		(define (value f e)
 			(define at (λ (x) (cdr (assq x e))))
 			(define num (λ (x) (cdr (at x))))
@@ -15,13 +15,16 @@
 					((addr) a)
 					((int_add) (word (car (at a)) (+ (num a) (num b))))
 					((int_sub) (word (car (at a)) (- (num a) (num b))))
+					((int_mul) (word (car (at a)) (* (num a) (num b))))
+					((int_divu) (and (> (num b) 0) (word (car (at a)) (quotient (num a) (num b)))))
+					((int_remu) (and (> (num b) 0) (word (car (at a)) (remainder (num a) (num b)))))
 					((int_eq) (word 1 (if (= (num a) (num b)) 1 0)))
 					((int_ltu) (word 1 (if (< (num a) (num b)) 1 0)))
 					((int_zext int_trunc) (word a (num b)))
 					((int_shl) (word (car (at b)) (* (num b) (expt 2 a))))
 					((int_lshr) (word (car (at b)) (quotient (num b) (expt 2 a))))
 					(else (error "yair-status: not an op of the core or int:" f)))))
-		# the status that a shell sees of the program FORMS, or #false when it takes more than FUEL items
+		# the status that a shell sees of the program FORMS, or #false when it takes more than FUEL items or divides by 0
 		(define (yair-status forms fuel)
 			(define blocks (filter (λ (f) (eq? (car f) 'block)) forms))
 			(define (enter b args)
@@ -31,7 +34,7 @@
 				(let ((f (car l)))
 					(if (= fuel 0) #false
 						(case (car f)
-							((let) (loop (cdr l) (cons (cons (cadr f) (value (caddr f) e)) e) (- fuel 1)))
+							((let) (let ((v (value (caddr f) e))) (and v (loop (cdr l) (cons (cons (cadr f) v) e) (- fuel 1)))))
 							((branch) (loop (if (= (cdr (at (cadr f))) 1) (caddr f) (cadddr f)) e (- fuel 1)))
 							((jump) (lets ((l e (enter (cadr f) (map at (caddr f))))) (loop l e (- fuel 1))))
 							((jump-indirect) (lets ((l e (enter (at (cadr f)) (map at (caddr f))))) (loop l e (- fuel 1))))

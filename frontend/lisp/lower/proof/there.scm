@@ -34,11 +34,11 @@
 		(define (name . parts) (string->symbol (apply str parts)))
 		(define (names pre xs) (map (λ (x) (name pre x)) xs))
 		(define ops '(oB oAddr oToAny oCast oGet oSet oLoad oStore))
-		(define words '(bConst bAdd bSub bEq bLtu bZext bTrunc bShl bLshr bLoad bStore bRead bWrite bMmap))
+		(define words '(bConst bAdd bSub bMul bDivu bRemu bEq bLtu bZext bTrunc bShl bLshr bLoad bStore bRead bWrite bMmap))
 		(define terms '(oLet oDo oBranch oJump oJumpInd oExit oNew))
 		# the terms of the model that a value has
 		(define model
-			'(sxd_from1 sxd_cons yb_bv yb_code yo_any yb_const yb_eq yb_ltu yb_zext yb_trunc yb_shl yb_lshr yb_add yb_sub mem_raw_load mem_raw_store
+			'(sxd_from1 sxd_cons yb_bv yb_code yo_any yb_const yb_eq yb_ltu yb_zext yb_trunc yb_shl yb_lshr yb_add yb_sub yb_mul yb_divu yb_remu mem_raw_load mem_raw_store
 				linux_amd64_read linux_amd64_write linux_amd64_mmap yb_addr yo_toAny yo_cast yo_readSlot yo_writeSlot yo_readOctets yo_writeOctets
 				yb_let yb_do yb_branch yb_jump yb_jumpInd linux_amd64_exit yo_new pr Tb0 Tb1))
 		(define functions '(s_lz_but_last list_len nat_inc))
