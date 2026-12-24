@@ -18,7 +18,7 @@
 					(of (λ (xs) (str "(" (apply body (cons "K" xs)) ")")))
 					(u (add u 'def (sym name "All") (def-text (sym name "All") (append (typed fixed 'class) (list '(K class) (cons 'dummy (append xs '(set))))) 'wff
 						(str (foldr (λ (x s) (str "A. " x " " s)) "" xs) (of xs))) #false))
-					(u (add-theorem u (sym name "AllC") (append (typed fixed 'class) '((K L class))) (str "K = L -> (" all " K <-> " all " L)") '(:steps (by congr))))
+					(u (add-theorem u (sym name "AllC") (append (typed fixed 'class) '((K K2 class))) (str "K = K2 -> (" all " K <-> " all " K2)") '(:steps (by congr))))
 					(u (add-theorem u (sym name "OneC") (append (typed (append fixed (cons 'K xs)) 'class) (typed ys 'set)) (str eqs " -> (" (of ys) " <-> " (of xs) ")") '(:steps (by congr)))))
 				(add-theorem u (sym name "At")
 					(append (typed (append fixed (cons 'K xs)) 'class) (list (cons 'bound (append ys '(set)))) (zip (λ (x h) (list h (str "xSet " x))) xs hyps))
@@ -28,7 +28,7 @@
 		# NAMEOf: `NAMEAll FIXED K` for each number K, from proofs ZERO of BODY at 0 and STEP of it at `ms k` from `pNat k /\ NAMEAll FIXED k`;
 		# BINDERS are those of FIXED, and BOUNDS more names that the proofs bind. With G a wff, both are behind it
 		(define (induct u name binders fixed xs bounds g zero step)
-			(lets ((c (sym name "AllC")) (each (λ (p) (foldr (λ (x p) `(!! iald ,x ,p)) p xs))) (all (str "pNat K -> " (applied (sym name "All") fixed) " K")))
-				(add-theorem u (sym name "Of") (append binders (list '(K class) (cons 'bound (append '(j k) xs bounds '(set))))) (if g (str g " -> " all) all)
+			(lets ((hyp? (λ (b) (string? (cadr b)))) (hyps (filter hyp? binders)) (binders (remove hyp? binders)) (c (sym name "AllC")) (each (λ (p) (foldr (λ (x p) `(!! iald ,x ,p)) p xs))) (all (str "pNat K -> " (applied (sym name "All") fixed) " K")))
+				(add-theorem u (sym name "Of") (append binders (list '(K class) (cons 'bound (append '(j k) xs bounds '(set)))) hyps) (if g (str g " -> " all) all)
 					(if g `(!! interpIndD j k ,c ,c ,c ,c ,(each zero) (exp ,(each step)))
 						`(ax_mp tru (!! interpIndD j k ,c ,c ,c ,c ,(each `(La1i ,zero)) (exp (Lsyl ,(each step) (anim1 anr)))))))))))
