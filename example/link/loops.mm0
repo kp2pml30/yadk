@@ -1,0 +1,9 @@
+import "fixed.mm0";
+import "../../model/yair/link/ends.mm0";
+--| A library with the interface of `fx_prog` that jumps to itself forever. It does nothing its import does not say, so it links; but
+--| its call does not return
+def lo_body: class = $ yb_jump u1 (sxd_from1 (sxd_cons u1 mz)) $;
+def lo_prog: class = $ yb_set mz u1 (pr fx_tAsk lo_body) $;
+theorem lo_links: $ yl_links fc_prog lo_prog fx_N mz (nv_Q fx_c) fx_R mz mz mz mz mz $;
+theorem lo_endless {l: set}: $ ~ yl_returns (yl_lo fc_prog lo_prog mz) (yl_loStep fc_prog lo_prog mz mz mz mz) lo_prog fx_N (nv_Q fx_c) fx_R
+  (yl_cause (nv_Q fx_c) fx_R mz) {l | T.} $;

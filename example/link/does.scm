@@ -4,16 +4,19 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(only (frontend sx baseline proof tac) uses im-ex map-ex renamed with-sets up at fst snd pth ex same pS num ne named note split wits put-as cong2 to tr2 all-of)
-		(frontend sx baseline proof exec)
+		(rename (frontend sx baseline proof exec) (run-let safe-let) (run-do safe-do))
+		(only (example link stops) ending)
 		(only (model yair link tac) el el-ex el-and el-or leaf)
 		(only (model yair link step) V vars inj iands state-eq)
 		(only (example link acc) ac-sets)
 		(prefix (only (example link acc) F) example/link/acc:)
+		(prefix (only (example link stops) F) example/link/stops:)
 		(prefix (only (model yair link notrap) F) model/yair/link/notrap:))
 	(export F ac-prog ac-blocks)
 	(begin
 		(define F (unit "example/link/does"))
 		(import-unit F example/link/acc:F)
+		(import-unit F example/link/stops:F)
 		(import-unit F model/yair/link/notrap:F)
 		(define Z '(xSetN pZeroNat))
 		(define (str . xs) (foldr string-append "" xs))
@@ -23,7 +26,9 @@
 		(define RJ "(ac_R ac_J ac_F)")
 		# any relation in which the events of the interface may be above
 		(define K "K")
-		(define (run h g k) (str "skr_run lk_one mz " LO " (lk_at " T " " K " (yl_answers " LO " " RJ " " K " c h m g V) V l) " h " m " g " " k " mz"))
+		(define (run h g k) (str "en_run (yl_or P1 ac_prog) N X Q1 R " K " (yl_answers " LO " " RJ " " K " c h m g V) V l " h " m " g " " k))
+		(define (run-let . xs) (ending (apply safe-let xs)))
+		(define (run-do . xs) (ending (apply safe-do xs)))
 
 		# The blocks: types and bodies
 		(define TYPES (ac-sets 'obj))
@@ -69,14 +74,14 @@
 				(to #"Q -> skv_is G2 D W") (is #"Q -> skv_is g B W") (ready #"Q -> yl_ready (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J ac_F) c (pr h m) g")
 				(row #"Q -> pr c (pr (yl_at h m g) (pr F (pr B (yl_at H m E)))) e. (ac_R ac_J ac_F)") (hist #"Q -> pr V l e. K"))
 			(str "Q -> " (run "H" "G2" "(yb_jumpInd D A)"))
-			'(lk_answer hF hB hD hA (La1i hE) ok ar to is ready row hist (Lsyl (acOwn ow hV hF hB hH hE) (iand row hist))))
+			'(en_answer hF hB hD hA (La1i hE) ok ar to is ready row hist (Lsyl (acOwn ow hV hF hB hH hE) (iand row hist))))
 
 		# The entries run to their answers. The names W, W1 and W2 are the blocks to which these go
 		(define stores `(La1i (iani ,V ,V)))
 		(define (qed p) `(Lsyl ,p anl))
 		(define (new-args env xs) `(mEqTrd (La1i skv_newArgs) (Lsyl sxd_from1Eq (sylc sxd_consEq ,same ,(args-are env xs)))))
 		(define (jump-args env xs) (from1 'skv_argsFrom (args-are env xs)))
-		(define (first-let run) (cons 'skr_letFirst (cdr run)))
+		(define (first-let run) (cons 'en_letFirst (cdr run)))
 		(define (row-by c-is given stmt p) `(sylc xElL (Lsyl xEq1 (opsSym ,c-is)) ,(renamed given (λ (lf rl eq) (lf `(wcel (pr _ (pr _ (pr ,(car stmt) (pr _ ,(cadr stmt))))) RJ) (p rl))))))
 		(define OBJECT (pS (num 1) V))
 		(define any-val `(xSetP ,ANY ,V))
@@ -103,13 +108,13 @@
 				(fits #"Q -> yl_fits P1 ac_prog ac_N N") (cis #"Q -> c = ac_cNew") (ready #"Q -> yl_ready (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J ac_F) c (pr h m) g")
 				(hist #"Q -> pr V l e. K")
 				(g1 #"Q -> skv_is g u1 (pr (yb_code ac_tObj) w1)") (g2 #"Q -> skv_is g u2 (pr (yb_code ac_tNone) w2)") (g3 #"Q -> skv_is g (Tb1 u1) (pr yo_any x)"))
-			#"Q -> skr_first lk_one mz (yl_open (yl_or P1 ac_prog) N) (lk_at (yl_step (yl_or P1 ac_prog) N X Q1 R) K (yl_answers (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J ac_F) K c h m g V) V l) h m g ac_new mz"
+			#"Q -> en_first (yl_or P1 ac_prog) N X Q1 R K (yl_answers (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J ac_F) K c h m g V) V l h m g ac_new"
 			(let* ((env (put-word 5 `(La1i ,(bkM-nat 8)) (put-word 4 '(La1i pZeroNat) '((1 g1 #f) (2 g2 #f) (3 g3 #f))))) (W `(La1i ,V))
 					(made-vals (λ (o) (list (cons ANY `(La1i ,(pS (num 1) o))) (cons (CODE TYPES) W) (cons ANY W)))) (full-vals (list (cons (CODE NONE) W) (cons ANY W)))
 					(env2 (enter (made-vals V))) (env3 (enter full-vals)))
 				(first-let (run-let new BV64 (const-op stores 0)
 					(run-let (cadddr new) BV64 (const-op stores 8)
-						`(!! skr_new o i ,(num 4) ,(num 5) ,(num 6) (skxFromSet ,(set-of-args '(1 3))) ,(num 7) ,(set-of-args '(2 3)) ,(num 0) ,(num 8)
+						`(!! en_new o i ,(num 4) ,(num 5) ,(num 6) (skxFromSet ,(set-of-args '(1 3))) ,(num 7) ,(set-of-args '(2 3)) ,(num 0) ,(num 8)
 							,TMADE ,(set-of-body made) ,TFULL ,(set-of-body full)
 							(iand ,(look env 4) ,(look env 5))
 							(iand (Lsyl skv_okFrom (Lsyl skv_okFrom ,(args-ok env '(1 3)))) (La1i (!! skv_noOne o)))
@@ -118,14 +123,14 @@
 							(Lsyl skv_okFrom ,(args-ok env '(2 3)))
 							(mEqTrd (Lsyl skxTypesC ,(jump-args env '(2 3))) ,(from1 'skv_typesFrom (types-are full-vals)))
 							(Lsyl acAtFull fits)
-							(mpbird (Lsyl skxEnvC ,(qed (new-args env '(1 3))))
+							(mpbird (Lsyl enEnvC ,(qed (new-args env '(1 3))))
 								(acAnswer ow hV ,(pS (num 16) (num 3) (num 1)) ,(num 1) ,(num 2) ,(set-of-args '(1 3)) ,V ,(vals `(xSetP ,ANY ,OBJECT) any-val)
 									(Lsyl skv_okFrom ,(args-ok env2 '(1 3))) ,(jump-args env2 '(1 3)) ,(look env2 2) ,(qed 'g1) ,(qed 'ready)
 									,(with-sets `((t (La1i ,OBJECT)))
 										(λ (d lf rl eq) (row-by `(Lsyl ,(qed 'cis) ,(up d)) `((t . ,(at d 1))) '(_ (yl_at i m (ac_vObj t x)))
 												(λ (rl) `(Lsyl (!! acRMade h m g i x t) (iand (Lsyl skv_val (Lsyl g3 (Lsyl anl ,(up d)))) ,(rl '(and (wcel (pr t (pr mz i)) J) (and (yl_only F t h i) (yl_fresh F t h))) `(Lsyl (!! acMadeJ h o i t1 a1 s1 d1 o1 x1) (Lsyl anr ,(up d))))))))))
 									,(qed 'hist)))
-							(mpbird (Lsyl skxEnvC ,(qed (jump-args env '(2 3))))
+							(mpbird (Lsyl enEnvC ,(qed (jump-args env '(2 3))))
 								(acAnswer ow hV ,(pS (num 16) (num 3) Z) ,(num 2) ,(num 1) ,(set-of-args '(2)) ,V ,(vals any-val)
 									(Lsyl skv_okFrom ,(args-ok env3 '(2))) ,(jump-args env3 '(2)) ,(look env3 1) ,(qed 'g2) ,(qed 'ready)
 									(sylc xElL (Lsyl xEq1 (opsSym ,(qed 'cis))) (Lsyl (!! acRFull h m g x) (Lsyl skv_val ,(qed 'g3))))
@@ -142,7 +147,7 @@
 				(g1 #"Q -> skv_is g u1 (pr yo_any (yo_ofObj o))") (g2 #"Q -> skv_is g u2 (pr (yb_bv u40) n)") (g3 #"Q -> skv_is g (Tb1 u1) (pr (yb_code ac_tObj) w)") (g4 #"Q -> skv_is g u4 (pr yo_any q)")
 				(tis #"Q -> t = yo_ofObj o") (obj #"Q -> skv_obj h o mz u8 s d") (load #"Q -> mem_raw_loadRel d mz u8 a") (bits #"Q -> yb_bits u40 n")
 				(sum #"Q -> yb_bits u40 z /\ paRem (pAdd a n) (pow2 u40) z") (put #"Q -> mem_raw_storeRel d mz u8 z x /\ mem_raw_loadRel x mz u8 z"))
-			#"Q -> skr_first lk_one mz (yl_open (yl_or P1 ac_prog) N) (lk_at (yl_step (yl_or P1 ac_prog) N X Q1 R) K (yl_answers (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J ac_F) K c h m g V) V l) h m g ac_add mz"
+			#"Q -> en_first (yl_or P1 ac_prog) N X Q1 R K (yl_answers (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J ac_F) K c h m g V) V l h m g ac_add"
 			(let* ((env (put-word 5 '(La1i pZeroNat) '((1 g1 #f) (2 g2 #f) (3 g3 #f) (4 g4 #f)))) (env6 (cons (list 6 BITS64 #t) env)) (env7 (cons (list 7 BITS64 #t) env6))
 					(k6 (cadddr add)) (k7 (cadddr k6)) (k8 (cadddr k7)) (H `(abp_setSet ,V ,(pS V OBJ))) (nat-a '(Lsyl acWord (Lsyl acLoadBits load))))
 				(first-let (run-let add BV64 (const-op stores 0)
@@ -164,7 +169,7 @@
 				(hist #"Q -> pr V l e. K")
 				(g1 #"Q -> skv_is g u1 (pr yo_any (yo_ofObj o))") (g2 #"Q -> skv_is g u2 (pr (yb_code ac_tVal) w)") (g3 #"Q -> skv_is g (Tb1 u1) (pr yo_any x)")
 				(tis #"Q -> t = yo_ofObj o") (obj #"Q -> skv_obj h o mz u8 s d") (load #"Q -> mem_raw_loadRel d mz u8 a"))
-			#"Q -> skr_first lk_one mz (yl_open (yl_or P1 ac_prog) N) (lk_at (yl_step (yl_or P1 ac_prog) N X Q1 R) K (yl_answers (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J ac_F) K c h m g V) V l) h m g ac_get mz"
+			#"Q -> en_first (yl_or P1 ac_prog) N X Q1 R K (yl_answers (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J ac_F) K c h m g V) V l h m g ac_get"
 			(let* ((env (put-word 4 '(La1i pZeroNat) '((1 g1 #f) (2 g2 #f) (3 g3 #f)))) (env5 (cons (list 5 BITS64 #t) env)))
 				(first-let (run-let get BV64 (const-op stores 0)
 					(run-let (cadddr get) BV64 (read-op env 4 'obj 'load)
@@ -207,12 +212,15 @@
 
 		# From the run of the body J0 to what `yl_does` says of the entry
 		(theorem F acFirstC ((I T P R H M G J K B class)) #"J = K -> (skr_first I T P R H M G J B <-> skr_first I T P R H M G K B)" (proof (by congr)))
+		(theorem F acEnFirstC ((P N X Q1 R K Z V L H M G J J2 class)) #"J = J2 -> (en_first P N X Q1 R K Z V L H M G J <-> en_first P N X Q1 R K Z V L H M G J2)" (proof (by congr)))
 		(define CONC (str "~ run_ub " T " s /\\ A. x A. y (x = pr s l /\\ iterEdge x y (run_step " T ") -> yl_until " T " " K " (yl_answers " LO " " RJ " " K " c h m g (pr e u)) (pr e u) y)"))
+		(define ENDS (str "en_ends " T " (yl_answers " LO " " RJ " " K " c h m g (pr e u)) (pr s l)"))
+		(define BOTH (str "((" CONC ") /\\ " ENDS ")"))
 		(theorem F acFinish ((Q wff) (P1 N X Q1 R J0 K class) (c h m g j e u l s set) (bound x y set)
-				(run #"Q -> skr_first lk_one mz (yl_open (yl_or P1 ac_prog) N) (lk_at (yl_step (yl_or P1 ac_prog) N X Q1 R) K (yl_answers (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J ac_F) K c h m g (pr e u)) (pr e u) l) h m g J0 mz")
+				(run #"Q -> en_first (yl_or P1 ac_prog) N X Q1 R K (yl_answers (yl_open (yl_or P1 ac_prog) N) (ac_R ac_J ac_F) K c h m g (pr e u)) (pr e u) l h m g J0")
 				(jis #"Q -> j = J0") (hist #"Q -> pr (pr e u) l e. K") (sis #"Q -> s = yo_state h m g j"))
-			(str "Q -> " CONC)
-			'(Lsyl (!! lk_first x y) (iand (mpbird (Lsyl acFirstC jis) run) (iand hist sis))))
+			(str "Q -> " BOTH)
+			'(Lsyl (!! enFirst x y) (iand (mpbird (Lsyl acEnFirstC jis) run) (iand hist sis))))
 		(define C0
 			(str "(((pr b (pr (yb_types g) c) e. ac_N /\\ (yl_fun g /\\ yo_enters ac_prog b g j)) /\\ (pr c (pr (yl_at h m g) e) e. " QJ " /\\ yl_ready " LO " " RJ " c (pr h m) g)) /\\ pr u l e. " K ") /\\ s = yo_state h m g j"))
 		(define two (vars 2))
@@ -222,7 +230,7 @@
 		(define (types . ts) (enter (map (λ (t) (cons #f `(La1i ,t))) ts)))
 		(define fits '(La1i fits))
 		(theorem F acDoesNew ((P1 N X Q1 R K class) (bound b c h m g j e u l s x y set) (ow #"yl_owns K (ac_Q ac_J) (ac_R ac_J ac_F)") (fits #"yl_fits P1 ac_prog ac_N N"))
-			(str "(" C0 ") /\\ (c = ac_cNew /\\ e = ac_ev mz mz) -> " CONC)
+			(str "(" C0 ") /\\ (c = ac_cNew /\\ e = ac_ev mz mz) -> " BOTH)
 			(let ((k (λ (key) ((c0 key) 5))) (tys (types TYPES NONE Z)))
 				(named (note `(Lsyl acRowNew (iand ,((c0 'row) 1) ,(fst 'anr)))
 					(uses '(w1) (typed 2 (snd (at 2 2)) tys 1 (CODE TYPES))
@@ -235,7 +243,7 @@
 		(define obj-val `(xSetP ,ANY ,OBJECT))
 		(define (as-obj tis p) `(sylc xElL (Lsyl xEq2 (Lsyl xEq2 ,tis)) ,p))
 		(theorem F acDoesAdd ((P1 N X Q1 R K class) (bound b c h m g j e u l s x y t a n set) (ow #"yl_owns K (ac_Q ac_J) (ac_R ac_J ac_F)") (fits #"yl_fits P1 ac_prog ac_N N"))
-			(str "(" C0 ") /\\ ((c = ac_cAdd t /\\ e = ac_ev u1 n) /\\ (pr t (pr a h) e. ac_J /\\ (yb_at g u1 yo_any t /\\ (yb_at g u2 (yb_bv u40) n /\\ yb_bits u40 n)))) -> " CONC)
+			(str "(" C0 ") /\\ ((c = ac_cAdd t /\\ e = ac_ev u1 n) /\\ (pr t (pr a h) e. ac_J /\\ (yb_at g u1 yo_any t /\\ (yb_at g u2 (yb_bv u40) n /\\ yb_bits u40 n)))) -> " BOTH)
 			(let ((k (λ (key) ((c0 key) 6))) (tys (types Z (num 64) TYPES Z)) (kq (λ (d) (snd (at d 1)))))
 				(named (note `(Lsyl acRowAdd (iand ,((c0 'row) 1) ,(fst (fst 'anr))))
 					(uses '(o p d) `(Lsyl (!! acJOut o p d) ,(fst (kq 2)))
@@ -249,7 +257,7 @@
 											,tis ,(fst (snd (at 6 3))) ,(snd (snd (at 6 3))) ,(snd (snd (snd (kq 6)))) ,(fst (at 6 4)) ,(snd (at 6 4)))
 										(Lsyl acBodyAdd (iand ,(k 'ent) ,(at 6 2))) ,(own 6) ,(k 'sis)))))))))))
 		(theorem F acDoesGet ((P1 N X Q1 R K class) (bound b c h m g j e u l s x y t a set) (ow #"yl_owns K (ac_Q ac_J) (ac_R ac_J ac_F)") (fits #"yl_fits P1 ac_prog ac_N N"))
-			(str "(" C0 ") /\\ ((c = ac_cGet t /\\ e = ac_ev u2 mz) /\\ (pr t (pr a h) e. ac_J /\\ yb_at g u1 yo_any t)) -> " CONC)
+			(str "(" C0 ") /\\ ((c = ac_cGet t /\\ e = ac_ev u2 mz) /\\ (pr t (pr a h) e. ac_J /\\ yb_at g u1 yo_any t)) -> " BOTH)
 			(let ((k (λ (key) ((c0 key) 5))) (tys (types Z TVAL Z)))
 				(named (note `(Lsyl acRowGet (iand ,((c0 'row) 1) ,(fst (fst 'anr))))
 					(uses '(o p d) `(Lsyl (!! acJOut o p d) ,(fst (snd (at 2 1))))
@@ -260,11 +268,10 @@
 									(acGetRun ow ,two ,(fst (fst (at 5 1))) ,(k 'ready) ,(own 5)
 										,(given 5 1 obj-val (as-obj tis (snd (snd (at 5 1))))) ,(at 5 4) ,(at 5 5) ,tis ,(fst (snd (at 5 3))) ,(snd (snd (at 5 3))))
 									(Lsyl acBodyGet (iand ,(k 'ent) ,(at 5 2))) ,(own 5) ,(k 'sis))))))))))
-		(theorem F acDoes ((P1 N X Q R K class) (ow #"yl_owns K (ac_Q ac_J) (ac_R ac_J ac_F)") (fits #"yl_fits P1 ac_prog ac_N N"))
-			#"yl_does (yl_lo P1 ac_prog N) (yl_loStep P1 ac_prog N X Q R) ac_prog ac_N (ac_Q ac_J) (ac_R ac_J ac_F) K"
+		(theorem F acEntry ((P1 N X Q1 R K class) (bound b c h m g j e u l s x y t a n set) (ow #"yl_owns K (ac_Q ac_J) (ac_R ac_J ac_F)") (fits #"yl_fits P1 ac_prog ac_N N"))
+			(str C0 " -> " BOTH)
 			(let ((set (pS V (pS (pS V V) V) V)))
-				(named (foldr (λ (x p) `(!! ax_gen ,x ,p))
-					(el ((c0 'q) 0) `(Lsyl
+				(named (el ((c0 'q) 0) `(Lsyl
 						,(el-or
 							`(Lcom12 (exp (Lsyl (!! acDoesNew b c h m g j e u l s x y ow fits) (iand anl (Lsyl acNewQOut anr)))))
 							`(Lsyl
@@ -272,12 +279,23 @@
 									`(Lsyl ,(el-ex '(t a n) `(Lcom12 (exp (!! acDoesAdd b c h m g j e u l s x y t a n ow fits)))) (!! acAddQOut t a n))
 									`(Lsyl ,(el-ex '(t a) `(Lcom12 (exp (!! acDoesGet b c h m g j e u l s x y t a ow fits)))) (!! acGetQOut t a)))
 								(bi1i (!! ylOrAt z v ,set))))
-						(bi1i (!! ylOrAt z v ,set))))
-					'(b c h m g j e u l s)))))
+						(bi1i (!! ylOrAt z v ,set)))))))
+		(theorem F acDoes ((P1 N X Q R K class) (ow #"yl_owns K (ac_Q ac_J) (ac_R ac_J ac_F)") (fits #"yl_fits P1 ac_prog ac_N N"))
+			#"yl_does (yl_lo P1 ac_prog N) (yl_loStep P1 ac_prog N X Q R) ac_prog ac_N (ac_Q ac_J) (ac_R ac_J ac_F) K"
+			(named (foldr (λ (x p) `(!! ax_gen ,x ,p)) (fst '(!! acEntry b c h m g j e u l s x y t a n ow fits)) '(b c h m g j e u l s))))
+		(theorem F acReturns ((P1 N X Q R K H class) (ow #"yl_owns K (ac_Q ac_J) (ac_R ac_J ac_F)") (fits #"yl_fits P1 ac_prog ac_N N"))
+			#"yl_returns (yl_lo P1 ac_prog N) (yl_loStep P1 ac_prog N X Q R) ac_prog ac_N (ac_Q ac_J) (ac_R ac_J ac_F) K H"
+			(named (foldr (λ (x p) `(!! ax_gen ,x ,p))
+				`(Lsyl en_held (mpbird (Lsyl congr_en_ends ,(iands same same (snd 'anr)))
+						(Lsyl ,(snd '(!! acEntry b c h m g j e u l s x1 y t a n ow fits)) (iand anl ,(fst 'anr)))))
+				'(b c h m g j e u l s x))))
 		(theorem F pub ac_does ((P1 N X Q R class) (fits #"yl_fits P1 ac_prog ac_N N"))
 			#"yl_does (yl_lo P1 ac_prog N) (yl_loStep P1 ac_prog N X Q R) ac_prog ac_N (ac_Q ac_J) (ac_R ac_J ac_F) (yl_cause (ac_Q ac_J) (ac_R ac_J ac_F) mz)"
 			'(acDoes yl_ownsCause fits))
 		(theorem F pub ac_noTrap ((P1 N X Q R W F class) (fits #"yl_fits P1 ac_prog ac_N N"))
 			#"yl_noTrap (yl_lo P1 ac_prog N) (yl_loStep P1 ac_prog N X Q R) ac_prog ac_N (ac_Q ac_J) (ac_R ac_J ac_F) (yl_cause (ac_Q ac_J) (ac_R ac_J ac_F) mz) W F"
 			'(ax_mp (acDoes (ax_mp yl_ownsCause yl_ownsFree) fits) yl_doesOnly))
+		(theorem F pub ac_returns ((P1 N X Q R H class) (fits #"yl_fits P1 ac_prog ac_N N"))
+			#"yl_returns (yl_lo P1 ac_prog N) (yl_loStep P1 ac_prog N X Q R) ac_prog ac_N (ac_Q ac_J) (ac_R ac_J ac_F) (yl_cause (ac_Q ac_J) (ac_R ac_J ac_F) mz) H"
+			'(acReturns yl_ownsCause fits))
 ))

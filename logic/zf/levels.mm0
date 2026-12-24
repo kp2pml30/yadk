@@ -1,0 +1,26 @@
+import "pair.mm0";
+--| The levels of the cumulative hierarchy, without ordinals (Derrick, Potter): a level has the subsets of what is in its history, and
+--| each member of a history has those of the earlier members
+def lvSub (a b .x: set): wff = $ A. x (x es. a -> x es. b) $;
+def lvIn (h d x .c: set): wff = $ E. c ((c es. h /\ c es. d) /\ lvSub x c) $;
+def lvHist (h .d .x: set): wff = $ A. d A. x (d es. h -> (x es. d <-> lvIn h d x)) $;
+def lvOf (h x .c: set): wff = $ E. c (c es. h /\ lvSub x c) $;
+def lvTop (h s .x: set): wff = $ A. x (x es. s <-> lvOf h x) $;
+def lvLevel (s .h: set): wff = $ E. h (lvHist h /\ lvTop h s) $;
+--| Foundation for the members of a set
+theorem setInduction (a: set) (D: class) {y u: set}:
+  $ A. y (y es. a /\ A. u (u es. a /\ u es. y -> u ec. D) -> y ec. D) -> A. y (y es. a -> y ec. D) $;
+theorem levelSub (s x y: set): $ lvLevel s -> lvSub x y -> y es. s -> x es. s $;
+theorem levelTrans (s x y: set): $ lvLevel s -> y es. s -> x es. y -> x es. s $;
+--| What is in a level is a part of an earlier one
+theorem levelCover (s x: set) {r: set}: $ lvLevel s -> x es. s -> E. r ((r es. s /\ lvLevel r) /\ lvSub x r) $;
+--| Some level in `D` has no earlier one, and only 1 has none
+def lvMin (D: class) (t .u: set): wff = $ (lvLevel t /\ t ec. D) /\ A. u (u es. t -> lvLevel u -> ~u ec. D) $;
+theorem levelLeast (D: class) (s: set) {t: set}: $ lvLevel s /\ s ec. D -> E. t lvMin D t $;
+theorem levelCompare (s t: set): $ lvLevel s /\ lvLevel t -> (s es. t \/ s =s t) \/ t es. s $;
+theorem levelMinOne (D: class) (s t: set): $ lvMin D s /\ lvMin D t -> s =s t $;
+--| Above the levels of a set is another
+theorem levelAbove (a: set) {s r: set}: $ E. s (lvLevel s /\ A. r (r es. a /\ lvLevel r -> r es. s)) $;
+--| Replacement without a unique value: if some level in `D` exists for each member `y` of a set, 1 level has such a one for all
+theorem levelChoose (a: set) {y t s: set} (D: class y):
+  $ A. y (y es. a -> E. t (lvLevel t /\ t ec. D)) -> E. s (lvLevel s /\ A. y (y es. a -> E. t (t es. s /\ lvMin D t))) $;

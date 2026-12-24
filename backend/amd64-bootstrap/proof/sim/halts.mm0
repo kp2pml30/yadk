@@ -1,0 +1,21 @@
+import "refines.mm0";
+import "../../../../model/yair/link/halts.mm0";
+--| The silent steps of `S` from states not in `X`
+def abp_simQuiet (S X: class) (.a .c: set): class = $ relationClass a c (~ a ec. X /\ pr a (pr mz c) e. S) $;
+--| `S` is not undefined in `c`, and each step from it is silent
+def abp_simLive (S: class) (c: set) (.e .d: set): wff = $ ~ run_ub S c /\ A. e A. d (pr c (pr e d) e. S -> e = mz) $;
+--| From `a`, whatever steps it takes, `S` comes to a state of `X` or to its end, and is silent and not undefined until then
+def abp_simSure (S X: class) (a .c: set): wff = $
+  A. c (io_chain a (abp_simQuiet S X) c -> c ec. X \/ abp_simLive S c) /\ ~ run_endless (abp_simQuiet S X) a $;
+--| The states that `R` relates to `b`
+def abp_simTo (R: class) (b .a: set): class = $ {a | pr a b e. R} $;
+--| `S2` runs from `b` in silence to where it is undefined, or to a state to one of which `S1` is sure to come from `a`
+def abp_simAhead (S1 S2 R: class) (a b .q: set): wff = $
+  E. q (abp_simSilentRun S2 b q /\ (abp_simSure S1 (abp_simTo R q) a \/ run_ub S2 q)) $;
+--| A backward simulation, which relates only some states, keeps the end of all runs: `S1` halts if `S2` does. `H` has the history
+--| without events, or a silent start of `S2` would leave it
+theorem abp_simHalts (G: wff) (I1 S1 I2 S2 R H: class) {a b c d e: set} (nil: $ mz e. H $)
+  (hi: $ G -> a ec. I1 -> E. b (b ec. I2 /\ abp_simAhead S1 S2 R a b) $)
+  (hu: $ G -> pr a b e. R -> run_ub S1 a -> run_ub S2 b $)
+  (hs: $ G -> pr a b e. R -> pr a (pr e c) e. S1 -> E. d (pr b (pr e d) e. S2 /\ abp_simAhead S1 S2 R c d) \/ run_ub S2 b $)
+  (halts: $ G -> yl_halts I2 S2 H $): $ G -> yl_halts I1 S1 H $;

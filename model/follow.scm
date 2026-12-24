@@ -1,0 +1,30 @@
+(define-library (model follow)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(logic zf context)
+		(prefix (only (model endless) F) model/endless:)
+		(prefix (only (logic nat forever) F) logic/nat/forever:))
+	(export F)
+	(begin
+		(define F (unit "model/follow"))
+		(import-unit F model/endless:F)
+		(import-unit F logic/nat/forever:F)
+		(def F run_on ((R class) (z set) (dummy y w set)) wff #"A. y (y es. z -> E. w (w es. z /\ iterEdge y w R))")
+		(theorem F pub run_endlessIn ((R C class) (x set) (bound y w set)) #"x ec. C /\ A. y (y ec. C -> E. w (w ec. C /\ iterEdge y w R)) -> run_endless R x"
+			(named '(!! foreverSet z y w)))
+		(def F local foOf ((J class) (z set) (dummy v y set)) class #"{v | E. y (y es. z /\ iterEdge v y J)}")
+		(theorem F foOfAt ((J class) (z v set) (bound a b y set)) #"v ec. foOf J z <-> E. y (y es. z /\ iterEdge v y J)" '(!! lvBeta a b (!! exeqd y (aneq2d edgeL))))
+		(theorem F foOfI ((J class) (z v y set)) #"y es. z /\ iterEdge v y J -> v ec. foOf J z"
+			(named `(Lsyl (bi2i (!! foOfAt a b y1)) (!! put y1 (exp (iand (mpbird (Lsyl elemEq anl) ,(fst 'anr)) (mpbird (Lsyl edgeR anl) ,(snd 'anr))))))))
+		(def F local foOn ((S J class) (z v set) (dummy w set)) wff #"E. w (w ec. foOf J z /\ iterEdge v w S)")
+		(theorem F foOnI ((S J class) (z v set) (bound w t set)) #"E. w E. t ((t es. z /\ iterEdge v w S) /\ iterEdge w t J) -> foOn S J z v"
+			(named `(!! eex w (!! eex t (Lsyl (!! iex w) (iand (Lsyl foOfI (iand ,(fst 'anl) anr)) ,(snd 'anl)))))))
+		(theorem F pub run_endlessSim ((G wff) (R S J class) (x u set) (bound z v y w t set)
+				(step #"(G /\ run_on R z) /\ (y es. z /\ iterEdge v y J) -> E. w E. t ((t es. z /\ iterEdge v w S) /\ iterEdge w t J)"))
+			#"G /\ (run_endless R x /\ iterEdge u x J) -> run_endless S u"
+			(named (uses '(z) (fst 'anr)
+				`(Lsyl (!! run_endlessIn v w) (iand (Lsyl foOfI (iand ,(fst 'anr) ,(snd (snd 'anl))))
+					(!! iald v (exp ,(uses '(y) '(Lsyl (bi1i (!! foOfAt a b y)) anr)
+						`(Lsyl (!! foOnI w t) (Lsyl step (iand (iand ,(fst (up 3)) ,(snd (at 3 1))) anr)))))))))))
+))
