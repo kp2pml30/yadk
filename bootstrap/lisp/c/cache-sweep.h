@@ -70,18 +70,24 @@ static int cache_oldest(const void *a, const void *b) {
    if (x.tv_sec != y.tv_sec) return (x.tv_sec > y.tv_sec) - (x.tv_sec < y.tv_sec);
    return (x.tv_nsec > y.tv_nsec) - (x.tv_nsec < y.tv_nsec);
 }
-/* Each collector's first namespace owns its counter. New budget or missing state: sweep now. */
+/* Each collector's first namespace owns its state: budget, runs since the last sweep, when that began. A sweep is due 16 runs
+   and 10 minutes after it, with a new budget or no state now. It holds a lock on root until that is closed; beside it none is due. */
 static int cache_sweep_due(int root, uint64_t limit) {
-   uint64_t state[2];
+   uint64_t state[3] = {0}, now = time(NULL);
    int fd = openat(root, ".sweep-count", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK, 0600);
    if (fd < 0) return 1;
    struct stat st;
    if (fstat(fd, &st) || !S_ISREG(st.st_mode) || st.st_nlink != 1) { close(fd); return 1; }
    if (flock(fd, LOCK_EX)) { close(fd); return 1; }
-   int same = pread(fd, state, sizeof state, 0) == sizeof state && state[0] == limit;
+   /* 2 words are enough: a ya-lisp that keeps no time may share the file */
+   int same = pread(fd, state, sizeof state, 0) >= (ssize_t)(2 * sizeof *state) && state[0] == limit;
+   int due = !same || (++state[1] >= 16 && (now < state[2] || now - state[2] >= 600));
+   if (due && flock(root, LOCK_EX | LOCK_NB) && errno == EWOULDBLOCK) { close(fd); return 0; }
    state[0] = limit;
-   state[1] = same ? (state[1] + 1) % 16 : 0;
-   int due = state[1] == 0;
+   if (due) {
+      state[1] = 0;
+      state[2] = now;
+   }
    if (pwrite(fd, state, sizeof state, 0) != sizeof state) due = 1;
    close(fd);
    return due;
@@ -99,7 +105,7 @@ static int cache_hold(const char *dir) {
    free(live);
    if (fd < 0) return 0;
    if (!flock(fd, LOCK_EX | LOCK_NB)) futimens(fd, NULL);
-   /* waits for a sweep in progress */
+   /* waits for a sweep that deletes */
    if (flock(fd, LOCK_SH)) { close(fd); return 0; }
    if (cache_held >= 0) close(cache_held);
    cache_held = fd;
@@ -146,7 +152,7 @@ static word sweep_cache(const char *path, word spec) {
       }
       if (fd < 0) continue;
       if (!n && !cache_sweep_due(fd, limit)) { close(fd); break; }
-      live[n] = cache_live(fd, &locks[n]);
+      locks[n] = -1;
       roots[n] = fd;
       char prefix[6] = {0};
       int scan = dup(fd);
@@ -159,6 +165,7 @@ static word sweep_cache(const char *path, word spec) {
    if (fs.bytes > limit) {
       time_t now = time(NULL);
       qsort(fs.v, fs.n, sizeof(*fs.v), cache_oldest);
+      for (int i = 0; i < n; i++) live[i] = cache_live(roots[i], &locks[i]);
       for (size_t i = 0; i < fs.n && fs.bytes > limit; i++) {
          struct cache_file *f = &fs.v[i];
          if (live[f->root] && f->used.tv_sec >= live[f->root]) continue;
@@ -169,8 +176,8 @@ static word sweep_cache(const char *path, word spec) {
             fd = sub;
          }
          struct stat st;
-         /* used since the scan, by a process that started after it */
-         if (fd >= 0 && live[f->root] && !fstatat(fd, f->name, &st, AT_SYMLINK_NOFOLLOW) && st.st_mtime >= live[f->root]) {
+         /* used since the scan */
+         if (fd >= 0 && !fstatat(fd, f->name, &st, AT_SYMLINK_NOFOLLOW) && st.st_mtime != f->used.tv_sec) {
             close(fd);
             fd = -1;
          }
