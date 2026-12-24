@@ -109,6 +109,38 @@
 		(theorem F lcoExprIn ((D S G K F N T B E class) (he #"xSet E")) #"lcoExprOf D S G K F N T B E -> lpc_expr D S G K F N T B"
 			`(!! opsUse e1 (La1i he) (Lsyl (!! lcoExprBack e1) ,(ex '(e1) '(mpbird (Lsyl lcoExprOfC anr) anl)))))
 
+		# -- Operands behind values that wait
+		(def F local lcoArgs ((D S E class) (dummy c set)) wff #"A. c (lpn_binds S c -> sx_ind lt_exprRule (lt_isA c (lpd_datum D) E))")
+		(def F local lcoArgsOne ((D S E C class)) wff #"lpn_binds S C -> sx_ind lt_exprRule (lt_isA C (lpd_datum D) E)")
+		(theorem F lcoArgsC ((D S E A B class)) #"A = B -> (lcoArgsOne D S E A <-> lcoArgsOne D S E B)" (proof (by congr)))
+		(theorem F lcoArgsSet ((D S E class) (c set)) #"lcoArgs D S E -> lcoArgsOne D S E c" (use-all '(c1) '(c) 'lcoArgsC))
+		(def F local lcoSpineOne ((M P L G K F T E Z H class)) wff #"lpc_names H L -> lpg_spine P M E Z (natv G) (natv K) (natv F) H (lpd_term T)")
+		(def F local lcoSpine ((M P L G K F T E Z class) (dummy l set)) wff #"A. l lcoSpineOne M P L G K F T E Z l")
+		(theorem F lcoSpineC ((M P L G K F T E Z H I class)) #"H = I -> (lcoSpineOne M P L G K F T E Z H <-> lcoSpineOne M P L G K F T E Z I)" (proof (by congr)))
+		(theorem F lcoSpineSet ((M P L G K F T E Z class) (l set)) #"lcoSpine M P L G K F T E Z -> lcoSpineOne M P L G K F T E Z l" (use-all '(l1) '(l) 'lcoSpineC))
+		(theorem F lcoSpineAt ((M P L G K F T E Z H class) (hh #"xSet H"))
+			#"lcoSpine M P L G K F T E Z /\ lpc_names H L -> lpg_spine P M E Z (natv G) (natv K) (natv F) H (lpd_term T)"
+			`(Lmpd anr (!! opsUse l1 (La1i hh) (mpbid (Lsyl lcoSpineC anr) (Lsyl lcoSpineSet ,(fst 'anl))))))
+		(def F local lcoStep ((M P U L D S G K F N T B E Z class)) wff
+			#"lpc_here P M U D N B S Z -> lpc_lambdas P M U /\ lcoSpine M P L G K F T E Z")
+		(def F local lcoSteps ((U L D S G K F N T B E Z class) (dummy m p set)) wff #"A. m A. p lcoStep m p U L D S G K F N T B E Z")
+		(theorem F lcoStepsAt ((U L D S G K F N T B E Z class) (bound m p set)) #"lcoSteps U L D S G K F N T B E Z -> lcoStep m p U L D S G K F N T B E Z"
+			'(Lsyl (!! eal p) (!! eal m)))
+		(def F local lcoRestWith ((U L D S G K F N T B E Z class)) wff #"lpc_within U D N /\ lcoSteps U L D S G K F N T B E Z")
+		(def F local lcoRestDoes ((L D S G K F N T B E Z class) (dummy u set)) wff #"E. u lcoRestWith u L D S G K F N T B E Z")
+		(def F local lcoRestAll ((L D S G K F N T B E class) (dummy z set)) wff #"A. z lcoRestDoes L D S G K F N T B E z")
+		(theorem F lcoRestWithC ((U V L D S G K F N T B E Z class)) #"U = V -> (lcoRestWith U L D S G K F N T B E Z <-> lcoRestWith V L D S G K F N T B E Z)" (proof (by congr)))
+		(theorem F lcoRestDoesC ((L D S G K F N T B E Z Y class)) #"Z = Y -> (lcoRestDoes L D S G K F N T B E Z <-> lcoRestDoes L D S G K F N T B E Y)" (proof (by congr)))
+		(theorem F lcoRestAllSet ((L D S G K F N T B E class) (z set)) #"lcoRestAll L D S G K F N T B E -> lcoRestDoes L D S G K F N T B E z" (use-all '(z1) '(z) 'lcoRestDoesC))
+		(theorem F lcoRestDoesIn ((U L D S G K F N T B E Z class) (hu #"xSet U")) #"lcoRestWith U L D S G K F N T B E Z -> lcoRestDoes L D S G K F N T B E Z"
+			`(!! opsUse v1 (La1i hu) ,(ex '(v1) '(mpbird (Lsyl lcoRestWithC anr) anl))))
+		(def F local lcoRestOf ((L D S G K F N T B E class)) wff #"lcoArgs D S E /\ lcoRestAll L D S G K F N T B E")
+		(theorem F lcoRestOut ((L D S G K F N T B class) (bound e set)) #"lpc_rest L D S G K F N T B -> E. e lcoRestOf L D S G K F N T B e" 'Lid)
+		(theorem F lcoRestOfC ((L D S G K F N T B E A class)) #"E = A -> (lcoRestOf L D S G K F N T B E <-> lcoRestOf L D S G K F N T B A)" (proof (by congr)))
+		(theorem F lcoRestBack ((L D S G K F N T B class) (bound e set)) #"E. e lcoRestOf L D S G K F N T B e -> lpc_rest L D S G K F N T B" 'Lid)
+		(theorem F lcoRestIn ((L D S G K F N T B E class) (he #"xSet E")) #"lcoRestOf L D S G K F N T B E -> lpc_rest L D S G K F N T B"
+			`(!! opsUse e1 (La1i he) (Lsyl (!! lcoRestBack e1) ,(ex '(e1) '(mpbird (Lsyl lcoRestOfC anr) anl)))))
+
 		# -- A group
 		(def F local lcoNamed ((D S R class) (dummy c set)) wff #"A. c (lpn_binds S c -> sx_ind lt_exprRule (lt_isR c (lpd_datum D) R))")
 		(def F local lcoNamedOne ((D S R C class)) wff #"lpn_binds S C -> sx_ind lt_exprRule (lt_isR C (lpd_datum D) R)")
