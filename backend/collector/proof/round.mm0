@@ -14,3 +14,14 @@ theorem cgy_places (U L C A I F B O P T E X Y S G H Q R K Z: class): $ cgm_sides
     (cgc_inv U L C A I F O P T E X Y S G /\ cgc_hole I F X Y H Q R K Z) ->
   ((pNat (cgm_behind Q R) /\ yb_bits u40 (cgm_behind Q R)) /\ (pNat (cgm_behind X R) /\ yb_bits u40 (cgm_behind X R))) /\
     (pNat (pAdd (cgm_behind Q R) K) /\ yb_bits u40 (pAdd (cgm_behind Q R) K)) $;
+--| Behind the slots, if the loop with the invariant `D` ends as `cgm_slotsDone` says
+theorem cgy_slotsStops (P0 L0 R0 N0 M W L C A I B O P T E J V N Q1 X Y H Q R K Z X7 D: class) (b n k y: set) {u s x t w f: set}
+  (hP: $ xSet P $) (hQ: $ xSet Q1 $)
+  (sd: $ pr u (pr s (pr x (pr t mz))) e. D -> (x = pAdd Q (pMul u8 R) /\ t = pAdd X (pMul u8 R)) /\ E. w E. f (
+      ((cgm_both M W O P T E X (pAdd (pMul u8 R) u8) u w /\ (cgc_inv w L C A I f O P T E X Y y s /\ cgc_sent w L f J V N)) /\
+        cgm_place I f B X Y H Q X R K Z) /\ (cgc_sent w L f X Z R /\ cgm_words T s)) $):
+  $ ((cgr_has P0 L0 N0 (natv (nat_add N0 (sx_B0 (sx_B1 sx_Z)))) (cg_octets N0) /\
+        (cgm_sides B O P T E /\ ((pNat N /\ cgc_fills V N) /\ obl_within J (pMul u8 N) B u10000))) /\
+      (cgr_scanAll P0 L0 R0 N0 P Q1 (cgm_scanning M W L C A I O P T E J V N) b n /\ (pNat n /\ ~ paLT (pAdd y (pMul u8 n)) E))) /\
+    (((pNat k /\ pMul u8 k = K) /\ (yb_bits u40 H /\ ~ Y = mz)) /\ X7 = pAdd Q (pMul u8 R)) ->
+  cgr_slotsStops P0 L0 R0 N0 P Q1 y X7 H K D b $;
