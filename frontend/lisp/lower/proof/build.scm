@@ -26,7 +26,7 @@
 					((lz_slot H x mz a /\ lz_mValue a v e. I) /\ (lz_slot H x u1 c /\ lz_mValue c w e. I))) \/
 				E. v E. n (T = lz_mValue x (lp_bytes v) /\ ((paLT n u8000000 /\ lz_word H x (lz_isBytes n)) /\ lz_octets H x v n)) \/
 				E. n E. b E. r E. g E. h E. z E. c ((T = lz_mValue x (lm_clo n b r g) /\ lz_takes H x n) /\
-					((lz_slot H x mz c /\ lz_code C (lz_ofBlock b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I))))) ->
+					((lz_slot H x mz c /\ lz_code C (lz_ofBody b) c) /\ (ll_within r g h /\ (lz_slot H x u1 z /\ lz_mEnv z h e. I))))) ->
 				lz_valueRow Y C H I T") 'Lid)
 		# row I of 5, with the witnesses NAMES
 		(define (row i names p) `(Lsyl (bi2i lzRowAt) (orld (orld (Lsyl (!! lzValueRow x v w z a c n b r g h) ,(ex '(x) (dis i 5 (ex names p))))))))
