@@ -1,0 +1,10 @@
+import "parted.mm0";
+import "spare.mm0";
+import "done.mm0";
+--| `X` is 1 of the `K` places from `A` on
+def cgd_at (A K X: class): wff = $ pNat X /\ (~ paLT X A /\ paLT X (pAdd A K)) $;
+--| `X` is a place of the slots or the octets of an object. `cgd_held` has all these places and the `N` from `G` on
+def cgd_ofObj (I X: class) (.v .r .b .s .d .u .n: set): wff = $ E. v E. r E. b E. s E. d E. u E. n (
+  (cgc_obj I v r b s d /\ obl_region v r b u n) /\ (cgd_at u (pMul u8 r) X \/ cgd_at v b X)) $;
+def cgd_held (I G N: class) (.x: set): class = $ {x | cgd_ofObj I x \/ cgd_at G N x} $;
+theorem cgd_heldAt (I G N: class) (i: set): $ i e. cgd_held I G N <-> cgd_ofObj I i \/ cgd_at G N i $;
