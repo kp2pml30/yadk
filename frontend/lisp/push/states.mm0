@@ -1,16 +1,19 @@
 import "good.mm0";
 --| Which states of the machine of the meaning a state of the dialect stands for, in a program `P` with the lambdas `M`
---| The names `D` have the environment `G`, which is `H` in the scope `S`, and the continuation `K`, `U`. All of them are below `F`
-def lpm_names (M D S G K F U H: class) (.g .x .y .z: set): wff = $
-  (E. g (yb_at D G ll_env g /\ lpr_env M S g H) /\ yb_at D K ll_cont U) /\ ((paLT G F /\ paLT K F) /\
-    A. x A. y (pr x y e. D -> paLT x F /\ A. z (pr x z e. D -> y = z))) $;
+--| The names `D` are numbers below `F`, each with 1 value; `D` does not have the name `X`
+def lpm_fresh (D F: class) (.x .y .z: set): wff = $ pNat F /\
+  A. x A. y (pr x y e. D -> (pNat x /\ paLT x F) /\ A. z (pr x z e. D -> y = z)) $;
+def lpm_new (D X: class) (.y: set): wff = $ ~ E. y pr X y e. D $;
+--| These have the environment `G`, which is `H` in the scope `S`, and the continuation `K`, `U`
+def lpm_names (M D S G K F U H: class) (.g: set): wff = $
+  (E. g (yb_at D G ll_env g /\ lpr_env M S g H) /\ yb_at D K ll_cont U) /\ lpm_fresh D F $;
 --| The values of the names `L`, the last one first, wait in the continuation `C` before `K`
 def lpm_waitsRule (M D K: class) (.i .y .l .c .x .v .w: set): class = $ relationClass i y (y = pr mz (pr lm_kCall K) \/
   E. l E. c E. x E. v E. w ((pr l c e. i /\ (yb_at D x ll_value v /\ lpr_value M v w)) /\ y = pr (pr l x) (pr (lm_kRest w) c))) $;
 def lpm_waits (M D L K C: class): wff = $ sx_ind (lpm_waitsRule M D K) (pr L C) $;
 --| The block `B` of the body `J` may go on with the names `D` and any value, as its names from 3 on are below `F`
 def lpm_goesOn (P B D F J: class) (.v: set): wff = $
-  pr B (pr (lpg_rest F) J) e. P /\ A. v (yb_types (ll_resume D v) = lpg_rest F /\ xSet (ll_resume D v)) $;
+  (pr B (pr (lpg_rest F) J) e. P /\ (lpm_new D mz /\ paLT mz F)) /\ A. v (yb_types (ll_resume D v) = lpg_rest F /\ xSet (ll_resume D v)) $;
 --| The continuations: none; the rest of a spine; the arms of an `if`
 def lpm_contRule (P M: class) (.i .y .a .b .c .d .e .f .h .j .k .l .m .s .u: set): class = $ relationClass i y (
   y = pr mz mz \/

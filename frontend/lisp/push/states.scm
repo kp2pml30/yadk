@@ -9,15 +9,17 @@
 	(begin
 		(define F (unit "frontend/lisp/push/states"))
 		(import-unit F frontend/lisp/push/good:F)
-		(def F lpm_names ((M D S G K F U H class) (dummy g x y z set)) wff
-			(flat #"(E. g (yb_at D G ll_env g /\ lpr_env M S g H) /\ yb_at D K ll_cont U) /\ ((paLT G F /\ paLT K F) /\
-				A. x A. y (pr x y e. D -> paLT x F /\ A. z (pr x z e. D -> y = z)))"))
+		(def F lpm_fresh ((D F class) (dummy x y z set)) wff
+			#"pNat F /\ A. x A. y (pr x y e. D -> (pNat x /\ paLT x F) /\ A. z (pr x z e. D -> y = z))")
+		(def F lpm_new ((D X class) (dummy y set)) wff #"~ E. y pr X y e. D")
+		(def F lpm_names ((M D S G K F U H class) (dummy g set)) wff
+			#"(E. g (yb_at D G ll_env g /\ lpr_env M S g H) /\ yb_at D K ll_cont U) /\ lpm_fresh D F")
 		(def F lpm_waitsRule ((M D K class) (dummy i y l c x v w set)) class
 			(flat #"relationClass i y (y = pr mz (pr lm_kCall K) \/
 				E. l E. c E. x E. v E. w ((pr l c e. i /\ (yb_at D x ll_value v /\ lpr_value M v w)) /\ y = pr (pr l x) (pr (lm_kRest w) c)))"))
 		(def F lpm_waits ((M D L K C class)) wff #"sx_ind (lpm_waitsRule M D K) (pr L C)")
 		(def F lpm_goesOn ((P B D F J class) (dummy v set)) wff
-			#"pr B (pr (lpg_rest F) J) e. P /\ A. v (yb_types (ll_resume D v) = lpg_rest F /\ xSet (ll_resume D v))")
+			#"(pr B (pr (lpg_rest F) J) e. P /\ (lpm_new D mz /\ paLT mz F)) /\ A. v (yb_types (ll_resume D v) = lpg_rest F /\ xSet (ll_resume D v))")
 		(def F lpm_contRule ((P M class) (dummy i y a b c d e f h j k l m s u set)) class
 			(flat #"relationClass i y (y = pr mz mz \/
 				E. b E. d E. f E. j E. u E. k E. e E. s E. h E. l E. c (((pr u k e. i /\ lpm_goesOn P b d f j) /\
