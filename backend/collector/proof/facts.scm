@@ -19,7 +19,7 @@
 		(import-unit F backend/object/proof/counts:F)
 		(define str string-append)
 		(define inv "cgc_inv U L C A I F O P T E X Y S G")
-		(define F (congr-lemmas F '((cgc_word 3 #t) (cgc_off 4 #t) (cgc_head 3 #t) (cgc_headAt 3 #t) (cgc_round 2 #t) (cgc_tile 5 #t))))
+		(define F (congr-lemmas F '((cgc_obj 6 #t) (cgc_word 3 #t) (cgc_off 4 #t) (cgc_head 3 #t) (cgc_headAt 3 #t) (cgc_round 2 #t) (cgc_tile 5 #t))))
 
 		# --The parts
 		(define facts-part "cgc_facts U L C A I O P")

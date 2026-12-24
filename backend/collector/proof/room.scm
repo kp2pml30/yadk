@@ -189,7 +189,7 @@
 		(def F local cgr_at ((I F W G X Y class) (dummy v q m u i set)) wff
 			#"E. v E. q E. m E. u E. i (cgr_piece I F W G v q m u /\ (word_below m i /\ (pAdd q i = X /\ pAdd u i = Y)))")
 		(def F local cgr_rel ((I F W G class) (dummy x y set)) class #"relationClass x y (cgr_at I F W G x y)")
-		(define F (congr-lemmas F '((cgc_obj 6 #t) (cgr_none 2 #t) (cgr_piece 8 #t) (cgr_at 6 #t))))
+		(define F (congr-lemmas F '((cgr_none 2 #t) (cgr_piece 8 #t) (cgr_at 6 #t))))
 		(define ctx (str inv #" /\ cgr_none F W"))
 		(theorem F cgr_noneE ((F W class) (bound n set)) #"cgr_none F W -> ~ E. n pr W n e. F" 'Lid)
 		(theorem F cgr_putE ((F W G V R B Q M class) (bound n set)) #"cgr_put F W G V R B Q M -> E. n (pr V n e. F /\ cgc_tile n R B Q M) \/ V = W /\ Q = G" 'Lid)
@@ -300,8 +300,7 @@
 		(theorem F cgr_natG ((U L C A I F O P T E X Y S G class)) (str inv " -> pNat G") (named '(Lsyl (!! eex k (Lsyl anl anll)) (!! cgi_free k))))
 		(theorem F cgr_takeOld ((U L C A I F O P T E X Y S G W N class) (bound v n r b s d q m x y u l h g j set))
 			(str "(" ctx #") /\ " old-half #" -> cgc_copy I F v n r b s d q m /\ seq_win q m x -> " some)
-			(let* ((ob (λ (d) (pth (at d 2) 'anl 'anl 'anr)))
-					(copy '(Lsyl cgr_copyE anrl)) (obj `(Lsyl anr (Lsyl anl ,copy))) (nat-b `(Lsyl (!! cgr_nat1 v r b s d q m n h) (iand anll ,obj)))
+			(let* ((copy '(Lsyl cgr_copyE anrl)) (obj `(Lsyl anr (Lsyl anl ,copy))) (nat-b `(Lsyl (!! cgr_nat1 v r b s d q m n h) (iand anll ,obj)))
 					(at-n `(Lsyl anr ,copy))
 					(tile `(mpbid ,(congr 'congr_cgc_tile same same same same (fst (mps 'cgi_tileSize (from 1 nat-b) `(iand anr ,(from 1 at-n))))) anr)))
 				`(exp (Lmpd (Lsyl anr ,(mps '(!! cgi_objTile v r b s d u l h g) '(Lsyl cgi_olds (Lsyl anl anll)) obj)) ,(elim '(u l)

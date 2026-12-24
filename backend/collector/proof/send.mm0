@@ -1,4 +1,5 @@
 import "room.mm0";
+import "cells.mm0";
 --| A word `y` with the content `x`: what is below `C` stays; an object has its copy's address in the word below octet 0, or its counts
 theorem cgc_sendLow (L C A I F: class) (x y: set): $ (cgc_low L I C /\ cgc_addrs I A) /\ cgc_map I F ->
   obl_any L A x y /\ paLT y C -> obl_any L F x y $;
