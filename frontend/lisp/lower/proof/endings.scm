@@ -12,4 +12,4 @@
 		(import-unit F frontend/lisp/lower/proof/ended:F)
 		(theorem F pub lz_linuxEnds ((Q O W U I P Y C L class))
 			#"lz_hasRuntime P /\ lz_codesOf C -> lz_endTurns U I (lz_callStep lz_linuxCalls (ll_step Q O W)) P Y C L"
-			(foldr (λ (n p) `(!! iald ,n ,p)) '(exp lz_endsAt) '(h m z k x v)))))
+			(foldr (λ (n p) `(!! iald ,n ,p)) '(exp (!! iald g lz_endsAt)) '(h m z k x v)))))
