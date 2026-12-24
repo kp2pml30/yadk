@@ -1,0 +1,29 @@
+{
+	"spec": [
+		[
+			"no-choice-at-all",
+			"z = pr mz j -> h = j \\/ lm_part P x y z",
+			"z = pr mz j -> h = j"
+		]
+	],
+	"source": [
+		[
+			"name-with-2-values",
+			[
+				["frontend/lisp/source/one-run.scm", "(pr x a e. g /\\ pr x b e. g) -> a = b)", "(pr x a e. g /\\ pr x b e. g) -> a = a)"],
+				["frontend/lisp/source/one-run.mm0", "(pr x a e. g /\\ pr x b e. g) -> a = b)", "(pr x a e. g /\\ pr x b e. g) -> a = a)"]
+			],
+			"frontend/lisp/source/one-run",
+			"lnGoOnce"
+		],
+		[
+			"read-like-anything",
+			[
+				["frontend/lisp/source/one-run.scm", "(lm_isRead E /\\ lm_isRead F)", "lm_isRead E"],
+				["frontend/lisp/source/one-run.mm0", "(lm_isRead E /\\ lm_isRead F)", "lm_isRead E"]
+			],
+			"frontend/lisp/source/one-run",
+			"lnAlike1"
+		]
+	]
+}
