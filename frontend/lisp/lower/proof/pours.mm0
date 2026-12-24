@@ -1,0 +1,22 @@
+import "layers.mm0";
+--| The new object `o` has no slots and `N` octets, of which the first `V` are `E`: with that the body `J` is safe
+def lz_poured (I T P X M B N K E V J: class) (o z: set) (.h .d .f: set): wff = $ A. h A. d A. f (
+  (lz_makingOf K h mz N (lz_empty mz) d o /\ lz_laid d N E V) /\ (skv_is f u1 (pr yo_any (yo_ofObj o)) /\ skv_is f u2 (pr yo_any (yo_ofObj z))) ->
+    skr_run I T P X h M f J B) $;
+--| Behind the first `V` octets, `E`, the body `F` puts `Q`, then maybe others, and goes on with `J`
+def lz_pour (I T P X M B N E V Q J F: class) (.k .o .z .x .v: set): wff = $ A. k A. o A. z (
+  A. x A. v (x_seq x -> lz_poured I T P X M B N k (io_cat (io_cat E Q) x) v J o z) -> lz_poured I T P X M B N k E V F o z) $;
+theorem lz_pourFull (I T P X M B N E V W Q G J F: class) (hV: $ xSet V $) (hW: $ xSet W $) (hF: $ xSet F $):
+  $ ((x_seq E /\ ((yb_bits u40 V /\ yb_bits u40 W) /\ ~ paLT N (pAdd V u8))) /\ bytes_seq Q G) /\
+      lz_pour I T P X M B N (io_cat E (mem_raw_le u8 W)) (pAdd V u8) Q J F ->
+    lz_pour I T P X M B N E V (io_cat (mem_raw_le u8 W) Q) J (lz_putWord V W F) $;
+theorem lz_pourEnd (I T P X M B N E V W K J: class) (hV: $ xSet V $) (hW: $ xSet W $) (hJ: $ xSet J $):
+  $ (x_seq E /\ ((yb_bits u40 V /\ yb_bits u40 W) /\ ~ paLT N (pAdd V u8))) /\ (pNat K /\ ~ paLT u8 K) ->
+    lz_pour I T P X M B N E V (mem_raw_le K W) J (lz_putWord V W J) $;
+--| A constant of the octets `Q`
+theorem lz_madeBytes (I T P X U Y C L M N V J B O Q G W F: class) (hV: $ xSet V $) (hJ: $ xSet J $) (hF: $ xSet F $) (hQ: $ xSet Q $) (hG: $ xSet G $)
+  (hW: $ xSet W $):
+  $ (lz_starting I T P X U Y C L M N (ms V) J B /\ ((pNat V /\ yb_bits u40 V) /\ (paLT V N /\ lz_onlyAt L V (lp_bytes Q)))) /\
+      ((((paLT G u8000000 /\ (W = lz_isBytes G /\ yb_bits u40 W)) /\ bytes_seq Q G) /\ (pNat O /\ ~ paLT O u8)) /\
+        lz_pour I T P X M B O (mem_raw_le u8 W) u8 Q (lz_place u2 V u1 J) F) ->
+    lz_madeFor I T P X U Y C L M N V mz O (lz_putWord mz W F) B $;
