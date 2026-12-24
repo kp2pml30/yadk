@@ -109,4 +109,11 @@
 			(flat #"(skv_obj H O R B S D /\ lz_codesOf C) /\ ((paLT mz R /\ skv_is S mz (yo_ofCode lz_types3 lz_finishBlock)) /\ mem_raw_loadRel D mz u8 lz_isCont) ->
 				lz_cont Y C H (yo_ofObj O) mz")
 			'(!! lzFinishIs x q a))
+
+		(theorem F lzRunCode ((C class) (bound q set)) #"lz_codesOf C -> (pr lz_atRun q e. C <-> q = lz_runBlock)" '(Lsyl (Lsyl anl anr) (!! eal q)))
+		(theorem F lzThenCode ((C class) (bound q set)) #"lz_codesOf C -> (pr lz_atThen q e. C <-> q = lz_thenBlock)" '(Lsyl (Lsyl anr anr) (!! eal q)))
+		(define (here n rule)
+			(named `(Lsyl (!! lzCodeAt q1 ,(num n)) (!! opsUse q1 (La1i ,(num n)) (mpbid (Lsyl lzElCodeC anr) (mpbird (Lsyl (!! ,rule q1) anl) anr))))))
+		(theorem F pub lz_runHere ((C class)) #"lz_codesOf C -> lz_code C lz_atRun (yo_ofCode lz_types3 lz_runBlock)" (here 31 'lzRunCode))
+		(theorem F pub lz_thenHere ((C class)) #"lz_codesOf C -> lz_code C lz_atThen (yo_ofCode lz_types3 lz_thenBlock)" (here 35 'lzThenCode))
 		))
