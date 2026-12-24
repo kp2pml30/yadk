@@ -2,7 +2,7 @@
 
 `sk-compile` (`stack.scm`) takes a program of SX functions (`frontend/sx/source/syntax.scm`) to blocks of YAIR with objects
 (`model/yair/object/syntax.scm`) in 1 pass: no intermediate language, no types, no optimizations. `backend/object/lower.scm`
-and `backend/amd64-bootstrap` make an ELF of these. Gate: `elab/tests/sx-baseline.sh`
+and `backend/amd64-baseline` make an ELF of these. Gate: `elab/tests/sx-baseline.sh`
 
 | File | Holds |
 | --- | --- |

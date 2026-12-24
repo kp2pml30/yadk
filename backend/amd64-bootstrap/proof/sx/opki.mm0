@@ -1,6 +1,0 @@
-import "opk0.mm0";
-import "opk0b.mm0";
-import "opk0c.mm0";
-
---| The op layer of each form of op, with the facts of the let that the form asks for
-theorem abs_oiAll (B W J X G E L R F: class) {n w s y wv sv d1 d2 d3 d4 d5 d6 d7 p q a b c: set}: $ sx_isBOp F -> sx_isList sxt_BBlock B -> sx_isNat X -> paLT (natv X) u1000 -> sx_isList sxt_Bind G -> ab_fits_op F (list_len B) G = sx_True -> sx_isList sxt_TBind E -> A. y (sx_isNat y -> paLT mz (natv (ab_width G y)) -> (ab_has E y = sx_True /\ ab_tlook E y = sx_bBv (ab_width G y))) -> sx_isLabels L -> abs_lb L -> sx_isList abs_byte R -> pNat J -> abs_win W J mz (ab_puts (ab_op X F) L R) -> (A. n A. w ((sx_isNat n /\ pr (natv n) w e. abs_Lof B) -> E. s ((sx_isNat s /\ paLT (natv s) u100000000) /\ (ab_quad_at L n = ab_quad s /\ natv s = w)))) -> abp_kOp (sxd_prog B) (abs_Lof B) W (x_addr J) (natv X) (sxd_op F) (abs_tyOf E) (natv (ab_len (ab_op X F))) (sxd_ty (ab_lty B F E)) $;

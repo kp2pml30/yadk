@@ -3,7 +3,7 @@
 # Usage: ya-elab -I . THIS DIR [NAME ...]: DIR/NAME.elf, all by default
 
 (import (owl toplevel) (owl ff) (ya sys) (bootstrap sx lang sx) (bootstrap sx-compiler src base) (bootstrap yair-compiler main)
-	(backend amd64-bootstrap image) (backend object lower) (frontend sx source read) (frontend sx source eval) (frontend sx baseline stack)
+	(backend amd64-baseline image) (backend object lower) (frontend sx source read) (frontend sx source eval) (frontend sx baseline stack)
 	(frontend sx baseline run) (bootstrap sx lang nat))
 
 (define-sx progs (sx-cc-base)
@@ -19,7 +19,7 @@
 	(define-fn (t-spin (l (List Nat))) Out (match l (('Cons x _) `(ok (Cons ,(spin (nat-mul 4096 x) 7) Nil))) ('Nil 'err))))
 
 (define sources
-	(list (list "yc-main" sx-yair-compiler 'yc-main) (list "ab-image" sx-ab-image 'ab-image) (list "sk-compile" sx-stack 'sk-compile)
+	(list (list "yc-main" sx-yair-compiler 'yc-main) (list "bl-image" sx-bl-image 'bl-image) (list "sk-compile" sx-stack 'sk-compile)
 		(list "cat" progs 't-cat) (list "rev" progs 't-rev) (list "sum" progs 't-sum) (list "spin" progs 't-spin)))
 # the number of ops, jumps and other ends of each kind, `args` the arguments of all jumps
 (define (kinds blocks)
@@ -41,7 +41,7 @@
 		(λ (s)
 			(if (or (null? (cdr args)) (member (car s) (cdr args)))
 				(lets ((blocks (made "the compiler" (sk-compile (sx-source-of (cadr s) (caddr s)))))
-						(elf (made "the backend" (ab-image (made "the lowering" (ol-program blocks))))) (octets (map nat->number (from-list elf))))
+						(elf (made "the backend" (bl-image (made "the lowering" (ol-program blocks))))) (octets (map nat->number (from-list elf))))
 					(say (car s) ": " (length (from-list blocks)) " blocks, " (length octets) " octets")
 					(say "  " (kinds blocks))
 					(write-file (sys-fs sys) (string-append (car args) "/" (car s) ".elf") octets))))

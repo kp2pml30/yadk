@@ -1,4 +1,4 @@
-# The link of cmd/sx/cat.scm, as cmd/sxelf.sh joins its text
+# The link of cmd/sx/cat.scm, as cmd/sxtext.scm joins its text
 (define-library (frontend sx link pilot cat)
 	(import (owl toplevel)
 		(core file)
