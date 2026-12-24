@@ -73,7 +73,7 @@
 			`(!! opsUse m anl (Lsyl (bi2i (!! abj_lowAt l)) (!! xPut l xSetS (mpbird (Lsyl abj_lowCg ,(tr 'anr '(Lsyl anr anl))) (Lsyl anr ,(up 2)))))))
 		(theorem F abj_lowAny ((C P class) (h set) (bound l set)) #"h ec. yb_lowTraces C P -> h ec. yb_traces P"
 			'(Lsyl (bi2i (!! xProgramAt l)) (Lsyl (!! eximi l (iand (Lsyl anl anl) anr)) (bi1i (!! abj_lowAt l)))))
-		(theorem F pub abl_lowSound ((C B O class)
+		(theorem F pub abl_lowSoundOf ((C B O class)
 				(h #"sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B)"))
 			(s "(" image ") /\\ (pNat C /\\ ~ paLT C u10000000) -> refines (elf_regTraces (sxd_bytes O)) (yb_lowTraces C (sxd_prog B))")
 			(let ((small '(Lsyl (Lsyl anl anl) (Lsyl abg_image anl))) (file '(Lsyl (!! abg_file c z s) anl)))
@@ -81,10 +81,10 @@
 					(!! iald g (exp (Lsyl (!! abj_lowIn l) (iand (Lsyl (Lsyl abj_lofSet ,small) anl) (iand
 						(Lsyl (iand (Lsyl abg_layout ,small) (Lsyl abg_lowWords (iand ,small anr))) anl)
 						(Lmpd anr (Lsyl (!! eal g) (Lsyl anr (Lsyl (!! abj_core a b c d e w z s s1 t1 p1 r1 k1 e1 u1 v1 h) (Lsyl anl anl)))))))))))))
-		(theorem F pub abl_sound ((B O class) (bound b o set)
+		(theorem F pub abl_soundOf ((B O class) (bound b o set)
 				(h #"sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B)"))
 			(s "ws_isSet O -> ws_isSet B -> " image " -> refines (elf_regTraces (sxd_bytes O)) (yb_traces (sxd_prog B))")
-			(let ((low `(Lsyl (abl_lowSound h) (iand Lid (La1i (iani ,(bkM-nat c28) (ax_mp ,(bkM-nat c28) ordIrrefl)))))))
+			(let ((low `(Lsyl (abl_lowSoundOf h) (iand Lid (La1i (iani ,(bkM-nat c28) (ax_mp ,(bkM-nat c28) ordIrrefl)))))))
 				`(La1i (La1i (iand (a1d (Lsyl (!! abj_startHas s x) ,(pth '(!! abg_file c z s) 'anl 'anl 'anr)))
 					(!! iald g (exp (Lsyl (!! abj_lowAny l) (Lmpd anr (Lsyl (!! eal g) (Lsyl anr (Lsyl ,low anl))))))))))))
 ))

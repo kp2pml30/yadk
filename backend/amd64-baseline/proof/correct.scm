@@ -12,6 +12,12 @@
 		(import-unit F backend/amd64-baseline/proof/backend:F)
 		(import-unit F backend/amd64-baseline/proof/induct:F)
 		(import-unit F backend/amd64-baseline/proof/jumps:F)
-		(theorem F pub abl_lowBackend ((C class)) #"pNat C /\ ~ paLT C u10000000 -> yb_lowBackend C abl_B"
-			'(!! abl_lowBackendOf b o (Lsyl (!! abl_everyBody a c abl_jumpOk abl_jumpIndOk) abl_imageFacts)))
+		(define bodies '(Lsyl (!! abl_everyBody a c abl_jumpOk abl_jumpIndOk) abl_imageFacts))
+		(theorem F pub abl_lowBackend ((C class)) #"pNat C /\ ~ paLT C u10000000 -> yb_lowBackend C abl_B" `(!! abl_lowBackendOf b o ,bodies))
+		(theorem F pub abl_lowSound ((C B O class))
+			#"(sx_isList sxt_BBlock B /\ bl_image B = sx_Some O) /\ (pNat C /\ ~ paLT C u10000000) -> refines (elf_regTraces (sxd_bytes O)) (yb_lowTraces C (sxd_prog B))"
+			`(abl_lowSoundOf ,bodies))
+		(theorem F pub abl_sound ((B O class) (bound b o set))
+			#"ws_isSet O -> ws_isSet B -> sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> refines (elf_regTraces (sxd_bytes O)) (yb_traces (sxd_prog B))"
+			`(!! abl_soundOf b o ,bodies))
 ))
