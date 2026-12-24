@@ -1,0 +1,12 @@
+import "arrive.mm0";
+import "arglist.mm0";
+import "exits.mm0";
+import "leap.mm0";
+--| `bl_args` before the code `J` of a jump: it is enough what `J` does where the arguments are placed. The memory is as before
+--| for the bottom, and so is rcx
+theorem abl_jumpArgs (G: wff) (N V C E2 L T E M D X J: class) (r k: set) {q t: set}
+  (hs: $ G -> (abl_mem N V M r k /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) /\ (sx_isPlaces E /\ ws_isSet J) $)
+  (hk: $ G -> (abl_known L E r k D /\ abl_typed D) /\ ((sx_isList sxt_Nat X /\ paLT (natv (list_len X)) u1000) /\ yb_argsOk D (sxd_from1 (sxd_nats X))) $)
+  (h: $ G /\ ((abl_mem N V M q t /\ x_reg q x_rcx = x_reg r x_rcx) /\ abl_placed L q t (yb_args D (sxd_from1 (sxd_nats X)))) ->
+    abl_does N C V E2 L T J q t $):
+  $ G -> abl_does N C V E2 L T (bl_args E X J) r k $;
