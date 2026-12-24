@@ -5,9 +5,12 @@ def abl_runs (R: class) (a c: set) (.n: set): wff = $ E. n foldVal a R n c $;
 def abl_live (S: class) (c: set) (.e .d: set): wff = $ ~ run_ub S c /\ A. e A. d (pr c (pr e d) e. S -> e = mz) $;
 --| The silent steps of `S` from states not in `X`
 def abl_quiet (S X: class) (.a .c: set): class = $ relationClass a c (~ a ec. X /\ pr a (pr mz c) e. S) $;
---| From state `a`, machine `S` is silent and not stuck until it is in a state of `X`, whatever steps it takes. It may never
---| get there: `refines` says nothing of a run that goes on in silence
-def abl_sure (S X: class) (a: set) (.c: set): wff = $ A. c (abl_runs (abl_quiet S X) a c -> c ec. X \/ abl_live S c) $;
+--| From state `a`, machine `S` is silent and not stuck until it is in a state of `X`, whatever steps it takes
+def abl_safe (S X: class) (a: set) (.c: set): wff = $ A. c (abl_runs (abl_quiet S X) a c -> c ec. X \/ abl_live S c) $;
+--| From `x` a run of the steps `R` never stops: some set has `x` and with each of its members a next one
+def abl_endless (R: class) (x .z .y .w: set): wff = $ E. z (x es. z /\ A. y (y es. z -> E. w (w es. z /\ iterEdge y w R))) $;
+--| And it does get there: no such run is endless
+def abl_sure (S X: class) (a: set): wff = $ abl_safe S X a /\ ~ abl_endless (abl_quiet S X) a $;
 
 --| It is there; or it has a step, and each one is silent, to a state from where it is sure
 theorem abl_sureNow (S X: class) (a: set): $ a ec. X -> abl_sure S X a $;
