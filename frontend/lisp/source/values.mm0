@@ -41,8 +41,10 @@ def lt_v: class = $ Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1))))) $;
 def lt_w: class = $ Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1))))) $;
 def lt_y: class = $ Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))) $;
 def lt_c8: class = $ Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))) $;
---| The names of types and operations that the meaning knows, each only here. Of types: `utf8`, `pure`, `bind`, `op`; of operations:
---| `write`, `read`, `fail`
+def lt_cE: class = $ Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 u1))))) $;
+def lt_cO: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 u1))))) $;
+--| The names that the meaning knows, each only here. Of types: `utf8`, `pure`, `bind`, `op`; of operations: `write`, `read`, `fail`;
+--| of results: `Ok`, `Err`, `io`
 def ln_utf8: class = $ lp_sym (lp_c2 sxt_u sxt_t (lp_c2 sxt_f lt_c8 lm_nil)) $;
 def ln_pure: class = $ lp_sym (lp_c2 lt_p sxt_u (lp_c2 lt_r sxt_e lm_nil)) $;
 def ln_bind: class = $ lp_sym (lp_c2 lt_b sxt_i (lp_c2 sxt_n lt_d lm_nil)) $;
@@ -50,6 +52,12 @@ def ln_op: class = $ lp_sym (lp_c2 sxt_o lt_p lm_nil) $;
 def ln_write: class = $ lp_sym (lp_c3 lt_w lt_r sxt_i (lp_c2 sxt_t sxt_e lm_nil)) $;
 def ln_read: class = $ lp_sym (lp_c2 lt_r sxt_e (lp_c2 sxt_a lt_d lm_nil)) $;
 def ln_fail: class = $ lp_sym (lp_c2 sxt_f sxt_a (lp_c2 sxt_i lt_l lm_nil)) $;
+def ln_ok: class = $ lp_sym (lp_c2 lt_cO lt_k lm_nil) $;
+def ln_err: class = $ lp_sym (lp_c3 lt_cE lt_r lt_r lm_nil) $;
+def ln_io: class = $ lp_sym (lp_c2 sxt_i sxt_o lm_nil) $;
+--| The results of what can fail: `('Ok V)`, with `()` for `V` where there is nothing to tell; `('Err io)`, a call of the platform
+def lp_ok (V: class): class = $ lp_two ln_ok V $;
+def lp_errIo: class = $ lp_two ln_err ln_io $;
 --| A text is octets of a type of its own. That they are UTF-8 is of the reader and the library, not of the type
 def lp_utf8 (S: class): class = $ lp_typed ln_utf8 (lp_bytes S) $;
 --| Actions: give `X`; run `M`, then what `F` gives for its result; the operation `N` with the list `A` of arguments

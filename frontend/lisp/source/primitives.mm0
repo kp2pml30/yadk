@@ -88,13 +88,13 @@ def lp_table (.n .y .a .e .v .w .s .k: set): class = $ relationClass n y (E. a E
 def lm_out (S T: class): class = $ pr u2 (pr S T) $;
 def lm_in (S: class): class = $ pr (Tb1 u1) S $;
 def lm_inFailed: class = $ pr (Tb1 u2) mz $;
---| The operations: `(op 'write OCTETS)` to stdout, whether it wrote all; `(op 'read N)`, up to `N` octets of stdin, or `#f`;
---| `(op 'fail TEXT)`, the end with the text as its message
-def lp_operation (N A E V: class) (.s .t .k .n .w: set): wff = $
-  N = ln_write /\ E. s E. k E. t E. w (((A = lm_one (lp_bytes s) /\ bytes_seq s k) /\ (E = lm_out s t /\ io_starts s t)) /\
-    (V = lm_one w /\ lp_says w (t = s))) \/
-  N = ln_read /\ E. n ((A = lm_one (lp_nat n) /\ (paLT mz n /\ finiteNat n)) /\ (E = lm_inFailed /\ V = lm_one lm_false \/
-    E. s E. k ((bytes_seq s k /\ ~ paLT n k) /\ (E = lm_in s /\ V = lm_one (lp_bytes s))))) \/
+--| The operations: `(op 'write OCTETS)` to stdout, `('Ok ())` when it wrote all; `(op 'read N)`, `('Ok OCTETS)` for up to `N` octets
+--| of stdin; `(op 'fail TEXT)`, the end with the text as its message
+def lp_operation (N A E V: class) (.s .t .k .n: set): wff = $
+  N = ln_write /\ E. s E. k E. t (((A = lm_one (lp_bytes s) /\ bytes_seq s k) /\ (E = lm_out s t /\ io_starts s t)) /\
+    (t = s /\ V = lm_one (lp_ok lm_nil) \/ ~ t = s /\ V = lm_one lp_errIo)) \/
+  N = ln_read /\ E. n ((A = lm_one (lp_nat n) /\ (paLT mz n /\ finiteNat n)) /\ (E = lm_inFailed /\ V = lm_one lp_errIo \/
+    E. s E. k ((bytes_seq s k /\ ~ paLT n k) /\ (E = lm_in s /\ V = lm_one (lp_ok (lp_bytes s)))))) \/
   (N = ln_fail /\ V = mz) /\ E. s E. k ((A = lm_one (lp_utf8 s) /\ bytes_seq s k) /\ E = lm_err s) $;
 def lp_operations (.n .y .a .e .v: set): class =
   $ relationClass n y (E. a E. e E. v (y = pr a (pr e v) /\ lp_operation n a e v)) $;
