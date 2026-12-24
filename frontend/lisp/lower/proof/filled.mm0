@@ -1,0 +1,17 @@
+import "build.mm0";
+import "../../../../logic/nat/peano/ops/summand.mm0";
+--| The new object `o` with all its slots and octets: the store is in order and has all of `H`
+theorem lz_filled (H G R B S D: class) (o: set): $ ((lz_storeOnce H /\ lz_storeOk H) /\ (lz_newIn H G o /\ pNat o)) /\
+    (((xSet R /\ xSet B) /\ (xSet S /\ xSet D)) /\ lz_whole R B S D) ->
+  ((lz_storeOnce (yb_set G o (yo_object yo_refKind R B S D)) /\ lz_storeOk (yb_set G o (yo_object yo_refKind R B S D))) /\
+    lz_grows H (yb_set G o (yo_object yo_refKind R B S D))) /\ skv_obj (yb_set G o (yo_object yo_refKind R B S D)) o R B S D $;
+--| Octets whose first 8 become the word `W`
+theorem lz_worded (D B M W E: class): $ (bytes_seq D B /\ (pNat M /\ pAdd u8 M = B)) /\ mem_raw_storeRel D mz u8 W E ->
+  bytes_seq E B /\ mem_raw_loadRel E mz u8 W $;
+--| What `small` makes: a new object with the word of a small value
+theorem lz_newSmall (Y C H G V W E: class) (o: set) (hV: $ xSet V $) (hW: $ xSet W $): $ ((lz_storeOnce H /\ lz_storeOk H) /\ yo_makes H mz u8 o G) /\
+    ((mem_raw_storeRel (seq_rep mz u8) mz u8 W E /\ xSet E) /\ lz_small Y V W) ->
+  ((lz_storeOnce (yb_set G o (yo_object yo_refKind mz u8 (seq_rep (yo_ofObj mz) mz) E)) /\
+      lz_storeOk (yb_set G o (yo_object yo_refKind mz u8 (seq_rep (yo_ofObj mz) mz) E))) /\
+    lz_grows H (yb_set G o (yo_object yo_refKind mz u8 (seq_rep (yo_ofObj mz) mz) E))) /\
+  lz_rep Y C (yb_set G o (yo_object yo_refKind mz u8 (seq_rep (yo_ofObj mz) mz) E)) (yo_ofObj o) V $;
