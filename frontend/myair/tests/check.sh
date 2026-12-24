@@ -46,4 +46,9 @@ for n in 0 1 2 1000 4096; do
 	((got == n % 256)) || fail "sort: exit $got for $n octets"
 	od -An -v -tu1 -w1 "$dir/in" | sort -n | cmp - <(od -An -v -tu1 -w1 "$dir/out")
 done
+expand frontend/myair/tests/arena.myair frontend/myair/tests/machine.myair >"$dir/machine.yair"
+"$lisp" -I elab -I . cmd/yc.scm "$dir/machine.yair" "$dir/machine"
+chmod +x "$dir/machine"
+"$dir/machine" || fail "the check $? of machine.myair fails"
+expand --notes frontend/myair/tests/arena.myair frontend/myair/tests/machine.myair | grep "^(lowering" | cmp - <(printf "(lowering double 1 3 (3))\n(lowering triple 2 6 (2 0 6))\n")
 echo "myair: programs as ELFs: OK"

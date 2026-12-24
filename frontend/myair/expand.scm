@@ -48,10 +48,17 @@
 					(list 'any-read-octets '(number value value) width) (list 'any-write-octets '(number value value wide) none)
 					(list 'ref_empty '() object))))
 
-		# -- What the whole program knows. A constant is (NAME . N), a structure (NAME SIZE (FIELD OFFSET OCTETS) ...) with its start in the
-		# offsets, a macro (NAME ARGS TEMPLATE PLACE), a block (NAME . TYPES)
-		(define-record-type globals (globals-of constants structs macros heads) globals?
-			(constants constants-of) (structs structs-of) (macros macros-of) (heads heads-of))
+		# -- What the whole program knows, a list for each kind: a constant is (NAME . N), a structure (NAME SIZE (FIELD OFFSET OCTETS) ...) with
+		# its start in the offsets, a macro (NAME ARGS TEMPLATE PLACE), a block (NAME . TYPES), a table (NAME BLOCK ...), a procedure (NAME
+		# OFFSET OCTETS RESULT) with the place of its frame
+		(define (all-of kind) (λ (g) (get g kind '())))
+		(define (with g kind x) (put g kind (cons x (get g kind '()))))
+		(define constants-of (all-of 'constant))
+		(define structs-of (all-of 'struct))
+		(define macros-of (all-of 'macro))
+		(define heads-of (all-of 'head))
+		(define tables-of (all-of 'table))
+		(define procedures-of (all-of 'procedure))
 
 		# T with the datums BINDS for its names, all else at the place of the use; the names in NEW are other ones for each use
 		(define (instance t binds at)
@@ -87,7 +94,8 @@
 					((integer? d) (if (< d 0) (complain at (str "below 0: " d)) d))
 					((symbol? d) (let ((c (and (not (hidden? d)) (assq d (constants-of g))))) (and c (cdr c))))
 					((not h) #f)
-					((eq? h 'size) (cadr (struct-of (car (operands x 1 at)) at g)))
+					((eq? h 'size)
+						(lets ((s (car (operands x 1 at))) (t (and (name? s) (assq (peel s) (tables-of g))))) (if t (count (cdr t)) (cadr (struct-of s at g)))))
 					((eq? h 'offset) (let ((as (operands x 2 at))) (cadr (field-of (struct-of (car as) at g) (cadr as) at))))
 					((assq h arithmetic) =>
 						(λ (f)
@@ -109,6 +117,8 @@
 					((symbol? d) (cons (new-name x at) (bits 64)))
 					((and (pair? d) (= (count d) 2)) (cons (new-name (car d) at) (type-here (cadr d) at)))
 					(else (complain at "a parameter is NAME or (NAME TYPE)")))))
+		(define (params-of x at)
+			(let ((d (peel x))) (if (or (null? d) (pair? d)) (map (λ (p) (param p (place-of x at))) d) (complain (place-of x at) "a list of parameters has to be here"))))
 
 		# -- The state of an expansion, which goes from body to body: a counter for names, the new blocks, the last one first, what is said
 		# of loops, the jumps to look at again, the name of the block of the text
@@ -167,7 +177,8 @@
 
 		# -- Blocks
 
-		(define (expand-block g x)
+		# the block NAME with PS, (NAME . TYPE) each, and the blocks made of it: (BLOCKS NOTES JUMPS)
+		(define (expand-block g name ps items at)
 			(define (hidden? sc) (λ (s) (assq s (sc-vars sc))))
 			(define (known x at sc) (number-of x at g (hidden? sc)))
 			(define (known-here x at sc) (or (known x at sc) (complain (place-of x at) (str "not a number that is known here: " (strip x)))))
@@ -203,12 +214,12 @@
 				(if (and (known a at sc) (not (known b at sc)))
 					(value b width #f at sc st (λ (w sc st) (second b a w sc st (λ (v sc st) (k v w sc st)))))
 					(value a width #f at sc st (λ (v sc st) (second a b v sc st (λ (w sc st) (k v w sc st)))))))
+			(define (no-procedure b at)
+				(if (and (name? b) (assq (peel b) (procedures-of g))) (complain (place-of b at) (str (peel b) " is a procedure, which only a call gets to"))))
+			(define (value-plus v n bind at sc st k)
+				(if (= n 0) (k v sc st) (literal n 64 #f at sc st (λ (c sc st) (made (list 'int_add v c) (bits 64) #f bind at sc st k)))))
 			(define (plus-offset x n width bind at sc st k)
-				(value x 64 #f at sc st
-					(λ (v sc st)
-						(wants-bits x v at sc 64)
-						(if (= n 0) (k v sc st)
-							(literal n 64 #f at sc st (λ (c sc st) (made (list 'int_add v c) (bits 64) #f bind at sc st k)))))))
+				(value x 64 #f at sc st (λ (v sc st) (wants-bits x v at sc 64) (value-plus v n bind at sc st k))))
 			# (K VALUE OCTETS SCOPE STATE) of the address of the field F of S at B, which has 1 or 8 octets
 			(define (cell b s f at sc st k)
 				(lets ((s (struct-of s at g)) (e (field-of s f at)))
@@ -280,6 +291,7 @@
 					((addr)
 						(lets ((b (car (n-operands 1))) (t (and (name? b) (assq (peel b) (heads-of g)))))
 							(if (not t) (complain (place-of b at) (str "no such block, or one that a loop makes: " (strip b))))
+							(no-procedure b at)
 							(made (list 'addr (car t)) (cons 'code (cdr t)) #f bind at sc st k)))
 					((if)
 						(let ((as (n-operands 3)))
@@ -288,6 +300,7 @@
 									(split-value c yes no width at sc st k)))))
 					(else
 						(let ((o (assq h ops)))
+							(if (eq? h 'call) (complain at "a call is an item or the whole value of a let"))
 							(if (not o) (complain at (str "no such op: " h)))
 							(op-of o x at sc st
 								(λ (op type sc st)
@@ -392,8 +405,8 @@
 						(cond
 							((not h) #f)
 							((memq h loops) #t)
-							((memq h '(jump jump-indirect linux_amd64_exit ref_new)) #t)
-							((eq? h 'begin) (ends? as loops))
+							((memq h '(jump jump-indirect linux_amd64_exit ref_new return dispatch)) #t)
+							((memq h '(begin local)) (ends? as loops))
 							((eq? h 'if) (and (= (count as) 3) (arm (cadr as)) (arm (caddr as))))
 							((eq? h 'branch) (and (= (count as) 3) (ends? (peel (cadr as)) loops) (ends? (peel (caddr as)) loops)))
 							((eq? h 'loop) (and (pair? as) (pair? (cdr as)) (ends? (cddr as) (cons (peel (car as)) loops))))
@@ -406,6 +419,8 @@
 					(lets ((x (opened (car items) at g)) (at (place-of x at)) (h (head x)) (rest (cdr items)) (as (if h (cdr (peel x)) '())))
 						(define (n-operands n) (operands x n at))
 						(define (go sc st) (body rest at sc st fall))
+						(define (behind-with sc) (and (or (pair? rest) fall) (λ (inner st) (body rest at (names-from sc inner) st fall))))
+						(define (behind-it) (behind-with sc))
 						(define (last-here)
 							(if (pair? rest) (complain (place-of (car rest) at) "nothing gets here")))
 						(define (parted c yes no sc st)
@@ -429,11 +444,16 @@
 							(else
 								(case h
 									((begin) (body (append as rest) at sc st fall))
+									((local)
+										(if (ends? as (map car (sc-loops sc))) (last-here))
+										(body as at sc st (let ((more (behind-it))) (and more (cons #f more)))))
 									((let)
 										(lets ((xs (n-operands 2)) (name (new-name (car xs) at)))
 											(if (assq name (sc-vars sc)) (complain at (str "set before: " name)))
+											(if (eq? (head (opened (cadr xs) at g)) 'call)
+												(called (cdr (peel (opened (cadr xs) at g))) name at sc st (λ (r) (behind-with (with-var sc name r))))
 											(free-name name sc st
-												(λ (v st) (value (cadr xs) #f v at sc st (λ (v sc st) (go (with-var sc name v) st)))))))
+												(λ (v st) (value (cadr xs) #f v at sc st (λ (v sc st) (go (with-var sc name v) st))))))))
 									((if)
 										(if (null? as) (complain at "an if without a condition"))
 										(let ((no (if (= (count as) 2) '() (list (caddr (n-operands 3))))))
@@ -455,7 +475,7 @@
 															(go (emit sc (list 'mem_raw_store v n w 'na) at) st)))))))
 									((loop)
 										(if (ends? (list x) (map car (sc-loops sc))) (last-here))
-										(looped as at sc st (and (or (pair? rest) fall) (λ (inner st) (body rest at (names-from sc inner) st fall)))))
+										(looped as at sc st (behind-it)))
 									((jump)
 										(last-here)
 										(let ((xs (n-operands 2)))
@@ -482,6 +502,43 @@
 																(λ (ok sc st)
 																	(new-target (cadddr xs) 0 at sc st
 																		(λ (no sc st) (ended sc (list 'ref_new r b ok no) at st)))))))))))
+									((call) (called as #f at sc st (λ (_) (behind-it))))
+									((return)
+										(last-here)
+										(let ((p (assq (st-name st) (procedures-of g))))
+											(if (not p) (complain at "a return outside of a procedure"))
+											(arguments (str "the return of " (car p)) as (results-of p) at sc st
+												(λ (vs sc st)
+													(let ((base (car (car ps))))
+														(value-plus base (cadr p) #f at sc st
+															(λ (a sc st)
+																(made (list 'mem_raw_load a 8 'na) (bits 64) #f #f at sc st
+																	(λ (w sc st)
+																		(let ((t (cons 'code (cons (bits 64) (results-of p)))))
+																			(made (list 'code_ptr_code t w) t #f #f at sc st
+																				(λ (c sc st) (ended sc (list 'jump-indirect c (cons base vs)) at st)))))))))))))
+									((fill-table)
+										(let ((xs (n-operands 2)))
+											(value (cadr xs) 64 #f at sc st
+												(λ (p sc st)
+													(wants-bits (cadr xs) p at sc 64)
+													(let loop ((bs (cdr (table-of (car xs) at))) (n 0) (sc sc) (st st))
+														(if (null? bs) (go sc st)
+															(value-plus p n #f at sc st
+																(λ (a sc st)
+																	(made (list 'addr (car bs)) (cons 'code (cdr (assq (car bs) (heads-of g)))) #f #f at sc st
+																		(λ (c sc st) (store a (list 'code_ptr_word c) at sc st (λ (sc st) (loop (cdr bs) (+ n 8) sc st)))))))))))))
+									((dispatch)
+										(last-here)
+										(lets ((xs (n-operands 4)) (t (table-of (car xs) at)) (types (cdr (assq (cadr t) (heads-of g)))))
+											(value (put-at at (list '+ (cadr xs) (put-at at (list '* (caddr xs) 8)))) 64 #f at sc st
+												(λ (a sc st)
+													(made (list 'mem_raw_load a 8 'na) (bits 64) #f #f at sc st
+														(λ (w sc st)
+															(made (list 'code_ptr_code (cons 'code types) w) (cons 'code types) #f #f at sc st
+																(λ (c sc st)
+																	(arguments (str "the table " (car t)) (items-of (cadddr xs) at) types at sc (with-note st (list 'dispatch (st-name st) (car t)))
+																		(λ (vs sc st) (ended sc (list 'jump-indirect c vs) at st)))))))))))
 									(else
 										(let ((o (assq h ops)))
 											(if (not o) (complain at (str "no item: " h)))
@@ -502,16 +559,72 @@
 									(loop (cdr xs) (and types (cdr types)) (cons v vs) sc st)))))))
 			# (K BLOCK VALUES SCOPE STATE); a block of the text has its types here, one of a loop is counted at the end
 			(define (target xs at sc st k)
+				(no-procedure (car xs) at)
 				(lets ((b (new-name (car xs) at)) (args (items-of (cadr xs) at)) (types (assq b (heads-of g))))
 					(arguments b args (and types (cdr types)) at sc (if types st (with-jump st b (count args) at)) (λ (vs sc st) (k b vs sc st)))))
 			# (B ARGS) of a `ref_new`, where B gets N values more in front
 			(define (new-target x n at sc st k)
 				(lets ((at (place-of x at)) (xs (items-of x at)))
 					(if (not (= (count xs) 2)) (complain at "a target is (BLOCK (ARG ...))"))
+					(no-procedure (car xs) at)
 					(lets ((b (new-name (car xs) at)) (types (assq b (heads-of g))) (args (items-of (cadr xs) at)))
 						(if (and types (< (count types) (+ n 1))) (complain at (str b " takes no object")))
 						(arguments b args (and types (if (= n 1) (cddr types) (cdr types))) at sc (if types st (with-jump st b (+ n (count args)) at))
 							(λ (vs sc st) (k (list b vs) sc st))))))
+
+			# -- Calls. The frame of a procedure is a field behind its 1st parameter: the address to return to, then what the caller of now keeps, 1 word
+			# each. No procedure can call itself, so there is 1 caller at a time
+
+			(define (table-of x at) (or (and (name? x) (assq (peel x) (tables-of g))) (complain (place-of x at) (str "no table: " (strip x)))))
+			(define (results-of p) (if (cadddr p) (list (cadddr p)) '()))
+			# (K SCOPE STATE)
+			(define (store a op at sc st k)
+				(made op (bits 64) #f #f at sc st (λ (w sc st) (k (emit sc (list 'mem_raw_store a 8 w 'na) at) st))))
+			(define (keep v type a at sc st k)
+				(cond
+					((equal? type (bits 64)) (k (emit sc (list 'mem_raw_store a 8 v 'na) at) st))
+					((and (word? type) (< (cadr type) 64)) (store a (list 'int_zext 64 v) at sc st k))
+					((and (pair? type) (eq? (car type) 'code)) (store a (list 'code_ptr_word v) at sc st k))
+					(else (complain at (str "a call can't keep " v ", which is " type)))))
+			(define (kept-again v type a at sc st k)
+				(define (from op) (made (list 'mem_raw_load a 8 'na) (bits 64) #f #f at sc st (λ (w sc st) (made (op w) type #f v at sc st (λ (_ sc st) (k sc st))))))
+				(cond
+					((equal? type (bits 64)) (made (list 'mem_raw_load a 8 'na) type #f v at sc st (λ (_ sc st) (k sc st))))
+					((word? type) (from (λ (w) (list 'int_trunc (cadr type) w))))
+					(else (from (λ (w) (list 'code_ptr_code type w))))))
+			# (K SCOPE STATE) behind F for each of VS, with the address of its place
+			(define (each-kept f vs base offset at sc st k)
+				(if (null? vs) (k sc st)
+					(value-plus base offset #f at sc st
+						(λ (a sc st) (f (car (car vs)) (cadr (car vs)) a at sc st (λ (sc st) (each-kept f (cdr vs) base (+ offset 8) at sc st k)))))))
+			(define (called as result at sc st more)
+				(if (not (= (count as) 2)) (complain at "a call is (call NAME (X ...))"))
+				(if (not (more #f)) (complain at "a body has to end in a jump or an exit"))
+				(lets ((x (car as)) (p (and (name? x) (assq (peel x) (procedures-of g)))))
+					(if (not p) (complain (place-of x at) (str "no procedure: " (strip x))))
+					(if (and result (not (cadddr p))) (complain at (str (car p) " gives no value")))
+					(if (and (not result) (cadddr p)) (complain at (str "nothing takes the value of " (car p))))
+					(arguments (car p) (items-of (cadr as) at) (cdr (assq (car p) (heads-of g))) at sc st
+						(λ (vs sc st)
+							(free-name (or result 'none) sc st
+								(λ (r st)
+									(lets ((base (car vs)) (extra (cons (cons base (bits 64)) (if result (list (cons r (cadddr p))) '())))
+											(inner (fold (λ (sc e) (add-value sc (car e) (cdr e) #f)) (emptied sc) extra))
+											(b ((more r) inner (with-blocks st '())))
+											(used (filter (λ (v) (not (assq (car v) extra))) (taken (car b) (sc-values sc)))) (kept (values-only used)) (size (* 8 (+ 1 (count kept)))))
+										(fresh (st-name st) sc (with-note (cdr b) (list 'call (car p) size at))
+											(λ (name st2)
+												(lets ((front (each-kept kept-again kept base (+ (cadr p) 8) at (scope-of '() '() '() (map (λ (e) (list (car e) (cdr e) #f)) extra)) st2 (λ (sc st) (cons (reverse (sc-items sc)) st))))
+														(there (make-block name extra (append (car front) (constants-again used (car b) at)) at))
+														(st3 (with-blocks (cdr front) (append (st-blocks st2) (cons there (st-blocks st))))))
+													(value-plus base (cadr p) #f at sc st3
+														(λ (a sc st)
+															(made (list 'addr name) (cons 'code (map cdr extra)) #f #f at sc st
+																(λ (c sc st)
+																	(store a (list 'code_ptr_word c) at sc st
+																		(λ (sc st)
+																			(each-kept keep kept base (+ (cadr p) 8) at sc st
+																				(λ (sc st) (ended sc (list 'jump (car p) vs) at st)))))))))))))))))))
 
 			# -- Loops: (loop NAME (PARAM ...) ITEM ...), PARAM is (X FIRST), or X for a name from outside that keeps its place. An entry of
 			# LOOPS is (NAME PARAMS MORE): #f in PARAMS for one that each round gives, else the value, as in MORE, those from outside
@@ -565,20 +678,45 @@
 														(list 'loop name all (and invariant (strip invariant))))))
 											(round now)))))))))
 
-			(lets ((as (cdr (peel x))) (at (place-of x #f)) (name (peel (car as))) (ps (map (λ (p) (param p at)) (items-of (cadr as) at))))
-				(let loop ((l ps)) (if (pair? l) (begin (if (assq (car (car l)) (cdr l)) (complain at (str "set before: " (car (car l))))) (loop (cdr l)))))
-				(lets ((sc (scope-of (map (λ (p) (cons (car p) (car p))) ps) '() '() (reverse (map (λ (p) (list (car p) (cdr p) #f)) ps))))
-						(r (body (cddr as) at sc (state-of 0 '() '() '() name) #f)) (st (cdr r)))
-					(list (cons (make-block name ps (car r) at) (reverse (st-blocks st))) (reverse (st-notes st)) (reverse (st-jumps st))))))
+			(let loop ((l ps)) (if (pair? l) (begin (if (assq (car (car l)) (cdr l)) (complain at (str "set before: " (car (car l))))) (loop (cdr l)))))
+			(lets ((sc (scope-of (map (λ (p) (cons (car p) (car p))) ps) '() '() (reverse (map (λ (p) (list (car p) (cdr p) #f)) ps))))
+					(r (body items at sc (state-of 0 '() '() '() name) #f)) (st (cdr r)))
+				(list (cons (make-block name ps (car r) at) (reverse (st-blocks st))) (reverse (st-notes st)) (reverse (st-jumps st)))))
+
+		# -- Lowerings: (lowering NAME RANK (PARAM ...) FIRST ITEMS LAST), where ITEMS is (PUSH ...) or (if C ITEMS ITEMS). The pushes are made from the
+		# last one to the first. A macro that stands for several is (items PUSH ...)
+
+		(define (pushes l at g)
+			(foldr
+				(λ (x r)
+					(lets ((at (place-of x at)) (o (opened x at g)) (h (head o)))
+						(if (or (not h) (memq h '(loop let if when unless branch jump jump-indirect dispatch return linux_amd64_exit ref_new)))
+							(complain at (str "not 1 push: " (strip x))))
+						(if (eq? h 'items) (append (pushes (cdr (peel o)) at g) r) (cons (put-at at (list 'local x)) r))))
+				'() l))
+		# (ITEM . COUNTS)
+		(define (lowered x last at g)
+			(lets ((x (if (head x) (opened x at g) x)) (at (place-of x at)))
+				(cond
+					((eq? (head x) 'if)
+						(lets ((as (operands x 3 at)) (a (lowered (cadr as) last at g)) (b (lowered (caddr as) last at g)))
+							(cons (put-at at (list 'if (car as) (car a) (car b))) (append (cdr a) (cdr b)))))
+					((or (pair? (peel x)) (null? (peel x)))
+						(let ((ps (pushes (peel x) at g))) (list (put-at at (cons 'begin (append (reverse ps) (list last)))) (count ps))))
+					(else (complain at (str "no list of pushes: " (strip x)))))))
+		(define (expand-lowering g x)
+			(lets ((at (place-of x #f)) (as (operands x 6 at)) (name (peel (car as))) (l (lowered (list-ref as 4) (list-ref as 5) at g)) (rank (number-here (cadr as) at g))
+					(r (expand-block g name (params-of (caddr as) at) (list (cadddr as) (car l)) at)))
+				(list (car r) (cons (list 'lowering name rank (fold max 0 (cdr l)) (cdr l)) (cadr r)) (caddr r))))
 
 		# -- Programs
 
 		(define (add-struct g x at)
 			(lets ((as (cdr (peel x))) (d (peel (car as))) (name (new-name (if (pair? d) (car d) (car as)) at)) (start (if (pair? d) (number-here (cadr d) at g) 0)))
-				(if (assq name (structs-of g)) (complain at (str "2 structures are named " name)))
+				(if (or (assq name (structs-of g)) (assq name (tables-of g))) (complain at (str "2 tables or structures are named " name)))
 				(let loop ((fs (cdr as)) (here start) (r '()))
 					(if (null? fs)
-						(globals-of (constants-of g) (cons (cons name (cons (- here start) (reverse r))) (structs-of g)) (macros-of g) (heads-of g))
+						(with g 'struct (cons name (cons (- here start) (reverse r))))
 						(lets ((f (car fs)) (at (place-of f at)) (d (peel f)) (field (new-name (if (pair? d) (car d) f) at)) (n (if (pair? d) (number-here (cadr d) at g) 8)))
 							(if (assq field r) (complain at (str "2 fields are named " field)))
 							(if (= n 0) (complain at (str "the field " field " has no octets")))
@@ -588,7 +726,7 @@
 				(if (not (and (pair? h) (every name? h))) (complain at "a macro is (macro (NAME ARG ...) TEMPLATE)"))
 				(lets ((names (map peel h)) (name (car names)))
 					(if (assq name (macros-of g)) (complain at (str "2 macros are named " name)))
-					(globals-of (constants-of g) (structs-of g) (cons (list name (cdr names) (cadr as) at) (macros-of g)) (heads-of g)))))
+					(with g 'macro (list name (cdr names) (cadr as) at)))))
 		# a macro uses only those before it, so each use comes to an end
 		(define (check-macros ms)
 			(define (heads x r) (let ((d (peel x))) (if (pair? d) (fold (λ (r y) (heads y r)) (if (head x) (cons (head x) r) r) d) r)))
@@ -597,7 +735,31 @@
 					(lets ((m (car ms)) (later (cons (car m) later)) (bad (find (λ (h) (and (memq h later) (not (memq h (cadr m))))) (heads (caddr m) '()))))
 						(if bad (complain (cadddr m) (str "the macro " (car m) " uses " bad ", which is not before it")))
 						(loop (cdr ms) later)))))
-		(define words '(let begin if when unless branch loop set jump jump-indirect linux_amd64_exit ref_new get field element size offset mask not addr
+		(define (add-head g name ps at)
+			(let ((name (new-name name at)))
+				(if (assq name (heads-of g)) (complain at (str "2 blocks are named " name)))
+				(with g 'head (cons name (map cdr (params-of ps at))))))
+		# (code-table NAME (N BLOCK) ...), the numbers from 0 on in any order
+		(define (add-table g x at)
+			(lets ((as (cdr (peel x))) (name (new-name (car as) at))
+					(es
+						(map
+							(λ (e)
+								(lets ((d (peel e)) (at (place-of e at)))
+									(if (not (and (pair? d) (= (count d) 2) (name? (cadr d)))) (complain at "an entry of a table is (N BLOCK)"))
+									(cons (number-here (car d) at g) (put-at at (cadr d)))))
+							(cdr as))))
+				(if (null? es) (complain at (str "the table " name " is empty")))
+				(if (or (assq name (tables-of g)) (assq name (structs-of g))) (complain at (str "2 tables or structures are named " name)))
+				(let loop ((n 0) (es es) (r '()))
+					(if (null? es)
+						(let ((bs (reverse r))) (with (with g 'table (cons name (map peel bs))) 'places (list name bs)))
+						(lets ((here? (λ (e) (= (car e) n))) (l (filter here? es)))
+							(cond
+								((null? l) (complain at (str "the table " name " has no entry " n)))
+								((pair? (cdr l)) (complain (place-of (cdr (cadr l)) at) (str "2 entries for " n)))
+								(else (loop (+ n 1) (filter (λ (e) (not (here? e))) es) (cons (cdr (car l)) r)))))))))
+		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit ref_new get field element size offset mask not addr
 			invariant + - * << >> = != < > <= >=))
 		(define (add g x)
 			(lets ((at (place-of x #f)) (h (head x)))
@@ -608,39 +770,113 @@
 					((define)
 						(lets ((as (operands x 2 at)) (name (new-name (car as) at)))
 							(if (assq name (constants-of g)) (complain at (str "defined before: " name)))
-							(globals-of (cons (cons name (number-here (cadr as) at g)) (constants-of g)) (structs-of g) (macros-of g) (heads-of g))))
+							(with g 'constant (cons name (number-here (cadr as) at g)))))
 					((struct) (add-struct g x at))
 					((macro)
 						(let ((name (head (car (cdr (peel x))))))
 							(if (or (memq name words) (assq name ops)) (complain at (str name " is a word of M-YAIR")))
 							(add-macro g x at)))
 					((block)
-						(lets ((as (cdr (peel x))) (name (new-name (car as) at)))
+						(let ((as (cdr (peel x))))
 							(if (null? (cdr as)) (complain at "a block is (block NAME (PARAM ...) ITEM ...)"))
-							(if (assq name (heads-of g)) (complain at (str "2 blocks are named " name)))
-							(let ((ps (peel (cadr as))))
-								(if (not (or (null? ps) (pair? ps))) (complain at "a block is (block NAME (PARAM ...) ITEM ...)"))
-								(globals-of (constants-of g) (structs-of g) (macros-of g) (cons (cons name (map (λ (p) (cdr (param p at))) ps)) (heads-of g))))))
+							(add-head g (car as) (cadr as) at)))
+					((lowering) (let ((as (operands x 6 at))) (add-head g (car as) (caddr as) at)))
+					((procedure)
+						(let ((as (cdr (peel x))))
+							(if (< (count as) 4) (complain at "a procedure is (procedure NAME (STRUCT FIELD) RESULT (PARAM ...) ITEM ...)"))
+							(lets ((place (peel (cadr as))) (result (if (eq? (peel (caddr as)) 'none) #f (type-here (caddr as) at))) (g (add-head g (car as) (cadddr as) at)) (ps (params-of (cadddr as) at)))
+								(if (not (and (pair? place) (= (count place) 2))) (complain (place-of (cadr as) at) "the place of a frame is (STRUCT FIELD)"))
+								(if (not (and (pair? ps) (equal? (cdr (car ps)) (bits 64)))) (complain at "the 1st parameter of a procedure is the address of its structure"))
+								(let ((f (field-of (struct-of (car place) at g) (cadr place) at)))
+									(for-each
+										(λ (p)
+											(if (and (equal? (cadr p) (cadr f)) (eq? (list-ref p 4) (peel (car place))))
+												(complain (place-of (cadr as) at) (str "the procedure " (car p) " has its frame in the same field"))))
+										(procedures-of g))
+									(with g 'procedure (list (peel (car as)) (cadr f) (caddr f) result (peel (car place)) at))))))
+					((code-table) (add-table g x at))
 					(else (complain at (str "no form of a program: " h))))))
 
 		(define (append-all ls) (foldr append '() ls))
 		(define-record-type output (output-of blocks notes) output? (blocks blocks-of) (notes notes-of))
-		# the blocks of the program DS, each before those that are made of it, and what is known of its structures and loops:
-		# (struct NAME SIZE (FIELD OFFSET OCTETS) ...), (loop NAME ((VALUE . TYPE) ...) INVARIANT)
+		(define (expand-form g x)
+			(lets ((h (head x)) (as (cdr (peel x))) (at (place-of x #f)) (block (λ (ps items) (expand-block g (peel (car as)) (params-of ps at) items at))))
+				(case h
+					((block) (block (cadr as) (cddr as)))
+					((procedure) (block (cadddr as) (cddddr as)))
+					((lowering) (expand-lowering g x))
+					(else #f))))
+		(define (check-table g t)
+			(for-each
+				(λ (b)
+					(lets ((name (peel b)) (at (place-of b #f)) (h (assq name (heads-of g))) (first (assq (cadr t) (heads-of g))))
+						(if (not h) (complain at (str "no such block, or one that a loop makes: " name)))
+						(if (assq name (procedures-of g)) (complain at (str name " is a procedure, which only a call gets to")))
+						(if (not (equal? (cdr h) (cdr first))) (complain at (str name " takes " (cdr h) ", but " (car first) " takes " (cdr first))))))
+				(cadr (assq (car t) (get g 'places '())))))
+		(define (check-jumps blocks jumps)
+			(for-each
+				(λ (j)
+					(let ((b (find (λ (b) (eq? (block-name b) (car j))) blocks)))
+						(cond
+							((not b) (complain (caddr j) (str "no such block: " (car j))))
+							((not (= (count (block-params b)) (cadr j)))
+								(complain (caddr j) (str (car j) " takes " (count (block-params b)) " values, here are " (cadr j)))))))
+				jumps))
+		# the blocks that ITEMS name
+		(define (named items r)
+			(foldr
+				(λ (i r)
+					(let ((d (peel i)))
+						(case (car d)
+							((let) (if (eq? (car (caddr d)) 'addr) (cons (cadr (caddr d)) r) r))
+							((branch) (named (caddr d) (named (cadddr d) r)))
+							((jump) (cons (cadr d) r))
+							((ref_new) (cons (car (cadddr d)) (cons (car (car (cddddr d))) r)))
+							(else r))))
+				r items))
+		(define (check-frames g notes)
+			(for-each
+				(λ (n)
+					(if (eq? (car n) 'call)
+						(let ((octets (caddr (assq (cadr n) (procedures-of g)))))
+							(if (> (caddr n) octets) (complain (cadddr n) (str "the frame of " (cadr n) " has " octets " octets, this call needs " (caddr n)))))))
+				notes))
+		# a frame is for 1 call at a time, so no way may lead from a procedure to a call of it, a table counts with all its blocks
+		(define (check-calls g rs)
+			(lets ((owners (append-all (map (λ (r) (map (λ (b) (cons (block-name b) (block-name (car (car r))))) (car r))) rs)))
+					# from the block NAME of the text to others and to itself, not to those made of it
+					(ways (λ (name ns) (filter self (map (λ (n) (let ((o (cdr (assq n owners)))) (if (and (eq? o name) (not (eq? n name))) #f o))) ns))))
+					(edges
+						(map
+							(λ (r)
+								(cons (block-name (car (car r)))
+									(append (ways (block-name (car (car r))) (foldr (λ (b l) (named (block-items b) l)) '() (car r)))
+										(append-all (map (λ (n) (if (eq? (car n) 'dispatch) (cdr (assq (caddr n) (tables-of g))) '())) (cadr r))))))
+							rs)))
+				(for-each
+					(λ (p)
+						(let loop ((todo (cdr (assq (car p) edges))) (seen '()))
+							(cond
+								((null? todo) #t)
+								((eq? (car todo) (car p)) (complain (list-ref p 5) (str "the procedure " (car p) " can come to a call of itself")))
+								((memq (car todo) seen) (loop (cdr todo) seen))
+								(else (loop (append (cdr (assq (car todo) edges)) (cdr todo)) (cons (car todo) seen))))))
+					(reverse (procedures-of g)))))
+		# the blocks of the program DS, each before those that are made of it, and what is known of its forms:
+		# (struct NAME SIZE (FIELD OFFSET OCTETS) ...), (loop NAME ((VALUE . TYPE) ...) INVARIANT), (procedure NAME OFFSET OCTETS RESULT STRUCT),
+		# (dispatch BLOCK TABLE), (lowering NAME RANK MOST COUNTS) with the number of pushes of each arm
 		(define (expand-program ds)
-			(lets ((g (fold add (globals-of '() '() '() '()) ds)) (_ (check-macros (macros-of g)))
-					(rs (map (λ (x) (expand-block g x)) (filter (λ (x) (eq? (head x) 'block)) ds))) (blocks (append-all (map car rs))))
+			(lets ((g (fold add empty ds)) (_ (check-macros (macros-of g))) (_ (for-each (λ (t) (check-table g t)) (tables-of g)))
+					(rs (filter self (map (λ (x) (expand-form g x)) ds))) (blocks (append-all (map car rs))))
 				(let loop ((bs blocks) (names '()))
 					(if (pair? bs)
 						(let ((n (block-name (car bs))))
 							(if (memq n names) (complain (block-place (car bs)) (str "2 blocks are named " n)))
 							(loop (cdr bs) (cons n names)))))
-				(for-each
-					(λ (j)
-						(let ((b (find (λ (b) (eq? (block-name b) (car j))) blocks)))
-							(cond
-								((not b) (complain (caddr j) (str "no such block: " (car j))))
-								((not (= (count (block-params b)) (cadr j)))
-									(complain (caddr j) (str (car j) " takes " (count (block-params b)) " values, here are " (cadr j)))))))
-					(append-all (map caddr rs)))
-				(output-of blocks (append (map (λ (s) (cons 'struct s)) (reverse (structs-of g))) (append-all (map cadr rs))))))))
+				(check-jumps blocks (append-all (map caddr rs)))
+				(check-calls g rs)
+				(check-frames g (append-all (map cadr rs)))
+				(output-of blocks
+					(append (map (λ (s) (cons 'struct s)) (reverse (structs-of g)))
+						(append (map (λ (p) (list 'procedure (car p) (cadr p) (caddr p) (or (cadddr p) 'none) (list-ref p 4))) (reverse (procedures-of g))) (filter (λ (n) (not (eq? (car n) 'call))) (append-all (map cadr rs))))))))))
