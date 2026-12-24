@@ -105,4 +105,31 @@
 																(Lsyl lqwPut (Lsyl lptEnterIn (iand
 																	(iand ,(tr (fst (snd (fst (up 7)))) `(sylc xPairEq ,refl (sylc xPairEq ,(at 7 2) ,refl))) ,(at 7 6))
 																	(iand (iand ,(downs 2 drop) ,(at 7 3))
-																		(iand (Lsyl (lpoEnters ,(tset '(2 (0 . a) . h2)) xSetS) ,(fst (at 7 5))) anr))))))))))))))))))))))
+																		(iand (Lsyl (lpoEnters ,(tset '(2 (0 . a) . h2)) xSetS) ,(fst (at 7 5))) anr))))))))))))))))))))
+		(theorem F lqeAp ((P M class) (x y f t set)) #"(lpg_lambdas P M /\ lpjAp P M x y) /\ lm_go lp_table y f t -> ll_goes lp_table P x"
+			(open (snd 'anl)
+				(list '(v0 w0 a0 c0 u0 k0)
+					(let ((call (λ (d) `(iand ,(fst (at d 1)) ,(fst (snd (snd (at d 1))))))) (value (λ (d) (fst (fst (snd (snd (at d 1))))))))
+						(split '((1 . 2) . 3) `(Lsyl lqeApOut (iand ,(fst (snd 'anr)) ,(snd (up 1))))
+							(λ (i p d)
+								(case i
+									((1) `(Lsyl lqeCloCase (iand (iand ,(fst (fst (up (+ d 1)))) ,(call (+ d 1))) ,p)))
+									((2) `(Lsyl lqePrimCase (iand ,(call (+ d 1)) ,p)))
+									(else `(sylc absurd (La1i ,(ne 0 1)) (Lsyl lqeNoCtl (iand ,p ,(value (+ d 1)))))))))))))
+
+		# -- All states
+		(theorem F lqeNoGo ((Q class) (y f t set)) #"y = mz /\ lm_go Q y f t -> mz = u1" step)
+		(theorem F lqeGoes ((P M class) (x y f t set))
+			#"(lpg_lambdas P M /\ pr x y e. lpm_states P M) /\ lm_go lp_table y f t -> ll_goes lp_table P x"
+			(let ((lambdas (λ (d) (fst (fst (up d))))))
+				(split (fold cons 1 (iota 2 1 9))`(Lsyl lpjCases ,(snd 'anl))
+					(λ (i p d)
+						(case i
+							((1) `(Lsyl lqwRun (iand ,(lambdas d) ,p)))
+							((2) `(Lsyl lqwReturn ,p))
+							((3) `(Lsyl lqwChoose ,p))
+							((4) `(Lsyl lqwBranch ,p))
+							((5) `(Lsyl lqwLetState (iand ,(lambdas d) ,p)))
+							((6) `(Lsyl lqeRt (iand ,p ,(snd (up d)))))
+							((7) `(Lsyl lqeAp (iand (iand ,(lambdas d) ,p) ,(snd (up d)))))
+							(else `(sylc absurd (La1i ,(ne 0 1)) (Lsyl lqeNoGo (iand ,(snd p) ,(snd (up d)))))))))))))
