@@ -34,6 +34,16 @@
 			"middle-library-hides-its-import",
 			"def la_C: class = $ nv_C la_c os_c $;",
 			"def la_C: class = $ mz $;"
+		],
+		[
+			"exit-is-no-trap",
+			"  $ ~ yl_noTrap (yl_lo P1 os_prog N)",
+			"  $ yl_noTrap (yl_lo P1 os_prog N)"
+		],
+		[
+			"library-may-cause-a-trap",
+			"(none: $ yl_harmless C1 F $) (clean",
+			"(clean"
 		]
 	],
 	"source": [

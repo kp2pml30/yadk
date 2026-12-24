@@ -1,0 +1,105 @@
+{
+	"spec": [
+		[
+			"shipped-exits-fail-only",
+			"(yl_or tw_prog ac_prog)) /\\\n  (io_has h e /\\ e = linux_amd64_exitEvent c) -> c = Tb0 (Tb1 u1) \\/ c = u1",
+			"(yl_or tw_prog ac_prog)) /\\\n  (io_has h e /\\ e = linux_amd64_exitEvent c) -> c = u1"
+		],
+		[
+			"client-with-any-names",
+			"theorem tw_ships (P1: class) (fits: $ yl_fits P1 (yl_or tw_prog ac_prog) tw_N mz $) (plain",
+			"theorem tw_ships (P1: class) (plain"
+		],
+		[
+			"private-blocks-forgotten",
+			"(upper: $ yl_links (yl_or P1 (yl_private P3 N)) P2",
+			"(upper: $ yl_links P1 P2"
+		],
+		[
+			"library-adds-once",
+			"paRem (pAdd N N) (pow2 u40) D",
+			"paRem N (pow2 u40) D"
+		],
+		[
+			"shipped-library-causes",
+			"theorem tw_quiet (J F: class) (f e: set): $ ~ pr",
+			"theorem tw_quiet (J F: class) (f e: set): $ pr"
+		],
+		[
+			"call-with-a-trap-forgotten",
+			"  (calls: $ A. c A. x A. e (pr c (pr x e) e. Q -> e ec. W \\/ e ec. E) $)\n",
+			""
+		]
+	],
+	"source": [
+		[
+			"library-adds-once",
+			[
+				[
+					"example/link/twice.mm0",
+					"(sxd_cons u1 (sxd_cons (Tb1 u2) (sxd_cons (Tb1 u1) (sxd_cons u4\n",
+					"(sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4\n"
+				],
+				[
+					"example/link/twice.scm",
+					"(sxd_cons u1 (sxd_cons (Tb1 u2) (sxd_cons (Tb1 u1) (sxd_cons u4 mz))))",
+					"(sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) (sxd_cons u4 mz))))"
+				],
+				[
+					"example/link/twice.scm",
+					"(oJump 8 (1 5 3 4))",
+					"(oJump 8 (1 2 3 4))"
+				],
+				[
+					"example/link/forward.scm",
+					"env) '(1 5 3 4)",
+					"env) '(1 2 3 4)"
+				]
+			],
+			"example/link/forward",
+			"twRunAdd",
+			"u2 (pr (yb_bv u40) n2)"
+		],
+		[
+			"library-hides-its-import",
+			[
+				[
+					"example/link/twice.mm0",
+					"$ {w | E. a E. b (w = pr (tw_of a) b /\\ yl_eventOf (ac_Q J) (ac_R J F) b)} $",
+					"$ {w | E. a E. b (w = pr (tw_of a) b /\\ b = mz)} $"
+				],
+				[
+					"example/link/twice.scm",
+					"(def F tw_C ((J F class) (dummy w a b set)) class #\"{w | E. a E. b (w = pr (tw_of a) b /\\ yl_eventOf (ac_Q J) (ac_R J F) b)}\")",
+					"(def F tw_C ((J F class) (dummy w a b set)) class #\"{w | E. a E. b (w = pr (tw_of a) b /\\ b = mz)}\")"
+				],
+				[
+					"example/link/twice.scm",
+					"#\"w ec. tw_C J F <-> E. a E. b (w = pr (tw_of a) b /\\ yl_eventOf (ac_Q J) (ac_R J F) b)\"",
+					"#\"w ec. tw_C J F <-> E. a E. b (w = pr (tw_of a) b /\\ b = mz)\""
+				]
+			],
+			"example/link/twice",
+			"twCIn",
+			"(b1 = mz <-> "
+		],
+		[
+			"private-blocks-forgotten",
+			[
+				[
+					"model/yair/link/below.mm0",
+					"(upper: $ yl_links (yl_or P1 (yl_private P3 N)) P2",
+					"(upper: $ yl_links P1 P2"
+				],
+				[
+					"model/yair/link/below.scm",
+					"(upper #\"yl_links (yl_or P1 (yl_private P3 N)) P2",
+					"(upper #\"yl_links P1 P2"
+				]
+			],
+			"model/yair/link/below",
+			"yl_linksBelow",
+			"yl_fits (yl_or P1 (yl_private P3 "
+		]
+	]
+}

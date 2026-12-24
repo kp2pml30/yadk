@@ -1,0 +1,4 @@
+import "exits.mm0";
+import "../../model/yair/link/once.mm0";
+--| `ref_new` may fail, and the client shows it: with 1 or with 3, from the same history. So it is not deterministic, by definition
+theorem ma_notOnce: $ ~ yl_once (yo_traces (yl_or ma_prog ac_prog)) yl_alike $;
