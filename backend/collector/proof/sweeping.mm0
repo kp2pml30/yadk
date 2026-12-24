@@ -1,7 +1,7 @@
-import "turns.mm0";
-theorem cgm_slotsTurns (M W L C A I B O P T E X Y S J V N H Q D R K Z: class):
-  $ (sx_isNat C /\ cgm_sides B O P T E) /\ (obl_within J (pMul u8 N) B u10000 /\ obl_clear J (pMul u8 N) D (pAdd (pMul u8 R) u8)) ->
-    cgr_slotsTurns C (pAdd Q (pMul u8 R)) (cgm_sweeping M W L (natv C) A I B O P T E X Y S J V N H Q D R K Z) $;
+import "both.mm0";
+theorem cgm_slotsTurns (M W L C A I B O P T E X Y S J V N H Q D R K Z: class): $ (sx_isNat C /\ cgm_sides B O P T E) /\
+    ((pNat N /\ cgc_fills V N) /\ (obl_within J (pMul u8 N) B u10000 /\ obl_clear J (pMul u8 N) D (pAdd (pMul u8 R) u8))) ->
+  cgr_slotsTurns C (pAdd Q (pMul u8 R)) (cgm_sweeping M W L (natv C) A I B O P T E X Y S J V N H Q D R K Z) $;
 theorem cgm_slotsDone (M W L C A I B O P T E X Y S J V N H Q D R K Z: class) (u s x y: set) {w f: set}:
   $ pr u (pr s (pr x (pr y mz))) e. cgm_sweeping M W L C A I B O P T E X Y S J V N H Q D R K Z ->
     (x = pAdd Q (pMul u8 R) /\ y = pAdd D (pMul u8 R)) /\ E. w E. f (

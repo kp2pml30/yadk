@@ -159,13 +159,13 @@
 						(Lsyl cgs_anyObj (iand (Lsyl ,(pth 'Lid 'anr 'anl) (Lsyl ,can-of anl)) (iand (La1i cgn_new) (Lsyl anr anl)))))))))))))
 		# what the theorem says, with names for the word, its place and its content
 		(define (new-body y z h)
-			`(and (and (and (and (cgc_head r b ,h) (cgc_round b c)) (and (= (pAdd (pAdd G (u8)) (pMul (u8) r)) n) (= (pAdd n c) g))) (not (paLT E g)))
+			`(and (and (and (and (and (and (pNat r) (pNat b)) (cgc_head r b ,h)) (cgc_round b c)) (and (= (pAdd (pAdd G (u8)) (pMul (u8) r)) n) (= (pAdd n c) g))) (not (paLT E g)))
 				(ex u (ex v (ex w (and (and (mem_raw_storeRel U G (u8) ,y u) (and (mem_raw_storeRel u (pAdd G (u8)) (u8) ,h v) (mem_raw_storeRel v ,z (u8) n w)))
 					(and (cgc_inv w L C A I (yb_set F ,y n) O P T E X Y S g) (obl_any L (yb_set F ,y n) x n))))))))
 		(define (new-goal y z h) `(ex r (ex b (ex c (ex n (ex g ,(new-body y z h)))))))
 		(define (new-text y z h)
 			(str "(obl_any L A x " y #" /\ ~ paLT " y #" C) /\ ((pAdd " z " u8 = " y #" /\ cgc_word U " z " " h #") /\ ~ paLT " h " u8000000000000000) -> "
-				"E. r E. b E. c E. n E. g ((((cgc_head r b " h #" /\ cgc_round b c) /\ (pAdd (pAdd G u8) (pMul u8 r) = n /\ pAdd n c = g)) /\ ~ paLT E g) /\ "
+				#"E. r E. b E. c E. n E. g ((((((pNat r /\ pNat b) /\ cgc_head r b " h #") /\ cgc_round b c) /\ (pAdd (pAdd G u8) (pMul u8 r) = n /\ pAdd n c = g)) /\ ~ paLT E g) /\ "
 				"E. u E. v E. w ((mem_raw_storeRel U G u8 " y #" u /\ (mem_raw_storeRel u (pAdd G u8) u8 " h #" v /\ mem_raw_storeRel v " z #" u8 n w)) /\ "
 				"(cgc_inv w L C A I (yb_set F " y #" n) O P T E X Y S g /\ obl_any L (yb_set F " y " n) x n)))"))
 		(theorem F cgs_new1 ((L C A I F O P T E X Y S G class) (U x set) (bound y z0 h0 r b c n g u v w r0 b0 s0 d0 m0 q0 c0 n0 g0 k0 v1 n1 r1 b1 s1 d1 q1 m1 i1 w1 c1 f1 t1 e1 u1 k1 l1 j1 a1 h1 set))
@@ -182,7 +182,7 @@
 							`(!! opsUseNat n0 (sylc pAddNat (sylc pAddNat (Lsyl anr (Lsyl anr (Lsyl anl (Lsyl (!! cgs_known k1) ,(inv-at 3))))) ,eight) (sylc pMulNat ,eight ,(nat-r 3)))
 								(!! opsUseNat g0 (sylc pAddNat (Lsyl indNatCv anrl) (Lsyl anl (Lsyl anr (Lsyl anl (Lsyl anr ,(at 4 3))))))
 									,(put-names '() `((r ,V) (b ,V) (c ,V) (n ,V) (g ,V)) (λ (lf eq) (lf (new-body 'y 'z0 'h0)
-										`(iand (iand (iand (iand (Lsyl anr ,no-copy) (Lsyl anl ,(at 5 3))) (iand (opsSym (Lsyl anr ,(at 5 4))) (opsSym (Lsyl anr ,(at 5 5)))))
+										`(iand (iand (iand (iand (iand ,(mps '(!! cgs_objNat y r0 b0 s0 d0 q1 m1 h1 n1) (olds 5) (obj 5)) (Lsyl anr ,no-copy)) (Lsyl anl ,(at 5 3))) (iand (opsSym (Lsyl anr ,(at 5 4))) (opsSym (Lsyl anr ,(at 5 5)))))
 												(Lsyl ,(pth 'anl 'anr 'anl 'anr 'anr) (Lsyl (!! cgs_newBase y r0 b0 s0 d0 c0 q1 m1 h1 n1 k1) ,has-it)))
 											(Lsyl (!! cgs_newDone y r0 b0 s0 d0 n0 m0 z0 h0 u v w ,@inner q0 c0) (iand (iand ,has-it ,word-of) (Lsyl (Lsyl anl ,target) ,(up 5)))))))))))))))))))
 		(theorem F pub cgc_sendNew ((L C A I F O P T E X Y S G class) (U x y z h set) (bound r b c n g u v w set))
