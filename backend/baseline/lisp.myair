@@ -6,6 +6,8 @@
 (define run-enter 2)
 (define run-apply 6)
 (define run-return 26)
+# the slots of `rt` that it reads are below this, `lz-known` in lower.scm
+(define run-slots 8)
 
 (macro (heap-word kind n) (+ #x80000000 kind (<< n 4)))
 (macro (a-count n) (wanted (< n (<< 1 27)) bad-number))
@@ -80,6 +82,7 @@
 (lowering row-program 2 (A)
 	(begin
 		(a-count (item v))
+		(wanted (>= (item v) run-slots) bad-number)
 		(state! stage 1)
 		(state! slot 0)
 		(state! slots (item v))

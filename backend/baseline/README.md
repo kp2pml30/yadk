@@ -120,7 +120,9 @@ the type of objects, 35 takes such an address back.
 ### Rank 2
 
 First 55, which is there once, then exactly `v` constants for the slots 0, 1 and so on, then 61, then the blocks 56 and 57. The runtime's blocks may
-stand before 55 and between the blocks; block 0 is one of them. In a body the names are counted from 0 without a gap; the lambda's or
+stand before 55 and between the blocks. Blocks 0 to 26 are those of `frontend/lisp/lower/runtime.yair` in their order, as the output jumps to 1, 2, 6 and 26
+by number, so 55 to 57 only take higher ones. The slots 0 to 7 have the constants of `lz-known` in `frontend/lisp/lower/lower.scm`, which the runtime
+reads, so `v` is at least 8. In a body the names are counted from 0 without a gap; the lambda's or
 frame's own ones come first.
 
 | Op | Uses | |
@@ -155,6 +157,7 @@ the record, from 1 on, or 0 for the header. The reasons, which are also all limi
 What has to be checked by the compiler that writes the records, as the output may do anything otherwise:
 
 - Types: an op on an object that needs a word, a jump with other arguments than the block has, a closure of a block for a frame
+- That blocks 0 to 26 and the first 8 constants of rank 2 are the runtime's: only that they are there is checked
 - How many variables an environment has, and how many frames are around it (63)
 - That a name is set, in the ranks 0 and 1: some ops notice it, but `exit` doesn't
 

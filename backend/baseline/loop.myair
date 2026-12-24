@@ -129,7 +129,9 @@
 		(when (opens-a-body op) (wanted (= (state open) (state opens)) bad-order))
 		(when (>= op op-program)
 			(wanted (= (state stage) (if (= op op-program) 0 (if (<= (- op op-word) (- op-enter op-word)) 1 2))) bad-order)
-			(wanted (= (= op op-lambda) (!= (state lambda) (state lambda-end))) bad-order)))
+			(wanted (= (= op op-lambda) (!= (state lambda) (state lambda-end))) bad-order)
+			# the blocks up to the last one that is jumped to by number are the runtime's
+			(when (<= op op-rest) (wanted (< run-return (get p record b)) bad-block))))
 	(when (= op op-block)
 		(loop types ((i 0))
 			(when (< i e)
