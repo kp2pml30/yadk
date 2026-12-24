@@ -1,67 +1,66 @@
 import "passes.mm0";
 import "clear.mm0";
 import "send.mm0";
-import "scan.mm0";
 import "../../object/proof/leword.mm0";
 --| The invariants of the 4 loops, as classes of tuples for `passes` and `rounds`. The output has the memory `u`: that of the program,
 --| `M`, and `w`, that of the collector, which was `W` when the collection began. Of the first page at `B` all is as in `W`, but for
 --| the window of `N` at `D`
 def cgm_kept (W U B D N: class) (.i .b: set): wff = $
   A. i A. b (seq_win B u10000 i /\ ~ seq_win D N i -> (bytes_at U i b <-> bytes_at W i b)) $;
-def cgm_both (M W B D N: class) (u w: set): wff = $ obl_split u M w /\ cgm_kept W w B D N $;
+def cgm_both (M W B D N u w: class): wff = $ obl_split u M w /\ cgm_kept W w B D N $;
 --| The halves from `O` to `P` and from `T` to `E` have nothing in common, and nothing with the page
 def cgm_sides (B O P T E: class): wff = $ ((pNat B /\ (pNat O /\ pNat P)) /\ (pNat T /\ pNat E)) /\
   (((~ paLT O E \/ ~ paLT T P) /\ (~ paLT O (pAdd B u10000) /\ ~ paLT T (pAdd B u10000))) /\
     (~ paLT u800000000000 P /\ ~ paLT u800000000000 E)) $;
 --| The old half is 0 from `O` to `x`, and `n` words are left. The objects are in the new one, from `T` to `G`, and the rest is free
-def cgm_blank (O P: class) (w x n .j .l: set): wff = $ E. j (obl_space w O j /\ pAdd O j = x) /\
+def cgm_blank (O P w x n: class) (.j .l: set): wff = $ E. j (obl_space w O j /\ pAdd O j = x) /\
   (pAdd x (pMul u8 n) = P /\ E. l (mem_raw_readable w O l /\ pAdd O l = P)) $;
-def cgm_moved (M W L C A I B T G E: class) (u w .k: set): wff = $ cgm_both M W B mz mz u w /\
+def cgm_moved (M W L C A I B T G E u w: class) (.k: set): wff = $ cgm_both M W B mz mz u w /\
   (cgc_rest w L C A I T G /\ E. k (obl_space w G k /\ pAdd G k = E)) $;
-def cgm_clearing (M W L C A I B O P T G E: class) (.u .r .x .n .w: set): class = $ relationClass u r (r e.
-  relationClass x n (E. w (cgm_moved M W L C A I B T G E u w /\ cgm_blank O P w x n))) $;
-theorem cgm_clearTurns (M W L C A I B O P T G E: class): $ cgm_sides B O P T E /\ (pNat G /\ ~ paLT G T) ->
-  cgr_clearTurns P (cgm_clearing M W L C A I B O P T G E) $;
-theorem cgm_clearDone (M W L C A I B O P T G E: class) (u x: set) {w l: set}:
-  $ pr u (pr x mz) e. cgm_clearing M W L C A I B O P T G E ->
-    x = P /\ E. w (cgm_moved M W L C A I B T G E u w /\ E. l (obl_space w O l /\ pAdd O l = P)) $;
+def cgm_clearAt (M W L C A I B O P T G E u x n: class) (.w: set): wff = $
+  E. w (cgm_moved M W L C A I B T G E u w /\ cgm_blank O P w x n) $;
+def cgm_clearing (M W L C A I B O P T G E: class) (.u .r .x .n: set): class = $
+  relationClass u r (r e. relationClass x n (cgm_clearAt M W L C A I B O P T G E u x n)) $;
 --| A copy under way, with the words of the roots at `J`, of the contents `V`: those before `N` are sent
-def cgm_going (M W L C A I F B O P T E X Y S G J V N: class) (u w: set): wff = $ cgm_both M W B mz mz u w /\
+def cgm_going (M W L C A I F B O P T E X Y S G J V N u w: class): wff = $ cgm_both M W B mz mz u w /\
   (cgc_inv w L C A I F O P T E X Y S G /\ cgc_sent w L F J V N) $;
---| `J` octets behind the counts are copied, and `n` words of `K` octets are left
-def cgm_octets (Q D K: class) (w x y n .j: set): wff = $ E. j ((pNat j /\ bytes_slice w Q j = bytes_slice w D j) /\
+--| The octets behind the counts are copied up to `x` and `y`, and `n` words of the `K` octets are left
+def cgm_octets (Q D K w x y n: class) (.j: set): wff = $ E. j ((pNat j /\ bytes_slice w Q j = bytes_slice w D j) /\
   ((pAdd Q j = x /\ pAdd D j = y) /\ pAdd j (pMul u8 n) = K)) $;
 def cgm_behind (Q R: class): class = $ pAdd (pAdd Q (pMul u8 R)) u8 $;
-def cgm_copying (M W L C A I F B O P T E X Y S G J V N H Q R K Z: class) (.u .r .x .q .y .n .w: set): class = $
-  relationClass u r (r e. relationClass x q (q e. relationClass y n (E. w (
-    (cgm_going M W L C A I F B O P T E X Y S G J V N u w /\ cgc_hole I F X Y H Q R K Z) /\
-    ((cgc_sent w L F X Z R /\ cgc_word w (pAdd X (pMul u8 R)) H) /\ cgm_octets (cgm_behind Q R) (cgm_behind X R) K w x y n))))) $;
-theorem cgm_octetsTurns (M W L C A I F B O P T E X Y S G J V N H Q R K Z: class):
-  $ cgm_sides B O P T E /\ obl_within J (pMul u8 N) B u10000 ->
-    cgr_octetsTurns (pAdd (cgm_behind Q R) K) (cgm_copying M W L C A I F B O P T E X Y S G J V N H Q R K Z) $;
-theorem cgm_octetsDone (M W L C A I F B O P T E X Y S G J V N H Q R K Z: class) (u x y: set) {w: set}:
-  $ pr u (pr x (pr y mz)) e. cgm_copying M W L C A I F B O P T E X Y S G J V N H Q R K Z ->
-    x = pAdd (cgm_behind Q R) K /\ E. w cgm_going M W L C A I F B O P T E S mz S G J V N u w $;
+def cgm_copyAt (M W L C A I F B O P T E X Y S G J V N H Q R K Z u x y n: class) (.w: set): wff = $ E. w (
+  (cgm_going M W L C A I F B O P T E X Y S G J V N u w /\ cgc_hole I F X Y H Q R K Z) /\
+  ((cgc_sent w L F X Z R /\ cgc_word w (pAdd X (pMul u8 R)) H) /\ cgm_octets (cgm_behind Q R) (cgm_behind X R) K w x y n)) $;
+def cgm_copying (M W L C A I F B O P T E X Y S G J V N H Q R K Z: class) (.u .r .x .q .y .n: set): class = $
+  relationClass u r (r e. relationClass x q (q e. relationClass y n (
+    cgm_copyAt M W L C A I F B O P T E X Y S G J V N H Q R K Z u x y n))) $;
 --| A sweep of `R` words from `Q` to `D`: the slots of the object whose copy is being filled, or the roots, which stay where they are
 def cgm_place (I F B X Y H Q D R K Z: class): wff = $ cgc_fills Z R /\ (
   (cgc_hole I F X Y H Q R K Z /\ D = X) \/
   ((Q = D /\ Y = mz) /\ (obl_within D (pAdd (pMul u8 R) u8) B u10000 /\ (H = mz /\ K = mz)))) $;
 --| `s` is where copies go on, by the map `f`; `n` words are left
-def cgm_sweeping (M W L C A I B O P T E X Y S J V N H Q D R K Z: class) (.u .r .s .p .x .q .y .n .w .f .j: set): class = $
-  relationClass u r (r e. relationClass s p (p e. relationClass x q (q e. relationClass y n (E. w E. f E. j (
-    ((cgm_both M W B D (pAdd (pMul u8 R) u8) u w /\ (cgc_inv w L C A I f O P T E X Y S s /\ cgc_sent w L f J V N)) /\
-      cgm_place I f B X Y H Q D R K Z) /\
-    ((cgc_sweep w L A f Q D Z j /\ pNat j) /\ ((pAdd Q (pMul u8 j) = x /\ pAdd D (pMul u8 j) = y) /\ pAdd j n = R))))))) $;
-theorem cgm_slotsTurns (M W L C A I B O P T E X Y S J V N H Q D R K Z: class):
-  $ (sx_isNat C /\ cgm_sides B O P T E) /\ (obl_within J (pMul u8 N) B u10000 /\ obl_clear J (pMul u8 N) D (pAdd (pMul u8 R) u8)) ->
-    cgr_slotsTurns C (pAdd Q (pMul u8 R)) (cgm_sweeping M W L (natv C) A I B O P T E X Y S J V N H Q D R K Z) $;
-theorem cgm_slotsDone (M W L C A I B O P T E X Y S J V N H Q D R K Z: class) (u s x y: set) {w f: set}:
-  $ pr u (pr s (pr x (pr y mz))) e. cgm_sweeping M W L C A I B O P T E X Y S J V N H Q D R K Z ->
-    (x = pAdd Q (pMul u8 R) /\ y = pAdd D (pMul u8 R)) /\ E. w E. f (
-      ((cgm_both M W B D (pAdd (pMul u8 R) u8) u w /\ (cgc_inv w L C A I f O P T E X Y S s /\ cgc_sent w L f J V N)) /\
-        cgm_place I f B X Y H Q D R K Z) /\ cgc_sent w L f D Z R) $;
+def cgm_sweepAt (M W L C A I B O P T E X Y S J V N H Q D R K Z u s x y n: class) (.w .f .j: set): wff = $ E. w E. f E. j (
+  ((cgm_both M W B D (pAdd (pMul u8 R) u8) u w /\ (cgc_inv w L C A I f O P T E X Y S s /\ cgc_sent w L f J V N)) /\
+    cgm_place I f B X Y H Q D R K Z) /\
+  ((cgc_sweep w L A f Q D Z j /\ pNat j) /\ ((pAdd Q (pMul u8 j) = x /\ pAdd D (pMul u8 j) = y) /\ pAdd j n = R))) $;
+def cgm_sweeping (M W L C A I B O P T E X Y S J V N H Q D R K Z: class) (.u .r .s .p .x .q .y .n: set): class = $
+  relationClass u r (r e. relationClass s p (p e. relationClass x q (q e. relationClass y n (
+    cgm_sweepAt M W L C A I B O P T E X Y S J V N H Q D R K Z u s x y n)))) $;
 --| Between 2 copies: the next one is at `x`, and there is room for at most `n` words from there on. No copy is without a word
-def cgm_scanning (M W L C A I B O P T E J V N: class) (.u .r .x .q .s .n .w .f: set): class = $ relationClass u r (r e.
-  relationClass x q (q e. relationClass s n (E. w E. f (
-    cgm_going M W L C A I f B O P T E x mz x s J V N u w /\ (pNat n /\ ~ paLT (pAdd x (pMul u8 n)) E))))) $;
+def cgm_scanAt (M W L C A I B O P T E J V N u x s n: class) (.w .f: set): wff = $ E. w E. f (
+  cgm_going M W L C A I f B O P T E x mz x s J V N u w /\ (pNat n /\ ~ paLT (pAdd x (pMul u8 n)) E)) $;
+def cgm_scanning (M W L C A I B O P T E J V N: class) (.u .r .x .q .s .n: set): class = $ relationClass u r (r e.
+  relationClass x q (q e. relationClass s n (cgm_scanAt M W L C A I B O P T E J V N u x s n))) $;
+--| A tuple of a class is one that its body says. The last part may be any set, as 0 or a successor
+theorem cgm_clearIn (M W L C A I B O P T G E K: class) (u x: set) {n: set} (hK: $ xSet K $):
+  $ pr u (pr x K) e. cgm_clearing M W L C A I B O P T G E <-> E. n (n = K /\ cgm_clearAt M W L C A I B O P T G E u x n) $;
+theorem cgm_copyIn (M W L C A I F B O P T E X Y S G J V N H Q R U Z K: class) (u x y: set) {n: set} (hK: $ xSet K $):
+  $ pr u (pr x (pr y K)) e. cgm_copying M W L C A I F B O P T E X Y S G J V N H Q R U Z <->
+    E. n (n = K /\ cgm_copyAt M W L C A I F B O P T E X Y S G J V N H Q R U Z u x y n) $;
+theorem cgm_sweepIn (M W L C A I B O P T E X Y S J V N H Q D R U Z K: class) (u s x y: set) {n: set} (hK: $ xSet K $):
+  $ pr u (pr s (pr x (pr y K))) e. cgm_sweeping M W L C A I B O P T E X Y S J V N H Q D R U Z <->
+    E. n (n = K /\ cgm_sweepAt M W L C A I B O P T E X Y S J V N H Q D R U Z u s x y n) $;
+theorem cgm_scanIn (M W L C A I B O P T E J V N K: class) (u x s: set) {n: set} (hK: $ xSet K $):
+  $ pr u (pr x (pr s K)) e. cgm_scanning M W L C A I B O P T E J V N <->
+    E. n (n = K /\ cgm_scanAt M W L C A I B O P T E J V N u x s n) $;
 theorem cgm_scanEmpty (M W L C A I B O P T E J V N: class): $ cgr_scanEmpty (cgm_scanning M W L C A I B O P T E J V N) $;

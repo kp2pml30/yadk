@@ -1,0 +1,6 @@
+import "turns.mm0";
+theorem cgm_clearTurns (M W L C A I B O P T G E: class): $ cgm_sides B O P T E /\ (pNat G /\ ~ paLT G T) ->
+  cgr_clearTurns P (cgm_clearing M W L C A I B O P T G E) $;
+theorem cgm_clearDone (M W L C A I B O P T G E: class) (u x: set) {w l: set}:
+  $ pr u (pr x mz) e. cgm_clearing M W L C A I B O P T G E ->
+    x = P /\ E. w (cgm_moved M W L C A I B T G E u w /\ E. l (obl_space w O l /\ pAdd O l = P)) $;
