@@ -9,7 +9,7 @@ def cgx_calls (G E F VS S: class): wff = $
     (yb_argsOk G (sxd_from1 (sxd_nats F)) /\ (sx_isList sxt_OTy S /\ yb_types (yb_args G (sxd_from1 (sxd_nats F))) = sxd_from1 (yod_ty S)))) $;
 --| The name `natv X` of the output has the count `W`
 def cgx_counted (T X W: class): wff = $ (sx_isNat X /\ (~ natv X = mz /\
-  paLT (natv X) (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))) /\ (yb_at T (natv X) (yb_bv u40) W /\ yb_bits u40 W) $;
+  paLT (natv X) (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))))) /\ (yb_at T (natv X) (yb_bv u40) W /\ yb_bits u40 W) $;
 --| `U` has the words `C1` and `C2` of the targets
 def cgx_aimed (U S1 C1 S2 C2: class): wff = $
   (yb_at U (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (yb_code (sxd_from1 (sxd_ty (cg_code S1)))) C1 /\ yb_bits u40 C1) /\

@@ -35,7 +35,7 @@
 			'(oreqd Teqeq1 (!! exeqd h (!! exeqd r (aneq2d Teqeq1)))))
 		(theorem F cgx_listForm ((S class) (bound h r a l u v set)) #"sx_isList sxt_OTy S -> S = sx_Nil \/ E. h E. r ((sx_isOTy h /\ sx_isList sxt_OTy r) /\ S = sx_Cons h r)"
 			(by-list '(!! cgx_listCg h r) '(orl mEqId) 'sx_isOTy_elE `(orrd (!! xPut h ,V (!! xPut r ,V (iand
-				(iand (mpbird (Lsyl sx_indCong anlr) ,(pth (up 2) 'anl 'anl)) (mpbird (Lsyl sx_indCong anr) ,(pth (up 2) 'anl 'anr)))
+				(iand (mpbird (Lsyl congr_sx_isOTy anlr) ,(pth (up 2) 'anl 'anl)) (mpbird (Lsyl sx_indCong anr) ,(pth (up 2) 'anl 'anr)))
 				(sylc sx_Cons_eq ,(sym 'anlr) ,(sym 'anr))))))))
 		(theorem F cgx_firstAny1 ((G M S class) (bound v h r a l u w set))
 			(str #"sx_isList sxt_OTy S /\ " new-types #" = sxd_from1 (yod_ty S) -> E. v (sx_isList sxt_OTy v /\ S = sx_Cons sx_oAny v)")
@@ -78,8 +78,9 @@
 		(theorem F cgx_yodLong ((X class) (bound h l u v set)) (str "sx_isList sxt_OTy X -> " (long "yod_ty" "X"))
 			(by-list 'cgx_yodLongCg 'cgx_yodLongNil 'sx_isOTy_elE 'cgx_yodLongStep))
 		# not shorter, if all positions of the 2nd list are in the 1st one
-		(theorem F cgx_notShort ((N K A B class) (bound n i v w set))
-			#"((pNat N /\ cgx_below N A) /\ cgx_full K B) /\ A. i (E. w pr i w e. B -> E. v pr i v e. A) -> ~ paLT N K"
+		(def F cgx_within ((B A class) (dummy i v w set)) wff "A. i (E. v pr i v e. B -> E. w pr i w e. A)")
+		(theorem F cgx_notShort ((N K A B class) (bound n v set))
+			#"((pNat N /\ cgx_below N A) /\ cgx_full K B) /\ cgx_within B A -> ~ paLT N K"
 			(let ((n-nat (pth 'anl 'anl 'anl)))
 				`(mtd (Lsyl ordIrrefl ,n-nat) (exp (!! opsUseNat n (Lsyl ,n-nat anl)
 					(Lmpd (Lmpd (Lmpd (iand (mpbird (Lsyl obl_natC anrr) (Lsyl ,n-nat (Lsyl anl anl))) (mpbird (Lsyl congr_paLT (iand anrr ,same)) (Lsyl anr anl)))
@@ -92,34 +93,36 @@
 		(theorem F cgx_neither ((N K class)) (str nat-both "~ paLT N K -> ~ paLT K N -> N = K")
 			`(exp (exp (Lmpd (sylc ordSuccBound (Lsyl anr anll) (sylc cgx_upTo anll anlr)) (eord
 				(exp (sylc cgx_sucSame ,(pth (up 1) 'anll) anr)) (exp (sylc absurd ,(pth (up 1) 'anr) (sylc cgx_sucLess ,(pth (up 1) 'anll) anr))))))))
-		(define both "(E. v pr i v e. A <-> E. w pr i w e. B)")
-		(theorem F cgx_sameLong ((N K A B class) (bound i v w n set))
-			(str #"((pNat N /\ pNat K) /\ ((cgx_below N A /\ cgx_full N A) /\ (cgx_below K B /\ cgx_full K B))) /\ A. i " both " -> N = K")
-			(let* ((nats (pth 'anl 'anl)) (a (λ (w) (pth 'anl 'anr 'anl w))) (b (λ (w) (pth 'anl 'anr 'anr w))) (one (λ (dir) `(!! iald i (Lsyl ,dir (Lsyl (!! eal i) anr))))))
+		(def F cgx_sameDom ((A B class) (dummy i v w set)) wff "A. i (E. v pr i v e. A <-> E. w pr i w e. B)")
+		(theorem F cgx_domTo ((A B class)) "cgx_sameDom A B -> cgx_within A B" (named (all '(i) '(Lsyl bi1 (!! eal i)))))
+		(theorem F cgx_domFrom ((A B class)) "cgx_sameDom A B -> cgx_within B A" (named (all '(i) '(Lsyl bi2 (!! eal i)))))
+		(theorem F cgx_sameLong ((N K A B class) (bound n v set))
+			#"((pNat N /\ pNat K) /\ ((cgx_below N A /\ cgx_full N A) /\ (cgx_below K B /\ cgx_full K B))) /\ cgx_sameDom A B -> N = K"
+			(let* ((nats (pth 'anl 'anl)) (a (λ (w) (pth 'anl 'anr 'anl w))) (b (λ (w) (pth 'anl 'anr 'anr w))))
 				(mps 'cgx_neither nats
-					`(Lsyl (!! cgx_notShort n i v w) (iand (iand (iand ,(fst nats) ,(a 'anl)) ,(b 'anr)) ,(one 'bi2)))
-					`(Lsyl (!! cgx_notShort n i w v) (iand (iand (iand ,(snd nats) ,(b 'anl)) ,(a 'anr)) ,(one 'bi1))))))
+					`(Lsyl (!! cgx_notShort n v) (iand (iand (iand ,(fst nats) ,(a 'anl)) ,(b 'anr)) (Lsyl cgx_domFrom anr)))
+					`(Lsyl (!! cgx_notShort n v) (iand (iand (iand ,(snd nats) ,(b 'anl)) ,(a 'anr)) (Lsyl cgx_domTo anr))))))
 		(define (list-nat ty sized) `(Lsyl natvNat (sylc list_lenTy ,ty (La1i ,sized))))
-		(theorem F cgx_lowDom ((A B class) (bound i v w set)) (str "obl_lows A B -> A. i " both)
+		(theorem F cgx_lowDom ((A B class) (bound i v w set)) "obl_lows A B -> cgx_sameDom A B"
 			(let ((one (λ (side x y) `(!! opsElim ,x (exp (Lmpd (Lmpd anr (Lsyl (!! eal ,x) (Lsyl (!! eal i) ,(pth 'anl side)))) (!! eximd ,y (La1i anr))))))))
 				`(!! iald i (ibid ,(one 'anl 'v 'w) ,(one 'anr 'w 'v)))))
 		(theorem F cgx_lowLong1 ((S class) (bound i v w n h l u set)) "sx_isList sxt_OTy S -> natv (list_len (ol_types S)) = natv (list_len S)"
-			(sym `(Lsyl (!! cgx_sameLong i v w n) (iand (iand (iand ,(list-nat 'Lid 'sxt_OTySized) ,(list-nat 'ol_typesTy 'sxt_BTySized)) (iand (!! cgx_yodLong h l u v) (Lsyl cgx_tyLong ol_typesTy)))
+			(sym `(Lsyl (!! cgx_sameLong n v) (iand (iand (iand ,(list-nat 'Lid 'sxt_OTySized) ,(list-nat 'ol_typesTy 'sxt_BTySized)) (iand (!! cgx_yodLong h l u v) (Lsyl cgx_tyLong ol_typesTy)))
 				(Lsyl (!! cgx_lowDom i v w) obl_typesLow)))))
 		(theorem F pub cgx_lowLong ((S class)) "sx_isList sxt_OTy S -> natv (list_len (ol_types S)) = natv (list_len S)" (named 'cgx_lowLong1))
 
 		# -- In the output
 
-		(theorem F cgx_okTail ((U W M class) (bound k v set)) "yb_argsOk U (sxd_cons W M) -> yb_argsOk U M"
+		(theorem F cgx_okTail ((U W M class)) "yb_argsOk U (sxd_cons W M) -> yb_argsOk U M"
 			(named `(iand
 				,(all '(i x) `(exp (!! opsUse k (La1i obl_msSet) (sylc (!! obl_okHas k x v) anll (mpbird (Lsyl obl_consUp anr) anlr)))))
 				(Lsyl obl_mapUncons obl_okMap))))
-		(theorem F cgx_okFrom ((U M class) (bound k v set)) "yb_argsOk U (sxd_from1 M) -> yb_argsOk U M"
+		(theorem F cgx_okFrom ((U M class)) "yb_argsOk U (sxd_from1 M) -> yb_argsOk U M"
 			(named `(iand
 				,(all '(i x) `(exp (!! opsUse k (La1i obl_msSet) (sylc (!! obl_okHas k x v) anll (mpbird (Lsyl obl_fromUp anr) anlr)))))
 				(Lsyl obl_mapOf1 obl_okMap))))
 		(theorem F cgx_typesDom ((U M T class) (bound i v w x a set))
-			#"(abp_ybEnv U /\ yb_argsOk U M) /\ obl_same (yb_types (yb_args U M)) T -> A. i (E. v pr i v e. M <-> E. w pr i w e. T)"
+			#"(abp_ybEnv U /\ yb_argsOk U M) /\ obl_same (yb_types (yb_args U M)) T -> cgx_sameDom M T"
 			`(!! iald i (ibid
 				(!! opsElim v (exp (Lmpd (sylc (!! obl_okHas i v x) ,(pth (up 1) 'anl 'anr) anr) (!! opsElim x (exp
 					(Lmpd (Lmpd anr (Lsyl (!! cgr_nats v x w a) ,(pth (up 2) 'anl 'anl 'anr))) (!! eximd w (!! opsElim a (exp
@@ -131,7 +134,7 @@
 		(define nats (pth 'anl 'anr))
 		(define types (pth 'anr 'anr 'anl))
 		(define names-up `(iand ,(pth 'anl 'anl 'anl 'anr) (Lsyl obl_xsUp ,nats)))
-		(define word-set `(pS ,bv64 ,V))
+		(define word-set (pS bv64 V))
 		(theorem F cgx_lowOk ((L V G X S class) (t p q set)) (str given " -> yb_argsOk t (sxd_nats (ol_xs X))")
 			`(Lsyl cgx_okTail (Lsyl cgx_okTail (Lsyl cgx_okFrom (Lsyl (obl_argsOk ,word-set ,word-set)
 				(iand (iand ,names-up ,(pth 'anr 'anl)) (iand ,(pth 'anl 'anl 'anr 'anl) ,(pth 'anl 'anl 'anr 'anr))))))))
@@ -149,7 +152,7 @@
 						(iand ,(pth 'anl 'anl 'anr) (iand (Lsyl sx_isList__OTyMem ,types) ,(pth 'anr 'anr 'anr)))))
 					`(Lsyl obl_sigFront (Lsyl sx_isList__OTyMem ,types))))))))))
 		(theorem F cgx_lowCount ((L V G X S class) (t p q set) (bound i v w x a n set)) (str given " -> natv (list_len (ol_xs X)) = natv (list_len S)")
-			(tr `(Lsyl (!! cgx_sameLong i v w n) (iand
+			(tr `(Lsyl (!! cgx_sameLong n v) (iand
 					(iand (iand ,(list-nat `(Lsyl ol_xsTy ,nats) 'sxt_NatSized) ,(list-nat `(Lsyl ol_typesTy ,types) 'sxt_BTySized))
 						(iand (Lsyl cgx_natsLong (Lsyl ol_xsTy ,nats)) (Lsyl cgx_tyLong (Lsyl ol_typesTy ,types))))
 					(Lsyl (!! cgx_typesDom i v w x a) (iand (iand ,(pth 'anl 'anl 'anl 'anl) cgx_lowOk) cgx_lowTypes))))
