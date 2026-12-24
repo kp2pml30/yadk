@@ -1,0 +1,8 @@
+import "kinds.mm0";
+--| `W` is the word of the integer `V`
+def lz_number (V W: class) (.n: set): wff = $ E. n ((pNat n /\ paLT n u20000000) /\
+  (V = lp_nat n /\ W = pMul u2 n \/ V = lp_neg n /\ pAdd W (pMul u2 (ms n)) = u80000000)) $;
+theorem lz_wordNumber (Y C H W: class) (x v: set): $ (lz_storeOnce H /\ (lz_rep Y C H x v /\ lz_word H x W)) /\ lp_isInt v -> lz_number v W $;
+--| `X`, the half `Q` of the word and `2^29` modulo `2^30`, is the integer and `2^29`
+theorem lz_numberShift (V W Q X: class): $ lz_number V W /\ ((pNat Q /\ W = pMul u2 Q) /\ (pNat X /\ paRem (pAdd Q u20000000) u40000000 X)) ->
+  paLT Q u40000000 /\ lp_diff V X u20000000 $;
