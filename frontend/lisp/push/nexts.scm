@@ -12,11 +12,13 @@
 		(only (frontend lisp push gives) datum-set chars-set nil-set turn-set give-set)
 		(only (frontend lisp push tokens) go path held text-set word-set code num-token-set cons-set)
 		(only (frontend lisp push starts) cat digit-set)
-		(prefix (only (frontend lisp push starts) F) frontend/lisp/push/starts:))
+		(prefix (only (frontend lisp push starts) F) frontend/lisp/push/starts:)
+		(prefix (only (frontend lisp push units) F) frontend/lisp/push/units:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/nexts"))
 		(import-unit F frontend/lisp/push/starts:F)
+		(import-unit F frontend/lisp/push/units:F)
 		(define nat-set 'sxd_natvSet)
 		(define none (num-set 0))
 
@@ -202,7 +204,6 @@
 						`(mpbird (Lsyl lhnTakeC (Lsyl lhnNumberC (Lsyl lhwMore (iand ,tb ,c-typed)))) (Lsyl (lhtNumber xSetS ,nat-set ,nat-set) ,c-digit))
 						token token `(ax_mp ,more-set (ax_mp ws_setSet sx_lkNumber_set)))
 					(no-digit 'lhSign) (no-digit 'lhInner) (end (fst 'anr)))))
-		(define (letters-by lemma) `(Lsyl (!! lhtRunHeld r1 ,nat-set) (Lsyl ,lemma ,(down (fst c-token)))))
 		(theorem F lhnWord ((c s r j o l set))
 			#"(sx_isNat c /\ lhgAt s r j o) /\ (sx_isList sxt_Nat l /\ ~ lr_pointed (lpd_chars l)) -> lhkGo (natv c) (lps_step c (lps_class c) (sx_lkWord l) s r) (lr_word (lpd_chars l)) j o"
 			(let*
@@ -216,8 +217,8 @@
 						(let ((tl (down tl)))
 							(ending 2 (apply mp* (cons 'lhnWordEnd (append (map down three) '(anr)))) `(Lsyl sx_isLDatum_ldSym ,(mp* 'lps_reverseTy tl '(La1i sx_isList_Nil)))
 								`(Lsyl (!! lhtHeldHeld r1) (iand
-									,(held (snd 'anr) `(Lsyl (lhtEndWord ,chars-set) (iand ,(fst 'anr) ,(down `(Lsyl lhnUnit (iand ,tl anr))))) token (turn-set chars-set nil-set (num-set 124)))
-									(Lsyl (!! lhtRunHeld r1 ,nat-set) (Lsyl lhgWord ,(down tl))))))))))))
+									,(held (snd 'anr) `(Lsyl (lhtEndWord ,chars-set) (iand ,(fst 'anr) ,(down `(Lsyl lhuUnit (iand ,tl anr))))) token (turn-set chars-set nil-set (num-set 124)))
+									(Lsyl (!! lhtRunHeld r1 ,nat-set) (Lsyl lhgWord ,(down tl)))))))))))
 		(theorem F lhnText ((c s r j o l set))
 			#"(sx_isNat c /\ lhgAt s r j o) /\ sx_isList sxt_Nat l -> lhkGo (natv c) (lps_step c (lps_class c) (sx_lkText l) s r) (lr_text lr_double (lpd_chars l)) j o"
 			(let ((token (text-set chars-set)) (double `(Lsyl lhcDoubleOf (iand ,c-typed anr))) (step (λ (name d) (apply mp* (cons name (known d))))))

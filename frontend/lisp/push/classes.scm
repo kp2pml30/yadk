@@ -128,7 +128,7 @@
 				(digit #"G /\ (lps_class C = sx_lhDigit /\ sxt_decimal (natv C)) -> P")
 				(sign #"G /\ (lps_class C = sx_lhSign /\ (natv C = sxt_plus \/ natv C = sxt_minus)) -> P")
 				(hash #"G /\ (lps_class C = sx_lhHash /\ natv C = sxt_hash) -> P")
-				(quote #"G /\ (lps_class C = sx_lhQuote /\ natv C = sxt_tick) -> P")
+				(tick #"G /\ (lps_class C = sx_lhQuote /\ natv C = sxt_tick) -> P")
 				(double #"G /\ (lps_class C = sx_lhDouble /\ natv C = lr_double) -> P")
 				(bad #"G /\ (lps_class C = sx_lhBad /\ (~ sxt_lineEnd (natv C) /\ ~ natv C = lr_double)) -> P"))
 			#"G /\ sx_isNat C -> P"
@@ -142,7 +142,7 @@
 								(space . ,(blank "lhcGap" spaces)) (opens . ,(is 40)) (close . ,(is 41))
 								(digit . ,(λ (typed) `(Lsyl (lhcFrom ,(is-nat 48) ,(is-nat 57) ,(value 48) ,(value 57)) (iand ,typed anr))))
 								(sign . ,(λ (typed) (among '(43 45) typed 'anr (λ (n) (if (= n 43) '(orld anr) '(orrd anr))))))
-								(hash . ,(is 35)) (quote . ,(is 39)) (double . ,(is 34))))
+								(hash . ,(is 35)) (tick . ,(is 39)) (double . ,(is 34))))
 						(d 0) (rest #false))
 					(let ((then (λ (p) (if rest (tr (down rest) p) p))))
 						(if (null? ks)
