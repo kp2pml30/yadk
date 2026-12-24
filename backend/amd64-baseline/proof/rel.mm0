@@ -14,6 +14,9 @@ def abl_but (G X: class) {.y .u: set}: class = $ relationClass y u (pr y u e. G 
 --| labels `Ls`
 def abl_names (Ls S R K G: class) {.y .t .v .n: set}: wff = $ A. y A. t A. v (yb_at G y t v ->
   E. n (((sx_isNat n /\ natv n = y) /\ paLT y u1000) /\ (x_word v /\ abl_held (bl_place (sx_arg1 S) n) Ls R K n v))) $;
+--| The registers `R` that the places `E` give to names hold words, also where such a name has no value: a spill stores them
+def abl_words (E R: class) {.y .z: set}: wff =
+  $ A. y A. z (sx_isNat y /\ bl_place E y = sx_pReg z -> abl_home z /\ x_word (x_reg R (natv z))) $;
 --| A name of `G` with a width above 0 in `E` is of that many bits
 def abl_widths (E G: class) {.y .t .v .n: set}: wff = $ A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) ->
   paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n))) $;
@@ -36,7 +39,7 @@ def abl_code (V Ls Js J S I K: class) {.e .q .z: set}: wff = $ sx_isList abs_ins
 def abl_fits (B J S E: class): wff = $ (sx_isBTerm J /\ sx_isList sxt_Bind E) /\ (ab_fits J (list_len B) E = sx_True /\ abl_regsOk S) $;
 --| The names of `G` are where a block has its parameters
 def abl_placed (Ls R K G: class) {.s: set}: wff =
-  $ A. s (sx_isList sxt_BTy s /\ sxd_from1 (sxd_ty s) = yb_types G -> abl_names Ls (bl_enter s) R K G) $;
+  $ A. s (sx_isList sxt_BTy s /\ sxd_from1 (sxd_ty s) = yb_types G -> abl_names Ls (bl_enter s) R K G /\ abl_words (sx_arg1 (bl_enter s)) R) $;
 --| The 3 instructions at which the process and the bottom are compared, with all that is known there. The jump of a block's
 --| end: the arguments are placed, and it goes to the word of the block that the bottom goes to
 def abl_atJump (N V L Ls G J P R K: class) {.a .b .c .s .w: set}: wff = $ E. a E. w (
@@ -58,7 +61,8 @@ def abl_atCall (V B Ls G J P R K: class) {.x .f .j .s .e .d .i .y .z: set}: wff 
   ((J = yb_let (natv x) (sxd_op f) (sxd_term j) /\ (sx_isNat x /\ paLT (natv x) u1000)) /\
     (abl_asks G (sxd_op f) R /\ abl_fits B j s e)) /\
   (((abl_names Ls s R K (abl_but G (natv x)) /\ abl_widths e (abl_but G (natv x))) /\ natv (ab_width e x) = u40) /\
-    ((bl_place (sx_arg1 s) x = sx_pReg d /\ A. y A. z (sx_isNat y /\ bl_place (sx_arg1 s) y = sx_pReg z -> y = x \/ ~ natv z = x_r11)) /\
+    ((bl_place (sx_arg1 s) x = sx_pReg d /\
+      A. y A. z (sx_isNat y /\ bl_place (sx_arg1 s) y = sx_pReg z -> y = x \/ ~ natv z = x_r11 /\ (abl_home z /\ x_word (x_reg R (natv z))))) /\
      ((pNat i /\ P = x_addr i) /\
        abl_code V Ls (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) d sx_Z sx_Nil) j s i u2)))) $;
 --| The process `K` has the file `V`, of `N` octets, and the bottom's memory `M`, and rax is a number
@@ -69,7 +73,7 @@ def abl_rel (N V B L Ls: class) {.a .b .p .r .k .m .g .j: set}: class = $ relati
     (abl_atJump N V L Ls g j p r k \/ (abp_cSys V p /\ pNat p) /\ (abl_atExit g j r \/ abl_atCall V B Ls g j p r k)))) $;
 --| The process at the start of the code of the body `J`, and the bottom's memory `M` and names `G` there
 def abl_atBody (N V B Ls M G J I R K: class) {.s .e: set}: wff = $ E. s E. e ((abl_mem N V M R K /\ (pNat I /\ abl_code V Ls sx_Nil J s I mz)) /\
-  ((abl_fits B J s e /\ abl_widths e G) /\ abl_names Ls s R K G)) $;
+  ((abl_fits B J s e /\ abl_widths e G) /\ (abl_names Ls s R K G /\ abl_words (sx_arg1 s) R))) $;
 --| What the main induction, over the body `J`, says: from every state the bottom runs in silence to where it is undefined or to
 --| a state to whose instruction the process is sure to come from the code of `J`
 def abl_bodyOk (N V B L Ls J: class) {.m .g .b .q .i .r .k: set}: wff = $ A. m A. g A. b (b = yb_state m g (sxd_term J) -> E. q (
