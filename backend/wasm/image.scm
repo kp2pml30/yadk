@@ -29,17 +29,13 @@
 			(define-fn (bw-max (x Nat) (y Nat)) Nat (if (nat-lt x y) y x))
 			(define-fn (bw-most-in (t BTerm)) Nat
 				(match t
-					((or ('bLet _ _ k) ('bDo _ k)) (bw-most-in k))
+					(('bLet _ _ k) (bw-most-in k))
+					(('bDo _ i) (bw-most-in i))
 					(('bBranch _ u v) (bw-max (bw-most-in u) (bw-most-in v)))
 					(('bJumpInd _ ys) (list-len ys))
 					((or ('bJump _ _) ('bExit _)) 0)))
 			(define-fn (bw-most (bs (List BBlock))) Nat
 				(match bs ('Nil 0) (('Cons ('bBlock ts t) r) (bw-max (list-len ts) (bw-max (bw-most-in t) (bw-most r))))))
-			# the octets, unless there are too many for their number to have 32 bits
-			(define-fn (bw-file (m Nat) (fs (List WFunc))) (Option (List Nat))
-				(match (bw-valid m fs)
-					('False 'None)
-					('True (let ((o (bw-octets m fs))) (if (nat-lt (list-len o) #x100000000) `(Some ,o) 'None)))))
 			(define-fn (bw-image (bs (List BBlock))) (Option (List Nat))
 				(match (bool-and (ab-start bs) (bw-fits-all bs (list-len bs)))
 					('False 'None)

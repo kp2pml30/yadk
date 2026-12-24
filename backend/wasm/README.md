@@ -3,7 +3,9 @@
 `bw-image` (`image.scm`) takes a program of the bottom subset of YAIR (`model/yair/bottom`) and gives a WASM module for a WASIp1 host,
 such as wasmtime, or `None` if it refuses the program. Not proved yet.
 
-- **Blocks** are functions, names are locals of type i64, jumps are tail calls. The word of a block is its index in the table, from 1 on
+- **Passes:** `select.scm` makes the functions as data. `code.scm` defines that data and checks that the module will be valid;
+  if it won't, the program is refused. `module.scm` writes the octets
+- **Blocks** are functions, names are locals of type i64, jumps are tail calls. The word of a block is its index in the table, from 3 on
 - **Memory:** the module starts with 1 MiB that the program never gets. `bMmap` is `memory.grow` in whole pages. The word of a block is
   below 2^20 and all addresses are above it
 - **Calls:** `bFdRead`, `bFdWrite` and `bExit` are `fd_read`, `fd_write` and `proc_exit`. A failed read or write gives 2^64 - errno.

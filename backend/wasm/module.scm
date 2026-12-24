@@ -4,7 +4,7 @@
 (define-library (backend wasm module)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
 		(backend amd64-bootstrap ins) (backend amd64-bootstrap select) (backend amd64-bootstrap image) (backend wasm code))
-	(export sx-bw-module bw-octets)
+	(export sx-bw-module bw-file)
 	(begin
 		(define-sx sx-bw-module (sx-bw-code)
 			# -- Numbers in LEB128, before the octets R
@@ -52,11 +52,14 @@
 					(('wTail f) `(Cons #x12 ,(bw-32 f r)))
 					(('wTailInd n) `(Cons #x13 ,(bw-32 (nat-add 2 n) (bw-32 0 r))))))
 			# up to the octet E, `end` or `else`
+			(define-fn (bw-lines (is (List WIns)) (e Nat) (r (List Nat))) (List Nat)
+				(match is ('Nil `(Cons ,e ,r)) (('Cons i s) (bw-ins i (bw-lines s e r)))))
 			(define-fn (bw-code (c WCode) (e Nat) (r (List Nat))) (List Nat)
 				(match c
 					('wEnd `(Cons ,e ,r))
 					(('wThen i k) (bw-ins i (bw-code k e r)))
-					(('wIf a b k) `(Cons 4 (Cons #x40 ,(bw-code a 5 (bw-code b 11 (bw-code k e r))))))))
+					(('wIf a b k) `(Cons 4 (Cons #x40 ,(bw-lines a 5 (bw-lines b 11 (bw-code k e r))))))
+					(('wFork u v) `(Cons 4 (Cons #x40 ,(list-append (bw-code u 5 'Nil) (bw-code v 11 `(Cons ,e ,r))))))))
 			# octets C behind their number
 			(define-fn (bw-sized (c (List Nat)) (r (List Nat))) (List Nat) (bw-32 (list-len c) (list-append c r)))
 			(define-fn (bw-funcs (fs (List WFunc))) (List Nat)
@@ -107,4 +110,9 @@
 						(bw-section 5 (bw-32 1 `(Cons 0 ,(bw-32 16 'Nil)))
 						(bw-section 7 (bw-32 2 (bw-exports))
 						(bw-section 9 (bw-32 1 (bw-32 0 `(Cons #x41 ,(bw-32 1 `(Cons 11 ,(bw-32 n (bw-numbers fs 3)))))))
-						(bw-section 10 (bw-32 n (bw-funcs fs)) 'Nil)))))))))))))))))))))
+						(bw-section 10 (bw-32 n (bw-funcs fs)) 'Nil))))))))))))))))))
+			# the octets, unless the module isn't valid, or there are too many for their number to have 32 bits
+			(define-fn (bw-file (m Nat) (fs (List WFunc))) (Option (List Nat))
+				(match (bw-valid m fs)
+					('False 'None)
+					('True (let ((o (bw-octets m fs))) (if (nat-lt (list-len o) #x100000000) `(Some ,o) 'None))))))))

@@ -38,18 +38,21 @@
 					,(bw-const32 0 (bw-low l `(wThen (wStore32 4)
 						,(bw-low h (bw-const32 0 (bw-const32 1 (bw-const32 8 `(wThen (wCall ,f)
 							,(bw-set32 x (bw-low x `(wThen wEqz32
-								(wIf ,(bw-const32 0 `(wThen (wLoad32 8) ,(bw-set32 x 'wEnd)))
-									,(bw-const 0 (bw-get x `(wThen wSub ,(bw-set x 'wEnd))))
+								(wIf (Cons (wConst32 0) (Cons (wLoad32 8) (Cons wExtend (Cons (wSet ,x) Nil))))
+									(Cons (wConst 0) (Cons (wGet ,x) (Cons wSub (Cons (wSet ,x) Nil))))
 									,k))))))))))))))))
-			# x := the address of n fresh octets, in whole pages, or -12, as Linux says that there is no memory
+			# x := the address of n fresh octets, in whole pages, or -12, as Linux says that there is no memory. The 1st `if` gives
+			# the number of the first page, or 2^32 - 1
 			(define-fn (bw-grow (n Nat) (x Nat) (k WCode)) WCode
-				(let ((no (bw-const #xFFFFFFFFFFFFFFF4 (bw-set x 'wEnd))))
-					(bw-get n (bw-const #x100000000 `(wThen wLtu
-						(wIf
-							,(bw-get n (bw-const 65535 `(wThen wAdd ,(bw-const 16 `(wThen wShr (wThen wWrap (wThen wGrow
-								,(bw-set32 x (bw-get x (bw-const #xFFFFFFFF `(wThen wLtu
-									(wIf ,(bw-get x (bw-const 16 `(wThen wShl ,(bw-set x 'wEnd)))) ,no wEnd))))))))))))
-							,no ,k))))))
+				(bw-get n (bw-const #x100000000 `(wThen wLtu
+					(wIf
+						(Cons (wGet ,n) (Cons (wConst 65535) (Cons wAdd (Cons (wConst 16) (Cons wShr (Cons wWrap (Cons wGrow
+							(Cons wExtend (Cons (wSet ,x) Nil)))))))))
+						(Cons (wConst #xFFFFFFFF) (Cons (wSet ,x) Nil))
+						,(bw-get x (bw-const #xFFFFFFFF `(wThen wLtu
+							(wIf (Cons (wGet ,x) (Cons (wConst 16) (Cons wShl (Cons (wSet ,x) Nil))))
+								(Cons (wConst #xFFFFFFFFFFFFFFF4) (Cons (wSet ,x) Nil))
+								,k)))))))))
 			# `bLet x F`, or `bDo F`
 			(define-fn (bw-op (x Nat) (f BOp) (k WCode)) WCode
 				(match f
@@ -80,10 +83,10 @@
 				(match t
 					(('bLet x f k) (bw-op x f (bw-body k)))
 					(('bDo g m) (bw-op 0 g (bw-body m)))
-					(('bBranch c u v) (bw-low c `(wIf ,(bw-body u) ,(bw-body v) wEnd)))
+					(('bBranch c u v) (bw-low c `(wFork ,(bw-body u) ,(bw-body v))))
 					(('bJump l xs) (bw-args xs `(wThen (wTail ,(nat-add 5 l)) wEnd)))
 					(('bJumpInd v ys) (bw-args ys (bw-low v `(wThen (wTailInd ,(nat-inc (list-len ys))) wEnd))))
-					(('bExit z) (bw-get z (bw-const 126 `(wThen wLtu (wIf ,(bw-low z '(wThen (wCall 2) wEnd)) (wThen (wTail 4) wEnd) wEnd)))))))
+					(('bExit z) (bw-get z (bw-const 126 `(wThen wLtu (wFork ,(bw-low z '(wThen (wCall 2) wEnd)) (wThen (wTail 4) wEnd))))))))
 			(define-fn (bw-blocks (bs (List BBlock))) (List WFunc)
 				(match bs ('Nil 'Nil) (('Cons ('bBlock ts t) r) `(Cons (wFunc ,(nat-inc (list-len ts)) ,(bw-body t)) ,(bw-blocks r)))))
 			# `_start` enters block 0, `hang` calls itself

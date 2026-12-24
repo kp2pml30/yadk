@@ -16,8 +16,8 @@
 					'wAdd 'wSub 'wShl 'wShr 'wEq 'wLtu 'wEqz32 'wWrap 'wExtend
 					'wLoad 'wLoad8 'wStore 'wStore8 ('wLoad32 Nat) ('wStore32 Nat) 'wGrow
 					('wCall Nat) ('wTail Nat) ('wTailInd Nat)))
-			# up to an `end`; an `if` without a type, its 2 arms and what is behind it
-			(define-type WCode (or 'wEnd ('wThen WIns WCode) ('wIf WCode WCode WCode)))
+			# up to an `end`; an `if` without a type, its 2 arms and what is behind it; an `if` at the end
+			(define-type WCode (or 'wEnd ('wThen WIns WCode) ('wIf (List WIns) (List WIns) WCode) ('wFork WCode WCode)))
 			# n parameters, each an i64; the other locals up to 4096 are too
 			(define-type WFunc (or ('wFunc Nat WCode)))
 
@@ -32,9 +32,11 @@
 						(match l
 							('Nil 'wNo)
 							(('Cons u r) (match t ('w32 (match u ('w32 `(wIs ,r)) ('w64 'wNo))) ('w64 (match u ('w64 `(wIs ,r)) ('w32 'wNo)))))))))
-			(define-fn (bw-push (t WTy) (s WStack)) WStack (match s ('wNo 'wNo) (('wIs l) `(wIs (Cons ,t ,l)))))
 			# `wNo` if B is 'False
 			(define-fn (bw-if (b Bool) (s WStack)) WStack (match b ('True s) ('False 'wNo)))
+			# no stack is higher than 4096
+			(define-fn (bw-push (t WTy) (s WStack)) WStack
+				(match s ('wNo 'wNo) (('wIs l) (bw-if (nat-lt (list-len l) 4096) `(wIs (Cons ,t ,l))))))
 			(define-fn (bw-below-32 (x Nat)) Bool (nat-lt x #x100000000))
 			# the stack after an instruction that goes on
 			(define-fn (bw-effect (i WIns) (s WStack)) WStack
@@ -79,9 +81,10 @@
 			# those of the functions FS from number l on
 			(define-fn (bw-arities (fs (List WFunc)) (l Nat) (m Arities)) Arities
 				(match fs ('Nil m) (('Cons ('wFunc n _) r) (bw-arities r (nat-inc l) (bw-put-arity m l (nat-inc n))))))
-			(define-fn (bw-64s (l (List WTy))) Nat
-				(match l ('Nil 0) (('Cons t r) (match t ('w64 (nat-inc (bw-64s r))) ('w32 0)))))
-			(define-fn (bw-has (s WStack) (n Nat)) Bool (match s ('wNo 'False) (('wIs l) (nat-le n (bw-64s l)))))
+			# whether S is n times i64
+			(define-fn (bw-all-64 (l (List WTy))) Bool
+				(match l ('Nil 'True) (('Cons t r) (match t ('w64 (bw-all-64 r)) ('w32 'False)))))
+			(define-fn (bw-has (s WStack) (n Nat)) Bool (match s ('wNo 'False) (('wIs l) (bool-and (nat-eq n (list-len l)) (bw-all-64 l)))))
 			# whether I ends a body with the stack S; no function has more than m parameters
 			(define-fn (bw-leaves (i WIns) (s WStack) (as Arities) (m Nat)) Bool
 				(match i
@@ -90,15 +93,19 @@
 					(_ 'False)))
 			(define-fn (bw-empty (s WStack)) Bool (match s ('wNo 'False) (('wIs l) (match l ('Nil 'True) (('Cons _ _) 'False)))))
 			(define-fn (bw-tail (i WIns)) Bool (match i ((or ('wTail _) ('wTailInd _)) 'True) (_ 'False)))
+			# whether IS go on and leave the stack empty, if it is S before them
+			(define-fn (bw-line (is (List WIns)) (s WStack)) Bool
+				(match is ('Nil (bw-empty s)) (('Cons i r) (bw-line r (bw-effect i s)))))
 			(define-fn (bw-ok (c WCode) (s WStack) (as Arities) (m Nat)) Bool
 				(match c
 					('wEnd (bw-empty s))
 					(('wThen i r)
 						(if (bw-tail i)
-							(match r ('wEnd (bw-leaves i s as m)) ((or ('wThen _ _) ('wIf _ _ _)) 'False))
+							(match r ('wEnd (bw-leaves i s as m)) (_ 'False))
 							(bw-ok r (bw-effect i s) as m)))
-					(('wIf a b k)
-						(if (bw-ok a '(wIs Nil) as m) (if (bw-ok b '(wIs Nil) as m) (bw-ok k (bw-pop 'w32 s) as m) 'False) 'False))))
+					(('wIf a b k) (if (bool-and (bw-line a '(wIs Nil)) (bw-line b '(wIs Nil))) (bw-ok k (bw-pop 'w32 s) as m) 'False))
+					(('wFork u v)
+						(if (bw-empty (bw-pop 'w32 s)) (if (bw-ok u '(wIs Nil) as m) (bw-ok v '(wIs Nil) as m) 'False) 'False))))
 			(define-fn (bw-all-ok (fs (List WFunc)) (as Arities) (m Nat)) Bool
 				(match fs
 					('Nil 'True)
