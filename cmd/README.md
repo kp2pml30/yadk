@@ -20,9 +20,9 @@ cmd/sxv.sh cat.sx cat.elf cat.run --says bootstrap/sx-compiler/top/cat-says
 `sxv-bootstrap.sh DIR [OLD] [--certify [TEXT [UNIT]]]` writes `compiler.sx`, the text of the compiler, and `compiler.elf`, which compiles that text to itself, octet for octet. There are 2 ways to the first ELF:
 
 - **From a certified ELF** `OLD`, in 1 minute and 1.4 GB. The text must still be SX as `OLD` reads it. The theorem `sxv_self_compiles` about `OLD` (`bootstrap/sx-compiler/top/self-says.mm0` of the commit that it is from) then says that what it wrote, after exit 0, does only what the program in the text allows, and `sxv_correct` says it of that program's own outputs. For the last certified ELF the first theorem is about `elf_traces`, the runs of an ELF of the old backend, and the second about `elf_regTraces` (`model/linux/regs.mm0`), which has more instructions: each covers the ELF that its own compiler makes
-- **From nothing**, without `OLD`, in 30 s: `ya-lisp` runs the source. No theorem is about that run, so the ELF needs a certificate: `--certify` proves the theorems about it, as below for a large program. Estimates, not measured as a whole: 4 to 5 h on 2 cores, about 3 h on 8, when no theorem is in the cache. The theorems took 9.1 GB at the peak and `mm0-c` 773 MB; the peak of the join is unknown
+- **From nothing**, without `OLD`, in 30 s: `ya-lisp` runs the source. No theorem is about that run, so the ELF needs a certificate: `--certify` proves the theorems about it, as below for a large program. That takes a night: 9 to 10 h with 3 threads, about 5 h of it in 1 thread, a final proof of about 1 GB, about 27,000 of the 65,536 places for names and at most 33,000 of the 65,536 of the heap in `mm0-c`. This is estimated from 2 programs, `cat` and the reader of the compiler: 10,689 octets of text to an ELF of 23,891 in 74 minutes and 2.3 GB, on a busy machine and with the theorems about the compiler itself in the cache. The compiler does 9 times as much work on its own text. The peak for that is unknown
 
-With a TEXT, `--certify` does the same for a program instead: `compiler.elf` compiles it to `program.elf`, which has to be the ELF of the theorems. A UNIT adds the theorems about what that program does, as `--says` of `sxv.sh`. `cmd/check.sh` does that for `cat`, with the theorems that the cache has, so that the way to a certificate stays tested. `YA_ELAB_CACHE` names another cache, and with an empty one everything is proved again: 31 minutes with 3 threads, 2.5 GB at the peak:
+With a TEXT, `--certify` does the same for a program instead: `compiler.elf` compiles it to `program.elf`, which has to be the ELF of the theorems. A UNIT adds the theorems about what that program does, as `--says` of `sxv.sh`. `cmd/check.sh` does that for `cat`, with the theorems that the cache has, so that the way to a certificate stays tested. `YA_ELAB_CACHE` names another cache, and with an empty one everything is proved again: 44 minutes with 3 threads on a busy machine, 2.6 GB at the peak:
 
 ```sh
 ya-elab -I elab -I . cmd/sxtext.scm cmd/sx/cat.scm cat cat.sx
@@ -59,7 +59,7 @@ yc.elf <example/yair/hello.yair >hello
 
 ## A large program
 
-A text of 6.6 KB takes about half an hour on 1 thread, one of 70 KB hours. Run such a compile as a service of its own, so that it outlives the terminal and running out of memory ends nothing else:
+A text of 10.7 KB takes about an hour with 3 threads, one of 90 KB a night. Run such a compile as a service of its own, so that it outlives the terminal and running out of memory ends nothing else:
 
 ```sh
 git worktree add --detach /var/tmp/big/tree && cd /var/tmp/big/tree
@@ -81,5 +81,5 @@ systemd-run --user --unit=sxv-big --collect -p MemoryMax=16G -p MemorySwapMax=0 
 
 ## Limits
 
-- `mm0-c` holds the names of 65,536 terms, a file of 4 GB and a joined `.mm0` of 512 MB
+- `mm0-c` has 65,536 places for the names of the terms in the joined `.mm0`, several for each name, and takes a file of 4 GB and a joined `.mm0` of 512 MB
 - 1 statement of a `.mm0`, and the generated proof program, have at most 16 MB
