@@ -138,6 +138,19 @@
 		(theorem F ljWithinBoth ((U V D N class) (bound b w set)) #"lpc_within U D N /\ lpc_within V D N -> lpc_within (lt_both U V) D N"
 			'(!! iald b (!! iald w (Lsyl (bi2i (imeq1i (lnBothAt (xSetP xSetS xSetS)))) (eord (Lsyl ljWithinAt anl) (Lsyl ljWithinAt anr))))))
 
+		# a code of 2 parts, D from N on and E from O on
+		(def F local ljSplit ((C J D N E O class)) wff #"(ljSub D N C J /\ ljSub E O C J) /\ ljApart D N E O")
+		(theorem F ljTwoWithin ((U V C J D N E O class) (bound b w set))
+			#"ljSplit C J D N E O /\ (lpc_within U D N /\ lpc_within V E O) -> lpc_within (lt_both U V) C J"
+			`(Lsyl (!! ljWithinBoth b w)
+				(iand (Lsyl (!! ljWithinSub b w) (iand ,(fst 'anr) ,(fst (fst 'anl)))) (Lsyl (!! ljWithinSub b w) (iand ,(snd 'anr) ,(snd (fst 'anl)))))))
+		(theorem F ljTwoAgrees ((M U V C J D N E O class) (bound b w set))
+			#"(ljSplit C J D N E O /\ (lpc_within U D N /\ lpc_within V E O)) /\ lpc_agrees M (lt_both U V) C J -> lpc_agrees M U D N /\ lpc_agrees M V E O"
+			(let ((part (λ (sub other) `(Lsyl (!! ljAgreesTrans b w) (iand (Lsyl (!! ljAgreesSub b w) (iand anr ,(sub (fst 'anl)))) ,other)))))
+				`(iand
+					,(part (λ (p) (fst (fst p))) `(Lsyl (!! ljAgreesLeft b w) (iand ,(snd (snd 'anl)) ,(snd (fst 'anl)))))
+					,(part (λ (p) (snd (fst p))) `(Lsyl (!! ljAgreesRight b w) (iand ,(fst (snd 'anl)) (Lsyl (!! ljApartSwap b) ,(snd (fst 'anl)))))))))
+
 		# -- The body X of the block B, and 1 lambda more
 		(def F local ljBody ((P M B X class) (dummy n q e s j set)) wff
 			#"E. n E. q E. e E. s E. j ((X = lpr_lambda n q e s /\ lpg_arity q n) /\ (pr B (pr lpd_body j) e. P /\ lpg_expr P M e (lpr_args q s) mz u1 u2 j))")

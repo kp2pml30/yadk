@@ -20,12 +20,18 @@
 		(define fields '(scope g k f n))
 
 		# -- A code has its types
-		(theorem F lcoTypes ((M D S G K F N T B class))
-			#"(lpcTyped D S G K F N /\ sx_isLMode M) /\ lps_code M D S G K F N = sx_lCode T B -> sx_isLTerm T /\ sx_isList sxt_LBlock B"
+		(define (types-by lemma)
 			(let* ((code (apply mp* (ilist 'lps_codeTy (snd 'anl) (map (λ (x) (field x (fst 'anl))) (cons 'datum fields)))))
-					(parts `(Lsyl lpvCode (iand ,code ,(tr '(Lsyl sx_headEq anr) '(La1i sx_headNode)))))
+					(parts `(Lsyl ,lemma (iand ,code ,(tr '(Lsyl sx_headEq anr) '(La1i sx_headNode)))))
 					(as (λ (eq node p) `(mpbid (Lsyl sx_indCong ,(tr `(Lsyl ,eq anr) `(La1i ,node))) ,p))))
 				`(iand ,(as 'sxx_arg1Eq 'sx_arg1Node (fst (snd parts))) ,(as 'sxx_arg2Eq 'sx_arg2Node (snd (snd parts))))))
+		(theorem F lcoTypes ((M D S G K F N T B class))
+			#"(lpcTyped D S G K F N /\ sx_isLMode M) /\ lps_code M D S G K F N = sx_lCode T B -> sx_isLTerm T /\ sx_isList sxt_LBlock B" (types-by 'lpvCode))
+		(theorem F lcoLamTypes ((M D S G K F N T B class))
+			#"(lpcTyped D S G K F N /\ sx_isLMode M) /\ lps_code M D S G K F N = sx_lLams T B -> sx_isList sxt_LLam T /\ sx_isList sxt_LBlock B" (types-by 'lpvLams))
+		(theorem F lcoNames ((D L class)) #"sx_isLDatum D /\ lps_names D sx_Nil = sx_Some L -> sx_isList (sxt_Option (sxt_List sxt_Nat)) L"
+			(let ((some `(Lsyl lpvSome (iand ,(mp* 'lps_namesTy 'anl '(La1i sx_isList_Nil)) ,(tr '(Lsyl sx_headEq anr) '(La1i sx_headNode))))))
+				`(mpbid (Lsyl sx_indCong ,(tr '(Lsyl sxx_arg1Eq anr) '(La1i sx_arg1Node))) (Lsyl sx_isList_elE ,(snd some)))))
 		(define way #"lpcTyped D S G K F N /\ (lpc_good D /\ ")
 		(def F local lcoAt ((D S G K F N T B class) (dummy l h set)) wff
 			(flat #"lpn_isScope S /\ ((sx_isNat G /\ sx_isNat K) /\ (sx_isNat F /\ sx_isNat N)) ->
@@ -48,9 +54,32 @@
 			`(Lmpd (iand ,(field 'scope 'anl) ,(snd 'anl))
 				(Lsyl lcoGood (iand ,(fst 'anr)
 					,(foldr (λ (x r) `(iand (Lsyl sx_indSet ,(field x 'anl)) ,r)) `(iand (Lsyl sx_indSet ,(fst p)) (Lsyl sx_indSet ,(snd p))) fields)))))
-		(define (typed-by mode) `(Lsyl lcoTypes (iand (iand anl ,mode) ,(snd 'anr))))
+		(define (typed-by lemma mode code) `(Lsyl ,lemma (iand (iand anl ,mode) ,code)))
 		(theorem F lcoExpr ((D S G K F N T B class)) (str way #"lps_code sx_lmExpr D S G K F N = sx_lCode T B) -> lpc_expr D S G K F N T B")
-			(with-dummies (l1 h1) `(Lmpd ,(snd 'anr) ,(fst (fst (good (typed-by '(La1i sx_isLMode_lmExpr))))))))
+			(with-dummies (l1 h1) `(Lmpd ,(snd 'anr) ,(fst (fst (good (typed-by 'lcoTypes '(La1i sx_isLMode_lmExpr) (snd 'anr))))))))
+		(def F local lcoRestWay ((D S G K F N T B L class)) wff
+			#"sx_isList sxt_Nat L /\ lps_code (sx_lmRest L) D S G K F N = sx_lCode T B -> lpc_rest L D S G K F N T B")
+		(def F local lcoRestWays ((D S G K F N T B class) (dummy l set)) wff #"A. l lcoRestWay D S G K F N T B l")
+		(theorem F lcoRestWayC ((D S G K F N T B L H class)) #"L = H -> (lcoRestWay D S G K F N T B L <-> lcoRestWay D S G K F N T B H)" (proof (by congr)))
+		(theorem F lcoRestWaysAt ((D S G K F N T B class) (l set)) #"lcoRestWays D S G K F N T B -> lcoRestWay D S G K F N T B l" (use-all '(l1) '(l) 'lcoRestWayC))
+		(theorem F lcoRest ((D S G K F N T B L class))
+			(str way #"(sx_isList sxt_Nat L /\ lps_code (sx_lmRest L) D S G K F N = sx_lCode T B)) -> lpc_rest L D S G K F N T B")
+			(with-dummies (h1)
+				(let ((l (fst (snd 'anr))))
+					`(Lmpd ,(snd 'anr) (!! opsUse l2 (Lsyl sx_indSet ,l)
+						(mpbid (Lsyl lcoRestWayC anr)
+							(Lsyl lcoRestWaysAt (Lsyl ,(snd (fst (good (typed-by 'lcoTypes (mp* 'sx_isLMode_lmRest l) (snd (snd 'anr)))))) anl))))))))
+		(def F local lcoGroupWay ((D S G K F N T B H class)) wff
+			#"lps_names (lps_firsts D) sx_Nil = sx_Some H /\ lps_code sx_lmGroup D S G K F N = sx_lLams T B -> lpc_group H D S N T B")
+		(def F local lcoGroupWays ((D S G K F N T B class) (dummy h set)) wff #"A. h lcoGroupWay D S G K F N T B h")
+		(theorem F lcoGroupWayC ((D S G K F N T B L H class)) #"L = H -> (lcoGroupWay D S G K F N T B L <-> lcoGroupWay D S G K F N T B H)" (proof (by congr)))
+		(theorem F lcoGroupWaysAt ((D S G K F N T B class) (h set)) #"lcoGroupWays D S G K F N T B -> lcoGroupWay D S G K F N T B h" (use-all '(h1) '(h) 'lcoGroupWayC))
+		(theorem F lcoGroup ((D S G K F N T B H class))
+			(str way #"(lps_names (lps_firsts D) sx_Nil = sx_Some H /\ lps_code sx_lmGroup D S G K F N = sx_lLams T B)) -> lpc_group H D S N T B")
+			(with-dummies (l1)
+				`(Lmpd ,(snd 'anr) (!! opsUse h2 (Lsyl sx_indSet (Lsyl lcoNames (iand (Lsyl lps_firstsTy ,(field 'datum 'anl)) ,(fst (snd 'anr)))))
+					(mpbid (Lsyl lcoGroupWayC anr)
+						(Lsyl lcoGroupWaysAt (Lsyl ,(snd (snd (good (typed-by 'lcoLamTypes '(La1i sx_isLMode_lmGroup) (snd (snd 'anr)))))) anl)))))))
 
 		# -- An expression
 		(def F local lcoMeans ((D S E class) (dummy c set)) wff #"A. c (lpn_binds S c -> lt_expr c (lpd_datum D) E)")
@@ -79,6 +108,26 @@
 		(theorem F lcoExprBack ((D S G K F N T B class) (bound e set)) #"E. e lcoExprOf D S G K F N T B e -> lpc_expr D S G K F N T B" 'Lid)
 		(theorem F lcoExprIn ((D S G K F N T B E class) (he #"xSet E")) #"lcoExprOf D S G K F N T B E -> lpc_expr D S G K F N T B"
 			`(!! opsUse e1 (La1i he) (Lsyl (!! lcoExprBack e1) ,(ex '(e1) '(mpbird (Lsyl lcoExprOfC anr) anl)))))
+
+		# -- A group
+		(def F local lcoNamed ((D S R class) (dummy c set)) wff #"A. c (lpn_binds S c -> sx_ind lt_exprRule (lt_isR c (lpd_datum D) R))")
+		(def F local lcoNamedOne ((D S R C class)) wff #"lpn_binds S C -> sx_ind lt_exprRule (lt_isR C (lpd_datum D) R)")
+		(theorem F lcoNamedC ((D S R A B class)) #"A = B -> (lcoNamedOne D S R A <-> lcoNamedOne D S R B)" (proof (by congr)))
+		(theorem F lcoNamedSet ((D S R class) (c set)) #"lcoNamed D S R -> lcoNamedOne D S R c" (use-all '(c1) '(c) 'lcoNamedC))
+		(theorem F lcoNamedAt ((D S R C class) (hc #"xSet C")) #"lcoNamed D S R /\ lpn_binds S C -> sx_ind lt_exprRule (lt_isR C (lpd_datum D) R)"
+			`(Lmpd anr (!! opsUse c1 (La1i hc) (mpbid (Lsyl lcoNamedC anr) (Lsyl lcoNamedSet ,(fst 'anl))))))
+		(def F local lcoHas ((U H D N L R Z class) (dummy m set)) wff #"A. m (lpc_agrees m U D N -> lpn_group m H (lpd_lams L) R Z)")
+		(def F local lcoLams ((U D S N B Z class) (dummy m p set)) wff #"A. m A. p (lpc_here p m U D N B S Z -> lpc_lambdas p m U)")
+		(def F local lcoGroupWith ((U H D S N L B R Z class)) wff #"(lpc_within U D N /\ lcoHas U H D N L R Z) /\ lcoLams U D S N B Z")
+		(def F local lcoGroupDoes ((H D S N L B R Z class) (dummy u set)) wff #"E. u lcoGroupWith u H D S N L B R Z")
+		(def F local lcoGroupAll ((H D S N L B R class) (dummy z set)) wff #"A. z lcoGroupDoes H D S N L B R z")
+		(theorem F lcoHasAt ((U H D N L R Z class) (bound m set)) #"lcoHas U H D N L R Z -> lpc_agrees m U D N -> lpn_group m H (lpd_lams L) R Z" '(!! eal m))
+		(theorem F lcoLamsAt ((U D S N B Z class) (bound m p set)) #"lcoLams U D S N B Z -> lpc_here p m U D N B S Z -> lpc_lambdas p m U" '(Lsyl (!! eal p) (!! eal m)))
+		(theorem F lcoGroupDoesC ((H D S N L B R Z Y class)) #"Z = Y -> (lcoGroupDoes H D S N L B R Z <-> lcoGroupDoes H D S N L B R Y)" (proof (by congr)))
+		(theorem F lcoGroupAllSet ((H D S N L B R class) (z set)) #"lcoGroupAll H D S N L B R -> lcoGroupDoes H D S N L B R z" (use-all '(z1) '(z) 'lcoGroupDoesC))
+		(theorem F lcoGroupAllAt ((H D S N L B R Z class) (hz #"xSet Z")) #"lcoGroupAll H D S N L B R -> lcoGroupDoes H D S N L B R Z"
+			'(!! opsUse z1 (La1i hz) (mpbid (Lsyl lcoGroupDoesC anr) (Lsyl lcoGroupAllSet anl))))
+		(theorem F lcoGroupOut ((H D S N L B class) (bound t set)) #"lpc_group H D S N L B -> E. t ((lcoNamed D S t /\ lpn_keys H t) /\ lcoGroupAll H D S N L B t)" 'Lid)
 
 		# -- The parameters of a lambda
 		(def F local lcoBind ((L T S C class)) wff #"lpn_binds S C -> lpn_binds (sx_Cons L S) (lt_both C T)")
