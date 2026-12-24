@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# When a run sweeps the cache: 16 runs and 10 minutes after the last sweep that ended, at once for a new limit or a full disk, never
-# beside another; and what it keeps
+# When a run sweeps the cache: 16 runs and 10 minutes after the last sweep that ended, 1 minute on a full disk, at once for a new limit,
+# never beside another; and what it keeps
 set -euo pipefail
 
 lisp=$(realpath "${1:-$(command -v ya-lisp)}")
@@ -109,13 +109,24 @@ if unshare -rm true 2>/dev/null; then
 	printf '(import (owl toplevel) (t x))\n(define (main sys) x)\n' >store.scm
 	YA_LISP_CACHE=$scratch/small/cache YA_LISP_CACHE_MIB=1 unshare -rm bash -euo pipefail -c '
 		mount -t tmpfs -o size=8m none small
-		entry=small/$2
+		entry=small/$2 state=small/cache/lisp/library/.sweep-count
+		age() { printf "\0\0\0\0\0\0\0\0" | dd of=$state bs=1 seek=16 conv=notrunc status=none; }
 		mkdir -p "${entry%/*}"
 		"$1" main.scm
+		head -c 20M /dev/zero >small/other 2>/dev/null || true
+		age
+		for _ in {1..5}; do "$1" store.scm; done
+		runs=$(($(od -An -t u8 -j 8 -N 8 $state)))
+		((runs == 4)) || { echo "full disk, nothing to free: $runs of 5 runs after the last sweep, not 4" >&2; exit 1; }
+		rm small/other
+
 		head -c 20M /dev/zero >"$entry" 2>/dev/null || true
 		touch -d "2 days ago" "$entry"
 		"$1" main.scm
 		[[ -e $entry ]] || { echo "full disk: a sweep with nothing to write" >&2; exit 1; }
+		"$1" store.scm
+		[[ -e $entry ]] || { echo "full disk: a sweep right after another" >&2; exit 1; }
+		age
 		"$1" store.scm
 		[[ ! -e $entry ]] || { echo "full disk: no sweep" >&2; exit 1; }
 		"$1" store.scm

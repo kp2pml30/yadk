@@ -71,10 +71,10 @@ static int cache_oldest(const void *a, const void *b) {
    return (x.tv_nsec > y.tv_nsec) - (x.tv_nsec < y.tv_nsec);
 }
 /* Each collector's first namespace owns its state: budget, runs since the last sweep, when that ended, 0 for one that did not.
-   A sweep is due 16 runs and 10 minutes after it, but at once for a new budget, no state or a full disk. It holds a lock on root
-   until that is closed; beside it none is due. *mark is the file of the state, for cache_swept. */
+   A sweep is due 16 runs and 10 minutes after it, 1 minute on a full disk, and at once for a new budget or no state. It holds a
+   lock on root until that is closed; beside it none is due. *mark is the file of the state, for cache_swept. */
 static int cache_sweep_due(int root, uint64_t limit, int *mark) {
-   uint64_t state[3] = {0}, now = time(NULL);
+   uint64_t state[3] = {0};
    int fd = openat(root, ".sweep-count", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK, 0600);
    if (fd < 0) return 1;
    struct stat st;
@@ -82,8 +82,10 @@ static int cache_sweep_due(int root, uint64_t limit, int *mark) {
    if (flock(fd, LOCK_EX)) { close(fd); return 1; }
    /* 2 words are enough: a ya-lisp that keeps no time may share the file */
    int same = pread(fd, state, sizeof state, 0) >= (ssize_t)(2 * sizeof *state) && state[0] == limit;
+   /* a clock set back makes this huge */
+   uint64_t age = time(NULL) - state[2];
    state[1]++;
-   int due = !same || disk_full || (state[1] >= 16 && (now < state[2] || now - state[2] >= 600));
+   int due = !same || (disk_full && age >= 60) || (state[1] >= 16 && age >= 600);
    if (due && flock(root, LOCK_EX | LOCK_NB) && errno == EWOULDBLOCK) { close(fd); return 0; }
    state[0] = limit;
    if (due) state[1] = state[2] = 0;
