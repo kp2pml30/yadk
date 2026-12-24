@@ -1,0 +1,10 @@
+(define-library (example link claims)
+	(import (owl toplevel)
+		(core file)
+		(prefix (only (example link choice) F) example/link/choice:)
+		(prefix (only (example link fixed) F) example/link/fixed:))
+	(export F)
+	(begin
+		(define F (unit "example/link/claims"))
+		(import-unit F example/link/choice:F)
+		(import-unit F example/link/fixed:F)))

@@ -1,0 +1,25 @@
+import "halts.mm0";
+import "under.mm0";
+--| Both histories get the same event
+def yl_both (.x .y .k .l .e: set): class = $ relationClass x y (E. k E. l E. e (x = pr k l /\ y = pr (pr e k) (pr e l))) $;
+--| `G` holds what a run of one machine may assume while a run of another does so with `H`: from any history `l0` of the 2nd, some pair
+--| of `K` is one to start the 1st with, and `D` says how the 2 histories grow
+def yl_base (K G D H: class) (.l0 .v .u0 .x .w .u .l: set): wff = $ A. l0 E. v E. u0 (pr v u0 e. K /\
+  A. x A. w A. u A. l (((x = pr u0 l0 /\ io_chain x D w) /\ w = pr u l) /\ l ec. H -> u ec. G)) $;
+--| Nothing is assumed
+theorem yl_baseAll (K D H: class) {l: set}: $ pr mz mz e. K -> yl_base K {l | T.} D H $;
+--| `P2`, a part of `A`, still returns when `B`, which does too, is linked below it
+theorem yl_returnsBelow (A B P2 N1 Q1 R1 C1 N X Q R C M Y O S G G2 H: class) {b s c: set}
+  (names: $ yl_names A B N X Q R M Y O S $)
+  (only: $ A. b (yl_has B b -> E. s E. c pr b (pr s c) e. N) $)
+  (plain: $ yl_plain P2 $)
+  (own1: $ yl_ownEvents Q1 R1 (yl_or Q O) (yl_or R S) $)
+  (own2: $ yl_ownEvents Q R O S $)
+  (does1: $ yl_does (yl_up A N M) (yl_upStep A N X Q R M Y O S) P2 N1 Q1 R1 (yl_cause Q1 R1 C1) $)
+  (does2: $ yl_does (yl_lo A B M) (yl_loStep A B M Y O S) B N Q R (yl_cause Q R C) $)
+  (returns1: $ yl_returns (yl_up A N M) (yl_upStep A N X Q R M Y O S) P2 N1 Q1 R1 (yl_cause Q1 R1 C1) G $)
+  (returns2: $ yl_returns (yl_lo A B M) (yl_loStep A B M Y O S) B N Q R (yl_cause Q R C) G2 $)
+  (base1: $ yl_base (yl_cause Q1 R1 C1) G (yl_causeEdge Q R C) H $)
+  (base2: $ yl_base (yl_cause Q R C) G2 yl_both H $)
+  (early: $ yl_early H $):
+  $ yl_returns (yl_lo A B M) (yl_loStep A B M Y O S) P2 N1 Q1 R1 (yl_cause Q1 R1 (yl_via C1 Q R C)) H $;

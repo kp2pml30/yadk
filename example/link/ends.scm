@@ -6,7 +6,7 @@
 		(only (model yair link tac) el el-and leaf)
 		(only (model yair link step) V vars inj iands state-eq)
 		(prefix (only (example link rules) F) example/link/rules:))
-	(export F)
+	(export F answer-proof)
 	(begin
 		(define F (unit "example/link/ends"))
 		(import-unit F example/link/rules:F)
@@ -48,12 +48,8 @@
 												(mEqTrd ,(fst (at 2 1)) (Lsyl xEq2 ,(split (snd (snd (at 2 1))) (snd 'anr) `(sylc absurd ,(fst 'anr) ,(fst (at 2 1)))))))))
 									,(case-ex '(d) `(Lsyl ylInNone ,(fst 'anr))))))))))))))
 
-		(theorem F pub lk_answer ((Q wff) (P N X Q1 S R K V H G2 E F B D A W class) (c h m g l set) (hF #"xSet F") (hB #"xSet B") (hD #"xSet D") (hA #"xSet A")
-				(sE #"Q -> xSet E") (ok #"Q -> yb_argsOk G2 A") (ar #"Q -> yb_args G2 A = E")
-				(to #"Q -> skv_is G2 D W") (is #"Q -> skv_is g B W") (ready #"Q -> yl_ready (yl_open P N) R c (pr h m) g")
-				(row #"Q -> pr c (pr (yl_at h m g) (pr F (pr B (yl_at H m E)))) e. R") (k1 #"Q -> pr V l e. K") (k2 #"Q -> pr (pr F V) l e. K"))
-			#"Q -> skr_run lk_one mz (yl_open P N) (lk_at (yl_step P N X Q1 S) K (yl_answers (yl_open P N) R K c h m g V) V l) H m G2 (yb_jumpInd D A) mz"
-			(let ((q '(Lsyl anl anl)) (sets '(Lsyl anr anl)))
+		(define (answer-proof by)
+			(by (let ((q '(Lsyl anl anl)) (sets '(Lsyl anr anl)))
 				`(!! lk_stops x ,(pS (num 9) 'hD 'hA)
 					,(with-sets `((i ,(pth sets 'anl 'anl)) (g2 ,(pth sets 'anr)) (n (Lsyl sE ,q)) (f (La1i hF)) (k (La1i hB)) (d (La1i hD)) (a (La1i hA)) (w (Lsyl (Lsyl skv_set to) ,q)))
 						(λ (d lf rl eq)
@@ -63,5 +59,11 @@
 											(iand ,(rl '(skv_is g2 d w) (kn 'to)) ,(rl '(skv_is g k w) (kn 'is))))
 										(iand ,(rl '(wcel (pr c (pr (yl_at h m g) (pr f (pr k (yl_at i m n))))) R) (kn 'row)) ,(kn 'ready)))
 									(iand (iand ,(kn 'k1) ,(rl '(wcel (pr (pr f V) l) K) (kn 'k2)))
-										(mEqTrd ,(snd (up d)) (Lsyl xEq1 ,(eq '(yo_state i m g2 (yb_jumpInd d a))))))))))))))
+										(mEqTrd ,(snd (up d)) (Lsyl xEq1 ,(eq '(yo_state i m g2 (yb_jumpInd d a)))))))))))))))
+		(theorem F pub lk_answer ((Q wff) (P N X Q1 S R K V H G2 E F B D A W class) (c h m g l set) (hF #"xSet F") (hB #"xSet B") (hD #"xSet D") (hA #"xSet A")
+				(sE #"Q -> xSet E") (ok #"Q -> yb_argsOk G2 A") (ar #"Q -> yb_args G2 A = E")
+				(to #"Q -> skv_is G2 D W") (is #"Q -> skv_is g B W") (ready #"Q -> yl_ready (yl_open P N) R c (pr h m) g")
+				(row #"Q -> pr c (pr (yl_at h m g) (pr F (pr B (yl_at H m E)))) e. R") (k1 #"Q -> pr V l e. K") (k2 #"Q -> pr (pr F V) l e. K"))
+			#"Q -> skr_run lk_one mz (yl_open P N) (lk_at (yl_step P N X Q1 S) K (yl_answers (yl_open P N) R K c h m g V) V l) H m G2 (yb_jumpInd D A) mz"
+			(answer-proof (λ (p) p)))
 ))

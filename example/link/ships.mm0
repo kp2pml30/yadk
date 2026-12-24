@@ -1,0 +1,14 @@
+import "forward.mm0";
+import "../../model/yair/link/below.mm0";
+--| A client linked with the library, and the 2 then with `acc`
+theorem tw_links (P1: class) (fits: $ yl_fits P1 (yl_or tw_prog ac_prog) tw_N mz $) (plain: $ yl_plain P1 $):
+  $ yl_links P1 tw_prog tw_N mz (tw_Q ac_J) (tw_R ac_J ac_F) (tw_C ac_J ac_F) ac_N mz (ac_Q ac_J) (ac_R ac_J ac_F) $;
+theorem tw_accLinks (P1: class) (fits: $ yl_fits P1 (yl_or tw_prog ac_prog) tw_N mz $) (plain: $ yl_plain P1 $):
+  $ yl_links (yl_or P1 tw_prog) ac_prog ac_N mz (ac_Q ac_J) (ac_R ac_J ac_F) mz mz mz mz mz $;
+--| The other way: linked with `acc` first, the library implements its interface for any client that fits, and nothing of `acc` stays
+--| open. The client uses no name of either
+theorem tw_ships (P1: class) (fits: $ yl_fits P1 (yl_or tw_prog ac_prog) tw_N mz $) (plain: $ yl_plain P1 $):
+  $ yl_links P1 (yl_or tw_prog ac_prog) tw_N mz (tw_Q ac_J) (tw_R ac_J ac_F)
+    (yl_via (tw_C ac_J ac_F) (ac_Q ac_J) (ac_R ac_J ac_F) mz) mz mz mz mz $;
+--| It causes nothing: what the library causes is of `acc`, which is linked
+theorem tw_quiet (J F: class) (f e: set): $ ~ pr f e e. yl_via (tw_C J F) (ac_Q J) (ac_R J F) mz $;

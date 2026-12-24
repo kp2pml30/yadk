@@ -1,0 +1,19 @@
+{
+	"spec": [
+		[
+			"choice-is-deterministic",
+			"theorem ma_notOnce: $ ~ yl_once",
+			"theorem ma_notOnce: $ yl_once"
+		],
+		[
+			"any-program-is-deterministic",
+			"theorem fx_once: $ yl_once (yo_traces (yl_or fc_prog fx_prog)) yl_alike $;",
+			"theorem fx_once: $ yl_once (yo_traces (yl_or ma_prog ac_prog)) yl_alike $;"
+		],
+		[
+			"answers-are-free",
+			"(exact: $ yl_exact Q1 R1 A $) (once",
+			"(once"
+		]
+	]
+}

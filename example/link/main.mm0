@@ -20,3 +20,5 @@ def ma_prog: class = $ yb_set (yb_set (yb_set (yb_set (yb_set (yb_set (yb_set mz
 theorem ma_safe (J F: class) (laws: $ ac_laws J F $): $ yl_safe (yl_start ma_prog ac_N) (yl_step ma_prog ac_N mz (ac_Q J) (ac_R J F)) $;
 theorem ma_exits (J F: class) (h e c: set) (laws: $ ac_laws J F $):
   $ h ec. yl_traces ma_prog ac_N mz (ac_Q J) (ac_R J F) /\ (io_has h e /\ e = linux_amd64_exitEvent c) -> c = Tb1 u1 \/ c = u1 $;
+--| It comes to its end if each call does, whatever is assumed of the outside
+theorem ma_halts (J F H: class) (laws: $ ac_laws J F $): $ yl_halts (yl_start ma_prog ac_N) (yl_step ma_prog ac_N mz (ac_Q J) (ac_R J F)) H $;

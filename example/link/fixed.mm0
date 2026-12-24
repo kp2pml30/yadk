@@ -1,0 +1,22 @@
+import "layers.mm0";
+import "live.mm0";
+import "../../model/yair/link/once.mm0";
+--| A library whose contract fixes its answer: the name 1 gives 7 to the code value `k`. The client exits with what it gets. That the
+--| client is deterministic with the interface alone is enough for the linked program
+def fx_c: class = $ pr (Tb1 u8) mz $;
+def fx_e: class = $ pr (Tb1 u8) (Tb1 (Tb1 u1)) $;
+def fx_tOk: class = $ sxd_from1 (sxd_cons (yb_bv u40) mz) $;
+def fx_tAsk: class = $ sxd_from1 (sxd_cons (yb_code fx_tOk) mz) $;
+def fx_v: class = $ sxd_from1 (sxd_cons (pr (yb_bv u40) (Tb1 (Tb1 u1))) mz) $;
+def fx_N (.w: set): class = $ {w | w = pr u1 (pr fx_tAsk fx_c)} $;
+def fx_R (.w .h .m .g: set): class = $ {w | E. h E. m E. g w = pr fx_c (pr (yl_at h m g) (pr fx_e (pr u1 (yl_at h m fx_v))))} $;
+def fx_body: class = $ yb_let u2 (yb_const u40 (Tb1 (Tb1 u1))) (yb_jumpInd u1 (sxd_from1 (sxd_cons u2 mz))) $;
+def fx_prog: class = $ yb_set mz u1 (pr fx_tAsk fx_body) $;
+def fc_0: class = $ yb_let u1 (yb_addr u2) (yb_jump u1 (sxd_from1 (sxd_cons u1 mz))) $;
+def fc_prog: class = $ yb_set (yb_set mz mz (pr mz fc_0)) u2 (pr fx_tOk (linux_amd64_exit u1)) $;
+theorem fx_links: $ yl_links fc_prog fx_prog fx_N mz (nv_Q fx_c) fx_R mz mz mz mz mz $;
+theorem fc_safe: $ yl_safe (yl_start fc_prog fx_N) (yl_step fc_prog fx_N mz (nv_Q fx_c) fx_R) $;
+theorem fc_once: $ yl_once (yl_traces fc_prog fx_N mz (nv_Q fx_c) fx_R) yl_alike $;
+theorem fx_once: $ yl_once (yo_traces (yl_or fc_prog fx_prog)) yl_alike $;
+--| It does not stop early: the exit with 7 happens
+theorem fx_ends: $ lv_ends (yl_or fc_prog fx_prog) (Tb1 (Tb1 u1)) $;

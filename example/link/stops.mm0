@@ -1,0 +1,17 @@
+import "ask.mm0";
+import "../../model/yair/link/halts.mm0";
+--| No run of `T` from `Y`, a state with its history, goes on forever without coming to `Z`
+def en_ends (T Z Y: class) (.x: set): wff = $ A. x (x = Y -> ~ run_endless (yl_off (run_step T) Z) x) $;
+--| `yl_until`, and the run comes to its end or to `Z`
+def en_until (T K Z V Y: class): wff = $ yl_until T K Z V Y /\ en_ends T Z Y $;
+--| `skr_run` up to where `en_until` is known: from the store `H`, the memory `M` and the environment `G` through the body `J`
+def en_run (P N X Q R K Z V L H M G J: class): wff = $
+  skr_run lk_one mz (yl_open P N) (lk_at (yl_step P N X Q R) K Z V L) H M G J mz /\
+  ((xSet H /\ xSet M) /\ (xSet G /\ xSet L) -> en_ends (yl_step P N X Q R) Z (pr (yo_state H M G J) L)) $;
+--| A state may take 1 step at a time, if it is defined
+theorem en_step (G: wff) (T K Z V: class) (s l x: set) {p e r k: set}
+  (some: $ G -> E. p pr s p e. T $) (hist: $ G -> pr V l e. K /\ x = pr s l $)
+  (all: $ (G /\ pr s (pr e r) e. T) /\ (e = mz /\ k = l \/ ~ e = mz /\ k = pr e l) -> en_until T K Z V (pr r k) $):
+  $ G -> en_until T K Z V x $;
+--| What is to be shown of an assumption `H` about the outside
+theorem en_held (T Z H: class) (x: set): $ en_ends T Z x -> ~ run_endless (yl_off (yl_held T H) Z) x $;

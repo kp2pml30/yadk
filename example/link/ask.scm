@@ -7,7 +7,7 @@
 		(only (model yair link rel) wait-set)
 		(only (model yair link step) V vars inj iands state-eq)
 		(prefix (only (example link ends) F) example/link/ends:))
-	(export F)
+	(export F ask-proof)
 	(begin
 		(define F (unit "example/link/ask"))
 		(import-unit F example/link/ends:F)
@@ -20,14 +20,8 @@
 		(theorem F lkBackS ((P class) (g k i m n t j q set))
 			#"(yl_fun n /\ (skv_is g k (pr (yb_code (yb_types n)) j) /\ skv_is P j (pr (yb_types n) q))) /\ yl_back P g k i m n t -> t = yo_state i m n q"
 			`(Lsyl (lkBackE (yoTypesSetC ,V)) (iand (iand (iand ,(fst 'anl) ,same) ,(snd 'anl)) anr)))
-		(theorem F pub lk_ask ((G wff) (P N X Q R K Z V class) (h m g b c l x set) (bound e d f k i n a j q set)
-				(row #"G -> pr b (pr (yb_types g) c) e. N") (one #"(G /\ pr b (pr (yb_types g) d) e. N) /\ pr d (pr (yl_at h m g) e) e. Q -> d = c") (back #"G -> ~ c ec. X")
-				(some #"G -> E. e pr c (pr (yl_at h m g) e) e. Q") (hist #"G -> pr V l e. K /\ x = pr (yo_state h m g (yl_out b)) l")
-				(open #"G /\ pr c (pr (yl_at h m g) e) e. Q -> ~ e = mz /\ pr V (pr e l) e. K")
-				(has #"G -> E. f E. k E. i E. n E. a pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. R")
-				(go #"(G /\ pr c (pr (yl_at h m g) e) e. Q) /\ pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. R -> ~ f = mz /\ E. j E. q ((yl_fun a /\ (skv_is g k (pr (yb_code (yb_types a)) j) /\ skv_is (yl_open P N) j (pr (yb_types a) q))) /\ yl_until (yl_step P N X Q R) K Z V (pr (yo_state i n a q) (pr f (pr e l))))"))
-			#"G -> yl_until (yl_step P N X Q R) K Z V x"
-			(named `(!! lk_call e d row one back some hist (iand ,(fst 'open)
+		(define (ask-proof by)
+			(named (by `(!! lk_call e d row one back some hist (iand ,(fst 'open)
 						,(wits `((l2 ,(vars 2)) (x2 ,(pS (pS V V V wait-set) V V)))
 							(until-at '(opsSym anr)
 								`(!! lk_wait f k i n a r (Lsyl row ,(up 3))
@@ -39,7 +33,15 @@
 									(iand (sylc xElL (Lsyl xEq2 (opsSym ,(at 2 1))) (Lsyl ,(snd 'open) ,(up 2))) (mEqTrd anr (Lsyl xEq2 (opsSym ,(at 2 1)))))
 									(iand (Lsyl ,(fst 'go) (iand ,(up 3) ,(fst 'anr)))
 										,(uses '(j q) (snd `(Lsyl go (iand ,(up 3) ,(fst 'anr))))
-											(until-at (cong2 `(Lsyl lkBackS (iand ,(fst 'anr) ,(snd (at 2 1)))) `(Lsyl xEq2 ,(at 4 1))) (snd 'anr)))))))))))
+											(until-at (cong2 `(Lsyl lkBackS (iand ,(fst 'anr) ,(snd (at 2 1)))) `(Lsyl xEq2 ,(at 4 1))) (snd 'anr))))))))))))
+		(theorem F pub lk_ask ((G wff) (P N X Q R K Z V class) (h m g b c l x set) (bound e d f k i n a j q set)
+				(row #"G -> pr b (pr (yb_types g) c) e. N") (one #"(G /\ pr b (pr (yb_types g) d) e. N) /\ pr d (pr (yl_at h m g) e) e. Q -> d = c") (back #"G -> ~ c ec. X")
+				(some #"G -> E. e pr c (pr (yl_at h m g) e) e. Q") (hist #"G -> pr V l e. K /\ x = pr (yo_state h m g (yl_out b)) l")
+				(open #"G /\ pr c (pr (yl_at h m g) e) e. Q -> ~ e = mz /\ pr V (pr e l) e. K")
+				(has #"G -> E. f E. k E. i E. n E. a pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. R")
+				(go #"(G /\ pr c (pr (yl_at h m g) e) e. Q) /\ pr c (pr (yl_at h m g) (pr f (pr k (yl_at i n a)))) e. R -> ~ f = mz /\ E. j E. q ((yl_fun a /\ (skv_is g k (pr (yb_code (yb_types a)) j) /\ skv_is (yl_open P N) j (pr (yb_types a) q))) /\ yl_until (yl_step P N X Q R) K Z V (pr (yo_state i n a q) (pr f (pr e l))))"))
+			#"G -> yl_until (yl_step P N X Q R) K Z V x"
+			(ask-proof (λ (p) p)))
 
 		(theorem F lkNoneS ((y set) (Q wff)) #"y ec. mz -> Q"
 			(named (wits `((w1 ,V)) `(Lsyl ylInNone (Lsyl (!! ylMemR w1) (iand anr (mpbird (Lsyl xClel ,(set-eq 'anr)) anl)))))))
