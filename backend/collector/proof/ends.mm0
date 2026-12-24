@@ -9,6 +9,12 @@ def cgr_other (S B O V W T: class): wff =
 def cgr_until (R K G T1 T2 T3 T4 E: class): wff = $
   ((cgr_sum K (Tb1 (Tb1 (Tb1 u1))) T1 /\ cgr_shr u8 T1 T2) /\ (cgr_sum T2 R T3 /\ cgr_shl u8 T3 T4)) /\ cgr_sum G T4 E $;
 def cgr_counted (R K T1 T2 H: class): wff = $ cgr_sum R u80000000 T1 /\ (cgr_shl u100000000 T1 T2 /\ cgr_sum T2 K H) $;
+--| `cgr_other` for `B`, `S`, `O` and `T` as in `cgm_halves`
+theorem cgr_otherAt (S B O T V W: class):
+  $ ((sx_isNat S /\ pNat B) /\ (~ paLT u800000000000 (pAdd B (pAdd u10000 (pMul u2 (natv S)))) /\
+      ((O = pAdd B u10000 /\ T = pAdd O (natv S)) \/ (T = pAdd B u10000 /\ O = pAdd T (natv S))))) /\
+      (V = pAdd (pAdd u20000 (natv S)) B /\ W = pAdd (pAdd (pAdd u20000 (natv S)) B) B) ->
+    cgr_other S B O V W T $;
 --| The first block: the roots at `X` are copied to where they are, `K` octets, and the copies start at `T`
 theorem cgr_begin (P L R N I S M X1 X2 B O T V W Y K X E: class) (b: set) (hM: $ xSet M $) (h1: $ xSet X1 $) (h2: $ xSet X2 $)
   (hB: $ xSet B $) (hO: $ xSet O $) (hT: $ xSet T $) (hV: $ xSet V $) (hW: $ xSet W $) (hY: $ xSet Y $) (hK: $ xSet K $)
