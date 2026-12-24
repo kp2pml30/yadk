@@ -69,9 +69,16 @@
 		(theorem F lcoAllSet ((D S G K F N T B E class) (z set)) #"lcoAll D S G K F N T B E -> lcoDoes D S G K F N T B E z" (use-all '(z1) '(z) 'lcoDoesC))
 		(theorem F lcoAllAt ((D S G K F N T B E Z class) (hz #"xSet Z")) #"lcoAll D S G K F N T B E -> lcoDoes D S G K F N T B E Z"
 			'(!! opsUse z1 (La1i hz) (mpbid (Lsyl lcoDoesC anr) (Lsyl lcoAllSet anl))))
+		(def F local lcoWith ((U D S G K F N T B E Z class)) wff #"lpc_within U D N /\ lcoRuns U D S G K F N T B E Z")
+		(theorem F lcoWithC ((U V D S G K F N T B E Z class)) #"U = V -> (lcoWith U D S G K F N T B E Z <-> lcoWith V D S G K F N T B E Z)" (proof (by congr)))
+		(theorem F lcoDoesIn ((U D S G K F N T B E Z class) (hu #"xSet U")) #"lcoWith U D S G K F N T B E Z -> lcoDoes D S G K F N T B E Z"
+			`(!! opsUse v1 (La1i hu) ,(ex '(v1) '(mpbird (Lsyl lcoWithC anr) anl))))
 		(def F local lcoExprOf ((D S G K F N T B E class)) wff #"(lcoMeans D S E /\ (lt_isLam E -> lpc_isLambda D)) /\ lcoAll D S G K F N T B E")
 		(theorem F lcoExprOut ((D S G K F N T B class) (bound e set)) #"lpc_expr D S G K F N T B -> E. e lcoExprOf D S G K F N T B e" 'Lid)
-		(theorem F lcoExprIn ((D S G K F N T B class) (bound e set)) #"E. e lcoExprOf D S G K F N T B e -> lpc_expr D S G K F N T B" 'Lid)
+		(theorem F lcoExprOfC ((D S G K F N T B E A class)) #"E = A -> (lcoExprOf D S G K F N T B E <-> lcoExprOf D S G K F N T B A)" (proof (by congr)))
+		(theorem F lcoExprBack ((D S G K F N T B class) (bound e set)) #"E. e lcoExprOf D S G K F N T B e -> lpc_expr D S G K F N T B" 'Lid)
+		(theorem F lcoExprIn ((D S G K F N T B E class) (he #"xSet E")) #"lcoExprOf D S G K F N T B E -> lpc_expr D S G K F N T B"
+			`(!! opsUse e1 (La1i he) (Lsyl (!! lcoExprBack e1) ,(ex '(e1) '(mpbird (Lsyl lcoExprOfC anr) anl)))))
 
 		# -- The parameters of a lambda
 		(def F local lcoBind ((L T S C class)) wff #"lpn_binds S C -> lpn_binds (sx_Cons L S) (lt_both C T)")

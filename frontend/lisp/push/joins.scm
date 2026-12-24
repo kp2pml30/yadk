@@ -65,6 +65,9 @@
 							(Lsyl (!! sx_abE u v ljPartsC) (Lsyl sx_elOf anr)))))))))
 				,(fst 'anl)))))
 
+		(theorem F ljHere ((P M U D N B S Z class)) #"lpc_here P M U D N B S Z -> (lpc_agrees M U D N /\ ljIn B P) /\ lpn_scope M S Z" 'Lid)
+		(theorem F ljHereIn ((P M U D N B S Z class)) #"(lpc_agrees M U D N /\ ljIn B P) /\ lpn_scope M S Z -> lpc_here P M U D N B S Z" 'Lid)
+
 		# -- The numbers of blocks: those of a part, from its first number and its size
 		(theorem F ljNotZ ((X class)) #"~ sx_B1 X = sx_Z"
 			`(ax_mp ,(sx-sym-ne 'B1 'Z) (ax_mp (Lsyl (bi1i (ax_mp tru (Teqeqd (La1i sx_headNode) (La1i sx_headNode)))) sx_headEq) con3)))
@@ -175,4 +178,24 @@
 		(theorem F ljLambdasAdd ((P M U B X class) (bound b u set) (hb #"xSet B") (hx #"xSet X"))
 			#"lpc_lambdas P M U /\ (lpr_only M B X /\ ljBody P M B X) -> lpc_lambdas P M (lt_add U (pr B X))"
 			`(Lsyl ljAllIs (!! iald b (!! iald u ,(added-or '(Lsyl ljGoodAt anl)
-				`(iand (mpbird (Lsyl ljOnlyC ,same) ,(fst (snd 'anl))) (mpbird (Lsyl ljBodyC ,same) ,(snd (snd 'anl)))))))))))
+				`(iand (mpbird (Lsyl ljOnlyC ,same) ,(fst (snd 'anl))) (mpbird (Lsyl ljBodyC ,same) ,(snd (snd 'anl)))))))))
+		# the block B has the lambda X, and the part E from O on, without B, has the others
+		(theorem F ljPartAdd ((M U D N E O B X class) (bound b w set) (hb #"xSet B") (hx #"xSet X"))
+			#"(ljSub E O D N /\ (lpc_in D N B /\ ~ lpc_in E O B)) /\ (lpc_within U E O /\ lpc_agrees M (lt_add U (pr B X)) D N) -> lpc_agrees M U E O /\ lpr_only M B X"
+			`(iand
+				(Lsyl (!! ljAgreesTrans b w)
+					(iand (Lsyl (!! ljAgreesSub b w) (iand ,(snd 'anr) ,(fst 'anl))) (Lsyl (!! ljAgreesAdd b w hb hx) ,(snd (snd 'anl)))))
+				(Lsyl (!! ljOnlyAdd w hb hx) (iand ,(snd 'anr) (iand ,(fst (snd 'anl)) (iand ,(fst 'anr) ,(snd (snd 'anl))))))))
+		(theorem F ljWithinPart ((U D N E O B X class) (bound b w set) (hb #"xSet B") (hx #"xSet X"))
+			#"(ljSub E O D N /\ lpc_in D N B) /\ lpc_within U E O -> lpc_within (lt_add U (pr B X)) D N"
+			`(Lsyl (!! ljWithinAdd b w hb hx) (iand (Lsyl (!! ljWithinSub b w) (iand anr ,(fst 'anl))) ,(snd 'anl))))
+		(def F local ljBodyOf ((P M B X N Q E S J class)) wff
+			#"(X = lpr_lambda N Q E S /\ lpg_arity Q N) /\ (pr B (pr lpd_body J) e. P /\ lpg_expr P M E (lpr_args Q S) mz u1 u2 J)")
+		(theorem F ljBodyOfC ((P M B X N Q E S J A C G H K class))
+			#"N = A /\ (Q = C /\ (E = G /\ (S = H /\ J = K))) -> (ljBodyOf P M B X N Q E S J <-> ljBodyOf P M B X A C G H K)" (proof (by congr)))
+		(theorem F ljBodyIn ((P M B X N Q E S J class) (hn #"xSet N") (hq #"xSet Q") (he #"xSet E") (hs #"xSet S") (hj #"xSet J"))
+			#"ljBodyOf P M B X N Q E S J -> ljBody P M B X"
+			(gets 0 '((n1 (La1i hn)) (q1 (La1i hq)) (e1 (La1i he)) (s1 (La1i hs)) (j1 (La1i hj)))
+				(ex '(n1 q1 e1 s1 j1) `(mpbird (Lsyl ljBodyOfC (iand ,(at 5 1) (iand ,(at 5 2) (iand ,(at 5 3) (iand ,(at 5 4) ,(at 5 5)))))) ,(up 5)))))
+		(theorem F ljOne () #"natv (sx_B1 sx_Z) = u1" one)
+		(theorem F ljTwo () #"natv (sx_B0 (sx_B1 sx_Z)) = u2" two)))
