@@ -114,25 +114,26 @@
 		(theorem F lcLogC ((k set) (V W class)) #"V = W -> (lcLog k V <-> lcLog k W)" (proof (by congr)))
 		(def F local lcLogs ((k set) (dummy v set)) class #"{v | lcLog k v}")
 		(theorem F lcLogsAt ((k v set)) #"v ec. lcLogs k <-> lcLog k v" '(ax_mp mEqId (!! indBeta v1 lcLogC)))
-		(theorem F lcLogOf ((k v s h set)) #"v ec. lcLogs k /\ v = pr s h -> io_chain k io_adds h"
+		(theorem F lcLogOf ((k v h set) (S class) (hs #"xSet S")) #"v ec. lcLogs k /\ v = pr S h -> io_chain k io_adds h"
 			(open '(Lsyl (bi1i lcLogsAt) anl)
-				(list '(s1 h1) `(mpbid (Lsyl ioRC (Lsyl (bi1i mSetEq) ,(snd `(xInjD xSetS xSetS xSetS xSetS ,(tr2 (fst 'anr) (snd (up 1))))))) ,(snd 'anr)))))
+				(list '(s1 h1) `(mpbid (Lsyl ioRC (Lsyl (bi1i mSetEq) ,(snd `(xInjD xSetS xSetS hs xSetS ,(tr2 (fst 'anr) (snd (up 1))))))) ,(snd 'anr)))))
 		(theorem F lcLogNext ((k h l e set)) #"io_chain k io_adds h /\ l = pr e h -> io_chain k io_adds l"
 			`(Lsyl ioRS (iand anl (Lsyl (bi2i (!! ioAddAt e1)) (!! xPut e1 xSetS ,(tr (down 'anr) `(sylc xPairEq ,(sym 'anr) ,refl)))))))
 		(theorem F lcLogStep ((G wff) (S class) (k v w set)) #"(G /\ v ec. lcLogs k) /\ iterEdge v w (run_step S) -> w ec. lcLogs k"
 			(open '(Lsyl ioRunAt anr)
 				(list '(s h t l)
-					(note `(Lsyl lcLogOf (iand ,(snd (fst (up 1))) ,(fst (fst 'anr))))
+					(note `(Lsyl (lcLogOf xSetS) (iand ,(snd (fst (up 1))) ,(fst (fst 'anr))))
 						(open (snd (at 2 1))
 							(list '(e)
 								`(Lsyl (bi2i lcLogsAt) ,(ex '(t l) `(iand ,(snd (fst (at 3 1)))
 									,(cases* 'anr
-										(cases* (snd 'anr) `(mpbird (Lsyl ioRC (Lsyl (bi1i mSetEq) ,(snd 'anr))) ,(at 4 2)) `(Lsyl lcLogNext (iand ,(at 4 2) ,(snd 'anr))))
-										`(Lsyl lcLogNext (iand ,(at 3 2) ,(snd (snd 'anr))))))))))))))
-		(theorem F lcGrows ((P O class) (x y t k s j set)) #"(x = pr t k /\ lm_gets P O x y) /\ y = pr s j -> io_chain k io_adds j"
-			`(Lsyl lcLogOf (iand
+										(cases* (snd 'anr) `(mpbird (Lsyl ioRC (Lsyl (bi1i mSetEq) ,(snd 'anr))) ,(at 5 2)) `(Lsyl lcLogNext (iand ,(at 5 2) ,(snd 'anr))))
+										`(Lsyl lcLogNext (iand ,(at 4 2) ,(snd (snd 'anr))))))))))))))
+		(theorem F lcGrows ((P O class) (x y t k j set)) #"(x = pr t k /\ lm_gets P O x y) /\ y = pr mz j -> io_chain k io_adds j"
+			`(Lsyl (lcLogOf ,(num-set 0)) (iand
 				(Lsyl (!! ioInd v w lcLogStep)
-					(iand (iand (La1i tru) (Lsyl (bi2i lcLogsAt) ,(ex '(t k) `(iand ,(fst 'anl) (Lsyl ioR0 (La1i mEqId)))))) ,(snd 'anl)))
+					(iand (iand (La1i tru) (Lsyl (bi2i lcLogsAt) (!! xPut s1 xSetS (!! xPut h1 xSetS
+						(iand ,(tr (fst (fst (up 2))) `(sylc xPairEq ,(sym (at 2 1)) ,(sym 'anr))) (Lsyl ioR0 anr)))))) ,(snd 'anl)))
 				anr)))
 
 		# -- Runs that part have an error in them, or giving up, or another answer of the platform
@@ -142,15 +143,16 @@
 		(define (real p) `(Lsyl inot (exp ,p)))
 		(theorem F lcAlikeReal ((a b set)) #"lm_alike a b /\ (a = mz \/ b = mz) -> a = b" (proof (by decide)))
 		(theorem F lcEndReal ((a set) (bound m set)) #"(a = lm_gaveUp \/ E. m a = lm_err m) /\ a = mz -> mz = u1"
-			(cases* 'anl (clashed (meet '(4 . 0) 0 (tr2 'anr (down 'anr)))) (el-ex '(m) (clashed (meet '(1 . m) 0 (tr2 'anr (up 2)))))))
+			(cases* 'anl (clashed (meet '(4 . 0) 0 (tr2 'anr (down 'anr)))) (open 'anr (list '(m) (clashed (meet '(1 . m) 0 (tr2 'anr (snd (up 2)))))))))
 		(theorem F lcDid ((h a k j set)) #"(lnAdds a h k /\ ~ a = mz) /\ io_chain k io_adds j -> lm_did h a j"
 			(cases* (fst 'anl)
 				`(sylc absurd ,(snd (fst (up 1))) ,(fst 'anr))
-				`(!! xPut x1 xSetS (iand ,(tr 'anr (snd (up 1))) (mpbird (!! exeqd n1 (Lsyl foldInit (Lsyl (bi1i mSetEq) anr))) ,(snd (up 2)))))))
+				`(!! xPut x1 xSetS (iand ,(tr 'anr (snd (at 2 1))) (mpbird (!! exeqd n1 (Lsyl foldInit (Lsyl (bi1i mSetEq) anr))) ,(snd (up 2)))))))
 		(theorem F lcBad ((h a j set) (Q wff) (bound m set)) #"lm_well j /\ (lm_did h a j /\ (a = lm_gaveUp \/ E. m a = lm_err m)) -> Q"
 			`(sylc absurd anl (!! xPut e1 xSetS
 				(mpbird (aneqd (Lsyl ioHasC anr) (oreqd (Lsyl Teqeq1 anr) (!! exeqd m (Lsyl Teqeq1 anr))))
-					(iand ,(down (open (fst 'anr) (list '(x1) (ex '(h x1) 'anr)))) ,(down (snd 'anr)))))))
+					(iand ,(down (open (fst 'anr) (list '(x1)
+						`(!! xPut k1 xSetS ,(ex '(x1) `(iand ,(tr (fst (at 2 1)) `(sylc xPairEq ,refl ,(sym 'anr))) ,(snd (at 2 1))))))))) ,(down (snd 'anr)))))))
 		(theorem F lcAnswersC ((h a b n c d j k set))
 			#"(h = n /\ a = c) /\ b = d -> (((lm_did h a j /\ lm_did h b k) /\ lm_alike a b -> a = b) <-> ((lm_did n c j /\ lm_did n d k) /\ lm_alike c d -> c = d))"
 			(proof (by congr)))
@@ -161,7 +163,7 @@
 			(lets
 				((ne-ab (λ (d) (snd (fst (fst (up d)))))) (side (λ (d which) (which (snd (fst (up d))))))
 					(did (λ (d which not0) `(Lsyl lcDid (iand (iand ,(fst (side d which)) ,not0) ,(snd (side d which))))))
-					(not-alike (λ (which) (real `(sylc absurd ,(ne-ab 2) (Lsyl lcAlikeReal (iand ,(at 2 1) ,which))))))
+					(not-alike (λ (which) (real `(sylc absurd ,(ne-ab 3) (Lsyl lcAlikeReal (iand ,(at 3 2) ,which))))))
 					# the event of the run WHICH is IS, an end that is not well
 					(bad (λ (d which is)
 						`(Lsyl (!! lcBad m) (iand ,(which (fst (snd (up d))))
