@@ -11,11 +11,13 @@
 		(only (frontend lisp lower proof blocks) block-of)
 		(prefix (only (frontend lisp lower proof blocks) F) frontend/lisp/lower/proof/blocks:)
 		(prefix (only (frontend lisp lower proof build) F) frontend/lisp/lower/proof/build:)
-		(prefix (only (frontend lisp lower proof ends) F) frontend/lisp/lower/proof/ends:))
+		(prefix (only (frontend lisp lower proof ends) F) frontend/lisp/lower/proof/ends:)
+		(prefix (only (frontend lisp lower proof linked) F) frontend/lisp/lower/proof/linked:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/gives"))
 		(import-unit F frontend/lisp/lower/proof/ends:F)
+		(import-unit F frontend/lisp/lower/proof/linked:F)
 		(import-unit F frontend/lisp/lower/proof/build:F)
 		(import-unit F frontend/lisp/lower/proof/blocks:F)
 		(define V 'xSetS)
@@ -39,34 +41,34 @@
 
 		# -- The jump
 
+		(define jump "(yb_jump lz_returnBlock (sxd_from1 (sxd_cons A (sxd_cons B (sxd_cons D mz)))))")
 		(define (given h m)
-			(str "(lz_hasRuntime P /\\ pr (pr S (pr g g)) (pr mz (pr (lm_rt (lm_one V) E) (pr g g))) e. T) /\\ ((lz_world Y C L " h " " m " Z /\\ (lz_rep Y C " h " X V /\\ lz_cont Y C " h " K E)) /\\ "
+			(str "lz_hasRuntime P /\\ ((lz_world Y C L " h " " m " Z /\\ (lz_rep Y C " h " X V /\\ lz_cont Y C " h " K E)) /\\ "
 				"((skv_is G A (pr yo_any X) /\\ skv_is G B (pr yo_any K)) /\\ skv_is G D (pr yo_any Z)))"))
 		(define (run h m)
-			(str "skr_run I T P (lz_sim P Y C L) " h " " m " G (yb_jump lz_returnBlock (sxd_from1 (sxd_cons A (sxd_cons B (sxd_cons D mz))))) (pr S (pr g g))"))
+			(str "skr_run I T P (lz_sim P Y C L) " h " " m " G " jump " (pr (lm_rt (lm_one V) E) (pr g g))"))
 		(define vals (map (λ (h) (cons ANY `(La1i ,h))) '(hX hK hZ)))
 		(define (typed h) `(xSetP ,ANY ,h))
-		(theorem F lzGivesAt ((I T P Y C L G A B D X K Z V E S class) (h m g set) (bound h1 m1 z x k1 v c set) (hA #"xSet A") (hB #"xSet B") (hD #"xSet D")
-				(hX #"xSet X") (hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E") (hS #"xSet S"))
+		(theorem F lzGivesAt ((I T P Y C L G A B D X K Z V E class) (h m g set) (bound h1 m1 z x k1 v c set) (hA #"xSet A") (hB #"xSet B") (hD #"xSet D")
+				(hX #"xSet X") (hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E"))
 			(str (given "h" "m") " -> " (run "h" "m"))
 			(let* ((at (list (pth 'anr 'anr 'anl 'anl) (pth 'anr 'anr 'anl 'anr) (pth 'anr 'anr 'anr)))
 					(entered (pS V V (cons3 (typed 'hX) (typed 'hK) (typed 'hZ)) hJ))
-					(gave (pS (num 1) (pS (num 2) 'hV (num 0) (num 0)) 'hE)) (block '(Lsyl lzHas_26 (Lsyl anl anl))))
-				`(lzRunAhead ,(pS 'hS V V) ,(pS gave V V) ,(snd 'anl)
-					(skr_jump ,(num 26) ,(cons3 'hA 'hB 'hD) ,(set-of-types (list ANY ANY ANY)) ,hJ
-						(Lsyl skv_okFrom ,(foldr (λ (x r) `(Lsyl skv_okCons (iand ,x ,r))) '(La1i skv_okNil) at))
-						,(from1 'skv_argsFrom (foldr (λ (x r) `(mEqTrd (Lsyl skv_argsCons ,x) (sylc sxd_consEq ,refl ,r))) '(La1i skv_argsNil) at))
-						,(from1 'skv_typesFrom (types-are vals))
-						,block
-						(exp (Lsyl (skr_in ,entered ,(pS gave V V)) (Lsyl (lz_simAt ,entered ,gave) (orld
-							(Lsyl (!! lzReturnAt h1 m1 z x k1 v c hX hK hZ hV hE)
-								(iand ,(pth 'anl 'anr 'anl)
-									(iand ,refl (Lsyl (lzEntersAt ,hJ) (iand (Lsyl ,block anl) ,(from1 'skv_typesFrom (types-are vals)))))))))))))))
-		(theorem F lzGivesC ((I T P Y C L G A B D X K Z V E S H M class) (g h m set)) (str "h = H /\\ m = M -> ((" (given "h" "m") " -> " (run "h" "m") ") <-> (" (given "H" "M") " -> " (run "H" "M") "))")
+					(gave (pS (num 1) (pS (num 2) 'hV (num 0) (num 0)) 'hE)) (block '(Lsyl lzHas_26 anl)))
+				`(skr_jump ,(num 26) ,(cons3 'hA 'hB 'hD) ,(set-of-types (list ANY ANY ANY)) ,hJ
+					(Lsyl skv_okFrom ,(foldr (λ (x r) `(Lsyl skv_okCons (iand ,x ,r))) '(La1i skv_okNil) at))
+					,(from1 'skv_argsFrom (foldr (λ (x r) `(mEqTrd (Lsyl skv_argsCons ,x) (sylc sxd_consEq ,refl ,r))) '(La1i skv_argsNil) at))
+					,(from1 'skv_typesFrom (types-are vals))
+					,block
+					(exp (Lsyl (skr_in ,entered ,(pS gave V V)) (Lsyl (lz_simAt ,entered ,gave) (orld
+						(Lsyl (!! lzReturnAt h1 m1 z x k1 v c hX hK hZ hV hE)
+							(iand ,(pth 'anl 'anr 'anl)
+								(iand ,refl (Lsyl (lzEntersAt ,hJ) (iand (Lsyl ,block anl) ,(from1 'skv_typesFrom (types-are vals))))))))))))))
+		(theorem F lzGivesC ((I T P Y C L G A B D X K Z V E H M class) (g h m set)) (str "h = H /\\ m = M -> ((" (given "h" "m") " -> " (run "h" "m") ") <-> (" (given "H" "M") " -> " (run "H" "M") "))")
 			(proof (by congr)))
-		(theorem F pub lz_gives ((I T P Y C L H M G A B D X K Z V E S class) (g set) (hA #"xSet A") (hB #"xSet B") (hD #"xSet D")
-				(hX #"xSet X") (hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E") (hS #"xSet S"))
-			(str (given "H" "M") " -> " (run "H" "M"))
-			(named `(skr_sets (!! opsUse q1 ,(fst 'anr) (!! opsUse q2 (Lsyl ,(snd 'anr) anl)
-				(Lmpd ,(fst (up 2)) (mpbid (Lsyl lzGivesC (iand ,(at 2 1) anr)) (La1i (!! lzGivesAt q3 q4 q5 q6 q7 q8 q9 hA hB hD hX hK hZ hV hE hS)))))))))
+		(theorem F pub lz_gives ((I T P Y C L H M G A B D X K Z V E class) (hA #"xSet A") (hB #"xSet B") (hD #"xSet D")
+				(hX #"xSet X") (hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E"))
+			(str (given "H" "M") " -> lz_goes I T P Y C L H M G " jump " (lm_rt (lm_one V) E)")
+			(named `(!! iald q1 (skr_sets (!! opsUse q2 ,(fst 'anr) (!! opsUse q3 (Lsyl ,(snd 'anr) anl)
+				(Lmpd ,(fst (up 2)) (mpbid (Lsyl lzGivesC (iand ,(at 2 1) anr)) (La1i (!! lzGivesAt q4 q5 q6 q7 q8 q9 q10 hA hB hD hX hK hZ hV hE))))))))))
 ))
