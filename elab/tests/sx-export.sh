@@ -11,8 +11,9 @@ cd "$(dirname "$0")/../.."
 "$lisp" -I . -I elab elab/tests/sx-export/mm0.scm
 "$lisp" -I . -I elab elab/tests/sx-export/eval.scm
 "$lisp" -I . -I elab elab/tests/sx-bridge/mm0.scm
-# the backend that backend/amd64-bootstrap/proof is about is the one of its source; a changed source is noticed
+# the backends that the proofs are about are those of their sources; a changed source is noticed
 "$lisp" -I . -I elab backend/amd64-bootstrap/proof/export/mm0.scm
+"$lisp" -I . -I elab backend/amd64-baseline/proof/export/mm0.scm
 "$lisp" -I . -I elab backend/object/proof/export/mm0.scm
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
