@@ -1,0 +1,62 @@
+# What the save of the roots leaves is a request
+(define-library (backend collector proof request)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (bootstrap sx-compiler decode bridge) sxb-isnat)
+		(only (backend object proof eval) equation)
+		(backend object proof tac)
+		(only (backend object proof simtac) mps congr elim)
+		(only (backend collector proof kept) all inst)
+		(prefix (only (backend collector proof asked) F) backend/collector/proof/asked:)
+		(prefix (only (backend collector proof tallies) F) backend/collector/proof/tallies:)
+		(prefix (only (backend collector proof written) F) backend/collector/proof/written:)
+		(prefix (only (backend collector proof heaped) F) backend/collector/proof/heaped:))
+	(export F)
+	(begin
+		(define F (unit "backend/collector/proof/request"))
+		(import-unit F backend/collector/proof/asked:F)
+		(import-unit F backend/collector/proof/tallies:F)
+		(import-unit F backend/collector/proof/written:F)
+		(import-unit F backend/collector/proof/heaped:F)
+		(define str string-append)
+		(define few "(Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1)))))))))))")
+		(define roots "(pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1)))))))")
+
+		# -- The sums, for lists of D1 and D2 types behind the first one, with A1 and A2 `any`s and V others in the first list
+		(define (sum n) (str #"(pNat B /\ ~ paLT u800000000000 B) /\ ((((pNat D1 /\ pNat D2) /\ paLT (pAdd D1 D2) " few #") /\ ((pNat A1 /\ pNat V) /\ (~ paLT (ms D1) A1 /\ ~ paLT (ms D1) V))) /\ (pNat A2 /\ ~ paLT D2 A2)) -> "
+			"pNat (pAdd (pMul u8 " n ") " roots #") /\ paLT (pAdd (pMul u8 " n ") " roots ") u10000000000000000"))
+		(theorem F cgd_sum1 ((B D1 D2 A1 A2 V class)) (sum "(ms (pAdd A1 A2))") (proof (by lia :cert (#false ((0 1) (4 8) (2 8) (1 8))))))
+		(theorem F cgd_sum2 ((B D1 D2 A1 A2 V class)) (sum "A1") (proof (by lia :cert (#false ((0 1) (2 8) (1 8))))))
+		(theorem F cgd_sum3 ((B D1 D2 A1 A2 V class)) (sum "(ms (pAdd (pAdd A1 A2) V))") (proof (by lia :cert (#false ((3 8) (0 1) (4 8) (2 8) (1 16))))))
+		(theorem F cgd_someRoot ((A N M class)) #"(pNat N /\ pNat M) /\ A = ms N -> paLT mz (pAdd A M)" (proof (by lia :cert ((0 -1)))))
+
+		(define any-one '(sx_Cons (sx_oAny) VS))
+		(generate F (λ (env mutation) (list
+			(equation env `(cgd_countFirst (VS) ((sx_isList (sxt_OTy) VS)) (cg_count (sx_True) ,any-one)) 'nat_inc))))
+		(define lists #"((sx_isList sxt_OTy VS /\ sx_isList sxt_OTy S2) /\ paLT (pAdd (natv (list_len VS)) (natv (list_len S2))) ")
+		(define all1 "(sx_Cons sx_oAny VS)")
+		(define saved (str "cgv_saved U B R K W1 W2 C1 C2 " all1 " H1 F1 K1 S2 H2 F2 K2"))
+		(define both (str "(pAdd (cgv_numAny " all1 ") (cgv_numAny S2))"))
+		(define request (str "cgd_asked U B " roots " R K W1 (pMul u8 (ms " both ")) C1 W2 (pMul u8 (cgv_numAny " all1 ")) (pMul u8 (ms (pAdd " both " (cgv_numOther " all1 ")))) C2"))
+		(theorem F pub cgd_askedSaved ((U B R K W1 W2 C1 C2 VS H1 F1 K1 S2 H2 F2 K2 class))
+			(str #"((pNat B /\ ~ paLT u800000000000 B) /\ " lists few #")) /\ " saved " -> " request #" /\ paLT mz " both)
+			(let* ((lists (pth 'anl 'anr 'anl)) (vs (fst lists)) (s2 (snd lists)) (list1 `(sylc sx_isList_Cons (La1i (ax_mp sx_isOTy_oAny sx_isOTy_el)) ,vs))
+					(tally (λ (l) (λ path (apply pth (cons `(Lsyl cgpk_counts ,l) path))))) (t0 (tally vs)) (t1 (tally list1)) (t2 (tally s2))
+					(len-is `(Lsyl anl (Lsyl cgv_lenCons (iand (La1i sx_isOTy_oAny) (Lsyl sx_isList__OTyMem ,vs)))))
+					(at-most (λ (side) `(mpbid (noteqd ,(congr 'congr_paLT len-is same)) ,(t1 'anr side))))
+					(facts `(iand ,(pth 'anl 'anl) (iand (iand (iand (iand ,(t0 'anl 'anl) ,(t2 'anl 'anl)) ,(pth 'anl 'anr 'anr)) (iand ,(t1 'anl 'anr) (iand ,(at-most 'anl) ,(at-most 'anr))))
+						(iand ,(t2 'anl 'anr 'anl) ,(t2 'anr 'anl)))))
+					(bits (λ (f) `(Lsyl obl_ltBits (Lsyl ,f ,facts)))) (head (λ path (apply pth (append '(anr anl) path))))
+					(first `(mEqTrd (Lsyl natvEq (Lsyl cgd_countFirst ,vs)) (Lsyl sxa_incV(Lsyl (ax_mp sx_isBool_True cg_countTy) ,vs)))))
+				`(iand (iand (iand (iand ,(head 'anl 'anl 'anl) (iand ,(head 'anl 'anl 'anr 'anr) (iand ,(head 'anl 'anr 'anl 'anl) ,(head 'anr 'anl))))
+						(iand (iand ,(head 'anl 'anr 'anl 'anr) ,(head 'anl 'anr 'anr 'anl)) (iand ,(head 'anl 'anr 'anr 'anr) ,(head 'anr 'anr))))
+						(iand ,(bits 'cgd_sum1) (iand ,(bits 'cgd_sum2) ,(bits 'cgd_sum3))))
+					(Lsyl cgd_someRoot (iand (iand ,(t0 'anl 'anr 'anl) ,(t2 'anl 'anr 'anl)) ,first)))))
+
+		# -- The object 0
+		(theorem F pub cgd_voidOf ((N M H L A P Q class)) "obl_store N M H L A P Q -> cgd_void H"
+			(let ((cells (λ (k) (pth `(Lsyl ,(at 2 2) ,(up k)) 'anr 'anl 'anl 'anr 'anr))))
+				(named `(Lmpd (!! cge_storeE w1 k1) ,(elim '(w1 k1) (all '(o k r b s d) `(exp (exp (Lmpd ,(mps '(!! obl_cellsAt o k r b s d) (cells 2) 'anlr) (eord
+					(exp ,(pth 'anr 'anr 'anr)) (exp (sylc absurd (Lsyl anl anr) anlr))))))))))))
+	))

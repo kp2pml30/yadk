@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat)		(backend object proof tac)
-		(only (backend object proof simtac) V mps congr elim)
+		(only (backend object proof simtac) V mps elim)
 		(only (backend collector proof kept) all halves)
 		(only (backend collector proof walktac) bv64)
 		(prefix (only (backend collector proof carried) F) backend/collector/proof/carried:)

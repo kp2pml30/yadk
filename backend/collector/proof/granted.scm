@@ -10,7 +10,7 @@
 		(only (backend collector proof kept) all inst any-set halves)
 		(only (backend collector proof walktac) bv64)
 		(prefix (only (backend collector proof launched) F) backend/collector/proof/launched:)
-		(prefix (only (backend collector proof ending) F) backend/collector/proof/ending:)
+		(prefix (only (backend collector proof making) F) backend/collector/proof/making:)
 		(prefix (only (backend collector proof newroot) F) backend/collector/proof/newroot:)
 		(prefix (only (backend collector proof ghosts) F) backend/collector/proof/ghosts:)
 		(prefix (only (backend collector proof ahead) F) backend/collector/proof/ahead:)
@@ -22,7 +22,7 @@
 	(begin
 		(define F (unit "backend/collector/proof/granted"))
 		(import-unit F backend/collector/proof/launched:F)
-		(import-unit F backend/collector/proof/ending:F)
+		(import-unit F backend/collector/proof/making:F)
 		(import-unit F backend/collector/proof/newroot:F)
 		(import-unit F backend/collector/proof/ghosts:F)
 		(import-unit F backend/collector/proof/ahead:F)
