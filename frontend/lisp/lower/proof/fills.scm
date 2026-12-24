@@ -42,7 +42,8 @@
 				`(Lsyl (!! lzCarriesI v) (iand
 					(Lsyl lzKeepsTrans (iand ,(fst (of 'anl)) ,(fst (of 'anr))))
 					(iand ,(both 'anl) ,(both 'anr))))))
-		(theorem F lzCarriesMore ((G E N K W class)) #"(pNat N /\ ~ paLT K (lz_free N)) /\ lz_carries G E N -> lz_carries G (yb_set E K W) N"
+		(theorem F lzCarriesKeeps ((G E N class)) #"lz_carries G E N -> lz_keeps G E N" (named (fst '(!! lzCarriesE v))))
+		(theorem F lzCarriesMore((G E N K W class)) #"(pNat N /\ ~ paLT K (lz_free N)) /\ lz_carries G E N -> lz_carries G (yb_set E K W) N"
 			'(Lsyl lz_carriesTrans (iand anr (Lsyl lz_carriesSet anl))))
 		(theorem F lzIsW ((E K W class) (w set)) #"w = W -> (skv_is E K w <-> skv_is E K W)" (proof (by congr)))
 		(theorem F lzCarriesOne ((G E N W class) (hW #"xSet W")) #"lz_carries G E N /\ skv_is G u1 W -> skv_is E u1 W"

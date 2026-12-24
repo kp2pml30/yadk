@@ -1,0 +1,41 @@
+import "fills.mm0";
+import "makes.mm0";
+--| The parts of a body that the pass writes for a new object: the end of the block; the word `W`; the block `L` in slot 0; the name `Y`
+--| in the slot `V`, by the free name `F`; the object as the name `N`
+def lz_new (N R L A: class): class = $ yb_let (lz_free N) (yb_const u40 R) (yb_let (ms (lz_free N)) (yb_const u40 u8)
+  (yo_new (lz_free N) (ms (lz_free N)) L (lz_cutArgs A) u1 (sxd_from1 mz))) $;
+def lz_tag (N W J: class): class = $ yb_let (lz_free N) (yb_const u40 mz) (yb_let (ms (lz_free N)) (yb_const u40 W)
+  (yb_do (yo_writeOctets u8 u1 (lz_free N) (ms (lz_free N))) J)) $;
+def lz_setCode (N L J: class): class = $ yb_let (lz_free N) (yb_addr L) (yb_let (ms (lz_free N)) (yo_toAny (lz_free N))
+  (yb_let (ms (ms (lz_free N))) (yb_const u40 mz) (yb_do (yo_writeSlot u1 (ms (ms (lz_free N))) (ms (lz_free N))) J))) $;
+def lz_setSlot (F V Y J: class): class = $ yb_let F (yb_const u40 V) (yb_do (yo_writeSlot u1 F Y) J) $;
+def lz_nameIt (N J: class): class = $ yb_let (lz_free N) (yo_toAny u1) J $;
+--| The slots of a new object
+def lz_empty (R: class): class = $ seq_rep (yo_ofObj mz) R $;
+--| A new object with its word `V`, in the block behind the cut
+theorem lz_newRun (Q: wff) (I T P X H M G N R L A S J V Z B: class) {o i d f: set} (hG: $ xSet G $) (hN: $ xSet N $) (hR: $ xSet R $)
+  (hL: $ xSet L $) (hA: $ xSet A $) (hS: $ xSet S $) (hJ: $ xSet J $) (hV: $ xSet V $) (hZ: $ xSet Z $)
+  (is: $ Q -> (lz_typed S G N /\ skv_is G u2 (pr yo_any Z)) /\ ((pNat N /\ (pNat R /\ yb_bits u40 R)) /\ (pNat V /\ paLT V word_mod64)) $)
+  (hand: $ Q -> lz_handed A N /\ lz_pairs S $)
+  (at: $ Q -> skv_is P L (pr (lz_cutTypes S) (lz_tag N V J)) /\ skv_is P u1 (pr (sxd_from1 mz) lzb_1) $)
+  (go: $ Q /\ ((lz_making H i R (lz_empty R) d o /\ (mem_raw_loadRel d mz u8 V /\ bytes_seq d u8)) /\
+    ((skv_is f u1 (pr yo_any (yo_ofObj o)) /\ skv_is f u2 (pr yo_any Z)) /\ lz_keeps G f N)) -> skr_run I T P X i M f J B $)
+  (no: $ Q -> skr_run I T P X H M (sxd_from1 mz) lzb_1 B $):
+  $ Q -> skr_run I T P X H M G (lz_new N R L A) B $;
+--| Once its slots are written the store is as between 2 blocks again, and the object is one more name
+theorem lz_wholeNew (R D: class): $ pNat R /\ bytes_seq D u8 -> lz_whole R u8 (lz_empty R) D $;
+theorem lz_wholeSet (R B S D V Z: class) (hV: $ xSet V $) (hZ: $ xSet Z $): $ lz_whole R B S D -> lz_whole R B (yb_set S V Z) D $;
+theorem lz_madeWorld (U Y C L K H M Z R S D: class) (o: set):
+  $ (lz_world U Y C L K M Z /\ lz_making K H R S D o) /\ lz_whole R u8 S D -> lz_world U Y C L H M Z /\ lz_grows K H $;
+theorem lz_madeName (Y C K H D N G E S T V Z X: class) (hT: $ xSet T $) (hV: $ xSet V $) (hX: $ xSet X $):
+  $ (((lz_named Y C K D N G /\ lz_typed S G N) /\ (pNat N /\ lz_grows K H)) /\
+      (lz_keeps G E N /\ (skv_is E u2 (pr yo_any Z) /\ skv_is E (lz_free N) (pr yo_any X)))) /\
+    (T = ll_value /\ lz_rep Y C H X V \/ (T = ll_env /\ lz_env Y C H X V \/ T = ll_cont /\ lz_cont Y C H X V)) ->
+  lz_named Y C H (yb_set D N (pr T V)) (ms N) E /\ (skv_is E u2 (pr yo_any Z) /\ lz_typed (yb_set S N yo_any) E (ms N)) $;
+--| A closure
+theorem lz_closureIs (Y C H X Q B R G E Z A: class) (hX: $ xSet X $) (hQ: $ xSet Q $) (hB: $ xSet B $) (hR: $ xSet R $) (hG: $ xSet G $)
+  (hE: $ xSet E $) (hZ: $ xSet Z $) (hA: $ xSet A $):
+  $ (lz_takes H X Q /\ (lz_slot H X mz A /\ lz_code C (lz_ofBody B) A)) /\ (ll_within R G E /\ (lz_slot H X u1 Z /\ lz_env Y C H Z E)) ->
+    lz_rep Y C H X (lm_clo Q B R G) $;
+--| Without memory, block 1 does what the dialect may do, wherever it may stop
+def lz_stopsAll (U I T P Y C L M: class) (.s: set): wff = $ A. s (lz_mayStop M s -> lz_stops U I T P Y C L s) $;
