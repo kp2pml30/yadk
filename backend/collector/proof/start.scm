@@ -11,7 +11,7 @@
 		(only (backend object proof simtac) V mps congr elim)
 		(only (backend collector proof kept) all inst sym)
 		(backend collector proof walktac)
-		(prefix (only (backend collector proof asked) F) backend/collector/proof/asked:)
+		(prefix (only (backend collector proof mmapped) F) backend/collector/proof/mmapped:)
 		(prefix (only (backend collector proof sizes) F) backend/collector/proof/sizes:)
 		(prefix (only (backend collector proof roomy) F) backend/collector/proof/roomy:)
 		(prefix (only (backend collector proof landed) F) backend/collector/proof/landed:)
@@ -19,7 +19,7 @@
 	(export F)
 	(begin
 		(define F (unit "backend/collector/proof/start"))
-		(import-unit F backend/collector/proof/asked:F)
+		(import-unit F backend/collector/proof/mmapped:F)
 		(import-unit F backend/collector/proof/sizes:F)
 		(import-unit F backend/collector/proof/roomy:F)
 		(import-unit F backend/collector/proof/landed:F)
