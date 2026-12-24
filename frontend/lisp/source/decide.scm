@@ -2,8 +2,8 @@
 # give C. Facts are equations of tuples, ranges of octets, and what the lemmas say of the others. For 2 derivations in H by 1
 # definition this proves that they give the same. A definition in place of a lemma is not unfolded, `(back LEMMA ...)` are used from
 # their conclusions, `(through LEMMA ...)` also for facts that are their premises by equations, and `(same LEMMA ...)` are
-# `A = B /\ (C = D /\ ...) -> (P A C ... <-> P B D ...)` for more P, or with = for classes. Names that only an equation X = B of the
-# premises has are the parts of what X is
+# `A = B /\ (C = D /\ ...) -> (P A C ... <-> P B D ...)` for more P, or with = for classes, without an equation where both sides have
+# the same variable. Names that only an equation X = B of the premises has are the parts of what X is
 (define-library (frontend lisp source decide)
 	(import (owl toplevel)
 		(core file)
@@ -86,7 +86,14 @@
 					(λ (name l)
 						(let ((c (caddr (list-ref (env-thm env name) 4))))
 							(if (eq? (car c) head)
-								(cons (cons (car (cadr c)) (λ ps (let ((ps (reverse ps))) `(Lsyl ,name ,(fold (λ (b a) `(iand ,a ,b)) (car ps) (cdr ps)))))) l) l)))
+								(let ((fixed (zip equal? (cdr (cadr c)) (cdr (caddr c)))))
+									(cons
+										(cons (car (cadr c))
+											(λ ps
+												(let ((ps (reverse (foldr append '() (zip (λ (same p) (if same '() (list p))) fixed ps)))))
+													`(Lsyl ,name ,(fold (λ (b a) `(iand ,a ,b)) (car ps) (cdr ps))))))
+										l))
+								l)))
 					'() (under 'same)))
 			(define congruences (append (given-same 'wceq) class-congruences))
 			(define (unfold-with e names)
@@ -278,6 +285,23 @@
 						(lets ((n (car (car ns))) (a (and (eq? (car n) 'wceq) (same-class (cadr g) (cadr n) st)))
 								(b (and a (same-class (caddr g) (caddr n) st))))
 							(if b (λ (d) `(mpbird (noteqd (bitrd (Lsyl Teqeq1 ,(a d)) (Lsyl Teqeq2 ,(b d)))) ,((cdr (car ns)) d))) (loop (cdr ns)))))))
+			(define (binders f)
+				(cond
+					((not (pair? f)) '())
+					((memq (car f) '(wal wex)) (cons (cadr f) (binders (caddr f))))
+					(else (foldr append '() (map binders (cdr f))))))
+			# F from the fact A by the same definition
+			(define (moved f a st)
+				(if (equal? (car a) f) (cdr a)
+					(let ((c (assq (car f) relations)) (ps (zip (λ (x y) (same-class x y st)) (cdr (car a)) (cdr f))))
+						(and c (all (λ (p) p) ps) (λ (d) `(mpbid ,(apply (cdr c) (map (λ (p) (p d)) ps)) ,((cdr a) d)))))))
+			# F as an application of the definition NAME, #f if it is none
+			(define (folded name f)
+				(let ((d (env-term env name)) (xs (binders f)))
+					(and d (eq? (decl-kind d) 'def) (list-ref d 5) (= (length (list-ref d 4)) (length xs))
+						(lets ((vars (map binder-name (term-args d)))
+								(sub (match (subst (list-ref d 5) (zip cons (map car (list-ref d 4)) xs)) f vars '())))
+							(and sub (all (λ (x) (assq x sub)) vars) (cons name (map (λ (x) (cdr (assq x sub))) vars)))))))
 			(define (derive-other f st)
 				(case (car f)
 					((wa) (lets ((a (derive (cadr f) st)) (b (and a (derive (caddr f) st)))) (and b (λ (d) `(iand ,(a d) ,(b d))))))
@@ -286,6 +310,10 @@
 							(if a (λ (d) `(! orld _ _ ,(caddr f) ,(a d)))
 								(let ((b (derive (caddr f) st))) (and b (λ (d) `(! orrd _ ,(cadr f) _ ,(b d))))))))
 					((wex) (witness (cadr f) (caddr f) st))
+					# only as what a definition among the facts says
+					((wal)
+						(let ((p (fold (λ (p a) (or p (let ((g (folded (car (car a)) f))) (and g (moved g a st))))) #false (get st 'atoms '()))))
+							(and p (λ (d) `(Lsyl (! Lid ,f) ,(p d))))))
 					((wceq) (same-class (cadr f) (caddr f) st))
 					((welc) (let ((p (derive (list 'wcel (list 'cv (cadr f)) (caddr f)) st))) (and p (λ (d) `(Lsyl sx_elAt ,(p d))))))
 					((wn)
@@ -521,16 +549,12 @@
 							(if (null? as) #false
 								(or
 									(lets ((sub ((if (memq (car l) (under 'through)) match-in match) (car pats) (car (car as)) (cadr l) sub))
-											(p (and sub (as-is (subst (car pats) sub) (car as)))))
+											(p (and sub (moved (subst (car pats) sub) (car as) st))))
 									(and p (try l (cdr pats) sub (cons (cons (car (car as)) (cons (car pats) p)) ps) atoms)))
 									(loop (cdr as)))))))
 				# the atom E as the pattern PAT by what the names in it are
 				(define (match-in pat e vars sub)
 					(and (eq? (car pat) (car e)) (fit-all (cdr pat) (cdr e) vars sub st)))
-				(define (as-is f a)
-					(if (equal? f (car a)) (cdr a)
-						(let ((c (assq (car f) relations)) (ps (zip (λ (x y) (same-class x y st)) (cdr (car a)) (cdr f))))
-							(and c (all (λ (x) x) ps) (λ (d) `(mpbid ,(apply (cdr c) (map (λ (p) (p d)) ps)) ,((cdr a) d)))))))
 				(let loop ((ls known))
 					(if (null? ls) (k st)
 						(let ((r (try (car ls) (caddr (car ls)) '() '() (get st 'atoms '()))))
