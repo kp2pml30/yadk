@@ -44,10 +44,11 @@
 		(def F lz_world ((U Y C L H M Z class) (dummy u i v set)) wff
 			(flat #"(lz_storeOnce H /\ lz_storeOk H) /\
 				(E. u (pr M u e. U /\ lz_word H Z u) /\ A. i A. v (pr i v e. L -> lz_repIn Y C H Z i v))"))
+		(def F lz_newIn ((H G class) (o set) (dummy a v set)) wff #"(lz_grows H G /\ ~ E. v pr o v e. H) /\ A. a A. v (pr a v e. G -> a = o \/ pr a v e. H)")
 		(def F lz_newArgs ((Y C H J X A class) (dummy o s d n z i v t set)) wff
 			(flat #"E. o E. s E. d E. n (
-				((X = yo_ofObj o /\ pNat o) /\ ~ E. v pr o v e. H) /\
-				((J = yb_set H o (yo_object yo_refKind (ms (ms n)) u8 s d) /\ lz_storeOk J) /\ (((paLT n u8000000 /\ mem_raw_loadRel d mz u8 (lz_isArgs n)) /\ ll_drop A n lm_nil) /\
+				(X = yo_ofObj o /\ (lz_newIn H J o /\ pNat o)) /\
+				((skv_obj J o (ms (ms n)) u8 s d /\ (lz_storeOnce J /\ lz_storeOk J)) /\ (((paLT n u8000000 /\ mem_raw_loadRel d mz u8 (lz_isArgs n)) /\ ll_drop A n lm_nil) /\
 					A. i A. v A. t (ll_drop A i (lm_pair v t) -> E. z (pr (ms i) z e. s /\ lz_rep Y C H z v)))))"))
 		(def F lz_enters ((P B G H M A class) (dummy k set)) wff #"E. k (yo_enters P B G k /\ A = yo_state H M G k)")
 		(def F lz_anys3 ((A B C class)) class #"sxd_from1 (sxd_cons (pr yo_any A) (sxd_cons (pr yo_any B) (sxd_cons (pr yo_any C) mz)))")
@@ -65,8 +66,9 @@
 				(S = lm_ap v a c /\ lz_enters P lz_applyBlock (lz_anys4 f x k z) j m A))"))
 		(def F lz_sim ((U P Y C L class) (dummy p a s g set)) class
 			(flat #"{p | E. a E. s E. g (p = pr a (pr s (pr g g)) /\ (lz_atReturn U P Y C L a s \/ lz_atApply U P Y C L a s))}"))
+		(def F lz_single ((D class) (dummy x w t v u set)) wff #"A. x A. w (pr x w e. D -> E. t E. v A. u (pr x u e. D <-> u = pr t v))")
 		(def F lz_named ((Y C H D N G class) (dummy x t v z set)) wff
-			(flat #"A. x (paLT x N <-> E. v pr x v e. D) /\ A. x A. t A. v (pr x (pr t v) e. D ->
+			(flat #"lz_single D /\ (A. x (paLT x N <-> E. v pr x v e. D) /\ A. x A. t A. v (pr x (pr t v) e. D ->
 				(t = yb_bv u1 /\ skv_is G (pAdd x (Tb1 u1)) (pr t v)) \/ E. z (skv_is G (pAdd x (Tb1 u1)) (pr yo_any z) /\
-					(t = ll_value /\ lz_rep Y C H z v \/ (t = ll_env /\ lz_env Y C H z v \/ t = ll_cont /\ lz_cont Y C H z v))))"))
+					(t = ll_value /\ lz_rep Y C H z v \/ (t = ll_env /\ lz_env Y C H z v \/ t = ll_cont /\ lz_cont Y C H z v)))))"))
 		))
