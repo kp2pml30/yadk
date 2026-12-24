@@ -1,0 +1,12 @@
+import "parts.mm0";
+import "../../push/places.mm0";
+import "linked.mm0";
+--| The numbers that the pass gives: `N` are the names of the symbols, `S` the constants, both in the order of their numbers
+def lz_symbolAt (N M K: class) (.w .i: set): wff = $ E. w E. i ((M = lpd_chars w /\ K = natv i) /\ (sx_isList sxt_Nat w /\ s_lz_index w N sx_Z = sx_Some i)) $;
+def lz_symbolsOf (N: class) (.m .k: set): class = $ relationClass m k (lz_symbolAt N m k) $;
+def lz_constAt (S K V: class) (.c .i: set): wff = $ E. c E. i ((K = natv i /\ V = lpd_const c) /\ (sx_isLConst c /\ s_lz_index c S sx_Z = sx_Some i)) $;
+def lz_constsOf (S: class) (.k .v: set): class = $ relationClass k v (lz_constAt S k v) $;
+--| The tables of the program `Q`
+def lz_consts (Q: class): class = $ s_lz_lower_cs Q $;
+def lz_symbols (Q: class): class = $ s_lz_symbols (lz_consts Q) s_lz_names $;
+theorem lz_tablesOf (Q: class): $ sx_isList sxt_LBlock Q -> lz_namesOf (lz_symbolsOf (lz_symbols Q)) /\ lz_slotsOf (lz_constsOf (lz_consts Q)) $;

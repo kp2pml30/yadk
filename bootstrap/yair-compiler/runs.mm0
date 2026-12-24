@@ -8,11 +8,12 @@ import "link/main.mm0";
 --| allows, whose arguments are 0 to 3, so the status 0 in a shell is the argument 0
 def yc_observed (Elf Yc: class) (e: set) (.j .g: set): wff = $ E. j E. g (
   ((g ec. elf_regTraces (sxd_bytes Elf) /\ j = sxd_bytes Yc) /\ (io_in g j /\ io_out g e)) /\ io_exits g mz) $;
---| `Elf` is the ELF of the SX compiler, by the 3 premises, which its certified compile of its own text `Text` proves. `Yc` is a
---| text of the YAIR compiler, whose program is `yc_prog`. The ELF `e` that `Elf` was observed to write for it does what `yc_main`
---| says: for a history `h` that read `i`, the octets of a list `X`, and wrote `b`. Where `yc_main X` is ('ok O), `b` is a start of
---| the octets of `O`, after exit 0 it is those, and there is no exit 1; where it refuses, nothing is written and there is no exit
---| 0. It writes, or exits with 0 or 1, only once a read has said that there is no more input, so `i` is all of it
+--| `Elf` is the ELF of the SX compiler, by the 3 premises, which a certified compile of its own text `Text` proves. It has to be
+--| by the `sxv_main` of these files: a certificate of an older compiler gives none of this, and cmd/README.md says which there are.
+--| `Yc` is a text of the YAIR compiler, whose program is `yc_prog`. The ELF `e` that `Elf` was observed to write for it does what
+--| `yc_main` says: for a history `h` that read `i`, the octets of a list `X`, and wrote `b`. Where `yc_main X` is ('ok O), `b` is a
+--| start of the octets of `O`, after exit 0 it is those, and there is no exit 1; where it refuses, nothing is written and there is
+--| no exit 0. It writes, or exits with 0 or 1, only once a read has said that there is no more input, so `i` is all of it
 theorem yc_runs (Text Elf: class) (Yc X O: class) {i: set} (e h b: set)
   (t: $ sx_isList abs_byte Text $) (r: $ sxv_main Text = sx_ok Elf $) (p: $ ex_program (sx_arg1 (rd_text Text)) = sx_Some sxv_prog $):
   $ sx_isList abs_byte Yc /\ ex_program (sx_arg1 (rd_text Yc)) = sx_Some yc_prog -> yc_observed Elf Yc e ->

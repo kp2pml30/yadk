@@ -31,8 +31,6 @@
 (define (always . _) #true)
 # `eq?` of ya-lisp compares places, so that small numbers and what is shared are left to `eqv?`; of others the row says #f
 (define (compared x y) (if (integer? x) (<= -536870912 x 536870911) (not (or (pair? x) (bytevector? x) (procedure? x)))))
-# `<` of ya-lisp is wrong on 2 equal integers below -2^24 + 1: it says #t
-(define (ordered x y) (not (and (= x y) (< x -16777215))))
 (define unary
 	(list
 		(list 1 "car" car always) (list 2 "cdr" cdr always) (list 3 "null?" null? always) (list 4 "pair?" pair? always)
@@ -42,7 +40,7 @@
 (define binary
 	(list
 		(list 0 "cons" cons always) (list 5 "eqv?" eqv? compared) (list 6 "+" + always) (list 7 "-" - always) (list 8 "*" * always)
-		(list 9 "quotient" quotient always) (list 10 "remainder" remainder always) (list 11 "=" = always) (list 12 "<" < ordered)
+		(list 9 "quotient" quotient always) (list 10 "remainder" remainder always) (list 11 "=" = always) (list 12 "<" < always)
 		(list 20 "bytevector-u8-ref" bytevector-u8-ref always)))
 
 (define (check row as)

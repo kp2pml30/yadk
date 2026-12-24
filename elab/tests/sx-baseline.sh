@@ -45,8 +45,8 @@ done <"$s/cases"
 head -c 200000 "$lisp" >"$s/big"
 "$s/cat.elf" <"$s/big" | cmp - "$s/big"
 { head -c 100 "$s/big"; sleep 0.1; tail -c +101 "$s/big"; } | "$s/cat.elf" | { sleep 0.1; cmp - "$s/big"; }
-[[ -z $("$s/cat.elf" </dev/null) ]] || fail "output for no input"
-[[ $(printf abc | "$s/rev.elf") == cba ]] || fail "rev"
+"$s/cat.elf" </dev/null | cmp - /dev/null
+printf abc | "$s/rev.elf" | cmp - <(printf cba)
 # the sum of the octets modulo 2^24, a call deep for each
 octets 255 255 255 1 >"$s/in"
 "$s/sum.elf" <"$s/in" | cmp - <(octets 254 2 0)
@@ -60,6 +60,10 @@ ends 3 "$s/cat.elf" <"$s/big" >/dev/full
 ends 3 "$s/cat.elf" <&- >"$s/out"
 ends 3 "$s/cat.elf" <"$s" >"$s/out"
 [[ ! -s $s/out ]] || fail "output although reading failed"
+# the heap has room for a small input, not for a large one
+head -c 300 "$s/big" | "$s/heap-16.elf" | cmp - <(head -c 300 "$s/big")
+ends 2 "$s/heap-16.elf" <"$s/big" >"$s/out"
+[[ ! -s $s/out ]] || fail "output although the heap is full"
 # the reader is gone: the signal, or the error if that is ignored
 ends 141 bash -c '"$1" <"$2" | :; exit "${PIPESTATUS[0]}"' _ "$s/cat.elf" "$s/big"
 ends 3 bash -c 'trap "" PIPE; "$1" <"$2" | :; exit "${PIPESTATUS[0]}"' _ "$s/cat.elf" "$s/big"

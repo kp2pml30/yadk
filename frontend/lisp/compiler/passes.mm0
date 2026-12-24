@@ -1,0 +1,11 @@
+import "defined.mm0";
+--| The passes behind each other, as pairs of a text and a file, both octets. `L` has the pairs of a program of the dialect and 1 of
+--| YAIR with objects, `B` those of such a program and a file: all data of SX
+def lcc_compiler (L B: class) (.x .y .i .q .p .o: set): class = $ relationClass x y (E. i E. q E. p E. o (
+  (x = sxd_bytes i /\ y = sxd_bytes o) /\ ((sx_isList abs_byte i /\ lps_text i = sx_Some q) /\ (pr q p e. L /\ pr p o e. B)))) $;
+--| What the second pass gets: the program `Q` of the dialect does only what the program `H` of the text `X` does, and a number has 1 block
+def lcc_means (X H Q: class): wff = $ (lm_text X H /\ sx_isList sxt_LBlock Q) /\
+  (refines (ll_traces lp_table lp_operations (lpd_prog Q)) (lm_limited lp_table lp_operations H) /\ (lcc_defined (lpd_prog Q) /\ lpg_only (lpd_prog Q))) $;
+theorem lcc_pushed (I Q: class) {p: set}: $ sx_isList abs_byte I /\ lps_text I = sx_Some Q -> E. p lcc_means (sxd_bytes I) p Q $;
+--| Every program may stop before its first event
+theorem lcc_mayStop (P O: class) (e: set): $ mz e. lm_limited P O e $;

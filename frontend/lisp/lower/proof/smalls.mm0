@@ -1,0 +1,5 @@
+import "tables.mm0";
+import "truth.mm0";
+--| The word that the pass gives a small constant is the word of its value. So an integer that it takes has 30 bits
+theorem lz_wordOf (N C W: class): $ sx_isList (sxt_List sxt_Nat) N /\ (sx_isLConst C /\ s_lz_word C N = sx_Some W) ->
+  lz_small (lz_symbolsOf N) (lpd_const C) (natv W) $;

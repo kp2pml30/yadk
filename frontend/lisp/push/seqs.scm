@@ -18,10 +18,10 @@
 		(define no-datum '(La1i sx_isLDatum_ldNil))
 
 		# -- The datum: V says whether E is 1 op
-		(def F local lcqOf ((A E B class)) class #"sx_ldPair A (sx_ldPair E (sx_ldPair B sx_ldNil))")
+		(def F local lcqSeqOf ((A E B class)) class #"sx_ldPair A (sx_ldPair E (sx_ldPair B sx_ldNil))")
 		(def F local lcqKnow ((V A E B S G K F N T D class)) wff
-			(str #"(lpcTyped (lcqOf A E B) S G K F N /\ ((sx_isLDatum A /\ sx_isLDatum E) /\ sx_isLDatum B)) /\ "
-				#"(((lps_way sx_lmExpr A = sx_lySeq /\ lps_word A = sx_lwSeq) /\ lps_simple__p E = V) /\ lps_code sx_lmExpr (lcqOf A E B) S G K F N = sx_lCode T D)"))
+			(str #"(lpcTyped (lcqSeqOf A E B) S G K F N /\ ((sx_isLDatum A /\ sx_isLDatum E) /\ sx_isLDatum B)) /\ "
+				#"(((lps_way sx_lmExpr A = sx_lySeq /\ lps_word A = sx_lwSeq) /\ lps_simple__p E = V) /\ lps_code sx_lmExpr (lcqSeqOf A E B) S G K F N = sx_lCode T D)"))
 		(define (know x p)
 			(let ((parts (snd (fst p))) (way (fst (snd p))))
 				(case x
@@ -34,7 +34,7 @@
 		(define (eq-of lemma)
 			(apply mp* (append (list lemma '(La1i sx_lmExpr_set)) (append (map is-set '(a e b scope g k f n)) (list `(Lsyl sx_isLDatumSized ,(is 'datum)) (is 'way) (is 'simple))))))
 		(theorem F lcqMeans ((V A E B S G K F N T D class) (o q set))
-			#"lcqKnow V A E B S G K F N T D /\ (lcoMeans E S o /\ lcoMeans B S q) -> lcoMeans (lcqOf A E B) S (lm_seq o q)"
+			#"lcqKnow V A E B S G K F N T D /\ (lcoMeans E S o /\ lcoMeans B S q) -> lcoMeans (lcqSeqOf A E B) S (lm_seq o q)"
 			(let* ((k (λ (x) (know x '(Lsyl anl anl)))) (last (mp* 'sx_isLDatum_ldPair (k 'b) no-datum)) (rest (mp* 'sx_isLDatum_ldPair (k 'e) last))
 					(means (λ (p) `(Lmpd anr (Lsyl lcoMeansSet ,p)))) (known '(Lsyl anr anl))
 					(shape (tr (mp* 'lpd_datumPair (k 'a) rest)
@@ -46,7 +46,7 @@
 		(theorem F lcqNums ((N M O A E B Y class))
 			#"((pNat N /\ (pNat A /\ (pNat E /\ pNat B))) /\ ((M = ms N /\ O = ms (pAdd N E)) /\ Y = pAdd u2 (pAdd A (pAdd u2 (pAdd E (pAdd u2 (pAdd B u1))))))) -> ((~ paLT M N /\ ~ paLT (pAdd N Y) (pAdd M E)) /\ (~ paLT O N /\ ~ paLT (pAdd N Y) (pAdd O B))) /\ ~ paLT O (pAdd M E)"
 			(proof (by lia :cert (((((0 -1)) ((0 1) (2 -1))) (((1 -1)) ((1 1) (2 -1)))) ((0 1) (1 -1))))))
-		(theorem F lcqSplit ((V A E B S G K F N T D class)) #"lcqKnow V A E B S G K F N T D -> ljSplit (lcqOf A E B) N E (nat_inc N) B (lcfFrom E N)"
+		(theorem F lcqSplit ((V A E B S G K F N T D class)) #"lcqKnow V A E B S G K F N T D -> ljSplit (lcqSeqOf A E B) N E (nat_inc N) B (lcfFrom E N)"
 			(let* ((n (is 'n)) (last (mp* 'sx_isLDatum_ldPair (is 'b) no-datum)) (size-ty `(Lsyl lps_sizeTy ,(is 'e)))
 					(sizes (tr `(Lsyl ljPair (iand ,(is 'a) ,(mp* 'sx_isLDatum_ldPair (is 'e) last)))
 							`(Taddeqd ,refl (Taddeqd ,refl ,(tr `(Lsyl ljPair (iand ,(is 'e) ,last))
@@ -74,10 +74,10 @@
 					(iand (iand ,(fst inner) ,(snd (snd split)))
 						,(tr `(Lsyl lpaTermC ,(fst (snd split))) (mp* 'lpd_termLet (is 'f) op (fst (snd inner))))))))
 		(define op-given (str "(" op-know #" /\ lpaAll S G (sx_arg1 (lps_simple E S G)) o) /\ lcoWith w B " op-at " q z"))
-		(theorem F lcqOpWithin ((A E B S G K F N T D class) (o q z w set)) (str op-given " -> lpc_within w (lcqOf A E B) N")
+		(theorem F lcqOpWithin ((A E B S G K F N T D class) (o q z w set)) (str op-given " -> lpc_within w (lcqSeqOf A E B) N")
 			`(Lsyl (!! ljWithinSub b1 w1) (iand ,(fst 'anr) ,(snd (fst `(Lsyl lcqSplit ,(fst 'anl)))))))
 		(theorem F lcqOpRun ((A E B S G K F N T D class) (bound m p set) (o q z w set))
-			(str op-given " -> lcoRun m p w (lcqOf A E B) S G K F N T D (lm_seq o q) z")
+			(str op-given " -> lcoRun m p w (lcqSeqOf A E B) S G K F N T D (lm_seq o q) z")
 			(let* ((h '(Lsyl anl (Lsyl anl anl))) (code (snd `(Lsyl lcqOpCode ,h))) (here '(Lsyl ljHere anr))
 					(agrees `(Lsyl (!! ljAgreesSub b1 w1) (iand ,(fst (fst here)) ,(snd (fst `(Lsyl lcqSplit ,h))))))
 					(blocks `(mpbid (Lsyl ljBlocksC ,(snd (fst code))) ,(snd (fst here))))
@@ -88,13 +88,13 @@
 						(Lsyl (lpbSeqAt xSetS xSetS xSetS sxd_natvSet sxd_natvSet sxd_natvSet lpnOpSet sxd_natvSet sxd_trSet)
 							(iand (iand ,op (Lsyl sxa_incV ,(know 'f h))) ,(snd run))))))))
 		(theorem F lcqOpAll ((A E B S G K F N T D class) (o q set) (bound z set))
-			(str "(" op-know #" /\ lpaAll S G (sx_arg1 (lps_simple E S G)) o) /\ lcoAll B " op-at " q -> lcoAll (lcqOf A E B) S G K F N T D (lm_seq o q)")
+			(str "(" op-know #" /\ lpaAll S G (sx_arg1 (lps_simple E S G)) o) /\ lcoAll B " op-at " q -> lcoAll (lcqSeqOf A E B) S G K F N T D (lm_seq o q)")
 			`(!! iald z
 				,(open `(Lsyl lcoAllSet anr)
 					(list '(w1)
 						(let ((given `(iand ,(fst 'anl) anr)))
 							`(Lsyl (lcoDoesIn xSetS) (iand (Lsyl lcqOpWithin ,given) (!! iald m1 (!! iald p1 (Lsyl (!! lcqOpRun m1 p1) ,given))))))))))
-		(theorem F lcqOp ((A E B S G K F N T D class)) (str op-know #" /\ lpc_good B -> lpc_expr (lcqOf A E B) S G K F N T D")
+		(theorem F lcqOp ((A E B S G K F N T D class)) (str op-know #" /\ lpc_good B -> lpc_expr (lcqSeqOf A E B) S G K F N T D")
 			(let* ((code '(Lsyl lcqOpCode anl)) (o (at 2 1))
 					(simple `(Lsyl (!! lpaSimple o1) (iand (iand (iand ,(know 'e 'anl) ,(know 'scope 'anl)) ,(know 'g 'anl)) (iand ,(know 'simple 'anl) ,(fst (fst code))))))
 					(body `(Lsyl lcoExpr (iand (Lsyl lcqOpTyped anl) (iand anr ,(fst (fst (snd code))))))) (h (fst (up 2))))
@@ -122,10 +122,10 @@
 					(iand (Lsyl lpvCode (iand (Lsyl lciCodeTy lcqThenTyped) ,(snd (fst split)))) ,(snd split)))))
 		(define frame-given (str frame-know #" /\ (lcoWith v E " frame-first #" o z /\ lcoWith w B " frame-at " q z)"))
 		(define frame-within `(iand ,(fst (fst 'anr)) ,(fst (snd 'anr))))
-		(theorem F lcqFrameWithin ((A E B S G K F N T D class) (o q z v w set)) (str frame-given " -> lpc_within (lt_both v w) (lcqOf A E B) N")
+		(theorem F lcqFrameWithin ((A E B S G K F N T D class) (o q z v w set)) (str frame-given " -> lpc_within (lt_both v w) (lcqSeqOf A E B) N")
 			`(Lsyl (!! ljTwoWithin b1 w1) (iand (Lsyl lcqSplit anl) ,frame-within)))
 		(theorem F lcqFrameRun ((A E B S G K F N T D class) (bound m p set) (o q z v w set))
-			(str frame-given " -> lcoRun m p (lt_both v w) (lcqOf A E B) S G K F N T D (lm_seq o q) z")
+			(str frame-given " -> lcoRun m p (lt_both v w) (lcqSeqOf A E B) S G K F N T D (lm_seq o q) z")
 			(let* ((h '(Lsyl anl anl)) (k (λ (x) (know x h))) (code `(Lsyl lcqFrameCode ,h)) (here '(Lsyl ljHere anr)) (runs '(Lsyl anr anl))
 					(y (snd (snd (fst code)))) (z (snd (snd (fst (snd code)))))
 					(agrees `(Lsyl (!! ljTwoAgrees b1 w1) (iand (iand (Lsyl lcqSplit ,h) ,(down frame-within)) ,(fst (fst here)))))
@@ -146,7 +146,7 @@
 									(iand (Lsyl sxa_incV ,(k 'f)) ,(tr `(Lsyl lcsFrameOf (iand (iand ,(k 'g) ,(k 'k)) ,nil)) '(La1i lcsFrameNone))))
 								(iand ,(snd (run fst)) (mpbid (Lsyl lciNamesC ,names) ,(snd (run snd)))))))))))
 		(theorem F lcqFrameAll ((A E B S G K F N T D class) (o q set) (bound z set))
-			(str frame-know #" /\ (lcoAll E " frame-first #" o /\ lcoAll B " frame-at " q) -> lcoAll (lcqOf A E B) S G K F N T D (lm_seq o q)")
+			(str frame-know #" /\ (lcoAll E " frame-first #" o /\ lcoAll B " frame-at " q) -> lcoAll (lcqSeqOf A E B) S G K F N T D (lm_seq o q)")
 			`(!! iald z
 				,(open `(Lsyl lcoAllSet ,(fst 'anr))
 					(list '(v1)
@@ -155,7 +155,7 @@
 								(let ((given `(iand ,(fst (up 2)) (iand ,(at 2 1) anr))))
 									`(Lsyl (lcoDoesIn (lnBothSet xSetS xSetS))
 										(iand (Lsyl lcqFrameWithin ,given) (!! iald m1 (!! iald p1 (Lsyl (!! lcqFrameRun m1 p1) ,given))))))))))))
-		(theorem F lcqFrame ((A E B S G K F N T D class)) (str frame-know #" /\ (lpc_good E /\ lpc_good B) -> lpc_expr (lcqOf A E B) S G K F N T D")
+		(theorem F lcqFrame ((A E B S G K F N T D class)) (str frame-know #" /\ (lpc_good E /\ lpc_good B) -> lpc_expr (lcqSeqOf A E B) S G K F N T D")
 			(let* ((code '(Lsyl lcqFrameCode anl)) (h (fst (up 2))) (o (at 2 1))
 					(first `(Lsyl lcoExpr (iand (Lsyl lcqFirstTyped anl) (iand ,(fst 'anr) ,(fst (fst code))))))
 					(then `(Lsyl lcoExpr (iand (Lsyl lcqThenTyped anl) (iand ,(snd 'anr) ,(fst (fst (snd code))))))))

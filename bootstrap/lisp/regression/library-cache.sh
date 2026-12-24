@@ -51,6 +51,12 @@ expect() {
 	got=$(run)
 	[[ $got == "$1" ]] || fail "expected:" "$1" "got:" "$got"
 }
+# run FILE EXPECTED
+expect-run() {
+	local got
+	got=$("$lisp" "$1.scm" 2>&1) || fail "$1: exit status $?" "$got"
+	[[ $got == "$2" ]] || fail "$1: expected:" "$2" "got:" "$got"
+}
 blobs() {
 	find "$1" -type f ! -path '*/lisp/library/.sweep-count' | sort
 }
@@ -104,8 +110,8 @@ cat >sources.scm <<'SCM'
 	0)
 SCM
 sources=$'3 ((owl toplevel) (only (t c) unit?) (t mac))\n#true #true #true #true #false (owl toplevel) #false'
-[[ $("$lisp" sources.scm 2>&1) == $'load mac\nload src\n'"$sources" ]] || fail 'library sources:' "$("$lisp" sources.scm 2>&1)"
-[[ $("$lisp" sources.scm 2>&1) == "$sources" ]] || fail 'library sources from the cache:' "$("$lisp" sources.scm 2>&1)"
+expect-run sources $'load mac\nload src\n'"$sources"
+expect-run sources "$sources"
 
 printf '(import (owl toplevel) (ya par))\n(define F (par-jobs))\n(define (main sys) 0)\n' >jobs.scm
 if "$lisp" jobs.scm >/dev/null 2>&1; then fail 'library construction observed scheduler width'; fi
@@ -160,8 +166,9 @@ done
 
 mkdir entry
 cp key.scm entry/
-[[ $("$lisp" -I "$PWD" entry/key.scm 2>&1) == "$("$lisp" key.scm 2>&1)" ]] || fail 'separate library root'
 new_key=$("$lisp" key.scm 2>&1) || fail "$new_key"
+entry_key=$("$lisp" -I "$PWD" entry/key.scm 2>&1) || fail "$entry_key"
+[[ $entry_key == "$new_key" ]] || fail 'separate library root'
 [[ $new_key =~ ^[0-9a-hjkmnp-tv-z]{52}$ && $new_key != "$key" ]] || fail "stale key: $new_key"
 
 # a corrupt blob misses and is written again: a library's compiles it, a head's reads the file
@@ -195,14 +202,14 @@ SCM
 library e '(t inline)' 'm' '
 		(define m (+ n 1))'
 for i in 1 2; do
-	[[ $("$lisp" inline.scm 2>&1) == $'load e\n6' ]] || fail "inline run $i"
+	expect-run inline $'load e\n6'
 done
 
 # a file of 2 libraries loads from source each time
 printf '(define-library (t two) (import (owl toplevel)) (export x) (begin (debug-print "load two") (define x 1)))\n(define-library (t other) (import (owl toplevel)) (export y) (begin (define y 2)))\n' >t/two.scm
 printf '(import (owl toplevel) (t two))\n(define (main sys) (debug-print x) 0)\n' >two.scm
 for i in 1 2; do
-	[[ $("$lisp" two.scm 2>&1) == $'load two\n1' ]] || fail "two run $i"
+	expect-run two $'load two\n1'
 done
 
 # a circular import is still an error
@@ -218,12 +225,6 @@ program() {
 	shift
 	while [[ $1 != -- ]]; do imports+=("$1"); shift; done
 	printf '(import (owl toplevel) %s)\n(define (main sys) (debug-print %s) 0)\n' "${imports[*]}" "$2" >"$file.scm"
-}
-# run FILE EXPECTED
-expect-run() {
-	local got
-	got=$("$lisp" "$1.scm" 2>&1) || fail "$1: exit status $?" "$got"
-	[[ $got == "$2" ]] || fail "$1: expected:" "$2" "got:" "$got"
 }
 
 # an import in a library's body: the library loads from source, as its key does not cover it
