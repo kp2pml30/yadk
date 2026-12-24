@@ -1,0 +1,14 @@
+import "writes.mm0";
+import "../../../sx/baseline/proof/write.mm0";
+--| The `K + 1` octets of a word, the lowest first
+theorem lz_leWord (K X Q R: class): $ (pNat K /\ pNat Q) /\ ((pNat R /\ paLT R u100) /\ X = pAdd (pMul u100 Q) R) ->
+  mem_raw_le (ms K) X = seq_cons R (mem_raw_le K Q) $;
+theorem lz_consCat (X S T N K: class): $ (pNat X /\ paLT X u100) /\ (bytes_seq S N /\ bytes_seq T K) -> io_cat (seq_cons X S) T = seq_cons X (io_cat S T) $;
+--| A buffer with only the first ones of its octets; and with the octets `W` put behind them
+theorem lz_bufStart (M A N D W K: class): $ skm_buf M A N (io_cat D W) /\ (x_seq D /\ bytes_seq W K) -> skm_buf M A N D $;
+theorem lz_bufPut (M A N D W K: class): $ skm_buf M A N D /\ (bytes_seq W K /\ ~ paLT N (pAdd (x_len D) K)) ->
+  skm_buf (seq_write M (pAdd A (x_len D)) W K) A N (io_cat D W) /\ x_len (io_cat D W) = pAdd (x_len D) K $;
+--| The store of the word `X` of `K` octets to the place `W` behind the `L` octets `D` of a buffer
+theorem lz_bufStore (M A N D L W K X: class) {e: set}: $ ((xSet M /\ skm_buf M A N D) /\ (x_len D = L /\ W = pAdd A L)) /\
+    ((mem_raw_size K /\ yb_bits (pMul u8 K) X) /\ ~ paLT N (pAdd L K)) ->
+  E. e (mem_raw_storeRel M W K X e /\ (skm_buf e A N (io_cat D (mem_raw_le K X)) /\ x_len (io_cat D (mem_raw_le K X)) = pAdd L K)) $;
