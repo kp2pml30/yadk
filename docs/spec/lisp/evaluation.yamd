@@ -1,0 +1,40 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("LE")
+
+#section{Evaluation}::
+
+What an expression means. Not finished: the direction is that the language does not say whether evaluation is eager or
+lazy, nor in what order the arguments of a call are evaluated, with #code{#seq} (#doc-ref("lisp/forms")) as the 1 form that
+promises evaluation. The rules are under discussion and are not written here; until they are, the meaning is the
+eager one from left to right of #code{lm_*} in #code{frontend/lisp/source/machine.mm0}, which both implementations follow
+
+2 decisions that the other documents wait for stand below
+
+#index-sections(#f)
+
+#section{Open}
+	#list(prefix: "D")
+		#item
+			#code{call/cc}. It is used only as an early exit. If the strategy is free it cannot stay in pure code, as
+			it makes the strategy visible in values: #code{(call/cc (lambda (k) (let ((x (k 1))) 2)))} is 1 eagerly and
+			2 lazily. Proposals:
+			#list(style: "-")
+				#item
+					P1: a monad of failure. #code{(fail M)} is an operation and #code{(run-fail ACTION)} a pure
+					runner that gives #code{(ok V)} or #code{(err M)}. No new mechanism; a #code{bind} is allocated
+					per step
+				#item: P2: results by hand, #code{(ok . V)} or #code{(err . M)}, tested by the caller, as SX does; mixes with P1
+				#item
+					P3: #code{call/cc} as an operation of a runner, whose chain of binds is the continuation; full
+					power, for monadic code only
+				#item
+					P4: a pure form that only escapes. Cheap, but 2 escapes in 1 expression give either value, so its
+					meaning is free and only programs where all runs agree can be proved
+				#item: P5: as today; the meaning is free at every use, and the frames of the VM stay in the heap
+			#emph{Proposed}: P1 for the language, P2 where speed matters, P3 written down and not built
+		#item
+			#code{debug-print}. Decided: it returns its last argument, after evaluating it; there is no way to run an
+			action from pure code. Not decided: its output to stderr is an event of the model of Linux, and pure code
+			has none. Either the meaning allows a debug event at any moment, or a verified build compiles it to the
+			identity

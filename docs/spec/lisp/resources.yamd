@@ -1,0 +1,83 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("LR")
+
+#section{Resources}::
+
+What a program uses that is not a value: something that is written in place, or that lives outside the heap. A resource
+belongs to a runner (#doc-ref("lisp/effects")), is named by a #ref{lisp-light-userdata}, and is reached through actions
+
+#index-sections
+
+#section(n: 0){Principles}
+	#list(indexed: #t)
+		#item
+			Data is not a resource. What a program computes and keeps is made of the kinds of
+			#doc-ref("lisp/values"): raw data is #ref{lisp-octets} in the heap, and nothing outside needs to know when
+			it is dropped
+		#item
+			A resource is owned by the runner of its monad. The runner makes it, is the only one to touch it, and
+			frees what is left when it ends
+		#item
+			Using a resource is always an action, so the order of its uses is the order of the run, and pure code
+			stays pure
+		#item: The collector tells the owner when a light userdata can no longer be reached. How it finds out is free
+
+#section{Handles}
+	#list(indexed: #t)
+		#item
+			A resource is named by a light userdata that its runner hands out. To the program it is opaque: it can be
+			passed, kept and compared (#doc-ref("lisp/equality"))
+		#item
+			A resource dies in 1 of 2 ways: its handle is unreachable and the collector says so, or its runner ends
+		#item
+			#emph{Proposed}: an action on a handle that the runner does not own fails the run
+		#item
+			#emph{Proposed}: a light userdata is watched by the collector or not: a marker that names nothing to
+			free is not (#doc-ref("lisp/values"))
+		#item
+			The callback of the collector goes to the implementation and its runners, never to code of the program, so
+			when it happens is not visible
+
+#section{Vectors}
+	#list(indexed: #t)
+		#item
+			A vector is a resource: slots of values with access by index in constant time, written in place. It is
+			not a built-in kind. Writing a slot is an action of its monad: only a write needs the monad
+		#item
+			#emph{Proposed}: while a vector can still be written, reading a slot is an action too, as it must be
+			ordered against the writes; so pure code has no vector but a frozen one (#ref{LR2.5})
+		#item
+			#emph{Proposed}: the runner of vectors is of the implementation, in both of them: a table of values with
+			constant access is the thing being defined. The slots are roots of the collector, so a vector is owned by
+			its runner without being outside the heap
+		#item
+			#emph{Proposed}: run as a function, #code{(run-vectors ACTION)}, it is pure from outside: the writes
+			cannot be seen once it has returned. This is the state thread of Haskell
+		#item
+			If needed, and not before: a vector that is in the result of a finished run comes out frozen, a read-only
+			value that pure code reads with #code{(vector-ref V I)}. No write can follow, as the runner has ended. It is
+			then a 10th built-in kind, owned by the collector, and the same object as inside the run
+		#item
+			Without it a table that pure code reads is octets, where its entries are small numbers, or a tree
+
+#section{Other Resources}
+	#list(indexed: #t)
+		#item
+			The term store of #code{ya-elab} (#ref{L3.8}): its arena in C is freed when the runner of the store monad,
+			which is written in ya-lisp, ends
+		#item: What the real world runner holds: the file streams and the opened directories of the entry
+		#item
+			#emph{Proposed}: data of the platform that is too big to copy, such as a mapped file, is a resource read through actions,
+			not octets
+
+#index-sections(#f)
+
+#section{Open}
+	#list(prefix: "D")
+		#item
+			The interface between the collector and the owners. The dialect of references has no finalizers yet
+			(#doc-ref("yair/ref")); this is their smallest form: a set of watched light userdata that the collector
+			checks after marking
+		#item: Whether the frozen vector of #ref{LR2.5} is taken; 27 uses of #code{vector-ref} in 13 files, and 70 makers in 14, on 2026-12-24, most of them reads of a table that was built once
+		#item: A resource that must outlive its runner cannot be said; it belongs to a runner around it, in the end the real world one

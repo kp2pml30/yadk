@@ -1,0 +1,121 @@
+#use(std/code)
+#use(std/xref)
+#index-prefix("LM")
+
+#section{Effects}::
+
+An effect is a value: an action, which does nothing until a runner carries it out. All code is pure; a monad is a
+runner. This takes the place of effects through the #code{sys} and #code{fs} values of #ref{L3}; whether those values
+go entirely is #ref{LMD1}
+
+#index-sections
+
+#section(n: 0){Principles}
+	#list(indexed: #t)
+		#item
+			There is no way from pure code to an effect: no #code{unsafePerformIO}. The 1 exception in practice is
+			#code{debug-print} (#ref{LED2})
+		#item
+			An action is plain data, the same for every monad. Making one has no effect, so anyone may make any
+			action
+		#item
+			A monad is a runner: a function, or the starter of the program, that walks an action and gives each
+			operation its meaning
+		#item
+			The monad of the world outside is the #def("lisp-real-world-monad"){real world monad}; it is not called IO,
+			a name that is taken
+
+#section{Actions}
+	#list(indexed: #t)
+		#item
+			An #def("lisp-action"){action} is 1 of
+			#list(style: "-")
+				#item: #code{(pure V)}: gives #code{V} and does nothing
+				#item
+					#code{(bind M F)}: runs the action #code{M}, then the action that the closure #code{F} gives for
+					its result
+				#item: #code{(op TAG ARG ...)}: an operation, named by the symbol #code{TAG}, that a runner knows
+		#item
+			#emph{Proposed}: these are typed values of 3 types that the library owns (#doc-ref("lisp/values")), so a runner tells an
+			action from other data. What the types are called is of the library
+		#item
+			An action may be inspected: a caller can run the action of a callee through a runner of its own that
+			refuses or rewrites operations, and never hand it on. With #ref{LMD1} this is what takes the place of
+			passing a restricted #code{fs}
+
+#section{do}
+	#list(indexed: #t)
+		#item
+			#code(lang: "plain")
+				(do
+				  (print "Name?")
+				  (<- name (read-line))
+				  (print name)
+				  (pure name))
+		#item
+			A macro of the prelude. #code{(do A)} is #code{A}; #code{(do (<- X A) REST ...)} is
+			#code{(bind A (lambda (X) (do REST ...)))}; #code{(do A REST ...)} is
+			#code{(bind A (lambda (_) (do REST ...)))}
+		#item
+			What follows a step is always under a #code{lambda}. So a recursive action,
+			#code{(define (loop) (do (print "x") (loop)))}, is not unfolded before it runs
+		#item: #code{<-} is a word of #code{do} and means nothing elsewhere
+		#item: 1 #code{do} serves every monad, as it makes only #code{bind}
+
+#section{Runners}
+	#list(indexed: #t)
+		#item
+			A #def("lisp-runner"){runner} takes an action and carries it out: #code{pure} and #code{bind} as
+			#ref{LM1.1} says, each operation by its own rule. What it does with an operation it does not know is
+			#ref{LMD3}
+		#item
+			A runner written in ya-lisp is a pure function: #code{(run-state ACTION START)} gives a result and an
+			end state. Monads of state, of failure, of a reader are such functions and need nothing from the
+			implementation
+		#item
+			A runner of the implementation owns what its operations name (#doc-ref("lisp/resources")): the real world
+			runner, the runner of vectors
+
+#section{The Real World Monad}
+	#list(indexed: #t)
+		#item
+			#code{main} is an action, not a procedure. The starter of the program is the real world runner: it runs
+			#code{main} and ends the program with what it gives
+		#item
+			The starter connects the entry of the platform (#doc-ref("yart/index")) to the library of ya-lisp: the
+			file streams and the opened directories of the entry are held by the runner, and an operation names 1 by its
+			number
+		#item
+			#emph{Proposed}: there is no #code{sys} and no #code{fs}, and no value of the program stands for the
+			world. #code{(read-file PATH)} is an action. What they gave is kept otherwise: purity by #ref{LM0.1} and
+			#ref{LM0.2}, a restricted world by #ref{LM1.3}
+		#item
+			Operations: those of #code{(ya sys)} today (#ref{L3.3}), each as an action, with #ref{LM4.3} without its
+			1st argument: writing to stdout and stderr, reading and writing a whole file, the command line. The list is written with
+			the library
+		#item
+			#code{(fail MESSAGE)}: ends the program badly with exactly this message. Unlike an error of pure code it
+			is a result that can be proved (#doc-ref("lisp/evaluation"))
+		#item: An end of input is told by a marker of the library (#doc-ref("lisp/values")), not by a value of a kind of its own
+		#item: #emph{Proposed}: importing a declaration of another proof file, for #code{ya-elab}, is an operation of this monad (#ref{LD1})
+
+#section{Other Monads Of The Tree}
+	#list(indexed: #t)
+		#item
+			The term store of #code{ya-elab} is a monad of state. Today a call takes a state and gives a new one, and
+			only the current state is accepted (#ref{L3.8}): an answer that depends on the order of calls, so no
+			function. In the monad a runner written in ya-lisp threads the state through the primitives of the store
+			and the program never holds it
+		#item: Vectors that are written are a monad (#doc-ref("lisp/resources"))
+		#item: Failure, if #ref{LED1} is decided so
+
+#index-sections(#f)
+
+#section{Open}
+	#list(prefix: "D")
+		#item: Whether #code{sys} and #code{fs} go (#ref{LM4.3}); the user leans to yes
+		#item: The names and the list of the operations of the real world monad, and the exit status of a program that ends well
+		#item
+			An operation that a runner does not know: a failure of the run, or handed to the runner around it, so that
+			runners nest. No rule is written
+		#item: #code{par-map} and #code{par-dag} (#ref{L3.9}): their jobs are pure functions, so they stay functions; what a job may write is to be said again
