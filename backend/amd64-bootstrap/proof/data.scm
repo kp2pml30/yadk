@@ -45,6 +45,35 @@
 			`(iand (iand ,(pth 'anl 'anl) (Lsyl abp_dataRead ,(pth 'anl 'anr)))
 				(iand ,(pth 'anr 'anl) (mEqTrd (Lsyl abp_dataSlice ,(pth 'anl 'anr)) ,(pth 'anr 'anr)))))
 
+		# And what lies outside of the code can be used without it
+		(theorem F abp_dataBit ((K N class) (t set) (bound i e set))
+			#"t ec. elf_data K N -> E. i E. e (zOp i e t /\ (bytes_at K i e /\ ~ seq_win u400000 N i))"
+			'(bi1i relationBit))
+		(theorem F abp_dataSet ((N class) (k set)) #"xSet (elf_data k N)"
+			`(ax_mp (ax_gen (Lsyl ,(binds 'eex '(i e) `(Lsyl (bi1i mMember) (sylc bsAtMember anl (Lsyl anl anr)))) (!! abp_dataBit i e))) (!! bsSep s t)))
+		(theorem F abp_winOf ((A W class) (i set) (bound j set)) #"word_below W j /\ pAdd A j = i -> seq_win A W i" '(!! iex j))
+		(theorem F abp_dataSpecJ ((N A W class) (i x set))
+			#"(seq_win A W i -> ~ seq_win u400000 N i) -> i =s x -> (seq_win A W x -> ~ seq_win u400000 N x)"
+			'(exp @ mpbid (imeqd (Lsyl seq_winCong anr) (noteqd (Lsyl seq_winCong anr))) anl))
+		(theorem F abp_dataSpec ((N A W class) (bound i set) (x set))
+			#"A. i (seq_win A W i -> ~ seq_win u400000 N i) -> seq_win A W x -> ~ seq_win u400000 N x"
+			'(Lsyl (eex Lid) (Lmpd (La1i ax_6) (Lsyl exim (alimi abp_dataSpecJ)))))
+		(theorem F abp_dataHas ((K N A W D class) (bound i set))
+			#"D = elf_data K N /\ A. i (seq_win A W i -> ~ seq_win u400000 N i) -> bytes_slice D A W = bytes_slice K A W"
+			`(mEqTrd (Lsyl xSliceC anl) (Lsyl (!! abp_sliceSame t j b x (bitrd (La1i abp_dataAt)
+				(Lsyl bian2 (Lmpd (Lsyl (!! abp_winOf j) anr) (Lsyl (!! abp_dataSpec i) anl))))) anr)))
+		(theorem F abp_dataHasRead ((K N A W D class) (bound i set))
+			#"(D = elf_data K N /\ A. i (seq_win A W i -> ~ seq_win u400000 N i)) /\ mem_raw_readable K A W -> mem_raw_readable D A W"
+			'(mpbird (Lsyl xSeqC (Lsyl (!! abp_dataHas i) anl)) anr))
+		(theorem F abp_dataHasLoad ((K N A W X D class) (bound i set))
+			#"(D = elf_data K N /\ A. i (seq_win A W i -> ~ seq_win u400000 N i)) /\ mem_raw_loadRel K A W X -> mem_raw_loadRel D A W X"
+			`(iand (iand ,(pth 'anr 'anl 'anl) (Lsyl (!! abp_dataHasRead i) (iand anl ,(pth 'anr 'anl 'anr))))
+				(iand ,(pth 'anr 'anr 'anl) (mEqTrd (Lsyl (!! abp_dataHas i) anl) ,(pth 'anr 'anr 'anr)))))
+		(theorem F abp_dataInsC ((V P R K M Q S D class)) #"K = M -> (cpu_ins V P R K Q S D <-> cpu_ins V P R M Q S D)" (proof (by congr)))
+		(theorem F abp_dataRun ((G wff) (V P R N class) (k set) (bound d q s m set) (h #"G /\ d = elf_data k N -> E. q E. s E. m cpu_ins V P R d q s m"))
+			#"G -> E. q E. s E. m cpu_ins V P R (elf_data k N) q s m"
+			`(!! opsUse d (La1i abp_dataSet) (Lmpd h ,(binds 'eximd '(q s m) `(exp (mpbid (Lsyl abp_dataInsC ,(pth 'anl 'anr)) anr))))))
+
 		(theorem F abp_backAt ((K N D class) (i b set))
 			#"bytes_at (abp_back K N D) i b <-> seq_win u400000 N i /\ bytes_at K i b \/ ~ seq_win u400000 N i /\ bytes_at D i b"
 			`(!! relationAt x y (exp (oreqd (aneqd ,win ,edge) (aneqd (noteqd ,win) ,edge)))))

@@ -5,12 +5,14 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-ne bkM-add bkM-suc bkM-mul bkM-lt bkM-ks)
 		(prefix (only (backend amd64-bootstrap proof eff) F) backend/amd64-bootstrap/proof/eff:)
-		(prefix (only (backend amd64-bootstrap proof exist) F) backend/amd64-bootstrap/proof/exist:))
-	(export F)
+		(prefix (only (backend amd64-bootstrap proof exist) F) backend/amd64-bootstrap/proof/exist:)
+		(prefix (only (backend amd64-bootstrap proof data) F) backend/amd64-bootstrap/proof/data:))
+	(export F on-data in-seg in-seg-all in-slot in-cell)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/prog"))
 		(import-unit F backend/amd64-bootstrap/proof/eff:F)
 		(import-unit F backend/amd64-bootstrap/proof/exist:F)
+		(import-unit F backend/amd64-bootstrap/proof/data:F)
 		# a context is G /\ P1 /\ ... /\ Pd: `(at d i)` proves Pi, `(up d)` G
 		(define (up k) (if (= k 1) 'anl (list 'Lsyl (up (- k 1)) 'anl)))
 		(define (at d i) (if (= d i) 'anr (list 'Lsyl 'anr (up (- d i)))))
@@ -24,25 +26,84 @@
 		(define (uses ws body) (foldr (λ (x b) `(!! opsUse ,(car x) ,(cadr x) ,b)) body ws))
 		(define set3 '(xSetP xSetS (xSetP xSetS xSetS)))
 		(define set0 '(xSetN pZeroNat))
-		(theorem F pub abp_elfGo ((N V class) (p r k q s m set))
-			#"xSet V -> elf_image k N = V -> cpu_ins V p r k q s m -> elf_image m N = V -> pr (elf_state p r k) (pr mz (elf_state q s m)) e. elf_step N"
-			(let* ((ws `((va ,(up 3)) (sa (La1i ,set3)) (ta (La1i (xSetP ,set0 ,set3))) (pa (La1i xSetS)) (ra (La1i xSetS))
-						(ka (La1i xSetS)) (ea (La1i ,set0)) (ua (La1i ,set3)) (qa (La1i xSetS)) (rb (La1i xSetS)) (kb (La1i xSetS))))
-					(d (+ 3 (length ws)))
-					(w (λ (x) (at d (+ 4 (- (length ws) (length (memq x (map car ws))))))))
+		(theorem F abp_elfDataC ((K M N class)) #"K = M -> elf_data K N = elf_data M N" (proof (by congr)))
+		(theorem F pub abp_elfGo ((N V class) (p r k q s m d set))
+			#"xSet V -> elf_image k N = V -> cpu_ins V p r k q s m -> cpu_ins V p r (elf_data k N) q s d -> elf_image m N = V -> pr (elf_state p r k) (pr mz (elf_state q s m)) e. elf_step N"
+			(let* ((ws `((va ,(up 4)) (sa (La1i ,set3)) (ta (La1i (xSetP ,set0 ,set3))) (pa (La1i xSetS)) (ra (La1i xSetS))
+						(ka (La1i xSetS)) (ea (La1i ,set0)) (ua (La1i ,set3)) (qa (La1i xSetS)) (rb (La1i xSetS)) (kb (La1i xSetS))
+						(da (La1i xSetS))))
+					(d (+ 4 (length ws)))
+					(w (λ (x) (at d (+ 5 (- (length ws) (length (memq x (map car ws))))))))
 					(st (λ (a b c) (cg 'congr_pr (w a) (cg 'congr_pr (w b) (w c)))))
 					(img (λ (x) (cg 'congr_bytes_slice (w x) same same)))
-					(ins `(mpbid (Lsyl abp_insC2 (iand (iand ,same (opsSym ,(w 'qa))) (iand (opsSym ,(w 'rb)) (opsSym ,(w 'kb)))))
-						(mpbid (Lsyl abp_insC (iand (iand (opsSym ,(w 'va)) (opsSym ,(w 'pa))) (iand (opsSym ,(w 'ra)) (opsSym ,(w 'ka)))))
-							,(at d 2))))
+					# the run I on K to M, at the names of the step
+					(run (λ (i k m) `(mpbid (Lsyl abp_insC2 (iand (iand ,same (opsSym ,(w 'qa))) (iand (opsSym ,(w 'rb)) (opsSym ,m))))
+						(mpbid (Lsyl abp_insC (iand (iand (opsSym ,(w 'va)) (opsSym ,(w 'pa))) (iand (opsSym ,(w 'ra)) ,k))) ,(at d i)))))
+					(ins `(iand ,(run 2 `(opsSym ,(w 'ka)) (w 'kb))
+						(Lsyl (!! iex da) ,(run 3 `(Lsyl abp_elfDataC (opsSym ,(w 'ka))) (w 'da)))))
 					(body (ex '(sa ta) `(iand (iand ,(w 'sa) ,(w 'ta))
 						,(ex '(pa ra ka ea ua va) `(iand
 							(iand (iand ,(to (w 'sa) (st 'pa 'ra 'ka)) ,(to (w 'ta) (cg 'congr_pr (w 'ea) (w 'ua))))
 								,(to (w 'va) `(mEqTrd ,(img 'ka) ,(at d 1))))
 							(orld ,(ex '(qa rb kb) `(iand ,(to (w 'ua) (st 'qa 'rb 'kb))
-								(iand (orld (iand ,(w 'ea) ,ins)) (mEqTrd ,(img 'kb) (mEqTrd ,(at d 3) (opsSym ,(w 'va))))))))))))))
-				`(exp @ exp @ exp ,(uses ws `(Lsyl (!! xRelI sa ta ,set3 (xSetP ,set0 ,set3)) ,body)))))
+								(iand (orld (iand ,(w 'ea) ,ins)) (mEqTrd ,(img 'kb) (mEqTrd ,(at d 4) (opsSym ,(w 'va))))))))))))))
+				`(exp @ exp @ exp @ exp ,(uses ws `(Lsyl (!! xRelI sa ta ,set3 (xSetP ,set0 ,set3)) ,body)))))
 		(define (nat n) `(La1i ,(bkM-nat n)))
+		(define (cell-nat y) `(sylc pAddNat ,(nat #x10000000) (sylc pMulNat ,(nat 8) ,y)))
+		(define (binds rule vs e) (foldr (λ (v e) `(!! ,rule ,v ,e)) e vs))
+		(theorem F pub abp_elfHas ((N V class) (p r k set) (bound q s d w set))
+			#"xSet V /\ elf_image k N = V -> E. q E. s E. d cpu_ins V p r (elf_data k N) q s d -> E. w pr (elf_state p r k) w e. elf_step N"
+			(let ((go `(Lmpd (mEqTrd ,(snd (at 2 2)) ,(snd (up 2))) (Lmpd ,(at 2 1) (Lmpd ,(fst (at 2 2))
+					(Lmpd ,(snd (up 2)) (Lsyl abp_elfGo ,(fst (up 2))))))))
+					(to `(Lsyl congr_pr (iand ,same (opsSym anr)))))
+				`(Lcom12 ,(binds 'eex '(q s d) `(Lcom12 (exp (Lmpd (Lsyl (!! abp_dataIns m) anr) (Lcom12 (!! eex m (Lcom12 (exp
+					(!! xPut w (xSetP ,set0 ,set3) (sylc xElL ,to (Lsyl ,go anl))))))))))))))
+		(theorem F abp_winLow ((N A W class) (i set) (bound j k set))
+			#"pNat A /\ (seq_win A W i /\ seq_win u400000 N i) -> paLT A (pAdd u400000 N)"
+			(let ((lt `(mpbid (Lsyl word_ltCongL ,(snd (at 2 2))) (Lmpd ,(snd (fst (at 2 2))) (sylc ordAddL (word_belowNat ,(fst (at 2 2))) ,(nat #x400000)))))
+					(drop (λ (p v k) `(Lmpd ,p (Lcom12 (!! eex ,v (Lcom12 (exp ,k))))))))
+				(drop '(Lsyl anl anr) 'j (drop '(Lsyl anr (Lsyl anr anl)) 'k
+					`(abp_leLt ,(fst (up 2)) (word_belowNat ,(fst (at 2 1))) ,(snd (at 2 1)) ,lt)))))
+		(theorem F pub abp_segOut ((N A W class) (bound i set))
+			#"(pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) /\ (pNat A /\ ~ paLT A u10000000) -> A. i (seq_win A W i -> ~ seq_win u400000 N i)"
+			`(!! iald i (exp (mtd ,(snd (snd (up 1))) (exp (abp_ltLe ,(fst (snd (up 2))) (sylc pAddNat ,(nat #x400000) ,(fst (fst (up 2)))) ,(nat #x10000000)
+				(Lsyl (!! abp_winLow j k) (iand ,(fst (snd (up 2))) (iand ,(at 2 1) anr))) ,(snd (fst (up 2)))))))))
+		# an octet of the image of the code is in the frame, so what is apart from the frame is outside of the code
+		(theorem F abp_imgFr ((N class) (i j set))
+			#"word_below N i -> pAdd u400000 i = j -> abp_frame N j"
+			(let* ((nB (nat #x400000)) (ni `(word_belowNat ,(up 1))) (e (at 1 1))
+					(lo `(mtd (Lsyl ordIrrefl ,nB) (exp (abp_leLt (anwl ,nB) (anwl ,ni) (anwl ,e) anr))))
+					(lt `(Lmpd ,(snd (up 1)) (sylc ordAddL ,ni ,nB)))
+					(ltj `(mpbid (Lsyl word_ltCongL ,e) ,lt)))
+				`(exp (orld (iand ,lo ,ltj)))))
+		(theorem F abp_imgWin ((N class) (i set) (bound j set)) #"seq_win u400000 N i -> abp_frame N i" '(!! eex j (imp abp_imgFr)))
+		(theorem F abp_frOut ((N A W class) (bound i set))
+			#"A. i (seq_win A W i -> ~ abp_frame N i) -> A. i (seq_win A W i -> ~ seq_win u400000 N i)"
+			'(alimi (exp (mtd (Lmpd anr anl) (exp (Lsyl (!! abp_imgWin j) anr))))))
+		# a reached state `a` where an instruction runs without the code is not stuck
+		(theorem F abp_ubAt ((N W class) (p r m a h w set) (bound qq ss mm set))
+			#"xSet W -> elf_image m N = W -> w = pr (elf_state p r m) mz -> w = pr a h -> E. qq E. ss E. mm cpu_ins W p r (elf_data m N) qq ss mm -> ~ run_ub (elf_step N) a"
+			(let ((eq (fst `(xInjD ,set3 ,set0 xSetS xSetS (mEqTrd (opsSym ,(at 4 2)) ,(at 4 3))))))
+				`(exp @ exp @ exp @ exp (Lsyl (bi1i iman) (Lsyl ax_1 (Lmpd (Lmpd anr (Lsyl (!! abp_elfHas qq ss mm e) (iand ,(up 4) ,(at 4 1))))
+					(!! eximd e (exp (sylc xElL (Lsyl congr_pr (iand (Lsyl ,eq anl) ,same)) anr)))))))))
+		# The progress F of the instruction at the arguments ARGS, without the code: from (WIN KIND P), what P is a proof of in the
+		# whole memory, `Read` or `Load`, by the window WIN outside of the code. VS are names that the conclusion of F begins with
+		(define (on-data f vs . args)
+			(define (arg a)
+				(if (and (pair? a) (memq (car a) '(Read Load)))
+					`(Lsyl (!! ,(if (eq? (car a) 'Read) 'abp_dataHasRead 'abp_dataHasLoad) ii) (iand (iand anr (Lsyl ,(cadr a) anl)) (Lsyl ,(caddr a) anl)))
+					`(Lsyl ,a anl)))
+			(let ((as (map arg args)))
+				`(!! abp_dataRun dd qq ss mm (Lsyl ,(binds 'eex vs (binds 'eximi '(qq ss mm) 'anl))
+					,(fold (λ (acc b) `(Lmpd ,b ,acc)) `(Lsyl ,f ,(car as)) (cdr as))))))
+		# The window at the A of NA, a number, not below the second segment by LO; NB is that the code ends by there
+		(define (in-seg nb na lo) `(Lsyl (!! abp_segOut ii) (iand ,nb (iand ,na ,lo))))
+		(define (in-seg-all nb) (in-seg nb (nat #x10000000) `(La1i (ordIrrefl ,(bkM-nat #x10000000)))))
+		(define (in-slot nb) (in-seg nb '(La1i abp_slotNat) '(Lsyl anl (La1i abp_slotIn))))
+		# of the cell that DY, an `abp_disp`, names
+		(define (in-cell nb dy)
+			(let ((ny (fst (snd dy))))
+				(in-seg nb (cell-nat ny) (fst `(sylc abp_cellIn ,ny ,(snd (snd dy)))))))
 		(theorem F pub abp_storeImage ((N K A X K2 class))
 			#"pNat N -> ~ paLT u10000000 (pAdd u400000 N) -> pNat A -> ~ paLT A u10000000 -> mem_raw_storeRel K A u8 X K2 -> elf_image K2 N = elf_image K N"
 			(let* ((nA (at 4 2)) (n4 (nat #x400000))
@@ -118,7 +179,6 @@
 		(define (modrm base g b)
 			`(mEqTrd (Taddeq2d (mEqTrd (Lsyl Taddeq1 (La1i ,(bkM-mul 8 g))) (La1i ,(bkM-add (* 8 g) b))))
 				(La1i ,(bkM-add base (+ (* 8 g) b)))))
-		(define (cell-nat y) `(sylc pAddNat ,(nat #x10000000) (sylc pMulNat ,(nat 8) ,y)))
 		# the form `REX.W O [rbx + disp32]` at P with the displacement DISP and rbx RBX: `cpu_rm` to `q` by the witnesses
 		# a j w d of W, the ModRM at MODRM; `a` is the cell
 		# `cpu_ea` with the ModRM of reg G at I, at MODRM-AT, then DISP; the base rbx, or `b` with BEQ proving b = rbx

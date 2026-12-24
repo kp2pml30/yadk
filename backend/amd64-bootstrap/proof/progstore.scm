@@ -5,6 +5,7 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat)
 		(prefix (only (backend amd64-bootstrap proof opstore) F) backend/amd64-bootstrap/proof/opstore:)
+		(only (backend amd64-bootstrap proof prog) on-data in-cell in-slot in-seg-all)
 		(prefix (only (backend amd64-bootstrap proof progpop) F) backend/amd64-bootstrap/proof/progpop:)
 		(prefix (only (backend amd64-bootstrap proof valstore) F) backend/amd64-bootstrap/proof/valstore:))
 	(export F)
@@ -26,8 +27,6 @@
 		(define (cases vs k) `(Lcom12 ,(foldr (λ (v e) `(!! eex ,v ,e)) `(Lcom12 (exp ,k)) vs)))
 		# CTX -> Q from PATH of CTX -> E. VS M and K of CTX /\ M -> Q, VS not in CTX or Q
 		(define (drop path vs k) `(Lmpd ,path (Lcom12 ,(foldr (λ (v e) `(!! eex ,v ,e)) `(Lcom12 (exp ,k)) vs))))
-		# CTX -> E. VS M -> E. VS Q by K at CTX /\ M
-		(define (under vs k) (foldr (λ (v e) `(!! eximd ,v ,e)) `(exp ,k) vs))
 		# F applied to the proofs A, then BS
 		(define (ap f a . bs) (fold (λ (acc b) `(Lmpd ,b ,acc)) `(Lsyl ,f ,a) bs))
 		# the steps applied in order
@@ -37,14 +36,6 @@
 		(theorem F abp_memRdK ((N K M A Kn class))
 			#"pNat A -> abp_mem N K M -> mem_raw_readable M A Kn -> mem_raw_readable K A Kn"
 			(exps 2 `(Lsyl (bi2i seq_bytes) ,(ap 'abp_vSeq (up 2) (at 2 1) `(Lsyl (bi1i seq_bytes) ,(at 2 2))))))
-		# an octet of the image of the code is in the frame
-		(theorem F abp_imgFr ((N class) (i j set))
-			#"word_below N i -> pAdd u400000 i = j -> abp_frame N j"
-			(let* ((nB (nat #x400000)) (ni `(word_belowNat ,(up 1))) (e (at 1 1))
-					(lo `(mtd (Lsyl ordIrrefl ,nB) (exp (abp_leLt (anwl ,nB) (anwl ,ni) (anwl ,e) anr))))
-					(lt `(Lmpd ,(snd (up 1)) (sylc ordAddL ,ni ,nB)))
-					(ltj `(mpbid (Lsyl word_ltCongL ,e) ,lt)))
-				(exps 1 `(orld (iand ,lo ,ltj)))))
 		# a store of a word in the bottom's readable memory keeps the image of the code
 		(theorem F abp_imgKeep ((N M P X K K2 class) (bound v k i a1 a2 a3 set))
 			#"abp_mem N K M -> mem_raw_readable M P u8 -> pNat P -> mem_raw_storeRel K P u8 X K2 -> elf_image K2 N = elf_image K N"
@@ -53,10 +44,6 @@
 					(nw `(!! iald v (exp ,(drop (at 4 4) '(k) `(Lmpd ,fr (con2d (Lsyl (!! abp_frSpec a1) ,h)))))))
 					(e `(mEqTrd (Lsyl xSliceC ,(st-eq (at 3 3))) (!! abp_sliceEq2 v ,(at 3 2) (La1i ,(bkM-nat #x400000)) ,nw))))
 				(exps 3 e)))
-		(theorem F abp_storeImg2 ((N W M Pc R K A X class) (bound q s m v k i a1 a2 a3 set))
-			#"pNat A -> abp_mem N K M -> mem_raw_readable M A u8 -> elf_image K N = W -> E. q E. s E. m (cpu_ins W Pc R K q s m /\ mem_raw_storeRel K A u8 X m) -> E. q E. s E. m (cpu_ins W Pc R K q s m /\ elf_image m N = W)"
-			(exps 3 (under '(q s m) `(iand ,(fst (at 4 4))
-				(mEqTrd ,(ap '(!! abp_imgKeep v k i a1 a2 a3) (at 4 1) (at 4 2) (up 4) (snd (at 4 4))) ,(at 4 3))))))
 		(define ops #"pNat q /\ ((abp_cGet W q /\ abp_disp W q (Tb1 u1) Y) /\ ((abp_cPush W (pAdd q (Tb1 (Tb1 u1))) /\ abp_disp W (pAdd q (Tb1 (Tb1 u1))) u2 V) /\ (abp_cPopInd W (pAdd q (Tb1 (Tb0 (Tb1 u1)))) /\ a64_at W (pAdd q (Tb1 (Tb0 (Tb1 u1)))) u2 mz)))")
 		(define then1 #"(p1 = pAdd q (Tb1 (Tb1 u1)) /\ (cpu_ins W q r k p1 s1 m1 /\ elf_image m1 N = W))")
 		(define then2 #"(p2 = pAdd q (Tb1 (Tb0 (Tb1 u1))) /\ (cpu_ins W p1 s1 m1 p2 s2 m2 /\ elf_image m2 N = W))")
@@ -86,14 +73,14 @@
 		(theorem F abp_ubSt0 ((N W Y V M class) (q r k a h w x y set))
 			(str ops pre #"elf_image k N = W -> " nb #" -> xSet W" lds #"w = pr (elf_state q r k) mz -> " goal)
 			(let* ((h (up 11))
-					(ins (ap '(!! abp_pGet qq ss mm) (pq h) (cget h) (dy h) (fst (at 11 1)) (at 11 6))))
-				(exps 11 (ub (at 11 5) (at 11 3) (ap '(!! abp_insImg qq ss mm) (at 11 3) ins) (at 11 10) (at 11 11)))))
+					(ins (on-data '(!! abp_pGet qq ss mm) '() (pq h) (cget h) (dy h) (fst (at 11 1)) `(Load ,(in-cell (at 11 4) (dy h)) ,(at 11 6)))))
+				(exps 11 (ub (at 11 5) (at 11 3) ins (at 11 10) (at 11 11)))))
 		(theorem F abp_ubSt1 ((N W Y V M class) (q r k a h w x y p1 s1 m1 set))
 			(str ops pre then1 " -> " nb #" -> xSet W" lds #"w = pr (elf_state p1 s1 m1) mz -> " goal)
 			(let* ((d 11) (img (snd (snd (at d 3))))
-					(ins (ap '(!! abp_pPush qq ss mm) (rip-nat (p1q d) 7 d) (cpu d) (dvc d) (regs1 d) (rd (mem-of (m1k d) d)) (ld-m1 d (at d 7))))
-					(ex (ap '(!! abp_storeImg qq ss mm) (at d 4) img '(La1i abp_slotNat) '(Lsyl anl (La1i abp_slotIn)) ins)))
-				(exps d (ub (at d 5) img ex (at d 10) (at d 11)))))
+					(ins (on-data '(!! abp_pPush qq ss mm) '() (rip-nat (p1q d) 7 d) (cpu d) (dvc d) (regs1 d)
+						`(Read ,(in-seg-all (at d 4)) ,(rd (mem-of (m1k d) d))) `(Load ,(in-cell (at d 4) (dvc d)) ,(ld-m1 d (at d 7))))))
+				(exps d (ub (at d 5) img ins (at d 10) (at d 11)))))
 		(theorem F abp_ubSt2 ((N W Y V M class) (q r k a h w x y p1 s1 m1 p2 s2 m2 set))
 			(str ops pre then1 " -> " then2 " -> " nb #" -> xSet W" lds #"w = pr (elf_state p2 s2 m2) mz -> " goal)
 			(let* ((d 12) (ins2 (fst (snd (at d 4)))) (img2 (snd (snd (at d 4))))
@@ -110,9 +97,9 @@
 						(Lsyl (!! abp_pushLd a4 x4 d4) ,(cpu d)))))))
 					(cpop `(mpbird (Lsyl abp_cPopIndC ,(p2q d)) ,(cpi (up d))))
 					(a2c `(mpbird (Lsyl abp_a2zC ,(p2q d)) ,(a2 (up d))))
-					(ins3 (ap '(!! abp_pPopInd qq ss mm) (rip-nat (p2q d) 13 d) cpop a2c base2 ldslot rdm2))
-					(ex (ap '(!! abp_storeImg2 qq ss mm w1 w2 w3 w4 w5 w6) nat2 mem2 rd2 img2 ins3)))
-				(exps d (ub (at d 6) img2 ex (at d 11) (at d 12)))))
+					(ins3 (on-data '(!! abp_pPopInd qq ss mm) '() (rip-nat (p2q d) 13 d) cpop a2c base2 `(Load ,(in-slot (at d 5)) ,ldslot)
+						`(Read (Lsyl (!! abp_frOut ii) ,(ap '(!! abp_stWin ii j1 o1) mem2 rd2)) ,rdm2))))
+				(exps d (ub (at d 6) img2 ins3 (at d 11) (at d 12)))))
 		(theorem F pub abp_progStore8 ((N W Y V M class) (q r k z n w a h x y set))
 			(str ops " -> (" nb #") -> xSet W" pre #"elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q u10) n w -> w = pr a h -> mem_raw_loadRel k (abp_cell Y) u8 x /\ (mem_raw_loadRel k (abp_cell V) u8 y /\ (pNat (a64_wrap (pAdd x mz)) /\ mem_raw_readable M (a64_wrap (pAdd x mz)) u8)) -> ~ run_ub (elf_step N) a")
 			(let* ((h (up 9)) (f (at 9 9))
