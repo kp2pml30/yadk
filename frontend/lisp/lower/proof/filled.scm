@@ -32,9 +32,9 @@
 
 		(theorem F lzEight8 () #"pMul u8 u8 = u40" (proof (by lia)))
 		(theorem F lzWordTail ((M class)) #"pNat M -> pAdd (pAdd mz u8) M = pAdd u8 M" (proof (by lia)))
-		(theorem F lzWordSeq ((W class) (bound y set)) #"yb_bits (pMul u8 u8) W -> bytes_seq (mem_raw_le u8 W) u8"
+		(theorem F lzWordEightSeq ((W class) (bound y set)) #"yb_bits (pMul u8 u8) W -> bytes_seq (mem_raw_le u8 W) u8"
 			`(!! opsUseNat y ,(pth 'anr 'anl) (Lsyl xLeSeq (iand (iand (La1i ,(bkM-nat 8)) ,(fst 'anr)) ,(snd 'anr)))))
-		(theorem F lzWordIs ((W class)) #"yb_bits (pMul u8 u8) W -> bytes_seq (mem_raw_le u8 W) u8" (named 'lzWordSeq))
+		(theorem F lzWordIs ((W class)) #"yb_bits (pMul u8 u8) W -> bytes_seq (mem_raw_le u8 W) u8" (named 'lzWordEightSeq))
 		(theorem F pub lz_worded ((D B M W E class))
 			#"(bytes_seq D B /\ (pNat M /\ pAdd u8 M = B)) /\ mem_raw_storeRel D mz u8 W E -> bytes_seq E B /\ mem_raw_loadRel E mz u8 W"
 			`(iand
