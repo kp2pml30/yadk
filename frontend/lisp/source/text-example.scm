@@ -8,7 +8,7 @@
 		(only (frontend sx text terms) at el el-ex ex fst leaf lt nat num-set refl snd sym tr)
 		(only (frontend lisp source steps) wits)
 		(only (frontend lisp source ground) differ)
-		(only (frontend lisp source reader) decimal? inner? decode read-step read-text program)
+		(only (frontend lisp source reader) chars text->chars decimal? inner? digit decode read-step read-text program)
 		(prefix (only (frontend lisp source text) F) frontend/lisp/source/text:)
 		(prefix (only (frontend sx text unique) F) frontend/sx/text/unique:)
 		(prefix (only (frontend sx source example) F) frontend/sx/source/example:)
@@ -27,15 +27,15 @@
 
 		(define lines
 			(list
-				"# a\r#\r\n# b\n#\n#|b|#(define-record-type r (m f) p (f g))\n"
-				"(define q '(\"a\\\"\\\\\\|\\a\\b\\t\\n\\r\\x41;\\\n b\" |c| `d ,d ,@d\n"
-				" #(1 #f #false) #t #true #n #null #\\a #\\null #\\alarm\n"
+				"# a\r#\r\n# b\n#\n#|b|#(define q (#quote (\"a\\\"\\\\\\|\\a\\b\\t\\n\\r\\x41;\\\n é\"\n"
+				" |c| 'd `d ,d ,@d #u8(0 255) #t #true #f #false #\\a #\\null #\\alarm\n"
 				" #\\backspace #\\tab #\\newline #\\return #\\escape #\\space\n"
-				" #\\delete #\"r\" #x1f #x-F -12 +3 1/22 -2/4 + +a .b\n"
-				" a!$*:<^Z_~ i.0 é € 😀 . z))\n"
-				"(define main (lambda (s . t)\n"
-				" (letrec ((h (lambda (x) x))) (if (h s) 0 (car q)))))\n"
-				"1"))
+				" #\\delete #\"r\" #x-1F #b+1 #o7 #d9 -12 +3 + +a .b\n"
+				" a!$*:<^Z_~ i.0 é € 😀 . #if)))\n"
+				"(define f (#lambda (x) (g x)))(define g (#lambda x (f x)))\n"
+				"(define r (f q))(define main (#lambda (s . t) (#letrec\n"
+				" ((h (#lambda (x) x))) (#if (h s) (#seq r (#quote 0)) (car q)))))\n"
+				"# c"))
 		(define octets (foldr append '() (map string->bytes lines)))
 
 		# -- Octets
@@ -84,18 +84,26 @@
 		(define (declare g d) (put g 'decls (cons d (get g 'decls '()))))
 		(define (state g name binders stmt proof) (declare g (list 'theorem name 'local (assert-text "theorem" name binders stmt) (cons proof binders))))
 		(define (by-ground . args) `(:steps (by ground ,@args)))
+		(define (show-all head ts) (str "(" head (foldr (λ (t r) (str " " t r)) ")" ts)))
 		(define (show t)
 			(cond
 				((symbol? t) (symbol->string t))
 				((equal? t 0) "mz")
 				((number? t) (str (if (even? t) "(Tb0 " "(Tb1 ") (show (quotient t 2)) ")"))
-				((eq? (car t) 'set) (str "(yb_set " (show (cadr t)) " " (show (caddr t)) " " (show (cadddr t)) ")"))
-				((eq? (car t) 'add) (str "(lt_add " (show (cadr t)) " " (show (caddr t)) ")"))
-				((eq? (car t) 'both) (str "(lt_both " (show (cadr t)) " " (show (caddr t)) ")"))
-				((eq? (car t) 'names) (str "(lt_names " (show (cadr t)) ")"))
-				(else (str "(pr " (show (car t)) " " (show (cdr t)) ")"))))
+				((assq (car t) '((set . "yb_set") (add . "lt_add") (both . "lt_both") (names . "lt_names"))) =>
+					(λ (h) (show-all (cdr h) (map show (cdr t)))))
+				((eq? (car t) 'seq) (foldr (λ (c r) (show-all "seq_cons" (list (show c) r))) "mz" (cdr t)))
+				(else (show-all "pr" (list (show (car t)) (show (cdr t)))))))
+		(define (seq? t) (and (pair? t) (eq? (car t) 'seq)))
 		(define (set-name x) (name-by x "Set"))
-		(define (term-set t) (cond ((number? t) (num-set t)) ((symbol? t) (set-name t)) (else `(xSetP ,(term-set (car t)) ,(term-set (cdr t))))))
+		(define (seq-set os)
+			(if (null? os) (num-set 0) `(ax_mp ,(foldr (λ (c p) `(lgSeqCons ,(num-set c) ,p)) 'sxrSeq0 (cdr os)) (ax_mp ,(num-set (car os)) sxrSetCons))))
+		(define (term-set t)
+			(cond
+				((number? t) (num-set t))
+				((symbol? t) (set-name t))
+				((seq? t) (seq-set (cdr t)))
+				(else `(xSetP ,(term-set (car t)) ,(term-set (cdr t))))))
 		(define (name g t)
 			(if (pair? t)
 				(let ((old (assoc t (get g 'names '()))))
@@ -109,14 +117,23 @@
 				(values g t)))
 		(define (expand g t)
 			(if (symbol? t) (car (car (filter (λ (x) (eq? (cdr x) t)) (get g 'names '())))) t))
-		(define (expand-all g t) (let ((t (expand g t))) (if (pair? t) (cons (expand-all g (car t)) (expand-all g (cdr t))) t)))
+		(define (expand-all g t)
+			(let ((t (expand g t))) (if (and (pair? t) (not (seq? t))) (cons (expand-all g (car t)) (expand-all g (cdr t))) t)))
 		# names for the pairs in T
 		(define (intern g t)
-			(if (pair? t)
+			(if (and (pair? t) (not (seq? t)))
 				(lets ((g a (intern g (car t))) (g d (intern g (cdr t)))) (if (eq? a 2) (name g (cons a d)) (values g (cons a d))))
 				(values g t)))
-		(define (constants t) (cond ((symbol? t) (list t)) ((pair? t) (let ((l (constants (car t)))) (append l (remove (λ (x) (memq x l)) (constants (cdr t)))))) (else '())))
-		(define (rename t to) (cond ((symbol? t) (cdr (assq t to))) ((pair? t) (cons (rename (car t) to) (rename (cdr t) to))) (else t)))
+		(define (constants t)
+			(cond
+				((symbol? t) (list t))
+				((and (pair? t) (not (seq? t))) (let ((l (constants (car t)))) (append l (remove (λ (x) (memq x l)) (constants (cdr t))))))
+				(else '())))
+		(define (rename t to)
+			(cond ((symbol? t) (cdr (assq t to))) ((and (pair? t) (not (seq? t))) (cons (rename (car t) to) (rename (cdr t) to))) (else t)))
+		(define (fact g stmt . args)
+			(let ((n (name-by "lteFact" (length (get g 'decls '()))))) (values (state g n '() stmt (apply by-ground args)) n)))
+		(define (items d) (if (= (car d) 0) '() (cons (cadr d) (items (cddr d)))))
 
 		# -- The text
 		# the names of what is left from each octet on, the end of a line behind OS with it, and `lteIsN` for the N octets of OS
@@ -139,6 +156,38 @@
 						(Lsyl anr (Lsyl anr anl))))))))
 		(theorem F lteHere ((R T class) (y set) (hs #"xSet T")) #"y = T -> sm_ends R T y"
 			(wits '((s hs)) '(Lsyl (!! iex s) (iand anr (Lsyl ioR0 (mEqTrd anl (opsSym anr)))))))
+		# what a list is made of: that the sequence OS has the octets of a list, that these are the code points CS, and that the digits L
+		# behind N are a number in the base B
+		(define (octets-fact g os)
+			(if (null? os) (values g 'lteNil)
+				(lets ((c (car os)) (l (cdr os)) (g f (octets-fact g l)) (n (name-by "lteOctets" (length (get g 'decls '())))))
+					(values
+						(state g n '() (str "lp_octets " (show (chars os)) " " (show (cons 'seq os)))
+							`(lteRule ,(nat c) ,(lt c 256) ,(term-set (chars l)) ,(seq-set l) ,(seq-set os) ,f))
+						n))))
+		(define (utf8 cs) (string->bytes (list->string cs)))
+		(define (decodes-fact g cs)
+			(let ((is (str "lp_decodes " (show (chars (utf8 cs))) " " (show (chars cs)))))
+				(if (null? cs) (fact g is) (lets ((g f (decodes-fact g (cdr cs)))) (fact g is f)))))
+		(define (digits-fact g b n l)
+			(define (behind n c) (+ (* b n) (digit b c)))
+			(define all (fold behind n l))
+			(define is (str "sx_ind (lr_digitsRule " (show b) ") (pr (pr " (show n) " " (show (chars l)) ") " (show all) ")"))
+			(if (null? l) (fact g is) (lets ((g f (digits-fact g b (behind n (car l)) (cdr l)))) (fact g is f))))
+		(define (codes l) (map cdr (items l)))
+		# the facts for what the list B is that was turned round for W
+		(define (made-facts g b w)
+			(case w
+				((34) (lets ((cs (codes b)) (g f (octets-fact g (utf8 cs))) (g h (decodes-fact g cs))) (values g (list f h))))
+				((56) (lets ((g f (octets-fact g (codes b)))) (values g (list f))))
+				((35)
+					(lets ((l (codes b)) (base (assv (car l) '((98 . 2) (111 . 8) (100 . 10) (120 . 16)))))
+						(if base
+							(lets ((g f (digits-fact g (cdr base) 0 (if (memv (cadr l) '(43 45)) (cddr l) (cdr l))))) (values g (list f)))
+							(values g '()))))
+				(else (values g '()))))
+		# whether the list M is turned round and becomes more than a list or a symbol
+		(define (made? m) (and (equal? (caadr m) '(0 . 0)) (memv (cddr m) '(34 35 56))))
 		# the state behind `(L M . K)`, where the octets OS are left, whose names are RS; and the proof of the step
 		(define (transition g os rs m k)
 			(lets
@@ -146,8 +195,9 @@
 					(open (λ (k) (let ((k (expand g k))) (if (pair? k) (cons (expand g (car k)) (cdr k)) k))))
 					(n m k
 						(cond
-							((= tag 22) (values 0 (ilist 22 (cons (expand g (caadr m)) (cdadr m)) (cddr m)) k))
-							((= tag 23) (let ((k (open k))) (values 0 (if (and (= (caar k) 0) (= (cadar k) 35)) (expand-all g m) m) k)))
+							((= tag 22)
+								(let ((m (ilist 22 (cons (expand g (caadr m)) (cdadr m)) (cddr m)))) (values 0 (if (made? m) (expand-all g m) m) k)))
+							((= tag 23) (values 0 m (open k)))
 							((null? os) (values 0 m (open k)))
 							(else
 								(lets ((r (decode os)) (c (car r)))
@@ -165,10 +215,11 @@
 					(old (assoc p (get g 'steps '()))) (step (if old (cdr old) (name-by "lteStep" (length (get g 'steps '())))))
 					(g
 						(if old g
-							(put
-								(state g step (append (if (null? vs) '() (list (append vs '(class)))) (zip (λ (v h) (list h (str "xSet " v))) vs hs))
-									(str "pr " (show p) " " (show q) " e. lr_step") (by-ground))
-								'steps (cons (cons p step) (get g 'steps '())))))
+							(lets ((g facts (if (and (= tag 22) (made? m)) (made-facts g (cdadr m) (cddr m)) (values g '()))))
+								(put
+									(state g step (append (if (null? vs) '() (list (append vs '(class)))) (zip (λ (v h) (list h (str "xSet " v))) vs hs))
+										(str "pr " (show p) " " (show q) " e. lr_step") (apply by-ground facts))
+									'steps (cons (cons p step) (get g 'steps '()))))))
 					(t (rename q (zip cons vs cs))) (g m (intern g (cadr t))) (g k (intern g (cddr t))) (g k (name g k)))
 				(values g (if taken (drop os n) os) (if taken (drop rs n) rs) m k `(,step ,@(map term-set cs)))))
 		# that the reading of OS, whose names are RS, comes to an end, from the last state back; the name of the last theorem and the datum
@@ -198,72 +249,57 @@
 								,(ex '(s1 y n1) `(iand (iand ,(tr (fst (at 4 3)) (pair (sym (at 4 2)) refl)) ,(at 4 1)) anr)))))))))))))))
 
 		# -- The program: a theorem for each part of the text, that it is the part E of the program
-		(define (fact g stmt . args)
-			(let ((n (name-by "lteFact" (length (get g 'decls '()))))) (values (state g n '() stmt (apply by-ground args)) n)))
-		(define (items d) (if (= (car d) 0) '() (cons (cadr d) (items (cddr d)))))
-		(define (bound? x s)
-			(and (pair? s)
-				(case (car s)
-					((add) (or (equal? x (caddr s)) (bound? x (cadr s))))
-					((both) (or (bound? x (cadr s)) (bound? x (caddr s))))
-					((names) (bound? x (cadr s)))
-					(else (or (equal? x (caddr s)) (bound? x (cadr s)))))))
 		(define (params g d q)
 			(define (is t) (str "lt_params " (show d) " " (show q) " " (show t)))
 			(case (car d)
 				((0) (lets ((g f (fact g (is 0)))) (values g 0 f)))
 				((2) (lets ((g t f (params g (cddr d) (cddr q))) (t (list 'add t (cadr d))) (g f (fact g (is t) f))) (values g t f)))
 				(else (let ((t (list 'add 0 d))) (lets ((g f (fact g (is t)))) (values g t f))))))
-		(define words (map (λ (s) (cons (cons 10 (foldr (λ (c l) (ilist 2 (cons 8 c) l)) '(0 . 0) (string->list s))) s)) '("lambda" "letrec" "if" "quote" "define" "define-record-type")))
-		(define (word d) (let ((w (assoc d words))) (and w (cdr w))))
+		(define (form? d w) (and (= (car d) 2) (equal? (cadr d) (cons 10 (text->chars w)))))
 		(define (is-of rel s d e) (str "sx_ind lt_exprRule (" rel " " (show s) " " (show d) " " (show e) ")"))
+		(define (lambdas expr g s l r)
+			(if (= (car l) 0) (fact g (is-of "lt_isR" s l r))
+				(lets ((g a (expr g s (cadr (cddr (cadr l))) (cons 2 (cadddr r)))) (g b (lambdas expr g s (cddr l) (cadr r)))) (fact g (is-of "lt_isR" s l r) a b))))
 		(define (expr g s d e)
 			(define (list-of g l e)
 				(if (= (car l) 0) (fact g (is-of "lt_isA" s l e))
 					(lets ((g a (expr g s (cadr l) (cadr e))) (g b (list-of g (cddr l) (cddr e)))) (fact g (is-of "lt_isA" s l e) a b))))
-			(define (lambdas g s l r)
-				(if (= (car l) 0) (fact g (is-of "lt_isR" s l r))
-					(lets ((g a (expr g s (cadr (cddr (cadr l))) (cons 2 (cadddr r)))) (g b (lambdas g s (cddr l) (cadr r)))) (fact g (is-of "lt_isR" s l r) a b))))
 			(define (this g . args) (apply fact (ilist g (is-of "lt_isE" s d e) args)))
-			(define w (and (= (car d) 2) (word (cadr d))))
 			(cond
-				((and (= (car d) 10) (= (car e) 1)) (this g 'lteCar))
-				((or (not (= (car d) 2)) (equal? w "quote")) (this g))
-				((equal? w "lambda")
+				((= (car d) 10) (if (= (car e) 1) (this g 'lteCar) (this g)))
+				((form? d "#quote") (this g))
+				((form? d "#lambda")
 					(lets ((l (items d)) (g t f (params g (cadr l) (cadr e))) (g b (expr g (list 'both s t) (caddr l) (cddr e)))) (this g f b)))
-				((equal? w "letrec")
-					(lets ((l (items d)) (r (cadr e)) (in (list 'both s (list 'names r))) (g f (lambdas g in (cadr l) r)) (g b (expr g in (caddr l) (cddr e)))) (this g f b)))
-				((equal? w "if")
+				((form? d "#letrec")
+					(lets ((l (items d)) (r (cadr e)) (in (list 'both s (list 'names r))) (g f (lambdas expr g in (cadr l) r)) (g b (expr g in (caddr l) (cddr e)))) (this g f b)))
+				((form? d "#if")
 					(lets ((l (items d)) (g a (expr g s (cadr l) (cadr e))) (g b (expr g s (caddr l) (caddr e))) (g c (expr g s (cadddr l) (cdddr e)))) (this g a b c)))
+				((form? d "#seq") (lets ((l (items d)) (g a (expr g s (cadr l) (cadr e))) (g b (expr g s (caddr l) (cddr e)))) (this g a b)))
 				(else (lets ((g a (list-of g d (cdr e)))) (this g a)))))
-		# N, A and B of `lt_let N A B`
-		(define (let-parts e) (lets ((c (cdr e)) (f (cadr c))) (values (cadr (cadr f)) (cadr (cddr c)) (cddr f))))
-		(define (is-forms s d e) (str "sx_ind lt_formsRule (pr " (show s) " (pr " (show d) " " (show e) "))"))
+		# the group of lambdas that D begins with, what is left, and that they are
+		(define (group g d)
+			(define (this g l rest . args) (lets ((g f (apply fact (ilist g (str "lt_group " (show d) " " (show l) " " (show rest)) args)))) (values g l rest f)))
+			(if (and (= (car d) 2) (form? (caddr (items (cadr d))) "#lambda"))
+				(lets ((g l rest f (group g (cddr d)))) (this g (ilist 2 (cddr (cadr d)) l) rest f))
+				(this g '(0 . 0) d)))
 		(define (forms g s d e)
-			(define (this g . args) (apply fact (ilist g (is-forms s d e) args)))
-			(define (is-list g l) (if (= (car l) 0) (fact g (str "lm_isList " (show l))) (lets ((g f (is-list g (cddr l)))) (fact g (str "lm_isList " (show l)) f))))
-			(define (getters g u s l e)
-				(define (is z f) (str "lt_gets " (show d) " " (show u) " " (show s) " " (show l) " " (show z) " " (show f) " " (show e)))
-				(if (= (car l) 0) (lets ((g n (fact g (is s e)))) (values g s e n))
-					(lets ((x a b (let-parts e)) (g z f n (getters g u (list 'add s x) (cddr l) b)) (g n (fact g (is z f) n))) (values g z f n))))
-			(if (= (car d) 0) (this g)
-				(lets ((x a b (let-parts e)) (a-form (cadr d)) (rest (cddr d)) (w (and (= (car a-form) 2) (word (cadr a-form)))) (l (if w (items a-form) '())))
-					(cond
-						((and (equal? w "define") (= (car a) 3))
-							(lets ((s (list 'add s x)) (g f (expr g s (caddr l) (cons 2 (cadddr (cadr a))))) (g r (forms g s rest b))) (this g f r)))
-						((equal? w "define") (lets ((g f (expr g s (caddr l) a)) (g r (forms g (list 'add s x) rest b))) (this g f r)))
-						((equal? w "define-record-type")
-							(lets
-								((fields (cddr (caddr l))) (p test b (let-parts b)) (gets (cddr (cddr (cddr (cddr a-form))))) (g i (is-list g fields)) (g u f (params g fields (cddr (cddr a))))
-									(g z after n (getters g u (list 'add (list 'add s x) p) gets b)) (g r (forms g z rest after)))
-								(this g i f n r)))
-						(else (lets ((g f (expr g s a-form a)) (g r (forms g s rest b))) (this g f r)))))))
+			(define (this g . args) (apply fact (ilist g (str "sx_ind lt_formsRule (pr " (show s) " (pr " (show d) " " (show e) "))") args)))
+			(case (car e)
+				((0) (this g))
+				((3)
+					(lets ((g l rest i (group g d)) (r (cadr e)) (s (list 'both s (list 'names r))) (g f (lambdas expr g s l r)) (g b (forms g s rest (cddr e)))) (this g i f b)))
+				(else
+					# X, A and B of `lt_let X A B`
+					(lets
+						((c (cdr e)) (f (cadr c)) (x (cadr (cadr f))) (a (cadr (cddr c))) (b (cddr f))
+							(g f (expr g s (caddr (items (cadr d))) a)) (g r (forms g (list 'add s x) (cddr d) b)))
+						(this g f r)))))
 
 		# -- As text.mm0 and grammar.mm0 write it
 		(define names-of-octets
 			'((9 . "sxt_tab") (10 . "sxt_lf") (13 . "sxt_cr") (32 . "sxt_space") (33 . "lr_bang") (34 . "lr_double") (35 . "sxt_hash") (36 . "lr_dollar")
 				(39 . "sxt_tick") (40 . "sxt_open") (41 . "sxt_close") (42 . "sxt_star") (43 . "sxt_plus") (44 . "sxt_comma") (45 . "sxt_minus") (46 . "lr_point")
-				(47 . "lr_slash") (48 . "sxt_c0") (58 . "lr_colon") (59 . "lr_semicolon") (60 . "lr_less") (64 . "lr_at") (70 . "sxt_cF") (90 . "sxt_cZ")
+				(48 . "sxt_c0") (56 . "lt_c8") (58 . "lr_colon") (59 . "lr_semicolon") (60 . "lr_less") (64 . "lr_at") (70 . "sxt_cF") (90 . "sxt_cZ")
 				(92 . "lr_escapes") (94 . "lr_hat") (95 . "sxt_under") (96 . "sxt_back") (97 . "sxt_a") (98 . "lt_b") (99 . "lt_c") (100 . "lt_d") (101 . "sxt_e")
 				(102 . "sxt_f") (103 . "lt_g") (104 . "lt_h") (105 . "sxt_i") (107 . "lt_k") (108 . "lt_l") (109 . "lt_m") (110 . "sxt_n") (111 . "sxt_o") (112 . "lt_p")
 				(113 . "sxt_q") (114 . "lt_r") (115 . "sxt_s") (116 . "sxt_t") (117 . "sxt_u") (118 . "lt_v") (119 . "lt_w") (120 . "sxt_x") (121 . "lt_y")
@@ -278,38 +314,30 @@
 						((= n 1) (str "(lp_c " (car cs) " lm_nil)"))
 						((= n 2) (str "(lp_c2 " (car cs) " " (cadr cs) " lm_nil)"))
 						(else (str "(lp_c3 " (car cs) " " (cadr cs) " " (caddr cs) " " (loop (cdddr cs)) ")"))))))
-		# the datums of the text, the forms from the record type on, and what `q` is
+		# the datums of the text, and what `q` is
 		(define datums (read-text octets))
-		(define q (cadr (cddr (cadr (cddr (cddr (cadr (cddr datums))))))))
-		(define (params-by value-text q)
-			(case (car q)
-				((0) "lm_qEnd")
-				((1) (str "(lm_qRest " (value-text (cdr q)) ")"))
-				(else (str "(lm_qArg " (value-text (cadr q)) " " (params-by value-text (cddr q)) ")"))))
+		(define q (cadr (cddr (cadr (cddr (cddr (cadr datums)))))))
+		(define (sequence-text os) (foldr (λ (c r) (str "(seq_cons " (octet c) " " r ")")) "bytes_empty" os))
 		(define (value-of v)
-			(define (value-text v) (cond ((equal? v datums) "lte_forms") ((equal? v q) "lte_q") (else (value-of v))))
-			(define (params-text q) (params-by value-text q))
 			(let ((x (cdr v)))
 				(case (car v)
 					((0) "lm_nil")
 					((1) "lm_false")
-					((2) (str "(lm_pair " (value-text (car x)) " " (value-text (cdr x)) ")"))
-					((6)
-						(if (number? x) (str "(lm_prim " (show x) ")")
-							(let ((t (value-text (cadr x))))
-								(case (car x)
-									((1) (str "(lm_prim (lp_maker " t " " (params-text (cddr x)) "))"))
-									((2) (str "(lm_prim (lp_tester " t "))"))
-									(else (str "(lm_prim (lp_getter " t " " (value-text (cddr x)) "))"))))))
+					((2) (str "(lm_pair " (value-of (car x)) " " (value-of (cdr x)) ")"))
+					((4) (str "(lp_bytes " (sequence-text (cdr x)) ")"))
+					((6) (str "(lm_prim " (show x) ")"))
 					((7) "lp_true")
 					((8) (str "(lp_nat " (show x) ")"))
 					((9) (str "(lp_neg " (show x) ")"))
 					((10) (str "(lp_sym " (chars-text x) ")"))
-					((12) (str "(lp_rat " (value-text (car x)) " " (show (cdr x)) ")"))
-					((13) (str "(lp_str " (chars-text x) ")"))
-					(else (str "(lp_vec " (value-text x) ")")))))
-		(define (value-text v) (cond ((number? v) (show v)) ((equal? v q) "lte_q") (else (value-of v))))
-		(define (params-text q) (params-by value-text q))
+					# of typed values a datum has only texts
+					(else (str "(lp_utf8 " (sequence-text (cddr (cdr x))) ")")))))
+		(define (value-text v) (if (equal? v q) "lte_q" (value-of v)))
+		(define (params-text q)
+			(case (car q)
+				((0) "lm_qEnd")
+				((1) (str "(lm_qRest " (value-text (cdr q)) ")"))
+				(else (str "(lm_qArg " (value-text (cadr q)) " " (params-text (cddr q)) ")"))))
 		(define (expr-text e)
 			(define (rec r) (if (equal? r 0) "mz" (str "(yb_set " (rec (cadr r)) " " (value-text (caddr r)) " (pr " (params-text (car (cadddr r))) " " (expr-text (cdr (cadddr r))) "))")))
 			(let ((x (cdr e)))
@@ -321,6 +349,7 @@
 					((4) (str "(lm_if " (expr-text (car x)) " " (expr-text (cadr x)) " " (expr-text (cddr x)) ")"))
 					((5) (str "(lm_call " (expr-text x) ")"))
 					((6) "lm_end")
+					((8) (str "(lm_seq " (expr-text (car x)) " " (expr-text (cdr x)) ")"))
 					(else (str "(lm_arg " (expr-text (car x)) " " (expr-text (cdr x)) ")")))))
 		(define main-program (program octets))
 		(define (line-name i) (name-by "lte_" (+ i 1)))
@@ -328,17 +357,17 @@
 		# the public definitions, `(NAME BINDERS TEXT)`
 		(define defs
 			(append (map (λ (i) (list (line-name i) '((L class)) (line-text (list-ref lines i)))) (iota 0 1 (length lines)))
-				(list (list 'lte_q '() (value-of q)) (list 'lte_forms '() (value-of datums)) (list 'lte_program '() (expr-text main-program)))))
+				(list (list 'lte_q '() (value-of q)) (list 'lte_program '() (expr-text main-program)))))
 		(define F (put F 'decls (append (reverse (map (λ (d) (list 'def (car d) 'pub (def-text (car d) (cadr d) 'class (caddr d)) #false)) defs)) (get F 'decls '()))))
 
 		(theorem F lteCarFirst ((X V G class) (hx #"xSet X") (hv #"xSet V")) #"pr X V e. yb_set G X V"
 			'(ax_mp (ax_mp (iani mEqId mEqId) orl) (bi2i (smSetAt hx hv))))
 		(theorem F lteCarNext ((X V Y W G class) (hx #"xSet X") (hv #"xSet V") (n #"~ X = Y") (h #"pr X V e. G")) #"pr X V e. yb_set G Y W"
 			'(ax_mp (ax_mp (iani n h) orr) (bi2i (smSetAt hx hv))))
-		(define (name-of s) (cons 10 (foldr (λ (c l) (ilist 2 (cons 8 c) l)) '(0 . 0) (string->list s))))
+		(define (name-of s) (cons 10 (text->chars s)))
 		(theorem F lteCar () #"pr (lp_sym (lp_c3 lt_c sxt_a lt_r lm_nil)) (lm_prim lp_car) e. lt_globals"
 			(lets ((x (name-of "car")) (hx (term-set x)) (hv (term-set '(6 . 1))))
-				(foldr (λ (other p) `(lteCarNext ,hx ,hv ,(differ x (name-of other)) ,p)) `(lteCarFirst ,hx ,hv) '("values" "call/cc" "call-with-current-continuation" "call-with-values" "apply" "cons"))))
+				(foldr (λ (other p) `(lteCarNext ,hx ,hv ,(differ x (name-of other)) ,p)) `(lteCarFirst ,hx ,hv) '("values" "call-with-values" "apply" "cons"))))
 		(define generated
 			(lets
 				((g (put empty 'names '())) (g rs (texts g octets)) (g ends d (reading g (append octets '(10)) rs)) (n (length octets))

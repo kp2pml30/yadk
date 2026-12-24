@@ -2,139 +2,135 @@ import "text.mm0";
 import "../../sx/text/unique.mm0";
 import "../../sx/source/example.mm0";
 import "../../../model/wasm/extended/sound/vals.mm0";
---| `# a` with CR, `#` with CR LF, `# b`, `#`, `#|b|#(define-record-type r (m f) p (f g))`; each other line ends in LF, and `L` is
---| behind it
+--| `# a` with CR, `#` with CR LF, `# b`, `#`, `#|b|#(define q (#quote ("a\"\\\|\a\b\t\n\r\x41;\`, ` é"`; each other line ends in LF, and
+--| `L` is behind it
 def lte_1 (L: class): class = $ seq_cons sxt_hash (seq_cons sxt_space (seq_cons sxt_a (seq_cons sxt_cr (seq_cons sxt_hash
   (seq_cons sxt_cr (seq_cons sxt_lf (seq_cons sxt_hash (seq_cons sxt_space (seq_cons lt_b (seq_cons sxt_lf (seq_cons sxt_hash
   (seq_cons sxt_lf (seq_cons sxt_hash (seq_cons lr_bar (seq_cons lt_b (seq_cons lr_bar (seq_cons sxt_hash (seq_cons sxt_open
-  (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_e (seq_cons sxt_minus (seq_cons
-  lt_r (seq_cons sxt_e (seq_cons lt_c (seq_cons sxt_o (seq_cons lt_r (seq_cons lt_d (seq_cons sxt_minus (seq_cons sxt_t (seq_cons
-  lt_y (seq_cons lt_p (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_r (seq_cons sxt_space (seq_cons sxt_open (seq_cons lt_m
-  (seq_cons sxt_space (seq_cons sxt_f (seq_cons sxt_close (seq_cons sxt_space (seq_cons lt_p (seq_cons sxt_space (seq_cons
-  sxt_open (seq_cons sxt_f (seq_cons sxt_space (seq_cons lt_g (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_lf
-  L)))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
---| `(define q '("a\"\\\|\a\b\t\n\r\x41;\`, ` b" |c| `, "`d ,d ,@d"
-def lte_2 (L: class): class = $ seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n
-  (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_q (seq_cons sxt_space (seq_cons sxt_tick (seq_cons sxt_open (seq_cons
-  lr_double (seq_cons sxt_a (seq_cons lr_escapes (seq_cons lr_double (seq_cons lr_escapes (seq_cons lr_escapes (seq_cons
-  lr_escapes (seq_cons lr_bar (seq_cons lr_escapes (seq_cons sxt_a (seq_cons lr_escapes (seq_cons lt_b (seq_cons lr_escapes
-  (seq_cons sxt_t (seq_cons lr_escapes (seq_cons sxt_n (seq_cons lr_escapes (seq_cons lt_r (seq_cons lr_escapes (seq_cons sxt_x
-  (seq_cons (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons lr_semicolon
-  (seq_cons lr_escapes (seq_cons sxt_lf (seq_cons sxt_space (seq_cons lt_b (seq_cons lr_double (seq_cons sxt_space (seq_cons
-  lr_bar (seq_cons lt_c (seq_cons lr_bar (seq_cons sxt_space (seq_cons sxt_back (seq_cons lt_d (seq_cons sxt_space (seq_cons
-  sxt_comma (seq_cons lt_d (seq_cons sxt_space (seq_cons sxt_comma (seq_cons lr_at (seq_cons lt_d (seq_cons sxt_lf
-  L)))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
---| ` #(1 #f #false) #t #true #n #null #\a #\null #\alarm`
-def lte_3 (L: class): class = $ seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_open (seq_cons (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1
-  mz)))))) (seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_f (seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_f (seq_cons
-  sxt_a (seq_cons lt_l (seq_cons sxt_s (seq_cons sxt_e (seq_cons sxt_close (seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_t
-  (seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_t (seq_cons lt_r (seq_cons sxt_u (seq_cons sxt_e (seq_cons sxt_space
-  (seq_cons sxt_hash (seq_cons sxt_n (seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_n (seq_cons sxt_u (seq_cons lt_l
-  (seq_cons lt_l (seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons sxt_a (seq_cons sxt_space (seq_cons
-  sxt_hash (seq_cons lr_escapes (seq_cons sxt_n (seq_cons sxt_u (seq_cons lt_l (seq_cons lt_l (seq_cons sxt_space (seq_cons
-  sxt_hash (seq_cons lr_escapes (seq_cons sxt_a (seq_cons lt_l (seq_cons sxt_a (seq_cons lt_r (seq_cons lt_m (seq_cons sxt_lf
-  L)))))))))))))))))))))))))))))))))))))))))))))))))))) $;
+  (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_e (seq_cons sxt_space (seq_cons
+  sxt_q (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_hash (seq_cons sxt_q (seq_cons sxt_u (seq_cons sxt_o (seq_cons
+  sxt_t (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_open (seq_cons lr_double (seq_cons sxt_a (seq_cons lr_escapes
+  (seq_cons lr_double (seq_cons lr_escapes (seq_cons lr_escapes (seq_cons lr_escapes (seq_cons lr_bar (seq_cons lr_escapes
+  (seq_cons sxt_a (seq_cons lr_escapes (seq_cons lt_b (seq_cons lr_escapes (seq_cons sxt_t (seq_cons lr_escapes (seq_cons sxt_n
+  (seq_cons lr_escapes (seq_cons lt_r (seq_cons lr_escapes (seq_cons sxt_x (seq_cons (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz))))))
+  (seq_cons (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons lr_semicolon (seq_cons lr_escapes (seq_cons sxt_lf (seq_cons
+  sxt_space (seq_cons (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))))) (seq_cons (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1
+  mz)))))))) (seq_cons lr_double (seq_cons sxt_lf L)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
+--| ` |c| 'd `d ,d ,@d #u8(0 255) #t #true #f #false #\a #\null #\alarm`
+def lte_2 (L: class): class = $ seq_cons sxt_space (seq_cons lr_bar (seq_cons lt_c (seq_cons lr_bar (seq_cons sxt_space
+  (seq_cons sxt_tick (seq_cons lt_d (seq_cons sxt_space (seq_cons sxt_back (seq_cons lt_d (seq_cons sxt_space (seq_cons
+  sxt_comma (seq_cons lt_d (seq_cons sxt_space (seq_cons sxt_comma (seq_cons lr_at (seq_cons lt_d (seq_cons sxt_space (seq_cons
+  sxt_hash (seq_cons sxt_u (seq_cons lt_c8 (seq_cons sxt_open (seq_cons sxt_c0 (seq_cons sxt_space (seq_cons (Tb0 (Tb1 (Tb0 (Tb0
+  (Tb1 (Tb1 mz)))))) (seq_cons (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons
+  sxt_close (seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_t (seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_t
+  (seq_cons lt_r (seq_cons sxt_u (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_f (seq_cons sxt_space
+  (seq_cons sxt_hash (seq_cons sxt_f (seq_cons sxt_a (seq_cons lt_l (seq_cons sxt_s (seq_cons sxt_e (seq_cons sxt_space
+  (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons sxt_a (seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons
+  sxt_n (seq_cons sxt_u (seq_cons lt_l (seq_cons lt_l (seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons
+  sxt_a (seq_cons lt_l (seq_cons sxt_a (seq_cons lt_r (seq_cons lt_m (seq_cons sxt_lf
+  L)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
 --| ` #\backspace #\tab #\newline #\return #\escape #\space`
-def lte_4 (L: class): class = $ seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons lt_b (seq_cons sxt_a
-  (seq_cons lt_c (seq_cons lt_k (seq_cons sxt_s (seq_cons lt_p (seq_cons sxt_a (seq_cons lt_c (seq_cons sxt_e (seq_cons sxt_space
-  (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons sxt_t (seq_cons sxt_a (seq_cons lt_b (seq_cons sxt_space (seq_cons sxt_hash
-  (seq_cons lr_escapes (seq_cons sxt_n (seq_cons sxt_e (seq_cons lt_w (seq_cons lt_l (seq_cons sxt_i (seq_cons sxt_n (seq_cons
-  sxt_e (seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons lt_r (seq_cons sxt_e (seq_cons sxt_t (seq_cons sxt_u
-  (seq_cons lt_r (seq_cons sxt_n (seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons sxt_e (seq_cons sxt_s
-  (seq_cons lt_c (seq_cons sxt_a (seq_cons lt_p (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_escapes
-  (seq_cons sxt_s (seq_cons lt_p (seq_cons sxt_a (seq_cons lt_c (seq_cons sxt_e (seq_cons sxt_lf
+def lte_3 (L: class): class = $ seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons lt_b (seq_cons sxt_a
+  (seq_cons lt_c (seq_cons lt_k (seq_cons sxt_s (seq_cons lt_p (seq_cons sxt_a (seq_cons lt_c (seq_cons sxt_e (seq_cons
+  sxt_space (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons sxt_t (seq_cons sxt_a (seq_cons lt_b (seq_cons sxt_space (seq_cons
+  sxt_hash (seq_cons lr_escapes (seq_cons sxt_n (seq_cons sxt_e (seq_cons lt_w (seq_cons lt_l (seq_cons sxt_i (seq_cons sxt_n
+  (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons lt_r (seq_cons sxt_e (seq_cons sxt_t
+  (seq_cons sxt_u (seq_cons lt_r (seq_cons sxt_n (seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons sxt_e
+  (seq_cons sxt_s (seq_cons lt_c (seq_cons sxt_a (seq_cons lt_p (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_hash (seq_cons
+  lr_escapes (seq_cons sxt_s (seq_cons lt_p (seq_cons sxt_a (seq_cons lt_c (seq_cons sxt_e (seq_cons sxt_lf
   L)))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
---| ` #\delete #"r" #x1f #x-F -12 +3 1/22 -2/4 + +a .b`
-def lte_5 (L: class): class = $ seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons lt_d (seq_cons sxt_e
+--| ` #\delete #"r" #x-1F #b+1 #o7 #d9 -12 +3 + +a .b`
+def lte_4 (L: class): class = $ seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_escapes (seq_cons lt_d (seq_cons sxt_e
   (seq_cons lt_l (seq_cons sxt_e (seq_cons sxt_t (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_hash (seq_cons lr_double
-  (seq_cons lt_r (seq_cons lr_double (seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_x (seq_cons (Tb1 (Tb0 (Tb0 (Tb0 (Tb1
-  (Tb1 mz)))))) (seq_cons sxt_f (seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_x (seq_cons sxt_minus (seq_cons sxt_cF
-  (seq_cons sxt_space (seq_cons sxt_minus (seq_cons (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1
-  mz)))))) (seq_cons sxt_space (seq_cons sxt_plus (seq_cons (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons sxt_space (seq_cons
-  (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons lr_slash (seq_cons (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons (Tb0 (Tb1
-  (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons sxt_space (seq_cons sxt_minus (seq_cons (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons
-  lr_slash (seq_cons (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons sxt_space (seq_cons sxt_plus (seq_cons sxt_space (seq_cons
-  sxt_plus (seq_cons sxt_a (seq_cons sxt_space (seq_cons lr_point (seq_cons lt_b (seq_cons sxt_lf
-  L))))))))))))))))))))))))))))))))))))))))))))))))) $;
---| ` a!$*:<^Z_~ i.0 é € 😀 . z))`
-def lte_6 (L: class): class = $ seq_cons sxt_space (seq_cons sxt_a (seq_cons lr_bang (seq_cons lr_dollar (seq_cons sxt_star
+  (seq_cons lt_r (seq_cons lr_double (seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_x (seq_cons sxt_minus (seq_cons (Tb1
+  (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons sxt_cF (seq_cons sxt_space (seq_cons sxt_hash (seq_cons lt_b (seq_cons sxt_plus
+  (seq_cons (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons sxt_space (seq_cons sxt_hash (seq_cons sxt_o (seq_cons (Tb1 (Tb1
+  (Tb1 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons sxt_space (seq_cons sxt_hash (seq_cons lt_d (seq_cons (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1
+  mz)))))) (seq_cons sxt_space (seq_cons sxt_minus (seq_cons (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons (Tb0 (Tb1 (Tb0
+  (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons sxt_space (seq_cons sxt_plus (seq_cons (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) (seq_cons
+  sxt_space (seq_cons sxt_plus (seq_cons sxt_space (seq_cons sxt_plus (seq_cons sxt_a (seq_cons sxt_space (seq_cons lr_point
+  (seq_cons lt_b (seq_cons sxt_lf L)))))))))))))))))))))))))))))))))))))))))))))))) $;
+--| ` a!$*:<^Z_~ i.0 é € 😀 . #if)))`
+def lte_5 (L: class): class = $ seq_cons sxt_space (seq_cons sxt_a (seq_cons lr_bang (seq_cons lr_dollar (seq_cons sxt_star
   (seq_cons lr_colon (seq_cons lr_less (seq_cons lr_hat (seq_cons sxt_cZ (seq_cons sxt_under (seq_cons lr_tilde (seq_cons
   sxt_space (seq_cons sxt_i (seq_cons lr_point (seq_cons sxt_c0 (seq_cons sxt_space (seq_cons (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1
   (Tb1 mz)))))))) (seq_cons (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 mz)))))))) (seq_cons sxt_space (seq_cons (Tb0 (Tb1 (Tb0 (Tb0
   (Tb0 (Tb1 (Tb1 (Tb1 mz)))))))) (seq_cons (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons (Tb0 (Tb0 (Tb1 (Tb1 (Tb0
   (Tb1 (Tb0 (Tb1 mz)))))))) (seq_cons sxt_space (seq_cons (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz)))))))) (seq_cons (Tb1 (Tb1
   (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons (Tb0 (Tb0 (Tb0
-  (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons sxt_space (seq_cons lr_point (seq_cons sxt_space (seq_cons (Tb0 (Tb1 (Tb0 (Tb1
-  (Tb1 (Tb1 (Tb1 mz))))))) (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_lf L))))))))))))))))))))))))))))))))) $;
---| `(define main (lambda (s . t)`
+  (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))) (seq_cons sxt_space (seq_cons lr_point (seq_cons sxt_space (seq_cons sxt_hash (seq_cons
+  sxt_i (seq_cons sxt_f (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_lf
+  L)))))))))))))))))))))))))))))))))))) $;
+--| `(define f (#lambda (x) (g x)))(define g (#lambda x (f x)))`
+def lte_6 (L: class): class = $ seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n
+  (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_f (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_hash (seq_cons lt_l
+  (seq_cons sxt_a (seq_cons lt_m (seq_cons lt_b (seq_cons lt_d (seq_cons sxt_a (seq_cons sxt_space (seq_cons sxt_open (seq_cons
+  sxt_x (seq_cons sxt_close (seq_cons sxt_space (seq_cons sxt_open (seq_cons lt_g (seq_cons sxt_space (seq_cons sxt_x (seq_cons
+  sxt_close (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons
+  sxt_i (seq_cons sxt_n (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_g (seq_cons sxt_space (seq_cons sxt_open (seq_cons
+  sxt_hash (seq_cons lt_l (seq_cons sxt_a (seq_cons lt_m (seq_cons lt_b (seq_cons lt_d (seq_cons sxt_a (seq_cons sxt_space
+  (seq_cons sxt_x (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_f (seq_cons sxt_space (seq_cons sxt_x (seq_cons sxt_close
+  (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_lf L)))))))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
+--| `(define r (f q))(define main (#lambda (s . t) (#letrec`
 def lte_7 (L: class): class = $ seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f (seq_cons sxt_i (seq_cons sxt_n
-  (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_m (seq_cons sxt_a (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_space (seq_cons
-  sxt_open (seq_cons lt_l (seq_cons sxt_a (seq_cons lt_m (seq_cons lt_b (seq_cons lt_d (seq_cons sxt_a (seq_cons sxt_space
-  (seq_cons sxt_open (seq_cons sxt_s (seq_cons sxt_space (seq_cons lr_point (seq_cons sxt_space (seq_cons sxt_t (seq_cons
-  sxt_close (seq_cons sxt_lf L)))))))))))))))))))))))))))) $;
---| ` (letrec ((h (lambda (x) x))) (if (h s) 0 (car q)))))`
-def lte_8 (L: class): class = $ seq_cons sxt_space (seq_cons sxt_open (seq_cons lt_l (seq_cons sxt_e (seq_cons sxt_t (seq_cons
-  lt_r (seq_cons sxt_e (seq_cons lt_c (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_open (seq_cons lt_h (seq_cons sxt_space
-  (seq_cons sxt_open (seq_cons lt_l (seq_cons sxt_a (seq_cons lt_m (seq_cons lt_b (seq_cons lt_d (seq_cons sxt_a (seq_cons
-  sxt_space (seq_cons sxt_open (seq_cons sxt_x (seq_cons sxt_close (seq_cons sxt_space (seq_cons sxt_x (seq_cons sxt_close
-  (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_i (seq_cons sxt_f (seq_cons
-  sxt_space (seq_cons sxt_open (seq_cons lt_h (seq_cons sxt_space (seq_cons sxt_s (seq_cons sxt_close (seq_cons sxt_space
-  (seq_cons sxt_c0 (seq_cons sxt_space (seq_cons sxt_open (seq_cons lt_c (seq_cons sxt_a (seq_cons lt_r (seq_cons sxt_space
-  (seq_cons sxt_q (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_close (seq_cons
-  sxt_lf L))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
---| `1`
-def lte_9 (L: class): class = $ seq_cons (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))) L $;
+  (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_r (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_f (seq_cons sxt_space
+  (seq_cons sxt_q (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_open (seq_cons lt_d (seq_cons sxt_e (seq_cons sxt_f
+  (seq_cons sxt_i (seq_cons sxt_n (seq_cons sxt_e (seq_cons sxt_space (seq_cons lt_m (seq_cons sxt_a (seq_cons sxt_i (seq_cons
+  sxt_n (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_hash (seq_cons lt_l (seq_cons sxt_a (seq_cons lt_m (seq_cons lt_b
+  (seq_cons lt_d (seq_cons sxt_a (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_s (seq_cons sxt_space (seq_cons lr_point
+  (seq_cons sxt_space (seq_cons sxt_t (seq_cons sxt_close (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_hash (seq_cons
+  lt_l (seq_cons sxt_e (seq_cons sxt_t (seq_cons lt_r (seq_cons sxt_e (seq_cons lt_c (seq_cons sxt_lf
+  L)))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
+--| ` ((h (#lambda (x) x))) (#if (h s) (#seq r (#quote 0)) (car q)))))`
+def lte_8 (L: class): class = $ seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_open (seq_cons lt_h (seq_cons sxt_space
+  (seq_cons sxt_open (seq_cons sxt_hash (seq_cons lt_l (seq_cons sxt_a (seq_cons lt_m (seq_cons lt_b (seq_cons lt_d (seq_cons
+  sxt_a (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_x (seq_cons sxt_close (seq_cons sxt_space (seq_cons sxt_x (seq_cons
+  sxt_close (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_hash (seq_cons sxt_i
+  (seq_cons sxt_f (seq_cons sxt_space (seq_cons sxt_open (seq_cons lt_h (seq_cons sxt_space (seq_cons sxt_s (seq_cons sxt_close
+  (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_hash (seq_cons sxt_s (seq_cons sxt_e (seq_cons sxt_q (seq_cons sxt_space
+  (seq_cons lt_r (seq_cons sxt_space (seq_cons sxt_open (seq_cons sxt_hash (seq_cons sxt_q (seq_cons sxt_u (seq_cons sxt_o
+  (seq_cons sxt_t (seq_cons sxt_e (seq_cons sxt_space (seq_cons sxt_c0 (seq_cons sxt_close (seq_cons sxt_close (seq_cons
+  sxt_space (seq_cons sxt_open (seq_cons lt_c (seq_cons sxt_a (seq_cons lt_r (seq_cons sxt_space (seq_cons sxt_q (seq_cons
+  sxt_close (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_close (seq_cons sxt_lf
+  L))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
+--| `# c`
+def lte_9 (L: class): class = $ seq_cons sxt_hash (seq_cons sxt_space (seq_cons lt_c L)) $;
 --| What `q` is
-def lte_q: class = $ (lm_pair (lp_str (lp_c3 sxt_a lr_double lr_escapes (lp_c3 lr_bar (Tb1 (Tb1 (Tb1 mz))) (Tb0 (Tb0 (Tb0 (Tb1
-  mz)))) (lp_c3 sxt_tab sxt_lf sxt_cr (lp_c2 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))) lt_b lm_nil))))) (lm_pair (lp_sym (lp_c
-  lt_c lm_nil)) (lm_pair (lm_pair (lp_sym (lp_c3 sxt_q sxt_u sxt_a (lp_c3 sxt_s sxt_i sxt_q (lp_c3 sxt_u sxt_o sxt_t (lp_c sxt_e
-  lm_nil))))) (lm_pair (lp_sym (lp_c lt_d lm_nil)) lm_nil)) (lm_pair (lm_pair (lp_sym (lp_c3 sxt_u sxt_n sxt_q (lp_c3 sxt_u sxt_o
-  sxt_t (lp_c sxt_e lm_nil)))) (lm_pair (lp_sym (lp_c lt_d lm_nil)) lm_nil)) (lm_pair (lm_pair (lp_sym (lp_c3 sxt_u sxt_n sxt_q
-  (lp_c3 sxt_u sxt_o sxt_t (lp_c3 sxt_e sxt_minus sxt_s (lp_c3 lt_p lt_l sxt_i (lp_c3 lt_c sxt_i sxt_n (lp_c lt_g lm_nil)))))))
-  (lm_pair (lp_sym (lp_c lt_d lm_nil)) lm_nil)) (lm_pair (lp_vec (lm_pair (lp_nat (Tb1 mz)) (lm_pair lm_false (lm_pair lm_false
-  lm_nil)))) (lm_pair lp_true (lm_pair lp_true (lm_pair lm_nil (lm_pair lm_nil (lm_pair (lp_nat (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1
-  mz)))))))) (lm_pair (lp_nat mz) (lm_pair (lp_nat (Tb1 (Tb1 (Tb1 mz)))) (lm_pair (lp_nat (Tb0 (Tb0 (Tb0 (Tb1 mz))))) (lm_pair
-  (lp_nat (Tb1 (Tb0 (Tb0 (Tb1 mz))))) (lm_pair (lp_nat (Tb0 (Tb1 (Tb0 (Tb1 mz))))) (lm_pair (lp_nat (Tb1 (Tb0 (Tb1 (Tb1 mz)))))
-  (lm_pair (lp_nat (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))) (lm_pair (lp_nat (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))) (lm_pair (lp_nat
-  (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 mz)))))))) (lm_pair (lp_str (lp_c lt_r lm_nil)) (lm_pair (lp_nat (Tb1 (Tb1 (Tb1 (Tb1 (Tb1
-  mz)))))) (lm_pair (lp_neg (Tb0 (Tb1 (Tb1 (Tb1 mz))))) (lm_pair (lp_neg (Tb1 (Tb1 (Tb0 (Tb1 mz))))) (lm_pair (lp_nat (Tb1 (Tb1
-  mz))) (lm_pair (lp_rat (lp_nat (Tb1 mz)) (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))) (lm_pair (lp_rat (lp_neg mz) (Tb0 (Tb1 mz))) (lm_pair
-  (lp_sym (lp_c sxt_plus lm_nil)) (lm_pair (lp_sym (lp_c2 sxt_plus sxt_a lm_nil)) (lm_pair (lp_sym (lp_c2 lr_point lt_b lm_nil))
-  (lm_pair (lp_sym (lp_c3 sxt_a lr_bang lr_dollar (lp_c3 sxt_star lr_colon lr_less (lp_c3 lr_hat sxt_cZ sxt_under (lp_c lr_tilde
-  lm_nil))))) (lm_pair (lp_sym (lp_c3 sxt_i lr_point sxt_c0 lm_nil)) (lm_pair (lp_sym (lp_c (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1
-  (Tb1 mz)))))))) lm_nil)) (lm_pair (lp_sym (lp_c (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1
-  mz)))))))))))))) lm_nil)) (lm_pair (lp_sym (lp_c (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1
-  (Tb1 mz))))))))))))))))) lm_nil)) (lp_sym (lp_c (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz)))))))
-  lm_nil))))))))))))))))))))))))))))))))))))) $;
---| The forms, which are also the name of the record type, as no other form begins there
-def lte_forms: class = $ (lm_pair (lm_pair (lp_sym (lp_c3 lt_d sxt_e sxt_f (lp_c3 sxt_i sxt_n sxt_e (lp_c3 sxt_minus lt_r sxt_e
-  (lp_c3 lt_c sxt_o lt_r (lp_c3 lt_d sxt_minus sxt_t (lp_c3 lt_y lt_p sxt_e lm_nil))))))) (lm_pair (lp_sym (lp_c lt_r lm_nil))
-  (lm_pair (lm_pair (lp_sym (lp_c lt_m lm_nil)) (lm_pair (lp_sym (lp_c sxt_f lm_nil)) lm_nil)) (lm_pair (lp_sym (lp_c lt_p
-  lm_nil)) (lm_pair (lm_pair (lp_sym (lp_c sxt_f lm_nil)) (lm_pair (lp_sym (lp_c lt_g lm_nil)) lm_nil)) lm_nil))))) (lm_pair
-  (lm_pair (lp_sym (lp_c3 lt_d sxt_e sxt_f (lp_c3 sxt_i sxt_n sxt_e lm_nil))) (lm_pair (lp_sym (lp_c sxt_q lm_nil)) (lm_pair
-  (lm_pair (lp_sym (lp_c3 sxt_q sxt_u sxt_o (lp_c2 sxt_t sxt_e lm_nil))) (lm_pair lte_q lm_nil)) lm_nil))) (lm_pair (lm_pair
-  (lp_sym (lp_c3 lt_d sxt_e sxt_f (lp_c3 sxt_i sxt_n sxt_e lm_nil))) (lm_pair (lp_sym (lp_c3 lt_m sxt_a sxt_i (lp_c sxt_n
-  lm_nil))) (lm_pair (lm_pair (lp_sym (lp_c3 lt_l sxt_a lt_m (lp_c3 lt_b lt_d sxt_a lm_nil))) (lm_pair (lm_pair (lp_sym (lp_c
-  sxt_s lm_nil)) (lp_sym (lp_c sxt_t lm_nil))) (lm_pair (lm_pair (lp_sym (lp_c3 lt_l sxt_e sxt_t (lp_c3 lt_r sxt_e lt_c lm_nil)))
-  (lm_pair (lm_pair (lm_pair (lp_sym (lp_c lt_h lm_nil)) (lm_pair (lm_pair (lp_sym (lp_c3 lt_l sxt_a lt_m (lp_c3 lt_b lt_d sxt_a
-  lm_nil))) (lm_pair (lm_pair (lp_sym (lp_c sxt_x lm_nil)) lm_nil) (lm_pair (lp_sym (lp_c sxt_x lm_nil)) lm_nil))) lm_nil))
-  lm_nil) (lm_pair (lm_pair (lp_sym (lp_c2 sxt_i sxt_f lm_nil)) (lm_pair (lm_pair (lp_sym (lp_c lt_h lm_nil)) (lm_pair (lp_sym
-  (lp_c sxt_s lm_nil)) lm_nil)) (lm_pair (lp_nat mz) (lm_pair (lm_pair (lp_sym (lp_c3 lt_c sxt_a lt_r lm_nil)) (lm_pair (lp_sym
-  (lp_c sxt_q lm_nil)) lm_nil)) lm_nil)))) lm_nil))) lm_nil))) lm_nil))) (lm_pair (lp_nat (Tb1 mz)) lm_nil)))) $;
---| `m`, `p`, `g`, `q` and `main` in turn as parameters, then `1`, whose value has the name 1, and the exit with what `main` gives
-def lte_program: class = $ (lm_call (lm_arg (lm_lam (lm_qArg (lp_sym (lp_c lt_m lm_nil)) lm_qEnd) (lm_call (lm_arg (lm_lam
-  (lm_qArg (lp_sym (lp_c lt_p lm_nil)) lm_qEnd) (lm_call (lm_arg (lm_lam (lm_qArg (lp_sym (lp_c lt_g lm_nil)) lm_qEnd) (lm_call
-  (lm_arg (lm_lam (lm_qArg (lp_sym (lp_c sxt_q lm_nil)) lm_qEnd) (lm_call (lm_arg (lm_lam (lm_qArg (lp_sym (lp_c3 lt_m sxt_a sxt_i
-  (lp_c sxt_n lm_nil))) lm_qEnd) (lm_call (lm_arg (lm_lam (lm_qArg (Tb1 mz) lm_qEnd) (lm_call (lm_arg (lm_const (lm_prim (Tb1 (Tb1
-  (Tb0 (Tb0 (Tb1 mz))))))) (lm_arg (lm_var mz) (lm_arg (lm_call (lm_arg (lm_var (lp_sym (lp_c3 lt_m sxt_a sxt_i (lp_c sxt_n
-  lm_nil)))) (lm_arg (lm_var mz) lm_end))) lm_end))))) (lm_arg (lm_const (lp_nat (Tb1 mz))) lm_end)))) (lm_arg (lm_rec (yb_set mz
-  (lp_sym (lp_c3 lt_m sxt_a sxt_i (lp_c sxt_n lm_nil))) (pr (lm_qArg (lp_sym (lp_c sxt_s lm_nil)) (lm_qRest (lp_sym (lp_c sxt_t
-  lm_nil)))) (lm_rec (yb_set mz (lp_sym (lp_c lt_h lm_nil)) (pr (lm_qArg (lp_sym (lp_c sxt_x lm_nil)) lm_qEnd) (lm_var (lp_sym
-  (lp_c sxt_x lm_nil))))) (lm_if (lm_call (lm_arg (lm_var (lp_sym (lp_c lt_h lm_nil))) (lm_arg (lm_var (lp_sym (lp_c sxt_s
-  lm_nil))) lm_end))) (lm_const (lp_nat mz)) (lm_call (lm_arg (lm_const (lm_prim (Tb1 mz))) (lm_arg (lm_var (lp_sym (lp_c sxt_q
-  lm_nil))) lm_end))))))) (lm_var (lp_sym (lp_c3 lt_m sxt_a sxt_i (lp_c sxt_n lm_nil))))) lm_end)))) (lm_arg (lm_const lte_q)
-  lm_end)))) (lm_arg (lm_const (lm_prim (lp_getter lte_forms (lp_sym (lp_c sxt_f lm_nil))))) lm_end)))) (lm_arg (lm_const (lm_prim
-  (lp_tester lte_forms))) lm_end)))) (lm_arg (lm_const (lm_prim (lp_maker lte_forms (lm_qArg (lp_sym (lp_c sxt_f lm_nil))
-  lm_qEnd)))) lm_end))) $;
+def lte_q: class = $ (lm_pair (lp_utf8 (seq_cons sxt_a (seq_cons lr_double (seq_cons lr_escapes (seq_cons lr_bar (seq_cons (Tb1
+  (Tb1 (Tb1 mz))) (seq_cons (Tb0 (Tb0 (Tb0 (Tb1 mz)))) (seq_cons sxt_tab (seq_cons sxt_lf (seq_cons sxt_cr (seq_cons (Tb1 (Tb0
+  (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))) (seq_cons (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))))) (seq_cons (Tb1 (Tb0 (Tb0 (Tb1
+  (Tb0 (Tb1 (Tb0 (Tb1 mz)))))))) bytes_empty))))))))))))) (lm_pair (lp_sym (lp_c lt_c lm_nil)) (lm_pair (lm_pair (lp_sym (lp_c3
+  sxt_q sxt_u sxt_o (lp_c2 sxt_t sxt_e lm_nil))) (lm_pair (lp_sym (lp_c lt_d lm_nil)) lm_nil)) (lm_pair (lm_pair (lp_sym (lp_c3
+  sxt_q sxt_u sxt_a (lp_c3 sxt_s sxt_i sxt_q (lp_c3 sxt_u sxt_o sxt_t (lp_c sxt_e lm_nil))))) (lm_pair (lp_sym (lp_c lt_d
+  lm_nil)) lm_nil)) (lm_pair (lm_pair (lp_sym (lp_c3 sxt_u sxt_n sxt_q (lp_c3 sxt_u sxt_o sxt_t (lp_c sxt_e lm_nil)))) (lm_pair
+  (lp_sym (lp_c lt_d lm_nil)) lm_nil)) (lm_pair (lm_pair (lp_sym (lp_c3 sxt_u sxt_n sxt_q (lp_c3 sxt_u sxt_o sxt_t (lp_c3 sxt_e
+  sxt_minus sxt_s (lp_c3 lt_p lt_l sxt_i (lp_c3 lt_c sxt_i sxt_n (lp_c lt_g lm_nil))))))) (lm_pair (lp_sym (lp_c lt_d lm_nil))
+  lm_nil)) (lm_pair (lp_bytes (seq_cons mz (seq_cons (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 mz)))))))) bytes_empty))) (lm_pair
+  lp_true (lm_pair lp_true (lm_pair lm_false (lm_pair lm_false (lm_pair (lp_nat (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz))))))))
+  (lm_pair (lp_nat mz) (lm_pair (lp_nat (Tb1 (Tb1 (Tb1 mz)))) (lm_pair (lp_nat (Tb0 (Tb0 (Tb0 (Tb1 mz))))) (lm_pair (lp_nat (Tb1
+  (Tb0 (Tb0 (Tb1 mz))))) (lm_pair (lp_nat (Tb0 (Tb1 (Tb0 (Tb1 mz))))) (lm_pair (lp_nat (Tb1 (Tb0 (Tb1 (Tb1 mz))))) (lm_pair
+  (lp_nat (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))) (lm_pair (lp_nat (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))))) (lm_pair (lp_nat (Tb1 (Tb1
+  (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 mz)))))))) (lm_pair (lp_utf8 (seq_cons lt_r bytes_empty)) (lm_pair (lp_neg (Tb0 (Tb1 (Tb1 (Tb1 (Tb1
+  mz)))))) (lm_pair (lp_nat (Tb1 mz)) (lm_pair (lp_nat (Tb1 (Tb1 (Tb1 mz)))) (lm_pair (lp_nat (Tb1 (Tb0 (Tb0 (Tb1 mz)))))
+  (lm_pair (lp_neg (Tb1 (Tb1 (Tb0 (Tb1 mz))))) (lm_pair (lp_nat (Tb1 (Tb1 mz))) (lm_pair (lp_sym (lp_c sxt_plus lm_nil))
+  (lm_pair (lp_sym (lp_c2 sxt_plus sxt_a lm_nil)) (lm_pair (lp_sym (lp_c2 lr_point lt_b lm_nil)) (lm_pair (lp_sym (lp_c3 sxt_a
+  lr_bang lr_dollar (lp_c3 sxt_star lr_colon lr_less (lp_c3 lr_hat sxt_cZ sxt_under (lp_c lr_tilde lm_nil))))) (lm_pair (lp_sym
+  (lp_c3 sxt_i lr_point sxt_c0 lm_nil)) (lm_pair (lp_sym (lp_c (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 mz)))))))) lm_nil))
+  (lm_pair (lp_sym (lp_c (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))))))))))) lm_nil))
+  (lm_pair (lp_sym (lp_c (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1
+  mz))))))))))))))))) lm_nil)) (lp_sym (lp_c3 sxt_hash sxt_i sxt_f lm_nil)))))))))))))))))))))))))))))))))))))) $;
+--| `q` as a parameter, `f` and `g` that see each other, `r` as a parameter, then `main`
+def lte_program: class = $ (lm_call (lm_arg (lm_lam (lm_qArg (lp_sym (lp_c sxt_q lm_nil)) lm_qEnd) (lm_rec (yb_set (yb_set mz
+  (lp_sym (lp_c lt_g lm_nil)) (pr (lm_qRest (lp_sym (lp_c sxt_x lm_nil))) (lm_call (lm_arg (lm_var (lp_sym (lp_c sxt_f lm_nil)))
+  (lm_arg (lm_var (lp_sym (lp_c sxt_x lm_nil))) lm_end))))) (lp_sym (lp_c sxt_f lm_nil)) (pr (lm_qArg (lp_sym (lp_c sxt_x
+  lm_nil)) lm_qEnd) (lm_call (lm_arg (lm_var (lp_sym (lp_c lt_g lm_nil))) (lm_arg (lm_var (lp_sym (lp_c sxt_x lm_nil)))
+  lm_end))))) (lm_call (lm_arg (lm_lam (lm_qArg (lp_sym (lp_c lt_r lm_nil)) lm_qEnd) (lm_rec (yb_set mz (lp_sym (lp_c3 lt_m
+  sxt_a sxt_i (lp_c sxt_n lm_nil))) (pr (lm_qArg (lp_sym (lp_c sxt_s lm_nil)) (lm_qRest (lp_sym (lp_c sxt_t lm_nil)))) (lm_rec
+  (yb_set mz (lp_sym (lp_c lt_h lm_nil)) (pr (lm_qArg (lp_sym (lp_c sxt_x lm_nil)) lm_qEnd) (lm_var (lp_sym (lp_c sxt_x
+  lm_nil))))) (lm_if (lm_call (lm_arg (lm_var (lp_sym (lp_c lt_h lm_nil))) (lm_arg (lm_var (lp_sym (lp_c sxt_s lm_nil)))
+  lm_end))) (lm_seq (lm_var (lp_sym (lp_c lt_r lm_nil))) (lm_const (lp_nat mz))) (lm_call (lm_arg (lm_const (lm_prim (Tb1 mz)))
+  (lm_arg (lm_var (lp_sym (lp_c sxt_q lm_nil))) lm_end))))))) (lm_var (lp_sym (lp_c3 lt_m sxt_a sxt_i (lp_c sxt_n lm_nil))))))
+  (lm_arg (lm_call (lm_arg (lm_var (lp_sym (lp_c sxt_f lm_nil))) (lm_arg (lm_var (lp_sym (lp_c sxt_q lm_nil))) lm_end)))
+  lm_end))))) (lm_arg (lm_const lte_q) lm_end))) $;
 --| A text with each rule of `lr_step` and of `lt_forms` is its program
 theorem lte_text: $ lm_text (lte_1 (lte_2 (lte_3 (lte_4 (lte_5 (lte_6 (lte_7 (lte_8 (lte_9 bytes_empty))))))))) lte_program $;
