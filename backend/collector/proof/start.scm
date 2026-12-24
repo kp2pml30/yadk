@@ -199,7 +199,7 @@
 		(theorem F cgv_asked1 ((P D R class) (m g j k b set) (bound a r n set)) (asked "m" "g" "k" "j")
 			`(exp (!! opsUse a (La1i ,(pS V V (pS (num 5) (num 1) mmap-set V))) (sylc xElL (Lsyl xEq1 anr) (Lsyl cgv_asksI
 				,(mps '(!! cgp_asked r n) '(iand (Lsyl anl anl) anr) '(Lsyl anr anl)))))))
-		(theorem F cgv_asked ((P D R M G J K class) (b set) (bound r n set) (hM "xSet M") (hG "xSet G") (hJ "xSet J") (hK "xSet K")) (asked "M" "G" "K" "J")
+		(theorem F cgv_mmapAsked ((P D R M G J K class) (b set) (bound r n set) (hM "xSet M") (hG "xSet G") (hJ "xSet J") (hK "xSet K")) (asked "M" "G" "K" "J")
 			(named (of-names '((m hM) (g hG) (j hJ) (k hK))
 				'(imp (and (abp_ybEnv g) (and (yb_at g (u2) (yb_bv (u40)) k) (yb_bits (u40) k)))
 					(imp (al r (al n (imp (linux_amd64_mmapRel m k r n) (cgr_goes P D R n (yb_set g (u1) (pr (yb_bv (u40)) r)) j b))))
@@ -215,7 +215,7 @@
 			(let* ((size-at `(Lsyl ,size-eq anl)) (size-ok `(Lsyl cgv_sizeOk (iand (Lsyl ,roomed anl) ,size-at))) (size-bits (bits (pth size-ok 'anl 'anl) (snd size-ok))))
 				(mps `(cgr_let ,Z ,no-names ,(num 2) ,const-set ,behind-set ,bv64 ,nat) `(iand (Lsyl ,layout anl) (Lsyl (obl_doesConst ,(num 64) ,nat) ,size-bits))
 					`(exp (Lsyl (obl_runEnd ,(pS Z `(abp_setSet ,no-names (xSetP ,(num 2) (xSetP ,bv64 ,nat))) behind-set))
-						,(mps `(!! cgv_asked r n ,Z (abp_setSet ,no-names (xSetP ,(num 2) (xSetP ,bv64 ,nat))) ,rest-set ,nat)
+						,(mps `(!! cgv_mmapAsked r n ,Z (abp_setSet ,no-names (xSetP ,(num 2) (xSetP ,bv64 ,nat))) ,rest-set ,nat)
 							`(iand anr (iand (La1i (cgr_here ,(num 2) (xSetP ,bv64 ,nat))) (Lsyl ,size-bits anl)))
 							(all '(r n) `(exp (Lsyl (!! cgv_goesOn g ,nat hF) (iand (iand (iand ,(pth (up 2) 'anl) (Lsyl ,size-at ,(up 2))) ,(pth (up 2) 'anr)) anr))))))))))
 		(theorem F cgv_launchedOn ((X Y Z R N D F class) (a b set) (bound g w k set) (hF "xSet F"))
