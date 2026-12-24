@@ -1,0 +1,23 @@
+import "target.mm0";
+import "copy.mm0";
+--| The first words of the page `B` behind that at `B`: the counts `R` and `K` that are asked for, the octets of the `O` roots, then for
+--| both targets the word of the block that loads, and where its `any`s and all else are behind the first root. `N` and `V` are the
+--| numbers of the first target. Last the words `C1` and `C2` of the targets
+def cgv_head (U B R K O N V W1 W2 C1 C2: class): wff = $
+  (((cgc_word U (pAdd B u8) R /\ cgc_word U (pAdd B u10) K) /\
+    (cgc_word U (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (pMul u8 O) /\ cgc_word U (pAdd B u20) W1)) /\
+  ((cgc_word U (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 u1)))))) (pMul u8 (ms O)) /\ cgc_word U (pAdd B (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) W2) /\
+    (cgc_word U (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) (pMul u8 N) /\ cgc_word U (pAdd B u40) (pMul u8 (ms (pAdd O V)))))) /\
+  (cgc_word U (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u1))))))) C1 /\ cgc_word U (pAdd B (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 u1))))))) C2) $;
+--| The roots from `X` on: 0 for the new object, the `any`s of the first target and those of the second one. Behind them are 0 and all
+--| other words of both
+def cgv_filed (U X O N V S1 H1 F1 K1 S2 H2 F2 K2: class): wff = $
+  (cgc_word U X mz /\ cgc_word U (pAdd X (pMul u8 O)) mz) /\
+  ((cgr_filed U X cgr_isAny (yod_ty S1) F1 H1 /\ cgr_filed U (pAdd X (pMul u8 N)) cgr_isAny (yod_ty S2) F2 H2) /\
+    (cgr_filed U (pAdd X (pMul u8 (ms O))) cgr_notAny (yod_ty S1) K1 H1 /\
+      cgr_filed U (pAdd X (pMul u8 (ms (pAdd O V)))) cgr_notAny (yod_ty S2) K2 H2)) $;
+def cgv_saved (U B R K W1 W2 C1 C2 S1 H1 F1 K1 S2 H2 F2 K2: class): wff = $
+  cgv_head U B R K (pAdd (cgv_numAny S1) (cgv_numAny S2)) (cgv_numAny S1) (cgv_numOther S1) W1 W2 C1 C2 /\
+  cgv_filed U (pAdd B (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 u1))))))) (pAdd (cgv_numAny S1) (cgv_numAny S2)) (cgv_numAny S1) (cgv_numOther S1)
+    S1 H1 F1 K1 S2 H2 F2 K2 $;
+theorem cgv_countBoth (N: class): $ sx_isList sxt_OTy N -> pAdd (cgv_numAny N) (cgv_numOther N) = natv (list_len N) $;
