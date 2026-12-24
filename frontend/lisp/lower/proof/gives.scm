@@ -66,7 +66,7 @@
 								(iand ,refl (Lsyl (lzEntersAt ,hJ) (iand (Lsyl ,block anl) ,(from1 'skv_typesFrom (types-are vals))))))))))))))
 		(theorem F lzGivesC ((U I T P Y C L G A B D X K Z V E H M class) (g h m set)) (str "h = H /\\ m = M -> ((" (given "h" "m") " -> " (run "h" "m") ") <-> (" (given "H" "M") " -> " (run "H" "M") "))")
 			(proof (by congr)))
-		(theorem F pub lz_gives ((U I T P Y C L H M G A B D X K Z V E class) (hA #"xSet A") (hB #"xSet B") (hD #"xSet D")
+		(theorem F pub lz_toReturn ((U I T P Y C L H M G A B D X K Z V E class) (hA #"xSet A") (hB #"xSet B") (hD #"xSet D")
 				(hX #"xSet X") (hK #"xSet K") (hZ #"xSet Z") (hV #"xSet V") (hE #"xSet E"))
 			(str (given "H" "M") " -> lz_goes U I T P Y C L H M G " jump " (lm_rt (lm_one V) E)")
 			(named `(!! iald q1 (skr_sets (!! opsUse q2 ,(fst 'anr) (!! opsUse q3 (Lsyl ,(snd 'anr) anl)

@@ -72,7 +72,7 @@
 										(iand (iand ,(look (env 2) 5) ,(look (env 2) 2)) anr))
 									(iand (iand (La1i ,(num 0)) (La1i hW)) (La1i ,V)))))
 							(note `(Lsyl (lz_newSmall hV hW) (iand (iand (Lsyl anl (Lsyl lzWorldE ,(world 2))) ,(makes 2)) (iand (iand anr (La1i ,V)) ,(small 2))))
-								(all-of '(g) `(Lsyl (lz_gives ,(num 1) ,(num 3) ,(num 4) ,object hK hZ hV hE)
+								(all-of '(g) `(Lsyl (lz_toReturn ,(num 1) ,(num 3) ,(num 4) ,object hK hZ hV hE)
 									(iand ,(pth (up 3) 'anl 'anl)
 										(iand
 											(iand (Lsyl lz_worldKeep (iand (iand ,(world 3) ,(pth 'anr 'anl 'anr)) ,(pth 'anr 'anl 'anl)))
