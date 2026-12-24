@@ -1,0 +1,16 @@
+import "link.mm0";
+--| From `x` a run of the steps `R` never stops: some set has `x` and with each of its members a next one
+def yl_endless (R: class) (x .z .y .w: set): wff = $ E. z (x es. z /\ A. y (y es. z -> E. w (w es. z /\ iterEdge y w R))) $;
+--| The runs of `S` while their history is in `H`, which says what is assumed of the outside
+def yl_held (S H: class) (.x .y .t .l: set): class = $ relationClass x y (iterEdge x y (run_step S) /\ E. t E. l (y = pr t l /\ l ec. H)) $;
+--| Every run whose history stays in `H` comes to its end: none is endless, none gets stuck in undefined behaviour
+def yl_halts (I S H: class) (.a .x .y .s .l: set): wff = $ A. a A. x (a ec. I /\ x = pr a mz -> ~ yl_endless (yl_held S H) x /\
+  A. y A. s A. l (io_chain x (yl_held S H) y /\ y = pr s l -> ~ run_ub S s)) $;
+--| The parts of 1 history: with these for `H`, `yl_halts` says that no run with that history goes on in silence forever
+def yl_upto (h .l: set): class = $ {l | io_chain l io_adds h} $;
+--| What an implementation that returns proves beside `yl_does`: from the entry of each call that `Q` allows no run is endless before it answers
+def yl_returns (P T P2 N Q R K H: class) (.b .c .h .m .g .j .e .u .l .s .x: set): wff = $
+  A. b A. c A. h A. m A. g A. j A. e A. u A. l A. s A. x (
+    (((pr b (pr (yb_types g) c) e. N /\ (yl_fun g /\ yo_enters P2 b g j)) /\
+      (pr c (pr (yl_at h m g) e) e. Q /\ yl_ready P R c (pr h m) g)) /\ pr u l e. K) /\ (s = yo_state h m g j /\ x = pr s l) ->
+    ~ yl_endless (yl_off (yl_held T H) (yl_answers P R K c h m g (pr e u))) x) $;

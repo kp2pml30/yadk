@@ -1,0 +1,15 @@
+import "link.mm0";
+--| `F` holds the events of a jump to the `fail` of the program. No run of `T` from `Y` does one before it is in `Z`
+def yl_quiet (T Z F Y: class) (.x .y .s .l .e .r: set): wff = $ A. x A. y A. s A. l A. e A. r (
+  ((x = Y /\ io_chain x (yl_off (run_step T) Z) y) /\ (y = pr s l /\ ~ y ec. Z)) /\ pr s (pr e r) e. T -> ~ e ec. F) $;
+--| What an implementation proves beside `yl_does` for the calls in `W`: from the entry to the answer neither it nor what it calls does
+--| an event of `F`
+def yl_noTrap (P T P2 N Q R K W F: class) (.b .c .h .m .g .j .e .u .l .s: set): wff = $
+  A. b A. c A. h A. m A. g A. j A. e A. u A. l A. s (
+    (((pr b (pr (yb_types g) c) e. N /\ (yl_fun g /\ yo_enters P2 b g j)) /\
+      (pr c (pr (yl_at h m g) e) e. Q /\ yl_ready P R c (pr h m) g)) /\ pr u l e. K) /\ (s = yo_state h m g j /\ e ec. W) ->
+    yl_quiet T (yl_answers P R K c h m g (pr e u)) F (pr s l)) $;
+--| No history of `T` has an event of `F`
+def yl_clean (T F: class) (.h .e: set): wff = $ A. h A. e (h ec. T /\ io_has h e -> ~ e ec. F) $;
+--| By the list `C` no call causes one
+def yl_harmless (C F: class) (.f .e: set): wff = $ A. f A. e (pr f e e. C -> ~ e ec. F) $;
