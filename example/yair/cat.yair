@@ -1,0 +1,40 @@
+# Copies the input to the output. Exits with 1 when Linux gives an error
+(dialect int)
+(dialect mem_raw)
+(dialect linux_amd64)
+
+(block start ()
+	(let size (const 64 65536))
+	(let p (linux_amd64_mmap size))
+	(let end (const 64 #x800000000000))
+	(let good (int_ltu p end))
+	(branch good ((jump copy (p size))) ((jump fail ()))))
+
+(block copy ((p (bv 64)) (size (bv 64)))
+	(let stdin (const 64 0))
+	(let n (linux_amd64_read stdin p size))
+	(let bad (int_ltu size n))
+	(branch bad
+		((jump fail ()))
+		((let zero (const 64 0))
+			(let end (int_eq n zero))
+			(branch end
+				((linux_amd64_exit zero))
+				((jump put (p size p n)))))))
+
+# writes the N octets at Q, then goes on with the input
+(block put ((p (bv 64)) (size (bv 64)) (q (bv 64)) (n (bv 64)))
+	(let stdout (const 64 1))
+	(let k (linux_amd64_write stdout q n))
+	(let bad (int_ltu n k))
+	(branch bad
+		((jump fail ()))
+		((let q2 (int_add q k))
+			(let n2 (int_sub n k))
+			(let zero (const 64 0))
+			(let done (int_eq n2 zero))
+			(branch done ((jump copy (p size))) ((jump put (p size q2 n2)))))))
+
+(block fail ()
+	(let one (const 64 1))
+	(linux_amd64_exit one))

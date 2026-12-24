@@ -1,0 +1,23 @@
+# Writes "Hello\n"
+(dialect int)
+(dialect mem_raw)
+(dialect linux_amd64)
+
+(block start ()
+	(let size (const 64 4096))
+	(let p (linux_amd64_mmap size))
+	(let end (const 64 #x800000000000))
+	(let good (int_ltu p end))
+	(branch good
+		((jump hello (p)))
+		((let one (const 64 1)) (linux_amd64_exit one))))
+
+(block hello ((p (bv 64)))
+	# the first octet is the lowest one
+	(let text (const 64 #x0a6f6c6c6548))
+	(mem_raw_store p 8 text na)
+	(let stdout (const 64 1))
+	(let length (const 64 6))
+	(let written (linux_amd64_write stdout p length))
+	(let zero (const 64 0))
+	(linux_amd64_exit zero))

@@ -1,6 +1,6 @@
 # Unit tests of the MM0 layer: ya-lisp elab/unit.scm prints each failure and a summary
 
-(import (mm0 error) (mm0 lex) (mm0 env) (mm0 math) (mm0 print) (mm0 load) (mm0 mmb))
+(import (mm0 error) (mm0 lex) (mm0 pieces) (mm0 env) (mm0 math) (mm0 print) (mm0 load) (mm0 mmb))
 
 (define (bytes s) (list->bytevector (string->bytes s)))
 
@@ -21,6 +21,8 @@ term tr (a: nat): wff; coercion tr: nat > wff;
 term sb (a: nat) {x: set} (p: wff x): wff;
 notation sb (a: nat) {x: set} (p: wff x): wff = ($[$: 41) a ($/$: 0) x ($]$: 0) p;
 ")
+
+(define tricky "import \"a;b\";--;\";$\nsort s;-- it's; $\nterm t: s > s; axiom a: $;\n--;$;\n-- end;")
 
 # (ENV . DECLS) or an mm0-error for prelude + text
 (define (parse fs text)
@@ -111,6 +113,35 @@ notation sb (a: nat) {x: set} (p: wff x): wff = ($[$: 41) a ($/$: 0) x ($]$: 0) 
 			(let ((e (parse fs "\n\nterm o: nope;")))
 				(list (mm0-error-line e) (mm0-error-column e) (mm0-error-decl e)))
 			'(18 9 o))
+		# pieces: chunk borders and piece sizes at every byte of a file with ; in a comment, in math and in a string
+		(list "pieces are the file, cut between statements"
+			(all
+				(λ (n)
+					(lets ((bv (bytes tricky)) (k (bytevector-length bv)))
+						(all
+							(λ (at)
+								(let ((ps (mm0-pieces (list (bytevector-copy bv 0 at) (bytevector-copy bv at k)) n k)))
+									(and (equal? (bytevector->list (bytevector-concatenate ps)) (bytevector->list bv))
+										(all (λ (p) (all (λ (t) (not (eq? (tok-kind t) 'bad))) (lets ((toks _ (lex p empty-atoms))) toks))) ps)
+										(all (λ (p) (eq? (bytevector-u8-ref p (- (bytevector-length p) 1)) 59)) (cdr (reverse ps))))))
+							(iota 0 1 (+ k 1)))))
+				(iota 1 1 (+ 1 (string-length tricky))))
+			#t)
+		(list "pieces of 1 statement" (map bytevector-length (mm0-pieces (list (bytes tricky)) 1 1000)) '(13 14 25 18 8))
+		(list "pieces of a file without a last statement" (map bytevector-length (mm0-pieces (list (bytes "a;b")) 1 9)) '(2 1))
+		(list "pieces of an empty file" (map bytevector-length (mm0-pieces '() 1 9)) '(0))
+		(list "a statement longer than a piece" (mm0-pieces (list (bytes "a;bcdefgh;i;")) 1 6) "a statement of more than 5 bytes")
+		(list "a statement longer than a piece, unended" (mm0-pieces (list (bytes "a;bcd") (bytes "efgh")) 1 6) "a statement of more than 5 bytes")
+		(list "load in pieces"
+			(lets ((load (λ (ps) (lets ((r c a (load-pieces load-file fs empty-cache empty-atoms "u.mm0" ps))) r)))
+					(bv (bytes (string-append prelude "theorem t (p: wff): $ p -> p $;"))))
+				(equal? (cdr (load (mm0-pieces (list bv) 1 1000))) (cdr (load (list bv)))))
+			#t)
+		(list "error position in a later piece"
+			(lets ((text (string-append prelude "\n\nsort s; term o: nope;"))
+					(e c a (load-pieces load-file fs empty-cache empty-atoms "u.mm0" (mm0-pieces (list (bytes text)) 1 1000))) (f (parse fs "\n\nsort s; term o: nope;")))
+				(equal? (format-error e) (string-append "u.mm0" (list->string (drop (string->list (format-error f)) 8)))))
+			#t)
 		(list "error format"
 			(format-error (make-mm0-error 'math "f.mm0" 3 7 'thm "unknown token p"))
 			"f.mm0:3:7: error[math] in thm: unknown token p")

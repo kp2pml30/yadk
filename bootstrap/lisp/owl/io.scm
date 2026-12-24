@@ -12,6 +12,8 @@ library.
       read-file               # path → bytevector | #false, an error when longer than 16 MiB - 1
       read-file-chunks        # path → (bytevector ...) | #false, 8 MiB each but the last
       write-file              # path bytevector → bool, truncating, mode 666 before umask
+      append-file             # path bytevector|(bytevector ...) → bool, after what the file has, if any
+      append-file-from        # path from → bool, the bytes of the file from after what the file at path has
       write-file-atomic       # path bytevector|(bytevector ...) → bool, a new file renamed over path, parents made
       sweep-cache             # path namespaces max-MiB → bool, what a process that holds a namespace may read stays
       hold-cache              # path of a namespace → bool, held until this process sweeps or ends
@@ -63,6 +65,14 @@ library.
       (define (write-file path bvec)
          (let ((path (c-path path)))
             (and path (sys-prim 4 path bvec #f))))
+
+      (define (append-file path bvec)
+         (let ((path (c-path path)))
+            (and path (sys-prim 19 path bvec #f))))
+
+      (define (append-file-from path from)
+         (lets ((path (c-path path)) (from (c-path from)))
+            (and path from (sys-prim 20 path from #f))))
 
       (define (write-file-atomic path bvec)
          (let ((path (c-path path)))

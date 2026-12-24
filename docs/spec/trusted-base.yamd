@@ -1,46 +1,56 @@
 #use(std/code)
 #use(std/xref)
+#index-prefix("TB")
 
 #section{Trusted Base}::
 
 What a reader has to believe, and cannot have checked, to believe a theorem of this project about a program that runs
 
+#index-sections
+
 #section{Trusted}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{TB1.1} The logic: MM0 itself, and the axioms on top of it. All are in #code{logic/zf/set.mm0}:
+			The logic: MM0 itself, and the axioms on top of it. All are in #code{logic/zf/set.mm0}:
 			first-order logic with equality, the axioms of ZF, and classes. The axiom of choice is not used
 		#item
-			#strong{TB1.2} The checker: #code{mm0-c}, at the revision that the flake pins, with the C compiler that built it
+			The checker: #code{mm0-c}, at the revision that the flake pins, with the C compiler that built it
 			and the machine that runs it
 		#item
-			#strong{TB1.3} The statement: the text of the theorem and every definition that it reaches, with the semantics of
+			The statement: the text of the theorem and every definition that it reaches, with the semantics of
 			the source language among them. A theorem with a wrong statement is proven all the same.
 			The decoded Wasm32 and WASI Preview 1 models in #code{model/wasm/wasm32} are trusted for statements that use
 			them, such as the examples there. The compiler theorems #code{r34_e2e}, #code{sxc_e2e} and #code{abp_elfBackend}
-			do not depend on these models
+			do not depend on these models.
+			The statement of the YAIR compiler, #code{yc_correct}, reaches 3 functions of the compiler itself:
+			#code{yr_program} (#code{frontend/yair/text/program.scm}) defines which program the datums of a text are,
+			#code{yk_program} (#code{check.scm} there) which programs are well typed, and #code{yt_bottom} (#code{bottom.scm}
+			there) which ones have no objects. By the latter #code{yt_traces} (#code{means.mm0} there) takes the machine of
+			the bottom or the one with objects (#code{model/yair/object}). #code{sxd_prog}
+			(#code{backend/amd64-bootstrap/proof/sx/dec.mm0}) and #code{yod_prog} (#code{backend/object/proof/dec.mm0})
+			define the program of the model that a value of SX stands for
 		#item
-			#strong{TB1.4} The models of the machine: the CPU (#code{model/amd64}) and the operating system
+			The models of the machine: the CPU (#code{model/amd64}) and the operating system
 			(#code{model/linux}). That the real ones behave so is tested, for the CPU by #code{model/amd64/cpu.py}, and
 			cannot be proven
 		#item
-			#strong{TB1.5} The step from the theorem to a file: a theorem is about octets and about a program as a term.
+			The step from the theorem to a file: a theorem is about octets and about a program as a term.
 			What reads the input into a term, or writes the octets of a theorem into a file, is trusted; for a certified
-			command see SX7.7 of #doc-ref("frontend/sx")
+			command see #ref{SX7.7} of #doc-ref("frontend/sx")
 
 #section{Not Trusted}
-	#list(style: "-")
-		#item: #strong{TB2.1} The elaborator, its tactics and its cache (EL1.1 of #doc-ref("elab/index")), and #code{ya-lisp} where it only makes proofs
-		#item: #strong{TB2.2} Any proof, the #code{.scm} files and the MMB: #code{mm0-c} checks the MMB
-		#item: #strong{TB2.3} A frontend, a pass or a backend that has a theorem, as far as the theorem says
+	#list(indexed: #t)
+		#item: The elaborator, its tactics and its cache (#ref{EL1.1} of #doc-ref("elab/index")), and #code{ya-lisp} where it only makes proofs
+		#item: Any proof, the #code{.scm} files and the MMB: #code{mm0-c} checks the MMB
+		#item: A frontend, a pass or a backend that has a theorem, as far as the theorem says
 
 #section{Checks}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{TB3.1} The gates compare the axioms, the primitive terms and the sorts under a theorem with
+			The gates compare the axioms, the primitive terms and the sorts under a theorem with
 			#code{elab/hello/primitives.allow}, so a new axiom does not enter unnoticed
 		#item
-			#strong{TB3.2} What a statement leaves out is not promised. Refinement of traces (#code{model/trace.mm0}) says
+			What a statement leaves out is not promised. Refinement of traces (#code{model/trace.mm0}) says
 			nothing about an end: a program that loops silently for ever refines any program that can start
 
 A host that runs programs of others trusts more; see #doc-ref("yair/untrusted")

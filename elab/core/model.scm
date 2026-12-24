@@ -29,7 +29,7 @@
 					(old (and key (read-entry entries key)))
 					(hash-of (λ (rel) (let ((c (read-file-chunks fs (normalize-path (string-append dir "/" rel))))) (and c (blake3 c))))))
 				(if (and (pair? old) (list? (car old)) (list? (cdr old))
-						(all (λ (x) (and (pair? x) (string? (car x)) (equal? (hash-of (car x)) (cdr x)))) (car old))
+						(all (λ (x) (and (pair? x) (string? (car x)) (cdr x) (equal? (hash-of (car x)) (cdr x)))) (car old))
 						(all (λ (d) (and (list? d) (pair? d) (pair? (cdr d)) (or (memq (car d) '(input output)) (cached-step? (list 'pub d))))) (cdr old)))
 					(values (cdr old) #t)
 					(lets ((loaded cache atoms (load-file fs empty-cache empty-atoms path)))

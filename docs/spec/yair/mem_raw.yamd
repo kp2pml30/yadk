@@ -1,5 +1,6 @@
 #use(std/code)
 #use(std/xref)
+#index-prefix("YM")
 
 #section{Dialect mem_raw}::
 
@@ -7,74 +8,78 @@ The address space of a process, as the machine and its system give it. The diale
 backend takes, the target of every lowering of memory, and what a C whose memory safety is assumed compiles to. A
 direction; the model has memories with handles today. Terms are those of #doc-ref("yair/core")
 
+#index-sections
+
 #section{State}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YM1.1} 1 address space per process: a partial map from address to octet. The set of mapped addresses
+			1 address space per process: a partial map from address to octet. The set of mapped addresses
 			is a part of the state
-		#item: #strong{YM1.2} It has no handle and no value stands for it: it is the state of the dialect
+		#item: It has no handle and no value stands for it: it is the state of the dialect
 		#item
-			#strong{YM1.3} A pointer is a word of the 1 width that the platform fixes, nothing more: no kind, no
+			A pointer is a word of the 1 width that the platform fixes, nothing more: no kind, no
 			provenance, and address 0 is an ordinary address
 		#item
-			#strong{YM1.4} Only the system changes what is mapped. A range comes from it through an op of the system call
+			Only the system changes what is mapped. A range comes from it through an op of the system call
 			dialect of the platform; no program is handed memory
 
 #section{Ops}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YM2.1} #code{(mem_raw_load a k ord thm)}: the #code{k} octets that the map holds at #code{a} to
+			#code{(mem_raw_load a k ord thm)}: the #code{k} octets that the map holds at #code{a} to
 			#code{a + k - 1}, as a word, little endian; the state is the same after it; obligation #code{readable a k}
 		#item
-			#strong{YM2.2} #code{(mem_raw_store a k v ord thm)}: no result. The map after it holds the octets of #code{v},
+			#code{(mem_raw_store a k v ord thm)}: no result. The map after it holds the octets of #code{v},
 			little endian, at #code{a} to #code{a + k - 1} and is the same elsewhere; the mapped set is the same;
 			obligation #code{writable a k}
-		#item
-			#strong{YM2.5} #code{(mem_raw_forget a n thm)}: no result. The map after it holds some octets at #code{a} to
+		#item(n: 5)
+			#code{(mem_raw_forget a n thm)}: no result. The map after it holds some octets at #code{a} to
 			#code{a + n - 1}, chosen once and not said which, and is the same elsewhere; the mapped set is the same;
 			obligation #code{writable a n}. A load after it gives the same unknown octets each time. It lowers to
 			nothing: the octets that are there are 1 of the choices
-		#item
-			#strong{YM2.3} Nothing else changes the map: no other op of this dialect, no op of the core, no jump. Ops of
+		#item(n: 3)
+			Nothing else changes the map: no other op of this dialect, no op of the core, no jump. Ops of
 			other dialects change it only as they say, system calls among them. So a load gives what the last store
 			there put, however many blocks ran between the 2
-		#item: #strong{YM2.4} #code{ord} is that of Y9.3; alignment is asked by neither op
+		#item(n: 4): #code{ord} is that of #ref{Y9.3}; alignment is asked by neither op
 
 #section{Facts}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YM3.1} A fact about the mapped set survives a store; a fact about the content survives only a store
+			A fact about the mapped set survives a store; a fact about the content survives only a store
 			proven not to overlap
 		#item
-			#strong{YM3.2} The contract of a call says what it may change: the octets it was lent and a private region of
+			The contract of a call says what it may change: the octets it was lent and a private region of
 			the callee. The #code{pre} of the continuation says that the state agrees with the state at the call outside
 			them
 		#item
-			#strong{YM3.3} A plain access needs the permission of its thread for the octets (Y9.2). 2 threads that touch
+			A plain access needs the permission of its thread for the octets (#ref{Y9.2}). 2 threads that touch
 			1 octet without it race, which is UB; a frontend proves the permission or assumes it
 		#item
-			#strong{YM3.4} In a run without UB the octets that a thread holds are changed by that thread only, so YM3.2
+			In a run without UB the octets that a thread holds are changed by that thread only, so #ref{YM3.2}
 			holds with threads as without
 
 #section{Use}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{YM4.1} Stack: a range and a word pointing into it; "needs at most #code{n} octets" is the #code{pre}
-			formula #code{writable (sp - n) n} (Y8.2). A frame that is left is forgotten (YM2.5), so a pass may drop
+			Stack: a range and a word pointing into it; "needs at most #code{n} octets" is the #code{pre}
+			formula #code{writable (sp - n) n} (#ref{Y8.2}). A frame that is left is forgotten (#ref{YM2.5}), so a pass may drop
 			the stores into it; #code{readable} and #code{writable} stay facts of the system and say nothing of what
 			a program still uses
-		#item: #strong{YM4.2} A C whose memory safety is assumed emits these ops with #code{assume} for their obligations
+		#item: A C whose memory safety is assumed emits these ops with #code{assume} for their obligations
 		#item
-			#strong{YM4.3} The dialects of references, of spans and of WASM memory are lowered into this one by proven
+			The dialects of references, of spans and of WASM memory are lowered into this one by proven
 			passes; after them a program has no other memory
 
+#index-sections(#f)
+
 #section{Open}
-	#list(style: "-")
-		#item: #strong{YMD1} How a formula names the content, now and at an earlier program point
+	#list(prefix: "D")
+		#item: How a formula names the content, now and at an earlier program point
 		#item
-			#strong{YMD2} How a private region is named and kept apart from the octets of a caller: who owns which range
+			How a private region is named and kept apart from the octets of a caller: who owns which range
 		#item
-			#strong{YMD3} An access to an address that is reserved and has no content: UB, or a trap that is defined.
+			An access to an address that is reserved and has no content: UB, or a trap that is defined.
 			The second lets a lowering drop a compare
-		#item: #strong{YMD4} A backend whose target has no address space of this kind, as WASM
-		#item: #strong{YMD5} The ghost ops that move permissions, and what the atomic orders mean (YD3, YD4, YD5)
+		#item: A backend whose target has no address space of this kind, as WASM
+		#item: The ghost ops that move permissions, and what the atomic orders mean (#ref{YD3}, #ref{YD4}, #ref{YD5})

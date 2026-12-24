@@ -246,14 +246,14 @@
 		# The object of the stack is no node, as it has no octets
 		(define SLOTS (expt 2 28))
 		(define rep-set `(ax_mp (iani pZeroNat ,(num 0)) skv_repSet))
-		(define (stack-set s) (pS (num 1) (num SLOTS) (num 0) s rep-set))
+		(define (stack-set s) (pS (num 7) (num SLOTS) (num 0) s rep-set))
 		(theorem F skdFree1 ((H O class) (s set) (bound t q u d w set)) #"skv_obj H O u10000000 mz s (seq_rep mz mz) -> skt_free H O"
 			`(Lsyl (bi2i (!! sktFreeAt t q u)) (mtd (La1i ,(ne 0 8)) ,(case-ex '(t q u) (uses '(d) `(Lsyl (!! sktNodeIs d) anr)
 				(let ((obj (snd (up 3))))
 					(wits `((w ,(stack-set V)))
 						(note `(Lsyl skv_only (iand ,(at 2 1) (mpbird (Lsyl skrElL (Lsyl xEq2 anr)) (Lsyl skv_val ,obj))))
 							(let* ((e (tr2 (at 2 1) 'anr)) (tail (λ (x r) `(xSetP ,x ,r))) (d1 (pS V rep-set)) (d2 (pS V V))
-									(e2 (snd `(xInjD ,(num 1) ,(tail (num SLOTS) (tail (num 0) d1)) ,(num 1) ,(tail V (tail (num 8) d2)) ,e)))
+									(e2 (snd `(xInjD ,(num 7) ,(tail (num SLOTS) (tail (num 0) d1)) ,(num 7) ,(tail V (tail (num 8) d2)) ,e)))
 									(e3 (snd `(xInjD ,(num SLOTS) ,(tail (num 0) d1) ,V ,(tail (num 8) d2) ,e2))))
 								(fst `(xInjD ,(num 0) ,d1 ,(num 8) ,d2 ,e3)))))))))))
 		(theorem F skd_free ((H O class) (s set)) #"skv_obj H O u10000000 mz s (seq_rep mz mz) -> skt_free H O" (named 'skdFree1))

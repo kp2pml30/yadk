@@ -1,0 +1,42 @@
+import "link.mm0";
+import "../../../frontend/sx/baseline/proof/low.mm0";
+--| Octets are their own remainders by 256
+theorem scs_low (S: class): $ x_seq S -> io_low S = S $;
+--| The numbers that the SX compiler gives are octets
+theorem scs_octets (I O: class): $ sx_isList abs_byte I -> sxv_main I = sx_ok O -> sx_isList sxt_Nat O /\ x_seq (sxd_bytes O) $;
+--| The SX compiler made the octets `Elf` of the octets `Text`, a text of the program `P`. The 3 premises of `scs_run` are about
+--| values, and cmd/sxc-elf.sh has them from 1 run
+def scs_ran (Text Elf P: class) (.d: set): wff = $ E. d ((sx_isList abs_byte Text /\ sxv_main Text = sx_ok Elf) /\
+  (sxt_text (sxd_bytes Text) d /\ ex_program d = sx_Some P)) $;
+theorem scs_run (Text Elf P: class) (t: $ sx_isList abs_byte Text $) (r: $ sxv_main Text = sx_ok Elf $)
+  (p: $ ex_program (sx_arg1 (rd_text Text)) = sx_Some P $): $ scs_ran Text Elf P $;
+--| `slk_correctOk` and `slk_correctErr` for such a run, where the numbers of the result `O` are octets. `h` is a history of the
+--| ELF, `i` what it read, the octets of the list `X`, and `b` what it wrote; `io_allRead h` says that `i` is all of its input
+theorem scs_ok (C Text Elf P X O: class) {i: set} (h b: set) (c: $ slk_io C $) (run: $ scs_ran Text Elf P $):
+  $ (sx_isList sxt_Nat X /\ (sx_isList sxt_Nat O /\ x_seq (sxd_bytes O))) /\ sxm_gives (srd_prog P) (slk_val C X) (slk_val C (sx_ok O)) ->
+    (h ec. elf_traces (sxd_bytes Elf) /\ i = sxd_bytes X) /\ (io_in h i /\ io_out h b) ->
+    (~ b = mz -> io_allRead h /\ io_starts (sxd_bytes O) b) /\ ((io_exits h mz -> io_allRead h /\ b = sxd_bytes O) /\ ~ io_exits h u1) $;
+theorem scs_err (C Text Elf P X R: class) {i: set} (h b: set) (c: $ slk_io C $) (run: $ scs_ran Text Elf P $):
+  $ (sx_isList sxt_Nat X /\ (slk_ok R /\ ~ sx_head R = sym_ok)) /\ sxm_gives (srd_prog P) (slk_val C X) (slk_val C R) ->
+    (h ec. elf_traces (sxd_bytes Elf) /\ i = sxd_bytes X) /\ (io_in h i /\ io_out h b) ->
+    b = mz /\ (~ io_exits h mz /\ (io_exits h u1 -> io_allRead h)) $;
+--| What a link says of a set `x`, for a list `X`: `N` is `M` there
+theorem scs_givesAt {x: set} (C P X N: class) (M: class x)
+  (g: $ sx_isList sxt_Nat x -> sxm_gives (srd_prog P) (slk_val C x) (slk_val C M) $) (m: $ x = X -> M = N $):
+  $ sx_isList sxt_Nat X -> sxm_gives (srd_prog P) (slk_val C X) (slk_val C N) $;
+--| When `P` is the program of the SX compiler itself, its ELF does what `sxv_main` says: where that gives ('ok O), what the ELF
+--| wrote is a start of `O`, after exit 0 it is `O`, and there is no exit 1; where it gives 'err, nothing is written and there is
+--| no exit 0. It writes, or exits with 0 or 1, only once all input is read
+theorem scs_compiler (C Text Elf P X O: class) {i: set} (h b: set) (c: $ slk_io C $) (run: $ scs_ran Text Elf P $)
+  (g: $ sx_isList sxt_Nat X -> sxm_gives (srd_prog P) (slk_val C X) (slk_val C (sxv_main X)) $):
+  $ sx_isList abs_byte X -> (h ec. elf_traces (sxd_bytes Elf) /\ i = sxd_bytes X) /\ (io_in h i /\ io_out h b) ->
+    (sxv_main X = sx_ok O ->
+      (~ b = mz -> io_allRead h /\ io_starts (sxd_bytes O) b) /\ ((io_exits h mz -> io_allRead h /\ b = sxd_bytes O) /\ ~ io_exits h u1)) /\
+    (sxv_main X = sx_err -> b = mz /\ (~ io_exits h mz /\ (io_exits h u1 -> io_allRead h))) $;
+--| So the octets `b` that it wrote before exit 0 are an ELF that does only what the text `i`, all of its input, allows: `i` has a
+--| reading, all of its readings are the 1 program `p`, and each history of `b` is one of `p`
+theorem scs_compiles (C Text Elf P X: class) {d p i: set} (h b: set) (c: $ slk_io C $) (run: $ scs_ran Text Elf P $)
+  (g: $ sx_isList sxt_Nat X -> sxm_gives (srd_prog P) (slk_val C X) (slk_val C (sxv_main X)) $):
+  $ sx_isList abs_byte X -> (h ec. elf_traces (sxd_bytes Elf) /\ i = sxd_bytes X) /\ (io_in h i /\ io_out h b) -> io_exits h mz ->
+    io_allRead h /\ E. p ((E. d (sxt_text i d /\ ex_program d = sx_Some p) /\ A. d (sxt_text i d -> ex_program d = sx_Some p)) /\
+      refines (elf_traces b) (sxm_traces (srd_prog p))) $;

@@ -34,11 +34,9 @@
 		(define (app-s a b) `(sylc list_appendSet ,a ,b))
 		(theorem F pub sxf_codeEq ((T L R T1 L1 R1 class)) #"T = T1 -> L = L1 -> R = R1 -> sxf_code T L R = sxf_code T1 L1 R1"
 			(exps 3 `(sylc list_appendEq (sylc ab_codeEq ,(h 1 3) ,(h 2 3)) ,(h 3 3))))
-		(theorem F pub sxf_codeSet ((T L R class)) #"sx_isBTerm T -> sx_isLabels L -> ws_isSet R -> ws_isSet (sxf_code T L R)"
-			(exps 3 (app-s (set-of (code-ty (h 1 3) (h 2 3))) (h 3 3))))
+		(theorem F pub sxf_codeSet ((T L R class)) #"ws_isSet (sxf_code T L R)" 'list_append__rc_set)
 		(theorem F pub sxf_sizeTy ((T class)) #"sx_isBTerm T -> sx_isNat (sxf_size T)" (nat-len (code-ty 'Lid no-t)))
-		(theorem F pub sxf_putsSet((I L R class)) #"sx_isList sxt_Ins I -> sx_isLabels L -> ws_isSet R -> ws_isSet (ab_puts I L R)"
-			(exps 3 (mp* 'ab_putsSet (set-of (h 1 3)) (set-of (h 2 3)) (h 3 3))))
+		(theorem F pub sxf_putsSet ((I L R class)) #"ws_isSet (ab_puts I L R)" 'ab_puts__rc_set)
 		(theorem F pub sxf_goTy ((B class)) #"sx_isNat B -> sx_isList sxt_Ins (sxf_go B)" (go-t 'Lid))
 
 		# --`ab_puts` by the first instruction
@@ -159,7 +157,7 @@
 		(theorem F pub sxf_blocksCons ((P T R L class))
 			#"sx_isList sxt_BBlock (sx_Cons (sx_bBlock P T) R) -> sx_isLabels L -> ab_blocks (sx_Cons (sx_bBlock P T) R) L = sxf_code T L (ab_blocks R L)"
 			'abs_blocksCons)
-		(theorem F pub sxf_blocksSet ((B L class)) #"sx_isList sxt_BBlock B -> sx_isLabels L -> ws_isSet (ab_blocks B L)" `(exp ,(set-of '(sylc ab_blocksTy anl anr))))
+		(theorem F pub sxf_blocksSet ((B L class)) #"ws_isSet (ab_blocks B L)" 'ab_blocks__rc_set)
 		(theorem F pub sxf_layCons ((Y T R N P K class))
 			#"sx_isList sxt_BBlock (sx_Cons (sx_bBlock Y T) R) -> sx_isNat N -> sx_isNat P -> sx_isLabels K -> ab_lay (sx_Cons (sx_bBlock Y T) R) N P K = ab_lay R (nat_inc N) (nat_add P (sxf_size T)) (ab_label K N (ab_quad P))"
 			'abs_layCons)))

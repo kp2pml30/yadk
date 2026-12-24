@@ -1,0 +1,18 @@
+import "../../../bootstrap/sx-compiler/export/yair.mm0";
+import "../source/det.mm0";
+import "../baseline/proof/nums.mm0";
+import "value.mm0";
+--| `C` gives the constructors that input and output are made of the numbers that machine.mm0 fixes
+def slk_io (C: class): wff = $ slk_names C /\ (
+  ((sxb_ap C sym_Z = mz /\ sxb_ap C sym_B0 = u1) /\ (sxb_ap C sym_B1 = u2 /\ sxb_ap C sym_Nil = Tb1 u1)) /\
+  (sxb_ap C sym_Cons = u4 /\ sxb_ap C sym_ok = Tb1 u2)) $;
+theorem slk_okNat (X: class): $ sx_isNat X -> slk_ok X $;
+theorem slk_okList (X: class): $ sx_isList sxt_Nat X -> slk_ok X $;
+theorem slk_valOk (C X: class) (h: $ slk_io C $): $ slk_ok X -> slk_val C (sx_ok X) = sxm_ok (slk_val C X) $;
+--| A number and a list of them as values of the machine are those of the export, and there are no others
+theorem slk_natVal (C X: class) (h: $ slk_io C $): $ sx_isNat X -> sxm_nat (natv X) (slk_val C X) $;
+theorem slk_listVal (C X: class) (h: $ slk_io C $): $ sx_isList sxt_Nat X -> sxm_nats (sxd_bytes X) (slk_val C X) $;
+theorem slk_natOf (C: class) (n v: set) {x: set} (h: $ slk_io C $):
+  $ sxm_nat n v -> E. x (sx_isNat x /\ (n = natv x /\ v = slk_val C x)) $;
+theorem slk_listOf (C: class) (s v: set) {x: set} (h: $ slk_io C $):
+  $ sxm_nats s v -> E. x (sx_isList sxt_Nat x /\ (s = sxd_bytes x /\ v = slk_val C x)) $;

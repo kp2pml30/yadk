@@ -58,7 +58,7 @@
 				`(exp (exp (Lmpd (Lsyl anl anl) ,(elim '(w k) `(Lmpd
 					(Lsyl (!! obl_restOf i) (iand (iand ,(nats 1) ,(geo 1 'anr 'anl)) (iand ,(mem 1 'anr 'anr 'anl) ,(geo 1 'anr 'anr)))) ,(elim '(i) `(Lmpd
 					(Lsyl (!! obl_repSet s ,(pS (num 1) (num 0))) ,(region 2 'anl 'anl 'anr)) ,(elim '(s) `(Lmpd
-					(Lsyl (!! obl_repSet d ,(num 0)) ,(region 3 'anl 'anr 'anl)) ,(elim '(d) `(!! opsUse f (La1i ,(num 1)) ,(put-names '() `((h (abp_setSet ,V ,(pS V V V V V V)))) (λ (lf eq)
+					(Lsyl (!! obl_repSet d ,(num 0)) ,(region 3 'anl 'anr 'anl)) ,(elim '(d) `(!! opsUse f (La1i ,(num 7)) ,(put-names '() `((h (abp_setSet ,V ,(pS V V V V V V)))) (λ (lf eq)
 						(lf '(and (and (yo_makes c x y v h) (obl_store N M h L (yb_set A v v) (pAdd P j) Q)) (and (obl_more A (yb_set A v v)) (obl_entry (yb_set A v v) v v)))
 							`(iand
 								(iand

@@ -1,0 +1,75 @@
+{
+	"spec": [
+		[
+			"full-is-no-outcome",
+			"\\/ h = pr (linux_amd64_exitEvent u2) mz) $;",
+			"\\/ ~ T.) $;"
+		],
+		[
+			"new-octets-of-any-content",
+			"H2 = yb_set H O (yo_object yo_refKind R B (seq_rep (yo_ofObj mz) R) (seq_rep mz B))",
+			"E. e H2 = yb_set H O (yo_object yo_refKind R B (seq_rep (yo_ofObj mz) R) e)"
+		],
+		[
+			"nothing-may-fail",
+			"~ (x = mz /\\ y = mz) /\\ T = yo_state H M (yb_args G d) l",
+			"T = yo_state H M (yb_args G d) l"
+		]
+	],
+	"source": [
+		[
+			"new-octets-of-any-content",
+			[
+				[
+					"model/yair/object/machine.scm",
+					"H2 = yb_set H O (yo_object yo_refKind R B (seq_rep (yo_ofObj mz) R) (seq_rep mz B))",
+					"E. e H2 = yb_set H O (yo_object yo_refKind R B (seq_rep (yo_ofObj mz) R) e)"
+				],
+				[
+					"model/yair/object/machine.mm0",
+					"H2 = yb_set H O (yo_object yo_refKind R B (seq_rep (yo_ofObj mz) R) (seq_rep mz B))",
+					"E. e H2 = yb_set H O (yo_object yo_refKind R B (seq_rep (yo_ofObj mz) R) e)"
+				]
+			],
+			"backend/object/proof/zeroed",
+			"obz_makesE",
+			"the statements do not unify"
+		],
+		[
+			"new-slots-of-any-content",
+			[
+				[
+					"model/yair/object/machine.scm",
+					"H2 = yb_set H O (yo_object yo_refKind R B (seq_rep (yo_ofObj mz) R) (seq_rep mz B))",
+					"E. e H2 = yb_set H O (yo_object yo_refKind R B e (seq_rep mz B))"
+				],
+				[
+					"model/yair/object/machine.mm0",
+					"H2 = yb_set H O (yo_object yo_refKind R B (seq_rep (yo_ofObj mz) R) (seq_rep mz B))",
+					"E. e H2 = yb_set H O (yo_object yo_refKind R B e (seq_rep mz B))"
+				]
+			],
+			"backend/object/proof/zeroed",
+			"obz_makesE",
+			"the statements do not unify"
+		],
+		[
+			"nothing-may-fail",
+			[
+				[
+					"model/yair/object/machine.scm",
+					"~ (x = mz /\\ y = mz) /\\ T = yo_state H M (yb_args G d) l",
+					"T = yo_state H M (yb_args G d) l"
+				],
+				[
+					"model/yair/object/machine.mm0",
+					"~ (x = mz /\\ y = mz) /\\ T = yo_state H M (yb_args G d) l",
+					"T = yo_state H M (yb_args G d) l"
+				]
+			],
+			"backend/object/proof/zeroed",
+			"obz_new",
+			"the statements do not unify"
+		]
+	]
+}

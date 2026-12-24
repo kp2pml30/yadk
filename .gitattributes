@@ -35,6 +35,7 @@ e2e/** -text
 bootstrap/arena/** -text
 bootstrap/sx/** -text
 bootstrap/sx-compiler/** -text
+bootstrap/yair-compiler/** -text
 cmd/** -text
 example/** -text
 # compared by text with the statements of the task yair

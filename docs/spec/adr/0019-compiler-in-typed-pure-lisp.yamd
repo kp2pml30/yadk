@@ -1,92 +1,92 @@
 #use(std/code)
 #use(std/xref)
 
-#section{ADR19: The Compiler Is Written In Typed Pure Lisp}::
+#section(prefix: "ADR" n: 19){The Compiler Is Written In Typed Pure Lisp}::
 
-Accepted as a direction, 2026-12-19. Concerns #doc-ref("frontend/sx") and #doc-ref("frontend/lisp"); builds on ADR13
+Accepted as a direction, 2026-12-19. Concerns #doc-ref("frontend/sx") and #doc-ref("frontend/lisp"); builds on #ref{ADR13}
 
 #section{Context}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR19.1} The compiler of R3 exists only as MM0 definitions, written by hand, with universal theorems
+			The compiler of R3 exists only as MM0 definitions, written by hand, with universal theorems
 			about them; it does not run, so no compile of a given module is carried out by the code the theorems are about
-		#item: #strong{ADR19.2} The compiler must run as a program (R4.1), and a run's output should come with a theorem
+		#item: The compiler must run as a program (R4.1), and a run's output should come with a theorem
 		#item
-			#strong{ADR19.3} Many of the old definitions are descriptions, not code: least closed sets, #code{pThe},
+			Many of the old definitions are descriptions, not code: least closed sets, #code{pThe},
 			relations over indices, worklists iterated by #code{foldVal}
 
 #section{Decision}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR19.4} The compiler is written once, in a typed pure subset of ya-lisp (SX): #code{match},
+			The compiler is written once, in a typed pure subset of ya-lisp (SX): #code{match},
 			application of top-level functions, recursion by structure or by fuel; no #code{set!}, no host numbers, no
 			closures as values
 		#item
-			#strong{ADR19.5} An export generates the MM0 definitions from it; descriptions that cannot run are proved
+			An export generates the MM0 definitions from it; descriptions that cannot run are proved
 			against the code apart
 		#item
-			#strong{ADR19.6} A value is a symbol-tagged S-expression and a type an #code{or} of shapes, never an untagged
+			A value is a symbol-tagged S-expression and a type an #code{or} of shapes, never an untagged
 			union; heads within 1 #code{or} differ
-		#item: #strong{ADR19.7} A type is a predicate, the least class closed under its constructors, used as a premise
+		#item: A type is a predicate, the least class closed under its constructors, used as a premise
 		#item
-			#strong{ADR19.8} No host numbers: #code{Nat = (or 'Z ('B0 Nat) ('B1 Nat))}, least significant bit first, no
+			No host numbers: #code{Nat = (or 'Z ('B0 Nat) ('B1 Nat))}, least significant bit first, no
 			leading #code{'B0}; a word is a #code{Nat} below #code{2^N}; arithmetic is library code proved once against
 			ZF's
-		#item: #strong{ADR19.9} Bytes are a list of octets
+		#item: Bytes are a list of octets
 		#item
-			#strong{ADR19.10} A symbol is encoded as the number whose base-256 digits are its name's octets, with no global
+			A symbol is encoded as the number whose base-256 digits are its name's octets, with no global
 			table of symbols
 		#item
-			#strong{ADR19.11} A proof-producing evaluator proves #code{f (input) = output} per run, and mm0-c checks it
+			A proof-producing evaluator proves #code{f (input) = output} per run, and mm0-c checks it
 		#item
-			#strong{ADR19.12} The old definitions of R3 are bridged, not rewritten: a decoder per type, and per exported
+			The old definitions of R3 are bridged, not rewritten: a decoder per type, and per exported
 			definition #code{decode (c_f x) = old_f (decode x)}
 		#item
-			#strong{ADR19.13} First compiler: YAIR to an x86 baseline, then a ya-lisp frontend for bootstrap. The migration
+			First compiler: YAIR to an x86 baseline, then a ya-lisp frontend for bootstrap. The migration
 			takes R3 whole: its backend is that baseline, and its WASM frontend, which exists already, comes with it
 
 #section{Reasons}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR19.14} 1 source: the code that runs is the code the theorems are about, and nothing of the toolchain
+			1 source: the code that runs is the code the theorems are about, and nothing of the toolchain
 			that relates them is trusted
 		#item
-			#strong{ADR19.15} Tags make every dispatch a head test, #code{sx_head X = sym_S}, and every decoder 1 clause per
+			Tags make every dispatch a head test, #code{sx_head X = sym_S}, and every decoder 1 clause per
 			head; distinct heads in an #code{or} make a pattern's head determine its shape
 		#item
-			#strong{ADR19.16} Types as predicates keep every definition total on all sets, so an equation has no typing
-			premise and evaluation needs no typing; this is ADR14's refinement by predicates, for data
+			Types as predicates keep every definition total on all sets, so an equation has no typing
+			premise and evaluation needs no typing; this is #ref{ADR14}'s refinement by predicates, for data
 		#item
-			#strong{ADR19.17} Symbols by their names: every unit computes the same #code{sym_S}, distinct names give
+			Symbols by their names: every unit computes the same #code{sym_S}, distinct names give
 			distinct numbers, and no unit owns a table
 		#item
-			#strong{ADR19.18} Bridges keep the old theorems, hundreds per access definition of the backend: they are
+			Bridges keep the old theorems, hundreds per access definition of the backend: they are
 			instantiated at decoded values, not proved again
 		#item
-			#strong{ADR19.19} Rejected: writing the compiler twice, as MM0 definitions and as a program. The 2 copies would
+			Rejected: writing the compiler twice, as MM0 definitions and as a program. The 2 copies would
 			have to be kept equal, and their equality would be unproved
 		#item
-			#strong{ADR19.20} Rejected: translation validation. It checks each output, never the compiler, and leaves the
+			Rejected: translation validation. It checks each output, never the compiler, and leaves the
 			universal theorems of R3 unused
 		#item
-			#strong{ADR19.21} Rejected: R4.1 self-hosting first. It needs a Lisp frontend and an executable compiler from
+			Rejected: R4.1 self-hosting first. It needs a Lisp frontend and an executable compiler from
 			YAIR before any compile is certified; SX certifies runs on the ya-lisp runtime now, and R4.1 keeps waiting
 		#item
-			#strong{ADR19.22} Rejected: a bytes primitive, an indexed sequence. It costs the same proof steps as a list of
+			Rejected: a bytes primitive, an indexed sequence. It costs the same proof steps as a list of
 			octets and is 1 more primitive to encode and bridge
 
 #section{Consequences}
-	#list(style: "-")
+	#list(indexed: #t)
 		#item
-			#strong{ADR19.23} The trusted base of a run is mm0-c, ZF, the statements of the shipped #code{.mm0} files and a
-			small read-back of the output (SX7.7)
-		#item: #strong{ADR19.24} The cost of a certified compile grows with the steps of the run (SXD1)
+			The trusted base of a run is mm0-c, ZF, the statements of the shipped #code{.mm0} files and a
+			small read-back of the output (#ref{SX7.7})
+		#item: The cost of a certified compile grows with the steps of the run (#ref{SXD1})
 		#item
-			#strong{ADR19.25} Recursion is limited to what has a natural measure the export finds: structural on a
+			Recursion is limited to what has a natural measure the export finds: structural on a
 			#code{Nat} or a value, or fuel; a worklist becomes a fuel loop whose fuel bound is a separate theorem
 		#item
-			#strong{ADR19.26} R3's encodings stay as they are; SX values reach them only through decoders, and a theorem
+			R3's encodings stay as they are; SX values reach them only through decoders, and a theorem
 			about SX output is stated through them
 		#item
-			#strong{ADR19.27} R3's backend half is the YAIR to x86 baseline of ADR19.13, with an entry of its own for YAIR
+			R3's backend half is the YAIR to x86 baseline of #ref{ADR19.13}, with an entry of its own for YAIR
 			input; R3's WASM frontend stays, as migrating it cost less than dropping it

@@ -1,0 +1,60 @@
+{
+	"spec": [
+		[
+			"refines-swapped",
+			"refines (elf_traces (sxd_bytes E)) (io_traces i (slk_out x M i))",
+			"refines (io_traces i (slk_out x M i)) (elf_traces (sxd_bytes E))"
+		],
+		[
+			"every-result-may-be-an-error",
+			"\\/ ~ sx_head M = sym_ok /\\ z ec. io_err))} $;",
+			"\\/ z ec. io_err))} $;"
+		],
+		[
+			"all-written-at-exit-2",
+			"(io_exits h mz -> io_allRead h /\\ b = io_low (sxd_bytes O))",
+			"(io_exits h u2 -> io_allRead h /\\ b = io_low (sxd_bytes O))"
+		],
+		[
+			"no-output-without-an-error",
+			"b = mz /\\ (~ io_exits h mz /\\ (io_exits h u1 -> io_allRead h)) $;",
+			"b = mz /\\ (~ io_exits h u1 /\\ (io_exits h u1 -> io_allRead h)) $;"
+		],
+		[
+			"all-read-at-exit-2",
+			"b = mz /\\ (~ io_exits h mz /\\ (io_exits h u1 -> io_allRead h)) $;",
+			"b = mz /\\ (~ io_exits h mz /\\ (io_exits h u2 -> io_allRead h)) $;"
+		],
+		[
+			"2-names-with-1-number",
+			"(sxb_ap C s = sxb_ap C t -> s = t)",
+			"(s = t -> sxb_ap C s = sxb_ap C t)"
+		]
+	],
+	"source": [
+		[
+			"an-error-is-ok",
+			[
+				[
+					"bootstrap/sx-compiler/top/link.scm",
+					"(run d '(slk_runErr h) (downs d gives) e)",
+					"(run d '(slk_runOk h) (downs d gives) e)"
+				]
+			],
+			"bootstrap/sx-compiler/top/link",
+			"slkcAt"
+		],
+		[
+			"an-even-number-as-odd",
+			[
+				[
+					"frontend/sx/link/octets.scm",
+					"'slkValB0 (snd 'anr)",
+					"'slkValB1 (snd 'anr)"
+				]
+			],
+			"frontend/sx/link/octets",
+			"slkNumStep"
+		]
+	]
+}

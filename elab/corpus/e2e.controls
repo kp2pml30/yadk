@@ -8,7 +8,7 @@
 		[
 			"refines-wrong-exit",
 			"yExit word_V o bit) /\\\n       ((bit = mz /\\ E. k (fe_res M k c",
-			"yExit word_V o (ms bit)) /\\\n       ((bit = mz /\\ E. k (fe_res M k c"
+			"yExit word_V o c) /\\\n       ((bit = mz /\\ E. k (fe_res M k c"
 		],
 		[
 			"e2e-swapped-outcomes",

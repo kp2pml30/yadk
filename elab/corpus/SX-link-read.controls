@@ -1,0 +1,18 @@
+{
+	"spec": [
+		[
+			"every-input-has-datums",
+			"<-> v = slk_val read_prog_table (read_main x)) $;",
+			"<-> v = slk_val read_prog_table (sx_ok sx_Nil)) $;"
+		]
+	],
+	"source": [
+		[
+			"if-tests-for-false",
+			[["frontend/sx/text/program.scm", "'(Some (Cons (row (pCon 6 pNil) 0)", "'(Some (Cons (row (pCon 7 pNil) 0)"]],
+			"frontend/sx/link/pilot/read",
+			"-",
+			"a case that is not there"
+		]
+	]
+}

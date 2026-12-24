@@ -22,7 +22,8 @@ To take `oKind`, `oSlots` and `oOctets`, `ref_new` will have to write the reserv
 
 It checks no types. It takes a program that uses a name which is not set or has another type than the op asks for, such as an
 `oToAny` of a word, an `oSet` of a word or a jump with other arguments than the block has. The source has no step there,
-so the output may do anything from there on. To refuse those takes a type check, a pass of its own.
+so the output may do anything from there on. To refuse those takes a type check, a pass of its own: in the YAIR compiler it is
+`frontend/yair/text/check.scm`.
 
 ## What the proof does not say
 

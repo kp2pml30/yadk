@@ -1,0 +1,17 @@
+import "step.mm0";
+--| Hidden state. `J` is `<t, <a, h>>`: the instance `t` has the abstract value `a` in the store `h`; `F` is `<<t, h>, o>>`: the
+--| object `o` is private to `t`. So the value of `t` depends on its private objects only, and the store has them
+def yl_hides (J F: class) (.t .a .h .o .i .x: set): wff = $ A. t A. a A. h (pr t (pr a h) e. J ->
+  A. o (pr (pr t h) o e. F -> yl_has h o) /\ A. i (A. o (pr (pr t h) o e. F -> A. x (pr o x e. h <-> pr o x e. i)) ->
+    pr t (pr a i) e. J /\ A. o (pr (pr t i) o e. F -> pr (pr t h) o e. F))) $;
+--| From the store `H` to `I` only `T` changed: all other objects stay as they were, and none of them becomes private to `T`
+def yl_only (F T H I: class) (.o .x: set): wff = $ A. o (yl_has H o /\ ~ pr (pr T H) o e. F ->
+  A. x (pr o x e. H <-> pr o x e. I) /\ ~ pr (pr T I) o e. F) $;
+--| No object is private to both `S` and `T`
+def yl_apartIn (F S T H: class) (.o: set): wff = $ A. o ~ (pr (pr S H) o e. F /\ pr (pr T H) o e. F) $;
+--| `T` is new: the store has none of its private objects yet, so it is apart from every instance that is there
+def yl_fresh (F T H: class) (.o: set): wff = $ A. o (pr (pr T H) o e. F -> ~ yl_has H o) $;
+theorem yl_freshApart (J F: class) {s t a h: set}: $ (yl_hides J F /\ pr s (pr a h) e. J) /\ yl_fresh F t h -> yl_apartIn F s t h $;
+--| What happens to `t` leaves every other instance as it was, and apart from `t`
+theorem yl_frame (J F: class) {s t a h i: set}: $
+  (yl_hides J F /\ pr s (pr a h) e. J) /\ (yl_only F t h i /\ yl_apartIn F s t h) -> pr s (pr a i) e. J /\ yl_apartIn F s t i $;

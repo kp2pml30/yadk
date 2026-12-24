@@ -16,6 +16,14 @@ def same_b1 (X: class): class = $ ws_if (sx_B1b X = sx_B1 X) sx_Z (sx_B1 sx_Z) $
 def arity_ne (X: class): class = $ ws_if (sx_B1p X X = sx_B1 X) sx_Z (sx_B1 sx_Z) $;
 def arity_ne2 (X: class): class = $ ws_if (sx_B1 X = sx_B1p X X) sx_Z (sx_B1 sx_Z) $;
 def deep2 (X: class): class = $ ws_if (sx_head (sx_arg1 X) = sym_B1) sx_Z (sx_B1 sx_Z) $;
+def second (X: class): class = $ sx_arg2 X $;
+def ign_all (X: class): class = $ sx_Z $;
+def ign_fst (X Y: class): class = $ Y $;
+def ign_const (X: class): class = $ ws_if (sx_head X = sym_Z) sx_Z (sx_B0 (ign_all X)) $;
+def ign_snd (X: class): class = $ ws_if (sx_head X = sym_Z) sx_Z (sx_B0 (ign_fst X sx_Z)) $;
+def ign_eq (X Y: class): class = $ ws_if (~ ign_fst (nat_dbl X) Y = ign_fst Y (ign_fst X Y)) X (sx_Some (sx_pair (ign_fst (nat_dbl X) Y) (ign_fst (ign_fst X Y) (nat_dbl X)))) $;
+def twice (X C: class): class = $ ws_if (sx_head X = sym_Z) sx_Z (nat_half (sx_arg1 (sx_pair (nat_half C) (nat_dbl C)))) $;
+def nest (X: class): class = $ twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (twice (sx_arg1 X) (nat_dbl (sx_arg1 X))))))))))))) $;
 def kk: class = $ ws_if (sx_Z = sx_Z) (sx_B1 sx_Z) sx_Z $;
 def zero: class = $ mz $;
 def none2: class = $ sx_node sym_None mz $;
