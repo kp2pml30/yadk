@@ -1,5 +1,5 @@
-# `bl-image` in SX as an ELF, to compare: 2 octets on stdin, a shape and the power of 2 of its records; it makes the blocks itself, and
-# its answer is the length of the image, so that no time goes into the output
+# `bl-image` in SX as an ELF, to compare: 4 octets on stdin, the number of a shape and that of its records, the lowest octet first. It makes
+# the blocks itself, as those of shapes.scm, and its answer is the length of the image, so that no time goes into the output
 # Usage: ya-elab -I . image.scm OUT
 
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (bootstrap sx-compiler src base) (backend amd64-baseline image) (backend object lower)
@@ -7,28 +7,43 @@
 
 (define-sx shapes (sx-bl-image)
 	(define-type Out (or ('ok (List Nat)) 'err))
+	(define-fn (leave) BTerm '(bJump 1 Nil))
+	(define-fn (op (s Nat)) BOp
+		(match s
+			(0 '(bConst 64 9223372036854775807)) (1 '(bAddr 1)) (2 '(bAdd 64 1 2)) (3 '(bEq 1 2)) (4 '(bZext 64 3)) (5 '(bTrunc 32 1))
+			(6 '(bShl 64 3 1)) (7 '(bLoad 1 8)) (8 '(bRead 1 2 1)) (_ '(bMmap 1))))
+	# N ops, for 64 names in turn
+	(define-fn (ops (f BOp) (n Nat)) BTerm (match n ('Z (leave)) (_ `(bLet ,(nat-add 20 (nat-mod2k n 6)) ,f ,(ops f (nat-pred n))))))
+	(define-fn (stores (n Nat)) BTerm (match n ('Z (leave)) (_ `(bDo (bStore 1 8 2) ,(stores (nat-pred n))))))
+	# N arms: each in the 1st one of the last, the same with a comparison, or each in the 2nd one
+	(define-fn (nested (n Nat)) BTerm (match n ('Z (leave)) (_ `(bBranch 1 ,(nested (nat-pred n)) ,(leave)))))
+	(define-fn (compared (n Nat)) BTerm (match n ('Z (leave)) (_ `(bLet 20 (bEq 1 2) (bBranch 20 ,(compared (nat-pred n)) ,(leave))))))
+	(define-fn (chain (n Nat)) BTerm (match n ('Z (leave)) (_ `(bBranch 1 ,(leave) ,(chain (nat-pred n))))))
+	(define-fn (body (s Nat) (n Nat)) BTerm
+		(match s
+			(10 (stores n))
+			(11 (nested (nat-half n)))
+			(12 (compared (nat-half n)))
+			(13 (chain (nat-half n)))
+			(_ (ops (op s) n))))
+	# N blocks with the parameters TS, each a jump to the next kind of block with the arguments XS
+	(define-fn (jumps (ts (List BTy)) (xs (List Nat)) (n Nat)) (List BBlock)
+		(match n ('Z 'Nil) (_ `(Cons (bBlock ,ts (bJump 1 ,xs)) ,(jumps ts xs (nat-pred n))))))
 	(define-fn (turned) (List Nat) '(Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 (Cons 8 (Cons 9 (Cons 10 (Cons 11 (Cons 12 (Cons 1 Nil)))))))))))))
-	# N additions, of 64 names in turn
-	(define-fn (adds (n Nat)) BTerm (match n ('Z '(bJump 1 Nil)) (_ `(bLet ,(nat-add 20 (nat-mod2k n 6)) (bAdd 64 1 2) ,(adds (nat-pred n))))))
-	# N arms in arms
-	(define-fn (nested (n Nat)) BTerm (match n ('Z '(bJump 1 Nil)) (_ `(bBranch 1 ,(nested (nat-pred n)) (bJump 1 Nil)))))
-	# N blocks of 12 parameters, each at the place before in the next
-	(define-fn (jumps (n Nat)) (List BBlock)
-		(match n ('Z 'Nil) (_ `(Cons (bBlock ,(list-rep 12 '(bBv 64)) (bJump 1 ,(turned))) ,(jumps (nat-pred n))))))
-	(define-fn (body (t BTerm)) (List BBlock) `(Cons (bBlock Nil (bLet 1 (bConst 64 7) (bLet 2 (bConst 64 9) (bJump 1 Nil)))) (Cons (bBlock Nil ,t) Nil)))
 	(define-fn (made (s Nat) (n Nat)) (List BBlock)
 		(match s
-			(0 (body `(bLet 1 (bConst 64 7) (bLet 2 (bConst 64 9) ,(adds n)))))
-			(1 (body `(bLet 1 (bConst 64 7) ,(nested n))))
-			(_ `(Cons (bBlock Nil (bLet 1 (bConst 64 7) (bExit 1))) ,(jumps n)))))
+			(14 `(Cons (bBlock Nil (bLet 1 (bConst 64 7) (bExit 1))) ,(jumps '(Cons (bBv 64) Nil) '(Cons 1 Nil) (nat-half n))))
+			(15 `(Cons (bBlock Nil (bLet 1 (bConst 64 7) (bExit 1))) ,(jumps (list-rep 12 '(bBv 64)) (turned) (nat-half n))))
+			(_
+				`(Cons (bBlock Nil (bJump 1 Nil))
+					(Cons (bBlock Nil (bLet 1 (bConst 64 7) (bLet 2 (bConst 64 9) (bLet 3 (bConst 32 9) ,(body s n))))) Nil)))))
 	(define-fn (octets (k Nat) (n Nat)) (List Nat) (match k ('Z 'Nil) (_ `(Cons ,(nat-mod2k n 8) ,(octets (nat-pred k) (nat-shr n 8))))))
-	# shapes from 128 on only make the blocks
 	(define-fn (measured (l (List Nat))) Out
 		(match l
-			(('Cons s ('Cons k 'Nil))
-				(if (nat-lt s 128)
-					(match (bl-image (made s (nat-shl 1 k))) (('Some o) `(ok ,(octets 4 (list-len o)))) ('None 'err))
-					`(ok ,(octets 4 (list-len (made (nat-sub s 128) (nat-shl 1 k)))))))
+			(('Cons s ('Cons a ('Cons b ('Cons c 'Nil))))
+				(match (bl-image (made s (nat-add a (nat-shl (nat-add b (nat-shl c 8)) 8))))
+					(('Some o) `(ok ,(octets 4 (list-len o))))
+					('None 'err)))
 			(_ 'err))))
 
 (define (main sys)
