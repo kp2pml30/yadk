@@ -1,6 +1,6 @@
 # Programs of the bottom subset (machine.mm0) as SX data. A name and a constant is a Nat, a program the list of its
 # blocks, block i named i. The constructors take the operands of the definitions of int, mem_raw, code_ptr and linux_amd64
-# in their order. `bAdd`, `bSub` and `bShl` have the width of the result first, which the model finds in the types
+# in their order. `bAdd`, `bSub`, `bMul` and `bShl` have the width of the result first, which the model finds in the types
 
 (define-library (model yair bottom syntax)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base))
@@ -13,6 +13,7 @@
 				(or ('bConst Nat Nat) ('bAddr Nat)
 					('bAdd Nat Nat Nat) ('bSub Nat Nat Nat) ('bEq Nat Nat) ('bLtu Nat Nat)
 					('bZext Nat Nat) ('bTrunc Nat Nat) ('bShl Nat Nat Nat) ('bLshr Nat Nat)
+					('bMul Nat Nat Nat) ('bDivu Nat Nat) ('bRemu Nat Nat)
 					('bWord Nat) ('bCode (List BTy) Nat)
 					('bLoad Nat Nat) ('bStore Nat Nat Nat) ('bForget Nat Nat)
 					('bRead Nat Nat Nat) ('bWrite Nat Nat Nat) ('bMmap Nat)

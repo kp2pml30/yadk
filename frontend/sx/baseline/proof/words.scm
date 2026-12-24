@@ -41,7 +41,7 @@
 								(if (= k want) (arm)
 									`(xTag ,(num want) ,(num k) ,(ne want k) ,same ,(snd (inj (num 1) (op-set want) (num 1) (op-set k) (fst 'anr)))))))))
 				(el-ex '(n1 z1) (el-and (el-or
-					(el-ex '(a1 b1 w1 x1 y1) (el-and (el-or (case 0) (case 1) (case 2) (case 3))))
+					(el-ex '(a1 b1 w1 x1 y1) (el-and (el-or (case 0) (case 1) (case 2) (case 3) (case 8) (case 9) (case 10))))
 					(el-ex '(a1 k1 w1 x1) (el-and (el-or (case 4) (case 5) (case 6) (case 7)))))))))
 		# the names of the operands of the case, by F = G of the tag K
 		(define (operands k)

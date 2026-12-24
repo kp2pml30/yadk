@@ -12,6 +12,7 @@ such as wasmtime, or `None` if it refuses the program. Not proved yet.
   Linux's `bRead` and `bWrite` are refused
 - **Exit codes:** a WASIp1 host may trap on a code from 126 on, which no program of YAIR does. So for such a code the module does not
   end: it calls itself forever, in silence
+- **Arithmetic:** `bMul`, `bDivu` and `bRemu` are refused
 - **Limits:** fewer than 2^20 - 1 blocks, fewer than 1000 parameters of a block, names below 4096
 
 `frontend/lisp/tests/lower-wasm.sh` runs programs in wasmtime.

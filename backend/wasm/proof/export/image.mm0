@@ -1,5 +1,5 @@
 import "select.mm0";
-def bw_fits_op (X1: class) (X2: class) (X3: class): class = $ ws_if (sx_head X1 = sym_bFdRead \/ sx_head X1 = sym_bFdWrite) (bool_and (ab_name (sx_arg1 X1)) (bool_and (ab_name (sx_arg2 X1)) (ab_name (sx_arg3 X1)))) (ws_if (sx_head X1 = sym_bRead \/ sx_head X1 = sym_bWrite) sx_False (ab_fits_op X1 X2 X3)) $;
+def bw_fits_op (X1: class) (X2: class) (X3: class): class = $ ws_if (sx_head X1 = sym_bFdRead \/ sx_head X1 = sym_bFdWrite) (bool_and (ab_name (sx_arg1 X1)) (bool_and (ab_name (sx_arg2 X1)) (ab_name (sx_arg3 X1)))) (ws_if (sx_head X1 = sym_bRead \/ sx_head X1 = sym_bWrite \/ sx_head X1 = sym_bMul \/ sx_head X1 = sym_bDivu \/ sx_head X1 = sym_bRemu) sx_False (ab_fits_op X1 X2 X3)) $;
 theorem bw_fits_opEq (X1: class) (X2: class) (X3: class) (Y1: class) (Y2: class) (Y3: class): $ X1 = Y1 -> X2 = Y2 -> X3 = Y3 -> bw_fits_op X1 X2 X3 = bw_fits_op Y1 Y2 Y3 $;
 theorem bw_fits_opSet (X1: class) (X2: class) (X3: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet X3 -> ws_isSet (bw_fits_op X1 X2 X3) $;
 theorem bw_fits_opTy (X1: class) (X2: class) (X3: class): $ sx_isBOp X1 -> sx_isNat X2 -> sx_isList sxt_Bind X3 -> sx_isBool (bw_fits_op X1 X2 X3) $;

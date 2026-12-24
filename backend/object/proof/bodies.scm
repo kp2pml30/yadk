@@ -21,8 +21,8 @@
 		# the ops, a form and its arity, that `ol-fits-let` and `ol-fits-do` refuse whatever their operands are
 		(define let-refused '(("bWord" 1) ("bCode" 2) ("bStore" 3) ("bForget" 2) ("oKind" 1) ("oSlots" 1) ("oOctets" 1) ("oSet" 3) ("oStore" 4)))
 		(define do-refused
-			'(("bConst" 2) ("bAddr" 1) ("bAdd" 3) ("bSub" 3) ("bEq" 2) ("bLtu" 2) ("bZext" 2) ("bTrunc" 2) ("bShl" 3) ("bLshr" 2) ("bWord" 1)
-				("bCode" 2) ("bLoad" 2) ("bRead" 3) ("bWrite" 3) ("bMmap" 1) ("bFdRead" 3) ("bFdWrite" 3) ("oEmpty" 0) ("oAddr" 1) ("oToAny" 1) ("oCast" 2) ("oKind" 1)
+			'(("bConst" 2) ("bAddr" 1) ("bAdd" 3) ("bSub" 3) ("bEq" 2) ("bLtu" 2) ("bZext" 2) ("bTrunc" 2) ("bShl" 3) ("bLshr" 2)
+				("bMul" 3) ("bDivu" 2) ("bRemu" 2) ("bWord" 1) ("bCode" 2) ("bLoad" 2) ("bRead" 3) ("bWrite" 3) ("bMmap" 1) ("bFdRead" 3) ("bFdWrite" 3) ("oEmpty" 0) ("oAddr" 1) ("oToAny" 1) ("oCast" 2) ("oKind" 1)
 				("oSame" 2) ("oSlots" 1) ("oOctets" 1) ("oGet" 2) ("oLoad" 3)))
 		(define (name . xs) (string->symbol (string-concatenate xs)))
 		(define (refusal prefix fits)
@@ -65,13 +65,14 @@
 					(of-b "bEq" 2 (ready 'obl_letEq)) (of-b "bLtu" 2 (ready 'obl_letLtu))
 					(of-b "bZext" 2 (ready 'obl_letZext)) (of-b "bTrunc" 2 (ready 'obl_letTrunc))
 					(of-b "bShl" 3 (ready 'obl_letShl)) (of-b "bLshr" 2 (ready 'obl_letLshr))
+					(of-b "bMul" 3 (ready 'obl_letMul)) (of-b "bDivu" 2 (ready 'obl_letDivu)) (of-b "bRemu" 2 (ready 'obl_letRemu))
 					(no-let "bWord") (no-let "bCode") (of-b "bLoad" 2 (ready 'obl_letBLoad)) (no-let "bStore") (no-let "bForget")
 					(of-b "bRead" 3 (ready 'obl_letBRead)) (of-b "bWrite" 3 (ready 'obl_letBWrite)) (of-b "bMmap" 1 (ready 'obl_letBMmap))
 					(of-b "bFdRead" 3 (ready 'obl_letBFdRead)) (of-b "bFdWrite" 3 (ready 'obl_letBFdWrite)))))
 		(theorem F obl_onLetB ((P D Q L F class) (x k set)) #"sx_isBOp F -> obl_onLet P D Q L x (sx_oB F) k" (named 'obl_onLetB1))
 		(theorem F obl_onDoB1 ((P D Q L F class) (k set) (bound a b c u v set)) #"sx_isBOp F -> obl_onDo P D Q L (sx_oB F) k"
 			(by-forms 'sx_isBOpInd '(a b c) '(Lsyl obl_onDoC sx_oB_eq)
-				(append (map no-do '("bConst" "bAddr" "bAdd" "bSub" "bEq" "bLtu" "bZext" "bTrunc" "bShl" "bLshr" "bWord" "bCode" "bLoad"))
+				(append (map no-do '("bConst" "bAddr" "bAdd" "bSub" "bEq" "bLtu" "bZext" "bTrunc" "bShl" "bLshr" "bMul" "bDivu" "bRemu" "bWord" "bCode" "bLoad"))
 					(list (of-b "bStore" 3 (ready 'obl_doBStore)) (of-b "bForget" 2 (ready 'obl_doBForget)))
 					(map no-do '("bRead" "bWrite" "bMmap" "bFdRead" "bFdWrite")))))
 		(theorem F obl_onDoB ((P D Q L F class) (k set)) #"sx_isBOp F -> obl_onDo P D Q L (sx_oB F) k" (named 'obl_onDoB1))

@@ -111,7 +111,7 @@
 				(named `(mpbird ,(congr 'congr_obl_ready same same (pth 'Lid 'anl 'anr 'anr) 'anr)
 					(iand (iand ,layout (Lsyl obl_wordsAre ,blocks)) (!! iald b1 (!! iald s1 (!! iald k1 (Lsyl (!! obl_addrIs r1 w1 j1) (iand ,blocks ,layout))))))))))
 		(theorem F obl_funAddr ((a set)) #"T. -> abp_ybFunOp (yb_addr a)"
-			(named (dis 1 14 (put-names '() `((c ,V)) (λ (lf eq) (lf '(= (yb_addr a) (yb_addr c)) same))))))
+			(named (dis 1 17 (put-names '() `((c ,V)) (λ (lf eq) (lf '(= (yb_addr a) (yb_addr c)) same))))))
 		(theorem F obl_doesAddr ((P D G M B S K class) (w set) (hB #"xSet B") (hS #"xSet S") (hK #"xSet K"))
 			#"pr B (pr S K) e. P /\ pr B w e. D -> pNat w -> obl_does P D (yb_addr B) G M (yb_code S) w"
 			`(exp (iand (La1i ,(of-names '((a hB)) '(abp_ybFunOp (yb_addr a)) '(ax_mp tru obl_funAddr)))
