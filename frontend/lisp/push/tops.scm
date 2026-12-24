@@ -1,70 +1,91 @@
-# What a form means by each rule of `lt_formsRule`, and the frame of its 1 value for the forms behind it
+# What forms mean by each rule of `lt_formsRule`, and the group of lambdas at their start
 (define-library (frontend lisp push tops)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
 		(frontend sx text terms)
-		(only (frontend sx source tac) tset the)
+		(only (frontend sx source tac) tset)
 		(only (frontend lisp push intro) close-0 close-1)
 		(only (frontend lisp push over) over-classes)
-		(only (frontend lisp push opens) mp*)
 		(prefix (only (frontend lisp push means) F) frontend/lisp/push/means:)
 		(prefix (only (frontend lisp push opens) F) frontend/lisp/push/opens:)
-		(prefix (only (frontend lisp push groups) F) frontend/lisp/push/groups:)
-		(prefix (only (frontend lisp push params) F) frontend/lisp/push/params:))
+		(prefix (only (frontend lisp push groups) F) frontend/lisp/push/groups:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/tops"))
 		(import-unit F frontend/lisp/push/means:F)
 		(import-unit F frontend/lisp/push/opens:F)
 		(import-unit F frontend/lisp/push/groups:F)
-		(import-unit F frontend/lisp/push/params:F)
 
-		# -- The rules
+		# -- The forms
 		(theorem F lctExprC ((S D E A B C class)) #"S = A /\ (D = B /\ E = C) -> (lt_expr S D E <-> lt_expr A B C)" (proof (by congr)))
-		(define step '(:steps (by decide lt_free lt_expr (same lctExprC lpmFreeC))))
-		(define (with-1 side x y) (str "((((" side " /\\ x = " x ") /\\ z = " x ") /\\ y = " y ") /\\ x es. i) /\\ z es. i -> loForms i y"))
+		(theorem F lctLambdaC ((A B class)) #"A = B -> (lt_isLambda A <-> lt_isLambda B)" (proof (by congr)))
+		(theorem F lctStartsC ((A B class)) #"A = B -> (loStarts A <-> loStarts B)" (proof (by congr)))
+		(define step '(:steps (by decide lt_free lt_expr lt_isLambda loStarts (same lctExprC lpmFreeC lctLambdaC lctStartsC))))
+		(define (with-1 of side x y) (str "((((" side " /\\ x = " x ") /\\ z = " x ") /\\ y = " y ") /\\ x es. i) /\\ z es. i -> " of " i y"))
 		(define (goes side x y) (str side " /\\ sx_ind lt_formsRule (" x ") -> sx_ind lt_formsRule (" y ")"))
-		(define (let-set n a b) `(5 7 (2 (2 ,n 0 . 0) . ,b) 7 ,a 6 . 0))
 
-		(define run-side #"(lt_expr s a e /\ w = lm_pair a d)")
-		(define run-from "pr s (pr d f)")
-		(define run-to "pr s (pr w (lt_let u1 e f))")
-		(theorem F lctRunStep ((s a d e f w x z y i set)) (with-1 run-side run-from run-to) step)
-		(theorem F lctRun ((s a d e f w set)) (goes run-side run-from run-to) (close-1 'loFormsAt 'lctRunStep `(s w . ,(let-set 1 'e 'f)) 'anl 'anr))
-		(define def-side #"((lt_free n /\ (lt_expr s a e /\ ~ lt_isLam e)) /\ w = lm_pair (lt_l3 lt_define n a) d)")
+		(define main '(10 2 (8 . 109) 2 (8 . 97) 2 (8 . 105) 2 (8 . 110) 0 . 0))
+		(define main-side #"lt_main e. s /\ w = lm_nil")
+		(define main-to "pr s (pr w (lm_var lt_main))")
+		(theorem F lctMainStep ((s w y i set)) (str "(" main-side ") /\\ y = " main-to " -> loForms i y") step)
+		(define main-goes (str main-side " -> sx_ind lt_formsRule (" main-to ")"))
+		(theorem F lctMain ((s w set)) main-goes (close-0 'loFormsAt 'lctMainStep `(s w 0 . ,main)))
+
+		# the parts of the premise of `with-1`: SIDE, that Y is what it is, and that X is in I
+		(define given-side (fst (fst (fst 'anl))))
+		(define given-y (snd (fst 'anl)))
+		(define given-in `(sylc xElL ,(snd (fst (fst (fst 'anl)))) (Lsyl sx_elOf (Lsyl (bi2i mMember) ,(snd 'anl)))))
+		(define def-side #"(((lt_free n /\ ~ n e. lt_taken s) /\ (lt_expr s a e /\ ~ lt_isLambda a)) /\ w = lm_pair (lt_l3 lt_define n a) d)")
 		(define def-from "pr (lt_add s n) (pr d f)")
 		(define def-to "pr s (pr w (lt_let n e f))")
-		(theorem F lctDefStep ((s n a d e f w x z y i set)) (with-1 def-side def-from def-to) step)
-		(theorem F lctDef ((s n a d e f w set)) (goes def-side def-from def-to) (close-1 'loFormsAt 'lctDefStep `(s w . ,(let-set 'n 'e 'f)) 'anl 'anr))
-		(define named-side #"((lt_free n /\ lt_expr (lt_add s n) a (lm_lam q b)) /\ w = lm_pair (lt_l3 lt_define n a) d)")
-		(define named-to "pr s (pr w (lt_let n (lm_rec (yb_set mz n (pr q b)) (lm_var n)) f))")
-		(define one-set '(smSetSet (xSetN pZeroNat) (xSetP xSetS (xSetP xSetS xSetS))))
-		(theorem F lctNamedStep ((s n a d q b f w x z y i set)) (with-1 named-side def-from named-to) step)
-		(theorem F lctNamed ((s n a d q b f w set)) (goes named-side def-from named-to)
-			(close-1 'loFormsAt 'lctNamedStep `(s w . ,(let-set 'n `(3 ,(the 'one one-set) 0 . n) 'f)) 'anl 'anr))
+		(define form '(2 (10 2 (8 . 100) 2 (8 . 101) 2 (8 . 102) 2 (8 . 105) 2 (8 . 110) 2 (8 . 101) 0 . 0) 2 n 2 a 0 . 0))
+		(def F local lctDefined ((I Y S T X A D E F class)) wff
+			#"((T = lt_l3 lt_define X A /\ ~ lt_isLambda A) /\ ((lt_free X /\ ~ X e. lt_taken S) /\ lt_expr S A E)) /\ (pr (lt_add S X) (pr D F) e. I /\ Y = pr S (pr (lm_pair T D) (lt_let X E F)))")
+		(theorem F lctDefinedC ((I Y S T X A D E F B C G H J K L class))
+			#"S = B /\ (T = C /\ (X = G /\ (A = H /\ (D = J /\ (E = K /\ F = L))))) -> (lctDefined I Y S T X A D E F <-> lctDefined I Y B C G H J K L)" (proof (by congr)))
+		(theorem F lctFormC ((S E W V class)) #"W = V -> pr S (pr W E) = pr S (pr V E)" (proof (by congr)))
+		(theorem F lctDefStep ((s n a d e f w x z y i set)) (with-1 "loForms" def-side def-from def-to)
+			(with-dummies (p1 g1 r1)
+				(gets 0 `((s1 (La1i xSetS)) (t1 (La1i ,(tset form))) (x1 (La1i xSetS)) (a1 (La1i xSetS)) (d1 (La1i xSetS)) (e1 (La1i xSetS)) (f1 (La1i xSetS)))
+					`(orld (orrd ,(ex '(s1 t1 x1 a1 d1 e1 f1)
+						`(Lsyl (anim1 (anim2 (anim1 (anim2 (con3 sx_elOf)))))
+							(mpbird
+								(Lsyl lctDefinedC (iand ,(at 7 1) (iand ,(at 7 2) (iand ,(at 7 3) (iand ,(at 7 4) (iand ,(at 7 5) (iand ,(at 7 6) ,(at 7 7))))))))
+								,(downs 7
+									(let ((side (fst given-side)))
+										`(iand (iand (iand ,refl ,(snd (snd side))) (iand ,(fst side) ,(fst (snd side))))
+											(iand ,given-in ,(tr given-y `(Lsyl lctFormC ,(snd given-side)))))))))))))))
+		(theorem F lctDef ((s n a d e f w set)) (goes def-side def-from def-to) (close-1 'loFormsAt 'lctDefStep '(s w 5 7 (2 (2 n 0 . 0) . f) 7 e 6 . 0) 'anl 'anr))
+
+		(def F local lctApart ((S R class) (dummy b set)) wff #"~ E. b (b ec. lt_taken S /\ b ec. lt_names R)")
+		(define group-side #"((lt_group d p g /\ ~ p = lm_nil) /\ (lt_lambdas (lt_both s (lt_names r)) p r /\ lctApart s r))")
+		(define group-from "pr (lt_both s (lt_names r)) (pr g f)")
+		(define group-to "pr s (pr d (lm_rec r f))")
+		(def F local lctGrouped ((I Y S D P G R F class)) wff
+			#"((lt_group D P G /\ ~ P = lm_nil) /\ (lt_lambdas (lt_both S (lt_names R)) P R /\ lctApart S R)) /\ (pr (lt_both S (lt_names R)) (pr G F) e. I /\ Y = pr S (pr D (lm_rec R F)))")
+		(theorem F lctGroupedC ((I Y S D P G R F A B C E H J class))
+			#"S = A /\ (D = B /\ (P = C /\ (G = E /\ (R = H /\ F = J)))) -> (lctGrouped I Y S D P G R F <-> lctGrouped I Y A B C E H J)" (proof (by congr)))
+		(theorem F lctGroupStep ((s d p g r f x z y i set)) (with-1 "loForms" group-side group-from group-to)
+			(with-dummies (t1 x1 a1 e1)
+				(gets 0 '((s1 (La1i xSetS)) (d1 (La1i xSetS)) (p1 (La1i xSetS)) (g1 (La1i xSetS)) (r1 (La1i xSetS)) (f1 (La1i xSetS)))
+					`(orrd ,(ex '(s1 d1 p1 g1 r1 f1)
+						`(mpbird (Lsyl lctGroupedC (iand ,(at 6 1) (iand ,(at 6 2) (iand ,(at 6 3) (iand ,(at 6 4) (iand ,(at 6 5) ,(at 6 6)))))))
+							,(downs 6 `(iand ,given-side (iand ,given-in ,given-y)))))))))
+		(theorem F lctGroup ((s d p g r f set)) (goes group-side group-from group-to) (close-1 'loFormsAt 'lctGroupStep '(s d 3 r . f) 'anl 'anr))
+
+		# -- The lambdas at their start
+		(define end-side "~ loStarts d")
+		(theorem F lctNoneStep ((d y i set)) (str end-side #" /\ y = pr d (pr lm_nil d) -> loGroup i y") step)
+		(define end-goes (str end-side " -> lt_group d lm_nil d"))
+		(theorem F lctNone ((d set)) end-goes (close-0 'loGroupAt 'lctNoneStep '(d (0 . 0) . d)))
+		(define more-side #"(lt_isLambda a /\ w = lm_pair (lt_l3 lt_define n a) d)")
+		(theorem F lctMoreStep ((n a d r g w x z y i set))
+			(with-1 "loGroup" more-side "pr d (pr r g)" "pr w (pr (lm_pair (lp_two n a) r) g)") step)
+		(define more-goes (str more-side #" /\ lt_group d r g -> lt_group w (lm_pair (lp_two n a) r) g"))
+		(theorem F lctMore ((n a d r g w set)) more-goes (close-1 'loGroupAt 'lctMoreStep '(w (2 (2 n 2 a 0 . 0) . r) . g) 'anl 'anr))
 		(define F
 			(fold (over-classes '()) F
-				(list (list 'lctRun '(s a d e f w) (goes run-side run-from run-to)) (list 'lctDef '(s n a d e f w) (goes def-side def-from def-to))
-					(list 'lctNamed '(s n a d q b f w) (goes named-side def-from named-to)))))
-
-		# -- 1 name as the parameters of a lambda
-		(define F (fold (over-classes '()) F (list (list 'lwqArityArg '(q n x) #"pNat n /\ lpg_arity q n -> lpg_arity (lm_qArg x q) (ms n)"))))
-		(theorem F lctArity ((x set)) #"lpg_arity (lm_qArg x lm_qEnd) u1"
-			`(ax_mp (ax_mp (iani pZeroNat lwqArityEnd) (lwqArityArgAt ,(tset '(0 . 0)) (xSetN pZeroNat) xSetS)) (bi1i (ax_mp (iani mEqId (ax_mp sxb_u1 Teqcom)) lwqArityC))))
-		(define names-set '(lnAddSet (xSetN pZeroNat) xSetS))
-		(define params-step '(:steps (by decide lt_free (same lpmFreeC))))
-		(theorem F lctNoneStep ((y i set)) #"mz = mz /\ y = pr lm_nil (pr lm_qEnd mz) -> loParams i y" params-step)
-		(theorem F lctNone () #"lt_params lm_nil lm_qEnd mz" `(ax_mp mEqId ,(close-0 'loParamsAt 'lctNoneStep '((0 . 0) (0 . 0) . 0))))
-		(theorem F lctNoName ((n set)) #"~ n ec. mz" '(mt sx_elOf lnNot0))
-		(theorem F lctOneStep ((n w x z y i set))
-			#"((((((lt_free n /\ ~ n ec. mz) /\ w = lm_one n) /\ x = pr lm_nil (pr lm_qEnd mz)) /\ z = pr lm_nil (pr lm_qEnd mz)) /\ y = pr w (pr (lm_qArg n lm_qEnd) (lt_add mz n))) /\ x es. i) /\ z es. i -> loParams i y"
-			params-step)
-		(theorem F lctOne ((n w set)) #"lt_free n /\ w = lm_one n -> lt_params w (lm_qArg n lm_qEnd) (lt_add mz n)"
-			(close-1 'loParamsAt 'lctOneStep `(w (2 n 0 . 0) . ,(the 'names names-set)) '(iand (iand anl (La1i lctNoName)) anr) '(La1i lctNone)))
-		(define F (fold (over-classes '()) F (list (list 'loParamsFun '(c d q t r u) #"(lt_params c q t /\ lt_params d r u) /\ c = d -> q = r /\ t = u"))))
-		# so the parameters `(N)` are N and nothing else
-		(theorem F lctOneIs ((n w q t set)) #"(lt_free n /\ w = lm_one n) /\ lt_params w q t -> q = lm_qArg n lm_qEnd /\ t = lt_add mz n"
-			`(Lsyl (loParamsFunAt xSetS xSetS xSetS xSetS ,(tset '(2 n 0 . 0)) ,names-set) (iand (iand anr (Lsyl lctOne anl)) ,refl)))
-		(define F (fold (over-classes '()) F
-				(list (list 'lctOneIs '(n w q t) #"(lt_free n /\ w = lm_one n) /\ lt_params w q t -> q = lm_qArg n lm_qEnd /\ t = lt_add mz n"))))))
+				(list (list 'lctMain '(s w) main-goes) (list 'lctDef '(s n a d e f w) (goes def-side def-from def-to))
+					(list 'lctGroup '(s d p g r f) (goes group-side group-from group-to))
+					(list 'lctNone '(d) end-goes) (list 'lctMore '(n a d r g w) more-goes))))))
