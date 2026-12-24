@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The compiler as a program of the Lisp (../self): its numbers (self-nat.sh), then for amd64 and for WASM what ya-lisp makes of its
 # text, which compiles texts to the same octets as ya-lisp does. Not a part of ../check.sh: 5 minutes for each target
-# Usage: self.sh [YA-ELAB [DIR [WASMTIME]]], where DIR keeps TARGET.text, amd64.elf and wasm.wasm
+# Usage: self.sh [YA-ELAB [DIR [WASMTIME]]], where DIR keeps TARGET.text, amd64.elf and wasm.wasm, and
+# last the hashes of their sources, for cmd/lispc.sh
 set -euo pipefail
 lisp=${1:-ya-elab}
 cd "$(dirname "$0")/../../.."
@@ -9,6 +10,8 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 out=${2:-$dir} wasmtime=${3:-wasmtime}
 fail() { echo "self: $*" >&2; exit 1; }
+rm -f -- "$out/sources"
+sources=$(bash frontend/lisp/self/sources.sh)
 bash frontend/lisp/tests/self-nat.sh "$lisp"
 
 # made TARGET TEXT OUT: by ya-lisp; compiled TARGET: by the compiler, from stdin to stdout
@@ -35,3 +38,4 @@ while read -r target program; do
 		fail "$target, a name that is not there: exit $got: $(<"$dir/err")"
 	echo "self: the compiler for $target, compiled for it: OK"
 done <<<$'amd64 amd64.elf\nwasm wasm.wasm'
+printf '%s\n' "$sources" >"$out/sources"

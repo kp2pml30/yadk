@@ -12,6 +12,7 @@ bash frontend/lisp/tests/expand.sh "$elab/bin/ya-elab"
 "$elab/bin/ya-elab" -I . frontend/lisp/tests/pushed.scm 1 300
 bash frontend/lisp/tests/lower.sh "$elab/bin/ya-elab" 1 60
 bash frontend/lisp/tests/lower-wasm.sh "$elab/bin/ya-elab"
+bash frontend/lisp/tests/lispc.sh "$elab/bin/ya-elab"
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
 bash frontend/lisp/tests/calls.sh "$package/bin/ya-lisp"
 bash frontend/lisp/tests/diff.sh "$package/bin/ya-lisp" 1 200 2

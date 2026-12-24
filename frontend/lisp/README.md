@@ -7,6 +7,14 @@ The language of `docs/spec/lisp`, compiled to machine code. A program goes throu
 3. `lower/`: these blocks to YAIR, and the backend from there
 
 ```sh
+cmd/lispc.sh PROGRAM.scm PROGRAM.wasm && wasmtime PROGRAM.wasm
+cmd/lispc.sh PROGRAM.scm PROGRAM --target amd64 && ./PROGRAM
+```
+
+Programs to start from are in `example/lisp/`. The head comment of `lispc.sh` says how to have the compiler that compiled itself do it.
+Its steps, one by one and without the collector:
+
+```sh
 ya-lisp -I . frontend/lisp/expand/main.scm frontend/lisp/library/list.scm frontend/lisp/library/io.scm PROGRAM.scm >PROGRAM.core
 ya-elab -I elab -I . frontend/lisp/tests/core-elf.scm PROGRAM.core PROGRAM
 ```
