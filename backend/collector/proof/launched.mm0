@@ -24,7 +24,8 @@ theorem cgg_launched (P0 L0 R0 J N0 C S M W L A I B O P Q T G R K W1 W2 C1 C2 VS
       (((cgv_blockWord P0 L0 (ms (natv J)) W1 /\ cgv_blockWord P0 L0 (ms (ms (natv J))) W2) /\
           (cgv_target P0 L0 (sx_Cons sx_oAny VS) H1 F1 K1 /\ cgv_target P0 L0 S2 H2 F2 K2)) /\
         ((cgr_shown L A E1 H1 /\ cgr_shown L A E2 H2) /\
-          ((yb_types E1 = yod_ty (sx_Cons sx_oAny VS) /\ yb_types E2 = yod_ty S2) /\ pr mz (pr yo_any (yo_ofObj mz)) e. E1)))) ->
+          (((abp_ybMap E1 /\ yb_types E1 = yod_ty (sx_Cons sx_oAny VS)) /\ (abp_ybMap E2 /\ yb_types E2 = yod_ty S2)) /\
+            pr mz (pr yo_any (yo_ofObj mz)) e. E1)))) ->
     A. u A. w A. z A. n A. v A. g (cgg_collected M W L (natv C) (natv S) A I B O P Q T R K W1 W2 C1 C2
         (sx_Cons sx_oAny VS) H1 F1 K1 E1 S2 H2 F2 K2 E2 u w z n v g ->
       cgr_ok P0 L0 R0 (natv (nat_add N0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))) v (sxd_from1 (cgr_w B (cgr_w g mz))) b) ->
