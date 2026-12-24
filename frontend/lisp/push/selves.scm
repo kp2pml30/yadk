@@ -66,7 +66,7 @@
 			(str #"(((pNat N /\ (pNat A /\ pNat X)) /\ ((pNat H /\ pNat P) /\ (pNat B /\ pNat R))) /\ ((M = ms N /\ D = pAdd u2 (pAdd B (pAdd u2 (pAdd R u1)))) /\ "
 				#"(C = pAdd u2 (pAdd H (pAdd u2 (pAdd P (pAdd u2 (pAdd B u1))))) /\ Y = pAdd u2 (pAdd (pAdd u2 (pAdd A (pAdd u2 (pAdd X (pAdd u2 (pAdd C u1)))))) R)))) -> "
 				#"(~ paLT M N /\ ~ paLT (pAdd N Y) (pAdd M D)) /\ (paLT N (pAdd N Y) /\ paLT N M)")
-			(proof (by lia)))
+			(proof (by lia :cert ((((0 -1)) ((0 1) (1 1) (3 -1) (2 -1))) (((2 -1) (3 -1)) ((0 -1)))))))
 		(theorem F lcdRange ((D N A W H P B R class))
 			#"((sx_isLDatum D /\ sx_isNat N) /\ lcdParts A W H P B R) /\ D = lcdOf A W H P B R -> ljSub (lciArms B R) (nat_inc N) D N /\ (lpc_in D N (natv N) /\ ~ lpc_in (lciArms B R) (nat_inc N) (natv N))"
 			(let* ((n (snd (fst 'anl))) (nat `(Lsyl natvNat ,n)) (parts (snd 'anl)) (get (λ (x) (part x parts))) (arms `(iand ,(get 'b) ,(get 'r)))
@@ -125,20 +125,19 @@
 			(str #"(lcdWhole D A W H P B R Q S G K F N T C L V /\ lclTakes P Q S X Y O) /\ "
 				#"(lclBodyRuns Q1 B Q S N E Y Z /\ lcoJoinWith U J R S K F (lcfFrom B N) L V (sx_arg2 (lcdRest B R S G K F N)) M I Z)"))
 		(define given "lcdGiven D A W H P B R Q S G K F N T C L V J q y o e t x z v u")
-		(define vars '(D A W H P B R Q S G K F N T C L V J class))
 		(define at-given '(Lsyl anl (Lsyl anl anl)))
 		(define range `(Lsyl lcdRange (iand (iand (iand ,(know 'datum at-given) ,(know 'n at-given)) ,(know 'parts at-given)) ,(know 'is at-given))))
 		(define split `(Lsyl lcuArmsSplit (iand (iand ,(know 'b at-given) ,(know 'r at-given)) ,(know 'n at-given))))
 		(define within `(iand ,(fst (fst 'anr)) ,(fst (fst (snd 'anr)))))
 		(define both-within `(Lsyl (!! ljTwoWithin b1 w1) (iand ,split ,within)))
-		(theorem F lcdWithin (,vars (q y o e t x z v u set)) (str given " -> lpc_within (lcuU v u N P q e z) D N")
+		(theorem F lcdWithin ((D A W H P B R Q S G K F N T C L V J class) (q y o e t x z v u set)) (str given " -> lpc_within (lcuU v u N P q e z) D N")
 			`(Lsyl (!! ljWithinPart b1 w1 sxd_natvSet lclWSet) (iand (iand ,(fst range) ,(fst (snd range))) ,both-within)))
-		(theorem F lcdAgrees ((M class) ,vars (q y o e t x z v u set))
+		(theorem F lcdAgrees ((M D A W H P B R Q S G K F N T C L V J class) (q y o e t x z v u set))
 			(str given #" /\ lpc_agrees M (lcuU v u N P q e z) D N -> (lpc_agrees M v B (nat_inc N) /\ lpc_agrees M u R (lcfFrom B N)) /\ lpr_only M (natv N) (lclW P q e z)")
 			(let ((part `(Lsyl (!! ljPartAdd b1 w1 sxd_natvSet lclWSet) (iand ,(down range) (iand ,(down both-within) anr)))))
 				`(iand (Lsyl (!! ljTwoAgrees b1 w1) (iand (iand ,(down split) ,(down within)) ,(fst part))) ,(snd part))))
 		(theorem F lcdLamTy ((P N class)) #"sx_isLDatum P /\ sx_isNat N -> sx_isLLam (sx_lLam (lps_count P) N)" (mp* 'sx_isLLam_lLam '(Lsyl lps_countTy anl) 'anr))
-		(theorem F lcdHas (,vars (bound m set) (q y o e t x z v u set))
+		(theorem F lcdHas ((D A W H P B R Q S G K F N T C L V J class) (bound m set) (q y o e t x z v u set))
 			(str given #" /\ lckNew W J -> lcoHas (lcuU v u N P q e z) (sx_Cons W J) D N (lcdLams P N L) (yb_set t (lpn_name W) (pr q e)) z")
 			(let* ((parts `(Lsyl lcdAgrees (iand ,(fst 'anl) anr))) (whole '(Lsyl anl (Lsyl anl (Lsyl anl anl)))) (know-at (fst whole))
 					(lam `(Lsyl lcdLamTy (iand ,(know 'p know-at) ,(know 'n know-at)))))
@@ -146,7 +145,7 @@
 					(Lsyl lcuGroupC ,(mp* 'lpd_lamsCons lam (fst (fst `(Lsyl lcdCodeOf ,whole)))))
 					(Lsyl (lckGroupConsAt lpnCountSet sxd_natvSet xSetS xSetS)
 						(iand (iand ,(snd 'anl) (Lmpd ,(snd (fst parts)) (Lsyl (!! lcoHasAt m) ,(snd (fst (snd (snd (fst 'anl)))))))) ,(snd parts))))))))
-		(theorem F lcdRuns (,vars (bound m p set) (q y o e t x z v u set))
+		(theorem F lcdRuns ((D A W H P B R Q S G K F N T C L V J class) (bound m p set) (q y o e t x z v u set))
 			(str given #" -> lcoRuns (lcuU v u N P q e z) D S F K (nat_inc F) N V C x z")
 			(let* ((whole '(Lsyl anl (Lsyl anl anl))) (h (fst whole)) (firsts `(Lsyl lcdFirsts ,h)) (here '(Lsyl ljHere anr)) (parts `(Lsyl lcdAgrees (iand anl ,(fst (fst here)))))
 					(y (snd (fst firsts))) (r (snd (snd firsts)))
@@ -161,7 +160,7 @@
 					(Lsyl (!! ljLambdasAdd b1 v1 sxd_natvSet lclWSet)
 						(iand (Lsyl (!! ljLambdasBoth b1 v1) (iand ,(fst made) ,(fst rest))) (iand ,(snd parts) ,(snd made))))
 					,(snd rest)))))))
-		(theorem F lcdAllOf (,vars (q y o e t x set) (bound z set))
+		(theorem F lcdAllOf ((D A W H P B R Q S G K F N T C L V J class) (q y o e t x set) (bound z set))
 			(str #"((lcdWhole D A W H P B R Q S G K F N T C L V /\ lclTakes P Q S q y o) /\ lckNew W J) /\ (lclAll B Q S N e /\ "
 				#"lcoJoinAll J R S K F (lcfFrom B N) L V (sx_arg2 (lcdRest B R S G K F N)) t x) -> "
 				#"lcoJoinAll (sx_Cons W J) D S K F N (lcdLams P N L) V C (yb_set t (lpn_name W) (pr q e)) x")
@@ -198,15 +197,18 @@
 					(Lsyl (lcuDefAt xSetS xSetS xSetS xSetS xSetS xSetS xSetS ,pair-set ,put-set)
 						(iand (iand ,(snd h) (iand ,refl ,refl))
 							(iand (mpbird (Lsyl lctExprC (iand ,refl (iand ,(snd (snd said)) ,refl))) (Lmpd anr (Lsyl lcoMeansSet ,means)))
-								,(fst '(Lmpd anr (Lsyl lcoLatersSet (Lsyl anr anl)))))))
-					,(snd '(Lmpd anr (Lsyl lcoLatersSet (Lsyl anr anl)))))))))
+								,(fst later))))
+					,(snd later))))))
 		(def F local lcdWord ((X W class)) wff #"sx_isList sxt_Nat W /\ X = lpn_name W")
 		(def F local lcdHasWord ((X class) (dummy w set)) wff #"E. w lcdWord X w")
 		(theorem F lcdWordC ((X W V class)) #"W = V -> (lcdWord X W <-> lcdWord X V)" (proof (by congr)))
 		(theorem F lcdWordIn ((X W class)) #"lcdWord X W -> lcdHasWord X"
 			`(!! opsUse w1 ,(is-set '(Lsyl anl Lid)) ,(ex '(w1) '(mpbird (Lsyl lcdWordC anr) anl))))
 		(def F local lcdKeyAt ((T class) (b set)) wff #"b ec. lt_names T -> lcdHasWord b")
-		(theorem F lcdKeyC ((T class) (b c set)) #"b = c -> (lcdKeyAt T b <-> lcdKeyAt T c)" (proof (by congr)))
+		(theorem F lcdHasWordC ((X Y class)) #"X = Y -> (lcdHasWord X <-> lcdHasWord Y)" (proof (by congr)))
+		(theorem F lcdKeyC ((T class) (b c set)) #"b = c -> (lcdKeyAt T b <-> lcdKeyAt T c)"
+			(let ((to (λ (eq) `(exp (Lsyl sx_elAt (sylc xElL ,eq (Lsyl sx_elOf anr)))))))
+				`(imeqd (ibid ,(to 'anl) ,(to (sym 'anl))) lcdHasWordC)))
 		(def F local lcdKeysAll ((T class) (dummy b set)) wff #"A. b lcdKeyAt T b")
 		(theorem F lcdKeysAt ((T class) (b set)) #"lcdKeysAll T -> lcdKeyAt T b" (use-all '(b1) '(b) 'lcdKeyC))
 		(theorem F lcdKeysOut ((H T class)) #"lpc_keys H T -> lpn_keys H T /\ lcdKeysAll T" 'Lid)
@@ -230,16 +232,17 @@
 			(proof (by congr)))
 		(theorem F lcdJoinsBack ((I D S G K F N T C class) (bound l v q j r e set)) #"E. l E. v E. q E. j E. r E. e lcdJoin I D S G K F N T C l v q j r e -> lcdJoins I D S G K F N T C" 'Lid)
 		(theorem F lcdJoinsOut ((I D S G K F N T C class) (bound l v q j r e set)) #"lcdJoins I D S G K F N T C -> E. l E. v E. q E. j E. r E. e lcdJoin I D S G K F N T C l v q j r e" 'Lid)
-		(theorem F lcdJoinsIn ((I M D S G K F N T C L V Q J R E class) (hl #"xSet L") (hv #"xSet V") (hq #"xSet Q") (hj #"xSet J") (hr #"xSet R") (he #"xSet E"))
+		(theorem F lcdJoinsIn ((I M D S G K F N T C L V Q J R E class) (hv #"xSet V") (hq #"xSet Q") (hj #"xSet J") (hr #"xSet R") (he #"xSet E"))
 			#"I = M /\ lcdJoin M D S G K F N T C L V Q J R E -> lcdJoins I D S G K F N T C"
-			(gets 0 '((l1 (La1i hl)) (v1 (La1i hv)) (q1 (La1i hq)) (j1 (La1i hj)) (r1 (La1i hr)) (e1 (La1i he)))
+			(gets 0 `((l1 ,(is-set (fst (snd (fst 'anr))))) (v1 (La1i hv)) (q1 (La1i hq)) (j1 (La1i hj)) (r1 (La1i hr)) (e1 (La1i he)))
 				`(Lsyl (!! lcdJoinsBack l1 v1 q1 j1 r1 e1)
 					,(ex '(l1 v1 q1 j1 r1 e1)
 						`(mpbird (Lsyl lcdJoinC (iand ,(fst (up 6)) (iand ,(at 6 1) (iand ,(at 6 2) (iand ,(at 6 3) (iand ,(at 6 4) (iand ,(at 6 5) ,(at 6 6)))))))) ,(snd (up 6)))))))
 		(theorem F lcdAllC ((H D S K F N L V C T X Y P E class)) #"X = Y -> (lcoJoinAll H D S K F N L V C (yb_set T X P) E <-> lcoJoinAll H D S K F N L V C (yb_set T Y P) E)" (proof (by congr)))
-		(define some #"~ lm_pair n d = lm_nil")
-		(theorem F lcdSome ((n d set)) some (proof (by decide)))
-		(define F (fold (over-classes '()) F (list (list 'lcdSome '(n d) some))))
+		(define some #"p = lm_pair n d -> ~ p = lm_nil")
+		(theorem F lcdNoBoth ((p n d set)) #"p = lm_pair n d /\ p = lm_nil -> ~ p = lm_nil" (proof (by decide)))
+		(theorem F lcdSome ((p n d set)) some '(Lsyl inot (exp lcdNoBoth)))
+		(define F (fold (over-classes '()) F (list (list 'lcdSome '(p n d) some))))
 		(theorem F lcdOfC ((I A D S K F N L V C Q J R E class)) #"D = A -> (lcoJoinOf I D S K F N L V C Q J R E <-> lcoJoinOf I A S K F N L V C Q J R E)" (proof (by congr)))
 		(theorem F lcdGroupC ((A D Q J class)) #"D = A -> (lt_group (lpd_datum D) Q J <-> lt_group (lpd_datum A) Q J)" (proof (by congr)))
 		(def F local lcdBehind ((D A W H P B R Q S G K F N T C I J Z class)) wff
@@ -260,13 +263,13 @@
 												(gets 0 `((n1 (La1i ,name-set)) (a1 (La1i sxd_trSet)))
 													(let* ((g (up 6)) (of (λ (p) `(Lsyl ,p ,g))) (whole `(iand ,(of h) ,(fst (at 6 1)))) (code `(Lsyl lcdCodeOf ,whole))
 															(join (at 6 2)) (params (at 6 3)) (e (at 6 4)) (n (at 6 5)) (a (at 6 6))
-															(said `(iand (iand ,(of (know 'parts h)) ,(of (snd (fst (fst 'anl))))) (iand ,n ,a)))
+															(said `(iand (iand ,(of (know 'parts h)) ,(of (snd (fst 'anl)))) (iand ,n ,a)))
 															(new (of (fst (snd names)))) (keys (snd (fst (fst join))))
 															(free `(mpbird (Lsyl lcdFreeC ,n)
 																	(iand ,(of (fst (fst `(Lsyl lpn_new (iand (iand ,(know 'w h) (iand ,(fst (fst more)) ,nil)) ,(snd (fst more)))))))
 																		(Lsyl lcuNew (iand (iand ,new ,(of (snd (snd names)))) ,(fst `(Lsyl lcdKeysOut ,keys)))))))
 															(put `(yb_set t1 n1 (pr q1 e1))))
-														`(Lsyl (lcdJoinsIn sxd_trSet xSetS ,(tset '(2 (2 n1 2 a1 0 . 0) . d1)) xSetS (smSetSet xSetS (xSetP xSetS (xSetP xSetS xSetS))) xSetS)
+														`(Lsyl (lcdJoinsIn xSetS ,(tset '(2 (2 n1 2 a1 0 . 0) . d1)) xSetS (smSetSet xSetS (xSetP xSetS (xSetP xSetS xSetS))) xSetS)
 															(iand ,(of (fst names))
 																(iand
 																	(iand ,(fst (snd code)) (iand ,(mp* 'sx_isList_Cons `(Lsyl sx_isLLam_el (Lsyl lcdLamTy (iand ,(of (know 'p h)) ,(of (know 'n h))))) (fst (fst code))) ,(snd (fst code))))
@@ -282,7 +285,7 @@
 																			(mpbird (Lsyl lcdAllC ,n)
 																				(Lsyl (!! lcdAllOf z1)
 																					(iand (iand (iand ,whole (iand (iand ,(snd (fst params)) ,(snd params)) ,(of scope))) ,new) (iand ,(snd e) ,(snd join))))))
-																		(La1i (lcdSomeAt ,(tset '(2 n1 2 a1 0 . 0)) xSetS))))))))))))))))))
+																		(La1i (ax_mp mEqId (lcdSomeAt ,(tset '(2 (2 n1 2 a1 0 . 0) . d1)) ,(tset '(2 n1 2 a1 0 . 0)) xSetS)))))))))))))))))))
 
 		# -- Behind a group that is still open
 		(def F local lcdCase ((M I D A W H P B R Q S G K F N T C class)) wff
@@ -292,9 +295,9 @@
 			(str #"((lcdKnow D A W H P B R Q S G K F N T C /\ lcdDefines A H P B) /\ (lpc_good B /\ lpc_good R)) /\ (lpn_isScope Z /\ lps_defined D Z sx_Nil = sx_Some I) -> "
 				#"lcdJoins I D S G K F N T C")
 			(let* ((h (fst (fst 'anl))) (parts (know 'parts h)) (def (snd (fst 'anl))))
-				(open `(Lsyl (!! lvdSplitOf k1)
+				(open `(Lsyl (!! lvdSplitsOut k1) (Lsyl lvdSplitOf
 						(iand (iand ,(fst parts) ,(fst 'anr))
-							(iand (iand ,(fst def) ,(fst (snd def))) ,(tr (mp* 'lps_definedEq (sym (know 'is h)) refl refl) (snd 'anr)))))
+							(iand (iand ,(fst def) ,(fst (snd def))) ,(tr (mp* 'lps_definedEq (sym (know 'is h)) refl refl) (snd 'anr))))))
 					(list '(k1)
 						(let ((names (fst 'anr)) (more (snd 'anr)))
 							`(Lsyl lcdJoined (iand ,(down 'anl)
@@ -306,10 +309,13 @@
 					`(Lsyl lcoInIn (iand (La1i (iani xSetS xSetS)) (iand ,(fst (fst 'anr)) (Lsyl (lcoJoinIn xSetS xSetS xSetS xSetS) ,(fst (snd 'anr)))))))))
 
 		# -- At the start of a group
-		(theorem F lcdApart ((D S I T class) (c set) (bound b w set)) #"((lpn_isScope S /\ lvdAway S I) /\ lpc_keys I T) /\ lpn_binds S c -> lctApart c T"
+		(def F local lcdMeets ((C T class) (dummy b set)) wff #"E. b (b ec. lt_taken C /\ b ec. lt_names T)")
+		(theorem F lcdMeetsOut ((C T class) (bound b set)) #"lcdMeets C T -> E. b (b ec. lt_taken C /\ b ec. lt_names T)" 'Lid)
+		(theorem F lcdApartOf ((C T class)) #"~ lcdMeets C T -> lctApart C T" 'Lid)
+		(theorem F lcdApart ((S I T class) (c set)) #"((lpn_isScope S /\ lvdAway S I) /\ lpc_keys I T) /\ lpn_binds S c -> lctApart c T"
 			(let ((keys `(Lsyl lcdKeysOut ,(snd (fst 'anl)))) (never (λ (p q) `(sylc absurd ,p ,q))))
-				`(Lsyl inot (exp
-					,(open 'anr
+				`(Lsyl lcdApartOf (mtd (La1i ,(sx-sym-ne 'None 'Some)) (exp
+					,(open '(Lsyl (!! lcdMeetsOut b1) anr)
 						(list '(b1)
 							(open `(Lmpd ,(snd 'anr) (Lsyl lcdKeysAt ,(down (snd keys))))
 								(list '(w1)
@@ -321,10 +327,10 @@
 													(iand
 														(iand (iand ,typed (Lsyl lvdNewOut (iand ,typed (iand anr (Lsyl lwnOutNil ,(down word)))))) ,(down (snd 'anr)))
 														,(downs 3 (snd 'anl))))
-												`(Lsyl sx_elOf ,(downs 2 (fst 'anr))))))))))))))
+												`(Lsyl sx_elOf ,(downs 2 (fst 'anr)))))))))))))))
 		(def F local lcdOut ((I D S G K F N T C L V Q J R E class)) wff
 			#"((lpcTyped D S G K F N /\ lpn_isFrame I) /\ lvdAway S I) /\ lcdJoin I D (sx_Cons I S) G K F N T C L V Q J R E")
-		(define out-typed (fst (fst 'anl)))
+		(define out-typed (fst 'anl))
 		(define out-join (fst (snd 'anr)))
 		(define out-keys (snd (fst (fst out-join))))
 		(theorem F lcdTops ((I D S G K F N T C class) (l v q j r e set)) #"lcdOut I D S G K F N T C l v q j r e -> lcoTops D S (lm_rec r e)"
@@ -334,7 +340,7 @@
 				`(!! iald c1 (exp (Lsyl (lctGroupAt xSetS sxd_trSet xSetS xSetS xSetS xSetS)
 					(iand
 						(iand (iand ,(of (fst (fst (fst out-join)))) ,(of (snd (snd 'anr))))
-							(iand ,(fst later) (Lsyl (!! lcdApart b1 w1) (iand (iand (iand ,scope ,(of (snd 'anl))) ,(of out-keys)) anr))))
+							(iand ,(fst later) (Lsyl lcdApart (iand (iand (iand ,scope ,(of (snd 'anl))) ,(of out-keys)) anr))))
 						,(snd later)))))))
 		(def F local lcdScope ((L R Z class)) class #"lpr_group (lpd_lams L) R Z")
 		(theorem F lcdScopeSet ((L class) (r z set)) #"xSet (lcdScope L r z)" '(xSetP (xSetP (xSetN tu1) (xSetP lcrLamsSet xSetS)) xSetS))
