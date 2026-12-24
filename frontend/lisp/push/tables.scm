@@ -2,6 +2,7 @@
 (define-library (frontend lisp push tables)
 	(import (owl toplevel)
 		(core file)
+		(only (core form) def-text)
 		(core mm1)
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(backend object proof eval)
@@ -161,22 +162,24 @@
 		(define all-words '(lwNone lwQuote lwIf lwLambda lwLetrec lwSeq lwBad))
 		(define F
 			(fold
-				(λ (u k part)
-					(let ((of (λ (part) (cat part (car k)))))
+				(λ (u row)
+					(let* ((k (car row)) (part (cdr row)) (of (λ (part) (cat part (car k)))))
 						(add-theorem
 							(add-theorem u (of "lwkHead") '((X class)) (str "sx_isLWord X /\\ sx_head X = sym_" (car k) " -> X = sx_" (car k))
 								(apply open (cons '(Lsyl sx_isLWordInv anl)
 									(map (λ (w) (list '() (if (eq? w (car k)) 'anr (never `(La1i ,(sx-sym-ne w (car k))) (tr (sym (head-of 'anr)) (down 'anr)))))) all-words))))
 							(of "lwkForm") '((D class)) (str "sx_isLDatum D /\\ sx_head (lps_word D) = sym_" (car k) " -> lpd_datum D = " (cadr k))
 							`(mpbid ,(part '(Lsyl lwkWords anl)) (Lsyl ,(of "lwkHead") (iand (Lsyl lps_wordTy anl) anr))))))
-				F keywords
-				(list (λ (p) (fst (fst p))) (λ (p) (snd (fst p))) (λ (p) (fst (fst (snd p)))) (λ (p) (snd (fst (snd p)))) (λ (p) (snd (snd p))))))
+				F
+				(zip cons keywords
+					(list (λ (p) (fst (fst p))) (λ (p) (snd (fst p))) (λ (p) (fst (fst (snd p)))) (λ (p) (snd (fst (snd p)))) (λ (p) (snd (snd p)))))))
 
 		# -- A name that can be bound
 		(def F local lwkHashed ((L class) (dummy k set)) wff #"E. k L = lp_c sxt_hash k")
 		(theorem F lwkNoHashC ((L K class)) #"L = K -> (~ lwkHashed L <-> ~ lwkHashed K)" (proof (by congr)))
-		(theorem F lwkNoHashNil () #"~ lwkHashed lm_nil"
-			`(ax_mp ,(open 'Lid (list '(k1) `(sylc absurd (La1i ,(ne 0 2)) ,(fst `(xInjD ,(num-set 0) ,(num-set 0) ,(num-set 2) (xSetP ,(tset '(8 . 35)) xSetS) anr))))) inot))
+		(theorem F lwkHashNil () #"lwkHashed lm_nil -> mz = u2"
+			(open 'Lid (list '(k1) (fst `(xInjD ,(num-set 0) ,(num-set 0) ,(num-set 2) (xSetP ,(tset '(8 . 35)) xSetS) anr)))))
+		(theorem F lwkNoHashNil () #"~ lwkHashed lm_nil" `(mt lwkHashNil ,(ne 0 2)))
 		(theorem F lwkHashCode ((C R class)) #"lwkHashed (lp_c (natv C) (lpd_chars R)) -> natv C = sxt_hash"
 			(open 'Lid
 				(list '(k1)
@@ -221,19 +224,19 @@
 					,(snd `(xInjD ,(tset 2) (xSetP ha hb) ,(tset 2) (xSetP ,(tset (name (codes "#lambda"))) xSetS) anr))))))
 				(!! xPut b1 hb (sylc xPairEq ,refl (sylc xPairEq anl ,(sym 'anr))))))
 		(theorem F lwkLambda ((D class)) #"sx_isLDatum D -> (lps_lambda__p D = sx_True <-> lt_isLambda (lpd_datum D))"
-			(with-dummies (b1) (cases* '(La1i em)
+			(cases* '(La1i em)
 				(let* ((whole `(Lmpd anr ,(fst (snd '(Lsyl lwnWholeAll anl))))) (typed (snd whole)))
 					`(bitrd (Lsyl lwkIfTrueC (Lsyl ws_ifT anr)) (bitrd (La1i lwkIfTrue)
 						(bitrd
 							(ibid
 								(exp (Lsyl lwkFormlwLambda (iand ,(down (fst typed)) anr)))
 								(exp ,(tr `(Lsyl sx_headEq (mpbird ,(fst (fst (snd `(Lsyl lwkWords ,(down (fst typed)))))) anr)) '(La1i sx_headNode))))
-							(bitr4d (La1i (bicomi (lwkIsLambdaAt sxd_trSet sxd_trSet)))
+							(bitr4d (La1i (ax_mp (lwkIsLambdaAt sxd_trSet sxd_trSet) bicom))
 								(Lsyl lwkIsLambdaC ,(tr `(Lsyl lwkDatumC ,(fst whole)) `(Lsyl (imp lpd_datumPair) ,typed))))))))
 				`(ibid
 					(exp ,(never `(La1i ,(head-ne 'False 'True)) (tr (sym '(Lsyl ws_ifF (Lsyl anr anl))) 'anr)))
 					(exp ,(never `(Lmpd (Lsyl anr anl) ,(snd '(Lsyl lwkSorts (Lsyl anl anl))))
-						(open 'anr (list '(b1) `(mpbird (Lsyl lwkIsPairC anr) (La1i (lwkIsPaired ,(tset (name (codes "#lambda"))) xSetS)))))))))))
+						(open 'anr (list '(b1) `(mpbird (Lsyl lwkIsPairC anr) (La1i (lwkIsPaired ,(tset (name (codes "#lambda"))) xSetS))))))))))
 
 		# -- The primitives: the one with the name W has the number J
 		(def F local lwkGlobal ((W J class)) wff #"pr (lp_sym (lpd_chars W)) (lm_prim (natv J)) e. lt_globals")
@@ -260,12 +263,12 @@
 					`(lwkBehind ,@sets ,(differ l (caar before) 'Lid) ,(found l n (cdr before))))))
 		(define F
 			(fold
-				(λ (u part p)
+				(λ (u p)
 					(lets ((l (car p)) (n (cdr p)))
-						(add-theorem u (cat "lwkGlobal" part) '() (str "lwkGlobal " (word l) " " (digits n))
+						(add-theorem u (cat "lwkGlobal" (if (eq? l eqv) "Eqv" n)) '() (str "lwkGlobal " (word l) " " (digits n))
 							`(ax_mp ,(found l n globals)
 								(ax_mp (ax_mp (ax_mp (iani (ax_mp ,(word-chars l) lwkNameC) ,(value n)) lwkPrimC) Teqcom) xElL)))))
-				F (cons "Eqv" (map cdr numbers)) (cons (cons eqv 5) numbers)))
+				F (cons (cons eqv 5) numbers)))
 		# the names L of the primitives from the number K on
 		(def F local lwkFrom ((W J L K class)) wff #"lwiWord W /\ lps_index W L K = sx_Some J -> lwkGlobal W J")
 		(theorem F lwkFromNil ((W J K class)) #"sx_isNat K -> lwkFrom W J sx_Nil K"
@@ -282,13 +285,13 @@
 				(ax_mp ,(is-nat (+ n 1)) (ax_mp (ax_mp ,(is-nat n) nat_incTy) natvInj))))
 		(define (frame ls) (if (null? ls) "sx_Nil" (str "(sx_Cons " (word (car ls)) " " (frame (cdr ls)) ")")))
 		# PART and N: the names LS are a frame, each a word
+		(define (frame-cons part n) `(ax_mp (iani ,(cat part "Word" n) ,(cat part "Frame" (+ n 1))) lwnSomeCons))
 		(define (frames u part ls)
 			(let walk ((ls ls) (n 0))
 				(define (add u typed) (add-theorem u (cat part "Frame" n) '() (str "lwiFrame " (frame ls)) typed))
-				(if (null? ls) (add F 'sx_isList_Nil)
+				(if (null? ls) (add u 'sx_isList_Nil)
 					(add (add-theorem (walk (cdr ls) (+ n 1)) (cat part "Word" n) '() (str "lwiWord " (word (car ls))) (is-word (car ls)))
 						`(ax_mp ,(frame-cons part n) lwiFrameCons)))))
-		(define (frame-cons part n) `(ax_mp (iani ,(cat part "Word" n) ,(cat part "Frame" (+ n 1))) lwnSomeCons))
 		(define F (frames F "lwk" primitives))
 		(define F (frames F "lwo" others))
 		(define F
@@ -309,7 +312,7 @@
 		(theorem F lwkNotTrue ((P wff) (A class)) #"~ ws_if P sx_True A = sx_True -> ~ P /\ ~ A = sx_True"
 			`(ax_mp tru ,(cases* '(La1i em)
 				`(exp ,(never 'anr '(Lsyl ws_ifT (Lsyl anr anl))))
-				`(exp (iand (Lsyl anr anl) ,(not-by (never (down 'anr) (tr `(Lsyl ws_ifF ,(downs 2 'anl)) 'anr))))))))
+				`(exp (iand (Lsyl anr anl) ,(not-by (never (down 'anr) (tr `(Lsyl ws_ifF ,(downs 2 'anr)) 'anr))))))))
 		(theorem F lwkNewOf ((W class)) #"lwiWord W /\ ~ lps_taken__p W = sx_True -> lwkNew W"
 			(let* ((first '(Lsyl lwkNotTrue anr)) (no-prim (fst first))
 					(no-eqv (not-by (never (down no-prim) (tr '(Lsyl sx_headEq (Lsyl ws_ifT anr)) '(La1i sx_headNode))))))
@@ -337,13 +340,28 @@
 				(list '(v1) (cases* '(Lsyl (bi1i (smSetAt hx xSetS)) anr)
 					(never '(Lsyl ne (Lsyl anl (Lsyl anl anl))) (fst 'anr))
 					(never '(Lsyl h (Lsyl anl (Lsyl anl anl))) `(Lsyl (bi2i (!! lnNamesAt v1 hx)) ,(ex '(v1) (snd 'anr)))))))))
-		(theorem F lwkUnbound ((W class)) #"lwkNew W -> ~ lp_sym (lpd_chars W) e. lt_names lt_globals"
-			(foldr
-				(λ (g more)
-					(let* ((l (car g)) (at (λ (part ls) (let loop ((ls ls) (n 0)) (cond ((null? ls) #false) ((equal? (car ls) l) (cons part n)) (else (loop (cdr ls) (+ n 1)))))))
-							(where (or (at "lwk" primitives) (at "lwo" others)))
-							(not-l (if where `(lwkNotNamed ,(cat (car where) "Word" (cdr where)) ,(cat (car where) "Not" (cdr where)))
-								`(lwkNotNamed ,(is-word eqv) ,(not-by (never '(Lsyl (Lsyl anr anl) anl) (sym 'anr)))))))
-						`(lwkNotHas lwkNameSet (Lsyl (bi1i (noteqi (ax_mp (ax_mp ,(word-chars l) lwkNameC) Teqeq2))) ,not-l) ,more)))
-				'(La1i (lnNames0 lwkNameSet)) globals))
+		(define (add-class u name value) (put u 'decls (cons (list 'def name 'local (def-text name '() 'class value) #f) (get u 'decls '()))))
+		# the table from its row N on
+		(define (tail n) (if (= n (length globals)) "mz" (cat "lwkTail" n)))
+		(define F
+			(let walk ((rows globals) (n 0))
+				(if (null? rows) F
+					(let ((v (cdar rows)))
+						(add-class (walk (cdr rows) (+ n 1)) (tail n)
+							(str "lt_has " (chars (caar rows)) " " (if (= (car v) 5) (list-ref '("lm_values" "lm_cwv" "lm_apply") (cdr v)) (str "(lm_prim " (number (cdr v)) ")"))
+								" " (tail (+ n 1))))))))
+		# that a new name W is not the name L
+		(define (not-the l)
+			(define (at part ls) (let loop ((ls ls) (n 0)) (cond ((null? ls) #false) ((equal? (car ls) l) (cons part n)) (else (loop (cdr ls) (+ n 1))))))
+			(let ((where (or (at "lwk" primitives) (at "lwo" others))))
+				(if where `(lwkNotNamed ,(cat (car where) "Word" (cdr where)) ,(cat (car where) "Not" (cdr where)))
+					`(lwkNotNamed ,(is-word eqv) ,(not-by (never '(Lsyl (Lsyl anr anl) anl) (sym 'anr)))))))
+		(define F
+			(let walk ((rows globals) (n 0))
+				(define (add u proof) (add-theorem u (cat "lwkNone" n) '((W class)) (str "lwkNew W -> ~ lp_sym (lpd_chars W) e. lt_names " (tail n)) proof))
+				(if (null? rows) (add F '(La1i (lnNames0 lwkNameSet)))
+					(let ((l (caar rows)))
+						(add (walk (cdr rows) (+ n 1))
+							`(lwkNotHas lwkNameSet (Lsyl (bi1i (noteqi (ax_mp (ax_mp ,(word-chars l) lwkNameC) Teqeq2))) ,(not-the l)) ,(cat "lwkNone" (+ n 1))))))))
+		(theorem F lwkUnbound ((W class)) #"lwkNew W -> ~ lp_sym (lpd_chars W) e. lt_names lt_globals" 'lwkNone0)
 		(theorem F lwkUntaken ((W class)) #"lwiWord W /\ ~ lps_taken__p W = sx_True -> ~ lp_sym (lpd_chars W) e. lt_names lt_globals" '(Lsyl lwkUnbound lwkNewOf))))
