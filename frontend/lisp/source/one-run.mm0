@@ -1,7 +1,6 @@
 import "text.mm0";
 import "../../sx/text/unique.mm0";
 import "../../sx/source/example.mm0";
-import "../../../model/wasm/extended/sound/vals.mm0";
 import "example.mm0";
 --| Where a run has a choice: in the rows of the table and in the message of an error, nowhere else. Two events that the platform may
 --| give at 1 place: equal ones; writes of the same octets, of which it took more or fewer; or what a read may give

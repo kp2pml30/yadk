@@ -39,11 +39,12 @@
 					(!! ax_gen n @ !! ax_gen m @ !! ax_gen v @ !! ax_gen w @ exp @ exp @ Lsyl
 						(bi2i lqaFinAt) @ sylc finiteStep (Lsyl (bi1i lqaFinAt) anll) anlr))
 				foldInduction))
+		(theorem F lqaSetC ((A B class)) #"A = B -> (xSet A <-> xSet B)" (proof (by congr)))
 		(theorem F lqaAddSet ((A B class)) #"xSet (pAdd A B)"
 			'(cases
 				(!! eex a @ !! eex b @ !! eex c @ Lsyl iex @ opsAddPick anll anlr (Lsyl lqaPlusFin anr) anr)
 				(mpbird
-					(Lsyl ws_isSetCong @ Lsyl (bi2i df_cleq) @ !! iald i @ ibid
+					(Lsyl lqaSetC @ Lsyl (bi2i df_cleq) @ !! iald i @ ibid
 						(syl5
 							(Lsyl (eximi @ eximi @ eximi anl) (bi1i @ !! mBeta d1 @ exeqd @ exeqd @ exeqd @ aneq2d elemEq))
 							absurd)

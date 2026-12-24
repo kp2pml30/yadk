@@ -4,7 +4,6 @@ import "../source/text.mm0";
 import "../dialect/machine.mm0";
 import "../../sx/text/unique.mm0";
 import "../../sx/source/example.mm0";
-import "../../../model/wasm/extended/sound/vals.mm0";
 --| What the data of the pushing stand for: a datum for a value of the language, blocks for a program of the dialect
 --| A list of numbers for the list of integers, which a name and a string have
 def lpd_charE {.x: set}: class = $ sxb_fn x (lp_nat (natv x)) $;

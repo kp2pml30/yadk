@@ -10,7 +10,6 @@
 		(prefix (only (frontend lisp dialect machine) F) frontend/lisp/dialect/machine:)
 		(prefix (only (frontend sx text unique) F) frontend/sx/text/unique:)
 		(prefix (only (frontend sx source example) F) frontend/sx/source/example:)
-		(prefix (only (model wasm extended sound vals) F) model/wasm/extended/sound/vals:)
 		(prefix (only (frontend lisp source names) F) frontend/lisp/source/names:))
 	(export F)
 	(begin
@@ -21,7 +20,6 @@
 		(import-unit F frontend/lisp/dialect/machine:F)
 		(import-unit F frontend/sx/text/unique:F)
 		(import-unit F frontend/sx/source/example:F)
-		(import-unit F model/wasm/extended/sound/vals:F)
 		(import-unit F frontend/lisp/source/names:F)
 		(define f1 '(La1i ws_fstPr))
 		(define s1 '(La1i ws_sndPr))
