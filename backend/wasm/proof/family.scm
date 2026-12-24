@@ -5,6 +5,7 @@
 		(core mm1)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(only (backend object proof tac) pth pS ne named)
+		(only (backend wasm proof tac) ex alts into item rest first same)
 		(prefix (only (backend wasm proof fetch) F) backend/wasm/proof/fetch:)
 		(prefix (only (model wasm wasm32 effects) F) model/wasm/wasm32/effects:))
 	(export F)
@@ -22,16 +23,6 @@
 		(define (n0 n) `(xSetN (gd0 ,n)))
 		(define (n1 n) `(xSetN (gd1 ,n)))
 		(define three '(pSuccNat tu2))
-		(define same '(La1i mEqId))
-		# The goal A /\ P -> Q keeps the fact A and only the part of P in use, as the parts of a definition share their names
-		(define (with fact) `(Lmpd anr (Lsyl ,fact anl)))
-		(define (ex xs k) (with `(Lcom12 ,(foldr (λ (x k) `(!! eex ,x ,k)) `(Lcom12 (exp ,k)) xs))))
-		(define (alts . ks) (with (fold (λ (a b) `(eord ,a (exp ,b))) `(exp ,(car ks)) (cdr ks))))
-		(define (into p k) `(Lsyl ,k (iand anl ,p)))
-		# part I of the K parts of P
-		(define (item p i k) (cond ((= k 1) p) ((= i (- k 1)) `(Lsyl anr ,p)) (else (item `(Lsyl anl ,p) i (- k 1)))))
-		(define rest (pth 'anr 'anr))
-		(define first (pth 'anr 'anl))
 
 		(def F bwd_at ((S O K G C V L B R class)) wff #"S = w32_run G C V L B R /\ (C = seq_cons O K /\ (ws_isSet O /\ w32_vec K))")
 		(theorem F pub bwd_atOp ((S O K class) (g c v l b r i h k w m a q set)) #"bwd_at S O K g c v l b r -> w32_fetch S i h k w m a q -> i = O"

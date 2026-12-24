@@ -1,0 +1,27 @@
+import "only.mm0";
+import "../../../logic/word/arith/unique.mm0";
+--| `w32_numAt` is a function
+theorem bwd_numAtOne (V I N X K Y: class): $ w32_vec V /\ (w32_numAt V I N X /\ w32_numAt V I K Y) -> N = K /\ X = Y $;
+--| The numeric instruction `O` takes `C` operands of `V` and gives the number `Z` of `N` bits, and only that
+def bwd_num (O V C N Z: class) (.c .n .z .o .x .y: set): wff = $ (bwd_fam mz O /\ (ws_isSet C /\ w32_numResult O V C N Z)) /\
+  (A. c A. n A. z (w32_numResult O V c n z -> (c = C /\ n = N) /\ z = Z) /\
+    A. o A. n A. x A. y (O = w32_binop o n -> ~ w32_intTrap o n x y)) $;
+theorem bwd_numConst (V N X: class): $ w32_width N /\ yb_bits N X -> bwd_num (w32_const N X) V mz N X $;
+--| `X` is below the top, `Y` on it, and the last premise is what the op says of `Z`
+def bwd_two (V X Y: class): wff = $ w32_vec V /\ (w32_numAt V mz u40 Y /\ w32_numAt V u1 u40 X) $;
+theorem bwd_numAdd (V X Y Z: class): $ bwd_two V X Y /\ (yb_bits u40 Z /\ paRem (pAdd X Y) (pow2 u40) Z) ->
+  bwd_num (w32_binop w32_op_add u40) V u2 u40 Z $;
+theorem bwd_numSub (V X Y Z: class): $ bwd_two V X Y /\ (yb_bits u40 Z /\ paRem (pAdd Z Y) (pow2 u40) X) ->
+  bwd_num (w32_binop w32_op_sub u40) V u2 u40 Z $;
+theorem bwd_numShl (V X Y Z: class): $ (bwd_two V X Y /\ paLT Y u40) /\ (yb_bits u40 Z /\ paRem (pMul X (pow2 Y)) (pow2 u40) Z) ->
+  bwd_num (w32_binop w32_op_shl u40) V u2 u40 Z $;
+theorem bwd_numShr (V X Y Z: class): $ (bwd_two V X Y /\ paLT Y u40) /\ (yb_bits u40 Z /\ word_div X (pow2 Y) Z) ->
+  bwd_num (w32_binop w32_op_shr_u u40) V u2 u40 Z $;
+theorem bwd_numEq (V X Y Z: class): $ bwd_two V X Y /\ w32_numBool (X = Y) Z -> bwd_num (w32_relop w32_op_eq u40) V u2 u20 Z $;
+theorem bwd_numLtu (V X Y Z: class): $ bwd_two V X Y /\ w32_numBool (paLT X Y) Z -> bwd_num (w32_relop w32_op_lt_u u40) V u2 u20 Z $;
+theorem bwd_numEqz (V X Z: class): $ (w32_vec V /\ w32_numAt V mz u20 X) /\ w32_numBool (X = mz) Z -> bwd_num (w32_unop w32_op_eqz u20) V u1 u20 Z $;
+theorem bwd_numWrap (V X Z: class): $ (w32_vec V /\ w32_numAt V mz u40 X) /\ (yb_bits u20 Z /\ paRem X (pow2 u20) Z) -> bwd_num w32_wrap V u1 u20 Z $;
+theorem bwd_numExtend (V X: class): $ w32_vec V /\ w32_numAt V mz u20 X -> bwd_num (w32_extendI32 mz) V u1 u40 X $;
+--| Such an instruction is the only step
+theorem bwd_onlyNum (M S O K G V L B R C N Z W: class): $ (bwd_on S O K G V L B R /\ bwd_num O V C N Z) /\
+  (ws_isSet W /\ W = seq_cons (w32_val N Z) (seq_drop V C)) -> bwd_only M S (w32_run G K W L B R) $;

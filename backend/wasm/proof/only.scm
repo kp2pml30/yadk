@@ -5,6 +5,7 @@
 		(core mm1)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(only (backend object proof tac) up at pth pS named)
+		(only (backend wasm proof tac) eqs same)
 		(prefix (only (backend wasm proof family) F) backend/wasm/proof/family:)
 		(prefix (only (backend wasm proof ahead) F) backend/wasm/proof/ahead:)
 		(prefix (only (backend amd64-baseline proof sure) F) backend/amd64-baseline/proof/sure:)
@@ -18,8 +19,6 @@
 		(import-unit F backend/wasm/proof/rel:F)
 		(define F (congr-lemmas F '((w32_run 6 #f) (w32_step 5 #t))))
 		(define V 'xSetS)
-		(define same '(La1i mEqId))
-		(define (eqs . es) (let ((r (reverse es))) (fold (λ (t e) `(iand ,e ,t)) (car r) (cdr r))))
 
 		(def F bwd_on ((S O K G V L B R class)) wff
 			#"S = w32_run G (seq_cons O K) V L B R /\ (((ws_isSet O /\ w32_vec K) /\ (ws_isSet G /\ ws_isSet V)) /\ ((ws_isSet L /\ ws_isSet B) /\ ws_isSet R))")
