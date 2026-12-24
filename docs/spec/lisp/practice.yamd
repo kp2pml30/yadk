@@ -52,6 +52,17 @@ cannot tell, and a proof does not use it
 		#item
 			There is no #code{call/cc} (#ref{LED1}), so the frames of a call can live on a stack; today each
 			pending operand is an object
+		#item
+			#emph{Proposed}, how a runner refuses a handle that it did not make (#ref{LR1.3}): what a handle names
+			holds a reference to the run that made it, an object of the implementation that lives as long as any of its
+			handles. An operation loads it and compares it with the run it is in: 1 load and 1 comparison of words.
+			As the run object is held by its handles, its word is not given to another run, so a run that has ended
+			is never taken for a new one. This comparison is inside the implementation and is no #code{eq?} of the
+			language
+		#item
+			#emph{Proposed}: in the formal meaning a handle is a pair of a run and a number in it. No operation
+			gives the run to the program, so which run it is cannot be told; that is what the proof of the theorem of
+			the eager run has to show for runners
 
 #section{The Road From Today}
 	What changes in #doc-ref("lisp/vm") and in the code of the tree, in an order that keeps it running
