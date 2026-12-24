@@ -1,0 +1,8 @@
+import "failed.mm0";
+import "bound.mm0";
+import "pairs.mm0";
+--| The block `got-list`, with a new pair, the object `X` of the value `A`, the continuation and `rt`: the program gets `('Ok A)`
+theorem lz_okList (U I T P Y C L K M X A: class) (j l k z c: set) (hX: $ xSet X $) (hA: $ xSet A $):
+  $ ((lz_hasRuntime P /\ lz_linked Y C L) /\ lz_stops U I T P Y C L (lm_rt (lm_one (lp_ok A)) c)) /\
+      ((lz_world U Y C L K M z /\ yo_makes K u2 u8 l j) /\ (lz_cont Y C K k c /\ lz_rep Y C K X A)) ->
+    lz_goes U I T P Y C L j M (lz_anys4 (yo_ofObj l) X k z) lzb_48 (lm_rt (lm_one (lp_ok A)) c) $;
