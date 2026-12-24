@@ -1,0 +1,19 @@
+{
+	"spec": [
+		[
+			"half-a-program-halts",
+			"theorem ma_linkedHalts {l: set}: $ yl_halts (yo_start (yl_or ma_prog ac_prog)) (yo_step (yl_or ma_prog ac_prog))",
+			"theorem ma_linkedHalts {l: set}: $ yl_halts (yo_start (yl_or ma_prog ac_prog)) (yo_step ma_prog)"
+		],
+		[
+			"import-never-returns",
+			"(returns2: $ yl_returns (yl_lo A B M) (yl_loStep A B M Y O S) B N Q R (yl_cause Q R C) G2 $)",
+			""
+		],
+		[
+			"silent-start-leaves-histories",
+			"(nil: $ mz e. H $)",
+			""
+		]
+	]
+}
