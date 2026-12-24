@@ -220,7 +220,7 @@
 		(theorem F pub cgvl_valued ((P D L A I G E F0 VS S class) (t p q set) (bound f1 k1 f2 k2 set)) (str given " -> E. f1 E. k1 E. f2 E. k2 ((cgv_target P D (sx_Cons sx_oAny VS) " h1 #" f1 k1 /\ cgv_target P D S " h2 #" f2 k2) /\ "
 				"((cgr_shown L A " e1 " " h1 #" /\ cgr_shown L A " e2 " " h2 #") /\ (((abp_ybMap " e1 #" /\ yb_types " e1 #" = yod_ty (sx_Cons sx_oAny VS)) /\ "
 					"(abp_ybMap " e2 #" /\ yb_types " e2 #" = yod_ty S)) /\ pr mz " nothing " e. " e1 ")))")
-			(let ((one (λ (d . path) (pth `(Lsyl cgvl_one1 ,(up d)) (if (null? path) 'Lid (car path))))) (part (λ (which d . path) (apply pth (cons `(Lsyl ,which ,(up d)) path)))))
+			(let ((part (λ (which d . path) (apply pth (cons `(Lsyl ,which ,(up d)) path)))))
 				`(Lmpd (Lsyl (!! cgvl_target f1 k1) ,(part 'cgvl_one1 0 'anl)) (!! eximd f1 (!! eximd k1 (exp (Lmpd (Lsyl (!! cgvl_target f2 k2) ,(part 'cgvl_one2 1 'anl)) (!! eximd f2 (!! eximd k2 (exp
 					(iand (iand anlr anr) (iand (iand ,(part 'cgvl_one1 2 'anl 'anl 'anl 'anl) ,(part 'cgvl_one2 2 'anl 'anl 'anl 'anl))
 						(iand (iand (iand ,(part 'cgvl_one1 2 'anr) ,(part 'cgvl_one1 2 'anl 'anr 'anr)) (iand ,(part 'cgvl_one2 2 'anr) ,(part 'cgvl_one2 2 'anl 'anr 'anr)))
