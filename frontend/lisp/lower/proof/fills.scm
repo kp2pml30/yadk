@@ -16,7 +16,6 @@
 		(import-unit F frontend/lisp/lower/proof/filled:F)
 		(define V 'xSetS)
 		(define next '(ax_mp ldrAddSet skvSucSet))
-		(define after `(ax_mp ,next skvSucSet))
 		(define (set-of env n v) `(ax_mp (iani ,env (iani ,n ,v)) skvSetSet))
 		(define nat0 (bkM-nat 0))
 		(define (number n) (pS (num 0) (num 0) (num 64) n))
@@ -132,25 +131,25 @@
 										,(made `(iand ,(base 3 'anl 'anr) (iand (Lsyl skvSetSet (iand ,(set-of-obj 3 'anl) (La1i (iani hV hZ)))) ,(set-of-obj 3 'anr))))
 										,(carried `(Lsyl lz_carriesSet ,(base 3 'anr 'anl))))))))))))))
 
-		(theorem F lzAfterOk ((N class)) #"pNat N -> ~ paLT (ms (ms (lz_free N))) (lz_free N)" (proof (by lia)))
-		(theorem F lzNextAfter ((N class)) #"pNat N -> ~ ms (lz_free N) = ms (ms (lz_free N))" (proof (by lia :cert (lt ()))))
+		(theorem F lzAfterOk ((N class)) #"pNat N -> ~ paLT (lz_free N) (lz_free N)" (proof (by lia)))
+		(theorem F lzNextAfter ((N class)) #"pNat N -> ~ ms (lz_free N) = lz_free N" (proof (by lia :cert (gt ()))))
 		(theorem F lzCodeSet ((A L class) (hA #"xSet A") (hL #"xSet L")) #"xSet (yo_ofCode A L)" (pS (num 0) 'hA 'hL))
 		(theorem F pub lz_codeRun ((Q wff) (I T P X K H M G N R S D L A E J B class) (o set) (bound h f set)
 				(hG #"xSet G") (hN #"xSet N") (hL #"xSet L") (hA #"xSet A") (hE #"xSet E") (hJ #"xSet J")
 				(is #"Q -> (skv_is G u1 (pr yo_any (yo_ofObj o)) /\ lz_making K H R S D o) /\ (pNat N /\ (skv_is P L (pr A E) /\ paLT mz R))")
 				(go #"Q /\ (lz_making K h R (yb_set S mz (yo_ofCode A L)) D o /\ lz_carries G f N) -> skr_run I T P X h M f J B"))
 			(flat #"Q -> skr_run I T P X H M G (yb_let (lz_free N) (yb_addr L) (yb_let (ms (lz_free N)) (yo_toAny (lz_free N))
-				(yb_let (ms (ms (lz_free N))) (yb_const u40 mz) (yb_do (yo_writeSlot u1 (ms (ms (lz_free N))) (ms (lz_free N))) J)))) B")
+				(yb_let (lz_free N) (yb_const u40 mz) (yb_do (yo_writeSlot u1 (lz_free N) (ms (lz_free N))) J)))) B")
 			(let* ((base (λ (d . path) (apply pth `((Lsyl is ,(up d)) ,@path)))) (nat (λ (d) (base d 'anr 'anl)))
 					(addr (pS (num 0) (num 1) 'hL)) (cast (pS (num 10) (num 0) 'ldrAddSet)) (CODE (pS (num 1) 'hA)) (code '(lzCodeSet hA hL))
-					(rest (pS (num 5) after (number (num 0)) (pS (num 6) (pS (num 10) (num 7) (num 1) after next) 'hJ)))
+					(rest (pS (num 5) 'ldrAddSet (number (num 0)) (pS (num 6) (pS (num 10) (num 7) (num 1) 'ldrAddSet next) 'hJ)))
 					(env (set-of (set-of 'hG 'ldrAddSet (pS CODE 'hL)) next (pS ANY code))))
 				`(skr_sets
 					(skr_let ldrAddSet ,addr ,(pS (num 5) next cast rest)
 						(iand (Lsyl (skv_opAddr hL hA hE) (iand anr ,(base 1 'anr 'anr 'anl))) (La1i (xPairNe ,CODE)))
 						(skr_let ,next ,cast ,rest
 							(iand (Lsyl (skv_opOfCode ldrAddSet hA) (iand anr (La1i (iani hL (ax_mp (iani ldrAddSet ,(pS CODE 'hL)) skv_here))))) (La1i (xPairNe ,ANY)))
-							(!! lz_slotRun h f ,env ,after ,(num 0) ,next ,code hJ
+							(!! lz_slotRun h f ,env ldrAddSet ,(num 0) ,next ,code hJ
 								(iand
 									(iand (Lsyl (lzCarriesOne ,object) (iand ,(two (nat 1)) ,(base 1 'anl 'anl))) ,(base 1 'anl 'anr))
 									(iand (iand ,(nat 1) (Lsyl lzAfterOk ,(nat 1)))
