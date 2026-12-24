@@ -75,7 +75,7 @@
 					(('bFdWrite h p l) (bw-io 1 h p l x k))
 					(('bMmap n) (bw-grow n x k))
 					# `bForget` does nothing, the others are refused
-					((or ('bForget _ _) ('bRead _ _ _) ('bWrite _ _ _)) k)))
+					((or ('bForget _ _) ('bRead _ _ _) ('bWrite _ _ _) ('bMul _ _ _) ('bDivu _ _) ('bRemu _ _)) k)))
 
 			# -- Bodies
 
