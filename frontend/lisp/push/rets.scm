@@ -39,7 +39,7 @@
 						'anr)))))
 
 		# -- The names of the body behind a frame
-		(theorem F lpaNames ((M D V class) (s f u h set)) #"lpm_names M D s u1 u2 f u h /\ (lpm_new D mz /\ paLT mz f) -> lpm_names M (yb_set D mz V) s u1 u2 f u h"
+		(theorem F lpaNames ((M D V f class) (s u h set)) #"lpm_names M D s u1 u2 f u h /\ (lpm_new D mz /\ paLT mz f) -> lpm_names M (yb_set D mz V) s u1 u2 f u h"
 			(with-dummies (d1 d2 d3)
 				`(iand (iand
 						(Lsyl (lpfEnvStays ,(tset 1)) (iand ,(fst 'anr) ,(fst (fst 'anl))))
@@ -49,6 +49,46 @@
 		(theorem F lpaDoesSpine ((P M D J class) (s f u h k l c e t set))
 			#"(lpm_names M D s u1 u2 f u h /\ lpm_cont P M u k) /\ ((lpm_waits M D l k c /\ lpg_spine P M e s u1 u2 f l J) /\ t = lm_ev e h c) -> lpm_does P M D J t"
 			`(:steps (by decide ,@contents)))
-		(theorem F lpaDoesExpr ((P M D J class) (s f u h k e t set))
-			#"(lpm_names M D s u1 u2 f u h /\ lpm_cont P M u k) /\ (lpg_expr P M e s u1 u2 f J /\ t = lm_ev e h k) -> lpm_does P M D J t"
-			`(:steps (by decide ,@contents)))))
+		(theorem F lpaDoesExpr ((P M D J class) (s u h k e t set))
+			#"(lpm_names M D s u1 u2 u4 u h /\ lpm_cont P M u k) /\ (lpg_expr P M e s u1 u2 u4 J /\ t = lm_ev e h k) -> lpm_does P M D J t"
+			`(:steps (by decide ,@contents)))
+		(theorem F lpaDoesC ((P M D E J K S T class)) #"D = E /\ (J = K /\ S = T) -> (lpm_does P M D J S <-> lpm_does P M E K T)" (proof (by congr)))
+
+		# -- The rest of a spine: the value waits too
+		(define value (λ (n) (tset `(,n (3 . 0) . v))))
+		(theorem F lpaWaits ((M D class) (l k c v w set))
+			#"(lpm_waits M D l k c /\ lpm_new D mz) /\ lpr_value M v w -> lpm_waits M (ll_resume D v) (pr l mz) k (pr (lm_kRest w) c)"
+			`(!! opsUse z1 (La1i ,(tset 0))
+				(mpbid (Lsyl lpcWaitsC (iand ,refl (iand (sylc xPairEq ,refl anr) (iand ,refl ,refl))))
+					(Lsyl lpwIn (iand (iand
+							(sylc xElL (sylc xPairEq ,(sym 'anr) ,refl) (La1i (lpnHere ,(tset 0) ,(tset '((3 . 0) . v)))))
+							,(snd (up 1)))
+						(Lsyl lpwGrow ,(fst (up 1))))))))
+		(theorem F lpaArg ((P M D class) (b u k f j e s h l c v w set))
+			#"((lpm_goesOn P b D f j /\ ((lpm_names M D s u1 u2 f u h /\ lpm_waits M D l k c) /\ lpg_spine P M e s u1 u2 f (pr l mz) j)) /\ lpm_cont P M u k) /\ lpr_value M v w -> lpm_does P M (ll_resume D v) j (lm_ev e h (pr (lm_kRest w) c))"
+			(let* ((held '(Lsyl anl anl)) (in (snd `(Lsyl lpaGoesIn ,(fst held)))) (names (fst (fst (snd held)))) (waits (snd (fst (snd held)))))
+				`(!! opsUse l1 (La1i (xSetP xSetS ,(tset 0))) (!! opsUse c1 (La1i ,(tset '((3 . w) . c)))
+					(!! opsUse t1 (La1i (xSetP ,(tset 0) (xSetP xSetS (xSetP xSetS xSetS))))
+						(mpbid (Lsyl lpaDoesC (iand ,refl (iand ,refl ,(tr 'anr `(sylc xPairEq ,refl (sylc xPairEq ,refl (sylc xPairEq ,refl ,(at 2 1))))))))
+							(Lsyl lpaDoesSpine (iand
+								(iand (Lsyl lpaNames (iand ,(downs 3 names) ,(downs 3 in))) ,(snd (fst (up 3))))
+								(iand (iand
+										(mpbird (Lsyl lpcWaitsC (iand ,refl (iand ,(at 3 1) (iand ,refl ,(at 3 2)))))
+											(Lsyl lpaWaits (iand (iand ,(downs 3 waits) ,(fst (downs 3 in))) ,(snd (up 3)))))
+										(mpbird (Lsyl lpcSpineC (iand ,refl (iand ,refl (iand ,refl (iand ,refl (iand ,refl (iand ,(at 3 1) ,refl)))))))
+											,(downs 3 (snd (snd held)))))
+									anr)))))))))
+
+		# -- An arm of an `if`: 3 is the bit
+		(theorem F lpaMore ((M D V class) (s u h set)) #"lpm_names M D s u1 u2 (Tb1 u1) u h -> lpm_names M (yb_set D (Tb1 u1) V) s u1 u2 u4 u h"
+			`(mpbid (Lsyl lpcNamesC (iand ,refl (iand ,refl (iand ,refl (iand ,refl (iand (La1i ,(suc 3)) (iand ,refl ,refl)))))))
+				(lpfNames ,(tset 1) ,(tset 2))))
+		(theorem F lpaIf ((P M D class) (b u k j m a e s h v z t set))
+			#"((lpm_goesOn P b D (Tb1 u1) (lpg_choose mz (Tb1 u1) j m) /\ (lpm_names M D s u1 u2 (Tb1 u1) u h /\ (lpg_expr P M a s u1 u2 u4 j /\ lpg_expr P M e s u1 u2 u4 m))) /\ lpm_cont P M u k) /\ (v = lm_false /\ t = lm_ev e h k \/ ~ v = lm_false /\ t = lm_ev a h k) -> lpm_chosen P M (yb_set (ll_resume D v) (Tb1 u1) (pr (yb_bv u1) z)) v j m t"
+			(let* ((held '(Lsyl anl anl)) (in (snd `(Lsyl lpaGoesIn ,(fst held))))
+					(does (λ (expr)
+							`(Lsyl lpaDoesExpr (iand (iand ,(down `(Lsyl lpaMore (Lsyl lpaNames (iand ,(fst (snd held)) ,in)))) ,(down (snd 'anl)))
+								(iand ,(down expr) ,(snd 'anr)))))))
+				(cases* 'anr
+					`(orld (iand ,(fst 'anr) ,(does (snd (snd (snd held))))))
+					`(orrd (iand ,(fst 'anr) ,(does (fst (snd (snd held)))))))))))
