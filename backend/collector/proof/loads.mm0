@@ -15,6 +15,3 @@ def cgr_loading (G D I X O F K H A B W: class) (.j .k .v: set): wff = $
 --| All ops of `cg_loads S I J`, if `S` is what is left of `T`: the run goes on in `J` with a name for each value
 def cgr_loadsGo (P L R M X O T F K H A B W J C S: class) (.d .i .g: set): wff = $ A. d A. i A. g (
   cgr_loading g d i X O F K H A B W /\ cgr_tail (yod_ty S) T d -> cgr_goes P L R M g (sxd_term (cg_loads S i J)) C) $;
-theorem cgr_loadsAll (P L R X O T F K H A B W J S: class) (m c: set):
-  $ (yb_layout P L /\ cgr_stored P L m X O T F K H) /\ (sx_isBTerm J /\ cgr_loadsGo P L R m X O T F K H A B W J c sx_Nil) ->
-    sx_isList sxt_OTy S -> cgr_loadsGo P L R m X O T F K H A B W J c S $;
