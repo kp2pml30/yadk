@@ -201,7 +201,7 @@
 		(theorem F lpfStepC ((g k i y j x set)) #"i = j /\ y = x -> (lpfStep g k i y <-> lpfStep g k j x)" (proof (by congr)))
 		(theorem F lpfStepAt ((g k i y set)) #"iterEdge i y (lpg_savesRule g k) <-> lpfStep g k i y"
 			(with-dummies (d1 d2 d3 d4 d5) `(!! relationAt i1 y1 @ exp @ Lsyl lpfStepC (iand ,(eqs 'anl) ,(eqs 'anr)))))
-		(theorem F lpfNamesFresh ((M D F class) (s g k u h set)) #"lpm_names M D s g k F u h -> lpm_fresh D F" (with-dummies (d1) 'anr))
+		(theorem F lpfNamesFresh ((M D F s g k u h class)) #"lpm_names M D s g k F u h -> lpm_fresh D F" (with-dummies (d1) 'anr))
 		(theorem F lpfNext ((M D F class) (s g u h k q l x a n r c set))
 			#"(lpfAll M D s u h k (pr l (pr a (pr n r))) /\ lpm_waits M D (pr l x) k c) /\ lpm_names M D s g q F u h -> lpfHas M D s u h k (yb_set a n x) (ms n) (pr r n) c"
 			(el `(Lsyl lpwOut ,(snd 'anl))
