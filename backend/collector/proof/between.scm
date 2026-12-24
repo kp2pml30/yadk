@@ -227,4 +227,26 @@
 			(str "(" rooted #" /\ (yb_bits u40 H /\ (pNat n /\ pMul u8 n = K))) /\ (" filled ") -> E. v (mem_raw_storeRel u " last " u8 H v /\\ "
 				"cgm_copyAt M W L C A I F O P T E X Y S G J V N H Q R K Z v (cgm_behind Q R) (cgm_behind X R) n)")
 			(named '(!! cgy_between1 v)))
+
+		# --Behind the octets
+		(define scan-at-n "((pNat n /\\ cgm_words T s) /\\ ~ paLT (pAdd x (pMul u8 n)) E)")
+		(theorem F cgy_scanAtI ((M W L C A I O P T E J V N u x s n class) (bound w f set))
+			(str "E. w E. f (cgm_going M W L C A I f O P T E x mz x s J V N u w /\\ " scan-at-n ") -> cgm_scanAt M W L C A I O P T E J V N u x s n") 'Lid)
+		(theorem F cgy_scanC ((M W L C A I O P T E J V N K class) (u x s n set)) "n = K -> (cgm_scanAt M W L C A I O P T E J V N u x s n <-> cgm_scanAt M W L C A I O P T E J V N u x s K)" (proof (by congr)))
+		(theorem F cgy_scanBack ((M W L C A I O P T E J V N class) (u x s n set) (bound m set)) "cgm_scanAt M W L C A I O P T E J V N u x s n -> pr u (pr x (pr s n)) e. cgm_scanning M W L C A I O P T E J V N"
+			`(Lsyl (bi2i (!! cgm_scanIn m ,V)) (!! xPut m ,V (iand anr (mpbird (Lsyl cgy_scanC anr) anl)))))
+		(theorem F cgy_scanAllAt ((P0 L0 R0 N0 P Q D K class) (b set) (bound u x s set))
+			"cgr_scanAll P0 L0 R0 N0 P Q D b K -> pr u (pr x (pr s K)) e. D -> cgr_ok P0 L0 R0 (natv (nat_add N0 (sx_B1 (sx_B1 sx_Z)))) u (sxd_from1 (cgr_w P (cgr_w Q (cgr_w x (cgr_w s mz))))) b"
+			(inst '(u x s)))
+		(define scan-rest (str "cgr_scanAll P0 L0 R0 N0 P Q (cgm_scanning M W L C A I O P T E J V N) b n /\\ ((pNat n /\\ cgm_words T s) /\\ ~ paLT (pAdd y (pMul u8 n)) E)"))
+		(theorem F cgy_octetsStops1 ((P0 L0 R0 N0 M W L C A I O P T E J V N Q X7 D class) (b n set) (bound y s u x t w f m set)
+				(od #"pr u (pr x (pr t mz)) e. D -> x = X7 /\ E. w cgm_going M W L C A I f O P T E y mz y s J V N u w"))
+			(str scan-rest " -> A. u A. x A. t (pr u (pr x (pr t mz)) e. D -> x = X7 /\\ "
+				"cgr_ok P0 L0 R0 (natv (nat_add N0 (sx_B1 (sx_B1 sx_Z)))) u (sxd_from1 (cgr_w P (cgr_w Q (cgr_w y (cgr_w s mz))))) b)")
+			(all '(u x t) `(exp (iand (Lsyl anl (Lsyl od anr)) (Lmpd
+				(Lsyl (!! cgy_scanBack m) (Lsyl (!! cgy_scanAtI w f) (Lmpd (Lsyl anr (Lsyl od anr)) (!! eximd w (exp (Lsyl (!! iex f) (iand anr ,(pth 'anl 'anl 'anr))))))))
+				(Lsyl (!! cgy_scanAllAt u y s) (Lsyl anl anl)))))))
+		(theorem F pub cgy_octetsStops ((P0 L0 R0 N0 M W L C A I O P T E J V N Q X7 D class) (b n set) (bound y s u x t w f set)
+				(od #"pr u (pr x (pr t mz)) e. D -> x = X7 /\ E. w cgm_going M W L C A I f O P T E y mz y s J V N u w"))
+			(str scan-rest " -> cgr_octetsStops P0 L0 R0 N0 P Q y s X7 D b") '(!! cgy_octetsStops1 y s u x t w f m od))
 	))
