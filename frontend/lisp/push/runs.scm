@@ -72,4 +72,39 @@
 									`(Lsyl (lpkMeet ,(tset '(1 (2 w0 0 . 0) . c))) (iand ,(snd (snd 'anr))
 										(Lsyl (lpyReturn ,(after 'xSetS))
 											(iand (iand ,(snd (at 2 1)) (iand (Lsyl lpyNamesCont ,then) ,(one 3 `(Lsyl lpfNamesFresh ,then) `(Lsyl lpyHere ,(fst 'anr)))))
-												(iand ,(fst (snd 'anr)) ,(downs 2 cont)))))))))))))))
+												(iand ,(fst (snd 'anr)) ,(downs 2 cont)))))))))))))
+
+		# -- 1 op, and the body goes on
+		(define contents '(lpm_names lpm_cont lpm_waits lpg_spine lpg_expr (sets lpqMsSet) (same lpcNamesC lpcContC lpcWaitsC lpcSpineC lpoExprC)))
+		(theorem F lpyDoesExpr ((P M D J F T class) (s g k u h c e set) (hf #"xSet F"))
+			#"(lpm_names M D s g k F u h /\ lpm_cont P M u c) /\ (lpg_expr P M e s g k F J /\ T = lm_ev e h c) -> lpm_does P M D J T"
+			`(:steps (by decide ,@contents)))
+		(theorem F lpyDoesSpine ((P M D J F L T C class) (s g k u h c e set) (hf #"xSet F") (hl #"xSet L") (hc #"xSet C"))
+			#"((lpm_names M D s g k F u h /\ lpm_cont P M u c) /\ lpm_waits M D L c C) /\ (lpg_spine P M e s g k F L J /\ T = lm_ev e h C) -> lpm_does P M D J T"
+			`(:steps (by decide ,@contents)))
+		(theorem F lpyGivesC ((Q M Y V C K class)) #"C = K -> (lpyGives Q M Y V C <-> lpyGives Q M Y V K)" (proof (by congr)))
+		(theorem F lpyEvKC ((E H C K class)) #"C = K -> lm_ev E H C = lm_ev E H K" (proof (by congr)))
+		(theorem F lpyOpTo ((Q P M Y C class) (d s g k f u h e o v set) (hc #"xSet C"))
+			#"((lpg_op M s e g o /\ lpm_names M d s g k f u h) /\ ll_op P d o v) /\ lpuTo Q Y (lm_ev e h C) -> lpyGives Q M Y v C"
+			`(!! opsUse c1 (La1i hc) (mpbid (Lsyl lpyGivesC anr)
+				(Lsyl lpyOp (iand ,(fst (up 1)) (mpbird (Lsyl lpuToC (iand ,refl (Lsyl lpyEvKC anr))) ,(snd (up 1))))))))
+		# 1 more value waits
+		(theorem F lpyWaits ((M class) (d l f k c v z w set))
+			#"(lpm_waits M d l k c /\ lpm_new d f) /\ (v = pr ll_value z /\ lpr_value M z w) -> lpm_waits M (yb_set d f v) (pr l f) k (pr (lm_kRest w) c)"
+			`(Lsyl lpwIn (iand (iand (Lsyl lpyHere ,(fst 'anr)) ,(snd 'anr)) (Lsyl lpwGrow anl))))
+		(theorem F lpyCaseArg ((Q P M Y class) (d s g k f u h c x l e a b o m t set))
+			#"(((lpm_names M d s g k f u h /\ lpm_cont P M u c) /\ (lpm_waits M d l c x /\ lpuTo Q Y (lm_ev e h x))) /\ (e = lm_arg a b /\ (lpg_op M s a g o /\ lpg_spine P M b s g k (ms f) (pr l f) m))) /\ lpt_let P t d f o m -> lpkMeets Q P M Y t"
+			(let ((names (fst (fst (fst 'anl)))) (cont (snd (fst (fst 'anl)))) (waits (fst (snd (fst 'anl)))) (runs (snd (snd (fst 'anl))))
+					(is (fst (snd 'anl))) (op (fst (snd (snd 'anl)))) (rest (snd (snd (snd 'anl)))))
+				(open 'anr
+					(list '(v0)
+						(open `(Lsyl (lpyOpTo ,(tset '((2 b . h) . x))) (iand (iand (iand ,(down op) ,(down names)) ,(fst 'anr))
+								(Lsyl lpuArg (iand (mpbid (Lsyl lpyEvC ,(down is)) ,(down runs)) ,refl))))
+							(list '(z0 w0)
+								(let ((to '(0 b h (3 . w0) . x)))
+									`(Lsyl (lpkMeet ,(tset to)) (iand (Lsyl lpuRtArg (iand ,(snd (snd 'anr)) ,refl))
+										(Lsyl (lpkRunTo ,(after 'xSetS) xSetS ,(tset to)) (iand ,(snd (at 2 1))
+											(Lsyl (lpyDoesSpine smMsSet ,(tset '(l . f)) ,(tset '((3 . w0) . x)))
+												(iand (iand (iand (Lsyl (lpfNames xSetS xSetS) ,(downs 2 names)) ,(downs 2 cont))
+														(Lsyl lpyWaits (iand (iand ,(downs 2 waits) (Lsyl lpnFreshNew (Lsyl lpfNamesFresh ,(downs 2 names)))) (iand ,(fst 'anr) ,(fst (snd 'anr))))))
+													(iand ,(downs 2 rest) ,refl))))))))))))))))
