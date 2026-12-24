@@ -28,7 +28,7 @@
 		(theorem F pub lz_refilled ((M U N W class)) (str refill " -> lz_buffer (seq_write M U W N) U /\\ skm_buf (seq_write M U W N) U u10000 W")
 			'(iand (iand (Lsyl anl anl) (Lsyl anl (Lsyl anr lzRefillBuf))) lzRefillBuf))
 
-		(theorem F lzHeadFit ((K N R class)) #"(pNat K /\ (pNat N /\ pNat R)) /\ (~ paLT N K /\ ~ paLT K R) -> ~ paLT N R" (proof (by lia)))
+		(theorem F lzHeadFit ((K N R class)) #"(pNat K /\ (pNat N /\ pNat R)) /\ (~ paLT N K /\ ~ paLT K R) -> ~ paLT N R" (proof (by lia :cert ((1 1) (0 1)))))
 		(theorem F lzBufHead ((M A N W K R class) (bound i b t j k q set)) #"skm_buf M A N W /\ (bytes_seq W K /\ (pNat R /\ ~ paLT K R)) -> skm_buf M A N (bytes_slice W mz R)"
 			(let*
 				((buf (λ (d . path) (apply pth (append (list (up d) 'anl) path)))) (seq (λ (d) (pth (up d) 'anr 'anl))) (nk (λ (d) `(Lsyl bytes_nat ,(seq d)))) (nr (λ (d) (pth (up d) 'anr 'anr 'anl)))
@@ -46,6 +46,6 @@
 
 		(theorem F pub lz_worldRefilled ((Y C L H M Z class) (e set) (bound u set))
 			#"(lz_world lz_linuxBuffer Y C L H M Z /\ lz_word H Z u) /\ lz_buffer e u -> lz_world lz_linuxBuffer Y C L H e Z"
-			(let ((world '(Lsyl lzWorldE (Lsyl anl anl))))
-				`(iand ,(fst world) (iand ,(ex '(u) '(iand (Lsyl (bi2i lz_linuxBufferAt) anr) (Lsyl anr anl))) ,(snd (snd world))))))
+			(with-dummies (d1 d2) (let ((world '(Lsyl lzWorldE (Lsyl anl anl))))
+				`(iand ,(fst world) (iand ,(ex '(u) '(iand (Lsyl (bi2i lz_linuxBufferAt) anr) (Lsyl anr anl))) ,(snd (snd world)))))))
 ))
