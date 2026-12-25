@@ -13,7 +13,7 @@
 		(import-unit F model/yair/link/match:F)
 		(def F yl_eventOf ((Q R E class) (dummy c x v set)) wff #"E. c E. x (pr c (pr x E) e. Q \/ E. v pr c (pr x (pr E v)) e. R)")
 		(def F yl_sys ((E class) (dummy f g m v n w set)) wff
-			#"E. f E. g E. m E. v E. n linux_amd64_op f g m v n E \/ E. w E = linux_amd64_exitEvent w")
+			#"E. f E. g E. m E. v E. n (linux_amd64_op f g m v n E \/ wasip1_op f g m v n E) \/ E. w E = linux_amd64_exitEvent w")
 		(def F yl_low ((Q R E class)) wff #"(E = mz \/ yl_sys E) \/ yl_eventOf Q R E")
 		(def F yl_own ((N X Q R class) (dummy b s c set)) wff
 			#"A. c (((c ec. X \/ yl_has Q c) \/ yl_has R c -> E. b E. s pr b (pr s c) e. N) /\ ~ (c ec. X /\ yl_has R c))")
@@ -240,50 +240,14 @@
 						,(snd 'anr)))))
 
 		# Events of `yo_step`
-		(define F (own-congr F '((linux_amd64_op 6 #t))))
-		(theorem F ylSliceBit ((A S K class) (t set) (bound i b j set))
-			#"t ec. bytes_slice A S K -> E. i E. b (zOp i b t /\ (word_below K i /\ E. j (pAdd S i = j /\ bytes_at A j b)))"
-			'(bi1i relationBit))
-		(theorem F ylSliceSet ((K class) (w set) (bound s t i b j set)) #"xSet (bytes_slice w mz K)"
-			`(ax_mp (!! ax_gen t ,(el '(!! ylSliceBit i b j) (el-ex '(i b) (el-and (el-and (el-ex '(j) (leaf
-					`(Lsyl (bi1i mMember) (sylc bsAtMember ,(at 3 1)
-						(mpbid (Lsyl edgeL (Lsyl (bi1i mSetEq) (mEqTrd (opsSym ,(fst 'anr)) (Dadd01 (word_belowNat ,(at 3 2)))))) ,(snd 'anr)))))))))))
-				(!! bsSep s t)))
-		# A transfer of WASIp1 is one of Linux on the same names and memory, with the reply that the event has
-		(theorem F ylFdLinux ((F G M V M2 E class) (bound f v set))
-			#"wasip1_op F G M V M2 E -> E = mz \/ E. f E. v linux_amd64_op f G M v M2 E"
-			(let*
-				(# with D facts in the context: the operands are in the 1st, the op in the 2nd, the event in the last. Then f and v
-					(call (λ (d tag op rel)
-						`(orrd ,(put-as 'f (pS (num 4) (num tag) V V V) (put-as 'v (pS (pS (num 0) (num 64)) V)
-							(ex '(n0 c0 s1) `(iand (iand ,(pth (at (+ d 2) 1) 'anr 'anl) anr)
-								(orld ,(ex '(f0 a0 x0 p0) `(iand ,(fst (at (+ d 2) 1)) ,(op `(iand ,(at (+ d 2) (+ d 1)) ,rel))))))))))))
-					(no (λ (a b) (leaf `(sylc absurd (La1i ,(ne a b)) ,(fst 'anr)))))
-					(read
-						(let ((with (λ (set body) (put-as 'd set `(iand ,(fst (at 9 4))
-									(iand (mEqTrd ,(snd (at 9 8)) ,(cong2 same (cong2 same (cong2 same (cong2 same '(opsSym anr))))))
-										,(body `(iand ,(fst (at 9 8)) anr))))))))
-							`(iand ,(snd (at 6 3)) ,(ex '(w1)
-								(el (pth (at 6 4) 'anr 'anl 'anr) (el-or
-									(el-and (el-or (leaf (with 'ylSliceSet (λ (p) `(orld ,p)))) (leaf (with (num 0) (λ (p) `(orrd ,p))))))
-									(no 0 1)))))))
-					(write
-						`(iand
-							(iand ,(snd (at 7 4)) ,(el (pth (at 7 5) 'anl 'anr) (el-or (no 1 0) (leaf `(iand ,(snd 'anr) ,(pth (at 8 5) 'anl 'anl 'anr))))))
-							,(at 7 3))))
-				(named (el 'Lid (el-ex '(f0 a0 n0 x0 p0 c0 r0) (el-and (el-or
-					(el-and (el-and (el-or (leaf `(orld ,(snd (snd 'anr)))) (el-ex '(w1 s1) (leaf (call 4 0 (λ (p) `(orld ,p)) read))))))
-					(el-and (el-and2 (el-and (el-or (leaf `(orld ,(snd 'anr))) (el-ex '(s1) (leaf (call 5 1 (λ (p) `(orrd ,p)) write))))))))))))))
+		(define F (own-congr F '((linux_amd64_op 6 #t) (wasip1_op 6 #t))))
 		(theorem F ylOpLow ((P F H M G V H2 M2 E class) (hf #"xSet F") (hg #"xSet G") (hm #"xSet M") (hv #"xSet V") (hn #"xSet M2"))
 			#"yo_op P F H M G V H2 M2 E -> E = mz \/ yl_sys E"
 			(named (el 'Lid (el-or
 				(el-or (el-and2 (leaf `(orld ,(snd (snd (at 2 1)))))) (leaf `(orld ,(snd (snd 'anr)))))
-				(let ((call (λ (hf hv p) (put-as 'f1 hf (put-as 'g1 'hg (put-as 'm1 'hm (put-as 'v1 hv (put-as 'n1 'hn
-								`(mpbird (Lsyl ylc_linux_amd64_op ,(iands (at 5 1) (at 5 2) (at 5 3) (at 5 4) (at 5 5) same)) ,(pth (up 5) p))))))))))
-					(el-and2 (el-or (leaf `(orld ,(snd 'anr))) (el-or
-						(leaf `(orrd (orld ,(call 'hf 'hv 'anr))))
-						(leaf (el '(Lsyl (!! ylFdLinux f2 v2) anr) (el-or (leaf '(orld anr))
-							(el-ex '(f2 v2) (leaf `(orrd (orld ,(call V V 'anr))))))))))))))))
+				(let ((call (λ (side cong) (leaf `(orrd (orld ,(put-as 'f1 'hf (put-as 'g1 'hg (put-as 'm1 'hm (put-as 'v1 'hv (put-as 'n1 'hn
+								`(,side (mpbird (Lsyl ,cong ,(iands (at 5 1) (at 5 2) (at 5 3) (at 5 4) (at 5 5) same)) ,(pth (up 5) 'anr))))))))))))))
+					(el-and2 (el-or (leaf `(orld ,(snd 'anr))) (el-or (call 'orld 'ylc_linux_amd64_op) (call 'orrd 'ylc_wasip1_op)))))))))
 		(theorem F ylCaseLow ((P class) (h m g k e r set)) #"yoCase P h m g k e r -> e = mz \/ yl_sys e"
 			(named
 				(let ((op `(Lsyl (ylOpLow ,V ,V ,V ,V ,V) ,(at 2 1))) (silent `(orld ,(at 2 1))))
