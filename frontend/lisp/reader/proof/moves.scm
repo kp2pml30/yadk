@@ -113,12 +113,14 @@
 		# -- A list is opened: the node E, which is linked to the list O
 		(define joined (λ (body) (open (fst 'anl) (list '(f i) body))))
 		(theorem F lrnOuterPrC ((M B Q X K J class)) #"K = J -> (lrn_outer M B Q X K <-> lrn_outer M B Q X J)" (proof (by congr)))
-		(theorem F lrnJoinedOuter ((M B Q class) (o e j set)) #"lrn_joined M B Q o e j /\ (pNat e /\ lrn_slot M B e u2 (lrn_at B o)) -> lrn_outer M B Q e j"
-			(open 'anl (list '(f i) `(mpbird (Lsyl lrnOuterPrC ,(snd 'anr)) (Lsyl lrn_outerMore (iand (iand (Lsyl anr anl) ,(fst (fst 'anr))) ,(snd (fst 'anr))))))))
+		(theorem F lrnJoinedOuter ((M B Q class) (o e j set)) #"(lrn_joined M B Q o e j /\ ~ lrn_slot M B o mz (Tb1 u2)) /\ (pNat e /\ lrn_slot M B e u2 (lrn_at B o)) -> lrn_outer M B Q e j"
+			(open (fst 'anl) (list '(f i) `(mpbird (Lsyl lrnOuterPrC ,(snd 'anr)) (Lsyl lrn_outerMore (iand
+				(iand (Lsyl anr anl) (Lsyl lrn_aroundOf (iand ,(fst (fst 'anr)) (Lsyl anr (Lsyl anl anl))))) ,(snd (fst 'anr))))))))
 		(theorem F lrnPartNone ((M B Q S E class)) #"(pNat S /\ pNat E) /\ ~ paLT E S -> lrn_part M B Q mz mz S E lm_nil"
 			(with-dummies (z1 d1 l1) `(orld (iand (iand ,refl ,refl) (iand ,refl Lid)))))
 		(theorem F lrnOpened ((M B Q K F class) (o e j set) (hk #"xSet K") (hf #"xSet F") (h #"lrn_opens K F lm_nil"))
-			#"lrn_joined M B Q o e j /\ ((pNat e /\ lrn_slot M B e u2 (lrn_at B o)) /\ (lrn_slot M B e mz K /\ lrn_slot M B e u1 mz)) -> lrn_top M B Q e mz (ms e) (pr F j)"
+			(flat #"(lrn_joined M B Q o e j /\ ~ lrn_slot M B o mz (Tb1 u2)) /\ ((pNat e /\ lrn_slot M B e u2 (lrn_at B o)) /\ (lrn_slot M B e mz K /\ lrn_slot M B e u1 mz)) ->
+				lrn_top M B Q e mz (ms e) (pr F j)")
 			(let* ((e '(Lsyl anl (Lsyl anl anr))) (next `(Lsyl pSuccNat ,e)))
 				`(Lsyl (lrnTopPut hk ,(num-set 0) ,(tset '(0 . 0)) hf) (iand
 					(iand ,(snd 'anr) (iand ,e (Lsyl lrnPartNone (iand (iand ,next ,next) (Lsyl ordIrrefl ,next)))))

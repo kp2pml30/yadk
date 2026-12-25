@@ -19,9 +19,9 @@
 				((lrn_slot N B O mz W /\ lrn_stays M N B O u1) /\ lrn_slot N B O u2 mz)"))
 
 		(define (pair a b) `(sylc xPairEq ,a ,b))
-		(define same '(same lrnSlotC lrnAtC lrnHeldC lrnHoldsC lrnSegC lrnOuterC))
+		(define same '(same lrnSlotC lrnAtC lrnAroundC lrnHoldsC lrnSegC lrnOuterC))
 		(define root-facts #"(pNat x /\ lrn_slot M B x mz (Tb0 (Tb1 u1))) /\ lrn_slot M B x u2 mz")
-		(define more-facts #"(pNat x /\ lrn_slot M B x u2 (lrn_at B o)) /\ lrn_held M B Q o x f")
+		(define more-facts #"(pNat x /\ lrn_slot M B x u2 (lrn_at B o)) /\ lrn_around M B Q o x f")
 
 		# -- A list turned round is what it says
 		(theorem F lrnOntoOut ((a d t set)) #"pr a (pr d t) e. sxuOf lrn_ontoRule -> lrn_onto a d t" 'sxuOfAt)
@@ -35,8 +35,9 @@
 			'(!! sxuInv z i u lrnOntoMono (Lsyl (!! lrnOntoMoreStep2 u) (anim1 (anim2 (bi1i lrnOntoAt))))))
 
 		# -- What is around a list that is not the text
+		(def F local lrnBetween ((M B Q O X K class)) wff #"lrn_joined M B Q O X K /\ ~ lrn_slot M B O mz (Tb1 u2)")
 		(def F local lrnInside ((M B Q X K class) (dummy o set)) wff
-			#"lrn_slot M B X mz (Tb0 (Tb1 u1)) \/ E. o (lrn_slot M B X u2 (lrn_at B o) /\ lrn_joined M B Q o X K)")
+			#"lrn_slot M B X mz (Tb0 (Tb1 u1)) \/ E. o (lrn_slot M B X u2 (lrn_at B o) /\ lrnBetween M B Q o X K)")
 		(theorem F lrnInsideC ((M B Q X K Y J class)) #"X = Y /\ K = J -> (lrnInside M B Q X K <-> lrnInside M B Q Y J)" (proof (by congr)))
 		(theorem F lrnInsideRoot ((M B Q class) (x set)) (str root-facts " -> lrnInside M B Q x mz") (with-dummies (o1) '(orld (Lsyl anr anl))))
 		(theorem F lrnJoinedPut ((M B Q class) (o x f k set)) #"lrn_held M B Q o x f /\ lrn_outer M B Q o k -> lrn_joined M B Q o x (pr f k)"
@@ -44,15 +45,15 @@
 				(mpbird (Lsyl lrnHeldC (iand ,refl (iand ,refl ,(at 2 1)))) ,(fst (up 2)))
 				(mpbird (Lsyl lrnOuterC (iand ,refl ,(at 2 2))) ,(snd (up 2))))
 				,(pair (sym (at 2 1)) (sym (at 2 2)))))))
-		(theorem F lrnJoinedC ((M B Q O X K P class)) #"O = P -> (lrn_joined M B Q O X K <-> lrn_joined M B Q P X K)" (proof (by congr)))
+		(theorem F lrnBetweenC ((M B Q O X K P class)) #"O = P -> (lrnBetween M B Q O X K <-> lrnBetween M B Q P X K)" (proof (by congr)))
 		(theorem F lrnInsideMore ((M B Q class) (x o f k set)) (str "(" more-facts #") /\ lrn_outer M B Q o k -> lrnInside M B Q x (pr f k)")
 			`(orrd (!! xPut o1 xSetS
 				(iand (mpbird (Lsyl lrnSlotC (iand ,refl (iand ,refl (iand ,refl (iand ,refl (Lsyl lrnAtC (iand ,refl anr))))))) ,(snd (fst (fst (up 1)))))
-					(mpbird (Lsyl lrnJoinedC anr) (Lsyl lrnJoinedPut (iand ,(snd (fst (up 1))) ,(snd (up 1)))))))))
+					(mpbird (Lsyl lrnBetweenC anr) (iand (Lsyl lrnJoinedPut (iand ,(fst (snd (fst (up 1)))) ,(snd (up 1)))) (Lsyl lrnAroundKind ,(snd (fst (up 1))))))))))
 		(theorem F lrnOuterOut ((M B Q class) (x k set)) #"pr x k e. sxuOf (lrn_outerRule M B Q) -> lrn_outer M B Q x k" 'sxuOfAt)
 		(theorem F lrnInsideStep ((M B Q class) (x k i z set) (bound u set))
 			#"(A. u (u es. i -> u ec. sxuOf (lrn_outerRule M B Q)) /\ lrn_outerEdge M B Q i z) /\ z = pr x k -> lrnInside M B Q x k"
-			`(:steps (by decide lrn_slot lrn_held lrn_outer lrnInside (through lrnOuterOut lrnInsideRoot lrnInsideMore) (same lrnInsideC ,@(cdr same)))))
+			`(:steps (by decide lrn_slot lrn_around lrn_outer lrnInside (through lrnOuterOut lrnInsideRoot lrnInsideMore) (same lrnInsideC ,@(cdr same)))))
 		(theorem F lrnInsideOf ((M B Q class) (x k set)) #"lrn_outer M B Q x k -> lrnInside M B Q x k"
 			'(!! sxuInv z i u lrnOuterMono (Lsyl (!! lrnInsideStep u) (anim1 (anim2 (bi1i lrnOuterAt))))))
 		(theorem F lrnLessSelf ((Q class)) #"lrn_less Q Q" '(ax_mp tru (!! iald z1 (exp anr))))
@@ -63,14 +64,23 @@
 						(Lsyl lrn_outerStays (iand ,(snd (fst 'anr)) (iand (Lsyl lrnFixedBelow (iand anlr ,(snd held))) (La1i lrnLessSelf)))))
 						,(snd 'anr)))))))
 
+		(theorem F lrnKindStays ((M N B Q K class) (p o set)) #"(lrn_joined M B Q p o K /\ lrn_kept M N B mz o o) /\ ~ lrn_slot M B p mz (Tb1 u2) -> ~ lrn_slot N B p mz (Tb1 u2)"
+			(open (fst 'anl) (list '(f j)
+				(let ((ends `(Lsyl anr (Lsyl (!! lrnHeldStays k1 v1 a1) (iand ,(fst (fst 'anr)) (iand ,(down (snd 'anl)) (La1i lrnLessSelf)))))))
+					(open (fst (fst 'anr)) (list '(k v a)
+						`(mtand ,(downs 2 'anr) (mpbid (Lsyl lrnSlotC (iand ,refl (iand ,refl (iand ,refl (iand ,refl
+								(Lsyl lrnSlotOne (iand (Lsyl (lrnBelowSlot ,(field 0)) (iand (iand ,(downs 3 (snd 'anl)) (iand ,(downs 2 (fst ends)) ,(downs 2 (snd (snd ends))))) ,(down (fst (fst 'anr))))) anr)))))))
+							,(down (fst (fst 'anr)))))))))))
+
 		# -- The datum of the list O, whose kind is W now
-		(def F local lrnGiven ((M N B Q O E D K class) (dummy p set)) wff #"E. p (lrn_slot M B O u2 (lrn_at B p) /\ lrn_given N B Q p O E D K)")
+		(def F lrn_gets ((M B Q O X E D K class)) wff #"lrn_given M B Q O X E D K /\ ~ lrn_slot M B O mz (Tb1 u2)")
+		(def F local lrnGiven ((M N B Q O E D K class) (dummy p set)) wff #"E. p (lrn_slot M B O u2 (lrn_at B p) /\ lrn_gets N B Q p O E D K)")
 		(theorem F lrnPutGiven ((M N B Q D class) (o e j set))
 			#"((lrn_outer M B Q o j /\ ~ lrn_slot M B o mz (Tb0 (Tb1 u1))) /\ (lrn_kept M N B mz o o /\ lrn_slot N B o u2 mz)) /\ lrn_is N B Q o e D -> lrnGiven M N B Q o e D j"
 			(open `(Lmpd (Lsyl lrnInsideOf ,(fst (fst 'anl))) (eord (Lsyl absurd ,(snd (fst 'anl))) (La1i Lid))) (list '(p)
-				(ex '(p) `(iand ,(fst 'anr) (iand
-					(Lsyl lrnJoinedStays (iand ,(snd 'anr) ,(fst (snd (fst 'anl)))))
-					(iand anlr ,(snd (snd (fst 'anl))))))))))
+				(let ((joined `(iand ,(fst (snd 'anr)) ,(fst (snd (fst 'anl))))))
+					(ex '(p) `(iand ,(fst 'anr) (iand (iand (Lsyl lrnJoinedStays ,joined) (iand anlr ,(snd (snd (fst 'anl)))))
+						(Lsyl lrnKindStays (iand ,joined ,(snd (snd 'anr)))))))))))
 		(theorem F lrnShutGiven ((M N B Q W D class) (o e j set))
 			#"((lrn_outer M B Q o j /\ ~ lrn_slot M B o mz (Tb0 (Tb1 u1))) /\ lrn_shuts M N B o e W) /\ lrn_is N B Q o e D -> lrnGiven M N B Q o e D j"
 			`(Lsyl lrnPutGiven (iand (iand ,(fst 'anl) (iand ,(fst (fst (snd 'anl))) ,(snd (snd (snd 'anl))))) anr)))

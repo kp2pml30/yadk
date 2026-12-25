@@ -57,7 +57,6 @@
 			(open 'anr
 				(list '(s) `(Lsyl (lrnPlainPoint ,(tset '(2 (8 . s) 0 . 0))) (iand ,(fst (up 1)) ,(fst 'anr))))
 				(list '(s a b c) `(Lsyl (lrnPlainPoint ,(tset '(2 (8 . c) 2 (8 . b) 2 (8 . a) 2 (8 . s) 0 . 0))) (iand ,(fst (up 1)) ,(fst 'anr))))))
-		(theorem F lrnNotOf ((p q wff) (X class) (h #"p /\ q -> ~ X = X")) #"p -> ~ q" (cases* '(La1i em) `(sylc absurd h ,refl) 'anr))
 		(theorem F pub lrn_plainNames ((l set)) #"lrn_plain l -> (~ l = lrn_true /\ ~ l = lrn_false) /\ ~ lr_pointed l"
 			`(iand (iand (lrnNotOf (lrnPlainHash ,(num-set 116))) (lrnNotOf (lrnPlainHash ,(num-set 102)))) (lrnNotOf lrnPlainPointed)))
 

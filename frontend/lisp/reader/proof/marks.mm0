@@ -5,7 +5,7 @@ theorem lrn_topStays (M N B Q R: class) (o l e k: set): $ (lrn_top M B Q o l e k
 theorem lrn_topRoot (M B Q: class): $ (lrn_slot M B mz mz (Tb0 (Tb1 u1)) /\ lrn_slot M B mz u1 mz) /\ lrn_slot M B mz u2 mz ->
   lrn_top M B Q mz mz u1 (pr (lr_open u1 lm_nil) mz) $;
 --| A ' opens a list with the symbol `quote` in it
-theorem lrn_opensMark (M B Q: class) (o e z g j: set): $ (lrn_joined M B Q o e j /\ ((pNat e /\ lrn_slot M B e u2 (lrn_at B o)) /\
+theorem lrn_opensMark (M B Q: class) (o e z g j: set): $ ((lrn_joined M B Q o e j /\ ~ lrn_slot M B o mz (Tb1 u2)) /\ ((pNat e /\ lrn_slot M B e u2 (lrn_at B o)) /\
   (lrn_slot M B e mz u8 /\ lrn_slot M B e u1 (lrn_at B z)))) /\ ((lrn_is M B Q z g lr_quote /\ lrn_slot M B z u2 mz) /\ ~ paLT z (ms e)) ->
   lrn_top M B Q e (lrn_at B z) g (pr (lr_mark lr_quote) j) $;
 --| At the end of the text the list `O` is all that is open, and its nodes, from the pointer `V` on, are the list `D` that the machine gives

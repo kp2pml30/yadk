@@ -63,13 +63,13 @@
 					(iand (mpbird (Lsyl lrnNatC anr) (La1i ,(nat 0))) (mpbird (Lsyl lrnSlotC (iand ,refl (iand ,refl (iand anr (iand ,refl ,refl))))) ,(fst (fst (up 1)))))
 					(mpbird (Lsyl lrnSlotC (iand ,refl (iand ,refl (iand anr (iand ,refl ,refl))))) ,(snd (up 1)))))))))))))
 		(define ends #"(pNat B /\ ~ B = mz) /\ lrn_slot M B x u2 mz")
-		(theorem F lrnEndNo ((M B Q class) (x o f k set)) (str "(" ends #") /\ (lrn_slot M B x u2 (lrn_at B o) /\ lrn_held M B Q o x f) -> k = mz")
-			(open (snd 'anr) (list '(c v a) `(sylc absurd
+		(theorem F lrnEndNo ((M B Q class) (x o f k set)) (str "(" ends #") /\ (lrn_slot M B x u2 (lrn_at B o) /\ lrn_around M B Q o x f) -> k = mz")
+			(open (fst (snd 'anr)) (list '(c v a) `(sylc absurd
 				(Lsyl lrnAtNot0 (iand ,(fst (fst 'anl)) ,(fst (fst (snd 'anr)))))
 				(Lsyl lrnSlotOne (iand ,(fst (down 'anr)) ,(snd (fst 'anl))))))))
 		(theorem F lrnEndStep ((M B Q class) (x k i z set) (bound u set))
 			(str #"((A. u (u es. i -> u ec. sxuOf (lrn_outerRule M B Q)) /\ lrn_outerEdge M B Q i z) /\ z = pr x k) /\ (" ends ") -> k = mz")
-			'(:steps (by decide lrn_slot lrn_held lrn_at (through lrnEndNo) (same lrnSlotC lrnAtC lrnHeldC))))
+			'(:steps (by decide lrn_slot lrn_around lrn_at (through lrnEndNo) (same lrnSlotC lrnAtC lrnAroundC))))
 		(theorem F lrn_outerEnd ((M B Q class) (x k set)) (str "lrn_outer M B Q x k /\\ (" ends ") -> k = mz")
 			'(imp (!! sxuInv z i u lrnOuterMono (exp (Lsyl (!! lrnEndStep u) (anim1 (anim1 (anim2 (bi1i lrnOuterAt)))))))))
 
@@ -82,7 +82,7 @@
 					(iand ,is ,(snd (fst (up 2)))))))))))
 		(theorem F lrnOpensQuote () #"lrn_opens u8 (lr_mark lr_quote) (lm_pair lr_quote lm_nil)" (with-dummies (d1 l1) `(ax_mp tru (orrd (orrd (iand ,refl (iand ,refl ,refl)))))))
 		(theorem F pub lrn_opensMark ((M B Q class) (o e z g j set))
-			(flat #"(lrn_joined M B Q o e j /\ ((pNat e /\ lrn_slot M B e u2 (lrn_at B o)) /\ (lrn_slot M B e mz u8 /\ lrn_slot M B e u1 (lrn_at B z)))) /\
+			(flat #"((lrn_joined M B Q o e j /\ ~ lrn_slot M B o mz (Tb1 u2)) /\ ((pNat e /\ lrn_slot M B e u2 (lrn_at B o)) /\ (lrn_slot M B e mz u8 /\ lrn_slot M B e u1 (lrn_at B z)))) /\
 				((lrn_is M B Q z g lr_quote /\ lrn_slot M B z u2 mz) /\ ~ paLT z (ms e)) -> lrn_top M B Q e (lrn_at B z) g (pr (lr_mark lr_quote) j)")
 			(let ((e (fst (fst (snd 'anl)))))
 				`(Lsyl (lrnTopPut ,(num-set 8) lqaAddSet ,(tset `(2 ,quote-parts 0 . 0)) (xSetP ,(num-set 3) ,quote-set)) (iand

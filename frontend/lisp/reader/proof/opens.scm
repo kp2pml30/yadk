@@ -24,25 +24,28 @@
 		(def F lrn_held ((M B Q O X F class) (dummy k v a set)) wff
 			(flat #"E. k E. v E. a ((lrn_slot M B O mz k /\ lrn_slot M B O u1 v) /\
 				((pNat O /\ lrn_seg M B Q v (lrn_at B X) (ms O) X a) /\ lrn_holds k F a))"))
+		(def F lrn_deep ((F class) (dummy a set)) wff #"~ E. a F = lr_open lt_c8 a")
+		(def F lrn_around ((M B Q O X F class)) wff #"lrn_held M B Q O X F /\ lrn_deep F")
 		(def F lrn_outerEdge ((M B Q class) (i y set) (dummy x o f k set)) wff
 			(flat #"E. x (((pNat x /\ lrn_slot M B x mz (Tb0 (Tb1 u1))) /\ lrn_slot M B x u2 mz) /\ y = pr x mz) \/
-				E. x E. o E. f E. k (((pNat x /\ lrn_slot M B x u2 (lrn_at B o)) /\ (lrn_held M B Q o x f /\ pr o k e. i)) /\ y = pr x (pr f k))"))
+				E. x E. o E. f E. k (((pNat x /\ lrn_slot M B x u2 (lrn_at B o)) /\ (lrn_around M B Q o x f /\ pr o k e. i)) /\ y = pr x (pr f k))"))
 		(def F lrn_outerRule ((M B Q class) (dummy i y set)) class #"relationClass i y (lrn_outerEdge M B Q i y)")
 		(def F lrn_outer ((M B Q X K class)) wff #"sx_ind (lrn_outerRule M B Q) (pr X K)")
 		(theorem F lrnHoldsC ((K F A J G C class)) #"K = J /\ (F = G /\ A = C) -> (lrn_holds K F A <-> lrn_holds J G C)" (proof (by congr)))
 		(theorem F lrnHeldC ((M B Q O X F P Y G class)) #"O = P /\ (X = Y /\ F = G) -> (lrn_held M B Q O X F <-> lrn_held M B Q P Y G)" (proof (by congr)))
+		(theorem F lrnAroundC ((M B Q O X F P Y G class)) #"O = P /\ (X = Y /\ F = G) -> (lrn_around M B Q O X F <-> lrn_around M B Q P Y G)" (proof (by congr)))
 		(theorem F lrnOuterEdgeC ((M B Q class) (i y j x set)) #"i = j /\ y = x -> (lrn_outerEdge M B Q i y <-> lrn_outerEdge M B Q j x)" (proof (by congr)))
 		(theorem F lrnOuterAt ((M B Q class) (i y set)) #"iterEdge i y (lrn_outerRule M B Q) <-> lrn_outerEdge M B Q i y"
 			`(!! relationAt i1 y1 @ exp @ Lsyl lrnOuterEdgeC (iand ,(eqs 'anl) ,(eqs 'anr))))
 		(theorem F lrnOuterC ((M B Q X K Y J class)) #"X = Y /\ K = J -> (lrn_outer M B Q X K <-> lrn_outer M B Q Y J)" (proof (by congr)))
-		(define same '(same lrnSlotC lrnAtC lrnHeldC lrnHoldsC lrnSegC lrnOuterC))
-		(define (decided . more) `(:steps (by decide lrn_slot lrn_held ,@more ,same)))
+		(define same '(same lrnSlotC lrnAtC lrnAroundC lrnHoldsC lrnSegC lrnOuterC))
+		(define (decided . more) `(:steps (by decide lrn_slot lrn_around ,@more ,same)))
 		(theorem F lrnOuterGrows ((M B Q class) (r s y set) (bound z set)) #"A. z (z es. r -> z ec. s) /\ lrn_outerEdge M B Q r y -> lrn_outerEdge M B Q s y" (decided))
 		(theorem F lrnOuterMono ((M B Q class)) #"sx_mono (lrn_outerRule M B Q)" (grows 'lrnOuterAt 'lrnOuterGrows))
 		(define root-facts #"(pNat x /\ lrn_slot M B x mz (Tb0 (Tb1 u1))) /\ lrn_slot M B x u2 mz")
 		(theorem F lrnOuterRootStep ((M B Q class) (x y i set)) (str "(" root-facts #") /\ y = pr x mz -> lrn_outerEdge M B Q i y") (decided))
 		(theorem F pub lrn_outerRoot ((M B Q class) (x set)) (str root-facts " -> lrn_outer M B Q x mz") (close-0 'lrnOuterAt 'lrnOuterRootStep '(x . 0)))
-		(define more-facts #"(pNat x /\ lrn_slot M B x u2 (lrn_at B o)) /\ lrn_held M B Q o x f")
+		(define more-facts #"(pNat x /\ lrn_slot M B x u2 (lrn_at B o)) /\ lrn_around M B Q o x f")
 		(theorem F lrnOuterMoreStep ((M B Q class) (x o f k u z y i set))
 			(str "(((((" more-facts #") /\ u = pr o k) /\ z = pr o k) /\ y = pr x (pr f k)) /\ u es. i) /\ z es. i -> lrn_outerEdge M B Q i y") (decided))
 		(theorem F pub lrn_outerMore ((M B Q class) (x o f k set)) (str "(" more-facts #") /\ lrn_outer M B Q o k -> lrn_outer M B Q x (pr f k)")
@@ -105,9 +108,9 @@
 			`(exp (Lsyl lrn_outerRoot (iand (iand ,(fst (fst 'anl)) (Lmpd ,(snd (fst 'anl)) ,(snd (snd (fst 'anr)))))
 				(Lsyl lrnStays (iand ,(fst (snd (fst 'anr))) ,(snd 'anl)))))))
 		(theorem F lrnKeepOuter ((M N B Q R class) (x o f k set)) (str "(" more-facts #") /\ lrnOuterKeep M N B Q R o k -> lrnOuterKeep M N B Q R x (pr f k)")
-			(let ((held `(Lsyl (!! lrnHeldStays k1 v1 a1) (iand ,(snd (fst 'anl)) (iand ,(fst (fst 'anr)) ,(snd 'anr))))) (slot (fst (fst 'anl))))
+			(let ((held `(Lsyl (!! lrnHeldStays k1 v1 a1) (iand ,(fst (snd (fst 'anl))) (iand ,(fst (fst 'anr)) ,(snd 'anr))))) (slot (fst (fst 'anl))))
 				`(exp (Lsyl lrn_outerMore (iand
-					(iand (iand ,(fst slot) (Lsyl lrnStays (iand ,(fst (snd (fst 'anr))) ,(snd slot)))) ,(fst held))
+					(iand (iand ,(fst slot) (Lsyl lrnStays (iand ,(fst (snd (fst 'anr))) ,(snd slot)))) (iand ,(fst held) ,(snd (snd (fst 'anl)))))
 					(Lmpd (iand (Lsyl lrnFixedBelow (iand ,(fst (fst 'anr)) ,(snd held))) ,(snd 'anr)) ,(snd 'anl)))))))
 		(def F local lrnOuterIf ((M N B Q R Y X K class)) wff #"Y = pr X K -> lrnOuterKeep M N B Q R X K")
 		(def F local lrnOutersOf ((M N B Q R Y class) (dummy x k set)) wff #"A. x A. k lrnOuterIf M N B Q R Y x k")
@@ -120,9 +123,26 @@
 			`(!! opsUse y1 (La1i ,(tset '(x . k))) (Lmpd anr (Lsyl lrnOutersAll (Lsyl (bi1i lrnOutersAt) (Lsyl sx_elAt (mpbird (Lsyl lnInC (iand anr ,refl)) anl)))))))
 		(theorem F lrnOuterStep ((M N B Q R class) (i y x k set) (bound z set))
 			#"(A. z (z es. i -> z ec. lrnOuters M N B Q R) /\ lrn_outerEdge M B Q i y) /\ y = pr x k -> lrnOuterKeep M N B Q R x k"
-			`(:steps (by decide lrn_slot lrn_held lrnOuterKeep (through lrnOutersUse lrnKeepRoot lrnKeepOuter) (same lrnOuterKeepC ,@(cdr same)))))
+			`(:steps (by decide lrn_slot lrn_around lrnOuterKeep (through lrnOutersUse lrnKeepRoot lrnKeepOuter) (same lrnOuterKeepC ,@(cdr same)))))
 		(theorem F lrnOutersAny ((M N B Q R X class)) #"sx_ind (lrn_outerRule M B Q) X -> X e. lrnOuters M N B Q R"
 			`(!! sx_indInd2 i y z (exp (Lsyl (bi2i lrnOutersAt) (Lsyl (!! iald x1 (!! iald k1 (exp (!! lrnOuterStep z)))) (anim2 (bi1i lrnOuterAt)))))))
 		(theorem F pub lrn_outerStays ((M N B Q R class) (x k set)) #"lrn_outer M B Q x k /\ (lrn_fixed M N B x /\ lrn_less Q R) -> lrn_outer N B R x k"
 			'(Lmpd anr (Lsyl lrnOutersUse (Lsyl lrnOutersAny anl))))
+
+		# -- What is around an open list is no list of octets
+		(theorem F lrnNotOf ((p q wff) (X class) (h #"p /\ q -> ~ X = X")) #"p -> ~ q" (cases* '(La1i em) `(sylc absurd h ,refl) 'anr))
+		(theorem F lrnHoldsNot5 ((k f a b set)) #"(lrn_holds k f a /\ ~ k = Tb1 u2) /\ f = lr_open lt_c8 b -> ~ b = b" '(:steps (by decide lrn_some lrn_each)))
+		(def F local lrnOfOctets ((F class) (dummy b set)) wff #"E. b F = lr_open lt_c8 b")
+		(theorem F lrnHoldsNone ((k f a set)) #"(lrn_holds k f a /\ ~ k = Tb1 u2) /\ lrnOfOctets f -> ~ f = f" (open 'anr (list '(b) `(sylc absurd (Lsyl lrnHoldsNot5 (iand ,(fst (up 1)) anr)) ,refl))))
+		(theorem F lrnHoldsDeep ((k f a set)) #"lrn_holds k f a /\ ~ k = Tb1 u2 -> lrn_deep f" (with-dummies (b1) '(lrnNotOf lrnHoldsNone)))
+		(theorem F pub lrn_aroundOf ((M B Q class) (o x f set)) #"lrn_held M B Q o x f /\ ~ lrn_slot M B o mz (Tb1 u2) -> lrn_around M B Q o x f"
+			`(iand anl ,(open 'anl (list '(k v a)
+				`(Lsyl lrnHoldsDeep (iand ,(snd (snd 'anr))
+					(mtand ,(down 'anr) (mpbid (Lsyl lrnSlotC (iand ,refl (iand ,refl (iand ,refl (iand ,refl anr))))) ,(down (fst (fst 'anr)))))))))))
+		(theorem F lrnHeldOctets ((f a set)) #"lrn_holds (Tb1 u2) f a -> f = lr_open lt_c8 a" '(:steps (by decide lrn_some lrn_each)))
+		(theorem F lrnHoldsIsC ((K J F A class)) #"K = J -> (lrn_holds K F A <-> lrn_holds J F A)" (proof (by congr)))
+		(theorem F lrnAroundKind ((M B Q class) (o x f set)) #"lrn_around M B Q o x f -> ~ lrn_slot M B o mz (Tb1 u2)"
+			(open 'anl (list '(k v a)
+				`(mtand ,(down 'anr) (!! xPut a1 xSetS ,(tr `(Lsyl lrnHeldOctets (mpbid (Lsyl lrnHoldsIsC (Lsyl lrnSlotOne (iand ,(downs 2 (fst (fst 'anr))) ,(down 'anr)))) ,(downs 2 (snd (snd 'anr)))))
+					`(sylc xPairEq ,refl (sylc xPairEq ,refl ,(sym 'anr)))))))))
 ))
