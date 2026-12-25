@@ -10,7 +10,7 @@
 		(backend wasm proof tac)
 		(prefix (only (backend wasm proof only) F) backend/wasm/proof/only:)
 		(prefix (only (logic word arith unique) F) logic/word/arith/unique:))
-	(export F)
+	(export F evaluated compared no-trap only-zero dis-n with-names)
 	(begin
 		(define F (unit "backend/wasm/proof/nums"))
 		(import-unit F backend/wasm/proof/only:F)
@@ -103,7 +103,8 @@
 			#"O = w32_relop T N -> w32_numResult O V c k z -> c = u2 /\ E. x E. y ((w32_numAt V mz N y /\ w32_numAt V u1 N x) /\ (k = u20 /\ w32_evalRel T N x y z))"
 			(two-of g-rel 'congr_w32_evalRel (λ (w p) p)))
 
-		# What the evaluation says for the op tag T: OWN is the proof for its case. The case of a shift keeps the facts of the count
+		# What the evaluation says for the op tag T: OWN is the proof for its case. The case of a shift keeps the facts of the count, and
+		# for a division with signs or an op of bits OWN gets all that is said of these, at 'anr
 		(define (own-case t own) (λ (p s) (if (equal? s t) own `(sylc absurd (La1i ,(tag-ne t s)) ,p))))
 		(define t-add 'mz) (define t-sub 'u1) (define t-shl '(Tb0 (ms u4))) (define t-shr '(Tb0 (Tb0 (ms u2))))
 		(define t-eq 'mz) (define t-ltu '(ms u2))
@@ -111,8 +112,10 @@
 		(define (evaluated t own)
 			(let ((is (own-case t own)))
 				(named (alone (into 'anr `(Lsyl ,(alts (is first t-add) (is first t-sub) (is first 'u2) (is first 'u4) (is first '(Tb0 (ms u2)))
-					(ex '(a1 b1 v1) (into rest (alts (is (item 'anr 0 3) '(ms u2)) (is (item 'anr 0 3) '(ms u4)))))
-					(into first (alts (is 'anr '(Tb1 (ms u2))) (is 'anr 'u8) (is 'anr '(ms u8))))
+					(if (member t '((ms u2) (ms u4))) own
+						(ex '(a1 b1 v1) (into rest (alts (is (item 'anr 0 3) '(ms u2)) (is (item 'anr 0 3) '(ms u4))))))
+					(if (member t '((Tb1 (ms u2)) u8 (ms u8))) own
+						(into first (alts (is 'anr '(Tb1 (ms u2))) (is 'anr 'u8) (is 'anr '(ms u8)))))
 					(ex '(k1 h1) `(Lsyl ,(alts (is first t-shl) (is first t-shr) (is first '(Tb1 (ms u4))) (is first '(Tb1 (Tb0 (ms u2)))) (is first '(Tb0 (Tb1 (ms u2)))))
 						(iand (iand anl ,first) ,rest)))) (iand anl ,rest)))))))
 		(define (compared t own)
@@ -187,14 +190,15 @@
 				(mpbid (Lsyl congr_bwd_num ,(eqs (is-ins 'anlr 'anr) same same 'anlr 'anr))
 					(Lsyl bwd_numConstS (iand (mpbird (Lsyl bwd_widthEq anlr) ,(pth 'anl 'anl 'anl)) (mpbird (Lsyl xBits (iand anlr anr)) ,(pth 'anl 'anl 'anr))))))))
 		(def F bwd_two ((V X Y class)) wff #"w32_vec V /\ (w32_numAt V mz u40 Y /\ w32_numAt V u1 u40 X)")
-		# binop and relop: WHERE the disjunct of the group is, WIDE the widths of the result
+		(def F bwd_twoAt ((M V X Y class)) wff #"w32_vec V /\ (w32_numAt V mz M Y /\ w32_numAt V u1 M X)")
+		# binop and relop at the width M: WHERE the disjunct of the group is, WIDE the widths of the result
 		(define (two-operands group inv eval wide where wide-is no-trap)
-			(lets ((s `(xSetP t ,N40)) (up4 (λ (p) `(Lsyl ,p ,(up 4))))
-					(inv `(sylc (!! ,inv x y t ,N40) ,same anr))
+			(lets ((s '(xSetP t m)) (up4 (λ (p) `(Lsyl ,p ,(up 4))))
+					(inv `(sylc (!! ,inv x y t m) ,same anr))
 					(eq (λ (n) `(Lsyl anr (Lsyl bwd_numAtOne (iand (Lsyl ,(pth 'two 'anl) ,(pth 'anl 'anl)) (iand ,(pth 'anr 'anl n) (Lsyl ,(pth 'two 'anr n) ,(pth 'anl 'anl)))))))))
 				(num-of (fam group s) (set-of 'u2)
 					`(iand (iand (La1i ,wide) b) (orrd (iand ,same
-						(!! xPut n ,N40 (!! bwd_putD x (Lsyl ,(nat-at (pth 'two 'anr 'anr)) ,(up 1)) (!! bwd_putD y (Lsyl ,(nat-at (pth 'two 'anr 'anl)) ,(up 2)) (!! xPut o t (iand
+						(!! xPut n m (!! bwd_putD x (Lsyl ,(nat-at (pth 'two 'anr 'anr)) ,(up 1)) (!! bwd_putD y (Lsyl ,(nat-at (pth 'two 'anr 'anl)) ,(up 2)) (!! xPut o t (iand
 							(iand (mpbird (Lsyl congr_w32_numAt ,(eqs same same (at 4 1) (at 4 3))) ,(up4 (pth 'two 'anr 'anl)))
 								(mpbird (Lsyl congr_w32_numAt ,(eqs same same (at 4 1) (at 4 2))) ,(up4 (pth 'two 'anr 'anr))))
 							(,where (iand (opsSym ,(is-ins (at 4 4) (at 4 1))) (iand ,wide-is
@@ -206,18 +210,29 @@
 								(mpbid (Lsyl ,eval ,(eqs same same (eq 'anr) (eq 'anl) same)) ,(pth 'anr 'anr 'anr))))))))
 						(iand (iand anl ,(pth 'anr 'anl 'anr)) ,inv))
 					(no-trap s))))
+		(theorem F bwd_numBinAt ((G wff) (T M A B Y W class) (bound c z o n x y set) (t #"xSet T") (m #"xSet M") (wide #"w32_width M")
+				(nt #"G /\ (w32_numAt A mz n y /\ w32_numAt A u1 n x) -> ~ w32_intTrap T n x y")
+				(two #"G -> bwd_twoAt M A B Y") (b #"G -> yb_bits M W") (ev #"G -> w32_evalBinary T M B Y W")
+				(un #"G /\ (yb_bits M z /\ w32_evalBinary T M B Y z) -> z = W"))
+			#"G -> bwd_num (w32_binop T M) A u2 M W"
+			(named (two-operands g-bin 'bwd_invBin 'congr_w32_evalBinary 'wide 'orld `(opsSym ,(at 4 1)) (λ (s)
+				`(mpbird (noteqd (Lsyl congr_w32_intTrap ,(eqs `(opsSym (Lsyl anl (xInjD t m ,V ,V ,(payload same g-bin s first (pS V V))))) same same same))) (Lsyl nt (iand anl ,rest)))))))
+		(theorem F bwd_numRelAt ((G wff) (T M A B Y W class) (bound c z o n x y set) (t #"xSet T") (m #"xSet M")
+				(two #"G -> bwd_twoAt M A B Y") (b #"G -> yb_bits u20 W") (ev #"G -> w32_evalRel T M B Y W")
+				(un #"G /\ (yb_bits u20 z /\ w32_evalRel T M B Y z) -> z = W"))
+			#"G -> bwd_num (w32_relop T M) A u2 u20 W"
+			(named (two-operands g-rel 'bwd_invRel 'congr_w32_evalRel '(orl mEqId) 'orrd same (λ (s) (none g-rel s)))))
 		(theorem F bwd_numBin ((G wff) (T A B Y W class) (bound c z o n x y set) (t #"xSet T")
 				(nt #"G /\ (w32_numAt A mz n y /\ w32_numAt A u1 n x) -> ~ w32_intTrap T n x y")
 				(two #"G -> bwd_two A B Y") (b #"G -> yb_bits u40 W") (ev #"G -> w32_evalBinary T u40 B Y W")
 				(un #"G /\ (yb_bits u40 z /\ w32_evalBinary T u40 B Y z) -> z = W"))
 			#"G -> bwd_num (w32_binop T u40) A u2 u40 W"
-			(named (two-operands g-bin 'bwd_invBin 'congr_w32_evalBinary '(orr mEqId) 'orld `(opsSym ,(at 4 1)) (λ (s)
-				`(mpbird (noteqd (Lsyl congr_w32_intTrap ,(eqs `(opsSym (Lsyl anl (xInjD t ,N40 ,V ,V ,(payload same g-bin s first (pS V V))))) same same same))) (Lsyl nt (iand anl ,rest)))))))
+			`(!! bwd_numBinAt c z o n x y t ,N40 (orr mEqId) nt two b ev un))
 		(theorem F bwd_numRel ((G wff) (T A B Y W class) (bound c z o n x y set) (t #"xSet T")
 				(two #"G -> bwd_two A B Y") (b #"G -> yb_bits u20 W") (ev #"G -> w32_evalRel T u40 B Y W")
 				(un #"G /\ (yb_bits u20 z /\ w32_evalRel T u40 B Y z) -> z = W"))
 			#"G -> bwd_num (w32_relop T u40) A u2 u20 W"
-			(named (two-operands g-rel 'bwd_invRel 'congr_w32_evalRel '(orl mEqId) 'orrd same (λ (s) (none g-rel s)))))
+			`(!! bwd_numRelAt c z o n x y t ,N40 two b ev un))
 
 		# The ops, from the equations with the result `Z`
 		(define dis-n (λ (k p) (fold (λ (p _) `(orld ,p)) p (iota 0 1 k))))
@@ -255,7 +270,7 @@
 		(theorem F bwd_countIs ((Y K class)) #"(pNat Y /\ paLT Y u40) /\ (pNat K /\ paRem Y u40 K) -> K = Y"
 			(curried 'word_remUnique '(La1i bwd_nat40) first (pth 'anl 'anl) rest
 				(curried 'word_remSmall '(La1i bwd_nat40) (pth 'anl 'anl) (pth 'anl 'anr))))
-		(theorem F bwd_countRest ((Y class) (bound h set)) #"pNat Y /\ paLT Y u40 -> E. h (pNat h /\ pAdd Y h = u40)"
+		(theorem F bwd_countRest ((M Y class) (bound h set)) #"pNat Y /\ paLT Y M -> E. h (pNat h /\ pAdd Y h = M)"
 			`(!! opsUse d anr (!! bwd_putD h (Lsyl ws_natSet (Lsyl pSuccNat (Lsyl indNatCv ,first)))
 				(iand (mpbird (Lsyl bNatCong anr) (Lsyl (Lsyl pSuccNat (Lsyl indNatCv ,first)) anl))
 					(mEqTrd (sylc pAddEq ,same anr)(Lsyl (mEqTrd (DaddS2 ,(pth 'anl 'anl) (Lsyl indNatCv ,first))
