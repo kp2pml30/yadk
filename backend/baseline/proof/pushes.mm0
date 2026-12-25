@@ -3,8 +3,8 @@ import "shapes.mm0";
 theorem blr_headAt (M T P I N Ax Bx Cx Dx V E: class)
   (hI: $ xSet I $) (hN: $ xSet N $) (hX: $ xSet Ax $) (hY: $ xSet Bx $) (hZ: $ xSet Cx $) (hW: $ xSet Dx $) (hV: $ xSet V $):
   $ pNat P /\ blt_head M T P (blt_put I N Ax Bx Cx Dx V) E -> blr_puts M P I N E Ax Bx Cx Dx V $;
---| The sets of a higher rank don't depend on what a push writes, which keeps all that `Eh` wants
-def blr_quiet (A Ev Eh Lo: class) (.m .n .y: set): wff = $ A. m A. n A. y (blm_same (blr_pushes A) m n ->
+--| The sets of a higher rank don't depend on what the loop, a push or a row of rank 0 writes, which keeps all that `Eh` wants
+def blr_quiet (A B C S Nb Ev Eh Lo: class) (.m .n .y: set): wff = $ A. m A. n A. y ((blm_same (blr_walks A B C S) m n /\ blr_blocks m n A Nb) ->
   ((pr m y e. Ev -> (pr n y e. Ev /\ pr y (pr m n) e. Eh)) /\ (pr m y e. Lo -> pr n y e. Lo))) $;
 --| The item `F` may be at each place of the stack
 def blr_mayPush (A Dp F: class) (.p: set): wff =
@@ -19,7 +19,7 @@ def blr_gives (M A Bl Oi Ni Ax Bx Cx Dx Vx Kt P L R N: class) (b: set) (.p .m: s
 theorem blr_liftOne (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Rn Kt Bl Oi Ni Ax Bx Cx Dx Vx P L R N: class) (b: set) (hM: $ xSet M $)
   (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $) (hT: $ xSet Is $) (hE: $ xSet Y $)
   (hI: $ xSet Oi $) (hN: $ xSet Ni $) (hX: $ xSet Ax $) (hY: $ xSet Bx $) (hU: $ xSet Cx $) (hW: $ xSet Dx $) (hV: $ xSet Vx $):
-  $ (blr_quiet A Ev Eh Lo /\ blr_mayPush A Dp (blt_put Oi Ni Ax Bx Cx Dx Vx)) /\
+  $ (blr_quiet A B C S Nb Ev Eh Lo /\ blr_mayPush A Dp (blt_put Oi Ni Ax Bx Cx Dx Vx)) /\
       ((blm_ready P L M A N /\ blr_high M A S Fi E X) -> blr_gives M A Bl Oi Ni Ax Bx Cx Dx Vx Kt P L R N b) ->
     blr_lift J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y
       (pr (blt_with (blt_put Oi Ni Ax Bx Cx Dx Vx) mz mz) Is) Y Rn Kt mz Bl P L R N b $;

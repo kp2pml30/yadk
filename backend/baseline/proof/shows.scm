@@ -55,6 +55,8 @@
 			(i = blc_op_store /\ (blt_isSize n /\ G = sx_bStore y m x) \/ i = blt_opForget /\ G = sx_bForget y x))"))
 		(def F blt_branch ((F X class) (dummy n a c d v set)) wff #"blt_isName X /\ E. n E. a E. c E. d E. v F = blt_put blc_op_branch n a (natv X) c d v")
 		(def F blt_starts ((F B class) (dummy n a c d v set)) wff "E. n E. a E. c E. d E. v F = blt_put blc_op_block n a B c d v")
+		(def F blt_opens ((F class) (dummy i r x set)) wff
+			(flat #"E. i E. r E. x (F = pr (pr i r) x /\ (i = blc_op_block \/ (i = blc_any_block \/ (i = blc_op_start \/ (~ paLT i blc_op_program /\ ~ paLT blc_op_rest i)))))"))
 		(def F blt_names ((E X S class) (dummy b x c set)) wff (flat #"(sx_isList sxt_Nat S /\ natv (list_len S) = E) /\
 			A. b A. x A. c (S = list_append b (sx_Cons x c) -> pr (natv (list_len b)) (natv x) e. X /\ blt_isName x)"))
 		(def F blt_end ((F E X T class) (dummy i n a b c d v m s set)) wff
@@ -96,7 +98,7 @@
 					((blt_let d f n o w /\ blt_branch z n) /\ ~ bl_fuse n o (sx_bBranch n t u) = sx_Z)) /\
 				(blt_fork V Ls (bl_test s o) (bl_fuse n o (sx_bBranch n t u)) a c m /\
 					y = blt_is mz s d h (pr (blt_with f e x) (pr (blt_with z mz mz) r)) a (pr (sx_bLet n o (sx_bBranch n t u)) (blm_and g (blm_and q v))) p b)) \/ (
-			E. s E. d E. h E. f E. r E. a E. b E. c E. j E. k E. q E. x ((blt_is q s d k c a x j b e. i /\ pr (pr h (pr f r)) (pr k c) e. Rr) /\ y = blt_is q s d h (pr f r) a x j b) \/ (
+			E. s E. d E. h E. f E. r E. a E. b E. c E. j E. k E. q E. x ((blt_is q s d k c a x j b e. i /\ (pr (pr h (pr f r)) (pr k c) e. Rr /\ (q = u1 <-> blt_opens f))) /\ y = blt_is q s d h (pr f r) a x j b) \/ (
 			E. s E. d E. h E. r E. a (pNat a /\ y = " none-made #") \/
 			E. s E. d E. h E. f E. e E. x E. r E. a E. b E. t E. g E. n E. c E. j E. k E. l E. m E. v (
 				((blt_is mz (bl_enter k) l v r a (pr t g) j c e. i /\ blt_is u1 s d h j c m n b e. i) /\ ((E. o (blt_starts f o /\ blt_address Ls o (pAdd Z a)) /\ blt_params k e x l) /\
