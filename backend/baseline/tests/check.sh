@@ -2,6 +2,8 @@
 # The baseline compiler as an ELF against `bl-image` of backend/amd64-baseline, after `ol-program` for programs with objects, octet for octet
 # Usage: check.sh [YA-ELAB [COUNT [SEED [all]]]]
 set -euo pipefail
+source "$(dirname "$0")/../../../elab/limited.sh"
+limit_script 8G "$@"
 lisp=${1:-ya-elab}
 cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)

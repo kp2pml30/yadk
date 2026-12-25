@@ -4,7 +4,8 @@
 # Usage: lispc.sh IN.scm OUT [--target wasm|amd64], wasm if not given
 # The compiler is the one that compiled itself, wasm.wasm in wasmtime or amd64.elf, in YA_LISPC (default ~/.cache/ya-lispc), where
 #   frontend/lisp/tests/self.sh YA-ELAB DIR WASMTIME
-# leaves both. Without it, or if the sources have changed since, ya-lisp runs the same passes, which takes some seconds more
+# leaves both. Without it, or if the sources have changed since, ya-lisp runs the same passes, which takes some seconds more. Where
+# systemd-run works, the compiler has at most YA_LISPC_MEMORY of memory (default 8G, `none` for no limit)
 # Exit 0: OUT is written; 1: the program is refused, `error: FILE:LINE: REASON` on stderr; 2: usage; 3: a tool failed. OUT is only
 # replaced at 0
 # YA_ELAB and WASMTIME are the ya-elab and the wasmtime to run, else the flake's and that of PATH
@@ -34,7 +35,7 @@ trap 'rm -rf -- "$dir"; [[ -z $new ]] || rm -f -- "$new"' EXIT
 
 library=("$root"/frontend/lisp/library/{list,io}.scm)
 status=0
-"$lisp" -I "$root" "$root/frontend/lisp/expand/main.scm" "${library[@]}" "$in" >"$dir/core" || status=$?
+"$lisp" -I "$root" "$root/frontend/lisp/expand/main.scm" --called-lambdas "${library[@]}" "$in" >"$dir/core" || status=$?
 ((status <= 1)) || err "the expander ended with $status" 3
 ((status == 0)) || exit 1
 
@@ -51,7 +52,12 @@ elif ! command -v -- "${compiler[0]}" >/dev/null; then
 	why="no ${compiler[0]}"
 fi
 if [[ -z $why ]]; then
-	"${compiler[@]}" <"$dir/core" >"$dir/out" 2>"$dir/err" || status=$?
+	memory=${YA_LISPC_MEMORY:-8G} limit=()
+	if [[ $memory != none ]] && systemd-run --user --scope -q true 2>/dev/null; then
+		limit=(systemd-run --user --scope -q -p "MemoryMax=$memory" -p MemorySwapMax=0 --)
+	fi
+	"${limit[@]}" "${compiler[@]}" <"$dir/core" >"$dir/out" 2>"$dir/err" || status=$?
+	((status != 137 || ${#limit[@]} == 0)) || err "the compiler needs more memory than $memory, see YA_LISPC_MEMORY" 3
 else
 	echo "lispc: $why, so ya-lisp compiles" >&2
 	(cd "$root" && "$lisp" -I elab -I . frontend/lisp/self/compile.scm "$target" "$dir/core" "$dir/out") 2>"$dir/err" || status=$?

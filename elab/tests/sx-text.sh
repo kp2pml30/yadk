@@ -3,6 +3,8 @@
 # checked programs on every `define-sx` of the tree, programs that it compiles, and the compiler compiling itself
 # Usage: sx-text.sh YA-ELAB SCRATCH
 set -euo pipefail
+source "$(dirname "$0")/../limited.sh"
+limit_script 8G "$@"
 lisp=$(realpath "$1")
 s=$(realpath "$2")/sx-text
 cd "$(dirname "$0")/../.."

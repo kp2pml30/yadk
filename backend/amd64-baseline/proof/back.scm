@@ -39,10 +39,10 @@
 		# -- The result of the call goes from rax to the register of the new name
 
 		(theorem F abj_codeIs ((V Ls Js J S I K class) (bound e q z set))
-			(s "abl_code V Ls Js J S I K <-> sx_isList abs_ins Js /\\ E. e E. q E. z (((sx_isNat q /\\ sx_isSizes z) /\\ (natv q = pAdd u400000 e /\\ paLT (natv q) u10000000)) /\\ "
+			(s "abl_code V Ls Js J S I K <-> sx_isList abs_ins Js /\\ E. e E. q E. z (((sx_isNat q /\\ sx_isSizes z) /\\ (natv q = pAdd u400000 e /\\ paLT (natv q) elf_codeEnd)) /\\ "
 				"(abl_arms z (bl_sizes J S) /\\ abl_text V e (ab_puts Js Ls (bl_code J S z Ls q)) I K))") 'biid)
 		(theorem F abj_doBack ((G wff) (N X V Ls D J S class) (p i s k set) (bound t n u e q z set)
-				(h0 #"G -> (((sx_isLabels Ls /\ abs_lb Ls) /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) /\ ((xSet V /\ elf_image k N = V) /\ mem_raw_readable k u10000000 u10000)) /\ (((abl_num D /\ (sx_isBTerm J /\ sx_isRegs S)) /\ (pNat i /\ p = x_addr i)) /\ abl_code V Ls (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) D sx_Z sx_Nil) J S i u2)")
+				(h0 #"G -> (((sx_isLabels Ls /\ abs_lb Ls) /\ (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N))) /\ ((xSet V /\ elf_image k N = V) /\ mem_raw_readable k elf_cells u10000)) /\ (((abl_num D /\ (sx_isBTerm J /\ sx_isRegs S)) /\ (pNat i /\ p = x_addr i)) /\ abl_code V Ls (bl_rr (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) D sx_Z sx_Nil) J S i u2)")
 				(hx #"G /\ (x_movEffect s t (natv D) (x_reg s (natv sx_Z)) /\ (pNat n /\ abl_code V Ls sx_Nil J S n mz)) -> abl_go N X (x_addr n) t k"))
 			#"G -> abl_go N X (pAdd p u2) s k"
 			(let* ((own (λ steps `(Lsyl ,(apply pth (cons 'h0 steps)) ,(up 2)))) (nums (pth 'anr 'anl 'anl)) (arms (pth 'anr 'anr 'anl))
@@ -67,7 +67,7 @@
 		(theorem F abj_fitsE ((B J S E class)) #"abl_fits B J S E -> (sx_isBTerm J /\ sx_isList sxt_Bind E) /\ (ab_fits J (list_len B) E = sx_True /\ abl_regsOk S)" 'Lid)
 		(theorem F abj_memI ((N V M R K class)) #"((xSet V /\ elf_image K N = V) /\ abp_mem N K M) /\ pNat (x_reg R x_rax) -> abl_mem N V M R K" 'Lid)
 		(theorem F pub abj_back ((V B L Ls P E class) (b c p r k n g x j d i s m set))
-			(s "(((abl_bodiesOk V B L Ls /\\ ((sx_isLabels Ls /\\ abs_lb Ls) /\\ (pNat (x_len V) /\\ ~ paLT u10000000 (pAdd u400000 (x_len V))))) /\\ xSet V) /\\ "
+			(s "(((abl_bodiesOk V B L Ls /\\ ((sx_isLabels Ls /\\ abs_lb Ls) /\\ (pNat (x_len V) /\\ ~ paLT elf_codeEnd (pAdd u400000 (x_len V))))) /\\ xSet V) /\\ "
 				"(((sx_isNat x /\\ paLT (natv x) u1000) /\\ abl_fits B j P E) /\\ "
 				"(((abl_names Ls P r k (abl_but g (natv x)) /\\ abl_widths E (abl_but g (natv x))) /\\ natv (ab_width E x) = u40) /\\ "
 				"((bl_place (sx_arg1 P) x = sx_pReg d /\\ abj_lost (sx_arg1 P) x r) /\\ "

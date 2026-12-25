@@ -2,7 +2,8 @@
 # Usage: elf.scm yair|lisp HALF GROW SHIFT TEXT ELF, for `room` of ../lower.scm
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (only (frontend sx text read) rd-text) (only (frontend yair text program) yr-program)
 	(only (frontend yair text check) yk-program) (only (frontend lisp push text) lps-text) (only (frontend lisp lower lower) lz-lower)
-	(only (frontend lisp tests runtime) nats runtime) (only (backend collector lower) cg-program) (only (backend amd64-baseline image) bl-image))
+	(only (frontend lisp tests runtime) nats runtime) (only (backend collector lower) cg-program) (only (backend amd64-baseline image) bl-image)
+	(only (backend amd64-bootstrap select) ab-code-end))
 
 (define (made what x) (if (eq? x 'None) (error "elf: refused by" what) (cadr x)))
 (define (octets l) (let loop ((l l) (out '())) (if (eq? l 'Nil) (reverse out) (loop (caddr l) (cons (nat->number (cadr l)) out)))))
@@ -14,7 +15,7 @@
 
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (fs (sys-fs sys)) (rest (drop args 4)) (text (nats (bytevector->list (read-file fs (car rest)))))
-			(room (cons 'room (cons (number->nat #x10000000) (map (λ (s) (number->nat (string->number s 10))) (take (cdr args) 3)))))
+			(room (cons 'room (cons (ab-code-end) (map (λ (s) (number->nat (string->number s 10))) (take (cdr args) 3)))))
 			(low (if (equal? (car args) "lisp") (made "the pass" (lz-lower (runtime fs) (made "the pushing" (lps-text text)))) (yair text))))
 		(write-file fs (cadr rest) (octets (made "the backend" (bl-image (made "the collector" (cg-program room low))))))
 		0))

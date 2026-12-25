@@ -1,5 +1,6 @@
 import "opnames.mm0";
 import "silent.mm0";
+import "letwide.mm0";
 --| Every op of the bottom that is no system call and has a value is silent, has a value of its width, and its code comes to
 --| where the code behind it comes with that value
 theorem abl_opNamed (Z D H F P L M V N E: class): $ sx_isBOp F -> ((sx_isList sxt_Bind D /\ abl_widths D H) /\ ab_fits_op F Z D = sx_True) /\

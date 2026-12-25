@@ -1,0 +1,18 @@
+import "sxop.mm0";
+import "mulop.mm0";
+--| `SETL al`, where the flags have less-than with a sign as `Y`
+theorem abl_goSetl (G: wff) (N X W Y: class) (p r k: set) {s: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> ((a64_at W p mz x_escape /\ a64_at W p u2 cpu_xC0) /\ a64_at W p u1 cpu_x9C) /\ (cpu_less (x_reg r x_flags) Y /\ pNat (x_reg r x_rax)) $)
+  (hx: $ G /\ cpu_low8 r s x_rax Y -> abl_go N X (pAdd p (Tb1 u1)) s k $): $ G -> abl_go N X p r k $;
+--| `bLts` and `bSext`: the result `U` of the op comes to `D`
+theorem abl_toLts (G: wff) (N X V E L T Q W D Y Z A B U: class) (r k: set) {m: set}
+  (hr: $ G -> ((abl_clear Q D /\ (abl_has L Q r k Y A /\ abl_has L Q r k Z B)) /\ sx_isNat Z) /\
+    ((sx_isNat W /\ yb_wide (natv W)) /\ (yb_bits (natv W) A /\ yb_bits (natv W) B)) $)
+  (hu: $ G -> abp_isLts (natv W) A B U $)
+  (hx: $ G /\ (abl_spare (natv D) r m /\ x_reg m (natv D) = U) -> abl_does N X V E L T sx_Nil m k $):
+  $ G -> abl_does N X V E L T (bl_to Q D (sx_bLts W Y Z)) r k $;
+theorem abl_toSext (G: wff) (N X V E L T Q W D Y A U: class) (r k: set) {m: set}
+  (hr: $ G -> (abl_clear Q D /\ abl_has L Q r k Y A) /\ (yb_bits u20 A /\ pNat U) $)
+  (hu: $ G -> abp_isSext u20 u40 A U $)
+  (hx: $ G /\ (abl_spare (natv D) r m /\ x_reg m (natv D) = U) -> abl_does N X V E L T sx_Nil m k $):
+  $ G -> abl_does N X V E L T (bl_to Q D (sx_bSext W Y)) r k $;

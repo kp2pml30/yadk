@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (model amd64 mem sem) bkM-nat bkM-add bkM-lt)
 		(prefix (only (backend amd64-bootstrap proof mem) F) backend/amd64-bootstrap/proof/mem:)
 		(prefix (only (backend amd64-bootstrap proof exist) F) backend/amd64-bootstrap/proof/exist:))
@@ -12,7 +13,7 @@
 		(import-unit F backend/amd64-bootstrap/proof/mem:F)
 		(import-unit F backend/amd64-bootstrap/proof/exist:F)
 		(define (n k) `(La1i ,(bkM-nat k)))
-		(define nC (n #x10000000))
+		(define nC (n elf-cells))
 		(define nTop `(sylc pAddNat ,nC ,(n #x10000)))
 		(define (cell-nat y) `(sylc pAddNat ,nC (sylc pMulNat ,(n 8) ,y)))
 		# CTX -> E. VS M -> Q by K at CTX /\ M, VS not in CTX or Q
@@ -41,7 +42,7 @@
 				`(!! mAbsCond t @ !! exeqd i @ !! exeqd b @ aneq2d @
 					bitrd (La1i (bicom (!! bytes_sliceAt j))) @ bitrd ,x (La1i (!! bytes_sliceAt j)))))
 		(theorem F pub abp_scWin2 ((N B J class) (bound i j set))
-			#"pNat B -> pNat J -> ~ paLT B u10000000 -> ~ paLT (pAdd u10000000 u10000) (pAdd B J) -> A. i A. j (word_below J i -> pAdd B i = j -> abp_frame N j)"
+			#"pNat B -> pNat J -> ~ paLT B elf_cells -> ~ paLT (pAdd elf_cells u10000) (pAdd B J) -> A. i A. j (word_below J i -> pAdd B i = j -> abp_frame N j)"
 			(let* ((g '(Lsyl anl anl))
 					(nB `(Lsyl anll (Lsyl anl ,g))) (nJ `(Lsyl anlr (Lsyl anl ,g)))
 					(lo `(Lsyl anr (Lsyl anl ,g))) (hi `(Lsyl anr ,g))
@@ -52,8 +53,8 @@
 					(LO `(mtd ,lo (exp @ abp_leLt (anwl ,nB) (anwl ,ni) (anwl anr) anr))))
 				`(exp @ exp @ exp @ !! iald i @ !! iald j @ exp @ exp @ orrd @ iand ,LO ,HI)))
 		(theorem F pub abp_scSeg ((N class) (bound i j set))
-			#"A. i A. j (word_below u10000 i -> pAdd u10000000 i = j -> abp_frame N j)"
-			(let ((c (bkM-nat #x10000000)) (t `(ax_mp ,(bkM-nat #x10000) (ax_mp ,(bkM-nat #x10000000) pAddNat))))
+			#"A. i A. j (word_below u10000 i -> pAdd elf_cells i = j -> abp_frame N j)"
+			(let ((c (bkM-nat elf-cells)) (t `(ax_mp ,(bkM-nat #x10000) (ax_mp ,(bkM-nat elf-cells) pAddNat))))
 				`(ax_mp (ax_mp ,t ordIrrefl) (ax_mp (ax_mp ,c ordIrrefl) (ax_mp ,(bkM-nat #x10000) (ax_mp ,c (!! abp_scWin2 i j)))))))
 		(theorem F pub abp_scCellW ((N Y class) (bound i j set))
 			#"pNat Y -> paLT Y u1000 -> A. i A. j (word_below u8 i -> pAdd (abp_cell Y) i = j -> abp_frame N j)"

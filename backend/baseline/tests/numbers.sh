@@ -4,6 +4,8 @@
 # with the output to a file
 # Usage: numbers.sh YA-ELAB RECORDS ...
 set -euo pipefail
+source "$(dirname "$0")/../../../elab/limited.sh"
+limit_script 8G "$@"
 lisp=$1
 shift
 cd "$(dirname "$0")/../../.."

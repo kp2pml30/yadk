@@ -140,7 +140,7 @@
 		# the program P by the machine, whose `main` is ACTION
 		(define (ours action p world)
 			(result pushed
-				(print-program (expand-files (append library (list (cons "common" (string->bytes common)) (cons "case" (string->bytes (str (lines (cdr p)) (lines (list (list 'define 'main action))))))))))
+				(print-program (expand-files (append library (list (cons "common" (string->bytes common)) (cons "case" (string->bytes (str (lines (cdr p)) (lines (list (list 'define 'main action))))))))) #true)
 				world))
 		(define (by-machine p) (ours (written-by-main p) p calm))
 		(define (put name text) (if (not (write-file-string fs (str dir "/" name) text)) (error "cannot write" dir)))

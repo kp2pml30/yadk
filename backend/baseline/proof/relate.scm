@@ -44,6 +44,7 @@
 		(theorem F bls_natEnd ((A B C O S class)) (str order " -> pNat (pAdd A S)") '(sylc pAddNat bls_natA bls_natS))
 		(define open-order #"((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\ ((~ paLT B (pAdd A @arena@) /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O))")
 		(define (up to) (sized (str "(" open-order #") /\ (pNat K /\ ~ paLT @arena@ K) -> ~ paLT " to " (pAdd A K)")))
+		(theorem F bls_upBranches ((A B C O S K class)) (up "B") (proof (by lia :cert ((4 1) (0 1)))))
 		(theorem F bls_upC ((A B C O S K class)) (up "C") (proof (by lia :cert ((4 1) (0 1) (1 1)))))
 		(theorem F bls_upO ((A B C O S K class)) (up "O") (proof (by lia :cert ((4 1) (0 1) (1 1) (2 1)))))
 		(theorem F bls_upEnd ((A B C O S K class)) (up "(pAdd A S)") (proof (by lia :cert ((4 1) (0 1) (1 1) (2 1) (3 1)))))

@@ -7,6 +7,7 @@
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat)
 		(only (bootstrap sx-compiler decode nat arith) ind1 pn nat0 nat1 nveq nv0 nv1 up)
+		(only (backend amd64-bootstrap proof layout) elf-cells octets4)
 		(only (backend amd64-bootstrap proof sx sym) abs-sym abs-unfolds abs-unfold-name abs-mm0)
 		(backend amd64-bootstrap proof sx lits)
 		(prefix (only (bootstrap sx eval lemmas) F) bootstrap/sx/eval/lemmas:)
@@ -70,8 +71,8 @@
 			`(exp @ exp ,(tr `(sylc abs_lowStep (Lsyl sx_isNat_B1 ,(h 1 3)) ,(h 3 3)) `(Lsyl ws_ifF ,(h 2 3))
 				`(Lsyl ws_ifF ,(head-ne 'B1 'Z)) `(Lsyl ws_ifF ,(head-ne 'B1 'B0))
 				`(Lsyl sx_B1_eq (sylc nat_lowEq (La1i sx_arg1Node) ,refl)))))
-		(define fns '("nat_low" "nat_shr" "nat_pred"))
-		(define unfolds '(ab_head ab_segment ab_q8 ab_8 ab_4 ab_quad_put ab_quad ab_quad_x1 ab_quad_x2 ab_quad_x3))
+		(define fns '("nat_low" "nat_shr" "nat_pred" "nat_add" "nat_inc"))
+		(define unfolds '(ab_head ab_cells ab_segment ab_q8 ab_8 ab_4 ab_quad_put ab_quad ab_quad_x1 ab_quad_x2 ab_quad_x3))
 		(generate F (λ (env mutation) (abs-unfolds env unfolds)))
 		(define options
 			(list
@@ -425,8 +426,8 @@
 				(else (error "prove:" w))))
 		(define elf-goal
 			`(wa (elf_header ,XS)
-				(wa (elf_segment ,XS (u40) (Tb1 (u2)) (u400000) (natv S) (natv S))
-					(elf_segment ,XS (x_elf78) (Tb0 (Tb1 (u1))) (u10000000) (mz) (u10000)))))
+				(wa (elf_segment ,XS (x_elf78) (Tb1 (u2)) (u400000) (natv S) (natv S))
+					(elf_segment ,XS (u40) (Tb0 (Tb1 (u1))) (elf_cells) (mz) (u10000)))))
 		(generate F
 			(λ (env mutation)
 				(list
@@ -438,7 +439,7 @@
 
 		(define nat-sized '(ax_mp sxt_NatSized sx_isListSized))
 		(define (ccons p) `(sylc sx_nodeEq ,refl (sylc ws_prEq ,refl (sylc ws_prEq ,p ,refl))))
-		(define stack-ins '(#xBB 0 0 0 #x10 #xBC 0 0 1 #x10))
+		(define stack-ins (append (cons #xBB (octets4 elf-cells)) (cons #xBC (octets4 (+ elf-cells #x10000)))))
 		(define (cat-decls env)
 			(lets ((os (headU-octets env)) (n (length os)) (o (λ (k) (list-ref os k))) (last (- n 1))
 					(cn (λ (k) (sym-of "abs_hdCat" k)))

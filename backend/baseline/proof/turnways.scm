@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(only (frontend sx baseline proof blocks) number-text)
-		(only (backend baseline proof common) field leads-goal ok-goal)
+		(only (backend baseline proof common) cells field leads-goal ok-goal)
 		(only (backend baseline proof ways) way way-go sum-text)
 		(only (backend baseline proof operandways) place-items other-items cell-low cell-nats)
 		(prefix (only (backend baseline proof aluways) F) backend/baseline/proof/aluways:))
@@ -21,7 +21,7 @@
 		(define (within name) `(span A "head-frame" ,(str name "-frame")))
 
 		# --evict
-		(define store-sum (sum-text (+ (+ (expt 2 60) (* 37 (expt 2 24))) (+ 72 (+ (* 256 #x89) (* 4 65536)))) '(4 U) (list (* 8 65536) 'V) (list (expt 2 35) 'Y)))
+		(define store-sum (sum-text (+ (+ (* cells (expt 2 32)) (* 37 (expt 2 24))) (+ 72 (+ (* 256 #x89) (* 4 65536)))) '(4 U) (list (* 8 65536) 'V) (list (expt 2 35) 'Y)))
 		(theorem F blw_putText ((U V Y class)) (str #"pNat U /\ (pNat V /\ pNat Y) -> " store-sum " = " (cell-low #x89)) (proof (by lia)))
 		(define wide "(pAdd mz (pMul u100 J))")
 		(define wide-reg "(pAdd u1 (pMul u100 J))")

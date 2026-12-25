@@ -17,7 +17,7 @@ if [[ ! -x $baseline ]]; then
 	chmod +x "$dir/built"
 	mv -- "$dir/built" "$baseline"
 fi
-"$lisp" -I . frontend/lisp/expand/main.scm frontend/lisp/library/{list,io}.scm "$in" >"$dir/core"
+"$lisp" -I . frontend/lisp/expand/main.scm --called-lambdas frontend/lisp/library/{list,io}.scm "$in" >"$dir/core"
 "$lisp" -I elab -I . $src/records.scm make "$dir/core" "$dir/2"
 from=${EPOCHREALTIME/[.,]/}
 "$baseline" <"$dir/2" >"$dir/elf"

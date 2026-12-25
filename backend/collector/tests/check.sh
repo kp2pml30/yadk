@@ -3,6 +3,8 @@
 # memory, long.yair with long objects. Each with a collection at every `ref_new`, with some and with few
 # Usage: check.sh [YA-ELAB [COUNT]]
 set -euo pipefail
+source "$(dirname "$0")/../../../elab/limited.sh"
+limit_script 8G "$@"
 lisp=${1:-ya-elab} count=${2:-3}
 cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)

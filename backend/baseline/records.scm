@@ -6,13 +6,14 @@
 
 (define bottom
 	'("block" "const" "addr" "add" "sub" "eq" "ltu" "zext" "trunc" "shl" "lshr" "to-word" "to-code" "load" "store" "forget" "read" "write" "mmap"
-		"branch" "jump" "jump-indirect" "exit" "mul" "divu" "remu"))
+		"branch" "jump" "jump-indirect" "exit" "mul" "divu" "remu" "and" "or" "xor" "shl-by" "lshr-by" "ashr-by" "ashr"
+		"lts" "sext" "divs" "rems"))
 (define object (append (take bottom 11) (append '("to-any" "from-any") (list-tail bottom 13))))
 (define names
 	(append bottom (append object (append '("empty" "get" "set" "get-octets" "put-octets" "new" "" "" "")
 		'("start" "lambda-block" "frame-block" "word" "two" "octets" "enter" "constant" "variable" "is-false" "closure" "group" "lambda" "frame" "branch"
-			"return" "apply")))))
-(define blocks '(0 26 61 62 63))
+			"return" "apply" "bind")))))
+(define blocks '(0 37 83 84 85))
 (define (number n) (if (= n (expt 2 63)) "any" (number->string n 10)))
 (define (shown r)
 	(define fields

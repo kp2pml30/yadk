@@ -44,7 +44,7 @@
 		(theorem F abl_hasWord ((L W class) (i set) (bound b set) (hw "xSet W")) "A. b (pr i b e. L <-> b = W) -> pr i W e. L"
 			'(!! opsUse c (La1i hw) (mpbid (Lsyl abj_inCg anr) (mpbird (Lsyl (!! get b (bi1d (bieqd (Lsyl abj_inCg (bi2i mSetEq)) (Lsyl Teqeq1 (bi2i mSetEq))))) anl) anr))))
 		(theorem F abl_jumpWord ((V B L Ls C class) (d set))
-			(s #"(abj_facts V B L Ls /\ sx_isNat C) /\ pr (natv C) d e. sxd_prog B -> pr (natv C) " word #" e. L /\ paLT " word " u10000000")
+			(s #"(abj_facts V B L Ls /\ sx_isNat C) /\ pr (natv C) d e. sxd_prog B -> pr (natv C) " word #" e. L /\ paLT " word " elf_codeEnd")
 			(let* ((facts `(Lsyl (bi1i abj_factsAre) ,(pth (up 3) 'anl 'anl))) (pos (pth 'anr 'anl 'anl)) (here (pth 'anr 'anl 'anr))
 					(same-n (mp* 'natvInj (fst pos) (pth (up 3) 'anl 'anr) (tr (snd pos) (pth (up 2) 'anr))))
 					(is `(mEqTrd ,(sym (snd (snd here))) (Lsyl natvEq (Lsyl bl_addressEq (sylc ab_quad_atEq ,same ,same-n))))))
@@ -65,7 +65,7 @@
 		(theorem F abl_jumpIndCodeIs ((V B L Ls M G I R K S D E Q Z C X class)) (code-is "(sx_bJumpInd C X)") (code-of 'abg_codeJumpInd))
 		(theorem F abl_widthsAre ((E G class) (bound y t v n set))
 			#"abl_widths E G <-> A. y A. t A. v A. n (yb_at G y t v /\ (sx_isNat n /\ natv n = y) -> paLT mz (natv (ab_width E n)) -> t = yb_bv (natv (ab_width E n))) /\ abl_typed G" 'biid)
-		(define (knows j) (s (world j) " /\\ " (site j) " -> ((abl_mem (x_len V) V M R K /\\ (pNat (x_len V) /\\ ~ paLT u10000000 (pAdd u400000 (x_len V)))) /\\ sx_isPlaces (sx_arg1 S)) /\\ "
+		(define (knows j) (s (world j) " /\\ " (site j) " -> ((abl_mem (x_len V) V M R K /\\ (pNat (x_len V) /\\ ~ paLT elf_codeEnd (pAdd u400000 (x_len V)))) /\\ sx_isPlaces (sx_arg1 S)) /\\ "
 			"((abl_known Ls (sx_arg1 S) R K G /\\ abl_typed G) /\\ (sx_isList sxt_Nat X /\\ paLT (natv (list_len X)) u1000))"))
 		(define (known-by ty fits)
 			(let ((fit `(Lsyl abj_fitsE ,(site-fits 'anr))) (facts (pth 'anl 'anl)))
@@ -90,7 +90,7 @@
 		(define (args-of ty g) `(Lsyl abl_argsSet ,(snd (typed-of ty g))))
 		# at the jump, from the last 2 layers: the arguments are placed, and the process is there
 		(define at-mem (pth (up 1) 'anr 'anl 'anl))
-		(define at-placed (pth (up 1) 'anr 'anr))
+		(define (at-args lemma ty g) `(iand ,(pth (up 1) 'anr 'anr) (Lsyl abj_typedArgs (iand ,(pth (knows-of lemma g) 'anr 'anl 'anr) ,(args-of ty g)))))
 		(define at-jump (pth 'anr 'anr))
 
 		(theorem F pub abl_jumpOk ((V B L Ls C X class)) (s (world "(sx_bJump C X)") " -> abl_bodyOk (x_len V) V B L Ls (sx_bJump C X)")
@@ -100,16 +100,16 @@
 					(dist `(sxn_syl3 nat_subbTy (sylc nat_addTy ,(adr 'Lid) (La1i ,(sxb-isnat (expt 2 32)))) ,(site-end (site-of 'Lid)) (La1i sx_isBool_False)))
 					(code-set `(sylc ab_rawSet (La1i ,(octets 233)) (sylc sx_Cons_set (Lsyl sx_iQuad_set (Lsyl sx_indSet ,dist)) (La1i sx_Nil_set))))
 					(end (site-end (site-of 'anl))) (below (site-below (site-of 'anl)))
-					(far (λ (n p) (mp* 'ordTrans `(Lsyl natvNat ,n) p `(La1i ,(lt #x10000000 #x80000000))))) (g (up 2)))
+					(g (up 2)))
 				`(!! abj_endAt m g b w s d e q z i r k Lid abl_jumpCodeIs
 					(Lmpd ,(snd asked) (!! opsElim c (exp (mpbird (Lsyl abl_doesOf (La1i abl_endJump))
 						(!! abl_jumpArgs p t
 							(iand ,(pth knows 'anl 'anl) (iand ,(pth knows 'anl 'anr) ,code-set))
 							(iand ,(pth knows 'anr 'anl) (iand ,(pth knows 'anr 'anr) (Lsyl ,(fst asked) anl)))
 							(!! abl_doJump n
-								(iand (iand ,(adr 'anl) ,end) (iand ,(fst below) (iand ,(far (adr 'anl) (snd (word 'anl))) ,(far end (snd below)))))
+								(iand (iand ,(adr 'anl) ,end) (iand ,(fst below) (iand ,(snd (word 'anl)) ,(snd below))))
 								(Lsyl (abj_relAt ,ends-set) (iand (iand ,(state-of g) ,at-mem) (orld
-									(Lsyl (abl_atJumpTo sxd_natvSet sxd_natvSet) (iand ,(args-of 'abl_jumpTy g) (iand (iand ,at-jump ,at-placed)
+									(Lsyl (abl_atJumpTo sxd_natvSet sxd_natvSet) (iand ,(args-of 'abl_jumpTy g) (iand (iand ,at-jump ,(at-args 'abl_jumpKnows 'abl_jumpTy g))
 										(iand (sylc sxd_termJump ,(fst (ty g)) ,(snd (ty g))) ,(fst (word g))))))))))))))))))
 
 		(theorem F abl_jumpsCg ((N V P R K W U class)) "W = U -> (abl_jumps N V P R K W <-> abl_jumps N V P R K U)" '(:steps (by congr)))
@@ -133,6 +133,6 @@
 								(iand ,(pth kn 'anr 'anr) (Lsyl ,(fst asked) ,(up 2))))
 							(!! abl_doJumpReg n (Lsyl (abj_relAt ,ends-set) (iand (iand ,(state-of g) ,at-mem) (orld
 								(Lsyl (abl_atJumpCode xSetS sxd_natvSet xSetS) (iand ,(args-of 'abl_jumpIndTy g) (iand
-									(iand (mpbid (Lsyl abl_jumpsCg ,(tr (pth (up 1) 'anr 'anl 'anr) `(Lsyl (Lsyl abl_movHas ,moved) ,(up 2)))) ,at-jump) ,at-placed)
+									(iand (mpbid (Lsyl abl_jumpsCg ,(tr (pth (up 1) 'anr 'anl 'anr) `(Lsyl (Lsyl abl_movHas ,moved) ,(up 2)))) ,at-jump) ,(at-args 'abl_jumpIndKnows 'abl_jumpIndTy g))
 									(iand (sylc sxd_termJumpInd ,(fst (ty g)) ,(snd (ty g))) ,(pth g 'anr)))))))))))))))))))
 ))

@@ -215,6 +215,21 @@
 		(put-slot 1 1 x f)
 		(put-slot f (item d) x 1))
 	(jump next (A)))
+# the environment b with a frame of 1 value more, c
+(lowering row-bind 2 (A)
+	(begin
+		(let n (state wide))
+		(a-lisp-name (item b)) (a-lisp-name (item c)) (a-charge 0 n)
+		(a-next-name (item a) n any-type)
+		(a-split l)
+		(let x (+ n 3))
+		(let y (+ n 4)))
+	((split 2 8 x y l n)
+		(tag (heap-word 9 1) x y)
+		(put-slot 1 0 x (+ (item b) 3))
+		(put-slot 1 1 x (+ (item c) 3))
+		(any-of x 1))
+	(jump next (A)))
 # a continuation: the block b and the v first names of the list
 (lowering row-frame 2 (A)
 	(begin

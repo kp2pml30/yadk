@@ -3,6 +3,8 @@
 # (cpu/cpu.py)
 # Usage: cpu.sh YA-ELAB SCRATCH
 set -euo pipefail
+source "$(dirname "$0")/../limited.sh"
+limit_script 8G "$@"
 lisp=$(realpath "$1")
 s=$(realpath "$2")/cpu
 cd "$(dirname "$0")/../.."

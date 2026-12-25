@@ -113,11 +113,12 @@
 			(let* ((is (snd (fst 'anr))) (held (snd 'anr)) (lambdas (down (fst 'anl))) (names (down (fst (fst (snd 'anl)))))
 					(saved `(smSetSet (smSetSet ,(tset 0) ,(tset '(1 . g))) ,(tset '(2 . k))))
 					# the op of a form with nothing but g and k to save, and the body of the block behind it
-					(framed (λ (block body)
+					(frame-then (λ (is rest block body)
 						(open `(Lsyl lpyHasNone (iand ,names ,(down (snd (fst (snd 'anl))))))
 							(list '(e1)
-								`(Lsyl (lqwLet (xSetP ,(tset 15) (xSetP ,(tset 4) (xSetP xSetS ,saved))) xSetS) (iand ,(runs (downs 2 'anr) (snd (fst (at 2 1))))
-									(Lsyl (lqwFrameCan ,saved ,body) (iand ,(down block) anr)))))))))
+								`(Lsyl (lqwLet (xSetP ,(tset 15) (xSetP ,(tset 4) (xSetP xSetS ,saved))) ,rest) (iand ,(runs (downs 2 'anr) (down is))
+									(Lsyl (lqwFrameCan ,saved ,body) (iand ,(down block) anr))))))))
+					(framed (λ (block body) (frame-then is 'xSetS block body))))
 				(open '(Lsyl lpqExpr (Lsyl anr (Lsyl anr anl)))
 					(list '(o1)
 						`(Lsyl (lqwLet xSetS ,(tset '(13 k . f))) (iand ,(runs (down 'anr) (fst 'anr)) (Lsyl lqwOp (iand ,lambdas (iand ,(snd 'anr) ,names))))))
@@ -134,7 +135,11 @@
 						`(Lsyl (lqwLet xSetS xSetS) (iand ,(runs (down 'anr) is) (Lsyl lqwOp (iand ,lambdas (iand ,(fst held) ,names))))))
 					(list '(a6 b6 n3 l6 m6) (framed (fst (snd held)) 'xSetS))
 					(list '(r1 t1 a4 l4)
-						`(Lsyl (lqwLet ,group xSetS) (iand ,(runs (down 'anr) is) (Lsyl lqwRec (iand ,lambdas (iand ,(fst held) ,names)))))))))
+						`(Lsyl (lqwLet ,group xSetS) (iand ,(runs (down 'anr) is) (Lsyl lqwRec (iand ,lambdas (iand ,(fst held) ,names))))))
+					(list '(n7 a7 b7 o7 l7)
+						`(Lsyl (lqwLet xSetS ,(tset `(5 ,next (15 6 g . f) . l7))) (iand ,(runs (down 'anr) is) (Lsyl lqwOp (iand ,lambdas (iand ,(fst held) ,names))))))
+					(list '(x8 a8 b8 n8 l8 m8) (framed (fst (snd held)) (tset '(5 3 (15 6 1 . 0) . l8))))
+					(list '(n9 l9) (frame-then (fst 'anr) (tset `(5 ,next (15 0 0 . 0) 13 f . ,next)) (fst held) 'xSetS)))))
 
 		# -- The states between the ops
 		(theorem F lqwRun ((Q O P M class) (x y set)) #"lpg_lambdas P M /\ lpjRun P M x y -> ll_goes Q O P x"
@@ -152,6 +157,20 @@
 						(let ((sole (λ (side) `(Lsyl lpoIsAt ,(side (fst (snd (at 3 1))))))))
 							`(!! opsUse e1 (La1i ,(tset 0)) (!! opsUse t1 (La1i ,(tset '(1 (2 v0 0 . 0) . a0)))
 								(Lsyl lqwPut (Lsyl lptReturnIn (iand (iand ,(fst (at 3 1)) ,(at 3 2)) (iand (iand ,(sole fst) ,(sole snd)) anr)))))))))))
+		(theorem F lqwBefore ((Q O P M class) (x y set)) #"lpjBefore P M x y -> ll_goes Q O P x"
+			(with-dummies (b1)
+				(open 'Lid (list '(d0 f0 o0 j0) `(Lsyl (lqwLet xSetS xSetS) (iand ,(fst 'anr) ,(fst (snd 'anr))))))))
+		(theorem F lqwLost ((Q O P M class) (x y set)) #"lpjLost P M x y -> ll_goes Q O P x"
+			(with-dummies (b1)
+				(open 'Lid
+					(list '(d0 j0)
+						(open (snd 'anr)
+							(list '(k0 f0 u0 v0)
+								(let ((held (fst (snd (at 3 1)))))
+									`(!! opsUse e1 (La1i ,(tset 0)) (!! opsUse t1 (La1i ,(tset '(1 (2 v0 0 . 0) . u0)))
+										(Lsyl lqwPut (Lsyl lptReturnIn (iand
+											(iand ,(tr (fst (at 4 1)) `(sylc xPairEq ,refl (sylc xPairEq ,refl ,(fst (at 3 1))))) ,(at 3 2))
+											(iand (iand (Lsyl lpoIsAt ,(fst held)) ,(snd held)) anr)))))))))))))
 		(theorem F lqwTest ((P class) (d n v set)) #"yb_at d n ll_value v -> lpoCanDo P d (ll_isFalse n)"
 			`(!! opsUse o1 (La1i ,(tset '(15 5 . n))) (mpbid (Lsyl lpoCanDoC (iand ,refl anr))
 				,(cases* '(La1i em)

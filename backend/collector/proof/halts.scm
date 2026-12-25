@@ -4,6 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat)
+		(only (backend amd64-bootstrap proof layout) elf-code-end)
 		(only (bootstrap sx-compiler decode bridge) sxb-natv)
 		(backend object proof tac)
 		(only (backend object proof simtac) mps)
@@ -43,12 +44,11 @@
 		(theorem F pub cgc_lowerHalts ((C S G K P B H class) (bound l set) (nil "mz e. H"))
 			(str #"((sx_isRoom (sx_room C S G K) /\ sx_isList sxt_OBlock P) /\ cg_program (sx_room C S G K) P = sx_Some B) /\ " ends " -> " (all-end "(natv C)"))
 			'(mpbid (La1i (ax_mp (ax_mp sx_arg1Node natvEq) (!! cgsv_allCg l))) (!! cgsv_programHalts l nil)))
-		(define c28 #x10000000)
 		(theorem F pub cgc_elfHalts ((P B O H class) (nil "mz e. H"))
 			(str #"((sx_isList sxt_OBlock P /\ cg_program cgc_amd64 P = sx_Some B) /\ bl_image B = sx_Some O) /\ " ends
 				" -> yl_halts (elf_start (sxd_bytes O)) (elf_regStep (x_len (sxd_bytes O))) H")
 			(named `(Lsyl (!! abl_halts l nil) (iand
 				(iand (iand ,(pth `(sylc (!! cgc_lower k) (iand (La1i cgc_amd64Room) ,(pth 'anl 'anl 'anl)) ,(pth 'anl 'anl 'anr)) 'anl 'anl) anlr)
-					(mpbird (Lsyl cgm_boundCg ,(sxb-natv c28)) (La1i (iani ,(bkM-nat c28) (ax_mp ,(bkM-nat c28) ordIrrefl)))))
+					(mpbird (Lsyl cgm_boundCg ,(sxb-natv elf-code-end)) (La1i (iani ,(bkM-nat elf-code-end) (ax_mp ,(bkM-nat elf-code-end) ordIrrefl)))))
 				(Lsyl (!! cgc_lowerHalts l nil) (iand (iand (iand (La1i cgc_amd64Room) ,(pth 'anl 'anl 'anl)) ,(pth 'anl 'anl 'anr)) anr))))))
 		))

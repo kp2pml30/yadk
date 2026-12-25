@@ -1,0 +1,9 @@
+import "det.mm0";
+--| The value `V`, if it is a word of 32 bits, is below `2^32`; the backends know of every value that it is below `2^64`
+def abp_narrow (V: class) {.x: set}: wff = $ A. x (V = pr (yb_bv u20) x -> yb_bits u20 x) $;
+theorem abp_narrowCg (V W: class): $ V = W -> (abp_narrow V <-> abp_narrow W) $;
+theorem abp_narrowAt (V X: class): $ (abp_narrow V /\ xSet X) /\ V = pr (yb_bv u20) X -> yb_bits u20 X $;
+theorem abp_narrowBig (X: class): $ xSet X -> abp_narrow (pr (yb_bv u40) X) $;
+theorem abp_narrowFlag (X: class): $ xSet X -> abp_narrow (pr (yb_bv u1) X) $;
+--| Every op of the bottom gives such a value
+theorem abp_opNarrow (P L F G M V N E: class): $ yb_op P L F G M V N E -> abp_narrow V $;

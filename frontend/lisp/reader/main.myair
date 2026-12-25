@@ -1,0 +1,42 @@
+# The start of the reader, alone or in front of the compiler: the blocks of the runtime and the text from stdin. Exits with 1 for a text that it
+# refuses, 2 if Linux fails or the input has 2^32 octets or more
+
+(define most-text (<< 1 32))
+(macro (linux-did c) (unless c (linux_amd64_exit 2)))
+# Linux gives -4095 to -1 for an error
+(macro (did-work x) (linux-did (< x (<< 1 63))))
+
+(block read-input ()
+	(let input (linux_amd64_mmap most-text))
+	(did-work input)
+	(loop read-more ((n 0))
+		(linux-did (< n most-text))
+		(let got (linux_amd64_read 0 (+ input n) (- most-text n)))
+		(did-work got)
+		(when (= got 0) (jump input-is-there (input n)))
+		(read-more (+ n got))))
+(block input-is-there (input n)
+	# behind the input are zeros, so with less than a head this is no runtime
+	(let runtime (get input head octets))
+	(let is-head
+		(if (= (get input head version) 1) (if (= (get input head rank) 1) (if (< (get input head blocks) most-blocks) (< runtime most-text) 0) 0) 0))
+	(let is-there (if is-head (<= (+ (size head) runtime) n) 0))
+	(let is-right (if is-there (= (mask 3 runtime) 0) 0))
+	(let room (if is-right (needed-of (- n (+ (size head) runtime)) runtime) (size reader)))
+	(let R (linux_amd64_mmap room))
+	(did-work R)
+	(now! text input)
+	(now! begun input)
+	(needs is-right no-runtime)
+	(jump read-text (R input n runtime)))
+# 16 hexadecimal digits to stderr: how many octets of the text are before the place, and in the last 2 the reason
+(block unreadable (R why)
+	(let line (field R reader words))
+	(loop hex-digits ((i 0) (n (+ (<< (- (now begun) (now text)) 8) why)))
+		(when (< i 16)
+			(let d (>> n 60))
+			(mem_raw_store (+ line i) 8 (+ d (if (< d 10) 48 87)) na)
+			(hex-digits (+ i 1) (<< n 4))))
+	(mem_raw_store (+ line 16) 8 10 na)
+	(let _ (linux_amd64_write 2 line 17))
+	(linux_amd64_exit 1))

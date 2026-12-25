@@ -74,6 +74,13 @@
 				(after 'abl_afterMmap '(N) '(sx_bMmap N))
 				(after 'abl_afterConst '(N K) '(sx_bConst N K))
 				(after 'abl_afterAddr '(N) '(sx_bAddr N))))
-		(define shut '(bl_set bl_take bl_copy bl_mov bl_rr bl_alu bl_mul bl_mask bl_cmp bl_bit bl_shift bl_load bl_rm ab_raw bl_rex bl_modrm bl_reg bl_io bl_const bl_sys bl_let bl_known bl_free bl_spills nat_lt))
-		(generate F (λ (env mutation) (map (λ (r) (apply equation (append (list env r) shut))) goals)))
+		# the 3 of an op whose name and variables are X
+		(define (all-3 x)
+			(let ((name (λ (pre) (string->symbol (string-append pre (symbol->string (car x)))))))
+				(let ((f (cons (name "sx_b") (cdr x))))
+					(list (to (name "abl_toIs") (cdr x) f) (op (name "abl_op") (cdr x) f) (after (name "abl_after") (cdr x) f)))))
+		(define more (fold append '() (map all-3
+			'((And Y Z) (Or Y Z) (Xor Y Z) (ShlBy W Y Z) (LshrBy W Y Z) (AshrBy W Y Z) (Ashr W K Y) (Lts W Y Z) (Sext W Y) (Divs W Y Z) (Rems W Y Z)))))
+		(define shut '(bl_sx bl_count bl_by bl_idiv bl_set bl_take bl_copy bl_mov bl_rr bl_alu bl_mul bl_mask bl_cmp bl_bit bl_shift bl_load bl_rm ab_raw bl_rex bl_modrm bl_reg bl_io bl_const bl_sys bl_let bl_known bl_free bl_spills nat_lt))
+		(generate F (λ (env mutation) (map (λ (r) (apply equation (append (list env r) shut))) (append goals more))))
 ))

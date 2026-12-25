@@ -11,13 +11,15 @@
 		(only (backend baseline proof blocks) mm0-name)
 		(only (backend baseline proof code) baseline-numbers)
 		(only (backend baseline proof walk) walk-block steps-of walk-text walk-leads))
-	(export offset field arena-size path pre words-text leads-goal ok-goal contract contract-steps contract-text contract-leads area-of frame-at)
+	(export offset field arena-size cells path pre words-text leads-goal ok-goal contract contract-steps contract-text contract-leads area-of frame-at)
 	(begin
 		(define str string-append)
 		# the number of `blf_NAME` or `blc_NAME`, and that of a field
 		(define (offset name) (cdr (or (assoc name baseline-numbers) (error "common: no such number" name))))
 		(define (field name) (offset (str "blf_" name)))
 		(define arena-size (offset "blc_size_arena"))
+		# the address of the 1st cell in the ELF
+		(define cells (offset "blc_cells"))
 		(define (path . steps) (apply pth (cons 'Lid steps)))
 		(define (words-text xs) (str "(sxd_from1 " (foldr (λ (x r) (str "(cgr_w " x " " r ")")) "mz" xs) ")"))
 		(define (words-term xs) (list 'sxd_from1 (foldr (λ (x r) (list 'cgr_w x r)) '(mz) xs)))

@@ -469,6 +469,22 @@ The core language: frontends compile into it, backends compile it into machine c
 			Objects never reach a backend: the bottom layer of the set of dialects in use (#ref{Y10.8}) has
 			lowered them before
 
+#section{Limits}
+	A program beyond one of these is not valid (#ref{Y1.5}). They hold for the program as a frontend gives it, not for what a
+	lowering makes of it, and are the same for all dialects and targets, so a compiler that promises to take every valid
+	program (#ref{BS5.4}) needs no limits of its own
+	#list(indexed: #t)
+		#item: A block has at most 4,000 names, its parameters included
+		#item: A block has at most 400 parameters
+		#item: An op has at most 400 names in its list, as the arguments of a jump
+		#item: An object has fewer than 2^27 slots that are known at compile time
+		#item: A program has at most 250,000 blocks
+		#item: A program has at most 2 million instructions, where each word of a list counts as 1 more
+		#item
+			A program is 1 library here. What is larger is several libraries, and a jump from one to another takes its
+			address from a table, as in a shared object. How such libraries are linked is not specified yet: #ref{Y11.1}
+			makes 1 program of all its modules
+
 #index-sections(#f)
 
 #section{Open}

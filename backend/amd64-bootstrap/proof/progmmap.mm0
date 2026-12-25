@@ -8,7 +8,7 @@ theorem abp_mmPMov (V B: class) (p r k: set) {q s m v: set}: $ pNat p -> abp_kMo
   E. q E. s E. m (cpu_ins V p r k q s m /\ m = k) $;
 --| Of PUSH imm8 of `B`, which sign-extends to the word `X`, from the top of the stack
 theorem abp_mmPPush8 (V B X: class) (p r k: set) {q s m: set}: $ pNat p -> abp_cPush8 V p -> a64_at V p u1 B ->
-  cpu_sx B u80 X -> x_word X -> abp_regs r -> mem_raw_readable k u10000000 u10000 ->
+  cpu_sx B u80 X -> x_word X -> abp_regs r -> mem_raw_readable k elf_cells u10000 ->
   E. q E. s E. m (cpu_ins V p r k q s m /\ mem_raw_storeRel k abp_slot u8 X m) $;
 --| 0xFF sign-extends to a word
 theorem abp_mmSxFF (G: wff) {x: set}: $ G -> E. x (cpu_sx cpu_xFF u80 x /\ x_word x) $;

@@ -29,6 +29,8 @@
 			(define-fn (bw-alu (o WIns) (n Nat) (y Nat) (z Nat) (x Nat) (k WCode)) WCode
 				(bw-get y (bw-get z `(wThen ,o ,(bw-mask n (bw-set x k))))))
 			(define-fn (bw-cmp (o WIns) (y Nat) (z Nat) (x Nat) (k WCode)) WCode (bw-get y (bw-get z `(wThen ,o ,(bw-set32 x k)))))
+			# x := y O z, all of 32 bits
+			(define-fn (bw-alu32 (o WIns) (y Nat) (z Nat) (x Nat) (k WCode)) WCode (bw-low y (bw-low z `(wThen ,o ,(bw-set32 x k)))))
 			# x := y shifted by O and j, mod 2^n; a shift by 64 or more gives 0
 			(define-fn (bw-shift (o WIns) (n Nat) (j Nat) (y Nat) (x Nat) (k WCode)) WCode
 				(if (nat-lt j 64) (bw-get y (bw-const j `(wThen ,o ,(bw-mask n (bw-set x k))))) (bw-const 0 (bw-set x k))))
@@ -72,6 +74,21 @@
 					(('bMul n y z) (bw-alu 'wMul n y z x k))
 					(('bDivu y z) (bw-alu 'wDivu 64 y z x k))
 					(('bRemu y z) (bw-alu 'wRemu 64 y z x k))
+					(('bAnd y z) (bw-alu 'wAnd 64 y z x k))
+					(('bOr y z) (bw-alu 'wOr 64 y z x k))
+					(('bXor y z) (bw-alu 'wXor 64 y z x k))
+					(('bShlBy w y z) (if (nat-eq w 32) (bw-alu32 'wShl32 y z x k) (bw-alu 'wShl 64 y z x k)))
+					(('bLshrBy w y z) (if (nat-eq w 32) (bw-alu32 'wShr32 y z x k) (bw-alu 'wShr 64 y z x k)))
+					(('bAshrBy w y z) (if (nat-eq w 32) (bw-alu32 'wSar32 y z x k) (bw-alu 'wSar 64 y z x k)))
+					# by w - 1 at most
+					(('bAshr w j y)
+						(if (nat-eq w 32)
+							(bw-low y (bw-const32 (if (nat-lt j 32) j 31) `(wThen wSar32 ,(bw-set32 x k))))
+							(bw-get y (bw-const (if (nat-lt j 64) j 63) `(wThen wSar ,(bw-set x k))))))
+					(('bLts w y z) (if (nat-eq w 32) (bw-alu32 'wLts32 y z x k) (bw-cmp 'wLts y z x k)))
+					(('bSext _ y) (bw-get y (bw-const 32 `(wThen wShl ,(bw-const 32 `(wThen wSar ,(bw-set x k)))))))
+					(('bDivs w y z) (if (nat-eq w 32) (bw-alu32 'wDivs32 y z x k) (bw-alu 'wDivs 64 y z x k)))
+					(('bRems w y z) (if (nat-eq w 32) (bw-alu32 'wRems32 y z x k) (bw-alu 'wRems 64 y z x k)))
 					(('bLoad y j) (bw-low y `(wThen ,(match j ((or 'Z ('B1 _)) 'wLoad8) (_ 'wLoad)) ,(bw-set x k))))
 					(('bStore y j v) (bw-low y (bw-get v `(wThen ,(match j ((or 'Z ('B1 _)) 'wStore8) (_ 'wStore)) ,k))))
 					(('bFdRead h p l) (bw-io 0 h p l x k))

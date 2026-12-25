@@ -9,7 +9,7 @@
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
 		(backend wasm proof tac)
 		(prefix (only (backend wasm proof alus) F) backend/wasm/proof/alus:))
-	(export F)
+	(export F stmt each all-of inverted-op)
 	(begin
 		(define F (unit "backend/wasm/proof/moves"))
 		(import-unit F backend/wasm/proof/alus:F)
@@ -73,10 +73,13 @@
 		(define (all-of thm) (named `(!! iald v (!! iald n (!! iald e (exp ,thm))))))
 		(define here-next (old `(iand ,(pth 'anr 'anl) ,(pth 'anr 'anr 'anr))))
 		(define (nat . path) `(Lsyl natvNat ,(apply pth (cons 'anl path))))
-		# INVERT gives the EXS, by numbers NATS, in whose context MAIN proves the goal for the code; INNER are bound inside
-		(define (op-proof invert decode code exs nats main . inner)
+		# INVERT gives the EXS, by numbers NATS, in whose context MAIN proves the goal; INNER are bound inside
+		(define (inverted-op invert decode exs nats main inner)
 			(named `(Lmpd (Lsyl anr (Lsyl (!! ,invert ,@(append exs inner)) (iand ,nats (mpbid (Lsyl bwd_opOf (La1i ,decode)) ,(pth 'anr 'anr 'anl)))))
-				,(foldr (λ (x p) `(!! opsElim ,x ,p)) `(exp (mpbird (Lsyl bwd_doesC (La1i ,code)) ,main)) exs))))
+				,(foldr (λ (x p) `(!! opsElim ,x ,p)) `(exp ,main) exs))))
+		# the same where MAIN proves the goal for the code
+		(define (op-proof invert decode code exs nats main . inner)
+			(inverted-op invert decode exs nats `(mpbird (Lsyl bwd_doesC (La1i ,code)) ,main) inner))
 		(define (placed n type y) `(Lsyl bwd_localAt (iand (iand ,(old (pth 'anr 'anl 'anl 'anr)) (iand (Lsyl ws_natSet (Lsyl natvNat ,(old n))) (iand ,type ,any))) ,y)))
 		(define (value is type) `(iand ,is (iand ,type ,any)))
 		# the value of the name N, which is there by AT, to the next one

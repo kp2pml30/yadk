@@ -8,7 +8,7 @@
 		(only (frontend lisp source fine) add-theorem)
 		(prefix (only (backend amd64-bootstrap proof sim refines) F) backend/amd64-bootstrap/proof/sim/refines:)
 		(prefix (only (frontend lisp push ops) F) frontend/lisp/push/ops:))
-	(export F)
+	(export F rule)
 	(begin
 		(define F (unit "frontend/lisp/push/silent"))
 		(import-unit F frontend/lisp/push/ops:F)
