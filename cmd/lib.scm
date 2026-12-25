@@ -12,10 +12,10 @@
 		(define (save out x name)
 			(cond
 				((string? x) (refuse name ": " x))
-				((write-file fs out x) 0)
+				((write-file-atomic fs out x) 0)
 				(else (refuse out ": can't be written"))))
 		(define (with paths k)
-			(let ((files (map (λ (p) (read-file fs p)) paths)))
+			(let ((files (map (λ (p) (read-file-chunks fs p)) paths)))
 				(let loop ((ps paths) (xs files))
 					(cond ((null? ps) (apply k files)) ((car xs) (loop (cdr ps) (cdr xs))) (else (refuse (car ps) ": can't be read"))))))
 		(cond

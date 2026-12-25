@@ -12,7 +12,7 @@
 # - a proof file on a frozen library (frozen-demo.scm), accepted; with a .mm0 that differs from the
 #   library, rejected by the reader
 # - the MMB written from the proofs in memory is the one made of the MMU (direct-mmb.sh)
-# - that slice as a lib (link/bundle.scm), and broken libs
+# - that slice as a lib (link/bundle.scm), and files that are no libs
 # - the gates' shared functions (test-*-gate.sh), with each YA_MMB
 # - proofs given as MMU, with :let of their own and malformed, and writes that fail (test-frozen-proof.sh)
 # - MMU read from chunks split anywhere and written in chunks, a proof over 16 MiB (mmu-unit.scm)
