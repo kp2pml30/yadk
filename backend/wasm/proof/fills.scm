@@ -33,7 +33,7 @@
 		(theorem F bwd_pastOne ((I class)) #"pNat I /\ ~ I = mz -> ~ paLT I u1" '(Lsyl bwd_overNone (iand anl (sylc ordNonzero anl anr))))
 		(theorem F bwd_backOne ((I D N class)) #"((pNat I /\ pNat D) /\ pNat N) /\ (paLT I (ms N) /\ pAdd u1 D = I) -> paLT D N" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F bwd_oneMore ((N class)) "pNat N -> pAdd (pAdd u1 N) mz = ms N" (proof (by lia)))
-		(theorem F bwd_firstIs ((N class) (i set) (bound j set)) #"(pNat N /\ word_below (ms N) i) /\ ~ seq_win u1 N i -> i = mz"
+		(theorem F bwd_outOfFill ((N class) (i set) (bound j set)) #"(pNat N /\ word_below (ms N) i) /\ ~ seq_win u1 N i -> i = mz"
 			`(casesda anr(Lmpd (Lsyl (!! bwd_gap j) (iand (iand (La1i ,(lia-nat 1)) (Lsyl indNatCv ,(pth 'anl 'anl 'anr 'anl))) (Lsyl bwd_pastOne (iand (Lsyl indNatCv ,(pth 'anl 'anl 'anr 'anl)) anr))))
 				(!! opsElim j (exp (sylc absurd ,(pth 'anl 'anl 'anr) (Lsyl (!! iex j) (iand (iand ,(pth 'anr 'anl)
 					(Lsyl bwd_backOne (iand (iand (iand (Lsyl indNatCv ,(pth 'anl 'anl 'anl 'anr 'anl)) (Lsyl indNatCv ,(pth 'anr 'anl))) ,(pth 'anl 'anl 'anl 'anl))
@@ -50,5 +50,5 @@
 							`(Lsyl (bi2i bwd_tableIs) (iand (iand (Lsyl bwv_finOf ,(pth is 'anl 'anl)) ,(pth is 'anl 'anr)) (orrd (iand ,(pth is 'anr 'anl)
 								(mEqTrd (Lsyl anr ,j-in) (Lsyl congr_w32_some ,(pth is 'anr 'anr))))))))))
 						(exp ,(let ((r `(Lsyl (bi1i seq_repAt) ,rest)))
-							`(Lsyl (bi2i bwd_tableIs) (iand (Lsyl anl ,r) (orld (iand (Lsyl (!! bwd_firstIs j) (iand (iand ,(pth 'anl 'anl) (Lsyl anl ,r)) ,first)) (Lsyl anr ,r)))))))))))))
+							`(Lsyl (bi2i bwd_tableIs) (iand (Lsyl anl ,r) (orld (iand (Lsyl (!! bwd_outOfFill j) (iand (iand ,(pth 'anl 'anl) (Lsyl anl ,r)) ,first)) (Lsyl anr ,r)))))))))))))
 	))

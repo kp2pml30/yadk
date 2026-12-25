@@ -59,12 +59,12 @@
 				(Lmpd Lid (Lsyl (!! seq_ext i b) (Lmpd (Lsyl pAdd0 seq_nat)(Lmpd (La1i pZeroNat) (Lmpd seq_nat seq_takeSeq)))))))
 		(theorem F bwd_takeC ((V N K class)) "N = K -> w32_rev (seq_take V N) = w32_rev (seq_take V K)" (proof (by congr)))
 		(theorem F bwd_revC ((V W class)) "V = W -> w32_rev V = w32_rev W" (proof (by congr)))
-		(theorem F bwd_fitsC ((V N K class)) "N = K -> (w32_fits V mz N <-> w32_fits V mz K)" (proof (by congr)))
+		(theorem F bwd_startFitsC ((V N K class)) "N = K -> (w32_fits V mz N <-> w32_fits V mz K)" (proof (by congr)))
 		(theorem F bwd_fitsAll ((V class)) "w32_vec V -> w32_fits V mz (w32_len V)"
 			`(iand Lid (iand (iand (La1i pZeroNat) seq_nat) (mtbird (Lsyl ordLtCongR (Dadd01 seq_nat)) (Lsyl ordIrrefl seq_nat)))))
 		(theorem F pub bwd_takeTyped ((V class)) (string-append "w32_typed V " reps " -> w32_takeTyped V " reps " (w32_rev V)")
 			(let ((len '(Lsyl bwv_repLen (Lsyl seq_nat bwd_typedVec))))
-				(named `(iand (iand (mpbird (Lsyl bwd_fitsC ,len) (Lsyl bwd_fitsAll bwd_typedVec))
+				(named `(iand (iand (mpbird (Lsyl bwd_startFitsC ,len) (Lsyl bwd_fitsAll bwd_typedVec))
 					(opsSym (mEqTrd (Lsyl bwd_takeC ,len) (Lsyl bwd_revC (Lsyl bwd_takeAll bwd_typedVec))))) bwd_revTyped))))
 
 		# -- The locals
