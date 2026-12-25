@@ -1,16 +1,24 @@
 import "calls.mm0";
---| The name `Y` has in `M` the words `K + 2^16 H` and `V`; and those of the kind `T`, `J` bits wide
+--| The name `Y` has in `M` the words `K + 2^16 H` and `V`; and those of the kind `T`, with a width `J` that `D` gives it
 def blr_known (M A Y K H V: class): wff =
   $ bla_words M (blk_name A (natv Y)) (pAdd K (pMul u10000 H)) V /\ ((pNat K /\ paLT K u10000) /\ (pNat H /\ paLT H u1000000000000)) $;
-def blr_typed (M A Y T J G V: class): wff = $ blr_known M A Y (pAdd T (pMul u100 J)) G V /\ (pNat J /\ paLT J u100) $;
---| A name of the sink that is no label, and if it is in a register, in 1 of the 16
-def blr_homed (U Y: class) (.a: set): wff = $ A. a ((bl_place U Y = sx_pReg a -> abl_num a) /\ ~ bl_place U Y = sx_pLab a) $;
-def blr_operand (U Y: class): wff = $ (sx_isNat Y /\ bls_isName (natv Y)) /\ blr_homed U Y $;
---| The cases of the place of `Y`: a register, the cell, a constant, or words of another block, which mean the cell
-def blr_inReg (M A G U Y: class) (.j .a: set): wff = $ E. j E. a (blr_typed M A Y u1 j G (natv a) /\ (abl_num a /\ bl_place U Y = sx_pReg a)) $;
-def blr_inCell (M A G U Y: class) (.j .v: set): wff = $ E. j E. v (blr_typed M A Y mz j G v /\ bl_place U Y = sx_pCell) $;
-def blr_isConst (M A G U Y: class) (.j .a: set): wff = $ E. j E. a (blr_typed M A Y u2 j G (natv a) /\ (sx_isNat a /\ bl_place U Y = sx_pConst a)) $;
-def blr_inOther (M A G U Y: class) (.k .g .v: set): wff = $ E. k E. g E. v ((blr_known M A Y k g v /\ ~ g = G) /\ bl_place U Y = sx_pCell) $;
-def blr_placed (M A G U Y: class): wff = $ (blr_inReg M A G U Y \/ blr_inCell M A G U Y) \/ (blr_isConst M A G U Y \/ blr_inOther M A G U Y) $;
-theorem blr_placedOf (M A G U D Y: class) (hY: $ xSet Y $): $ bls_places M A G U D /\ blr_operand U Y -> blr_placed M A G U Y $;
-theorem blr_kinds (M A G U D Y: class) {y x v w g r t n: set}: $ bls_places M A G U D /\ blr_operand U Y -> blr_placed M A G U Y $;
+def blr_typed (M A Y T J G D V: class): wff =
+  $ blr_known M A Y (pAdd T (pMul u100 J)) G V /\ ((pNat J /\ paLT J u100) /\ pr (natv Y) J e. D) $;
+--| A name of the sink that is in 1 of the 16 registers if it is in one; and an operand, whose place is no label
+def blr_homed (U Y: class) (.a: set): wff = $ A. a (bl_place U Y = sx_pReg a -> abl_num a) $;
+def blr_named (U Y: class): wff = $ (sx_isNat Y /\ bls_isName (natv Y)) /\ blr_homed U Y $;
+def blr_noLabel (U Y: class) (.a: set): wff = $ A. a ~ bl_place U Y = sx_pLab a $;
+def blr_operand (U Y: class): wff = $ blr_named U Y /\ blr_noLabel U Y $;
+--| The cases of the place of `Y`: a register, the cell, a constant, a label, or words of another block, which mean the cell
+def blr_inReg (M A G D U Y: class) (.j .a: set): wff = $ E. j E. a (blr_typed M A Y u1 j G D (natv a) /\ (abl_num a /\ bl_place U Y = sx_pReg a)) $;
+def blr_inCell (M A G D U Y: class) (.j .v: set): wff = $ E. j E. v (blr_typed M A Y mz j G D v /\ bl_place U Y = sx_pCell) $;
+def blr_isConst (M A G D U Y: class) (.j .a: set): wff = $ E. j E. a (blr_typed M A Y u2 j G D (natv a) /\ (sx_isNat a /\ bl_place U Y = sx_pConst a)) $;
+def blr_isLabel (M A G D U Y: class) (.j .a: set): wff =
+  $ E. j E. a (blr_typed M A Y (Tb1 u1) j G D (natv a) /\ (sx_isNat a /\ bl_place U Y = sx_pLab a)) $;
+def blr_inOther (M A G D U Y: class) (.k .g .v: set): wff =
+  $ E. k E. g E. v ((blr_known M A Y k g v /\ ~ g = G) /\ (bl_place U Y = sx_pCell /\ pr (natv Y) mz e. D)) $;
+def blr_placed (M A G D U Y: class): wff =
+  $ (blr_inReg M A G D U Y \/ blr_inCell M A G D U Y) \/ (blr_isConst M A G D U Y \/ blr_inOther M A G D U Y) $;
+def blr_any (M A G D U Y: class): wff = $ blr_placed M A G D U Y \/ blr_isLabel M A G D U Y $;
+theorem blr_kindsAny (M A G U D Y: class) {y x v w g r t n: set}: $ bls_places M A G U D /\ blr_named U Y -> blr_any M A G D U Y $;
+theorem blr_kinds (M A G U D Y: class) {y x v w g r t n: set}: $ bls_places M A G U D /\ blr_operand U Y -> blr_placed M A G D U Y $;

@@ -6,7 +6,7 @@
 #   (load B C V)              the word C octets behind B is V; a new name V is a word
 #   (here K)                  K octets go to O, which `pos` says
 #   (name Y Q)                Q is the place of the name Y     (fact KEY V TEXT)   what the op KEY gives, by TEXT; without TEXT it is an equality of itself
-# and CHANGES is (out K), the octets of O and `pos`; (span B F T); or (none). ENDS has what is known at the end besides `blm_same`:
+# and CHANGES is (out K SPAN ..), K octets of O, `pos` and the spans (B F T); (span B F T); (spans SPAN ..); or (none). ENDS has what is known at the end besides `blm_same`:
 #   (load B C TEXT), or (low C N TEXT LEMMA NATS): the N octets C behind O are those of TEXT, by LEMMA from the numbers NATS, or #false if TEXT is the word
 # The theorem NAME is of the shape of `contract` in common.scm; (needs ITEMS KEYED) puts proofs, each (ITEM-OR-ITS-HEAD . PROOF), in the order of GIVEN
 (define-library (backend baseline proof ways)
@@ -86,12 +86,20 @@
 			(define names (append (map car bases) (map car values)))
 			(define spans
 				(case (car changes)
-					((out) (list '(A "pos" "out-end") (list 'O 0 (cadr changes)))) ((span) (list (cdr changes))) (else '())))
-			(define (allowed i) (if (= (length spans) 1) '(blm_spanHas blm_addSet blm_addSet) (if (= i 0) '(blm_andLeft (blm_spanHas blm_addSet blm_addSet)) '(blm_andRight (blm_spanHas blm_addSet blm_addSet)))))
+					((out) (append (list '(A "pos" "out-end") (list 'O 0 (cadr changes))) (cddr changes))) ((span) (list (cdr changes))) ((spans) (cdr changes)) (else '())))
+			(define has-span '(blm_spanHas blm_addSet blm_addSet))
+			# that the span I is in the right-nested `blm_and` of N
+			(define (nested i n) (cond ((= n 1) has-span) ((= i 0) `(blm_andLeft ,has-span)) (else `(blm_andRight ,(nested (- i 1) (- n 1))))))
+			(define (allowed i)
+				(cond ((not (eq? (car changes) 'out)) (nested i (length spans))) ((null? (cddr changes)) (nested i 2))
+					((< i 2) `(blm_andLeft ,(nested i 2))) (else `(blm_andRight ,(nested (- i 2) (- (length spans) 2))))))
+			(define (span-text s)
+				(str "(blm_span (pAdd " (name-text (car s)) " " (number-text (offset-of (cadr s))) ") (pAdd " (name-text (car s)) " " (number-text (offset-of (caddr s))) "))"))
+			(define (spans-text ss) (foldr (λ (x r) (if r (str "(blm_and " x " " r ")") x)) #false (map span-text ss)))
 			(define changes-text
 				(case (car changes)
-					((out) (str "(blo_out A O " (number-text (cadr changes)) ")"))
-					((span) (str "(blm_span (pAdd " (name-text (cadr changes)) " " (number-text (offset-of (caddr changes))) ") (pAdd " (name-text (cadr changes)) " " (number-text (offset-of (cadddr changes))) "))"))
+					((out) (let ((out (str "(blo_out A O " (number-text (cadr changes)) ")"))) (if (null? (cddr changes)) out (str "(blm_and " out " " (spans-text (cddr changes)) ")"))))
+					((span spans) (spans-text spans))
 					(else "mz")))
 			(define (end-text e)
 				(case (car e)

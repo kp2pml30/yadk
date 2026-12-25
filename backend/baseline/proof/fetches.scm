@@ -19,7 +19,7 @@
 		(prefix (only (backend baseline proof emits) F) backend/baseline/proof/emits:)
 		(prefix (only (backend baseline proof operands) F) backend/baseline/proof/operands:)
 		(prefix (only (backend baseline proof operandways) F) backend/baseline/proof/operandways:))
-	(export F by-kinds case-pre case-classes the-place the-number the-words place-proofs reg-parts reg-nat reg-is reg-below as-parts of-lemma value64 low-text fetch-contract move-contract)
+	(export F by-kinds case-pre case-classes the-place the-number the-words place-proofs name-proofs words-number reg-parts reg-nat reg-is reg-below as-parts of-lemma value64 low-text fetch-contract move-contract)
 	(begin
 		(define F (unit "backend/baseline/proof/fetches"))
 		(import-unit F backend/baseline/proof/emits:F)
@@ -38,28 +38,30 @@
 		# --The cases of the place of Y: the kind, what PRE says besides, and its classes
 		(define kind-cases
 			(list
-				(list "reg" #"blr_typed M A Y u1 Jw G (natv Cn) /\ (abl_num Cn /\ bl_place U Y = sx_pReg Cn)" '(Jw Cn))
-				(list "cell" #"blr_typed M A Y mz Jw G Vl /\ bl_place U Y = sx_pCell" '(Jw Vl))
-				(list "const" #"blr_typed M A Y u2 Jw G (natv Cn) /\ (sx_isNat Cn /\ bl_place U Y = sx_pConst Cn)" '(Jw Cn))
-				(list "other" #"(blr_known M A Y Ko Ho Vl /\ ~ Ho = G) /\ bl_place U Y = sx_pCell" '(Ko Ho Vl))))
+				(list "reg" #"blr_typed M A Y u1 Jw G D (natv Cn) /\ (abl_num Cn /\ bl_place U Y = sx_pReg Cn)" '(Jw Cn))
+				(list "cell" #"blr_typed M A Y mz Jw G D Vl /\ bl_place U Y = sx_pCell" '(Jw Vl))
+				(list "const" #"blr_typed M A Y u2 Jw G D (natv Cn) /\ (sx_isNat Cn /\ bl_place U Y = sx_pConst Cn)" '(Jw Cn))
+				(list "other" #"(blr_known M A Y Ko Ho Vl /\ ~ Ho = G) /\ (bl_place U Y = sx_pCell /\ pr (natv Y) mz e. D)" '(Ko Ho Vl))
+				(list "label" #"blr_typed M A Y (Tb1 u1) Jw G D (natv Cn) /\ (sx_isNat Cn /\ bl_place U Y = sx_pLab Cn)" '(Jw Cn))))
 		(define (case-classes kind) (caddr (assoc kind kind-cases)))
 		# in PRE, `BASE /\ CASE`: the words, the equation of the place and the number of the register or constant
 		(define (the-case st) (snd (has st 'pre)))
 		(define (the-words st) (fst (the-case st)))
-		(define (the-place kind) (λ (st) (if (member kind '("reg" "const")) (snd (snd (the-case st))) (snd (the-case st)))))
+		(define (the-place kind) (λ (st) (let ((p (snd (the-case st)))) (cond ((equal? kind "cell") p) ((equal? kind "other") (fst p)) (else (snd p))))))
 		(define (the-number st) (fst (snd (the-case st))))
-		# the items of the place of the name Y, whose `blr_operand` is (OPERAND STATE)
-		(define (place-proofs kind operand)
+		(define (words-number words kind) (let ((p (assoc kind '(("cell" . blr_word0) ("reg" . blr_word1) ("const" . blr_word2) ("label" . blr_word3))))) (if p `(Lsyl ,(cdr p) ,words) (fst (fst (fst words))))))
+		# the items of the place of the name Y, whose `blr_named` is (NAMED STATE), or whose `blr_operand` is (OPERAND STATE)
+		(define (name-proofs kind named)
 			(λ (st)
-				(let* ((name (snd (fst (operand st)))) (words (the-words st)) (at `(iand ,(has st 'area) ,name))
-						(known (fst words))
-						(word (cond ((equal? kind "reg") `(Lsyl blr_word1 ,words)) ((equal? kind "const") `(Lsyl blr_word2 ,words)) ((equal? kind "cell") `(Lsyl blr_word0 ,words)) (else (fst (fst (fst words)))))))
+				(let* ((name (snd (fst (named st)))) (words (the-words st)) (at `(iand ,(has st 'area) ,name))
+						(known (fst words)) (word (words-number words kind)))
 					(append
 						(if (equal? kind "other")
 							(list (cons '(below K) (fst (snd known))) (cons '(below H) (snd (snd known))) (cons '(fact) (snd words)))
-							(list (cons '(below J) (snd words)) (cons '(below G) (core-of (has st 'core) 'gen-below))))
+							(list (cons '(below J) (fst (snd words)))(cons '(below G) (core-of (has st 'core) 'gen-below))))
 						(list (cons '(below Y) name) (cons '(name) `(Lsyl blr_nameSum ,at)) (cons '(base Q) `(Lsyl blr_nameArea ,at)) (cons '(load Q 0) word)
 							(cons '(load Q 8) `(Lsyl blr_value ,known)))))))
+		(define (place-proofs kind operand) (name-proofs kind (λ (st) (fst (operand st)))))
 
 		# the theorem NAME for all kinds from those of 1 each, CASES in the order of kind-cases, which bind USED names
 		(define (by-kinds F name classes block args room text results pre most used operand cases)
@@ -77,7 +79,7 @@
 		(define (low-text p eq) `(mpbird ,(congr 'congr_blm_low same same same eq) ,p))
 		(define (opcode-is op) `(sylc pAddEq ,same (sylc pMulEq ,same (sylc pAddEq ,(sxb-natv op) ,same))))
 		(define (get-text op num operand)
-			(λ (in) (λ (to post) `(Lsyl blo_doRC (iand (iand ,to (iand (iand (La1i ,(sxb-isnat op)) ,(num in)) ,(fst (fst (operand in))))) ,(low-text (post 1) (opcode-is op)))))))
+			(λ (in) (λ (to post) `(Lsyl blo_doRC (iand (iand ,to (iand (iand (La1i ,(sxb-isnat op)) ,(num in)) ,(fst (fst (fst (operand in)))))) ,(low-text (post 1) (opcode-is op)))))))
 		(define (rr-low op p) (low-text p (congr 'congr_blo_rr (sxb-natv op) same same same same)))
 		(define (most-of . chains) (apply max chains))
 
@@ -95,7 +97,7 @@
 		(define fetch-pre #"blr_operand U Y /\ abl_num Tr")
 		(define (natv-eq p) `(Lsyl natvEq ,p))
 		(define (of-lemma lemma place) (λ (st) `(Lsyl ,lemma ,(place st))))
-		(define (name-nat pre) `(Lsyl natvNat ,(fst (fst (fst pre)))))
+		(define (name-nat pre) `(Lsyl natvNat ,(pth pre 'anl 'anl 'anl 'anl)))
 		(define (fetch-case F kind reg-args? chain)
 			(add-chain F (str "blr_fetch_" kind) (append '(Y Tr) (case-classes kind)) "fetch" '("A" "(natv Y)" "(natv Tr)") 10 "(bl_load U Y Tr X)" '("A" "(natv (bl_reg U Y Tr))")
 				(case-pre fetch-pre kind) fetch-most fetch-used

@@ -79,7 +79,7 @@
 			(define reg (λ (pre) (snd (fst (fst (pre-of pre))))))
 			(add-chain F name (append alu-classes (case-classes kind)) "alu" alu-args 13 text-of '("A")
 				(if extra (str "(" (case-pre alu-pre kind) #") /\ " extra) (case-pre alu-pre kind)) alu-most alu-used
-				(list (λ (pre) (reg-nat (reg pre))) (λ (pre) `(Lsyl natvNat ,(pth (pre-of pre) 'anl 'anl 'anl 'anl 'anl))) (λ (pre) (reg-nat (pth (pre-of pre) 'anl 'anr 'anr 'anl))))
+				(list (λ (pre) (reg-nat (reg pre))) (λ (pre) `(Lsyl natvNat ,(pth (pre-of pre) 'anl 'anl 'anl 'anl 'anl 'anl))) (λ (pre) (reg-nat (pth (pre-of pre) 'anl 'anr 'anr 'anl))))
 				(list #false (if reg-args? (λ (pre) (sym (reg-is (reg pre)))) #false) #false #false) chain))
 		(define (place-eq lemma kind) (λ (st) `(Lsyl ,lemma (iand ,((the-place kind) st) (La1i tru)))))
 		(define (items kind more) (λ (st) (append (reg-parts (reg-of st) 'U 'V) (cons (cons '(below Gv) (op-below (op-num st))) (append (more st) ((place-proofs kind operand-of) st))))))
@@ -94,7 +94,7 @@
 		(define (cell way kind)
 			(retext (place-eq 'blr_aluOfCell kind)
 				(via-emission way (items kind none)
-					(λ (in) (λ (to post) `(Lsyl blo_doRC (iand (iand ,to (iand (iand ,(op-nat in) ,(reg-of in)) ,(fst (fst (operand-of in)))))
+					(λ (in) (λ (to post) `(Lsyl blo_doRC (iand (iand ,to (iand (iand ,(op-nat in) ,(reg-of in)) ,(fst (fst (fst (operand-of in))))))
 						,(low-text (post 1) `(sylc pAddEq ,same (sylc pMulEq ,same (sylc pAddEq ,(op-is in) ,same))))))))
 					end)))
 		(define F (alu-case F "blr_alu_cell" "cell" #false #true (cell alu-cell "cell")))
