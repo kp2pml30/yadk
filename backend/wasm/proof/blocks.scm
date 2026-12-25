@@ -10,6 +10,7 @@
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(backend wasm proof valtac)
+		(prefix (only (bootstrap sx rec lind) F) bootstrap/sx/rec/lind:)
 		(prefix (only (backend wasm proof valid) F) backend/wasm/proof/valid:)
 		(prefix (only (backend wasm proof goals) F) backend/wasm/proof/goals:))
 	(export F)
@@ -17,6 +18,7 @@
 		(define F (unit "backend/wasm/proof/blocks"))
 		(import-unit F backend/wasm/proof/valid:F)
 		(import-unit F backend/wasm/proof/goals:F)
+		(import-unit F bootstrap/sx/rec/lind:F)
 		(define (tr a b) `(mEqTrd ,a ,b))
 		(define (ap f . ps) (fold (λ (acc p) `(Lmpd ,p ,acc)) `(La1i ,f) ps))
 		(define (is-set p) `(Lsyl sx_indSet ,p))
@@ -93,4 +95,59 @@
 					(mpbird (Lsyl bwd_fileC ,(pth 'anl 'anl 'anr)) (Lsyl anr ,is)))))))))))
 		(theorem F pub bwd_imageSmall ((M P F class)) "bwd_ofImage M P F -> bwv_small M F"
 			(named '(Lsyl bwv_checkedSmall (iand (Lsyl anl bwd_imageTyped) (Lsyl anr bwd_imageOk)))))
+
+		# -- All blocks
+
+		(theorem F bwd_inNil ((N M class) (bound i h set)) "bwd_inAll N M sx_Nil"
+			`(mpbir (!! bwd_inAllIs i h) (!! ax_gen i (!! ax_gen h (Lsyl xNone (iand (La1i sxd_elemsNil) Lid))))))
+		(define (tests x) (string-append "(bw_fits_all " x #" N = sx_True /\ bw_all_ok (bw_blocks " x ") T M = sx_True)"))
+		(theorem F congr_bw_blocks ((X Y class)) "X = Y -> bw_blocks X = bw_blocks Y" 'bw_blocksEq)
+		(theorem F bwd_testsC ((X Y N T M class)) (string-append "X = Y -> ((" (tests "X") " -> bwd_inAll N M X) <-> (" (tests "Y") " -> bwd_inAll N M Y))")
+			`(imeqd (aneqd (Lsyl Teqeq1 (sylc bw_fits_allEq Lid ,same)) (Lsyl Teqeq1 (sxn_syl3 bw_all_okEq bw_blocksEq ,same ,same))) ,(rw '((x . Lid)) '(bwd_inAll V V x) #f)))
+		(theorem F bwd_testCons ((H R N T M class))
+			(string-append "((" at-cons #" /\ sx_isNat N) /\ (sx_isArities T /\ sx_isNat M)) /\ " (tests "(sx_Cons H R)") " -> " new #" /\ " (tests "R"))
+			(lets ((both (pth 'anl 'anl 'anl)) (list-c '(sylc sx_isList_Cons (Lsyl sx_isBBlock_el (Lsyl anl anl)) (Lsyl anr anl)))
+					(fits `(Lsyl bwv_ifYes ,(tr `(opsSym (Lsyl (sylc bwd_fitsAllCons ,list-c (Lsyl sx_indSet anr)) ,(pth 'anl 'anl))) '(Lsyl anl anr))))
+					(ok `(Lsyl bwv_allOkCons (iand (iand (iand (Lsyl bwd_fnTy (Lsyl anl ,both)) (Lsyl bw_blocksTy (Lsyl anr ,both))) ,(pth 'anl 'anr))
+						,(tr `(sxn_syl3 bw_all_okEq (opsSym (Lsyl bwd_blocksCons (Lsyl ,list-c ,(pth 'anl 'anl)))) ,same ,same) '(Lsyl anr anr))))))
+				`(iand (iand (Lsyl anl ,fits) (mpbid (Lsyl Teqeq1 (sylc nat_leEq (La1i sx_arg1Node) ,same)) (Lsyl anl ,ok))) (iand (Lsyl anr ,fits) (Lsyl anr (Lsyl anr ,ok))))))
+		(theorem F bwd_inEvery ((P N T M class)) (string-append #"sx_isNat N /\ (sx_isArities T /\ sx_isNat M) -> sx_isList sxt_BBlock P -> " (tests "P") " -> bwd_inAll N M P")
+			(named (by-list 'bwd_testsC '(La1i (La1i bwd_inNil))
+				(lets ((both `(iand (Lsyl sx_isBBlock_elE (Lsyl sx_elOf ,(at 4 1))) ,(at 4 2))) (g (up 4))
+						(is `(Lsyl bwd_testCons (iand (iand (iand ,both (Lsyl anl ,g)) (Lsyl anr ,g)) anr))))
+					`(exp (Lsyl bwd_inCons (iand (iand ,both (Lsyl anl ,is)) (Lmpd (Lsyl anr ,is) (Lsyl ,(ih 'bwd_testsC 3) anl)))))))))
+
+		# -- The list of functions, `_start` and `hang` first
+
+		(define (nn k) (sxb-isnat k))
+		(define start-fn "(sx_wFunc sx_Z (bw_const sx_Z (sx_wThen (sx_wTail (sx_B1 (sx_B0 (sx_B1 sx_Z)))) sx_wEnd)))")
+		(define hang-fn "(sx_wFunc sx_Z (sx_wThen (sx_wTail (sx_B0 (sx_B0 (sx_B1 sx_Z)))) sx_wEnd))")
+		(define (tail k) `(ax_mp sx_isWCode_wEnd (ax_mp (ax_mp ,(nn k) sx_isWIns_wTail) sx_isWCode_wThen)))
+		(theorem F bwd_startTy () (string-append "sx_isWFunc " start-fn) `(ax_mp (ax_mp ,(tail 5) (ax_mp ,(nn 0) bw_constTy)) (ax_mp ,(nn 0) sx_isWFunc_wFunc)))
+		(theorem F bwd_hangTy () (string-append "sx_isWFunc " hang-fn) `(ax_mp ,(tail 4) (ax_mp ,(nn 0) sx_isWFunc_wFunc)))
+		(define hang-list `(sylc sx_isList_Cons (La1i (ax_mp bwd_hangTy sx_isWFunc_el)) bw_blocksTy))
+		(theorem F bwd_compileFuncs ((P class))
+			(string-append "sx_isList sxt_BBlock P -> bwd_funcs (bw_compile P) = seq_cons (bwd_func " start-fn ") (seq_cons (bwd_func " hang-fn ") (bwd_funcs (bw_blocks P)))")
+			(tr `(sylc bwd_funcsCons (La1i bwd_startTy) ,hang-list) '(Lsyl seq_consCong (sylc bwd_funcsCons (La1i bwd_hangTy) bw_blocksTy))))
+		(theorem F bwd_compileOk ((P T M class))
+			#"(sx_isList sxt_BBlock P /\ (sx_isArities T /\ sx_isNat M)) /\ bw_all_ok (bw_compile P) T M = sx_True -> bw_all_ok (bw_blocks P) T M = sx_True"
+			(lets ((next (λ (ty more ok) `(Lsyl anr (Lsyl anr (Lsyl bwv_allOkCons (iand (iand (iand (La1i ,ty) (Lsyl ,more ,(pth 'anl 'anl))) ,(pth 'anl 'anr)) ,ok)))))))
+				(next 'bwd_hangTy 'bw_blocksTy (next 'bwd_startTy hang-list 'anr))))
+
+		# -- The blocks of a program that the backend takes
+
+		(theorem F bwd_hereMt ((S N M I H class)) #"bwd_here S N M I H -> w32_hasAt S I (bwd_func (bwd_blockFn H))" (pth 'anl 'anr))
+		(define tree "(bw_arities F (sx_B1 (sx_B1 sx_Z)) sx_noArity)")
+		(theorem F bwd_validAll ((M F class)) (string-append #"(sx_isNat M /\ sx_isList sxt_WFunc F) /\ bw_valid M F = sx_True -> bw_all_ok F " tree " M = sx_True")
+			`(Lsyl ,(pth 'anr 'anr 'anr 'anr) bwv_checked))
+		(theorem F pub bwd_blockAt ((M P F class) (i h set)) #"bwd_ofImage M P F /\ pr i h e. sxd_elems P -> bwd_here (bwd_funcs F) (list_len P) M (ms (ms i)) h"
+			(lets ((typed '(Lsyl bwd_imageTyped anl)) (p (pth typed 'anr 'anl)) (f (pth typed 'anr 'anr)) (m (pth typed 'anl 'anl)) (ok '(Lsyl bwd_imageOk anl))
+					(tree `(sxn_syl3 bw_aritiesTy ,(pth typed 'anl 'anr) (La1i ,(nn 3)) (La1i sx_isArities_noArity)))
+					(all `(Lsyl bwd_compileOk (iand (iand ,p (iand ,tree ,m)) ,(tr `(sxn_syl3 bw_all_okEq (opsSym ,f) ,same ,same) `(Lsyl bwd_validAll (iand (Lsyl anl ,typed) (Lsyl anr ,ok)))))))
+					(blocks `(Lsyl w32ex_vecOf (Lsyl bwd_funcsVec (Lsyl bw_blocksTy ,p)))) (hang-set '(La1i (ax_mp bwd_hangTy bwd_funcSet))) (start-set '(La1i (ax_mp bwd_startTy bwd_funcSet))))
+				(named `(mpbird (Lsyl bwd_hereS ,(tr `(Lsyl bwd_funcsX ,f) `(Lsyl bwd_compileFuncs ,p)))
+					(Lsyl bwd_hereNext (iand (iand ,start-set (Lsyl bwv_consVec (iand ,hang-set ,blocks)))
+						(Lsyl bwd_hereNext (iand (iand ,hang-set ,blocks)
+							(Lmpd anr (Lsyl bwd_inAt (Lmpd (iand ,(pth ok 'anl 'anr) ,all)
+								(Lmpd ,p (Lsyl bwd_inEvery (iand (sylc list_lenTy ,p (La1i sxt_BBlockSized)) (iand ,tree ,m)))))))))))))))
 	))
