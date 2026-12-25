@@ -401,7 +401,22 @@
 							(cases* 'anr
 								(own 'lfcAct 3 `(Lsyl lfcOutRun (iand ,(is0 3) anr)))
 								`(sylc absurd (La1i ,(ne 0 1)) (Lsyl lfcNoEnd (iand ,(is0 3) anr)))))))))
-		(theorem F lfcMoveFree ((k t x set)) #"~ lf_early t /\ lfcMoveOn k t x -> lfcStepOn k t x"
+		(def F local lfcMoveTo ((K S Y class) (dummy x set)) wff #"E. x (lfcMoves S x /\ lfcS K x Y)")
+		(define F (add-gos-to F "Back" "To" "lfcMoveTo" machine "mz = mz" (λ (p) p)))
+		(theorem F lfcMoveBack ((k s t y set)) #"(lfcS k s t /\ ~ lfcEnd s) /\ (lfcMoves t y /\ ~ y = mz) -> lfcMoveTo k s y"
+			(let ((is0 (λ (d) (fst (at d 1))))
+					(own (λ (name d p) `(Lsyl ,(string->symbol (str name "Back")) (iand (La1i mEqId)
+									(Lsyl ,name (iand (iand (iand ,(fst (fst (up d))) (La1i (ax_mp lfcOfTo (ax_mp lfcOfTo ian)))) ,(snd (fst (up d)))) ,p)))))))
+				(open (fst 'anr)
+					(list '(e1)
+						(cases* (snd 'anr)
+							(cases* 'anr
+								(cases* (snd 'anr) (cases* 'anr (own 'lfcEv 5 'anr) (own 'lfcRt 5 'anr)) (own 'lfcAp 4 'anr))
+								(own 'lfcCall 3 `(Lsyl lfcOutPrim (iand (iand ,(is0 3) ,(snd (snd (up 3)))) anr))))
+							(cases* 'anr
+								(own 'lfcAct 3 `(Lsyl lfcOutRun (iand ,(is0 3) anr)))
+								`(sylc absurd (La1i ,(ne 0 1)) (Lsyl lfcNoEnd (iand ,(is0 3) anr)))))))))
+		(theorem F lfcMoveFree((k t x set)) #"~ lf_early t /\ lfcMoveOn k t x -> lfcStepOn k t x"
 			(open 'anr
 				(list '(y1)
 					(open (fst 'anr)
