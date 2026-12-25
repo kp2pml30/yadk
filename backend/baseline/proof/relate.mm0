@@ -10,7 +10,7 @@ def bls_writes (A C S: class): class = $ blm_and (blm_span (pAdd A blf_pos) (pAd
     (blm_and (blm_span (pAdd A blf_head) (pAdd A blf_spare)) (blm_and (blm_span (pAdd A blf_places) (pAdd A blc_size_arena)) (blm_span C (pAdd A S))))))) $;
 def bls_emits (A O S F: class): class =
   $ blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) (blm_span O (pAdd A S))) $;
-def bls_marks (A C O S F: class): class = $ blm_and (bls_emits A O S F)
+def bls_marks (A C O F: class): class = $ blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F))
   (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_and (blm_span (pAdd A blf_places) (pAdd A blc_size_arena)) (blm_span C O))) $;
 --| What no row writes, and what no emission writes
 def bls_base (A: class): class = $ blm_and (blm_span (pAdd A blf_stop) (pAdd A blf_change)) (blm_and (blm_span (pAdd A blf_changes_end) (pAdd A blf_pos))
@@ -24,11 +24,11 @@ def bls_tables (A: class): class = $ blm_and (blm_span (pAdd A blf_stop) (pAdd A
     (blm_and (blm_span (pAdd A blf_bias) (pAdd A blf_held)) (blm_and (blm_span (pAdd A blf_order) (pAdd A blf_head))
       (blm_and (blm_span (pAdd A blf_rows) (pAdd A blf_head_frame)) (blm_span (pAdd A blf_numbers) (pAdd A blf_types)))))))) $;
 theorem bls_emitsWrites (A B C O S: class): $ bls_order A B C O S -> blm_less (bls_emits A O S blf_args) (bls_writes A C S) $;
-theorem bls_marksWrites (A B C O S: class): $ bls_order A B C O S -> blm_less (bls_marks A C O S blf_args) (bls_writes A C S) $;
+theorem bls_marksWrites (A B C O S: class): $ bls_order A B C O S -> blm_less (bls_marks A C O blf_args) (bls_writes A C S) $;
 theorem bls_emitsMore (A B C O S F K: class) (hF: $ pNat F $) (hK: $ pNat K $) (hL: $ ~ paLT K F $):
   $ bls_order A B C O S -> blm_less (bls_emits A O S F) (bls_emits A O S K) $;
 theorem bls_marksMore (A B C O S F K: class) (hF: $ pNat F $) (hK: $ pNat K $) (hL: $ ~ paLT K F $):
-  $ bls_order A B C O S -> blm_less (bls_marks A C O S F) (bls_marks A C O S K) $;
+  $ bls_order A B C O S -> blm_less (bls_marks A C O F) (bls_marks A C O K) $;
 theorem bls_farRest (A B C O S: class): $ bls_order A B C O S -> blm_far (bls_emits A O S blf_args) (bls_rest A O) $;
 def bls_set (J M A: class) (.b .x: set): wff =
   $ A. b A. x ((pNat b /\ blm_under b (pAdd b u8) (bls_tables A)) -> mem_raw_loadRel J b u8 x -> mem_raw_loadRel M b u8 x) $;

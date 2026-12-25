@@ -92,19 +92,19 @@
 			(let ((fk (up1 fk)))
 				`(iand (Lsyl bll_nextFrom (iand (iand ,fk (Lsyl bls_natC anll)) ,(on 'anl 'anr 'anr 'anl)))
 					(Lsyl bll_nextTo (iand (iand ,fk (iand anr (Lsyl bls_natO anll))) ,(on 'anl 'anr 'anr 'anr))))))
-		(theorem F bll_logMarks ((A B C O S F K Rg class)) (str "(" fits #") /\ pNat Rg -> blm_less (bla_log A (blu_at F K)) (bls_marks A C O S blf_assign_frame)")
+		(theorem F bll_logMarks ((A B C O S F K Rg class)) (str "(" fits #") /\ pNat Rg -> blm_less (bla_log A (blu_at F K)) (bls_marks A C O blf_assign_frame)")
 			`(Lsyl blm_lessAnd (iand (Lsyl blm_lessSpan (Lsyl blm_underRight ,(region-under 'anll '("change" "changes-end") marks)))
 				(Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underEnds (iand (iand (iand ,(up1 new-0) ,(up1 new-24)) (iand (Lsyl bls_natC anll) (Lsyl bls_natO anll)))
 					bll_newIn)))))))))
 		(define q-nat '(Lsyl blk_nameNat (iand (Lsyl bls_natA anl) anrl)))
 		(theorem F bll_placeFrom ((Q K class)) #"pNat Q /\ ~ paLT Q K -> ~ paLT (pAdd Q mz) K" `(mpbid (noteqd ,(congr 'congr_paLT '(Lsyl blm_zero anl) same)) anr))
-		(theorem F bll_placeMarks ((A B C O S T class)) #"bls_order A B C O S /\ blk_isName T -> blm_less (bla_place (blk_name A T)) (bls_marks A C O S blf_assign_frame)"
+		(theorem F bll_placeMarks ((A B C O S T class)) #"bls_order A B C O S /\ blk_isName T -> blm_less (bla_place (blk_name A T)) (bls_marks A C O blf_assign_frame)"
 			(let ((in '(Lsyl blk_inTable (iand (Lsyl bls_natA anl) anr))))
 				`(Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underLeft (Lsyl blm_underEnds (iand
 					(iand (iand (sylc pAddNat ,q-nat ,(n 0)) (sylc pAddNat ,q-nat ,(n 16))) (iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA anl) ,(n (field "places")))) ,arena-end))
 					(iand (Lsyl bll_placeFrom (iand ,q-nat ,(fst in))) ,(snd in))))))))))
-		(theorem F bll_framesMarks ((A B C O S class)) "bls_order A B C O S -> blm_less (blm_span (pAdd A blf_head_frame) (pAdd A blf_assign_frame)) (bls_marks A C O S blf_assign_frame)"
-			`(Lsyl blm_lessSpan (Lsyl blm_underLeft (Lsyl blm_underRight (Lsyl blm_underLeft ,(region-under 'Lid '("head-frame" "assign-frame") '(("head-frame" "assign-frame"))))))))
+		(theorem F bll_framesMarks ((A B C O S class)) "bls_order A B C O S -> blm_less (blm_span (pAdd A blf_head_frame) (pAdd A blf_assign_frame)) (bls_marks A C O blf_assign_frame)"
+			`(Lsyl blm_lessSpan (Lsyl blm_underLeft ,(region-under 'Lid '("head-frame" "assign-frame") '(("head-frame" "assign-frame"))))))
 		# the 3 areas that `assign` needs
 		(theorem F bll_nameArea ((M A N class)) #"blm_area M A blc_size_arena /\ blk_isName N -> blm_area M (blk_name A N) u10"
 			(let* ((a (on 'anl 'anl 'anl 'anl)) (q `(Lsyl blk_nameNat (iand ,a (Lsyl anl anr)))) (in `(Lsyl blk_inTable (iand ,a anr))))
@@ -122,7 +122,7 @@
 		# --What stays
 		# `blm_far` of `bls_marks`, whose frames end before FRAME, and T, from a proof P of the order
 		(define (marks-far p frame t)
-			`(Lsyl blm_farAnd (iand ,(region-far p (list '("pos" "out-end") (list "head-frame" frame) '(O End)) t) ,(region-far p marks t))))
+			(region-far p (cons (list "head-frame" frame) marks) t))
 		# the word NAME in what differs from M by STEP, `blm_same S`, FAR of S and the spans T
 		(define (stays order name set step far t p)
 			`(Lmpd ,p (Lsyl (blm_sameLoad blm_addSet ,set) (iand ,step (iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA ,order) ,(n (field name)))) ,(region-far-word order name far t))))))
@@ -136,7 +136,7 @@
 		(theorem F bll_argsSet ((A T X Y class)) (str #"(pNat A /\ blk_isName T) /\ (yb_bits u40 X /\ yb_bits u40 Y) -> xSet " call-args)
 			`(Lsyl blr_args4 (iand ,(on 'anl 'anl) (iand (Lsyl blk_nameNat (iand ,(on 'anl 'anl) ,(on 'anl 'anr 'anl))) (iand (Lsyl anl (Lsyl anr ,(on 'anr 'anl))) (Lsyl anl (Lsyl anr ,(on 'anr 'anr))))))))
 		(def F bll_back ((P L R W M A B C O S T X Y Z F Rg Wd N class) (b set) (dummy m set)) wff
-			(str #"A. m (((blm_same (bls_marks A C O S blf_assign_frame) M m /\ (bla_words m (blk_name A T) X Y /\ bll_others M m A T)) /\ bll_open W m A B C O Z F Rg) -> "
+			(str #"A. m (((blm_same (bls_marks A C O blf_assign_frame) M m /\ (bla_words m (blk_name A T) X Y /\ bll_others M m A T)) /\ bll_open W m A B C O Z F Rg) -> "
 				"blp_leads P L R Wd m (sxd_from1 (cgr_w A mz)) b N)"))
 		(theorem F pub bll_assign ((P L R W M A B C O S T X Y Xo Yo Z F Rg Wd N class) (b set) (bound m m2 k i g j set)
 				(hM "xSet M") (hA "xSet A") (hB "xSet B") (hT "xSet T") (hX "xSet X") (hY "xSet Y") (hU "xSet Xo") (hV "xSet Yo") (hZ "xSet Z") (hW "xSet Wd"))
