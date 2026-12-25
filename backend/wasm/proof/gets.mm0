@@ -1,0 +1,4 @@
+import "pushes.mm0";
+--| The code that gets the names `X`, then `K`, goes on as `K` does from the operands with their values
+theorem bwd_doesGets (M F Q B K L R H X V: class) {w: set}: $ ((sx_isWCode K /\ bwd_locals L H) /\ (sx_isList sxt_Nat X /\ ab_names X = sx_True)) /\
+  (w32_typed V (seq_rep u40 (w32_len V)) /\ A. w (bwd_pushed L V X w -> bwd_does M F Q B K w L R)) -> bwd_does M F Q B (bw_gets X K) V L R $;
