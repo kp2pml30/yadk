@@ -44,7 +44,7 @@
 							(ex (n z)
 								(and1
 									(or
-										(ex (a b w x y) (and1 (or (op 1 0 ,v2) (op 1 1 ,v2) (op 1 2 ,v2) (op 1 3 ,v2))))
+										(ex (a b w x y) (and1 (or (op 1 0 ,v2) (op 1 1 ,v2) (op 1 2 ,v2) (op 1 3 ,v2) (op 1 8 ,v2) (op 1 9 ,v2) (op 1 10 ,v2))))
 										(ex (a k w x) (and1 (or (op 1 4 ,v2) (op 1 5 ,v2) (op 1 6 ,v2) (op 1 7 ,v2)))))))
 							(ex (a s w) (or (op 3 0 ,V) (op 3 1 ,v2)))))
 					(and2 (ex (a p k b x) (and1 (or (op 2 0 ,v2) (op 2 1 ,v3) (op 2 2 ,v2)))))
@@ -105,10 +105,14 @@
 			(inv tgt (λ (d c) (k d c (λ (dd) (c dd i)) (λ (dd j) (list-ref (op-eqs (fst (c dd i)) parts) j))))))
 
 		# int ops of 2 operands: the places are M2 and E, V and its bits, the 2 operands and the op
-		(define (add-body N W A B S Y Z)
-			(str "V = pr (yb_bv " N ") " S " /\\ ((yb_bits " N " " S " /\\ (yb_at G " Y " (yb_bv " W ") " A " /\\ yb_at G " Z " (yb_bv " W ") " B ")) /\\ paRem (pAdd " A " " B ") (pow2 " W ") " S ")"))
-		(define (sub-body N W A B S Y Z)
-			(str "V = pr (yb_bv " N ") " S " /\\ ((yb_bits " N " " S " /\\ (yb_at G " Y " (yb_bv " W ") " A " /\\ yb_at G " Z " (yb_bv " W ") " B ")) /\\ paRem (pAdd " S " " B ") (pow2 " W ") " A ")"))
+		(define (word-body2 r)
+			(λ (N W A B S Y Z)
+				(str "V = pr (yb_bv " N ") " S " /\\ ((yb_bits " N " " S " /\\ (yb_at G " Y " (yb_bv " W ") " A " /\\ yb_at G " Z " (yb_bv " W ") " B ")) /\\ " (r W A B S) ")")))
+		(define add-body (word-body2 (λ (W A B S) (str "paRem (pAdd " A " " B ") (pow2 " W ") " S))))
+		(define sub-body (word-body2 (λ (W A B S) (str "paRem (pAdd " S " " B ") (pow2 " W ") " A))))
+		(define mul-body (word-body2 (λ (W A B S) (str "paRem (pMul " A " " B ") (pow2 " W ") " S))))
+		(define divu-body (word-body2 (λ (W A B S) (str "word_div " A " " B " " S))))
+		(define remu-body (word-body2 (λ (W A B S) (str "paRem " A " " B " " S))))
 		(define (test-body r)
 			(λ (N W A B S Y Z)
 				(str "V = pr (yb_bv " N ") " S " /\\ ((yb_at G " Y " (yb_bv " W ") " A " /\\ yb_at G " Z " (yb_bv " W ") " B ") /\\ ("
@@ -117,6 +121,9 @@
 		(define ltu-body (test-body (λ (A B) (str "paLT " A " " B))))
 		(define F (body-cong F 'abpI_addC 7 add-body '((G V class))))
 		(define F (body-cong F 'abpI_subC 7 sub-body '((G V class))))
+		(define F (body-cong F 'abpI_mulC 7 mul-body '((G V class))))
+		(define F (body-cong F 'abpI_divuC 7 divu-body '((G V class))))
+		(define F (body-cong F 'abpI_remuC 7 remu-body '((G V class))))
 		(define F (body-cong F 'abpI_eqC 7 eq-body '((G V class))))
 		(define F (body-cong F 'abpI_ltuC 7 ltu-body '((G V class))))
 		# TEST? for eq and ltu, whose width is 1 and whose bits are not kept
@@ -144,6 +151,15 @@
 		(theorem F pub abp_opLtuE ((P L G M V M2 E class) (y z set) (bound w a b s set))
 			(inv-stmt "(yb_ltu y z)" ME '("w" "a" "b" "s") ltu-body '("u1" "w" "a" "b" "s" "y" "z"))
 			(int2-inv 3 #t 'abpI_ltuC))
+		(theorem F pub abp_opMulE ((P L G M V M2 E class) (y z set) (bound w a b s set))
+			(inv-stmt "(yb_mul y z)" ME '("w" "a" "b" "s") mul-body '("w" "w" "a" "b" "s" "y" "z"))
+			(int2-inv 8 #f 'abpI_mulC))
+		(theorem F pub abp_opDivuE ((P L G M V M2 E class) (y z set) (bound w a b s set))
+			(inv-stmt "(yb_divu y z)" ME '("w" "a" "b" "s") divu-body '("w" "w" "a" "b" "s" "y" "z"))
+			(int2-inv 9 #f 'abpI_divuC))
+		(theorem F pub abp_opRemuE ((P L G M V M2 E class) (y z set) (bound w a b s set))
+			(inv-stmt "(yb_remu y z)" ME '("w" "a" "b" "s") remu-body '("w" "w" "a" "b" "s" "y" "z"))
+			(int2-inv 10 #f 'abpI_remuC))
 
 		# int ops of 1 operand: the places are M2 and E, V and its bits, the operand and the op. The op's names are k and y
 		(define (int1-inv sub names lem eqs fact)

@@ -1,6 +1,7 @@
 # Exits with 0, or with the number of the first of these that is wrong, 99 when it gets no memory:
 #   1 to 3: int_shl by 3, by the width and by more; 4 to 6: int_lshr; 7: the high bits of int_trunc; 8: of int_shl on 7 bits
 #   9: an octet behind the ones that mem_raw_forget takes; 10: 2 loads of the forgotten ones give 1 word
+#   11: int_mul on 7 bits; 12: of 64 bits; 13: int_divu; 14: int_remu
 (dialect int)
 (dialect mem_raw)
 (dialect linux_amd64)
@@ -55,6 +56,23 @@
 	(let a (mem_raw_load q 8 na)) (let n (const 64 9)) (let next (addr forgotten))
 	(jump same (a v n p next)))
 (block forgotten ((p (bv 64)))
-	(let a (mem_raw_load p 8 na)) (let b (mem_raw_load p 8 na)) (let n (const 64 10)) (let next (addr done))
+	(let a (mem_raw_load p 8 na)) (let b (mem_raw_load p 8 na)) (let n (const 64 10)) (let next (addr mul-odd))
+	(jump same (a b n p next)))
+
+(block mul-odd ((p (bv 64)))
+	(let x (const 7 #x7e)) (let y (int_mul x x)) (let a (int_zext 64 y))
+	(let b (const 64 4)) (let n (const 64 11)) (let next (addr mul))
+	(jump same (a b n p next)))
+(block mul ((p (bv 64)))
+	(let x (const 64 #xfffffffffffffffd)) (let y (const 64 #x8000000000000005)) (let a (int_mul x y))
+	(let b (const 64 #x7ffffffffffffff1)) (let n (const 64 12)) (let next (addr divu))
+	(jump same (a b n p next)))
+(block divu ((p (bv 64)))
+	(let x (const 64 #xffffffffffffffff)) (let y (const 64 10)) (let a (int_divu x y))
+	(let b (const 64 #x1999999999999999)) (let n (const 64 13)) (let next (addr remu))
+	(jump same (a b n p next)))
+(block remu ((p (bv 64)))
+	(let x (const 64 #xffffffffffffffff)) (let y (const 64 10)) (let a (int_remu x y))
+	(let b (const 64 5)) (let n (const 64 14)) (let next (addr done))
 	(jump same (a b n p next)))
 (block done ((p (bv 64))) (let zero (const 64 0)) (linux_amd64_exit zero))

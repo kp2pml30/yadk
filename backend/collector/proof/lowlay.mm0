@@ -1,0 +1,6 @@
+import "../../object/proof/layouts.mm0";
+import "../../object/proof/simjump.mm0";
+import "../../../model/yair/bottom/low.mm0";
+--| A program with fewer blocks than `C` has a layout with all words below `C`: the word of each block is its number and 1
+theorem cgp_lowLayout (X C: class) {l: set}: $ sx_isList sxt_BBlock X /\ ((pNat C /\ paLT C word_mod64) /\ paLT (natv (list_len X)) C) ->
+  E. l (yb_layout (sxd_prog X) l /\ yb_low C l) $;

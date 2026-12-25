@@ -1,0 +1,62 @@
+import "../../../bootstrap/sx/eval/lemmas.mm0";
+import "../../../bootstrap/sx-compiler/fast/code.mm0";
+import "../../../bootstrap/sx-compiler/fast/text.mm0";
+import "../push/export/text.mm0";
+import "../lower/export/lower.mm0";
+import "../lower/export/run.mm0";
+import "../../../backend/object/proof/export/lower.mm0";
+import "../../../backend/amd64-baseline/proof/export/image.mm0";
+--| `(define main (typed (#quote op) (cons (#quote write) (cons (#quote #u8(72 105 10)) (#quote ())))))`, which writes `Hi` and a newline
+def lce_text: class = $ sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1
+  sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B0
+  (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B1 (sx_B1
+  (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0
+  (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons
+  (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1
+  sx_Z))))))) (sx_Cons (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0
+  (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1
+  (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0
+  (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0
+  (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons
+  (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons
+  (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1
+  sx_Z))))))) (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1
+  (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0
+  (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0
+  (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0
+  (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1
+  (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))))
+  (sx_Cons (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1
+  sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1
+  sx_Z)))))) (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1
+  (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1
+  (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0
+  (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1
+  (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))
+  (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1
+  sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0
+  (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0
+  (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1
+  (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B1
+  (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0
+  (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1
+  (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))
+  (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1
+  sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0
+  (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1
+  (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1
+  (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B1 (sx_B0 (sx_B0
+  (sx_B1 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B0
+  (sx_B1 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0
+  (sx_B1 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B0
+  (sx_B1 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1
+  (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0
+  (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B1 (sx_B0 (sx_B0
+  (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1
+  (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B0
+  (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) (sx_Cons (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))))
+  (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))
+  (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))
+  (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))
+  (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))
+  sx_Nil))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) $;

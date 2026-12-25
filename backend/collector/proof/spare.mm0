@@ -1,0 +1,9 @@
+import "moved.mm0";
+import "clear.mm0";
+--| No slot and no octet of an object of `I` is in the window of `K` at `Z`
+def cga_spare (I Z K: class) (.v .r .b .s .d .u .n: set): wff = $ A. v A. r A. b A. s A. d A. u A. n (
+  cgc_obj I v r b s d /\ obl_region v r b u n -> obl_clear Z K u (pMul u8 r) /\ obl_clear Z K v b) $;
+--| So the arena may lose it, if it isn't in the free part
+theorem cga_heapCut (W L A H P N Z K: class): $ ((pNat Z /\ pNat K) /\ (cgc_addrs H A /\ cga_spare H Z K)) /\ obl_clear Z K P N ->
+  obl_heap W L A H P N -> obl_heap (seq_write W Z mz K) L A H P N $;
+theorem cga_underCut (W Z K: class): $ obl_under W -> obl_under (seq_write W Z mz K) $;

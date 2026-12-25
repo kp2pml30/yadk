@@ -62,6 +62,16 @@
 		(theorem F pub lz_subRow ((A B V class) (x y s set)) (str ints "(lp_diff V s u40000000 /\\ pAdd s y = pAdd x u40000000) -> lp_arith lp_sub A B V")
 			(row 1 `(Lsyl lz_diffShift (iand ,(fst 'anr) (iand (Lsyl lzSubNats ,two)
 				(Lsyl lzSubSum (iand (iand ,two (Lsyl anl (Lsyl lzDiffNats ,(fst 'anr)))) ,(snd 'anr))))))))
+		(theorem F lzMulSum ((X Y S P class))
+			#"((pNat X /\ pNat Y) /\ (pNat S /\ pNat P)) /\ pAdd S (pMul u20000000 (pAdd X Y)) = pAdd P (pAdd u400000000000000 u40000000) -> pAdd S (pAdd (pMul X u20000000) (pMul u20000000 Y)) = pAdd (pAdd P (pMul u20000000 u20000000)) u40000000"
+			(proof (by lia :cert ((0 1)))))
+		(define half-nat `(La1i ,(bkM-nat (expt 2 29))))
+		(theorem F pub lz_mulRow ((A B V class) (x y s set))
+			(str ints "(lp_diff V s u40000000 /\\ pAdd s (pMul u20000000 (pAdd x y)) = pAdd (pMul x y) (pAdd u400000000000000 u40000000)) -> lp_arith lp_mul A B V")
+			(let* ((times (λ (p q) `(sylc pMulNat ,p ,q))) (p-nat (times (fst (nats fst)) (fst (nats snd)))))
+				(row 2 `(Lsyl lz_diffShift (iand ,(fst 'anr) (iand
+					(iand (sylc pAddNat ,p-nat ,(times half-nat half-nat)) (sylc pAddNat ,(times (fst (nats fst)) half-nat) ,(times half-nat (fst (nats snd)))))
+					(Lsyl lzMulSum (iand (iand ,two (iand (Lsyl anl (Lsyl lzDiffNats ,(fst 'anr))) ,p-nat)) ,(snd 'anr)))))))))
 		(theorem F lzSaysC ((V class) (A B wff)) #"(A <-> B) -> (lp_says V A <-> lp_says V B)" '(oreqd (aneqd (La1i Lbiid) Lid) (aneqd (La1i Lbiid) (noteqd Lid))))
 		(theorem F lzEvenSum ((X Y H class)) #"((pNat X /\ pNat Y) /\ pNat H) /\ pAdd X H = pAdd Y H -> X = Y" (proof (by lia :cert ((0 1)))))
 		(theorem F lzDiffFrom ((Z A B C class)) #"A = C -> (lp_diff Z A B <-> lp_diff Z C B)" (proof (by congr)))
@@ -94,6 +104,10 @@
 			#"lzDividesIn Q R X Y x mz M n mz o mz -> lp_divides Q R X Y"
 			(wits `((a ,V) (b ,(num 0)) (m hM) (p ,V) (q ,(num 0)) (r ,V) (s ,(num 0)))
 				`(Lsyl (!! lzDividesI a b m p q r s) (mpbird ,(at-all 7 'lzDividesInC 1 2 3 4 5 6 7) ,(up 7)))))
+		(theorem F lzDividesBelow ((Q R X Y M class) (x n o set) (bound a b m p q r s set) (hM #"xSet M"))
+			#"lzDividesIn Q R X Y mz x M mz n mz o -> lp_divides Q R X Y"
+			(wits `((a ,(num 0)) (b ,V) (m hM) (p ,(num 0)) (q ,V) (r ,(num 0)) (s ,V))
+				`(Lsyl (!! lzDividesI a b m p q r s) (mpbird ,(at-all 7 'lzDividesInC 1 2 3 4 5 6 7) ,(up 7)))))
 		(theorem F lzZeroAdd ((N class)) #"pNat N -> N = pAdd mz N" (proof (by lia)))
 		(theorem F lzNatIs1 ((A class) (n set) (bound k set)) #"A = n /\ finiteNat n -> lp_diff (lp_nat n) A mz"
 			(let ((nat `(Lsyl indNatCv ,(snd 'anl))))
@@ -107,22 +121,60 @@
 			(proof (by congr)))
 		(theorem F lzZeroRest ((M class)) #"pNat M -> mz = pAdd (pMul M mz) mz" (proof (by lia)))
 		(theorem F lzSomeRest ((M R class)) #"(pNat M /\ pNat R) /\ paLT R M -> paLT mz M" (proof (by lia :cert ((0 1)))))
-		(define divide "(lp_diff A a mz /\\ lp_diff B M mz) /\\ ((finiteNat q /\\ finiteNat r) /\\ (a = pAdd (pMul M q) r /\\ paLT r M))")
-		(theorem F lzDivideRow ((A B M class) (a q r set) (hM #"xSet M")) (str divide " -> lp_divides (lp_nat q) (lp_nat r) A B")
-			(let ((nat-m `(Lsyl anl (Lsyl lzDiffNats ,(snd 'anl)))) (less (pth 'anr 'anr 'anr)))
-				(named `(Lsyl (lzDividesAt hM)
-					(iand
-						(iand (iand ,(fst 'anl) (orrd ,refl)) (iand ,(pth 'anr 'anr 'anl) (Lsyl lzZeroRest ,nat-m)))
-						(iand
-							(iand (iand ,less (Lsyl lzSomeRest (iand (iand ,nat-m (Lsyl indNatCv ,(pth 'anr 'anl 'anr))) ,less))) (Lsyl lzNatIs (iand ,refl ,(pth 'anr 'anl 'anr))))
-							(orld (iand ,(snd 'anl) (Lsyl lzNatIs (iand ,refl ,(pth 'anr 'anl 'anl)))))))))))
+		(def F lz_signed ((C V N class)) wff #"C = mz /\ lp_diff V N mz \/ C = u1 /\ lp_diff V mz N")
+		(def F lz_differ ((C E O class)) wff #"C = mz /\ O = E \/ C = u1 /\ (E = mz /\ O = u1 \/ E = u1 /\ O = mz)")
+		(theorem F lzSigned0 ((C V N class)) #"lz_signed C V N /\ C = mz -> lp_diff V N mz"
+			(split 'anl (snd 'anr) `(sylc absurd (La1i ,(ne 1 0)) (mEqTrd (opsSym ,(fst 'anr)) ,(snd 'anl)))))
+		(theorem F lzSigned1 ((C V N class)) #"lz_signed C V N /\ C = u1 -> lp_diff V mz N"
+			(split 'anl `(sylc absurd (La1i ,(ne 1 0)) (mEqTrd (opsSym ,(snd 'anl)) ,(fst 'anr))) (snd 'anr)))
+		(theorem F lzSignedI ((C V N class)) #"C = mz /\ lp_diff V N mz \/ C = u1 /\ lp_diff V mz N -> lz_signed C V N" 'Lid)
+		(theorem F pub lz_signedSome ((C N class) (bound v set)) #"(C = mz \/ C = u1) /\ pNat N -> E. v lz_signed C v N"
+			(split 'anl
+				(map-ex '(v) `(Lsyl (!! lz_diffSome v) (iand ,(snd 'anl) ,nat0)) '(Lsyl lzSignedI (orld (iand anlr anr))))
+				(map-ex '(v) `(Lsyl (!! lz_diffSome v) (iand ,nat0 ,(snd 'anl))) '(Lsyl lzSignedI (orrd (iand anlr anr))))))
+		(define cut #"((pNat m /\ (pNat q /\ pNat r)) /\ (a = pAdd (pMul m q) r /\ paLT r m))")
+		(define cut-rest `(Lsyl lzZeroRest ,(pth 'anr 'anl 'anl)))
+		(define cut-less (pth 'anr 'anr 'anr))
+		(define cut-some `(Lsyl lzSomeRest (iand (iand ,(pth 'anr 'anl 'anl) ,(pth 'anr 'anl 'anr 'anr)) ,cut-less)))
+		(theorem F lzDivideUp ((Q R A B class) (a m q r set))
+			(str #"((lp_diff A a mz /\ lp_diff R r mz) /\ (lp_diff B m mz /\ lp_diff Q q mz \/ lp_diff B mz m /\ lp_diff Q mz q)) /\ " cut " -> lp_divides Q R A B")
+			(named `(Lsyl (lzDividesAt ,V) (iand
+				(iand (iand ,(pth 'anl 'anl 'anl) (orrd ,refl)) (iand ,(pth 'anr 'anr 'anl) ,cut-rest))
+				(iand (iand (iand ,cut-less ,cut-some) ,(pth 'anl 'anl 'anr)) ,(snd 'anl))))))
+		(theorem F lzDivideDown ((Q R A B class) (a m q r set))
+			(str #"((lp_diff A mz a /\ lp_diff R mz r) /\ (lp_diff B m mz /\ lp_diff Q mz q \/ lp_diff B mz m /\ lp_diff Q q mz)) /\ " cut " -> lp_divides Q R A B")
+			(named `(Lsyl (lzDividesBelow ,V) (iand
+				(iand (iand ,(pth 'anl 'anl 'anl) (orld ,refl)) (iand ,cut-rest ,(pth 'anr 'anr 'anl)))
+				(iand (iand (iand ,cut-some ,cut-less) ,(pth 'anl 'anl 'anr)) ,(snd 'anl))))))
+		(define divide (str #"((lz_signed c A a /\ lz_signed e B m) /\ (lz_differ c e o /\ (lz_signed o Q q /\ lz_signed c R r))) /\ " cut))
+		(theorem F lzDivideSigned ((Q R A B c e o class) (a m q r set)) (str divide " -> lp_divides Q R A B")
+			(let*
+				((of (λ (d . path) (apply pth (cons (up d) path)))) (a-is (λ (d) (of d 'anl 'anl 'anl))) (b-is (λ (d) (of d 'anl 'anl 'anr))) (q-is (λ (d) (of d 'anl 'anr 'anr 'anl))) (r-is (λ (d) (of d 'anl 'anr 'anr 'anr)))
+					(by (λ (n p eq) `(Lsyl ,(if (= n 0) 'lzSigned0 'lzSigned1) (iand ,p ,eq))))
+					# with the signs C, E and O, proved by the last 3
+					(case (λ (c e o c-is e-is o-is)
+						`(Lsyl ,(if (= c 0) 'lzDivideUp 'lzDivideDown) (iand (iand (iand ,(by c (a-is 2) c-is) ,(by c (r-is 2) c-is))
+							(,(if (= e 0) 'orld 'orrd) (iand ,(by e (b-is 2) e-is) ,(by o (q-is 2) o-is)))) ,(of 2 'anr))))))
+				(split (pth 'anl 'anr 'anl)
+					(split (of 1 'anl 'anl 'anr)
+						(case 0 0 0 (fst 'anlr) (fst 'anr) `(mEqTrd ,(snd 'anlr) ,(fst 'anr)))
+						(case 0 1 1 (fst 'anlr) (fst 'anr) `(mEqTrd ,(snd 'anlr) ,(fst 'anr))))
+					(split (snd 'anr)
+						(case 1 0 1 (fst 'anlr) (fst 'anr) (snd 'anr))
+						(case 1 1 0 (fst 'anlr) (fst 'anr) (snd 'anr))))))
 		(theorem F lzArithDivides ((N A B V R class) (bound r set) (h #"xSet R"))
 			#"N = lp_quotient /\ lp_divides V R A B \/ N = lp_remainder /\ lp_divides R V A B -> lp_arith N A B V"
 			(named `(orrd ,(put-as 'r 'h '(mpbird (Lsyl lzEitherC anr) anl)))))
-		(theorem F pub lz_divideRow ((A B M class) (a q r set) (hM #"xSet M"))
-			(str divide " -> lp_arith lp_quotient A B (lp_nat q) /\\ lp_arith lp_remainder A B (lp_nat r)")
-			(let ((one (λ (side) `(Lsyl (lzArithDivides (xSetP ,(num 8) ,V)) (,side (iand ,refl (lzDivideRow hM)))))))
-				(named `(iand ,(one 'orld) ,(one 'orrd)))))
+		(theorem F pub lz_divideRow ((Q R A B c e o class) (a m q r set) (hQ #"xSet Q") (hR #"xSet R"))
+			(str divide " -> lp_arith lp_quotient A B Q /\\ lp_arith lp_remainder A B R")
+			(named `(iand (Lsyl (lzArithDivides hR) (orld (iand ,refl lzDivideSigned))) (Lsyl (lzArithDivides hQ) (orrd (iand ,refl lzDivideSigned))))))
+		(theorem F lzSignedUp ((Q S class)) #"(pNat Q /\ pNat S) /\ S = pAdd u40000000 Q -> pAdd Q u40000000 = pAdd S mz" (proof (by lia :cert ((0 -1)))))
+		(theorem F lzSignedDown ((Q S class)) #"(pNat Q /\ pNat S) /\ pAdd S Q = u40000000 -> pAdd mz u40000000 = pAdd S Q" (proof (by lia :cert ((0 -1)))))
+		(theorem F pub lz_signedShift ((C V Q S class))
+			#"lz_signed C V Q /\ ((pNat Q /\ pNat S) /\ (C = mz /\ S = pAdd u40000000 Q \/ C = u1 /\ pAdd S Q = u40000000)) -> lp_diff V S u40000000"
+			(let* ((nats (pth (up 1) 'anr 'anl)) (to (λ (sign eq) `(Lsyl lz_diffShift (iand (Lsyl ,sign (iand ,(fst 'anl) ,(fst 'anr)))
+						(iand (iand ,(snd nats) (La1i ,(bkM-nat (expt 2 30)))) (Lsyl ,eq (iand ,nats ,(snd 'anr)))))))))
+				(split (pth 'anr 'anr) (to 'lzSigned0 'lzSignedUp) (to 'lzSigned1 'lzSignedDown))))
 		(theorem F lzNoneUnder ((M R class)) #"((pNat M /\ pNat R) /\ pAdd M u20000000 = pAdd u20000000 mz) -> ~ paLT R M" (proof (by lia :cert ((0 1)))))
 		(theorem F lzNoneAbove ((M R class)) #"((pNat M /\ pNat R) /\ pAdd mz u20000000 = pAdd u20000000 M) -> ~ paLT R M" (proof (by lia :cert ((0 -1)))))
 		(define no-divides #"lp_diff B u20000000 u20000000 /\ lp_divides Q R A B -> C")

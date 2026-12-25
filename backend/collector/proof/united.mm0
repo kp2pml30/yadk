@@ -1,0 +1,12 @@
+import "state.mm0";
+import "done.mm0";
+import "room.mm0";
+import "cells.mm0";
+import "parted.mm0";
+--| When a collection is asked for, the arena and the memory of the collector are 1 memory `w`: that of the output without the
+--| program's. It has what a collection starts from
+theorem cgo_united (M E L C S A I P Q: class) (m n: set) {w b o t k: set}:
+  $ (cgm_extra E L C S A I P Q /\ ~ Q = mz) /\ (obl_store m n I L A P Q /\ obl_split n M E) ->
+    E. w E. b E. o E. t ((((obl_split m M w /\ cgm_halves C S b o P Q t) /\
+          ((pNat Q /\ ~ paLT Q P) /\ E. k (mem_raw_readable w o k /\ pAdd o k = P))) /\
+        (cgm_page w S b o Q t /\ cgc_rest w L C A I o P)) /\ E. k (obl_space w P k /\ pAdd P k = Q)) $;

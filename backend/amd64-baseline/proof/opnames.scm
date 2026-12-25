@@ -75,9 +75,17 @@
 		(define F (add F "Trunc" "A B" two (named "Trunc" both '(w a s) (pth 'anr 'anl) (bv 'sxd_natvSet) any (width-by "Trunc" same))))
 		(define F (add F "Shl" "A B C" three
 			(named "Shl" last-two '(w a s) (pth 'anr 'anl) (bv 'xSetS) any (own-width "Shl" (pth 'anl 'anl 'anr 'anr) (pth 'anr 'anr 'anl 'anr)))))
+		# the type of the value is that of the operand Y at AT
+		(define (operand-width name y at)
+			`(mpbird (Lsyl abl_widthOf (iand ,same (La1i ,(cat "abl_ty" name))))
+				(Lsyl (!! abl_widthAt y c v n) (iand ,(pth 'anl 'anr 'anl 'anl 'anr) (iand (iand ,y (iand ,(bv 'xSetS) ,any)) ,at)))))
 		(define F (add F "Lshr" "A B" two
-			(named "Lshr" both '(w a s) (pth 'anr 'anl) (bv 'xSetS) any `(mpbird (Lsyl abl_widthOf (iand ,same (La1i abl_tyLshr)))
-				(Lsyl (!! abl_widthAt y c v n) (iand ,(pth 'anl 'anr 'anl 'anl 'anr) (iand (iand ,(pth 'anl 'anl 'anr) (iand ,(bv 'xSetS) ,any)) ,(pth 'anr 'anr 'anl 'anr))))))))
+			(named "Lshr" both '(w a s) (pth 'anr 'anl) (bv 'xSetS) any (operand-width "Lshr" (pth 'anl 'anl 'anr) (pth 'anr 'anr 'anl 'anr)))))
+		(define F (add F "Mul" "A B C" three (sum "Mul")))
+		(define (divided name)
+			(named name both '(w a b s) (pth 'anr 'anl) (bv 'xSetS) any (operand-width name (pth 'anl 'anl 'anl) (pth 'anr 'anr 'anl 'anr 'anl))))
+		(define F (add F "Divu" "A B" two (divided "Divu")))
+		(define F (add F "Remu" "A B" two (divided "Remu")))
 		(define F (add F "Word" "A" "sx_isNat A" (named "Word" (num) '(e w) (pth 'anr 'anr) (bv `(xSetN ,(nat 64))) any (width-by "Word" (of-width 64)))))
 		(define F (add F "Code" "A B" #"(sx_isList sxt_BTy A /\ sx_isNat B)"
 			(named "Code" `(iand (La1i abl_typesSet) ,(num 'anr)) '(w) (pth 'anr 'anr 'anr) `(La1i (xSetP (xSetN ,(nat 1)) abl_typesSet)) any (no-width "Code") 'k)))

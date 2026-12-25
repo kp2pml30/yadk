@@ -1,0 +1,5 @@
+import "loads.mm0";
+--| All ops that load the roots, by induction over the types that are left
+theorem cgr_loadsAll (P L R X O T F K H A B W J S: class) (m c: set) (hA: $ xSet A $) (hB: $ xSet B $) (hW: $ xSet W $):
+  $ (yb_layout P L /\ cgr_stored P L m X O T F K H) /\ (sx_isBTerm J /\ cgr_loadsGo P L R m X O T F K H A B W J c sx_Nil) ->
+    sx_isList sxt_OTy S -> cgr_loadsGo P L R m X O T F K H A B W J c S $;

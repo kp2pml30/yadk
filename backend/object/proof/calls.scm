@@ -78,9 +78,16 @@
 			`(Lmpd ,(mps inv '(La1i tru) `(sylc xElL (Lsyl xEq1 ,(a-is 1)) anr)) (!! opsElim e2 (!! opsElim r2 (obl_leftIn ,(elim '(v2 n2) rest))))))
 		(define (ends d) `(xInjD ,V ,V ,V ,V ,(at d 2)))
 
-		(theorem F pub obl_callMeets ((P D Q L F O f class) (a b e m t h n g v p q x k set) (hF #"xSet F") (hO #"xSet O"))
-			(str "(yb_layout P D /\\ (obl_inBody (sx_oLet x f k) e g /\\ (obl_store m n h L v p q /\\ obl_env L v g t p q))) /\\ a = yb_state m t (yb_let (ms (ms (natv x))) F (sxd_term (ol_term k (sx_Cons (sx_kBind x (ol_result f)) e)))) -> "
-				"b = yo_state h n g (yod_term (sx_oLet x f k)) -> yod_op f = O /\\ ol_result f = sx_kOther -> " does " -> obl_meets P D Q L a b")
+		(define (call-stmt J met)
+			(str "(yb_layout P D /\\ (obl_inBody (sx_oLet x f k) e g /\\ (obl_store m n h L v p q /\\ obl_env L v g t p q))) /\\ a = yb_state m t (yb_let (ms (ms (natv x))) F (sxd_term " J ")) -> "
+				"b = yo_state h n g (yod_term (sx_oLet x f k)) -> yod_op f = O /\\ ol_result f = sx_kOther -> " does " -> " met))
+		(define (do-stmt J met)
+			(str "(yb_layout P D /\\ (obl_inBody (sx_oDo f k) e g /\\ (obl_store m n h L v p q /\\ obl_env L v g t p q))) /\\ a = yb_state m t (yb_do F (sxd_term " J ")) -> "
+				"b = yo_state h n g (yod_term (sx_oDo f k)) -> yod_op f = O -> " do-does " -> " met))
+		# at the lowered body, by the theorem with any text
+		(define (at-lowered by rel) `(exp (exp (exp (Lmpd ,(mps by (up 3) (at 3 1) (at 3 2) 'anr) (Lsyl (,rel ,V ,V ,V) ,(pth (up 3) 'anl 'anr 'anl)))))))
+		(theorem F obl_callMeetsAt ((P D Q L F O f J class) (a b e m t h n g v p q x k set) (hF #"xSet F") (hO #"xSet O"))
+			(call-stmt "J" "obl_metBy P D Q (obl_after L v p q (sx_Cons (sx_kBind x (ol_result f)) e) J k) a b")
 			(let* ((form (λ (d) `(Lsyl obl_formLet ,(pth (inbody d) 'anl 'anl)))) (val (pS word V)) (fact (at 4 4)) (stored (pth fact 'anr 'anr))
 					(v-is (pth fact 'anl 'anl)) (bits (pth fact 'anl 'anr)) (g2 `(abp_setSet ,V (xSetP ,nat ,val))) (t2 `(abp_setSet ,V (xSetP ,ms2-nat ,val))))
 				(define can-step
@@ -93,7 +100,7 @@
 					`(sylc xElL (Lsyl xEq1 (opsSym ,b-is)) (sylc xElL (Lsyl xEq2 (Lsyl xEq1 (opsSym ,(fst (ends 4)))))
 						(Lsyl (obp_let hO ,V ,V ,V ,val ,V ,V ,V ,nat ,tr) (iand ,(pth fact 'anr 'anl) (La1i obl_wordNz))))))
 				(define good
-					(mps `(obl_letGood ,word ,V ,V ,V ,V ,V ,V) `(iand ,(inbody 5)
+					(mps `(obl_letGoodAt ,word ,V ,V ,V) `(iand ,(inbody 5)
 						(iand (sylc obl_knownOther ,(snd (hyp 5 3)) (La1i (obl_bvNotAny ,(num 64)))) (Lsyl (obl_fitsBits ,(num 64) ,V) (Lsyl ,bits anl)))) 'anr))
 				(define env-up
 					(mps `(obl_envSetC ,nat ,val ,word ,V ,V ,V) `(iand ,(env 6) ,(fst `(Lsyl obl_fitsLet ,(pth (inbody 6) 'anl))))
@@ -107,9 +114,11 @@
 								(sylc xElL (Lsyl xEq1 (opsSym (Lsyl (mEqTrd ,(snd (ends 4)) (mEqTrd ,(pth (at 4 3) 'anr 'anr)
 									,(congr 'congr_yb_state same (congr 'congr_yb_set same same v-is) same))) anl))) ,next))))))))))
 
-		(theorem F pub obl_doMeets ((P D Q L F O f class) (a b e m t h n g v p q k set) (hF #"xSet F") (hO #"xSet O"))
-			(str "(yb_layout P D /\\ (obl_inBody (sx_oDo f k) e g /\\ (obl_store m n h L v p q /\\ obl_env L v g t p q))) /\\ a = yb_state m t (yb_do F (sxd_term (ol_term k e))) -> "
-				"b = yo_state h n g (yod_term (sx_oDo f k)) -> yod_op f = O -> " do-does " -> obl_meets P D Q L a b")
+		(theorem F pub obl_callMeets ((P D Q L F O f class) (a b e m t h n g v p q x k set) (hF #"xSet F") (hO #"xSet O"))
+			(call-stmt "(ol_term k (sx_Cons (sx_kBind x (ol_result f)) e))" "obl_meets P D Q L a b") (at-lowered '(obl_callMeetsAt hF hO) 'obl_metLetRel))
+
+		(theorem F obl_doMeetsAt ((P D Q L F O f J class) (a b e m t h n g v p q k set) (hF #"xSet F") (hO #"xSet O"))
+			(do-stmt "J" "obl_metBy P D Q (obl_after L v p q e J k) a b")
 			(let* ((form (λ (d) `(Lsyl obl_formDo ,(pth (inbody d) 'anl 'anl)))) (fact (at 4 4)))
 				(define can-step
 					`(Lmpd (Lsyl (!! obl_doCan n3) anr) ,(elim '(n3) (can (pS (num 0) V V tr)
@@ -121,12 +130,14 @@
 					`(sylc xElL (Lsyl xEq1 (opsSym ,b-is)) (sylc xElL (Lsyl xEq2 (Lsyl xEq1 (opsSym (mEqTrd ,(fst (ends 4)) ,(fst fact)))))
 						(Lsyl (obp_do hO ,V ,V ,V ,V ,V ,(num 0) ,tr) ,(pth fact 'anr 'anl)))))
 				(define next
-					(mps 'obl_nextAt (mps 'obl_goodNext `(Lsyl (obl_relGood ,V ,V ,V ,V ,V ,V) (iand (Lsyl obl_inDo ,(inbody 5)) anr)) `(Lsyl ,(pth fact 'anr 'anr) anl)) (env 5)))
+					(mps 'obl_nextAt (mps 'obl_goodNext `(Lsyl (obl_afterGood ,V ,V ,V) (iand (Lsyl anr (Lsyl obl_inDo ,(inbody 5))) anr)) `(Lsyl ,(pth fact 'anr 'anr) anl)) (env 5)))
 				(meets can-step (outcome `(!! obl_doOutcome k1 f1 j1 r1 e2 r2 v2 n2 hF ,tr)
 					`(Lmpd ,(mps '(!! obl_doEach v2 n2 n4 e2) (hyp 3 4) 'anrl) ,(elim '(n4)
 						(put-names '() `((d1 ,(pS V V V tr))) (λ (lf eq)
 							`(iand ,(lf '(wcel (pr b (pr e1 d1)) (yo_step Q)) source)
 								(sylc xElL (Lsyl xEq1 (opsSym (Lsyl (mEqTrd ,(snd (ends 4)) ,(pth (at 4 3) 'anr 'anr)) anl))) ,next))))))))))
+		(theorem F pub obl_doMeets ((P D Q L F O f class) (a b e m t h n g v p q k set) (hF #"xSet F") (hO #"xSet O"))
+			(do-stmt "(ol_term k e)" "obl_meets P D Q L a b") (at-lowered '(obl_doMeetsAt hF hO) 'obl_metDoRel))
 
 		(theorem F pub obl_memDown ((P D Q F H M G V H2 M2 E X class)) #"F = pr u2 X -> yo_op Q F H M G V H2 M2 E -> yb_op P D F G M V M2 E /\ E = mz"
 			(named `(exp (Lmpd ,(mps 'obp_opMemE 'anl 'anr) (exp (iand (orld (orrd (iand anrl (Lsyl anrr anr)))) (Lsyl anrr anr)))))))

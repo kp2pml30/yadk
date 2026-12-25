@@ -4,6 +4,7 @@
 		(core file)
 		(core mm1)
 		(frontend sx text terms)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(only (frontend sx source tac) tset ialds)
 		(prefix (only (frontend lisp compiler passes) F) frontend/lisp/compiler/passes:)
 		(prefix (only (frontend lisp source linux) F) frontend/lisp/source/linux:)
@@ -49,6 +50,8 @@
 		(theorem F lccMakes ((B class) (bound p o set)) #"lcc_makesElf B -> pr p o e. B -> refines (elf_regTraces (sxd_bytes o)) (yo_traces (yod_prog p))"
 			'(Lsyl (!! eal o) (!! eal p)))
 		(theorem F lccTextC ((X Y H class)) #"X = Y -> (lm_text X H <-> lm_text Y H)" (proof (by congr)))
+		# apart, as mm0-c takes 55 variables in a theorem at most
+		(define F (congr-lemmas F '((elf_regStep 1 #f))))
 		(theorem F lccElfC ((X Y S class)) #"X = Y -> (refines (elf_regTraces X) S <-> refines (elf_regTraces Y) S)" (proof (by congr)))
 		(def F local lccAllows ((I O class) (dummy p set)) wff #"E. p (lm_text I p /\ refines (elf_regTraces O) (lm_linux (lm_limited lp_table lp_operations p)))")
 		(theorem F lccAllowsBack ((I O class) (bound p set))

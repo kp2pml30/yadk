@@ -8,6 +8,15 @@ theorem skv_opAdd (P H M G A B W X Y Z: class) (hW: $ xSet W $):
 theorem skv_opSub (P H M G A B W X Y Z: class) (hW: $ xSet W $):
   $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
       (yb_bits W Z /\ paRem (pAdd Z Y) (pow2 W) X)) -> skv_op P (yb_sub A B) H M G (pr (yb_bv W) Z) H M $;
+theorem skv_opMul (P H M G A B W X Y Z: class) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
+      (yb_bits W Z /\ paRem (pMul X Y) (pow2 W) Z)) -> skv_op P (yb_mul A B) H M G (pr (yb_bv W) Z) H M $;
+theorem skv_opDivu (P H M G A B W X Y Z: class) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
+      (yb_bits W Z /\ word_div X Y Z)) -> skv_op P (yb_divu A B) H M G (pr (yb_bv W) Z) H M $;
+theorem skv_opRemu (P H M G A B W X Y Z: class) (hW: $ xSet W $):
+  $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
+      (yb_bits W Z /\ paRem X Y Z)) -> skv_op P (yb_remu A B) H M G (pr (yb_bv W) Z) H M $;
 theorem skv_opEq (P H M G A B W X Y Z: class) (hW: $ xSet W $):
   $ (xSet H /\ xSet M) /\ (((skv_is G A (pr (yb_bv W) X) /\ skv_is G B (pr (yb_bv W) Y)) /\ (pNat X /\ pNat Y)) /\
       (X = Y /\ Z = u1 \/ ~ X = Y /\ Z = mz)) -> skv_op P (yb_eq A B) H M G (pr (yb_bv u1) Z) H M $;

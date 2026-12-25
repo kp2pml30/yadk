@@ -28,10 +28,9 @@
 				("list->bytevector" bytes octets) ("cons" octets octet octets) ("bytevector-length" int bytes) ("bytevector-u8-ref" int bytes octet)
 				("typed?" bool any) ("typed" typed name any)
 				("type-name" any typed) ("inner" any typed)))
-		# the text of a seed: SHOW are the definitions with `show`, INTEGERS the constants to take, WITHOUT the primitives not to call
-		(define (random-texts show integers without)
+		# the text of a seed: SHOW are the definitions with `show`, INTEGERS the constants to take
+		(define (random-texts show integers)
 			(define constants (cons (cons 'int (apply quoted integers)) leaves))
-			(define callable (filter (λ (p) (not (member (car p) without))) primitives))
 			(define (random s d env want)
 				(define (r k n) (modulo (quotient (mix s k) 4294967296) n))
 				(define (sub k env want) (random (mix s (+ 100 k)) (- d 1) env want))
@@ -68,7 +67,7 @@
 									((and (eq? want 'fun) (< 0 (r 5 6))) (let ((x (car (names 10 1 '("i" "j"))))) (call "#lambda" (call x) (sub 0 (bound (list x) env) 'int))))
 									((and (eq? want 'int) (< (r 5 4) 1)) (call (sub 0 env 'fun) (sub 1 env 'int)))
 									(else
-										(let ((l (filter (λ (p) (eq? (cadr p) want)) callable)))
+										(let ((l (filter (λ (p) (eq? (cadr p) want)) primitives)))
 											(if (null? l) (sub 0 env want)
 												(let ((p (list-ref l (r 6 (length l))))) (apply call (cons (car p) (subs env (cddr p))))))))))))))
 			(λ (s)

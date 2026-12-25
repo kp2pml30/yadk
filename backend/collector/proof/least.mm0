@@ -1,0 +1,4 @@
+import "room.mm0";
+import "cells.mm0";
+--| All copies together take no more than the objects of before
+theorem cgd_least (U L C A I F O P T E X Y S G: class) {n: set}: $ cgc_inv U L C A I F O P T E X Y S G -> E. n (pAdd O n = P /\ ~ paLT (pAdd T n) G) $;

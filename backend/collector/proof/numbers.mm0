@@ -1,0 +1,21 @@
+import "clear.mm0";
+import "made.mm0";
+import "../../object/proof/newcode.mm0";
+--| The free part of the arena is below `2^47`
+theorem cgq_bounds (N M H L A P Q: class): $ obl_store N M H L A P Q ->
+  (pNat P /\ ~ paLT u800000000000 P) /\ (pNat Q /\ ~ paLT u800000000000 Q) $;
+--| An object of `x` slots and `y` octets at the start `p` of the free part: its octets start at `v`, it takes `j` octets, `w` is
+--| behind them, and `h` are its counts, at `z`
+theorem cgq_sizes (p x y: set) {v j w z h: set}: $ (pNat p /\ ~ paLT u800000000000 p) /\
+    ((pNat x /\ pNat y) /\ ((paLT x u80000000 /\ paLT y u100000000) /\ ~ (x = mz /\ y = mz))) ->
+  E. v E. j E. w E. z E. h ((((paLT x u80000000 /\ paLT y u100000000) /\ ~ (x = mz /\ y = mz)) /\
+    (cgc_tile v x y p j /\ (pAdd p j = w /\ yb_bits u40 w))) /\ (cgc_head x y h /\ (pNat z /\ pAdd z u8 = v))) $;
+--| What `yo_makes` adds to the store, by the slots and octets of the new object
+theorem cgq_made (I X Y O H: class) {k s d e: set}: $ yo_makes I X Y O H /\ ((pNat X /\ pNat Y) /\ ~ (X = mz /\ Y = mz)) ->
+  E. k E. s E. d (k = yo_refKind /\ (((pNat O /\ ~ E. e pr O e e. I) /\ (s = seq_rep (yo_ofObj mz) X /\ d = seq_rep mz Y)) /\
+    H = yb_set I O (yo_object k X Y s d))) $;
+--| A count that the lowering knows is the one that the program has
+theorem cgq_knownSlots (U A C D E I X: class) (g r b: set) (hX: $ xSet X $): $ obl_inBody (sx_oNew r b U A C D) E g ->
+  sx_isNat I /\ ol_known r E = sx_kNum I -> yb_at g (natv r) (yb_bv u40) X -> X = natv I $;
+theorem cgq_knownOctets (U A C D E I X: class) (g r b: set) (hX: $ xSet X $): $ obl_inBody (sx_oNew r b U A C D) E g ->
+  sx_isNat I /\ ol_known b E = sx_kNum I -> yb_at g (natv b) (yb_bv u40) X -> X = natv I $;

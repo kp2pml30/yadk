@@ -5,6 +5,7 @@
 		(core mm1)
 		(only (mm0 env) env-names)
 		(only (model amd64 mem sem) bkM-nat)
+		(only (logic nat peano logic cong) congr-lemmas)
 		(only (bootstrap sx eval eval) sx-eval-start sx-eval sx-eval-tree sx-eval-goals)
 		(only (model yair link tac) at num)
 		(prefix (only (example link source) F prog) example/link/source:)
@@ -60,6 +61,8 @@
 				(iani (iani (iani (ax_mp (ax_mp low (ax_mp ma_sourceTy obl_lower)) anl) image) (iani ,(bkM-nat 268435456) (ax_mp ,(bkM-nat 268435456) ordIrrefl)))
 					(ax_mp (ax_mp (iani (iani ma_sourceTy low) (!! maSourceHalts l)) (!! obl_halts k (!! maNil l y))) (!! alimi k (imim1i anl))))
 				(!! abl_halts k (!! maNil l y))))
+		# apart, as mm0-c takes 55 variables in a theorem at most
+		(define F (congr-lemmas F '((elf_regStep 1 #f))))
 		(theorem F maProcessCg ((A O H class)) #"A = O -> (yl_halts (elf_start (sxd_bytes A)) (elf_regStep (x_len (sxd_bytes A))) H <-> yl_halts (elf_start (sxd_bytes O)) (elf_regStep (x_len (sxd_bytes O))) H)"
 			'(:steps (by congr)))
 		(define claim (str "E. b E. o ((ol_program ma_source = sx_Some b /\\ bl_image b = sx_Some o) /\\ " (process "o") ")"))

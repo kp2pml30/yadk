@@ -6,6 +6,7 @@
 		(only (backend object proof tac) up at fst snd pth)
 		(only (model amd64 mem sem) bkM-nat bkM-mul bkM-add bkM-lt)
 		(only (bootstrap sx lib context) mp* tr)
+		(only (backend amd64-bootstrap proof prog) in-seg)
 		(prefix (only (backend amd64-bootstrap proof prog) F) backend/amd64-bootstrap/proof/prog:)
 		(prefix (only (backend amd64-baseline proof cellop) F) backend/amd64-baseline/proof/cellop:))
 	(export F)
@@ -42,7 +43,7 @@
 			(let ((nY (pth 'anl 'anl 'anl)) (nZ (pth 'anl 'anl 'anr)))
 				(mp* 'abp_loadKeep (cell-nat nY) (cell-nat nZ) `(Lsyl abl_cellApart (iand (iand ,nZ ,nY) ,(pth 'anl 'anr))) 'anr)))
 		(theorem F pub abl_cellPut ((N Y X class) (k set) (bound m set))
-			#"((pNat Y /\ paLT Y u2000) /\ x_word X) /\ (mem_raw_readable k u10000000 u10000 /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) -> E. m (mem_raw_storeRel k (abp_cell Y) u8 X m /\ elf_image m N = elf_image k N)"
+			#"((pNat Y /\ paLT Y u2000) /\ x_word X) /\ (mem_raw_readable k u10000000 u10000 /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) -> E. m mem_raw_storeRel (elf_data k N) (abp_cell Y) u8 X m"
 			(let* ((nC (cell-nat (pth 'anl 'anl 'anl))) (in `(Lsyl abl_cellIn ,(pth 'anl 'anl))))
-				`(Lmpd ,(mp* '(!! abp_winStore m) (pth 'anr 'anl) nC in `(Lsyl abp_wordBits ,(pth 'anl 'anr)))
-					(!! eximd m (exp (iand anr ,(mp* 'abp_storeImage (pth 'anl 'anr 'anr 'anl) (pth 'anl 'anr 'anr 'anr) `(Lsyl ,nC anl) `(Lsyl ,(fst in) anl) 'anr)))))))))
+				`(Lmpd ,(mp* '(!! abp_winStore l) (pth 'anr 'anl) nC in `(Lsyl abp_wordBits ,(pth 'anl 'anr)))
+					(Lsyl (!! abl_dataStores ii l m) (iand ,(in-seg (pth 'anr 'anr) nC (fst in)) ,nC)))))))

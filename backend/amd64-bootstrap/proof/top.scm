@@ -189,7 +189,7 @@
 											(iand ,(at 5 3) (iand (mpbid (Lsyl abp_topMemKC (opsSym ,km)) (Lsyl abp_startMem ,ef))
 												(Lsyl (!! abp_topXsRcx j9) ,(snd (fst (at 5 1)))))))))))))))
 		(theorem F abp_topStepNe ((N class) (x y z set)) #"pr x (pr y z) e. elf_step N -> ~ x = mz"
-			(with-dummies (q r2 k2)
+			(with-dummies (q r2 k2 d)
 				(list 'Lmpd '(!! xRelE s t xSetS (xSetP xSetS xSetS))
 					(list 'Lcom12 (el-ex '(s t) (list 'xAnd (el-ex '(p r k e u v) (list 'Lcom12 (list 'exp
 						`(mpbird (noteqd (Lsyl Teqeq1 (mEqTrd (opsSym ,(fst (snd 'anl))) ,(fst (fst (fst 'anr))))))

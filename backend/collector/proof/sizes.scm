@@ -44,6 +44,11 @@
 		(theorem F cgr_twice () #"T. -> pMul u100000000 u2 = u200000000" (proof (by lia)))
 		(theorem F pub cgr_pow33 () #"pow2 (Tb1 u10) = u200000000"
 			`(Teqtr (ax_mp (Teqcom cgr_suc32) word_powIdx) (Teqtr (ax_mp ,(bkM-nat 32) (ax_mp tu2 word_powSucc)) (Teqtr (Tmuleq1 obl_pow32) (ax_mp tru cgr_twice)))))
+		(theorem F cgr_suc31 () #"ms (Tb1 (Tb1 (Tb1 (Tb1 u1)))) = u20" (bkM-suc 31))
+		(theorem F cgr_doubled ((X class)) #"pNat X /\ pMul X u2 = u100000000 -> Tb0 X = Tb0 u80000000" (proof (by lia :cert ((0 1)))))
+		(theorem F cgr_halved ((X class)) #"pNat X /\ pMul X u2 = u100000000 -> X = u80000000" (mps 'sxn_b0inj 'anl `(La1i ,(bkM-nat (expt 2 31))) 'cgr_doubled))
+		(theorem F pub cgr_pow31 () #"pow2 (Tb1 (Tb1 (Tb1 (Tb1 u1)))) = u80000000"
+			`(ax_mp (iani word_powNat (Teqtr (Teqcom (ax_mp ,(bkM-nat 31) (ax_mp tu2 word_powSucc))) (Teqtr (ax_mp cgr_suc31 word_powIdx) obl_pow32))) cgr_halved))
 
 		# --The numbers
 		# under a name P for the number Q and one more for P

@@ -1,0 +1,4 @@
+import "amd64.mm0";
+import "written.mm0";
+--| The compiler has an ELF for a program that writes, so `lm_amd64Correct` speaks of 1
+theorem lcc_example {o: set}: $ E. o pr (sxd_bytes lce_text) o e. lcc_amd64 $;

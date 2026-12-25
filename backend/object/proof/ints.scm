@@ -6,6 +6,7 @@
 		(only (logic nat peano logic cong) congr-lemmas)
 		(backend object proof tac)
 		(backend object proof simtac)
+		(backend object proof met)
 		(only (backend object proof opinv) el el-ex el-and el-or leaf inj)
 		(prefix (only (backend object proof sims) F) backend/object/proof/sims:))
 	(export F)
@@ -22,19 +23,24 @@
 			`(exp (iand anll (iand (Lsyl obl_intOp (mpbid ,(congr 'congr_yb_int same same 'anrl) anlr)) (Lsyl anl (Lsyl anr anrr))))))
 
 		# The op I of OPS, by its tag, with the operands A and B: what its values have by its definition
-		(define ops '(yb_add yb_sub yb_eq yb_ltu yb_zext yb_trunc yb_shl yb_lshr))
+		(define ops '(yb_add yb_sub yb_eq yb_ltu yb_zext yb_trunc yb_shl yb_lshr yb_mul yb_divu yb_remu))
 		(define rests
 			'((and (= N w1) (paRem (pAdd x1 y1) (pow2 w1) Z)) (and (= N w1) (paRem (pAdd Z y1) (pow2 w1) x1))
 				(and (= N (u1)) (or (and (= x1 y1) (= Z (u1))) (and (not (= x1 y1)) (= Z (mz)))))
 				(and (= N (u1)) (or (and (paLT x1 y1) (= Z (u1))) (and (not (paLT x1 y1)) (= Z (mz)))))
 				(and (and (= N a1) (not (paLT a1 w1))) (= Z x1)) (and (and (= N a1) (not (paLT w1 a1))) (paRem x1 (pow2 a1) Z))
-				(and (= N w1) (paRem (pMul x1 (pow2 a1)) (pow2 w1) Z)) (and (= N w1) (word_div x1 (pow2 a1) Z))))
-		(define (two? i) (< i 4))
+				(and (= N w1) (paRem (pMul x1 (pow2 a1)) (pow2 w1) Z)) (and (= N w1) (word_div x1 (pow2 a1) Z))
+				(and (= N w1) (paRem (pMul x1 y1) (pow2 w1) Z)) (and (= N w1) (word_div x1 y1 Z)) (and (= N w1) (paRem x1 y1 Z))))
+		# the tags of the ops of 2 names, in the order of `yb_int2`, and those of `yb_int1`
+		(define twos '(0 1 2 3 8 9 10))
+		(define ones '(4 5 6 7))
+		(define (two? i) (memv i twos))
+		(define (index i is) (if (= i (car is)) 0 (+ 1 (index i (cdr is)))))
 		(define (int-of i)
-			(let ((op (list-ref ops i)) (word '(yb_at G b1 (yb_bv w1) x1)))
+			(let ((op (list-ref ops i)) (forms (if (two? i) twos ones)) (word '(yb_at G b1 (yb_bv w1) x1)))
 				(named (put-names '() (if (two? i) `((a1 hA) (b1 hB) (w1 ,V) (x1 ,V) (y1 ,V)) `((b1 hB) (a1 hA) (w1 ,V) (x1 ,V))) (λ (lf eq)
 					`(iand ,(lf (if (two? i) '(and (yb_at G a1 (yb_bv w1) x1) (yb_at G b1 (yb_bv w1) y1)) word) 'anl)
-						,(dis (remainder i 4) 4 `(iand ,(lf `(= F (,op a1 b1)) same) ,(lf (list-ref rests i) 'anr)))))))))
+						,(dis (index i forms) (length forms) `(iand ,(lf `(= F (,op a1 b1)) same) ,(lf (list-ref rests i) 'anr)))))))))
 		(theorem F obl_ofAdd ((G N Z A B class) (w x y set) (hA #"xSet A") (hB #"xSet B"))
 			#"(yb_at G A (yb_bv w) x /\ yb_at G B (yb_bv w) y) /\ (N = w /\ paRem (pAdd x y) (pow2 w) Z) -> yb_int2 (yb_add A B) G N Z" (int-of 0))
 		(theorem F obl_ofSub ((G N Z A B class) (w x y set) (hA #"xSet A") (hB #"xSet B"))
@@ -51,6 +57,12 @@
 			#"yb_at G B (yb_bv w) x /\ (N = w /\ paRem (pMul x (pow2 A)) (pow2 w) Z) -> yb_int1 (yb_shl A B) G N Z" (int-of 6))
 		(theorem F obl_ofLshr ((G N Z A B class) (w x set) (hA #"xSet A") (hB #"xSet B"))
 			#"yb_at G B (yb_bv w) x /\ (N = w /\ word_div x (pow2 A) Z) -> yb_int1 (yb_lshr A B) G N Z" (int-of 7))
+		(theorem F obl_ofMul ((G N Z A B class) (w x y set) (hA #"xSet A") (hB #"xSet B"))
+			#"(yb_at G A (yb_bv w) x /\ yb_at G B (yb_bv w) y) /\ (N = w /\ paRem (pMul x y) (pow2 w) Z) -> yb_int2 (yb_mul A B) G N Z" (int-of 8))
+		(theorem F obl_ofDivu ((G N Z A B class) (w x y set) (hA #"xSet A") (hB #"xSet B"))
+			#"(yb_at G A (yb_bv w) x /\ yb_at G B (yb_bv w) y) /\ (N = w /\ word_div x y Z) -> yb_int2 (yb_divu A B) G N Z" (int-of 9))
+		(theorem F obl_ofRemu ((G N Z A B class) (w x y set) (hA #"xSet A") (hB #"xSet B"))
+			#"(yb_at G A (yb_bv w) x /\ yb_at G B (yb_bv w) y) /\ (N = w /\ paRem x y Z) -> yb_int2 (yb_remu A B) G N Z" (int-of 10))
 
 		# The op I on names of the program, so on those of the output by LEMMA above
 		(define (up-of i lemma)
@@ -63,8 +75,8 @@
 						(done 'orrd `(mpbird ,(congr 'congr_yb_int1 `(sylc xPairEq ,same (sylc xPairEq ,same (sylc xPairEq ,(fst names) ,same))) same same same)
 							(Lsyl (,lemma ,V obl_ms2Set) (iand ,(word (snd names) (at 3 2)) ,(snd 'anr)))))))
 					(case (λ (j) (leaf (if (= i j) yes `(xTag ,(num i) ,(num j) ,(ne i j) ,same ,(rest j)))))))
-				(named `(exp ,(el 'anr (el-ex '(n1 z1) (el-and (el-or (el-ex '(a1 b1 w1 x1 y1) (el-and (apply el-or (map case (iota 0 1 4)))))
-					(el-ex '(b1 a1 w1 x1) (el-and (apply el-or (map case (iota 4 1 8)))))))))))))
+				(named `(exp ,(el 'anr (el-ex '(n1 z1) (el-and (el-or (el-ex '(a1 b1 w1 x1 y1) (el-and (apply el-or (map case twos))))
+					(el-ex '(b1 a1 w1 x1) (el-and (apply el-or (map case ones))))))))))))
 		(theorem F obl_upAdd ((L A G P Q V class) (a b t set)) #"obl_env L A G t P Q -> yb_int (yb_add a b) G V -> yb_int (yb_add (ms (ms a)) (ms (ms b))) t V" (up-of 0 'obl_ofAdd))
 		(theorem F obl_upSub ((L A G P Q V class) (a b t set)) #"obl_env L A G t P Q -> yb_int (yb_sub a b) G V -> yb_int (yb_sub (ms (ms a)) (ms (ms b))) t V" (up-of 1 'obl_ofSub))
 		(theorem F obl_upEq ((L A G P Q V class) (a b t set)) #"obl_env L A G t P Q -> yb_int (yb_eq a b) G V -> yb_int (yb_eq (ms (ms a)) (ms (ms b))) t V" (up-of 2 'obl_ofEq))
@@ -73,8 +85,15 @@
 		(theorem F obl_upTrunc ((L A G P Q V class) (a b t set)) #"obl_env L A G t P Q -> yb_int (yb_trunc a b) G V -> yb_int (yb_trunc a (ms (ms b))) t V" (up-of 5 'obl_ofTrunc))
 		(theorem F obl_upShl ((L A G P Q V class) (a b t set)) #"obl_env L A G t P Q -> yb_int (yb_shl a b) G V -> yb_int (yb_shl a (ms (ms b))) t V" (up-of 6 'obl_ofShl))
 		(theorem F obl_upLshr ((L A G P Q V class) (a b t set)) #"obl_env L A G t P Q -> yb_int (yb_lshr a b) G V -> yb_int (yb_lshr a (ms (ms b))) t V" (up-of 7 'obl_ofLshr))
-		(theorem F obl_funTrunc ((a b set)) #"T. -> abp_ybFunOp (yb_trunc a b)"
-			(named (dis 9 14 (put-names '() `((c ,V) (d ,V)) (λ (lf eq) (lf '(= (yb_trunc a b) (yb_trunc c d)) same))))))
+		(theorem F obl_upMul ((L A G P Q V class) (a b t set)) #"obl_env L A G t P Q -> yb_int (yb_mul a b) G V -> yb_int (yb_mul (ms (ms a)) (ms (ms b))) t V" (up-of 8 'obl_ofMul))
+		(theorem F obl_upDivu ((L A G P Q V class) (a b t set)) #"obl_env L A G t P Q -> yb_int (yb_divu a b) G V -> yb_int (yb_divu (ms (ms a)) (ms (ms b))) t V" (up-of 9 'obl_ofDivu))
+		(theorem F obl_upRemu ((L A G P Q V class) (a b t set)) #"obl_env L A G t P Q -> yb_int (yb_remu a b) G V -> yb_int (yb_remu (ms (ms a)) (ms (ms b))) t V" (up-of 10 'obl_ofRemu))
+		# the form I of `abp_ybFunOp`, of OP
+		(define (fun i op) (named (dis i 17 (put-names '() `((c ,V) (d ,V)) (λ (lf eq) (lf `(= (,op a b) (,op c d)) same))))))
+		(theorem F obl_funTrunc ((a b set)) #"T. -> abp_ybFunOp (yb_trunc a b)" (fun 9 'yb_trunc))
+		(theorem F obl_funMul ((a b set)) #"T. -> abp_ybFunOp (yb_mul a b)" (fun 14 'yb_mul))
+		(theorem F obl_funDivu ((a b set)) #"T. -> abp_ybFunOp (yb_divu a b)" (fun 15 'yb_divu))
+		(theorem F obl_funRemu ((a b set)) #"T. -> abp_ybFunOp (yb_remu a b)" (fun 16 'yb_remu))
 
 		# The let of the op I, with the names NAMES in the source op, whose typed parts are by FORM and which becomes B by BOTTOM
 		(define (parts-of form names) (named-parts (let-parts 'obl_formB form) names))
@@ -91,7 +110,7 @@
 							(other result (snd 'anr))
 							`(iand (sylc obl_doesInt (iand (La1i ,(of-names `((a ,set-a) (b ,(ms2-set nat))) `(abp_ybFunOp (,op a b)) `(ax_mp tru ,is-fun)))
 								,(mps up-is (env 3) (fst (at 3 2)))) anr) (La1i (obl_valWordI ,V ,V)))))))))))
-		(theorem F pub obl_simConst ((P D Q L class) (x j c k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bConst j c)) k)"
+		(met-let F obl_simConst obl_letConst ((P D Q L class) (x j c k set)) "yb_layout P D" "x (sx_oB (sx_bConst j c)) k"
 			(let ((names (parts-of 'obl_formBConst '(j c))))
 				(sim-let (pS (num 0) (num 0) nat nat) (decoded 'sxd_opConst)
 					`(Lmpd (Lsyl ,(of-names `((n1 ,nat) (c1 ,nat)) '(imp (yo_op Q (yb_const n1 c1) H M G V H2 M2 E) (and (and (yb_bits n1 c1) (= V (pr (yb_bv n1) c1))) END)) 'obp_opConstE) ,(let-op 1))
@@ -100,20 +119,26 @@
 							`(iand (Lsyl anr anrl) anrr)
 							`(iand (sylc obl_knownConst (iand ,(cdr (assq 'c (names 2))) (La1i obq_resultConst)) (La1i (obl_bvNotAny ,nat))) (Lsyl (obl_fitsBits ,nat ,nat) (Lsyl anl anrl)))
 							`(iand (Lsyl (obl_doesConst ,nat ,nat) (Lsyl anl anrl)) (La1i (obl_valWordI ,nat ,nat)))))))))
-		(theorem F pub obl_simAdd ((P D Q L class) (x j y z k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bAdd j y z)) k)"
+		(met-let F obl_simAdd obl_letAdd ((P D Q L class) (x j y z k set)) "yb_layout P D" "x (sx_oB (sx_bAdd j y z)) k"
 			(sim-int 0 'obl_upAdd 'obl_funAdd 'obl_formBAdd '(j y z) '(sx_bAdd j (ol_x y) (ol_x z)) 'sxd_opAdd 'obq_bottomAdd 'obq_resultAdd))
-		(theorem F pub obl_simSub ((P D Q L class) (x j y z k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bSub j y z)) k)"
+		(met-let F obl_simSub obl_letSub ((P D Q L class) (x j y z k set)) "yb_layout P D" "x (sx_oB (sx_bSub j y z)) k"
 			(sim-int 1 'obl_upSub 'obl_funSub 'obl_formBSub '(j y z) '(sx_bSub j (ol_x y) (ol_x z)) 'sxd_opSub 'obq_bottomSub 'obq_resultSub))
-		(theorem F pub obl_simEq ((P D Q L class) (x y z k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bEq y z)) k)"
+		(met-let F obl_simEq obl_letEq ((P D Q L class) (x y z k set)) "yb_layout P D" "x (sx_oB (sx_bEq y z)) k"
 			(sim-int 2 'obl_upEq 'obl_funEq 'obl_formBEq '(y z) '(sx_bEq (ol_x y) (ol_x z)) 'sxd_opEq 'obq_bottomEq 'obq_resultEq))
-		(theorem F pub obl_simLtu ((P D Q L class) (x y z k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bLtu y z)) k)"
+		(met-let F obl_simLtu obl_letLtu ((P D Q L class) (x y z k set)) "yb_layout P D" "x (sx_oB (sx_bLtu y z)) k"
 			(sim-int 3 'obl_upLtu 'obl_funLtu 'obl_formBLtu '(y z) '(sx_bLtu (ol_x y) (ol_x z)) 'sxd_opLtu 'obq_bottomLtu 'obq_resultLtu))
-		(theorem F pub obl_simZext ((P D Q L class) (x j y k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bZext j y)) k)"
+		(met-let F obl_simZext obl_letZext ((P D Q L class) (x j y k set)) "yb_layout P D" "x (sx_oB (sx_bZext j y)) k"
 			(sim-int 4 'obl_upZext 'obl_funZext 'obl_formBZext '(j y) '(sx_bZext j (ol_x y)) 'sxd_opZext 'obq_bottomZext 'obq_resultZext))
-		(theorem F pub obl_simTrunc ((P D Q L class) (x j y k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bTrunc j y)) k)"
+		(met-let F obl_simTrunc obl_letTrunc ((P D Q L class) (x j y k set)) "yb_layout P D" "x (sx_oB (sx_bTrunc j y)) k"
 			(sim-int 5 'obl_upTrunc 'obl_funTrunc 'obl_formBTrunc '(j y) '(sx_bTrunc j (ol_x y)) 'sxd_opTrunc 'obq_bottomTrunc 'obq_resultTrunc))
-		(theorem F pub obl_simShl ((P D Q L class) (x j i y k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bShl j i y)) k)"
+		(met-let F obl_simShl obl_letShl ((P D Q L class) (x j i y k set)) "yb_layout P D" "x (sx_oB (sx_bShl j i y)) k"
 			(sim-int 6 'obl_upShl 'obl_funShl 'obl_formBShl '(j i y) '(sx_bShl j i (ol_x y)) 'sxd_opShl 'obq_bottomShl 'obq_resultShl))
-		(theorem F pub obl_simLshr ((P D Q L class) (x i y k set)) #"yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bLshr i y)) k)"
+		(met-let F obl_simLshr obl_letLshr ((P D Q L class) (x i y k set)) "yb_layout P D" "x (sx_oB (sx_bLshr i y)) k"
 			(sim-int 7 'obl_upLshr 'obl_funLshr 'obl_formBLshr '(i y) '(sx_bLshr i (ol_x y)) 'sxd_opLshr 'obq_bottomLshr 'obq_resultLshr))
+		(met-let F obl_simMul obl_letMul ((P D Q L class) (x j y z k set)) "yb_layout P D" "x (sx_oB (sx_bMul j y z)) k"
+			(sim-int 8 'obl_upMul 'obl_funMul 'obl_formBMul '(j y z) '(sx_bMul j (ol_x y) (ol_x z)) 'sxd_opMul 'obq_bottomMul 'obq_resultMul))
+		(met-let F obl_simDivu obl_letDivu ((P D Q L class) (x y z k set)) "yb_layout P D" "x (sx_oB (sx_bDivu y z)) k"
+			(sim-int 9 'obl_upDivu 'obl_funDivu 'obl_formBDivu '(y z) '(sx_bDivu (ol_x y) (ol_x z)) 'sxd_opDivu 'obq_bottomDivu 'obq_resultDivu))
+		(met-let F obl_simRemu obl_letRemu ((P D Q L class) (x y z k set)) "yb_layout P D" "x (sx_oB (sx_bRemu y z)) k"
+			(sim-int 10 'obl_upRemu 'obl_funRemu 'obl_formBRemu '(y z) '(sx_bRemu (ol_x y) (ol_x z)) 'sxd_opRemu 'obq_bottomRemu 'obq_resultRemu))
 		))

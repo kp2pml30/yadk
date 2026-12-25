@@ -1,0 +1,18 @@
+import "baseop.mm0";
+import "../../amd64-bootstrap/proof/progsub.mm0";
+--| A store of what is there already keeps the code, wherever it goes
+theorem abl_sameStore (N A W X: class) (k: set) {m: set}: $ pNat A /\ mem_raw_loadRel k A W X ->
+  E. m (mem_raw_storeRel k A W X m /\ elf_image m N = elf_image k N) $;
+--| The instruction at `p` has an outcome that keeps the code, but no step in either machine
+def abl_refused (N: class) (p r k: set) (.q .s .m .w: set): wff = $
+  E. q E. s E. m (cpu_ins (elf_image k N) p r k q s m /\ elf_image m N = elf_image k N) /\
+  (~ E. w pr (elf_state p r k) w e. elf_step N /\ ~ E. w pr (elf_state p r k) w e. elf_regStep N) $;
+--| So is `MOV [rax], cl` to an octet of the code that is that of cl
+theorem abl_refusedOctet (N: class) (p r k a o: set): $ (pNat p /\
+    (a64_at (elf_image k N) p mz cpu_x88 /\ a64_at (elf_image k N) p u1 cpu_x08)) /\
+  ((x_reg r x_rax = a /\ seq_win u400000 N a) /\ (paRem (x_reg r x_rcx) word_mod8 o /\ mem_raw_loadRel k a u1 o)) -> abl_refused N p r k $;
+--| So is `ADD qword [rbx], 0` to a word that starts in the code
+theorem abl_refusedWord (N: class) (p r k a x: set): $ (pNat p /\
+    ((a64_at (elf_image k N) p mz x_rexW /\ a64_at (elf_image k N) p u1 cpu_x83) /\
+     (a64_at (elf_image k N) p u2 cpu_x43 /\ (a64_at (elf_image k N) p (Tb1 u1) mz /\ a64_at (elf_image k N) p u4 mz)))) /\
+  ((x_reg r cpu_rbx = a /\ seq_win u400000 N a) /\ (paLT a word_mod64 /\ mem_raw_loadRel k a u8 x)) -> abl_refused N p r k $;

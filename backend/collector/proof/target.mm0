@@ -1,0 +1,48 @@
+import "chain.mm0";
+--| How many of the types `S` are `any`, and how many are not
+def cgv_numAny (S: class): class = $ natv (cg_count sx_True S) $;
+def cgv_numOther (S: class): class = $ natv (cg_count sx_False S) $;
+--| The arguments `H` of a target with the types `S`; `F` numbers its `any`s and `K` all else
+def cgv_target (P L S H F K: class): wff = $ cgr_values P L (yod_ty S) H /\
+  (cgv_ranks cgr_isAny (yod_ty S) F mz mz (natv (list_len S)) (cgv_numAny S) /\
+    cgv_ranks cgr_notAny (yod_ty S) K mz mz (natv (list_len S)) (cgv_numOther S)) $;
+--| The first target, of the new object and the types `N`, which is 0 there, and the second one with the types `N` and the names from `A` on
+def cgv_first (P L G N VS H F K: class): wff = $ (sx_isList sxt_OTy VS /\ N = VS) /\
+  (cgv_target P L (sx_Cons sx_oAny VS) H F K /\ (pr mz (pr (yb_bv u40) mz) e. H /\ cgv_names G (Tb1 u1) H)) $;
+def cgv_second (P L G N A H F K: class): wff = $
+  sx_isList sxt_OTy N /\ (cgv_target P L N H F K /\ (cgv_names G (natv A) H /\ (sx_isNat A /\ paLT (Tb1 u1) (natv A)))) $;
+--| What the block that saves the roots is entered with in the memory `M`: the counts, the names of the arguments of both targets, those
+--| of the first one without the new object, which `H1` has as 0, and the targets
+def cgv_enters (M G B P Q R K C1 C2 S1 H1 S2 H2: class) (.s .t: set): wff = $
+  (((yb_at G u1 (yb_bv u40) P /\ (yb_at G u2 (yb_bv u40) Q /\ mem_raw_loadRel M Q u8 B)) /\
+    ((yb_at G (Tb1 u1) (yb_bv u40) R /\ yb_bits u40 R) /\ (yb_at G (natv (cg_save_z S1 S2)) (yb_bv u40) K /\ yb_bits u40 K))) /\
+  ((pr mz (pr (yb_bv u40) mz) e. H1 /\ cgv_names G (Tb1 u1) H1) /\ cgv_names G (natv (cg_save_y S1)) H2)) /\
+  (E. s (yb_at G (ms (natv (cg_save_z S1 S2))) (yb_code s) C1 /\ yb_bits u40 C1) /\
+    E. t (yb_at G (ms (ms (natv (cg_save_z S1 S2)))) (yb_code t) C2 /\ yb_bits u40 C2)) $;
+--| The page behind a list
+theorem cgv_onList (P L S B C X Q T F H Z W: class): $
+  (cgv_on P L S B C /\ X = pAdd B (pMul u8 C)) /\ ((cgv_ranks Q T F mz mz Z W /\ pNat Z) /\ paLT (pAdd C W) u2000) ->
+    cgv_on P L (cgv_upto S X Q T F H Z) B (pAdd C W) $;
+--| The 4 lists: each one goes to the word `C` of the page and those behind it, where the first root is 0 already
+theorem cgv_firstAnys (P L R G S B C X N VS H F K J: class) (c: set): $
+  (((cgv_on P L S B C /\ X = pAdd B (pMul u8 C)) /\ (cgv_first P L G N VS H F K /\ sx_isBTerm J)) /\
+      paLT (pAdd (ms C) (natv (list_len VS))) u2000) ->
+    cgv_goes P L R G (cgv_upto S X cgr_isAny (yod_ty (sx_Cons sx_oAny VS)) F H (natv (list_len (sx_Cons sx_oAny VS)))) B
+      (pAdd C (cgv_numAny (sx_Cons sx_oAny VS))) J c ->
+    cgv_goes P L R G (cgv_with S B C mz) B (ms C) (cg_anys N (sx_B0 (sx_B0 (sx_B1 sx_Z))) J) c $;
+theorem cgv_firstOthers (P L R G S B C X N VS H F K J: class) (c: set): $
+  (((cgv_on P L S B C /\ X = pAdd B (pMul u8 C)) /\ (cgv_first P L G N VS H F K /\ sx_isBTerm J)) /\
+      paLT (pAdd C (natv (list_len VS))) u2000) ->
+    cgv_goes P L R G (cgv_upto S X cgr_notAny (yod_ty (sx_Cons sx_oAny VS)) K H (natv (list_len (sx_Cons sx_oAny VS)))) B
+      (pAdd C (cgv_numOther (sx_Cons sx_oAny VS))) J c ->
+    cgv_goes P L R G S B C (cg_others N (sx_B0 (sx_B0 (sx_B1 sx_Z))) J) c $;
+theorem cgv_secondAnys (P L R G S B C X N A H F K J: class) (c: set): $
+  (((cgv_on P L S B C /\ X = pAdd B (pMul u8 C)) /\ (cgv_second P L G N A H F K /\ sx_isBTerm J)) /\
+      paLT (pAdd C (natv (list_len N))) u2000) ->
+    cgv_goes P L R G (cgv_upto S X cgr_isAny (yod_ty N) F H (natv (list_len N))) B (pAdd C (cgv_numAny N)) J c ->
+    cgv_goes P L R G S B C (cg_anys N A J) c $;
+theorem cgv_secondOthers (P L R G S B C X N A H F K J: class) (c: set): $
+  (((cgv_on P L S B C /\ X = pAdd B (pMul u8 C)) /\ (cgv_second P L G N A H F K /\ sx_isBTerm J)) /\
+      paLT (pAdd C (natv (list_len N))) u2000) ->
+    cgv_goes P L R G (cgv_upto S X cgr_notAny (yod_ty N) K H (natv (list_len N))) B (pAdd C (cgv_numOther N)) J c ->
+    cgv_goes P L R G S B C (cg_others N A J) c $;
