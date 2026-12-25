@@ -299,7 +299,7 @@
 							,(fst kept))
 						(!! iald u ,(snd (quiet 'xSetS)))))))))
 
-		(define way-in #"(mem_raw_loadRel M (pAdd A blf_top) u8 p /\ blr_fitsIn A p Oc) /\ (blm_area M p Oc /\ blm_apart (pAdd A mz) (pAdd A blf_stack) (pAdd p mz) (pAdd p Oc))")
+		(define way-in #"(mem_raw_loadRel M (pAdd A blf_top) u8 p /\ (blr_fitsIn A p Oc /\ ~ paLT (pAdd A blf_blocks) (pAdd p blr_deepest))) /\ (blm_area M p Oc /\ blm_apart (pAdd A mz) (pAdd A blf_stack) (pAdd p mz) (pAdd p Oc))")
 		(define (goal block m steps) (str "blp_ok P L R " block " " m " " run " b " steps))
 		(define makes (str "(" way-in ") -> (A. m (" (post "m") " -> " (goal "bln_next" "m" "N") ") -> " (goal "Bl" "M" "(pAdd Kt N)") ")"))
 		(define makes-of "blr_makes M A S Zs Dp Is Js Oc Bl Kt P L R N b")
@@ -319,10 +319,11 @@
 			(str keeps #" /\ " stands " -> " ends " -> A. m (" (post "m") " -> " (goal "bln_next" "m" "N") ")") `(!! alimd m (imim1d (exp (!! blr_manyAfter p q m u x ,@the-sets))))))
 		(define F (add-theorem F 'blr_manyAt `(,run-classes (b set) (bound p q m u x set) ,@all-sets)
 			(str "E. p E. q " (loads "p" "q") " -> (" given " -> " (goal "Bl" "M" "(pAdd Kt N)") ")")
-			(let* ((g (λ steps (apply on (cons 'anr steps)))) (both `(iand ,(g 'anl 'anl 'anl) (iand anl ,(g 'anl 'anl 'anr 'anr)))) (fits `(Lsyl (!! blr_manyFits p) ,both)))
+			(let* ((g (λ steps (apply on (cons 'anr steps)))) (both `(iand ,(g 'anl 'anl 'anl) (iand anl ,(g 'anl 'anl 'anr 'anr)))) (fits `(Lsyl (!! blr_manyFits p) ,both)) (top (on 'anl 'anl 'anl 'anl))
+					(room `(Lmpd ,top (Lsyl (!! eal p) (Lsyl (!! blr_roomyAll p) ,(g 'anl 'anl 'anr 'anr))))))
 				(named `(!! eex p (!! eex q (exp (Lmpd
 					(Lmpd ,(g 'anr) (Lsyl (!! blr_manyPost p q m u x ,@the-sets) ,both))
-					(Lmpd (iand (iand ,(on 'anl 'anl 'anl 'anl) ,fits) (Lsyl blr_placeMany (iand (iand ,(g 'anl 'anl 'anr 'anl) (Lsyl blr_manyOrder ,both)) ,fits)))
+					(Lmpd (iand (iand ,top (iand ,fits ,room)) (Lsyl blr_placeMany (iand (iand ,(g 'anl 'anl 'anr 'anl) (Lsyl blr_manyOrder ,both)) ,fits)))
 						(Lsyl (!! eal p) (Lsyl (!! blr_makesAll p m) ,(g 'anl 'anr))))))))))))
 		(define F (add-public F 'blr_liftMany `((J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Js Rn Kt Oc Bl P L R N class) (b set) ,@all-sets)
 			(str #"(blr_quiet A B C S Nb Ev Eh Lo /\ (pNat Oc /\ ~ paLT blr_deepest Oc)) /\ (((blm_ready P L M A N /\ blr_high M A S Fi E X) /\ (bls_order A B C O S /\ pr M Y e. Ev)) -> " makes-of ") -> "

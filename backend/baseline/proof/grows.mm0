@@ -26,7 +26,7 @@ theorem blr_growsList (M A B C O S Zs Dp P T Is Js Oi Ni Ax Bx Cx Dx Vx G X0 X1 
     blr_grows M A S Zs Dp P (pAdd T blc_size_work) Is (pr (blt_with (blt_put Oi Ni Ax Bx Cx Dx Vx) (pAdd G E) (blr_listed G X0 X1 X2 X U)) Js) $;
 --| What the ways of the block `Bl` have to give: it pushes items of `Oc` octets, which makes `Js` of `Is`, and goes to `next`
 def blr_makes (M A S Zs Dp Is Js Oc Bl Kt P L R N: class) (b: set) (.p .m: set): wff =
-  $ A. p (((mem_raw_loadRel M (pAdd A blf_top) u8 p /\ blr_fitsIn A p Oc) /\
+  $ A. p (((mem_raw_loadRel M (pAdd A blf_top) u8 p /\ (blr_fitsIn A p Oc /\ ~ paLT (pAdd A blf_blocks) (pAdd p blr_deepest))) /\
       (blm_area M p Oc /\ blm_apart (pAdd A mz) (pAdd A blf_stack) (pAdd p mz) (pAdd p Oc))) ->
     (A. m ((blm_same (blr_pushed A p Oc) M m /\ (mem_raw_loadRel m (pAdd A blf_top) u8 (pAdd p Oc) /\ blr_grows m A S Zs Dp p (pAdd p Oc) Is Js)) ->
       blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) -> blp_ok P L R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Kt N))) $;
