@@ -24,7 +24,8 @@
 		(define w32 '(bwa_32 bw_32Eq bw_32Ty))
 		(define zero `(,w32 ,(nn 0)))
 		(define writers
-			`((wAdd #x7C) (wSub #x7D) (wShl #x86) (wShr #x88) (wEq #x51) (wLtu #x54) (wEqz32 #x45) (wWrap #xA7) (wExtend #xAD) (wLoad #x29 ,zero ,zero) (wLoad8 #x31 ,zero ,zero)
+			`((wAdd #x7C) (wSub #x7D) (wShl #x86) (wShr #x88) (wMul #x7E) (wDivu #x80) (wRemu #x82) (wEq #x51) (wLtu #x54) (wEqz32 #x45)
+				(wWrap #xA7) (wExtend #xAD) (wLoad #x29 ,zero ,zero) (wLoad8 #x31 ,zero ,zero)
 				(wStore #x37 ,zero ,zero) (wStore8 #x3C ,zero ,zero) (wGrow #x40 ,zero) (wGet #x20 ((bwa_local bw_localEq bw_localTy) anl)) (wSet #x21 ((bwa_local bw_localEq bw_localTy) anl))
 				(wConst #x42 ((bwa_64 bw_64Eq bw_64Ty) anl)) (wConst32 #x41 (,w32 anl)) (wLoad32 #x28 ,zero (,w32 anl)) (wStore32 #x36 ,zero (,w32 anl)) (wCall #x10 (,w32 anl))
 				(wTail #x12 (,w32 anl)) (wTailInd #x13 (,w32 (sylc nat_addTy ,(nn 2) anl)) ,zero)))

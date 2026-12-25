@@ -95,9 +95,12 @@
 			'((#x10 "wb_x u1 mz") (#x12 "wb_x u1 u2") (#x13 "wb_x u1 wb_3") (#x20 "wb_x u2 mz") (#x21 "wb_x u2 u1") (#x28 "wb_x u2 u8") (#x29 "wb_x u2 wb_9")
 				(#x31 "wb_x wb_3 u1") (#x36 "wb_x wb_3 wb_6") (#x37 "wb_x wb_3 wb_7") (#x3C "wb_x wb_3 wb_c") (#x40 "wb_x u4 mz") (#x41 "wb_x u4 u1") (#x42 "wb_x u4 u2")
 				(#x45 "wb_x u4 wb_5") (#x51 "pAdd (wb_x wb_5 u1) w32_op_eq") (#x54 "pAdd (wb_x wb_5 u1) w32_op_lt_u") (#x7C "pAdd (wb_x wb_7 wb_c) w32_op_add")
-				(#x7D "pAdd (wb_x wb_7 wb_c) w32_op_sub") (#x86 "pAdd (wb_x wb_7 wb_c) w32_op_shl") (#x88 "pAdd (wb_x wb_7 wb_c) w32_op_shr_u") (#xA7 "wb_x wb_a wb_7") (#xAD "wb_x wb_a wb_d"))))
+				(#x7D "pAdd (wb_x wb_7 wb_c) w32_op_sub") (#x7E "pAdd (wb_x wb_7 wb_c) w32_op_mul") (#x80 "pAdd (wb_x wb_7 wb_c) w32_op_div_u")
+				(#x82 "pAdd (wb_x wb_7 wb_c) w32_op_rem_u") (#x86 "pAdd (wb_x wb_7 wb_c) w32_op_shl") (#x88 "pAdd (wb_x wb_7 wb_c) w32_op_shr_u")
+				(#xA7 "wb_x wb_a wb_7") (#xAD "wb_x wb_a wb_d"))))
 		(define F (fold (λ (u r) (closed u (sym-of "bwi_k" (car r)) (str "pNat " (caddr r) " /\\ ~ paLT " (cadr r) " " (caddr r)))) F
-			'((#x51 w32_op_ge_u w32_op_eq) (#x54 w32_op_ge_u w32_op_lt_u) (#x7C w32_op_rotr w32_op_add) (#x7D w32_op_rotr w32_op_sub) (#x86 w32_op_rotr w32_op_shl)
+			'((#x51 w32_op_ge_u w32_op_eq) (#x54 w32_op_ge_u w32_op_lt_u) (#x7C w32_op_rotr w32_op_add) (#x7D w32_op_rotr w32_op_sub)
+				(#x7E w32_op_rotr w32_op_mul) (#x80 w32_op_rotr w32_op_div_u) (#x82 w32_op_rotr w32_op_rem_u) (#x86 w32_op_rotr w32_op_shl)
 				(#x88 w32_op_rotr w32_op_shr_u))))
 
 		# (NAME OCTET ARG? PROOF), PROOF of the instruction and of its octets by the octet, from the facts of the context
@@ -147,7 +150,8 @@
 		(define table
 			(list
 				(list 'wAdd #x7C #f (operator 'bwi_bin)) (list 'wSub #x7D #f (operator 'bwi_bin)) (list 'wShl #x86 #f (operator 'bwi_bin))
-				(list 'wShr #x88 #f (operator 'bwi_bin)) (list 'wEq #x51 #f (operator 'bwi_rel)) (list 'wLtu #x54 #f (operator 'bwi_rel))
+				(list 'wShr #x88 #f (operator 'bwi_bin)) (list 'wMul #x7E #f (operator 'bwi_bin)) (list 'wDivu #x80 #f (operator 'bwi_bin))
+				(list 'wRemu #x82 #f (operator 'bwi_bin)) (list 'wEq #x51 #f (operator 'bwi_rel)) (list 'wLtu #x54 #f (operator 'bwi_rel))
 				(list 'wEqz32 #x45 #f (one (λ (p) (dis 1 2 (dis 0 2 p))))) (list 'wWrap #xA7 #f (one (λ (p) (dis 0 2 (dis 1 3 p)))))
 				(list 'wExtend #xAD #f (one (λ (p) (dis 0 2 (dis 2 3 p)))))
 				(list 'wLoad #x29 #f (load 1 #f)) (list 'wLoad8 #x31 #f (load 2 #f)) (list 'wStore #x37 #f (store 4 #f)) (list 'wStore8 #x3C #f (store 5 #f))

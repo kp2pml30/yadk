@@ -123,7 +123,7 @@
 
 		# -- The instructions
 
-		(define nullary '(wAdd wSub wShl wShr wEq wLtu wEqz32 wWrap wExtend wLoad wLoad8 wStore wStore8 wGrow))
+		(define nullary '(wAdd wSub wShl wShr wMul wDivu wRemu wEq wLtu wEqz32 wWrap wExtend wLoad wLoad8 wStore wStore8 wGrow))
 		(define unary '(wGet wSet wConst wConst32 wLoad32 wStore32 wCall wTail wTailInd))
 		(generate F (λ (env mutation)
 			(let ((eqn (λ (n vars args) (equation env (list (sym-cat "bwv_l" n) vars '() (list 'bw_leaves (cons (sym-cat "sx_" n) args) 'S 'As 'N)) 'bw_arity 'bw_has 'bw_pop 'nat_pred 'nat_le 'bool_and))))
