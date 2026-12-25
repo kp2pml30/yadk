@@ -19,7 +19,7 @@
 		(prefix (only (backend baseline proof emits) F) backend/baseline/proof/emits:)
 		(prefix (only (backend baseline proof operands) F) backend/baseline/proof/operands:)
 		(prefix (only (backend baseline proof operandways) F) backend/baseline/proof/operandways:))
-	(export F by-kinds kind-cases place-proofs reg-parts reg-nat low-text get-text rr-low fetch-contract move-contract)
+	(export F by-kinds case-pre case-classes the-place the-number the-words place-proofs reg-parts reg-nat reg-is reg-below as-parts of-lemma value64 low-text fetch-contract move-contract)
 	(begin
 		(define F (unit "backend/baseline/proof/fetches"))
 		(import-unit F backend/baseline/proof/emits:F)

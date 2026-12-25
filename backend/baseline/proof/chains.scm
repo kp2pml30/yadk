@@ -6,6 +6,7 @@
 #   (via-way WAY KEYED NEXT)              a way that writes only to frames before OWN; (KEYED STATE) proves its items as in `needs`, without words and fields
 #   (via-emission WAY KEYED TEXT NEXT)    one that emits: ((TEXT STATE) TO POST) proves the rest of the text from TO, `blo_to` before, and (POST I), its ends
 #   (via-call CONTRACT PRE NEXT)          the call of a procedure, (PRE STATE) its condition; (returned WAY ..) in front of the next way
+#   (passing EQUAL NEXT)                  in front of a call whose arguments the way has in another form
 #   (retext EQ NEXT)                      the text to come, with ((EQ STATE)) equal to it; (known KEY PROOF NEXT) one more proof
 #   (finish RESULTS)                      back to the caller; RESULTS prove, or #false, that the results are those that it expects
 (define-library (backend baseline proof chains)
@@ -20,7 +21,7 @@
 		(only (backend baseline proof regions) region-far region-far-word)
 		(only (backend baseline proof relate) core-of)
 		(only (backend baseline proof calls) call-text given-of with-args))
-	(export via-way via-emission via-call returned retext known finish has add-chain chain-binders pool)
+	(export via-way via-emission via-call passing returned retext known with-extra word-at finish has add-chain chain-binders pool)
 	(begin
 		(define str string-append)
 		(define same '(La1i mEqId))
@@ -106,6 +107,11 @@
 							(iand (iand (iand ,(ready st (cadr rest)) (!! iald ,m (!! iald ,i (exp ,(car rest)))))
 								(iand (iand ,(split st room) ,(rest-nat st room)) ,(cdr (or (assoc frame-name (has st 'words)) (error "chains: no word for" frame-name))))) ,(pre st)))
 						(cons (list-ref contract 3) (cadr rest)) (max (caddr rest) (+ (has st 'next) (list-ref contract 4)))))))
+		# in front of a call: where EQUAL has a proof, not #false, that is the equality of the argument that the way has and the one of the contract
+		(define (passing equal next)
+			(λ (st) (let ((rest (next st))) (cons `(mpbird (Lsyl ,(string->symbol (str "blr_equal" (number->string (length equal))))
+				,(foldr (λ (e r) (let ((e (if e (e st) same))) (if r `(iand ,e ,r) e))) #false equal)) ,(car rest)) (cdr rest)))))
+		(define (word-at st key) (cdr (or (assoc key (has st 'words)) (error "chains: no word at" key))))
 		# `blp_leads` at the word of the block of WAY, which has a theorem of `way-go`
 		(define (returned way next)
 			(λ (st) (let ((rest (next st))) (cons `(Lmpd ,(car rest) (Lsyl ,(string->symbol (str (car way) "_go")) (iand ,(has st 'layout) ,(has st 'has)))) (cdr rest)))))
@@ -113,6 +119,8 @@
 			(λ (st) (next (set-all st 'core `(mpbid ,(apply congr (cons 'congr_bls_core (map (λ (i) (if (= i 15) (eq st) same)) (iota 0 1 18)))) ,(has st 'core))))))
 		(define (known key proof next)
 			(λ (st) (next (set-all st 'known (cons key (has st 'known)) key (proof st)))))
+		# PRE is `P /\ EXTRA`, and the steps see P
+		(define (with-extra next) (known 'extra (λ (st) (snd (has st 'pre))) (λ (st) (next (set-all st 'pre (fst (has st 'pre)))))))
 		(define (finish results)
 			(λ (st)
 				(let* ((eqs (map (λ (r) (if r (r st) #false)) results)) (nq (has st 'nat-q)) (cut `(Lsyl bls_coreCut (iand (iand ,(has st 'core) ,nq) (Lsyl blr_roomOver (iand ,(n (has st 'room)) ,nq)))))
