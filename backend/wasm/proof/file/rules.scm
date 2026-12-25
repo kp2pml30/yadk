@@ -8,6 +8,7 @@
 		(backend wasm proof file names)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (bootstrap sx enc ind) F) bootstrap/sx/enc/ind:)
+		(prefix (only (backend amd64-bootstrap proof ops) F) backend/amd64-bootstrap/proof/ops:)
 		(prefix (only (backend wasm proof arities) F) backend/wasm/proof/arities:)
 		(prefix (only (backend wasm proof certs) F) backend/wasm/proof/certs:)
 		(prefix (only (model wasm wasm32 binary) F) model/wasm/wasm32/binary:))
@@ -19,8 +20,9 @@
 		(import-unit F bootstrap/sx/enc/ind:F)
 		(import-unit F backend/wasm/proof/certs:F)
 		(import-unit F logic/nat/peano/logic/cong:F)
-		# besides those of the units on validity
-		(define F (congr-lemmas F '((wcel 2 #t) (pMul 2 #f) (wb_byte 3 #t) (wb_lebLast 4 #t) (w32_len 1 #f) (wb_u 4 #t) (wb_instr 3 #t) (wb_expr 3 #t))))
+		(import-unit F backend/amd64-bootstrap/proof/ops:F)
+		# besides those of the units on validity and of the bottom's ops
+		(define F (congr-lemmas F '((wb_byte 3 #t) (wb_lebLast 4 #t) (w32_len 1 #f) (wb_u 4 #t) (wb_instr 3 #t) (wb_expr 3 #t))))
 
 		(theorem F pub bwr_byte ((X S N class)) #"xSet X /\ seq_of S N seq_univ -> wb_byte (seq_cons X S) X S"
 			`(iand
