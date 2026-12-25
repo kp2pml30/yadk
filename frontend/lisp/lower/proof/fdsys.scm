@@ -4,7 +4,6 @@
 		(core file)
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-lt bkM-add)
-		(only (logic nat peano logic cong) congr-lemmas)
 		(frontend sx baseline proof tac)
 		(prefix (only (frontend sx baseline proof sys) F) frontend/sx/baseline/proof/sys:)
 		(prefix (only (backend object proof counts) F) backend/object/proof/counts:))
@@ -13,7 +12,6 @@
 		(define F (unit "frontend/lisp/lower/proof/fdsys"))
 		(import-unit F frontend/sx/baseline/proof/sys:F)
 		(import-unit F backend/object/proof/counts:F)
-		(define F (congr-lemmas F '((wp1_errno 1 #t))))
 		(define V 'xSetS)
 		(define BV64 `(xSetP ,(num 0) ,(num 64)))
 		(define TRIPLE (pS V V V))
@@ -26,12 +24,11 @@
 			`(iand (La1i (iani (iani ,(bkM-nat 32) ,(bkM-lt 0 32)) (ax_mp lzfFew anl))) (iand anl (mpbird (La1i (ordLtCongR obl_pow32)) anr))))
 		(theorem F lzfErrno () #"wp1_errno u1"
 			`(iani (iani (ax_mp (iani ,(bkM-nat 1) ,(bkM-lt 1 (expt 2 32))) lzfBits) ,(bkM-lt 0 1)) (ax_mp lzfFew anr)))
-		(theorem F lzfErrEx ((bound r e set)) #"T. -> E. r wasip1_error r"
+		(theorem F lzfErrEx ((bound r set)) #"T. -> E. r wasip1_error r u1"
 			(put-as 'r (num top)
-				`(iand (mpbird (Lsyl bNatCong anr) ,(lit-nat top))
-					,(put-as 'e (num 1)
-						`(iand (mpbird (Lsyl congr_wp1_errno anr) (La1i lzfErrno))
-							(mEqTrd (mEqTrd (Lsyl Taddeq1 anlr) (Lsyl Taddeq2 anr)) (La1i ,(bkM-add top 1))))))))
+				`(iand (mpbird (Lsyl bNatCong anr) ,(lit-nat top)) (iand (La1i lzfErrno) (mEqTrd (Lsyl Taddeq1 anr) (La1i ,(bkM-add top 1)))))))
+		(theorem F lzfErrorC ((R X class) (e set)) #"e = X -> (wasip1_error R e <-> wasip1_error R X)" (proof (by congr)))
+		(theorem F lzfRefusedC ((D F X class) (e set)) #"e = X -> w32_refusedEvent D F e = w32_refusedEvent D F X" (proof (by congr)))
 
 		# -- The op, from names to the call and back
 		(define at-names #"((skv_is G f (pr (yb_bv u40) x) /\ skv_is G a (pr (yb_bv u40) p)) /\ skv_is G n (pr (yb_bv u40) c))")
@@ -81,15 +78,20 @@
 		(define call-at '(and (and (skv_is G f (pr (yb_bv u40) x)) (skv_is G a (pr (yb_bv u40) p))) (skv_is G n (pr (yb_bv u40) c))))
 		(define (known able)
 			(str #"((xSet H /\ xSet M) /\ (((skv_is G F (pr (yb_bv u40) Y) /\ skv_is G A (pr (yb_bv u40) U)) /\ skv_is G N (pr (yb_bv u40) C)) /\ ((yb_bits u20 Y /\ pNat U) /\ (yb_bits u20 C /\ " able " M U C))))"))
-		(theorem F lzfRefuseRead ((M C P X R class)) #"((yb_bits u20 X /\ yb_bits u20 C) /\ mem_raw_writable M P C) /\ wasip1_error R -> wasip1_readRel M X P C R M mz"
-			(named `(iand anl (orld (iand anr (iand ,refl ,refl))))))
-		(theorem F lzfRefuseWrite ((M C P X R class)) #"((yb_bits u20 X /\ yb_bits u20 C) /\ mem_raw_readable M P C) /\ wasip1_error R -> wasip1_writeRel M X P C R mz"
-			(named `(iand anl (orld (iand anr ,refl)))))
-		(define (some call into able refused)
+		# a refusal with the errno 1
+		(define refused '(mpbird (Lsyl lzfErrorC anr) anlr))
+		(define refused-event '(opsSym (Lsyl lzfRefusedC anr)))
+		(theorem F lzfRefuseRead ((M C P X R class))
+			#"((yb_bits u20 X /\ yb_bits u20 C) /\ mem_raw_writable M P C) /\ wasip1_error R u1 -> wasip1_readRel M X P C R M (w32_refusedEvent mz X u1)"
+			(named `(iand anl (orld ,(put-as 'e (num 1) `(iand ,refused (iand ,refl ,refused-event)))))))
+		(theorem F lzfRefuseWrite ((M C P X R class))
+			#"((yb_bits u20 X /\ yb_bits u20 C) /\ mem_raw_readable M P C) /\ wasip1_error R u1 -> wasip1_writeRel M X P C R (w32_refusedEvent u1 X u1)"
+			(named `(iand anl (orld ,(put-as 'e (num 1) `(iand ,refused ,refused-event))))))
+		(define (some direction call into able refused)
 			(with-sets some-specs
 				(λ (d lf rl eq)
-					(uses '(r) '(La1i (ax_mp tru (!! lzfErrEx r e)))
-						(put-as 'v `(xSetP ,BV64 ,V) (put-as 'i V (put-as 'q V (put-as 'e (num 0)
+					(uses '(r) '(La1i (ax_mp tru (!! lzfErrEx r)))
+						(put-as 'v `(xSetP ,BV64 ,V) (put-as 'i V (put-as 'q V (put-as 'e (pS (num 3) (num direction) V (num 1))
 							(renamed (append (sets-given some-specs 5) (zip (λ (x i) (cons x `(opsSym ,(at 5 i)))) '(v i q e) '(2 3 4 5)))
 								(λ (lf rl eq) (lf `(yo_op P ,call h m G v i q e)
 									(let ((base (λ path (apply pth (cons (up (+ d 5)) path)))))
@@ -108,7 +110,7 @@
 		(define (gives rel) (str " -> E. r ((v = pr (yb_bv u40) r /\\ i = H) /\\ " rel ")"))
 		(define any-op " -> E. v E. i E. q E. e yo_op P ")
 		(theorem F pub lz_fdReadSome ((P H M G F A N Y U C class) (bound v i q e r set)) (str (known "mem_raw_writable") any-op "(wasip1_read F A N) H M G v i q e")
-			(some '(wasip1_read f a n) 'lzfReadI 'mem_raw_writable 'lzfRefuseRead))
+			(some 0 '(wasip1_read f a n) 'lzfReadI 'mem_raw_writable 'lzfRefuseRead))
 		(theorem F lzfReadOnly ((P H M G F A N Y U C class) (bound v i q e r f1 a1 n1 x1 p1 c1 r1 set))
 			(str (known "mem_raw_writable") #" /\ yo_op P (wasip1_read F A N) H M G v i q e" (gives "wasip1_readRel M Y U C r q e"))
 			(only '(wasip1_read f a n) 'lzfReadE (λ (lf p) (lf '(wasip1_readRel M x p c r q e) p))))
@@ -116,7 +118,7 @@
 			(str (known "mem_raw_writable") #" /\ yo_op P (wasip1_read F A N) H M G v i q e" (gives "wasip1_readRel M Y U C r q e"))
 			(named '(!! lzfReadOnly v i q e r q1 q2 q3 q4 q5 q6 q7)))
 		(theorem F pub lz_fdWriteSome ((P H M G F A N Y U C class) (bound v i q e r set)) (str (known "mem_raw_readable") any-op "(wasip1_write F A N) H M G v i q e")
-			(some '(wasip1_write f a n) 'lzfWriteI 'mem_raw_readable 'lzfRefuseWrite))
+			(some 1 '(wasip1_write f a n) 'lzfWriteI 'mem_raw_readable 'lzfRefuseWrite))
 		(theorem F lzfWriteOnly ((P H M G F A N Y U C class) (bound v i q e r f1 a1 n1 x1 p1 c1 r1 set))
 			(str (known "mem_raw_readable") #" /\ yo_op P (wasip1_write F A N) H M G v i q e" (gives #"(wasip1_writeRel M Y U C r e /\ q = M)"))
 			(only '(wasip1_write f a n) 'lzfWriteE (λ (lf p) `(iand ,(lf '(wasip1_writeRel M x p c r e) (fst p)) ,(snd p)))))
