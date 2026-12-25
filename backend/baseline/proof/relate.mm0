@@ -1,0 +1,64 @@
+import "texts.mm0";
+import "ring.mm0";
+import "spans.mm0";
+--| The parts of the `S` octets at `A` in their order: the struct, the blocks, the open branches from `B` on, the log from `C` on, the output from `O` on
+def bls_order (A B C O S: class): wff = $ ((pNat A /\ pNat B) /\ (pNat C /\ (pNat O /\ pNat S))) /\
+  ((~ paLT B (pAdd A blc_size_arena) /\ ~ paLT C B) /\ (~ paLT O C /\ ~ paLT (pAdd A S) O)) $;
+--| What a row may write; what the emission of octets may write, with the frames before `F`; and that with a place and the log
+def bls_writes (A C S: class): class = $ blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A blf_args))
+  (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_and (blm_span (pAdd A blf_held) (pAdd A blf_order))
+    (blm_and (blm_span (pAdd A blf_head) (pAdd A blf_spare)) (blm_and (blm_span (pAdd A blf_places) (pAdd A blc_size_arena)) (blm_span C (pAdd A S))))))) $;
+def bls_emits (A O S F: class): class =
+  $ blm_and (blm_span (pAdd A blf_pos) (pAdd A blf_out_end)) (blm_and (blm_span (pAdd A blf_head_frame) (pAdd A F)) (blm_span O (pAdd A S))) $;
+def bls_marks (A C O S F: class): class = $ blm_and (bls_emits A O S F)
+  (blm_and (blm_span (pAdd A blf_change) (pAdd A blf_changes_end)) (blm_and (blm_span (pAdd A blf_places) (pAdd A blc_size_arena)) (blm_span C O))) $;
+--| What no row writes, and what no emission writes
+def bls_base (A: class): class = $ blm_and (blm_span (pAdd A blf_stop) (pAdd A blf_change)) (blm_and (blm_span (pAdd A blf_changes_end) (pAdd A blf_pos))
+  (blm_and (blm_span (pAdd A blf_out_end) (pAdd A blf_held)) (blm_and (blm_span (pAdd A blf_order) (pAdd A blf_head))
+    (blm_and (blm_span (pAdd A blf_spare) (pAdd A blf_head_frame)) (blm_span (pAdd A blf_args) (pAdd A blf_places)))))) $;
+def bls_rest (A O: class): class =
+  $ blm_and (blm_span (pAdd A blf_stop) (pAdd A blf_pos)) (blm_and (blm_span (pAdd A blf_out_end) (pAdd A blf_head_frame)) (blm_span (pAdd A blf_args) O)) $;
+--| The words that stay as `compile` has set them: the start `J` knows them, so that a later fact on them needs no other relation
+def bls_tables (A: class): class = $ blm_and (blm_span (pAdd A blf_stop) (pAdd A blf_next)) (blm_and (blm_span (pAdd A blf_rank) (pAdd A blf_top))
+  (blm_and (blm_span (pAdd A blf_blocks) (pAdd A blf_block_count)) (blm_and (blm_span (pAdd A blf_shift) (pAdd A blf_stage))
+    (blm_and (blm_span (pAdd A blf_bias) (pAdd A blf_held)) (blm_and (blm_span (pAdd A blf_order) (pAdd A blf_head))
+      (blm_and (blm_span (pAdd A blf_rows) (pAdd A blf_head_frame)) (blm_span (pAdd A blf_numbers) (pAdd A blf_types)))))))) $;
+theorem bls_emitsWrites (A B C O S: class): $ bls_order A B C O S -> blm_less (bls_emits A O S blf_args) (bls_writes A C S) $;
+theorem bls_marksWrites (A B C O S: class): $ bls_order A B C O S -> blm_less (bls_marks A C O S blf_args) (bls_writes A C S) $;
+theorem bls_emitsMore (A B C O S F K: class) (hF: $ pNat F $) (hK: $ pNat K $) (hL: $ ~ paLT K F $):
+  $ bls_order A B C O S -> blm_less (bls_emits A O S F) (bls_emits A O S K) $;
+theorem bls_marksMore (A B C O S F K: class) (hF: $ pNat F $) (hK: $ pNat K $) (hL: $ ~ paLT K F $):
+  $ bls_order A B C O S -> blm_less (bls_marks A C O S F) (bls_marks A C O S K) $;
+theorem bls_farRest (A B C O S: class): $ bls_order A B C O S -> blm_far (bls_emits A O S blf_args) (bls_rest A O) $;
+def bls_set (J M A: class) (.b .x: set): wff =
+  $ A. b A. x ((pNat b /\ blm_under b (pAdd b u8) (bls_tables A)) -> mem_raw_loadRel J b u8 x -> mem_raw_loadRel M b u8 x) $;
+--| The ground of all rows, in the block `G`; no row changes it
+def bls_ground (J M A B C O S G: class): wff = $ (bls_order A B C O S /\ (blm_area M A S /\ bls_set J M A)) /\ ((pNat G /\ paLT G u10000000000) /\
+  ((mem_raw_loadRel M (pAdd A blf_gen) u8 G /\ (mem_raw_loadRel M (pAdd A blf_opens) u8 B /\ mem_raw_loadRel M (pAdd A blf_opens_end) u8 C)) /\
+   (mem_raw_loadRel M (pAdd A blf_changes_end) u8 O /\ (mem_raw_loadRel M (pAdd A blf_out) u8 O /\ mem_raw_loadRel M (pAdd A blf_out_end) u8 (pAdd A S))))) $;
+theorem bls_groundKeep (J M N A B C O S G: class) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $):
+  $ bls_ground J M A B C O S G /\ blm_same (bls_writes A C S) M N -> bls_ground J N A B C O S G $;
+--| `Q` octets more fit behind the first `I`, and 16 that a last store may write besides
+def bls_room (A O S I Q: class): wff = $ pNat Q /\ ~ paLT (pAdd A S) (pAdd (pAdd (pAdd O I) Q) u10) $;
+--| Within a row: the first `I` octets are written but for the holes `H`, the instructions `X` and the text `T` are to come up to the end `E`, there is
+--| room for `Q` octets, and the names have the places `U` and the widths `D`
+def bls_core (J V M A B C O S G I Q H U D E X Ls T: class): wff = $ bls_ground J M A B C O S G /\
+  ((blo_to V M O I H E X Ls T /\ mem_raw_loadRel M (pAdd A blf_pos) u8 (pAdd O I)) /\ (bls_room A O S I Q /\ (sx_isPlaces U /\ bls_places M A G U D))) $;
+theorem bls_placesKeep (M N A B C O S G U D: class):
+  $ (bls_order A B C O S /\ blm_same (bls_emits A O S blf_args) M N) /\ bls_places M A G U D -> bls_places N A G U D $;
+--| What `K` octets of code do that are stored with the changes of `blo_out`: the text before them stays, and with them that is the state behind them
+theorem bls_textStays (J V M N A B C O S G I Q H U D E X Ls T W: class):
+  $ bls_core J V M A B C O S G I Q H U D E X Ls T /\ blm_same (blo_out A (pAdd O I) W) M N -> blo_to V N O I H E X Ls T $;
+--| Where the next octets go: `W` of them, at most 16, are in the arena and apart from the struct
+theorem bls_here (J V M A B C O S G I Q H U D E X Ls T W: class) (hW: $ pNat W /\ ~ paLT u10 W $): $ bls_core J V M A B C O S G I Q H U D E X Ls T ->
+  blm_area M (pAdd O I) W /\ blm_apart (pAdd A mz) (pAdd A blc_size_arena) (pAdd (pAdd O I) mz) (pAdd (pAdd O I) W) $;
+theorem bls_emitted (J V M N A B C O S G I Q H U D E X Y Ls T W K F: class) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $)
+  (hW: $ pNat W /\ ~ paLT u10 W $) (hF: $ pNat F /\ ~ paLT blf_args F $):
+  $ (bls_core J V M A B C O S G I (pAdd K Q) H U D E X Ls T /\ (pNat K /\ pNat Q)) /\ ((blm_same (blo_out A (pAdd O I) W) M N /\
+      mem_raw_loadRel N (pAdd A blf_pos) u8 (pAdd (pAdd O I) K)) /\ blo_to V N O (pAdd I K) H E Y Ls T) ->
+    bls_core J V N A B C O S G (pAdd I K) Q H U D E Y Ls T /\ blm_same (bls_emits A O S F) M N $;
+--| What the call of a procedure does, that stores its frame, from `K` to `W`
+theorem bls_framed (J V M N A B C O S G I Q H U D E X Ls T K W F: class) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $)
+  (hK: $ pNat K /\ ~ paLT K blf_head_frame $) (hW: $ pNat W /\ ~ paLT F W $) (hF: $ pNat F /\ ~ paLT blf_args F $):
+  $ bls_core J V M A B C O S G I Q H U D E X Ls T /\ blm_same (blm_span (pAdd A K) (pAdd A W)) M N ->
+    bls_core J V N A B C O S G I Q H U D E X Ls T /\ blm_same (bls_emits A O S F) M N $;
