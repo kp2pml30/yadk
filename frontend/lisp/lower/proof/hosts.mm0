@@ -1,0 +1,21 @@
+import "fails.mm0";
+--| 1 octet may fail to be written to the file `F`, as `V` has it
+def lz_mayFall (V F: class) (.b .r .e: set): wff = $ A. b E. r E. e (lz_outcome V F b u1 r e /\ ~ io_moved u1 r) $;
+--| A platform with the calls `K` for the events of the language, as `lz_callStep` takes them, and the writes `V`: the ends, an error
+--| told on stderr, and the octets written to stdout, up to a write that failed, with its call or none
+def lz_host (K V: class) (.c .t .g .h .k: set): wff = $ lz_hasEnds K /\ (
+  (A. c A. g A. h (lz_tellsBy V (lk_said c) g h -> pr (lm_err c) (pr g (pr (linux_amd64_exitEvent u1) h)) e. K) /\
+    A. c A. t A. g A. h A. k (lk_writes u1 c t g h /\ (t = c /\ k = h \/ ~ t = c /\ lz_failsBy V u1 c t h k) -> pr (lm_out c t) (pr g k) e. K)) /\
+  (lz_mayFall V u1 /\ lz_mayFall V u2)) $;
+--| The program `P` has the blocks `put` and `get` with the ops of such a platform. All that the proof of the runtime asks of one
+def lz_hosts (K V P: class): wff = $ lz_host K V /\ (lz_canPut V P /\ lz_canGet K P) $;
+theorem lz_hostEnds (K V P: class): $ lz_hosts K V P -> lz_hasEnds K $;
+theorem lz_hostPut (K V P: class): $ lz_hosts K V P -> lz_canPut V P $;
+theorem lz_hostGet (K V P: class): $ lz_hosts K V P -> lz_canGet K P $;
+--| Where the machine takes any number of the octets `c` as written, the platform has each write of them, whatever the answer is
+theorem lz_hostMayOut (K V P M L: class) {s c g: set}: $ lz_hosts K V P /\ (lz_outs M s c /\ bytes_seq c L) ->
+  lz_mayPut V P (lz_callStep K M) s u1 c g $;
+--| Where the machine may end with an error, the platform has the calls that tell it and exit with 1
+theorem lz_hostTell (K V P M L: class) {s c g: set}: $ lz_hosts K V P /\ (pr s (pr (lm_err c) mz) e. M /\ bytes_seq c L) ->
+  lz_mayTell V P (lz_callStep K M) s c g $;
+theorem lz_hostCanTell (K V P M: class) {s: set}: $ lz_hosts K V P /\ lz_mayFail M s -> lz_canTell V P (lz_callStep K M) s $;
