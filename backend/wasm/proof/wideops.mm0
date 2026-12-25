@@ -1,0 +1,17 @@
+import "counted.mm0";
+import "moves.mm0";
+import "numwide.mm0";
+import "../../amd64-baseline/proof/letwide.mm0";
+--| The ops of 32 and 64 bits
+theorem bwd_opAnd (M F X B K L R A D H Z P W G Y C: class): $ sx_isNat Y /\ sx_isNat C -> bwd_opOk M F X B K L R A D H (sx_bAnd Y C) Z P W G $;
+theorem bwd_opOr (M F X B K L R A D H Z P W G Y C: class): $ sx_isNat Y /\ sx_isNat C -> bwd_opOk M F X B K L R A D H (sx_bOr Y C) Z P W G $;
+theorem bwd_opXor (M F X B K L R A D H Z P W G Y C: class): $ sx_isNat Y /\ sx_isNat C -> bwd_opOk M F X B K L R A D H (sx_bXor Y C) Z P W G $;
+theorem bwd_opShlBy (M F X B K L R A D H Z P W G I Y C: class): $ sx_isNat I /\ (sx_isNat Y /\ sx_isNat C) -> bwd_opOk M F X B K L R A D H (sx_bShlBy I Y C) Z P W G $;
+theorem bwd_opLshrBy (M F X B K L R A D H Z P W G I Y C: class): $ sx_isNat I /\ (sx_isNat Y /\ sx_isNat C) -> bwd_opOk M F X B K L R A D H (sx_bLshrBy I Y C) Z P W G $;
+theorem bwd_opAshrBy (M F X B K L R A D H Z P W G I Y C: class): $ sx_isNat I /\ (sx_isNat Y /\ sx_isNat C) -> bwd_opOk M F X B K L R A D H (sx_bAshrBy I Y C) Z P W G $;
+theorem bwd_opDivs (M F X B K L R A D H Z P W G I Y C: class): $ sx_isNat I /\ (sx_isNat Y /\ sx_isNat C) -> bwd_opOk M F X B K L R A D H (sx_bDivs I Y C) Z P W G $;
+theorem bwd_opRems (M F X B K L R A D H Z P W G I Y C: class): $ sx_isNat I /\ (sx_isNat Y /\ sx_isNat C) -> bwd_opOk M F X B K L R A D H (sx_bRems I Y C) Z P W G $;
+theorem bwd_opLts (M F X B K L R A D H Z P W G I Y C: class): $ sx_isNat I /\ (sx_isNat Y /\ sx_isNat C) -> bwd_opOk M F X B K L R A D H (sx_bLts I Y C) Z P W G $;
+--| The count `C` is a constant; from the width on it moves the sign everywhere, as the width less 1 does
+theorem bwd_opAshr (M F X B K L R A D H Z P W G I C Y: class): $ sx_isNat I /\ (sx_isNat C /\ sx_isNat Y) -> bwd_opOk M F X B K L R A D H (sx_bAshr I C Y) Z P W G $;
+theorem bwd_opSext (M F X B K L R A D H Z P W G I Y: class): $ sx_isNat I /\ sx_isNat Y -> bwd_opOk M F X B K L R A D H (sx_bSext I Y) Z P W G $;

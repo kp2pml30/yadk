@@ -18,7 +18,7 @@
 
 		(define (fun i op . args)
 			(let ((names (take '(c d) (length args))))
-				(named (dis i 17 (put-names '() (map (λ (n) (list n V)) names) (λ (lf eq) (lf `(= (,op . ,args) (,op . ,names)) same)))))))
+				(named (dis i 28 (put-names '() (map (λ (n) (list n V)) names) (λ (lf eq) (lf `(= (,op . ,args) (,op . ,names)) same)))))))
 		(theorem F obl_funLtu ((a b set)) #"T. -> abp_ybFunOp (yb_ltu a b)" (fun 7 'yb_ltu 'a 'b))
 		(theorem F obl_funLshr ((k a set)) #"T. -> abp_ybFunOp (yb_lshr k a)" (fun 11 'yb_lshr 'k 'a))
 		(theorem F obl_mulCom ((D Z E X class)) #"(pNat D /\ pNat Z) /\ pAdd (pMul D Z) E = X -> pAdd (pMul Z D) E = X"

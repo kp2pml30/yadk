@@ -63,12 +63,12 @@
 					(only `(Lsyl abl_rcOnly (iand ,(rc 2) ,(pth 'anr 'anl)))))
 				(with-dummies (y)
 				`(!! abl_goKeep q s m q2 s2 m2 s3 hw ,next hs
-					(orld (orld (orld (orrd ,(put 'o (num (rc 1) 'anl) (put 'j (num (rc 2) 'anr 'anl) (put 'a (num (rc 3) 'anr 'anr)
+					(orld (orld (orld (orld (orrd ,(put 'o (num (rc 1) 'anl) (put 'j (num (rc 2) 'anr 'anl) (put 'a (num (rc 3) 'anr 'anr)
 						`(iand ,(cell-at (rc 4) 3) (iand ,same (orld (iand
 							(!! abl_put x (Lsyl (Lsyl anl hy) ,(up 4)) (iand
 								(mpbird ,(cg 'congr_mem_raw_loadRel same (at 4 3) same (at 4 4)) (Lsyl (Lsyl anr hy) ,(up 5)))
 								(mpbird ,(cg 'congr_cpu_quadOp same same (at 4 1) (at 4 2) (at 4 4)) (Lsyl anr ,(up 4)))))
-							,same)))))))))))
+							,same))))))))))))
 					,(cases-ex '(Lmpd anr (Lsyl abl_regCellOf (Lsyl (iand (Lsyl anl (Lsyl anl hc)) (Lsyl anr hc)) anl))) '(o j a)
 						`(Lmpd ,(pth 'anr 'anr 'anr) (eord
 							(exp (iand (iand ,(pth 'anl 'anr 'anr 'anl) ,(pth 'anr 'anr))
@@ -88,10 +88,10 @@
 				(with-dummies (y z)
 				`(!! abl_goStep q s m q2 s2 m2 (Lsyl ,(pth 'anl 'anl) hw) (Lsyl ,(pth 'anl 'anr) hw)
 					,(cases-ex 'hs '(m3) `(!! abl_put q2 (Lsyl (Lsyl abl_natSet ,next) anl) (!! abl_put s2 (La1i xSetS) (!! abl_put m2 (La1i xSetS)
-						(orld (orld (orld (orrd ,(put 'o (num (rc 4) 'anl) (put 'j (num (rc 5) 'anr 'anl) (put 'a (num (rc 6) 'anr 'anr)
+						(orld (orld (orld (orld (orrd ,(put 'o (num (rc 4) 'anl) (put 'j (num (rc 5) 'anr 'anl) (put 'a (num (rc 6) 'anr 'anr)
 							`(iand ,(cell-at (rc 7) 6) (iand ,(at 6 1) (orrd (iand ,(at 6 4) (iand
 								(mpbird ,(cg 'congr_mem_raw_storeRel same (at 6 6) same (cg 'congr_x_reg same (at 6 5)) (at 6 3)) ,(at 6 0))
-								,(at 6 2)))))))))))))))))
+								,(at 6 2))))))))))))))))))
 					(Lmpd (Lmpd ,(pth 'anr 'anl) (Lsyl abl_cellRegOf (Lsyl (Lsyl anl hc) anl)))
 						(Lcom12 ,(binds 'eex '(o j a) `(Lcom12 (exp (Lmpd ,(pth 'anr 'anr 'anr) (eord
 							(exp (sylc absurd (Lsyl abl_storeNo (Lsyl ,(fst (fst only)) anl)) (Lsyl abl_loadQuad ,(pth 'anr 'anl))))

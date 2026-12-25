@@ -73,6 +73,16 @@
 				`(iand ,(fin 'o (λ (x) (eq x #f)) '(La1i (ax_mp hk anl)))
 					(orrd (iand ,(lf '(not (paLT w32_op_rotr o)) '(La1i (ax_mp hk anr)))
 						(orrd ,(lf '(and (= B (pAdd (wb_x wb_7 wb_c) o)) (= (w32_binop K u40) (w32_binop o u40))) `(iand e ,same))))))))))
+		(theorem F bwi_rel32 ((G wff) (B K class) (hk #"pNat K /\ ~ paLT w32_op_ge_u K") (e #"G -> B = pAdd (wb_x u4 wb_6) K")) #"G -> wb_plain B (w32_relop K u20)"
+			(dis 2 3 (get-names `((o ,(nat-of '(La1i (ax_mp hk anl))))) (λ (lf eq)
+				`(iand ,(fin 'o (λ (x) (eq x #f)) '(La1i (ax_mp hk anl)))
+					(orld (iand ,(lf '(not (paLT w32_op_ge_u o)) '(La1i (ax_mp hk anr)))
+						(orld ,(lf '(and (= B (pAdd (wb_x u4 wb_6) o)) (= (w32_relop K u20) (w32_relop o u20))) `(iand e ,same))))))))))
+		(theorem F bwi_bin32 ((G wff) (B K class) (hk #"pNat K /\ ~ paLT w32_op_rotr K") (e #"G -> B = pAdd (wb_x wb_6 wb_a) K")) #"G -> wb_plain B (w32_binop K u20)"
+			(dis 2 3 (get-names `((o ,(nat-of '(La1i (ax_mp hk anl))))) (λ (lf eq)
+				`(iand ,(fin 'o (λ (x) (eq x #f)) '(La1i (ax_mp hk anl)))
+					(orrd (iand ,(lf '(not (paLT w32_op_rotr o)) '(La1i (ax_mp hk anr)))
+						(orld ,(lf '(and (= B (pAdd (wb_x wb_6 wb_a) o)) (= (w32_binop K u20) (w32_binop o u20))) `(iand e ,same))))))))))
 
 		# -- The constructors
 		(def F bwi_fits ((I class)) wff
@@ -98,11 +108,20 @@
 				(#x45 "wb_x u4 wb_5") (#x51 "pAdd (wb_x wb_5 u1) w32_op_eq") (#x54 "pAdd (wb_x wb_5 u1) w32_op_lt_u") (#x7C "pAdd (wb_x wb_7 wb_c) w32_op_add")
 				(#x7D "pAdd (wb_x wb_7 wb_c) w32_op_sub") (#x7E "pAdd (wb_x wb_7 wb_c) w32_op_mul") (#x80 "pAdd (wb_x wb_7 wb_c) w32_op_div_u")
 				(#x82 "pAdd (wb_x wb_7 wb_c) w32_op_rem_u") (#x86 "pAdd (wb_x wb_7 wb_c) w32_op_shl") (#x88 "pAdd (wb_x wb_7 wb_c) w32_op_shr_u")
+				(#x48 "pAdd (wb_x u4 wb_6) w32_op_lt_s") (#x53 "pAdd (wb_x wb_5 u1) w32_op_lt_s") (#x6D "pAdd (wb_x wb_6 wb_a) w32_op_div_s")
+				(#x6F "pAdd (wb_x wb_6 wb_a) w32_op_rem_s") (#x74 "pAdd (wb_x wb_6 wb_a) w32_op_shl") (#x75 "pAdd (wb_x wb_6 wb_a) w32_op_shr_s")
+				(#x76 "pAdd (wb_x wb_6 wb_a) w32_op_shr_u") (#x7F "pAdd (wb_x wb_7 wb_c) w32_op_div_s") (#x81 "pAdd (wb_x wb_7 wb_c) w32_op_rem_s")
+				(#x83 "pAdd (wb_x wb_7 wb_c) w32_op_and") (#x84 "pAdd (wb_x wb_7 wb_c) w32_op_or") (#x85 "pAdd (wb_x wb_7 wb_c) w32_op_xor")
+				(#x87 "pAdd (wb_x wb_7 wb_c) w32_op_shr_s")
 				(#xA7 "wb_x wb_a wb_7") (#xAD "wb_x wb_a wb_d"))))
 		(define F (fold (λ (u r) (closed u (sym-of "bwi_k" (car r)) (str "pNat " (caddr r) " /\\ ~ paLT " (cadr r) " " (caddr r)))) F
 			'((#x51 w32_op_ge_u w32_op_eq) (#x54 w32_op_ge_u w32_op_lt_u) (#x7C w32_op_rotr w32_op_add) (#x7D w32_op_rotr w32_op_sub)
 				(#x7E w32_op_rotr w32_op_mul) (#x80 w32_op_rotr w32_op_div_u) (#x82 w32_op_rotr w32_op_rem_u) (#x86 w32_op_rotr w32_op_shl)
-				(#x88 w32_op_rotr w32_op_shr_u))))
+				(#x88 w32_op_rotr w32_op_shr_u)
+				(#x48 w32_op_ge_u w32_op_lt_s) (#x53 w32_op_ge_u w32_op_lt_s) (#x6D w32_op_rotr w32_op_div_s) (#x6F w32_op_rotr w32_op_rem_s)
+				(#x74 w32_op_rotr w32_op_shl) (#x75 w32_op_rotr w32_op_shr_s) (#x76 w32_op_rotr w32_op_shr_u) (#x7F w32_op_rotr w32_op_div_s)
+				(#x81 w32_op_rotr w32_op_rem_s) (#x83 w32_op_rotr w32_op_and) (#x84 w32_op_rotr w32_op_or) (#x85 w32_op_rotr w32_op_xor)
+				(#x87 w32_op_rotr w32_op_shr_s))))
 
 		# (NAME OCTET ARG? PROOF), PROOF of the instruction and of its octets by the octet, from the facts of the context
 		(define (nn k) `(La1i ,(sxb-isnat k)))
@@ -155,6 +174,11 @@
 				(list 'wRemu #x82 #f (operator 'bwi_bin)) (list 'wEq #x51 #f (operator 'bwi_rel)) (list 'wLtu #x54 #f (operator 'bwi_rel))
 				(list 'wEqz32 #x45 #f (one (λ (p) (dis 1 2 (dis 0 2 p))))) (list 'wWrap #xA7 #f (one (λ (p) (dis 0 2 (dis 1 3 p)))))
 				(list 'wExtend #xAD #f (one (λ (p) (dis 0 2 (dis 2 3 p)))))
+				(list 'wAnd #x83 #f (operator 'bwi_bin)) (list 'wOr #x84 #f (operator 'bwi_bin)) (list 'wXor #x85 #f (operator 'bwi_bin))
+				(list 'wSar #x87 #f (operator 'bwi_bin)) (list 'wLts #x53 #f (operator 'bwi_rel)) (list 'wDivs #x7F #f (operator 'bwi_bin))
+				(list 'wRems #x81 #f (operator 'bwi_bin)) (list 'wShl32 #x74 #f (operator 'bwi_bin32)) (list 'wShr32 #x76 #f (operator 'bwi_bin32))
+				(list 'wSar32 #x75 #f (operator 'bwi_bin32)) (list 'wLts32 #x48 #f (operator 'bwi_rel32)) (list 'wDivs32 #x6D #f (operator 'bwi_bin32))
+				(list 'wRems32 #x6F #f (operator 'bwi_bin32))
 				(list 'wLoad #x29 #f (load 1 #f)) (list 'wLoad8 #x31 #f (load 2 #f)) (list 'wStore #x37 #f (store 4 #f)) (list 'wStore8 #x3C #f (store 5 #f))
 				(list 'wGrow #x40 #f grow)
 				(list 'wGet #x20 (fits-local 'orld) (indexed 'bwo_local 'bwn_local (index 0 0 #f)))

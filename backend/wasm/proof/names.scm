@@ -156,13 +156,13 @@
 		(theorem F pub bwd_letNext ((P F X O J G M B L R D V T S class))
 			(s #"(((sx_isNat X /\ paLT (natv X) u1000) /\ sx_isBOp O) /\ (sx_isBTerm J /\ bw_fits J (list_len P) (sx_Cons (sx_bind X (ab_ty O D)) D) = sx_True)) /\ "
 				#"(((sx_isList sxt_Bind D /\ bwd_widths D G) /\ (bwd_mem B M /\ bwd_locals L G)) /\ (bwd_labels R /\ ws_isSet R)) /\ "
-				#"((V = pr T S /\ (ws_isSet T /\ yb_bits u40 S)) /\ (paLT mz (natv (ab_ty O D)) -> T = yb_bv (natv (ab_ty O D)))) -> "
+				#"(((V = pr T S /\ (ws_isSet T /\ yb_bits u40 S)) /\ abp_narrow V) /\ (paLT mz (natv (ab_ty O D)) -> T = yb_bv (natv (ab_ty O D)))) -> "
 				"bwd_atBody P F (bwd_run F B (bwd_code (bw_body J)) mz (w32_put L (natv X) (w32_val u40 S)) R) M (yb_set G (natv X) V) J")
-			(lets ((name (pth 'anl 'anl 'anl 'anl)) (nX (pth name 'anl)) (tO (pth 'anl 'anl 'anl 'anr)) (world (pth 'anl 'anr)) (tD (pth world 'anl 'anl 'anl)) (value (pth 'anr 'anl 'anr))
+			(lets ((name (pth 'anl 'anl 'anl 'anl)) (nX (pth name 'anl)) (tO (pth 'anl 'anl 'anl 'anr)) (world (pth 'anl 'anr)) (tD (pth world 'anl 'anl 'anl)) (value (pth 'anr 'anl 'anl 'anr)) (is (pth 'anr 'anl 'anl 'anl))
 					(ty `(sylc ab_tyTy ,tO ,tD)) (bind `(Lsyl sx_isBind_el (sylc sx_isBind_bind ,nX ,ty))))
-				`(mpbird (Lsyl bwd_bodySetC ,(pth 'anr 'anl 'anl)) (Lsyl bwd_atBodyI (iand
+				`(mpbird (Lsyl bwd_bodySetC ,is) (Lsyl bwd_atBodyI (iand
 					(iand ,same (iand ,(pth 'anl 'anl 'anr 'anl) (iand (sylc sx_isList_Cons ,bind ,tD) (iand ,(pth 'anl 'anl 'anr 'anr)
 						(Lsyl (bi2i bwd_widthsAre) (Lsyl abl_widthsLet (iand (iand (iand ,tD (Lsyl (bi1i bwd_widthsAre) ,(pth world 'anl 'anl 'anr))) (iand ,nX ,ty))
-							(iand (iand (Lsyl anl ,value) (Lsyl ws_natSet ,(pth value 'anr 'anr 'anl))) (Lsyl anr anr)))))))))
+							(iand (iand (iand (Lsyl anl ,value) (Lsyl ws_natSet ,(pth value 'anr 'anr 'anl))) (mpbid (Lsyl abp_narrowCg ,is) ,(pth 'anr 'anl 'anr))) (Lsyl anr anr)))))))))
 					(iand (iand ,(pth world 'anl 'anr 'anl) (Lsyl bwd_localsPut (iand (iand ,(pth world 'anl 'anr 'anr) ,name) ,value))) ,(pth world 'anr)))))))
 	))

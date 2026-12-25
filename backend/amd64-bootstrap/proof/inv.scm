@@ -45,7 +45,9 @@
 								(and1
 									(or
 										(ex (a b w x y) (and1 (or (op 1 0 ,v2) (op 1 1 ,v2) (op 1 2 ,v2) (op 1 3 ,v2) (op 1 8 ,v2) (op 1 9 ,v2) (op 1 10 ,v2))))
-										(ex (a k w x) (and1 (or (op 1 4 ,v2) (op 1 5 ,v2) (op 1 6 ,v2) (op 1 7 ,v2)))))))
+										(ex (a k w x) (and1 (or (op 1 4 ,v2) (op 1 5 ,v2) (op 1 6 ,v2) (op 1 7 ,v2))))
+										(ex (a b w x y) (and1 (or ,@(map (λ (i) `(op 1 ,i ,v2)) (iota 11 1 20)))))
+										(ex (a k w x) (and1 (or (op 1 20 ,v2) (op 1 21 ,v2)))))))
 							(ex (a s w) (or (op 3 0 ,V) (op 3 1 ,v2)))))
 					(and2 (ex (a p k b x) (and1 (or (op 2 0 ,v2) (op 2 1 ,v3) (op 2 2 ,v2)))))
 					(or (ex (n c r) (and1 (or (ex (f a x p) (and1 (or (op 4 0 ,v3) (op 4 1 ,v3)))) (op 4 2 ,V))))
@@ -74,7 +76,7 @@
 		# K gets the depth and the conjunct I of the place I; the E. of a run unfolded and named by none are dummies
 		(define (inv tgt k)
 			(let ((pre `(ax_mp tru (Lcom12 ,(gen op-tree 0 '() tgt (λ (d ps) (k d (λ (dd i) (at dd (list-ref ps i))))))))))
-				(tac-orelse (with-dummies (cpk1) pre) (with-dummies () pre))))
+				(tac-orelse (with-dummies (cpk1 cpk2 cpk3) pre) (with-dummies (cpk1 cpk2) pre))))
 
 		# BODY of the strings X1 .. Xn or Y1 .. Yn, and the lemma that Xi = Yi make the 2 the same; BND the other binders
 		(define (str . xs) (apply string-append xs))
@@ -126,8 +128,24 @@
 		(define F (body-cong F 'abpI_remuC 7 remu-body '((G V class))))
 		(define F (body-cong F 'abpI_eqC 7 eq-body '((G V class))))
 		(define F (body-cong F 'abpI_ltuC 7 ltu-body '((G V class))))
-		# TEST? for eq and ltu, whose width is 1 and whose bits are not kept
-		(define (int2-inv sub test? lem)
+		# the ops of 32 and 64 bits: REL is what the op gives
+		(define (wide-rel rel) (λ (W A B S) (str "(yb_wide " W " /\\ " rel " " W " " A " " B " " S ")")))
+		(define (wide-body rel) (word-body2 (wide-rel rel)))
+		(define lts-body
+			(λ (N W A B S Y Z)
+				(str "V = pr (yb_bv " N ") " S " /\\ ((yb_at G " Y " (yb_bv " W ") " A " /\\ yb_at G " Z " (yb_bv " W ") " B ") /\\ " ((wide-rel "abp_isLts") W A B S) ")")))
+		(define F (body-cong F 'abpI_andC 7 (wide-body "abp_isAnd") '((G V class))))
+		(define F (body-cong F 'abpI_orC 7 (wide-body "abp_isOr") '((G V class))))
+		(define F (body-cong F 'abpI_xorC 7 (wide-body "abp_isXor") '((G V class))))
+		(define F (body-cong F 'abpI_shlByC 7 (wide-body "abp_isShl") '((G V class))))
+		(define F (body-cong F 'abpI_lshrByC 7 (wide-body "abp_isLshr") '((G V class))))
+		(define F (body-cong F 'abpI_ashrByC 7 (wide-body "abp_isAshr") '((G V class))))
+		(define F (body-cong F 'abpI_ltsC 7 lts-body '((G V class))))
+		(define F (body-cong F 'abpI_divsC 7 (wide-body "abp_isDivs") '((G V class))))
+		(define F (body-cong F 'abpI_remsC 7 (wide-body "abp_isRems") '((G V class))))
+		# TEST? for eq, ltu and lts, whose width is 1 and whose bits are not kept; OPERANDS makes the operands from their
+		# conjunct, and FACT the last conjunct from it and the op's
+		(define (int2-inv-of sub test? lem operands fact)
 			(form-inv (list 1 sub (pS V V)) (list (n 1) (n sub) V V) 3
 				(λ (d c op nq)
 					`(iand ,(c d 0)
@@ -137,8 +155,10 @@
 									(append (if test? (list `(opsSym ,wq) (h 1)) (list (h 1) `(mEqTrd ,(h 1) ,wq)))
 										(list (h 2) (h 3) (h 4) (nq dd 2) (nq dd 3)))))
 							(λ (dd)
-								(let ((ats (c dd 2)) (r (snd (snd (op dd)))))
+								(let ((ats (operands (c dd 2))) (r (fact (c dd 2) (snd (snd (op dd))))))
 									`(iand ,(fst (c dd 1)) ,(if test? `(iand ,ats ,r) `(iand (iand ,(snd (c dd 1)) ,ats) ,r))))))))))
+		(define (int2-inv sub test? lem) (int2-inv-of sub test? lem self (λ (operands r) r)))
+		(define (wide2-inv sub test? lem) (int2-inv-of sub test? lem snd (λ (operands r) `(iand ,(fst operands) ,r))))
 		(theorem F pub abp_opAddE ((P L G M V M2 E class) (y z set) (bound w a b s set))
 			(inv-stmt "(yb_add y z)" ME '("w" "a" "b" "s") add-body '("w" "w" "a" "b" "s" "y" "z"))
 			(int2-inv 0 #f 'abpI_addC))
@@ -160,14 +180,26 @@
 		(theorem F pub abp_opRemuE ((P L G M V M2 E class) (y z set) (bound w a b s set))
 			(inv-stmt "(yb_remu y z)" ME '("w" "a" "b" "s") remu-body '("w" "w" "a" "b" "s" "y" "z"))
 			(int2-inv 10 #f 'abpI_remuC))
+		(define (wide2-stmt form rel) (inv-stmt form ME '("w" "a" "b" "s") (wide-body rel) '("w" "w" "a" "b" "s" "y" "z")))
+		(theorem F pub abp_opAndE ((P L G M V M2 E class) (y z set) (bound w a b s set)) (wide2-stmt "(yb_and y z)" "abp_isAnd") (wide2-inv 11 #f 'abpI_andC))
+		(theorem F pub abp_opOrE ((P L G M V M2 E class) (y z set) (bound w a b s set)) (wide2-stmt "(yb_or y z)" "abp_isOr") (wide2-inv 12 #f 'abpI_orC))
+		(theorem F pub abp_opXorE ((P L G M V M2 E class) (y z set) (bound w a b s set)) (wide2-stmt "(yb_xor y z)" "abp_isXor") (wide2-inv 13 #f 'abpI_xorC))
+		(theorem F pub abp_opShlByE ((P L G M V M2 E class) (y z set) (bound w a b s set)) (wide2-stmt "(yb_shlBy y z)" "abp_isShl") (wide2-inv 14 #f 'abpI_shlByC))
+		(theorem F pub abp_opLshrByE ((P L G M V M2 E class) (y z set) (bound w a b s set)) (wide2-stmt "(yb_lshrBy y z)" "abp_isLshr") (wide2-inv 15 #f 'abpI_lshrByC))
+		(theorem F pub abp_opAshrByE ((P L G M V M2 E class) (y z set) (bound w a b s set)) (wide2-stmt "(yb_ashrBy y z)" "abp_isAshr") (wide2-inv 16 #f 'abpI_ashrByC))
+		(theorem F pub abp_opLtsE ((P L G M V M2 E class) (y z set) (bound w a b s set))
+			(inv-stmt "(yb_lts y z)" ME '("w" "a" "b" "s") lts-body '("u1" "w" "a" "b" "s" "y" "z")) (wide2-inv 17 #t 'abpI_ltsC))
+		(theorem F pub abp_opDivsE ((P L G M V M2 E class) (y z set) (bound w a b s set)) (wide2-stmt "(yb_divs y z)" "abp_isDivs") (wide2-inv 18 #f 'abpI_divsC))
+		(theorem F pub abp_opRemsE ((P L G M V M2 E class) (y z set) (bound w a b s set)) (wide2-stmt "(yb_rems y z)" "abp_isRems") (wide2-inv 19 #f 'abpI_remsC))
 
 		# int ops of 1 operand: the places are M2 and E, V and its bits, the operand and the op. The op's names are k and y
-		(define (int1-inv sub names lem eqs fact)
+		(define (int1-inv-of sub names lem eqs operand fact)
 			(form-inv (list 1 sub (pS V V)) (list (n 1) (n sub) V V) 3
 				(λ (d c op nq)
 					`(iand ,(c d 0)
 						,(intro d names lem (λ (dd h) (eqs (op dd) h (nq dd 2) (nq dd 3)))
-							(λ (dd) `(iand ,(fst (c dd 1)) (iand (iand ,(snd (c dd 1)) ,(c dd 2)) ,(fact (snd (op dd)))))))))))
+							(λ (dd) `(iand ,(fst (c dd 1)) (iand (iand ,(snd (c dd 1)) ,(operand (c dd 2))) ,(fact (c dd 2) (op dd))))))))))
+		(define (int1-inv sub names lem eqs fact) (int1-inv-of sub names lem eqs self (λ (operand op) (fact (snd op)))))
 		(define (zext-body N K W S X Y)
 			(str "V = pr (yb_bv " N ") " S " /\\ ((yb_bits " N " " S " /\\ yb_at G " Y " (yb_bv " W ") " X ") /\\ ~ paLT " K " " W ")"))
 		(define (trunc-body N K W X S Y)
@@ -200,6 +232,18 @@
 		(theorem F pub abp_opLshrE ((P L G M V M2 E class) (k y set) (bound w x s set))
 			(inv-stmt "(yb_lshr k y)" ME '("w" "x" "s") lshr-body '("w" "w" "x" "s" "k" "y"))
 			(int1-inv 7 '(w x s) 'abpI_lshrC shift-eqs snd))
+		(define ashr-body (shift-body (λ (X K W S) (str "(yb_wide " W " /\\ yb_sar " W " " K " " X " " S ")"))))
+		(define (sext-body N K W X S Y)
+			(str "V = pr (yb_bv " N ") " S " /\\ ((yb_bits " N " " S " /\\ yb_at G " Y " (yb_bv " W ") " X ") /\\ (yb_wide " W " /\\ abp_isSext " W " " K " " X " " S "))"))
+		(define F (body-cong F 'abpI_ashrC 6 ashr-body '((G V class))))
+		(define F (body-cong F 'abpI_sextC 6 sext-body '((G V class))))
+		(define (wide1-inv sub lem eqs) (int1-inv-of sub '(w x s) lem eqs snd (λ (operand op) `(iand ,(fst operand) ,(snd (snd op))))))
+		(theorem F pub abp_opAshrE ((P L G M V M2 E class) (k y set) (bound w x s set))
+			(inv-stmt "(yb_ashr k y)" ME '("w" "x" "s") ashr-body '("w" "w" "x" "s" "k" "y"))
+			(wide1-inv 20 'abpI_ashrC shift-eqs))
+		(theorem F pub abp_opSextE ((P L G M V M2 E class) (k y set) (bound w x s set))
+			(inv-stmt "(yb_sext k y)" ME '("w" "x" "s") sext-body '("k" "k" "w" "x" "s" "y"))
+			(wide1-inv 21 'abpI_sextC (λ (op h kq yq) (list `(mEqTrd ,kq (opsSym ,(fst (snd op)))) kq (h 1) (h 2) (h 3) yq))))
 
 		# ops of core and code_ptr: the places are M2 and E and the op, whose names are I .. of its parts
 		(define (pure-inv tgt parts names lem eqs)

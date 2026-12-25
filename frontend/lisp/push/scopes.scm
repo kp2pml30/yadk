@@ -7,11 +7,11 @@
 		(only (frontend sx source tac) tset the)
 		(only (frontend lisp push ops) use-all)
 		(prefix (only (frontend lisp source rec-env) F) frontend/lisp/source/rec-env:)
-		(prefix (only (frontend lisp push between) F) frontend/lisp/push/between:))
+		(prefix (only (frontend lisp push ends) F) frontend/lisp/push/ends:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/scopes"))
-		(import-unit F frontend/lisp/push/between:F)
+		(import-unit F frontend/lisp/push/ends:F)
 		(import-unit F frontend/lisp/source/rec-env:F)
 		(def F local lqrRel ((G class)) wff #"lm_recEnv mz G = G")
 		(theorem F lqrRelC ((G H class)) #"G = H -> (lqrRel G <-> lqrRel H)" (proof (by congr)))

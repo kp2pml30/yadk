@@ -34,6 +34,17 @@
 				((bMul) (plain 23 (at 1) (at 2) (at 3) 0))
 				((bDivu) (plain 24 0 (at 1) (at 2) 0))
 				((bRemu) (plain 25 0 (at 1) (at 2) 0))
+				((bAnd) (plain 26 0 (at 1) (at 2) 0))
+				((bOr) (plain 27 0 (at 1) (at 2) 0))
+				((bXor) (plain 28 0 (at 1) (at 2) 0))
+				((bShlBy) (plain 29 (at 1) (at 2) (at 3) 0))
+				((bLshrBy) (plain 30 (at 1) (at 2) (at 3) 0))
+				((bAshrBy) (plain 31 (at 1) (at 2) (at 3) 0))
+				((bAshr) (record 32 (at 1) x (at 3) 0 0 (at 2) '() r))
+				((bLts) (plain 33 (at 1) (at 2) (at 3) 0))
+				((bSext) (plain 34 (at 1) (at 2) 0 0))
+				((bDivs) (plain 35 (at 1) (at 2) (at 3) 0))
+				((bRems) (plain 36 (at 1) (at 2) (at 3) 0))
 				(else (error "records: no op of amd64: " f))))
 		(define (term t r)
 			(case (car t)
@@ -70,17 +81,17 @@
 		(define (pick s n) (values (modulo (quotient s (expt 2 33)) n) (next s)))
 		(define (choose s l) (lets ((i s (pick s (length l)))) (values (list-ref l i) s)))
 		(define odd-words
-			(list 0 1 2 3 7 12 13 22 23 25 26 51 57 58 59 61 63 64 65 77 78 79 83 255 4085 4086 4092 4093 4095 4096 #x7FFFFFF #x8000000 #x7FFFFFFF #x80000000 #xFFFFFFFF #x100000000
+			(list 0 1 2 3 7 12 13 22 23 25 26 32 36 37 73 79 80 81 83 85 63 64 65 99 100 101 105 255 4085 4086 4092 4093 4095 4096 #x7FFFFFF #x8000000 #x7FFFFFFF #x80000000 #xFFFFFFFF #x100000000
 				#x2000000000000000 #x7FFFFFFFFFFFFFFF #x8000000000000000 #xFFFFFFFFFFFFFFFF))
 		# L with another word in 1 field of a record from the number FIRST on
 		(define (odd-field l first s)
 			(lets ((i s (pick s 100000)) (at s (pick s 8)) (w s (choose s odd-words)) (n (length (split-records (list-tail (numbers l) 8)))))
 				(values (changed-record l (+ first (modulo i (- n first))) (λ (r) (append (take r at) (cons w (list-tail r (+ at 1)))))) s)))
 
-		# -- Programs with objects: an op of the bottom has 26 more
+		# -- Programs with objects: an op of the bottom has 37 more
 
-		(define up 26)
-		(define none 99)
+		(define up 37)
+		(define none 199)
 		(define any (expt 2 63))
 		(define (object-type t) (cond ((eq? t 'oAny) any) ((eq? (car t) 'oBv) (num (cadr t))) (else 0)))
 		(define (value? f) (not (memq (car f) '(bStore bForget))))
@@ -92,13 +103,13 @@
 			(define (wrong) (plain none 0 0 0 0))
 			(define let? (not (= x -1)))
 			(cond
-				((eq? f 'oEmpty) (if let? (plain 52 0 0 0 0) (wrong)))
+				((eq? f 'oEmpty) (if let? (plain 74 0 0 0 0) (wrong)))
 				((memq (car f) '(oKind oSlots oOctets)) (wrong))
 				((eq? (car f) 'oB)
 					(let ((g (cadr f)))
 						(if (and (eq? (value? g) let?) (not (memq (car g) '(bWord bCode)))) (lifted (max x 0) g r) (wrong))))
-				((eq? (car f) 'oSet) (if let? (wrong) (record 54 0 0 (at 1) (at 2) (at 3) 0 '() r)))
-				((eq? (car f) 'oStore) (if let? (wrong) (record 56 (at 1) 0 (at 2) (at 3) (at 4) 0 '() r)))
+				((eq? (car f) 'oSet) (if let? (wrong) (record 76 0 0 (at 1) (at 2) (at 3) 0 '() r)))
+				((eq? (car f) 'oStore) (if let? (wrong) (record 78 (at 1) 0 (at 2) (at 3) (at 4) 0 '() r)))
 				((not let?) (wrong))
 				(else
 					(case (car f)
@@ -106,8 +117,8 @@
 						((oToAny) (plain (+ up 11) 0 (at 1) 0 0))
 						((oCast) (plain (+ up 12) 0 (at 2) 0 0))
 						((oSame) (plain (+ up 5) 0 (at 1) (at 2) 0))
-						((oGet) (plain 53 0 (at 1) (at 2) 0))
-						(else (plain 55 (at 1) (at 2) (at 3) 0))))))
+						((oGet) (plain 75 0 (at 1) (at 2) 0))
+						(else (plain 77 (at 1) (at 2) (at 3) 0))))))
 		(define (object-term t r)
 			(define (at i) (num (list-ref t i)))
 			(case (car t)
@@ -117,7 +128,7 @@
 				((oJump) (record (+ up 20) 0 0 (at 1) 0 0 0 (nums (caddr t)) r))
 				((oJumpInd) (record (+ up 21) 0 0 (at 1) 0 0 0 (nums (caddr t)) r))
 				((oNew)
-					(let ((xs (nums (list-ref t 4)))) (record 57 0 (at 1) (at 2) (at 3) (at 5) (length xs) (append xs (nums (list-ref t 6))) r)))
+					(let ((xs (nums (list-ref t 4)))) (record 79 0 (at 1) (at 2) (at 3) (at 5) (length xs) (append xs (nums (list-ref t 6))) r)))
 				(else (record (+ up 22) 0 0 (at 1) 0 0 0 '() r))))
 		(define (object-block i b r) (record up 0 0 i 0 0 0 (map object-type (from-list (cadr b))) (object-term (caddr b) r)))
 		(define (object-records-of bs) (program 1 object-block (from-list bs)))))

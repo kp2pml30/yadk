@@ -16,7 +16,7 @@
 		(import-unit F backend/amd64-baseline/proof/opstate:F)
 		(theorem F pub cgr_wide ((N X class)) #"yb_bits N X -> yb_bits u40 X" (named '(Lsyl obl_ltBits abl_bitsWord)))
 		(theorem F cgr_funTrunc ((k a set)) #"T. -> abp_ybFunOp (yb_trunc k a)"
-			(named (dis 9 17 (put-names '() `((c ,V) (d ,V)) (λ (lf eq) (lf '(= (yb_trunc k a) (yb_trunc c d)) same))))))
+			(named (dis 9 28 (put-names '() `((c ,V) (d ,V)) (λ (lf eq) (lf '(= (yb_trunc k a) (yb_trunc c d)) same))))))
 		# an op FORM on the value `x` of `w` bits, with a result of `v` bits, by the proof INT of its row in `yb_int1`
 		(define (does fun out int)
 			`(exp (iand (La1i (ax_mp tru ,fun)) (iand (Lsyl abp_opInt (iand (iand ,same ,out) (orrd ,int))) (Lsyl anl (Lsyl anr ,out))))))

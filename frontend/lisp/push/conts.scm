@@ -30,7 +30,10 @@
 			#"lpm_goesOn P B D (Tb1 u1) (lpg_choose mz (Tb1 u1) J I) /\ (lpm_names M D S u1 u2 (Tb1 u1) U H /\ (lpg_expr P M A S u1 u2 u4 J /\ lpg_expr P M E S u1 u2 u4 I))")
 		(def F local lpcSeqOf ((P M U B D J E S H class)) wff
 			#"lpm_goesOn P B D (Tb1 u1) J /\ (lpm_names M D S u1 u2 (Tb1 u1) U H /\ lpg_expr P M E S u1 u2 (Tb1 u1) J)")
-		(def F local lpcStep ((P M class) (i y set) (dummy a b c d e f g h j k l m s u set)) wff
+		(def F local lpcLetOf ((P M U B D J X E S H class)) wff
+			(flat #"lpm_goesOn P B D (Tb1 u1) (yb_let (Tb1 u1) (ll_bind u1 mz) J) /\
+				(lpm_names M D S u1 u2 (Tb1 u1) U H /\ lpg_expr P M E (lpr_args (lm_qArg X lm_qEnd) S) (Tb1 u1) u2 u4 J)"))
+		(def F local lpcStep ((P M class) (i y set) (dummy a b c d e f g h j k l m s u x set)) wff
 			(string-append "y = pr mz mz \\/ "
 				"E. b E. d E. f E. j E. u E. k E. e E. s E. h E. l E. c (((pr u k e. i /\\ lpm_goesOn P b d f j) /\\ "
 				"((lpm_names M d s u1 u2 f u h /\\ lpm_waits M d l k c) /\\ lpg_spine P M e s u1 u2 f (pr l mz) j)) /\\ y = pr (pr b d) (pr (lm_kArg e h) c)) \\/ "
@@ -39,10 +42,13 @@
 				"E. b E. d E. j E. u E. k E. e E. s E. h (((pr u k e. i /\\ lpm_goesOn P b d (Tb1 u1) j) /\\ "
 				"(lpm_names M d s u1 u2 (Tb1 u1) u h /\\ lpg_expr P M e s u1 u2 (Tb1 u1) j)) /\\ y = pr (pr b d) (pr (lm_kSeq e h) k)) \\/ "
 				"E. u E. k (pr u k e. i /\\ y = pr (pr lm_kRun u) (pr lm_kRun k)) \\/ "
-				"E. f E. g E. u E. k ((pr u k e. i /\\ lpr_value M f g) /\\ y = pr (pr (lm_kThen f) u) (pr (lm_kThen g) k))"))
+				"E. f E. g E. u E. k ((pr u k e. i /\\ lpr_value M f g) /\\ y = pr (pr (lm_kThen f) u) (pr (lm_kThen g) k)) \\/ "
+				"E. b E. d E. j E. u E. k E. x E. e E. s E. h (((pr u k e. i /\\ lpm_goesOn P b d (Tb1 u1) (yb_let (Tb1 u1) (ll_bind u1 mz) j)) /\\ "
+				"(lpm_names M d s u1 u2 (Tb1 u1) u h /\\ lpg_expr P M e (lpr_args (lm_qArg x lm_qEnd) s) (Tb1 u1) u2 u4 j)) /\\ "
+				"y = pr (pr b d) (pr (lm_kArg lm_end h) (pr (lm_kRest (lm_clo (lm_qArg x lm_qEnd) e mz h)) (pr lm_kCall k))))"))
 		(theorem F lpcStepC ((P M class) (i y j x set)) #"i = j /\ y = x -> (lpcStep P M i y <-> lpcStep P M j x)" (proof (by congr)))
 		(theorem F lpcAt ((P M class) (i y set)) #"iterEdge i y (lpm_contRule P M) <-> lpcStep P M i y"
-			(with-dummies (d1 d2 d3 d4 d5 d6 d7 d8 d9 e1 e2 e3 e4 e5)
+			(with-dummies (d1 d2 d3 d4 d5 d6 d7 d8 d9 e1 e2 e3 e4 e5 e6)
 				`(!! relationAt i1 y1 @ exp @ Lsyl lpcStepC (iand ,(eqs 'anl) ,(eqs 'anr)))))
 		(theorem F lpcGoesC ((P A B D E F G J K class)) #"A = B /\ (D = E /\ (F = G /\ J = K)) -> (lpm_goesOn P A D F J <-> lpm_goesOn P B E G K)" (proof (by congr)))
 		(theorem F lpcNamesC ((M D E S T G H K L F N U V I J class))
@@ -84,6 +90,13 @@
 			`(:steps (by decide ,@contents)))
 		(theorem F lpcThenIn ((P M class) (f g u k set)) #"lpr_value M f g /\ lpm_cont P M u k -> lpm_cont P M (pr (lm_kThen f) u) (pr (lm_kThen g) k)"
 			(close-1 'lpcAt 'lpcThenStep '(((7 . f) . u) (7 . g) . k) 'anl 'anr))
+		(define let-cont "pr (lm_kArg lm_end h) (pr (lm_kRest (lm_clo (lm_qArg n lm_qEnd) e mz h)) (pr lm_kCall k))")
+		(theorem F lpcLetStep ((P M class) (u k b d j n e s h x z y i set))
+			(str "((((lpcLetOf P M u b d j n e s h /\\ x = pr u k) /\\ z = pr u k) /\\ y = pr (pr b d) (" let-cont ")) /\\ x es. i) /\\ z es. i -> lpcStep P M i y")
+			`(:steps (by decide ,@contents)))
+		(theorem F lpcLetIn ((P M class) (u k b d j n e s h set))
+			(str "lpcLetOf P M u b d j n e s h /\\ lpm_cont P M u k -> lpm_cont P M (pr b d) (" let-cont ")")
+			(close-1 'lpcAt 'lpcLetStep '((b . d) (2 (6 . 0) . h) (3 3 ((2 n 0 . 0) . e) 0 . h) (0 . 0) . k) 'anl 'anr))
 
 		# -- What the machine of the meaning does then. `decide` finds names only in what is written out
 		(def F local lpcOutArg ((P M V K class) (dummy b d u k f j e s h l c set)) wff
@@ -101,6 +114,10 @@
 		(def F local lpcOutRun ((P M V K class) (dummy u k set)) wff #"E. u E. k (lpm_cont P M u k /\ (V = pr lm_kRun u /\ K = pr lm_kRun k))")
 		(def F local lpcOutThen ((P M V K class) (dummy f g u k set)) wff
 			#"E. f E. g E. u E. k ((lpr_value M f g /\ lpm_cont P M u k) /\ (V = pr (lm_kThen f) u /\ K = pr (lm_kThen g) k))")
+		(def F local lpcOutLet ((P M V K class) (dummy b d u k j n e s h set)) wff
+			(flat #"E. b E. d E. u E. k E. j E. n E. e E. s E. h (((lpm_goesOn P b d (Tb1 u1) (yb_let (Tb1 u1) (ll_bind u1 mz) j) /\
+				(lpm_names M d s u1 u2 (Tb1 u1) u h /\ lpg_expr P M e (lpr_args (lm_qArg n lm_qEnd) s) (Tb1 u1) u2 u4 j)) /\ lpm_cont P M u k) /\
+				(V = pr b d /\ K = pr (lm_kArg lm_end h) (pr (lm_kRest (lm_clo (lm_qArg n lm_qEnd) e mz h)) (pr lm_kCall k))))"))
 		(theorem F lpcInv ((P M X class) (Q wff) (bound i u y set)
 				(h #"(A. u (u es. i -> u ec. sxuOf (lpm_contRule P M)) /\ lpcStep P M i y) /\ y = X -> Q"))
 			#"sx_ind (lpm_contRule P M) X -> Q"
@@ -108,7 +125,7 @@
 		(theorem F lpcContC ((P M U V K L class)) #"U = V /\ K = L -> (lpm_cont P M U K <-> lpm_cont P M V L)" (proof (by congr)))
 		(define (last-step of out)
 			(string-append "(A. u (u es. i -> u ec. sxuOf (lpm_contRule P M)) /\\ lpcStep P M i z) /\\ z = pr " of " k -> " out))
-		(define outs "v = mz /\\ k = mz \\/ lpcOutArg P M v k \\/ lpcOutIf P M v k \\/ lpcOutSeq P M v k \\/ lpcOutRun P M v k \\/ lpcOutThen P M v k")
+		(define outs "v = mz /\\ k = mz \\/ lpcOutArg P M v k \\/ lpcOutIf P M v k \\/ lpcOutSeq P M v k \\/ lpcOutRun P M v k \\/ lpcOutThen P M v k \\/ lpcOutLet P M v k")
 		(theorem F lpcOutStep ((P M class) (v k i z set) (bound u set)) (last-step "v" outs) `(:steps (by decide ,@contents)))
 		(theorem F lpcOut ((P M class) (v k set)) (string-append "lpm_cont P M v k -> " outs) '(!! lpcInv i u z lpcOutStep))
 		(theorem F lpcOutNoneStep ((P M class) (k i z set) (bound u set)) (last-step "mz" "k = mz")

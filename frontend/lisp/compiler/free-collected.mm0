@@ -1,0 +1,4 @@
+import "free.mm0";
+import "collected.mm0";
+--| The compiler of the Lisp to ELFs with a collector is correct for the free meaning
+theorem lf_amd64CollectedCorrect: $ lf_correct lcc_amd64Collected $;

@@ -112,11 +112,11 @@
 				(ne #"G -> ~ (a64_at W p mz x_rexW /\ a64_at W p u2 cpu_x43)"))
 			#"G -> abl_go N X p r k"
 			(with-dummies (y) `(!! abl_goKeep q s m q2 s2 m2 s3 hw ,next (!! abl_movTo s3 ,(hc 'anr 'anl 'anl) (Lsyl anl hu))
-				(orld (orld (orrd (orrd ,(put 'j (g 1 (hc 'anr 'anl 'anl)) (put 'b (g 2 (hc 'anr 'anl 'anr))
+				(orld (orld (orld (orrd (orrd ,(put 'j (g 1 (hc 'anr 'anl 'anl)) (put 'b (g 2 (hc 'anr 'anl 'anr))
 					`(iand (iand (mpbird (Lsyl abl_baseCg (iand ,(at 2 1) ,(at 2 2))) ,(g 3 (hc 'anl 'anr))) ,(g 3 'ne))
 						(iand ,same (orld (iand ,(g 3 (hc 'anl 'anl)) (iand (!! abl_put x ,(g 3 '(Lsyl abl_natSet (Lsyl anl hu))) (iand
 							(mpbird ,(cg 'congr_mem_raw_loadRel same (cg 'congr_x_reg same (at 3 2)) same (at 3 3)) ,(g 4 '(Lsyl anr hu)))
-							(mpbird ,(cg 'congr_x_movEffect same same (at 3 1) (at 3 3)) (Lsyl anr ,(up 3))))) ,same)))))))))))
+							(mpbird ,(cg 'congr_x_movEffect same same (at 3 1) (at 3 3)) (Lsyl anr ,(up 3))))) ,same))))))))))))
 				,(cases-ex `(Lmpd anr (Lsyl abl_loadAtOf (Lsyl (iand ,(hc 'anl 'anl) ,(hc 'anl 'anr 'anl)) anl))) '(j b)
 					`(Lmpd ,(pth 'anr 'anr 'anr) (eord
 						(exp (iand (iand ,(pth 'anl 'anr 'anr 'anl) ,(pth 'anr 'anr 'anr))
@@ -170,11 +170,11 @@
 			#"G -> abl_go N X p r k"
 			(with-dummies (y z)
 			`(!! abl_goPut q s m q2 s2 m2 m3 hw ,next hs
-				(orld (orld (orrd (orrd ,(put 'j (g 1 (hc 'anr 'anl 'anl)) (put 'b (g 2 (hc 'anr 'anl 'anr))
+				(orld (orld (orld (orrd (orrd ,(put 'j (g 1 (hc 'anr 'anl 'anl)) (put 'b (g 2 (hc 'anr 'anl 'anr))
 					`(iand (iand (mpbird (Lsyl abl_baseCg (iand ,(at 2 1) ,(at 2 2))) ,(g 3 (hc 'anl 'anr))) ,(g 3 'ne))
 						(iand ,same (orrd (iand ,(g 3 (hc 'anl 'anl)) (iand
 							(mpbird ,(cg 'congr_mem_raw_storeRel same (cg 'congr_x_reg same (at 2 2)) same (cg 'congr_x_reg same (at 2 1)) same) (Lsyl anr ,(up 2)))
-							,same)))))))))))
+							,same))))))))))))
 				,(cases-ex `(Lmpd anr (Lsyl abl_storeAtOf (Lsyl (iand ,(hc 'anl 'anl) ,(hc 'anl 'anr 'anl)) anl))) '(j b)
 					`(Lmpd ,(pth 'anr 'anr 'anr) (eord
 						(exp ,(opcode-no 137 139))

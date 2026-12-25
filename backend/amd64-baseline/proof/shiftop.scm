@@ -60,6 +60,8 @@
 		(theorem F abl_shRight ((R S G J C class) (bound q t set))
 			#"G = Tb1 u2 /\ abl_shOp R S G J C -> E. q E. t ((pNat q /\ (pNat t /\ paLT t (a64_pow2 C))) /\ (x_reg R J = pAdd (pMul q (a64_pow2 C)) t /\ a64_arith R S J q))"
 			`(Lmpd anr (eord (exp ,(not-other 5 4)) (exp (Lsyl anr anr)))))
+		(theorem F abl_shNo ((R S G J C class)) #"abl_shOp R S G J C -> ~ G = Tb1 (Tb1 u1)"
+			(let ((no (λ (k) `(mpbird (noteqd (Lsyl Teqeq1 anl)) (La1i ,(bkM-ne k 7)))))) (with-dummies (q t) `(eori ,(no 4) ,(no 5)))))
 		(define (count p) `(Lsyl anr ,p))
 		(theorem F abl_shiftOld ((V P R K N S K2 G C class))
 			#"((a64_at V P u1 cpu_xC1 /\ a64_at V P (Tb1 u1) C) /\ abl_shRax V P G) /\ cpu_ins V P R K N S K2 -> (N = pAdd P u4 /\ K2 = K) /\ abl_shOp R S G mz C"
@@ -103,11 +105,11 @@
 					(regs `(Lsyl (ax_mp ,(nat 192) abl_twoOne) (iand ,(its 'anl 'anl 'anr) ,(given (hc 'anl 'anl 'anr)))))
 					(c `(bkM_atFun ,(its 'anl 'anr 'anr 'anl) ,(given (hc 'anl 'anr 'anl)))))
 				(with-dummies (a t a2 t2)`(!! abl_goKeep q s m q2 s2 m2 s3 hw ,next hs
-					(orld (orrd (orld (orrd ,(put 'g `(Lsyl ,(hc 'anr 'anl) anl) (put 'b `(Lsyl ,(hc 'anr 'anr 'anl) ,(up 2)) (put 'c `(Lsyl ,(hc 'anr 'anr 'anr) ,(up 3))
+					(orld (orld (orrd (orld (orrd ,(put 'g `(Lsyl ,(hc 'anr 'anl) anl) (put 'b `(Lsyl ,(hc 'anr 'anr 'anl) ,(up 2)) (put 'c `(Lsyl ,(hc 'anr 'anr 'anr) ,(up 3))
 						`(iand (iand (iand ,(g (hc 'anl 'anl 'anl)) (mpbird ,(cg 'congr_cpu_two same same same same (at 3 1) (at 3 2)) ,(g (hc 'anl 'anl 'anr))))
 								(iand ,(g 'ne) (iand (mpbird ,(cg 'congr_a64_at same same same (at 3 3)) ,(g (hc 'anl 'anr 'anl))) (mpbird (Lsyl word_ltCongL ,(at 3 3)) ,(g (hc 'anl 'anr 'anr))))))
-							(iand (iand ,same ,same) (mpbird (Lsyl abl_shCg (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) (Lsyl anr ,(up 3))))))))))))
-					,(cases-ex `(Lmpd anr (Lsyl abl_regShiftOf (Lsyl ,(hc 'anl 'anl) anl))) '(g b c)
+							(iand (iand ,same ,same) (mpbird (Lsyl abl_shCg (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) (Lsyl anr ,(up 3)))))))))))))
+					,(cases-ex `(Lmpd anr (Lsyl abl_regShiftOf (iand (Lsyl ,(hc 'anl 'anl) anl) (Lsyl (Lmpd hs (La1i (!! eex s3 abl_shNo))) anl)))) '(g b c)
 						`(iand ,(its 'anr 'anl) (mpbid (Lsyl abl_shCg (iand ,(fst regs) (iand ,(snd regs) ,c))) ,(its 'anr 'anr))))
 					hx))))
 		(theorem F pub abl_goShift ((G wff) (N X W M B C class) (p r k set) (bound s s3 set) (hw #"G -> abl_atCode N W p k")

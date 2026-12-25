@@ -100,7 +100,7 @@
 
 		# -- The instruction of a jump, where the process is compared
 
-		(define (leaps w a j) (s "((abl_jumps N V P R K " w " /\\ abl_placed Ls R K (yb_args G " a ")) /\\ " j ")"))
+		(define (leaps w a j) (s "((abl_jumps N V P R K " w " /\\ (abl_placed Ls R K (yb_args G " a ") /\\ abl_typed (yb_args G " a "))) /\\ " j ")"))
 		(define (to-block b w a) (s "(J = yb_jump " b " " a " /\\ pr " b " " w " e. L)"))
 		(define (to-code c t w a) (s "(J = yb_jumpInd " c " " a " /\\ yb_at G " c " (yb_code " t ") " w ")"))
 		(define (either w a) (s "(E. b " (to-block "b" w a) " \\/ E. c E. s " (to-code "c" "s" w a) ")"))

@@ -1,6 +1,6 @@
 import "relate.mm0";
 --| Which bodies of the dialect do what an expression of the machine says, in the program `P` with the lambdas `M`. Nothing of the
---| text or of SX is here: the pushing makes good bodies, and good bodies do the steps of the machine
+--| text but `lt_let`, or of SX, is here: the pushing makes good bodies, and good bodies do the steps of the machine
 --| `N` is what the parameters `Q` take, and binding the frame of a call to the parameters `T` does the same: `T` has an ordinary one
 --| for that of all other arguments, which are 1 list in the frame
 def lpg_takes (Q N T: class) (.a .c .g .h: set): wff = $ A. a A. g (E. h lm_binds Q a g h -> E. c ll_takes a N c) /\
@@ -37,7 +37,9 @@ def lpg_isE (E S G K F J: class): class = $ pr mz (pr (pr (pr E S) (pr G K)) (pr
 def lpg_isA (E S G K F L J: class): class = $ pr u1 (pr (pr (pr E S) (pr G K)) (pr (pr F L) J)) $;
 --| `X` is `#f` or not, and `F` is free
 def lpg_choose (X F J K: class): class = $ yb_let F (ll_isFalse X) (yb_branch F K J) $;
-def lpg_rule (P M: class) (.i .y .a .b .c .e .f .g .h .j .k .l .m .n .o .p .q .r .s .t: set): class = $ relationClass i y (
+--| A `#let` binds its name in an environment of the same body. Any expression may be cut off into a block of its own, which a frame
+--| goes on at with a value that is lost
+def lpg_rule (P M: class) (.i .x .y .a .b .c .e .f .g .h .j .k .l .m .n .o .p .q .r .s .t: set): class = $ relationClass i y (
   E. e E. s E. g E. k E. f E. o (lpg_op M s e g o /\ y = lpg_isE e s g k f (yb_let f o (ll_return k f))) \/
   E. e E. s E. g E. k E. f E. j (lpg_isA e s g k f mz j e. i /\ y = lpg_isE (lm_call e) s g k f j) \/
   E. a E. b E. c E. s E. g E. k E. f E. o E. j E. h ((lpg_op M s a g o /\ (lpg_isE b s g k (ms (ms f)) j e. i /\ lpg_isE c s g k (ms (ms f)) h e. i)) /\
@@ -50,6 +52,13 @@ def lpg_rule (P M: class) (.i .y .a .b .c .e .f .g .h .j .k .l .m .n .o .p .q .r
   E. a E. b E. s E. g E. k E. f E. n E. j E. m ((lpg_isE a s g f (ms f) m e. i /\
       (lpg_block P n (lpg_rest (Tb1 u1)) j /\ lpg_isE b s u1 u2 (Tb1 u1) j e. i)) /\
     y = lpg_isE (lm_seq a b) s g k f (yb_let f (ll_frame n (yb_set (yb_set mz u1 g) u2 k)) m)) \/
+  E. x E. a E. b E. s E. g E. k E. f E. o E. j ((lpg_op M s a g o /\ lpg_isE b (lpr_args (lm_qArg x lm_qEnd) s) (ms f) k (ms (ms f)) j e. i) /\
+    y = lpg_isE (lt_let x a b) s g k f (yb_let f o (yb_let (ms f) (ll_bind g f) j))) \/
+  E. x E. a E. b E. s E. g E. k E. f E. n E. j E. m ((lpg_isE a s g f (ms f) m e. i /\
+      (lpg_block P n (lpg_rest (Tb1 u1)) (yb_let (Tb1 u1) (ll_bind u1 mz) j) /\ lpg_isE b (lpr_args (lm_qArg x lm_qEnd) s) (Tb1 u1) u2 u4 j e. i)) /\
+    y = lpg_isE (lt_let x a b) s g k f (yb_let f (ll_frame n (yb_set (yb_set mz u1 g) u2 k)) m)) \/
+  E. e E. s E. g E. k E. f E. n E. j ((lpg_block P n (lpg_rest (Tb1 u1)) j /\ lpg_isE e s u1 u2 (Tb1 u1) j e. i) /\
+    y = lpg_isE e s g k f (yb_let f (ll_frame n (yb_set (yb_set mz u1 g) u2 k)) (yb_let (ms f) (ll_const lm_nil) (ll_return f (ms f))))) \/
   E. e E. s E. g E. k E. f E. r E. t E. j ((lpg_group M s r t /\ lpg_isE e (lpr_group r t s) f k (ms f) j e. i) /\
     y = lpg_isE (lm_rec t e) s g k f (yb_let f (ll_rec r g) j)) \/
   E. s E. g E. k E. f E. l E. h E. r (lpg_order l mz (pr h r) /\ y = lpg_isA lm_end s g k f l (ll_apply h r k)) \/

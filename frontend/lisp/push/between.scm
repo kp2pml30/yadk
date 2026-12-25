@@ -90,4 +90,65 @@
 							`(iand ,(fst out)
 								,(stays `(Lsyl (eor (lpkRun xSetS xSetS) (lpkRun xSetS xSetS)) (Lsyl lpxBranchPick (iand (iand ,(fst (snd 'anr)) ,(snd out)) ,(snd (snd 'anr))))))))))))
 
+		# -- Before an op, whatever its value is
+		(def F local lpxLand ((P M D F O J Y class) (v set)) wff #"ll_op P D O v -> lpm_does P M (yb_set D F v) J Y \/ lpm_lost P M (yb_set D F v) J Y")
+		(def F local lpxLands ((P M D F O J Y class) (dummy v set)) wff #"A. v lpxLand P M D F O J Y v")
+		(theorem F lpxLandC ((P M D F O J Y class) (v z set)) #"v = z -> (lpxLand P M D F O J Y v <-> lpxLand P M D F O J Y z)" (proof (by congr)))
+		(theorem F lpxLandsAt ((P M D F O J Y class) (z set)) #"lpxLands P M D F O J Y -> lpxLand P M D F O J Y z" (use-all '(v1) '(z) 'lpxLandC))
+		(theorem F lpxLostC ((P M D J E K class) (t y set))
+			#"D = E /\ J = K -> (t = ll_run D J /\ lpm_lost P M D J y <-> t = ll_run E K /\ lpm_lost P M E K y)" (proof (by congr)))
+		(theorem F lpxToLost ((P M D J class) (t y set) (hd #"xSet D") (hj #"xSet J")) #"t = ll_run D J /\ lpm_lost P M D J y -> pr t y e. lpm_states P M"
+			`(Lsyl lpjOfLost (!! xPut d1 hd (!! xPut j1 hj (mpbird (Lsyl lpxLostC (iand ,(at 2 1) ,(at 2 2))) ,(up 2))))))
+		(theorem F lpxBefore ((Q O P M class) (x y e t set)) (goes "lpjBefore")
+			(with-dummies (b1)
+				(open 'anl
+					(list '(d0 f0 o0 j0)
+						(let ((out `(Lsyl (lpzLet xSetS xSetS) (iand ,(fst 'anr) ,(snd (up 1))))))
+							`(iand ,(fst out)
+								,(open (snd out)
+									(list '(v1)
+										(let ((is `(iand ,(snd (at 2 1)) anr)))
+											(stays (cases* `(Lmpd ,(fst 'anr) (Lsyl lpxLandsAt ,(snd (snd (at 2 1)))))
+												`(Lsyl (lpkRun ,(after 'xSetS) xSetS) ,is)
+												`(Lsyl (lpxToLost ,(after 'xSetS) xSetS) ,is))))))))))))
+
+		# -- A body that is cut: its value is lost, and the expression goes on in the block behind it
+		(theorem F lpxLost ((Q O P M class) (x y e t set)) (goes "lpjLost")
+			(with-dummies (b1)
+				(open 'anl
+					(list '(d0 j0)
+						(open (snd 'anr)
+							(list '(k0 f0 u0 v0)
+								(let ((out `(Lsyl lptReturnOut (iand ,(tr (fst (at 2 1)) `(sylc xPairEq ,refl (sylc xPairEq ,refl ,(fst 'anr)))) ,(snd (up 2))))))
+									`(iand ,(fst out)
+										,(open (snd out)
+											(list '(k2 v2)
+												(let ((held (snd (at 2 1))))
+													(stays `(Lsyl lpjOfCut ,(ex '(v2 u0)
+														`(iand
+															,(tr (snd 'anr) `(sylc xPairEq ,refl (sylc xPairEq ,refl
+																(Lsyl lpoIsOne (iand ,(fst (fst held)) ,(fst (fst 'anr)))))))
+															,(snd held))))))))))))))))
+		(def F local lpxGoOn ((P M D J T class) (v set)) wff #"lpm_does P M (ll_resume D v) J T")
+		(def F local lpxGoOns ((P M D J T class) (dummy v set)) wff #"A. v lpxGoOn P M D J T v")
+		(theorem F lpxGoOnC ((P M D J T class) (v z set)) #"v = z -> (lpxGoOn P M D J T v <-> lpxGoOn P M D J T z)" (proof (by congr)))
+		(theorem F lpxGoOnAt ((P M D J T class) (z set)) #"lpxGoOns P M D J T -> lpxGoOn P M D J T z" (use-all '(v1) '(z) 'lpxGoOnC))
+		(theorem F lpxCut ((Q O P M class) (x y e t set)) #"(lpg_only P /\ lpjCut P M x y) /\ ll_go Q O P x e t -> e = mz /\ lpkMeets Q O P M y t"
+			(with-dummies (b1)
+				(open (snd 'anl)
+					(list '(v0 u0)
+						(open (snd 'anr)
+							(list '(b0 d0 j0)
+								(let ((out `(Lsyl lptGoesOut (iand
+												(iand ,(tr (fst (at 2 1)) `(sylc xPairEq ,refl (sylc xPairEq ,refl ,(fst 'anr))))
+													,(fst (fst `(Lsyl lpaGoesIn ,(fst (snd 'anr))))))
+												,(snd (up 2))))))
+									`(iand ,(fst out)
+										,(open (snd out)
+											(list '(i1)
+												(let ((held (snd (at 2 1))))
+													(stays `(Lsyl (lpkRun (smSetSet xSetS ,(tset '(0 (3 . 0) . v0))) xSetS) (iand
+														(Lsyl (lpkInRun xSetS) (iand ,(fst (fst (up 3))) (iand ,(fst held) anr)))
+														(Lsyl lpxGoOnAt ,(snd held))))))))))))))))
+
 		(theorem F lpxAll ((Q O S T class) (bound s set) (hs #"xSet S")) #"S = T -> lpuTo Q O S T" '(mpbid (Lsyl lpuToC (iand (La1i mEqId) Lid)) (La1i (lpkHere hs))))))

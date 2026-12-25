@@ -86,6 +86,12 @@
 			(named name both '(w a b s) (pth 'anr 'anl) (bv 'xSetS) any (operand-width name (pth 'anl 'anl 'anl) (pth 'anr 'anr 'anl 'anr 'anl))))
 		(define F (add F "Divu" "A B" two (divided "Divu")))
 		(define F (add F "Remu" "A B" two (divided "Remu")))
+		(define F (fold (λ (u name) (add u name "A B" two (divided name))) F '("And" "Or" "Xor")))
+		(define F (fold (λ (u name) (add u name "A B C" three (sum name))) F '("ShlBy" "LshrBy" "AshrBy" "Divs" "Rems")))
+		(define F (add F "Ashr" "A B C" three
+			(named "Ashr" last-two '(w a s) (pth 'anr 'anl) (bv 'xSetS) any (own-width "Ashr" (pth 'anl 'anl 'anr 'anr) (pth 'anr 'anr 'anl 'anr)))))
+		(define F (add F "Lts" "A B C" three (named "Lts" last-two '(w a b s) (pth 'anr 'anl) (bv `(xSetN ,(nat 1))) any (width-by "Lts" (of-width 1)))))
+		(define F (add F "Sext" "A B" two (named "Sext" both '(w a s) (pth 'anr 'anl) (bv 'sxd_natvSet) any (width-by "Sext" same))))
 		(define F (add F "Word" "A" "sx_isNat A" (named "Word" (num) '(e w) (pth 'anr 'anr) (bv `(xSetN ,(nat 64))) any (width-by "Word" (of-width 64)))))
 		(define F (add F "Code" "A B" #"(sx_isList sxt_BTy A /\ sx_isNat B)"
 			(named "Code" `(iand (La1i abl_typesSet) ,(num 'anr)) '(w) (pth 'anr 'anr 'anr) `(La1i (xSetP (xSetN ,(nat 1)) abl_typesSet)) any (no-width "Code") 'k)))

@@ -30,7 +30,7 @@ have, and 3 times 0. The records follow, and all behind them is the text.
 output may do anything. `runtime.scm` writes the right ones.
 
 The text is that of `../push/read.scm` and `text.scm`, so one that these refuse is refused here. More is taken only for the word `#let`, as a
-form and, as any other word, in a quoted datum. `(#let NAME VALUE BODY)` means `((#lambda (NAME) BODY) VALUE)`. It is op 78, `bind`: no closure and no call.
+form and, as any other word, in a quoted datum. `(#let NAME VALUE BODY)` means `((#lambda (NAME) BODY) VALUE)`. It is op 100, `bind`: no closure and no call.
 
 ## How
 
