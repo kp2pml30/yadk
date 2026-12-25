@@ -3,12 +3,12 @@
 # Usage: core-elf.scm [--collector] CORE ELF
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (only (frontend lisp push text) lps-text) (only (frontend lisp lower lower) lz-lower)
 	(only (backend object lower) ol-program) (only (backend collector lower) cg-program) (only (backend amd64-baseline image) bl-image)
-	(only (frontend lisp tests runtime) nats runtime))
+	(only (backend amd64-bootstrap select) ab-code-end) (only (frontend lisp tests runtime) nats runtime))
 
 (define (made what x) (if (eq? x 'None) (error "core-elf: refused by" what) (cadr x)))
 (define (octets l) (let loop ((l l) (out '())) (if (eq? l 'Nil) (reverse out) (loop (caddr l) (cons (nat->number (cadr l)) out)))))
 # cgc_amd64 of backend/collector/proof/settings.scm
-(define room (cons 'room (map number->nat '(#x10000000 #x1000000000 #x4000000 1))))
+(define room `(room ,(ab-code-end) ,@(map number->nat '(#x1000000000 #x4000000 1))))
 
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (collector? (equal? (car args) "--collector")) (args (if collector? (cdr args) args))

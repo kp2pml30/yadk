@@ -26,7 +26,7 @@ HALF = 2**63
 BOUNDARY = (0, 1, 2, 127, 128, 255, 2**31 - 1, 2**31, 2**32 - 1, 2**32, HALF - 1, HALF, HALF + 1, WORD - 2, WORD - 1)
 PATTERN = 0x8877665544332211
 RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI, R8, R9, R10, R11 = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
-SEG1, SEG2, SEG2_SIZE = 0x400000, 0x10000000, 0x10000
+SEG1, SEG2, SEG2_SIZE = 0x400000, 0x200000, 0x10000
 ENTRY = 0x4000B0
 # the last 0x1000 octets of the 2nd segment take the dump; the cases use the rest
 DUMP = SEG2 + 0xF000
@@ -242,7 +242,7 @@ def head(n):
 	"""
 	return (
 		[0x7F, 0x45, 0x4C, 0x46, 2, 1, 1, 0] + le(0, 8) + [2, 0, 62, 0] + le(1, 4) + le(ENTRY, 8) + le(64, 8) + le(0, 8)
-		+ le(0, 4) + [64, 0, 56, 0, 2, 0, 0, 0, 0, 0, 0, 0] + segment(5, SEG1, n, n) + segment(6, SEG2, 0, SEG2_SIZE)
+		+ le(0, 4) + [64, 0, 56, 0, 2, 0, 0, 0, 0, 0, 0, 0] + segment(6, SEG2, 0, SEG2_SIZE) + segment(5, SEG1, n, n)
 	)
 
 
@@ -314,7 +314,7 @@ class Model:
 		for i in range(n):
 			o = (x >> (8 * i)) & 0xFF
 			# `elf_step` has no step that changes the code
-			if a + i not in s.mem or a + i < self.code_end and s.mem[a + i] != o:
+			if a + i not in s.mem or SEG1 <= a + i < self.code_end and s.mem[a + i] != o:
 				raise KeyError(a + i)
 			s.mem[a + i] = o
 
@@ -826,7 +826,7 @@ def cases():
 	yield Case('load below the segment',[0x48, 0x8B] + m(0, RBX, -8), regs=((RBX, SEG2),))
 	yield Case('load below the segment, far', [0x48, 0x8B] + far(0, RBX, -0x1000), regs=((RBX, SEG2 + 0x800),))
 	# the start of image.scm
-	yield Case('start', [0xBB, 0x80, 0, 0, 0x10, 0xBC, 0, 0, 1, 0x10], raw=True, steps=2)
+	yield Case('start', [0xBB, *le(CELLS, 4), 0xBC, *le(SEG2 + SEG2_SIZE, 4)], raw=True, steps=2)
 	# the sequences of select.scm around syscall
 	yield Case('exit', [0xFF] + m(6, RBX, 0) + [0x5F, 0x6A, 0x3C, 0x58, 0x0F, 0x05], mem=((CELLS, 300),), steps=4, exits=True)
 
@@ -1004,7 +1004,7 @@ def main():
 			failures.append('the mmap of select.scm is not elf_mmapAsk')
 		status, out = run(c.path)
 		r = int.from_bytes(out[AREA : AREA + 8], 'little') if status == 0 and len(out) == AREA + 0x90 else None
-		if r is None or not (WORD - 4096 < r or (r + 0x2000 <= 2**47 and (r + 0x2000 <= SEG1 or r >= SEG2 + SEG2_SIZE))):
+		if r is None or not (WORD - 4096 < r or (r + 0x2000 <= 2**47 and (r + 0x2000 <= SEG2 or r >= SEG1 + len(c.elf)))):
 			failures.append(f'mmap gives {r} with status {status}')
 	for line in failures:
 		print(f'FAIL: amd64 cpu: {line}', file=sys.stderr)
