@@ -1,0 +1,13 @@
+import "facts.mm0";
+--| Fewer than 2^32 octets
+def bws_lt (L: class): wff = $ paLT (natv (list_len L)) u100000000 $;
+--| `N` items of `A` are `X`, between the octets `O` and `P`
+def bws_times {o x p: set} (A: wff o x p) (N O X P: class) (.v: set): wff =
+  $ wb_ind (wb_timesRule o v p (E. x (v = bytes_one x /\ A))) (pr N (pr O (pr X P))) $;
+--| The section `I` of `K` items of `A`, with the octets `J`, before the octets `R`
+theorem bws_section (G: wff) {o x p i r s: set} (A: wff i r s) (I K J R X N: class)
+  (hi: $ G -> I e. abs_byte /\ natv I = N $) (hk: $ G -> sx_isNat K /\ paLT (natv K) u100000000 $)
+  (hj: $ G -> sx_isList abs_byte J /\ sx_isList abs_byte R $) (hl: $ G -> bws_lt (bw_section I (bw_32 K J) R) $)
+  (hx: $ G -> xSet X $) (h: $ G -> bws_times i r s A (natv K) (sxd_bytes (list_append J R)) X (sxd_bytes R) $):
+  $ G -> sx_isList abs_byte (bw_section I (bw_32 K J) R) /\
+    wb_section o x p N (wb_list i r s A o x p) (sxd_bytes (bw_section I (bw_32 K J) R)) X (sxd_bytes R) $;

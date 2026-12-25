@@ -1,0 +1,4 @@
+import "items.mm0";
+--| The items `A` between the octets `O` and `P` are the entries of the vector `S` from number `K`
+def bwt_from {o x p: set} (A: wff o x p) (S K O P: class): wff = $ bws_times o x p A (w32_len (seq_drop S K)) O (seq_drop S K) P $;
+theorem bwt_all {o x p: set} (A: wff o x p) (S N O P: class): $ seq_of S N seq_univ /\ bwt_from o x p A S mz O P -> bws_times o x p A N O S P $;

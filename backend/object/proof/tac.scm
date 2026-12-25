@@ -6,7 +6,7 @@
 		(only (core tactic) tac-orelse)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(only (logic nat peano logic cong) congr-name))
-	(export up at fst snd pth ex dis same pS num ne names-of names-by with-names of-names put-names named)
+	(export up at fst snd pth ex dis same pS num ne names-of names-by with-names of-names put-names get-names get-more named)
 	(begin
 		# A context is G /\ P1 /\ ... /\ Pd: `(at d i)` proves Pi in it, `(up k)` drops the last k
 		(define (up k) (cond ((= k 0) 'Lid) ((= k 1) 'anl) (else (list 'Lsyl (up (- k 1)) 'anl))))
@@ -64,4 +64,10 @@
 		# T with the terms for the names, from the theorem P, which is T: a theorem on set variables, for classes that are sets
 		(define (of-names specs t p) `(ax_mp tru ,(names-by use-name '() specs (λ (lf eq back) (back t `(La1i ,p))))))
 		# for a goal E. NAMES T, BODY proves T
-		(define (put-names given specs body) (names-by (λ (s p) `(!! xPut ,(car s) ,(cadr s) ,p)) given specs (λ (lf eq back) (body lf eq))))))
+		(define (put-names given specs body) (names-by (λ (s p) `(!! xPut ,(car s) ,(cadr s) ,p)) given specs (λ (lf eq back) (body lf eq))))
+		# the same, where the terms are sets only in the context, by the proofs in SPECS
+		(define (get-more given specs body)
+			(names-by (λ (s p) `(Lmpd ,(cadr s) (!! eximd ,(car s) (exp ,p)))) given
+				(zip (λ (s i) (list (car s) (list 'Lsyl (cadr s) (up i)))) specs (iota 0 1 (length specs)))
+				(λ (lf eq back) (body lf eq))))
+		(define (get-names specs body) (get-more '() specs body))))

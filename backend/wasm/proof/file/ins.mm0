@@ -1,0 +1,11 @@
+import "nums.mm0";
+import "../dec.mm0";
+--| What the format asks of the numbers in an instruction
+def bwi_fits (I: class): wff = $
+  ((sx_head I = sym_wGet \/ sx_head I = sym_wSet -> paLT (natv (sx_arg1 I)) u1000) /\
+    ((sx_head I = sym_wConst -> paLT (natv (sx_arg1 I)) word_mod64) /\ (sx_head I = sym_wConst32 -> paLT (natv (sx_arg1 I)) u80000000))) /\
+  (((sx_head I = sym_wLoad32 \/ sx_head I = sym_wStore32) \/ (sx_head I = sym_wCall \/ sx_head I = sym_wTail) ->
+      paLT (natv (sx_arg1 I)) u100000000) /\ (sx_head I = sym_wTailInd -> paLT (pAdd u2 (natv (sx_arg1 I))) u100000000)) $;
+--| An instruction: its octets before the octets `R` are octets, and are the instruction
+theorem bwi_ins (I R: class): $ (sx_isWIns I /\ bwi_fits I) /\ sx_isList abs_byte R ->
+  sx_isList abs_byte (bw_ins I R) /\ wb_instr (sxd_bytes (bw_ins I R)) (bwd_ins I) (sxd_bytes R) $;

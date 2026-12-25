@@ -1,0 +1,14 @@
+import "ins.mm0";
+import "../../../../bootstrap/sx-compiler/decode/nat/pow.mm0";
+import "../../../../bootstrap/sx/rec/lind.mm0";
+import "../../../object/proof/bools.mm0";
+--| The functions with a number of parameters in `A` have numbers of 32 bits, and `M` is the greatest number of parameters
+def bwk_env (A M: class) (.f: set): wff = $ (ws_isSet A /\ sx_isNat M) /\
+  (A. f (sx_isNat f /\ ~ sx_head (bw_arity A f) = sym_Z -> paLT (natv f) u100000000) /\ paLT (natv M) u1000) $;
+--| The checker takes the code `C` at some stack; an instruction whose numbers fit the format
+def bwk_on (C A M: class) (.s: set): wff = $ E. s bw_ok C s A M = sx_True $;
+def bwk_fit (.x: set): class = $ {x | sx_isWIns x /\ bwi_fits x} $;
+theorem bwk_onThen (I K A M: class): $ ((sx_isWIns I /\ sx_isWCode K) /\ bwk_env A M) /\ bwk_on (sx_wThen I K) A M -> bwi_fits I /\ bwk_on K A M $;
+theorem bwk_onIf (U V K A M: class): $ (((sx_isList sxt_WIns U /\ sx_isList sxt_WIns V) /\ sx_isWCode K) /\ bwk_env A M) /\ bwk_on (sx_wIf U V K) A M ->
+  (sx_isList bwk_fit U /\ sx_isList bwk_fit V) /\ bwk_on K A M $;
+theorem bwk_onFork (U V A M: class): $ ((sx_isWCode U /\ sx_isWCode V) /\ bwk_env A M) /\ bwk_on (sx_wFork U V) A M -> bwk_on U A M /\ bwk_on V A M $;

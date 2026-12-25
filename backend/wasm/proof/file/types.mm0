@@ -1,0 +1,8 @@
+import "tails.mm0";
+import "../vectors.mm0";
+import "../../../../bootstrap/sx-compiler/bridge/list.mm0";
+--| `N` types are `X`, between the octets `O` and `P`
+def bwy_types (N O X P: class) (.o .x .p: set): wff = $ bws_times o x p (wb_functype o x p) N O X P $;
+theorem bwy_all (M R: class): $ (sx_isNat M /\ paLT (natv M) u1000) /\ sx_isList abs_byte R ->
+  sx_isList abs_byte (bw_all_types (list_rep M sx_Z)) /\
+    bwy_types (ms (ms (ms (natv M)))) (sxd_bytes (list_append (bw_all_types (list_rep M sx_Z)) R)) (bwd_types (natv M)) (sxd_bytes R) $;
