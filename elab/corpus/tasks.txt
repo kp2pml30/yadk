@@ -70,6 +70,7 @@ LISP-source-one-run all none frontend/lisp/source/one-run frontend/lisp/source/o
 LISP-source-clear all none frontend/lisp/source/clear frontend/lisp/source/clear.mm0
 LISP-source-linux-example all none frontend/lisp/source/linux-example frontend/lisp/source/linux-example.mm0
 LISP-push all none frontend/lisp/push/example-run frontend/lisp/push/example-run.mm0
+LISP-compiler all none frontend/lisp/compiler/all frontend/lisp/compiler/all.mm0
 SX-baseline-correct all none frontend/sx/baseline/proof/correct frontend/sx/baseline/proof/correct.mm0
 SX-verified all none bootstrap/sx-compiler/top/verified bootstrap/sx-compiler/top/verified.mm0
 SX-run all none bootstrap/sx-compiler/fast/verified bootstrap/sx-compiler/fast/verified.mm0

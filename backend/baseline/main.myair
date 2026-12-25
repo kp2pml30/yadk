@@ -1,0 +1,45 @@
+# The compiler as a program: records from stdin, the ELF to stdout. Exits with 1 for an input that it refuses, 2 if Linux fails or the
+# input has 2^32 octets or more
+
+(define most-input (<< 1 32))
+(macro (known-to-work c) (unless c (linux_amd64_exit 2)))
+# Linux gives -4095 to -1 for an error
+(macro (worked x) (known-to-work (< x (<< 1 63))))
+
+(block start ()
+	(let input (linux_amd64_mmap most-input))
+	(worked input)
+	(loop fill ((n 0))
+		(known-to-work (< n most-input))
+		(let got (linux_amd64_read 0 (+ input n) (- most-input n)))
+		(worked got)
+		(when (= got 0) (jump loaded (input n)))
+		(fill (+ n got))))
+(block loaded (input n)
+	# behind the input are zeros
+	(let large (is-large (get input header rank) (get input header to)))
+	(let room (need n large))
+	(let A (linux_amd64_mmap room))
+	(worked A)
+	(jump compile (A input n room)))
+
+(block compiled (A)
+	(let n (- (state pos) (state out)))
+	(loop drain ((i 0))
+		(when (< i n)
+			(let put (linux_amd64_write 1 (+ (state out) i) (- n i)))
+			(worked put)
+			(known-to-work (!= put 0))
+			(drain (+ i put))))
+	(linux_amd64_exit 0))
+# 16 hexadecimal digits to stderr: the number of the record, from 1 on, and in the last 2 the reason
+(block refused (A why)
+	(let line (field A arena current))
+	(loop digits ((i 0) (n (+ (<< (state records) 8) why)))
+		(when (< i 16)
+			(let d (>> n 60))
+			(mem_raw_store (+ line i) 8 (+ d (if (< d 10) 48 87)) na)
+			(digits (+ i 1) (<< n 4))))
+	(mem_raw_store (+ line 16) 8 10 na)
+	(let _ (linux_amd64_write 2 line 17))
+	(linux_amd64_exit 1))
