@@ -34,11 +34,11 @@
 						(iand ,(snd split) ,(mp* 'abl_opAfterOk tF `(iand ,(pth typed 'anr 'anr) ,nX))))))))
 		(theorem F abl_widthsCg ((D H A V W class)) "V = W -> (abl_widths D (yb_set H A V) <-> abl_widths D (yb_set H A W))" '(:steps (by congr)))
 		(theorem F abl_widthsNew ((D H A F V E class) (bound t w set))
-			#"((sx_isList sxt_Bind D /\ abl_widths D H) /\ (sx_isNat A /\ sx_isBOp F)) /\ abl_named F D V E -> abl_widths (sx_Cons (sx_bind A (ab_ty F D)) D) (yb_set H (natv A) V)"
-			`(Lmpd (Lsyl anr (Lsyl (bi1i (!! abl_namedIs t w)) anr)) (!! opsElim t (!! opsElim w (exp
+			#"((sx_isList sxt_Bind D /\ abl_widths D H) /\ (sx_isNat A /\ sx_isBOp F)) /\ (abl_named F D V E /\ abp_narrow V) -> abl_widths (sx_Cons (sx_bind A (ab_ty F D)) D) (yb_set H (natv A) V)"
+			`(Lmpd (Lsyl anr (Lsyl (bi1i (!! abl_namedIs t w)) (Lsyl anl anr)))(!! opsElim t (!! opsElim w (exp
 				(mpbird (Lsyl abl_widthsCg (Lsyl anl anr)) (Lsyl abl_widthsLet (iand
 					(iand ,(pth 'anl 'anl 'anl) (iand ,(pth 'anl 'anl 'anr 'anl) (sylc ab_tyTy ,(pth 'anl 'anl 'anr 'anr) ,(pth 'anl 'anl 'anl 'anl))))
-					(iand (iand (La1i xSetS) (La1i xSetS)) (Lsyl anr anr))))))))))
+					(iand (iand (iand (La1i xSetS) (La1i xSetS)) (mpbid (Lsyl abp_narrowCg (Lsyl anl anr)) ,(pth 'anl 'anr 'anr))) (Lsyl anr anr))))))))))
 
 		# -- The code
 
@@ -64,7 +64,7 @@
 					# a P that is so unless the op is a system call or has no value
 					(but (λ (p) `(Lmpd ,p (eord (exp (Lmpd anr (eord (exp (sylc absurd (Lsyl ,(letf 'anr 'anl) ,(up 2)) anr)) (exp (sylc absurd (Lsyl ,(pth 'anl 'anl 'anr 'anr) ,(up 2)) anr))))) (exp anr)))))
 					(named (but (mp* 'abl_opNamed tF `(iand (iand ,binds ,is-op) ,op))))
-					(cont `(Lsyl (!! abl_contBody a b c f h o t) (iand (iand (iand ,(pth 'anl 'anr) (La1i xSetS)) (iand ,(snd rest) (Lsyl (!! abl_widthsNew a b) (iand (iand ,binds (iand ,nX ,tF)) ,named))))
+					(cont `(Lsyl (!! abl_contBody a b c f h o t) (iand (iand (iand ,(pth 'anl 'anr) (La1i xSetS)) (iand ,(snd rest) (Lsyl (!! abl_widthsNew a b) (iand (iand ,binds (iand ,nX ,tF)) (iand ,named (Lsyl abp_opNarrow ,op))))))
 						(iand ,nums ,arms))))
 					(now `(iand (iand ,(pth site 'anl 'anr 'anl) ,(pth site 'anl 'anr 'anr)) ,(pth site 'anl 'anl 'anl 'anl)))
 					(step `(Lsyl abl_atStepI (iand (iand (iand (iand ,regs-ok ,now) (iand ,nX ,(pth rest 'anl 'anl))) (iand ,binds ,is-op)) (iand ,op ,cont))))
