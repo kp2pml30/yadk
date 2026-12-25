@@ -177,6 +177,39 @@
 			`(Lsyl (blp_do hN (blm_putSet hN) hG (xSetP ,(num 2) (xSetP ,(num 1) (xSetP hX (xSetP ,(num 8) hY)))) hJ)
 				(iand (Lsyl anl anl) (sylc (cgr_doesStore hX hY hQ hV) (Lsyl anr anl) (Lsyl blm_stored anr)))))
 		(theorem F blm_loadBits ((M Q X class)) "mem_raw_loadRel M Q u8 X -> yb_bits u40 X" `(mpbid ,(congr 'congr_yb_bits `(La1i ,(bkM-mul 8 8)) same) (Lsyl anl anr)))
+		# --The first N octets of the word V that was stored at Q, also when a later store has the others
+		(def F blm_low ((M Q N V class) (dummy i b set)) wff #"A. i A. b ((word_below N i /\ bytes_at (mem_raw_le u8 V) i b) -> pr (pAdd Q i) b e. M)")
+		(define (sum-in at) `(Lmpd (Lsyl (bi1i xEdge) ,at) (Lsyl xElL (Lsyl xEq1 (Lsyl anr anr)))))
+		(theorem F pub blm_putLow ((M Q N V class)) #"(pNat Q /\ mem_raw_readable M Q u8) /\ yb_bits u40 V -> blm_low (blm_put M Q V) Q N V"
+			(named `(!! iald i (!! iald b (exp
+				(!! opsUseNat j (sylc pAddNat (Lsyl anl anll) (word_belowNat (Lsyl anl anr)))
+					,(sum-in `(mpbird (Lsyl bkM_atCongM (Lsyl ws_ifT (Lsyl anl anl)))
+						(Lmpd (Lsyl anr anlr) (Lsyl bi2 ,(mps 'seq_writeIn '(Lsyl anl (Lsyl anl anll)) '(Lsyl (Lsyl anl (bi1i (!! xLeRaw x))) (Lsyl anr anlr)) '(opsSym (Lsyl anr anr)))))))))))))
+		(theorem F blm_lowUp ((Q R N I class)) #"((pNat Q /\ pNat R) /\ (pNat N /\ (pNat I /\ paLT I N))) /\ ~ paLT Q (pAdd R u8) -> ~ paLT (pAdd Q I) (pAdd R u8)" (proof (by lia :cert ((1 1)))))
+		(theorem F blm_lowDown ((Q R N I class)) #"((pNat Q /\ pNat R) /\ (pNat N /\ (pNat I /\ paLT I N))) /\ ~ paLT R (pAdd Q N) -> ~ paLT R (pAdd (pAdd Q I) u1)" (proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F blm_lowBeside ((Q R N I class)) #"((pNat Q /\ pNat R) /\ (pNat N /\ (pNat I /\ paLT I N))) /\ (~ paLT Q (pAdd R u8) \/ ~ paLT R (pAdd Q N)) -> blm_beside (pAdd Q I) R"
+			'(Lmpd anr (eord (exp (orld (Lsyl blm_lowUp (iand anll anr)))) (exp (orrd (Lsyl blm_lowDown (iand anll anr)))))))
+		(define F (congr-lemmas F '((blm_beside 2 #t))))
+		(theorem F pub blm_lowKeep ((M Q N V R X class))
+			#"((pNat Q /\ pNat R) /\ pNat N) /\ (~ paLT Q (pAdd R u8) \/ ~ paLT R (pAdd Q N)) -> blm_low M Q N V -> blm_low (blm_put M R X) Q N V"
+			(let ((i '(word_belowNat (Lsyl anl anlr))))
+				(named `(exp (!! iald i (!! iald b (exp
+					(!! opsUseNat j (sylc pAddNat (Lsyl anl (Lsyl anl (Lsyl anl anll))) (word_belowNat (Lsyl anl anr)))
+						,(sum-in `(Lmpd (Lsyl (bi2i xEdge) (Lmpd (Lmpd anlr (Lsyl (!! eal b) (Lsyl (!! eal i) (Lsyl anr anll)))) (Lsyl xElL (Lsyl xEq1 (opsSym (Lsyl anr anr))))))
+							(Lsyl blm_putOctet (iand (mpbird (Lsyl bNatCong (Lsyl anr anr)) (sylc pAddNat (Lsyl anl (Lsyl anl (Lsyl anl (Lsyl anl anll)))) ,i))
+								(mpbird ,(congr 'congr_blm_beside '(Lsyl anr anr) same)
+									(Lsyl blm_lowBeside (iand (iand (Lsyl anl (Lsyl anl (Lsyl anl anll))) (iand (Lsyl anr (Lsyl anl (Lsyl anl anll))) (iand ,i (Lsyl anr (Lsyl anl anlr)))))
+										(Lsyl anr (Lsyl anl anll)))))))))))))))))
+		# for walk.scm: a store that is apart from the whole word, and one at an offset E or more from the same base
+		(theorem F blm_lowLess ((Q R N class)) #"((pNat Q /\ pNat R) /\ (pNat N /\ ~ paLT u8 N)) /\ ~ paLT R (pAdd Q u8) -> ~ paLT R (pAdd Q N)" (proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F blm_lowOff ((Q R N class)) #"((pNat Q /\ pNat R) /\ (pNat N /\ ~ paLT u8 N)) /\ blm_off Q R -> ((pNat Q /\ pNat R) /\ pNat N) /\ (~ paLT Q (pAdd R u8) \/ ~ paLT R (pAdd Q N))"
+			'(iand (iand anll (Lsyl anl anlr)) (Lmpd anr (eord (exp (orld anr)) (exp (orrd (Lsyl blm_lowLess (iand anll anr))))))))
+		(theorem F blm_lowNear1 ((B Q R C D N E class)) #"((pNat B /\ (pNat C /\ pNat D)) /\ ((pNat N /\ pAdd C N = E) /\ ~ paLT D E)) /\ (Q = pAdd B C /\ R = pAdd B D) -> ~ paLT R (pAdd Q N)" (proof (by lia :cert ((1 1) (0 1) (2 -1) (3 1)))))
+		(theorem F blm_lowNear ((B Q R C D N E class) (hC "pNat C") (hD "pNat D") (hN #"pNat N /\ pAdd C N = E") (hL "~ paLT D E"))
+			#"(pNat Q /\ pNat R) /\ (pNat B /\ (Q = pAdd B C /\ R = pAdd B D)) -> ((pNat Q /\ pNat R) /\ pNat N) /\ (~ paLT Q (pAdd R u8) \/ ~ paLT R (pAdd Q N))"
+			'(iand (iand anl (La1i (ax_mp hN anl))) (orrd (Lsyl blm_lowNear1 (iand (iand (iand anrl (La1i (iani hC hD))) (La1i (iani hN hL))) anrr)))))
+		(theorem F blm_lowAt1 ((M Q N V class) (bound i b set)) #"blm_low M Q N V /\ (word_below N i /\ bytes_at (mem_raw_le u8 V) i b) -> pr (pAdd Q i) b e. M"
+			(named '(imp (Lsyl (!! eal b) (!! eal i)))))
 		# what holds for all memories, for that at the end of a walk
 		(theorem F blm_forAll ((A class) (bound m set) (P Q (wff m)) (S T wff) (hA "xSet A") (hP "m = A -> (P <-> S)") (hQ "m = A -> (Q <-> T)")) "A. m (P -> Q) -> S -> T"
 			'(Lsyl (!! eex m (mpbid (imeqd (Lsyl hP anr) (Lsyl hQ anr)) anl)) (Lsyl (!! alanex m) (iand Lid (La1i hA)))))
