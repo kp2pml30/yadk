@@ -1,0 +1,34 @@
+import "pushes.mm0";
+--| The words of the name `X` of rank 1, behind those of the sink, and that all of them stay
+def blr_isKnown (X: class): wff = $ pNat X /\ paLT X blc_names $;
+def blr_knownName (A X: class): class = $ blk_name A (pAdd blc_names X) $;
+def blr_reads (A: class): class = $ blm_and (blm_span (pAdd A blf_last_block) (pAdd A blf_gen)) (blm_and (blm_span (pAdd A blf_scope) (pAdd A blf_wide)) (blm_span (pAdd A blf_known) (pAdd A blc_size_arena))) $;
+def blr_knownStays (M N A: class) (.x .w .v: set): wff =
+  $ A. x A. w A. v (blr_isKnown x -> bla_words M (blr_knownName A x) w v -> bla_words N (blr_knownName A x) w v) $;
+--| What `known` finds for the name `X` in the block `S`, while the last block is `L`: its kind and its number, or 2 times 0 where another block set it
+def blr_knownAt (M A S L X Z: class) (.r .g .v: set): wff =
+  $ E. r E. g E. v ((bla_words M (blr_knownName A X) (pAdd r (pMul u10000 g)) v /\ ((pNat r /\ paLT r u10000) /\ (pNat g /\ ~ paLT L g))) /\
+    ((g = S /\ Z = pr r v) \/ (~ g = S /\ Z = pr mz mz))) $;
+def blr_single (Y: class) (.x .z .w: set): wff = $ A. x A. z A. w (pr x z e. Y /\ pr x w e. Y -> z = w) $;
+def blr_isBlock (L: class): wff = $ pNat L /\ paLT L u10000000000 $;
+def blr_counted (M A S L: class): wff = $ (mem_raw_loadRel M (pAdd A blf_scope) u8 S /\ mem_raw_loadRel M (pAdd A blf_last_block) u8 L) /\ ((pNat S /\ ~ paLT L S) /\ blr_isBlock L) $;
+def blr_knows (M A S L Y: class) (.x .z: set): wff = $ A. x (blr_isKnown x -> E. z (blr_knownAt M A S L x z /\ pr x z e. Y)) $;
+def blr_book (M A Y S L: class): wff = $ blr_counted M A S L /\ (blr_single Y /\ blr_knows M A S L Y) $;
+--| `Ev` of rank 1: the pairs of a memory and what is known of all names in it
+def blr_ranked (A: class) (.m .y .s .l: set): class = $ relationClass m y (E. s E. l blr_book m A y s l) $;
+--| `Eh` of rank 1: from the 1st to the 2nd memory the number of the last block doesn't get smaller
+def blr_grown (M N A: class) (.k .l: set): wff = $ E. k E. l ((mem_raw_loadRel M (pAdd A blf_last_block) u8 k /\ mem_raw_loadRel N (pAdd A blf_last_block) u8 l) /\
+  ((pNat k /\ ~ paLT l k) /\ blr_isBlock l)) $;
+def blr_later (A: class) (.y .z .m .n: set): class = $ relationClass y z (E. m E. n (z = pr m n /\ blr_grown m n A)) $;
+theorem blr_laterIs (A M N Y: class) (hM: $ xSet M $) (hN: $ xSet N $) (hY: $ xSet Y $): $ pr Y (pr M N) e. blr_later A <-> blr_grown M N A $;
+theorem blr_grownThen (M N O A: class): $ blr_grown M N A /\ blr_grown N O A -> blr_grown M O A $;
+--| All that writes none of these words keeps both
+theorem blr_rankedKeep (A B C O S Sx M N Y: class) (hM: $ xSet M $) (hN: $ xSet N $) (hY: $ xSet Y $):
+  $ (bls_order A B C O S /\ (blm_far Sx (blr_reads A) /\ blm_same Sx M N)) -> pr M Y e. blr_ranked A -> (pr N Y e. blr_ranked A /\ pr Y (pr M N) e. blr_later A) $;
+--| So a push does, where the set `Lo` of the blocks that were read allows it
+def blr_loStays (A Lo: class) (.m .n .y: set): wff = $ A. m A. n A. y (blm_same (blr_pushes A) m n -> pr m y e. Lo -> pr n y e. Lo) $;
+theorem blr_rankedQuiet (A Lo: class): $ pNat A /\ blr_loStays A Lo -> blr_quiet A (blr_ranked A) (blr_later A) Lo $;
+--| `Dp`: an item of rank 0 may be at each place of the stack, one of a higher rank only where there is room for all that its row pushes
+def blr_places (A: class) (.p .f: set): class = $ relationClass p f (blt_isLow f \/ ~ paLT (pAdd A blf_blocks) (pAdd p blr_deepest)) $;
+theorem blr_placesIs (A P F: class) (hP: $ xSet P $) (hF: $ xSet F $): $ pr P F e. blr_places A <-> (blt_isLow F \/ ~ paLT (pAdd A blf_blocks) (pAdd P blr_deepest)) $;
+theorem blr_placesLow (A F: class) (hF: $ xSet F $): $ blt_isLow F -> blr_mayPush A (blr_places A) F $;
