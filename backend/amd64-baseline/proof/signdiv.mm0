@@ -1,0 +1,14 @@
+import "idivop.mm0";
+--| `bDivs` and `bRems` where the quotient fits: the result `U` of the op comes to `D`
+theorem abl_toDivs (G: wff) (N X V E L T Q W D Y Z A B U: class) (r k: set) {m: set}
+  (hr: $ G -> (((abl_clear Q D /\ (abl_has L Q r k Y A /\ abl_has L Q r k Z B)) /\ sx_isNat Y) /\
+    ((sx_isNat W /\ yb_wide (natv W)) /\ (yb_bits (natv W) A /\ yb_bits (natv W) B))) /\ yb_bits (natv W) U $)
+  (hu: $ G -> ~ yb_overflows (natv W) A B /\ yb_quos (natv W) A B U $)
+  (hx: $ G /\ (abl_spare (natv D) r m /\ x_reg m (natv D) = U) -> abl_does N X V E L T sx_Nil m k $):
+  $ G -> abl_does N X V E L T (bl_to Q D (sx_bDivs W Y Z)) r k $;
+theorem abl_toRems (G: wff) (N X V E L T Q W D Y Z A B U: class) (r k: set) {m: set}
+  (hr: $ G -> (((abl_clear Q D /\ (abl_has L Q r k Y A /\ abl_has L Q r k Z B)) /\ sx_isNat Y) /\
+    ((sx_isNat W /\ yb_wide (natv W)) /\ (yb_bits (natv W) A /\ yb_bits (natv W) B))) /\ yb_bits (natv W) U $)
+  (hu: $ G -> ~ yb_overflows (natv W) A B /\ yb_rests (natv W) A B U $)
+  (hx: $ G /\ (abl_spare (natv D) r m /\ x_reg m (natv D) = U) -> abl_does N X V E L T sx_Nil m k $):
+  $ G -> abl_does N X V E L T (bl_to Q D (sx_bRems W Y Z)) r k $;

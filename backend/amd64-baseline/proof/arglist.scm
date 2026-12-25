@@ -46,7 +46,7 @@
 			`(!! opsUse i (Lsyl anl anr) (!! opsUse x ,(pth 'anl 'anr 'anr) (mpbid (Lsyl (!! abj_argsOkCg b) (iand (Lsyl anr anl) anr))
 				(Lsyl (!! eal x) (Lsyl (!! eal i) (Lsyl anl (Lsyl (bi1i (!! abj_argsOkIs i x y b)) ,(pth (up 2) 'anl)))))))))
 		(theorem F abj_argTyped ((G X class) (bound b t v set)) #"abl_typed G /\ (xSet X /\ pr X b e. G) -> E. t E. v b = pr t v"
-			`(!! opsUse y (Lsyl anl anr) (Lsyl (!! abj_typedAt y b t v) (iand (Lsyl anl anl) (mpbird (Lsyl abj_edge (iand anr ,same)) ,(pth 'anl 'anr 'anr))))))
+			`(!! opsUse y (Lsyl anl anr) (Lsyl anl (Lsyl (!! abj_typedAt y b t v) (iand (Lsyl anl anl) (mpbird (Lsyl abj_edge (iand anr ,same)) ,(pth 'anl 'anr 'anr)))))))
 		(theorem F abj_argOne ((Ls Q R K G A I class) (z set) (bound b t v set))
 			#"((abl_known Ls Q R K G /\ abl_typed G) /\ yb_argsOk G A) /\ (sx_isNat z /\ (xSet I /\ pr I (natv z) e. A)) -> z e. abj_arg Ls Q R K"
 			(let* ((known `(Lsyl abl_knownAt (iand ,(pth (up 2) 'anl 'anl 'anl) (iand (iand ,(pth (up 2) 'anr 'anl) (La1i (iani xSetS xSetS)))

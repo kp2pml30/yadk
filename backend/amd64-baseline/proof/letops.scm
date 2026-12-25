@@ -9,7 +9,7 @@
 		(prefix (only (backend amd64-baseline proof opstate) F) backend/amd64-baseline/proof/opstate:)
 		(prefix (only (backend amd64-baseline proof divop) F) backend/amd64-baseline/proof/divop:)
 		(prefix (only (backend amd64-baseline proof invop) F) backend/amd64-baseline/proof/invop:))
-	(export F op-proof has-of clear next both nat-at op-at fits-at now-at cont-at bv word-type)
+	(export F op-proof has-of has clear next both nat-at op-at fits-at now-at cont-at bv word-type g in-code step)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/letops"))
 		(import-unit F backend/amd64-baseline/proof/opstate:F)

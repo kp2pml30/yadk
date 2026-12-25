@@ -57,7 +57,7 @@
 			# -- What the layout needs: every name below 4096, the positions of arguments too, so the cells take at most 4096 words
 			# of their segment. An op has at most 1 word on the stack; a jump pushes its arguments, then its target once
 			# they are popped, an indirect one its target below them, so at most 4096 words. A block is 1 of the N, a constant
-			# fits 64 bits. A width is 1 to 64 and that of the model: of the operands for add, sub and shl, which a block knows
+			# fits 64 bits. A width is 1 to 64 and that of the model: of the operands for the ops that name it, which a block knows
 			# from its parameters at 1, 2, .. and its lets; a load or a store is of 1 or 8 octets
 
 			(define-fn (ab-name (x Nat)) Bool (nat-lt x 4096))
@@ -73,9 +73,10 @@
 					(('Cons t r) `(Cons (bind ,i ,(match t (('bBv w) w) (('bCodeOf _) 0))) ,(ab-params r (nat-inc i))))))
 			(define-fn (ab-ty (f BOp) (e (List Bind))) Nat
 				(match f
-					((or ('bConst n _) ('bAdd n _ _) ('bSub n _ _) ('bZext n _) ('bTrunc n _) ('bShl n _ _) ('bMul n _ _)) n)
-					((or ('bEq _ _) ('bLtu _ _)) 1)
-					((or ('bLshr _ y) ('bDivu y _) ('bRemu y _)) (ab-width e y))
+					((or ('bConst n _) ('bAdd n _ _) ('bSub n _ _) ('bZext n _) ('bTrunc n _) ('bShl n _ _) ('bMul n _ _)
+						('bShlBy n _ _) ('bLshrBy n _ _) ('bAshrBy n _ _) ('bAshr n _ _) ('bSext n _) ('bDivs n _ _) ('bRems n _ _)) n)
+					((or ('bEq _ _) ('bLtu _ _) ('bLts _ _ _)) 1)
+					((or ('bLshr _ y) ('bDivu y _) ('bRemu y _) ('bAnd y _) ('bOr y _) ('bXor y _)) (ab-width e y))
 					(('bLoad _ k) (nat-mul 8 k))
 					((or ('bWord _) ('bRead _ _ _) ('bWrite _ _ _) ('bMmap _) ('bFdRead _ _ _) ('bFdWrite _ _ _)) 64)
 					((or ('bAddr _) ('bCode _ _) ('bStore _ _ _) ('bForget _ _)) 0)))
@@ -87,10 +88,12 @@
 					(('bConst w c) (bool-and (ab-wide w) (nat-lt c (nat-pow2 64))))
 					(('bAddr l) (nat-lt l n))
 					((or ('bAdd w y z) ('bSub w y z) ('bMul w y z)) (bool-and (ab-as w e y) (bool-and (ab-name y) (ab-name z))))
-					((or ('bEq y z) ('bLtu y z) ('bDivu y z) ('bRemu y z)) (bool-and (ab-name y) (ab-name z)))
+					((or ('bShlBy w y z) ('bLshrBy w y z) ('bAshrBy w y z) ('bLts w y z) ('bDivs w y z) ('bRems w y z))
+						(bool-and (ab-as w e y) (bool-and (ab-name y) (ab-name z))))
+					((or ('bEq y z) ('bLtu y z) ('bDivu y z) ('bRemu y z) ('bAnd y z) ('bOr y z) ('bXor y z)) (bool-and (ab-name y) (ab-name z)))
 					(('bStore y k z) (bool-and (ab-octets k) (bool-and (ab-name y) (ab-name z))))
-					(('bShl w _ y) (bool-and (ab-as w e y) (ab-name y)))
-					((or ('bZext w y) ('bTrunc w y)) (bool-and (ab-wide w) (ab-name y)))
+					((or ('bShl w _ y) ('bAshr w _ y)) (bool-and (ab-as w e y) (ab-name y)))
+					((or ('bZext w y) ('bTrunc w y) ('bSext w y)) (bool-and (ab-wide w) (ab-name y)))
 					(('bLoad y k) (bool-and (ab-octets k) (ab-name y)))
 					((or ('bLshr _ y) ('bWord y) ('bCode _ y) ('bMmap y)) (ab-name y))
 					((or ('bRead y z w) ('bWrite y z w)) (bool-and (ab-name y) (bool-and (ab-name z) (ab-name w))))

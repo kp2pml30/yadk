@@ -90,7 +90,7 @@
 		(define (args-of ty g) `(Lsyl abl_argsSet ,(snd (typed-of ty g))))
 		# at the jump, from the last 2 layers: the arguments are placed, and the process is there
 		(define at-mem (pth (up 1) 'anr 'anl 'anl))
-		(define at-placed (pth (up 1) 'anr 'anr))
+		(define (at-args lemma ty g) `(iand ,(pth (up 1) 'anr 'anr) (Lsyl abj_typedArgs (iand ,(pth (knows-of lemma g) 'anr 'anl 'anr) ,(args-of ty g)))))
 		(define at-jump (pth 'anr 'anr))
 
 		(theorem F pub abl_jumpOk ((V B L Ls C X class)) (s (world "(sx_bJump C X)") " -> abl_bodyOk (x_len V) V B L Ls (sx_bJump C X)")
@@ -109,7 +109,7 @@
 							(!! abl_doJump n
 								(iand (iand ,(adr 'anl) ,end) (iand ,(fst below) (iand ,(snd (word 'anl)) ,(snd below))))
 								(Lsyl (abj_relAt ,ends-set) (iand (iand ,(state-of g) ,at-mem) (orld
-									(Lsyl (abl_atJumpTo sxd_natvSet sxd_natvSet) (iand ,(args-of 'abl_jumpTy g) (iand (iand ,at-jump ,at-placed)
+									(Lsyl (abl_atJumpTo sxd_natvSet sxd_natvSet) (iand ,(args-of 'abl_jumpTy g) (iand (iand ,at-jump ,(at-args 'abl_jumpKnows 'abl_jumpTy g))
 										(iand (sylc sxd_termJump ,(fst (ty g)) ,(snd (ty g))) ,(fst (word g))))))))))))))))))
 
 		(theorem F abl_jumpsCg ((N V P R K W U class)) "W = U -> (abl_jumps N V P R K W <-> abl_jumps N V P R K U)" '(:steps (by congr)))
@@ -133,6 +133,6 @@
 								(iand ,(pth kn 'anr 'anr) (Lsyl ,(fst asked) ,(up 2))))
 							(!! abl_doJumpReg n (Lsyl (abj_relAt ,ends-set) (iand (iand ,(state-of g) ,at-mem) (orld
 								(Lsyl (abl_atJumpCode xSetS sxd_natvSet xSetS) (iand ,(args-of 'abl_jumpIndTy g) (iand
-									(iand (mpbid (Lsyl abl_jumpsCg ,(tr (pth (up 1) 'anr 'anl 'anr) `(Lsyl (Lsyl abl_movHas ,moved) ,(up 2)))) ,at-jump) ,at-placed)
+									(iand (mpbid (Lsyl abl_jumpsCg ,(tr (pth (up 1) 'anr 'anl 'anr) `(Lsyl (Lsyl abl_movHas ,moved) ,(up 2)))) ,at-jump) ,(at-args 'abl_jumpIndKnows 'abl_jumpIndTy g))
 									(iand (sylc sxd_termJumpInd ,(fst (ty g)) ,(snd (ty g))) ,(pth g 'anr)))))))))))))))))))
 ))

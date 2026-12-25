@@ -1,0 +1,29 @@
+import "bits.mm0";
+--| What the ops of 32 and 64 bits give: `Z` from the operands `X` and `Y` of `W` bits, as in `yb_wide2` and `yb_wide1`
+def abp_isAnd (W X Y Z: class) (.i: set): wff = $ A. i (word_below W i -> (yb_bit Z i <-> yb_bit X i /\ yb_bit Y i)) $;
+def abp_isOr (W X Y Z: class) (.i: set): wff = $ A. i (word_below W i -> (yb_bit Z i <-> yb_bit X i \/ yb_bit Y i)) $;
+def abp_isXor (W X Y Z: class) (.i: set): wff = $ A. i (word_below W i -> (yb_bit Z i <-> ~ (yb_bit X i <-> yb_bit Y i))) $;
+def abp_isShl (W X Y Z: class) (.k: set): wff = $ E. k ((pNat k /\ paRem Y W k) /\ paRem (pMul X (pow2 k)) (pow2 W) Z) $;
+def abp_isLshr (W X Y Z: class) (.k: set): wff = $ E. k ((pNat k /\ paRem Y W k) /\ word_div X (pow2 k) Z) $;
+def abp_isAshr (W X Y Z: class) (.k: set): wff = $ E. k ((pNat k /\ paRem Y W k) /\ yb_sar W k X Z) $;
+def abp_isLts (W X Y Z: class): wff = $ yb_below W X Y /\ Z = u1 \/ ~ yb_below W X Y /\ Z = mz $;
+def abp_isDivs (W X Y Z: class): wff = $ ~ yb_overflows W X Y /\ yb_quos W X Y Z $;
+def abp_isRems (W X Y Z: class): wff = $ ~ yb_overflows W X Y /\ yb_rests W X Y Z $;
+def abp_isSext (W K X Z: class): wff = $
+  (W = u20 /\ K = u40) /\ (~ yb_neg W X /\ Z = X \/ yb_neg W X /\ pAdd Z (pow2 W) = pAdd X (pow2 K)) $;
+--| Each gives 1 word
+theorem abp_andOne (W X Y Z U: class): $ yb_bits W Z /\ yb_bits W U -> abp_isAnd W X Y Z -> abp_isAnd W X Y U -> Z = U $;
+theorem abp_orOne (W X Y Z U: class): $ yb_bits W Z /\ yb_bits W U -> abp_isOr W X Y Z -> abp_isOr W X Y U -> Z = U $;
+theorem abp_xorOne (W X Y Z U: class): $ yb_bits W Z /\ yb_bits W U -> abp_isXor W X Y Z -> abp_isXor W X Y U -> Z = U $;
+theorem abp_shlOne (W X Y Z U: class): $ yb_bits W Z /\ yb_bits W U -> abp_isShl W X Y Z -> abp_isShl W X Y U -> Z = U $;
+theorem abp_lshrOne (W X Y Z U: class): $ yb_bits W Z /\ yb_bits W U -> abp_isLshr W X Y Z -> abp_isLshr W X Y U -> Z = U $;
+theorem abp_sarOne (W K X Z U: class): $ pNat X /\ (yb_bits W Z /\ yb_bits W U) -> yb_sar W K X Z -> yb_sar W K X U -> Z = U $;
+theorem abp_ashrOne (W X Y Z U: class):
+  $ pNat X /\ (yb_bits W Z /\ yb_bits W U) -> abp_isAshr W X Y Z -> abp_isAshr W X Y U -> Z = U $;
+theorem abp_ltsOne (W X Y Z U: class): $ abp_isLts W X Y Z -> abp_isLts W X Y U -> Z = U $;
+theorem abp_absOne (W X A B: class): $ pNat X -> yb_abs W X A -> yb_abs W X B -> A = B $;
+theorem abp_divsOne (W X Y Z U: class):
+  $ (pNat X /\ pNat Y) /\ (yb_bits W Z /\ yb_bits W U) -> abp_isDivs W X Y Z -> abp_isDivs W X Y U -> Z = U $;
+theorem abp_remsOne (W X Y Z U: class):
+  $ (pNat X /\ pNat Y) /\ (yb_bits W Z /\ yb_bits W U) -> abp_isRems W X Y Z -> abp_isRems W X Y U -> Z = U $;
+theorem abp_sextOne (W K X Z U: class): $ yb_bits K Z /\ yb_bits K U -> abp_isSext W K X Z -> abp_isSext W K X U -> Z = U $;

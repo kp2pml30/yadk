@@ -95,7 +95,7 @@
 			(s at-code " /\\ (ab_ty F D = sx_B1 sx_Z /\\ xSet A) -> abl_widths " new-width " (yb_set G (natv X) (pr (yb_bv u1) A))")
 			(let ((up1 (λ (p) `(Lsyl ,p anl))) (binds (pth `(Lsyl abj_fitsE ,(site-fits 'anr)) 'anl 'anr)))
 				`(Lsyl abl_widthsLet (iand (iand (iand ,(up1 binds) ,(up1 (site-widths 'anr))) (iand ,(up1 (fst let-ty)) (sylc ab_tyTy ,(up1 (pth let-ty 'anr 'anl)) ,(up1 binds))))
-					(iand (iand (La1i (xSetP (xSetN pZeroNat) (xSetN ,(nat 1)))) ,(pth 'anr 'anr))
+					(iand (iand (iand (La1i (xSetP (xSetN pZeroNat) (xSetN ,(nat 1)))) ,(pth 'anr 'anr)) (Lsyl abp_narrowFlag ,(pth 'anr 'anr)))
 						(mpbird (Lsyl abl_widthOf (iand ,same ,(pth 'anr 'anl))) (a1d (Lsyl abj_bvCg (opsSym ,(sxb-natv 1))))))))))
 		(theorem F abj_nowTo ((N V Ls Q P H M R K class)) "Q = P -> (abl_now N V Ls Q H M R K <-> abl_now N V Ls P H M R K)" '(:steps (by congr)))
 		(theorem F abj_nowSet ((N V Ls S H M R K A T N1 U class))

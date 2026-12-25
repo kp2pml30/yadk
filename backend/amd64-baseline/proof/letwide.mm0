@@ -1,0 +1,32 @@
+import "letops.mm0";
+import "after.mm0";
+import "bitalu.mm0";
+import "signop.mm0";
+import "signdiv.mm0";
+import "shifts.mm0";
+--| A name whose value is a word of 32 or 64 bits has a value below that
+theorem abl_operand (D H Y: class) (w a: set) {y b t v n: set}:
+  $ (abl_widths D H /\ yb_wide w) /\ (yb_at H (natv Y) (yb_bv w) a /\ x_word a) -> yb_bits w a $;
+--| The ops of 32 and 64 bits: where the bottom does its step, the code of the op does it too
+theorem abl_letAnd (N X V E Ls T S A Z D H M P L W O J Y C: class) (r k: set):
+  $ (sx_isNat Y /\ sx_isNat C) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bAnd Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bAnd Y C)) r k $;
+theorem abl_letOr (N X V E Ls T S A Z D H M P L W O J Y C: class) (r k: set):
+  $ (sx_isNat Y /\ sx_isNat C) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bOr Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bOr Y C)) r k $;
+theorem abl_letXor (N X V E Ls T S A Z D H M P L W O J Y C: class) (r k: set):
+  $ (sx_isNat Y /\ sx_isNat C) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bXor Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bXor Y C)) r k $;
+theorem abl_letShlBy (N X V E Ls T S A Z D H M P L W O J I Y C: class) (r k: set):
+  $ (sx_isNat I /\ (sx_isNat Y /\ sx_isNat C)) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bShlBy I Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bShlBy I Y C)) r k $;
+theorem abl_letLshrBy (N X V E Ls T S A Z D H M P L W O J I Y C: class) (r k: set):
+  $ (sx_isNat I /\ (sx_isNat Y /\ sx_isNat C)) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bLshrBy I Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bLshrBy I Y C)) r k $;
+theorem abl_letAshrBy (N X V E Ls T S A Z D H M P L W O J I Y C: class) (r k: set):
+  $ (sx_isNat I /\ (sx_isNat Y /\ sx_isNat C)) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bAshrBy I Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bAshrBy I Y C)) r k $;
+theorem abl_letDivs (N X V E Ls T S A Z D H M P L W O J I Y C: class) (r k: set):
+  $ (sx_isNat I /\ (sx_isNat Y /\ sx_isNat C)) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bDivs I Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bDivs I Y C)) r k $;
+theorem abl_letRems (N X V E Ls T S A Z D H M P L W O J I Y C: class) (r k: set):
+  $ (sx_isNat I /\ (sx_isNat Y /\ sx_isNat C)) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bRems I Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bRems I Y C)) r k $;
+theorem abl_letAshr (N X V E Ls T S A Z D H M P L W O J I C Y: class) (r k: set):
+  $ (sx_isNat I /\ (sx_isNat C /\ sx_isNat Y)) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bAshr I C Y) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bAshr I C Y)) r k $;
+theorem abl_letLts (N X V E Ls T S A Z D H M P L W O J I Y C: class) (r k: set):
+  $ (sx_isNat I /\ (sx_isNat Y /\ sx_isNat C)) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bLts I Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bLts I Y C)) r k $;
+theorem abl_letSext (N X V E Ls T S A Z D H M P L W O J I Y: class) (r k: set):
+  $ (sx_isNat I /\ sx_isNat Y) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bSext I Y) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bSext I Y)) r k $;

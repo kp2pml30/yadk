@@ -89,12 +89,14 @@
 									(iand ,(pth 'anr 'anl) (sylc (!! bwd_nameHas y t x) ,(in 3 'anr) (Lsyl ,(pth 'anr 'anr) ,(up 2))))))))
 							,(pth 'anr 'anr)))))))))))))
 		(theorem F bwd_argsVec ((V G A class)) "bwd_args V G A -> w32_vec V" (named `(Lsyl bwd_typedVec ,(pth 'anl 'anl 'anl))))
+		(theorem F bwd_argTyped ((G X class) (bound b t v set)) #"abl_typed G /\ (xSet X /\ pr X b e. G) -> (E. t E. v b = pr t v) /\ abp_narrow b"
+			(named `(!! opsUse y (Lsyl anl anr) (Lsyl (!! abj_typedAt y b t v) (iand (Lsyl anl anl) (mpbird (Lsyl abj_edge (iand anr ,same)) ,(pth 'anl 'anr 'anr)))))))
 		(theorem F pub bwd_argsOf ((L G X W class)) (s world " -> bwd_args W G " args)
 			(named `(iand
 				(iand (iand ,(pth 'anl 'anl 'anr 'anl 'anl)
 						(mtd (mtbird (Lsyl Teqeq1 (Lsyl bwd_argsLen ,(pth 'anl 'anl))) (Lsyl pPeano1 (Lsyl ,len-ty ,(pth 'anl 'anl)))) (La1i bwd_oneMoreNz)))
 					(!! iald i (!! iald z (exp (Lmpd (Lsyl (!! abl_argsAt y xSetS) anr) (!! opsElim y (exp
-						(Lsyl (!! abj_argTyped z t x) (iand (Lsyl anr ,(up 2)) (iand (La1i xSetS) ,(pth 'anr 'anr)))))))))))
+						(Lsyl (!! bwd_argTyped z t x) (iand (Lsyl anr ,(up 2)) (iand (La1i xSetS) ,(pth 'anr 'anr)))))))))))
 				(iand (!! iald i (Lsyl (ibid (!! bwd_argsIn j z k) (!! bwd_argsHave j k z m n)) ,(pth 'anl 'anl)))
 					(!! iald i (!! iald t (!! ialda x (!! bwd_argsGet t x y j k n w z))))))))
 	))

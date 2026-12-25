@@ -46,10 +46,10 @@
 (define any (expt 2 63))
 (define nested
 	(raw-records 3 1
-		(list '(26 0 0 0 0 0 0 0) '(27 64 0 1 0 0 0 3) '(52 0 0 2 0 0 0 0) '(31 0 0 3 1 1 0 0) '(45 0 0 0 3 0 0 0)
-			'(57 0 1 1 1 2 1 1 1) (list 26 0 2 0 2 0 0 0 any 64) '(27 64 0 1 0 0 0 5) '(37 0 0 3 2 0 0 0) '(48 0 0 0 1 0 0 0)
-			'(53 0 0 4 2 1 0 0) '(37 0 0 5 2 0 0 0) '(48 0 0 0 1 0 0 0)
-			'(26 0 0 0 1 0 0 0) '(27 64 0 1 0 0 0 2) '(48 0 0 0 1 0 0 0))))
+		(list '(37 0 0 0 0 0 0 0) '(38 64 0 1 0 0 0 3) '(74 0 0 2 0 0 0 0) '(42 0 0 3 1 1 0 0) '(56 0 0 0 3 0 0 0)
+			'(79 0 1 1 1 2 1 1 1) (list 37 0 2 0 2 0 0 0 any 64) '(38 64 0 1 0 0 0 5) '(48 0 0 3 2 0 0 0) '(59 0 0 0 1 0 0 0)
+			'(75 0 0 4 2 1 0 0) '(48 0 0 5 2 0 0 0) '(59 0 0 0 1 0 0 0)
+			'(37 0 0 0 1 0 0 0) '(38 64 0 1 0 0 0 2) '(59 0 0 0 1 0 0 0))))
 (define (o-let x f k) (list 'oLet (num x) f k))
 (define (o-const n) (list 'oB (list 'bConst (num 64) (num n))))
 (define exit-1 (list 'oExit (num 1)))
@@ -78,7 +78,7 @@
 							(let ((rs (dialect-records-of run q)))
 								(write-file fs (file name ".lisp") rs)
 								# the mistake is behind the runtime
-								(lets ((low high (take-while (λ (r) (< (car r) 61)) (split-records (list-tail (numbers rs) 8))))
+								(lets ((low high (take-while (λ (r) (< (car r) 83)) (split-records (list-tail (numbers rs) 8))))
 										(m s (odd-field rs (length low) (next (+ seed (fold + 0 (string->bytes name)))))))
 									(write-file fs (file name ".broken") m)))
 							(if taken?

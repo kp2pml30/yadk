@@ -1,0 +1,4 @@
+import "free.mm0";
+import "wasmcollected.mm0";
+--| The compiler of the Lisp to WASM files with a collector is correct for the free meaning
+theorem lf_wasmCollectedCorrect: $ lf_wasmCorrect lcc_wasmCollected $;

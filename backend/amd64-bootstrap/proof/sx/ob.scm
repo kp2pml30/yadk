@@ -120,10 +120,17 @@
 				((eq? (car t) 'nat_shr) `(sylc nat_shrTy ,(nat-of (cadr t) facts) ,(nat-of (caddr t) facts)))
 				((arg-k t) (let ((r (resolve t))) `(mpbird (Lsyl sx_indCong ,(cdr r)) ,(nat-of (car r) facts))))
 				(else (error "ob: no type of" t))))
+		# X = ws_if P A B by the proofs that PROVE gives for A and for B, and CONG for equals
+		(define (branches x facts conds cong prove)
+			(let ((fs (lift facts)) (cs (lift conds)))
+				`(casesd
+					(exp (mpbird (Lsyl ,cong (Lsyl ws_ifT anr)) ,(prove (caddr x) fs (cons (cons (cadr x) 'anr) cs))))
+					(exp (mpbird (Lsyl ,cong (Lsyl ws_ifF anr)) ,(prove (cadddr x) fs cs))))))
 		(define (byte-of x facts conds)
 			(cond
 				((lit? x) (lit-byte x))
 				((and (pair? x) (eq? (car x) 'ab_mask_m)) `(Lsyl abs_maskByte ,(nat-of (cadr x) facts)))
+				((and (pair? x) (eq? (car x) 'ws_if)) (branches x facts conds 'sxx_elEq byte-of))
 				((symbol? x)
 					(let ((c (find (λ (c) (let ((w (car c)))
 									(and (eq? (car w) 'wceq) (pair? (cadr w)) (eq? (car (cadr w)) 'nat_lt)
@@ -135,8 +142,10 @@
 							(mpbid (Lsyl Teqeq1 (sylc nat_ltEq ,(cdr (resolve (cadr (cadr (car c))))) ,refl)) ,(cdr c)))))
 				(else (error "ob: an octet of no known bound:" x))))
 		(define (octs l facts conds)
-			(if (equal? l '(sx_Nil)) '(La1i sx_isList_Nil)
-				`(sylc sx_isList_Cons ,(byte-of (cadr l) facts conds) ,(octs (caddr l) facts conds))))
+			(case (car l)
+				((sx_Nil) '(La1i sx_isList_Nil))
+				((ws_if) (branches l facts conds 'sx_indCong octs))
+				(else `(sylc sx_isList_Cons ,(byte-of (cadr l) facts conds) ,(octs (caddr l) facts conds)))))
 		(define (ins-of i facts conds)
 			(case (car i)
 				((sx_iRaw) `(Lsyl abs_insRaw ,(octs (cadr i) facts conds)))
@@ -157,7 +166,7 @@
 					`(sxn_syl3 abs_obMoves ,(cdr (assq (cadr e) lists)) ,(nat-of (caddr e) facts) ,(walk (cadddr e) facts lists conds)))
 				(else (error "ob: no instructions" e))))
 		# --Per form: GOALS (name vars types term), each type (pred var); nat and list of sxt_Nat facts, abs_ins lists
-		(define unfolds '(ab_cell ab_raw ab_get ab_put ab_push ab_pop ab_shift ab_mask ab_alu ab_cmp ab_shl ab_wide_op ab_sys ab_ret ab_branch))
+		(define unfolds '(ab_cell ab_raw ab_get ab_put ab_push ab_pop ab_shift ab_mask ab_alu ab_cmp ab_shl ab_wide_op ab_signs ab_count ab_sys ab_ret ab_branch))
 		(define fns '("ab_moves" "nat_shr" "nat_low" "nat_pred" "nat_subb" "list_append" "list_len" "nat_inc" "nat_add" "nat_cmp" "nat_eq"))
 		(define options
 			(list
@@ -174,10 +183,13 @@
 				((nats) (list 'sx_isList '(sxt_Nat) (cadr t)))
 				((tys) (list 'sx_isList '(sxt_BTy) (cadr t)))
 				((ins) (list 'sx_isList '(abs_ins) (cadr t)))))
+		# the values that only this unit reads
+		(define quiet
+			(map (λ (name) (sym "abs_ob" name "_e")) '("And" "Or" "Xor" "ShlBy" "LshrBy" "AshrBy" "Ashr" "Lts" "Sext" "Divs" "Rems")))
 		(define (lemmas env prefix goals)
 			(lets ((ds (abs-sym env prefix options (map (λ (g) (list (sym (car g) "_e") (cadr g) '() (cadddr g))) goals)))
 					(stmt-of (λ (name) (let ((d (find (λ (d) (and (eq? (car d) 'pub) (eq? (cadr (cadr d)) name))) ds))) (list-ref (cadr d) 4)))))
-				(append ds
+				(append (map (λ (d) (if (memq (cadr (cadr d)) quiet) (cons 'local (cdr d)) d)) ds)
 					(map
 						(λ (g)
 							(lets ((name (car g)) (types (caddr g)) (n (length types)) (w (stmt-of (sym name "_e")))
@@ -204,6 +216,17 @@
 				(op "Mul" '(N Y Z) '(nat nat nat) '(sx_bMul N Y Z))
 				(op "Divu" '(Y Z) '(nat nat) '(sx_bDivu Y Z))
 				(op "Remu" '(Y Z) '(nat nat) '(sx_bRemu Y Z))
+				(op "And" '(Y Z) '(nat nat) '(sx_bAnd Y Z))
+				(op "Or" '(Y Z) '(nat nat) '(sx_bOr Y Z))
+				(op "Xor" '(Y Z) '(nat nat) '(sx_bXor Y Z))
+				(op "ShlBy" '(W Y Z) '(nat nat nat) '(sx_bShlBy W Y Z))
+				(op "LshrBy" '(W Y Z) '(nat nat nat) '(sx_bLshrBy W Y Z))
+				(op "AshrBy" '(W Y Z) '(nat nat nat) '(sx_bAshrBy W Y Z))
+				(op "Ashr" '(W K Y) '(nat nat nat) '(sx_bAshr W K Y))
+				(op "Lts" '(W Y Z) '(nat nat nat) '(sx_bLts W Y Z))
+				(op "Sext" '(N Y) '(nat nat) '(sx_bSext N Y))
+				(op "Divs" '(W Y Z) '(nat nat nat) '(sx_bDivs W Y Z))
+				(op "Rems" '(W Y Z) '(nat nat nat) '(sx_bRems W Y Z))
 				(op "Word" '(Y) '(nat) '(sx_bWord Y))
 				(op "Code" '(S Y) '(tys nat) '(sx_bCode S Y))
 				(op "Load" '(Y K) '(nat nat) '(sx_bLoad Y K))
@@ -282,4 +305,6 @@
 				`(exp (Lmpd anl (Lsyl ,ihE (Lsyl (!! sx_isBOpInd a b c
 					,(case "Const" 2) ,(case "Addr" 1) ,(case "Add" 3) ,(case "Sub" 3) ,(case "Eq" 2) ,(case "Ltu" 2)
 					,(case "Zext" 2) ,(case "Trunc" 2) ,(case "Shl" 3) ,(case "Lshr" 2) ,(case "Mul" 3) ,(case "Divu" 2) ,(case "Remu" 2)
+					,(case "And" 2) ,(case "Or" 2) ,(case "Xor" 2) ,(case "ShlBy" 3) ,(case "LshrBy" 3) ,(case "AshrBy" 3) ,(case "Ashr" 3)
+					,(case "Lts" 3) ,(case "Sext" 2) ,(case "Divs" 3) ,(case "Rems" 3)
 					,(case "Word" 1) ,(case "Code" 2) ,(case "Load" 2) ,(case "Store" 3) ,(case "Forget" 2) ,(case "Read" 3) ,(case "Write" 3) ,(case "Mmap" 1) ,(case "FdRead" 3) ,(case "FdWrite" 3)) anr))))))))
