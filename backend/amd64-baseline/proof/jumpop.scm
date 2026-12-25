@@ -42,7 +42,7 @@
 				`(exp (!! opsUse u (La1i (xSetP xSetS xSetS)) (Lmpd ,only (Lcom12 ,(binds 'eex '(q s m) `(Lcom12 (exp
 					(iand ,(fst inj) (mEqTrd ,(snd inj) ,(cg 'congr_pr (fst to) (cg 'congr_pr (fst (snd to)) (snd (snd to)))))))))))))))
 
-		(theorem F abl_jmpIn ((V P R K N S K2 class)) #"cpu_jmp V P R K N S K2 -> cpu_reg V P R K N S K2" '(orld (orrd (orrd (orrd Lid)))))
+		(theorem F abl_jmpIn ((V P R K N S K2 class)) #"cpu_jmp V P R K N S K2 -> cpu_reg V P R K N S K2" '(orld (orld (orrd (orrd (orrd Lid))))))
 		# with the code in memory and without it
 		(define (both form) (let ((jmp `(Lsyl abl_jmpIn (iand (iand ,same ,same) ,form)))) `(iand ,jmp ,jmp)))
 		(define (only-by to) `(!! iald q (!! iald s (!! iald m (exp ,to)))))

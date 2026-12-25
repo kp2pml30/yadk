@@ -81,13 +81,13 @@
 				(hx #"G /\ cpu_quadOp r s O J (x_reg r B) -> abl_go N X (pAdd p (Tb1 u1)) s k"))
 			#"G -> abl_go N X p r k"
 			`(!! abl_goKeep q s m q2 s2 m2 s3 hw (sylc pAddNat (Lsyl anr hw) (La1i ,(nat 3))) hs
-				(orld (orld (orld (orld
+				(orld (orld (orld (orld (orld
 					(!! abl_put o (Lsyl ,(num (hc 'anr 'anr 'anl)) anl) (!! abl_put j (Lsyl ,(num (hc 'anr 'anr 'anr 'anl)) ,(up 2))
 						(!! abl_put b (Lsyl ,(num (hc 'anr 'anr 'anr 'anr)) ,(up 3)) (iand
 							(iand (mpbird ,(cg 'congr_a64_at same same same (at 3 1)) (Lsyl ,(hc 'anl 'anl) ,(up 4)))
 								(mpbird ,(cg 'congr_cpu_two same same same same (at 3 2) (at 3 3)) (Lsyl ,(hc 'anl 'anr) ,(up 4))))
 							(iand (mpbird ,(cg 'congr_cpu_quadOp same same (at 3 1) (at 3 2) (cg 'congr_x_reg same (at 3 3))) (Lsyl anr ,(up 3)))
-								(iand ,same ,same))))))))))
+								(iand ,same ,same)))))))))))
 				,(cases-ex `(Lmpd anr (Lsyl abl_regRegOf (Lsyl (iand ,(hc 'anl) ,(hc 'anr 'anl)) anl))) '(o j b)
 					(let ((two `(Lsyl (ax_mp ,(nat 192) abl_twoOne) (iand ,(pth 'anr 'anl 'anr) (Lsyl ,(hc 'anl 'anr) ,(pth 'anl 'anl))))))
 						`(iand ,(pth 'anr 'anr 'anr)

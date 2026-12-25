@@ -51,11 +51,11 @@
 			(let ((regs `(Lsyl (ax_mp ,(nat 192) abl_twoOne) (iand ,(pth 'anr 'anl 'anl 'anr) (Lsyl ,(hc 'anr) ,(pth 'anl 'anl))))))
 				(with-dummies (t)
 					`(!! abl_goKeep q s m q2 s2 m2 s3 hw (sylc pAddNat (Lsyl anr hw) ,(n 3)) hs
-						(orrd (orld (orrd ,(put 'g (n 6) (put 'b (n 1) `(Lmpd ,(at 3 1) (!! eximd h (!! eximd l (exp (iand
+						(orld (orrd (orld (orrd ,(put 'g (n 6) (put 'b (n 1) `(Lmpd ,(at 3 1) (!! eximd h (!! eximd l (exp (iand
 							(iand (iand (Lsyl ,(hc 'anl) ,(up 4)) (mpbird ,(cg 'congr_cpu_two same same same same (at 4 2) (at 4 3)) (Lsyl ,(hc 'anr) ,(up 4))))
 								(iand ,same ,same))
-							(iand ,(pth 'anr 'anl) (orrd (iand ,(at 4 2) (mpbird (Lsyl abl_divSumBy ,(cg 'congr_x_reg same (at 4 3))) ,(pth 'anr 'anr)))))))))))))))
-						,(cases-ex '(Lmpd anr (Lsyl abl_regWideOf (Lsyl hc anl))) '(g b h l)
+							(iand ,(pth 'anr 'anl) (orrd (iand ,(at 4 2) (mpbird (Lsyl abl_divSumBy ,(cg 'congr_x_reg same (at 4 3))) ,(pth 'anr 'anr))))))))))))))))
+						,(cases-ex `(Lmpd anr (Lsyl abl_regWideOf (iand (Lsyl hc anl) ,(ne 6 7)))) '(g b h l)
 							`(iand ,(pth 'anr 'anl 'anr) (Lmpd ,(pth 'anr 'anr 'anr) (eord
 								(exp (sylc absurd ,(ne 4 6) ,(tr '(opsSym (Lsyl anl anr)) `(Lsyl ,(fst regs) anl))))
 								(exp (Lsyl (!! abl_divOpI h l t2) (iand (Lsyl ,(pth 'anr 'anr 'anl) anl)
