@@ -5,10 +5,8 @@ theorem bwd_do (M P F O J: class): $ bwd_ofImage M P F /\ ~ bwd_calls O -> bwd_b
 theorem bwd_branch (M P F X J K: class): $ bwd_ofImage M P F -> bwd_bodyOk M P F J -> bwd_bodyOk M P F K -> bwd_bodyOk M P F (sx_bBranch X J K) $;
 theorem bwd_jump (M P F L A: class): $ bwd_ofImage M P F -> bwd_bodyOk M P F (sx_bJump L A) $;
 theorem bwd_jumpInd (M P F X A: class): $ bwd_ofImage M P F -> bwd_bodyOk M P F (sx_bJumpInd X A) $;
---| A step from a jump, if all bodies are right, and the start
+--| A step from a jump, if all bodies are right
 theorem bwd_fromJump (M P F: class) (a b: set): $ bwd_ofImage M P F /\ bwd_bodiesOk M P F -> bwd_atJump F a b -> bwd_stepOk M P F a b $;
-theorem bwd_boot (M P F: class) (a: set) {b: set}: $ bwd_ofImage M P F /\ bwd_bodiesOk M P F -> a ec. wasip1_starts (bwd_module M F) ->
-  E. b (b ec. yb_start (sxd_prog P) /\ abp_simAhead (bwd_steps M F) (bwd_bottom P) (bwd_rel P F) a b) $;
 
 --| Part 4, the calls. The code before one, for its op or for the exit. An mmap of 2^32 octets or more fails without a call
 theorem bwd_letCall (M P F X O J: class): $ bwd_ofImage M P F /\ bwd_calls O -> bwd_bodyOk M P F J -> bwd_bodyOk M P F (sx_bLet X O J) $;
