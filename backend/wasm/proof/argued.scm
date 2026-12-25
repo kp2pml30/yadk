@@ -8,11 +8,13 @@
 		(only (bootstrap sx lib context) tr sym mp*)
 		(only (backend amd64-baseline proof tac) by-list ih)
 		(backend wasm proof tac)
-		(prefix (only (backend wasm proof gets) F) backend/wasm/proof/gets:))
+		(prefix (only (backend wasm proof gets) F) backend/wasm/proof/gets:)
+		(prefix (only (backend amd64-baseline proof jumpargs) F) backend/amd64-baseline/proof/jumpargs:))
 	(export F)
 	(begin
 		(define F (unit "backend/wasm/proof/argued"))
 		(import-unit F backend/wasm/proof/gets:F)
+		(import-unit F backend/amd64-baseline/proof/jumpargs:F)
 		(define (s . l) (apply string-append l))
 		(define base "(seq_cons (w32_val u40 (natv sx_Z)) mz)")
 		(define args "(sxd_from1 (sxd_nats X))")
@@ -70,4 +72,28 @@
 				`(exp (Lmpd (Lmpd ,(pth 'anr 'anl) (Lmpd (Lsyl (word_belowNat Lid) ,(pth 'anr 'anr)) (La1i (!! rec_pdNz x y j)))) (!! opsElim j (exp
 					(Lmpd (Lmpd ,at (Lsyl (!! bwd_totalAt k z) (Lsyl bwd_totalAll ,(pth g 'anl))))
 						(!! eximd z (exp (Lsyl (bi2i (!! sxd_from1At j)) (Lsyl (!! iex j) (iand ,(pth 'anl 'anr 'anr) anr))))))))))))
+
+		# -- The arguments, each with its value
+
+		(define world (s "((" pushed #") /\ bwd_locals L G) /\ abl_typed G"))
+		(theorem F bwd_localsVec ((L G class)) "bwd_locals L G -> w32_vec L" (named `(Lsyl w32ex_vecOf ,(pth 'anl 'anl))))
+		(theorem F bwd_argsGet ((L G X W class) (i set) (bound t x y j k n w z set))
+			(s "(" world #") /\ yb_at (yb_args G " args ") i t x -> w32_hasAt (w32_rev W) i (w32_val u40 x)")
+			(lets ((in (λ (d . steps) `(Lsyl ,(apply pth (append '(anl anl) steps)) ,(up d))))
+					(nat-j `(Lsyl ,(pth '(!! abl_natsAt z) 'anl 'anl) (iand ,(in 3 'anl 'anl) (iand (La1i xSetS) ,(pth 'anl 'anr 'anr))))))
+				`(Lmpd (Lsyl (!! abl_argsAt y (xSetP xSetS xSetS)) anr) (!! opsElim y (exp (Lmpd (Lsyl (bi1i (!! sxd_from1At j)) ,(pth 'anr 'anl)) (!! opsElim j (exp
+					(Lmpd (Lmpd ,(pth 'anr 'anr) (Lsyl (!! bwd_pushedValue k n w) (iand ,(in 2 'anl 'anr) (La1i (iani xSetS xSetS))))) (!! opsElim w (exp
+						(mpbid (Lsyl congr_w32_hasAt ,(eqs same
+								(tr '(sylc pAddEq (La1i bwd_baseLen) (La1i mEqId)) `(Lsyl bwd_onePlus ,nat-j) (sym (pth 'anl 'anr 'anl)))
+								`(Lsyl bwd_hasOne (iand (Lsyl bwd_localsVec ,(in 3 'anr))
+									(iand ,(pth 'anr 'anl) (sylc (!! bwd_nameHas y t x) ,(in 3 'anr) (Lsyl ,(pth 'anr 'anr) ,(up 2))))))))
+							,(pth 'anr 'anr)))))))))))))
+		(theorem F pub bwd_argsOf ((L G X W class)) (s world " -> bwd_args W G " args)
+			(named `(iand
+				(iand (iand ,(pth 'anl 'anl 'anr 'anl 'anl)
+						(mtd (mtbird (Lsyl Teqeq1 (Lsyl bwd_argsLen ,(pth 'anl 'anl))) (Lsyl pPeano1 (Lsyl ,len-ty ,(pth 'anl 'anl)))) (La1i bwd_oneMoreNz)))
+					(!! iald i (!! iald z (exp (Lmpd (Lsyl (!! abl_argsAt y xSetS) anr) (!! opsElim y (exp
+						(Lsyl (!! abj_argTyped z t x) (iand (Lsyl anr ,(up 2)) (iand (La1i xSetS) ,(pth 'anr 'anr)))))))))))
+				(iand (!! iald i (Lsyl (ibid (!! bwd_argsIn j z k) (!! bwd_argsHave j k z m n)) ,(pth 'anl 'anl)))
+					(!! iald i (!! iald t (!! ialda x (!! bwd_argsGet t x y j k n w z))))))))
 	))
