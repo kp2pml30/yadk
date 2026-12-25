@@ -92,24 +92,22 @@
 		(theorem F abl_not5 () (st "~ paLT u40 " d5) (proof (by lia)))
 		(theorem F abl_bits5 ((X class)) (st #"pNat X /\ paLT X (pow2 " d5 ") -> yb_bits " d5 " X") `(iand (La1i (iani (iani ,(nat 5) ,(lt 0 5)) abl_not5)) Lid))
 		(theorem F abl_below32 ((X class)) #"pNat X /\ paLT X u20 -> paLT X word_mod64" (proof (by lia :cert ((0 1)))))
-		(theorem F abl_and1 ((a b c wff)) #"b -> (c <-> (a /\ b)) -> (c <-> a)" '(exp (bitrd anr (ibid (La1i anl) (exp (iand anr (Lsyl anl anl)))))))
-		(theorem F pub abl_low31 ((B Y class)) (st #"(pNat B /\ yb_bits u40 Y) /\ abp_isAnd u40 B " d31 " Y -> paRem B u20 Y")
-			(cases-ex (mp* '(!! word_remTotal r) pow-nat `(Lsyl abpT_pwPos ,(n 5)) (pth 'anl 'anl)) '(r)
-				(let* ((nb '(Lsyl anl (Lsyl anl anl))) (yb '(Lsyl anr (Lsyl anl anl))) (nr '(Lsyl indNatCv (Lsyl anl anr))) (low '(Lsyl anl (Lsyl anr anr)))
-						(low64 `(mpbird (La1i abl_to64) (Lsyl abl_below32 (iand ,nr (mpbid (La1i (ax_mp abl_pow5Is ordLtCongR)) ,low)))))
-						(ni '(Lsyl indNatCv (Lsyl anl (Lsyl anr anl)))) (g (λ (p) `(Lsyl ,p ,(up 2)))) (and-at `(Lmpd (Lsyl anr anl) (Lsyl (!! eal i) ,(g '(Lsyl anr anl)))))
-						(high (λ (x-nat x-low) `(Lsyl (!! abl_bitHigh e) (iand (Lsyl abl_bits5 (iand ,x-nat ,x-low)) (iand ,ni anr)))))
-						(is (mp* 'abp_bitsEq `(iand (iand ,(n 64) (iand (Lsyl anl (Lsyl anr ,yb)) ,nr)) (iand (Lsyl anr (Lsyl anr ,yb)) ,low64))
-							`(!! ialda i (casesda
-								(bitrd (Lmpd ,and-at (Lsyl abl_and1 (Lsyl (!! abl_ones d k p) (iand ,ni anr))))
-									(Lsyl (!! abl_lowSame q d t s) (iand (iand ,(g nb) ,(g nr)) (iand (iand ,ni anr) ,(g '(Lsyl anr anr))))))
-								(binthd (mtd ,(high (n 31) `(La1i (mpbir (ax_mp abl_pow5Is ordLtCongR) ,(lt 31 32)))) (exp (Lsyl anr (mpbid (Lsyl ,and-at anl) anr))))
-									,(high (g nr) (g low))))))))
-					`(mpbid (La1i (ax_mp abl_pow5Is abw_modBy)) (mpbird (Lsyl abw_restBy ,is) (Lsyl anr anr))))))
+		(theorem F pub abl_and31 ((B R class)) (st #"(pNat B /\ pNat R) /\ paRem B u20 R -> abp_isAnd u40 B " d31 " R")
+			(let* ((g (λ (p) `(Lsyl ,p ,(up 2)))) (rem `(mpbird (La1i (ax_mp abl_pow5Is abw_modBy)) ,(g 'anr))) (ni '(Lsyl indNatCv (Lsyl anl (Lsyl anr anl))))
+					(high (λ (x-nat x-low) `(Lsyl (!! abl_bitHigh e) (iand (Lsyl abl_bits5 (iand ,x-nat ,x-low)) (iand ,ni anr))))))
+				`(!! ialda i (casesda
+					(bitrd (bicomd (Lsyl (!! abl_lowSame q d t s) (iand ,(g 'anl) (iand (iand ,ni anr) ,rem))))
+						(ibid (exp (iand anr (Lsyl (Lsyl (!! abl_ones d k p) (iand ,ni anr)) anl))) (La1i anl)))
+					(binthd ,(high (g '(Lsyl anr anl)) `(Lsyl anl ,rem))
+						(mtd ,(high (n 31) `(La1i (mpbir (ax_mp abl_pow5Is ordLtCongR) ,(lt 31 32)))) (exp (Lsyl anr anr))))))))
 
 		# -- The count in rcx
 
 		(def F abl_countAs ((W B V class)) wff #"pNat V /\ (W = u20 /\ paRem B u20 V \/ W = u40 /\ V = B)")
+		(theorem F pub abl_count32 ((B class) (bound r set)) (st #"pNat B -> E. r (x_word r /\ (abp_isAnd u40 B " d31 #" r /\ abl_countAs u20 B r))")
+			(let ((nr '(Lsyl indNatCv (Lsyl anl anr))) (rem '(Lsyl anr anr)))
+				`(Lmpd ,(mp* '(!! word_remTotal r) (n 32) `(La1i ,(lt 0 32)) 'Lid) (!! eximd r (exp
+					(iand (iand ,nr (Lsyl abl_below32 (iand ,nr (Lsyl anl ,rem)))) (iand (Lsyl abl_and31 (iand (iand anl ,nr) ,rem)) (iand ,nr (orld (iand ,same ,rem))))))))))
 		(theorem F abl_below64 ((X class)) #"pNat X /\ paLT X u20 -> paLT X u40" (proof (by lia :cert ((0 1)))))
 		(theorem F pub abl_countIs ((W B V C class)) #"pNat B /\ (abl_countAs W B V /\ (pNat C /\ paRem V u40 C)) -> paRem B W C"
 			(let ((c (λ (p) `(Lsyl ,(pth 'anr 'anr p) anl))) (nv `(Lsyl ,(pth 'anr 'anl 'anl) anl)) (rem '(Lsyl anr anr)))
@@ -117,6 +115,12 @@
 					`(mpbird (Lsyl abw_modBy (Lsyl anl anr))
 						(mpbird (Lsyl abw_restBy ,(mp* 'word_remUnique (n 64) (c 'anl) nv (c 'anr) (mp* 'word_remSmall (n 64) nv `(Lsyl abl_below64 (iand ,nv (Lsyl anl ,rem)))))) ,rem))
 					`(mpbird (Lsyl abw_modBy (Lsyl anl anr)) (mpbid (Lsyl abw_remBy (Lsyl anr anr)) ,(c 'anr))))))
+
+		(theorem F pub abl_countBy ((W B V K class)) #"pNat B /\ (abl_countAs W B V /\ (pNat K /\ paRem B W K)) -> paRem V u40 K"
+			(let* ((as (λ (d) `(Lsyl ,(pth 'anr 'anl) ,(up d)))) (nw `(Lmpd (Lsyl anr ,(as 1)) (eord (exp (mpbird (Lsyl bNatCong (Lsyl anl anr)) ,(n 32))) (exp (mpbird (Lsyl bNatCong (Lsyl anl anr)) ,(n 64)))))))
+				(cases-ex (mp* '(!! word_remTotal r) (n 64) `(La1i ,(lt 0 64)) `(Lsyl anl ,(as 0))) '(r)
+					`(mpbid (Lsyl abw_restBy ,(mp* 'word_remUnique nw '(Lsyl indNatCv (Lsyl anl anr)) (pth 'anl 'anr 'anr 'anl)
+						`(Lsyl abl_countIs (iand (Lsyl anl anl) (iand ,(as 1) (iand (Lsyl indNatCv (Lsyl anl anr)) (Lsyl anr anr))))) (pth 'anl 'anr 'anr 'anr))) (Lsyl anr anr)))))
 
 		# -- SAR
 

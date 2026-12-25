@@ -1,0 +1,35 @@
+import "countnum.mm0";
+import "sxop.mm0";
+import "bitalu.mm0";
+--| SAR of the register `J` by `C`, with any flags
+def abl_sarOp (R S J C: class) {.y: set}: wff = $ E. y (cpu_sar (x_reg R J) C y /\ a64_arith R S J y) $;
+theorem abl_goSar (G: wff) (N X W B C: class) (p r k: set) {s s3: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> ((a64_at W p u1 cpu_xC1 /\ cpu_two W p u2 cpu_xC0 (Tb1 (Tb1 u1)) B) /\ (a64_at W p (Tb1 u1) C /\ paLT C u40)) /\ (pNat B /\ pNat C) $)
+  (hs: $ G -> E. s3 abl_sarOp r s3 B C $)
+  (hx: $ G /\ abl_sarOp r s B C -> abl_go N X (pAdd p u4) s k $): $ G -> abl_go N X p r k $;
+theorem abl_sarExists (J C V: class) (r: set) {s: set}: $ (abl_dest J /\ pNat V) /\ cpu_sar (x_reg r J) C V -> E. s abl_sarOp r s J C $;
+theorem abl_sarLeaves (R S J C V: class): $ ((x_word (x_reg R J) /\ pNat C) /\ (pNat V /\ cpu_sar (x_reg R J) C V)) /\ abl_sarOp R S J C ->
+  abl_spare J R S /\ x_reg S J = V $;
+--| `X` shifted by `C` is `Y`: to the left for the number `G` 4 of `REX.W D3 /G`, to the right for 5 and with a sign for 7
+def abl_clVal (G X C Y: class) {.t: set}: wff = $
+  (G = u4 /\ Y = a64_wrap (pMul X (a64_pow2 C)) \/
+    G = Tb1 u2 /\ E. t ((pNat Y /\ (pNat t /\ paLT t (a64_pow2 C))) /\ X = pAdd (pMul Y (a64_pow2 C)) t)) \/
+  G = Tb1 (Tb1 u1) /\ cpu_sar X C Y $;
+--| The shift of the register `J` by cl
+def abl_byOp (R S G J: class) {.c .y: set}: wff = $ E. c E. y (
+  ((pNat c /\ paRem (x_reg R x_rcx) u40 c) /\ (c = mz /\ S = R \/ ~ c = mz /\ a64_arith R S J y)) /\ abl_clVal G (x_reg R J) c y) $;
+theorem abl_goBy (G: wff) (N X W M B: class) (p r k: set) {s s3: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> (a64_at W p u1 cpu_xD3 /\ cpu_two W p u2 cpu_xC0 M B) /\ (pNat M /\ pNat B) $)
+  (hs: $ G -> E. s3 abl_byOp r s3 M B $)
+  (hx: $ G /\ abl_byOp r s M B -> abl_go N X (pAdd p (Tb1 u1)) s k $): $ G -> abl_go N X p r k $;
+--| `bl_by`: `D` gets the value `V` of the shift by the count `C`
+theorem abl_doBy (G: wff) (N X V E L T M D J C U: class) (r k: set) {s: set}
+  (hr: $ G -> ((abl_num M /\ nat_lt M (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True) /\ abl_num D) /\
+    ((x_word (x_reg r (natv D)) /\ (pNat C /\ paRem (x_reg r x_rcx) u40 C)) /\ (pNat U /\ abl_clVal (natv M) (x_reg r (natv D)) C U)) $)
+  (hx: $ G /\ (abl_spare (natv D) r s /\ x_reg s (natv D) = U) -> abl_does N X V E L T J s k $):
+  $ G -> abl_does N X V E L T (bl_by M D J) r k $;
+--| `bl_count`: rcx gets the count `B` of a shift of `W` bits
+theorem abl_doCount (G: wff) (N X V E L T Q W Z J B D: class) (r k: set) {s: set}
+  (hr: $ G -> abl_has L Q r k Z B /\ (sx_isNat W /\ yb_wide (natv W)) $)
+  (hx: $ G /\ (abl_spare D r s /\ abl_countAs (natv W) B (x_reg s x_rcx)) -> abl_does N X V E L T J s k $):
+  $ G -> abl_does N X V E L T (bl_count Q W Z J) r k $;
