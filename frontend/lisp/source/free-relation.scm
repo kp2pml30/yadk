@@ -92,9 +92,9 @@
 		(theorem F lfrStepMore ((r s y set) (bound z set)) #"A. z (z es. r -> z ec. s) /\ lfrStep r y -> lfrStep s y"
 			`(:steps (by decide ,@closed)))
 		(theorem F lfrMono () #"sx_mono lfrRule" (grows 'lfrStepAt 'lfrStepMore))
-		(theorem F lfrClose ((G wff) (X Z W Y class) (bound x z w y i set) (hy #"xSet Y") (hp #"G -> sx_ind lfrRule X /\ (sx_ind lfrRule Z /\ sx_ind lfrRule W)")
-				(h #"((((((G /\ x = X) /\ z = Z) /\ w = W) /\ y = Y) /\ x es. i) /\ z es. i) /\ w es. i -> lfrStep i y"))
-			#"G -> sx_ind lfrRule Y"
+		(theorem F lfrCloseAny ((G wff) (R X Z W Y class) (bound x z w y i set) (hy #"xSet Y") (hp #"G -> sx_ind R X /\ (sx_ind R Z /\ sx_ind R W)")
+				(h #"((((((G /\ x = X) /\ z = Z) /\ w = W) /\ y = Y) /\ x es. i) /\ z es. i) /\ w es. i -> iterEdge i y R"))
+			#"G -> sx_ind R Y"
 			(let ((in (λ (d i p) `(Lsyl (bi1i sx_indS) (mpbird (Lsyl sx_indCong ,(at d i)) ,(p `(Lsyl hp ,(up d)))))))
 					(x fst) (z (λ (p) (fst (snd p)))) (w (λ (p) (snd (snd p)))))
 				`(!! opsUse x (Lsyl sx_indSet ,(x 'hp)) @ !! opsUse z (Lsyl sx_indSet ,(z '(Lsyl hp anl))) @ !! opsUse w (Lsyl sx_indSet ,(w `(Lsyl hp ,(up 2)))) @ !! opsUse y (La1i hy) @
@@ -108,8 +108,11 @@
 										(iand ,(at 10 6) (sylc ws_inclTr (sylc ws_inclTr ,(snd (at 10 8)) ,(fst (at 10 9))) ,(fst (at 10 10))))
 										(iand ,(at 10 7) (sylc ws_inclTr ,(snd (at 10 9)) ,(fst (at 10 10))))))
 								(iand ,(snd (at 10 10))
-									(!! iald i @ exp @ exp @ exp @ Lsyl (bi2i lfrStepAt) @ Lsyl h
+									(!! iald i @ exp @ exp @ exp @ Lsyl h
 										,(fold (λ (p i) `(iand ,p ,(at 13 i))) (up 13) '(1 2 3 4 11 12 13))))))))
+		(theorem F lfrClose ((G wff) (X Z W Y class) (bound x z w y i set) (hy #"xSet Y") (hp #"G -> sx_ind lfrRule X /\ (sx_ind lfrRule Z /\ sx_ind lfrRule W)")
+				(h #"((((((G /\ x = X) /\ z = Z) /\ w = W) /\ y = Y) /\ x es. i) /\ z es. i) /\ w es. i -> lfrStep i y"))
+			#"G -> sx_ind lfrRule Y" '(!! lfrCloseAny x z w y i hy hp (Lsyl (bi2i lfrStepAt) h)))
 
 		# -- `lfrInNAME`: what a row makes of related parts is related
 		(define (named s r) (string->symbol (str s (car r))))
@@ -380,4 +383,76 @@
 		(theorem F lfrEnvs ((g h set)) (str (same 1 'g 'h) " -> lfrMates g h") '(Lsyl anr (Lsyl lfrLookEnv lfrLookAll)))
 		(theorem F lfrLookup ((g h x a set)) (str (same 1 'g 'h) " /\\ lfHas x a g -> lfrLMate x a h") '(Lsyl lfrLMatesOf (anim1 lfrEnvs)))
 		(theorem F lfrLookupR ((g h x a set)) (str (same 1 'g 'h) " /\\ lfHas x a h -> lfrRMate x a g") '(Lsyl lfrRMatesOf (anim1 lfrEnvs)))
+
+		# -- Parameters: what a call binds in a free run, the eager one binds too, to related values
+		(theorem F lfrBindLeaf ((G wff) (Y class) (bound y i set) (hy #"xSet Y") (h #"G /\ y = Y -> klRows i y")) #"G -> sx_ind lm_bindRule Y"
+			'(sylc (!! sx_indI0c y (exp (!! iald i (Lsyl (bi2i klRowsAt) h)))) Lid (La1i hy)))
+		(define F (add-theorem F 'lfrAtEnd '((g y i set)) #"mz = mz /\ y = lm_bind lm_qEnd lm_nil g g -> klRows i y" '(:steps (by decide))))
+		(theorem F lfrBindEnd ((g set)) #"lm_binds lm_qEnd lm_nil g g" `(ax_mp mEqId (!! lfrBindLeaf y1 i1 ,(tset '(((0 . 0) 0 . 0) g . g)) lfrAtEnd)))
+		(define F
+			(add-theorem F 'lfrAtRest '((x a g h y i set)) #"h = yb_set g x a /\ y = lm_bind (lm_qRest x) a g h -> klRows i y" '(:steps (by decide))))
+		(theorem F lfrBindRest ((x a g h set)) #"h = yb_set g x a -> lm_binds (lm_qRest x) a g h" `(!! lfrBindLeaf y1 i1 ,(tset '(((1 . x) . a) g . h)) lfrAtRest))
+		(define arg-from "lm_bind q a (yb_set g x v) h")
+		(define F
+			(add-theorem F 'lfrAtArg '((x q v a g h x1 z1 w1 y1 i1 set))
+				(str "((((((lm_binds q a (yb_set g x v) h /\\ x1 = " arg-from ") /\\ z1 = " arg-from ") /\\ w1 = " arg-from
+					") /\\ y1 = lm_bind (lm_qArg x q) (lm_pair v a) g h) /\\ x1 es. i1) /\\ z1 es. i1) /\\ w1 es. i1 -> klRows i1 y1")
+				`(:steps (by decide lm_binds))))
+		(theorem F lfrBindArg ((x q v a g h set)) #"lm_binds q a (yb_set g x v) h -> lm_binds (lm_qArg x q) (lm_pair v a) g h"
+			`(!! lfrCloseAny x1 z1 w1 y1 i1 ,(tset '(((2 x . q) 2 v . a) g . h)) (iand Lid (iand Lid Lid)) (Lsyl (bi2i klRowsAt) lfrAtArg)))
+		(def F local lfrTied ((Q A G H class) (dummy h set)) wff (str "E. h (lm_binds Q A G h /\\ " (same 1 'H 'h) ")"))
+		(theorem F lfrTiedC ((Q A G H R B J K class)) #"Q = R /\ (A = B /\ (G = J /\ H = K)) -> (lfrTied Q A G H <-> lfrTied R B J K)" (proof (by congr)))
+		(theorem F lfrTiedEnd ((h k set)) (str (same 1 'h 'k) " -> lfrTied lm_qEnd lm_nil k h")
+			`(!! xPut j xSetS (iand (mpbird (Lsyl lmBindsC (iand (iand ,refl ,refl) (iand ,refl anr))) (La1i lfrBindEnd))
+				(mpbird (Lsyl sx_indCong (sylc xPairEq ,refl (sylc xPairEq ,refl anr))) anl))))
+		(theorem F lfrTiedRest ((x a b g k h set)) (str "(" (same 1 'g 'k) " /\\ " (same 0 'a 'b) ") /\\ h = yb_set g x a -> lfrTied (lm_qRest x) b k h")
+			`(!! xPut j (smSetSet xSetS (xSetP xSetS xSetS)) (iand (Lsyl lfrBindRest anr)
+				(mpbird (Lsyl sx_indCong (sylc xPairEq ,refl (sylc xPairEq ,(snd 'anl) anr))) (Lsyl lfrInEnvSet (iand ,refl ,(fst 'anl)))))))
+		(theorem F lfrTiedArg ((x q v b k h set)) #"lfrTied q b (yb_set k x v) h -> lfrTied (lm_qArg x q) (lm_pair v b) k h"
+			(open 'Lid (list '(j) (ex '(j) `(iand (Lsyl lfrBindArg ,(fst 'anr)) ,(snd 'anr))))))
+		(def F local lfrTake ((T Q A G H B K class)) wff
+			(str "T = lm_bind Q A G H -> " (same 0 'A 'B) " /\\ " (same 1 'G 'K) " -> lfrTied Q B K H"))
+		(def F local lfrBound ((T class) (dummy q a g h b k set)) wff #"A. q A. a A. g A. h A. b A. k lfrTake T q a g h b k")
+		(def F local lfrBounds ((dummy t set)) class #"{t | lfrBound t}")
+		(theorem F lfrBoundC ((T S class)) #"T = S -> (lfrBound T <-> lfrBound S)" (proof (by congr)))
+		(theorem F lfrBoundAt ((T class)) #"T e. lfrBounds -> lfrBound T" '(!! sx_abE t v lfrBoundC))
+		(theorem F lfrBoundIn ((y set)) #"lfrBound y -> y ec. lfrBounds" '(bi2i (ax_mp mEqId (!! indBeta t lfrBoundC))))
+		(define same-args (str (same 0 'a 'b) " /\\ " (same 1 'g 'k)))
+		(define (both-of e f) `(Lsyl sx_indCong (sylc xPairEq ,refl (sylc xPairEq ,e ,f))))
+		(define (bind-of q a g h) `(sylc xPairEq (sylc xPairEq ,(sym q) ,(sym a)) (sylc xPairEq ,(sym g) ,(sym h))))
+		(define tied `(Lsyl lfrTiedC (iand ,(at 6 1) (iand ,(at 6 5) (iand ,(at 6 6) ,(at 6 4))))))
+		(theorem F lfrBoundUse ((q a g h b k set)) (str "lm_bind q a g h e. lfrBounds /\\ (" same-args ") -> lfrTied q b k h")
+			(inst '(q1 a1 g1 h1 b1 k1) '(q a g h b k) '(Lsyl lfrBoundAt anl)
+				(λ (p)
+					`(mpbid ,tied (Lmpd (iand (mpbird ,(both-of (at 6 2) (at 6 5)) ,(fst (snd (up 6)))) (mpbird ,(both-of (at 6 3) (at 6 6)) ,(snd (snd (up 6)))))
+						(Lmpd ,(bind-of (at 6 1) (at 6 2) (at 6 3) (at 6 4)) ,p))))))
+		(theorem F lfrBoundNext ((q a g x v h b k w set))
+			(str "lm_bind q a (yb_set g x v) h e. lfrBounds /\\ ((" same-args ") /\\ " (same 0 'v 'w) ") -> lfrTied q b (yb_set k x w) h")
+			(let ((env '(La1i (smSetSet xSetS (xSetP xSetS xSetS)))) (known (snd (up 2))))
+				`(!! opsUse d ,env (!! opsUse m ,env
+					(mpbid (Lsyl lfrTiedC (iand ,refl (iand ,refl (iand ,(at 2 2) ,refl))))
+						(Lsyl lfrBoundUse (iand
+							(sylc xElL (sylc xPairEq ,refl (sylc xPairEq ,(sym (at 2 1)) ,refl)) ,(fst (up 2)))
+							(iand ,(fst (fst known)) (mpbird ,(both-of (at 2 1) (at 2 2)) (Lsyl lfrInEnvSet (iand ,refl (iand ,(snd (fst known)) ,(snd known)))))))))))))
+		(theorem F lfrTiedRests ((x a b g k set)) (str same-args " -> lfrTied (lm_qRest x) b k (yb_set g x a)")
+			`(!! opsUse h (La1i (smSetSet xSetS (xSetP xSetS xSetS)))
+				(mpbid (Lsyl lfrTiedC (iand ,refl (iand ,refl (iand ,refl ,(at 1 1))))) (Lsyl lfrTiedRest (iand (iand ,(snd (up 1)) ,(fst (up 1))) ,(at 1 1))))))
+		(theorem F lfrOfPlain ((n x y set)) (str (same 0 '(pr n x) 'y) " -> lfPlain n -> y = pr n x")
+			`(!! sxuInv x1 j1 z1 lfrMono (exp (Lsyl (!! lfrPlainFrom z1)
+				(iand (iand ,(fst (fst 'anl)) (Lsyl (bi1i lfrStepAt) ,(snd (fst 'anl)))) (iand ,(snd 'anl) anr))))))
+		(define F (add-theorem F 'lfrNilPlain '() #"mz = mz -> lfPlain mz" '(:steps (by decide))))
+		(theorem F lfrOfNil ((y set)) (str (same 0 'lm_nil 'y) " -> y = lm_nil")
+			(gets 0 (list (list 'n `(La1i ,(num-set 0))) (list 'x `(La1i ,(num-set 0))))
+				(let ((is `(sylc xPairEq ,(at 2 1) ,(at 2 2))))
+					(tr `(Lmpd (mpbird (Lsyl lfPlainC ,(at 2 1)) (La1i (ax_mp mEqId lfrNilPlain)))
+							(Lsyl lfrOfPlain (mpbird (Lsyl sx_indCong (sylc xPairEq ,refl (sylc xPairEq ,is ,refl))) ,(up 2))))
+						is))))
+		(define F
+			(add-decided F 'lfrBoundStep '((i y q a g h b k set) (bound z set))
+				(str "((A. z (z es. i -> z ec. lfrBounds) /\\ klRows i y) /\\ y = lm_bind q a g h) /\\ (" same-args ") -> lfrTied q b k h")
+				'lfrTied '(through lfrBoundNext lfrOfNil lfrOfPair) '(back lfrTiedEnd lfrTiedRests lfrTiedArg) '(same lfrTiedC)))
+		(theorem F lfrBoundAll ((X class)) #"sx_ind lm_bindRule X -> X e. lfrBounds"
+			`(!! sx_indInd2 i y z (exp (Lsyl lfrBoundIn (!! iald q (!! iald a (!! iald g (!! iald h (!! iald b (!! iald k (exp (exp
+				(Lsyl (!! lfrBoundStep z) (iand (iand (iand ,(fst (fst 'anl)) (Lsyl (bi1i klRowsAt) ,(snd (fst 'anl)))) ,(snd 'anl)) anr))))))))))))))
+		(theorem F lfrBinds ((q a g h b k set)) (str "lm_binds q a g h /\\ (" same-args ") -> lfrTied q b k h") '(Lsyl lfrBoundUse (anim1 lfrBoundAll)))
 	))
