@@ -55,10 +55,11 @@
 					(Cons (Cons 119 (Cons 114 (Cons 105 (Cons 116 (Cons 101 Nil))))) (Cons (Cons 114 (Cons 101 (Cons 97 (Cons 100 Nil))))
 					(Cons (Cons 102 (Cons 97 (Cons 105 (Cons 108 Nil)))) Nil))))))))
 			(define-fn (lz-two (a LDatum) (b LDatum)) LDatum `(ldPair ,a (ldPair ,b ldNil)))
-			# the constants that runtime.yair knows by their slots, with their parts: `(Ok ())` and `(Err io)`
+			# the constants that runtime.yair knows by their slots, with their parts: `(Ok ())`, `(Err io)`, `#t` and `#f`
 			(define-fn (lz-known) (List LConst)
 				(list-append (lz-datum (lz-two '(ldSym (Cons 79 (Cons 107 Nil))) 'ldNil))
-					(lz-datum (lz-two '(ldSym (Cons 69 (Cons 114 (Cons 114 Nil)))) '(ldSym (Cons 105 (Cons 111 Nil)))))))
+					(list-append (lz-datum (lz-two '(ldSym (Cons 69 (Cons 114 (Cons 114 Nil)))) '(ldSym (Cons 105 (Cons 111 Nil)))))
+						(list-append (lz-datum 'ldTrue) (lz-datum 'ldFalse)))))
 			# the names of the symbols, by their numbers
 			(define-fn (lz-symbols (cs (List LConst)) (ns (List (List Nat)))) (List (List Nat))
 				(match cs

@@ -25,8 +25,9 @@
 			(flat #"(lz_oneName Y /\ lz_oneNumber Y) /\ ((lz_isNamed Y ln_utf8 mz /\ lz_isNamed Y ln_pure u1) /\
 				((lz_isNamed Y ln_bind u2 /\ lz_isNamed Y ln_op (Tb1 u1)) /\ (lz_isNamed Y ln_write u4 /\
 					(lz_isNamed Y ln_read (Tb1 u2) /\ lz_isNamed Y ln_fail (Tb0 (Tb1 u1))))))"))
+		(def F lz_truthsOf ((L class)) wff #"pr u8 lp_true e. L /\ pr (Tb1 u4) lm_false e. L")
 		(def F lz_slotsOf ((L class)) wff
-			(flat #"(pr mz ln_ok e. L /\ pr u1 lm_nil e. L) /\ (pr (Tb1 u1) (lp_ok lm_nil) e. L /\ pr (Tb1 (Tb1 u1)) lp_errIo e. L)"))
+			(flat #"(pr mz ln_ok e. L /\ pr u1 lm_nil e. L) /\ (pr (Tb1 u1) (lp_ok lm_nil) e. L /\ (pr (Tb1 (Tb1 u1)) lp_errIo e. L /\ lz_truthsOf L))"))
 		(def F lz_linked ((Y C L class)) wff #"(lz_codesOf C /\ lz_numbered C) /\ (lz_namesOf Y /\ lz_slotsOf L)")
 		(def F lz_goes ((U I T P Y C L H M G K S class) (dummy g set)) wff #"A. g skr_run I T P (lz_sim U P Y C L) H M G K (pr S (pr g g))")
 		(def F lz_mayFail ((M S class) (dummy m n set)) wff #"A. m A. n (bytes_seq m n -> pr S (pr (lm_err m) mz) e. M)")
