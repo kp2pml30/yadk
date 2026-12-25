@@ -13,6 +13,7 @@
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
 		(only (frontend sx baseline proof blocks) number-text)
 		(only (backend baseline proof walk) le)
+		(only (backend baseline proof common) cells)
 		(prefix (only (backend baseline proof texts) F) backend/baseline/proof/texts:))
 	(export F)
 	(begin
@@ -146,8 +147,8 @@
 		(theorem F blo_modrmCell ((R class)) (str "abl_num R -> natv (bl_modrm sx_Z R " (lit-text 4) ") = pAdd u4 (pMul u8 (abl_lo R))")
 			(tr `(Lsyl abl_modrmV (iand ,(is 0) (iand Lid (La1i (ax_mp abl_numLit anr))))) `(sylc pAddEq ,(sxb-natv 0) ,same)
 				`(Lsyl blo_modrmSum (iand ,(tr `(Lsyl blo_loSmall ,(small-lo 4)) (sxb-natv 4)) abl_loNat))))
-		(theorem F blo_cellV ((Y class)) (str "sx_isNat Y -> natv (nat_add " (lit-text (expt 2 28)) " (nat_8 Y)) = pAdd " (number-text (expt 2 28)) " (pMul u8 (natv Y))")
-			(tr `(sylc sxa_addV ,(is (expt 2 28)) nat_8Ty) `(sylc pAddEq ,(sxb-natv (expt 2 28)) abs_ox8V)))
+		(theorem F blo_cellV ((Y class)) (str "sx_isNat Y -> natv (nat_add " (lit-text cells) " (nat_8 Y)) = pAdd " (number-text cells) " (pMul u8 (natv Y))")
+			(tr `(sylc sxa_addV ,(is cells) nat_8Ty) `(sylc pAddEq ,(sxb-natv cells) abs_ox8V)))
 		(theorem F blo_rawC ((C D J class)) "C = D -> ab_raw C J = ab_raw D J" (proof (by congr)))
 
 		# CONDS holds; LOWS, the words at O + I; then those K octets more are written
@@ -180,13 +181,13 @@
 		# R := cell Y and cell Y := R, by the opcode
 		(theorem F pub blo_doRC ((V M O I H E Op R Y J L T class))
 			(does-text "(bl_rc Op R Y J)" #"((sx_isNat Op /\ abl_num R) /\ sx_isNat Y)"
-				(low-text here 8 (nest "(pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pMul u4 (abl_hi R)))" "(natv Op)" "(pAdd u4 (pMul u8 (abl_lo R)))" (number-text 37) (str "(pAdd " (number-text (expt 2 28)) " (pMul u8 (natv Y)))"))) 8)
-			(let* ((nOp (on 'anl 'anr 'anl 'anl)) (num (on 'anl 'anr 'anl 'anr)) (nY (on 'anl 'anr 'anr)) (start `(Lsyl blo_start ,to)) (cell `(sylc nat_addTy ,(is (expt 2 28)) (Lsyl nat_8Ty ,nY)))
+				(low-text here 8 (nest "(pAdd (Tb0 (Tb0 (Tb0 (Tb1 u4)))) (pMul u4 (abl_hi R)))" "(natv Op)" "(pAdd u4 (pMul u8 (abl_lo R)))" (number-text 37) (str "(pAdd " (number-text cells) " (pMul u8 (natv Y)))"))) 8)
+			(let* ((nOp (on 'anl 'anr 'anl 'anl)) (num (on 'anl 'anr 'anl 'anr)) (nY (on 'anl 'anr 'anr)) (start `(Lsyl blo_start ,to)) (cell `(sylc nat_addTy ,(is cells) (Lsyl nat_8Ty ,nY)))
 					(times (λ (k p) `(sylc pMulNat ,(n k) ,p)))
 					(end (spell (fst start) (tail-of 'anr 8) 8
 						(list (cons `(sylc pAddNat ,(n 72) ,(times 4 `(Lsyl abl_hiNat ,num))) `(Lsyl blo_rexR ,num)) (cons (nat-of nOp) same)
 							(cons `(sylc pAddNat ,(n 4) ,(times 8 `(Lsyl abl_loNat ,num))) `(Lsyl blo_modrmCell ,num)) (lits 37))
-						`(sylc pAddNat ,(n (expt 2 28)) ,(times 8 (nat-of nY))))))
+						`(sylc pAddNat ,(n cells) ,(times 8 (nat-of nY))))))
 				(moved (fst (quad `(Lsyl blo_ended (iand ,(car end) ,(snd start))) cell `(mpbid ,(congr 'congr_blo_tail same same same `(Lsyl Teqcom (Lsyl blo_cellV ,nY))) ,(cdr end)) 4)) `(Lsyl blo_past4 ,nI))))
 
 		# the operation G with a number of 4 octets

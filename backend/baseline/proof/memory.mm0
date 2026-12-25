@@ -1,9 +1,6 @@
 import "counted.mm0";
 import "blocks.mm0";
 import "../../collector/proof/sizes.mm0";
---| The addresses in the ELF: the first cell, and the first octet behind the code
-def blm_cells: class = $ blc_cells $;
-def blm_codeEnd: class = $ blc_cells $;
 theorem blm_addSet (A B: class): $ xSet (pAdd A B) $;
 --| `A` if that is a set
 def blm_set (A: class): class = $ ws_if (xSet A) A mz $;

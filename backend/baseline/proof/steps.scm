@@ -143,7 +143,7 @@
 		(define (int-op bits form) `(Lsyl abp_opInt (iand (iand ,same ,bits) ,form)))
 		(define bits-nat '(Lsyl anl anr))
 		(theorem F blm_funTrunc ((k a set)) "T. -> abp_ybFunOp (yb_trunc k a)"
-			(named (dis 9 17 (put-names '() `((c ,V) (d ,V)) (λ (lf eq) (lf '(= (yb_trunc k a) (yb_trunc c d)) same))))))
+			(named (dis 9 28 (put-names '() `((c ,V) (d ,V)) (λ (lf eq) (lf '(= (yb_trunc k a) (yb_trunc c d)) same))))))
 		(theorem F blm_doesTrunc1 ((P L G M class) (a k w x z set))
 			#"yb_at G a (yb_bv w) x -> (~ paLT w k /\ paRem x (pow2 k) z) /\ yb_bits k z -> obl_does P L (yb_trunc k a) G M (yb_bv k) z"
 			(does 'blm_funTrunc (int-op 'anrr '(orrd (Lsyl abp_int1Trunc (iand anl anrl)))) `(Lsyl ,bits-nat anrr)))

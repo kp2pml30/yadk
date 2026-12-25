@@ -18,10 +18,6 @@
 		(import-unit F backend/collector/proof/sizes:F)
 		(define str string-append)
 
-		# --The addresses in the ELF: the first cell, and the first octet behind the code. No other file of the proof names them
-		(def F blm_cells () class "blc_cells")
-		(def F blm_codeEnd () class "blc_cells")
-
 		# --Sets
 		# a sum is a set, as in model/wasm/extended/sound/calls.scm
 		(theorem F blm_setC ((A B class)) #"A = B -> (xSet A <-> xSet B)" (proof (by congr)))
@@ -132,7 +128,7 @@
 		(theorem F pub blm_blockWord ((P L B K class) (hB "xSet B") (hK "xSet K")) #"yb_layout P L /\ pr B K e. P -> pr B (blm_word L B) e. L /\ yb_bits u40 (blm_word L B)"
 			(of-names '((b hB) (v hK)) '(imp (and (yb_layout P L) (wcel (pr b v) P)) (and (wcel (pr b (blm_word L b)) L) (yb_bits (u40) (blm_word L b)))) '(!! blm_wordAt b v w z c)))
 		(theorem F blm_funAddr ((a set)) "T. -> abp_ybFunOp (yb_addr a)"
-			(named (dis 1 17 (put-names '() `((c ,V)) (λ (lf eq) (lf '(= (yb_addr a) (yb_addr c)) same))))))
+			(named (dis 1 28 (put-names '() `((c ,V)) (λ (lf eq) (lf '(= (yb_addr a) (yb_addr c)) same))))))
 		(theorem F pub blm_doesAddr ((P L G M B S K class) (hB "xSet B") (hS "xSet S") (hK "xSet K"))
 			#"yb_layout P L /\ pr B (pr S K) e. P -> obl_does P L (yb_addr B) G M (yb_code S) (blm_word L B)"
 			(let ((word '(blm_blockWord hB (xSetP hS hK))))
