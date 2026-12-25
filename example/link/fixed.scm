@@ -269,7 +269,7 @@
 					(ax_mp (Lsyl maInNone anl) inot))))))
 		(theorem F fxOwnEvents () #"yl_ownEvents (nv_Q fx_c) fx_R mz mz"
 			(named `(!! ax_gen e ,(uses '(y) '(Lsyl (!! fxEvent y c x v) Lid)
-				`(Lmpd (exp ,(split 'anr `(Lsyl (maSys ,(num 17) ,(ne 17 0) ,(ne 17 1) ,(ne 17 60)) (iand ,(snd (up 2)) anr)) '(Lsyl (!! laNoEvent c x v) anr))) (La1i inot))))))
+				`(Lmpd (exp ,(split 'anr `(Lsyl (maSys ,(num 17) ,(ne 17 0) ,(ne 17 1) ,(ne 17 3) ,(ne 17 5) ,(ne 17 60)) (iand ,(snd (up 2)) anr)) '(Lsyl (!! laNoEvent c x v) anr))) (La1i inot))))))
 		(theorem F pub fx_links () #"yl_links fc_prog fx_prog fx_N mz (nv_Q fx_c) fx_R mz mz mz mz mz"
 			(named '(iani (iani (iani fcFits (!! ax_gen b (!! ax_gen s (!! ax_gen k fcRow)))) (iani maApart (iani fxOwn maOwn0))) (iani fxOwnEvents fxDoes))))
 		(theorem F pub fc_safe () (str "yl_safe (yl_start fc_prog fx_N) " TC) (named '(!! lk_safe s fcStart)))

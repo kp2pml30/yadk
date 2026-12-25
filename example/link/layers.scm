@@ -160,9 +160,10 @@
 				'(b d s r c)))
 		(theorem F laApart () #"yl_apart (nv_N u2 la_c) (nv_N u1 os_c)" (named `(mt (!! laNoRow b d s r c) ,(ne 1 0))))
 		# An event of the interface K is none of the system
-		(theorem F laSys ((e set) (D class) (Q wff) (hD #"xSet D") (n0 #"~ D = mz") (n1 #"~ D = u1") (n60 #"~ D = Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))")) #"e = pr D mz /\ (e = mz \/ yl_sys e) -> Q"
-			(named (wits `((y ,Z)) `(Lsyl (maSys hD n0 n1 n60) (iand (mEqTrd ,(fst (up 1)) (Lsyl xEq2 (opsSym anr))) ,(snd (up 1)))))))
-		(define (sys k p) `(Lsyl (laSys ,(num k) ,(ne k 0) ,(ne k 1) ,(ne k 60)) ,p))
+		(theorem F laSys ((e set) (D class) (Q wff) (hD #"xSet D") (n0 #"~ D = mz") (n1 #"~ D = u1") (n3 #"~ D = Tb1 u1") (n5 #"~ D = Tb1 u2")
+				(n60 #"~ D = Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))")) #"e = pr D mz /\ (e = mz \/ yl_sys e) -> Q"
+			(named (wits `((y ,Z)) `(Lsyl (maSys hD n0 n1 n3 n5 n60) (iand (mEqTrd ,(fst (up 1)) (Lsyl xEq2 (opsSym anr))) ,(snd (up 1)))))))
+		(define (sys k p) `(Lsyl (laSys ,(num k) ,@(map (λ (tag) (ne k tag)) '(0 1 3 5 60))) ,p))
 		(define (own-events k set other)
 			(named `(!! ax_gen e (Lmpd (exp ,(split 'anr (sys k `(iand (Lsyl (!! nvEvent c x v ,set) ,(up 2)) anr)) other)) (La1i inot)))))
 		(theorem F laOwnEvents () #"yl_ownEvents (nv_Q la_c) mz (nv_Q os_c) mz"

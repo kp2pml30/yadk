@@ -1,0 +1,9 @@
+import "collectedwasm.mm0";
+import "loweredfd.mm0";
+import "../../../backend/wasm/proof/correct.mm0";
+--| The compiler of the Lisp to WASM files, with the collector
+def lcc_wasmCollected: class = $ lcc_compiler lcc_lowerWasip1 lcc_collectedWasm $;
+--| It is correct if the backend is
+theorem lcc_wasmCollectedBy: $ lcc_wasmLow -> lm_wasmCorrect lcc_wasmCollected $;
+--| It is correct. The host may refuse any call, and a run may end in silence at any time: `lm_wasmCorrect` allows both
+theorem lm_wasmCollectedCorrect: $ lm_wasmCorrect lcc_wasmCollected $;

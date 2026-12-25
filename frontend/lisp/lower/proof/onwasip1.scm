@@ -22,9 +22,13 @@
 		(define (every names body) (foldr (λ (x p) `(!! iald ,x ,p)) body names))
 		(define (exs names p) (foldr (λ (x p) `(!! exeqd ,x ,p)) p names))
 		(define (inj a b c d p) `(xInjD ,a ,b ,c ,d ,p))
+		# P is a disjunction, and both sides take names
+		(define (split-exs p names1 l names2 r) (el2 p (case-ex names1 l) (case-ex names2 r)))
+		(define (absurd p not-p) `(sylc absurdr ,p ,not-p))
 
 		# -- What 1 write may do
-		(def F lz_wasip1Wrote ((F B N R E class) (dummy s set)) wff #"wasip1_error R /\ E = mz \/ E. s (wp1_event u1 F B N s E /\ wasip1_reply N s R)")
+		(define (wrote e) (str "E. " e " (wasip1_error R " e #" /\ E = w32_refusedEvent u1 F " e #") \/ E. s E. l (wp1_event u1 F B N s l /\ wasip1_reply s l R E)"))
+		(def F lz_wasip1Wrote ((F B N R E class) (dummy s l e set)) wff (wrote "e"))
 		(define (row x) (str "E. f E. b E. n E. r E. e (" x #" = pr (pr f (pr b n)) (pr r e) /\ lz_wasip1Wrote f b n r e)"))
 		(def F lz_wasip1Writes ((dummy x f b n r e set)) class (str "{x | " (row "x") "}"))
 		(theorem F lzvIn ((y set) (bound x f b n r e set)) (str "y ec. lz_wasip1Writes <-> " (row "y"))
@@ -57,61 +61,98 @@
 
 		# -- Errors and events
 		(theorem F lzvErrnoLt ((E class)) #"pNat E /\ ~ paLT (pAdd u40 (pAdd u8 u4)) E -> paLT E u1000" (proof (by lia :cert ((0 1)))))
-		(theorem F lzvError ((R class) (bound e set)) #"wasip1_error R -> linux_amd64_error R"
-			(named `(iand anl ,(map-ex '(e) 'anr
-				(let ((nat (pth 'anr 'anl 'anl 'anl 'anr 'anl)))
-					`(iand (iand (iand (Lsyl lit_fin ,nat) (Lsyl lzvErrnoLt (iand ,nat ,(pth 'anr 'anl 'anr)))) ,(pth 'anr 'anl 'anl 'anr)) ,(snd 'anr)))))))
-		(theorem F lz_wasip1Error ((R class)) #"wasip1_error R -> linux_amd64_error R" '(!! lzvError e))
-		(theorem F lzvEventW ((F W N S E class)) #"wp1_event u1 F W N S E -> E = linux_amd64_writeEvent F W S /\ (linux_amd64_count N S \/ linux_amd64_error S)"
-			`(iand (Lmpd anr (eord (exp (sylc absurdr ,(fst 'anr) (La1i ,(ne 1 0)))) (exp ,(snd 'anr)))) ,(pth 'anl 'anr)))
-		(theorem F lzvEventR ((F W N S E class))
-			#"wp1_event mz F W N S E -> linux_amd64_count N S /\ E = linux_amd64_readEvent F N S (bytes_slice W mz S) \/ linux_amd64_error S /\ E = linux_amd64_readEvent F N S mz"
-			`(Lmpd anr (eord (exp ,(snd 'anr)) (exp (sylc absurdr ,(fst 'anr) (La1i ,(ne 0 1)))))))
+		(define errno (pth 'anr 'anl))
+		(define errno-nat (pth errno 'anl 'anl 'anr 'anl))
+		(theorem F lzvError ((R X class) (bound e set)) #"wasip1_error R X -> linux_amd64_error R"
+			(named `(!! opsUseNat e ,errno-nat
+				(Lmpd (mpbird (Lsyl lzfErrorC anrr) anl)
+					(exp (iand ,(fst 'anr) ,(let ((of (λ (p) `(Lsyl ,p anr))))
+						(ex '(e) `(iand (iand (iand (Lsyl lit_fin ,(of errno-nat)) (Lsyl lzvErrnoLt (iand ,(of errno-nat) ,(of (snd errno))))) ,(of (pth errno 'anl 'anr))) ,(of (pth 'anr 'anr)))))))))))
+		(theorem F lz_wasip1Error ((R X class)) #"wasip1_error R X -> linux_amd64_error R" '(!! lzvError e))
+		(theorem F lzvEventW ((F W N S L class)) #"wp1_event u1 F W N S L -> linux_amd64_count N S /\ L = linux_amd64_writeEvent F W S"
+			`(iand ,(pth 'anl 'anr) (Lmpd anr (eord (exp ,(absurd (fst 'anr) `(La1i ,(ne 1 0)))) (exp ,(snd 'anr))))))
+		(theorem F lzvEventR ((F W N S L class)) #"wp1_event mz F W N S L -> linux_amd64_count N S /\ L = linux_amd64_readEvent F N S (bytes_slice W mz S)"
+			`(iand ,(pth 'anl 'anr) (Lmpd anr (eord (exp ,(snd 'anr)) (exp ,(absurd (fst 'anr) `(La1i ,(ne 0 1))))))))
+		(theorem F lzvReplyE ((S L R E class) (bound c set)) #"wasip1_reply S L R E -> R = S /\ E = L \/ E. c (wasip1_error R c /\ E = w32_failedEvent L c)" 'Lid)
+		(theorem F lzvFailedC ((L M X class)) #"L = M -> w32_failedEvent L X = w32_failedEvent M X" (proof (by congr)))
+		# not silence, by the event P, whose first number is K
+		(define (event-ne k p) `(mpbird (noteqd (Lsyl Teqeq1 ,p)) (La1i (xPairNe ,(num k)))))
+		(define after #"(E = mz /\ H = G \/ ~ E = mz /\ H = pr E G)")
+		# H is the history behind the event E, which is X
+		(define (behind h x) `(mEqTrd ,h (Lsyl xEq1 ,x)))
 
 		# -- The outcomes of a write
 		(define few #"(pNat n /\ ~ paLT u10000 n)")
 		(theorem F lzvOver ((X wff) (n r set)) (str few #" /\ linux_amd64_error r -> pNat r /\ (io_moved n r /\ X \/ ~ io_moved n r /\ (r = mz \/ paLT n r))")
 			`(iand (Lsyl sklErrNat anr) (orrd (iand
-				(Lsyl inot (exp (sylc absurdr ,(pth 'anl 'anr) ,(snd 'anr))))
+				(Lsyl inot (exp ,(absurd (pth 'anl 'anr) (snd 'anr))))
 				(orrd (Lsyl sklErrLt (iand (Lsyl lzFewer anl) anr)))))))
-		(theorem F lzvCountC ((n s r set)) #"r = s -> (linux_amd64_count n r <-> linux_amd64_count n s)" (proof (by congr)))
-		(theorem F lzvWriteC ((F B class) (s r set)) #"r = s -> linux_amd64_writeEvent F B r = linux_amd64_writeEvent F B s" (proof (by congr)))
-		(theorem F lzvWroteE ((F B N R E class) (bound s set))
-			#"lz_wasip1Wrote F B N R E -> wasip1_error R /\ E = mz \/ E. s (wp1_event u1 F B N s E /\ wasip1_reply N s R)" 'Lid)
-		(theorem F lzvRest ((f b n r e set) (bound s set))
+		(theorem F lzvCountC ((N S R class)) #"R = S -> (linux_amd64_count N R <-> linux_amd64_count N S)" (proof (by congr)))
+		(theorem F lzvWriteC ((F B S R class)) #"R = S -> linux_amd64_writeEvent F B R = linux_amd64_writeEvent F B S" (proof (by congr)))
+		(theorem F lzvWroteE ((F B N R E class) (bound s l c set)) (str "lz_wasip1Wrote F B N R E -> " (wrote "c")) 'Lid)
+		# the write of an event in the last fact but D, and of its count
+		(define (wrote-is k d) (snd `(Lsyl lzvEventW ,(fst (at k d)))))
+		(define (wrote-count k d) (fst `(Lsyl lzvEventW ,(fst (at k d)))))
+		# the event of the write whose count is told by the fact I of K, behind that of the write
+		(define (told-event k i) `(mEqTrd (mEqTrd ,(snd (at k i)) ,(wrote-is k (- i 1))) (opsSym (Lsyl lzvWriteC ,(fst (at k i))))))
+		(define (told-count k i) `(mpbird (Lsyl lzvCountC ,(fst (at k i))) ,(wrote-count k (- i 1))))
+		(theorem F lzvRest ((f b n r e set) (bound s l c set))
 			(str few #" /\ lz_wasip1Wrote f b n r e -> pNat r /\ (io_moved n r /\ e = linux_amd64_writeEvent f b r \/ ~ io_moved n r /\ (r = mz \/ paLT n r))")
-			(let ((over (λ (p) `(Lsyl lzvOver (iand ,(fst (up 1)) (Lsyl lz_wasip1Error ,p))))))
-				(split-ex '(Lsyl (!! lzvWroteE s) anr) (over (fst 'anr)) '(s)
-					(split (pth 'anr 'anr)
-						`(Lsyl lzLinuxRest (iand ,(fst (up 2)) (iand
-							(mEqTrd (Lsyl anl (Lsyl lzvEventW ,(fst (at 2 1)))) (opsSym (Lsyl lzvWriteC ,(snd 'anr))))
-							(orld (mpbird (Lsyl lzvCountC ,(snd 'anr)) ,(fst 'anr))))))
-						`(Lsyl lzvOver (iand ,(fst (up 2)) (Lsyl lz_wasip1Error anr)))))))
+			(let ((over (λ (k) `(Lsyl lzvOver (iand ,(fst (up k)) (Lsyl lz_wasip1Error ,(fst 'anr)))))))
+				(split-exs '(Lsyl (!! lzvWroteE s l c) anr) '(c) (over 1) '(s l)
+					(el2 `(Lsyl (!! lzvReplyE c) ,(snd 'anr))
+						`(exp (Lsyl lzLinuxRest (iand ,(fst (up 2)) (iand ,(told-event 2 2) (orld ,(told-count 2 2))))))
+						(case-ex '(c) (over 2))))))
 		(theorem F lzvWroteBC ((F C N R E class) (b set)) #"b = C -> (lz_wasip1Wrote F b N R E <-> lz_wasip1Wrote F C N R E)" (proof (by congr)))
-		(theorem F lzvWroteOf ((M F A N R E class)) #"wasip1_writeRel M F A N R E -> lz_wasip1Wrote F (bytes_slice M A N) N R E" (with-dummies (d1) 'anr))
-		(theorem F lzvReadable ((M F A N R E class)) #"wasip1_writeRel M F A N R E -> mem_raw_readable M A N" (with-dummies (d1) (snd 'anl)))
-		(theorem F lzvOutcome ((f m a n r e set) (bound b s set))
+		(theorem F lzvWroteOf ((M F A N R E class)) #"wasip1_writeRel M F A N R E -> lz_wasip1Wrote F (bytes_slice M A N) N R E" (named 'anr))
+		(theorem F lzvReadable ((M F A N R E class)) #"wasip1_writeRel M F A N R E -> mem_raw_readable M A N" (named (snd 'anl)))
+		(theorem F lzvOutcome ((f m a n r e set) (bound b s l c set))
 			(str few #" /\ wasip1_writeRel m f a n r e -> lz_outcome lz_wasip1Writes f (bytes_slice m a n) n r e")
 			`(!! opsUse b (Lsyl abp_scSliceSet (Lsyl lzvReadable anr))
 				(mpbid (Lsyl lzOutcomeC anr)
 					,(note '(mpbird (Lsyl lzvWroteBC anr) (Lsyl lzvWroteOf (Lsyl anr anl)))
-						`(iand (Lsyl (bi2i (lz_wasip1WritesAt ,V)) anr) (Lsyl (!! lzvRest s) (iand ,(fst (up 2)) anr)))))))
+						`(iand (Lsyl (bi2i (lz_wasip1WritesAt ,V)) anr) (Lsyl (!! lzvRest s l c) (iand ,(fst (up 2)) anr)))))))
 
 		# -- The writes that fail
-		(theorem F lzvFailsI ((F S T G H class) (bound b n r set))
-			#"(lk_next S T b n /\ (linux_amd64_count n r \/ linux_amd64_error r)) /\ H = pr (linux_amd64_writeEvent F b r) G -> lw_fails F S T G H"
-			`(orrd ,(ex '(b n r) 'Lid)))
-		(theorem F lzvNoWrite ((F S T G H class)) #"H = G -> lw_fails F S T G H" (named '(orld Lid)))
-		(theorem F lzvNoRead ((G H class)) #"H = G -> lw_readFails G H" (named '(orld Lid)))
-		(theorem F lzvFailsAt ((F S T class) (g h set) (bound b n r e s set) (hF #"xSet F")) #"lz_failsBy lz_wasip1Writes F S T g h -> lw_fails F S T g h"
+		# their events, as definitions, so that a goal or a context binds none of the names that are taken out of it
+		(define lost-write #"E. s (linux_amd64_count N s /\ E = w32_failedEvent (linux_amd64_writeEvent F B s) C)")
+		(define bad-write #"E = linux_amd64_writeEvent F B mz \/ E. c (wp1_errno c /\ (E = w32_refusedEvent u1 F c \/ lzvWriteLost F B N c E))")
+		(def F local lzvWriteLost ((F B N C E class) (dummy s set)) wff lost-write)
+		(theorem F lzvWriteLostE ((F B N C E class) (bound s set)) (str "lzvWriteLost F B N C E -> " lost-write) 'Lid)
+		(def F local lzvWriteBad ((F B N E class) (dummy c set)) wff bad-write)
+		(theorem F lzvWriteBadE ((F B N E class) (bound c set)) (str "lzvWriteBad F B N E -> " bad-write) 'Lid)
+		(theorem F lzvWriteNone ((F B N E class)) #"E = linux_amd64_writeEvent F B mz -> lzvWriteBad F B N E" (named '(orld Lid)))
+		(theorem F lzvWriteRefused ((F B N E class) (bound c set)) #"wp1_errno c /\ E = w32_refusedEvent u1 F c -> lzvWriteBad F B N E"
+			`(orrd ,(ex '(c) '(iand anl (orld anr)))))
+		(theorem F lzvWriteErred ((F B N E class) (bound c s set))
+			#"wp1_errno c /\ (linux_amd64_count N s /\ E = w32_failedEvent (linux_amd64_writeEvent F B s) c) -> lzvWriteBad F B N E"
+			`(orrd ,(ex '(c) `(iand anl (orrd ,(ex '(s) 'anr))))))
+		(theorem F lzvWriteBadNe ((F B N E class) (bound c s set)) #"lzvWriteBad F B N E -> ~ E = mz"
+			(el2 '(!! lzvWriteBadE c) `(exp ,(event-ne 1 'anr))
+				(case-ex '(c) (split (snd 'anr) (event-ne 3 'anr) (uses '(s) '(Lsyl (!! lzvWriteLostE s) anr) (event-ne 5 (snd 'anr)))))))
+		(theorem F lzvWriteBadOf ((F class) (b n r e set) (bound s l c set) (hF #"xSet F"))
+			#"lz_outcome lz_wasip1Writes F b n r e /\ ~ io_moved n r -> lzvWriteBad F b n e"
+			(note (split (pth 'anl 'anr 'anr) (absurd (fst 'anr) (snd (up 1))) (snd 'anr))
+				(split-exs `(Lsyl (!! lzvWroteE s l c) (Lsyl (bi1i (lz_wasip1WritesAt hF)) ,(pth (up 1) 'anl 'anl)))
+					'(c) `(Lsyl (!! lzvWriteRefused c) (iand (Lsyl ,errno ,(fst 'anr)) ,(snd 'anr)))
+					'(s l) (el2 `(Lsyl (!! lzvReplyE c) ,(snd 'anr))
+						`(exp ,(split (at 3 1)
+							`(Lsyl lzvWriteNone (mEqTrd ,(told-event 4 3) (Lsyl lzvWriteC anr))) (absurd 'anr (snd (told-count 4 3)))))
+						(case-ex '(c) `(Lsyl (!! lzvWriteErred c s) (iand (Lsyl ,errno ,(fst 'anr))
+							(iand ,(wrote-count 3 2) (mEqTrd ,(snd 'anr) (Lsyl lzvFailedC ,(wrote-is 3 2)))))))))))
+		(theorem F lzvFailsI ((F S T G H E class) (bound b n c s set)) #"(lk_next S T b n /\ lzvWriteBad F b n E) /\ H = pr E G -> lw_fails F S T G H"
+			(let*
+				((leaf (λ (k p) (ex '(b n) `(iand ,(pth (up k) 'anl 'anl) ,p))))
+					(erred (λ (k p) (leaf k `(orrd ,(ex '(c) `(iand ,(fst (at k 1)) ,p)))))) (is (λ (k x) (behind (snd (up k)) x))))
+				(named (el2 `(Lsyl (!! lzvWriteBadE c) ,(pth 'anl 'anr)) `(exp ,(leaf 1 `(orld ,(is 1 'anr))))
+					(case-ex '(c) (split (snd 'anr) (erred 2 `(orld ,(is 2 'anr)))
+						(uses '(s) '(Lsyl (!! lzvWriteLostE s) anr) (erred 3 `(orrd ,(ex '(s) `(iand ,(fst 'anr) ,(is 3 (snd 'anr)))))))))))))
+		(theorem F lzvFailsAt ((F S T class) (g h set) (bound b n r e s l c set) (hF #"xSet F")) #"lz_failsBy lz_wasip1Writes F S T g h -> lw_fails F S T g h"
 			(uses '(b n r e) 'Lid
-				(split (snd 'anr) `(Lsyl lzvNoWrite ,(snd 'anr))
-					(split-ex `(Lsyl (!! lzvWroteE s) (Lsyl (bi1i (lz_wasip1WritesAt hF)) ,(pth (at 2 1) 'anl 'anr 'anl 'anl)))
-						`(sylc absurdr ,(snd 'anr) ,(fst (at 2 1)))
-						'(s)
-						(note `(Lsyl lzvEventW ,(fst 'anr))
-							`(Lsyl (!! lzvFailsI b n s) (iand (iand ,(pth (at 4 1) 'anl 'anl) ,(snd 'anr)) (mEqTrd ,(snd (at 4 2)) (Lsyl xEq1 ,(fst 'anr))))))))))
-		(theorem F pub lz_wasip1Fails ((F S T class) (g h set) (hF #"xSet F")) #"lz_failsBy lz_wasip1Writes F S T g h -> lw_fails F S T g h" '(!! lzvFailsAt b n r e s hF))
+				(note `(Lsyl (!! lzvWriteBadOf s l c hF) ,(pth 'anr 'anl 'anr))
+					(split (snd (at 2 1)) (absurd (fst 'anr) `(Lsyl (!! lzvWriteBadNe c s) ,(at 3 2)))
+						`(Lsyl (!! lzvFailsI b n c s) (iand (iand ,(pth (at 3 1) 'anl 'anl) ,(at 3 2)) ,(snd 'anr)))))))
+		(theorem F pub lz_wasip1Fails ((F S T class) (g h set) (hF #"xSet F")) #"lz_failsBy lz_wasip1Writes F S T g h -> lw_fails F S T g h" '(!! lzvFailsAt b n r e s l c hF))
 		(theorem F lzvTellsAt ((S class) (g h set) (bound t i set)) #"lz_tellsBy lz_wasip1Writes S g h -> lw_tells S g h"
 			(map-ex '(t i) 'Lid `(iand ,(fst 'anr) (Lmpd ,(snd 'anr) (orim2d (exp (Lsyl (lz_wasip1Fails ,(num 2)) anr)))))))
 		(theorem F pub lz_wasip1Tells ((S class) (g h set)) #"lz_tellsBy lz_wasip1Writes S g h -> lw_tells S g h" '(!! lzvTellsAt t i))
@@ -122,7 +163,7 @@
 		(define few-bits '(Lsyl lzfBits (iand anl lzvFewLt)))
 		(define file-bits '(Lsyl lzfBits (iand anl lzvFileLt)))
 		(define write "(wasip1_write u1 u2 (Tb1 u1))")
-		(theorem F lzvDoes ((P class) (h m g f a n set) (bound v i q e r b s set))
+		(theorem F lzvDoes ((P class) (h m g f a n set) (bound v i q e r b s l c set))
 			(str "T. -> lz_writeDoes " write " lz_wasip1Writes P h m g f a n")
 			(let ((known (λ (p) `(iand (La1i (iani ,V ,V)) (iand ,(pth p 'anl)
 						(iand (iand (Lsyl ,file-bits ,(pth p 'anr 'anl 'anl)) ,(pth p 'anr 'anl 'anr)) (iand (Lsyl ,few-bits ,(pth p 'anr 'anr 'anl)) ,(pth p 'anr 'anr 'anr))))))))
@@ -130,11 +171,11 @@
 					,(every '(v i q e) `(exp
 						,(map-ex '(r) `(Lsyl (!! lz_fdWriteOnly v i q e r) (iand ,(known '(Lsyl anr anl)) anr))
 							`(iand (iand ,(fst 'anr) ,(pth 'anr 'anr 'anr))
-								(Lsyl (!! lzvOutcome b s) (iand ,(pth (at 3 1) 'anr 'anr 'anl) ,(pth 'anr 'anr 'anl)))))))))))
-		(theorem F lzvOp ((P class) (bound h m g f a n v i q e r b s set)) (str "T. -> lz_writeOp " write " lz_wasip1Writes P")
-			(every '(h m g f a n) '(!! lzvDoes v i q e r b s)))
+								(Lsyl (!! lzvOutcome b s l c) (iand ,(pth (at 3 1) 'anr 'anr 'anl) ,(pth 'anr 'anr 'anl)))))))))))
+		(theorem F lzvOp ((P class) (bound h m g f a n v i q e r b s l c set)) (str "T. -> lz_writeOp " write " lz_wasip1Writes P")
+			(every '(h m g f a n) '(!! lzvDoes v i q e r b s l c)))
 		(theorem F lzvIsPut ((P class)) (str "lz_hasWasip1 P -> lz_isPut " write " lz_wasip1Writes P")
-			'(iand anr (Lsyl (!! lzvOp h m g f a n v i q e r b s) (La1i tru))))
+			'(iand anr (Lsyl (!! lzvOp h m g f a n v i q e r b s l c) (La1i tru))))
 		(theorem F lzvPut ((P class) (bound o set)) #"lz_hasWasip1 P -> lz_canPut lz_wasip1Writes P"
 			(put-as 'o (pS (num 16) (num 1) (num 1) (num 2) (num 3)) '(mpbird (Lsyl lzIsPutC anr) (Lsyl lzvIsPut anl))))
 
@@ -145,10 +186,6 @@
 				(let ((eqs `(iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))))
 					`(mpbid (Lsyl skrElL ,(cong2 (at 3 1) (cong2 (at 3 2) (at 3 3)))) (Lsyl (bi2i lz_wasip1CallsAt) (mpbird (Lsyl lzvEventAll ,eqs) ,(up 3)))))))
 		(theorem F lzvHas ((F G H class) (hF #"xSet F") (hG #"xSet G") (hH #"xSet H")) #"lw_event F G H -> pr F (pr G H) e. lz_wasip1Calls" '(!! lzvHasAt e g h hF hG hH))
-		(theorem F lzvToo ((X class) (bound e g h set)) #"X e. lz_linuxCalls -> X e. lz_wasip1Calls"
-			(uses '(e g h) '(Lsyl (!! lzLinuxRowE e g h) lzLinuxOf)
-				`(mpbird (Lsyl skrElL ,(fst 'anr)) (Lsyl (bi2i lz_wasip1CallsAt) (Lsyl lz_eventToo ,(snd 'anr))))))
-		(theorem F lz_callsToo ((X class)) #"X e. lz_linuxCalls -> X e. lz_wasip1Calls" '(!! lzvToo e g h))
 		(theorem F lzvInFailed ((G H class)) #"lw_readFails G H -> lw_event lm_inFailed G H" (named `(orrd (iand ,refl Lid))))
 		(theorem F lzvFailedHas ((g h set)) #"lw_readFails g h -> pr lm_inFailed (pr g h) e. lz_wasip1Calls" `(Lsyl (lzvHas ,(pS (num 5) (num 0)) ,V ,V) lzvInFailed))
 		(theorem F lzvTellsC ((S T H class) (g k set)) #"S = T /\ k = H -> (lw_tells S g k <-> lw_tells T g H)" (proof (by congr)))
@@ -166,102 +203,145 @@
 			(wits `((e (xSetP ,(num 2) ,P2)))
 				`(mpbid (Lsyl lzvEventC1 anr) (Lsyl (!! lzvEventOut c t h) (iand (iand anr ,(fst 'anl))
 					(Lmpd ,(snd 'anl) (orim2d (exp (iand ,(fst 'anr) (Lsyl (lz_wasip1Fails ,(num 1)) ,(snd 'anr)))))))))))
+		(theorem F lzvOk ((g set)) #"T. -> lw_event lm_ok g (pr (linux_amd64_exitEvent mz) g)" (named (dis 0 6 `(iand ,refl ,refl))))
+		(theorem F lzvGaveUp ((t n g h set) (bound a b k set)) #"bytes_seq t n /\ lk_writes u2 t t g h -> lw_event lm_gaveUp g (pr (linux_amd64_exitEvent u2) h)"
+			(named (wits `((a ,V) (b ,V) (k ,V))
+				(dis 2 6 (ex '(a b k) `(iand
+					(iand ,refl (iand
+						(mpbird (Lsyl lzSeqC (iand ,(at 3 2) ,(at 3 1))) ,(fst (up 3)))
+						(mpbird (Lsyl lzvTellsC (iand ,(at 3 2) anr)) (Lsyl lz_wasip1Tells (Lsyl lz_tellsAll (iand (La1i ,V) ,(snd (up 3))))))))
+					(Lsyl xEq2 (opsSym anr))))))))
 
 		# -- The op of `get`
 		(define limits #"((pNat n /\ paLT mz n) /\ ~ paLT u10000 n)")
 		(define few-of '(iand (Lsyl anl anl) anr))
-		(theorem F lzvTookToo ((M A N R Q D class) (bound w g h set)) #"lz_tookIn lz_linuxCalls M A N R Q D -> lz_tookIn lz_wasip1Calls M A N R Q D"
-			(named `(iand anl (Lsyl (eori
-				(Lsyl orl (iand anl (Lsyl (!! eximi w (iand anl (iand ,(fst 'anr) (Lsyl (!! alimi g lz_callsToo) ,(snd 'anr))))) anr)))
-				(Lsyl orr (iand anl (iand ,(fst 'anr) (Lsyl (!! alimi g (!! alimi h (imim2i lz_callsToo))) ,(snd 'anr)))))) anr))))
-		# a read that the host refuses
-		(theorem F lzvTookNone ((m a n r q e set) (bound w g h set))
-			(str limits #" /\ (wasip1_error r /\ (q = m /\ e = mz)) -> lz_tookIn lz_wasip1Calls m a n r q e")
-			(with-dummies (d1) (let ((err `(Lsyl lz_wasip1Error ,(fst 'anr))))
-				`(iand (Lsyl sklErrNat ,err) (orrd (iand (Lsyl sklErrLt (iand (Lsyl lzFewer (Lsyl ,few-of anl)) ,err)) (iand (orld ,(pth 'anr 'anr 'anl))
-					,(every '(g h) `(exp (Lsyl lzvFailedHas (Lsyl lzvNoRead ,(split 'anr (snd 'anr) `(sylc absurdr ,(pth (up 2) 'anr 'anr 'anr) ,(fst 'anr))))))))))))))
-		# a read that failed after a call
-		(theorem F lzvReadC ((F N C class) (s d set)) #"d = C -> linux_amd64_readEvent F N s d = linux_amd64_readEvent F N s C" (proof (by congr)))
-		(theorem F lzvFailedEvent ((w n s e g h set) (bound d set))
-			#"((bytes_seq w n /\ paLT mz n) /\ wp1_event mz mz w n s e) /\ (e = mz /\ h = g \/ ~ e = mz /\ h = pr e g) -> lw_readFails g h"
+		(define (is-in m q s) (str #"((io_moved " m " " q #" /\ bytes_seq " s " " q #") \/ (paLT mz " m #" /\ (" q #" = mz /\ " s " = mz)))"))
+		(define (in-row d n r m q s)
+			(str #"((lm_in " d " = lm_in " s #" /\ pr (linux_amd64_readEvent mz " n " " r " " d ") G = pr (linux_amd64_readEvent mz " m " " q " " s #") G) /\ " (is-in m q s) ")"))
+		(theorem F lzvInI ((G E H class) (bound s m q set))
+			(str #"(E = lm_in s /\ H = pr (linux_amd64_readEvent mz m q s) G) /\ " (is-in "m" "q" "s") " -> lw_event E G H") (named (dis 4 6 (ex '(s m q) 'Lid))))
+		(theorem F lzvInC ((G class) (s m q d n r set)) (str #"s = d /\ (m = n /\ q = r) -> (" (in-row "d" "n" "r" "m" "q" "s") " <-> " (in-row "d" "n" "r" "n" "r" "d") ")") (proof (by congr)))
+		(theorem F lzvInEvent ((d g n r set) (bound s m q q1 q2 set))
+			#"(pNat n /\ paLT mz n) /\ (~ paLT u10000 n /\ (~ paLT n r /\ bytes_seq d r)) -> lw_event (lm_in d) g (pr (linux_amd64_readEvent mz n r d) g)"
+			(wits `((s ,V) (m ,V) (q ,V))
+				`(Lsyl (!! lzvInI s m q) (mpbird (Lsyl lzvInC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) (iand (iand ,refl ,refl) (Lsyl (!! lzInHow q1 q2) ,(up 3)))))))
+		(theorem F lzvEventC ((F G E class) (e set)) #"e = E -> (lw_event F G (pr e G) <-> lw_event F G (pr E G))" (proof (by congr)))
+		(theorem F lzvGot ((g n r e d set) (bound s m q q1 q2 set))
+			(str limits #" /\ (e = linux_amd64_readEvent mz n r d /\ (~ paLT n r /\ bytes_seq d r)) -> pr (lm_in d) (pr g (pr e g)) e. lz_wasip1Calls")
+			`(Lsyl (lzvHas (xSetP ,(num 3) ,V) ,V (xSetP ,V ,V)) (mpbird (Lsyl lzvEventC ,(fst 'anr))
+				(Lsyl (!! lzvInEvent s m q q1 q2) (iand ,(fst 'anl) (iand ,(snd 'anl) ,(snd 'anr)))))))
+		(define moved-text #"(bytes_seq w n /\ q = seq_write m a w n)")
+		# a read whose count the program is told
+		(theorem F lzvReadC ((F N D class) (r d set)) #"d = D -> linux_amd64_readEvent F N r d = linux_amd64_readEvent F N r D" (proof (by congr)))
+		(theorem F lzvToldC ((N W E class) (s r set))
+			#"r = s -> ((linux_amd64_count N r /\ E = linux_amd64_readEvent mz N r (bytes_slice W mz r)) <-> (linux_amd64_count N s /\ E = linux_amd64_readEvent mz N s (bytes_slice W mz s)))"
+			(proof (by congr)))
+		(theorem F lzvTookAll ((m a n r q e s l set) (bound w g d s1 m1 x1 x2 x3 set))
+			(str limits #" /\ (" moved-text #" /\ (wp1_event mz mz w n s l /\ (r = s /\ e = l))) -> lz_tookIn lz_wasip1Calls m a n r q e")
 			(let*
-				((is (λ (k) (snd (at k 1)))) (has (λ (k) (pth (up k) 'anl 'anl)))
-					(call (λ (got) `(Lsyl lz_readFailsBy (iand (iand ,(snd (has 3)) ,got) (mEqTrd ,(is 3) (Lsyl xEq1 (mEqTrd ,(snd (at 3 2)) (opsSym (Lsyl lzvReadC anr))))))))))
-				(split 'anr `(Lsyl lzvNoRead ,(snd 'anr))
-					(split `(Lsyl lzvEventR ,(pth (up 1) 'anl 'anr))
-						(let ((seq (λ (k) `(Lsyl skmTakeSeq (iand ,(fst (has k)) ,(fst (at k 2)))))))
-							`(!! opsUse d (Lsyl lzSet (Lsyl x_seqView ,(seq 2))) ,(call `(orld (iand ,(fst (at 3 2)) (mpbird (Lsyl xSeqC anr) ,(seq 3)))))))
-						`(!! opsUse d (La1i ,(num 0)) ,(call `(orrd (iand ,(fst (at 3 2)) anr))))))))
-		(define took-text (str "(" limits #" /\ ((bytes_seq w n /\ q = seq_write m a w n) /\ wp1_event mz mz w n s e)) /\ "))
-		(theorem F lzvTookMoved ((m a n r q e s set) (bound w g h d set)) (str took-text "wasip1_error r -> lz_tookIn lz_wasip1Calls m a n r q e")
-			(let ((err '(Lsyl lz_wasip1Error anr)))
-				`(iand (Lsyl sklErrNat ,err) (orrd (iand (Lsyl sklErrLt (iand (Lsyl lzFewer (Lsyl ,few-of ,(pth 'anl 'anl))) ,err))
-					(iand (orrd (Lsyl (!! iex w) ,(pth 'anl 'anr 'anl)))
-						,(every '(g h) `(exp (Lsyl lzvFailedHas (Lsyl (!! lzvFailedEvent d)
-							(iand (iand (iand ,(pth 'anl 'anl 'anr 'anl 'anl) ,(pth 'anl 'anl 'anl 'anl 'anr)) ,(pth 'anl 'anl 'anr 'anr)) anr)))))))))))
-		# a read whose count the program is told, as on Linux
-		(theorem F lzvReadRC ((F N D class) (s r set)) #"r = s -> linux_amd64_readEvent F N r D = linux_amd64_readEvent F N s D" (proof (by congr)))
-		(theorem F lzvErrorC ((s r set)) #"r = s -> (linux_amd64_error r <-> linux_amd64_error s)" (proof (by congr)))
-		(theorem F lzvCutC ((W class) (s r set)) #"r = s -> bytes_slice W mz r = bytes_slice W mz s" (proof (by congr)))
-		(theorem F lzvLinuxRead ((M F A N R Q E class) (bound w d set))
-			#"mem_raw_writable M A N /\ ((bytes_seq w N /\ Q = seq_write M A w N) /\ (E = linux_amd64_readEvent F N R d /\ (linux_amd64_count N R /\ d = bytes_slice w mz R \/ linux_amd64_error R /\ d = bytes_empty))) -> linux_amd64_readRel M F A N R Q E"
-			`(iand anl ,(ex '(w d) 'anr)))
-		(theorem F lzvSame ((m a n r q e s set) (bound w d set))
-			#"(mem_raw_writable m a n /\ ((bytes_seq w n /\ q = seq_write m a w n) /\ wp1_event mz mz w n s e)) /\ (linux_amd64_count n s /\ r = s) -> linux_amd64_readRel m mz a n r q e"
+				((event (pth 'anr 'anr 'anl)) (told (pth 'anr 'anr 'anr)) (took (λ (k) (pth (up k) 'anr 'anl))))
+				(named (note `(mpbird (Lsyl lzvToldC ,(fst told)) (iand ,(fst `(Lsyl lzvEventR ,event)) (mEqTrd ,(snd told) ,(snd `(Lsyl lzvEventR ,event)))))
+					(let ((got (λ (k) `(Lsyl skmTakeSeq (iand ,(fst (took k)) ,(fst (at k 1)))))))
+						`(iand ,(pth 'anr 'anl 'anl) (orld (iand ,(pth 'anr 'anl 'anr) (Lsyl (!! iex w) (iand ,(took 1) (iand ,(event-ne 0 (snd 'anr))
+							(!! iald g (!! opsUse d (Lsyl lzSet (Lsyl x_seqView ,(got 1)))
+								(mpbid (Lsyl skrElL (Lsyl xEq1 (Lsyl xEq2 anr)))
+									(Lsyl (!! lzvGot s1 m1 x1 x2 x3) (iand ,(fst (up 2))
+										(iand (mEqTrd ,(snd (at 2 1)) (opsSym (Lsyl lzvReadC anr)))
+											(iand ,(pth (at 2 1) 'anl 'anr) (mpbird (Lsyl xSeqC anr) ,(got 2))))))))))))))))))))
+
+		# a read that fails
+		(define (lost n s d c) (str #"((paLT mz " n #" /\ (linux_amd64_count " n " " s #" /\ bytes_seq " d " " s #")) /\ E = w32_failedEvent (linux_amd64_readEvent mz " n " " s " " d ") " c ")"))
+		(define lost-read (str "E. k E. t E. d " (lost "k" "t" "d" "C")))
+		(define bad-read #"E. c (wp1_errno c /\ (E = w32_refusedEvent mz mz c \/ lzvReadTook c E))")
+		(def F local lzvReadTook ((C E class) (dummy k t d set)) wff lost-read)
+		(theorem F lzvReadTookE ((C E class) (bound k t d set)) (str "lzvReadTook C E -> " lost-read) 'Lid)
+		(def F local lzvReadBad ((E class) (dummy c set)) wff bad-read)
+		(theorem F lzvReadBadE ((E class) (bound c set)) (str "lzvReadBad E -> " bad-read) 'Lid)
+		(theorem F lzvReadRefused ((E class) (bound c set)) #"wp1_errno c /\ E = w32_refusedEvent mz mz c -> lzvReadBad E" (named (ex '(c) '(iand anl (orld anr)))))
+		(theorem F lzvReadLostI ((E class) (bound c k t d set)) (str #"wp1_errno c /\ " (lost "k" "t" "d" "c") " -> lzvReadBad E") (ex '(c) `(iand anl (orrd ,(ex '(k t d) 'anr)))))
+		(theorem F lzvReadLostC ((E D class) (c k t d x n s set))
+			(str #"(c = x /\ k = n) /\ (t = s /\ d = D) -> ((wp1_errno c /\ " (lost "k" "t" "d" "c") #") <-> (wp1_errno x /\ " (lost "n" "s" "D" "x") "))") (proof (by congr)))
+		(theorem F lzvReadLost ((w n s l x e set) (bound c k t d set))
+			#"((bytes_seq w n /\ paLT mz n) /\ wp1_event mz mz w n s l) /\ (wp1_errno x /\ e = w32_failedEvent l x) -> lzvReadBad e"
 			(let*
-				((r=s (pth (up 2) 'anr 'anr))
-					(call (λ (got) `(Lsyl (!! lzvLinuxRead w d) (iand ,(pth (up 2) 'anl 'anl) (iand ,(pth (up 2) 'anl 'anr 'anl)
-						(iand (mEqTrd ,(snd (at 2 1)) (opsSym (mEqTrd (Lsyl lzvReadRC ,r=s) (Lsyl lzvReadC anr)))) ,got)))))))
-				(split `(Lsyl lzvEventR ,(pth 'anl 'anr 'anr))
-					`(!! opsUse d (Lsyl lzSet (Lsyl x_seqView (Lsyl skmTakeSeq (iand ,(pth (up 1) 'anl 'anr 'anl 'anl) ,(fst 'anr)))))
-						,(call `(orld (iand (mpbird (Lsyl lzvCountC ,r=s) ,(fst (at 2 1))) (mEqTrd anr (opsSym (Lsyl lzvCutC ,r=s)))))))
-					`(!! opsUse d (La1i ,(num 0)) ,(call `(orrd (iand (mpbird (Lsyl lzvErrorC ,r=s) ,(fst (at 2 1))) anr)))))))
-		(theorem F lzvWritable ((M F A N R Q E class)) #"wasip1_readRel M F A N R Q E -> mem_raw_writable M A N" (with-dummies (d1 d2) (snd 'anl)))
-		(theorem F lzvTook ((m a n r q e set) (bound w s d g h set)) (str limits #" /\ wasip1_readRel m mz a n r q e -> lz_tookIn lz_wasip1Calls m a n r q e")
-			(split-ex (snd 'anr) `(Lsyl (!! lzvTookNone w g h) (iand ,(fst (up 1)) anr)) '(w s)
-				(split (pth 'anr 'anr 'anr)
-					`(Lsyl (!! lzvTookToo w g h) (Lsyl (!! lzLinuxTook w d g h) (iand ,(fst (up 2))
-						(Lsyl (!! lzvSame w d) (iand (iand (Lsyl lzvWritable ,(snd (up 2))) (iand ,(fst (at 2 1)) ,(pth (at 2 1) 'anr 'anl))) anr)))))
-					`(Lsyl (!! lzvTookMoved w g h d) (iand (iand ,(fst (up 2)) (iand ,(fst (at 2 1)) ,(pth (at 2 1) 'anr 'anl))) anr)))))
+				((event (λ (j) `(Lsyl lzvEventR ,(pth (up j) 'anl 'anr)))) (cut (λ (j) `(Lsyl skmTakeSeq (iand ,(pth (up j) 'anl 'anl 'anl) ,(fst (event j)))))))
+				(wits `((c ,V) (k ,V) (t ,V)) `(!! opsUse d (Lsyl lzSet (Lsyl x_seqView ,(cut 3)))
+					(Lsyl (!! lzvReadLostI c k t d) (mpbird (Lsyl lzvReadLostC (iand (iand ,(at 4 1) ,(at 4 2)) (iand ,(at 4 3) ,(at 4 4))))
+						(iand ,(pth (up 4) 'anr 'anl) (iand (iand ,(pth (up 4) 'anl 'anl 'anr) (iand ,(fst (event 4)) ,(cut 4)))
+							(mEqTrd ,(pth (up 4) 'anr 'anr) (Lsyl lzvFailedC ,(snd (event 4))))))))))))
+		(theorem F lzvReadBadNe ((E class) (bound c k t d set)) #"lzvReadBad E -> ~ E = mz"
+			(uses '(c) '(!! lzvReadBadE c) (split (snd 'anr) (event-ne 3 'anr) (uses '(k t d) '(Lsyl (!! lzvReadTookE k t d) anr) (event-ne 5 (snd 'anr))))))
+		(theorem F lzvReadFails ((G H E class) (bound c k t d set)) (str #"lzvReadBad E /\ " after " -> lw_readFails G H")
+			(let ((leaf (λ (j p) (ex '(c) `(iand ,(fst (at j 2)) ,p)))) (is (λ (j x) (behind (snd (at j 1)) x))))
+				(named (split 'anr (absurd (fst 'anr) `(Lsyl (!! lzvReadBadNe c k t d) ,(fst (up 1))))
+					(uses '(c) `(Lsyl (!! lzvReadBadE c) ,(fst (up 1)))
+						(split (snd 'anr) (leaf 3 `(orld ,(is 3 'anr)))
+							(uses '(k t d) '(Lsyl (!! lzvReadTookE k t d) anr) (leaf 4 `(orrd ,(ex '(k t d) `(iand ,(fst 'anr) ,(is 4 (snd 'anr)))))))))))))
+		(theorem F lzvTookFailed ((m a n r q e set) (bound w g h c k t d set))
+			(str "(" limits #" /\ linux_amd64_error r) /\ ((q = m \/ E. w " moved-text #") /\ lzvReadBad e) -> lz_tookIn lz_wasip1Calls m a n r q e")
+			(let ((err (pth 'anl 'anr)))
+				`(iand (Lsyl sklErrNat ,err) (orrd (iand (Lsyl sklErrLt (iand (Lsyl lzFewer (Lsyl ,few-of ,(pth 'anl 'anl))) ,err)) (iand ,(fst 'anr)
+					,(every '(g h) `(exp (Lsyl lzvFailedHas (Lsyl (!! lzvReadFails c k t d) (iand ,(pth (up 1) 'anr 'anr) anr)))))))))))
+		(theorem F lzvReadE ((M F A N R Q E class) (bound c w s l set))
+			#"wasip1_readRel M F A N R Q E -> E. c (wasip1_error R c /\ (Q = M /\ E = w32_refusedEvent mz F c)) \/ E. w E. s E. l ((bytes_seq w N /\ Q = seq_write M A w N) /\ (wp1_event mz F w N s l /\ wasip1_reply s l R E))"
+			'anr)
+		(theorem F lzvTook ((m a n r q e set) (bound w s l c c1 k t d g h s1 m1 x1 x2 x3 set)) (str limits #" /\ wasip1_readRel m mz a n r q e -> lz_tookIn lz_wasip1Calls m a n r q e")
+			(let
+				((failed (λ (j moved bad)
+						`(Lsyl (!! lzvTookFailed w g h c k t d) (iand (iand ,(fst (up j)) (Lsyl lz_wasip1Error ,(fst 'anr))) (iand ,moved ,bad)))))
+					(errno `(Lsyl ,errno ,(fst 'anr))))
+				(split-exs '(Lsyl (!! lzvReadE c w s l) anr)
+					'(c) (failed 1 `(orld ,(pth 'anr 'anr 'anl)) `(Lsyl (!! lzvReadRefused c) (iand ,errno ,(pth 'anr 'anr 'anr))))
+					'(w s l) (el2 `(Lsyl (!! lzvReplyE c) ,(pth 'anr 'anr 'anr))
+						`(exp (Lsyl (!! lzvTookAll w g d s1 m1 x1 x2 x3) (iand ,(fst (up 2)) (iand ,(fst (at 2 1)) (iand ,(pth (at 2 1) 'anr 'anl) anr)))))
+						(case-ex '(c) (failed 2 `(orrd (Lsyl (!! iex w) ,(fst (at 2 1))))
+							`(Lsyl (!! lzvReadLost c1 k t d)
+								(iand (iand (iand ,(pth (at 2 1) 'anl 'anl) ,(pth (up 2) 'anl 'anl 'anr)) ,(pth (at 2 1) 'anr 'anl)) (iand ,errno ,(snd 'anr))))))))))
 		(define read "(wasip1_read u4 (Tb1 u2) u1)")
-		(theorem F lzvReads ((P class) (h m g a n set) (bound v i q e r w s d g1 h1 set)) (str "T. -> lz_readDoes " read " lz_wasip1Calls P h m g a n")
+		(theorem F lzvReads ((P class) (h m g a n set) (bound v i q e r w s l c c1 k t d g1 h1 s1 m1 x1 x2 x3 set)) (str "T. -> lz_readDoes " read " lz_wasip1Calls P h m g a n")
 			(let ((known (λ (p) `(iand (La1i (iani ,V ,V)) (iand ,(pth p 'anl)
 						(iand (iand (La1i (ax_mp (iani pZeroNat ,(bkM-lt 0 (expt 2 32))) lzfBits)) ,(pth p 'anr 'anl 'anl))
 							(iand (Lsyl ,few-bits (iand ,(pth p 'anr 'anl 'anr 'anl) ,(pth p 'anr 'anr 'anl))) ,(pth p 'anr 'anr 'anr))))))))
 				`(exp (iand (Lsyl (!! lz_fdReadSome v i q e r) ,(known 'anr))
 					,(every '(v i q e) `(exp
 						,(map-ex '(r) `(Lsyl (!! lz_fdReadOnly v i q e r) (iand ,(known '(Lsyl anr anl)) anr))
-							`(iand ,(fst 'anr) (Lsyl (!! lzvTook w s d g1 h1) (iand (iand ,(pth (at 3 1) 'anr 'anl 'anr) ,(pth (at 3 1) 'anr 'anr 'anl)) ,(snd 'anr)))))))))))
-		(theorem F lzvReadOp ((P class) (bound h m g a n v i q e r w s d g1 h1 set)) (str "T. -> lz_readOp " read " lz_wasip1Calls P")
-			(every '(h m g a n) '(!! lzvReads v i q e r w s d g1 h1)))
+							`(iand ,(fst 'anr) (Lsyl (!! lzvTook w s l c c1 k t d g1 h1 s1 m1 x1 x2 x3)
+								(iand (iand ,(pth (at 3 1) 'anr 'anl 'anr) ,(pth (at 3 1) 'anr 'anr 'anl)) ,(snd 'anr)))))))))))
+		(theorem F lzvReadOp ((P class) (bound h m g a n v i q e r w s l c c1 k t d g1 h1 s1 m1 x1 x2 x3 set)) (str "T. -> lz_readOp " read " lz_wasip1Calls P")
+			(every '(h m g a n) '(!! lzvReads v i q e r w s l c c1 k t d g1 h1 s1 m1 x1 x2 x3)))
 		(theorem F lzvIsGet ((P class)) (str "lz_hasWasip1 P -> lz_isGet " read " lz_wasip1Calls P")
-			'(iand anl (Lsyl (!! lzvReadOp h m g a n v i q e r w s d g1 h1) (La1i tru))))
+			'(iand anl (Lsyl (!! lzvReadOp h m g a n v i q e r w s l c c1 k t d g1 h1 s1 m1 x1 x2 x3) (La1i tru))))
 		(theorem F lzvGet ((P class) (bound o set)) #"lz_hasWasip1 P -> lz_canGet lz_wasip1Calls P"
 			(put-as 'o (pS (num 16) (num 0) (num 4) (num 5) (num 1)) '(mpbird (Lsyl lzIsGetC anr) (Lsyl lzvIsGet anl))))
 
 		# -- The host
 		(theorem F lzvOne ((N class)) #"N = u1 -> pNat N /\ ~ paLT u10000 N" (proof (by lia :cert (#false ((0 1))))))
-		(theorem F lzvNone ((f b n r e set) (bound s set)) #"(wasip1_error r /\ n = u1) /\ e = mz -> lz_outcome lz_wasip1Writes f b n r e /\ ~ io_moved n r"
-			(with-dummies (d1) (note `(orld (iand ,(pth 'anl 'anl) anr))
+		(theorem F lzvRefused ((F B N R E class) (bound c set)) #"wasip1_error R u1 /\ E = w32_refusedEvent u1 F u1 -> lz_wasip1Wrote F B N R E"
+			(named (wits `((c ,(num 1))) `(orld ,(ex '(c) '(iand (mpbird (Lsyl lzfErrorC anr) anll) (mEqTrd anlr (opsSym (Lsyl lzfRefusedC anr)))))))))
+		(theorem F lzvNone ((f b n r e set) (bound s l c set))
+			#"(wasip1_error r u1 /\ n = u1) /\ e = w32_refusedEvent u1 f u1 -> lz_outcome lz_wasip1Writes f b n r e /\ ~ io_moved n r"
+			(note `(Lsyl (!! lzvRefused c) (iand ,(pth 'anl 'anl) anr))
 				`(iand
-					(iand (Lsyl (bi2i (lz_wasip1WritesAt ,V)) anr) (Lsyl (!! lzvRest s) (iand (Lsyl lzvOne ,(pth (up 1) 'anl 'anr)) anr)))
-					(Lsyl inot (exp (sylc absurdr (Lsyl lz_wasip1Error ,(pth (up 2) 'anl 'anl)) ,(snd 'anr))))))))
+					(iand (Lsyl (bi2i (lz_wasip1WritesAt ,V)) anr) (Lsyl (!! lzvRest s l c) (iand (Lsyl lzvOne ,(pth (up 1) 'anl 'anr)) anr)))
+					(Lsyl inot (exp ,(absurd `(Lsyl lz_wasip1Error ,(pth (up 2) 'anl 'anl)) (snd 'anr)))))))
 		(theorem F lzvFallC ((F class) (f b n r e set))
 			#"f = F /\ n = u1 -> (lz_outcome lz_wasip1Writes f b n r e /\ ~ io_moved n r <-> lz_outcome lz_wasip1Writes F b u1 r e /\ ~ io_moved u1 r)" (proof (by congr)))
-		(theorem F lzvFall ((F class) (bound b r e f n s set) (hF #"xSet F")) #"T. -> lz_mayFall lz_wasip1Writes F"
+		(theorem F lzvFall ((F class) (bound b r e f n s l c set) (hF #"xSet F")) #"T. -> lz_mayFall lz_wasip1Writes F"
 			`(!! iald b ,(wits `((f hF) (n ,(num 1)))
-				(map-ex '(r) '(La1i (ax_mp tru (!! lzfErrEx r e))) (put-as 'e (num 0)
-					`(mpbid (Lsyl lzvFallC (iand ,(at 4 1) ,(at 4 2))) (Lsyl (!! lzvNone s) (iand (iand ,(at 4 3) ,(at 4 2)) anr))))))))
-		(theorem F lzvEnds ((bound g t n h set)) #"lz_hasEnds lz_linuxCalls -> lz_hasEnds lz_wasip1Calls"
-			(named '(iand (Lsyl (!! alimi g lz_callsToo) anl) (Lsyl (!! alimi t (!! alimi n (!! alimi g (!! alimi h (imim2i lz_callsToo))))) anr))))
-		(theorem F lzvHost ((bound c t g h k n b r e f m s set)) #"T. -> lz_host lz_wasip1Calls lz_wasip1Writes"
-			(let ((has (λ (event event-set history-set) `(Lsyl (lzvHas ,event-set ,V ,history-set) ,event))))
-				`(iand (La1i (ax_mp (ax_mp lz_linuxHost lzHostHasEnds) (!! lzvEnds g t n h)))
+				(map-ex '(r) '(La1i (ax_mp tru (!! lzfErrEx r))) (put-as 'e (pS (num 3) (num 1) V (num 1))
+					`(mpbid (Lsyl lzvFallC (iand ,(at 4 1) ,(at 4 2))) (Lsyl (!! lzvNone s l c) (iand (iand ,(at 4 3) ,(at 4 2)) anr))))))))
+		(theorem F lzvHost ((bound c t g h k n b r e f m s l a set)) #"T. -> lz_host lz_wasip1Calls lz_wasip1Writes"
+			(let
+				((has (λ (event event-set history-set) `(Lsyl (lzvHas ,event-set ,V ,history-set) ,event)))
+					(then (λ (n) `(xSetP (xSetP ,(num 60) ,(num n)) ,V))))
+				`(iand
+					(iand ,(every '(g) (has 'lzvOk (pS (num 0) (num 0)) (then 0)))
+						,(every '(t n g h) `(exp ,(has '(Lsyl (!! lzvGaveUp a b k) anr) (pS (num 4) (num 0)) (then 2)))))
 					(iand
-						(iand ,(every '(c g h) `(exp ,(has '(Lsyl (!! lzvTold m k) (Lsyl lz_wasip1Tells anr)) `(xSetP ,(num 1) ,V) `(xSetP (xSetP ,(num 60) ,(num 1)) ,V))))
+						(iand ,(every '(c g h) `(exp ,(has '(Lsyl (!! lzvTold m k) (Lsyl lz_wasip1Tells anr)) `(xSetP ,(num 1) ,V) (then 1))))
 							,(every '(c t g h k) `(exp ,(has '(Lsyl (!! lzvOuts c t h e) anr) `(xSetP ,(num 2) ,P2) V))))
-						(iand (!! lzvFall b r e f n s ,(num 1)) (!! lzvFall b r e f n s ,(num 2)))))))
-		(theorem F pub lz_wasip1Host () #"lz_host lz_wasip1Calls lz_wasip1Writes" '(ax_mp tru (!! lzvHost c t g h k n b r e f m s)))
+						(iand (!! lzvFall b r e f n s l c ,(num 1)) (!! lzvFall b r e f n s l c ,(num 2)))))))
+		(theorem F pub lz_wasip1Host () #"lz_host lz_wasip1Calls lz_wasip1Writes" '(ax_mp tru (!! lzvHost c t g h k n b r e f m s l a)))
 		(theorem F pub lz_wasip1Hosts ((P class)) #"lz_hasWasip1 P -> lz_hosts lz_wasip1Calls lz_wasip1Writes P"
 			'(iand (La1i lz_wasip1Host) (iand (!! lzvPut o) (!! lzvGet o))))
 	))
