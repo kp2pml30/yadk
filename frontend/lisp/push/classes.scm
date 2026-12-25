@@ -125,6 +125,7 @@
 				(sign #"G /\ (lps_class C = sx_lhSign /\ (natv C = sxt_plus \/ natv C = sxt_minus)) -> P")
 				(hash #"G /\ (lps_class C = sx_lhHash /\ natv C = sxt_hash) -> P")
 				(tick #"G /\ (lps_class C = sx_lhQuote /\ natv C = sxt_tick) -> P")
+				(dot #"G /\ (lps_class C = sx_lhDot /\ natv C = lr_point) -> P")
 				(double #"G /\ (lps_class C = sx_lhDouble /\ natv C = lr_double) -> P")
 				(bad #"G /\ (lps_class C = sx_lhBad /\ (~ sxt_lineEnd (natv C) /\ ~ natv C = lr_double)) -> P"))
 			#"G /\ sx_isNat C -> P"
@@ -138,13 +139,13 @@
 								(space . ,(blank "lhcGap" spaces)) (opens . ,(is 40)) (close . ,(is 41))
 								(digit . ,(λ (typed) `(Lsyl (lhcFrom ,(is-nat 48) ,(is-nat 57) ,(value 48) ,(value 57)) (iand ,typed anr))))
 								(sign . ,(λ (typed) (among '(43 45) typed 'anr (λ (n) (if (= n 43) '(orld anr) '(orrd anr))))))
-								(hash . ,(is 35)) (tick . ,(is 39)) (double . ,(is 34))))
+								(hash . ,(is 35)) (tick . ,(is 39)) (dot . ,(is 46)) (double . ,(is 34))))
 						(d 0) (rest #false))
 					(let ((then (λ (p) (if rest (tr (down rest) p) p))))
 						(if (null? ks)
 							(let ((typed (down (downs d 'anr))))
 								`(Lsyl bad (iand ,(downs d 'anl) (iand ,rest (iand
-									(mtand ,(downs 8 'anr) (Lsyl lhcLines (iand ,typed anr)))
+									(mtand ,(downs 9 'anr) (Lsyl lhcLines (iand ,typed anr)))
 									(mtand anr (Lsyl (lhcMakes ,(is-nat 34) ,(value 34)) (iand ,typed anr))))))))
 							(cases* '(La1i em)
 								`(Lsyl ,(caar ks) (iand ,(downs (+ d 1) 'anl) (iand ,(then '(Lsyl ws_ifT anr)) ,((cdar ks) (downs (+ d 1) 'anr)))))
@@ -156,7 +157,7 @@
 		(define kinds
 			'(("lhInner" "lhcWord C") ("lhLine" "sxt_lineEnd C /\\ lhcBlank C") ("lhSpace" "lhcGap C") ("lhOpen" "C = sxt_open") ("lhClose" "C = sxt_close")
 				("lhDigit" "sxt_decimal C") ("lhSign" "C = sxt_plus \\/ C = sxt_minus") ("lhHash" "C = sxt_hash") ("lhQuote" "C = sxt_tick")
-				("lhDouble" "C = lr_double") ("lhBad" "~ sxt_lineEnd C /\\ ~ C = lr_double")))
+				("lhDot" "C = lr_point") ("lhDouble" "C = lr_double") ("lhBad" "~ sxt_lineEnd C /\\ ~ C = lr_double")))
 		(define (says k) (str "(" (cadr k) ")"))
 		(define F
 			(fold (λ (u k) (add-theorem u (cat (car k) "KindC") '((C D class)) (str "C = D -> (" (says k) " <-> " (list->string (map (λ (c) (if (eq? c #\C) #\D c)) (string->list (says k)))) ")") '(:steps (by congr))))

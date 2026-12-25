@@ -1,0 +1,34 @@
+import "aimed.mm0";
+import "reached.mm0";
+import "roomy.mm0";
+--| The program is at a `ref_new` of `x` slots and `y` octets with the targets `N` and `O`, by its memory `k`, its names `f` and its store
+--| `h`; so is the ghost by `n`, `g` and `i`, and the output has all that the state says in the memory `m`
+def cgmk_here (X Y Z R D L N O: class) (c1 d1 w m n i g v p q o h k f r b u a c d x y j l: set): wff = $
+  (((cgm_roomed R /\ ((cgm_matched X Y Z /\ yb_layout Z D) /\ obl_fitsEnv g)) /\
+      (obl_store m n i L v p q /\ cgm_extra w L (natv (sx_arg1 R)) (natv (sx_arg2 R)) v i p q)) /\
+    (cgf_near o w h k f i n g /\ (cgh_asks (yod_prog X) f r b u a c d x y j l /\ cgh_asks (yod_prog X) g r b u a c d x y j l))) /\
+  ((((sx_isNat N /\ sx_isList sxt_Nat c1) /\ cgop_users (sxd_nats c1)) /\ ((sx_isNat O /\ sx_isList sxt_Nat d1) /\ cgop_users (sxd_nats d1))) /\
+    ((u = natv N /\ a = sxd_from1 (sxd_from1 (sxd_nats c1))) /\ (c = natv O /\ d = sxd_from1 (sxd_nats d1)))) $;
+--| The program goes to its 2nd target, and the output with it
+theorem cgmk_toFail (X Y Z R D L N O: class) (c1 d1 w m n i g v p q o h k f r b u a c d x y j l: set) {s t: set}:
+  $ cgmk_here X Y Z R D L N O c1 d1 w m n i g v p q o h k f r b u a c d x y j l /\ ~ (x = mz /\ y = mz) ->
+    E. s (pr (yo_state h k f (yo_new r b u a c d)) (pr mz s) e. yo_step (yod_prog X) /\
+      A. t (obl_env L v (cgop_low g) t p q -> cgr_goes Z D (cgm_rel R Y L) m t (sxd_term (ol_fail O d1)) s)) $;
+--| An object of nothing
+theorem cgmk_toNone (X Y Z R D L N O: class) (c1 d1 w m n i g v p q o h k f r b u a c d x y j l: set) {s t: set}:
+  $ cgmk_here X Y Z R D L N O c1 d1 w m n i g v p q o h k f r b u a c d x y j l /\ (x = mz /\ y = mz) ->
+    E. s (pr (yo_state h k f (yo_new r b u a c d)) (pr mz s) e. yo_step (yod_prog X) /\
+      A. t (obl_env L v (cgop_low g) t p q /\ yb_at t (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (yb_bv u40) mz ->
+        cgr_goes Z D (cgm_rel R Y L) m t (sxd_term (ol_made N (sx_B1 sx_Z)
+          (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))))))) c1)) s)) $;
+--| With room, `e` octets for the object `w2` from `p` to `p2`, whose counts `h2` the output stores at `z`
+theorem cgmk_toMade (X Y Z R D L N O: class) (c1 d1 w m n i g v p q o h k f r b u a c d x y j l e w2 p2 z h2: set) {m2 s t: set}:
+  $ cgmk_here X Y Z R D L N O c1 d1 w m n i g v p q o h k f r b u a c d x y j l /\
+      (((cgc_tile w2 x y p e /\ pAdd p e = p2) /\ ~ (x = mz /\ y = mz)) /\ ((cgc_head x y h2 /\ ~ paLT q p2) /\ (pNat z /\ pAdd z u8 = w2))) ->
+    E. m2 E. s ((pr (yo_state h k f (yo_new r b u a c d)) (pr mz s) e. yo_step (yod_prog X) /\ mem_raw_storeRel m z u8 h2 m2) /\
+      A. t (obl_env L v (cgop_low g) t p q /\
+          (yb_at t (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (yb_bv u40) p2 /\
+            yb_at t (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) (yb_bv u40) w2) ->
+        cgr_goes Z D (cgm_rel R Y L) m2 t (sxd_term (ol_made N
+          (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))))))))
+          (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))))))) c1)) s)) $;

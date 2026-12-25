@@ -30,18 +30,19 @@
 				'(imp (and (yb_at G a (yb_bv w) x) (yb_at G b (yb_bv w) y))
 					(imp (and (= (pAdd x y) (pAdd (pow2 w) z)) (yb_bits w z)) (obl_does P L (yb_add a b) G M (yb_bv w) z))) 'obl_doesWrap1))
 
-		(define error-is "((pNat R /\\ pNat E) /\\ (pNat D /\\ pNat Q)) /\\ ((paLT E u1000 /\\ pAdd R E = u10000000000000000) /\\ (pAdd (ms E) D = u10000000000 /\\ Q = ms D)) -> ")
-		(theorem F obl_wrapSum ((R E D Q class)) (string-append error-is "pAdd R u10000000000 = pAdd u10000000000000000 Q") (proof (by lia :cert ((2 -1) (0 1) (1 -1)))))
-		(theorem F obl_wrapWord ((R E D Q class)) (string-append error-is "paLT Q u10000000000000000") (proof (by lia :cert ((2 1) (1 1)))))
-		(theorem F obl_wrapLess ((R E D Q class)) (string-append error-is "paLT Q R") (proof (by lia :cert ((2 1) (1 1) (0 -1)))))
-		(theorem F obl_belowSize ((E class)) #"pNat E -> paLT E u1000 -> paLT E u10000000000" (proof (by lia :cert ((0 1)))))
-		(theorem F pub obl_errorWraps ((R class) (bound q set)) #"linux_amd64_error R -> E. q ((pAdd R u10000000000 = pAdd (pow2 u40) q /\ yb_bits u40 q) /\ paLT q R)"
+		(define error-is "(((pNat R /\\ pNat E) /\\ (pNat D /\\ pNat Q)) /\\ pNat C) /\\ ((paLT E u1000 /\\ pAdd R E = u10000000000000000) /\\ (pAdd (ms E) D = C /\\ Q = ms D)) -> ")
+		(theorem F obl_wrapSum ((C R E D Q class)) (string-append error-is "pAdd R C = pAdd u10000000000000000 Q") (proof (by lia :cert ((2 -1) (0 1) (1 -1)))))
+		(theorem F obl_wrapWord ((C R E D Q class)) (string-append "paLT C u1000000000000 -> " error-is "paLT Q u10000000000000000") (proof (by lia :cert ((2 1) (1 1) (3 1)))))
+		(theorem F obl_wrapLess ((C R E D Q class)) (string-append "paLT C u1000000000000 -> " error-is "paLT Q R") (proof (by lia :cert ((2 1) (1 1) (3 1) (0 -1)))))
+		(theorem F obl_belowSize ((C E class)) #"pNat E /\ pNat C -> paLT u1000 C -> paLT E u1000 -> paLT E C" (proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F pub obl_errorWraps ((C R class) (bound q set) (hC #"pNat C") (hG #"paLT u1000 C") (hL #"paLT C u1000000000000"))
+			#"linux_amd64_error R -> E. q ((pAdd R C = pAdd (pow2 u40) q /\ yb_bits u40 q) /\ paLT q R)"
 			(named `(Lmpd anr (!! opsElim e (exp (Lmpd
-				,(mps 'obl_belowSize '(word_belowNat (Lsyl anl anrl)) '(Lsyl anr (Lsyl anl anrl)))
+				,(mps 'obl_belowSize '(iand (word_belowNat (Lsyl anl anrl)) (La1i hC)) '(La1i hG) '(Lsyl anr (Lsyl anl anrl)))
 				(!! opsElim d (exp (!! xPut q obl_msSet
 					,(let* ((q-nat `(mpbird (Lsyl bNatCong anr) (Lsyl pSuccNat (Lsyl indNatCv ,(fst (at 3 2))))))
-							(facts `(iand (iand (iand (Lsyl anl ,(up 3)) (word_belowNat ,(pth (at 3 1) 'anl 'anl))) (iand (Lsyl indNatCv ,(fst (at 3 2))) ,q-nat))
+							(facts `(iand (iand (iand (iand (Lsyl anl ,(up 3)) (word_belowNat ,(pth (at 3 1) 'anl 'anl))) (iand (Lsyl indNatCv ,(fst (at 3 2))) ,q-nat)) (La1i hC))
 								(iand (iand ,(pth (at 3 1) 'anl 'anl 'anr) ,(snd (at 3 1))) (iand ,(snd (at 3 2)) anr)))))
 						`(iand (iand (mEqTrd (Lsyl obl_wrapSum ,facts) (La1i (ax_mp (ax_mp abp_pow64 Teqcom) Taddeq1)))
-							(Lsyl obl_ltBits (iand ,q-nat (Lsyl obl_wrapWord ,facts)))) (Lsyl obl_wrapLess ,facts))))))))))))
+							(Lsyl obl_ltBits (iand ,q-nat (sylc obl_wrapWord (La1i hL) ,facts)))) (sylc obl_wrapLess (La1i hL) ,facts))))))))))))
 		))

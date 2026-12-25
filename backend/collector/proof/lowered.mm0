@@ -1,0 +1,17 @@
+import "chained.mm0";
+import "../../object/proof/made.mm0";
+--| The arguments of the 1st target of a `ref_new`: the new object, then those of the program
+theorem cgx_firstAny (G M S: class) {v: set}:
+  $ sx_isList sxt_OTy S /\ yb_types (yo_newArgs G (sxd_from1 (sxd_from1 M)) mz) = sxd_from1 (yod_ty S) ->
+    E. v (sx_isList sxt_OTy v /\ S = sx_Cons sx_oAny v) $;
+theorem cgx_firstTypes (G M S: class): $ sx_isList sxt_OTy S /\
+  yb_types (yo_newArgs G (sxd_from1 (sxd_from1 M)) mz) = sxd_from1 (yod_ty (sx_Cons sx_oAny S)) ->
+    yb_types (yb_args G (sxd_from1 M)) = sxd_from1 (yod_ty S) $;
+--| A list has as many types as another one, position by position
+theorem cgx_lowLong (S: class): $ sx_isList sxt_OTy S -> natv (list_len (ol_types S)) = natv (list_len S) $;
+--| The arguments `X` in the output
+theorem cgx_lowered (L V G X S: class) (t p q: set):
+  $ (obl_env L V G t p q /\ sx_isList sxt_Nat X) /\ (yb_argsOk G (sxd_from1 (sxd_nats X)) /\
+      (sx_isList sxt_OTy S /\ yb_types (yb_args G (sxd_from1 (sxd_nats X))) = sxd_from1 (yod_ty S))) ->
+    (yb_argsOk t (sxd_nats (ol_xs X)) /\ obl_same (yb_types (yb_args t (sxd_nats (ol_xs X)))) (sxd_ty (ol_types S))) /\
+      natv (list_len (ol_xs X)) = natv (list_len S) $;

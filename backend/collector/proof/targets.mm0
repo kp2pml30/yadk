@@ -1,0 +1,20 @@
+import "opening.mm0";
+import "lists.mm0";
+import "lets.mm0";
+import "ranks.mm0";
+import "../../object/proof/leword.mm0";
+--| The targets of a `ref_new` that the lowering takes have few parameters
+theorem cgtn_few (Y V S: class) (r p l a c d: set):
+  $ ((ws_isSet Y /\ sx_isOTerm (sx_oNew r p l a c d)) /\ cg_fits Y (sx_oNew r p l a c d) = sx_True) /\
+      ((cg_types Y l = sx_Cons sx_oAny V /\ cg_types Y c = S) /\ (sx_isList sxt_OTy V /\ sx_isList sxt_OTy S)) ->
+    paLT (pAdd (natv (list_len V)) (natv (list_len S))) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) $;
+--| A block `N` that the program can enter with `T`: its types are those of `T`, and in the output its lowered one has the word `w`
+theorem cgtn_target (X Y Z D N T: class) (j: set) {t w: set} (hT: $ xSet T $):
+  $ ((cgm_matched X Y Z /\ cgm_typed X Y) /\ yb_layout Z D) /\ (sx_isNat N /\ yo_enters (yod_prog X) (natv N) T j) ->
+    (sx_isList sxt_OTy (cg_types (sx_arg2 Y) N) /\ yb_types T = sxd_from1 (yod_ty (cg_types (sx_arg2 Y) N))) /\
+      (E. t pr (ms (natv N)) (cgm_lowered Y (cg_types (sx_arg2 Y) N) t) e. Z /\
+        E. w (pr (ms (natv N)) w e. D /\ yb_bits u40 w)) $;
+--| The first type of the 1st target of a `ref_new` is `any`
+theorem cgtn_first (X Y Z N G A O: class) (j: set) {v: set} (hO: $ xSet O $) (hT: $ xSet (yo_newArgs G A O) $):
+  $ (cgm_matched X Y Z /\ cgm_typed X Y) /\ (sx_isNat N /\ yo_enters (yod_prog X) (natv N) (yo_newArgs G A O) j) ->
+    E. v (sx_isList sxt_OTy v /\ cg_types (sx_arg2 Y) N = sx_Cons sx_oAny v) $;

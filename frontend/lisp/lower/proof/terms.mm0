@@ -1,0 +1,19 @@
+import "../export/lower.mm0";
+import "../../../../backend/object/proof/dec.mm0";
+import "pours.mm0";
+--| The parts of the pass that make constants, as terms of YAIR
+theorem lz_termPlace (O I Y K: class): $ ((sx_isNat O /\ sx_isNat I) /\ sx_isNat Y) /\ sx_isOTerm K ->
+  yod_term (s_lz_set O I Y (sx_B1 (sx_B1 sx_Z)) K) = lz_place (natv O) (natv I) (natv Y) (yod_term K) $;
+theorem lz_termTake (I K: class): $ sx_isNat I /\ sx_isOTerm K ->
+  yod_term (s_lz_get (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_B0 (sx_B1 sx_Z)) I (sx_B1 (sx_B1 sx_Z)) K) = lz_take (natv I) (yod_term K) $;
+theorem lz_termPut (I W K: class): $ (sx_isNat I /\ sx_isNat W) /\ sx_isOTerm K ->
+  yod_term (s_lz_num (sx_B1 (sx_B1 sx_Z)) I (s_lz_num (sx_B0 (sx_B0 (sx_B1 sx_Z))) W
+    (sx_oDo (sx_oStore (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) (sx_B1 sx_Z) (sx_B1 (sx_B1 sx_Z)) (sx_B0 (sx_B0 (sx_B1 sx_Z)))) K))) =
+  lz_storeWord (natv I) (natv W) (yod_term K) $;
+theorem lz_termTag (W K: class): $ sx_isNat W /\ sx_isOTerm K ->
+  yod_term (s_lz_tag (sx_B1 sx_Z) W (sx_B1 (sx_B1 sx_Z)) (sx_B0 (sx_B0 (sx_B1 sx_Z))) K) = lz_storeWord mz (natv W) (yod_term K) $;
+theorem lz_termMakeNew (R N L: class): $ (sx_isNat R /\ sx_isNat N) /\ sx_isNat L ->
+  yod_term (s_lz_num (sx_B1 (sx_B1 sx_Z)) R (s_lz_num (sx_B0 (sx_B0 (sx_B1 sx_Z))) N
+    (sx_oNew (sx_B1 (sx_B1 sx_Z)) (sx_B0 (sx_B0 (sx_B1 sx_Z))) L (sx_Cons (sx_B0 (sx_B1 sx_Z)) sx_Nil) s_lz_no_memory sx_Nil))) =
+  lz_makeNew (natv R) (natv N) (natv L) $;
+theorem lz_blockAnys2 (K: class): $ yod_block (sx_oBlock (sx_Cons sx_oAny (sx_Cons sx_oAny sx_Nil)) K) = pr lz_anys2 (yod_term K) $;

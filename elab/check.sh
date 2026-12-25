@@ -11,6 +11,8 @@ fi
 lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
+# for sx-text.sh; set it empty in a repository without that commit
+export YA_NEED_CERTIFIED=${YA_NEED_CERTIFIED-1}
 
 "$lisp" elab/unit.scm
 # the lossless reader against read-ll on every tracked source
@@ -21,6 +23,8 @@ mapfile -d '' sources <"$scratch/sources"
 bash elab/tests/corpus.sh "$lisp" "$scratch"
 bash elab/tests/negative.sh "$lisp"
 bash elab/tests/mm0-join.sh "$lisp" mm0-rs
+bash elab/tests/stale.sh "$lisp" "$scratch"
+bash elab/tests/capture.sh "$lisp" "$scratch"
 bash elab/tests/holes.sh "$lisp" "$scratch"
 bash elab/tests/steps.sh "$lisp" "$scratch"
 bash elab/tests/simplify.sh "$lisp" "$scratch"
@@ -35,9 +39,9 @@ bash elab/tests/fix.sh "$lisp" "$scratch"
 bash elab/tests/sx.sh "$lisp" "$scratch"
 bash elab/tests/sx-cc.sh "$lisp" "$scratch"
 bash elab/tests/sxc.sh "$lisp" "$scratch"
-bash elab/tests/sxelf.sh "$lisp" "$scratch"
-bash elab/tests/object.sh "$lisp" "$scratch" amd64-bootstrap
-bash elab/tests/object.sh "$lisp" "$scratch" amd64-baseline
+bash elab/tests/cpu.sh "$lisp" "$scratch"
+bash elab/tests/object.sh "$lisp" "$scratch"
+bash backend/collector/tests/check.sh "$lisp"
 bash elab/tests/sx-baseline.sh "$lisp" "$scratch"
 bash elab/tests/sx-fe.sh "$lisp"
 bash elab/tests/sx-export.sh "$lisp"

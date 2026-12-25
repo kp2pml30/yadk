@@ -44,10 +44,10 @@
 				(,rule ldrAddSet hJ hF
 					(Lsyl (lz_bitAt hX ,(num bit)) (iand (Lsyl ,(pth 'anr 'anr 'anl) ,(up 4)) ,(fst 'anr)))
 					(Lmpd (Lsyl anr ,(up 4)) (Lsyl (lzRunsAt ,V ,V ,V ,V ,V ,V) (Lsyl ,runs ,(up 4)))))))
-		(theorem F pub lz_branchRuns ((U I T A O W P R Y C L N X K E J F class)
+		(theorem F pub lz_branchRuns ((U I T A O W P R Y C L N S X K E J F class)
 				(hN #"xSet N") (hX #"xSet X") (hK #"xSet K") (hE #"xSet E") (hJ #"xSet J") (hF #"xSet F"))
-			(flat #"lz_follows I T (ll_step A O W) /\ (lz_runs U I T P R Y C L N K J /\ lz_runs U I T P R Y C L N E F) ->
-				lz_runs U I T P R Y C L N (yb_branch X K E) (yb_branch (lz_free X) J F)")
+			(flat #"lz_follows I T (ll_step A O W) /\ (lz_runs U I T P R Y C L N S K J /\ lz_runs U I T P R Y C L N S E F) ->
+				lz_runs U I T P R Y C L N S (yb_branch X K E) (yb_branch (lz_free X) J F)")
 			(by-form (pS (num 7) 'hX 'hK 'hE) 'anl `(lz_branchStepAt ,V ,V ,V ,V hX hK hE)
 				(split (snd 'anr) (on-bit 'skr_branch1 1 (pth 'anl 'anr 'anl)) (on-bit 'skr_branch0 0 (pth 'anl 'anr 'anr)))))
 
@@ -78,14 +78,14 @@
 		(theorem F lzAnysTypes ((A B C set)) #"T. -> yb_types (lz_anys3 A B C) = lz_types3" (from1 'skv_typesFrom (types-are vals3)))
 		(theorem F lzReturnToE ((T D C X class) (bound k v set))
 			#"lz_returnTo T D C X -> E. k E. v ((yb_at D C ll_cont k /\ yb_at D X ll_value v) /\ T = lm_rt (lm_one v) k)" 'Lid)
-		(theorem F pub lz_returnRuns ((U I T A O W P Y C L N K X J class) (hK #"xSet K") (hX #"xSet X") (hJ #"xSet J"))
+		(theorem F pub lz_returnRuns ((U I T A O W P Y C L N S K X J class) (hK #"xSet K") (hX #"xSet X") (hJ #"xSet J"))
 			(flat #"(lz_follows I T (ll_step A O W) /\ pNat N) /\ skv_is P lz_returnBlock (pr lz_types3 J) ->
-				lz_runs U I T P (lz_sim U P Y C L) Y C L N (ll_return K X)
+				lz_runs U I T P (lz_sim U P Y C L) Y C L N S (ll_return K X)
 					(yb_jump lz_returnBlock (sxd_from1 (sxd_cons (lz_free X) (sxd_cons (lz_free K) (sxd_cons u2 mz)))))")
 			(let* ((base (λ (d p) `(Lsyl ,p ,(up d)))) (world (λ (d) (base d (pth 'anr 'anl)))) (named (λ (d) (base d (pth 'anr 'anr 'anl))))
 					(block (λ (d) (base d (pth 'anl 'anr)))) (types '(Lsyl lzAnysTypes (La1i tru)))
 					(state (pS V V anys3 'hJ)) (after (tset '(1 (2 v1 0 . 0) . k1)))
-					(is (list (fst (at 2 1)) (fst 'anr) (base 6 (pth 'anr 'anr 'anr)))))
+					(is (list (fst (at 2 1)) (fst 'anr) (base 6 (pth 'anr 'anr 'anr 'anl)))))
 				(by-form (pS (num 13) 'hK 'hX) (pth 'anl 'anl) `(lz_returnStepAt ,V ,V ,V ,V hK hX)
 					(uses '(k1 v1) `(Lsyl (!! lzReturnToE k1 v1) ,(snd 'anr))
 						(uses '(z1) `(Lsyl (!! lz_valueAt z1 hX ,V) (iand ,(named 4) ,(snd (fst 'anr))))

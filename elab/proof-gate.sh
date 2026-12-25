@@ -33,16 +33,20 @@ source "$elab_dir/roots.sh"
 ours_limit=(timeout 3600)
 
 # convert_mmu BASE: BASE.mmb made of BASE.mmu by mmu-mmb.scm with YA_MMB=ours, else by mm0-rs; TL
-# labels its time for the gate's `timed`
+# labels its time for the gate's `timed`. mm0-rs must count as many declarations as the MMU has
 convert_mmu() {
-	local pre=()
+	local pre=() code=0 made
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
 	rm -f -- "$1.mmb"
 	if [[ $YA_MMB == ours ]]; then
 		"${pre[@]}" "${ours_limit[@]}" "$lisp" "$elab_dir/mmu-mmb.scm" "$1.mmu" "$1.mmb"
-	else
-		"${pre[@]}" "${rs[@]}" compile -q "$1.mmu" "$1.mmb"
+		return
 	fi
+	"${pre[@]}" "${rs[@]}" compile "$1.mmu" "$1.mmb" >"$1.count" 2>&1 || code=$?
+	((code == 0)) || { cat "$1.count" >&2; return "$code"; }
+	made=$(awk '/^[0-9]+ sorts, [0-9]+ term\/def, [0-9]+ ax\/thm$/ { n = $1 + $3 + $5 } END { print n + 0 }' "$1.count")
+	[[ $made == "$(grep -cE '^\((local )?(sort|term|def|axiom|theorem) ' "$1.mmu")" ]] ||
+		{ echo "mm0-rs has $made declarations, another number than $1.mmu" >&2; return 1; }
 }
 
 # judge BASE MM0: 0 when mm0-c accepts BASE.mmb, converted from BASE.mmu unless ya-elab wrote it, 1
@@ -76,6 +80,16 @@ pinned() {
 	while read -r line; do
 		grep -Fxq -- "$line" "$pin" || { echo "not in $pin: $line" >&2; return 1; }
 	done <"$dir/pinned"
+}
+
+# write_key TASK BEFORE DIR: elab/corpus/TASK.key after a passing run, if the inputs and tools are those of BEFORE, its key when the
+# run began, and its pins on disk what the run made: DIR/expect and DIR/pinned
+write_key() {
+	local pins=elab/corpus/$1 now=$3/key part=elab/corpus/.$1.key.$$
+	python3 -I -B "$elab_dir/corpus/keys.py" "$lisp" key "$1" >"$now" || return
+	cmp -s <(grep -v '^pins ' "$2") <(grep -v '^pins ' "$now") || { echo "$1: no key: other inputs or tools than when the run began" >&2; return 1; }
+	cmp -s "$3/expect" "$pins.expect" && cmp -s "$3/pinned" "$pins.sha256" || { echo "$1: no key: other pins than the run made" >&2; return 1; }
+	cp "$now" "$part" && mv -T "$part" "$pins.key"
 }
 
 # same_again BASE COMMAND...: the run COMMAND, which takes --out, writes BASE.$out_format again

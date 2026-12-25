@@ -1,9 +1,9 @@
 # The lowering of YAIR with objects (backend/object/lower.scm) against an interpreter. Writes DIR/NAME.elf and what it has to
 # write DIR/NAME.want, and prints `NAME EXIT` or `NAME refused` for elab/tests/object.sh. Without DIR prints the octets of
 # the ELF per op instead
-# Usage: ya-elab -I . -I elab/tests THIS BACKEND [DIR], BACKEND amd64-bootstrap or amd64-baseline
+# Usage: ya-elab -I . -I elab/tests THIS [DIR]
 
-(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (backend amd64-bootstrap image) (backend amd64-baseline image)
+(import (owl toplevel) (ya sys) (bootstrap sx lang sx) (backend amd64-baseline image)
 	(backend object lower) (object run))
 
 # a program of the interpreter as SX data: what starts with a constructor of operands is one, the others are lists
@@ -14,9 +14,9 @@
 (define (octets l)
 	(let loop ((l l) (out '())) (if (eq? l 'Nil) (reverse out) (loop (caddr l) (cons (nat->number (cadr l)) out)))))
 # or the pass that refuses it
-(define (elf image blocks)
+(define (elf blocks)
 	(let ((r (ol-program (sx blocks))))
-		(if (eq? r 'None) 'refused (let ((e (image (cadr r)))) (if (eq? e 'None) 'no-elf (octets (cadr e)))))))
+		(if (eq? r 'None) 'refused (let ((e (bl-image (cadr r)))) (if (eq? e 'None) 'no-elf (octets (cadr e)))))))
 
 (define word '(oBv 64))
 # the lets and ops OPS, `(X OP)` or `(OP)`, then END
@@ -62,6 +62,11 @@
 					'(17 (oLoad 1 3 4)) '(18 (oB (bZext 64 17))) '(19 (oLoad 8 1 5)) '(20 (oLoad 1 1 6)) '(21 (oB (bZext 64 20))))
 				(show '(13 14 15 16 18 19 21)))
 			full)
+		(list 'arithmetic
+			(block '()
+				(list (const 1 #xFEDCBA9876543210) (const 2 1000003) '(3 (oB (bMul 64 1 2))) '(4 (oB (bDivu 1 2))) '(5 (oB (bRemu 1 2)))
+					'(6 (oB (bDivu 2 1))) '(7 (oB (bRemu 2 1))))
+				(show '(3 4 5 6 7))))
 		# a list of 1000 cells made in a loop, then its sum
 		(list 'loop
 			(block '() (list (const 1 1000) '(2 oEmpty)) '(oJump 1 (1 2)))
@@ -94,7 +99,7 @@
 	(let ((u (pick ks word? c)) (v (pick ks word? d)) (x (pick ks any? c)) (y (pick ks any? d)) (a (modulo a 10)))
 		(cond
 			((or (= a 0) (not u)) (add (list 'num (modulo b 4)) (const n (modulo b 4))))
-			((= a 1) (add '(word) (list n `(oB (,(if (even? b) 'bAdd 'bSub) 64 ,(car u) ,(car v))))))
+			((= a 1) (add '(word) (list n `(oB (,(list-ref '(bAdd bSub bMul) (modulo b 3)) 64 ,(car u) ,(car v))))))
 			((= a 2) (add '(word) (list (+ n 1) `(oB (,(if (even? b) 'bEq 'bLtu) ,(car u) ,(car v)))) (list n `(oB (bZext 64 ,(+ n 1))))))
 			((not o) (keep))
 			((= a 3) (index 8 (caddr (cdr o)) (λ (i op) (apply keep (append op (list `((oStore 8 ,(car o) ,i ,(car u)))))))))
@@ -179,8 +184,8 @@
 
 # -- The octets of 1 op more, in a block with 2 objects 1, 2, a word 3, and 4 known to be 1
 
-(define (op-sizes image)
-	(define (size ops end) (length (elf image (list (block '() '() '(oJump 0 ())) (block `(oAny oAny ,word) (cons (const 4 1) ops) end) full))))
+(define (op-sizes)
+	(define (size ops end) (length (elf (list (block '() '() '(oJump 0 ())) (block `(oAny oAny ,word) (cons (const 4 1) ops) end) full))))
 	(define base (size '() '(oExit 3)))
 	(define (new r b xs ys) (- (size '() (list 'oNew r b 0 xs 0 ys)) (size '() '(oJump 0 ()))))
 	(append
@@ -192,16 +197,14 @@
 		(list (cons 'new (new 4 4 '() '())) (cons 'new-3-arguments (new 4 4 '(1 2 3) '())) (cons 'new-unknown (new 3 3 '() '())))))
 
 (define (main sys)
-	(define args (cddr (command-line sys)))
-	(define image
-		(cdr (assoc (cadr (command-line sys)) (list (cons "amd64-bootstrap" ab-image) (cons "amd64-baseline" bl-image)))))
+	(define args (cdr (command-line sys)))
 	(define (line . l) (write-stdout sys (string-append (foldr string-append "" (map (λ (x) (if (string? x) x (str x))) l)) "\n")))
 	(define (name-of l) (if (pair? l) (string-append (str (car l)) (foldr (λ (x r) (string-append "-" (str x) r)) "" (cdr l))) (str l)))
 	(define (write name l) (write-file (sys-fs sys) (string-append (car args) "/" name) l))
 	(define (compiled name want blocks)
-		(let ((e (elf image blocks)))
+		(let ((e (elf blocks)))
 			(if (pair? e) (begin (write (string-append (name-of name) ".elf") e) (line (name-of name) " " want)) (line (name-of name) " " e))))
-	(if (null? args) (for-each (λ (s) (line (car s) " " (cdr s))) (op-sizes image))
+	(if (null? args) (for-each (λ (s) (line (car s) " " (cdr s))) (op-sizes))
 		(begin
 			(for-each
 				(λ (c)

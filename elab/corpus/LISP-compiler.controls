@@ -1,0 +1,142 @@
+{
+	"spec": [
+		[
+			"any-octets-without-a-collector",
+			"E. b (ol_program p = sx_Some b /\\ bl_image b = sx_Some o)",
+			"E. b (ol_program p = sx_Some b /\\ sx_isList sxt_Nat o)"
+		],
+		[
+			"any-octets-with-the-collector",
+			"E. b (cg_program cgc_amd64 p = sx_Some b /\\ bl_image b = sx_Some o)",
+			"E. b (cg_program cgc_amd64 p = sx_Some b /\\ sx_isList sxt_Nat o)"
+		],
+		[
+			"any-output-of-the-second-pass",
+			"(sx_isList sxt_LBlock q /\\ s_lz_lower s_lz_run q = sx_Some p)",
+			"(sx_isList sxt_LBlock q /\\ sx_isList sxt_OBlock p)"
+		],
+		[
+			"program-of-no-text",
+			"(sx_isList abs_byte i /\\ lps_text i = sx_Some q)",
+			"(sx_isList abs_byte i /\\ sx_isList sxt_LBlock q)"
+		],
+		[
+			"refines-swapped",
+			"refines (elf_regTraces o) (lm_linux (lm_limited lp_table lp_operations p))",
+			"refines (lm_linux (lm_limited lp_table lp_operations p)) (elf_regTraces o)"
+		],
+		[
+			"only-the-backend",
+			"$ lm_correct lcc_amd64 $",
+			"$ lm_correct lcc_arenaElf $"
+		],
+		[
+			"example-swapped",
+			"E. o pr (sxd_bytes lce_text) o e. lcc_amd64",
+			"E. o pr o (sxd_bytes lce_text) e. lcc_amd64"
+		]
+	],
+	"source": [
+		[
+			"amd64-by-its-backend",
+			[
+				[
+					"frontend/lisp/compiler/amd64.scm",
+					"'(ax_mp lcc_arenaMakesElf (ax_mp (!! ax_gen q (!! ax_gen p lccLowerOne)) lm_linuxCorrect))",
+					"'lcc_arenaMakesElf"
+				]
+			],
+			"frontend/lisp/compiler/amd64",
+			"lm_amd64Correct",
+			"do not unify"
+		],
+		[
+			"example-by-its-line",
+			[
+				[
+					"frontend/lisp/compiler/example.scm",
+					"`(ax_mp tru (!! opsUse x (La1i sxd_spSet) (!! xPut o sxd_spSet\n\t\t\t\t(Lmpd (Lsyl lceRelated (iand ,(at 2 1) ,(at 2 2))) (Lsyl xElL (sylc xPairEq ,(at 2 1) ,refl))))))",
+					"'lceRelated"
+				]
+			],
+			"frontend/lisp/compiler/example",
+			"lcc_example",
+			"do not unify"
+		],
+		[
+			"program-of-no-text",
+			[
+				[
+					"frontend/lisp/compiler/passes.scm",
+					"Y = sxd_bytes o) /\\ ((sx_isList abs_byte i /\\ lps_text i = sx_Some q",
+					"Y = sxd_bytes o) /\\ ((sx_isList abs_byte i /\\ sx_isList sxt_LBlock q"
+				],
+				[
+					"frontend/lisp/compiler/passes.scm",
+					"y = sxd_bytes o) /\\ ((sx_isList abs_byte i /\\ lps_text i = sx_Some q",
+					"y = sxd_bytes o) /\\ ((sx_isList abs_byte i /\\ sx_isList sxt_LBlock q"
+				],
+				[
+					"frontend/lisp/compiler/passes.mm0",
+					"(sx_isList abs_byte i /\\ lps_text i = sx_Some q)",
+					"(sx_isList abs_byte i /\\ sx_isList sxt_LBlock q)"
+				]
+			],
+			"frontend/lisp/compiler/linux",
+			"lccLinuxOne",
+			"do not unify"
+		],
+		[
+			"true-is-false",
+			[
+				[
+					"frontend/lisp/lower/lower.scm",
+					"('ldTrue '(Some 21))",
+					"('ldTrue '(Some 13))"
+				],
+				[
+					"frontend/lisp/lower/export/lower.mm0",
+					"= sym_ldTrue) (sx_Some (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))",
+					"= sym_ldTrue) (sx_Some (sx_B1 (sx_B0 (sx_B1 (sx_B1 sx_Z)))))"
+				]
+			],
+			"frontend/lisp/lower/proof/smalls",
+			"lzsTrueGives"
+		],
+		[
+			"object-1-word-short",
+			[
+				[
+					"backend/collector/lower.scm",
+					"(nat-add j 15)",
+					"(nat-add j 7)"
+				],
+				[
+					"backend/collector/proof/export/lower.mm0",
+					"(nat_add X2 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))",
+					"(nat_add X2 (sx_B1 (sx_B1 (sx_B1 sx_Z))))"
+				]
+			],
+			"backend/collector/proof/newruns",
+			"cgv_goKnownMade",
+			"do not unify"
+		],
+		[
+			"jump-over-an-arm-of-5-octets",
+			[
+				[
+					"backend/amd64-baseline/image.scm",
+					"(nat-add 6 (nat-add (bl-total a) (bl-total b)))",
+					"(nat-add 5 (nat-add (bl-total a) (bl-total b)))"
+				],
+				[
+					"backend/amd64-baseline/proof/export/image.mm0",
+					"sx_fork (nat_add (bl_len X1) (nat_add (sx_B0 (sx_B1 (sx_B1 sx_Z)))",
+					"sx_fork (nat_add (bl_len X1) (nat_add (sx_B1 (sx_B0 (sx_B1 sx_Z)))"
+				]
+			],
+			"backend/amd64-baseline/proof/sizes",
+			"abg_bothSize"
+		]
+	]
+}

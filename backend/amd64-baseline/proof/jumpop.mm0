@@ -1,8 +1,8 @@
 import "doesconst.mm0";
 import "jumpar.mm0";
---| At `P` is an instruction whose only outcome is that the process goes on at `T`
+--| At `P` is an instruction that runs without the code in memory, and whose only outcome is that the process goes on at `T`
 def abl_jumps (N V P R K T: class) (.q .s .m: set): wff = $ (xSet V /\ elf_image K N = V) /\
-  (cpu_reg V P R K T R K /\ A. q A. s A. m (cpu_reg V P R K q s m -> q = T /\ (s = R /\ m = K))) $;
+  ((cpu_reg V P R K T R K /\ cpu_reg V P R (elf_data K N) T R (elf_data K N)) /\ A. q A. s A. m (cpu_reg V P R K q s m -> q = T /\ (s = R /\ m = K))) $;
 theorem abl_jumpsHas (N V T: class) (p r k: set) {w: set}: $ abl_jumps N V p r k T /\ xSet T -> E. w pr (elf_state p r k) w e. elf_regStep N $;
 theorem abl_jumpsStep (N V T: class) (p r k e c: set): $ abl_jumps N V p r k T -> pr (elf_state p r k) (pr e c) e. elf_regStep N ->
   e = mz /\ c = elf_state T r k $;

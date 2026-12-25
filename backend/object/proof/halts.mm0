@@ -1,0 +1,9 @@
+import "correct.mm0";
+import "../../amd64-baseline/proof/ahead.mm0";
+--| The output comes to its end, with every layout, if the program with objects does. The arena is as in `obl_lowerIn`
+theorem obl_haltsIn (A P B H: class) {l: set} (hA: $ sx_isNat A $) (hG: $ paLT u1000 (natv A) $) (hL: $ paLT (natv A) u1000000000000 $) (nil: $ mz e. H $):
+  $ (sx_isList sxt_OBlock P /\ ol_program_in A P = sx_Some B) /\ yl_halts (yo_start (yod_prog P)) (yo_step (yod_prog P)) H ->
+    A. l (yb_layout (sxd_prog B) l -> yl_halts (yb_start (sxd_prog B)) (yb_step (sxd_prog B) l) H) $;
+theorem obl_halts (P B H: class) {l: set} (nil: $ mz e. H $):
+  $ (sx_isList sxt_OBlock P /\ ol_program P = sx_Some B) /\ yl_halts (yo_start (yod_prog P)) (yo_step (yod_prog P)) H ->
+    A. l (yb_layout (sxd_prog B) l -> yl_halts (yb_start (sxd_prog B)) (yb_step (sxd_prog B) l) H) $;

@@ -1,0 +1,13 @@
+import "starts.mm0";
+import "opens.mm0";
+import "there.mm0";
+--| Of the program `Q`: the places of its blocks, the number of the first of them, and their code
+def lz_places (Q: class): class = $ s_lz_lower_ps s_lz_run Q $;
+def lz_codeStart (Q: class): class = $ s_lz_lower_p s_lz_run Q $;
+def lz_codeBlocks (Q: class): class = $ sx_arg1 (s_lz_blocks Q (lz_codeStart Q) (lz_places Q) (lz_consts Q)) $;
+--| The jump to the dialect's start, with `rt` and the entry's block `E`
+def lz_callEntry (E: class): class = $ yb_let (Tb1 u1) (yb_addr E) (yb_jump u2 (sxd_from1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz)))) $;
+--| Where the blocks of the output `R` are: first the runtime, last those of the program
+theorem lz_outputRuntime (Q R: class): $ sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R -> lz_hasRuntime (yod_prog R) /\ lz_hasLinux (yod_prog R) $;
+theorem lz_outputBlocks (Q R: class): $ sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R ->
+  s_lz_blocks Q (lz_codeStart Q) (lz_places Q) (lz_consts Q) = sx_Some (lz_codeBlocks Q) /\ lz_blocksFrom (yod_prog R) (natv (lz_codeStart Q)) (lz_codeBlocks Q) $;

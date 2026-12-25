@@ -1,0 +1,27 @@
+import "both.mm0";
+--| Where the 2 windows of a sweep are, the words it reads at `Q` and those it writes at `D`: in the halves, or both 1 in the page
+def cgm_spans (B O P T S Q D R: class): wff = $ ((pNat Q /\ pNat D) /\ pNat R) /\ (
+  ((~ paLT Q O /\ ~ paLT P (pAdd Q (pMul u8 R))) /\ (~ paLT D T /\ ~ paLT S (pAdd D (pMul u8 R)))) \/
+  (Q = D /\ (~ paLT D B /\ ~ paLT (pAdd B u10000) (pAdd D (pAdd (pMul u8 R) u8))))) $;
+def cgm_frame (B O P T E S G: class): wff = $ ((pNat B /\ (pNat O /\ pNat P)) /\ ((pNat T /\ pNat E) /\ (pNat S /\ pNat G))) /\
+  ((((~ paLT O (pAdd B u10000) /\ ~ paLT T (pAdd B u10000)) /\ (~ paLT P O /\ ~ paLT G S)) /\
+    ((~ paLT E G /\ ~ paLT S T) /\ (~ paLT u800000000000 P /\ ~ paLT u800000000000 E))) /\ (~ paLT O E \/ ~ paLT T P)) $;
+theorem cgm_frameOf (B U L C A I F O P T E X Y S G: class): $ cgm_sides B O P T E /\ cgc_inv U L C A I F O P T E X Y S G -> cgm_frame B O P T E S G $;
+theorem cgm_spansOf (B U L C A I F O P T E X Y S G H Q D R K Z: class):
+  $ (cgc_inv U L C A I F O P T E X Y S G /\ cgm_place I F B X Y H Q D R K Z) /\ pNat R -> cgm_spans B O P T S Q D R $;
+--| A word of the free part is in neither window, and one of the old half not in the second
+theorem cgm_farFree (B O P T E S G Q D R A: class): $ (cgm_frame B O P T E S G /\ cgm_spans B O P T S Q D R) /\
+  (pNat A /\ (~ paLT A G /\ ~ paLT E (pAdd A u8))) -> obl_clear Q (pMul u8 R) A u8 /\ obl_clear D (pMul u8 R) A u8 $;
+theorem cgm_farOld (B O P T E S G Q D R A: class): $ (cgm_frame B O P T E S G /\ cgm_spans B O P T S Q D R) /\
+  (pNat A /\ (~ paLT A O /\ ~ paLT P (pAdd A u8))) -> obl_clear D (pMul u8 R) A u8 $;
+theorem cgm_farSelf (B O P T E S G Q D R: class): $ cgm_frame B O P T E S G /\ cgm_spans B O P T S Q D R ->
+  Q = D \/ obl_clear Q (pMul u8 R) D (pMul u8 R) $;
+--| The slot `J`: the places behind it are words, that in the second window can be read, and it is not where the invariant has a word
+theorem cgm_slotBits (B O P T E S G Q D R: class) (j: set): $ (cgm_frame B O P T E S G /\ cgm_spans B O P T S Q D R) /\ word_below R j ->
+  yb_bits u40 (pAdd (pAdd Q (pMul u8 j)) u8) /\ yb_bits u40 (pAdd (pAdd D (pMul u8 j)) u8) $;
+theorem cgm_slotPlace (B U L C A I F O P T E X Y S G H Q D R K Z: class) (j: set):
+  $ ((cgm_sides B O P T E /\ cgc_inv U L C A I F O P T E X Y S G) /\ cgm_place I F B X Y H Q D R K Z) /\ (pNat R /\ word_below R j) ->
+    obl_within (pAdd D (pMul u8 j)) u8 X Y \/ cgc_off (pAdd D (pMul u8 j)) u8 O P /\ cgc_off (pAdd D (pMul u8 j)) u8 T E $;
+theorem cgm_slotRead (B U L C A I F O P T E X Y S G H Q D R K Z: class) (j: set):
+  $ (cgc_inv U L C A I F O P T E X Y S G /\ cgm_place I F B X Y H Q D R K Z) /\ (pNat R /\ word_below R j) ->
+    mem_raw_readable U (pAdd Q (pMul u8 j)) u8 -> mem_raw_readable U (pAdd D (pMul u8 j)) u8 $;

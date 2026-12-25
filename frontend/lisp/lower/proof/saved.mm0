@@ -1,0 +1,25 @@
+import "closure.mm0";
+import "fill.mm0";
+--| The names of the map `D` lie in the slots of the object `X`, each in that of its number, and take all of them from 1 to below `R`
+def lz_lies (Y C H X R D: class) (.p .t .v .u .w: set): wff = $
+  A. p ((pNat p /\ ~ p = mz) /\ paLT p R -> E. t E. v (A. u (pr p u e. D <-> u = pr t v) /\ lz_typedIn Y C H X p t v)) /\
+  A. p A. w (pr p w e. D -> pNat p /\ paLT p R) $;
+--| A frame that goes on at the block `b` of the dialect with the names `d`
+theorem lz_savedIs (Y C H: class) (x b d r: set): $ ((pNat r /\ ~ r = mz) /\ lz_lies Y C H x r d) /\
+  (lz_word H x lz_isCont /\ lz_codeIn C H x mz (lz_ofBlock b (lz_wants d))) -> lz_cont Y C H x (pr b d) $;
+--| No block of the program `W` of the dialect takes a word of 1 bit
+def lz_noBits (W: class) (.b .t .k .x: set): wff = $ A. b A. t A. k A. x (pr b (pr t k) e. W -> ~ pr x (yb_bv u1) e. t) $;
+--| The block `R` is the block `B` of the dialect, with the types that this has there
+def lz_frameCode (P C W B R E: class) (.t .k: set): wff = $
+  A. t A. k (pr B (pr t k) e. W -> pr (lz_ofBlock B t) R e. C) /\ skv_is P R (pr lz_sig E) $;
+--| `A` has the numbers from 1 to below `R`
+def lz_savesAll (A R: class) (.p .x: set): wff = $ ((pNat R /\ paLT R word_mod64) /\ ~ R = mz) /\
+  (A. p A. x (pr p x e. A -> (pNat p /\ ~ p = mz) /\ paLT p R) /\ A. p ((pNat p /\ ~ p = mz) /\ paLT p R -> E. x pr p x e. A)) $;
+--| A frame, whose names the pass writes behind its code
+theorem lz_frameRuns (U I T A O W P Y C L N S M Z B D R V E K F J: class)
+  (hN: $ xSet N $) (hS: $ xSet S $) (hM: $ xSet M $) (hZ: $ xSet Z $) (hB: $ xSet B $) (hD: $ xSet D $) (hR: $ xSet R $) (hV: $ xSet V $)
+  (hE: $ xSet E $) (hK: $ xSet K $) (hF: $ xSet F $) (hJ: $ xSet J $):
+  $ ((lz_inBody U I T A O W P Y C L N /\ lz_cutAt P N S M Z (lz_tag N lz_isCont (lz_setCode N R J))) /\
+      ((lz_noBits W /\ lz_frameCode P C W B R E) /\ (lz_savesAll D V /\ lz_fills (lz_free N) D (lz_nameIt N F) u1 J))) /\
+    lz_runs U I T P (lz_sim U P Y C L) Y C L (ms N) (yb_set S N yo_any) K F ->
+  lz_runs U I T P (lz_sim U P Y C L) Y C L N S (yb_let N (ll_frame B D) K) (lz_new N V M Z) $;

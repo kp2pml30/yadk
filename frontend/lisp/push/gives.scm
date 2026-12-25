@@ -87,13 +87,16 @@
 		(theorem F lhgRevsWord ((o d k set)) #"lhgRevs d o -> lhgRevOne d sx_Nil k lr_bar o" (use-all '(e1 k1 w1) (list (the 'sx_Nil 'sx_Nil_set) 'k 124) 'lhgRevOneC))
 		(theorem F lhgRevsText ((o d k set)) #"lhgRevs d o -> lhgRevOne d sx_Nil k lr_double o" (use-all '(e1 k1 w1) (list (the 'sx_Nil 'sx_Nil_set) 'k 34) 'lhgRevOneC))
 		(theorem F lhgRevsHash ((o d k set)) #"lhgRevs d o -> lhgRevOne d sx_Nil k sxt_hash o" (use-all '(e1 k1 w1) (list (the 'sx_Nil 'sx_Nil_set) 'k 35) 'lhgRevOneC))
-		# the run RUN to what is turned round, a set by BODY-SET, and then to the datum by MADE, for the mark W
+		# the run RUN to what is turned round onto nothing by NIL, a set by BODY-SET, and then to the datum by MADE, for the mark W
 		(define (whole nil run made w body-set)
-			`(Lsyl (!! lhtRunRun r1) (iand ,(rerun (turn= refl `(La1i (ax_mp ,nil Teqcom)) refl) refl refl refl run)
+			`(Lsyl (!! lhtRunRun r1) (iand ,(rerun (turn= refl (if nil `(La1i (ax_mp ,nil Teqcom)) refl) refl) refl refl refl run)
 				(Lsyl (!! lhtAlone r1 ,(turn-set nil-set body-set (num-set w)) xSetS ,(give-set datum-set) xSetS)
 					(Lsyl (lhtMade ,body-set ,(num-set w) ,datum-set) ,made)))))
 		(theorem F lhgList ((o d k set)) #"sx_isLDatum d /\ lhgTurns d o -> lhtRun (lr_turn (lpd_datum d) lm_nil mz) k (lr_give (lpd_datum (lps_turn d sx_ldNil))) k o"
 			(whole 'lpd_datumNil '(Lmpd (La1i sx_isLDatum_ldNil) (Lsyl lhgTurnsList anr)) '(La1i lhgMadeList) 0 datum-set))
+		(theorem F lhgTurnsShut ((o d e k set)) #"lhgTurns d o -> lhgTurnOne d e k mz o" (use-all '(e1 k1 w1) '(e k 0) 'lhgTurnOneC))
+		(theorem F lhgShut ((o d e k set)) #"sx_isLDatum e /\ lhgTurns d o -> lhtRun (lr_turn (lpd_datum d) (lpd_datum e) mz) k (lr_give (lpd_datum (lps_turn d e))) k o"
+			(whole #false '(Lmpd anl (Lsyl lhgTurnsShut anr)) '(La1i lhgMadeList) 0 datum-set))
 		(theorem F lhgBytes ((o d k set) (L class))
 			#"(sx_isLDatum d /\ lhgTurns d o) /\ lps_octets (lps_turn d sx_ldNil) = sx_Some L -> lhtRun (lr_turn (lpd_datum d) lm_nil lt_c8) k (lr_give (lpd_datum (sx_ldBytes L))) k o"
 			(whole 'lpd_datumNil `(Lmpd (La1i sx_isLDatum_ldNil) (Lsyl lhgTurnsBytes ,(snd 'anl)))
@@ -124,22 +127,32 @@
 			(str #"sx_isList lhbAscii l -> lhtRun (lr_turn (lpd_chars l) lm_nil lr_double) k (lr_give (lpd_datum (sx_ldTyped " (word text-name) #" (sx_ldBytes (lps_reverse l sx_Nil))))) k o")
 			(letters nats 'lhgRevsText '(Lsyl lhgMadeText lhgAscii) 34))
 
-		# -- What is open: X is it for the pushing, A are the datums in the innermost list, W its mark, and K is it for the grammar
+		# -- What is open: X is it for the pushing, A are the datums in the innermost list, F that list, and K is it for the grammar
 		(def F local lhgTopOf ((X class)) wff #"X = sx_lnTop")
-		(def F local lhgHeadOf ((X D K W class)) wff #"X = sx_lnList D K /\ W = mz \/ X = sx_lnOctets D K /\ W = lt_c8")
-		(def F local lhgListOf ((X D B K W class) (o set)) wff #"(lhgHeadOf X D K W /\ B = lpd_datum D) /\ ((sx_isLDatum D /\ lhgTurns D o) /\ sx_isLOpen K)")
+		(def F local lhgHeadOf ((X A D K F class) (dummy e set)) wff
+			(string-append "X = sx_lnList D K /\\ F = lr_open mz A \\/ X = sx_lnOctets D K /\\ F = lr_open lt_c8 A \\/ X = sx_lnTail D K /\\ F = lr_tail A \\/ "
+				"E. e ((X = sx_lnShut e D K /\\ F = lr_shut A (lpd_datum e)) /\\ sx_isLDatum e)"))
+		(theorem F lhgHeadList ((X A D K F class)) #"X = sx_lnList D K /\ F = lr_open mz A -> lhgHeadOf X A D K F" (with-dummies (e1) (nth-or 0 4 'Lid)))
+		(theorem F lhgHeadOctets ((X A D K F class)) #"X = sx_lnOctets D K /\ F = lr_open lt_c8 A -> lhgHeadOf X A D K F" (with-dummies (e1) (nth-or 1 4 'Lid)))
+		(theorem F lhgHeadTail ((X A D K F class)) #"X = sx_lnTail D K /\ F = lr_tail A -> lhgHeadOf X A D K F" (with-dummies (e1) (nth-or 2 4 'Lid)))
+		(theorem F lhgHeadShut ((X A D K F E class) (he #"xSet E")) #"(X = sx_lnShut E D K /\ F = lr_shut A (lpd_datum E)) /\ sx_isLDatum E -> lhgHeadOf X A D K F"
+			(nth-or 3 4
+				`(!! xPut e1 he (iand
+					(iand ,(tr (fst (fst 'anl)) (mp* 'sx_lnShut_eq (sym 'anr) refl refl)) ,(tr (snd (fst 'anl)) (pair refl (pair refl `(Lsyl lwkDatumC ,(sym 'anr))))))
+					(mpbird (Lsyl sx_indCong anr) ,(snd 'anl))))))
+		(def F local lhgListOf ((X A D B K F class) (o set)) wff #"(lhgHeadOf X A D K F /\ B = lpd_datum D) /\ ((sx_isLDatum D /\ lhgTurns D o) /\ sx_isLOpen K)")
 		(def F local lhgMarkOf ((X K class)) wff #"X = sx_lnMark K /\ sx_isLOpen K")
-		(def F local lhgStep ((o i z set) (dummy x a d b k w j set)) wff
+		(def F local lhgStep ((o i z set) (dummy x a d b k f j set)) wff
 			(string-append "E. x E. a (lhgTopOf x /\\ z = pr x (pr a (pr (lr_open u1 a) mz))) \\/ "
-				"E. x E. a E. d E. b E. k E. w E. j ((pr k (pr b j) e. i /\\ lhgListOf x d b k w o) /\\ z = pr x (pr a (pr (lr_open w a) j))) \\/ "
+				"E. x E. a E. d E. b E. k E. f E. j ((pr k (pr b j) e. i /\\ lhgListOf x a d b k f o) /\\ z = pr x (pr a (pr f j))) \\/ "
 				"E. x E. a E. k E. j ((pr k (pr a j) e. i /\\ lhgMarkOf x k) /\\ z = pr x (pr a (pr (lr_mark lr_quote) j)))"))
 		(def F local lhgRule ((o set) (dummy i z set)) class #"relationClass i z (lhgStep o i z)")
 		(def F local lhgOpen ((o set) (X A K class)) wff #"sx_ind (lhgRule o) (pr X (pr A K))")
 		(theorem F lhgStepC ((o i z j x set)) #"i = j /\ z = x -> (lhgStep o i z <-> lhgStep o j x)" (proof (by congr)))
 		(theorem F lhgStepAt ((o i z set)) #"iterEdge i z (lhgRule o) <-> lhgStep o i z"
 			`(!! relationAt i1 z1 @ exp @ Lsyl lhgStepC (iand ,(eqs 'anl) ,(eqs 'anr))))
-		(theorem F lhgListOfC ((X D B K W Y E C J V class) (o set))
-			#"X = Y /\ (D = E /\ (B = C /\ (K = J /\ W = V))) -> (lhgListOf X D B K W o <-> lhgListOf Y E C J V o)" (proof (by congr)))
+		(theorem F lhgListOfC ((X A D B K F Y H E C J G class) (o set))
+			#"X = Y /\ (A = H /\ (D = E /\ (B = C /\ (K = J /\ F = G)))) -> (lhgListOf X A D B K F o <-> lhgListOf Y H E C J G o)" (proof (by congr)))
 		(theorem F lhgMarkOfC ((X K Y J class)) #"X = Y /\ K = J -> (lhgMarkOf X K <-> lhgMarkOf Y J)" (proof (by congr)))
 		(theorem F lhgTopOfC ((X Y class)) #"X = Y -> (lhgTopOf X <-> lhgTopOf Y)" (proof (by congr)))
 		(define step '(:steps (by decide lhgTopOf lhgListOf lhgMarkOf (same lhgTopOfC lhgListOfC lhgMarkOfC))))
@@ -147,22 +160,22 @@
 		(theorem F lhgMono ((o set)) #"sx_mono (lhgRule o)" (grows 'lhgStepAt 'lhgMore))
 		(theorem F lhgTopStep ((o x a y i set)) #"lhgTopOf x /\ y = pr x (pr a (pr (lr_open u1 a) mz)) -> lhgStep o i y" step)
 		(theorem F lhgTop ((o x a set)) #"lhgTopOf x -> lhgOpen o x a (pr (lr_open u1 a) mz)" (close-0 'lhgStepAt 'lhgTopStep '(x a (0 1 . a) . 0)))
-		(theorem F lhgListStep ((o x a d b k w j v z y i set))
-			#"((((lhgListOf x d b k w o /\ v = pr k (pr b j)) /\ z = pr k (pr b j)) /\ y = pr x (pr a (pr (lr_open w a) j))) /\ v es. i) /\ z es. i -> lhgStep o i y" step)
-		(theorem F lhgListIn ((o x a d b k w j set)) #"lhgListOf x d b k w o /\ lhgOpen o k b j -> lhgOpen o x a (pr (lr_open w a) j)"
-			(close-1 'lhgStepAt 'lhgListStep '(x a (0 w . a) . j) 'anl 'anr))
+		(theorem F lhgListStep ((o x a d b k f j v z y i set))
+			#"((((lhgListOf x a d b k f o /\ v = pr k (pr b j)) /\ z = pr k (pr b j)) /\ y = pr x (pr a (pr f j))) /\ v es. i) /\ z es. i -> lhgStep o i y" step)
+		(theorem F lhgListIn ((o x a d b k f j set)) #"lhgListOf x a d b k f o /\ lhgOpen o k b j -> lhgOpen o x a (pr f j)"
+			(close-1 'lhgStepAt 'lhgListStep '(x a f . j) 'anl 'anr))
 		(define quote-tree (cons 10 (foldr (λ (c r) (ilist 2 (cons 8 c) r)) '(0 . 0) (string->bytes "quote"))))
 		(theorem F lhgMarkStep ((o x a k j w z y i set))
 			#"((((lhgMarkOf x k /\ w = pr k (pr a j)) /\ z = pr k (pr a j)) /\ y = pr x (pr a (pr (lr_mark lr_quote) j))) /\ w es. i) /\ z es. i -> lhgStep o i y" step)
 		(theorem F lhgMarkIn ((o x a k j set)) #"lhgMarkOf x k /\ lhgOpen o k a j -> lhgOpen o x a (pr (lr_mark lr_quote) j)"
 			(close-1 'lhgStepAt 'lhgMarkStep `(x a (3 . ,quote-tree) . j) 'anl 'anr))
 
-		(def F local lhgCases ((o set) (X A K class) (dummy d k w j set)) wff
+		(def F local lhgCases ((o set) (X A K class) (dummy d k f j set)) wff
 			(string-append "X = sx_lnTop /\\ K = pr (lr_open u1 A) mz \\/ "
-				"E. d E. k E. w E. j ((lhgHeadOf X d k w /\\ ((sx_isLDatum d /\\ lhgTurns d o) /\\ sx_isLOpen k)) /\\ (K = pr (lr_open w A) j /\\ lhgOpen o k (lpd_datum d) j)) \\/ "
+				"E. d E. k E. f E. j ((lhgHeadOf X A d k f /\\ ((sx_isLDatum d /\\ lhgTurns d o) /\\ sx_isLOpen k)) /\\ (K = pr f j /\\ lhgOpen o k (lpd_datum d) j)) \\/ "
 				"E. k E. j ((X = sx_lnMark k /\\ sx_isLOpen k) /\\ (K = pr (lr_mark lr_quote) j /\\ lhgOpen o k A j))"))
 		(theorem F lhgOpenC ((o set) (X A K Y B J class)) #"X = Y /\ (A = B /\ K = J) -> (lhgOpen o X A K <-> lhgOpen o Y B J)" (proof (by congr)))
-		(theorem F lhgHeadOfC ((X Y D K W class)) #"X = Y -> (lhgHeadOf X D K W <-> lhgHeadOf Y D K W)" (proof (by congr)))
+		(theorem F lhgHeadOfC ((X Y A B D K F class)) #"X = Y /\ A = B -> (lhgHeadOf X A D K F <-> lhgHeadOf Y B D K F)" (proof (by congr)))
 		(theorem F lhgInv ((o set) (X A K class) (hx #"xSet X") (ha #"xSet A") (hk #"xSet K")) #"lhgOpen o X A K -> lhgCases o X A K"
 			(lets
 				# the parts of the edge, whose last one LAST proves to be a set
@@ -170,17 +183,17 @@
 							(let* ((e (tr (sym (snd 'anl)) (snd 'anr))) (one `(xInjD hx (xSetP ha hk) xSetS (xSetP xSetS ,last) ,e)) (two `(xInjD ha hk xSetS ,last ,(snd one))))
 								(values (fst one) (fst two) (snd two)))))
 					(member `(Lsyl sxuOfAt (sylc (!! sxuSub z) ,(fst (fst 'anl)) ,(fst (fst 'anr))))))
-				(with-dummies (d5 k5 w5 j5 k6 j6)
+				(with-dummies (d5 k5 f5 j5 k6 j6)
 				`(!! sxuInv x i z lhgMono
 					,(open '(Lsyl (bi1i lhgStepAt) (Lsyl anr anl))
 						(list '(x1 a1)
 							(lets ((x a k (parts (tset '((0 1 . a1) . 0)))))
 								`(orld (orld (iand ,(tr x (fst 'anr)) ,(tr k (pair (pair refl (pair refl (sym a))) refl)))))))
-						(list '(x1 a1 d1 b1 k1 w1 j1)
-							(lets ((x a k (parts (tset '((0 w1 . a1) . j1)))) (of (snd (fst 'anr))))
-								`(orld (orrd ,(ex '(d1 k1 w1 j1)
-									`(iand (iand (mpbird (Lsyl lhgHeadOfC ,x) ,(fst (fst of))) ,(snd of))
-										(iand ,(tr k (pair (pair refl (pair refl (sym a))) refl)) (mpbid (Lsyl lhgOpenC (iand ,refl (iand ,(snd (fst of)) ,refl))) ,member))))))))
+						(list '(x1 a1 d1 b1 k1 f1 j1)
+							(lets ((x a k (parts (tset '(f1 . j1)))) (of (snd (fst 'anr))))
+								`(orld (orrd ,(ex '(d1 k1 f1 j1)
+									`(iand (iand (mpbird (Lsyl lhgHeadOfC (iand ,x ,a)) ,(fst (fst of))) ,(snd of))
+										(iand ,k (mpbid (Lsyl lhgOpenC (iand ,refl (iand ,(snd (fst of)) ,refl))) ,member))))))))
 						(list '(x1 a1 k1 j1)
 							(lets ((x a k (parts `(xSetP ,(tset (cons 3 quote-tree)) xSetS))) (of (snd (fst 'anr))))
 								`(orrd ,(ex '(k1 j1)
@@ -189,7 +202,7 @@
 
 		# -- Giving
 		(def F local lhgAt ((D R J class) (o set)) wff #"(sx_isLDatum D /\ lhgTurns D o) /\ (sx_isLOpen R /\ lhgOpen o R (lpd_datum D) J)")
-		(def F local lhgGiven ((S V K class) (o set) (dummy e r j set)) wff #"E. e E. r E. j (S = sx_lrAt sx_lkNone e r /\ (lhgAt e r j o /\ lhtRun (lr_give V) K lr_none j o))")
+		(def F local lhgGiven ((S V K class) (o set) (dummy e r j set)) wff #"S = sx_lrBad \/ E. e E. r E. j (S = sx_lrAt sx_lkNone e r /\ (lhgAt e r j o /\ lhtRun (lr_give V) K lr_none j o))")
 		(theorem F lhgAtC ((D R J E S K class) (o set)) #"D = E /\ (R = S /\ J = K) -> (lhgAt D R J o <-> lhgAt E S K o)" (proof (by congr)))
 		(define (eq3 f a b c) `(Lsyl ,f (iand ,a (iand ,b ,c))))
 		(theorem F lhgStateC ((T D R U E S class)) #"T = U /\ (D = E /\ R = S) -> sx_lrAt T D R = sx_lrAt U E S" (proof (by congr)))
@@ -198,48 +211,107 @@
 				(equation env '(lhgGiveTopE (D S) ((ws_isSet D) (ws_isSet S) (sx_sized (sx_lnTop))) (lps_give D S (sx_lnTop))))
 				(equation env '(lhgGiveListE (D S E K) ((ws_isSet D) (ws_isSet S) (ws_isSet E) (ws_isSet K) (sx_sized (sx_lnList E K))) (lps_give D S (sx_lnList E K))))
 				(equation env '(lhgGiveOctetsE (D S E K) ((ws_isSet D) (ws_isSet S) (ws_isSet E) (ws_isSet K) (sx_sized (sx_lnOctets E K))) (lps_give D S (sx_lnOctets E K))))
+				(equation env '(lhgGiveTailE (D S E K) ((ws_isSet D) (ws_isSet S) (ws_isSet E) (ws_isSet K) (sx_sized (sx_lnTail E K))) (lps_give D S (sx_lnTail E K))))
+				(equation env '(lhgGiveShutE (D S A E K) ((ws_isSet D) (ws_isSet S) (ws_isSet A) (ws_isSet E) (ws_isSet K) (sx_sized (sx_lnShut A E K))) (lps_give D S (sx_lnShut A E K))))
 				(equation env '(lhgGiveMarkE (D S K) ((ws_isSet D) (ws_isSet S) (ws_isSet K) (sx_sized (sx_lnMark K))) (lps_give D S (sx_lnMark K)))))))
+
+		# -- What opens: the text, a list and a mark
+		(define nil-typed-at '(La1i (iani sx_isLDatum_ldNil (!! lhgTurnsNil e1 k1 w1))))
+		(define none (num-set 0))
+		(define (frame-set w l) `(xSetP ,none (xSetP ,(num-set w) ,l)))
+		(define (list-set kind) (set-of-node (string->symbol (str "sx_" kind "_set")) 'ws_setSet 'ws_setSet))
+		(define shut-set (set-of-node 'sx_lnShut_set 'ws_setSet 'ws_setSet 'ws_setSet))
+		# what opens and what is in it are sets by X-SET and A-SET, A= is for another class of the latter, and K for what is open then
+		(define (opening x-set a-set a= k p)
+			`(!! opsUse x1 (La1i ,x-set) (!! opsUse a1 (La1i ,a-set) (mpbid ,(eq3 'lhgOpenC (at 2 1) (if a= (tr (at 2 2) (sym `(La1i ,a=))) (at 2 2)) (k (at 2 2))) ,p))))
+		# the same for a list, a set by F-SET, inside the one that AROUND is `lhgAt` of. HEAD proves which one it is from 3 equalities
+		(define (framed x-set a-set a= f-set head around)
+			(let ((around (downs 4 around)))
+				(opening x-set a-set a= (λ (a) refl)
+					`(!! opsUse f2 (La1i ,f-set) (!! opsUse b1 (La1i ,datum-set)
+						(mpbid ,(eq3 'lhgOpenC refl refl (pair (at 4 3) refl)) (Lsyl lhgListIn (iand
+							(iand (iand ,(head (at 4 1) (at 4 2) (at 4 3)) anr) (iand ,(fst around) ,(fst (snd around))))
+							(mpbird ,(eq3 'lhgOpenC refl 'anr refl) ,(snd (snd around)))))))))))
+		# HEAD for ( and `#u8(`
+		(define (list-head lemma x a f) `(Lsyl ,lemma (iand ,x ,(tr f (pair refl (pair refl (sym a)))))))
+		(define (open-list kind lemma w)
+			`(iand ,nil-typed-at (iand ,(mp* (string->symbol (str "sx_isLOpen_" kind)) (fst (fst 'Lid)) (fst (snd 'Lid)))
+				,(framed (list-set kind) nil-set 'lpd_datumNil (frame-set w nil-set) (λ (x a f) (list-head lemma x a f)) 'Lid))))
+		(theorem F lhgOpenTop ((o set)) #"lhgAt sx_ldNil sx_lnTop (pr (lr_open u1 lm_nil) mz) o"
+			`(ax_mp tru (iand ,nil-typed-at (iand (La1i sx_isLOpen_lnTop)
+				,(opening 'sx_lnTop_set nil-set 'lpd_datumNil (λ (a) (pair (pair refl (pair refl a)) refl)) `(Lsyl lhgTop ,(at 2 1)))))))
+		(theorem F lhgOpenList ((o s r j set)) #"lhgAt s r j o -> lhgAt sx_ldNil (sx_lnList s r) (pr (lr_open mz lm_nil) j) o" (open-list 'lnList 'lhgHeadList 0))
+		(theorem F lhgOpenOctets ((o s r j set)) #"lhgAt s r j o -> lhgAt sx_ldNil (sx_lnOctets s r) (pr (lr_open lt_c8 lm_nil) j) o" (open-list 'lnOctets 'lhgHeadOctets 56))
+		(theorem F lhgOpenTail ((o s d k j set))
+			#"(sx_isLDatum s /\ lhgTurns s o) /\ lhgAt d k j o -> lhgAt s (sx_lnTail d k) (pr (lr_tail (lpd_datum s)) j) o"
+			`(iand anl (iand ,(mp* 'sx_isLOpen_lnTail (fst (fst 'anr)) (fst (snd 'anr)))
+				,(framed (list-set 'lnTail) datum-set #false `(xSetP ,(num-set 1) ,datum-set) (λ (x a f) `(Lsyl lhgHeadTail (iand ,x ,(tr f (pair refl (sym a)))))) 'anr))))
+		(theorem F lhgOpenShut ((o s e d k j set))
+			#"((sx_isLDatum s /\ lhgTurns s o) /\ sx_isLDatum e) /\ lhgAt d k j o -> lhgAt s (sx_lnShut e d k) (pr (lr_shut (lpd_datum s) (lpd_datum e)) j) o"
+			`(iand ,(fst 'anl) (iand ,(mp* 'sx_isLOpen_lnShut (snd 'anl) (fst (fst 'anr)) (fst (snd 'anr)))
+				,(framed shut-set datum-set #false `(xSetP ,(num-set 2) (xSetP ,datum-set ,datum-set))
+					(λ (x a f) `(Lsyl (lhgHeadShut xSetS) (iand (iand ,x ,(tr f (pair refl (pair (sym a) refl)))) ,(downs 4 (snd 'anl))))) 'anr))))
+		(theorem F lhgOpenMark ((o s r j set)) #"lhgAt s r j o -> lhgAt s (sx_lnMark r) (pr (lr_mark lr_quote) j) o"
+			`(iand anl (iand (Lsyl sx_isLOpen_lnMark ,(fst (snd 'Lid)))
+				,(opening '(ax_mp ws_setSet sx_lnMark_set) datum-set #false (λ (a) refl)
+					`(Lsyl lhgMarkIn (iand (iand ,(at 2 1) ,(fst (snd (up 2)))) (mpbird ,(eq3 'lhgOpenC refl (at 2 2) refl) ,(snd (snd (up 2))))))))))
+
+		(theorem F lhgGivenMake ((o set) (S V K E R N class) (he #"xSet E") (hr #"xSet R") (hn #"xSet N"))
+			#"S = sx_lrAt sx_lkNone E R /\ (lhgAt E R N o /\ lhtRun (lr_give V) K lr_none N o) -> lhgGiven S V K o"
+			(let ((e (at 3 1)) (r (at 3 2)) (j (at 3 3)))
+				`(orrd (!! xPut e1 he (!! xPut r1 hr (!! xPut j1 hn
+					(iand ,(tr (fst (up 3)) (eq3 'lhgStateC refl (sym e) (sym r)))
+						(iand (mpbird ,(eq3 'lhgAtC e r j) ,(fst (snd (up 3)))) ,(rerun refl refl refl j (snd (snd (up 3))))))))))))
+		(theorem F lhgGivenBad ((S V K class) (o set)) #"S = sx_lrBad -> lhgGiven S V K o" (with-dummies (d1 d2 d3) '(orld Lid)))
 		(theorem F lhgGiveEnd ((o d s k set) (J N class) (hn #"xSet N"))
 			#"((sx_isLDatum d /\ (sx_isLDatum s /\ lhgTurns s o)) /\ (sx_isLOpen k /\ lps_give d s k = sx_lrAt sx_lkNone (sx_ldPair d s) k)) /\ (lhgOpen o k (lm_pair (lpd_datum d) (lpd_datum s)) N /\ lhtRun (lr_give (lpd_datum d)) J lr_none N o) -> lhgGiven (lps_give d s k) (lpd_datum d) J o"
-			(let ((td (fst (fst 'anl))) (ts (fst (snd (fst 'anl)))) (e (at 3 1)) (r (at 3 2)) (j (at 3 3)) (g (λ (p) `(Lsyl ,p ,(up 3)))))
-				`(!! xPut e1 ,(set-of-node 'sx_ldPair_set 'ws_setSet 'ws_setSet) (!! xPut r1 xSetS (!! xPut j1 hn
-					(iand ,(tr (g (snd (snd 'anl))) (eq3 'lhgStateC refl (sym e) (sym r)))
-						(iand
-							(mpbird ,(eq3 'lhgAtC e r j)
-								,(g `(iand
-										(iand ,(mp* 'sx_isLDatum_ldPair td ts) (Lsyl (!! lhgTurnsPair e2 k2 w2) (iand (iand ,td ,ts) ,(snd (snd (fst 'anl))))))
-										(iand ,(fst (snd 'anl)) (mpbird ,(eq3 'lhgOpenC refl (mp* 'lpd_datumPair td ts) refl) ,(fst 'anr))))))
-							,(rerun refl refl refl j (snd (snd (up 3)))))))))))
+			(let ((td (fst (fst 'anl))) (ts (fst (snd (fst 'anl)))))
+				`(Lsyl (lhgGivenMake ,(set-of-node 'sx_ldPair_set 'ws_setSet 'ws_setSet) xSetS hn) (iand ,(snd (snd 'anl)) (iand
+					(iand
+						(iand ,(mp* 'sx_isLDatum_ldPair td ts) (Lsyl (!! lhgTurnsPair e2 k2 w2) (iand (iand ,td ,ts) ,(snd (snd (fst 'anl))))))
+						(iand ,(fst (snd 'anl)) (mpbird ,(eq3 'lhgOpenC refl (mp* 'lpd_datumPair td ts) refl) ,(fst 'anr))))
+					,(snd 'anr))))))
 		(theorem F lhgGivePlain ((o d s k j set))
 			#"(sx_isLDatum d /\ lhgAt s k j o) /\ ~ sx_head k = sym_lnMark -> lhgGiven (lps_give d s k) (lpd_datum d) j o"
-			(let* ((tk (fst (snd (snd (fst 'anl))))) (v (pair-set datum-set datum-set))
-					(before (λ (n) (downs n 'anr)))
-					(next-open (λ (p) `(!! opsUse a1 (La1i ,v) (mpbid ,(eq3 'lhgOpenC refl 'anr (pair (pair refl (pair refl 'anr)) refl)) ,p))))
+			(let* ((typed (fst 'anl)) (before (fst (snd 'anl))) (tk (fst (snd (snd 'anl)))) (v (pair-set datum-set datum-set))
 					# K = K' is KIND, by which EQ says what giving there is
 					(given (λ (kind eq) (tr (mp* 'lps_giveEq refl refl kind) (tr eq (eq3 'lhgStateC refl refl (sym kind))))))
-					(inside (λ (eq) (given (fst 'anr)
-						(mp* eq is-set is-set is-set is-set `(mpbid (Lsyl sx_sizedEq ,(fst 'anr)) (Lsyl sx_isLOpenSized ,(down tk)))))))
-					# STATE is what giving there is, J is known by IS, REST is behind the innermost list, W-SET is for its mark, and OPEN that it is
-					# still open
-					(done (λ (state is w-set rest open)
-						(let ((next `(xSetP (xSetP ,(num-set 0) (xSetP ,w-set ,v)) ,rest))
-								(typed `(iand (iand ,(fst (fst 'anl)) ,(fst (snd (fst 'anl)))) (iand ,tk ,state))))
-							`(Lsyl (lhgGiveEnd ,next) (iand ,typed (iand ,(next-open open)
+					# D facts behind, STATE is what giving there is, J is known by IS, REST is behind the innermost list, W is its mark, and OPEN that it
+					# is still open
+					(done (λ (d state is w rest open)
+						(let ((next `(xSetP ,(frame-set w v) ,rest)))
+							`(Lsyl (lhgGiveEnd ,next) (iand (iand (iand ,(downs d typed) ,(downs d before)) (iand ,(downs d tk) ,state)) (iand ,open
 								,(rerun refl is refl refl
-									(run-by `(lhtGiveList ,datum-set ,w-set ,datum-set ,rest)
-										(give-set datum-set) `(xSetP (xSetP ,(num-set 0) (xSetP ,w-set ,datum-set)) ,rest) (num-set 0) next)))))))))
-				(open `(Lsyl (lhgInv xSetS ,datum-set xSetS) ,(snd (snd (snd (fst 'Lid)))))
-					(list '() (done (given (fst 'anr) (mp* 'lhgGiveTopE is-set is-set '(La1i (ax_mp sx_isLOpen_lnTop sx_isLOpenSized)))) (snd 'anr) (num-set 1) (num-set 0)
-						`(Lsyl lhgTop ,(fst (before 1)))))
-					(list '(d1 k1 w1 j1)
-						(done (cases* (fst (fst 'anr)) (inside 'lhgGiveListE) (inside 'lhgGiveOctetsE)) (fst (snd 'anr)) 'xSetS 'xSetS
-							`(!! opsUse b1 (La1i ,datum-set) (Lsyl lhgListIn (iand (iand (iand ,(fst (fst (before 2))) anr) ,(snd (fst (before 2))))
-								(mpbird ,(eq3 'lhgOpenC refl 'anr refl) ,(snd (snd (before 2)))))))))
-					(list '(k1 j1) `(sylc absurd ,(snd 'anl) ,(tr `(Lsyl sx_headEq ,(fst (fst 'anr))) '(La1i sx_headNode)))))))
+									(run-by `(lhtGiveList ,datum-set ,(num-set w) ,datum-set ,rest) (give-set datum-set) `(xSetP ,(frame-set w datum-set) ,rest) none next))))))))
+					# a list is open: the fact before the last one, and the last one is what list it is
+					(fact (down 'anr)) (types (snd (fst fact))) (around `(iand ,(fst types) (iand ,(snd types) ,(snd (snd fact)))))
+					(is (tr (fst (snd fact)) (pair (snd 'anr) refl)))
+					(by (λ (eq kind n) (apply mp* (cons eq (append (make-list n is-set) (list `(mpbid (Lsyl sx_sizedEq ,kind) (Lsyl sx_isLOpenSized ,(downs 2 tk)))))))))
+					(listed (λ (lemma w eq)
+						(done 2 (given (fst 'anr) (by eq (fst 'anr) 4)) is w 'xSetS
+							(framed 'xSetS v #false (frame-set w v) (λ (x a f) (list-head lemma (tr x (downs 4 (fst 'anr))) a f)) around)))))
+				(open `(Lsyl (lhgInv xSetS ,datum-set xSetS) ,(snd (snd (snd 'anl))))
+					(list '() (done 1 (given (fst 'anr) (mp* 'lhgGiveTopE is-set is-set '(La1i (ax_mp sx_isLOpen_lnTop sx_isLOpenSized)))) (snd 'anr) 1 none
+						`(!! opsUse a1 (La1i ,v) (mpbid ,(eq3 'lhgOpenC refl 'anr (pair (pair refl (pair refl 'anr)) refl)) (Lsyl lhgTop ,(fst (down 'anr)))))))
+					(list '(d1 k1 f1 j1)
+						(open (fst (fst 'anr))
+							(list '() (listed 'lhgHeadList 0 'lhgGiveListE))
+							(list '() (listed 'lhgHeadOctets 56 'lhgGiveOctetsE))
+							(list '()
+								(let ((next `(xSetP (xSetP ,(num-set 2) (xSetP ,datum-set ,datum-set)) xSetS)))
+									`(Lsyl (lhgGivenMake xSetS ,shut-set ,next) (iand
+										,(tr (mp* 'lps_giveEq refl refl (fst 'anr)) (by 'lhgGiveTailE (fst 'anr) 4))
+										(iand (Lsyl lhgOpenShut (iand (iand ,(downs 2 before) ,(downs 2 typed)) ,around))
+											,(rerun refl is refl refl
+												(run-by `(lhtGiveTail ,datum-set ,datum-set xSetS) (give-set datum-set) `(xSetP (xSetP ,(num-set 1) ,datum-set) xSetS) none next)))))))
+							(list '(e1) (let ((kind (fst (fst 'anr)))) `(Lsyl lhgGivenBad ,(tr (mp* 'lps_giveEq refl refl kind) (by 'lhgGiveShutE kind 5)))))))
+					(list '(k1 j1) `(sylc absurd ,(down 'anr) ,(tr `(Lsyl sx_headEq ,(fst (fst 'anr))) '(La1i sx_headNode)))))))
 		(theorem F lhgGivenBack ((bound e r j set) (o set) (S T V W K J class)) #"(S = T /\ lhtRun (lr_give V) K (lr_give W) J o) /\ lhgGiven T W J o -> lhgGiven S V K o"
-			(open 'anr (list '(e r j)
-				(ex '(e r j) `(iand ,(tr (fst (fst 'anl)) (fst 'anr))
-					(iand ,(fst (snd 'anr)) (Lsyl (!! lhtRunRun r1) (iand ,(snd (fst 'anl)) ,(snd (snd 'anr))))))))))
+			(open 'anr
+				(list '() `(Lsyl lhgGivenBad ,(tr (fst (fst 'anl)) 'anr)))
+				(list '(e r j)
+					`(orrd ,(ex '(e r j) `(iand ,(tr (fst (fst 'anl)) (fst 'anr))
+						(iand ,(fst (snd 'anr)) (Lsyl (!! lhtRunRun r1) (iand ,(snd (fst 'anl)) ,(snd (snd 'anr)))))))))))
 
 		# -- The marks before a datum, which stand for lists with it
 		(def F local lhgQuoted ((D class)) class (str "sx_ldPair (sx_ldSym " (word (string->bytes "quote")) ") (sx_ldPair D sx_ldNil)"))
@@ -273,7 +345,9 @@
 				(each
 					(open `(Lsyl (lhgInv ,mark-set ,datum-set xSetS) ,(snd (snd (snd 'anr))))
 						(list '() (clash 'lnTop))
-						(list '(d1 k1 w1 j1) (cases* (fst (fst 'anr)) (clash 'lnList) (clash 'lnOctets)))
+						(list '(d1 k1 f1 j1)
+							(open (fst (fst 'anr)) (list '() (clash 'lnList)) (list '() (clash 'lnOctets)) (list '() (clash 'lnTail))
+								(list '(e1) `(Lmpd ,(fst 'anr) (exp ,(clash 'lnShut))))))
 						(list '(k1 j1)
 							`(Lsyl (!! lhgGivenBack e1 r1 j2) (iand
 								(iand ,(mp* 'lhgGiveMarkE is-set is-set is-set `(Lsyl sx_isLOpenSized (Lsyl sx_isLOpen_lnMark ,rest)))
@@ -285,43 +359,17 @@
 										(iand ,(fst at) (iand ,rest (mpbird ,(eq3 'lhgOpenC `(Lsyl sx_lnMark_inj1 ,(fst (fst 'anr))) refl refl) ,(snd (snd 'anr))))))
 									(Lsyl lhgGivesQuoted ,(snd (up 2)))))))))))
 		(theorem F lhgGivesAll ((o r set)) #"sx_isLOpen r -> lhgGives r o"
-			(let* ((in '(!! sx_abI u v lhgGivesC)) (list-set (set-of-node 'sx_lnList_set 'ws_setSet 'ws_setSet)) (octets-set (set-of-node 'sx_lnOctets_set 'ws_setSet 'ws_setSet))
-					(plain (λ (set kind) `(!! lhgGivesPlainOf r1 ,set (ax_mp ,(sx-sym-ne kind 'lnMark) (ax_mp ,(tr (sym '(La1i sx_headNode)) 'Lid) con3))))))
+			(let* ((in '(!! sx_abI u v lhgGivesC))
+					(plain (λ (set kind) `(!! lhgGivesPlainOf r1 ,set (ax_mp ,(sx-sym-ne kind 'lnMark) (ax_mp ,(tr (sym '(La1i sx_headNode)) 'Lid) con3)))))
+					(listed (λ (kind) (let ((set (list-set kind))) `(exp (exp (sylc ,in (La1i ,set) (La1i ,(plain set kind)))))))))
 				`(Lsyl (!! sx_abE u v lhgGivesC)
-					(!! sx_isLOpenInd a b
+					(!! sx_isLOpenInd a b c
 						(ax_mp ,(plain 'sx_lnTop_set 'lnTop) (ax_mp sx_lnTop_set ,in))
-						(exp (exp (sylc ,in (La1i ,list-set) (La1i ,(plain list-set 'lnList)))))
-						(exp (exp (sylc ,in (La1i ,octets-set) (La1i ,(plain octets-set 'lnOctets)))))
+						,(listed 'lnList) ,(listed 'lnOctets) ,(listed 'lnTail)
+						(exp (exp (exp (sylc ,in (La1i ,shut-set) (La1i ,(plain shut-set 'lnShut))))))
 						(exp (sylc ,in (La1i (ax_mp ws_setSet sx_lnMark_set)) (Lsyl (!! lhgGivesMark d1 s1 j1) (iand anl (Lsyl (!! sx_abE u v lhgGivesC) (Lsyl sx_elOf anr))))))))))
 		(theorem F lhgGive ((o d s r j set)) #"sx_isLDatum d /\ lhgAt s r j o -> lhgGiven (lps_give d s r) (lpd_datum d) j o"
 			`(Lmpd Lid (Lsyl lhgGivesAt (Lsyl lhgGivesAll ,(fst (snd 'anr))))))
 		(theorem F lhgGiveC2 ((D E S R J class) (o set)) #"D = E -> (lhgGiven (lps_give D S R) (lpd_datum D) J o <-> lhgGiven (lps_give E S R) (lpd_datum E) J o)" (proof (by congr)))
 		(theorem F lhgGiveOf ((D class) (o s r j set)) #"sx_isLDatum D /\ lhgAt s r j o -> lhgGiven (lps_give D s r) (lpd_datum D) j o"
-			`(!! opsUse d1 (Lsyl sx_indSet anl) (mpbid (Lsyl lhgGiveC2 anr) (Lsyl lhgGive (iand (mpbird (Lsyl sx_indCong anr) (Lsyl anl anl)) (Lsyl anr anl))))))
-
-		# -- What opens: the text, a list and a mark
-		(define nil-typed-at '(La1i (iani sx_isLDatum_ldNil (!! lhgTurnsNil e1 k1 w1))))
-		# what opens and what is in it are sets by X-SET and A-SET, A= is for another class of the latter, and K for what is open then
-		(define (opening x-set a-set a= k p)
-			`(!! opsUse x1 (La1i ,x-set) (!! opsUse a1 (La1i ,a-set) (mpbid ,(eq3 'lhgOpenC (at 2 1) (if a= (tr (at 2 2) (sym `(La1i ,a=))) (at 2 2)) (k (at 2 2))) ,p))))
-		(theorem F lhgOpenTop ((o set)) #"lhgAt sx_ldNil sx_lnTop (pr (lr_open u1 lm_nil) mz) o"
-			`(ax_mp tru (iand ,nil-typed-at (iand (La1i sx_isLOpen_lnTop)
-				,(opening 'sx_lnTop_set nil-set 'lpd_datumNil (λ (a) (pair (pair refl (pair refl a)) refl)) `(Lsyl lhgTop ,(at 2 1)))))))
-		# a list of the KIND of the pushing with the mark W, which HEAD proves of what is opened
-		(define (open-list kind w head)
-			(let ((ts (fst (fst 'Lid))) (tr-open (fst (snd 'Lid))))
-				`(iand ,nil-typed-at (iand ,(mp* (string->symbol (str "sx_isLOpen_" kind)) ts tr-open)
-					,(opening (set-of-node (string->symbol (str "sx_" kind "_set")) 'ws_setSet 'ws_setSet) nil-set 'lpd_datumNil
-						(λ (a) (pair (pair refl (pair refl a)) refl))
-						`(!! opsUse w1 (La1i ,(num-set w)) (!! opsUse b1 (La1i ,datum-set)
-							(mpbid ,(eq3 'lhgOpenC refl refl (pair (pair refl (pair (at 4 3) refl)) refl)) (Lsyl lhgListIn (iand
-								(iand (iand ,(head `(iand ,(at 4 1) ,(at 4 3))) anr) (iand ,(fst (up 4)) ,(fst (snd (up 4)))))
-								(mpbird ,(eq3 'lhgOpenC refl 'anr refl) ,(snd (snd (up 4))))))))))))))
-		(theorem F lhgOpenList ((o s r j set)) #"lhgAt s r j o -> lhgAt sx_ldNil (sx_lnList s r) (pr (lr_open mz lm_nil) j) o"
-			(open-list 'lnList 0 (λ (p) `(orld ,p))))
-		(theorem F lhgOpenOctets ((o s r j set)) #"lhgAt s r j o -> lhgAt sx_ldNil (sx_lnOctets s r) (pr (lr_open lt_c8 lm_nil) j) o"
-			(open-list 'lnOctets 56 (λ (p) `(orrd ,p))))
-		(theorem F lhgOpenMark ((o s r j set)) #"lhgAt s r j o -> lhgAt s (sx_lnMark r) (pr (lr_mark lr_quote) j) o"
-			`(iand anl (iand (Lsyl sx_isLOpen_lnMark ,(fst (snd 'Lid)))
-				,(opening '(ax_mp ws_setSet sx_lnMark_set) datum-set #false (λ (a) refl)
-					`(Lsyl lhgMarkIn (iand (iand ,(at 2 1) ,(fst (snd (up 2)))) (mpbird ,(eq3 'lhgOpenC refl (at 2 2) refl) ,(snd (snd (up 2))))))))))))
+			`(!! opsUse d1 (Lsyl sx_indSet anl) (mpbid (Lsyl lhgGiveC2 anr) (Lsyl lhgGive (iand (mpbird (Lsyl sx_indCong anr) (Lsyl anl anl)) (Lsyl anr anl))))))))

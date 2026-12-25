@@ -1,0 +1,257 @@
+# Rank 2, the blocks of the Lisp's dialect, to rank 1, as ../../frontend/lisp/lower/lower.scm: the name X becomes X + 3. 1 is the new object,
+# 2 is `rt`, and in a body with N names those from N + 3 to N + 5 are free. What makes an object ends the block and goes on in one of its own
+
+# the blocks of ../../frontend/lisp/lower/runtime.yair that are jumped to
+(define run-no-memory 1)
+(define run-enter 2)
+(define run-apply 6)
+(define run-return 26)
+# the slots of `rt` that it reads are below this, `lz-known` in lower.scm
+(define run-slots 8)
+
+(macro (heap-word kind n) (+ #x80000000 kind (<< n 4)))
+(macro (a-count n) (wanted (< n (<< 1 27)) bad-number))
+(macro (a-lisp-name x) (wanted (< x (state wide)) bad-name))
+# the next name, of N; its type is KIND
+(macro (a-next-name x n kind)
+	(begin
+		(wanted (= x n) bad-name)
+		(wanted (< n (- names 10)) bad-name)
+		(word! types (+ n 2) kind)
+		(state! wide (+ n 1))))
+# L is the next free number of a block
+(macro (a-split l)
+	(begin
+		(let l (- (state block-count) (state shift)))
+		(wanted (< (state block-count) (state blocks-end)) full)
+		(state! block-count (+ (state block-count) 1))))
+# the words of the list from K on are only paid for
+(macro (all-zero k) (loop zeros ((i k)) (when (< i (item e)) (wanted (= (item-word i) 0) not-zero) (zeros (+ i 1)))))
+# the list has K of the N names, then a word for each of the N, as they go to the next block
+(macro (a-charge k n)
+	(begin
+		(wanted (>= (item e) k) bad-list)
+		(wanted (= (- (item e) k) n) bad-list)
+		(loop saved ((i 0)) (when (< i k) (wanted (< (item-word i) n) bad-name) (saved (+ i 1))))
+		(all-zero k)))
+
+# -- What is pushed; X and Y are free names
+
+(macro (num x i) (push any-const 64 x 0 0 i))
+(macro (any-of x y) (push any-to-any 0 x y 0 0))
+(macro (put-slot o i x y) (items (num x i) (push-put op-set 0 0 o x y)))
+(macro (get-slot z o i x) (items (num x i) (push op-get 0 z o x 0)))
+(macro (put-octets x y) (push-put op-put-octets 8 0 1 x y))
+(macro (tag w x y) (items (num x 0) (num y w) (put-octets x y)))
+(macro (put-code l x y) (items (push any-addr 0 x l 0 0) (any-of y x) (put-slot 1 0 x y)))
+# a new object of R slots and B octets for block L, which has the COUNT names from FROM on behind it
+(macro (new-object r b x y l from count)
+	(items (num x r) (num y b) (push-long op-new count x y l run-no-memory count (field A arena numbers) from)))
+(macro (open-block l list count) (push-long any-block count 0 l 0 0 0 list 0))
+(macro (split r b x y l n) (items (new-object r b x y l 2 (+ n 1)) (open-block l (field A arena types) (+ n 2))))
+(macro (jump-to l count) (push-long any-jump count 0 l 0 0 0 (field A arena args) 0))
+
+# -- What has as many parts as its list: 1 of them, then the rest
+
+(macro (rest-of o y z u i) (push-long o (- (item e) 1) (item a) y z u i (+ (item list) 8) (item shift)))
+# the names of the list to the slots of 1 from v on; d is free
+(lowering row-fill 2 (A)
+	(begin)
+	(if (= (item e) 0) ()
+		((put-slot 1 (item v) (item d) (+ (item-word 0) 3)) (rest-of op-fill 0 0 (item d) (+ (item v) 1))))
+	(jump next (A)))
+# to a the variable c of the environment that is e frames around b; d is free
+(lowering row-outwards 2 (A) (begin)
+	(if (= (item e) 0)
+		((get-slot (item a) (item b) (+ (item c) 1) (item d)))
+		((get-slot (item a) (item b) 0 (item d)) (rest-of op-outwards (item a) (item c) (item d) 0)))
+	(jump next (A)))
+# the slots of the frame at 1 from v on are the names v, v + 1, ..; d is free
+(lowering row-load-names 2 (A) (begin)
+	(if (= (item e) 0) ()
+		((get-slot (+ (item v) 3) 1 (item v) (item d)) (rest-of op-load-names 0 0 (item d) (+ (item v) 1))))
+	(jump next (A)))
+# the words of the list to the octets of 1 from v on
+(lowering row-put-words 2 (A) (begin)
+	(if (= (item e) 0) ()
+		((num 3 (item v)) (num 4 (item-word 0)) (put-octets 3 4) (rest-of op-put-words 0 0 0 (+ (item v) 8))))
+	(jump next (A)))
+
+# -- The start: `rt` with a slot for each of the v constants, then 1 record for each constant, then `enter`
+
+(lowering row-program 2 (A)
+	(begin
+		(a-count (item v))
+		(wanted (>= (item v) run-slots) bad-number)
+		(state! stage 1)
+		(state! slot 0)
+		(state! slots (item v))
+		(a-split l)
+		(word! args 0 64)
+		(word! args 1 any-type)
+		(word! args 2 64)
+		(state! wide 0))
+	((open-block (item b) (field A arena args) 1)
+		(new-object (item v) 8 2 3 l 1 1)
+		(open-block l (at-word args 1) 2)
+		(num 3 0) (put-octets 3 2) (any-of 2 1))
+	(jump next (A)))
+(macro (new-constant r b l) (items (new-object r b 3 4 l 2 1) (open-block l (field A arena types) 2)))
+# c is the next slot, and there is one
+(macro (a-next-slot)
+	(begin (wanted (= (item c) (state slot)) bad-number) (wanted (< (item c) (state slots)) bad-number) (state! slot (+ (item c) 1))))
+# 1 goes to the slot c of `rt`
+(macro (kept-constant) (put-slot 2 (item c) 3 1))
+# a small value, whose word is v
+(lowering row-word 2 (A)
+	(begin (a-next-slot) (wanted (< (item v) (<< 1 31)) bad-number) (a-split l))
+	((new-constant 0 8 l) (tag (item v) 3 4) (kept-constant))
+	(jump next (A)))
+# an object of the kind v with the constants in the slots b and d
+(lowering row-two 2 (A)
+	(begin
+		(a-next-slot)
+		(wanted (< (item b) (item c)) bad-number) (wanted (< (item d) (item c)) bad-number)
+		(wanted (< (item v) 16) bad-number) (a-split l))
+	((new-constant 2 8 l)
+		(tag (heap-word (item v) 0) 3 4)
+		(get-slot 4 2 (item b) 3) (put-slot 1 0 3 4)
+		(get-slot 4 2 (item d) 3) (put-slot 1 1 3 4)
+		(kept-constant))
+	(jump next (A)))
+# v octets, 8 in each word of the list, whose last one is not full
+(lowering row-octets 2 (A)
+	(begin (a-next-slot) (a-count (item v)) (wanted (= (item e) (+ (>> (item v) 3) 1)) bad-list)
+		(loop octets ((i (mask 3 (item v))) (w (item-word (- (item e) 1)))) (if (= i 0) (wanted (= w 0) not-zero) (octets (- i 1) (>> w 8))))
+		(a-split l))
+	((new-constant 0 (<< (+ (item e) 1) 3) l)
+		(tag (heap-word 5 (item v)) 3 4)
+		(push-long op-put-words (item e) 0 0 0 0 8 (item list) 0)
+		(kept-constant))
+	(jump next (A)))
+(lowering row-enter 2 (A)
+	(begin (wanted (= (state slot) (state slots)) bad-order) (state! stage 2) (word! args 0 2) (word! args 1 3))
+	((push any-addr 0 3 (item b) 0 0) (jump-to run-enter 2))
+	(jump next (A)))
+
+# -- Blocks: that of a lambda has the names environment and continuation; that of a frame has the value, the environment, the continuation
+# and as many more as its list has words
+
+(macro (open-code l) (open-block l (field A arena types) 3))
+(lowering row-body 2 (A)
+	(begin (word! types 2 any-type) (word! types 3 any-type) (state! wide 2))
+	((open-code (item b)) (any-of 4 1))
+	(jump next (A)))
+(lowering row-rest 2 (A)
+	(begin
+		(wanted (< (item e) (- names 13)) bad-list)
+		(all-zero 0)
+		(let n (+ (item e) 3))
+		(loop all-any ((i 0)) (when (< i n) (word! types (+ i 2) any-type) (all-any (+ i 1))))
+		(state! wide n))
+	((open-code (item b)) (push-long op-load-names (- n 1) 0 0 0 (+ n 3) 1 (field A arena numbers) 0))
+	(jump next (A)))
+
+# -- Ops: a is the name that they set
+
+# the constant in the slot b of `rt`
+(lowering row-constant 2 (A)
+	(begin (let n (state wide)) (wanted (< (item b) (state slots)) bad-number) (a-next-name (item a) n any-type))
+	((get-slot (+ n 3) 2 (item b) (+ n 4)))
+	(jump next (A)))
+# the variable c of the environment around b by as many frames as the list has words
+(lowering row-variable 2 (A)
+	(begin (let n (state wide)) (a-lisp-name (item b)) (a-count (item c)) (all-zero 0) (a-next-name (item a) n any-type))
+	((push-long op-outwards (item e) (+ n 3) (+ (item b) 3) (item c) (+ n 4) 0 (item list) 0))
+	(jump next (A)))
+(lowering row-is-false 2 (A)
+	(begin (let n (state wide)) (a-lisp-name (item b)) (a-next-name (item a) n 1))
+	((num (+ n 4) 0) (push op-get-octets 8 (+ n 5) (+ (item b) 3) (+ n 4) 0) (num (+ n 4) 13) (push any-eq 0 (+ n 3) (+ n 5) (+ n 4) 0))
+	(jump next (A)))
+# the block b with the environment c; v is twice the number of its arguments, and 1 more if it takes others too
+(lowering row-closure 2 (A)
+	(begin
+		(let n (state wide))
+		(a-lisp-name (item c)) (wanted (< (item v) (<< 1 28)) bad-number) (a-charge 0 n)
+		(a-next-name (item a) n any-type)
+		(a-split l)
+		(let x (+ n 3))
+		(let y (+ n 4)))
+	((split 2 8 x y l n)
+		(tag (heap-word 3 (item v)) x y)
+		(put-code (item b) x y)
+		(put-slot 1 1 x (+ (item c) 3))
+		(any-of x 1))
+	(jump next (A)))
+# the frame of a group of v lambdas, with the environment b; the lambdas follow for its slots from 1 on
+(lowering row-group 2 (A)
+	(begin
+		(let n (state wide))
+		(a-lisp-name (item b)) (a-count (item v)) (a-charge 0 n)
+		(a-next-name (item a) n any-type)
+		(state! lambda 1)
+		(state! lambda-end (+ (item v) 1))
+		(a-split l)
+		(let x (+ n 3))
+		(let y (+ n 4)))
+	((split (+ (item v) 1) 8 x y l n)
+		(tag (heap-word 11 0) x y)
+		(put-slot 1 0 x (+ (item b) 3))
+		(any-of x 1))
+	(jump next (A)))
+# a closure as above, whose environment is the frame c, to the slot d of that
+(lowering row-lambda 2 (A)
+	(begin
+		(let n (state wide))
+		(wanted (= (item c) (- n 1)) bad-name) (wanted (= (item d) (state lambda)) bad-number) (wanted (< (item v) (<< 1 28)) bad-number) (a-charge 0 n)
+		(state! lambda (+ (item d) 1))
+		(a-split l)
+		(let x (+ n 3))
+		(let y (+ n 4))
+		(let f (+ (item c) 3)))
+	((split 2 8 x y l n)
+		(tag (heap-word 3 (item v)) x y)
+		(put-code (item b) x y)
+		(put-slot 1 1 x f)
+		(put-slot f (item d) x 1))
+	(jump next (A)))
+# a continuation: the block b and the v first names of the list
+(lowering row-frame 2 (A)
+	(begin
+		(let n (state wide))
+		(a-count (item v)) (a-charge (item v) n)
+		(a-next-name (item a) n any-type)
+		(a-split l)
+		(let x (+ n 3))
+		(let y (+ n 4)))
+	((split (+ (item v) 1) 8 x y l n)
+		(tag (heap-word 13 0) x y)
+		(put-code (item b) x y)
+		(push-long op-fill (item v) 0 0 0 x 1 (item list) 0)
+		(any-of x 1))
+	(jump next (A)))
+
+# -- Ends
+
+(lowering row-lisp-branch 2 (A) (a-lisp-name (item b)) ((push any-branch 0 0 (+ (item b) 3) 0 0)) (jump next (A)))
+# the value c to the continuation b
+(lowering row-return 2 (A)
+	(begin
+		(a-lisp-name (item b)) (a-lisp-name (item c))
+		(word! args 0 (+ (item c) 3)) (word! args 1 (+ (item b) 3)) (word! args 2 2))
+	((jump-to run-return 3))
+	(jump next (A)))
+# b with the v first names of the list, and the continuation c
+(lowering row-apply 2 (A)
+	(begin
+		(let n (state wide))
+		(a-lisp-name (item b)) (a-lisp-name (item c)) (a-count (item v)) (a-charge (item v) n)
+		(a-split l)
+		(let x (+ n 3))
+		(let y (+ n 4))
+		(word! args 0 (+ (item b) 3)) (word! args 1 1) (word! args 2 (+ (item c) 3)) (word! args 3 2))
+	((split (+ (item v) 2) 8 x y l n)
+		(tag (heap-word 9 (item v)) x y)
+		(push-long op-fill (item v) 0 0 0 x 1 (item list) 0)
+		(jump-to run-apply 4))
+	(jump next (A)))

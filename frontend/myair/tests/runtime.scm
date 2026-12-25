@@ -1,0 +1,23 @@
+# The blocks of runtime.myair in the place of today's give the same program as frontend/lisp/lower/runtime.yair, as its reader sees it
+(import (owl toplevel) (ya sys) (only (frontend sx text read) rd-text) (only (frontend yair text program) yr-program) (only (frontend lisp expand read) read-datums)
+	(only (frontend lisp tests runtime) nats runtime) (only (frontend myair expand) expand-program blocks-of strip) (only (frontend myair print) print-blocks))
+
+(define (main sys)
+	(let ((fs (sys-fs sys)))
+		(define (datums f) (read-datums f (string->bytes (read-file-string fs f))))
+		(define (name d) (cadr (strip d)))
+		(define (kind d) (car (strip d)))
+		(lets ((old (datums "frontend/lisp/lower/runtime.yair")) (new (datums "frontend/myair/tests/runtime.myair")) (blocks (filter (λ (d) (eq? (kind d) 'block)) new))
+				(made '(fill)) (names (append made (map name blocks)))
+				(place (λ (d) (let ((b (filter (λ (b) (eq? (name b) (name d))) blocks))) (cond ((not (eq? (kind d) 'block)) (list d)) ((pair? b) b) ((memq (name d) made) '()) (else (list d))))))
+				(all (append (filter (λ (d) (not (eq? (kind d) 'block))) new) (foldr (λ (d r) (append (place d) r)) '() old)))
+				(dialects "(dialect int) (dialect ref) (dialect code_ptr) (dialect mem_raw) (dialect linux_amd64)")
+				(text (string-append (foldr (λ (d r) (if (eq? (kind d) 'dialect) (string-append (str (strip d)) r) r)) "" old) (print-blocks (blocks-of (expand-program all)))))
+				(p (yr-program (cadr (rd-text (nats (string->bytes text)))))) (q (runtime fs)))
+			(if (not (eq? (car p) 'yIs)) (error (str "runtime: refused: " p)))
+			(let loop ((a (cadr p)) (b q) (n 0))
+				(cond
+					((and (eq? a 'Nil) (eq? b 'Nil)) (write-stdout sys (str "myair: " (length names) " blocks of runtime.yair, written with macros, are today's\n")) 0)
+					((or (eq? a 'Nil) (eq? b 'Nil)) (error "runtime: not as many blocks"))
+					((equal? (cadr a) (cadr b)) (loop (caddr a) (caddr b) (+ n 1)))
+					(else (error (str "runtime: the block " n " is\n" (cadr a) "\nnot\n" (cadr b)))))))))

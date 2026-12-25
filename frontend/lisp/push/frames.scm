@@ -94,7 +94,7 @@
 							(Lsyl (lpbArgFrameAt xSetS ho xSetS sxd_natvSet sxd_natvSet sxd_natvSet xSetS sxd_natvSet sxd_trSet sxd_trSet sxd_natvSet ,frame-set sxd_natvSet xSetS)
 								(iand
 									(iand
-										(iand ,(fst (fst 'anr)) (mpbid (Lsyl lcfBlockC ,(snd (fst 'anr))) ,(snd (fst (up 2)))))
+										(iand ,(fst (fst 'anr)) (iand (Lsyl natvNat ,(k 'n)) (mpbid (Lsyl lcfBlockC ,(snd (fst 'anr))) ,(snd (fst (up 2))))))
 										(Lsyl sxa_incV ,(k 'f)))
 									(iand ,(fst (snd (up 2)))
 										(mpbid (La1i (ax_mp (iani ljOne ljTwo) lcfSpineC))
@@ -137,5 +137,5 @@
 						(open `(Lsyl (!! lcoRestOut o1) ,(down rest))
 							(list '(o1)
 								`(Lsyl (lcoRestIn ,(tset '(7 e1 . o1)))
-									(iand (Lsyl lcvMeans (iand (iand ,(know 'a h) ,(know 'r h)) (iand ,(fst (fst e)) ,(fst 'anr))))
+									(iand (Lsyl lcvMeans (iand (iand ,(know 'a h) ,(know 'r h)) (iand ,(fst e) ,(fst 'anr))))
 										(Lsyl (!! lcfAllOf z1) (iand ,h (iand ,(snd e) ,(snd 'anr))))))))))))))

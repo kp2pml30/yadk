@@ -45,7 +45,8 @@
 		"(block a () (let x (const 64 0)) (linux_amd64_exit x)) (dialect linux_amd64) (dialect linux_amd64)"
 		(op "(let x (int_add w w)) (let y (int_sub x w)) (let z (int_eq o o)) (let u (int_ltu x y))")
 		(op "(let x (int_zext 8 o)) (let y (int_trunc 1 w)) (let z (int_shl 70 o)) (let u (int_lshr 3 z)) (let v (int_eq u o))")
-		(op "(let x (mem_raw_load w 1 na)) (mem_raw_store w 1 x na) (let y (mem_raw_load w 8 na)) (mem_raw_store w 8 y na) (mem_raw_forget w y)")
+		(op "(let x (int_mul w w)) (let y (int_divu x w)) (let z (int_remu o o)) (let u (int_eq z o)) (let v (int_eq y w))")
+		(op "(let x (mem_raw_load w 1 na)) (mem_raw_store w 1 x na)(let y (mem_raw_load w 8 na)) (mem_raw_store w 8 y na) (mem_raw_forget w y)")
 		(op "(let x (linux_amd64_read w w w)) (let y (linux_amd64_write x w w)) (let z (linux_amd64_mmap y))")
 		(body "(let r (addr e)) (let v (code_ptr_word r)) (let q (code_ptr_code (code (bv 8)) v)) (jump-indirect q (o))")
 		(body "(let r (addr e)) (jump b (w r))")
@@ -103,7 +104,7 @@
 		(list (body "(jump b (w n))") '(whyOp (a (jump b (w n))))) (list (body "(jump b w)") '(whyOp (a (jump b w))))
 		(list (body "(linux_amd64_exit)") '(whyOp (a (linux_amd64_exit)))) (list (body "(linux_amd64_exit 1)") '(whyOp (a (linux_amd64_exit 1))))
 		# operands
-		(list (op "(let x w)") '(whyOp (a (let x w)))) (list (op "(let x (int_mul w w))") '(whyOp (a (let x (int_mul w w)))))
+		(list (op "(let x w)") '(whyOp (a (let x w)))) (list (op "(let x (int_div w w))") '(whyOp (a (let x (int_div w w)))))
 		(list (op "(let x (int_add w 1))") '(whyOp (a (let x (int_add w 1))))) (list (op "(let x (int_add w))") '(whyOp (a (let x (int_add w)))))
 		(list (op "(let x (int_add w w w))") '(whyOp (a (let x (int_add w w w)))))
 		(list (op "(let x (int_shl w 1))") '(whyOp (a (let x (int_shl w 1))))) (list (op "(let x (int_shl w w))") '(whyOp (a (let x (int_shl w w)))))
@@ -119,6 +120,8 @@
 		(list (op "(let x (const 0 0))") '(ykWidth (0 3))) (list (op "(let x (const 65 0))") '(ykWidth (0 3)))
 		(list (op "(let x (const 8 256))") '(ykConst (0 3))) (list (op "(let x (const 64 #x10000000000000000))") '(ykConst (0 3)))
 		(list (op "(let x (int_add w o))") '(ykType (0 3))) (list (op "(let r (addr b)) (let x (int_add r r))") '(ykType (0 4)))
+		(list (op "(let x (int_mul w o))") '(ykType (0 3))) (list (op "(let x (int_divu o w))") '(ykType (0 3)))
+		(list (op "(let r (addr b)) (let x (int_remu r r))") '(ykType (0 4)))
 		(list (op "(let r (addr b)) (let x (int_eq r r))") '(ykType (0 4))) (list (op "(let r (addr b)) (let x (int_shl 1 r))") '(ykType (0 4)))
 		(list (op "(let x (int_zext 8 w))") '(ykResize (0 3))) (list (op "(let x (int_trunc 64 o))") '(ykResize (0 3)))
 		(list (op "(let x (int_zext 65 w))") '(ykWidth (0 3))) (list (op "(let x (int_trunc 0 o))") '(ykWidth (0 3)))

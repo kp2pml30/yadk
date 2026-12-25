@@ -1,0 +1,17 @@
+import "spare.mm0";
+import "fresh.mm0";
+import "made.mm0";
+--| `H` is the store `I` with the new object `v` of `x` slots and `y` octets, which takes `J` octets from `P` on
+def cgb_added (I P J H: class) (v x y k s d .e: set): wff = $ (cgc_tile v x y P J /\ (pNat y /\ ~ (x = mz /\ y = mz))) /\
+  ((~ E. e pr v e e. I /\ obl_empty x y s d) /\ H = yb_set I v (yo_object k x y s d)) $;
+--| Its objects are those of `I` and the new one, and what the collector says of a store holds of it
+theorem cgb_addedStore (I A L C O P J H: class) (v x y k s d: set):
+  $ cgb_added I P J H v x y k s d /\ ((pNat O /\ pNat C) /\ (~ paLT O C /\ ~ paLT P O)) ->
+    (cgc_low L I C /\ (cgc_addrs I A /\ cgc_sound I)) /\ cgc_apart I O P ->
+    (cgc_low L H C /\ (cgc_addrs H (yb_set A v v) /\ cgc_sound H)) /\ cgc_apart H O (pAdd P J) $;
+--| The window of `K` at `Z` is in neither part of an object at `V`
+def cgb_apartOf (V R B Z K: class) (.u .n: set): wff = $ A. u A. n (obl_region V R B u n ->
+  obl_clear Z K u (pMul u8 R) /\ obl_clear Z K V B) $;
+--| From `P` on such a window of the new object is in no part of any
+theorem cgb_addedSpare (I O P J H Z K: class) (v x y k s d: set): $ (cgb_added I P J H v x y k s d /\ cgc_apart I O P) /\
+  ((pNat Z /\ pNat K) /\ ~ paLT Z P) -> cgb_apartOf v x y Z K -> cga_spare H Z K $;

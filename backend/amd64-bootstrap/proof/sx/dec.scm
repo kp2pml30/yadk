@@ -106,6 +106,7 @@
 				(yb_add (pr u1 (pr mz (pr 1 2)))) (yb_sub (pr u1 (pr u1 (pr 1 2)))) (yb_eq (pr u1 (pr u2 (pr 1 2))))
 				(yb_ltu (pr u1 (pr (Tb1 u1) (pr 1 2)))) (yb_zext (pr u1 (pr u4 (pr 1 2)))) (yb_trunc (pr u1 (pr (Tb1 u2) (pr 1 2))))
 				(yb_shl (pr u1 (pr (Tb0 (Tb1 u1)) (pr 1 2)))) (yb_lshr (pr u1 (pr (Tb1 (Tb1 u1)) (pr 1 2))))
+				(yb_mul (pr u1 (pr u8 (pr 1 2)))) (yb_divu (pr u1 (pr (Tb1 u4) (pr 1 2)))) (yb_remu (pr u1 (pr (Tb0 (Tb1 u2)) (pr 1 2))))
 				(code_ptr_word (pr (Tb1 u1) (pr mz 1))) (code_ptr_code (pr (Tb1 u1) (pr u1 (pr 1 2))))
 				(mem_raw_load (pr u2 (pr mz (pr 1 2)))) (mem_raw_store (pr u2 (pr u1 (pr 1 (pr 2 3))))) (mem_raw_forget (pr u2 (pr u2 (pr 1 2))))
 				(linux_amd64_read (pr u4 (pr mz (pr 1 (pr 2 3))))) (linux_amd64_write (pr u4 (pr u1 (pr 1 (pr 2 3)))))
@@ -257,7 +258,8 @@
 		# BOp, a case per form: the model's op over the operands it takes, `s` the parameter types of `bCode`, else `natv`
 		(define ops
 			'((bConst yb_const 2 1 2) (bAddr yb_addr 1 1) (bAdd yb_add 3 2 3) (bSub yb_sub 3 2 3) (bEq yb_eq 2 1 2) (bLtu yb_ltu 2 1 2)
-				(bZext yb_zext 2 1 2) (bTrunc yb_trunc 2 1 2) (bShl yb_shl 3 2 3) (bLshr yb_lshr 2 1 2) (bWord code_ptr_word 1 1)
+				(bZext yb_zext 2 1 2) (bTrunc yb_trunc 2 1 2) (bShl yb_shl 3 2 3) (bLshr yb_lshr 2 1 2)
+				(bMul yb_mul 3 2 3) (bDivu yb_divu 2 1 2) (bRemu yb_remu 2 1 2) (bWord code_ptr_word 1 1)
 				(bCode code_ptr_code 2 s 2) (bLoad mem_raw_load 2 1 2) (bStore mem_raw_store 3 1 2 3) (bForget mem_raw_forget 2 1 2)
 				(bRead linux_amd64_read 3 1 2 3) (bWrite linux_amd64_write 3 1 2 3) (bFdRead wasip1_read 3 1 2 3)
 				(bFdWrite wasip1_write 3 1 2 3) (bMmap linux_amd64_mmap 1 1)))
@@ -298,6 +300,9 @@
 		(theorem F pub sxd_opTrunc ((X1 X2 class)) (op-stmt 'bTrunc) (op-proof 'bTrunc))
 		(theorem F pub sxd_opShl ((X1 X2 X3 class)) (op-stmt 'bShl) (op-proof 'bShl))
 		(theorem F pub sxd_opLshr ((X1 X2 class)) (op-stmt 'bLshr) (op-proof 'bLshr))
+		(theorem F pub sxd_opMul ((X1 X2 X3 class)) (op-stmt 'bMul) (op-proof 'bMul))
+		(theorem F pub sxd_opDivu ((X1 X2 class)) (op-stmt 'bDivu) (op-proof 'bDivu))
+		(theorem F pub sxd_opRemu ((X1 X2 class)) (op-stmt 'bRemu) (op-proof 'bRemu))
 		(theorem F pub sxd_opWord ((X1 class)) (op-stmt 'bWord) (op-proof 'bWord))
 		(theorem F pub sxd_opCode ((X1 X2 class)) (op-stmt 'bCode) (op-proof 'bCode))
 		(theorem F pub sxd_opLoad ((X1 X2 class)) (op-stmt 'bLoad) (op-proof 'bLoad))

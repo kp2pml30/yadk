@@ -7,11 +7,13 @@
 		(only (bootstrap sx lib context) tr mp*)
 		(only (backend amd64-bootstrap proof sx lits) nat lt)
 		(prefix (only (backend amd64-baseline proof opstate) F) backend/amd64-baseline/proof/opstate:)
+		(prefix (only (backend amd64-baseline proof divop) F) backend/amd64-baseline/proof/divop:)
 		(prefix (only (backend amd64-baseline proof invop) F) backend/amd64-baseline/proof/invop:))
 	(export F op-proof has-of clear next both nat-at op-at fits-at now-at cont-at bv word-type)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/letops"))
 		(import-unit F backend/amd64-baseline/proof/opstate:F)
+		(import-unit F backend/amd64-baseline/proof/divop:F)
 		(import-unit F backend/amd64-baseline/proof/invop:F)
 		(define same '(La1i mEqId))
 
@@ -69,6 +71,21 @@
 		(theorem F pub abl_letSub ((N X V E Ls T S A Z D H M P L W O J I Y C class) (r k set))
 			#"(sx_isNat I /\ (sx_isNat Y /\ sx_isNat C)) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bSub I Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bSub I Y C)) r k"
 			(alu-proof 'abl_invSub 'sxd_opSub 'abs_fopSub 'abl_opSub 'abl_afterSub 'abl_toSub))
+		(theorem F pub abl_letMul ((N X V E Ls T S A Z D H M P L W O J I Y C class) (r k set))
+			#"(sx_isNat I /\ (sx_isNat Y /\ sx_isNat C)) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bMul I Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bMul I Y C)) r k"
+			(alu-proof 'abl_invMul 'sxd_opMul 'abs_fopMul 'abl_opMul 'abl_afterMul 'abl_toMul))
+		(define (divide-proof invert decode op after to)
+			(op-proof invert decode '(w a b s) both (pth 'anr 'anl) (λ (cont)
+				(let ((word `(Lsyl (!! abl_bitsWord d) ,(pth 'anr 'anr 'anl 'anl))))
+					(step op after (bv 'xSetS) word cont
+						`(!! ,to v (iand (iand ,clear (iand ,(has (g 'anl) (pth 'anr 'anl 'anr 'anl)) ,(has (g 'anr) (pth 'anr 'anl 'anr 'anr)))) (iand ,(g 'anl) ,(in-code word)))
+							,(in-code (pth 'anr 'anr 'anr)) ,next))))))
+		(theorem F pub abl_letDivu ((N X V E Ls T S A Z D H M P L W O J Y C class) (r k set))
+			#"(sx_isNat Y /\ sx_isNat C) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bDivu Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bDivu Y C)) r k"
+			(divide-proof 'abl_invDivu 'sxd_opDivu 'abl_opDivu 'abl_afterDivu 'abl_toDivu))
+		(theorem F pub abl_letRemu ((N X V E Ls T S A Z D H M P L W O J Y C class) (r k set))
+			#"(sx_isNat Y /\ sx_isNat C) /\ abl_atStep N X V E Ls T S A Z D H M (sx_bRemu Y C) r k P L W O J -> abl_does N X V E Ls T (bl_op S (sx_bRemu Y C)) r k"
+			(divide-proof 'abl_invRemu 'sxd_opRemu 'abl_opRemu 'abl_afterRemu 'abl_toRemu))
 		(define (compare-proof invert decode op after to)
 			(op-proof invert decode '(w a b s) both (pth 'anr 'anl) (λ (cont)
 				(step op after (bv `(xSetN ,(nat 1))) `(Lsyl abl_flagWord ,(pth 'anr 'anr 'anr)) cont

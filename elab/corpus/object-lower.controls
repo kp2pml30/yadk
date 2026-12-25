@@ -2,8 +2,8 @@
 	"spec": [
 		[
 			"refines-swapped",
-			"refines (yb_traces (sxd_prog B)) (yo_traces (yod_prog P))",
-			"refines (yo_traces (yod_prog P)) (yb_traces (sxd_prog B))"
+			"ol_program P = sx_Some B ->\n  sx_isList sxt_BBlock B /\\ refines (yb_traces (sxd_prog B)) (yo_traces (yod_prog P))",
+			"ol_program P = sx_Some B ->\n  sx_isList sxt_BBlock B /\\ refines (yo_traces (yod_prog P)) (yb_traces (sxd_prog B))"
 		],
 		[
 			"new-always-succeeds",
@@ -17,8 +17,8 @@
 		],
 		[
 			"starts-not-asked",
-			"ws_if (bool_and (ol_starts X1) (ol_fits_all X1) = sx_True)",
-			"ws_if (ol_fits_all X1 = sx_True)"
+			"ws_if (bool_and (ol_starts X2) (ol_fits_all X2) = sx_True)",
+			"ws_if (ol_fits_all X2 = sx_True)"
 		]
 	],
 	"source": [
@@ -54,7 +54,7 @@
 				]
 			],
 			"backend/object/proof/fields",
-			"obl_simLoad",
+			"obl_letLoad",
 			"the statements do not unify"
 		]
 	]

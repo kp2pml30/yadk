@@ -31,7 +31,7 @@
 				`(Lsyl sx_isLDatumSized ,(mp* 'sx_isLDatum_ldPair (mp* 'sx_isLDatum_ldPair (fst 'anl) (snd 'anl)) 'anr))))
 		(theorem F lcuNoNil ((X Y class)) #"~ sx_ldPair X Y = sx_ldNil" (head-ne 'ldPair 'ldNil))
 		(def F local lcuNamed ((X Y H W K class)) wff
-			#"(X = sx_ldSym W /\ H = sx_Cons (sx_Some W) K) /\ ((lwiWord W /\ lt_free (lpn_name W)) /\ (lps_names Y sx_Nil = sx_Some K /\ lps_index W K sx_Z = sx_None))")
+			#"(X = sx_ldSym W /\ H = sx_Cons W K) /\ ((lwiWord W /\ lt_free (lpn_name W)) /\ (lps_names Y sx_Nil = sx_Some K /\ lps_index W K sx_Z = sx_None))")
 		(def F local lcuHasNames ((X Y H class) (dummy w k set)) wff #"E. w E. k lcuNamed X Y H w k")
 		(theorem F lcuNamesOut ((X Y H class) (bound w k set)) #"lcuHasNames X Y H -> E. w E. k lcuNamed X Y H w k" 'Lid)
 		(theorem F lcuNamesIn ((X Y H class) (bound w k set)) #"E. w E. k lcuNamed X Y H w k -> lcuHasNames X Y H" 'Lid)
@@ -49,7 +49,7 @@
 		(def F local lcuOf ((X H P B R class)) class #"sx_ldPair (lcuFirst X H P B) R")
 		(def F local lcuKnow ((X H P B R L S G K F N T C class)) wff
 			(str #"(lpcTyped (lcuOf X H P B R) S G K F N /\ ((sx_isLDatum X /\ sx_isLDatum R) /\ lclParts3 H P B)) /\ "
-				#"(((lps_way sx_lmGroup (lcuFirst X H P B) = sx_lyGroup /\ lps_word H = sx_lwLambda) /\ lps_names P sx_Nil = sx_Some L) /\ "
+				#"(((lps_way sx_lmGroup (lcuFirst X H P B) = sx_lyGroup /\ lps_word H = sx_lwLambda) /\ lps_names (lps_params P) sx_Nil = sx_Some L) /\ "
 				#"lps_code sx_lmGroup (lcuOf X H P B R) S G K F N = sx_lLams T C)"))
 		(define (know x p)
 			(let ((parts (snd (fst p))) (way (fst (snd p))))
@@ -59,9 +59,7 @@
 					(else (field x (fst (fst p)))))))
 		(define (is x) (know x 'Lid))
 		(define (is-set x) `(Lsyl sx_indSet ,(is x)))
-		(define names-ty `(Lsyl lcoNames (iand ,(is 'p) ,(is 'names))))
-		(theorem F lcuLenTy ((X H P B R L S G K F N T C class)) #"lcuKnow X H P B R L S G K F N T C -> sx_isNat (list_len L)"
-			(mp* 'list_lenTy names-ty '(La1i (ax_mp (ax_mp sxt_NatSized sxt_ListSized) sxt_OptionSized))))
+		(define names-ty `(Lsyl lclNamesTy (iand ,(is 'p) ,(is 'names))))
 		(define (lam-ty p) (mp* 'sx_isLDatum_ldPair (fst p) (mp* 'sx_isLDatum_ldPair (fst (snd p)) (mp* 'sx_isLDatum_ldPair (snd (snd p)) nil))))
 		(define one '(ax_mp sx_isNat_Z sx_isNat_B1))
 		(define two `(ax_mp ljNotZ (ax_mp ,one sx_isNat_B0)))
@@ -70,11 +68,11 @@
 			(typed (is 'b) (mp* 'sx_isList_Cons `(Lsyl sx_isList_el ,names-ty) (is 'scope)) '(La1i sx_isNat_Z) `(La1i ,one) `(La1i ,two) `(Lsyl nat_incTy ,(is 'n))))
 		(theorem F lcuRestTyped ((X H P B R L S G K F N T C class)) #"lcuKnow X H P B R L S G K F N T C -> lpcTyped R S sx_Z (sx_B1 sx_Z) (sx_B0 (sx_B1 sx_Z)) (lcfFrom B N)"
 			(typed (is 'r) (is 'scope) '(La1i sx_isNat_Z) `(La1i ,one) `(La1i ,two) `(Lsyl lcfFromTy (iand ,(is 'b) ,(is 'n)))))
-		(def F local lcuCode ((L N T C Y Z class)) wff
+		(def F local lcuCode ((P N T C Y Z class)) wff
 			(str #"(Y = sx_lCode (sx_arg1 Y) (sx_arg2 Y) /\ (sx_isLTerm (sx_arg1 Y) /\ sx_isList sxt_LBlock (sx_arg2 Y))) /\ "
 				#"((Z = sx_lLams (sx_arg1 Z) (sx_arg2 Z) /\ (sx_isList sxt_LLam (sx_arg1 Z) /\ sx_isList sxt_LBlock (sx_arg2 Z))) /\ "
-				#"(T = sx_Cons (sx_lLam (list_len L) N) (sx_arg1 Z) /\ C = sx_Cons (sx_lbBody N (sx_arg1 Y)) (list_append (sx_arg2 Y) (sx_arg2 Z))))"))
-		(theorem F lcuCodeOf ((X H P B R L S G K F N T C class)) #"lcuKnow X H P B R L S G K F N T C -> lcuCode L N T C (lclInner B L S N) (lcuRest B R S N)"
+				#"(T = sx_Cons (sx_lLam (lps_count P) N) (sx_arg1 Z) /\ C = sx_Cons (sx_lbBody N (sx_arg1 Y)) (list_append (sx_arg2 Y) (sx_arg2 Z))))"))
+		(theorem F lcuCodeOf ((X H P B R L S G K F N T C class)) #"lcuKnow X H P B R L S G K F N T C -> lcuCode P N T C (lclInner B L S N) (lcuRest B R S N)"
 			(let* ((tys (λ (lemma) (map (λ (x) (field x `(Lsyl ,lemma Lid))) '(datum scope g k f n))))
 					(eq (apply mp*
 							(append (cons 'lpq_group (cons '(La1i sx_lmGroup_set) (map is-set '(x h p b r)))) (list `(Lsyl sx_indSet ,names-ty)) (map is-set '(scope g k f n))
@@ -124,33 +122,33 @@
 					(iand (iand ,nat (iand (Lsyl ordIrrefl ,nat) ,(fst (snd nums)))) (Lmpd ,(snd (snd nums)) (La1i (ax_mp ,(fst '(Lsyl anr Lid)) con2)))))))
 
 		# -- 1 scope, 1 program: W is the first name, J are the others, V the lambdas in B and U those of R
-		(def F local lcuGiven ((X H P B R L S G K F N T C Q O E M J Z V U class)) wff
-			(str #"(lcuKnow X H P B R L S G K F N T C /\ lclTakes L S Q O) /\ (lclBodyRuns V B L S N E Q Z /\ "
+		(def F local lcuGiven ((X H P B R L S G K F N T C Q Y O E M J Z V U class)) wff
+			(str #"(lcuKnow X H P B R L S G K F N T C /\ lclTakes P L S Q Y O) /\ (lclBodyRuns V B L S N E Y Z /\ "
 				"lcoGroupWith U J R S (lcfFrom B N) (sx_arg1 (lcuRest B R S N)) (sx_arg2 (lcuRest B R S N)) M Z)"))
-		(def F local lcuU ((V U N L Q E Z class)) class #"lclU (lt_both V U) N L Q E Z")
-		(define given "lcuGiven X H P B R L S G K F N T C q o e t J z v u")
+		(def F local lcuU ((V U N P Q E Z class)) class #"lclU (lt_both V U) N P Q E Z")
+		(define given "lcuGiven X H P B R L S G K F N T C q y o e t J z v u")
 		(define range `(Lsyl lcuRange (Lsyl anl anl)))
 		(define split `(Lsyl lcuArmsSplit (iand (iand ,(know 'b '(Lsyl anl anl)) ,(know 'r '(Lsyl anl anl))) ,(know 'n '(Lsyl anl anl)))))
 		(define within `(iand ,(fst (fst 'anr)) ,(fst (fst (snd 'anr)))))
 		(define both-within `(Lsyl (!! ljTwoWithin b1 w1) (iand ,split ,within)))
-		(theorem F lcuWithin ((X H P B R L S G K F N T C J class) (q o e t z v u set)) (str given " -> lpc_within (lcuU v u N L q e z) (lcuOf X H P B R) N")
+		(theorem F lcuWithin ((X H P B R L S G K F N T C J class) (q y o e t z v u set)) (str given " -> lpc_within (lcuU v u N P q e z) (lcuOf X H P B R) N")
 			`(Lsyl (!! ljWithinPart b1 w1 sxd_natvSet lclWSet) (iand (iand ,(fst range) ,(fst (snd range))) ,both-within)))
-		(theorem F lcuParts ((M X H P B R L S G K F N T C J class) (q o e t z v u set))
-			(str given #" /\ lpc_agrees M (lcuU v u N L q e z) (lcuOf X H P B R) N -> (lpc_agrees M v B (nat_inc N) /\ lpc_agrees M u R (lcfFrom B N)) /\ lpr_only M (natv N) (lclW L q e z)")
+		(theorem F lcuParts ((M X H P B R L S G K F N T C J class) (q y o e t z v u set))
+			(str given #" /\ lpc_agrees M (lcuU v u N P q e z) (lcuOf X H P B R) N -> (lpc_agrees M v B (nat_inc N) /\ lpc_agrees M u R (lcfFrom B N)) /\ lpr_only M (natv N) (lclW P q e z)")
 			(let ((part `(Lsyl (!! ljPartAdd b1 w1 sxd_natvSet lclWSet) (iand ,(down range) (iand ,(down both-within) anr)))))
 				`(iand (Lsyl (!! ljTwoAgrees b1 w1) (iand (iand ,(down split) ,(down within)) ,(fst part))) ,(snd part))))
 		(theorem F lcuGroupC ((M L R T Z Q class)) #"R = Q -> (lpn_group M L R T Z <-> lpn_group M L Q T Z)" (proof (by congr)))
 		(theorem F lcuLamsC ((X Y class)) #"X = Y -> lpd_lams X = lpd_lams Y" (proof (by congr)))
-		(theorem F lcuHas ((X H P B R L S G K F N T C W J class) (bound m set) (q o e t z v u set))
-			(str given #" /\ lckNew W J -> lcoHas (lcuU v u N L q e z) (sx_Cons (sx_Some W) J) (lcuOf X H P B R) N T (yb_set t (lpn_name W) (pr q e)) z")
+		(theorem F lcuHas ((X H P B R L S G K F N T C W J class) (bound m set) (q y o e t z v u set))
+			(str given #" /\ lckNew W J -> lcoHas (lcuU v u N P q e z) (sx_Cons W J) (lcuOf X H P B R) N T (yb_set t (lpn_name W) (pr q e)) z")
 			(let* ((h '(Lsyl anl (Lsyl anl anl))) (parts `(Lsyl lcuParts (iand ,(fst 'anl) anr))) (code `(Lsyl lcuCodeOf ,(fst h)))
-					(lam (mp* 'sx_isLLam_lLam `(Lsyl lcuLenTy ,(fst h)) (know 'n (fst h)))))
+					(lam (mp* 'sx_isLLam_lLam `(Lsyl lps_countTy ,(know 'p (fst h))) (know 'n (fst h)))))
 				`(!! iald m (exp (mpbird
 					(Lsyl lcuGroupC ,(tr `(Lsyl lcuLamsC ,(fst (snd (snd code)))) (mp* 'lpd_lamsCons lam (fst (snd (fst (snd code)))))))
-					(Lsyl (lckGroupConsAt sxd_natvSet sxd_natvSet xSetS xSetS)
+					(Lsyl (lckGroupConsAt lpnCountSet sxd_natvSet xSetS xSetS)
 						(iand (iand ,(snd 'anl) (Lmpd ,(snd (fst parts)) (Lsyl (!! lcoHasAt m) ,(snd (fst (snd (snd (fst 'anl)))))))) ,(snd parts))))))))
-		(theorem F lcuLams ((X H P B R L S G K F N T C J class) (bound m p set) (q o e t z v u set))
-			(str given #" -> lcoLams (lcuU v u N L q e z) (lcuOf X H P B R) S N C z")
+		(theorem F lcuLams ((X H P B R L S G K F N T C J class) (bound m p set) (q y o e t z v u set))
+			(str given #" -> lcoLams (lcuU v u N P q e z) (lcuOf X H P B R) S N C z")
 			(let* ((h '(Lsyl anl (Lsyl anl anl))) (code `(Lsyl lcuCodeOf ,h)) (here '(Lsyl ljHere anr)) (parts `(Lsyl lcuParts (iand anl ,(fst (fst here)))))
 					(y (fst code)) (z (fst (snd code)))
 					(blocks `(mpbid (Lsyl (!! ljInCons x4 b4) (iand ,(mp* 'sx_isLBlock_lbBody (know 'n h) (fst (snd y))) ,(mp* 'list_appendTy (snd (snd y)) (snd (snd z)) '(La1i sxt_LBlockSized))))
@@ -158,7 +156,7 @@
 					(two `(Lsyl (!! ljInAppend u3 v3 x3 l3) (iand (iand ,(snd (snd y)) ,(snd (snd z))) ,(fst blocks))))
 					(made `(Lsyl (!! lclBlockRun m p)
 							(iand (iand ,(snd (fst 'anl)) ,(fst (snd 'anl)))
-								(iand (iand (iand ,(fst (fst parts)) ,(fst two)) (sylc xElL (La1i lpd_blockBody) ,(snd blocks))) ,(snd here)))))
+								(iand (iand (iand ,(fst (fst parts)) ,(fst two)) (iand (Lsyl natvNat ,(know 'n h)) (sylc xElL (La1i lpd_blockBody) ,(snd blocks)))) ,(snd here)))))
 					(rest `(Lmpd (Lsyl ljHereIn (iand (iand ,(snd (fst parts)) ,(snd two)) ,(snd here))) (Lsyl (!! lcoLamsAt m p) ,(snd (snd (snd 'anl)))))))
 				`(!! iald m (!! iald p (exp (Lsyl (!! ljLambdasAdd b1 v1 sxd_natvSet lclWSet)
 					(iand (Lsyl (!! ljLambdasBoth b1 v1) (iand ,(fst made) ,rest)) (iand ,(snd parts) ,(snd made)))))))))
@@ -174,11 +172,11 @@
 		(theorem F lcuDatumC ((X Y class)) #"X = Y -> lpd_datum X = lpd_datum Y" (proof (by congr)))
 		(theorem F lcuNameOf ((X W class)) #"X = sx_ldSym W /\ lwiWord W -> lpd_datum X = lpn_name W" (tr '(Lsyl lcuDatumC anl) '(Lsyl lpd_datumSym anr)))
 		(theorem F lcuTwoC ((N A D Q class)) #"N = Q -> lm_pair (lp_two N A) D = lm_pair (lp_two Q A) D" (proof (by congr)))
-		(def F local lcuMeant ((X H P B R L S G K F N T C W Q O E M class)) wff
+		(def F local lcuMeant ((X H P B R L S G K F N T C W Q Y O E M class)) wff
 			(str #"(lcuKnow X H P B R L S G K F N T C /\ ((X = sx_ldSym W /\ (lwiWord W /\ lt_free (lpn_name W))) /\ ~ lpn_name W e. lt_names M)) /\ "
-				#"(((lt_params (lpd_datum P) Q O /\ lcoFrames L Q O) /\ lcoMeans B (sx_Cons L S) E) /\ lcoNamed R S M)"))
-		(theorem F lcuMeans ((X H P B R L S G K F N T C W class) (q o e t set))
-			#"lcuMeant X H P B R L S G K F N T C W q o e t -> lcoNamed (lcuOf X H P B R) S (yb_set t (lpn_name W) (pr q e))"
+				#"(((lt_params (lpd_datum P) Q O /\ lcoFrames L Y O) /\ lcoMeans B (sx_Cons L S) E) /\ lcoNamed R S M)"))
+		(theorem F lcuMeans ((X H P B R L S G K F N T C W class) (q y o e t set))
+			#"lcuMeant X H P B R L S G K F N T C W q y o e t -> lcoNamed (lcuOf X H P B R) S (yb_set t (lpn_name W) (pr q e))"
 			(let* ((h '(Lsyl anl (Lsyl anl anl))) (name '(Lsyl anl (Lsyl anr (Lsyl anl anl)))))
 				`(!! iald c1 (exp (Lsyl (lcuDefAt xSetS ,name-set sxd_trSet sxd_trSet xSetS xSetS xSetS sxd_trSet ,put-set)
 					(iand
@@ -187,10 +185,10 @@
 						(iand
 							(Lmpd anr (Lsyl lcoMeansSet (Lsyl lclMeansBy (iand (iand (iand ,(know 'lambda h) ,(know 'word h)) ,(know 'scope h)) ,(fst '(Lsyl anr anl))))))
 							(Lmpd anr (Lsyl lcoNamedSet ,(snd '(Lsyl anr anl)))))))))))
-		(theorem F lcuAllOf ((X H P B R L S G K F N T C W J class) (q o e t set) (bound z set))
-			(str #"((lcuKnow X H P B R L S G K F N T C /\ lclTakes L S q o) /\ lckNew W J) /\ (lclAll B L S N e /\ "
+		(theorem F lcuAllOf ((X H P B R L S G K F N T C W J class) (q y o e t set) (bound z set))
+			(str #"((lcuKnow X H P B R L S G K F N T C /\ lclTakes P L S q y o) /\ lckNew W J) /\ (lclAll B L S N e /\ "
 				#"lcoGroupAll J R S (lcfFrom B N) (sx_arg1 (lcuRest B R S N)) (sx_arg2 (lcuRest B R S N)) t) -> "
-				#"lcoGroupAll (sx_Cons (sx_Some W) J) (lcuOf X H P B R) S N T C (yb_set t (lpn_name W) (pr q e))")
+				#"lcoGroupAll (sx_Cons W J) (lcuOf X H P B R) S N T C (yb_set t (lpn_name W) (pr q e))")
 			`(!! iald z
 				,(open `(Lsyl (lcoAllAt (xSetP (xSetP (xSetN pZeroNat) xSetS) xSetS)) ,(fst 'anr))
 					(list '(v1)
@@ -208,8 +206,8 @@
 					(body `(Lsyl lcoExpr (iand (Lsyl lcuBodyTyped ,(fst 'anl)) (iand ,(fst 'anr) ,(fst (fst code)))))))
 				(open `(Lsyl (!! lcuNamesOut w1 k1) (Lsyl lcuNames (iand ,(mp* 'sx_isLDatum_ldPair (k 'x 0) `(Lsyl lps_firstsTy ,(k 'r 0))) ,first)))
 					(list '(w1 k1)
-						(open `(Lsyl (!! lcoParams q1 t1) (iand ,(k 'p 1) ,(k 'names 1)))
-							(list '(q1 t1)
+						(open `(Lsyl (!! lcoParams q1 t1 p1) (iand ,(k 'p 1) ,(k 'names 1)))
+							(list '(q1 t1 p1)
 								(open `(Lsyl (!! lcoExprOut e1) ,(downs 2 body))
 									(list '(e1)
 										(open `(Lsyl (!! lcoGroupOut r1) (Lsyl lcoGroup (iand (Lsyl lcuRestTyped ,(downs 3 (fst 'anl)))
@@ -223,7 +221,7 @@
 																(iand
 																	(Lsyl lcuMeans (iand
 																		(iand ,h (iand (iand ,(fst (fst name)) ,(fst (snd name))) (Lsyl lcuNew (iand (iand ,new ,(snd (snd (snd name)))) ,(snd (fst r))))))
-																		(iand (iand (iand ,(fst (fst params)) ,(snd params)) ,(fst (fst e))) ,(fst (fst r)))))
+																		(iand (iand (iand ,(fst (fst params)) ,(snd params)) ,(fst e)) ,(fst (fst r)))))
 																	(Lsyl (!! lckKeysCons w3 (xSetP xSetS xSetS)) (iand ,new ,(snd (fst r)))))
 																(Lsyl (!! lcuAllOf z1) (iand
 																	(iand (iand ,h (iand (iand ,(snd (fst params)) ,(snd params)) ,(know 'scope h))) ,new)

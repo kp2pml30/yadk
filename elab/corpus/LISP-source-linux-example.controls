@@ -7,8 +7,8 @@
 		],
 		[
 			"text-is-no-program",
-			"E. p (\n  lm_text i p /\\ refines (elf_traces o)",
-			"E. p (\n  refines (elf_traces o)"
+			"E. p (\n  lm_text i p /\\ refines (elf_regTraces o)",
+			"E. p (\n  refines (elf_regTraces o)"
 		]
 	],
 	"source": [

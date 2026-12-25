@@ -1,0 +1,26 @@
+import "rows.mm0";
+--| How the primitives go on, where the dialect may return each value of `R` from `s` to `c`. First, the jump to `answer` with the
+--| bit `X`, which says whether `P`
+theorem lz_says (U I T P1 Y C L H M G W R N A B X: class) (s c k z: set) (P: wff) (hN: $ xSet N $) (hA: $ xSet A $) (hB: $ xSet B $):
+  $ ((lz_ready U I T P1 Y C L W /\ lz_asks W s c R) /\ ((P -> lp_true e. R) /\ (~ P -> lm_false e. R))) /\
+      (((lz_world U Y C L H M z /\ lz_cont Y C H k c) /\ (P /\ X = u1 \/ ~ P /\ X = mz)) /\
+      ((skv_is G N (pr (yb_bv u1) X) /\ skv_is G A (pr yo_any k)) /\ skv_is G B (pr yo_any z))) ->
+    lz_goes U I T P1 Y C L H M G (yb_jump (Tb1 (Tb1 (Tb1 u2))) (sxd_from1 (sxd_cons N (sxd_cons A (sxd_cons B mz))))) s $;
+--| `small-kind`: where the word `w` is below `2^31` its last 3 bits are `K` for the values with `P`, from there on none has `P`
+theorem lz_smallKind (U I T P1 Y C L H M G W R K: class) (s c k z w: set) {r: set} (P Q: wff)
+  (low: $ Q /\ (pNat r /\ (paLT w u80000000 /\ paRem w u8 r)) -> (r = K <-> P) $) (high: $ Q /\ ~ paLT w u80000000 -> ~ P $):
+  $ ((lz_ready U I T P1 Y C L W /\ lz_asks W s c R) /\ ((P -> lp_true e. R) /\ (~ P -> lm_false e. R))) /\
+      ((((lz_world U Y C L H M z /\ lz_cont Y C H k c) /\ (pNat w /\ pNat K)) /\ Q) /\
+      ((skv_is G u1 (pr (yb_bv (Tb1 u1)) K) /\ skv_is G u2 (pr (yb_bv u40) w)) /\ (skv_is G (Tb1 u1) (pr yo_any k) /\ skv_is G u4 (pr yo_any z)))) ->
+    lz_goes U I T P1 Y C L H M G lzb_14 s $;
+--| `part`: the value in the slot `K`, or an error
+theorem lz_partYes (U I T P Y C L H M G W R K: class) (s c k z x y: set) (hK: $ xSet K $):
+  $ (((lz_ready U I T P Y C L W /\ lz_asks W s c R) /\ y e. R) /\ ((lz_world U Y C L H M z /\ lz_cont Y C H k c) /\ lz_repIn Y C H x K y)) /\
+      (((skv_is G u1 (pr (yb_bv u1) u1) /\ skv_is G u2 (pr (yb_bv u40) K)) /\ skv_is G (Tb1 u1) (pr yo_any x)) /\
+      (skv_is G u4 (pr yo_any k) /\ skv_is G (Tb1 u2) (pr yo_any z))) ->
+    lz_goes U I T P Y C L H M G lzb_9 s $;
+theorem lz_partNo (U I T P Y C L H M G W R K: class) (s c k z x: set) {y: set}:
+  $ (((lz_ready U I T P Y C L W /\ lz_asks W s c R) /\ ~ E. y y e. R) /\ lz_world U Y C L H M z) /\
+      (((skv_is G u1 (pr (yb_bv u1) mz) /\ skv_is G u2 (pr (yb_bv u40) K)) /\ skv_is G (Tb1 u1) (pr yo_any x)) /\
+      (skv_is G u4 (pr yo_any k) /\ skv_is G (Tb1 u2) (pr yo_any z))) ->
+    lz_goes U I T P Y C L H M G lzb_9 s $;

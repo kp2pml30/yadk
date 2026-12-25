@@ -1,0 +1,19 @@
+import "mulop.mm0";
+--| `DIV` of rdx and rax by `B`: the quotient comes to rax and the rest to rdx, with any flags
+def abl_divOp (R S B: class) {.h .l .t: set}: wff = $ E. h E. l (((x_word h /\ x_word l) /\ E. t (a64_arith R t x_rax l /\ x_movEffect t S x_rdx h)) /\
+  (paLT h B /\ pAdd (pMul (x_reg R x_rdx) word_mod64) (x_reg R x_rax) = pAdd (pMul l B) h)) $;
+theorem abl_goDiv (G: wff) (N X W: class) (p r k: set) {s s3: set} (hw: $ G -> abl_atCode N W p k $)
+  (hc: $ G -> a64_at W p u1 cpu_xF7 /\ cpu_two W p u2 cpu_xC0 (Tb0 (Tb1 u1)) u1 $)
+  (hs: $ G -> E. s3 abl_divOp r s3 (x_reg r u1) $)
+  (hx: $ G /\ abl_divOp r s (x_reg r u1) -> abl_go N X (pAdd p (Tb1 u1)) s k $): $ G -> abl_go N X p r k $;
+--| `bDivu` and `bRemu` by a number that is not 0: the result `U` of the op comes to `D`
+theorem abl_toDivu (G: wff) (N X V E L T Q D Y Z A B U: class) (r k: set) {m: set}
+  (hr: $ G -> (abl_clear Q D /\ (abl_has L Q r k Y A /\ abl_has L Q r k Z B)) /\ (sx_isNat Y /\ x_word U) $)
+  (hu: $ G -> word_div A B U $)
+  (hx: $ G /\ (abl_spare (natv D) r m /\ x_reg m (natv D) = U) -> abl_does N X V E L T sx_Nil m k $):
+  $ G -> abl_does N X V E L T (bl_to Q D (sx_bDivu Y Z)) r k $;
+theorem abl_toRemu (G: wff) (N X V E L T Q D Y Z A B U: class) (r k: set) {m: set}
+  (hr: $ G -> (abl_clear Q D /\ (abl_has L Q r k Y A /\ abl_has L Q r k Z B)) /\ (sx_isNat Y /\ x_word U) $)
+  (hu: $ G -> paRem A B U $)
+  (hx: $ G /\ (abl_spare (natv D) r m /\ x_reg m (natv D) = U) -> abl_does N X V E L T sx_Nil m k $):
+  $ G -> abl_does N X V E L T (bl_to Q D (sx_bRemu Y Z)) r k $;

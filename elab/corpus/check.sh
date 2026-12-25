@@ -28,7 +28,7 @@
 # - ya-elab writes the run's cache entries before these checks; a verdict never rests on them, as the
 #   MMB of every run is judged
 # - negative controls: the last theorem of the last file with 2 theorems (of the closure, or the
-#   headline first) proved by the proof of the theorem before it, rejected by ya-elab; the last
+#   headline and its imports first) proved by the proof of the theorem before it, rejected by ya-elab; the last
 #   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
 # - a committed task's elab/corpus/TASK.controls (controls.py): named spec edits of the joined
 #   .mm0, well-formed to mm0-rs, rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem (a
@@ -39,22 +39,27 @@
 #   order too, to mm0-rs's elaboration of the task's .mm1 tree at SHA, staged as tasks.txt says there
 # A line per task, then OK when all pass
 #   elab/corpus/check.sh [--test] [--cold] [--all | TASK...]    default: tasks.txt's fast lines
-#   Without --test only prove the headline. With --test, run the checks above; --update --cold and
-#   --switch SHA are test-only options
+#   elab/corpus/check.sh --stale [--tools] [TASK...]    default: all; runs nothing, says which tasks changed since elab/corpus/TASK.key
+#   (keys.py), with --tools also fails for those that ran with another gate or ya-elab
+#   Without --test only prove the headline. With --test, run the checks above; --update --cold,
+#   --key and --switch SHA are test-only options. --update and --key write TASK.key when the task passes
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source elab/proof-gate.sh
+source elab/memory.sh
 args=("$@")
 proof_options "$@"
 set -- "${rest[@]}"
 d=elab/corpus
 CACHE=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
-all= update= switch=
+all= update= switch= stale= key=
 tasks=()
 while (($#)); do
 	case $1 in
 	--update) update=1 ;;
 	--all) all=1 ;;
+	--stale) stale=1 ;;
+	--key) key=1 ;;
 	--switch)
 		switch=${2:?--switch takes a commit}
 		shift
@@ -63,12 +68,17 @@ while (($#)); do
 	esac
 	shift
 done
+if [[ -n $stale ]]; then
+	[[ -z $test_mode$update$switch$key && ${#cold[@]} == 0 ]] || { echo '--stale takes only tasks' >&2; exit 2; }
+	lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
+	exec python3 -I -B $d/keys.py "$lisp" stale "${tasks[@]}"
+fi
 if [[ -n $update && ${#cold[@]} == 0 ]]; then
 	echo "--update pins the MMB of a run that proves every theorem: give --cold too" >&2
 	exit 2
 fi
-if [[ -n $update && $YA_MMB == mm0-rs ]]; then
-	echo "--update pins the index ya-elab writes: YA_MMB is direct or ours" >&2
+if [[ -n $update$key && $YA_MMB == mm0-rs ]]; then
+	echo "--update and --key are for the index ya-elab writes: YA_MMB is direct or ours" >&2
 	exit 2
 fi
 if ((${#tasks[@]} == 0)); then
@@ -93,13 +103,20 @@ if [[ -n $test_mode ]]; then
 	rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 	c=$(readlink -e tools/bin/mm0-c)
 else
-	[[ -z $switch && -z $update ]] || { echo '--switch and --update require --test' >&2; exit 2; }
+	[[ -z $switch$update$key ]] || { echo '--switch, --update and --key require --test' >&2; exit 2; }
 	prove=$(proof_command)
 fi
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 s=$(mktemp -d)
-trap 'rm -rf -- "$s"' EXIT
+# the MMU pass that mmu_ahead started, if it is not waited for yet
+mmu_pid=
+stop_mmu() {
+	[[ -n $mmu_pid ]] || return 0
+	kill -- "-$mmu_pid" 2>/dev/null || kill "$mmu_pid" 2>/dev/null || :
+	wait "$mmu_pid" 2>/dev/null || :
+}
+trap 'stop_mmu; rm -rf -- "$s"' EXIT
 if ((${#cold[@]})); then
 	CACHE=$s/cache
 	cpus=$(nproc)
@@ -136,13 +153,28 @@ rs-failed() {
 	fail "$1: mm0-rs $3 failed, exit $2"
 }
 
-# mmu TASK: $o/out.mmu, for a check of the MMU: the converted one, or one made now, of which
-# mm0-rs makes the judged MMB
+# mmu_pass [PREFIX ...]: a run of ya-elab that writes $o/out.mmu; it has no use for the MMB run's entries
+mmu_pass() {
+	"$@" "$time" -a -o "$s/T.time" -f "ya-elab-mmu %e" "$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/mmu.out" 2>&1
+}
+
+# mmu_ahead: with --update the MMU pass starts beside the MMB's, for mmu to wait for, if 24 GB of memory are
+# left, enough for both of the largest task; it is a process group of its own, for stop_mmu
+mmu_ahead() {
+	[[ -n $update && $out_format == mmb ]] && (($(memory_left) >= 24 << 20)) || return 0
+	mmu_pass exec setsid &
+	mmu_pid=$!
+}
+
+# mmu TASK: $o/out.mmu, for a check of the MMU: the converted one, or that of mmu_ahead or of a pass
+# now, of which mm0-rs makes the judged MMB
 mmu() {
+	local code=0
 	[[ $out_format != mmu ]] || return 0
-	"$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/mmu.out" 2>&1 &&
-		compare_stripped_mmb "$o/out.mmu" "$o/out.stripped.mmb" ||
-		fail "$1: our MMU is not the judged MMB's" "$(tail -2 "$o/mmu.out")"
+	if [[ -n $mmu_pid ]]; then wait "$mmu_pid" || code=$?; else mmu_pass || code=$?; fi
+	mmu_pid=
+	((code == 0)) || fail "$1: elaboration to MMU: exit $code" "$(grep -m5 'error' "$o/mmu.out")" "$(tail -2 "$o/mmu.out")"
+	compare_stripped_mmb "$o/out.mmu" "$o/out.stripped.mmb" || fail "$1: our MMU is not the judged MMB's"
 }
 
 # The copy of the roots' tracked files all tasks read: transpiled ones stage in it
@@ -151,6 +183,18 @@ if [[ -n $staged ]]; then
 	copy_sources "$s/tree"
 	ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
 	w=$s/tree
+fi
+
+# The keys right after the copy, for write_key. A change of a file read later that is undone before the end is not seen
+if [[ -n $update$key ]]; then
+	mkdir "$s/keys"
+	for t in "${tasks[@]}"; do
+		if [[ $(field "$t" 3) == none ]] && git ls-files --error-unmatch "$(field "$t" 4).scm" &>/dev/null; then
+			python3 -I -B $d/keys.py "$lisp" key "$t" >"$s/keys/$t"
+		else
+			echo "$t: gets no key, its headline is not committed" >&2
+		fi
+	done
 fi
 
 # stage TASK WORK HOW OUT: TASK staged in WORK, a copy of the roots, as HOW of tasks.txt says, a tree
@@ -218,9 +262,11 @@ for t in "${tasks[@]}"; do
 	ln -s "$PWD/elab/core" "$PWD/elab/mm0" "$PWD/elab/out" "$o/"
 	bash elab/libraries.sh "$s/tree" "$o" "${libs[@]}" >"$s/T.dirs" || fail "$t: the committed libraries it reaches"
 	mapfile -t -O "${#dirs[@]}" dirs <"$s/T.dirs"
-	# committed: the last file with 2 theorems, the headline first, then those of its directory, then of its root
+	# committed: the headline, then the units it imports, as few others rest on them, then the files of its directory and of its root
 	[[ $mode == transpiled ]] ||
-		mapfile -t cands < <(echo "$head.scm" && (cd "$o" && for r in "${head%/*}" "${head%%/*}"; do find "$r" -name '*.scm' ! -path "$head.scm" | sort -r; done))
+		mapfile -t cands < <(cd "$o" && echo "$head.scm" &&
+			{ grep -oP '\(only \(\K[^()]+(?=\) F\))' "$head.scm" || true; } | tac | sed 's| |/|g; s|$|.scm|' &&
+			for r in "${head%/*}" "${head%%/*}"; do find "$r" -name '*.scm' ! -path "$head.scm" | sort -r; done)
 	rel=$(realpath -s --relative-to="$o" "$mm0")
 	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$lib")" "$rel" >"$o/top.scm"
@@ -230,6 +276,7 @@ for t in "${tasks[@]}"; do
 	fi
 	cp -r "$o" "$o.bad"
 	[[ ! -e $d/$t.controls ]] || cp -r "$o" "$o.ctl"
+	mmu_ahead
 	code=0
 	timed ya-elab "$lisp" "$o/top.scm" check --out "$o/out.$out_format" "${opts[@]}" >"$o/elab.out" 2>&1 || code=$?
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
@@ -341,7 +388,9 @@ for t in "${tasks[@]}"; do
 		n=0
 		while read -r cn cf; do
 			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
-			"${rs[@]}" compile -q "$cf" >"$cf.log" 2>&1 || fail "$t: spec control $cn: the edit is no well-formed .mm0:" "$(grep -m1 -A3 error "$cf.log")"
+			# an unknown token is only a warning, which -q would hide
+			"${rs[@]}" compile "$cf" >"$cf.log" 2>&1 && ! grep -qF '(MM0 mode)' "$cf.log" ||
+				fail "$t: spec control $cn: the edit is no well-formed .mm0:" "$(grep -m1 -A3 'error\|(MM0 mode)' "$cf.log")"
 			code=0
 			"$c" "$o/out.mmb" <"$cf" >"$cf.log" 2>&1 || code=$?
 			((code == 255)) || fail "$t: spec control $cn: mm0-c exit $code, not 255"
@@ -417,6 +466,7 @@ for t in "${tasks[@]}"; do
 		"$(awk '{ sub("mm0-rs", "mm0-rs compile", $1); printf "%s%s %s s", n++ ? ", " : "", $1, $2 }' "$s/T.time")"
 	echo "$t: negative proof $name rejected by ya-elab ($(grep -o "error\[[a-z-]*\] in $name" "$bad/elab.out" | grep -v -m1 statement)), negative statement rejected by mm0-c (exit 255)$controls"
 	laps "$t controls"
+	[[ ! -e $s/keys/$t ]] || write_key "$t" "$s/keys/$t" "$o"
 done
 [[ -z $test_mode ]] || laps_total
 echo "time: $((SECONDS - start)) s"

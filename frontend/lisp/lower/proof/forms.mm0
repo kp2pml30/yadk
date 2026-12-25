@@ -15,3 +15,22 @@ theorem lz_branchStep (A O W: class) (s e t d c j k: set):
   $ s = ll_run d (yb_branch c j k) /\ ll_go A O W s e t -> e = mz /\ lz_branchTo t d c j k $;
 theorem lz_returnStep (A O W: class) (s e t d c x: set):
   $ s = ll_run d (ll_return c x) /\ ll_go A O W s e t -> e = mz /\ lz_returnTo t d c x $;
+--| The forms that make an object. The dialect only has the step if the blocks are there, with the types that they get
+def lz_hasBody (W B: class) (.k: set): wff = $ E. k ll_enters W B (ll_entry mz mz) k $;
+def lz_hasBodies (W R: class) (.i .n .b: set): wff = $ A. i A. n A. b (pr i (pr n b) e. R -> lz_hasBody W b) $;
+def lz_hasFrame (W B D A: class) (.x .k: set): wff = $
+  (yb_argsOk D A /\ ~ E. x pr mz x e. A) /\ E. k ll_enters W B (ll_resume (yb_args D A) mz) k $;
+def lz_closureTo (W T D N Q B G K: class) (.v: set): wff = $
+  E. v ((yb_at D G ll_env v /\ lz_hasBody W B) /\ T = ll_run (yb_set D N (pr ll_value (lm_clo Q B mz v))) K) $;
+def lz_recTo (W T D N R G K: class) (.v: set): wff = $
+  E. v ((yb_at D G ll_env v /\ lz_hasBodies W R) /\ T = ll_run (yb_set D N (pr ll_env (lm_pair (ll_group R) v))) K) $;
+def lz_frameTo (W T D N B A K: class): wff = $ lz_hasFrame W B D A /\ T = ll_run (yb_set D N (pr ll_cont (pr B (yb_args D A)))) K $;
+def lz_applyTo (T D H L C: class) (.k .v .a: set): wff = $ E. k E. v E. a (((yb_at D C ll_cont k /\ yb_at D H ll_value v) /\ ll_list D L a) /\ T = lm_ap v a k) $;
+theorem lz_closureStep (A O W: class) (s e t d x n b g j: set):
+  $ s = ll_run d (yb_let x (ll_closure n b g) j) /\ ll_go A O W s e t -> e = mz /\ lz_closureTo W t d x n b g j $;
+theorem lz_recStep (A O W: class) (s e t d x r g j: set):
+  $ s = ll_run d (yb_let x (ll_rec r g) j) /\ ll_go A O W s e t -> e = mz /\ lz_recTo W t d x r g j $;
+theorem lz_frameStep (A O W: class) (s e t d x b a j: set):
+  $ s = ll_run d (yb_let x (ll_frame b a) j) /\ ll_go A O W s e t -> e = mz /\ lz_frameTo W t d x b a j $;
+theorem lz_applyStep (A O W: class) (s e t d f l c: set):
+  $ s = ll_run d (ll_apply f l c) /\ ll_go A O W s e t -> e = mz /\ lz_applyTo t d f l c $;

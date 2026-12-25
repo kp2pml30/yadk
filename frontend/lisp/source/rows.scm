@@ -14,12 +14,12 @@
 		# -- An integer is A - B in 1 way, where A or B is 0
 		(theorem F rwLow ((B N class)) #"(pNat B /\ pNat N) /\ mz = pAdd B N -> ~ paLT mz B" (proof (by lia :cert ((0 -1)))))
 		(theorem F rwLow0 ((B class)) #"pNat B -> ~ paLT B mz" (proof (by lia)))
-		(theorem F rwZero ((B N class)) #"(pNat B /\ pNat N) /\ mz = pAdd B N -> B = mz"
+		(theorem F rwAddsNone ((B N class)) #"(pNat B /\ pNat N) /\ mz = pAdd B N -> B = mz"
 			`(Lsyl luTri (iand (iand ,(fst 'anl) (La1i pZeroNat)) (iand (Lsyl rwLow0 ,(fst 'anl)) rwLow))))
 		(def F local rwInt ((Z A B class) (dummy n set)) wff #"Z = lp_nat A /\ B = mz \/ A = mz /\ E. n (Z = lp_neg n /\ B = ms n)")
 		(theorem F rwIntOf ((Z A B class)) #"lp_diff Z A B /\ (A = mz \/ B = mz) -> rwInt Z A B"
 			(lets ((nats '(Lsyl luDiffNat (Lsyl anl (Lsyl anl (Lsyl anl (Lsyl anl anl)))))) (n (at 4 2)) (row (at 4 3))
-					(zero (λ (nat-b by) `(Lsyl rwZero (iand (iand ,nat-b ,by) ,(tr2 'anr (snd row))))))
+					(zero (λ (nat-b by) `(Lsyl rwAddsNone (iand (iand ,nat-b ,by) ,(tr2 'anr (snd row))))))
 					(alone (λ (by) (tr (snd row) (tr '(Lsyl Taddeq1 anr) (list 'Dadd01 by))))))
 				(with-dummies (d1)
 					(open (snd (fst 'Lid)) (list '(n)
@@ -96,7 +96,7 @@
 		(define cross #"(pAdd A K = pAdd B E /\ pAdd C H = pAdd D G)")
 		(theorem F rwAdd ((A B C D E K G H class)) (string-append nats8 cross #" -> pAdd (pAdd A C) (pAdd K H) = pAdd (pAdd B D) (pAdd E G)")
 			(proof (by lia :cert ((0 1) (1 1)))))
-		(theorem F rwSub ((A B C D E K G H class)) (string-append nats8 cross #" -> pAdd (pAdd A D) (pAdd K G) = pAdd (pAdd B C) (pAdd E H)")
+		(theorem F rwCrossed ((A B C D E K G H class)) (string-append nats8 cross #" -> pAdd (pAdd A D) (pAdd K G) = pAdd (pAdd B C) (pAdd E H)")
 			(proof (by lia :cert ((0 1) (1 -1)))))
 		(theorem F rwLess ((A B C D E K G H class)) (string-append nats8 "(" cross #" /\ paLT (pAdd A D) (pAdd B C)) -> paLT (pAdd E H) (pAdd K G)")
 			(proof (by lia :cert ((2 1) (0 -1) (1 1)))))
@@ -125,7 +125,7 @@
 				(values `(iand (iand ,(nats fst fst) ,(nats snd fst)) (iand ,(nats fst snd) ,(nats snd snd))) `(iand ,(is fst) ,(is snd)))))
 		(define (same lemma) (lets ((ns is (parts 'anl))) `(Lsyl luDiffFun (iand anr (Lsyl ,lemma (iand ,ns ,is))))))
 		(theorem F rwAddTwo ((x y a b c d e k g h v w set)) (string-append diffs #" /\ (lp_diff v (pAdd a c) (pAdd b d) /\ lp_diff w (pAdd e g) (pAdd k h)) -> v = w") (same 'rwAdd))
-		(theorem F rwSubTwo ((x y a b c d e k g h v w set)) (string-append diffs #" /\ (lp_diff v (pAdd a d) (pAdd b c) /\ lp_diff w (pAdd e h) (pAdd k g)) -> v = w") (same 'rwSub))
+		(theorem F rwSubTwo ((x y a b c d e k g h v w set)) (string-append diffs #" /\ (lp_diff v (pAdd a d) (pAdd b c) /\ lp_diff w (pAdd e h) (pAdd k g)) -> v = w") (same 'rwCrossed))
 		(theorem F rwMulTwo ((x y a b c d e k g h v w set))
 			(string-append diffs #" /\ (lp_diff v (pAdd (pMul a c) (pMul b d)) (pAdd (pMul a d) (pMul b c)) /\ lp_diff w (pAdd (pMul e g) (pMul k h)) (pAdd (pMul e h) (pMul k g))) -> v = w")
 			(same 'rwMul))

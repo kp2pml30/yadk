@@ -1,0 +1,23 @@
+import "truth.mm0";
+import "ints.mm0";
+--| Where the dialect has a row for 2 integers, held as `x - 2^29` and `y - 2^29`, and where it has none
+theorem lz_diffCross (Z A B C D: class): $ lp_diff Z A B /\ lp_diff Z C D -> pAdd A D = pAdd C B $;
+theorem lz_addRow (A B V: class) (x y: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\ lp_diff V (pAdd x y) u40000000 -> lp_arith lp_add A B V $;
+theorem lz_subRow (A B V: class) (x y s: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\
+  (lp_diff V s u40000000 /\ pAdd s y = pAdd x u40000000) -> lp_arith lp_sub A B V $;
+theorem lz_mulRow (A B V: class) (x y s: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\
+  (lp_diff V s u40000000 /\ pAdd s (pMul u20000000 (pAdd x y)) = pAdd (pMul x y) (pAdd u400000000000000 u40000000)) -> lp_arith lp_mul A B V $;
+theorem lz_equalRow (A B V: class) (x y: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\ lp_says V (x = y) -> lp_arith lp_equal A B V $;
+theorem lz_lessRow (A B V: class) (x y: set): $ (lp_diff A x u20000000 /\ lp_diff B y u20000000) /\ lp_says V (paLT x y) -> lp_arith lp_less A B V $;
+--| `V` is the integer `N`, or `-N` where the bit `C` is 1; the bit `O` says whether the bits `C` and `E` differ
+def lz_signed (C V N: class): wff = $ C = mz /\ lp_diff V N mz \/ C = u1 /\ lp_diff V mz N $;
+def lz_differ (C E O: class): wff = $ C = mz /\ O = E \/ C = u1 /\ (E = mz /\ O = u1 \/ E = u1 /\ O = mz) $;
+theorem lz_signedSome (C N: class) {v: set}: $ (C = mz \/ C = u1) /\ pNat N -> E. v lz_signed C v N $;
+--| `A` by `B` is `Q` with the rest `R`, by their numbers without the signs
+theorem lz_divideRow (Q R A B c e o: class) (a m q r: set) (hQ: $ xSet Q $) (hR: $ xSet R $):
+  $ ((lz_signed c A a /\ lz_signed e B m) /\ (lz_differ c e o /\ (lz_signed o Q q /\ lz_signed c R r))) /\
+    ((pNat m /\ (pNat q /\ pNat r)) /\ (a = pAdd (pMul m q) r /\ paLT r m)) -> lp_arith lp_quotient A B Q /\ lp_arith lp_remainder A B R $;
+theorem lz_signedShift (C V Q S: class):
+  $ lz_signed C V Q /\ ((pNat Q /\ pNat S) /\ (C = mz /\ S = pAdd u40000000 Q \/ C = u1 /\ pAdd S Q = u40000000)) -> lp_diff V S u40000000 $;
+theorem lz_zeroNone (A B V: class) (N: set): $ (N = lp_quotient \/ N = lp_remainder) /\ lp_diff B u20000000 u20000000 -> ~ lp_arith N A B V $;
+theorem lz_arithInts (N A B V: class): $ lp_arith N A B V -> lp_isInt A /\ lp_isInt B $;

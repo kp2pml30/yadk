@@ -1,0 +1,13 @@
+import "rests.mm0";
+--| What the primitive `I` gives for the 2 values `A` and `B` as numbers
+def lz_sums (I A B: class) (.v: set): class = $ {v | lp_arith I A B v} $;
+--| The jump to `arithmetic` with the number of the primitive, the words of 2 objects, the continuation and `rt`
+theorem lz_arith (U I T P Y C L H M G W S K Z E V1 V2 N1 N2 N3 N4 N5: class) (i a b x y: set) (hS: $ xSet S $) (hK: $ xSet K $) (hZ: $ xSet Z $) (hE: $ xSet E $)
+  (h1: $ xSet N1 $) (h2: $ xSet N2 $) (h3: $ xSet N3 $) (h4: $ xSet N4 $) (h5: $ xSet N5 $):
+  $ ((lz_ready U I T P Y C L W /\ lz_asks W S E (lz_sums i a b)) /\ ((lz_world U Y C L H M Z /\ lz_cont Y C H K E) /\
+      (((lz_rep Y C H x a /\ lz_word H x V1) /\ (lz_rep Y C H y b /\ lz_word H y V2)) /\
+        (pNat i /\ (paLT (Tb1 u2) i /\ paLT i (Tb1 (Tb0 (Tb1 u1)))))))) /\
+      (((skv_is G N1 (pr (yb_bv u40) i) /\ skv_is G N2 (pr (yb_bv u40) V1)) /\ skv_is G N3 (pr (yb_bv u40) V2)) /\
+        (skv_is G N4 (pr yo_any K) /\ skv_is G N5 (pr yo_any Z))) ->
+    lz_goes U I T P Y C L H M G (yb_jump (Tb0 (Tb0 (Tb1 u2))) (sxd_from1 (sxd_cons N1 (sxd_cons N2 (sxd_cons N3 (sxd_cons N4 (sxd_cons N5 mz)))))))
+      S $;

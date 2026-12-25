@@ -1,0 +1,179 @@
+# The baseline compiler
+
+A compiler from records to an x86-64 ELF for Linux, written in M-YAIR (`frontend/myair`). 1 loop with a table of rows lowers a program of the
+Lisp's dialect, of YAIR with objects, or of YAIR's bottom subset. It reads the program from stdin once and in order, and writes to stdout:
+
+	baseline <PROGRAM >ELF
+
+It exits with 0, with 1 for a program that it refuses, and with 2 if Linux fails or the input has 2^32 octets or more. Nothing here is proved yet; the
+tests compare it with `bl-image`, `ol-program` and `lz-lower`.
+
+## Try it
+
+`lisp.sh` takes a program of the Lisp to an ELF. The expander and the 1st pass of today make the records, the compiler here does the rest. `hello.scm` is
+
+	(define (greet who) (print "Hello, " who "!"))
+	(define main (greet "world"))
+
+and from the root of the repository
+
+	export BASELINE=/tmp/baseline
+	backend/baseline/lisp.sh backend/baseline/hello.scm /tmp/hello /tmp/hello.d
+	/tmp/hello
+
+prints
+
+	115624 octets of records to 60517 octets of ELF in 1.764 ms
+	Hello, world!
+
+The time is that of the baseline alone, with its start and all input and output; 1.6 to 2.9 ms in 7 runs. The program, its library and the runtime are all
+in there. The first run also builds the compiler as the file `BASELINE`, which takes about 20 s; delete that file when the sources change.
+`example/lisp/queens.scm` works as well: 156208 octets of records in 2.2 ms. There is no collector yet, so memory only grows.
+
+`/tmp/hello.d` has the records in between as text: `rank-2` is the input, `rank-1` and `rank-0` are what the same compiler writes for the outputs 2 and 1. A field
+that is 0 is left out, also where 0 is a name. This lambda, which returns a variable of its environment, is block 159:
+
+	lambda-block b=159
+		variable a=2
+		return b=1 c=2
+
+In rank 1 the environment is an object, and the names are 3 higher:
+
+	block b=159 [any any any]
+		to-any a=4 b=1
+		const n=64 a=6 v=1
+		get a=5 b=3 c=6
+		jump b=26 [5 4 2]
+
+In rank 0 it is an address, and the first 2 names are the free part of the heap:
+
+	block b=160 [64 64 64 64 64]
+		zext n=64 a=6 b=3
+		const n=64 a=8 v=1
+		const n=64 v=24
+		sub n=64 b=5
+		load n=8 a=7
+		jump b=27 [1 2 7 6 4]
+
+## The input
+
+Words of 8 octets, the lowest octet first: 8 for the header, then the records.
+
+| Word of the header | |
+|---|---|
+| 0 | The version, 1 |
+| 1 | The number of blocks |
+| 2 | The rank: 0 for the bottom subset, 1 for objects, 2 for the Lisp's dialect |
+| 3 | What comes out: 0 is the ELF, 1 records of rank 0, 2 records of rank 1. It must be a lower rank than that of the program |
+| 4 to 7 | 0 |
+
+A record has the 8 words `op n e a b c d v`, then `e` words, its list. `a` is the name that the op sets, `n` a width or the octets of an access.
+**What an op doesn't use is 0**, so each program has only 1 form for its order of blocks.
+
+A block is its own record, then those of its body. A branch is followed by its 1st arm, and that by the 2nd one, which starts where the 1st has come to
+its end. Block 0 comes first and has no parameters; the others come in any order. In a program of rank 0 or 1 another block may stand at the end of an
+arm, before the 2nd arm: the compiler writes such records itself, for the blocks that it splits off. In a program of rank 2 that is refused.
+
+A record names only blocks of the input, whose numbers are below that of the header.
+
+**The end:** the input ends behind a record, when each body and each arm has its end and all blocks of the header have been there. An input
+that just stops is refused, as is one that goes on.
+
+A program of rank 0 or 1 has only records of its rank. One of rank 2 has blocks of rank 2 and of rank 1, for the runtime, and each block has 1 rank.
+
+### Rank 0
+
+| Op | Uses | |
+|---|---|---|
+| 0 | `b` list | Block `b`. The list has the width of each parameter, 0 for an address in the code. The parameters are the names from 1 on |
+| 1 | `n a v` | The constant `v` |
+| 2 | `a b` | The address of block `b` |
+| 3, 4 | `n a b c` | `b + c`, `b - c` |
+| 5, 6 | `a b c` | `b = c`, `b < c` |
+| 7, 8 | `n a b` | `b` with the width `n`, wider or narrower |
+| 9 | `n a b v` | `b << v` |
+| 10 | `a b v` | `b >> v` |
+| 11, 12 | `a b` | An address in the code to a word, and back |
+| 13 | `n a b` | `n` octets at `b` |
+| 14 | `n b c` | `c` to the `n` octets at `b` |
+| 15 | `b c` | The memory at `b` is forgotten, `c` octets |
+| 16, 17 | `a b c d` | Linux's `read` and `write`: the file, the address, the octets |
+| 18 | `a b` | Linux's `mmap` of `b` octets |
+| 19 | `b` | A branch: the 1st arm if `b` is 1 |
+| 20, 21 | `b` list | A jump to block `b`, or to the address `b`, with the names in the list |
+| 22 | `b` | The exit with the status `b` |
+| 23 | `n a b c` | `b * c` |
+| 24, 25 | `a b c` | The quotient of `b` by `c`, and the rest, without signs. A `c` of 0 ends the program with a signal |
+
+### Rank 1
+
+The ops of rank 0 with 26 more. A block's list has 2^63 for a parameter that is an object. 37 (`b` to `a`) takes a word or an address in the code to
+the type of objects, 38 takes such an address back.
+
+| Op | Uses | |
+|---|---|---|
+| 52 | `a` | The empty object |
+| 53 | `a b c` | The slot `c` of `b` |
+| 54 | `b c d` | `d` to the slot `c` of `b` |
+| 55 | `n a b c` | `n` octets of `b` from `c` on |
+| 56 | `n b c d` | `d` to the `n` octets of `b` from `c` on |
+| 57 | `a b c d v` list | A new object of as many slots and octets as the names `a` and `b` say. It goes on in block `c` with the object and the first `v` names of the list, or without memory in block `d` with the other names |
+
+### Rank 2
+
+First 61, which is there once, then exactly `v` constants for the slots 0, 1 and so on, then 67, then the blocks 62 and 63. The runtime's blocks may
+stand before 61 and between the blocks. Blocks 0 to 26 are those of `frontend/lisp/lower/runtime.yair` in their order, as the output jumps to 1, 2, 6 and 26
+by number, so 61 to 63 only take higher ones. The slots 0 to 7 have the constants of `lz-known` in `frontend/lisp/lower/lower.scm`, which the runtime
+reads, so `v` is at least 8. In a body the names are counted from 0 without a gap; the lambda's or
+frame's own ones come first.
+
+| Op | Uses | |
+|---|---|---|
+| 61 | `b v` | The start as block `b`, with `v` constants |
+| 64 | `c v` | The constant in the slot `c` is the small value with the word `v` |
+| 65 | `b c d v` | It is an object of the kind `v` with the constants in the slots `b` and `d`, which come before it |
+| 66 | `c v` list | It is `v` octets, 8 in each word of the list, whose last one is not full |
+| 67 | `b` | The program begins with the block `b` |
+| 62 | `b` | Block `b` for a lambda: 0 is the environment, 1 the continuation |
+| 63 | `b` list | Block `b` for a frame: the value, the environment, the continuation, and as many names as the list has words |
+| 68 | `a b` | The constant in the slot `b` |
+| 69 | `a b c` list | The variable `c` of the environment that is as many frames around `b` as the list has words |
+| 70 | `a b` | Whether `b` is false |
+| 71 | `a b c v` list | A closure of block `b` with the environment `c`. `v` is twice the number of its arguments, 1 more if it takes others too |
+| 72 | `a b v` list | The environment of a group of `v` lambdas, inside of `b`. Exactly `v` times 73 follow |
+| 73 | `b c d v` list | A closure as in 71 with the environment `c`, the name of the group, to the slot `d` of that: 1, 2 and so on |
+| 74 | `a b v` list | A continuation: block `b` and the first `v` names of the list |
+| 75 | `b` | A branch |
+| 76 | `b c` | `c` to the continuation `b` |
+| 77 | `b c v` list | `b` with the first `v` names of the list and the continuation `c` |
+
+**Words that are only paid for** are 0: a list has 1 for each frame or name that the lowering has to go through, so the output is
+linear in the input. For 63 and 69 that is the whole list. 71 to 74 and 77 make an object and take each name of the body along,
+so their lists have 1 word for each of these, behind the `v` names of 74 and 77.
+
+## Refusals
+
+A refused program gives 17 octets on stderr: 16 hexadecimal digits and a newline. The last 2 digits are the reason, those before it the number of
+the record, from 1 on, or 0 for the header. The reasons, which are also all limits of the input, are in `arena.myair` under "What is refused".
+
+What has to be checked by the compiler that writes the records, as the output may do anything otherwise:
+
+- Types: an op on an object that needs a word, a jump with other arguments than the block has, a closure of a block for a frame
+- That blocks 0 to 26 and the first 8 constants of rank 2 are the runtime's: only that they are there is checked
+- How many variables an environment has, and how many frames are around it (69)
+- That a name is set, in the ranks 0 and 1: some ops notice it, but `exit` doesn't
+
+With records as output, the names and widths of the ranks 0 and 1 aren't all checked. Such records may be refused when they are read again.
+
+Refused although `ol-program` takes it: `forget` in rank 1 (41) with a name from 4096 on.
+
+## Files
+
+- `arena.myair`: the input, the ops, the state, the limits, the used fields of each op
+- `loop.myair`: the loop, the blocks and arms, and the output as records
+- `amd64.myair`, `objects.myair`, `lisp.myair`: the rows of rank 0, 1 and 2
+- `main.myair`: stdin, stdout, exits
+- `parts.myair`: the sizes of the arena's parts, written by `parts.scm` from the rows. An ELF from rank 0 or 1 gets 36 octets of address space for each octet of
+  the input, all else 132
+- `lisp.sh`, `records.scm`, `hello.scm`: a program of the Lisp through all of it. `records.scm` takes the encoder of the tests
+- `tests/check.sh [YA-ELAB [COUNT [SEED [all]]]]`: all tests but that of the sizes, which is `tests/parts.sh`

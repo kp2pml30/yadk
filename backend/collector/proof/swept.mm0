@@ -1,0 +1,28 @@
+import "spans.mm0";
+--| What a store in a sweep keeps: the output is `M` and the collector's memory, the roots before `N` are sent, and `I` words are swept
+def cgm_swept (M W L A F O P T E J V N Q D R Z I u w: class): wff = $ cgm_both M W O P T E D (pAdd (pMul u8 R) u8) u w /\
+  (cgc_sent w L F J V N /\ cgc_sweep w L A F Q D Z I) $;
+def cgm_wide (O P T E J V N Q D R Z: class): wff = $ (((pNat O /\ pNat P) /\ (pNat T /\ pNat E)) /\
+  ((pNat Q /\ pNat D) /\ (pNat R /\ (pNat J /\ pNat N)))) /\ (cgc_fills V N /\ cgc_fills Z R) $;
+--| The word at `B` is in a half, and in no window
+def cgm_spot (O P T E J N Q D R B: class): wff = $ pNat B /\ (cgm_inside O P T E B /\
+  (obl_clear J (pMul u8 N) B u8 /\ (obl_clear Q (pMul u8 R) B u8 /\ obl_clear D (pMul u8 R) B u8))) $;
+theorem cgm_sweptFar (M W L A F O P T E J V N Q D R Z I B X: class) (u w v: set) {z: set}:
+  $ cgm_swept M W L A F O P T E J V N Q D R Z I u w /\ (cgm_wide O P T E J V N Q D R Z /\ cgm_spot O P T E J N Q D R B) ->
+    mem_raw_storeRel w B u8 X v -> E. z (mem_raw_storeRel u B u8 X z /\ cgm_swept M W L A F O P T E J V N Q D R Z I z v) $;
+--| The 3 stores of a new copy
+theorem cgm_sweptNew (M W L A F O P T E J V N Q D R Z I B1 B2 B3 X1 X2 X3: class) (u w a b c: set) {x y z: set}:
+  $ cgm_swept M W L A F O P T E J V N Q D R Z I u w /\ (cgm_wide O P T E J V N Q D R Z /\
+      (cgm_spot O P T E J N Q D R B1 /\ (cgm_spot O P T E J N Q D R B2 /\ cgm_spot O P T E J N Q D R B3))) ->
+    mem_raw_storeRel w B1 u8 X1 a /\ (mem_raw_storeRel a B2 u8 X2 b /\ mem_raw_storeRel b B3 u8 X3 c) ->
+    E. x E. y E. z ((mem_raw_storeRel u B1 u8 X1 x /\ (mem_raw_storeRel x B2 u8 X2 y /\ mem_raw_storeRel y B3 u8 X3 z)) /\
+      cgm_swept M W L A F O P T E J V N Q D R Z I z c) $;
+theorem cgm_sweptMore (M W L A F O P T E J V N Q D R Z I Y K u w: class) {n: set}:
+  $ cgm_swept M W L A F O P T E J V N Q D R Z I u w /\ ~ E. n pr Y n e. F ->
+    cgm_swept M W L A (yb_set F Y K) O P T E J V N Q D R Z I u w $;
+--| The slot `j` gets the word `h` for its content `a`
+theorem cgm_sweptPut (M W L A F O P T E J V N Q D R Z: class) (u w v j a h: set) {z: set}:
+  $ (cgm_swept M W L A F O P T E J V N Q D R Z j u w /\ cgm_wide O P T E J V N Q D R Z) /\
+      ((pr j a e. Z /\ obl_any L F a h) /\ ((Q = D \/ obl_clear Q (pMul u8 R) D (pMul u8 R)) /\ obl_clear J (pMul u8 N) (pAdd D (pMul u8 j)) u8)) ->
+    mem_raw_storeRel w (pAdd D (pMul u8 j)) u8 h v ->
+    E. z (mem_raw_storeRel u (pAdd D (pMul u8 j)) u8 h z /\ cgm_swept M W L A F O P T E J V N Q D R Z (ms j) z v) $;

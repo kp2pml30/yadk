@@ -1,0 +1,12 @@
+import "loads.mm0";
+--| `Q` has the name `I + j` at each position `j` of `T`, and nothing else
+def cgr_seqFits (Q T I: class) (.j .a .t: set): wff = $
+  A. j A. a (pr j a e. Q -> E. t pr j t e. T /\ (pNat j /\ a = pAdd I j)) /\ A. j A. t (pr j t e. T -> E. a pr j a e. Q) $;
+theorem cgr_seqAll (S I: class): $ sx_isList sxt_OTy S /\ sx_isNat I -> cgr_seqFits (sxd_nats (cg_seq S I)) (yod_ty S) (natv I) $;
+--| `G` has each value of `H` at the name `I + j`
+def cgr_shifted (G I H: class) (.j .k .v: set): wff = $ A. j A. k A. v ((pNat j /\ k = pAdd I j) /\ pr j v e. H -> pr k v e. G) $;
+theorem cgr_seqArgs (P L T H G Q I: class):
+  $ (abp_ybMap G /\ cgr_values P L T H) /\ (cgr_seqFits Q T I /\ cgr_shifted G I H) -> yb_argsOk G Q /\ obl_same (yb_args G Q) H $;
+--| The types of the values are the lowered ones
+theorem cgr_valuesTypes (P L T H N: class): $ cgr_values P L T H /\ obl_lows T N -> obl_same (yb_types H) N $;
+theorem cgr_consSame (V M N: class): $ obl_same M N -> sxd_cons V M = sxd_cons V N $;

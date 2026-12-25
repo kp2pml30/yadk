@@ -1,0 +1,53 @@
+import "../../object/proof/mem.mm0";
+import "../../object/proof/names.mm0";
+import "../../object/proof/maps.mm0";
+import "../../amd64-baseline/proof/hops.mm0";
+--| The program next to a ghost of it, which has only some of its objects, under other names. `A` maps the names of the objects
+--| that are kept to those of the ghost; `X` is the content of an `any` of the program, `Y` of the ghost
+def cgf_any (A X Y: class) (.o .v .s .b: set): wff = $
+  E. o E. v (pr o v e. A /\ (X = yo_ofObj o /\ Y = yo_ofObj v)) \/ E. s E. b (X = yo_ofCode s b /\ Y = yo_ofCode s b) $;
+def cgf_val (A V W: class) (.x .y: set): wff = $
+  E. x E. y (cgf_any A x y /\ (V = pr yo_any x /\ W = pr yo_any y)) \/ ~ E. x V = pr yo_any x /\ W = V $;
+--| `G` and `T` have the same names, with such values; `S` and `T` the same slots
+def cgf_env (A G T: class) (.a .v .w: set): wff = $
+  A. a A. v (pr a v e. G -> E. w (cgf_val A v w /\ pr a w e. T)) /\ A. a A. w (pr a w e. T -> E. v (cgf_val A v w /\ pr a v e. G)) $;
+def cgf_slots (A S T: class) (.i .x .y: set): wff = $
+  A. i A. x (pr i x e. S -> E. y (cgf_any A x y /\ pr i y e. T)) /\ A. i A. y (pr i y e. T -> E. x (cgf_any A x y /\ pr i x e. S)) $;
+--| `A` is a map, no 2 objects get 1 name, and the empty object keeps its own
+def cgf_names (A: class) (.o .p .v .w: set): wff = $ pr mz mz e. A /\
+  (A. o A. v A. w (pr o v e. A -> pr o w e. A -> v = w) /\ A. o A. p A. v (pr o v e. A -> pr p v e. A -> o = p)) $;
+--| Each object kept is in both stores and the same but for the names in its slots; the ghost has no other. What a kept object has
+--| in a slot is kept, by `cgf_any`: so all that can be reached is
+def cgf_heap (A H I: class) (.o .v .e .k .r .b .s .d .t: set): wff = $ cgf_names A /\ (
+  A. o A. v (pr o v e. A -> E. e pr o e e. H /\ E. e pr v e e. I) /\ (A. v A. e (pr v e e. I -> E. o pr o v e. A) /\
+  A. o A. v A. k A. r A. b A. d (pr o v e. A ->
+    A. s (yo_has H o k r b s d -> E. t (cgf_slots A s t /\ yo_has I v k r b t d)) /\
+    A. t (yo_has I v k r b t d -> E. s (cgf_slots A s t /\ yo_has H o k r b s d))))) $;
+--| What the use of a relation gives
+theorem cgf_envTo (A G T I X: class) {w: set} (hI: $ xSet I $) (hX: $ xSet X $): $ cgf_env A G T -> pr I X e. G ->
+  E. w (cgf_val A X w /\ pr I w e. T) $;
+theorem cgf_envFrom (A G T I X: class) {v: set} (hI: $ xSet I $) (hX: $ xSet X $): $ cgf_env A G T -> pr I X e. T ->
+  E. v (cgf_val A v X /\ pr I v e. G) $;
+theorem cgf_slotsTo (A S T: class) {i x y: set}: $ cgf_slots A S T -> pr i x e. S -> E. y (cgf_any A x y /\ pr i y e. T) $;
+theorem cgf_slotsFrom (A S T: class) {i x y: set}: $ cgf_slots A S T -> pr i y e. T -> E. x (cgf_any A x y /\ pr i x e. S) $;
+theorem cgf_namesFun (A: class) {o v w: set}: $ cgf_names A -> pr o v e. A -> pr o w e. A -> v = w $;
+theorem cgf_namesInj (A: class) {o p v: set}: $ cgf_names A -> pr o v e. A -> pr p v e. A -> o = p $;
+theorem cgf_heapNames (A H I: class): $ cgf_heap A H I -> cgf_names A $;
+theorem cgf_heapIn (A H I: class) {o v e: set}: $ cgf_heap A H I -> pr o v e. A -> E. e pr o e e. H /\ E. e pr v e e. I $;
+theorem cgf_heapOf (A H I: class) {o v e: set}: $ cgf_heap A H I -> pr v e e. I -> E. o pr o v e. A $;
+theorem cgf_heapTo (A H I: class) {o v k r b s d t: set}: $ cgf_heap A H I -> pr o v e. A -> yo_has H o k r b s d ->
+  E. t (cgf_slots A s t /\ yo_has I v k r b t d) $;
+theorem cgf_heapFrom (A H I: class) {o v k r b s d t: set}: $ cgf_heap A H I -> pr o v e. A -> yo_has I v k r b t d ->
+  E. s (cgf_slots A s t /\ yo_has H o k r b s d) $;
+--| A ghost of a ghost is one of the program: so the collector shows only what it does to the store it finds
+def cgf_after (A B: class): class = $ yb_args B A $;
+theorem cgf_afterSet (a b: set): $ xSet (cgf_after a b) $;
+theorem cgf_envAfter (A B G T U: class): $ cgf_env A G T -> cgf_env B T U -> cgf_env (cgf_after A B) G U $;
+theorem cgf_heapAfter (A B H I J: class): $ cgf_heap A H I -> cgf_heap B I J -> cgf_heap (cgf_after A B) H J $;
+--| With more names in the map, what was related still is; so with a name `O` that the store does not have
+def cgf_less (A B: class) (.o .v: set): wff = $ A. o A. v (pr o v e. A -> pr o v e. B) $;
+theorem cgf_slotsLess (A B S T: class): $ cgf_less A B -> cgf_slots A S T -> cgf_slots B S T $;
+theorem cgf_envLess (A B G T: class): $ cgf_less A B -> cgf_env A G T -> cgf_env B G T $;
+theorem cgf_heapLess (A O V H I: class) {e: set}: $ cgf_heap A H I /\ ~ E. e pr O e e. H -> cgf_less A (yb_set A O V) $;
+theorem cgf_envMore (A G T O V H I: class) {e: set}: $ cgf_heap A H I /\ ~ E. e pr O e e. H ->
+  cgf_env A G T -> cgf_env (yb_set A O V) G T $;

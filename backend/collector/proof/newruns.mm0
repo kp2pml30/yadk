@@ -1,0 +1,74 @@
+import "texts.mm0";
+import "sizes.mm0";
+import "../../object/proof/newfits.mm0";
+import "../../object/proof/get.mm0";
+--| A name of the program: not 0, and below those that the code of `ref_new` has for its own
+def cgn_name (X: class): wff = $ ~ X = mz /\ paLT X (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) $;
+--| Such names are in `H` what they are in `G`
+def cgn_rest (G H: class) (.i .v: set): wff = $ A. i A. v (cgn_name i -> (pr i v e. G <-> pr i v e. H)) $;
+--| With such an environment the output goes on from the body `K` to `C`; or with one that has the words `X` at `A` and `Y` at `B` too
+def cgn_on (P L R M G K C: class) (.g: set): wff = $ A. g (cgn_rest G g -> cgr_goes P L R M g K C) $;
+def cgn_to (P L R M G A X B Y K C: class) (.g: set): wff =
+  $ A. g (cgn_rest G g /\ (yb_at g A (yb_bv u40) X /\ yb_at g B (yb_bv u40) Y) -> cgr_goes P L R M g K C) $;
+--| The free part is from `P` to `Q`
+def cgn_part (P L G X Q: class): wff = $ yb_layout P L /\ (yb_at G u1 (yb_bv u40) X /\ yb_at G u2 (yb_bv u40) Q) $;
+--| `X` slots and `Y` octets, at the names `A` and `B`
+def cgn_counts (G A B X Y: class): wff =
+  $ ((sx_isNat A /\ cgn_name (natv A)) /\ (sx_isNat B /\ cgn_name (natv B))) /\
+    (yb_at G (natv A) (yb_bv u40) X /\ yb_at G (natv B) (yb_bv u40) Y) $;
+--| An object of `X` slots and `Y` octets, not both 0, `J` octets from `P` to `W`, with its own at `V`
+def cgn_sizes (V X Y P J W: class): wff = $ ((paLT X u80000000 /\ paLT Y u100000000) /\ ~ (X = mz /\ Y = mz)) /\
+  (cgc_tile V X Y P J /\ (pAdd P J = W /\ yb_bits u40 W)) $;
+--| Where a `ref_new` goes on: to a block with arguments
+def cgn_target (N A: class): wff = $ sx_isNat N /\ sx_isList sxt_Nat A $;
+
+--| The first step of each run is a let, so a silent one and the only one
+--| Counts that aren't known: with room for the object, its counts `h` are stored below its octets
+theorem cgn_newMade (P L R G A B N E O F T: class) (m t p q x y v j w h z a c: set) (hG: $ xSet G $):
+  $ (cgn_part P L G p q /\ cgn_counts G A B x y) /\ ((cgn_target N E /\ cgn_target O F) /\ sx_isBTerm T) ->
+    (cgn_sizes v x y p j w /\ ~ paLT q w) /\ (cgc_head x y h /\ (pAdd z u8 = v /\ mem_raw_storeRel m z u8 h t)) ->
+    cgn_to P L R t G (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) w
+      (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) v
+      (sxd_term (ol_made N (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))))))))
+        (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))))))) E)) c ->
+    abp_ybEnv G /\ a = yb_state m G (sxd_term (cg_new A B N E O F T)) -> obl_goes (yb_step P L) R a c $;
+theorem cgn_newFull (P L R G A B N E O F T: class) (m p q x y v j w a c: set) (hG: $ xSet G $):
+  $ (cgn_part P L G p q /\ cgn_counts G A B x y) /\ ((cgn_target N E /\ cgn_target O F) /\ sx_isBTerm T) ->
+    cgn_sizes v x y p j w /\ paLT q w -> cgn_on P L R m G (sxd_term T) c ->
+    abp_ybEnv G /\ a = yb_state m G (sxd_term (cg_new A B N E O F T)) -> obl_goes (yb_step P L) R a c $;
+--| Nothing: the object is where the free part starts, at the word 0
+theorem cgn_newNone (P L R G A B N E O F T: class) (m p q x y a c: set) (hG: $ xSet G $):
+  $ (cgn_part P L G p q /\ cgn_counts G A B x y) /\ ((cgn_target N E /\ cgn_target O F) /\ sx_isBTerm T) -> x = mz /\ y = mz ->
+    cgn_to P L R m G u1 p (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) mz
+      (sxd_term (ol_made N (sx_B1 sx_Z)
+        (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))))))) E)) c ->
+    abp_ybEnv G /\ a = yb_state m G (sxd_term (cg_new A B N E O F T)) -> obl_goes (yb_step P L) R a c $;
+--| Too many
+theorem cgn_newFail (P L R G A B N E O F T: class) (m p q x y a c: set) (hG: $ xSet G $):
+  $ (cgn_part P L G p q /\ cgn_counts G A B x y) /\ ((cgn_target N E /\ cgn_target O F) /\ sx_isBTerm T) ->
+    (yb_bits u40 x /\ yb_bits u40 y) /\ ~ (paLT x u80000000 /\ paLT y u100000000) -> cgn_on P L R m G (sxd_term (ol_fail O F)) c ->
+    abp_ybEnv G /\ a = yb_state m G (sxd_term (cg_new A B N E O F T)) -> obl_goes (yb_step P L) R a c $;
+
+--| The numbers `I` and `J` as counts
+theorem cgn_sizedIs (I J: class): $ sx_isNat I /\ sx_isNat J -> cg_sized I J = sx_True ->
+  (paLT (natv I) u80000000 /\ paLT (natv J) u100000000) /\ ~ (natv I = mz /\ natv J = mz) $;
+theorem cgn_knownMade (P L R G I J N E T: class) (m t p q v j w h z a c: set) (hG: $ xSet G $):
+  $ (cgn_part P L G p q /\ (sx_isNat I /\ sx_isNat J)) /\ (cgn_target N E /\ sx_isBTerm T) ->
+    (cgn_sizes v (natv I) (natv J) p j w /\ ~ paLT q w) /\
+      (cgc_head (natv I) (natv J) h /\ (pAdd z u8 = v /\ mem_raw_storeRel m z u8 h t)) ->
+    cgn_to P L R t G (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) w
+      (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))) v
+      (sxd_term (ol_made N (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))))))))
+        (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))))))) E)) c ->
+    abp_ybEnv G /\ a = yb_state m G (sxd_term (cg_new_of I J N E T)) -> obl_goes (yb_step P L) R a c $;
+theorem cgn_knownFull (P L R G I J N E T: class) (m p q v j w a c: set) (hG: $ xSet G $):
+  $ (cgn_part P L G p q /\ (sx_isNat I /\ sx_isNat J)) /\ (cgn_target N E /\ sx_isBTerm T) ->
+    cgn_sizes v (natv I) (natv J) p j w /\ paLT q w -> cgn_on P L R m G (sxd_term T) c ->
+    abp_ybEnv G /\ a = yb_state m G (sxd_term (cg_new_of I J N E T)) -> obl_goes (yb_step P L) R a c $;
+
+--| The code of `ref_new` is one of the 2
+theorem cgn_refNew (X K A B N E O F: class) {i j: set}:
+  $ (sx_isProgram X /\ sx_isList sxt_OBind K) /\ ((sx_isNat A /\ sx_isNat B) /\ (cgn_target N E /\ cgn_target O F)) ->
+    E. i E. j ((((sx_isNat i /\ ol_known A K = sx_kNum i) /\ (sx_isNat j /\ ol_known B K = sx_kNum j)) /\ cg_sized i j = sx_True) /\
+      cg_ref_new X K A B N E O F = cg_new_of i j N E (cg_full X (ol_x A) (ol_x B) N E O F)) \/
+    cg_ref_new X K A B N E O F = cg_new (ol_x A) (ol_x B) N E O F (cg_full X (ol_x A) (ol_x B) N E O F) $;

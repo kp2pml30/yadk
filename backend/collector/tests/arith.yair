@@ -1,0 +1,57 @@
+# Multiplication and division between collections, from the 8 octets of the input: 10000 steps, then the 8 octets of a sum. Each step makes
+# an object with x, d, x / d and the rest, as long as another rest says, and with the one before it in its slot. Every 64 steps all of the
+# list are multiplied out again and dropped
+(dialect int)
+(dialect mem_raw)
+(dialect ref)
+(dialect linux_amd64)
+
+(block start ()
+	(let size (const 64 4096)) (let buf (linux_amd64_mmap size))
+	(let zero (const 64 0)) (let eight (const 64 8))
+	(let k (linux_amd64_read zero buf eight)) (let good (int_eq k eight))
+	(let n (const 64 10000)) (let small (const 8 1)) (let none (ref_empty))
+	(branch good
+		((let x (mem_raw_load buf 8 na)) (jump step (none buf x zero n small)))
+		((jump full ()))))
+
+(block step ((last any) (buf (bv 64)) (x0 (bv 64)) (sum (bv 64)) (n (bv 64)) (small (bv 8)))
+	(let zero (const 64 0)) (let one (const 64 1)) (let end (int_eq n zero))
+	(branch end
+		((mem_raw_store buf 8 sum na) (let eight (const 64 8)) (let k (linux_amd64_write one buf eight)) (linux_amd64_exit zero))
+		((let a (const 64 6364136223846793005)) (let c (const 64 1442695040888963407)) (let x1 (int_mul x0 a)) (let x (int_add x1 c))
+			(let d0 (int_lshr 37 x)) (let d (int_add d0 one)) (let q (int_divu x d)) (let r (int_remu x d))
+			(let most (const 64 501)) (let more (int_remu q most)) (let least (const 64 32)) (let b (int_add least more))
+			(ref_new one b (made (last buf x sum n small d q r)) (full ())))))
+
+(block made ((o any) (last any) (buf (bv 64)) (x (bv 64)) (sum (bv 64)) (n (bv 64)) (small (bv 8)) (d (bv 64)) (q (bv 64)) (r (bv 64)))
+	(let zero (const 64 0)) (let i1 (const 64 8)) (let i2 (const 64 16)) (let i3 (const 64 24))
+	(any-write-octets 64 o zero x) (any-write-octets 64 o i1 d) (any-write-octets 64 o i2 q) (any-write-octets 64 o i3 r)
+	(any-write-slot o zero last)
+	(let y (int_trunc 8 x)) (let s (int_mul small y)) (let seven (const 8 7)) (let e (int_divu s seven)) (let f (int_remu s seven))
+	(let g (int_mul e seven)) (let h (int_add g f)) (let same (int_eq h s))
+	(let small1 (int_add s e)) (let w (int_zext 64 small1))
+	(let p (const 64 31)) (let sum1 (int_mul sum p)) (let sum2 (int_add sum1 q)) (let sum3 (int_add sum2 w))
+	(let one (const 64 1)) (let m (int_sub n one)) (let all (const 64 64)) (let left (int_remu m all)) (let check (int_eq left zero))
+	(branch same
+		((branch check
+			((jump walk (o buf x sum3 m small1)))
+			((jump step (o buf x sum3 m small1)))))
+		((jump wrong ()))))
+
+(block walk ((o any) (buf (bv 64)) (x (bv 64)) (sum (bv 64)) (n (bv 64)) (small (bv 8)))
+	(let none (ref_empty)) (let end (any-eq o none))
+	(branch end
+		((jump step (none buf x sum n small)))
+		((let zero (const 64 0)) (let i1 (const 64 8)) (let i2 (const 64 16)) (let i3 (const 64 24))
+			(let y (any-read-octets 64 o zero)) (let d (any-read-octets 64 o i1)) (let q (any-read-octets 64 o i2)) (let r (any-read-octets 64 o i3))
+			(let p (int_mul q d)) (let z (int_add p r)) (let same (int_eq z y)) (let less (int_ltu r d))
+			(let sum1 (int_mul sum d)) (let sum2 (int_add sum1 r)) (let next (any-read-slot o zero))
+			(branch same
+				((branch less ((jump walk (next buf x sum2 n small))) ((jump wrong ()))))
+				((jump wrong ()))))))
+
+(block full ()
+	(let two (const 64 2)) (linux_amd64_exit two))
+(block wrong ()
+	(let three (const 64 3)) (linux_amd64_exit three))

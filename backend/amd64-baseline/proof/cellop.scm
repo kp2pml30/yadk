@@ -55,7 +55,7 @@
 		(define (num rc . path) `(Lsyl ,(apply pth (append '(anr anr anr) path)) ,rc))
 		(define (cell-at rc d) `(mpbird ,(cg 'congr_cpu_cellAt same same (at d (- d 2)) (at d (- d 1)) (at d d)) (Lsyl abl_rcIs ,rc)))
 		(theorem F pub abl_goLoad ((G wff) (N X W O J A Y class) (p r k set) (bound s s3 set)
-				(hw #"G -> abl_atCode N W p k") (hc #"G -> abl_rcAt W p O J A /\ abl_quad O") (hy #"G -> xSet Y /\ mem_raw_loadRel k A u8 Y")
+				(hw #"G -> abl_atCode N W p k") (hc #"G -> abl_rcAt W p O J A /\ abl_quad O") (hy #"G -> xSet Y /\ mem_raw_loadRel (elf_data k N) A u8 Y")
 				(hs #"G -> E. s3 cpu_quadOp r s3 O J Y") (hx #"G /\ cpu_quadOp r s O J Y -> abl_go N X (pAdd p u8) s k"))
 			#"G -> abl_go N X p r k"
 			(let* ((rc (λ (d) `(Lsyl (Lsyl anl hc) ,(up d))))
@@ -72,13 +72,13 @@
 					,(cases-ex '(Lmpd anr (Lsyl abl_regCellOf (Lsyl (iand (Lsyl anl (Lsyl anl hc)) (Lsyl anr hc)) anl))) '(o j a)
 						`(Lmpd ,(pth 'anr 'anr 'anr) (eord
 							(exp (iand (iand ,(pth 'anl 'anr 'anr 'anl) ,(pth 'anr 'anr))
-								(Lmpd ,(pth 'anr 'anl) (Lsyl abl_loadIs (iand (Lsyl ,only anl) (Lsyl (Lsyl anr hy) ,(up 3)))))))
+								(Lmpd ,(pth 'anr 'anl) (Lsyl abl_loadIs (iand (Lsyl ,only anl) (Lsyl (Lsyl abp_dataLoad (Lsyl anr hy)) ,(up 3)))))))
 							(exp (sylc absurd (Lsyl abl_storeNo (mEqTrd ,(flip `(Lsyl ,(fst (fst only)) anl)) ,(pth 'anr 'anl)))
 								(Lsyl (Lsyl anr hc) ,(up 3)))))))
 					hx))))
 		(theorem F pub abl_goStore ((G wff) (N X W J A class) (p r k set) (bound m m3 set)
 				(hw #"G -> abl_atCode N W p k") (hc #"G -> abl_rcAt W p cpu_x89 J A")
-				(hs #"G -> E. m3 (mem_raw_storeRel k A u8 (x_reg r J) m3 /\ elf_image m3 N = W)")
+				(hs #"G -> E. m3 mem_raw_storeRel (elf_data k N) A u8 (x_reg r J) m3")
 				(hx #"G /\ (mem_raw_storeRel k A u8 (x_reg r J) m /\ elf_image m N = W) -> abl_go N X (pAdd p u8) r m"))
 			#"G -> abl_go N X p r k"
 			(let* ((rc (λ (d) `(Lsyl hc ,(up d))))
@@ -88,12 +88,10 @@
 				(with-dummies (y z)
 				`(!! abl_goStep q s m q2 s2 m2 (Lsyl ,(pth 'anl 'anl) hw) (Lsyl ,(pth 'anl 'anr) hw)
 					,(cases-ex 'hs '(m3) `(!! abl_put q2 (Lsyl (Lsyl abl_natSet ,next) anl) (!! abl_put s2 (La1i xSetS) (!! abl_put m2 (La1i xSetS)
-						(iand
-							(orld (orld (orld (orrd ,(put 'o (num (rc 4) 'anl) (put 'j (num (rc 5) 'anr 'anl) (put 'a (num (rc 6) 'anr 'anr)
-								`(iand ,(cell-at (rc 7) 6) (iand ,(at 6 1) (orrd (iand ,(at 6 4) (iand
-									(mpbird ,(cg 'congr_mem_raw_storeRel same (at 6 6) same (cg 'congr_x_reg same (at 6 5)) (at 6 3)) (Lsyl anl ,(at 6 0)))
-									,(at 6 2)))))))))))))
-							(mEqTrd ,(cg 'congr_bytes_slice (at 3 3) same same) (Lsyl anr ,(at 3 0))))))))
+						(orld (orld (orld (orrd ,(put 'o (num (rc 4) 'anl) (put 'j (num (rc 5) 'anr 'anl) (put 'a (num (rc 6) 'anr 'anr)
+							`(iand ,(cell-at (rc 7) 6) (iand ,(at 6 1) (orrd (iand ,(at 6 4) (iand
+								(mpbird ,(cg 'congr_mem_raw_storeRel same (at 6 6) same (cg 'congr_x_reg same (at 6 5)) (at 6 3)) ,(at 6 0))
+								,(at 6 2)))))))))))))))))
 					(Lmpd (Lmpd ,(pth 'anr 'anl) (Lsyl abl_cellRegOf (Lsyl (Lsyl anl hc) anl)))
 						(Lcom12 ,(binds 'eex '(o j a) `(Lcom12 (exp (Lmpd ,(pth 'anr 'anr 'anr) (eord
 							(exp (sylc absurd (Lsyl abl_storeNo (Lsyl ,(fst (fst only)) anl)) (Lsyl abl_loadQuad ,(pth 'anr 'anl))))

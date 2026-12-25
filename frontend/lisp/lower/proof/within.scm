@@ -72,9 +72,10 @@
 		(theorem F lzQuietC ((M class) (s e t set)) #"e = mz -> (pr s (pr e t) e. M <-> pr s (pr mz t) e. M)" (proof (by congr)))
 		(theorem F lzRunOfC ((D J K class)) #"J = K -> ll_run D J = ll_run D K" (proof (by congr)))
 		(theorem F lzMidC ((S T class) (g set)) #"S = T -> pr S (pr g g) = pr T (pr g g)" (proof (by congr)))
-		(theorem F lzByStep ((bound d g s e t h y set) (Q (wff d g)) (I T A O W P R H M G J K class) (hK #"xSet K")
+		# the step is there, but not taken yet
+		(theorem F lzBySeen ((bound d g s e t h y set) (Q (wff d g)) (I T A O W P R H M G J K class) (hK #"xSet K")
 				(has #"Q -> lz_follows I T (ll_step A O W)")
-				(go #"(Q /\ s = ll_run d K) /\ ll_go A O W s e t -> e = mz /\ skr_run I T P R H M G J (pr t (pr g g))"))
+				(go #"(Q /\ s = ll_run d K) /\ ll_go A O W s e t -> skr_run I T P R H M G J (pr s (pr g g))"))
 			#"Q -> skr_run I T P R H M G J (pr (ll_run d K) (pr g g))"
 			`(!! opsUse k (La1i hK) (!! opsUse s (La1i ,(pS (num 0) V 'hK))
 				(mpbid (Lsyl lzRunC (Lsyl lzMidC anr))
@@ -83,26 +84,34 @@
 							`(sylc absurd (La1i (xPairNe ,(num 0))) (mEqTrd (opsSym ,(at 4 2)) anr))
 							(uses '(y) '(Lsyl (!! lzNextE y) anr)
 								(uses '(e t) `(Lsyl lzRunGoes (iand (mEqTrd ,(at 5 2) (Lsyl lzRunOfC (opsSym ,(at 5 1)))) anr))
-									(note `(Lsyl go (iand (iand ,(up 6) ,(at 6 2)) anr))
-										`(lzRunAhead ,P3 ,P3
-											(Lsyl (!! lzFollowsAt s t g) (iand (Lsyl has ,(up 7)) (mpbid (Lsyl lzQuietC ,(fst 'anr)) (Lsyl lzStepIn anlr))))
-											,(snd 'anr)))))))))))
+									`(Lsyl go (iand (iand ,(up 6) ,(at 6 2)) anr))))))))))
+		(theorem F lzTakes ((bound s e t g set) (I T A O W P R H M G J class))
+			(flat #"(lz_follows I T (ll_step A O W) /\ ll_go A O W s e t) /\ (e = mz /\ skr_run I T P R H M G J (pr t (pr g g))) ->
+				skr_run I T P R H M G J (pr s (pr g g))")
+			`(lzRunAhead ,P3 ,P3
+				(Lsyl (!! lzFollowsAt s t g) (iand ,(fst 'anl) (mpbid (Lsyl lzQuietC ,(fst 'anr)) (Lsyl lzStepIn ,(snd 'anl)))))
+				,(snd 'anr)))
+		(theorem F lzByStep ((bound d g s e t h y set) (Q (wff d g)) (I T A O W P R H M G J K class) (hK #"xSet K")
+				(has #"Q -> lz_follows I T (ll_step A O W)")
+				(go #"(Q /\ s = ll_run d K) /\ ll_go A O W s e t -> e = mz /\ skr_run I T P R H M G J (pr t (pr g g))"))
+			#"Q -> skr_run I T P R H M G J (pr (ll_run d K) (pr g g))"
+			`(!! lzBySeen d g s e t h y hK has (Lsyl (!! lzTakes s e t g) (iand (iand (Lsyl has ,(up 2)) anr) go))))
 
 		# -- Bodies
-		(def F lz_runs ((U I T P R Y C L N K J class) (dummy h m z e d g set)) wff
-			(flat #"A. h A. m A. z A. e A. d A. g (lz_world U Y C L h m z /\ (lz_named Y C h d N e /\ skv_is e u2 (pr yo_any z)) ->
+		(def F lz_runs ((U I T P R Y C L N S K J class) (dummy h m z e d g set)) wff
+			(flat #"A. h A. m A. z A. e A. d A. g (lz_world U Y C L h m z /\ (lz_named Y C h d N e /\ (skv_is e u2 (pr yo_any z) /\ lz_typed S e N)) ->
 				skr_run I T P R h m e J (pr (ll_run d K) (pr g g)))"))
 		(define (runs-at h m z e d g)
-			(str "lz_world U Y C L " h " " m " " z " /\\ (lz_named Y C " h " " d " N " e " /\\ skv_is " e " u2 (pr yo_any " z ")) -> "
+			(str "lz_world U Y C L " h " " m " " z " /\\ (lz_named Y C " h " " d " N " e " /\\ (skv_is " e " u2 (pr yo_any " z ") /\\ lz_typed S " e " N)) -> "
 				"skr_run I T P R " h " " m " " e " J (pr (ll_run " d " K) (pr " g " " g "))"))
-		(theorem F lzRunsOf ((U I T P R Y C L N K J class) (bound h m z e d g set)) (str "lz_runs U I T P R Y C L N K J -> (" (runs-at "h" "m" "z" "e" "d" "g") ")")
+		(theorem F lzRunsOf ((U I T P R Y C L N S K J class) (bound h m z e d g set)) (str "lz_runs U I T P R Y C L N S K J -> (" (runs-at "h" "m" "z" "e" "d" "g") ")")
 			(all-of '(h m z e d g) 'Lid))
-		(theorem F lzRunsC ((U I T P R Y C L N K J H M Z E D G class) (h m z e d g set))
+		(theorem F lzRunsC ((U I T P R Y C L N S K J H M Z E D G class) (h m z e d g set))
 			(str "h = H /\\ (m = M /\\ (z = Z /\\ (e = E /\\ (d = D /\\ g = G)))) -> ((" (runs-at "h" "m" "z" "e" "d" "g") ") <-> (" (runs-at "H" "M" "Z" "E" "D" "G") "))")
 			(proof (by congr)))
-		(theorem F lzRunsAt ((U I T P R Y C L N K J H M Z E D G class)
+		(theorem F lzRunsAt ((U I T P R Y C L N S K J H M Z E D G class)
 				(hH #"xSet H") (hM #"xSet M") (hZ #"xSet Z") (hE #"xSet E") (hD #"xSet D") (hG #"xSet G"))
-			(str "lz_runs U I T P R Y C L N K J -> (" (runs-at "H" "M" "Z" "E" "D" "G") ")")
+			(str "lz_runs U I T P R Y C L N S K J -> (" (runs-at "H" "M" "Z" "E" "D" "G") ")")
 			(wits '((h hH) (m hM) (z hZ) (e hE) (d hD) (g hG))
 				`(mpbid ,(at-all 6 'lzRunsC 1 2 3 4 5 6) (Lsyl (!! lzRunsOf h m z e d g) ,(up 6)))))
 		(theorem F lzWorldC ((Y C H Z V X class) (i v set)) #"i = V /\ v = X -> (lz_repIn Y C H Z i v <-> lz_repIn Y C H Z V X)" (proof (by congr)))
@@ -122,7 +131,7 @@
 			(list (list 'lz_constStep '(s e t d x v j) (step-of "yb_let x (ll_const v) j" "t = ll_run (yb_set d x (pr ll_value v)) j")))))
 
 		# G -> lz_runs of a body, a set by SET, whose step STEP tells of. HAS: G -> lz_follows. GO is the run from the state t1 after it,
-		# where 3 facts are behind G /\ (world /\ (names /\ rt)), the last one what STEP says
+		# where 3 facts are behind G /\ (world /\ (names /\ (rt /\ types))), the last one what STEP says
 		(define (by-form set has step go)
 			`(!! iald h (!! iald m (!! iald z (!! iald e (!! iald d (!! iald g (exp
 				(!! lzByStep d g s e1 t1 h1 y ,set (Lsyl ,has anl) ,(note `(Lsyl ,step (iand ,(snd 'anl) anr)) `(iand ,(fst 'anr) ,go)))))))))))
@@ -135,16 +144,19 @@
 		(theorem F lzNotNext ((N class)) #"pNat N -> ~ u2 = ms (lz_free N)" (proof (by lia :cert (lt ()))))
 		(theorem F lzFreeOk ((N class)) #"pNat N -> ~ paLT (lz_free N) (lz_free N)" (proof (by lia)))
 		(theorem F lzNextOk ((N class)) #"pNat N -> ~ paLT (ms (lz_free N)) (lz_free N)" (proof (by lia)))
-		(theorem F pub lz_constRuns ((U I T A O W P R Y C L N K J V X class)
+		(theorem F pub lz_constRuns ((U I T A O W P R Y C L N S K J V X class)
 				(hN #"xSet N") (hK #"xSet K") (hJ #"xSet J") (hV #"xSet V") (hX #"xSet X"))
-			(flat #"(lz_follows I T (ll_step A O W) /\ (pNat N /\ (yb_bits u40 V /\ pr V X e. L))) /\ lz_runs U I T P R Y C L (ms N) K J ->
-				lz_runs U I T P R Y C L N (yb_let N (ll_const X) K) (yb_let (ms (lz_free N)) (yb_const u40 V) (yb_let (lz_free N) (yo_readSlot u2 (ms (lz_free N))) J))")
+			(flat #"(lz_follows I T (ll_step A O W) /\ (pNat N /\ (yb_bits u40 V /\ pr V X e. L))) /\ lz_runs U I T P R Y C L (ms N) (yb_set S N yo_any) K J ->
+				lz_runs U I T P R Y C L N S (yb_let N (ll_const X) K) (yb_let (ms (lz_free N)) (yb_const u40 V) (yb_let (lz_free N) (yo_readSlot u2 (ms (lz_free N))) J))")
 			(let* ((base (λ (d p) `(Lsyl ,p ,(up d))))
 					(nat (λ (d) (base d (pth 'anl 'anl 'anr 'anl)))) (world (λ (d) (base d (pth 'anr 'anl)))) (named (λ (d) (base d (pth 'anr 'anr 'anl))))
 					(value (pS VALUE 'hX)) (word (pS (pS (num 0) (num 64)) 'hV))
 					(env1 `(ax_mp (iani ,V (iani ,next ,word)) skvSetSet)) (env2 `(ax_mp (iani ,env1 (iani ldrAddSet ,(pS ANY V))) skvSetSet))
 					(read (pS (num 10) (num 6) (num 2) next))
-					(is-rt (λ (d) `(Lsyl skv_there (iand (Lsyl lzNotNext ,(nat d)) ,(base d (pth 'anr 'anr 'anr)))))))
+					(is-rt (λ (d) `(Lsyl skv_there (iand (Lsyl lzNotNext ,(nat d)) ,(base d (pth 'anr 'anr 'anr 'anl))))))
+					(kept `(Lsyl lz_keepsSet (iand (iand ,(nat 5) (Lsyl lzFreeOk ,(nat 5)))
+						(Lsyl lz_keepsSet (iand (iand ,(nat 5) (Lsyl lzNextOk ,(nat 5))) (La1i lz_keepsAll))))))
+					(here `(La1i (ax_mp (iani ldrAddSet ,(pS ANY V)) skv_here))))
 				(by-form (pS (num 5) 'hN (pS (num 15) (num 0) 'hX) 'hK) (pth 'anl 'anl) `(lz_constStepAt ,V ,V ,V ,V hN hX hK)
 							`(mpbird (Lsyl lzRunC (Lsyl lzMidC ,(snd 'anr)))
 								(skr_sets
@@ -161,11 +173,10 @@
 													(iand ,(world 5)
 														(iand
 															(Lsyl (lz_namedMore ,VALUE hX)
-																(iand
-																	(iand (iand ,(named 5) ,(nat 5))
-																		(Lsyl lz_keepsSet (iand (iand ,(nat 5) (Lsyl lzFreeOk ,(nat 5)))
-																			(Lsyl lz_keepsSet (iand (iand ,(nat 5) (Lsyl lzNextOk ,(nat 5))) (La1i lz_keepsAll))))))
-																	(Lsyl lz_nameAny (iand (La1i (ax_mp (iani ldrAddSet ,(pS ANY V)) skv_here)) (orld (iand ,refl ,(snd 'anr)))))))
-															(Lsyl skv_there (iand (Lsyl lzNotFree ,(nat 5)) ,(is-rt 5)))))
+																(iand (iand (iand ,(named 5) ,(nat 5)) ,kept)
+																	(Lsyl lz_nameAny (iand ,here (orld (iand ,refl ,(snd 'anr)))))))
+															(iand
+																(Lsyl skv_there (iand (Lsyl lzNotFree ,(nat 5)) ,(is-rt 5)))
+																(Lsyl (lz_typedMore ,ANY ,V) (iand (iand ,(nat 5) ,kept) (iand ,(base 5 (pth 'anr 'anr 'anr 'anr)) ,here))))))
 													(Lsyl (lzRunsAt ,V ,V ,V ,env2 (ax_mp (iani ,V (iani hN ,value)) skvSetSet) ,V) ,(base 5 (pth 'anl 'anr))))))))))))
 		))

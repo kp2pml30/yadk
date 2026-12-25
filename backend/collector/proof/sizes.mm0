@@ -1,0 +1,21 @@
+import "walk.mm0";
+import "copy.mm0";
+--| Sums, shifts of words left and right by the power `D` of 2, and `Z` as a word
+def cgr_sum (X Y Z: class): wff = $ pAdd X Y = Z /\ yb_bits u40 Z $;
+def cgr_shl (D X Z: class) (.q: set): wff = $
+  (pNat X /\ yb_bits u40 Z) /\ E. q (pNat q /\ pAdd (pMul u10000000000000000 q) Z = pMul D X) $;
+def cgr_shr (D X Z: class) (.r: set): wff = $ yb_bits u40 Z /\ E. r ((pNat r /\ paLT r D) /\ pAdd (pMul D Z) r = X) $;
+theorem cgr_doesShl (P L G M A K D X Z: class) (hA: $ xSet A $) (hK: $ xSet K $) (hX: $ xSet X $) (hZ: $ xSet Z $)
+  (hD: $ pNat D $) (hP: $ pow2 K = D $):
+  $ yb_at G A (yb_bv u40) X -> cgr_shl D X Z -> obl_does P L (yb_shl K A) G M (yb_bv u40) Z $;
+theorem cgr_doesShr (P L G M A K D X Z: class) (hA: $ xSet A $) (hK: $ xSet K $) (hX: $ xSet X $) (hZ: $ xSet Z $)
+  (hD: $ pNat D $) (hP: $ pow2 K = D $):
+  $ yb_at G A (yb_bv u40) X -> cgr_shr D X Z -> obl_does P L (yb_lshr K A) G M (yb_bv u40) Z $;
+theorem cgr_pow33: $ pow2 (Tb1 u10) = u200000000 $;
+theorem cgr_pow31: $ pow2 (Tb1 (Tb1 (Tb1 (Tb1 u1)))) = u80000000 $;
+--| How the collector gets `E`, 8 octets for each of `R` slots, and `C`, `B` up to a multiple of 8, from the word `H`
+def cgr_counts (H V R E W B S Q C: class): wff = $
+  (cgr_shl u2 H V /\ (cgr_shr u200000000 V R /\ cgr_shl u8 R E)) /\
+    ((cgr_shl u100000000 H W /\ cgr_shr u100000000 W B) /\ (cgr_sum B (Tb1 (Tb1 u1)) S /\ (cgr_shr u8 S Q /\ cgr_shl u8 Q C))) $;
+theorem cgr_countsOf (r b h c: set) {v e w s q: set}: $ (pNat r /\ pNat b) /\ (cgc_head r b h /\ cgc_round b c) ->
+  E. v E. e E. w E. s E. q (cgr_counts h v r e w b s q c /\ e = pMul u8 r) $;

@@ -1,0 +1,12 @@
+import "rooted.mm0";
+import "listed.mm0";
+import "picks.mm0";
+--| The `any`s of 2 targets as 1 list of roots at `X`: `N` of the first one, then those of the second. `E1` and `E2` are the ghost's
+--| arguments, `H1` and `H2` the output's
+theorem cgpk_gathered (W L A X N O T1 Z1 C1 F1 H1 E1 T2 Z2 C2 F2 H2 E2: class) {z: set}:
+  $ (((cgv_ranks cgr_isAny T1 F1 mz mz Z1 C1 /\ (pNat Z1 /\ yb_types E1 = T1)) /\
+        (abp_ybMap E1 /\ (cgr_shown L A E1 H1 /\ cgr_filed W X cgr_isAny T1 F1 H1))) /\
+      ((cgv_ranks cgr_isAny T2 F2 mz mz Z2 C2 /\ (pNat Z2 /\ yb_types E2 = T2)) /\
+        (abp_ybMap E2 /\ (cgr_shown L A E2 H2 /\ cgr_filed W (pAdd X (pMul u8 N)) cgr_isAny T2 F2 H2)))) /\
+    (pNat X /\ (N = C1 /\ O = pAdd C1 C2)) ->
+  E. z ((cgc_fills z O /\ cgc_unsent W L A X z mz) /\ (cgr_rooted z mz F1 E1 /\ cgr_rooted z N F2 E2)) $;

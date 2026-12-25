@@ -44,7 +44,7 @@
 					# after G /\ `cpu_reg` /\ the form of the names /\ MOVZX, 1 of its 2 kinds
 					(is (regs (if mem? 64 192) (if mem? (pth 'anr 'anl 'anl) (pth 'anr 'anl)) (g 4 two)))
 					(uniq (if mem?
-						(mp* 'abp_loadUniq `(mpbid ,(cg 'congr_mem_raw_loadRel same (value is) same same) ,(pth 'anr 'anr 'anr)) (g 4 '(Lsyl anr hu)))
+						(mp* 'abp_loadUniq `(mpbid ,(cg 'congr_mem_raw_loadRel same (value is) same same) ,(pth 'anr 'anr 'anr)) (g 4 '(Lsyl abp_dataLoad (Lsyl anr hu))))
 						`(Lsyl abl_octetOne (iand ,(g 4 '(Lsyl anl hu)) (iand ,(g 4 '(Lsyl anr hu))
 							(mpbid (Lsyl word_remCongT ,(value is)) ,(pth 'anr 'anr 'anr)))))))
 					(done `(iand (iand ,(pth 'anr 'anr 'anl) ,(pth 'anl 'anr 'anr 'anl 'anr))
@@ -65,7 +65,7 @@
 					hx)))
 		(theorem F pub abl_goLoadOctet ((G wff) (N X W J B U class) (p r k set) (bound s set) (hw #"G -> abl_atCode N W p k")
 				(hc #"G -> ((a64_at W p u1 x_escape /\ a64_at W p u2 cpu_xB6) /\ cpu_baseAt W p (Tb1 u1) J B) /\ (pNat J /\ pNat B)")
-				(hu #"G -> pNat U /\ mem_raw_loadRel k (x_reg r B) u1 U")
+				(hu #"G -> pNat U /\ mem_raw_loadRel (elf_data k N) (x_reg r B) u1 U")
 				(hx #"G /\ x_movEffect r s J U -> abl_go N X (pAdd p (Tb1 u2)) s k"))
 			#"G -> abl_go N X p r k"
 			(zext #t))
@@ -78,7 +78,7 @@
 
 		(theorem F pub abl_goStoreOctet ((G wff) (N X W J B class) (p r k set) (bound m m3 set) (hw #"G -> abl_atCode N W p k")
 				(hc #"G -> (a64_at W p u1 cpu_x88 /\ cpu_baseAt W p u2 J B) /\ ((pNat J /\ pNat B) /\ (pNat (x_reg r J) /\ paLT (x_reg r J) word_mod8))")
-				(hs #"G -> E. m3 (mem_raw_storeRel k (x_reg r B) u1 (x_reg r J) m3 /\ elf_image m3 N = W)")
+				(hs #"G -> E. m3 mem_raw_storeRel (elf_data k N) (x_reg r B) u1 (x_reg r J) m3")
 				(hx #"G /\ (mem_raw_storeRel k (x_reg r B) u1 (x_reg r J) m /\ elf_image m N = W) -> abl_go N X (pAdd p u4) r m"))
 			#"G -> abl_go N X p r k"
 			(let* ((rem (λ (d) (mp* 'word_remSmall '(La1i word_mod8Nat) (g d (hc 'anr 'anr 'anl)) (g d (hc 'anr 'anr 'anr)))))

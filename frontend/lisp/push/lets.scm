@@ -58,7 +58,7 @@
 		# -- The value A, at the name behind F and from the block N on, has the code U with the blocks C
 		(def F local lcxTyped ((A S G K F N class)) wff #"lpcTyped A S G K F N")
 		(def F local lcxValueOf ((A S G K F N U C E class)) wff
-			#"(lcoMeans A S E /\ (lt_isLam E -> lpc_isLambda A)) /\ lcoRestAll (lcxOne F) A S G K (nat_inc F) N U C (lm_arg E lm_end)")
+			#"lcoMeans A S E /\ lcoRestAll (lcxOne F) A S G K (nat_inc F) N U C (lm_arg E lm_end)")
 		(def F local lcxValue ((A S G K F N U C class) (dummy e set)) wff #"E. e lcxValueOf A S G K F N U C e")
 		(theorem F lcxValueOut ((A S G K F N U C class) (bound e set)) #"lcxValue A S G K F N U C -> E. e lcxValueOf A S G K F N U C e" 'Lid)
 		(theorem F lcxValueBack ((A S G K F N U C class) (bound e set)) #"E. e lcxValueOf A S G K F N U C e -> lcxValue A S G K F N U C" 'Lid)
@@ -91,12 +91,11 @@
 						(Lsyl (lpbArgAt xSetS ,(tset '(6 . 0)) xSetS sxd_natvSet sxd_natvSet sxd_natvSet xSetS lpnOpSet sxd_natvSet sxd_trSet)
 							(iand (iand ,op (Lsyl sxa_incV ,x))
 								(Lsyl (lcoSpineAt (xSetP xSetS sxd_natvSet)) (iand (Lsyl lcxEndSpine ,end) ,names)))))))))))
-		(theorem F lcxNotLam ((Q wff) (S D E class)) #"lpaMeans S D E -> lt_isLam E -> Q" (with-dummies (c1) '(Lsyl absurd anl)))
 		(theorem F lcxOp ((A S G K F N U C class)) #"lcxOpKnow A S G K F N U C -> lcxValue A S G K F N U C"
 			(open `(Lsyl (!! lpaSimple e1) (iand (iand (iand ,(f-of 'datum) ,(f-of 'scope)) ,(f-of 'g)) (iand ,(fst 'anr) ,(fst (fst 'lcxOpCodeOf)))))
 				(list '(e1)
 					`(Lsyl (!! lcxValueBack e1) ,(ex '(e1)
-						`(iand (iand (Lsyl lcvMeansOf ,(fst 'anr)) (Lsyl lcxNotLam ,(fst 'anr)))
+						`(iand (Lsyl lcvMeansOf ,(fst 'anr))
 							(!! iald z1 (!! xPut w1 ,(tset 0)
 								(iand (Lsyl (!! lpaNoneWithin b1 x1) anr)
 									(!! iald m1 (!! iald p1 (Lsyl (!! lcxOpStep m1 p1) (iand (iand ,(fst 'anl) ,(snd (snd 'anl))) anr)))))))))))))

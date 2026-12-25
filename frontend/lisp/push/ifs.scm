@@ -112,14 +112,13 @@
 			(let* ((k (λ (x) (know x '(Lsyl anl anl)))) (nil '(La1i sx_isLDatum_ldNil)) (one (mp* 'sx_isLDatum_ldPair (k 'c) nil))
 					(means (λ (p) `(Lmpd anr (Lsyl lcoMeansSet ,p)))) (known '(Lsyl anr anl))
 					(shape (tr (mp* 'lpd_datumPair (k 'a) (mp* 'sx_isLDatum_ldPair (k 'e) `(Lsyl lciArmsTy ,(k 'arms))))
-							(mp* 'lpnPairC `(mpbid ,(snd (fst (snd `(Lsyl lpn_word ,(k 'a))))) ,(k 'word))
+							(mp* 'lpnPairC `(mpbid ,(snd (fst `(Lsyl lpn_word ,(k 'a)))) ,(k 'word))
 								(tr (mp* 'lpd_datumPair (k 'e) `(Lsyl lciArmsTy ,(k 'arms)))
 									(mp* 'lpnPairC refl
 										(tr (mp* 'lpd_datumPair (k 'b) one)
 											(mp* 'lpnPairC refl (tr (mp* 'lpd_datumPair (k 'c) nil) (mp* 'lpnPairC refl '(La1i lpd_datumNil)))))))))))
 				`(!! iald c1 (exp (Lsyl (lpmIfAt xSetS sxd_trSet sxd_trSet sxd_trSet xSetS xSetS xSetS sxd_trSet)
 					(iand ,shape (iand ,(means (fst known)) (iand ,(means (fst (snd known))) ,(means (snd (snd known)))))))))))
-		(theorem F lciNotLam ((Q wff) (o q r set)) #"lt_isLam (lm_if o q r) -> Q" (proof (by decide)))
 		(theorem F lciNums ((N M O A E X Y class))
 			#"((pNat N /\ (pNat A /\ (pNat E /\ pNat X))) /\ ((M = ms N /\ O = ms (pAdd N E)) /\ Y = pAdd u2 (pAdd A (pAdd u2 (pAdd E X))))) -> ((~ paLT M N /\ ~ paLT (pAdd N Y) (pAdd M E)) /\ (~ paLT O N /\ ~ paLT (pAdd N Y) (pAdd O X))) /\ ~ paLT O (pAdd M E)"
 			(proof (by lia :cert (((((0 -1)) ((0 1) (2 -1))) (((1 -1)) ((2 -1) (1 1)))) ((0 1) (1 -1))))))
@@ -200,7 +199,7 @@
 									(list '(r1)
 										`(Lsyl (lcoExprIn ,(tset '(4 o1 q1 . r1)))
 											(iand
-												(iand (Lsyl lciMeans (iand ,h (iand (Lsyl lcvMeansOf ,(fst o)) (iand ,(fst (fst q)) ,(fst (fst r)))))) (La1i lciNotLam))
+												(Lsyl lciMeans (iand ,h (iand (Lsyl lcvMeansOf ,(fst o)) (iand ,(fst q) ,(fst r)))))
 												(Lsyl (!! lciOpAll z1) (iand (iand ,h ,(snd o)) (iand ,(snd q) ,(snd r))))))))))))))
 
 		# -- The value that a frame waits for
@@ -249,10 +248,11 @@
 						(Lsyl (lpbIfFrameAt xSetS xSetS xSetS xSetS sxd_natvSet sxd_natvSet sxd_natvSet sxd_natvSet sxd_trSet sxd_trSet sxd_trSet sxd_natvSet (ax_mp sxd_spSet sxd_from1Set))
 							(iand
 								(iand
-									(mpbid
-										(Lsyl lciBlockC (iand ,(tr '(La1i lcsTypedNone) '(La1i (ax_mp lcsFreeNone lcsRestC)))
-											,(tr `(Lsyl lciTerm ,(fst arms)) `(Lsyl lciChooseC (iand (La1i natv_Z) ,(sxb-natv 3))))))
-										(sylc xElL (La1i lpd_blockRest) ,(snd blocks)))
+									(iand (Lsyl natvNat ,(k 'n))
+										(mpbid
+											(Lsyl lciBlockC (iand ,(tr '(La1i lcsTypedNone) '(La1i (ax_mp lcsFreeNone lcsRestC)))
+												,(tr `(Lsyl lciTerm ,(fst arms)) `(Lsyl lciChooseC (iand (La1i natv_Z) ,(sxb-natv 3))))))
+											(sylc xElL (La1i lpd_blockRest) ,(snd blocks))))
 									(iand (Lsyl sxa_incV ,(k 'f)) ,(tr `(Lsyl lcsFrameOf (iand (iand ,(k 'g) ,(k 'k)) ,nil)) '(La1i lcsFrameNone))))
 								(iand ,(snd first) (iand ,(arm (fst (snd both))) ,(arm (snd (snd both))))))))))))
 		(theorem F lciFrameAll ((A E B C S G K F N T D class) (o q r set) (bound z set))
@@ -280,5 +280,5 @@
 									(list '(r1)
 										`(Lsyl (lcoExprIn ,(tset '(4 o1 q1 . r1)))
 											(iand
-												(iand (Lsyl lciMeans (iand ,h (iand ,(fst (fst o)) (iand ,(fst (fst q)) ,(fst (fst r)))))) (La1i lciNotLam))
+												(Lsyl lciMeans (iand ,h (iand ,(fst o) (iand ,(fst q) ,(fst r)))))
 												(Lsyl (!! lciFrameAll z1) (iand (iand ,h ,(snd o)) (iand ,(snd q) ,(snd r))))))))))))))))

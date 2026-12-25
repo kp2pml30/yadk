@@ -6,19 +6,19 @@
 			"(lm_pair (lp_nat u1) (lm_one (lp_nat (Tb1 u1)))) $;"
 		],
 		[
-			"exit-of-1-is-ok",
-			"(n = mz /\\ E = lm_ok \\/",
-			"(n = u1 /\\ E = lm_ok \\/"
+			"quotient-of-the-other-sign",
+			"(lp_diff Y m mz /\\ lp_diff Q p q \\/",
+			"(lp_diff Y m mz /\\ lp_diff Q q p \\/"
 		]
 	],
 	"source": [
 		[
 			"wrong-remainder",
 			[
-				["frontend/lisp/source/eval.scm", "(cons 11 (divided remainder))", "(cons 11 (divided quotient))"]
+				["frontend/lisp/source/eval.scm", "(cons 10 (divided remainder))", "(cons 10 (divided quotient))"]
 			],
 			"frontend/lisp/source/runs",
-			"lmrRun75"
+			"lmrRun54"
 		]
 	]
 }

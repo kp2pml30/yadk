@@ -1,0 +1,34 @@
+import "cut.mm0";
+import "filled.mm0";
+--| `E` has the values of `G` at the new object, `rt` and the names below `N`
+def lz_carries (G E N: class) (.v: set): wff = $ lz_keeps G E N /\ (A. v (skv_is G u1 v -> skv_is E u1 v) /\ A. v (skv_is G u2 v -> skv_is E u2 v)) $;
+theorem lz_carriesSet (G N K W: class): $ pNat N /\ ~ paLT K (lz_free N) -> lz_carries G (yb_set G K W) N $;
+theorem lz_carriesTrans (G E F N: class): $ lz_carries G E N /\ lz_carries E F N -> lz_carries G F N $;
+--| The store `H` is `K` and the object `o`, which has `R` slots `S` and the 8 octets `D` so far
+def lz_making (K H R S D: class) (o: set): wff = $ (lz_newIn K H o /\ pNat o) /\ skv_obj H o R u8 S D $;
+--| The word at the start
+theorem lz_tagRun (Q: wff) (I T P X K H M G N R S W J B: class) (o: set) {h d f: set} (hG: $ xSet G $) (hN: $ xSet N $)
+  (hW: $ xSet W $) (hJ: $ xSet J $)
+  (is: $ Q -> (skv_is G u1 (pr yo_any (yo_ofObj o)) /\ lz_making K H R S (seq_rep mz u8) o) /\ (pNat N /\ (pNat W /\ paLT W word_mod64)) $)
+  (go: $ Q /\ ((lz_making K h R S d o /\ mem_raw_loadRel d mz u8 W) /\ (bytes_seq d u8 /\ lz_carries G f N)) -> skr_run I T P X h M f J B $):
+  $ Q -> skr_run I T P X H M G (yb_let (lz_free N) (yb_const u40 mz) (yb_let (ms (lz_free N)) (yb_const u40 W)
+    (yb_do (yo_writeOctets u8 u1 (lz_free N) (ms (lz_free N))) J))) B $;
+--| The name `Y` in the slot `V`, with `C` as a free name
+theorem lz_slotRun (Q: wff) (I T P X K H M G N R S D C V Y Z J B: class) (o: set) {h f: set} (hG: $ xSet G $) (hC: $ xSet C $) (hV: $ xSet V $)
+  (hY: $ xSet Y $) (hZ: $ xSet Z $) (hJ: $ xSet J $)
+  (is: $ Q -> (skv_is G u1 (pr yo_any (yo_ofObj o)) /\ lz_making K H R S D o) /\ ((pNat N /\ ~ paLT C (lz_free N)) /\
+    ((yb_bits u40 V /\ paLT V R) /\ (skv_is G Y (pr yo_any Z) /\ ~ Y = C))) $)
+  (go: $ Q /\ (lz_making K h R (yb_set S V Z) D o /\ lz_carries G f N) -> skr_run I T P X h M f J B $):
+  $ Q -> skr_run I T P X H M G (yb_let C (yb_const u40 V) (yb_do (yo_writeSlot u1 C Y) J)) B $;
+--| The address of the block `L` in slot 0
+theorem lz_codeRun (Q: wff) (I T P X K H M G N R S D L A E J B: class) (o: set) {h f: set} (hG: $ xSet G $) (hN: $ xSet N $) (hL: $ xSet L $)
+  (hA: $ xSet A $) (hE: $ xSet E $) (hJ: $ xSet J $)
+  (is: $ Q -> (skv_is G u1 (pr yo_any (yo_ofObj o)) /\ lz_making K H R S D o) /\ (pNat N /\ (skv_is P L (pr A E) /\ paLT mz R)) $)
+  (go: $ Q /\ (lz_making K h R (yb_set S mz (yo_ofCode A L)) D o /\ lz_carries G f N) -> skr_run I T P X h M f J B $):
+  $ Q -> skr_run I T P X H M G (yb_let (lz_free N) (yb_addr L) (yb_let (ms (lz_free N)) (yo_toAny (lz_free N))
+    (yb_let (lz_free N) (yb_const u40 mz) (yb_do (yo_writeSlot u1 (lz_free N) (ms (lz_free N))) J)))) B $;
+--| The object itself as the name `N`
+theorem lz_nameRun (Q: wff) (I T P X H M G N V J B: class) {f: set} (hG: $ xSet G $) (hN: $ xSet N $) (hV: $ xSet V $) (hJ: $ xSet J $)
+  (is: $ Q -> skv_is G u1 (pr yo_any V) /\ pNat N $)
+  (go: $ Q /\ (lz_carries G f N /\ skv_is f (lz_free N) (pr yo_any V)) -> skr_run I T P X H M f J B $):
+  $ Q -> skr_run I T P X H M G (yb_let (lz_free N) (yo_toAny u1) J) B $;

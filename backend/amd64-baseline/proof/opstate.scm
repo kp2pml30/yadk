@@ -20,6 +20,9 @@
 		(define same '(La1i mEqId))
 		(define (n k) `(La1i ,(nat k)))
 
+		# what `by-op` closes an op with that the backend refuses
+		(theorem F abl_fitsNot ((A class) (p wff)) #"A = sx_False /\ A = sx_True -> p" `(sylc absurd (La1i obq_neFT) ,(tr (sym 'anl) 'anr)))
+
 		(def F abl_now ((N V Ls Q H M R K class)) wff #"(abl_known Ls Q R K H /\ abl_words Q R) /\ abl_mem N V M R K")
 		(def F abl_cont ((N X V E Ls T Q H M class) (dummy r k set)) wff #"A. r A. k (abl_now N V Ls Q H M r k -> abl_does N X V E Ls T sx_Nil r k)")
 		(theorem F abl_contIs ((N X V E Ls T Q H M class) (bound r k set))

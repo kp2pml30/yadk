@@ -1,0 +1,17 @@
+import "jumps.mm0";
+import "../../object/proof/newgoal.mm0";
+--| The output at the jump to the 1st target, where the name `F` has the start of the free part and `k + 2` the word `W` of the object
+--| `o`: it goes on as the ghost with that object
+theorem cgt_made (X Y Z R D L K F W: class) (w m h i n g v p q k c o j: set) {s t: set} (hK: $ xSet K $) (hF: $ xSet F $) (hW: $ xSet W $):
+  $ (((cgm_matched X Y Z /\ yb_layout Z D) /\ obl_fitsEnv g) /\ (obl_store m n i L v p q /\ cgm_extra w L (natv (sx_arg1 R)) (natv (sx_arg2 R)) v i p q)) /\
+      (((obl_names L v g h /\ (yb_at h F (yb_bv u40) p /\ yb_at h u2 (yb_bv u40) q)) /\ (obl_val L v (pr yo_any (yo_ofObj o)) W /\ pr (ms (ms k)) W e. h)) /\
+        ((obl_avoid (sxd_nats c) k /\ sx_isList sxt_Nat c) /\ (yb_argsOk g (sxd_from1 (sxd_from1 (sxd_nats c))) /\
+          yo_enters (yod_prog X) K (yo_newArgs g (sxd_from1 (sxd_from1 (sxd_nats c))) mz) j))) ->
+    cgr_goes Z D (cgm_at R Y L w) m h (yb_jump (ms K) (obl_front F u2 (sxd_cons (ms (ms k)) (sxd_nats (ol_xs c)))))
+      (yo_state i n (yo_newArgs g (sxd_from1 (sxd_from1 (sxd_nats c))) o) j) $;
+--| At the jump to the 2nd it goes on as the ghost without
+theorem cgt_failed (X Y Z R D L K: class) (w m h i n g v p q c j: set) {s k: set} (hK: $ xSet K $):
+  $ (((cgm_matched X Y Z /\ yb_layout Z D) /\ obl_fitsEnv g) /\ ((obl_store m n i L v p q /\ obl_env L v g h p q) /\
+      cgm_extra w L (natv (sx_arg1 R)) (natv (sx_arg2 R)) v i p q)) /\
+      (sx_isList sxt_Nat c /\ (yb_argsOk g (sxd_from1 (sxd_nats c)) /\ yo_enters (yod_prog X) K (yb_args g (sxd_from1 (sxd_nats c))) j)) ->
+    cgr_goes Z D (cgm_at R Y L w) m h (yb_jump (ms K) (obl_front u1 u2 (sxd_nats (ol_xs c)))) (yo_state i n (yb_args g (sxd_from1 (sxd_nats c))) j) $;

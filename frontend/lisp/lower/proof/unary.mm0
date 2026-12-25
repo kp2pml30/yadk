@@ -1,0 +1,16 @@
+import "codes.mm0";
+--| The blocks `count`, which makes octets of the list `X`, and `say-text`, which ends the program with the text `X`, do from the
+--| state `S` what the dialect may do
+def lz_listing (U I T P Y C L H M X K Z S: class) (.e: set): wff = $ A. e (((skv_is e u1 (pr yo_any X) /\ skv_is e u2 (pr (yb_bv u40) mz)) /\
+  skv_is e (Tb1 u1) (pr yo_any X)) /\ (skv_is e u4 (pr yo_any K) /\ skv_is e (Tb1 u2) (pr yo_any Z)) -> lz_goes U I T P Y C L H M e lzb_27 S) $;
+def lz_saying (U I T P Y C L H M X Z S: class) (.e: set): wff = $ A. e (skv_is e u1 (pr yo_any X) /\ skv_is e u2 (pr yo_any Z) ->
+  lz_goes U I T P Y C L H M e lzb_55 S) $;
+--| The primitives of 1 argument: the block `unary` with the number `i`, the object `x` of the value `v` and its word `w` gets to
+--| `return` with a value of the row of `i`, or to an error where `i` has no row for `v`. `error` has no row at all
+theorem lz_unary (U I T P Y C L H M G W: class) (s c k z x v w i: set):
+  $ ((lz_ready U I T P Y C L W /\ ((~ i = Tb1 (Tb0 (Tb0 (Tb1 u1))) -> lz_asks W s c (lz_unaryOf i v)) /\
+      ((i = Tb0 (Tb1 u4) -> lz_listing U I T P Y C L H M x k z s) /\ (i = Tb1 (Tb0 (Tb0 (Tb1 u1))) -> lz_saying U I T P Y C L H M x z s)))) /\
+      (((lz_world U Y C L H M z /\ lz_cont Y C H k c) /\ (lz_rep Y C H x v /\ lz_word H x w)) /\ pNat i)) /\
+      (((skv_is G u1 (pr (yb_bv u40) i) /\ skv_is G u2 (pr yo_any x)) /\ skv_is G (Tb1 u1) (pr (yb_bv u40) w)) /\
+      (skv_is G u4 (pr yo_any k) /\ skv_is G (Tb1 u2) (pr yo_any z))) ->
+    lz_goes U I T P Y C L H M G lzb_8 s $;

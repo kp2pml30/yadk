@@ -1,0 +1,9 @@
+import "kept.mm0";
+--| The environments of a block entered by the program and by its ghost, whose names have the same types
+theorem cgf_envArgs (A G T X: class): $ cgf_env A G T -> cgf_env A (yb_args G X) (yb_args T X) $;
+theorem cgf_argsOk (A G T X: class): $ cgf_env A G T -> (yb_argsOk G X <-> yb_argsOk T X) $;
+theorem cgf_envTypes (A G T: class): $ cgf_env A G T -> yb_types G = yb_types T $;
+theorem cgf_envSet (A G T X V W: class) (hV: $ xSet V $) (hW: $ xSet W $):
+  $ cgf_env A G T /\ cgf_val A V W -> cgf_env A (yb_set G X V) (yb_set T X W) $;
+theorem cgf_slotsSet (A S T: class) (p x y: set):
+  $ cgf_slots A S T /\ cgf_any A x y -> cgf_slots A (yb_set S p x) (yb_set T p y) $;

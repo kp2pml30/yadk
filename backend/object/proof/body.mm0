@@ -5,7 +5,9 @@ import "mem.mm0";
 def obl_any (L A X Y: class): wff = $ obl_val L A (pr yo_any X) (pr (yb_bv u40) Y) $;
 def obl_slots (W L A V R S: class) (.i .x .q .y: set): wff = $ A. i A. x A. q (paLT i R -> pr i x e. S -> obl_slotAt V i q ->
   E. y (obl_any L A x y /\ mem_raw_loadRel W q u8 y)) $;
-def obl_held (W V R B: class) (.u .n: set): wff = $ E. u E. n (obl_region V R B u n /\ mem_raw_readable W u n) $;
+--| Its slots, from `U` on, and its octets can be read. That is not said of the word below its octets
+def obl_holds (W V R B U: class): wff = $ mem_raw_readable W U (pMul u8 R) /\ mem_raw_readable W V B $;
+def obl_held (W V R B: class) (.u .n: set): wff = $ E. u E. n (obl_region V R B u n /\ obl_holds W V R B u) $;
 def obl_body (W L A V R B S D: class): wff = $ obl_held W V R B /\ (obl_slots W L A V R S /\ bytes_slice W V B = D) $;
 --| The window of `K` at `Q` has nothing of the object
 def obl_off (V R B Q K: class) (.u .n: set): wff = $ A. u A. n (obl_region V R B u n -> obl_clear u n Q K) $;

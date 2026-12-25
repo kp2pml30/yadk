@@ -47,6 +47,15 @@ def replace(text, before, after, what):
 	return text.replace(before, after)
 
 
+def files(c):
+	"""the files that the controls c name, for keys.py: edited, proved, run as an audit or kept"""
+	audit = c.get('audit', {})
+	out = c.get('keeps', [])[:1] + [audit[x] for x in ('script', 'joined') if x in audit]
+	for _, edits, unit, *_ in c.get('source', []) + audit.get('leaks', []):
+		out += [f'{unit}.scm', f'{unit}.mm0', *(file for file, _, _ in edits)]
+	return out
+
+
 def main(cmd, controls, *rest):
 	c = json.loads(Path(controls).read_text())
 	unknown = sorted(set(c) - {'spec', 'source', 'audit', 'keeps', 'runs'})
