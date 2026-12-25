@@ -1,7 +1,7 @@
 import "free.mm0";
 import "clear.mm0";
 import "../../../model/endless.mm0";
---| What is to be proved of free.mm0, each claim a definition as long as it has no proof. The 1st 2 follow from the 3rd
+--| What is claimed of free.mm0. The first 3 claims are proved in free-leads.mm0, and those on what an optimizer may do have no proof
 --| 1 step of machine.mm0 that is no error of pure code. `(op 'fail TEXT)` is none: it has the event of an error, but it is an action
 def lf_wellStep (P O: class) (.s .y .e .t: set): class =
   $ relationClass s y (E. e E. t (y = pr e t /\ (lm_go P O s e t /\ ~ lm_primStep P s e mz))) $;
