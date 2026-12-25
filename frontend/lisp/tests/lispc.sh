@@ -11,7 +11,7 @@ export YA_ELAB WASMTIME YA_LISPC=${3:-$dir/none}
 note='^lispc: '
 [[ -z ${3:-} ]] || note='^$'
 fail() { echo "lispc: $*" >&2; exit 1; }
-source frontend/lisp/tests/limited.sh
+source elab/limited.sh
 lispc() { timeout 300 cmd/lispc.sh "$@"; }
 
 # ends STATUS OUT ERR COMMAND ...: with stdin as its input
@@ -62,6 +62,8 @@ refused() { ends "$1" '' "$2" lispc "${@:3}" </dev/null; [[ $(<"$dir/old") == ol
 usage='usage: lispc.sh IN.scm OUT [--target wasm|amd64], wasm if not given'
 printf '(define main\n\t(print x))\n' >"$dir/bad name.scm"
 refused 1 "error: $dir/bad name.scm:2: not bound: x" "$dir/bad name.scm" "$dir/old"
+printf "(define x '(1 2))\n(define main (print (eq?\n\t'#let 'a)))\n" >"$dir/let.scm"
+refused 1 "error: $dir/let.scm:3: not a datum that the compiler takes: #let" "$dir/let.scm" "$dir/old"
 printf '(define a.b (print 1))\n(define main a.b)\n' >"$dir/dot.scm"
 refused 1 "error: $dir/dot.scm: the compiler refuses the program behind the expander" "$dir/dot.scm" "$dir/old"
 refused 1 "error: cannot read $dir/none.scm" "$dir/none.scm" "$dir/old"

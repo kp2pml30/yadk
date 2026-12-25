@@ -4,6 +4,9 @@
 2: neither a number nor a name: 1a	(define main@1a)
 1: neither a number nor a name: 1.5	(define main 1.5)
 1: no word of the language: #foo	(define main #foo)
+2: not a datum that the compiler takes: #let	(define main@	'(a #let))
+3: not a datum that the compiler takes: #let	(define (f x)@	(quasiquote (a (unquote x)@	#let)))@(define main (f 1))
+2: not a datum that the compiler takes: #let	(define main (case 'a@	((#let) 1)))
 1: a vector is not a value	(define main '#(1))
 1: a character that starts no datum: ;	; note
 3: no escape behind \	# a@# b@(define main "\q")
