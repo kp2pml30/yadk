@@ -70,7 +70,7 @@
 		(theorem F lzBitsRange ((i x y v set)) (str "lp_bits i x y v -> " bits-range)
 			`(Lsyl ,(fold (λ (p n) `(eori ,p ,(from26 n))) (from26 26) (iota 27 1 31)) lbiBitsIs))
 		(define F
-			(fold (λ (u n) (add-theorem u (string->symbol (str "lzIsBelow26At" n)) '((i set)) (str "i = " (lit n) " -> paLT i " (lit 26)) '(:steps (by lia :cert ((0 1)))))) F '(0 5 20 22)))
+			(fold (λ (u n) (add-theorem u (string->symbol (str "lzIsBelow26At" n)) '((i set)) (str "i = " (lit n) " -> paLT i " (lit 26)) '(:steps (by lia :cert ((0 1)))))) F '(0 5 9 10 20 22)))
 		(theorem F lzBelow26 ((i set)) (str "pNat i /\\ paLT i " (lit 5) " -> paLT i " (lit 26)) (proof (by lia :cert ((0 1)))))
 		(define F
 			(fold (λ (u n) (add-theorem u (string->symbol (str "lzNotBelow" n)) '((i set)) (str "i = " (lit n) " -> ~ paLT i " (lit (if (= n 22) 13 5))) '(:steps (by lia :cert ((0 -1)))))) F '(5 20 22)))
