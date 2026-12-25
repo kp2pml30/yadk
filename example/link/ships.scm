@@ -163,7 +163,7 @@
 		(theorem F twOwnEvents ((J F class)) #"yl_ownEvents (tw_Q J) (tw_R J F) (ac_Q J) (ac_R J F)"
 			(named `(!! ax_gen e ,(uses '(y) '(Lsyl (!! twEvent y c x v) Lid)
 				`(Lmpd (exp ,(split 'anr
-					`(Lsyl (maSys ,(num 17) ,(ne 17 0) ,(ne 17 1) ,(ne 17 60)) (iand ,(snd (up 2)) anr))
+					`(Lsyl (maSys ,(num 17) ,(ne 17 0) ,(ne 17 1) ,(ne 17 3) ,(ne 17 5) ,(ne 17 60)) (iand ,(snd (up 2)) anr))
 					(uses '(y1) '(Lsyl (!! maEvent y1 c x v) anr) `(sylc absurd (La1i ,(ne 17 16)) ,(fst (inj (num 17) V (num 16) V (tr2 (snd (up 3)) 'anr)))))))
 					(La1i inot))))))
 
