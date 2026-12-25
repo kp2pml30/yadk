@@ -1,0 +1,16 @@
+import "bodies.mm0";
+import "../../../model/wasm/wasm32/example/hi_command.mm0";
+--| A module with the types Y, the functions F, the table T, the elements E and the exports X
+def bwv_mod (Y F T E X: class): class = $ w32_module Y F T (w32_limits u10 u10000) mz E mz X mz $;
+def bwv_sets (Y F T E X: class): wff = $ ((xSet Y /\ xSet F) /\ (xSet T /\ xSet E)) /\ xSet X $;
+def bwv_typesOk (Y: class) (.i .v: set): wff = $ A. i A. v (bytes_at Y i v -> w32_sigOk v) $;
+--| The host has each import of F
+def bwv_offersOk (Y F: class) (.i .a .b .j .v: set): wff = $
+  A. i A. a A. b A. j (w32_hasAt F i (w32_import a b j) -> E. v (w32_hasAt Y j v /\ w32_sigOk v /\ w32_offer a b v e. wp1_offers)) $;
+--| It is a command, where its exports are the memory and `_start`, which is the function A with number I
+theorem bwv_modCommand (Y F T E X I A: class):
+  $ (bwv_sets Y F T E X /\ (xSet I /\ xSet A)) /\
+    ((((w32_list Y /\ bwv_typesOk Y) /\ ((w32_funcsOk (bwv_mod Y F T E X) Y F /\ w32_resourcesOk T (w32_limits u10 u10000)) /\
+        (w32_elemsOk T F E /\ w32_exportsOk F T (w32_limits u10 u10000) mz X))) /\ bwv_offersOk Y F) /\
+      ((w32_hasAt X mz (w32_export wp1_memory u2 mz) /\ w32_hasAt X u1 (w32_export wp1_start mz I)) /\ w32_funcAt (bwv_mod Y F T E X) I A (w32_sig mz mz))) ->
+    wasip1_command (bwv_mod Y F T E X) $;

@@ -1,0 +1,16 @@
+import "../../../model/wasm/wasm32/example/cert.mm0";
+--| `X` is a judgment of a row of `W` before row `H`
+def bwv_in (W H X: class) (.j: set): wff = $ E. j (pNat j /\ paLT j H /\ w32_hasAt W j X) $;
+--| A certificate with `N` rows, and what is a judgment of 1
+def bwv_tab (M L R W N: class) (.i .j: set): wff = $ seq_of W N seq_univ /\ A. i A. j (bytes_at W i j -> w32_rowOk M L R W i j) $;
+def bwv_has (M L R X: class) (.w .n: set): wff = $ E. w E. n (bwv_tab M L R w n /\ bwv_in w n X) $;
+theorem bwv_priorIn (W H B C A Z: class): $ w32_prior W H B C A Z <-> bwv_in W H (w32_jdg B C A Z) $;
+theorem bwv_hasSet (M L R X: class): $ bwv_has M L R X -> xSet X $;
+--| A row without premises, and one with 3
+theorem bwv_rule0 (M L R J: class): $ xSet J /\ w32_rowOk M L R mz mz J -> bwv_has M L R J $;
+theorem bwv_rule (G: wff) (M L R X Y Z J: class) {w n: set} (s: $ G -> xSet J $)
+  (x: $ G -> bwv_has M L R X $) (y: $ G -> bwv_has M L R Y $) (z: $ G -> bwv_has M L R Z $)
+  (r: $ G /\ ((bwv_in w n X /\ bwv_in w n Y) /\ bwv_in w n Z) -> w32_rowOk M L R w n J $): $ G -> bwv_has M L R J $;
+--| What is a judgment has a certificate that ends with it
+theorem bwv_hasRows (M L R X: class) {w i j: set}: $ bwv_has M L R X ->
+  E. w ((w32_vec w /\ E. i w32_hasAt w i X) /\ A. i A. j (bytes_at w i j -> w32_rowOk M L R w i j)) $;

@@ -1,0 +1,20 @@
+import "modules.mm0";
+--| All values of the vector S are in V
+def bwv_every (S V: class) (.i .x: set): wff = $ A. i A. x (bytes_at S i x -> x ec. V) $;
+theorem bwv_everyNo (V: class): $ bwv_every mz V $;
+theorem bwv_everyGet (S V: class) (i x: set): $ bwv_every S V /\ bytes_at S i x -> x ec. V $;
+theorem bwv_everyOne (X S V: class): $ ((xSet X /\ w32_vec S) /\ X e. V) /\ bwv_every S V -> bwv_every (seq_cons X S) V $;
+--| The types of functions with up to M parameters
+def bwv_tail (M: class) (.i .y: set): class = $ relationClass i y (word_below (ms M) i /\ y = w32_sig (seq_rep u40 i) mz) $;
+theorem bwv_tailSeq (M: class): $ pNat M -> seq_of (bwv_tail M) (ms M) seq_univ $;
+theorem bwv_tailHas (M K: class): $ pNat M /\ (pNat K /\ ~ paLT M K) -> w32_hasAt (bwv_tail M) K (w32_sig (seq_rep u40 K) mz) $;
+--| All types
+theorem bwv_typesSeq (M: class): $ pNat M -> seq_of (bwd_types M) (ms (ms (ms M))) seq_univ $;
+theorem bwv_typesList (M: class): $ pNat M /\ paLT M u1000 -> w32_list (bwd_types M) $;
+theorem bwv_typesOf (M: class): $ pNat M /\ paLT M u1000 -> bwv_typesOk (bwd_types M) $;
+theorem bwv_typesIo (M: class): $ pNat M -> w32_hasAt (bwd_types M) mz wp1_ioSig $;
+theorem bwv_typesExit (M: class): $ pNat M -> w32_hasAt (bwd_types M) u1 wp1_exitSig $;
+theorem bwv_typesHas (M K: class): $ pNat M /\ (pNat K /\ ~ paLT M K) -> w32_hasAt (bwd_types M) (pAdd u2 K) (w32_sig (seq_rep u40 K) mz) $;
+--| References to the N functions behind the imports
+def bwv_refs (N: class) (.i .y: set): class = $ relationClass i y (word_below N i /\ y = w32_some (pAdd wb_3 i)) $;
+theorem bwv_refsSeq (N: class): $ pNat N -> seq_of (bwv_refs N) N seq_univ $;

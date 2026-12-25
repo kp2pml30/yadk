@@ -1,0 +1,13 @@
+import "arities.mm0";
+--| A definition that `w32_funcsOk` takes, with the types Y; and all of S
+def bwv_funcOk (M Y G: class) (.j .p .r .l .c: set): wff = $
+  E. j E. p E. r E. l E. c (G = w32_defined j l c /\ yb_bits u20 j /\ w32_hasAt Y j (w32_sig p r) /\ w32_bodyOk M p r l c) $;
+def bwv_funcsOk (M Y S: class) (.i .g: set): wff = $ A. i A. g (bytes_at S i g -> bwv_funcOk M Y g) $;
+theorem bwv_funcsGet (M Y S: class) (i g: set): $ bwv_funcsOk M Y S /\ bytes_at S i g -> bwv_funcOk M Y g $;
+--| Type j + 2 is that of j parameters, for each j up to N
+def bwv_typesHave (Y N: class) (.j: set): wff = $
+  A. j ((pNat j /\ ~ paLT (natv N) j) -> w32_hasAt Y (pAdd u2 j) (w32_sig (seq_rep u40 j) mz)) $;
+theorem bwv_typeGet (Y N K: class): $ bwv_typesHave Y N /\ (pNat K /\ ~ paLT (natv N) K) -> w32_hasAt Y (pAdd u2 K) (w32_sig (seq_rep u40 K) mz) $;
+--| All functions that the checker takes
+theorem bwv_funcsRun (M Y T N X: class):
+  $ ((bwv_codeEnv M (seq_rep u40 u1000) T N /\ bwv_typesHave Y N) /\ sx_isList sxt_WFunc X) /\ bw_all_ok X T N = sx_True -> bwv_funcsOk M Y (bwd_funcs X) $;
