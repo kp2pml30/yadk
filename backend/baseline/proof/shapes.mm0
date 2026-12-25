@@ -69,9 +69,10 @@ def blr_lift (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh
 --| There is room for what the items `Is` cost, and for `K` more: `C` has the most that each takes
 def blr_pays (C K Is Q: class) (.n: set): wff = $ E. n (blt_sum C Is n /\ ~ paLT Q (pAdd n K)) $;
 --| Between 2 items of a body: also the items to come `Is`, that a body is open, the names `Y` and the blocks `Un` that were read, and room for all of `Js`,
---| for octets, changes and, behind the open branches up to `Z`, branches: at each item the loop checks that there is room for the largest one
+--| for octets, changes and, behind the open branches up to `Z`, branches: at each item the loop checks that there is room for the largest one. `Cb` counts
+--| the branches that stay open behind an item
 def blr_body (M A C S Z Zs Dp Ev Lo Co Cc Cb Is Js Y Un Q Rg: class) (.r: set): wff = $ (blr_coming M A S Zs Dp Is /\ (mem_raw_loadRel M (pAdd A blf_body) u8 u1 /\
-  (pr M Y e. Ev /\ pr M Un e. Lo))) /\ ((blr_pays Co blc_most_octets Js Q /\ blr_pays Cc blc_most_changes Js Rg) /\ E. r (pAdd Z r = C /\ blr_pays Cb mz Js r)) $;
+  (pr M Y e. Ev /\ pr M Un e. Lo))) /\ ((blr_pays Co blc_most_octets Js Q /\ blr_pays Cc blc_most_changes Js Rg) /\ E. r (pAdd Z r = C /\ blr_pays Cb blc_branch_slack Js r)) $;
 --| The item `Fi`, which is now at work, was at the top of the stack or a record: where `Dp` lets it be
 def blr_placed (M A Dp Fi: class) (.p: set): wff = $ A. p (mem_raw_loadRel M (pAdd A blf_top) u8 p -> pr p Fi e. Dp) $;
 --| The end of a body: all that is known where its last item goes to `ended`, at `Ij`, with the items `Js` to come and the blocks `Un` read. It began in `M` with `Y`
