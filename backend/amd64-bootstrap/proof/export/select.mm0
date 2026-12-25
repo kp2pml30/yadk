@@ -1,4 +1,10 @@
 import "ins.mm0";
+def ab_cells: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))) $;
+theorem ab_cellsSet: $ ws_isSet ab_cells $;
+theorem ab_cellsTy: $ sx_isNat ab_cells $;
+def ab_code_end: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))))))))))) $;
+theorem ab_code_endSet: $ ws_isSet ab_code_end $;
+theorem ab_code_endTy: $ sx_isNat ab_code_end $;
 def nat_8 (X1: class): class = $ ws_if (sx_head X1 = sym_Z) sx_Z (sx_B0 (sx_B0 (sx_B0 X1))) $;
 theorem nat_8Eq (X1: class) (Y1: class): $ X1 = Y1 -> nat_8 X1 = nat_8 Y1 $;
 theorem nat_8Set (X1: class): $ ws_isSet X1 -> ws_isSet (nat_8 X1) $;

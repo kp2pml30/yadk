@@ -6,6 +6,8 @@
 		(prefix (only (backend amd64-bootstrap proof rel) F) backend/amd64-bootstrap/proof/rel:)
 		(prefix (only (backend amd64-bootstrap proof frame) F) backend/amd64-bootstrap/proof/frame:)
 		(prefix (only (backend amd64-bootstrap proof exist) F) backend/amd64-bootstrap/proof/exist:)
+		(prefix (only (logic word arith sum) F) logic/word/arith/sum:)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (model amd64 mem sem) bkM-nat bkM-add bkM-lt))
 	(export F)
 	(begin
@@ -13,8 +15,9 @@
 		(import-unit F backend/amd64-bootstrap/proof/rel:F)
 		(import-unit F backend/amd64-bootstrap/proof/frame:F)
 		(import-unit F backend/amd64-bootstrap/proof/exist:F)
+		(import-unit F logic/word/arith/sum:F)
 		(define n-img (bkM-nat 4194304))
-		(define n-seg (bkM-nat 268435456))
+		(define n-seg (bkM-nat elf-cells))
 		(define n-len (bkM-nat 65536))
 		(define word-mod 18446744073709551616)
 		(theorem F abp_stNoEdge ((i b set)) #"~ bytes_at mz i b"
@@ -29,7 +32,7 @@
 				(sylc seq_repSeq anl @ Lsyl (bi2i seq_octetsAt) @ iand (Lsyl finiteZero anr)
 					(mpbird (Lsyl word_ltCongL (Lsyl mZeroBridge anr)) (La1i ,(bkM-lt 0 256))))))
 		(theorem F abp_stSlice ((G wff))
-			#"G -> bytes_slice (seq_write mz u10000000 (seq_rep mz u10000) u10000) u10000000 u10000 = seq_rep mz u10000"
+			#"G -> bytes_slice (seq_write mz elf_cells (seq_rep mz u10000) u10000) elf_cells u10000 = seq_rep mz u10000"
 			`(!! mAbsCond t @ !! exeqd i @ !! exeqd b @ aneq2d @ bitrd (La1i (bicom (!! bytes_sliceAt j))) @ bitrd
 				(seq_writeSliceAt (La1i abp_stRep) (La1i ,n-seg)) (La1i seq_repAt)))
 		(theorem F abp_stFin ((W K class) (bound j b set))
@@ -45,9 +48,13 @@
 					(exp @ Lmpd (mpbid (Lsyl seq_writeOut anr) (anwl anr)) @
 						Lmpd (mpbid (Lsyl seq_writeOut anr) (anwl anlr)) (Lsyl anr @ Lsyl anll anl)))))
 		(define xs-oct '(Lsyl (bi1i seq_bytes) anll))
+		(define top (+ elf-cells 65536))
+		# ~ paLT u400000 (pAdd elf_cells u10000)
+		(define top-low `(mtbir (ordLtCongR ,(bkM-add elf-cells 65536)) (mtbir (word_ltCongL (Teqcom ,(bkM-add top (- 4194304 top))))
+			(ordAddNot ,(bkM-nat top) ,(bkM-nat (- 4194304 top))))))
 		(theorem F pub abp_startMem ((X class))
 			#"elf_file X -> abp_mem (x_len X) (elf_memory X) mz"
-			(let* ((keep `(Lmpd (Lsyl orl (Lsyl anrr anr)) (sylc abp_sliceKeep (La1i ,n-img) (La1i ,n-seg))))
+			(let* ((keep `(Lmpd (Lsyl orr (La1i ,top-low)) (sylc abp_sliceKeep (La1i ,n-img) (La1i ,n-seg))))
 					(read `(Lsyl (bi2i seq_bytes) @ mpbird (Lsyl seq_ofCong (mEqTrd ,keep abp_stSlice)) (La1i abp_stRep)))
 					(fun0 `(ax_mp abp_stFunZ @ ax_mp (iani ,n-seg abp_stRep) abp_stFunW))
 					(fun `(Lmpd (La1i ,fun0) @ Lsyl (!! abp_stFunW i o p) (iand (La1i ,n-img) ,xs-oct))))

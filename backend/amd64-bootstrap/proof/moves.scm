@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (model amd64 mem sem) bkM-nat bkM-add bkM-lt bkM-ne bkM-mul)
 		(only (backend amd64-bootstrap proof prog) on-data in-seg in-seg-all in-cell)
 		(prefix (only (backend amd64-bootstrap proof progadd) F) backend/amd64-bootstrap/proof/progadd:)
@@ -37,6 +38,7 @@
 		# descending; its term C + c1 a1 + ... nested to the left
 		(define (num-val e)
 			(cond ((eq? e 'mz) 0)
+				((eq? e 'elf_cells) elf-cells)
 				((symbol? e) (let ((s (symbol->string e)))
 					(and (> (string-length s) 1) (eq? (string-ref s 0) #\u) (string->number (substring s 1 (string-length s)) 16))))
 				((and (pair? e) (memq (car e) '(Tb0 Tb1)) (pair? (cdr e)) (null? (cddr e)))
@@ -56,7 +58,7 @@
 				((and (pair? e) (eq? (car e) 'pAdd)) (nat-add (nat-of (cadr e) env) (nat-of (caddr e) env)))
 				((and (pair? e) (eq? (car e) 'pMul)) (nat-mul (nat-of (cadr e) env) (nat-of (caddr e) env)))
 				((and (pair? e) (eq? (car e) 'ms)) `(Lsyl pSuccNat ,(nat-of (cadr e) env)))
-				((and (pair? e) (eq? (car e) 'abp_cell)) (nat-of `(pAdd u10000000 (pMul u8 ,(cadr e))) env))
+				((and (pair? e) (eq? (car e) 'abp_cell)) (nat-of `(pAdd elf_cells (pMul u8 ,(cadr e))) env))
 				(else (cadr (env-get env e)))))
 		(define (mono-nat m) (nat-mul (n (cadr m)) (caddr m)))
 		(define (nf-nat nf) (foldr (λ (m acc) (nat-add acc (mono-nat m))) (n (car nf)) (cdr nf)))
@@ -110,7 +112,7 @@
 					((and (pair? e) (eq? (car e) 'ms))
 						(let ((a (norm `(pAdd ,(cadr e) u1) env)))
 							(cons (car a) (pf-chain `(mEqTrd (opsSym (Dadd12 ,(nat-of (cadr e) env))) (Taddeq2d (opsSym Db10))) (cdr a)))))
-					((and (pair? e) (eq? (car e) 'abp_cell)) (norm `(pAdd u10000000 (pMul u8 ,(cadr e))) env))
+					((and (pair? e) (eq? (car e) 'abp_cell)) (norm `(pAdd elf_cells (pMul u8 ,(cadr e))) env))
 					(else (let ((r (env-get env e)))
 						(if (pair? (cddr r))
 							(let ((a (norm (caddr r) env))) (cons (car a) (pf-chain (cadddr r) (cdr a))))
@@ -152,7 +154,7 @@
 				`(mpbid (noteqd (Lsyl word_ltCongL ,(caddr g))) (sylc ordAddNot ,(nat-of b env) ,(cadr g)))))
 
 		(def F abp_mvKeep ((E W K M class) (dummy i o p set)) wff
-			#"elf_image M E = W /\ ((mem_raw_readable M u10000000 u10000 /\ A. i A. o A. p (bytes_at M i o -> bytes_at M i p -> o = p)) /\ A. i A. o ((paLT i u10000000 \/ ~ paLT i (pAdd u10000000 u10000)) -> (bytes_at M i o <-> bytes_at K i o)))")
+			#"elf_image M E = W /\ ((mem_raw_readable M elf_cells u10000 /\ A. i A. o A. p (bytes_at M i o -> bytes_at M i p -> o = p)) /\ A. i A. o ((paLT i elf_cells \/ ~ paLT i (pAdd elf_cells u10000)) -> (bytes_at M i o <-> bytes_at K i o)))")
 		(def F local abp_mvRegs ((R S class) (dummy i set)) wff #"A. i (~ i = cpu_rsp -> x_reg S i = x_reg R i)")
 
 		(theorem F abp_mvMovC ((R S J T T2 class)) #"T = T2 -> (x_movEffect R S J T <-> x_movEffect R S J T2)" (proof (by congr)))
@@ -174,7 +176,7 @@
 				(Lsyl anl anr))))
 		(theorem F abp_mvRegC ((S J K class)) #"J = K -> x_reg S J = x_reg S K" (proof (by congr)))
 		(theorem F abp_mvRbx ((R S class) (bound i set))
-			#"abp_mvRegs R S -> x_reg R cpu_rbx = u10000000 -> x_reg S cpu_rbx = u10000000"
+			#"abp_mvRegs R S -> x_reg R cpu_rbx = elf_cells -> x_reg S cpu_rbx = elf_cells"
 			`(exp @ !! opsUseNat i (La1i ,(bkM-nat 3)) @ mEqTrd (opsSym @ Lsyl abp_mvRegC anrr) @
 				mEqTrd (Lmpd (mpbird (noteqd @ Lsyl Teqeq1 anrr) (La1i ,(bkM-ne 3 4))) @ Lsyl (!! eal i) anll) @ mEqTrd (Lsyl abp_mvRegC anrr) anlr))
 		# rsp - 8 by the wrap of PUSH, rsp being 8 or more
@@ -187,7 +189,7 @@
 					(Lmpd ,lt (sylc word_remSmall (La1i word_mod64Nat) ,nH8)))))
 		# PUSH [cell Y] at rsp H + 8: rsp to H, the word loaded from the cell, if it is one, stored at H
 		(theorem F abp_mvPushI ((W P R K N S K2 Y H class) (bound a x d t r set))
-			#"cpu_ins W P R K N S K2 -> abp_kPush W P Y -> x_reg R cpu_rbx = u10000000 -> (pNat H /\ (x_reg R cpu_rsp = pAdd H u8 /\ paLT (pAdd H u8) word_mod64)) -> E. x ((N = pAdd P (pAdd (pAdd u1 u1) u4) /\ x_movEffect R S cpu_rsp H) /\ (mem_raw_storeRel K H u8 x K2 /\ ((pNat Y /\ paLT Y u1000) -> mem_raw_loadRel K (abp_cell Y) u8 x)))"
+			#"cpu_ins W P R K N S K2 -> abp_kPush W P Y -> x_reg R cpu_rbx = elf_cells -> (pNat H /\ (x_reg R cpu_rsp = pAdd H u8 /\ paLT (pAdd H u8) word_mod64)) -> E. x ((N = pAdd P (pAdd (pAdd u1 u1) u4) /\ x_movEffect R S cpu_rsp H) /\ (mem_raw_storeRel K H u8 x K2 /\ ((pNat Y /\ paLT Y u1000) -> mem_raw_loadRel K (abp_cell Y) u8 x)))"
 			(let* ((ins (up 3)) (kp (at 3 1)) (rbx (at 3 2)) (rh (at 3 3))
 					(m (sh 1 'anr)) (pt 'anr)
 					(rh5 (sh 2 rh))
@@ -207,7 +209,7 @@
 			#"X = X2 -> (mem_raw_storeRel K A L X K2 <-> mem_raw_storeRel K A L X2 K2)" (proof (by congr)))
 		# POP [cell Q0]: the word at rsp to the cell, rsp 8 up
 		(theorem F abp_mvPopI ((W P R K N S K2 Q0 class) (bound a x t d set))
-			#"cpu_ins W P R K N S K2 -> abp_kPop W P Q0 -> x_reg R cpu_rbx = u10000000 -> (pNat Q0 /\ paLT Q0 u1000) -> (pNat (x_reg R cpu_rsp) /\ paLT (pAdd (x_reg R cpu_rsp) u8) word_mod64) -> E. x ((N = pAdd P (pAdd (pAdd u1 u1) u4) /\ x_movEffect R S cpu_rsp (pAdd (x_reg R cpu_rsp) u8)) /\ (mem_raw_loadRel K (x_reg R cpu_rsp) u8 x /\ mem_raw_storeRel K (abp_cell Q0) u8 x K2))"
+			#"cpu_ins W P R K N S K2 -> abp_kPop W P Q0 -> x_reg R cpu_rbx = elf_cells -> (pNat Q0 /\ paLT Q0 u1000) -> (pNat (x_reg R cpu_rsp) /\ paLT (pAdd (x_reg R cpu_rsp) u8) word_mod64) -> E. x ((N = pAdd P (pAdd (pAdd u1 u1) u4) /\ x_movEffect R S cpu_rsp (pAdd (x_reg R cpu_rsp) u8)) /\ (mem_raw_loadRel K (x_reg R cpu_rsp) u8 x /\ mem_raw_storeRel K (abp_cell Q0) u8 x K2))"
 			(let* ((ins (up 4)) (kp (at 4 1)) (rbx (at 4 2)) (gq (sh 1 (at 4 3))) (rs (sh 1 (at 4 4)))
 					(pop (pth 'anr 'anr 'anl 'anl))
 					(t-is `(mEqTrd ,(pth pop 'anr) (sylc bkM_wrapId (sylc pAddNat ,(pth rs 'anl) ,(n 8)) ,(pth rs 'anr))))
@@ -247,9 +249,9 @@
 				(exp @ Lmpd anr @ Lmpd (Lsyl anr @ Lsyl anl anl) @ Lsyl ordTrans (Lsyl anl @ Lsyl anl anl))))
 		# A window of 8 octets within the second segment holds no address outside it
 		(theorem F abp_mvOut ((T0 class) (i set) (bound j set))
-			#"pNat T0 -> (u10000000 = T0 \/ paLT u10000000 T0) -> (pAdd T0 u8 = pAdd u10000000 u10000 \/ paLT (pAdd T0 u8) (pAdd u10000000 u10000)) -> (paLT i u10000000 \/ ~ paLT i (pAdd u10000000 u10000)) -> ~ seq_win T0 u8 i"
+			#"pNat T0 -> (elf_cells = T0 \/ paLT elf_cells T0) -> (pAdd T0 u8 = pAdd elf_cells u10000 \/ paLT (pAdd T0 u8) (pAdd elf_cells u10000)) -> (paLT i elf_cells \/ ~ paLT i (pAdd elf_cells u10000)) -> ~ seq_win T0 u8 i"
 			(let* ((nT (sh 2 (up 3))) (lo (sh 2 (at 3 1))) (hi (sh 2 (at 3 2))) (w (sh 1 'anr))
-					(nj `(Lsyl indNatCv ,(pth w 'anl 'anl))) (eq (pth w 'anr)) (n0 (n #x10000000))
+					(nj `(Lsyl indNatCv ,(pth w 'anl 'anl))) (eq (pth w 'anr)) (n0 (n elf-cells))
 					(le `(bytes_gapCases ,nT ,nj ,eq))
 					(t-lt `(Lmpd anr (Lmpd ,le (Lsyl abp_mvLeLt ,nT))))
 					(k1 `(sylc absurd (Lsyl ordIrrefl ,n0) (Lmpd ,t-lt (Lmpd ,lo (Lsyl abp_mvLeLt ,n0)))))
@@ -259,7 +261,7 @@
 				(exps 3 `(!! nexd j @ inotda @ Lmpd ,(sh 1 (at 3 3)) @ eord (exp ,k1) (exp ,k2)))))
 		# A store there keeps `abp_mvKeep`
 		(theorem F abp_mvKeepSt ((E W K M M2 T0 X class) (bound i o p j set))
-			#"abp_mvKeep E W K M -> elf_image M2 E = W -> pNat T0 -> (u10000000 = T0 \/ paLT u10000000 T0) -> (pAdd T0 u8 = pAdd u10000000 u10000 \/ paLT (pAdd T0 u8) (pAdd u10000000 u10000)) -> mem_raw_storeRel M T0 u8 X M2 -> abp_mvKeep E W K M2"
+			#"abp_mvKeep E W K M -> elf_image M2 E = W -> pNat T0 -> (elf_cells = T0 \/ paLT elf_cells T0) -> (pAdd T0 u8 = pAdd elf_cells u10000 \/ paLT (pAdd T0 u8) (pAdd elf_cells u10000)) -> mem_raw_storeRel M T0 u8 X M2 -> abp_mvKeep E W K M2"
 			(let* ((kp (up 5)) (nT (at 5 2)) (lo (at 5 3)) (hi (at 5 4)) (st (at 5 5))
 					(win `(Lmpd anr (Lmpd ,(sh 1 hi) (Lmpd ,(sh 1 lo) (Lsyl (!! abp_mvOut j) ,(sh 1 nT))))))
 					(old `(Lmpd anr (Lsyl (!! eal o) (Lsyl (!! eal i) ,(pth (sh 1 kp) 'anr 'anr))))))
@@ -286,8 +288,8 @@
 				(exps 3 (eqn '(pAdd (pAdd (pAdd L (pMul u8 A)) u8) (pMul u8 C)) '(pAdd L (pMul u8 B)) env))))
 		# F A1 ... An at CTX, each Ai proving its antecedent at CTX
 		(define (app f a . as) (fold (λ (acc x) `(Lmpd ,x ,acc)) `(Lsyl ,f ,a) as))
-		(define lo '(pAdd u10000000 u8000))
-		(define top '(pAdd u10000000 u10000))
+		(define lo '(pAdd elf_cells u8000))
+		(define top '(pAdd elf_cells u10000))
 		(theorem F abp_mvSlC ((M M2 B L class)) #"M = M2 -> bytes_slice M B L = bytes_slice M2 B L" (proof (by congr)))
 		(theorem F abp_mvSlA ((M B B2 L class)) #"B = B2 -> bytes_slice M B L = bytes_slice M B2 L" (proof (by congr)))
 		(theorem F abp_mvCellC ((M Y Y2 class)) #"Y = Y2 -> bytes_slice M (abp_cell Y) u8 = bytes_slice M (abp_cell Y2) u8" (proof (by congr)))
@@ -301,31 +303,31 @@
 			`(exp @ exp @ exp @ mEqTrd (Lsyl abp_mvSlC ,(pth (hyp 4 3) 'anr 'anr)) @ Lmpd ,(hyp 4 2) @ sylc abp_sliceKeep ,(hyp 4 0) ,(hyp 4 1)))
 		(theorem F abp_mvStAt ((M A X M2 class)) #"pNat A -> mem_raw_storeRel M A u8 X M2 -> bytes_slice M2 A u8 = mem_raw_le u8 X"
 			'(exp @ Lsyl anr @ Lsyl anr @ sylc mem_raw_storeLoad anl anr))
-		# A word of the stack, from 0x10008000 up, is above every cell
+		# A word of the stack, from elf_cells + 0x8000 up, is above every cell
 		(theorem F abp_mvCellLo ((Y F class) (bound d set))
-			#"pNat Y -> paLT Y u1000 -> pNat F -> ~ paLT (pAdd (pAdd u10000000 u8000) F) (pAdd (abp_cell Y) u8)"
+			#"pNat Y -> paLT Y u1000 -> pNat F -> ~ paLT (pAdd (pAdd elf_cells u8000) F) (pAdd (abp_cell Y) u8)"
 			(let* ((env `((Y ,(sh 1 (hyp 3 0))) (F ,(sh 1 (hyp 3 2))) (d (Lsyl indNatCv anrl))))
-					(a2 `(pAdd (pAdd u10000000 (pMul u8 (pAdd (ms Y) d))) F))
+					(a2 `(pAdd (pAdd elf_cells (pMul u8 (pAdd (ms Y) d))) F))
 					(eq `(Lsyl Taddeq1 (Taddeq2d (mEqTrd (Tmuleq2d anrr) (La1i ,(bkM-mul 8 #x1000)))))))
 				(exps 2 `(!! opsUse d ,(hyp 3 1) (mpbid (noteqd (Lsyl word_ltCongL ,eq)) ,(nlt a2 '(pAdd (abp_cell Y) u8) env))))))
 		(theorem F abp_mvCellKeep ((M F X M2 Y class) (bound d set))
-			#"pNat F -> mem_raw_storeRel M (pAdd (pAdd u10000000 u8000) F) u8 X M2 -> (pNat Y /\ paLT Y u1000) -> bytes_slice M2 (abp_cell Y) u8 = bytes_slice M (abp_cell Y) u8"
+			#"pNat F -> mem_raw_storeRel M (pAdd (pAdd elf_cells u8000) F) u8 X M2 -> (pNat Y /\ paLT Y u1000) -> bytes_slice M2 (abp_cell Y) u8 = bytes_slice M (abp_cell Y) u8"
 			(let ((env `((F ,(hyp 3 0)) (Y ,(pth (hyp 3 2) 'anl)))))
 				(exps 2 (app 'abp_mvStKeep (nat-of `(pAdd ,lo F) env) (nat-of '(abp_cell Y) env)
 					`(Lsyl orr ,(app '(!! abp_mvCellLo d) (pth (hyp 3 2) 'anl) (pth (hyp 3 2) 'anr) (hyp 3 0))) (hyp 3 1)))))
 		(theorem F abp_mvCellKeep2 ((M F X M2 Y class) (bound d set))
-			#"pNat F -> mem_raw_storeRel M (abp_cell Y) u8 X M2 -> (pNat Y /\ paLT Y u1000) -> bytes_slice M2 (pAdd (pAdd u10000000 u8000) F) u8 = bytes_slice M (pAdd (pAdd u10000000 u8000) F) u8"
+			#"pNat F -> mem_raw_storeRel M (abp_cell Y) u8 X M2 -> (pNat Y /\ paLT Y u1000) -> bytes_slice M2 (pAdd (pAdd elf_cells u8000) F) u8 = bytes_slice M (pAdd (pAdd elf_cells u8000) F) u8"
 			(let ((env `((F ,(hyp 3 0)) (Y ,(pth (hyp 3 2) 'anl)))))
 				(exps 2 (app 'abp_mvStKeep (nat-of '(abp_cell Y) env) (nat-of `(pAdd ,lo F) env)
 					`(Lsyl orl ,(app '(!! abp_mvCellLo d) (pth (hyp 3 2) 'anl) (pth (hyp 3 2) 'anr) (hyp 3 0))) (hyp 3 1)))))
 		# A word of the stack at H: within the second segment
 		(theorem F abp_mvStk ((F H G class))
-			#"pNat F -> pAdd (pAdd u10000000 u8000) F = H -> pNat G -> pAdd (pAdd H u8) G = pAdd u10000000 u10000 -> (pNat H /\ (u10000000 = H \/ paLT u10000000 H)) /\ ((pAdd H u8 = pAdd u10000000 u10000 \/ paLT (pAdd H u8) (pAdd u10000000 u10000)) /\ paLT (pAdd H u8) word_mod64)"
+			#"pNat F -> pAdd (pAdd elf_cells u8000) F = H -> pNat G -> pAdd (pAdd H u8) G = pAdd elf_cells u10000 -> (pNat H /\ (elf_cells = H \/ paLT elf_cells H)) /\ ((pAdd H u8 = pAdd elf_cells u10000 \/ paLT (pAdd H u8) (pAdd elf_cells u10000)) /\ paLT (pAdd H u8) word_mod64)"
 			(let* ((env0 `((F ,(hyp 4 0)) (G ,(hyp 4 2)))) (env (cons (by-def 'H `(pAdd ,lo F) `(opsSym ,(hyp 4 1)) env0) env0))
 					(nh8 (nat-of '(pAdd H u8) env))
 					(le-top `(bytes_gapCases ,nh8 ,(hyp 4 2) ,(hyp 4 3))))
-				(exps 3 `(iand (iand ,(nat-of 'H env) ,(le 'u10000000 'H env))
-					(iand ,le-top ,(app 'abp_mvLeLt nh8 le-top `(mpbird (Lsyl word_ltCongL (La1i ,(bkM-add #x10000000 #x10000))) (La1i ,(bkM-lt #x10010000 (expt 2 64))))))))))
+				(exps 3 `(iand (iand ,(nat-of 'H env) ,(le 'elf_cells 'H env))
+					(iand ,le-top ,(app 'abp_mvLeLt nh8 le-top `(mpbird (Lsyl word_ltCongL (La1i ,(bkM-add elf-cells #x10000))) (La1i ,(bkM-lt (+ elf-cells #x10000) (expt 2 64))))))))))
 		(theorem F abp_mvMapI ((X A class) (bound v u w set))
 			#"pNat X -> abp_ybMap A -> pr X v e. A -> pr X u e. A -> v = u"
 			(exps 3 `(!! opsUseNat w ,(hyp 4 0) (Lmpd (mpbird (Lsyl abp_mvPrC anrr) ,(sh 1 (hyp 4 3)))
@@ -341,7 +343,7 @@
 			#"A. k A. h A. y (((pNat k /\ pNat h) /\ pAdd (ms k) h = N) -> paLT h I -> pr (ms k) y e. A -> (pNat y /\ paLT y u1000) -> bytes_slice M (abp_cell (ms k)) u8 = bytes_slice K (abp_cell y) u8)")
 		# The moves at Rb, rbx at the cells, the stack from L + 8N down to L, from 0x10008000 up
 		(def F local abp_mvCtx ((W Rb A N L F G R class)) wff
-			#"((pNat Rb /\ abp_kArgs W Rb A N) /\ (abp_ybMap A /\ x_reg R cpu_rbx = u10000000)) /\ ((pNat F /\ pAdd (pAdd u10000000 u8000) F = L) /\ (pNat G /\ pAdd (pAdd L (pMul u8 N)) G = pAdd u10000000 u10000))")
+			#"((pNat Rb /\ abp_kArgs W Rb A N) /\ (abp_ybMap A /\ x_reg R cpu_rbx = elf_cells)) /\ ((pNat F /\ pAdd (pAdd elf_cells u8000) F = L) /\ (pNat G /\ pAdd (pAdd L (pMul u8 N)) G = pAdd elf_cells u10000))")
 		# J pushes done, U to go; the word at L + 8N that of Z in K
 		(def F local abp_mvS1 ((E W K R A N Rb L Z J U P S M class)) wff
 			#"((pNat J /\ (pNat U /\ pAdd J U = N)) /\ (P = pAdd Rb (pMul (Tb0 (Tb1 u1)) J) /\ (abp_mvRegs R S /\ x_reg S cpu_rsp = pAdd L (pMul u8 U)))) /\ (abp_mvKeep E W K M /\ ((abp_mvCells K M /\ bytes_slice M (pAdd L (pMul u8 N)) u8 = bytes_slice K Z u8) /\ abp_mvSlots A N L K M J mz))")
@@ -439,13 +441,13 @@
 				(with-dummies (i y) (exps 3 `(!! opsUseNat k ,(hyp 4 1) (!! opsUseNat m ,(sh 1 (hyp 4 2))
 					(mpbid (Lsyl abp_mvKPopC2 (iand (Taddeq2d (Tmuleq2d (Taddeq2d (Lsyl anrr anl)))) (Lsyl Tsuceq anrr)))
 						,(mp `(Lsyl (!! eal m) (Lsyl (!! eal k) ,pops)) (lt 'k 'N env) (eqn '(pAdd (ms m) k) 'N env)))))))))
-		# Slot 0x10000000 + 8 (Y + 1), the cell below 0x10008000, and the second segment
+		# Slot elf_cells + 8 (Y + 1), the cell below elf_cells + 0x8000, and the second segment
 		(theorem F abp_mvCellTop ((Y class) (bound d set))
-			#"pNat Y -> paLT Y u1000 -> (pAdd (abp_cell Y) u8 = pAdd u10000000 u10000 \/ paLT (pAdd (abp_cell Y) u8) (pAdd u10000000 u10000))"
+			#"pNat Y -> paLT Y u1000 -> (pAdd (abp_cell Y) u8 = pAdd elf_cells u10000 \/ paLT (pAdd (abp_cell Y) u8) (pAdd elf_cells u10000))"
 			(let ((env `((Y ,(sh 1 (hyp 2 0))) (d (Lsyl indNatCv anrl)))))
 				(exps 1 `(!! opsUse d ,(hyp 2 1) (mpbid (Lsyl abp_mvLeC (mEqTrd (Lsyl Taddeq1 (Taddeq2d (mEqTrd (Tmuleq2d anrr) (La1i ,(bkM-mul 8 #x1000)))))
 					,(eqn `(pAdd ,lo u8000) top '())))
-					,(le '(pAdd (abp_cell Y) u8) '(pAdd (pAdd u10000000 (pMul u8 (pAdd (ms Y) d))) u8000) env))))))
+					,(le '(pAdd (abp_cell Y) u8) '(pAdd (pAdd elf_cells (pMul u8 (pAdd (ms Y) d))) u8000) env))))))
 		# A pop of the moves
 		(theorem F abp_mvPopS ((E W K R A N Rb L F G Z I C P S M P2 S2 M2 class) (bound a1 x d1 t1 k h y d e1 e2 e3 e4 set))
 			#"abp_mvCtx W Rb A N L F G R -> abp_mvS2 E W K R A N Rb L Z I (ms C) P S M -> pNat C -> cpu_ins W P S M P2 S2 M2 -> elf_image M2 E = W -> abp_mvS2 E W K R A N Rb L Z (ms I) C P2 S2 M2"
@@ -476,9 +478,9 @@
 					(rip `(mEqTrd ,P2eq ,(eqn '(pAdd P (pAdd (pAdd u1 u1) u4)) '(pAdd Rb (pMul (Tb0 (Tb1 u1)) (pAdd N (ms I)))) env1)))
 					(rt (app '(!! abp_mvRegsT e1) (sh 1 regs) mov))
 					(regsN `(iand ,(pth rt 'anl) (mEqTrd ,(pth rt 'anr) (mEqTrd (Lsyl Taddeq1 ,(sh 1 rsp)) ,(eqn `(pAdd ,Hx u8) '(pAdd L (pMul u8 (ms I))) env1)))))
-					(keepN (app '(!! abp_mvKeepSt e1 e2 e3 e4) (sh 1 keep) (sh 1 img) nCell (le 'u10000000 cellC env1)
+					(keepN (app '(!! abp_mvKeepSt e1 e2 e3 e4) (sh 1 keep) (sh 1 img) nCell (le 'elf_cells cellC env1)
 						(app '(!! abp_mvCellTop e1) (pth gC1 'anl) (pth gC1 'anr)) st))
-					# a window from 0x10008000 up kept by the store to the cell
+					# a window from elf_cells + 0x8000 up kept by the store to the cell
 					(keep2 (λ (b env k) (let ((g (gap lo b env)))
 						`(mEqTrd (Lsyl abp_mvSlA (opsSym ,(caddr g)))
 							(mEqTrd ,(app '(!! abp_mvCellKeep2 e1) (cadr g) (sh k st) (sh k gC1)) (Lsyl abp_mvSlA ,(caddr g)))))))
@@ -614,20 +616,20 @@
 				(exps 1 `(Lmpd ,(hyp 2 1) (eord (!! opsElim j (!! opsElim u (exp ,push-ne))) (!! opsElim i (!! opsElim c (exp ,pop-ne))))))))
 		# Progress of the ELF: the word at T, a stack slot of the second segment, is below the top
 		(theorem F abp_mvStkN ((F H G class))
-			#"pNat F -> pAdd (pAdd u10000000 u8000) F = H -> pNat G -> pAdd (pAdd H u8) G = pAdd u10000000 u10000 -> pNat H /\ (~ paLT H u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd H u8))"
+			#"pNat F -> pAdd (pAdd elf_cells u8000) F = H -> pNat G -> pAdd (pAdd H u8) G = pAdd elf_cells u10000 -> pNat H /\ (~ paLT H elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd H u8))"
 			(let* ((env0 `((F ,(hyp 4 0)) (G ,(hyp 4 2)))) (env (cons (by-def 'H `(pAdd ,lo F) `(opsSym ,(hyp 4 1)) env0) env0)))
-				(exps 3 `(iand ,(nat-of 'H env) (iand ,(nlt 'H 'u10000000 env)
+				(exps 3 `(iand ,(nat-of 'H env) (iand ,(nlt 'H 'elf_cells env)
 					(mpbid (noteqd (Lsyl word_ltCongL ,(hyp 4 3))) (sylc ordAddNot ,(nat-of '(pAdd H u8) env) ,(hyp 4 2))))))))
 		# A PUSH of a cell has a successor
 		(theorem F abp_mvKeepImg ((E W K M class)) #"abp_mvKeep E W K M -> elf_image M E = W" (with-dummies (i o p) 'anl))
-		(theorem F abp_mvKeepRd ((E W K M class)) #"abp_mvKeep E W K M -> mem_raw_readable M u10000000 u10000" (with-dummies (i o p) '(Lsyl anl (Lsyl anl anr))))
+		(theorem F abp_mvKeepRd ((E W K M class)) #"abp_mvKeep E W K M -> mem_raw_readable M elf_cells u10000" (with-dummies (i o p) '(Lsyl anl (Lsyl anl anr))))
 		# the second segment is readable by KEEP, for `on-data`; NB is that the code ends by there
 		(define (seg-rd nb keep) `(Read ,(in-seg-all nb) ,(app 'abp_mvKeepRd keep)))
 		# Each name of the arguments has a cell, a number below 0x1000, loading in K
 		(def F local abp_mvLoads ((A K class) (dummy i o p set)) wff
 			#"A. i A. o (pr i o e. A -> (pNat o /\ paLT o u1000) /\ E. p mem_raw_loadRel K (abp_cell o) u8 p)")
 		(theorem F abp_mvPushP ((E W K T class) (P S M X set) (bound qq ss mm y set))
-			#"pNat P -> abp_cPush W P -> abp_disp W P u2 y -> x_reg S cpu_rbx = u10000000 -> x_reg S cpu_rsp = pAdd T u8 -> (pNat T /\ (~ paLT T u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd T u8))) -> abp_mvKeep E W K M -> abp_mvCells K M -> (pNat E /\ ~ paLT u10000000 (pAdd u400000 E)) -> mem_raw_loadRel K (abp_cell y) u8 X -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"pNat P -> abp_cPush W P -> abp_disp W P u2 y -> x_reg S cpu_rbx = elf_cells -> x_reg S cpu_rsp = pAdd T u8 -> (pNat T /\ (~ paLT T elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd T u8))) -> abp_mvKeep E W K M -> abp_mvCells K M -> (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E)) -> mem_raw_loadRel K (abp_cell y) u8 X -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let* ((H (λ (i) (hyp 10 i)))
 					(sl (mp `(Lsyl (!! eal y) ,(H 7)) (pth (H 2) 'anr)))
 					(ld (app 'abp_mvLoadT sl (H 9))))
@@ -635,22 +637,22 @@
 					`(Load ,(in-cell (H 8) (H 2)) ,ld)))))
 		# A POP to a cell from the slot T has a successor
 		(theorem F abp_mvPopP ((E W K Y T class) (P S M X set) (bound qq ss mm set))
-			#"pNat P -> abp_cPop W P -> abp_disp W P u2 Y -> abp_base S T -> pNat T /\ ~ paLT T u10000000 -> abp_mvKeep E W K M -> (pNat E /\ ~ paLT u10000000 (pAdd u400000 E)) -> mem_raw_loadRel M T u8 X -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"pNat P -> abp_cPop W P -> abp_disp W P u2 Y -> abp_base S T -> pNat T /\ ~ paLT (pAdd elf_cells u10000) (pAdd T u8) -> abp_mvKeep E W K M -> (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E)) -> mem_raw_loadRel M T u8 X -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let ((H (λ (i) (hyp 8 i))))
 				(exps 7 (on-data '(!! abp_pPopAt qq ss mm) '() (H 0) (H 1) (H 2) (H 3) (seg-rd (H 6) (H 5))
 					`(Load ,(in-seg (H 6) (pth (H 4) 'anl) (pth (H 4) 'anr)) ,(H 7))))))
 		# A PUSH imm32 below the sign bit has a successor
 		(theorem F abp_mvPush32P ((E W K B T class) (P S M set) (bound qq ss mm set))
-			#"pNat P -> abp_kPush32 W P B -> paLT B u80000000 -> x_reg S cpu_rsp = pAdd T u8 -> (pNat T /\ (~ paLT T u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd T u8))) -> abp_mvKeep E W K M -> (pNat E /\ ~ paLT u10000000 (pAdd u400000 E)) -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"pNat P -> abp_kPush32 W P B -> paLT B u80000000 -> x_reg S cpu_rsp = pAdd T u8 -> (pNat T /\ (~ paLT T elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd T u8))) -> abp_mvKeep E W K M -> (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E)) -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let* ((H (λ (i) (hyp 7 i))) (kp (H 1))
 					(ltd `(mpbird (Lsyl word_ltCongL ,(pth kp 'anr 'anr)) ,(H 2))))
 				(exps 6 (on-data '(!! abp_pPush32At qq ss mm) '() (H 0) (pth kp 'anl) (pth kp 'anr 'anl) ltd (H 3) (H 4) (seg-rd (H 6) (H 5))))))
 		# A RET to the word at rsp has a successor
 		(theorem F abp_mvRetP ((E W H X class) (P S M set) (bound qq ss mm set))
-			#"abp_kRet W P -> mem_raw_loadRel M (x_reg S cpu_rsp) u8 X -> x_reg S cpu_rsp = H -> (pNat H /\ (~ paLT H u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd H u8))) -> (pNat E /\ ~ paLT u10000000 (pAdd u400000 E)) -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"abp_kRet W P -> mem_raw_loadRel M (x_reg S cpu_rsp) u8 X -> x_reg S cpu_rsp = H -> (pNat H /\ (~ paLT H elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd H u8))) -> (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E)) -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let ((nr `(mpbird (Lsyl bNatCong ,(hyp 5 2)) ,(pth (hyp 5 3) 'anl)))
-					(lo `(mpbird (noteqd (Lsyl word_ltCongL ,(hyp 5 2))) ,(pth (hyp 5 3) 'anr 'anl))))
-				(exps 4 (on-data '(!! abp_pRet qq ss mm) '() (hyp 5 0) `(Load ,(in-seg (hyp 5 4) nr lo) ,(hyp 5 1))))))
+					(hi `(mpbird (noteqd (Lsyl ordLtCongR (Lsyl Taddeq1 ,(hyp 5 2)))) ,(pth (hyp 5 3) 'anr 'anr))))
+				(exps 4 (on-data '(!! abp_pRet qq ss mm) '() (hyp 5 0) `(Load ,(in-seg (hyp 5 4) nr hi) ,(hyp 5 1))))))
 		# The argument of the position C + 1
 		(theorem F abp_mvArgY ((W Rb A N C class) (bound k y set))
 			#"abp_kArgs W Rb A N -> pNat C -> paLT C N -> E. y pr (ms C) y e. A"
@@ -681,7 +683,7 @@
 		(define pop-ex-bv '(qq ss mm x0 w1 y0 i1 kk hh e1 e2))
 		# A push of the moves has a successor
 		(theorem F abp_mvPushEx ((E W K R A N Rb L F G Z J U class) (P S M set) (bound qq ss mm x0 w1 y0 i1 set))
-			#"abp_mvCtx W Rb A N L F G R -> abp_mvS1 E W K R A N Rb L Z J (ms U) P S M -> pNat U -> (xSet W /\ (pNat E /\ ~ paLT u10000000 (pAdd u400000 E))) -> abp_mvLoads A K -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"abp_mvCtx W Rb A N L F G R -> abp_mvS1 E W K R A N Rb L Z J (ms U) P S M -> pNat U -> (xSet W /\ (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E))) -> abp_mvLoads A K -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let* ((H (λ (i) (hyp 5 i))) (c (H 0)) (s (H 1)) (nU (H 2)) (hx (H 3)) (hl (H 4))
 					(nRb (pth c 'anl 'anl 'anl)) (kA (pth c 'anl 'anl 'anr)) (rbxR (pth c 'anl 'anr 'anr))
 					(nF (pth c 'anr 'anl 'anl)) (eF (pth c 'anr 'anl 'anr)) (nG (pth c 'anr 'anr 'anl)) (eG (pth c 'anr 'anr 'anr))
@@ -707,10 +709,10 @@
 				(exps 4 (uses (app '(!! abp_mvPushK w1 y0) kA nJ nU eJU) '(y0) `(!! opsUseNat i1 (Lsyl pSuccNat ,(sh 1 nJ)) ,pp)))))
 		# A pop of the moves has a successor
 		(theorem F abp_mvPopEx ((E W K R A N Rb L F G Z I C class) (P S M set) (bound qq ss mm x0 w1 y0 i1 kk hh e1 e2 set))
-			#"abp_mvCtx W Rb A N L F G R -> abp_mvS2 E W K R A N Rb L Z I (ms C) P S M -> pNat C -> (xSet W /\ (pNat E /\ ~ paLT u10000000 (pAdd u400000 E))) -> abp_mvLoads A K -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"abp_mvCtx W Rb A N L F G R -> abp_mvS2 E W K R A N Rb L Z I (ms C) P S M -> pNat C -> (xSet W /\ (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E))) -> abp_mvLoads A K -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let* ((H (λ (i) (hyp 5 i))) (c (H 0)) (s (H 1)) (nC (H 2)) (hx (H 3)) (hl (H 4))
 					(nRb (pth c 'anl 'anl 'anl)) (kA (pth c 'anl 'anl 'anr)) (rbxR (pth c 'anl 'anr 'anr))
-					(nF (pth c 'anr 'anl 'anl)) (eF (pth c 'anr 'anl 'anr)) (nG (pth c 'anr 'anr 'anl))
+					(nF (pth c 'anr 'anl 'anl)) (eF (pth c 'anr 'anl 'anr)) (nG (pth c 'anr 'anr 'anl)) (eG (pth c 'anr 'anr 'anr))
 					(ltN (pth (app 'abp_mvArgsN kA) 'anr))
 					(nI (pth s 'anl 'anl 'anl)) (eIC (pth s 'anl 'anl 'anr 'anr)) (eP (pth s 'anl 'anr 'anl))
 					(regs (pth s 'anl 'anr 'anr 'anl)) (rsp (pth s 'anl 'anr 'anr 'anr)) (keep (pth s 'anr 'anl))
@@ -722,6 +724,8 @@
 					(nMsC (nat-of '(ms C) env0))
 					(gC `(iand ,nMsC (abp_leLt ,nMsC ,nI ,(eqn '(pAdd (ms C) I) 'N env0) ,ltN)))
 					(ltCN (lt 'C 'N env0))
+					(Hx '(pAdd L (pMul u8 I))) (g1 (gap lo Hx env0)) (g2 (gap `(pAdd ,Hx u8) '(pAdd (pAdd L (pMul u8 N)) G) env0))
+					(stk (app 'abp_mvStkN (cadr g1) (caddr g1) (cadr g2) `(mEqTrd ,(caddr g2) ,eG)))
 					(prJ (sh 1 'anr)) (prI `(mpbird (Lsyl abp_mvPrC ,(pth 'anr 'anr)) ,prJ))
 					(inst (app '(!! abp_mvLoadsAt i1 y0 x0) (sh 2 hl) prI))
 					(sl (app '(!! abp_mvSlotAt kk hh y0)(sh 2 slots) (sh 2 nC) (sh 2 nI) (sh 2 (eqn '(pAdd (ms C) I) 'N env0)) prJ (pth inst 'anl)))
@@ -730,11 +734,11 @@
 					(pp (uses (pth inst 'anr) '(x0)
 						(app '(!! abp_mvPopP qq ss mm) (sh 3 (nat-of 'P env0)) (sh 1 (pth kp 'anl)) (sh 1 `(iand ,(pth kp 'anr) ,(sh 2 gC)))
 							(sh 1 `(iand ,(app '(!! abp_mvRbx e1) (sh 2 regs) (sh 2 rbxR)) ,(sh 2 rsp)))
-							(sh 3 `(iand ,(nat-of '(pAdd L (pMul u8 I)) env0) ,(nlt '(pAdd L (pMul u8 I)) 'u10000000 env0))) (sh 3 keep) (sh 3 (pth hx 'anr)) ld))))
+							(sh 3 `(iand ,(pth stk 'anl) ,(pth stk 'anr 'anr))) (sh 3 keep) (sh 3 (pth hx 'anr)) ld))))
 				(exps 4 (uses (app '(!! abp_mvArgY w1 y0) kA nC ltCN) '(y0) `(!! opsUseNat i1 (Lsyl pSuccNat ,(sh 1 nC)) ,pp)))))
 		# Each state of the moves has a successor
 		(theorem F abp_mvArEx ((E W K R A N Rb L F G Z class) (P S M set) (bound qq ss mm x0 w1 y0 i1 kk hh e1 e2 j u i c set))
-			#"abp_mvCtx W Rb A N L F G R -> (xSet W /\ (pNat E /\ ~ paLT u10000000 (pAdd u400000 E))) -> abp_mvLoads A K -> abp_mvAr E W K R A N Rb L Z P S M -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"abp_mvCtx W Rb A N L F G R -> (xSet W /\ (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E))) -> abp_mvLoads A K -> abp_mvAr E W K R A N Rb L Z P S M -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let* ((H (λ (i) (sh 1 (hyp 4 i)))))
 				(exps 3 `(Lmpd ,(hyp 4 3) (eord
 					(!! opsElim j (!! opsElim u (exp ,(app `(!! abp_mvPushEx ,@push-ex-bv) (H 0) 'anrr 'anrl (H 1) (H 2)))))
@@ -768,7 +772,7 @@
 		(theorem F abp_mvKeepC ((E W K M M2 class)) #"M = M2 -> (abp_mvKeep E W K M <-> abp_mvKeep E W K M2)" (proof (by congr)))
 		(theorem F abp_mvDstC ((A N K M M2 I class)) #"M = M2 -> (abp_mvDst A N K M I <-> abp_mvDst A N K M2 I)" (proof (by congr)))
 		(theorem F abp_mvDstKeep ((A N K M M2 F X I class) (bound k h y e1 set))
-			#"pNat F -> mem_raw_storeRel M (pAdd (pAdd u10000000 u8000) F) u8 X M2 -> paLT N u1000 -> abp_mvDst A N K M I -> abp_mvDst A N K M2 I"
+			#"pNat F -> mem_raw_storeRel M (pAdd (pAdd elf_cells u8000) F) u8 X M2 -> paLT N u1000 -> abp_mvDst A N K M I -> abp_mvDst A N K M2 I"
 			(let* ((a1 (sh 3 'anr)) (nk (pth a1 'anl 'anl)) (nh (pth a1 'anl 'anr)) (heq (pth a1 'anr))
 					(nmk `(Lsyl pSuccNat ,nk))
 					(old (mp (pth (sh 4 (hyp 4 3)) '(!! eal k) '(!! eal h) '(!! eal y)) a1 (sh 2 'anr) (sh 1 'anr) 'anr)))
@@ -779,7 +783,7 @@
 		(def F local abp_mvJD ((E W K R A N Q H w P S M class)) wff
 			#"P = pAdd (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) (Tb1 u2) /\ ((abp_mvRegs R S /\ x_reg S cpu_rsp = H) /\ (abp_mvKeep E W K M /\ (abp_mvDst A N K M N /\ mem_raw_loadRel M H u8 w)))")
 		(theorem F abp_mvJC ((E W K R A N Q L F Z w D Fh H P S M P2 S2 M2 class) (bound x t r e1 e2 e3 e4 set))
-			#"abp_mvCtx W Q A N L F mz R -> abp_kPush32 W (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) w -> paLT w u80000000 -> D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb0 (Tb1 u1)) -> (pNat Fh /\ (pAdd (pAdd u10000000 u8000) Fh = H /\ pAdd H u8 = pAdd u10000000 u10000)) -> abp_mvS2 E W K R A N Q L Z N mz P S M -> cpu_ins W P S M P2 S2 M2 -> elf_image M2 E = W -> abp_mvJD E W K R A N Q H w P2 S2 M2 /\ (paLT Q P2 /\ paLT P2 (pAdd Q D))"
+			#"abp_mvCtx W Q A N L F mz R -> abp_kPush32 W (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) w -> paLT w u80000000 -> D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb0 (Tb1 u1)) -> (pNat Fh /\ (pAdd (pAdd elf_cells u8000) Fh = H /\ pAdd H u8 = pAdd elf_cells u10000)) -> abp_mvS2 E W K R A N Q L Z N mz P S M -> cpu_ins W P S M P2 S2 M2 -> elf_image M2 E = W -> abp_mvJD E W K R A N Q H w P2 S2 M2 /\ (paLT Q P2 /\ paLT P2 (pAdd Q D))"
 			(let* ((H_ (λ (i) (hyp 8 i))) (c (H_ 0)) (s (H_ 5)) (hh (H_ 4))
 					(nQ (pth c 'anl 'anl 'anl)) (kA (pth c 'anl 'anl 'anr)) (eG (pth c 'anr 'anr 'anr))
 					(nN (pth (app 'abp_mvArgsN kA) 'anl)) (ltN (pth (app 'abp_mvArgsN kA) 'anr))
@@ -822,7 +826,7 @@
 		(define ar-bv '(j u i c a1 x d1 t1 r1 y0 k h y d w1 e1 e2 e3 e4))
 		# A jump at Q: the moves, the push of w at H, rsp of R the top
 		(def F local abp_mvGJ ((W Q A N L F R w D Fh H class)) wff
-			#"abp_mvCtx W Q A N L F mz R /\ ((abp_kPush32 W (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) w /\ abp_kRet W (pAdd (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) (Tb1 u2))) /\ ((paLT w u80000000 /\ D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb0 (Tb1 u1))) /\ ((pNat Fh /\ (pAdd (pAdd u10000000 u8000) Fh = H /\ pAdd H u8 = pAdd u10000000 u10000)) /\ x_reg R cpu_rsp = pAdd u10000000 u10000)))")
+			#"abp_mvCtx W Q A N L F mz R /\ ((abp_kPush32 W (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) w /\ abp_kRet W (pAdd (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) (Tb1 u2))) /\ ((paLT w u80000000 /\ D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb0 (Tb1 u1))) /\ ((pNat Fh /\ (pAdd (pAdd elf_cells u8000) Fh = H /\ pAdd H u8 = pAdd elf_cells u10000)) /\ x_reg R cpu_rsp = pAdd elf_cells u10000)))")
 		(def F local abp_mvIJ ((E W K R A N Q L Z H w P S M class)) wff
 			#"(abp_mvAr E W K R A N Q L Z P S M \/ abp_mvS2 E W K R A N Q L Z N mz P S M) \/ abp_mvJD E W K R A N Q H w P S M")
 		(define (gj-parts g)
@@ -868,7 +872,7 @@
 		(define ex-bv '(qq ss mm b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12))
 		# The PUSH of the target of a jump has a successor
 		(theorem F abp_mvJEx ((E W K R A N Q L F Z w Fh H class) (P S M set) (bound qq ss mm set))
-			#"abp_mvCtx W Q A N L F mz R -> abp_kPush32 W (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) w -> paLT w u80000000 -> (pNat Fh /\ (pAdd (pAdd u10000000 u8000) Fh = H /\ pAdd H u8 = pAdd u10000000 u10000)) -> abp_mvS2 E W K R A N Q L Z N mz P S M -> (xSet W /\ (pNat E /\ ~ paLT u10000000 (pAdd u400000 E))) -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"abp_mvCtx W Q A N L F mz R -> abp_kPush32 W (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) w -> paLT w u80000000 -> (pNat Fh /\ (pAdd (pAdd elf_cells u8000) Fh = H /\ pAdd H u8 = pAdd elf_cells u10000)) -> abp_mvS2 E W K R A N Q L Z N mz P S M -> (xSet W /\ (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E))) -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let* ((H_ (λ (i) (hyp 6 i))) (c (H_ 0)) (s (H_ 4)) (hh (H_ 3))
 					(nQ (pth c 'anl 'anl 'anl)) (kA (pth c 'anl 'anl 'anr)) (eG (pth c 'anr 'anr 'anr))
 					(nN (pth (app 'abp_mvArgsN kA) 'anl))
@@ -885,7 +889,7 @@
 				(exps 5 (app '(!! abp_mvPush32P qq ss mm) (nat-of 'P env1) kp (H_ 2) rspH stk keep (pth (H_ 5) 'anr)))))
 		# The RET of a jump has a successor
 		(theorem F abp_mvJDEx ((E W K R A N Q Fh H w class) (P S M set) (bound qq ss mm set))
-			#"abp_kRet W (pAdd (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) (Tb1 u2)) -> abp_mvJD E W K R A N Q H w P S M -> (pNat Fh /\ (pAdd (pAdd u10000000 u8000) Fh = H /\ pAdd H u8 = pAdd u10000000 u10000)) -> (pNat E /\ ~ paLT u10000000 (pAdd u400000 E)) -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"abp_kRet W (pAdd (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) (Tb1 u2)) -> abp_mvJD E W K R A N Q H w P S M -> (pNat Fh /\ (pAdd (pAdd elf_cells u8000) Fh = H /\ pAdd H u8 = pAdd elf_cells u10000)) -> (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E)) -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let* ((jd (hyp 4 1)) (hh (hyp 4 2)) (rsp (pth jd 'anr 'anl 'anr)) (nFh (pth hh 'anl)) (eFh (pth hh 'anr 'anl))
 					(env0 `((Fh ,nFh))) (envH (cons (by-def 'H `(pAdd ,lo Fh) `(opsSym ,eFh) env0) env0))
 					(stk (app 'abp_mvStkN nFh eFh '(La1i pZeroNat) `(mEqTrd (Dadd02 ,(nat-of '(pAdd H u8) envH)) ,(pth hh 'anr 'anr)))))
@@ -893,7 +897,7 @@
 					`(mpbird (Lsyl abp_mvLdC ,rsp) ,(pth jd 'anr 'anr 'anr 'anr)) rsp stk (hyp 4 3)))))
 		# Each state of a jump has a successor
 		(theorem F abp_mvIJEx ((E W K R A N Q L F Z w D Fh H class) (P S M set) (bound qq ss mm b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 set))
-			#"abp_mvGJ W Q A N L F R w D Fh H -> (xSet W /\ (pNat E /\ ~ paLT u10000000 (pAdd u400000 E))) -> abp_mvLoads A K -> abp_mvIJ E W K R A N Q L Z H w P S M -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"abp_mvGJ W Q A N L F R w D Fh H -> (xSet W /\ (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E))) -> abp_mvLoads A K -> abp_mvIJ E W K R A N Q L Z H w P S M -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let* ((ps (gj-parts (hyp 4 0))) (g (λ (k d) (part ps k d)))
 					(hx (sh 2 (hyp 4 1))) (hl (sh 2 (hyp 4 2)))
 					(ca (app `(!! abp_mvArEx ,@ex-bv) (g 'c 2) hx hl 'anr))
@@ -924,7 +928,7 @@
 				(exps 2 `(Lmpd ,elf (!! eximd q (!! eximd r2 (!! eximd k2 (exp (iand anrl
 					(iand (mpbid (Lsyl abp_mvInsC ,img1) ,(pth 'anr 'anr 'anl)) (mEqTrd ,(pth 'anr 'anr 'anr) ,img1)))))))))))
 		(theorem F abp_mvKeepRefl ((K class) (bound i o set))
-			#"A. i A. o ((paLT i u10000000 \/ ~ paLT i (pAdd u10000000 u10000)) -> (bytes_at K i o <-> bytes_at K i o))"
+			#"A. i A. o ((paLT i elf_cells \/ ~ paLT i (pAdd elf_cells u10000)) -> (bytes_at K i o <-> bytes_at K i o))"
 			'(ax_mp tru (!! iald i (!! iald o (exp (La1i biid))))))
 		(define (pool k) (map (λ (i) (string->symbol (string-append "b" (number->string i 10)))) (iota 1 1 (+ k 1))))
 		(define cong-st '(!! exeqd p (!! exeqd s (!! exeqd m (aneq1d (Lsyl Teqeq1 (bi2i mSetEq)))))))
@@ -961,9 +965,9 @@
 						(!! iald u (exp (Lmpd ,el (!! eximd q2 (!! eximd r2 (!! eximd k2 (exp ,out))))))))))))
 				`(Lmpd (Lsyl (bi1i ,memb) ,reach) (!! eximd p (!! eximd s (!! eximd m (exp ,go)))))))
 		(define (bvs k) (map (λ (i) (string->symbol (string-append "b" (number->string i 10)))) (iota 1 1 (+ k 1))))
-		(theorem F abp_mvTopJ ((N D0 class)) #"pNat N -> pNat D0 -> pAdd (ms N) D0 = u1000 -> pAdd (pAdd (pAdd u10000000 u8000) (pMul u8 (ms D0))) (pMul u8 N) = pAdd u10000000 u10000"
-			(let ((env '((N (Lsyl anl anl)) (D0 (Lsyl anr anl))))) (exps 2 `(mEqTrd ,(eqn '(pAdd (pAdd (pAdd u10000000 u8000) (pMul u8 (ms D0))) (pMul u8 N)) '(pAdd (pAdd u10000000 u8000) (pMul u8 (pAdd (ms N) D0))) env)
-				(mEqTrd (Taddeq2d (Tmuleq2d anr)) ,(eqn '(pAdd (pAdd u10000000 u8000) (pMul u8 u1000)) '(pAdd u10000000 u10000) '()))))))
+		(theorem F abp_mvTopJ ((N D0 class)) #"pNat N -> pNat D0 -> pAdd (ms N) D0 = u1000 -> pAdd (pAdd (pAdd elf_cells u8000) (pMul u8 (ms D0))) (pMul u8 N) = pAdd elf_cells u10000"
+			(let ((env '((N (Lsyl anl anl)) (D0 (Lsyl anr anl))))) (exps 2 `(mEqTrd ,(eqn '(pAdd (pAdd (pAdd elf_cells u8000) (pMul u8 (ms D0))) (pMul u8 N)) '(pAdd (pAdd elf_cells u8000) (pMul u8 (pAdd (ms N) D0))) env)
+				(mEqTrd (Taddeq2d (Tmuleq2d anr)) ,(eqn '(pAdd (pAdd elf_cells u8000) (pMul u8 u1000)) '(pAdd elf_cells u10000) '()))))))
 		# S1 at the start: no push yet, the cells and the stack of K, given at depth 1 the registers R, image and memory
 		(define (s1-start nN regs img mem B0T env)
 			`(iand (iand (iand (La1i pZeroNat) (iand ,nN (Dadd01 ,nN)))
@@ -972,7 +976,7 @@
 					(iand (iand (!! iald b1 (exp (La1i mEqId))) (La1i mEqId))
 						(!! iald b1 (!! iald b2 (!! iald b3 ,(exps 4 `(sylc absurd (Lsyl ordZeroLeast ,(pth (sh 3 'anr) 'anl 'anl)) ,(pth (sh 3 'anr) 'anr 'anl))))))))))
 		(theorem F pub abp_runJump ((W A N B D E Q class) (r k z n v set) (bound i0 o0 p0 set))
-			#"pNat Q /\ abp_kArgs W Q A N -> abp_kPush32 W (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) B /\ abp_kRet W (pAdd (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) (Tb1 u2)) -> D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb0 (Tb1 u1)) -> paLT B u80000000 /\ ~ (paLT Q B /\ paLT B (pAdd Q D)) -> abp_ybMap A -> elf_image k E = W -> abp_regs r -> (mem_raw_readable k u10000000 u10000 /\ A. i0 A. o0 A. p0 (bytes_at k i0 o0 -> bytes_at k i0 p0 -> o0 = p0)) -> (xSet W /\ (pNat E /\ ~ paLT u10000000 (pAdd u400000 E))) -> A. i0 A. o0 (pr i0 o0 e. A -> (pNat o0 /\ paLT o0 u1000) /\ E. p0 mem_raw_loadRel k (abp_cell o0) u8 p0) -> z = pr (elf_state Q r k) mz -> foldVal z (abp_go E Q D) n v -> abp_mvGo E W Q D A r k B v"
+			#"pNat Q /\ abp_kArgs W Q A N -> abp_kPush32 W (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) B /\ abp_kRet W (pAdd (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) (Tb1 u2)) -> D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb0 (Tb1 u1)) -> paLT B u80000000 /\ ~ (paLT Q B /\ paLT B (pAdd Q D)) -> abp_ybMap A -> elf_image k E = W -> abp_regs r -> (mem_raw_readable k elf_cells u10000 /\ A. i0 A. o0 A. p0 (bytes_at k i0 o0 -> bytes_at k i0 p0 -> o0 = p0)) -> (xSet W /\ (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E))) -> A. i0 A. o0 (pr i0 o0 e. A -> (pNat o0 /\ paLT o0 u1000) /\ E. p0 mem_raw_loadRel k (abp_cell o0) u8 p0) -> z = pr (elf_state Q r k) mz -> foldVal z (abp_go E Q D) n v -> abp_mvGo E W Q D A r k B v"
 			(let* ((H (λ (i) (sh 1 (hyp 12 i)))) (kA (pth (H 0) 'anr)) (nQ (pth (H 0) 'anl)) (nN (pth (app 'abp_mvArgsN kA) 'anl))
 					(env `((Q ,nQ) (N ,nN) (d0 (Lsyl indNatCv anrl))))
 					(Ls `(pAdd ,lo (pMul u8 (ms d0)))) (B0 `(pAdd ,Ls (pMul u8 N)))
@@ -1011,7 +1015,7 @@
 								,(app '(!! abp_mvEndL k y v i k2 d) (sh 1 (H_ 1)) `(mpbid (Lsyl abp_mvDstC (opsSym ,M2M)) ,(sh 1 dst))))))))))
 		# The PUSH of the cell C at Q, to the slot H above the moves
 		(theorem F abp_mvI0 ((E W K R A N Q C L F Fh H P2 S2 M2 class) (bound a1 x d1 t1 r1 i e1 e2 e3 e4 k h y set))
-			#"pNat Q -> abp_kPush W Q C -> (pNat C /\ paLT C u1000) -> abp_mvCtx W (pAdd Q (Tb0 (Tb1 u1))) A N L F u8 R -> (pNat Fh /\ (pAdd (pAdd u10000000 u8000) Fh = H /\ pAdd H u8 = pAdd u10000000 u10000)) -> (pAdd L (pMul u8 N) = H /\ x_reg R cpu_rsp = pAdd u10000000 u10000) -> abp_mvKeep E W K K -> cpu_ins W Q R K P2 S2 M2 -> elf_image M2 E = W -> abp_mvS1 E W K R A N (pAdd Q (Tb0 (Tb1 u1))) L (abp_cell C) mz N P2 S2 M2"
+			#"pNat Q -> abp_kPush W Q C -> (pNat C /\ paLT C u1000) -> abp_mvCtx W (pAdd Q (Tb0 (Tb1 u1))) A N L F u8 R -> (pNat Fh /\ (pAdd (pAdd elf_cells u8000) Fh = H /\ pAdd H u8 = pAdd elf_cells u10000)) -> (pAdd L (pMul u8 N) = H /\ x_reg R cpu_rsp = pAdd elf_cells u10000) -> abp_mvKeep E W K K -> cpu_ins W Q R K P2 S2 M2 -> elf_image M2 E = W -> abp_mvS1 E W K R A N (pAdd Q (Tb0 (Tb1 u1))) L (abp_cell C) mz N P2 S2 M2"
 			(let* ((H_ (λ (i) (hyp 9 i))) (nQ (H_ 0)) (c (H_ 3)) (hh (H_ 4)) (nFh (pth hh 'anl)) (eFh (pth hh 'anr 'anl)) (eHT (pth hh 'anr 'anr))
 					(eLH (pth (H_ 5) 'anl)) (rspR (pth (H_ 5) 'anr))
 					(kA (pth c 'anl 'anl 'anr)) (rbxR (pth c 'anl 'anr 'anr)) (nN (pth (app 'abp_mvArgsN kA) 'anl))
@@ -1036,7 +1040,7 @@
 			#"P = P2 /\ (S = S2 /\ M = M2) -> (cpu_ins W P S M N T K2 <-> cpu_ins W P2 S2 M2 N T K2)" (proof (by congr)))
 		# A jumpInd at Q to the word X of the cell C: the moves at Q + 6, the slot H, rsp of R the top
 		(def F local abp_mvGI ((W Q A N L F R C X D Fh H K class)) wff
-			#"abp_mvCtx W (pAdd Q (Tb0 (Tb1 u1))) A N L F u8 R /\ ((pNat Q /\ (abp_kPush W Q C /\ abp_kRet W (pAdd (pAdd Q (Tb0 (Tb1 u1))) (pMul (Tb0 (Tb0 (Tb1 u1))) N)))) /\ ((D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb1 (Tb1 u1)) /\ ((pNat C /\ paLT C u1000) /\ mem_raw_loadRel K (abp_cell C) u8 X)) /\ ((pNat Fh /\ (pAdd (pAdd u10000000 u8000) Fh = H /\ pAdd H u8 = pAdd u10000000 u10000)) /\ (pAdd L (pMul u8 N) = H /\ x_reg R cpu_rsp = pAdd u10000000 u10000))))")
+			#"abp_mvCtx W (pAdd Q (Tb0 (Tb1 u1))) A N L F u8 R /\ ((pNat Q /\ (abp_kPush W Q C /\ abp_kRet W (pAdd (pAdd Q (Tb0 (Tb1 u1))) (pMul (Tb0 (Tb0 (Tb1 u1))) N)))) /\ ((D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb1 (Tb1 u1)) /\ ((pNat C /\ paLT C u1000) /\ mem_raw_loadRel K (abp_cell C) u8 X)) /\ ((pNat Fh /\ (pAdd (pAdd elf_cells u8000) Fh = H /\ pAdd H u8 = pAdd elf_cells u10000)) /\ (pAdd L (pMul u8 N) = H /\ x_reg R cpu_rsp = pAdd elf_cells u10000))))")
 		(def F local abp_mvII ((E W K R A N Q L C P S M class)) wff
 			#"(P = Q /\ (S = R /\ (M = K /\ abp_mvKeep E W K K))) \/ (abp_mvAr E W K R A N (pAdd Q (Tb0 (Tb1 u1))) L (abp_cell C) P S M \/ abp_mvS2 E W K R A N (pAdd Q (Tb0 (Tb1 u1))) L (abp_cell C) N mz P S M)")
 		(define (gi-parts g)
@@ -1089,16 +1093,16 @@
 				(exps 1 `(Lmpd ,(hyp 2 1) (eord (exp ,ca) (exp (Lmpd anr (eord (exp ,(app '(!! abp_mvArNe j u i c e1 e2 y0) (g 'c 2) 'anr)) (exp ,cc)))))))))
 		# The PUSH of the cell C of a jumpInd has a successor
 		(theorem F abp_mvStB ((E W C X H Q R K P S M class))
-			#"P = Q /\ (S = R /\ M = K) -> ((pNat P /\ (abp_kPush W P C /\ (x_reg S cpu_rbx = u10000000 /\ (x_reg S cpu_rsp = pAdd H u8 /\ (abp_mvKeep E W K M /\ mem_raw_loadRel M (abp_cell C) u8 X))))) <-> (pNat Q /\ (abp_kPush W Q C /\ (x_reg R cpu_rbx = u10000000 /\ (x_reg R cpu_rsp = pAdd H u8 /\ (abp_mvKeep E W K K /\ mem_raw_loadRel K (abp_cell C) u8 X))))))" (proof (by congr)))
+			#"P = Q /\ (S = R /\ M = K) -> ((pNat P /\ (abp_kPush W P C /\ (x_reg S cpu_rbx = elf_cells /\ (x_reg S cpu_rsp = pAdd H u8 /\ (abp_mvKeep E W K M /\ mem_raw_loadRel M (abp_cell C) u8 X))))) <-> (pNat Q /\ (abp_kPush W Q C /\ (x_reg R cpu_rbx = elf_cells /\ (x_reg R cpu_rsp = pAdd H u8 /\ (abp_mvKeep E W K K /\ mem_raw_loadRel K (abp_cell C) u8 X))))))" (proof (by congr)))
 		(theorem F abp_mvIStartEx ((E W C X H Q R K class) (P S M set) (bound qq ss mm set))
-			#"P = Q /\ (S = R /\ M = K) -> (pNat Q /\ (abp_kPush W Q C /\ (x_reg R cpu_rbx = u10000000 /\ (x_reg R cpu_rsp = pAdd H u8 /\ (abp_mvKeep E W K K /\ mem_raw_loadRel K (abp_cell C) u8 X))))) -> (pNat C /\ paLT C u1000) -> (pNat H /\ (~ paLT H u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd H u8))) -> (xSet W /\ (pNat E /\ ~ paLT u10000000 (pAdd u400000 E))) -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"P = Q /\ (S = R /\ M = K) -> (pNat Q /\ (abp_kPush W Q C /\ (x_reg R cpu_rbx = elf_cells /\ (x_reg R cpu_rsp = pAdd H u8 /\ (abp_mvKeep E W K K /\ mem_raw_loadRel K (abp_cell C) u8 X))))) -> (pNat C /\ paLT C u1000) -> (pNat H /\ (~ paLT H elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd H u8))) -> (xSet W /\ (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E))) -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let* ((H_ (λ (i) (hyp 5 i))) (b `(mpbird (Lsyl abp_mvStB ,(H_ 0)) ,(H_ 1)))
 					(kp (pth b 'anr 'anl)) (keep (pth b 'anr 'anr 'anr 'anr 'anl)) (nb (pth (H_ 4) 'anr)) (dy `(iand ,(pth kp 'anr) ,(H_ 2))))
 				(exps 4 (on-data '(!! abp_pPushAt qq ss mm) '() (pth b 'anl) (pth kp 'anl) dy (pth b 'anr 'anr 'anl) (pth b 'anr 'anr 'anr 'anl) (H_ 3)
 					(seg-rd nb keep) `(Load ,(in-cell nb dy) ,(pth b 'anr 'anr 'anr 'anr 'anr))))))
 		# The RET of a jumpInd to the word X of Z has a successor
 		(theorem F abp_mvIRetEx ((E W K R A N Rb L Z H X class) (P S M set) (bound qq ss mm set))
-			#"abp_kRet W (pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)) -> abp_kArgs W Rb A N -> (pNat Rb /\ (pAdd L (pMul u8 N) = H /\ mem_raw_loadRel K Z u8 X)) -> abp_mvS2 E W K R A N Rb L Z N mz P S M -> (pNat H /\ (~ paLT H u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd H u8))) -> (pNat E /\ ~ paLT u10000000 (pAdd u400000 E)) -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"abp_kRet W (pAdd Rb (pMul (Tb0 (Tb0 (Tb1 u1))) N)) -> abp_kArgs W Rb A N -> (pNat Rb /\ (pAdd L (pMul u8 N) = H /\ mem_raw_loadRel K Z u8 X)) -> abp_mvS2 E W K R A N Rb L Z N mz P S M -> (pNat H /\ (~ paLT H elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd H u8))) -> (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E)) -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let* ((H_ (λ (i) (hyp 6 i))) (g (H_ 2)) (s (H_ 3))
 					(nRb (pth g 'anl)) (eLH (pth g 'anr 'anl)) (ldz (pth g 'anr 'anr))
 					(nN (pth (app 'abp_mvArgsN (H_ 1)) 'anl))
@@ -1109,7 +1113,7 @@
 				(exps 5 (app '(!! abp_mvRetP qq ss mm) `(mpbird (Lsyl abp_mvKRetC ,eP) ,(H_ 0)) `(mpbird (Lsyl abp_mvLdC ,rsp) ,ldw) rsp (H_ 4) (H_ 5)))))
 		# Each state of a jumpInd has a successor
 		(theorem F abp_mvIIEx ((E W A N L F C X D Fh H Q R K class) (P S M set) (bound qq ss mm b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 set))
-			#"abp_mvGI W Q A N L F R C X D Fh H K -> (xSet W /\ (pNat E /\ ~ paLT u10000000 (pAdd u400000 E))) -> abp_mvLoads A K -> abp_mvII E W K R A N Q L C P S M -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
+			#"abp_mvGI W Q A N L F R C X D Fh H K -> (xSet W /\ (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E))) -> abp_mvLoads A K -> abp_mvII E W K R A N Q L C P S M -> E. qq E. ss E. mm cpu_ins W P S (elf_data M E) qq ss mm"
 			(let* ((ps (gi-parts (hyp 4 0))) (g (λ (k d) (part ps k d)))
 					(hx (λ (d) (sh d (hyp 4 1)))) (hl (λ (d) (sh d (hyp 4 2))))
 					(nFh (g 'nFh 1))
@@ -1132,12 +1136,12 @@
 					(c3 `(iand ,(eq 2) (iand ,(eq 1) ,(eq 0)))))
 				`(Lmpd (La1i (!! ax_6 p)) (!! eximd p (exp (Lmpd (La1i (!! ax_6 s)) (!! eximd s (exp (Lmpd (La1i (!! ax_6 m)) (!! eximd m (exp
 					(iand (mEqTrd ,(pth g 'anl) (Lsyl abp_mvStateC ,c3)) (mpbid (Lsyl abp_mvIIC ,c3) ,(pth g 'anr))))))))))))))
-		(theorem F abp_mvTopI ((N D0 class)) #"pNat N -> pNat D0 -> pAdd (ms N) D0 = u1000 -> pAdd (pAdd (pAdd (pAdd u10000000 u8000) (pMul u8 D0)) (pMul u8 N)) u8 = pAdd u10000000 u10000"
+		(theorem F abp_mvTopI ((N D0 class)) #"pNat N -> pNat D0 -> pAdd (ms N) D0 = u1000 -> pAdd (pAdd (pAdd (pAdd elf_cells u8000) (pMul u8 D0)) (pMul u8 N)) u8 = pAdd elf_cells u10000"
 			(let ((env '((N (Lsyl anl anl)) (D0 (Lsyl anr anl)))))
-				(exps 2 `(mEqTrd ,(eqn '(pAdd (pAdd (pAdd (pAdd u10000000 u8000) (pMul u8 D0)) (pMul u8 N)) u8) '(pAdd (pAdd u10000000 u8000) (pMul u8 (pAdd (ms N) D0))) env)
-					(mEqTrd (Taddeq2d (Tmuleq2d anr)) ,(eqn '(pAdd (pAdd u10000000 u8000) (pMul u8 u1000)) '(pAdd u10000000 u10000) '()))))))
+				(exps 2 `(mEqTrd ,(eqn '(pAdd (pAdd (pAdd (pAdd elf_cells u8000) (pMul u8 D0)) (pMul u8 N)) u8) '(pAdd (pAdd elf_cells u8000) (pMul u8 (pAdd (ms N) D0))) env)
+					(mEqTrd (Taddeq2d (Tmuleq2d anr)) ,(eqn '(pAdd (pAdd elf_cells u8000) (pMul u8 u1000)) '(pAdd elf_cells u10000) '()))))))
 		(theorem F pub abp_runJumpInd ((W A N C X D E Q class) (r k z n v set) (bound i0 o0 p0 set))
-			#"pNat Q /\ abp_kArgs W (pAdd Q (Tb0 (Tb1 u1))) A N -> abp_kPush W Q C /\ abp_kRet W (pAdd (pAdd Q (Tb0 (Tb1 u1))) (pMul (Tb0 (Tb0 (Tb1 u1))) N)) -> D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb1 (Tb1 u1)) -> ((pNat C /\ paLT C u1000) /\ mem_raw_loadRel k (abp_cell C) u8 X) /\ ~ (paLT Q X /\ paLT X (pAdd Q D)) -> abp_ybMap A -> elf_image k E = W -> abp_regs r -> (mem_raw_readable k u10000000 u10000 /\ A. i0 A. o0 A. p0 (bytes_at k i0 o0 -> bytes_at k i0 p0 -> o0 = p0)) -> (xSet W /\ (pNat E /\ ~ paLT u10000000 (pAdd u400000 E))) -> A. i0 A. o0 (pr i0 o0 e. A -> (pNat o0 /\ paLT o0 u1000) /\ E. p0 mem_raw_loadRel k (abp_cell o0) u8 p0) -> z = pr (elf_state Q r k) mz -> foldVal z (abp_go E Q D) n v -> abp_mvGo E W Q D A r k X v"
+			#"pNat Q /\ abp_kArgs W (pAdd Q (Tb0 (Tb1 u1))) A N -> abp_kPush W Q C /\ abp_kRet W (pAdd (pAdd Q (Tb0 (Tb1 u1))) (pMul (Tb0 (Tb0 (Tb1 u1))) N)) -> D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb1 (Tb1 u1)) -> ((pNat C /\ paLT C u1000) /\ mem_raw_loadRel k (abp_cell C) u8 X) /\ ~ (paLT Q X /\ paLT X (pAdd Q D)) -> abp_ybMap A -> elf_image k E = W -> abp_regs r -> (mem_raw_readable k elf_cells u10000 /\ A. i0 A. o0 A. p0 (bytes_at k i0 o0 -> bytes_at k i0 p0 -> o0 = p0)) -> (xSet W /\ (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E))) -> A. i0 A. o0 (pr i0 o0 e. A -> (pNat o0 /\ paLT o0 u1000) /\ E. p0 mem_raw_loadRel k (abp_cell o0) u8 p0) -> z = pr (elf_state Q r k) mz -> foldVal z (abp_go E Q D) n v -> abp_mvGo E W Q D A r k X v"
 			(let* ((H (λ (i) (sh 1 (hyp 12 i)))) (kA (pth (H 0) 'anr)) (nQ (pth (H 0) 'anl)) (nN (pth (app 'abp_mvArgsN kA) 'anl))
 					(nd0 '(Lsyl indNatCv anrl))
 					(env `((Q ,nQ) (N ,nN) (d0 ,nd0)))

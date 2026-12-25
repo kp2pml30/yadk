@@ -4,8 +4,8 @@ import "progmv.mm0";
 --| The ELF's memory `M` after stores to the second segment from `K`: the image `W` of `E` octets, the segment readable,
 --| 1 octet at an address at most, and outside the segment the octets of `K`
 def abp_mvKeep (E W K M: class) (.i .o .p: set): wff = $ elf_image M E = W /\
-  ((mem_raw_readable M u10000000 u10000 /\ A. i A. o A. p (bytes_at M i o -> bytes_at M i p -> o = p)) /\
-   A. i A. o ((paLT i u10000000 \/ ~ paLT i (pAdd u10000000 u10000)) -> (bytes_at M i o <-> bytes_at K i o))) $;
+  ((mem_raw_readable M elf_cells u10000 /\ A. i A. o A. p (bytes_at M i o -> bytes_at M i p -> o = p)) /\
+   A. i A. o ((paLT i elf_cells \/ ~ paLT i (pAdd elf_cells u10000)) -> (bytes_at M i o <-> bytes_at K i o))) $;
 --| After the moves: the registers `R`, the memory kept, and the cell of each position `k + 1` of `A` that of its name
 def abp_mvEnd (E W A R K S M: class) (.j .k .y .v: set): wff = $ A. j x_reg S j = x_reg R j /\ (abp_mvKeep E W K M /\
   A. k A. y A. v ((pNat k /\ pr (ms k) y e. A) -> (pNat y /\ paLT y u1000) -> mem_raw_loadRel K (abp_cell y) u8 v ->
@@ -21,8 +21,8 @@ theorem abp_runJump (W A N B D E Q: class) (r k z n v: set) {i0 o0 p0: set}:
     abp_kRet W (pAdd (pAdd Q (pMul (Tb0 (Tb0 (Tb1 u1))) N)) (Tb1 u2)) ->
     D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb0 (Tb1 u1)) -> paLT B u80000000 /\ ~ (paLT Q B /\ paLT B (pAdd Q D)) ->
     abp_ybMap A -> elf_image k E = W -> abp_regs r ->
-    (mem_raw_readable k u10000000 u10000 /\ A. i0 A. o0 A. p0 (bytes_at k i0 o0 -> bytes_at k i0 p0 -> o0 = p0)) ->
-    (xSet W /\ (pNat E /\ ~ paLT u10000000 (pAdd u400000 E))) ->
+    (mem_raw_readable k elf_cells u10000 /\ A. i0 A. o0 A. p0 (bytes_at k i0 o0 -> bytes_at k i0 p0 -> o0 = p0)) ->
+    (xSet W /\ (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E))) ->
     A. i0 A. o0 (pr i0 o0 e. A -> (pNat o0 /\ paLT o0 u1000) /\ E. p0 mem_raw_loadRel k (abp_cell o0) u8 p0) ->
     z = pr (elf_state Q r k) mz -> foldVal z (abp_go E Q D) n v -> abp_mvGo E W Q D A r k B v $;
 --| The run of the moves `A` of a jumpInd at `Q` to the word `X` of the cell `C`, from registers `r` and memory `k`, every
@@ -33,7 +33,7 @@ theorem abp_runJumpInd (W A N C X D E Q: class) (r k z n v: set) {i0 o0 p0: set}
     D = pAdd (pMul (Tb0 (Tb0 (Tb1 u1))) N) (Tb1 (Tb1 u1)) ->
     ((pNat C /\ paLT C u1000) /\ mem_raw_loadRel k (abp_cell C) u8 X) /\ ~ (paLT Q X /\ paLT X (pAdd Q D)) ->
     abp_ybMap A -> elf_image k E = W -> abp_regs r ->
-    (mem_raw_readable k u10000000 u10000 /\ A. i0 A. o0 A. p0 (bytes_at k i0 o0 -> bytes_at k i0 p0 -> o0 = p0)) ->
-    (xSet W /\ (pNat E /\ ~ paLT u10000000 (pAdd u400000 E))) ->
+    (mem_raw_readable k elf_cells u10000 /\ A. i0 A. o0 A. p0 (bytes_at k i0 o0 -> bytes_at k i0 p0 -> o0 = p0)) ->
+    (xSet W /\ (pNat E /\ ~ paLT elf_codeEnd (pAdd u400000 E))) ->
     A. i0 A. o0 (pr i0 o0 e. A -> (pNat o0 /\ paLT o0 u1000) /\ E. p0 mem_raw_loadRel k (abp_cell o0) u8 p0) ->
     z = pr (elf_state Q r k) mz -> foldVal z (abp_go E Q D) n v -> abp_mvGo E W Q D A r k X v $;

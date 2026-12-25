@@ -20,7 +20,7 @@ theorem abl_raw5 (V E A B C D O J L T I: class): $ (pNat I /\ (sx_isList abs_ins
   (abs_ob V (pAdd I mz) (natv A) /\ (abs_ob V (pAdd I u1) (natv B) /\ (abs_ob V (pAdd I u2) (natv C) /\ (abs_ob V (pAdd I (Tb1 u1)) (natv D) /\ abs_ob V (pAdd I u4) (natv O))))) /\
     (sx_isList abs_ins J /\ abl_text V E (ab_puts J L T) I (Tb1 u2)) $;
 --| The code is `V`, of `N` octets, the cells are there, `L` are labels and `T` octets
-def abl_set (N V L T K: class): wff = $ ((xSet V /\ elf_image K N = V) /\ (mem_raw_readable K u10000000 u10000 /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)))) /\
+def abl_set (N V L T K: class): wff = $ ((xSet V /\ elf_image K N = V) /\ (mem_raw_readable K elf_cells u10000 /\ (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)))) /\
   ((sx_isLabels L /\ abs_lb L) /\ sx_isList abs_byte T) $;
 --| Wherever the instructions `J` lie, with the octets `T` after them up to `E`, the process is sure to come from there to `X`
 def abl_does (N X V E L T J R K: class) (.i: set): wff = $ abl_set N V L T K /\ sx_isList abs_ins J ->

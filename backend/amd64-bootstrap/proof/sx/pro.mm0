@@ -2,6 +2,6 @@ import "oat.mm0";
 import "head.mm0";
 import "ocode.mm0";
 
---| The octets of an image open with the stack setup the model's entry expects: MOV ebx, 0x10000000 and MOV esp, 0x10010000
+--| The octets of an image open with the stack setup the model's entry expects: MOV ebx, elf_cells and MOV esp, elf_cells + 0x10000
 theorem abs_pro (S R: class): $ sx_isNat S -> sx_isList abs_byte R ->
   abp_kPro (sxd_bytes (ab_head (ab_quad S) R)) elf_entry $;

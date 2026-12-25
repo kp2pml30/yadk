@@ -6,6 +6,7 @@
 		(only (backend object proof tac) up at fst snd pth)
 		(only (model amd64 mem sem) bkM-nat bkM-mul bkM-add bkM-lt)
 		(only (bootstrap sx lib context) mp* tr)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (backend amd64-bootstrap proof prog) in-seg)
 		(prefix (only (backend amd64-bootstrap proof prog) F) backend/amd64-bootstrap/proof/prog:)
 		(prefix (only (backend amd64-baseline proof cellop) F) backend/amd64-baseline/proof/cellop:))
@@ -16,15 +17,15 @@
 		(import-unit F backend/amd64-baseline/proof/cellop:F)
 		(define same '(La1i mEqId))
 		(define (n k) `(La1i ,(bkM-nat k)))
-		(define (cell-nat y) `(sylc pAddNat ,(n #x10000000) (sylc pMulNat ,(n 8) ,y)))
+		(define (cell-nat y) `(sylc pAddNat ,(n elf-cells) (sylc pMulNat ,(n 8) ,y)))
 
 		(theorem F pub abl_cellIn ((Y class))
-			#"pNat Y /\ paLT Y u2000 -> ~ paLT (abp_cell Y) u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd (abp_cell Y) u8)"
-			`(iand (sylc ordAddNot ,(n #x10000000) (sylc pMulNat ,(n 8) anl))
+			#"pNat Y /\ paLT Y u2000 -> ~ paLT (abp_cell Y) elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd (abp_cell Y) u8)"
+			`(iand (sylc ordAddNot ,(n elf-cells) (sylc pMulNat ,(n 8) anl))
 				(mpbid (noteqd (Lsyl word_ltCongL (La1i (Taddeq2 ,(bkM-mul 8 #x2000))))) (abp_cellLt ,(n #x2000) anl anr))))
 		(theorem F pub abl_cellLow ((Y class)) #"pNat Y /\ paLT Y u2000 -> paLT (abp_cell Y) u80000000"
-			(let* ((nC (cell-nat 'anl)) (nE `(sylc pAddNat ,nC ,(n 8))) (nT `(sylc pAddNat ,(n #x10000000) ,(n #x10000))))
-				`(Lmpd (La1i ,(bkM-lt #x10010000 #x80000000)) (Lmpd (mpbid (Lsyl ordLtCongR (La1i ,(bkM-add #x10000000 #x10000)))
+			(let* ((nC (cell-nat 'anl)) (nE `(sylc pAddNat ,nC ,(n 8))) (nT `(sylc pAddNat ,(n elf-cells) ,(n #x10000))))
+				`(Lmpd (La1i ,(bkM-lt (+ elf-cells #x10000) #x80000000)) (Lmpd (mpbid (Lsyl ordLtCongR (La1i ,(bkM-add elf-cells #x10000)))
 						(abp_ltLe ,nC ,nE ,nT (mpbid (Lsyl word_ltCongL (Dadd02 ,nC)) (Lmpd (La1i ,(bkM-lt 0 8)) (sylc ordAddL (La1i pZeroNat) ,nC))) (Lsyl anr abl_cellIn)))
 					(Lsyl ordTrans ,nC)))))
 		(theorem F pub abl_cellApart ((X Y class))
@@ -43,7 +44,7 @@
 			(let ((nY (pth 'anl 'anl 'anl)) (nZ (pth 'anl 'anl 'anr)))
 				(mp* 'abp_loadKeep (cell-nat nY) (cell-nat nZ) `(Lsyl abl_cellApart (iand (iand ,nZ ,nY) ,(pth 'anl 'anr))) 'anr)))
 		(theorem F pub abl_cellPut ((N Y X class) (k set) (bound m set))
-			#"((pNat Y /\ paLT Y u2000) /\ x_word X) /\ (mem_raw_readable k u10000000 u10000 /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) -> E. m mem_raw_storeRel (elf_data k N) (abp_cell Y) u8 X m"
+			#"((pNat Y /\ paLT Y u2000) /\ x_word X) /\ (mem_raw_readable k elf_cells u10000 /\ (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N))) -> E. m mem_raw_storeRel (elf_data k N) (abp_cell Y) u8 X m"
 			(let* ((nC (cell-nat (pth 'anl 'anl 'anl))) (in `(Lsyl abl_cellIn ,(pth 'anl 'anl))))
 				`(Lmpd ,(mp* '(!! abp_winStore l) (pth 'anr 'anl) nC in `(Lsyl abp_wordBits ,(pth 'anl 'anr)))
-					(Lsyl (!! abl_dataStores ii l m) (iand ,(in-seg (pth 'anr 'anr) nC (fst in)) ,nC)))))))
+					(Lsyl (!! abl_dataStores ii l m) (iand ,(in-seg (pth 'anr 'anr) nC (snd in)) ,nC)))))))

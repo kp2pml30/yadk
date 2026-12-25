@@ -4,6 +4,7 @@
 		(core file)
 		(only (core mm1) with-dummies)
 		(bootstrap sx lib context)
+		(only (backend amd64-bootstrap proof layout) elf-code-end)
 		(backend amd64-bootstrap proof sx lits)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (backend amd64-bootstrap proof sx obl) F) backend/amd64-bootstrap/proof/sx/obl:)
@@ -146,9 +147,9 @@
 				`(exp (exp (exp ,(mp* (quote ordAddL) p186 `(La1i ,(nat 4194304)) lt3))))))
 		(define (p-wb b) `(sylc pAddNat (La1i ,(nat 4194304)) (sylc pAddNat (La1i ,(nat 186)) ,(pn (nat-len (bt b))))))
 		(theorem F local abs_lfNatW ((B class)) (s "sx_isList sxt_BBlock B -> pNat " (wb "B")) (p-wb (quote Lid)))
-		# a block's word is below 2^64, when the blocks fit in 2^28
+		# a block's word is below 2^64, when the blocks are fewer octets than `elf_codeEnd`
 		(theorem F local abs_lfBound ((B1 C H class) (bound d set))
-			(s "sx_isList sxt_BBlock B1 -> sx_isList sxt_BBlock C -> H e. sxt_BBlock -> paLT (natv (list_len (ab_blocks (list_append B1 (sx_Cons H C)) sx_noLabel))) u10000000 -> paLT " (wb "B1") " word_mod64")
+			(s "sx_isList sxt_BBlock B1 -> sx_isList sxt_BBlock C -> H e. sxt_BBlock -> paLT (natv (list_len (ab_blocks (list_append B1 (sx_Cons H C)) sx_noLabel))) elf_codeEnd -> paLT " (wb "B1") " word_mod64")
 			(lets ((b1T (h 1 4)) (cT (h 2 4)) (hT (h 3 4)) (bd (h 4 4))
 					(inv (bb-inv hT)) (a2T `(Lsyl anr (Lsyl anr ,inv)))
 					(ct `(sylc ab_codeTy ,a2T ,no-t))
@@ -158,10 +159,10 @@
 					(lt3 (mp* 'ordAddL pa `(La1i ,(nat 186)) lt2))
 					(p186 `(sylc pAddNat (La1i ,(nat 186)) ,pa))
 					(lt4 (mp* 'ordAddL p186 `(La1i ,(nat 4194304)) lt3))
-					(e1 `(sylc pAddEq ,refl (La1i ,(add 186 268435456))))
-					(e2 (tr e1 `(La1i ,(add 4194304 268435642))))
+					(e1 `(sylc pAddEq ,refl (La1i ,(add 186 elf-code-end))))
+					(e2 (tr e1 `(La1i ,(add 4194304 (+ 186 elf-code-end)))))
 					(lt5 `(mpbid (Lsyl ordLtCongR ,e2) ,lt4))
-					(top `(La1i ,(lt 272629946 18446744073709551616))))
+					(top `(La1i ,(lt (+ 4194490 elf-code-end) 18446744073709551616))))
 				`(exp (exp (exp ,(mp* 'ordTrans (p-wb b1T) lt5 top))))))
 		(theorem F local abs_lfWCg ((A B class)) (s "A = B -> (" (wb "A") " = " (wb "B") ")") '(:steps (by congr)))
 		# the word of a block, from a split of the program at it
@@ -195,7 +196,7 @@
 		(define (lv n p) (if (= n 0) p `(Lsyl ,(lv (- n 1) p) anl)))
 		# each block of the program has a word in the layout below 2^64
 		(theorem F local abs_lfL1 ((B class) (d set) (bound i v x y h d9 k h9 set))
-			#"sx_isList sxt_BBlock B -> paLT (natv (list_len (ab_blocks B sx_noLabel))) u10000000 -> pr i d e. sxd_prog B -> E. v (pr i v e. abs_Lof B /\ word_below word_mod64 v)"
+			#"sx_isList sxt_BBlock B -> paLT (natv (list_len (ab_blocks B sx_noLabel))) elf_codeEnd -> pr i d e. sxd_prog B -> E. v (pr i v e. abs_Lof B /\ word_below word_mod64 v)"
 			(lets ((bT (h 1 3)) (bnd (h 2 3)) (prd (h 3 3))
 					(pe (mp* '(!! abs_progEl h) bT prd))
 					(mem1 '(Lsyl anl anr))
@@ -261,7 +262,7 @@
 				`(exp (exp (exp (exp (exp (Lmpd ,pe1 (!! abs_lfExl h1 (exp ,b1))))))))))
 		# the layout of the blocks is one: each block has a word below 2^64, 1 word each, and the blocks of 1 word are the same
 		(theorem F pub abs_layout ((B class) (bound t b c d e w h1 h2 x1 y1 x2 y2 z k9 h9 c3 y3 a set))
-			(s "sx_isList sxt_BBlock B -> paLT (natv (list_len (ab_blocks B sx_noLabel))) u10000000 -> A. t " (pos-t "t") " -> yb_layout (sxd_prog B) (abs_Lof B)")
+			(s "sx_isList sxt_BBlock B -> paLT (natv (list_len (ab_blocks B sx_noLabel))) elf_codeEnd -> A. t " (pos-t "t") " -> yb_layout (sxd_prog B) (abs_Lof B)")
 			(lets ((bT (h 1 3)) (bnd (h 2 3)) (allp (h 3 3))
 					(c1 `(!! iald b (!! iald d ,(mp* '(!! abs_lfL1 b w h1 h2 x1 y1 x2 y2) bT bnd))))
 					(c2 `(!! iald b (!! iald c (!! iald d (La1i (!! abs_lofFun h1 h2 x1 y1))))))

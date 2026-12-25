@@ -35,7 +35,7 @@
 		(define then1 #"(p1 = pAdd q (Tb1 (Tb1 u1)) /\ (cpu_ins W q r k p1 s1 m1 /\ elf_image m1 N = W))")
 		(define then2 #"(p2 = pAdd q (Tb1 (Tb0 (Tb1 u1))) /\ (cpu_ins W p1 s1 m1 p2 s2 m2 /\ elf_image m2 N = W))")
 		(define pre #" -> abp_regs r -> abp_mem N k M -> ")
-		(define nb #"pNat N /\ ~ paLT u10000000 (pAdd u400000 N)")
+		(define nb #"pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)")
 		(define lds #" -> mem_raw_loadRel k (abp_cell Y) u8 x -> mem_raw_loadRel k (abp_cell V) u8 y -> pNat (a64_wrap (pAdd x mz)) -> mem_raw_readable M (a64_wrap (pAdd x mz)) u8 -> ")
 		(define goal #"w = pr a h -> ~ run_ub (elf_step N) a")
 		# the octets of the op from its hypothesis H

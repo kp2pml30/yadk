@@ -1,6 +1,6 @@
 # Instruction selection of the baseline backend, 1 op at a time, in 1 pass forward. A register is its number in the
 # encoding; names live in the 12 of `bl-order`, rax and rcx are scratch, rsp and r12 unused. Cell x is the word at
-# 0x10000000 + 8 x, by its absolute address
+# `ab-cells` + 8 x, by its absolute address
 
 (define-library (backend amd64-baseline select)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
@@ -94,7 +94,7 @@
 			(define-fn (bl-rm (o Nat) (r Nat) (b Nat) (is (List Ins))) (List Ins)
 				(ab-raw `(Cons ,(bl-rex r b) (Cons ,o (Cons ,(bl-modrm 64 r b) (Cons 0 Nil)))) is))
 			(define-fn (bl-rc (o Nat) (r Nat) (y Nat) (is (List Ins))) (List Ins)
-				(ab-raw `(Cons ,(bl-rex r 0) (Cons ,o (Cons ,(bl-modrm 0 r 4) (Cons #x25 Nil)))) `(Cons (iQuad ,(nat-add #x10000000 (nat-8 y))) ,is)))
+				(ab-raw `(Cons ,(bl-rex r 0) (Cons ,o (Cons ,(bl-modrm 0 r 4) (Cons #x25 Nil)))) `(Cons (iQuad ,(nat-add (ab-cells) (nat-8 y))) ,is)))
 			# the immediate I of 4 octets, sign-extended; G selects the operation
 			(define-fn (bl-ri (g Nat) (r Nat) (i Ins) (is (List Ins))) (List Ins)
 				(ab-raw `(Cons ,(bl-rex 0 r) (Cons #x81 (Cons ,(bl-modrm 192 g r) Nil))) `(Cons ,i ,is)))

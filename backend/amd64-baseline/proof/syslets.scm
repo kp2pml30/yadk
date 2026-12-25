@@ -51,7 +51,7 @@
 		(define waits "(abp_simTo (abl_rel (x_len V) V B L Ls) b0)")
 		(define (pre f aft)
 			(s "(((((abj_facts V B L Ls /\\ (sx_isNat X /\\ (sx_isBOp " f #" /\ sx_isBTerm J))) /\ b0 = yb_state m g (sxd_term (sx_bLet X " f #" J))) /\ (abl_fits B (sx_bLet X " f #" J) S D /\ abl_widths D g)) /\ "
-				#"((sx_isNat Q /\ sx_isSizes Z) /\ (natv Q = pAdd u400000 e /\ paLT (natv Q) u10000000))) /\ abl_arms Z (bl_sizes J " aft "))"))
+				#"((sx_isNat Q /\ sx_isSizes Z) /\ (natv Q = pAdd u400000 e /\ paLT (natv Q) elf_codeEnd))) /\ abl_arms Z (bl_sizes J " aft "))"))
 		# the parts of `pre`
 		(define facts '(anl anl anl anl anl))
 		(define types '(anl anl anl anl anr))

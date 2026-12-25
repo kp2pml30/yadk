@@ -86,6 +86,6 @@
 						(let ((zs (bl-all-sizes bs)))
 							(match (bl-lay zs 0 #x4000BA 'noLabel)
 								(('laid p ls)
-									(if (nat-lt p #x10000000)
+									(if (nat-lt p (ab-code-end))
 										`(Some ,(ab-head (ab-quad (nat-subb p #x400000 'False)) (bl-blocks bs zs ls #x4000BA)))
 										'None))))))))))

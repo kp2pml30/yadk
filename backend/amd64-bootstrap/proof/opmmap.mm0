@@ -11,7 +11,7 @@ def abp_mmEnd (N W M K X Y R K2: class) (.v .n: set): wff = $ ((abp_regs R /\ el
 theorem abp_elfMm (N W X Y: class) (q r k z n w a h mb y: set) {e c r2 k2 p1 s1 m1 p2 s2 m2 p3 s3 m3 p4 s4 m4 p5 s5 m5
   p6 s6 m6 p7 s7 m7 p8 s8 m8 p9 s9 m9 p10 s10 m10 p11 s11 m11 e12 p12 s12 m12: set}:
   $ pNat q /\ ((abp_kMmap W q X Y /\ ((pNat Y /\ paLT Y u1000) /\ (pNat X /\ paLT X u1000))) /\
-      ((xSet W /\ pNat y) /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)))) ->
+      ((xSet W /\ pNat y) /\ (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)))) ->
     ((abp_regs r /\ abp_mem N k mb) /\ abp_cellsEq k k) /\ mem_raw_loadRel k (abp_cell Y) u8 y ->
     elf_image k N = W -> z = pr (elf_state q r k) mz -> foldVal z (abp_go N q (Tb1 (Tb0 (Tb1 u4)))) n w -> w = pr a h ->
     ~ run_ub (elf_step N) a /\ abp_opElf N q (Tb1 (Tb0 (Tb1 u4))) mb a h e c

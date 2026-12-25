@@ -4,9 +4,13 @@
 (define-library (backend amd64-bootstrap select)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
 		(backend amd64-bootstrap ins))
-	(export sx-ab-select ab-op ab-branch ab-end)
+	(export sx-ab-select ab-code-end ab-op ab-branch ab-end)
 	(begin
 		(define-sx sx-ab-select (sx-ab-ins)
+			# elf_cells and elf_codeEnd of model/linux/elf
+			(define-fn (ab-cells) Nat #x200000)
+			(define-fn (ab-code-end) Nat #x80000000)
+
 			(define-fn (nat-8 (x Nat)) Nat (match x ('Z 0) (_ `(B0 (B0 (B0 ,x))))))
 			# octets O ending in a ModRM of [rbx + disp32], then the displacement of cell y
 			(define-fn (ab-cell (o (List Nat)) (y Nat) (is (List Ins))) (List Ins) `(Cons (iRaw ,o) (Cons (iQuad ,(nat-8 y)) ,is)))

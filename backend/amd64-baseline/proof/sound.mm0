@@ -6,7 +6,7 @@ import "starts.mm0";
 --| `B` has only histories that `B` has, on the machine of `linux/regs.mm0`. `h` is what the induction over the bodies gives
 theorem abl_lowSoundOf (C B O: class)
   (h: $ sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B) $):
-  $ (sx_isList sxt_BBlock B /\ bl_image B = sx_Some O) /\ (pNat C /\ ~ paLT C u10000000) ->
+  $ (sx_isList sxt_BBlock B /\ bl_image B = sx_Some O) /\ (pNat C /\ ~ paLT C elf_codeEnd) ->
     refines (elf_regTraces (sxd_bytes O)) (yb_lowTraces C (sxd_prog B)) $;
 theorem abl_soundOf (B O: class) {b o: set}
   (h: $ sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B) $):
@@ -15,6 +15,6 @@ theorem abl_soundOf (B O: class) {b o: set}
 --| The process of the image of `B` comes to its end if `B` does with every layout that keeps the promise
 theorem abl_haltsOf (C B O H: class) {l: set} (nil: $ mz e. H $)
   (h: $ sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B) $):
-  $ ((sx_isList sxt_BBlock B /\ bl_image B = sx_Some O) /\ (pNat C /\ ~ paLT C u10000000)) /\
+  $ ((sx_isList sxt_BBlock B /\ bl_image B = sx_Some O) /\ (pNat C /\ ~ paLT C elf_codeEnd)) /\
       A. l (yb_layout (sxd_prog B) l /\ yb_low C l -> yl_halts (yb_start (sxd_prog B)) (yb_step (sxd_prog B) l) H) ->
     yl_halts (elf_start (sxd_bytes O)) (elf_regStep (x_len (sxd_bytes O))) H $;

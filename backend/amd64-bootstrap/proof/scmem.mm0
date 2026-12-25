@@ -6,9 +6,9 @@ theorem abp_scOut (N K M A L: class) {i: set}: $ mem_raw_readable M A L -> abp_m
 theorem abp_scKeep (N K M A L W: class) (o: set) {i: set}: $ mem_raw_readable M A L -> abp_mem N K M -> abp_frame N i ->
   (bytes_at (seq_write K A W L) i o <-> bytes_at K i o) $;
 --| A window in the second segment, the segment, a cell and the image are in the frame
-theorem abp_scWin2 (N B J: class) {i j: set}: $ pNat B -> pNat J -> ~ paLT B u10000000 ->
-  ~ paLT (pAdd u10000000 u10000) (pAdd B J) -> A. i A. j (word_below J i -> pAdd B i = j -> abp_frame N j) $;
-theorem abp_scSeg (N: class) {i j: set}: $ A. i A. j (word_below u10000 i -> pAdd u10000000 i = j -> abp_frame N j) $;
+theorem abp_scWin2 (N B J: class) {i j: set}: $ pNat B -> pNat J -> ~ paLT B elf_cells ->
+  ~ paLT (pAdd elf_cells u10000) (pAdd B J) -> A. i A. j (word_below J i -> pAdd B i = j -> abp_frame N j) $;
+theorem abp_scSeg (N: class) {i j: set}: $ A. i A. j (word_below u10000 i -> pAdd elf_cells i = j -> abp_frame N j) $;
 theorem abp_scCellW (N Y: class) {i j: set}: $ pNat Y -> paLT Y u1000 ->
   A. i A. j (word_below u8 i -> pAdd (abp_cell Y) i = j -> abp_frame N j) $;
 theorem abp_scImgW (N: class) {i j: set}: $ A. i A. j (word_below N i -> pAdd u400000 i = j -> abp_frame N j) $;

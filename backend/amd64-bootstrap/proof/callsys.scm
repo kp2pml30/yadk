@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (model amd64 mem sem) bkM-nat bkM-add bkM-lt bkM-ne bkM-mul)
 		(prefix (only (backend amd64-bootstrap proof scmem) F) backend/amd64-bootstrap/proof/scmem:)
 		(prefix (only (backend amd64-bootstrap proof sys) F) backend/amd64-bootstrap/proof/sys:)
@@ -68,22 +69,22 @@
 					(err `(iand (Lsyl anl anr) (!! opsUse e (Lsyl anr anr) (mpbird (Lsyl ordLtCongR (La1i abp_scP64)) ,lt3)))))
 				(with-dummies (ee e2 e3) `(exp @ exp @ iand (Lsyl anl anll) @ Lmpd anr @ eord (exp ,cnt) (exp ,err)))))
 		(theorem F abp_scWrC ((K K2 K3 class))
-			#"K2 = K3 -> ((mem_raw_readable K2 u10000000 u10000 /\ abp_cellsEq K K2) <-> (mem_raw_readable K3 u10000000 u10000 /\ abp_cellsEq K K3))"
+			#"K2 = K3 -> ((mem_raw_readable K2 elf_cells u10000 /\ abp_cellsEq K K2) <-> (mem_raw_readable K3 elf_cells u10000 /\ abp_cellsEq K K3))"
 			(proof (by congr)))
 		# a write that the bottom could do keeps the second segment and the cells
 		(theorem F abp_scWrite ((N K M B L B2 L2 W K2 class))
-			#"(K2 = seq_write K B2 W L2 /\ (B2 = B /\ L2 = L)) -> mem_raw_readable M B L -> abp_mem N K M -> mem_raw_readable K2 u10000000 u10000 /\ abp_cellsEq K K2"
+			#"(K2 = seq_write K B2 W L2 /\ (B2 = B /\ L2 = L)) -> mem_raw_readable M B L -> abp_mem N K M -> mem_raw_readable K2 elf_cells u10000 /\ abp_cellsEq K K2"
 			(let* ((eqs (up 2)) (rd (at 2 1)) (mem (at 2 2))
 					(e3 `(mEqTrd (Lsyl anl ,eqs) ,(cg 'congr_seq_write same `(Lsyl anl (Lsyl anr ,eqs)) same `(Lsyl anr (Lsyl anr ,eqs)))))
 					(hw '(Lsyl (!! eal j) @ Lsyl (!! eal i) @ La1i (!! abp_scSeg i j)))
-					(rd3 `(mpbird (Lsyl xSeqC (!! abp_scSliceG i j ,rd ,mem ,(nat #x10000000) ,hw)) (Lsyl anl (Lsyl anl ,mem)))))
+					(rd3 `(mpbird (Lsyl xSeqC (!! abp_scSliceG i j ,rd ,mem ,(nat elf-cells) ,hw)) (Lsyl anl (Lsyl anl ,mem)))))
 				(with-dummies (d1 d2 d3)
 					`(exp @ exp @ mpbird (Lsyl abp_scWrC ,e3) (iand ,rd3 (sylc abp_scCells ,rd ,mem))))))
-		(theorem F abp_scRdC ((K K2 class)) #"K = K2 -> (mem_raw_readable K u10000000 u10000 <-> mem_raw_readable K2 u10000000 u10000)"
+		(theorem F abp_scRdC ((K K2 class)) #"K = K2 -> (mem_raw_readable K elf_cells u10000 <-> mem_raw_readable K2 elf_cells u10000)"
 			(proof (by congr)))
 		(theorem F abp_scCeC ((K0 K K2 class)) #"K = K2 -> (abp_cellsEq K0 K <-> abp_cellsEq K0 K2)" (proof (by congr)))
 		(theorem F pub abp_scAfter ((N W M K0 F B L C S K2 E class))
-			#"abp_scCall N W M K0 F B L C S K2 E -> (C = mz \/ C = u1) -> mem_raw_readable M B L -> yb_bits (pMul u8 u8) L -> (abp_regs S /\ elf_image K2 N = W) /\ ((mem_raw_readable K2 u10000000 u10000 /\ abp_cellsEq K0 K2) /\ (yb_bits (pMul u8 u8) (x_reg S x_rax) /\ ~ E = mz))"
+			#"abp_scCall N W M K0 F B L C S K2 E -> (C = mz \/ C = u1) -> mem_raw_readable M B L -> yb_bits (pMul u8 u8) L -> (abp_regs S /\ elf_image K2 N = W) /\ ((mem_raw_readable K2 elf_cells u10000 /\ abp_cellsEq K0 K2) /\ (yb_bits (pMul u8 u8) (x_reg S x_rax) /\ ~ E = mz))"
 			(let* (
 					# in the context of the case, ((((At /\ (Sys /\ Img)) /\ C) /\ readable) /\ bits) /\ C = ..
 					(y (λ (p) `(Lsyl ,p anl)))

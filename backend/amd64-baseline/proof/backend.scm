@@ -27,7 +27,7 @@
 		(theorem F abl_lowBackendIs ((C B class) (bound p x set)) "yb_lowBackend C B <-> A. p A. x (pr p x e. B -> refines (elf_regTraces x) (yb_lowTraces C p))" 'biid)
 		(theorem F pub abl_lowBackendOf ((C class) (bound b o set)
 				(h #"sx_isList sxt_BBlock b /\ bl_image b = sx_Some o -> abl_bodiesOk (sxd_bytes o) b (abg_Lof b) (abg_labels b)"))
-			#"pNat C /\ ~ paLT C u10000000 -> yb_lowBackend C abl_B"
+			#"pNat C /\ ~ paLT C elf_codeEnd -> yb_lowBackend C abl_B"
 			`(Lsyl (bi2i (!! abl_lowBackendIs p x)) (!! iald p (!! ialda x ,(of-pair `(mpbird (Lsyl abl_refinesCg ,eqs) (Lsyl (abl_lowSoundOf h) (iand ,(pth 'anl 'anl) anr))))))))
 		(theorem F abl_startCg ((X Y class) (bound s set)) "X = Y -> (E. s s ec. elf_start X <-> E. s s ec. elf_start Y)" '(:steps (by congr)))
 		(theorem F pub abl_everyStarts ((bound p x s set)) "A. p A. x (pr p x e. abl_B -> E. s s ec. elf_start x)"

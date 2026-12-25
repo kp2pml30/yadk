@@ -1,6 +1,6 @@
 # A program of the bottom subset to the octets of an ELF. The blocks lie in their order from 0x4000BA on, after 10 octets
-# that set rbx and rsp; 1 pass gives the address of every block, a second one the code. A second segment, all 0 at the
-# start, holds 4096 cells and above them a stack of 4096 words, so names are below 4096
+# that set rbx and rsp; 1 pass gives the address of every block, a second one the code. The segment of the cells, all 0 at
+# the start and below the code, holds 4096 cells and above them a stack of 4096 words, so names are below 4096
 
 (define-library (backend amd64-bootstrap image)
 	(import (owl toplevel) (bootstrap sx lang sx) (bootstrap sx lang nat) (bootstrap sx-compiler src base) (model yair bottom syntax)
@@ -50,12 +50,12 @@
 				`(Cons #x7F (Cons #x45 (Cons #x4C (Cons #x46 (Cons 2 (Cons 1 (Cons 1 (Cons 0 ,(ab-8 0
 					`(Cons 2 (Cons 0 (Cons 62 (Cons 0 ,(ab-4 1 (ab-q8 '(quad #xB0 0 64 0) (ab-8 64 (ab-8 0 (ab-4 0
 					`(Cons 64 (Cons 0 (Cons 56 (Cons 0 (Cons 2 (Cons 0 (Cons 0 (Cons 0 (Cons 0 (Cons 0 (Cons 0 (Cons 0
-					,(ab-segment 5 '(quad 0 0 64 0) n n
-					(ab-segment 6 '(quad 0 0 0 16) '(quad 0 0 0 0) '(quad 0 0 1 0)
-					# MOV ebx, 0x10000000; MOV esp, 0x10010000
-					`(Cons #xBB (Cons 0 (Cons 0 (Cons 0 (Cons 16 (Cons #xBC (Cons 0 (Cons 0 (Cons 1 (Cons 16 ,r)))))))))))))))))))))))))))))))))))))))))))
+					,(ab-segment 6 (ab-quad (ab-cells)) '(quad 0 0 0 0) '(quad 0 0 1 0)
+					(ab-segment 5 '(quad 0 0 64 0) n n
+					# MOV ebx, the cells; MOV esp, their end
+					`(Cons #xBB ,(ab-quad-put (ab-quad (ab-cells)) `(Cons #xBC ,(ab-quad-put (ab-quad (nat-add (ab-cells) #x10000)) r)))))))))))))))))))))))))))))))))))))
 			# -- What the layout needs: every name below 4096, the positions of arguments too, so the cells take at most 4096 words
-			# of the second segment. An op has at most 1 word on the stack; a jump pushes its arguments, then its target once
+			# of their segment. An op has at most 1 word on the stack; a jump pushes its arguments, then its target once
 			# they are popped, an indirect one its target below them, so at most 4096 words. A block is 1 of the N, a constant
 			# fits 64 bits. A width is 1 to 64 and that of the model: of the operands for the ops that name it, which a block knows
 			# from its parameters at 1, 2, .. and its lets; a load or a store is of 1 or 8 octets
@@ -113,11 +113,11 @@
 			# the program starts at block 0, which has no parameters
 			(define-fn (ab-start (bs (List BBlock))) Bool
 				(match bs ('Nil 'False) (('Cons ('bBlock y _) _) (match y ('Nil 'True) (('Cons _ _) 'False)))))
-			# `None`: a program with no start, that does not fit the layout, or whose code would reach the second segment
+			# `None`: a program with no start, that does not fit the layout, or whose code would reach `ab-code-end`
 			(define-fn (ab-image (bs (List BBlock))) (Option (List Nat))
 				(match (bool-and (ab-start bs) (ab-fits-all bs (list-len bs)))
 					('False 'None)
 					('True
 						(match (ab-lay bs 0 #x4000BA 'noLabel)
 							(('laid p ls)
-								(if (nat-lt p #x10000000) `(Some ,(ab-head (ab-quad (nat-subb p #x400000 'False)) (ab-blocks bs ls))) 'None)))))))))
+								(if (nat-lt p (ab-code-end)) `(Some ,(ab-head (ab-quad (nat-subb p #x400000 'False)) (ab-blocks bs ls))) 'None)))))))))
