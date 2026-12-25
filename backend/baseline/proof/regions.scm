@@ -1,4 +1,4 @@
-# Proofs about regions of the arena: lists of spans whose ends are offsets from A, or C, O and End, the start of the log and the ends of the output
+# Proofs about regions of the arena: lists of spans whose ends are offsets from A, or B, C, O and End, the starts of the open branches and the log and the ends of the output
 #
 # All proofs are from a proof of `bls_order A B C O S`, so an end is compared by its offset, or by the order of the parts behind the struct
 (define-library (backend baseline proof regions)
@@ -12,25 +12,25 @@
 	(begin
 		(define str string-append)
 		(define arena (offset "blc_size_arena"))
-		# an end is the name of a field, `arena`, or one of C, O and End
+		# an end is the name of a field, `arena`, or one of B, C, O and End
 		(define (at-end e) (cond ((symbol? e) e) ((number? e) e) ((equal? e "arena") arena) (else (field e))))
 		(define (end-text e)
 			(cond ((eq? e 'End) "(pAdd A S)") ((symbol? e) (symbol->string e)) ((equal? e "arena") "(pAdd A blc_size_arena)") (else (str "(pAdd A blf_" (mm0-name e) ")"))))
 		(define (region-text spans)
 			(foldr (λ (s r) (let ((t (str "(blm_span " (end-text (car s)) " " (end-text (cadr s)) ")"))) (if r (str "(blm_and " t " " r ")") t))) #false spans))
-		(define ranks '((C . 1) (O . 2) (End . 3)))
+		(define ranks '((B . 1) (C . 2) (O . 3) (End . 4)))
 		(define (rank e) (let ((r (assq (at-end e) ranks))) (if r (cdr r) 0)))
 		(define (before? a b) (let ((x (at-end a)) (y (at-end b))) (if (and (number? x) (number? y)) (<= x y) (<= (rank a) (rank b)))))
 
 		# from the order P: that an end is a number, and that A is not above B
-		(define (nat-of p e) (let ((x (at-end e))) (if (number? x) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA ,p) (La1i ,(bkM-nat x)))) `(Lsyl ,(cdr (assq x '((C . bls_natC) (O . bls_natO) (End . bls_natEnd)))) ,p))))
+		(define (nat-of p e) (let ((x (at-end e))) (if (number? x) `(Lsyl blr_fieldNat (iand (Lsyl bls_natA ,p) (La1i ,(bkM-nat x)))) `(Lsyl ,(cdr (assq x '((B . bls_natB) (C . bls_natC)(O . bls_natO) (End . bls_natEnd)))) ,p))))
 		(define (order p a b)
 			(let ((x (at-end a)) (y (at-end b)))
 				(cond
 					((and (number? x) (number? y)) `(Lsyl blm_addLe (iand (iand (iand (Lsyl bls_natA ,p) (La1i ,(bkM-nat x))) (La1i ,(bkM-nat y))) (La1i ,(le x y)))))
 					((number? x) `(Lsyl ,(cdr (assq y '((C . bls_upC) (O . bls_upO) (End . bls_upEnd)))) (iand ,p (La1i (iani ,(bkM-nat x) ,(le x arena))))))
 					((eq? x y) `(Lsyl ordIrrefl ,(nat-of p a)))
-					(else `(Lsyl ,(cdr (assoc (cons x y) '(((C . O) . bls_upLog) ((C . End) . bls_upAll) ((O . End) . bls_upOut)))) ,p)))))
+					(else `(Lsyl ,(cdr (assoc (cons x y) '(((B . C) . bls_upB) ((C . O) . bls_upLog) ((C . End) . bls_upAll) ((O . End) . bls_upOut)))) ,p)))))
 		(define (nats p s) `(iand ,(nat-of p (car s)) ,(nat-of p (cadr s))))
 		(define (all-in lemma ps) (foldr (λ (p r) (if r `(Lsyl ,lemma (iand ,p ,r)) p)) #false ps))
 		(define (pick i n) (if (= i 0) (if (= n 1) (λ (p) p) (λ (p) `(Lsyl blm_underLeft ,p))) (let ((in (pick (- i 1) (- n 1)))) (λ (p) `(Lsyl blm_underRight ,(in p))))))
