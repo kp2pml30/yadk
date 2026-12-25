@@ -10,7 +10,7 @@
 		(only (frontend lisp source once) grows)
 		(only (frontend lisp source fine) add-theorem add-lifted show)
 		(prefix (only (frontend lisp source free-looks) F) frontend/lisp/source/free-looks:))
-	(export F tidy add-tidy)
+	(export F tidy add-tidy add-induction)
 	(begin
 		(define F (unit "frontend/lisp/source/free-tidy"))
 		(import-unit F frontend/lisp/source/free-looks:F)
@@ -244,7 +244,8 @@
 					(u (def! u (name "s") '((dummy t set)) 'class (str "{t | " n " t}")))
 					(u (add-theorem u (name "C") '((T S class)) (str "T = S -> (" n " T <-> " n " S)") '(:steps (by congr))))
 					(u (add-theorem u (name "Same") (list (append ns (append own '(set)))) (str are " -> (("(body to-own) ") <-> (" (body id) "))") '(:steps (by congr))))
-					(u (add-theorem u (name "FormSame") (list (append ns (append own '(set)))) (str are " -> "(show form) " = " (show (to-own form))) (if (pair? form) '(:steps (by congr)) (sym 'Lid))))
+					(u (add-theorem u (name "FormSame") (list (append ns (append own '(set)))) (str are " -> "(show form) " = " (show (to-own form))) 
+								(if (pair? form) '(:steps (by congr)) (sym (let loop ((l ns) (p 'Lid)) (cond ((null? (cdr l)) p) ((eq? (car l) form) (fst p)) (else (loop (cdr l) (snd p)))))))))
 					(u (add-theorem u (name "At") '((T class)) (str "T e. " n "s -> " n " T") `(!! sx_abE t v ,(name "C"))))
 					(u (add-theorem u (name "In") '((y set)) (str n " y -> y ec. " n "s") `(bi2i (ax_mp mEqId (!! indBeta t ,(name "C"))))))
 					(facts (let loop ((l (iota 1 1 (+ count 1)))) (if (null? (cdr l)) (at count (car l)) `(iand ,(at count (car l)) ,(loop (cdr l))))))
