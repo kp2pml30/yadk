@@ -244,6 +244,7 @@ else
 	bash backend/baseline/tests/parts.sh "$lisp" 1000
 	echo "pending: large inputs (BASELINE_LARGE=1)"
 fi
+bash frontend/lisp/reader/tests/check.sh "$lisp" 20
 # lispc.sh and what it runs: the quick set of the compiled Lisp, all of it with LISP_ALL=1
 quick=--quick
 [[ -z ${LISP_ALL:-} ]] || quick=

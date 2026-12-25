@@ -1,0 +1,161 @@
+# The input, the output, and all that the reader keeps: in the arena, which every block has as its parameter R
+(dialect int)
+(dialect mem_raw)
+(dialect code_ptr)
+(dialect linux_amd64)
+
+# -- The input: a head with the blocks of the runtime behind it, then the text. The output: a head without `octets`, then records of rank 2.
+# The format of both is that of backend/baseline
+
+# OCTETS is how long the blocks of the runtime are, which are records of rank 1
+(struct head version blocks rank to octets (none 24))
+(struct put op n e a b c d v)
+(struct one it)
+
+# -- What the text becomes: a node for each datum
+
+# VALUE is the number of a symbol, the word of an integer, the octets of a string, or the first node of a list. PLACE is where it starts in the
+# text. NEXT is the next node of its list, 0 for the last one; while a list is open it is the list around it
+(struct node kind value next place)
+(define is-symbol 0)
+(define is-number 1)
+(define is-string 2)
+(define is-list 3)
+# a list whose last node is what stands behind the dot, and is no list
+(define is-dotted 4)
+(define is-octets 5)
+# only open ones: the whole text; a list whose dot waits for its datum; a ' that waits, a list with the symbol `quote` in it
+(define is-text 6)
+(define is-tail 7)
+(define is-mark 8)
+
+# -- Symbols, by their numbers. Those of words.myair come first
+
+# where it is bound: LEVEL is how many environments are around that one, 0 if it isn't bound; INDEX is its place there; SCOPE is the number of the scope.
+# SLOT is 1 more than that of its constant, 0 if there is none
+(struct symbol level index scope slot)
+(struct undone symbol level index scope)
+# the tree of the words: 2 bits for each step, the lowest ones of an octet first. NUMBER is 1 more than that of the word that ends here
+(struct step (links 32) number)
+
+# -- What waits: WHAT is a number of `do-rows`. The names G, K and F are the environment, the continuation and the next free name; X and Y are as the row says
+
+(struct todo what node g k f x y (none 8))
+
+# what is being read when an octet comes
+(define in-nothing 0)
+(define in-note 1)
+(define in-hash 2)
+(define in-dot 3)
+(define in-const 4)
+(define in-sign 5)
+(define in-number 6)
+(define in-word 7)
+(define in-string 8)
+(code-table token-rows
+	(in-nothing row-nothing) (in-note row-note) (in-hash row-hash) (in-dot row-dot) (in-const row-hashed) (in-sign row-sign) (in-number row-number)
+	(in-word row-word-goes-on) (in-string row-string))
+(define do-expression 0)
+(define do-operands 1)
+(define do-choice 2)
+(define do-second 3)
+(define do-let 4)
+(define do-forms 5)
+(define do-define 6)
+(define do-rest 7)
+(define do-body 8)
+(define do-leave 9)
+(define do-end 10)
+(define do-datum 11)
+(define do-element 12)
+(define do-pair 13)
+(define do-fill 14)
+(code-table do-rows
+	(do-expression row-expression) (do-operands row-operands) (do-choice row-choice) (do-second row-second) (do-let row-let) (do-forms row-forms)
+	(do-define row-define) (do-rest row-rest-of) (do-body row-body-of) (do-leave row-leave) (do-end row-end) (do-datum row-datum)
+	(do-element row-element) (do-pair row-pair) (do-fill row-fill-in))
+
+(struct reader
+	# the input: the text's start, the next octet, and its end
+	text at stop
+	# the runtime's records and how many octets and blocks they have
+	runtime runtime-octets runtime-blocks
+	# what is being read, where it starts, and the number or the step of the tree so far
+	token begun number minus step
+	# the innermost open list, and its last node; the root
+	open last root
+	# the free ends of the parts, and where these end
+	node nodes-end free-step steps-end symbols symbol-count symbol-end undone undone-end todo todos todo-end
+	const consts const-end low high out-end
+	# the environments around this place, the scope that is bound now, and how many there were
+	level scope
+	# how many constants, blocks and instructions there are
+	slots blocks count
+	# the slot of the datum that was made last
+	made
+	# 1 more than the slot of each primitive
+	(primitives (* primitive-count 8))
+	(classes (* 256 8)) (tokens (* (size token-rows) 8)) (rows (* (size do-rows) 8))
+	(words word-room)
+	(add-frame 128) (walk-frame 128) (number-frame 128) (put-frame 256) (const-frame 128) (slot-frame 128) (bind-frame 128) (takes-frame 128)
+	(shape-frame 128) (variable-frame 128) (direct-frame 256) (wait-frame 256) (group-frame 256) (cut-frame 256) (octets-frame 128) (is-frame 128)
+	(form-frame 128) (dot-frame 128))
+
+(macro (now f) (get R reader f))
+(macro (now! f x) (set R reader f x))
+(macro (kind-of-node p) (get p node kind))
+(macro (value-of-node p) (get p node value))
+(macro (after p) (get p node next))
+(macro (cell-of p i) (element p one i))
+(macro (peek p i) (get (cell-of p i) one it))
+(macro (poke p i x) (set (cell-of p i) one it x))
+(macro (symbol-at w) (element (now symbols) symbol w))
+
+# -- What is refused, with exit 1 and the place
+
+# not the head of the runtime's records, or these aren't there
+(define no-runtime 32)
+# an octet that can't stand there
+(define bad-octet 33)
+# a word behind # that is none, `+i`, `-i`, `+I` or `-I`
+(define bad-word 34)
+# an integer that has no word of 30 bits, or in #u8( one that is no octet
+(define too-large 35)
+# a ( without its ), or the other way round, a datum that isn't there or is 1 too many behind a dot, and the end of the text in a datum
+(define unmatched 36)
+# a form that hasn't its shape, or a datum that is no expression
+(define bad-shape 37)
+# a name with #, one that is bound twice in 1 scope, or one that the text can't define
+(define bad-binding 38)
+# a name that isn't bound
+(define unbound 39)
+# more than a program may have
+(define beyond 40)
+# a part of the arena; `needed-of` is enough, so it is not to be seen
+(define no-room 41)
+
+(macro (needs c why) (unless c (jump unreadable (R why))))
+
+# Y14 of docs/spec/yair: names in a list, blocks, and instructions with the words of their lists
+(define most-listed 400)
+(define most-blocks 250000)
+(define most-instructions 2000000)
+# how many environments a name may be away from its use, as an op for a variable has 1 word for each
+(define most-outwards 400)
+# with more names a block is left for a new one, as an op may cost 1 word for each name
+(define many-names 64)
+
+# -- The parts, for a text of N octets; the shares and slacks are in parts.myair
+
+(macro (room-of n share slack) (+ (int_mul n share) slack))
+(macro (least x y) (if (< x y) x y))
+(macro (nodes-room n) (room-of n node-share node-slack))
+(macro (steps-room n) (room-of n step-share step-slack))
+(macro (symbols-room n) (room-of n symbol-share symbol-slack))
+(macro (undone-room n) (room-of n undone-share undone-slack))
+(macro (todos-room n) (room-of n todo-share todo-slack))
+(macro (consts-room n) (room-of n const-share const-slack))
+# all constants, the runtime and the blocks lie in 1 range at the end
+(macro (result-room n runtime) (+ (least (room-of n result-share result-slack) (* most-instructions 64)) (consts-room n) runtime result-slack))
+(macro (needed-of n runtime)
+	(+ (size reader) (nodes-room n) (steps-room n) (symbols-room n) (undone-room n) (todos-room n) (consts-room n) (result-room n runtime)))
