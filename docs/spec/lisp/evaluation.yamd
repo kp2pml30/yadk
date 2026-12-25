@@ -101,10 +101,11 @@ allowed runs. This set is there only to say which optimizations are right. The f
 			So a proof about a program is done against the eager run alone, as today, and holds for every
 			implementation
 		#item
-			#emph{Proposed}: where the eager run fails or does not end, as that of a server, the same holds for as far as
-			it came without an error: every allowed run has the same events up to there, or gives up, and none goes on
-			forever before the last of them. Of what comes after, the theorem says nothing: another allowed run may fail
-			with another text, end well, or not end
+			The same for a program that fails later or never ends, as a server: a history that the eager run has produced
+			in finitely many steps, without an error of pure code, is produced by every allowed run in finitely many
+			steps, or that run gives up for lack of memory. How many steps is not promised. Once the eager run has
+			failed or goes on forever without an event, nothing is said of what comes next: another allowed run may
+			fail with another text, end well, or not end
 		#item
 			It is not needed while the only compiler is eager from left to right: its programs refine the eager run, which is allowed.
 			It is needed the day a compiler deviates; the language is kept such that it is true (#ref{LED1},
@@ -116,8 +117,8 @@ allowed runs. This set is there only to say which optimizations are right. The f
 		#item
 			How much memory a run needs is not a property of the program: an optimizer may keep a value longer, or not make it
 			at all. A statement that a program fits in so much memory names its compiler.
-			#emph{Proposed}: the same holds for time. An optimizer that puts an expression in 2 places keeps the
-			meaning, whatever the work costs then
+			The same holds for time, beyond that it is finite (#ref{LE4.4}). An optimizer that puts an expression in 2
+			places keeps the meaning, whatever the work costs then
 		#item: Calls in tail position do not grow the stack
 
 #index-sections(#f)
@@ -130,11 +131,9 @@ allowed runs. This set is there only to say which optimizations are right. The f
 			#code{(call/cc (lambda (k) (let ((x (k 1))) 2)))} is 1 eagerly and 2 lazily, so #ref{LE4.2} would be false.
 			A function that can fail returns a result (#ref{LM6})
 		#item
-			#code{debug-print}. Decided: it returns its last argument, after evaluating it; there is no way to run an
-			action from pure code. #emph{Proposed}: in the meaning it is that and no more, and a verified build compiles
-			it so. Its output to stderr is an event of the model of Linux, and pure code has none: with it #ref{LE4.2}
-			would be false for #code{((lambda (x) (print "A")) (debug-print "x" 1))}, which prints #code{x} eagerly
-			and need not lazily
+			Closed on 2026-12-25: the language has no #code{debug-print}. Its output is an event, and pure code has none:
+			with it #ref{LE4.2} would be false for #code{((lambda (x) (print "A")) (debug-print "x" 1))}, which prints
+			#code{x} eagerly and need not lazily
 		#item
 			What the meaning says of a suspension that is evaluated twice by a primitive with a free answer. There is
 			none left once #doc-ref("lisp/equality") holds: no primitive sees an allocation, and a runner refuses a
