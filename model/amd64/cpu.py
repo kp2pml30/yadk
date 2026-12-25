@@ -77,6 +77,13 @@ INVENTORY = (
 	('MUL/DIV r', '48|49 F7 C0+m'),
 	('of these: MOV rcx, rax; MOV rax, rdx; MOV edx, imm32; IMUL rax, rcx; DIV rcx', '48 8B C8; 48 8B C2; BA id; 48 0F AF C1; 48 F7 F1'),
 	('SETL al; JGE rel32', '0F 9C C0; 0F 8D id'),
+	('XOR r, r', '48|49|4C|4D 33 C0+m'),
+	('SAR r, imm8 < 64', '48|49 C1 C0+m ib'),
+	('SHL/SHR/SAR r, cl', '48|49 D3 C0+m'),
+	('of these: SHL/SHR/SAR rax, cl', '48 D3 E0|E8|F8'),
+	('MOVSXD r, r32', '48|49|4C|4D 63 C0+m'),
+	('CQO; IDIV r', '48 99; 48|49 F7 C0+m'),
+	('of these: IDIV rcx', '48 F7 F9'),
 )
 
 # -- The .mm0 definitions that name numbers, octets and the ELF, evaluated
@@ -389,6 +396,14 @@ class Model:
 				s.regs[j] = {0x03: a + x, 0x2B: a - x, 0x23: a & x, 0x0B: a | x}[o] % WORD
 			s.flags = Flags(0, 0)
 
+	def sar(self, x, c):
+		"""
+		`cpu_sar`: a negative word is shifted with all bits inverted
+		"""
+		if x < HALF or self.mutation == 'SAR is SHR':
+			return x >> c
+		return WORD - 1 - (WORD - 1 - x >> c)
+
 	def any_regs(self, s):
 		"""
 		The forms of regs.mm0
@@ -460,6 +475,53 @@ class Model:
 				s.regs[e[1]] = (x << f(3)) % WORD if e[0] == 4 else x >> f(3)
 				s.flags = Flags(0, 0)
 				s.rip += 4
+				return True
+			if p == 0x33 and (e := self.two(s, 2, 0xC0)):
+				a, b = s.reg(e[0]), s.reg(e[1])
+				s.regs[e[0]] = a | b if self.mutation == 'XOR is OR' else a ^ b
+				s.flags = Flags(0, 0)
+				s.rip += 3
+				return True
+			if p == 0xC1 and (e := self.two(s, 2, 0xC0)) and e[0] == 7 and f(3) < 64:
+				s.regs[e[1]] = self.sar(s.reg(e[1]), f(3))
+				s.flags = Flags(0, 0)
+				s.rip += 4
+				return True
+			if p == 0xD3 and (e := self.two(s, 2, 0xC0)) and e[0] in (4, 5, 7):
+				x, c = s.reg(e[1]), s.reg(RCX) % (256 if self.mutation == 'the count is not masked' else 64)
+				if c or self.mutation == 'a count of 0 sets flags':
+					s.regs[e[1]] = {4: (x << c) % WORD, 5: x >> c, 7: self.sar(x, c)}[e[0]]
+					s.flags = Flags(0, WORD - 1) if self.mutation == 'a count of 0 sets flags' else Flags(0, 0)
+				s.rip += 3
+				return True
+			if p == 0x63 and (e := self.two(s, 2, 0xC0)):
+				low = s.reg(e[1]) % 2**32
+				s.regs[e[0]] = low if self.mutation == 'MOVSXD has no sign' else sx(low, 2**31)
+				s.rip += 3
+				return True
+			if (o, p) == (0x48, 0x99):
+				s.regs[RDX] = WORD - 1 if s.reg(RAX) >= HALF else 0
+				s.rip += 2
+				return True
+			if p == 0xF7 and (e := self.two(s, 2, 0xC0)) and e[0] == 7:
+				high, b = s.reg(RDX), s.reg(e[1])
+				whole = high * WORD + s.reg(RAX)
+				# without signs, then the signs back
+				m, d = whole if high < HALF else WORD * WORD - whole, b if b < HALF else WORD - b
+				if d == 0:
+					return False
+				q, r = divmod(m, d)
+				if self.mutation == 'IDIV rounds down' and r and (high >= HALF) != (b >= HALF):
+					q += 1
+				for v, negative in ((q, (high >= HALF) != (b >= HALF)), (r, high >= HALF)):
+					if v > HALF or v == HALF and not negative and self.mutation != 'IDIV of the least number by -1':
+						return False
+				s.regs[RAX] = -q % WORD if (high >= HALF) != (b >= HALF) else q
+				s.regs[RDX] = -r % WORD if high >= HALF else r
+				if self.mutation == 'the rest has the sign of the divisor':
+					s.regs[RDX] = -r % WORD if b >= HALF else r
+				s.flags = Flags(0, 0)
+				s.rip += 3
 				return True
 			if o in (0x48, 0x49) and 0xB8 <= p < 0xC0 and (o, p) != (0x48, 0xB8):
 				s.regs[8 * (o & 1) + p - 0xB8] = sum(f(2 + k) << (8 * k) for k in range(8))
@@ -890,6 +952,54 @@ def reg_cases():
 	yield Case('jmp rcx', lambda after, before, third: mov_imm(RCX, third or 0) + [0xFF, 0xE1], steps=2)
 	yield from wide_cases(every, some)
 	yield from signed_cases()
+	yield from more_cases(every, some)
+
+
+def more_cases(every, some):
+	"""
+	XOR, SAR, the shifts by cl, MOVSXD, CQO and IDIV
+	"""
+	edges = (0, 1, 5, HALF - 1, HALF, HALF + 1, WORD - 7, WORD - 1, PATTERN)
+	# all of the flags that an instruction may set, and none
+	flags = (0x202, 0xAD7)
+	for j, b in every:
+		yield Case(f'xor r{j}, r{b}', two([0x33], 0xC0, j, b), regs=((b, PATTERN | 1), (j, 0x0F0FF0F0AA5533CC)))
+		yield Case(f'movsxd r{j}, r{b}', two([0x63], 0xC0, j, b), regs=((j, PATTERN), (b, 0x1234567890ABCDEF)), flags=0xAD7)
+	for x in edges:
+		for y in edges:
+			yield Case(f'xor r9={x:#x}, rsi={y:#x}', two([0x33], 0xC0, R9, RSI), regs=((R9, x), (RSI, y)))
+	for x in (*BOUNDARY, PATTERN, 2**32 + 2**31, WORD - 2**31):
+		for f in flags:
+			yield Case(f'movsxd r9, rsi={x:#x}, flags {f:#x}', two([0x63], 0xC0, R9, RSI), regs=((RSI, x),), flags=f)
+			yield Case(f'cqo, rax={x:#x}, flags {f:#x}', [0x48, 0x99], regs=((RAX, x),), flags=f)
+	for b in range(16):
+		for k in (0, 1, 31, 32, 63):
+			for x in (PATTERN, PATTERN - HALF):
+				yield Case(f'sar r{b}={x:#x}, {k}', two([0xC1], 0xC0, 7, b, [k]), regs=((b, x),))
+		for g in (4, 5, 7):
+			yield Case(f'd3 /{g} r{b}, cl=5', two([0xD3], 0xC0, g, b), regs=((b, PATTERN), (RCX, 0x9ABCDEF012345605)))
+	for x in edges:
+		for k in (0, 1, 2, 62, 63):
+			yield Case(f'sar r14={x:#x}, {k}', two([0xC1], 0xC0, 7, 14, [k]), regs=((14, x),))
+		for g in (4, 5, 7):
+			for c in (0, 1, 31, 32, 33, 62, 63, 64, 65, 127, 128, 255, 256, WORD - 64, WORD - 1):
+				for f in flags:
+					yield Case(f'd3 /{g} rdi={x:#x}, rcx={c:#x}, flags {f:#x}', two([0xD3], 0xC0, g, RDI), regs=((RDI, x), (RCX, c)), flags=f)
+	# after cqo, then any 128 bits, at the edges of what fits
+	for x in edges:
+		for y in edges:
+			yield Case(f'cqo; idiv rax={x:#x}, rcx={y:#x}', [0x48, 0x99, *two([0xF7], 0xC0, 7, RCX)], regs=((RAX, x), (RCX, y)), steps=2)
+			for q in (0, 1, HALF - 1, HALF, HALF + 1):
+				d = y if y < HALF else WORD - y
+				for r in sorted({0, 1, d - 1} & set(range(2)) | {max(d - 1, 0)}):
+					for sign in (1, -1):
+						whole = sign * (q * d + r) % (WORD * WORD)
+						yield Case(
+							f'idiv {whole:#x}, r9={y:#x}', two([0xF7], 0xC0, 7, R9), regs=((RDX, whole // WORD), (RAX, whole % WORD), (R9, y)),
+						)
+	for b in range(16):
+		yield Case(f'idiv r{b}', two([0xF7], 0xC0, 7, b), regs=((RAX, PATTERN), (RDX, 3), (b, 0x1234567)))
+		yield Case(f'idiv r{b}, rdx = -1', two([0xF7], 0xC0, 7, b), regs=((RAX, PATTERN), (b, WORD - 0x1234567), (RDX, WORD - 1)))
 
 
 def wide_cases(every, some):
@@ -969,6 +1079,9 @@ def main():
 	mutations = {
 		'disp8 unsigned': 'push [rbx-', 'SETB reads ZF': 'set92', 'REX.B ignored': '8b r', 'AND is OR': '23 r', 'OR is XOR': '0b r',
 		'CMP has no sign': 'setl', 'DIV without rdx': 'div ', 'the halves swapped': 'mul ',
+		'XOR is OR': 'xor r9', 'SAR is SHR': 'sar ', 'the count is not masked': 'd3 /', 'a count of 0 sets flags': 'rcx=0x40',
+		'MOVSXD has no sign': 'movsxd', 'IDIV rounds down': 'idiv', 'the rest has the sign of the divisor': 'idiv',
+		'IDIV of the least number by -1': 'cqo; idiv',
 	}
 	with tempfile.TemporaryDirectory() as tmp:
 		for k, c in enumerate(tests):
