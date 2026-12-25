@@ -18,7 +18,7 @@
 		(import-unit F logic/word/lia:F)
 
 		(def F wo_buffer ((B P A N Q class)) wff
-			#"((wp1_word B P A /\ wp1_word B (pAdd P u4) N) /\ w32_fits B A N) /\ ((paRem P u4 mz /\ paRem Q u4 mz) /\ w32_fits B Q u4)")
+			#"((wp1_word B P A /\ wp1_word B (pAdd P u4) N) /\ wp1_buffer B A N) /\ ((paRem P u4 mz /\ paRem Q u4 mz) /\ w32_fits B Q u4)")
 		(def F wo_noCount ((A X class) (dummy e set)) wff #"X = A \/ E. e (wp1_errno e /\ X = wp1_return e)")
 
 		# -- A descriptor is 1 pair of words
@@ -136,7 +136,7 @@
 		(theorem F woWithin ((B P A N Q H J X L class) (ph wff))
 			#"wo_buffer B P A N Q /\ ((H = B /\ J = mz) /\ (wp1_iovec B H P J X L /\ ~ wp1_buffer H X L)) -> ph"
 			(let ((d `(Lsyl woDescriptor (iand (Lsyl ,words anl) (iand ,(fst (snd 'anr)) ,(fst 'anr))))))
-				`(sylc absurd ,(snd (snd 'anr)) (mpbird (Lsyl woBufferC (iand ,(fst (fst 'anr)) ,d)) (orrd ,(snd (fst 'anl)))))))
+				`(sylc absurd ,(snd (snd 'anr)) (mpbird (Lsyl woBufferC (iand ,(fst (fst 'anr)) ,d)) ,(snd (fst 'anl))))))
 		(theorem F woNot ((J class)) #"pNat J /\ paLT J u1 -> ~ paLT mz J" (proof (by lia :cert ((0 1)))))
 		(theorem F woNeg ((J class)) #"pNat J -> ~ paLT J mz" (proof (by lia)))
 		(theorem F woNone ((J class)) #"pNat J /\ paLT J u1 -> J = mz"

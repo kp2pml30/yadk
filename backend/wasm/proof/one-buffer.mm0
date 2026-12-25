@@ -1,9 +1,10 @@
 import "../../../model/wasm/wasm32/wasi_io.mm0";
 import "../../amd64-bootstrap/proof/sim/det.mm0";
 import "../../../model/wasm/core/list.mm0";
---| In memory `B`, `P` is the address of 1 descriptor, that of the `N` octets at `A`, and `Q` that of a word for the count
+--| In memory `B`, `P` is the address of 1 descriptor, that of the `N` octets at `A`, and `Q` that of a word for the count. No octets
+--| may be anywhere
 def wo_buffer (B P A N Q: class): wff = $
-  ((wp1_word B P A /\ wp1_word B (pAdd P u4) N) /\ w32_fits B A N) /\ ((paRem P u4 mz /\ paRem Q u4 mz) /\ w32_fits B Q u4) $;
+  ((wp1_word B P A /\ wp1_word B (pAdd P u4) N) /\ wp1_buffer B A N) /\ ((paRem P u4 mz /\ paRem Q u4 mz) /\ w32_fits B Q u4) $;
 --| The host gives no count: the caller gets an errno, or the run ends in silence by the action `A`
 def wo_noCount (A X: class) (.e: set): wff = $ X = A \/ E. e (wp1_errno e /\ X = wp1_return e) $;
 --| All that a fresh fd_read of 1 valid buffer can do: nothing, or 1 event with `s` for the count or error; then memory has the octets
