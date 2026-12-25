@@ -1,0 +1,119 @@
+{
+	"spec": [
+		[
+			"refines-swapped",
+			"refines (wasm_traces (sxd_bytes O)) (yb_lowTraces u100000 (sxd_prog B))",
+			"refines (yb_lowTraces u100000 (sxd_prog B)) (wasm_traces (sxd_bytes O))"
+		],
+		[
+			"any-octets",
+			"theorem bwd_lowSound (B O: class): $ sx_isList sxt_BBlock B /\\ bw_image B = sx_Some O ->",
+			"theorem bwd_lowSound (B O: class): $ sx_isList sxt_BBlock B /\\ sx_isList sxt_Nat O ->"
+		],
+		[
+			"block-words-below-16",
+			"(yb_lowTraces u100000 (sxd_prog B))",
+			"(yb_lowTraces u10 (sxd_prog B))"
+		],
+		[
+			"any-octets-are-valid",
+			"/\\ bw_file M F = sx_Some O -> wasip1_command (bwd_module M F) $",
+			"/\\ sx_isList sxt_Nat O -> wasip1_command (bwd_module M F) $"
+		],
+		[
+			"commands-with-other-imports",
+			"wasm32_valid M /\\ w32_linked M wp1_offers",
+			"wasm32_valid M /\\ ~ w32_linked M wp1_offers"
+		],
+		[
+			"growth-gives-the-new-size",
+			"W = seq_cons (w32_val u20 p) (seq_drop V u1)",
+			"W = seq_cons (w32_val u20 (pAdd p n)) (seq_drop V u1)"
+		],
+		[
+			"return-call-is-call",
+			"B = wb_x u1 u2 /\\ I = w32_returnCall X",
+			"B = wb_x u1 u2 /\\ I = w32_call X"
+		]
+	],
+	"source": [
+		[
+			"add-is-sub",
+			[
+				["backend/wasm/select.scm", "(bw-alu 'wAdd n y z x k)", "(bw-alu 'wSub n y z x k)"],
+				["backend/wasm/proof/export/select.mm0", "(bw_alu sx_wAdd (sx_arg1 X2)", "(bw_alu sx_wSub (sx_arg1 X2)"]
+			],
+			"backend/wasm/proof/alus",
+			"bwd_addOk"
+		],
+		[
+			"exit-with-126",
+			[
+				["backend/wasm/select.scm", "(bw-const 126 `", "(bw-const 127 `"],
+				[
+					"backend/wasm/proof/export/select.mm0",
+					"(bw_const (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))",
+					"(bw_const (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))))"
+				]
+			],
+			"backend/wasm/proof/exits",
+			"bwd_exitDoesS"
+		],
+		[
+			"jump-to-the-block-before",
+			[
+				["backend/wasm/select.scm", "(wTail ,(nat-add 5 l))", "(wTail ,(nat-add 4 l))"],
+				[
+					"backend/wasm/proof/export/select.mm0",
+					"(sx_wTail (nat_add (sx_B1 (sx_B0 (sx_B1 sx_Z))) (sx_arg1 X)))",
+					"(sx_wTail (nat_add (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_arg1 X)))"
+				]
+			],
+			"backend/wasm/proof/jumps",
+			"bwd_toDirect"
+		],
+		[
+			"read-is-write",
+			[
+				["backend/wasm/select.scm", "(('bFdRead h p l) (bw-io 0 h", "(('bFdRead h p l) (bw-io 1 h"],
+				[
+					"backend/wasm/proof/export/select.mm0",
+					"(ws_if (sx_head X2 = sym_bFdRead) (bw_io sx_Z ",
+					"(ws_if (sx_head X2 = sym_bFdRead) (bw_io (sx_B1 sx_Z) "
+				]
+			],
+			"backend/wasm/proof/calling",
+			"bwd_letIo"
+		],
+		[
+			"memory-of-1-page",
+			[
+				["backend/wasm/module.scm", "(bw-32 1 `(Cons 0 ,(bw-32 16 'Nil)))", "(bw-32 1 `(Cons 0 ,(bw-32 1 'Nil)))"],
+				[
+					"backend/wasm/proof/export/module.mm0",
+					"(bw_32 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) sx_Nil)",
+					"(bw_32 (sx_B1 sx_Z) sx_Nil)"
+				]
+			],
+			"backend/wasm/proof/file/fixed",
+			"bwn_memory"
+		],
+		[
+			"calls-of-linux-for-nothing",
+			[
+				[
+					"backend/wasm/image.scm",
+					"((or ('bRead _ _ _) ('bWrite _ _ _)) 'False)",
+					"((or ('bRead _ _ _) ('bWrite _ _ _)) 'True)"
+				],
+				[
+					"backend/wasm/proof/export/image.mm0",
+					"(ws_if (sx_head X1 = sym_bRead \\/ sx_head X1 = sym_bWrite) sx_False",
+					"(ws_if (sx_head X1 = sym_bRead \\/ sx_head X1 = sym_bWrite) sx_True"
+				]
+			],
+			"backend/wasm/proof/names",
+			"bwd_opFits"
+		]
+	]
+}

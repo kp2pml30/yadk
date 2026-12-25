@@ -47,6 +47,7 @@ amd64-layout all none backend/amd64/layout/layout backend/amd64/layout/layout.mm
 amd64-baseline all none backend/amd64-baseline/proof/correct backend/amd64-baseline/proof/correct.mm0
 amd64-baseline-example all none backend/amd64-baseline/proof/example backend/amd64-baseline/proof/example.mm0
 amd64-baseline-readonly all none backend/amd64-baseline/proof/readonly backend/amd64-baseline/proof/readonly.mm0
+wasm-backend all none backend/wasm/proof/all backend/wasm/proof/all.mm0
 object-example all none backend/object/proof/zeroed backend/object/proof/zeroed.mm0
 object-lower all none backend/object/proof/correct backend/object/proof/correct.mm0
 object-collector all none backend/collector/proof/halts backend/collector/proof/halts.mm0
