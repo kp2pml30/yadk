@@ -108,12 +108,12 @@
 			(let ((nr '(Lsyl indNatCv (Lsyl anl anr))) (rem '(Lsyl anr anr)))
 				`(Lmpd ,(mp* '(!! word_remTotal r) (n 32) `(La1i ,(lt 0 32)) 'Lid) (!! eximd r (exp
 					(iand (iand ,nr (Lsyl abl_below32 (iand ,nr (Lsyl anl ,rem)))) (iand (Lsyl abl_and31 (iand (iand anl ,nr) ,rem)) (iand ,nr (orld (iand ,same ,rem))))))))))
-		(theorem F abl_below64 ((X class)) #"pNat X /\ paLT X u20 -> paLT X u40" (proof (by lia :cert ((0 1)))))
+		(theorem F abl_belowWide ((X class)) #"pNat X /\ paLT X u20 -> paLT X u40" (proof (by lia :cert ((0 1)))))
 		(theorem F pub abl_countIs ((W B V C class)) #"pNat B /\ (abl_countAs W B V /\ (pNat C /\ paRem V u40 C)) -> paRem B W C"
 			(let ((c (λ (p) `(Lsyl ,(pth 'anr 'anr p) anl))) (nv `(Lsyl ,(pth 'anr 'anl 'anl) anl)) (rem '(Lsyl anr anr)))
 				(split (pth 'anr 'anl 'anr)
 					`(mpbird (Lsyl abw_modBy (Lsyl anl anr))
-						(mpbird (Lsyl abw_restBy ,(mp* 'word_remUnique (n 64) (c 'anl) nv (c 'anr) (mp* 'word_remSmall (n 64) nv `(Lsyl abl_below64 (iand ,nv (Lsyl anl ,rem)))))) ,rem))
+						(mpbird (Lsyl abw_restBy ,(mp* 'word_remUnique (n 64) (c 'anl) nv (c 'anr) (mp* 'word_remSmall (n 64) nv `(Lsyl abl_belowWide (iand ,nv (Lsyl anl ,rem)))))) ,rem))
 					`(mpbird (Lsyl abw_modBy (Lsyl anl anr)) (mpbid (Lsyl abw_remBy (Lsyl anr anr)) ,(c 'anr))))))
 
 		(theorem F pub abl_countBy ((W B V K class)) #"pNat B /\ (abl_countAs W B V /\ (pNat K /\ paRem B W K)) -> paRem V u40 K"
