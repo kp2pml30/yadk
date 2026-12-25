@@ -108,9 +108,9 @@
 							(tag-clash 'u4 `(Lsyl ,own anl) 'mz V first 'u1 V) (tag-clash 'u4 `(Lsyl ,own anl) 'mz V first '(ms u2) V)))))
 					(iand (iand anl (sylc bwd_onFetch ,(pth 'anl 'anl 'anl) ,first)) ,rest))))))))
 
-		(theorem F bwd_pairSet ((A B class)) #"ws_isSet A /\ ws_isSet B -> ws_isSet (pr A B)"
+		(theorem F bwd_twoSet ((A B class)) #"ws_isSet A /\ ws_isSet B -> ws_isSet (pr A B)"
 			`(!! opsUse a anl (!! opsUse b (Lsyl anr anl) (!! opsUse s (La1i ,(pS V V)) (Lsyl (!! iex s) (mEqTrd anr (sylc xPairEq ,(at 3 1) ,(at 3 2))))))))
-		(define (pair-of a b) `(Lsyl bwd_pairSet (iand ,a ,b)))
+		(define (pair-of a b) `(Lsyl bwd_twoSet (iand ,a ,b)))
 		(define (pairs-of . xs) (let ((r (reverse xs))) (fold (λ (t x) (pair-of x t)) (car r) (cdr r))))
 		(define any '(La1i xSetS))
 		(define zero `(La1i ,Z))
