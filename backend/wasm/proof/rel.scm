@@ -17,7 +17,7 @@
 
 		(def F bwd_words ((P class) (dummy b w k set)) class #"relationClass b w (E. k pr b k e. sxd_prog P /\ w = pAdd wb_3 b)")
 		(def F bwd_mem ((B M class) (dummy p i o set)) wff
-			#"(bytes_seq B (w32_len B) /\ ~ paLT (w32_len B) u100000) /\ (E. p w32_memPages B p /\ A. i A. o (bytes_at M i o -> bytes_at B i o /\ ~ paLT i u100000))")
+			#"(bytes_seq B (w32_len B) /\ (~ paLT (w32_len B) u100000 /\ ~ paLT u100000000 (w32_len B))) /\ (E. p w32_memPages B p /\ A. i A. o (bytes_at M i o -> bytes_at B i o /\ ~ paLT i u100000))")
 		(def F bwd_locals ((L G class) (dummy i v y t x set)) wff
 			#"(seq_of L u1000 seq_univ /\ A. i A. v (bytes_at L i v -> E. x w32_valRel v u40 x)) /\ A. y A. t A. v (yb_at G y t v -> w32_hasAt L y (w32_val u40 v))")
 		(def F bwd_widths ((E G class) (dummy y b t v n set)) wff
