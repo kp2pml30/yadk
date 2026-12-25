@@ -95,7 +95,7 @@
 		(theorem F bwd_argHas ((V G A class) (bound i t x set)) "bwd_args V G A -> yb_at (yb_args G A) i t x -> w32_hasAt (w32_rev V) i (w32_val u40 x)"
 			(named `(Lsyl (!! eal x) (Lsyl (!! eal t) (Lsyl (!! eal i) ,(pth 'anr 'anr))))))
 		(theorem F pub bwd_frameLocals ((V G A N class)) (string-append #"bwd_args V G A /\ " fit " -> bwd_locals " frame " (yb_args G A)")
-			(let ((typed '(Lsyl anl anl)))
+			(let ((typed (pth 'anl 'anl 'anl 'anl)))
 				(named `(iand (iand (Lsyl bwd_frameSeq (iand (Lsyl bwd_typedVec ,typed) anr)) (Lsyl bwd_frameAll ,typed))
 					(iald (iald (iald (syld (Lsyl bwd_argHas anl) (Lsyl bwd_frameHas (Lsyl bwd_typedVec ,typed))))))))))
 	))
