@@ -1,0 +1,20 @@
+import "consts.mm0";
+--| The sign `S` of the arena, 0 or 1, is the octet `C`
+def lrn_signed (S C: class): wff = $ S = mz /\ C = sxt_plus \/ S = u1 /\ C = sxt_minus $;
+--| What is being read in the machine, `X`, by the rows of the arena: a word behind # and a word end at the word `W` of the tree, as does a sign
+def lrn_constToken (W X: class) (.l .m: set): wff = $ E. l E. m (X = lr_const l /\ (lrn_spells mz W m /\ lrn_behind sxt_hash l m)) $;
+def lrn_signToken (S W X: class) (.s: set): wff = $ E. s (X = lr_sign s /\ (lrn_signed S s /\ lrn_spells mz W (lp_c s lm_nil))) $;
+def lrn_numberToken (S N X: class) (.s .n: set): wff = $ E. s E. n ((X = lr_num s n /\ N = n) /\ (lrn_signed S s /\ (pNat n /\ ~ paLT u20000000 n))) $;
+def lrn_wordToken (W X: class) (.l: set): wff = $ E. l (X = lr_word l /\ (lrn_spells mz W l /\ lrn_plain l)) $;
+--| A string that begins at the octet `G` of the text `T` and has all octets before `P`
+def lrn_textToken (T P G X: class) (.l .n: set): wff =
+  $ E. l E. n ((X = lr_text lr_double l /\ (pNat n /\ P = pAdd (ms G) n)) /\ lrn_stretch T (ms G) n l) $;
+--| The 9 rows `R`, before the octet `P` of the text
+def lrn_token (T P R G N S W X: class): wff = $
+  ((R = mz /\ X = lr_none \/ R = u1 /\ X = lr_line) \/ (R = u2 /\ X = lr_hash \/ R = Tb1 u1 /\ X = lr_dot)) \/
+  (((R = u4 /\ lrn_constToken W X \/ R = Tb1 u2 /\ lrn_signToken S W X) \/
+    (R = Tb0 (Tb1 u1) /\ lrn_numberToken S N X \/ R = Tb1 (Tb1 u1) /\ lrn_wordToken W X)) \/ R = u8 /\ lrn_textToken T P G X) $;
+--| The arena is in the state `<X, K>` of the machine: `R` to `W` are the fields of the token, `O`, `L` and `E` those of the nodes. Behind a
+--| dot the list has its kind already, and the machine has yet to see that the dot ends
+def lrn_state (M B Y T P R G N S W O L E X K: class) (.a .j: set): wff = $ (lrn_token T P R G N S W X /\ lrn_owns Y) /\
+  ((~ R = Tb1 u1 -> lrn_top M B (lrn_leafs Y T) O L E K) /\ (R = Tb1 u1 -> E. a E. j lrn_pointed M B (lrn_leafs Y T) O L E K a j)) $;
