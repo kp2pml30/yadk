@@ -1,0 +1,4 @@
+import "calling.mm0";
+import "grows.mm0";
+--| The induction over a body at a let of an op that calls
+theorem bwd_letCall (M P F X O J: class): $ bwd_ofImage M P F /\ bwd_calls O -> bwd_bodyOk M P F J -> bwd_bodyOk M P F (sx_bLet X O J) $;
