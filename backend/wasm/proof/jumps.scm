@@ -95,7 +95,6 @@
 		(theorem F bwd_insTail ((N class)) "bwd_ins (sx_wTail N) = w32_returnCall (natv N)" '(mEqTr bwv_iwTail (ax_mp (ax_mp sx_arg1Node natvEq) congr_w32_returnCall)))
 		(theorem F bwd_insTailInd ((N class)) "bwd_ins (sx_wTailInd N) = w32_returnCallIndirect (pAdd u2 (natv N))"
 			'(mEqTr bwv_iwTailInd (ax_mp (ax_mp (ax_mp sx_arg1Node natvEq) bwv_addTwo) congr_w32_returnCallIndirect)))
-		(theorem F bwd_argsVec ((V G A class)) "bwd_args V G A -> w32_vec V" (named `(Lsyl bwd_typedVec ,(pth 'anl 'anl 'anl))))
 		(theorem F bwd_toDirect ((M P F C Y class) (b set) (bound a m g j e w k v u l r x c s d t y set))
 			(s (bottom direct) " -> " (goes (s "(sx_wTail (nat_add " five " C))") "u"))
 			`(!! bwd_lastRuns a (Lsyl sx_isWIns_wTail (sylc nat_addTy (La1i ,(sxb-isnat 5)) ,(pth 'anl 'anl)))

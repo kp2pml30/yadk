@@ -1,0 +1,5 @@
+import "argued.mm0";
+import "../../object/proof/jumps.mm0";
+--| A jump whose arguments have the types of a block has 1 more operand than the block has parameters
+theorem bwd_countArgs (U H A T: class): $ (bwd_args U H A /\ yb_argsOk H A) /\ (sx_isList sxt_BTy T /\ yb_types (yb_args H A) = sxd_from1 (sxd_ty T)) ->
+  w32_len U = ms (natv (list_len T)) $;
