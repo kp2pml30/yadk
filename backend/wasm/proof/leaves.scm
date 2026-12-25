@@ -43,7 +43,7 @@
 			(equation env '(bwv_allCons (H L) ((sx_isList (sxt_WTy) (sx_Cons H L))) (bw_all_64 (sx_Cons H L)))))))
 		(def F local bwv_allOk ((L class)) wff "bw_all_64 L = sx_True -> bwv_st L = seq_rep u40 (natv (list_len L))")
 		(theorem F bwv_repN40 ((N M class)) "N = M -> seq_rep u40 N = seq_rep u40 M" 'bwv_repN)
-		(theorem F bwv_consOf ((A B C D class)) "A = B -> C = D -> seq_cons A C = seq_cons B D" '(exp congr_seq_cons))
+		(theorem F bwv_consOf ((A B C D class)) "A = B -> C = D -> seq_cons A C = seq_cons B D" '(exp w32ex_consEq))
 		(theorem F bwv_ty64Of ((H class)) #"sx_isWTy H /\ sx_head H = sym_wI64 -> bwv_ty H = u40"
 			`(Lmpd (Lsyl sx_isWTyInv anl) (eord
 				(exp (sylc absurd (La1i (mtbir (ax_mp sx_headNode Teqeq1) ,(sx-sym-ne 'wI32 'wI64))) (mpbid (Lsyl Teqeq1 (Lsyl sx_headEq anr)) (Lsyl anr anl))))

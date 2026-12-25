@@ -1,0 +1,5 @@
+import "ends.mm0";
+import "domains.mm0";
+import "layout.mm0";
+--| A step from a jump: the tail call goes to the function of the block that the bottom goes to
+theorem bwd_fromJump (M P F: class) (a b: set): $ bwd_ofImage M P F /\ bwd_bodiesOk M P F -> bwd_atJump F a b -> bwd_stepOk M P F a b $;

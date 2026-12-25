@@ -5,7 +5,7 @@
 	(begin
 		(define same '(La1i mEqId))
 		(define own '((natv . natvEq) (list_len . list_lenEq) (ms . Tsuceq) (pNat . bNatCong) (paLT . bwv_ltEq) (pAdd . bwv_addEq) (pr . bwv_pairEq) (yb_bits . xBits) (pow2 . xPow)
-			(bytes_seq . w32ex_bytesEq) (seq_write . w32ex_writeEq)))
+			(bytes_seq . w32ex_bytesEq) (seq_write . w32ex_writeEq) (seq_cons . w32ex_consEq) (xSet . bwv_setEq)))
 		(define (congr-of f) (let ((o (assq f own))) (if o (cdr o) (congr-name f))))
 		(define (conj ps) (foldr (λ (p q) (if q (list 'iand p q) p)) #f ps))
 		# EQS is a list of (NAME . PROOF), PROOF of G -> NAME = its term: G -> (T <-> T with the terms), or = for a class where CLS

@@ -63,7 +63,7 @@
 						`(orld @ iand ,(w32ex-transport 'congr_w32_fits '(w32ex_pageFits w32ex_writtenSeq) b 'anr k)
 							(!! xPut z ,two ,(w32ex-ands
 								(w32ex-transport 'congr_w32_loadBits 'w32ex_readBack b 'anlr (inner 2) (inner 1) (inner 3) 'anr)
-								zero `(opsSym ,(w32ex-equal 'congr_seq_cons (w32ex-pairEq (inner 1) 'anr)
+								zero `(opsSym ,(w32ex-equal 'w32ex_consEq (w32ex-pairEq (inner 1) 'anr)
 									`(La1i (w32ex_dropCons ,empty))))))))))))
 
 		# Keep the live frame; only the page, operand stack and code tail vary.

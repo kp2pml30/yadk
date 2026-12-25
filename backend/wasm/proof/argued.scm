@@ -88,6 +88,7 @@
 								`(Lsyl bwd_hasOne (iand (Lsyl bwd_slotsVec ,(in 3 'anr))
 									(iand ,(pth 'anr 'anl) (sylc (!! bwd_nameHas y t x) ,(in 3 'anr) (Lsyl ,(pth 'anr 'anr) ,(up 2))))))))
 							,(pth 'anr 'anr)))))))))))))
+		(theorem F bwd_argsVec ((V G A class)) "bwd_args V G A -> w32_vec V" (named `(Lsyl bwd_typedVec ,(pth 'anl 'anl 'anl))))
 		(theorem F pub bwd_argsOf ((L G X W class)) (s world " -> bwd_args W G " args)
 			(named `(iand
 				(iand (iand ,(pth 'anl 'anl 'anr 'anl 'anl)

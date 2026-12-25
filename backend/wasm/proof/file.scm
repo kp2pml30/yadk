@@ -69,7 +69,7 @@
 				(if (null? ks) '(La1i sxd_bytesNil)
 					(lets ((k (car ks)) (is (assq k '((97 . bwf_x61) (115 . bwf_x73) (109 . bwf_x6D))))
 							(all `(mEqTrd (sylc sxd_bytesCons ,(nn k) ,(nats-of (map c (cdr ks)) nil))
-								(Lsyl congr_seq_cons (iand ,(if is `(mEqTrd ,(sxb-natv k) (La1i ,(cdr is))) (sxb-natv k)) ,(loop (cdr ks)))))))
+								(Lsyl w32ex_consEq (iand ,(if is `(mEqTrd ,(sxb-natv k) (La1i ,(cdr is))) (sxb-natv k)) ,(loop (cdr ks)))))))
 						(if (= (length ks) 3) `(mEqTrd ,all (La1i bwf_rep)) all))))))
 		(theorem F bwf_len8 () (s "natv (list_len " (start "sx_Nil") ") = u8")
 			`(ax_mp tru (mEqTrd ,(let loop ((ks ks))

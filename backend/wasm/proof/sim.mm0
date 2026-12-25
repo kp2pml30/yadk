@@ -1,8 +1,3 @@
 import "goals.mm0";
---| Part 3, the code. The branch
-theorem bwd_branch (M P F X J K: class): $ bwd_ofImage M P F -> bwd_bodyOk M P F J -> bwd_bodyOk M P F K -> bwd_bodyOk M P F (sx_bBranch X J K) $;
---| A step from a jump, if all bodies are right
-theorem bwd_fromJump (M P F: class) (a b: set): $ bwd_ofImage M P F /\ bwd_bodiesOk M P F -> bwd_atJump F a b -> bwd_stepOk M P F a b $;
-
---| Part 4, the calls. A step from a call: what the host does, and the code behind it
+--| A step from a call: what the host does, and the code behind it
 theorem bwd_fromCall (M P F: class) (a b: set): $ bwd_ofImage M P F /\ bwd_bodiesOk M P F -> bwd_atCall P F a b -> bwd_stepOk M P F a b $;

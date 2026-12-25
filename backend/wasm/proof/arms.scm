@@ -37,7 +37,7 @@
 				(ws_catEq ws_takeZero (Teqcom ws_lenEmpty) mEqId) (ws_appEmptyL (seq_dropSeq h pZeroNat (seq_nat h) (Tadd01 (seq_nat h))))))))
 		(theorem F bwd_noneDrop ((V P class)) #"V = mz /\ P = mz -> seq_drop V (w32_len P) = mz"
 			`(mEqTrd (Lsyl congr_seq_drop (iand anl (Lsyl bwd_noneLen anr))) (La1i (bwd_dropZero ,none))))
-		(define (cons-eq x s) `(Lsyl congr_seq_cons (iand ,x ,s)))
+		(define (cons-eq x s) `(Lsyl w32ex_consEq (iand ,x ,s)))
 		(define (label-eq y k v) (tuple-eq same y same k v))
 		(define ends #"(w32_run G C mz L (seq_cons (w32_label (w32_sig mz mz) mz K mz) B) R)")
 		(theorem F bwd_enterI ((Y C K V G L B R class))

@@ -39,7 +39,7 @@
 									,(w32ex-transport 'congr_w32_tableSize 'w32ex_indSize module 'anr)
 									,(w32ex-transport 'xBits 'w32ex_bitsOne width 'anr))
 								(w32ex-transport 'congr_w32_typeAt 'w32ex_indType module j y)
-								`(opsSym (mEqTrd ,(w32ex-equal 'congr_seq_cons width rev) (La1i (w32ex_consOne ,t))))))))))))
+								`(opsSym (mEqTrd ,(w32ex-equal 'w32ex_consEq width rev) (La1i (w32ex_consOne ,t))))))))))))
 		(theorem F w32ex_indTransfer ((W H class)
 				(p #"w32_prior W H (bytes_one (bytes_one u20)) mz (bytes_one u20) (bytes_one u20)"))
 			#"w32_suffixOk w32ex_indModule mz (bytes_one u20) W H (bytes_one (bytes_one u20)) (w32_returnCallIndirect mz) mz (bytes_one u20) (bytes_one u20)"

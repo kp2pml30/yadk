@@ -60,7 +60,7 @@
 					,(w32ex-ands `(opsSym ,(w32ex-pairEq p 'anlr))
 						(w32ex-transport 'congr_w32_takeTyped 'w32ex_takeNil zero p 'anr)
 						(run (w32ex-refl '(w32ex_flagStore u1)) eqCycle (rev 'anr) zero
-							(w32ex-equal 'congr_seq_cons lab (w32ex-refl 'w32ex_labels)) eqRet)))))
+							(w32ex-equal 'w32ex_consEq lab (w32ex-refl 'w32ex_labels)) eqRet)))))
 		(theorem F pub w32ex_loopEnter () #"w32_step w32ex_loopModule mz (w32ex_run (w32ex_flagStore u1) w32ex_loopCode mz) mz (w32ex_inside u1 w32ex_cycle mz)"
 			(let ((at (lambda (i) (w32ex-at 9 i))))
 				(with-dummies (d x j)

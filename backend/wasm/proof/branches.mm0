@@ -1,0 +1,6 @@
+import "lets.mm0";
+import "forks.mm0";
+import "memops.mm0";
+import "../../amd64-baseline/proof/branches.mm0";
+--| The induction over a body at a branch
+theorem bwd_branch (M P F X J K: class): $ bwd_ofImage M P F -> bwd_bodyOk M P F J -> bwd_bodyOk M P F K -> bwd_bodyOk M P F (sx_bBranch X J K) $;
