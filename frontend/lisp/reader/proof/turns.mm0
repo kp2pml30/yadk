@@ -1,0 +1,75 @@
+import "rest.mm0";
+--| Before the octet at `P` of the text `T`, in the arena `M`: nothing is being read; or the last node `X` of the list `O` is complete, and the
+--| machine has yet to put its datum there; or the token is that of the row `R`
+def lrn_waits (T P M B Q O L E: class) (.j: set): wff = $ E. j (lrn_top M B Q O L E j /\ lrn_sofar T P lr_none j) $;
+def lrn_comes (T P M B Q O X E: class) (.d .j: set): wff =
+  $ E. d E. j ((lrn_given M B Q O X E d j /\ (lrn_slot M B O mz (Tb1 u2) -> lrn_octet d)) /\ lrn_sofar T P (lr_give d) j) $;
+def lrn_ready (T P M B Y R G N S W O L E: class) (.x .k: set): wff =
+  $ E. x E. k (lrn_state M B Y T P R G N S W O L E x k /\ lrn_sofar T P x k) $;
+theorem lrn_waitsReady (T P M B Y G N S W O L E: class): $ lrn_waits T P M B (lrn_leafs Y T) O L E /\ lrn_owns Y -> lrn_ready T P M B Y mz G N S W O L E $;
+theorem lrn_readyWaits (T P M B Y G N S W O L E: class): $ lrn_ready T P M B Y mz G N S W O L E -> lrn_waits T P M B (lrn_leafs Y T) O L E /\ lrn_owns Y $;
+theorem lrn_waitsStays (T P M N B Q R: class) (o l e: set): $ lrn_waits T P M B Q o l e /\ (lrn_kept M N B mz e e /\ lrn_less Q R) -> lrn_waits T P N B R o l e $;
+--| What ends a datum ends a dot
+theorem lrn_dotWaits (T P M B Y G N S W O L E: class) (c r: set): $
+  (lrn_ready T P M B Y (Tb1 u1) G N S W O L E /\ (pNat P /\ pr P c e. T)) /\ ((pNat c /\ pNat r) /\ (lrn_class c r /\ paLT r u4)) ->
+  lrn_waits T P M B (lrn_leafs Y T) O L E $;
+--| A leaf is the new last node `E` of the list `O`: its kind `K`, its value `V` and its place `G`; and what may come into that list
+def lrn_adds (M N B O L E K V G: class): wff =
+  $ lrn_linked M N B O L E /\ ((lrn_slot N B E mz K /\ lrn_slot N B E u1 V) /\ (lrn_slot N B E u2 mz /\ lrn_slot N B E (Tb1 u1) G)) $;
+def lrn_fits (M B O K V: class): wff = $ ~ lrn_slot M B O mz u4 /\ (lrn_slot M B O mz (Tb1 u2) -> K = u1 /\ paLT V u200) $;
+--| The machine has the datum of that leaf, for `J` that is open
+def lrn_leafed (Z T P K V G J: class) (.d: set): wff = $ E. d (lrn_leafy Z T K V G d /\ lrn_sofar T P (lr_give d) J) $;
+theorem lrn_leafComes (P M N B Y Z T K: class) (o l e f k v q: set) (hk: $ xSet K $): $
+  ((((pNat B /\ ~ B = mz) /\ lrn_less Y Z) /\ f = ms e) /\ (lrn_top M B (lrn_leafs Y T) o l e k /\ lrn_leafed Z T P K v q k)) /\
+    (lrn_adds M N B o l e K v q /\ lrn_fits M B o K v) -> lrn_comes T P N B (lrn_leafs Z T) o e f $;
+--| A datum that came into a list stays there, but a ' is complete with it
+theorem lrn_comesWaits (T P M B Q: class) (o x e: set): $ lrn_comes T P M B Q o x e /\ ~ lrn_slot M B o mz u8 -> lrn_waits T P M B Q o (lrn_at B x) e $;
+--| The list `O` is complete in `N`: its datum comes into the list that is around it in `M`
+def lrn_out (M T P N B Q O E: class) (.p: set): wff = $ E. p (lrn_slot M B O u2 (lrn_at B p) /\ lrn_comes T P N B Q p O E) $;
+theorem lrn_comesMark (T P M N B Q: class) (o x e: set): $
+  (lrn_comes T P M B Q o x e /\ lrn_slot M B o mz u8) /\ lrn_shuts M N B o e (Tb1 u1) -> lrn_out M T P N B Q o e $;
+theorem lrn_waitsClose (T P M N B Q: class) (o l e c: set): $
+  (lrn_waits T P M B Q o l e /\ ((pNat P /\ pr P c e. T) /\ (pNat c /\ lrn_class c (Tb1 u1)))) /\
+    (lrn_slot M B o mz (Tb1 u1) /\ lrn_shuts M N B o e (Tb1 u1)) -> lrn_out M T (ms P) N B Q o e $;
+theorem lrn_waitsOctets (T P M N B Q: class) (o l e c: set): $
+  (lrn_waits T P M B Q o l e /\ ((pNat P /\ pr P c e. T) /\ (pNat c /\ lrn_class c (Tb1 u1)))) /\
+    (lrn_slot M B o mz (Tb1 u2) /\ lrn_shuts M N B o e (Tb1 u2)) -> lrn_out M T (ms P) N B Q o e $;
+--| With a datum `A` behind its dot, and `Z` before it, the list is one with that tail; if `A` is a list, its nodes become those of `O`
+def lrn_ties (T P M B Q O L E Z A: class) (.k: set): wff = $ E. k (lrn_dotted M B Q O L E k Z A /\ lrn_sofar T P lr_none k) $;
+theorem lrn_waitsTies {z a: set} (T P M B Q: class) (o l e: set): $ lrn_waits T P M B Q o l e /\ lrn_slot M B o mz u4 -> E. z E. a lrn_ties T P M B Q o l e z a $;
+theorem lrn_tiesLooks {b: set} (T P M B Q: class) (o l e z a: set): $ lrn_ties T P M B Q o l e z a -> E. b lrn_looksFrom M B Q o z a b $;
+theorem lrn_tiesClose (T P M N B Q: class) (o l e z a c: set): $
+  ((lrn_ties T P M B Q o l e z a /\ lrn_slot M B o mz u4) /\ ((pNat P /\ pr P c e. T) /\ (pNat c /\ lrn_class c (Tb1 u1)))) /\
+    lrn_shuts M N B o e u4 -> lrn_out M T (ms P) N B Q o e $;
+theorem lrn_tiesSplice (T P M N B Y S: class) (o l e z a w p c: set): $
+  ((lrn_ties T P M B (lrn_leafs Y S) o l e z a /\ lrn_slot M B o mz u4) /\ ((pNat P /\ pr P c e. T) /\ (pNat c /\ lrn_class c (Tb1 u1)))) /\
+    (((lrn_slot M B a mz w /\ lrn_slot M B a u1 p) /\ lrn_listed w) /\ lrn_splices M N B o e w z p) -> lrn_out M T (ms P) N B (lrn_leafs Y S) o e $;
+--| A list of the kind `K` is opened, the new last node `E` of `O`, where lists may come
+def lrn_nests (M N B O L E K: class): wff =
+  $ lrn_linked M N B O L E /\ (lrn_slot N B E u2 (lrn_at B O) /\ (lrn_slot N B E mz K /\ lrn_slot N B E u1 mz)) $;
+def lrn_holdsLists (M B O: class): wff = $ ~ lrn_slot M B O mz u4 /\ ~ lrn_slot M B O mz (Tb1 u2) $;
+theorem lrn_waitsOpen (T P M N B Q: class) (o l e f c: set): $
+  (lrn_waits T P M B Q o l e /\ ((pNat P /\ pr P c e. T) /\ (pNat c /\ lrn_class c u2))) /\
+    ((((pNat B /\ ~ B = mz) /\ f = ms e) /\ lrn_holdsLists M B o) /\ lrn_nests M N B o l e (Tb1 u1)) -> lrn_waits T (ms P) N B Q e mz f $;
+theorem lrn_readyOctets (T P M N B Y G J S: class) (o l e f w c: set): $
+  ((lrn_ready T P M B Y u4 G J S w o l e /\ pr w (Tb1 (Tb1 (Tb1 u2))) e. Y) /\ ((pNat P /\ pr P c e. T) /\ (pNat c /\ lrn_class c u2))) /\
+    ((((pNat B /\ ~ B = mz) /\ f = ms e) /\ lrn_holdsLists M B o) /\ lrn_nests M N B o l e (Tb1 u2)) -> lrn_waits T (ms P) N B (lrn_leafs Y T) e mz f $;
+--| A ' is a list with the symbol `quote` in it, the node `Z`
+def lrn_quotes (M N B O L E Z G: class): wff = $ lrn_linked M N B O L E /\
+  ((lrn_slot N B E u2 (lrn_at B O) /\ (lrn_slot N B E mz u8 /\ lrn_slot N B E u1 (lrn_at B Z))) /\
+    (((lrn_slot N B Z mz mz /\ lrn_slot N B Z u1 (Tb0 (Tb0 (Tb1 u1)))) /\ lrn_slot N B Z (Tb1 u1) G) /\ lrn_slot N B Z u2 mz)) $;
+theorem lrn_waitsQuote (T P M N B Y: class) (o l e f g q c: set): $
+  (lrn_waits T P M B (lrn_leafs Y T) o l e /\ ((pNat P /\ pr P c e. T) /\ (pNat c /\ lrn_class c u8))) /\
+    ((((((pNat B /\ ~ B = mz) /\ f = ms e) /\ lrn_holdsLists M B o) /\ g = ms f) /\ lrn_owns Y) /\ lrn_quotes M N B o l e f q) ->
+  lrn_waits T (ms P) N B (lrn_leafs Y T) e (lrn_at B f) g $;
+theorem lrn_waitsDot (T P M N B Y G J S W: class) (o l e c: set): $
+  (lrn_waits T P M B (lrn_leafs Y T) o l e /\ ((pNat P /\ pr P c e. T) /\ (pNat c /\ lrn_class c (Tb1 u4)))) /\
+    (((lrn_slot M B o mz (Tb1 u1) /\ ~ l = mz) /\ lrn_points M N B o e) /\ lrn_owns Y) -> lrn_ready T (ms P) N B Y (Tb1 u1) G J S W o l e $;
+--| The begin of the text, and its end: the list `O`, which nothing is around, is the datum that the text is
+theorem lrn_waitsStart (I M B Q: class): $
+  x_seq I /\ ((lrn_slot M B mz mz (Tb0 (Tb1 u1)) /\ lrn_slot M B mz u1 mz) /\ lrn_slot M B mz u2 mz) ->
+  lrn_waits (io_cat I (bytes_one sxt_lf)) mz M B Q mz mz u1 $;
+def lrn_reads (I M B Q O E V D: class): wff = $ (lrn_slot M B O u1 V /\ lrn_list M B Q (Tb1 u1) V (ms O) E D) /\ lr_reads I D $;
+theorem lrn_waitsEnd (I P M B Q: class) (o l e: set) {v d c: set}: $
+  (lrn_waits (io_cat I (bytes_one sxt_lf)) P M B Q o l e /\ ((pNat B /\ ~ B = mz) /\ (lrn_slot M B o mz (Tb0 (Tb1 u1)) /\ lrn_slot M B o u2 mz))) /\
+    (x_seq I /\ (pNat P /\ ~ E. c pr P c e. io_cat I (bytes_one sxt_lf))) -> E. v E. d lrn_reads I M B Q o e v d $;
