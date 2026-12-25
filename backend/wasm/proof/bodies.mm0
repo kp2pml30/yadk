@@ -1,13 +1,9 @@
-import "arities.mm0";
---| A definition that `w32_funcsOk` takes, with the types Y; and all of S
-def bwv_funcOk (M Y G: class) (.j .p .r .l .c: set): wff = $
-  E. j E. p E. r E. l E. c (G = w32_defined j l c /\ yb_bits u20 j /\ w32_hasAt Y j (w32_sig p r) /\ w32_bodyOk M p r l c) $;
-def bwv_funcsOk (M Y S: class) (.i .g: set): wff = $ A. i A. g (bytes_at S i g -> bwv_funcOk M Y g) $;
-theorem bwv_funcsGet (M Y S: class) (i g: set): $ bwv_funcsOk M Y S /\ bytes_at S i g -> bwv_funcOk M Y g $;
---| Type j + 2 is that of j parameters, for each j up to N
-def bwv_typesHave (Y N: class) (.j: set): wff = $
-  A. j ((pNat j /\ ~ paLT (natv N) j) -> w32_hasAt Y (pAdd u2 j) (w32_sig (seq_rep u40 j) mz)) $;
-theorem bwv_typeGet (Y N K: class): $ bwv_typesHave Y N /\ (pNat K /\ ~ paLT (natv N) K) -> w32_hasAt Y (pAdd u2 K) (w32_sig (seq_rep u40 K) mz) $;
---| All functions that the checker takes
-theorem bwv_funcsRun (M Y T N X: class):
-  $ ((bwv_codeEnv M (seq_rep u40 u1000) T N /\ bwv_typesHave Y N) /\ sx_isList sxt_WFunc X) /\ bw_all_ok X T N = sx_True -> bwv_funcsOk M Y (bwd_funcs X) $;
+import "ahead.mm0";
+import "rel.mm0";
+--| The ops that call the host or grow the memory
+def bwd_calls (O: class): wff = $ (sx_head O = sym_bFdRead \/ sx_head O = sym_bFdWrite) \/ sx_head O = sym_bMmap $;
+--| All bodies are right, and the step from `a` is that of the bottom from `b`
+def bwd_bodiesOk (M P F: class) (.j: set): wff = $ A. j (sx_isBTerm j -> bwd_bodyOk M P F j) $;
+def bwd_stepOk (M P F: class) (a b .c .e .d: set): wff = $ (run_ub (bwd_steps M F) a -> run_ub (bwd_bottom P) b) /\
+  A. e A. c (pr a (pr e c) e. bwd_steps M F -> (e = mz /\ pr c b e. bwd_rel P F \/
+    E. d (pr b (pr e d) e. bwd_bottom P /\ abp_simAhead (bwd_steps M F) (bwd_bottom P) (bwd_rel P F) c d)) \/ run_ub (bwd_bottom P) b) $;

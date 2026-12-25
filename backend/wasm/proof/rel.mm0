@@ -4,8 +4,8 @@ import "../../amd64-bootstrap/proof/sim/halts.mm0";
 import "../../../model/yair/bottom/low.mm0";
 --| The simulation: a run of the module of the functions `F` against the program `P` of the bottom, where the word of block `l` is `l + 3`
 def bwd_words (P: class) (.b .w .k: set): class = $ relationClass b w (E. k pr b k e. sxd_prog P /\ w = pAdd wb_3 b) $;
---| The octets `B` of the module's memory, in whole pages, hold the bottom's memory `M`, which has nothing below 2^20
-def bwd_mem (B M: class) (.p .i .o: set): wff = $ (bytes_seq B (w32_len B) /\ ~ paLT (w32_len B) u100000) /\
+--| The octets `B` of the module's memory, in whole pages and at most 2^32, hold the bottom's memory `M`, which has nothing below 2^20
+def bwd_mem (B M: class) (.p .i .o: set): wff = $ (bytes_seq B (w32_len B) /\ (~ paLT (w32_len B) u100000 /\ ~ paLT u100000000 (w32_len B))) /\
   (E. p w32_memPages B p /\ A. i A. o (bytes_at M i o -> bytes_at B i o /\ ~ paLT i u100000)) $;
 --| The locals `L` are 4096 words of 64 bits, and the names of `G` have their values there
 def bwd_locals (L G: class) (.i .v .y .t .x: set): wff = $ (seq_of L u1000 seq_univ /\ A. i A. v (bytes_at L i v -> E. x w32_valRel v u40 x)) /\
