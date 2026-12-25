@@ -60,7 +60,7 @@
 		(theorem F lrnLtRightC ((O X Y class)) #"X = Y -> (paLT O X <-> paLT O Y)" (proof (by congr)))
 		(theorem F lrnBoundsC ((S T C class)) #"S = T -> ((pNat S /\ pNat C) /\ ~ paLT C S <-> (pNat T /\ pNat C) /\ ~ paLT C T)" (proof (by congr)))
 		(theorem F lrnKeptFromC ((M N B S T C Z class)) #"S = T -> (lrn_kept M N B S C Z <-> lrn_kept M N B T C Z)" (proof (by congr)))
-		(theorem F lrnLtNe ((O X class)) #"pNat O /\ paLT O X -> ~ O = X" 
+		(theorem F lrnLtNe ((O X class)) #"pNat O /\ paLT O X -> ~ O = X"
 			`(mtand (Lsyl ordIrrefl anl) (mpbird (Lsyl lrnLtRightC anr) ,(down 'anr))))
 		(theorem F lrnBelowSlot ((M N B X O J P class) (hf #"lrn_field J"))
 			#"(lrn_kept M N B mz X X /\ (pNat O /\ paLT O X)) /\ lrn_slot M B O J P -> lrn_slot N B O J P"
