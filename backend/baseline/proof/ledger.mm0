@@ -1,5 +1,5 @@
 import "shows.mm0";
---| What an op of rank 0 takes at most: `K` octets, `H` changes, and `G` branches that it opens, as `../parts.scm --rows` has them. A row that calls `flush` pays
+--| What an op of rank 0 takes at most: `K` octets, `H` changes, and `G` octets for the branch that it opens, as `../parts.scm --rows` has them. A row that calls `flush` pays
 --| for that from what is kept free besides
 def bld_row0 (I K H G: class): wff = $
   (I = blc_op_block \/ I = blt_opForget) /\ (K = mz /\ (H = mz /\ G = mz)) \/ (
@@ -14,7 +14,7 @@ def bld_row0 (I K H G: class): wff = $
   I = blc_op_store /\ (K = Tb0 (Tb0 (Tb0 (Tb1 u1))) /\ (H = mz /\ G = mz)) \/ (
   (I = blt_opRead \/ I = blt_opWrite) /\ (K = Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) /\ (H = Tb1 u4 /\ G = mz)) \/ (
   I = blc_op_mmap /\ (K = Tb0 (Tb1 (Tb1 u10)) /\ (H = Tb1 u4 /\ G = mz)) \/ (
-  I = blc_op_branch /\ (K = Tb1 (Tb1 (Tb1 u2)) /\ (H = u2 /\ G = u1)) \/ (
+  I = blc_op_branch /\ (K = Tb1 (Tb1 (Tb1 u2)) /\ (H = u2 /\ G = blc_size_branch)) \/ (
   I = blc_op_jump /\ (K = u8 /\ (H = mz /\ G = mz)) \/ (
   I = blc_op_jump_indirect /\ (K = Tb1 (Tb1 (Tb1 u1)) /\ (H = mz /\ G = mz)) \/ (
   I = blc_op_exit /\ (K = Tb1 u8 /\ (H = mz /\ G = mz)) \/ (
@@ -40,7 +40,7 @@ theorem bld_paysMore (T U S Z Q I N A B C D V E X K W R: class) (hI: $ xSet I $)
     bld_pays T U S Z Q (pr (blt_with (blt_put I N A B C D V) E X) R) $;
 theorem bld_octetsFit: $ T. -> bld_fits bld_octets0 u1 u10 $;
 theorem bld_changesFit: $ T. -> bld_fits bld_changes0 blc_size_change u10 $;
-theorem bld_opensFit: $ T. -> bld_fits bld_opens0 blc_size_branch u4 $;
+theorem bld_opensFit: $ T. -> bld_fits bld_opens0 u1 u4 $;
 --| The parts of the arena for the `N` octets at `I`, the header first: there is room for what is there before, for all items, and for the most that is asked for
 --| before each of them
 theorem bld_outRoom (N I J R M: class): $ (((pNat N /\ pNat I) /\ (pNat J /\ pNat R)) /\ (pAdd (pMul u40 J) R = N /\ paLT R u40)) /\
@@ -49,5 +49,4 @@ theorem bld_changeRoom (N I J R M: class): $ (((pNat N /\ pNat I) /\ (pNat J /\ 
   bld_bound blc_size_change u10 (pAdd I N) (pAdd I u40) M ->
     ~ paLT (pAdd (pMul (pAdd J u1) blc_change_share) blc_change_slack) (pMul blc_size_change (pAdd M blc_most_changes)) $;
 theorem bld_openRoom (N I J R M: class): $ (((pNat N /\ pNat I) /\ (pNat J /\ pNat R)) /\ (pAdd (pMul u40 J) R = N /\ paLT R u40)) /\
-  bld_bound blc_size_branch u4 (pAdd I N) (pAdd I u40) M ->
-    ~ paLT (pAdd (pMul (pAdd J u1) blc_branch_share) blc_branch_slack) (pMul blc_size_branch (pAdd M u2)) $;
+  bld_bound u1 u4 (pAdd I N) (pAdd I u40) M -> ~ paLT (pAdd (pMul (pAdd J u1) blc_branch_share) blc_branch_slack) (pAdd M blc_branch_slack) $;
