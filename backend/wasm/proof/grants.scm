@@ -27,7 +27,7 @@
 
 		(define pages #"((pNat P /\ pNat Q) /\ L = pMul P u10000)")
 		(theorem F bwd_pagesSum ((L P Q class)) (s pages " -> pAdd L (pMul Q u10000) = pMul (pAdd P Q) u10000") (proof (by lia :cert ((0 1)))))
-		(theorem F bwd_pagesLow ((A class)) #"pNat A /\ ~ paLT u10000 A -> paLT A u100000000" (proof (by lia :cert ((0 1)))))
+		(theorem F bwd_pagesBits ((A class)) #"pNat A /\ ~ paLT u10000 A -> paLT A u100000000" (proof (by lia :cert ((0 1)))))
 		(theorem F bwd_pagesFit ((L P Q class)) (s pages #" /\ ~ paLT u10000 (pAdd P Q) -> ~ paLT u100000000 (pAdd L (pMul Q u10000))") (proof (by lia :cert ((1 65536) (0 1)))))
 		(theorem F bwd_mapFits ((L N C class)) #"((pNat L /\ pNat N) /\ pNat C) /\ (~ paLT N C /\ ~ paLT u100000000 (pAdd L N)) -> ~ paLT u800000000000 (pAdd L C)" (proof (by lia :cert ((1 1) (0 1)))))
 		(theorem F bwd_pageNotLast ((P Q class)) #"((pNat P /\ pNat Q) /\ ~ paLT u10000 (pAdd P Q)) /\ ms P = u100000000 -> paLT P P" (proof (by lia :cert ((0 -1) (1 1)))))
@@ -39,7 +39,7 @@
 			(lets ((nP (pth 'anl 'anr 'anl 'anr 'anl)) (nQ (pth 'anr 'anl)) (sum `(sylc pAddNat ,nP ,nQ)) (len (pth 'anl 'anr 'anr)))
 				(named `(!! bwd_putD p (Lsyl ws_natSet ,sum) (mpbird (Lsyl bwd_pagesSet anr) ,(old `(Lmpd
 					(Lsyl ws_lenOf (Lsyl bwd_octetsVec (Lsyl bwd_grownSeq (iand ,(pth 'anl 'anl) (sylc pMulNat ,nQ (La1i ,(lia-nat 65536)))))))
-					(Lsyl bwd_pagesBy (iand ,(mp* 'w32ex_bits32 sum `(Lsyl bwd_pagesLow (iand ,sum ,(pth 'anr 'anr))))
+					(Lsyl bwd_pagesBy (iand ,(mp* 'w32ex_bits32 sum `(Lsyl bwd_pagesBits (iand ,sum ,(pth 'anr 'anr))))
 						(Lsyl bwd_pagesSum (iand (iand ,nP ,nQ) ,len)))))))))))
 
 		# -- The module at the memory.grow
