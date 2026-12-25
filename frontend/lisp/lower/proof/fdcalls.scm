@@ -19,7 +19,7 @@
 		(define rows "E. e E. g E. h (x = pr e (pr g h) /\\ P)")
 		(define P3 (pS V V V))
 		(define same-names '((bound x e g h y set) (a b c set) (P (wff e g h)) (Q wff) (is #"e = a /\ (g = b /\ h = c) -> (P <-> Q)")))
-		(theorem F lzwIn ((bound x e g h set) (y set) (P (wff e g h)))
+		(theorem F lzwTriplesIn ((bound x e g h set) (y set) (P (wff e g h)))
 			#"y ec. {x | E. e E. g E. h (x = pr e (pr g h) /\ P)} <-> E. e E. g E. h (y = pr e (pr g h) /\ P)"
 			`(!! mBeta x ,(exs '(e g h) '(aneq1d (Lsyl Teqeq1 (bi2i mSetEq))))))
 		(theorem F lzwRowTo ((bound e g h set) (a b c y set) (P (wff e g h)) (Q wff) (is #"e = a /\ (g = b /\ h = c) -> (P <-> Q)"))
@@ -35,8 +35,8 @@
 		(theorem F lz_triplesAt ((bound x e g h y set) (a b c set) (P (wff e g h)) (Q wff) (is #"e = a /\ (g = b /\ h = c) -> (P <-> Q)"))
 			#"pr a (pr b c) e. {x | E. e E. g E. h (x = pr e (pr g h) /\ P)} <-> Q"
 			`(ibii
-				(Lsyl (!! eex y (Lsyl (!! lzwRowTo e g h is) (iand anl (Lsyl (bi1i (!! lzwIn x e g h)) anr)))) (bi1i (!! df_clel y)))
-				(!! opsUse y (La1i ,P3) (Lsyl (bi2i (!! df_clel y)) (Lsyl (!! iex y) (iand anr (Lsyl (bi2i (!! lzwIn x e g h)) (!! lzwRowFrom e g h is))))))))
+				(Lsyl (!! eex y (Lsyl (!! lzwRowTo e g h is) (iand anl (Lsyl (bi1i (!! lzwTriplesIn x e g h)) anr)))) (bi1i (!! df_clel y)))
+				(!! opsUse y (La1i ,P3) (Lsyl (bi2i (!! df_clel y)) (Lsyl (!! iex y) (iand anr (Lsyl (bi2i (!! lzwTriplesIn x e g h)) (!! lzwRowFrom e g h is))))))))
 
 		# -- The calls
 		(def F lz_wasip1Calls ((dummy x e g h set)) class #"{x | E. e E. g E. h (x = pr e (pr g h) /\ lw_event e g h)}")
@@ -64,11 +64,11 @@
 		(theorem F lzwMoved ((G H class) (bound a b c set)) (str (moved "a" "b" "c") " -> lw_readFails G H") `(orrd ,(ex '(a b c) 'Lid)))
 		(theorem F lzwReadFailed ((G H class) (n r d set) (bound a b c set)) (str (moved "n" "r" "d") " -> lw_readFails G H")
 			(wits `((a ,V) (b ,V) (c ,V)) `(Lsyl (!! lzwMoved a b c) (mpbird (Lsyl lzwMovedC (iand (iand ,(at 3 1) ,(at 3 2)) ,(at 3 3))) ,(up 3)))))
-		(theorem F pub lz_readFailed ((G H class) (n r d set)) (str (moved "n" "r" "d") " -> lw_readFails G H") '(!! lzwReadFailed a b c))
+		(theorem F pub lz_readFailsBy ((G H class) (n r d set)) (str (moved "n" "r" "d") " -> lw_readFails G H") '(!! lzwReadFailed a b c))
 		(theorem F lzwReadC ((G class) (n r d set)) #"d = mz -> pr (linux_amd64_readEvent mz n r d) G = pr (linux_amd64_readEvent mz n r mz) G" (proof (by congr)))
 		(theorem F lzwNotRead ((G H class) (bound n r d set))
 			#"H = pr (linux_amd64_readEvent mz n r mz) G /\ (paLT mz n /\ linux_amd64_error r) -> lw_readFails G H"
-			(wits `((d ,(num 0))) `(Lsyl lz_readFailed
+			(wits `((d ,(num 0))) `(Lsyl lz_readFailsBy
 				(iand (iand ,(pth 'anl 'anr 'anl) (orrd (iand ,(pth 'anl 'anr 'anr) anr))) (mEqTrd ,(pth 'anl 'anl) (opsSym (Lsyl lzwReadC anr)))))))
 		(define (event-rows tells fails last)
 			(str #"E = lm_ok /\ H = pr (linux_amd64_exitEvent mz) G \/ E. m E. g ((E = lm_err m /\ " tells #" (lk_said m) G g) /\ H = pr (linux_amd64_exitEvent u1) g) \/ "
