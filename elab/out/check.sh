@@ -12,6 +12,7 @@
 # - a proof file on a frozen library (frozen-demo.scm), accepted; with a .mm0 that differs from the
 #   library, rejected by the reader
 # - the MMB written from the proofs in memory is the one made of the MMU (direct-mmb.sh)
+# - that slice as a lib (link/bundle.scm), and broken libs
 # - the gates' shared functions (test-*-gate.sh), with each YA_MMB
 # - proofs given as MMU, with :let of their own and malformed, and writes that fail (test-frozen-proof.sh)
 # - MMU read from chunks split anywhere and written in chunks, a proof over 16 MiB (mmu-unit.scm)
@@ -111,6 +112,7 @@ cmp -s "$s/slice.tokens" "$s/slice-rs.tokens" || fail "slice: the MMU differs fr
 echo "slice: $(grep -o '[0-9]* declarations, [0-9]* bytes, [0-9]* shared subproofs' "$s/slice.out"), accepted by mm0-c against peano.mm0 up to sort nat"
 echo "slice: the same tokens as mm0-rs's MMU of those lines, $(size "$s/slice-rs.mmu") bytes, $(grep -c ':let' "$s/slice-rs.mmu") :let"
 direct "$s/slice.mmu" "$s/cut.mm0" elab/peano-prop.scm
+bash link/tests/bundle.sh "$lisp" "$c" "$s/slice.mmb" "$s/cut.mm0" frontend/lisp/lower/runtime.yair
 
 # Negative controls. mm0-rs checks every proof while it converts MMU to MMB, so a broken proof never
 # reaches mm0-c; a statement that differs from the .mm0 does, and mm0-c rejects it
