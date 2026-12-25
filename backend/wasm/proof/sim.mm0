@@ -1,3 +1,0 @@
-import "goals.mm0";
---| A step from a call: what the host does, and the code behind it
-theorem bwd_fromCall (M P F: class) (a b: set): $ bwd_ofImage M P F /\ bwd_bodiesOk M P F -> bwd_atCall P F a b -> bwd_stepOk M P F a b $;
