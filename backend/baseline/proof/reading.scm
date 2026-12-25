@@ -94,7 +94,7 @@
 		(define has #"(yb_layout P L /\ pr I (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) blb_next_record) e. P)")
 		(define given (str "(" has #" /\ ((blr_ready M A Q E C K /\ ~ K = u2) /\ (blr_head M E Q O W /\ pNat N)))"))
 		(define (stored m) (str "mem_raw_storeRel M " counted-at " u8 (pAdd C u1) " m))
-		(define next (number-text 31))
+		(define next "bln_next_record_234")
 		(define (goes-on m) (str "blp_ok P L R " next " " m " (sxd_from1 (cgr_w A (cgr_w Q (cgr_w W (cgr_w O mz))))) b N"))
 		(define (done n) (str "blp_ok P L R I M (sxd_from1 (cgr_w A mz)) b " n))
 		# the parts of GIVEN, from a proof of it
