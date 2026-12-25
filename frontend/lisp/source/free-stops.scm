@@ -23,7 +23,7 @@
 		(theorem F lfqWaitC ((S Z T A B C class)) #"S = A /\ (Z = B /\ T = C) -> (lfqWait S Z T <-> lfqWait A B C)" (proof (by congr)))
 		(theorem F lfqWaited ((s z t set)) (str "lfqWaits /\\ (" (same 6 's 'z) " /\\ lfmActs z) -> ~ lfcMoves s t")
 			(inst '(s1 z1 t1) '(s z t) 'anl (λ (p) `(Lmpd ,(snd (up 3)) (mpbid (Lsyl lfqWaitC (iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))) ,p)))))
-		(def F local lfqLooked ((S T class) (dummy e g v set)) wff #"E. e E. g E. v lf_looks (lf_sus e g) v S T")
+		(def F local lfqLooked ((S T class) (dummy e g v set)) wff #"E. e E. g E. v (lfcHead v /\ lf_looks (lf_sus e g) v S T)")
 		(def F local lfqLook ((Z class) (dummy s t set)) class (str "relationClass s t ((" (same 6 's 'Z) " /\\ " (same 6 't 'Z) ") /\\ lfqLooked s t)"))
 		(theorem F lfqLookedC ((S T A B class)) #"S = A /\ T = B -> (lfqLooked S T <-> lfqLooked A B)" (proof (by congr)))
 		(theorem F lfqLookAt ((z s t set)) (str "iterEdge s t (lfqLook z) <-> (" (same 6 's 'z) " /\\ " (same 6 't 'z) ") /\\ lfqLooked s t")
@@ -182,12 +182,12 @@
 															`(iand
 																(iand
 																	(Lmpd
-																		(Lsyl lfpOnes (iand ,(fst (at 10 9))
+																		(Lsyl lfpOnes (iand ,(fst (fst (at 10 9)))
 																			(Lsyl lfqValue (iand
 																				(iand ,(right 10) (iand (Lsyl lfrOfSus (mpbid ,(same-on (at 10 4) refl) ,(fst 'anr))) ,(at 10 3)))
 																				(iand ,(fst (fst (fst (at 10 8)))) ,(snd (fst (at 10 8))))))))
 																		,(snd 'anr))
-																	,(ex '(c g u2) `(mpbid (Lsyl lfcLooksC (iand ,(at 10 4) (iand ,refl (iand ,refl ,refl)))) ,(snd (at 10 9)))))
+																	,(ex '(c g u2) `(iand ,(snd (fst (at 10 9))) (mpbid (Lsyl lfcLooksC (iand ,(at 10 4) (iand ,refl (iand ,refl ,refl)))) ,(snd (at 10 9))))))
 																,(snd (snd (at 10 8))))))))))))))))))))
 
 		# a suspension that was given back: S is then a state with its value, whose next step is no such evaluation

@@ -142,7 +142,7 @@
 																(iand ,(at 5 3) (iand ,(fst (fst (at 5 2))) (mpbid (Lsyl ioRC (Lsyl (bi1i mSetEq) anr)) ,(fst (at 5 4)))))
 																(iand (iand ,(snd (at 5 2)) (Lsyl lfpOffNo ,(snd (fst (at 5 2))))) ,(snd (at 5 1)))))))))))))))))
 		# the step from there with the value is what looked, going on
-		(def F local lfpTells ((R B S W class) (dummy v set)) wff #"E. v (B = lm_one v /\ lf_looks R v S W)")
+		(def F local lfpTells ((R B S W class) (dummy v set)) wff #"E. v ((B = lm_one v /\ lfcHead v) /\ lf_looks R v S W)")
 		(define waits "u = lm_rt b (pr (lf_kLook r s) mz)")
 		(theorem F lfpWaitMoves ((u b r s w set)) (str waits " /\\ lfcMoves u w -> mz = u1") (proof (by decide lm_binds lm_isList)))
 		(theorem F lfpWaitPasses ((u b r s w set)) (str waits " /\\ lfcPasses u w -> mz = u1") (proof (by decide)))
@@ -377,7 +377,7 @@
 																				(iand ,(fst (fst (fst (at 10 7)))) ,(fst (snd (fst (at 10 7)))))))
 																	(more
 																		`(Lsyl lfpFarOn (iand ,(edge 11) (Lsyl ioRS (iand ,(snd (snd (fst (at 11 7)))) ,(fst (fst (snd (at 11 7))))))))
-																		`(Lmpd (Lsyl lfpOnes (iand ,(fst (at 11 8)) anr)) ,(snd (at 11 9)))
+																		`(Lmpd (Lsyl lfpOnes (iand ,(fst (fst (at 11 8))) anr)) ,(snd (at 11 9)))
 																		(aims 11) (y-is 11) (snd (snd (at 11 7))) (differ 11))
 																	`(Lsyl lfpPartOf (iand (iand ,(edge 11) ,(at 11 5)) anr)))))))))))))))))))
 
