@@ -5,7 +5,6 @@
 		(core mm1)
 		(only (backend object proof tac) fst snd pth up)
 		(only (bootstrap sx lib context) tr mp*)
-		(only (logic nat peano logic cong) congr-lemmas)
 		(only (backend amd64-bootstrap proof sx lits) nat lt)
 		(prefix (only (backend amd64-baseline proof opstate) F) backend/amd64-baseline/proof/opstate:)
 		(prefix (only (backend amd64-baseline proof divop) F) backend/amd64-baseline/proof/divop:)
@@ -17,8 +16,6 @@
 		(import-unit F backend/amd64-baseline/proof/divop:F)
 		(import-unit F backend/amd64-baseline/proof/invop:F)
 		(define same '(La1i mEqId))
-		# apart, as a theorem has at most 55 bound variables
-		(define F (congr-lemmas F '((yb_op 8 #t) (sxd_op 1 #f))))
 
 		(def F abl_atStep ((N X V E Ls T S A Z D H M F R K P L W O J class)) wff
 			(string-append #"abl_atOp N V Ls S A Z D H M F R K /\ "
