@@ -5,14 +5,20 @@
 		(core mm1)
 		(only (core tactic) tac-orelse)
 		(only (logic nat peano logic cong) congr-name congr-lemmas)
-		(prefix (only (backend amd64-bootstrap proof bottom) F) backend/amd64-bootstrap/proof/bottom:))
+		(prefix (only (backend amd64-bootstrap proof bottom) F) backend/amd64-bootstrap/proof/bottom:)
+		(prefix (only (backend amd64-bootstrap proof sim wides) F) backend/amd64-bootstrap/proof/sim/wides:))
 	(export F)
 	(begin
 		(define F (unit "backend/amd64-bootstrap/proof/ops"))
 		(import-unit F backend/amd64-bootstrap/proof/bottom:F)
+		(import-unit F backend/amd64-bootstrap/proof/sim/wides:F)
 		(define F
 			(congr-lemmas F
-				'((yb_int2 4 #t) (yb_int1 4 #t) (yb_sub 2 #f) (yb_eq 2 #f) (yb_ltu 2 #f) (yb_zext 2 #f) (yb_trunc 2 #f) (yb_shl 2 #f)
+				'((yb_int2 4 #t) (yb_int1 4 #t) (yb_wide2 4 #t) (yb_wide1 4 #t) (yb_wide 1 #t)
+					(abp_isAnd 4 #t) (abp_isOr 4 #t) (abp_isXor 4 #t) (abp_isShl 4 #t) (abp_isLshr 4 #t) (abp_isAshr 4 #t) (abp_isLts 4 #t)
+					(abp_isDivs 4 #t) (abp_isRems 4 #t) (yb_sar 4 #t) (abp_isSext 4 #t)
+					(yb_and 2 #f) (yb_or 2 #f) (yb_xor 2 #f) (yb_shlBy 2 #f) (yb_lshrBy 2 #f) (yb_ashrBy 2 #f) (yb_lts 2 #f)
+					(yb_divs 2 #f) (yb_rems 2 #f) (yb_ashr 2 #f) (yb_sext 2 #f) (yb_sub 2 #f) (yb_eq 2 #f) (yb_ltu 2 #f) (yb_zext 2 #f) (yb_trunc 2 #f) (yb_shl 2 #f)
 					(yb_lshr 2 #f) (yb_mul 2 #f) (yb_divu 2 #f) (yb_remu 2 #f)
 					(yb_const 2 #f) (yb_addr 1 #f) (yb_code 1 #f) (code_ptr_word 1 #f) (code_ptr_code 2 #f)
 					(yb_blockAt 5 #t) (mem_raw_load 2 #f) (mem_raw_store 3 #f) (mem_raw_forget 2 #f) (mem_raw_forgetRel 4 #t)
@@ -60,7 +66,7 @@
 			#"(V = pr (yb_bv n) z /\ yb_bits n z) /\ (yb_int2 F G n z \/ yb_int1 F G n z) -> yb_op P L F G M V M mz"
 			(pure 1 (wit '(n1 z1) (λ (lf eq)
 				`(iand (iand ,(lf '(= V (pr (yb_bv n) z)) 'anl 'anl) ,(lf '(yb_bits n z) 'anl 'anr))
-					,(lf '(or (yb_int2 F G n z) (yb_int1 F G n z)) 'anr))))))
+					(orld (orld ,(lf '(or (yb_int2 F G n z) (yb_int1 F G n z)) 'anr))))))))
 		(theorem F pub abp_int2Add ((G class) (a b w x y z set))
 			#"(yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ paRem (pAdd x y) (pow2 w) z -> yb_int2 (yb_add a b) G w z"
 			(witN '(a1 b1 w1 x1 y1) (at2 (λ (lf eq)
@@ -103,6 +109,37 @@
 		(theorem F pub abp_int1Lshr ((G class) (a k w x z set))
 			#"yb_at G a (yb_bv w) x /\ word_div x (pow2 k) z -> yb_int1 (yb_lshr k a) G w z"
 			(int1 3 (λ (lf eq) `(iand ,(eq '(yb_lshr k a)) (iand ,(eq 'w) ,(lf '(word_div x (pow2 k) z) 'anr))))))
+		(theorem F pub abp_opWide ((P L F G M V class) (n z set))
+			#"(V = pr (yb_bv n) z /\ yb_bits n z) /\ (yb_wide2 F G n z \/ yb_wide1 F G n z) -> yb_op P L F G M V M mz"
+			(pure 1 (wit '(n1 z1) (λ (lf eq)
+				`(iand (iand ,(lf '(= V (pr (yb_bv n) z)) 'anl 'anl) ,(lf '(yb_bits n z) 'anl 'anr))
+					(Lmpd ,(lf '(or (yb_wide2 F G n z) (yb_wide1 F G n z)) 'anr) (eord (exp (orld (orrd anr))) (exp (orrd anr)))))))))
+		# The ops of 32 and 64 bits: the disjunct I, the op FORM, its width N and what it gives, REL
+		(define (wide2 i form n rel)
+			(witN '(a1 b1 w1 x1 y1) (λ (lf eq)
+				`(iand
+					(iand ,(lf '(yb_wide w) 'anl 'anr) (iand ,(lf '(yb_at G a (yb_bv w) x) 'anl 'anl 'anl) ,(lf '(yb_at G b (yb_bv w) y) 'anl 'anl 'anr)))
+					,(dis i 9 `(iand ,(eq form) (iand ,(eq n) ,(lf rel 'anr))))))))
+		(define (wide1 i form n rel)
+			(witN '(a1 k1 w1 x1) (λ (lf eq)
+				`(iand (iand ,(lf '(yb_wide w) 'anl 'anr) ,(lf '(yb_at G a (yb_bv w) x) 'anl 'anl)) ,(dis i 2 `(iand ,(eq form) (iand ,(eq n) ,(lf rel 'anr))))))))
+		(define (wide2-stmt rel op n)
+			(string-append #"((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ yb_wide w) /\ " rel " w x y z -> yb_wide2 (" op " a b) G " n " z"))
+		(theorem F pub abp_wide2And ((G class) (a b w x y z set)) (wide2-stmt "abp_isAnd" "yb_and" "w") (wide2 0 '(yb_and a b) 'w '(abp_isAnd w x y z)))
+		(theorem F pub abp_wide2Or ((G class) (a b w x y z set)) (wide2-stmt "abp_isOr" "yb_or" "w") (wide2 1 '(yb_or a b) 'w '(abp_isOr w x y z)))
+		(theorem F pub abp_wide2Xor ((G class) (a b w x y z set)) (wide2-stmt "abp_isXor" "yb_xor" "w") (wide2 2 '(yb_xor a b) 'w '(abp_isXor w x y z)))
+		(theorem F pub abp_wide2ShlBy ((G class) (a b w x y z set)) (wide2-stmt "abp_isShl" "yb_shlBy" "w") (wide2 3 '(yb_shlBy a b) 'w '(abp_isShl w x y z)))
+		(theorem F pub abp_wide2LshrBy ((G class) (a b w x y z set)) (wide2-stmt "abp_isLshr" "yb_lshrBy" "w") (wide2 4 '(yb_lshrBy a b) 'w '(abp_isLshr w x y z)))
+		(theorem F pub abp_wide2AshrBy ((G class) (a b w x y z set)) (wide2-stmt "abp_isAshr" "yb_ashrBy" "w") (wide2 5 '(yb_ashrBy a b) 'w '(abp_isAshr w x y z)))
+		(theorem F pub abp_wide2Lts ((G class) (a b w x y z set)) (wide2-stmt "abp_isLts" "yb_lts" "u1") (wide2 6 '(yb_lts a b) '(u1) '(abp_isLts w x y z)))
+		(theorem F pub abp_wide2Divs ((G class) (a b w x y z set)) (wide2-stmt "abp_isDivs" "yb_divs" "w") (wide2 7 '(yb_divs a b) 'w '(abp_isDivs w x y z)))
+		(theorem F pub abp_wide2Rems ((G class) (a b w x y z set)) (wide2-stmt "abp_isRems" "yb_rems" "w") (wide2 8 '(yb_rems a b) 'w '(abp_isRems w x y z)))
+		(theorem F pub abp_wide1Ashr ((G class) (a k w x z set))
+			#"(yb_at G a (yb_bv w) x /\ yb_wide w) /\ yb_sar w k x z -> yb_wide1 (yb_ashr k a) G w z"
+			(wide1 0 '(yb_ashr k a) 'w '(yb_sar w k x z)))
+		(theorem F pub abp_wide1Sext ((G class) (a k w x z set))
+			#"(yb_at G a (yb_bv w) x /\ yb_wide w) /\ abp_isSext w k x z -> yb_wide1 (yb_sext k a) G k z"
+			(wide1 1 '(yb_sext k a) 'k '(abp_isSext w k x z)))
 		(theorem F pub abp_opConst ((P L G M class) (n x set))
 			#"yb_bits n x -> yb_op P L (yb_const n x) G M (pr (yb_bv n) x) M mz"
 			(pure 0 (wit* '(n1 x1) (λ (lf eq)

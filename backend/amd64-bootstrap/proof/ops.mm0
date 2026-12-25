@@ -1,4 +1,5 @@
 import "bottom.mm0";
+import "sim/wides.mm0";
 --| The outcomes of the ops of the bottom machine, 1 per form. An op of `int` leaves memory as it is and has no event
 theorem abp_opInt (P L F G M V: class) (n z: set):
   $ (V = pr (yb_bv n) z /\ yb_bits n z) /\ (yb_int2 F G n z \/ yb_int1 F G n z) -> yb_op P L F G M V M mz $;
@@ -24,6 +25,31 @@ theorem abp_int1Shl (G: class) (a k w x z: set):
   $ yb_at G a (yb_bv w) x /\ paRem (pMul x (pow2 k)) (pow2 w) z -> yb_int1 (yb_shl k a) G w z $;
 theorem abp_int1Lshr (G: class) (a k w x z: set):
   $ yb_at G a (yb_bv w) x /\ word_div x (pow2 k) z -> yb_int1 (yb_lshr k a) G w z $;
+--| The same for the ops of 32 and 64 bits
+theorem abp_opWide (P L F G M V: class) (n z: set):
+  $ (V = pr (yb_bv n) z /\ yb_bits n z) /\ (yb_wide2 F G n z \/ yb_wide1 F G n z) -> yb_op P L F G M V M mz $;
+theorem abp_wide2And (G: class) (a b w x y z: set):
+  $ ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ yb_wide w) /\ abp_isAnd w x y z -> yb_wide2 (yb_and a b) G w z $;
+theorem abp_wide2Or (G: class) (a b w x y z: set):
+  $ ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ yb_wide w) /\ abp_isOr w x y z -> yb_wide2 (yb_or a b) G w z $;
+theorem abp_wide2Xor (G: class) (a b w x y z: set):
+  $ ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ yb_wide w) /\ abp_isXor w x y z -> yb_wide2 (yb_xor a b) G w z $;
+theorem abp_wide2ShlBy (G: class) (a b w x y z: set):
+  $ ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ yb_wide w) /\ abp_isShl w x y z -> yb_wide2 (yb_shlBy a b) G w z $;
+theorem abp_wide2LshrBy (G: class) (a b w x y z: set):
+  $ ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ yb_wide w) /\ abp_isLshr w x y z -> yb_wide2 (yb_lshrBy a b) G w z $;
+theorem abp_wide2AshrBy (G: class) (a b w x y z: set):
+  $ ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ yb_wide w) /\ abp_isAshr w x y z -> yb_wide2 (yb_ashrBy a b) G w z $;
+theorem abp_wide2Lts (G: class) (a b w x y z: set):
+  $ ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ yb_wide w) /\ abp_isLts w x y z -> yb_wide2 (yb_lts a b) G u1 z $;
+theorem abp_wide2Divs (G: class) (a b w x y z: set):
+  $ ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ yb_wide w) /\ abp_isDivs w x y z -> yb_wide2 (yb_divs a b) G w z $;
+theorem abp_wide2Rems (G: class) (a b w x y z: set):
+  $ ((yb_at G a (yb_bv w) x /\ yb_at G b (yb_bv w) y) /\ yb_wide w) /\ abp_isRems w x y z -> yb_wide2 (yb_rems a b) G w z $;
+theorem abp_wide1Ashr (G: class) (a k w x z: set):
+  $ (yb_at G a (yb_bv w) x /\ yb_wide w) /\ yb_sar w k x z -> yb_wide1 (yb_ashr k a) G w z $;
+theorem abp_wide1Sext (G: class) (a k w x z: set):
+  $ (yb_at G a (yb_bv w) x /\ yb_wide w) /\ abp_isSext w k x z -> yb_wide1 (yb_sext k a) G k z $;
 --| A constant, the address of a block, and the word and code of a code value
 theorem abp_opConst (P L G M: class) (n x: set): $ yb_bits n x -> yb_op P L (yb_const n x) G M (pr (yb_bv n) x) M mz $;
 theorem abp_opAddr (P L G M: class) (b s k w: set):
