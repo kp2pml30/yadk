@@ -26,7 +26,10 @@ theorem blm_offFar (X Y V W Q R: class): $ (blm_in X Y Q /\ blm_in V W R) /\ blm
 --| `S` allows a change of the word at `Q`
 def blm_sub (S Q: class) (.b: set): wff = $ A. b (blm_clear b S -> pNat b -> blm_off b Q) $;
 theorem blm_subAt (S Q X Y: class) (hX: $ xSet X $) (hY: $ xSet Y $): $ pr X Y e. S /\ blm_in X Y Q -> blm_sub S Q $;
-theorem blm_same0 (S M: class): $ T. -> blm_same S M M $;
+theorem blm_spanHas (X Y: class) (hX: $ xSet X $) (hY: $ xSet Y $): $ pr X Y e. blm_span X Y $;
+theorem blm_andLeft (S T A: class) (h: $ A e. S $): $ A e. blm_and S T $;
+theorem blm_andRight (S T A: class) (h: $ A e. T $): $ A e. blm_and S T $;
+theorem blm_same0(S M: class): $ T. -> blm_same S M M $;
 theorem blm_samePut (S M N Q V: class): $ blm_same S M N /\ blm_sub S Q -> blm_same S M (blm_put N Q V) $;
 theorem blm_sameLoad (S M N B X: class) (hB: $ xSet B $) (hX: $ xSet X $):
   $ blm_same S M N /\ (pNat B /\ blm_clear B S) -> mem_raw_loadRel M B u8 X -> mem_raw_loadRel N B u8 X $;
@@ -43,7 +46,7 @@ theorem blm_doesZext (P L G M A K X: class) (hA: $ xSet A $) (hK: $ xSet K $) (h
 theorem blm_doesWord (P L G M A B S K: class) (hA: $ xSet A $) (hB: $ xSet B $) (hS: $ xSet S $) (hK: $ xSet K $):
   $ (yb_layout P L /\ pr B (pr S K) e. P) /\ yb_at G A (yb_code S) (blm_word L B) ->
     obl_does P L (code_ptr_word A) G M (yb_bv u40) (blm_word L B) $;
-theorem blm_do (P L R S M N G X Y Q V J K: class) (b: set) (hN: $ xSet N $) (hG: $ xSet G $) (hX: $ xSet X $) (hY: $ xSet Y $) (hQ: $ xSet Q $)
+theorem blm_do (P L R N G X Y Q V J K: class) (b: set) (hN: $ xSet N $) (hG: $ xSet G $) (hX: $ xSet X $) (hY: $ xSet Y $) (hQ: $ xSet Q $)
   (hV: $ xSet V $) (hJ: $ xSet J $):
   $ (yb_layout P L /\ (yb_at G X (yb_bv u40) Q /\ yb_at G Y (yb_bv u40) V)) /\ ((pNat Q /\ mem_raw_readable N Q u8) /\ yb_bits u40 V) ->
     blp_goes P L R (blm_put N Q V) G J b K -> blp_goes P L R N G (yb_do (mem_raw_store X u8 Y) J) b (ms K) $;

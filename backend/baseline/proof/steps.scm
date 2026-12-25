@@ -30,7 +30,7 @@
 									(Teqtr (Teqtr (ax_mp (Teqcom ,(bkM-suc (- n 1))) word_powIdx) (ax_mp ,(bkM-nat (- n 1)) (ax_mp tu2 word_powSucc))) (Tmuleq1 ,(name (- n 1))))
 									,(bkM-mul (expt 2 (- n 1)) 2))))
 						(put F 'decls (cons (list 'theorem (name n) 'local (assert-text "theorem" (name n) '() statement) (cons term '())) (get F 'decls '())))))
-				F (iota 0 1 64)))
+				F (iota 0 1 65)))
 
 		# --Places
 		# K octets at B
@@ -101,6 +101,12 @@
 				(Lmpd (Lsyl anl anll) (Lsyl (!! eal y) (Lsyl (!! eal x) anlr)))))))))
 		(theorem F pub blm_subAt ((S Q X Y class) (hX "xSet X") (hY "xSet Y")) #"pr X Y e. S /\ blm_in X Y Q -> blm_sub S Q"
 			(of-names '((x hX) (y hY)) '(imp (and (wcel (pr x y) S) (blm_in x y Q)) (blm_sub S Q)) '(!! blm_subAt1 x y b)))
+		(theorem F pub blm_spanHas ((X Y class) (hX "xSet X") (hY "xSet Y")) "pr X Y e. blm_span X Y"
+			(named `(ax_mp tru (Lsyl (!! xRelI a b hX hY) (!! xPut a hX (!! xPut b hY (iand (iand anlr anr) (iand anlr anr))))))))
+		(theorem F blm_andAt ((S T class) (p set)) #"p ec. S \/ p ec. T -> p ec. blm_and S T" (named '(bi2i (!! mBeta x (oreqd xClel xClel)))))
+		(define (part-in or) (named `(ax_mp h (Lsyl (bi2i (!! df_clel z)) (Lsyl (!! eximi z (iand anl (Lsyl blm_andAt (,or anr)))) (bi1i (!! df_clel z)))))))
+		(theorem F pub blm_andLeft ((S T A class) (h "A e. S")) "A e. blm_and S T" (part-in 'orld))
+		(theorem F pub blm_andRight ((S T A class) (h "A e. T")) "A e. blm_and S T" (part-in 'orrd))
 		(theorem F pub blm_same0 ((S M class)) "T. -> blm_same S M M" (named '(iand (!! iald b (!! iald x (La1i (exp anr)))) (!! iald b (!! iald l (La1i Lid))))))
 		(define (same-load p) `(Lsyl (!! eal x) (Lsyl (!! eal b) (Lsyl anl ,p))))
 		(define (same-read p) `(Lsyl (!! eal l) (Lsyl (!! eal b) (Lsyl anr ,p))))
@@ -156,17 +162,25 @@
 			'(sylc (obl_doesWord hA hS blm_wordSet) anr (Lsyl (Lsyl anl anr) (Lsyl anr (Lsyl (blm_blockWord hB (xSetP hS hK)) anl)))))
 
 		# --A store of 8 octets
-		(theorem F pub blm_do ((P L R S M N G X Y Q V J K class) (b set) (hN "xSet N") (hG "xSet G") (hX "xSet X") (hY "xSet Y") (hQ "xSet Q") (hV "xSet V") (hJ "xSet J"))
+		(theorem F pub blm_do ((P L R N G X Y Q V J K class) (b set) (hN "xSet N") (hG "xSet G") (hX "xSet X") (hY "xSet Y") (hQ "xSet Q") (hV "xSet V") (hJ "xSet J"))
 			(str #"(yb_layout P L /\ (yb_at G X (yb_bv u40) Q /\ yb_at G Y (yb_bv u40) V)) /\ ((pNat Q /\ mem_raw_readable N Q u8) /\ yb_bits u40 V) -> "
 				"blp_goes P L R (blm_put N Q V) G J b K -> blp_goes P L R N G (yb_do (mem_raw_store X u8 Y) J) b (ms K)")
 			`(Lsyl (blp_do hN (blm_putSet hN) hG (xSetP ,(num 2) (xSetP ,(num 1) (xSetP hX (xSetP ,(num 8) hY)))) hJ)
 				(iand (Lsyl anl anl) (sylc (cgr_doesStore hX hY hQ hV) (Lsyl anr anl) (Lsyl blm_stored anr)))))
+		(theorem F blm_loadBits ((M Q X class)) "mem_raw_loadRel M Q u8 X -> yb_bits u40 X" `(mpbid ,(congr 'congr_yb_bits `(La1i ,(bkM-mul 8 8)) same) (Lsyl anl anr)))
+		# what holds for all memories, for that at the end of a walk
+		(theorem F blm_forAll ((A class) (bound m set) (P Q (wff m)) (S T wff) (hA "xSet A") (hP "m = A -> (P <-> S)") (hQ "m = A -> (Q <-> T)")) "A. m (P -> Q) -> S -> T"
+			'(Lsyl (!! eex m (mpbid (imeqd (Lsyl hP anr) (Lsyl hQ anr)) anl)) (Lsyl (!! alanex m) (iand Lid (La1i hA)))))
 		# --Numbers and shifts, for walk.scm
 		(theorem F blm_bitsOf ((X class)) #"pNat X /\ paLT X u10000000000000000 -> yb_bits u40 X" 'obl_ltBits)
 		(theorem F blm_zeroMore ((Z class)) "pNat Z -> pAdd (pMul u10000000000000000 mz) Z = Z" (proof (by lia)))
 		(theorem F blm_shl ((D X Z class)) #"(pNat X /\ yb_bits u40 Z) /\ pMul D X = Z -> cgr_shl D X Z"
 			(named `(iand anl ,(put-names '() `((q ,(num 0))) (λ (lf eq) (lf '(and (pNat q) (= (pAdd (pMul (u10000000000000000) q) Z) (pMul D X)))
 				`(iand (La1i ,(bkM-nat 0)) (mEqTrd (Lsyl blm_zeroMore (Lsyl (Lsyl anl anr) anlr)) (opsSym anr)))))))))
+		(theorem F blm_shr ((D X Z E class)) #"(pNat Z /\ (pNat E /\ paLT E D)) /\ (pAdd (pMul D Z) E = X /\ paLT Z u10000000000000000) -> cgr_shr D X Z" (named '(!! cgr_shrI r p)))
+		(theorem F blm_rem ((D X Z Q class)) #"((pNat Q /\ pNat Z) /\ paLT Z D) /\ pAdd (pMul Q D) Z = X -> paRem X D Z"
+			(named `(iand (Lsyl anr anl) (!! opsUseNat p (Lsyl anll anl) ,(put-names '() `((q ,V)) (λ (lf eq) (lf '(and (finiteNat q) (= (pAdd (pMul q D) Z) X))
+				'(iand (Lsyl anl anr) (mEqTrd (Lsyl Taddeq1 (Lsyl Tmuleq1 (Lsyl anr anr))) (Lsyl anr anl))))))))))
 		(theorem F blm_one ((N class)) "pNat N -> ms N = pAdd u1 N" (proof (by lia)))
 		# as many steps more
 		(theorem F pub blm_more ((A B N class)) #"(pNat N /\ pNat A) /\ ms A = B -> ms (pAdd A N) = pAdd B N" (proof (by lia :cert ((0 1)))))

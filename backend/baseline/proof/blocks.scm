@@ -10,7 +10,7 @@
 		(only (frontend sx baseline proof blocks) body-text number-text types-text)
 		(only (backend baseline proof code) baseline-numbers baseline-code)
 		(prefix (only (frontend sx baseline proof blocks) F) frontend/sx/baseline/proof/blocks:))
-	(export F baseline-statements mm0-name)
+	(export F baseline-statements mm0-name code-text code-types)
 	(begin
 		(define str string-append)
 		(define (mm0-name s) (list->string (map (λ (c) (if (memq c '(#\- #\+)) #\_ c)) (string->list s))))
@@ -26,6 +26,8 @@
 				(let go ((k k) (out '()))
 					(define (with op) (cons (str "(yb_let " (number-text (cadr k)) " " op " ") (go (cadddr k) (cons ")" out))))
 					(case (car k)
+						# a body that has a name
+						((oName) (cons (cadr k) out))
 						((oJump) (cons (str "(yb_jump " (label (cadr k)) (jump k)) out))
 						((oBranch) (cons (str "(yb_branch " (number-text (cadr k)) " ") (go (caddr k) (cons " " (go (cadddr k) (cons ")" out))))))
 						((oDo) (cons (front k 2) (go (caddr k) (cons ")" out))))
@@ -37,6 +39,11 @@
 									((bCode) (with (str "(code_ptr_code " (code-types (cadr g)) " " (number-text (caddr g)) ")")))
 									(else (cons (front k 3) (go (cadddr k) (cons ")" out)))))))
 						(else (cons (body-text 0 k #false) out))))))
+		(define (label-of names) (λ (n) (or (get names n #false) (number-text n))))
+		(define (numbers-names bs) (fold (λ (ff b) (put ff (cadr b) (named "bln_" (car b)))) empty bs))
+		(define label (label-of (numbers-names baseline-code)))
+		# the text of a body of code.scm
+		(define (code-text k) (text label k))
 		# as many as go in 1 definition
 		(define group 20)
 		(define (groups bs) (if (null? bs) '() (if (< (length bs) (+ group 1)) (list bs) (cons (take bs group) (groups (drop bs group))))))
@@ -45,7 +52,7 @@
 		(define (lasts i p) (if (= i 0) p `(Lsyl anr ,(lasts (- i 1) p))))
 		# (KIND NAME BINDERS SORT FORMULA PROOF) for the NUMBERS, each (NAME . NUMBER), and the blocks BS, each (NAME NUMBER TYPES BODY)
 		(define (baseline-statements numbers bs)
-			(let* ((names (fold (λ (ff b) (put ff (cadr b) (named "bln_" (car b)))) empty bs)) (label (λ (n) (or (get names n #false) (number-text n)))) (gs (groups bs)) (count (length gs))
+			(let* ((label (label-of (numbers-names bs))) (gs (groups bs)) (count (length gs))
 					(part (λ (i) (str "blb_part_" (number->string i)))) (step (λ (i n) (λ (p) (if (= i (- n 1)) (lasts i p) `(Lsyl anl ,(lasts i p)))))))
 				(append
 					(map (λ (n) (list 'def (mm0-name (car n)) '() 'class (number-text (cdr n)) #false)) numbers)
