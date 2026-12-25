@@ -96,11 +96,14 @@
 		(def F local lraIs ((B K U class) (dummy c q d n s e t set)) wff
 			(flat #"E. c E. q E. d E. n E. s E. e E. t ((pr K (lra_read c q d n s) e. B /\ (lt_expr n d e /\ lraScope B s t)) /\ U = lpr_lambda c q e t)"))
 		(def F local lraMap ((B class) (dummy k u set)) class #"relationClass k u (lraIs B k u)")
-		(def F local lraFun ((B class) (dummy k x y set)) wff #"A. k A. x A. y (pr k x e. B /\ pr k y e. B -> x = y)")
+		(def F local lraFuns ((B class) (dummy k x y set)) wff #"A. k A. x A. y (pr k x e. B /\ pr k y e. B -> x = y)")
+		(def F local lraFun ((B class)) wff #"lraFuns B /\ xSet (lraMap B)")
 		(def F local lraFunAt ((B K X Y class)) wff #"pr K X e. B /\ pr K Y e. B -> X = Y")
 		(theorem F lraFunC ((B K X Y L Z W class)) #"K = L /\ (X = Z /\ Y = W) -> (lraFunAt B K X Y <-> lraFunAt B L Z W)" (proof (by congr)))
-		(theorem F lraFunOf ((B class) (k c q d n s c2 q2 d2 n2 s2 set)) #"lraFun B -> lraFunAt B k (lra_read c q d n s) (lra_read c2 q2 d2 n2 s2)"
+		(theorem F lraFunsOf ((B class) (k c q d n s c2 q2 d2 n2 s2 set)) #"lraFuns B -> lraFunAt B k (lra_read c q d n s) (lra_read c2 q2 d2 n2 s2)"
 			(use-all '(k1 x1 y1) '(k ((c . q) d n . s) ((c2 . q2) d2 n2 . s2)) 'lraFunC))
+		(theorem F lraFunOf ((B class) (k c q d n s c2 q2 d2 n2 s2 set)) #"lraFun B -> lraFunAt B k (lra_read c q d n s) (lra_read c2 q2 d2 n2 s2)"
+			(quote (Lsyl lraFunsOf anl)))
 		(theorem F lraIsC ((B K U L V class)) #"K = L /\ U = V -> (lraIs B K U <-> lraIs B L V)" (proof (by congr)))
 		(theorem F lraMapAt ((B class) (k u set)) #"pr k u e. lraMap B <-> lraIs B k u"
 			`(bitr (ax_mp xEdge bicom) (!! relationAt k1 u1 (exp (Lsyl lraIsC (iand ,(eqs 'anl) ,(eqs 'anr)))))))

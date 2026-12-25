@@ -59,7 +59,8 @@
 		(define (body p) `(Lsyl (lraDoesOf xSetS) (iand ,(side p) anr)))
 		(define (rest p) `(Lsyl lraDoesRestOf (iand ,(side p) anr)))
 		# the same in the scope of a #let
-		(define (inner p) `(Lsyl (lraDoesOf ,(tset '((0 2 x 0 . 0) . t1))) (iand ,(side p) (Lsyl (anim2 lraScopeInArgs) anr))))
+		(define F (fold (over-classes '(B)) F (list (list 'lraScopeInArgs '(q s t) "lraScope B s t -> lraScope B (lpr_args q s) (lpr_args q t)"))))
+		(define (inner p) `(Lsyl (lraDoesOf ,(tset '((0 2 y 0 . 0) . t1))) (iand ,(side p) (Lsyl (anim2 (lraScopeInArgsAt ,(tset '(2 y 0 . 0)) xSetS xSetS)) anr))))
 		(define eqs-2 `(iand ,refl ,refl))
 		# a body for the 1st name behind those of a frame, as it is written
 		(define (from-4 p) `(mpbid (La1i (ax_mp ,(suc 3) lraFromC)) ,p))
@@ -104,4 +105,63 @@
 						`(Lsyl (lraTaskEx ,(tset (form "#seq" 'a 'b))) (Lsyl lraSeq (iand ,(fst 'anl) ,(fst (snd 'anr)))))
 						`(Lsyl (lpbSeqFrameAt xSetS xSetS xSetS xSetS xSetS xSetS xSetS xSetS xSetS smMsSet lraTwoSet)
 							(iand (iand ,(side (fst 'anr)) ,eqs-2) (iand ,(body (snd 'anl)) ,(body (snd (snd 'anr))))))))))
+
+		# -- A body behind a new name, by `#let` or by a definition of the text
+		(define (sets n) (map (λ (i) 'xSetS) (iota 0 1 n)))
+		(define let-scope "(lpr_args (lm_qArg y lm_qEnd) s)")
+		(define let-task '(5 7 (2 (2 y 0 . 0) . e3) 7 e2 6 . 0))
+		(define let-body `(5 f x 5 ,f1 (15 6 g . f) . j))
+		(define let-does
+			`(Lsyl (lpbLetAt ,@(sets 8) smMsSet (lpqMsSet smMsSet) xSetS) (iand (iand ,(op (snd (snd 'anl))) ,eqs-2) ,(inner (snd 'anr)))))
+		(define let-frame-does
+			`(Lsyl (lpbLetFrameAt ,@(sets 10) smMsSet lraTwoSet)
+				(iand (iand ,(side (fst 'anr)) ,eqs-2) (iand ,(body (snd (snd 'anl))) ,(from-4 (inner (snd (snd 'anr))))))))
+		(define let-text "yb_let f x (yb_let (ms f) (ll_bind g f) j)")
+		(define goes-in (str "lraDoes P B " let-scope " e3 (ms f) k (ms (ms f)) j"))
+		(define op-in "(lt_expr n a e2 /\\ lraGives B s e2 g x)")
+		(define does-in "(lt_expr n a e2 /\\ lraDoes P B s e2 g f (ms f) m)")
+		(define frame-in (str "lpg_block P z " rest-types " (yb_let (Tb1 u1) (ll_bind u1 mz) j)"))
+		(define frame-goes (str "lraDoes P B " let-scope " e3 (Tb1 u1) u2 (ms (Tb1 u1)) j"))
+		(define new-name #"((lt_defines c y a /\ ~ lt_isLambda a) /\ (lt_free y /\ ~ y ec. lt_taken n))")
+		(define (value-task behind) `(Lsyl (lraTaskFm ,(tset '(2 c . d))) (Lsyl lraValue (iand (iand ,(fst 'anl) ,(fst (snd 'anl))) ,behind))))
+		(define (let-text-of behind) `(Lsyl (lraTaskEx ,(tset (form "#let" 'y 'a 'b))) (Lsyl leLetIn (iand ,(fst 'anl) (iand ,(fst (snd 'anl)) ,behind)))))
+		(define F
+			(fold add-does F
+				(list
+					(list 'lraDoLet '(y a b e2 e3 x j) (str "(lt_free y /\\ " op-in ") /\\ (lt_expr (lt_add n y) b e3 /\\ " goes-in ")") "lra_ex (lt_l4 lt_letWord y a b)" let-text
+						`((0 . ,(form "#let" 'y 'a 'b)) ,let-task ,let-body) (let-text-of (fst 'anr)) let-does)
+					(list 'lraDoLetFrame '(y a b e2 e3 z m j) (str "(lt_free y /\\ " does-in ") /\\ (" frame-in " /\\ (lt_expr (lt_add n y) b e3 /\\ " frame-goes "))")
+						"lra_ex (lt_l4 lt_letWord y a b)" frame-text `((0 . ,(form "#let" 'y 'a 'b)) ,let-task ,frame-tree) (let-text-of (fst (snd 'anr))) let-frame-does)
+					(list 'lraDoValue '(y a c d e2 e3 x j) (str "(" new-name " /\\ " op-in ") /\\ (lraForms (lt_add n y) d e3 /\\ " goes-in ")") "lra_fm (lm_pair c d)" let-text
+						`((1 2 c . d) ,let-task ,let-body) (value-task (fst 'anr)) let-does)
+					(list 'lraDoValueFrame '(y a c d e2 e3 z m j) (str "(" new-name " /\\ " does-in ") /\\ (" frame-in " /\\ (lraForms (lt_add n y) d e3 /\\ " frame-goes "))")
+						"lra_fm (lm_pair c d)" frame-text `((1 2 c . d) ,let-task ,frame-tree) (value-task (fst (snd 'anr))) let-frame-does))))
+
+		# -- The end of the text
+		(define F (fold (over-classes '(B)) F (list (list 'lraAtVar '(s x i j) "lraFun B /\\ lra_at s x i j -> lraVar B s x i j"))))
+		(define main (cadr (form "main")))
+		(define main-var '(15 1 g i . j))
+		(define F
+			(fold add-does F
+				(list (list 'lraDoMain '(i j) "lt_main e. n /\\ lra_at s lt_main i j" "lra_fm lm_nil" "yb_let f (ll_var g i j) (ll_return k f)"
+					`((1 0 . 0) (0 . ,main) (5 f ,main-var 13 k . f)) `(Lsyl (lraTaskFm ,(tset '(0 . 0))) (Lsyl lraNoForms anl))
+					`(Lsyl (lpbOpAt ,(tset `(0 . ,main)) ,@(sets 4) ,(tset main-var)) (Lsyl (lwlOpVarAt xSetS ,(tset main) ,@(sets 3) ,(tset main-var))
+						(iand (Lmpd ,(snd 'anr) (Lsyl lraVarOf (Lsyl (lraAtVarAt xSetS ,(tset main) xSetS xSetS) (iand ,(fst 'anr) ,(side 'anr))))) ,refl)))))))
+
+		# -- A group: each of its lambdas is one of the list D, all of which were read
+		(def F local lraAll ((D R class) (dummy i w x set)) wff #"A. i A. w (pr i w e. R -> E. x lra_which D x i)")
+		(def F local lraAllAt ((D R I W class) (dummy x set)) wff #"pr I W e. R -> E. x lra_which D x I")
+		(theorem F lraAllC ((D R I W J V class)) #"I = J /\ W = V -> (lraAllAt D R I W <-> lraAllAt D R J V)" (proof (by congr)))
+		(theorem F lraAllOf ((D R class) (i n b set)) #"lraAll D R -> lraAllAt D R i (pr n b)" (use-all '(i1 w1) '(i (n . b)) 'lraAllC))
+		(theorem F lraGroupIs ((B class) (r d n v s g u set))
+			#"(lraFun B /\ lraScope B (lra_group r d n v s) (lpr_group r g u)) /\ (lraMates B r d n v s g /\ lraAll d r) -> lpg_group (lraMap B) u r g"
+			`(!! iald i1 (!! iald n1 (!! iald b1 (exp ,(open `(Lmpd anr (Lsyl lraAllOf ,(snd (snd 'anl)))) (list '(x1)
+				(open `(Lmpd anr (Lsyl lraMatesOf ,(down (fst (snd 'anl))))) (list '(c2 b2 q1 t1 a1 e1)
+					(let ((same `(!! xInjD xSetS xSetS xSetS xSetS (mpbid (Lsyl lwxOnlyOf ,(fst (fst 'anr))) ,(snd (up 2))))))
+						`(!! xPut q2 xSetS (!! xPut e2 xSetS
+							(mpbird (Lsyl lpiOnlyC (iand ,refl (iand ,(downs 2 (snd same))
+									(sylc xPairEq ,(downs 2 (fst same)) (sylc xPairEq ,(at 2 1) (sylc xPairEq ,(at 2 2) ,refl))))))
+								,(downs 2 `(Lsyl (lraOnlyAt xSetS ,(tset '(c2 q1 e1 (1 r . g) . u)))
+									(iand ,(fst (fst (up 3)))
+										(Lsyl (lraMateIsAt ,@(sets 11) ,(tset '((1 r . g) . u))) (iand ,(fst (snd 'anr)) (iand ,(snd (snd 'anr)) ,(snd (fst (up 3))))))))))))))))))))))
 	))
