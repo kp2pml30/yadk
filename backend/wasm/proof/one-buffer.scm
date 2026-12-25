@@ -43,10 +43,10 @@
 							(Lsyl woWordOnce (iand (mpbid (Lsyl woWordC (iand ,m= (Lsyl woNext ,q=))) ,(snd (d 0))) ,(snd (fst (up 1))))))))))
 
 		# -- A run over 1 descriptor is 1 step, over none it is none
-		(theorem F woMsInj ((n m set)) #"ms n = ms m -> n = m"
+		(theorem F woSucInj ((n m set)) #"ms n = ms m -> n = m"
 			`(!! opsUse u (La1i successorExists) @ !! opsUse v (La1i successorExists) @ mpbid (opsInj ,refl ,refl anlr anr) ,(up 2)))
 		(theorem F woPred ((a set)) #"ms a = u1 -> a = mz"
-			`(!! opsUse e (La1i (xSetN pZeroNat)) ,(tr `(Lsyl woMsInj ,(tr 'anl `(mEqTrd (La1i Tb10) (Lsyl Tsuceq ,(sym 'anr))))) 'anr)))
+			`(!! opsUse e (La1i (xSetN pZeroNat)) ,(tr `(Lsyl woSucInj ,(tr 'anl `(mEqTrd (La1i Tb10) (Lsyl Tsuceq ,(sym 'anr))))) 'anr)))
 		(theorem F woEmpty ((n set)) #"n = mz -> zEmpty n"
 			'(!! opsUseZero e (mpbird (Lsyl emptyArg (Lsyl (bi1i mSetEq) (mEqTrd anl (opsSym (Lsyl mZeroBridge anr))))) anr)))
 		(theorem F woFoldNone ((R class) (z set) (bound n v set)) #"foldVal z R n v /\ n = mz -> v = z"
@@ -225,7 +225,7 @@
 		(theorem F woWriteMem ((B A N W C class)) #"wp1_chunk u1 B A N W C -> W = bytes_slice B A N /\ C = B"
 			(open '(Lsyl anr Lid) (list '() `(sylc absurd (La1i ,(ne 1 0)) ,(fst 'anr))) (list '() `(iand ,(snd (fst 'anr)) ,(snd 'anr)))))
 		(theorem F woEventC ((D F W V N M R E class)) #"W = V /\ N = M -> (wp1_event D F W N R E <-> wp1_event D F V M R E)" (proof (by congr)))
-		(theorem F woSeqC ((W N M class)) #"N = M -> (bytes_seq W N <-> bytes_seq W M)" (proof (by congr)))
+		(theorem F woOctetsC ((W N M class)) #"N = M -> (bytes_seq W N <-> bytes_seq W M)" (proof (by congr)))
 		(theorem F woDoneC ((C D Q N M R T X Y class))
 			#"C = D /\ N = M -> (wp1_success C Q N R T X \/ T = C /\ wo_noCount Y X <-> wp1_success D Q M R T X \/ T = D /\ wo_noCount Y X)" (proof (by congr)))
 		(define moved (fst 'anr))
@@ -238,7 +238,7 @@
 		(theorem F pub wo_read ((F B P A N Q T E X class) (bound w s set))
 			(string-append (call "mz") (flat #"E. w E. s ((bytes_seq w N /\ wp1_event mz F w N s E) /\
 				(wp1_success (seq_write B A w N) Q N s T X \/ T = seq_write B A w N /\ wo_noCount (w32_hostContinue u2) X))"))
-			(cases-of '(w s) `(iand (iand (mpbid (Lsyl woSeqC ,count=) ,(fst (snd moved))) ,(event refl)) ,(done `(Lsyl woReadMem ,chunk)))))
+			(cases-of '(w s) `(iand (iand (mpbid (Lsyl woOctetsC ,count=) ,(fst (snd moved))) ,(event refl)) ,(done `(Lsyl woReadMem ,chunk)))))
 		(theorem F pub wo_write ((F B P A N Q T E X class) (bound s set))
 			(string-append (call "u1") (flat #"E. s (wp1_event u1 F (bytes_slice B A N) N s E /\
 				(wp1_success B Q N s T X \/ T = B /\ wo_noCount (w32_hostContinue u2) X))"))
