@@ -131,7 +131,10 @@
 			(or (and (name? x) (assq (peel x) (structs-of g)))
 				(let ((o (and (name? x) (assq (peel x) (opens-of g)))))
 					(complain (place-of x at)
-						(if (and o (eq? (cadr o) 'open-struct)) (str "a part of " (car o) " stands behind this") (str "no structure: " (strip x)))))))
+						(cond
+							((not (and o (eq? (cadr o) 'open-struct))) (str "no structure: " (strip x)))
+							((assq (car o) (get g 'last '())) (str "the parts of " (car o) " are not all in front of this"))
+							(else (str (car o) " is declared behind this")))))))
 		# the name that has got a number in `opened-from`, as it stands in the macro
 		(define (written s)
 			(let loop ((l (reverse (string->list (symbol->string s)))) (digits? #f))
@@ -285,6 +288,7 @@
 			# (K VALUE OCTETS SCOPE STATE) of the address of the field F of S at B, which has 1 or 8 octets
 			(define (cell b s f at sc st k)
 				(lets ((s (struct-of s at g)) (e (field-of s f at)))
+					(if (assq (car s) (opens-of g)) (complain (place-of f at) (str (car e) " is a section, only its fields have a value")))
 					(if (not (memv (caddr e) '(1 8))) (complain (place-of f at) (str "the field " (car e) " has " (caddr e) " octets, not 1 or 8")))
 					(plus-offset b (cadr e) 64 #f at sc st (λ (v sc st) (k v (caddr e) sc st)))))
 			(define (operation h x width bind at sc st k)
@@ -879,13 +883,13 @@
 						(foldr
 							(λ (x r)
 								(if (and (eq? (head x) 'extend) (eq? (car (extended x g)) name))
-									(foldr (λ (p r) (cons (put-at (place-of p (place-of x #f)) (peel p)) r)) r (cddr (peel x)))
+									(foldr (λ (p r) (cons (cons (place-of p (place-of x #f)) (peel p)) r)) r (cddr (peel x)))
 									r))
 							'() ds)))
 				(if (not e) (complain (place-of x at) (str "no open enum: " (strip x))))
 				(let loop ((rows rows) (r '()))
 					(if (pair? rows)
-						(lets ((d (peel (car rows))) (at (place-of (car rows) at)))
+						(lets ((at (car (car rows))) (d (cdr (car rows))))
 							(if (not (and (pair? d) (= (count d) 2) (every name? d))) (complain at "a row is (MEMBER BLOCK)"))
 							(let ((m (peel (car d))))
 								(if (not (assq m (cdr e))) (complain at (str "the enum " (car e) " has no member " m)))
@@ -926,7 +930,8 @@
 		(define (add-macro g x at)
 			(lets ((as (operands x 2 at)) (h (peel (car as))))
 				(if (not (and (pair? h) (every name? h))) (complain at "a macro is (macro (NAME ARG ...) TEMPLATE)"))
-				(lets ((names (map peel h)) (name (car names)))
+				(lets ((names (map peel h)) (name (car names)) (bad (find (λ (s) (memv 46 (string->list (symbol->string s)))) names)))
+					(if bad (complain at (str "a macro has " bad " as its name or an ARG, but only a member or a section has a dot")))
 					(if (assq name (macros-of g)) (complain at (str "2 macros are named " name)))
 					(with g 'macro (list name (cdr names) (cadr as) at)))))
 		# a macro uses only those before it, so each use comes to an end
@@ -1071,12 +1076,18 @@
 		(define (table-note o g)
 			(let ((e (peel (caddr (peel (cadddr o))))))
 				(cons 'table (cons (car o) (cons e (zip (λ (m b) (list (car m) b)) (cdr (assq e (enums-of g))) (cdr (assq (car o) (tables-of g)))))))))
+		(define (check-dots x at)
+			(lets ((d (peel x)) (at (place-of x at)))
+				(let loop ((l d))
+					(cond
+						((pair? l) (check-dots (car l) at) (loop (cdr l)))
+						((and (pair? d) (not (null? l))) (complain at "a dot has no meaning here"))))))
 		# the blocks of the program DS, each before those that are made of it, and what is known of its forms:
 		# (enum NAME (MEMBER NUMBER) ...), (table NAME ENUM (MEMBER BLOCK) ...) for an open one, (block NAME NUMBER) with its place in the output,
 		# (struct NAME SIZE (FIELD OFFSET OCTETS) ...), (loop NAME ((VALUE . TYPE) ...) INVARIANT), (procedure NAME OFFSET OCTETS RESULT STRUCT),
 		# (dispatch BLOCK TABLE), (lowering NAME RANK MOST COUNTS) with the number of pushes of each arm
 		(define (expand-program ds)
-			(lets ((g (fold add (joined ds) ds)) (g (fold add-procedure g (filter (λ (x) (eq? (head x) 'procedure)) ds))) (_ (check-macros (macros-of g))) (_ (check-sets g)) (_ (for-each (λ (t) (check-table g t)) (tables-of g)))
+			(lets ((_ (for-each (λ (x) (check-dots x #f)) ds)) (g (fold add (joined ds) ds)) (g (fold add-procedure g (filter (λ (x) (eq? (head x) 'procedure)) ds))) (_ (check-macros (macros-of g))) (_ (check-sets g)) (_ (for-each (λ (t) (check-table g t)) (tables-of g)))
 					(rs (filter self (map (λ (x) (expand-form g x)) ds))) (blocks (append-all (map car rs))))
 				(let loop ((bs blocks) (names '()))
 					(if (pair? bs)

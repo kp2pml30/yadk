@@ -57,11 +57,17 @@ the rows of their tables, and for each block of the output its place there, `(bl
 
 Several files add their parts to 1 enum, structure or table, and M-YAIR gives out the numbers:
 
-	(open-enum op) (open-struct state) (open-table rows op)       # core.myair
-	(extend op number (add 3))                                    # int.myair
+	# core.myair
+	(open-enum op) (open-struct state) (open-table rows op)
+	(extend op end)
+	(extend rows (end row-end))
+	(block row-end (a v) (linux_amd64_exit (get a state.int total)))
+	# int.myair
+	(extend op number (add 2))
 	(extend state (int total (seen 1)))
 	(extend rows (number row-number) (add row-add))
-	(set a state.int total 0) (push a op.number)                  # uses, in any file
+	(block row-number (a v) (set a state.int total v) (jump row-add (a op.add)))
+	(block row-add (a v) (set a state.int total (+ (get a state.int total) v)) (jump row-end (a v)))
 
 - `(open-enum E)`, `(extend E MEMBER ...)`: MEMBER is NAME, or (NAME N) for a number that others rely on. It is the number `E.NAME`. The
   numbers go from 0 to `(size E)` - 1: those that aren't fixed get what the fixed ones leave, in the order of the text. A name or a number
@@ -69,7 +75,7 @@ Several files add their parts to 1 enum, structure or table, and M-YAIR gives ou
 - `(open-struct S)`, `(extend S (SECTION FIELD ...) ...)`: a section belongs to 1 component and is the structure `S.SECTION`, so there are
   `(get P S.SECTION F)`, `(size S.SECTION)` and frames `(S.SECTION F)`, where P is the address of the whole S. Sections lie in the order of the
   text, and each starts at a multiple of 8, whatever is in front of it. In a section nothing is aligned, as in every structure. The fields of S
-  are its sections: `(field P S SECTION)`. `(size S)` is a multiple of 8
+  are its sections: `(field P S SECTION)`, but `get`, `set` and frames take only a field of a section. `(size S)` is a multiple of 8
 - `(open-table T E)`, `(extend T (MEMBER BLOCK) ...)`: a code table with 1 row for each member of the open enum E, whose name stands there
   without `E.`. A row that is missing is refused at the place of the member
 
@@ -77,8 +83,8 @@ No name that a program gives has a dot, so `op.add` and `state.int` are never th
 files and the text in them. What sees what:
 
 - Bodies of blocks, and the frames of procedures, see all parts, also those behind them. A part may stand in front of its `open-` form
-- Numbers outside of bodies, in a `define` or the octets of a field, see the members and the sizes of all enums and tables, but of an open
-  structure only the sections in front, and S itself only behind its last part
+- Numbers outside of bodies, in a `define` or the octets of a field, see the members and the sizes of all open enums and tables, but of an
+  open structure only the sections in front, and S itself only behind its last part. A `code-table` or a `struct` has to stand in front
 - The N of a member sees only the `define`s in front that are made of numerals and such names
 
 There is no form with which a component says that it needs another one: a member, a section, a block or a macro that isn't there is refused at

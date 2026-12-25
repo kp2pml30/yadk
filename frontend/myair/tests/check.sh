@@ -51,6 +51,19 @@ chmod +x "$dir/machine"
 "$dir/machine" || fail "the check $? of machine.myair fails"
 expand --notes frontend/myair/tests/arena.myair frontend/myair/tests/machine.myair | grep "^(lowering" | cmp - <(printf "(lowering double 1 3 (3))\n(lowering triple 2 6 (2 0 6))\n")
 
+# the expander gives the same octets as ever. Only the programs here: the others have hashes that change with each edit of theirs
+(cd "$dir" && sha256sum --check --quiet) <<-'END' || fail "other octets than before; if a program here has changed, so does its hash"
+	0fce690e0de335e2ac90b4831c81ddeb11e6f13ee1b896406001a826faab0136  forms.yair
+	3750101a83f5dbae39530a513d9634eba5b4966d75819526c02c5054a3025c73  machine.yair
+	e3f2c879724402ec0fe5f3e18b6725c73e1ac8cce3e7809d06e3b742a56c12e3  names.yair
+	e97753d046df5f7d559e9679f9db59ac7fa87198695017091240dbe73bb90a18  sort.yair
+END
+
+# the example of the README
+sed -n '/^## Open Declarations/,/^## Procedures/s/^\t//p' frontend/myair/README.md >"$dir/example.myair"
+[[ -s $dir/example.myair ]] || fail "no example in the README"
+expand "$dir/example.myair" >/dev/null || fail "the example of the README is refused"
+
 # the parts of open declarations, with the files in 3 orders, each with its own numbers
 open() {
 	local files=("${@/#/frontend/myair/tests/open/}")
