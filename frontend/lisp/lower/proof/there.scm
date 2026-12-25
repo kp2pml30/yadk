@@ -77,11 +77,12 @@
 		(define count (length runtime-code))
 		(define F
 			(fold (λ (F n) (add F (name "lztMs" n) '() (str "ms " (number-text (- n 1)) " = " (number-text n)) '(:steps (by lia)))) F (iota 1 1 count)))
-		# F with the values for the runtime RUN and `PREBlockN`, that it has block N, whose body is the text (BODY N); CODE has all of them
-		(define (with-blocks F pre run code body)
+		# F with the values for the runtime RUN and `PREBlockN`, that it has block N, whose body is the text (BODY N); CODE has all of them,
+		# and (SET-OF K) proves that the body K is a set
+		(define (with-blocks F pre run code set-of body)
 			(define (at-block n)
 				(let ((b (list-ref code n)))
-					(foldr (λ (k p) `(lztNext ,(name "lztMs" k) ,p)) `(ax_mp ,(pS (set-of-types (car b)) (set-of-body (cadr b))) skv_cons0)
+					(foldr (λ (k p) `(lztNext ,(name "lztMs" k) ,p)) `(ax_mp ,(pS (set-of-types (car b)) (set-of (cadr b))) skv_cons0)
 						(reverse (iota 1 1 (+ n 1))))))
 			(fold
 				(λ (F n)
@@ -90,7 +91,7 @@
 				(with-values F pre run) (iota 0 1 count)))
 		# the blocks NS together
 		(define (blocks-in pre ns) (foldr (λ (n q) (if q `(iani ,(name pre "Block" n) ,q) (name pre "Block" n))) #false ns))
-		(define F (with-blocks F "lzt" 's_lz_run runtime-code (λ (n) (str "lzb_" n))))
+		(define F (with-blocks F "lzt" 's_lz_run runtime-code set-of-body (λ (n) (str "lzb_" n))))
 		(theorem F pub lz_runKept () #"lz_hasRuntime (yod_prog (s_lz_lower_kept s_lz_run))" (blocks-in "lzt" (shared-blocks count)))
 		(theorem F pub lz_runLinux () #"lz_hasLinux (yod_prog (s_lz_lower_kept s_lz_run))" (blocks-in "lzt" platform-blocks))
 		(theorem F pub lz_runLen () #"list_len (s_lz_lower_kept s_lz_run) = sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))" 'lztLen)

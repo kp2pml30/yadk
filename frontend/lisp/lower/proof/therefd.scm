@@ -3,6 +3,8 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (frontend sx baseline proof tac) num pS)
+		(only (frontend sx baseline proof exec) set-of-op set-of-body)
 		(only (frontend lisp lower wasip1) wasip1-calls)
 		(only (frontend lisp lower proof blocks) shared-blocks platform-blocks)
 		(only (frontend lisp lower proof code) runtime-code)
@@ -16,8 +18,17 @@
 		(import-unit F frontend/lisp/lower/proof/there:F)
 		(import-unit F frontend/lisp/lower/proof/wasip1ops:F)
 		(import-unit F frontend/lisp/lower/export/run-wasip1:F)
+		# proofs that an op, and a body, is a set, where calls of WASIp1 are in lets
+		(define (set-of-let f)
+			(let ((tag (and (eq? (car f) 'oB) (assq (car (cadr f)) '((bFdRead 0) (bFdWrite 1))))))
+				(if tag (apply pS (map num (cons 16 (append (cdr tag) (cdr (cadr f)))))) (set-of-op f))))
+		(define (set-of k)
+			(case (car k)
+				((oLet) (pS (num 5) (num (cadr k)) (set-of-let (caddr k)) (set-of (cadddr k))))
+				((oBranch) (pS (num 7) (num (cadr k)) (set-of (caddr k)) (set-of (cadddr k))))
+				(else (set-of-body k))))
 		(define F
-			(with-blocks F "lzu" 's_lz_run_wasip1 (wasip1-calls runtime-code)
+			(with-blocks F "lzu" 's_lz_run_wasip1 (wasip1-calls runtime-code) set-of
 				(λ (n) (case n ((45) "(lz_getBlock (wasip1_read u4 (Tb1 u2) u1))") ((49) "(lz_putBlock (wasip1_write u1 u2 (Tb1 u1)))") (else (str "lzb_" n))))))
 		(theorem F pub lz_wasip1RunKept () "lz_hasRuntime (yod_prog (s_lz_lower_kept s_lz_run_wasip1))" (blocks-in "lzu" (shared-blocks (length runtime-code))))
 		(theorem F pub lz_wasip1RunCalls () "lz_hasWasip1 (yod_prog (s_lz_lower_kept s_lz_run_wasip1))" (blocks-in "lzu" platform-blocks))
