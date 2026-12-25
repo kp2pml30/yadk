@@ -125,7 +125,7 @@
 		(theorem F bwd_runAt ((F B C D V W L R class)) #"C = D /\ V = W -> bwd_run F B C V L R = bwd_run F B D W L R" (proof (by congr)))
 		(theorem F bwd_growIs ((A class)) (s "sx_isNat A -> bwd_code " grow-code " = seq_cons w32_memoryGrow (bwd_line (sx_Cons sx_wExtend (sx_Cons (sx_wSet A) sx_Nil)))")
 			(let ((rest '((La1i sx_isWIns_wExtend) (Lsyl sx_isWIns_wSet Lid))))
-				`(mEqTrd (sylc bwd_codeThen (La1i sx_isWIns_wGrow) ,(code-of rest)) (Lsyl congr_seq_cons (iand (La1i bwv_iwGrow) ,(arm-is rest))))))
+				`(mEqTrd (sylc bwd_codeThen (La1i sx_isWIns_wGrow) ,(code-of rest)) (Lsyl w32ex_consEq (iand (La1i bwv_iwGrow) ,(arm-is rest))))))
 		(theorem F bwd_doesGrow ((M F X B K L R A Q class) (bound a x set))
 			(s #"(sx_isNat A /\ yb_bits u20 Q) /\ A. a (a = bwd_growing F B K L R A Q -> a ec. X) -> bwd_does M F X B " grow-code " (seq_cons (w32_val u20 Q) mz) L (seq_cons " (label "(bw_address A K)") " R)")
 			`(Lsyl (bi2i bwd_doesIs) (a1d (mpbird (Lsyl bwd_okState (Lsyl bwd_runAt (iand (Lsyl bwd_growIs ,(pth 'anl 'anl)) (Lsyl (!! bwv_oneOf x) (Lsyl bwd_valSet ,(pth 'anl 'anr))))))

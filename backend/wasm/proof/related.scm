@@ -32,7 +32,7 @@
 			'(Lsyl (!! iex m) (Lsyl (!! iex g) (Lsyl (!! iex e) (Lsyl (!! iex w) (!! iex k))))))
 		(define tail-ins `(mEqTr bwv_iwTail (ax_mp (mEqTr (ax_mp sx_arg1Node natvEq) (ax_mp tru ,(sxb-natv 4))) congr_w32_returnCall)))
 		(theorem F bwd_hangCode () "bwd_code (sx_wThen (sx_wTail (sx_B0 (sx_B0 (sx_B1 sx_Z)))) sx_wEnd) = seq_cons (w32_returnCall u4) mz"
-			`(mEqTr (ax_mp sx_isWCode_wEnd (ax_mp (ax_mp ,(sxb-isnat 4) sx_isWIns_wTail) bwd_codeThen)) (ax_mp (iani ,tail-ins bwd_codeEnd) congr_seq_cons)))
+			`(mEqTr (ax_mp sx_isWCode_wEnd (ax_mp (ax_mp ,(sxb-isnat 4) sx_isWIns_wTail) bwd_codeThen)) (ax_mp (iani ,tail-ins bwd_codeEnd) w32ex_consEq)))
 		(theorem F bwd_fewLow ((A class)) (string-append #"pNat A /\ paLT A " few " -> paLT A u100000000") (proof (by lia :cert ((0 1)))))
 		(theorem F bwd_fewBits ((A class)) (string-append #"pNat A /\ paLT A " few " -> yb_bits u20 A") '(sylc w32ex_bits32 anl bwd_fewLow))
 	))

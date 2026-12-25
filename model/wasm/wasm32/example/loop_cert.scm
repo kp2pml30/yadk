@@ -106,7 +106,7 @@
 						(w32ex-ands `(mEqTrd anr (opsSym ,(w32ex-pairEq p r)))
 							(w32ex-transport 'congr_w32_blockType '(iani w32ex_emptySig (orl (iani mEqId (orl mEqId)))) module p r)
 							`(mEqTrd ,u (opsSym ,(rev r)))
-							(w32ex-transport 'congr_w32_prior 'body w h (w32ex-equal 'congr_seq_cons q b) 'anlr (rev p) u)
+							(w32ex-transport 'congr_w32_prior 'body w h (w32ex-equal 'w32ex_consEq q b) 'anlr (rev p) u)
 							(w32ex-transport 'congr_w32_pop '(w32ex_popNone w32ex_emptyStack) zero n k)
 							(w32ex-transport 'congr_w32_prior 'tail w h b (w32ex-refl 'w32ex_tail)
 								`(mEqTrd (sylc ws_appEq ,u ,k) (La1i (ws_appEmptyR (! seq_emptySeq seq_univ)))) result)

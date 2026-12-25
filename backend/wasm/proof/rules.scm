@@ -93,7 +93,7 @@
 		(theorem F bwv_boolStack () "w32_stack (seq_cons u20 mz)"
 			'(ax_mp (iani (ax_mp (iani (orl (! mEqId u20)) bwv_tysNil) bwv_tysCons) bwv_oneFits) bwv_stackOf))
 		(theorem F bwv_popOne ((K class)) "w32_stack K -> w32_pop (seq_cons u20 K) (seq_cons u20 mz) K"
-			`(mpbid ,(rw `((C . (mEqTrd (Lsyl bwv_catCons (iand (La1i (iani ,(num 32) w32ex_emptyStack)) Lid)) (Lsyl congr_seq_cons (iand ,same bwv_catNil))))) '(w32_pop C N K) #f)
+			`(mpbid ,(rw `((C . (mEqTrd (Lsyl bwv_catCons (iand (La1i (iani ,(num 32) w32ex_emptyStack)) Lid)) (Lsyl w32ex_consEq (iand ,same bwv_catNil))))) '(w32_pop C N K) #f)
 				(Lsyl bwv_popCat (iand (La1i bwv_boolStack) Lid))))
 		(theorem F bwv_strIs ((M W H I B C A Z class) (bound p r n u k q c d y set))
 			#"w32_structured M W H I B C A Z <-> E. p E. r E. n E. u E. k E. q E. c E. y (y = w32_sig p r /\ w32_blockType M p r /\ u = w32_rev r /\ w32_prior W H (seq_cons q B) c (w32_rev p) u /\ w32_pop A n k /\ w32_prior W H B C (w32_cat u k) Z /\ ((I = w32_block y c /\ q = u /\ n = w32_rev p) \/ (I = w32_loop y c /\ q = w32_rev p /\ n = q) \/ E. d (I = w32_if y c d /\ q = u /\ n = seq_cons u20 (w32_rev p) /\ w32_prior W H (seq_cons q B) d (w32_rev p) u)))"
@@ -111,7 +111,7 @@
 										(mpbird ,(rw `((c . (Lsyl bwv_catNil ,k))) '(w32_prior W H B C c Z) #f) (Lsyl anr anr))))
 								(orrd ,(lf '(ex d (and (and (and (= I (w32_if y c d)) (= q u)) (= n (seq_cons (u20) (w32_rev p)))) (w32_prior W H (seq_cons q B) d (w32_rev p) u)))
 									`(!! bwv_put d (Lsyl ws_seqSet ,ve) (mpbird ,(rw '((d . anr)) '(and (and (and (= I (w32_if y c d)) (= q u)) N) (w32_prior W H Q d R (mz))) #f)
-										(Lsyl (iand (iand (iand ,same ,same) (Lsyl congr_seq_cons (iand ,same (opsSym ,rev)))) ,(arm (pth 'anr 'anl 'anr))) anl)))))))))))
+										(Lsyl (iand (iand (iand ,same ,same) (Lsyl w32ex_consEq (iand ,same (opsSym ,rev)))) ,(arm (pth 'anr 'anl 'anr))) anl)))))))))))
 		(theorem F pub bwv_ifRule ((M L R B D E C K Z class))
 			#"(((w32_vec D /\ w32_vec E) /\ w32_vec C) /\ w32_vec B) /\ ((w32_stack K /\ w32_stack (seq_cons u20 K)) /\ w32_stack Z) -> (bwv_has M L R (w32_jdg (seq_cons mz B) D mz mz) /\ bwv_has M L R (w32_jdg (seq_cons mz B) E mz mz)) /\ bwv_has M L R (w32_jdg B C K Z) -> bwv_has M L R (w32_jdg B (seq_cons (w32_if (w32_sig mz mz) D E) C) (seq_cons u20 K) Z)"
 			(let ((g (λ (p) `(Lsyl ,p anl))) (vs (pth 'anl 'anl 'anl)))

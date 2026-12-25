@@ -65,7 +65,7 @@
 						`(orld @ iand ,(w32ex-transport 'echo_fitEq 'fit 'anr (at 2))
 							(!! xPut z x ,(w32ex-ands
 								(w32ex-transport 'echo_bitsEq '(echo_decode x bits count) 'anlr (hit 2) (hit 1) (hit 3) 'anr)
-								zero `(opsSym ,(w32ex-equal 'congr_seq_cons (w32ex-pairEq (hit 1) 'anr)
+								zero `(opsSym ,(w32ex-equal 'w32ex_consEq (w32ex-pairEq (hit 1) 'anr)
 									`(La1i (w32ex_dropOne (xSetP ,t ,z)))))))))))))
 		(define (load-step b bytes page x bits fit count)
 			(let* ((at (lambda (i) (w32ex-at 14 i))) (m (at 8)) (j (at 11)) (q (at 12))
@@ -104,7 +104,7 @@
 						(w32ex-transport 'congr_w32_takeTyped 'w32ex_takeNil zero p 'anr)
 						`(opsSym ,(w32ex-equal 'congr_w32_run (w32ex-refl '(w32_store B mz mz)) (w32ex-refl 'C)
 							'(mEqTrd (Lsyl ws_revEq anr) (La1i hi_revNil)) zero
-							(w32ex-equal 'congr_seq_cons lab (w32ex-refl 'hi_labels)) (w32ex-refl 'w32_afterRequest)))))))
+							(w32ex-equal 'w32ex_consEq lab (w32ex-refl 'hi_labels)) (w32ex-refl 'w32_afterRequest)))))))
 		(theorem F echo_nonzero () #"~ u1 = mz"
 			'(mt (opsSym Lid) (xLtNe pZeroNat (mpbir (ordLtCongR Tb10) (ordLtSuccSelf pZeroNat)))))
 		(define (branch full?)

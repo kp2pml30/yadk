@@ -46,7 +46,7 @@
 							(w32ex-at 4 1) (w32ex-pairEq (w32ex-at 4 2) (w32ex-at 4 3) 'anr))
 						(if read
 							`(orld ,(w32ex-ands `(opsSym ,(ins '(ms u4))) (w32ex-refl old-globals)
-								`(opsSym ,(w32ex-equal 'congr_seq_cons (w32ex-pairEq (at 3) (at 4)) zero))))
+								`(opsSym ,(w32ex-equal 'w32ex_consEq (w32ex-pairEq (at 3) (at 4)) zero))))
 							`(orrd @ iand (iand (opsSym ,(w32ex-pairEq (w32ex-refl '(ms u2)) (w32ex-refl '(Tb0 (ms u2))) (w32ex-at 4 1)))
 								,(w32ex-at 4 2)) @ !! xPut y ,z
 								,(w32ex-ands

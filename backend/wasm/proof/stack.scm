@@ -19,7 +19,7 @@
 
 		(def F bwv_tys ((dummy t set)) class #"{t | t = mz \/ w32_width t}")
 		(theorem F pub bwv_widthSet ((T class)) "w32_width T -> xSet T"
-			`(ax_mp tru (eord (La1i (mpbird congr_xSet (La1i ,(num 32)))) (La1i (mpbird congr_xSet (La1i ,(num 64)))))))
+			`(ax_mp tru (eord (La1i (mpbird bwv_setEq (La1i ,(num 32)))) (La1i (mpbird bwv_setEq (La1i ,(num 64)))))))
 		(theorem F bwv_tysInD ((T class) (bound t v set)) #"xSet T -> (T = mz \/ w32_width T) -> T e. {t | t = mz \/ w32_width t}"
 			'(!! sx_abI t v (oreqd Teqeq1 congr_w32_width)))
 		(theorem F bwv_tysIn ((T class)) "w32_width T -> T e. bwv_tys" '(sylc (!! bwv_tysInD t v) bwv_widthSet (orrd Lid)))
