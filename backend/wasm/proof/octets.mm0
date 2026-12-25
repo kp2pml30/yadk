@@ -1,0 +1,13 @@
+import "rel.mm0";
+import "../../object/proof/mem.mm0";
+import "mem.mm0";
+import "../../amd64-bootstrap/proof/valload.mm0";
+import "../../amd64-baseline/proof/doops.mm0";
+--| What the bottom loads the module loads, at an address below 2^32
+theorem bwd_memLoad (B M A K N: class) (s: set): $ bwd_mem B M /\ (pNat A /\ mem_raw_loadRel M A K s) ->
+  (yb_bits u20 A /\ w32_fits B A K) /\ w32_loadBits B A K N mz s $;
+--| The bottom may forget octets
+theorem bwd_memLess (B M O: class) {i o: set}: $ bwd_mem B M /\ abl_less M O -> bwd_mem B O $;
+--| A store of the bottom may go to the module, too, and the memories stay related
+theorem bwd_memStore (B M A K X O: class): $ bwd_mem B M /\ (pNat A /\ mem_raw_storeRel M A K X O) ->
+  (yb_bits u20 A /\ w32_fits B A K) /\ bwd_mem (seq_write B A (mem_raw_le K X) K) O $;

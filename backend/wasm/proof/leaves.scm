@@ -20,8 +20,7 @@
 		(define (tr a b) `(mEqTrd ,a ,b))
 		(define F (congr-lemmas F '((w32_typeAt 3 #t) (w32_callEffect 5 #t) (sx_isNat 1 #t) (w32_returnCall 1 #f) (w32_returnCallIndirect 1 #f))))
 		(theorem F congr_bw_arity ((A B C D class)) #"A = B /\ C = D -> bw_arity A C = bw_arity B D" '(sylc bw_arityEq anl anr))
-		(theorem F congr_pAdd ((A B C D class)) #"A = B /\ C = D -> pAdd A C = pAdd B D" (proof (by congr)))
-		(theorem F bwv_addTwo ((A B class)) "A = B -> pAdd u2 A = pAdd u2 B" `(Lsyl congr_pAdd (iand ,same Lid)))
+		(theorem F bwv_addTwo ((A B class)) "A = B -> pAdd u2 A = pAdd u2 B" `(Lsyl bwv_addEq (iand ,same Lid)))
 		(theorem F congr_nat_pred((A B class)) "A = B -> nat_pred A = nat_pred B" 'nat_predEq)
 		(theorem F congr_sx_head ((A B class)) "A = B -> sx_head A = sx_head B" 'sx_headEq)
 

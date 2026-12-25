@@ -1,0 +1,11 @@
+import "../../amd64-bootstrap/proof/tailarith.mm0";
+--| With `C + N` of 64, a remainder by 2^N is that of the remainder by 2^64
+theorem bwd_remRem (G: wff) (U C N R S: class) {q1 q2 q3 q4 r: set}
+  (nu: $ G -> pNat R /\ pNat S $) (nc: $ G -> (pNat C /\ pNat N) /\ pAdd C N = u40 $)
+  (h1: $ G -> paRem U (pow2 u40) R $) (h2: $ G -> paRem U (pow2 N) S $):
+  $ G -> paRem R (pow2 N) S $;
+--| The shift left by `C` and back leaves the remainder by 2^N
+theorem bwd_shiftsBack (G: wff) (R C N Z S: class) {t q: set}
+  (nu: $ G -> (pNat R /\ pNat S) /\ pNat Z $) (nc: $ G -> (pNat C /\ pNat N) /\ pAdd C N = u40 $)
+  (hz: $ G -> paRem (pMul R (pow2 C)) (pow2 u40) Z $) (hs: $ G -> paRem R (pow2 N) S $):
+  $ G -> word_div Z (pow2 C) S $;

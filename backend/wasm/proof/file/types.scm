@@ -130,7 +130,7 @@
 		(theorem F bwy_downIs ((X M R class) (bound l set)) (s "bwy_down X M R <-> A. l (" (stmt "X" "l") ")") 'biid)
 		(theorem F bwy_downG ((X Y L K M R class)) (s "X = Y /\\ L = K -> ((" (stmt "X" "L") ") <-> (" (stmt "Y" "K") "))")
 			(lets ((n '(Lsyl natvEq (Lsyl list_lenEq anl))) (t '(sylc bw_typesEq anl anr)) (app (λ (p) (sp `(sylc list_appendEq ,p ,same)))))
-				`(imeqd (aneqd (aneqd (Lsyl sx_indCong anr) (noteqd (Lsyl congr_paLT (iand ,same ,n)))) (Lsyl bwy_sigsC (iand (Lsyl Tsuceq ,n) (iand ,(app 'anr) ,same))))
+				`(imeqd (aneqd (aneqd (Lsyl sx_indCong anr) (noteqd (Lsyl bwv_ltEq (iand ,same ,n)))) (Lsyl bwy_sigsC (iand (Lsyl Tsuceq ,n) (iand ,(app 'anr) ,same))))
 					(aneqd (Lsyl sx_indCong ,t) (Lsyl bwy_sigsC (iand ,same (iand ,(app t) ,same)))))))
 		(theorem F bwy_downC ((X Y M R class)) "X = Y -> (bwy_down X M R <-> bwy_down Y M R)" `(bitr4g (!! bwy_downIs l) (!! bwy_downIs l) (!! aleqd l (Lsyl bwy_downG (iand Lid ,same)))))
 		(theorem F bwy_downAt ((X L M R class)) (s "bwy_down X M R /\\ sx_isList abs_byte L -> " (stmt "X" "L"))

@@ -1,0 +1,18 @@
+import "locals.mm0";
+import "lows.mm0";
+import "../../amd64-baseline/proof/invop.mm0";
+import "../../amd64-baseline/proof/opstate.mm0";
+--| The code behind an op with the value `V` for the name `A` comes to `X`
+def bwd_next (M F X B K L R A V: class) (.t .w: set): wff =
+  $ A. t A. w (V = pr t w -> bwd_does M F X B K mz (w32_put L (natv A) (w32_val u40 w)) R) $;
+--| What is known at the op `O` for the name `A` in a program of `Z` blocks, whose names `H` have the widths `D`
+def bwd_opHere (L A D H O Z: class): wff = $ ((sx_isNat A /\ paLT (natv A) u1000) /\ bwd_locals L H) /\
+  ((sx_isList sxt_Bind D /\ abl_widths D H) /\ ab_fits_op O Z D = sx_True) $;
+--| Where the bottom does its step, the code of the op does it too
+def bwd_opOk (M F X B K L R A D H O Z P W G: class) (.v .n .e: set): wff = $ A. v A. n A. e (
+  bwd_opHere L A D H O Z /\ (yb_op P W (sxd_op O) H G v n e /\ bwd_next M F X B K L R A v) -> bwd_does M F X B (bw_op A O K) mz L R) $;
+theorem bwd_opAdd (M F X B K L R A D H Z P W G I Y C: class): $ sx_isNat I /\ (sx_isNat Y /\ sx_isNat C) -> bwd_opOk M F X B K L R A D H (sx_bAdd I Y C) Z P W G $;
+theorem bwd_opSub (M F X B K L R A D H Z P W G I Y C: class): $ sx_isNat I /\ (sx_isNat Y /\ sx_isNat C) -> bwd_opOk M F X B K L R A D H (sx_bSub I Y C) Z P W G $;
+theorem bwd_opMul (M F X B K L R A D H Z P W G I Y C: class): $ sx_isNat I /\ (sx_isNat Y /\ sx_isNat C) -> bwd_opOk M F X B K L R A D H (sx_bMul I Y C) Z P W G $;
+theorem bwd_opDivu (M F X B K L R A D H Z P W G Y C: class): $ sx_isNat Y /\ sx_isNat C -> bwd_opOk M F X B K L R A D H (sx_bDivu Y C) Z P W G $;
+theorem bwd_opRemu (M F X B K L R A D H Z P W G Y C: class): $ sx_isNat Y /\ sx_isNat C -> bwd_opOk M F X B K L R A D H (sx_bRemu Y C) Z P W G $;

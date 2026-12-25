@@ -109,14 +109,14 @@
 			(lets ((two (sxb-isnat 2)) (cmp `(sylc sxa_cmpT (Lsyl anl anl) (La1i ,two))) (hd (λ (c) `(mEqTrd (Lsyl sx_headEq anr) ,head)))
 					(no (λ (c) `(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 ,(hd 'Gt)) ,(ne 'Gt c))))))
 				`(exp (sxa_ord3 (sylc nat_cmpTy anl (La1i ,two))
-					(exp (Lsyl bwk_small (iand (Lsyl natvNat (Lsyl anl anl)) (mpbid (Lsyl congr_paLT (iand ,same ,(sxb-natv 2))) (Lmpd anr (Lsyl anl (Lsyl anl ,cmp)))))))
+					(exp (Lsyl bwk_small (iand (Lsyl natvNat (Lsyl anl anl)) (mpbid (Lsyl bwv_ltEq (iand ,same ,(sxb-natv 2))) (Lmpd anr (Lsyl anl (Lsyl anl ,cmp)))))))
 					(exp (mpbird (Lsyl word_ltCongL (mEqTrd (Lmpd anr (Lsyl anr (Lsyl anl ,cmp))) ,(sxb-natv 2))) (La1i bwk_two)))
 					(exp (sylc absurd (Lsyl anr anl) (mEqTrd (La1i bwk_e_wCall) (mEqTrd ,(no 'Lt) ,(no 'Eq)))))))))
 		(define F
 			(fold
 				(λ (u r)
 					(lets ((c (car r)) (e (sym-of "bwk_e_" c)) (f (sym-of "bwk_f_" c)) (lim (caddr r)) (ty (λ (p) `(iand anl (La1i ,p))))
-							(below (λ (ty val) `(mpbid (Lsyl congr_paLT (iand ,same ,val)) (Lsyl bwk_lt (iand (iand anl (La1i ,ty)) (Lsyl bwk_ifOn (mtbid (Lsyl Teqeq1 (La1i ,e)) anr))))))))
+							(below (λ (ty val) `(mpbid (Lsyl bwv_ltEq (iand ,same ,val)) (Lsyl bwk_lt (iand (iand anl (La1i ,ty)) (Lsyl bwk_ifOn (mtbid (Lsyl Teqeq1 (La1i ,e)) anr))))))))
 						(add-theorem u (sym-of "bwk_g_" c) '((A S class)) (str "sx_isNat A -> ~ bw_effect (sx_" c " A) S = sx_wNo -> bwi_fits (sx_" c " A)")
 							(cond
 								((not lim) `(exp (sylc absurd anr (La1i ,e))))

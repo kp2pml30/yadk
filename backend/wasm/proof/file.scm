@@ -80,7 +80,7 @@
 		(theorem F bwf_start ((R class)) (s "sx_isList abs_byte R -> ((bytes_seq " file " (w32_len " file #")) /\ seq_take " file #" u8 = wb_preamble) /\ seq_drop " file " u8 = sxd_bytes R")
 			(with-dummies (i b j i2 b2) (lets ((octs (layers ls 'Lid)) (eight (layers ls nil)) (seq (λ (p) `(Lsyl (bi1i seq_bytes) (Lsyl anr (Lsyl abs_octSeq ,p))))) (two `(iand ,(seq eight) ,(seq 'Lid)))
 					(is `(mEqTrd (opsSym (Lsyl sxb_spEq ,(law ls nil 'sx_indSet '(Lsyl abs_appNilT sx_indSet)))) (sylc abs_bytesApp ,eight Lid))) (n '(La1i (Teqcom bwf_len8))))
-				`(iand (iand (mpbird (Lsyl congr_bytes_seq (iand ,same (Lsyl bws_lenOf ,octs))) (Lsyl anr (Lsyl abs_octSeq ,octs)))
+				`(iand (iand (mpbird (Lsyl w32ex_bytesEq (iand ,same (Lsyl bws_lenOf ,octs))) (Lsyl anr (Lsyl abs_octSeq ,octs)))
 						(mEqTrd (Lsyl congr_seq_take (iand ,is ,n)) (mEqTrd (Lsyl bwf_take ,two) (La1i bwf_preamble))))
 					(mEqTrd (Lsyl congr_seq_drop (iand ,is ,n)) (Lsyl bwf_drop ,two))))))
 		(theorem F bwf_ltStart ((R class)) (s #"sx_isList sxt_Nat R /\ bws_lt " (start "R") " -> bws_lt R")
