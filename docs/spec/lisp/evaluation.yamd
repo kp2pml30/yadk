@@ -4,10 +4,11 @@
 
 #section{Evaluation}::
 
-What an expression means. The language does not say whether evaluation is eager or lazy, nor in what order the
-arguments of a call are evaluated: a program has a set of allowed runs. An implementation picks 1; an optimizer may pick
-per place. The formal meaning of today, #code{lm_*} in #code{frontend/lisp/source/machine.mm0}, is the eager one from left
-to right, which stays 1 of the allowed
+What an expression means. Compiled code is eager: a call gets its arguments evaluated, from the baseline compiler and from an
+optimizing one. The language promises less, so that an optimizer may drop, move and reorder evaluations: it does not say
+whether evaluation is eager or lazy, nor in what order the arguments of a call are evaluated, and a program has a set of
+allowed runs. This set is there only to say which optimizations are right. The formal meaning of today, #code{lm_*} in
+#code{frontend/lisp/source/machine.mm0}, is the eager one from left to right, which stays 1 of the allowed
 
 #index-sections
 
@@ -17,8 +18,10 @@ to right, which stays 1 of the allowed
 			Nothing promises that an expression is evaluated, and nothing promises that it is not, with the exceptions
 			of #ref{LE2}, which promise it, and #ref{LE1.5}, which forbids it. A value that is not used may still cost an error
 		#item
-			The freedom is for the optimizer of the frontend dialect. The lowering to the dialects of a backend is
-			eager, with whatever order of arguments (#doc-ref("lisp/practice"))
+			The freedom is for the optimizer of the frontend dialect. It takes a program to another one, whose eager run is
+			allowed for the first. The lowering to the dialects of a backend is eager, with whatever order of arguments
+			(#doc-ref("lisp/practice")). So no compiler makes a #ref{lisp-suspension} at run time: it is a word of the
+			meaning, not a value that a program ever has
 		#item
 			Prove what you use: a program has a result that can be proved where every allowed run gives it. A program
 			that needs laziness to end, or eagerness to fail, has no such result
@@ -75,9 +78,9 @@ to right, which stays 1 of the allowed
 			(#doc-ref("lisp/effects"))
 		#item: A program cannot catch an error of pure code, as today (#ref{L2.6}); what takes the place of an early exit is a result (#ref{LM6})
 		#item
-			A compiler may replace an expression that provably is an error by that error. #emph{Proposed} reading:
-			the rule is about the expression, not the program, so the events of the history before the place where it
-			is forced stay
+			A compiler may replace an expression that provably is an error by an error: #code{(foo (bar x) (car 5))} by
+			#code{(error MESSAGE)}, whatever #code{foo} and #code{(bar x)} do. #emph{Proposed} reading: the rule is about
+			the expression, not the program, so the events of the history before the place where it is forced stay
 
 #section{The Eager Run}
 	#list(indexed: #t)
@@ -103,9 +106,8 @@ to right, which stays 1 of the allowed
 	#list(indexed: #t)
 		#item: At any moment a run may give up for lack of memory, an event of its own. Nothing yet forbids an implementation that always does
 		#item
-			How much memory a run needs is not a property of the program: a lazy run may hold a chain of suspensions
-			where the eager one holds a number, and the reverse. A statement that a program fits in so much memory names
-			its compiler
+			How much memory a run needs is not a property of the program: an optimizer may keep a value longer, or not make it
+			at all. A statement that a program fits in so much memory names its compiler
 		#item: Calls in tail position do not grow the stack
 
 #index-sections(#f)

@@ -108,5 +108,5 @@ cannot tell, and a proof does not use it
 			#code{(#seq A B)} is then: evaluate #code{A}, drop it, evaluate #code{B}. It leaves no trace below the
 			frontend dialect: no op, no template of the lowering, no theorem
 		#item
-			An implementation that keeps a #ref{lisp-suspension} stores its result once forced; the meaning allows it,
-			as evaluating twice gives the same
+			An optimizing compiler is eager too: it rewrites the program first, and what it leaves is evaluated before its
+			call. None makes a #ref{lisp-suspension} at run time (#ref{LE0.2})
