@@ -1,7 +1,9 @@
 # ya-elab -I . -I elab frontend/lisp/tests/blocks.scm [--write]: whether the proofs have the blocks of runtime.yair as they are, in
-# ../lower/proof/code.scm on the host, in ../lower/proof/blocks.mm0 as terms and in ../lower/run.scm as data of SX, or writes them
+# ../lower/proof/code.scm on the host, in ../lower/proof/blocks.mm0 as terms and in ../lower/run.scm as data of SX, for WASIp1 in
+# ../lower/run-wasip1.scm, or writes them
 (import (owl toplevel) (ya sys) (only (bootstrap sx lang sx) nat->number) (only (core form) def-text) (only (frontend sx baseline run) yo-host)
-	(only (frontend lisp lower proof blocks) runtime-statements) (only (frontend lisp tests runtime) runtime))
+	(only (frontend lisp lower proof blocks) runtime-statements) (only (frontend lisp lower wasip1) wasip1-calls)
+	(only (frontend lisp tests runtime) runtime))
 
 (define width 138)
 (define (words s)
@@ -35,10 +37,12 @@
 # data of SX with its numbers as literals
 (define (literals x)
 	(cond ((or (eq? x 'Z) (and (pair? x) (memq (car x) '(B0 B1)))) (nat->number x)) ((pair? x) (cons (car x) (map literals (cdr x)))) (else x)))
-(define (run-text data)
-	(str "# Written by frontend/lisp/tests/blocks.scm: the blocks of runtime.yair as data of SX\n"
-		"(define-library (frontend lisp lower run)\n\t(import (owl toplevel) (bootstrap sx lang sx) (model yair object syntax))\n"
-		"\t(export lisp-run lz-run)\n\t(begin\n\t\t(define-sx lisp-run (sx-yair-object)\n\t\t\t(define-fn (lz-run) (List OBlock) '\n"
+# SUFFIX of the names of the library and what is in it, WHAT the blocks are
+(define (run-text suffix what data)
+	(str "# Written by frontend/lisp/tests/blocks.scm: " what " as data of SX\n"
+		"(define-library (frontend lisp lower run" suffix ")\n\t(import (owl toplevel) (bootstrap sx lang sx) (model yair object syntax))\n"
+		"\t(export lisp-run" suffix " lz-run" suffix ")\n\t(begin\n\t\t(define-sx lisp-run" suffix " (sx-yair-object)\n"
+		"\t\t\t(define-fn (lz-run" suffix ") (List OBlock) '\n"
 		(let loop ((x (literals data)) (n 0) (out ""))
 			(if (eq? x 'Nil) (str out "Nil" (make-string n #\))) (loop (caddr x) (+ n 1) (str out (wrap (str "(Cons " (cadr x)) "  ")))))
 		"))))\n"))
@@ -46,7 +50,10 @@
 	(let* ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)) (data (runtime fs)) (all (yo-host data))
 			(blocks (map cdr (take all (- (length all) 1)))))
 		(let loop ((files (list (cons "frontend/lisp/lower/proof/code.scm" (code-text blocks))
-					(cons "frontend/lisp/lower/proof/blocks.mm0" (mm0-text blocks)) (cons "frontend/lisp/lower/run.scm" (run-text data)))) (bad 0))
+					(cons "frontend/lisp/lower/proof/blocks.mm0" (mm0-text blocks))
+					(cons "frontend/lisp/lower/run.scm" (run-text "" "the blocks of runtime.yair" data))
+					(cons "frontend/lisp/lower/run-wasip1.scm"
+						(run-text "-wasip1" "the blocks of runtime.yair with the calls of WASIp1" (wasip1-calls data))))) (bad 0))
 			(cond
 				((null? files) (write-stdout sys (str "lisp runtime as terms: " bad " differ\n")) (if (= bad 0) 0 1))
 				(write? (write-file-string fs (car (car files)) (cdr (car files))) (loop (cdr files) bad))

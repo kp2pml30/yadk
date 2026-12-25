@@ -6,13 +6,16 @@ def lz_exits (T B W: class) (.d: set): wff = $ E. d pr B (pr (linux_amd64_exitEv
 theorem lz_noMemory (I T P R H M G B: class): $ lz_hasRuntime P /\ lz_exits T B u2 -> skr_run I T P R H M G (yb_jump u1 (sxd_from1 mz)) B $;
 theorem lz_finish (I T P R H M G B: class): $ lz_exits T B mz -> skr_run I T P R H M G lzb_5 B $;
 theorem lz_toldEnd (I T P R H M G B: class): $ lz_exits T B u1 -> skr_run I T P R H M G lzb_54 B $;
---| Which exits Linux has: the last call of an event of `M`; where nothing waits for the result; where the program may give up
-theorem lz_exitsWith (M E W: class) (s g h: set) (hE: $ xSet E $) (hW: $ xSet W $) (ne: $ ~ E = mz $):
-  $ pr s (pr E mz) e. M /\ lk_event E g (pr (linux_amd64_exitEvent W) h) -> lz_exits (lz_callStep lz_linuxCalls M) (pr s (pr g h)) W $;
-theorem lz_exitsOk (M: class) (s g: set): $ pr s (pr lm_ok mz) e. M -> lz_exits (lz_callStep lz_linuxCalls M) (pr s (pr g g)) mz $;
-theorem lz_exitsStop (M: class) (s g: set): $ lz_mayStop M s -> lz_exits (lz_callStep lz_linuxCalls M) (pr s (pr g g)) u2 $;
---| `ref_new` without memory, on Linux: the body of `no-memory`, and the jump to it
-theorem lz_stopGoes (U I P Y C L H M G W: class) (s: set):
-  $ lz_mayStop W s -> lz_goes U I (lz_callStep lz_linuxCalls W) P Y C L H M G lzb_1 s $;
-theorem lz_gives (U I P Y C L H M G W: class) (s: set):
-  $ lz_hasRuntime P /\ lz_mayStop W s -> lz_goes U I (lz_callStep lz_linuxCalls W) P Y C L H M G (yb_jump u1 (sxd_from1 mz)) s $;
+--| The last call of an event `E` of `M`, where the calls `K` of a platform have it
+theorem lz_exitsWith (K M E W: class) (s g h: set) (hE: $ xSet E $) (hW: $ xSet W $) (ne: $ ~ E = mz $):
+  $ pr s (pr E mz) e. M /\ pr E (pr g (pr (linux_amd64_exitEvent W) h)) e. K -> lz_exits (lz_callStep K M) (pr s (pr g h)) W $;
+--| `K` has the exit with 0 for the good end, and that with 2 for a program that gives up, after any octets on stderr
+def lz_hasEnds (K: class) (.g .t .n .h: set): wff = $ A. g pr lm_ok (pr g (pr (linux_amd64_exitEvent mz) g)) e. K /\
+  A. t A. n A. g A. h (bytes_seq t n /\ lk_writes u2 t t g h -> pr lm_gaveUp (pr g (pr (linux_amd64_exitEvent u2) h)) e. K) $;
+theorem lz_exitsOk (K M: class) (s g: set): $ lz_hasEnds K /\ pr s (pr lm_ok mz) e. M -> lz_exits (lz_callStep K M) (pr s (pr g g)) mz $;
+theorem lz_exitsQuit (K M: class) (s: set) {t n g h: set}:
+  $ (lz_hasEnds K /\ lz_mayStop M s) /\ (bytes_seq t n /\ lk_writes u2 t t g h) -> lz_exits (lz_callStep K M) (pr s (pr g h)) u2 $;
+theorem lz_exitsStop (K M: class) (s: set) {g: set}: $ lz_hasEnds K /\ lz_mayStop M s -> lz_exits (lz_callStep K M) (pr s (pr g g)) u2 $;
+--| The body of `no-memory`, for `ref_new` without memory
+theorem lz_stopGoes (U I K P Y C L H M G W: class) (s: set):
+  $ lz_hasEnds K /\ lz_mayStop W s -> lz_goes U I (lz_callStep K W) P Y C L H M G lzb_1 s $;

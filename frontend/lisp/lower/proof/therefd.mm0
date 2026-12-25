@@ -1,0 +1,7 @@
+import "there.mm0";
+import "wasip1ops.mm0";
+import "../export/run-wasip1.mm0";
+--| `there.mm0` for the runtime with the calls of WASIp1
+theorem lz_wasip1RunKept: $ lz_hasRuntime (yod_prog (s_lz_lower_kept s_lz_run_wasip1)) $;
+theorem lz_wasip1RunCalls: $ lz_hasWasip1 (yod_prog (s_lz_lower_kept s_lz_run_wasip1)) $;
+theorem lz_wasip1RunLen: $ list_len (s_lz_lower_kept s_lz_run_wasip1) = sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) $;

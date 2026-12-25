@@ -3,8 +3,8 @@ import "failed.mm0";
 import "talk.mm0";
 --| The operation `write` of the octets `c`, from block 39 with the new object `o`: they go to stdout through the buffer, and the
 --| program gets `('Ok ())`, or `('Err io)` after a write that failed
-theorem lz_write (Q W I P Y C L H M: class) (s v e x k z o y: set) {c: set}:
-  $ (((lz_hasRuntime P /\ lz_hasLinux P) /\ lz_linked Y C L) /\ (lz_running s v e /\ v = la_op ln_write (lm_one (lp_bytes c)))) /\
+theorem lz_write (Q W I P Y C L H M E0 V0: class) (s v e x k z o y: set) {c: set}:
+  $ (((lz_hasRuntime P /\ lz_hosts E0 V0 P) /\ lz_linked Y C L) /\ (lz_running s v e /\ v = la_op ln_write (lm_one (lp_bytes c)))) /\
       ((lz_world lz_linuxBuffer Y C L H M z /\ lz_cont Y C H k e) /\ (lz_rep Y C H x (lp_bytes c) /\ yo_makes H u2 u8 o y)) ->
-    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step Q lp_operations W)) P Y C L y M
+    lz_goes lz_linuxBuffer I (lz_callStep E0 (ll_step Q lp_operations W)) P Y C L y M
       (sxd_from1 (sxd_cons (pr yo_any (yo_ofObj o)) (sxd_cons (pr yo_any x) (sxd_cons (pr yo_any k) (sxd_cons (pr yo_any z) mz))))) lzb_39 s $;

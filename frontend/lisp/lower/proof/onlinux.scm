@@ -4,11 +4,13 @@
 		(core file)
 		(core mm1)
 		(frontend sx baseline proof tac)
-		(prefix (only (frontend lisp lower proof fails) F) frontend/lisp/lower/proof/fails:))
+		(prefix (only (frontend lisp lower proof hosts) F) frontend/lisp/lower/proof/hosts:)
+		(prefix (only (frontend lisp lower proof onread) F) frontend/lisp/lower/proof/onread:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/onlinux"))
-		(import-unit F frontend/lisp/lower/proof/fails:F)
+		(import-unit F frontend/lisp/lower/proof/hosts:F)
+		(import-unit F frontend/lisp/lower/proof/onread:F)
 		(define V 'xSetS)
 
 		# -- What 1 write may do
@@ -113,27 +115,90 @@
 			(put-as 'o (pS (num 4) (num 1) (num 1) (num 2) (num 3)) '(mpbird (Lsyl lzIsPutC anr) (Lsyl lzLinuxIsPut anl))))
 		(theorem F pub lz_linuxPut ((P class)) #"lz_hasLinux P -> lz_canPut lz_linuxWrites P" '(!! lzLinuxPutAt o))
 
-		# -- What the steps allow
-		(theorem F lzMadeBy ((A T E class) (s g h e set))
-			#"e = E -> (pr A (pr e (pr s (pr g (pr e h)))) e. T <-> pr A (pr E (pr s (pr g (pr E h)))) e. T)" (proof (by congr)))
-		(theorem F lzLinuxMayAt ((P T F S class) (s g set) (bound t h b n r e set) (hF #"xSet F")) #"lz_hasLinux P /\ lz_mayWrite T s F S g -> lz_mayPut lz_linuxWrites P T s F S g"
-			`(iand (Lsyl lz_linuxPut anl)
-				,(foldr (λ (x p) `(!! iald ,x ,p))
-					`(exp ,(note `(Lsyl (lzLinuxCase hF) ,(pth 'anr 'anl 'anr 'anr))
-						`(mpbird (Lsyl lzMadeBy ,(fst 'anr))
-							(Lmpd (iand ,(pth (at 2 1) 'anl 'anl) (iand ,(pth (at 2 1) 'anl 'anr 'anl) ,(snd 'anr))) (Lsyl (!! lzMayAt t h b n r) ,(snd (up 2)))))))
-					'(t h b n r e))))
-		(theorem F pub lz_linuxMayPut ((P T F S class) (s g set) (hF #"xSet F")) #"lz_hasLinux P /\ lz_mayWrite T s F S g -> lz_mayPut lz_linuxWrites P T s F S g"
-			'(!! lzLinuxMayAt t h b n r e hF))
-		(define tell-text #"lz_hasLinux P /\ (pr s (pr (lm_err c) mz) e. M /\ bytes_seq c L) -> lz_mayTell lz_linuxWrites P (lz_callStep lz_linuxCalls M) s c g")
-		(theorem F lzLinuxTellAt ((P M L class) (bound s c g h set)) tell-text
-			`(iand (Lsyl (lz_linuxMayPut ,(num 2)) (iand anl (Lsyl (!! lz_mayWriteErr s c g) anr)))
-				(!! iald h (exp (Lsyl (lz_exitsWith (xSetP ,(num 1) ,V) ,(num 1) (xPairNe ,(num 1))) (iand ,(pth 'anl 'anr 'anl) (Lsyl lz_told (Lsyl lz_linuxTells anr))))))))
-		(theorem F pub lz_linuxTell ((P M L class) (bound s c g set)) tell-text '(!! lzLinuxTellAt s c g h))
-		(theorem F lzMayFailWith ((M class) (s set) (bound c n set)) #"lz_mayFail M s -> bytes_seq c n -> pr s (pr (lm_err c) mz) e. M" (all-of '(c n) 'Lid))
-		(theorem F lzLinuxCanTellAt ((P M class) (bound s g c n set)) #"lz_hasLinux P /\ lz_mayFail M s -> lz_canTell lz_linuxWrites P (lz_callStep lz_linuxCalls M) s"
-			`(!! iald g (!! iald c (!! iald n (exp (Lsyl (!! lz_linuxTell s c g)
-				(iand ,(fst 'anl) (iand (Lmpd anr (Lsyl (!! lzMayFailWith c n) ,(snd 'anl))) anr))))))))
-		(theorem F pub lz_linuxCanTell ((P M class) (bound s set)) #"lz_hasLinux P /\ lz_mayFail M s -> lz_canTell lz_linuxWrites P (lz_callStep lz_linuxCalls M) s"
-			'(!! lzLinuxCanTellAt s g c n))
+		# -- The op of `get`
+		(theorem F lzLinuxAllC ((F G H class) (e g h set)) #"e = F /\ (g = G /\ h = H) -> (lk_event e g h <-> lk_event F G H)" (proof (by congr)))
+		(theorem F lzLinuxHasAt ((F G H class) (bound e g h set) (hF #"xSet F") (hG #"xSet G") (hH #"xSet H")) #"lk_event F G H -> pr F (pr G H) e. lz_linuxCalls"
+			(wits '((e hF) (g hG) (h hH))
+				(let ((eqs `(iand ,(at 3 1) (iand ,(at 3 2) ,(at 3 3)))))
+					`(mpbid (Lsyl skrElL ,(cong2 (at 3 1) (cong2 (at 3 2) (at 3 3)))) (Lsyl (bi2i lz_linuxCallsAt) (mpbird (Lsyl lzLinuxAllC ,eqs) ,(up 3)))))))
+		(theorem F lzLinuxHas ((F G H class) (hF #"xSet F") (hG #"xSet G") (hH #"xSet H")) #"lk_event F G H -> pr F (pr G H) e. lz_linuxCalls" '(!! lzLinuxHasAt e g h hF hG hH))
+		(define limits #"((pNat n /\ paLT mz n) /\ ~ paLT u10000 n)")
+		(theorem F lzLinuxEventC ((F G E class) (e set)) #"e = E -> (lk_event F G (pr e G) <-> lk_event F G (pr E G))" (proof (by congr)))
+		(theorem F lzLinuxGot ((g n r e d set)) (str limits #" /\ (e = linux_amd64_readEvent mz n r d /\ (~ paLT n r /\ bytes_seq d r)) -> pr (lm_in d) (pr g (pr e g)) e. lz_linuxCalls")
+			`(Lsyl (lzLinuxHas (xSetP ,(num 3) ,V) ,V (xSetP ,V ,V)) (mpbird (Lsyl lzLinuxEventC ,(fst 'anr)) (Lsyl lz_inEvent (iand ,(fst 'anl) (iand ,(snd 'anl) ,(snd 'anr)))))))
+		(theorem F lzReadNoneC ((n r d set)) #"d = mz -> linux_amd64_readEvent mz n r d = linux_amd64_readEvent mz n r mz" (proof (by congr)))
+		(theorem F lzLinuxNotGot ((g h n r e d set))
+			(str "(" limits #" /\ (e = linux_amd64_readEvent mz n r d /\ (linux_amd64_error r /\ d = mz))) /\ (e = mz /\ h = g \/ ~ e = mz /\ h = pr e g) -> pr lm_inFailed (pr g h) e. lz_linuxCalls")
+			(let ((is (λ (d) (pth (up d) 'anl 'anr 'anl))))
+				(split 'anr
+					`(sylc absurdr ,(fst 'anr) (mpbird (noteqd (Lsyl Teqeq1 ,(is 1))) (La1i (xPairNe ,(num 0)))))
+					`(Lsyl (lzLinuxHas ,(pS (num 5) (num 0)) ,V ,V)
+						(mpbird (Lsyl lzEventC3 (mEqTrd ,(snd 'anr) (Lsyl xEq1 (mEqTrd ,(is 1) (Lsyl lzReadNoneC ,(pth (up 1) 'anl 'anr 'anr 'anr))))))
+							(Lsyl lz_inFailedEvent (iand ,(pth (up 1) 'anl 'anl 'anl 'anr) ,(pth (up 1) 'anl 'anr 'anr 'anl))))))))
+		(define took-text (str "(" limits #" /\ ((bytes_seq w n /\ q = seq_write m a w n) /\ e = linux_amd64_readEvent mz n r d)) /\ "))
+		(define lim (pth 'anl 'anl))
+		(define took (pth 'anl 'anr 'anl))
+		(define read-is (pth 'anl 'anr 'anr))
+		(theorem F lzLinuxTookAll ((m a n r q e d set) (bound w g set)) (str took-text #"(linux_amd64_count n r /\ d = bytes_slice w mz r) -> lz_tookIn lz_linuxCalls m a n r q e")
+			(with-dummies (d1) (let*
+				((few (pth 'anr 'anl 'anr)) (is-seq `(mpbird (Lsyl xSeqC ,(snd 'anr)) (Lsyl skmTakeSeq (iand (Lsyl anl ,took) ,(fst 'anr)))))
+					(has `(mpbid (Lsyl skrElL (Lsyl xEq1 (Lsyl xEq2 ,(snd 'anr)))) (Lsyl lzLinuxGot (iand ,lim (iand ,read-is (iand ,few ,is-seq)))))))
+				`(iand ,(pth 'anr 'anl 'anl) (orld (iand ,few (Lsyl (!! iex w)
+					(iand ,took (iand (mpbird (noteqd (Lsyl Teqeq1 ,read-is)) (La1i (xPairNe ,(num 0)))) (!! iald g ,has))))))))))
+		(theorem F lzLinuxTookNone ((m a n r q e d set) (bound w g h set)) (str took-text #"(linux_amd64_error r /\ d = bytes_empty) -> lz_tookIn lz_linuxCalls m a n r q e")
+			(let ((over `(Lsyl sklErrLt (iand (Lsyl lzFewer (iand (Lsyl ,(fst 'anl) ,lim) (Lsyl anr ,lim))) ,(fst 'anr)))))
+				`(iand (Lsyl sklErrNat ,(fst 'anr)) (orrd (iand ,over (iand (orrd (Lsyl (!! iex w) ,took))
+					(!! iald g (!! iald h (exp (Lsyl lzLinuxNotGot (iand (Lsyl (iand ,lim (iand ,read-is anr)) anl) anr)))))))))))
+		(theorem F lzLinuxTook ((m a n r q e set) (bound w d g h set)) (str limits #" /\ linux_amd64_readRel m mz a n r q e -> lz_tookIn lz_linuxCalls m a n r q e")
+			(uses '(w d) (snd 'anr)
+				(let ((known `(iand ,(fst (up 2)) (iand ,(pth (up 1) 'anr 'anl) ,(pth (up 1) 'anr 'anr 'anl)))))
+					(split (pth 'anr 'anr 'anr) `(Lsyl (!! lzLinuxTookAll w g) (iand ,known anr)) `(Lsyl (!! lzLinuxTookNone w g h) (iand ,known anr))))))
+		(define read "(linux_amd64_read u4 (Tb1 u2) u1)")
+		(theorem F lzLinuxReads ((P class) (h m g a n set) (bound v i q e r q1 e1 w1 d1 j1 b1 r1 n1 c1 f1 a1 x1 p1 w d g1 h1 set))
+			(str "T. -> lz_readDoes " read " lz_linuxCalls P h m g a n")
+			(let ((known (λ (p) `(iand (La1i (iani ,V ,V)) (iand ,(pth p 'anl)
+						(iand (iand (La1i pZeroNat) ,(pth p 'anr 'anl 'anl)) (iand ,(pth p 'anr 'anl 'anr 'anl) ,(pth p 'anr 'anr 'anr))))))))
+				`(exp (iand (Lsyl (!! skvReadSome v i q e r q1 e1 w1 d1 j1 b1) ,(known 'anr))
+					(!! iald v (!! iald i (!! iald q (!! iald e (exp
+						,(map-ex '(r) `(Lsyl (!! skvReadOnly v i q e r r1 n1 c1 f1 a1 x1 p1) (iand ,(known '(Lsyl anr anl)) anr))
+							`(iand ,(fst 'anr) (Lsyl (!! lzLinuxTook w d g1 h1) (iand (iand ,(pth (at 3 1) 'anr 'anl 'anr) ,(pth (at 3 1) 'anr 'anr 'anl)) ,(snd 'anr))))))))))))))
+		(theorem F lzLinuxReadOp ((P class) (bound h m g a n v i q e r q1 e1 w1 d1 j1 b1 r1 n1 c1 f1 a1 x1 p1 w d g1 h1 set)) (str "T. -> lz_readOp " read " lz_linuxCalls P")
+			'(!! iald h (!! iald m (!! iald g (!! iald a (!! iald n (!! lzLinuxReads v i q e r q1 e1 w1 d1 j1 b1 r1 n1 c1 f1 a1 x1 p1 w d g1 h1)))))))
+		(theorem F lzIsGetC ((O Q E P class)) #"O = Q -> (lz_isGet O E P <-> lz_isGet Q E P)" (proof (by congr)))
+		(theorem F lzLinuxIsGet ((P class)) (str "lz_hasLinux P -> lz_isGet " read " lz_linuxCalls P")
+			(named '(iand lzHas_45 (Lsyl (!! lzLinuxReadOp q1 q2 q3 q4 q5 q6 q7 q8 q9 qa qb qc qd qe qf qg qh qi qj qk ql qm qn qo qp qq qr) (La1i tru)))))
+		(theorem F lzLinuxGetAt ((P class) (bound o set)) #"lz_hasLinux P -> lz_canGet lz_linuxCalls P"
+			(put-as 'o (pS (num 4) (num 0) (num 4) (num 5) (num 1)) '(mpbird (Lsyl lzIsGetC anr) (Lsyl lzLinuxIsGet anl))))
+
+		# -- The host
+		(theorem F lzLinuxNoneFits ((n r set)) #"r = mz /\ n = u1 -> (pNat n /\ ~ paLT u10000 n) /\ (pNat r /\ ~ paLT n r)" (proof (by lia :cert ((#false ((1 1))) (#false ((0 1)))))))
+		(theorem F lzLinuxNone ((f b n r e set) (bound f1 b1 n1 r1 set))#"(r = mz /\ n = u1) /\ e = linux_amd64_writeEvent f b r -> lz_outcome lz_linuxWrites f b n r e /\ ~ io_moved n r"
+			(let ((how '(iand anr (orld (Lsyl anr (Lsyl lzLinuxNoneFits anl))))))
+				`(iand
+					(iand (Lsyl (!! lzWroteFrom f1 b1 n1 r1) ,how) (Lsyl lzLinuxRest (iand (Lsyl anl (Lsyl lzLinuxNoneFits anl)) ,how)))
+					,(not-moved (pth (up 1) 'anl 'anl) `(Lsyl sklOver (iand (La1i pZeroNat) ,(pth 'anr 'anl 'anl)))))))
+		(theorem F lzLinuxFallC ((F class) (f b n r e set)) #"f = F /\ n = u1 -> (lz_outcome lz_linuxWrites f b n r e /\ ~ io_moved n r <-> lz_outcome lz_linuxWrites F b u1 r e /\ ~ io_moved u1 r)" (proof (by congr)))
+		(theorem F lzLinuxFall ((F class) (bound b r e f n f1 b1 n1 r1 set) (hF #"xSet F")) #"T. -> lz_mayFall lz_linuxWrites F"
+			`(!! iald b ,(wits `((f hF) (n ,(num 1)))
+				(put-as 'r (num 0) (put-as 'e (pS (num 1) V V V)
+					`(mpbid (Lsyl lzLinuxFallC (iand ,(at 4 1) ,(at 4 2))) (Lsyl (!! lzLinuxNone f1 b1 n1 r1) (iand (iand ,(at 4 3) ,(at 4 2)) anr))))))))
+		(theorem F lzLinuxOuts ((g k set) (bound c t h e set))
+			#"lk_writes u1 c t g h /\ (t = c /\ k = h \/ ~ t = c /\ lz_failsBy lz_linuxWrites u1 c t h k) -> lk_event (lm_out c t) g k"
+			(wits `((e (xSetP ,(num 2) ,(pS V V))))
+				`(mpbid (Lsyl lzEventC1 anr) (Lsyl (!! lzEventOut c t h) (iand (iand anr ,(fst 'anl))
+					(Lmpd ,(snd 'anl) (orim2d (exp (iand ,(fst 'anr) (Lsyl (lz_linuxFails ,(num 1)) ,(snd 'anr)))))))))))
+		(theorem F lzLinuxHost ((bound c t g h k n b r e f f1 b1 n1 r1 set)) #"T. -> lz_host lz_linuxCalls lz_linuxWrites"
+			(let*
+				((every (λ (names body) (foldr (λ (x p) `(!! iald ,x ,p)) body names)))
+					(has (λ (event event-set history-set) `(Lsyl (lzLinuxHas ,event-set ,V ,history-set) ,event))) (then (λ (n) `(xSetP (xSetP ,(num 60) ,(num n)) ,V))))
+				`(iand
+					(iand ,(every '(g) (has '(La1i lzOkIs) (pS (num 0) (num 0)) (then 0)))
+						,(every '(t n g h) `(exp ,(has '(Lsyl lz_gaveUpAfter anr) (pS (num 4) (num 0)) (then 2)))))
+					(iand
+						(iand ,(every '(c g h) `(exp ,(has '(Lsyl lz_told (Lsyl lz_linuxTells anr)) `(xSetP ,(num 1) ,V) (then 1))))
+							,(every '(c t g h k) `(exp ,(has '(Lsyl (!! lzLinuxOuts c t h e) anr) `(xSetP ,(num 2) ,(pS V V)) V))))
+						(iand (!! lzLinuxFall b r e f n f1 b1 n1 r1 ,(num 1)) (!! lzLinuxFall b r e f n f1 b1 n1 r1 ,(num 2)))))))
+		(theorem F pub lz_linuxHost () #"lz_host lz_linuxCalls lz_linuxWrites" '(ax_mp tru (!! lzLinuxHost c t g h k n b r e f f1 b1 n1 r1)))
+		(theorem F pub lz_linuxHosts ((P class)) #"lz_hasLinux P -> lz_hosts lz_linuxCalls lz_linuxWrites P"
+			'(iand (La1i lz_linuxHost) (iand lz_linuxPut (!! lzLinuxGetAt o))))
 		))

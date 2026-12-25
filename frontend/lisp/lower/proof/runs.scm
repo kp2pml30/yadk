@@ -1,4 +1,4 @@
-# The runner on Linux, as `return` asks for it
+# The runner on a platform, as `return` asks for it
 (define-library (frontend lisp lower proof runs)
 	(import (owl toplevel)
 		(core file)
@@ -15,14 +15,14 @@
 		(import-unit F frontend/lisp/lower/proof/returns:F)
 		(define V 'xSetS)
 		(define (goes s)
-			(str "lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step A lp_operations W)) P Y C L h m (lz_anys3 r z x) lzb_31 " s))
+			(str "lz_goes lz_linuxBuffer I (lz_callStep E0 (ll_step A lp_operations W)) P Y C L h m (lz_anys3 r z x) lzb_31 " s))
 		(define stmt
-			#"(lz_hasRuntime P /\ lz_hasLinux P) /\ lz_linked Y C L -> lz_runTurns lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step A lp_operations W)) P Y C L")
+			#"(lz_hasRuntime P /\ lz_hosts E0 V0 P) /\ lz_linked Y C L -> lz_runTurns lz_linuxBuffer I (lz_callStep E0 (ll_step A lp_operations W)) P Y C L")
 
-		(theorem F lzLrunC ((I P Y C L A W S class) (h m r z x s set)) (str "s = S -> (" (goes "s") " <-> " (goes "S") ")") (proof (by congr)))
+		(theorem F lzLrunC ((I P Y C L A W S E0 class) (h m r z x s set)) (str "s = S -> (" (goes "s") " <-> " (goes "S") ")") (proof (by congr)))
 		(theorem F lzLrunIsC ((S class) (s v c set)) #"s = S -> (lz_running s v c <-> lz_running S v c)" (proof (by congr)))
 		(theorem F lzLrunSelf ((v c set)) #"lz_running (lm_rt (lm_one v) (pr lm_kRun c)) v c" 'mEqId)
-		(theorem F lzLrun ((I P Y C L A W class) (bound h m z k x v c n u o p y w b i j e g s r set)) stmt
+		(theorem F lzLrun ((I P Y C L A W E0 V0 class) (bound h m z k x v c n u o p y w b i j e g s r set)) stmt
 			(foldr (λ (a body) `(!! iald ,a ,body))
 				(list 'exp
 					(wits `((s ,(pS (num 1) (pS (num 2) V (num 0) (num 0)) (pS (pS (num 6) (num 0)) V))))
@@ -31,5 +31,5 @@
 								(iand (iand ,(pth 'anl 'anl) (mpbird (Lsyl lzLrunIsC anr) (La1i lzLrunSelf)))
 									(iand (iand ,(pth 'anl 'anr 'anl) ,(pth 'anl 'anr 'anr 'anr)) ,(pth 'anl 'anr 'anr 'anl)))))))
 				'(h m z r x v c)))
-		(theorem F pub lz_linuxRuns ((I P Y C L A W class)) stmt '(!! lzLrun q1 q2 q3 q4 q5 q6 q7 q8 q9 qa qb qc qd qe qf qg qh qi qj qk))
+		(theorem F pub lz_hostRuns ((I P Y C L A W E0 V0 class)) stmt '(!! lzLrun q1 q2 q3 q4 q5 q6 q7 q8 q9 qa qb qc qd qe qf qg qh qi qj qk))
 		))

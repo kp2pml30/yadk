@@ -7,7 +7,19 @@ def lz_codeStart (Q: class): class = $ s_lz_lower_p s_lz_run Q $;
 def lz_codeBlocks (Q: class): class = $ sx_arg1 (s_lz_blocks Q (lz_codeStart Q) (lz_places Q) (lz_consts Q)) $;
 --| The jump to the dialect's start, with `rt` and the entry's block `E`
 def lz_callEntry (E: class): class = $ yb_let (Tb1 u1) (yb_addr E) (yb_jump u2 (sxd_from1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz)))) $;
+--| The blocks `X` are a runtime for some platform: all but the last one have the numbers and the bodies that the proofs are about
+def lz_isRuntime (X: class): wff = $ sx_isList sxt_OBlock X /\ (list_len (s_lz_lower_kept X) = sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) /\
+  lz_hasRuntime (yod_prog (s_lz_lower_kept X))) $;
+theorem lz_linuxRuntime: $ lz_isRuntime s_lz_run $;
+--| The pass makes `R` of the program `Q` with the runtime `X`, and with any runtime
+def lz_makes (X Q R: class): wff = $ lz_isRuntime X /\ (sx_isList sxt_LBlock Q /\ s_lz_lower X Q = sx_Some R) $;
+def lz_outputOf (Q R: class) (.x: set): wff = $ E. x lz_makes x Q R $;
+theorem lz_outputBy (X Q R: class): $ lz_makes X Q R -> lz_outputOf Q R $;
+theorem lz_outputProgram (Q R: class): $ lz_outputOf Q R -> sx_isList sxt_LBlock Q $;
+--| The pass takes only programs with a block 0
+theorem lz_outputEntry (Q R: class) {e: set}: $ lz_outputOf Q R -> E. e s_lz_place sx_Z (lz_places Q) = sx_Some e $;
 --| Where the blocks of the output `R` are: first the runtime, last those of the program
-theorem lz_outputRuntime (Q R: class): $ sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R -> lz_hasRuntime (yod_prog R) /\ lz_hasLinux (yod_prog R) $;
-theorem lz_outputBlocks (Q R: class): $ sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R ->
+theorem lz_outputKeeps (X Q R N V: class): $ lz_makes X Q R /\ skv_is (yod_prog (s_lz_lower_kept X)) N V -> skv_is (yod_prog R) N V $;
+theorem lz_outputRuntime (Q R: class): $ lz_outputOf Q R -> lz_hasRuntime (yod_prog R) $;
+theorem lz_outputBlocks (Q R: class): $ lz_outputOf Q R ->
   s_lz_blocks Q (lz_codeStart Q) (lz_places Q) (lz_consts Q) = sx_Some (lz_codeBlocks Q) /\ lz_blocksFrom (yod_prog R) (natv (lz_codeStart Q)) (lz_codeBlocks Q) $;

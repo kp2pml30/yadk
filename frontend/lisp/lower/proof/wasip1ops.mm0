@@ -1,0 +1,7 @@
+import "platform.mm0";
+--| `P` has the blocks 45 and 49, `get` and `put`, with the calls of WASIp1; `lz_hasLinux` is the same for Linux
+def lz_hasWasip1 (P: class): wff = $ skv_is P (Tb1 (Tb0 (Tb1 (Tb1 u2)))) (pr (sxd_from1 (sxd_cons (yb_bv u40) (sxd_cons yo_any (sxd_cons
+  yo_any mz)))) (lz_getBlock (wasip1_read u4 (Tb1 u2) u1))) /\ skv_is P (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (pr (sxd_from1 (sxd_cons
+  (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_bv u40) (sxd_cons (yb_code (sxd_from1 (sxd_cons (yb_bv u1) (sxd_cons yo_any (sxd_cons
+  yo_any (sxd_cons yo_any mz)))))) (sxd_cons yo_any (sxd_cons yo_any (sxd_cons yo_any mz)))))))) (lz_putBlock (wasip1_write u1 u2 (Tb1
+  u1)))) $;

@@ -3,20 +3,12 @@
 # Usage: lower-wasm.scm DIR [FILE ...]
 (import (owl toplevel) (ya sys) (bootstrap sx lang sx) (only (frontend lisp push text) lps-text) (only (frontend lisp lower lower) lz-lower)
 	(only (backend object lower) ol-program-in) (only (backend wasm image) bw-image) (only (frontend lisp tests runtime) nats runtime)
-	(only (frontend lisp tests programs) elves))
-
-# the calls of WASIp1 for those of Linux
-(define (wasip1 t)
-	(cond
-		((pair? t) (cons (wasip1 (car t)) (wasip1 (cdr t))))
-		((eq? t 'bRead) 'bFdRead)
-		((eq? t 'bWrite) 'bFdWrite)
-		(else t)))
+	(only (frontend lisp tests programs) elves) (only (frontend lisp lower wasip1) wasip1-calls))
 
 (define (main sys)
 	(let* ((args (cdr (command-line sys))) (dir (car args)) (fs (sys-fs sys)))
 		(define (made what x) (if (eq? x 'None) (error "lower-wasm: refused by" what) (cadr x)))
-		(define run (wasip1 (runtime fs)))
+		(define run (wasip1-calls (runtime fs)))
 		(define sources (if (null? (cdr args)) elves (map (λ (f) (read-file-string fs f)) (cdr args))))
 		(for-each
 			(λ (c)

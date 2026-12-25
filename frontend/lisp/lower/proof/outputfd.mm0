@@ -1,0 +1,6 @@
+import "output.mm0";
+import "therefd.mm0";
+--| The runtime with the calls of WASIp1 is one that the proofs are about, and what the pass makes with it has those calls
+theorem lz_wasip1Runtime: $ lz_isRuntime s_lz_run_wasip1 $;
+theorem lz_wasip1Output (Q R: class): $ sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run_wasip1 Q = sx_Some R ->
+  lz_outputOf Q R /\ lz_hasWasip1 (yod_prog R) $;
