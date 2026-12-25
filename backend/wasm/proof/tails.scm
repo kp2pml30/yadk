@@ -11,7 +11,7 @@
 	(begin
 		(define F (unit "backend/wasm/proof/tails"))
 		(import-unit F backend/wasm/proof/arms:F)
-		(define F (congr-lemmas F '((w32_funcAt 4 #t) (w32_enterFunc 6 #t) (w32_invoke 7 #t) (w32_callApply 10 #t) (w32_indirect 5 #t))))
+		(define F (congr-lemmas F '((w32_callApply 10 #t) (w32_indirect 5 #t))))
 		(define N1 (set-of 'u1))
 
 		(def F bwd_def ((M I P J Z C class) (dummy f y set)) wff

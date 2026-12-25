@@ -108,7 +108,7 @@
 		(theorem F woSetB ((B P A N Q class)) #"wo_buffer B P A N Q -> xSet B" (fst `(Lsyl woBytes ,(fst words))))
 		(theorem F woNatN ((B P A N Q class)) #"wo_buffer B P A N Q -> pNat N" (snd `(Lsyl woBytes ,(snd words))))
 		(theorem F woTake ((W N class)) #"seq_of W N seq_octets -> bytes_slice W mz N = W" 'ws_takeAll)
-		(theorem F woWhole ((W N class)) #"bytes_seq W N -> bytes_slice W mz N = W" '(Lsyl woTake (bi1i seq_bytes)))
+		(theorem F woTakeAll ((W N class)) #"bytes_seq W N -> bytes_slice W mz N = W" '(Lsyl woTake (bi1i seq_bytes)))
 		(theorem F woJoinOne ((D B P A K Q W N C class)) #"wo_buffer B P A K Q /\ wp1_join D B P u1 W N C -> bytes_seq W N /\ (N = K /\ wp1_chunk D B A K W C)"
 			`(iand (Lsyl anl (Lsyl woJoinSeqs anr)) ,(open (snd 'anr)
 				(list '(s t k)
@@ -127,7 +127,7 @@
 													(iand (iand (Lsyl woNatSet (Lsyl woMsNat ,natJ)) (Lsyl woNatSet (sylc pAddNat ,natU ,natL))) (La1i xSetS)))
 												,(tr (sym (snd (fst (fst (fst h))))) (e 6)))))
 									(n=l `(Lsyl woSum (iand (iand ,u= ,natL) ,(fst (snd c2)))))
-									(w= (tr `(Lsyl woSliceC (iand ,u= ,(sym n=l))) `(Lsyl woWhole (Lsyl anl (Lsyl woJoinSeqs ,(snd (up 2))))))))
+									(w= (tr `(Lsyl woSliceC (iand ,u= ,(sym n=l))) `(Lsyl woTakeAll (Lsyl anl (Lsyl woJoinSeqs ,(snd (up 2))))))))
 								`(iand ,(tr n=l (snd d))
 									(mpbid (Lsyl woChunkC (iand (iand ,c= ,(fst d)) (iand ,(snd d) (iand ,w= ,(sym (snd (snd c2))))))) ,(e 5))))))))))
 
@@ -190,13 +190,13 @@
 					(list '() `(Lsyl woNoFault (iand ,(fst 'anl) ,(fst 'anr))))
 					(list '() '(orld anr))))))
 		(theorem F woEnd ((A X class)) #"X = A -> wo_noCount A X" (with-dummies (n1) '(orld Lid)))
-		(def F local woMoved ((D F B P A N Q w n r c T E X class)) wff
+		(def F local woTransfer ((D F B P A N Q w n r c T E X class)) wff
 			#"(wp1_event D F w n r E /\ (bytes_seq w n /\ (n = N /\ wp1_chunk D B A N w c))) /\ (wp1_success c Q n r T X \/ T = c /\ wo_noCount (w32_hostContinue u2) X)")
 		(def F local woNow ((D F B P Q T E X class) (dummy e set)) wff
 			(flat #"E. e (wp1_errno e /\ T = B /\ E = mz /\ X = wp1_return e) \/ (wp1_fault B P u1 Q /\ wp1_trap B T E X) \/ wp1_abort B T E X \/
 				wp1_transfer D F B P u1 Q T E X"))
 		(define (io-to given) (flat (string-append "wo_buffer B P A N Q /\\ " given #" -> (T = B /\ E = mz) /\ wo_noCount w32_hostAbort X \/
-				E. w E. n E. r E. c woMoved D F B P A N Q w n r c T E X")))
+				E. w E. n E. r E. c woTransfer D F B P A N Q w n r c T E X")))
 		# as `open`, with a last case E. NAMES, which gives the last part of the goal; its KEPT names are those of the goal
 		(define (open-to p names kept body . cases)
 			(el p (el-or (append (map (λ (c) (el-ex (car c) (leaf (cadr c)))) cases)

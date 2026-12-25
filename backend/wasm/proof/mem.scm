@@ -16,8 +16,8 @@
 		(import-unit F backend/wasm/proof/vars:F)
 		(import-unit F backend/wasm/proof/dec:F)
 		(import-unit F backend/amd64-bootstrap/proof/sim/det:F)
-		(define F (congr-lemmas F '((w32_loadRun 5 #t) (w32_storeRun 6 #t) (w32_memLimits 3 #t) (w32_limitsOk 2 #t) (w32_loadWidth 3 #t)
-			(w32_accessWidth 2 #t) (w32_loadBits 6 #t) (w32_fits 3 #t))))
+		(define F (congr-lemmas F '((w32_storeRun 6 #t) (w32_loadBits 6 #t))))
+		(theorem F bwd_accessC ((A B C D class)) #"A = B /\ C = D -> (w32_accessWidth A C <-> w32_accessWidth B D)" (proof (by congr)))
 		(define (curried f . ps) (fold (λ (f p) `(Lmpd ,p ,f)) `(Lsyl ,f ,(car ps)) (cdr ps)))
 
 		(def F bwd_machine ((M B T H class) (dummy a h set)) wff
@@ -228,7 +228,7 @@
 						(orrd (!! xPut n1 ,V (!! xPut k1 ,V (!! xPut o1 ,V (!! xPut a1 ,Z
 							(!! bwd_putD x1 ,(old 4 (nat-in base-bits)) (!! bwd_putD y1 ,(old 5 (nat-in value-bits)) (!! bwd_putD d1 ,(old 6 sum-set) (iand (iand (iand (iand (iand (iand
 								,(apply tuple-eq (append (list same same) (map reversed (map eq '(1 2 3 4)))))
-								(mpbird (Lsyl congr_w32_accessWidth ,(eqs (eq 1) (eq 2))) ,(old 7 widths)))
+								(mpbird (Lsyl bwd_accessC ,(eqs (eq 1) (eq 2))) ,(old 7 widths)))
 								(mpbird (Lsyl xBits (iand ,same ,(eq 3))) ,(old 7 offset-bits)))
 								(mpbird (Lsyl congr_w32_numAt ,(eqs same same (eq 1) (eq 6))) ,(old 7 top)))
 								(mpbird (Lsyl congr_w32_numAt ,(eqs same same same (eq 5))) ,(old 7 second)))

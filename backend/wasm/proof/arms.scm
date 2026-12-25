@@ -11,7 +11,7 @@
 	(begin
 		(define F (unit "backend/wasm/proof/arms"))
 		(import-unit F backend/wasm/proof/vars:F)
-		(define F (congr-lemmas F '((w32_enter 10 #t) (w32_takeTyped 3 #t) (w32_i32At 3 #t) (w32_hasAt 3 #t) (w32_typed 2 #t) (w32_cat 2 #f) (seq_cons 2 #f))))
+		(define F (congr-lemmas F '((w32_enter 10 #t) (w32_i32At 3 #t))))
 		(define none '(! seq_emptySeq seq_univ))
 		(define none-vec `(La1i (ax_mp ,none w32ex_vecOf)))
 

@@ -17,7 +17,7 @@
 		(import-unit F backend/wasm/proof/ahead:F)
 		(import-unit F backend/amd64-baseline/proof/sure:F)
 		(import-unit F backend/wasm/proof/rel:F)
-		(define F (congr-lemmas F '((w32_run 6 #f) (w32_step 5 #t))))
+		(define F (congr-lemmas F '((w32_step 5 #t))))
 		(define V 'xSetS)
 
 		(def F bwd_on ((S O K G V L B R class)) wff

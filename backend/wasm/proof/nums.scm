@@ -15,8 +15,7 @@
 		(define F (unit "backend/wasm/proof/nums"))
 		(import-unit F backend/wasm/proof/only:F)
 		(import-unit F logic/word/arith/unique:F)
-		(define F (congr-lemmas F '((w32_numAt 4 #t) (w32_evalBinary 5 #t) (w32_evalRel 5 #t) (w32_evalUnary 5 #t) (w32_intTrap 4 #t)
-			(paRem 3 #t) (word_div 3 #t) (w32_numResult 5 #t))))
+		(define F (congr-lemmas F '((w32_evalBinary 5 #t) (w32_evalRel 5 #t) (w32_evalUnary 5 #t) (w32_intTrap 4 #t) (paRem 3 #t) (word_div 3 #t))))
 
 		(theorem F bwd_putD ((G wff) (bound x set) (A class) (P (wff x)) (ha #"G -> ws_isSet A") (h #"G /\ x = A -> P")) #"G -> E. x P"
 			'(Lmpd ha (!! eximd x (exp h))))

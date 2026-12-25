@@ -5,6 +5,7 @@
 		(core mm1)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(backend object proof tac)
+		(backend wasm proof file names)
 		(prefix (only (logic nat peano logic cong) F) logic/nat/peano/logic/cong:)
 		(prefix (only (bootstrap sx enc ind) F) bootstrap/sx/enc/ind:)
 		(prefix (only (backend wasm proof arities) F) backend/wasm/proof/arities:)

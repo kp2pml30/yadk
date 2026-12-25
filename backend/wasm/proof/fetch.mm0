@@ -1,4 +1,5 @@
 import "dec.mm0";
+import "../../../model/wasm/wasm32/example/hi_command.mm0";
 --| A running state of the module determines its parts
 theorem bwd_runInj (g c v l b r h d w m a q: set): $ w32_run g c v l b r = w32_run h d w m a q ->
   ((g = h /\ c = d) /\ (v = w /\ l = m)) /\ (b = a /\ r = q) $;
