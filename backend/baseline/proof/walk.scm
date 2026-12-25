@@ -30,7 +30,7 @@
 		(only (backend object proof simtac) V mps congr)
 		(only (backend baseline proof blocks) code-text code-types mm0-name)
 		(only (backend baseline proof code) baseline-code))
-	(export walk-block steps-of walk-text walk-leads add-theorem bits-of le)
+	(export walk-block steps-of walk-text walk-leads add-theorem block-set bits-of le)
 	(begin
 		(define str string-append)
 		(define piece 24)
@@ -64,6 +64,31 @@
 		(define (block-at n) (or (find (λ (b) (= (cadr b) n)) baseline-code) (error "walk: no such block" n)))
 		# PARAMS, each (TYPE VALUE), as an environment
 		(define (numbered params) (zip cons (iota 1 1 (+ 1 (length params))) params))
+
+		# --Sets of bodies
+		# of any op, without values
+		(define (op-shape f)
+			(define (n i) (num (list-ref f i)))
+			(list (case (car f)
+				((bConst) (pS Z Z (n 1) (n 2))) ((bAdd) (pS (num 1) Z (n 2) (n 3))) ((bSub) (pS (num 1) (num 1) (n 2) (n 3))) ((bEq) (pS (num 1) (num 2) (n 1) (n 2)))
+				((bLtu) (pS (num 1) (num 3) (n 1) (n 2))) ((bZext) (pS (num 1) (num 4) (n 1) (n 2))) ((bTrunc) (pS (num 1) (num 5) (n 1) (n 2)))
+				((bShl) (pS (num 1) (num 6) (n 2) (n 3))) ((bLshr) (pS (num 1) (num 7) (n 1) (n 2))) ((bMul) (pS (num 1) (num 8) (n 2) (n 3)))
+				((bLoad) (pS (num 2) Z (n 1) (n 2))) ((bStore) (pS (num 2) (num 1) (n 1) (n 2) (n 3))) ((bWord) (pS (num 3) Z (n 1)))
+				((bCode) (pS (num 3) (num 1) (types-set (map type-of (cadr f))) (n 2)))
+				(else (error "walk: no set of" f)))))
+		(define (op-set-of form) (case (car form)
+			((oB) (list-ref (op-shape (cadr form)) 0)) ((oAddr) (pS Z (num 1) (num (cadr form)))) (else (error "walk: no set of" form))))
+		(define (body-set k)
+			(case (car k)
+				((oName) (sym (cadr k) "_set"))
+				((oLet) (pS (num 5) (num (cadr k)) (op-set-of (caddr k)) (body-set (cadddr k))))
+				((oDo) (pS (num 6) (op-set-of (cadr k)) (body-set (caddr k))))
+				((oBranch) (pS (num 7) (num (cadr k)) (body-set (caddr k)) (body-set (cadddr k))))
+				((oJump) (pS (num 8) (num (cadr k)) (names-set (caddr k))))
+				((oJumpInd) (pS (num 9) (num (cadr k)) (names-set (caddr k))))
+				(else (error "walk: no set of" k))))
+		# that the number, the types and the body of the block NAME are sets
+		(define (block-set name) (let ((b (block-of name))) (list (num (cadr b)) (types-set (map type-of (caddr b))) (body-set (cadddr b)))))
 
 		# --Values
 		(define (walker spec)
@@ -314,29 +339,6 @@
 						((and (pair? now) (or (crosses? (car now)) (and (>= n piece) (not (and (eq? (car (car now)) 'let) (pair? (list-ref (car now) 7))))))) (loop ops 0 '() (cons (reverse now) out)))
 						(else (loop (cdr ops) (+ n 1) (cons (car ops) now) out)))))
 			(define pieces (split way))
-
-			# --Sets of bodies
-			(define (op-set-of form) (case (car form)
-				((oB) (list-ref (op-shape (cadr form)) 0)) ((oAddr) (pS Z (num 1) (num (cadr form)))) (else (error "walk: no set of" form))))
-			# of any op, without values
-			(define (op-shape f)
-				(define (n i) (num (list-ref f i)))
-				(list (case (car f)
-					((bConst) (pS Z Z (n 1) (n 2))) ((bAdd) (pS (num 1) Z (n 2) (n 3))) ((bSub) (pS (num 1) (num 1) (n 2) (n 3))) ((bEq) (pS (num 1) (num 2) (n 1) (n 2)))
-					((bLtu) (pS (num 1) (num 3) (n 1) (n 2))) ((bZext) (pS (num 1) (num 4) (n 1) (n 2))) ((bTrunc) (pS (num 1) (num 5) (n 1) (n 2)))
-					((bShl) (pS (num 1) (num 6) (n 2) (n 3))) ((bLshr) (pS (num 1) (num 7) (n 1) (n 2))) ((bMul) (pS (num 1) (num 8) (n 2) (n 3)))
-					((bLoad) (pS (num 2) Z (n 1) (n 2))) ((bStore) (pS (num 2) (num 1) (n 1) (n 2) (n 3))) ((bWord) (pS (num 3) Z (n 1)))
-					((bCode) (pS (num 3) (num 1) (types-set (map type-of (cadr f))) (n 2)))
-					(else (error "walk: no set of" f)))))
-			(define (body-set k)
-				(case (car k)
-					((oName) (sym (cadr k) "_set"))
-					((oLet) (pS (num 5) (num (cadr k)) (op-set-of (caddr k)) (body-set (cadddr k))))
-					((oDo) (pS (num 6) (op-set-of (cadr k)) (body-set (caddr k))))
-					((oBranch) (pS (num 7) (num (cadr k)) (body-set (caddr k)) (body-set (cadddr k))))
-					((oJump) (pS (num 8) (num (cadr k)) (names-set (caddr k))))
-					((oJumpInd) (pS (num 9) (num (cadr k)) (names-set (caddr k))))
-					(else (error "walk: no set of" k))))
 
 			# --What a piece needs of the values and words before it: the names and places that it or a later one uses
 			(define (uses-of ops)
