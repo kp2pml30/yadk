@@ -1,0 +1,7 @@
+import "stages.mm0";
+import "lets.mm0";
+--| From the end of the data the module enters function 3, which has no parameters, or its run ends for lack of stack
+theorem bwd_launch (M P F C G: class) (p j z q: set): $ (((bwv_small M F /\ ws_isSet G) /\ (bwd_def (bwd_module M F) wb_3 p j z C /\ p = mz)) /\
+    ws_isSet (w32_run G C mz (w32_cat mz (w32_zeros z)) (bytes_one (w32_funcLabel mz)) w32_afterRequest)) ->
+  bwd_ok M F (abp_simTo (bwd_rel P F) q) (w32_run G C mz (w32_cat mz (w32_zeros z)) (bytes_one (w32_funcLabel mz)) w32_afterRequest) ->
+  bwd_ok M F (abp_simTo (bwd_rel P F) q) (w32_boot wp1_request (w32_bootData G mz)) $;
