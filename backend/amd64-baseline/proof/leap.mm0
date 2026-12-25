@@ -3,6 +3,7 @@ import "hops.mm0";
 --| A machine whose state `b` is not the end either has a step or is undefined there
 theorem abj_orStuck (G Q: wff) (S: class) (b: set) {u: set} (ne: $ G -> ~ b = mz $) (h: $ G /\ E. u pr b u e. S -> Q $): $ G -> Q \/ run_ub S b $;
 theorem abj_someState (G J: class) (m b: set): $ b = yb_state m G J -> ~ b = mz $;
+theorem abj_typedArgs (X: class) (g: set): $ abl_typed g /\ xSet X -> abl_typed (yb_args g X) $;
 --| At a jump the process has a step, and each one is matched by a jump of the bottom to the same block, where it is ahead
 --| again, or the bottom is undefined
 theorem abj_leapHas (N V L Ls G J: class) (p r k: set) {u: set}: $ abl_atJump N V L Ls G J p r k -> E. u pr (elf_state p r k) u e. elf_regStep N $;

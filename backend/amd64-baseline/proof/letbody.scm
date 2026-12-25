@@ -65,22 +65,23 @@
 		(theorem F abl_widthOf ((S T U W class)) #"S = T /\ U = W -> ((paLT mz (natv U) -> S = yb_bv (natv U)) <-> (paLT mz (natv W) -> T = yb_bv (natv W)))"
 			'(:steps (by congr)))
 		(theorem F abl_widthsLetS ((D H A W class) (t u set) (bound y s v n set))
-			(string-append #"((sx_isList sxt_Bind D /\ abl_widths D H) /\ (sx_isNat A /\ sx_isNat W)) /\ (paLT mz (natv W) -> t = yb_bv (natv W)) -> "
+			(string-append #"((sx_isList sxt_Bind D /\ abl_widths D H) /\ (sx_isNat A /\ sx_isNat W)) /\ (abp_narrow (pr t u) /\ (paLT mz (natv W) -> t = yb_bv (natv W))) -> "
 				"abl_widths (sx_Cons (sx_bind A W) D) (yb_set H (natv A) (pr t u))")
 			(let* ((g (up 2)) (nA (pth g 'anl 'anr 'anl)) (nN (pth 'anl 'anr 'anr 'anl)) (is-n (pth 'anl 'anr 'anr 'anr))
 					(is (λ (branch cond) (tr `(Lsyl abl_widthNew (iand (iand (iand ,nA ,(pth g 'anl 'anr 'anr)) ,(pth g 'anl 'anl 'anl)) ,nN)) `(Lsyl ,branch ,cond)))))
 				`(Lsyl (bi2i (!! abj_widthsIs y s v n)) (iand (!! iald y (!! iald s (!! iald v (!! ialda n (Lmpd (Lsyl abj_setNew ,(pth 'anr 'anl)) (eord
-					(exp (mpbird (Lsyl abl_widthOf (iand ,(pth 'anr 'anr 'anl) ,(is 'ws_ifT (mp* 'natvInj nA nN (tr `(opsSym ,(pth 'anr 'anl)) `(opsSym ,is-n)))))) ,(pth g 'anr)))
+					(exp (mpbird (Lsyl abl_widthOf (iand ,(pth 'anr 'anr 'anl) ,(is 'ws_ifT (mp* 'natvInj nA nN (tr `(opsSym ,(pth 'anr 'anl)) `(opsSym ,is-n)))))) ,(pth g 'anr 'anr)))
 					(exp (mpbird (Lsyl abl_widthOf (iand ,same ,(is 'ws_ifF `(mtd ,(pth 'anr 'anl) (exp ,(tr `(opsSym (Lsyl ,is-n anl)) '(Lsyl natvEq (opsSym anr))))))))
 						(Lmpd (iand ,(pth 'anr 'anr) ,(pth 'anl 'anr 'anr))
 							(Lsyl (!! eal n) (Lsyl (!! eal v) (Lsyl (!! eal s) (Lsyl (!! eal y) (Lsyl anl (Lsyl (bi1i (!! abj_widthsIs y s v n)) ,(pth g 'anl 'anl 'anr))))))))))))))))
-						(Lsyl abj_typedSet (Lsyl abj_typedBut (Lsyl anr (Lsyl (bi1i (!! abj_widthsIs y s v n)) ,(pth 'anl 'anl 'anr)))))))))
+						(Lsyl abj_typedSet (iand (Lsyl abj_typedBut (Lsyl anr (Lsyl (bi1i (!! abj_widthsIs y s v n)) ,(pth 'anl 'anl 'anr)))) ,(pth 'anr 'anl)))))))
 		(theorem F abl_widthsLetCg ((E H A T T2 U U2 W class))
-			#"T = T2 /\ U = U2 -> (((paLT mz (natv W) -> T = yb_bv (natv W)) -> abl_widths E (yb_set H A (pr T U))) <-> ((paLT mz (natv W) -> T2 = yb_bv (natv W)) -> abl_widths E (yb_set H A (pr T2 U2))))"
+			(string-append #"T = T2 /\ U = U2 -> ((abp_narrow (pr T U) /\ (paLT mz (natv W) -> T = yb_bv (natv W)) -> abl_widths E (yb_set H A (pr T U))) <-> "
+				#"(abp_narrow (pr T2 U2) /\ (paLT mz (natv W) -> T2 = yb_bv (natv W)) -> abl_widths E (yb_set H A (pr T2 U2))))")
 			'(:steps (by congr)))
 		(theorem F pub abl_widthsLet ((D H A W T U class))
-			(string-append #"((sx_isList sxt_Bind D /\ abl_widths D H) /\ (sx_isNat A /\ sx_isNat W)) /\ ((xSet T /\ xSet U) /\ (paLT mz (natv W) -> T = yb_bv (natv W))) -> "
+			(string-append #"((sx_isList sxt_Bind D /\ abl_widths D H) /\ (sx_isNat A /\ sx_isNat W)) /\ (((xSet T /\ xSet U) /\ abp_narrow (pr T U)) /\ (paLT mz (natv W) -> T = yb_bv (natv W))) -> "
 				"abl_widths (sx_Cons (sx_bind A W) D) (yb_set H (natv A) (pr T U))")
-			`(Lmpd ,(pth 'anr 'anr) (!! opsUse t ,(pth 'anr 'anl 'anl) (!! opsUse u ,(pth 'anl 'anr 'anl 'anr)
+			`(Lmpd (iand ,(pth 'anr 'anl 'anr) ,(pth 'anr 'anr)) (!! opsUse t ,(pth 'anr 'anl 'anl 'anl) (!! opsUse u ,(pth 'anl 'anr 'anl 'anl 'anr)
 				(mpbid (Lsyl abl_widthsLetCg (iand ,(at 2 1) ,(at 2 2))) (Lsyl (exp (!! abl_widthsLetS y s v n)) ,(pth (up 2) 'anl)))))))
 ))
