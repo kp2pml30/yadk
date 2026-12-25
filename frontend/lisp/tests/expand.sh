@@ -17,7 +17,7 @@ expand() { "$lisp" -I . frontend/lisp/expand/main.scm "$@"; }
 count=0 wrong=0
 while IFS=$'\t' read -r want text; do
 	printf '%s\n' "${text//@/$'\n'}" >"$dir/refused.scm"
-	if expand "$dir/refused.scm" >"$dir/out" 2>"$dir/err" || [[ $(<"$dir/err") != "error: $dir/refused.scm:${want/: /: }" ]]; then
+	if expand --called-lambdas "$dir/refused.scm" >"$dir/out" 2>"$dir/err" || [[ $(<"$dir/err") != "error: $dir/refused.scm:${want/: /: }" ]]; then
 		echo "expand: $text gives $(head -c 300 "$dir/err"), not $want" >&2
 		wrong=$((wrong + 1))
 	fi
@@ -25,19 +25,22 @@ while IFS=$'\t' read -r want text; do
 done <frontend/lisp/tests/refused.txt
 ((wrong == 0)) || fail "$wrong of $count texts are not refused as they should"
 echo "expand: $count texts are refused with their lines: OK"
+echo "(define main '(a #let))" >"$dir/let.scm"
+[[ $(expand "$dir/let.scm") == '(define main (#quote (a #let)))' ]] || fail "a datum with #let: $(expand "$dir/let.scm" 2>&1 | head -c 300)"
 
 [[ -z ${2:-} || -d $lower/frontend/lisp/lower ]] || fail "no frontend/lisp/lower in $lower"
 [[ -d $lower/frontend/lisp/lower ]] || { echo "expand: no frontend/lisp/lower in $lower, so no ELFs"; exit 0; }
+source elab/limited.sh
 # build NAME: programs/NAME.scm as $dir/NAME
 build() {
-	expand "${library[@]}" "frontend/lisp/tests/programs/$1.scm" >"$dir/$1.core"
+	expand --called-lambdas "${library[@]}" "frontend/lisp/tests/programs/$1.scm" >"$dir/$1.core"
 	(cd "$lower" && "$lisp" -I "$root/elab" -I "$root" -I . "$root/frontend/lisp/tests/core-elf.scm" "$dir/$1.core" "$dir/$1")
 	chmod +x "$dir/$1"
 }
 # ends NAME STATUS OUT ERR: with stdin as its input
 ends() {
 	local got=0
-	timeout 60 "$dir/$1" >"$dir/out" 2>"$dir/err" || got=$?
+	limited "$dir/$1" >"$dir/out" 2>"$dir/err" || got=$?
 	[[ $got == "$2" && $(<"$dir/out") == "$3" && $(<"$dir/err") == "$4" ]] ||
 		fail "$1: exit $got, stdout $(head -c 2000 "$dir/out"), stderr $(head -c 300 "$dir/err")"
 }

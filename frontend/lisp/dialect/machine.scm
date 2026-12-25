@@ -32,10 +32,11 @@
 		(def F ll_rec ((R G class)) class #"pr (Tb1 (Tb1 (Tb1 u1))) (pr (Tb1 u1) (pr R G))")
 		(def F ll_frame ((B A class)) class #"pr (Tb1 (Tb1 (Tb1 u1))) (pr u4 (pr B A))")
 		(def F ll_isFalse ((X class)) class #"pr (Tb1 (Tb1 (Tb1 u1))) (pr (Tb1 u2) X)")
+		(def F ll_bind ((G X class)) class #"pr (Tb1 (Tb1 (Tb1 u1))) (pr (Tb0 (Tb1 u1)) (pr G X))")
 		(def F ll_return ((K X class)) class #"pr (Tb1 (Tb0 (Tb1 u1))) (pr K X)")
 		(def F ll_apply ((F L K class)) class #"pr (Tb0 (Tb1 (Tb1 u1))) (pr F (pr L K))")
 		(def F ll_op ((P D F V class) (dummy v g e i j n b k r a x z set)) wff
-			#"E. v (F = ll_const v /\ V = pr ll_value v) \/ E. g E. e (yb_at D g ll_env e /\ (E. i E. j E. v (F = ll_var g i j /\ (ll_look e i j v /\ V = pr ll_value v)) \/ E. n E. b E. k (F = ll_closure n b g /\ (ll_enters P b (ll_entry mz mz) k /\ V = pr ll_value (lm_clo n b mz e))) \/ E. r (F = ll_rec r g /\ (A. i A. n A. b (pr i (pr n b) e. r -> E. k ll_enters P b (ll_entry mz mz) k) /\ V = pr ll_env (lm_pair (ll_group r) e))))) \/ E. b E. a E. k (F = ll_frame b a /\ (((yb_argsOk D a /\ ~ E. x pr mz x e. a) /\ ll_enters P b (ll_resume (yb_args D a) mz) k) /\ V = pr ll_cont (pr b (yb_args D a)))) \/ E. x E. v E. z (F = ll_isFalse x /\ (yb_at D x ll_value v /\ (V = pr (yb_bv u1) z /\ (v = lm_false /\ z = u1 \/ ~ v = lm_false /\ z = mz))))")
+			#"E. v (F = ll_const v /\ V = pr ll_value v) \/ E. g E. e (yb_at D g ll_env e /\ (E. i E. j E. v (F = ll_var g i j /\ (ll_look e i j v /\ V = pr ll_value v)) \/ E. n E. b E. k (F = ll_closure n b g /\ (ll_enters P b (ll_entry mz mz) k /\ V = pr ll_value (lm_clo n b mz e))) \/ E. r (F = ll_rec r g /\ (A. i A. n A. b (pr i (pr n b) e. r -> E. k ll_enters P b (ll_entry mz mz) k) /\ V = pr ll_env (lm_pair (ll_group r) e))) \/ E. x E. v (F = ll_bind g x /\ (yb_at D x ll_value v /\ V = pr ll_env (lm_pair (ll_args (lm_one v)) e))))) \/ E. b E. a E. k (F = ll_frame b a /\ (((yb_argsOk D a /\ ~ E. x pr mz x e. a) /\ ll_enters P b (ll_resume (yb_args D a) mz) k) /\ V = pr ll_cont (pr b (yb_args D a)))) \/ E. x E. v E. z (F = ll_isFalse x /\ (yb_at D x ll_value v /\ (V = pr (yb_bv u1) z /\ (v = lm_false /\ z = u1 \/ ~ v = lm_false /\ z = mz))))")
 		(def F ll_listRule ((D class) (dummy i y x l v a set)) class
 			#"relationClass i y (y = pr mz lm_nil \/ E. x E. l E. v E. a ((pr l a e. i /\ yb_at D x ll_value v) /\ y = pr (pr x l) (lm_pair v a)))")
 		(def F ll_list ((D L A class)) wff #"sx_ind (ll_listRule D) (pr L A)")

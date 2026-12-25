@@ -55,7 +55,8 @@
 		(def F lt_if () class #"lr_form (lp_c2 sxt_i sxt_f lm_nil)")
 		(def F lt_letrec () class #"lr_form (lp_c3 lt_l sxt_e sxt_t (lp_c3 lt_r sxt_e lt_c lm_nil))")
 		(def F lt_seq () class #"lr_form (lp_c3 sxt_s sxt_e sxt_q lm_nil)")
-		(def F lr_isForm ((V class)) wff #"((V = lt_quote \/ V = lt_lambda) \/ (V = lt_if \/ V = lt_letrec)) \/ V = lt_seq")
+		(def F lt_letWord () class #"lr_form (lp_c3 lt_l sxt_e sxt_t lm_nil)")
+		(def F lr_isForm ((V class)) wff #"((V = lt_quote \/ V = lt_lambda) \/ (V = lt_if \/ V = lt_letrec)) \/ (V = lt_seq \/ V = lt_letWord)")
 		(def F lr_radix ((C B class)) wff #"(C = lt_b /\ B = u2 \/ C = sxt_o /\ B = u8) \/ (C = lt_d /\ B = lr_ten \/ C = sxt_x /\ B = u10)")
 		(def F lr_digitsRule ((B class) (dummy i y n m c v l set)) class
 			(flat #"relationClass i y (E. n y = pr (pr n lm_nil) n \/

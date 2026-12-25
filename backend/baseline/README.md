@@ -146,9 +146,10 @@ frame's own ones come first.
 | 75 | `b` | A branch |
 | 76 | `b c` | `c` to the continuation `b` |
 | 77 | `b c v` list | `b` with the first `v` names of the list and the continuation `c` |
+| 78 | `a b c` list | The environment `b` with a frame around it that has the value `c` as its variable 0 |
 
 **Words that are only paid for** are 0: a list has 1 for each frame or name that the lowering has to go through, so the output is
-linear in the input. For 63 and 69 that is the whole list. 71 to 74 and 77 make an object and take each name of the body along,
+linear in the input. For 63 and 69 that is the whole list. 71 to 74, 77 and 78 make an object and take each name of the body along,
 so their lists have 1 word for each of these, behind the `v` names of 74 and 77.
 
 ## Refusals

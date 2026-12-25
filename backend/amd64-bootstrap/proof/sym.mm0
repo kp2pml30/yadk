@@ -6,11 +6,11 @@ theorem abp_regKeep (S R J I: class) {j: set} (hi: $ xSet I $):
 theorem abp_regKeep2 (S R J L I: class) {j: set} (hi: $ xSet I $):
   $ A. j (~ j = J -> ~ j = L -> x_reg S j = x_reg R j) -> ~ I = J /\ ~ I = L -> x_reg S I = x_reg R I $;
 --| Registers `R` with rbx at the cells and rsp at `T`
-def abp_base (R T: class): wff = $ x_reg R cpu_rbx = u10000000 /\ x_reg R cpu_rsp = T $;
+def abp_base (R T: class): wff = $ x_reg R cpu_rbx = elf_cells /\ x_reg R cpu_rsp = T $;
 --| The displacement at `P + I` is `8 Y`, of a name `Y` below 4096
 def abp_disp (V P I Y: class): wff = $ (cpu_four V P I /\ cpu_d4 V P I = pMul u8 Y) /\ (pNat Y /\ paLT Y u1000) $;
 --| It addresses the cell of `Y`
-theorem abp_cellEa (V P I R Y D: class): $ x_reg R cpu_rbx = u10000000 -> abp_disp V P I Y ->
+theorem abp_cellEa (V P I R Y D: class): $ x_reg R cpu_rbx = elf_cells -> abp_disp V P I Y ->
   cpu_sx (cpu_d4 V P I) u80000000 D -> a64_wrap (pAdd (x_reg R cpu_rbx) D) = abp_cell Y $;
 --| Setting another register, with or without the flags, keeps rbx and rsp
 theorem abp_baseMov (R S J V T: class): $ ~ cpu_rbx = J /\ ~ cpu_rsp = J -> abp_base R T -> x_movEffect R S J V -> abp_base S T $;

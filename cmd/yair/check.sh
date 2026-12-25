@@ -9,6 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
 source elab/roots.sh
+source elab/limited.sh
 t=cmd/yair
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
@@ -210,7 +211,7 @@ untrue cells-fewer 'fewer than 4 cells: hT is false' '(old 1 ' '(old 2 '
 untrue cells-more 'more than 1 cells: hS is false (bk_dataOk wants exact counts)' '(old 1 ' '(old 0 '
 
 # (d) the amd64 model against the CPU
-python3 -I "$t/cpu.py" "$lisp"
+limited_to 8G 3600 python3 -I "$t/cpu.py" "$lisp"
 
 # (e) e2e NAME: yaircc.sh compiles NAME.yair with its theorem and the premises it proves, and the ELF exits 0
 e2e() {
@@ -222,7 +223,7 @@ e2e() {
 	left=$(sed -n '/^yaircc: premises left:$/,/^yaircc: wrote /p' "$s/$1.e2e.log" | grep '^  - ' || true)
 	[[ $left == "  - hV: ir_valid "* && $left != *$'\n'* ]] || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: not hV alone left"; }
 	local status=0
-	"$s/$1.elf" || status=$?
+	limited "$s/$1.elf" || status=$?
 	(( status == 0 )) || fail "e2e $1: the ELF exited $status"
 	echo "ok: e2e $1, the ELF exits 0"
 }

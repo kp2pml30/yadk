@@ -12,10 +12,10 @@
 	(begin
 		(define F (unit "frontend/lisp/push/rules"))
 		(import-unit F frontend/lisp/push/sim:F)
-		(def F local lpqStep ((P M class) (i y set) (dummy a b c e f g h j k l m n o p q r s t set)) wff rule)
+		(def F local lpqStep ((P M class) (i y set) (dummy a b c e f g h j k l m n o p q r s t x set)) wff rule)
 		(theorem F lpqStepC ((P M class) (i y j x set)) #"i = j /\ y = x -> (lpqStep P M i y <-> lpqStep P M j x)" (proof (by congr)))
 		(theorem F lpqAt ((P M class) (i y set)) #"iterEdge i y (lpg_rule P M) <-> lpqStep P M i y"
-			(with-dummies (d1 d2 d3 d4 d5 d6 d7 d8 d9 e1 e2 e3 e4 e5 e6 e7 e8 e9)
+			(with-dummies (d1 d2 d3 d4 d5 d6 d7 d8 d9 e1 e2 e3 e4 e5 e6 e7 e8 e9 f1)
 				`(!! relationAt i1 y1 @ exp @ Lsyl lpqStepC (iand ,(eqs 'anl) ,(eqs 'anr)))))
 		(theorem F lpqOpC ((M S T E D G H F O class)) #"S = T /\ (E = D /\ (G = H /\ F = O)) -> (lpg_op M S E G F <-> lpg_op M T D H O)" (proof (by congr)))
 		(theorem F lpqGroupC ((M S T R Q D E class)) #"S = T /\ (R = Q /\ D = E) -> (lpg_group M S R D <-> lpg_group M T Q E)" (proof (by congr)))
@@ -35,7 +35,7 @@
 			#"sx_ind (lpg_rule P M) X -> Q"
 			'(!! sxuInv y i u lpqMono (Lsyl h (anim1 (anim2 (bi1i lpqAt))))))
 
-		# -- The 7 rules of an expression
+		# -- The 10 rules of an expression
 		(def F local lpqOp ((M E S G K F J class) (dummy o set)) wff #"E. o (J = yb_let F o (ll_return K F) /\ lpg_op M S E G o)")
 		(def F local lpqCall ((P M E S G K F J class) (dummy a set)) wff #"E. a (E = lm_call a /\ lpg_spine P M a S G K F mz J)")
 		(def F local lpqIf ((P M E S G K F J class) (dummy a b c o l h set)) wff
@@ -52,9 +52,21 @@
 				(lpg_expr P M a S G F (ms F) m /\ (lpg_block P n (lpg_rest (Tb1 u1)) l /\ lpg_expr P M b S u1 u2 (Tb1 u1) l)))"))
 		(def F local lpqRec ((P M E S G K F J class) (dummy r t a l set)) wff
 			(flat #"E. r E. t E. a E. l ((E = lm_rec t a /\ J = yb_let F (ll_rec r G) l) /\ (lpg_group M S r t /\ lpg_expr P M a (lpr_group r t S) F K (ms F) l))"))
+		(def F local lpqLet ((P M E S G K F J class) (dummy n a b o l set)) wff
+			(flat #"E. n E. a E. b E. o E. l ((E = lt_let n a b /\ J = yb_let F o (yb_let (ms F) (ll_bind G F) l)) /\
+				(lpg_op M S a G o /\ lpg_expr P M b (lpr_args (lm_qArg n lm_qEnd) S) (ms F) K (ms (ms F)) l))"))
+		(def F local lpqLetFrame ((P M E S G K F J class) (dummy x a b n l m set)) wff
+			(flat #"E. x E. a E. b E. n E. l E. m ((E = lt_let x a b /\ J = yb_let F (ll_frame n (yb_set (yb_set mz u1 G) u2 K)) m) /\
+				(lpg_expr P M a S G F (ms F) m /\ (lpg_block P n (lpg_rest (Tb1 u1)) (yb_let (Tb1 u1) (ll_bind u1 mz) l) /\
+					lpg_expr P M b (lpr_args (lm_qArg x lm_qEnd) S) (Tb1 u1) u2 u4 l)))"))
+		(def F local lpqCut ((P M E S G K F J class) (dummy n l set)) wff
+			(flat #"E. n E. l (J = yb_let F (ll_frame n (yb_set (yb_set mz u1 G) u2 K)) (yb_let (ms F) (ll_const lm_nil) (ll_return F (ms F))) /\
+				(lpg_block P n (lpg_rest (Tb1 u1)) l /\ lpg_expr P M E S u1 u2 (Tb1 u1) l))"))
 		(define (last-step form out)
 			(str "(A. u (u es. i -> u ec. sxuOf (lpg_rule P M)) /\\ lpqStep P M i z) /\\ z = " form " -> " out))
-		(define expr "lpqOp M e s g k f j \\/ lpqCall P M e s g k f j \\/ lpqIf P M e s g k f j \\/ lpqIfFrame P M e s g k f j \\/ lpqSeq P M e s g k f j \\/ lpqSeqFrame P M e s g k f j \\/ lpqRec P M e s g k f j")
+		(define expr
+			(str "lpqOp M e s g k f j \\/ lpqCall P M e s g k f j \\/ lpqIf P M e s g k f j \\/ lpqIfFrame P M e s g k f j \\/ lpqSeq P M e s g k f j \\/ lpqSeqFrame P M e s g k f j \\/ "
+				"lpqRec P M e s g k f j \\/ lpqLet P M e s g k f j \\/ lpqLetFrame P M e s g k f j \\/ lpqCut P M e s g k f j"))
 		(theorem F lpqExprStep ((P M class) (e s g k f j i z set) (bound u set)) (last-step "lpg_isE e s g k f j" expr)
 			`(:steps (by decide ,@contents)))
 		(theorem F lpqExpr ((P M class) (e s g k f j set)) (str "lpg_expr P M e s g k f j -> " expr) '(!! lpqInv i u z lpqExprStep))

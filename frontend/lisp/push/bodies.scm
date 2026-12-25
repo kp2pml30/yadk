@@ -5,11 +5,11 @@
 		(core mm1)
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset the)
-		(prefix (only (frontend lisp push ends) F) frontend/lisp/push/ends:))
+		(prefix (only (frontend lisp push binds) F) frontend/lisp/push/binds:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/push/bodies"))
-		(import-unit F frontend/lisp/push/ends:F)
+		(import-unit F frontend/lisp/push/binds:F)
 		(theorem F lpzLetC ((P T D X F G J K class)) #"F = G /\ J = K -> (lpt_let P T D X F J <-> lpt_let P T D X G K)" (proof (by congr)))
 		(theorem F lpzLet ((Q O P F J class) (x e t d f set) (hf #"xSet F") (hj #"xSet J")) #"x = ll_run d (yb_let f F J) /\ ll_go Q O P x e t -> e = mz /\ lpt_let P t d f F J"
 			(let ((out
@@ -50,4 +50,7 @@
 				(list '(a3 b3 c3 n3 l3 h3 m3) (by-op 'lpyCaseIfFrame saved 'xSetS))
 				(list '(a5 b5 o5 l5) (by-op 'lpyCaseSeq 'xSetS 'xSetS))
 				(list '(a6 b6 n3 l6 m6) (by-op 'lpyCaseSeqFrame saved 'xSetS))
-				(list '(r1 t1 a4 l4) (by-op 'lpyCaseRec group 'xSetS))))))
+				(list '(r1 t1 a4 l4) (by-op 'lpyCaseRec group 'xSetS))
+				(list '(x1 a7 b7 o7 l7) (by-op 'lqbCaseLet 'xSetS (tset `(5 ,next (15 6 g . f) . l7))))
+				(list '(x1 a8 b8 n3 l8 m8) (by-op 'lqbCaseLetFrame saved 'xSetS))
+				(list '(n3 l9) (by-let 'lqbCaseCut saved (tset `(5 ,next (15 0 0 . 0) 13 f . ,next)) (fst 'anr) (snd 'anr)))))))

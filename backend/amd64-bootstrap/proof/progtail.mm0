@@ -10,7 +10,7 @@ theorem abp_progTrunc (N W Y X M C: class) (q r k z n w a h x: set):
       a64_at W (pAdd q (Tb1 (Tb1 u1))) (Tb1 u1) C)) /\ ((abp_cShr W (pAdd q (Tb1 (Tb1 u2))) /\
       a64_at W (pAdd q (Tb1 (Tb1 u2))) (Tb1 u1) C) /\ (abp_cPut W (pAdd q (Tb1 (Tb1 (Tb1 u1)))) /\
       abp_disp W (pAdd q (Tb1 (Tb1 (Tb1 u1)))) (Tb1 u1) X))) -> paLT C u40 ->
-    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) -> xSet W ->
     abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
     foldVal z (abp_go N q (Tb0 (Tb1 (Tb1 u2)))) n w -> w = pr a h ->
     mem_raw_loadRel k (abp_cell Y) u8 x -> ~ run_ub (elf_step N) a $;
@@ -21,7 +21,7 @@ theorem abp_progAddN (N W Y Z X M C: class) (q r k z n w a h x y: set):
       a64_at W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) (Tb1 u1) C)) /\ ((abp_cShr W (pAdd q (Tb0 (Tb1 u4))) /\
       a64_at W (pAdd q (Tb0 (Tb1 u4))) (Tb1 u1) C) /\ (abp_cPut W (pAdd q (Tb0 (Tb1 (Tb1 u2)))) /\
       abp_disp W (pAdd q (Tb0 (Tb1 (Tb1 u2)))) (Tb1 u1) X))) -> paLT C u40 ->
-    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) -> xSet W ->
     abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
     foldVal z (abp_go N q (Tb1 (Tb0 (Tb1 (Tb1 u1))))) n w -> w = pr a h ->
     mem_raw_loadRel k (abp_cell Y) u8 x /\ mem_raw_loadRel k (abp_cell Z) u8 y -> ~ run_ub (elf_step N) a $;
@@ -32,7 +32,7 @@ theorem abp_progSubN (N W Y Z X M C: class) (q r k z n w a h x y: set):
       a64_at W (pAdd q (Tb0 (Tb1 (Tb1 u1)))) (Tb1 u1) C)) /\ ((abp_cShr W (pAdd q (Tb0 (Tb1 u4))) /\
       a64_at W (pAdd q (Tb0 (Tb1 u4))) (Tb1 u1) C) /\ (abp_cPut W (pAdd q (Tb0 (Tb1 (Tb1 u2)))) /\
       abp_disp W (pAdd q (Tb0 (Tb1 (Tb1 u2)))) (Tb1 u1) X))) -> paLT C u40 ->
-    (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)) -> xSet W ->
+    (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)) -> xSet W ->
     abp_regs r -> abp_mem N k M -> elf_image k N = W -> z = pr (elf_state q r k) mz ->
     foldVal z (abp_go N q (Tb1 (Tb0 (Tb1 (Tb1 u1))))) n w -> w = pr a h ->
     mem_raw_loadRel k (abp_cell Y) u8 x /\ mem_raw_loadRel k (abp_cell Z) u8 y -> ~ run_ub (elf_step N) a $;

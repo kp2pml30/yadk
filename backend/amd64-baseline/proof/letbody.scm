@@ -30,7 +30,7 @@
 				(mpbid (Lsyl abl_onBodyOf (iand (iand ,(at 3 1) ,(at 3 2)) ,(at 3 3)))
 					(Lsyl (!! eal z) (Lsyl (!! eal y) (Lsyl (!! eal x) (Lsyl (bi1i (!! abl_onBodyIs x y z)) ,(pth (up 3) 'anl)))))))))))
 		(define (lies e q z)
-			(string-append "((sx_isNat " q #" /\ sx_isSizes " z #") /\ (natv " q " = pAdd u400000 " e #" /\ paLT (natv " q #") u10000000)) /\ (abl_arms " z
+			(string-append "((sx_isNat " q #" /\ sx_isSizes " z #") /\ (natv " q " = pAdd u400000 " e #" /\ paLT (natv " q #") elf_codeEnd)) /\ (abl_arms " z
 				#" (bl_sizes J S) /\ abl_text V " e " (ab_puts Js Ls (bl_code J S " z " Ls " q ")) I K)"))
 		(theorem F abl_liesOf ((V Ls Js J S I K E Q Z E2 Q2 Z2 class))
 			(string-append #"(E = E2 /\ Q = Q2) /\ Z = Z2 -> (" (lies "E" "Q" "Z") " <-> " (lies "E2" "Q2" "Z2") ")") '(:steps (by congr)))
@@ -42,7 +42,7 @@
 		(theorem F abl_goFrom ((N X P O R K class)) "P = O -> (abl_go N X P R K <-> abl_go N X O R K)" '(:steps (by congr)))
 		(theorem F pub abl_contBody ((N X V B Ls M G J S D E Q Z class) (bound r k i p e q z set))
 			(string-append #"((abl_onBody N X V B Ls M G J /\ xSet E) /\ (abl_fits B J S D /\ abl_widths D G)) /\ "
-				#"(((sx_isNat Q /\ sx_isSizes Z) /\ (natv Q = pAdd u400000 E /\ paLT (natv Q) u10000000)) /\ abl_arms Z (bl_sizes J S)) -> "
+				#"(((sx_isNat Q /\ sx_isSizes Z) /\ (natv Q = pAdd u400000 E /\ paLT (natv Q) elf_codeEnd)) /\ abl_arms Z (bl_sizes J S)) -> "
 				"abl_cont N X V E Ls (bl_code J S Z Ls Q) (sx_arg1 S) G M")
 			(let* ((g (up 2)) (fits (pth g 'anl 'anr 'anl)) (typed `(Lsyl abj_fitsE ,fits)) (now (λ path (apply pth (cons '(Lsyl anr anl) path)))) (place (pth 'anr 'anr 'anl)))
 				`(Lsyl (bi2i (!! abl_contIs r k)) (!! iald r (!! ialda k (!! abl_doesI i p

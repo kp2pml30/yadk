@@ -3,6 +3,8 @@
 # the end of a line), and programs as ELFs
 # Usage: check.sh [YA-ELAB]
 set -euo pipefail
+source "$(dirname "$0")/../../../elab/limited.sh"
+limit_script 8G "$@"
 lisp=${1:-ya-elab}
 cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)

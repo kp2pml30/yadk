@@ -4,6 +4,8 @@
 # Usage: parts.sh [YA-ELAB [RECORDS [all]]], where `all` prints each run: the shape, the output's kind, octets of the input, then used octets and
 # the part of the output, the changes and the open branches, for 64 of the input
 set -euo pipefail
+source "$(dirname "$0")/../../../elab/limited.sh"
+limit_script 8G "$@"
 lisp=${1:-ya-elab} records=${2:-1000} all=${3:-}
 cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)

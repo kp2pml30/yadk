@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (model amd64 mem sem) bkM-nat bkM-add bkM-lt bkM-ne)
 		(prefix (only (backend amd64-bootstrap proof opadd) F) backend/amd64-bootstrap/proof/opadd:))
 	(export F)
@@ -22,9 +23,9 @@
 		(define (drop path vs k) `(Lmpd ,path (Lcom12 ,(foldr (λ (v e) `(!! eex ,v ,e)) `(Lcom12 (exp ,k)) vs))))
 		(theorem F abp_allTr ((bound u set) (P Q R (wff u))) #"A. u (P -> Q) -> A. u (Q -> R) -> A. u (P -> R)"
 			'(Lsyl (!! alim u) (!! alimi u imim1)))
-		(theorem F abp_slotNat () #"pNat abp_slot" (closed-nat #x10000000 #xFFF8))
+		(theorem F abp_slotNat () #"pNat abp_slot" (closed-nat elf-cells #xFFF8))
 		(define set3 '(xSetP xSetS (xSetP xSetS xSetS)))
-		(define (cell-nat nx) `(sylc pAddNat ,(nat #x10000000) (sylc pMulNat ,(nat 8) ,nx)))
+		(define (cell-nat nx) `(sylc pAddNat ,(nat elf-cells) (sylc pMulNat ,(nat 8) ,nx)))
 		# PUSH of the cell of `Y`: the rip, the registers, the memory and the cells kept; the slot has what the cell had
 		(theorem F abp_pushSt ((N V R K Q S K2 P Y M class) (bound a x d u set))
 			#"abp_cPush V P -> abp_disp V P u2 Y -> abp_regs R -> abp_mem N K M -> cpu_ins V P R K Q S K2 -> ((Q = pAdd P (Tb0 (Tb1 u1)) /\ abp_base S abp_slot) /\ (abp_mem N K2 M /\ abp_cellsEq K K2)) /\ A. u (mem_raw_loadRel K (abp_cell Y) u8 u -> mem_raw_loadRel K2 abp_slot u8 u)"

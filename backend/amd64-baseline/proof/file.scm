@@ -5,6 +5,7 @@
 		(core mm1)
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (backend object proof tac) up pth fst snd)
+		(only (backend amd64-bootstrap proof layout) elf-code-end)
 		(only (backend amd64-bootstrap proof sx lits) add nat lt suc)
 		(only (bootstrap sx lib context) tr sym mp*)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
@@ -40,7 +41,6 @@
 		(define (pn n) `(La1i ,(nat n)))
 		(define c4 #x400000)
 		(define p0 #x4000BA)
-		(define c28 (expt 2 28))
 		(define c32 (expt 2 32))
 		(define (head-is p) `(mEqTrd (Lsyl sx_headEq ,p) (La1i sx_headNode)))
 
@@ -60,7 +60,7 @@
 					(below `(casesd (a1i Lid) (exp ,(no-none (tr `(Lsyl ws_ifF ,(not-f `(Lsyl ,fits anl))) '(Lsyl ws_ifF anr)) '(Lsyl anr anl)))))
 					(some (tr (sym 'anr) `(Lsyl ws_ifF ,(not-f fits)) `(Lsyl ws_ifT ,below)))
 					(end '(Lsyl anl (Lsyl abg_laidTy anl))))
-				`(iand (iand (iand anl (mpbid (Lsyl ordLtCongR ,(sxb-natv c28)) (mpbid (sylc sxa_ltV ,end ,(isn c28)) ,below))) ,fits)
+				`(iand (iand (iand anl (mpbid (Lsyl ordLtCongR ,(sxb-natv elf-code-end)) (mpbid (sylc sxa_ltV ,end ,(isn elf-code-end)) ,below))) ,fits)
 					,(tr '(La1i (ax_mp sx_arg1Node Teqcom)) `(Lsyl sxx_arg1Eq ,some) '(La1i sx_arg1Node)))))
 
 		# -- The file
@@ -87,7 +87,7 @@
 		(theorem F abg_sizeTy ((B O class)) #"abg_built B O -> sx_isNat (abg_size B) /\ paLT (natv (abg_size B)) u100000000"
 			(let ((less `(sylc sxa_ltI ,(pn (- c4 1)) ,(tr `(DaddS1 ,(num size-ty) ,(pn (- c4 1))) (sym `(DaddS2 ,(num size-ty) ,(pn (- c4 1))))
 					`(Lsyl Taddeq2 (La1i ,(suc (- c4 1)))) `(Daddcom ,(num size-ty) ,(pn c4))))))
-				`(iand ,size-ty ,(mp* 'ordTrans (num size-ty) `(mpbid (Lsyl ordLtCongR abg_sizeIs) ,less) (mp* 'ordTrans (num end-ty) '(Lsyl anr (Lsyl anl anl)) `(La1i ,(lt c28 c32)))))))
+				`(iand ,size-ty ,(mp* 'ordTrans (num size-ty) `(mpbid (Lsyl ordLtCongR abg_sizeIs) ,less) (mp* 'ordTrans (num end-ty) '(Lsyl anr (Lsyl anl anl)) `(La1i ,(lt elf-code-end c32)))))))
 		(theorem F abg_codesTy ((B O class)) #"abg_built B O -> sx_isList abs_byte (abg_codes B)" code-ty)
 		(theorem F abg_elfFile ((B O class)) #"abg_built B O -> elf_file (sxd_bytes O)"
 			(let* ((size '(Lsyl anl abg_sizeTy)) (all (mp* 'abs_headB 'abg_codesTy size)) (seq `(Lsyl anr (Lsyl abs_octSeq ,all)))
@@ -99,7 +99,7 @@
 				`(mpbird (Lsyl abs_fFileCg (Lsyl sxd_bytesEq anr)) (iand (iand (Lsyl x_seqView ,seq) ,(fst head)) (iand
 					(iand (mpbid (Lsyl abs_fSegCg ,file-len) ,(fst (snd head))) ,(snd (snd head)))
 					(iand (mpbird (Lsyl abs_fLtCg (iand (La1i ,entry-is) ,(tr ends end-is))) ,(lt-plus #x4000B0 p0 code-len))
-						(mtbird (Lsyl abs_fLtCg (iand ,same ,ends)) ,(asym (pn c28) '(Lsyl anr (Lsyl anl anl))))))))))
+						(mtbird (Lsyl abs_fLtCg (iand ,same ,ends)) ,(asym (pn elf-code-end) '(Lsyl anr (Lsyl anl anl))))))))))
 		(theorem F abg_proCg ((V W class)) #"V = W -> (abp_kPro V elf_entry <-> abp_kPro W elf_entry)" '(:steps (by congr)))
 		(theorem F abg_pro ((B O class)) #"abg_built B O -> abp_kPro (sxd_bytes O) elf_entry"
 			'(mpbird (Lsyl abg_proCg (Lsyl sxd_bytesEq anr)) (sylc abs_pro (Lsyl anl abg_sizeTy) abg_codesTy)))
@@ -138,7 +138,7 @@
 				`(Lsyl anl (Lsyl abl_textSplit (iand (iand (iand ,place-n (La1i pZeroNat)) (iand ,text-ty ,(snd y-ty)))
 					(iand ,after (iand (mpbird (Lsyl abs_hzWc (iand (Lsyl sxd_bytesEq ,all) ,(sym at-len))) (sylc abs_hzWin ,before ,after)) ,same)))))))
 		(theorem F abg_natSet ((A class) (bound a set)) #"pNat A -> ws_isSet A" '(Lmpd Lid (!! eximd a (a1i anr))))
-		(define (code e q z) (s "((sx_isNat " q #" /\ sx_isSizes " z #") /\ (natv " q " = pAdd u400000 " e #" /\ paLT (natv " q #") u10000000)) /\ "
+		(define (code e q z) (s "((sx_isNat " q #" /\ sx_isSizes " z #") /\ (natv " q " = pAdd u400000 " e #" /\ paLT (natv " q #") elf_codeEnd)) /\ "
 			"(abl_arms " z #" (bl_sizes J S) /\ abl_text V " e " (ab_puts sx_Nil L (bl_code J S " z " L " q ")) I K)"))
 		(theorem F abg_codeE ((V L J S I K D E Q Z class)) (s "D = E -> (" (code "D" "Q" "Z") " <-> " (code "E" "Q" "Z") ")") '(:steps (by congr)))
 		(theorem F abg_codeQ ((V L J S I K E P Q Z class)) (s "P = Q -> (" (code "E" "P" "Z") " <-> " (code "E" "Q" "Z") ")") '(:steps (by congr)))
@@ -172,7 +172,7 @@
 						,(mp* 'abs_fitsAt (pth 'anr 'anr 'anl) `(Lsyl ,block anl) (pth 'anr 'anr 'anr) `(Lsyl ,count anl) (tr `(sylc ab_fits_allEq (Lsyl Teqcom ,(pth 'anr 'anl 'anl)) ,same) `(Lsyl ,all anl)))))))
 						(Lsyl abl_enterOk ,(fst parts))))))
 		(define (placed n w j) (s "((sx_isNat " n #" /\ natv " n #" = i) /\ (A. b (pr i b e. abg_Lof B <-> b = " w #") /\ (abl_fourI (abg_labels B) (sx_iLab " n ") " w #" /\ natv (bl_address (ab_quad_at (abg_labels B) " n ")) = " w #"))) /\ "
-			"(((pNat " j #" /\ " w " = x_addr " j #") /\ paLT " w #" u10000000) /\ (abl_code (sxd_bytes O) (abg_labels B) sx_Nil (sx_arg2 h) (bl_enter (sx_arg1 h)) " j #" mz /\ "
+			"(((pNat " j #" /\ " w " = x_addr " j #") /\ paLT " w #" elf_codeEnd) /\ (abl_code (sxd_bytes O) (abg_labels B) sx_Nil (sx_arg2 h) (bl_enter (sx_arg1 h)) " j #" mz /\ "
 			"abl_fits B (sx_arg2 h) (bl_enter (sx_arg1 h)) (ab_params (sx_arg1 h) (sx_B1 sx_Z))))"))
 		(theorem F abg_placedAt ((B O M Q X Y class) (bound i h set) (n w j set) (bound b set))
 			(s #"((abg_built B O /\ pr i h e. sxd_elems B) /\ abg_site B i h M Q X Y) /\ ((n = M /\ w = natv Q) /\ j = pAdd " (tb #xBA) " (natv (list_len X))) -> " (placed "n" "w" "j"))
@@ -181,7 +181,7 @@
 					(in-site '(Lsyl (iand (Lsyl anl anl) anr) anl)))
 				`(iand (iand (iand (mpbird (Lsyl abg_isNatCg ,n=M) ,(site (pth 'anl 'anl 'anl))) ,(tr `(Lsyl natvEq ,n=M) (site (pth 'anl 'anl 'anr))))
 						(iand (Lsyl (!! abg_onlyWord b i u v x y) (Lsyl (!! abg_lofPut u h) (iand (iand (Lsyl anr anl) ,elem) ,w=q)))
-							(iand (mpbird (Lsyl abg_fourCg ,w=q) (Lsyl abl_fourLab (iand (La1i ws_setSet) (iand (iand ,q-ty ,(mp* 'ordTrans (num q-ty) small-q `(La1i ,(lt c28 c32))))
+							(iand (mpbird (Lsyl abg_fourCg ,w=q) (Lsyl abl_fourLab (iand (La1i ws_setSet) (iand (iand ,q-ty ,(mp* 'ordTrans (num q-ty) small-q `(La1i ,(lt elf-code-end c32))))
 									,(tr at-n `(Lsyl ,(pth 'anr 'anr 'anl 'anl 'anl) (Lsyl anr anl)))))))
 								,(tr `(Lsyl natvEq (Lsyl bl_addressEq ,at-n)) (site 'anr) (sym w=q)))))
 					(iand (iand (iand (mpbird (Lsyl abg_natCg ,j=i) (sylc pAddNat ,(pn #xBA) ,(num (len `(Lsyl ,(pth 'anr 'anr 'anr 'anl 'anl 'anl) (Lsyl anr anl))))))
@@ -234,7 +234,7 @@
 
 		(theorem F pub abg_file ((B O class) (bound c h s set))
 			(s #"sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> (((elf_file (sxd_bytes O) /\ abp_kPro (sxd_bytes O) elf_entry) /\ E. s s ec. elf_start (sxd_bytes O)) /\ "
-				#"((yb_layout (sxd_prog B) (abg_Lof B) /\ A. c (pNat c /\ ~ paLT c u10000000 -> yb_low c (abg_Lof B))) /\ "
+				#"((yb_layout (sxd_prog B) (abg_Lof B) /\ A. c (pNat c /\ ~ paLT c elf_codeEnd -> yb_low c (abg_Lof B))) /\ "
 				#"((sx_isLabels (abg_labels B) /\ abs_lb (abg_labels B)) /\ abl_placedOk (sxd_bytes O) B (abg_Lof B) (abg_labels B)))) /\ E. h (" first ")")
 			`(Lsyl (iand (iand (iand (iand abg_elfFile abg_pro) (Lsyl (!! abp_topStart s) abg_elfFile))
 				(iand (iand (Lsyl abg_layout (Lsyl anl anl)) (!! iald c (exp (Lsyl abg_lowWords (iand (Lsyl (Lsyl anl anl) anl) anr)))))

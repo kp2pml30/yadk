@@ -7,6 +7,7 @@ cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "core: $*" >&2; exit 1; }
+source elab/limited.sh
 count=0
 # ends STATUS OUT ERR TEXT: the ELF of TEXT ends with STATUS and writes just OUT and ERR, in the format of printf
 ends() {
@@ -14,7 +15,7 @@ ends() {
 	printf '%s\n' "$4" >"$dir/core"
 	"$lisp" -I elab -I . frontend/lisp/tests/core-elf.scm "$dir/core" "$dir/elf" || fail "$4 is not compiled"
 	chmod +x "$dir/elf"
-	timeout 60 "$dir/elf" >"$dir/out" 2>"$dir/err" </dev/null || got=$?
+	limited "$dir/elf" >"$dir/out" 2>"$dir/err" </dev/null || got=$?
 	[[ $got == "$1" ]] || fail "$4: exit $got, not $1"
 	printf "$2" | cmp - "$dir/out" || fail "$4: other output"
 	printf "$3" | cmp - "$dir/err" || fail "$4: other messages"

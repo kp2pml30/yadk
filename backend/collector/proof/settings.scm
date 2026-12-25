@@ -16,7 +16,7 @@
 		(define (show t)
 			(let ((name (symbol->string (car t))))
 				(if (null? (cdr t)) name (string-append "(" name (foldr (λ (x r) (string-append " " (show x) r)) ")" (cdr t))))))
-		(define room (cons 'sx_room (map num (list #x10000000 (expt 2 36) #x4000000 1))))
+		(define room (cons 'sx_room (map num (list #x80000000 (expt 2 36) #x4000000 1))))
 		(def F pub cgc_amd64 () class (show room))
 
 		(define (ends? s p)

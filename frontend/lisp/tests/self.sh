@@ -10,6 +10,7 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 out=${2:-$dir} wasmtime=${3:-wasmtime}
 fail() { echo "self: $*" >&2; exit 1; }
+source elab/limited.sh
 rm -f -- "$out/sources"
 sources=$(bash frontend/lisp/self/sources.sh)
 bash frontend/lisp/tests/self-nat.sh "$lisp"
@@ -18,8 +19,8 @@ bash frontend/lisp/tests/self-nat.sh "$lisp"
 made() { "$lisp" -I elab -I . frontend/lisp/self/compile.scm "$@" && chmod +x "$3"; }
 compiled() {
 	case $1 in
-		amd64) "$out/amd64.elf" ;;
-		wasm) "$wasmtime" "$out/wasm.wasm" ;;
+		amd64) limited_to 8G 600 "$out/amd64.elf" ;;
+		wasm) limited_to 8G 600 "$wasmtime" "$out/wasm.wasm" ;;
 	esac
 }
 echo '(define main (typed (#quote pure) (#quote 1)))' >"$dir/tiny"

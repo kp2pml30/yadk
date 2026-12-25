@@ -12,7 +12,7 @@
 		],
 		[
 			"any-bound",
-			"abl_lowBackend (C: class): $ pNat C /\\ ~ paLT C u10000000 ->",
+			"abl_lowBackend (C: class): $ pNat C /\\ ~ paLT C elf_codeEnd ->",
 			"abl_lowBackend (C: class): $ pNat C ->"
 		],
 		[

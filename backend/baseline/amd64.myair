@@ -1,9 +1,9 @@
 # The sink for amd64: the ELF of ../amd64-baseline/{select,image}.scm, octet for octet. rax and rcx are scratch, cell x is the word at
-# 0x10000000 + 8 x, and those from 4096 on are for jumps
+# `cells` + 8 x, and those from 4096 on are for jumps
 
-(define cells #x10000000)
-# the octets before the code would reach the cells
-(define most (- cells #x400000))
+(define cells #x200000)
+# the octets before the code would reach 2^31
+(define most (- #x80000000 #x400000))
 
 # -- Octets. A store is of 8, of which the next one overwrites those that are too many
 
@@ -493,12 +493,12 @@
 				(parameters (+ i 1)))))
 	(jump next (A)))
 
-# -- The ELF: 2 segments, the code and 65,536 octets for the cells; it starts by MOV ebx, 0x10000000; MOV esp, 0x10010000
+# -- The ELF: 2 segments, 65,536 octets for the cells and the code; it starts by MOV ebx, the cells; MOV esp, their end
 
 (define head-size #xBA)
 (struct elf magic zero kind entry segments sections flags counts
-	code-flags code-from code-at code-at-too code-size code-size-too code-align
-	cells-flags cells-from cells-at cells-at-too cells-size cells-size-too cells-align start start-too)
+	cells-flags cells-from cells-at cells-at-too cells-size cells-size-too cells-align
+	code-flags code-from code-at code-at-too code-size code-size-too code-align start start-too)
 (macro (head! f x) (set (state out) elf f x))
 (procedure head (arena head-frame) none (A)
 	(head! magic #x00010102464C457F)
@@ -521,8 +521,9 @@
 	(head! cells-size 0)
 	(head! cells-size-too #x10000)
 	(head! cells-align 4096)
-	(head! start #x0000BC10000000BB)
-	(head! start-too #x1001)
+	(let end (+ cells #x10000))
+	(head! start (+ #xBB (<< cells 8) (<< #xBC 40) (<< (mask 16 end) 48)))
+	(head! start-too (>> end 16))
 	(state! pos (+ (state out) head-size))
 	(return))
 (block sink-finish (A)
