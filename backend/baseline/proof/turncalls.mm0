@@ -8,7 +8,7 @@ theorem bls_placed (J V M N A B C O S G I Q H U D Dn E X Ls T Y Px Rw Kx Vx: cla
     ((((sx_isNat Y /\ bls_isName (natv Y)) /\ sx_isPlace Px) /\ (bls_is G Kx Vx Px Rw /\ (pr (natv Y) Rw e. Dn /\ bls_widens D Dn Y))) /\ pNat Rw) ->
     bls_core J V N A B C O S G I Q H (bl_put U Y Px) Dn E X Ls T $;
 theorem bls_moreAssigned (A B C O S W M N Z F Rg R Qu Hw: class): $ (bls_order A B C O S /\ blm_same (bls_marks A C O blf_assign_frame) M N) /\
-  (bls_more W M A B C O Z F R Qu Hw /\ bll_open W N A B C O Z F Rg) -> bls_more W N A B C O Z F Rg Qu Hw $;
+  (bls_more W M A B C O Z F R Qu Hw /\ bll_within W N A B C O Z F Rg) -> bls_more W N A B C O Z F Rg Qu Hw $;
 theorem bls_moreLess (W M A B C O Z F R Qu Hw: class):
   $ bls_more W M A B C O Z F (ms R) Qu Hw /\ (pNat R /\ pNat O) -> bls_more W M A B C O Z F R Qu Hw $;
 --| Where the run goes on behind `assign`, with the places `U`, the widths `D` and room for `Rl` changes
