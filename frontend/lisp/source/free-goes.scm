@@ -8,7 +8,7 @@
 		(only (frontend sx source tac) tset inst)
 		(only (frontend lisp source fine) show add-theorem add-lifted)
 		(only (frontend lisp source free-relation) same)
-		(only (frontend lisp source free-tidy) tidy)
+		(only (frontend lisp source free-tidy) tidy add-induction)
 		(only (frontend lisp source free-progress) add-from-eager)
 		(prefix (only (frontend lisp source free-progress) F) frontend/lisp/source/free-progress:))
 	(export F)
@@ -258,4 +258,56 @@
 					(cases* `(Lsyl lfwKinds (Lsyl (bi1i lfmEagerAt) ,(snd (up 1))))
 						(cases* 'anr (cases* 'anr (go 'lfzEvsGo 3) (go 'lfzRtsGo 3)) (go 'lfzApsGo 2))
 						(cases* 'anr (go 'lfzCallsGo 2) (go 'lfzActsGo 2))))))
+
+		# -- Where a state looks at R, it may go on with each value V there
+		(def F local lfzPutIn ((S V L class) (dummy m set)) wff #"E. m lf_inList S V L m")
+		(def F local lfzAny ((S L class) (dummy v set)) wff #"A. v lfzPutIn S v L")
+		(theorem F lfzPutInC ((S V L A B C class)) #"S = A /\ (V = B /\ L = C) -> (lfzPutIn S V L <-> lfzPutIn A B C)" (proof (by congr)))
+		(theorem F lfzAnyC ((S L A C class)) #"S = A /\ L = C -> (lfzAny S L <-> lfzAny A C)" (proof (by congr)))
+		(theorem F lfzAnyUse ((s l v set)) #"lfzAny s l -> lfzPutIn s v l"
+			(inst '(v1) '(v) 'Lid (λ (p) `(mpbid (Lsyl lfzPutInC (iand ,refl (iand anr ,refl))) ,p))))
+		(theorem F lfzAnySelf ((s set)) #"mz = mz -> lfzAny s s"
+			`(!! iald v (!! xPut m1 (! xSetS v) (mpbird (Lsyl lfwInC (iand (iand ,refl ,refl) (iand ,refl anr))) (La1i lfzInSelf)))))
+		(theorem F lfzAnyHead ((s l set)) #"mz = mz -> lfzAny s (lm_pair s l)"
+			`(!! iald v (!! xPut m1 ,(tset '(2 v . l)) (mpbird (Lsyl lfwInC (iand (iand ,refl ,refl) (iand ,refl anr))) (La1i lfwInHead)))))
+		(theorem F lfzAnyTail ((s a l set)) #"lfzAny s l -> lfzAny s (lm_pair a l)"
+			`(!! iald v ,(open '(Lsyl (! lfzAnyUse _ _ v) Lid)
+				(list '(m) `(!! xPut m1 ,(tset '(2 a . m)) (mpbird (Lsyl lfwInC (iand (iand ,refl ,refl) (iand ,refl anr))) (Lsyl lfwInTail ,(at 2 1))))))))
+		(define F (add-lifted F 'lfzMkAnySelf 'lfzAnySelf '(s) (λ (on) "mz = mz") (λ (on) (str "lfzAny " (on 's) " " (on 's)))))
+		(define F (add-lifted F 'lfzMkAnyHead 'lfzAnyHead '(s l) (λ (on) "mz = mz") (λ (on) (str "lfzAny " (on 's) " (lm_pair " (on 's) " " (on 'l) ")"))))
+		(define F (add-lifted F 'lfzMkAnyTail 'lfzAnyTail '(s a l) (λ (on) (str "lfzAny " (on 's) " " (on 'l))) (λ (on) (str "lfzAny " (on 's) " (lm_pair " (on 'a) " " (on 'l) ")"))))
+		(define F
+			(add-induction F "lfzSome" "lf_putRule" "lfePut" 'lfePutAt '(s v l m) '(lf_put s v l m) (λ (on) "mz = mz") (λ (on) (str "lfzAny " (on 's) " " (on 'l)))
+				'(through lfzSomeBy) '(back lfzMkAnySelf lfzMkAnyHead lfzMkAnyTail) '(same lfzAnyC)))
+		(theorem F lfzAnyOf ((s v l m set)) #"lf_inList s v l m -> lfzAny s l" '(Lsyl lfzSomeOf (iand Lid (La1i mEqId))))
+		(define looks-at (cons `(Octet (n k) (lm_ap (lm_prim n) (lm_one (lp_typed ln_utf8 _)) k) (2 (6 . n) (2 (11 ,(letters "utf8") . _) 0 . 0) . k) #false) looks))
+		(define F
+			(fold
+				(λ (u r)
+					(lets ((names (cadr r)) (form (caddr r)) (listed? (list-ref r 4)))
+						(add-def u (named "lfzAims" (car r)) (list '(R S class) (cons 'dummy (append names '(l set))))
+							(if listed? (exist (append names '(l)) (str "(S = " (show (fill form 'l)) " /\\ lfzAny R l)")) (exist names (str "S = " (show (fill form 'R))))))))
+				F looks-at))
+		(def F local lfzLooked ((R V S class) (dummy u set)) wff #"E. u lf_looks R V S u")
+		(define F
+			(fold
+				(λ (u r)
+					(lets ((n (λ (s) (named s (car r)))) (names (cadr r)) (form (caddr r)) (tuple (list-ref r 3)) (listed? (list-ref r 4))
+							(u
+								(add-theorem u (n "lfzWith") (sets (append names (append (if listed? '(l m) '()) '(r v s u))))
+									(str (if listed? "lf_inList r v l m" "mz = mz") " /\\ (s = " (show (fill form (if listed? 'l 'r))) " /\\ u = " (show (fill form (if listed? 'm 'v))) ") -> lf_looks r v s u")
+									'(:steps (by decide lf_inList (same lfzInC))))))
+						(add-theorem u (n "lfzMay") '((r v s set)) (str (n "lfzAims") " r s -> lfzLooked r v s")
+							(open 'Lid
+								(list (append names (if listed? '(l) '()))
+									(if listed?
+										(open '(Lsyl (! lfzAnyUse _ _ v) (Lsyl anr anr))
+											(list '(m) `(!! xPut u ,(tset (fill tuple 'm)) (Lsyl ,(n "lfzWith") (iand ,(at 2 1) (iand ,(fst (at 3 1)) anr))))))
+										`(!! xPut u ,(tset (fill tuple 'v)) (Lsyl ,(n "lfzWith") (iand (La1i mEqId) (iand ,(at 2 1) anr))))))))))
+				F looks-at))
+		(define F
+			(add-theorem F 'lfzAims '((r w s u set)) (str "lf_looks r w s u -> " (either (map (λ (r) (str (named "lfzAims" (car r)) " r s")) looks-at)))
+				'(:steps (by decide lf_inList lfzAny (through lfzAnyOf) (same lfzInC lfzAnyC)))))
+		(theorem F lfzLooksOn ((r w v s u set)) #"lf_looks r w s u -> lfzLooked r v s"
+			`(Lsyl ,(let loop ((l looks-at)) (let ((may (named "lfzMay" (caar l)))) (if (null? (cdr l)) may `(eor ,may ,(loop (cdr l)))))) lfzAims))
 	))
