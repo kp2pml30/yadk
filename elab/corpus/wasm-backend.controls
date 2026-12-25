@@ -70,7 +70,7 @@
 				]
 			],
 			"backend/wasm/proof/jumps",
-			"bwd_toDirect"
+			"bwd_jumpRuns"
 		],
 		[
 			"read-is-write",
@@ -83,7 +83,7 @@
 				]
 			],
 			"backend/wasm/proof/calling",
-			"bwd_letIo"
+			"bwd_letRead"
 		],
 		[
 			"memory-of-1-page",
@@ -95,8 +95,8 @@
 					"(bw_32 (sx_B1 sx_Z) sx_Nil)"
 				]
 			],
-			"backend/wasm/proof/file/fixed",
-			"bwn_memory"
+			"backend/wasm/proof/file",
+			"bwf_whole"
 		],
 		[
 			"calls-of-linux-for-nothing",
@@ -113,7 +113,7 @@
 				]
 			],
 			"backend/wasm/proof/names",
-			"bwd_opFits"
+			"bwd_opTest"
 		]
 	]
 }
