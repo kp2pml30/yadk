@@ -1,0 +1,19 @@
+import "turned.mm0";
+--| The datum of a word with the characters `L`, the last first: `#t` and `#f` are booleans
+def lrn_true: class = $ lp_c2 sxt_t sxt_hash lm_nil $;
+def lrn_false: class = $ lp_c2 sxt_f sxt_hash lm_nil $;
+def lrn_named (L D: class) (.b: set): wff = $ (L = lrn_true /\ D = lp_true \/ L = lrn_false /\ D = lm_false) \/
+  ((~ L = lrn_true /\ ~ L = lrn_false) /\ E. b (lrn_onto L lm_nil b /\ D = lp_sym b)) $;
+--| The word of 30 bits with a bit 0 behind it for `N` with the sign `S`
+def lrn_wordOf (S N W: class) (.k: set): wff = $ ~ S = sxt_minus /\ (W = pAdd N N /\ paLT N u20000000) \/
+  S = sxt_minus /\ (N = mz /\ W = mz \/ (~ N = mz /\ ~ paLT u20000000 N) /\ E. k (pAdd N k = Tb0 u20000000 /\ W = pAdd k k)) $;
+--| The leaf with the kind `K`, the value `V` and the place `Q` is the datum `D`, for the numbers `Y` of words and the text `T`
+def lrn_leafy (Y T K V Q D: class) (.w .l .s .n .b: set): wff = $ K = mz /\ E. w E. l ((pr w V e. Y /\ lrn_spells mz w l) /\ lrn_named l D) \/
+  (K = u1 /\ E. s E. n ((pNat n /\ lrn_wordOf s n V) /\ lr_number s n D) \/
+    K = u2 /\ E. l E. b E. s (((lrn_stretch T (ms Q) V l /\ lrn_onto l lm_nil b) /\ lp_octets b s) /\ D = lp_utf8 s)) $;
+def lrn_leafs (Y T: class) (.z .k .v .q .d: set): class = $ {z | E. k E. v E. q E. d (z = pr k (pr v (pr q d)) /\ lrn_leafy Y T k v q d)} $;
+theorem lrn_leafsIn (Y T: class) (k v q d: set): $ lrn_leafy Y T k v q d -> pr k (pr v (pr q d)) e. lrn_leafs Y T $;
+theorem lrn_leafsOf (Y T: class) (k v q d: set): $ pr k (pr v (pr q d)) e. lrn_leafs Y T -> lrn_leafy Y T k v q d $;
+theorem lrn_leafsKinds (Y T: class): $ lrn_leaves (lrn_leafs Y T) $;
+--| With more words there are more leaves
+theorem lrn_leafsGrow (Y Z T: class): $ lrn_less Y Z -> lrn_less (lrn_leafs Y T) (lrn_leafs Z T) $;

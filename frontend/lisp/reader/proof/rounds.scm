@@ -11,8 +11,9 @@
 		(frontend sx text terms)
 		(only (frontend sx source tac) tset)
 		(only (frontend lisp source fine) add-theorem)
+		(only (frontend lisp source once) grows)
 		(only (frontend lisp push ops) use-all))
-	(export with-class in-class)
+	(export ruled with-class in-class)
 	(begin
 		(define (add-def u name binders ret value)
 			(put u 'decls (cons (list 'def name 'local (def-text name binders ret value) #f) (get u 'decls '()))))
@@ -22,6 +23,17 @@
 		(define (conj xs) (if (null? (cdr xs)) (car xs) (str "(" (car xs) " /\\ " (conj (cdr xs)) ")")))
 
 		(define (names-of groups) (foldr (λ (g ns) (append (reverse (cdr (reverse g))) ns)) '() groups))
+
+		# For the definitions EDGE (CS i y) and RULE, which is `relationClass i y` of it: nameAt and nameMono. OPAQUE and SAME are for
+		# `decide`: definitions that it leaves as they are, and their congruences
+		(define (ruled u name groups edge rule opaque same)
+			(let* ((with (λ more (append groups more))) (cs (names-of groups)) (edge (str edge (spaced cs))) (rule (str rule (spaced cs)))
+					(u (add-theorem u (cat name "EdgeC") (with '(i y j x set)) (str "i = j /\\ y = x -> (" edge " i y <-> " edge " j x)") '(:steps (by congr))))
+					(u (add-theorem u (cat name "At") (with '(i y set)) (str "iterEdge i y (" rule ") <-> " edge " i y")
+							`(!! relationAt i1 y1 @ exp @ Lsyl ,(cat name "EdgeC") (iand ,(eqs 'anl) ,(eqs 'anr)))))
+					(u (add-theorem u (cat name "Grows") (with '(r s y set) '(bound z set)) (str "A. z (z es. r -> z ec. s) /\\ " edge " r y -> " edge " s y")
+							`(:steps (by decide ,@opaque (same . ,same))))))
+				(add-theorem u (cat name "Mono") groups (str "sx_mono (" rule ")") (grows (cat name "At") (cat name "Grows")))))
 
 		(define (with-class u name groups vs tuple tree claim)
 			(let* ((one (cat name "If")) (of (cat name "Of")) (class (cat name "All")) (as (numbered "A" vs)) (bs (numbered "B" vs)) (ds (numbered "v" vs)) (cs (names-of groups))

@@ -1,0 +1,27 @@
+import "paths.mm0";
+--| The octets `L`, the last first, are the `N` octets of the text `T` from `Q` on; `T` has a pair of a place and its octet
+def lrn_textAt (T Q N C: class): wff = $ pr (pAdd Q N) C e. T /\ (pNat C /\ paLT C u80) $;
+def lrn_runEdge (T Q: class) (i y: set) (.k .n .c .l: set): wff = $ y = pr mz lm_nil \/
+  E. k E. n E. c E. l (((pr n l e. i /\ (pNat n /\ k = ms n)) /\ lrn_textAt T Q n c) /\ y = pr k (lm_pair (lp_nat c) l)) $;
+def lrn_runRule (T Q: class) (.i .y: set): class = $ relationClass i y (lrn_runEdge T Q i y) $;
+def lrn_stretch (T Q N L: class): wff = $ sx_ind (lrn_runRule T Q) (pr N L) $;
+--| `M` is the list `L` with the octet `H` as its last one
+def lrn_endEdge (H: class) (i y: set) (.x .l .m: set): wff = $ y = pr lm_nil (lm_pair (lp_nat H) lm_nil) \/
+  E. x E. l E. m (pr l m e. i /\ y = pr (lm_pair x l) (lm_pair x m)) $;
+def lrn_endRule (H: class) (.i .y: set): class = $ relationClass i y (lrn_endEdge H i y) $;
+def lrn_behind (H L M: class): wff = $ sx_ind (lrn_endRule H) (pr L M) $;
+--| All octets of the list `L` go on with a word, and none is a point
+def lrn_letterly (C: class): wff = $ lr_inner C /\ ~ C = lr_point $;
+def lrn_plainEdge (i y: set) (.c .l: set): wff = $ y = lm_nil \/ E. c E. l ((lrn_letterly c /\ l e. i) /\ y = lm_pair (lp_nat c) l) $;
+def lrn_plainRule (.i .y: set): class = $ relationClass i y (lrn_plainEdge i y) $;
+def lrn_plain (L: class): wff = $ sx_ind lrn_plainRule L $;
+theorem lrn_runNone (T Q: class): $ lrn_stretch T Q mz lm_nil $;
+theorem lrn_runMore (T Q: class) (k n c l: set): $ ((lrn_stretch T Q n l /\ (pNat n /\ k = ms n)) /\ lrn_textAt T Q n c) ->
+  lrn_stretch T Q k (lm_pair (lp_nat c) l) $;
+theorem lrn_behindNone (h: set): $ lrn_behind h lm_nil (lm_pair (lp_nat h) lm_nil) $;
+theorem lrn_behindMore (H: class) (x l m: set): $ lrn_behind H l m -> lrn_behind H (lm_pair x l) (lm_pair x m) $;
+theorem lrn_plainNil: $ lrn_plain lm_nil $;
+theorem lrn_plainMore (c l: set): $ lrn_letterly c /\ lrn_plain l -> lrn_plain (lm_pair (lp_nat c) l) $;
+theorem lrn_behindOne (h c l: set): $ lrn_behind h l (lm_pair c lm_nil) -> l = lm_nil $;
+theorem lrn_behindTwo {k: set} (h c d l m: set): $ lrn_behind h l (lm_pair c (lm_pair d m)) -> E. k (l = lm_pair c k /\ lrn_behind h k (lm_pair d m)) $;
+theorem lrn_plainOf (c l: set): $ lrn_plain (lm_pair (lp_nat c) l) -> lrn_letterly c /\ lrn_plain l $;
