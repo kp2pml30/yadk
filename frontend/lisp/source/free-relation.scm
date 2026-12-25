@@ -12,7 +12,7 @@
 		(only (frontend lisp source once) grows)
 		(prefix (only (frontend lisp source free-eager) F) frontend/lisp/source/free-eager:)
 		(prefix (only (model endless) F) model/endless:))
-	(export F same)
+	(export F same add-related)
 	(begin
 		(define F (unit "frontend/lisp/source/free-relation"))
 		(import-unit F frontend/lisp/source/free-eager:F)
