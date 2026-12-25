@@ -71,7 +71,7 @@
 		(theorem F abl_sarBack ((X U class)) #"(pNat X /\ pNat U) /\ pAdd (ms X) U = pow2 u40 -> ms (pAdd X U) = word_mod64"
 			(tr '(opsSym (DaddS1 anll anlr)) 'anr '(La1i abp_pow64)))
 		(theorem F abl_pow2Nat ((C class)) #"pNat (a64_pow2 C)" (with-dummies (a b c) 'pTheNat))
-		(theorem F abl_wrapNat ((X class)) #"pNat (a64_wrap X)" (with-dummies (a) 'pTheNat))
+		(theorem F abl_biasNat ((X class)) #"pNat (a64_wrap X)" (with-dummies (a) 'pTheNat))
 		(theorem F abl_divCg ((A B K C D class)) #"A = C /\ B = D -> (word_div A K B <-> word_div C K D)" (proof (by congr)))
 		(theorem F pub abl_sarTo ((X C Y class)) #"((pNat X /\ pNat Y) /\ pNat C) /\ cpu_sar X C Y -> yb_sar u40 C X Y"
 			(let* ((div `(Lsyl abl_sarDiv (iand (Lsyl anlr ,(up 2)) (Lsyl anl anlr)))) (nx `(Lsyl anll (Lsyl anl ,(up 2)))) (ny `(Lsyl anlr (Lsyl anl ,(up 2))))
@@ -111,7 +111,7 @@
 		(theorem F abl_biasSum ((A D class)) #"pNat D /\ pAdd D u8000000000000000 = A -> pAdd A u8000000000000000 = pAdd D word_mod64" (proof (by lia :cert ((0 -1)))))
 		(theorem F abl_biasLt ((A D class)) #"(pNat D /\ pAdd D u8000000000000000 = A) /\ paLT A word_mod64 -> paLT D word_mod64" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F abl_biasOf ((A class)) #"x_word A -> abl_bias A (a64_wrap (pAdd A u8000000000000000))"
-			`(iand (La1i abl_wrapNat) (casesda
+			`(iand (La1i abl_biasNat) (casesda
 				(orrd (iand anr ,(cases-ex `(Lsyl (!! abl_someDiff d) (iand (iand anll ,(n (expt 2 63))) anr)) '(d)
 					(tr `(Lsyl Taddeq1 ,(tr '(Lsyl bkM_wrapCong (Lsyl abl_biasSum anr)) `(sylc abp_wrapM anrl (Lsyl abl_biasLt (iand anr (Lsyl anlr anl)))))) 'anrr))))
 				(orld (iand anr (sylc bkM_wrapId (sylc pAddNat anll ,(n (expt 2 63))) (Lsyl abl_biasLow (iand anll (Lsyl dne anr)))))))))

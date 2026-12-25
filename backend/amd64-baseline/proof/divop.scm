@@ -14,7 +14,7 @@
 		(only (backend amd64-baseline proof maskop) num8)
 		(prefix (only (logic word lia) F) logic/word/lia:)
 		(prefix (only (backend amd64-baseline proof mulop) F) backend/amd64-baseline/proof/mulop:))
-	(export F)
+	(export F kept has no-free reg named value mov8B)
 	(begin
 		(define F (unit "backend/amd64-baseline/proof/divop"))
 		(import-unit F backend/amd64-baseline/proof/mulop:F)
