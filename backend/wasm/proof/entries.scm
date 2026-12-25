@@ -40,11 +40,15 @@
 			(string-append of-fn " -> (pNat " params #" /\ pNat " more #") /\ pAdd " params " " more " = u1000")
 			`(Lsyl bwv_parts (iand ,fn-nat (Lsyl bwd_fewer (iand
 				(iand (Lsyl natvNat (Lsyl ,(pth 'anl 'anl) ,is-small)) (Lsyl natvNat ,fn-nat)) (iand (Lsyl ,(pth 'anr 'anl) ,is-small) ,(pth 'anr 'anl)))))))
+		(theorem F bwd_fnPlace ((M F K X class))
+			(string-append of-fn #" -> ((bwv_small M F /\ pNat K) /\ (ws_isSet " locals #" /\ ws_isSet " code #")) /\ (w32_hasAt (bwd_funcs F) K (w32_defined (pAdd u2 " params ") " locals " " code
+				#") /\ w32_hasAt (bwd_types (natv M)) (pAdd u2 " params ") (w32_sig (seq_rep u40 " params ") mz))")
+			`(iand
+				(iand ,(pth 'anl 'anl) (iand (Lsyl bwd_repSet (Lsyl ,(pth 'anl 'anr) bwd_fnParts)) (La1i (! sxd_trSet bwd_codeR1 bwd_codeR2 bwd_codeC sym_wEnd mz (sx_arg2 X)))))
+				(iand ,(pth 'anr 'anr) (Lsyl bwv_typesHas (iand (Lsyl natvNat (Lsyl ,(pth 'anl 'anl) ,is-small)) (iand (Lsyl natvNat ,fn-nat) ,(pth 'anr 'anl)))))))
 		(theorem F bwd_fnDef ((M F K X class))
 			(string-append of-fn " -> bwd_def " module " (seq_rep u40 " params ") (pAdd u2 " params ") " locals " " code)
-			`(Lsyl bwd_moduleDef (iand
-				(iand ,(pth 'anl 'anl) (iand (Lsyl bwd_repSet (Lsyl ,(pth 'anl 'anr) bwd_fnParts)) (La1i (! sxd_trSet bwd_codeR1 bwd_codeR2 bwd_codeC sym_wEnd mz (sx_arg2 X)))))
-				(iand ,(pth 'anr 'anr) (Lsyl bwv_typesHas (iand (Lsyl natvNat (Lsyl ,(pth 'anl 'anl) ,is-small)) (iand (Lsyl natvNat ,fn-nat) ,(pth 'anr 'anl))))))))
+			'(Lsyl bwd_moduleDef bwd_fnPlace))
 
 		(define frame (string-append "(w32_cat (w32_rev V) (w32_zeros " locals "))"))
 		(define of-call (string-append "(" of-fn #") /\ (w32_typed V (seq_rep u40 (w32_len V)) /\ w32_len V = " params ")"))

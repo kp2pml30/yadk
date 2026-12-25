@@ -3,8 +3,6 @@ import "goals.mm0";
 theorem bwd_let (M P F X O J: class): $ bwd_ofImage M P F /\ ~ bwd_calls O -> bwd_bodyOk M P F J -> bwd_bodyOk M P F (sx_bLet X O J) $;
 theorem bwd_do (M P F O J: class): $ bwd_ofImage M P F /\ ~ bwd_calls O -> bwd_bodyOk M P F J -> bwd_bodyOk M P F (sx_bDo O J) $;
 theorem bwd_branch (M P F X J K: class): $ bwd_ofImage M P F -> bwd_bodyOk M P F J -> bwd_bodyOk M P F K -> bwd_bodyOk M P F (sx_bBranch X J K) $;
---| A step from a jump, if all bodies are right
-theorem bwd_fromJump (M P F: class) (a b: set): $ bwd_ofImage M P F /\ bwd_bodiesOk M P F -> bwd_atJump F a b -> bwd_stepOk M P F a b $;
 
 --| Part 4, the calls. The code before one, for its op or for the exit. An mmap of 2^32 octets or more fails without a call
 theorem bwd_letCall (M P F X O J: class): $ bwd_ofImage M P F /\ bwd_calls O -> bwd_bodyOk M P F J -> bwd_bodyOk M P F (sx_bLet X O J) $;
