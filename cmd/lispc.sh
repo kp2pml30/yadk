@@ -4,7 +4,8 @@
 # Usage: lispc.sh IN.scm OUT [--target wasm|amd64], wasm if not given
 # The compiler is the one that compiled itself, wasm.wasm in wasmtime or amd64.elf, in YA_LISPC (default ~/.cache/ya-lispc), where
 #   frontend/lisp/tests/self.sh YA-ELAB DIR WASMTIME
-# leaves both. Where systemd-run works, it has at most YA_LISPC_MEMORY of memory (default 8G, `none` for no limit). Without the compiler, or if the sources have changed since, ya-lisp runs the same passes, which takes some seconds more
+# leaves both. Without it, or if the sources have changed since, ya-lisp runs the same passes, which takes some seconds more. Where
+# systemd-run works, the compiler has at most YA_LISPC_MEMORY of memory (default 8G, `none` for no limit)
 # Exit 0: OUT is written; 1: the program is refused, `error: FILE:LINE: REASON` on stderr; 2: usage; 3: a tool failed. OUT is only
 # replaced at 0
 # YA_ELAB and WASMTIME are the ya-elab and the wasmtime to run, else the flake's and that of PATH
