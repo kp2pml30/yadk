@@ -236,15 +236,15 @@
 				(stops (fst 'anr) `(Lsyl lrnEndsSign (iand (iand ,(ends-at (snd given)) (Lsyl lrnSignedOf ,(fst (snd 'anr)))) (iand ,(snd (fst given)) ,(snd (snd 'anr)))))))))
 		(theorem F lrnWordOfC ((S C N V class)) #"S = C -> (lrn_wordOf S N V <-> lrn_wordOf C N V)" (proof (by congr)))
 		# the word V of a number by the sign S of the arena
-		(def F local lrnWorth ((S N V class)) wff #"S = mz /\ lrn_wordOf sxt_plus N V \/ S = u1 /\ lrn_wordOf sxt_minus N V")
-		(theorem F lrnWorthOf ((S C N V class)) #"lrnWorth S N V /\ lrn_signed S C -> lrn_wordOf C N V"
+		(def F lrn_worth ((S N V class)) wff #"S = mz /\ lrn_wordOf sxt_plus N V \/ S = u1 /\ lrn_wordOf sxt_minus N V")
+		(theorem F lrnWorthOf ((S C N V class)) #"lrn_worth S N V /\ lrn_signed S C -> lrn_wordOf C N V"
 			(let ((clash (λ (p q) `(sylc absurd (La1i ,(ne 0 1)) ,(tr (sym p) q)))))
 				(cases* 'anl
 					(cases* (down 'anr) `(mpbird (Lsyl lrnWordOfC (Lsyl anr anr)) ,(down (snd 'anr))) (clash (down (fst 'anr)) (fst 'anr)))
 					(cases* (down 'anr) (clash (fst 'anr) (down (fst 'anr))) `(mpbird (Lsyl lrnWordOfC (Lsyl anr anr)) ,(down (snd 'anr)))))))
 		(theorem F lrnWordNumberC ((S N M V class)) #"N = M -> (lrn_wordOf S N V <-> lrn_wordOf S M V)" (proof (by congr)))
 		(theorem F lrnAt6End ((Y T P G N S W class) (c r v x k q set) (bound d m set))
-			(str "(" (token-is 6 "P" "G N S W") #" /\ lrnWorth S N v) /\ " ends " -> lrnStop Y T c x k u1 v q")
+			(str "(" (token-is 6 "P" "G N S W") #" /\ lrn_worth S N v) /\ " ends " -> lrnStop Y T c x k u1 v q")
 			(open `(Lsyl lrnTokenOf6 ,(fst 'anl)) (list '(s n)
 				(stops (fst (fst 'anr)) `(Lsyl (!! lrnEndsNumber d m) (iand (iand ,(ends-at (snd given)) ,(fst (snd (snd 'anr))))
 					(mpbid (Lsyl lrnWordNumberC ,(snd (fst 'anr))) (Lsyl lrnWorthOf (iand ,(snd (fst given)) ,(fst (snd 'anr)))))))))))

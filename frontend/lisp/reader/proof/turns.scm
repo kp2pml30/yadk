@@ -127,7 +127,7 @@
 			`(!! xPut d1 xSetS (mpbird (Lsyl lrnLeafedC anr) anl)))
 		(theorem F lrnStopLeafed ((Z T P X K V G J class) (c set)) (str "(lrn_sofar T P X J /\\ " octet #") /\ lrnStop Z T c X J K V G -> lrn_leafed Z T P K V G J")
 			(open 'anr (list '(d) `(Lsyl lrnLeafedPut (iand ,(fst 'anr) (Lsyl lrnReadsHeld (iand ,(fst (up 1)) ,(snd 'anr))))))))
-		(theorem F lrnQuoteLeafed ((Z T P X V G J D class) (c d set)) (str "(lrn_sofar T P X J /\\ " octet #") /\ lrnQuoteStop Z T c X V G J d -> lrn_leafed Z T (ms P) u2 V G J")
+		(theorem F lrnQuoteLeafed ((Z T P X V G J class) (c d set)) (str "(lrn_sofar T P X J /\\ " octet #") /\ lrnQuoteStop Z T c X V G J d -> lrn_leafed Z T (ms P) u2 V G J")
 			`(Lsyl lrnLeafedPut (iand ,(fst 'anr) (Lsyl lrnReadsPath (iand anl ,(snd 'anr))))))
 		(theorem F pub lrn_leafComes ((P M N B Y Z T K class) (o l e f k v q set) (hk #"xSet K"))
 			(str "(" adding #" /\ (lrn_top M B (lrn_leafs Y T) o l e k /\ lrn_leafed Z T P K v q k)) /\ (lrn_adds M N B o l e K v q /\ lrn_fits M B o K v) -> "
