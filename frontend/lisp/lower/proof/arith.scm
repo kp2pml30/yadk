@@ -37,12 +37,12 @@
 		(theorem F lzSumZero ((B A i set) (bound v set)) #"(i = lp_quotient \/ i = lp_remainder) /\ lp_diff B u20000000 u20000000 -> ~ E. v v e. lz_sums i A B"
 			(no-sum '(sylc absurd (Lsyl lz_zeroNone (Lsyl anl anl)) anr)
 				`(sylc absurd (Lsyl anl (Lsyl lzBitsRange anr)) ,(split (pth (up 2) 'anl) '(Lsyl lzIsBelow26At9 anr) '(Lsyl lzIsBelow26At10 anr)))))
-		(theorem F lzCountOf ((I A B C V class)) #"B = C -> (lp_bits I A B V <-> lp_bits I A C V)" (proof (by congr)))
+		(theorem F lzBitsCount ((I A B C V class)) #"B = C -> (lp_bits I A B V <-> lp_bits I A C V)" (proof (by congr)))
 		(theorem F lzNotPast ((N Y class)) #"pNat N /\ Y = pAdd u20000000 N -> ~ paLT Y u20000000" (proof (by lia :cert ((0 -1)))))
 		(theorem F lzSignCount ((i A B v y set)) #"((i = lp_shl \/ i = lp_shr) /\ (lp_diff B y u20000000 /\ paLT y u20000000)) /\ lp_bits i A B v -> mz = u1"
 			(uses '(n) `(Lsyl anr (Lsyl (!! lzDiffE n) ,(pth 'anl 'anr 'anl))) (split (snd 'anr)
 				`(sylc absurd (Lsyl lzNotPast (iand (Lsyl indNatCv ,(fst 'anlr)) ,(snd 'anr))) ,(pth (up 2) 'anl 'anr 'anr))
-				`(sylc absurd (Lsyl lp_shiftNeg ,(pth (up 2) 'anl 'anl)) (mpbid (Lsyl lzCountOf ,(fst 'anr)) ,(snd (up 2)))))))
+				`(sylc absurd (Lsyl lp_shiftNeg ,(pth (up 2) 'anl 'anl)) (mpbid (Lsyl lzBitsCount ,(fst 'anr)) ,(snd (up 2)))))))
 		(theorem F lzShlPast ((i set)) (str "i = " (number-text 26) " -> ~ paLT i " (number-text 13)) (proof (by lia :cert ((0 -1)))))
 		(theorem F lzShrPast ((i set)) (str "i = " (number-text 27) " -> ~ paLT i " (number-text 13)) (proof (by lia :cert ((0 -1)))))
 		(theorem F lzShiftPast ((i set)) (str #"i = lp_shl \/ i = lp_shr -> ~ paLT i " (number-text 13)) '(eori lzShlPast lzShrPast))

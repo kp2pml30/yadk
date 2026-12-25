@@ -110,7 +110,7 @@
 
 		# -- The bits of A 2^W + N
 
-		(def F lz_fits ((W X class)) wff #"pNat X /\ paLT X (pow2 W)")
+		(def F lz_hasBits ((W X class)) wff #"pNat X /\ paLT X (pow2 W)")
 		(theorem F lbdTopSplit ((A P E M class)) #"((pNat A /\ pNat P) /\ pNat E) /\ M = pMul (pMul P u2) E -> pMul A M = pMul (pMul (pMul A P) u2) E"
 			(let ((a (pth 'anl 'anl 'anl)) (p (pth 'anl 'anl 'anr)) (e (snd 'anl)) (two (nat 2)))
 				(tr (times-right 'anr) (sym `(Dmulass ,a ,(mul p two) ,e)) (times-left (sym `(Dmulass ,a ,p ,two))))))
@@ -131,14 +131,14 @@
 
 		# -- The rounds and the rows of the ops of each bit
 
-		(def F lz_turned ((W N P T class)) wff #"lz_fits W N /\ (P = mz /\ T = N \/ P = u1 /\ (pNat T /\ pAdd (ms N) T = pow2 W))")
+		(def F lz_turned ((W N P T class)) wff #"lz_hasBits W N /\ (P = mz /\ T = N \/ P = u1 /\ (pNat T /\ pAdd (ms N) T = pow2 W))")
 		(theorem F lbdTurnedSum ((N T A U M L class)) #"(((pNat N /\ pNat T) /\ (pNat A /\ pNat U)) /\ (pNat M /\ pNat L)) /\ (pAdd (ms N) T = M /\ pAdd (pAdd A U) M = L) -> pAdd (ms (pAdd N A)) (pAdd T U) = L"
 			(proof (by lia :cert ((1 1) (0 1)))))
 		(theorem F lbdOneOff ((A U M class)) #"(pNat A /\ pNat U) /\ pNat M -> pAdd (pAdd (pMul A M) (pMul U M)) M = pMul (pAdd (ms A) U) M"
 			(let ((a (pth 'anl 'anl)) (u (pth 'anl 'anr)) (m 'anr))
 				(tr (on-left (sym `(Daddmul ,a ,u ,m))) (sym `(DmulS1 ,(add a u) ,m)) (times-left (sym `(DaddS1 ,a ,u))))))
 		(theorem F lbdPowSum ((W D class)) #"pNat W /\ pNat D -> pow2 (pAdd W D) = pMul (pow2 D) (pow2 W)" (tr (mps 'word_powAdd (nat 2) 'anl 'anr) `(Dmulcom ,pow2n ,pow2n)))
-		(theorem F lbdFits ((W D N A class)) #"(pNat W /\ pNat D) /\ (lz_fits W N /\ lz_fits D A) -> lz_fits (pAdd W D) (pAdd N (pMul A (pow2 W)))"
+		(theorem F lbdFits ((W D N A class)) #"(pNat W /\ pNat D) /\ (lz_hasBits W N /\ lz_hasBits D A) -> lz_hasBits (pAdd W D) (pAdd N (pMul A (pow2 W)))"
 			(let* ((n (pth 'anr 'anl 'anl)) (a (pth 'anr 'anr 'anl)) (top (mul a pow2n)))
 				`(iand ,(add n top) (mpbird (Lsyl ordLtCongR (Lsyl lbdPowSum anl)) (mpbird (Lsyl word_ltCongL (Daddcom ,n ,top))
 					(Lsyl lbiRoom (iand (iand (iand ,a ,pow2n) (iand ,pow2n ,n)) (iand ,(pth 'anr 'anr 'anr) ,(pth 'anr 'anl 'anr)))))))))
@@ -178,7 +178,7 @@
 				(list "or" "abp_isOr" "bior" (λ (x y) (str x #" \/ " y)) (λ (p q) `(oreqd ,p ,q)) 'lbiRow3I)
 				(list "xor" "abp_isXor" "bxor" (λ (x y) (str "~ (" x " <-> " y ")")) (λ (p q) `(noteqd (bieqd ,p ,q))) 'lbiRow4I)))
 		(define (round-text is)
-			(str #"(((pNat W /\ pNat D) /\ (lz_fits W X /\ lz_fits W Y)) /\ (lz_fits W Z /\ ((pNat A /\ pNat B) /\ pNat C))) /\ (" is #" W X Y Z /\ " is " D A B C) -> "
+			(str #"(((pNat W /\ pNat D) /\ (lz_hasBits W X /\ lz_hasBits W Y)) /\ (lz_hasBits W Z /\ ((pNat A /\ pNat B) /\ pNat C))) /\ (" is #" W X Y Z /\ " is " D A B C) -> "
 				is " (pAdd W D) (pAdd X (pMul A (pow2 W))) (pAdd Y (pMul B (pow2 W))) (pAdd Z (pMul C (pow2 W)))"))
 		(define (row-text op)
 			(str #"(pNat W /\ (((lz_signs X N P /\ lz_turned W N P S) /\ (lz_signs Y M Q /\ lz_turned W M Q T)) /\ (lz_signs V O R /\ lz_turned W O R U))) /\ ("
