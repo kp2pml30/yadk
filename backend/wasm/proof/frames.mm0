@@ -1,0 +1,6 @@
+import "masks.mm0";
+--| Operands that are all of 64 bits are the arguments of a function with that many parameters, the last on the top
+theorem bwd_takeTyped (V: class): $ w32_typed V (seq_rep u40 (w32_len V)) -> w32_takeTyped V (seq_rep u40 (w32_len V)) (w32_rev V) $;
+--| The names of a block's parameters have the values of the arguments in the locals of its function
+theorem bwd_frameLocals (V G A N: class): $ bwd_args V G A /\ (pNat N /\ pAdd (w32_len V) N = u1000) ->
+  bwd_locals (w32_cat (w32_rev V) (w32_zeros (seq_rep u40 N))) (yb_args G A) $;
