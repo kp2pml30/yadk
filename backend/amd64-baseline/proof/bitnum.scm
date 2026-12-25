@@ -1,0 +1,200 @@
+# The CPU's bits of a word are the bottom's, and so are its AND, OR and XOR
+(define-library (backend amd64-baseline proof bitnum)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) fst snd pth at up)
+		(only (model amd64 mem sem) bkM-ne)
+		(only (bootstrap sx lib context) tr mp* sym)
+		(only (backend amd64-bootstrap proof sx lits) nat lt add mul)
+		(prefix (only (logic nat peano ops addend) F) logic/nat/peano/ops/addend:)
+		(prefix (only (backend amd64-baseline proof signcpu) F) backend/amd64-baseline/proof/signcpu:)
+		(prefix (only (backend amd64-baseline proof valop) F) backend/amd64-baseline/proof/valop:))
+	(export F)
+	(begin
+		(define F (unit "backend/amd64-baseline/proof/bitnum"))
+		(import-unit F logic/nat/peano/ops/addend:F)
+		(import-unit F backend/amd64-baseline/proof/signcpu:F)
+		(import-unit F backend/amd64-baseline/proof/valop:F)
+		(define same '(La1i mEqId))
+		(define (st . xs) (apply string-append xs))
+		(define (n k) `(La1i ,(nat k)))
+		(define (binds rule vs e) (foldr (λ (v e) `(!! ,rule ,v ,e)) e vs))
+		(define (cases-ex p xs body) `(Lmpd ,p (Lcom12 ,(binds 'eex xs `(Lcom12 (exp ,body))))))
+		(define (put x p e) `(!! abl_put ,x (Lsyl abl_natSet ,p) ,e))
+		(define (split p l r) `(Lmpd ,p (eorda ,l ,r)))
+		(define zero '(La1i pZeroNat))
+		(define one-not-0 `(La1i ,(bkM-ne 0 1)))
+		(define pow-nat '(La1i word_powNat))
+		# ~ V = u1 from V = mz
+		(define (not-one eq) `(mpbird (noteqd (Lsyl Teqeq1 ,eq)) ,one-not-0))
+
+		# -- A bit of the CPU
+
+		(theorem F abl_bitMod ((X M N A class)) #"M = N -> (cpu_bit X M A <-> cpu_bit X N A)" '(:steps (by congr)))
+		(theorem F abl_oneIs ((Q A class)) #"pNat Q /\ a64_bit A -> (paRem (pAdd (pMul u2 Q) A) u2 u1 <-> A = u1)"
+			(let ((twice `(sylc pMulNat ,(n 2) anl)))
+				(split 'anr
+					`(binthd (Lsyl abw_evenNot (iand (Lsyl anl anl) ,(tr '(Lsyl Taddeq2 anr) `(Dadd02 (Lsyl ,twice anl))))) ,(not-one 'anr))
+					`(bithd (mpbird (Lsyl abw_remBy ,(tr '(Lsyl Taddeq2 anr) `(Lsyl abw_sucOne (Lsyl ,twice anl)))) (Lsyl abw_oddRem (Lsyl anl anl))) anr))))
+		(theorem F abl_bitTells ((X K A class) (bound q r set)) #"(pNat X /\ pNat K) /\ (a64_bit A /\ cpu_bit X (a64_pow2 K) A) -> (yb_bit X K <-> A = u1)"
+			(let ((bit '(Lsyl anl (Lsyl anr anl))) (nq (pth 'anr 'anl 'anl)))
+				(cases-ex `(mpbid (Lsyl abl_bitMod (Lsyl abp_pow2Eq ,(pth 'anl 'anr))) ,(pth 'anr 'anr)) '(q r)
+					`(bitrd (Lsyl abw_bitAt (iand (iand (sylc pAddNat (sylc pMulNat ,(n 2) ,nq) (Lsyl abp_bitNat ,bit)) ,(pth 'anr 'anl 'anr 'anl))
+							(iand ,(pth 'anr 'anl 'anr 'anr) ,(sym (pth 'anr 'anr)))))
+						(Lsyl abl_oneIs (iand ,nq ,bit))))))
+		(theorem F abl_bitSome ((X K class) (bound b set)) #"pNat X /\ pNat K -> E. b (a64_bit b /\ cpu_bit X (a64_pow2 K) b)"
+			(with-dummies (m1 m2 m3)
+				(cases-ex (mp* '(!! abpT_divEx t q) '(La1i pTheNat) '(abpT_aPow anr (Lsyl abp_pow2Eq anr)) 'anl) '(t q)
+					(cases-ex `(Lsyl (!! abw_half a) ,(pth 'anr 'anl 'anl)) '(a)
+						(let* ((twice `(sylc pMulNat ,(n 2) (Lsyl anl ,(at 2 1)))) (g (λ path `(Lsyl ,(apply pth path) (Lsyl anl (Lsyl anl anl)))))
+								(side (λ (v or q-is)
+									(put 'b (n v) `(iand (,or anr) ,(mp* '(!! abp_bitI c d) '(Lsyl anl (Lsyl anr (Lsyl anl anl))) (g 'anr 'anl 'anr 'anl) (g 'anr 'anl 'anr 'anr)
+										(tr (g 'anr 'anr) `(sylc pAddEq (sylc pMulEq ,(tr '(Lsyl anr anl) (sym (tr '(Lsyl Taddeq2 anr) `(,@q-is (Lsyl ,twice anl))))) ,same) ,same))))))))
+							(split (pth 'anr 'anr) (side 0 'orld '(Dadd02)) (side 1 'orrd '(Lsyl abw_sucOne))))))))
+		(theorem F abl_bitSame ((A B class)) #"(a64_bit A /\ a64_bit B) /\ (A = u1 <-> B = u1) -> A = B"
+			(let ((side (λ (both one other) (split '(Lsyl anr (Lsyl anl anl)) both one))) (iff '(Lsyl anr (Lsyl anl anl))))
+				(split (pth 'anl 'anl)
+					(split '(Lsyl anr (Lsyl anl anl)) (tr '(Lsyl anr anl) (sym 'anr)) `(sylc absurd ,(not-one '(Lsyl anr anl)) (mpbird ,iff anr)))
+					(split '(Lsyl anr (Lsyl anl anl)) `(sylc absurd ,(not-one 'anr) (mpbid ,iff (Lsyl anr anl))) (tr '(Lsyl anr anl) (sym 'anr))))))
+		(theorem F abl_bitFrom ((X K A class) (bound b set)) #"(pNat X /\ pNat K) /\ (a64_bit A /\ (yb_bit X K <-> A = u1)) -> cpu_bit X (a64_pow2 K) A"
+			(cases-ex '(Lsyl (!! abl_bitSome b) anl) '(b)
+				`(mpbid (Lsyl abl_bitCg (Lsyl abl_bitSame (iand (iand (Lsyl anl anr) ,(pth 'anl 'anr 'anl))
+					(bitr3d (Lsyl (!! abl_bitTells q r) (iand (Lsyl anl anl) anr)) ,(pth 'anl 'anr 'anr))))) (Lsyl anr anr))))
+
+		# -- The 3 ops at a bit
+
+		(theorem F abl_sumOne ((V T C class)) #"((pNat V /\ pNat T) /\ pNat C) /\ pAdd C T = pAdd V T -> C = V" (proof (by lia :cert ((0 1)))))
+		(theorem F abl_sumIs ((V T C class)) #"((pNat V /\ pNat T) /\ ~ pAdd V T = mz) /\ pAdd C T = pAdd V T -> C = V"
+			(let ((sum '(sylc pAddNat (Lsyl anl (Lsyl anl anl)) (Lsyl anr (Lsyl anl anl)))))
+				`(Lsyl abl_sumOne (iand (iand ,(pth 'anl 'anl) ,(mp* 'pAddNatL `(mpbird (noteqd (Lsyl Teqeq1 anr)) ,(pth 'anl 'anr)) (pth 'anl 'anl 'anr) `(mpbird (Lsyl bNatCong anr) ,sum))) anr))))
+		# where the sum is 0, C may be no number, and then the CPU's sum with it is 0
+		(theorem F abl_bitZero ((X P C class) (bound q r c d set)) #"pAdd C mz = mz /\ cpu_bit X P C -> cpu_bit X P mz"
+			`(casesda
+				(mpbid (Lsyl abl_bitCg ,(tr '(opsSym (Dadd02 anr)) (pth 'anl 'anl))) ,(pth 'anl 'anr))
+				,(cases-ex (pth 'anl 'anr) '(q r)
+					(let ((none '(Lsyl dne (mtd (Lsyl anr anl) (exp (Lsyl pAddNatR anr))))))
+						(mp* '(!! abp_bitI c d) zero (pth 'anr 'anl 'anr 'anl) (pth 'anr 'anl 'anr 'anr)
+							(tr (pth 'anr 'anr) `(sylc pAddEq (sylc pMulEq ,(tr none (sym (tr `(sylc pAddEq (La1i ,(mul 2 0)) ,same) `(La1i ,(add 0 0))))) ,same) ,same)))))))
+
+		# an op: its value at the bits A and B, the wff of 2 wffs, the summand of C from the product of the bits; #f for AND, where C is that product
+		(define op-and (list "And" (λ (a b) (* a b)) (λ (p q) (st p #" /\ " q)) #f))
+		(define op-or (list "Or" (λ (a b) (- (+ a b) (* a b))) (λ (p q) (st p #" \/ " q)) (λ (p) p)))
+		(define op-xor (list "Xor" (λ (a b) (- (+ a b) (* 2 (* a b)))) (λ (p q) (st "~ (" p " <-> " q ")")) (λ (p) (st "(pMul u2 " p ")"))))
+		(define (matrix summand a b c)
+			(let* ((bits (st "(a64_bit " a #" /\ a64_bit " b ")")) (p "(a64_pow2 K)") (prod (st "(pMul " a " " b ")")) (z (if summand c prod)))
+				(st (if summand (st "(" bits #" /\ pAdd " c " " (summand prod) " = pAdd " a " " b ")") bits)
+					#" /\ ((cpu_bit X " p " " a #" /\ cpu_bit Y " p " " b #") /\ cpu_bit Z " p " " z ")")))
+		# the op KIND's wff is true, or false, by the proofs P and Q of the 2 wffs or of what they aren't, true if A and B are 1
+		(define (truth kind a b p q)
+			(cond
+				((equal? kind "And") (cond ((= (* a b) 1) `(iand ,p ,q)) ((= a 0) `(mtd ,p (exp (Lsyl anl anr)))) (else `(mtd ,q (exp (Lsyl anr anr))))))
+				((equal? kind "Or") (cond ((= a 1) `(orld ,p)) ((= b 1) `(orrd ,q)) (else `(mpbird (La1i notor) (iand ,p ,q)))))
+				((= a b) `(Lsyl notnot1 (,(if (= a 1) 'bithd 'binthd) ,p ,q)))
+				((= a 1) `(mtd ,q (exp (mpbid anr (Lsyl ,p anl)))))
+				(else `(mtd ,p (exp (mpbird anr (Lsyl ,q anl)))))))
+		(define (bit-of v p) `(,(if (= v 1) 'orrd 'orld) ,p))
+		(define (is-one v eq) (if (= v 1) eq (not-one eq)))
+		(define (the4 f) (map (λ (ab) (f (car ab) (cdr ab))) '((0 . 0) (0 . 1) (1 . 0) (1 . 1))))
+		# the product of the bits, and for XOR its double, by the proofs of the bits' values
+		(define (product a b pa pb) (tr `(sylc pMulEq ,pa ,pb) `(La1i ,(mul a b))))
+		(define (summed kind a b pa pb)
+			(if (equal? kind "Xor") (tr `(sylc pMulEq ,same ,(product a b pa pb)) `(La1i ,(mul 2 (* a b)))) (product a b pa pb)))
+		(define (summand-of kind a b) (if (equal? kind "Xor") (* 2 (* a b)) (* a b)))
+
+		# from the CPU's op: the case of the bits A and B in the context ((G /\ _) /\ _)
+		(define (at-case kind val summand)
+			(λ (a b)
+				(let* ((g (λ path `(Lsyl ,(apply pth path) (Lsyl anl anl)))) (pa '(Lsyl anr anl)) (pb 'anr) (v (val a b)) (t (summand-of kind a b)) (s (+ v t))
+						(m (λ path (apply g (cons 'anr path)))) (bits (if summand '(anl anl) '(anl))) (z-bit (m 'anr 'anr))
+						(nx (g 'anl 'anl 'anl)) (ny (g 'anl 'anl 'anr)) (nz (g 'anl 'anr 'anl)) (nk (g 'anl 'anr 'anr))
+						(eq (if summand (tr `(sylc pAddEq ,same ,(sym (summed kind a b pa pb))) (m 'anl 'anr) `(sylc pAddEq ,pa ,pb) `(La1i ,(add a b)))))
+						(value
+							(cond
+								((not summand) `(mpbid (Lsyl abl_bitCg ,(product a b pa pb)) ,z-bit))
+								((= s 0) `(Lsyl (!! abl_bitZero q r c d) (iand ,eq ,z-bit)))
+								(else `(mpbid (Lsyl abl_bitCg (Lsyl abl_sumIs (iand (La1i (iani (iani ,(nat v) ,(nat t)) (mpbir (ax_mp ,(add v t) (Lsyl noteq Teqeq1)) ,(bkM-ne s 0))))
+									,(tr eq (sym `(La1i ,(add v t))))))) ,z-bit))))
+						(tell (λ (nat-x bit value) `(Lsyl (!! abl_bitTells q r) (iand (iand ,nat-x ,nk) (iand ,bit ,value)))))
+						(told (λ (v iff eq) (if (= v 1) `(mpbird ,iff ,eq) `(mpbird (noteqd ,iff) ,(not-one eq)))))
+						(px (told a (tell nx (apply m (append bits '(anl))) (m 'anr 'anl 'anl)) pa)) (py (told b (tell ny (apply m (append bits '(anr))) (m 'anr 'anl 'anr)) pb))
+						(pz (told v (tell nz (bit-of v same) value) same)))
+					`(,(if (= v 1) 'bithd 'binthd) ,pz ,(truth kind a b px py)))))
+		(define (at-statement op)
+			(st #"((pNat X /\ pNat Y) /\ (pNat Z /\ pNat K)) /\ (" (matrix (list-ref op 3) "A" "B" "C") ") -> (yb_bit Z K <-> " ((list-ref op 2) "yb_bit X K" "yb_bit Y K") ")"))
+		(define (at-proof op)
+			(let* ((cases (the4 (at-case (car op) (list-ref op 1) (list-ref op 3)))) (bits (if (list-ref op 3) '(anr anl anl) '(anr anl)))
+					(second (λ (i) (split `(Lsyl ,(apply pth (append bits '(anr))) anl) (list-ref cases i) (list-ref cases (+ i 1))))))
+				(split (apply pth (append bits '(anl))) (second 0) (second 2))))
+		(theorem F abl_atAnd ((X Y Z K A B class) (bound q r set)) (at-statement op-and) (at-proof op-and))
+		(theorem F abl_atOr ((X Y Z K A B C class) (bound q r c d set)) (at-statement op-or) (at-proof op-or))
+		(theorem F abl_atXor ((X Y Z K A B C class) (bound q r c d set)) (at-statement op-xor) (at-proof op-xor))
+		(define nats #"((pNat X /\ pNat Y) /\ ")
+		(theorem F abl_andWord ((X Y Z class)) "cpu_and X Y Z -> x_word Z" (with-dummies (k a b) 'anl))
+		(theorem F abl_orWord ((X Y Z class)) "cpu_or X Y Z -> x_word Z" (with-dummies (k a b e) 'anl))
+		(theorem F abl_xorWord ((X Y Z class)) "cpu_bitXor X Y Z -> x_word Z" (with-dummies (k a b e) 'anl))
+		(define (to-is at word names)
+			`(!! ialda i ,(let ((nk '(Lsyl indNatCv (Lsyl anl anr))))
+				(cases-ex `(Lmpd (Lsyl anr anr) (Lmpd ,nk (Lsyl (!! eal i) ,(pth 'anl 'anr 'anr)))) names
+					`(Lsyl ,at (iand (iand ,(pth 'anl 'anl 'anl) (iand (Lsyl anl (Lsyl ,word ,(pth 'anl 'anl 'anr))) (Lsyl ,nk anl))) anr))))))
+		(theorem F pub abl_andIs ((X Y Z class))(st nats #"cpu_and X Y Z) -> abp_isAnd u40 X Y Z") (to-is '(!! abl_atAnd q r) 'abl_andWord '(a b)))
+		(theorem F pub abl_orIs ((X Y Z class))(st nats #"cpu_or X Y Z) -> abp_isOr u40 X Y Z") (to-is '(!! abl_atOr q r c d) 'abl_orWord '(a b e)))
+		(theorem F pub abl_xorIs ((X Y Z class))(st nats #"cpu_bitXor X Y Z) -> abp_isXor u40 X Y Z") (to-is '(!! abl_atXor q r c d) 'abl_xorWord '(a b e)))
+
+		# to the CPU's op: the bits by whether those of X and Y are 1
+		(define (to-cpu op)
+			(let* ((kind (car op)) (val (list-ref op 1)) (summand (list-ref op 3)) (g (λ (d . path) `(Lsyl ,(apply pth path) (Lsyl anl (Lsyl anl ,(up d))))))
+					(side (λ (a b)
+						(let* ((v (val a b)) (t (summand-of kind a b)) (px '(Lsyl anr anl)) (py 'anr) (e (if summand 3 2)) (pa (at e 1)) (pb (at e 2)) (pc 'anr)
+								(iff `(Lsyl anr ,(up 2))) (tz `(mpbird ,(if (= v 1) iff `(noteqd ,iff)) ,(truth kind a b px py)))
+								(eqz (if summand pc (product a b pa pb)))
+								(bit (λ (v nat-x eq tx) `(Lsyl (!! abl_bitFrom b1) (iand (iand ,nat-x ,(g e 'anl 'anr 'anr)) (iand ,(bit-of v eq) (,(if (= v 1) 'bithd 'binthd) (Lsyl ,tx ,(up e)) ,(is-one v eq)))))))
+								(cpu-bits `(iand (iand ,(bit a (g e 'anl 'anl 'anl) pa px) ,(bit b (g e 'anl 'anl 'anr) pb py)) ,(bit v (g e 'anl 'anr 'anl) eqz tz)))
+								(is-bits `(iand ,(bit-of a pa) ,(bit-of b pb)))
+								(sum (if summand (tr `(sylc pAddEq ,pc ,(summed kind a b pa pb)) `(La1i ,(add v t)) (sym (tr `(sylc pAddEq ,pa ,pb) `(La1i ,(add a b))))))))
+							(put 'a (n a) (put 'b (n b) (if summand (put 'e (n v) `(iand (iand ,is-bits ,sum) ,cpu-bits)) `(iand ,is-bits ,cpu-bits)))))))
+					(cases (the4 side)) (pick (λ (i) (list-ref cases i))))
+				`(casesda (casesda ,(pick 3) ,(pick 2)) (casesda ,(pick 1) ,(pick 0)))))
+		(define (some-statement op)
+			(st #"((pNat X /\ pNat Y) /\ (pNat Z /\ pNat K)) /\ (yb_bit Z K <-> " ((list-ref op 2) "yb_bit X K" "yb_bit Y K") ") -> E. a E. b "
+				(if (list-ref op 3) "E. e " "") "(" (matrix (list-ref op 3) "a" "b" "e") ")"))
+		(theorem F abl_someAnd ((X Y Z K class) (bound a b set)) (some-statement op-and) (to-cpu op-and))
+		(theorem F abl_someOr ((X Y Z K class) (bound a b e set)) (some-statement op-or) (to-cpu op-or))
+		(theorem F abl_someXor ((X Y Z K class) (bound a b e set)) (some-statement op-xor) (to-cpu op-xor))
+		(define (by-some some)
+			`(iand ,(pth 'anr 'anl) (!! ialda k (exp (Lsyl ,some (iand
+				(iand ,(pth 'anl 'anl 'anl) (iand ,(pth 'anl 'anl 'anr 'anl 'anl) (Lsyl anr anl)))
+				(Lmpd (iand (Lsyl powFin (Lsyl anr anl)) anr) (Lsyl (!! eal k) ,(pth 'anl 'anl 'anr 'anr)))))))))
+		(theorem F pub abl_andBy ((X Y Z class)) (st nats #"(x_word Z /\ abp_isAnd u40 X Y Z)) -> cpu_and X Y Z") (by-some '(!! abl_someAnd a b)))
+		(theorem F pub abl_orBy ((X Y Z class)) (st nats #"(x_word Z /\ abp_isOr u40 X Y Z)) -> cpu_or X Y Z") (by-some '(!! abl_someOr a b e)))
+		(theorem F pub abl_xorBy ((X Y Z class)) (st nats #"(x_word Z /\ abp_isXor u40 X Y Z)) -> cpu_bitXor X Y Z") (by-some '(!! abl_someXor a b e)))
+
+		# -- The ops of 32 bits are those of 64
+
+		(theorem F abl_notNone ((D class)) #"pNat D /\ paLT mz D -> ~ paLT D u1" (proof (by lia :cert ((0 1)))))
+		(theorem F abl_belowSum ((X P T class)) #"(pNat X /\ (pNat P /\ pNat T)) /\ paLT X P -> paLT X (pAdd T P)" (proof (by lia :cert ((0 1)))))
+		(theorem F abl_belowTimes ((X P D class) (bound e set)) #"((pNat X /\ pNat P) /\ pNat D) /\ (paLT X P /\ paLT mz D) -> paLT X (pMul D P)"
+			(cases-ex `(Lsyl (!! abl_someDiff e) (iand (iand (Lsyl anr anl) ,(n 1)) (Lsyl abl_notNone (iand (Lsyl anr anl) (Lsyl anr anr))))) '(e)
+				(let ((ne '(Lsyl anl anr)) (np (pth 'anl 'anl 'anl 'anr)))
+					`(mpbird (Lsyl ordLtCongR ,(tr `(sylc pMulEq ,(tr (sym '(Lsyl anr anr)) `(Lsyl abw_sucOne ,ne)) ,same) `(DmulS1 ,ne ,np)))
+						(Lsyl abl_belowSum (iand (iand ,(pth 'anl 'anl 'anl 'anl) (iand ,np (sylc pMulNat ,ne ,np))) ,(pth 'anl 'anr 'anl)))))))
+		(theorem F abl_bitHigh ((W X I class) (bound d set)) #"yb_bits W X /\ (pNat I /\ ~ paLT I W) -> ~ yb_bit X I"
+			(let ((nx (pth 'anl 'anr 'anl)) (nw (pth 'anl 'anl 'anl 'anl)))
+				(cases-ex `(Lsyl (!! abl_someDiff d) (iand (iand (Lsyl anl anr) ,nw) (Lsyl anr anr))) '(d)
+					(let* ((l (λ (p) `(Lsyl ,p anl))) (nd '(Lsyl anl anr))
+							(pow (tr `(Lsyl word_powIdx ,(sym '(Lsyl anr anr))) (mp* 'word_powAdd (n 2) nd (l nw)))))
+						`(mtbird (Lsyl abw_bitAt (iand (iand ,zero ,(l nx)) (iand
+								(mpbird (Lsyl ordLtCongR ,pow) (Lsyl (!! abl_belowTimes e) (iand (iand (iand ,(l nx) ,pow-nat) ,pow-nat)
+									(iand ,(l (pth 'anl 'anr 'anr)) (mpbid (Lsyl ordLtCongR (Lsyl abp_pow2Eq ,nd)) (abpT_aPow ,nd (Lsyl abp_pow2Eq ,nd)))))))
+								,(tr `(sylc pAddEq (Dmul01 ,pow-nat) ,same) `(Dadd01 ,(l nx))))))
+							(Lsyl abw_evenNot (iand ,zero ,(sym `(La1i ,(mul 2 0))))))))))
+		(define (widen kind)
+			(let ((high (λ (p) `(Lsyl (!! abl_bitHigh d) (iand (Lsyl ,p (Lsyl anl anl)) (iand (Lsyl indNatCv (Lsyl anl (Lsyl anr anl))) anr))))))
+				`(!! ialda i (casesda
+					(Lmpd (iand (Lsyl anl (Lsyl anr anl)) anr) (Lsyl (!! eal i) (Lsyl anr (Lsyl anl anl))))
+					(binthd ,(high (pth 'anl 'anr)) ,(truth kind 0 0 (high (pth 'anl 'anl 'anl)) (high (pth 'anl 'anl 'anr))))))))
+		(define (all-bits is) (st #"((yb_bits W X /\ yb_bits W Y) /\ yb_bits W Z) /\ " is " W X Y Z -> " is " u40 X Y Z"))
+		(theorem F pub abl_andWide ((W X Y Z class))(all-bits "abp_isAnd") (widen "And"))
+		(theorem F pub abl_orWide ((W X Y Z class))(all-bits "abp_isOr") (widen "Or"))
+		(theorem F pub abl_xorWide ((W X Y Z class))(all-bits "abp_isXor") (widen "Xor"))
+))
