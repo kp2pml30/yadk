@@ -17,6 +17,7 @@
 #                          is yes or no. What is known without them: closed numbers and sums of a base and an offset
 #   bound                  the bound variables of BINDERS
 #   keep                   (B C) of the words that END asks for
+#   through                the blocks, by name, that the way goes on in, behind a jump or the return to a known word
 #   octets                 (B C N): END asks for the first N octets of the word that is stored there, which `blm_low` says
 #   end                    a procedure from ASK that proves the goal behind the last jump, `blp_ok` or `blp_leads`, from what (ASK 'same),
 #                          ((ASK 'load) B C), ((ASK 'octets) B C N) and ((ASK 'lift) PROOF) prove in its context; (ASK 'set) is the set of the memory there
@@ -60,6 +61,9 @@
 			(put F 'decls (cons (list 'theorem name 'local (assert-text "theorem" name binders text) (cons proof binders)) (get F 'decls '()))))
 
 		(define (block-of name) (or (assoc name baseline-code) (error "walk: no such block" name)))
+		(define (block-at n) (or (find (λ (b) (= (cadr b) n)) baseline-code) (error "walk: no such block" n)))
+		# PARAMS, each (TYPE VALUE), as an environment
+		(define (numbered params) (zip cons (iota 1 1 (+ 1 (length params))) params))
 
 		# --Values
 		(define (walker spec)
@@ -244,7 +248,7 @@
 								(iand ,(lift `(iand ,(the 'layout) ,(has name))) ,(at a)))) '())))
 					(else (error "walk: no such op yet" f))))
 			(define (addr-op n)
-				(let* ((b (or (find (λ (b) (= (cadr b) n)) baseline-code) (error "walk: no such block" n))) (types (map type-of (caddr b))))
+				(let* ((b (block-at n)) (types (map type-of (caddr b))))
 					(list '() (pS Z (num 1) (num n)) (list 'code types) (list 'word (car b))
 						(λ (at load) (lift `(Lsyl (blm_doesAddr ,(num n) ,(types-set types) ,(body-set (cadddr b))) (iand ,(the 'layout) ,(has (car b)))))) '())))
 
@@ -261,15 +265,21 @@
 			# --The way on the host: (KIND FORM USES LOADS STORES . MORE) for each op. FORM is the op's body from that behind it
 			(define (host-way)
 				(define params (map (λ (p) (if (and (pair? p) (number? (car p))) p (list 64 p))) (the 'params)))
+				(define (through? name) (member name (maybe 'through)))
+				(define (params-of name args env) (zip (λ (t a) (list (type-of t) (caddr (assv a env)))) (caddr (block-of name)) args))
 				(define (loaded mem q) (let ((e (assoc q mem))) (if e (cdr e) (error "walk: nothing known at" q))))
-				(let go ((k (cadddr (block-of (the 'block)))) (env (zip (λ (p i) (cons i p)) params (iota 1 1 (+ 1 (length params)))))
+				(let go ((k (cadddr (block-of (the 'block)))) (env (numbered params))
 						(mem (map (λ (l) (cons (place (car l) (cadr l)) (caddr l))) (the 'loads))) (offs 0) (out '()))
 					(case (car k)
 						((oLet)
 							(let* ((x (cadr k)) (f (caddr k)))
 								(if (and (eq? (car f) 'oB) (eq? (car (cadr f)) 'bCode))
 									(let* ((a (caddr (cadr f))) (end (cadddr k)))
-										(reverse (cons (list 'go (λ (_) k) (cons a (caddr end)) '() '() x a (cadr (cadr f)) (caddr end)) out)))
+										(let* ((w (caddr (assv a env))) (op (λ (kind more) (append (list kind (λ (_) k) (cons a (caddr end)) '() '() x a (cadr (cadr f)) (caddr end)) more))))
+											(if (and (pair? w) (eq? (car w) 'word) (through? (cadr w)))
+												(let ((new (params-of (cadr w) (caddr end) env)))
+													(go (cadddr (block-of (cadr w))) (numbered new) mem offs (cons (op 'return (list (cadr w) new)) out)))
+												(reverse (cons (op 'go '()) out)))))
 									(let* ((op (if (eq? (car f) 'oAddr) (addr-op (cadr f)) (op-of (cadr f) env))) (v (list-ref op 3)) (load? (and (pair? v) (eq? (car v) 'load)))
 											(value (if load? (loaded mem (cadr v)) v)) (does (list-ref op 4)))
 										(go (cadddr k) (cons (list x (list-ref op 2) value) env) mem offs
@@ -283,17 +293,25 @@
 							(let* ((c (cadr k)) (yes (= 1 (caddr (assv c env)))) (off (sym (the 'name) "_o" offs)) (other (list 'oName (symbol->string off))))
 								(go (if yes (caddr k) (cadddr k)) env mem (+ offs 1)
 									(cons (list (if yes 'yes 'no) (λ (rest) (if yes (list 'oBranch c rest other) (list 'oBranch c other rest))) (list c) '() '() c off (if yes (cadddr k) (caddr k))) out))))
-						((oJump) (reverse (cons (list 'jump (λ (_) k) (caddr k) '() '() (cadr k) (caddr k)) out)))
+						((oJump)
+							(let* ((name (car (block-at (cadr k)))) (op (λ (kind more) (append (list kind (λ (_) k) (caddr k) '() '() (cadr k) (caddr k)) more))))
+								(if (through? name)
+									(let ((new (params-of name (caddr k) env)))
+										(go (cadddr (block-of name)) (numbered new) mem offs (cons (op 'enter (list name new)) out)))
+									(reverse (cons (op 'jump '()) out)))))
 						(else (error "walk: no such end yet" k)))))
 			(define way (host-way))
-			(define (cost op) (if (eq? (car op) 'go) 2 1))
+			(define (cost op) (if (memq (car op) '(go return)) 2 1))
+			(define (crosses? op) (memq (car op) '(enter return)))
+			# the parameters that a crossing gives
+			(define (new-params op) (list-ref op (- (length op) 1)))
 			(define steps (fold (λ (n op) (+ n (cost op))) 0 way))
-			# the pieces, none of which ends behind the address of a block
+			# the pieces, none of which ends behind the address of a block; each block of the way starts one
 			(define (split ops)
 				(let loop ((ops ops) (n 0) (now '()) (out '()))
 					(cond
 						((null? ops) (reverse (if (null? now) out (cons (reverse now) out))))
-						((and (>= n piece) (not (and (eq? (car (car now)) 'let) (pair? (list-ref (car now) 7))))) (loop ops 0 '() (cons (reverse now) out)))
+						((and (pair? now) (or (crosses? (car now)) (and (>= n piece) (not (and (eq? (car (car now)) 'let) (pair? (list-ref (car now) 7))))))) (loop ops 0 '() (cons (reverse now) out)))
 						(else (loop (cdr ops) (+ n 1) (cons (car ops) now) out)))))
 			(define pieces (split way))
 
@@ -322,7 +340,8 @@
 
 			# --What a piece needs of the values and words before it: the names and places that it or a later one uses
 			(define (uses-of ops)
-				(fold (λ (xs op) (append (filter (λ (x) (not (memv x xs))) (unique (list-ref op 2))) xs)) '() ops))
+				(define (in-block ops) (cond ((null? ops) '()) ((crosses? (car ops)) (list (car ops))) (else (cons (car ops) (in-block (cdr ops))))))
+				(fold (λ (xs op) (append (filter (λ (x) (not (memv x xs))) (unique (list-ref op 2))) xs)) '() (in-block ops)))
 			(define (unique xs) (fold (λ (out x) (if (member x out) out (cons x out))) '() xs))
 			(define (reads-of ops)
 				(let loop ((ops ops) (stored '()) (out '()))
@@ -407,6 +426,12 @@
 				(define (args-of at es names)
 					`(exp (Lsyl cgr_argsFrom ,(foldr (λ (a rest) (mps `(cgr_argsCons ,(num a) ,(xSetP-of (es a))) `(iand anr (Lsyl ,(at a) anl)) rest)) '(La1i cgr_argsNil) names))))
 				(define layout (lift (the 'layout)))
+				# at the start of the block NAME with PARAMS, which is the next piece
+				(define (enter-next name params kept load hm)
+					(let ((hs (sets-of params)))
+						(mps `(blp_enter ,(sym (body-name (+ i 1)) "_set")) (lift (block-in name params))
+							`(Lsyl ,(piece-at (+ i 1) hm (from1 (foldr cons-set Z hs)))
+								(iand anl (iand ,kept (iand ,(all-proofs (map (λ (w) (load (car w))) (cdr next))) ,(all-proofs (map (λ (e) (param-at hs (- (car e) 1))) (car next))))))))))
 				(define walked
 					(let go ((ops ops) (now '()) (stores '()) (hm 'hMx) (hg 'hGx) (kept same-in))
 						(define at (at-in now))
@@ -438,6 +463,13 @@
 										(let ((off (sym (arg 1) "_set")))
 											(mps `(,(if (eq? (car op) 'yes) 'blp_yes 'blp_no) ,hm ,hg ,(num (arg 0)) ,@(if (eq? (car op) 'yes) (list (rest) off) (list off (rest)))) `(iand ,layout ,(at (arg 0)))
 												(go (cdr ops) now stores hm hg kept))))
+									((enter) (mps `(blp_jump ,hm ,hg ,(num (arg 0)) ,(names-set (arg 1))) `(iand ,layout ,(args-of at entry (arg 1))) (enter-next (arg 2) (arg 3) kept load hm)))
+									((return)
+										(let* ((x (arg 0)) (a (arg 1)) (types (map type-of (arg 2))) (names (arg 3)) (w (caddr (entry a))) (code (list x (list 'code types) w)))
+											(mps `(blp_codeJump ,hm ,hg ,(num x) ,(num a) ,(types-set types) ,(names-set names) ,(set w))
+												`(iand ,layout (iand ,(at a) ,(types-are (map (λ (b) (cdr (entry b))) names))))
+												(args-of (at-in (cons code now)) entry names)
+												`(Lsyl (blp_leadsTo ,(num (cadr (block-of (arg 4))))) (iand ,(lift (fst (word-of (arg 4)))) ,(enter-next (arg 4) (arg 5) kept load hm))))))
 									((jump) (mps `(blp_jump ,hm ,hg ,(num (arg 0)) ,(names-set (arg 1))) `(iand ,layout ,(args-of at entry (arg 1))) ((the 'end) ask)))
 									((go)
 										(let* ((x (arg 0)) (a (arg 1)) (types (map type-of (arg 2))) (names (arg 3)) (w (caddr (entry a))) (code (list x (list 'code types) w)))
@@ -463,8 +495,11 @@
 					(add-theorem (add-def F (body-name i) (code-text k)) (sym (body-name i) "_set") '() (str "xSet " (symbol->string (body-name i))) (body-set k))))
 
 			(define params (map (λ (p) (if (and (pair? p) (number? (car p))) p (list 64 p))) (the 'params)))
-			(define hs (map (λ (p) `(xSetP ,(type-set (car p)) ,(set (cadr p)))) params))
-			(define (param-at j)
+			(define (sets-of params) (map (λ (p) `(xSetP ,(type-set (car p)) ,(set (cadr p)))) params))
+			(define hs (sets-of params))
+			# `pr I (pr (yb_types G) J) e. P` for the block NAME, whose environment G has PARAMS
+			(define (block-in name params) `(sylc xElL (sylc xPairEq ,same (sylc xPairEq (opsSym ,(types-are params)) ,same)) ,(has name)))
+			(define (param-at hs j)
 				`(La1i (cgr_from ,(num j) ,(list-ref hs j) ,(bkM-suc j)
 					,(let loop ((k j) (x (list-ref hs j))) (if (= k 0) `(cgr_first ,x) `(cgr_next ,(num (- k 1)) ,x ,(bkM-suc (- k 1)) ,(loop (- k 1) x)))))))
 			(define (params-text) (str "(sxd_from1 " (foldr (λ (p r) (str "(sxd_cons (pr " (type-text (car p)) " " (text (cadr p)) ") " r ")")) "mz" params) ")"))
@@ -479,12 +514,12 @@
 						(F (fold (λ (F x) (add-names F (car x) (cdr x))) F (reverse (zip cons (iota 0 1 count) pieces)))))
 					# what goes into each piece, from the first one on
 					(define starts
-						(let loop ((ps pieces) (env (zip (λ (p i) (cons i p)) params (iota 1 1 (+ 1 (length params))))) (mem (map (λ (l) (cons (place (car l) (cadr l)) (caddr l))) (the 'loads))) (out '()))
+						(let loop ((ps pieces) (env (numbered params)) (mem (map (λ (l) (cons (place (car l) (cadr l)) (caddr l))) (the 'loads))) (out '()))
 							(if (null? ps) (reverse out)
 								(let* ((ahead (foldr append '() ps)) (used (uses-of ahead)) (read (reads-of ahead))
 										(here (cons (filter (λ (e) (memv (car e) used)) env) (map (λ (q) (or (assoc q mem) (error "walk: nothing known at" q))) read))))
 									(loop (cdr ps)
-										(fold (λ (env op) (if (eq? (car op) 'let) (cons (list (list-ref op 5) (list-ref op 7) (list-ref op 8)) env) env)) env (car ps))
+										(fold (λ (env op) (cond ((eq? (car op) 'let) (cons (list (list-ref op 5) (list-ref op 7) (list-ref op 8)) env)) ((crosses? op) (numbered (new-params op))) (else env))) env (car ps))
 										(fold (λ (mem op) (if (eq? (car op) 'do) (append (map (λ (q) (cons q (list-ref op 8))) (list-ref op 4)) mem) mem)) mem (car ps))
 										(cons here out))))))
 					(define with-pieces
@@ -497,9 +532,9 @@
 					(define (load-of q) (let ((l (find (λ (l) (equal? q (place (car l) (cadr l)))) (the 'loads)))) (cadddr l)))
 					(add-theorem with-pieces (sym (the 'name)) (the 'binders)
 						(str (the 'given) " -> blp_ok P L R bln_" (mm0-name (car block)) " " (the 'memory) " " (params-text) " b " (steps-text steps))
-						(mps `(blp_enter ,(sym (body-name 0) "_set")) `(sylc xElL (sylc xPairEq ,same (sylc xPairEq (opsSym ,(types-are params)) ,same)) ,(has (car block)))
+						(mps `(blp_enter ,(sym (body-name 0) "_set")) (block-in (car block) params)
 							`(Lsyl ,(piece-at 0 (the 'memory-set) (from1 (foldr cons-set Z hs)))
-								(iand Lid (iand (La1i (ax_mp tru blm_same0)) (iand ,(all-proofs (map (λ (w) (load-of (car w))) (cdr start))) ,(all-proofs (map (λ (e) (param-at (- (car e) 1))) (car start)))))))))))
+								(iand Lid (iand (La1i (ax_mp tru blm_same0)) (iand ,(all-proofs (map (λ (w) (load-of (car w))) (cdr start))) ,(all-proofs (map (λ (e) (param-at hs (- (car e) 1))) (car start)))))))))))
 			(λ (what) (case what ((add) add-to) ((steps) steps))))
 		(define (walk-block F spec) (((walker spec) 'add) F))
 		(define (steps-of spec) ((walker spec) 'steps))
