@@ -19,7 +19,13 @@ def bld_row0 (I K H G: class): wff = $
   I = blc_op_jump_indirect /\ (K = Tb1 (Tb1 (Tb1 u1)) /\ (H = mz /\ G = mz)) \/ (
   I = blc_op_exit /\ (K = Tb1 u8 /\ (H = mz /\ G = mz)) \/ (
   I = blc_op_mul /\ (K = Tb0 (Tb0 (Tb0 (Tb1 u2))) /\ (H = u2 /\ G = mz)) \/ (
-  (I = blc_op_divu \/ I = blc_op_remu) /\ (K = Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u1)))) /\ (H = u2 /\ G = mz))))))))))))))))))) $;
+  (I = blc_op_divu \/ I = blc_op_remu) /\ (K = Tb1 (Tb0 (Tb1 (Tb0 (Tb1 u1)))) /\ (H = u2 /\ G = mz)) \/ (
+  (I = blc_op_and \/ (I = blc_op_or \/ I = blc_op_xor)) /\ (K = Tb1 (Tb1 (Tb1 (Tb1 u1))) /\ (H = u2 /\ G = mz)) \/ (
+  (I = blc_op_shl_by \/ (I = blc_op_lshr_by \/ I = blc_op_ashr_by)) /\ (K = Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))) /\ (H = u2 /\ G = mz)) \/ (
+  I = blc_op_ashr /\ (K = Tb1 u10 /\ (H = u2 /\ G = mz)) \/ (
+  I = blc_op_lts /\ (K = Tb0 (Tb0 (Tb1 (Tb1 u2))) /\ (H = u2 /\ G = mz)) \/ (
+  I = blc_op_sext /\ (K = Tb1 (Tb0 (Tb1 u2)) /\ (H = u2 /\ G = mz)) \/ (
+  (I = blc_op_divs \/ I = blc_op_rems) /\ (K = Tb1 (Tb1 (Tb0 (Tb1 (Tb1 u1)))) /\ (H = u2 /\ G = mz))))))))))))))))))))))))) $;
 --| Tables: an op with what it takes, and what for each word of its list
 def bld_octets0 (.i .y .k .h .g: set): class = $ relationClass i y (E. k E. h E. g (bld_row0 i k h g /\ y = pr k (Tb0 (Tb1 u8)))) $;
 def bld_changes0 (.i .y .k .h .g: set): class = $ relationClass i y (E. k E. h E. g (bld_row0 i k h g /\ y = pr h u1)) $;

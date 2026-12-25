@@ -159,7 +159,7 @@
 		(define (cat . xs) (string->symbol (string-concatenate (map (λ (x) (if (symbol? x) (symbol->string x) x)) xs))))
 		(define (lemma f) (let ((s (symbol->string f))) (cat "bly_of_" (substring s 3 (string-length s)))))
 		# these take the instructions behind their own as the last argument
-		(define parts '(bl_rr bl_rc bl_rm bl_shift bl_const bl_mov bl_load bl_alu bl_mask bl_spill bl_cmp bl_mul bl_div bl_keep bl_fetch bl_out__1 bl_back__1))
+		(define parts '(bl_rr bl_rc bl_rm bl_shift bl_const bl_mov bl_load bl_alu bl_mask bl_spill bl_cmp bl_mul bl_div bl_sx bl_count bl_by bl_idiv bl_keep bl_fetch bl_out__1 bl_back__1))
 		(define (regs xs) (map (λ (x) (list 'reg x 'class '())) xs))
 		# ((lemmas) . (theorems)), the last ones first
 		(define (all-parts env)
@@ -259,7 +259,8 @@
 
 		# --Each op of rank 0 and the test of a branch, with the octets that the table of `ledger` has
 		(define ops '((Const 0) (Addr 0) (Forget 0) (Add 39) (Sub 39) (Eq 38) (Ltu 38) (Zext 18) (Word 18) (Code 18) (Trunc 26) (Shl 30) (Lshr 22) (Load 23) (Store 24)
-			(Read 104) (Write 104) (Mmap 134) (Mul 40) (Divu 53) (Remu 53)))
+			(Read 104) (Write 104) (Mmap 134) (Mul 40) (Divu 53) (Remu 53)
+			(And 31) (Or 31) (Xor 31) (ShlBy 49) (LshrBy 49) (AshrBy 49) (Ashr 33) (Lts 44) (Sext 21) (Divs 59) (Rems 59)))
 		(define tests '((Word 17) (Eq 23) (Ltu 23)))
 		(define (op-facts name)
 			(append (list (cons (is '(sx_head F) (list (cat "sym_b" name))) 'anr) (cons '(regs) '(Lsyl anl anl)) (cons '(op) '(Lsyl anr anl))) closed))
