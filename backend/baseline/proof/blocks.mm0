@@ -1,0 +1,29 @@
+import "../../../frontend/sx/baseline/proof/blocks.mm0";
+--| Written by `backend/baseline/tests/blocks.scm`: the bodies of blocks of the compiler, its macros expanded
+def blb_next_record: class = $ (yb_let u2 (yb_const u40 u8) (yb_let (Tb1 u1) (yb_add u1 u2) (yb_let u4 (mem_raw_load (Tb1 u1) u8) (yb_let
+  (Tb1 u2) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))) (yb_let (Tb0 (Tb1 u1)) (yb_add u1 (Tb1 u2)) (yb_let (Tb1 (Tb1 u1)) (yb_add u1
+  (Tb1 u2)) (yb_let u8 (mem_raw_load (Tb1 (Tb1 u1)) u8) (yb_let (Tb1 u4) (yb_const u40 u1) (yb_let (Tb0 (Tb1 u2)) (yb_add u8 (Tb1 u4))
+  (yb_do (mem_raw_store (Tb0 (Tb1 u1)) u8 (Tb0 (Tb1 u2))) (yb_let (Tb1 (Tb1 u2)) (mem_raw_load u1 u8) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_sub
+  (Tb1 (Tb1 u2)) u4) (yb_let (Tb1 (Tb0 (Tb1 u1))) (yb_const u40 u40) (yb_let (Tb0 (Tb1 (Tb1 u1))) (yb_ltu (Tb0 (Tb0 (Tb1 u1))) (Tb1 (Tb0
+  (Tb1 u1)))) (yb_branch (Tb0 (Tb1 (Tb1 u1))) (yb_jump u8 (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1 u4) mz)))) (yb_let (Tb1 (Tb1 (Tb1 u1)))
+  (yb_const u40 u10) (yb_let u10 (yb_add u4 (Tb1 (Tb1 (Tb1 u1)))) (yb_let (Tb1 u8) (mem_raw_load u10 u8) (yb_let (Tb0 (Tb1 u4)) (yb_sub
+  (Tb0 (Tb0 (Tb1 u1))) (Tb1 (Tb0 (Tb1 u1)))) (yb_let (Tb1 (Tb1 u4)) (yb_lshr (Tb1 u1) (Tb0 (Tb1 u4))) (yb_let (Tb0 (Tb0 (Tb1 u2))) (yb_ltu
+  (Tb1 (Tb1 u4)) (Tb1 u8)) (yb_branch (Tb0 (Tb0 (Tb1 u2))) (yb_jump u8 (sxd_from1 (sxd_cons u1 (sxd_cons (Tb1 u4) mz)))) (yb_let (Tb1 (Tb0
+  (Tb1 u2))) (mem_raw_load u4 u8) (yb_let (Tb0 (Tb1 (Tb1 u2))) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) (yb_let (Tb1 (Tb1
+  (Tb1 u2))) (yb_add u1 (Tb0 (Tb1 (Tb1 u2)))) (yb_let (Tb0 (Tb0 (Tb0 (Tb1 u1)))) (mem_raw_load (Tb1 (Tb1 (Tb1 u2))) u8) (yb_let (Tb1 (Tb0
+  (Tb0 (Tb1 u1)))) (yb_const u40 u2) (yb_let (Tb0 (Tb1 (Tb0 (Tb1 u1)))) (yb_eq (Tb0 (Tb0 (Tb0 (Tb1 u1)))) (Tb1 (Tb0 (Tb0 (Tb1 u1)))))
+  (yb_branch (Tb0 (Tb1 (Tb0 (Tb1 u1)))) (yb_let (Tb1 (Tb1 (Tb0 (Tb1 u1)))) (yb_const u40 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) (yb_let (Tb0 (Tb0
+  (Tb1 (Tb1 u1)))) (yb_eq (Tb1 (Tb0 (Tb1 u2))) (Tb1 (Tb1 (Tb0 (Tb1 u1))))) (yb_branch (Tb0 (Tb0 (Tb1 (Tb1 u1)))) (yb_let (Tb1 (Tb0 (Tb1
+  (Tb1 u1)))) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2))))))) (yb_let (Tb0 (Tb1 (Tb1 (Tb1 u1)))) (yb_add u1 (Tb1 (Tb0 (Tb1 (Tb1
+  u1))))) (yb_do (mem_raw_store (Tb0 (Tb1 (Tb1 (Tb1 u1)))) u8 (Tb1 (Tb1 (Tb0 (Tb1 u1))))) (yb_let (Tb1 (Tb1 (Tb1 (Tb1 u1)))) (yb_const u40
+  (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2))))))) (yb_let u20 (yb_add u1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))) (yb_let (Tb1 u10) (yb_const u40 u20) (yb_do
+  (mem_raw_store u20 u8 (Tb1 u10)) (yb_jump (Tb1 (Tb1 (Tb1 (Tb1 u1)))) (sxd_from1 (sxd_cons u1 (sxd_cons u4 (sxd_cons (Tb1 u8) (sxd_cons
+  (Tb1 (Tb0 (Tb1 u2))) mz))))))))))))) (yb_let (Tb1 (Tb0 (Tb1 (Tb1 u1)))) (yb_const u40 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u1)))))) (yb_let (Tb0
+  (Tb1 (Tb1 (Tb1 u1)))) (yb_sub (Tb1 (Tb0 (Tb1 u2))) (Tb1 (Tb0 (Tb1 (Tb1 u1))))) (yb_let (Tb1 (Tb1 (Tb1 (Tb1 u1)))) (yb_ltu (Tb1 (Tb0 (Tb0
+  (Tb1 u1)))) (Tb0 (Tb1 (Tb1 (Tb1 u1))))) (yb_branch (Tb1 (Tb1 (Tb1 (Tb1 u1)))) (yb_jump (Tb1 (Tb1 (Tb1 (Tb1 u1)))) (sxd_from1 (sxd_cons
+  u1 (sxd_cons u4 (sxd_cons (Tb1 u8) (sxd_cons (Tb1 (Tb0 (Tb1 u2))) mz)))))) (yb_let u20 (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1
+  u2))))))) (yb_let (Tb1 u10) (yb_add u1 u20) (yb_do (mem_raw_store (Tb1 u10) u8 (Tb1 (Tb0 (Tb1 (Tb1 u1))))) (yb_let (Tb0 (Tb1 u8))
+  (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2))))))) (yb_let (Tb1 (Tb1 u8)) (yb_add u1 (Tb0 (Tb1 u8))) (yb_let (Tb0 (Tb0 (Tb1 u4)))
+  (yb_const u40 (Tb1 u8)) (yb_do (mem_raw_store (Tb1 (Tb1 u8)) u8 (Tb0 (Tb0 (Tb1 u4)))) (yb_jump (Tb1 (Tb1 (Tb1 (Tb1 u1)))) (sxd_from1
+  (sxd_cons u1 (sxd_cons u4 (sxd_cons (Tb1 u8) (sxd_cons (Tb1 (Tb0 (Tb1 u2))) mz)))))))))))))))))))) (yb_jump (Tb1 (Tb1 (Tb1 (Tb1 u1))))
+  (sxd_from1 (sxd_cons u1 (sxd_cons u4 (sxd_cons (Tb1 u8) (sxd_cons (Tb1 (Tb0 (Tb1 u2))) mz))))))))))))))))))))))))))))))))))) $;
