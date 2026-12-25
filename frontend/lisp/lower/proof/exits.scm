@@ -38,10 +38,10 @@
 		(theorem F pub lz_finish ((I T P R H M G B class)) (exits-with 5 "mz") '(!! lzFinishD d))
 		(theorem F pub lz_toldEnd ((I T P R H M G B class)) (exits-with 54 "u1") '(!! lzToldD d))
 
-		# -- The exits on Linux
+		# -- The exits that the calls K of a platform have
 
-		(theorem F lzExitsWithD ((M E W class) (bound s g h f t e i d set) (hE #"xSet E") (hW #"xSet W") (ne #"~ E = mz"))
-			#"pr s (pr E mz) e. M /\ lk_event E g (pr (linux_amd64_exitEvent W) h) -> lz_exits (lz_callStep lz_linuxCalls M) (pr s (pr g h)) W"
+		(theorem F lzExitsWithD ((K M E W class) (bound s g h f t e i d set) (hE #"xSet E") (hW #"xSet W") (ne #"~ E = mz"))
+			#"pr s (pr E mz) e. M /\ pr E (pr g (pr (linux_amd64_exitEvent W) h)) e. K -> lz_exits (lz_callStep K M) (pr s (pr g h)) W"
 			(wits `((f hE) (t ,(num 0)) (e (xSetP ,(num 60) hW)) (i ,(pS V V)))
 				(put-as 'd P3
 					`(mpbird (Lsyl skrElL (Lsyl xEq2 (Lsyl xEq2 anr)))
@@ -51,26 +51,43 @@
 									(iand (mpbird (Lsyl skrElL (Lsyl xEq2 ,(cong2 (at 5 1) (at 5 2)))) ,(fst (up 5)))
 										(mpbird (noteqd (Lsyl Teqeq1 ,(at 5 1))) (La1i ne)))
 									(iand (iand (mpbird (noteqd (Lsyl Teqeq1 ,(at 5 3))) (La1i (xPairNe ,(num 60)))) ,(at 5 4))
-										(Lsyl (bi2i lz_linuxCallsAt) (mpbird (Lsyl lzEventC1 ,(at 5 1)) (mpbird (Lsyl lzEventC3 (mEqTrd ,(at 5 4) (Lsyl xEq1 ,(at 5 3)))) ,(snd (up 5)))))))))))))
-		(define with-stmt #"(pr s (pr E mz) e. M /\ lk_event E g (pr (linux_amd64_exitEvent W) h) -> lz_exits (lz_callStep lz_linuxCalls M) (pr s (pr g h)) W)")
-		(theorem F lzExitsWithC ((M E W class) (s g h x y z set))
-			(str #"(x = s /\ y = g) /\ z = h -> ((pr x (pr E mz) e. M /\ lk_event E y (pr (linux_amd64_exitEvent W) z) -> lz_exits (lz_callStep lz_linuxCalls M) (pr x (pr y z)) W) <-> " with-stmt ")")
+										(mpbird (Lsyl skrElL ,(cong2 (at 5 1) `(Lsyl xEq2 (mEqTrd ,(at 5 4) (Lsyl xEq1 ,(at 5 3)))))) ,(snd (up 5)))))))))))
+		(define with-stmt #"(pr s (pr E mz) e. M /\ pr E (pr g (pr (linux_amd64_exitEvent W) h)) e. K -> lz_exits (lz_callStep K M) (pr s (pr g h)) W)")
+		(theorem F lzExitsWithC ((K M E W class) (s g h x y z set))
+			(str #"(x = s /\ y = g) /\ z = h -> ((pr x (pr E mz) e. M /\ pr E (pr y (pr (linux_amd64_exitEvent W) z)) e. K -> lz_exits (lz_callStep K M) (pr x (pr y z)) W) <-> " with-stmt ")")
 			(proof (by congr)))
-		(theorem F lzExitsWithT ((M E W class) (s g h set) (bound x y z set) (hE #"xSet E") (hW #"xSet W") (ne #"~ E = mz"))
+		(theorem F lzExitsWithT ((K M E W class) (s g h set) (bound x y z set) (hE #"xSet E") (hW #"xSet W") (ne #"~ E = mz"))
 			(str "T. -> " with-stmt)
 			(wits `((x ,V) (y ,V) (z ,V))
 				`(mpbid (Lsyl lzExitsWithC (iand (iand ,(at 3 1) ,(at 3 2)) ,(at 3 3))) (La1i (!! lzExitsWithD x y z f t e i d hE hW ne)))))
-		(theorem F pub lz_exitsWith ((M E W class) (s g h set) (hE #"xSet E") (hW #"xSet W") (ne #"~ E = mz"))
-			#"pr s (pr E mz) e. M /\ lk_event E g (pr (linux_amd64_exitEvent W) h) -> lz_exits (lz_callStep lz_linuxCalls M) (pr s (pr g h)) W"
+		(theorem F pub lz_exitsWith ((K M E W class) (s g h set) (hE #"xSet E") (hW #"xSet W") (ne #"~ E = mz"))
+			#"pr s (pr E mz) e. M /\ pr E (pr g (pr (linux_amd64_exitEvent W) h)) e. K -> lz_exits (lz_callStep K M) (pr s (pr g h)) W"
 			'(ax_mp tru (!! lzExitsWithT x y z hE hW ne)))
-		(theorem F pub lz_exitsOk ((M class) (s g set)) #"pr s (pr lm_ok mz) e. M -> lz_exits (lz_callStep lz_linuxCalls M) (pr s (pr g g)) mz"
-			`(Lsyl (lz_exitsWith ,(pS (num 0) (num 0)) ,(num 0) (xPairNe ,(num 0))) (iand Lid (La1i lzOkIs))))
-		(theorem F pub lz_exitsStop ((M class) (s g set)) #"lz_mayStop M s -> lz_exits (lz_callStep lz_linuxCalls M) (pr s (pr g g)) u2"
-			`(Lsyl (lz_exitsWith ,(pS (num 4) (num 0)) ,(num 2) (xPairNe ,(num 4))) (iand Lid (La1i lz_gaveUp))))
-		(theorem F pub lz_stopGoes ((U I P Y C L H M G W class) (s set))
-			#"lz_mayStop W s -> lz_goes U I (lz_callStep lz_linuxCalls W) P Y C L H M G lzb_1 s"
-			'(!! iald g (Lsyl (!! lzGiveUp d) lz_exitsStop)))
-		(theorem F pub lz_gives ((U I P Y C L H M G W class) (s set))
-			#"lz_hasRuntime P /\ lz_mayStop W s -> lz_goes U I (lz_callStep lz_linuxCalls W) P Y C L H M G (yb_jump u1 (sxd_from1 mz)) s"
-			'(!! iald g (Lsyl lz_noMemory (iand anl (Lsyl lz_exitsStop anr)))))
+
+		(define ok-row "pr lm_ok (pr g (pr (linux_amd64_exitEvent mz) g)) e. K")
+		(define stop-row #"(bytes_seq t n /\ lk_writes u2 t t g h -> pr lm_gaveUp (pr g (pr (linux_amd64_exitEvent u2) h)) e. K)")
+		(def F lz_hasEnds ((K class) (dummy g t n h set)) wff (str "A. g " ok-row " /\\ A. t A. n A. g A. h " stop-row))
+		(theorem F lzEndsOkB ((K class) (bound g set)) (str "lz_hasEnds K -> " ok-row) (with-dummies (t n h) `(Lsyl (!! eal g) anl)))
+		(theorem F lzEndsOkC ((K class) (g i set)) (str "i = g -> (pr lm_ok (pr i (pr (linux_amd64_exitEvent mz) i)) e. K <-> " ok-row ")") (proof (by congr)))
+		(theorem F lzEndsOkAt ((K class) (g set) (bound i set)) (str "lz_hasEnds K -> " ok-row) (wits `((i ,V)) '(mpbid (Lsyl lzEndsOkC anr) (Lsyl (!! lzEndsOkB i) anl))))
+		(theorem F lzEndsOk ((K class) (g set)) (str "lz_hasEnds K -> " ok-row) '(!! lzEndsOkAt i))
+		(theorem F lzEndsStop ((K class) (bound t n g h set)) (str "lz_hasEnds K -> " stop-row) (all-of '(t n g h) 'anr))
+		(theorem F pub lz_exitsOk ((K M class) (s g set)) #"lz_hasEnds K /\ pr s (pr lm_ok mz) e. M -> lz_exits (lz_callStep K M) (pr s (pr g g)) mz"
+			`(Lsyl (lz_exitsWith ,(pS (num 0) (num 0)) ,(num 0) (xPairNe ,(num 0))) (iand anr (Lsyl lzEndsOk anl))))
+		(define quits #"bytes_seq t n /\ lk_writes u2 t t g h")
+		(theorem F pub lz_exitsQuit ((K M class) (s set) (bound t n g h set))
+			(str "(lz_hasEnds K /\\ lz_mayStop M s) /\\ (" quits ") -> lz_exits (lz_callStep K M) (pr s (pr g h)) u2")
+			`(Lsyl (lz_exitsWith ,(pS (num 4) (num 0)) ,(num 2) (xPairNe ,(num 4))) (iand ,(snd 'anl) (Lmpd anr (Lsyl (!! lzEndsStop t n) ,(fst 'anl))))))
+		(theorem F lzQuitNil ((t n g h set)) (str "(t = mz /\\ n = mz) /\\ h = g -> " quits)
+			`(iand (mpbird (Lsyl lzSeqC anl) (La1i bytes_emptySeq)) (Lsyl lzWritesNil (iand ,(fst 'anl) anr))))
+		(theorem F lzExitsStop ((K M class) (s set) (bound g h t n set)) #"(lz_hasEnds K /\ lz_mayStop M s) /\ h = g -> lz_exits (lz_callStep K M) (pr s (pr g h)) u2"
+			(wits `((t ,(num 0)) (n ,(num 0))) `(Lsyl (!! lz_exitsQuit t n g h) (iand ,(fst (up 2)) (Lsyl lzQuitNil (iand (iand ,(at 2 1) ,(at 2 2)) ,(snd (up 2))))))))
+		(theorem F lzExitsStopC ((K M class) (s g h set)) #"h = g -> (lz_exits (lz_callStep K M) (pr s (pr g h)) u2 <-> lz_exits (lz_callStep K M) (pr s (pr g g)) u2)" (proof (by congr)))
+		(theorem F lzExitsStopAt ((K M class) (s set) (bound g h t n set)) #"lz_hasEnds K /\ lz_mayStop M s -> lz_exits (lz_callStep K M) (pr s (pr g g)) u2"
+			(wits `((h ,V)) '(mpbid (Lsyl lzExitsStopC anr) (!! lzExitsStop g h t n))))
+		(theorem F pub lz_exitsStop ((K M class) (s set) (bound g set)) #"lz_hasEnds K /\ lz_mayStop M s -> lz_exits (lz_callStep K M) (pr s (pr g g)) u2"
+			(named '(!! lzExitsStopAt g q1 q2 q3)))
+		(theorem F pub lz_stopGoes ((U I K P Y C L H M G W class) (s set))
+			#"lz_hasEnds K /\ lz_mayStop W s -> lz_goes U I (lz_callStep K W) P Y C L H M G lzb_1 s"
+			'(!! iald g (Lsyl (!! lzGiveUp d) (!! lz_exitsStop g))))
 		))

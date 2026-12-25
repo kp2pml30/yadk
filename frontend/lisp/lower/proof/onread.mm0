@@ -2,12 +2,16 @@ import "allow.mm0";
 import "refilled.mm0";
 import "acts.mm0";
 import "../../source/machine.mm0";
---| The program does the call `E`, which is all of the event `F` that `M` allows from `S` to `X`, and goes on as `M` does in `X`
-theorem lz_eventGoes (U I P Y C L H N G K M S F X A E: class) {d: set}
+--| The program goes on as `M` does in `X`, after the event `F` from `S` to `X`, for which the platform has no call among its calls `Z`
+theorem lz_silentGoes (U I Z P Y C L H N G K M S F X A: class) (hS: $ xSet S $) (hF: $ xSet F $) (hX: $ xSet X $) (hA: $ xSet A $):
+  $ ((pr S (pr F X) e. M /\ ~ F = mz) /\ pr F (pr A A) e. Z) /\ lz_goes U I (lz_callStep Z M) P Y C L H N G K X ->
+    skr_run I (lz_callStep Z M) P (lz_sim U P Y C L) H N G K (pr S (pr A A)) $;
+--| The program does the call `E`, which is all of the event `F` that `M` allows from `S` to `X`, and goes on as `M` does in `X`. `Z` are
+--| the calls of the platform
+theorem lz_eventGoes (U I Z P Y C L H N G K M S F X A E: class) {d: set}
   (hS: $ xSet S $) (hF: $ xSet F $) (hX: $ xSet X $) (hA: $ xSet A $) (hE: $ xSet E $):
-  $ ((pr S (pr F X) e. M /\ ~ F = mz) /\ (~ E = mz /\ lk_event F A (pr E A))) /\ lz_goes U I (lz_callStep lz_linuxCalls M) P Y C L H N G K X ->
-    E. d (pr (pr S (pr A A)) (pr E d) e. lz_callStep lz_linuxCalls M /\
-      skr_run I (lz_callStep lz_linuxCalls M) P (lz_sim U P Y C L) H N G K d) $;
+  $ ((pr S (pr F X) e. M /\ ~ F = mz) /\ (~ E = mz /\ pr F (pr A (pr E A)) e. Z)) /\ lz_goes U I (lz_callStep Z M) P Y C L H N G K X ->
+    E. d (pr (pr S (pr A A)) (pr E d) e. lz_callStep Z M /\ skr_run I (lz_callStep Z M) P (lz_sim U P Y C L) H N G K d) $;
 --| What a read of at most `l` octets may be, by the row of `read`: it failed, or some octets
 theorem lz_readFailed (Q W: class) (s a c l: set):
   $ (lz_running s a c /\ a = la_op ln_read (lm_one (lp_nat l))) /\ (paLT mz l /\ finiteNat l) ->
