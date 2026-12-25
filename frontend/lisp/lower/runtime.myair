@@ -16,6 +16,7 @@
 # continuation itself, `rt` and the value. `rt` has the constants of the program in its slots and the buffer's address at octet 0
 # The first symbols are 0 utf8, 1 pure, 2 bind, 3 op, 4 write, 5 read, 6 fail; the slots 0, 1, 3 and 7 of `rt` have Ok, (), (Ok ())
 # and (Err io)
+(stable-names)
 (dialect int)
 (dialect mem_raw)
 (dialect linux_amd64)

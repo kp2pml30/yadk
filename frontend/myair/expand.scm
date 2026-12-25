@@ -64,6 +64,7 @@
 		(define heads-of (all-of 'head))
 		(define tables-of (all-of 'table))
 		(define procedures-of (all-of 'procedure))
+		(define (stable? g) (pair? (get g 'stable '())))
 
 		(define words '(let begin local items call return dispatch fill-table if when unless branch loop set jump jump-indirect linux_amd64_exit ref_new get field element size offset mask not int_not addr
 			invariant + - * << >> = != < > <= >=))
@@ -103,12 +104,12 @@
 											(else (cons (walk (car xs)) (loop (cdr xs) (+ i 1)))))))))
 						(else t)))))
 		# (X N L): X with the macros at its head opened. A name that a macro sets gets a number from N on, so that it is another one for each
-		# use; USED? says which names can't be taken. A loop has BLOCK in its name and a number from L on
+		# use; USED? says which names can't be taken. A loop has BLOCK in its name too, and with `stable-names` the number L
 		(define (opened-from x n l used? block at g)
 			(let ((m (and (head x) (assq (head x) (macros-of g)))) (at (place-of x at)))
 				(if (not m) (list x n l)
 					(lets ((args (cdr (peel x))) (names (set-by (caddr m) (cadr m))))
-						(define (numbered n) (map (λ (s) (cons (car s) (string->symbol (if (cdr s) (str block "-" (car s) "+" l) (str (car s) "+" n))))) names))
+						(define (numbered n) (map (λ (s) (cons (car s) (string->symbol (if (cdr s) (str block "-" (car s) "+" (if (stable? g) l n)) (str (car s) "+" n))))) names))
 						(if (not (= (count args) (count (cadr m))))
 							(complain at (str "the macro " (car m) " takes " (count (cadr m)) " datums, here are " (count args))))
 						(let loop ((n n))
@@ -182,8 +183,6 @@
 		(define (knowing st later) (state-of (st-n st) (st-blocks st) (st-notes st) (st-name st) (st-made st) (st-passed later)))
 		(define (with-note st x) (state-of (st-n st) (st-blocks st) (cons x (st-notes st)) (st-name st) (st-made st) (st-passed st)))
 		(define (with-made st m) (state-of (st-n st) (st-blocks st) (st-notes st) (st-name st) m (st-passed st)))
-		# (K NAME STATE) for a new block
-		(define (new-block st k) (let ((m (+ (st-made st) 1))) (k (string->symbol (str (st-name st) "+" m)) (with-made st m))))
 
 		# -- The scope at a place of a body. VARS are (NAME . VALUE), LOOPS those around it, ITEMS the output of this body, the last one
 		# first. VALUES has (VALUE TYPE CONSTANT) for each name of the output that can be used, CONSTANT is (WIDTH . N) or #f
@@ -205,6 +204,11 @@
 					(if (assq v (sc-values sc)) (loop (+ n 1))
 						(k v (with-n st n))))))
 		(define (free-name x sc st k) (if (assq x (sc-values sc)) (fresh x sc st k) (k x st)))
+		# the name of a new block
+		(define (fresh-block g sc st k)
+			(if (stable? g)
+				(let ((m (+ (st-made st) 1))) (k (string->symbol (str (st-name st) "+" m)) (with-made st m)))
+				(fresh (st-name st) sc st k)))
 
 		(define (cddddr l) (cdr (cdddr l)))
 		# the values that the items use
@@ -430,12 +434,12 @@
 			# an arm; EXTRA are parameters in front, (VALUE . TYPE)
 
 			(define (behind extra more at sc st k)
-				(new-block st
-					(λ (name st)
-						(lets ((inner (fold (λ (sc e) (add-value sc (car e) (cdr e) #f)) (emptied sc) extra))
-								(r (more inner (with-blocks st '()))) (st2 (cdr r))
-								(vs (filter (λ (v) (not (assq (car v) extra))) (taken (car r) (sc-values sc))))
-								(params (append extra (map (λ (v) (cons (car v) (cadr v))) (values-only vs)))) (names (map car (values-only vs))))
+				(lets ((inner (fold (λ (sc e) (add-value sc (car e) (cdr e) #f)) (emptied sc) extra))
+						(r (more inner (with-blocks st '())))
+						(vs (filter (λ (v) (not (assq (car v) extra))) (taken (car r) (sc-values sc))))
+						(params (append extra (map (λ (v) (cons (car v) (cadr v))) (values-only vs)))) (names (map car (values-only vs))))
+					(fresh-block g inner (cdr r)
+						(λ (name st2)
 							(k (λ (first sc st at) (ended sc (list 'jump name (append first names)) at st))
 								(with-blocks st2 (st-blocks st))
 								(λ (st) (with-blocks st (append (st-blocks st2) (cons (make-block name params (constants-again vs (car r) at) at) (st-blocks st))))))))))
@@ -695,13 +699,14 @@
 					(arguments (car p) (items-of (cadr as) at) (cdr (assq (car p) (heads-of g))) at sc st
 						(λ (vs sc st)
 							(free-name (or result 'none) sc st
-								(λ (r st) (new-block st (λ (name st)
+								(λ (r st)
 									(lets ((base (car vs)) (extra (cons (cons base (bits 64)) (if result (list (cons r (cadddr p))) '())))
 											(inner (fold (λ (sc e) (add-value sc (car e) (cdr e) #f)) (emptied sc) extra))
 											(b ((more r) inner (with-blocks st '())))
 											(used (filter (λ (v) (not (assq (car v) extra))) (taken (car b) (sc-values sc)))) (kept (values-only used)) (size (* 8 (+ 1 (count kept)))))
-												(lets ((st2 (with-note (cdr b) (list 'call (car p) size at)))
-														(front (each-kept kept-again kept base (+ (cadr p) 8) at (scope-of '() '() '() (map (λ (e) (list (car e) (cdr e) #f)) extra)) st2 (λ (sc st) (cons (reverse (sc-items sc)) st))))
+										(fresh-block g sc (with-note (cdr b) (list 'call (car p) size at))
+											(λ (name st2)
+												(lets ((front (each-kept kept-again kept base (+ (cadr p) 8) at (scope-of '() '() '() (map (λ (e) (list (car e) (cdr e) #f)) extra)) st2 (λ (sc st) (cons (reverse (sc-items sc)) st))))
 														(there (make-block name extra (append (car front) (constants-again used (car b) at)) at))
 														(st3 (with-blocks (cdr front) (append (st-blocks st2) (cons there (st-blocks st))))))
 													(value-plus base (cadr p) #f at sc st3
@@ -859,9 +864,10 @@
 		(define (add g x)
 			(lets ((at (place-of x #f)) (h (head x)))
 				(if (not h) (complain at "a program has only forms in parentheses"))
-				(if (and (not (eq? h 'dialect)) (null? (cdr (peel x)))) (complain at (str h " without a name")))
+				(if (and (not (memq h '(dialect stable-names))) (null? (cdr (peel x)))) (complain at (str h " without a name")))
 				(case h
 					((dialect) g)
+					((stable-names) (operands x 0 at) (with g 'stable #t))
 					((define)
 						(lets ((as (operands x 2 at)) (name (new-name (car as) at)))
 							(if (assq name (constants-of g)) (complain at (str "defined before: " name)))

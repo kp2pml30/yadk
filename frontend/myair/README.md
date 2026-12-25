@@ -13,6 +13,9 @@ All of YAIR's text can be used too and comes out unchanged. What is wrong in a u
   loop or its parameters, is its own everywhere in it, also in front of the `let`, unless the name is an ARG. A `define`d number in it is that number
   everywhere. Its other free names are those of the place of use. An ARG that stands twice in it is evaluated twice
 - `(block NAME (PARAM ...) ITEM ...)`: PARAM is (NAME TYPE), or NAME for a word
+- `(stable-names)`, anywhere in the FILEs: made blocks (`BLOCK+N`, and `BLOCK-LOOP+N` for the loop of a macro) are counted on their own,
+  so that another expression or `let` in BLOCK doesn't change their names. Without it the values of BLOCK count too; that numbering goes
+  once the proof of the baseline has moved over
 
 ## Expressions
 
@@ -33,8 +36,7 @@ the width that its place needs, 64 if nothing says so, and 1 constant serves all
 - `(let NAME X)`, `(set P S F X)`, every op without a value
 - `(if C ITEM [ITEM])`, `(when C ITEM ...)`, `(unless C ITEM ...)`, `(begin ITEM ...)`, `(branch C (ITEM ...) (ITEM ...))`. An arm
   that doesn't end in a jump goes on behind the item. If both do, what follows is a block of its own, `BLOCK+N`, with the names it uses
-  as parameters. N counts the blocks made in BLOCK from 1 on, so that another expression or `let` doesn't change it. A name set in an
-  arm isn't known behind it
+  as parameters. A name set in an arm isn't known behind it
 - `(loop NAME (PARAM ...) ITEM ...)`: a block NAME. PARAM is (X FIRST), a value of the state, or X, a name from outside that keeps its
   value but gets its place among the parameters here. The other names from outside that it uses follow behind these; constants are
   made again instead. `(NAME NEXT ...)` is the next round, also from inside a loop in it. A body that comes to its end leaves the loop.

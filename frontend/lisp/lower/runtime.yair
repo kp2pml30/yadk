@@ -1024,7 +1024,7 @@
 	(let t+1 (const 64 1))
 	(let t+2 (int_eq n t+1))
 	(branch t+2
-		((jump trim+1 (o n negative k rt)))
+		((jump trim+2 (o n negative k rt)))
 		((let m (int_sub n t+1))
 			(let t+21 (int_add m t+1))
 			(let t+22 (int_shl 3 t+21))
@@ -1033,9 +1033,9 @@
 			(let t+25 (int_eq t+23 t+24))
 			(branch t+25
 				((jump trim (o m negative k rt)))
-				((jump trim+1 (o n negative k rt)))))))
+				((jump trim+2 (o n negative k rt)))))))
 
-(block trim+1 ((o any) (n (bv 64)) (negative (bv 64)) (k any) (rt any))
+(block trim+2 ((o any) (n (bv 64)) (negative (bv 64)) (k any) (rt any))
 	(let t+1 (const 64 1))
 	(let t+3 (int_eq n t+1))
 	(branch t+3
@@ -1051,10 +1051,10 @@
 					(let t+19 (int_xor d t+18))
 					(let t+20 (int_shl 1 t+19))
 					(jump small (t+20 k rt)))
-				((jump trim+2 (o n negative k rt)))))
-		((jump trim+2 (o n negative k rt)))))
+				((jump trim+1 (o n negative k rt)))))
+		((jump trim+1 (o n negative k rt)))))
 
-(block trim+2 ((o any) (n (bv 64)) (negative (bv 64)) (k any) (rt any))
+(block trim+1 ((o any) (n (bv 64)) (negative (bv 64)) (k any) (rt any))
 	(let t+4 (const 64 0))
 	(let t+5 (int_shl 4 n))
 	(let t+6 (const 64 2147483648))
@@ -1122,46 +1122,46 @@
 						((let t+15 (int_ltu v t+8))
 							(branch t+15
 								((let t+35 (const 64 1))
-									(jump big+1 (t+35 i a b v w k rt)))
+									(jump big+4 (t+35 i a b v w k rt)))
 								((let t+36 (int_lshr 4 v))
 									(let t+37 (int_trunc 27 t+36))
 									(let t+38 (int_zext 64 t+37))
-									(jump big+1 (t+38 i a b v w k rt)))))))))))
+									(jump big+4 (t+38 i a b v w k rt)))))))))))
 
-(block big+1 ((t+16 (bv 64)) (i (bv 64)) (a any) (b any) (v (bv 64)) (w (bv 64)) (k any) (rt any))
+(block big+4 ((t+16 (bv 64)) (i (bv 64)) (a any) (b any) (v (bv 64)) (w (bv 64)) (k any) (rt any))
 	(let t+8 (const 64 2147483648))
 	(let t+17 (int_ltu v t+8))
 	(branch t+17
 		((let t+31 (int_lshr 30 v))
-			(jump big+2 (t+31 i a b w k rt t+16)))
+			(jump big+3 (t+31 i a b w k rt t+16)))
 		((let t+32 (int_lshr 3 v))
 			(let t+33 (int_trunc 1 t+32))
 			(let t+34 (int_zext 64 t+33))
-			(jump big+2 (t+34 i a b w k rt t+16)))))
+			(jump big+3 (t+34 i a b w k rt t+16)))))
 
-(block big+2 ((t+18 (bv 64)) (i (bv 64)) (a any) (b any) (w (bv 64)) (k any) (rt any) (t+16 (bv 64)))
+(block big+3 ((t+18 (bv 64)) (i (bv 64)) (a any) (b any) (w (bv 64)) (k any) (rt any) (t+16 (bv 64)))
 	(let t+8 (const 64 2147483648))
 	(let t+19 (int_ltu w t+8))
 	(branch t+19
 		((let t+27 (const 64 1))
-			(jump big+3 (t+27 i a b w k rt t+16 t+18)))
+			(jump big+2 (t+27 i a b w k rt t+16 t+18)))
 		((let t+28 (int_lshr 4 w))
 			(let t+29 (int_trunc 27 t+28))
 			(let t+30 (int_zext 64 t+29))
-			(jump big+3 (t+30 i a b w k rt t+16 t+18)))))
+			(jump big+2 (t+30 i a b w k rt t+16 t+18)))))
 
-(block big+3 ((t+20 (bv 64)) (i (bv 64)) (a any) (b any) (w (bv 64)) (k any) (rt any) (t+16 (bv 64)) (t+18 (bv 64)))
+(block big+2 ((t+20 (bv 64)) (i (bv 64)) (a any) (b any) (w (bv 64)) (k any) (rt any) (t+16 (bv 64)) (t+18 (bv 64)))
 	(let t+8 (const 64 2147483648))
 	(let t+21 (int_ltu w t+8))
 	(branch t+21
 		((let t+23 (int_lshr 30 w))
-			(jump big+4 (t+23 i a b k rt t+16 t+18 t+20)))
+			(jump big+1 (t+23 i a b k rt t+16 t+18 t+20)))
 		((let t+24 (int_lshr 3 w))
 			(let t+25 (int_trunc 1 t+24))
 			(let t+26 (int_zext 64 t+25))
-			(jump big+4 (t+26 i a b k rt t+16 t+18 t+20)))))
+			(jump big+1 (t+26 i a b k rt t+16 t+18 t+20)))))
 
-(block big+4 ((t+22 (bv 64)) (i (bv 64)) (a any) (b any) (k any) (rt any) (t+16 (bv 64)) (t+18 (bv 64)) (t+20 (bv 64)))
+(block big+1 ((t+22 (bv 64)) (i (bv 64)) (a any) (b any) (k any) (rt any) (t+16 (bv 64)) (t+18 (bv 64)) (t+20 (bv 64)))
 	(jump strings (i a t+16 t+18 b t+20 t+22 k rt)))
 
 (block first-digit ((o any) (i (bv 64)) (v (bv 64)) (b any) (w (bv 64)) (k any) (rt any))
@@ -1675,7 +1675,7 @@
 		((let t+74 (const 64 8))
 			(let t+75 (any-read-octets 64 b t+74))
 			(let t+76 (int_shlBy t+75 s))
-			(jump divided-by+1 (t+76 o i r p b m q s more places k rt)))
+			(jump divided-by+4 (t+76 o i r p b m q s more places k rt)))
 		((let t+77 (int_add last t+1))
 			(let t+78 (int_shl 3 t+77))
 			(let t+79 (any-read-octets 64 b t+78))
@@ -1688,9 +1688,9 @@
 			(let t+86 (int_or t+80 t+85))
 			(let t+87 (const 64 4294967295))
 			(let t+88 (int_and t+86 t+87))
-			(jump divided-by+1 (t+88 o i r p b m q s more places k rt)))))
+			(jump divided-by+4 (t+88 o i r p b m q s more places k rt)))))
 
-(block divided-by+1 ((t+4 (bv 64)) (o any) (i (bv 64)) (r any) (p (bv 64)) (b any) (m (bv 64)) (q (bv 64)) (s (bv 64)) (more (bv 64)) (places (bv 64)) (k any) (rt any))
+(block divided-by+4 ((t+4 (bv 64)) (o any) (i (bv 64)) (r any) (p (bv 64)) (b any) (m (bv 64)) (q (bv 64)) (s (bv 64)) (more (bv 64)) (places (bv 64)) (k any) (rt any))
 	(let t+1 (const 64 1))
 	(let t (int_add t+4 t+1))
 	(jump place (places o i r p b m q s more places k rt t)))
@@ -1749,7 +1749,7 @@
 	(let t+2 (const 64 0))
 	(let t+63 (int_eq h t+2))
 	(branch t+63
-		((jump divided-by+4 (o i r p b m q s more places k rt t at top d e)))
+		((jump divided-by+3 (o i r p b m q s more places k rt t at top d e)))
 		((let g (int_sub h t+1))
 			(let t+64 (int_add at g))
 			(let t+65 (int_add t+64 t+1))
@@ -1767,9 +1767,9 @@
 				((let t+73 (int_eq x y))
 					(branch t+73
 						((jump compare (g o i r p b m q s more places k rt t at top d e)))
-						((jump divided-by+4 (o i r p b m q s more places k rt t at top d e)))))))))
+						((jump divided-by+3 (o i r p b m q s more places k rt t at top d e)))))))))
 
-(block divided-by+4 ((o any) (i (bv 64)) (r any) (p (bv 64)) (b any) (m (bv 64)) (q (bv 64)) (s (bv 64)) (more (bv 64)) (places (bv 64)) (k any) (rt any) (t (bv 64)) (at (bv 64)) (top (bv 64)) (d (bv 64)) (e (bv 64)))
+(block divided-by+3 ((o any) (i (bv 64)) (r any) (p (bv 64)) (b any) (m (bv 64)) (q (bv 64)) (s (bv 64)) (more (bv 64)) (places (bv 64)) (k any) (rt any) (t (bv 64)) (at (bv 64)) (top (bv 64)) (d (bv 64)) (e (bv 64)))
 	(jump divided-by+2 (o i r p b m q s more places k rt t at top d e)))
 
 (block divided-by+2 ((o any) (i (bv 64)) (r any) (p (bv 64)) (b any) (m (bv 64)) (q (bv 64)) (s (bv 64)) (more (bv 64)) (places (bv 64)) (k any) (rt any) (t (bv 64)) (at (bv 64)) (top (bv 64)) (d (bv 64)) (e (bv 64)))
@@ -1777,10 +1777,10 @@
 	(let t+2 (const 64 0))
 	(let t+28 (int_eq e t+2))
 	(branch t+28
-		((jump divided-by+3 (t+1 o i r p b m q s more places k rt t at top d)))
-		((jump divided-by+3 (e o i r p b m q s more places k rt t at top d)))))
+		((jump divided-by+1 (t+1 o i r p b m q s more places k rt t at top d)))
+		((jump divided-by+1 (e o i r p b m q s more places k rt t at top d)))))
 
-(block divided-by+3 ((t+29 (bv 64)) (o any) (i (bv 64)) (r any) (p (bv 64)) (b any) (m (bv 64)) (q (bv 64)) (s (bv 64)) (more (bv 64)) (places (bv 64)) (k any) (rt any) (t (bv 64)) (at (bv 64)) (top (bv 64)) (d (bv 64)))
+(block divided-by+1 ((t+29 (bv 64)) (o any) (i (bv 64)) (r any) (p (bv 64)) (b any) (m (bv 64)) (q (bv 64)) (s (bv 64)) (more (bv 64)) (places (bv 64)) (k any) (rt any) (t (bv 64)) (at (bv 64)) (top (bv 64)) (d (bv 64)))
 	(let t+2 (const 64 0))
 	(jump off (t+2 t+2 o i r p b m q s more places k rt t at top d t+29)))
 
