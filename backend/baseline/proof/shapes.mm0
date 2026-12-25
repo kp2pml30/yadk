@@ -1,5 +1,5 @@
 import "shows.mm0";
-import "turns.mm0";
+import "stack.mm0";
 --| Between 2 items: the registers and places are `Sr`, with the widths `D`, and the comparison `Hw` waits
 def blr_state (J V M A B C O S G I Q H Sr D W Z F Rg Hw Ls: class): wff = $ (bls_core J V M A B C O S G I Q H (sx_arg1 Sr) D I sx_Nil Ls sx_Nil /\
   bls_more W M A B C O Z F Rg (sx_arg2 Sr) Hw) /\ (abl_regsOk Sr /\ natv (list_len (sx_arg2 Sr)) = Tb0 (Tb0 (Tb1 u1))) $;
@@ -7,6 +7,9 @@ def blr_state (J V M A B C O S G I Q H Sr D W Z F Rg Hw Ls: class): wff = $ (bls
 def blr_all (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K: class): wff =
   $ blr_state J V M A B C O S G I Q H Sr D W Z F Rg Hw Ls /\ (blt_owed V Vf Ls Ad K I /\
     ((pNat Nb /\ ~ paLT B (pAdd (pAdd A blc_size_arena) (pMul u8 Nb))) /\ blt_table M A Nb V Ls Ad K)) $;
+theorem blr_allHeld (J V Vf M N A B C O S Sx G I Q H Sr D W Z F Rg Hw Ls Ad Nb K: class) (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $)
+  (hZ: $ xSet Z $): $ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K /\ (blm_far Sx (blr_held A S) /\ blm_same Sx M N) ->
+    blr_all J V Vf N A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K $;
 --| While `Hw` waits the state is the one before it: `Sr`, `D` and `I`, with the room `Q` and `Rg` and the steps `N`. As if it were done, which `flush` takes `Kw`
 --| steps and 2 changes for, that is the state `Sn`, `Dn` and `In` with `Qn`, `Rn` and `Nn`. All that is said of the code is said of the 2nd state
 def blr_due (V Ls Kw Hw Sr D I Q Rg N Sn Dn In Qn Rn Nn: class) (.x .f .r: set): wff =
@@ -37,14 +40,18 @@ theorem blr_forget (J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Kw Fi E 
   (hA: $ xSet A $) (hB: $ xSet B $) (hC: $ xSet C $) (hO: $ xSet O $) (hG: $ xSet G $) (hZ: $ xSet Z $)
   (hV: $ xSet V $) (hK: $ xSet K $) (hS: $ xSet Sr $) (hD: $ xSet D $) (hI: $ xSet I $) (hQ: $ xSet Q $) (hR: $ xSet Rg $) (hN: $ xSet N $):
   $ blr_row J V Vf M A B C O S G I Q H Sr D W Z F Rg Ls Ad Nb K Kw Fi E X Sr D I Q Rg u1 mz bln_sink_forget P L R N b $;
---| The items to come are `Is`, from the top of the stack and the next record on. They lie where no row of rank 0 writes
-def blr_coming (M A B C S Zs Is: class) (.p .q .t: set): wff = $ E. p E. q E. t (((mem_raw_loadRel M (pAdd A blf_top) u8 p /\ mem_raw_loadRel M (pAdd A blf_next) u8 q) /\
-  (mem_raw_loadRel M (pAdd A blf_stop) u8 Zs /\ blm_far (blt_writes A B C S) t)) /\ blt_comes M t (pAdd A blf_stack) Zs p q Is) $;
-theorem blr_comingKeep (M N A B C O S Zs Is: class): $ bls_order A B C O S /\ blm_same (blt_writes A B C S) M N -> blr_coming M A B C S Zs Is -> blr_coming N A B C S Zs Is $;
+--| The item at work of a higher rank is at `current`, and has no words in front: the others are where no push writes. There is room for all that its row pushes
+def blr_high (M A S Fi E X: class) (.l .s: set): wff = $ mem_raw_loadRel M (pAdd A blf_item) u8 (pAdd A blf_current) /\
+  (blt_head M (blm_span (pAdd A blf_current) (pAdd A blf_records)) (pAdd A blf_current) Fi E /\ ((E = mz /\ X = mz) \/ E. l E. s (
+    (mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_list) u8 l /\ mem_raw_loadRel M (pAdd (pAdd A blf_current) blf_work_shift) u8 s) /\
+    blt_words M (blr_apart A (pAdd A blf_stack) S) (pAdd A blf_current) mz l s E X))) $;
+def blr_deepest: class = $ Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))))) $;
+def blr_roomy (M A: class) (.p: set): wff = $ A. p (mem_raw_loadRel M (pAdd A blf_top) u8 p -> ~ paLT (pAdd A blf_blocks) (pAdd p blr_deepest)) $;
 --| All that may change while the branches before `Z` are open: their own words, from `B` to `Z`, stay
 def blr_inner (A B S Z: class): class = $ blm_and (blm_span (pAdd A blf_stop) B) (blm_span Z (pAdd A S)) $;
 def blr_between (B C Z: class): wff = $ pNat Z /\ (~ paLT Z B /\ ~ paLT C Z) $;
 theorem blr_innerWrites (A B C O S Z: class): $ bls_order A B C O S /\ blr_between B C Z -> blm_less (blt_writes A B C S) (blr_inner A B S Z) $;
+theorem blr_pushesInner (A B C O S Z: class): $ bls_order A B C O S -> blm_less (blr_pushes A) (blr_inner A B S Z) $;
 theorem blr_innerMore (A B C O S Z X: class): $ (bls_order A B C O S /\ (blr_between B C Z /\ blr_between B C X)) /\ ~ paLT X Z -> blm_less (blr_inner A B S X) (blr_inner A B S Z) $;
 --| A word of an open branch, as `sink-arm` reads it
 theorem blr_branchStays (M N A B C O S Z Q X: class) {x: set} (hQ: $ xSet Q $): $ ((bls_order A B C O S /\ blr_between B C Z) /\ (pNat Q /\ (~ paLT Q B /\ ~ paLT Z (pAdd Q u8)))) /\
@@ -53,28 +60,33 @@ theorem blr_branchStays (M N A B C O S Z Q X: class) {x: set} (hQ: $ xSet Q $): 
 def blr_kept (A B S Z Eh Y M N: class): wff = $ blm_same (blr_inner A B S Z) M N /\ pr Y (pr M N) e. Eh $;
 --| What is proved of each row of a higher rank: it writes no octet, but makes `Js` of the items to come, `Is` and the one at work, and `Yn` of `Y`. `Ev` has the
 --| pairs of a memory and the names of the higher rank in it, and `Lo` those of a memory and the blocks that were read
-def blr_lift (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Ev Eh Lo Fi E X Is Y Js Yn Rn Kt Kc Bl P L R N: class) (b: set) (.m .u: set): wff =
-  $ (((blm_ready P L M A N /\ blr_item M A B C S Fi E X) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
-      ((blr_coming M A B C S Zs Is /\ pr M Y e. Ev) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\
+def blr_lift (J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K Zs Dp Ev Eh Lo Fi E X Is Y Js Yn Rn Kt Kc Bl P L R N: class) (b: set) (.m .u: set): wff =
+  $ (((blm_ready P L M A N /\ (blr_high M A S Fi E X /\ blr_roomy M A)) /\ blr_all J V Vf M A B C O S G I Q H Sr D W Z F Rg Hw Ls Ad Nb K) /\
+      ((blr_coming M A S Zs Dp Is /\ pr M Y e. Ev) /\ (Rg = pAdd Kc Rn /\ pNat Rn))) /\
     A. m (((blr_all J V Vf m A B C O S G I Q H Sr D W Z F Rn Hw Ls Ad Nb K /\ blr_kept A B S Z Eh Y M m) /\
-        ((blr_coming m A B C S Zs Js /\ pr m Yn e. Ev) /\ A. u (pr M u e. Lo -> pr m u e. Lo))) ->
+        ((blr_coming m A S Zs Dp Js /\ pr m Yn e. Ev) /\ A. u (pr M u e. Lo -> pr m u e. Lo))) ->
       blp_ok P L R bln_next m (sxd_from1 (cgr_w A mz)) b N) -> blp_ok P L R Bl M (sxd_from1 (cgr_w A mz)) b (pAdd Kt N) $;
---| There is room for what the items `Is` cost: `C` has the most that each takes
-def blr_pays (C Is Q: class) (.n: set): wff = $ E. n (blt_sum C Is n /\ ~ paLT Q n) $;
---| Between 2 items of a body: also the items to come `Is`, that a body is open, the names `Y` and the blocks `Un` that were read, and room for all of `Js`
-def blr_body (M A B C S Zs Ev Lo Co Cc Is Js Y Un Q Rg: class): wff = $ (blr_coming M A B C S Zs Is /\ (mem_raw_loadRel M (pAdd A blf_body) u8 u1 /\
-  (pr M Y e. Ev /\ pr M Un e. Lo))) /\ (blr_pays Co Js Q /\ blr_pays Cc Js Rg) $;
+--| There is room for what the items `Is` cost, and for `K` more: `C` has the most that each takes
+def blr_pays (C K Is Q: class) (.n: set): wff = $ E. n (blt_sum C Is n /\ ~ paLT Q (pAdd n K)) $;
+--| Between 2 items of a body: also the items to come `Is`, that a body is open, the names `Y` and the blocks `Un` that were read, and room for all of `Js`,
+--| for octets, changes and, behind the open branches up to `Z`, branches: at each item the loop checks that there is room for the largest one
+def blr_body (M A C S Z Zs Dp Ev Lo Co Cc Cb Is Js Y Un Q Rg: class) (.r: set): wff = $ (blr_coming M A S Zs Dp Is /\ (mem_raw_loadRel M (pAdd A blf_body) u8 u1 /\
+  (pr M Y e. Ev /\ pr M Un e. Lo))) /\ ((blr_pays Co blc_most_octets Js Q /\ blr_pays Cc blc_most_changes Js Rg) /\ E. r (pAdd Z r = C /\ blr_pays Cb mz Js r)) $;
+--| The item `Fi`, which is now at work, was at the top of the stack or a record: where `Dp` lets it be
+def blr_placed (M A Dp Fi: class) (.p: set): wff = $ A. p (mem_raw_loadRel M (pAdd A blf_top) u8 p -> pr p Fi e. Dp) $;
 --| The end of a body: all that is known where its last item goes to `ended`, at `Ij`, with the items `Js` to come and the blocks `Un` read. It began in `M` with `Y`
-def blr_ends (J Vf M A B C O S G Ij H W Z F Ls Ad Nb Zs Ev Eh Lo Co Cc Y Js Un P L R N: class) (b: set) (.m .v .k .s .d .q .g .y: set): wff =
+def blr_ends (J Vf M A B C O S G Ij H W Z F Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Y Js Un P L R N: class) (b: set) (.m .v .k .s .d .q .g .y: set): wff =
   $ A. m A. v A. k A. s A. d A. q A. g A. y (((blr_all J v Vf m A B C O S G Ij q H s d W Z F g mz Ls Ad Nb k /\ blr_kept A B S Z Eh Y M m) /\
-      blr_body m A B C S Zs Ev Lo Co Cc Js Js y Un q g) ->
+      blr_body m A C S Z Zs Dp Ev Lo Co Cc Cb Js Js y Un q g) ->
       blp_ok P L R bln_ended m (sxd_from1 (cgr_w A mz)) b N) $;
 --| What is proved by induction of each body, by `blt_shows ... (blt_is mz Sr D Y (pr (blt_with Fi E X) Is) I (pr t Xb) Js Ij)`: from `go` with its first item at
---| work to `ended`, its arms and the blocks at their ends included. `Ct` has the steps of each item, `Na` is their sum for all items to come and `Nc` that for `Js`
-def blr_runs (J Vf A B C O S G H W Z F Ls Ad Nb Kw Zs Ev Eh Lo Co Cc Ct Sr D Y Fi E X Is I Xb Js Ij Na Nc P L R N: class) (b: set)
+--| work to `ended`, its arms and the blocks at their ends included. `Ct` has the steps of each item, `Na` is their sum for all items to come and `Nc` that for `Js`.
+--| The ELF has less than `blc_most` octets at its end
+def blr_work (M A B C S Fi E X: class): wff = $ (blt_isLow Fi /\ blr_item M A B C S Fi E X) \/ (~ blt_isLow Fi /\ blr_high M A S Fi E X) $;
+def blr_runs (J Vf A B C O S G H W Z F Ls Ad Nb Kw Zs Dp Ev Eh Lo Co Cc Cb Ct Sr D Y Fi E X Is I Xb Js Ij Na Nc P L R N: class) (b: set)
     (.m .v .k .h .s .d .i .q .g .n .o .r .u: set): wff =
-  $ A. m A. v A. k A. h A. s A. d A. i A. q A. g A. n A. o A. r A. u (((((blm_ready P L m A N /\ blr_item m A B C S Fi E X) /\
-      (blr_between B C Z /\ (blt_sum Ct (pr (blt_with Fi E X) Is) Na /\ blt_sum Ct Js Nc))) /\
+  $ A. m A. v A. k A. h A. s A. d A. i A. q A. g A. n A. o A. r A. u (((((blm_ready P L m A N /\ (blr_work m A B C S Fi E X /\ blr_placed m A Dp Fi)) /\
+      ((blr_between B C Z /\ (~ paLT Ij I /\ paLT Ij blc_most)) /\ (blt_sum Ct (pr (blt_with Fi E X) Is) Na /\ blt_sum Ct Js Nc))) /\
       ((blr_all J v Vf m A B C O S G i q H s d W Z F g h Ls Ad Nb k /\ blr_due Vf Ls Kw h s d i q g n Sr D I o r (pAdd Na N)) /\
-        blr_body m A B C S Zs Ev Lo Co Cc Is (pr (blt_with Fi E X) Is) Y u o r)) /\
-      blr_ends J Vf m A B C O S G Ij H W Z F Ls Ad Nb Zs Ev Eh Lo Co Cc Y Js (blm_and u Xb) P L R (pAdd Nc N) b) -> blp_ok P L R bln_go m (sxd_from1 (cgr_w A mz)) b n) $;
+        blr_body m A C S Z Zs Dp Ev Lo Co Cc Cb Is (pr (blt_with Fi E X) Is) Y u o r)) /\
+      blr_ends J Vf m A B C O S G Ij H W Z F Ls Ad Nb Zs Dp Ev Eh Lo Co Cc Cb Y Js (blm_and u Xb) P L R (pAdd Nc N) b) -> blp_ok P L R bln_go m (sxd_from1 (cgr_w A mz)) b n) $;
