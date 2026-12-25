@@ -1,11 +1,11 @@
 import "talk.mm0";
-import "onlinux.mm0";
+import "hosts.mm0";
 import "carry.mm0";
 import "tells.mm0";
---| Where the dialect may give up, Linux has the exit with 2 after any octets on stderr
-theorem lz_mayQuit (M: class) (s: set): $ lz_mayStop M s -> lz_canQuit (lz_callStep lz_linuxCalls M) s $;
+--| Where the dialect may give up, the platform has the exit with 2 after any octets on stderr
+theorem lz_mayQuit (E0 M: class) (s: set): $ lz_hasEnds E0 /\ lz_mayStop M s -> lz_canQuit (lz_callStep E0 M) s $;
 --| The block `say-text` with the value `v` of the object `x`: the line of the text in `v`, or that of a wrong argument, then the exit
-theorem lz_sayText (I P Y C L W G: class) {s v x z h m: set}:
-  $ (((lz_hasRuntime P /\ lz_hasLinux P) /\ lz_linked Y C L) /\ lz_tellsText W s v) /\
+theorem lz_sayText (I P Y C L W G E0 V0: class) {s v x z h m: set}:
+  $ (((lz_hasRuntime P /\ lz_hosts E0 V0 P) /\ lz_linked Y C L) /\ lz_tellsText W s v) /\
       ((lz_world lz_linuxBuffer Y C L h m z /\ lz_rep Y C h x v) /\ (skv_is G u1 (pr yo_any x) /\ skv_is G u2 (pr yo_any z))) ->
-    lz_goes lz_linuxBuffer I (lz_callStep lz_linuxCalls W) P Y C L h m G lzb_55 s $;
+    lz_goes lz_linuxBuffer I (lz_callStep E0 W) P Y C L h m G lzb_55 s $;

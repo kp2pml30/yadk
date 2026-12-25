@@ -1,6 +1,6 @@
 import "runner.mm0";
 import "writer.mm0";
 import "returns.mm0";
---| What `return` asks of the block `run`, on Linux
-theorem lz_linuxRuns (I P Y C L A W: class): $ (lz_hasRuntime P /\ lz_hasLinux P) /\ lz_linked Y C L ->
-  lz_runTurns lz_linuxBuffer I (lz_callStep lz_linuxCalls (ll_step A lp_operations W)) P Y C L $;
+--| What `return` asks of the block `run`
+theorem lz_hostRuns (I P Y C L A W E0 V0: class): $ (lz_hasRuntime P /\ lz_hosts E0 V0 P) /\ lz_linked Y C L ->
+  lz_runTurns lz_linuxBuffer I (lz_callStep E0 (ll_step A lp_operations W)) P Y C L $;

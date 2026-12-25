@@ -5,22 +5,22 @@
 		(core mm1)
 		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(frontend sx baseline proof tac)
-		(only (frontend sx baseline proof exec) ANY BV64 enter look)
+		(only (frontend sx baseline proof exec) ANY BV64 enter look run-jump set-of-types)
 		(only (frontend lisp lower proof makes) body-of)
-		(only (frontend lisp lower proof answers) run-to)
+		(only (frontend lisp lower proof taken) GET-SET)
 		(only (frontend lisp lower proof failed) NIL pair-set symbol-set)
 		(only (frontend lisp lower proof lets) const equal equal64 below shr trunc branch after then else-of args looks lit here-at)
 		(prefix (only (frontend lisp lower proof taken) F) frontend/lisp/lower/proof/taken:)
 		(prefix (only (frontend lisp lower proof octet) F) frontend/lisp/lower/proof/octet:)
 		(prefix (only (frontend lisp lower proof acts) F) frontend/lisp/lower/proof/acts:)
-		(prefix (only (frontend lisp lower proof onlinux) F) frontend/lisp/lower/proof/onlinux:))
+		(prefix (only (frontend lisp lower proof hosts) F) frontend/lisp/lower/proof/hosts:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/lower/proof/reads"))
 		(import-unit F frontend/lisp/lower/proof/taken:F)
 		(import-unit F frontend/lisp/lower/proof/octet:F)
 		(import-unit F frontend/lisp/lower/proof/acts:F)
-		(import-unit F frontend/lisp/lower/proof/onlinux:F)
+		(import-unit F frontend/lisp/lower/proof/hosts:F)
 		(define V 'xSetS)
 
 		# -- The operation has a row for a positive integer only
@@ -85,9 +85,9 @@
 		# -- `read`
 
 		(define MACHINE "(ll_step A lp_operations W)")
-		(define CALLS (str "(lz_callStep lz_linuxCalls " MACHINE ")"))
-		(define given
-			(str "((lz_ready lz_linuxBuffer I " CALLS " P Y C L " MACHINE " /\\ (lz_linked Y C L /\\ lz_hasLinux P)) /\\ (lz_running s v c /\\ v = la_op ln_read (lm_one u))) /\\ "
+		(define CALLS (str "(lz_callStep E0 " MACHINE ")"))
+		(define (given platform)
+			(str "((lz_ready lz_linuxBuffer I " CALLS " P Y C L " MACHINE " /\\ (lz_linked Y C L /\\ " platform ")) /\\ (lz_running s v c /\\ v = la_op ln_read (lm_one u))) /\\ "
 				"(((lz_world lz_linuxBuffer Y C L H M z /\\ lz_cont Y C H k c) /\\ (lz_rep Y C H x u /\\ lz_word H x w)) /\\ "
 				"((skv_is G u1 (pr (yb_bv u40) w) /\\ skv_is G u2 (pr yo_any k)) /\\ skv_is G (Tb1 u1) (pr yo_any z))) -> "
 				"lz_goes lz_linuxBuffer I " CALLS " P Y C L H M G lzb_44 s"))
@@ -126,7 +126,7 @@
 		# the jump K to `get`, with a number that SET proves a set, SIZE that it is one from 1 on, FITS that `get` may ask for it
 		(define (get k d env size set fits)
 			(let* ((any (cons ANY `(La1i ,V))) (vals (list (cons BV64 `(La1i ,set)) any any)) (here (enter vals)))
-				(run-to 45 (map num (args k)) (looks env d (args k)) vals (snd (links d))
+				(run-jump 45 (zip (λ (x p) (list x p #false)) (args k) (looks env d (args k))) (args k) vals (set-of-types (map car vals)) GET-SET (fst (snd (links d)))
 					(all-of '(g) `(Lsyl (lz_get ,set)
 						(iand (iand
 								(iand (iand ,(ready d) ,(links d))
@@ -148,7 +148,7 @@
 														(if (= small 1)
 															(get (then k) d env `(iand ,(nat-q d) ,(some d)) V `(Lsyl lzLessFits (iand ,(nat-q d) ,(at d 6))))
 															(get (else-of k) d env `(La1i (iani ,(bkM-nat 65536) ,(bkM-lt 0 65536))) (num 65536) `(Lsyl lzMoreFits (iand ,(nat-q d) ,(at d 6)))))))))))))))))))
-		(theorem F lzRead ((I P Y C L H M G A W class) (s v c z k x u w set) (bound g q r l n b e t y n1 y1 a set)) given
+		(theorem F lzRead ((I P Y C L H M G A W E0 class) (s v c z k x u w f set) (bound g q r l n b e t y n1 y1 a set)) (given "lz_isGet f E0 P")
 			`(!! iald g (skr_sets ,(uses '(r q) `(Lsyl (!! lz_cutSome q r) (iand ,(nat-w 1) (La1i (iani ,(bkM-nat 2) ,(bkM-lt 0 2)))))
 				((trunc 64 nat-w nat-r (λ (d) (snd (cut d))) rem) (body-of 44) 2 env0 (λ (env)
 					((const 1 0) (after 1 (body-of 44)) 2 env (λ (env)
@@ -159,5 +159,9 @@
 										((const 64 (expt 2 29)) k d env (λ (env)
 											(cases below (after 1 k) d env nat-q (lit (expt 2 29)) (λ (k d env low)
 												(ends k d env (list even none low))))))))))))))))))))))
-		(theorem F pub lz_readGoes ((I P Y C L H M G A W class) (s v c z k x u w set)) given (named 'lzRead))
+		(theorem F lzReadHost ((I P Y C L H M G A W E0 V0 class) (s v c z k x u w set) (bound f g q r l n b e t y n1 y1 a set)) (given "lz_hosts E0 V0 P")
+			(uses '(f) `(Lsyl (!! lzCanGetE f) (Lsyl lz_hostGet ,(pth 'anl 'anl 'anr 'anr)))
+				`(Lsyl (!! lzRead g q r l n b e t y n1 y1 a)
+					(iand (iand (iand ,(pth (up 1) 'anl 'anl 'anl) (iand ,(pth (up 1) 'anl 'anl 'anr 'anl) anr)) ,(pth (up 1) 'anl 'anr)) ,(pth (up 1) 'anr)))))
+		(theorem F pub lz_readGoes ((I P Y C L H M G A W E0 V0 class) (s v c z k x u w set)) (given "lz_hosts E0 V0 P") (named 'lzReadHost))
 ))

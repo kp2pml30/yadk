@@ -1,0 +1,19 @@
+import "../../../sx/baseline/proof/sys.mm0";
+import "../../../../backend/object/proof/counts.mm0";
+--| The calls of WASIp1 as ops: there is an outcome, since a host may refuse any, and each outcome is one of the relation
+theorem lz_fdReadSome (P H M G F A N Y U C: class) {v i q e r: set}:
+  $ (xSet H /\ xSet M) /\ (((skv_is G F (pr (yb_bv u40) Y) /\ skv_is G A (pr (yb_bv u40) U)) /\ skv_is G N (pr (yb_bv u40) C)) /\
+      ((yb_bits u20 Y /\ pNat U) /\ (yb_bits u20 C /\ mem_raw_writable M U C))) ->
+    E. v E. i E. q E. e yo_op P (wasip1_read F A N) H M G v i q e $;
+theorem lz_fdReadOnly (P H M G F A N Y U C: class) {v i q e r: set}:
+  $ ((xSet H /\ xSet M) /\ (((skv_is G F (pr (yb_bv u40) Y) /\ skv_is G A (pr (yb_bv u40) U)) /\ skv_is G N (pr (yb_bv u40) C)) /\
+      ((yb_bits u20 Y /\ pNat U) /\ (yb_bits u20 C /\ mem_raw_writable M U C)))) /\ yo_op P (wasip1_read F A N) H M G v i q e ->
+    E. r ((v = pr (yb_bv u40) r /\ i = H) /\ wasip1_readRel M Y U C r q e) $;
+theorem lz_fdWriteSome (P H M G F A N Y U C: class) {v i q e r: set}:
+  $ (xSet H /\ xSet M) /\ (((skv_is G F (pr (yb_bv u40) Y) /\ skv_is G A (pr (yb_bv u40) U)) /\ skv_is G N (pr (yb_bv u40) C)) /\
+      ((yb_bits u20 Y /\ pNat U) /\ (yb_bits u20 C /\ mem_raw_readable M U C))) ->
+    E. v E. i E. q E. e yo_op P (wasip1_write F A N) H M G v i q e $;
+theorem lz_fdWriteOnly (P H M G F A N Y U C: class) {v i q e r: set}:
+  $ ((xSet H /\ xSet M) /\ (((skv_is G F (pr (yb_bv u40) Y) /\ skv_is G A (pr (yb_bv u40) U)) /\ skv_is G N (pr (yb_bv u40) C)) /\
+      ((yb_bits u20 Y /\ pNat U) /\ (yb_bits u20 C /\ mem_raw_readable M U C)))) /\ yo_op P (wasip1_write F A N) H M G v i q e ->
+    E. r ((v = pr (yb_bv u40) r /\ i = H) /\ (wasip1_writeRel M Y U C r e /\ q = M)) $;
