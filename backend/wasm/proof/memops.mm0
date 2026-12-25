@@ -1,0 +1,9 @@
+import "octets.mm0";
+import "counts.mm0";
+--| A load and a store of the bottom, whose memory is within that of the module. The code behind a store is right for each memory
+--| that has the octets of the new one of the bottom
+theorem bwd_opLoad (M F X B K L R A D H Z P W G Y C: class) {v n e: set}: $ bwd_mem B G /\ (sx_isNat Y /\ sx_isNat C) -> bwd_opOk M F X B K L R A D H (sx_bLoad Y C) Z P W G $;
+def bwd_onAny (M F X K L R N: class) (.b: set): wff = $ A. b (bwd_mem b N -> bwd_does M F X b K mz L R) $;
+theorem bwd_opStore (M F X B K L R A D H Z P W G V N E Y C U: class): $ (bwd_mem B G /\ (sx_isNat Y /\ (sx_isNat C /\ sx_isNat U))) /\
+  ((bwd_locals L H /\ ab_fits_op (sx_bStore Y C U) Z D = sx_True) /\ (yb_op P W (sxd_op (sx_bStore Y C U)) H G V N E /\ bwd_onAny M F X K L R N)) ->
+  bwd_does M F X B (bw_op A (sx_bStore Y C U) K) mz L R $;
