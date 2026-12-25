@@ -2,17 +2,20 @@ import "asks.mm0";
 import "one-buffer.mm0";
 --| fd_read, for `J` = 0, or fd_write, for 1, of the bottom in memory `M`: the result is `R`, the memory `N` and the event `E`
 def bwd_ioRel (J M U P C R N E: class): wff = $ J = mz /\ wasip1_readRel M U P C R N E \/ J = u1 /\ (wasip1_writeRel M U P C R E /\ N = M) $;
---| What makes them defined, and what they do in a run with an event that tells `S` of the transfer
+--| What makes them defined, and what they do in a run where the event `L` tells `S` of the transfer
 def bwd_ioAsked (M U P C: class): wff = $ (yb_bits u20 U /\ yb_bits u20 C) /\ mem_raw_readable M P C $;
-def bwd_ioMoved (J M U P C S N E: class) (.w: set): wff = $ J = mz /\ E. w ((bytes_seq w C /\ N = seq_write M P w C) /\ wp1_event mz U w C S E) \/
-  J = u1 /\ (wp1_event u1 U (bytes_slice M P C) C S E /\ N = M) $;
+def bwd_ioMoved (J M U P C S N L: class) (.w: set): wff = $ J = mz /\ E. w ((bytes_seq w C /\ N = seq_write M P w C) /\ wp1_event mz U w C S L) \/
+  J = u1 /\ (wp1_event u1 U (bytes_slice M P C) C S L /\ N = M) $;
 theorem bwd_ioAsks (J M U P C R N E: class): $ bwd_ioRel J M U P C R N E -> bwd_ioAsked M U P C $;
-theorem bwd_ioRefused (J M U P C R: class): $ ((J = mz \/ J = u1) /\ bwd_ioAsked M U P C) /\ wasip1_error R -> bwd_ioRel J M U P C R M mz $;
-theorem bwd_ioTold (J M U P C R N E: class) {s: set}: $ (bwd_ioAsked M U P C /\ bwd_ioMoved J M U P C s N E) /\ wasip1_reply C s R -> bwd_ioRel J M U P C R N E $;
+theorem bwd_ioRefused (J M U P C R E: class) {y: set}:
+  $ ((J = mz \/ J = u1) /\ bwd_ioAsked M U P C) /\ (wasip1_error R y /\ E = w32_refusedEvent J U y) -> bwd_ioRel J M U P C R M E $;
+theorem bwd_ioTold (J M U P C R N E: class) {s l: set}:
+  $ (bwd_ioAsked M U P C /\ bwd_ioMoved J M U P C s N l) /\ wasip1_reply s l R E -> bwd_ioRel J M U P C R N E $;
+theorem bwd_ioCounts (J M U P C N: class) (v e: set): $ bwd_ioAsked M U P C /\ bwd_ioMoved J M U P C v N e -> bwd_ioRel J M U P C v N e $;
 --| The host's answer in the module's memory `k`, where `h` is the low half of the address: nothing was moved, or all is as at the bottom
 --| but for the count at address 8
-theorem bwd_ioHeard (j k m z p c h d e x: set) {s b n: set}:
+theorem bwd_ioHeard (j k m z p c h d e x: set) {s l b n: set}:
   $ ((((bwd_mem k m /\ pNat p) /\ bwd_ioAsked m z p c) /\ ((paRem p u100000000 h /\ wp1_word k mz h) /\ wp1_word k u4 c)) /\ (j = mz \/ j = u1)) /\
       wp1_io j z k mz u1 u8 mz d e x ->
-    (d = k /\ e = mz) /\ wo_noCount w32_hostAbort x \/ E. s E. b E. n ((bwd_mem b n /\ bwd_ioMoved j m z p c s n e) /\
-      (wp1_success b u8 c s d x \/ d = b /\ wo_noCount (w32_hostContinue u2) x)) $;
+    d = k /\ wo_refused j z e x \/ E. s E. l E. b E. n ((bwd_mem b n /\ bwd_ioMoved j m z p c s n l) /\
+      (wp1_success b u8 c s d x /\ e = l \/ d = b /\ wo_failed l e x)) $;
