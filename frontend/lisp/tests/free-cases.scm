@@ -3,7 +3,7 @@
 # that never ends, `<ab` what was read. INPUT is what the reads give
 (define-library (frontend lisp tests free-cases)
 	(import (owl toplevel))
-	(export cases)
+	(export cases rewrites)
 	(begin
 		(define a '(typed 'op '(write #u8(65))))
 		(define b '(typed 'op '(write #u8(66))))
@@ -13,6 +13,26 @@
 		(define (then m n) (list 'typed ''bind (list 'cons m (list 'lambda '(_) n))))
 		# A if E gives true, else B
 		(define (test e) (list 'if e a b))
+
+		# (NAME `right` or `wrong` (BEFORE AFTER) ...): rewrites of an optimizer, with all choices of parts that give a value, fail or
+		# never end. A wrong one has to show in some of its programs
+		(define (bind xs e as) (cons (list 'lambda xs e) as))
+		(define (each l f) (foldr append '() (map f l)))
+		(define values '(0 (car 5) (loop)))
+		(define acts (list b '(car 5) '(loop)))
+		(define tests '(#t #f (null? (car 5)) (loop)))
+		(define (looped p) (map (λ (e) (list 'letrec '((loop (lambda () (loop)))) e)) p))
+		(define rewrites
+			(list
+				(ilist 'dropped 'right (each values (λ (v) (map (λ (e) (looped (list (bind '(u) e (list v)) e))) acts))))
+				(ilist 'moved 'right
+					(each values (λ (v) (each tests (λ (t) (each acts (λ (c) (map (λ (e) (looped (list (bind '(u) (list 'if t e c) (list v)) (list 'if t (bind '(u) e (list v)) c))))
+						(list a (test '(= u 0)))))))))))
+				(ilist 'exchanged 'right
+					(each values (λ (v) (each values (λ (w) (map (λ (e) (looped (list (bind '(u w) e (list v w)) (bind '(w u) e (list w v)))))
+						(list a (test '(= u 0)) (test '(= w 0)) (test '(= u w)))))))))
+				(ilist 'forced 'right (map (λ (v) (looped (list (bind '(u) a (list v)) (bind '(u) (list 'begin 'u a) (list v))))) values))
+				(ilist 'speculated 'wrong (each tests (λ (t) (map (λ (c) (looped (list (list 'if t c a) (bind '(u) (list 'if t 'u a) (list c))))) acts))))))
 
 		(define cases
 			(list

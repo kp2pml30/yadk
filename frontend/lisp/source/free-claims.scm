@@ -33,6 +33,23 @@
 				~ run_ub (lf_wellStep lp_table lp_operations) s ->
 				A. j (j ec. lf_limited lp_table lp_operations p -> lf_follows h j \/ io_chain h io_adds j) /\
 				A. e A. k (h = pr e k -> ~ run_endless (lf_along lp_table lp_operations k) x))"))
+		(def F lf_from ((P O E G K class) (dummy s set)) class #"traces {s | s = lm_ev E G K} (lf_step P O)")
+		(def F lf_mayBecome ((P O E F class) (dummy g k h set)) wff #"A. g A. k A. h (h ec. lf_from P O F g k -> h ec. lf_from P O E g k)")
+		(def F lf_let ((X A B class)) class #"lm_call (lm_arg (lm_lam (lm_qArg X lm_qEnd) B) (lm_arg A lm_end))")
+		(def F lf_let2 ((X Y A C B class)) class #"lm_call (lm_arg (lm_lam (lm_qArg X (lm_qArg Y lm_qEnd)) B) (lm_arg A (lm_arg C lm_end)))")
+		(def F lf_withoutRule ((X class) (dummy i y a b c q r z set)) class
+			(flat #"relationClass i y (E. a E. b E. c (
+				E. z (y = lm_var z /\ ~ z = X) \/ (y = lm_const a \/ y = lm_end) \/ E. q (b es. i /\ y = lm_lam q b) \/
+				E. r ((A. z A. q A. c (pr z (pr q c) e. r -> c es. i) /\ b es. i) /\ y = lm_rec r b) \/ (a es. i /\ y = lm_call a) \/
+				((a es. i /\ b es. i) /\ ((y = lm_arg a b \/ y = lm_seq a b) \/ (c es. i /\ y = lm_if a b c)))))"))
+		(def F lf_without ((X E class)) wff #"sx_ind (lf_withoutRule X) E")
+		(def F lf_dropsUnused ((P O class) (dummy x a b set)) wff #"A. x A. a A. b (lf_without x b -> lf_mayBecome P O (lf_let x a b) b)")
+		(def F lf_movesIntoArm ((P O class) (dummy x a t b c set)) wff
+			(flat #"A. x A. a A. t A. b A. c (lf_without x t /\ lf_without x c ->
+				lf_mayBecome P O (lf_let x a (lm_if t b c)) (lm_if t (lf_let x a b) c))"))
+		(def F lf_exchanges ((P O class) (dummy x y a c b set)) wff
+			(flat #"A. x A. y A. a A. c A. b (~ x = y ->
+				lf_mayBecome P O (lf_let2 x y a c b) (lf_let2 y x c a b))"))
 		(def F lf_mayFail((P O S class) (dummy x y t set)) wff
 			#"E. x E. y E. t (((x = pr S mz /\ y = pr t mz) /\ io_chain x (run_step (lf_step P O)) y) /\ lf_fails P O t)")
 		(def F lf_errorsReplace ((P O class) (dummy e g k h m n x y set)) wff

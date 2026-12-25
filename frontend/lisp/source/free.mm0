@@ -1,6 +1,7 @@
 import "primitives.mm0";
 --| The meaning of a ya-lisp program with a free strategy: the machine of machine.mm0, which may also pass an argument unevaluated.
 --| What it may do is a class of runs, and the runs of machine.mm0, eager from left to right, are some of them.
+--| Suspensions are only here, to say which rewrites of a program are right: what a compiler makes evaluates its arguments
 --| The order of arguments and interleaving need no rule: pure code has no event, so all that can be seen of the arguments of a call
 --| is that 1 of them fails or doesn't end, whatever became of the others, and passing the others unevaluated gives just that
 --| A suspension: the expression `E` in the environment `G`. It is where a value may be, and no value of the language: each other value

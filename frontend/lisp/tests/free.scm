@@ -275,5 +275,14 @@
 			(if (= i random-count)
 				(debug-print (str random-count " random programs, " good " with a good eager run, " cut " with more than " random-limit " states"))
 				(lets ((good cut (at-random i good cut))) (loop (+ i 1) good cut))))
+		# a rewrite is allowed if what it gives has no end that is not one of what it takes
+		(define (ends-now e) (shown (ends-of (compiled (list '() e)) '(() . ()) 'free limit)))
+		(define (allowed? p) (let ((l (ends-now (car p)))) (all (λ (x) (and (not (equal? x "?")) (mem equal? l x))) (ends-now (cadr p)))))
+		(for-each
+			(λ (r)
+				(let ((bad (remove allowed? (cddr r))))
+					(debug-print (str "the rewrite " (car r) ": " (length (cddr r)) " programs, " (length bad) " not allowed"))
+					(if (not (eq? (null? bad) (eq? (cadr r) 'right))) (error "free: the rewrite:" (cons (car r) (map written bad))))))
+			rewrites)
 		(debug-print "free: OK")
 		0))
