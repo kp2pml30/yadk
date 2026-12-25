@@ -11,12 +11,14 @@
 		(only (backend amd64-baseline proof tac) by-op)
 		(only (backend amd64-baseline proof silent) call inversion)
 		(prefix (only (backend wasm proof memops) F) backend/wasm/proof/memops:)
+		(prefix (only (backend wasm proof wideops) F) backend/wasm/proof/wideops:)
 		(prefix (only (backend amd64-baseline proof dos) F) backend/amd64-baseline/proof/dos:)
 		(prefix (only (backend amd64-baseline proof oplets) F) backend/amd64-baseline/proof/oplets:))
 	(export F)
 	(begin
 		(define F (unit "backend/wasm/proof/ops"))
 		(import-unit F backend/wasm/proof/memops:F)
+		(import-unit F backend/wasm/proof/wideops:F)
 		(import-unit F backend/amd64-baseline/proof/dos:F)
 		(import-unit F backend/amd64-baseline/proof/oplets:F)
 
@@ -64,9 +66,10 @@
 					((equal? name "Addr") (has '(d e t) last (code-type 'xSetS) any
 						`(mpbird (Lsyl xBits (iand ,same (Lsyl bwd_wordIs (iand (Lsyl ws_natSet (Lsyl natvNat ,(old types))) ,(pth 'anr 'anl 'anr))))) ,(old `(Lsyl bwd_addrBits (iand ,types (Lsyl anl anr)))))))
 					((member name '("Eq" "Ltu")) (has '(d e t u) head (bv-type (lia-nat 1)) any (ranged `(Lsyl bwd_boolBits ,(pth 'anr 'anr 'anr)))))
+					((equal? name "Lts") (has '(d e t u) head (bv-type (lia-nat 1)) any (ranged `(Lsyl bwd_boolBits ,(pth 'anr 'anr 'anr 'anr)))))
 					((equal? name "Zext") (has '(d e) head natv-type any first))
-					((equal? name "Trunc") (has '(d e t) head natv-type any first))
-					((member name '("Shl" "Lshr")) (has '(d e t) head bv-set any first))
+					((member name '("Trunc" "Sext")) (has '(d e t) head natv-type any first))
+					((member name '("Shl" "Lshr" "Ashr")) (has '(d e t) head bv-set any first))
 					((equal? name "Word") (has '(d e) last (bv-type 'bwd_nat40) any (local types (code-type 'xSetS) head)))
 					((equal? name "Code") (has '(d) (pth 'anr 'anr 'anr) (code-type 'bwd_typesSet) any (local `(Lsyl anr ,types) (bv-type 'bwd_nat40) head)))
 					((equal? name "Load") (has '(d e) last `(Lsyl (!! abpD_prSetS t u c) (iand (La1i ,zero-set) (Lsyl abpD_natSet (sylc pMulNat (La1i ,(lia-nat 8)) (Lsyl natvNat (Lsyl anr ,(old types)))))))
