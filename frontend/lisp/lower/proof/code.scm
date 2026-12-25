@@ -78,7 +78,8 @@
 (((oBv 64) oAny oAny) (oLet 4 (oB (bConst 64 536870912)) (oLet 5 (oB (bLtu 1 4)) (oBranch 5 (oJump 1 ()) (oLet 6 (oB (bConst 64
   1610612736)) (oLet 7 (oB (bLtu 1 6)) (oBranch 7 (oLet 8 (oB (bTrunc 30 1)) (oLet 9 (oB (bZext 64 8)) (oLet 10 (oB (bShl 64 1 9)) (oJump
   24 (10 2 3))))) (oJump 1 ()))))))))
-(((oBv 1) oAny oAny) (oBranch 1 (oLet 4 (oB (bConst 64 21)) (oJump 24 (4 2 3))) (oLet 4 (oB (bConst 64 13)) (oJump 24 (4 2 3)))))
+(((oBv 1) oAny oAny) (oBranch 1 (oLet 4 (oB (bConst 64 8)) (oLet 5 (oGet 3 4) (oJump 26 (5 2 3)))) (oLet 4 (oB (bConst 64 9)) (oLet 5
+  (oGet 3 4) (oJump 26 (5 2 3))))))
 (((oBv 64) oAny oAny) (oLet 4 (oB (bConst 64 0)) (oLet 5 (oB (bConst 64 8)) (oNew 4 5 25 (1 2 3) 1 ()))))
 ((oAny (oBv 64) oAny oAny) (oLet 5 (oB (bConst 64 0)) (oDo (oStore 8 1 5 2) (oJump 26 (1 3 4)))))
 ((oAny oAny oAny) (oLet 4 (oB (bConst 64 0)) (oLet 5 (oGet 2 4) (oLet 6 (oCast (oAny oAny oAny) 5) (oJumpInd 6 (2 3 1))))))

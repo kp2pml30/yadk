@@ -170,9 +170,9 @@ def lzb_22: class = $ yb_let u4 (yb_const u40 u20000000) (yb_let (Tb1 u2) (yb_lt
   (yb_branch (Tb1 (Tb1 u1)) (yb_let u8 (yb_trunc (Tb0 (Tb1 (Tb1 (Tb1 u1)))) u1) (yb_let (Tb1 u4) (yb_zext u40 u8) (yb_let (Tb0 (Tb1 u2))
   (yb_shl u1 (Tb1 u4)) (yb_jump (Tb0 (Tb0 (Tb0 (Tb1 u1)))) (sxd_from1 (sxd_cons (Tb0 (Tb1 u2)) (sxd_cons u2 (sxd_cons (Tb1 u1) mz))))))))
   (yb_jump u1 (sxd_from1 mz))))))) $;
-def lzb_23: class = $ yb_branch u1 (yb_let u4 (yb_const u40 (Tb1 (Tb0 (Tb1 u2)))) (yb_jump (Tb0 (Tb0 (Tb0 (Tb1 u1)))) (sxd_from1 (sxd_cons
-  u4 (sxd_cons u2 (sxd_cons (Tb1 u1) mz)))))) (yb_let u4 (yb_const u40 (Tb1 (Tb0 (Tb1 u1)))) (yb_jump (Tb0 (Tb0 (Tb0 (Tb1 u1))))
-  (sxd_from1 (sxd_cons u4 (sxd_cons u2 (sxd_cons (Tb1 u1) mz)))))) $;
+def lzb_23: class = $ yb_branch u1 (yb_let u4 (yb_const u40 u8) (yb_let (Tb1 u2) (yo_readSlot (Tb1 u1) u4) (yb_jump (Tb0 (Tb1 (Tb0 (Tb1
+  u1)))) (sxd_from1 (sxd_cons (Tb1 u2) (sxd_cons u2 (sxd_cons (Tb1 u1) mz))))))) (yb_let u4 (yb_const u40 (Tb1 u4)) (yb_let (Tb1 u2)
+  (yo_readSlot (Tb1 u1) u4) (yb_jump (Tb0 (Tb1 (Tb0 (Tb1 u1)))) (sxd_from1 (sxd_cons (Tb1 u2) (sxd_cons u2 (sxd_cons (Tb1 u1) mz))))))) $;
 def lzb_24: class = $ yb_let u4 (yb_const u40 mz) (yb_let (Tb1 u2) (yb_const u40 u8) (yo_new u4 (Tb1 u2) (Tb1 (Tb0 (Tb0 (Tb1 u1))))
   (sxd_from1 (sxd_from1 (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz))))) u1 (sxd_from1 mz))) $;
 def lzb_25: class = $ yb_let (Tb1 u2) (yb_const u40 mz) (yb_do (yo_writeOctets u8 u1 (Tb1 u2) u2) (yb_jump (Tb0 (Tb1 (Tb0 (Tb1 u1))))
