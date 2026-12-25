@@ -82,6 +82,16 @@ pinned() {
 	done <"$dir/pinned"
 }
 
+# write_key TASK BEFORE DIR: elab/corpus/TASK.key after a passing run, if the inputs and tools are those of BEFORE, its key when the
+# run began, and its pins on disk what the run made: DIR/expect and DIR/pinned
+write_key() {
+	local pins=elab/corpus/$1 now=$3/key part=elab/corpus/.$1.key.$$
+	python3 -I -B "$elab_dir/corpus/keys.py" "$lisp" key "$1" >"$now" || return
+	cmp -s <(grep -v '^pins ' "$2") <(grep -v '^pins ' "$now") || { echo "$1: no key: other inputs or tools than when the run began" >&2; return 1; }
+	cmp -s "$3/expect" "$pins.expect" && cmp -s "$3/pinned" "$pins.sha256" || { echo "$1: no key: other pins than the run made" >&2; return 1; }
+	cp "$now" "$part" && mv -T "$part" "$pins.key"
+}
+
 # same_again BASE COMMAND...: the run COMMAND, which takes --out, writes BASE.$out_format again
 same_again() {
 	local base=$1
