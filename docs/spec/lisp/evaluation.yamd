@@ -45,7 +45,8 @@ allowed runs. This set is there only to say which optimizations are right. The f
 			needs no store. An implementation may keep the result
 		#item
 			Evaluation never goes under a #code{#lambda} before the closure is called, nor into an arm of #code{#if}
-			before the test has chosen it
+			before the test has chosen it: no run fails or does not end by such an evaluation.
+			Where that is proved nobody can tell, so #code{(lambda () (+ 1 2))} may become #code{(lambda () 3)}
 
 #section{What Forces}
 	These, and nothing else, promise that a value is brought to its head form
@@ -79,24 +80,32 @@ allowed runs. This set is there only to say which optimizations are right. The f
 		#item: A program cannot catch an error of pure code, as today (#ref{L2.6}); what takes the place of an early exit is a result (#ref{LM6})
 		#item
 			A compiler may replace an expression that provably is an error by an error: #code{(foo (bar x) (car 5))} by
-			#code{(error MESSAGE)}, whatever #code{foo} and #code{(bar x)} do. #emph{Proposed} reading: the rule is about
+			#code{(error MESSAGE)}, whatever #code{foo} and #code{(bar x)} do, with any #code{MESSAGE}, as the text is
+			free (#ref{LE3.3}). The rule is about
 			the expression, not the program, so the events of the history before the place where it is forced stay
 
 #section{The Eager Run}
 	#list(indexed: #t)
 		#item
 			The #def("lisp-eager-run"){eager run} of a program is the run in which every argument and every operand of
-			a maker is evaluated before the call, from left to right
+			a maker is evaluated before the call, from left to right. Its #code{equal?} compares part by part, without
+			the answer at once of #ref{LQ2.3}. 2 eager runs of 1 program differ
+			only by the answers of the platform, the text of an error and giving up
 		#item
-			Theorem, to be proved once for the language: if the eager run of a program ends without an error and has
-			the history #code{h}, then every allowed run has the history #code{h}, or a start of #code{h} followed by
-			giving up for lack of memory
+			Theorem, to be proved once for the language: if the eager run of a program ends without an error of pure
+			code and has the history #code{h}, then every allowed run to which the platform gives the same answers has
+			the history #code{h}, or a start of #code{h} followed by giving up for lack of memory, and none goes on
+			forever. #code{(fail MESSAGE)} is no error of pure code, though a history shows both alike: the theorem
+			holds for a program that ends by it
 		#item
 			So a proof about a program is done against the eager run alone, as today, and holds for every
 			implementation
 		#item
-			The theorem says nothing of a program whose eager run fails or does not end: another allowed run may fail
-			with another text, end well, or not end
+			The same for a program that fails later or never ends, as a server: a history that the eager run has produced
+			in finitely many steps, without an error of pure code, is produced by every allowed run in finitely many
+			steps, or that run gives up for lack of memory. How many steps is not promised. Once the eager run has
+			failed or goes on forever without an event, nothing is said of what comes next: another allowed run may
+			fail with another text, end well, or not end
 		#item
 			It is not needed while the only compiler is eager from left to right: its programs refine the eager run, which is allowed.
 			It is needed the day a compiler deviates; the language is kept such that it is true (#ref{LED1},
@@ -107,7 +116,9 @@ allowed runs. This set is there only to say which optimizations are right. The f
 		#item: At any moment a run may give up for lack of memory, an event of its own. Nothing yet forbids an implementation that always does
 		#item
 			How much memory a run needs is not a property of the program: an optimizer may keep a value longer, or not make it
-			at all. A statement that a program fits in so much memory names its compiler
+			at all. A statement that a program fits in so much memory names its compiler.
+			The same holds for time, beyond that it is finite (#ref{LE4.4}). An optimizer that puts an expression in 2
+			places keeps the meaning, whatever the work costs then
 		#item: Calls in tail position do not grow the stack
 
 #index-sections(#f)
@@ -120,10 +131,9 @@ allowed runs. This set is there only to say which optimizations are right. The f
 			#code{(call/cc (lambda (k) (let ((x (k 1))) 2)))} is 1 eagerly and 2 lazily, so #ref{LE4.2} would be false.
 			A function that can fail returns a result (#ref{LM6})
 		#item
-			#code{debug-print}. Decided: it returns its last argument, after evaluating it; there is no way to run an
-			action from pure code. Not decided: its output to stderr is an event of the model of Linux, and pure code
-			has none. Either the meaning allows a debug event at any moment, or a verified build compiles it to the
-			identity
+			Closed on 2026-12-25: the language has no #code{debug-print}. Its output is an event, and pure code has none:
+			with it #ref{LE4.2} would be false for #code{((lambda (x) (print "A")) (debug-print "x" 1))}, which prints
+			#code{x} eagerly and need not lazily
 		#item
 			What the meaning says of a suspension that is evaluated twice by a primitive with a free answer. There is
 			none left once #doc-ref("lisp/equality") holds: no primitive sees an allocation, and a runner refuses a
