@@ -68,13 +68,13 @@
 								(iand (Lsyl bwd_notBelow (iand (Lsyl natvNat (Lsyl ,(pth 'anl 'anl) ,small)) (La1i bwd_hangArgs))) bwd_hangHas))
 							(La1i (iani (ax_mp bwd_noArgs anl) (mEqTr (ax_mp bwd_noArgs anr) (Teqcom bwd_hangArgs)))))))))
 				`(!! bwd_putD d (Lsyl bwd_entersSet ,enters) (mpbird (Lsyl bwd_entersD anr) (Lsyl ,enters anl)))))
-		(theorem F bwd_tableSet ((M F class)) "bwv_small M F -> ws_isSet (bwd_table F)"
+		(theorem F bwd_smallTable ((M F class)) "bwv_small M F -> ws_isSet (bwd_table F)"
 			`(Lsyl ws_seqSet (Lsyl bwd_tableSeq (Lsyl seq_nat (Lsyl bwd_funcsVec ,(pth 'anl 'anr))))))
 		(define hangs (λ (l r) (string-append "(bwd_run F k " hang-code " mz " l " " r ")")))
 		(theorem F bwd_hangOn ((M F class) (a k l r set)) (string-append #"bwv_small M F /\ a = " (hangs "l" "r")
 				" -> bwd_on a (w32_returnCall u4) mz (w32_store k (bwd_table F) mz) mz l r w32_afterRequest")
 			`(iand anr (iand
-				(iand (iand (La1i ,(pS N4 N2 N4)) (La1i bwd_vecNil)) (iand (Lsyl bwd_storeSet (iand (La1i ,V) (iand (Lsyl bwd_tableSet anl) (La1i ,Z)))) (La1i ,Z)))
+				(iand (iand (La1i ,(pS N4 N2 N4)) (La1i bwd_vecNil)) (iand (Lsyl bwd_storeSet (iand (La1i ,V) (iand (Lsyl bwd_smallTable anl) (La1i ,Z)))) (La1i ,Z)))
 				(iand (iand (La1i ,V) (La1i ,V)) (La1i ,(pS N2 Z))))))
 		(define after (hangs "d" "(bytes_one (w32_funcLabel mz))"))
 		(theorem F bwd_afterC ((F class) (k d l r set)) (string-append #"l = d /\ r = bytes_one (w32_funcLabel mz) -> " (hangs "l" "r") " = " after) (proof (by congr)))
@@ -103,7 +103,7 @@
 			(string-append #"(bwd_ofImage M P F /\ (" bottom #" /\ bytes_seq k (w32_len k))) /\ (paLT w " few #" /\ a = w32_pending (w32_importId u2 wp1_module wp1_exit) (w32_sig (bytes_one u20) mz) (bytes_one (w32_val u20 w)) mz (w32_store k (bwd_table F) mz) r) -> bwd_stepOk M P F a b")
 			(lets ((state `(mEqTrd (Lsyl ,(pth 'anr 'anr) anl) (Lsyl bwd_tableC (opsSym anr)))) (low (pth 'anr 'anl)) (atb (pth 'anl 'anr 'anl))
 					(is `(sylc bwd_exitSteps (Lsyl (iand ,state (Lsyl ,low anl)) anl) (Lsyl bwd_stepsE anr))))
-				`(!! opsUse d (Lsyl bwd_tableSet (Lsyl bwd_imageSmall ,(pth 'anl 'anl))) (iand
+				`(!! opsUse d (Lsyl bwd_smallTable (Lsyl bwd_imageSmall ,(pth 'anl 'anl))) (iand
 					(Lsyl (!! bwd_notStuck v z ,(pS (w32ex-nset 60) V)) (iand (La1i ,Z)
 						(Lsyl bwd_exitStep (iand ,state (Lsyl (iand ,(pth 'anl 'anr 'anr) (Lsyl bwd_fewBits (iand (Lsyl (!! bwd_fewNat v z) ,low) ,low))) anl)))))
 					(!! iald e (!! iald t (exp (orld (orrd (!! xPut z ,Z (iand
