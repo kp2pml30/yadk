@@ -107,12 +107,12 @@
 			(let ((room `(mt (mpi
 				(mpbir (word_ltCongL ,(lia-add 3 4096)) ,(hi-lt 4099 18446744073709551616)) (ordTrans word_mod64Nat))
 					(ordIrrefl word_mod64Nat))))
-				`(iani (iani (iani hi_three64 ,room) (orl hij_count))
+				`(iani (iani (iani hi_three64 ,room) hij_count)
 					(orr (iani mEqId mEqId)))))
 		(theorem F hij_success () #"wp1_success hi_before u10 (Tb1 u1) (Tb1 u1) hi_after (wp1_return mz)"
 			`(iani (iani (iani (iani hij_count ,(hi-bits 3)) hi_countFits) mEqId) mEqId))
-		(theorem F hij_eventEq ((W N R class))
-			#"W = hi_text /\ N = (Tb1 u1) /\ R = (Tb1 u1) -> (wp1_event u1 u1 W N R hi_write <-> wp1_event u1 u1 hi_text (Tb1 u1) (Tb1 u1) hi_write)"
+		(theorem F hij_eventEq ((W N R L class))
+			#"W = hi_text /\ N = (Tb1 u1) /\ R = (Tb1 u1) /\ L = hi_write -> (wp1_event u1 u1 W N R L <-> wp1_event u1 u1 hi_text (Tb1 u1) (Tb1 u1) hi_write)"
 			(proof (by congr)))
 		(theorem F hij_joinEq ((W N C class))
 			#"W = hi_text /\ N = (Tb1 u1) /\ C = hi_before -> (wp1_join u1 hi_before mz u1 W N C <-> wp1_join u1 hi_before mz u1 hi_text (Tb1 u1) hi_before)"
@@ -121,11 +121,11 @@
 			#"C = hi_before /\ N = (Tb1 u1) /\ R = (Tb1 u1) -> (wp1_success C u10 N R hi_after (wp1_return mz) <-> wp1_success hi_before u10 (Tb1 u1) (Tb1 u1) hi_after (wp1_return mz))"
 			(proof (by congr)))
 		(theorem F pub hi_transfer () #"wp1_transfer u1 u1 hi_before mz u1 u10 hi_after hi_write (wp1_return mz)"
-			(let ((w (w32ex-at 4 1)) (n (w32ex-at 4 2)) (r (w32ex-at 4 3)) (c (w32ex-at 4 4)))
+			(let ((w (w32ex-at 5 1)) (n (w32ex-at 5 2)) (r (w32ex-at 5 3)) (c (w32ex-at 5 4)))
 				(with-dummies (aux1)
-					(closed `((w ,text) (n ,three) (r ,three) (c ,before))
-						`(iand (mpbird (Lsyl hij_eventEq ,(w32ex-ands w n r)) (La1i hij_event))
+					(closed `((w ,text) (n ,three) (r ,three) (c ,before) (l ,(w32ex-pairs one one text three)))
+						`(iand (mpbird (Lsyl hij_eventEq ,(w32ex-ands w n r 'anr)) (La1i hij_event))
 							(orld (iand
 								(orld (mpbird (Lsyl hij_joinEq ,(w32ex-ands w n c)) (La1i hi_join)))
-								(orld (mpbird (Lsyl hij_successEq ,(w32ex-ands c n r)) (La1i hij_success))))))))))
+								(orld (iand (mpbird (Lsyl hij_successEq ,(w32ex-ands c n r)) (La1i hij_success)) (opsSym anr))))))))))
 	))

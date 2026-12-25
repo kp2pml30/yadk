@@ -87,15 +87,13 @@
 					(count `(iand (mpbird (Lsyl bNatCong anr) (La1i ,(lia-nat (if eof? 0 1))))
 						(mpbird (noteqd (bitrd (Lsyl word_ltCongL ,n) (Lsyl ordLtCongR anr)))
 							(La1i (,(if eof? 'ordZeroLeast 'ordIrrefl) ,(lia-nat 1)))))))
-				`(orr @ ax_mp tru ,(w32ex-puts `((f ,(if read? z one)) (n ,one) (b ,(if eof? z echo-byte)) (r ,(if eof? z one)))
+				`(hi_transferIO @ ax_mp tru ,(w32ex-puts `((f ,(if read? z one)) (n ,one) (b ,(if eof? z echo-byte)) (r ,(if eof? z one)))
 					(w32ex-ands
 						(w32ex-transport 'xBits (if read? 'hi_zero64 'hi_one64) (w32ex-refl 'u40) f)
 						(w32ex-transport 'xBits 'hi_one64 (w32ex-refl 'u40) n)
-						(if read?
-							`(orld @ iand (opsSym ,(w32ex-pairEq zero f n r b))
-								(orld @ iand ,count ,(w32ex-transport 'w32ex_bytesEq `(mpbir seq_bytes ,bytes) b r)))
-							`(orrd @ iand (iand (opsSym ,(w32ex-pairEq u f b r))
-								,(w32ex-transport 'w32ex_bytesEq `(mpbir seq_bytes ,bytes) b n)) (orld ,count))))))))
+						count
+						`(,(if read? 'orld 'orrd) (iand (opsSym ,(if read? (w32ex-pairEq zero f n r b) (w32ex-pairEq u f b r)))
+							,(w32ex-transport 'w32ex_bytesEq `(mpbir seq_bytes ,bytes) b (if read? r n)))))))))
 		(theorem F echo_readIO () #"w32_hostIO (linux_amd64_readEvent mz u1 u1 echo_byte)" (io-event #t #f))
 		(theorem F echo_eofIO () #"w32_hostIO (linux_amd64_readEvent mz u1 mz mz)" (io-event #t #t))
 		(theorem F echo_writeIO () #"w32_hostIO (linux_amd64_writeEvent u1 echo_byte u1)" (io-event #f #f))
