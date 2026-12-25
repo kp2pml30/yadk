@@ -1,0 +1,12 @@
+import "wasm.mm0";
+import "../../../backend/collector/proof/wasmroom.mm0";
+import "../../../backend/wasm/proof/export/image.mm0";
+import "../../../model/yair/bottom/low.mm0";
+--| Objects that a collector copies, then the backend for WASM
+def lcc_collectedWasm (.p .o .b: set): class = $ relationClass p o (sx_isList sxt_OBlock p /\ E. b (cg_program cgc_wasm p = sx_Some b /\ bw_image b = sx_Some o)) $;
+--| What `bwd_lowSound` says of the backend: it is correct for programs whose words of blocks are below 2^20
+def lcc_wasmLow (.b .o: set): wff = $ A. b A. o (sx_isList sxt_BBlock b /\ bw_image b = sx_Some o ->
+  refines (wasm_traces (sxd_bytes o)) (yb_lowTraces u100000 (sxd_prog b))) $;
+theorem lcc_collectedMakesWasm: $ lcc_wasmLow -> lcc_makesWasm lcc_collectedWasm $;
+--| The compiler with the collector is correct if its second pass and its backend are
+theorem lcc_collectedWasmBy (L: class): $ lcc_lowersWasip1 L -> lcc_wasmLow -> lm_wasmCorrect (lcc_compiler L lcc_collectedWasm) $;
