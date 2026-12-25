@@ -49,4 +49,5 @@ theorem blr_rankedQuiet (A B C O S Nb Lo: class):
 --| `Dp`: an item of rank 0 may be at each place of the stack, one of a higher rank only where there is room for all that its row pushes
 def blr_places (A: class) (.p .f: set): class = $ relationClass p f (blt_isLow f \/ ~ paLT (pAdd A blf_blocks) (pAdd p blr_deepest)) $;
 theorem blr_placesIs (A P F: class) (hP: $ xSet P $) (hF: $ xSet F $): $ pr P F e. blr_places A <-> (blt_isLow F \/ ~ paLT (pAdd A blf_blocks) (pAdd P blr_deepest)) $;
+theorem blr_lowBare (F: class): $ blt_isLow F -> ~ blt_lists F $;
 theorem blr_placesLow (A F: class) (hF: $ xSet F $): $ blt_isLow F -> blr_mayPush A (blr_places A) F $;

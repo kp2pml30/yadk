@@ -2,13 +2,13 @@
 (define-library (backend baseline proof known)
 	(import (owl toplevel)
 		(core file)
-		(only (model amd64 mem sem) bkM-nat)
+		(only (model amd64 mem sem) bkM-nat bkM-add)
 		(only (logic nat peano logic cong) congr-lemmas)
 		(only (frontend sx baseline proof blocks) number-text)
 		(only (frontend sx text terms) eqs)
 		(backend object proof tac)
 		(only (backend object proof simtac) congr)
-		(only (backend baseline proof walk) le)
+		(only (backend baseline proof walk) le add-theorem)
 		(only (backend baseline proof common) field offset)
 		(only (backend baseline proof items) wits)
 		(backend baseline proof regions)
@@ -261,6 +261,19 @@
 		(theorem F blr_placesD ((A P Q class) (x y set)) (str #"x = P /\ y = Q -> (" (places "x" "y") " <-> " (places "P" "Q") ")") (proof (by congr)))
 		(theorem F pub blr_placesIs ((A P F class) (hP "xSet P") (hF "xSet F")) (places "P" "F")
 			(named `(ax_mp tru ,(wits '((x hP) (y hF)) `(mpbid (Lsyl blr_placesD (iand ,(at 2 1) ,(at 2 2))) (La1i blr_placesAt))))))
+		# no op of rank 0 has a list
+		(define F (let ((up-by (offset "blc_up")) (code (λ (name) (offset (str "blc_" name)))))
+			(add-theorem F 'blr_highOp '((j set)) #"(j = blc_any_block \/ (j = blc_any_jump \/ (j = pAdd blc_up blc_op_jump_indirect \/ j = blc_op_new))) -> ~ paLT j blc_up"
+				(let ((case-of (λ (k is) `(mpbird (noteqd ,(congr 'congr_paLT is same)) (La1i ,(le up-by k))))))
+					`(eori ,(case-of (code "any-block") 'Lid) (eori ,(case-of (code "any-jump") 'Lid)
+						(eori ,(case-of (+ up-by (code "op-jump-indirect")) `(mEqTrd Lid (La1i ,(bkM-add up-by (code "op-jump-indirect"))))) ,(case-of (code "op-new") 'Lid))))))))
+		(theorem F blr_lowOut ((F class) (bound i r set)) #"blt_isLow F -> E. i E. r (F = pr i r /\ paLT i blc_up)" 'Lid)
+		(theorem F blr_listsOut ((F class) (bound j k set))
+			#"blt_lists F -> E. j E. k (F = pr j k /\ (j = blc_any_block \/ (j = blc_any_jump \/ (j = pAdd blc_up blc_op_jump_indirect \/ j = blc_op_new))))" 'Lid)
+		(theorem F pub blr_lowBare ((F class)) "blt_isLow F -> ~ blt_lists F"
+			(let ((same-op '(Lsyl anl (xInjD xSetS xSetS xSetS xSetS (mEqTrd (opsSym (Lsyl anl anlr)) (Lsyl anl anr))))))
+				(named `(inotda (Lmpd (Lsyl (!! blr_lowOut i r) anl) (!! opsElim i (!! opsElim r (exp (Lmpd (Lsyl (!! blr_listsOut j k) anlr) (!! opsElim j (!! opsElim k (exp
+					(sylc absurd (Lsyl blr_highOp (Lsyl anr anr)) (mpbid ,(congr 'congr_paLT same-op same) (Lsyl anr anlr)))))))))))))))
 		(theorem F pub blr_placesLow ((A F class) (hF "xSet F")) "blt_isLow F -> blr_mayPush A (blr_places A) F"
-			(named '(!! iald p (exp (Lsyl (bi2i (blr_placesIs xSetS hF)) (orld anl))))))
+			(named '(iand blr_lowBare (!! iald p (exp (Lsyl (bi2i (blr_placesIs xSetS hF)) (orld anl)))))))
 	))

@@ -56,7 +56,7 @@
 		(define F (add-public F 'blr_growsPut`((M A B C O S Zs Dp P T Is Js Oi Ni Ax Bx Cx Dx Vx class) (hT "xSet T") ,@item-sets (hJ "xSet Js"))
 			(str "(" before #") /\ blr_puts M T Oi Ni mz Ax Bx Cx Dx Vx -> blr_grows M A S Zs Dp P (pAdd T blc_size_work) Is (pr (blt_with " pushed " mz mz) Js)")
 			`(Lsyl (blr_growsPush hT ,F-set ,(num 0) ,(num 0) hJ) (iand ,ready
-				(iand ,placed (Lsyl (blr_putsWork hT hI hN hX hY hU hW hV) (iand ,(on 'anl 'anl) anr)))))))
+				(iand ,placed (Lsyl (blr_putsWork hT hI hN hX hY hU hW hV) (iand ,(on 'anl 'anl) (iand anr (Lsyl blr_mayBare ,(on 'anl 'anr 'anr))))))))))
 
 		# --An item with words: G of X0, X1 and X2, then those of X, each and U
 		(define front #"paLT j G /\ (((j = mz /\ w = X0) \/ (j = u1 /\ w = X1)) \/ (j = u2 /\ w = X2))")
