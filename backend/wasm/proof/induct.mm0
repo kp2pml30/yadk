@@ -1,0 +1,10 @@
+import "goals.mm0";
+import "lets.mm0";
+--| Every body is right, from the cases of the ops that call, of a branch and of the ends
+theorem bwd_everyBody (M P F: class) {a b c: set}
+  (hl: $ bwd_ofImage M P F /\ bwd_calls b -> bwd_bodyOk M P F c -> bwd_bodyOk M P F (sx_bLet a b c) $)
+  (hd: $ bwd_ofImage M P F /\ bwd_calls a -> bwd_bodyOk M P F (sx_bDo a b) $)
+  (hb: $ bwd_ofImage M P F -> bwd_bodyOk M P F b -> bwd_bodyOk M P F c -> bwd_bodyOk M P F (sx_bBranch a b c) $)
+  (hj: $ bwd_ofImage M P F -> bwd_bodyOk M P F (sx_bJump a b) $)
+  (hi: $ bwd_ofImage M P F -> bwd_bodyOk M P F (sx_bJumpInd a b) $)
+  (he: $ bwd_ofImage M P F -> bwd_bodyOk M P F (sx_bExit a) $): $ bwd_ofImage M P F -> bwd_bodiesOk M P F $;
