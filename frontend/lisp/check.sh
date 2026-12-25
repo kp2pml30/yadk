@@ -15,6 +15,7 @@ bash frontend/lisp/tests/expand.sh "$elab/bin/ya-elab"
 [[ ${1:-} == --quick ]] || bash frontend/lisp/tests/lower.sh "$elab/bin/ya-elab" 1 60
 bash frontend/lisp/tests/lower-wasm.sh "$elab/bin/ya-elab"
 bash frontend/lisp/tests/lispc.sh "$elab/bin/ya-elab"
+bash frontend/lisp/tests/bits.sh "$elab/bin/ya-elab"
 bash frontend/lisp/tests/core.sh "$elab/bin/ya-elab"
 bash frontend/lisp/tests/core-collector.sh "$elab/bin/ya-elab"
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
