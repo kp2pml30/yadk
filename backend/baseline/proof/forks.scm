@@ -44,8 +44,8 @@
 
 		# --The places of the names, and the log, which is behind the arena
 		(def F blk_name ((A N class)) class "pAdd (pAdd A blf_places) (pMul blc_size_place N)")
-		(def F blk_table ((A class)) class "blm_span (pAdd A blf_places) (pAdd A blf_known)")
-		(def F blk_isName ((N class)) wff #"pNat N /\ paLT N blc_names")
+		(def F blk_table ((A class)) class "blm_span (pAdd A blf_places) (pAdd A blc_size_arena)")
+		(def F blk_isName ((N class)) wff #"pNat N /\ paLT N u2000")
 		(def F blk_behind ((A C class)) wff #"(pNat A /\ pNat C) /\ ~ paLT C (pAdd A blc_size_arena)")
 		(def F blk_change ((M A C I class) (dummy n x y set)) wff #"E. n E. x E. y (blk_isName n /\ blu_entry M C I (blk_name A n) x y)")
 		(def F blk_log ((M A C K class) (dummy i set)) wff #"A. i ((pNat i /\ paLT i K) -> blk_change M A C i)")
@@ -55,11 +55,11 @@
 				"blu_had W c (pAdd j K) (blk_name A n) x y -> blu_had M c j (blk_name A n) x y)"))
 		(define F (congr-lemmas F '((blk_change 4 #t) (blk_undone 5 #t) (blu_had 6 #t) (bla_place 1 #f))))
 		(define places (field "places"))
-		(define known (field "known"))
-		(define names (offset "blc_names"))
 		(define arena (offset "blc_size_arena"))
+		(define known arena)
+		(define names 8192)
 		(define table-is `(iani (iani ,(bkM-nat places) ,(bkM-nat known)) (Teqtr (Taddeq2 ,(bkM-mul 16 names)) ,(bkM-add places (* 16 names)))))
-		(define arena-is `(iani (iani ,(bkM-nat known) ,(bkM-nat arena)) (ax_mp (iani (iani ,(bkM-nat arena) ,(bkM-nat known)) ,(bkM-lt known arena)) blm_leLt)))
+		(define arena-is `(iani (iani ,(bkM-nat known) ,(bkM-nat arena)) ,(le known arena)))
 
 		# --Numbers
 		(theorem F blk_nameIn1 ((A N F E Z class)) #"((pNat A /\ pNat N) /\ paLT N Z) /\ (((pNat F /\ pNat E) /\ pAdd F (pMul u10 Z) = E) /\ pNat Z) -> ~ paLT (pAdd (pAdd A F) (pMul u10 N)) (pAdd A F) /\ ~ paLT (pAdd A E) (pAdd (pAdd (pAdd A F) (pMul u10 N)) u10)"
@@ -97,7 +97,7 @@
 		(theorem F blk_free ((B X Y class)) #"~ paLT B Y \/ ~ paLT X (pAdd B u1) -> blm_free B (blm_span X Y)" apart-span)
 		(theorem F blk_logWord ((A C I O class)) #"blk_behind A C /\ (pNat I /\ pNat O) -> pNat (pAdd (blu_at C I) O) /\ blm_clear (pAdd (blu_at C I) O) (blk_table A)"
 			`(Lmpd (Lsyl blk_logUp (iand Lid (La1i ,arena-is))) (exp (iand anrl (Lsyl blk_clear (orld anrr))))))
-		(theorem F blk_inTable ((A N class)) #"pNat A /\ blk_isName N -> ~ paLT (blk_name A N) (pAdd A blf_places) /\ ~ paLT (pAdd A blf_known) (pAdd (blk_name A N) blc_size_place)"
+		(theorem F blk_inTable ((A N class)) #"pNat A /\ blk_isName N -> ~ paLT (blk_name A N) (pAdd A blf_places) /\ ~ paLT (pAdd A blc_size_arena) (pAdd (blk_name A N) blc_size_place)"
 			`(Lsyl blk_nameIn1 (iand (iand (iand anl anrl) anrr) (La1i (iani ,table-is ,(bkM-nat names))))))
 		(theorem F blk_less1 ((B Y W class)) #"(((pNat B /\ pNat Y) /\ pNat W) /\ ~ paLT Y W) /\ ~ paLT B Y -> ~ paLT B W" (proof (by lia :cert ((0 1) (1 1)))))
 		(theorem F blk_less2 ((B X V class)) #"(((pNat B /\ pNat X) /\ pNat V) /\ ~ paLT V X) /\ ~ paLT X (pAdd B u8) -> ~ paLT V (pAdd B u8)" (proof (by lia :cert ((1 1) (0 1)))))

@@ -42,7 +42,7 @@
 			(let* ((a (on 'anl 'anl 'anl 'anl 'anl)) (q `(Lsyl blk_nameNat (iand ,a ,(on 'anl 'anr 'anl)))) (in `(Lsyl blk_inTable (iand ,a anlr))))
 				`(Lsyl blh_clearBoth (iand
 					(Lsyl blk_clear (orld (Lsyl blh_below (iand (iand (iand ,a ,q) (La1i ,(less ends (field "places")))) (iand anrl ,(fst in))))))
-					(Lsyl blk_clear (orrd (Lsyl blh_under (iand (iand (iand (iand ,a ,q) (iand ,(on 'anl 'anl 'anl 'anl 'anr) ,(on 'anl 'anl 'anr))) (iand (La1i ,(less (field "known") arena)) anr))
+					(Lsyl blk_clear (orrd (Lsyl blh_under (iand (iand (iand (iand ,a ,q) (iand ,(on 'anl 'anl 'anl 'anl 'anr) ,(on 'anl 'anl 'anr))) (iand (La1i ,(less arena arena)) anr))
 						(iand ,(on 'anl 'anl 'anl 'anr) ,(snd in))))))))))
 
 		# --The change

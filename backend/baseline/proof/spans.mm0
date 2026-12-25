@@ -1,0 +1,28 @@
+import "marks.mm0";
+--| The octets from `X` to before `Y` are within a span of `T`; each span of `S` is, so that what changes `S` changes `T`
+def blm_under (X Y T: class) (.u .v: set): wff =
+  $ E. u E. v (pr u v e. T /\ (((pNat X /\ pNat Y) /\ (pNat u /\ pNat v)) /\ (~ paLT X u /\ ~ paLT v Y))) $;
+def blm_less (S T: class) (.x .y: set): wff = $ A. x A. y (pr x y e. S -> blm_under x y T) $;
+theorem blm_underAt (X Y V W T: class): $ pr V W e. T /\ (((pNat X /\ pNat Y) /\ (pNat V /\ pNat W)) /\ (~ paLT X V /\ ~ paLT W Y)) -> blm_under X Y T $;
+theorem blm_underSpan (X Y V W: class) (hV: $ xSet V $) (hW: $ xSet W $):
+  $ ((pNat X /\ pNat Y) /\ (pNat V /\ pNat W)) /\ (~ paLT X V /\ ~ paLT W Y) -> blm_under X Y (blm_span V W) $;
+theorem blm_underLeft (X Y S T: class): $ blm_under X Y S -> blm_under X Y (blm_and S T) $;
+theorem blm_underRight (X Y S T: class): $ blm_under X Y T -> blm_under X Y (blm_and S T) $;
+theorem blm_lessSpan (X Y T: class): $ blm_under X Y T -> blm_less (blm_span X Y) T $;
+theorem blm_lessAnd (S R T: class): $ blm_less S T /\ blm_less R T -> blm_less (blm_and S R) T $;
+theorem blm_clearLess (B S T: class): $ (pNat B /\ blm_clear B T) /\ blm_less S T -> blm_clear B S $;
+theorem blm_freeLess (B S T: class): $ (pNat B /\ blm_free B T) /\ blm_less S T -> blm_free B S $;
+theorem blm_sameLess (S T M N: class): $ blm_less S T /\ blm_same S M N -> blm_same T M N $;
+--| By the offsets from the base `A`: the span from `C` to `D` within that from `V` to `W`, and the word at `C` clear of a span
+theorem blm_underIn (A C D V W: class) (hC: $ pNat C $) (hD: $ pNat D $) (hV: $ pNat V $) (hW: $ pNat W $) (hL: $ ~ paLT C V $) (hR: $ ~ paLT W D $):
+  $ pNat A -> blm_under (pAdd A C) (pAdd A D) (blm_span (pAdd A V) (pAdd A W)) $;
+theorem blm_clearOver (A C V W: class) (hC: $ pNat C $) (hW: $ pNat W $) (hL: $ ~ paLT C W $): $ pNat A -> blm_clear (pAdd A C) (blm_span V (pAdd A W)) $;
+theorem blm_clearBelow (A C E V W: class) (hC: $ pNat C $) (hV: $ pNat V $) (hE: $ pAdd C u8 = E $) (hL: $ ~ paLT V E $):
+  $ pNat A -> blm_clear (pAdd A C) (blm_span (pAdd A V) W) $;
+--| No octet of `S` is one of `T`, so what changes only `S` keeps each word in `T`
+def blm_far (S T: class) (.x .y .v .w: set): wff =
+  $ A. x A. y A. v A. w (pr x y e. S /\ pr v w e. T -> ((pNat x /\ pNat y) /\ (pNat v /\ pNat w)) /\ (~ paLT v y \/ ~ paLT x w)) $;
+theorem blm_farSpan (X Y V W: class): $ ((pNat X /\ pNat Y) /\ (pNat V /\ pNat W)) /\ (~ paLT V Y \/ ~ paLT X W) -> blm_far (blm_span X Y) (blm_span V W) $;
+theorem blm_farAnd (S R T: class): $ blm_far S T /\ blm_far R T -> blm_far (blm_and S R) T $;
+theorem blm_farBoth (S T U: class): $ blm_far S T /\ blm_far S U -> blm_far S (blm_and T U) $;
+theorem blm_farClear (S T Q: class): $ blm_far S T /\ (pNat Q /\ blm_under Q (pAdd Q u8) T) -> blm_clear Q S $;

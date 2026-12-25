@@ -41,4 +41,7 @@
 					(('bBranch c a b) `(Cons ,(bf-plain 19 0 0 c 0 0) ,(list-append (bf-term a) (bf-term b))))
 					(('bJump l xs) `(Cons (rec 20 0 0 ,l 0 0 0 ,xs) Nil))
 					(('bJumpInd v xs) `(Cons (rec 21 0 0 ,v 0 0 0 ,xs) Nil))
-					(('bExit c) `(Cons ,(bf-plain 22 0 0 c 0 0) Nil)))))))
+					(('bExit c) `(Cons ,(bf-plain 22 0 0 c 0 0) Nil))))
+			# how many words they are
+			(define-fn (bf-words (rs (List Rec))) Nat
+				(match rs ('Nil 0) (('Cons r s) (match r (('rec _ _ _ _ _ _ _ l) (nat-add (nat-add 8 (list-len l)) (bf-words s))))))))))

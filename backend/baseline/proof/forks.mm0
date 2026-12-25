@@ -1,8 +1,8 @@
 import "undo.mm0";
---| The place of the name `N`, all places, and what a mark in the log is: it is behind the arena
+--| The place of the name `N`, all places, and what a mark in the log is: it is behind the arena. Behind the 4096 names of the sink are those of rank 1
 def blk_name (A N: class): class = $ pAdd (pAdd A blf_places) (pMul blc_size_place N) $;
-def blk_table (A: class): class = $ blm_span (pAdd A blf_places) (pAdd A blf_known) $;
-def blk_isName (N: class): wff = $ pNat N /\ paLT N blc_names $;
+def blk_table (A: class): class = $ blm_span (pAdd A blf_places) (pAdd A blc_size_arena) $;
+def blk_isName (N: class): wff = $ pNat N /\ paLT N u2000 $;
 def blk_behind (A C: class): wff = $ (pNat A /\ pNat C) /\ ~ paLT C (pAdd A blc_size_arena) $;
 --| Change `I` from the mark `C` on is of the place of a name, and so are the first `K`
 def blk_change (M A C I: class) (.n .x .y: set): wff = $ E. n E. x E. y (blk_isName n /\ blu_entry M C I (blk_name A n) x y) $;

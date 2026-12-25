@@ -27,8 +27,12 @@
 		(def F bls_is ((G X V P W class) (dummy g r set)) wff
 			(str #"E. g E. r ((((pNat g /\ pNat r) /\ paLT r u10000) /\ X = pAdd r (pMul u10000 g)) /\ "
 				#"((g = G /\ bls_kind r V P W) \/ (~ g = G /\ (P = sx_pCell /\ W = mz))))"))
+		# the names of the sink
+		(def F bls_isName ((N class)) wff #"pNat N /\ paLT N blc_names")
+		(theorem F bls_name1 ((N class)) #"pNat N /\ paLT N u1000 -> paLT N u2000" (proof (by lia :cert ((0 1)))))
+		(theorem F pub bls_isOwn ((N class)) "bls_isName N -> blk_isName N" '(iand anl bls_name1))
 		(def F bls_places ((M A G E D class) (dummy n x v w set)) wff
-			(str #"A. n ((sx_isNat n /\ blk_isName (natv n)) -> E. x E. v E. w (bla_words M (blk_name A (natv n)) x v /\ "
+			(str #"A. n ((sx_isNat n /\ bls_isName (natv n)) -> E. x E. v E. w (bla_words M (blk_name A (natv n)) x v /\ "
 				#"(bls_is G x v (bl_place E n) w /\ pr (natv n) w e. D)))"))
 		# at the mark C, K changes ago, the places had what they have in W
 		(def F bls_holds ((W M A C K class) (dummy n x y set)) wff #"A. n A. x A. y (blk_isName n -> bla_words W (blk_name A n) x y -> blu_had M C K (blk_name A n) x y)")
@@ -57,14 +61,14 @@
 						(La1i (bi1i blu_hadNow))))))
 		# what keeps the words of all places keeps the relation
 		(theorem F bls_keep ((H wff) (W M A G E D class) (bound n x v set)
-				(h #"H /\ blk_isName (natv n) -> bla_words W (blk_name A (natv n)) x v -> bla_words M (blk_name A (natv n)) x v")) "H -> bls_places W A G E D -> bls_places M A G E D"
+				(h #"H /\ bls_isName (natv n) -> bla_words W (blk_name A (natv n)) x v -> bla_words M (blk_name A (natv n)) x v")) "H -> bls_places W A G E D -> bls_places M A G E D"
 			(named `(exp (!! iald n (exp (Lmpd (Lmpd anr (Lsyl (!! eal n) anlr)) (!! eximd x (!! eximd v (!! eximd w (anim1d (Lsyl h (iand anll anrr))))))))))))
 		# W is the memory at the start of the 1st arm, N that at its end, M that at the start of the 2nd one
 		(theorem F pub bls_fork ((W N M A C K G E D class) (hC "xSet C"))
 			#"((bls_holds W N A C K /\ blk_undone N M A C K) /\ (pNat K /\ blk_behind A C)) -> bls_places W A G E D -> bls_places M A G E D"
 			(named `(!! bls_keep n x v (syld
-				(Lsyl (bls_holdsAt sxd_natvSet xSetS xSetS) (iand ,(on 'anl 'anl 'anl) anr))
-				(Lsyl (bls_undoneAt sxd_natvSet xSetS xSetS hC) (iand (iand ,(on 'anl 'anl 'anr) ,(on 'anl 'anr 'anl)) (iand ,(on 'anl 'anr 'anr) anr)))))))
+				(Lsyl (bls_holdsAt sxd_natvSet xSetS xSetS) (iand ,(on 'anl 'anl 'anl) (Lsyl bls_isOwn anr)))
+				(Lsyl (bls_undoneAt sxd_natvSet xSetS xSetS hC) (iand (iand ,(on 'anl 'anl 'anr) ,(on 'anl 'anr 'anl)) (iand ,(on 'anl 'anr 'anr) (Lsyl bls_isOwn anr))))))))
 		(theorem F pub bls_start ((W A C class)) "T. -> bls_holds W W A C mz" (named '(!! iald n (!! iald x (!! iald y (La1i (La1i (bi2i blu_hadNow))))))))
 
 		# --A place is assigned
@@ -74,8 +78,8 @@
 			`(Lmpd (Lsyl blk_twoNames (iand ,(on 'anl 'anr) anr)) (eord ,@(map (λ (l) `(exp (Lsyl ,l (iand (iand ,(on 'anl 'anl) (La1i ,(bkM-nat (field "places")))) anr)))) '(bls_apart bls_apartUp)))))
 		(theorem F bls_put ((H wff) (W M A G E D Q T P X V R class) (bound n x v w set) (hX "xSet X") (hV "xSet V") (hR "xSet R")
 				(places "H -> bls_places W A G E D") (types #"H -> (sx_isPlaces E /\ sx_isNat T) /\ sx_isPlace P") (new #"H -> bla_words M (blk_name A (natv T)) X V /\ bls_is G X V P R")
-				(name #"H -> pNat A /\ blk_isName (natv T)")
-				(rest #"H /\ blk_isName (natv n) -> ~ blk_name A (natv T) = blk_name A (natv n) -> bla_words W (blk_name A (natv n)) x v -> bla_words M (blk_name A (natv n)) x v")
+				(name #"H -> pNat A /\ bls_isName (natv T)")
+				(rest #"H /\ bls_isName (natv n) -> ~ blk_name A (natv T) = blk_name A (natv n) -> bla_words W (blk_name A (natv n)) x v -> bla_words M (blk_name A (natv n)) x v")
 				(wide "H -> pr (natv T) R e. Q") (widths "H /\\ ~ natv n = natv T -> pr (natv n) w e. D -> pr (natv n) w e. Q"))
 			"H -> bls_places M A G (bl_put E T P) Q"
 			(let* ((c (λ (p) `(Lsyl ,p anll))) (e (c '(Lsyl anl (Lsyl anl types)))) (t (c '(Lsyl anr (Lsyl anl types)))) (p (c '(Lsyl anr types))) (n (on 'anl 'anr 'anl)))
