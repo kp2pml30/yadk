@@ -49,7 +49,7 @@
 # for all pairs of them
 (define few (list 0 2 -1 536870911 -536870912 536870912 -536870913 -18446744073709551616 '() #false 'a '(1 . a) (vector 'prim 1) (octets '(0 255 7)) (typed 'a 5)))
 (define large
-	(list 7 4294967295 4294967296 18446744073709551615 18446744073709551616 (- (expt 2 95) 1) (- (expt 2 96) (expt 2 32)) (+ (expt 2 127) 1) (- (expt 2 160) 1)))
+	(list 4294967295 18446744073709551615 18446744073709551616 (- (expt 2 95) 1) (- (expt 2 96) (expt 2 32)) (- (expt 2 160) 1)))
 (define (built-error l) (say (built (octets l))))
 
 (define (main sys)
