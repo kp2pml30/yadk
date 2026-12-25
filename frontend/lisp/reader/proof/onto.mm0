@@ -12,5 +12,7 @@ theorem lrn_ontoNil (d: set): $ lrn_onto lm_nil d d $;
 theorem lrn_ontoMore (x a d t: set): $ lrn_onto a (lm_pair x d) t -> lrn_onto (lm_pair x a) d t $;
 theorem lrn_eachNil: $ lrn_each lm_nil $;
 theorem lrn_eachMore (b a: set): $ (pNat b /\ paLT b word_mod8) /\ lrn_each a -> lrn_each (lm_pair (lp_nat b) a) $;
+--| The datum `X` is the number of an octet
+def lrn_octet (X: class) (.b: set): wff = $ E. b (X = lp_nat b /\ (pNat b /\ paLT b word_mod8)) $;
 --| Octets turned round onto octets are octets
 theorem lrn_ontoOctets {r: set} (a d t s: set): $ lrn_onto a d t /\ (lrn_each a /\ lp_octets d s) -> E. r lp_octets t r $;

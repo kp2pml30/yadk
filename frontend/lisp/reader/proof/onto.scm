@@ -73,16 +73,16 @@
 				(each `(Lsyl (!! lhtRunRun r) (iand
 					(La1i (ax_mp (lhtTurn xSetS xSetS xSetS xSetS) (!! lhtAlone r ,(turn (tset '(2 x . a)) 'xSetS) xSetS ,(turn 'xSetS (tset '(2 x . d))) xSetS)))
 					lrnTurnsAt)))))
-		(def F local lrnOctet ((X class) (dummy b set)) wff #"E. b (X = lp_nat b /\ (pNat b /\ paLT b word_mod8))")
-		(theorem F lrnEachInvStep ((x a i z set) (bound u set)) #"(A. u (u es. i -> u ec. sxuOf lrn_eachRule) /\ lrnEach i z) /\ z = lm_pair x a -> lrnOctet x /\ lrn_each a"
+		(def F lrn_octet ((X class) (dummy b set)) wff #"E. b (X = lp_nat b /\ (pNat b /\ paLT b word_mod8))")
+		(theorem F lrnEachInvStep ((x a i z set) (bound u set)) #"(A. u (u es. i -> u ec. sxuOf lrn_eachRule) /\ lrnEach i z) /\ z = lm_pair x a -> lrn_octet x /\ lrn_each a"
 			'(:steps (by decide word_mod8)))
-		(theorem F lrnEachInv ((x a set)) #"lrn_each (lm_pair x a) -> lrnOctet x /\ lrn_each a"
+		(theorem F lrnEachInv ((x a set)) #"lrn_each (lm_pair x a) -> lrn_octet x /\ lrn_each a"
 			'(!! sxuInv z i u lrnEachMono (Lsyl (!! lrnEachInvStep u) (anim1 (anim2 (bi1i lrnEachAt))))))
 		(define (code c l) `(xSetP ,(num-set 2) (xSetP (xSetP ,(num-set 8) ,c) ,l)))
 		(theorem F lrnOctetsSeq ((l s set)) #"lp_octets l s -> sxrSeq s"
 			`(!! opsUse l1 (La1i xSetS) (!! opsUse s1 (La1i xSetS)
 				(mpbid (Lsyl sxrSeqC ,(at 2 2)) (Lsyl (!! loOctSeq l1 s1) (mpbird (Lsyl lhoOctetsC (iand ,(at 2 1) ,(at 2 2))) ,(up 2)))))))
-		(theorem F lrnOctetsMore ((x d s set) (bound r set)) #"lrnOctet x /\ lp_octets d s -> lrnOctetsTo (lm_pair x d)"
+		(theorem F lrnOctetsMore ((x d s set) (bound r set)) #"lrn_octet x /\ lp_octets d s -> lrnOctetsTo (lm_pair x d)"
 			(open 'anl (list '(b1)
 				(let ((seq '(sylc sxrSeqCons (La1i xSetS) (Lsyl lrnOctetsSeq anlr))))
 					`(!! opsUse r (Lsyl sxrSeqSet ,seq) (Lsyl (!! iex r)

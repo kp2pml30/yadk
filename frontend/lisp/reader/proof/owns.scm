@@ -99,7 +99,7 @@
 		(define F
 			(fold (λ (F u) (add-theorem F (cat "lrnIn" (cdr u)) '() (str "~ paLT " (number (cdr u)) " (" first ") /\\ ~ paLT (" last ") " (number (cdr u))) '(:steps (by ground))))
 				F units-list))
-		(theorem F lrnOctetNat ((c set)) #"lrnOctet (lp_nat c) -> pNat c" (proof (by decide)))
+		(theorem F lrnOctetNat ((c set)) #"lrn_octet (lp_nat c) -> pNat c" (proof (by decide)))
 		(theorem F lrnEachFirst ((l c s set)) #"lrn_each l /\ l = lp_c2 c s lm_nil -> pNat c"
 			`(!! opsUse x (La1i ,(tset '(8 . c))) (!! opsUse a (La1i ,(tset '(2 (8 . s) 0 . 0)))
 				(Lsyl lrnOctetNat (mpbid (Lsyl lrnOctetC ,(at 2 1)) (Lsyl anl (Lsyl lrnEachInv (mpbid (Lsyl lrnEachListC ,(tr (snd (up 2)) (pair refl (pair (sym (at 2 1)) (sym (at 2 2)))))) ,(fst (up 2))))))))))

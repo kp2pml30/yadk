@@ -269,7 +269,7 @@
 
 		# -- What #u8( takes: a number whose word is below 512
 		(theorem F lrnOctetAtC ((X K B class)) #"K = B -> (X = lp_nat K /\ (pNat K /\ paLT K word_mod8) <-> X = lp_nat B /\ (pNat B /\ paLT B word_mod8))" (proof (by congr)))
-		(theorem F lrnOctetPut ((X K class) (hk #"xSet K")) #"X = lp_nat K /\ (pNat K /\ paLT K word_mod8) -> lrnOctet X"
+		(theorem F lrnOctetPut ((X K class) (hk #"xSet K")) #"X = lp_nat K /\ (pNat K /\ paLT K word_mod8) -> lrn_octet X"
 			'(!! xPut b1 hk (mpbird (Lsyl lrnOctetAtC anr) anl)))
 		(theorem F lrnZeroBoth ((K class)) #"pNat K -> pAdd K mz = pAdd mz K" (proof (by lia)))
 		(theorem F lrnPlusDiff ((s k set)) #"~ s = sxt_minus /\ pNat k -> lp_diff (lp_nat k) k mz"
@@ -295,7 +295,7 @@
 		(theorem F lrnZeroSmall ()#"pNat mz /\ paLT mz word_mod8" (proof (by ground)))
 		(theorem F lrnWordCases ((s n v set)) (flat #"lrn_wordOf s n v -> ~ s = sxt_minus /\ (v = pAdd n n /\ paLT n u20000000) \/
 			s = sxt_minus /\ (n = mz /\ v = mz \/ (~ n = mz /\ ~ paLT u20000000 n) /\ lrnLow n v)") 'Lid)
-		(theorem F lrnSmallLeaf ((v d set)) #"lrn_integer v d /\ paLT v u200 -> lrnOctet d"
+		(theorem F lrnSmallLeaf ((v d set)) #"lrn_integer v d /\ paLT v u200 -> lrn_octet d"
 			(open 'anl (list '(s n)
 				(let ((nat-n (fst (fst 'anr))) (word `(Lsyl lrnWordCases ,(snd (fst 'anr)))) (value (snd 'anr)) (small (snd (up 1))))
 					(cases* word

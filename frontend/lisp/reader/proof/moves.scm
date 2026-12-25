@@ -30,20 +30,20 @@
 		(theorem F lrnOpensShut ((d a set)) #"lrn_some a -> lrn_opens u4 (lr_shut a d) (lm_pair d a)"
 			`(orrd (orld (!! xPut d1 xSetS (!! xPut l1 xSetS
 				(iand (iand ,refl ,(pair refl (pair (sym (at 2 1)) (sym (at 2 2))))) (iand ,(pair refl (pair (sym (at 2 2)) (sym (at 2 1)))) (mpbird (Lsyl lrnSomeC ,(at 2 2)) ,(up 2)))))))))
-		(theorem F lrnOctetC ((X Y class)) #"X = Y -> (lrnOctet X <-> lrnOctet Y)" (proof (by congr)))
+		(theorem F lrnOctetC ((X Y class)) #"X = Y -> (lrn_octet X <-> lrn_octet Y)" (proof (by congr)))
 		(theorem F lrnEachC ((X Y A class)) #"X = Y -> (lrn_each (lm_pair X A) <-> lrn_each (lm_pair Y A))" (proof (by congr)))
-		(theorem F lrnEachOne ((d a set)) #"lrnOctet d /\ lrn_each a -> lrn_each (lm_pair d a)"
+		(theorem F lrnEachOne ((d a set)) #"lrn_octet d /\ lrn_each a -> lrn_each (lm_pair d a)"
 			(open 'anl (list '(b) `(mpbird (Lsyl lrnEachC ,(fst 'anr)) (Lsyl lrn_eachMore (iand ,(snd 'anr) (Lsyl anr anl)))))))
 		(theorem F lrnTakesC ((D F J K A G L class)) #"K = L /\ F = G -> (lrnTakes D F J K A <-> lrnTakes D G J L A)" (proof (by congr)))
 		(theorem F lrnTakesText ((d j a set)) #"lrnTakes d (lr_open u1 a) j (Tb0 (Tb1 u1)) a"
 			`(ax_mp (iani lrnOpensText (lhtGiveList xSetS ,(num-set 1) xSetS xSetS)) (!! lrnTookPut g ,(tset '(0 1 2 d . a)))))
 		(theorem F lrnTakesList ((d j a set)) #"lrnTakes d (lr_open mz a) j (Tb1 u1) a"
 			`(ax_mp (iani lrnOpensList (lhtGiveList xSetS ,(num-set 0) xSetS xSetS)) (!! lrnTookPut g ,(tset '(0 0 2 d . a)))))
-		(theorem F lrnTakesOctets ((d j a set)) #"lrnOctet d /\ lrn_each a -> lrnTakes d (lr_open lt_c8 a) j (Tb1 u2) a"
+		(theorem F lrnTakesOctets ((d j a set)) #"lrn_octet d /\ lrn_each a -> lrnTakes d (lr_open lt_c8 a) j (Tb1 u2) a"
 			`(Lsyl (!! lrnTookPut g ,(tset '(0 56 2 d . a))) (iand (Lsyl lrnOpensOctets lrnEachOne) (La1i (lhtGiveList xSetS ,(num-set 56) xSetS xSetS)))))
 		(theorem F lrnTakesTail ((d j a set)) #"lrn_some a -> lrnTakes d (lr_tail a) j u4 a"
 			`(Lsyl (!! lrnTookPut g ,(tset '(2 a . d))) (iand lrnOpensShut (La1i (lhtGiveTail xSetS xSetS xSetS)))))
-		(theorem F lrnTakesAny ((d f j k a set)) #"lrn_holds k f a /\ (~ k = u8 /\ (k = Tb1 u2 -> lrnOctet d)) -> lrnTakes d f j k a"
+		(theorem F lrnTakesAny ((d f j k a set)) #"lrn_holds k f a /\ (~ k = u8 /\ (k = Tb1 u2 -> lrn_octet d)) -> lrnTakes d f j k a"
 			(let ((for (λ (f p) `(mpbird (Lsyl lrnTakesC (iand ,(fst 'anr) ,f)) ,p))))
 				(cases* 'anl
 					(cases* 'anr
@@ -97,7 +97,7 @@
 			'(!! xPut j hj (mpbird (Lsyl lrnMovedC anr) anl)))
 		(theorem F lrnGiveRunC ((V K J N H class) (y set)) #"K = J -> (lhtRun V K N H y <-> lhtRun V J N H y)" (proof (by congr)))
 		(theorem F lrnTakesGiven ((M B Q K class) (o x e d c set))
-			#"lrn_given M B Q o x e d K /\ ((lrn_slot M B o mz c /\ ~ c = u8) /\ (c = Tb1 u2 -> lrnOctet d)) -> lrnMoves M B Q o (lrn_at B x) e (lr_give d) K"
+			#"lrn_given M B Q o x e d K /\ ((lrn_slot M B o mz c /\ ~ c = u8) /\ (c = Tb1 u2 -> lrn_octet d)) -> lrnMoves M B Q o (lrn_at B x) e (lr_give d) K"
 			(open (fst 'anl) (list '(f j) (open (fst (fst 'anr)) (list '(k v a)
 				(let* ((slots (fst 'anr)) (o (fst (fst (snd 'anr)))) (seg (snd (fst (snd 'anr)))) (holds (snd (snd 'anr)))
 						(top (up 2)) (c (snd top)) (c-is `(Lsyl lrnSlotOne (iand ,(fst slots) ,(fst (fst c))))) (outer (snd (fst (at 2 1)))) (k-is (snd (at 2 1))) (node (snd (fst top))))
