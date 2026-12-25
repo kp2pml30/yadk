@@ -1,5 +1,6 @@
 import "machine.mm0";
 import "../../../model/linux/io.mm0";
+import "../../../model/yair/bottom/int.mm0";
 --| The first primitives, and the first operations of the runner of the real world. `Z` is the integer `A - B`
 def lp_diff (Z A B: class) (.n: set): wff = $ (pNat A /\ pNat B) /\
   E. n (finiteNat n /\ (Z = lp_nat n /\ A = pAdd B n \/ Z = lp_neg n /\ B = pAdd A (ms n))) $;
@@ -47,6 +48,11 @@ def lp_type: class = $ Tb0 (Tb1 (Tb1 u2)) $;
 def lp_typeName: class = $ Tb1 (Tb1 (Tb1 u2)) $;
 def lp_inner: class = $ Tb0 (Tb0 (Tb0 (Tb1 u1))) $;
 def lp_error: class = $ Tb1 (Tb0 (Tb0 (Tb1 u1))) $;
+def lp_shl: class = $ Tb0 (Tb1 (Tb0 (Tb1 u1))) $;
+def lp_shr: class = $ Tb1 (Tb1 (Tb0 (Tb1 u1))) $;
+def lp_band: class = $ Tb0 (Tb0 (Tb1 (Tb1 u1))) $;
+def lp_bior: class = $ Tb1 (Tb0 (Tb1 (Tb1 u1))) $;
+def lp_bxor: class = $ Tb0 (Tb1 (Tb1 (Tb1 u1))) $;
 --| The primitive `N` gives `V` for the 1 argument `X`; for the 2 arguments `X`, `Y`; for 2 integers. Of octets: from a list of
 --| them, how many, the one at a position from 0 on. Of a typed value: from its name, a symbol, and a value, the name, the value
 def lp_unary (N X V: class) (.y .n: set): wff = $
@@ -77,6 +83,21 @@ def lp_arith (N X Y V: class) (.a .b .c .d .r: set): wff = $
     N = lp_equal /\ lp_says V (X = Y) \/
     N = lp_less /\ lp_says V (paLT (pAdd a d) (pAdd b c)))) \/
   E. r (N = lp_quotient /\ lp_divides V r X Y \/ N = lp_remainder /\ lp_divides r V X Y) $;
+--| `V` is the integer `X` times `2^K`, and `R` more
+def lp_scaled (V X K R: class) (.a .b: set): wff = $ E. a E. b (lp_diff X a b /\
+  lp_diff V (pAdd (pMul a (pow2 K)) R) (pMul b (pow2 K))) $;
+--| Bit `I` of the integer `X`, counted from the lowest, is 1. This is 2's complement with sign bits without end: `-1 - n` has the bits
+--| of `n`, inverted
+def lp_bit (X I: class) (.n: set): wff = $ E. n (finiteNat n /\ (X = lp_nat n /\ yb_bit n I \/ X = lp_neg n /\ ~ yb_bit n I)) $;
+--| Shifts by `n` from 0 on, and `and`, `or`, `xor` of each bit. `X` shifted to the right is `V` where `X` is `V` times `2^n` and a
+--| rest below `2^n` more, so `V` is rounded down, also below 0
+def lp_bits (N X Y V: class) (.n .r .i: set): wff = $
+  N = lp_shl /\ E. n ((finiteNat n /\ Y = lp_nat n) /\ lp_scaled V X n mz) \/
+  N = lp_shr /\ E. n E. r ((finiteNat n /\ Y = lp_nat n) /\ (word_below (pow2 n) r /\ lp_scaled X V n r)) \/
+  ((lp_isInt X /\ lp_isInt Y) /\ lp_isInt V) /\ (
+    N = lp_band /\ A. i (finiteNat i -> (lp_bit V i <-> lp_bit X i /\ lp_bit Y i)) \/
+    N = lp_bior /\ A. i (finiteNat i -> (lp_bit V i <-> lp_bit X i \/ lp_bit Y i)) \/
+    N = lp_bxor /\ A. i (finiteNat i -> (lp_bit V i <-> ~ (lp_bit X i <-> lp_bit Y i)))) $;
 def lp_pure (N A V: class) (.x .y: set): wff = $ E. x (A = lm_one x /\ lp_unary N x V) \/
   E. x E. y (A = lp_two x y /\ (lp_binary N x y V \/ lp_arith N x y V)) $;
 --| All primitives. `(error TEXT)` ends the program with the text as its message

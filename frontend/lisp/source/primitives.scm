@@ -4,12 +4,14 @@
 		(core mm1)
 		(only (frontend lisp source machine) flat)
 		(prefix (only (frontend lisp source machine) F) frontend/lisp/source/machine:)
-		(prefix (only (model linux io) F) model/linux/io:))
+		(prefix (only (model linux io) F) model/linux/io:)
+		(prefix (only (model yair bottom int) F) model/yair/bottom/int:))
 	(export F)
 	(begin
 		(define F (unit "frontend/lisp/source/primitives"))
 		(import-unit F frontend/lisp/source/machine:F)
 		(import-unit F model/linux/io:F)
+		(import-unit F model/yair/bottom/int:F)
 		(def F lp_diff ((Z A B class) (dummy n set)) wff
 			#"(pNat A /\ pNat B) /\ E. n (finiteNat n /\ (Z = lp_nat n /\ A = pAdd B n \/ Z = lp_neg n /\ B = pAdd A (ms n)))")
 		(def F lp_isInt ((Z class) (dummy a b set)) wff #"E. a E. b lp_diff Z a b")
@@ -48,6 +50,11 @@
 		(def F lp_typeName () class #"Tb1 (Tb1 (Tb1 u2))")
 		(def F lp_inner () class #"Tb0 (Tb0 (Tb0 (Tb1 u1)))")
 		(def F lp_error () class #"Tb1 (Tb0 (Tb0 (Tb1 u1)))")
+		(def F lp_shl () class #"Tb0 (Tb1 (Tb0 (Tb1 u1)))")
+		(def F lp_shr () class #"Tb1 (Tb1 (Tb0 (Tb1 u1)))")
+		(def F lp_band () class #"Tb0 (Tb0 (Tb1 (Tb1 u1)))")
+		(def F lp_bior () class #"Tb1 (Tb0 (Tb1 (Tb1 u1)))")
+		(def F lp_bxor () class #"Tb0 (Tb1 (Tb1 (Tb1 u1)))")
 		(def F lp_unary ((N X V class) (dummy y n set)) wff
 			(flat #"N = lp_car /\ E. y X = lm_pair V y \/
 				N = lp_cdr /\ E. y X = lm_pair y V \/
@@ -76,6 +83,17 @@
 					N = lp_equal /\ lp_says V (X = Y) \/
 					N = lp_less /\ lp_says V (paLT (pAdd a d) (pAdd b c)))) \/
 				E. r (N = lp_quotient /\ lp_divides V r X Y \/ N = lp_remainder /\ lp_divides r V X Y)"))
+		(def F lp_scaled ((V X K R class) (dummy a b set)) wff
+			#"E. a E. b (lp_diff X a b /\ lp_diff V (pAdd (pMul a (pow2 K)) R) (pMul b (pow2 K)))")
+		(def F lp_bit ((X I class) (dummy n set)) wff
+			#"E. n (finiteNat n /\ (X = lp_nat n /\ yb_bit n I \/ X = lp_neg n /\ ~ yb_bit n I))")
+		(def F lp_bits ((N X Y V class) (dummy n r i set)) wff
+			(flat #"N = lp_shl /\ E. n ((finiteNat n /\ Y = lp_nat n) /\ lp_scaled V X n mz) \/
+				N = lp_shr /\ E. n E. r ((finiteNat n /\ Y = lp_nat n) /\ (word_below (pow2 n) r /\ lp_scaled X V n r)) \/
+				((lp_isInt X /\ lp_isInt Y) /\ lp_isInt V) /\ (
+					N = lp_band /\ A. i (finiteNat i -> (lp_bit V i <-> lp_bit X i /\ lp_bit Y i)) \/
+					N = lp_bior /\ A. i (finiteNat i -> (lp_bit V i <-> lp_bit X i \/ lp_bit Y i)) \/
+					N = lp_bxor /\ A. i (finiteNat i -> (lp_bit V i <-> ~ (lp_bit X i <-> lp_bit Y i))))"))
 		(def F lp_pure ((N A V class) (dummy x y set)) wff
 			#"E. x (A = lm_one x /\ lp_unary N x V) \/ E. x E. y (A = lp_two x y /\ (lp_binary N x y V \/ lp_arith N x y V))")
 		(def F lp_table ((dummy n y a e v w s k set)) class
