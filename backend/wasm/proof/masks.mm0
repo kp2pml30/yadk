@@ -1,0 +1,9 @@
+import "does.mm0";
+import "shifts.mm0";
+theorem bwd_doesConst (M F X B K V L R J: class):
+  $ (sx_isNat J /\ yb_bits u40 (natv J)) /\ (w32_vec V /\ bwd_does M F X B K (seq_cons (w32_val u40 (natv J)) V) L R) ->
+    bwd_does M F X B (sx_wThen (sx_wConst J) K) V L R $;
+--| The mask to `N` bits leaves the remainder by 2^N of the top operand
+theorem bwd_doesMask (M F X B K V L R N A S: class): $ ((sx_isNat N /\ (paLT mz (natv N) /\ ~ paLT u40 (natv N))) /\
+    ((yb_bits u40 A /\ yb_bits u40 S) /\ paRem A (pow2 (natv N)) S)) /\ (w32_vec V /\ bwd_does M F X B K (seq_cons (w32_val u40 S) V) L R) ->
+    bwd_does M F X B (bw_mask N K) (seq_cons (w32_val u40 A) V) L R $;

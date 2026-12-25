@@ -1,0 +1,9 @@
+import "masks.mm0";
+--| Every local is a word of 64 bits, and that of a name has the name's value
+theorem bwd_localAny (L H Y: class) {x: set}: $ bwd_locals L H /\ (pNat Y /\ paLT Y u1000) -> E. x w32_numAt L Y u40 x $;
+theorem bwd_localAt (L H Y T V: class):
+  $ (bwd_locals L H /\ (ws_isSet Y /\ (ws_isSet T /\ ws_isSet V))) /\ yb_at H Y T V -> w32_numAt L Y u40 V $;
+--| The top operand goes to the name `A`
+theorem bwd_doesName (M F X B K V L R H A S: class): $ ((sx_isNat A /\ paLT (natv A) u1000) /\ (bwd_locals L H /\ yb_bits u40 S)) /\
+    (w32_vec V /\ bwd_does M F X B K V (w32_put L (natv A) (w32_val u40 S)) R) ->
+    bwd_does M F X B (bw_set A K) (seq_cons (w32_val u40 S) V) L R $;
