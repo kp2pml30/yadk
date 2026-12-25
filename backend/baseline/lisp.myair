@@ -225,7 +225,7 @@
 		(let x (+ n 3))
 		(let y (+ n 4)))
 	((split 2 8 x y l n)
-		(tag (heap-word 11 0) x y)
+		(tag (heap-word 9 1) x y)
 		(put-slot 1 0 x (+ (item b) 3))
 		(put-slot 1 1 x (+ (item c) 3))
 		(any-of x 1))
