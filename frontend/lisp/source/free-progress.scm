@@ -10,7 +10,7 @@
 		(only (frontend lisp source free-relation) same)
 		(only (frontend lisp source free-tidy) tidy add-tidy add-induction)
 		(prefix (only (frontend lisp source free-text) F) frontend/lisp/source/free-text:))
-	(export F)
+	(export F add-from-eager)
 	(begin
 		(define F (unit "frontend/lisp/source/free-progress"))
 		(import-unit F frontend/lisp/source/free-text:F)
