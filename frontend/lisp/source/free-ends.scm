@@ -409,4 +409,103 @@
 										(Lsyl ioRS (iand (Lsyl ioR0 (opsSym anr))
 											(mpbird (Lsyl edgeR (Lsyl (bi1i mSetEq) ,(at 2 1))) (Lsyl lfmOnIn ,(snd (fst (up 3))))))))))))
 							(!! iald v (exp (Lsyl lfmAboveStep (iand (iand ,(fst (fst (up 2))) (Lsyl lfmDownOn ,(snd (at 2 1)))) anr)))))))))
+		(def F local lfmReachOn ((R class) (k t x set) (dummy y set)) wff #"E. y (io_chain t R y /\ lfcS k x y)")
+		(theorem F lfmReachOnC ((R class) (k t a b set) (bound y set)) #"a =s b -> (lfmReachOn R k t a <-> lfmReachOn R k t b)"
+			`(!! exeqd y (aneq2d (Lsyl lfcSC (iand ,refl (iand (Lsyl (bi2i mSetEq) Lid) ,refl))))))
+		(def F local lfmReachOns ((R class) (k t set) (dummy v set)) class #"{v | lfmReachOn R k t v}")
+		(theorem F lfmReachOnAt ((R class) (k t x set) (bound a b c set)) #"x ec. lfmReachOns R k t <-> lfmReachOn R k t x" '(!! lvBeta a b (!! lfmReachOnC c)))
+		(define reach-on '(!! lfmReachOnAt a b c))
+		(theorem F lfmChainOn ((R class) (k s t x set)) #"(lfmFrames R /\ lfcS k s t) /\ io_chain s R x -> lfmReachOn R k t x"
+			`(Lsyl (bi1i ,reach-on)
+				(Lsyl
+					(!! ioInd v1 w1 (Lsyl (bi2i ,reach-on)
+							,(open `(Lsyl (bi1i ,reach-on) ,(snd 'anl))
+									(list '(y1)
+										(open `(Lsyl lfmFrame (iand ,(fst (fst (up 1))) (iand ,(snd 'anr) ,(snd (up 1)))))
+											(list '(y2) (ex '(y2) `(iand (Lsyl ioRS (iand ,(fst (at 2 1)) ,(fst 'anr))) ,(snd 'anr)))))))))
+					(iand (iand ,(fst 'anl) (Lsyl (bi2i ,reach-on) (!! xPut y1 (! xSetS t) (iand (Lsyl ioR0 anr) (mpbird (Lsyl lfcSC (iand ,refl (iand ,refl anr))) ,(snd (fst (up 1)))))))) anr))))
+
+		# -- The eager run of an argument. A state is good if it has a value, or a step, or an action that the platform is asked for
+		(def F local lfmActs ((S class) (dummy a k n set)) wff #"E. n E. a E. k S = lm_rt (lm_one (la_op n a)) (pr lm_kRun k)")
+		(def F local lfmGoes ((S class) (dummy w x set)) wff #"E. x E. w (x = S /\ iterEdge x w lfmEager)")
+		(def F local lfmGood ((S class)) wff #"(lfcEnd S \/ lfmGoes S) \/ lfmActs S")
+		(theorem F lfmGoodC ((S T class)) #"S = T -> (lfmGood S <-> lfmGood T)" (proof (by congr)))
+		(def F local lfmOk ((s set) (dummy x set)) wff #"A. x (io_chain s lfmEager x -> lfmGood x)")
+		(theorem F lfmOkAt ((s x set)) #"lfmOk s /\ io_chain s lfmEager x -> lfmGood x"
+			(inst '(x1) '(x) 'anl (λ (p) `(mpbid (Lsyl lfmGoodC anr) (Lmpd (mpbird (Lsyl ioRC (Lsyl (bi1i mSetEq) anr)) ,(snd (up 1))) ,p)))))
+		(theorem F lfmEagerStep ((s t set)) #"lfcMoves s t /\ ~ t = mz -> iterEdge s t lfmEager" '(bi2i lfmEagerAt))
+		(def F local lfmBackE ((k s y set) (dummy x set)) wff #"E. x (iterEdge s x lfmEager /\ lfcS k x y)")
+		(theorem F lfmEagerBack ((k s t y set)) #"(lfcS k s t /\ ~ lfcEnd s) /\ iterEdge t y lfmEager -> lfmBackE k s y"
+			(open '(Lsyl lfcMoveBack (anim2 (bi1i lfmEagerAt)))
+				(list '(x) (ex '(x) `(iand (Lsyl lfmEagerStep (iand ,(fst 'anr) (Lsyl lfmNotDoneL ,(snd 'anr)))) ,(snd 'anr))))))
+		(theorem F lfmToEmpty ((k u x1 j1 set) (bound z1 set)) #"(A. z1 (z1 es. j1 -> z1 ec. sxuOf (lfcRule k)) /\ lfcRow k j1 x1) /\ x1 = pr mz (pr u mz) -> u = mz"
+			(proof (by decide lfcFrame lfcEnd (same lfcFrameC lfcEndC))))
+		(theorem F lfmOfToEmpty ((k u set)) #"lfcK k u mz -> u = mz"
+			`(!! sxuInv x1 j1 z1 lfcMono (Lsyl (!! lfmToEmpty z1) (iand (iand ,(fst 'anl) (Lsyl (bi1i lfcRowAt) ,(snd 'anl))) anr))))
+		(define F (add-lifted F 'lfmByToEmpty 'lfmOfToEmpty '(k u) (λ (on) (str "lfcK " (on 'k) " " (on 'u) " mz")) (λ (on) (str (on 'u) " = mz"))))
+		(theorem F lfmEndOfAt ((k s t set)) #"(lfcS k s t /\ lfcTo s) /\ lfcEnd t -> lfcEnd s"
+			(proof (by decide lfcK lfcS lfcTo (through lfcOfMarked lfmByToEmpty) (same lfcKC lfcSC lfcToC))))
+		(theorem F lfmEndOf ((k s t set)) #"lfcS k s t /\ lfcEnd t -> lfcEnd s" '(Lsyl lfmEndOfAt (anim1 (iand Lid (La1i lfcOfTo)))))
+		(theorem F lfmActsOfAt ((k s t set)) #"((lfcS k s t /\ lfcTo s) /\ ~ lfcEnd s) /\ lfmActs t -> lfmActs s"
+			(proof (by decide lfcEnd lfcK lfcS lfcTo (through lfcOfMarked lfcByPush) (back lfcBackEnd) (same lfcEndC lfcKC lfcSC lfcToC))))
+		(theorem F lfmActsOf ((k s t set)) #"(lfcS k s t /\ ~ lfcEnd s) /\ lfmActs t -> lfmActs s"
+			`(Lsyl lfmActsOfAt (anim1 (iand (iand anl (La1i lfcOfTo)) anr))))
+		(theorem F lfmNoAct ((s set)) #"lfmCalm s /\ lfmActs s -> mz = u1"
+			(proof (by decide lfmCalm lfmCalmK (through lfmCalmBy lfmCalmByRt) (same lfmCalmC lfmCalmKC))))
+		(theorem F lfmArgStarts ((s t a b g k set)) #"s = lm_ev (lm_arg a b) g k /\ t = lm_ev a g (pr (lm_kArg b g) k) -> lfcMoves s t" (proof (by decide)))
+		(def F local lfmTaken ((B C G K W class) (dummy v set)) wff #"E. v (C = lm_one v /\ W = lm_ev B G (pr (lm_kRest v) K))")
+		(theorem F lfmArgEnds ((c b g k y w set)) #"y = lm_rt c (pr (lm_kArg b g) k) /\ lfcMoves y w -> lfmTaken b c g k w" (proof (by decide lm_binds lm_isList)))
+		(theorem F lfmArgWaits ((c b g k y set)) #"y = lm_rt c (pr (lm_kArg b g) k) /\ (lfcEnd y \/ lfmActs y) -> mz = u1" (proof (by decide)))
+		(theorem F lfmCalmStart ((a g x set)) #"x = lm_ev a g mz -> lfmCalm x"
+			(proof (by decide lfmCalm lfmCalmK (back lfmCalmEmpty lfmCalmMkEv) (same lfmCalmC lfmCalmKC))))
+		# A gives a value v in G, and S goes on with it to B
+		(def F local lfmArgDone ((a b g k s set) (dummy v x y t set)) wff
+			#"E. v E. x E. y E. t (((x = lm_ev a g mz /\ y = lm_rt (lm_one v) mz) /\ io_chain x lfmEager y) /\ (t = lm_ev b g (pr (lm_kRest v) k) /\ lfmFar lfmEager s t))")
+		(theorem F lfmArg ((s a b g k set)) #"(lfmOk s /\ ~ run_endless lfmEager s) /\ s = lm_ev (lm_arg a b) g k -> lfmArgDone a b g k s"
+			# facts: 1 x, 2 j, 3 u, 4 u is x with j behind, 5 the step to u, 6 y, 7 z, y with j behind, 8 z is good, 9 whether y is an end
+			(let ((given (λ (n) (up n))) (z-goes (λ (n) `(mpbid (Lsyl edgeL (Lsyl (bi1i mSetEq) ,(fst (at n n)))) ,(snd (at n n))))) (never (λ (p) `(sylc absurd (La1i ,(ne 0 1)) ,p))))
+				`(!! opsUse x (La1i ,(tset '(0 a g . 0))) (!! opsUse j (La1i ,(tset '((2 b . g) . k))) (!! opsUse u (La1i ,(tset '(0 a g (2 b . g) . k)))
+					,(note
+							`(mpbird (Lsyl lfcSC (iand ,refl (iand ,(at 3 1) ,(tr (at 3 3) `(sylc xPairEq ,refl (sylc xPairEq ,refl (sylc xPairEq ,refl ,(sym (at 3 2)))))))))
+								(La1i (ax_mp mEqId lfmEvAt)))
+							(note `(Lsyl lfmEagerStep (iand (Lsyl lfmArgStarts (iand ,(snd (given 4)) ,(at 4 3))) (Lsyl lfmNotDone ,(at 4 4))))
+								(open
+									`(Lsyl lfmStop (sylc con3
+											(exp (Lsyl lfmPrepend (iand ,(at 6 5) (Lsyl lfmBehindRuns (iand (iand (La1i lfmEagerFrames) ,(at 6 4)) anr)))))
+											,(snd (fst (given 5)))))
+									(list '(y)
+										(open `(Lsyl lfmChainOn (iand (iand (La1i lfmEagerFrames) ,(at 6 4)) ,(fst (at 6 6))))
+											(list '(z)
+												(note
+													`(Lsyl lfmOkAt (iand ,(fst (fst (given 7)))
+														(Lsyl (! lfmTrans _ _ u _) (iand (Lsyl ioRS (iand (La1i (ax_mp mEqId ioR0)) ,(at 7 5))) ,(fst (at 7 7))))))
+													(cases* '(La1i (! em (lfcEnd y)))
+														(open (at 9 9)
+															(list '(c)
+																(note
+																	(tr `(Lsyl lfcAtEnd (iand (iand (La1i lfcOfTo) ,(snd (at 10 7))) ,(at 10 10)))
+																		`(sylc xPairEq ,refl (sylc xPairEq ,refl ,(at 10 2))))
+																	(cases* (at 11 8)
+																		(cases* 'anr
+																			(never `(Lsyl lfmArgWaits (iand ,(at 13 11) (orld anr))))
+																			(open 'anr
+																				(list '(x1 w1)
+																					(open `(Lsyl lfmArgEnds (iand ,(at 14 11) (Lsyl anl (Lsyl (bi1i lfmEagerAt) ,(z-goes 14)))))
+																						(list '(v)
+																							(ex '(v x y w1)
+																								`(iand
+																									(iand (iand ,(at 15 1) ,(tr (at 15 10) `(sylc xPairEq ,refl (sylc xPairEq ,(fst (at 15 15)) ,refl)))) ,(fst (at 15 6)))
+																									(iand ,(snd (at 15 15))
+																										,(ex '(u) `(iand ,(at 15 5) (Lsyl ioRS (iand ,(fst (at 15 7)) (mpbid (Lsyl edgeL (Lsyl (bi1i mSetEq) ,(fst (at 15 14)))) ,(snd (at 15 14)))))))))))))))
+																		(never `(Lsyl lfmArgWaits (iand ,(at 12 11) (orrd anr))))))))
+														(cases* (at 9 8)
+															(cases* 'anr
+																`(sylc absurd ,(at 11 9) (Lsyl lfmEndOf (iand ,(snd (at 11 7)) anr)))
+																(open 'anr
+																	(list '(x1 w1)
+																		(open `(Lsyl lfmEagerBack (iand (iand ,(snd (at 12 7)) ,(at 12 9)) ,(z-goes 12)))
+																			(list '(x2) `(sylc absurd ,(snd (at 13 6)) ,(ex '(x2) (fst 'anr))))))))
+															(never
+																`(Lsyl lfmNoAct (iand (Lsyl lfmCalmAll (iand (Lsyl lfmCalmStart ,(at 10 1)) ,(fst (at 10 6))))
+																	(Lsyl lfmActsOf (iand (iand ,(snd (at 10 7)) ,(at 10 9)) anr)))))))))))))))))))
 	))
