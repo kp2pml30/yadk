@@ -3,7 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (backend object proof tac) up at pth)
+		(only (backend object proof tac) up at pth pS named)
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(backend wasm proof tac)
 		(prefix (only (backend wasm proof facts) F) backend/wasm/proof/facts:))
@@ -25,13 +25,11 @@
 					(exp (mpbid (aneqd (Lsyl sx_indCong (La1i sx_arg1Node)) (Lsyl sx_indCong (La1i sx_arg2Node))) (Lsyl anr anr))))
 					,(other 'wIf)) ,(other 'wFork)))))
 
-		(define store "(w32_store B (bwd_table F) mz)")
 		(define after-set `(La1i ,(pS (set-of 'u2) Z)))
 		# From the only step by the instruction I, which is the one O of the model
 		(theorem F bwd_doesBy ((G wff) (M F X B D I O K V W L U R class)
 				(i #"G -> sx_isWIns I /\ bwd_ins I = O") (v "G -> ws_isSet V") (g #"G /\ bwd_good M F B L R -> bwd_good M F D U R")
-				(one (string-append #"(G /\ bwd_good M F B L R) /\ bwd_on (bwd_run F B (bwd_code (sx_wThen I K)) V L R) O (bwd_code K) " store " V L R w32_afterRequest -> "
-					"bwd_only (bwd_module M F) (bwd_run F B (bwd_code (sx_wThen I K)) V L R) (bwd_run F D (bwd_code K) W U R)"))
+				(one #"(G /\ bwd_good M F B L R) /\ bwd_on (bwd_run F B (bwd_code (sx_wThen I K)) V L R) O (bwd_code K) (w32_store B (bwd_table F) mz) V L R w32_afterRequest -> bwd_only (bwd_module M F) (bwd_run F B (bwd_code (sx_wThen I K)) V L R) (bwd_run F D (bwd_code K) W U R)")
 				(k "G -> bwd_does M F X D K W U R"))
 			"G -> bwd_does M F X B (sx_wThen I K) V L R"
 			(lets ((good rest) (code `(Lsyl anr (Lsyl bwd_thenIs ,first))) (small (pth good 'anl 'anl)) (ins '(Lsyl i anl))
@@ -43,8 +41,7 @@
 							`(mEqTrd (sylc bwd_codeThen (Lsyl anl ,ins) ,code) (Lsyl seq_consCongX (Lsyl anr ,ins))) same same same same))
 						(iand (iand (iand (mpbid (Lsyl ws_isSetCong (Lsyl anr ,ins)) (La1i bwd_insSet)) (Lsyl bwd_codeVec ,code))
 								(iand (Lsyl bwd_storeSet (iand (Lsyl ws_seqSet (Lsyl (bi1i seq_bytes) ,(pth good 'anl 'anr))) (iand ,table (La1i ,Z)))) (Lsyl v anl)))
-							(iand (iand (Lsyl ws_seqSet ,(pth good 'anr 'anl)) (Lsyl ws_seqSet ,(pth good 'anr 'anr))) ,after-set))))))))))
-		(define names '(M F X B K V L R))
+							(iand (iand (Lsyl ws_seqSet ,(pth good 'anr 'anl)) (Lsyl ws_seqSet ,(pth good 'anr 'anr))) ,after-set)))))))))))
 		# in the context (G /\ good) /\ on
 		(define (old p) `(Lsyl ,p ,(up 2)))
 		(define locals-seq (pth 'anl 'anr 'anr 'anl))
@@ -70,7 +67,7 @@
 					(Lsyl bwd_onlySet (iand (iand anr (iand ,(old vec-v) ,locals-seq)) (iand (iand ,(place old) ,(old bits)) ,(old has))))
 					,after)))
 		(theorem F bwd_numPushed ((O V C N Z Q class)) #"bwd_num O V C N Z /\ (w32_vec Q /\ seq_drop V C = Q) -> w32_vec (seq_cons (w32_val N Z) Q)"
-			`(Lsyl bwd_pushVec (iand ,(pth 'anr 'anl) (Lsyl ,(pth 'anr 'anr 'anl) (Lsyl bwd_numIs anl)))))
+			(named `(Lsyl bwd_pushVec (iand ,(pth 'anr 'anl) (Lsyl ,(pth 'anr 'anr 'anl) (Lsyl bwd_numIs anl))))))
 		(theorem F pub bwd_doesNum ((M F X B K V L R I O C N Z Q class))
 			(string-append #"(sx_isWIns I /\ bwd_ins I = O) /\ ((w32_vec V /\ bwd_num O V C N Z) /\ ((w32_vec Q /\ seq_drop V C = Q) /\ bwd_does M F X B K (seq_cons (w32_val N Z) Q) L R)) -> "
 				"bwd_does M F X B (sx_wThen I K) V L R")
