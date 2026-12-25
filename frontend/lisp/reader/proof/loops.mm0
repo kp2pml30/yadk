@@ -1,0 +1,14 @@
+import "turns.mm0";
+theorem lrn_comesBelow (T P M B Q: class) (o x e: set): $ lrn_comes T P M B Q o x e -> pNat o /\ paLT o x $;
+--| `S` has every memory and list where a datum came, if the list is no '
+def lrn_loopEnds (T P B Q E S: class) (.m .o .x: set): wff = $
+  A. m A. o A. x (lrn_comes T P m B Q o x E /\ ~ lrn_slot m B o mz u8 -> pr m o e. S) $;
+--| `S` has `N` with the list around `O`, and also if only the complete list `O` makes `N` of `M`
+def lrn_loopOut (M N B O S: class) (.p: set): wff = $ E. p ((lrn_slot M B O u2 (lrn_at B p) /\ (pNat p /\ paLT p O)) /\ pr N p e. S) $;
+def lrn_loopNext (M N B O E S: class): wff = $ lrn_shuts M N B O E (Tb1 u1) -> lrn_loopOut M N B O S $;
+--| `S` has every memory and ' where a datum came, if it has the next ones
+def lrn_loopMarks (T P B Q E S: class) (.m .n .o .x: set): wff = $
+  A. m A. o A. x ((lrn_comes T P m B Q o x E /\ lrn_slot m B o mz u8) /\ A. n lrn_loopNext m n B o E S -> pr m o e. S) $;
+--| The loop that completes the ' around a datum: what holds behind it, and before each turn if it does before the next one, holds at its begin
+theorem lrn_loops (T P B Q S: class) (m o x e: set): $
+  (lrn_loopEnds T P B Q e S /\ lrn_loopMarks T P B Q e S) /\ lrn_comes T P m B Q o x e -> pr m o e. S $;

@@ -1,0 +1,70 @@
+# The marks that a datum completes: by induction on the list, as the one around it is before it
+(define-library (frontend lisp reader proof loops)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(frontend sx text terms)
+		(only (frontend lisp source machine) flat)
+		(only (frontend lisp push ops) use-all)
+		(prefix (only (frontend lisp reader proof turns) F) frontend/lisp/reader/proof/turns:))
+	(export F)
+	(begin
+		(define F (unit "frontend/lisp/reader/proof/loops"))
+		(import-unit F frontend/lisp/reader/proof/turns:F)
+
+		(theorem F pub lrn_comesBelow ((T P M B Q class) (o x e set)) #"lrn_comes T P M B Q o x e -> pNat o /\ paLT o x"
+			(open 'Lid (list '(d j)
+				(open (fst (fst (fst 'anr))) (list '(f i)
+					(open (fst (fst 'anr)) (list '(k v a)
+						(let ((up (fst (snd 'anr)))) `(iand ,(fst up) ,(snd `(Lsyl lrnUpEnds ,up)))))))))))
+
+		# S has each state with a datum that came into a list which is no mark, and each with one in a mark, if S has the one behind it
+		(def F lrn_loopEnds ((T P B Q E S class) (dummy m o x set)) wff
+			#"A. m A. o A. x (lrn_comes T P m B Q o x E /\ ~ lrn_slot m B o mz u8 -> pr m o e. S)")
+		(def F lrn_loopOut ((M N B O S class) (dummy p set)) wff #"E. p ((lrn_slot M B O u2 (lrn_at B p) /\ (pNat p /\ paLT p O)) /\ pr N p e. S)")
+		(def F lrn_loopNext ((M N B O E S class)) wff #"lrn_shuts M N B O E (Tb1 u1) -> lrn_loopOut M N B O S")
+		(def F lrn_loopMarks ((T P B Q E S class) (dummy m n o x set)) wff
+			#"A. m A. o A. x ((lrn_comes T P m B Q o x E /\ lrn_slot m B o mz u8) /\ A. n lrn_loopNext m n B o E S -> pr m o e. S)")
+		(def F local lrnLoopEnd ((T P B Q E S M O X class)) wff #"lrn_comes T P M B Q O X E /\ ~ lrn_slot M B O mz u8 -> pr M O e. S")
+		(def F local lrnLoopMark ((T P B Q E S M O X class) (dummy n set)) wff
+			#"(lrn_comes T P M B Q O X E /\ lrn_slot M B O mz u8) /\ A. n lrn_loopNext M n B O E S -> pr M O e. S")
+		(def F local lrnLoopLow ((T P B Q E S K M O X class)) wff #"paLT O K /\ lrn_comes T P M B Q O X E -> pr M O e. S")
+		(def F local lrnLoopBelow ((T P B Q E S K class) (dummy m o x set)) wff #"A. m A. o A. x lrnLoopLow T P B Q E S K m o x")
+		(define same #"M = N /\ (O = U /\ X = Y) -> ")
+		(theorem F lrnLoopEndC ((T P B Q E S M O X N U Y class)) (str same "(lrnLoopEnd T P B Q E S M O X <-> lrnLoopEnd T P B Q E S N U Y)") (proof (by congr)))
+		(theorem F lrnLoopMarkC ((T P B Q E S M O X N U Y class)) (str same "(lrnLoopMark T P B Q E S M O X <-> lrnLoopMark T P B Q E S N U Y)") (proof (by congr)))
+		(theorem F lrnLoopLowC ((T P B Q E S K M O X N U Y class)) (str same "(lrnLoopLow T P B Q E S K M O X <-> lrnLoopLow T P B Q E S K N U Y)") (proof (by congr)))
+		(theorem F lrnLoopBelowC ((T P B Q E S K J class)) #"K = J -> (lrnLoopBelow T P B Q E S K <-> lrnLoopBelow T P B Q E S J)" (proof (by congr)))
+		(define (at-all c) (use-all '(m1 o1 x1) '(m o x) c))
+		(theorem F lrnLoopEndAt ((T P B Q E S class) (m o x set)) #"lrn_loopEnds T P B Q E S -> lrnLoopEnd T P B Q E S m o x" (at-all 'lrnLoopEndC))
+		(theorem F lrnLoopMarkAt ((T P B Q E S class) (m o x set)) #"lrn_loopMarks T P B Q E S -> lrnLoopMark T P B Q E S m o x" (at-all 'lrnLoopMarkC))
+		(theorem F lrnLoopLowAt ((T P B Q E S K class) (m o x set)) #"lrnLoopBelow T P B Q E S K -> lrnLoopLow T P B Q E S K m o x" (at-all 'lrnLoopLowC))
+
+		(theorem F lrnLoopLt ((R O K class)) #"((pNat R /\ pNat O) /\ pNat K) /\ (paLT R O /\ paLT O (ms K)) -> paLT R K" (proof (by lia :cert ((0 1) (1 1)))))
+		(define here #"(lrn_comes T P m B Q o x e /\ lrn_slot m B o mz u8)")
+		(define facts (str #"((pNat k /\ paLT o (ms k)) /\ lrnLoopBelow T P B Q e S k) /\ " here))
+		(theorem F lrnLoopOutOf ((T P B Q S class) (k m n o x e set)) (str "(" facts #") /\ lrn_shuts m n B o e (Tb1 u1) -> lrn_loopOut m n B o S")
+			(open `(Lsyl lrn_comesMark (iand ,(snd (up 1)) anr)) (list '(r)
+				(let* ((old (up 2)) (nat-o (fst `(Lsyl lrn_comesBelow ,(fst (snd old))))) (low `(Lsyl lrn_comesBelow ,(snd 'anr))) (first (fst (fst old))))
+					(ex '(r) `(iand (iand ,(fst 'anr) ,low)
+						(Lmpd (iand (Lsyl lrnLoopLt (iand (iand (iand ,(fst low) ,nat-o) ,(fst first)) (iand ,(snd low) ,(snd first)))) ,(snd 'anr))
+							(Lsyl lrnLoopLowAt ,(snd (fst old))))))))))
+		(theorem F lrnLoopNextOf ((T P B Q S class) (k m n o x e set)) (str facts " -> lrn_loopNext m n B o e S") '(exp lrnLoopOutOf))
+		(theorem F lrnLoopUp ((T P B Q S class) (k m o x e set) (bound n set))
+			(flat #"((lrn_loopEnds T P B Q e S /\ lrn_loopMarks T P B Q e S) /\ (pNat k /\ lrnLoopBelow T P B Q e S k)) /\ (paLT o (ms k) /\ lrn_comes T P m B Q o x e) ->
+				pr m o e. S")
+			(let ((all (fst (fst (up 1)))) (k (snd (fst (up 1)))) (o (snd (up 1))))
+				(cases* `(La1i em)
+					`(Lmpd (iand (iand ,(snd o) anr) (!! iald n (Lsyl lrnLoopNextOf
+							(iand (iand (iand ,(fst k) ,(fst o)) ,(snd k)) (iand ,(snd o) anr)))))
+						(Lsyl lrnLoopMarkAt ,(snd all)))
+					`(Lmpd (iand ,(snd o) anr) (Lsyl lrnLoopEndAt ,(fst all))))))
+		(define hyps #"lrn_loopEnds T P B Q e S /\ lrn_loopMarks T P B Q e S")
+		(theorem F lrnLoopAll ((T P B Q S K class) (e set)) (str hyps " -> pNat K -> lrnLoopBelow T P B Q e S K")
+			`(!! interpIndD k1 j1 lrnLoopBelowC lrnLoopBelowC lrnLoopBelowC lrnLoopBelowC
+				(!! iald m (!! iald o (!! iald x (exp (sylc absurd (Lsyl ordZeroLeast ,(fst `(Lsyl lrn_comesBelow ,(snd 'anr)))) ,(fst 'anr))))))
+				(exp (!! iald m (!! iald o (!! iald x (exp (Lsyl (!! lrnLoopUp n1) (iand (iand ,(fst (fst (up 1))) (iand ,(snd (fst (up 1))) ,(snd (up 1)))) anr)))))))))
+		(theorem F lrnLoopSelf ((O class)) #"pNat O -> paLT O (ms O)" (proof (by lia)))
+		(theorem F pub lrn_loops ((T P B Q S class) (m o x e set)) (str "(" hyps #") /\ lrn_comes T P m B Q o x e -> pr m o e. S")
+			(let ((o (fst '(Lsyl lrn_comesBelow anr))))
+				`(Lmpd (iand (Lsyl lrnLoopSelf ,o) anr) (Lsyl lrnLoopLowAt (mpd (Lsyl pSuccNat ,o) (Lsyl lrnLoopAll anl))))))))
