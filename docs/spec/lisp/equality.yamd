@@ -43,7 +43,9 @@ cannot be told apart, so an implementation may share or copy at will
 		#item
 			#emph{Proposed}: #code{(equal? A B)} compares by structure: as #code{eq?} on the kinds of #ref{LQ1.1},
 			integers of any size by value, pairs part by part, octets octet by octet, typed values by type name and then
-			inner value
+			inner value. It goes from left to right and stops at the 1st difference:
+			#code{(equal? (cons 1 car) (cons 2 car))} is #code{#f}, and the 2 closures are not looked at. With a free
+			order it would also be an error, and #ref{LE4.2} false
 		#item: #emph{Proposed}: on 2 closures it is an error, as they have no parts to compare
 		#item
 			#emph{Proposed}: an implementation may answer #code{#t} at once when both are 1 object that is no
