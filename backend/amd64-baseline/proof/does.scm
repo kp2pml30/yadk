@@ -45,7 +45,7 @@
 			(raw-proof 5))
 
 		(def F abl_set ((N V L T K class)) wff
-			#"((xSet V /\ elf_image K N = V) /\ (mem_raw_readable K u10000000 u10000 /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N)))) /\ ((sx_isLabels L /\ abs_lb L) /\ sx_isList abs_byte T)")
+			#"((xSet V /\ elf_image K N = V) /\ (mem_raw_readable K elf_cells u10000 /\ (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N)))) /\ ((sx_isLabels L /\ abs_lb L) /\ sx_isList abs_byte T)")
 		(def F abl_does ((N X V E L T J R K class) (dummy i set)) wff
 			#"abl_set N V L T K /\ sx_isList abs_ins J -> A. i (finiteNat i /\ abl_text V E (ab_puts J L T) i mz -> abl_go N X (x_addr i) R K)")
 		(theorem F abl_textAt ((V E L I J K class)) #"I = J -> (abl_text V E L I K <-> abl_text V E L J K)" '(:steps (by congr)))

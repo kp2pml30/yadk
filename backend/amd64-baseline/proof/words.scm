@@ -4,6 +4,7 @@
 		(core file)
 		(core mm1)
 		(only (backend object proof tac) at up pth fst snd)
+		(only (backend amd64-bootstrap proof layout) elf-code-end)
 		(only (backend amd64-bootstrap proof sx lits) add nat lt)
 		(only (bootstrap sx lib context) tr sym mp*)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
@@ -50,7 +51,7 @@
 		(define (laid b) (s "(bl_lay (bl_all_sizes " b ") sx_Z " (sx base) " sx_noLabel)"))
 		(def F abg_labels ((B class)) class (s "sx_arg2 " (laid "B")))
 		(def F abg_end ((B class)) class (s "sx_arg1 " (laid "B")))
-		(def F abg_small ((B class)) wff #"sx_isList sxt_BBlock B /\ paLT (natv (abg_end B)) u10000000")
+		(def F abg_small ((B class)) wff #"sx_isList sxt_BBlock B /\ paLT (natv (abg_end B)) elf_codeEnd")
 		(define start `(iand ,zero-t (iand ,base-t ,no-t)))
 		(theorem F pub abg_laidTy ((B class)) #"sx_isList sxt_BBlock B -> sx_isNat (abg_end B) /\ sx_isLabels (abg_labels B)"
 			`(Lsyl anr (Lsyl sx_isLaidInv ,(mp* 'bl_layTy '(Lsyl bl_all_sizesTy Lid) zero-t base-t no-t))))
@@ -74,11 +75,11 @@
 		(def F local abg_site ((B I H M Q X Y class)) wff (s #"((abg_small B /\ H e. sxt_BBlock) /\ pNat I) /\ abg_put (abg_labels B) B I H sx_Z " (sx base) " sx_noLabel M Q X Y"))
 		(theorem F abg_small28 ((A T Y C class)) #"((pNat A /\ pNat T) /\ pNat Y) /\ paLT (pAdd (pAdd A T) Y) C -> paLT A C" (proof (by lia :cert ((0 1)))))
 		(theorem F abg_siteIs ((B I H M Q X Y class))
-			#"abg_site B I H M Q X Y -> ((sx_isNat M /\ natv M = I) /\ (sx_isNat Q /\ paLT (natv Q) u10000000)) /\ natv (bl_address (ab_quad_at (abg_labels B) M)) = natv Q"
+			#"abg_site B I H M Q X Y -> ((sx_isNat M /\ natv M = I) /\ (sx_isNat Q /\ paLT (natv Q) elf_codeEnd)) /\ natv (bl_address (ab_quad_at (abg_labels B) M)) = natv Q"
 			(let* ((p (λ steps (apply pth (cons 'anr steps)))) (m (p 'anl 'anl 'anl)) (q (p 'anl 'anr 'anl)) (total `(Lsyl bl_totalTy (Lsyl abg_ownTy ,(pth 'anl 'anl 'anr)))) (y (p 'anr 'anr 'anl 'anl 'anr))
 					(below `(Lsyl abg_small28 (iand (iand (iand ,(num q) ,(num total)) ,(num `(sylc list_lenTy ,y (La1i sxt_NatSized)))) (mpbid (Lsyl abs_lfLtL ,(p 'anr 'anl 'anr)) ,(pth 'anl 'anl 'anl 'anr))))))
 				`(iand (iand (iand ,m ,(tr (p 'anl 'anl 'anr) '(La1i (ax_mp natv_Z Taddeq1)) `(Dadd01 ,(pth 'anl 'anr)))) (iand ,q ,below))
-					,(tr `(Lsyl natvEq (Lsyl bl_addressEq ,(p 'anr 'anl 'anl 'anl))) `(Lsyl abg_addressIs (iand ,q ,(mp* 'ordTrans (num q) below `(La1i ,(lt (expt 2 28) (expt 2 32))))))))))
+					,(tr `(Lsyl natvEq (Lsyl bl_addressEq ,(p 'anr 'anl 'anl 'anl))) `(Lsyl abg_addressIs (iand ,q ,(mp* 'ordTrans (num q) below `(La1i ,(lt elf-code-end (expt 2 32))))))))))
 		(define at-m (pth 'anl 'anl)) (define at-q (pth 'anl 'anr)) (define (of-site t) `(Lsyl ,t abg_siteIs))
 		(theorem F abg_siteAt ((B I H M Q X Y class)) (s "abg_site B I H M Q X Y -> natv Q = x_addr (pAdd " (tb #xBA) " (natv (list_len X)))")
 			(let ((len (num `(sylc list_lenTy ,(pth 'anr 'anr 'anr 'anl 'anl 'anl) (La1i sxt_NatSized)))))
@@ -91,9 +92,9 @@
 
 		(theorem F abg_notUnder ((A class)) #"pNat A -> ~ paLT A mz" (proof (by lia)))
 		(theorem F abg_ltEq ((A B C D class)) #"A = B /\ C = D -> (paLT A C <-> paLT B D)" '(:steps (by congr)))
-		(theorem F abg_underAt ((J M Q W class) (bound r set)) #"((abg_under J M Q /\ paLT (natv Q) u10000000) /\ sx_isNat Q) /\ natv (bl_address (ab_quad_at J M)) = W -> paLT W (natv Q)"
-			(let* ((in (λ (p) `(Lsyl ,p anl))) (r (pth 'anr 'anl 'anl)) (low (pth 'anr 'anr)) (q28 (in (pth 'anl 'anl 'anr)))
-					(r32 (mp* 'ordTrans (num r) low (mp* 'ordTrans (num (in (pth 'anl 'anr))) q28 `(La1i ,(lt (expt 2 28) (expt 2 32)))))))
+		(theorem F abg_underAt ((J M Q W class) (bound r set)) #"((abg_under J M Q /\ paLT (natv Q) elf_codeEnd) /\ sx_isNat Q) /\ natv (bl_address (ab_quad_at J M)) = W -> paLT W (natv Q)"
+			(let* ((in (λ (p) `(Lsyl ,p anl))) (r (pth 'anr 'anl 'anl)) (low (pth 'anr 'anr)) (low-q (in (pth 'anl 'anl 'anr)))
+					(r32 (mp* 'ordTrans (num r) low (mp* 'ordTrans (num (in (pth 'anl 'anr))) low-q `(La1i ,(lt elf-code-end (expt 2 32)))))))
 				`(Lmpd (Lsyl anl (Lsyl anl anl)) (!! abs_lfExl r (exp (mpbird (Lsyl abg_ltL ,(tr (sym (in 'anr)) `(Lsyl natvEq (Lsyl bl_addressEq ,(pth 'anr 'anl 'anr))) `(Lsyl abg_addressIs (iand ,r ,r32)))) ,low))))))
 		(theorem F abg_rise ((B I H M Q X Y J G N R U V class))
 			#"(abg_site B I H M Q X Y /\ abg_site B J G N R U V) /\ paLT I J -> paLT (natv Q) (natv R)"
@@ -149,7 +150,7 @@
 				`(Lmpd (Lsyl (imp (!! abs_progEl h)) (iand (Lsyl anl anl) anr)) (!! abs_lfExl h (exp (Lmpd (Lsyl (!! abg_sited b t) (iand (Lsyl anl anl) (Lsyl anl anr))) (!! abs_lfExl t (exp
 					(Lmpd ,(num `(Lsyl ,(of-site (fst at-q)) anr)) (!! eximd w (exp (iand
 						(Lsyl (!! abg_lofPut n h) (iand (iand ,site (Lsyl anl (Lsyl anr (Lsyl anl anl)))) ,is-q))
-						(iand ,(pth 'anr 'anl) (mpbird (Lsyl abg_ltL ,is-q) ,(mp* 'ordTrans (num (q (fst at-q))) (q (snd at-q)) `(La1i ,(lt (expt 2 28) (expt 2 64))))))))))))))))))
+						(iand ,(pth 'anr 'anl) (mpbird (Lsyl abg_ltL ,is-q) ,(mp* 'ordTrans (num (q (fst at-q))) (q (snd at-q)) `(La1i ,(lt elf-code-end (expt 2 64))))))))))))))))))
 		(theorem F abg_wordNum ((B class) (bound i set) (w c set) (bound n h m k set)) #"pr i w e. abg_Lof B /\ pr i c e. abg_Lof B -> w = c"
 			(let* ((one (λ steps (apply pth (append '(anl anr) steps)))) (two (λ steps (apply pth (cons 'anr steps))))
 					(same-n (mp* 'natvInj (one 'anl 'anl) (two 'anl 'anl) (tr (one 'anl 'anr) (sym (two 'anl 'anr))))))
@@ -174,8 +175,8 @@
 				(!! iald b (!! iald c (!! iald d (La1i (exp (!! abg_wordNum b n h m k)))))))
 				(!! iald b (!! iald c (!! iald w (!! iald d (!! iald e (exp (exp (exp (exp (Lsyl (!! abg_wordOne b c h t k u)
 					(iand ,(up 4) (iand (iand ,(at 4 1) ,(at 4 2)) (iand ,(at 4 3) ,(at 4 4))))))))))))))))
-		(theorem F abg_underC ((A C class)) #"(pNat C /\ ~ paLT C u10000000) /\ (pNat A /\ paLT A u10000000) -> paLT A C" (proof (by lia :cert ((1 1) (0 1)))))
-		(theorem F pub abg_lowWords ((B C class)) #"abg_small B /\ (pNat C /\ ~ paLT C u10000000) -> yb_low C (abg_Lof B)"
+		(theorem F abg_underC ((A C class)) #"(pNat C /\ ~ paLT C elf_codeEnd) /\ (pNat A /\ paLT A elf_codeEnd) -> paLT A C" (proof (by lia :cert ((1 1) (0 1)))))
+		(theorem F pub abg_lowWords ((B C class)) #"abg_small B /\ (pNat C /\ ~ paLT C elf_codeEnd) -> yb_low C (abg_Lof B)"
 			(let* ((q (λ (t) `(Lsyl ,(of-site t) ,(pth 'anr 'anr)))) (is-q (pth 'anr 'anl 'anr)))
 				`(!! iald b (!! iald w (exp (Lmpd (Lsyl (!! abg_lofHeld b h t) (iand (Lsyl anl anl) anr)) (!! abs_lfExl h (!! abs_lfExl t (exp
 					(iand (mtbird (Lsyl Teqeq1 ,is-q) (Lsyl abg_siteNz ,(pth 'anr 'anr)))

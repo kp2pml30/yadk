@@ -5,6 +5,7 @@
 		(core mm1)
 		(only (backend object proof tac) at up pth fst snd)
 		(only (bootstrap sx lib context) tr sym mp*)
+		(only (backend amd64-bootstrap proof layout) elf-code-end)
 		(only (backend amd64-bootstrap proof sx lits) nat lt)
 		(prefix (only (backend amd64-baseline proof knownops) F) backend/amd64-baseline/proof/knownops:)
 		(prefix (only (backend amd64-baseline proof letbody) F) backend/amd64-baseline/proof/letbody:)
@@ -26,12 +27,12 @@
 			(s "(abj_facts V B L Ls /\\ (sx_isNat I /\\ y = natv I)) /\\ (pr y b e. sxd_prog B /\\ pr y w e. L) -> " (word-of "I" "w"))
 			(let* ((facts `(Lsyl (bi1i abj_factsAre) ,(pth 'anl 'anl))) (known (pth 'anr 'anl)) (pos (pth 'anr 'anr 'anl)) (below (pth pos 'anr))
 					(num-u `(mpbird (Lsyl bNatCong ,(pth pos 'anl 'anr)) (sylc pAddNat (La1i ,(nat #x400000)) ,(pth pos 'anl 'anl))))
-					(less (λ (k) (mp* 'ordTrans num-u below `(La1i ,(lt #x10000000 k)))))
+					(less64 (mp* 'ordTrans num-u below `(La1i ,(lt elf-code-end (expt 2 64)))))
 					(same-u `(Lsyl (!! abj_isOne z) (iand ,(pth known 'anr 'anl) ,(pth (up 2) 'anr 'anr)))))
 				`(Lmpd (sylc (!! abs_progEl h) ,(pth facts 'anr 'anl) ,(pth 'anr 'anl)) (!! opsElim h (exp
 					(Lmpd (Lmpd ,(pth 'anr 'anl) (Lsyl (!! abj_blockAt n u j z) (Lsyl ,(pth facts 'anr 'anr) anl))) (!! opsElim n (!! opsElim u (!! opsElim j (exp
 						(mpbid (Lsyl abl_addrCg (iand ,(mp* 'natvInj (pth 'anr 'anl 'anl 'anl) (pth (up 2) 'anl 'anr 'anl) (tr (pth 'anr 'anl 'anl 'anr) (pth (up 2) 'anl 'anr 'anr))) (opsSym ,same-u)))
-							(iand (iand ,num-u ,(less (expt 2 64))) (iand ,(pth 'anr 'anl 'anr 'anr 'anl) ,(less #x80000000))))))))))))))
+							(iand (iand ,num-u ,less64) (iand ,(pth 'anr 'anl 'anr 'anr 'anl) ,below)))))))))))))
 		(theorem F pub abl_addrFrom ((V B L Ls class) (bound i b w y h n u j z set)) "abj_facts V B L Ls -> abl_addrOk (sxd_prog B) L Ls"
 			(let ((move (λ (p) `(mpbird (Lsyl abj_posCg anr) (Lsyl ,p ,(pth 'anl 'anr))))))
 				`(Lsyl (bi2i (!! abl_addrIs i b w)) (!! iald i (!! iald b (!! iald w (exp (!! opsUse y (La1i sxd_natvSet)

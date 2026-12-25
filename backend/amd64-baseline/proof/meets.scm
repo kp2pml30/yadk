@@ -17,7 +17,7 @@
 		(define rel "(abl_rel (x_len V) V B L Ls)")
 		(define next (s "E. y (pr b (pr e y) e. " step " /\\ abp_simAhead " elf " " step " " rel " c y)"))
 		(define (outcome a) (s "(E. w pr " a " w e. " elf " /\\ (pr " a " (pr e c) e. " elf " -> " next "))"))
-		(define base "((abl_bodiesOk V B L Ls /\\ ((sx_isLabels Ls /\\ abs_lb Ls) /\\ (pNat (x_len V) /\\ ~ paLT u10000000 (pAdd u400000 (x_len V))))) /\\ xSet V)")
+		(define base "((abl_bodiesOk V B L Ls /\\ ((sx_isLabels Ls /\\ abs_lb Ls) /\\ (pNat (x_len V) /\\ ~ paLT elf_codeEnd (pAdd u400000 (x_len V))))) /\\ xSet V)")
 		(define bv-set (pS (num 0) (num 64)))
 
 		# -- The relation, unfolded

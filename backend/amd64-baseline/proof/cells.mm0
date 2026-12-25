@@ -1,7 +1,7 @@
 import "../../amd64-bootstrap/proof/prog.mm0";
 import "cellop.mm0";
 --| The cells of both banks lie in the second segment, below 2^31, and apart
-theorem abl_cellIn (Y: class): $ pNat Y /\ paLT Y u2000 -> ~ paLT (abp_cell Y) u10000000 /\ ~ paLT (pAdd u10000000 u10000) (pAdd (abp_cell Y) u8) $;
+theorem abl_cellIn (Y: class): $ pNat Y /\ paLT Y u2000 -> ~ paLT (abp_cell Y) elf_cells /\ ~ paLT (pAdd elf_cells u10000) (pAdd (abp_cell Y) u8) $;
 theorem abl_cellLow (Y: class): $ pNat Y /\ paLT Y u2000 -> paLT (abp_cell Y) u80000000 $;
 theorem abl_cellApart (X Y: class): $ (pNat X /\ pNat Y) /\ ~ X = Y ->
   ~ paLT (abp_cell X) (pAdd (abp_cell Y) u8) \/ ~ paLT (abp_cell Y) (pAdd (abp_cell X) u8) $;
@@ -10,5 +10,5 @@ theorem abl_cellKeep (K Y X M Z U: class): $ ((pNat Y /\ pNat Z) /\ ~ Z = Y) /\ 
   mem_raw_loadRel K (abp_cell Z) u8 U -> mem_raw_loadRel M (abp_cell Z) u8 U $;
 --| A word fits a cell, without the code in memory
 theorem abl_cellPut (N Y X: class) (k: set) {m: set}: $ ((pNat Y /\ paLT Y u2000) /\ x_word X) /\
-  (mem_raw_readable k u10000000 u10000 /\ (pNat N /\ ~ paLT u10000000 (pAdd u400000 N))) ->
+  (mem_raw_readable k elf_cells u10000 /\ (pNat N /\ ~ paLT elf_codeEnd (pAdd u400000 N))) ->
   E. m mem_raw_storeRel (elf_data k N) (abp_cell Y) u8 X m $;

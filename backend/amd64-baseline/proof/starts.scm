@@ -34,7 +34,7 @@
 		(theorem F abj_loadAt ((W P Q L C D class) (hl #"a64_low L") (hc #"C = pAdd x_movRax L"))
 			(s "P = Q /\\ (" (load "P" "C" "D") ") -> (a64_low L /\\ a64_at W Q mz (pAdd x_movRax L)) /\\ (cpu_four W Q u1 /\\ cpu_d4 W Q u1 = D)")
 			(let ((there '(mpbid (Lsyl abj_loadCg (iand anl (La1i hc))) anr))) `(iand (iand (La1i hl) (Lsyl anl ,there)) (Lsyl anr ,there))))
-		(theorem F abj_proE ((W P class)) (s "abp_kPro W P -> (" (load "P" "cpu_xBB" "u10000000") ") /\\ (" (load "(pAdd P (Tb1 u2))" "cpu_xBC" "(pAdd u10000000 u10000)") ")") 'Lid)
+		(theorem F abj_proE ((W P class)) (s "abp_kPro W P -> (" (load "P" "cpu_xBB" "elf_cells") ") /\\ (" (load "(pAdd P (Tb1 u2))" "cpu_xBC" "(pAdd elf_cells u10000)") ")") 'Lid)
 		(theorem F abj_behind ((P class)) #"pNat P -> pNat (pAdd P (Tb1 u2)) /\ pAdd (pAdd P u1) u4 = pAdd P (Tb1 u2)"
 			(proof (by lia)))
 		(theorem F abj_atCodeI ((N W class) (p k set)) #"(xSet W /\ elf_image k N = W) /\ pNat p -> abl_atCode N W p k" 'Lid)

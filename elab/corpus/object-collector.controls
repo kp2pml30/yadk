@@ -58,8 +58,8 @@
 			[
 				[
 					"backend/collector/proof/settings.scm",
-					"(list #x10000000 ",
-					"(list #x20000000 "
+					"(list #x80000000 ",
+					"(list #x100000000 "
 				],
 				[
 					"backend/collector/proof/settings.mm0",
@@ -68,8 +68,8 @@
 				],
 				[
 					"backend/collector/proof/settings.mm0",
-					"(sx_B1 sx_Z)))))))))))))))))))))))))))))\n",
-					"(sx_B1 sx_Z))))))))))))))))))))))))))))))\n"
+					"(sx_B1 sx_Z))))))))))))))))))))))))))))))))\n",
+					"(sx_B1 sx_Z)))))))))))))))))))))))))))))))))\n"
 				]
 			],
 			"backend/collector/proof/elf",

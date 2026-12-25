@@ -7,6 +7,7 @@
 		(only (bootstrap sx lib context) tr mp* sym)
 		(only (backend amd64-bootstrap proof sx lits) nat add mul lt)
 		(only (bootstrap sx-compiler decode bridge) sxb-isnat sxb-natv)
+		(only (backend amd64-bootstrap proof layout) elf-cells)
 		(only (backend amd64-bootstrap proof prog) in-seg)
 		(prefix (only (backend amd64-baseline proof does) F) backend/amd64-baseline/proof/does:)
 		(prefix (only (backend amd64-baseline proof cells) F) backend/amd64-baseline/proof/cells:))
@@ -24,8 +25,8 @@
 
 		# the address in the instruction is that of the cell
 		(theorem F abl_cellV ((Y class))
-			#"abl_cellNo Y -> natv (nat_add (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))))))))))))))))))))))))) (nat_8 Y)) = abp_cell (natv Y)"
-			(tr `(sylc sxa_addV ,(is #x10000000) (Lsyl nat_8Ty anl)) `(sylc pAddEq ,(sxb-natv #x10000000) (Lsyl abs_ox8V anl))))
+			#"abl_cellNo Y -> natv (nat_add ab_cells (nat_8 Y)) = abp_cell (natv Y)"
+			(tr `(sylc sxa_addV ,(is elf-cells) (Lsyl nat_8Ty anl)) `(sylc pAddEq ,(sxb-natv elf-cells) (Lsyl abs_ox8V anl))))
 		(theorem F abl_cellNoIs ((Y class)) #"abl_cellNo Y -> pNat (natv Y) /\ paLT (natv Y) u2000" '(iand (Lsyl natvNat anl) anr))
 		# registers below 8 do not show in REX
 		(theorem F abl_numLit () #"abl_num sx_Z /\ abl_num (sx_B0 (sx_B0 (sx_B1 sx_Z)))"
@@ -46,9 +47,9 @@
 					(sets `(iand (Lsyl sx_indSet ,(pth 'anl 'anl 'anl 'anr 'anl 'anl)) (Lsyl sx_indSet ,(pth 'anl 'anl 'anl 'anr 'anr))))
 					(raw `(Lsyl abl_raw4 (iand (iand ,ni (iand ,(pth 'anl 'anl 'anr) ,sets)) ,(pth 'anl 'anr 'anr)))) (ob (fst raw))
 					(nY `(Lsyl abl_cellNoIs ,hY)) (av `(Lsyl abl_cellV ,hY)) (low `(Lsyl abl_cellLow ,nY))
-					(nA `(sylc pAddNat ,(n #x10000000) (sylc pMulNat ,(n 8) ,(fst nY))))
+					(nA `(sylc pAddNat ,(n elf-cells) (sylc pMulNat ,(n 8) ,(fst nY))))
 					(quad `(Lsyl abl_quad4 (iand (iand (iand ,ni ,(n 4)) (iand ,(fst (snd raw)) ,sets)) (iand
-						(iand (sylc nat_addTy ,(is #x10000000) (Lsyl nat_8Ty (Lsyl anl ,hY)))
+						(iand (sylc nat_addTy ,(is elf-cells) (Lsyl nat_8Ty (Lsyl anl ,hY)))
 							(mpbird (Lsyl word_ltCongL ,av) (Lmpd (La1i ,(lt #x80000000 #x100000000)) (Lmpd ,low (Lsyl ordTrans ,nA)))))
 						,(snd (snd raw))))))
 					(octet (λ (k ob v) `(mpbird ,(cg 'congr_a64_at same ep same (sym v)) ,(mp* 'abs_a64 ni (n k) ob)))))
@@ -75,7 +76,7 @@
 			#"G -> abl_does N X V E L T (bl_rc O R Y J) r k"
 			(let* ((h (λ path `(Lsyl (Lsyl ,(apply pth path) hr) anl))) (rc `(Lsyl abl_rcText (iand anr (iand ,(h 'anl 'anl) ,(h 'anr)))))
 					(nY `(Lsyl abl_cellNoIs ,(h 'anr 'anr)))
-					(win (in-seg (pth c-set 'anl 'anr 'anr) `(sylc pAddNat ,(n #x10000000) (sylc pMulNat ,(n 8) ,(fst nY))) (fst `(Lsyl abl_cellIn ,nY)))))
+					(win (in-seg (pth c-set 'anl 'anr 'anr) `(sylc pAddNat ,(n elf-cells) (sylc pMulNat ,(n 8) ,(fst nY))) (snd `(Lsyl abl_cellIn ,nY)))))
 				`(!! abl_doesI i p (!! abl_goLoad s s3 ,c-code (iand ,(fst rc) ,(h 'anl 'anr))
 					(iand (Lsyl (Lsyl anl hy) anl) (Lsyl (!! abp_dataHasLoad ii) (iand (iand ,same ,win) (Lsyl (Lsyl anr hy) anl)))) (Lsyl hs anl)
 					,(rest rc `(Lsyl ,c-set anl) '(Lsyl hx (iand (Lsyl anl anl) anr)))))))
@@ -85,7 +86,7 @@
 			#"G -> abl_does N X V E L T (bl_rc (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))) R Y J) r k"
 			(let* ((h (λ path `(Lsyl (Lsyl ,(apply pth path) hr) anl))) (rc `(Lsyl abl_rcText (iand anr (iand ,(is #x89) (iand ,(h 'anl 'anl) ,(h 'anr))))))
 					(nY `(Lsyl abl_cellNoIs ,(h 'anr))) (old (λ path `(Lsyl (Lsyl ,(apply pth path) ,c-set) anl)))
-					(nC `(sylc pAddNat ,(n #x10000000) (sylc pMulNat ,(n 8) (Lsyl ,(fst nY) anl)))))
+					(nC `(sylc pAddNat ,(n elf-cells) (sylc pMulNat ,(n 8) (Lsyl ,(fst nY) anl)))))
 				`(!! abl_doesI i p (!! abl_goStore m m3 ,c-code (mpbid (Lsyl abl_rcOp ,(sxb-natv #x89)) ,(fst rc))
 					(Lsyl (!! abl_cellPut m3) (iand (iand ,nY ,(h 'anl 'anr)) (Lsyl ,(pth 'anl 'anr) ,c-set)))
 					,(rest rc `(iand (iand (iand ,(old 'anl 'anl 'anl) ,(pth 'anr 'anr))

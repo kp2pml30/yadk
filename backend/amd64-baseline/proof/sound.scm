@@ -5,6 +5,7 @@
 		(core mm1)
 		(only (backend object proof tac) at up pth fst snd num)
 		(only (model amd64 mem sem) bkM-nat)
+		(only (backend amd64-bootstrap proof layout) elf-code-end)
 		(only (bootstrap sx lib context) tr sym)
 		(prefix (only (backend amd64-baseline proof values) F) backend/amd64-baseline/proof/values:)
 		(prefix (only (backend amd64-baseline proof lofset) F) backend/amd64-baseline/proof/lofset:)
@@ -18,7 +19,6 @@
 		(import-unit F backend/amd64-baseline/proof/meets:F)
 		(import-unit F backend/amd64-baseline/proof/starts:F)
 		(define (s . xs) (string-concatenate xs))
-		(define c28 268435456)
 
 		# -- The end has no step
 
@@ -47,7 +47,7 @@
 		(theorem F abj_world ((B O class) (bound c z s set)
 				(h #"sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B)"))
 			(s image " -> ((abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B) /\\ ((sx_isLabels (abg_labels B) /\\ abs_lb (abg_labels B)) /\\ "
-				"(pNat (x_len (sxd_bytes O)) /\\ ~ paLT u10000000 (pAdd u400000 (x_len (sxd_bytes O)))))) /\\ xSet (sxd_bytes O)) /\\ "
+				"(pNat (x_len (sxd_bytes O)) /\\ ~ paLT elf_codeEnd (pAdd u400000 (x_len (sxd_bytes O)))))) /\\ xSet (sxd_bytes O)) /\\ "
 				"(sx_isList sxt_BBlock B /\\ abl_placedOk (sxd_bytes O) B (abg_Lof B) (abg_labels B))")
 			`(iand (iand (iand h (iand ,labels (Lsyl elf_fileLen ,elf-file))) ,v-set) (iand anl ,placed)))
 		# The simulation: `hi`, `hu` and `hs` of `abj_refines` and `abj_halts`
@@ -84,7 +84,7 @@
 			'(Lsyl (bi2i (!! xProgramAt l)) (Lsyl (!! eximi l (iand (Lsyl anl anl) anr)) (bi1i (!! abj_lowAt l)))))
 		(theorem F pub abl_lowSoundOf ((C B O class)
 				(h #"sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B)"))
-			(s "(" image ") /\\ (pNat C /\\ ~ paLT C u10000000) -> refines (elf_regTraces (sxd_bytes O)) (yb_lowTraces C (sxd_prog B))")
+			(s "(" image ") /\\ (pNat C /\\ ~ paLT C elf_codeEnd) -> refines (elf_regTraces (sxd_bytes O)) (yb_lowTraces C (sxd_prog B))")
 			(let ((small '(Lsyl (Lsyl anl anl) (Lsyl abg_image anl))) (file '(Lsyl (!! abg_file c z s) anl)))
 				`(iand (a1d (Lsyl (!! abj_startHas s x) ,(pth file 'anl 'anl 'anr)))
 					(!! iald g (exp (Lsyl (!! abj_lowIn l) (iand (Lsyl (Lsyl abj_lofSet ,small) anl) (iand
@@ -93,7 +93,7 @@
 		(theorem F pub abl_soundOf ((B O class) (bound b o set)
 				(h #"sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B)"))
 			(s "ws_isSet O -> ws_isSet B -> " image " -> refines (elf_regTraces (sxd_bytes O)) (yb_traces (sxd_prog B))")
-			(let ((low `(Lsyl (abl_lowSoundOf h) (iand Lid (La1i (iani ,(bkM-nat c28) (ax_mp ,(bkM-nat c28) ordIrrefl)))))))
+			(let ((low `(Lsyl (abl_lowSoundOf h) (iand Lid (La1i (iani ,(bkM-nat elf-code-end) (ax_mp ,(bkM-nat elf-code-end) ordIrrefl)))))))
 				`(La1i (La1i (iand (a1d (Lsyl (!! abj_startHas s x) ,(pth '(!! abg_file c z s) 'anl 'anl 'anr)))
 					(!! iald g (exp (Lsyl (!! abj_lowAny l) (Lmpd anr (Lsyl (!! eal g) (Lsyl anr (Lsyl ,low anl))))))))))))
 
@@ -105,7 +105,7 @@
 			'(Lsyl (!! eex l (mpbid (Lsyl abj_endsCg anr) anl)) alanex))
 		(theorem F pub abl_haltsOf ((C B O H class) (bound l set) (nil #"mz e. H")
 				(h #"sx_isList sxt_BBlock B /\ bl_image B = sx_Some O -> abl_bodiesOk (sxd_bytes O) B (abg_Lof B) (abg_labels B)"))
-			(s "((" image ") /\\ (pNat C /\\ ~ paLT C u10000000)) /\\ A. l (yb_layout (sxd_prog B) l /\\ yb_low C l -> yl_halts (yb_start (sxd_prog B)) (yb_step (sxd_prog B) l) H) -> "
+			(s "((" image ") /\\ (pNat C /\\ ~ paLT C elf_codeEnd)) /\\ A. l (yb_layout (sxd_prog B) l /\\ yb_low C l -> yl_halts (yb_start (sxd_prog B)) (yb_step (sxd_prog B) l) H) -> "
 				"yl_halts (elf_start (sxd_bytes O)) (elf_regStep (x_len (sxd_bytes O))) H")
 			(let ((small `(Lsyl (Lsyl anl anl) (Lsyl abg_image ,(up 2)))))
 				`(Lsyl (!! abj_coreHalts a b c d e w z s s1 t1 p1 r1 k1 e1 u1 v1 nil h) (iand ,(up 2)
