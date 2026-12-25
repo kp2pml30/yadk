@@ -275,6 +275,7 @@
 		(generate F (λ (env mutation)
 			(let ((lemmas (cons (cons 'bl_spills (cons 56 spills-by)) (car (all-parts env)))))
 				(append (map (of-form env lemmas 'bl_op "bly_op") ops) (map (of-form env lemmas 'bl_test "bly_test") tests)))))
+		(define (in? x e) (if (pair? e) (or (in? x (car e)) (in? x (cdr e))) (eq? x e)))
 		# what the 3 ends of a body have behind their arguments
 		(generate F (λ (env mutation)
 			(let* ((d (env-term env 'bl_end)) (xs (map binder-name (term-args d))) (jump (list-ref d 5)) (ind (cadddr jump)) (exit (cadddr ind)) (tail (λ (e) (last e #false))))
@@ -282,6 +283,6 @@
 					(λ (end)
 						(let* ((name (car end)) (most (cadr end)) (e (caddr end)) (r (bound env (car (all-parts env)) e '(sx_Nil) closed)))
 							(if (> (car r) most) (error "lengths: a longer end than the table says" (list name (car r) most)))
-							`(local (theorem ,name ,(regs xs) () (wi (wtru) (bly_by ,(num most) (sx_Nil) ,e))) ,(above (car r) most 'bly_byMore (cdr r)))))
+							`(local (theorem ,name ,(regs (keep (λ (x) (in? x e)) xs)) () (wi (wtru) (bly_by ,(num most) (sx_Nil) ,e))) ,(above (car r) most 'bly_byMore (cdr r)))))
 					`((bly_endJump 5 ,(tail (caddr jump))) (bly_endInd 2 ,(tail (tail (caddr ind)))) (bly_endExit 17 ,(caddr exit)))))))
 	))
