@@ -12,3 +12,14 @@ theorem obl_simLshr (P D Q L: class) (x i y k: set): $ yb_layout P D -> obl_sims
 theorem obl_simMul (P D Q L: class) (x j y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bMul j y z)) k) $;
 theorem obl_simDivu (P D Q L: class) (x y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bDivu y z)) k) $;
 theorem obl_simRemu (P D Q L: class) (x y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bRemu y z)) k) $;
+theorem obl_simAnd (P D Q L: class) (x y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bAnd y z)) k) $;
+theorem obl_simOr (P D Q L: class) (x y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bOr y z)) k) $;
+theorem obl_simXor (P D Q L: class) (x y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bXor y z)) k) $;
+theorem obl_simShlBy (P D Q L: class) (x j y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bShlBy j y z)) k) $;
+theorem obl_simLshrBy (P D Q L: class) (x j y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bLshrBy j y z)) k) $;
+theorem obl_simAshrBy (P D Q L: class) (x j y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bAshrBy j y z)) k) $;
+theorem obl_simLts (P D Q L: class) (x j y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bLts j y z)) k) $;
+theorem obl_simDivs (P D Q L: class) (x j y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bDivs j y z)) k) $;
+theorem obl_simRems (P D Q L: class) (x j y z k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bRems j y z)) k) $;
+theorem obl_simAshr (P D Q L: class) (x j i y k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bAshr j i y)) k) $;
+theorem obl_simSext (P D Q L: class) (x j y k: set): $ yb_layout P D -> obl_sims P D Q L (sx_oLet x (sx_oB (sx_bSext j y)) k) $;
