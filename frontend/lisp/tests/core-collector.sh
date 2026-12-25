@@ -9,7 +9,7 @@ self=${2:-$PWD}
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "core-collector: $*" >&2; exit 1; }
-source frontend/lisp/tests/limited.sh
+source elab/limited.sh
 [[ -z ${2:-} || -f $self/frontend/lisp/self/compile.scm ]] || fail "no frontend/lisp/self/compile.scm in $self"
 
 # built TEXT: as $dir/arena and as $dir/collector

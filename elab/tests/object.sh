@@ -3,6 +3,8 @@
 # against an interpreter of the source, the limits of ref_new, and what the lowering refuses
 # Usage: object.sh YA-ELAB SCRATCH
 set -euo pipefail
+source "$(dirname "$0")/../limited.sh"
+limit_script 8G "$@"
 lisp=$(realpath "$1")
 s=$(realpath "$2")/object
 cd "$(dirname "$0")/../.."

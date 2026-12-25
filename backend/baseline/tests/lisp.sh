@@ -7,7 +7,7 @@ lisp=$1 compiler=$2 dir=$3 count=$4 seed=$5
 cd "$(dirname "$0")/../../.."
 ulimit -c 0
 fail() { echo "baseline, Lisp: $*" >&2; exit 1; }
-source frontend/lisp/tests/limited.sh
+source elab/limited.sh
 # TO IN OUT: the compiler with the output TO in the header, which is its 4th word
 compile() {
 	local got=0

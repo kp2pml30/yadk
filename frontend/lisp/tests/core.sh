@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "core: $*" >&2; exit 1; }
-source frontend/lisp/tests/limited.sh
+source elab/limited.sh
 count=0
 # ends STATUS OUT ERR TEXT: the ELF of TEXT ends with STATUS and writes just OUT and ERR, in the format of printf
 ends() {

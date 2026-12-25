@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The reader: the programs of ../../tests/programs.scm do the same as by the pass in SX, it takes the texts that the pass takes, but for its limits, and
-# a text needs no more of the arena than is there
+# a text needs no more of the arena than is there. The parts run side by side
 # Usage: check.sh [YA-ELAB [COUNT [SEED]]]
 set -euo pipefail
 lisp=${1:-ya-elab} count=${2:-60} seed=${3:-1}
@@ -9,7 +9,7 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 fail() { echo "reader: $*" >&2; exit 1; }
 ulimit -c 0
-source frontend/lisp/tests/limited.sh
+source elab/limited.sh
 src=frontend/lisp/reader baseline=backend/baseline
 loops=($src/{text,records,forms}.myair)
 texts() { "$lisp" -I elab -I . $src/tests/texts.scm "$@"; }
@@ -19,160 +19,211 @@ cmp "$dir/parts.myair" $src/parts.myair || fail "write parts.myair again: parts.
 echo '(block one-more (R) (waits do-end 0 0 0 0 0 0) (done))' >"$dir/more.myair"
 ! "$lisp" -I elab -I . $src/parts.scm $src/arena.myair "${loops[@]}" "$dir/more.myair" >"$dir/out" 2>&1 || fail "an item that is not counted"
 
+# PID ...: all of them end well
+all_of() {
+	local pid bad=0
+	for pid; do wait "$pid" || bad=1; done
+	((bad == 0)) || exit 1
+}
 # NAME FILE ...: the program of the files
 build() {
 	"$lisp" -I elab -I . frontend/myair/main.scm "${@:2}" >"$dir/$1.yair"
 	"$lisp" -I elab -I . cmd/yc.scm "$dir/$1.yair" "$dir/$1"
 	chmod +x "$dir/$1"
 }
-build reader $src/{parts,arena,main,write}.myair "${loops[@]}"
-build both $baseline/{parts,arena}.myair $src/{parts,arena,main,compile}.myair "${loops[@]}" $baseline/{main,loop,amd64,objects,lisp}.myair
-build baseline $baseline/{parts,arena,main,loop,amd64,objects,lisp}.myair
-build usage $src/{parts,arena,main}.myair $src/tests/usage.myair "${loops[@]}"
+build reader $src/{parts,arena,main,write}.myair "${loops[@]}" &
+pids=($!)
+build both $baseline/{parts,arena}.myair $src/{parts,arena,main,compile}.myair "${loops[@]}" $baseline/{main,loop,amd64,objects,lisp}.myair &
+pids+=($!)
+build baseline $baseline/{parts,arena,main,loop,amd64,objects,lisp}.myair &
+pids+=($!)
+build usage $src/{parts,arena,main}.myair $src/tests/usage.myair "${loops[@]}" &
+pids+=($!)
 # 1 part of each is too small
 shares=(node step symbol undone todo const result)
 for part in "${shares[@]}"; do
-	sed -E "s/^(\(define $part-share) .*/\1 1)/" $src/parts.myair >"$dir/tight.myair"
-	build "tight-$part" "$dir/tight.myair" $src/{arena,main,write}.myair "${loops[@]}"
+	sed -E "s/^(\(define $part-share) .*/\1 1)/" $src/parts.myair >"$dir/tight-$part.myair"
+	build "tight-$part" "$dir/tight-$part.myair" $src/{arena,main,write}.myair "${loops[@]}" &
+	pids+=($!)
 done
+all_of "${pids[@]}"
 "$lisp" -I elab -I . $src/runtime.scm "$dir/runtime"
+runtime=$(od -An -v -tu8 -j32 -N8 "$dir/runtime")
 
-# NAME TEXT: the program NAME with the text, its output in $dir/out, and its status in `got`
+# Each part has its own directory W
+
+# NAME TEXT: the program NAME with the text, its output in $w/out, and its status in `got`
 run() {
 	got=0
-	cat "$dir/runtime" "$2" | "$dir/$1" >"$dir/out" 2>"$dir/err" || got=$?
+	cat "$dir/runtime" "$2" | limited "$dir/$1" >"$w/out" 2>"$w/err" || got=$?
 }
+# RECORDS NAME: $w/elf is what the baseline makes of them
+compile() { limited "$dir/baseline" <"$1" >"$w/elf" || fail "$2: refused by the baseline"; }
 # TEXT: refused, with a place in it and a reason
 refused() {
 	run reader "$1"
-	[[ $got == 1 && ! -s $dir/out && $(<"$dir/err") =~ ^[0-9a-f]{14}2[0-9]$ ]] || fail "$(basename "$1"): exit $got, not refused: $(<"$dir/err")"
-	((16#$(head -c 14 "$dir/err") <= $(stat -c %s "$1"))) || fail "$(basename "$1"): a place behind the text"
+	[[ $got == 1 && ! -s $w/out && $(<"$w/err") =~ ^[0-9a-f]{14}2[0-9]$ ]] || fail "$(basename "$1"): exit $got, not refused: $(<"$w/err")"
+	((16#$(head -c 14 "$w/err") <= $(stat -c %s "$1"))) || fail "$(basename "$1"): a place behind the text"
 }
-# TEXT: with a part too small the same as in $dir/want or refused, each part in turn
+# TEXT: with a part too small the same as in $w/want or refused, each part in turn
+turn=0
 tight() {
 	local part=${shares[turn++ % ${#shares[@]}]}
 	run "tight-$part" "$1"
 	if ((got == 0)); then
-		cmp "$dir/out" "$dir/want" || fail "$(basename "$1"): other records with few $part"
-		same=$((same + 1))
+		cmp "$w/out" "$w/want" || fail "$(basename "$1"): other records with few $part"
+		echo same >>"$w/tight"
 	else
-		((got == 1)) && [[ $(<"$dir/err") == *29 ]] || fail "$(basename "$1"): exit $got with few $part: $(<"$dir/err")"
-		full[$part]=$((${full[$part]:-0} + 1))
+		((got == 1)) && [[ $(<"$w/err") == *29 ]] || fail "$(basename "$1"): exit $got with few $part: $(<"$w/err")"
+		echo "$part" >>"$w/tight"
 	fi
 }
 
-declare -A full
-turn=0 same=0
-mkdir "$dir/programs"
-programs=$(texts programs "$dir/programs" "$count" "$seed")
-seq 5000 >"$dir/in"
 # FILE RECORDS: how the program ends
 ends() {
-	"$dir/baseline" <"$2" >"$dir/elf" || fail "$(basename "$1"): refused by the baseline"
-	chmod +x "$dir/elf"
+	compile "$2" "$(basename "$1")"
+	chmod +x "$w/elf"
 	local status=0
-	limited "$dir/elf" <"$dir/in" >"$dir/$1.out" 2>"$dir/$1.err" || status=$?
-	echo "$status" >"$dir/$1.status"
+	limited "$w/elf" <"$dir/in" >"$w/$1.out" 2>"$w/$1.err" || status=$?
+	echo "$status" >"$w/$1.status"
 }
 # NAME: whether the program had no memory or no time, so there is nothing to compare
-cut_off() { [[ $(<"$dir/$1.status") == 137 || $(<"$dir/$1.status") == 124 ]]; }
-endless=()
-for ((i = 0; i < programs; i++)); do
-	n=$dir/programs/$i
-	ends today "$n.today"
-	if cut_off today; then
-		endless+=("$i: $(<"$dir/today.status")")
-		continue
-	fi
-	for kind in core let; do
-		run reader "$n.$kind"
-		((got == 0)) || fail "$i.$kind: exit $got: $(<"$dir/err")"
-		mv "$dir/out" "$dir/records"
-		ends new "$dir/records"
-		! cut_off new || fail "$i.$kind: no memory or no time ($(<"$dir/new.status")), but today's ends: $(head -c 2000 "$n.$kind")"
-		for what in status out err; do cmp "$dir/today.$what" "$dir/new.$what" || fail "$i.$kind: another $what"; done
-		run both "$n.$kind"
-		((got == 0)) && cmp "$dir/out" "$dir/elf" || fail "$i.$kind: another ELF from 1 program"
-		mv "$dir/records" "$dir/want"
-		tight "$n.$kind"
+cut_off() { [[ $(<"$w/$1.status") == 137 || $(<"$w/$1.status") == 124 ]]; }
+# FROM STEP: every STEP-th program
+programs() {
+	local i n kind what
+	for ((i = $1; i < programs; i += $2)); do
+		n=$dir/programs/$i
+		ends today "$n.today"
+		! cut_off today || fail "$i: should end, but has no memory (137) or no time (124) by the pass in SX: $(<"$w/today.status")"
+		for kind in core let; do
+			run reader "$n.$kind"
+			((got == 0)) || fail "$i.$kind: exit $got: $(<"$w/err")"
+			mv "$w/out" "$w/want"
+			ends new "$w/want"
+			! cut_off new || fail "$i.$kind: no memory or no time ($(<"$w/new.status")), but today's ends: $(head -c 2000 "$n.$kind")"
+			for what in status out err; do cmp "$w/today.$what" "$w/new.$what" || fail "$i.$kind: another $what"; done
+			run both "$n.$kind"
+			((got == 0)) && cmp "$w/out" "$w/elf" || fail "$i.$kind: another ELF from 1 program"
+			tight "$n.$kind"
+		done
 	done
-done
-((${#endless[@]} == 0)) || fail "programs that should end have no memory (137) or no time (124) by the pass in SX: ${endless[*]}"
+}
 
-mkdir "$dir/taken"
-all=$(texts taken "$dir/taken" "$((count * 50))" "$seed")
-yes=0
-for f in "$dir"/taken/*.yes; do
-	run reader "$f"
-	((got == 0)) || fail "$(basename "$f"): refused: $(<"$dir/err")"
-	"$dir/baseline" <"$dir/out" >"$dir/elf" || fail "$(basename "$f"): refused by the baseline"
-	mv "$dir/out" "$dir/want"
-	tight "$f"
-	yes=$((yes + 1))
-done
-for f in "$dir"/taken/*.no; do refused "$f"; done
+# FROM STEP: every STEP-th text
+taken() {
+	local files=("$dir"/taken/*) i f
+	for ((i = $1; i < ${#files[@]}; i += $2)); do
+		f=${files[i]}
+		if [[ $f == *.no ]]; then
+			refused "$f"
+			continue
+		fi
+		run reader "$f"
+		((got == 0)) || fail "$(basename "$f"): refused: $(<"$w/err")"
+		mv "$w/out" "$w/want"
+		compile "$w/want" "$(basename "$f")"
+		tight "$f"
+	done
+}
 
 # what is allowed at most, and 1 more. Behind the text are 2 more instructions
-mkdir "$dir/limits"
-texts limits "$dir/limits"
-runtime=$(od -An -v -tu8 -j32 -N8 "$dir/runtime")
-lambdas() { awk -v n="$1" 'BEGIN { for (i = 0; i < n; i++) printf "(define f%d(#lambda()car))", i; print "(define main car)" }'; }
-ones() { awk -v n="$1" 'BEGIN { printf "(define main (#quote ("; for (i = 0; i < n; i++) printf "1 "; print ")))" }'; }
-# the runtime's blocks, the start and that of the program
-most=$((250000 - $(od -An -v -tu8 -j8 -N8 "$dir/runtime") - 2))
-lambdas "$most" >"$dir/limits/blocks.yes"
-lambdas $((most + 1)) >"$dir/limits/blocks.no"
-# 2 for each number; 8 constants, 5 ops of the program with 3 words in lists, 2 at the end
-most=$(((2000000 - runtime / 8 - 18) / 2))
-ones "$most" >"$dir/limits/instructions.yes"
-ones $((most + 1)) >"$dir/limits/instructions.no"
-for f in "$dir"/limits/*.yes; do
-	run reader "$f"
-	((got == 0)) || fail "$(basename "$f"): exit $got: $(<"$dir/err")"
-	"$dir/baseline" <"$dir/out" >"$dir/elf" || fail "$(basename "$f"): refused by the baseline"
-	refused "${f%.yes}.no"
-	[[ $(<"$dir/err") == *28 ]] || fail "$(basename "$f"): no limit but $(<"$dir/err")"
-done
+limits() {
+	local f most
+	mkdir "$w/texts"
+	texts limits "$w/texts"
+	lambdas() { awk -v n="$1" 'BEGIN { for (i = 0; i < n; i++) printf "(define f%d(#lambda()car))", i; print "(define main car)" }'; }
+	ones() { awk -v n="$1" 'BEGIN { printf "(define main (#quote ("; for (i = 0; i < n; i++) printf "1 "; print ")))" }'; }
+	# the runtime's blocks, the start and that of the program
+	most=$((250000 - $(od -An -v -tu8 -j8 -N8 "$dir/runtime") - 2))
+	lambdas "$most" >"$w/texts/blocks.yes"
+	lambdas $((most + 1)) >"$w/texts/blocks.no"
+	# 2 for each number; 8 constants, 5 ops of the program with 3 words in lists, 2 at the end
+	most=$(((2000000 - runtime / 8 - 18) / 2))
+	ones "$most" >"$w/texts/instructions.yes"
+	ones $((most + 1)) >"$w/texts/instructions.no"
+	for f in "$w"/texts/*.yes; do
+		run reader "$f"
+		((got == 0)) || fail "$(basename "$f"): exit $got: $(<"$w/err")"
+		mv "$w/out" "$w/want"
+		compile "$w/want" "$(basename "$f")"
+		refused "${f%.yes}.no"
+		[[ $(<"$w/err") == *28 ]] || fail "$(basename "$f"): no limit but $(<"$w/err")"
+	done
+}
 
+# HEAD WHAT: refused, as there is no runtime
+no_runtime() {
+	local got=0
+	limited "$dir/reader" <"$1" >"$w/out" 2>"$w/err" || got=$?
+	[[ $got == 1 && ! -s $w/out && $(<"$w/err") == *20 ]] || fail "exit $got for $2"
+	echo "$2" >>"$w/heads"
+}
 # no runtime: nothing, a part of it, another version, rank or length
-bad=0
-for size in 0 8 63 64 1000 $((runtime + 63)); do
-	head -c "$size" "$dir/runtime" >"$dir/head"
-	got=0
-	"$dir/reader" <"$dir/head" >"$dir/out" 2>"$dir/err" || got=$?
-	[[ $got == 1 && ! -s $dir/out && $(<"$dir/err") == *20 ]] || fail "exit $got for $size octets of the runtime"
-	bad=$((bad + 1))
-done
-for at in 0 15 16 32 38 39; do
-	cp "$dir/runtime" "$dir/head"
-	printf '\x81' | dd of="$dir/head" bs=1 seek="$at" conv=notrunc status=none
-	got=0
-	"$dir/reader" <"$dir/head" >"$dir/out" 2>"$dir/err" || got=$?
-	[[ $got == 1 && ! -s $dir/out && $(<"$dir/err") == *20 ]] || fail "exit $got for a wrong octet $at of the head"
-	bad=$((bad + 1))
-done
+heads() {
+	local size at
+	for size in 0 8 63 64 1000 $((runtime + 63)); do
+		head -c "$size" "$dir/runtime" >"$w/head"
+		no_runtime "$w/head" "$size octets of the runtime"
+	done
+	for at in 0 15 16 32 38 39; do
+		cp "$dir/runtime" "$w/head"
+		printf '\x81' | dd of="$w/head" bs=1 seek="$at" conv=notrunc status=none
+		no_runtime "$w/head" "a wrong octet $at of the head"
+	done
+}
 
-shapes=0
-for size in 1 2000 25000 100000; do
-	mkdir "$dir/shapes$size"
-	texts shapes "$dir/shapes$size" "$size"
-	for f in "$dir/shapes$size"/*; do
+# SIZE: the worst texts of about SIZE octets
+shapes() {
+	local size=$1 f parts i
+	mkdir "$w/texts"
+	texts shapes "$w/texts" "$size"
+	for f in "$w"/texts/*; do
 		run usage "$f"
 		if ((got != 0)); then
 			# more instructions than there may be
-			((size > 2000)) && [[ $(<"$dir/err") == *28 ]] || fail "$(basename "$f") of $size octets: exit $got: $(<"$dir/err")"
+			((size > 2000)) && [[ $(<"$w/err") == *28 ]] || fail "$(basename "$f") of $size octets: exit $got: $(<"$w/err")"
 			continue
 		fi
-		read -ra parts < <(od -An -v -tu8 -w112 "$dir/out")
+		read -ra parts < <(od -An -v -tu8 -w112 "$w/out")
 		[[ -z ${SHAPES:-} ]] || echo "$(basename "$f") $(stat -c %s "$f") ${parts[*]}"
 		for i in 0 2 4 6 8 10 12; do ((parts[i] <= parts[i + 1])) || fail "$(basename "$f") of $size octets takes more than part $i"; done
-		shapes=$((shapes + 1))
+		echo "$f" >>"$w/shapes"
 		((size == 2000)) || continue
 		run reader "$f"
-		mv "$dir/out" "$dir/want"
-		for _ in "${shares[@]}"; do tight "$f"; done
+		mv "$w/out" "$w/want"
+		for i in "${shares[@]}"; do tight "$f"; done
 	done
-done
-for part in "${shares[@]}"; do ((${full[$part]:-0} > 0)) || fail "no text needs more of $part than its slack"; done
-((same > 0)) || fail "no text fits into a tight arena"
-echo "reader: $programs programs do the same by 2 ways each, $((turn - same)) of $turn times a tight arena is full; $yes of $all texts taken; $bad heads and $shapes shapes: OK"
+}
+
+mkdir "$dir/programs" "$dir/taken"
+seq 5000 >"$dir/in"
+texts programs "$dir/programs" "$count" "$seed" >"$dir/programs.count" &
+pids=($!)
+texts taken "$dir/taken" "$((count * 50))" "$seed" >"$dir/taken.count" &
+pids+=($!)
+all_of "${pids[@]}"
+programs=$(<"$dir/programs.count") all=$(<"$dir/taken.count")
+files=("$dir"/taken/*)
+((${#files[@]} == all)) || fail "${#files[@]} of $all texts are there"
+
+pids=()
+# COMMAND ...: as a part of its own
+part() {
+	local w=$dir/part${#pids[@]}
+	mkdir "$w"
+	"$@" &
+	pids+=($!)
+}
+for i in 0 1 2; do part programs $i 3; done
+for i in 0 1 2 3; do part taken $i 4; done
+part limits
+part heads
+for size in 1 2000 25000 100000; do part shapes $size; done
+all_of "${pids[@]}"
+
+cat "$dir"/part*/tight >"$dir/tight"
+for part in "${shares[@]}" same; do grep -qx "$part" "$dir/tight" || fail "no text that shows a tight arena: $part"; done
+yes=("$dir"/taken/*.yes)
+echo "reader: $programs programs do the same by 2 ways each, $(grep -cvx same "$dir/tight") of $(wc -l <"$dir/tight") times a tight arena is full;" \
+	"${#yes[@]} of $all texts taken; $(cat "$dir"/part*/heads | wc -l) heads and $(cat "$dir"/part*/shapes | wc -l) shapes: OK"

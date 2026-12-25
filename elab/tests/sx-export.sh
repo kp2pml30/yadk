@@ -4,6 +4,8 @@
 # units are the corpus tasks SX-export, SX-export-reuse and SX-pilot
 # Usage: sx-export.sh YA-ELAB
 set -euo pipefail
+source "$(dirname "$0")/../limited.sh"
+limit_script 8G "$@"
 lisp=$(realpath "$1")
 cd "$(dirname "$0")/../.."
 
