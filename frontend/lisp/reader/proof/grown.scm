@@ -4,7 +4,6 @@
 		(core file)
 		(core mm1)
 		(frontend sx text terms)
-		(only (frontend sx source tac) ialds)
 		(only (frontend lisp source machine) flat)
 		(prefix (only (frontend lisp source decide) F) frontend/lisp/source/decide:)
 		(prefix (only (frontend lisp reader proof tree) F) frontend/lisp/reader/proof/tree:))
@@ -16,7 +15,8 @@
 
 		(define opaque '(lrt_below lrt_behind lrt_once lrt_sole lrt_words lrt_ways lrt_numbers lrt_kept lrt_blank lrt_slot lrt_digit lrt_part lrt_lacks))
 		(theorem F lrtBlankSame ((M N R S I J class)) #"M = N /\ (R = S /\ I = J) -> (lrt_blank M R I <-> lrt_blank N S J)" (proof (by congr)))
-		(define same '(same lnAddC lrtBlankSame lrtSlotC lrtAtC lrtLacksC lrtDigitC))
+		(theorem F lrtKeptSame ((M N R C I J K L class)) #"I = K /\ J = L -> (lrt_kept M N R C I J <-> lrt_kept M N R C K L)" (proof (by congr)))
+		(define same '(same lnAddC lrtBlankSame lrtKeptSame lrtSlotC lrtAtC lrtLacksC lrtDigitC))
 		(define (decided . more) `(:steps (by decide ,@opaque ,@more ,same)))
 		(theorem F lrtLacksBehind ((W class) (w j l set)) #"(lrt_behind W /\ lrt_lacks W (pr w j)) /\ lrt_digit l -> lrt_lacks W (pr (pr w j) l)"
 			`(mtand ,(snd 'anl) ,(open 'anr (list '(q1) (snd `(Lsyl lrtBehind (iand ,(fst (fst (up 2))) (iand anr (La1i (xSetP xSetS xSetS))))))))))
@@ -123,4 +123,46 @@
 				(iand
 					(!! iald v1 (!! iald k1 (!! iald l1 (exp lrtGiveWay))))
 					(!! iald v1 (!! iald k1 (exp (Lsyl lrtGiveNumber (iand anl (iand anr (La1i em)))))))))))
+
+		# -- The same steps in another memory
+		(define stays "lrt_tree M R c W Y D /\\ lrt_kept M N R c c mz")
+		(theorem F lrtStaysWay ((M N R W Y D class) (c v k l set)) (str "(" stays #") /\ (pr v k e. W /\ lrt_digit l) -> lrt_way N R W v k l")
+			(decided '(through lrtWays lrtBelow lrtKept lrtDigitPart lrtIrrefl)))
+		(theorem F lrtStaysNumber ((M N R W Y D class) (c v k set)) (str "(" stays #") /\ pr v k e. W -> lrt_number N R Y v k")
+			(decided '(through lrtNumbers lrtBelow lrtKeptNumber lrtIrrefl)))
+		(theorem F lrtStaysRest ((M N R W Y D class) (c set)) (str stays #" -> ((pNat R /\ ~ R = mz) /\ (pNat c /\ pNat D)) /\ (lrt_shape W c /\ lrt_named W Y D)") (decided))
+		(theorem F pub lrt_treeStays ((M N R W Y D class) (c set)) (str stays " -> lrt_tree N R c W Y D")
+			`(iand ,(fst 'lrtStaysRest) (iand ,(snd 'lrtStaysRest)
+				(iand (!! iald v1 (!! iald k1 (!! iald l1 (exp lrtStaysWay)))) (!! iald v1 (!! iald k1 (exp lrtStaysNumber)))))))
+
+		# -- The root alone
+		(define root "lt_add mz (pr mz mz)")
+		(theorem F lrtNone ((X class)) #"X e. mz -> ~ mz = mz" '(sylc absurd (La1i lnNot0) Lid))
+		(theorem F lrtNoneHas ((X class) (bound q set)) "lrt_lacks mz X" '(!! nexi q lnNot0))
+		(theorem F lrtNoneLacks ((X class)) "lrt_lacks mz X" '(!! lrtNoneHas q1))
+		(theorem F lrtRootLacks ((v l set)) (str "lrt_lacks (" root ") (pr v l)")
+			`(ax_mp (iani lrtNoneLacks (xPairNe xSetS)) (!! lrtLacksNew q1 (xSetP xSetS xSetS) ,(num-set 0) ,(num-set 0))))
+		(theorem F lrtRootIn ((v k set)) (str "pr v k e. " root #" -> v = mz /\ k = mz") (decided '(through lrtAddOut lrtNone)))
+		(theorem F lrtRootBelow ((v k set)) (str "pr v k e. " root #" -> pNat k /\ paLT k u1")
+			`(iand (mpbird (Lsyl lgNatC ,(snd 'lrtRootIn)) (La1i ,(nat 0))) (mpbird (Lsyl word_ltCongL ,(snd 'lrtRootIn)) (La1i ,(lt 0 1)))))
+		(theorem F lrtRootOnce ((v k l set)) (str "pr v k e. " root #" /\ pr v l e. " root " -> k = l") (decided '(through lrtRootIn)))
+		(theorem F lrtRootSole ((u v k set)) (str "pr u k e. " root #" /\ pr v k e. " root " -> u = v") (decided '(through lrtRootIn)))
+		(theorem F lrtRootBehind ((v l k set)) (str "pr (pr v l) k e. " root #" -> lrt_digit l /\ lrt_has (" root ") v") (decided '(through lrtAddOut lrtNone)))
+		(theorem F lrtRootWay ((M R class) (v k l set)) (str #"lrt_blank M R mz /\ (pr v k e. " root #" /\ lrt_digit l) -> lrt_way M R (" root ") v k l")
+			(decided '(through lrtRootIn lrtBlank lrtDigitPart) '(back lrtRootLacks)))
+		(theorem F lrtRootNumber ((M R class) (v k set)) (str #"lrt_blank M R mz /\ pr v k e. " root " -> lrt_number M R mz v k")
+			(decided '(through lrtRootIn lrtBlankNumber) '(back lrtNoneLacks)))
+		(define no '(sylc absurd (La1i lnNot0) Lid))
+		(theorem F pub lrt_treeRoot ((M R class)) (str #"(pNat R /\ ~ R = mz) /\ lrt_blank M R mz -> lrt_tree M R u1 (" root ") mz mz")
+			`(iand (iand anl (La1i (iani ,(nat 1) ,(nat 0)))) (iand
+				(iand
+					(iand (Lsyl lrtAddIn (iand (La1i (xSetP ,(num-set 0) ,(num-set 0))) (orrd ,refl))) (La1i (iani
+						(iani (!! ax_gen v1 (!! ax_gen k1 lrtRootBelow)) (!! ax_gen v1 (!! ax_gen l1 (!! ax_gen k1 lrtRootBehind))))
+						(iani (!! ax_gen v1 (!! ax_gen k1 (!! ax_gen l1 lrtRootOnce))) (!! ax_gen u1 (!! ax_gen v1 (!! ax_gen k1 lrtRootSole)))))))
+					(La1i (iani
+						(iani (!! ax_gen v1 (!! ax_gen k1 ,no)) (!! ax_gen v1 (!! ax_gen k1 ,no)))
+						(iani (!! ax_gen v1 (!! ax_gen k1 (!! ax_gen l1 (Lsyl ,no anl)))) (!! ax_gen u1 (!! ax_gen v1 (!! ax_gen k1 (Lsyl ,no anl))))))))
+				(iand
+					(!! iald v1 (!! iald k1 (!! iald l1 (exp (Lsyl lrtRootWay (iand (Lsyl anr anl) anr))))))
+					(!! iald v1 (!! iald k1 (exp (Lsyl lrtRootNumber (iand (Lsyl anr anl) anr)))))))))
 ))
