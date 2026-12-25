@@ -1,0 +1,54 @@
+import "counted.mm0";
+import "blocks.mm0";
+import "../../collector/proof/sizes.mm0";
+--| The addresses in the ELF: the first cell, and the first octet behind the code
+def blm_cells: class = $ blc_cells $;
+def blm_codeEnd: class = $ blc_cells $;
+theorem blm_addSet (A B: class): $ xSet (pAdd A B) $;
+--| `A` if that is a set
+def blm_set (A: class): class = $ ws_if (xSet A) A mz $;
+theorem blm_setSet (A: class): $ xSet (blm_set A) $;
+theorem blm_setIs (A: class): $ xSet A -> blm_set A = A $;
+theorem blm_natIs (A: class): $ pNat A -> blm_set A = A $;
+--| The memory `M` after the store of the word `V` at `Q`, if that can be done, else `M`
+def blm_put (M Q V: class): class =
+  $ ws_if ((pNat Q /\ mem_raw_readable M Q u8) /\ yb_bits u40 V) (seq_write M Q (mem_raw_le u8 V) u8) M $;
+theorem blm_stored (M Q V: class): $ (pNat Q /\ mem_raw_readable M Q u8) /\ yb_bits u40 V -> mem_raw_storeRel M Q u8 V (blm_put M Q V) $;
+theorem blm_putSet (M Q V: class) (hM: $ xSet M $): $ xSet (blm_put M Q V) $;
+theorem blm_putSame (M Q V: class): $ (pNat Q /\ mem_raw_readable M Q u8) /\ yb_bits u40 V -> mem_raw_loadRel (blm_put M Q V) Q u8 V $;
+theorem blm_putRead (M Q V B N: class): $ mem_raw_readable M B N -> mem_raw_readable (blm_put M Q V) B N $;
+--| The words at `B` and `Q` have no octet in common
+def blm_off (B Q: class): wff = $ ~ paLT B (pAdd Q u8) \/ ~ paLT Q (pAdd B u8) $;
+theorem blm_putKeep (M Q V B X: class): $ (pNat B /\ blm_off B Q) -> mem_raw_loadRel M B u8 X -> mem_raw_loadRel (blm_put M Q V) B u8 X $;
+--| The word at `Q` starts `C` octets behind `A` or later, or ends `E` octets behind `A` or before
+def blm_from (A Q C: class): wff = $ pNat Q /\ ~ paLT Q (pAdd A C) $;
+def blm_below (A Q E: class): wff = $ pNat Q /\ ~ paLT (pAdd A E) (pAdd Q u8) $;
+theorem blm_offUp (A B Q D E: class): $ ((pNat A /\ (pNat D /\ pNat E)) /\ ~ paLT D E) /\ (blm_from A B D /\ blm_below A Q E) -> pNat B /\ blm_off B Q $;
+theorem blm_offDown (A B Q D E: class): $ ((pNat A /\ (pNat D /\ pNat E)) /\ ~ paLT D E) /\ (blm_from A Q D /\ blm_below A B E) -> pNat B /\ blm_off B Q $;
+theorem blm_fieldFrom (A C: class): $ pNat A /\ pNat C -> blm_from A (pAdd A C) C $;
+theorem blm_fieldBelow (A C E: class): $ (pNat A /\ pNat C) /\ pAdd C u8 = E -> blm_below A (pAdd A C) E $;
+theorem blm_leEq (D: class): $ pNat D -> ~ paLT D D $;
+theorem blm_leLt (D E: class): $ (pNat D /\ pNat E) /\ paLT E D -> ~ paLT D E $;
+--| The compiler has `K` octets at `A`: the struct `arena` and the parts behind it
+def blm_room (A K: class): wff = $ (pNat A /\ pNat K) /\ (~ paLT u800000000000 (pAdd A K) /\ ~ paLT K blc_size_arena) $;
+theorem blm_sumField (A K C: class): $ blm_room A K /\ (pNat C /\ paLT C u800000000000) -> cgr_sum A C (pAdd A C) $;
+theorem blm_sumMore (A K C D E: class):
+  $ blm_room A K /\ ((pNat C /\ pNat D) /\ (pAdd C D = E /\ (pNat E /\ paLT E u800000000000))) -> cgr_sum (pAdd A C) D (pAdd A E) $;
+--| The word of the block `B` in the layout `L`, which `code_ptr` gives
+def blm_words (L B: class) (.z .w: set): class = $ {z | E. w (pr B w e. L /\ z es. w)} $;
+def blm_word (L B: class): class = $ blm_set (blm_words L B) $;
+theorem blm_wordSet (L B: class): $ xSet (blm_word L B) $;
+theorem blm_blockWord (P L B K: class) (hB: $ xSet B $) (hK: $ xSet K $):
+  $ yb_layout P L /\ pr B K e. P -> pr B (blm_word L B) e. L /\ yb_bits u40 (blm_word L B) $;
+theorem blm_doesAddr (P L G M B S K: class) (hB: $ xSet B $) (hS: $ xSet S $) (hK: $ xSet K $):
+  $ yb_layout P L /\ pr B (pr S K) e. P -> obl_does P L (yb_addr B) G M (yb_code S) (blm_word L B) $;
+theorem blm_leads (P L R B S K M G N: class) (b: set) (hB: $ xSet B $) (hS: $ xSet S $) (hK: $ xSet K $):
+  $ yb_layout P L /\ pr B (pr S K) e. P -> blp_ok P L R B M G b N -> blp_leads P L R (blm_word L B) M G b N $;
+--| `S` has pairs of a start and an end. What a part of the compiler does to the memory: all words apart from the octets of `S` are the same in
+--| `N` as in `M`, and `N` has the octets of `M`
+def blm_clear (B S: class) (.u .v: set): wff = $ A. u A. v (pr u v e. S -> ~ paLT B v \/ ~ paLT u (pAdd B u8)) $;
+def blm_same (S M N: class) (.b .x .l: set): wff =
+  $ A. b A. x ((pNat b /\ blm_clear b S) -> mem_raw_loadRel M b u8 x -> mem_raw_loadRel N b u8 x) /\
+    A. b A. l (mem_raw_readable M b l -> mem_raw_readable N b l) $;
+def blm_span (Q E: class) (.u .v: set): class = $ relationClass u v (u = Q /\ v = E) $;
+def blm_and (S T: class) (.z: set): class = $ {z | z ec. S \/ z ec. T} $;

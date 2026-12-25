@@ -1,0 +1,50 @@
+import "memory.mm0";
+--| There are `K` octets at `B`, all below 2^47
+def blm_area (M B K: class): wff = $ ((pNat B /\ pNat K) /\ ~ paLT u800000000000 (pAdd B K)) /\ mem_raw_readable M B K $;
+theorem blm_zero (B: class): $ pNat B -> B = pAdd B mz $;
+--| The word `C` octets behind `B`, a place `Q`; closed facts on the offsets are hypotheses
+theorem blm_place (M B K C E Q: class) (hC: $ pNat C $) (hE: $ pAdd C u8 = E $) (hK: $ ~ paLT K E $):
+  $ blm_area M B K /\ Q = pAdd B C -> pNat Q /\ mem_raw_readable M Q u8 $;
+theorem blm_atBits (M B K C: class) (hC: $ pNat C $) (hK: $ ~ paLT K C $): $ blm_area M B K -> yb_bits u40 (pAdd B C) $;
+theorem blm_baseBits (M B K: class): $ blm_area M B K -> yb_bits u40 B $;
+theorem blm_sumTo (M B K C D E Q: class) (hC: $ pNat C $) (hD: $ pNat D $) (hE: $ pAdd C D = E $) (hK: $ ~ paLT K E $) (hN: $ pNat E $):
+  $ blm_area M B K /\ Q = pAdd B C -> cgr_sum Q D (pAdd B E) $;
+theorem blm_sumBack (M B K: class): $ blm_area M B K -> cgr_sum B mz B $;
+theorem blm_sumFlip (X Y Z: class): $ (pNat X /\ pNat Y) /\ cgr_sum X Y Z -> cgr_sum Y X Z $;
+--| The octets from `X` to before `Y` are others than those from `V` to before `W`
+def blm_apart (X Y V W: class): wff = $ ~ paLT X W \/ ~ paLT V Y $;
+theorem blm_apartFlip (X Y V W: class): $ blm_apart X Y V W -> blm_apart V W X Y $;
+theorem blm_offOver (B Q R C D E: class) (hC: $ pNat C $) (hD: $ pNat D $) (hE: $ pAdd D u8 = E $) (hL: $ ~ paLT C E $):
+  $ pNat B /\ (Q = pAdd B C /\ R = pAdd B D) -> pNat Q /\ blm_off Q R $;
+theorem blm_offUnder (B Q R C D E: class) (hC: $ pNat C $) (hD: $ pNat D $) (hE: $ pAdd C u8 = E $) (hL: $ ~ paLT D E $):
+  $ pNat B /\ (Q = pAdd B C /\ R = pAdd B D) -> pNat Q /\ blm_off Q R $;
+--| The word at `Q` is among the octets from `X` to before `Y`
+def blm_in (X Y Q: class): wff = $ ((pNat X /\ pNat Y) /\ pNat Q) /\ (~ paLT Q X /\ ~ paLT Y (pAdd Q u8)) $;
+theorem blm_within (B Q C E D G: class) (hC: $ pNat C $) (hE: $ pAdd C u8 = E $) (hD: $ pNat D $) (hG: $ pNat G $)
+  (hL: $ ~ paLT C D $) (hH: $ ~ paLT G E $): $ pNat B /\ Q = pAdd B C -> blm_in (pAdd B D) (pAdd B G) Q $;
+theorem blm_offFar (X Y V W Q R: class): $ (blm_in X Y Q /\ blm_in V W R) /\ blm_apart X Y V W -> pNat Q /\ blm_off Q R $;
+--| `S` allows a change of the word at `Q`
+def blm_sub (S Q: class) (.b: set): wff = $ A. b (blm_clear b S -> pNat b -> blm_off b Q) $;
+theorem blm_subAt (S Q X Y: class) (hX: $ xSet X $) (hY: $ xSet Y $): $ pr X Y e. S /\ blm_in X Y Q -> blm_sub S Q $;
+theorem blm_same0 (S M: class): $ T. -> blm_same S M M $;
+theorem blm_samePut (S M N Q V: class): $ blm_same S M N /\ blm_sub S Q -> blm_same S M (blm_put N Q V) $;
+theorem blm_sameLoad (S M N B X: class) (hB: $ xSet B $) (hX: $ xSet X $):
+  $ blm_same S M N /\ (pNat B /\ blm_clear B S) -> mem_raw_loadRel M B u8 X -> mem_raw_loadRel N B u8 X $;
+theorem blm_sameRead (S M N B K: class) (hB: $ xSet B $) (hK: $ xSet K $):
+  $ blm_same S M N -> mem_raw_readable M B K -> mem_raw_readable N B K $;
+theorem blm_sameArea (S M N B K: class) (hB: $ xSet B $) (hK: $ xSet K $): $ blm_same S M N /\ blm_area M B K -> blm_area N B K $;
+theorem blm_sameThen (S M N O: class): $ blm_same S M N /\ blm_same S N O -> blm_same S M O $;
+--| The ops that obl_does has only for some widths
+theorem blm_doesTrunc (P L G M A K D X Z: class) (hA: $ xSet A $) (hK: $ xSet K $) (hX: $ xSet X $) (hZ: $ xSet Z $) (hP: $ pow2 K = D $)
+  (hB: $ (pNat K /\ paLT mz K) /\ ~ paLT u40 K $):
+  $ yb_at G A (yb_bv u40) X -> pNat Z /\ paRem X D Z -> obl_does P L (yb_trunc K A) G M (yb_bv K) Z $;
+theorem blm_doesZext (P L G M A K X: class) (hA: $ xSet A $) (hK: $ xSet K $) (hX: $ xSet X $) (hB: $ ~ paLT u40 K $):
+  $ yb_at G A (yb_bv K) X -> yb_bits u40 X -> obl_does P L (yb_zext u40 A) G M (yb_bv u40) X $;
+theorem blm_doesWord (P L G M A B S K: class) (hA: $ xSet A $) (hB: $ xSet B $) (hS: $ xSet S $) (hK: $ xSet K $):
+  $ (yb_layout P L /\ pr B (pr S K) e. P) /\ yb_at G A (yb_code S) (blm_word L B) ->
+    obl_does P L (code_ptr_word A) G M (yb_bv u40) (blm_word L B) $;
+theorem blm_do (P L R S M N G X Y Q V J K: class) (b: set) (hN: $ xSet N $) (hG: $ xSet G $) (hX: $ xSet X $) (hY: $ xSet Y $) (hQ: $ xSet Q $)
+  (hV: $ xSet V $) (hJ: $ xSet J $):
+  $ (yb_layout P L /\ (yb_at G X (yb_bv u40) Q /\ yb_at G Y (yb_bv u40) V)) /\ ((pNat Q /\ mem_raw_readable N Q u8) /\ yb_bits u40 V) ->
+    blp_goes P L R (blm_put N Q V) G J b K -> blp_goes P L R N G (yb_do (mem_raw_store X u8 Y) J) b (ms K) $;
+theorem blm_more (A B N: class): $ (pNat N /\ pNat A) /\ ms A = B -> ms (pAdd A N) = pAdd B N $;
