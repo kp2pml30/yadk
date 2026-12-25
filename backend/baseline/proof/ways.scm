@@ -17,8 +17,8 @@
 		(only (backend object proof simtac) V congr)
 		(only (backend baseline proof blocks) mm0-name)
 		(only (backend baseline proof walk) le bits-of add-theorem)
-		(only (backend baseline proof common) field offset pre area-of contract contract-steps contract-text))
-	(export way way-steps given-text needs sum-text below-word)
+		(only (backend baseline proof common) field offset pre area-of contract contract-steps contract-text contract-leads))
+	(export way way-steps way-go given-text needs sum-text below-word)
 	(begin
 		(define str string-append)
 		(define same '(La1i mEqId))
@@ -149,4 +149,6 @@
 								(La1i (!! ,(string->symbol name) m hM ,@(map (λ (_) 'xSetS) vars)))))
 							(iota 0 1 count))))))
 		(define (way-steps . args) (apply contract-steps (apply spec args)))
+		# NAME_go: `blp_ok` of the block of the way gives `blp_leads` at its word
+		(define (way-go F . args) (apply contract-leads (cons F (cons (string->symbol (str (car args) "_go")) (apply spec args)))))
 ))

@@ -9,8 +9,8 @@
 		(only (backend object proof simtac) V mps congr)
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (bootstrap sx lib context) tr sym mp*)
-		(only (backend baseline proof walk) le)
-		(only (backend baseline proof relate) core-of)
+		(only (backend baseline proof walk) le add-theorem)
+		(only (backend baseline proof common) field)
 		(prefix (only (backend baseline proof calls) F) backend/baseline/proof/calls:))
 	(export F)
 	(begin
@@ -91,6 +91,26 @@
 		(theorem F pub blr_kinds ((M A G U D Y class) (bound y x v w g r t n set)) #"bls_places M A G U D /\ blr_operand U Y -> blr_placed M A G U Y"
 			`(!! opsUse y (Lsyl sx_indSet ,(on 'anr 'anl 'anl)) (mpbid ,(congr 'congr_blr_placed same same same same 'anr)
 				(Lsyl (!! blr_placedAt y x v w g r t n) (iand anll (mpbird ,(congr 'congr_blr_operand same 'anr) anlr))))))
+
+		# --The words of a name as walks have them
+		(theorem F blr_aboveA ((A Q K class)) #"((pNat A /\ pNat Q) /\ pNat K) /\ ~ paLT Q (pAdd A K) -> ~ paLT Q A" (proof (by lia :cert ((0 1)))))
+		(theorem F blr_nameArea ((M A N class)) #"blm_area M A blc_size_arena /\ bls_isName N -> blm_area M (blk_name A N) u10"
+			(let* ((a (on 'anl 'anl 'anl 'anl)) (own '(Lsyl bls_isOwn anr)) (q `(Lsyl blk_nameNat (iand ,a (Lsyl anl ,own)))) (in `(Lsyl blk_inTable (iand ,a ,own))))
+				`(Lsyl blk_part (iand anl (iand (iand ,q ,(n 16)) (iand (Lsyl blr_aboveA (iand (iand (iand ,a ,q) ,(n (field "places"))) ,(fst in))) ,(snd in)))))))
+		(theorem F blr_times16 ((N class)) "pNat N -> pAdd mz (pMul u10 N) = pMul u10 N" (proof (by lia)))
+		(theorem F blr_nameSum((M A N class)) #"blm_area M A blc_size_arena /\ bls_isName N -> cgr_sum (pAdd A blf_places) (pAdd mz (pMul u10 N)) (blk_name A N)"
+			`(iand (sylc pAddEq ,same (Lsyl blr_times16 ,(on 'anr 'anl))) (Lsyl blm_baseBits blr_nameArea)))
+		(define h48 "(pMul u10000 G)")
+		(theorem F blr_typedNats ((M A Y T J G V class)) #"blr_typed M A Y T J G V -> pNat J /\ pNat G" `(iand ,(on 'anr 'anl) ,(on 'anl 'anr 'anr 'anl)))
+		(define F (fold (λ (F t)
+			(define (name s) (string->symbol (str s (number->string t))))
+			(define kind (if (= t 0) "mz" (number-text t)))
+			(define word (if (= t 0) (str "(pAdd (pMul u100 J) " h48 ")") (str "(pAdd " kind " (pAdd (pMul u100 J) " h48 "))")))
+			(add-theorem (add-theorem F (name "blr_sum") '((J G class)) (str #"pNat J /\ pNat G -> pAdd (pAdd " kind " (pMul u100 J)) " h48 " = " word) '(:steps (by lia)))
+				(name "blr_word") '((M A Y J G V class)) (str "blr_typed M A Y " kind " J G V -> mem_raw_loadRel M (blk_name A (natv Y)) u8 " word)
+				`(mpbid ,(congr 'congr_mem_raw_loadRel same same same `(Lsyl ,(name "blr_sum") blr_typedNats)) ,(on 'anl 'anl 'anl))))
+			F '(0 1 2)))
+		(theorem F blr_value ((M A Y K H V class)) "blr_known M A Y K H V -> mem_raw_loadRel M (pAdd (blk_name A (natv Y)) u8) u8 V" (on 'anl 'anr))
 
 		# --What the code that reads an operand is, by its place
 		(define head-is (tr '(Lsyl sx_headEq Lid) '(La1i sx_headNode)))

@@ -13,7 +13,7 @@
 		(backend baseline proof calls)
 		(prefix (only (backend baseline proof constants) F) backend/baseline/proof/constants:)
 		(prefix (only (backend baseline proof calls) F) backend/baseline/proof/calls:))
-	(export F)
+	(export F const-contract)
 	(begin
 		(define F (unit "backend/baseline/proof/emits"))
 		(import-unit F backend/baseline/proof/calls:F)
@@ -41,6 +41,7 @@
 		(define max32 (number-text (expt 2 32)))
 		(define const-pre (str #"(abl_num Rg /\ (sx_isNat Cn /\ paLT (natv Cn) " (number-text (expt 2 64)) "))"))
 		(define const-max (apply max (map (λ (w) (apply way-steps w)) (list const-low const-high const-long))))
+		(define const-contract (list 'blr_const "emit-constant" 10 const-max 4))
 		(define (const-text extra) (call-text "emit-constant" '("A" "(natv Rg)" "(natv Cn)") 10 "(bl_const Rg Cn X)" const-max '("A") (with-extra const-pre extra)))
 		(define (const-case F name way count k extra reg-eq keyed text)
 			(define num (pth 'anr 'anl 'anl))

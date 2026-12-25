@@ -78,9 +78,22 @@
 					(F (add-theorem F (name "blr_args") (list (append (symbols old) '(class))) (str (conj-text (map (λ (x) (str "pNat " x)) old)) " -> xSet " (args-text old))
 						(foldr (λ (i p) `(!! opsUse ,(string->symbol (list-ref new i)) (Lsyl abl_natSet (Lsyl ,(part i n 'Lid) ,(up i))) ,p))
 							`(mpbid (Lsyl ,(name "blr_argsC") ,(foldr (λ (i r) (if r `(iand ,(at n i) ,r) (at n i))) #false (iota 1 1 (+ n 1)))) (La1i ,(args-set n))) (iota 0 1 n)))))
-				(add-theorem F (name "blr_equal") (list (append '(P L R I M N) (append (symbols old) (append (symbols (named-by "Y")) '(class)))) '(b set))
-					(str (equal old (named-by "Y")) " -> (blp_ok P L R I M " (args-text old) " b N <-> blp_ok P L R I M " (args-text (named-by "Y")) " b N)") '(:steps (by congr)))))
+				(fold (λ (F g) (add-theorem F (name (car g)) (list (append '(P L R I M N) (append (symbols old) (append (symbols (named-by "Y")) '(class)))) '(b set))
+						(str (equal old (named-by "Y")) " -> (" (cdr g) " P L R I M " (args-text old) " b N <-> " (cdr g) " P L R I M " (args-text (named-by "Y")) " b N)") '(:steps (by congr))))
+					F '(("blr_equal" . "blp_ok") ("blr_leads" . "blp_leads")))))
 			F (iota 1 1 6)))
+		(theorem F blr_upto ((P L R I M G S T class) (b set) (bound g j set) (hM "xSet M")) #"xSet G /\ (pNat T /\ ~ paLT T S) -> blp_ok P L R I M G b S -> blp_ok P L R I M G b T"
+			(let ((args (congr 'congr_blp_ok same same same same same '(Lsyl anr anl) same same)))
+				`(!! opsUse g anl (exp (mpbid ,args (sylc (!! blp_lessOk j hM ,V) (Lsyl anr anll) (mpbird ,args anr)))))))
+		(theorem F blr_splitLess ((K R Q class)) #"(pNat K /\ pNat R) /\ pNat Q -> ~ paLT (pAdd (pAdd K R) Q) (pAdd K (pAdd R Q))" (proof (by lia)))
+		(theorem F blr_roomOver ((R Q class)) #"pNat R /\ pNat Q -> ~ paLT (pAdd R Q) Q" (proof (by lia)))
+		(theorem F blr_split ((J V M A B C O S G I Q H U D E X Ls T K R Z class) (hK "pNat K") (hR "pNat R") (hS "pAdd K R = Z"))
+			(str (core-text "M" "I" "(pAdd Z Q)" "X") #" /\ pNat Q -> " (core-text "M" "I" "(pAdd K (pAdd R Q))" "X"))
+			`(Lsyl bls_coreCut (iand (iand anl (sylc pAddNat (La1i hK) (sylc pAddNat (La1i hR) anr)))
+				(mpbid (noteqd ,(congr 'congr_paLT '(sylc pAddEq (La1i hS) (La1i mEqId)) same)) (Lsyl blr_splitLess (iand (La1i (iani hK hR)) anr))))))
+		(theorem F blr_wordStays ((M N S Q X class) (bound x set) (hQ "xSet Q")) #"blm_same S M N /\ (pNat Q /\ blm_clear Q S) -> mem_raw_loadRel M Q u8 X -> mem_raw_loadRel N Q u8 X"
+			(let ((load (congr 'congr_mem_raw_loadRel same same same 'anr)))
+				`(exp (!! opsUse x (Lsyl abl_natSet ,(fst (snd '(Lsyl blm_loadBits anr)))) (mpbid ,load (Lmpd (mpbird ,load anlr) (Lsyl (blm_sameLoad hQ xSetS) anll)))))))
 		(theorem F blr_more ((P L R I M G K S N class) (b set) (bound g j set) (hM "xSet M") (hK "pNat K") (hS "pNat S") (hL "~ paLT K S"))
 			#"xSet G /\ pNat N -> blp_ok P L R I M G b (pAdd S N) -> blp_ok P L R I M G b (pAdd K N)"
 			(let ((args (λ (n) (congr 'congr_blp_ok same same same same same '(Lsyl anr anl) same same))))
@@ -93,7 +106,7 @@
 		# BLOCK with ARGS, which writes at most ROOM octets, the text Y before X, in at most STEPS steps, and comes back with RESULTS
 		(define (call-text block args room text steps results pre)
 			(str #"((blm_ready P L M A N /\ " (back-text (number-text (frame-of block)) (args-text results) "N" "X") #") /\ ((" (core-text "M" "I" (str "(pAdd " (number-text room) " Q)") text)
-				#" /\ pNat Q) /\ mem_raw_loadRel M (pAdd A " (number-text (frame-of block)) #") u8 W)) /\ " pre " -> blp_ok P L R bln_" (mm0-name block) " M " (args-text args) " b (pAdd " (number-text steps) " N)"))
+				#" /\ pNat Q) /\ mem_raw_loadRel M (pAdd A " (number-text (frame-of block)) #") u8 W)) /\ (" pre ") -> blp_ok P L R bln_" (mm0-name block) " M " (args-text args) " b (pAdd " (number-text steps) " N)"))
 		(define call-binders '((P L R J V M A B C O S G I Q H U D E X Ls T W N class) (b set) (bound m i g j set) (hM "xSet M") (hA "xSet A") (hB "xSet B") (hC "xSet C") (hO "xSet O") (hG "xSet G")))
 		(define (given-of k)
 			(case k

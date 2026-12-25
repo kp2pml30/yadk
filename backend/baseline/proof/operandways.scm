@@ -5,7 +5,7 @@
 		(only (frontend sx baseline proof blocks) number-text)
 		(only (backend baseline proof blocks) mm0-name)
 		(only (backend baseline proof common) leads-goal ok-goal)
-		(only (backend baseline proof ways) way sum-text)
+		(only (backend baseline proof ways) way way-go sum-text)
 		(prefix (only (backend baseline proof spell) F) backend/baseline/proof/spell:))
 	(export F fetch-reg fetch-cell fetch-const fetch-other fetch-back move-reg move-cell move-const move-other move-back place-items other-items cell-low cell-nats)
 	(begin
@@ -38,7 +38,7 @@
 		(define same-block '("fetch+107"))
 		(define to-end '("fetch+107" "fetch+30"))
 		(define fetch-reg
-			(list "blw_fetchReg" "fetch" (append (place-items 1 'V) (list (frame "fetch"))) '((at A 0) Y 0) same-block (within "fetch") '() (leads-goal '("A" "V"))))
+			(list "blw_fetchReg" "fetch" (append (cons '(below Rv 16) (place-items 1 'V)) (list (frame "fetch"))) '((at A 0) Y Rv) same-block (within "fetch") '() (leads-goal '("A" "V"))))
 		(define (from-cell name items)
 			(list name "fetch" (append register (append (map (λ (i) (if (equal? i '(load Q 8 V)) '(load Q 8 X) i)) items) (list '(here 16) (frame "fetch"))))
 				`((at A 0) Y ,reg-value) to-end '(out 16)
@@ -65,4 +65,5 @@
 
 		(define F (fold (λ (F w) (apply way (cons F w))) F
 			(list fetch-reg fetch-cell fetch-other fetch-const fetch-back move-reg move-cell move-const move-other move-back)))
+		(define F (fold (λ (F w) (apply way-go (cons F w))) F (list fetch-back move-back)))
 ))
