@@ -56,7 +56,6 @@
 		(define (same-boot p b c) (parts-eq p (list N2 V b) (list N2 V c)))
 		(define elems (pS Z V V V))
 		(define data (pS N1 V V))
-		(theorem F bwd_elemsX ((Q P G H L D class)) #"Q = P /\ G = H -> w32_boot P (w32_bootElems H L D) = w32_boot Q (w32_bootElems G L D)" (proof (by congr)))
 		(define F (congr-lemmas F '((w32_bootElemStep 7 #t))))
 		# the phase in S is not that in the step
 		(define (no-phase p b c n) `(sylc absurd (La1i (xPairNe ,n)) ,(let ((e (nth (same-boot p b c) 2))) (if (eq? b Z) `(opsSym ,e) e))))
