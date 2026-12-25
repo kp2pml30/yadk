@@ -125,4 +125,70 @@
 							(Lsyl bwd_fnDef (Lsyl bwd_startFn ,image)))
 						,(tr (old (pth 'anl 'anr 'anl)) '(La1i bwd_noParams))))
 					(Lsyl bwd_goodSet ,code))))))
+
+		# -- All of it, in silence
+
+		(define body "(bwd_code (bw_body (sx_arg2 h)))")
+		(define (at-body k) (s "(bwd_run F " k " " body " mz (bwd_frame " operands " h) " label ")"))
+		(define at-boot "(w32_boot wp1_request mz)")
+		(define image (pth 'anl 'anl))
+		(theorem F bwd_bootChain ((M P F class) (i h q set) (bound p j z set))
+			(s block " /\\ bwd_ok M F " (to "q") " " (at-body zeros) " -> bwd_ok M F " (to "q") " " at-boot)
+			(let ((parts `(Lsyl bwd_fnParts (Lsyl bwd_startFn ,(pth image 'anl)))) (g (up 3)))
+				`(!! opsUse p (Lsyl bwd_repSet (Lsyl ,(pth 'anl 'anl) ,parts)) (!! opsUse j (La1i bwd_addSet) (!! opsUse z (Lsyl bwd_repSet (Lsyl ,(pth 'anl 'anr) (Lsyl ,parts ,(up 2))))
+					(Lmpd (Lsyl bwd_enterStart (iand (iand (iand (Lsyl ,(pth image 'anl) ,g) (iand ,(at 3 1) ,(at 3 2))) anr) (Lsyl bwd_startRuns ,g)))
+						(Lsyl bwd_bootPhases (Lsyl bwd_imageSmall (Lsyl ,(pth image 'anl) ,g)))))))))
+		(define ahead "abp_simAhead (bwd_steps M F) (bwd_bottom P) (bwd_rel P F)")
+		(define (starts m) (s "yb_state " m " mz (sxd_term (sx_arg2 h))"))
+		(theorem F bwd_runMemC ((F A B C L R class)) "A = B -> bwd_run F A C mz L R = bwd_run F B C mz L R" (proof (by congr)))
+		(theorem F bwd_memBothC ((A B M N class)) #"A = B /\ M = N -> (bwd_mem A M <-> bwd_mem B N)" (proof (by congr)))
+		(theorem F bwd_firstLand ((M P F class) (c b i h k m set))
+			(s "((" block #" /\ bwd_bodiesOk M P F) /\ (c = " (at-body zeros) " /\\ b = " (starts "mz") ")) /\\ (k = " zeros " /\\ m = mz) -> " ahead " c b")
+			(let ((block (pth 'anl 'anl 'anl)))
+				`(Lmpd (iand (iand ,(pth 'anl 'anl 'anr) (La1i ,Z)) (mEqTrd ,(pth 'anl 'anr 'anr) (opsSym (Lsyl abj_stateCg (iand (iand ,same ,same) ,(pth 'anr 'anr))))))
+					(Lsyl bwd_land (iand
+						(iand (Lsyl anl (Lsyl bwd_startBlock ,block)) (iand (Lsyl bwd_firstTypes (Lsyl anr ,block)) (La1i bwd_typedNone)))
+						(iand (iand (mpbird (Lsyl bwd_memBothC anr) (La1i bwd_bootMem)) (Lsyl bwd_firstLocals ,block))
+							(mEqTrd ,(pth 'anl 'anr 'anl) (opsSym (Lsyl bwd_runMemC ,(pth 'anr 'anl))))))))))
+		(define zeros-set '(La1i (ax_mp bwd_bootBytes (ax_mp (bi1i seq_bytes) (imim2i ws_seqSet)))))
+		(theorem F bwd_bootAhead ((M P F class) (a b i h set) (bound c k m q set))
+			(s "(" block #" /\ bwd_bodiesOk M P F) /\ (a = " at-boot " /\\ b = " (starts "mz") ") -> " ahead " a b")
+			(lets ((block (pth 'anl 'anl)) (typed `(Lsyl (Lsyl anr abj_blockTy) (iand (Lsyl ,(pth 'anl 'anl) (Lsyl ,image ,block)) (Lsyl ,(pth 'anl 'anr 'anr) ,block))))
+					(good `(Lsyl bwd_goodOf (iand (Lsyl ,image ,block) (iand (iand (La1i bwd_bootMem) (Lsyl bwd_firstLocals ,block)) (La1i bwd_oneLabel))))) (g (up 3)))
+				(named `(!! opsUse c (Lsyl bwd_goodSet (iand (Lsyl bw_bodyTy ,typed) ,good)) (!! opsUse k ,zeros-set (!! opsUse m (La1i ,Z)
+					(Lsyl (bi2i (!! bwd_aheadIs q)) (Lmpd
+						(Lsyl (bi1i (!! bwd_aheadIs q)) (Lsyl bwd_firstLand (iand (iand (Lsyl anl ,g) (iand ,(at 3 1) (Lsyl ,rest ,g))) (iand ,(at 3 2) ,(at 3 3)))))
+						(!! eximd q (exp (iand (Lsyl anl anr) (Lmpd (Lsyl anr anr) (orimd
+							(exp (Lsyl bwd_okE (iand (Lsyl bwd_bootChain (iand (Lsyl ,block ,(up 5)) (Lsyl bwd_okI (iand ,(at 5 1) anr)))) (Lsyl ,(pth 'anr 'anl) ,(up 5)))))
+							(exp anr))))))))))))))
+
+		# -- Where the bottom starts
+
+		(theorem F bwd_inC ((A B L class)) "A = B -> (A e. L <-> B e. L)" (proof (by congr)))
+		(theorem F bwd_startedAt ((M class) (a set) (bound v w set)) (s "a ec. wasip1_starts M -> a = " at-boot)
+			'(Lsyl (Lsyl (Lsyl anl (Lsyl anl anl)) (bi1i (!! mBeta v (aneq1d (aneq1d (aneq1d (Lsyl Teqeq1 (bi2i mSetEq))))))))
+				(Lsyl sx_elAt (Lsyl anl (bi1i (!! mBeta w (aneq1d (Lsyl bwd_inC (bi2i mSetEq)))))))))
+		(theorem F bwd_progC ((A B C D L class)) #"A = B /\ C = D -> (pr A C e. L <-> pr B D e. L)" (proof (by congr)))
+		(theorem F bwd_blockIsPair ((X class)) "sxd_block X = pr (sxd_from1 (sxd_ty (sx_arg1 X))) (sxd_term (sx_arg2 X))" 'mEqId)
+		(theorem F bwd_firstProg ((P class) (i h k set) (bound w set))
+			#"((sx_isList sxt_BBlock P /\ (i = mz /\ pr i h e. sxd_elems P)) /\ sx_arg1 h = sx_Nil) /\ k = sxd_term (sx_arg2 h) -> pr mz (pr mz k) e. sxd_prog P"
+			(let ((g (up 1)))
+				`(!! opsUse w (La1i (xSetP ,Z xSetS)) (mpbid (Lsyl bwd_progC (iand (Lsyl ,(pth 'anl 'anl 'anr 'anl) ,g) anr))
+					,(mp* 'sxd_progAt (pth g 'anl 'anl 'anl) (pth g 'anl 'anl 'anr 'anr)
+						(tr 'anr `(sylc xPairEq ,(tr '(La1i (Teqcom bwd_typesNone)) `(Lsyl bwd_firstTypes ,(pth g 'anl 'anr))) (Lsyl anr ,g)) '(La1i (Teqcom bwd_blockIsPair))))))))
+		(theorem F bwd_ybStartAt ((P class) (b set) (bound k s set)) #"b ec. yb_start P <-> E. k (pr mz (pr mz k) e. P /\ b = yb_state mz mz k)"
+			'(!! mBeta s (!! exeqd k (aneq2d (Lsyl Teqeq1 (bi2i mSetEq))))))
+		(theorem F bwd_restC ((M G J T class)) "J = T -> yb_state M G J = yb_state M G T" (proof (by congr)))
+		(theorem F bwd_startState ((P class) (b i h set) (bound k w s set))
+			(s #"((sx_isList sxt_BBlock P /\ (i = mz /\ pr i h e. sxd_elems P)) /\ sx_arg1 h = sx_Nil) /\ b = " (starts "mz") " -> b ec. yb_start (sxd_prog P)")
+			`(Lsyl (bi2i (!! bwd_ybStartAt k s)) (!! bwv_put k (La1i (ax_mp sxd_trSet Lid)) (iand (Lsyl (!! bwd_firstProg w) (iand ,(pth 'anl 'anl) anr))
+				(mEqTrd ,(pth 'anl 'anr) (opsSym (Lsyl bwd_restC anr)))))))
+		(theorem F pub bwd_boot ((M P F class) (a set) (bound b set))
+			(s #"bwd_ofImage M P F /\ bwd_bodiesOk M P F -> a ec. wasip1_starts (bwd_module M F) -> E. b (b ec. yb_start (sxd_prog P) /\ " ahead " a b)")
+			(lets ((g (up 3)) (image `(Lsyl ,(pth 'anl 'anl) ,g))
+					(first `(iand ,(at 3 1) (mpbird (Lsyl abj_posCg ,(at 3 1)) (Lsyl anl ,(at 3 2))))) (bare `(Lsyl anr ,(at 3 2))))
+				(named `(exp (!! opsUse i (La1i ,Z) (Lmpd (Lsyl (!! bwd_firstBlock h) ,(pth 'anl 'anl 'anl)) (!! opsElim h (exp
+					(!! bwv_put b (La1i (xSetP ,Z (xSetP ,Z (ax_mp sxd_trSet Lid)))) (iand
+						(Lsyl bwd_startState (iand (iand (iand (Lsyl ,(pth 'anl 'anl) ,image) ,first) ,bare) anr))
+						(Lsyl bwd_bootAhead (iand (iand (iand (iand ,image ,first) ,bare) (Lsyl ,(pth 'anl 'anr) ,g)) (iand (Lsyl bwd_startedAt (Lsyl anr ,g)) anr)))))))))))))
 	))
