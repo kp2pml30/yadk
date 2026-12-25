@@ -44,7 +44,7 @@
 				(Kont0 5 (mz) 0 () ())
 				(Kont 5 (pr d k) (d . k) (d k) ((9 d) (5 k)))
 				(KArg 5 (pr (lm_kArg b g) k) ((2 b . g) . k) (b g k) ((4 b) (1 g) (6 k)))
-				(KLook 5 (pr (lf_kLook r s) mz) ((8 r . s) . 0) (r s) ((8 s)))
+				(KLook 5 (pr (lf_kLook (lf_sus a b) s) mz) ((8 (12 a . b) . s) . 0) (a b s) ((8 s)))
 				(KCall 6 (pr lm_kCall k) ((0 . 0) . k) (k) ((5 k)))
 				(KRest 6 (pr (lm_kRest v) k) ((3 . v) . k) (v k) ((0 v) (6 k)))
 				(Nil 7 (lm_nil) (0 . 0) () ())
@@ -129,10 +129,10 @@
 		(define F (fold add-inverse F invertible))
 		(define (either . ss) (foldr (λ (s l) (if (equal? l "") s (str s " \\/ " l))) "" ss))
 		(define top-parts '((b g k) (r s)))
-		(def F local lfyTop ((D K class) (dummy b g r s set)) wff
+		(def F local lfyTop ((D K class) (dummy b g r e s set)) wff
 			(either (str "(" (tidy 9 'D) " /\\ " (tidy 5 'K) ")")
 				(str "E. b E. g (D = lm_kArg b g /\\ ((" (tidy 4 'b) " /\\ " (tidy 1 'g) ") /\\ " (tidy 6 'K) "))")
-				(str "E. r E. s (D = lf_kLook r s /\\ (K = mz /\\ " (tidy 8 's) "))")))
+				(str "E. r E. e E. s (D = lf_kLook (lf_sus r e) s /\\ (K = mz /\\ " (tidy 8 's) "))")))
 		(define F (add-inversion F 'lfyOfTop '(d k) 5 '(pr d k) "lfyTop d k"))
 		(def F local lfyWants ((D K class) (dummy v set)) wff
 			(either (str "(D = lm_kCall /\\ " (tidy 5 'K) ")") (str "E. v (D = lm_kRest v /\\ (" (tidy 0 'v) " /\\ " (tidy 6 'K) "))")))
@@ -292,6 +292,9 @@
 		(define F
 			(add-induction F "lfyPutEach" "lf_putRule" "lfePut" 'lfePutAt '(s v l m) '(lf_put s v l m)
 				(λ (on) (str "lfwSus " (on 's) " /\\ (" (tidy 0 (on 'v)) " /\\ " (tidy 7 (on 'l)) ")")) (λ (on) (tidy 7 (on 'm))) '(through lfyNoSus lfyPutEachBy) '(same lfySusC)))
+		(define F
+			(add-induction F "lfyHeld" "lf_putRule" "lfePut" 'lfePutAt '(s v l m) '(lf_put s v l m) (λ (on) (tidy 0 (on 'l))) (λ (on) (tidy 0 (on 's))) '(through lfyHeldBy)))
+		(theorem F lfyHolds ((s v l m set)) (str "lf_inList s v l m /\\ " (tidy 0 'l) " -> " (tidy 0 's)) 'lfyHeldOf)
 		(theorem F lfyPutVal ((s v l m set)) (str "lf_inList s v l m /\\ (" (tidy 0 'v) " /\\ " (tidy 0 'l) ") -> " (tidy 0 'm)) 'lfyPutOf)
 		(theorem F lfyPutList ((s v l m set)) (str "lf_inList s v l m /\\ (lfwSus s /\\ (" (tidy 0 'v) " /\\ " (tidy 7 'l) ")) -> " (tidy 7 'm)) 'lfyPutEachOf)
 
@@ -336,4 +339,41 @@
 		(define F
 			(add-tidy F 'lfyLooked '((s v t u set)) (str "(lf_looks s v t u /\\ lfwSus s) /\\ (" (tidy 0 'v) " /\\ " (tidy 8 't) ") -> " (tidy 8 'u))
 				'lf_inCall 'lf_inAction '(through lfyNoSus lfyPutCall lfyPutAction) '(back lfyListOne) '(same lfcInCallC lfcInActionC)))
+		(theorem F lfySusIs ((e g s set)) #"s = lf_sus e g /\ mz = mz -> lfwSus s" (proof (by decide)))
+		(theorem F lfyLookedAt ((e g s v t u set)) (str "(lf_looks s v t u /\\ s = lf_sus e g) /\\ (" (tidy 0 'v) " /\\ " (tidy 8 't) ") -> " (tidy 8 'u))
+			'(Lsyl lfyLooked (anim1 (anim2 (Lsyl lfySusIs (iand Lid (La1i mEqId)))))))
+		(define F
+			(fold
+				(λ (u l)
+					(add-tidy u (car l) (list (append (cadr l) '(set))) (str (caddr l) " /\\ " (tidy (car (cadddr l)) (cadr (cadddr l))) " -> " (tidy 0 's))
+						(list-ref l 4) 'lf_inList (append '(through lfyHolds lfyOfList) (list-ref l 5))))
+				F
+				'((lfyHeldArgs (s v a b) "lf_inArgs s v a b" (0 a) lf_inList ()) (lfyHeldCall (f s v a b) "lf_inCall f s v a b" (0 a) lf_inArgs (lfyHeldArgs))
+					(lfyHeldAction (s v a b) "lf_inAction s v a b" (0 a) lf_inArgs (lfyHeldArgs)))))
+		(define F
+			(add-tidy F 'lfyHeldLook '((s v t u set)) (str "lf_looks s v t u /\\ " (tidy 8 't) " -> " (tidy 0 's)) 'lf_inCall 'lf_inAction '(through lfyHeldCall lfyHeldAction lfyOfList)))
+		(define F (add-lifted F 'lfyHeldOn 'lfyHeldLook '(s v t u) (λ (on) (str "(lf_looks " (on 's) " " (on 'v) " " (on 't) " " (on 'u) " /\\ " (tidy 8 (on 't)) ")")) (λ (on) (tidy 0 (on 's)))))
+		(define F
+			(add-tidy F 'lfyAsked '((e g s t set)) (str "(" (tidy 0 '(lf_sus e g)) " /\\ " (tidy 8 's) ") /\\ t = lm_ev e g (pr (lf_kLook (lf_sus e g) s) mz) -> " (tidy 8 't))))
+		(theorem F lfyGoAsk ((s t set)) (str (tidy 8 's) " /\\ lfcAsks s t -> " (tidy 8 't))
+			(open 'anr
+				(list '(e1 g1 u1)
+					`(Lsyl lfyAsked
+						(iand (iand (Lsyl lfyHeldOn (iand (La1i (iani ,(tset '(12 e1 . g1)) (iani ,(num-set 0) (iani xSetS xSetS)))) (iand ,(fst 'anr) ,(fst (up 1))))) ,(fst (up 1)))
+							,(snd 'anr))))))
+		(define F
+			(add-tidy F 'lfyGoTell '((s t set)) (str (tidy 8 's) " /\\ lfcTold s t -> " (tidy 8 't)) 'lfcHead '(through lfyLookedAt) '(same lfcLooksC)))
+		(define (kept name . d) `(Lsyl ,name (iand ,(if (null? d) 'anl (fst (up (car d)))) anr)))
+		(theorem F lfyGoLazy ((s t set)) (str (tidy 8 's) " /\\ lfcLazy s t -> " (tidy 8 't))
+			(cases* 'anr (cases* 'anr (cases* 'anr (kept 'lfyGoPass 3) (kept 'lfyGoWake 3)) (kept 'lfyGoAsk 2)) (kept 'lfyGoTell 1)))
+		(define F (add-tidy F 'lfyDone '((t set)) (str "mz = mz /\\ t = mz -> " (tidy 8 't))))
+		(theorem F lfyGoMoves ((s t set)) (str (tidy 8 's) " /\\ lfcMoves s t -> " (tidy 8 't))
+			(cases* '(La1i (! em #"t = mz"))
+				'(Lsyl lfyDone (iand (La1i mEqId) anr))
+				(note `(Lsyl lfwKinds (iand ,(snd (up 1)) anr))
+					(cases* 'anr
+						(cases* 'anr (cases* 'anr (kept 'lfyGoEv 5) (kept 'lfyGoRt 5)) (kept 'lfyGoAp 4))
+						(cases* 'anr (kept 'lfyGoCalls 4) (kept 'lfyGoAct 4))))))
+		(theorem F lfyGo ((s t set)) (str (tidy 8 's) " /\\ lfrFreeP s t -> " (tidy 8 't))
+			(cases* '(Lsyl lfpKinds anr) `(Lsyl lfyGoMoves (iand ,(fst (up 1)) ,(snd 'anr))) (kept 'lfyGoLazy 1)))
 	))
