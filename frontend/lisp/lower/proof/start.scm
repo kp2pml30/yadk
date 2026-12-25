@@ -28,7 +28,7 @@
 		(def F lz_stopsWell ((I T P X B class) (dummy m set)) wff #"A. m lz_mayGiveUp I T P X m B")
 		(def F lz_rtBlock ((Q class)) class #"lz_makeRt (natv (list_len (lz_consts Q))) (Tb0 (Tb1 (Tb1 u8)))")
 		(define starts-by
-			(str #"((sx_isList sxt_LBlock Q /\ s_lz_lower s_lz_run Q = sx_Some R) /\ s_lz_place sx_Z (lz_places Q) = sx_Some E) /\ "
+			(str #"(lz_outputOf Q R /\ s_lz_place sx_Z (lz_places Q) = sx_Some E) /\ "
 				#"(lz_entersWell I T (yod_prog R) X U (lz_symbolsOf (lz_symbols Q)) C (lz_constsOf (lz_consts Q)) (natv E) B /\ lz_stopsWell I T (yod_prog R) X B)"))
 		(def F lz_startsBy ((Q R E I T X U C B class)) wff starts-by)
 		(define by "lz_startsBy Q R E I T X U C B")
@@ -81,7 +81,7 @@
 		(define parts `(Lsyl lznParts ,(pth 'lzrBy 'anl 'anl)))
 		(define with-memory (str "xSet M /\\ " by))
 		(define (of-by p) `(Lsyl ,p anr))
-		(define q-ty (of-by (pth 'lzrBy 'anl 'anl 'anl)))
+		(define q-ty (of-by `(Lsyl lz_outputProgram ,(pth 'lzrBy 'anl 'anl))))
 		(define good `(Lsyl anl (Lsyl lzpCsGood ,q-ty)))
 		(define s-ty `(Lsyl anl ,good))
 		(define n-ty `(sylc s_lz_symbolsTy ,s-ty (La1i s_lz_namesTy)))
@@ -89,7 +89,7 @@
 		(define count-ty `(sylc list_lenTy ,s-ty (La1i sxt_LConstSized)))
 		(define few `(Lsyl lzqFew (iand ,count-ty ,(of-by (pth parts 'anl 'anl 'anl 'anl)))))
 		(define stops `(Lsyl lzrStops (iand anl ,(of-by (pth 'lzrBy 'anr 'anr)))))
-		(define block-1 (of-by (pth lies 'anl 'anl 'anr 'anl)))
+		(define block-1 (of-by (pth lies 'anl 'anr 'anl)))
 		(theorem F lzrCallC ((E D class)) #"E = D -> lz_callEntry (natv E) = lz_callEntry (natv D)" (proof (by congr)))
 		(theorem F lzrEntry ((Q R E I T X U C B class)) (str by " -> E = " entry)
 			`(Lsyl sx_Some_inj1 ,(tr (sym (pth 'lzrBy 'anl 'anr)) (tr (sym (pth parts 'anl 'anl 'anl 'anr)) (pth parts 'anl 'anl 'anr 'anl)))))
@@ -189,7 +189,7 @@
 				`(skr_sets ,(run-let k0 BV64 (const-op 'anr 65536)
 					`(!! skr_letMmap r m v w e d ,(num 2) ,(num 1) ,(set-of-body tested) (iand ,(look (put-word 1 size '()) 1) ,size)
 						(casesd
-							(exp (lzrNoBuffer anr (Lsyl ,(pth lies 'anl 'anl 'anr 'anl) ,base) (Lsyl lzrGivesUp (iand (La1i ,store-set) ,stops))))
+							(exp (lzrNoBuffer anr (Lsyl ,(pth lies 'anl 'anr 'anl) ,base) (Lsyl lzrGivesUp (iand (La1i ,store-set) ,stops))))
 							(exp (lzrMapped ,nr ,(pth buffer 'anl 'anr) (Lsyl lz_startsAt ,base)
 								(Lsyl (lz_startsWith ,V) (iand ,base (iand (La1i (!! lzrStore i b t j k q))
 									(iand (Lsyl (bi2i lz_linuxBufferAt) ,buffer) (Lsyl skxBits (iand ,nr (Lsyl lzqLess (iand (iand ,nr ,(pth buffer 'anl 'anr)) (La1i ,(bkM-lt (expt 2 47) (expt 2 64)))))))))))))))))))
