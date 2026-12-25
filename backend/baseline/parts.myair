@@ -1,0 +1,15 @@
+# Written by parts.scm from the rows, see there: what an item takes at most, then the parts of the arena. A share is the octets for
+# each 64 of the input, as many as a record has, rounded up to a power of 2, and a slack is added once
+(define most-octets 172)
+(macro (octets-of-words n) (+ (<< n 5) (<< n 1)))
+(define most-changes 11)
+(macro (changes-of-words n) (+ (<< n 4) (<< n 3)))
+(define most-pushes 25)
+(define out-share 1024)
+(define out-share-large 4096)
+(define change-share 1024)
+(define change-share-large 4096)
+(define branch-share 256)
+(define out-slack 956)
+(define change-slack 816)
+(define branch-slack 288)

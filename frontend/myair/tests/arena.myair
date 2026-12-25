@@ -1,0 +1,14 @@
+# What machine.myair uses, in a file of its own
+(dialect int)
+(dialect mem_raw)
+(dialect code_ptr)
+(dialect linux_amd64)
+
+(define op-number 0)
+(define op-add 1)
+(define op-double 2)
+(define op-triple 3)
+(define op-end 4)
+(code-table rows (op-end row-end) (op-number row-number) (op-add row-add) (op-double double) (op-triple triple))
+(struct item op value)
+(struct arena depth total (table (* 8 (size rows))) (push-frame 48) (pop-frame 32) (sum-frame 56) (items 1024))

@@ -234,6 +234,16 @@ YA_ELAB=$lisp YA_PROVE=$prove bash "$t/prem/check.sh"
 YA_PROVE=$prove bash "$t/wasmcc-check.sh"
 # yaircc.sh: its translation and refusals, the backend's ELFs on the CPU; its end to end runs with YAIRCC_E2E=1
 YA_ELAB=$lisp YA_PROVE=$prove bash "$t/yair/check.sh" ${YAIRCC_E2E:+--e2e}
+# M-YAIR and the baseline compiler that is written in it; with BASELINE_LARGE=1 more programs, and the large inputs of 1,000,000 records
+bash frontend/myair/tests/check.sh "$lisp"
+if [[ -n ${BASELINE_LARGE:-} ]]; then
+	bash backend/baseline/tests/check.sh "$lisp" 150 1 all
+	bash backend/baseline/tests/parts.sh "$lisp" 1000000
+else
+	bash backend/baseline/tests/check.sh "$lisp" 20
+	bash backend/baseline/tests/parts.sh "$lisp" 1000
+	echo "pending: large inputs (BASELINE_LARGE=1)"
+fi
 # lispc.sh and what it runs: the quick set of the compiled Lisp, all of it with LISP_ALL=1
 quick=--quick
 [[ -z ${LISP_ALL:-} ]] || quick=
