@@ -15,6 +15,9 @@ cd "$(dirname "$0")/../.."
 "$lisp" -I . -I elab backend/amd64-bootstrap/proof/export/mm0.scm
 "$lisp" -I . -I elab backend/amd64-baseline/proof/export/mm0.scm
 "$lisp" -I . -I elab backend/object/proof/export/mm0.scm
+"$lisp" -I . -I elab backend/collector/proof/export/mm0.scm
+"$lisp" -I . -I elab backend/wasm/proof/export/mm0.scm
+"$lisp" -I . -I elab frontend/lisp/lower/export/mm0.scm
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 mkdir -p "$s/backend/amd64-bootstrap"

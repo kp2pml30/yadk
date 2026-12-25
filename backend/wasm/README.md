@@ -8,7 +8,8 @@ Proved (`elab/corpus/check.sh --test wasm-backend`):
 - `bwd_lowSound` in `proof/correct.mm0`: what the file does on the host of `model/wasm/wasm32`, the program does too, in a layout whose
   words of blocks are below 2^20. A run may end in silence at any time: a host may refuse any call, and an engine may run out of stack
 - `bwd_valid` in `proof/valid.mm0`: the file is a valid module, and a command for that host
-- That `bw_image` in the proof is the one of `image.scm` is not proved
+
+Not proved: that `bw_image` in the proof is the one of `image.scm`
 
 - **Passes:** `select.scm` makes the functions as data. `code.scm` defines that data and checks that the module will be valid;
   if it won't, the program is refused. `module.scm` writes the octets
