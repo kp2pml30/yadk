@@ -1,13 +1,15 @@
 import "calls.mm0";
 import "logs.mm0";
---| Behind `assign`: the place of the name `T` has the words `X` and `Y`, and the log what is still known
+--| Behind `assign`: the place of the name `T` has the words `X` and `Y`, those of the other names stay, and the log has what is still known
+def bll_others (M N A T: class) (.n .x .y: set): wff =
+  $ A. n A. x A. y ((blk_isName n /\ ~ blk_name A T = blk_name A n) -> bla_words M (blk_name A n) x y -> bla_words N (blk_name A n) x y) $;
 def bll_back (P L R W M A B C O S T X Y Z F Rg Wd N: class) (b: set) (.m: set): wff =
-  $ A. m (((blm_same (bls_marks A C O S blf_assign_frame) M m /\ bla_words m (blk_name A T) X Y) /\ bll_open W m A B C O Z F Rg) ->
+  $ A. m (((blm_same (bls_marks A C O S blf_assign_frame) M m /\ (bla_words m (blk_name A T) X Y /\ bll_others M m A T)) /\ bll_open W m A B C O Z F Rg) ->
       blp_leads P L R Wd m (sxd_from1 (cgr_w A mz)) b N) $;
 --| `assign`: the words of before are `Xo` and `Yo`, and the log has room for 1 change more than it needs afterwards
-theorem bll_assign (P L R W M A B C O S T X Y Xo Yo Z F Rg Wd N: class) (b: set) (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hT: $ xSet T $)
+theorem bll_assign (P L R W M A B C O S T X Y Xo Yo Z F Rg Wd N: class) (b: set) {m m2 k i g j: set} (hM: $ xSet M $) (hA: $ xSet A $) (hB: $ xSet B $) (hT: $ xSet T $)
   (hX: $ xSet X $) (hY: $ xSet Y $) (hU: $ xSet Xo $) (hV: $ xSet Yo $) (hZ: $ xSet Z $) (hW: $ xSet Wd $):
   $ (blm_ready P L M A N /\ bll_back P L R W M A B C O S T X Y Z F Rg Wd N b) /\
     (((bls_order A B C O S /\ (blm_area M A S /\ mem_raw_loadRel M (pAdd A blf_opens) u8 B)) /\ (blk_isName T /\ (yb_bits u40 X /\ yb_bits u40 Y))) /\
       ((bll_open W M A B C O Z F (ms Rg) /\ (bla_words M (blk_name A T) Xo Yo /\ pNat Rg)) /\ mem_raw_loadRel M (pAdd A blf_assign_frame) u8 Wd)) ->
-    blp_ok P L R bln_assign M (sxd_from1 (cgr_w A (cgr_w (blk_name A T) (cgr_w X (cgr_w Y mz))))) b (pAdd (Tb0 (Tb1 (Tb1 (Tb1 u2)))) N) $;
+    blp_ok P L R bln_assign M (sxd_from1 (cgr_w A (cgr_w (blk_name A T) (cgr_w X (cgr_w Y mz))))) b (pAdd (Tb1 (Tb1 u8)) N) $;

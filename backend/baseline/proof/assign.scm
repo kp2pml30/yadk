@@ -40,9 +40,9 @@
 		(define quiet-way
 			(list "bla_quiet" "assign" '(Q X Y Z) '() (ok-goal "assign+14" '("A" "Q" "X" "Y"))
 				#"(yb_bits u40 Q /\ (yb_bits u40 X /\ yb_bits u40 Y)) /\ (mem_raw_loadRel M (pAdd A blf_open) u8 Z /\ mem_raw_loadRel M (pAdd A blf_opens) u8 Z)"
-				(list "blm_same (blm_span (pAdd A blf_places) (pAdd A blc_size_arena)) M m" '(blm_same (blm_span (pAdd A (blf_places)) (pAdd A (blc_size_arena))) M m) (λ (ask) (ask 'same)))
+				(list "blm_same (blm_span (pAdd A blf_head_frame) (pAdd A blf_assign_frame)) M m" '(blm_same (blm_span (pAdd A (blf_head_frame)) (pAdd A (blf_assign_frame))) M m) (λ (ask) (ask 'same)))
 				(list
-					(list 'params '((at A 0) Q X Y)) (list 'changes "(blm_span (pAdd A blf_places) (pAdd A blc_size_arena))")
+					(list 'params '((at A 0) Q X Y)) (list 'changes "(blm_span (pAdd A blf_head_frame) (pAdd A blf_assign_frame))")
 					(list 'values (list (list 'Q "Q" 'hQ (pre 'anl 'anl)) (list 'X "X" 'hX (pre 'anl 'anr 'anl)) (list 'Y "Y" 'hY (pre 'anl 'anr 'anr)) (list 'Z "Z" 'hZ `(Lsyl blm_loadBits ,(pre 'anr 'anl)))))
 					(list 'loads (list (list 'A (field "open") 'Z (pre 'anr 'anl)) (list 'A (field "opens") 'Z (pre 'anr 'anr))))
 					(list 'facts (list (list '(eq Z Z) 'yes same))))))

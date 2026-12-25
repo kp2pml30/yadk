@@ -51,6 +51,18 @@
 							(syld (Lmpd anr (Lsyl (!! eal y) (Lsyl (!! eal x) (Lsyl (!! eal n) ,(up1 (snd since))))))
 								(Lsyl (blh_logged blm_addSet hX hY xSetS xSetS) (iand ,(up1 at-mark) anr)))
 							(Lsyl bi2 ,(congr 'congr_blu_had same same `(Lsyl blk_addNext ,(up1 `(iand ,j ,(up1 k)))) same same same)))))))))))))))
+		# the words of all other names stay
+		(def F bll_others ((M N A T class) (dummy n x y set)) wff
+			#"A. n A. x A. y ((blk_isName n /\ ~ blk_name A T = blk_name A n) -> bla_words M (blk_name A n) x y -> bla_words N (blk_name A n) x y)")
+		(define (others p) (named `(!! iald n (!! iald x (!! iald y (exp ,p))))))
+		(theorem F bll_addedOthers ((A B C O S W M Vm N F K Rg T Xo Yo class)) (str added " -> bll_others M N A T")
+			(others `(Lmpd (Lsyl anr anr) (Lsyl (blh_other xSetS xSetS) (iand (Lsyl (iand (iand (iand (iand (Lsyl bll_behind ,(on 'anl 'anl)) ,(on 'anl 'anl 'anr 'anl 'anr 'anl)) ,(on 'anl 'anr 'anl)) ,(on 'anr 'anl)) ,(on 'anr 'anr)) anl) (Lsyl anl anr))))))
+		(theorem F bll_quietOthers ((A B C O S M Vm N T class))
+			(str #"(bls_order A B C O S /\ blk_isName T) /\ (blm_same (blm_span (pAdd A blf_head_frame) (pAdd A blf_assign_frame)) M Vm /\ blm_same (bla_place (blk_name A T)) Vm N) -> bll_others M N A T")
+			(let ((order (on 'anl 'anl 'anl)) (name '(Lsyl anl anr)))
+				(others `(syld
+					(Lsyl (bll_wordsStay xSetS xSetS) (iand (iand ,order (Lsyl blm_sameLess (iand (Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underLeft ,(region-under order '("head-frame" "assign-frame") '(("head-frame" "args")))))) ,(on 'anl 'anr 'anl)))) ,name))
+					(Lsyl (blk_else xSetS xSetS) (iand (iand ,(on 'anl 'anr 'anr) (iand (Lsyl bls_natA ,order) (iand (Lsyl anl ,(on 'anl 'anl 'anr)) (Lsyl anl ,name)))) (Lsyl anr anr)))))))
 		(define F (congr-lemmas F '((bll_fits 5 #t) (bll_since 5 #t))))
 		(define (open-text k)
 			(str "(mem_raw_loadRel M (pAdd A blf_change) u8 (blu_at F " k #") /\ bll_fits C O F " k #" Rg) /\ ((Z = B /\ " k #" = mz) \/ (~ Z = B /\ (blk_log M A F " k #" /\ bll_since W M A F " k ")))"))
@@ -91,8 +103,8 @@
 				`(Lsyl blm_lessSpan (Lsyl blm_underRight (Lsyl blm_underRight (Lsyl blm_underLeft (Lsyl blm_underEnds (iand
 					(iand (iand (sylc pAddNat ,q-nat ,(n 0)) (sylc pAddNat ,q-nat ,(n 16))) (iand (Lsyl blr_fieldNat (iand (Lsyl bls_natA anl) ,(n (field "places")))) ,arena-end))
 					(iand (Lsyl bll_placeFrom (iand ,q-nat ,(fst in))) ,(snd in))))))))))
-		(theorem F bll_tableMarks ((A B C O S class)) "bls_order A B C O S -> blm_less (blk_table A) (bls_marks A C O S blf_assign_frame)"
-			`(Lsyl blm_lessSpan (Lsyl blm_underRight ,(region-under 'Lid '("places" "arena") marks))))
+		(theorem F bll_framesMarks ((A B C O S class)) "bls_order A B C O S -> blm_less (blm_span (pAdd A blf_head_frame) (pAdd A blf_assign_frame)) (bls_marks A C O S blf_assign_frame)"
+			`(Lsyl blm_lessSpan (Lsyl blm_underLeft (Lsyl blm_underRight (Lsyl blm_underLeft ,(region-under 'Lid '("head-frame" "assign-frame") '(("head-frame" "assign-frame"))))))))
 		# the 3 areas that `assign` needs
 		(theorem F bll_nameArea ((M A N class)) #"blm_area M A blc_size_arena /\ blk_isName N -> blm_area M (blk_name A N) u10"
 			(let* ((a (on 'anl 'anl 'anl 'anl)) (q `(Lsyl blk_nameNat (iand ,a (Lsyl anl anr)))) (in `(Lsyl blk_inTable (iand ,a anr))))
@@ -124,7 +136,7 @@
 		(theorem F bll_argsSet ((A T X Y class)) (str #"(pNat A /\ blk_isName T) /\ (yb_bits u40 X /\ yb_bits u40 Y) -> xSet " call-args)
 			`(Lsyl blr_args4 (iand ,(on 'anl 'anl) (iand (Lsyl blk_nameNat (iand ,(on 'anl 'anl) ,(on 'anl 'anr 'anl))) (iand (Lsyl anl (Lsyl anr ,(on 'anr 'anl))) (Lsyl anl (Lsyl anr ,(on 'anr 'anr))))))))
 		(def F bll_back ((P L R W M A B C O S T X Y Z F Rg Wd N class) (b set) (dummy m set)) wff
-			(str #"A. m (((blm_same (bls_marks A C O S blf_assign_frame) M m /\ bla_words m (blk_name A T) X Y) /\ bll_open W m A B C O Z F Rg) -> "
+			(str #"A. m (((blm_same (bls_marks A C O S blf_assign_frame) M m /\ (bla_words m (blk_name A T) X Y /\ bll_others M m A T)) /\ bll_open W m A B C O Z F Rg) -> "
 				"blp_leads P L R Wd m (sxd_from1 (cgr_w A mz)) b N)"))
 		(theorem F pub bll_assign ((P L R W M A B C O S T X Y Xo Yo Z F Rg Wd N class) (b set) (bound m m2 k i g j set)
 				(hM "xSet M") (hA "xSet A") (hB "xSet B") (hT "xSet T") (hX "xSet X") (hY "xSet Y") (hU "xSet Xo") (hV "xSet Yo") (hZ "xSet Z") (hW "xSet Wd"))
@@ -141,13 +153,13 @@
 					(ready-with (λ (up area) `(iand (iand ,(up layout) (sylc pAddNat ,(n put-steps) ,(up nat-n))) ,area)))
 					(from-m `(Lsyl blm_sameLess (iand (Lsyl bll_placeMarks (iand ,(up4 order) ,(up4 name))) ,(on 'anr 'anl))))
 					(table (list '("places" "arena"))) (rest-t (list (list "stop" "places")))
-					# behind the step to m2, SAME1 of it, and at the end the case CASE of k, whose fields are FITS and CHANGE
-					(put-from (λ (same1 end)
+					# behind the step to m2, SAME1 of it; at the end of the case OTHERS stay, and END gives the log
+					(put-from (λ (same1 others end)
 						(define area2 `(Lsyl (blm_sameArea hA (xSetN ,(bkM-nat arena))) (iand ,same1 ,(up3 area))))
 						(define far (marks-far (up3 order) "assign-frame" (list (list "assign-frame" "args"))))
 						`(Lsyl (!! bla_put m xSetS hA blm_addSet hX hY hW)
 							(iand (iand (iand ,(up3 layout) ,(up3 nat-n)) ,area2) (iand
-								(!! iald m (exp (Lmpd (iand (iand (Lsyl blm_sameThen (iand ,(up1 same1) ,from-m)) ,(on 'anr 'anr))
+								(!! iald m (exp (Lmpd (iand (iand (Lsyl blm_sameThen (iand ,(up1 same1) ,from-m)) (iand ,(on 'anr 'anr) ,others))
 									,(end `(Lsyl blm_sameThen (iand ,(up1 same1) ,from-m)) (mps 'blk_sameTable `(iand (Lsyl bls_natA ,(up4 order)) ,(up4 name)) (on 'anr 'anl)))) (Lsyl (!! eal m) ,(up4 next)))))
 								(iand (iand (Lsyl bll_nameArea (iand ,area2 ,(up3 name))) ,(up3 bits))
 									(iand ,(stays (up3 order) "assign-frame" 'hW same1 far (list (list "assign-frame" "args")) (up3 frame))
@@ -158,21 +170,24 @@
 					(table-far (λ (order) (region-far order table rest-t))))
 				`(Lmpd ,(snd open) (!! opsElim k (exp (Lmpd ,(on 'anr 'anr) (eord
 					(exp ,(less 'bll_stepsQuiet `(Lsyl (!! bla_quiet m2 hM hA blm_addSet hX hY hZ) (iand ,(ready-with up2 (up2 area)) (iand
-						(!! iald m2 (exp ,(put-from `(Lsyl blm_sameLess (iand (Lsyl bll_tableMarks ,(up3 order)) anr))
+						(!! iald m2 (exp ,(put-from `(Lsyl blm_sameLess (iand (Lsyl bll_framesMarks ,(up3 order)) anr))
+							`(Lsyl bll_quietOthers (iand (iand ,(up4 order) ,(up4 name)) (iand anlr ,(on 'anr 'anl))))
 							(λ (all place) `(Lsyl (!! bll_openAt i) (iand ,(open-stays all) (iand
-								(iand ,(stays (up4 order) "change" 'blm_addSet `(Lsyl blm_sameThen (iand anlr ,place)) (table-far (up4 order)) rest-t (up3 change-p))
+								(iand ,(stays (up4 order) "change" 'blm_addSet place (table-far (up4 order)) rest-t
+										(stays (up4 order) "change" 'blm_addSet 'anlr (region-far (up4 order) '(("head-frame" "assign-frame")) (list (list "stop" "pos"))) (list (list "stop" "pos")) (up3 change-p)))
 									(Lsyl bll_fitsLess (iand (iand ,(up3 fits-p) ,(up4 nat-r)) (Lsyl bls_natO ,(up4 order)))))
 								(orld ,(up2 'anr)))))))))
 						(iand (iand (Lsyl blm_baseBits ,(up2 q-area)) ,(up2 bits)) (iand ,(up2 (fst open)) (mpbird ,(congr 'congr_mem_raw_loadRel same same same '(Lsyl anl anr)) ,(up2 opens)))))))))
-					(exp ,(let* ((fits-o `(iand ,(up1 order) ,fits-p)))
+					(exp ,(let* ((fits-o `(iand ,(up1 order) ,fits-p))
+							(logged `(iand (iand ,(up3 fits-o) (iand ,(up4 name) ,(up2 '(Lsyl anr anr)))) (iand (iand (Lsyl anl anlr) (Lsyl anl (Lsyl anr anlr))) (iand ,(on 'anr 'anl) ,(up4 words))))))
 						(less 'bll_stepsLogs `(Lsyl (!! bla_logs m2 hM hA blm_addSet blm_addSet hX hY hZ hB hU hV) (iand ,(ready-with up2 (up2 area)) (iand
 							(!! iald m2 (exp ,(put-from `(Lsyl blm_sameLess (iand (Lsyl bll_logMarks (iand ,(up2 fits-o) ,(up3 nat-r))) (Lsyl anl anr)))
+								`(Lsyl bll_addedOthers ,logged)
 								(λ (all place) `(Lsyl (!! bll_openAt i) (iand ,(open-stays all) (iand
 									(iand (mpbird ,(congr 'congr_mem_raw_loadRel same same same `(Lsyl blk_atNext (iand (Lsyl anl (Lsyl anl ,(up3 fits-p))) (Lsyl anl (Lsyl anr (Lsyl anl ,(up3 fits-p)))))))
 											,(stays (up4 order) "change" 'blm_addSet place (table-far (up4 order)) rest-t '(Lsyl anr (Lsyl anr anlr))))
 										(Lsyl bll_fitsNext (iand ,(up3 fits-p) ,(up4 nat-r))))
-									(orrd (iand ,(up2 '(Lsyl anl anr)) (Lsyl (bll_added hT hU hV) (iand (iand ,(up3 fits-o) (iand ,(up4 name) ,(up2 '(Lsyl anr anr))))
-										(iand (iand (Lsyl anl anlr) (Lsyl anl (Lsyl anr anlr))) (iand ,(on 'anr 'anl) ,(up4 words))))))))))))))
+									(orrd (iand ,(up2 '(Lsyl anl anr)) (Lsyl (bll_added hT hU hV) ,logged))))))))))
 							(iand (iand (iand ,(up2 q-area) (Lsyl bll_newArea (iand (iand ,(up1 fits-o) ,(up2 nat-r)) ,(up2 area-s)))) ,(up2 bits))
 								(iand (iand (iand ,(up2 (fst open)) ,(up2 opens)) (iand (Lsyl anl anr) ,(up1 change-p)))
 									(iand ,(up2 words) (Lsyl bll_newApart (iand ,(up1 fits-o) ,(up2 name)))))))))))))))))))
