@@ -129,4 +129,108 @@
 				(append '(through lfwAloneOf rwOctets rwLength lfwFromNull) (append (each "lfwBy") (append (each "lfwFrom")
 					(foldr append '() (map (λ (s) (map (λ (k) (string->symbol (str s k))) '("Pairs" "Symbols" "Octets" "Typeds" "Procs" "Ints"))) '("lfwKeep" "lfwBack"))))))
 				'(back lfwMkFine) '(same lfwOctetsC)))
+		(define F
+			(add-related F 'lfwBinaryRow '((n x y a b v w set))
+				(str "((" (same 0 'x 'y) " /\\ " (same 0 'a 'b) ") /\\ lp_binary n x a v) /\\ lp_binary n y b w -> " (same 0 'v 'w) " \\/ (lfwSus x \\/ lfwSus a)")
+				'lp_small 'x_seq 'bytes_at 'rwByteTwo
+				(append '(through lfwSmallOne lfwSmallBack)(append (each "lfwBy") (each "lfwFrom"))) '(back lfwMkFine) '(same lfwSmallC)))
+		(define F
+			(add-related F 'lfwMakerRow '((n x y a b v w set))
+				(str "(((" (same 0 'x 'y) " /\\ " (same 0 'a 'b) ") /\\ lp_binary n x a v) /\\ lp_binary n y b w) /\\ (n = lp_cons \\/ n = lp_type) -> " (same 0 'v 'w))
+				'lp_small 'x_seq 'bytes_at 'lp_says (cons 'through (each "lfwBy")) '(back lfwMkFine)))
+		(theorem F lfwDiffC ((Z A B C D class)) #"A = C /\ B = D -> (lp_diff Z A B <-> lp_diff Z C D)" (proof (by congr)))
+		(define (add-int u name binders stmt a b)
+			(add-theorem u name binders stmt
+				`(!! opsUse a1 (La1i ,a) (!! opsUse b1 (La1i ,b) ,(ex '(a1 b1) `(mpbird (Lsyl lfwDiffC (iand ,(at 2 1) ,(at 2 2))) ,(up 2)))))))
+		(define F (add-int F 'lfwDiffInt '((z a b set)) #"lp_diff z a b -> lp_isInt z" '(! xSetS a) '(! xSetS b)))
+		(define F (add-int F 'lfwDiffOver '((z a set)) #"lp_diff z a mz -> lp_isInt z" '(! xSetS a) (num-set 0)))
+		(define F (add-int F 'lfwDiffUnder '((z b set)) #"lp_diff z mz b -> lp_isInt z" (num-set 0) '(! xSetS b)))
+		(define F
+			(add-theorem F 'lfwArithInts '((n x a v set)) #"lp_arith n x a v -> lp_isInt x /\ lp_isInt a"
+				'(:steps (by decide lp_diff lp_isInt lp_says paLT (through lfwDiffInt lfwDiffOver lfwDiffUnder)))))
+		(theorem F lfwArithC ((N X A Y B V class)) #"X = Y /\ A = B -> (lp_arith N X A V <-> lp_arith N Y B V)" (proof (by congr)))
+		(theorem F lfwFineIs ((v w set)) (str (fine 0 'v) " /\\ v = w -> " (same 0 'v 'w)) `(mpbid ,(same-on refl 'anr) (Lsyl lfrFine0 anl)))
+		(theorem F lfwArithRow ((n x y a b v w set))
+			(str "((" (same 0 'x 'y) " /\\ " (same 0 'a 'b) ") /\\ lp_arith n x a v) /\\ lp_arith n y b w -> " (same 0 'v 'w))
+			(let ((ints `(Lsyl lfwArithInts ,(snd 'anl))))
+				`(Lsyl lfwFineIs (iand (Lsyl klArith ,(snd 'anl))
+					(Lsyl rwArithFun (iand ,(snd 'anl)
+						(mpbid (Lsyl lfwArithC (iand (Lsyl lfwIntOne (iand ,(fst (fst 'anl)) ,(fst ints))) (Lsyl lfwIntOne (iand ,(snd (fst 'anl)) ,(snd ints))))) anr)))))))
+
+		# -- A suspension among the arguments is there for `lf_holds`
+		(define F (add-theorem F 'lfwPutHere '((s v l y i set)) #"mz = mz /\ y = lf_put s v (lm_pair s l) (lm_pair v l) -> lfePut i y" '(:steps (by decide))))
+		(theorem F lfwInHead ((s v l set)) #"lf_inList s v (lm_pair s l) (lm_pair v l)"
+			`(ax_mp mEqId (sylc (!! sx_indI0c y (exp (!! iald i (Lsyl (bi2i lfePutAt) lfwPutHere)))) Lid (La1i ,(tset '((s . v) . ((2 s . l) . (2 v . l))))))))
+		(define F
+			(add-theorem F 'lfwPutThere '((s v a l m x z w y i set))
+				#"((((((lf_inList s v l m /\ x = lf_put s v l m) /\ z = lf_put s v l m) /\ w = lf_put s v l m) /\ y = lf_put s v (lm_pair a l) (lm_pair a m)) /\ x es. i) /\ z es. i) /\ w es. i -> lfePut i y"
+				'(:steps (by decide lf_inList))))
+		(theorem F lfwInTail ((s v a l m set)) #"lf_inList s v l m -> lf_inList s v (lm_pair a l) (lm_pair a m)"
+			`(!! lfrCloseAny x z w y i ,(tset '((s . v) . ((2 a . l) . (2 a . m)))) (iand Lid (iand Lid Lid)) (Lsyl (bi2i lfePutAt) lfwPutThere)))
+		(theorem F lfwInC ((S V L M A B C D class)) #"(S = A /\ V = B) /\ (L = C /\ M = D) -> (lf_inList S V L M <-> lf_inList A B C D)" (proof (by congr)))
+		(theorem F lfwHoldsSome ((s e g l m v set)) #"((lf_inList s v l m /\ s = lf_sus e g) /\ v = mz) -> lf_holds l"
+			`(!! xPut e1 (! xSetS e) (!! xPut g1 (! xSetS g) (!! xPut m1 (! xSetS m)
+				(mpbid (Lsyl lfwInC (iand (iand ,(tr (snd (fst (up 3))) `(sylc xPairEq ,refl (sylc xPairEq ,(sym (at 3 1)) ,(sym (at 3 2))))) ,(snd (up 3))) (iand ,refl ,(sym (at 3 3)))))
+					,(fst (fst (up 3))))))))
+		(theorem F lfwHoldsHead ((x l set)) #"lfwSus x -> lf_holds (lm_pair x l)"
+			(open 'Lid
+				(list '(e g)
+					`(!! opsUse v (La1i ,(num-set 0)) (!! opsUse a (La1i ,(tset '(2 x . l))) (!! opsUse m (La1i ,(tset '(2 v . l)))
+						(mpbid (Lsyl lfcHoldsC ,(at 3 2))
+							(Lsyl lfwHoldsSome (iand (iand (mpbird (Lsyl lfwInC (iand (iand ,refl ,refl) (iand ,(at 3 2) ,(at 3 3)))) (La1i lfwInHead)) ,(at 4 1)) ,(at 3 1))))))))))
+		(theorem F lfwHoldsTail ((a l set)) #"lf_holds l -> lf_holds (lm_pair a l)"
+			(open 'Lid
+				(list '(e g b)
+					`(!! opsUse s (La1i ,(tset '(12 e . g))) (!! opsUse v (La1i ,(num-set 0)) (!! opsUse c (La1i ,(tset '(2 a . l))) (!! opsUse m (La1i ,(tset '(2 a . b)))
+						(mpbid (Lsyl lfcHoldsC ,(at 4 3))
+							(Lsyl lfwHoldsSome (iand (iand
+								(mpbird (Lsyl lfwInC (iand (iand ,refl ,refl) (iand ,(at 4 3) ,(at 4 4))))
+									(Lsyl lfwInTail (mpbird (Lsyl lfwInC (iand (iand ,(at 4 1) ,(at 4 2)) (iand ,refl ,refl))) ,(at 5 1))))
+								,(at 4 1)) ,(at 4 2)))))))))))
+		(define F (add-lifted F 'lfwAtHead 'lfwHoldsHead '(x l) (λ (on) (str "lfwSus " (on 'x))) (λ (on) (str "lf_holds (lm_pair " (on 'x) " " (on 'l) ")"))))
+		(define F (add-lifted F 'lfwAtTail 'lfwHoldsTail '(a l) (λ (on) (str "lf_holds " (on 'l))) (λ (on) (str "lf_holds (lm_pair " (on 'a) " " (on 'l) ")"))))
+
+		# -- So for all calls that give a value
+		(theorem F lfwNotBoth ((n x y a b v w set)) #"lp_binary n x a v /\ lp_arith n y b w -> mz = u1" (proof (by decide lp_diff lp_divides lp_says x_seq bytes_at)))
+		(theorem F lfwUnaryC ((N X V M Y W class)) #"N = M /\ (X = Y /\ V = W) -> (lp_unary N X V <-> lp_unary M Y W)" (proof (by congr)))
+		(theorem F lfwBinaryC ((N X A V M Y B W class)) #"N = M /\ (X = Y /\ (A = B /\ V = W)) -> (lp_binary N X A V <-> lp_binary M Y B W)" (proof (by congr)))
+		(theorem F lfwArithD ((N X A V M Y B W class)) #"N = M /\ (X = Y /\ (A = B /\ V = W)) -> (lp_arith N X A V <-> lp_arith M Y B W)" (proof (by congr)))
+		(theorem F lfwPureC ((N A V M B W class)) #"N = M /\ (A = B /\ V = W) -> (rwPure N A V <-> rwPure M B W)" (proof (by congr)))
+		(define (pures u name binders premise conclusion . more)
+			(apply add-related
+				(ilist u name binders (str "((" (same 0 'a 'b) " /\\ rwPure n a v) /\\ rwPure n b w)" premise " -> " conclusion) 'lp_unary 'lp_binary 'lp_arith 'lfwSus 'lf_holds '(same lfwUnaryC lfwBinaryC lfwArithD lfcHoldsC) more)))
+		(define F
+			(fold
+				(λ (u m)
+					(lets ((is (str "n = " (cadr m))) (n (λ (s) (string->symbol (str s (car m)))))
+							(u (add-theorem u (n "lfwUnary") '((n x v set)) (str "lp_unary n x v /\\ " is " -> mz = u1") '(:steps (by decide lp_says lp_octets bytes_seq lp_isInt lp_isProc))))
+							(u (add-theorem u (n "lfwArith") '((n x y v set)) (str "lp_arith n x y v /\\ " is " -> mz = u1") '(:steps (by decide lp_says lp_diff lp_divides))))
+							(u (add-theorem u (n "lfwMaker") '((n x y a b v w set))
+									(str "(((" (same 0 'x 'y) " /\\ " (same 0 'a 'b) ") /\\ lp_binary n x a v) /\\ lp_binary n y b w) /\\ " is " -> " (same 0 'v 'w))
+									`(Lsyl lfwMakerRow (iand anl (Lsyl ,(if (eq? (car m) 'Cons) 'orl 'orr) anr))))))
+						(pures u (n "lfwPure") '((n a b v w set)) (str " /\\ " is) (same 0 'v 'w)
+							(list 'through (n "lfwUnary") (n "lfwMaker") (n "lfwArith") 'lfwNotBoth))))
+				F '((Cons lp_cons) (Type lp_type))))
+		(theorem F lfwUnaryLooks ((n x y v w set)) (str "(" (same 0 'x 'y) " /\\ lp_unary n x v) /\\ lp_unary n y w -> " (same 0 'v 'w) " \\/ lfwSus x")
+			`(Lsyl lfwUnaryRow (iand (iand ,(fst 'anl) (Lsyl rwUnaryOf ,(snd 'anl))) (Lsyl rwUnaryOf anr))))
+		(define F
+			(pures F 'lfwPureLooks '((n a b v w set)) "" (str (same 0 'v 'w) " \\/ lf_holds a")
+				'(through lfwUnaryLooks lfwBinaryRow lfwArithRow lfwNotBoth) '(back lfwAtHead lfwAtTail)))
+		(define (is-maker p) `(Lsyl ,p (iand ,(fst (up 1)) anr)))
+		(def F local lfwMakes ((N class)) wff #"N = lp_cons \/ N = lp_type")
+		(theorem F lfwPureMakes ((n a b v w set))
+			(str "((" (same 0 'a 'b) " /\\ rwPure n a v) /\\ rwPure n b w) /\\ lfwMakes n -> " (same 0 'v 'w))
+			(cases* (snd 'Lid) (is-maker 'lfwPureCons) (is-maker 'lfwPureType)))
+		(def F local lfwGives ((N A V class) (dummy w set)) wff #"E. w (V = lm_one w /\ rwPure N A w)")
+		(define F (add-theorem F 'lfwRowParts '((n y a v set)) #"(rwRow n y /\ y = pr a (pr mz v)) /\ ~ v = mz -> lfwGives n a v" '(:steps (by decide bytes_seq rwPure lp_pure (through rwPureOf) (same klPureC lfwPureC)))))
+		(theorem F lfwRowGives ((n a v set)) #"pr n (pr a (pr mz v)) e. lp_table /\ ~ v = mz -> lfwGives n a v"
+			`(!! opsUse y1 (La1i (xSetP xSetS (xSetP ,(num-set 0) xSetS)))
+				(Lsyl lfwRowParts (iand (iand (Lsyl (bi1i rwRowAt) (Lsyl (bi2i xEdge) (sylc xElL (sylc xPairEq ,refl ,(sym 'anr)) ,(fst 'anl)))) anr) ,(snd 'anl)))))
+		(def F local lfwCalls ((S T class) (dummy n a v k set)) wff
+			#"E. n E. a E. v E. k ((S = lm_ap (lm_prim n) a k /\ (lfwMakes n \/ lfcOther n)) /\ (lfwGives n a v /\ T = lm_rt v k))")
+		(theorem F lfwCallsOf ((s t set)) #"lfcCalls s t -> lfwCalls s t"
+			(open 'Lid
+				(list '(n a v k)
+					(ex '(n a v k)
+						`(iand (iand ,(fst (fst 'anr)) (La1i em)) (iand (Lsyl lfwRowGives (iand ,(snd (fst 'anr)) ,(fst (snd 'anr)))) ,(snd (snd 'anr))))))))
 	))
