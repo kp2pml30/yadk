@@ -1,0 +1,22 @@
+import "stays.mm0";
+import "classes.mm0";
+import "onto.mm0";
+import "../../push/args.mm0";
+--| From the pointer `V` on, the nodes from `S` on and below `C` lead to the pointer `R`. They are the datums `A`, the last first
+def lrn_run (V R S C A: class): class = $ pr V (pr R (pr S (pr C A))) $;
+def lrn_segEdge (M B Q: class) (i y: set) (.v .r .s .c .l .a .b .d: set): wff = $
+  E. v E. s E. c (((pNat s /\ pNat c) /\ ~ paLT c s) /\ y = lrn_run v v s c lm_nil) \/
+  E. v E. r E. s E. c E. l E. a E. b E. d (((lrn_is M B Q a b d /\ (pNat c /\ ~ paLT c b)) /\
+    (lrn_slot M B a u2 r /\ lrn_run v (lrn_at B a) s a l e. i)) /\ y = lrn_run v r s c (lm_pair d l)) $;
+def lrn_segRule (M B Q: class) (.i .y: set): class = $ relationClass i y (lrn_segEdge M B Q i y) $;
+def lrn_seg (M B Q V R S C A: class): wff = $ sx_ind (lrn_segRule M B Q) (lrn_run V R S C A) $;
+theorem lrn_segNone (M B Q: class) (v s c: set): $ (pNat s /\ pNat c) /\ ~ paLT c s -> lrn_seg M B Q v v s c lm_nil $;
+theorem lrn_segMore (M B Q: class) (v r s c l a b d: set): $ ((lrn_is M B Q a b d /\ (pNat c /\ ~ paLT c b)) /\ lrn_slot M B a u2 r) /\
+  lrn_seg M B Q v (lrn_at B a) s a l -> lrn_seg M B Q v r s c (lm_pair d l) $;
+--| A list may begin at any node before its first one
+theorem lrn_listFrom (M B Q: class) (w p s t e d: set): $ lrn_list M B Q w p s e d /\ (pNat t /\ ~ paLT s t) -> lrn_list M B Q w p t e d $;
+theorem lrn_segEnds (M B Q: class) (v r s c l: set): $ lrn_seg M B Q v r s c l -> (pNat s /\ pNat c) /\ ~ paLT c s $;
+theorem lrn_segStays (M N B Q R: class) (v r s c l: set): $ lrn_seg M B Q v r s c l /\ (lrn_kept M N B s c c /\ lrn_less Q R) -> lrn_seg N B R v r s c l $;
+--| The rest of a list behind such nodes: the whole list
+theorem lrn_segClose (M B Q: class) {t: set} (v r s c l w e d: set): $ lrn_seg M B Q v r s c l /\ lrn_list M B Q w r c e d ->
+  E. t (lrn_list M B Q w v s e t /\ lrn_onto l d t) $;
