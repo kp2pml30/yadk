@@ -31,7 +31,7 @@ State: #doc-ref("lisp/vm") describes the VM in C as it is built today, which doe
 		#item
 			#doc-ref("lisp/values"): the 9 kinds of values that are built in, and the kinds that the library makes of
 			them
-		#item: #doc-ref("lisp/forms"): what the reader takes, the 5 core forms and a call, the prelude over them
+		#item: #doc-ref("lisp/forms"): what the reader takes, the 6 core forms and a call, the prelude over them
 		#item
 			#doc-ref("lisp/evaluation"): what an expression means when the strategy is free, what forces a
 			value, errors, and the theorem that lets a proof use the eager run
